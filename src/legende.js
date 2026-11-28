@@ -114,7 +114,7 @@ function legTabs(L){ const T=L&&(L.art==="hv"||L.zs)?[["zs","Zählerschrank","zs
 /* Ohne gewählten Reiter: fertig aufgenommene Verteiler öffnen mit der Übersicht, neue/leere mit dem Aufbau */
 const legTab=L=>{ const T=legTabs(L); if(T.some(x=>x[0]===nav.tab)) return nav.tab; const s=T[0][0]==="info"&&!legE(L).length&&!L.fertig?1:0; return T[s][0]; };
 function legFab(L){ if(!L||L.fertig||legWsAktiv(L)) return null; const t=legTab(L); return t==="sk"||t==="uv"?["awStart","Gerät","add"]:null; }
-function legView(L){ const E=legE(L), tab=legTab(L);
+function legView(L){ if(typeof gkMigrieren==="function"&&!L.fertig) gkMigrieren(L); const E=legE(L), tab=legTab(L);
   if(tab==="info") return vuView(L);
   if(tab==="zs") return `<div class="narrow ec-spalte leg">${typeof zsKarte==="function"?zsKarte(L,true):""}</div>`;
   if(tab==="gw") return `<div class="narrow ec-spalte leg">${gwKarte(L)}</div>`;

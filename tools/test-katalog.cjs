@@ -31,7 +31,7 @@ assert.equal(run('testRound.eintraege[0].katalog.data'),run('testEntry.katalog.d
 run('testCopy={eintraege:[{...testEntry,klemmenProjekt:{terminals:[{id:"T1",label:{text:"A"}}],bridges:[]}}]};legKopien(testCopy,0,1);testCopy.eintraege[1].klemmenProjekt.terminals[0].label.text="B"');
 assert.equal(run('testCopy.eintraege[0].klemmenProjekt.terminals[0].label.text'),'A');
 // Nachtrag Resi9/Hager: eigene Bilder genau zugeordnet, fehlende Resi9-Werte über das B16-Grundbild mit neuem Aufdruck.
-assert.equal(run('gkMatAsset("R9F23116").file'),'assets/asset_'+index.find(a=>a.article==='R9F23116').id.slice(6)+'.svg');
+assert.equal(run('gkMatAsset("R9F23116").file'),'assets/'+index.find(a=>a.article==='R9F23116').id+'.svg');
 assert.equal(run('gkMatAsset("EGN200").dimension.width'),35.8);
 assert.equal(run('JSON.stringify(gkMatAsset("R9F24340")._anp.ersetzen)'),JSON.stringify([["R9F23316","R9F24340"],["B16","C40"]]));
 // Leerplatz: kein Gerätebild, keine Blindabdeckung.

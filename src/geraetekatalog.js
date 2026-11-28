@@ -4,6 +4,15 @@ const GK_INDEX=/*KATALOG_INDEX*/[];
 const GK_PROFILE=/*KATALOG_PROFILE*/{};
 const GK_ROOT=/*KATALOG_ROOT*/"";
 const GK_MAP=new Map(GK_INDEX.map(a=>[a.id,a]));
+/* Ersetzte Katalogbilder (neue Datei = neue ID): alte ID → aktuelle ID, damit eingesetzte Geräte die neue Fassung zeigen */
+const GK_ERSATZ=new Map(); GK_INDEX.forEach(a=>(a.ersetzt||[]).forEach(o=>GK_ERSATZ.set(o,a.id)));
+const gkAktuell=id=>{ let i=id, n=0; while(GK_ERSATZ.has(i)&&n++<8) i=GK_ERSATZ.get(i); return GK_MAP.get(i)||null; };
+/* Bereits eingesetzte Geräte nachziehen (Max 28.11.2026): Verweise auf ersetzte Bilder umstellen, eingebettete Bilder ersetzter Assets
+   durch einen Verweis auf die neue Fassung ersetzen – Bezugspunkte (Breite, Frontmitte) kommen dann aus dem Katalog. */
+function gkMigrieren(L){ let n=0; legE(L).forEach(e=>{
+    if(e.gk&&GK_ERSATZ.has(e.gk)){ const a=gkAktuell(e.gk); if(a){ e.gk=a.id; n++; } }
+    if(e.katalog&&e.katalog.assetId&&GK_ERSATZ.has(e.katalog.assetId)){ const a=gkAktuell(e.katalog.assetId); if(a){ e.gk=a.id; e.te=a.dimension.width>=13?Math.max(1,Math.round(a.dimension.width/gkPitch(L))):e.te; delete e.katalog; n++; } } });
+  if(n) legSave(L); return n; }
 let GK=null, GK_BLOCK=null;
 const gkClone=v=>JSON.parse(JSON.stringify(v));
 const gkZahl=n=>Number(n.toFixed(2)).toLocaleString("de-DE");
@@ -97,7 +106,7 @@ function gkMatAsset(hnr){ const k=gkNorm(hnr); if(!k) return null; if(GK_MAT_C.h
 const gkKlFarbe=e=>e.farbe||(/pe/i.test(e.bez||"")?"pe":/^\s*a\b|abzweig/i.test(e.bez||"")?"a":"n");
 function gkFuerEintrag(e){ if(!e||e.katalog) return null;
   if(e.art==="kl") return GK_INDEX.find(a=>a.manufacturer==="Pollmann"&&a.model===GK_KL[gkKlFarbe(e)])||null;
-  if(e.gk) return GK_MAP.get(e.gk)||null;   /* Katalog-Gerät ohne Artikelnummer: Verweis aufs Bild */
+  if(e.gk) return gkAktuell(e.gk);   /* Katalog-Gerät ohne Artikelnummer: Verweis aufs Bild (auch ersetzte Fassungen) */
   if(e.mat) return gkMatAsset(e.mat);
   if(e.serie&&e.art==="sk"){ const m=String(e.schutz||"").match(/^\s*([A-Z])\s*(\d+)/i); if(m) return gkSerieFuer(e.serie.h,e.serie.m,+e.pole===3?3:1,m[1],+m[2]); }
   return null; }
