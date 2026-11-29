@@ -843,3 +843,16 @@ body.vgk-zieht #vpt tr[data-id] td{transition:background .1s}
 /* Titelzeile etwas flacher, Register rücken näher an die Titelzeile */
 .vpw .vpw-kopf{height:38px}
 .vpw .vpw-such{height:32px;border-radius:16px}
+/* Blattleiste: Zurück links, Weiter rechts – als deutliche runde Knöpfe; Ränder blenden weich aus */
+.vpw-reiter{gap:8px;padding:0 10px}
+.vpw-reiter .vpa-rp{width:32px;height:32px;border-radius:16px;background:var(--sc-high);color:var(--on-surface);flex:none}
+.vpw-reiter .vpa-rp .ic{width:20px;height:20px}
+.vpw-reiter .vpa-rp:hover:not(:disabled){background:var(--sec-c);color:var(--on-sec-c)}
+.vpw-reiter .vpa-rp:disabled{opacity:.35;cursor:default}
+.vpw-reiter .vpa-tabs{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);padding:0 10px;scroll-padding:0 40px}
+/* Statusleiste: Koordinaten nur beim Zeichnen, feste Breite – der Hinweis daneben springt nicht mehr */
+.vpw-status #vpaFeld{flex:none;width:190px;overflow:hidden;font-variant-numeric:tabular-nums}
+/* Register noch etwas höher */
+.vpw .vpw-kopf{height:36px}
+.vpw .vpw-such{height:30px;border-radius:15px}
+.vpw .vpo-reg{height:36px}
