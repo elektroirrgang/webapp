@@ -540,4 +540,30 @@ button.vpi-status{cursor:pointer}.vpi-status.warn{background:var(--wip-c);color:
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .vpw .vpo-reg [role="tab"].an{background:var(--surface)}:root:not([data-theme="light"]) .vpw .vpo-reg [role="tab"].datei{color:#FF6B73}}
 :root[data-theme="dark"] .vpw .vpo-reg [role="tab"].datei{color:#FF6B73}
 .vpw .vpw-band{background:var(--surface)}
-.vpw .vpb-g.an,.vpw .vpb-k.an,.vpw .vpk-b.an{box-shadow:inset 0 -2px 0 var(--primary)}
+
+
+/* M3 wie in der App (Max 29.11.2026): Auswahl = gefüllte Tonfläche ohne Strich; Register wie die App-Tabs; Blattreiter als Pillen */
+.vpw .vpb-g.an,.vpw .vpb-k.an,.vpw .vpk-b.an{background:var(--sec-c);color:var(--on-sec-c);box-shadow:none}
+.vpw .vpk-b,.vpw .vpb-k,.vpw .vpb-g{transition:background .15s}
+.vpw .vpo-reg [role="tab"]{height:40px;padding:0 14px;border-radius:0;background:none!important;color:var(--on-sv);font-weight:600;font-size:14px}
+.vpw .vpo-reg [role="tab"]:hover{color:var(--on-surface)}
+.vpw .vpo-reg [role="tab"].an{color:var(--primary);font-weight:650}
+.vpw .vpo-reg [role="tab"].an::after{left:12px;right:12px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--primary)}
+.vpw .vpo-reg [role="tab"].datei{color:var(--primary)}
+.vpw .vpo-reg [role="tab"].datei:hover{background:var(--sc-high)!important;border-radius:8px}
+.vpw-reiter{height:40px;padding:0 8px;gap:4px}
+.vpw-reiter .vpa-tabs{align-items:center;gap:4px}
+.vpw-reiter .vpa-tabs button{height:30px;padding:0 12px;border-radius:15px;background:none;box-shadow:none;color:var(--on-sv);font-weight:500}
+.vpw-reiter .vpa-tabs button b{color:inherit;font-weight:700}
+.vpw-reiter .vpa-tabs button:hover{background:var(--sc-high)}
+.vpw-reiter .vpa-tabs button[aria-current="true"]{background:var(--sec-c);color:var(--on-sec-c);box-shadow:none;font-weight:650}
+.vpw-reiter .vpa-tabs button[aria-current="true"] small{color:inherit;opacity:.8}
+/* Kopfzeile: Zurück · Gespeichert | Rückgängig, Wiederholen */
+.vpw-kopf .vpo-li{gap:2px}.vpw-kopf .vpw-gesp{margin:0 6px 0 8px}
+.vpw-av{border:0;cursor:pointer;background-size:cover;background-position:center;padding:0;font:inherit;font-size:12px;font-weight:700}
+.vpw-av:hover{filter:brightness(.95)}
+/* Trefferliste der Suche wie ein App-Menü */
+.vpw .vpo-treffer{top:42px;right:44px;width:360px;padding:6px;border-radius:16px;background:var(--sc-high);box-shadow:0 12px 32px rgba(0,0,0,.24),0 2px 6px rgba(0,0,0,.12)}
+.vpw .vpo-treffer button{min-height:40px;border-radius:10px;font-size:14px;padding:0 12px;gap:12px}
+.vpw .vpo-treffer button:hover,.vpw .vpo-treffer button:first-child{background:var(--sec-c);color:var(--on-sec-c)}
+.vpw .vpo-treffer .vpa-di .ic{width:20px;height:20px}
