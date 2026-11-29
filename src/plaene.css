@@ -151,3 +151,53 @@ body.pw-offen #fab,body.pw-offen #navbar,body.pw-offen #topbar{visibility:hidden
 .vpi-z[aria-pressed="true"] .vpi-h{background:var(--primary);color:var(--on-primary)}.vpi-z[aria-pressed="true"] .vpi-h .ic{opacity:1}
 .vpi-st{font-size:11.5px;font-weight:650;padding:3px 8px;border-radius:10px;background:var(--sc-high);flex:none}
 .vpi-st.neu{background:var(--ok-c);color:var(--on-ok-c)}.vpi-st.abweichend{background:var(--wip-c);color:var(--on-wip-c)}
+
+/* ===== Verteilerplan als Programmfenster (29.11.2026) ===== */
+.vpa .pw-leib{flex-direction:column}
+.vpa-titel{display:flex;align-items:center;gap:10px;height:48px;padding:0 12px 0 6px;padding-top:var(--sat,0px);background:var(--sc-low);flex:none}
+.vpa-logo{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--primary);color:var(--on-primary)}.vpa-logo .ic{width:18px;height:18px}
+.vpa-tt{display:flex;flex-direction:column;min-width:0;line-height:1.2}.vpa-tt b{font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vpa-tt small{font-size:11.5px;color:var(--on-sv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vpa-menue{display:flex;align-items:center;gap:2px;height:32px;padding:0 8px;background:var(--sc-low);border-bottom:1px solid var(--outline-v);flex:none;position:relative;z-index:6}
+.vpa-mw{position:relative}
+.vpa-m{height:26px;padding:0 11px;border:0;border-radius:6px;background:none;color:var(--on-surface);font:inherit;font-size:13px;cursor:pointer}
+.vpa-m.auf,.vpa-m:hover{background:var(--sc-high)}
+.vpa-dd{position:absolute;left:0;top:30px;min-width:260px;max-height:70vh;overflow:auto;padding:6px;border-radius:12px;background:var(--surface);box-shadow:0 8px 28px rgba(0,0,0,.28);display:flex;flex-direction:column}
+.vpa-dd hr{border:0;height:1px;background:var(--outline-v);margin:5px 6px}
+.vpa-dd button{display:flex;align-items:center;gap:10px;min-height:32px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--on-surface);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.vpa-dd button:hover:not(:disabled){background:var(--sec-c);color:var(--on-sec-c)}
+.vpa-dd button:disabled{opacity:.42;cursor:default}
+.vpa-di{width:18px;display:grid;place-items:center;flex:none}.vpa-di .ic{width:17px;height:17px}.vpa-di.dreh .ic,.vpa-rp.dreh .ic{transform:rotate(180deg)}
+.vpa-dt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:420px}.vpa-dk{font-size:11.5px;color:var(--on-sv);white-space:nowrap}
+.vpa-werk{display:flex;align-items:stretch;gap:0;padding:4px 8px 2px;background:var(--surface);border-bottom:1px solid var(--outline-v);flex:none;overflow-x:auto;scrollbar-width:none}.vpa-werk::-webkit-scrollbar{display:none}
+.vpa-gr{display:flex;flex-direction:column;align-items:center;padding:0 8px;border-right:1px solid var(--outline-v);flex:none}
+.vpa-gr:last-child{border-right:0}
+.vpa-gi{display:flex;align-items:center;gap:2px}
+.vpa-gt{font-size:10.5px;color:var(--on-sv);padding:1px 0 2px}
+.vpa-wz{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:56px;height:48px;padding:2px 6px;border:0;border-radius:8px;background:none;color:var(--on-surface);font:inherit;font-size:11.5px;cursor:pointer}
+.vpa-wz .ic{width:20px;height:20px}
+.vpa-wz:hover:not(:disabled){background:var(--sc-high)}
+.vpa-wz.an{background:var(--sec-c);color:var(--on-sec-c)}
+.vpa-zp{min-width:56px;height:30px;border:0;border-radius:8px;background:var(--sc-high);font:inherit;font-size:12.5px;font-weight:650;color:var(--on-surface);cursor:pointer}
+.vpa-sp{flex:1}
+.vpa .vp-mitte{background:#AEB4BD}
+.vpa .vp-panel{display:flex;flex-direction:column;padding:0;overflow:hidden;border-left:1px solid var(--outline-v);background:var(--surface)}
+.vpa-pk{display:flex;align-items:center;justify-content:space-between;height:36px;padding:0 6px 0 14px;background:var(--sc-low);border-bottom:1px solid var(--outline-v);flex:none;font-size:13px}
+.vpa-pi{flex:1;overflow:auto;padding:12px 14px 30px}
+.vpa-reiter{display:flex;align-items:center;gap:2px;height:34px;padding:0 6px;background:var(--sc-low);border-top:1px solid var(--outline-v);flex:none;min-width:0}
+.vpa-rp{display:grid;place-items:center;width:28px;height:26px;border:0;border-radius:6px;background:none;color:var(--on-surface);cursor:pointer}.vpa-rp .ic{width:18px;height:18px}.vpa-rp:disabled{opacity:.35}
+.vpa-tabs{flex:1;min-width:0;display:flex;align-items:flex-end;gap:1px;height:100%;overflow-x:auto;scrollbar-width:none}.vpa-tabs::-webkit-scrollbar{display:none}
+.vpa-tabs button{flex:none;display:flex;align-items:center;gap:6px;height:28px;padding:0 12px;border:0;border-radius:8px 8px 0 0;background:var(--sc-high);color:var(--on-sv);font:inherit;font-size:12px;white-space:nowrap;cursor:pointer;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.vpa-tabs button b{font-weight:700;color:var(--on-surface)}
+.vpa-tabs button small{font-size:11px;color:var(--on-sv);overflow:hidden;text-overflow:ellipsis}
+.vpa-tabs button[aria-current="true"]{background:var(--surface);color:var(--on-surface);font-weight:650;box-shadow:0 -2px 0 var(--primary) inset}
+.vpa-status{display:flex;align-items:center;height:26px;padding:0 4px 0 12px;background:var(--sc);font-size:11.5px;color:var(--on-sv);flex:none;padding-bottom:var(--sab,0px)}
+.vpa-sh{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}.vpa-sh .btn-text{height:22px;font-size:11.5px;padding:0 6px}.vpa-sh .ic{width:15px;height:15px}
+.vpa-sf{padding:0 10px;border-left:1px solid var(--outline-v);white-space:nowrap}
+.vpa-hilfe{display:flex;flex-direction:column;gap:2px}.vpa-hilfe div{display:flex;gap:14px;padding:7px 4px;border-bottom:1px solid var(--outline-v);font-size:13.5px}.vpa-hilfe b{min-width:170px}
+@media (max-width:900px){
+  .vpa-menue{overflow-x:auto;scrollbar-width:none}.vpa-menue::-webkit-scrollbar{display:none}
+  .vpa-dd{position:fixed;left:8px;right:8px;top:auto;min-width:0}
+  .vpa-gt{display:none}.vpa-wz span{display:none}.vpa-wz{min-width:42px;height:42px}
+  .vpa .vp-rumpf{flex-direction:column}.vpa .vp-panel{width:auto;flex:0 1 46%;border-left:0;border-top:1px solid var(--outline-v)}
+  .vpa-sf:nth-child(4),.vpa-sf:nth-child(3){display:none}
+}

@@ -53,4 +53,4 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     case "pwZur": zurueck(); return;
   } },true);
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="pwQ"){ PW_Q=e.target.value; const r=document.getElementById("pwRes"); if(r) r.innerHTML=pwListe(); } });
-addEventListener("keydown",e=>{ if(e.key==="Escape"&&pwVoll()&&$("#dlg").hidden&&$("#menu").hidden&&!document.activeElement?.matches?.("input,textarea")) zurueck(); });
+addEventListener("keydown",e=>{ if(e.key==="Escape"&&!(typeof VP!=="undefined"&&VP.menu)&&pwVoll()&&$("#dlg").hidden&&$("#menu").hidden&&!document.activeElement?.matches?.("input,textarea")) zurueck(); });
