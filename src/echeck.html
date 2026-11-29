@@ -2274,6 +2274,8 @@ async function protBlob(id){ const d=await protOpen(); return idbReq(d.transacti
 /*PROFIL*/
 /*KOPF*/
 function render(){ profilAnwenden(); if(nav.v==="start") nav={v:"anlagen"};
+  /* Im Pläne-Programm gibt es nur die Pläne – alles andere (z. B. eine gemerkte Ansicht der App) führt zur Übersicht */
+  if(typeof PW_PROG!=="undefined"&&PW_PROG&&!["pw","plan","vplan","login"].includes(nav.v)) nav=pwZielFallback();
   document.body.classList.toggle("rk-offen",nav.v==="ec"&&!!nav.schr&&nav.tab==="infra");
   const app=$("#app");
   if(((SYNC_ON&&!ME.signedIn)||testGesperrt())&&nav.v!=="login") nav={v:"login"};
