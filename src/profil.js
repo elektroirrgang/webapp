@@ -128,11 +128,14 @@ document.addEventListener("change",e=>{ if(e.target&&e.target.id==="pfDatei"&&e.
    Punkt: grün = abgeglichen, rot = Fehler/Anmeldung, grau = offline. Während des Abgleichs dreht ein feiner Ring ums Profilbild
    und der Punkt pulsiert; danach „ploppt“ er einmal grün auf. Kurze Abgleiche bleiben mindestens 0,9 s sichtbar, sonst flackert es nur. */
 let syncSeit=0, syncVerz=null;
-function syncPunkt(){ const av=document.getElementById("avBtn"); if(av&&!syncVerz) av.dataset.sync=SY.state; }
+function syncPunkt(){ const av=document.getElementById("avBtn"); if(av&&!syncVerz) av.dataset.sync=SY.state; if(!syncVerz) document.querySelectorAll(".vpw-av").forEach(x=>x.dataset.sync=SY.state); }
 function syncAnzeige(s){
   const av=document.getElementById("avBtn"), war=av&&av.dataset.sync;
   const setz=()=>{ syncVerz=null; if(av){ const vor=av.dataset.sync; av.dataset.sync=SY.state;
       if(vor==="läuft"&&SY.state==="ok"){ av.classList.remove("sync-fertig"); void av.offsetWidth; av.classList.add("sync-fertig"); setTimeout(()=>av.classList.remove("sync-fertig"),800); } }
+    /* Verteilerplan-Programm: gleicher Ring am eigenen Profilbild oben rechts */
+    document.querySelectorAll(".vpw-av").forEach(x=>{ const vor=x.dataset.sync; x.dataset.sync=SY.state;
+      if(vor==="läuft"&&SY.state==="ok"){ x.classList.remove("sync-fertig"); void x.offsetWidth; x.classList.add("sync-fertig"); setTimeout(()=>x.classList.remove("sync-fertig"),800); } });
     syncKarteAkt(); };
   clearTimeout(syncVerz); syncVerz=null;
   if(s==="läuft"){ syncSeit=Date.now(); setz(); }
