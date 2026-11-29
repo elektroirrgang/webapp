@@ -25,8 +25,8 @@ const VPN_FARBE=[["rot","Rot","#D7262E"],["schwarz","Schwarz","#1B1F24"],["blau"
 const vpnFarbe=n=>(VPN_FARBE.find(x=>x[0]===n)||VPN_FARBE[0])[2];
 const VPN_DICKE=[["fein","Fein",.3],["mittel","Mittel",.55],["dick","Dick",1]];
 const VPN_GROESSE=[["klein","Klein",2.5],["mittel","Mittel",3.5],["gross","Groß",5]];
-const VP_WERKZ={hand:["Auswählen","vpwAuswahl","V"],stift:["Stift","vpwStift","S"],marker:["Textmarker","vpwMarker","M"],linie:["Linie","vpwLinie","L"],pfeil:["Pfeil","vpwPfeil","A"],rechteck:["Rechteck","vpwRechteck","R"],text:["Text","vpwText","T"],symbol:["Betriebsmittel","vpwSymbol","B"],radierer:["Radierer","vpwRadierer","E"]};
-const VPN_TYP={text:"Text",skizze:"Freihand",marker:"Textmarker",linie:"Linie",pfeil:"Pfeil",rechteck:"Rechteck",wolke:"Änderungswolke",symbol:"Betriebsmittel"};
+const VP_WERKZ={leitung:["Leitung","vpcLeitung","W"],sz:["Schaltzeichen","vpcSz","Z"],hand:["Auswählen","vpwAuswahl","V"],stift:["Stift","vpwStift","S"],marker:["Textmarker","vpwMarker","M"],linie:["Linie","vpwLinie","L"],pfeil:["Pfeil","vpwPfeil","A"],rechteck:["Rechteck","vpwRechteck","R"],text:["Text","vpwText","T"],symbol:["Betriebsmittel","vpwSymbol","B"],radierer:["Radierer","vpwRadierer","E"]};
+const VPN_TYP={leitung:"Leitung",sz:"Schaltzeichen",text:"Text",skizze:"Freihand",marker:"Textmarker",linie:"Linie",pfeil:"Pfeil",rechteck:"Rechteck",wolke:"Änderungswolke",symbol:"Betriebsmittel"};
 (()=>{ let st={}; try{ st=JSON.parse(localStorage.getItem("irrgang_vp_stil")||"{}")||{}; }catch(e){}
   VP.stil={farbe:VPN_FARBE.some(x=>x[0]===st.farbe)?st.farbe:"rot",dicke:VPN_DICKE.some(x=>x[0]===st.dicke)?st.dicke:"mittel"}; VP.symWahl=st.sym||"sd"; VP.nsel=new Set(); VP.msel=new Set(); })();
 const vpnStilMerk=()=>{ try{ localStorage.setItem("irrgang_vp_stil",JSON.stringify({...VP.stil,sym:VP.symWahl})); }catch(e){} };
@@ -36,7 +36,7 @@ const vpnGet=id=>{ const e=DB.planeintraege&&DB.planeintraege.get(id); return e&
 const r1=v=>Math.round(v*10)/10, rS=v=>Math.round(v*2)/2;
 
 /* ---- Geometrie ---- */
-function vpnBox(e){ const d=(VPN_DICKE.find(x=>x[0]===e.dicke)||VPN_DICKE[1])[2];
+function vpnBox(e){ if(e.typ==="leitung"||e.typ==="sz") return vpcBox(e); const d=(VPN_DICKE.find(x=>x[0]===e.dicke)||VPN_DICKE[1])[2];
   if(e.typ==="text"){ const gr=+e.gr||3.5, Z=String(e.text||"").split("\n"), w=Math.max(...Z.map(z=>z.length),1)*gr*.56, h=Z.length*gr*1.28, p=e.rahmen?1.4:0; return {x:e.x-p,y:e.y-gr*.95-p,w:w+2*p,h:h+2*p-gr*.28}; }
   if(e.typ==="skizze"||e.typ==="marker"){ const P=e.pts||[[0,0]], xs=P.map(q=>q[0]), ys=P.map(q=>q[1]), p=e.typ==="marker"?1.8:d; return {x:Math.min(...xs)-p,y:Math.min(...ys)-p,w:Math.max(...xs)-Math.min(...xs)+2*p,h:Math.max(...ys)-Math.min(...ys)+2*p}; }
   if(e.typ==="linie"||e.typ==="pfeil") return {x:Math.min(e.x1,e.x2)-1,y:Math.min(e.y1,e.y2)-1,w:Math.abs(e.x2-e.x1)+2,h:Math.abs(e.y2-e.y1)+2};
@@ -50,6 +50,7 @@ const vpnPfeilKopf=(x1,y1,x2,y2,c,d)=>{ const a=Math.atan2(y2-y1,x2-x1), l=2.6+d
 /* ---- Zeichnen eines Objekts ---- */
 function vpnForm(e,c){ const d=(VPN_DICKE.find(x=>x[0]===e.dicke)||VPN_DICKE[1])[2], st=`fill="none" stroke="${c}" stroke-width="${d}" stroke-linecap="round" stroke-linejoin="round"`;
   switch(e.typ){
+    case "leitung": case "sz": return vpcForm(e);
     case "text":{ const gr=+e.gr||3.5, Z=String(e.text||"").split("\n"), b=vpnBox(e);
       return (e.rahmen?`<rect x="${r1(b.x)}" y="${r1(b.y)}" width="${r1(b.w)}" height="${r1(b.h)}" rx=".6" fill="#fff" stroke="${c}" stroke-width=".35"/>`:"")+`<text x="${e.x}" y="${e.y}" font-size="${gr}" font-weight="${e.fett===false?400:700}" fill="${c}" font-family="Arial, Helvetica, sans-serif">${Z.map((z,i)=>`<tspan x="${e.x}" dy="${i?gr*1.28:0}">${esc(z)||" "}</tspan>`).join("")}</text>`; }
     case "skizze": return `<path d="${vpnGlatt(e.pts)}" fill="none" stroke="${c}" stroke-width="${r1(d*(e.pr?.55+e.pr:1)*100)/100}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -68,21 +69,21 @@ function vpnSvg(key){ const E=vpnAlle(key).sort((a,b)=>(a.z||0)-(b.z||0)||(a.cre
   E.forEach(e=>{ const b=vpnBox(e);
     const hit=!schirm?"":(e.typ==="rechteck"||e.typ==="wolke")?`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="none" stroke="#000" stroke-opacity="0" stroke-width="3" pointer-events="stroke"/>`
       :(e.typ==="linie"||e.typ==="pfeil")?`<line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="#000" stroke-opacity="0" stroke-width="3" pointer-events="stroke"/>`
-      :e.typ==="skizze"||e.typ==="marker"?`<polyline points="${(e.pts||[]).map(q=>q.join(",")).join(" ")}" fill="none" stroke="#000" stroke-opacity="0" stroke-width="3" pointer-events="stroke"/>`
+      :e.typ==="skizze"||e.typ==="marker"||e.typ==="leitung"?`<polyline points="${(e.pts||[]).map(q=>q.join(",")).join(" ")}" fill="none" stroke="#000" stroke-opacity="0" stroke-width="3" pointer-events="stroke"/>`
       :`<rect x="${b.x-.6}" y="${b.y-.6}" width="${b.w+1.2}" height="${b.h+1.2}" fill="#000" fill-opacity="0" pointer-events="all"/>`;
     s+=`<g${schirm?` data-vpn="${esc(e.id)}" class="vpn"`:""}>${vpnForm(e,col(e))}${hit}</g>`;
     if(schirm&&VP.nsel.has(e.id)){ const B=(e.typ==="linie"||e.typ==="pfeil")?null:b, hs=VP.grob?3.6:2;
       sel+=`<g class="vpn-sel" data-vpns="${esc(e.id)}">${B?`<rect x="${r1(B.x-.8)}" y="${r1(B.y-.8)}" width="${r1(B.w+1.6)}" height="${r1(B.h+1.6)}" fill="none" stroke="#1F6FEB" stroke-width=".3" stroke-dasharray="1.2 .8" pointer-events="none"/>`:""}
         ${(e.typ==="linie"||e.typ==="pfeil")?[1,2].map(i=>`<circle data-vph="${esc(e.id)}" data-ende="${i}" cx="${e["x"+i]}" cy="${e["y"+i]}" r="${VP.grob?2:1.2}" fill="#fff" stroke="#1F6FEB" stroke-width=".35" style="cursor:crosshair"/>`).join("")
           :VP.nsel.size===1&&e.typ!=="skizze"&&e.typ!=="marker"?`<rect data-vph="${esc(e.id)}" x="${r1(B.x+B.w+.8-hs/2)}" y="${r1(B.y+B.h+.8-hs/2)}" width="${hs}" height="${hs}" fill="#fff" stroke="#1F6FEB" stroke-width=".35" style="cursor:nwse-resize"/>`:""}</g>`; } });
-  return s+sel+"</g>"; }
+  return s+(typeof vpcKnoten==="function"?vpcKnoten(E):"")+sel+"</g>"; }
 
 /* ---- Speichern ---- */
 function vpnNeu(o){ if(!vpDarf()) return null; const E=vpnAlle(), z=E.reduce((m,x)=>Math.max(m,x.z||0),0)+1;
   const r={id:uid(),planId:vpNotizId(vpBlattKey()),gw:"strom",z,...o}; saveRec("planeintraege",r,true); return r; }
 function vpnSetz(id,f){ const e=vpnGet(id); if(!e||!vpDarf()) return; f(e); saveRec("planeintraege",e); }
 function vpnLoeschen(ids){ if(!vpDarf()) return; const L=[...(ids||VP.nsel)]; if(!L.length) return; L.forEach(id=>vpnSetz(id,e=>{ e.deleted=true; })); VP.nsel.clear(); render(); toast(L.length===1?"Objekt gelöscht – Strg+Z holt es zurück":`${L.length} Objekte gelöscht – Strg+Z holt sie zurück`); }
-function vpnVersch(e,dx,dy){ if(e.typ==="skizze"||e.typ==="marker") e.pts=e.pts.map(q=>[r1(q[0]+dx),r1(q[1]+dy)]);
+function vpnVersch(e,dx,dy){ if(e.typ==="skizze"||e.typ==="marker"||e.typ==="leitung") e.pts=e.pts.map(q=>[r1(q[0]+dx),r1(q[1]+dy)]);
   else if(e.typ==="linie"||e.typ==="pfeil"){ e.x1=r1(e.x1+dx); e.y1=r1(e.y1+dy); e.x2=r1(e.x2+dx); e.y2=r1(e.y2+dy); } else { e.x=r1(e.x+dx); e.y=r1(e.y+dy); } }
 const vpnKopie=e=>{ const o=JSON.parse(JSON.stringify(e)); ["id","planId","created","updated","by","createdBy","updatedBy","deleted","_v"].forEach(k=>delete o[k]); return o; };
 function vpnKopieren(aus){ const L=[...VP.nsel].map(vpnGet).filter(Boolean); if(!L.length) return false; VPN_CLIP={art:"obj",L:L.map(vpnKopie)}; if(aus) vpnLoeschen(L.map(e=>e.id)); else toast(L.length===1?"Kopiert":`${L.length} Objekte kopiert`); return true; }
@@ -104,7 +105,7 @@ let VPN_RAD=null;
 let VPN_Z=null, VPN_M=null, VPN_LETZT=null, VPN_DOP=null;
 const vpnSvgEl=()=>document.querySelector("#vpBlatt svg");
 const vpnNS=t=>document.createElementNS("http://www.w3.org/2000/svg",t);
-function vpnFang(p,start,shift,typ){ let [x,y]=[rS(p[0]),rS(p[1])]; if(shift&&start){ const dx=x-start[0], dy=y-start[1];
+function vpnFang(p,start,shift,typ){ let [x,y]=typeof vpcFang==="function"?vpcFang(p,{ohneObj:shift}):[rS(p[0]),rS(p[1])]; if(shift&&start){ const dx=x-start[0], dy=y-start[1];
     if(typ==="rechteck"||typ==="wolke"){ const m=Math.max(Math.abs(dx),Math.abs(dy)); x=start[0]+Math.sign(dx||1)*m; y=start[1]+Math.sign(dy||1)*m; }
     else { const a=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*(Math.PI/4), l=Math.hypot(dx,dy); x=r1(start[0]+l*Math.cos(a)); y=r1(start[1]+l*Math.sin(a)); } } return [x,y]; }
 document.addEventListener("pointerdown",e=>{ if(nav.v!=="vplan") return; if(e.pointerType==="pen") VP.stiftDa=true; VP.grob=e.pointerType!=="mouse";
@@ -143,7 +144,7 @@ document.addEventListener("pointermove",e=>{ if(nav.v!=="vplan") return; if(VPN_
     if(z.w==="linie"||z.w==="pfeil"){ z.el.setAttribute("x1",x1); z.el.setAttribute("y1",y1); z.el.setAttribute("x2",x2); z.el.setAttribute("y2",y2); }
     else { const b={x:Math.min(x1,x2),y:Math.min(y1,y2),w:Math.abs(x2-x1),h:Math.abs(y2-y1)}; z.el.setAttribute("d",z.w==="wolke"&&b.w>3&&b.h>3?vpnWolkePfad(b):`M${b.x} ${b.y}h${b.w}v${b.h}h${-b.w}Z`); } return; }
   const m=VPN_M;
-  if(m.art==="zug"){ const dx=p[0]-m.start[0], dy=p[1]-m.start[1]; if(!m.zog&&Math.hypot(dx,dy)<.8) return; if(!vpDarf()) return; m.zog=true; m.d=[rS(dx),rS(dy)];
+  if(m.art==="zug"){ const dx=p[0]-m.start[0], dy=p[1]-m.start[1]; if(!m.zog&&Math.hypot(dx,dy)<.8) return; if(!vpDarf()) return; m.zog=true; { const gs=typeof VPC!=="undefined"&&VPC.rfang?2.5:.5; m.d=[Math.round(dx/gs)*gs,Math.round(dy/gs)*gs]; }
     m.ids.forEach(id=>document.querySelectorAll(`#vpBlatt [data-vpn="${CSS.escape(id)}"],#vpBlatt [data-vpns="${CSS.escape(id)}"]`).forEach(el=>el.setAttribute("transform",`translate(${m.d[0]} ${m.d[1]})`))); return; }
   if(m.art==="rahmen"){ const [x1,y1]=m.start; m.el.setAttribute("x",Math.min(x1,p[0])); m.el.setAttribute("y",Math.min(y1,p[1])); m.el.setAttribute("width",Math.abs(p[0]-x1)); m.el.setAttribute("height",Math.abs(p[1]-y1)); m.ende=p; return; }
   if(m.art==="groesse"){ const o=JSON.parse(JSON.stringify(m.orig)), dx=p[0]-m.start[0], dy=p[1]-m.start[1];
@@ -268,10 +269,11 @@ function vpWzPanel(M,B,darf){
       ${VPN_CLIP&&VPN_CLIP.art==="abg"?`<div class="vpi-fuss"><button type="button" class="btn-text vp-zumvt" data-act="vpwAbgEinf">${icon("vpwEinfuegen")}Werte von ${esc(VPN_CLIP.kz)} übertragen</button></div>`:""}</div>`; }
   if(VP.nsel.size){ const L=[...VP.nsel].map(vpnGet).filter(Boolean); if(!L.length){ VP.nsel.clear(); return ""; }
     const e=L[0], eins=L.length===1, typen=new Set(L.map(x=>x.typ)), farbe=new Set(L.map(x=>x.farbe||"rot")).size===1?(e.farbe||"rot"):"", dicke=new Set(L.map(x=>x.dicke||"mittel")).size===1?(e.dicke||"mittel"):"";
-    const icT={text:"vpwText",skizze:"vpwStift",marker:"vpwMarker",linie:"vpwLinie",pfeil:"vpwPfeil",rechteck:"vpwRechteck",wolke:"vpwWolke",symbol:"vpwSymbol"};
+    const icT={leitung:"vpcLeitung",sz:"vpcSz",text:"vpwText",skizze:"vpwStift",marker:"vpwMarker",linie:"vpwLinie",pfeil:"vpwPfeil",rechteck:"vpwRechteck",wolke:"vpwWolke",symbol:"vpwSymbol"};
     const strich=[...typen].some(t=>["skizze","linie","pfeil","rechteck","wolke"].includes(t));
     const farben=`<div class="vpw-farben">${VPN_FARBE.map(([n,t,c])=>`<button type="button" data-act="vpwObjFarbe" data-v="${n}" aria-pressed="${farbe===n}" title="${t}"><span style="background:${c}"></span></button>`).join("")}</div>`;
-    let inhalt=typen.size===1&&e.typ==="symbol"?"":vpSek("o-stil","Stil",farben+(strich?`<div class="lbl">Strichstärke</div><div class="chips vp-chips">${VPN_DICKE.map(([n,t])=>`<button type="button" class="chip" data-act="vpwObjDicke" data-v="${n}" aria-pressed="${dicke===n}">${t}</button>`).join("")}</div>`:"")
+    const cad=[...typen].every(t=>t==="leitung"||t==="sz");
+    let inhalt=cad?(typeof vpcPanelTeil==="function"?vpcPanelTeil(L):""):typen.size===1&&e.typ==="symbol"?"":vpSek("o-stil","Stil",farben+(strich?`<div class="lbl">Strichstärke</div><div class="chips vp-chips">${VPN_DICKE.map(([n,t])=>`<button type="button" class="chip" data-act="vpwObjDicke" data-v="${n}" aria-pressed="${dicke===n}">${t}</button>`).join("")}</div>`:"")
       +(typen.size===1&&e.typ==="rechteck"?`<div class="chips vp-chips"><button type="button" class="chip" data-act="vpwObjFuell" aria-pressed="${!!e.fuell}">Fläche leicht füllen</button></div>`:""));
     if(eins&&e.typ==="text") inhalt=vpSek("o-text","Text",`<div class="tf fl vpw-mf"><textarea data-vpo="text" rows="3">${esc(e.text||"")}</textarea><label>Text</label></div>
       <div class="lbl">Größe</div><div class="chips vp-chips">${VPN_GROESSE.map(([n,t,v])=>`<button type="button" class="chip" data-act="vpwObjGr" data-v="${v}" aria-pressed="${Math.abs((+e.gr||3.5)-v)<.05}">${t}</button>`).join("")}</div>
@@ -357,8 +359,8 @@ function vpBlattHilfe(art){ let s=""; if(art==="raster"){ for(let x=30;x<=400;x+
 function vpPalette(darf){ if(!darf||VP.palette===false) return "";
   const t=w=>{ const [n,i,k]=VP_WERKZ[w]; return `<button type="button" class="vpp-b${VP.werk===w?" an":""}" data-act="vpwWerk" data-v="${w}" title="${n}" data-kurz="${k}" aria-pressed="${VP.werk===w}">${icon(i)}</button>`; };
   const d=(VPN_DICKE.find(x=>x[0]===VP.stil.dicke)||VPN_DICKE[1])[2];
-  return `<div class="vpp" role="toolbar" aria-label="Werkzeuge">${["hand","stift","marker","text"].map(t).join("")}<span class="vpp-tr"></span>${["linie","pfeil","rechteck","symbol"].map(t).join("")}<span class="vpp-tr"></span>${t("radierer")}
-    <button type="button" class="vpp-b vpp-stil" data-act="vpnFarbMenue" title="Farbe und Strich"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6" fill="${vpnFarbe(VP.stil.farbe)}"/><line x1="5" y1="20" x2="19" y2="20" stroke="currentColor" stroke-width="${1+d*3}" stroke-linecap="round"/></svg></button>
+  return `<div class="vpp" role="toolbar" aria-label="Werkzeuge">${["hand","stift","marker","text"].map(t).join("")}<span class="vpp-tr"></span>${["linie","pfeil","rechteck","symbol"].map(t).join("")}<span class="vpp-tr"></span>${["leitung","sz"].map(w=>{ const [n,i,k]=VP_WERKZ[w]; return `<button type="button" class="vpp-b${VP.werk===w?" an":""}" data-act="vpcWerk" data-v="${w}" title="${n}${w==="sz"?" – Katalog öffnet sich":""}" data-kurz="${k}" aria-pressed="${VP.werk===w}">${icon(i)}</button>`; }).join("")}<span class="vpp-tr"></span>${t("radierer")}
+    ${VP.werk==="leitung"&&typeof VPC!=="undefined"?(()=>{ const [k,tt,c,da]=vpcStil(VPC.ph); return `<button type="button" class="vpp-b vpp-stil" data-act="vpcLeiter" title="Leiter: ${tt}"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="12" x2="20" y2="12" stroke="${c}" stroke-width="3" ${da?`stroke-dasharray="${da.split(" ").map(v=>v*2.4).join(" ")}"`:""}/><text x="12" y="22" font-size="7" text-anchor="middle" fill="currentColor">${k}</text></svg></button>`; })():`<button type="button" class="vpp-b vpp-stil" data-act="vpnFarbMenue" title="Farbe und Strich"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6" fill="${vpnFarbe(VP.stil.farbe)}"/><line x1="5" y1="20" x2="19" y2="20" stroke="currentColor" stroke-width="${1+d*3}" stroke-linecap="round"/></svg></button>`}
     <span class="vpp-tr"></span><button type="button" class="vpp-b" data-act="vpUndo" title="Rückgängig" data-kurz="Strg+Z" ${VP_H.zurueck.length?"":"disabled"}>${icon("undo")}</button><button type="button" class="vpp-b" data-act="vpRedo" title="Wiederholen" data-kurz="Strg+Y" ${VP_H.vor.length?"":"disabled"}>${icon("vpwRedo")}</button></div>`; }
 let VPN_POP=null;
 function vpnPopWeg(){ if(VPN_POP){ VPN_POP.remove(); VPN_POP=null; } }
@@ -422,6 +424,7 @@ addEventListener("keydown",e=>{ if(nav.v!=="vplan"||!$("#dlg").hidden||!$("#menu
   if(k.startsWith("Arrow")&&VP.nsel.size&&vpDarf()){ halt(); const s=e.shiftKey?5:1, dx=k==="ArrowLeft"?-s:k==="ArrowRight"?s:0, dy=k==="ArrowUp"?-s:k==="ArrowDown"?s:0; [...VP.nsel].forEach(id=>vpnSetz(id,q=>vpnVersch(q,dx,dy))); render(); return; }
   if(k==="F2"&&VP.sel){ halt(); vpZelle(VP.sel,"kab"); return; }
   if(k==="Enter"&&VP.nsel.size===1){ const o=vpnGet([...VP.nsel][0]); if(o&&o.typ==="text"&&vpDarf()){ halt(); vpnTextEdit(o.id); return; } }
+  if((k==="r"||k==="R")&&(VP.werk==="sz"||[...VP.nsel].some(id=>(vpnGet(id)||{}).typ==="sz"))) return;
   const map={m:"marker",l:"linie",a:"pfeil",r:"rechteck",b:"symbol",e:"radierer"}, w=map[k.toLowerCase()];
   if(w&&!e.shiftKey&&vpDarf()){ halt(); if(w==="symbol"){ const el=document.querySelector('[data-act="vpwWerk"][data-v="symbol"]'); const r=el?el.getBoundingClientRect():{left:innerWidth/2,bottom:120}; vpSymWahl(r.left,r.bottom,()=>{ VP.werk="symbol"; VP.nsel.clear(); render(); }); return; } VP.werk=w; VP.nsel.clear(); render(); } },true);
 
