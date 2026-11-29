@@ -860,3 +860,7 @@ body.vgk-zieht #vpt tr[data-id] td{transition:background .1s}
 .va-kan .chip{min-width:38px;justify-content:center}
 .va-kan .chip.belegt:not([aria-pressed="true"]){background:var(--sc-high);color:var(--on-sv);opacity:.6}
 .vpt-mb b{font-weight:700}.vpt-mb b+span{opacity:.75}
+/* iPad und Handy: nur ansehen und anmerken – CAD-Schalter (Raster/Fang) ausblenden */
+body[data-vp-geraet="tablet"] .vpc-sb,body[data-vp-geraet="handy"] .vpc-sb{display:none}
+body[data-vp-geraet="handy"] .vpw-sb{display:none}
+body[data-vp-geraet="handy"] .vpa-zr input{display:none}

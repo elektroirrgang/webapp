@@ -79,10 +79,10 @@ function vpnSvg(key){ const E=vpnAlle(key).sort((a,b)=>(a.z||0)-(b.z||0)||(a.cre
   return s+(typeof vpcKnoten==="function"?vpcKnoten(E):"")+sel+"</g>"; }
 
 /* ---- Speichern ---- */
-function vpnNeu(o){ if(!vpDarf()) return null; const E=vpnAlle(), z=E.reduce((m,x)=>Math.max(m,x.z||0),0)+1;
+function vpnNeu(o){ if(!vpDarfTyp(o&&o.typ)) return null; const E=vpnAlle(), z=E.reduce((m,x)=>Math.max(m,x.z||0),0)+1;
   const r={id:uid(),planId:vpNotizId(vpBlattKey()),gw:"strom",z,...o}; saveRec("planeintraege",r,true); return r; }
-function vpnSetz(id,f){ const e=vpnGet(id); if(!e||!vpDarf()) return; f(e); saveRec("planeintraege",e); }
-function vpnLoeschen(ids){ if(!vpDarf()) return; const L=[...(ids||VP.nsel)]; if(!L.length) return; L.forEach(id=>vpnSetz(id,e=>{ e.deleted=true; })); VP.nsel.clear(); render(); toast(L.length===1?"Objekt gelöscht – Strg+Z holt es zurück":`${L.length} Objekte gelöscht – Strg+Z holt sie zurück`); }
+function vpnSetz(id,f){ const e=vpnGet(id); if(!e||!vpDarfTyp(e.typ)) return; f(e); saveRec("planeintraege",e); }
+function vpnLoeschen(ids){ const L=[...(ids||VP.nsel)].filter(id=>{ const e=vpnGet(id); return e&&vpDarfTyp(e.typ); }); if(!L.length) return; L.forEach(id=>vpnSetz(id,e=>{ e.deleted=true; })); VP.nsel.clear(); render(); toast(L.length===1?"Objekt gelöscht – Strg+Z holt es zurück":`${L.length} Objekte gelöscht – Strg+Z holt sie zurück`); }
 function vpnVersch(e,dx,dy){ if(e.typ==="skizze"||e.typ==="marker"||e.typ==="leitung") e.pts=e.pts.map(q=>[r1(q[0]+dx),r1(q[1]+dy)]);
   else if(e.typ==="linie"||e.typ==="pfeil"){ e.x1=r1(e.x1+dx); e.y1=r1(e.y1+dy); e.x2=r1(e.x2+dx); e.y2=r1(e.y2+dy); } else { e.x=r1(e.x+dx); e.y=r1(e.y+dy); } }
 const vpnKopie=e=>{ const o=JSON.parse(JSON.stringify(e)); ["id","planId","created","updated","by","createdBy","updatedBy","deleted","_v"].forEach(k=>delete o[k]); return o; };
@@ -103,6 +103,7 @@ function vpnGlatt(P){ if(!P||!P.length) return ""; if(P.length<3) return `M${P.m
 const vpnNurSchieben=e=>VP.leertaste||(e.pointerType==="touch"&&VP.stiftDa);
 let VPN_RAD=null;
 let VPN_Z=null, VPN_M=null, VPN_LETZT=null, VPN_DOP=null;
+const vpnDarfSel=()=>VP.nsel.size>0&&[...VP.nsel].every(id=>vpDarfTyp((vpnGet(id)||{}).typ));
 /* Stift/Textmarker: am Ende kurz stillhalten macht den Strich gerade (wie in iPad-Notizen).
    Geschlossene Form → Rechteck. Danach kann man noch weiterziehen; nahe 0/45/90° rastet die Richtung ein. */
 function vpnWinkel(a,p){ const dx=p[0]-a[0], dy=p[1]-a[1], L=Math.hypot(dx,dy); if(L<.5) return p; const g=Math.atan2(dy,dx)*180/Math.PI, k=Math.round(g/45)*45;
@@ -124,11 +125,11 @@ document.addEventListener("pointerdown",e=>{ if(nav.v!=="vplan") return; if(e.po
   if((e.button!==0&&!radEnde)||!e.target.closest||!e.target.closest("#vpBlatt svg")||(VP_PTR&&VP_PTR.size>1)||vpnNurSchieben(e)) return;
   const w=radEnde?"radierer":VP.werk, p=vpPunkt(e); if(!p) return;
   /* Radierer: über Objekte wischen löscht sie (auch das Radier-Ende des Stifts) */
-  if(w==="radierer"){ if(!vpDarf()) return; e.preventDefault(); e.stopPropagation(); VP_ZIEH=null; VPN_RAD={ids:new Set()}; vpnRadiere(e); try{ e.target.setPointerCapture(e.pointerId); }catch(x){} return; }
+  if(w==="radierer"){ if(!vpDarfWerk(w)) return; e.preventDefault(); e.stopPropagation(); VP_ZIEH=null; VPN_RAD={ids:new Set()}; vpnRadiere(e); try{ e.target.setPointerCapture(e.pointerId); }catch(x){} return; }
   /* Text und Symbol: ein Klick setzt das Objekt */
-  if(w==="text"){ if(!vpDarf()) return; e.preventDefault(); e.stopPropagation(); const t=e.target.closest("[data-vpn]"); const alt=t&&vpnGet(t.dataset.vpn); if(alt&&alt.typ==="text"){ vpnTextEdit(alt.id); return; } vpnTextEdit(null,[rS(p[0]),rS(p[1])]); return; }
+  if(w==="text"){ if(!vpDarfWerk(w)) return; e.preventDefault(); e.stopPropagation(); const t=e.target.closest("[data-vpn]"); const alt=t&&vpnGet(t.dataset.vpn); if(alt&&alt.typ==="text"){ vpnTextEdit(alt.id); return; } vpnTextEdit(null,[rS(p[0]),rS(p[1])]); return; }
   if(w==="symbol"){ if(!vpDarf()) return; e.preventDefault(); e.stopPropagation(); const r=vpnNeu({typ:"symbol",sym:VP.symWahl,x:rS(p[0]),y:rS(p[1]),gr:1.4}); if(r){ VP.nsel=new Set([r.id]); render(); } return; }
-  if(VPN_ZEICHNEN.includes(w)){ if(!vpDarf()) return; e.preventDefault(); e.stopPropagation(); const svg=vpnSvgEl(), c=vpnFarbe(w==="marker"?(VP.stil.farbe==="rot"?"gelb":VP.stil.farbe):VP.stil.farbe), d=(VPN_DICKE.find(x=>x[0]===VP.stil.dicke)||VPN_DICKE[1])[2];
+  if(VPN_ZEICHNEN.includes(w)){ if(!vpDarfWerk(w)) return; e.preventDefault(); e.stopPropagation(); const svg=vpnSvgEl(), c=vpnFarbe(w==="marker"?(VP.stil.farbe==="rot"?"gelb":VP.stil.farbe):VP.stil.farbe), d=(VPN_DICKE.find(x=>x[0]===VP.stil.dicke)||VPN_DICKE[1])[2];
     let el; if(w==="stift"||w==="marker"){ el=vpnNS("path"); el.setAttribute("fill","none"); el.setAttribute("stroke",c); el.setAttribute("stroke-width",w==="marker"?3.4:d*(e.pointerType==="pen"&&e.pressure?.55+e.pressure:1)); if(w==="marker") el.setAttribute("stroke-opacity",".38"); el.setAttribute("stroke-linecap","round"); el.setAttribute("stroke-linejoin","round"); el.setAttribute("d",`M${p[0]} ${p[1]}`); }
     else if(w==="linie"||w==="pfeil"){ el=vpnNS("line"); el.setAttribute("stroke",c); el.setAttribute("stroke-width",d); el.setAttribute("stroke-linecap","round"); }
     else { el=vpnNS("path"); el.setAttribute("fill","none"); el.setAttribute("stroke",c); el.setAttribute("stroke-width",d); }
@@ -139,7 +140,7 @@ document.addEventListener("pointerdown",e=>{ if(nav.v!=="vplan") return; if(e.po
   { const ziel=e.target.closest("[data-vpz],[data-vpn],[data-vpk]"), key=ziel?(ziel.dataset.vpz?`z:${ziel.dataset.vpk}:${ziel.dataset.vpz}`:ziel.dataset.vpn?"n:"+ziel.dataset.vpn:"k:"+ziel.dataset.vpk):`l:${Math.round(p[0]/3)}:${Math.round(p[1]/3)}`, jetzt=Date.now();
     const dop=VPN_LETZT&&VPN_LETZT.key===key&&jetzt-VPN_LETZT.t<450; VPN_LETZT={key,t:jetzt};
     VPN_DOP=dop&&!e.shiftKey?{ziel,p,x:e.clientX,y:e.clientY}:null; if(VPN_DOP) VPN_LETZT=null; }
-  const h=e.target.closest("[data-vph]"); if(h&&vpDarf()){ e.preventDefault(); e.stopPropagation(); VP_ZIEH=null; const o=vpnGet(h.dataset.vph); if(!o) return; VPN_M={art:"groesse",id:o.id,ende:h.dataset.ende,start:p,orig:JSON.parse(JSON.stringify(o))}; return; }
+  const h=e.target.closest("[data-vph]"); if(h&&vpDarfTyp((vpnGet(h.dataset.vph)||{}).typ)){ e.preventDefault(); e.stopPropagation(); VP_ZIEH=null; const o=vpnGet(h.dataset.vph); if(!o) return; VPN_M={art:"groesse",id:o.id,ende:h.dataset.ende,start:p,orig:JSON.parse(JSON.stringify(o))}; return; }
   const t=e.target.closest("[data-vpn]");
   if(t){ e.preventDefault(); e.stopPropagation(); VP_ZIEH=null; const id=t.dataset.vpn; let neu=false;
     if(e.shiftKey||e.ctrlKey||e.metaKey){ if(VP.nsel.has(id)) VP.nsel.delete(id); else VP.nsel.add(id); neu=true; }
@@ -156,7 +157,7 @@ document.addEventListener("pointermove",e=>{ if(nav.v!=="vplan") return; if(VPN_
     if(z.w==="linie"||z.w==="pfeil"){ z.el.setAttribute("x1",x1); z.el.setAttribute("y1",y1); z.el.setAttribute("x2",x2); z.el.setAttribute("y2",y2); }
     else { const b={x:Math.min(x1,x2),y:Math.min(y1,y2),w:Math.abs(x2-x1),h:Math.abs(y2-y1)}; z.el.setAttribute("d",z.w==="wolke"&&b.w>3&&b.h>3?vpnWolkePfad(b):`M${b.x} ${b.y}h${b.w}v${b.h}h${-b.w}Z`); } return; }
   const m=VPN_M;
-  if(m.art==="zug"){ const dx=p[0]-m.start[0], dy=p[1]-m.start[1]; if(!m.zog&&Math.hypot(dx,dy)<.8) return; if(!vpDarf()) return; m.zog=true; { const gs=typeof VPC!=="undefined"&&VPC.rfang?2.5:.5; m.d=[Math.round(dx/gs)*gs,Math.round(dy/gs)*gs]; }
+  if(m.art==="zug"){ const dx=p[0]-m.start[0], dy=p[1]-m.start[1]; if(!m.zog&&Math.hypot(dx,dy)<.8) return; if(!vpDarf()&&!(m.ids||[]).every(id=>vpDarfTyp((vpnGet(id)||{}).typ))) return; m.zog=true; { const gs=typeof VPC!=="undefined"&&VPC.rfang?2.5:.5; m.d=[Math.round(dx/gs)*gs,Math.round(dy/gs)*gs]; }
     m.ids.forEach(id=>document.querySelectorAll(`#vpBlatt [data-vpn="${CSS.escape(id)}"],#vpBlatt [data-vpns="${CSS.escape(id)}"]`).forEach(el=>el.setAttribute("transform",`translate(${m.d[0]} ${m.d[1]})`))); return; }
   if(m.art==="rahmen"){ const [x1,y1]=m.start; m.el.setAttribute("x",Math.min(x1,p[0])); m.el.setAttribute("y",Math.min(y1,p[1])); m.el.setAttribute("width",Math.abs(p[0]-x1)); m.el.setAttribute("height",Math.abs(p[1]-y1)); m.ende=p; return; }
   if(m.art==="groesse"){ const o=JSON.parse(JSON.stringify(m.orig)), dx=p[0]-m.start[0], dy=p[1]-m.start[1];
@@ -250,7 +251,7 @@ document.addEventListener("input",e=>{ const el=e.target; if(!el||!el.classList|
   if(!q){ T.hidden=true; T.innerHTML=""; G.hidden=false; if(O) O.hidden=false; leer.hidden=true; return; }
   const B=[...G.querySelectorAll("button[data-such]")].filter(b=>b.dataset.such.includes(q)); T.innerHTML=B.map(b=>b.outerHTML).join(""); T.hidden=!B.length; G.hidden=true; if(O) O.hidden=true; leer.hidden=!!B.length; });
 function vpDoppel(ziel,p){ vpnEdWeg(true); vpZelleWeg(true);
-  if(ziel&&ziel.dataset.vpn){ const o=vpnGet(ziel.dataset.vpn); if(o&&o.typ==="text"&&vpDarf()) vpnTextEdit(o.id); return; }
+  if(ziel&&ziel.dataset.vpn){ const o=vpnGet(ziel.dataset.vpn); if(o&&o.typ==="text"&&vpDarfTyp("text")) vpnTextEdit(o.id); return; }
   if(ziel&&ziel.dataset.vpz){ VP.sel=ziel.dataset.vpk; VP.msel.clear(); VP.nsel.clear(); const f=ziel.dataset.vpz, id=ziel.dataset.vpk; if(!document.querySelector(`#vpBlatt [data-vpk="${CSS.escape(id)}"].vpk-an`)){ render(); } setTimeout(()=>vpZelle(id,f),0); return; }
   if(ziel&&ziel.dataset.vpk){ VP.sel=ziel.dataset.vpk; VP.msel.clear(); VP.panel=true; VP_SEK["abg-leitung"]=true; render(); setTimeout(()=>{ const f=document.getElementById("f_vpKab"); if(f){ f.focus(); f.select(); } },30); return; }
   if(p&&p[1]>252&&p[1]<282&&p[0]>25&&p[0]<405){ VP.sel=null; VP.msel.clear(); VP.nsel.clear(); VP.panel=true; VP_SEK["plan-ang"]=true; render(); setTimeout(()=>document.getElementById("f_vpNr")?.focus(),30); return; }
@@ -371,7 +372,13 @@ function vpBlattHilfe(art){ let s=""; if(art==="raster"){ for(let x=30;x<=400;x+
 
 /* ---- Werkzeugleiste am Blatt: senkrecht links, für Maus, Touchpad und Stiftmonitor ---- */
 (()=>{ try{ VP.palette=localStorage.getItem("irrgang_vp_palette")!=="aus"; VP.rad=localStorage.getItem("irrgang_vp_rad")||"auto"; }catch(e){ VP.palette=true; VP.rad="auto"; } })();
-function vpPalette(darf){ if(!darf||VP.palette===false) return "";
+function vpPalette(darf){ if(VP.palette===false) return "";
+  if(!darf){ /* iPad: nur Anmerken · Handy: nur Text-Bemerkungen */ if(!vpDarfRecht()||VP.geraet==="pc") return "";
+    const tt=w=>{ const [n,i]=VP_WERKZ[w]; return `<button type="button" class="vpp-b${VP.werk===w?" an":""}" data-act="vpwWerk" data-v="${w}" title="${n}" aria-pressed="${VP.werk===w}">${icon(i)}</button>`; };
+    const L=VP.geraet==="handy"?["hand","text"]:["hand","stift","marker","text"], L2=VP.geraet==="handy"?[]:["linie","pfeil","rechteck"];
+    const d0=(VPN_DICKE.find(x=>x[0]===VP.stil.dicke)||VPN_DICKE[1])[2];
+    return `<div class="vpp vpp-anm" role="toolbar" aria-label="Anmerken">${L.map(tt).join("")}${L2.length?`<span class="vpp-tr"></span>${L2.map(tt).join("")}<span class="vpp-tr"></span>${tt("radierer")}<button type="button" class="vpp-b vpp-stil" data-act="vpnFarbMenue" title="Farbe und Strich"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6" fill="${vpnFarbe(VP.stil.farbe)}"/><line x1="5" y1="20" x2="19" y2="20" stroke="currentColor" stroke-width="${1+d0*3}" stroke-linecap="round"/></svg></button>
+      <span class="vpp-tr"></span><button type="button" class="vpp-b" data-act="vpUndo" title="Rückgängig" ${VP_H.zurueck.length?"":"disabled"}>${icon("undo")}</button><button type="button" class="vpp-b" data-act="vpRedo" title="Wiederholen" ${VP_H.vor.length?"":"disabled"}>${icon("vpwRedo")}</button>`:""}</div>`; }
   const t=w=>{ const [n,i,k]=VP_WERKZ[w]; return `<button type="button" class="vpp-b${VP.werk===w?" an":""}" data-act="vpwWerk" data-v="${w}" title="${n}" data-kurz="${k}" aria-pressed="${VP.werk===w}">${icon(i)}</button>`; };
   const d=(VPN_DICKE.find(x=>x[0]===VP.stil.dicke)||VPN_DICKE[1])[2];
   return `<div class="vpp" role="toolbar" aria-label="Werkzeuge">${["hand","stift","marker","text"].map(t).join("")}<span class="vpp-tr"></span>${["linie","pfeil","rechteck","symbol"].map(t).join("")}<span class="vpp-tr"></span>${["leitung","sz"].map(w=>{ const [n,i,k]=VP_WERKZ[w]; return `<button type="button" class="vpp-b${VP.werk===w?" an":""}" data-act="vpcWerk" data-v="${w}" title="${n}${w==="sz"?" – Katalog öffnet sich":""}" data-kurz="${k}" aria-pressed="${VP.werk===w}">${icon(i)}</button>`; }).join("")}<span class="vpp-tr"></span>${t("radierer")}
@@ -428,20 +435,20 @@ addEventListener("keydown",e=>{ if(nav.v!=="vplan"||!$("#dlg").hidden||!$("#menu
   const k=e.key, strg=e.ctrlKey||e.metaKey; const halt=()=>{ e.preventDefault(); e.stopImmediatePropagation(); };
   if(strg&&!e.shiftKey){ const kk=k.toLowerCase();
     if(kk==="c"){ if(VP.nsel.size){ halt(); vpnKopieren(false); return; } if(VP.sel&&!VP.msel.size){ halt(); vpAbgKopieren(); return; } }
-    if(kk==="x"&&VP.nsel.size&&vpDarf()){ halt(); vpnKopieren(true); return; }
+    if(kk==="x"&&VP.nsel.size&&vpnDarfSel()){ halt(); vpnKopieren(true); return; }
     if(kk==="v"){ if(VPN_CLIP&&VPN_CLIP.art==="abg"&&(VP.sel||VP.msel.size)){ halt(); vpAbgEinfuegen(); return; } if(VPN_CLIP&&VPN_CLIP.art==="obj"){ halt(); vpnEinfuegen(); return; } }
-    if(kk==="d"&&VP.nsel.size&&vpDarf()){ halt(); vpnDuplizieren(); return; }
+    if(kk==="d"&&VP.nsel.size&&vpnDarfSel()){ halt(); vpnDuplizieren(); return; }
     if(kk==="a"){ halt(); VP.nsel=new Set(vpnAlle().map(q=>q.id)); VP.sel=null; VP.msel.clear(); if(VP.nsel.size) VP.panel=true; render(); return; }
     return; }
   if(strg||e.altKey) return;
-  if((k==="Delete"||k==="Backspace")&&VP.nsel.size&&vpDarf()){ halt(); vpnLoeschen(); return; }
+  if((k==="Delete"||k==="Backspace")&&VP.nsel.size&&vpnDarfSel()){ halt(); vpnLoeschen(); return; }
   if(k==="Escape"&&(VP.nsel.size||VP.msel.size)){ halt(); VP.nsel.clear(); VP.msel.clear(); render(); return; }
-  if(k.startsWith("Arrow")&&VP.nsel.size&&vpDarf()){ halt(); const s=e.shiftKey?5:1, dx=k==="ArrowLeft"?-s:k==="ArrowRight"?s:0, dy=k==="ArrowUp"?-s:k==="ArrowDown"?s:0; [...VP.nsel].forEach(id=>vpnSetz(id,q=>vpnVersch(q,dx,dy))); render(); return; }
+  if(k.startsWith("Arrow")&&VP.nsel.size&&vpnDarfSel()){ halt(); const s=e.shiftKey?5:1, dx=k==="ArrowLeft"?-s:k==="ArrowRight"?s:0, dy=k==="ArrowUp"?-s:k==="ArrowDown"?s:0; [...VP.nsel].forEach(id=>vpnSetz(id,q=>vpnVersch(q,dx,dy))); render(); return; }
   if(k==="F2"&&VP.sel){ halt(); vpZelle(VP.sel,"kab"); return; }
-  if(k==="Enter"&&VP.nsel.size===1){ const o=vpnGet([...VP.nsel][0]); if(o&&o.typ==="text"&&vpDarf()){ halt(); vpnTextEdit(o.id); return; } }
+  if(k==="Enter"&&VP.nsel.size===1){ const o=vpnGet([...VP.nsel][0]); if(o&&o.typ==="text"&&vpDarfTyp("text")){ halt(); vpnTextEdit(o.id); return; } }
   if((k==="r"||k==="R")&&(VP.werk==="sz"||[...VP.nsel].some(id=>(vpnGet(id)||{}).typ==="sz"))) return;
   const map={m:"marker",l:"linie",a:"pfeil",r:"rechteck",b:"symbol",e:"radierer"}, w=map[k.toLowerCase()];
-  if(w&&!e.shiftKey&&vpDarf()){ halt(); if(w==="symbol"){ const el=document.querySelector('[data-act="vpwWerk"][data-v="symbol"]'); const r=el?el.getBoundingClientRect():{left:innerWidth/2,bottom:120}; vpSymWahl(r.left,r.bottom,()=>{ VP.werk="symbol"; VP.nsel.clear(); render(); }); return; } VP.werk=w; VP.nsel.clear(); render(); } },true);
+  if(w&&!e.shiftKey&&vpDarfWerk(w)){ halt(); if(w==="symbol"){ const el=document.querySelector('[data-act="vpwWerk"][data-v="symbol"]'); const r=el?el.getBoundingClientRect():{left:innerWidth/2,bottom:120}; vpSymWahl(r.left,r.bottom,()=>{ VP.werk="symbol"; VP.nsel.clear(); render(); }); return; } VP.werk=w; VP.nsel.clear(); render(); } },true);
 
 /* ===== Abgänge wie in einem CAD-Programm: Leitung passend zur Polzahl, Absicherung ändern, Abgänge einfügen, verschieben, löschen ===== */
 /* Richtwerte Iz für NYM/NYY, Verlegeart C (direkt in/auf der Wand), 30 °C, ohne Häufung: [2 belastete Adern, 3 belastete Adern] */
