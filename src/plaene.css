@@ -518,3 +518,26 @@ button.vpi-status{cursor:pointer}.vpi-status.warn{background:var(--wip-c);color:
 @media (hover:none){.vpw-such kbd{display:none}}
 .vpw-panel .vs-el>div{min-height:36px;padding:2px 2px 2px 12px;border-radius:10px}.vpw-panel .vs-el .icon-btn{width:30px;height:30px}.vpw-panel .vs-el .icon-btn .ic{width:17px;height:17px}
 .vpw-panel .vs-ger .icon-btn{width:30px;height:30px}
+/* Menüband kompakt: eine Zeile nur mit Symbolen */
+.vpw-band.kompakt{min-height:0;height:44px;padding:0 6px;align-items:center;gap:0}
+.vpk-gr{display:flex;align-items:center;gap:2px;padding:0 6px;position:relative}
+.vpk-gr+.vpk-gr::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:1px;background:var(--outline-v)}
+.vpk-b{display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:8px;background:none;color:var(--on-surface);cursor:pointer;flex:none}
+.vpk-b .ic{width:20px;height:20px}.vpk-b .dreh .ic{transform:rotate(180deg)}
+.vpk-b:hover:not(:disabled){background:var(--sc-high)}.vpk-b.an{background:var(--sec-c);color:var(--on-sec-c)}.vpk-b:disabled{opacity:.35;cursor:default}
+.vpk-b .vpb-i em{top:-6px;right:-9px}
+.vpw-band.kompakt .vpw-bz{align-self:center;margin:0 2px}
+/* Menüband ausgeblendet: klappt beim Klick auf ein Register über dem Blatt auf */
+.vpw-schwebe{position:relative;height:0;z-index:8;flex:none}
+.vpw-schwebe>.vpw-band{position:absolute;left:0;right:0;top:0;box-shadow:0 8px 20px rgba(0,0,0,.22)}
+/* Dunkelmodus der Arbeitsfläche: neutrales Graphit statt Braun-/Olivtönen, Rot nur als Akzent (Max 29.11.2026) */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .vpw{--surface:#202124;--sc:#18191B;--sc-low:#26272A;--sc-high:#2F3034;--sc-highest:#3A3B40;--feld:#2A2B2F;--outline-v:#323338;--outline:#4A4C52;
+  --on-surface:#E9E9EB;--on-sv:#A2A4AA;--sec-c:#3B3D43;--on-sec-c:#F4F4F5;--pc:#3B3D43;--on-pc:#F4F4F5;--primary:#E3343E;--on-primary:#FFFFFF;--wip-c:#26272A;--on-wip-c:#E9E9EB;--vpw-b:#111214;--vpw-warn:#F2B84B}}
+:root[data-theme="dark"] .vpw{--surface:#202124;--sc:#18191B;--sc-low:#26272A;--sc-high:#2F3034;--sc-highest:#3A3B40;--feld:#2A2B2F;--outline-v:#323338;--outline:#4A4C52;
+  --on-surface:#E9E9EB;--on-sv:#A2A4AA;--sec-c:#3B3D43;--on-sec-c:#F4F4F5;--pc:#3B3D43;--on-pc:#F4F4F5;--primary:#E3343E;--on-primary:#FFFFFF;--wip-c:#26272A;--on-wip-c:#E9E9EB;--vpw-b:#111214;--vpw-warn:#F2B84B}
+.vpw{--vpw-warn:#B26A00}
+.vpi-status.warn>.ic:first-child,.vpi-hinw .ic{color:var(--vpw-warn)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .vpw .vpo-reg [role="tab"].an{background:var(--surface)}:root:not([data-theme="light"]) .vpw .vpo-reg [role="tab"].datei{color:#FF6B73}}
+:root[data-theme="dark"] .vpw .vpo-reg [role="tab"].datei{color:#FF6B73}
+.vpw .vpw-band{background:var(--surface)}
+.vpw .vpb-g.an,.vpw .vpb-k.an,.vpw .vpk-b.an{box-shadow:inset 0 -2px 0 var(--primary)}
