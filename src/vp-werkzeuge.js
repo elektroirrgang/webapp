@@ -19,12 +19,13 @@ Object.assign(IC,{
   vpwEinfuegen:"M19 2h-4.18A3 3 0 0 0 12 0a3 3 0 0 0-2.82 2H5a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 18H5V4h2v3h10V4h2v16z",
   vpwLoeschen:"M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z",
   vpwStaerke:"M3 17h18v-2H3v2zm0 3h18v-1H3v1zm0-7h18v-3H3v3zm0-9v4h18V4H3z",
+  vpwRadierer:"M16.24 3.56l4.95 4.94a2 2 0 0 1 0 2.83L12 20.53A5 5 0 0 1 8.46 22H5.88a2 2 0 0 1-1.42-.59l-1.95-1.94a2 2 0 0 1 0-2.83L13.41 3.56a2 2 0 0 1 2.83 0zM4.22 15.58l3.54 3.53c.39.39.9.59 1.41.59h.75l3.53-3.54-4.95-4.95-4.28 4.37zM21 20v2h-7l2-2h5z",
   vpwBearb:"M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"});
 const VPN_FARBE=[["rot","Rot","#D7262E"],["schwarz","Schwarz","#1B1F24"],["blau","Blau","#1F62C4"],["gruen","Grün","#1E8E3E"],["gelb","Gelb","#F5C400"]];
 const vpnFarbe=n=>(VPN_FARBE.find(x=>x[0]===n)||VPN_FARBE[0])[2];
 const VPN_DICKE=[["fein","Fein",.3],["mittel","Mittel",.55],["dick","Dick",1]];
 const VPN_GROESSE=[["klein","Klein",2.5],["mittel","Mittel",3.5],["gross","Groß",5]];
-const VP_WERKZ={hand:["Auswählen","vpwAuswahl","V"],stift:["Stift","vpwStift","S"],marker:["Textmarker","vpwMarker","M"],linie:["Linie","vpwLinie","L"],pfeil:["Pfeil","vpwPfeil","A"],rechteck:["Rechteck","vpwRechteck","R"],wolke:["Änderungswolke","vpwWolke","W"],text:["Text","vpwText","T"],symbol:["Betriebsmittel","vpwSymbol","B"]};
+const VP_WERKZ={hand:["Auswählen","vpwAuswahl","V"],stift:["Stift","vpwStift","S"],marker:["Textmarker","vpwMarker","M"],linie:["Linie","vpwLinie","L"],pfeil:["Pfeil","vpwPfeil","A"],rechteck:["Rechteck","vpwRechteck","R"],text:["Text","vpwText","T"],symbol:["Betriebsmittel","vpwSymbol","B"],radierer:["Radierer","vpwRadierer","E"]};
 const VPN_TYP={text:"Text",skizze:"Freihand",marker:"Textmarker",linie:"Linie",pfeil:"Pfeil",rechteck:"Rechteck",wolke:"Änderungswolke",symbol:"Betriebsmittel"};
 (()=>{ let st={}; try{ st=JSON.parse(localStorage.getItem("irrgang_vp_stil")||"{}")||{}; }catch(e){}
   VP.stil={farbe:VPN_FARBE.some(x=>x[0]===st.farbe)?st.farbe:"rot",dicke:VPN_DICKE.some(x=>x[0]===st.dicke)?st.dicke:"mittel"}; VP.symWahl=st.sym||"sd"; VP.nsel=new Set(); VP.msel=new Set(); })();
@@ -51,8 +52,8 @@ function vpnForm(e,c){ const d=(VPN_DICKE.find(x=>x[0]===e.dicke)||VPN_DICKE[1])
   switch(e.typ){
     case "text":{ const gr=+e.gr||3.5, Z=String(e.text||"").split("\n"), b=vpnBox(e);
       return (e.rahmen?`<rect x="${r1(b.x)}" y="${r1(b.y)}" width="${r1(b.w)}" height="${r1(b.h)}" rx=".6" fill="#fff" stroke="${c}" stroke-width=".35"/>`:"")+`<text x="${e.x}" y="${e.y}" font-size="${gr}" font-weight="${e.fett===false?400:700}" fill="${c}" font-family="Arial, Helvetica, sans-serif">${Z.map((z,i)=>`<tspan x="${e.x}" dy="${i?gr*1.28:0}">${esc(z)||" "}</tspan>`).join("")}</text>`; }
-    case "skizze": return `<polyline points="${(e.pts||[]).map(q=>q.join(",")).join(" ")}" ${st}/>`;
-    case "marker": return `<polyline points="${(e.pts||[]).map(q=>q.join(",")).join(" ")}" fill="none" stroke="${c}" stroke-opacity=".38" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    case "skizze": return `<path d="${vpnGlatt(e.pts)}" fill="none" stroke="${c}" stroke-width="${r1(d*(e.pr?.55+e.pr:1)*100)/100}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    case "marker": return `<path d="${vpnGlatt(e.pts)}" fill="none" stroke="${c}" stroke-opacity=".38" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`;
     case "linie": return `<line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" ${st}/>`;
     case "pfeil": return `<line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" ${st}/>`+vpnPfeilKopf(e.x1,e.y1,e.x2,e.y2,c,d);
     case "rechteck":{ const b=vpnBox(e); return `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" ${e.fuell?`fill="${c}" fill-opacity=".1"`:`fill="none"`} stroke="${c}" stroke-width="${d}"/>`; }
@@ -70,9 +71,9 @@ function vpnSvg(key){ const E=vpnAlle(key).sort((a,b)=>(a.z||0)-(b.z||0)||(a.cre
       :e.typ==="skizze"||e.typ==="marker"?`<polyline points="${(e.pts||[]).map(q=>q.join(",")).join(" ")}" fill="none" stroke="#000" stroke-opacity="0" stroke-width="3" pointer-events="stroke"/>`
       :`<rect x="${b.x-.6}" y="${b.y-.6}" width="${b.w+1.2}" height="${b.h+1.2}" fill="#000" fill-opacity="0" pointer-events="all"/>`;
     s+=`<g${schirm?` data-vpn="${esc(e.id)}" class="vpn"`:""}>${vpnForm(e,col(e))}${hit}</g>`;
-    if(schirm&&VP.nsel.has(e.id)){ const B=(e.typ==="linie"||e.typ==="pfeil")?null:b, hs=2;
+    if(schirm&&VP.nsel.has(e.id)){ const B=(e.typ==="linie"||e.typ==="pfeil")?null:b, hs=VP.grob?3.6:2;
       sel+=`<g class="vpn-sel" data-vpns="${esc(e.id)}">${B?`<rect x="${r1(B.x-.8)}" y="${r1(B.y-.8)}" width="${r1(B.w+1.6)}" height="${r1(B.h+1.6)}" fill="none" stroke="#1F6FEB" stroke-width=".3" stroke-dasharray="1.2 .8" pointer-events="none"/>`:""}
-        ${(e.typ==="linie"||e.typ==="pfeil")?[1,2].map(i=>`<circle data-vph="${esc(e.id)}" data-ende="${i}" cx="${e["x"+i]}" cy="${e["y"+i]}" r="1.2" fill="#fff" stroke="#1F6FEB" stroke-width=".35" style="cursor:crosshair"/>`).join("")
+        ${(e.typ==="linie"||e.typ==="pfeil")?[1,2].map(i=>`<circle data-vph="${esc(e.id)}" data-ende="${i}" cx="${e["x"+i]}" cy="${e["y"+i]}" r="${VP.grob?2:1.2}" fill="#fff" stroke="#1F6FEB" stroke-width=".35" style="cursor:crosshair"/>`).join("")
           :VP.nsel.size===1&&e.typ!=="skizze"&&e.typ!=="marker"?`<rect data-vph="${esc(e.id)}" x="${r1(B.x+B.w+.8-hs/2)}" y="${r1(B.y+B.h+.8-hs/2)}" width="${hs}" height="${hs}" fill="#fff" stroke="#1F6FEB" stroke-width=".35" style="cursor:nwse-resize"/>`:""}</g>`; } });
   return s+sel+"</g>"; }
 
@@ -94,22 +95,32 @@ function vpnEbene(vorne){ const E=vpnAlle(), mx=Math.max(0,...E.map(x=>x.z||0)),
 
 /* ---- Werkzeuge: Zeichnen mit der Maus oder dem Stift ---- */
 const VPN_ZEICHNEN=["stift","marker","linie","pfeil","rechteck","wolke"];
+/* Freihand glätten: Kurven durch die Mitten der Punkte – sieht aus wie mit dem Stift gezogen, nicht eckig */
+function vpnGlatt(P){ if(!P||!P.length) return ""; if(P.length<3) return `M${P.map(q=>q[0]+" "+q[1]).join(" L")}`; let d=`M${P[0][0]} ${P[0][1]}`;
+  for(let i=1;i<P.length-1;i++) d+=` Q${P[i][0]} ${P[i][1]} ${r1((P[i][0]+P[i+1][0])/2)} ${r1((P[i][1]+P[i+1][1])/2)}`; const l=P[P.length-1]; return d+` L${l[0]} ${l[1]}`; }
+/* Stift, Touch, Leertaste: wer was darf (Stiftmonitor: Finger verschiebt, Stift zeichnet) */
+const vpnNurSchieben=e=>VP.leertaste||(e.pointerType==="touch"&&VP.stiftDa);
+let VPN_RAD=null;
 let VPN_Z=null, VPN_M=null, VPN_LETZT=null, VPN_DOP=null;
 const vpnSvgEl=()=>document.querySelector("#vpBlatt svg");
 const vpnNS=t=>document.createElementNS("http://www.w3.org/2000/svg",t);
 function vpnFang(p,start,shift,typ){ let [x,y]=[rS(p[0]),rS(p[1])]; if(shift&&start){ const dx=x-start[0], dy=y-start[1];
     if(typ==="rechteck"||typ==="wolke"){ const m=Math.max(Math.abs(dx),Math.abs(dy)); x=start[0]+Math.sign(dx||1)*m; y=start[1]+Math.sign(dy||1)*m; }
     else { const a=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*(Math.PI/4), l=Math.hypot(dx,dy); x=r1(start[0]+l*Math.cos(a)); y=r1(start[1]+l*Math.sin(a)); } } return [x,y]; }
-document.addEventListener("pointerdown",e=>{ if(nav.v!=="vplan"||e.button!==0||!e.target.closest||!e.target.closest("#vpBlatt svg")||(VP_PTR&&VP_PTR.size>1)) return;
-  const w=VP.werk, p=vpPunkt(e); if(!p) return;
+document.addEventListener("pointerdown",e=>{ if(nav.v!=="vplan") return; if(e.pointerType==="pen") VP.stiftDa=true; VP.grob=e.pointerType!=="mouse";
+  const radEnde=e.pointerType==="pen"&&(e.button===5||(e.buttons&32));
+  if((e.button!==0&&!radEnde)||!e.target.closest||!e.target.closest("#vpBlatt svg")||(VP_PTR&&VP_PTR.size>1)||vpnNurSchieben(e)) return;
+  const w=radEnde?"radierer":VP.werk, p=vpPunkt(e); if(!p) return;
+  /* Radierer: über Objekte wischen löscht sie (auch das Radier-Ende des Stifts) */
+  if(w==="radierer"){ if(!vpDarf()) return; e.preventDefault(); e.stopPropagation(); VP_ZIEH=null; VPN_RAD={ids:new Set()}; vpnRadiere(e); try{ e.target.setPointerCapture(e.pointerId); }catch(x){} return; }
   /* Text und Symbol: ein Klick setzt das Objekt */
   if(w==="text"){ if(!vpDarf()) return; e.preventDefault(); e.stopPropagation(); const t=e.target.closest("[data-vpn]"); const alt=t&&vpnGet(t.dataset.vpn); if(alt&&alt.typ==="text"){ vpnTextEdit(alt.id); return; } vpnTextEdit(null,[rS(p[0]),rS(p[1])]); return; }
   if(w==="symbol"){ if(!vpDarf()) return; e.preventDefault(); e.stopPropagation(); const r=vpnNeu({typ:"symbol",sym:VP.symWahl,x:rS(p[0]),y:rS(p[1]),gr:1.4}); if(r){ VP.nsel=new Set([r.id]); render(); } return; }
   if(VPN_ZEICHNEN.includes(w)){ if(!vpDarf()) return; e.preventDefault(); e.stopPropagation(); const svg=vpnSvgEl(), c=vpnFarbe(w==="marker"?(VP.stil.farbe==="rot"?"gelb":VP.stil.farbe):VP.stil.farbe), d=(VPN_DICKE.find(x=>x[0]===VP.stil.dicke)||VPN_DICKE[1])[2];
-    let el; if(w==="stift"||w==="marker"){ el=vpnNS("polyline"); el.setAttribute("fill","none"); el.setAttribute("stroke",c); el.setAttribute("stroke-width",w==="marker"?3.4:d); if(w==="marker") el.setAttribute("stroke-opacity",".38"); el.setAttribute("stroke-linecap","round"); el.setAttribute("stroke-linejoin","round"); el.setAttribute("points",p.join(",")); }
+    let el; if(w==="stift"||w==="marker"){ el=vpnNS("path"); el.setAttribute("fill","none"); el.setAttribute("stroke",c); el.setAttribute("stroke-width",w==="marker"?3.4:d*(e.pointerType==="pen"&&e.pressure?.55+e.pressure:1)); if(w==="marker") el.setAttribute("stroke-opacity",".38"); el.setAttribute("stroke-linecap","round"); el.setAttribute("stroke-linejoin","round"); el.setAttribute("d",`M${p[0]} ${p[1]}`); }
     else if(w==="linie"||w==="pfeil"){ el=vpnNS("line"); el.setAttribute("stroke",c); el.setAttribute("stroke-width",d); el.setAttribute("stroke-linecap","round"); }
     else { el=vpnNS("path"); el.setAttribute("fill","none"); el.setAttribute("stroke",c); el.setAttribute("stroke-width",d); }
-    svg.appendChild(el); const s0=vpnFang(p); VPN_Z={w,el,start:s0,pts:[p],ende:s0,c,d}; try{ e.target.setPointerCapture(e.pointerId); }catch(x){} return; }
+    svg.appendChild(el); const s0=vpnFang(p); VPN_Z={w,el,start:s0,pts:[p],ende:s0,c,d,stift:e.pointerType==="pen",pr:e.pointerType==="pen"&&e.pressure?[e.pressure]:[]}; try{ e.target.setPointerCapture(e.pointerId); }catch(x){} return; }
   /* Auswählen: Objekt anfassen, Größe ändern, Auswahlrechteck mit Umschalt */
   if(w!=="hand") return;
   /* Doppelklick selbst erkennen – der erste Klick baut das Blatt neu auf, ein echtes dblclick käme dann nicht an */
@@ -125,9 +136,9 @@ document.addEventListener("pointerdown",e=>{ if(nav.v!=="vplan"||e.button!==0||!
     VPN_M={art:"zug",start:p,ids:[...VP.nsel],orig:[...VP.nsel].map(i=>vpnGet(i)).filter(Boolean).map(x=>JSON.parse(JSON.stringify(x))),neu,zog:false}; return; }
   if(e.shiftKey){ e.preventDefault(); e.stopPropagation(); VP_ZIEH=null; const svg=vpnSvgEl(), el=vpnNS("rect"); el.setAttribute("fill","#1F6FEB"); el.setAttribute("fill-opacity",".08"); el.setAttribute("stroke","#1F6FEB"); el.setAttribute("stroke-width",".3"); el.setAttribute("stroke-dasharray","1.2 .8"); svg.appendChild(el); VPN_M={art:"rahmen",start:p,el}; return; }
 },true);
-document.addEventListener("pointermove",e=>{ if(nav.v!=="vplan") return; const p=(VPN_Z||VPN_M)&&vpPunkt(e); if(!p) return;
+document.addEventListener("pointermove",e=>{ if(nav.v!=="vplan") return; if(VPN_RAD){ vpnRadiere(e); return; } const p=(VPN_Z||VPN_M)&&vpPunkt(e); if(!p) return;
   if(VPN_Z){ const z=VPN_Z;
-    if(z.w==="stift"||z.w==="marker"){ const l=z.pts[z.pts.length-1]; if(Math.hypot(p[0]-l[0],p[1]-l[1])<.5) return; z.pts.push(p); z.el.setAttribute("points",z.pts.map(q=>q.join(",")).join(" ")); return; }
+    if(z.w==="stift"||z.w==="marker"){ const l=z.pts[z.pts.length-1]; if(Math.hypot(p[0]-l[0],p[1]-l[1])<(z.stift?.3:.45)) return; z.pts.push(p); if(z.stift&&e.pressure) z.pr.push(e.pressure); z.el.setAttribute("d",vpnGlatt(z.pts)); return; }
     const q=vpnFang(p,z.start,e.shiftKey,z.w); z.ende=q; const [x1,y1]=z.start, [x2,y2]=q;
     if(z.w==="linie"||z.w==="pfeil"){ z.el.setAttribute("x1",x1); z.el.setAttribute("y1",y1); z.el.setAttribute("x2",x2); z.el.setAttribute("y2",y2); }
     else { const b={x:Math.min(x1,x2),y:Math.min(y1,y2),w:Math.abs(x2-x1),h:Math.abs(y2-y1)}; z.el.setAttribute("d",z.w==="wolke"&&b.w>3&&b.h>3?vpnWolkePfad(b):`M${b.x} ${b.y}h${b.w}v${b.h}h${-b.w}Z`); } return; }
@@ -142,10 +153,11 @@ document.addEventListener("pointermove",e=>{ if(nav.v!=="vplan") return; const p
     else if(o.typ==="symbol"){ const b=vpnBox(m.orig); o.gr=Math.max(.5,Math.min(6,Math.round((+m.orig.gr||1)*(b.h+dy)/Math.max(1,b.h)*10)/10)); }
     m.neu=o; const g=document.querySelector(`#vpBlatt [data-vpn="${CSS.escape(o.id)}"]`); if(g){ g.innerHTML=vpnForm(o,vpnFarbe(o.farbe||(o.typ==="marker"?"gelb":"rot"))); } } },true);
 document.addEventListener("pointerup",e=>{ if(nav.v!=="vplan") return;
+  if(VPN_RAD){ const r=VPN_RAD; VPN_RAD=null; VP.zog=Date.now(); if(r.ids.size) vpnLoeschen([...r.ids]); return; }
   /* zweiter Klick ohne Bewegung = Doppelklick */
   if(VPN_DOP){ const d=VPN_DOP; VPN_DOP=null; if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<5){ VPN_M=null; VP_ZIEH=null; VP.zog=Date.now(); setTimeout(()=>vpDoppel(d.ziel,d.p),0); return; } }
   if(VPN_Z){ const z=VPN_Z; VPN_Z=null; z.el.remove(); const [x1,y1]=z.start, [x2,y2]=z.ende, base={farbe:z.w==="marker"?(VP.stil.farbe==="rot"?"gelb":VP.stil.farbe):VP.stil.farbe,dicke:VP.stil.dicke};
-    if((z.w==="stift"||z.w==="marker")&&z.pts.length>1) vpnNeu({typ:z.w==="stift"?"skizze":"marker",pts:z.pts,...base});
+    if((z.w==="stift"||z.w==="marker")&&z.pts.length>1){ const o={typ:z.w==="stift"?"skizze":"marker",pts:z.pts,...base}; if(z.pr.length) o.pr=Math.round(z.pr.reduce((a,b)=>a+b,0)/z.pr.length*100)/100; vpnNeu(o); }
     else if((z.w==="linie"||z.w==="pfeil")&&Math.hypot(x2-x1,y2-y1)>=1) vpnNeu({typ:z.w,x1,y1,x2,y2,...base});
     else if((z.w==="rechteck"||z.w==="wolke")&&Math.abs(x2-x1)>=2&&Math.abs(y2-y1)>=2) vpnNeu({typ:z.w,x:Math.min(x1,x2),y:Math.min(y1,y2),w:Math.abs(x2-x1),h:Math.abs(y2-y1),...base});
     render(); return; }
@@ -159,6 +171,7 @@ document.addEventListener("pointerup",e=>{ if(nav.v!=="vplan") return;
     if(VP.msel.size===1&&!VP.nsel.size){ VP.sel=[...VP.msel][0]; VP.msel.clear(); } else if(VP.msel.size) VP.sel=null;
     if(VP.nsel.size||VP.msel.size||VP.sel) VP.panel=true; render(); return; }
   if(m.art==="groesse"){ if(m.neu){ const n=m.neu; vpnSetz(n.id,x=>{ ["x1","y1","x2","y2","w","h","gr"].forEach(k=>{ if(n[k]!=null) x[k]=n[k]; }); }); } VP.zog=Date.now(); render(); return; } },true);
+function vpnRadiere(e){ const el=document.elementFromPoint(e.clientX,e.clientY), g=el&&el.closest&&el.closest("#vpBlatt [data-vpn]"); if(!g||VPN_RAD.ids.has(g.dataset.vpn)) return; VPN_RAD.ids.add(g.dataset.vpn); g.style.opacity=".15"; }
 /* Klick ins Leere hebt die Auswahl auf */
 document.addEventListener("click",e=>{ if(nav.v!=="vplan"||VP.werk!=="hand"||!e.target.closest||!e.target.closest("#vpB")) return; if(VP.zog&&Date.now()-VP.zog<400) return;
   if(e.target.closest("[data-vpn],[data-vph],[data-vpk],[data-vpp]")) return; if(VP.nsel.size||VP.msel.size){ VP.nsel.clear(); VP.msel.clear(); render(); } },true);
@@ -193,10 +206,11 @@ function vpZelle(id,feld){ vpZelleWeg(true); if(!vpDarf()) return; const k=VP.M&
   if(feld==="sym"){ const r=document.querySelector(`#vpBlatt [data-vpk="${CSS.escape(id)}"][data-vpz="sym"]`); if(r){ const q=r.getBoundingClientRect(); vpSymMenue(q.left,q.bottom,id); } return; }
   const r=document.querySelector(`#vpBlatt [data-vpk="${CSS.escape(id)}"][data-vpz="${feld}"]`), b=document.getElementById("vpB"); if(!r||!b) return; const q=r.getBoundingClientRect(), br=b.getBoundingClientRect();
   const box=document.createElement("div"); box.className="vpz-box"; const ph={w:k.wAuto,kab:k.p3?"NYM-J 5×2,5":"NYM-J 3×1,5",laenge:"z. B. 12,5",abg:k.abg,bez:"Bezeichnung",t2:k.t2Auto||"z. B. Küche"}[feld]||"";
-  box.innerHTML=`<label>${esc(k.kz)} · ${esc(VPZ_FELD[feld]||feld)}</label><input type="text" autocomplete="off" spellcheck="false" placeholder="${esc(ph)}"><small>Enter übernehmen · Tab nächster Abgang · Esc abbrechen</small>`;
+  box.innerHTML=`<label>${esc(k.kz)} · ${esc(VPZ_FELD[feld]||feld)}</label><input type="text" autocomplete="off" spellcheck="false" placeholder="${esc(ph)}">${feld==="kab"?`<div class="vpz-vor">${vpKabListe(k,5).map(l=>`<button type="button" data-vpzv="${esc(l)}">${esc(l.replace(/^\S+\s/,""))}</button>`).join("")}</div>`:""}<small>Enter übernehmen · Tab nächster Abgang · Esc abbrechen</small>`;
   const w=Math.max(220,q.width+40), left=Math.min(br.width-w-8,Math.max(8,q.left-br.left+q.width/2-w/2)), top=Math.min(br.height-96,Math.max(8,q.top-br.top-8));
   Object.assign(box.style,{left:left+"px",top:top+"px",width:w+"px"}); b.appendChild(box); const el=box.querySelector("input"), alt=vpZelleWert(k,feld); el.value=alt;
   if(feld==="laenge") el.inputMode="decimal";
+  box.querySelectorAll("[data-vpzv]").forEach(x=>x.addEventListener("pointerdown",ev=>{ ev.preventDefault(); el.value=x.dataset.vpzv; vpZelleWeg(true); }));
   VPZ={el,box,id,feld,alt};
   el.addEventListener("keydown",ev=>{ ev.stopPropagation(); if(ev.key==="Escape"){ ev.preventDefault(); vpZelleWeg(false); } else if(ev.key==="Enter"){ ev.preventDefault(); vpZelleWeg(true); } else if(ev.key==="Tab"){ ev.preventDefault(); vpZelleWeg(true,ev.shiftKey?-1:1); } });
   el.addEventListener("blur",()=>setTimeout(()=>{ if(VPZ&&VPZ.el===el) vpZelleWeg(true); },0));
@@ -228,8 +242,8 @@ function vpWzPanel(M,B,darf){
   if(VP.msel.size>1){ const K=M.kreise.filter(k=>VP.msel.has(k.id)), dis=darf?"":"disabled", gleich=f=>{ const W=[...new Set(K.map(f))]; return W.length===1?W[0]:""; };
     const akt=`<button type="button" class="vpo-q" data-act="vpwMselWeg" title="Auswahl aufheben" data-kurz="Esc">${icon("close")}</button>`;
     const leitung=`<div class="tf fl vpw-mf"><input data-vpm="leitung" value="${esc(gleich(k=>k.kabRoh||""))}" placeholder="${esc(gleich(k=>k.kabRoh||"")?"":"verschieden")}" autocomplete="off"><label>Leitung für alle</label></div>
-      <div class="chips vp-chips">${VP_KAB.map(x=>`<button type="button" class="chip" data-act="vpwMehr" data-f="leitung" data-v="${esc(x)}" aria-pressed="${K.every(k=>k.kabRoh===x)}">${esc(x)}</button>`).join("")}</div>
-      <div class="tf fl vpw-mf"><input data-vpm="laenge" inputmode="decimal" value="${esc(gleich(k=>k.m!=null?String(k.m).replace(".",","):""))}" placeholder="verschieden" autocomplete="off"><label>Länge in m für alle</label></div>`;
+      ${new Set(K.map(k=>!!k.p3)).size===1?vpLeitungWahl({...K[0],kabRoh:gleich(k=>k.kabRoh||"")},{akt:"vpwMehr",f:"leitung"}):`<p class="vpi-klein">1- und 3-polige Abgänge gemischt – Leitung bitte je Gruppe wählen.</p>`}
+      <div class="tf fl vpw-mf"><input data-vpm="laenge" inputmode="decimal" value="${esc(gleich(k=>k.m!=null?String(k.m).replace(".",","):""))}" placeholder="verschieden" autocomplete="off"><label>Länge in m für alle (wenn bekannt)</label></div>`;
     const anschl=`<div class="lbl">Phase</div><div class="chips vp-chips">${[["","Auto"],["L1","L1"],["L2","L2"],["L3","L3"]].map(([v,t])=>`<button type="button" class="chip" data-act="vpwMehr" data-f="ph" data-v="${v}" aria-pressed="${K.every(k=>(k.vp.ph||"")===v)}">${t}</button>`).join("")}</div>
       <div class="tf fl vpw-mf"><input data-vpm="leiste" value="${esc(gleich(k=>k.vp.leiste||""))}" placeholder="je RCD-Gruppe" autocomplete="off"><label>Klemmleiste für alle</label></div>`;
     const sym=`<div class="vp-pik">${VP_SYM.map(([s,t])=>`<button type="button" data-act="vpwMehr" data-f="sym" data-v="${s}" aria-pressed="${K.every(k=>(k.vp.sym||"")===s)}" title="${esc(t)}"><svg viewBox="-5 -1 10 10" aria-hidden="true">${VPG.verbraucher(0,0,s||"sd")}</svg><span>${esc(t)}</span></button>`).join("")}</div>`;
@@ -275,16 +289,19 @@ document.addEventListener("contextmenu",e=>{ if(nav.v!=="vplan"||!e.target.close
   if(k){ const id=k.dataset.vpk, K=VP.M&&VP.M.kreise.find(q=>q.id===id); if(!K) return; if(!VP.msel.has(id)){ VP.msel.clear(); VP.nsel.clear(); VP.sel=id; VP.panel=true; render(); }
     const mehr=VP.msel.size>1, setz=(f,v)=>mehr?vpSetzMehr(f,v):(VP.sel=id,vpSetzSk(f,v));
     kontextMenu(x,y,[{t:mehr?`${VP.msel.size} Abgänge`:`${K.kz} ${K.bez||""}`.trim(),ic:"pwVt",fn:()=>{}},"-",
-      ...(darf?["NYM-J 3×1,5","NYM-J 3×2,5","NYM-J 5×1,5","NYM-J 5×2,5"].map(l=>({t:`Leitung ${l}`,ic:"vpbDraht",an:!mehr&&K.kabRoh===l,fn:()=>setz("leitung",l)})):[]),
+      ...(darf?vpKabListe(K,4).map(l=>({t:`Leitung ${l}`,ic:"vpbDraht",an:!mehr&&K.kabRoh===l,fn:()=>setz("leitung",l)})):[]),
       darf&&!mehr?{t:"Länge eingeben …",ic:"vpwBearb",kurz:"Doppelklick",fn:()=>vpZelle(id,"laenge")}:null,darf&&!mehr?{t:"Bezeichnung ändern …",ic:"vpwText",fn:()=>vpZelle(id,"bez")}:null,
       darf?{t:"Betriebsmittel-Symbol …",ic:"vpwSymbol",fn:()=>mehr?(VP_SEK["m-symbol"]=true,render()):vpSymMenue(x,y,id)}:null,"-",
       !mehr?{t:"Werte kopieren",ic:"vpwDupl",kurz:"Strg+C",fn:vpAbgKopieren}:null,darf&&VPN_CLIP&&VPN_CLIP.art==="abg"?{t:`Werte von ${VPN_CLIP.kz} einfügen`,ic:"vpwEinfuegen",kurz:"Strg+V",fn:vpAbgEinfuegen}:null,
-      {t:"Nächster offener Abgang",ic:"warn",fn:vpNaechsterOffen},"-",{t:"In der Legende öffnen",ic:"pwVt",fn:()=>vpAktion({act:"vpZumVt"})}].filter(Boolean)); return; }
+      {t:"Nächster ohne Leitung",ic:"warn",fn:vpNaechsterOffen},"-",
+      darf&&!mehr?{t:"Abgang davor einfügen",ic:"add",fn:()=>vpAbgNeu(id,false)}:null,darf&&!mehr?{t:"Abgang dahinter einfügen",ic:"add",fn:()=>vpAbgNeu(id,true)}:null,
+      darf&&!mehr?{t:"Nach links schieben",ic:"back",fn:()=>vpAbgSchieb(id,-1)}:null,darf&&!mehr?{t:"Nach rechts schieben",ic:"chev",fn:()=>vpAbgSchieb(id,1)}:null,
+      {t:"In der Legende öffnen",ic:"pwVt",fn:()=>vpAktion({act:"vpZumVt"})},darf&&!mehr?"-":null,darf&&!mehr?{t:"Abgang löschen …",ic:"vpwLoeschen",gefahr:true,fn:()=>vpAbgWegDlg(id)}:null].filter(Boolean)); return; }
   const pp=e.target.closest("[data-vpp]"); if(pp){ VP.selP=pp.dataset.vpp; VP.sel=null; VP.panel=true; render(); return; }
   const S=VP.S||[], B=S[+nav.b||0]||{}, frei=B.art==="frei";
   kontextMenu(x,y,[darf&&p?{t:"Text hier",ic:"vpwText",kurz:"T",fn:()=>vpnTextEdit(null,[rS(p[0]),rS(p[1])])}:null,
     darf&&p?{t:"Betriebsmittel hier …",ic:"vpwSymbol",fn:()=>vpSymWahl(x,y,s=>{ const r=vpnNeu({typ:"symbol",sym:s,x:rS(p[0]),y:rS(p[1]),gr:1.4}); if(r){ VP.nsel=new Set([r.id]); render(); } })}:null,
-    darf&&p?{t:"Änderungswolke hier",ic:"vpwWolke",fn:()=>{ const r=vpnNeu({typ:"wolke",x:rS(p[0]-15),y:rS(p[1]-8),w:30,h:16,farbe:VP.stil.farbe,dicke:VP.stil.dicke}); if(r){ VP.nsel=new Set([r.id]); render(); } }}:null,
+    darf&&p?{t:"Rechteck hier",ic:"vpwRechteck",fn:()=>{ const r=vpnNeu({typ:"rechteck",x:rS(p[0]-15),y:rS(p[1]-8),w:30,h:16,farbe:VP.stil.farbe,dicke:VP.stil.dicke}); if(r){ VP.nsel=new Set([r.id]); render(); } }}:null,
     darf&&VPN_CLIP&&VPN_CLIP.art==="obj"&&p?{t:"Hier einfügen",ic:"vpwEinfuegen",kurz:"Strg+V",fn:()=>vpnEinfuegen([rS(p[0]),rS(p[1])])}:null,
     vpnAlle().length?{t:"Alle Objekte auswählen",ic:"vpwAuswahl",kurz:"Strg+A",fn:()=>{ VP.nsel=new Set(vpnAlle().map(q=>q.id)); VP.sel=null; VP.msel.clear(); VP.panel=true; render(); }}:null,"-",
     {t:"Ganzes Blatt",ic:"vpwFit",kurz:"0",fn:vpFit},darf?{t:"Neues Blatt",ic:"vpwBlattNeu",fn:()=>vpBlattNeuDlg()}:null,
@@ -301,10 +318,10 @@ document.addEventListener("dblclick",e=>{ if(nav.v!=="vplan") return; const t=e.
 /* ---- Freie Blätter ---- */
 let VPB_ID=null;
 function vpBlattNeuDlg(fid){ if(!vpDarf()) return; const v=vpVt(); if(!v) return; const f=fid&&(v.blaetter||[]).find(x=>x.id===fid); VPB_ID=fid||null;
-  dialog(f?"Blatt umbenennen":"Neues Blatt",`<div class="fg1">${tf("vpbTitel","Titel",f?f.titel:`Freies Blatt ${(v.blaetter||[]).length+1}`,{form:true,ph:"z. B. Änderungen Baustelle"})}${tf("vpbUnter","Untertitel",f?f.unter||"":"",{form:true,ph:"z. B. Ansicht Verteiler, Aufbau"})}</div>
-    ${f?"":`<div class="lbl" style="margin:12px 4px 6px">Vorlage</div><div class="chips vpb-art">${[["leer","Leer"],["raster","Raster 5 mm"],["linien","Linien"]].map(([a,t],i)=>`<button type="button" class="chip" data-act="vpbArt" data-v="${a}" aria-pressed="${i===0}">${t}</button>`).join("")}</div>`}
-    <p class="meta" style="margin:12px 4px 0">Freie Blätter erscheinen am Ende des Plansatzes, im Inhaltsverzeichnis und im Druck. Gezeichnet wird mit den Werkzeugen unter Start und Einfügen.</p>`,
-    `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-filled" data-act="vpbOk">${f?"Übernehmen":"Anlegen"}</button>`); }
+  dialog(f?"Blatt umbenennen":"Neues Blatt",`<div class="fg1">${tf("vpbTitel","Titel",f?f.titel:`Blatt ${(v.blaetter||[]).length+1}`,{form:true,ph:"z. B. Änderungen Baustelle"})}${tf("vpbUnter","Untertitel",f?f.unter||"":"",{form:true,ph:"z. B. Ansicht Verteiler, Aufbau"})}</div>
+    ${f?"":`<div class="vpb-art">${[["leer","Leer"],["raster","Raster 5 mm"],["linien","Linien"]].map(([a,t],i)=>`<button type="button" data-act="vpbArt" data-v="${a}" aria-pressed="${i===0}"><svg viewBox="0 0 84 60" aria-hidden="true"><rect x="1" y="1" width="82" height="58" rx="2" fill="#fff" stroke="#9AA5B1" stroke-width=".8"/><rect x="5" y="5" width="74" height="50" fill="none" stroke="#1B1F24" stroke-width=".6"/><rect x="40" y="45" width="39" height="10" fill="#F3F5F7" stroke="#1B1F24" stroke-width=".4"/>${a==="raster"?Array.from({length:7},(_,r)=>Array.from({length:14},(_,c)=>`<circle cx="${9+c*5}" cy="${9+r*5}" r=".5" fill="#9AA5B1"/>`).join("")).join(""):a==="linien"?Array.from({length:5},(_,r)=>`<line x1="9" y1="${11+r*7}" x2="75" y2="${11+r*7}" stroke="#C5CDD6" stroke-width=".6"/>`).join(""):""}</svg><span>${t}</span></button>`).join("")}</div>`}
+    <p class="meta" style="margin:12px 4px 0">Das Blatt bekommt Rahmen und Schriftfeld wie alle anderen, steht im Inhaltsverzeichnis und wird mitgedruckt.</p>`,
+    `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-filled" data-act="vpbOk">${f?"Übernehmen":"Blatt anlegen"}</button>`,{breit:!f}); }
 const vpVt=()=>{ const g=vtGeb(nav.g); return g&&g.verteiler.find(x=>x.id===nav.id); };
 function vpBlattOk(){ const F=formVals(), g=vtGeb(nav.g), v=g&&g.verteiler.find(x=>x.id===nav.id); if(!v) return; const titel=String(F.vpbTitel||"").trim()||"Freies Blatt", unter=String(F.vpbUnter||"").trim();
   v.blaetter=v.blaetter||[]; let id=VPB_ID;
@@ -320,14 +337,38 @@ function vpBlattSchieb(fid,d){ const g=vtGeb(nav.g), v=g&&g.verteiler.find(x=>x.
 function vpBlattHilfe(art){ let s=""; if(art==="raster"){ for(let x=30;x<=400;x+=5) for(let y=20;y<=245;y+=5) s+=`<circle cx="${x}" cy="${y}" r=".18" fill="#B9C1CB"/>`; }
   else if(art==="linien"){ for(let y=25;y<=245;y+=8) s+=`<line x1="30" y1="${y}" x2="400" y2="${y}" stroke="#D5DBE3" stroke-width=".2"/>`; } return s; }
 
+/* ---- Werkzeugleiste am Blatt: senkrecht links, für Maus, Touchpad und Stiftmonitor ---- */
+(()=>{ try{ VP.palette=localStorage.getItem("irrgang_vp_palette")!=="aus"; VP.rad=localStorage.getItem("irrgang_vp_rad")||"auto"; }catch(e){ VP.palette=true; VP.rad="auto"; } })();
+function vpPalette(darf){ if(!darf||VP.palette===false) return "";
+  const t=w=>{ const [n,i,k]=VP_WERKZ[w]; return `<button type="button" class="vpp-b${VP.werk===w?" an":""}" data-act="vpwWerk" data-v="${w}" title="${n}" data-kurz="${k}" aria-pressed="${VP.werk===w}">${icon(i)}</button>`; };
+  const d=(VPN_DICKE.find(x=>x[0]===VP.stil.dicke)||VPN_DICKE[1])[2];
+  return `<div class="vpp" role="toolbar" aria-label="Werkzeuge">${["hand","stift","marker","text"].map(t).join("")}<span class="vpp-tr"></span>${["linie","pfeil","rechteck","symbol"].map(t).join("")}<span class="vpp-tr"></span>${t("radierer")}
+    <button type="button" class="vpp-b vpp-stil" data-act="vpnFarbMenue" title="Farbe und Strich"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6" fill="${vpnFarbe(VP.stil.farbe)}"/><line x1="5" y1="20" x2="19" y2="20" stroke="currentColor" stroke-width="${1+d*3}" stroke-linecap="round"/></svg></button>
+    <span class="vpp-tr"></span><button type="button" class="vpp-b" data-act="vpUndo" title="Rückgängig" data-kurz="Strg+Z" ${VP_H.zurueck.length?"":"disabled"}>${icon("undo")}</button><button type="button" class="vpp-b" data-act="vpRedo" title="Wiederholen" data-kurz="Strg+Y" ${VP_H.vor.length?"":"disabled"}>${icon("vpwRedo")}</button></div>`; }
+let VPN_POP=null;
+function vpnPopWeg(){ if(VPN_POP){ VPN_POP.remove(); VPN_POP=null; } }
+function vpnStilPop(anker){ vpnPopWeg(); const el=document.createElement("div"); el.className="vpn-pop";
+  el.innerHTML=`<div class="vpn-pt">Farbe</div><div class="vpn-farben">${VPN_FARBE.map(([f,t,c])=>`<button type="button" data-act="vpnSetFarbe" data-v="${f}" title="${t}" aria-pressed="${VP.stil.farbe===f}"><span style="background:${c}"></span></button>`).join("")}</div>
+    <div class="vpn-pt">Strich</div><div class="vpn-striche">${VPN_DICKE.map(([n,t,w])=>`<button type="button" data-act="vpnSetDicke" data-v="${n}" aria-pressed="${VP.stil.dicke===n}"><svg viewBox="0 0 80 12" aria-hidden="true"><line x1="6" y1="6" x2="74" y2="6" stroke="currentColor" stroke-width="${1+w*4}" stroke-linecap="round"/></svg><span>${t}</span><small>${String(w).replace(".",",")} mm</small></button>`).join("")}</div>`;
+  document.body.appendChild(el); VPN_POP=el; const r=anker.getBoundingClientRect(), w=el.offsetWidth, h=el.offsetHeight, seit=!!anker.closest(".vpp");
+  let x=seit?r.right+10:r.left, y=seit?r.top+r.height/2-h/2:r.bottom+6; x=Math.max(8,Math.min(innerWidth-w-8,x)); y=Math.max(8,Math.min(innerHeight-h-8,y)); el.style.left=x+"px"; el.style.top=y+"px"; }
+document.addEventListener("pointerdown",e=>{ if(VPN_POP&&!(e.target.closest&&(e.target.closest(".vpn-pop")||e.target.closest('[data-act="vpnFarbMenue"],[data-act="vpnDickeMenue"]')))) vpnPopWeg(); },true);
+addEventListener("keydown",e=>{ if(e.key==="Escape"&&VPN_POP){ e.stopImmediatePropagation(); vpnPopWeg(); } },true);
+/* Leertaste halten: Hand – mit jedem Werkzeug das Blatt verschieben */
+addEventListener("keydown",e=>{ if(nav.v!=="vplan"||e.code!=="Space"||e.repeat||document.activeElement?.matches?.("input,textarea,select,button")) return; e.preventDefault(); VP.leertaste=true; document.getElementById("vpB")?.classList.add("hand"); });
+addEventListener("keyup",e=>{ if(e.code!=="Space") return; VP.leertaste=false; document.getElementById("vpB")?.classList.remove("hand"); });
 /* ---- Klicks ---- */
-document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="vpw"],[data-act^="vpb"],[data-act="vpnBlattNeu"],[data-act="vpnFarbMenue"],[data-act="vpnDickeMenue"]'); if(!b) return; const a=b.dataset.act;
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="vpw"],[data-act^="vpb"],[data-act^="vpn"],[data-act="vpKabTyp"],[data-act^="vpLs"],[data-act^="vpAbg"]'); if(!b) return; const a=b.dataset.act;
+  if(/^(vpKabTyp|vpLs[A-Z]|vpAbg[A-Z])/.test(a)){ e.stopPropagation(); e.preventDefault(); vpAbgAktion(a,b); return; }
   if(!/^(vpw[A-Z]|vpb[A-Z]|vpn[A-Z])/.test(a)) return; if(["vpwRedo"].includes(a)) return;
   e.stopPropagation(); e.preventDefault(); const v=b.dataset.v;
   switch(a){
     case "vpwWerk": vpnEdWeg(true); if(v==="symbol"){ const r=b.getBoundingClientRect(); vpSymWahl(r.left,r.bottom,()=>{ VP.werk="symbol"; VP.nsel.clear(); render(); }); return; } VP.werk=v; if(v!=="hand") VP.nsel.clear(); render(); return;
-    case "vpnFarbMenue": { const r=b.getBoundingClientRect(); kontextMenu(r.left,r.bottom,VPN_FARBE.map(([f,t,c])=>({t,svg:vpnSvgIc(c),an:VP.stil.farbe===f,fn:()=>{ VP.stil.farbe=f; vpnStilMerk(); if(VP.nsel.size) [...VP.nsel].forEach(i=>vpnSetz(i,q=>{ q.farbe=f; })); render(); }}))); return; }
-    case "vpnDickeMenue": { const r=b.getBoundingClientRect(); kontextMenu(r.left,r.bottom,VPN_DICKE.map(([d,t])=>({t,ic:"vpwStaerke",an:VP.stil.dicke===d,fn:()=>{ VP.stil.dicke=d; vpnStilMerk(); if(VP.nsel.size) [...VP.nsel].forEach(i=>vpnSetz(i,q=>{ q.dicke=d; })); render(); }}))); return; }
+    case "vpnFarbMenue": case "vpnDickeMenue": vpnStilPop(b); return;
+    case "vpnSetFarbe": VP.stil.farbe=v; vpnStilMerk(); if(VP.nsel.size) [...VP.nsel].forEach(i=>vpnSetz(i,q=>{ q.farbe=v; })); vpnPopWeg(); render(); return;
+    case "vpnSetDicke": VP.stil.dicke=v; vpnStilMerk(); if(VP.nsel.size) [...VP.nsel].forEach(i=>vpnSetz(i,q=>{ q.dicke=v; })); vpnPopWeg(); render(); return;
+    case "vpwPalTog": VP.palette=VP.palette===false; try{ localStorage.setItem("irrgang_vp_palette",VP.palette?"an":"aus"); }catch(x){} render(); return;
+    case "vpwRad": VP.rad=v; try{ localStorage.setItem("irrgang_vp_rad",v); }catch(x){} render(); return;
     case "vpnBlattNeu": vpBlattNeuDlg(); return;
     case "vpbArt": b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); return;
     case "vpbOk": vpBlattOk(); return;
@@ -366,5 +407,56 @@ addEventListener("keydown",e=>{ if(nav.v!=="vplan"||!$("#dlg").hidden||!$("#menu
   if(k.startsWith("Arrow")&&VP.nsel.size&&vpDarf()){ halt(); const s=e.shiftKey?5:1, dx=k==="ArrowLeft"?-s:k==="ArrowRight"?s:0, dy=k==="ArrowUp"?-s:k==="ArrowDown"?s:0; [...VP.nsel].forEach(id=>vpnSetz(id,q=>vpnVersch(q,dx,dy))); render(); return; }
   if(k==="F2"&&VP.sel){ halt(); vpZelle(VP.sel,"kab"); return; }
   if(k==="Enter"&&VP.nsel.size===1){ const o=vpnGet([...VP.nsel][0]); if(o&&o.typ==="text"&&vpDarf()){ halt(); vpnTextEdit(o.id); return; } }
-  const map={m:"marker",l:"linie",a:"pfeil",r:"rechteck",w:"wolke",b:"symbol"}, w=map[k.toLowerCase()];
+  const map={m:"marker",l:"linie",a:"pfeil",r:"rechteck",b:"symbol",e:"radierer"}, w=map[k.toLowerCase()];
   if(w&&!e.shiftKey&&vpDarf()){ halt(); if(w==="symbol"){ const el=document.querySelector('[data-act="vpwWerk"][data-v="symbol"]'); const r=el?el.getBoundingClientRect():{left:innerWidth/2,bottom:120}; vpSymWahl(r.left,r.bottom,()=>{ VP.werk="symbol"; VP.nsel.clear(); render(); }); return; } VP.werk=w; VP.nsel.clear(); render(); } },true);
+
+/* ===== Abgänge wie in einem CAD-Programm: Leitung passend zur Polzahl, Absicherung ändern, Abgänge einfügen, verschieben, löschen ===== */
+/* Richtwerte Iz für NYM/NYY, Verlegeart C (direkt in/auf der Wand), 30 °C, ohne Häufung: [2 belastete Adern, 3 belastete Adern] */
+const VP_QS=["1,5","2,5","4","6","10","16","25"];
+const VP_IZ={"1,5":[19.5,17.5],"2,5":[27,24],"4":[36,32],"6":[46,41],"10":[63,57],"16":[85,76],"25":[112,101]};
+const VP_KTYP=["NYM-J","NYY-J","H07RN-F","NHXMH-J"];
+const vpAdern=k=>k.p3?5:3;
+const vpIz=(qs,p3)=>{ const z=VP_IZ[String(qs).replace(".",",")]; return z?z[p3?1:0]:0; };
+function vpQsEmpf(k){ if(!k.In) return "1,5"; return VP_QS.find(q=>vpIz(q,k.p3)>=k.In)||"25"; }
+/* Vorschläge: gleicher Typ wie bisher, Adern passend zur Polzahl, ab dem empfohlenen Querschnitt */
+function vpKabListe(k,n=4){ const kb=vpKabel(k.kabRoh), typ=kb&&kb.typ||"NYM-J", a=vpAdern(k), i=VP_QS.indexOf(vpQsEmpf(k)); return VP_QS.slice(Math.max(0,i),Math.max(0,i)+n).map(q=>`${typ} ${a}×${q}`); }
+function vpLeitungHinweis(k){ const kb=vpKabel(k.kabRoh); if(!kb) return "";
+  const soll=vpAdern(k), H=[];
+  if(kb.n<(k.p3?4:3)) H.push(["warn",k.p3?`3-polig braucht 5 Adern (L1, L2, L3, N, PE) – ohne N mindestens 4.`:`1-polig braucht 3 Adern (L, N, PE).`]);
+  else if(kb.n>soll) H.push(["info",`${kb.n-soll} Ader${kb.n-soll===1?"":"n"} bleibt als Reserve („?“ im Klemmenplan).`]);
+  const iz=vpIz(kb.qs,k.p3); if(iz&&k.In&&iz<k.In) H.push(["warn",`${kb.qs} mm² ist für ${k.schutz} zu klein (Iz ≈ ${String(iz).replace(".",",")} A) – mindestens ${vpQsEmpf(k)} mm².`]);
+  return H.map(([t,x])=>`<p class="vpi-hinw${t==="info"?" info":""}">${icon(t==="info"?"info":"warn")}<span>${esc(x)}</span></p>`).join(""); }
+/* Auswahl im Eigenschaftenbereich: Typ, dann Querschnitt – Adern ergeben sich aus der Polzahl */
+function vpLeitungWahl(k,o={}){ const kb=vpKabel(k.kabRoh), typ=kb&&kb.typ||"NYM-J", a=vpAdern(k), em=vpQsEmpf(k), akt=o.akt||"vpKabW", f=o.f?`data-f="${o.f}"`:"";
+  return `<div class="lbl">Typ</div><div class="chips vp-chips">${VP_KTYP.map(t=>`<button type="button" class="chip" data-act="${o.f?"vpwMehrTyp":"vpKabTyp"}" data-v="${t}" aria-pressed="${!!kb&&typ===t}">${t}</button>`).join("")}</div>
+    <div class="lbl">Querschnitt · ${a} Adern (${k.p3?"L1 L2 L3 N PE":"L N PE"})</div><div class="chips vp-chips">${VP_QS.map(q=>{ const w=`${typ} ${a}×${q}`, zuKlein=k.In&&vpIz(q,k.p3)<k.In;
+      return `<button type="button" class="chip${q===em?" empf":""}${zuKlein?" klein":""}" data-act="${akt}" ${f} data-v="${esc(w)}" aria-pressed="${!!kb&&kb.n===a&&kb.qs===q}" title="${zuKlein?`zu klein für ${esc(k.schutz)}`:q===em?"empfohlen":""}">${q}</button>`; }).join("")}</div>
+    <p class="vpi-klein">Empfohlen für ${esc(k.schutz||"die Absicherung")}: ${em} mm² · Richtwert Verlegeart C, 30 °C, ohne Häufung</p>`; }
+/* Absicherung: Charakteristik, Nennstrom, Polzahl */
+const VP_IN=[6,10,13,16,20,25,32,40,50,63];
+function vpAbsWahl(k){ const c=String(k.c||"B").toUpperCase();
+  return `<div class="lbl">Charakteristik</div><div class="chips vp-chips">${["B","C","D","K"].map(x=>`<button type="button" class="chip" data-act="vpLsC" data-v="${x}" aria-pressed="${c===x}">${x}</button>`).join("")}</div>
+    <div class="lbl">Nennstrom</div><div class="chips vp-chips">${VP_IN.map(x=>`<button type="button" class="chip" data-act="vpLsIn" data-v="${x}" aria-pressed="${+k.In===x}">${x} A</button>`).join("")}</div>
+    <div class="lbl">Polzahl</div><div class="chips vp-chips"><button type="button" class="chip" data-act="vpLsPol" data-v="1" aria-pressed="${!k.p3}">1-polig</button><button type="button" class="chip" data-act="vpLsPol" data-v="3" aria-pressed="${!!k.p3}">3-polig</button></div>`; }
+function vpLeg(f){ if(!vpDarf()) return; const L=vtL(nav.g,nav.id); if(!L) return; const r=f(L.eintraege||[]); if(r===false) return; vtSchreiben(L); render(); }
+function vpAbgAktion(a,b){ const id=VP.sel, k=VP.M&&VP.M.kreise.find(x=>x.id===id), v=b.dataset.v; if(!vpDarf()) return;
+  if(a==="vpKabTyp"&&k){ const kb=vpKabel(k.kabRoh); vpSetzSk("leitung",`${v} ${vpAdern(k)}×${kb&&kb.n===vpAdern(k)?kb.qs:vpQsEmpf(k)}`); return; }
+  if(a==="vpLsC"||a==="vpLsIn"){ if(!k) return; vpLeg(E=>{ const e=E.find(x=>x.id===id); if(!e) return false; const s=String(e.schutz||""), m=s.match(/^\s*([BCDKZ])\s?(\d+(?:[.,]\d+)?)/i), c=a==="vpLsC"?v:(m?m[1].toUpperCase():"B"), n=a==="vpLsIn"?v:(m?m[2]:"16");
+      e.schutz=m?s.replace(m[0],`${c}${n}`):`${c}${n}${s?" "+s:""}`; }); return; }
+  if(a==="vpLsPol"){ if(!k) return; vpLeg(E=>{ const e=E.find(x=>x.id===id); if(!e) return false; e.pole=+v; }); return; }
+  if(a==="vpAbgNeu") return vpAbgNeu(id,v!=="vor");
+  if(a==="vpAbgWeg") return vpAbgWegDlg(id);
+  if(a==="vpAbgSchieb") return vpAbgSchieb(id,+v); }
+function vpAbgNeu(id,dahinter=true){ if(!vpDarf()) return; const L=vtL(nav.g,nav.id); if(!L) return; const E=L.eintraege=L.eintraege||[], i=E.findIndex(x=>x.id===id), e0=E[i];
+  const n={id:uid(),art:"sk",kz:"",bez:"Neuer Abgang",schutz:e0&&e0.art==="sk"?String(e0.schutz||"B16").replace(/\s*3-polig$/i,""):"B16",pole:1};
+  if(i<0) E.push(n); else E.splice(dahinter?i+1:i,0,n); vtSchreiben(L); VP.sel=n.id; VP.msel.clear(); VP.nsel.clear(); VP.panel=true; VP_SEK["abg-beschr"]=true; render();
+  const S=VP.S||[], j=S.findIndex(y=>y.art==="hs"&&y.svg.includes(`data-vpk="${n.id}"`)); if(j>=0&&j!==+nav.b){ nav.b=j; render(); }
+  setTimeout(()=>{ const f=document.getElementById("f_vpBez"); if(f){ f.focus(); f.select(); } },40); toast("Abgang eingefügt – steht auch in der Legende"); }
+function vpAbgSchieb(id,d){ vpLeg(E=>{ const i=E.findIndex(x=>x.id===id), j=i+d; if(i<0||j<0||j>=E.length) return false; [E[i],E[j]]=[E[j],E[i]]; }); const S=VP.S||[], j=S.findIndex(y=>y.art==="hs"&&y.svg.includes(`data-vpk="${id}"`)); if(j>=0&&j!==+nav.b){ nav.b=j; render(); } }
+let VPA_WEG=null;
+function vpAbgWegDlg(id){ const k=VP.M&&VP.M.kreise.find(x=>x.id===id); if(!k) return; VPA_WEG=id;
+  dialog(`${k.kz} löschen?`,`<p style="margin:0 4px">„${esc(k.bez||"Abgang")}“ verschwindet aus dem Plan und aus der Legende des Verteilers – mit Leitung, Länge und Klemmen. Strg+Z holt ihn zurück, solange der Plan offen ist.</p>`,
+    `<button class="btn-filled danger" data-act="vpAbgWegOk">Löschen</button><span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button>`); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="vpAbgWegOk"],[data-act="vpwMehrTyp"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
+  if(b.dataset.act==="vpwMehrTyp"){ const K=VP.M.kreise.filter(k=>VP.msel.has(k.id)), g=vtGeb(nav.g); if(!g) return; g.stromkreise.forEach(s=>{ const k=K.find(x=>x.id===s.id); if(!k) return; const kb=vpKabel(s.leitung); s.leitung=`${b.dataset.v} ${vpAdern(k)}×${kb&&kb.n===vpAdern(k)?kb.qs:vpQsEmpf(k)}`; }); ecGebSpeichern(g); render(); return; }
+  const id=VPA_WEG; VPA_WEG=null; closeOverlays(); vpLeg(E=>{ const i=E.findIndex(x=>x.id===id); if(i<0) return false; E.splice(i,1); }); VP.sel=null; render(); toast("Abgang gelöscht – Strg+Z holt ihn zurück"); },true);

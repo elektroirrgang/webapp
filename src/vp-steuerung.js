@@ -59,14 +59,15 @@ function vsVorlage(art,M,o){ const id=uid(), G=[], P=[]; let n=0; const frei=b=>
 let VS_NEU=null;
 function vsNeuDlg(){ const M=VP.M; if(!M) return; const LS1=M.kreise.filter(k=>!k.p3);
   VS_NEU=VS_NEU||{art:"aussen",ls:(LS1.find(k=>/steuer/i.test(k.bez))||LS1[0]||{}).id||"",last:"",leiste:vsLeisteFrei(M)};
-  const N=VS_NEU, chip=(act,v,t,an)=>`<button type="button" class="chip" data-act="${act}" data-v="${esc(v)}" aria-pressed="${!!an}">${esc(t)}</button>`;
-  dialog("Neue Steuerung",`<div class="vs-vorl">${VS_VORL.map(([k,t,b])=>`<button type="button" data-act="vsVorl" data-v="${k}" aria-pressed="${N.art===k}"><b>${esc(t)}</b><small>${esc(b)}</small></button>`).join("")}</div>
-    <div class="lbl" style="margin:14px 4px 6px">Steuersicherung (Versorgung der Steuerung)</div>
-    <div class="chips vs-chips">${LS1.map(k=>chip("vsLs",k.id,`${k.kz} ${k.bez||""}`,N.ls===k.id)).join("")||`<p class="meta">Im Verteiler fehlt ein 1-poliger LS.</p>`}</div>
-    ${N.art!=="leer"?`<div class="lbl" style="margin:14px 4px 6px">Laststromkreis (wird über den Kontakt geschaltet)</div>
-    <div class="chips vs-chips">${chip("vsLast","","keiner",!N.last)}${M.kreise.filter(k=>k.id!==N.ls).map(k=>chip("vsLast",k.id,`${k.kz} ${k.bez||""}`,N.last===k.id)).join("")}</div>`:""}
-    <div class="fg1" style="margin-top:14px">${tf("vsNeuLeiste","Klemmleiste",N.leiste,{form:true})}</div>`,
-    `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="vsAnlegen">Anlegen</button>`,{breit:true}); }
+  const N=VS_NEU, IC_V={aussen:"vpwHell",stoss:"vpSteuer",uhrq:"vpoZeit",leer:"add"};
+  /* Zeilen wie eine Auswahlliste der App: Kennzeichen, Bezeichnung, Absicherung – gewählt = gefüllte Tonfläche */
+  const zeile=(act,k,an)=>`<button type="button" class="vsn-z" data-act="${act}" data-v="${esc(k?k.id:"")}" aria-pressed="${!!an}"><b>${esc(k?k.kz:"–")}</b><span>${esc(k?(k.bez||"Abgang"):"Kein Abgang – nur die Steuerung")}</span>${k?`<small>${esc(k.schutz||"")}</small>`:""}</button>`;
+  dialog("Neue Steuerung",`<div class="vsn">
+    <div class="vsn-vorl">${VS_VORL.map(([k,t,b])=>`<button type="button" data-act="vsVorl" data-v="${k}" aria-pressed="${N.art===k}"><span class="vsn-ic">${icon(IC_V[k]||"vpSteuer")}</span><b>${esc(t)}</b><small>${esc(b)}</small></button>`).join("")}</div>
+    <div class="vsn-spalten"><div><div class="vsn-t">Steuersicherung<small>versorgt die Steuerung</small></div><div class="vsn-liste">${LS1.map(k=>zeile("vsLs",k,N.ls===k.id)).join("")||`<p class="meta">Im Verteiler fehlt ein 1-poliger LS – zuerst einen Abgang einfügen.</p>`}</div></div>
+      ${N.art!=="leer"?`<div><div class="vsn-t">Geschalteter Abgang<small>wird über den Kontakt geschaltet</small></div><div class="vsn-liste">${zeile("vsLast",null,!N.last)}${M.kreise.filter(k=>k.id!==N.ls).map(k=>zeile("vsLast",k,N.last===k.id)).join("")}</div></div>`:""}</div>
+    <div class="fg1 vsn-leiste">${tf("vsNeuLeiste","Klemmleiste der Steuerung",N.leiste,{form:true})}</div></div>`,
+    `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-filled" data-act="vsAnlegen">Steuerung anlegen</button>`,{breit:true}); }
 function vsAnlegen(){ const r=vsV(), M=VP.M, N=VS_NEU; if(!r||!M||!N) return; if(!N.ls){ toast("Bitte eine Steuersicherung wählen"); return; }
   const leiste=String(formVals().vsNeuLeiste||N.leiste||vsLeisteFrei(M)).trim();
   const {S,last}=vsVorlage(N.art,M,{ls:N.ls,leiste}); r.v.strg=[...(r.v.strg||[]),S];
