@@ -474,7 +474,7 @@ function vpBefehle(M,S,b,darf){ const x=(act,t,i,o={})=>({act,t,i,...o}), idx=a=
     Ansicht:[["Zoom",[x("vpFit","Ganzes Blatt","pnFit",{gross:1}),x("vpZoom","Vergrößern","pnPlus",{v:"1.25"}),x("vpZoom","Verkleinern","pnMinus",{v:"0.8"}),x("vpZoom100","100 %","pnFit")]],
       ["Fenster",[x("vpPanelTog","Eigenschaften","vpPanel",{an:VP.panel,gross:1}),x("vpVoll","Vollbild","vpVoll"),...(PW_PROG?[]:[x("vpFenster","Pläne-Programm","vpFenster")])]],
       ["Druckbild",[x("vpFarbe","Schwarz-Weiß","vpSw",{v:"s",an:!VP.farbe}),x("vpFarbe","Farbig","vpFarbe",{v:"f",an:VP.farbe})]]],
-    Hilfe:[["Hilfe",[x("vpHilfe","Bedienung und Tastenkürzel","vpHilfe",{gross:1})]]]}; }
+    Hilfe:[["Hilfe",[x("vpHilfe","Bedienung und Tastenkürzel","vpHilfe",{gross:1}),...(PW_PROG_K==="vt"?[x("vpAnleitung","Anleitung","vpoVorl",{gross:1})]:[])]]]}; }
 const vpAttr=it=>`data-act="${it.act}" ${it.v!=null?`data-v="${esc(it.v)}"`:""} ${it.id?`data-id="${esc(it.id)}"`:""} ${it.aus?"disabled":""}`;
 function vpBand(G){ return G.map(([t,I])=>{ if(!I.length) return ""; const gross=I.filter(i=>i.gross), klein=I.filter(i=>!i.gross), spalten=[];
     for(let i=0;i<klein.length;i+=3) spalten.push(klein.slice(i,i+3));
@@ -493,7 +493,7 @@ function vpView(){ VP._schirm=true; const M=vpModell(nav.g,nav.id);
   const BF=vpBefehle(M,S,b,darf), titel=`${M.v.name||"Verteiler"} – Verteilerplan`;
   document.title=`${titel}${M.D.kunde?" · "+M.D.kunde:""}`;
   const ini=String((typeof ME!=="undefined"&&ME.name)||"").split(/\s+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase()||"IR";
-  const kopf=`<header class="vpo-kopf"><div class="vpo-li"><button type="button" class="vpo-q" data-act="pwZur" title="${PW_PROG?"Zur Übersicht":"Zurück zur App"} (Esc)">${icon("back")}</button><span class="vpo-app">${icon("pwVt")}</span>
+  const kopf=`<header class="vpo-kopf"><div class="vpo-li"><button type="button" class="vpo-q" data-act="pwZur" title="${PW_PROG?"Zur Übersicht":"Zurück zur App"} (Esc)">${icon("back")}</button>
       <button type="button" class="vpo-q" data-act="vpUndo" title="Letzte Notiz zurücknehmen" ${darf?"":"disabled"}>${icon("pnUndo")}</button><button type="button" class="vpo-q" data-act="vpDrucken" title="Drucken / PDF (Strg+P)">${icon("druck")}</button><span class="vpo-gesp">Automatisch gespeichert</span></div>
     <div class="vpo-mi"><b>${esc(titel)}</b>${M.D.kunde?`<span> — ${esc(M.D.kunde)}</span>`:""}</div>
     <div class="vpo-re"><label class="vpo-such">${icon("vpSuche")}<input id="vpSuche" type="search" placeholder="Befehle und Blätter suchen" autocomplete="off" value="${esc(VP.such||"")}"></label><div class="vpo-treffer" id="vpTreffer"></div><span class="vpo-av" title="${esc((typeof ME!=="undefined"&&ME.name)||"")}">${esc(ini)}</span></div></header>`;
@@ -647,7 +647,8 @@ document.addEventListener("click",e=>{ if(nav.v==="vplan"&&VP.zog&&Date.now()-VP
   switch(a){
     case "vpAuf": VP.sel=null; VP.selP=null; VP.selS=null; VP.werk="hand"; VP.z=1;
       if(!PW_PROG&&pwProgrammGewuenscht()&&vpFensterAuf(b.dataset.g,b.dataset.id)) return;
-      go({v:"vplan",g:b.dataset.g,id:b.dataset.id,b:0,zur:nav.v==="pw"?{v:"pw",k:"vt",kunde:nav.kunde||""}:{...nav}}); return;
+      go({v:"vplan",g:b.dataset.g,id:b.dataset.id,b:0,zur:nav.v==="pw"?{v:"pw",k:"vt",kunde:nav.kunde||"",s:nav.s||""}:{...nav}}); return;
+    case "vpAnleitung": go({v:"pw",k:"vt",s:"anleitung"}); return;
     case "vpBlatt": nav.b=+b.dataset.v||0; VP.sel=null; VP.selP=null; render(); return;
     case "vpFit": vpFit(); return;
     case "vpMenu": VP.menu=VP.menu===b.dataset.v?null:b.dataset.v; render(); return;
