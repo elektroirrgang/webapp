@@ -592,3 +592,58 @@ button.vpi-status{cursor:pointer}.vpi-status.warn{background:var(--wip-c);color:
 .vpi-hinw.info{background:var(--sc-low);color:var(--on-surface)}.vpi-hinw.info .ic{color:var(--on-sv)}
 .vpw-panel .vp-pik{grid-template-columns:repeat(4,minmax(0,1fr))}.vpw-panel .vp-pik button span{max-width:100%;overflow-wrap:anywhere;hyphens:auto}
 .vpw-farben button span{box-shadow:inset 0 0 0 1px rgba(128,128,128,.45)}
+/* ===== Werkzeugleiste am Blatt: senkrecht links, große Ziele für Maus, Touchpad und Stift (Max 29.11.2026) ===== */
+.vpw .vp-mitte{position:relative}
+.vpp{position:absolute;left:12px;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;border-radius:24px;background:var(--surface);box-shadow:0 2px 6px rgba(0,0,0,.14),0 10px 28px rgba(0,0,0,.14)}
+.vpp-b{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:22px;background:none;color:var(--on-surface);cursor:pointer;touch-action:manipulation}
+.vpp-b .ic,.vpp-b svg{width:22px;height:22px}
+.vpp-b:hover:not(:disabled){background:var(--sc-high)}
+.vpp-b.an{background:var(--sec-c);color:var(--on-sec-c)}
+.vpp-b:disabled{opacity:.35;cursor:default}
+.vpp-tr{width:24px;height:1px;margin:4px 0;background:var(--outline-v)}
+.vpp-stil svg{width:26px;height:26px}
+.vp-buehne.zeichnen{cursor:crosshair}
+.vp-buehne.radiert{cursor:cell}
+.vp-buehne.hand,.vp-buehne.hand *{cursor:grab!important}
+/* Farbe und Strich */
+.vpn-pop{position:fixed;z-index:42;width:248px;padding:12px;border-radius:18px;background:var(--sc-high);color:var(--on-surface);box-shadow:0 12px 32px rgba(0,0,0,.24),0 2px 6px rgba(0,0,0,.12);animation:menuAuf .14s cubic-bezier(.2,.8,.2,1)}
+.vpn-pt{font-size:12px;font-weight:650;color:var(--on-sv);margin:2px 4px 8px}
+.vpn-farben{display:flex;gap:6px;margin-bottom:12px}
+.vpn-farben button{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:none;cursor:pointer}
+.vpn-farben button:hover{background:var(--sc-highest)}
+.vpn-farben button span{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(128,128,128,.45)}
+.vpn-farben button[aria-pressed="true"]{background:var(--sec-c)}
+.vpn-striche{display:flex;flex-direction:column;gap:2px}
+.vpn-striche button{display:grid;grid-template-columns:80px 1fr auto;align-items:center;gap:10px;height:40px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--on-surface);font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
+.vpn-striche button svg{width:80px;height:12px}
+.vpn-striche button small{font-size:11.5px;color:var(--on-sv)}
+.vpn-striche button:hover{background:var(--sc-highest)}
+.vpn-striche button[aria-pressed="true"]{background:var(--sec-c);color:var(--on-sec-c)}.vpn-striche button[aria-pressed="true"] small{color:inherit}
+/* Leitung: empfohlen und zu klein */
+.vpw-panel .chip.empf{font-weight:750}
+.vpw-panel .chip.empf::after{content:"";width:6px;height:6px;margin-left:6px;border-radius:50%;background:var(--ok,#1E8E3E)}
+.vpw-panel .chip.klein{opacity:.5}
+.vpi-klein{margin:2px 2px 2px;font-size:11.5px;color:var(--on-sv)}
+.vpz-vor{display:flex;flex-wrap:wrap;gap:4px}
+.vpz-vor button{height:28px;padding:0 10px;border:0;border-radius:8px;background:var(--surface);color:var(--on-surface);font:inherit;font-size:12.5px;cursor:pointer}.vpz-vor button:hover{background:var(--sec-c);color:var(--on-sec-c)}
+.vpw-aktionen .dreh .ic{transform:rotate(180deg)}.vpw-aktionen .dreh{display:inline-flex}
+/* Neue Steuerung */
+.vsn{display:flex;flex-direction:column;gap:16px}
+.vsn-vorl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.vsn-vorl button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px;border:0;border-radius:16px;background:var(--sc-low);color:var(--on-surface);font:inherit;text-align:left;cursor:pointer}
+.vsn-vorl button:hover{background:var(--sc-high)}
+.vsn-vorl button[aria-pressed="true"]{background:var(--sec-c);color:var(--on-sec-c)}
+.vsn-vorl b{font-size:14px}.vsn-vorl small{font-size:12px;color:var(--on-sv);line-height:1.35}.vsn-vorl button[aria-pressed="true"] small{color:inherit;opacity:.85}
+.vsn-ic{display:grid;place-items:center;width:40px;height:40px;margin-bottom:8px;border-radius:12px;background:var(--surface);color:var(--primary)}.vsn-ic .ic{width:22px;height:22px}
+.vsn-spalten{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.vsn-t{display:flex;flex-direction:column;margin:0 4px 6px;font-size:13px;font-weight:700}.vsn-t small{font-size:11.5px;font-weight:500;color:var(--on-sv)}
+.vsn-liste{display:flex;flex-direction:column;gap:2px;max-height:230px;overflow:auto;padding:4px;border-radius:14px;background:var(--sc-low)}
+.vsn-z{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--on-surface);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.vsn-z:hover{background:var(--sc-high)}.vsn-z[aria-pressed="true"]{background:var(--sec-c);color:var(--on-sec-c)}
+.vsn-z span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vsn-z small{font-size:12px;color:var(--on-sv)}.vsn-z[aria-pressed="true"] small{color:inherit}
+@media (max-width:760px){.vsn-vorl{grid-template-columns:1fr 1fr}.vsn-spalten{grid-template-columns:1fr}}
+/* Neues Blatt: Vorlagen als Bilder */
+.vpb-art{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.vpb-art button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;border:0;border-radius:16px;background:var(--sc-low);color:var(--on-surface);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.vpb-art button svg{width:100%;height:auto;border-radius:6px}
+.vpb-art button:hover{background:var(--sc-high)}.vpb-art button[aria-pressed="true"]{background:var(--sec-c);color:var(--on-sec-c)}
