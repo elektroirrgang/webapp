@@ -32,7 +32,7 @@ const VPG=(()=>{
     s+=L(85,y,85,282,.2)+L(115,y,115,282,.2)+L(140,y,140,282)+L(158,y,158,y+4*rh,.2)+L(190,y,190,282)+L(300,y,300,282)+L(355,y,355,282);
     ["3","2","1"].forEach((t,i)=>s+=T(26.5,y+i*rh+4.3,t,{s:1.9}));
     s+=T(26.5,y+3*rh+4.3,"Änderung",{s:1.9})+T(86.5,y+3*rh+4.3,"Änderungsdatum",{s:1.8})+T(116.5,y+3*rh+4.3,"Geändert",{s:1.9});
-    s+=T(26.5,y+4*rh+4.3,"Maßstab:  1",{s:1.9})+T(86.5,y+4*rh+4.3,"Ik3:",{s:1.9})+T(116.5,y+4*rh+4.3,"Ik1:",{s:1.9});
+    s+=T(26.5,y+4*rh+4.3,"Maßstab:  1",{s:1.9})+T(86.5,y+4*rh+4.3,`Ik3: ${D.ik3?String(D.ik3).replace(".",",")+" kA":""}`,{s:1.9})+T(116.5,y+4*rh+4.3,`Ik1: ${D.ik1?String(D.ik1).replace(".",",")+" kA":""}`,{s:1.9});
     [["Plan-Nr.",D.dok],["Datum",D.datum],["Erstellt",D.ers],["Bestätigt",D.best]].forEach(([a,b],i)=>s+=T(141.5,y+i*rh+4.3,a,{s:1.9})+T(159.5,y+i*rh+4.3,b||"",{s:1.9}));
     s+=T(165,y+4*rh+4.3,D.netz,{s:1.9,a:"middle"});
     s+=T(192,y+4.4,"Projektname:",{s:1.9})+T(213,y+4.4,D.kunde,{s:2.1})+L(190,y+6.5,300,y+6.5,.2)+T(192,y+11,"Angebotsnr.:",{s:1.9})+T(213,y+11,D.angebot||"",{s:1.9})+L(190,y+13,300,y+13,.2);
@@ -167,6 +167,28 @@ const VPG=(()=>{
         t.kreise.push({k,xc}); xc+=breite(k); });
       x=xc+4; });
     return B; }
+  /* ===== Strangschema: Einspeisung und alle Verteiler des Gebäudes als Baum, der aktuelle Verteiler hervorgehoben ===== */
+  function strangBlatt(nr,key,M,o){ const ST=M.strang; let s=T(40,32,"Strangschema",{s:5,w:700,f:NAVY})+T(390,32,"Verteiler im Gebäude und ihre Einspeisung",{s:2.6,a:"end",f:GR})+R(40,36,350,.8,{f:"#C9D1DB",s:"none"});
+    if(!ST){ return rahmen(nr,key,"Strangschema","",s); }
+    /* Breite je Teilbaum (Blätter zählen), dann von links nach rechts verteilen */
+    const breit=n=>{ const K=ST.kinder(n.id); return K.length?K.reduce((a,c)=>a+breit(c),0):1; };
+    const total=ST.wurzeln.reduce((a,n)=>a+breit(n),0)||1, tief=n=>{ const K=ST.kinder(n.id); return 1+(K.length?Math.max(...K.map(tief)):0); }, T0=Math.max(1,...ST.wurzeln.map(tief));
+    const W=56, H=Math.min(46,(228-70)/Math.max(1,T0)), sk=Math.min(1.3,350/(total*W)), bw=46*sk, bh=19, y0=74;
+    const pos=new Map(); let lauf=0;
+    const lege=(n,d)=>{ const K=ST.kinder(n.id); if(!K.length){ pos.set(n.id,{x:40+(lauf+.5)*W*sk+(350-total*W*sk)/2,y:y0+d*H}); lauf++; return; } K.forEach(c=>lege(c,d+1)); const xs=K.map(c=>pos.get(c.id).x); pos.set(n.id,{x:(Math.min(...xs)+Math.max(...xs))/2,y:y0+d*H}); };
+    ST.wurzeln.forEach(n=>lege(n,0));
+    const box=(n)=>{ const p=pos.get(n.id), x=p.x-bw/2; return R(x,p.y,bw,bh,{f:n.akt?HELL:"#fff",w:n.akt?.8:.4})+T(p.x,p.y+7.4,n.name,{s:n.akt?3.2:2.9,a:"middle",w:700})+T(p.x,p.y+12.6,`${n.n} Abgänge${n.r?` · ${n.r} RCD`:""}`,{s:1.9,a:"middle",f:GR})+(n.akt?T(p.x,p.y+16.6,"dieser Plan",{s:1.6,a:"middle",f:GR}):""); };
+    const kante=(a,b,E)=>{ const pa=pos.get(a.id), pb=pos.get(b.id), ym=pa.y+bh+(pb.y-pa.y-bh)/2; let t=L(pa.x,pa.y+bh,pa.x,ym)+L(pa.x,ym,pb.x,ym)+L(pb.x,ym,pb.x,pb.y);
+      const lab=[E.vor,E.leitung,E.m&&`${String(E.m).replace(".",",")} m`].filter(Boolean); lab.forEach((z,i)=>t+=T(pb.x+1.5,pb.y-2.2-(lab.length-1-i)*2.6,z,{s:1.7,f:GR})); return t; };
+    const quelle=n=>{ const p=pos.get(n.id), E=n.E||{}, q=(VP_ESPQ.find(x=>x[0]===E.q)||[])[1]||"Einspeisung", ys=p.y-34;
+      let t=R(p.x-bw/2,ys,bw,13,{f:HELL2,w:.4,rx:1})+T(p.x,ys+5.4,E.q?q:"Einspeisung offen",{s:2.3,a:"middle",w:700})+T(p.x,ys+9.8,[E.netz,E.in&&`${E.in} A`].filter(Boolean).join(" · ")||"–",{s:1.8,a:"middle",f:GR});
+      t+=L(p.x,ys+13,p.x,p.y)+`<path d="M${p.x-1.2} ${p.y-2.4} L${p.x+1.2} ${p.y-2.4} L${p.x} ${p.y} Z" fill="${K}"/>`;
+      const lab=[E.vor&&`Vorsicherung ${E.vor}`,E.leitung,E.m&&`${String(E.m).replace(".",",")} m`].filter(Boolean); lab.forEach((z,i)=>t+=T(p.x+1.5,ys+18+i*2.6,z,{s:1.7,f:GR})); return t; };
+    ST.N.forEach(n=>{ if(n.par){ const P0=ST.N.find(x=>x.id===n.par); if(P0&&pos.has(P0.id)&&pos.has(n.id)) s+=kante(P0,n,n.E); } });
+    ST.wurzeln.forEach(n=>{ if(pos.has(n.id)) s+=quelle(n); });
+    ST.N.forEach(n=>{ if(pos.has(n.id)) s+=box(n); });
+    s+=T(40,240,"Verbindungen entstehen aus der Einspeisung je Verteiler (Plan › Einspeisung) oder aus Abgängen mit dem Betriebsmittel „Unterverteilung“.",{s:1.8,f:GR});
+    return rahmen(nr,key,"Strangschema","Verteiler im Gebäude",s+(o.notiz?o.notiz(key):"")); }
   /* ===== Einpoliger Hauptstromlaufplan (Planart „einpolig“): eine Linie je Abgang, Schrägstriche zeigen die Zahl der Leiter ===== */
   function striche(x,y,n){ let s=""; for(let i=0;i<n;i++){ const yy=y-(n-1)*.7+i*1.4; s+=L(x-1.3,yy+.9,x+1.3,yy-.9,.3); } return s; }
   const YE=80;
@@ -430,8 +452,10 @@ const VPG=(()=>{
     const STB=[]; M.strg.forEach(S=>{ for(let i=0;i<Math.max(1,S.P.length);i+=9) STB.push({S,P:S.P.slice(i,i+9),teil:i}); });
     const Z0=bmlZeilen(M), nBml=Math.max(1,Math.ceil(Z0.length/32)), nVd=VD.drht.length?Math.ceil(VD.drht.length/32):0;
     const KS=klemmenSeiten(VD.leisten), STK=stueckliste(VD.leisten), nStk=STK.length?Math.ceil(STK.length/32):0;
-    const nH=Math.max(1,HB.length); NBL=2+nH+STB.length+nBml+nVd+nStk+KS.length+(M.frei||[]).length;
+    const mitStrang=!!(M.strang&&M.strang.zeigen);
+    const nH=Math.max(1,HB.length); NBL=2+(mitStrang?1:0)+nH+STB.length+nBml+nVd+nStk+KS.length+(M.frei||[]).length;
     const zeichnen=()=>{ const B=[]; let nr=3;
+      if(mitStrang) B.push({key:"strang",titel:"Strangschema",unter:"Verteiler im Gebäude",svg:strangBlatt(nr++,"strang",M,o),art:"strang"});
       if(!HB.length) B.push({key:"leer",titel:"Hauptstromlaufplan",unter:"noch keine Stromkreise",svg:rahmen(nr++,"leer","Hauptstromlaufplan","noch keine Stromkreise",T(210,130,"Im Verteiler sind noch keine Stromkreise angelegt.",{s:4,a:"middle",f:GR})),art:"hs"});
       HB.forEach((b,i)=>{ b.teile.forEach(t=>{ if(t.fort) t.g.fortVon=`${nr-1}-B,11`; }); const key="hs"+i, n0=nr++; B.push({key,titel:"Hauptstromlaufplan",svg:hslpBlatt(n0,key,b,o,i?`${n0-1}-A,11`:"",i<HB.length-1?`${n0+1}-A,1`:""),unter:b.unter,art:"hs"}); });
       STB.forEach((x,i)=>{ const key=`st-${x.S.id}-${x.teil}`; B.push({key,titel:"Steuerstromlaufplan",unter:x.S.name||"Schaltung",svg:steuerBlatt(nr++,key,x.S,x.P,x.teil,o),art:"st",sid:x.S.id}); });
@@ -511,11 +535,12 @@ function vpModell(gid,vId){ const L=vtL(gid,vId), g=vtGeb(gid), v=g&&g.verteiler
   G.forEach(gr=>gr.kreise.forEach(k=>{ const u=k.vp.ueber; if(!u) return; const S=STRG.find(x=>x.id===u.s), d=S&&S.geraete.find(x=>x.id===u.g); if(!d) return;
     const T=(typeof VS_TYP!=="undefined"&&VS_TYP[d.typ])||{}; let KK=(T.k||[]).filter(c=>c[2]); if(!KK.length) KK=(T.k||[]).filter(c=>c[1]==="S");
     k.ueber={bmk:d.bmk,k:KK.slice(0,k.p3?3:1).map(c=>[...c[0].split("-").map(p=>vsPin(d,p)),c[0]]),sid:S.id,gid:d.id}; }));
-  const netz=String(L.netz||"").match(/TN-C-S|TN-S|TN-C|TT|IT/i);
+  const ESP=typeof vpEspFinde==="function"?vpEspFinde(g,vId):null;
+  const netz=String((ESP&&ESP.netz)||L.netz||"").match(/TN-C-S|TN-S|TN-C|TT|IT/i);
   const logo=(document.querySelector(".logo.l-hell")||{}).src||"";
   const D={kunde:L.kunde||o.titel||"",adr:L.anschrift||"",titel:v.name||"Verteiler",dok:P.nr||"",datum:ecDatum(L.stand||ecHeute()),ers:L.ersteller||"",best:P.best||"",angebot:P.angebot||"",
-    netz:netz?netz[0].toUpperCase():"TN-S",einsp:P.einsp||"",art:P.art||"",index:P.index||"0",anl:P.anl||"=",ort:P.ort||`+${v.name||"UV"}`,logo,firma:"Elektro Irrgang · Inh. Joachim Irrgang · Hahner Weg 2 · 51545 Waldbröl"};
-  return {L,g,v,D,gruppen:G.filter(x=>x.kreise.length),kreise:G.flatMap(x=>x.kreise),geraete,strg:STRG,frei:(v.blaetter||[]).map(f=>({...f}))}; }
+    netz:netz?netz[0].toUpperCase():"TN-S",einsp:P.einsp||(ESP?vpEspText(ESP):""),ik3:ESP&&ESP.ik3||"",ik1:ESP&&ESP.ik1||"",art:P.art||"",index:P.index||"0",anl:P.anl||"=",ort:P.ort||`+${v.name||"UV"}`,logo,firma:"Elektro Irrgang · Inh. Joachim Irrgang · Hahner Weg 2 · 51545 Waldbröl"};
+  return {L,g,v,D,gruppen:G.filter(x=>x.kreise.length),kreise:G.flatMap(x=>x.kreise),geraete,strg:STRG,frei:(v.blaetter||[]).map(f=>({...f})),esp:ESP,strang:typeof vpStrang==="function"?vpStrang(g,vId):null}; }
 
 /* ---- Liste im Bereich Verteilerpläne ---- */
 function vpListe(f={}){ const A=pwVtAlle().filter(e=>(!f.kunde||e.kundeId===f.kunde)&&(!f.q||suPasst(f.q,e.such||"")));
@@ -576,7 +601,7 @@ Object.assign(IC,{
   vpbInhalt:"M3 9h14V7H3v2zm0 4h14v-2H3v2zm0 4h14v-2H3v2zm16 0h2v-2h-2v2zm0-10v2h2V7h-2zm0 6h2v-2h-2v2z",
   vpbDraht:"M20 5V4a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v1h-1v4a1 1 0 0 0 1 1h1v7a2 2 0 0 1-4 0V7a4 4 0 0 0-8 0v7H4a1 1 0 0 0-1 1v4h1v1a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-1h1v-4a1 1 0 0 0-1-1H7V7a2 2 0 0 1 4 0v10a4 4 0 0 0 8 0v-7h1a1 1 0 0 0 1-1V5h-1z",
   vpbStk:"M20 2H4v4h16V2zM4 22h16V8H4v14zm5-11h6v2H9v-2z"});
-const VP_BLATT=[["deck","Deckblatt","vpbDeck"],["inhalt","Inhalt","vpbInhalt"],["hs","Haupt­stromlauf","pwVt"],["st","Steuer­stromlauf","vpSteuer"],["bml","Betriebs­mittel","vpListe"],["vd","Verdrah­tung","vpbDraht"],["stk","Stück­liste","vpbStk"],["kl","Klemmen­plan","vpKlemme"]];
+const VP_BLATT=[["deck","Deckblatt","vpbDeck"],["inhalt","Inhalt","vpbInhalt"],["strang","Strang­schema","vpStrang"],["hs","Haupt­stromlauf","pwVt"],["st","Steuer­stromlauf","vpSteuer"],["bml","Betriebs­mittel","vpListe"],["vd","Verdrah­tung","vpbDraht"],["stk","Stück­liste","vpbStk"],["kl","Klemmen­plan","vpKlemme"]];
 const vpOffenL=M=>M.kreise.filter(k=>!k.kabRoh&&!k.intern);
 /* Menüband in drei Stufen (Max 29.11.2026): voll (große Knöpfe mit Text), kompakt (eine Zeile nur mit Symbolen), aus (nur Register – ein Klick klappt es kurz auf) */
 const VP_BAND=[["voll","Voll","vpwBandVoll","Große Knöpfe mit Beschriftung"],["kompakt","Kompakt","vpwBandKomp","Eine Zeile, nur Symbole – Name beim Überfahren"],["aus","Ausgeblendet","vpwBandAus","Nur die Register – ein Klick klappt das Menüband kurz auf"]];
@@ -593,13 +618,14 @@ function vpBefehle(M,S,b,darf){ const x=(act,t,i,o={})=>({act,t,i,...o}), idx=a=
     Start:[...(VP.palette!==false&&darf?[]:[["Werkzeuge",[x("vpwWerk","Auswählen","vpwAuswahl",{v:"hand",an:VP.werk==="hand",gross:1,k:"V",tip:"Abgänge, Strompfade und Objekte anklicken · Umschalt+Ziehen wählt mehrere · Ziehen ins Leere verschiebt das Blatt"}),
         ...(darf?[x("vpwWerk","Stift","vpwStift",{v:"stift",an:VP.werk==="stift",k:"S",tip:"Freihand zeichnen – wird mitgedruckt"}),x("vpwWerk","Text","vpwText",{v:"text",an:VP.werk==="text",k:"T",tip:"Klicken und direkt auf dem Blatt schreiben"}),x("vpwWerk","Textmarker","vpwMarker",{v:"marker",an:VP.werk==="marker",k:"M",tip:"Stellen gelb hervorheben"})]:[])]]]),
       ["Blatt",[x("vpBlatt","Vorheriges","chev",{v:String(Math.max(0,b-1)),aus:!b,dreh:1,k:"Bild ↑"}),x("vpBlatt","Nächstes","chev",{v:String(Math.min(S.length-1,b+1)),aus:b>=S.length-1,k:"Bild ↓"}),x("vpFit","Ganzes Blatt","vpwFit",{k:"0"})]],
-      ["Abgänge",[x("vpOffen","Nächster offener","warn",{gross:1,aus:!off,badge:off||"",tip:off?`${off} Abgänge ohne Leitung – springt zum nächsten`:"Alle Abgänge haben eine Leitung"}),
+      ["Abgänge",[x("vpPruefAuf","Prüfen","vpPruef",{gross:1,an:!!VP.pruef,badge:(typeof vpPruef==="function"?vpPruef(M).filter(p=>p.lvl==="warn").length:0)||"",tip:"Prüfbericht: Leitungen, Querschnitte, Adern, Spannungsfall, Kennzeichen"}),x("vpOffen","Nächster offener","warn",{gross:1,aus:!off,badge:off||"",tip:off?`${off} Abgänge ohne Leitung – springt zum nächsten`:"Alle Abgänge haben eine Leitung"}),
         x("vpAbg","Vorheriger","chev",{v:"-1",dreh:1,aus:!M.kreise.length,k:"←"}),x("vpAbg","Nächster","chev",{v:"1",aus:!M.kreise.length,k:"→"}),x("vpSelWeg","Auswahl aufheben","close",{aus:!VP.sel&&!VP.selP,k:"Esc"})]],
       ["Plan",[x("vpPlanAng","Planangaben","vpwPlan",{gross:1,tip:"Plan-Nr., Index, Anlage, Ort und Einspeisung"}),x("vpZumVt","Legende","pwVt",{gross:1,tip:"Stromkreise und RCD in der App bearbeiten"})]]],
     "Einfügen":[...(darf?[["Abgang",[x("vpAbgNeu","Neuer Abgang","add",{gross:1,v:"nach",aus:!VP.sel,tip:VP.sel?"Neuen Abgang hinter dem gewählten einfügen":"Erst einen Abgang anklicken"}),x("vpAbgWeg","Abgang löschen","vpwLoeschen",{aus:!VP.sel}),x("vpAbgSchieb","Nach links","chev",{v:"-1",dreh:1,aus:!VP.sel}),x("vpAbgSchieb","Nach rechts","chev",{v:"1",aus:!VP.sel})]],
       ["Blatt",[x("vpnBlattNeu","Neues Blatt","vpwBlattNeu",{gross:1,tip:"Leeres Blatt zum Zeichnen an den Plan anhängen"})]]]:[]),["Steuerung",[...(darf?[x("vsNeu","Neue Steuerung","vpSteuer",{gross:1,k:"N",tip:"Schaltung mit Geräten und Strompfaden – Klemmen und Drähte rechnet das Programm"})]:[]),...M.strg.slice(0,3).map(St=>x("vsSchAuf",St.name||"Schaltung","vpKlemme",{id:St.id,tip:`${St.leiste||""} · ${St.geraete.length} Geräte`}))]],
       ["Übernehmen",darf?[x("vpiHier","HagerCAD-PDF","pdf",{gross:1,tip:"Plan aus HagerCAD einlesen und mit diesem Verteiler abgleichen"})]:[]]],
     Plan:[["Blätter",VP_BLATT.map(([a,t,i])=>zu(a,t,i))],...(darf?[["Freie Blätter",[x("vpnBlattNeu","Neues Blatt","vpwBlattNeu",{gross:1}),...M.frei.slice(0,3).map(f=>x("vpBlatt",f.titel||"Freies Blatt","vpbDeck",{v:String(Math.max(0,S.findIndex(y=>y.fid===f.id))),an:!!S[b]&&S[b].fid===f.id}))]]]:[]),
+      ...(darf?[["Netz",[x("vpEsp","Einspeisung","vpEsp",{gross:1,tip:"Woher der Verteiler gespeist wird – Netz, Trafo oder anderer Verteiler"}),x("vpBlatt","Strangschema","vpStrang",{gross:1,v:String(Math.max(0,S.findIndex(y=>y.art==="strang"))),aus:S.findIndex(y=>y.art==="strang")<0,tip:S.findIndex(y=>y.art==="strang")<0?"Erscheint, sobald eine Einspeisung angegeben ist oder das Gebäude mehrere Verteiler hat":"Alle Verteiler des Gebäudes als Baum"})]]]:[]),
       ["Planart",[x("vpArt","Allpolig","vpArtAll",{v:"",an:M.D.art!=="ein",gross:1,aus:!darf,tip:"Jeder Leiter einzeln – wie die Irrgang-Pläne aus hagercad (Standard)"}),x("vpArt","Einpolig","vpArtEin",{v:"ein",an:M.D.art==="ein",gross:1,aus:!darf,tip:"Eine Linie je Abgang, Schrägstriche zeigen die Leiter – kompakte Übersicht"})]],
       ["Druckbild",[x("vpFarbe","Schwarz-Weiß","vpSw",{v:"s",an:!VP.farbe,gross:1}),x("vpFarbe","Farbig","vpFarbe",{v:"f",an:VP.farbe,gross:1})]]],
     Ansicht:[["Ansicht",VP_ANS_OPT.map(([v,t,i])=>x("vptAns",t,i,{v,an:VP.ans===v,gross:1,k:"F7",tip:v==="plan"?"Nur die Zeichnung":v==="tabelle"?"Alle Abgänge als Tabelle – schnell tippen wie in Excel":"Tabelle links, Zeichnung rechts"}))],["Zoom",[x("vpFit","Ganzes Blatt","vpwFit",{gross:1,k:"0"}),x("vpZoom","Vergrößern","vpwPlus",{v:"1.25",k:"+"}),x("vpZoom","Verkleinern","vpwMinus",{v:"0.8",k:"−"}),x("vpZoom100","Originalgröße","vpw100",{k:"1",tip:"1 mm auf dem Blatt = 1 mm am Bildschirm"})]],
@@ -728,13 +754,13 @@ function vpSek(id,titel,inhalt,o={}){ const auf=id in VP_SEK?VP_SEK[id]:!o.zu;
 document.addEventListener("toggle",e=>{ const d=e.target; if(!d||!d.dataset||!d.dataset.sek) return; VP_SEK[d.dataset.sek]=d.open; try{ localStorage.setItem("irrgang_vp_sek",JSON.stringify(VP_SEK)); }catch(x){} },true);
 const vpPKopf=(ic,titel,unter,akt="")=>`<div class="vpi-kopf"><span class="vpi-ic">${icon(ic)}</span><div class="vpi-tt"><b>${titel}</b>${unter?`<small>${esc(unter)}</small>`:""}</div>${akt}<button type="button" class="vpo-q" data-act="vpPanelTog" title="Eigenschaften schließen" data-kurz="F4">${icon("close")}</button></div>`;
 const vpBlattIc=a=>(VP_BLATT.find(x=>x[0]===a)||[])[2]||"vpbDeck";
-function vpPanel(M,B,darf){ const vor=typeof vpWzPanel==="function"?vpWzPanel(M,B,darf):""; if(vor) return vor; const k=VP.sel&&M.kreise.find(x=>x.id===VP.sel), dis=darf?"":"disabled";
+function vpPanel(M,B,darf){ const vor=typeof vpWzPanel==="function"?vpWzPanel(M,B,darf):""; if(vor) return vor; if(VP.pruef&&!VP.sel&&typeof vpPruefPanel==="function") return vpPruefPanel(M); const k=VP.sel&&M.kreise.find(x=>x.id===VP.sel), dis=darf?"":"disabled";
   const SS=!k&&B.art==="st"&&M.strg.find(x=>x.id===B.sid);
   if(SS){ const P=VP.selP&&SS.pfade.find(p=>p.id===VP.selP), i=P?SS.pfade.indexOf(P):-1;
     return vpPKopf(P?"vpbDraht":"vpSteuer",P?`Strompfad ${i+1} <span>${esc(P.bez||"")}</span>`:esc(SS.name||"Steuerung"),P?`${SS.name||"Steuerung"} · ${i+1} von ${SS.pfade.length}`:`Steuerung · Klemmleiste ${SS.leiste||"–"}`,P?`<button type="button" class="vpo-q" data-act="vsPfadZu" title="Zurück zur Steuerung">${icon("back")}</button>`:"")+`<div class="vpa-pi vpi-steuer">${P?vsPfadPanel(SS,P,darf):vsSchaltungPanel(SS,darf)}</div>`; }
   if(k){ const n=M.kreise.length, i=M.kreise.indexOf(k), kl=k.intern?[`zur Steuerung ${k.intern.leiste||""}`.trim()]:[...k.funk.map((f,j)=>f.startsWith("L")?`${(k.kl&&k.kl[j])||"–"} (${f==="L"?k.ph:f})`:f),...(k.res||[]).map(x=>`${x} (?)`)];
     const fehlt=[!k.kabRoh&&!k.intern&&"Leitung"].filter(Boolean);
-    const akt=`<button type="button" class="vpo-q" data-act="vpAbg" data-v="-1" title="Vorheriger Abgang" data-kurz="←" ${i>0?"":"disabled"}><span class="dreh">${icon("chev")}</span></button><button type="button" class="vpo-q" data-act="vpAbg" data-v="1" title="Nächster Abgang" data-kurz="→" ${i<n-1?"":"disabled"}>${icon("chev")}</button>`;
+    const akt=(VP.pruefZur?`<button type="button" class="vpo-q" data-act="vprZur" title="Zurück zum Prüfbericht">${icon("vpPruef")}</button>`:"")+`<button type="button" class="vpo-q" data-act="vpAbg" data-v="-1" title="Vorheriger Abgang" data-kurz="←" ${i>0?"":"disabled"}><span class="dreh">${icon("chev")}</span></button><button type="button" class="vpo-q" data-act="vpAbg" data-v="1" title="Nächster Abgang" data-kurz="→" ${i<n-1?"":"disabled"}>${icon("chev")}</button>`;
     const leitung=`${tf("vpKab","Leitung",k.kabRoh,{form:true,ph:k.p3?"NYM-J 5×2,5":"NYM-J 3×1,5"})}
       ${vpLeitungHinweis(k)}${vpLeitungWahl(k)}
       <div class="vp-2">${tf("vpM","Länge",k.m!=null?String(k.m).replace(".",","):"",{form:true,im:"decimal",sfx:"m",ph:"unbekannt"})}${tf("vpW","Kabel-BMK",k.vp.w||"",{form:true,ph:k.wAuto})}</div>
@@ -753,23 +779,25 @@ function vpPanel(M,B,darf){ const vor=typeof vpWzPanel==="function"?vpWzPanel(M,
       ${vpSek("abg-leiter","Leiter",vpLeiterWahl(k),{info:vpLeiterTxt(k)})}
       ${vpSek("abg-leitung","Leitung",leitung,{info:[k.kabRoh,k.m!=null&&String(k.m).replace(".",",")+" m"].filter(Boolean).join(" · ")})}
       ${vpSek("abg-anschluss","Anschluss",anschluss,{info:[k.p3?"":(k.vp.ph||k.phAuto),k.leiste].filter(Boolean).join(" · ")})}
-      ${vpSek("abg-symbol","Betriebsmittel-Symbol",sym,{zu:true,info:symT})}
+      ${vpSek("abg-symbol","Betriebsmittel-Symbol",(k.sym==="uv"&&typeof vpUvWahl==="function"?vpUvWahl(k):"")+sym,{zu:k.sym!=="uv",info:symT})}
       </fieldset>
       ${vpSek("abg-steuer","Schaltung und Leitungen",vsAbgangTeil(k,darf),{zu:true,info:k.ueber?`über ${k.ueber.bmk}`:(+k.vp.kabel>1?`${k.vp.kabel} Leitungen`:"direkt")})}
       ${darf?`<div class="vpw-aktionen"><button type="button" class="vpw-akt" data-act="vpAbgNeu" data-v="vor" title="Neuen Abgang links davon einfügen">${icon("add")}<span>Davor einfügen</span></button><button type="button" class="vpw-akt" data-act="vpAbgNeu" data-v="nach" title="Neuen Abgang rechts davon einfügen">${icon("add")}<span>Dahinter einfügen</span></button>
         <button type="button" class="vpw-akt" data-act="vpAbgSchieb" data-v="-1" ${i>0?"":"disabled"}><span class="dreh">${icon("chev")}</span><span>Nach links</span></button><button type="button" class="vpw-akt" data-act="vpAbgSchieb" data-v="1" ${i<n-1?"":"disabled"}>${icon("chev")}<span>Nach rechts</span></button>
         <button type="button" class="vpw-akt" data-act="vpZumVt">${icon("pwVt")}<span>In der Legende</span></button><button type="button" class="vpw-akt weg" data-act="vpAbgWeg">${icon("vpwLoeschen")}<span>Löschen</span></button></div>`:`<div class="vpi-fuss"><button type="button" class="btn-text vp-zumvt" data-act="vpZumVt">${icon("pwVt")}In der Legende öffnen</button></div>`}</div>`; }
   const P=M.v.vplan||{}, off=vpOffenL(M), nB=(VP.S||[]).indexOf(B)+1;
-  const status=!M.kreise.length?"":off.length?`<button type="button" class="vpi-status warn" data-act="vpOffen" title="Zum nächsten unvollständigen Abgang springen">${icon("warn")}<span><b>${off.length} von ${M.kreise.length} Abgängen ohne Leitung</b><small>Zum nächsten springen – die Länge ist freiwillig</small></span>${icon("chev")}</button>`
+  const PR=typeof vpPruef==="function"?vpPruef(M):[], prW=PR.filter(p=>p.lvl==="warn").length;
+  const status=!M.kreise.length?"":PR.length?`<button type="button" class="vpi-status${prW?" warn":""}" data-act="vpPruefAuf" title="Prüfbericht öffnen">${icon(prW?"warn":"info")}<span><b>${prW?`${prW} Warnung${prW===1?"":"en"}`:"Keine Warnungen"}${PR.length-prW?` · ${PR.length-prW} Hinweis${PR.length-prW===1?"":"e"}`:""}</b><small>Prüfbericht öffnen – Sprung zur betroffenen Stelle</small></span>${icon("chev")}</button>`:off.length?`<button type="button" class="vpi-status warn" data-act="vpOffen" title="Zum nächsten unvollständigen Abgang springen">${icon("warn")}<span><b>${off.length} von ${M.kreise.length} Abgängen ohne Leitung</b><small>Zum nächsten springen – die Länge ist freiwillig</small></span>${icon("chev")}</button>`
     :`<div class="vpi-status">${icon("info")}<span><b>Alle ${M.kreise.length} Abgänge haben eine Leitung</b><small>${M.kreise.filter(k=>k.m==null).length?`${M.kreise.filter(k=>k.m==null).length} ohne Länge – bleibt im Plan frei`:"Längen sind überall eingetragen"}</small></span></div>`;
   const ang=`<fieldset class="vp-fs" ${dis}><div class="vp-2">${tf("vpNr","Plan-Nr.",P.nr||"",{form:true,ph:"IRR-2026-0148"})}${tf("vpIdx","Index",P.index||"",{form:true,ph:"0"})}</div>
     <div class="vp-2">${tf("vpAnl","Anlage (=)",P.anl||"",{form:true,ph:"="})}${tf("vpOrt","Ort (+)",P.ort||"",{form:true,ph:`+${M.v.name||"UV"}`})}</div>
-    ${tf("vpEinsp","Einspeisung",P.einsp||"",{form:true,ph:"von -Q1, NYM-J 5×10"})}
     <div class="vp-2">${tf("vpAng","Angebot",P.angebot||"",{form:true})}${tf("vpBest","Bestätigt",P.best||"",{form:true})}</div></fieldset>`;
   const vt=`<dl class="vpi-dl"><dt>Kunde</dt><dd>${esc(M.D.kunde||"–")}</dd><dt>Verteiler</dt><dd>${esc(M.v.name||"–")}</dd><dt>Netz</dt><dd>${esc(M.D.netz||"–")}</dd><dt>Stand</dt><dd>${esc(M.D.datum||"–")}</dd>
     <dt>Abgänge</dt><dd>${M.kreise.length}</dd><dt>RCD</dt><dd>${M.gruppen.filter(g=>g.rcd).length}</dd></dl>
     <div class="vpi-akt"><button type="button" class="btn-text vp-zumvt" data-act="vpZumVt">${icon("pwVt")}Legende öffnen</button>${M.v.hagerPdf?`<button type="button" class="btn-text vp-zumvt" data-act="dateiOeffnen" data-id="${esc(M.v.hagerPdf)}">${icon("doc")}HagerCAD-Original</button>`:""}</div>`;
   return vpPKopf(vpBlattIc(B.art),`Blatt ${nB} <span>${esc(B.titel)}</span>`,B.unter&&B.art!=="deck"?B.unter:"",`<span class="vpi-n">${nB} / ${(VP.S||[]).length}</span>`)+`<div class="vpa-pi">${status}
+    ${vpSek("plan-esp","Einspeisung",`<p class="vpi-klein vpi-esp">${esc(M.esp&&M.esp.q?vpEspText(M.esp):"Noch nicht angegeben – woher der Verteiler gespeist wird, steht dann im Plan und im Strangschema.")}</p>${darf?`<button type="button" class="vpw-akt vpi-espk" data-act="vpEsp">${icon("vpEsp")}<span>Einspeisung festlegen</span></button>`:""}
+      <fieldset class="vp-fs" ${dis}>${tf("vpEinsp","Text im Plan (statt automatisch)",P.einsp||"",{form:true,ph:"leer = aus den Angaben"})}</fieldset>`,{info:M.esp&&M.esp.q?((VP_ESPQ.find(x=>x[0]===M.esp.q)||[])[1]||""):"offen"})}
     ${vpSek("plan-ang","Planangaben",ang,{zu:true,info:[P.nr,`Index ${P.index||"0"}`].filter(Boolean).join(" · ")})}
     ${vpSek("plan-strg","Steuerungen",vsListe(M,darf).replace('<div class="lbl">Steuerungen</div>',""),{info:M.strg.length?String(M.strg.length):"keine"})}
     ${vpSek("plan-vt","Verteiler",vt,{zu:true,info:M.D.kunde||""})}</div>`; }

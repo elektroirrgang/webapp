@@ -34,7 +34,8 @@ function vptWert(k,e,c){ if(c.f==="kz") return (e&&e.kz)||""; if(c.f==="schutz")
   if(c.f==="klemmen") return k.intern?"Steuerung":[...(k.kl||[]).filter(Boolean),...k.funk.filter(f=>!f.startsWith("L"))].join(" · ");
   if(c.f==="du") return k.du?String(k.du).replace(".",",")+" %":""; return ""; }
 /* Hinweise je Zeile: fehlende Leitung, zu wenig Adern, Querschnitt zu klein */
-function vptHinweise(k){ if(k.intern) return []; const H=[], kb=vpKabel(k.kabRoh);
+function vptHinweise(k){ if(typeof vpPruef==="function"&&VP.M){ if(VPT.prM!==VP.M){ VPT.prM=VP.M; VPT.pr=vpPruef(VP.M); } return VPT.pr.filter(p=>p.id===k.id&&p.lvl==="warn").map(p=>p.t); }
+  if(k.intern) return []; const H=[], kb=vpKabel(k.kabRoh);
   if(!kb) H.push("Leitung fehlt");
   else { if(kb.n<vpAdern(k)) H.push(`${k.funk.join(" ")} brauchen ${vpAdern(k)} Adern, Leitung hat ${kb.n}`); const iz=vpIz(kb.qs,k.p3); if(iz&&k.In&&iz<k.In) H.push(`${kb.qs} mm² zu klein für ${k.schutz} (Iz ≈ ${String(iz).replace(".",",")} A)`); }
   return H; }
