@@ -829,3 +829,17 @@ body.vgk-zieht #vpt tr[data-id] td{transition:background .1s}
 .vpw .vpo-reg .vpw-druck{margin-bottom:2px}
 /* Werkzeugleiste am Blatt: nie über das Menüband hinausragen, bei wenig Höhe scrollen */
 .vpp{max-height:calc(100% - 24px);overflow-y:auto;scrollbar-width:none}.vpp::-webkit-scrollbar{display:none}
+/* Profilbild oben rechts: Abgleich-Ring und Punkt wie in der App (ersetzt „Gespeichert“ mit Wolke) */
+.vpw-av{position:relative;overflow:visible}
+.vpw-av::before{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid transparent;border-top-color:var(--ok);border-right-color:color-mix(in srgb,var(--ok) 35%,transparent);opacity:0;transition:opacity .35s;pointer-events:none}
+.vpw-av[data-sync="läuft"]::before{opacity:1;animation:avDreh .9s linear infinite}
+.vpw-av::after{content:"";position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border-radius:50%;border:2px solid var(--sc);background:var(--ok);display:none;pointer-events:none}
+.vpw-av[data-sync="ok"]::after,.vpw-av[data-sync="läuft"]::after,.vpw-av[data-sync="offline"]::after,.vpw-av[data-sync="fehler"]::after,.vpw-av[data-sync="anmelden"]::after{display:block}
+.vpw-av[data-sync="läuft"]::after{animation:avPuls 1.1s ease-in-out infinite}
+.vpw-av[data-sync="offline"]::after{background:var(--outline)}
+.vpw-av[data-sync="fehler"]::after,.vpw-av[data-sync="anmelden"]::after{background:var(--err);animation:avWarn 2.4s ease-in-out infinite}
+.vpw-av.sync-fertig::after{animation:avPop .7s cubic-bezier(.3,1.6,.5,1)}
+@media (prefers-reduced-motion:reduce){.vpw-av::before,.vpw-av::after{animation:none!important}}
+/* Titelzeile etwas flacher, Register rücken näher an die Titelzeile */
+.vpw .vpw-kopf{height:38px}
+.vpw .vpw-such{height:32px;border-radius:16px}
