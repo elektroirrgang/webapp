@@ -1,5 +1,5 @@
 /* ===== Verteilerpläne (Max 29.11.2026) =====
-   Plansatz im Muster der Irrgang-/HagerCAD-Pläne (Vorbild: Plan Schenk), entsteht aus der Legende eines Verteilers:
+   Plansatz im Muster der Irrgang-/HagerCAD-Pläne, entsteht aus der Legende eines Verteilers:
    Deckblatt · Inhaltsverzeichnis · Hauptstromlaufplan je RCD-Gruppe mit Abgangstabelle · Betriebsmittelliste · Klemmenpläne (Auflegetabelle) am Ende.
    A3 quer (420 × 297 mm), Raster 11 Spalten × Zeilen A–G, Querverweise „Blatt-Zeile,Spalte“. Druck schwarz, auf Wunsch farbig.
    Daten: Legende (BMK, Absicherung, Pole, Bezeichnung) + am Stromkreis leitung, laenge (wie Leitungsrechner) und vp:{t2,w,ph,sym,leiste};
@@ -82,7 +82,10 @@ const VPG=(()=>{
     return s+L(48,YT,48,250,.25)+T(26.5,249,"ΔU bei In, cos φ = 1, Cu",{s:1.3,f:GR}); }
   function tabWert(xm,v){ let s="", y=YT; [v.w,v.typ,v.qs,v.du,v.len,v.nr,""].forEach(t=>{ if(t) s+=T(xm,y+3.6,t,{s:1.7,a:"middle"}); y+=5; });
     if(v.sym) s+=verbraucher(xm,y+.2,v.sym); y+=8;
-    return s+T(xm-.6,249,v.t1||"",{s:2,r:-90})+T(xm+2.8,249,v.t2||"",{s:2,r:-90}); }
+    /* Bezeichnung passt in 27 mm Höhe: lange Texte auf zwei Zeilen, notfalls kleiner und gekürzt */
+    let a=String(v.t1||""), c=String(v.t2||""); if(!c&&a.length>16){ const i=a.lastIndexOf(" ",21); if(i>5){ c=a.slice(i+1); a=a.slice(0,i); } }
+    const gr=Math.max(a.length,c.length)>16?1.5:2, fit=t=>t.length>(gr<2?22:17)?t.slice(0,gr<2?21:16)+"…":t;
+    return s+T(xm-.6,249,fit(a),{s:gr,r:-90})+T(xm+2.8,249,fit(c),{s:gr,r:-90}); }
   function pfeilR(x,y,ref,t){ return `<path d="M${x} ${y-1} L${x+2.4} ${y} L${x} ${y+1} Z" fill="${K}"/>`+T(x+3.2,y+.6,ref,{s:1.4,f:GR})+T(x-.6,y-.5,t,{s:1.3,a:"end",f:GR}); }
   function pfeilL(x,y,ref,t){ return `<path d="M${x} ${y-1} L${x-2.4} ${y} L${x} ${y+1} Z" fill="${K}"/>`+T(x-3.2,y+.6,ref,{s:1.4,f:GR,a:"end"})+T(x+.6,y-.5,t,{s:1.3,f:GR}); }
   function schienen(x1,x2,o){ let s=""; ["L1","L2","L3","N"].forEach(p=>{ s+=LP(x1,YB[p],x2,YB[p],p); if(o.links) s+=pfeilL(x1,YB[p],o.links,p); else s+=T(x1-1,YB[p]+.7,p,{s:1.6,a:"end",f:GR}); if(o.rechts) s+=pfeilR(x2,YB[p],o.rechts,p); });
@@ -101,7 +104,9 @@ const VPG=(()=>{
     ph.forEach((p,i)=>{ const x=xc+i*5; s+=LP(x,tap[p],x,112,p)+dot(x,tap[p])+kontakt(x,112,"ls",18)+pin(x,111.4,String(1+2*i))+pin(x,132.4,String(2+2*i));
       POS[`${k.kz}:${1+2*i}`]=POS[`${k.kz}:${2+2*i}`]=rf(blatt,xc,121);
       if(U&&U.k[i]){ const c=U.k[i]; s+=LP(x,130,x,138,p)+kontakt(x,138,"sch",16)+pin(x,137.4,c[0])+pin(x,156.4,c[1])+LP(x,154,x,YKL-.8,p); POS[`${U.bmk}:${c[0]}`]=POS[`${U.bmk}:${c[1]}`]=POS[`${U.bmk}|${c[2]}`]=rf(blatt,x,146); }
+      else if(k.vp&&k.vp.akt&&!k.intern){ s+=LP(x,130,x,138,p)+kontakt(x,138,"",16)+LP(x,154,x,YKL-.8,p); }
       else s+=LP(x,130,x,k.intern?YKL-12:YKL-.8,p); });
+    if(!U&&k.vp&&k.vp.akt&&!k.intern){ const [ab,...kn]=String(k.vp.akt).split(" "); s+=geraetText(xc-4.4,141,[ab,kn.join(" ")]); }
     if(U){ if(n>1) s+=L(xc-1.8,146.3,xc+n*5-1.8,146.3,.25,K,DASH); s+=geraetText(xc-4.4,141,[U.bmk,POS[U.bmk]?"/"+POS[U.bmk]:""]); }
     if(n>1) s+=L(xc-1.8,121.3,xc+n*5-1.8,121.3,.25,K,DASH);
     if(k.rcbo){ s+=L(xc-1.8,124.3,xc+n*5+1,124.3,.25,K,DASH)+R(xc+n*5+1,121.6,5.4,5,{f:"#fff"})+T(xc+n*5+3.7,125.1,"IΔ",{s:1.7,a:"middle"}); }
@@ -383,10 +388,10 @@ function vpModell(gid,vId){ const L=vtL(gid,vId), g=vtGeb(gid), v=g&&g.verteiler
       const pole=+e.pole||1, p3=pole>=3, ls=typeof ecLs==="function"?ecLs(e.schutz):null, kab=vpKabel(s.leitung), kz=vpKz(e.kz)||`-F${G.length}.${cur.kreise.length+1}`;
       const raeume=typeof ecSkRaeume==="function"&&g.stellen?ecSkRaeume(g,s):[];
       const phAuto=cur.zwei?"L1":["L1","L2","L3"][phI%3]; if(!p3&&!cur.zwei) phI++;
-      const funk=p3?(kab&&kab.n===4?["L1","L2","L3","PE"]:["L1","L2","L3","N","PE"]):["L","N","PE"], adern=kab?kab.n:funk.length;
+      const funk=p3?(kab&&kab.n===4?["L1","L2","L3","PE"]:["L1","L2","L3","N","PE"]):["L","N","PE"], adern=kab?kab.n:(+vp.adern||funk.length);
       const k={id:e.id,kz,bez:e.bez||"",schutz:e.schutz||"",c:ls?ls.c:"",In:ls?ls.In:0,p3,pole,rcbo,idn:rcbo?(String(e.schutz).match(/(\d+)\s*mA/i)||[])[1]:"",
         ph:p3?"":(vp.ph||phAuto),phAuto,kabRoh:s.leitung||"",typ:kab?kab.typ:"",qsTxt:kab?`${kab.n}×${kab.qs}`:"",A:kab?kab.A:0,m:s.laenge!=null?+s.laenge:null,
-        wAuto:vpWAuto(kz,nAbg+1),w:vp.w||vpWAuto(kz,nAbg+1),abg:"-A"+(++nAbg),sym:vp.sym||vpSymAuto(e.bez,p3),symAuto:vpSymAuto(e.bez,p3),
+        wAuto:vpWAuto(kz,nAbg+1),w:vp.w||vpWAuto(kz,nAbg+1),abg:vp.abg||"-A"+(++nAbg),sym:vp.sym||vpSymAuto(e.bez,p3),symAuto:vpSymAuto(e.bez,p3),
         t1:e.bez||"Stromkreis",t2:vp.t2!=null&&vp.t2!==""?vp.t2:raeume.join(", "),t2Auto:raeume.join(", "),vp,funk,reserve:Math.max(0,adern-funk.length),rcdKz:cur.rcd?cur.rcd.kz:"",gruppe:cur.id};
       k.du=VPG.dU(k); cur.kreise.push(k); return; }
     if(e.art==="ge"||e.art==="kl") geraete.push({kz:vpKz(e.kz),bez:e.bez||"",schutz:e.schutz||""}); });
@@ -466,6 +471,7 @@ function vpPanel(M,B,darf){ const k=VP.sel&&M.kreise.find(x=>x.id===VP.sel), dis
     ${tf("vpEinsp","Einspeisung",P.einsp||"",{form:true,ph:"z. B. von -Q1 Hauptschalter, NYM-J 5×10"})}
     <div class="vp-2">${tf("vpAng","Angebotsnr.",P.angebot||"",{form:true})}${tf("vpBest","Bestätigt",P.best||"",{form:true})}</div></fieldset>
     ${vsListe(M,darf)}
+    <div class="lbl">HagerCAD</div><div class="vs-pf">${darf?`<button type="button" class="btn-text vs-plus" data-act="vpiHier">${icon("pdf")}Aus HagerCAD-PDF ergänzen</button>`:""}${M.v.hagerPdf?`<button type="button" class="btn-text vs-plus" data-act="dateiOeffnen" data-id="${esc(M.v.hagerPdf)}">${icon("doc")}Original-PDF ansehen</button>`:""}</div>
     <p class="meta">Kunde, Anschrift, Datum und Ersteller kommen aus dem Verteiler. Klemmleisten: je RCD-Gruppe -X1, -X2 …, Reserveadern aus der Leitung.</p>
     <button type="button" class="btn-text vp-zumvt" data-act="vpZumVt">${icon("pwVt")}Im Verteiler öffnen</button></div>`; }
 
