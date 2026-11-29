@@ -438,8 +438,8 @@ const VPG=(()=>{
     return rahmen(2,"inhalt","Inhaltsverzeichnis","",s+(o.notiz?o.notiz("inhalt"):"")); }
   const BML_SP=[["BMK",30],["Bezeichnung",100],["Absicherung / Typ",56],["Pole",12],["Leitung",42],["Länge",18],["Kabel",22],["Klemmen",34],["Blatt",24]];
   function bmlZeilen(M){ const Z=[];
-    M.gruppen.forEach(g=>{ if(g.rcd) Z.push([g.rcd.kz,g.rcd.bez||"Fehlerstromschutzschalter",[g.rcd.in&&`${g.rcd.in} A`,g.rcd.idn&&`${g.rcd.idn} mA`,g.rcd.typ&&`Typ ${g.rcd.typ}`].filter(Boolean).join(" / "),g.zwei?"2":"4","","","","",POS[g.rcd.kz]||""]);
-      g.kreise.forEach(k=>Z.push([k.kz,[k.t1,k.t2].filter(Boolean).join(" · "),k.schutz,k.p3?"3":"1",k.kabRoh||"",k.m!=null?`${String(k.m).replace(".",",")} m`:"",k.w,k.intern?`intern (${k.intern.leiste})`:`${k.leiste}: ${[...(k.kl||[]),...(k.res||[])].join(", ")}`,POS[k.kz]||""])); });
+    M.gruppen.forEach(g=>{ if(g.rcd) Z.push([g.rcd.kz,g.rcd.bez||"Fehlerstromschutzschalter",[g.rcd.in&&`${g.rcd.in} A`,g.rcd.idn&&`${g.rcd.idn} mA`,g.rcd.typ&&`Typ ${g.rcd.typ}`,g.rcd.gerat].filter(Boolean).join(" / "),g.zwei?"2":"4","","","","",POS[g.rcd.kz]||""]);
+      g.kreise.forEach(k=>Z.push([k.kz,[k.t1,k.t2].filter(Boolean).join(" · "),[k.schutz,k.gerat].filter(Boolean).join(" · "),k.p3?"3":"1",k.kabRoh||"",k.m!=null?`${String(k.m).replace(".",",")} m`:"",k.w,k.intern?`intern (${k.intern.leiste})`:`${k.leiste}: ${[...(k.kl||[]),...(k.res||[])].join(", ")}`,POS[k.kz]||""])); });
     M.strg.forEach(S=>S.geraete.forEach(d=>{ const T0=VS()[d.typ]||{}; Z.push([d.bmk,[d.bez,T0.t].filter(Boolean).join(" · "),T0.bsp||"","",T0.ort==="feld"?(d.kabelTyp||T0.kabel||""):"","",T0.ort==="feld"?(d.kabel||d._wAuto||""):"",T0.ort==="feld"?S.leiste:"",POS[d.bmk]||""]); }));
     M.geraete.forEach(e=>Z.push([e.kz,e.bez,e.schutz,"","","","","",""]));
     return Z; }
@@ -516,7 +516,7 @@ function vpModell(gid,vId){ const L=vtL(gid,vId), g=vtGeb(gid), v=g&&g.verteiler
   const neueGruppe=rcd=>{ cur={id:rcd?rcd.id:"ohne"+G.length,rcd,kreise:[],zwei:false}; G.push(cur); return cur; };
   E.forEach(e=>{
     if(e.art==="gr"){ cur=null; return; }
-    if(e.art==="rcd"){ const w=typeof vtRcdLesen==="function"?vtRcdLesen(e.schutz):{}; const r={id:e.id,kz:vpKz(e.kz)||"-F?",bez:e.bez,in:w.in,idn:w.idn,typ:w.typ}; const gr=neueGruppe(r); gr.zwei=(+(e._rcd&&e._rcd.pole)||0)===2||(+e.te||0)===2; return; }
+    if(e.art==="rcd"){ const w=typeof vtRcdLesen==="function"?vtRcdLesen(e.schutz):{}; const r={id:e.id,kz:vpKz(e.kz)||"-F?",bez:e.bez,in:w.in,idn:w.idn,typ:w.typ,gerat:e.katalog?[e.katalog.manufacturer,e.katalog.model].filter(Boolean).join(" "):""}; const gr=neueGruppe(r); gr.zwei=(+(e._rcd&&e._rcd.pole)||0)===2||(+e.te||0)===2; return; }
     if(e.art==="sk"){ const s=g.stromkreise.find(x=>x.id===e.id)||{}, vp=s.vp||{}, rcbo=typeof legIstRcbo==="function"&&legIstRcbo(e);
       if(rcbo&&cur&&cur.rcd) cur=null; if(!cur) neueGruppe(null);
       const pole=+e.pole||1, p3=pole>=3, ls=typeof ecLs==="function"?ecLs(e.schutz):null, kab=vpKabel(s.leitung), kz=vpKz(e.kz)||`-F${G.length}.${cur.kreise.length+1}`;
@@ -528,7 +528,7 @@ function vpModell(gid,vId){ const L=vtL(gid,vId), g=vtGeb(gid), v=g&&g.verteiler
       const k={id:e.id,kz,bez:e.bez||"",schutz:e.schutz||"",c:ls?ls.c:"",In:ls?ls.In:0,p3,pole,rcbo,idn:rcbo?(String(e.schutz).match(/(\d+)\s*mA/i)||[])[1]:"",
         ph:p3?"":(vp.ph||phAuto),phAuto,kabRoh:s.leitung||"",typ:kab?kab.typ:"",qsTxt:kab?`${kab.n}×${kab.qs}`:"",A:kab?kab.A:0,m:s.laenge!=null?+s.laenge:null,
         wAuto:vpWAuto(kz,nAbg+1),w:vp.w||vpWAuto(kz,nAbg+1),abg:vp.abg||"-A"+(++nAbg),sym:vp.sym||vpSymAuto(e.bez,p3),symAuto:vpSymAuto(e.bez,p3),
-        t1:e.bez||"Stromkreis",t2:vp.t2!=null&&vp.t2!==""?vp.t2:raeume.join(", "),t2Auto:raeume.join(", "),vp,funk,ans:vp.ans||"",reserve:vp.ans==="direkt"?0:Math.max(0,adern-funk.length),rcdKz:cur.rcd?cur.rcd.kz:"",gruppe:cur.id};
+        t1:e.bez||"Stromkreis",t2:vp.t2!=null&&vp.t2!==""?vp.t2:raeume.join(", "),t2Auto:raeume.join(", "),vp,funk,ans:vp.ans||"",gerat:e.katalog?[e.katalog.manufacturer,e.katalog.model].filter(Boolean).join(" "):"",reserve:vp.ans==="direkt"?0:Math.max(0,adern-funk.length),rcdKz:cur.rcd?cur.rcd.kz:"",gruppe:cur.id};
       k.du=VPG.dU(k); cur.kreise.push(k); return; }
     if(e.art==="ge"||e.art==="kl") geraete.push({kz:vpKz(e.kz),bez:e.bez||"",schutz:e.schutz||""}); });
   /* Leisten: je Gruppe -X1, -X2 … (eigene Angabe am Stromkreis geht vor) */
@@ -624,6 +624,7 @@ function vpBefehle(M,S,b,darf){ const x=(act,t,i,o={})=>({act,t,i,...o}), idx=a=
         x("vpAbg","Vorheriger","chev",{v:"-1",dreh:1,aus:!M.kreise.length,k:"←"}),x("vpAbg","Nächster","chev",{v:"1",aus:!M.kreise.length,k:"→"}),x("vpSelWeg","Auswahl aufheben","close",{aus:!VP.sel&&!VP.selP,k:"Esc"})]],
       ["Plan",[x("vpPlanAng","Planangaben","vpwPlan",{gross:1,tip:"Plan-Nr., Index, Anlage, Ort und Einspeisung"}),x("vpZumVt","Legende","pwVt",{gross:1,tip:"Stromkreise und RCD in der App bearbeiten"})]]],
     "Einfügen":[...(darf?[["Abgang",[x("vpAbgNeu","Neuer Abgang","add",{gross:1,v:"nach",aus:!VP.sel,tip:VP.sel?"Neuen Abgang hinter dem gewählten einfügen":"Erst einen Abgang anklicken"}),x("vpAbgWeg","Abgang löschen","vpwLoeschen",{aus:!VP.sel}),x("vpAbgSchieb","Nach links","chev",{v:"-1",dreh:1,aus:!VP.sel}),x("vpAbgSchieb","Nach rechts","chev",{v:"1",aus:!VP.sel})]],
+      ["Geräte",[x("vpkAuf","Gerätekatalog","vpkKat",{gross:1,an:!!(typeof VPK!=="undefined"&&VPK.auf),k:"G",tip:VP.sel?"Gerät für den gewählten Abgang wählen – oder auf einen Abgang ziehen":"Hersteller, Serie, Artikel – auf Abgänge ziehen oder anklicken"})]],
       ["Zeichnen",[x("vpcWerk","Leitung","vpcLeitung",{v:"leitung",an:VP.werk==="leitung",gross:1,k:"W",tip:"Rechtwinklig von Punkt zu Punkt – Doppelklick, Enter oder Rechtsklick beendet"}),x("vpcWerk","Schaltzeichen","vpcSz",{v:"sz",an:VP.werk==="sz",gross:1,k:"Z",tip:"Kontakte, Spulen, Taster, Melder, Schutzgeräte – R dreht"})]],
       ["Blatt",[x("vpnBlattNeu","Neues Blatt","vpwBlattNeu",{gross:1,tip:"Leeres Blatt zum Zeichnen an den Plan anhängen"})]]]:[]),["Steuerung",[...(darf?[x("vsNeu","Neue Steuerung","vpSteuer",{gross:1,k:"N",tip:"Schaltung mit Geräten und Strompfaden – Klemmen und Drähte rechnet das Programm"})]:[]),...M.strg.slice(0,3).map(St=>x("vsSchAuf",St.name||"Schaltung","vpKlemme",{id:St.id,tip:`${St.leiste||""} · ${St.geraete.length} Geräte`}))]],
       ["Übernehmen",darf?[x("vpiHier","HagerCAD-PDF","pdf",{gross:1,tip:"Plan aus HagerCAD einlesen und mit diesem Verteiler abgleichen"})]:[]]],
@@ -685,7 +686,7 @@ function vpView(){ VP._schirm=true; vpHStart(); const M=vpModell(nav.g,nav.id);
   const mitte=`<div class="vp-mitte">${typeof vpPalette==="function"?vpPalette(darf):""}<div class="vp-buehne${VP.werk!=="hand"?" zeichnen":""}${VP.werk==="radierer"?" radiert":""}" id="vpB"><div class="vp-blatt" id="vpBlatt" data-key="${esc(B.key)}">${VPC.raster&&typeof vpcRasterSvg==="function"?B.svg.replace(/<\/svg>$/,vpcRasterSvg()+"</svg>"):B.svg}</div></div></div>`;
   const tab=VP.ans!=="plan"?vptView(M,darf):"";
   const inhalt=VP.ans==="tabelle"?`<div class="vpt-solo">${tab}</div>`:VP.ans==="beides"?`<div class="vpt-split"><div class="vpt-links">${tab}</div>${mitte}</div>`:mitte;
-  return pwHuelle(kopf+reg+band,`<div class="vp-rumpf">${inhalt}${pane}</div>${VP.ans==="tabelle"?"":reiter}${VP.ans==="tabelle"?"":status}`,"pw-vplan vpa vpo vpw"+(VP.ans!=="plan"?" vpt-an":"")); }
+  return pwHuelle(kopf+reg+band,`<div class="vp-rumpf">${inhalt}${pane}</div>${VP.ans==="tabelle"?"":reiter}${VP.ans==="tabelle"?"":status}${typeof vpkFenster==="function"?vpkFenster():""}`,"pw-vplan vpa vpo vpw"+(VP.ans!=="plan"?" vpt-an":"")); }
 /* Befehlssuche oben rechts wie in Office */
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="vpSuche"){ VP.such=e.target.value; vpTreffer(); } });
 function vpTreffer(){ const box=document.getElementById("vpTreffer"); if(!box||!VP.M) return; const q=String(VP.such||"").trim().toLowerCase(); if(!q){ box.innerHTML=""; box.hidden=true; return; }
@@ -780,7 +781,7 @@ function vpPanel(M,B,darf){ const vor=typeof vpWzPanel==="function"?vpWzPanel(M,
       ${fehlt.length?`<p class="vpi-hinw">${icon("warn")}<span>Es fehlt noch: ${esc(fehlt.join(" und "))}</span></p>`:""}
       <fieldset class="vp-fs vpi-fs" ${dis}>
       ${vpSek("abg-beschr","Beschriftung",tf("vpBez","Bezeichnung",k.bez||"",{form:true,ph:"z. B. Steckdosen Küche"})+tf("vpT2","Ort / zweite Zeile",k.vp.t2||"",{form:true,ph:k.t2Auto||"z. B. Küche"}),{info:k.vp.t2||k.t2Auto||""})}
-      ${vpSek("abg-schutz","Absicherung",vpAbsWahl(k),{zu:true,info:`${k.schutz||"–"}${k.p3?" · 3-polig":""}`})}
+      ${vpSek("abg-schutz","Absicherung",vpAbsWahl(k)+`<div class="lbl">Gerät</div><button type="button" class="vpw-akt vpk-gb" data-act="vpkAuf" data-id="${esc(k.id)}" ${dis}>${icon("vpkKat")}<span>${esc(k.gerat||"Aus dem Gerätekatalog wählen")}</span></button>`,{zu:true,info:`${k.schutz||"–"}${k.p3?" · 3-polig":""}${k.gerat?" · "+k.gerat:""}`})}
       ${vpSek("abg-leiter","Leiter",vpLeiterWahl(k),{info:vpLeiterTxt(k)})}
       ${vpSek("abg-leitung","Leitung",leitung,{info:[k.kabRoh,k.m!=null&&String(k.m).replace(".",",")+" m"].filter(Boolean).join(" · ")})}
       ${vpSek("abg-anschluss","Anschluss",anschluss,{info:[k.p3?"":(k.vp.ph||k.phAuto),k.leiste].filter(Boolean).join(" · ")})}

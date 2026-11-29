@@ -1,0 +1,64 @@
+/* ===== Verteilerplan · Gerätekatalog als eigenes Fenster (Max 29.11.2026, Etappe 4) =====
+   Nutzt denselben Katalog wie die Legende (GK_INDEX, Bilder und Maße aus dem Katalog), damit Plan, Legende und Verteiler-Ansicht
+   dasselbe Gerät zeigen. Ziel: gewählter Abgang (LS, FI/LS), dessen RCD oder ein neues Gerät in der Betriebsmittelliste.
+   Bedienung: Suche, Hersteller- und Gruppenchips, passende Geräte zuerst; Klick setzt ein, Karten lassen sich auf Tabellenzeilen
+   oder Abgänge im Plan ziehen. */
+const VPK={auf:false,q:"",herst:"",gruppe:"",ziel:null,limit:60,busy:false,x:null,y:null};
+IC.vpkKat=IC.vpkKat||"M4 4h7v7H4V4zm2 2v3h3V6H6zm7-2h7v7h-7V4zm2 2v3h3V6h-3zM4 13h7v7H4v-7zm2 2v3h3v-3H6zm7-2h7v7h-7v-7zm2 2v3h3v-3h-3z";
+const VPK_GR=[["","Alle"],["Schutz","Schutz"],["Schalten","Schalten"],["Steuern","Steuern"],["Signalisieren","Melden"],["Messen","Messen"],["Versorgen","Versorgen"],["Verdrahten","Klemmen"],["KNX","KNX"],["Gebaeudeautomation","Gebäudeautomation"]];
+const VPK_HERST=["Hager","Schneider Electric","ABB","Siemens","Eaton","WAGO","MDT","Theben","Eltako","Finder"];
+const VPK_UML=[["Schuetze","Schütze"],["Ueberspannungsschutz","Überspannungsschutz"],["Geraete","Geräte"],["Gebaeudeautomation","Gebäudeautomation"],["Binaereingaenge","Binäreingänge"],["Stromstossrelais","Stromstoßrelais"],["Zaehler","Zähler"],["Zubehoer","Zubehör"],["Distanzstuecke","Distanzstücke"],["Schalter und Trenner","Schalter und Trenner"]];
+const vpkKat=a=>VPK_UML.reduce((s,[x,y])=>s.split(x).join(y),String(a.category||""));
+/* Ziel bestimmen: gewählter Abgang → LS/FI-LS; ausdrücklich RCD; sonst neues Gerät */
+function vpkZielText(){ const Z=VPK.ziel, M=VP.M; if(!Z||!M) return "Neues Gerät in der Betriebsmittelliste";
+  if(Z.art==="sk"){ const k=M.kreise.find(x=>x.id===Z.id); return k?`Abgang ${k.kz} ${k.bez||""}`.trim():"Abgang"; }
+  if(Z.art==="rcd"){ const g=M.gruppen.find(x=>x.rcd&&x.rcd.id===Z.id); return g?`RCD ${g.rcd.kz}`:"RCD"; } return "Neues Gerät"; }
+function vpkPasst(a){ const Z=VPK.ziel, M=VP.M, p=a.params||{}; if(!Z||!M) return 0; let s=0;
+  if(Z.art==="sk"){ const k=M.kreise.find(x=>x.id===Z.id); if(!k) return 0; if(!["QF","QFD"].includes(a.type)) return -1; if(k.rcbo!==(a.type==="QFD")) s-=1;
+    if(String(p.curve||"").toUpperCase()===String(k.c||"").toUpperCase()) s+=2; if(+p.amperage===+k.In) s+=3; if(/^(3|4)/.test(String(p.poles))===!!k.p3) s+=2; else s-=3; }
+  if(Z.art==="rcd"){ const g=M.gruppen.find(x=>x.rcd&&x.rcd.id===Z.id); if(a.type!=="QD") return -1; if(g){ if(/^(3|4)/.test(String(p.poles))===!g.zwei) s+=3; else s-=4; if(+p.amperage===+g.rcd.in) s+=3; if(+p.residualCurrent===+g.rcd.idn) s+=2; if(String(p.RCDtype||"").toUpperCase()===String(g.rcd.typ||"").toUpperCase()) s+=2; } }
+  return s; }
+function vpkListe(){ let L=typeof gkFilter==="function"?gkFilter(GK_INDEX,VPK.q,VPK.herst,""):[]; if(VPK.gruppe) L=L.filter(a=>String(a.category||"").startsWith(VPK.gruppe));
+  L=L.filter(a=>!/^Intern/.test(a.category||"")); if(VPK.ziel) L=L.map(a=>[a,vpkPasst(a)]).filter(x=>x[1]>=0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]); return L; }
+function vpkFenster(){ if(!VPK.auf) return ""; const L=vpkListe(), S=L.slice(0,VPK.limit), darf=vpDarf();
+  const chip=(act,v,t,an)=>`<button type="button" class="chip" data-act="${act}" data-v="${esc(v)}" aria-pressed="${an}">${esc(t)}</button>`;
+  const karte=a=>{ const p=a.params||{}, d=[p.curve&&p.amperage?`${p.curve}${p.amperage}`:p.amperage&&`${p.amperage} A`,p.poles,p.residualCurrent&&`${p.residualCurrent} mA`,p.RCDtype&&`Typ ${p.RCDtype}`].filter(Boolean).join(" · ");
+    return `<button type="button" class="vpk-k" data-act="vpkWahl" data-id="${esc(a.id)}" draggable="${darf}" ${darf&&!VPK.busy?"":"disabled"} title="${esc(a.manufacturer+" "+a.model)} – klicken setzt ein, ziehen auf eine Zeile oder einen Abgang"><span class="vpk-b"><img loading="lazy" src="${esc(gkURL(a))}" alt="" draggable="false"></span><span class="vpk-t"><small>${esc(a.manufacturer)}</small><b>${esc(a.model)}</b><em>${esc(d||vpkKat(a).split(" - ").pop())}</em>${a.article?`<i>${esc(a.article)}</i>`:""}</span></button>`; };
+  const pos=VPK.x!=null?`style="left:${VPK.x}px;top:${VPK.y}px;right:auto"`:"";
+  return `<section class="vpk" id="vpk" role="dialog" aria-label="Gerätekatalog" ${pos}><header class="vpk-kopf" data-vpk-zieh="1"><span class="vpk-ic">${icon("vpkKat")}</span><div class="vpk-tt"><b>Gerätekatalog</b><small>Für: ${esc(vpkZielText())}${VPK.ziel?` · <button type="button" class="vpk-zl" data-act="vpkZielWeg">Ziel lösen</button>`:""}</small></div><button type="button" class="vpo-q" data-act="vpkZu" title="Schließen" data-kurz="Esc">${icon("close")}</button></header>
+    <div class="vpk-such">${icon("search")}<input id="vpkQ" type="search" value="${esc(VPK.q)}" placeholder="Gerät, Serie oder Artikelnummer, z. B. B16 oder MBN" autocomplete="off" aria-label="Katalog durchsuchen"></div>
+    <div class="vpk-chips"><div class="chips vp-chips">${chip("vpkHerst","","Alle Hersteller",!VPK.herst)}${VPK_HERST.map(h=>chip("vpkHerst",h,h.replace(" Electric",""),VPK.herst===h)).join("")}</div>
+      <div class="chips vp-chips">${VPK_GR.map(([v,t])=>chip("vpkGr",v,t,VPK.gruppe===v)).join("")}</div></div>
+    <div class="vpk-liste" id="vpkListe"><p class="vpk-n">${L.length} Geräte${VPK.ziel?" · passende zuerst":""}</p><div class="vpk-grid">${S.map(karte).join("")}</div>${L.length>S.length?`<button type="button" class="vpt-neu" data-act="vpkMehr">${icon("add")}<span>Weitere anzeigen</span></button>`:""}${L.length?"":`<p class="vpk-n">Keine Geräte gefunden.</p>`}</div>
+    <footer class="vpk-fuss">Bilder und Maße aus dem Irrgang-Gerätekatalog (Grafiken: Electromarker). Artikelnummern vor der Bestellung prüfen.</footer></section>`; }
+function vpkAuf(ziel){ const neu=ziel||(VP.sel?{art:"sk",id:VP.sel}:null), alt=VPK.ziel; if(VPK.auf&&(!!neu!==!!alt||(neu&&alt&&(neu.art!==alt.art)))){ VPK.q=""; VPK.gruppe=""; } VPK.auf=true; VPK.ziel=neu; VPK.limit=60; render(); setTimeout(()=>document.getElementById("vpkQ")?.focus(),30); }
+/* Gerät einsetzen: wie in der Legende (Katalogbild eingebettet, Maße, Schutz und Pole aus dem Katalog) */
+async function vpkSetze(id,ziel){ if(VPK.busy||!vpDarf()) return; const a=GK_MAP.get(id), L=vtL(nav.g,nav.id); if(!a||!L) return; VPK.busy=true;
+  try{ const data=await gkData(a), payload=gkPayload(a,data), tech=gkTechnik(a), E=L.eintraege=L.eintraege||[], te=payload.widthMm/((+L.teMm===17.5||+L.teMm===18)?+L.teMm:18);
+    if(ziel&&ziel.id){ const e=E.find(x=>x.id===ziel.id); if(!e) throw Error("Eintrag ist nicht mehr vorhanden.");
+      if(e.art!==tech.art) throw Error(e.art==="rcd"?"Für einen RCD bitte einen Fehlerstromschutzschalter wählen.":e.art==="sk"?"Für einen Abgang bitte einen LS oder FI/LS wählen.":"Bitte ein Gerät derselben Art wählen.");
+      Object.assign(e,{katalog:payload,te}); if(tech.art!=="ge"){ e.schutz=tech.schutz||e.schutz; e.pole=tech.pole; } delete e.mat; delete e.klemmenProjekt; vtSchreiben(L); toast(`${a.manufacturer} ${a.model} bei ${e.kz||"Eintrag"} eingesetzt`); }
+    else { const n={id:uid(),art:tech.art==="ge"?"ge":tech.art,kz:"",bez:[a.manufacturer,a.model].join(" "),schutz:tech.schutz||"",pole:tech.pole||1,te,katalog:payload};
+      if(n.art==="sk") n.bez=""; E.push(n); vtSchreiben(L); toast(`${a.manufacturer} ${a.model} als neues Gerät aufgenommen`); }
+  }catch(err){ toast(err.message||"Gerät konnte nicht eingesetzt werden"); }
+  VPK.busy=false; render(); }
+document.addEventListener("click",e=>{ if(nav.v!=="vplan") return; const b=e.target.closest&&e.target.closest('[data-act^="vpk"]'); if(!b) return; const a=b.dataset.act; if(!/^vpk[A-Z]/.test(a)) return; e.preventDefault(); e.stopPropagation();
+  if(a==="vpkAuf") return vpkAuf(b.dataset.id?{art:b.dataset.art||"sk",id:b.dataset.id}:null);
+  if(a==="vpkZu"){ VPK.auf=false; render(); return; }
+  if(a==="vpkZielWeg"){ VPK.ziel=null; render(); return; }
+  if(a==="vpkHerst"){ VPK.herst=b.dataset.v; VPK.limit=60; render(); return; }
+  if(a==="vpkGr"){ VPK.gruppe=b.dataset.v; VPK.limit=60; render(); return; }
+  if(a==="vpkMehr"){ VPK.limit+=60; render(); return; }
+  if(a==="vpkWahl") return vpkSetze(b.dataset.id,VPK.ziel); },true);
+document.addEventListener("input",e=>{ if(e.target&&e.target.id==="vpkQ"){ VPK.q=e.target.value; VPK.limit=60; clearTimeout(VPK.t); VPK.t=setTimeout(()=>{ const box=document.getElementById("vpk"); if(!box) return; const pos=e.target.selectionStart; render(); const i=document.getElementById("vpkQ"); if(i){ i.focus(); try{ i.setSelectionRange(pos,pos); }catch(x){} } },180); } });
+addEventListener("keydown",e=>{ if(e.key==="Escape"&&VPK.auf&&nav.v==="vplan"&&$("#menu").hidden&&$("#dlg").hidden){ e.preventDefault(); e.stopImmediatePropagation(); VPK.auf=false; render(); } },true);
+/* Fenster verschieben am Kopf */
+document.addEventListener("pointerdown",e=>{ const k=e.target.closest&&e.target.closest("[data-vpk-zieh]"); if(!k||e.target.closest("button")) return; const box=document.getElementById("vpk"); if(!box) return; const r=box.getBoundingClientRect(); VPK.zieh={dx:e.clientX-r.left,dy:e.clientY-r.top}; e.preventDefault(); },true);
+document.addEventListener("pointermove",e=>{ if(!VPK.zieh) return; const box=document.getElementById("vpk"); if(!box) return; VPK.x=Math.max(0,Math.min(innerWidth-120,e.clientX-VPK.zieh.dx)); VPK.y=Math.max(0,Math.min(innerHeight-60,e.clientY-VPK.zieh.dy)); box.style.left=VPK.x+"px"; box.style.top=VPK.y+"px"; box.style.right="auto"; });
+document.addEventListener("pointerup",()=>{ VPK.zieh=null; });
+/* Ziehen und Ablegen: Karte auf eine Tabellenzeile oder einen Abgang im Plan */
+document.addEventListener("dragstart",e=>{ const k=e.target.closest&&e.target.closest(".vpk-k"); if(!k) return; e.dataTransfer.setData("text/x-vpk",k.dataset.id); e.dataTransfer.effectAllowed="copy"; document.body.classList.add("vpk-zieht"); });
+document.addEventListener("dragend",()=>{ document.body.classList.remove("vpk-zieht"); document.querySelectorAll(".vpk-ueber").forEach(x=>x.classList.remove("vpk-ueber")); });
+const vpkZiel=t=>{ const tr=t.closest&&t.closest("#vpt tr[data-id]"); if(tr) return {el:tr,id:tr.dataset.id}; const h=t.closest&&t.closest("#vpBlatt [data-vpk]"); if(h) return {el:h,id:h.dataset.vpk}; return null; };
+document.addEventListener("dragover",e=>{ if(!document.body.classList.contains("vpk-zieht")) return; const z=vpkZiel(e.target); if(!z) return; e.preventDefault(); e.dataTransfer.dropEffect="copy"; document.querySelectorAll(".vpk-ueber").forEach(x=>{ if(x!==z.el) x.classList.remove("vpk-ueber"); }); z.el.classList.add("vpk-ueber"); });
+document.addEventListener("drop",e=>{ const id=e.dataTransfer&&e.dataTransfer.getData("text/x-vpk"); if(!id) return; const z=vpkZiel(e.target); if(!z) return; e.preventDefault(); document.body.classList.remove("vpk-zieht"); vpkSetze(id,{art:"sk",id:z.id}); });
