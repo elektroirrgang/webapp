@@ -818,12 +818,13 @@ body.vgk-zieht #vpt tr[data-id] td{transition:background .1s}
 .vpw .vpo-reg [role="tab"].an::before,.vpw .vpo-reg [role="tab"].an::after{content:"";display:block;position:absolute;bottom:0;width:10px;height:10px;left:auto;right:auto;border-radius:0;pointer-events:none}
 .vpw .vpo-reg [role="tab"].an::before{left:-10px;background:radial-gradient(circle at 0 0,transparent 9.5px,var(--surface) 10px)}
 .vpw .vpo-reg [role="tab"].an::after{right:-10px;background:radial-gradient(circle at 100% 0,transparent 9.5px,var(--surface) 10px)}
-/* Register: weniger Luft zur Titelzeile; Überfahren als Reiterfläche mit vier runden Ecken (stößt nicht an den aktiven Reiter) */
+/* Register: weniger Luft zur Titelzeile; Überfahren als Reiterfläche, läuft unten gerade hinter der Rundung des aktiven Reiters aus (stößt nicht an den aktiven Reiter) */
 .vpw .vpw-kopf{height:40px}
 .vpw .vpo-reg{height:38px}
 .vpw .vpo-reg [role="tab"]{height:34px;isolation:isolate}
 .vpw .vpo-reg [role="tab"]:not(.an):hover,.vpw .vpo-reg [role="tab"].datei.auf{background:none}
-.vpw .vpo-reg [role="tab"]:not(.an)::before{content:"";position:absolute;inset:0 1px 4px;border-radius:10px;background:var(--sc-high);opacity:0;transition:opacity .12s;z-index:-1;pointer-events:none}
+.vpw .vpo-reg [role="tab"]{z-index:1}.vpw .vpo-reg [role="tab"].an{z-index:2}
+.vpw .vpo-reg [role="tab"]:not(.an)::before{content:"";position:absolute;inset:0;border-radius:10px 10px 0 0;background:var(--sc-high);opacity:0;transition:opacity .12s;z-index:-1;pointer-events:none}
 .vpw .vpo-reg [role="tab"]:not(.an):hover::before,.vpw .vpo-reg [role="tab"].datei.auf::before{opacity:1}
 .vpw .vpo-reg .vpw-druck{margin-bottom:2px}
 /* Werkzeugleiste am Blatt: nie über das Menüband hinausragen, bei wenig Höhe scrollen */
