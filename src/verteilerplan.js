@@ -60,7 +60,9 @@ const VPG=(()=>{
     const q=inner=>L(x,y,x,y+1.2)+R(x-3,y+1.2,6,6,{f:"#fff"})+inner, cy=y+4.2, pt=(a,b)=>`<circle cx="${a}" cy="${b}" r=".6" fill="${K}"/>`, tx=t=>q(T(x,cy+.8,t,{s:t.length>2?1.5:1.9,a:"middle",w:700}));
     switch(sym){
       case "lampe": return L(x,y,x,y+1.2)+C(x,y+3.4,2.2)+L(x-1.55,y+1.85,x+1.55,y+4.95,.3)+L(x+1.55,y+1.85,x-1.55,y+4.95,.3);
-      case "sd": return L(x-3.1,y+1.4,x+3.1,y+1.4)+`<path d="M${x-2.5} ${y+2.2} A2.5 2.5 0 0 0 ${x+2.5} ${y+2.2}" fill="none" stroke="${K}" stroke-width=".35"/>`+L(x,y+4.7,x,y+6.6);
+      /* Steckdose wie bei Irrgang: Halbkreis, Schutzkontakt-Strich auf der runden Seite, Anschluss von oben; Drehstrom zusätzlich Schrägstrich und „3“ */
+      case "sd": return L(x,y,x,y+2.2)+L(x-2.7,y+2.2,x+2.7,y+2.2)+`<path d="M${x-2.5} ${y+4.7} A2.5 2.5 0 0 1 ${x+2.5} ${y+4.7}" fill="none" stroke="${K}" stroke-width=".35"/>`;
+      case "sd3": return L(x,y,x,y+2.2)+L(x-.9,y+1.6,x+.9,y+.4,.3)+T(x+1.3,y+1.4,"3",{s:1.5})+L(x-2.7,y+2.2,x+2.7,y+2.2)+`<path d="M${x-2.5} ${y+4.7} A2.5 2.5 0 0 1 ${x+2.5} ${y+4.7}" fill="none" stroke="${K}" stroke-width=".35"/>`;
       case "herd": return q(pt(x-1.4,cy-1)+pt(x+1.4,cy-1)+pt(x,cy+1.3));
       case "wm": return q(C(x,cy,2,{f:"none"}));
       case "tr": return q(C(x,cy,2,{f:"none"})+pt(x,cy));
@@ -358,14 +360,14 @@ const VPG=(()=>{
 })();
 
 /* ---- Modell aus dem Verteiler ---- */
-const VP_SYM=[["","automatisch"],["lampe","Licht"],["sd","Steckdose"],["herd","Herd"],["wm","Waschmaschine"],["tr","Trockner"],["gs","Geschirrspüler"],["ks","Kühlen"],["dl","Durchlauferhitzer"],["wb","Wallbox"],["wp","Wärmepumpe"],["wr","PV-Wechselrichter"],["rl","Motor / Rollladen"],["knx","Bus / Steuerung"],["it","Netzwerk / IT"],["kein","ohne"]];
+const VP_SYM=[["","automatisch"],["lampe","Licht"],["sd","Steckdose"],["sd3","Drehstrom-/CEE-Dose"],["herd","Herd"],["wm","Waschmaschine"],["tr","Trockner"],["gs","Geschirrspüler"],["ks","Kühlen"],["dl","Durchlauferhitzer"],["wb","Wallbox"],["wp","Wärmepumpe"],["wr","PV-Wechselrichter"],["rl","Motor / Rollladen"],["knx","Bus / Steuerung"],["it","Netzwerk / IT"],["kein","ohne"]];
 const VP_KAB=["NYM-J 3×1,5","NYM-J 3×2,5","NYM-J 5×1,5","NYM-J 5×2,5","NYM-J 5×4","NYM-J 5×6","NYM-J 5×10","NYY-J 3×2,5","NYY-J 5×2,5"];
 function vpSymAuto(bez,p3){ const b=String(bez||"").toLowerCase();
   if(/wallbox|lades|ladepunkt|e-auto/.test(b)) return "wb"; if(/wärmepumpe|\bwp\b/.test(b)) return "wp"; if(/\bpv\b|photovolt|wechselrichter/.test(b)) return "wr";
   if(/herd|koch|backofen|ofen/.test(b)) return "herd"; if(/trockner/.test(b)) return "tr"; if(/wasch/.test(b)) return "wm"; if(/spül|geschirr/.test(b)) return "gs";
   if(/kühl|gefrier/.test(b)) return "ks"; if(/durchlauf|\bdlh\b|boiler/.test(b)) return "dl"; if(/roll|jalou|markise|motor|tor\b/.test(b)) return "rl";
   if(/knx|bus|steuer|netzteil|spannungsvers/.test(b)) return "knx"; if(/netzwerk|router|switch|\bit\b|server|telefon/.test(b)) return "it";
-  if(/licht|leucht|lampe|beleucht|spot/.test(b)) return "lampe"; if(/steckd|sd\b|dose/.test(b)) return "sd"; return p3?"":"sd"; }
+  if(/licht|leucht|lampe|beleucht|spot/.test(b)) return "lampe"; if(/cee|drehstrom|kraftstrom|starkstrom/.test(b)||(p3&&/steckd|dose/.test(b))) return "sd3"; if(/steckd|sd\b|dose/.test(b)) return "sd"; return p3?"":"sd"; }
 function vpKabel(t){ const m=String(t||"").match(/^(.*?)\s*(\d+)\s*[×xX*]\s*(\d+(?:[.,]\d+)?)/); if(!m) return null; return {typ:m[1].trim()||"",n:+m[2],qs:m[3].replace(".",","),A:+m[3].replace(",",".")}; }
 const vpKz=kz=>{ kz=String(kz||"").replace(/\s+/g,"").trim(); return !kz?"":/^[-=+]/.test(kz)?kz:/^[A-Z]/i.test(kz)?"-"+kz:"-F"+kz; };
 /* Kabel-BMK wie im Irrgang-Plan: -F3.1 → -W031, -F7 → -W007, -F21-23 → -W021 */
