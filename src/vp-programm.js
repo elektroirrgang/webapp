@@ -257,14 +257,17 @@ function vpoNeuDlg(){ dialog("Neuer Verteilerplan",`<div class="vpo-wahl">
     <button type="button" data-act="vpiNeu"><span>${icon("pdf")}</span><b>HagerCAD-PDF übernehmen</b><small>Plan einlesen und mit der Legende abgleichen</small></button></div>`,
   `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button>`,{breit:true}); }
 let VPO_V=null;
+let VPO_ART="";
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="vpoArt"]'); if(!b) return; e.preventDefault(); e.stopPropagation(); VPO_ART=b.dataset.v; document.querySelectorAll('[data-act="vpoArt"]').forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.v===VPO_ART))); },true);
 function vpoVorlDlg(k){ const T=VPO_VORL.find(x=>x.k===k); if(!T) return; VPO_V=T; const E=vpoLesen(T), z=vpoZahlen(T);
   const K=live("kunden").sort((a,b)=>a.name.localeCompare(b.name,"de")), kid=nav.kunde||"";
   const inh=E.length?`<div class="vpo-vl">${E.map(e=>e.art==="rcd"?`<div class="r">${icon("vpoBlitz")}<b>RCD</b><span>${esc(e.schutz)}</span></div>`:e.art==="ge"?`<div class="g"><b>${esc(e.bez)}</b></div>`:`<div><span class="s">${esc(e.schutz)}${+e.pole===3?" 3p":""}</span><b>${esc(e.bez)}</b><small>${esc(e.leitung||"")}</small></div>`).join("")}</div>`:"";
-  dialog(T.k==="leer"?"Leerer Verteiler":`Vorlage: ${T.titel}`,`<div class="vpo-vd"><div class="vpo-vdl"><div class="fg1">${sf("ecKunde","Kunde",kid,[["","Kunde wählen …"],...K.map(x=>[x.id,x.name+(x.kdnr?` (${x.kdnr})`:"")])],{form:true})}<div id="ecOrtFeld">${ecOrtFeld(kid)}</div>${tf("vpoName","Bezeichnung des Verteilers",T.name,{form:true,ph:"z. B. UV DG"})}</div>
+  dialog(T.k==="leer"?"Leerer Verteiler":`Vorlage: ${T.titel}`,`<div class="vpo-vd"><div class="vpo-vdl"><div class="fg1">${sf("ecKunde","Kunde",kid,[["","Kunde wählen …"],...K.map(x=>[x.id,x.name+(x.kdnr?` (${x.kdnr})`:"")])],{form:true})}<div id="ecOrtFeld">${ecOrtFeld(kid)}</div>${tf("vpoName","Bezeichnung des Verteilers",T.name,{form:true,ph:"z. B. UV DG"})}
+      <div class="lbl">Planart</div><div class="chips vp-chips vpo-art">${[["","Allpolig","Jeder Leiter einzeln – Standard"],["ein","Einpolig","Eine Linie je Abgang"]].map(([v,t,u])=>`<button type="button" class="chip" data-act="vpoArt" data-v="${v}" aria-pressed="${(VPO_ART||"")===v}" title="${u}">${t}</button>`).join("")}</div></div>
       <p class="meta">${esc(T.text)}${T.liste?` · ${[z.rcd&&`${z.rcd} RCD`,`${z.sk} Stromkreise`,T.strg&&"mit Steuerung"].filter(Boolean).join(" · ")}`:""}</p></div>${inh}</div>`,
     `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-filled" data-act="vpoVorlOk">Anlegen und öffnen</button>`,{breit:true}); }
 function vpoVorlOk(){ const T=VPO_V; if(!T) return; const F=formVals(), ortId=F.ecOrt||(F.ecKunde?"k:"+F.ecKunde:""); if(!ortId){ toast("Bitte einen Kunden wählen"); return; }
-  const g0=ecGeb(ortId), vId=uid(), gid=g0.id; g0.verteiler.push({id:vId,name:String(F.vpoName||T.name).trim()||"Verteiler",stand:ecHeute(),ersteller:(n=>typeof legTeam==="function"&&legTeam().includes(n)?n:"")(ME.name||(META.profil&&META.profil.name)||"")}); ecGebSpeichern(g0);
+  const g0=ecGeb(ortId), vId=uid(), gid=g0.id; g0.verteiler.push({id:vId,name:String(F.vpoName||T.name).trim()||"Verteiler",...(VPO_ART?{vplan:{art:VPO_ART}}:{}),stand:ecHeute(),ersteller:(n=>typeof legTeam==="function"&&legTeam().includes(n)?n:"")(ME.name||(META.profil&&META.profil.name)||"")}); ecGebSpeichern(g0);
   let sk=0;
   if(T.liste){ const {E}=vtImpLesen(T.liste), L=vtL(gid,vId); if(!L){ toast("Verteiler nicht gefunden"); return; }
     L.reihen=Math.max(1,...vtiReihen(E,L.teReihe)); vtiKzVergeben(legE(L),E);
