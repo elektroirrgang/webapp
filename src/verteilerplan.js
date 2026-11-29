@@ -530,7 +530,7 @@ function vpModell(gid,vId){ const L=vtL(gid,vId), g=vtGeb(gid), v=g&&g.verteiler
     if(e.art==="sk"){ const s=g.stromkreise.find(x=>x.id===e.id)||{}, vp=s.vp||{}, rcbo=typeof legIstRcbo==="function"&&legIstRcbo(e);
       if(rcbo&&cur&&cur.rcd) cur=null; if(!cur) neueGruppe(null);
       const pole=+e.pole||1, p3=pole>=3, ls=typeof ecLs==="function"?ecLs(e.schutz):null, kab=vpKabel(s.leitung), kz=vpKz(e.kz)||`-F${G.length}.${cur.kreise.length+1}`;
-      const raeume=typeof ecSkRaeume==="function"&&g.stellen?ecSkRaeume(g,s):[];
+      const raeume=typeof ecSkRaeume==="function"&&g.stellen?ecSkRaeume(g,s):[]; if(!raeume.length&&typeof ipRaeumeFuer==="function") raeume.push(...ipRaeumeFuer(e.id));
       const phAuto=cur.zwei?"L1":["L1","L2","L3"][phI%3]; if(!p3&&!cur.zwei) phI++;
       /* Leiter wie in hagercad: Phasen aus der Polzahl, N und PE an- oder abwählbar (ohne Angabe: 3-polig mit 4-adriger Leitung = ohne N) */
       const ohneN=vp.n==="0"||(vp.n==null&&p3&&!!kab&&kab.n===4), ohnePE=vp.pe==="0";
@@ -813,7 +813,7 @@ function vpPanel(M,B,darf){ const vor=typeof vpWzPanel==="function"?vpWzPanel(M,
       <div class="vpi-chips"><span>${esc(k.schutz||"ohne Absicherung")}</span><span>${k.p3?"3-polig":"1-polig"}</span>${k.rcdKz?`<span>hinter ${esc(k.rcdKz)}</span>`:""}${k.rcbo?"<span>FI/LS</span>":""}${k.funk?`<span>${esc(k.funk.join(" "))}</span>`:""}</div>
       ${fehlt.length?`<p class="vpi-hinw">${icon("warn")}<span>Es fehlt noch: ${esc(fehlt.join(" und "))}</span></p>`:""}
       <fieldset class="vp-fs vpi-fs" ${dis}>
-      ${vpSek("abg-beschr","Beschriftung",tf("vpBez","Bezeichnung",k.bez||"",{form:true,ph:"z. B. Steckdosen Küche"})+tf("vpT2","Ort / zweite Zeile",k.vp.t2||"",{form:true,ph:k.t2Auto||"z. B. Küche"}),{info:k.vp.t2||k.t2Auto||""})}
+      ${vpSek("abg-beschr","Beschriftung",tf("vpBez","Bezeichnung",k.bez||"",{form:true,ph:"z. B. Steckdosen Küche"})+tf("vpT2","Ort / zweite Zeile",k.vp.t2||"",{form:true,ph:k.t2Auto||"z. B. Küche"})+(typeof ipSymFuer==="function"&&ipSymFuer(k.id).length?`<div class="vpi-wert"><span>Im Installationsplan</span><b>${ipSymFuer(k.id).length} Symbol${ipSymFuer(k.id).length===1?"":"e"}</b></div>`:""),{info:k.vp.t2||k.t2Auto||""})}
       ${vpSek("abg-schutz","Absicherung",vpAbsWahl(k)+`<div class="lbl">Gerät</div><button type="button" class="vpw-akt vgk-gb" data-act="vpkAuf" data-id="${esc(k.id)}" ${dis}>${icon("vpkKat")}<span>${esc(k.gerat||"Aus dem Gerätekatalog wählen")}</span></button>`,{zu:true,info:`${k.schutz||"–"}${k.p3?" · 3-polig":""}${k.gerat?" · "+k.gerat:""}`})}
       ${vpSek("abg-leiter","Leiter",vpLeiterWahl(k),{info:vpLeiterTxt(k)})}
       ${vpSek("abg-leitung","Leitung",leitung,{info:[k.kabRoh,k.m!=null&&String(k.m).replace(".",",")+" m"].filter(Boolean).join(" · ")})}

@@ -95,7 +95,7 @@ function pwProgView(){ if(PW_PROG_K==="vt"&&typeof vpoView==="function") return 
   const status=`<div class="vpa-status"><span class="vpa-sf0">${n} ${n===1?was[0]:was[1]}</span><span class="vpa-sf">${kn?esc(kn):"Alle Kunden"}</span>${PW_Q?`<span class="vpa-sf">Suche: ${esc(PW_Q)}</span>`:""}</div>`;
   return pwHuelle(kopf,`<div class="pwr-rumpf">${leiste}<section class="pw-haupt pwr-haupt"><h1 class="pwr-h">${esc(kn||K[1])}</h1><div id="pwRes">${pwListe()}</div></section></div>${status}`,"pw-bereich vpo pw-prog"); }
 /* Planeditor (Gebäude, Infrastruktur) in der eigenen Oberfläche */
-function pwPlanView(p){ const k=pnKat(p), K=PW_KAT.find(x=>x[0]===k);
+function pwPlanView(p){ if(typeof ipView==="function"&&ipAn()) return ipView(p); const k=pnKat(p), K=PW_KAT.find(x=>x[0]===k);
   return pwHuelle(pwKopf({titel:p.titel||"Plan",sub:[K[1],ecOrt(p.ortId).titel].filter(Boolean).join(" · ")}),`<div class="pw-planleib">${planView(p)}</div>`,"pw-editor"); }
 
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="pw"]'); if(!b) return; const a=b.dataset.act; if(!/^pw[A-Z]/.test(a)) return;
@@ -112,4 +112,4 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="pwQ"){ PW_Q=e.target.value; const r=document.getElementById("pwRes"); if(r) r.innerHTML=pwListe(); } });
 /* Im Pläne-Programm führt Zurück/Esc aus einem Plan zur Übersicht; in der Übersicht schließt es das Fenster */
 function pwSchliessen(){ if(PW_PROG){ if(nav.v==="pw"&&nav.k==="vt"&&nav.s&&nav.s!=="start"){ nav.s="start"; render(); return; } if(nav.v==="pw"){ window.close(); return; } go(nav.zur&&nav.zur.v==="pw"?nav.zur:{v:"pw",k:nav.v==="vplan"?"vt":(typeof pnVon==="function"&&pnVon(nav.id)?pnKat(pnVon(nav.id)):"geb")}); return; } zurueck(); }
-addEventListener("keydown",e=>{ if(e.key==="Escape"&&nav.v!=="vplan"&&!(typeof VP!=="undefined"&&VP.menu)&&pwVoll()&&$("#dlg").hidden&&$("#menu").hidden&&!document.activeElement?.matches?.("input,textarea")) pwSchliessen(); });
+addEventListener("keydown",e=>{ if(e.key==="Escape"&&nav.v!=="vplan"&&!(nav.v==="plan"&&typeof ipAn==="function"&&ipAn())&&!(typeof VP!=="undefined"&&VP.menu)&&pwVoll()&&$("#dlg").hidden&&$("#menu").hidden&&!document.activeElement?.matches?.("input,textarea")) pwSchliessen(); });
