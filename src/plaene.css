@@ -264,3 +264,11 @@ body.pw-offen #fab,body.pw-offen #navbar,body.pw-offen #topbar{visibility:hidden
 .pwr-h{font-size:22px;font-weight:750;margin:4px 4px 14px}
 .pw-prog .pn-k{cursor:pointer}
 @media (max-width:900px){.pwr-rumpf{flex-direction:column}.pwr{width:auto;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;border-right:0;border-bottom:1px solid var(--outline-v)}.pwr-t{display:none}.pwr-i{flex:none}}
+
+/* Statusleiste: Teile schrumpfen mit Auslassungspunkten statt rechts abgeschnitten zu werden */
+.vpa-status{overflow:hidden;min-width:0;box-sizing:border-box;width:100%}
+.vpa-status>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
+.vpa-status>.vpa-sh{flex:1 1 0}
+.vpa-status>.vpa-zr{flex:none;overflow:visible}
+.pw-prog .vpa-status{justify-content:flex-start}
+.pw-prog .vpa-status>span:last-child{flex:1 1 auto}
