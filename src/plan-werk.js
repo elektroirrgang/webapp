@@ -36,7 +36,7 @@ function pwListe(){ const k=nav.k||"geb"; return k==="vt"?vpListe({kunde:nav.kun
 function pwView(){ const k=PW_KAT.some(x=>x[0]===nav.k)?nav.k:"geb", K=PW_KAT.find(x=>x[0]===k), KD=pwKunden(k), alle=pwZahl(k);
   if(nav.kunde&&!KD.some(x=>x.id===nav.kunde)) nav.kunde="";
   const tabs=`<div class="pw-tabs" role="tablist">${PW_KAT.map(([kk,t,i])=>`<button type="button" role="tab" data-act="pwAuf" data-v="${kk}" aria-selected="${kk===k}">${icon(i)}<span>${t}</span></button>`).join("")}</div>`;
-  const neu=k==="vt"?"":`<button type="button" class="btn-filled sm pw-neu" data-act="pnNeu">${icon("add")}<span>Neuer Plan</span></button>`;
+  const neu=k==="vt"?`<button type="button" class="btn-filled sm pw-neu" data-act="vpiNeu">${icon("pdf")}<span>HagerCAD-PDF übernehmen</span></button>`:`<button type="button" class="btn-filled sm pw-neu" data-act="pnNeu">${icon("add")}<span>Neuer Plan</span></button>`;
   const seite=`<aside class="pw-kd"><label class="pw-such">${icon("search")}<input id="pwQ" type="search" placeholder="Suchen …" value="${esc(PW_Q)}" autocomplete="off"></label>
     <div class="pw-kdl"><button type="button" class="pw-kdi" data-act="pwKunde" data-id="" ${!nav.kunde?'aria-current="true"':""}><span>Alle Kunden</span><small>${alle}</small></button>
     ${KD.map(x=>`<button type="button" class="pw-kdi" data-act="pwKunde" data-id="${esc(x.id)}" ${nav.kunde===x.id?'aria-current="true"':""}><span>${esc(x.name)}</span><small>${x.n}</small></button>`).join("")}</div></aside>`;

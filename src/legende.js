@@ -47,7 +47,8 @@ const legPlatzText=p=>p?`R${p.r} · ${p.von===p.bis?"Platz "+p.von:`Platz ${p.vo
    der Brother-Streifen trägt nur die Bezeichnung und kommt ins Feld unter der Reihe. Abschaltbar je Verteiler (L.nrAbdeckung=false). */
 function legVoltaNr(L){ return !!L&&L.art==="uv"&&!L.typFrei&&L.nrAbdeckung!==false&&(+L.teReihe||12)===12&&typeof uvMasse==="function"&&!!uvMasse(L).modell; }
 function legNummernVolta(L){ const P=legPlaetze(L), n=+L.teReihe||12; legE(L).forEach(e=>{ if(!legBmkArt(e)) return; const p=P[e.id]; if(p){ const a=Math.round((p.r-1)*n+p.von), z=Math.max(a,Math.round((p.r-1)*n+p.bis)); e.kz=a===z?String(a):`${a}-${z}`; } }); }
-function legNummernAlle(L){ if(legVoltaNr(L)) legNummernVolta(L); else legNummern(legE(L)); }
+/* Aus HagerCAD übernommene Verteiler behalten ihre Betriebsmittelkennzeichen (-F2.0, -F2.1 …), so wie sie im Schrank beschriftet sind */
+function legNummernAlle(L){ if(L&&L.bmkFest) return; if(legVoltaNr(L)) legNummernVolta(L); else legNummern(legE(L)); }
 function legSave(L){ legNummernAlle(L); if(L._geb) vtSchreiben(L); else saveRec("legenden",L); }
 function legSpeichern(L){ L.stand=ecHeute(); legSave(L); }
 
