@@ -56,7 +56,7 @@ const VPG=(()=>{
     const W=400-x, st=(W-32)/it.length; let s=R(x,y,W,h,{s:"#C9D1DB",w:.25,f:HELL2})+T(x+4,y+h/2+.9,F?"Leiterfarben":"Linienarten",{s:2.2,w:700,f:NAVY});
     it.forEach(([p,t],i)=>{ const lx=x+30+i*st, ym=y+h/2; s+=LP(lx,ym,lx+10,ym,p,.6)+T(lx+12,ym+.8,t,{s:1.9,f:GR}); }); return s; }
   /* Betriebsmittel-Symbole (Installationsschaltzeichen) für die Abgangstabelle */
-  function verbraucher(x,y,sym){
+  function verbraucher(x,y,sym){ sym=VP_SYM_ZEICHEN[sym]||sym;
     const q=inner=>L(x,y,x,y+1.2)+R(x-3,y+1.2,6,6,{f:"#fff"})+inner, cy=y+4.2, pt=(a,b)=>`<circle cx="${a}" cy="${b}" r=".6" fill="${K}"/>`, tx=t=>q(T(x,cy+.8,t,{s:t.length>2?1.5:1.9,a:"middle",w:700}));
     switch(sym){
       case "lampe": return L(x,y,x,y+1.2)+C(x,y+3.4,2.2)+L(x-1.55,y+1.85,x+1.55,y+4.95,.3)+L(x+1.55,y+1.85,x-1.55,y+4.95,.3);
@@ -95,6 +95,9 @@ const VPG=(()=>{
       case "kl": return L(x,y,x,y+2.2)+L(x-2.6,y+2.2,x+2.6,y+2.2)+`<path d="M${x-2.4} ${y+2.2} A2.4 2.4 0 0 0 ${x+2.4} ${y+2.2}" fill="none" stroke="${K}" stroke-width=".35"/>`;
       case "sat": return q(L(x,cy+2.2,x,cy-.4,.3)+L(x,cy-.2,x-1.9,cy-2.2,.3)+L(x,cy-.2,x+1.9,cy-2.2,.3));
       case "rm": return tx("RM"); case "ema": return tx("EMA");
+      case "ht": return tx("HT"); case "sa": return tx("SA"); case "st": return tx("ST"); case "we": return tx("WE"); case "sb": return tx("SB"); case "em": return tx("EM");
+      case "az": return tx("AZ"); case "rwa": return tx("RWA"); case "pc": return tx("PC"); case "rj": return tx("RJ"); case "tv": return tx("TV"); case "toe": return tx("TÖ"); case "cam": return tx("CAM");
+      case "vst": return L(x,y,x,y+1.2)+`<path d="M${x-2.8} ${y+1.2} L${x+2.8} ${y+1.2} L${x} ${y+6.4} Z" fill="none" stroke="${K}" stroke-width=".35"/>`;
       case "kein": return "";
     } return q(""); }
 
@@ -410,26 +413,29 @@ const VPG=(()=>{
 
 /* ---- Modell aus dem Verteiler ---- */
 /* Betriebsmittel-Katalog: nach Gruppen, im Eigenschaftsbereich einklappbar, im Rechtsklickmenü als Untermenü */
+/* Einträge: [Schlüssel, Name, Zeichen (falls ein vorhandenes Zeichen genutzt wird), weitere Suchwörter]. Namen orientieren sich an der Verbraucherliste in hagercad */
 const VP_SYM_KAT=[
-  {id:"licht",t:"Beleuchtung",s:[["lampe","Leuchte"],["lband","Langfeldleuchte"],["nl","Sicherheitsleuchte"],["bm","Bewegungsmelder"]]},
-  {id:"dose",t:"Steckdosen",s:[["sd","Steckdose"],["sd2","Doppelsteckdose"],["sd3","Drehstrom-/CEE-Dose"]]},
-  {id:"kueche",t:"Küche",s:[["herd","Herd / Kochfeld"],["bo","Backofen"],["mw","Mikrowelle"],["da","Dunstabzug"],["ks","Kühlen / Gefrieren"],["gs","Geschirrspüler"]]},
-  {id:"wasch",t:"Waschen",s:[["wm","Waschmaschine"],["tr","Trockner"]]},
-  {id:"waerme",t:"Wärme und Wasser",s:[["dl","Durchlauferhitzer"],["ww","Warmwasserspeicher"],["hz","Elektroheizung"],["fbh","Fußbodenheizung"],["hzg","Heizungsanlage"],["wp","Wärmepumpe"],["kli","Klimagerät"]]},
-  {id:"energie",t:"Energie und Verteilung",s:[["wr","PV-Wechselrichter"],["bat","Batteriespeicher"],["wb","Wallbox"],["uv","Unterverteilung"]]},
-  {id:"antrieb",t:"Antriebe",s:[["rl","Motor / Rollladen"],["pu","Pumpe"],["lu","Lüfter"],["tor","Torantrieb"]]},
-  {id:"komm",t:"Kommunikation und Sicherheit",s:[["knx","Bus / Steuerung"],["it","Netzwerk / IT"],["kl","Klingel / Sprechanlage"],["sat","Antenne / SAT"],["rm","Rauchmelder"],["ema","Alarmanlage"]]}];
+  {id:"licht",t:"Beleuchtung",s:[["lampe","Leuchte","","Beleuchtung Licht Lampe Spot"],["lband","Langfeldleuchte","","Leuchtstofflampe Lichtband"],["nl","Notbeleuchtung","","Sicherheitsleuchte Notleuchte"],["bm","Bewegungsmelder","","Präsenzmelder"]]},
+  {id:"dose",t:"Steckdosen",s:[["sd","Steckdose","","Steckdosen"],["sd2","Doppelsteckdose","","Steckdosen 2P"],["sd3","Drehstrom-/CEE-Dose","","CEE Steckdose Kraftstrom"]]},
+  {id:"kueche",t:"Küche",s:[["herd","Herd / Kochfeld","","Kochfeld Induktion"],["bo","Backofen","","Dampfgarer"],["mw","Mikrowelle"],["da","Dunstabzug","","Abzugshaube"],["ks","Kühlschrank","","Kühlen"],["gefr","Gefrierschrank","ks","Gefriertruhe Kühlen"],["gs","Geschirrspüler","","Spülmaschine"]]},
+  {id:"wasch",t:"Waschen und Bad",s:[["wm","Waschmaschine"],["tr","Trockner","","Wäschetrockner"],["htt","Handtuchtrockner","hz","Handtuchheizkörper Bad"],["ht","Händetrockner"],["sa","Sauna"]]},
+  {id:"waerme",t:"Wärme und Wasser",s:[["dl","Durchlauferhitzer","","DLH"],["ww","Warmwasserspeicher","","Boiler"],["hz","Elektroheizung","","Heizkörper Infrarot"],["konv","Elektro-Konvektor","hz","Konvektor Heizlüfter"],["fbh","Fußbodenheizung"],["hzg","Heizungsanlage","","Kessel Gaskessel Therme Brenner"],["wp","Wärmepumpe"],["ewp","Erdwärmepumpe","wp","Sole"],["st","Solarthermie","","Solartherme"],["kli","Klimaanlage","","Klimagerät"],["we","Wasserenthärter","","Enthärtung"],["sb","Schwimmbad","","Pool Poolpumpe"]]},
+  {id:"energie",t:"Energie und Verteilung",s:[["wr","PV-Wechselrichter","","Photovoltaik PV-Einspeisung"],["bat","Batteriespeicher","","Energiespeicher Akku"],["em","Energiemanager","","Energiemanagement"],["wb","Wallbox","","Ladestation Elektroladestation E-Auto"],["uv","Unterverteilung","","Abgang für UV"]]},
+  {id:"antrieb",t:"Antriebe",s:[["rl","Motor","","Antrieb"],["roll","Rollladen / Jalousie","rl","Markise Raffstore"],["pu","Pumpe"],["lu","Lüfter / Ventilator","","Ventilator Abluft"],["lua","Lüftungsanlage","lu","KWL Wohnraumlüftung"],["tor","Torantrieb","","Garagentor Sektionaltor elektrisches Tor"],["az","Aufzug","","Lift"],["rwa","Rauchabzug","","RWA"]]},
+  {id:"komm",t:"Kommunikation und Sicherheit",s:[["knx","Bus / Steuerung","","KNX Netzteil"],["it","Netzwerk / IT","","Router Switch Server"],["pc","Computer","","PC Arbeitsplatz"],["rj","RJ45-Dose","","Netzwerkdose Datendose"],["sat","Antennendose / SAT","","Antennensteckdose Antenne"],["tv","Fernseher","","TV"],["vst","TV-Verstärker","","Verstärker Multischalter"],["kl","Klingel","","Gong"],["spr","Sprechanlage","kl","Türsprechanlage Türstation"],["toe","Türöffner"],["cam","Videoüberwachung","","Kamera"],["rm","Rauchmelder","","Brandmelder"],["ema","Alarmanlage","","Einbruchmeldeanlage EMA"]]}];
 const VP_SYM=[["","automatisch"],...VP_SYM_KAT.flatMap(g=>g.s),["kein","ohne"]];
+/* Einträge, die ein vorhandenes Zeichen nutzen (z. B. Gefrierschrank → Kühlen) */
+const VP_SYM_ZEICHEN=Object.fromEntries(VP_SYM.filter(x=>x[2]).map(x=>[x[0],x[2]]));
 const VP_KAB=["NYM-J 3×1,5","NYM-J 3×2,5","NYM-J 5×1,5","NYM-J 5×2,5","NYM-J 5×4","NYM-J 5×6","NYM-J 5×10","NYY-J 3×2,5","NYY-J 5×2,5"];
 function vpSymAuto(bez,p3){ const b=String(bez||"").toLowerCase();
   if(/wallbox|lades|ladepunkt|e-auto/.test(b)) return "wb"; if(/wärmepumpe|\bwp\b/.test(b)) return "wp"; if(/\bpv\b|photovolt|wechselrichter/.test(b)) return "wr";
-  if(/batterie|akku|stromspeicher|hausspeicher/.test(b)) return "bat"; if(/unterverteil|\buv\b|unterv\./.test(b)) return "uv";
+  if(/energiemanag/.test(b)) return "em"; if(/batterie|akku|stromspeicher|hausspeicher|energiespeicher/.test(b)) return "bat"; if(/unterverteil|\buv\b|unterv\./.test(b)) return "uv";
   if(/backofen|\bofen\b|dampfgar/.test(b)) return "bo"; if(/mikrowelle/.test(b)) return "mw"; if(/dunst|abzugshaube/.test(b)) return "da";
-  if(/herd|koch/.test(b)) return "herd"; if(/trockner/.test(b)) return "tr"; if(/wasch/.test(b)) return "wm"; if(/spül|geschirr/.test(b)) return "gs";
-  if(/kühl|gefrier/.test(b)) return "ks"; if(/klima/.test(b)) return "kli"; if(/durchlauf|\bdlh\b/.test(b)) return "dl"; if(/boiler|warmwasser|speicher/.test(b)) return "ww";
-  if(/pumpe/.test(b)) return "pu"; if(/fußboden|fussboden|\bfbh\b/.test(b)) return "fbh"; if(/therme|heizungsanlage|brenner|kessel/.test(b)) return "hzg"; if(/heizung|heizkörper|infrarot|heizlüfter/.test(b)) return "hz";
-  if(/lüft|ventilator|abluft/.test(b)) return "lu"; if(/garagentor|torantrieb|\btor\b/.test(b)) return "tor"; if(/roll|jalou|markise|motor/.test(b)) return "rl";
-  if(/klingel|sprechanlage|türstation|türkommunikation/.test(b)) return "kl"; if(/\bsat\b|antenne|multischalter/.test(b)) return "sat"; if(/rauchmelder|brandmeld/.test(b)) return "rm"; if(/alarm|\bema\b|einbruch/.test(b)) return "ema";
+  if(/händetrock/.test(b)) return "ht"; if(/handtuch/.test(b)) return "htt"; if(/herd|koch/.test(b)) return "herd"; if(/trockner/.test(b)) return "tr"; if(/wasch/.test(b)) return "wm"; if(/spül|geschirr/.test(b)) return "gs";
+  if(/gefrier/.test(b)) return "gefr"; if(/kühl/.test(b)) return "ks"; if(/sauna/.test(b)) return "sa"; if(/klima/.test(b)) return "kli"; if(/durchlauf|\bdlh\b/.test(b)) return "dl"; if(/boiler|warmwasser|speicher/.test(b)) return "ww";
+  if(/pumpe/.test(b)) return "pu"; if(/solarth/.test(b)) return "st"; if(/enthärt/.test(b)) return "we"; if(/schwimmbad|\bpool/.test(b)) return "sb"; if(/konvektor/.test(b)) return "konv"; if(/erdwärme/.test(b)) return "ewp"; if(/fußboden|fussboden|\bfbh\b/.test(b)) return "fbh"; if(/therme|heizungsanlage|brenner|kessel/.test(b)) return "hzg"; if(/heizung|heizkörper|infrarot|heizlüfter/.test(b)) return "hz";
+  if(/lüftungsanlage|\bkwl\b|wohnraumlüft/.test(b)) return "lua"; if(/lüft|ventilator|abluft/.test(b)) return "lu"; if(/aufzug|\blift\b/.test(b)) return "az"; if(/rauchabzug|\brwa\b/.test(b)) return "rwa"; if(/garagentor|sektionaltor|rolltor|torantrieb|\btor\b/.test(b)) return "tor"; if(/roll|jalou|markise|raffstore/.test(b)) return "roll"; if(/motor/.test(b)) return "rl";
+  if(/sprechanlage|türstation|türkommunikation/.test(b)) return "spr"; if(/klingel|gong/.test(b)) return "kl"; if(/türöffner/.test(b)) return "toe"; if(/video|kamera/.test(b)) return "cam"; if(/verstärker|multischalter/.test(b)) return "vst"; if(/\bsat\b|antenne/.test(b)) return "sat"; if(/fernseh|\btv\b/.test(b)) return "tv"; if(/rj45|datendose|netzwerkdose/.test(b)) return "rj"; if(/computer|\bpc\b/.test(b)) return "pc"; if(/rauchmelder|brandmeld/.test(b)) return "rm"; if(/alarm|\bema\b|einbruch/.test(b)) return "ema";
   if(/knx|bus|steuer|netzteil|spannungsvers/.test(b)) return "knx"; if(/netzwerk|router|switch|\bit\b|server|telefon/.test(b)) return "it";
   if(/bewegungsmeld|präsenz/.test(b)) return "bm"; if(/notleucht|sicherheitsbeleucht|notbeleucht/.test(b)) return "nl"; if(/langfeld|leuchtstoff|lichtband/.test(b)) return "lband";
   if(/licht|leucht|lampe|beleucht|spot/.test(b)) return "lampe"; if(/cee|drehstrom|kraftstrom|starkstrom/.test(b)||(p3&&/steckd|dose/.test(b))) return "sd3"; if(/steckd|sd\b|dose/.test(b)) return "sd"; return p3?"":"sd"; }
