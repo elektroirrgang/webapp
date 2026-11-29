@@ -2,7 +2,7 @@
    Alle Abgänge als Tabelle: eine Zeile je Abgang, gruppiert nach RCD. Getippt wird direkt in der Zelle,
    Tab/Enter springen weiter, Strg+D übernimmt den Wert von oben, Alt+↑/↓ schiebt die Zeile, Zeilen lassen sich am Griff ziehen.
    Ansicht: nur Zeichnung, nur Tabelle oder beides nebeneinander (VP.ans, gemerkt pro Gerät). */
-const VPT={zeilen:new Set(),anker:null,fokus:null,ziel:null,scroll:0,zieh:null};
+const VPT={zeilen:new Set(),anker:null,fokus:null,ziel:null,scroll:0,zieh:null,breite:(()=>{ try{ const b=+localStorage.getItem("irrgang_vp_split"); return b>=20&&b<=80?b:46; }catch(e){ return 46; } })()};
 VP.ans=(()=>{ try{ return localStorage.getItem("irrgang_vp_ans")||"plan"; }catch(e){ return "plan"; } })();
 function vptAnsSetz(a){ VP.ans=a; try{ localStorage.setItem("irrgang_vp_ans",a); }catch(e){} render(); if(a!=="tabelle") setTimeout(()=>typeof vpFit==="function"&&vpFit(),30); }
 IC.vptTab=IC.vptTab||"M3 3h18a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm1 2v3h16V5H4zm0 5v4h4v-4H4zm6 0v4h10v-4H10zm-6 6v3h4v-3H4zm6 0v3h10v-3H10z";
@@ -23,7 +23,7 @@ const VPT_SP=[
   {f:"sym",t:"Verbraucher",w:170,typ:"sym"},
   {f:"gerat",t:"Gerät",w:150,typ:"kat",tip:"Gerät aus dem Katalog – klicken oder Karte aus dem Katalog auf die Zeile ziehen"},
   {f:"leitung",t:"Leitung",w:150,q:"sk",ph:k=>`NYM-J ${vpAdern(k)}×${vpQsEmpf(k)}`,tip:"Kurz: „3x1,5“ wird zu NYM-J 3×1,5"},
-  {f:"laenge",t:"Länge",w:72,q:"sk",im:"decimal",ph:()=>"m"},
+  {f:"laenge",t:"Länge m",w:78,q:"sk",im:"decimal",ph:()=>"–"},
   {f:"w",t:"Kabel-BMK",w:86,q:"sk",ph:k=>k.wAuto},
   {f:"leiste",t:"Leiste",w:68,q:"sk",ph:k=>k.leisteAuto},
   {f:"klemmen",t:"Klemmen",w:120,typ:"ro"},
@@ -52,11 +52,14 @@ function vptView(M,darf){ const L=vtL(nav.g,nav.id), E=(L&&L.eintraege)||[], dis
     return `<tr data-id="${esc(k.id)}" class="${gew?"gew":""}${k.intern?" intern":""}"><th class="vpt-nr" scope="row"><button type="button" class="vpt-griff" data-act="vptZeile" data-id="${esc(k.id)}" title="Zeile wählen · ziehen zum Umsortieren · Rechtsklick für mehr">${icon("vptGriff")}<span>${pos}</span></button></th>${zellen}
       <td class="vpt-h">${H.length?`<span class="vpt-warn" title="${esc(H.join(" · "))}">${icon("warn")}</span>`:""}</td></tr>`; };
   const gruppen=M.gruppen.map(g=>{ const r=g.rcd, t=r?[r.kz,r.in&&`${r.in} A`,r.idn&&`${r.idn} mA`,r.typ&&`Typ ${r.typ}`].filter(Boolean).join(" · "):"ohne RCD";
-    return `<tr class="vpt-gk"><td colspan="${VPT_SP.length+2}"><span class="vpt-gi">${icon("pwVt")}</span><b>${r?"RCD":""}</b> ${esc(t)}${r&&r.bez?` <small>${esc(r.bez)}</small>`:""}<small class="vpt-gn">${g.kreise.length} Abgang${g.kreise.length===1?"":"e"} · Leiste ${esc(g.leisteAuto||"")}</small>${r?`<button type="button" class="vpt-rg" data-act="vpkAuf" data-art="rcd" data-id="${esc(r.id)}" ${dis}>${icon("vpkKat")}<span>${esc(r.gerat||"Gerät wählen")}</span></button>`:""}</td></tr>${g.kreise.map(zeile).join("")}`; }).join("");
+    const daten=r?[r.in&&`${r.in} A`,r.idn&&`${r.idn} mA`,r.typ&&`Typ ${r.typ}`].filter(Boolean).join(" · "):"";
+    return `<tr class="vpt-gk"><td colspan="${VPT_SP.length+2}"><div class="vpt-gb"><span class="vpt-gi">${icon(r?"pwVt":"vpArtAll")}</span><span class="vpt-gt"><b>${r?`RCD ${esc(r.kz)}`:"Ohne RCD"}</b><small>${[daten,r&&r.bez,`${g.kreise.length} Abgang${g.kreise.length===1?"":"e"}`,g.leisteAuto&&`Leiste ${g.leisteAuto}`].filter(Boolean).map(esc).join(" · ")}</small></span>${r?`<button type="button" class="vpt-rg${r.gerat?"":" leer"}" data-act="vpkAuf" data-art="rcd" data-id="${esc(r.id)}" ${dis} title="Gerät für diesen RCD aus dem Katalog">${icon("vpkKat")}<span>${esc(r.gerat||"Gerät wählen")}</span></button>`:""}</div></td></tr>${g.kreise.map(zeile).join("")}`; }).join("");
   const leer=!M.kreise.length?`<tr><td colspan="${VPT_SP.length+2}" class="vpt-leer">Noch keine Abgänge – unten einen anlegen.</td></tr>`:"";
   const n=M.kreise.length, offen=M.kreise.filter(k=>vptHinweise(k).length).length;
-  return `<div class="vpt" id="vpt"><div class="vpt-kopf"><b>${n} Abgang${n===1?"":"e"}</b>${offen?`<span class="vpt-offen">${icon("warn")}${offen} mit Hinweis</span>`:`<span class="vpt-ok">Alle mit Leitung</span>`}<span class="vpo-rsp"></span>
-      <span class="vpt-tipp">Tab/Enter weiter · Strg+D wie oben · Alt+↑↓ verschieben · Strg+Enter neue Zeile</span></div>
+  return `<div class="vpt" id="vpt"><div class="vpt-kopf"><span class="vpt-titel"><b>${n} Abgang${n===1?"":"e"}</b><small>${M.gruppen.filter(g=>g.rcd).length} RCD · ${M.kreise.filter(k=>k.p3).length} dreipolig</small></span>
+      ${offen?`<button type="button" class="vpt-offen" data-act="vpPruefAuf" title="Prüfbericht öffnen">${icon("warn")}<span>${offen} mit Warnung</span></button>`:`<span class="vpt-ok">Keine Warnungen</span>`}<span class="vpo-rsp"></span>
+      <span class="vpt-tipp" tabindex="0" title="Tab / Enter: nächste Zelle · Strg+D: Wert von oben · Alt+↑/↓: Zeile verschieben · Strg+Enter: neue Zeile · Esc: Eingabe verwerfen">${icon("info")}<span>Tastatur</span></span>
+      ${darf?`<button type="button" class="vpt-plus" data-act="vptNeu">${icon("add")}<span>Abgang</span></button>`:""}</div>
     <div class="vpt-wrap" id="vptWrap"><table class="vpt-t"><thead>${kopf}</thead><tbody>${gruppen}${leer}</tbody></table>
     ${darf?`<button type="button" class="vpt-neu" data-act="vptNeu">${icon("add")}<span>Abgang hinzufügen</span></button>`:""}</div></div>`; }
 
@@ -146,3 +149,13 @@ document.addEventListener("pointermove",e=>{ const Z=VPT.zieh; if(!Z) return; if
 document.addEventListener("pointerup",()=>{ const Z=VPT.zieh; if(!Z) return; document.body.classList.remove("vpt-zieht"); document.querySelectorAll("#vpt tr.zu-oben,#vpt tr.zu-unten").forEach(t=>t.classList.remove("zu-oben","zu-unten"));
   if(Z.bewegt&&Z.ziel){ vpLeg(E=>{ const i=E.findIndex(x=>x.id===Z.id); if(i<0) return false; const [el]=E.splice(i,1); let j=E.findIndex(x=>x.id===Z.ziel); if(j<0){ E.splice(i,0,el); return false; } E.splice(Z.nach?j+1:j,0,el); }); toast("Abgang verschoben"); }
   setTimeout(()=>{ VPT.zieh=null; },0); });
+
+/* Aufteilung Tabelle | Zeichnung: Teiler ziehen (Maus, Stift, Finger), Pfeiltasten, Doppelklick setzt zurück */
+function vptBreiteSetz(b,fertig){ VPT.breite=Math.max(20,Math.min(80,b)); const sp=document.querySelector(".vpt-split"); if(sp) sp.style.setProperty("--vpt-b",VPT.breite+"%");
+  if(fertig){ try{ localStorage.setItem("irrgang_vp_split",String(Math.round(VPT.breite*10)/10)); }catch(e){} if(typeof vpFit==="function") vpFit(); } }
+document.addEventListener("pointerdown",e=>{ const t=e.target.closest&&e.target.closest(".vpt-teiler"); if(!t||e.button!==0) return; e.preventDefault(); e.stopPropagation(); t.setPointerCapture?.(e.pointerId); t.classList.add("zieht"); document.body.classList.add("vpt-teilt");
+  const sp=t.parentElement.getBoundingClientRect(); const mv=ev=>{ vptBreiteSetz((ev.clientX-sp.left)/sp.width*100); if(typeof vpFit==="function") vpFit(); };
+  const up=()=>{ t.classList.remove("zieht"); document.body.classList.remove("vpt-teilt"); removeEventListener("pointermove",mv); removeEventListener("pointerup",up); removeEventListener("pointercancel",up); vptBreiteSetz(VPT.breite,true); };
+  addEventListener("pointermove",mv); addEventListener("pointerup",up); addEventListener("pointercancel",up); },true);
+document.addEventListener("dblclick",e=>{ if(e.target.closest&&e.target.closest(".vpt-teiler")){ e.preventDefault(); vptBreiteSetz(46,true); } },true);
+document.addEventListener("keydown",e=>{ const t=e.target; if(!t||!t.classList||!t.classList.contains("vpt-teiler")) return; const d=e.key==="ArrowLeft"?-2:e.key==="ArrowRight"?2:0; if(!d&&e.key!=="Home") return; e.preventDefault(); e.stopPropagation(); vptBreiteSetz(e.key==="Home"?46:VPT.breite+(e.shiftKey?d*3:d),true); t.setAttribute("aria-valuenow",String(Math.round(VPT.breite))); },true);

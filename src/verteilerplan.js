@@ -686,7 +686,7 @@ function vpView(){ VP._schirm=true; vpHStart(); const M=vpModell(nav.g,nav.id);
   const pane=VP.panel?`<aside class="vp-panel vpw-panel" id="vpPanel">${vpPanel(M,B,darf)}</aside>`:"";
   const mitte=`<div class="vp-mitte">${typeof vpPalette==="function"?vpPalette(darf):""}<div class="vp-buehne${VP.werk!=="hand"?" zeichnen":""}${VP.werk==="radierer"?" radiert":""}" id="vpB"><div class="vp-blatt" id="vpBlatt" data-key="${esc(B.key)}">${VPC.raster&&typeof vpcRasterSvg==="function"?B.svg.replace(/<\/svg>$/,vpcRasterSvg()+"</svg>"):B.svg}</div></div></div>`;
   const tab=VP.ans!=="plan"?vptView(M,darf):"";
-  const inhalt=VP.ans==="tabelle"?`<div class="vpt-solo">${tab}</div>`:VP.ans==="beides"?`<div class="vpt-split"><div class="vpt-links">${tab}</div>${mitte}</div>`:mitte;
+  const inhalt=VP.ans==="tabelle"?`<div class="vpt-solo">${tab}</div>`:VP.ans==="beides"?`<div class="vpt-split" style="--vpt-b:${VPT.breite}%"><div class="vpt-links">${tab}</div><div class="vpt-teiler" role="separator" aria-orientation="vertical" aria-label="Breite der Tabelle – ziehen oder Pfeiltasten" aria-valuenow="${Math.round(VPT.breite)}" aria-valuemin="20" aria-valuemax="80" tabindex="0" title="Ziehen ändert die Aufteilung · Doppelklick: zurücksetzen"></div>${mitte}</div>`:mitte;
   return pwHuelle(kopf+reg+band,`<div class="vp-rumpf">${inhalt}${pane}</div>${VP.ans==="tabelle"?"":reiter}${VP.ans==="tabelle"?"":status}${typeof vpkFenster==="function"?vpkFenster():""}`,"pw-vplan vpa vpo vpw"+(VP.ans!=="plan"?" vpt-an":"")); }
 /* Befehlssuche oben rechts wie in Office */
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="vpSuche"){ VP.such=e.target.value; vpTreffer(); } });
@@ -782,7 +782,7 @@ function vpPanel(M,B,darf){ const vor=typeof vpWzPanel==="function"?vpWzPanel(M,
       ${fehlt.length?`<p class="vpi-hinw">${icon("warn")}<span>Es fehlt noch: ${esc(fehlt.join(" und "))}</span></p>`:""}
       <fieldset class="vp-fs vpi-fs" ${dis}>
       ${vpSek("abg-beschr","Beschriftung",tf("vpBez","Bezeichnung",k.bez||"",{form:true,ph:"z. B. Steckdosen Küche"})+tf("vpT2","Ort / zweite Zeile",k.vp.t2||"",{form:true,ph:k.t2Auto||"z. B. Küche"}),{info:k.vp.t2||k.t2Auto||""})}
-      ${vpSek("abg-schutz","Absicherung",vpAbsWahl(k)+`<div class="lbl">Gerät</div><button type="button" class="vpw-akt vpk-gb" data-act="vpkAuf" data-id="${esc(k.id)}" ${dis}>${icon("vpkKat")}<span>${esc(k.gerat||"Aus dem Gerätekatalog wählen")}</span></button>`,{zu:true,info:`${k.schutz||"–"}${k.p3?" · 3-polig":""}${k.gerat?" · "+k.gerat:""}`})}
+      ${vpSek("abg-schutz","Absicherung",vpAbsWahl(k)+`<div class="lbl">Gerät</div><button type="button" class="vpw-akt vgk-gb" data-act="vpkAuf" data-id="${esc(k.id)}" ${dis}>${icon("vpkKat")}<span>${esc(k.gerat||"Aus dem Gerätekatalog wählen")}</span></button>`,{zu:true,info:`${k.schutz||"–"}${k.p3?" · 3-polig":""}${k.gerat?" · "+k.gerat:""}`})}
       ${vpSek("abg-leiter","Leiter",vpLeiterWahl(k),{info:vpLeiterTxt(k)})}
       ${vpSek("abg-leitung","Leitung",leitung,{info:[k.kabRoh,k.m!=null&&String(k.m).replace(".",",")+" m"].filter(Boolean).join(" · ")})}
       ${vpSek("abg-anschluss","Anschluss",anschluss,{info:[k.p3?"":(k.vp.ph||k.phAuto),k.leiste].filter(Boolean).join(" · ")})}
