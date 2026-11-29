@@ -61,20 +61,27 @@ body.pw-offen #fab,body.pw-offen #navbar,body.pw-offen #topbar{visibility:hidden
 .pw-vplan .pw-tt{max-width:24vw}
 .vp-werk,.vp-farbe{flex:0 0 auto}.vp-farbe button{padding:0 14px}
 .vp-dr{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px 0 12px;font-size:14px}.vp-dr .ic{width:20px;height:20px}
-.vp-bl{width:210px;flex:none;overflow:auto;padding:10px 8px;border-right:1px solid var(--outline-v);display:flex;flex-direction:column;gap:2px}
-.vp-bl button{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border:0;border-radius:14px;background:none;color:var(--on-surface);font:inherit;text-align:left;cursor:pointer}
-.vp-bl button[aria-current="true"]{background:var(--sec-c);color:var(--on-sec-c)}
+.pw-vplan .pw-leib{flex-direction:column}
+.vp-leiste{display:flex;align-items:center;gap:4px;padding:6px 10px;background:var(--sc-low);border-bottom:1px solid var(--outline-v);flex:none;min-width:0}
+.vp-vz .ic{transform:rotate(180deg)}
+.vp-tabs{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth}.vp-tabs::-webkit-scrollbar{display:none}
+.vp-tabs button{flex:none;display:flex;align-items:center;gap:8px;max-width:240px;height:44px;padding:0 12px 0 6px;border:0;border-radius:12px;background:none;color:var(--on-surface);font:inherit;text-align:left;cursor:pointer}
+.vp-tabs button[aria-current="true"]{background:var(--sec-c);color:var(--on-sec-c)}
 .vp-bn{display:grid;place-items:center;min-width:26px;height:26px;border-radius:8px;background:var(--sc-high);font-size:12.5px;font-weight:700;flex:none}
-.vp-bl button[aria-current="true"] .vp-bn{background:var(--surface)}
-.vp-bt{display:flex;flex-direction:column;min-width:0}
-.vp-bt b{font-size:13.5px;font-weight:650}
-.vp-bt small{font-size:11.5px;color:var(--on-sv);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.vp-bl button[aria-current="true"] .vp-bt small{color:inherit;opacity:.8}
-.vp-mitte{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--sc)}
-.vp-buehne{flex:1;min-height:0;overflow:auto;padding:12px;display:flex}
-.vp-blatt{margin:auto;flex:none;box-shadow:0 2px 14px rgba(0,0,0,.22);background:#fff;line-height:0}
+.vp-tabs button[aria-current="true"] .vp-bn{background:var(--surface)}
+.vp-bt{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.vp-bt b{font-size:13px;font-weight:650;white-space:nowrap}
+.vp-bt small{font-size:11px;color:var(--on-sv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vp-tabs button[aria-current="true"] .vp-bt small{color:inherit;opacity:.8}
+.vp-zm{display:flex;align-items:center;gap:2px;margin-left:6px;padding:2px;border-radius:20px;background:var(--sc-high);flex:none}
+.vp-zp{min-width:58px;height:32px;border:0;border-radius:16px;background:none;font:inherit;font-size:12.5px;font-weight:650;color:var(--on-surface);cursor:pointer}
+.vp-rumpf{flex:1;min-height:0;display:flex}
+.vp-mitte{flex:1;min-width:0;display:flex;flex-direction:column;background:#C9CED6}
+.vp-buehne{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.vp-buehne.zieht{cursor:grabbing}
+.vp-blatt{position:absolute;left:0;top:0;transform-origin:0 0;box-shadow:0 3px 18px rgba(0,0,0,.28);background:#fff;line-height:0}
 .vp-blatt svg{display:block;width:100%;height:auto}
-.vp-buehne.zeichnen .vp-blatt svg{cursor:crosshair;touch-action:none}
+.vp-buehne.zeichnen{cursor:crosshair}
 .vp-hw{margin:0;padding:8px 14px;font-size:13px;color:var(--on-sv);display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:40px;background:var(--sc-low);border-top:1px solid var(--outline-v)}
 .vp-hw .btn-text{display:inline-flex;align-items:center;gap:6px}.vp-hw .ic{width:18px;height:18px}
 .vp-panel{width:340px;flex:none;overflow:auto;border-left:1px solid var(--outline-v);padding:14px}
@@ -93,13 +100,13 @@ body.pw-offen #fab,body.pw-offen #navbar,body.pw-offen #topbar{visibility:hidden
 .vp-erg div{display:flex;justify-content:space-between;gap:10px;font-size:13px}.vp-erg span{color:var(--on-sv)}.vp-erg b{text-align:right}
 .vp-off{display:flex;gap:8px;align-items:flex-start;margin:0;padding:10px 12px;border-radius:14px;background:var(--wip-c);color:var(--on-wip-c);font-size:13px}.vp-off .ic{width:18px;height:18px;flex:none}
 .vp-zumvt{display:inline-flex;align-items:center;gap:8px;align-self:flex-start}.vp-zumvt .ic{width:20px;height:20px}
-@media (max-width:1180px){.vp-bl{width:170px}.vp-panel{width:300px}.vp-farbe button{padding:0 10px}.vp-werk button span{display:none}.vp-werk button{padding:0 10px}}
+@media (max-width:1180px){.vp-panel{width:300px}.vp-farbe button{padding:0 10px}.vp-werk button span{display:none}.vp-werk button{padding:0 10px}}
 @media (max-width:900px){
-  .pw-vplan .pw-leib{flex-direction:column;overflow:auto}
-  .vp-bl{width:auto;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--outline-v);padding:8px;scrollbar-width:none}.vp-bl::-webkit-scrollbar{display:none}
-  .vp-bl button{flex:none;max-width:200px}
-  .vp-mitte{flex:none;height:min(72vh,calc(100vw*.78))}
-  .vp-panel{width:auto;border-left:0;overflow:visible}
+  .vp-rumpf{flex-direction:column}
+  .vp-mitte{flex:1 1 60%}
+  .vp-panel{width:auto;flex:0 1 45%;border-left:0;border-top:1px solid var(--outline-v)}
+  .vp-tabs button{max-width:180px;height:40px}
+  .vp-zm .icon-btn[data-act="vpFit"]{display:none}
   .pw-vplan .pw-tt{max-width:none;flex:1}
   .pw-kopf .vp-werk{order:6;margin:2px 0 0;width:auto;flex:1 1 auto}.pw-kopf .vp-farbe{order:7;margin:2px 0 0;width:auto}
   .vp-werk button span{display:inline}
@@ -131,3 +138,6 @@ body.pw-offen #fab,body.pw-offen #navbar,body.pw-offen #topbar{visibility:hidden
 .vs-el>div{display:flex;align-items:center;gap:4px;padding:4px 4px 4px 12px;border-radius:12px;background:var(--sc-low);font-size:13px}
 .vs-el>div>span{flex:1;min-width:0}
 .vs-el button[data-act="vsElAuf"] .ic{transform:rotate(-90deg)}
+
+.vp-pt.an{background:var(--sec-c);color:var(--on-sec-c)}
+@media (max-width:560px){.vp-bt small{display:none}.vp-zp{min-width:48px}}
