@@ -577,7 +577,23 @@ const VP={tab:"Start",sel:null,selP:null,selS:null,farbe:false,werk:"hand",z:1,S
 IC.vpPanel="M3 4h18a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v12h10V6H4zm12 0v12h4V6h-4z";
 const vpNotizId=key=>`vp:${nav.id}:${key}`;
 function vpNotizSvg(key){ return vpnSvg(key); }
-const vpDarf=()=>{ const g0=DB.gebaeude.get(nav.g); return ME.admin||!g0||typeof canEdit!=="function"||canEdit(g0); };
+/* Geräte (Max 29.11.2026): Bearbeiten nur am PC. iPad: ansehen und anmerken (Stift, Textmarker, Text, Linie, Pfeil, Rechteck, Wolke, Radierer).
+   Handy: ansehen, höchstens Bemerkungen als Text. iPad mit Tastatur bleibt iPad. Zum Testen: localStorage irrgang_vp_geraet = pc | tablet | handy */
+VP.geraet=(()=>{ try{ const o=localStorage.getItem("irrgang_vp_geraet"); if(o==="pc"||o==="tablet"||o==="handy") return o; }catch(e){}
+  const ua=(typeof navigator!=="undefined"&&navigator.userAgent)||"", mtp=(typeof navigator!=="undefined"&&navigator.maxTouchPoints)||0;
+  if(/iPhone|iPod/.test(ua)||(/Android/.test(ua)&&/Mobile/.test(ua))) return "handy";
+  if(/iPad/.test(ua)||(/Macintosh/.test(ua)&&mtp>1)||/Android/.test(ua)) return "tablet";
+  const mm=q=>typeof matchMedia==="function"&&matchMedia(q).matches;
+  if(mm("(any-pointer:fine)")||!mtp) return "pc";
+  return Math.min(screen.width,screen.height)<600?"handy":"tablet"; })();
+if(VP.geraet!=="pc") VP.panel=false; /* auf iPad und Handy erst die Zeichnung, Eigenschaften über den runden Knopf */
+const vpDarfRecht=()=>{ const g0=DB.gebaeude.get(nav.g); return ME.admin||!g0||typeof canEdit!=="function"||canEdit(g0); };
+const vpDarf=()=>VP.geraet==="pc"&&vpDarfRecht();
+const VPN_ANM=["text","skizze","marker","linie","pfeil","rechteck","wolke"];
+/* darf dieses Objekt (Typ) auf dem Gerät angelegt, verschoben oder gelöscht werden? */
+const vpDarfTyp=t=>vpDarf()||(vpDarfRecht()&&(VP.geraet==="tablet"?VPN_ANM.includes(t):VP.geraet==="handy"&&t==="text"));
+const VPN_WTYP={stift:"skizze",marker:"marker",text:"text",linie:"linie",pfeil:"pfeil",rechteck:"rechteck",wolke:"wolke",radierer:"skizze"};
+const vpDarfWerk=w=>w==="hand"||vpDarf()||(VPN_WTYP[w]?vpDarfTyp(VPN_WTYP[w]):false);
 /* ---- Arbeitsfläche wie ein Windows-Programm (Max 29.11.2026): Titelleiste, Menüleiste, Werkzeugleiste, Zeichenfläche,
    Eigenschaften als Fenster rechts, Blattreiter unten, Statusleiste mit Rasterfeld unter der Maus ---- */
 IC.vpFarbe=IC.vpFarbe||"M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z";
@@ -678,7 +694,7 @@ function vpView(){ VP._schirm=true; vpHStart(); const M=vpModell(nav.g,nav.id);
   const ini=String((typeof ME!=="undefined"&&ME.name)||"").split(/\s+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase()||"IR";
   const kopf=`<header class="vpo-kopf vpw-kopf"><div class="vpo-li"><button type="button" class="vpo-q" data-act="pwZur" title="${PW_PROG?"Zur Übersicht":"Zurück"}">${icon("back")}</button>
       <span class="vpw-tr"></span><button type="button" class="vpo-q" data-act="vpDrucken" title="Drucken oder als PDF speichern – A3 quer" data-kurz="Strg+P">${icon("druck")}</button>
-      ${darf?`<span class="vpw-tr"></span><button type="button" class="vpo-q" data-act="vpUndo" title="Rückgängig${VP_H.zurueck.length?` – ${VP_H.zurueck.length} Schritt${VP_H.zurueck.length===1?"":"e"}`:""}" data-kurz="Strg+Z" ${VP_H.zurueck.length?"":"disabled"}>${icon("undo")}</button><button type="button" class="vpo-q" data-act="vpRedo" title="Wiederholen" data-kurz="Strg+Y" ${VP_H.vor.length?"":"disabled"}>${icon("vpwRedo")}</button>`:""}</div>
+      ${darf||(VP.geraet==="tablet"&&vpDarfRecht())?`<span class="vpw-tr"></span><button type="button" class="vpo-q" data-act="vpUndo" title="Rückgängig${VP_H.zurueck.length?` – ${VP_H.zurueck.length} Schritt${VP_H.zurueck.length===1?"":"e"}`:""}" data-kurz="Strg+Z" ${VP_H.zurueck.length?"":"disabled"}>${icon("undo")}</button><button type="button" class="vpo-q" data-act="vpRedo" title="Wiederholen" data-kurz="Strg+Y" ${VP_H.vor.length?"":"disabled"}>${icon("vpwRedo")}</button>`:""}</div>
     <div class="vpo-mi"><b>${esc(name)}</b><span> · Verteilerplan${M.D.kunde?` — ${esc(M.D.kunde)}`:""}</span></div>
     <div class="vpo-re"><label class="vpo-such vpw-such">${icon("vpSuche")}<input id="vpSuche" type="search" placeholder="Befehle und Blätter suchen" autocomplete="off" value="${esc(VP.such||"")}"><kbd>Strg K</kbd></label><div class="vpo-treffer" id="vpTreffer"></div>${vpAvatar()}</div></header>`;
   const dd=r=>r==="Datei"&&VP.menu==="Datei"?`<div class="vpa-dd" role="menu">${BF.Datei.map(it=>it.sep?"<hr>":`<button type="button" role="menuitem" ${vpAttr(it)}><span class="vpa-di">${icon(it.i)}</span><span class="vpa-dt">${esc(it.t)}</span>${it.k?`<kbd class="vpa-dk">${esc(it.k)}</kbd>`:""}</button>`).join("")}</div>`:"";
@@ -692,7 +708,7 @@ function vpView(){ VP._schirm=true; vpHStart(); const M=vpModell(nav.g,nav.id);
     <nav class="vpa-tabs" id="vpTabs" aria-label="Blätter">${S.map((x,i)=>`<button type="button" data-act="vpBlatt" data-v="${i}" ${i===b?'aria-current="true"':""} title="${esc([x.titel,x.unter].filter(Boolean).join(" · "))}"><b>${i+1}</b>${esc(x.titel)}${x.unter&&x.art!=="deck"?`<small>${esc(x.unter)}</small>`:""}</button>`).join("")}${darf?`<button type="button" class="vpw-plus" data-act="vpnBlattNeu" title="Neues Blatt">${icon("add")}</button>`:""}</nav><button type="button" class="vpa-rp" data-act="vpBlatt" data-v="${Math.min(S.length-1,b+1)}" title="Nächstes Blatt" data-kurz="Bild ↓" ${b<S.length-1?"":"disabled"}>${icon("chev")}</button></div>`;
   const hw={hand:B.art==="hs"?"Abgang anklicken zum Bearbeiten":B.art==="st"?"Strompfad anklicken zum Bearbeiten":"Ziehen verschiebt, Mausrad zoomt",stift:"Stift – freihand zeichnen · am Ende kurz festhalten macht den Strich gerade · Esc beendet",text:"Text – klicken und schreiben, Enter übernimmt · Esc beendet",marker:"Textmarker – über Stellen ziehen · festhalten macht ihn gerade · Esc beendet",linie:"Linie – ziehen, Umschalt = 45°-Schritte · Esc beendet",pfeil:"Pfeil – ziehen, Umschalt = 45°-Schritte · Esc beendet",rechteck:"Rechteck – ziehen, Umschalt = Quadrat · Esc beendet",wolke:"Änderungswolke – um die Änderung ziehen · Esc beendet",symbol:"Betriebsmittel – auf die Stelle klicken · Esc beendet",leitung:`Leitung ${(typeof VPC!=="undefined"?VPC.ph:"")} – klicken setzt Punkte, Doppelklick/Enter/Rechtsklick beendet, Rücktaste nimmt den letzten Punkt zurück`,sz:`Schaltzeichen ${(typeof VPC!=="undefined"&&VPC_SZ[VPC.sz]?VPC_SZ[VPC.sz].t:"")} – klicken setzt, R dreht · Esc beendet`}[VP.werk]+(VP.werk==="hand"&&(VP.nsel.size||VP.msel.size)?` · ${VP.nsel.size?VP.nsel.size+" Objekt"+(VP.nsel.size===1?"":"e"):VP.msel.size+" Abgänge"} gewählt`:"");
   const vpAnsUm=()=>`<span class="vpt-ans" role="group" aria-label="Ansicht">${VP_ANS_OPT.map(([v,t,i])=>`<button type="button" class="${VP.ans===v?"an":""}" data-act="vptAns" data-v="${v}" aria-pressed="${VP.ans===v}" title="${t}" data-kurz="F7">${icon(i)}</button>`).join("")}</span>`;
-  const status=`<div class="vpa-status vpw-status"><span class="vpa-sf0">Blatt ${b+1} von ${S.length}</span>${VP.werk!=="hand"?`<span class="vpa-sf" id="vpaFeld">Feld –</span>`:""}<span class="vpa-sh">${esc(hw)}</span>
+  const status=`<div class="vpa-status vpw-status"><span class="vpa-sf0">Blatt ${b+1} von ${S.length}</span>${VP.werk!=="hand"?`<span class="vpa-sf" id="vpaFeld">Feld –</span>`:""}<span class="vpa-sh">${esc(VP.geraet!=="pc"&&VP.werk==="hand"?(VP.geraet==="tablet"?"Ansehen und anmerken – Stift, Textmarker, Text. Den Plan selbst ändert man am PC":"Nur ansehen – Bemerkungen mit Text. Bearbeiten am PC"):hw)}</span>
     <span class="vpc-sb">${[["vpcRaster","Raster",VPC.raster,"F8"],["vpcRFang","Fang",VPC.rfang,"F9"],["vpcOFang","Objektfang",VPC.ofang,"F3"]].map(([a,t,an,k])=>`<button type="button" class="${an?"an":""}" data-act="${a}" aria-pressed="${an}" title="${t} ${an?"aus":"ein"}schalten" data-kurz="${k}">${t}</button>`).join("")}</span>
     <button type="button" class="vpw-sb" data-act="vpFarbe" data-v="${VP.farbe?"s":"f"}" title="Druckbild umschalten">${icon(VP.farbe?"vpFarbe":"vpSw")}${VP.farbe?"Farbig":"Schwarz-Weiß"}</button>
     <span class="vpa-zr"><button type="button" class="vpa-zb" data-act="vpZoom" data-v="0.8" title="Verkleinern" data-kurz="−">−</button><input type="range" id="vpZr" min="40" max="1200" step="5" value="100" aria-label="Zoom"><button type="button" class="vpa-zb" data-act="vpZoom" data-v="1.25" title="Vergrößern" data-kurz="+">+</button><button type="button" class="vpw-zp" data-act="vpFit" title="Ganzes Blatt" data-kurz="0"><span id="vpaZoom">100 %</span></button></span>${vpAnsUm()}</div>`;
@@ -701,7 +717,8 @@ function vpView(){ VP._schirm=true; vpHStart(); const M=vpModell(nav.g,nav.id);
   const mitte=`<div class="vp-mitte">${typeof vpPalette==="function"?vpPalette(darf):""}${pzKn}<div class="vp-buehne${VP.werk!=="hand"?" zeichnen":""}${VP.werk==="radierer"?" radiert":""}" id="vpB"><div class="vp-blatt" id="vpBlatt" data-key="${esc(B.key)}">${VPC.raster&&typeof vpcRasterSvg==="function"?B.svg.replace(/<\/svg>$/,vpcRasterSvg()+"</svg>"):B.svg}</div></div></div>`;
   const tab=VP.ans!=="plan"?vptView(M,darf):"";
   const inhalt=VP.ans==="tabelle"?`<div class="vpt-solo">${tab}</div>`:VP.ans==="beides"?`<div class="vpt-split" style="--vpt-b:${VPT.breite}%"><div class="vpt-links">${tab}</div><div class="vpt-teiler" role="separator" aria-orientation="vertical" aria-label="Breite der Tabelle – ziehen oder Pfeiltasten" aria-valuenow="${Math.round(VPT.breite)}" aria-valuemin="20" aria-valuemax="80" tabindex="0" title="Ziehen ändert die Aufteilung · Doppelklick: zurücksetzen"></div>${mitte}</div>`:mitte;
-  return pwHuelle(kopf+reg+band,`<div class="vp-rumpf">${inhalt}${pane}</div>${VP.ans==="tabelle"?"":reiter}${VP.ans==="tabelle"?`<div class="vpa-status vpw-status"><span class="vpa-sh">Tabelle · Tab / Enter wie in Excel · F7 wechselt die Ansicht</span>${vpAnsUm()}</div>`:status}${typeof vpkFenster==="function"?vpkFenster():""}`,"pw-vplan vpa vpo vpw"+(VP.ans!=="plan"?" vpt-an":"")); }
+  if(typeof document!=="undefined") document.body.dataset.vpGeraet=VP.geraet;
+  return pwHuelle(kopf+(VP.geraet==="pc"?reg+band:""),`<div class="vp-rumpf">${inhalt}${pane}</div>${VP.ans==="tabelle"?"":reiter}${VP.ans==="tabelle"?`<div class="vpa-status vpw-status"><span class="vpa-sh">Tabelle · Tab / Enter wie in Excel · F7 wechselt die Ansicht</span>${vpAnsUm()}</div>`:status}${typeof vpkFenster==="function"?vpkFenster():""}`,"pw-vplan vpa vpo vpw"+(VP.ans!=="plan"?" vpt-an":"")); }
 /* Befehlssuche oben rechts wie in Office */
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="vpSuche"){ VP.such=e.target.value; vpTreffer(); } });
 function vpTreffer(){ const box=document.getElementById("vpTreffer"); if(!box||!VP.M) return; const q=String(VP.such||"").trim().toLowerCase(); if(!q){ box.innerHTML=""; box.hidden=true; return; }
@@ -909,7 +926,7 @@ document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target&&VP_FELD[e
 /* ---- Zeichnen auf dem Blatt (Stift, Text) ---- */
 function vpPunkt(ev){ const svg=document.querySelector("#vpBlatt svg"); if(!svg) return null; const m=svg.getScreenCTM(); if(!m) return null; const p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(m.inverse()); return [+p.x.toFixed(1),+p.y.toFixed(1)]; }
 const vpBlattKey=()=>{ const S=VP.S||[]; const b=S[Math.max(0,Math.min(+nav.b||0,S.length-1))]; return b?b.key:"deck"; };
-function vpNotiz(o){ if(!vpDarf()) return; const r={id:uid(),planId:vpNotizId(vpBlattKey()),gw:"strom",...o}; saveRec("planeintraege",r,true); render(); }
+function vpNotiz(o){ if(!vpDarfTyp(o&&o.typ)) return; const r={id:uid(),planId:vpNotizId(vpBlattKey()),gw:"strom",...o}; saveRec("planeintraege",r,true); render(); }
 let VP_ZUG=null;   /* Zeichnen: siehe vp-werkzeuge.js */
 let VP_TXT=null;
 function vpTextDlg(p){ VP_TXT=p; dialog("Text auf dem Blatt",`<div class="fg1">${tf("vpTx","Text","",{form:true,ph:"z. B. Leitung geändert 12/2026"})}</div>`,
