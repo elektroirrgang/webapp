@@ -225,7 +225,7 @@ function vpSymKatMenue(x,y,o){ const {akt,auto,wahl,mitAuto}=o;
 function vpSymMenue(x,y,id){ const k=VP.M&&VP.M.kreise.find(q=>q.id===id); if(!k) return;
   vpSymKatMenue(x,y,{akt:k.vp.sym||"",auto:k.symAuto,mitAuto:true,wahl:s=>{ VP.sel=id; vpSetzSk("sym",s); }}); }
 /* Katalog im Eigenschaftsbereich: Suche oben, Gruppen zum Ein- und Ausklappen; offen ist anfangs die Gruppe mit dem gewählten Symbol */
-function vpSymKatalog(o){ const akt=o.akt||"", btn=([s,t],sym)=>`<button type="button" ${o.attr(s)} aria-pressed="${o.an?o.an(s):akt===s}" title="${esc(t)}" data-such="${esc((t+" "+s).toLowerCase())}"><svg viewBox="-5 -1 10 10" aria-hidden="true">${VPG.verbraucher(0,0,sym||s)}</svg><span>${esc(t)}</span></button>`;
+function vpSymKatalog(o){ const akt=o.akt||"", btn=([s,t,,syn],sym)=>`<button type="button" ${o.attr(s)} aria-pressed="${o.an?o.an(s):akt===s}" title="${esc(t)}" data-such="${esc((t+" "+(syn||"")+" "+s).toLowerCase())}"><svg viewBox="-5 -1 10 10" aria-hidden="true">${VPG.verbraucher(0,0,sym||s)}</svg><span>${esc(t)}</span></button>`;
   const kopf=o.auto!==undefined?`<div class="vp-pik vps-oben">${btn(["","Automatisch"],o.auto||"sd")}${btn(["kein","Ohne Symbol"],"kein")}</div>`:"";
   const gr=VP_SYM_KAT.map(g=>{ const id="sym:"+g.id, hat=g.s.some(q=>q[0]===akt), auf=id in VP_SEK?VP_SEK[id]:hat;
     return `<details class="vps-grp" data-sek="${id}"${auf?" open":""}><summary>${icon("chev")}<span>${esc(g.t)}</span>${hat?`<i class="vps-pkt" title="Gewähltes Symbol"></i>`:""}<small>${g.s.length}</small></summary><div class="vp-pik">${g.s.map(q=>btn(q)).join("")}</div></details>`; }).join("");
