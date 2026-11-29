@@ -103,6 +103,17 @@ function vpnGlatt(P){ if(!P||!P.length) return ""; if(P.length<3) return `M${P.m
 const vpnNurSchieben=e=>VP.leertaste||(e.pointerType==="touch"&&VP.stiftDa);
 let VPN_RAD=null;
 let VPN_Z=null, VPN_M=null, VPN_LETZT=null, VPN_DOP=null;
+/* Stift/Textmarker: am Ende kurz stillhalten macht den Strich gerade (wie in iPad-Notizen).
+   Geschlossene Form → Rechteck. Danach kann man noch weiterziehen; nahe 0/45/90° rastet die Richtung ein. */
+function vpnWinkel(a,p){ const dx=p[0]-a[0], dy=p[1]-a[1], L=Math.hypot(dx,dy); if(L<.5) return p; const g=Math.atan2(dy,dx)*180/Math.PI, k=Math.round(g/45)*45;
+  if(Math.abs(g-k)>7) return [r1(p[0]),r1(p[1])]; const w=k*Math.PI/180; return [r1(a[0]+L*Math.cos(w)),r1(a[1]+L*Math.sin(w))]; }
+function vpnHalteUhr(z,p){ if(z.gerade) return; if(z.anker&&Math.hypot(p[0]-z.anker[0],p[1]-z.anker[1])<1) return; z.anker=p; clearTimeout(z.uhr);
+  z.uhr=setTimeout(()=>{ if(VPN_Z===z&&!z.gerade) vpnGerade(z); },500); }
+function vpnGerade(z){ const P=z.pts; if(P.length<3) return; let L=0; for(let i=1;i<P.length;i++) L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]); if(L<4) return;
+  const xs=P.map(q=>q[0]), ys=P.map(q=>q[1]), x=Math.min(...xs), y=Math.min(...ys), w=Math.max(...xs)-x, h=Math.max(...ys)-y, a=P[0], b=P[P.length-1];
+  if(z.w==="stift"&&w>=4&&h>=4&&Math.hypot(b[0]-a[0],b[1]-a[1])<Math.max(w,h)*.25){ z.gerade={art:"rechteck",x:r1(x),y:r1(y),w:r1(w),h:r1(h)}; z.el.setAttribute("d",`M${r1(x)} ${r1(y)}h${r1(w)}v${r1(h)}h${-r1(w)}Z`); }
+  else { z.gerade={art:"linie",a:[r1(a[0]),r1(a[1])],b:vpnWinkel(a,b)}; z.el.setAttribute("d",`M${z.gerade.a.join(" ")} L${z.gerade.b.join(" ")}`); }
+  z.el.style.transition="opacity .12s"; z.el.style.opacity=".55"; setTimeout(()=>{ if(z.el) z.el.style.opacity=""; },120); }
 const vpnSvgEl=()=>document.querySelector("#vpBlatt svg");
 const vpnNS=t=>document.createElementNS("http://www.w3.org/2000/svg",t);
 function vpnFang(p,start,shift,typ){ let [x,y]=typeof vpcFang==="function"?vpcFang(p,{ohneObj:shift}):[rS(p[0]),rS(p[1])]; if(shift&&start){ const dx=x-start[0], dy=y-start[1];
@@ -121,7 +132,7 @@ document.addEventListener("pointerdown",e=>{ if(nav.v!=="vplan") return; if(e.po
     let el; if(w==="stift"||w==="marker"){ el=vpnNS("path"); el.setAttribute("fill","none"); el.setAttribute("stroke",c); el.setAttribute("stroke-width",w==="marker"?3.4:d*(e.pointerType==="pen"&&e.pressure?.55+e.pressure:1)); if(w==="marker") el.setAttribute("stroke-opacity",".38"); el.setAttribute("stroke-linecap","round"); el.setAttribute("stroke-linejoin","round"); el.setAttribute("d",`M${p[0]} ${p[1]}`); }
     else if(w==="linie"||w==="pfeil"){ el=vpnNS("line"); el.setAttribute("stroke",c); el.setAttribute("stroke-width",d); el.setAttribute("stroke-linecap","round"); }
     else { el=vpnNS("path"); el.setAttribute("fill","none"); el.setAttribute("stroke",c); el.setAttribute("stroke-width",d); }
-    svg.appendChild(el); const s0=vpnFang(p); VPN_Z={w,el,start:s0,pts:[p],ende:s0,c,d,stift:e.pointerType==="pen",pr:e.pointerType==="pen"&&e.pressure?[e.pressure]:[]}; try{ e.target.setPointerCapture(e.pointerId); }catch(x){} return; }
+    svg.appendChild(el); const s0=vpnFang(p); VPN_Z={w,el,start:s0,pts:[p],ende:s0,c,d,stift:e.pointerType==="pen",pr:e.pointerType==="pen"&&e.pressure?[e.pressure]:[]}; if(w==="stift"||w==="marker") vpnHalteUhr(VPN_Z,p); try{ e.target.setPointerCapture(e.pointerId); }catch(x){} return; }
   /* Auswählen: Objekt anfassen, Größe ändern, Auswahlrechteck mit Umschalt */
   if(w!=="hand") return;
   /* Doppelklick selbst erkennen – der erste Klick baut das Blatt neu auf, ein echtes dblclick käme dann nicht an */
@@ -139,7 +150,8 @@ document.addEventListener("pointerdown",e=>{ if(nav.v!=="vplan") return; if(e.po
 },true);
 document.addEventListener("pointermove",e=>{ if(nav.v!=="vplan") return; if(VPN_RAD){ vpnRadiere(e); return; } const p=(VPN_Z||VPN_M)&&vpPunkt(e); if(!p) return;
   if(VPN_Z){ const z=VPN_Z;
-    if(z.w==="stift"||z.w==="marker"){ const l=z.pts[z.pts.length-1]; if(Math.hypot(p[0]-l[0],p[1]-l[1])<(z.stift?.3:.45)) return; z.pts.push(p); if(z.stift&&e.pressure) z.pr.push(e.pressure); z.el.setAttribute("d",vpnGlatt(z.pts)); return; }
+    if(z.w==="stift"||z.w==="marker"){ if(z.gerade){ if(z.gerade.art==="linie"){ z.gerade.b=vpnWinkel(z.gerade.a,p); z.el.setAttribute("d",`M${z.gerade.a.join(" ")} L${z.gerade.b.join(" ")}`); } return; }
+      vpnHalteUhr(z,p); const l=z.pts[z.pts.length-1]; if(Math.hypot(p[0]-l[0],p[1]-l[1])<(z.stift?.3:.45)) return; z.pts.push(p); if(z.stift&&e.pressure) z.pr.push(e.pressure); z.el.setAttribute("d",vpnGlatt(z.pts)); return; }
     const q=vpnFang(p,z.start,e.shiftKey,z.w); z.ende=q; const [x1,y1]=z.start, [x2,y2]=q;
     if(z.w==="linie"||z.w==="pfeil"){ z.el.setAttribute("x1",x1); z.el.setAttribute("y1",y1); z.el.setAttribute("x2",x2); z.el.setAttribute("y2",y2); }
     else { const b={x:Math.min(x1,x2),y:Math.min(y1,y2),w:Math.abs(x2-x1),h:Math.abs(y2-y1)}; z.el.setAttribute("d",z.w==="wolke"&&b.w>3&&b.h>3?vpnWolkePfad(b):`M${b.x} ${b.y}h${b.w}v${b.h}h${-b.w}Z`); } return; }
@@ -158,7 +170,10 @@ document.addEventListener("pointerup",e=>{ if(nav.v!=="vplan") return;
   /* zweiter Klick ohne Bewegung = Doppelklick */
   if(VPN_DOP){ const d=VPN_DOP; VPN_DOP=null; if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<5){ VPN_M=null; VP_ZIEH=null; VP.zog=Date.now(); setTimeout(()=>vpDoppel(d.ziel,d.p),0); return; } }
   if(VPN_Z){ const z=VPN_Z; VPN_Z=null; z.el.remove(); const [x1,y1]=z.start, [x2,y2]=z.ende, base={farbe:z.w==="marker"?(VP.stil.farbe==="rot"?"gelb":VP.stil.farbe):VP.stil.farbe,dicke:VP.stil.dicke};
-    if((z.w==="stift"||z.w==="marker")&&z.pts.length>1){ const o={typ:z.w==="stift"?"skizze":"marker",pts:z.pts,...base}; if(z.pr.length) o.pr=Math.round(z.pr.reduce((a,b)=>a+b,0)/z.pr.length*100)/100; vpnNeu(o); }
+    clearTimeout(z.uhr);
+    if(z.gerade){ const g=z.gerade; if(g.art==="rechteck") vpnNeu({typ:"rechteck",x:g.x,y:g.y,w:g.w,h:g.h,...base});
+      else if(Math.hypot(g.b[0]-g.a[0],g.b[1]-g.a[1])>=1) vpnNeu(z.w==="stift"?{typ:"linie",x1:g.a[0],y1:g.a[1],x2:g.b[0],y2:g.b[1],...base}:{typ:"marker",pts:[g.a,g.b],...base}); }
+    else if((z.w==="stift"||z.w==="marker")&&z.pts.length>1){ const o={typ:z.w==="stift"?"skizze":"marker",pts:z.pts,...base}; if(z.pr.length) o.pr=Math.round(z.pr.reduce((a,b)=>a+b,0)/z.pr.length*100)/100; vpnNeu(o); }
     else if((z.w==="linie"||z.w==="pfeil")&&Math.hypot(x2-x1,y2-y1)>=1) vpnNeu({typ:z.w,x1,y1,x2,y2,...base});
     else if((z.w==="rechteck"||z.w==="wolke")&&Math.abs(x2-x1)>=2&&Math.abs(y2-y1)>=2) vpnNeu({typ:z.w,x:Math.min(x1,x2),y:Math.min(y1,y2),w:Math.abs(x2-x1),h:Math.abs(y2-y1),...base});
     render(); return; }
