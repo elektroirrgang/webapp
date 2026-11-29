@@ -250,3 +250,17 @@ body.pw-offen #fab,body.pw-offen #navbar,body.pw-offen #topbar{visibility:hidden
 #vpaZoom{min-width:42px;text-align:right}
 @media (max-width:1000px){.vpo-gesp,.vpo-rk:not(.prim){display:none}.vpo-kopf{grid-template-columns:auto 1fr auto}.vpo-such{width:200px}}
 @media (max-width:700px){.vpo-such,.vpo-av{display:none}.vpo-mi span{display:none}.vpo-band{height:auto}.vpb-gt{display:none}.vpa-zr input{width:70px}.vpo .vpa-sh,.vpo .vpa-sf{display:none}.vpo-reg [role="tab"]{padding:0 9px;font-size:13px}.vpo-reg{overflow-x:auto;scrollbar-width:none}.vpo-reg .vpa-dd{position:fixed;left:8px;right:8px;top:90px}}
+
+/* ===== Pläne-Programm: Übersicht (29.11.2026) ===== */
+.pw-prog .pw-leib{flex-direction:column}
+.pwr-rumpf{flex:1;min-height:0;display:flex}
+.pwr{width:268px;flex:none;overflow:auto;padding:10px 10px 20px;background:var(--sc);border-right:1px solid var(--outline-v);display:flex;flex-direction:column;gap:2px}
+.pwr-t{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--on-sv);padding:14px 12px 6px}
+.pwr-t:first-child{padding-top:4px}
+.pwr-i{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--on-surface);font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
+.pwr-i .ic{width:19px;height:19px;flex:none}.pwr-i span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pwr-i small{font-size:12px;color:var(--on-sv)}
+.pwr-i:hover{background:var(--sc-high)}.pwr-i.an{background:var(--sec-c);color:var(--on-sec-c);font-weight:650}.pwr-i.an small{color:inherit}
+.pwr-haupt{background:var(--surface)}
+.pwr-h{font-size:22px;font-weight:750;margin:4px 4px 14px}
+.pw-prog .pn-k{cursor:pointer}
+@media (max-width:900px){.pwr-rumpf{flex-direction:column}.pwr{width:auto;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;border-right:0;border-bottom:1px solid var(--outline-v)}.pwr-t{display:none}.pwr-i{flex:none}}
