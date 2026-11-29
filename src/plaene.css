@@ -806,5 +806,15 @@ body.vgk-zieht #vpt tr[data-id] td{transition:background .1s}
 .vpet-vor td{padding:5px 6px;border-top:1px solid var(--outline-v,rgba(0,0,0,.08))}
 .vpet-e{display:inline-block;padding:2px 8px;border-radius:4px;background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:700}
 .vpet-hin{margin-top:10px!important}
-/* Statusleiste: Luft zum unteren Fensterrand */
-.vpw .vpw-status{height:38px;padding:0 12px calc(6px + var(--sab,0px)) 12px}
+/* Statusleiste: gleich viel Luft nach oben (Trennlinie) und unten (Fensterrand), Ansicht ganz rechts */
+.vpw .vpw-status{height:calc(40px + var(--sab,0px));padding:0 12px var(--sab,0px) 12px;align-items:center}
+.vpw-status .vpt-ans{margin:0 0 0 10px}
+/* Menüband: Beschriftung nicht abschneiden (Unterlängen wie g, p) */
+.vpw-band .vpb-g{height:74px;line-height:1.28}
+.vpw-band .vpb-g .vpb-t{padding-bottom:1px}
+.vpw-band .vpb-g:has(.vpb-dd){max-width:none}.vpw-band .vpb-g:has(.vpb-dd) .vpb-t{white-space:nowrap}
+.vpb-dd{display:inline-flex;vertical-align:-3px;margin-left:1px;opacity:.7}.vpb-dd .ic{width:13px!important;height:13px!important;transform:rotate(90deg)}
+/* Aktiver Register: unten nach außen gerundet in das Menüband hinein */
+.vpw .vpo-reg [role="tab"].an::before,.vpw .vpo-reg [role="tab"].an::after{content:"";display:block;position:absolute;bottom:0;width:10px;height:10px;left:auto;right:auto;border-radius:0;pointer-events:none}
+.vpw .vpo-reg [role="tab"].an::before{left:-10px;background:radial-gradient(circle at 0 0,transparent 9.5px,var(--surface) 10px)}
+.vpw .vpo-reg [role="tab"].an::after{right:-10px;background:radial-gradient(circle at 100% 0,transparent 9.5px,var(--surface) 10px)}
