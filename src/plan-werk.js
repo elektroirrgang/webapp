@@ -14,24 +14,34 @@ const pwVoll=()=>nav&&(nav.v==="pw"||nav.v==="plan"||nav.v==="vplan");
 /* ---- Pläne-Programm (Max 29.11.2026): Am PC öffnet ein Klick auf Verteiler-, Gebäude- oder Infrastrukturpläne ein eigenes Fenster.
    Darin liegt die Übersicht; jeder Plan öffnet im selben Fenster. Ist das Fenster schon offen, wird es nur nach vorn geholt und umgeschaltet.
    Adresse: …#programm=plaene&ziel=<JSON von nav> · Abgleich über BroadcastChannel „irrgang-plaene“ */
-const PW_PROG=/[#&]programm=plaene/.test(location.hash||"");
+/* Erkennung über den Fensternamen – die Adresse kann beim Anmelden verloren gehen (Max 29.11.2026) */
+const PW_PROG=/[#&]programm=plaene/.test(location.hash||"")||window.name==="irrgang-plaene";
+if(PW_PROG){ window.name="irrgang-plaene"; window.PW_PROG_AKTIV=true; }
 const PW_BC=typeof BroadcastChannel==="function"?new BroadcastChannel("irrgang-plaene"):null;
 const pwProgrammGewuenscht=()=>{ let an=true; try{ an=localStorage.getItem("irrgang_plaene_fenster")!=="0"; }catch(e){} return an&&matchMedia("(min-width:1100px) and (pointer:fine)").matches; };
 function pwProgrammAuf(ziel){ const url=location.pathname+location.search+"#programm=plaene&ziel="+encodeURIComponent(JSON.stringify(ziel));
   let w=null; try{ w=window.open("","irrgang-plaene",`popup=yes,width=${Math.min(screen.availWidth||1600,1680)},height=${Math.min(screen.availHeight||1000,1050)},left=40,top=30`); }catch(e){}
   if(!w){ toast("Das Pläne-Fenster wurde vom Browser blockiert – bitte Pop-ups für die App erlauben"); return false; }
-  let neu=true; try{ neu=!w.location||w.location.href==="about:blank"||!/programm=plaene/.test(w.location.hash); }catch(e){ neu=true; }
-  if(neu) w.location.href=url; else { PW_BC&&PW_BC.postMessage({ziel}); }
+  try{ localStorage.setItem("irrgang_plaene_ziel",JSON.stringify({ziel,at:Date.now()})); }catch(e){}
+  let laeuft=false; try{ laeuft=w.PW_PROG_AKTIV===true; }catch(e){ laeuft=false; }
+  if(laeuft){ PW_BC&&PW_BC.postMessage({ziel}); try{ w.VP_ZIEL_SETZEN&&w.VP_ZIEL_SETZEN(ziel); }catch(e){} } else w.location.href=url;
   try{ w.focus(); }catch(e){} return true; }
 /* Aus dem Programm etwas in der App öffnen (z. B. die Legende) */
 function pwInApp(ziel){ PW_BC&&PW_BC.postMessage({app:ziel}); try{ window.opener&&window.opener.focus(); }catch(e){} toast("In der App geöffnet"); }
 if(PW_BC) PW_BC.onmessage=e=>{ const d=e.data||{};
   if(PW_PROG&&d.ziel){ VP_ZIEL_SETZEN(d.ziel); }
   if(!PW_PROG&&d.app&&typeof go==="function"){ go(d.app); } };
+window.VP_ZIEL_SETZEN=VP_ZIEL_SETZEN;
+/* Ziel beim Start: aus der Adresse oder dem gespeicherten Ziel, sonst Verteilerpläne */
+let PW_START=null;
+function pwZielFallback(){ if(PW_START) return PW_START; let z={v:"pw",k:"vt"};
+  try{ const m=/[#&]ziel=([^&]+)/.exec(location.hash||""); if(m) z=JSON.parse(decodeURIComponent(m[1]));
+    else { const g=JSON.parse(localStorage.getItem("irrgang_plaene_ziel")||"null"); if(g&&g.ziel&&Date.now()-g.at<120000) z=g.ziel; } }catch(e){}
+  PW_START=z; return z; }
 function VP_ZIEL_SETZEN(z){ if(!z||!z.v) return; if(typeof VP!=="undefined"){ VP.sel=null; VP.selP=null; VP.werk="hand"; } go(z); }
 /* Start im Programmfenster: nach der Anmeldung das Ziel öffnen; andere Bereiche der App gibt es hier nicht */
 function pwProgStart(n){ if(!PW_PROG) return; if(typeof nav==="undefined"||nav.v==="login"||!DB.gebaeude){ if((n||0)<80) setTimeout(()=>pwProgStart((n||0)+1),300); return; }
-  let z={v:"pw",k:"vt"}; try{ const m=/[#&]ziel=([^&]+)/.exec(location.hash||""); if(m) z=JSON.parse(decodeURIComponent(m[1])); }catch(e){}
+  const z=pwZielFallback(); try{ localStorage.removeItem("irrgang_plaene_ziel"); }catch(e){}
   try{ history.replaceState(null,"",location.pathname+location.search+"#programm=plaene"); }catch(e){}
   VP_ZIEL_SETZEN(z); }
 if(PW_PROG){ setTimeout(()=>pwProgStart(),200); document.documentElement.classList.add("pw-programm"); }
