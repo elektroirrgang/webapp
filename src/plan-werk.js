@@ -50,7 +50,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   switch(a){
     case "pwAuf": go({v:"pw",k:b.dataset.v}); return;
     case "pwKunde": nav.kunde=b.dataset.id||""; render(); return;
-    case "pwZur": zurueck(); return;
+    case "pwZur": pwSchliessen(); return;
   } },true);
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="pwQ"){ PW_Q=e.target.value; const r=document.getElementById("pwRes"); if(r) r.innerHTML=pwListe(); } });
-addEventListener("keydown",e=>{ if(e.key==="Escape"&&!(typeof VP!=="undefined"&&VP.menu)&&pwVoll()&&$("#dlg").hidden&&$("#menu").hidden&&!document.activeElement?.matches?.("input,textarea")) zurueck(); });
+/* Im eigenen Planfenster schließt Zurück/Esc das Fenster */
+function pwSchliessen(){ if(nav.v==="vplan"&&typeof VP_FENSTER!=="undefined"&&VP_FENSTER){ window.close(); return; } zurueck(); }
+addEventListener("keydown",e=>{ if(e.key==="Escape"&&!(typeof VP!=="undefined"&&VP.menu)&&pwVoll()&&$("#dlg").hidden&&$("#menu").hidden&&!document.activeElement?.matches?.("input,textarea")) pwSchliessen(); });
