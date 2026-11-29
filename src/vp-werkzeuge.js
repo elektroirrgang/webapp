@@ -216,8 +216,23 @@ function vpZelle(id,feld){ vpZelleWeg(true); if(!vpDarf()) return; const k=VP.M&
   el.addEventListener("blur",()=>setTimeout(()=>{ if(VPZ&&VPZ.el===el) vpZelleWeg(true); },0));
   setTimeout(()=>{ el.focus(); el.select(); },0); }
 function vpSetzBez(id,wert){ if(!vpDarf()) return; const L=vtL(nav.g,nav.id); if(!L) return; const e=(L.eintraege||[]).find(x=>x.id===id); if(!e) return; e.bez=String(wert||"").trim(); vtSchreiben(L); render(); }
+const vpSymSvg=s=>`<svg class="ic" viewBox="-5 -1 10 10" aria-hidden="true" style="background:#fff;border-radius:4px">${VPG.verbraucher(0,0,s)}</svg>`;
+/* Katalog als Menü: erst die Gruppen, dann die Symbole der Gruppe; „Zurück“ führt wieder zu den Gruppen */
+function vpSymKatMenue(x,y,o){ const {akt,auto,wahl,mitAuto}=o;
+  const grp=g=>kontextMenu(x,y,[{t:"Zurück",ic:"back",fn:()=>vpSymKatMenue(x,y,o)},"-",...g.s.map(([s,t])=>({t,svg:vpSymSvg(s),an:akt===s,fn:()=>wahl(s)}))]);
+  kontextMenu(x,y,[...(mitAuto?[{t:"Automatisch",svg:vpSymSvg(auto),an:!akt,fn:()=>wahl("")},{t:"Ohne Symbol",ic:"close",an:akt==="kein",fn:()=>wahl("kein")},"-"]:[]),
+    ...VP_SYM_KAT.map(g=>({t:g.t,svg:vpSymSvg(g.s.some(q=>q[0]===akt)?akt:g.s[0][0]),an:g.s.some(q=>q[0]===akt),kurz:"›",fn:()=>grp(g)}))]); }
 function vpSymMenue(x,y,id){ const k=VP.M&&VP.M.kreise.find(q=>q.id===id); if(!k) return;
-  kontextMenu(x,y,VP_SYM.map(([s,t])=>({t,svg:`<svg class="ic" viewBox="-5 -1 10 10" aria-hidden="true" style="background:#fff;border-radius:4px">${VPG.verbraucher(0,0,s||k.symAuto)}</svg>`,an:(k.vp.sym||"")===s,fn:()=>{ VP.sel=id; vpSetzSk("sym",s); }}))); }
+  vpSymKatMenue(x,y,{akt:k.vp.sym||"",auto:k.symAuto,mitAuto:true,wahl:s=>{ VP.sel=id; vpSetzSk("sym",s); }}); }
+/* Katalog im Eigenschaftsbereich: Suche oben, Gruppen zum Ein- und Ausklappen; offen ist anfangs die Gruppe mit dem gewählten Symbol */
+function vpSymKatalog(o){ const akt=o.akt||"", btn=([s,t],sym)=>`<button type="button" ${o.attr(s)} aria-pressed="${o.an?o.an(s):akt===s}" title="${esc(t)}" data-such="${esc((t+" "+s).toLowerCase())}"><svg viewBox="-5 -1 10 10" aria-hidden="true">${VPG.verbraucher(0,0,sym||s)}</svg><span>${esc(t)}</span></button>`;
+  const kopf=o.auto!==undefined?`<div class="vp-pik vps-oben">${btn(["","Automatisch"],o.auto||"sd")}${btn(["kein","Ohne Symbol"],"kein")}</div>`:"";
+  const gr=VP_SYM_KAT.map(g=>{ const id="sym:"+g.id, hat=g.s.some(q=>q[0]===akt), auf=id in VP_SEK?VP_SEK[id]:hat;
+    return `<details class="vps-grp" data-sek="${id}"${auf?" open":""}><summary>${icon("chev")}<span>${esc(g.t)}</span>${hat?`<i class="vps-pkt" title="Gewähltes Symbol"></i>`:""}<small>${g.s.length}</small></summary><div class="vp-pik">${g.s.map(q=>btn(q)).join("")}</div></details>`; }).join("");
+  return `<div class="vps"><div class="vps-such">${icon("search")}<input type="search" class="vps-q" placeholder="Symbol suchen" autocomplete="off" aria-label="Symbol suchen"></div>${kopf}<div class="vps-gruppen">${gr}</div><div class="vp-pik vps-treffer" hidden></div><p class="vps-leer" hidden>Kein Symbol gefunden</p></div>`; }
+document.addEventListener("input",e=>{ const el=e.target; if(!el||!el.classList||!el.classList.contains("vps-q")) return; const w=el.closest(".vps"), q=el.value.trim().toLowerCase(), T=w.querySelector(".vps-treffer"), G=w.querySelector(".vps-gruppen"), O=w.querySelector(".vps-oben"), leer=w.querySelector(".vps-leer");
+  if(!q){ T.hidden=true; T.innerHTML=""; G.hidden=false; if(O) O.hidden=false; leer.hidden=true; return; }
+  const B=[...G.querySelectorAll("button[data-such]")].filter(b=>b.dataset.such.includes(q)); T.innerHTML=B.map(b=>b.outerHTML).join(""); T.hidden=!B.length; G.hidden=true; if(O) O.hidden=true; leer.hidden=!!B.length; });
 function vpDoppel(ziel,p){ vpnEdWeg(true); vpZelleWeg(true);
   if(ziel&&ziel.dataset.vpn){ const o=vpnGet(ziel.dataset.vpn); if(o&&o.typ==="text"&&vpDarf()) vpnTextEdit(o.id); return; }
   if(ziel&&ziel.dataset.vpz){ VP.sel=ziel.dataset.vpk; VP.msel.clear(); VP.nsel.clear(); const f=ziel.dataset.vpz, id=ziel.dataset.vpk; if(!document.querySelector(`#vpBlatt [data-vpk="${CSS.escape(id)}"].vpk-an`)){ render(); } setTimeout(()=>vpZelle(id,f),0); return; }
@@ -246,7 +261,7 @@ function vpWzPanel(M,B,darf){
       <div class="tf fl vpw-mf"><input data-vpm="laenge" inputmode="decimal" value="${esc(gleich(k=>k.m!=null?String(k.m).replace(".",","):""))}" placeholder="verschieden" autocomplete="off"><label>Länge in m für alle (wenn bekannt)</label></div>`;
     const anschl=`<div class="lbl">Phase</div><div class="chips vp-chips">${[["","Auto"],["L1","L1"],["L2","L2"],["L3","L3"]].map(([v,t])=>`<button type="button" class="chip" data-act="vpwMehr" data-f="ph" data-v="${v}" aria-pressed="${K.every(k=>(k.vp.ph||"")===v)}">${t}</button>`).join("")}</div>
       <div class="tf fl vpw-mf"><input data-vpm="leiste" value="${esc(gleich(k=>k.vp.leiste||""))}" placeholder="je RCD-Gruppe" autocomplete="off"><label>Klemmleiste für alle</label></div>`;
-    const sym=`<div class="vp-pik">${VP_SYM.map(([s,t])=>`<button type="button" data-act="vpwMehr" data-f="sym" data-v="${s}" aria-pressed="${K.every(k=>(k.vp.sym||"")===s)}" title="${esc(t)}"><svg viewBox="-5 -1 10 10" aria-hidden="true">${VPG.verbraucher(0,0,s||"sd")}</svg><span>${esc(t)}</span></button>`).join("")}</div>`;
+    const sym=vpSymKatalog({akt:"\u0000",auto:"sd",an:v=>K.every(k=>(k.vp.sym||"")===v),attr:v=>`data-act="vpwMehr" data-f="sym" data-v="${v}"`});
     return vpPKopf("pwVt",`${K.length} Abgänge <span>ausgewählt</span>`,K.map(k=>k.kz).join(", "),akt)+`<div class="vpa-pi">
       <p class="vpi-hinw info">${icon("info")}<span>Änderungen gelten für alle ${K.length} Abgänge. Umschalt+Klick nimmt Abgänge dazu oder heraus.</span></p>
       <fieldset class="vp-fs vpi-fs" ${dis}>${vpSek("m-leitung","Leitung",leitung)}${vpSek("m-anschluss","Anschluss",anschl)}${vpSek("m-symbol","Betriebsmittel-Symbol",sym,{zu:true})}</fieldset>
@@ -261,7 +276,7 @@ function vpWzPanel(M,B,darf){
     if(eins&&e.typ==="text") inhalt=vpSek("o-text","Text",`<div class="tf fl vpw-mf"><textarea data-vpo="text" rows="3">${esc(e.text||"")}</textarea><label>Text</label></div>
       <div class="lbl">Größe</div><div class="chips vp-chips">${VPN_GROESSE.map(([n,t,v])=>`<button type="button" class="chip" data-act="vpwObjGr" data-v="${v}" aria-pressed="${Math.abs((+e.gr||3.5)-v)<.05}">${t}</button>`).join("")}</div>
       <div class="chips vp-chips"><button type="button" class="chip" data-act="vpwObjFett" aria-pressed="${e.fett!==false}">Fett</button><button type="button" class="chip" data-act="vpwObjRahmen" aria-pressed="${!!e.rahmen}">Textfeld mit Rahmen</button></div>`)+inhalt;
-    if(eins&&e.typ==="symbol") inhalt=vpSek("o-sym","Betriebsmittel",`<div class="vp-pik">${VP_SYM.filter(x=>x[0]&&x[0]!=="kein").map(([s,t])=>`<button type="button" data-act="vpwObjSym" data-v="${s}" aria-pressed="${e.sym===s}" title="${esc(t)}"><svg viewBox="-5 -1 10 10" aria-hidden="true">${VPG.verbraucher(0,0,s)}</svg><span>${esc(t)}</span></button>`).join("")}</div>
+    if(eins&&e.typ==="symbol") inhalt=vpSek("o-sym","Betriebsmittel",`${vpSymKatalog({akt:e.sym,attr:v=>`data-act="vpwObjSym" data-v="${v}"`})}
       <div class="tf fl vpw-mf"><input data-vpo="text" value="${esc(e.text||"")}" placeholder="z. B. Küche" autocomplete="off"><label>Beschriftung</label></div>
       <div class="lbl">Größe</div><div class="chips vp-chips">${[["Klein",1],["Mittel",1.4],["Groß",2]].map(([t,v])=>`<button type="button" class="chip" data-act="vpwObjGr" data-v="${v}" aria-pressed="${Math.abs((+e.gr||1)-v)<.05}">${t}</button>`).join("")}</div>`)+inhalt;
     const akt=`<button type="button" class="vpo-q" data-act="vpwNselWeg" title="Auswahl aufheben" data-kurz="Esc">${icon("close")}</button>`;
@@ -307,7 +322,7 @@ document.addEventListener("contextmenu",e=>{ if(nav.v!=="vplan"||!e.target.close
     {t:"Ganzes Blatt",ic:"vpwFit",kurz:"0",fn:vpFit},darf?{t:"Neues Blatt",ic:"vpwBlattNeu",fn:()=>vpBlattNeuDlg()}:null,
     frei&&darf?{t:"Blatt umbenennen …",ic:"vpwBearb",fn:()=>vpBlattNeuDlg(B.fid)}:null,frei&&darf?{t:"Blatt löschen",ic:"vpwLoeschen",gefahr:true,fn:()=>vpBlattWeg(B.fid)}:null,"-",
     {t:"Drucken / PDF",ic:"druck",kurz:"Strg+P",fn:vpDrucken}].filter(Boolean)); },true);
-function vpSymWahl(x,y,fn){ kontextMenu(x,y,VP_SYM.filter(q=>q[0]&&q[0]!=="kein").map(([s,t])=>({t,an:VP.symWahl===s,svg:`<svg class="ic" viewBox="-5 -1 10 10" aria-hidden="true" style="background:#fff;border-radius:4px">${VPG.verbraucher(0,0,s)}</svg>`,fn:()=>{ VP.symWahl=s; vpnStilMerk(); fn(s); }}))); }
+function vpSymWahl(x,y,fn){ vpSymKatMenue(x,y,{akt:VP.symWahl,wahl:s=>{ VP.symWahl=s; vpnStilMerk(); fn(s); }}); }
 function vpTabMenue(x,y,i){ const S=VP.S||[], B=S[i]; if(!B) return; const darf=vpDarf(), frei=B.art==="frei", F=(VP.M&&VP.M.frei)||[], j=frei?F.findIndex(f=>f.id===B.fid):-1;
   kontextMenu(x,y,[{t:"Öffnen",ic:"vpbDeck",fn:()=>{ nav.b=i; render(); }},darf?{t:"Neues Blatt",ic:"vpwBlattNeu",fn:()=>vpBlattNeuDlg()}:null,
     frei&&darf?"-":null,frei&&darf?{t:"Umbenennen …",ic:"vpwBearb",kurz:"Doppelklick",fn:()=>vpBlattNeuDlg(B.fid)}:null,

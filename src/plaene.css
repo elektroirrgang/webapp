@@ -647,3 +647,23 @@ button.vpi-status{cursor:pointer}.vpi-status.warn{background:var(--wip-c);color:
 .vpb-art button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;border:0;border-radius:16px;background:var(--sc-low);color:var(--on-surface);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .vpb-art button svg{width:100%;height:auto;border-radius:6px}
 .vpb-art button:hover{background:var(--sc-high)}.vpb-art button[aria-pressed="true"]{background:var(--sec-c);color:var(--on-sec-c)}
+/* Betriebsmittel-Katalog im Eigenschaftsbereich */
+.vps{display:flex;flex-direction:column;gap:6px}
+.vps-such{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:18px;background:var(--sc-high,var(--sc-low));color:var(--on-surface-v,var(--on-surface))}
+.vps-such .ic{width:18px;height:18px;flex:none;opacity:.8}
+.vps-such input{flex:1;min-width:0;border:0;background:none;outline:0;font:inherit;font-size:13px;color:var(--on-surface)}
+.vps-such input::-webkit-search-cancel-button{cursor:pointer}
+.vps-oben{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.vps-oben button{flex-direction:row!important;justify-content:flex-start;gap:8px!important;padding:5px 8px!important;text-align:left!important}
+.vps-oben svg{width:24px!important;height:24px!important;flex:none}
+.vps-gruppen{display:flex;flex-direction:column;gap:2px}
+.vps-grp>summary{display:flex;align-items:center;gap:6px;min-height:34px;padding:0 8px 0 4px;border-radius:10px;cursor:pointer;list-style:none;font-size:13px;font-weight:600;color:var(--on-surface);user-select:none}
+.vps-grp>summary::-webkit-details-marker{display:none}
+.vps-grp>summary:hover{background:var(--sc-low)}
+.vps-grp>summary .ic{width:18px;height:18px;flex:none;transition:transform .15s;opacity:.75}
+.vps-grp[open]>summary .ic{transform:rotate(90deg)}
+.vps-grp>summary span{flex:1;min-width:0}
+.vps-grp>summary small{font-size:11px;font-weight:500;color:var(--on-surface-v,var(--on-surface));opacity:.8;min-width:18px;text-align:right}
+.vps-pkt{width:7px;height:7px;border-radius:50%;background:var(--primary);flex:none}
+.vps-grp>.vp-pik{padding:2px 0 8px}
+.vps-leer{margin:4px;font-size:12.5px;color:var(--on-surface-v,var(--on-surface))}
