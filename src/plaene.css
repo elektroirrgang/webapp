@@ -565,3 +565,30 @@ button.vpi-status{cursor:pointer}.vpi-status.warn{background:var(--wip-c);color:
 .vpw .vpo-treffer button{min-height:40px;border-radius:10px;font-size:14px;padding:0 12px;gap:12px}
 .vpw .vpo-treffer button:hover,.vpw .vpo-treffer button:first-child{background:var(--sec-c);color:var(--on-sec-c)}
 .vpw .vpo-treffer .vpa-di .ic{width:20px;height:20px}
+/* ===== Werkzeuge auf dem Blatt (Max 29.11.2026) ===== */
+.vp-buehne .vpn{cursor:move}
+.vp-buehne.zeichnen .vpn{cursor:inherit}
+.vpb-dot{position:absolute;left:50%;bottom:-5px;width:14px;height:4px;margin-left:-7px;border-radius:2px}
+/* Text direkt auf dem Blatt */
+.vpn-ed{position:absolute;z-index:6;min-height:1.4em;padding:2px 4px;border:0;border-radius:4px;background:rgba(255,255,255,.96);box-shadow:0 0 0 2px #1F6FEB,0 6px 18px rgba(0,0,0,.18);font-family:Arial,Helvetica,sans-serif;resize:none;overflow:hidden;outline:none;white-space:pre}
+/* Wert der Abgangstabelle direkt im Plan ändern */
+.vpz-box{position:absolute;z-index:6;display:flex;flex-direction:column;gap:6px;padding:10px 12px 8px;border-radius:14px;background:var(--sc-high);box-shadow:0 12px 32px rgba(0,0,0,.26),0 2px 6px rgba(0,0,0,.12);animation:menuAuf .14s cubic-bezier(.2,.8,.2,1)}
+.vpz-box label{font-size:12px;font-weight:650;color:var(--on-sv)}
+.vpz-box input{height:40px;padding:0 12px;border:0;border-radius:10px;background:var(--surface);color:var(--on-surface);font:inherit;font-size:15px;outline:none;box-shadow:inset 0 0 0 2px var(--primary)}
+.vpz-box small{font-size:11px;color:var(--on-sv)}
+/* Plus am Ende der Blattreiter */
+.vpw-plus{display:grid;place-items:center;flex:none;width:30px;height:30px;border:0;border-radius:15px;background:none;color:var(--on-sv);cursor:pointer}.vpw-plus:hover{background:var(--sc-high);color:var(--on-surface)}.vpw-plus .ic{width:19px;height:19px}
+/* Eigenschaften von Objekten */
+.vpw-farben{display:flex;gap:8px;padding:2px 0}
+.vpw-farben button{display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:50%;background:var(--sc-low);cursor:pointer}
+.vpw-farben button span{width:20px;height:20px;border-radius:50%}
+.vpw-farben button[aria-pressed="true"]{background:var(--sec-c)}
+.vpw-farben button[aria-pressed="true"] span{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--on-sec-c)}
+.vpw-aktionen{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.vpw-akt{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border:0;border-radius:12px;background:var(--sc-low);color:var(--on-surface);font:inherit;font-size:13px;cursor:pointer}
+.vpw-akt .ic{width:18px;height:18px}.vpw-akt:hover:not(:disabled){background:var(--sc-high)}
+.vpw-akt.weg{color:var(--err,#B3261E)}
+.vpw-panel .vpw-mf textarea{min-height:76px;padding:22px 12px 8px!important;font-size:14px!important;border-radius:10px!important;resize:vertical}
+.vpi-hinw.info{background:var(--sc-low);color:var(--on-surface)}.vpi-hinw.info .ic{color:var(--on-sv)}
+.vpw-panel .vp-pik{grid-template-columns:repeat(4,minmax(0,1fr))}.vpw-panel .vp-pik button span{max-width:100%;overflow-wrap:anywhere;hyphens:auto}
+.vpw-farben button span{box-shadow:inset 0 0 0 1px rgba(128,128,128,.45)}
