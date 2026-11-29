@@ -71,6 +71,30 @@ const VPG=(()=>{
       case "wr": return q(L(x-3,y+7.2,x+3,y+1.2,.3)+T(x-1.5,y+3.9,"=",{s:2,a:"middle"})+T(x+1.5,y+6.6,"~",{s:2,a:"middle"}));
       case "wb": return tx("EV"); case "wp": return tx("WP"); case "dl": return tx("DE"); case "knx": return tx("BUS"); case "it": return tx("IT");
       case "rl": return L(x,y,x,y+1.2)+C(x,cy,3)+T(x,cy+1,"M",{s:2.4,a:"middle",w:700});
+      /* Beleuchtung */
+      case "lband": return L(x,y,x,y+3)+L(x-3,y+3,x+3,y+3,.7)+L(x-3,y+1.8,x-3,y+4.2,.35)+L(x+3,y+1.8,x+3,y+4.2,.35);
+      case "nl": return L(x,y,x,y+1.2)+C(x,y+3.4,2.2)+L(x-1.55,y+1.85,x+1.55,y+4.95,.3)+L(x+1.55,y+1.85,x-1.55,y+4.95,.3)+`<circle cx="${x}" cy="${y+3.4}" r=".75" fill="${K}"/>`;
+      case "bm": return q(`<path d="M${x-2.2} ${cy+1.3} A2.2 2.2 0 0 1 ${x+2.2} ${cy+1.3} Z" fill="none" stroke="${K}" stroke-width=".3"/>`+L(x-2.3,cy-1.9,x-1.6,cy-1.2,.25)+L(x,cy-2.5,x,cy-1.6,.25)+L(x+2.3,cy-1.9,x+1.6,cy-1.2,.25));
+      /* Steckdosen */
+      case "sd2": return L(x,y,x,y+2.2)+L(x-.9,y+1.6,x+.9,y+.4,.3)+T(x+1.3,y+1.4,"2",{s:1.5})+L(x-2.7,y+2.2,x+2.7,y+2.2)+`<path d="M${x-2.5} ${y+4.7} A2.5 2.5 0 0 1 ${x+2.5} ${y+4.7}" fill="none" stroke="${K}" stroke-width=".35"/>`;
+      /* Küche */
+      case "bo": return q(R(x-2.1,cy-1.7,4.2,3.4,{w:.3})+L(x-2.1,cy-.8,x+2.1,cy-.8,.25)+L(x-1,cy+.6,x+1,cy+.6,.25));
+      case "da": return q(`<path d="M${x-2.4} ${cy+1.5} L${x-1} ${cy-.6} L${x-1} ${cy-2} L${x+1} ${cy-2} L${x+1} ${cy-.6} L${x+2.4} ${cy+1.5} Z" fill="none" stroke="${K}" stroke-width=".3"/>`);
+      case "mw": return tx("MW");
+      /* Wärme und Wasser */
+      case "hz": return q(`<path d="M${x-2.4} ${cy} L${x-1.8} ${cy-1.5} L${x-.6} ${cy+1.5} L${x+.6} ${cy-1.5} L${x+1.8} ${cy+1.5} L${x+2.4} ${cy}" fill="none" stroke="${K}" stroke-width=".3"/>`);
+      case "ww": return tx("WW"); case "fbh": return tx("FBH"); case "hzg": return tx("HZG"); case "kli": return tx("AC");
+      /* Energie */
+      case "bat": return q(L(x-2.4,cy-.7,x+2.4,cy-.7,.35)+L(x-1.3,cy+.7,x+1.3,cy+.7,.9)+T(x+2.3,cy-1.3,"+",{s:1.4,a:"middle"}));
+      case "uv": return tx("UV");
+      /* Antriebe */
+      case "pu": return L(x,y,x,y+1.2)+C(x,cy,3)+`<path d="M${x-2.6} ${cy+1.5} L${x} ${cy-3} L${x+2.6} ${cy+1.5}" fill="none" stroke="${K}" stroke-width=".3"/>`;
+      case "lu": return L(x,y,x,y+1.2)+C(x,cy,3)+`<ellipse cx="${x}" cy="${cy}" rx="2.1" ry=".75" fill="none" stroke="${K}" stroke-width=".3" transform="rotate(35 ${x} ${cy})"/><ellipse cx="${x}" cy="${cy}" rx="2.1" ry=".75" fill="none" stroke="${K}" stroke-width=".3" transform="rotate(-55 ${x} ${cy})"/>`;
+      case "tor": return tx("TOR");
+      /* Kommunikation und Sicherheit */
+      case "kl": return L(x,y,x,y+2.2)+L(x-2.6,y+2.2,x+2.6,y+2.2)+`<path d="M${x-2.4} ${y+2.2} A2.4 2.4 0 0 0 ${x+2.4} ${y+2.2}" fill="none" stroke="${K}" stroke-width=".35"/>`;
+      case "sat": return q(L(x,cy+2.2,x,cy-.4,.3)+L(x,cy-.2,x-1.9,cy-2.2,.3)+L(x,cy-.2,x+1.9,cy-2.2,.3));
+      case "rm": return tx("RM"); case "ema": return tx("EMA");
       case "kein": return "";
     } return q(""); }
 
@@ -99,7 +123,9 @@ const VPG=(()=>{
     s+=E(xr+w/2,74,w/2+2.9,2)+L(xr+w+2.9,74,xr+w+7.7,74,.25)+L(xr+w+7.7,74,xr+w+7.7,62.3,.25);
     return s+geraetText(xr-3.5,52,[g.kz,g.in&&`${g.in} A`,g.idn&&`${g.idn} mA`,g.typ&&`Typ ${g.typ}`]); }
   function kreis(k,xc,blatt,tap,o){ let s=""; const ph=k.p3?["L1","L2","L3"]:[k.ph], n=ph.length, wEnde=xc+(n+1)*5;
-    const hl=o.sel===k.id||(o.msel&&o.msel.has(k.id))?`<rect x="${xc-7}" y="98" width="${wEnde-xc+14}" height="152" rx="1" fill="#FFD54F" fill-opacity=".55" stroke="#E0A800" stroke-width=".35" style="mix-blend-mode:multiply" pointer-events="none"/>`:"";
+    /* Markierung deckt den ganzen Abgang ab: vom Abgriff an der Schiene bis unter die Bezeichnung, inklusive Gerätetexte links */
+    const bY=Math.min(...ph.map(p=>tap[p]),tap.N)-2.5, bX=xc-14, bW=(k.p3?40:30)-2, bH=250.5-bY;
+    const hl=o.sel===k.id||(o.msel&&o.msel.has(k.id))?`<rect x="${bX}" y="${bY}" width="${bW}" height="${bH}" rx="1" fill="#FFD54F" fill-opacity=".55" stroke="#E0A800" stroke-width=".35" style="mix-blend-mode:multiply" pointer-events="none"/>`:"";
     const U=k.ueber;
     ph.forEach((p,i)=>{ const x=xc+i*5; s+=LP(x,tap[p],x,112,p)+dot(x,tap[p])+kontakt(x,112,"ls",18)+pin(x,111.4,String(1+2*i))+pin(x,132.4,String(2+2*i));
       POS[`${k.kz}:${1+2*i}`]=POS[`${k.kz}:${2+2*i}`]=rf(blatt,xc,121);
@@ -114,13 +140,13 @@ const VPG=(()=>{
     POS[k.kz]=rf(blatt,xc,121);
     if(k.intern){ const S=k.intern; s+=ph.map((p,i)=>`<path d="M${xc+i*5-1} ${YKL-12} L${xc+i*5+1} ${YKL-12} L${xc+i*5} ${YKL-9.8} Z" fill="${K}"/>`).join("")+T(xc+1.4,YKL-14,`zur Steuerung ${S.leiste} /${POS["st:"+S.id]||""}`,{s:1.6,r:-90,a:"end"});
       s+=tabWert(xc+2.5,{nr:k.abg,sym:"knx",t1:k.t1,t2:k.t2||"Steuerung "+(S.name||"")});
-      s+=hl; if(o.hits){ const xm=xc+2.5; s+=`<rect data-vpk="${X(k.id)}" x="${xc-7}" y="98" width="${wEnde-xc+14}" height="152" fill="#000" fill-opacity="0" style="cursor:pointer"/>`+`<rect data-vpk="${X(k.id)}" data-vpz="bez" x="${xc-6}" y="${YT+43}" width="${xm+1.1-(xc-6)}" height="17" fill="#000" fill-opacity="0" style="cursor:text"/>`; } return s; }
+      s+=hl; if(o.hits){ const xm=xc+2.5; s+=`<rect data-vpk="${X(k.id)}" x="${bX}" y="${bY}" width="${bW}" height="${bH}" fill="#000" fill-opacity="0" style="cursor:pointer"/>`+`<rect data-vpk="${X(k.id)}" data-vpz="bez" x="${xc-6}" y="${YT+43}" width="${xm+1.1-(xc-6)}" height="17" fill="#000" fill-opacity="0" style="cursor:text"/>`; } return s; }
     const xn=xc+n*5, xp=xn+5, tapN=tap.N;
     s+=LP(xn,tapN,xn,YKL-.8,"N")+dot(xn,tapN)+LP(xp,YPE,xp,YKL-.8,"PE")+dot(xp,YPE);
     [...k.kl.map(String),"N","PE"].forEach((t,i)=>{ const x=xc+i*5; s+=klemme(x,YKL)+T(x-.7,YKL-2,t,{s:1.6,r:-90}); });
     s+=T(xc+(n+1)*2.5,YKL+4.4,k.leiste,{s:1.8,a:"middle"});
     s+=tabWert(xc+(n+1)*2.5,{w:k.w,typ:k.typ,qs:k.qsTxt,len:k.m!=null?`${String(k.m).replace(".",",")} m`:"",du:k.du,nr:k.abg,sym:k.sym,t1:k.t1,t2:k.t2});
-    s+=hl; if(o.hits){ s+=`<rect data-vpk="${X(k.id)}" x="${xc-7}" y="98" width="${wEnde-xc+14}" height="152" fill="#000" fill-opacity="0" style="cursor:pointer"/>`;
+    s+=hl; if(o.hits){ s+=`<rect data-vpk="${X(k.id)}" x="${bX}" y="${bY}" width="${bW}" height="${bH}" fill="#000" fill-opacity="0" style="cursor:pointer"/>`;
       /* Zellen der Abgangstabelle: Doppelklick ändert den Wert direkt im Plan */
       const xm=xc+(n+1)*2.5, x0=xc-6, wz=wEnde-xc+12, z=(f,y,h,x=x0,w=wz)=>`<rect data-vpk="${X(k.id)}" data-vpz="${f}" x="${x}" y="${y}" width="${w}" height="${h}" fill="#000" fill-opacity="0" style="cursor:text"/>`;
       s+=z("w",YT,5)+z("kab",YT+5,10)+z("laenge",YT+20,5)+z("abg",YT+25,5)+z("sym",YT+35,8)+z("bez",YT+43,17,x0,xm+1.1-x0)+z("t2",YT+43,17,xm+1.1,x0+wz-(xm+1.1)); }
@@ -383,13 +409,29 @@ const VPG=(()=>{
 })();
 
 /* ---- Modell aus dem Verteiler ---- */
-const VP_SYM=[["","automatisch"],["lampe","Licht"],["sd","Steckdose"],["sd3","Drehstrom-/CEE-Dose"],["herd","Herd"],["wm","Waschmaschine"],["tr","Trockner"],["gs","Geschirrspüler"],["ks","Kühlen"],["dl","Durchlauferhitzer"],["wb","Wallbox"],["wp","Wärmepumpe"],["wr","PV-Wechselrichter"],["rl","Motor / Rollladen"],["knx","Bus / Steuerung"],["it","Netzwerk / IT"],["kein","ohne"]];
+/* Betriebsmittel-Katalog: nach Gruppen, im Eigenschaftsbereich einklappbar, im Rechtsklickmenü als Untermenü */
+const VP_SYM_KAT=[
+  {id:"licht",t:"Beleuchtung",s:[["lampe","Leuchte"],["lband","Langfeldleuchte"],["nl","Sicherheitsleuchte"],["bm","Bewegungsmelder"]]},
+  {id:"dose",t:"Steckdosen",s:[["sd","Steckdose"],["sd2","Doppelsteckdose"],["sd3","Drehstrom-/CEE-Dose"]]},
+  {id:"kueche",t:"Küche",s:[["herd","Herd / Kochfeld"],["bo","Backofen"],["mw","Mikrowelle"],["da","Dunstabzug"],["ks","Kühlen / Gefrieren"],["gs","Geschirrspüler"]]},
+  {id:"wasch",t:"Waschen",s:[["wm","Waschmaschine"],["tr","Trockner"]]},
+  {id:"waerme",t:"Wärme und Wasser",s:[["dl","Durchlauferhitzer"],["ww","Warmwasserspeicher"],["hz","Elektroheizung"],["fbh","Fußbodenheizung"],["hzg","Heizungsanlage"],["wp","Wärmepumpe"],["kli","Klimagerät"]]},
+  {id:"energie",t:"Energie und Verteilung",s:[["wr","PV-Wechselrichter"],["bat","Batteriespeicher"],["wb","Wallbox"],["uv","Unterverteilung"]]},
+  {id:"antrieb",t:"Antriebe",s:[["rl","Motor / Rollladen"],["pu","Pumpe"],["lu","Lüfter"],["tor","Torantrieb"]]},
+  {id:"komm",t:"Kommunikation und Sicherheit",s:[["knx","Bus / Steuerung"],["it","Netzwerk / IT"],["kl","Klingel / Sprechanlage"],["sat","Antenne / SAT"],["rm","Rauchmelder"],["ema","Alarmanlage"]]}];
+const VP_SYM=[["","automatisch"],...VP_SYM_KAT.flatMap(g=>g.s),["kein","ohne"]];
 const VP_KAB=["NYM-J 3×1,5","NYM-J 3×2,5","NYM-J 5×1,5","NYM-J 5×2,5","NYM-J 5×4","NYM-J 5×6","NYM-J 5×10","NYY-J 3×2,5","NYY-J 5×2,5"];
 function vpSymAuto(bez,p3){ const b=String(bez||"").toLowerCase();
   if(/wallbox|lades|ladepunkt|e-auto/.test(b)) return "wb"; if(/wärmepumpe|\bwp\b/.test(b)) return "wp"; if(/\bpv\b|photovolt|wechselrichter/.test(b)) return "wr";
-  if(/herd|koch|backofen|ofen/.test(b)) return "herd"; if(/trockner/.test(b)) return "tr"; if(/wasch/.test(b)) return "wm"; if(/spül|geschirr/.test(b)) return "gs";
-  if(/kühl|gefrier/.test(b)) return "ks"; if(/durchlauf|\bdlh\b|boiler/.test(b)) return "dl"; if(/roll|jalou|markise|motor|tor\b/.test(b)) return "rl";
+  if(/batterie|akku|stromspeicher|hausspeicher/.test(b)) return "bat"; if(/unterverteil|\buv\b|unterv\./.test(b)) return "uv";
+  if(/backofen|\bofen\b|dampfgar/.test(b)) return "bo"; if(/mikrowelle/.test(b)) return "mw"; if(/dunst|abzugshaube/.test(b)) return "da";
+  if(/herd|koch/.test(b)) return "herd"; if(/trockner/.test(b)) return "tr"; if(/wasch/.test(b)) return "wm"; if(/spül|geschirr/.test(b)) return "gs";
+  if(/kühl|gefrier/.test(b)) return "ks"; if(/klima/.test(b)) return "kli"; if(/durchlauf|\bdlh\b/.test(b)) return "dl"; if(/boiler|warmwasser|speicher/.test(b)) return "ww";
+  if(/pumpe/.test(b)) return "pu"; if(/fußboden|fussboden|\bfbh\b/.test(b)) return "fbh"; if(/therme|heizungsanlage|brenner|kessel/.test(b)) return "hzg"; if(/heizung|heizkörper|infrarot|heizlüfter/.test(b)) return "hz";
+  if(/lüft|ventilator|abluft/.test(b)) return "lu"; if(/garagentor|torantrieb|\btor\b/.test(b)) return "tor"; if(/roll|jalou|markise|motor/.test(b)) return "rl";
+  if(/klingel|sprechanlage|türstation|türkommunikation/.test(b)) return "kl"; if(/\bsat\b|antenne|multischalter/.test(b)) return "sat"; if(/rauchmelder|brandmeld/.test(b)) return "rm"; if(/alarm|\bema\b|einbruch/.test(b)) return "ema";
   if(/knx|bus|steuer|netzteil|spannungsvers/.test(b)) return "knx"; if(/netzwerk|router|switch|\bit\b|server|telefon/.test(b)) return "it";
+  if(/bewegungsmeld|präsenz/.test(b)) return "bm"; if(/notleucht|sicherheitsbeleucht|notbeleucht/.test(b)) return "nl"; if(/langfeld|leuchtstoff|lichtband/.test(b)) return "lband";
   if(/licht|leucht|lampe|beleucht|spot/.test(b)) return "lampe"; if(/cee|drehstrom|kraftstrom|starkstrom/.test(b)||(p3&&/steckd|dose/.test(b))) return "sd3"; if(/steckd|sd\b|dose/.test(b)) return "sd"; return p3?"":"sd"; }
 function vpKabel(t){ const m=String(t||"").match(/^(.*?)\s*(\d+)\s*[×xX*]\s*(\d+(?:[.,]\d+)?)/); if(!m) return null; return {typ:m[1].trim()||"",n:+m[2],qs:m[3].replace(".",","),A:+m[3].replace(",",".")}; }
 const vpKz=kz=>{ kz=String(kz||"").replace(/\s+/g,"").trim(); return !kz?"":/^[-=+]/.test(kz)?kz:/^[A-Z]/i.test(kz)?"-"+kz:"-F"+kz; };
@@ -646,7 +688,7 @@ function vpPanel(M,B,darf){ const vor=typeof vpWzPanel==="function"?vpWzPanel(M,
     const anschluss=`${k.p3?"":`<div class="lbl">Phase</div>${seg("vpPh",k.vp.ph||"",[["",`Auto ${k.phAuto}`],["L1","L1"],["L2","L2"],["L3","L3"]])}`}
       ${tf("vpLeiste","Klemmleiste",k.vp.leiste||"",{form:true,ph:k.leisteAuto})}
       <div class="vpi-wert"><span>Klemmen ${esc(k.leiste)}</span><b>${esc(kl.join(" · "))}</b></div>${k.reserve?`<div class="vpi-wert"><span>Reserveadern</span><b>${k.reserve}</b></div>`:""}`;
-    const sym=`<div class="vp-pik">${VP_SYM.map(([s,t])=>`<button type="button" data-act="vpSym" data-v="${s}" aria-pressed="${(k.vp.sym||"")===s}" title="${esc(t)}"><svg viewBox="-5 -1 10 10" aria-hidden="true">${VPG.verbraucher(0,0,s||k.symAuto)}</svg><span>${esc(t)}</span></button>`).join("")}</div>`;
+    const sym=vpSymKatalog({akt:k.vp.sym||"",auto:k.symAuto,attr:v=>`data-act="vpSym" data-v="${v}"`});
     const symT=(VP_SYM.find(x=>x[0]===(k.vp.sym||""))||[])[1]||"";
     return vpPKopf("pwVt",`${esc(k.kz)} <span>${esc(k.bez||"Stromkreis")}</span>`,`Abgang ${i+1} von ${n}`,akt)+`<div class="vpa-pi">
       <div class="vpi-chips"><span>${esc(k.schutz||"ohne Absicherung")}</span><span>${k.p3?"3-polig":"1-polig"}</span>${k.rcdKz?`<span>hinter ${esc(k.rcdKz)}</span>`:""}${k.rcbo?"<span>FI/LS</span>":""}${k.funk?`<span>${esc(k.funk.join(" "))}</span>`:""}</div>
