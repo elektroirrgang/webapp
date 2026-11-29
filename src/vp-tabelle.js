@@ -59,7 +59,7 @@ function vptView(M,darf){ const L=vtL(nav.g,nav.id), E=(L&&L.eintraege)||[], dis
   return `<div class="vpt" id="vpt"><div class="vpt-kopf"><span class="vpt-titel"><b>${n} Abgang${n===1?"":"e"}</b><small>${M.gruppen.filter(g=>g.rcd).length} RCD · ${M.kreise.filter(k=>k.p3).length} dreipolig</small></span>
       ${offen?`<button type="button" class="vpt-offen" data-act="vpPruefAuf" title="Prüfbericht öffnen">${icon("warn")}<span>${offen} mit Warnung</span></button>`:`<span class="vpt-ok">Keine Warnungen</span>`}<span class="vpo-rsp"></span>
       <span class="vpt-tipp" tabindex="0" title="Tab / Enter: nächste Zelle · Strg+D: Wert von oben · Alt+↑/↓: Zeile verschieben · Strg+Enter: neue Zeile · Esc: Eingabe verwerfen">${icon("info")}<span>Tastatur</span></span>
-      ${darf?`<button type="button" class="vpt-plus" data-act="vptNeu">${icon("add")}<span>Abgang</span></button>`:""}</div>
+      ${darf?`<button type="button" class="vpt-plus" data-act="vptNeu">${icon("add")}<span>Abgang</span></button>`:""}${VP.ans==="tabelle"&&!VP.panel?`<button type="button" class="vpt-pz" data-act="vpPanelTog" title="Eigenschaften einblenden" data-kurz="F4">${icon("vpPanel")}</button>`:""}</div>
     <div class="vpt-wrap" id="vptWrap"><table class="vpt-t"><thead>${kopf}</thead><tbody>${gruppen}${leer}</tbody></table>
     ${darf?`<button type="button" class="vpt-neu" data-act="vptNeu">${icon("add")}<span>Abgang hinzufügen</span></button>`:""}</div></div>`; }
 
