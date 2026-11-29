@@ -309,6 +309,7 @@ function pnSvg(){ const p=pnVon(PN.id), svg=PN.el&&PN.el.querySelector(".pn-svg"
     if(e.typ==="sym") return `<g data-e="${esc(e.id)}" class="pn-e${sel?" sel":""}">${neu?mark:""}<g transform="translate(${e.x} ${e.y}) scale(${S})">${pnSymForm(e.sym,c)}</g>${typeof ipSymLabel==="function"&&!bau?ipSymLabel(p,e,S,fs,c):""}${e.h&&(bau||sel)?`<text x="${e.x+S*.62}" y="${e.y+S*.2}" font-size="${fs*.9}" font-weight="700" fill="${c}" paint-order="stroke" stroke="#fff" stroke-width="${fs*.25}">${e.h==="decke"?"D":e.h}</text>`:""}${sel?`<circle cx="${e.x}" cy="${e.y}" r="${S*.8}" fill="none" stroke="#1d1d1f" stroke-width="${sw*1.5}" stroke-dasharray="${sw*3} ${sw*2}"/>`:""}</g>`;
     if(e.typ==="leitung"||e.typ==="skizze"){ const P=e.pts||[]; if(P.length<2) return ""; const L=pnM(p,pnLaenge(P)), m=P[Math.floor(P.length/2)];
       return `<g data-e="${esc(e.id)}" class="pn-e${sel?" sel":""}"><polyline points="${P.map(q=>q.join(",")).join(" ")}" fill="none" stroke="${c}" stroke-width="${sw*(e.typ==="leitung"?2.2:2.6)}" stroke-linecap="round" stroke-linejoin="round" ${e.typ==="leitung"?`stroke-dasharray="${sw*6} ${sw*3}"`:""} opacity="${sel?1:.9}"/>${neu?`<polyline points="${P.map(q=>q.join(",")).join(" ")}" fill="none" stroke="#F0A000" stroke-width="${sw*7}" opacity=".28" stroke-linecap="round"/>`:""}${e.typ==="leitung"&&L?`<text x="${m[0]}" y="${m[1]-S*.4}" text-anchor="middle" font-size="${fs*.9}" font-weight="700" fill="${c}" paint-order="stroke" stroke="#fff" stroke-width="${fs*.25}">${pnMText(L)}</text>`:""}</g>`; }
+    if((e.typ==="wand"||e.typ==="oeff")&&typeof ipWandSvg==="function") return "";
     if(e.typ==="wand"){ const P=e.pts||[]; if(P.length<2) return ""; const L=pnM(p,pnLaenge(P)), m=P[Math.floor(P.length/2)], d=pnMpp(p)?Math.max(sw*3,.12/pnMpp(p)):sw*5;
       return `<g data-e="${esc(e.id)}" class="pn-e${sel?" sel":""}"><polyline points="${P.map(q=>q.join(",")).join(" ")}" fill="none" stroke="${sel?"#D7262E":"#1d1d1f"}" stroke-width="${d}" stroke-linecap="square" stroke-linejoin="miter"/>${!bau&&L?`<text x="${m[0]}" y="${m[1]-d}" text-anchor="middle" font-size="${fs*.85}" font-weight="700" fill="#5b5e63" paint-order="stroke" stroke="#fff" stroke-width="${fs*.25}">${pnMText(L)}</text>`:""}</g>`; }
     if(e.typ==="text") return `<g data-e="${esc(e.id)}" class="pn-e${sel?" sel":""}">${mark}<text x="${e.x}" y="${e.y}" font-size="${fs*1.3}" font-weight="700" fill="${c}" paint-order="stroke" stroke="#fff" stroke-width="${fs*.35}">${esc(e.text||"")}</text></g>`;
@@ -317,7 +318,7 @@ function pnSvg(){ const p=pnVon(PN.id), svg=PN.el&&PN.el.querySelector(".pn-svg"
   const mass=PN.mass&&PN.mass.length?PN.mass.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="${sw*4}" fill="#D7262E"/>`).join(""):"";
   const tl=(PN.werk==="raum"||!bau)?(p.trenn||[]).map(([a,b])=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#D7262E" stroke-width="${sw*2}" stroke-dasharray="${sw*4} ${sw*3}" stroke-linecap="round"/>`).join("")
     +(PN.trenn&&PN.trenn.length?PN.trenn.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="${sw*4}" fill="#D7262E"/>`).join(""):""):"";
-  svg.innerHTML=`<g class="pn-rr">${raeume}${tl}</g><g>${ein}</g><g>${offen}${mass}</g>`; }
+  svg.innerHTML=`<g class="pn-rr">${raeume}${tl}</g>${typeof ipWandSvg==="function"?ipWandSvg(p,E,sw,fs,bau):""}<g>${ein}</g><g>${offen}${mass}</g>${typeof ipVorSvg==="function"?ipVorSvg():""}`; }
 
 /* ---- Gesten: ein Finger/Maus = Werkzeug, zwei Finger = verschieben und zoomen, Mausrad = zoomen ---- */
 function pnGesten(el){ const P=new Map(); let start=null, pinch=null, strich=null;
@@ -344,6 +345,7 @@ async function pnTipp(pt,ev){ const p=pnVon(PN.id); if(!p) return;
   if(PN.mass){ PN.mass.push(pt); pnSvg(); if(PN.mass.length===2) pnMassDlg(); return; }
   if(PN.trenn){ PN.trenn.push([+pt[0].toFixed(1),+pt[1].toFixed(1)]); if(PN.trenn.length<2){ pnSvg(); render(); return; }
     p.trenn=[...(p.trenn||[]),PN.trenn]; PN.trenn=null; saveRec("plaene",p); render(); toast("Trennlinie gesetzt – jetzt den Raum antippen"); return; }
+  if(typeof ipTipp==="function"&&ipTipp(p,pt,ev)) return;
   if(PN.werk==="hand"){ const h=document.elementFromPoint(ev.clientX,ev.clientY), t=h&&h.closest&&h.closest("[data-e]"), ip=typeof ipAn==="function"&&ipAn();
     if(t){ PN.sel=t.dataset.e; PN.raumSel=null; pnSvg(); if(ip){ IP.aend=false; render(); } else pnEDlg(t.dataset.e); return; }
     const r=pnRaumVon(p,pt); PN.sel=null; if(r){ PN.raumSel=r.id; pnSvg(); if(ip){ IP.aend=false; render(); } else pnRaumDlg(r.id); } else { PN.raumSel=null; pnSvg(); if(ip) render(); } return; }
@@ -418,7 +420,7 @@ document.addEventListener("click",async e=>{ const b=e.target.closest&&e.target.
     case "pnZoom": pnZoomUm(+b.dataset.v||1); return;
     case "pnFit": pnEinpassen(); pnTransform(); return;
     case "pnPtsWeg": PN.pts=null; render(); return;
-    case "pnPtsOk": if(PN.werk==="raum"&&PN.pts&&PN.pts.length>2){ pnRaumNeu(PN.pts); return; } if((PN.werk==="leitung"||PN.werk==="wand")&&PN.pts&&PN.pts.length>1){ pnEintrag(PN.werk==="wand"?{typ:"wand",pts:PN.pts,gw:"wand"}:{typ:"leitung",pts:PN.pts,gw:PN.gw}); render(); return; } PN.pts=null; render(); return;
+    case "pnPtsOk": if(typeof ipFertig==="function"&&typeof ipAn==="function"&&ipAn()&&(PN.werk==="leitung"||PN.werk==="wand")){ ipFertig(); return; } if(PN.werk==="raum"&&PN.pts&&PN.pts.length>2){ pnRaumNeu(PN.pts); return; } if((PN.werk==="leitung"||PN.werk==="wand")&&PN.pts&&PN.pts.length>1){ pnEintrag(PN.werk==="wand"?{typ:"wand",pts:PN.pts,d:PN.wd||.175,gw:"wand"}:{typ:"leitung",pts:PN.pts,gw:PN.gw}); render(); return; } PN.pts=null; render(); return;
     case "pnUndo": { let x=null; while(PN_UNDO.length&&!x){ const r=DB.planeintraege.get(PN_UNDO.pop()); if(r&&!r.deleted&&pnDarfE(r)) x=r; } if(!x){ toast("Nichts zum Rückgängigmachen"); return; } x.deleted=true; saveRec("planeintraege",x); pnSvg(); render(); toast("Rückgängig gemacht"); return; }
     case "pnMenue": pnMenue(); return;
     case "pnMassStart": closeOverlays(); PN.mass=[]; PN.werk="hand"; render(); return;
@@ -442,7 +444,7 @@ document.addEventListener("click",async e=>{ const b=e.target.closest&&e.target.
     case "pnEAuf": { const x=DB.planeintraege.get(id); if(!x) return; PN.sel=id; if(x.x!=null){ const w=document.getElementById("pnWrap").getBoundingClientRect(); PN.z=Math.max(PN.z,1.2*w.width/(p.W||1000)*3); PN.tx=w.width/2-x.x*PN.z; PN.ty=w.height/2-x.y*PN.z; pnTransform(); } pnSvg(); pnEDlg(id); return; }
     case "pnEZu": { const x=DB.planeintraege.get(PN.sel||""); const F=formVals(); if(x&&x.typ==="text"&&F.pnEt!==undefined&&pnDarfE(x)&&F.pnEt!==x.text){ x.text=F.pnEt; saveRec("planeintraege",x); } PN.sel=null; closeOverlays(); pnSvg(); return; }
     case "pnEHoehe": { const x=DB.planeintraege.get(id); if(!x||!pnDarfE(x)) return; x.h=b.dataset.v===""?null:b.dataset.v==="decke"?"decke":+b.dataset.v; saveRec("planeintraege",x); b.parentElement.querySelectorAll("button").forEach(y=>y.setAttribute("aria-pressed",String(y===b))); pnSvg(); return; }
-    case "pnEWeg": { const x=DB.planeintraege.get(id); if(!x||!pnDarfE(x)) return; x.deleted=true; saveRec("planeintraege",x); PN.sel=null; closeOverlays(); render(); toast("Eintrag gelöscht"); return; }
+    case "pnEWeg": { const x=DB.planeintraege.get(id); if(!x||!pnDarfE(x)) return; x.deleted=true; saveRec("planeintraege",x); if(x.typ==="wand") live("planeintraege").filter(o=>o.typ==="oeff"&&o.wid===x.id).forEach(o=>{ o.deleted=true; saveRec("planeintraege",o); }); PN.sel=null; closeOverlays(); render(); toast("Eintrag gelöscht"); return; }
     case "pnUebernehmen": { const x=DB.planeintraege.get(id); if(!x||!ME.admin) return; x.erledigt={name:ME.name||"",mail:ME.mail||"",at:Date.now()}; saveRec("planeintraege",x); PN.sel=null; closeOverlays(); render(); toast("Übernommen"); return; }
     case "pnTextOk": { const t=String(formVals().pnTx||"").trim(); if(!t){ toast("Bitte einen Text eingeben"); return; } closeOverlays(); pnEintrag({typ:"text",x:+PN.textPt[0].toFixed(1),y:+PN.textPt[1].toFixed(1),text:t.slice(0,200),gw:PN.gw}); return; }
     case "pnZeigen": PN.zeigen=!PN.zeigen; b.setAttribute("aria-checked",String(PN.zeigen)); b.querySelector(".schalter")?.classList.toggle("an",PN.zeigen); PN.el?.classList.toggle("ohne",!PN.zeigen); return;
