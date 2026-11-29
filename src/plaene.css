@@ -806,3 +806,5 @@ body.vgk-zieht #vpt tr[data-id] td{transition:background .1s}
 .vpet-vor td{padding:5px 6px;border-top:1px solid var(--outline-v,rgba(0,0,0,.08))}
 .vpet-e{display:inline-block;padding:2px 8px;border-radius:4px;background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:700}
 .vpet-hin{margin-top:10px!important}
+/* Statusleiste: Luft zum unteren Fensterrand */
+.vpw .vpw-status{height:38px;padding:0 12px calc(6px + var(--sab,0px)) 12px}
