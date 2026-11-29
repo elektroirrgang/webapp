@@ -466,7 +466,7 @@ function vpLeitungWahl(k,o={}){ const kb=vpKabel(k.kabRoh), typ=kb&&kb.typ||"NYM
       return `<button type="button" class="chip${q===em?" empf":""}${zuKlein?" klein":""}" data-act="${akt}" ${f} data-v="${esc(w)}" aria-pressed="${!!kb&&kb.n===a&&kb.qs===q}" title="${zuKlein?`zu klein für ${esc(k.schutz)}`:q===em?"empfohlen":""}">${q}</button>`; }).join("")}</div>
     <p class="vpi-klein">Empfohlen für ${esc(k.schutz||"die Absicherung")}: ${em} mm² · Richtwert Verlegeart C, 30 °C, ohne Häufung</p>`; }
 /* Leiter wie in hagercad: N und PE an- oder abwählen, dazu die Anschlussart an der Klemmleiste */
-const VP_ANS=[["","Alles auf Klemme"],["pe","PE direkt"],["npe","N und PE direkt"],["direkt","Direkt, ohne Klemme"]];
+const VP_ANS=[["","Alles auf Klemme"],["pe","PE direkt"],["npe","N und PE direkt"],["l","L direkt (am Aktor)"],["direkt","Direkt, ohne Klemme"]];
 const vpLeiterTxt=k=>(k.funk||[]).join(" ")+(k.ans?` · ${(VP_ANS.find(a=>a[0]===k.ans)||[])[1]||""}`:"");
 function vpLeiterWahl(k){ const hatN=k.funk.includes("N"), hatPE=k.funk.includes("PE"), ch=(f,v,t,an)=>`<button type="button" class="chip" data-act="vpLeiter" data-f="${f}" data-v="${v}" aria-pressed="${an}">${t}</button>`;
   return `<div class="lbl">Außenleiter</div><p class="vpi-klein vpi-ab">${k.p3?"L1, L2, L3 – aus der Absicherung (3-polig)":"L – aus der Absicherung (1-polig)"}</p>
