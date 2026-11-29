@@ -537,20 +537,18 @@ button.vpi-status{cursor:pointer}.vpi-status.warn{background:var(--wip-c);color:
   --on-surface:#E9E9EB;--on-sv:#A2A4AA;--sec-c:#3B3D43;--on-sec-c:#F4F4F5;--pc:#3B3D43;--on-pc:#F4F4F5;--primary:#E3343E;--on-primary:#FFFFFF;--wip-c:#26272A;--on-wip-c:#E9E9EB;--vpw-b:#111214;--vpw-warn:#F2B84B}
 .vpw{--vpw-warn:#B26A00}
 .vpi-status.warn>.ic:first-child,.vpi-hinw .ic{color:var(--vpw-warn)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .vpw .vpo-reg [role="tab"].an{background:var(--surface)}:root:not([data-theme="light"]) .vpw .vpo-reg [role="tab"].datei{color:#FF6B73}}
-:root[data-theme="dark"] .vpw .vpo-reg [role="tab"].datei{color:#FF6B73}
 .vpw .vpw-band{background:var(--surface)}
 
 
 /* M3 wie in der App (Max 29.11.2026): Auswahl = gefüllte Tonfläche ohne Strich; Register wie die App-Tabs; Blattreiter als Pillen */
 .vpw .vpb-g.an,.vpw .vpb-k.an,.vpw .vpk-b.an{background:var(--sec-c);color:var(--on-sec-c);box-shadow:none}
 .vpw .vpk-b,.vpw .vpb-k,.vpw .vpb-g{transition:background .15s}
-.vpw .vpo-reg [role="tab"]{height:40px;padding:0 14px;border-radius:0;background:none!important;color:var(--on-sv);font-weight:600;font-size:14px}
-.vpw .vpo-reg [role="tab"]:hover{color:var(--on-surface)}
-.vpw .vpo-reg [role="tab"].an{color:var(--primary);font-weight:650}
-.vpw .vpo-reg [role="tab"].an::after{left:12px;right:12px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--primary)}
-.vpw .vpo-reg [role="tab"].datei{color:var(--primary)}
-.vpw .vpo-reg [role="tab"].datei:hover{background:var(--sc-high)!important;border-radius:8px}
+.vpw .vpo-reg [role="tab"]{height:34px;padding:0 14px;border-radius:10px 10px 0 0;background:none;color:var(--on-surface);font-weight:500;font-size:14px}
+.vpw .vpo-reg [role="tab"]:hover{background:var(--sc-high)}
+/* gewähltes Register: Ausbuchtung in der Farbe des Menübands, ohne Strich (Max 29.11.2026) */
+.vpw .vpo-reg [role="tab"].an{background:var(--surface);color:var(--on-surface);font-weight:650}
+.vpw .vpo-reg [role="tab"].an::after{display:none}
+.vpw .vpo-reg [role="tab"].datei,.vpw .vpo-reg [role="tab"].datei.auf{color:var(--on-surface);font-weight:500}
 .vpw-reiter{height:40px;padding:0 8px;gap:4px}
 .vpw-reiter .vpa-tabs{align-items:center;gap:4px}
 .vpw-reiter .vpa-tabs button{height:30px;padding:0 12px;border-radius:15px;background:none;box-shadow:none;color:var(--on-sv);font-weight:500}
