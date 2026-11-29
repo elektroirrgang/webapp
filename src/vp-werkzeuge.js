@@ -407,7 +407,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 /* ---- Tastatur: Werkzeuge, Objekte, Kopieren und Einfügen ---- */
 /* Esc bei offenem Menü oder Dialog schließt nur diesen – nicht auch noch die Auswahl oder den Plan */
 addEventListener("keydown",e=>{ if(e.key==="Escape"&&nav.v==="vplan") VP.escZu=!$("#menu").hidden||!$("#dlg").hidden; },true);
-addEventListener("keydown",e=>{ if(nav.v!=="vplan"||!$("#dlg").hidden||!$("#menu").hidden) return; const feld=document.activeElement?.matches?.("input,textarea,select"); if(feld) return;
+addEventListener("keydown",e=>{ if(nav.v!=="vplan"||!$("#dlg").hidden||!$("#menu").hidden) return; const feld=document.activeElement?.matches?.("input,textarea,select"); if(feld||document.activeElement?.closest?.("#vpt")) return;
   const k=e.key, strg=e.ctrlKey||e.metaKey; const halt=()=>{ e.preventDefault(); e.stopImmediatePropagation(); };
   if(strg&&!e.shiftKey){ const kk=k.toLowerCase();
     if(kk==="c"){ if(VP.nsel.size){ halt(); vpnKopieren(false); return; } if(VP.sel&&!VP.msel.size){ halt(); vpAbgKopieren(); return; } }
@@ -430,23 +430,32 @@ addEventListener("keydown",e=>{ if(nav.v!=="vplan"||!$("#dlg").hidden||!$("#menu
 const VP_QS=["1,5","2,5","4","6","10","16","25"];
 const VP_IZ={"1,5":[19.5,17.5],"2,5":[27,24],"4":[36,32],"6":[46,41],"10":[63,57],"16":[85,76],"25":[112,101]};
 const VP_KTYP=["NYM-J","NYY-J","H07RN-F","NHXMH-J"];
-const vpAdern=k=>k.p3?5:3;
+const vpAdern=k=>k.funk?k.funk.length:(k.p3?5:3);
 const vpIz=(qs,p3)=>{ const z=VP_IZ[String(qs).replace(".",",")]; return z?z[p3?1:0]:0; };
 function vpQsEmpf(k){ if(!k.In) return "1,5"; return VP_QS.find(q=>vpIz(q,k.p3)>=k.In)||"25"; }
 /* Vorschläge: gleicher Typ wie bisher, Adern passend zur Polzahl, ab dem empfohlenen Querschnitt */
 function vpKabListe(k,n=4){ const kb=vpKabel(k.kabRoh), typ=kb&&kb.typ||"NYM-J", a=vpAdern(k), i=VP_QS.indexOf(vpQsEmpf(k)); return VP_QS.slice(Math.max(0,i),Math.max(0,i)+n).map(q=>`${typ} ${a}×${q}`); }
 function vpLeitungHinweis(k){ const kb=vpKabel(k.kabRoh); if(!kb) return "";
   const soll=vpAdern(k), H=[];
-  if(kb.n<(k.p3?4:3)) H.push(["warn",k.p3?`3-polig braucht 5 Adern (L1, L2, L3, N, PE) – ohne N mindestens 4.`:`1-polig braucht 3 Adern (L, N, PE).`]);
+  if(kb.n<soll) H.push(["warn",`${k.funk.join(", ")} brauchen ${soll} Adern – die Leitung hat nur ${kb.n}.`]);
   else if(kb.n>soll) H.push(["info",`${kb.n-soll} Ader${kb.n-soll===1?"":"n"} bleibt als Reserve („?“ im Klemmenplan).`]);
   const iz=vpIz(kb.qs,k.p3); if(iz&&k.In&&iz<k.In) H.push(["warn",`${kb.qs} mm² ist für ${k.schutz} zu klein (Iz ≈ ${String(iz).replace(".",",")} A) – mindestens ${vpQsEmpf(k)} mm².`]);
   return H.map(([t,x])=>`<p class="vpi-hinw${t==="info"?" info":""}">${icon(t==="info"?"info":"warn")}<span>${esc(x)}</span></p>`).join(""); }
 /* Auswahl im Eigenschaftenbereich: Typ, dann Querschnitt – Adern ergeben sich aus der Polzahl */
 function vpLeitungWahl(k,o={}){ const kb=vpKabel(k.kabRoh), typ=kb&&kb.typ||"NYM-J", a=vpAdern(k), em=vpQsEmpf(k), akt=o.akt||"vpKabW", f=o.f?`data-f="${o.f}"`:"";
   return `<div class="lbl">Typ</div><div class="chips vp-chips">${VP_KTYP.map(t=>`<button type="button" class="chip" data-act="${o.f?"vpwMehrTyp":"vpKabTyp"}" data-v="${t}" aria-pressed="${!!kb&&typ===t}">${t}</button>`).join("")}</div>
-    <div class="lbl">Querschnitt · ${a} Adern (${k.p3?"L1 L2 L3 N PE":"L N PE"})</div><div class="chips vp-chips">${VP_QS.map(q=>{ const w=`${typ} ${a}×${q}`, zuKlein=k.In&&vpIz(q,k.p3)<k.In;
+    <div class="lbl">Querschnitt · ${a} Adern (${esc((k.funk||[]).join(" "))})</div><div class="chips vp-chips">${VP_QS.map(q=>{ const w=`${typ} ${a}×${q}`, zuKlein=k.In&&vpIz(q,k.p3)<k.In;
       return `<button type="button" class="chip${q===em?" empf":""}${zuKlein?" klein":""}" data-act="${akt}" ${f} data-v="${esc(w)}" aria-pressed="${!!kb&&kb.n===a&&kb.qs===q}" title="${zuKlein?`zu klein für ${esc(k.schutz)}`:q===em?"empfohlen":""}">${q}</button>`; }).join("")}</div>
     <p class="vpi-klein">Empfohlen für ${esc(k.schutz||"die Absicherung")}: ${em} mm² · Richtwert Verlegeart C, 30 °C, ohne Häufung</p>`; }
+/* Leiter wie in hagercad: N und PE an- oder abwählen, dazu die Anschlussart an der Klemmleiste */
+const VP_ANS=[["","Alles auf Klemme"],["pe","PE direkt"],["npe","N und PE direkt"],["direkt","Direkt, ohne Klemme"]];
+const vpLeiterTxt=k=>(k.funk||[]).join(" ")+(k.ans?` · ${(VP_ANS.find(a=>a[0]===k.ans)||[])[1]||""}`:"");
+function vpLeiterWahl(k){ const hatN=k.funk.includes("N"), hatPE=k.funk.includes("PE"), ch=(f,v,t,an)=>`<button type="button" class="chip" data-act="vpLeiter" data-f="${f}" data-v="${v}" aria-pressed="${an}">${t}</button>`;
+  return `<div class="lbl">Außenleiter</div><p class="vpi-klein vpi-ab">${k.p3?"L1, L2, L3 – aus der Absicherung (3-polig)":"L – aus der Absicherung (1-polig)"}</p>
+    <div class="lbl">Neutralleiter</div><div class="chips vp-chips">${ch("n","1","mit N",hatN)}${ch("n","0","ohne N",!hatN)}</div>
+    <div class="lbl">Schutzleiter</div><div class="chips vp-chips">${ch("pe","","mit PE",hatPE)}${ch("pe","0","ohne PE",!hatPE)}</div>
+    <div class="lbl">Anschluss</div><div class="chips vp-chips">${VP_ANS.map(([v,t])=>ch("ans",v,t,(k.ans||"")===v)).join("")}</div>
+    <p class="vpi-klein">${vpAdern(k)} Adern: ${esc(k.funk.join(", "))}${k.ans?` · ${k.ans==="direkt"?"ohne Klemme":k.ans==="pe"?"PE ohne Klemme":"N und PE ohne Klemme"} angeschlossen`:""}</p>`; }
 /* Absicherung: Charakteristik, Nennstrom, Polzahl */
 const VP_IN=[6,10,13,16,20,25,32,40,50,63];
 function vpAbsWahl(k){ const c=String(k.c||"B").toUpperCase();

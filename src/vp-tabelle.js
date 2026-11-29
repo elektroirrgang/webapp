@@ -1,0 +1,145 @@
+/* ===== Verteilerplan · Tabellenansicht (Max 29.11.2026, nach dem Vorbild hagercad) =====
+   Alle Abgänge als Tabelle: eine Zeile je Abgang, gruppiert nach RCD. Getippt wird direkt in der Zelle,
+   Tab/Enter springen weiter, Strg+D übernimmt den Wert von oben, Alt+↑/↓ schiebt die Zeile, Zeilen lassen sich am Griff ziehen.
+   Ansicht: nur Zeichnung, nur Tabelle oder beides nebeneinander (VP.ans, gemerkt pro Gerät). */
+const VPT={zeilen:new Set(),anker:null,fokus:null,ziel:null,scroll:0,zieh:null};
+VP.ans=(()=>{ try{ return localStorage.getItem("irrgang_vp_ans")||"plan"; }catch(e){ return "plan"; } })();
+function vptAnsSetz(a){ VP.ans=a; try{ localStorage.setItem("irrgang_vp_ans",a); }catch(e){} render(); if(a!=="tabelle") setTimeout(()=>typeof vpFit==="function"&&vpFit(),30); }
+IC.vptTab=IC.vptTab||"M3 3h18a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm1 2v3h16V5H4zm0 5v4h4v-4H4zm6 0v4h10v-4H10zm-6 6v3h4v-3H4zm6 0v3h10v-3H10z";
+IC.vptBeide=IC.vptBeide||"M3 3h18a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm1 2v14h7V5H4zm9 0v14h7V5h-7zM5 7h5v2H5V7zm0 4h5v2H5v-2zm0 4h5v2H5v-2z";
+IC.vptPlan=IC.vptPlan||"M3 3h18a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm1 2v14h16V5H4zm3 2h2v5l-2 3h-.5L8 12V7zm5 0h2v4h3v2h-3v4h-2V7z";
+IC.vptGriff=IC.vptGriff||"M9 5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm9 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zM9 12a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm9 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zM9 19a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm9 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z";
+IC.vpArtAll=IC.vpArtAll||"M5 3h2v18H5zm6 0h2v18h-2zm6 0h2v18h-2z";
+IC.vpArtEin=IC.vpArtEin||"M11 3h2v18h-2zM7.2 10.6l9-3.6.75 1.85-9 3.6zm0 4l9-3.6.75 1.85-9 3.6z";
+const VP_ANS_OPT=[["plan","Zeichnung","vptPlan"],["tabelle","Tabelle","vptTab"],["beides","Beides","vptBeide"]];
+/* Spalten: f = Feld, q = Quelle (lg Legende, sk Stromkreis), typ: text | menu | sym | ro */
+const VPT_SP=[
+  {f:"kz",t:"BMK",w:74,q:"lg",ph:k=>k.kz},
+  {f:"schutz",t:"Absicherung",w:104,q:"lg",ph:()=>"B16"},
+  {f:"pole",t:"Pole",w:52,q:"lg",im:"numeric",tip:"1 oder 3"},
+  {f:"leiter",t:"Leiter",w:118,typ:"menu",tip:"N, PE und Anschlussart"},
+  {f:"bez",t:"Bezeichnung",w:210,q:"lg",ph:()=>"z. B. Steckdosen Küche"},
+  {f:"t2",t:"Ort",w:150,q:"sk",ph:k=>k.t2Auto||""},
+  {f:"sym",t:"Verbraucher",w:170,typ:"sym"},
+  {f:"leitung",t:"Leitung",w:150,q:"sk",ph:k=>`NYM-J ${vpAdern(k)}×${vpQsEmpf(k)}`,tip:"Kurz: „3x1,5“ wird zu NYM-J 3×1,5"},
+  {f:"laenge",t:"Länge",w:72,q:"sk",im:"decimal",ph:()=>"m"},
+  {f:"w",t:"Kabel-BMK",w:86,q:"sk",ph:k=>k.wAuto},
+  {f:"leiste",t:"Leiste",w:68,q:"sk",ph:k=>k.leisteAuto},
+  {f:"klemmen",t:"Klemmen",w:120,typ:"ro"},
+  {f:"du",t:"ΔU",w:58,typ:"ro"}];
+const vptEin=VPT_SP.filter(c=>!c.typ||c.typ!=="ro");
+function vptWert(k,e,c){ if(c.f==="kz") return (e&&e.kz)||""; if(c.f==="schutz") return (e&&e.schutz)||""; if(c.f==="pole") return String((e&&+e.pole)||1); if(c.f==="bez") return (e&&e.bez)||"";
+  if(c.f==="t2") return k.vp.t2||""; if(c.f==="leitung") return k.kabRoh||""; if(c.f==="laenge") return k.m!=null?String(k.m).replace(".",","):"";
+  if(c.f==="w") return k.vp.w||""; if(c.f==="leiste") return k.vp.leiste||"";
+  if(c.f==="klemmen") return k.intern?"Steuerung":[...(k.kl||[]).filter(Boolean),...k.funk.filter(f=>!f.startsWith("L"))].join(" · ");
+  if(c.f==="du") return k.du?String(k.du).replace(".",",")+" %":""; return ""; }
+/* Hinweise je Zeile: fehlende Leitung, zu wenig Adern, Querschnitt zu klein */
+function vptHinweise(k){ if(k.intern) return []; const H=[], kb=vpKabel(k.kabRoh);
+  if(!kb) H.push("Leitung fehlt");
+  else { if(kb.n<vpAdern(k)) H.push(`${k.funk.join(" ")} brauchen ${vpAdern(k)} Adern, Leitung hat ${kb.n}`); const iz=vpIz(kb.qs,k.p3); if(iz&&k.In&&iz<k.In) H.push(`${kb.qs} mm² zu klein für ${k.schutz} (Iz ≈ ${String(iz).replace(".",",")} A)`); }
+  return H; }
+function vptView(M,darf){ const L=vtL(nav.g,nav.id), E=(L&&L.eintraege)||[], dis=darf?"":"disabled";
+  let pos=0; const kopf=`<tr><th class="vpt-nrk" scope="col">#</th>${VPT_SP.map(c=>`<th scope="col" style="width:${c.w}px"${c.tip?` title="${esc(c.tip)}"`:""}>${esc(c.t)}</th>`).join("")}<th class="vpt-hk" scope="col"></th></tr>`;
+  const zeile=k=>{ pos++; const e=E.find(x=>x.id===k.id), H=vptHinweise(k), gew=VPT.zeilen.has(k.id)||VP.sel===k.id;
+    const zellen=VPT_SP.map(c=>{ const key=`${k.id}|${c.f}`;
+      if(c.typ==="ro") return `<td class="vpt-ro">${esc(vptWert(k,e,c))}</td>`;
+      if(c.typ==="menu") return `<td><button type="button" class="vpt-mb" data-vtz="${esc(key)}" data-act="vptLeiter" data-id="${esc(k.id)}" ${dis} title="N, PE und Anschluss wählen">${esc(k.funk.join(" "))}${k.ans?`<small>${esc((VP_ANS.find(a=>a[0]===k.ans)||[])[1]||"")}</small>`:""}</button></td>`;
+      if(c.typ==="sym") return `<td><button type="button" class="vpt-mb vpt-sym" data-vtz="${esc(key)}" data-act="vptSym" data-id="${esc(k.id)}" ${dis} title="Betriebsmittel wählen"><svg viewBox="-5 -1 10 10" aria-hidden="true">${VPG.verbraucher(0,0,k.sym||"kein")}</svg><span>${esc(k.vp.sym?((VP_SYM.find(x=>x[0]===k.vp.sym)||[])[1]||""):"Auto: "+((VP_SYM.find(x=>x[0]===k.symAuto)||[])[1]||"ohne"))}</span></button></td>`;
+      const ph=c.ph?c.ph(k):""; return `<td><input class="vpt-in" data-vtz="${esc(key)}" value="${esc(vptWert(k,e,c))}"${ph?` placeholder="${esc(ph)}"`:""}${c.im?` inputmode="${c.im}"`:""} autocomplete="off" spellcheck="false" ${dis} aria-label="${esc(c.t)} ${esc(k.kz)}"></td>`; }).join("");
+    return `<tr data-id="${esc(k.id)}" class="${gew?"gew":""}${k.intern?" intern":""}"><th class="vpt-nr" scope="row"><button type="button" class="vpt-griff" data-act="vptZeile" data-id="${esc(k.id)}" title="Zeile wählen · ziehen zum Umsortieren · Rechtsklick für mehr">${icon("vptGriff")}<span>${pos}</span></button></th>${zellen}
+      <td class="vpt-h">${H.length?`<span class="vpt-warn" title="${esc(H.join(" · "))}">${icon("warn")}</span>`:""}</td></tr>`; };
+  const gruppen=M.gruppen.map(g=>{ const r=g.rcd, t=r?[r.kz,r.in&&`${r.in} A`,r.idn&&`${r.idn} mA`,r.typ&&`Typ ${r.typ}`].filter(Boolean).join(" · "):"ohne RCD";
+    return `<tr class="vpt-gk"><td colspan="${VPT_SP.length+2}"><span class="vpt-gi">${icon("pwVt")}</span><b>${r?"RCD":""}</b> ${esc(t)}${r&&r.bez?` <small>${esc(r.bez)}</small>`:""}<small class="vpt-gn">${g.kreise.length} Abgang${g.kreise.length===1?"":"e"} · Leiste ${esc(g.leisteAuto||"")}</small></td></tr>${g.kreise.map(zeile).join("")}`; }).join("");
+  const leer=!M.kreise.length?`<tr><td colspan="${VPT_SP.length+2}" class="vpt-leer">Noch keine Abgänge – unten einen anlegen.</td></tr>`:"";
+  const n=M.kreise.length, offen=M.kreise.filter(k=>vptHinweise(k).length).length;
+  return `<div class="vpt" id="vpt"><div class="vpt-kopf"><b>${n} Abgang${n===1?"":"e"}</b>${offen?`<span class="vpt-offen">${icon("warn")}${offen} mit Hinweis</span>`:`<span class="vpt-ok">Alle mit Leitung</span>`}<span class="vpo-rsp"></span>
+      <span class="vpt-tipp">Tab/Enter weiter · Strg+D wie oben · Alt+↑↓ verschieben · Strg+Enter neue Zeile</span></div>
+    <div class="vpt-wrap" id="vptWrap"><table class="vpt-t"><thead>${kopf}</thead><tbody>${gruppen}${leer}</tbody></table>
+    ${darf?`<button type="button" class="vpt-neu" data-act="vptNeu">${icon("add")}<span>Abgang hinzufügen</span></button>`:""}</div></div>`; }
+
+/* ---- Speichern ---- */
+function vptSetz(id,f,v,mitRender=true){ if(!vpDarf()) return; v=String(v??"").trim();
+  if(["kz","schutz","pole","bez"].includes(f)){ const L=vtL(nav.g,nav.id); if(!L) return; const e=(L.eintraege||[]).find(x=>x.id===id); if(!e) return;
+    if(f==="pole"){ const n=parseInt(v,10); if(![1,2,3,4].includes(n)){ toast("Pole: 1 oder 3"); if(mitRender) vptRender(); return; } e.pole=n; }
+    else e[f]=v;
+    vtSchreiben(L); }
+  else { const g=vtGeb(nav.g), s=g&&g.stromkreise.find(x=>x.id===id); if(!s) return;
+    if(f==="leitung"){ const m=v.match(/^(\d+)\s*[x×*]\s*(\d+(?:[.,]\d+)?)$/i); if(m) v=`NYM-J ${m[1]}×${m[2].replace(".",",")}`; else v=v.replace(/(\d)\s*[x*]\s*(\d)/i,"$1×$2"); if(v) s.leitung=v; else delete s.leitung; }
+    else if(f==="laenge"){ const n=parseFloat(v.replace(",",".")); if(n>=0) s.laenge=n; else delete s.laenge; }
+    else { s.vp=s.vp||{}; if(v) s.vp[f]=v; else delete s.vp[f]; if(!Object.keys(s.vp).length) delete s.vp; }
+    ecGebSpeichern(g); }
+  if(mitRender) vptRender(); }
+/* Neu zeichnen, Fokus und Scrollstand der Tabelle behalten */
+function vptRender(){ const a=document.activeElement; if(a&&a.dataset&&a.dataset.vtz&&!VPT.ziel) VPT.ziel=a.dataset.vtz; const w=document.getElementById("vptWrap"); if(w) VPT.scroll=w.scrollTop; render(); }
+function vptFokus(key){ const el=document.querySelector(`#vpt [data-vtz="${CSS.escape(key)}"]`); if(!el) return false; el.focus({preventScroll:false}); if(el.select) el.select(); return true; }
+function vptMount(){ const w=document.getElementById("vptWrap"); if(!w) return; if(VPT.scroll) w.scrollTop=VPT.scroll;
+  if(VPT.ziel){ const z=VPT.ziel; VPT.ziel=null; vptFokus(z); } }
+document.addEventListener("scroll",e=>{ if(e.target&&e.target.id==="vptWrap") VPT.scroll=e.target.scrollTop; },true);
+document.addEventListener("change",e=>{ const el=e.target; if(!el||!el.classList||!el.classList.contains("vpt-in")) return; const [id,f]=el.dataset.vtz.split("|"); vptSetz(id,f,el.value,false); setTimeout(vptRender,0); });
+/* Nachbarzelle bestimmen: dr = Zeilen (±1), dc = Spalten (±1, springt am Zeilenende in die nächste Zeile) */
+function vptNachbar(key,dr,dc){ const [id,f]=key.split("|"), K=(VP.M&&VP.M.kreise)||[], i=K.findIndex(k=>k.id===id), cols=vptEin.map(c=>c.f); let r=i, c=cols.indexOf(f);
+  if(dr){ r=i+dr; if(r<0||r>=K.length) return null; }
+  if(dc){ c+=dc; if(c>=cols.length){ c=0; r++; } if(c<0){ c=cols.length-1; r--; } if(r<0||r>=K.length) return null; }
+  return `${K[r].id}|${cols[c]}`; }
+function vptGeh(el,ziel){ if(!ziel) return; VPT.ziel=ziel; const vorher=el.value; el.blur(); setTimeout(()=>{ if(VPT.ziel) { const z=VPT.ziel; VPT.ziel=null; vptFokus(z); } },0); }
+document.addEventListener("keydown",e=>{ const el=e.target; if(!el||!el.dataset||!el.dataset.vtz||nav.v!=="vplan") return; const key=el.dataset.vtz, strg=e.ctrlKey||e.metaKey, ist=el.tagName==="INPUT";
+  if(e.key==="Tab"){ e.preventDefault(); vptGeh(el,vptNachbar(key,0,e.shiftKey?-1:1)); return; }
+  if(e.key==="Enter"&&strg){ e.preventDefault(); const [id]=key.split("|"); el.blur(); setTimeout(()=>vptNeu(id),0); return; }
+  if(e.key==="Enter"&&ist){ e.preventDefault(); vptGeh(el,vptNachbar(key,e.shiftKey?-1:1,0)||key); return; }
+  if((e.key==="ArrowDown"||e.key==="ArrowUp")&&e.altKey){ e.preventDefault(); const [id]=key.split("|"); VPT.ziel=key; el.blur(); setTimeout(()=>vpAbgSchieb(id,e.key==="ArrowDown"?1:-1),0); return; }
+  if((e.key==="ArrowDown"||e.key==="ArrowUp")&&!e.shiftKey){ e.preventDefault(); const z=vptNachbar(key,e.key==="ArrowDown"?1:-1,0); if(z) vptGeh(el,z); return; }
+  if(ist&&(e.key==="ArrowRight"&&el.selectionStart===el.value.length&&el.selectionEnd===el.value.length||e.key==="ArrowLeft"&&el.selectionStart===0&&el.selectionEnd===0)){ const z=vptNachbar(key,0,e.key==="ArrowRight"?1:-1); if(z){ e.preventDefault(); vptGeh(el,z); } return; }
+  if(strg&&(e.key==="d"||e.key==="D")){ e.preventDefault(); const [id,f]=key.split("|"), K=VP.M.kreise, i=K.findIndex(k=>k.id===id); if(i<1) return; const k0=K[i-1], L=vtL(nav.g,nav.id), e0=(L.eintraege||[]).find(x=>x.id===k0.id), c=VPT_SP.find(x=>x.f===f);
+    if(f==="leiter"){ ["n","pe","ans"].forEach(x=>vptSetz(id,x,k0.vp[x]||"",false)); VPT.ziel=key; vptRender(); return; }
+    if(f==="sym"){ vptSetz(id,"sym",k0.vp.sym||"",false); VPT.ziel=key; vptRender(); return; }
+    if(ist&&c){ el.value=vptWert(k0,e0,c); VPT.ziel=key; vptSetz(id,f,el.value,false); vptRender(); } return; }
+  if(e.key==="Escape"&&ist){ e.preventDefault(); e.stopPropagation(); const [id,f]=key.split("|"), k=VP.M.kreise.find(x=>x.id===id), L=vtL(nav.g,nav.id), e0=k&&(L.eintraege||[]).find(x=>x.id===id), c=VPT_SP.find(x=>x.f===f); if(k&&c) el.value=vptWert(k,e0,c); el.select(); } },true);
+/* Klick in eine noch nicht aktive Zelle markiert den Inhalt (wie in Excel: einfach lostippen ersetzt); ein zweiter Klick setzt den Cursor */
+document.addEventListener("pointerdown",e=>{ const el=e.target; if(!el||!el.classList||!el.classList.contains("vpt-in")||el.disabled||document.activeElement===el||e.button!==0) return; e.preventDefault(); el.focus(); el.select(); },true);
+/* Zeile gewählt → im Plan markieren (bei „Beides“ sichtbar), Eigenschaften zeigen */
+document.addEventListener("focusin",e=>{ const el=e.target; if(!el||!el.dataset||!el.dataset.vtz||nav.v!=="vplan") return; const [id]=el.dataset.vtz.split("|");
+  document.querySelectorAll("#vpt tr.gew").forEach(t=>{ if(t.dataset.id!==id&&!VPT.zeilen.has(t.dataset.id)) t.classList.remove("gew"); }); el.closest("tr")?.classList.add("gew");
+  if(VP.sel!==id){ VP.sel=id; VP.msel.clear(); if(VP.ans==="beides"||VP.panel){ clearTimeout(VPT.t); VPT.t=setTimeout(()=>{ if(document.activeElement===el){ VP.zeigen=id; const S=VP.S||[], j=S.findIndex(y=>y.art==="hs"&&y.svg.includes(`data-vpk="${id}"`)); if(j>=0) nav.b=j; vptRender(); } },250); } } });
+function vptNeu(nachId){ if(!vpDarf()) return; const K=(VP.M&&VP.M.kreise)||[], id=nachId||(K.length?K[K.length-1].id:null);
+  const L=vtL(nav.g,nav.id); if(!L) return; const E=L.eintraege=L.eintraege||[], i=id?E.findIndex(x=>x.id===id):-1, e0=E[i];
+  const n={id:uid(),art:"sk",kz:"",bez:"",schutz:e0&&e0.art==="sk"?String(e0.schutz||"B16").replace(/\s*3-polig$/i,""):"B16",pole:1};
+  if(i<0) E.push(n); else E.splice(i+1,0,n); vtSchreiben(L); VP.sel=n.id; VPT.ziel=`${n.id}|bez`; vptRender(); }
+function vptMenue(x,y,id){ const K=VP.M.kreise, i=K.findIndex(k=>k.id===id), k=K[i], darf=vpDarf(), viele=VPT.zeilen.size>1&&VPT.zeilen.has(id);
+  kontextMenu(x,y,[darf&&{t:"Zeile darunter einfügen",ic:"add",kurz:"Strg+Enter",fn:()=>vptNeu(id)},darf&&{t:"Zeile darüber einfügen",ic:"add",fn:()=>vpAbgNeu(id,false)},"-",
+    darf&&{t:"Nach oben",ic:"chev",kurz:"Alt+↑",fn:()=>vpAbgSchieb(id,-1)},darf&&{t:"Nach unten",ic:"chev",kurz:"Alt+↓",fn:()=>vpAbgSchieb(id,1)},"-",
+    {t:"In der Zeichnung zeigen",ic:"vptPlan",fn:()=>{ VP.sel=id; VP.zeigen=id; const S=VP.S||[], j=S.findIndex(y=>y.art==="hs"&&y.svg.includes(`data-vpk="${id}"`)); if(j>=0) nav.b=j; if(VP.ans==="tabelle") vptAnsSetz("beides"); else render(); }},
+    darf&&"-",darf&&{t:viele?`${VPT.zeilen.size} Abgänge löschen`:`${k?k.kz:"Abgang"} löschen`,ic:"vpwLoeschen",gefahr:true,kurz:"Entf",fn:()=>viele?vptWegDlg([...VPT.zeilen]):vpAbgWegDlg(id)}]); }
+let VPT_WEG=null;
+function vptWegDlg(ids){ VPT_WEG=ids; dialog(`${ids.length} Abgänge löschen?`,`<p style="margin:0 4px">Die Abgänge verschwinden aus dem Plan und aus der Legende – mit Leitung, Länge und Klemmen. Strg+Z holt sie zurück, solange der Plan offen ist.</p>`,
+  `<button class="btn-filled danger" data-act="vptWegOk">Löschen</button><span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button>`); }
+document.addEventListener("click",e=>{ if(nav.v!=="vplan") return; const b=e.target.closest&&e.target.closest('[data-act^="vpt"],[data-act="vpArt"]'); if(!b) return; const a=b.dataset.act; e.stopPropagation(); e.preventDefault();
+  if(a==="vptAns") return vptAnsSetz(b.dataset.v);
+  if(a==="vpArt") return vpSetzPlan("art",b.dataset.v);
+  if(a==="vptNeu") return vptNeu(null);
+  if(a==="vptWegOk"){ const ids=VPT_WEG||[]; VPT_WEG=null; closeOverlays(); vpLeg(E=>{ ids.forEach(id=>{ const i=E.findIndex(x=>x.id===id); if(i>=0) E.splice(i,1); }); }); VPT.zeilen.clear(); VP.sel=null; render(); toast(`${ids.length} Abgänge gelöscht – Strg+Z holt sie zurück`); return; }
+  const id=b.dataset.id, r=b.getBoundingClientRect();
+  if(a==="vptLeiter"){ const k=VP.M.kreise.find(x=>x.id===id); if(!k) return; const hatN=k.funk.includes("N"), hatPE=k.funk.includes("PE"), key=`${id}|leiter`, s=(f,v)=>()=>{ VPT.ziel=key; vptSetz(id,f,v); };
+    kontextMenu(r.left,r.bottom,[{t:hatN?"Ohne N":"Mit N",ic:"vpKlemme",fn:s("n",hatN?"0":"1")},{t:hatPE?"Ohne PE":"Mit PE",ic:"vpKlemme",fn:s("pe",hatPE?"0":"")},"-",
+      ...VP_ANS.map(([v,t])=>({t:"Anschluss: "+t,ic:"vpKlemme",an:(k.ans||"")===v,fn:s("ans",v)}))]); return; }
+  if(a==="vptSym"){ const k=VP.M.kreise.find(x=>x.id===id); if(!k) return; vpSymKatMenue(r.left,r.bottom,{akt:k.vp.sym||"",auto:k.symAuto,mitAuto:true,wahl:v=>{ VPT.ziel=`${id}|sym`; vptSetz(id,"sym",v); }}); return; }
+  if(a==="vptZeile"){ if(VPT.zieh&&VPT.zieh.bewegt) return; const K=VP.M.kreise.map(k=>k.id);
+    if(e.shiftKey&&VPT.anker){ const i0=K.indexOf(VPT.anker), i1=K.indexOf(id); VPT.zeilen=new Set(K.slice(Math.min(i0,i1),Math.max(i0,i1)+1)); }
+    else if(e.ctrlKey||e.metaKey){ if(VPT.zeilen.has(id)) VPT.zeilen.delete(id); else VPT.zeilen.add(id); VPT.anker=id; }
+    else { VPT.zeilen=new Set([id]); VPT.anker=id; }
+    VP.sel=VPT.zeilen.size===1?[...VPT.zeilen][0]:null; VP.msel=VPT.zeilen.size>1?new Set(VPT.zeilen):new Set(); VPT.ziel=`${id}|griff`; vptRender(); setTimeout(()=>document.querySelector(`#vpt .vpt-griff[data-id="${CSS.escape(id)}"]`)?.focus(),0); return; } },true);
+/* Rechtsklick auf eine Zeile */
+document.addEventListener("contextmenu",e=>{ if(nav.v!=="vplan") return; const tr=e.target.closest&&e.target.closest("#vpt tr[data-id]"); if(!tr) return; if(e.target.matches("input")&&e.target.selectionStart!==e.target.selectionEnd) return; e.preventDefault(); vptMenue(e.clientX,e.clientY,tr.dataset.id); });
+/* Entf auf gewählten Zeilen (Fokus am Griff) */
+document.addEventListener("keydown",e=>{ const b=e.target; if(!b||!b.classList||!b.classList.contains("vpt-griff")||nav.v!=="vplan") return;
+  if((e.key==="Delete"||e.key==="Backspace")&&vpDarf()){ e.preventDefault(); e.stopPropagation(); const ids=VPT.zeilen.size?[...VPT.zeilen]:[b.dataset.id]; if(ids.length>1) vptWegDlg(ids); else vpAbgWegDlg(ids[0]); }
+  else if(e.key==="ArrowDown"||e.key==="ArrowUp"){ e.preventDefault(); e.stopPropagation(); const z=e.altKey?null:vptNachbar(`${b.dataset.id}|bez`,e.key==="ArrowDown"?1:-1,0); if(e.altKey){ vpAbgSchieb(b.dataset.id,e.key==="ArrowDown"?1:-1); return; } if(z){ const id=z.split("|")[0]; document.querySelector(`#vpt .vpt-griff[data-id="${CSS.escape(id)}"]`)?.focus(); } }
+  else if(e.key==="Enter"||e.key==="F2"){ e.preventDefault(); e.stopPropagation(); vptFokus(`${b.dataset.id}|bez`); } },true);
+/* Zeilen am Griff ziehen */
+document.addEventListener("pointerdown",e=>{ const g=e.target.closest&&e.target.closest("#vpt .vpt-griff"); if(!g||e.button!==0||!vpDarf()) return; VPT.zieh={id:g.dataset.id,y:e.clientY,bewegt:false,ziel:null,nach:false}; },true);
+document.addEventListener("pointermove",e=>{ const Z=VPT.zieh; if(!Z) return; if(!Z.bewegt&&Math.abs(e.clientY-Z.y)<5) return; Z.bewegt=true; document.body.classList.add("vpt-zieht");
+  const tr=document.elementFromPoint(e.clientX,e.clientY)?.closest?.("#vpt tr[data-id]"); document.querySelectorAll("#vpt tr.zu-oben,#vpt tr.zu-unten").forEach(t=>t.classList.remove("zu-oben","zu-unten"));
+  if(tr&&tr.dataset.id!==Z.id){ const r=tr.getBoundingClientRect(); Z.ziel=tr.dataset.id; Z.nach=e.clientY>r.top+r.height/2; tr.classList.add(Z.nach?"zu-unten":"zu-oben"); } else Z.ziel=null;
+  const w=document.getElementById("vptWrap"); if(w){ const r=w.getBoundingClientRect(); if(e.clientY<r.top+30) w.scrollTop-=12; else if(e.clientY>r.bottom-30) w.scrollTop+=12; } });
+document.addEventListener("pointerup",()=>{ const Z=VPT.zieh; if(!Z) return; document.body.classList.remove("vpt-zieht"); document.querySelectorAll("#vpt tr.zu-oben,#vpt tr.zu-unten").forEach(t=>t.classList.remove("zu-oben","zu-unten"));
+  if(Z.bewegt&&Z.ziel){ vpLeg(E=>{ const i=E.findIndex(x=>x.id===Z.id); if(i<0) return false; const [el]=E.splice(i,1); let j=E.findIndex(x=>x.id===Z.ziel); if(j<0){ E.splice(i,0,el); return false; } E.splice(Z.nach?j+1:j,0,el); }); toast("Abgang verschoben"); }
+  setTimeout(()=>{ VPT.zieh=null; },0); });
