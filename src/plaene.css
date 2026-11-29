@@ -513,7 +513,7 @@ button.vpi-status{cursor:pointer}.vpi-status.warn{background:var(--wip-c);color:
 .vpw-tasten section>div>span:last-child{color:var(--on-surface)}
 .vpw-tasten kbd{display:inline-block;min-width:24px;padding:2px 7px;border-radius:6px;background:var(--sc-high);box-shadow:inset 0 -2px 0 var(--outline-v);font:inherit;font-size:12px;font-weight:650;text-align:center}
 .vpw-tasten i{font-style:normal;color:var(--on-sv);font-size:12px;padding:0 1px}
-@media (max-width:1000px){.vpw-gesp span{display:none}.vpw .vpw-panel{width:290px}}
+@media (max-width:1000px){.vpw-gesp span{display:none}}
 @media (max-width:700px){.vpw-druck span,.vpw-gesp,.vpw-such kbd{display:none}.vpw-druck{padding:0 10px}.vpw .vpw-panel{width:auto}.vpw-tasten{grid-template-columns:1fr}.vpw-sb{display:none}}
 @media (hover:none){.vpw-such kbd{display:none}}
 .vpw-panel .vs-el>div{min-height:36px;padding:2px 2px 2px 12px;border-radius:10px}.vpw-panel .vs-el .icon-btn{width:30px;height:30px}.vpw-panel .vs-el .icon-btn .ic{width:17px;height:17px}
@@ -668,19 +668,25 @@ button.vpi-status{cursor:pointer}.vpi-status.warn{background:var(--wip-c);color:
 .vps-grp>.vp-pik{padding:2px 0 8px}
 .vps-leer{margin:4px;font-size:12.5px;color:var(--on-surface-v,var(--on-surface))}
 /* ===== Verteilerplan · Tabellenansicht ===== */
-/* Registerzeile rechts: Ansicht · Eigenschaften · Drucken – eine Flucht mit den Registernamen, 4 px Luft zum Menüband */
-.vpw .vpo-reg{height:48px}
+/* Kopf: Suche bündig mit der Seitenleiste, rechts nur Drucken (wie „Teilen“ in Word) */
+.vpw{--vpw-pb:352px}
+.vpw .vpw-panel{width:var(--vpw-pb)}
+.vpw .vpw-such{width:calc(var(--vpw-pb) - 60px)}
+.vpw .vpo-reg{height:48px;padding-right:10px}
 .vpw .vpo-reg [role="tab"]{height:40px}
-.vpt-ans,.vpw .vpo-reg .vpw-ib,.vpw .vpo-reg .vpw-druck{align-self:flex-end;margin-bottom:4px}
-.vpt-ans{display:inline-flex;align-items:center;gap:2px;height:32px;box-sizing:border-box;padding:2px;border-radius:16px;background:var(--sc-high);margin-right:8px}
-.vpt-ans button{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 9px;border:0;border-radius:14px;background:none;color:var(--on-surface);font:inherit;font-size:13px;cursor:pointer}
-.vpt-ans button .ic{width:18px;height:18px}
-.vpt-ans button:not(.an) span{display:none}
+.vpw .vpo-reg .vpw-druck{align-self:flex-end;height:32px;margin:0 0 4px 10px}
+/* Ansicht-Umschalter in der Statusleiste neben dem Zoom (wie Word/Excel) */
+.vpt-ans{display:inline-flex;align-items:center;gap:1px;height:24px;box-sizing:border-box;padding:2px;margin:0 6px;border-radius:12px;background:var(--sc-high);flex:none}
+.vpt-ans button{display:grid;place-items:center;width:30px;height:20px;padding:0;border:0;border-radius:10px;background:none;color:var(--on-sv,var(--on-surface));cursor:pointer}
+.vpt-ans button .ic{width:15px;height:15px}
 .vpt-ans button:not(.an):hover{background:color-mix(in srgb,var(--on-surface) 8%,transparent)}
-.vpt-ans button.an{padding:0 13px 0 10px;background:var(--sec-c);color:var(--on-sec-c);font-weight:600}
-.vpw .vpo-reg .vpw-ib{width:32px;height:32px;border-radius:16px;margin-left:0;margin-right:0}
-.vpw .vpo-reg .vpw-druck{height:32px;margin-left:10px;margin-right:4px}
-@media (max-width:900px){.vpt-ans button span{display:none}.vpt-ans button.an{padding:0 9px}}
+.vpt-ans button.an{background:var(--sec-c);color:var(--on-sec-c)}
+/* Eigenschaften einblenden: schwebt oben rechts über dem Blatt, gegenüber der Werkzeugleiste */
+.vpw-pz{position:absolute;top:12px;right:12px;z-index:5;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:22px;background:var(--surface);color:var(--on-surface);box-shadow:0 1px 3px rgba(0,0,0,.18),0 4px 12px rgba(0,0,0,.12);cursor:pointer}
+.vpw-pz .ic{width:20px;height:20px}.vpw-pz:hover{background:var(--sc-high)}
+.vpt-pz{display:grid;place-items:center;width:36px;height:36px;margin-left:6px;border:0;border-radius:18px;background:var(--sc-high);color:var(--on-surface);cursor:pointer}.vpt-pz .ic{width:19px;height:19px}.vpt-pz:hover{background:var(--sec-c);color:var(--on-sec-c)}
+@media (max-width:1000px){.vpw{--vpw-pb:300px}}
+@media (max-width:700px){.vpw .vpw-panel{width:auto}}
 .vpt-solo{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--surface)}
 .vpt-split{flex:1;min-width:0;min-height:0;display:flex;overflow:hidden}
 .vpt-links{flex:none;width:var(--vpt-b,46%);min-width:360px;max-width:calc(100% - 320px);min-height:0;display:flex;flex-direction:column;background:var(--surface);overflow:hidden}
