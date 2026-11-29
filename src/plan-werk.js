@@ -79,7 +79,7 @@ function pwView(){ if(PW_PROG) return pwProgView(); const k=PW_KAT.some(x=>x[0]=
     ${KD.map(x=>`<button type="button" class="pw-kdi" data-act="pwKunde" data-id="${esc(x.id)}" ${nav.kunde===x.id?'aria-current="true"':""}><span>${esc(x.name)}</span><small>${x.n}</small></button>`).join("")}</div></aside>`;
   return pwHuelle(pwKopf({titel:K[1],sub:"Pläne",mitte:tabs,rechts:neu}),`${seite}<section class="pw-haupt"><p class="meta pw-info">${esc(K[3])}</p><div id="pwRes">${pwListe()}</div></section>`,"pw-bereich"); }
 /* Übersicht im Pläne-Programm: Kopfzeile mit Titel in der Mitte und Suche, links Neu/Bereiche/Kunden, rechts die Pläne, unten Statusleiste */
-function pwProgView(){ if(PW_PROG_K==="vt"&&typeof vpoView==="function") return vpoView(); const k=PW_PROG_K, K=PW_KAT.find(x=>x[0]===k), KD=pwKunden(k), alle=pwZahl(k); nav.k=k;
+function pwProgView(){ if(PW_PROG_K==="vt"&&typeof vpoView==="function") return vpoView(); if(PW_PROG_K==="geb"&&typeof ipoView==="function") return ipoView(); const k=PW_PROG_K, K=PW_KAT.find(x=>x[0]===k), KD=pwKunden(k), alle=pwZahl(k); nav.k=k;
   if(nav.kunde&&!KD.some(x=>x.id===nav.kunde)) nav.kunde="";
   document.title=`${K[1]} · Elektro Irrgang`;
   const ini=String((typeof ME!=="undefined"&&ME.name)||"").split(/\s+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase()||"IR";
