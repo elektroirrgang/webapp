@@ -21,6 +21,7 @@ const VPT_SP=[
   {f:"bez",t:"Bezeichnung",w:210,q:"lg",ph:()=>"z. B. Steckdosen Küche"},
   {f:"t2",t:"Ort",w:150,q:"sk",ph:k=>k.t2Auto||""},
   {f:"sym",t:"Verbraucher",w:170,typ:"sym"},
+  {f:"gerat",t:"Gerät",w:150,typ:"kat",tip:"Gerät aus dem Katalog – klicken oder Karte aus dem Katalog auf die Zeile ziehen"},
   {f:"leitung",t:"Leitung",w:150,q:"sk",ph:k=>`NYM-J ${vpAdern(k)}×${vpQsEmpf(k)}`,tip:"Kurz: „3x1,5“ wird zu NYM-J 3×1,5"},
   {f:"laenge",t:"Länge",w:72,q:"sk",im:"decimal",ph:()=>"m"},
   {f:"w",t:"Kabel-BMK",w:86,q:"sk",ph:k=>k.wAuto},
@@ -45,12 +46,13 @@ function vptView(M,darf){ const L=vtL(nav.g,nav.id), E=(L&&L.eintraege)||[], dis
     const zellen=VPT_SP.map(c=>{ const key=`${k.id}|${c.f}`;
       if(c.typ==="ro") return `<td class="vpt-ro">${esc(vptWert(k,e,c))}</td>`;
       if(c.typ==="menu") return `<td><button type="button" class="vpt-mb" data-vtz="${esc(key)}" data-act="vptLeiter" data-id="${esc(k.id)}" ${dis} title="N, PE und Anschluss wählen">${esc(k.funk.join(" "))}${k.ans?`<small>${esc((VP_ANS.find(a=>a[0]===k.ans)||[])[1]||"")}</small>`:""}</button></td>`;
+      if(c.typ==="kat") return `<td><button type="button" class="vpt-mb${k.gerat?"":" leer"}" data-vtz="${esc(key)}" data-act="vpkAuf" data-id="${esc(k.id)}" ${dis} title="Gerät aus dem Katalog wählen">${icon("vpkKat")}<span>${esc(k.gerat||"wählen …")}</span></button></td>`;
       if(c.typ==="sym") return `<td><button type="button" class="vpt-mb vpt-sym" data-vtz="${esc(key)}" data-act="vptSym" data-id="${esc(k.id)}" ${dis} title="Betriebsmittel wählen"><svg viewBox="-5 -1 10 10" aria-hidden="true">${VPG.verbraucher(0,0,k.sym||"kein")}</svg><span>${esc(k.vp.sym?((VP_SYM.find(x=>x[0]===k.vp.sym)||[])[1]||""):"Auto: "+((VP_SYM.find(x=>x[0]===k.symAuto)||[])[1]||"ohne"))}</span></button></td>`;
       const ph=c.ph?c.ph(k):""; return `<td><input class="vpt-in" data-vtz="${esc(key)}" value="${esc(vptWert(k,e,c))}"${ph?` placeholder="${esc(ph)}"`:""}${c.im?` inputmode="${c.im}"`:""} autocomplete="off" spellcheck="false" ${dis} aria-label="${esc(c.t)} ${esc(k.kz)}"></td>`; }).join("");
     return `<tr data-id="${esc(k.id)}" class="${gew?"gew":""}${k.intern?" intern":""}"><th class="vpt-nr" scope="row"><button type="button" class="vpt-griff" data-act="vptZeile" data-id="${esc(k.id)}" title="Zeile wählen · ziehen zum Umsortieren · Rechtsklick für mehr">${icon("vptGriff")}<span>${pos}</span></button></th>${zellen}
       <td class="vpt-h">${H.length?`<span class="vpt-warn" title="${esc(H.join(" · "))}">${icon("warn")}</span>`:""}</td></tr>`; };
   const gruppen=M.gruppen.map(g=>{ const r=g.rcd, t=r?[r.kz,r.in&&`${r.in} A`,r.idn&&`${r.idn} mA`,r.typ&&`Typ ${r.typ}`].filter(Boolean).join(" · "):"ohne RCD";
-    return `<tr class="vpt-gk"><td colspan="${VPT_SP.length+2}"><span class="vpt-gi">${icon("pwVt")}</span><b>${r?"RCD":""}</b> ${esc(t)}${r&&r.bez?` <small>${esc(r.bez)}</small>`:""}<small class="vpt-gn">${g.kreise.length} Abgang${g.kreise.length===1?"":"e"} · Leiste ${esc(g.leisteAuto||"")}</small></td></tr>${g.kreise.map(zeile).join("")}`; }).join("");
+    return `<tr class="vpt-gk"><td colspan="${VPT_SP.length+2}"><span class="vpt-gi">${icon("pwVt")}</span><b>${r?"RCD":""}</b> ${esc(t)}${r&&r.bez?` <small>${esc(r.bez)}</small>`:""}<small class="vpt-gn">${g.kreise.length} Abgang${g.kreise.length===1?"":"e"} · Leiste ${esc(g.leisteAuto||"")}</small>${r?`<button type="button" class="vpt-rg" data-act="vpkAuf" data-art="rcd" data-id="${esc(r.id)}" ${dis}>${icon("vpkKat")}<span>${esc(r.gerat||"Gerät wählen")}</span></button>`:""}</td></tr>${g.kreise.map(zeile).join("")}`; }).join("");
   const leer=!M.kreise.length?`<tr><td colspan="${VPT_SP.length+2}" class="vpt-leer">Noch keine Abgänge – unten einen anlegen.</td></tr>`:"";
   const n=M.kreise.length, offen=M.kreise.filter(k=>vptHinweise(k).length).length;
   return `<div class="vpt" id="vpt"><div class="vpt-kopf"><b>${n} Abgang${n===1?"":"e"}</b>${offen?`<span class="vpt-offen">${icon("warn")}${offen} mit Hinweis</span>`:`<span class="vpt-ok">Alle mit Leitung</span>`}<span class="vpo-rsp"></span>

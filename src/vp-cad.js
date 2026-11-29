@@ -144,6 +144,7 @@ document.addEventListener("click",e=>{ if(nav.v!=="vplan") return; const b=e.tar
 addEventListener("keydown",e=>{ if(nav.v!=="vplan"||!$("#dlg").hidden||!$("#menu").hidden||document.activeElement?.matches?.("input,textarea,select")||document.activeElement?.closest?.("#vpt")||e.ctrlKey||e.metaKey||e.altKey||!vpDarf()) return;
   if(e.key==="w"||e.key==="W"){ e.preventDefault(); e.stopImmediatePropagation(); vpcWerk("leitung"); return; }
   if(e.key==="z"||e.key==="Z"){ e.preventDefault(); e.stopImmediatePropagation(); const el=document.querySelector('[data-act="vpcWerk"][data-v="sz"]'); vpcWerk("sz",el); return; }
+  if((e.key==="g"||e.key==="G")&&typeof vpkAuf==="function"){ e.preventDefault(); e.stopImmediatePropagation(); vpkAuf(); return; }
   if(e.key==="F9"){ e.preventDefault(); VPC.rfang=!VPC.rfang; vpcMerk(); render(); toast(VPC.rfang?"Rasterfang an":"Rasterfang aus"); return; }
   if(e.key==="F3"){ e.preventDefault(); VPC.ofang=!VPC.ofang; vpcMerk(); render(); toast(VPC.ofang?"Objektfang an":"Objektfang aus"); return; }
   if(e.key==="F8"){ e.preventDefault(); VPC.raster=!VPC.raster; vpcMerk(); render(); return; }
