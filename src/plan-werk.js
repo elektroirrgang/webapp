@@ -79,7 +79,7 @@ function pwView(){ if(PW_PROG) return pwProgView(); const k=PW_KAT.some(x=>x[0]=
     ${KD.map(x=>`<button type="button" class="pw-kdi" data-act="pwKunde" data-id="${esc(x.id)}" ${nav.kunde===x.id?'aria-current="true"':""}><span>${esc(x.name)}</span><small>${x.n}</small></button>`).join("")}</div></aside>`;
   return pwHuelle(pwKopf({titel:K[1],sub:"Pläne",mitte:tabs,rechts:neu}),`${seite}<section class="pw-haupt"><p class="meta pw-info">${esc(K[3])}</p><div id="pwRes">${pwListe()}</div></section>`,"pw-bereich"); }
 /* Übersicht im Pläne-Programm: Kopfzeile mit Titel in der Mitte und Suche, links Neu/Bereiche/Kunden, rechts die Pläne, unten Statusleiste */
-function pwProgView(){ const k=PW_PROG_K, K=PW_KAT.find(x=>x[0]===k), KD=pwKunden(k), alle=pwZahl(k); nav.k=k;
+function pwProgView(){ if(PW_PROG_K==="vt"&&typeof vpoView==="function") return vpoView(); const k=PW_PROG_K, K=PW_KAT.find(x=>x[0]===k), KD=pwKunden(k), alle=pwZahl(k); nav.k=k;
   if(nav.kunde&&!KD.some(x=>x.id===nav.kunde)) nav.kunde="";
   document.title=`${K[1]} · Elektro Irrgang`;
   const ini=String((typeof ME!=="undefined"&&ME.name)||"").split(/\s+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase()||"IR";
@@ -111,5 +111,5 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   } },true);
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="pwQ"){ PW_Q=e.target.value; const r=document.getElementById("pwRes"); if(r) r.innerHTML=pwListe(); } });
 /* Im Pläne-Programm führt Zurück/Esc aus einem Plan zur Übersicht; in der Übersicht schließt es das Fenster */
-function pwSchliessen(){ if(PW_PROG){ if(nav.v==="pw"){ window.close(); return; } go(nav.zur&&nav.zur.v==="pw"?nav.zur:{v:"pw",k:nav.v==="vplan"?"vt":(typeof pnVon==="function"&&pnVon(nav.id)?pnKat(pnVon(nav.id)):"geb")}); return; } zurueck(); }
+function pwSchliessen(){ if(PW_PROG){ if(nav.v==="pw"&&nav.k==="vt"&&nav.s&&nav.s!=="start"){ nav.s="start"; render(); return; } if(nav.v==="pw"){ window.close(); return; } go(nav.zur&&nav.zur.v==="pw"?nav.zur:{v:"pw",k:nav.v==="vplan"?"vt":(typeof pnVon==="function"&&pnVon(nav.id)?pnKat(pnVon(nav.id)):"geb")}); return; } zurueck(); }
 addEventListener("keydown",e=>{ if(e.key==="Escape"&&!(typeof VP!=="undefined"&&VP.menu)&&pwVoll()&&$("#dlg").hidden&&$("#menu").hidden&&!document.activeElement?.matches?.("input,textarea")) pwSchliessen(); });

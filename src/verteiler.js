@@ -121,7 +121,8 @@ function vtiLsSchutz(t){ const s=t.replace(/\s+/g," ").trim(), m=s.match(/(^|[^A
   if(vtiRcbo(s)){ const mm=s.match(/(\d{2,3})\s*mA/i), y=s.match(/Typ\s*(A|B\+?|F|AC)\b/i); r+=` FI/LS ${mm?mm[1]:"30"} mA Typ ${y?y[1].toUpperCase():"A"}`; }
   return r; }
 const VTI_LEER=/^(leer|frei|leerplatz|leerfeld|blind\w*|abdeckung)$/i;
-const VTI_GERAET=/\b(NEOZED|NEOZET|NEOSET|Neozed|D0[1-3]|SLS|Hauptschalter|Lasttrenn\w*|Überspannung\w*|ÜSS|Schütz|Stromstoß\w*|Zeitschalt\w*|Klingeltrafo|Trafo|Transformator|Netzteil|Zeitrel\w*|Relais\w*|Treppenlicht\w*|Dämmerungs\w*)\b/i;
+/* Wortgrenze auch vor Umlauten: \b greift vor „Ü“ nicht (Überspannungsschutz, ÜSS wurden sonst zu Stromkreisen) */
+const VTI_GERAET=/(?:^|[^A-Za-z0-9_ÄÖÜäöüß])(NEOZED|NEOZET|NEOSET|Neozed|D0[1-3]|SLS|Hauptschalter|Lasttrenn\w*|Überspannung\w*|ÜSS|Schütz|Stromstoß\w*|Zeitschalt\w*|Klingeltrafo|Trafo|Transformator|Netzteil|Zeitrel\w*|Relais\w*|Treppenlicht\w*|Dämmerungs\w*)\b/i;
 function vtImpLesen(text){ const E=[], fehlt=[]; let rcdNr=0, umbruch=false; const rcds=[];
   const neu=e=>{ if(umbruch){ e.umbruch=true; umbruch=false; } if(curAnz) e._anz=true; E.push(e); return e; };
   const roh=String(text||"").replace(/\r/g,"").split("\n").map(z=>z.trim()).filter(z=>z&&!z.startsWith("//")), zeilen=[], exp=new Set(); let curAnz=false;
@@ -343,7 +344,7 @@ function vtiDiktatLesen(seg){
     ["anz",/^(\d)\s+(?=(?:(?:b|c|d|k|be|zeh)\s*-?\s*\d{1,3}\b|RCBO\b|reserve|neozed|leer))/i],
     ["pol",/^(\d)\s*-?\s*(polig|phasig|pol)\b/i],["pol3",/^(drehstrom|400\s?volt)\b/i],
     ["mal",/^(\d{1,2})\s*(mal|x)\b/i],["res",/^(reserve|reserven)\b/i],["leer",/^(leerplatz|leer|frei)\b/i],
-    ["ge",new RegExp("^"+VTI_GERAET.source.replace(/^\\b/,""),"i")],["wort",/^[^\s|,⏎⧉‡]+/]];
+    ["ge",new RegExp("^"+VTI_GERAET.source.replace(/^\(\?:\^\|\[\^[^\]]*\]\)/,""),"i")],["wort",/^[^\s|,⏎⧉‡]+/]];
   while(r){ r=r.replace(/^\s+/,""); if(!r) break; let ok=false;
     for(const [k,re] of RE){ if((m=r.match(re))){ T.push([k,m]); r=r.slice(m[0].length); ok=true; break; } }
     if(!ok) r=r.slice(1); }
