@@ -468,6 +468,11 @@ Object.assign(IC,{
   vpwBandVoll:"M4 4h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v7h14V6H5zm1 1h3v3H6V7zm5 0h3v3h-3V7zM3 18h18v2H3v-2z",
   vpwBandKomp:"M4 6h16a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zm1 2v2h2V8H5zm4 0v2h2V8H9zm4 0v2h2V8h-2zM3 16h18v2H3v-2z",
   vpwBandAus:"M4 5h16a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM3 13h18v2H3v-2zm0 4h18v2H3v-2z",
+  vpwRedo:"M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16a8 8 0 0 1 7.6-5.5c1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z",
+  vpwHell:"M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM2 13h2a1 1 0 0 0 0-2H2a1 1 0 0 0 0 2zm18 0h2a1 1 0 0 0 0-2h-2a1 1 0 0 0 0 2zM11 2v2a1 1 0 0 0 2 0V2a1 1 0 0 0-2 0zm0 18v2a1 1 0 0 0 2 0v-2a1 1 0 0 0-2 0zM5.99 4.58a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41L5.99 4.58zm12.37 12.37a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41l-1.06-1.06zm1.06-10.96a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06zM7.05 18.36a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06z",
+  vpwDunkel:"M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z",
+  vpwAuto:"M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18V4a8 8 0 0 1 0 16z",
+  vpwEinst:"M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.47.47 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.47.47 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z",
   vpwPin:"M16 9V4h1V2H7v2h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z",
   vpwWolke:"M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.99 5.99 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM19 18H6c-2.21 0-4-1.79-4-4s1.79-4 4-4h.71C7.37 7.69 9.48 6 12 6c3.04 0 5.5 2.46 5.5 5.5v.5H19c1.66 0 3 1.34 3 3s-1.34 3-3 3z",
   vpwTasten:"M20 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm-9 3h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zm-1 2H5v-2h2v2zm0-3H5V8h2v2zm9 7H8v-2h8v2zm0-4h-2v-2h2v2zm0-3h-2V8h2v2zm3 3h-2v-2h2v2zm0-3h-2V8h2v2z",
@@ -491,7 +496,7 @@ function vpBefehle(M,S,b,darf){ const x=(act,t,i,o={})=>({act,t,i,...o}), idx=a=
     Datei:[x("vpDrucken","Drucken / PDF","druck",{k:"Strg+P"}),sep0,x("vpPlanAng","Planangaben","vpwPlan"),...(darf?[x("vpiHier","Aus HagerCAD-PDF ergänzen","pdf")]:[]),...(M.v.hagerPdf?[x("dateiOeffnen","Original-PDF öffnen","doc",{id:M.v.hagerPdf})]:[]),x("vpZumVt","Legende in der App öffnen","pwVt"),
       ...(PW_PROG?[]:[x("vpFenster","Im Pläne-Programm öffnen","vpFenster")]),sep0,x("vpHilfe","Tastenkürzel","vpwTasten",{k:"F1"}),x("pwZur",PW_PROG?"Zur Übersicht":"Schließen","back",{k:"Esc"}),...(PW_PROG?[x("pwFensterZu","Programm beenden","close")]:[])],
     Start:[["Werkzeuge",[x("vpWerk","Auswählen","vpwAuswahl",{v:"hand",an:VP.werk==="hand",gross:1,k:"V",tip:"Abgänge und Strompfade anklicken, Blatt mit der Maus verschieben"}),
-        ...(darf?[x("vpWerk","Stift","vpwStift",{v:"stift",an:VP.werk==="stift",k:"S",tip:"Freihand auf dem Blatt markieren – wird mitgedruckt"}),x("vpWerk","Text","vpwText",{v:"text",an:VP.werk==="text",k:"T",tip:"Text auf das Blatt setzen – wird mitgedruckt"}),x("vpUndo","Rückgängig","undo",{k:"Strg+Z",tip:"Letzte Notiz auf diesem Blatt entfernen"})]:[])]],
+        ...(darf?[x("vpWerk","Stift","vpwStift",{v:"stift",an:VP.werk==="stift",k:"S",tip:"Freihand auf dem Blatt markieren – wird mitgedruckt"}),x("vpWerk","Text","vpwText",{v:"text",an:VP.werk==="text",k:"T",tip:"Text auf das Blatt setzen – wird mitgedruckt"})]:[])]],
       ["Blatt",[x("vpBlatt","Vorheriges","chev",{v:String(Math.max(0,b-1)),aus:!b,dreh:1,k:"Bild ↑"}),x("vpBlatt","Nächstes","chev",{v:String(Math.min(S.length-1,b+1)),aus:b>=S.length-1,k:"Bild ↓"}),x("vpFit","Ganzes Blatt","vpwFit",{k:"0"})]],
       ["Abgänge",[x("vpOffen","Nächster offener","warn",{gross:1,aus:!off,badge:off||"",tip:off?`${off} Abgänge ohne Leitung oder Länge – springt zum nächsten`:"Alle Abgänge haben Leitung und Länge"}),
         x("vpAbg","Vorheriger","chev",{v:"-1",dreh:1,aus:!M.kreise.length,k:"←"}),x("vpAbg","Nächster","chev",{v:"1",aus:!M.kreise.length,k:"→"}),x("vpSelWeg","Auswahl aufheben","close",{aus:!VP.sel&&!VP.selP,k:"Esc"})]],
@@ -503,6 +508,7 @@ function vpBefehle(M,S,b,darf){ const x=(act,t,i,o={})=>({act,t,i,...o}), idx=a=
       ["Druckbild",[x("vpFarbe","Schwarz-Weiß","vpSw",{v:"s",an:!VP.farbe,gross:1}),x("vpFarbe","Farbig","vpFarbe",{v:"f",an:VP.farbe,gross:1})]]],
     Ansicht:[["Zoom",[x("vpFit","Ganzes Blatt","vpwFit",{gross:1,k:"0"}),x("vpZoom","Vergrößern","vpwPlus",{v:"1.25",k:"+"}),x("vpZoom","Verkleinern","vpwMinus",{v:"0.8",k:"−"}),x("vpZoom100","Originalgröße","vpw100",{k:"1",tip:"1 mm auf dem Blatt = 1 mm am Bildschirm"})]],
       ["Fenster",[x("vpPanelTog","Eigenschaften","vpPanel",{an:VP.panel,gross:1,k:"F4"}),x("vpVoll","Vollbild","vpVoll",{gross:1,k:"F11"})]],
+      ["Darstellung",[["light","Hell","vpwHell"],["dark","Dunkel","vpwDunkel"],["auto","Wie System","vpwAuto"]].map(([t,n,i])=>x("vpThema",n,i,{v:t,an:vpThemaJetzt()===t,gross:1,tip:"Darstellung des Programms und der App"}))],
       ["Menüband",VP_BAND.map(([m,t,i,tip])=>x("vpBandModus",t,i,{v:m,an:VP.band===m,gross:1,tip,k:m==="aus"?"Strg+F1":""}))]],
     Hilfe:[["Hilfe",[x("vpHilfe","Tastenkürzel","vpwTasten",{gross:1,k:"F1"}),...(PW_PROG_K==="vt"?[x("vpAnleitung","Anleitung","vpHilfe",{gross:1,tip:"Ausführliche Anleitung im Programm"})]:[])]]]}; }
 const vpAttr=it=>`data-act="${it.act}" ${it.v!=null?`data-v="${esc(it.v)}"`:""} ${it.id?`data-id="${esc(it.id)}"`:""} ${it.aus?"disabled":""}`;
@@ -517,7 +523,7 @@ function vpBandKompakt(G){ return G.map(([t,I])=>!I.length?"":`<div class="vpk-g
 function vpBefehlListe(M,S,b,darf){ const B=vpBefehle(M,S,b,darf), L=[]; const add=it=>{ if(!it.aus&&!L.some(x=>x.t===it.t&&x.act===it.act&&x.v===it.v)) L.push({...it,t:String(it.t).replace(/­/g,"")}); };
   B.Datei.filter(it=>!it.sep).forEach(add); VP_REG.slice(1).forEach(r=>(B[r]||[]).forEach(([,I])=>I.forEach(add)));
   S.forEach((y,i)=>add({act:"vpBlatt",t:`Blatt ${i+1}: ${y.titel}${y.unter?" · "+y.unter:""}`,i:"doc",v:String(i)})); return L; }
-function vpView(){ VP._schirm=true; const M=vpModell(nav.g,nav.id);
+function vpView(){ VP._schirm=true; vpHStart(); const M=vpModell(nav.g,nav.id);
   if(!M) return pwHuelle(pwKopf({titel:"Verteilerplan"}),`<div class="empty pw-empty">${icon("pwVt")}<h2>Verteiler nicht gefunden</h2></div>`);
   if(VP.sel&&!M.kreise.some(k=>k.id===VP.sel)) VP.sel=null;
   VP.M=M; const S=VPG.satz(M,{farbe:VP.farbe,sel:VP.sel,selP:VP.selP,hits:true,notiz:vpNotizSvg}); VP.S=S; VP._schirm=false;
@@ -528,12 +534,12 @@ function vpView(){ VP._schirm=true; const M=vpModell(nav.g,nav.id);
   document.title=`${name} – Verteilerplan${M.D.kunde?" · "+M.D.kunde:""}`;
   const ini=String((typeof ME!=="undefined"&&ME.name)||"").split(/\s+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase()||"IR";
   const kopf=`<header class="vpo-kopf vpw-kopf"><div class="vpo-li"><button type="button" class="vpo-q" data-act="pwZur" title="${PW_PROG?"Zur Übersicht":"Zurück"}" data-kurz="Esc">${icon("back")}</button>
-      ${darf?`<span class="vpw-tr"></span><button type="button" class="vpo-q" data-act="vpUndo" title="Rückgängig – letzte Notiz auf diesem Blatt" data-kurz="Strg+Z">${icon("undo")}</button>`:""}
-      <span class="vpw-gesp" title="Jede Änderung wird sofort gespeichert">${icon("vpwWolke")}<span>Gespeichert</span></span></div>
+      <span class="vpw-gesp" title="Jede Änderung wird sofort gespeichert">${icon("vpwWolke")}<span>Gespeichert</span></span>
+      ${darf?`<span class="vpw-tr"></span><button type="button" class="vpo-q" data-act="vpUndo" title="Rückgängig${VP_H.zurueck.length?` – ${VP_H.zurueck.length} Schritt${VP_H.zurueck.length===1?"":"e"}`:""}" data-kurz="Strg+Z" ${VP_H.zurueck.length?"":"disabled"}>${icon("undo")}</button><button type="button" class="vpo-q" data-act="vpRedo" title="Wiederholen" data-kurz="Strg+Y" ${VP_H.vor.length?"":"disabled"}>${icon("vpwRedo")}</button>`:""}</div>
     <div class="vpo-mi"><b>${esc(name)}</b><span> · Verteilerplan${M.D.kunde?` — ${esc(M.D.kunde)}`:""}</span></div>
-    <div class="vpo-re"><label class="vpo-such vpw-such">${icon("vpSuche")}<input id="vpSuche" type="search" placeholder="Befehle und Blätter suchen" autocomplete="off" value="${esc(VP.such||"")}"><kbd>Strg K</kbd></label><div class="vpo-treffer" id="vpTreffer"></div><span class="vpo-av" title="${esc((typeof ME!=="undefined"&&ME.name)||"")}">${esc(ini)}</span></div></header>`;
+    <div class="vpo-re"><label class="vpo-such vpw-such">${icon("vpSuche")}<input id="vpSuche" type="search" placeholder="Befehle und Blätter suchen" autocomplete="off" value="${esc(VP.such||"")}"><kbd>Strg K</kbd></label><div class="vpo-treffer" id="vpTreffer"></div>${vpAvatar()}</div></header>`;
   const dd=r=>r==="Datei"&&VP.menu==="Datei"?`<div class="vpa-dd" role="menu">${BF.Datei.map(it=>it.sep?"<hr>":`<button type="button" role="menuitem" ${vpAttr(it)}><span class="vpa-di">${icon(it.i)}</span><span class="vpa-dt">${esc(it.t)}</span>${it.k?`<kbd class="vpa-dk">${esc(it.k)}</kbd>`:""}</button>`).join("")}</div>`:"";
-  const reg=`<nav class="vpo-reg vpw-reg" role="tablist">${VP_REG.map(r=>`<span class="vpo-rw"><button type="button" role="tab" class="${r===VP.tab&&r!=="Datei"&&(VP.band!=="aus"||VP.bandAuf)?"an":""}${r==="Datei"?" datei":""}${VP.menu===r?" auf":""}" data-act="${r==="Datei"?"vpMenu":"vpReg"}" data-v="${r}" aria-selected="${r===VP.tab}">${r}</button>${dd(r)}</span>`).join("")}
+  const reg=`<nav class="vpo-reg vpw-reg" role="tablist">${VP_REG.map(r=>`<span class="vpo-rw"><button type="button" role="tab" class="${r===VP.tab&&r!=="Datei"&&(VP.band!=="aus"||VP.bandAuf)?"an":""}${r==="Datei"?" datei":""}${VP.menu===r?" auf":""}" data-act="${r==="Datei"?"vpDatei":"vpReg"}" data-v="${r}" aria-selected="${r===VP.tab}">${r}</button>${dd(r)}</span>`).join("")}
     <span class="vpo-rsp"></span><button type="button" class="vpw-ib" data-act="vpBandOpt" title="Menüband: voll, kompakt oder ausgeblendet">${icon(VP_BAND.find(x=>x[0]===VP.band)[2])}</button><button type="button" class="vpw-ib${VP.panel?" an":""}" data-act="vpPanelTog" title="Eigenschaften ein- oder ausblenden" data-kurz="F4" aria-pressed="${VP.panel}">${icon("vpPanel")}</button>
     <button type="button" class="vpw-druck" data-act="vpDrucken" title="Drucken oder als PDF speichern – A3 quer" data-kurz="Strg+P">${icon("druck")}<span>Drucken</span></button></nav>`;
   const G=BF[VP.tab]||BF.Start, zuKn=`<button type="button" class="vpw-bz" data-act="vpBandTog" title="Menüband ausblenden" data-kurz="Strg+F1">${icon("vpwBand")}</button>`;
@@ -563,11 +569,44 @@ const VP_BC=typeof BroadcastChannel==="function"?new BroadcastChannel("irrgang-g
 if(VP_BC){ const _alt=saveRec; saveRec=function(kind,rec,isNew){ const r=_alt(kind,rec,isNew); try{ VP_BC.postMessage({kind,rec:JSON.parse(JSON.stringify(rec))}); }catch(x){} return r; };
   let t=0; VP_BC.onmessage=e=>{ const {kind,rec}=e.data||{}; if(!kind||!rec||!DB[kind]||typeof DB[kind].set!=="function") return; DB[kind].set(rec.id,rec);
     clearTimeout(t); t=setTimeout(()=>{ if($("#dlg").hidden&&!document.activeElement?.matches?.("input,textarea")) render(); },200); }; }
-const VP_TASTEN=[["Werkzeuge",[["V","Auswählen"],["S","Stift"],["T","Text"],["Strg+Z","Letzte Notiz zurücknehmen"],["Esc","Auswahl aufheben, Werkzeug beenden, dann zur Übersicht"]]],
+const VP_TASTEN=[["Werkzeuge",[["V","Auswählen"],["S","Stift"],["T","Text"],["Strg+Z","Rückgängig"],["Strg+Y","Wiederholen"],["Esc","Auswahl aufheben, Werkzeug beenden, dann zur Übersicht"]]],
   ["Blatt und Ansicht",[["Bild ↑ / Bild ↓","Vorheriges / nächstes Blatt"],["Pos1 / Ende","Erstes / letztes Blatt"],["0","Ganzes Blatt"],["1","Originalgröße"],["+ / −","Vergrößern / verkleinern"],["Mausrad","Zoomen an der Mausposition"],["Ziehen","Blatt verschieben"]]],
   ["Abgänge",[["← / →","Vorheriger / nächster Abgang"],["Klick","Abgang oder Strompfad bearbeiten"]]],
   ["Programm",[["Strg+K","Befehle und Blätter suchen"],["Strg+P","Drucken oder PDF"],["F4","Eigenschaften ein/aus"],["Strg+F1","Menüband ausblenden / wieder zeigen"],["N","Neue Steuerung"],["F1","Diese Übersicht"]]]];
 const vpKbd=s=>s.split(" / ").map(a=>(a.length>1?a.split("+"):[a]).map(y=>`<kbd>${esc(y)}</kbd>`).join("<i>+</i>")).join("<i>/</i>");
+/* ---- Rückgängig / Wiederholen für alles, was auf der Arbeitsfläche geändert wird (Max 29.11.2026) ----
+   Vor jedem Speichern des Gebäudes (Abgänge, Planangaben, Steuerungen) oder einer Notiz wird der vorige Stand gemerkt.
+   Alles, was ein Klick speichert, ist ein Schritt. Der Verlauf gilt für den geöffneten Verteiler. */
+const VP_H={zurueck:[],vor:[],snap:new Map(),schritt:null,sperre:false,ziel:""};
+const vpHKey=(kind,id)=>kind+"|"+id;
+function vpHStart(){ const z=nav.g+"|"+nav.id; if(VP_H.ziel!==z){ VP_H.ziel=z; VP_H.zurueck=[]; VP_H.vor=[]; VP_H.snap.clear(); }
+  const g=DB.gebaeude.get(nav.g); if(g&&!VP_H.snap.has(vpHKey("gebaeude",g.id))) VP_H.snap.set(vpHKey("gebaeude",g.id),JSON.stringify(g)); }
+{ const _alt2=saveRec; saveRec=function(kind,rec,isNew){
+    const mit=!!(nav&&nav.v==="vplan"&&!VP_H.sperre&&rec&&(kind==="gebaeude"&&rec.id===nav.g||kind==="planeintraege"&&String(rec.planId||"").startsWith(`vp:${nav.id}:`)));
+    const k=mit?vpHKey(kind,rec.id):"", vor=!mit?null:VP_H.snap.has(k)?VP_H.snap.get(k):kind==="planeintraege"&&!isNew?JSON.stringify({...rec,deleted:false}):null;
+    const r=_alt2(kind,rec,isNew);
+    if(mit){ const nach=JSON.stringify(r||rec); VP_H.snap.set(k,nach);
+      if(vor!==null||kind==="planeintraege"){ if(!VP_H.schritt){ VP_H.schritt=[]; VP_H.zurueck.push(VP_H.schritt); if(VP_H.zurueck.length>100) VP_H.zurueck.shift(); setTimeout(()=>{ VP_H.schritt=null; },0); }
+        VP_H.schritt.push({kind,id:rec.id,vor,nach}); VP_H.vor=[]; } }
+    return r; }; }
+if(VP_BC) VP_BC.addEventListener("message",e=>{ const {kind,rec}=e.data||{}; if(rec&&VP_H.snap.has(vpHKey(kind,rec.id))) VP_H.snap.set(vpHKey(kind,rec.id),JSON.stringify(rec)); });
+function vpHSetz(e,wert){ let rec; if(wert==null){ if(e.kind!=="planeintraege") return; rec={...JSON.parse(e.nach),deleted:true}; } else rec=JSON.parse(wert);
+  const r=saveRec(e.kind,rec,false); VP_H.snap.set(vpHKey(e.kind,e.id),JSON.stringify(r||rec)); }
+function vpRueckgaengig(){ const st=VP_H.zurueck.pop(); if(!st){ toast("Nichts zum Rückgängigmachen"); return; } VP_H.schritt=null; VP_H.sperre=true; try{ [...st].reverse().forEach(e=>vpHSetz(e,e.vor)); } finally{ VP_H.sperre=false; } VP_H.vor.push(st); render(); }
+function vpWiederholen(){ const st=VP_H.vor.pop(); if(!st){ toast("Nichts zum Wiederholen"); return; } VP_H.schritt=null; VP_H.sperre=true; try{ st.forEach(e=>vpHSetz(e,e.nach)); } finally{ VP_H.sperre=false; } VP_H.zurueck.push(st); render(); }
+/* Datei-Menü im Stil der App-Menüs */
+function vpAktion(it){ const el=document.createElement("button"); el.type="button"; el.dataset.act=it.act; if(it.v!=null) el.dataset.v=it.v; if(it.id) el.dataset.id=it.id; el.hidden=true; document.body.appendChild(el); el.click(); el.remove(); }
+function vpDateiMenue(b){ const M=VP.M; if(!M) return; const D=vpBefehle(M,VP.S||[],+nav.b||0,vpDarf()).Datei, r=b.getBoundingClientRect();
+  kontextMenu(r.left,r.bottom,D.map(it=>it.sep?"-":{t:it.t,ic:it.i,kurz:it.k||"",fn:()=>vpAktion(it)})); }
+/* Konto oben rechts: Bild und Farbe wie in der App, Menü mit Konto, Einstellungen und Darstellung */
+const vpThemaJetzt=()=>{ let t=""; try{ t=localStorage.getItem(typeof TH_KEY!=="undefined"?TH_KEY:"evse_theme")||""; }catch(e){} return ["light","dark","auto"].includes(t)?t:(document.documentElement.dataset.theme||"auto"); };
+function vpAvatar(){ const n=(typeof ME!=="undefined"&&ME.name)||"", ini=String(n).split(/\s+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase()||"IR";
+  const bild=typeof ME!=="undefined"&&ME.bild, f=!bild&&typeof persFarbe==="function"&&ME.mail?persFarbe(ME.mail):"", s=f&&typeof persSchrift==="function"?persSchrift(f):"";
+  return `<button type="button" class="vpo-av vpw-av" data-act="vpKonto" title="${esc(n||"Konto")}" style="${bild?`background-image:url('${esc(bild)}');`:""}${f?`background-color:${f};`:""}${s?`color:${s};`:""}">${bild?"":esc(ini)}</button>`; }
+function vpKontoMenue(b){ const r=b.getBoundingClientRect(), t=vpThemaJetzt(), th=x=>()=>{ if(typeof applyTheme==="function") applyTheme(x); render(); };
+  kontextMenu(r.right-260,r.bottom,[{t:"Konto und Profil",ic:"person",fn:()=>pwInApp({v:"konto"})},{t:"Einstellungen",ic:"vpwEinst",fn:()=>pwInApp({v:"mehr"})},"-",
+    {t:"Hell",ic:"vpwHell",an:t==="light",fn:th("light")},{t:"Dunkel",ic:"vpwDunkel",an:t==="dark",fn:th("dark")},{t:"Wie System",ic:"vpwAuto",an:t==="auto",fn:th("auto")},
+    ...(PW_PROG?["-",{t:"Programm beenden",ic:"close",fn:()=>window.close()}]:[])]); }
 function vpHilfe(){ dialog("Tastenkürzel",`<div class="vpw-tasten">${VP_TASTEN.map(([t,L])=>`<section><h3>${esc(t)}</h3>${L.map(([a,b])=>`<div><span>${vpKbd(a)}</span><span>${esc(b)}</span></div>`).join("")}</section>`).join("")}</div>`,
   `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Schließen</button>`,{breit:true}); }
 /* Ausgeblendetes Menüband: klappt nach einem Befehl oder einem Klick daneben wieder zu */
@@ -679,7 +718,8 @@ addEventListener("keydown",e=>{ if(nav.v!=="vplan"||!$("#dlg").hidden) return; c
   if(k==="F4"){ e.preventDefault(); VP.panel=!VP.panel; render(); vpFit(); return; }
   if(k==="F1"){ e.preventDefault(); vpHilfe(); return; }
   if(feld) return;
-  if(strg&&(k==="z"||k==="Z")&&!e.shiftKey){ e.preventDefault(); if(vpDarf()) vpNotizZurueck(); return; }
+  if(strg&&(k==="z"||k==="Z")&&!e.shiftKey){ e.preventDefault(); if(vpDarf()) vpRueckgaengig(); return; }
+  if(strg&&((k==="y"||k==="Y")||((k==="z"||k==="Z")&&e.shiftKey))){ e.preventDefault(); if(vpDarf()) vpWiederholen(); return; }
   if(strg||e.altKey) return;
   if(k==="Escape"){ e.preventDefault(); if(VP.menu){ VP.menu=null; render(); return; } if(VP.sel||VP.selP){ VP.sel=null; VP.selP=null; render(); return; } if(VP.werk!=="hand"){ VP.werk="hand"; render(); return; } pwSchliessen(); return; }
   if(k==="+"||k==="=") vpZoomUm(1.25); else if(k==="-") vpZoomUm(.8); else if(k==="0") vpFit();
@@ -739,7 +779,10 @@ document.addEventListener("click",e=>{ if(nav.v==="vplan"&&VP.zog&&Date.now()-VP
     case "vpAnleitung": go({v:"pw",k:"vt",s:"anleitung"}); return;
     case "vpBlatt": nav.b=+b.dataset.v||0; VP.sel=null; VP.selP=null; render(); return;
     case "vpFit": vpFit(); return;
-    case "vpMenu": VP.menu=VP.menu===b.dataset.v?null:b.dataset.v; render(); return;
+    case "vpMenu": case "vpDatei": vpDateiMenue(b); return;
+    case "vpRedo": vpWiederholen(); return;
+    case "vpThema": if(typeof applyTheme==="function") applyTheme(b.dataset.v); render(); return;
+    case "vpKonto": vpKontoMenue(b); return;
     case "vpReg": if(VP.band==="aus"){ VP.bandAuf=!(VP.bandAuf&&VP.tab===b.dataset.v); VP.tab=b.dataset.v; VP.menu=null; render(); return; } VP.tab=b.dataset.v; VP.menu=null; render(); return;
     case "vpFenster": try{ localStorage.setItem("irrgang_plaene_fenster","1"); }catch(x){} if(vpFensterAuf(nav.g,nav.id)) zurueck(); return;
     case "vpVoll": { const el=document.documentElement; if(document.fullscreenElement) document.exitFullscreen?.(); else el.requestFullscreen?.(); return; }
@@ -756,7 +799,7 @@ document.addEventListener("click",e=>{ if(nav.v==="vplan"&&VP.zog&&Date.now()-VP
     case "vpSym": vpSetzSk("sym",b.dataset.v); return;
     case "vpZumVt": if(PW_PROG){ pwInApp({v:"vt",g:nav.g,id:nav.id}); return; } go({v:"vt",g:nav.g,id:nav.id}); return;
     case "vpDrucken": vpDrucken(); return;
-    case "vpUndo": vpNotizZurueck(); return;
+    case "vpUndo": vpRueckgaengig(); return;
     case "vpBandTog": vpBandSetz(VP.band==="aus"?(VP.bandVor||"voll"):"aus"); return;
     case "vpBandModus": vpBandSetz(b.dataset.v||"voll"); return;
     case "vpBandOpt": vpBandMenue(b); return;
