@@ -435,7 +435,6 @@ function vpMini(e){ const n=Math.min(24,e.n||0), w=200, x0=18, d=n?(w-2*x0)/Math
   return `<svg viewBox="0 0 200 140" aria-hidden="true">${s}<rect x="6" y="112" width="188" height="22" fill="#F6F8FA"/><text x="100" y="127" text-anchor="middle" font-size="11" fill="#5D6B7B">Hauptstromlaufplan</text></svg>`; }
 
 /* ---- Arbeitsfläche ---- */
-let VP_EIGENES=(()=>{ try{ return localStorage.getItem("irrgang_vplan_fenster")!=="0"; }catch(e){ return true; } })();
 const VP={tab:"Start",sel:null,selP:null,selS:null,farbe:false,werk:"hand",z:1,S:null,M:null,cam:null,panel:typeof matchMedia==="function"?matchMedia("(min-width:1100px)").matches:true};
 IC.vpPanel="M3 4h18a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v12h10V6H4zm12 0v12h4V6h-4z";
 const vpNotizId=key=>`vp:${nav.id}:${key}`;
@@ -455,11 +454,11 @@ IC.vpVoll=IC.vpVoll||"M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3
 IC.vpKlemme=IC.vpKlemme||"M4 4h4v16H4zm6 0h4v16h-4zm6 0h4v16h-4zM5 7h2v2H5zm6 0h2v2h-2zm6 0h2v2h-2z";
 IC.vpListe=IC.vpListe||"M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z";
 const VP_REG=["Datei","Start","Einfügen","Stromlaufplan","Klemmen","Ansicht","Hilfe"];
-function vpBefehle(M,S,b,darf){ const x=(act,t,i,o={})=>({act,t,i,...o}), idx=a=>S.findIndex(y=>y.art===a);
+function vpBefehle(M,S,b,darf){ const x=(act,t,i,o={})=>({act,t,i,...o}), idx=a=>S.findIndex(y=>y.art===a), sep0={act:"",t:"",sep:1};
   const zu=(a,t,i)=>{ const j=idx(a); return x("vpBlatt",t,i,{v:String(Math.max(0,j)),aus:j<0}); };
   return {
     Datei:[x("vpDrucken","Drucken / PDF","druck",{k:"Strg+P",gross:1}),...(darf?[x("vpiHier","Aus HagerCAD-PDF ergänzen","pdf")]:[]),...(M.v.hagerPdf?[x("dateiOeffnen","Original-PDF öffnen","doc",{id:M.v.hagerPdf})]:[]),
-      ...(VP_FENSTER?[]:[x("vpFenster","In eigenem Fenster öffnen","vpFenster")]),x("vpZumVt","Verteiler (Legende) öffnen","pwVt"),...(VP_FENSTER?[x("vpInApp","Künftig in der App öffnen","back")]:[]),x("pwZur",VP_FENSTER?"Fenster schließen":"Schließen","close",{k:"Esc"})],
+      ...(PW_PROG?[]:[x("vpFenster","Im Pläne-Programm öffnen","vpFenster")]),x("vpZumVt","Verteiler (Legende) in der App öffnen","pwVt"),sep0,x("pwZur",PW_PROG?"Zur Übersicht":"Schließen","back",{k:"Esc"}),...(PW_PROG?[x("pwFensterZu","Pläne-Programm beenden","close"),x("pwInApp","Pläne künftig in der App öffnen","back")]:[])],
     Start:[["Werkzeug",[x("vpWerk","Auswählen","pnHand",{v:"hand",an:VP.werk==="hand",gross:1}),...(darf?[x("vpWerk","Stift","pnStift",{v:"stift",an:VP.werk==="stift"}),x("vpWerk","Text","pnText",{v:"text",an:VP.werk==="text"}),x("vpUndo","Notiz zurück","pnUndo")]:[])]],
       ["Blatt",[x("vpBlatt","Vorheriges","chev",{v:String(Math.max(0,b-1)),aus:!b,dreh:1}),x("vpBlatt","Nächstes","chev",{v:String(Math.min(S.length-1,b+1)),aus:b>=S.length-1}),x("vpFit","Ganzes Blatt","pnFit")]],
       ["Auswahl",[x("vpSelWeg","Auswahl aufheben","close"),x("vpPlanAng","Planangaben","vpPanel")]],
@@ -473,7 +472,7 @@ function vpBefehle(M,S,b,darf){ const x=(act,t,i,o={})=>({act,t,i,...o}), idx=a=
     Klemmen:[["Blätter",[zu("kl","Klemmenplan","vpKlemme",{}),zu("vd","Verdrahtungsliste","vpListe"),zu("stk","Klemmen-Stückliste","vpListe")]],
       ["Steuerung",[...(darf?[x("vsNeu","Neue Steuerung","vpSteuer",{gross:1})]:[])]]],
     Ansicht:[["Zoom",[x("vpFit","Ganzes Blatt","pnFit",{gross:1}),x("vpZoom","Vergrößern","pnPlus",{v:"1.25"}),x("vpZoom","Verkleinern","pnMinus",{v:"0.8"}),x("vpZoom100","100 %","pnFit")]],
-      ["Fenster",[x("vpPanelTog","Eigenschaften","vpPanel",{an:VP.panel,gross:1}),x("vpVoll","Vollbild","vpVoll"),...(VP_FENSTER?[]:[x("vpFenster","Eigenes Fenster","vpFenster")])]],
+      ["Fenster",[x("vpPanelTog","Eigenschaften","vpPanel",{an:VP.panel,gross:1}),x("vpVoll","Vollbild","vpVoll"),...(PW_PROG?[]:[x("vpFenster","Pläne-Programm","vpFenster")])]],
       ["Druckbild",[x("vpFarbe","Schwarz-Weiß","vpSw",{v:"s",an:!VP.farbe}),x("vpFarbe","Farbig","vpFarbe",{v:"f",an:VP.farbe})]]],
     Hilfe:[["Hilfe",[x("vpHilfe","Bedienung und Tastenkürzel","vpHilfe",{gross:1})]]]}; }
 const vpAttr=it=>`data-act="${it.act}" ${it.v!=null?`data-v="${esc(it.v)}"`:""} ${it.id?`data-id="${esc(it.id)}"`:""} ${it.aus?"disabled":""}`;
@@ -482,9 +481,8 @@ function vpBand(G){ return G.map(([t,I])=>{ if(!I.length) return ""; const gross
     return `<div class="vpb-gr"><div class="vpb-gi">${gross.map(it=>`<button type="button" class="vpb-g${it.an?" an":""}" ${vpAttr(it)} title="${esc(it.t)}"><span class="${it.dreh?"dreh":""}">${icon(it.i)}</span><span>${esc(it.t)}</span></button>`).join("")}
       ${spalten.map(sp=>`<div class="vpb-sp">${sp.map(it=>`<button type="button" class="vpb-k${it.an?" an":""}" ${vpAttr(it)}><span class="${it.dreh?"dreh":""}">${icon(it.i)}</span>${esc(it.t)}</button>`).join("")}</div>`).join("")}</div><div class="vpb-gt">${esc(t)}</div></div>`; }).join(""); }
 function vpBefehlListe(M,S,b,darf){ const B=vpBefehle(M,S,b,darf), L=[]; const add=it=>{ if(!it.aus&&!L.some(x=>x.t===it.t&&x.act===it.act&&x.v===it.v)) L.push(it); };
-  B.Datei.forEach(add); VP_REG.slice(1).forEach(r=>(B[r]||[]).forEach(([,I])=>I.forEach(add)));
+  B.Datei.filter(it=>!it.sep).forEach(add); VP_REG.slice(1).forEach(r=>(B[r]||[]).forEach(([,I])=>I.forEach(add)));
   S.forEach((y,i)=>add({act:"vpBlatt",t:`Blatt ${i+1}: ${y.titel}${y.unter?" · "+y.unter:""}`,i:"doc",v:String(i)})); return L; }
-const VP_FENSTER=/[#&]vplan=/.test(location.hash||"")&&!!window.opener;
 function vpView(){ VP._schirm=true; const M=vpModell(nav.g,nav.id);
   if(!M) return pwHuelle(pwKopf({titel:"Verteilerplan"}),`<div class="empty pw-empty">${icon("pwVt")}<h2>Verteiler nicht gefunden</h2></div>`);
   if(VP.sel&&!M.kreise.some(k=>k.id===VP.sel)) VP.sel=null;
@@ -495,11 +493,11 @@ function vpView(){ VP._schirm=true; const M=vpModell(nav.g,nav.id);
   const BF=vpBefehle(M,S,b,darf), titel=`${M.v.name||"Verteiler"} – Verteilerplan`;
   document.title=`${titel}${M.D.kunde?" · "+M.D.kunde:""}`;
   const ini=String((typeof ME!=="undefined"&&ME.name)||"").split(/\s+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase()||"IR";
-  const kopf=`<header class="vpo-kopf"><div class="vpo-li"><button type="button" class="vpo-q" data-act="pwZur" title="${VP_FENSTER?"Fenster schließen":"Zurück zur App"} (Esc)">${icon(VP_FENSTER?"close":"back")}</button><span class="vpo-app">${icon("pwVt")}</span>
+  const kopf=`<header class="vpo-kopf"><div class="vpo-li"><button type="button" class="vpo-q" data-act="pwZur" title="${PW_PROG?"Zur Übersicht":"Zurück zur App"} (Esc)">${icon("back")}</button><span class="vpo-app">${icon("pwVt")}</span>
       <button type="button" class="vpo-q" data-act="vpUndo" title="Letzte Notiz zurücknehmen" ${darf?"":"disabled"}>${icon("pnUndo")}</button><button type="button" class="vpo-q" data-act="vpDrucken" title="Drucken / PDF (Strg+P)">${icon("druck")}</button><span class="vpo-gesp">Automatisch gespeichert</span></div>
     <div class="vpo-mi"><b>${esc(titel)}</b>${M.D.kunde?`<span> — ${esc(M.D.kunde)}</span>`:""}</div>
     <div class="vpo-re"><label class="vpo-such">${icon("vpSuche")}<input id="vpSuche" type="search" placeholder="Befehle und Blätter suchen" autocomplete="off" value="${esc(VP.such||"")}"></label><div class="vpo-treffer" id="vpTreffer"></div><span class="vpo-av" title="${esc((typeof ME!=="undefined"&&ME.name)||"")}">${esc(ini)}</span></div></header>`;
-  const reg=`<nav class="vpo-reg" role="tablist">${VP_REG.map(r=>`<span class="vpo-rw"><button type="button" role="tab" class="${r===VP.tab&&r!=="Datei"?"an":""}${r==="Datei"?" datei":""}${VP.menu===r?" auf":""}" data-act="${r==="Datei"?"vpMenu":"vpReg"}" data-v="${r}" aria-selected="${r===VP.tab}">${r}</button>${r==="Datei"&&VP.menu==="Datei"?`<div class="vpa-dd" role="menu">${BF.Datei.map(it=>`<button type="button" role="menuitem" ${vpAttr(it)}><span class="vpa-di">${icon(it.i)}</span><span class="vpa-dt">${esc(it.t)}</span><span class="vpa-dk">${esc(it.k||"")}</span></button>`).join("")}</div>`:""}</span>`).join("")}
+  const reg=`<nav class="vpo-reg" role="tablist">${VP_REG.map(r=>`<span class="vpo-rw"><button type="button" role="tab" class="${r===VP.tab&&r!=="Datei"?"an":""}${r==="Datei"?" datei":""}${VP.menu===r?" auf":""}" data-act="${r==="Datei"?"vpMenu":"vpReg"}" data-v="${r}" aria-selected="${r===VP.tab}">${r}</button>${r==="Datei"&&VP.menu==="Datei"?`<div class="vpa-dd" role="menu">${BF.Datei.map(it=>it.sep?"<hr>":`<button type="button" role="menuitem" ${vpAttr(it)}><span class="vpa-di">${icon(it.i)}</span><span class="vpa-dt">${esc(it.t)}</span><span class="vpa-dk">${esc(it.k||"")}</span></button>`).join("")}</div>`:""}</span>`).join("")}
     <span class="vpo-rsp"></span><button type="button" class="vpo-rk${VP.panel?" an":""}" data-act="vpPanelTog">${icon("vpPanel")}Eigenschaften</button><button type="button" class="vpo-rk prim" data-act="vpDrucken">${icon("druck")}Drucken / PDF</button></nav>`;
   const band=`<div class="vpo-band" role="toolbar">${vpBand(BF[VP.tab]||BF.Start)}</div>`;
   const reiter=`<div class="vpa-reiter"><button type="button" class="vpa-rp dreh" data-act="vpBlatt" data-v="${Math.max(0,b-1)}" aria-label="Vorheriges Blatt" ${b?"":"disabled"}>${icon("chev")}</button><button type="button" class="vpa-rp" data-act="vpBlatt" data-v="${Math.min(S.length-1,b+1)}" aria-label="Nächstes Blatt" ${b<S.length-1?"":"disabled"}>${icon("chev")}</button>
@@ -517,14 +515,8 @@ function vpTreffer(){ const box=document.getElementById("vpTreffer"); if(!box||!
 document.addEventListener("keydown",e=>{ if(e.target&&e.target.id==="vpSuche"){ if(e.key==="Enter"){ const f=document.querySelector("#vpTreffer button"); if(f){ e.preventDefault(); VP.such=""; f.click(); } } if(e.key==="Escape"){ VP.such=""; e.target.value=""; vpTreffer(); e.stopPropagation(); } } },true);
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("#vpTreffer button"); if(t){ VP.such=""; setTimeout(()=>{ const i=document.getElementById("vpSuche"); if(i) i.value=""; vpTreffer(); },0); } },true);
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="vpZr"&&VP.cam){ const z=VP.cam.z0*(+e.target.value/100); vpZoomUm(z/VP.cam.z); } });
-/* Eigenes Programmfenster: Link …#vplan=<Gebäude>.<Verteiler> */
-function vpFensterAuf(g,id){ const u=location.pathname+location.search+`#vplan=${encodeURIComponent(g)}.${encodeURIComponent(id)}`;
-  const w=window.open(u,"vplan-"+id,`popup=yes,width=${Math.min(screen.availWidth||1600,1680)},height=${Math.min(screen.availHeight||1000,1050)},left=40,top=30`);
-  if(w){ try{ w.focus(); }catch(x){} return true; } return false; }
-function vpLinkPruefen(n){ const m=/[#&]vplan=([^.&]+)\.([^&]+)/.exec(location.hash||""); if(!m) return; const g=decodeURIComponent(m[1]), id=decodeURIComponent(m[2]);
-  if(typeof nav==="undefined"||nav.v==="login"||!DB.gebaeude||!DB.gebaeude.get(g)){ if((n||0)<60) setTimeout(()=>vpLinkPruefen((n||0)+1),400); return; }
-  if(nav.v!=="vplan"||nav.id!==id){ VP.sel=null; VP.selP=null; VP.werk="hand"; go({v:"vplan",g,id,b:0}); } }
-setTimeout(()=>vpLinkPruefen(),300); addEventListener("hashchange",()=>vpLinkPruefen());
+/* Alte Links …#vplan=<Gebäude>.<Verteiler> öffnen jetzt das Pläne-Programm */
+function vpFensterAuf(g,id){ return pwProgrammAuf({v:"vplan",g,id,b:0,zur:{v:"pw",k:"vt"}}); }
 /* Änderungen zwischen App und Planfenster sofort abgleichen */
 const VP_BC=typeof BroadcastChannel==="function"?new BroadcastChannel("irrgang-gt"):null;
 if(VP_BC){ const _alt=saveRec; saveRec=function(kind,rec,isNew){ const r=_alt(kind,rec,isNew); try{ VP_BC.postMessage({kind,rec:JSON.parse(JSON.stringify(rec))}); }catch(x){} return r; };
@@ -654,16 +646,15 @@ document.addEventListener("click",e=>{ if(nav.v==="vplan"&&VP.zog&&Date.now()-VP
   e.stopPropagation(); e.preventDefault();
   switch(a){
     case "vpAuf": VP.sel=null; VP.selP=null; VP.selS=null; VP.werk="hand"; VP.z=1;
-      if(VP_EIGENES&&matchMedia("(min-width:1100px) and (pointer:fine)").matches&&vpFensterAuf(b.dataset.g,b.dataset.id)) return;
+      if(!PW_PROG&&pwProgrammGewuenscht()&&vpFensterAuf(b.dataset.g,b.dataset.id)) return;
       go({v:"vplan",g:b.dataset.g,id:b.dataset.id,b:0,zur:nav.v==="pw"?{v:"pw",k:"vt",kunde:nav.kunde||""}:{...nav}}); return;
     case "vpBlatt": nav.b=+b.dataset.v||0; VP.sel=null; VP.selP=null; render(); return;
     case "vpFit": vpFit(); return;
     case "vpMenu": VP.menu=VP.menu===b.dataset.v?null:b.dataset.v; render(); return;
     case "vpReg": VP.tab=b.dataset.v; VP.menu=null; render(); return;
-    case "vpFenster": if(vpFensterAuf(nav.g,nav.id)){ VP_EIGENES=true; try{ localStorage.setItem("irrgang_vplan_fenster","1"); }catch(x){} zurueck(); } else toast("Fenster wurde vom Browser blockiert – Pop-ups für die App erlauben"); return;
+    case "vpFenster": try{ localStorage.setItem("irrgang_plaene_fenster","1"); }catch(x){} if(vpFensterAuf(nav.g,nav.id)) zurueck(); return;
     case "vpVoll": { const el=document.documentElement; if(document.fullscreenElement) document.exitFullscreen?.(); else el.requestFullscreen?.(); return; }
     case "vpZoom100": if(VP.cam) vpZoomUm((420*96/25.4/VP_BW)/VP.cam.z); return;   /* Originalgröße: 1 mm auf dem Blatt = 1 mm am Bildschirm */
-    case "vpInApp": VP_EIGENES=false; try{ localStorage.setItem("irrgang_vplan_fenster","0"); }catch(x){} toast("Verteilerpläne öffnen künftig in der App"); return;
     case "vpHilfe": vpHilfe(); return;
     case "vpPlanAng": VP.sel=null; VP.selP=null; VP.panel=true; render(); return;
     case "vpPanelTog": VP.panel=!VP.panel; render(); vpFit(); return;
@@ -674,7 +665,7 @@ document.addEventListener("click",e=>{ if(nav.v==="vplan"&&VP.zog&&Date.now()-VP
     case "vpKabW": vpSetzSk("leitung",b.dataset.v); return;
     case "vpPh": vpSetzSk("ph",b.dataset.v); return;
     case "vpSym": vpSetzSk("sym",b.dataset.v); return;
-    case "vpZumVt": go({v:"vt",g:nav.g,id:nav.id}); return;
+    case "vpZumVt": if(PW_PROG){ pwInApp({v:"vt",g:nav.g,id:nav.id}); return; } go({v:"vt",g:nav.g,id:nav.id}); return;
     case "vpDrucken": vpDrucken(); return;
     case "vpUndo": { const E=pnEintraege(vpNotizId(vpBlattKey())).filter(x=>pnDarfE(x)); const x=E[E.length-1]; if(!x) return; x.deleted=true; saveRec("planeintraege",x); render(); return; }
     case "vpTextOk": { const t=String(formVals().vpTx||"").trim(); closeOverlays(); if(t&&VP_TXT) vpNotiz({typ:"text",x:VP_TXT[0],y:VP_TXT[1],text:t.slice(0,200)}); VP_TXT=null; return; }
