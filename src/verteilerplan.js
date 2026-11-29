@@ -136,7 +136,7 @@ const VPG=(()=>{
       else if(k.vp&&k.vp.akt&&!k.intern){ s+=LP(x,130,x,138,p)+kontakt(x,138,"",16)+LP(x,154,x,YKL-.8,p); }
       else s+=LP(x,130,x,k.intern?YKL-12:YKL-.8,p); });
     if(!U&&k.vp&&k.vp.akt&&!k.intern){ const [ab,...kn]=String(k.vp.akt).split(" "); s+=geraetText(xc-4.4,141,[ab,kn.join(" ")]); }
-    if(U){ if(n>1) s+=L(xc-1.8,146.3,xc+n*5-1.8,146.3,.25,K,DASH); s+=geraetText(xc-4.4,141,[U.bmk,POS[U.bmk]?"/"+POS[U.bmk]:""]); }
+    if(U){ if(n>1) s+=L(xc-1.8,146.3,xc+n*5-1.8,146.3,.25,K,DASH); s+=geraetText(xc-4.4,141,U.akt?[U.bmk,`Kanal ${U.kanal}`]:[U.bmk,POS[U.bmk]?"/"+POS[U.bmk]:""]); }
     if(n>1) s+=L(xc-1.8,121.3,xc+n*5-1.8,121.3,.25,K,DASH);
     if(k.rcbo){ s+=L(xc-1.8,124.3,xc+n*5+1,124.3,.25,K,DASH)+R(xc+n*5+1,121.6,5.4,5,{f:"#fff"})+T(xc+n*5+3.7,125.1,"IΔ",{s:1.7,a:"middle"}); }
     s+=geraetText(xc-4.4,113,[k.kz,k.c,k.In&&`${String(k.In).replace(".",",")} A`,k.rcbo&&(k.idn?`${k.idn} mA`:"FI/LS")]);
@@ -145,7 +145,7 @@ const VPG=(()=>{
       s+=tabWert(xc+2.5,{nr:k.abg,sym:"knx",t1:k.t1,t2:k.t2||"Steuerung "+(S.name||"")});
       s+=hl; if(o.hits){ const xm=xc+2.5; s+=`<rect data-vpk="${X(k.id)}" x="${bX}" y="${bY}" width="${bW}" height="${bH}" fill="#000" fill-opacity="0" style="cursor:pointer"/>`+`<rect data-vpk="${X(k.id)}" data-vpz="bez" x="${xc-6}" y="${YT+43}" width="${xm+1.1-(xc-6)}" height="17" fill="#000" fill-opacity="0" style="cursor:text"/>`; } return s; }
     const xn=xc+n*5, xp=xn+5, tapN=tap.N;
-    const hatN=k.funk.includes("N"), hatPE=k.funk.includes("PE"), dL=k.ans==="direkt", dN=dL||k.ans==="npe", dPE=dN||k.ans==="pe";
+    const hatN=k.funk.includes("N"), hatPE=k.funk.includes("PE"), dL=k.ans==="direkt"||k.ans==="l", dN=k.ans==="direkt"||k.ans==="npe", dPE=dN||k.ans==="pe";
     if(hatN) s+=LP(xn,tapN,xn,YKL-.8,"N")+dot(xn,tapN); if(hatPE) s+=LP(xp,YPE,xp,YKL-.8,"PE")+dot(xp,YPE);
     const KL=[...ph.map((p,i)=>[xc+i*5,String(k.kl[i]??""),dL,p]),hatN&&[xn,"N",dN,"N"],hatPE&&[xp,"PE",dPE,"PE"]].filter(Boolean);
     KL.forEach(([x,t,d,p])=>{ s+=d?LP(x,YKL-.8,x,YKL+.6,p)+`<path d="M${x-.85} ${YKL+.4} L${x+.85} ${YKL+.4} L${x} ${YKL+2} Z" fill="${K}"/>`:klemme(x,YKL)+T(x-.7,YKL-2,t,{s:1.6,r:-90}); });
@@ -264,7 +264,7 @@ const VPG=(()=>{
     M.kreise.forEach(k=>{ if(k.ueber) k.ueber.k.forEach((c,i)=>drht.push({von:`${k.kz}:${2+2*i}`,nach:`${k.ueber.bmk}:${c[0]}`,qs:qsVon(k),ader:"BN",hin:`${k.t1} über ${k.ueber.bmk}`})); });
     /* Abgänge auf normalen Leisten */
     M.gruppen.forEach(g=>g.kreise.forEach(k=>{ if(steuerLeisten.has(k.leiste)||k.intern) return;
-      let st0=null; const n=Math.max(1,Math.min(9,+k.vp.kabel||1)), qs=qsVon(k), nsrc=nVon(k), fL=k.funk.filter(f=>f.startsWith("L")), hatN=k.funk.includes("N"), hatPE=k.funk.includes("PE"), dL=k.ans==="direkt", dN=dL||k.ans==="npe", dPE=dN||k.ans==="pe";
+      let st0=null; const n=Math.max(1,Math.min(9,+k.vp.kabel||1)), qs=qsVon(k), nsrc=nVon(k), fL=k.funk.filter(f=>f.startsWith("L")), hatN=k.funk.includes("N"), hatPE=k.funk.includes("PE"), dL=k.ans==="direkt"||k.ans==="l", dN=k.ans==="direkt"||k.ans==="npe", dPE=dN||k.ans==="pe";
       const st=new Proxy({},{get:(o,p)=>(st0||(st0=leiste(k.leiste)))[p],set:(o,p,v)=>{ (st0||(st0=leiste(k.leiste)))[p]=v; return true; }});
       k.kl=[]; k.res=[]; const C=Array.from({length:n},()=>[]);
       if(n===1){ if(!dL) fL.forEach((f,i)=>{ const nr=nrNeu(st); k.kl.push(nr); C[0].push(add(st,{fn:f,nr,innen:innenL(k,i),qs,hin:k.t1})); });
@@ -441,7 +441,15 @@ const VPG=(()=>{
     M.gruppen.forEach(g=>{ if(g.rcd) Z.push([g.rcd.kz,g.rcd.bez||"Fehlerstromschutzschalter",[g.rcd.in&&`${g.rcd.in} A`,g.rcd.idn&&`${g.rcd.idn} mA`,g.rcd.typ&&`Typ ${g.rcd.typ}`,g.rcd.gerat].filter(Boolean).join(" / "),g.zwei?"2":"4","","","","",POS[g.rcd.kz]||""]);
       g.kreise.forEach(k=>Z.push([k.kz,[k.t1,k.t2].filter(Boolean).join(" · "),[k.schutz,k.gerat].filter(Boolean).join(" · "),k.p3?"3":"1",k.kabRoh||"",k.m!=null?`${String(k.m).replace(".",",")} m`:"",k.w,k.intern?`intern (${k.intern.leiste})`:`${k.leiste}: ${[...(k.kl||[]),...(k.res||[])].join(", ")}`,POS[k.kz]||""])); });
     M.strg.forEach(S=>S.geraete.forEach(d=>{ const T0=VS()[d.typ]||{}; Z.push([d.bmk,[d.bez,T0.t].filter(Boolean).join(" · "),T0.bsp||"","",T0.ort==="feld"?(d.kabelTyp||T0.kabel||""):"","",T0.ort==="feld"?(d.kabel||d._wAuto||""):"",T0.ort==="feld"?S.leiste:"",POS[d.bmk]||""]); }));
+    (M.aktoren||[]).forEach(a=>{ const n=M.kreise.filter(k=>k.akt&&k.akt.aid===a.id).length; Z.push([a.bmk,[a.bez||"KNX-Schaltaktor",`${n}/${a.kan} Kanäle belegt`].join(" · "),a.typ||"","","","","","",POS[a.bmk]||""]); });
     M.geraete.forEach(e=>Z.push([e.kz,e.bez,e.schutz,"","","","","",""]));
+    return Z; }
+  const AKT_SP=[["Aktor",28],["Kanal",16],["Anschluss",22],["Abgang",26],["Bezeichnung",112],["Ort",58],["Klemme",36],["Leitung",32],["Blatt",22]];
+  function aktZeilen(M){ const Z=[], BU="ABCDEFGHIJKLMNOPQRSTUVWX";
+    (M.aktoren||[]).forEach(a=>{ for(let i=0;i<a.kan;i++){ const c=BU[i], K=M.kreise.filter(k=>k.akt&&k.akt.aid===a.id&&k.akt.kanal===c), pins=`${2*i+1}–${2*i+2}`;
+      const kopf=i?"":a.bmk;
+      if(!K.length){ Z.push([kopf,c,pins,"","Reserve","","","",""]); continue; }
+      K.forEach(k=>Z.push([kopf,c,pins,k.kz,k.t1,k.t2||"",k.ans==="l"||k.ans==="direkt"?"direkt am Aktor":`${k.leiste}:${(k.kl||[])[0]||"–"}`,k.w||"",POS[k.kz]||""])); } });
     return Z; }
 
   /* ---- Plansatz (zwei Durchgänge: der erste legt die Querverweise fest, der zweite zeichnet mit ihnen) ---- */
@@ -450,10 +458,10 @@ const VPG=(()=>{
     M.gruppen.forEach(g=>g._teile=[]);
     const HB=MAN?[]:packen(M.gruppen); HB.forEach(b=>b.teile.forEach(t=>t.g._teile.push(t)));
     const STB=[]; M.strg.forEach(S=>{ for(let i=0;i<Math.max(1,S.P.length);i+=9) STB.push({S,P:S.P.slice(i,i+9),teil:i}); });
-    const Z0=bmlZeilen(M), nBml=Math.max(1,Math.ceil(Z0.length/32)), nVd=VD.drht.length?Math.ceil(VD.drht.length/32):0;
+    const Z0=bmlZeilen(M), nBml=Math.max(1,Math.ceil(Z0.length/32)), nVd=VD.drht.length?Math.ceil(VD.drht.length/32):0, ZA=aktZeilen(M), nAkt=ZA.length?Math.ceil(ZA.length/32):0;
     const KS=klemmenSeiten(VD.leisten), STK=stueckliste(VD.leisten), nStk=STK.length?Math.ceil(STK.length/32):0;
     const mitStrang=!!(M.strang&&M.strang.zeigen);
-    const nH=Math.max(1,HB.length); NBL=2+(mitStrang?1:0)+nH+STB.length+nBml+nVd+nStk+KS.length+(M.frei||[]).length;
+    const nH=Math.max(1,HB.length); NBL=2+(mitStrang?1:0)+nH+STB.length+nBml+nAkt+nVd+nStk+KS.length+(M.frei||[]).length;
     const zeichnen=()=>{ const B=[]; let nr=3;
       if(mitStrang) B.push({key:"strang",titel:"Strangschema",unter:"Verteiler im Gebäude",svg:strangBlatt(nr++,"strang",M,o),art:"strang"});
       if(MAN){ const leer=typeof vpnAlle==="function"&&!vpnAlle("man0").length&&VP._schirm;
@@ -462,6 +470,8 @@ const VPG=(()=>{
       HB.forEach((b,i)=>{ b.teile.forEach(t=>{ if(t.fort) t.g.fortVon=`${nr-1}-B,11`; }); const key="hs"+i, n0=nr++; B.push({key,titel:"Hauptstromlaufplan",svg:hslpBlatt(n0,key,b,o,i?`${n0-1}-A,11`:"",i<HB.length-1?`${n0+1}-A,1`:""),unter:b.unter,art:"hs"}); });
       STB.forEach((x,i)=>{ const key=`st-${x.S.id}-${x.teil}`; B.push({key,titel:"Steuerstromlaufplan",unter:x.S.name||"Schaltung",svg:steuerBlatt(nr++,key,x.S,x.P,x.teil,o),art:"st",sid:x.S.id}); });
       const Z=bmlZeilen(M); for(let i=0;i<nBml;i++){ const key="bml"+i; B.push({key,titel:"Betriebsmittelliste",unter:nBml>1?`Teil ${i+1}`:"Geräte im Verteiler",svg:tabelleBlatt(nr++,key,"Betriebsmittelliste","Geräte im Verteiler",BML_SP,Z.slice(i*32,i*32+32),o),art:"bml"}); }
+      const ZA2=aktZeilen(M); for(let i=0;i<nAkt;i++){ const key="akt"+i, n0=nr++; if(!i) (M.aktoren||[]).forEach(a=>{ POS[a.bmk]=String(n0); });
+        B.push({key,titel:"Aktorbelegung",unter:"KNX-Aktoren"+(nAkt>1?` · Teil ${i+1}`:""),svg:tabelleBlatt(n0,key,"Aktorbelegung","KNX-Aktoren · Kanäle und Abgänge",AKT_SP,ZA2.slice(i*32,i*32+32),o,"Belegung von Hand festgelegt – danach in der ETS übernehmen. Anschlüsse am Aktor: Kanal A 1–2, B 3–4 … (am Datenblatt prüfen). Reserve = Kanal frei."),art:"akt"}); }
       const VZ=VD.drht.map((d,i)=>[String(i+1),d.von,d.nach,d.qs,d.ader,d.hin]);
       for(let i=0;i<nVd;i++){ const key="vd"+i; B.push({key,titel:"Verdrahtungsliste",unter:"Innenverdrahtung"+(nVd>1?` · Teil ${i+1}`:""),svg:tabelleBlatt(nr++,key,"Verdrahtungsliste","Innenverdrahtung",[["Nr.",14],["von",56],["nach",56],["mm²",16],["Ader",20],["Hinweis",206]],VZ.slice(i*32,i*32+32),o,"Aderfarben: BN braun (L), BU blau (N), GNYE grün-gelb (PE), GY grau (Signal) · H07V-K mit Aderendhülse"),art:"vd"}); }
       for(let i=0;i<nStk;i++){ const key="stk"+i; B.push({key,titel:"Klemmen-Stückliste",unter:"WAGO TOPJOB S (Beispiel)",svg:tabelleBlatt(nr++,key,"Klemmen-Stückliste","WAGO TOPJOB S · Beispielartikel",[["Artikel",40],["Bezeichnung",150],["Anzahl",30]],STK.slice(i*32,i*32+32),o,"Artikelnummern sind Beispiele (WAGO TOPJOB S) und vor der Bestellung zu prüfen. Querbrücker im Brückenschacht."),art:"stk"}); }
@@ -537,12 +547,17 @@ function vpModell(gid,vId){ const L=vtL(gid,vId), g=vtGeb(gid), v=g&&g.verteiler
   G.forEach(gr=>gr.kreise.forEach(k=>{ const u=k.vp.ueber; if(!u) return; const S=STRG.find(x=>x.id===u.s), d=S&&S.geraete.find(x=>x.id===u.g); if(!d) return;
     const T=(typeof VS_TYP!=="undefined"&&VS_TYP[d.typ])||{}; let KK=(T.k||[]).filter(c=>c[2]); if(!KK.length) KK=(T.k||[]).filter(c=>c[1]==="S");
     k.ueber={bmk:d.bmk,k:KK.slice(0,k.p3?3:1).map(c=>[...c[0].split("-").map(p=>vsPin(d,p)),c[0]]),sid:S.id,gid:d.id}; }));
+  /* KNX-Aktoren: Abgang hängt an einem Kanal → Kontakt zwischen LS und Klemme (wie „über Schütz“) */
+  const AKT=(v.aktoren||[]).map(a=>({...a,kan:Math.max(1,Math.min(24,+a.kan||8))})), BU="ABCDEFGHIJKLMNOPQRSTUVWX";
+  G.forEach(gr=>gr.kreise.forEach(k=>{ const q=k.vp.ak; if(!q) return; const a=AKT.find(x=>x.id===q.a), i=BU.indexOf(q.k); if(!a||i<0||i>=a.kan){ k.aktFehlt=true; return; }
+    k.akt={aid:a.id,bmk:a.bmk,kanal:q.k,typ:a.typ||"",pins:[String(2*i+1),String(2*i+2)]};
+    if(!k.ueber) k.ueber={bmk:a.bmk,k:[[k.akt.pins[0],k.akt.pins[1],"K"+q.k]],akt:true,kanal:q.k,aid:a.id}; }));
   const ESP=typeof vpEspFinde==="function"?vpEspFinde(g,vId):null;
   const netz=String((ESP&&ESP.netz)||L.netz||"").match(/TN-C-S|TN-S|TN-C|TT|IT/i);
   const logo=(document.querySelector(".logo.l-hell")||{}).src||"";
   const D={kunde:L.kunde||o.titel||"",adr:L.anschrift||"",titel:v.name||"Verteiler",dok:P.nr||"",datum:ecDatum(L.stand||ecHeute()),ers:L.ersteller||"",best:P.best||"",angebot:P.angebot||"",
     netz:netz?netz[0].toUpperCase():"TN-S",einsp:P.einsp||(ESP?vpEspText(ESP):""),ik3:ESP&&ESP.ik3||"",ik1:ESP&&ESP.ik1||"",art:P.art||"",index:P.index||"0",anl:P.anl||"=",ort:P.ort||`+${v.name||"UV"}`,logo,firma:"Elektro Irrgang · Inh. Joachim Irrgang · Hahner Weg 2 · 51545 Waldbröl"};
-  return {L,g,v,D,gruppen:G.filter(x=>x.kreise.length),kreise:G.flatMap(x=>x.kreise),geraete,strg:STRG,frei:(v.blaetter||[]).map(f=>({...f})),esp:ESP,strang:typeof vpStrang==="function"?vpStrang(g,vId):null}; }
+  return {L,g,v,D,gruppen:G.filter(x=>x.kreise.length),kreise:G.flatMap(x=>x.kreise),geraete,strg:STRG,aktoren:AKT,frei:(v.blaetter||[]).map(f=>({...f})),esp:ESP,strang:typeof vpStrang==="function"?vpStrang(g,vId):null}; }
 
 /* ---- Liste im Bereich Verteilerpläne ---- */
 function vpListe(f={}){ const A=pwVtAlle().filter(e=>(!f.kunde||e.kundeId===f.kunde)&&(!f.q||suPasst(f.q,e.such||"")));
@@ -624,7 +639,7 @@ function vpBefehle(M,S,b,darf){ const x=(act,t,i,o={})=>({act,t,i,...o}), idx=a=
         x("vpAbg","Vorheriger","chev",{v:"-1",dreh:1,aus:!M.kreise.length,k:"←"}),x("vpAbg","Nächster","chev",{v:"1",aus:!M.kreise.length,k:"→"}),x("vpSelWeg","Auswahl aufheben","close",{aus:!VP.sel&&!VP.selP,k:"Esc"})]],
       ["Plan",[x("vpPlanAng","Planangaben","vpwPlan",{gross:1,tip:"Plan-Nr., Index, Anlage, Ort und Einspeisung"}),x("vpZumVt","Legende","pwVt",{gross:1,tip:"Stromkreise und RCD in der App bearbeiten"})]]],
     "Einfügen":[...(darf?[["Abgang",[x("vpAbgNeu","Neuer Abgang","add",{gross:1,v:"nach",aus:!VP.sel,tip:VP.sel?"Neuen Abgang hinter dem gewählten einfügen":"Erst einen Abgang anklicken"}),x("vpAbgWeg","Abgang löschen","vpwLoeschen",{aus:!VP.sel}),x("vpAbgSchieb","Nach links","chev",{v:"-1",dreh:1,aus:!VP.sel}),x("vpAbgSchieb","Nach rechts","chev",{v:"1",aus:!VP.sel})]],
-      ["Geräte",[x("vpkAuf","Gerätekatalog","vpkKat",{gross:1,an:!!(typeof VPK!=="undefined"&&VPK.auf),k:"G",tip:VP.sel?"Gerät für den gewählten Abgang wählen – oder auf einen Abgang ziehen":"Hersteller, Serie, Artikel – auf Abgänge ziehen oder anklicken"})]],
+      ["Geräte",[x("vpkAuf","Gerätekatalog","vpkKat",{gross:1,an:!!(typeof VPK!=="undefined"&&VPK.auf),k:"G",tip:VP.sel?"Gerät für den gewählten Abgang wählen – oder auf einen Abgang ziehen":"Hersteller, Serie, Artikel – auf Abgänge ziehen oder anklicken"}),...(darf?[x("vaNeu","KNX-Aktor","vpAkt",{gross:1,tip:"Schaltaktor mit Kanälen anlegen – danach je Abgang den Kanal wählen"})]:[])]],
       ["Zeichnen",[x("vpcWerk","Leitung","vpcLeitung",{v:"leitung",an:VP.werk==="leitung",gross:1,k:"W",tip:"Rechtwinklig von Punkt zu Punkt – Doppelklick, Enter oder Rechtsklick beendet"}),x("vpcWerk","Schaltzeichen","vpcSz",{v:"sz",an:VP.werk==="sz",gross:1,k:"Z",tip:"Kontakte, Spulen, Taster, Melder, Schutzgeräte – R dreht"})]],
       ["Blatt",[x("vpnBlattNeu","Neues Blatt","vpwBlattNeu",{gross:1,tip:"Leeres Blatt zum Zeichnen an den Plan anhängen"})]]]:[]),["Steuerung",[...(darf?[x("vsNeu","Neue Steuerung","vpSteuer",{gross:1,k:"N",tip:"Schaltung mit Geräten und Strompfaden – Klemmen und Drähte rechnet das Programm"})]:[])]],
       ["Übernehmen",darf?[x("vpiHier","HagerCAD-PDF","pdf",{gross:1,tip:"Plan aus HagerCAD einlesen und mit diesem Verteiler abgleichen"})]:[]]],
@@ -788,7 +803,8 @@ function vpPanel(M,B,darf){ const vor=typeof vpWzPanel==="function"?vpWzPanel(M,
       ${vpSek("abg-anschluss","Anschluss",anschluss,{info:[k.p3?"":(k.vp.ph||k.phAuto),k.leiste].filter(Boolean).join(" · ")})}
       ${vpSek("abg-symbol","Betriebsmittel-Symbol",(k.sym==="uv"&&typeof vpUvWahl==="function"?vpUvWahl(k):"")+sym,{zu:k.sym!=="uv",info:symT})}
       </fieldset>
-      ${vpSek("abg-steuer","Schaltung und Leitungen",vsAbgangTeil(k,darf),{zu:true,info:k.ueber?`über ${k.ueber.bmk}`:(+k.vp.kabel>1?`${k.vp.kabel} Leitungen`:"direkt")})}
+      ${typeof vaAbgangTeil==="function"?vpSek("abg-akt","KNX-Aktor",vaAbgangTeil(k,darf),{zu:!k.akt,info:k.akt?`${k.akt.bmk} · Kanal ${k.akt.kanal}`:k.aktFehlt?"Kanal fehlt":"keiner"}):""}
+      ${vpSek("abg-steuer","Schaltung und Leitungen",vsAbgangTeil(k,darf),{zu:true,info:k.ueber&&!k.ueber.akt?`über ${k.ueber.bmk}`:(+k.vp.kabel>1?`${k.vp.kabel} Leitungen`:"direkt")})}
       ${darf?`<div class="vpw-aktionen"><button type="button" class="vpw-akt" data-act="vpAbgNeu" data-v="vor" title="Neuen Abgang links davon einfügen">${icon("add")}<span>Davor einfügen</span></button><button type="button" class="vpw-akt" data-act="vpAbgNeu" data-v="nach" title="Neuen Abgang rechts davon einfügen">${icon("add")}<span>Dahinter einfügen</span></button>
         <button type="button" class="vpw-akt" data-act="vpAbgSchieb" data-v="-1" ${i>0?"":"disabled"}><span class="dreh">${icon("chev")}</span><span>Nach links</span></button><button type="button" class="vpw-akt" data-act="vpAbgSchieb" data-v="1" ${i<n-1?"":"disabled"}>${icon("chev")}<span>Nach rechts</span></button>
         <button type="button" class="vpw-akt" data-act="vpZumVt">${icon("pwVt")}<span>In der Legende</span></button><button type="button" class="vpw-akt weg" data-act="vpAbgWeg">${icon("vpwLoeschen")}<span>Löschen</span></button></div>`:`<div class="vpi-fuss"><button type="button" class="btn-text vp-zumvt" data-act="vpZumVt">${icon("pwVt")}In der Legende öffnen</button></div>`}</div>`; }
@@ -806,6 +822,7 @@ function vpPanel(M,B,darf){ const vor=typeof vpWzPanel==="function"?vpWzPanel(M,
     ${vpSek("plan-esp","Einspeisung",`<p class="vpi-klein vpi-esp">${esc(M.esp&&M.esp.q?vpEspText(M.esp):"Noch nicht angegeben – woher der Verteiler gespeist wird, steht dann im Plan und im Strangschema.")}</p>${darf?`<button type="button" class="vpw-akt vpi-espk" data-act="vpEsp">${icon("vpEsp")}<span>Einspeisung festlegen</span></button>`:""}
       <fieldset class="vp-fs" ${dis}>${tf("vpEinsp","Text im Plan (statt automatisch)",P.einsp||"",{form:true,ph:"leer = aus den Angaben"})}</fieldset>`,{info:M.esp&&M.esp.q?((VP_ESPQ.find(x=>x[0]===M.esp.q)||[])[1]||""):"offen"})}
     ${vpSek("plan-ang","Planangaben",ang,{zu:true,info:[P.nr,`Index ${P.index||"0"}`].filter(Boolean).join(" · ")})}
+    ${typeof vaListe==="function"?vpSek("plan-akt","KNX-Aktoren",vaListe(M,darf),{info:(M.aktoren||[]).length?String(M.aktoren.length):"keine"}):""}
     ${vpSek("plan-strg","Steuerungen",vsListe(M,darf).replace('<div class="lbl">Steuerungen</div>',""),{info:M.strg.length?String(M.strg.length):"keine"})}
     ${vpSek("plan-vt","Verteiler",vt,{zu:true,info:M.D.kunde||""})}</div>`; }
 /* Abgänge der Reihe nach durchgehen: Auswahl wechseln, Blatt mit dem Abgang zeigen, Abgang in den Blick holen */

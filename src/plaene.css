@@ -856,3 +856,7 @@ body.vgk-zieht #vpt tr[data-id] td{transition:background .1s}
 .vpw .vpw-kopf{height:36px}
 .vpw .vpw-such{height:30px;border-radius:15px}
 .vpw .vpo-reg{height:36px}
+/* KNX-Aktoren: belegte Kanäle grau, Tabelle zeigt Kennzeichen fett */
+.va-kan .chip{min-width:38px;justify-content:center}
+.va-kan .chip.belegt:not([aria-pressed="true"]){background:var(--sc-high);color:var(--on-sv);opacity:.6}
+.vpt-mb b{font-weight:700}.vpt-mb b+span{opacity:.75}

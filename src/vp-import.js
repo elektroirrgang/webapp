@@ -101,7 +101,7 @@ async function vpImportOk(){ if(!VPI) return; const F=formVals(); let gid=nav.g,
   A.forEach(({e,alt})=>{ if(e.art!=="sk") return; const s=alt&&alt.vId===vId?g.stromkreise.find(x=>x.id===alt.id):g.stromkreise.find(x=>x.vId===vId&&norm(x.nr)===norm(e.kz)); if(!s) return;
     if(e.leitung&&!s.leitung) s.leitung=e.leitung; if(e.laenge!=null&&s.laenge==null) s.laenge=e.laenge;
     s.vp=s.vp||{}; if(e.kabel) s.vp.w=e.kabel; if(e.leiste) s.vp.leiste=e.leiste; if(e.adern) s.vp.adern=e.adern; if(e.akt) s.vp.akt=e.akt; if(e.abg) s.vp.abg=e.abg; });
-  const v=g.verteiler.find(x=>x.id===vId);
+  const v=g.verteiler.find(x=>x.id===vId); if(v&&typeof vaAusText==="function") vaAusText(g,v);
   try{ const o=ecOrt(g.ortId), [kind,bid]=pnOrtKind(g.ortId); if(o&&o.kunde){ const d=await dateiNeu(kind,bid,VPI.datei,{ordner:"plaene"}); if(d&&v) v.hagerPdf=d.id; } }catch(x){ console.warn(x); }
   if(v) v.updated=Date.now(); ecGebSpeichern(g); VPI=null; closeOverlays();
   go({v:"vplan",g:gid,id:vId,b:2,zur:{v:"pw",k:"vt"}}); toast(`Übernommen: ${neu} neu, ${erg} ergänzt`); }

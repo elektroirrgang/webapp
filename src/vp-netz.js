@@ -66,6 +66,7 @@ function vpPruef(M){ const P=[], kzZahl={}; M.kreise.forEach(k=>{ kzZahl[k.kz]=(
     if(kzZahl[k.kz]>1) P.push({id:k.id,kz:k.kz,lvl:"warn",t:`BMK ${k.kz} kommt ${kzZahl[k.kz]}× vor`,d:"Jedes Betriebsmittel braucht ein eigenes Kennzeichen"});
     if(!k.In&&!k.intern) P.push({id:k.id,kz:k.kz,lvl:"warn",t:"Absicherung fehlt",d:"Charakteristik und Nennstrom eintragen, z. B. B16"});
     if(k.intern) return;
+    if(k.aktFehlt) P.push({id:k.id,kz:k.kz,lvl:"warn",t:"KNX-Kanal gibt es nicht",d:"Der Aktor wurde gelöscht oder hat weniger Kanäle – Kanal neu wählen"});
     if(!kb) P.push({id:k.id,kz:k.kz,lvl:"warn",t:"Leitung fehlt",d:`Vorschlag: NYM-J ${a}×${vpQsEmpf(k)}`});
     else { if(kb.n<a) P.push({id:k.id,kz:k.kz,lvl:"warn",t:`${kb.n} Adern, gebraucht ${a}`,d:`${k.funk.join(" ")} – Leitung oder Leiter anpassen`});
       const iz=vpIz(kb.qs,k.p3); if(iz&&k.In&&iz<k.In) P.push({id:k.id,kz:k.kz,lvl:"warn",t:`${kb.qs} mm² zu klein für ${k.schutz}`,d:`Iz ≈ ${String(iz).replace(".",",")} A (Verlegeart C) – mindestens ${vpQsEmpf(k)} mm²`});

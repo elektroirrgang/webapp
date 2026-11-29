@@ -22,6 +22,7 @@ const VPT_SP=[
   {f:"t2",t:"Ort",w:150,q:"sk",ph:k=>k.t2Auto||""},
   {f:"sym",t:"Verbraucher",w:170,typ:"sym"},
   {f:"gerat",t:"Gerät",w:150,typ:"kat",tip:"Gerät aus dem Katalog – klicken oder Karte aus dem Katalog auf die Zeile ziehen"},
+  {f:"akt",t:"KNX-Aktor",w:110,typ:"akt",tip:"Aktor und Kanal, über den der Abgang geschaltet wird"},
   {f:"leitung",t:"Leitung",w:150,q:"sk",ph:k=>`NYM-J ${vpAdern(k)}×${vpQsEmpf(k)}`,tip:"Kurz: „3x1,5“ wird zu NYM-J 3×1,5"},
   {f:"laenge",t:"Länge m",w:78,q:"sk",im:"decimal",ph:()=>"–"},
   {f:"w",t:"Kabel-BMK",w:86,q:"sk",ph:k=>k.wAuto},
@@ -46,6 +47,7 @@ function vptView(M,darf){ const L=vtL(nav.g,nav.id), E=(L&&L.eintraege)||[], dis
     const zellen=VPT_SP.map(c=>{ const key=`${k.id}|${c.f}`;
       if(c.typ==="ro") return `<td class="vpt-ro">${esc(vptWert(k,e,c))}</td>`;
       if(c.typ==="menu") return `<td><button type="button" class="vpt-mb" data-vtz="${esc(key)}" data-act="vptLeiter" data-id="${esc(k.id)}" ${dis} title="N, PE und Anschluss wählen">${esc(k.funk.join(" "))}${k.ans?`<small>${esc((VP_ANS.find(a=>a[0]===k.ans)||[])[1]||"")}</small>`:""}</button></td>`;
+      if(c.typ==="akt") return `<td><button type="button" class="vpt-mb${k.akt?"":" leer"}" data-vtz="${esc(key)}" data-act="vaTab" data-id="${esc(k.id)}" ${dis} title="${k.p3?"KNX-Kanäle schalten einpolig":"Aktor und Kanal wählen"}">${k.akt?`<b>${esc(k.akt.bmk)}</b><span>Kanal ${esc(k.akt.kanal)}</span>`:`<span>${k.p3?"–":k.aktFehlt?"Kanal fehlt":"–"}</span>`}</button></td>`;
       if(c.typ==="kat") return `<td><button type="button" class="vpt-mb${k.gerat?"":" leer"}" data-vtz="${esc(key)}" data-act="vpkAuf" data-id="${esc(k.id)}" ${dis} title="Gerät aus dem Katalog wählen">${icon("vpkKat")}<span>${esc(k.gerat||"wählen …")}</span></button></td>`;
       if(c.typ==="sym") return `<td><button type="button" class="vpt-mb vpt-sym" data-vtz="${esc(key)}" data-act="vptSym" data-id="${esc(k.id)}" ${dis} title="Betriebsmittel wählen"><svg viewBox="-5 -1 10 10" aria-hidden="true">${VPG.verbraucher(0,0,k.sym||"kein")}</svg><span>${esc(k.vp.sym?((VP_SYM.find(x=>x[0]===k.vp.sym)||[])[1]||""):"Auto: "+((VP_SYM.find(x=>x[0]===k.symAuto)||[])[1]||"ohne"))}</span></button></td>`;
       const ph=c.ph?c.ph(k):""; return `<td><input class="vpt-in" data-vtz="${esc(key)}" value="${esc(vptWert(k,e,c))}"${ph?` placeholder="${esc(ph)}"`:""}${c.im?` inputmode="${c.im}"`:""} autocomplete="off" spellcheck="false" ${dis} aria-label="${esc(c.t)} ${esc(k.kz)}"></td>`; }).join("");
