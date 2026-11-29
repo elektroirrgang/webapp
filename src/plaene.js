@@ -40,11 +40,11 @@ const PN_HOEHEN=[[null,"ohne"],[30,"30 cm"],[60,"60 cm"],[105,"105 cm"],[115,"11
 /* Symbol als SVG-Gruppe um (0,0), Kantenlänge 1 – wird auf Planmaß skaliert */
 function pnSymForm(k,c){ const st=`fill="none" stroke="${c}" stroke-width=".09" stroke-linecap="round"`, bg=`<circle r=".5" fill="#fff" opacity=".92"/>`;
   switch(k){
-    case "steckdose": return bg+`<path d="M-.38 -.2h.76M-.3 -.12a.3 .3 0 0 0 .6 0M0 .18v.24" ${st}/>`;
-    case "steckdose2": return bg+`<path d="M-.38 -.2h.76M-.3 -.12a.3 .3 0 0 0 .6 0M0 .18v.24" ${st}/><text x=".2" y="-.26" font-size=".26" font-weight="800" fill="${c}">2</text>`;
-    case "arbeit": return bg+`<path d="M-.38 -.2h.76M-.3 -.12a.3 .3 0 0 0 .6 0M0 .18v.24" ${st}/><text x=".22" y=".36" font-size=".24" font-weight="800" fill="${c}">A</text>`;
+    case "steckdose": return bg+`<path d="M0 -.42v.22M-.36 -.2h.72M-.32 .12a.32 .32 0 0 1 .64 0" ${st}/>`;
+    case "steckdose2": return bg+`<path d="M0 -.42v.22M-.36 -.2h.72M-.32 .12a.32 .32 0 0 1 .64 0" ${st}/><text x=".2" y="-.26" font-size=".26" font-weight="800" fill="${c}">2</text>`;
+    case "arbeit": return bg+`<path d="M0 -.42v.22M-.36 -.2h.72M-.32 .12a.32 .32 0 0 1 .64 0" ${st}/><text x=".22" y=".36" font-size=".24" font-weight="800" fill="${c}">A</text>`;
     case "herd": return bg+`<rect x="-.32" y="-.32" width=".64" height=".64" rx=".06" ${st}/><circle cx="-.12" cy="-.1" r=".08" fill="${c}"/><circle cx=".12" cy="-.1" r=".08" fill="${c}"/><circle cx="0" cy=".14" r=".08" fill="${c}"/>`;
-    case "cee": return bg+`<circle r=".32" ${st}/><path d="M-.2 0h.4M0 -.2v.4" ${st}/>`;
+    case "cee": return bg+`<path d="${"M0 -.42v.22M-.36 -.2h.72M-.32 .12a.32 .32 0 0 1 .64 0"}M-.1 -.26l.2 -.12" ${st}/><text x=".14" y="-.24" font-size=".22" font-weight="800" fill="${c}">3</text>`;
     case "schalter": return bg+`<circle r=".14" fill="${c}"/><path d="M.1 -.1L.38 -.38" ${st}/>`;
     case "wechsel": return bg+`<circle r=".14" fill="${c}"/><path d="M.1 -.1L.38 -.38M-.1 .1L-.38 .38" ${st}/>`;
     case "taster": return bg+`<circle r=".26" ${st}/><circle r=".1" fill="${c}"/>`;
