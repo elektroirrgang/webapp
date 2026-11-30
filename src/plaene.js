@@ -509,12 +509,12 @@ function pnGesten(el){ const P=new Map(); let start=null, pinch=null, strich=nul
     if(pinch&&P.size>=2){ const [a,b]=[...P.values()], d=Math.hypot(a.x-b.x,a.y-b.y), mx=(a.x+b.x)/2, my=(a.y+b.y)/2, w=document.getElementById("pnWrap").getBoundingClientRect();
       const z=Math.max(.05,Math.min(40,pinch.z*d/pinch.d)), k=z/pinch.z, cx=pinch.mx-w.left, cy=pinch.my-w.top;
       PN.z=z; PN.tx=cx-(cx-pinch.tx)*k+(mx-pinch.mx); PN.ty=cy-(cy-pinch.ty)*k+(my-pinch.my); pnTransform(); return; }
-    if(!start||start.id!==ev.pointerId) return; const dx=ev.clientX-start.x, dy=ev.clientY-start.y; if(Math.hypot(dx,dy)>6) start.bewegt=true;
+    if(!start||start.id!==ev.pointerId) return; const dx=ev.clientX-start.x, dy=ev.clientY-start.y; if(Math.hypot(dx,dy)>(ev.pointerType==="mouse"?6:PN.mass?18:12)) start.bewegt=true;
     if(strich){ strich.push(pnPunkt(ev)); PN.pts=strich; pnSvg(); return; }
     if(start.bewegt){ PN.tx=start.tx+dx; PN.ty=start.ty+dy; pnTransform(); } });
   const ende=ev=>{ if(!P.has(ev.pointerId)) return; P.delete(ev.pointerId); if(pinch){ if(P.size<2) pinch=null; start=null; return; }
     if(strich&&start&&start.id===ev.pointerId){ const S=strich; strich=null; PN.pts=null; start=null; if(S.length>2) pnEintrag({typ:"skizze",pts:S.map(q=>[+q[0].toFixed(1),+q[1].toFixed(1)]),gw:PN.gw}); else pnSvg(); return; }
-    if(start&&start.id===ev.pointerId&&!start.bewegt&&Date.now()-start.t<600) pnTipp(pnPunkt(ev),ev); start=null; };
+    if(start&&start.id===ev.pointerId&&!start.bewegt&&(PN.mass||Date.now()-start.t<(ev.pointerType==="mouse"?600:900))) pnTipp(pnPunkt(ev),ev); start=null; };
   el.addEventListener("pointerup",ende); el.addEventListener("pointercancel",ev=>{ P.delete(ev.pointerId); pinch=null; start=null; strich=null; PN.pts=PN.werk==="stift"?null:PN.pts; });
   el.addEventListener("wheel",ev=>{ ev.preventDefault(); const w=document.getElementById("pnWrap").getBoundingClientRect(), rad=typeof VP!=="undefined"&&VP.rad||"auto";
     if(ev.ctrlKey||ev.metaKey||rad==="zoom"||(rad==="auto"&&(Math.abs(ev.deltaY)>=40||ev.deltaMode))) pnZoomUm(Math.exp(-ev.deltaY*(ev.ctrlKey?.01:.0018)),ev.clientX-w.left,ev.clientY-w.top); else { PN.tx-=ev.deltaX; PN.ty-=ev.deltaY; pnTransform(); } },{passive:false});
@@ -572,16 +572,22 @@ function pnEDlg(eid){ const p=pnVon(PN.id), e=DB.planeintraege.get(eid); if(!p||
 function pnTextDlg(pt){ PN.textPt=pt; dialog("Text",`<div class="fg1">${tf("pnTx","Text","",{form:true,ph:"z. B. Leerrohr bis Dachboden"})}</div>`,`<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="pnTextOk">Eintragen</button>`); }
 /* Maßstab von Hand (1.48.0): bei PDF und leerem Blatt sind die Punkte echte Papiermaße – dann reicht „1:50“. Bei Fotos nur über eine bemaßte Strecke. */
 const pnPapier=p=>!p.dateiId||((PN_DOK.get(p.dateiId)||{}).art==="pdf");
-const pnVerh=p=>{ const m=p&&p.mass; if(!m) return 0; const d=Math.hypot(m.b[0]-m.a[0],m.b[1]-m.a[1]); return d?Math.round(m.m/d*72/.0254):0; };
-function pnMassWahl(){ const p=pnVon(PN.id); if(!p) return; if(!pnPapier(p)){ PN.mass=[]; PN.werk="hand"; render(); return; }
-  const v=pnVerh(p), L=[20,25,50,100,200,500];
-  dialog("Maßstab festlegen",`<p class="sup" style="margin:0 0 12px">${p.mass?`Aktuell ${p.mass.auto?`1:${esc(String(p.mass.auto).replace(/^1:/,""))}${p.mass.hand?" (eingestellt)":p.dateiId?" (aus dem Plan gelesen)":""}`:`gemessen, entspricht etwa 1:${v}`}. `:""}Maßstab wählen oder eintippen – oder eine bemaßte Strecke im Plan messen.</p>
+/* Bilder (Foto, Scan, PNG/JPG-Export): Pixel haben kein Papiermaß – mit der Blattgröße geht es trotzdem, wenn das Bild das ganze Blatt zeigt (1.49.0) */
+const PN_BLATT=[["A4",841.89],["A3",1190.55],["A2",1683.78],["A1",2383.94],["A0",3370.39]];
+const pnPtJe=(p,bl)=>{ if(pnPapier(p)) return 1; const L=(PN_BLATT.find(x=>x[0]===bl)||PN_BLATT[1])[1]; return L/Math.max(p.W||1,p.H||1); };
+const pnVerh=p=>{ const m=p&&p.mass; if(!m) return 0; const d=Math.hypot(m.b[0]-m.a[0],m.b[1]-m.a[1]); return d?Math.round(m.m/(d*pnPtJe(p,m.blatt))*72/.0254):0; };
+function pnMassWahl(){ const p=pnVon(PN.id); if(!p) return; const bild=!pnPapier(p);
+  const v=pnVerh(p), L=[20,25,50,100,200,500], bl=(p.mass&&p.mass.blatt)||"A3";
+  dialog("Maßstab festlegen",`<p class="sup" style="margin:0 0 12px">${p.mass?`Aktuell ${p.mass.auto?`1:${esc(String(p.mass.auto).replace(/^1:/,""))}${p.mass.hand?` (eingestellt${p.mass.blatt?", Blatt "+esc(p.mass.blatt):""})`:p.dateiId?" (aus dem Plan gelesen)":""}`:`gemessen${v?`, entspricht etwa 1:${v}`:""}`}. `:""}Maßstab wählen oder eintippen – oder eine bemaßte Strecke im Plan messen.</p>
     ${seg("pnMr",L.includes(v)?String(v):"",L.map(x=>[String(x),"1:"+x]))}
-    <div class="fg1" style="margin-top:12px">${tf("pnMv","Eigener Maßstab 1 :",v&&!L.includes(v)?String(v):"",{form:true,im:"numeric",ph:"z. B. 75"})}</div>`,
+    <div class="fg1" style="margin-top:12px">${tf("pnMv","Eigener Maßstab 1 :",v&&!L.includes(v)?String(v):"",{form:true,im:"numeric",ph:"z. B. 75"})}</div>
+    ${bild?`<div class="lbl" style="margin:14px 4px 6px">Blattgröße des Plans</div>${seg("pnBl",bl,PN_BLATT.map(([k])=>[k,k]))}
+    <p class="meta" style="margin:8px 4px 0">Der Plan ist ein Bild. Der Maßstab stimmt nur, wenn das Bild das ganze Blatt zeigt (mit Rand und Plankopf). Sicherer ist „Strecke messen“.</p>`:""}`,
     `<button class="btn-text" data-act="pnMassMessen">Strecke messen</button><span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="pnMassVerh">Übernehmen</button>`); }
 function pnMassVerh(){ const p=pnVon(PN.id); if(!p||!pnDarf(p)) return; const F=formVals(), w=String(F.pnMv||"").trim()||String((document.querySelector('#dlg [data-act="pnMr"][aria-pressed="true"]')||{}).dataset?.v||"");
   const f=parseFloat(w.replace(/^1\s*:\s*/,"").replace(",",".")); if(!(f>=1&&f<=100000)){ toast("Bitte einen Maßstab wählen oder eintippen"); return; }
-  p.mass={a:[0,0],b:[100,0],m:+(100*f*.0254/72).toFixed(6),auto:"1:"+(+f.toFixed(2)),hand:true}; saveRec("plaene",p); PN.mass=null; closeOverlays(); render(); toast(`Maßstab 1:${+f.toFixed(2)} gespeichert`); }
+  const bild=!pnPapier(p), bl=bild?String((document.querySelector('#dlg [data-act="pnBl"][aria-pressed="true"]')||{}).dataset?.v||"A3"):"", k=pnPtJe(p,bl);
+  p.mass=Object.assign({a:[0,0],b:[100,0],m:+(100*k*f*.0254/72).toFixed(6),auto:"1:"+(+f.toFixed(2)),hand:true},bild?{blatt:bl}:{}); saveRec("plaene",p); PN.mass=null; closeOverlays(); render(); toast(`Maßstab 1:${+f.toFixed(2)} gespeichert`); }
 function pnMassDlg(){ const [a,b]=PN.mass; dialog("Maßstab festlegen",`<p class="sup" style="margin:0 0 12px">Wie lang ist die Strecke zwischen den beiden Punkten in Wirklichkeit?</p><div class="fg1">${tf("pnMm","Länge in Metern","",{form:true,im:"decimal",ph:"z. B. 4,26"})}</div>`,
   `<span style="flex:1"></span><button class="btn-text" data-act="pnMassAbbr">Abbrechen</button><button class="btn-text" data-act="pnMassOk">Übernehmen</button>`); void a; void b; }
 function pnMenue(){ const p=pnVon(PN.id); if(!p) return; const darf=pnDarf(p);
@@ -621,6 +627,7 @@ document.addEventListener("click",async e=>{ const b=e.target.closest&&e.target.
     case "pnMassStart": closeOverlays(); pnMassWahl(); return;
     case "pnMassMessen": closeOverlays(); PN.mass=[]; PN.werk="hand"; render(); return;
     case "pnMassVerh": pnMassVerh(); return;
+    case "pnBl": b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); if(typeof segInd==="function") segInd(); return;
     case "pnMr": b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); { const f=document.getElementById("f_pnMv"); if(f) f.value=""; } if(typeof segInd==="function") segInd(); return;
     case "pnNix": return;
     case "pnTrenn": PN.trenn=PN.trenn?null:[]; PN.pts=null; render(); return;

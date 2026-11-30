@@ -514,7 +514,7 @@ document.addEventListener("pointerdown",e=>{ if(nav.v!=="plan"||!ipAn()||VP.band
 document.addEventListener("click",e=>{ if(nav.v!=="plan"||!ipAn()||VP.band!=="aus"||!IP.bandAuf) return; const b=e.target.closest&&e.target.closest(".vpw-schwebe [data-act]"); if(!b||b.dataset.act==="ipBandModus"||b.dataset.dd!=null) return; setTimeout(()=>{ IP.bandAuf=false; render(); },0); },true);
 
 /* ---- Rechtsklick: Menü zur Stelle. Beim Zeichnen beendet Rechtsklick die Wand/Leitung (wie in CAD) ---- */
-document.addEventListener("contextmenu",e=>{ if(nav.v!=="plan"||!ipAn()) return; const wrap=e.target.closest&&e.target.closest("#pnWrap"); if(!wrap) return; e.preventDefault();
+document.addEventListener("contextmenu",e=>{ if(nav.v!=="plan"||!ipAn()) return; const wrap=e.target.closest&&e.target.closest("#pnWrap"); if(!wrap) return; e.preventDefault(); if(PN.mass||PN.trenn) return; /* Stift lange gedrückt beim Messen: kein Menü */
   const p=pnVon(PN.id); if(!p) return; const darf=pnDarf(p), pt=pnPunkt(e), x0=e.clientX, y0=e.clientY;
   if((PN.werk==="wand"||PN.werk==="leitung")&&PN.pts&&PN.pts.length){ if(PN.pts.length>1) ipFertig(); else { PN.pts=null; pnSvg(); render(); } return; }
   if(PN.werk==="raum"&&PN.pts&&PN.pts.length>2){ pnRaumNeu(PN.pts); return; }
