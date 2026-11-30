@@ -14,10 +14,10 @@ const KX_TYP_STD=[["jal","Jalousieaktor",1,1],["schalt","Schaltaktor",1,1],["dim
   ["rtr","Raumthermostat",1,2],["tast","Taster",1,1],["bin","Binäreingang",1,1],["disp","Display",1,1],["stell","Stellantrieb",0,1],["motor","Jalousiemotor",0,1]].map(([id,name,bus,eti])=>({id,name,bus:!!bus,eti}));
 function kxTypen(){ const r=DB.einstellungen&&DB.einstellungen.get("knx"); return r&&!r.deleted&&Array.isArray(r.typen)&&r.typen.length?r.typen:KX_TYP_STD; }
 function kxTypenSpeichern(L){ const neu=!DB.einstellungen.has("knx"), r=DB.einstellungen.get("knx")||{id:"knx"}; r.typen=L; r.deleted=false; saveRec("einstellungen",r,neu); }
-const kxTyp=id=>kxTypen().find(t=>t.id===id)||{id,name:id||"Gerät",bus:true,eti:1};
+const kxTyp=id=>kxTypen().find(t=>t.id===id)||{id,name:String(id||"Gerät").replace(/^kat:/,""),bus:true,eti:1};   /* „kat:Wetterstation“ = Gerät aus dem Katalog ohne eigene Geräteart */
 const kxRang=id=>{ const i=kxTypen().findIndex(t=>t.id===id); return i<0?999:i; };
 /* ---- Daten ---- */
-const kxNorm=g=>{ g.bauteile=g.bauteile||[]; const k=g.knx=g.knx||{}; k.linien=k.linien||[]; k.geraete=k.geraete||[]; return k; };
+const kxNorm=g=>{ g.bauteile=g.bauteile||[]; const k=g.knx=g.knx||{}; k.linien=k.linien||[]; k.geraete=k.geraete||[]; k.produkte=k.produkte||[]; return k; };
 const kxProjekte=()=>live("gebaeude").filter(g=>g.knx&&g.knx.an).map(g0=>ecGebNorm(g0));
 function kxRaeume(g){ const B=g.bauteile||[], out=[];
   ecEtagen(g).forEach(e=>e.raeume.forEach((r,i)=>out.push({r,e,b:(r.bauteilId||e.bauteilId)&&B.find(x=>x.id===(r.bauteilId||e.bauteilId)),i})));
@@ -80,7 +80,7 @@ function kxListeInhalt(){ const q=(typeof query!=="undefined"?query:"").trim().t
       <span class="s">${esc([`${R} Räume`,`${G.length} Geräte`,bus.length?`${p} von ${bus.length} programmiert`:""].filter(Boolean).join(" · "))}</span>
       <span class="st">${def?pill("bad",`${def} defekt`):bus.length&&p===bus.length&&G.every(kxFertig)?pill("ok","fertig"):pill("wip","in Arbeit")}</span></span>${icon("chev")}</div>`; })); }
 function knxView(){ return `<div class="narrow">${searchBar("Kunde, Ort",null)}<div id="res">${kxListeInhalt()}</div>
-  <div class="sec-lbl" style="margin-top:24px">Ohne Projekt</div>${listOf([...(typeof istEntwickler==="function"&&istEntwickler()?[`<div class="li" role="button" tabindex="0" data-act="kxTest"><span class="av">${icon("knx")}</span><span class="lt"><span class="h">${kxTestDa()?"Testprojekt zurücksetzen":"Testprojekt anlegen"}</span><span class="s">Bürogebäude, Bauteil B, Level 3 und 4 · Linien 5.1–5.3 und 6.1–6.3 · nur für Entwickler sichtbar</span></span>${icon("chev")}</div>`]:[]),`<div class="li" role="button" tabindex="0" data-act="kxkZuKat"><span class="av">${icon("kxkKat")}</span><span class="lt"><span class="h">Gerätekatalog</span><span class="s">${typeof kxkAlle==="function"?kxkAlle().length:0} KNX-Geräte – Hutschiene und extern, mit Busstrom und Quelle</span></span>${icon("chev")}</div>`,`<div class="li" role="button" tabindex="0" data-act="knxEti"><span class="av">${icon("tag")}</span><span class="lt"><span class="h">Etiketten für eine Linie</span><span class="s">Adressbereich von Hand, z. B. 6.1.01 bis 6.1.36 – für den Brother, 6 mm</span></span>${icon("chev")}</div>`])}</div>`; }
+  <div class="sec-lbl" style="margin-top:24px">Ohne Projekt</div>${listOf([...(typeof istEntwickler==="function"&&istEntwickler()?[`<div class="li" role="button" tabindex="0" data-act="kxTest"><span class="av">${icon("knx")}</span><span class="lt"><span class="h">Testprojekte</span><span class="s">Bürogebäude, Klinik mit IP-Backbone, Einfamilienhaus · nur für Entwickler sichtbar</span></span>${icon("chev")}</div>`]:[]),`<div class="li" role="button" tabindex="0" data-act="kxkZuKat"><span class="av">${icon("kxkKat")}</span><span class="lt"><span class="h">Gerätekatalog</span><span class="s">${typeof kxkAlle==="function"?kxkAlle().length:0} KNX-Geräte – Hutschiene und extern, mit Busstrom und Quelle</span></span>${icon("chev")}</div>`,`<div class="li" role="button" tabindex="0" data-act="knxEti"><span class="av">${icon("tag")}</span><span class="lt"><span class="h">Etiketten für eine Linie</span><span class="s">Adressbereich von Hand, z. B. 6.1.01 bis 6.1.36 – für den Brother, 6 mm</span></span>${icon("chev")}</div>`])}</div>`; }
 if(typeof SU_LISTE!=="undefined") SU_LISTE.knx=kxListeInhalt;
 /* beim Kunden / Standort, wie die Verteiler */
 function kxBeiKunde(kind,r){ const orte=kind==="kunden"?["k:"+r.id,...standorteVon(r.id).map(s=>s.id)]:[r.id], P=kxProjekte().filter(g=>orte.includes(g.ortId));
@@ -95,14 +95,15 @@ function kxNeuOk(){ const F=formVals(); if(!F.ecKunde){ toast("Bitte einen Kunde
   const ortId=F.ecOrt||"k:"+F.ecKunde, g=ecGeb(ortId); kxNorm(g); g.knx.an=true; g.knx.created=g.knx.created||Date.now(); kxSpeichern(g); closeOverlays(); go({v:"kx",g:g.id,tab:"raeume"}); }
 
 /* ===== Projekt ===== */
-const KX_TABS=[["ueb","Übersicht","kxUeb"],["topo","Topologie","kxTopo"],["raeume","Gebäude","gvGeb"],["geraete","Geräte","kxListe"],["prog","Programmieren","kxProg"]];
+const KX_TABS=[["ueb","Übersicht","kxUeb"],["topo","Topologie","kxTopo"],["raeume","Gebäude","gvGeb"],["geraete","Geräte","kxListe"],["prod","Produkte","kxkKat",1],["prog","Programmieren","kxProg"]]   /* 4. Feld 1 = nur am PC/iPad in der Leiste, am Handy über die Übersicht */;
 const kxTab=()=>KX_TABS.some(t=>t[0]===nav.tab)?nav.tab:"ueb";
 function kxTitel(g){ if(nav.raum){ const x=kxRaumInfo(g,nav.raum); return {title:x?x.r.name:"Raum",sub:x?kxGruppe(x):""}; } const o=ecOrt(g.ortId); return {title:o.titel,sub:"KNX-Projekt"}; }
-function kxFab(g){ const t=kxTab(); if(t==="raeume"&&!nav.raum) return ["kxRaumNeu","Räume","add"]; if(t==="ueb"||t==="topo") return ["kxLinieNeu","Linie","add"]; return null; }
+function kxFab(g){ const t=kxTab(); if(t==="raeume"&&!nav.raum) return ["kxRaumNeu","Räume","add"]; if(t==="ueb"||t==="topo") return ["kxLinieNeu","Linie","add"]; if(t==="prod") return ["kxpNeu","Produkte","add"]; return null; }
 function kxProjektView(g){ kxNorm(g); const t=kxTab();
   if(t==="raeume") return typeof kxgBreit==="function"&&kxgBreit()?kxGebView(g):nav.raum?kxRaumView(g,nav.raum):kxRaeumeView(g);
   if(t==="geraete") return kxGeraeteView(g);
   if(t==="topo") return kxTopoView(g);
+  if(t==="prod") return kxProdView(g);
   if(t==="prog") return kxProgView(g);
   return kxUebView(g); }
 /* ---- Übersicht ---- */
@@ -118,7 +119,8 @@ function kxUebView(g){ const G=g.knx.geraete, bus=G.filter(d=>kxTyp(d.typ).bus),
   const z=kxSaZahl(G), AD=new Map(); G.filter(d=>kxIstStell(d)&&d.sa==="adapter").forEach(d=>AD.set(d.raumId,(AD.get(d.raumId)||0)+1));
   const stell=z.n?`<section class="card"><h3>Stellantriebe</h3><div class="vu-kacheln">${kachel(z.n,"gesamt","raeume")}${kachel(z.ok,"in Ordnung","raeume")}${kachel(z.ad,"Adapter nötig","raeume")}${kachel(z.offen,"nicht geprüft","raeume")}</div>
     ${AD.size?`<div class="sec-lbl">Adapter nötig</div>${ecListe(kxRaeume(g).filter(x=>AD.has(x.r.id)).map(x=>ecLi({lead:icon("kxRaum"),ton:"wip",kopf:esc(x.r.name),text:esc(`${AD.get(x.r.id)} Adapter · ${kxGruppe(x)}`),act:"kxRaumAuf",id:x.r.id})))}`:""}</section>`:"";
-  return `<div class="narrow ec-spalte">${prob}${zahlen}${stell}${lin}${typ}</div>`; }
+  const Pr=kxNorm(g).produkte||[], prod=`<section class="card">${ecListe([ecLi({lead:icon("kxkKat"),kopf:`Produkte im Projekt${Pr.length?` (${Pr.length})`:""}`,text:esc(Pr.length?Pr.slice(0,4).map(p=>{ const e=typeof kxkVon==="function"&&kxkVon(p.id); return e?e.nr:p.id; }).join(" · ")+(Pr.length>4?" …":""):"Feste Geräte aus dem Katalog festlegen – beim Zählen werden sie automatisch eingetragen"),act:"kxTab",id:"prod"})])}</section>`;
+  return `<div class="narrow ec-spalte">${prob}${zahlen}${prod}${stell}${lin}${typ}</div>`; }
 /* ---- Räume ---- */
 function kxRaeumeView(g){ const R=kxRaeume(g); if(!R.length) return `<div class="narrow"><div class="empty">${icon("kxRaum")}<h2>Noch keine Räume</h2><p>Unten rechts „Räume“: Bauteil, Etage und Raumnummern als Bereich, z. B. 403–407 – in der Reihenfolge, in der du durchgehst.</p></div></div>`;
   const grp=new Map(); R.forEach(x=>{ const k=kxGruppe(x); if(!grp.has(k)) grp.set(k,[]); grp.get(k).push(x); });
@@ -139,7 +141,7 @@ function kxRaumView(g,rid){ const D=kxGeraete(g,rid), T=kxTypen().filter(t=>t!==
     <section class="card"><h3>Geräte in diesem Raum</h3>${D.length?kxGerListe(g,D):`<p class="meta">Noch keine Geräte – oben zählen.</p>`}</section></div>`; }
 /* Gerätezeile mit Status zum Abhaken */
 function kxGerZeile(g,d){ const t=kxTyp(d.typ), pa=kxPA(g,d), st=(k,txt)=>`<button type="button" class="kx-st${d[k]?" an":""}" data-act="kxSt" data-id="${esc(d.id)}" data-k="${k}" aria-pressed="${!!d[k]}">${txt}</button>`;
-  return `<div class="kx-g ${kxTon(d)}"><button type="button" class="kx-gk" data-act="kxGer" data-id="${esc(d.id)}"><span class="kx-pa${pa?"":" leer"}">${esc(pa||(t.bus?"–":"kein Bus"))}</span><span class="kx-gt"><b>${esc(t.name)}${d.zustand&&d.zustand!=="neu"?` <i>${esc(d.zustand)}</i>`:""}</b><small>${esc([kxZustandText(d),d.problem&&d.problem.notiz,d.notiz].filter(Boolean).join(" · "))}</small></span></button>
+  return `<div class="kx-g ${kxTon(d)}"><button type="button" class="kx-gk" data-act="kxGer" data-id="${esc(d.id)}"><span class="kx-pa${pa?"":" leer"}">${esc(pa||(t.bus?"–":"kein Bus"))}</span><span class="kx-gt"><b>${esc(t.name)}${d.zustand&&d.zustand!=="neu"?` <i>${esc(d.zustand)}</i>`:""}</b><small>${esc([kxZustandText(d),d.prod&&typeof kxkVon==="function"&&(kxkVon(d.prod)||{}).nr,d.problem&&d.problem.notiz,d.notiz].filter(Boolean).join(" · "))}</small></span></button>
     <span class="kx-sts">${t.bus?st("prog","Prog."):""}${st("einb","Einb.")}${st("pruef","Gepr.")}</span></div>`; }
 const kxGerListe=(g,D)=>`<div class="kx-gl">${D.map(d=>kxGerZeile(g,d)).join("")}</div>`;
 /* ---- Geräte (Checkliste über alles) ---- */
@@ -191,13 +193,16 @@ function kxGerDlg(id){ const g=kxGebAkt(), d=g&&g.knx.geraete.find(x=>x.id===id)
     <div class="lbl">Status</div><div class="knx-seg kx-dst">${t.bus?sw("prog",d.einb?"programmiert":"vorprogrammiert"):""}${sw("einb","eingebaut")}${sw("pruef","überprüft")}</div>
     <div class="lbl" style="margin-top:12px">Funktioniert es?</div><div class="knx-seg kx-prob-wahl">${[["","in Ordnung"],["problem","Problem"],["defekt","defekt"]].map(([v,tx])=>`<button type="button" data-act="kxProbWahl" data-v="${v}" aria-pressed="${(p?p.art:"")===v}">${tx}</button>`).join("")}</div>
     <div class="fg1" style="margin-top:10px">${tf("kxPn","Was ist los?",p&&p.notiz||"",{form:true,ph:"z. B. reagiert nicht, LED aus"})}</div>
-    <div class="fg" style="margin-top:12px">${sf("kxZu","Zustand",d.zustand||"neu",[["neu","neu"],["vorhanden","vorhanden"],["ersetzt","ersetzt"]],{form:true})}${t.bus?tf("kxNr","Gerätenummer",d.nr!=null?String(d.nr):"",{form:true,im:"numeric",ph:"automatisch"}):""}</div>
+    ${(()=>{ const P=(kxNorm(g).produkte||[]).filter(p=>p.typ===d.typ), akt=d.prod||"", E=P.map(p=>typeof kxkVon==="function"&&kxkVon(p.id)).filter(Boolean); if(akt&&!E.some(e=>e.id===akt)){ const x=typeof kxkVon==="function"&&kxkVon(akt); if(x) E.push(x); }
+      return `<div class="lbl" style="margin-top:12px">Produkt</div><input type="hidden" id="f_kxPr" data-f="kxPr" value="${esc(akt)}"><div class="kxk-f kx-wahl1" data-feld="f_kxPr">${[["","kein Produkt"],...E.map(e=>[e.id,`${e.h} · ${e.nr}`])].map(([v,tx])=>`<button type="button" class="kxk-c" data-act="kxWahl1" data-v="${esc(v)}" aria-pressed="${akt===v}">${esc(tx)}</button>`).join("")}</div>${E.length?"":`<p class="meta" style="margin:6px 4px 0">Für diese Geräteart ist im Projekt noch kein Produkt festgelegt (Reiter „Produkte“).</p>`}`; })()}
+    <div class="lbl" style="margin-top:12px">Zustand</div><input type="hidden" id="f_kxZu" data-f="kxZu" value="${esc(d.zustand||"neu")}"><div class="kxk-f kx-wahl1" data-feld="f_kxZu">${[["neu","neu"],["vorhanden","vorhanden"],["ersetzt","ersetzt"]].map(([v,tx])=>`<button type="button" class="kxk-c" data-act="kxWahl1" data-v="${v}" aria-pressed="${(d.zustand||"neu")===v}">${tx}</button>`).join("")}</div>
+    ${t.bus?`<div class="fg1" style="margin-top:12px">${tf("kxNr","Gerätenummer",d.nr!=null?String(d.nr):"",{form:true,im:"numeric",ph:"automatisch"})}</div>`:""}
     <div class="fg1" style="margin-top:12px">${tf("kxNo","Notiz",d.notiz||"",{form:true,ph:"z. B. hinter der Tür, ETS-Name"})}</div>`,
     `<button class="btn-text" data-act="kxGerWeg" data-id="${esc(d.id)}" style="color:var(--err)">Löschen</button><span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="kxGerOk" data-id="${esc(d.id)}">Speichern</button>`,{breit:true});
   KX_PROB=p?p.art:""; }
 let KX_PROB="";
 function kxGerOk(id){ const g=kxGebAkt(), d=g&&g.knx.geraete.find(x=>x.id===id); if(!d) return; const F=formVals();
-  d.zustand=F.kxZu||d.zustand||"neu"; d.notiz=F.kxNo||""; if(F.kxNr!==undefined){ const n=String(F.kxNr).trim(); d.nr=n===""?null:Math.max(0,Math.min(255,+n||0)); }
+  d.zustand=F.kxZu||d.zustand||"neu"; d.notiz=F.kxNo||""; if(F.kxPr!==undefined){ if(F.kxPr) d.prod=F.kxPr; else delete d.prod; } if(F.kxNr!==undefined){ const n=String(F.kxNr).trim(); d.nr=n===""?null:Math.max(0,Math.min(255,+n||0)); }
   if(KX_PROB){ const alt=d.problem; d.problem={art:KX_PROB,notiz:F.kxPn||"",...(alt&&alt.art===KX_PROB&&alt.notiz===(F.kxPn||"")?{von:alt.von,at:alt.at}:kxWer())}; } else delete d.problem;
   kxSpeichern(g); closeOverlays(); render(); }
 /* Gerätearten und Reihenfolge */
@@ -483,7 +488,7 @@ document.addEventListener("click",async ev=>{ const b=ev.target.closest&&ev.targ
     L.forEach(d=>{ const v=a==="kxSa"?b.dataset.v:"ok"; if(v){ d.sa=v; d.saVon=kxWer(); } else { delete d.sa; delete d.saVon; } });
     const y=scrollY; kxSpeichern(g); render(); scrollTo(0,y); return; }
   if(a==="kxPlus"||a==="kxMinus"){ const g=kxGebAkt(); if(!g||!nav.raum) return; const t=b.dataset.v;
-    if(a==="kxPlus") g.knx.geraete.push({id:uid(),raumId:nav.raum,typ:t,zustand:KX_ZUSTAND,created:Date.now()});
+    if(a==="kxPlus"){ const sp=(kxNorm(g).produkte||[]).find(p=>p.typ===t&&p.std); g.knx.geraete.push({id:uid(),raumId:nav.raum,typ:t,zustand:KX_ZUSTAND,created:Date.now(),...(sp?{prod:sp.id}:{})}); }
     else { const D=g.knx.geraete.filter(d=>d.raumId===nav.raum&&d.typ===t), weg=D.slice().reverse().find(d=>!d.prog&&!d.einb&&!d.pruef&&!d.sa)||D.slice().reverse().find(d=>!d.prog&&!d.einb&&!d.pruef)||null; if(!weg){ toast("Nur noch bearbeitete Geräte – zum Löschen das Gerät antippen"); return; } g.knx.geraete=g.knx.geraete.filter(d=>d!==weg); }
     const y=scrollY; kxSpeichern(g); render(); scrollTo(0,y); return; }
   if(a==="kxSt"){ const g=kxGebAkt(); if(!g) return; const d=g.knx.geraete.find(x=>x.id===b.dataset.id), k=b.dataset.k; if(!d) return; if(d[k]) delete d[k]; else d[k]=kxWer();
@@ -491,6 +496,7 @@ document.addEventListener("click",async ev=>{ const b=ev.target.closest&&ev.targ
   if(a==="kxGer"){ kxGerDlg(b.dataset.id); return; }
   if(a==="kxGerOk"){ kxGerOk(b.dataset.id); return; }
   if(a==="kxGerWeg"){ const g=kxGebAkt(); if(!g) return; g.knx.geraete=g.knx.geraete.filter(d=>d.id!==b.dataset.id); kxSpeichern(g); closeOverlays(); render(); return; }
+  if(a==="kxWahl1"){ const w=b.closest(".kx-wahl1"), f=w&&document.getElementById(w.dataset.feld); if(f) f.value=b.dataset.v; w&&w.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); return; }
   if(a==="kxProbWahl"){ KX_PROB=b.dataset.v; b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); return; }
   if(a==="kxFilter"){ KX_FILTER=b.dataset.v; render(); return; }
   if(a==="kxTypen"){ KX_TDLG=null; kxTypenDlg(); return; }
@@ -501,7 +507,7 @@ document.addEventListener("click",async ev=>{ const b=ev.target.closest&&ev.targ
   if(a==="kxTStd"){ KX_TDLG=KX_TYP_STD.map(t=>({...t})); kxTypenDlg(); return; }
   if(a==="kxTAbbr"){ KX_TDLG=null; closeOverlays(); return; }
   if(a==="kxTOk"){ const L=KX_TDLG||kxTypen(), n=(document.getElementById("f_kxTNeu")||{}).value; if(n&&n.trim()) L.push({id:"t-"+uid(),name:n.trim(),bus:true,eti:1}); kxTypenSpeichern(L.map(t=>({id:t.id,name:t.name,bus:!!t.bus,eti:+t.eti||1,...(t.ma!=null&&t.ma!==""&&isFinite(+t.ma)?{ma:+t.ma}:{})}))); KX_TDLG=null; closeOverlays(); render(); toast("Gerätearten gespeichert"); return; }
-  if(a==="kxTest"){ kxTestprojekt(); return; }
+  if(a==="kxTest"){ if(typeof kxTestDlg==="function") kxTestDlg(); else kxTestprojekt(); return; }
   if(a==="kxLiveAuf"){ if(typeof mlZu==="function") mlZu(); if(typeof closeOverlays==="function") closeOverlays(); go({v:"kx",g:KX_PROG.g,tab:"prog"}); return; }
   /* Programmieren zu zweit */
   const kxA=()=>{ const s=KX_PROG.sitz; return s&&s.auf&&s.auf[b.dataset.h]; };
