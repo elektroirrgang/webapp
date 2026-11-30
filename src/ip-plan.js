@@ -324,7 +324,9 @@ function ipTipp(p,pt,ev){ if(!ipAn()) return false;
       if(P.length>2&&PN.werk==="wand"&&Math.hypot(q[0]-f[0],q[1]-f[1])<zu*.5){ PN.pts=[...P,[...f]]; ipFertig(); return true; } } /* geschlossen */
     PN.pts=[...P,q]; IP.len=""; pnSvg(); if(PN.pts.length<=2) render(); return true; }
   if(IP_OEFF[PN.werk]){ const N=ipWandNah(p,pt,ipDpx(p,.6)); if(!N){ toast("Tür und Fenster gehören in eine Wand – auf eine Wand klicken"); return true; }
-    const b=(PN.ob&&PN.ob[PN.werk])||IP_OEFF[PN.werk].b0, L=ipDpx(p,b), s=Math.max(L/2,Math.min(N.S.L-L/2,N.t));
+    const sl=ipLen(p,N.S.L)-.1; if(sl<.4){ toast("Das Wandstück ist zu kurz für eine Öffnung"); return true; }
+    let b=(PN.ob&&PN.ob[PN.werk])||IP_OEFF[PN.werk].b0; if(b>sl){ const k=IP_OEFF[PN.werk].b.filter(x=>x<=sl); b=k.length?k[k.length-1]:+sl.toFixed(2); toast(`Öffnung auf ${ipCm(b)} cm verkleinert – das Wandstück ist nur ${ipCm(sl+.1)} cm lang`); }
+    const L=ipDpx(p,b), s=Math.max(L/2,Math.min(N.S.L-L/2,N.t));
     const klar=N.d>ipDpx(p,(+N.w.d||.175)/4), g=PN.werk==="tuer"&&!klar?ipTuerSeite(p,N.w,N.i,s):0;
     const o={typ:"oeff",wid:N.w.id,seg:N.i,s:+s.toFixed(2),b,art:PN.werk,h:IP_OEFF[PN.werk].h,...(PN.werk==="fenster"?{br:IP_OEFF.fenster.br}:{}),aussen:g?g<0:N.seite<0,...(klar&&PN.werk==="tuer"?{fest:true}:{}),gw:"wand"};
     pnEintrag(o); return true; }
@@ -350,6 +352,7 @@ function ipAlleRaeume(){ const p=pnVon(PN.id); if(!p||!pnDarf(p)) return;
 function ipAlleAus(p,M){ if(!M) return; let neu=0, nr=(p.raeume||[]).length, zwei=0;
   for(const {poly,name,mehr} of pnRaeumeAlle(M)){ const c=poly.reduce((a,q)=>[a[0]+q[0]/poly.length,a[1]+q[1]/poly.length],[0,0]); if((p.raeume||[]).some(r=>pnIn(c,r.poly))) continue;
     p.raeume=[...(p.raeume||[]),{id:uid(),name:name||`Raum ${++nr}`,poly}]; neu++; if(mehr) zwei++; }
+  const td=ipTuerenAusrichten(p); if(!neu&&td){ render(); toast(`${td} ${td===1?"Tür":"Türen"} zum Raum hin gedreht`); return; }
   if(neu){ saveRec("plaene",p); ipTuerenAusrichten(p); render(); toast(zwei?`${neu} ${neu===1?"Raum":"Räume"} erkannt – ${zwei===1?"einer hat":zwei+" haben"} zwei Raumnamen: dort fehlt eine Wand oder Trennlinie`:`${neu} ${neu===1?"Raum":"Räume"} erkannt – anklicken zum Prüfen und Benennen`); } else toast("Keine neuen geschlossenen Räume gefunden"); }
 
 /* ---- Wandansicht: die Wand von vorne, Steckdosen und Schalter mit Maß ---- */
@@ -365,6 +368,10 @@ function ipTuerSeite(p,w,seg,s){ const S=ipSeg(w,seg); if(!S) return 0; const c=
   if(R[0]&&!R[1]) return 1; if(R[1]&&!R[0]) return -1; if(!R[0]) return 0;
   const f=R.map(r=>IP_FLUR.test(r.name||"")); if(f[0]&&!f[1]) return -1; if(f[1]&&!f[0]) return 1; return 0; }
 function ipTuerenAusrichten(p){ let n=0; ipOeffs(p).forEach(o=>{ if(o.art!=="tuer"||o.fest) return; const w=DB.planeintraege.get(o.wid); if(!w||w.deleted) return; const g=ipTuerSeite(p,w,o.seg||0,+o.s||0); if(!g) return; const au=g<0; if(!!o.aussen!==au){ o.aussen=au; saveRec("planeintraege",o); n++; } }); return n; }
+/* Symbol im Grundriss in Wandnähe (bis 60 cm vor der Wand): an die Wand hängen – steht dann an der Wand und in der Wandansicht (1.51.0). Deckensymbole bleiben frei. */
+function ipSymAnWand(p,pt,h){ if(!ipAn()||h==null||h==="decke"||!ipMpp(p)) return null; const N=ipWandNah(p,pt,ipDpx(p,.6+.25)); if(!N) return null;
+  if(N.d>ipDpx(p,ipDickeVon(N.w)/2+.6)) return null; const L=ipLen(p,N.S.L), tm=ipLen(p,N.t), e={wid:N.w.id,seg:N.i,seite:N.seite,sm:+(N.seite>0?tm:L-tm).toFixed(2)};
+  const q=ipSymPos(p,e); if(q){ e.x=q[0]; e.y=q[1]; } return e; }
 /* Doppelklick im Grundriss (Auswählen): Wand → Wandansicht */
 function ipDoppel(pt,ev){ if(!ipAn()||PN.werk!=="hand"||PN.mass||PN.trenn) return false; const p=pnVon(PN.id); if(!p) return false;
   const N=ipWandNah(p,pt,ipDpx(p,.25)+8/(PN.z||1)); if(!N) return false;
