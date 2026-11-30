@@ -38,7 +38,7 @@ function ipBefehle(p,darf){ const x=(act,t,i,o={})=>({act,t,i,...o}), w=(v,t,i,o
       ["Bauteile",[w("wand","Wand","pnWand",{tip:"Ecken nacheinander klicken · Länge eintippen + Enter · Doppelklick beendet"}),w("tuer","Tür","ipTuer",{tip:"Auf eine Wand klicken"}),w("durch","Durchgang","ipDurch",{tip:"Öffnung ohne Tür – auf eine Wand klicken"}),w("fenster","Fenster","ipFenster",{tip:"Auf eine Wand klicken"})]],
       ["Zeichnen",[w("leitung","Leitung","pnLeitung",{tip:"Punkte nacheinander setzen, Doppelklick beendet"}),w("text","Text","pnText")]],
       ["Raum",[w("raum","Raum","pnRaum",{tip:"In den Raum klicken – er wird aus den Wänden erkannt"}),x("ipAlleR","Alle Räume","ipAlleR",{gross:1,tip:"Alle Räume auf einmal erkennen – aus den gezeichneten Wänden oder dem Architektenplan, Namen aus dem Plan"})]]]:[],
-    Plan:[["Maßstab",[...(darf?[x("pnMassStart","Maßstab festlegen","pnMass",{gross:1,tip:"Zwei Punkte einer bemaßten Strecke anklicken"})]:[])]],
+    Plan:[["Maßstab",[...(darf?[x("pnMassStart","Maßstab festlegen","pnMass",{gross:1,tip:"Zwei Punkte einer bemaßten Strecke anklicken"})]:[])]],["Standard",[x("ipStd","Höhen und Abstände","ipWandAns",{gross:1,tip:"Firmenstandard: Höhe von Steckdosen, Schaltern und Kombinationen, Abstand zur Tür"})]],
       ["Räume",[...(darf?[w("raum","Raum erkennen","pnRaum"),x("ipAlleR","Alle Räume","ipAlleR",{gross:1,tip:"Alle Räume auf einmal erkennen – aus den gezeichneten Wänden oder dem Architektenplan, Namen aus dem Plan"}),x("pnTrenn","Trennlinie","pnLeitung",{gross:1,an:!!PN.trenn,tip:"Breite Öffnung abtrennen, damit Räume nicht ineinanderlaufen"})]:[])]],
       ["Pläne",[...(darf?[x("ipNeu","Neuer Plan","add",{gross:1,tip:"Weiteres Geschoss oder Raumplan für diesen Kunden"})]:[]),x("pnMenue","Plan","doc",{gross:1,tip:"Bezeichnung, Seite des PDF, Originaldatei"})]],
       ["Verteiler",[x("ipVerteiler","Verteilerplan","ipVert",{gross:1,tip:"Verteilerplan dieses Gebäudes öffnen"})]]],
@@ -58,7 +58,7 @@ function ipPalette(p,darf){ if(!darf||IP.palette===false) return "";
     ${b("wand","Wand","pnWand")}${b("tuer","Tür","ipTuer")}${b("durch","Durchgang","ipDurch")}${b("fenster","Fenster","ipFenster")}${b("raum","Raum","pnRaum")}<span class="vpp-tr"></span>${b("leitung","Leitung","pnLeitung")}${b("stift","Skizze","pnStift")}${b("text","Text","pnText")}
     <span class="vpp-tr"></span><button type="button" class="vpp-b" data-act="ipUndo" title="Rückgängig" data-kurz="Strg+Z" ${IP_H.zurueck.length?"":"disabled"}>${icon("undo")}</button><button type="button" class="vpp-b" data-act="ipRedo" title="Wiederholen" data-kurz="Strg+Y" ${IP_H.vor.length?"":"disabled"}>${icon("vpwRedo")}</button></div>`; }
 function ipSymMenue(x,y,gw){ const p=pnVon(PN.id); if(!p) return; const S=pnSymFuer(p).filter(s=>!gw||s[2]===gw), L=[]; let g0=null;
-  S.forEach(s=>{ if(g0&&g0!==s[2]) L.push("-"); g0=s[2]; L.push({t:s[1]+(s[3]?` · ${s[3]} cm`:""),svg:pnSymSvg(s[0],PN_GW[s[2]][1],20),an:PN.werk==="sym"&&PN.sym===s[0],fn:()=>{ PN.werk="sym"; PN.sym=s[0]; PN.h=s[3]; PN.sel=null; render(); }}); });
+  S.forEach(s=>{ if(g0&&g0!==s[2]) L.push("-"); g0=s[2]; const hs=pnStdH(s[0]); L.push({t:s[1]+(hs?` · ${hs} cm`:""),svg:pnSymSvg(s[0],PN_GW[s[2]][1],20),an:PN.werk==="sym"&&PN.sym===s[0],fn:()=>{ PN.werk="sym"; PN.sym=s[0]; PN.h=hs; PN.sel=null; render(); }}); });
   kontextMenu(x,y,L); }
 
 /* ---- Eigenschaften rechts ---- */
@@ -211,6 +211,10 @@ document.addEventListener("click",e=>{ if(nav.v!=="plan"&&!e.target.closest?.("#
     if(typeof VP!=="undefined"&&id){ VP.sel=id; VP.panel=true; VP.zeigen=id; } go({v:"vplan",g:g.id,id:vId,b:2,zur:{v:"plan",id:p.id}}); return; }
   if(a==="ipSkWahl") return ipSkDlg(id);
   if(a==="ipAlleR") return ipAlleRaeume();
+  if(a==="ipStd") return ipStdDlg();
+  if(a==="ipStdNorm"){ IP_STD_L.forEach(([k])=>{ const f=document.getElementById("f_ipStd_"+k); if(f) f.value=PN_STD0.h[k]; }); const f=document.getElementById("f_ipStd_tuer"); if(f) f.value=PN_STD0.tuer; return; }
+  if(a==="ipStdOk"){ if(!ipStdDarf()) return; ipStdSpeichern(ipStdLesen()); closeOverlays(); render(); toast("Installationsstandard gespeichert – gilt für neue Symbole"); return; }
+  if(a==="ipStdPlan"){ if(!ipStdDarf()||!pnDarf(p)) return; ipStdSpeichern(ipStdLesen()); const n=ipStdPlan(p); closeOverlays(); pnSvg(); render(); toast(n?`${n} Symbol${n===1?"":"e"} auf Standardhöhe gesetzt`:"Alle Symbole stehen schon auf Standardhöhe"); return; }
   if(a==="ipBlass"){ p.blass=!ipBlassAn(p); saveRec("plaene",p); render(); return; }
   if(a==="ipWdW"){ PN.wd=+v; render(); return; }
   if(a==="ipObW"){ PN.ob={...(PN.ob||{}),[PN.werk]:+v}; render(); return; }
@@ -356,7 +360,7 @@ function ipAlleAus(p,M){ if(!M) return; let neu=0, nr=(p.raeume||[]).length, zwe
   if(neu){ saveRec("plaene",p); ipTuerenAusrichten(p); render(); toast(zwei?`${neu} ${neu===1?"Raum":"Räume"} erkannt – ${zwei===1?"einer hat":zwei+" haben"} zwei Raumnamen: dort fehlt eine Wand oder Trennlinie`:`${neu} ${neu===1?"Raum":"Räume"} erkannt – anklicken zum Prüfen und Benennen`); } else toast("Keine neuen geschlossenen Räume gefunden"); }
 
 /* ---- Wandansicht: die Wand von vorne, Steckdosen und Schalter mit Maß ---- */
-const IP_WSYM=["steckdose","steckdose2","arbeit","herd","schalter","wechsel","taster","knx","daten","tv","wandleuchte"];
+const IP_WSYM=["steckdose","steckdose2","arbeit","herd","schalter","kombi","wechsel","taster","knx","daten","tv","wandleuchte"];
 function ipSymPos(p,e){ const w=DB.planeintraege.get(e.wid), S=w&&!w.deleted&&ipSeg(w,e.seg||0); if(!S) return null;
   const sl=e.seite>0?(+e.sm||0):ipLen(p,S.L)-(+e.sm||0), t=ipDpx(p,sl)||0, off=ipDpx(p,ipDickeVon(w))/2+pnSymGr(p)*.62;
   return [+(S.A[0]+S.u[0]*t+S.n[0]*off*e.seite).toFixed(1),+(S.A[1]+S.u[1]*t+S.n[1]*off*e.seite).toFixed(1)]; }
@@ -372,6 +376,27 @@ function ipTuerenAusrichten(p){ let n=0; ipOeffs(p).forEach(o=>{ if(o.art!=="tue
 function ipSymAnWand(p,pt,h){ if(!ipAn()||h==null||h==="decke"||!ipMpp(p)) return null; const N=ipWandNah(p,pt,ipDpx(p,.6+.25)); if(!N) return null;
   if(N.d>ipDpx(p,ipDickeVon(N.w)/2+.6)) return null; const L=ipLen(p,N.S.L), tm=ipLen(p,N.t), e={wid:N.w.id,seg:N.i,seite:N.seite,sm:+(N.seite>0?tm:L-tm).toFixed(2)};
   const q=ipSymPos(p,e); if(q){ e.x=q[0]; e.y=q[1]; } return e; }
+/* ---- Installationsstandard (1.52.0) ---- */
+const IP_STD_L=[["steckdose","Steckdose"],["steckdose2","Doppelsteckdose"],["arbeit","Steckdose über Arbeitsplatte"],["herd","Herdanschluss"],["schalter","Schalter, Wechsel, Taster"],["kombi","Schalter + Steckdose (Kombi)"],["knx","KNX-Taster"],["daten","Daten / TV"],["wandleuchte","Wandleuchte"]];
+const ipStdDarf=()=>typeof meineRollen==="function"&&meineRollen().some(r=>["Chef","Büro","Entwickler"].includes(r));
+function ipStdDlg(){ const S=pnStd(), d=ipStdDarf(), dis=d?"":" disabled";
+  dialog("Installationsstandard",`<p class="sup" style="margin:0 0 12px">Gilt für alle Pläne der Firma. Höhe = Mitte der Dose über Fertigfußboden (OKFF). Neue Symbole bekommen diese Höhe, in der Wandansicht rasten sie darauf ein.${d?"":" Ändern dürfen Chef und Büro."}</p>
+    <div class="ip-std">${IP_STD_L.map(([k,t])=>`<label class="ip-std-z"><span>${pnSymSvg(k,PN_GW[pnSymDef(k)[2]][1],22)}${esc(t)}</span><span class="ip-std-f"><input id="f_ipStd_${k}" type="number" inputmode="numeric" min="0" max="300" value="${S.h[k]}"${dis}><small>cm</small></span></label>`).join("")}
+    <label class="ip-std-z"><span>${icon("ipTuer")}Schalter und Kombi neben der Tür – Abstand Leibung bis Dosenmitte</span><span class="ip-std-f"><input id="f_ipStd_tuer" type="number" inputmode="numeric" min="5" max="60" value="${S.tuer}"${dis}><small>cm</small></span></label></div>
+    <p class="meta" style="margin:12px 4px 0">Schalter und Kombi kommen auf die Griffseite der Tür, in den Raum, in den die Tür aufgeht (Rechtsklick auf eine Tür › „Schalter an die Tür“). Vorgabe nach DIN 18015-3: Steckdosen 30 cm, Schalter 105 cm, Arbeitsplatte 115 cm, 15 cm neben der Leibung.</p>`,
+    `${d?`<button class="btn-text" data-act="ipStdNorm">Vorgabe</button>`:""}<span style="flex:1"></span><button class="btn-text" data-act="cancel">${d?"Abbrechen":"Schließen"}</button>${d?`<button class="btn-text" data-act="ipStdPlan" title="Alle Wandsymbole in diesem Plan auf den Standard setzen">Auf diesen Plan anwenden</button><button class="btn-filled" data-act="ipStdOk">Speichern</button>`:""}`,{breit:true}); }
+function ipStdLesen(){ const h={}; IP_STD_L.forEach(([k])=>{ const v=parseFloat(String((document.getElementById("f_ipStd_"+k)||{}).value||"").replace(",",".")); if(v>=0&&v<=300) h[k]=Math.round(v); });
+  if(h.schalter!=null){ h.wechsel=h.schalter; h.taster=h.schalter; } if(h.steckdose!=null&&h.cee==null) h.cee=pnStd().h.cee; if(h.daten!=null) h.tv=h.daten;
+  const t=parseFloat(String((document.getElementById("f_ipStd_tuer")||{}).value||"").replace(",",".")); return {h,tuer:t>=5&&t<=60?Math.round(t):PN_STD0.tuer}; }
+function ipStdSpeichern(o){ const neu=!DB.einstellungen.has("installation"), r=DB.einstellungen.get("installation")||{id:"installation"}; r.h=o.h; r.tuer=o.tuer; r.deleted=false; r.geaendertVon=who(); saveRec("einstellungen",r,neu); }
+function ipStdPlan(p){ let n=0; pnEintraege(p.id).forEach(e=>{ if(e.typ!=="sym"||!e.wid) return; const h=pnStdH(e.sym); if(h==null||h==="decke"||e.h===h) return; e.h=h; saveRec("planeintraege",e); n++; }); return n; }
+/* Schalter/Kombi an eine Tür: Griffseite, Seite in die die Tür aufgeht, Standardabstand und -höhe */
+function ipTuerSchalter(p,o,sym){ const w=DB.planeintraege.get(o.wid), S=w&&ipSeg(w,o.seg||0); if(!S) return false; const sx=o.links?-1:1, sy=o.aussen?-1:1, h=ipDpx(p,(+o.b||.885)/2), a=ipDpx(p,pnStd().tuer/100);
+  const t=(+o.s||0)+sx*(h+a); if(t<ipDpx(p,.05)||t>S.L-ipDpx(p,.05)){ toast("Neben der Tür ist kein Platz in dieser Wand – Schalter in der Wandansicht von Hand setzen"); return false; }
+  const L=ipLen(p,S.L), tm=ipLen(p,t), e={typ:"sym",sym,wid:w.id,seg:o.seg||0,seite:sy,sm:+(sy>0?tm:L-tm).toFixed(2),h:pnStdH(sym)};
+  const da=pnEintraege(p.id).find(x=>x.typ==="sym"&&x.wid===w.id&&(x.seg||0)===(o.seg||0)&&x.seite===sy&&Math.abs((+x.sm||0)-e.sm)<.12&&["schalter","kombi","wechsel","taster","knx"].includes(x.sym));
+  if(da){ toast(`Dort sitzt schon ${pnSymDef(da.sym)[1]==="Schalter"?"ein Schalter":"„"+pnSymDef(da.sym)[1]+"“"}`); return false; } const q=ipSymPos(p,e); if(q){ e.x=q[0]; e.y=q[1]; }
+  pnEintrag(e); toast(`${pnSymDef(sym)[1]} gesetzt – ${e.h} cm hoch, ${pnStd().tuer} cm neben der Tür`); return true; }
 /* Doppelklick im Grundriss (Auswählen): Wand → Wandansicht */
 function ipDoppel(pt,ev){ if(!ipAn()||PN.werk!=="hand"||PN.mass||PN.trenn) return false; const p=pnVon(PN.id); if(!p) return false;
   const N=ipWandNah(p,pt,ipDpx(p,.25)+8/(PN.z||1)); if(!N) return false;
@@ -413,6 +438,9 @@ function ipWa(p){ const A=IP.wa; if(!A) return ""; const w=DB.planeintraege.get(
 function ipWaPunkt(ev){ const svg=document.getElementById("ipWaSvg"); if(!svg) return null; const m=svg.getScreenCTM(); if(!m) return null; const q=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(m.inverse()); return [q.x,q.y]; }
 function ipWaSymSetz(p,e,xcm,ycm){ const A=IP.wa, w=DB.planeintraege.get(A.wid), S=ipSeg(w,A.seg), L=ipLen(p,S.L)*100, Hc=(+p.rh||2.5)*100;
   e.sm=Math.max(0,Math.min(L,Math.round(xcm/5)*5))/100; e.h=Math.max(0,Math.min(Hc,Math.round((Hc-ycm)/5)*5));
+  { const hs=pnStdH(e.sym); if(typeof hs==="number"&&Math.abs(e.h-hs)<=12) e.h=hs; }
+  if(["schalter","kombi","wechsel","taster","knx"].includes(e.sym)){ const ab=pnStd().tuer, x=e.sm*100; for(const o of ipWaOeffCm(p,w,A)){ if(o.y0>0) continue; /* nur Türen/Durchgänge */
+      if(x>=o.x1-8&&x<=o.x1+ab+20){ e.sm=Math.min(L,o.x1+ab)/100; break; } if(x<=o.x0+8&&x>=o.x0-ab-20){ e.sm=Math.max(0,o.x0-ab)/100; break; } } }
   /* nicht in eine Tür oder ein Fenster: neben die Öffnung schieben (10 cm Abstand zur Leibung) */
   for(const o of ipWaOeffCm(p,w,A)){ const x=e.sm*100; if(x>o.x0-8&&x<o.x1+8&&e.h>o.y0-8&&e.h<o.y1+8){ const l=o.x0-10, r=o.x1+10; e.sm=Math.max(0,Math.min(L,Math.round((x-l<r-x&&l>=0?l:r>L?l:r)/5)*5))/100; } }
   const q=ipSymPos(p,e); if(q){ e.x=q[0]; e.y=q[1]; } }
@@ -562,7 +590,7 @@ document.addEventListener("contextmenu",e=>{ if(nav.v!=="plan"||!ipAn()) return;
     if(x.typ==="wand"){ const N=ipWandNah(p,pt,1e9); L.push({t:"Wandansicht öffnen",ic:"ipWandAns",fn:()=>{ IP.wa={wid:x.id,seg:N&&N.w.id===x.id?N.i:0,seite:N&&N.w.id===x.id?N.seite:1}; IP.waSym=IP.waSym||"steckdose"; PN.sel=null; render(); }});
       if(ok){ L.push("-",...IP_DICKE.map(([v,tt])=>({t:`Dicke ${tt} cm`,ic:"pnWand",an:Math.abs(ipDickeVon(x)-v)<.001,fn:()=>{ x.d=v; saveRec("planeintraege",x); ipSymNeu(p,x.id); pnSvg(); render(); }})),"-",...["tuer","durch","fenster"].map(k=>({t:`${IP_OEFF[k].t} hier einsetzen`,ic:k==="tuer"?"ipTuer":k==="durch"?"ipDurch":"ipFenster",fn:()=>{ const w0=PN.werk; PN.werk=k; ipTipp(p,pt,e); PN.werk=w0; }}))); } }
     else if(x.typ==="oeff"&&ok){ L.push("-",...Object.entries(IP_OEFF).map(([k,o])=>({t:o.t,ic:k==="tuer"?"ipTuer":k==="durch"?"ipDurch":"ipFenster",an:x.art===k,fn:()=>{ x.art=k; if(!o.b.some(q=>Math.abs(q-x.b)<.001)) x.b=o.b0; x.h=o.h; if(k==="fenster") x.br=x.br??o.br; saveRec("planeintraege",x); pnSvg(); render(); }})));
-      if(x.art==="tuer") L.push({t:"Anschlag tauschen",ic:"ipTuer",fn:()=>{ x.links=!x.links; saveRec("planeintraege",x); pnSvg(); }},{t:"Aufschlag tauschen",ic:"ipTuer",fn:()=>{ x.aussen=!x.aussen; saveRec("planeintraege",x); pnSvg(); }}); }
+      if(x.art==="tuer") L.push({t:"Anschlag tauschen",ic:"ipTuer",fn:()=>{ x.links=!x.links; saveRec("planeintraege",x); pnSvg(); }},{t:"Aufschlag tauschen",ic:"ipTuer",fn:()=>{ x.aussen=!x.aussen; x.fest=true; saveRec("planeintraege",x); pnSvg(); }},"-",{t:`Schalter an die Tür (${pnStdH("schalter")} cm)`,svg:pnSymSvg("schalter",PN_GW.licht[1],20),fn:()=>{ ipTuerSchalter(p,x,"schalter"); render(); }},{t:`Kombi an die Tür (${pnStdH("kombi")} cm)`,svg:pnSymSvg("kombi",PN_GW.licht[1],20),fn:()=>{ ipTuerSchalter(p,x,"kombi"); render(); }}); }
     else if(x.typ==="sym"&&ok){ L.push({t:"Stromkreis wählen …",ic:"ipVert",fn:()=>ipSkDlg(x.id)});
       if(x.wid&&DB.planeintraege.get(x.wid)) L.push({t:"In der Wandansicht",ic:"ipWandAns",fn:()=>{ IP.wa={wid:x.wid,seg:x.seg||0,seite:x.seite||1}; PN.sel=x.id; render(); }});
       L.push("-",...PN_HOEHEN.map(([h,tt])=>({t:h==null?"ohne Höhe":`Höhe ${tt}`,ic:"vpcRaster",an:(x.h??null)===h,fn:()=>{ x.h=h; saveRec("planeintraege",x); pnSvg(); render(); }}))); }

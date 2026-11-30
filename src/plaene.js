@@ -25,7 +25,7 @@ Object.assign(IC,{
 const PN_GW={strom:["Steckdosen und Anschlüsse","#D7262E"],licht:["Licht","#E08A00"],daten:["Daten und Medien","#2F74D0"],bus:["KNX und Melder","#2E9B45"],infra:["Erdkabel und Außenanlagen","#8A5A1E"],wand:["Wände und Bauteile","#1d1d1f"],sonst:["Sonstiges","#6B6F76"]};
 const PN_SYM=[
   ["steckdose","Steckdose","strom",30],["steckdose2","Doppelsteckdose","strom",30],["arbeit","Arbeitsplatte","strom",115],["herd","Herdanschluss","strom",60],["cee","CEE-Dose","strom",105],
-  ["schalter","Schalter","licht",105],["wechsel","Wechselschalter","licht",105],["taster","Taster","licht",105],["leuchte","Deckenleuchte","licht",null],["wandleuchte","Wandleuchte","licht",200],["spot","Einbaustrahler","licht",null],
+  ["schalter","Schalter","licht",105],["kombi","Schalter + Steckdose","licht",105],["wechsel","Wechselschalter","licht",105],["taster","Taster","licht",105],["leuchte","Deckenleuchte","licht",null],["wandleuchte","Wandleuchte","licht",200],["spot","Einbaustrahler","licht",null],
   ["daten","Datendose","daten",30],["tv","TV / SAT","daten",30],
   ["melder","Bewegungsmelder","bus",null],["rauch","Rauchmelder","bus",null],["knx","KNX-Taster","bus",105],
   ["dose","Abzweigdose","sonst",null],["uv","Verteiler","sonst",null],
@@ -36,6 +36,11 @@ const PN_INFRA=new Set(["hak","zs","kvs","schacht","erder","mast","wb","pv","wp"
 const pnKat=p=>p&&p.kat==="infra"?"infra":"geb";
 const pnSymFuer=p=>pnKat(p)==="infra"?PN_SYM.filter(s=>PN_INFRA.has(s[0])):PN_SYM.filter(s=>!["hak","kvs","schacht","erder","mast","apl","kamera"].includes(s[0]));
 const pnSymDef=k=>PN_SYM.find(s=>s[0]===k)||PN_SYM[0];
+/* Installationsstandard (1.52.0): Höhen (Mitte Dose über Fertigfußboden) und Abstand Schalter/Kombi zur Türleibung.
+   Vorgabe nach DIN 18015-3 und üblicher Praxis; die Firma stellt ihn unter Plan › Standard ein (gilt für alle). */
+const PN_STD0={h:{steckdose:30,steckdose2:30,arbeit:115,herd:60,cee:105,schalter:105,kombi:105,wechsel:105,taster:105,knx:105,wandleuchte:200,daten:30,tv:30},tuer:15};
+function pnStd(){ const r=typeof DB!=="undefined"&&DB.einstellungen?DB.einstellungen.get("installation"):null; const o=r&&!r.deleted?r:{}; return {h:Object.assign({},PN_STD0.h,o.h||{}),tuer:o.tuer!=null?+o.tuer:PN_STD0.tuer}; }
+const pnStdH=k=>{ const d=pnSymDef(k); if(d[3]==null) return d[3]; const v=pnStd().h[k]; return v!=null?v:d[3]; };
 const PN_HOEHEN=[[null,"ohne"],[30,"30 cm"],[60,"60 cm"],[105,"105 cm"],[115,"115 cm"],[200,"200 cm"],["decke","Decke"]];
 /* Symbol als SVG-Gruppe um (0,0), Kantenlänge 1 – wird auf Planmaß skaliert */
 function pnSymForm(k,c){ const st=`fill="none" stroke="${c}" stroke-width=".09" stroke-linecap="round"`, bg=`<circle r=".5" fill="#fff" opacity=".92"/>`;
@@ -46,6 +51,7 @@ function pnSymForm(k,c){ const st=`fill="none" stroke="${c}" stroke-width=".09" 
     case "herd": return bg+`<rect x="-.32" y="-.32" width=".64" height=".64" rx=".06" ${st}/><circle cx="-.12" cy="-.1" r=".08" fill="${c}"/><circle cx=".12" cy="-.1" r=".08" fill="${c}"/><circle cx="0" cy=".14" r=".08" fill="${c}"/>`;
     case "cee": return bg+`<path d="${"M0 -.42v.22M-.36 -.2h.72M-.32 .12a.32 .32 0 0 1 .64 0"}M-.1 -.26l.2 -.12" ${st}/><text x=".14" y="-.24" font-size=".22" font-weight="800" fill="${c}">3</text>`;
     case "schalter": return bg+`<circle r=".14" fill="${c}"/><path d="M.1 -.1L.38 -.38" ${st}/>`;
+    case "kombi": return `<rect x="-.62" y="-.4" width="1.24" height=".8" rx=".14" fill="#fff" opacity=".92"/><rect x="-.62" y="-.4" width="1.24" height=".8" rx=".14" fill="none" stroke="${c}" stroke-width=".06"/><circle cx="-.3" cy=".04" r=".11" fill="${c}"/><path d="M-.22 -.04L-.04 -.24" ${st}/><path d="M.3 -.3v.14M.1 -.16h.4M.13 .16a.17 .17 0 0 1 .34 0" ${st}/>`;
     case "wechsel": return bg+`<circle r=".14" fill="${c}"/><path d="M.1 -.1L.38 -.38M-.1 .1L-.38 .38" ${st}/>`;
     case "taster": return bg+`<circle r=".26" ${st}/><circle r=".1" fill="${c}"/>`;
     case "leuchte": return bg+`<circle r=".34" ${st}/><path d="M-.24 -.24L.24 .24M.24 -.24L-.24 .24" ${st}/>`;
@@ -535,7 +541,7 @@ async function pnTipp(pt,ev){ const p=pnVon(PN.id); if(!p) return;
   if(PN.werk==="hand"){ const h=document.elementFromPoint(ev.clientX,ev.clientY), t=h&&h.closest&&h.closest("[data-e]"), ip=typeof ipAn==="function"&&ipAn();
     if(t){ PN.sel=t.dataset.e; PN.raumSel=null; pnSvg(); if(ip){ IP.aend=false; render(); } else pnEDlg(t.dataset.e); return; }
     const r=pnRaumVon(p,pt); PN.sel=null; if(r){ PN.raumSel=r.id; pnSvg(); if(ip){ IP.aend=false; render(); } else pnRaumDlg(r.id); } else { PN.raumSel=null; pnSvg(); if(ip) render(); } return; }
-  if(PN.werk==="sym"){ const [,,,hStd]=pnSymDef(PN.sym), h=PN.h===undefined?hStd:PN.h, an=typeof ipSymAnWand==="function"?ipSymAnWand(p,pt,h):null; pnEintrag(Object.assign({typ:"sym",sym:PN.sym,x:+pt[0].toFixed(1),y:+pt[1].toFixed(1),h},an||{})); return; }
+  if(PN.werk==="sym"){ const hStd=pnStdH(PN.sym), h=PN.h===undefined?hStd:PN.h, an=typeof ipSymAnWand==="function"?ipSymAnWand(p,pt,h):null; pnEintrag(Object.assign({typ:"sym",sym:PN.sym,x:+pt[0].toFixed(1),y:+pt[1].toFixed(1),h},an||{})); return; }
   if(PN.werk==="text"){ pnTextDlg(pt); return; }
   if(PN.werk==="leitung"||PN.werk==="wand"){ PN.pts=[...(PN.pts||[]),[+pt[0].toFixed(1),+pt[1].toFixed(1)]]; pnSvg(); if(PN.pts.length<=2) render(); return; }
   if(PN.werk==="raum"){
@@ -621,7 +627,7 @@ document.addEventListener("click",async e=>{ const b=e.target.closest&&e.target.
     case "pnAufZ": closeOverlays(); pnOeffnen(id,{v:"plan",id:PN.id}); return;
     case "pnAns": PN.ans=b.dataset.v; PN.sel=null; render(); return;
     case "pnWerk": PN.werk=b.dataset.v; PN.pts=null; PN.sel=null; PN.mass=null; PN.trenn=null; render(); return;
-    case "pnSymW": PN.sym=b.dataset.v; PN.h=pnSymDef(PN.sym)[3]; render(); return;
+    case "pnSymW": PN.sym=b.dataset.v; PN.h=pnStdH(PN.sym); render(); return;
     case "pnHoehe": PN.h=b.dataset.v===""?null:b.dataset.v==="decke"?"decke":+b.dataset.v; render(); return;
     case "pnGw": PN.gw=b.dataset.v; render(); return;
     case "pnZoom": pnZoomUm(+b.dataset.v||1); return;
