@@ -95,12 +95,12 @@ function kxNeuOk(){ const F=formVals(); if(!F.ecKunde){ toast("Bitte einen Kunde
   const ortId=F.ecOrt||"k:"+F.ecKunde, g=ecGeb(ortId); kxNorm(g); g.knx.an=true; g.knx.created=g.knx.created||Date.now(); kxSpeichern(g); closeOverlays(); go({v:"kx",g:g.id,tab:"raeume"}); }
 
 /* ===== Projekt ===== */
-const KX_TABS=[["ueb","Übersicht","kxUeb"],["topo","Topologie","kxTopo"],["raeume","Räume","kxRaum"],["geraete","Geräte","kxListe"],["prog","Programmieren","kxProg"]];
+const KX_TABS=[["ueb","Übersicht","kxUeb"],["topo","Topologie","kxTopo"],["raeume","Gebäude","gvGeb"],["geraete","Geräte","kxListe"],["prog","Programmieren","kxProg"]];
 const kxTab=()=>KX_TABS.some(t=>t[0]===nav.tab)?nav.tab:"ueb";
 function kxTitel(g){ if(nav.raum){ const x=kxRaumInfo(g,nav.raum); return {title:x?x.r.name:"Raum",sub:x?kxGruppe(x):""}; } const o=ecOrt(g.ortId); return {title:o.titel,sub:"KNX-Projekt"}; }
 function kxFab(g){ const t=kxTab(); if(t==="raeume"&&!nav.raum) return ["kxRaumNeu","Räume","add"]; if(t==="ueb"||t==="topo") return ["kxLinieNeu","Linie","add"]; return null; }
 function kxProjektView(g){ kxNorm(g); const t=kxTab();
-  if(t==="raeume") return nav.raum?kxRaumView(g,nav.raum):kxRaeumeView(g);
+  if(t==="raeume") return typeof kxgBreit==="function"&&kxgBreit()?kxGebView(g):nav.raum?kxRaumView(g,nav.raum):kxRaeumeView(g);
   if(t==="geraete") return kxGeraeteView(g);
   if(t==="topo") return kxTopoView(g);
   if(t==="prog") return kxProgView(g);

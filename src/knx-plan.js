@@ -128,14 +128,58 @@ function kxoInhalt(P){ const q=String(PW_Q||"").trim(), F=P.map(g=>({g,o:ecOrt(g
       <aside class="vpo-seitl"><div class="vpo-box"><h3>Überblick</h3><div class="vpo-zahl"><span><b>${P.length}</b>Projekte</span><span><b>${L}</b>Linien</span><span><b>${bus.length}</b>Busgeräte</span><span><b>${bus.filter(d=>d.prog).length}</b>programmiert</span></div></div>
         <div class="vpo-box"><h3>So geht’s</h3><ol class="vpo-schritte">${schritte.map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join("")}</ol></div></aside></div></div>`; }
 /* Projekt im Programmfenster: Reiter links in der Leiste */
-function kxoProjekt(g){ const t=kxTab(), o=ecOrt(g.ortId), f=kxFab(g), {title,sub}=kxTitel(g); document.title=`${o.titel} · KNX-Planung · Elektro Irrgang`;
+function kxoProjekt(g){ const t=kxTab(), o=ecOrt(g.ortId), f=kxFab(g), baum=t==="raeume"&&kxgBreit(), {title,sub}=baum?{title:o.titel,sub:"KNX-Projekt"}:kxTitel(g); document.title=`${o.titel} · KNX-Planung · Elektro Irrgang`;
   const rail=kxoRail(`${f?`<button type="button" class="vpo-nb" data-act="${esc(f[0])}">${icon(f[2])}<span>${f[0]==="kxLinieNeu"?"Neue Linie":f[0]==="kxRaumNeu"?"Räume anlegen":esc(f[1])}</span></button>`:""}
     <button type="button" class="vpo-ni" data-act="kxoAlle"><span class="vpo-ind">${icon("back")}</span><span>Alle Projekte</span></button>
     ${KX_TABS.map(([k,tt,i])=>`<button type="button" class="vpo-ni" data-act="kxTab" data-v="${k}" ${k===t?'aria-current="page"':""}><span class="vpo-ind">${icon(i)}</span><span>${esc(tt)}</span></button>`).join("")}`);
-  const li=nav.raum?`<button type="button" class="vpo-q" data-act="kxoZur" title="Zurück zu den Räumen">${icon("back")}</button>`:"";
-  return kxoHuelle(rail,kxoKopf(title,nav.raum?sub:o.titel===title?"KNX-Projekt":sub,li),`<div class="kxo-in${t==="topo"?" breit":""}">${kxProjektView(g)}</div>`); }
+  const li=nav.raum&&!(t==="raeume"&&kxgBreit())?`<button type="button" class="vpo-q" data-act="kxoZur" title="Zurück zu den Räumen">${icon("back")}</button>`:"";
+  return kxoHuelle(rail,kxoKopf(title,nav.raum?sub:o.titel===title?"KNX-Projekt":sub,li),`<div class="kxo-in${t==="topo"||t==="raeume"?" breit":""}">${kxProjektView(g)}</div>`); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="kxo"]'); if(!b) return; const a=b.dataset.act; if(!/^kxo[A-Z]/.test(a)) return; e.stopPropagation(); e.preventDefault();
   if(a==="kxoAlle"){ go({v:"pw",k:"knx"}); return; }
   if(a==="kxoSeite"){ nav.s=b.dataset.v||""; PW_Q=""; render(); const m=document.getElementById("kxoSeite"); if(m) m.scrollTop=0; return; }
   if(a==="kxoZur"){ nav.raum=null; render(); return; } },true);
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="kxoQ"){ PW_Q=e.target.value; const m=document.getElementById("kxoInhalt"); if(m) m.innerHTML=kxoInhalt(kxProjekte()); } });
+
+/* ===== Gebäudeansicht wie in der ETS (1.56.0, Max 30.11.2026) =====
+   Reiter „Gebäude“ (bisher „Räume“). Am PC und iPad quer: links der Baum Gebäude → Bauteil → Etage → Bereich → Raum,
+   rechts die Geräte des gewählten Knotens; ein Raum zeigt rechts die Begehung (zählen) und seine Geräte.
+   Am Handy bleibt die gruppierte Raumliste mit Antippen in den Raum. */
+const KXG={sel:"g",zu:new Set()};
+const kxgBreit=()=>(typeof PW_PROG!=="undefined"&&PW_PROG)||(typeof WIDE!=="undefined"&&WIDE.matches&&innerWidth>=1000);
+function kxgBaum(g){ const B=g.bauteile||[], E=ecEtagen(g), mehrB=B.length>0;
+  const raum=(r,e)=>({k:"r:"+r.id,t:r.name,typ:"raum",r,e,kinder:[]});
+  const etage=e=>{ const Z=(e.bereiche||[]).map(z=>({k:"z:"+z.id,t:z.name,typ:"bereich",kinder:e.raeume.filter(r=>r.bereichId===z.id).map(r=>raum(r,e))})).filter(z=>z.kinder.length);
+    return {k:"e:"+e.id,t:e.name||"Etage",typ:"etage",kinder:[...Z,...e.raeume.filter(r=>!r.bereichId||!(e.bereiche||[]).some(z=>z.id===r.bereichId)).map(r=>raum(r,e))]}; };
+  const wurzel={k:"g",t:"Gebäude",typ:"geb",kinder:[]};
+  if(mehrB){ B.forEach(b=>wurzel.kinder.push({k:"b:"+b.id,t:/^bauteil/i.test(b.name)?b.name:`Bauteil ${b.name}`,typ:"bauteil",kinder:E.filter(e=>e.bauteilId===b.id).map(etage)})); wurzel.kinder.push(...E.filter(e=>!e.bauteilId||!B.some(b=>b.id===e.bauteilId)).map(etage)); }
+  else wurzel.kinder=E.map(etage);
+  const zaehl=n=>{ if(n.typ==="raum"){ n.D=kxGeraete(g,n.r.id); } else { n.kinder.forEach(zaehl); n.D=n.kinder.flatMap(c=>c.D); } return n; };
+  return zaehl(wurzel); }
+function kxgFinde(n,k,pfad=[]){ if(n.k===k) return [...pfad,n]; for(const c of n.kinder){ const p=kxgFinde(c,k,[...pfad,n]); if(p) return p; } return null; }
+const kxgTon=D=>D.some(d=>d.problem)?"bad":D.length&&D.every(kxFertig)?"ok":D.some(d=>d.prog||d.einb||d.pruef)?"wip":"";
+const KXG_IC={geb:"gvGeb",bauteil:"gvGeb",etage:"kxListe",bereich:"kxUeb",raum:"kxRaum"};
+function kxgKnoten(n,tiefe,sel){ const auf=!KXG.zu.has(n.k), hatK=n.kinder.length>0, an=n.k===sel;
+  return `<div class="kxg-k" role="treeitem" aria-expanded="${hatK?auf:"false"}"><div class="kxg-z${an?" an":""}" style="--t:${tiefe}">
+      ${hatK?`<button type="button" class="kxg-auf" data-act="kxgZu" data-v="${esc(n.k)}" aria-label="${auf?"zuklappen":"aufklappen"}">${icon("chev")}</button>`:`<span class="kxg-auf"></span>`}
+      <button type="button" class="kxg-n" data-act="kxgSel" data-v="${esc(n.k)}"><span class="kxg-i ${kxgTon(n.D)}">${icon(KXG_IC[n.typ]||"kxRaum")}</span><span class="kxg-t">${esc(n.t)}</span>${n.D.length?`<small>${n.D.length}</small>`:""}</button></div>
+    ${hatK&&auf?`<div role="group">${n.kinder.map(c=>kxgKnoten(c,tiefe+1,sel)).join("")}</div>`:""}</div>`; }
+function kxGebView(g){ const W=kxgBaum(g); if(!W.kinder.length) return kxRaeumeView(g);
+  const sel=nav.raum?"r:"+nav.raum:KXG.sel, pfad=kxgFinde(W,sel)||[W], n=pfad[pfad.length-1];
+  if(n.k!==KXG.sel&&!nav.raum) KXG.sel=n.k;
+  pfad.slice(0,-1).forEach(p=>KXG.zu.delete(p.k));   /* Weg zum gewählten Knoten immer aufgeklappt */
+  const baum=`<nav class="kxg-baum" role="tree" aria-label="Gebäude">${kxgKnoten(W,0,n.k)}</nav>`;
+  const B=n.D.filter(d=>kxTyp(d.typ).bus), L=[...new Set(n.D.map(d=>{ const l=kxLinieVonRaum(g,d.raumId); return l?l.bereich+"."+l.linie:""; }).filter(Boolean))];
+  const kopf=`<div class="kxg-kopf"><div class="kxg-pfad">${pfad.map((p,i)=>i<pfad.length-1?`<button type="button" data-act="kxgSel" data-v="${esc(p.k)}">${esc(p.t)}</button><span>›</span>`:`<b>${esc(p.t)}</b>`).join("")}</div>
+    <div class="kxg-zahlen"><span><b>${n.D.length}</b>Geräte</span><span><b>${B.length}</b>Busgeräte</span><span><b>${B.filter(d=>kxPA(g,d)).length}</b>mit Adresse</span><span><b>${n.D.filter(d=>d.prog).length}</b>programmiert</span><span><b>${n.D.filter(kxFertig).length}</b>fertig</span>${L.length?`<span class="breit"><b>${esc(L.join(", "))}</b>Linie${L.length>1?"n":""}</span>`:""}</div></div>`;
+  let rechts;
+  if(n.typ==="raum") rechts=kxRaumView(g,n.r.id);
+  else { const grp=new Map(); n.D.forEach(d=>{ if(!grp.has(d.raumId)) grp.set(d.raumId,[]); grp.get(d.raumId).push(d); });
+    const leer=n.kinder.filter(c=>!c.D.length);
+    rechts=`<div class="ec-spalte">${n.D.length?[...grp].map(([rid,D])=>`<div class="kxg-raum"><button type="button" class="kxg-rk" data-act="kxgSel" data-v="r:${esc(rid)}"><b>${esc(kxRaumTitel(g,rid))}</b><small>${D.length} ${D.length===1?"Gerät":"Geräte"}</small>${icon("chev")}</button>${kxGerListe(g,D)}</div>`).join("")
+      :`<p class="kxg-leer">In ${esc(n.t)} sind noch keine Geräte erfasst. Einen Raum im Baum wählen und zählen.</p>`}
+      ${leer.length&&n.D.length?`<p class="meta kxg-ohne">Ohne Geräte: ${esc(leer.map(c=>c.t).join(", "))}</p>`:""}</div>`; }
+  return `<div class="kxg">${baum}<section class="kxg-rechts">${kopf}${rechts}</section></div>`; }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="kxg"]'); if(!b) return; const a=b.dataset.act; if(!/^kxg[A-Z]/.test(a)) return; e.stopPropagation(); e.preventDefault();
+  const v=b.dataset.v;
+  if(a==="kxgZu"){ if(KXG.zu.has(v)) KXG.zu.delete(v); else KXG.zu.add(v); render(); return; }
+  if(a==="kxgSel"){ if(v.startsWith("r:")){ nav.raum=v.slice(2); KXG.sel=v; } else { nav.raum=null; KXG.sel=v; } nav.tab="raeume"; render(); const m=document.getElementById("kxoSeite"); if(m) m.scrollTop=0; return; } },true);
