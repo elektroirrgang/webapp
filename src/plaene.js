@@ -570,6 +570,18 @@ function pnEDlg(eid){ const p=pnVon(PN.id), e=DB.planeintraege.get(eid); if(!p||
     ${e.typ==="text"&&darf?`<div class="fg1">${tf("pnEt","Text",e.text||"",{form:true})}</div>`:""}`,
     `${darf?`<button class="btn-text danger" data-act="pnEWeg" data-id="${esc(e.id)}">Löschen</button>`:""}<span style="flex:1"></span>${e.aend&&!e.erledigt&&ME.admin?`<button class="btn-text" data-act="pnUebernehmen" data-id="${esc(e.id)}">Übernehmen</button>`:""}<button class="btn-text" data-act="pnEZu">${e.typ==="text"&&darf?"Speichern":"Schließen"}</button>`); }
 function pnTextDlg(pt){ PN.textPt=pt; dialog("Text",`<div class="fg1">${tf("pnTx","Text","",{form:true,ph:"z. B. Leerrohr bis Dachboden"})}</div>`,`<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="pnTextOk">Eintragen</button>`); }
+/* Maßstab von Hand (1.48.0): bei PDF und leerem Blatt sind die Punkte echte Papiermaße – dann reicht „1:50“. Bei Fotos nur über eine bemaßte Strecke. */
+const pnPapier=p=>!p.dateiId||((PN_DOK.get(p.dateiId)||{}).art==="pdf");
+const pnVerh=p=>{ const m=p&&p.mass; if(!m) return 0; const d=Math.hypot(m.b[0]-m.a[0],m.b[1]-m.a[1]); return d?Math.round(m.m/d*72/.0254):0; };
+function pnMassWahl(){ const p=pnVon(PN.id); if(!p) return; if(!pnPapier(p)){ PN.mass=[]; PN.werk="hand"; render(); return; }
+  const v=pnVerh(p), L=[20,25,50,100,200,500];
+  dialog("Maßstab festlegen",`<p class="sup" style="margin:0 0 12px">${p.mass?`Aktuell ${p.mass.auto?`1:${esc(String(p.mass.auto).replace(/^1:/,""))}${p.mass.hand?" (eingestellt)":p.dateiId?" (aus dem Plan gelesen)":""}`:`gemessen, entspricht etwa 1:${v}`}. `:""}Maßstab wählen oder eintippen – oder eine bemaßte Strecke im Plan messen.</p>
+    ${seg("pnMr",L.includes(v)?String(v):"",L.map(x=>[String(x),"1:"+x]))}
+    <div class="fg1" style="margin-top:12px">${tf("pnMv","Eigener Maßstab 1 :",v&&!L.includes(v)?String(v):"",{form:true,im:"numeric",ph:"z. B. 75"})}</div>`,
+    `<button class="btn-text" data-act="pnMassMessen">Strecke messen</button><span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="pnMassVerh">Übernehmen</button>`); }
+function pnMassVerh(){ const p=pnVon(PN.id); if(!p||!pnDarf(p)) return; const F=formVals(), w=String(F.pnMv||"").trim()||String((document.querySelector('#dlg [data-act="pnMr"][aria-pressed="true"]')||{}).dataset?.v||"");
+  const f=parseFloat(w.replace(/^1\s*:\s*/,"").replace(",",".")); if(!(f>=1&&f<=100000)){ toast("Bitte einen Maßstab wählen oder eintippen"); return; }
+  p.mass={a:[0,0],b:[100,0],m:+(100*f*.0254/72).toFixed(6),auto:"1:"+(+f.toFixed(2)),hand:true}; saveRec("plaene",p); PN.mass=null; closeOverlays(); render(); toast(`Maßstab 1:${+f.toFixed(2)} gespeichert`); }
 function pnMassDlg(){ const [a,b]=PN.mass; dialog("Maßstab festlegen",`<p class="sup" style="margin:0 0 12px">Wie lang ist die Strecke zwischen den beiden Punkten in Wirklichkeit?</p><div class="fg1">${tf("pnMm","Länge in Metern","",{form:true,im:"decimal",ph:"z. B. 4,26"})}</div>`,
   `<span style="flex:1"></span><button class="btn-text" data-act="pnMassAbbr">Abbrechen</button><button class="btn-text" data-act="pnMassOk">Übernehmen</button>`); void a; void b; }
 function pnMenue(){ const p=pnVon(PN.id); if(!p) return; const darf=pnDarf(p);
@@ -606,7 +618,10 @@ document.addEventListener("click",async e=>{ const b=e.target.closest&&e.target.
     case "pnPtsOk": if(typeof ipFertig==="function"&&typeof ipAn==="function"&&ipAn()&&(PN.werk==="leitung"||PN.werk==="wand")){ ipFertig(); return; } if(PN.werk==="raum"&&PN.pts&&PN.pts.length>2){ pnRaumNeu(PN.pts); return; } if((PN.werk==="leitung"||PN.werk==="wand")&&PN.pts&&PN.pts.length>1){ pnEintrag(PN.werk==="wand"?{typ:"wand",pts:PN.pts,d:PN.wd||.175,gw:"wand"}:{typ:"leitung",pts:PN.pts,gw:PN.gw}); render(); return; } PN.pts=null; render(); return;
     case "pnUndo": { let x=null; while(PN_UNDO.length&&!x){ const r=DB.planeintraege.get(PN_UNDO.pop()); if(r&&!r.deleted&&pnDarfE(r)) x=r; } if(!x){ toast("Nichts zum Rückgängigmachen"); return; } x.deleted=true; saveRec("planeintraege",x); pnSvg(); render(); toast("Rückgängig gemacht"); return; }
     case "pnMenue": pnMenue(); return;
-    case "pnMassStart": closeOverlays(); PN.mass=[]; PN.werk="hand"; render(); return;
+    case "pnMassStart": closeOverlays(); pnMassWahl(); return;
+    case "pnMassMessen": closeOverlays(); PN.mass=[]; PN.werk="hand"; render(); return;
+    case "pnMassVerh": pnMassVerh(); return;
+    case "pnMr": b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); { const f=document.getElementById("f_pnMv"); if(f) f.value=""; } if(typeof segInd==="function") segInd(); return;
     case "pnNix": return;
     case "pnTrenn": PN.trenn=PN.trenn?null:[]; PN.pts=null; render(); return;
     case "pnTrennWeg": if(!p||!pnDarf(p)) return; p.trenn=[]; saveRec("plaene",p); render(); toast("Trennlinien gelöscht"); return;
@@ -636,5 +651,7 @@ document.addEventListener("click",async e=>{ const b=e.target.closest&&e.target.
     case "pnWegAsk": confirmDlg("Plan löschen?",`„${p&&p.titel||"Plan"}“ mit Räumen und Einträgen wird entfernt. Die Datei im Kundenordner bleibt.`,"Löschen","pnWeg"); return;
     case "pnWeg": { if(!p||!pnDarf(p)) return; p.deleted=true; saveRec("plaene",p); pnEintraege(p.id).forEach(x=>{ x.deleted=true; saveRec("planeintraege",x); }); closeOverlays(); PN.id=null; PN.el=null; go({v:"pw",k:pnKat(p)}); toast("Plan gelöscht"); return; }
   } },true);
+document.addEventListener("keydown",e=>{ if(e.key!=="Enter"||!e.target||!/^f_pnM[mv]$/.test(e.target.id)) return; e.preventDefault(); e.stopPropagation(); const k=document.querySelector(e.target.id==="f_pnMm"?'#dlg [data-act="pnMassOk"]':'#dlg [data-act="pnMassVerh"]'); if(k) k.click(); },true);
+document.addEventListener("input",e=>{ if(e.target&&e.target.id==="f_pnMv"&&e.target.value) document.querySelectorAll('#dlg [data-act="pnMr"]').forEach(x=>x.setAttribute("aria-pressed","false")); });
 document.addEventListener("change",e=>{ const el=e.target; if(el.id==="f_ecKunde"&&document.querySelector('#dlg [data-act="pnNeuDatei"]')){ const f=document.getElementById("ecOrtFeld"); if(f) f.innerHTML=ecOrtFeld(el.value); } });
 addEventListener("resize",()=>{ if(nav&&nav.v==="plan"&&PN.cv){ /* Größe der Bühne geändert: Lage behalten */ pnTransform(); } });

@@ -68,7 +68,7 @@ function ipPanel(p,darf){ const dis=darf?"":"disabled";
   if(IP.aend) return ipPanelAend(p);
   const E=pnEintraege(p.id), syms=E.filter(x=>x.typ==="sym"), K=ipKreise(p), mitSk=syms.filter(x=>x.sk).length, off=pnOffen(p.id);
   const proK={}; syms.forEach(x=>{ if(x.sk) proK[x.sk]=(proK[x.sk]||0)+1; });
-  const mst=p.mass?(p.mass.auto?`Maßstab ${p.mass.auto}${p.dateiId?" aus dem Plan":""}`:"Maßstab gemessen"):"noch nicht festgelegt";
+  const mst=p.mass?(p.mass.auto?`Maßstab ${p.mass.auto}${p.mass.hand?" eingestellt":p.dateiId?" aus dem Plan":""}`:"Maßstab gemessen"):"noch nicht festgelegt";
   const status=off.length?`<button type="button" class="vpi-status warn" data-act="ipAend">${icon("warn")}<span><b>${off.length} Änderung${off.length===1?"":"en"} von der Baustelle</b><small>Ansehen und übernehmen</small></span>${icon("chev")}</button>`
     :syms.length&&mitSk<syms.length?`<div class="vpi-status">${icon("info")}<span><b>${syms.length-mitSk} von ${syms.length} Symbolen ohne Stromkreis</b><small>Symbol anklicken und rechts den Stromkreis wählen</small></span></div>`:"";
   return vpPKopf("plan",esc(p.titel||"Plan"),[pnKat(p)==="infra"?"Infrastrukturplan":"Installationsplan",ecOrt(p.ortId).titel].filter(Boolean).join(" · "))+`<div class="vpa-pi">${status}
