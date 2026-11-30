@@ -141,8 +141,143 @@ function pnKleinWeg(m,w,h,max){ const n=w*h, gesehen=new Uint8Array(n), q=new In
       const nb=[x>0?i-1:-1,x<w-1?i+1:-1,i>=w?i-w:-1,i<n-w?i+w:-1]; for(const j of nb) if(j>=0&&m[j]&&!gesehen[j]){ gesehen[j]=1; q[qe++]=j; } }
     if(x1-x0<max&&y1-y0<max) for(let k=0;k<qe;k++) m[q[k]]=0; }
   return m; }
-/* Erst mit gefilterten Linien (Schraffuren geschlossen, dünne Möbel-/Türlinien entfernt – nur mit Maßstab), sonst mit allen Linien */
-function pnRaumErkennen(p,quelle,pt){
+/* =====================================================================================================
+   Raumerkennung 2 (1.45.0): feste Auflösung von 50 Pixel je Meter, damit das Ergebnis nicht vom Zoom oder Bildschirm abhängt.
+   1. Wände herausfiltern: Schraffur schließen, alles Dünne (Türblätter, Türbögen, Maßketten, Möbel, Schrift) entfernen
+   2. Öffnungen in den Wänden schließen: Türen, Durchgänge, Fenster – nur zwischen Wandenden, nie quer durch einen Raum
+   3. In den Raum fluten, Rand verfolgen, rechtwinklig ausrichten
+   ===================================================================================================== */
+const PN_WM=new Map();
+function pnWandMaske(p,quelle){ const mpp=pnMpp(p); if(!mpp||!quelle||!quelle.width) return null;
+  const TX=PN_TXT.get(p.dateiId+":"+(p.seite||1))||null;
+  const key=[p.id,quelle.width,quelle.height,mpp.toFixed(7),JSON.stringify(p.trenn||[]),TX?TX.length:-1].join("|"); if(PN_WM.has(key)) return PN_WM.get(key);
+  let s=50*mpp; s=Math.min(s,2600/Math.max(p.W,p.H)); const pxm=s/mpp;
+  const w=Math.max(1,Math.round(p.W*s)), h=Math.max(1,Math.round(p.H*s)), n=w*h, ink=new Uint8Array(n);
+  /* Linien dürfen beim Verkleinern nicht verblassen: in voller Auflösung schwärzen, dann je Zielpixel „irgendein Strich drin?“ */
+  { const qw=quelle.width, qh=quelle.height, f=qw/w, qc=quelle.getContext?quelle.getContext("2d",{willReadFrequently:true}):null;
+    if(qc&&f>=1){ const d=qc.getImageData(0,0,qw,qh).data, cnt=new Uint16Array(n), mind=Math.max(1,.5*f);
+      for(let y=0;y<qh;y++){ const ty=Math.min(h-1,Math.floor(y/f))*w; for(let x=0;x<qw;x++){ const i=(y*qw+x)*4; if(d[i+3]>40&&(d[i]*.3+d[i+1]*.59+d[i+2]*.11)<200) cnt[ty+Math.min(w-1,Math.floor(x/f))]++; } }
+      for(let i=0;i<n;i++) ink[i]=cnt[i]>=mind?1:0; }
+    else { const cv=document.createElement("canvas"); cv.width=w; cv.height=h; const cx=cv.getContext("2d",{willReadFrequently:true}); cx.fillStyle="#fff"; cx.fillRect(0,0,w,h); cx.imageSmoothingEnabled=false; cx.drawImage(quelle,0,0,w,h);
+      const d=cx.getImageData(0,0,w,h).data; for(let i=0;i<n;i++) ink[i]=(d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11)<200?1:0; } }
+  /* Schrift aus dem PDF ausblenden – Raumnamen sind sonst bei 1:100 so dick wie Wände */
+  if(TX) for(const t of TX){ const x0=Math.max(0,Math.floor(t.x0*s)-1), x1=Math.min(w-1,Math.ceil(t.x1*s)+1), y0=Math.max(0,Math.floor(t.y0*s)-1), y1=Math.min(h-1,Math.ceil(t.y1*s)+1);
+    if((x1-x0)*(y1-y0)>n*.02) continue; for(let y=y0;y<=y1;y++) ink.fill(0,y*w+x0,y*w+x1+1); }
+  /* 1. Schraffur zu Fläche (schließen), dann Dünnes weg (öffnen) */
+  /* Schraffur: jeder Punkt zwischen Schraffurlinien (Abstand bis ~8 cm) liegt höchstens 4,5 cm neben einer Linie – in Chamfer-Einheiten (3 je Pixel) */
+  const rc=Math.max(4,Math.round(.045*pxm*3)), ro=1;
+  const A=pnAbstand(ink,w,h), zu=new Uint8Array(n); for(let i=0;i<n;i++) zu[i]=A[i]<=rc?1:0;
+  const B=pnAbstand(zu.map(v=>1-v),w,h), gz=new Uint8Array(n); for(let i=0;i<n;i++) gz[i]=B[i]>rc?1:0;
+  const C=pnAbstand(gz.map(v=>1-v),w,h), kern=new Uint8Array(n); for(let i=0;i<n;i++) kern[i]=C[i]>3*ro?1:0;
+  const E=pnAbstand(kern,w,h), W=new Uint8Array(n); for(let i=0;i<n;i++) W[i]=E[i]<=3*ro?1:0;
+  pnKleinWeg(W,w,h,Math.round(2*pxm));
+  /* Trennlinien wie eine dünne Wand */
+  const dk=Math.max(1,Math.round(.05*pxm));
+  for(const [a,b] of (p.trenn||[])){ const L=Math.hypot(b[0]-a[0],b[1]-a[1])*s, st=Math.max(1,Math.ceil(L));
+    for(let k=0;k<=st;k++){ const x=Math.round((a[0]+(b[0]-a[0])*k/st)*s), y=Math.round((a[1]+(b[1]-a[1])*k/st)*s);
+      for(let dy=-dk;dy<=dk;dy++) for(let dx=-dk;dx<=dk;dx++){ const xx=x+dx, yy=y+dy; if(xx>=0&&yy>=0&&xx<w&&yy<h) W[yy*w+xx]=1; } } }
+  /* 2. Öffnungen schließen */
+  pnOeffnungenZu(W,w,h,pxm);
+  const M={W,w,h,s,pxm,ink,TX}; PN_WM.clear(); PN_WM.set(key,M); if(window.__PN_DEBUG) window.__PN_DEBUG(M); return M; }
+/* Lauflängen: für jedes Wandpixel die Länge der waagerechten (H) und senkrechten (V) Wandstrecke, zu der es gehört */
+function pnLauf(W,w,h){ const n=w*h, H=new Uint16Array(n), V=new Uint16Array(n);
+  for(let y=0;y<h;y++){ let x=0; while(x<w){ if(!W[y*w+x]){ x++; continue; } let e=x; while(e<w&&W[y*w+e]) e++; for(let k=x;k<e;k++) H[y*w+k]=Math.min(65535,e-x); x=e; } }
+  for(let x=0;x<w;x++){ let y=0; while(y<h){ if(!W[y*w+x]){ y++; continue; } let e=y; while(e<h&&W[e*w+x]) e++; for(let k=y;k<e;k++) V[k*w+x]=Math.min(65535,e-y); y=e; } }
+  return {H,V}; }
+/* Lücken zwischen Wandenden füllen. Waagerecht: beide Seiten sind Enden einer waagerechten Wand (senkrecht nur wanddick) → bis 4,5 m (Fenster, Fenstertüren, Durchgänge);
+   nur eine Seite ist ein Wandende und die andere eine Wandfläche → bis 1,4 m (Tür neben der Ecke). Quer durch einen Raum (zwei senkrechte Wände) wird nie gefüllt. */
+function pnOeffnungenZu(W,w,h,pxm){ const {H,V}=pnLauf(W,w,h), T=Math.round(.62*pxm), G2=Math.round(4.5*pxm), G1=Math.round(1.4*pxm), neu=[];
+  const dmin=Math.max(2,Math.round(.07*pxm)), lmin=Math.max(3,Math.round(.2*pxm)), ende=(dick,lang)=>dick>=dmin&&dick<=T&&lang>=lmin;
+  for(let y=0;y<h;y++){ let a1=-1; for(let x=0;x<w;x++){ const i=y*w+x; if(!W[i]) continue;
+      if(a1>=0&&x-a1-1>0){ const g=x-a1-1, l=y*w+a1, r=i, el=ende(V[l],H[l]), er=ende(V[r],H[r]); if((el&&er&&g<=G2)||((el||er)&&g<=G1)) neu.push([y*w+a1+1,1,g]); }
+      while(x+1<w&&W[y*w+x+1]) x++; a1=x; } }
+  for(let x=0;x<w;x++){ let a1=-1; for(let y=0;y<h;y++){ const i=y*w+x; if(!W[i]) continue;
+      if(a1>=0&&y-a1-1>0){ const g=y-a1-1, o=a1*w+x, u=i, eo=ende(H[o],V[o]), eu=ende(H[u],V[u]); if((eo&&eu&&g<=G2)||((eo||eu)&&g<=G1)) neu.push([(a1+1)*w+x,w,g]); }
+      while(y+1<h&&W[(y+1)*w+x]) y++; a1=y; } }
+  for(const [i0,st,g] of neu) for(let k=0;k<g;k++) W[i0+k*st]=2; /* 2 = geschlossene Öffnung */
+  /* dünne Reste neben einer geschlossenen Öffnung (Fensterbank, Rahmenstrich) mit zumachen: Lücken bis 4 Pixel quer zur Öffnung */
+  const R=Math.max(3,Math.round(.08*pxm)), zu=[];
+  for(let x=0;x<w;x++){ let a1=-1; for(let y=0;y<h;y++){ const i=y*w+x; if(!W[i]) continue; if(a1>=0){ const g=y-a1-1; if(g>0&&g<=R&&(W[i]===2||W[a1*w+x]===2)) for(let k=a1+1;k<y;k++) zu.push(k*w+x); } a1=y; } }
+  for(let y=0;y<h;y++){ let a1=-1; for(let x=0;x<w;x++){ const i=y*w+x; if(!W[i]) continue; if(a1>=0){ const g=x-a1-1; if(g>0&&g<=R&&(W[i]===2||W[y*w+a1]===2)) for(let k=a1+1;k<x;k++) zu.push(y*w+k); } a1=x; } }
+  for(const i of zu) W[i]=2;
+  return W; }
+/* rechtwinklig ausrichten: fast waagerechte/senkrechte Kanten gerade ziehen, Punkte auf einer Linie zusammenfassen */
+function pnRechtwinklig(P,tol){ if(P.length<4) return P; let Q=P.map(q=>[...q]); const gr=5*Math.PI/180;
+  const ach=(a,b)=>{ const an=Math.atan2(Math.abs(b[1]-a[1]),Math.abs(b[0]-a[0])); return an<gr?"h":Math.PI/2-an<gr?"v":""; };
+  const gerade=()=>{ for(let i=0;i<Q.length;i++){ const a=Q[i], b=Q[(i+1)%Q.length], t=ach(a,b); if(t==="h"){ const m=(a[1]+b[1])/2; a[1]=m; b[1]=m; } else if(t==="v"){ const m=(a[0]+b[0])/2; a[0]=m; b[0]=m; } } };
+  const dreieck=(a,b,c)=>Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))/2;
+  gerade();
+  /* kleine Zacken weg (Türanschlag, Pixelstufen): Punkte, deren Dreieck mit den Nachbarn kleiner als tol² ist */
+  for(let it=0;it<400&&Q.length>4;it++){ let bi=-1, bf=tol*tol*3; for(let i=0;i<Q.length;i++){ const f=dreieck(Q[(i-1+Q.length)%Q.length],Q[i],Q[(i+1)%Q.length]); if(f<bf){ bf=f; bi=i; } } if(bi<0) break; Q.splice(bi,1); }
+  gerade();
+  /* abgeschrägte Ecken: kurze schräge Kante zwischen einer waagerechten und einer senkrechten → echte Ecke */
+  for(let it=0;it<50;it++){ let ok=false; for(let i=0;i<Q.length&&Q.length>4;i++){ const n=Q.length, a=Q[(i-1+n)%n], b=Q[i], c=Q[(i+1)%n], d=Q[(i+2)%n];
+      if(ach(b,c)||Math.hypot(c[0]-b[0],c[1]-b[1])>tol*5) continue; const t1=ach(a,b), t2=ach(c,d); if(!t1||!t2||t1===t2) continue;
+      const e=t1==="h"?[c[0],b[1]]:[b[0],c[1]]; Q.splice(i,1,e); Q.splice((i+1)%Q.length,1); ok=true; break; } if(!ok) break; }
+  gerade();
+  for(let it=0;it<3;it++){ const R=[]; for(let i=0;i<Q.length;i++){ const a=Q[(i-1+Q.length)%Q.length], b=Q[i], c=Q[(i+1)%Q.length];
+      if(Math.hypot(b[0]-a[0],b[1]-a[1])<.5||dreieck(a,b,c)<.5) continue; R.push(b); } if(R.length<3) break; Q=R; }
+  return Q; }
+function pnKonturPoly(raum,w,h,s,eps,wachs){ const n=w*h; let start=-1;
+  /* Linien im gerenderten Plan sind etwas dicker als die echte Wandkante – einen Pixel in die Wand hinein wachsen */
+  if(wachs){ const r=raum.slice(); for(let i=0;i<n;i++){ if(raum[i]) continue; const x=i%w; if((x>0&&raum[i-1])||(x<w-1&&raum[i+1])||(i>=w&&raum[i-w])||(i<n-w&&raum[i+w])) r[i]=1; } raum=r; } for(let i=0;i<n;i++) if(raum[i]){ start=i; break; } if(start<0) return null;
+  const pts=[], NB=[[-1,0],[-1,-1],[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1]], an=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&raum[y*w+x];
+  let cx=start%w, cy=(start/w)|0, dir=4; const x0=cx,y0=cy; let guard=0;
+  do{ pts.push([cx,cy]); let ok=false; for(let k=0;k<8;k++){ const d=(dir+6+k)%8, nx=cx+NB[d][0], ny=cy+NB[d][1]; if(an(nx,ny)){ cx=nx; cy=ny; dir=d; ok=true; break; } } if(!ok) break; } while((cx!==x0||cy!==y0)&&++guard<n);
+  if(pts.length<8) return null;
+  const dp=(P,e)=>{ if(P.length<3) return P; let dm=0, ix=0; const [ax,ay]=P[0],[bx,by]=P[P.length-1], L=Math.hypot(bx-ax,by-ay)||1;
+    for(let i=1;i<P.length-1;i++){ const d=Math.abs((by-ay)*P[i][0]-(bx-ax)*P[i][1]+bx*ay-by*ax)/L; if(d>dm){ dm=d; ix=i; } }
+    return dm>e?[...dp(P.slice(0,ix+1),e).slice(0,-1),...dp(P.slice(ix),e)]:[P[0],P[P.length-1]]; };
+  const mi=Math.floor(pts.length/2); let poly=[...dp(pts.slice(0,mi+1),eps).slice(0,-1),...dp([...pts.slice(mi),pts[0]],eps).slice(0,-1)];
+  /* Pixelmitte → Wandfläche: die Kontur liegt einen halben Pixel innen */
+  poly=pnRechtwinklig(poly,eps*2); if(poly.length<3) return null;
+  const fl=P=>Math.abs(P.reduce((a,q,i)=>{ const r=P[(i+1)%P.length]; return a+q[0]*r[1]-r[0]*q[1]; },0)), nv=(a,b)=>{ const dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy)||1; return [-dy/L,dx/L]; };
+  const versetzt=sg=>poly.map((q,i)=>{ const a=poly[(i-1+poly.length)%poly.length], b=poly[(i+1)%poly.length], n1=nv(a,q), n2=nv(q,b); return [q[0]+(n1[0]+n2[0])*.5*sg,q[1]+(n1[1]+n2[1])*.5*sg]; });
+  const o1=versetzt(1), o2=versetzt(-1), off=fl(o1)>fl(o2)?o1:o2;
+  return off.map(([x,y])=>[+((x+.5)/s).toFixed(1),+((y+.5)/s).toFixed(1)]); }
+/* Raum am Punkt: in die freie Fläche fluten; läuft es aus (offener Grundriss), Kerne-Verfahren auf der Wandmaske */
+function pnRaumFlut(M,pt,p){ const {W,w,h,s,pxm}=M, n=w*h; let sx=Math.round(pt[0]*s), sy=Math.round(pt[1]*s); if(sx<0||sy<0||sx>=w||sy>=h) return null;
+  if(W[sy*w+sx]){ let best=null; const r=Math.round(.5*pxm); for(let dy=-r;dy<=r;dy++) for(let dx=-r;dx<=r;dx++){ const x=sx+dx,y=sy+dy; if(x<0||y<0||x>=w||y>=h||W[y*w+x]) continue; const d=dx*dx+dy*dy; if(!best||d<best[0]) best=[d,x,y]; } if(!best) return null; sx=best[1]; sy=best[2]; }
+  const raum=new Uint8Array(n), q=new Int32Array(n); let qa=0,qe=0,rand=false; raum[sy*w+sx]=1; q[qe++]=sy*w+sx;
+  while(qa<qe){ const i=q[qa++], x=i%w; if(x===0||x===w-1||i<w||i>=n-w){ rand=true; break; } for(const j of [i-1,i+1,i-w,i+w]) if(!raum[j]&&!W[j]){ raum[j]=1; q[qe++]=j; } }
+  if(rand||qe>n*.6) return pnRaumAus(p,W,w,h,s,pt);
+  if(qe<.8*pxm*pxm) return null; /* unter 0,8 m² ist das kein Raum */
+  const T=pnTeilen(M,raum,q.subarray(0,qe)), mein=T.find(t=>t.raum[sy*w+sx])||T[0];
+  return pnKonturPoly(mein.raum,w,h,s,Math.max(1.2,.03*pxm),!M.exakt); }
+/* Raumnamen (größte Schrift ohne Zahlen/m²) in einer Fläche */
+function pnNamenIn(M,raum){ const {w,h,s,TX}=M; if(!TX) return [];
+  const L=TX.filter(t=>/[A-Za-zÄÖÜäöüß]{2,}/.test(t.t)&&!/m²|m2\b/.test(t.t)).map(t=>({...t,px:Math.round(t.cx*s),py:Math.round(t.cy*s)})).filter(t=>t.px>=0&&t.py>=0&&t.px<w&&t.py<h&&raum[t.py*w+t.px]);
+  if(!L.length) return []; const g=Math.max(...L.map(t=>t.gr)); return L.filter(t=>t.gr>=g*.75); }
+/* Stehen zwei oder mehr Raumnamen in derselben Fläche (offener Grundriss, Raumgrenze nur als dünne Linie), wird geteilt:
+   jeder Name wächst von seiner Stelle aus, dünne Linien halten auf; was übrig bleibt, bekommt der nächste */
+function pnTeilen(M,raum,px){ const {w,h,pxm,ink}=M, n=w*h, N=pnNamenIn(M,raum).filter((t,i,a)=>a.findIndex(u=>Math.hypot(u.px-t.px,u.py-t.py)<pxm)===i);
+  if(N.length<2) return [{raum,name:N[0]?N[0].t:""}];
+  const lab=new Int16Array(n), q=new Int32Array(px.length+N.length*4); let qa=0,qe=0;
+  N.forEach((t,k)=>{ let i=t.py*w+t.px; if(ink[i]){ let best=-1,bd=1e9; const r=Math.round(.4*pxm); for(let dy=-r;dy<=r;dy++) for(let dx=-r;dx<=r;dx++){ const x=t.px+dx,y=t.py+dy; if(x<0||y<0||x>=w||y>=h) continue; const j=y*w+x; if(raum[j]&&!ink[j]&&dx*dx+dy*dy<bd){ bd=dx*dx+dy*dy; best=j; } } if(best>=0) i=best; } if(!lab[i]){ lab[i]=k+1; q[qe++]=i; } });
+  const wachsen=frei=>{ qa=0; qe=0; for(let i of px) if(lab[i]) q[qe++]=i; while(qa<qe){ const i=q[qa++], L=lab[i], x=i%w; for(const j of [x>0?i-1:-1,x<w-1?i+1:-1,i-w,i+w]) if(j>=0&&j<n&&raum[j]&&!lab[j]&&(frei||!ink[j])){ lab[j]=L; q[qe++]=j; } } };
+  wachsen(false); wachsen(true);
+  return N.map((t,k)=>{ const r=new Uint8Array(n); let c=0; for(let i of px) if(lab[i]===k+1){ r[i]=1; c++; } return c>.8*pxm*pxm?{raum:r,name:t.t}:null; }).filter(Boolean); }
+/* Alle geschlossenen Räume der Maske (ab 1,5 m²), jeweils mit einem Punkt im Inneren */
+function pnRaeumeAlle(M){ const {W,w,h,s,pxm}=M, n=w*h, lab=new Int32Array(n), q=new Int32Array(n), aus=[]; let nl=0;
+  for(let i0=0;i0<n;i0++){ if(W[i0]||lab[i0]) continue; nl++; let qa=0,qe=0,rand=false; lab[i0]=nl; q[qe++]=i0;
+    while(qa<qe){ const i=q[qa++], x=i%w; if(x===0||x===w-1||i<w||i>=n-w) rand=true; if(x>0&&!W[i-1]&&!lab[i-1]){ lab[i-1]=nl; q[qe++]=i-1; } if(x<w-1&&!W[i+1]&&!lab[i+1]){ lab[i+1]=nl; q[qe++]=i+1; } if(i>=w&&!W[i-w]&&!lab[i-w]){ lab[i-w]=nl; q[qe++]=i-w; } if(i<n-w&&!W[i+w]&&!lab[i+w]){ lab[i+w]=nl; q[qe++]=i+w; } }
+    if(rand||qe<1.5*pxm*pxm||qe>n*.6) continue; const raum=new Uint8Array(n), px=q.slice(0,qe); for(let k=0;k<qe;k++) raum[q[k]]=1;
+    for(const T of pnTeilen(M,raum,px)){ const poly=pnKonturPoly(T.raum,w,h,s,Math.max(1.2,.03*pxm),!M.exakt); if(poly) aus.push({poly,name:T.name}); } }
+  return aus; }
+/* Raumname aus der PDF-Schrift: größte Schrift im Raum, keine Flächen-/Zahlenangabe */
+const PN_TXT=new Map();
+async function pnTexte(p){ const k=p.dateiId+":"+(p.seite||1); if(PN_TXT.has(k)) return PN_TXT.get(k); let L=[];
+  try{ const o=await pnDok(p); if(o.art==="pdf"){ const pg=await o.pdf.getPage(p.seite||1), vp=pg.getViewport({scale:p.W/pg.getViewport({scale:1}).width}), t=await pg.getTextContent();
+    L=t.items.filter(x=>x.str&&x.str.trim()).map(x=>{ const [a,b,c,d,e,f]=x.transform, la=Math.hypot(a,b)||1, ld=Math.hypot(c,d)||la, u=[a/la,b/la], v=[c/ld,d/ld], wd=x.width||0;
+      const E=[[0,-.25],[1,-.25],[0,.9],[1,.9]].map(([k,m])=>vp.convertToViewportPoint(e+u[0]*wd*k+v[0]*ld*m,f+u[1]*wd*k+v[1]*ld*m)), xs=E.map(q=>q[0]), ys=E.map(q=>q[1]);
+      const [cx,cy]=vp.convertToViewportPoint(e+u[0]*wd/2+v[0]*ld*.33,f+u[1]*wd/2+v[1]*ld*.33);
+      return {t:x.str.trim(),x:cx,y:cy,cx,cy,gr:ld*vp.scale,x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)}; }); } }catch(e){ L=[]; }
+  PN_TXT.set(k,L); return L; }
+async function pnRaumName(p,poly){ const L=await pnTexte(p), Z=L.filter(x=>pnIn([x.x,x.y],poly)&&/[A-Za-zÄÖÜäöüß]{2,}/.test(x.t)&&!/m²|m2\b|^\d/.test(x.t)).sort((a,b)=>b.gr-a.gr);
+  return Z.length?Z[0].t.replace(/\s+/g," ").slice(0,40):""; }
+/* Erst die neue Erkennung (mit Maßstab), sonst die alte mit allen Linien */
+function pnRaumErkennen(p,quelle,pt){ const M=pnWandMaske(p,quelle); if(M){ const r=pnRaumFlut(M,pt,p); if(r) return r; } return pnRaumErkennenAlt(p,quelle,pt); }
+function pnRaumErkennenAlt(p,quelle,pt){
   const k=Math.min(1,1800/Math.max(quelle.width,quelle.height)), cv=document.createElement("canvas"); cv.width=Math.round(quelle.width*k); cv.height=Math.round(quelle.height*k);
   const cx0=cv.getContext("2d",{willReadFrequently:true}); cx0.drawImage(quelle,0,0,cv.width,cv.height);
   const s=cv.width/p.W, w=cv.width, h=cv.height, n=w*h, dat=cx0.getImageData(0,0,w,h).data;
@@ -284,7 +419,7 @@ async function pnMount(){ if(nav.v!=="plan") return; const w=document.getElement
   if(PN.cv&&PN.cvId===p.id){ pnSvg(); pnTransform(); return; }
   if(PN.laedt===p.id) return; PN.laedt=p.id; PN.fehler="";
   try{ const box=w.getBoundingClientRect(), s=Math.min(Math.sqrt(12e6/(p.W*p.H)),Math.max(2,2*(box.width||800)/p.W*devicePixelRatio)), cv=el.querySelector("canvas");
-    await pnMalen(p,s,cv); cv.style.width=p.W+"px"; cv.style.height=p.H+"px"; PN.cv=cv; PN.cvId=p.id; PN.s=s;
+    await pnMalen(p,s,cv); cv.style.width=p.W+"px"; cv.style.height=p.H+"px"; PN.cv=cv; PN.cvId=p.id; PN.s=s; pnTexte(p);
     const fl=el.querySelector(".pn-flaeche"); fl.style.width=p.W+"px"; fl.style.height=p.H+"px";
     if(!PN.z) pnEinpassen(); pnSvg(); pnTransform();
     if(!p.mass&&!p.massGeprueft&&pnDarf(p)){ const ma=await pnMassAusPdf(p); p.massGeprueft=true; if(ma){ p.mass=ma; saveRec("plaene",p); render(); toast(`Maßstab ${ma.auto} aus dem Plan übernommen`); } } }
@@ -358,17 +493,17 @@ async function pnTipp(pt,ev){ const p=pnVon(PN.id); if(!p) return;
     if(!p.mass){ PN.ohneMassPt=pt; dialog("Maßstab fehlt",`<p class="sup" style="margin:0">Ohne Maßstab weiß die App nicht, wie breit eine Tür ist – Räume laufen dann durch Türen ineinander. Einmal eine bemaßte Wand antippen reicht.</p>`,
       `<span style="flex:1"></span><button class="btn-text" data-act="pnEckenStart">Ecken antippen</button><button class="btn-text" data-act="pnMassStart">Maßstab festlegen</button>`); return; }
     let poly=null; try{ poly=PN.cv&&pnRaumErkennen(p,PN.cv,pt); }catch(e){ poly=null; }
-    if(poly){ PN.pts=null; pnRaumNeu(poly); }
+    if(poly){ PN.pts=null; pnRaumName(p,poly).then(nm=>pnRaumNeu(poly,nm)); }
     else { PN.pts=[[+pt[0].toFixed(1),+pt[1].toFixed(1)]]; render(); toast("Raum nicht eindeutig erkannt – Ecken nacheinander antippen, zum Schluss den ersten Punkt"); } } }
 function pnEintrag(o){ const p=pnVon(PN.id); if(!p) return; const bau=pnAnsicht(p)==="bau";
   const e=Object.assign({id:uid(),planId:p.id,aend:bau},o, p.demo?{demo:true}:{}); saveRec("planeintraege",e,true); PN.pts=null; PN_UNDO.push(e.id); pnSvg(); if(bau||e.aend) render(); }
 const PN_UNDO=[];
 
 /* ---- Raum anlegen, Raum-Fenster ---- */
-function pnRaumNeu(poly){ const p=pnVon(PN.id); if(!p||!pnDarf(p)) return; PN.pts=null;
+function pnRaumNeu(poly,name){ const p=pnVon(PN.id); if(!p||!pnDarf(p)) return; PN.pts=null;
   const g=typeof ecGeb==="function"?ecGeb(p.ortId):null, vor=g?[...new Set(g.etagen.flatMap(e=>(e.raeume||[]).map(r=>r.name)).filter(Boolean))]:[];
   PN.neuPoly=poly; pnSvg(); const qm=pnQm(p,poly);
-  dialog("Raum benennen",`<div class="fg1">${tf("pnRn","Name","",{form:true,list:"pnRnL",ph:"z. B. Küche"})}${datalist("pnRnL",["Küche","Wohnen","Essen","Flur","Bad","WC","Schlafen","Kind","Büro","HWR","Abstellraum","Diele","Keller","Garage",...vor])}</div>
+  dialog("Raum benennen",`<div class="fg1">${tf("pnRn","Name",name||"",{form:true,list:"pnRnL",ph:"z. B. Küche"})}${datalist("pnRnL",["Küche","Wohnen","Essen","Flur","Bad","WC","Schlafen","Kind","Büro","HWR","Abstellraum","Diele","Keller","Garage",...vor])}</div>
     <p class="meta" style="margin:10px 4px 0">${qm?`Fläche laut Maßstab: ca. ${qm.toLocaleString("de-DE",{maximumFractionDigits:1})} m²`:"Mit Maßstab wird die Fläche berechnet."}</p>`,
     `<span style="flex:1"></span><button class="btn-text" data-act="pnRaumAbbr">Abbrechen</button><button class="btn-text" data-act="pnRaumOk">Speichern</button>`); }
 function pnRaumDlg(rid){ const p=pnVon(PN.id), r=p&&(p.raeume||[]).find(x=>x.id===rid); if(!r) return; const darf=pnDarf(p);
