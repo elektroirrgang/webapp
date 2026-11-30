@@ -7,89 +7,161 @@
    Gerätearten (einstellungen/knx) haben neu „ma“ = Stromaufnahme am Bus laut Datenblatt. Ohne Wert gilt der Strom als unbekannt – nichts wird geschätzt.
    Gruppenadressen bleiben in der ETS. */
 Object.assign(IC,{kxTopo:"M22 11V3h-7v3H9V3H2v8h7V8h2v10h4v3h7v-8h-7v3h-2V8h2v3z"});
-/* ---- Katalog: Linienkoppler und KNX-Spannungsversorgungen ---- */
-const kxGkName=a=>[a.manufacturer,a.model].filter(Boolean).join(" · ");
-function kxGkKoppler(){ return typeof GK_INDEX==="undefined"?[]:GK_INDEX.filter(a=>a.category==="KNX - Koppler").sort((a,b)=>kxGkName(a).localeCompare(kxGkName(b),"de")); }
-/* Strom einer Spannungsversorgung – nur was in Bezeichnung oder Bestellnummer steht (MDT STV-0640 = 640 mA, Merten 684064 = 640 mA) */
-function kxNtMa(a){ const m=String(a.model||""), x=/(\d{3,4})\s*mA\b/i.exec(m); if(x) return +x[1];
-  let y=/^ST[A-Z]-0?(\d{3,4})\b/.exec(m); if(a.manufacturer==="MDT"&&y) return +y[1];
-  y=/^(?:MTN)?6840(32|64)\b/.exec(m); if(y) return y[1]==="32"?320:640;
-  return null; }
-function kxGkNetzteile(){ if(typeof GK_INDEX==="undefined") return [];
-  return GK_INDEX.filter(a=>a.category==="Versorgen - Spannungsversorgungen"&&(/knx/i.test(a.model)||/spannungsversorgung\s+\d+\s*mA/i.test(a.model)||(a.manufacturer==="MDT"&&/^ST[A-Z]-\d/.test(a.model))||/^MTN684\d{3}$/.test(a.model)||/^5WG1 125/.test(a.model)))
-    .sort((a,b)=>kxGkName(a).localeCompare(kxGkName(b),"de")); }
-/* ---- Berechnung je Linie ---- */
+/* ---- Topologie (1.57.0): Backbone 0.0 (TP oder IP) → Bereich mit Bereichskoppler x.0.0 und Hauptlinie x.0 → Linien x.y mit Linienkoppler x.y.0
+   Daten zusätzlich zu den Linien:
+     g.knx.backbone = {art:"tp"|"ip", netzteil?:{id,name,ma}}
+     g.knx.bereiche = {"<nr>": {koppler?:{id,name}, netzteil?:{id,name,ma}}}   – Bereichskoppler und Netzteil der Hauptlinie
+   Koppler und Netzteile kommen aus dem KNX-Gerätekatalog (id = Katalog-ID); ältere Einträge mit gk (Gerätekatalog) bleiben lesbar.
+   Busstrom eines Geräts: Produkt aus dem Katalog (d.prod), sonst Geräteart (kxTypen.ma). */
 const KX_MAX_TN=64, KX_MAX_LEN=1000;
 const kxMaVon=t=>t&&t.ma!=null&&t.ma!==""&&isFinite(+t.ma)?+t.ma:null;
+const kxProd=d=>d&&d.prod&&typeof kxkVon==="function"?kxkVon(d.prod):null;
+function kxGerMa(d){ const p=kxProd(d), m=p&&typeof kxkMa==="function"?kxkMa(p):null; if(m!=null) return {ma:m,von:p}; const t=kxTyp(d.typ), mt=kxMaVon(t); return {ma:mt,von:null,name:p?p.name:t.name}; }
+const kxKatMa=x=>{ const e=x&&x.id&&typeof kxkVon==="function"?kxkVon(x.id):null; return e&&typeof kxkMa==="function"?kxkMa(e):null; };
+const kxIstIp=x=>{ const e=x&&x.id&&typeof kxkVon==="function"?kxkVon(x.id):null; return !!(e&&/router/i.test(e.name+" "+(e.info||""))&&/IP/.test(e.name)); };
+const kxBB=g=>{ const k=kxNorm(g); k.backbone=k.backbone||{art:"tp"}; k.bereiche=k.bereiche||{}; return k.backbone; };
+const kxBer=(g,b)=>{ kxBB(g); const B=g.knx.bereiche; return B[b]=B[b]||{}; };
 function kxTopoLinie(g,l){ const D=kxNorm(g).geraete.filter(d=>(l.raeume||[]).includes(d.raumId)&&kxTyp(d.typ).bus), tn=D.length+(l.koppler?1:0);
-  let ma=0; const unb=new Map(); D.forEach(d=>{ const t=kxTyp(d.typ), m=kxMaVon(t); if(m==null) unb.set(t.name,(unb.get(t.name)||0)+1); else ma+=m; });
+  let ma=0; const unb=new Map(); D.forEach(d=>{ const x=kxGerMa(d); if(x.ma==null) unb.set(x.name,(unb.get(x.name)||0)+1); else ma+=x.ma; });
+  if(l.koppler&&l.linie>0){ const km=kxKatMa(l.koppler); if(km!=null) ma+=km; }   /* Linienkoppler zieht auf der Linienseite Strom */
+  ma=Math.round(ma*10)/10;
   const nt=l.netzteil&&+l.netzteil.ma>0?+l.netzteil.ma:0, nr=D.map(d=>d.nr).filter(n=>n!=null&&n!=="").map(Number), nmax=nr.length?Math.max(...nr):0, nmin=nr.length?Math.min(...nr):0;
-  const H=[];   /* Hinweise: [ton,text] */
+  const H=[];
   if(tn>KX_MAX_TN) H.push(["bad",`${tn} Teilnehmer – mehr als ${KX_MAX_TN} je Liniensegment: Linienverstärker oder zweite Linie`]);
   else if(tn>KX_MAX_TN*.8) H.push(["wip",`${tn} von ${KX_MAX_TN} Teilnehmern – kaum Reserve für spätere Geräte`]);
   if(!l.netzteil) H.push(["wip","Noch kein Netzteil gewählt"]);
   else if(!nt) H.push(["wip","Strom des Netzteils fehlt – unter „Bearbeiten“ eintragen"]);
-  else if(!unb.size&&ma>nt) H.push(["bad",`Busstrom ${ma} mA – mehr als das Netzteil liefert (${nt} mA)`]);
-  else if(!unb.size&&ma>nt*.8) H.push(["wip",`Busstrom ${ma} von ${nt} mA – wenig Reserve`]);
+  else if(!unb.size&&ma>nt) H.push(["bad",`Busstrom ${kxZahl(ma)} mA – mehr als das Netzteil liefert (${nt} mA)`]);
+  else if(!unb.size&&ma>nt*.8) H.push(["wip",`Busstrom ${kxZahl(ma)} von ${nt} mA – wenig Reserve`]);
   if(unb.size) H.push(["",`Strom unbekannt für ${[...unb].map(([n,z])=>`${z}× ${n}`).join(", ")}`]);
   if(nmax>255) H.push(["bad",`Adresse ${l.bereich}.${l.linie}.${nmax} – über 255 geht nicht`]);
   if(+l.laenge>KX_MAX_LEN) H.push(["bad",`${l.laenge} m Busleitung – mehr als ${KX_MAX_LEN} m je Segment`]);
   if(!(l.raeume||[]).length) H.push(["wip","Der Linie sind noch keine Räume zugeordnet"]);
-  if(!l.koppler&&kxNorm(g).linien.length>1) H.push(["wip","Kein Linienkoppler – bei mehreren Linien verbindet er die Linie mit der Hauptlinie"]);
+  if(!l.koppler&&l.linie>0&&kxNorm(g).linien.length>1) H.push(["wip","Kein Linienkoppler – bei mehreren Linien verbindet er die Linie mit der Hauptlinie"]);
+  if(l.koppler&&kxIstIp(l.koppler)&&kxBB(g).art!=="ip") H.push(["",`IP-Router als Linienkoppler – die Linie hängt dann am IP-Netz, nicht an der Hauptlinie ${l.bereich}.0`]);
   const ton=H.some(h=>h[0]==="bad")?"bad":H.some(h=>h[0]==="wip")?"wip":unb.size?"":"ok";
   return {D,tn,ma,unb,nt,nmin,nmax,H,ton}; }
+const kxZahl=x=>(Math.round(x*10)/10).toLocaleString("de-DE");
+/* Hauptlinie x.0 eines Bereichs: Bereichskoppler, Linienkoppler (TP) und Geräte einer Linie x.0 */
+function kxTopoHaupt(g,b){ const k=kxNorm(g), BB=kxBB(g), Be=kxBer(g,b), L=k.linien.filter(l=>l.bereich===b), L0=L.find(l=>l.linie===0), Lk=L.filter(l=>l.linie>0&&l.koppler&&!kxIstIp(l.koppler)), mehrB=new Set(k.linien.map(l=>l.bereich)).size>1;
+  const D=L0?k.geraete.filter(d=>(L0.raeume||[]).includes(d.raumId)&&kxTyp(d.typ).bus):[];
+  let ma=0; const unb=new Map(); D.forEach(d=>{ const x=kxGerMa(d); if(x.ma==null) unb.set(x.name,(unb.get(x.name)||0)+1); else ma+=x.ma; });
+  Lk.forEach(l=>{ const m=kxKatMa(l.koppler); if(m==null) unb.set(l.koppler.name,(unb.get(l.koppler.name)||0)+1); else ma+=m; });
+  if(Be.koppler&&BB.art==="tp"){ const m=kxKatMa(Be.koppler); if(m!=null) ma+=m; }
+  ma=Math.round(ma*10)/10;
+  const nt0=L0&&L0.netzteil?L0.netzteil:Be.netzteil, nt=nt0&&+nt0.ma>0?+nt0.ma:0, tn=D.length+Lk.length+(Be.koppler?1:0), noetig=Lk.length>0||D.length>0;
+  const H=[];
+  if(mehrB&&!Be.koppler) H.push(["wip",`Kein Bereichskoppler ${b}.0.0 – bei mehreren Bereichen verbindet er den Bereich mit dem Backbone`]);
+  if(Be.koppler&&BB.art==="ip"&&!kxIstIp(Be.koppler)) H.push(["wip","IP-Backbone, aber der Bereichskoppler ist kein IP-Router"]);
+  if(Be.koppler&&BB.art==="tp"&&kxIstIp(Be.koppler)) H.push(["","IP-Router als Bereichskoppler – passt zu einem IP-Backbone (oben umstellen)"]);
+  if(noetig&&!nt0) H.push(["wip",`Hauptlinie ${b}.0 braucht ein eigenes Netzteil (${Lk.length} Linienkoppler${D.length?`, ${D.length} Geräte`:""})`]);
+  else if(nt0&&!unb.size&&ma>nt) H.push(["bad",`Hauptlinie: ${kxZahl(ma)} mA – mehr als das Netzteil liefert (${nt} mA)`]);
+  if(tn>KX_MAX_TN) H.push(["bad",`${tn} Teilnehmer auf der Hauptlinie – mehr als ${KX_MAX_TN}`]);
+  if(L.filter(l=>l.linie>0).length>15) H.push(["bad","Mehr als 15 Linien im Bereich"]);
+  if(unb.size) H.push(["",`Strom unbekannt für ${[...unb].map(([n,z])=>`${z}× ${n}`).join(", ")}`]);
+  const ton=H.some(h=>h[0]==="bad")?"bad":H.some(h=>h[0]==="wip")?"wip":"ok";
+  return {L0,Lk,D,tn,ma,nt,nt0,noetig,H,ton,Be}; }
+function kxTopoBackbone(g){ const k=kxNorm(g), BB=kxBB(g), B=[...new Set(k.linien.map(l=>l.bereich))].sort((a,b)=>a-b), K=B.filter(b=>kxBer(g,b).koppler);
+  let ma=0; if(BB.art==="tp") K.forEach(b=>{ const m=kxKatMa(kxBer(g,b).koppler); if(m!=null) ma+=m; });
+  const nt=BB.netzteil&&+BB.netzteil.ma>0?+BB.netzteil.ma:0, H=[];
+  if(B.length>1&&K.length<B.length) H.push(["wip",`${B.length-K.length} von ${B.length} Bereichen ohne Bereichskoppler`]);
+  if(BB.art==="tp"&&B.length>1&&!BB.netzteil) H.push(["wip","Bereichslinie 0.0 braucht ein eigenes Netzteil"]);
+  if(B.length>15) H.push(["bad","Mehr als 15 Bereiche"]);
+  const ton=H.some(h=>h[0]==="bad")?"bad":H.some(h=>h[0]==="wip")?"wip":"ok";
+  return {B,K,ma:Math.round(ma*10)/10,nt,H,ton,BB}; }
 /* Busgeräte in Räumen ohne Linie */
 const kxOhneLinie=g=>kxNorm(g).geraete.filter(d=>kxTyp(d.typ).bus&&!kxLinieVonRaum(g,d.raumId));
 const kxLinienSort=g=>kxNorm(g).linien.slice().sort((a,b)=>a.bereich-b.bereich||a.linie-b.linie);
-function kxTopoTon(g){ const L=kxNorm(g).linien; if(!L.length) return ""; const T=L.map(l=>kxTopoLinie(g,l).ton); return T.includes("bad")||kxOhneLinie(g).length?"bad":T.includes("wip")?"wip":T.includes("")?"":"ok"; }
+function kxTopoTon(g){ const L=kxNorm(g).linien; if(!L.length) return ""; const B=[...new Set(L.map(l=>l.bereich))];
+  const T=[...L.map(l=>kxTopoLinie(g,l).ton),...B.map(b=>kxTopoHaupt(g,b).ton),...(B.length>1?[kxTopoBackbone(g).ton]:[])];
+  return T.includes("bad")||kxOhneLinie(g).length?"bad":T.includes("wip")?"wip":T.includes("")?"":"ok"; }
 /* ---- Reiter „Topologie“ ---- */
 const kxBalken=(w,max,ton)=>`<span class="kxt-bal ${ton||""}"><i style="width:${Math.max(0,Math.min(100,max?w/max*100:0)).toFixed(1)}%"></i></span>`;
-function kxTopoView(g){ const L=kxLinienSort(g), O=kxOhneLinie(g), T=kxTypen().filter(t=>t.bus), Tu=T.filter(t=>kxMaVon(t)==null);
+const kxHin=H=>H.length?`<ul class="kxt-h">${H.map(([t,s])=>`<li class="${t}">${esc(s)}</li>`).join("")}</ul>`:`<p class="kxt-gut">Im Rahmen</p>`;
+const kxTonTitel=t=>t==="bad"?"Fehler":t==="wip"?"prüfen":t==="ok"?"in Ordnung":"Strom unbekannt";
+function kxTopoView(g){ const L=kxLinienSort(g), O=kxOhneLinie(g), Tu=[...new Set(kxNorm(g).geraete.filter(d=>kxTyp(d.typ).bus&&kxGerMa(d).ma==null&&!d.prod).map(d=>d.typ))].map(kxTyp);
   if(!L.length) return `<div class="narrow"><div class="empty">${icon("kxTopo")}<h2>Noch keine Linie</h2><p>Eine Linie fasst Räume zusammen, z. B. Raum 403–407 = Linie 6.1. Danach Koppler und Netzteil wählen – die Ampel zeigt Teilnehmer und Busstrom.</p><p><button type="button" class="btn-filled" data-act="kxLinieNeu">${icon("add")}<span>Linie anlegen</span></button></p></div></div>`;
   const B=new Map(); L.forEach(l=>{ if(!B.has(l.bereich)) B.set(l.bereich,[]); B.get(l.bereich).push(l); });
   const karte=l=>{ const x=kxTopoLinie(g,l), R=(l.raeume||[]).map(rid=>{ const n=kxRaumTitel(g,rid), z=typeof gvNr==="function"?gvNr(n):null; return z&&z.nr?z.nr:n; }), adr=x.nmax?`${l.bereich}.${l.linie}.${x.nmin} – ${l.bereich}.${l.linie}.${x.nmax}`:"noch keine vergeben";
     const tnTon=x.tn>KX_MAX_TN?"bad":x.tn>KX_MAX_TN*.8?"wip":"ok", maTon=!x.nt||x.unb.size?"":x.ma>x.nt?"bad":x.ma>x.nt*.8?"wip":"ok";
-    return `<article class="kxt-l ${x.ton}"><header class="kxt-lk"><i title="${x.ton==="bad"?"Fehler":x.ton==="wip"?"prüfen":x.ton==="ok"?"in Ordnung":"Strom unbekannt"}"></i><b>${esc(l.bereich+"."+l.linie)}</b><span>${R.length} ${R.length===1?"Raum":"Räume"}</span>
+    return `<article class="kxt-l ${x.ton}"><header class="kxt-lk"><i title="${kxTonTitel(x.ton)}"></i><b>${esc(l.bereich+"."+l.linie)}</b><span>${l.linie===0?"Hauptlinie · ":""}${R.length} ${R.length===1?"Raum":"Räume"}</span>
         <button type="button" class="kxt-bt" data-act="kxTopo" data-id="${esc(l.id)}">${icon("edit")}<span>Bearbeiten</span></button></header>
       <p class="kxt-r">${esc(R.length?R.join(", "):"Noch keine Räume – unter „Übersicht“ die Linie öffnen")}</p>
-      <div class="kxt-zl"><span class="kxt-zi">${icon("kxTopo")}</span><span class="kxt-zt"><small>Linienkoppler · ${esc(l.bereich+"."+l.linie)}.0</small><b>${l.koppler?esc(l.koppler.name):"keiner"}</b></span></div>
+      ${l.linie>0&&kxNorm(g).linien.length>1?`<div class="kxt-zl"><span class="kxt-zi">${icon("kxTopo")}</span><span class="kxt-zt"><small>Linienkoppler · ${esc(l.bereich+"."+l.linie)}.0${l.koppler&&kxIstIp(l.koppler)?" · IP":""}</small><b>${l.koppler?esc(l.koppler.name):"keiner"}</b></span></div>`:""}
       <div class="kxt-zl"><span class="kxt-zi">${icon("knx")}</span><span class="kxt-zt"><small>Netzteil</small><b>${l.netzteil?esc(l.netzteil.name)+(x.nt?` · ${x.nt} mA`:" · Strom fehlt"):"nicht gewählt"}</b></span></div>
       <div class="kxt-m"><span class="kxt-ml"><span>Teilnehmer</span><b>${x.tn} / ${KX_MAX_TN}</b></span>${kxBalken(x.tn,KX_MAX_TN,tnTon)}</div>
-      <div class="kxt-m"><span class="kxt-ml"><span>Busstrom</span><b>${x.unb.size?(x.ma?`≥ ${x.ma} mA`:"unbekannt"):`${x.ma} mA`}${x.nt?` / ${x.nt} mA`:""}</b></span>${kxBalken(x.ma,x.nt||x.ma||1,maTon)}</div>
+      <div class="kxt-m"><span class="kxt-ml"><span>Busstrom</span><b>${x.unb.size?(x.ma?`≥ ${kxZahl(x.ma)} mA`:"unbekannt"):`${kxZahl(x.ma)} mA`}${x.nt?` / ${x.nt} mA`:""}</b></span>${kxBalken(x.ma,x.nt||x.ma||1,maTon)}</div>
       <div class="kxt-zl kxt-kl"><span class="kxt-zt"><small>Adressen</small><b>${esc(adr)}</b></span>${l.laenge?`<span class="kxt-zt"><small>Busleitung</small><b>${esc(String(l.laenge))} m</b></span>`:""}</div>
-      ${x.H.length?`<ul class="kxt-h">${x.H.map(([t,s])=>`<li class="${t}">${esc(s)}</li>`).join("")}</ul>`:`<p class="kxt-gut">${icon("check")}Alles im Rahmen</p>`}</article>`; };
-  const kopf=`<div class="kxt-info">${O.length?`<div class="kxt-warn bad">${icon("warn")}<span><b>${O.length} Busgerät${O.length===1?"":"e"} ohne Linie</b> – die Räume gehören noch zu keiner Linie und bekommen keine Adresse.</span><button type="button" class="btn-tonal" data-act="kxTab" data-v="raeume">Räume</button></div>`:""}
-    ${Tu.length?`<div class="kxt-warn">${icon("info")}<span><b>Strom fehlt bei ${Tu.length} Geräteart${Tu.length===1?"":"en"}:</b> ${esc(Tu.length>4?`${Tu.slice(0,3).map(t=>t.name).join(", ")} und ${Tu.length-3} weitere`:Tu.map(t=>t.name).join(", "))}. Wert aus dem Datenblatt eintragen, dann rechnet die Ampel den Busstrom.</span><button type="button" class="btn-tonal" data-act="kxTypen">Ströme eintragen</button></div>`:""}</div>`;
-  return `<div class="kxt">${kopf}${[...B].map(([b,LL])=>`<section class="kxt-ber"><div class="kxt-hl"><b>Bereich ${esc(String(b))}</b><span>${B.size>1?`Bereichskoppler ${esc(String(b))}.0.0 · `:""}Hauptlinie ${esc(String(b))}.0</span></div>
-      <div class="kxt-ls">${LL.map(karte).join("")}</div></section>`).join("")}
-    <p class="meta kxt-fuss">Grenzen je Liniensegment: ${KX_MAX_TN} Teilnehmer, ${KX_MAX_LEN} m Busleitung, Netzteil bis Gerät höchstens 350 m, Gerät bis Gerät höchstens 700 m. Der Linienkoppler zählt als Teilnehmer. Gruppenadressen bleiben in der ETS.</p></div>`; }
-/* ---- Dialog: Koppler, Netzteil, Länge einer Linie (Auswahl als Liste, kein Systemmenü) ---- */
+      ${kxHin(x.H)}</article>`; };
+  const bb=kxTopoBackbone(g), BB=bb.BB, mehrB=B.size>1;
+  const backbone=`<section class="kxt-bb ${bb.ton}"><header class="kxt-bbk"><i title="${kxTonTitel(bb.ton)}"></i><span class="kxt-bbt"><b>${BB.art==="ip"?"IP-Backbone":"Bereichslinie 0.0"}</b><small>${BB.art==="ip"?"KNX IP Routing über das Netzwerk – Bereichskoppler sind IP-Router":"Twisted Pair – Bereichskoppler x.0.0 hängen an der Bereichslinie"}</small></span>
+      <div class="kxt-seg">${[["tp","TP"],["ip","IP"]].map(([v,t])=>`<button type="button" data-act="kxTpArt" data-v="${v}" aria-pressed="${BB.art===v}">${t}</button>`).join("")}</div>
+      <button type="button" class="kxt-bt" data-act="kxTpBb">${icon("edit")}<span>Bearbeiten</span></button></header>
+    <div class="kxt-bbz">${[...B.keys()].map(b=>{ const k=kxBer(g,b).koppler; return `<span class="kxt-bbc${k?"":" leer"}"><b>${esc(b+".0.0")}</b><small>${esc(k?k.name:"kein Bereichskoppler")}</small></span>`; }).join("")}
+      ${BB.art==="tp"?`<span class="kxt-bbc${BB.netzteil?"":" leer"}"><b>Netzteil 0.0</b><small>${esc(BB.netzteil?BB.netzteil.name+(bb.nt?` · ${bb.nt} mA`:""):"nicht gewählt")}</small></span>`:""}</div>
+    ${mehrB||bb.H.length?kxHin(bb.H):""}</section>`;
+  const haupt=b=>{ const h=kxTopoHaupt(g,b), k=h.Be.koppler, nt0=h.nt0;
+    return `<div class="kxt-hl ${h.ton}"><div class="kxt-hlk"><i title="${kxTonTitel(h.ton)}"></i><b>Bereich ${esc(String(b))}</b><span>Hauptlinie ${esc(b+".0")}</span>
+        <button type="button" class="kxt-bt" data-act="kxTpB" data-v="${esc(String(b))}">${icon("edit")}<span>Bearbeiten</span></button></div>
+      <div class="kxt-hlz"><span><small>Bereichskoppler ${esc(b+".0.0")}</small><b>${esc(k?k.name:"keiner")}</b></span><span><small>Netzteil Hauptlinie</small><b>${esc(nt0?nt0.name+(h.nt?` · ${h.nt} mA`:""):h.noetig?"fehlt":"nicht nötig")}</b></span>
+        <span><small>Teilnehmer</small><b>${h.tn} / ${KX_MAX_TN}</b></span><span><small>Busstrom</small><b>${kxZahl(h.ma)} mA${h.nt?` / ${h.nt} mA`:""}</b></span></div>
+      ${h.H.length?kxHin(h.H):""}</div>`; };
+  const kopf=`<div class="kxt-info">${O.length?`<div class="kxt-warn bad">${icon("warn")}<span><b>${O.length} Busgerät${O.length===1?"":"e"} ohne Linie</b> – die Räume gehören noch zu keiner Linie und bekommen keine Adresse.</span><button type="button" class="btn-tonal" data-act="kxTab" data-v="raeume">Gebäude</button></div>`:""}
+    ${Tu.length?`<div class="kxt-warn">${icon("info")}<span><b>Strom fehlt bei ${Tu.length} Geräteart${Tu.length===1?"":"en"} ohne Produkt:</b> ${esc(Tu.length>4?`${Tu.slice(0,3).map(t=>t.name).join(", ")} und ${Tu.length-3} weitere`:Tu.map(t=>t.name).join(", "))}. Produkte im Projekt festlegen oder den Strom bei der Geräteart eintragen.</span><button type="button" class="btn-tonal" data-act="kxTab" data-v="prod">Produkte</button></div>`:""}</div>`;
+  const zeigeH=(b,LL)=>mehrB||LL.length>1||LL.some(l=>l.linie===0)||kxBer(g,b).koppler||kxBer(g,b).netzteil;
+  return `<div class="kxt">${kopf}${mehrB||BB.art==="ip"?backbone:""}${[...B].map(([b,LL])=>`<section class="kxt-ber">${zeigeH(b,LL)?haupt(b):""}<div class="kxt-ls${zeigeH(b,LL)?"":" ohne"}">${LL.map(karte).join("")}</div></section>`).join("")}
+    <p class="meta kxt-fuss">Grenzen je Liniensegment: ${KX_MAX_TN} Teilnehmer, ${KX_MAX_LEN} m Busleitung, Netzteil bis Gerät höchstens 350 m, Gerät bis Gerät höchstens 700 m. Koppler zählen als Teilnehmer und ziehen Strom aus der Linie. Höchstens 15 Bereiche mit je 15 Linien. Gruppenadressen bleiben in der ETS.</p></div>`; }
+/* ---- Dialoge: Linie, Bereich, Backbone – Auswahl aus dem KNX-Gerätekatalog als Liste (kein Systemmenü) ---- */
 let KX_TP=null;
-function kxTopoDlg(id){ const g=kxGebAkt(), l=g&&kxLinie(g,id); if(!l) return;
-  if(!KX_TP||KX_TP.id!==id) KX_TP={id,k:l.koppler?l.koppler.gk||"":"",kn:l.koppler?l.koppler.name:"",n:l.netzteil?l.netzteil.gk||"":"",nn:l.netzteil?l.netzteil.name:"",ma:l.netzteil&&l.netzteil.ma?String(l.netzteil.ma):"",len:l.laenge?String(l.laenge):"",kauf:false,nauf:false};
-  const S=KX_TP, K=kxGkKoppler(), N=kxGkNetzteile();
-  const wahl=(act,akt,L,leer,mehr)=>`<div class="kxt-wahl">${[["",leer,""],...L.map(a=>[a.id,kxGkName(a),act==="kxTpN"&&kxNtMa(a)&&!/mA\b/.test(a.model)?`${kxNtMa(a)} mA`:""])].slice(0,mehr?999:6).map(([v,t,s])=>`<button type="button" class="kxt-w" data-act="${act}" data-v="${esc(v)}" aria-pressed="${akt===v}"><b>${esc(t)}</b>${s?`<small>${esc(s)}</small>`:""}</button>`).join("")}
-      ${!mehr&&L.length+1>6?`<button type="button" class="kxt-w mehr" data-act="${act}Mehr"><b>Alle ${L.length} zeigen</b></button>`:""}</div>`;
-  dialog(`Linie ${l.bereich}.${l.linie} – Topologie`,`<div class="lbl">Linienkoppler (Adresse ${esc(l.bereich+"."+l.linie)}.0)</div>${wahl("kxTpK",S.k,K,"Kein Koppler – einzelne Linie",S.kauf||K.findIndex(a=>a.id===S.k)>=5)}
-    <div class="lbl" style="margin-top:14px">Netzteil</div>${wahl("kxTpN",S.n,N,"Noch nicht gewählt",S.nauf||N.findIndex(a=>a.id===S.n)>=5)}
-    <div class="knx-felder" style="grid-template-columns:1fr 1fr;margin-top:12px">${tf("kxTpMa","Strom des Netzteils",S.ma,{form:true,im:"numeric",sfx:"mA"})}${tf("kxTpLen","Busleitung (optional)",S.len,{form:true,im:"numeric",sfx:"m"})}</div>
-    <p class="meta" style="margin:8px 4px 0">Der Strom kommt aus der Bezeichnung oder Bestellnummer, wenn sie ihn nennt – sonst bitte aus dem Datenblatt eintragen.</p>`,
+const kxKatListe=f=>typeof kxkAlle==="function"?kxkAlle().filter(f).sort((a,b)=>a.h.localeCompare(b.h,"de")||String(a.nr).localeCompare(String(b.nr),"de",{numeric:true})):[];
+const kxKoppler=ip=>kxKatListe(e=>e.kat==="Koppler"||(ip&&e.kat==="Schnittstelle"&&/router/i.test(e.name)));
+const kxNetzteile=()=>kxKatListe(e=>e.kat==="Spannungsversorgung");
+const kxKatTitel=e=>`${e.h} · ${e.nr}`;
+function kxTpWahl(act,akt,L,leer,mehr,sub){ const sel=L.findIndex(e=>e.id===akt), zeig=mehr||sel>=5?L:L.slice(0,5);
+  return `<div class="kxt-wahl">${[["",leer,""],...zeig.map(e=>[e.id,kxKatTitel(e),sub(e)])].map(([v,t,s])=>`<button type="button" class="kxt-w" data-act="${act}" data-v="${esc(v)}" aria-pressed="${akt===v}"><b>${esc(t)}</b>${s?`<small>${esc(s)}</small>`:""}</button>`).join("")}
+    ${!mehr&&sel<5&&L.length>5?`<button type="button" class="kxt-w mehr" data-act="${act}Mehr"><b>Alle ${L.length} zeigen</b></button>`:""}</div>`; }
+const kxKSub=e=>[e.name,typeof kxkMa==="function"&&kxkMa(e)!=null?`${kxZahl(kxkMa(e))} mA`:""].filter(Boolean).join(" · ");
+const kxNSub=e=>[e.nt?`${e.nt} mA Ausgang`:"",e.name].filter(Boolean).join(" · ");
+const kxAlsWahl=x=>x?{id:x.id||x.gk||"",name:x.name}:null;
+function kxTopoDlg(){ const g=kxGebAkt(), S=KX_TP; if(!g||!S) return; const BB=kxBB(g);
+  const nFeld=`<div class="knx-felder" style="grid-template-columns:1fr 1fr;margin-top:12px">${tf("kxTpMa","Strom des Netzteils",S.ma,{form:true,im:"numeric",sfx:"mA"})}${S.art==="linie"?tf("kxTpLen","Busleitung (optional)",S.len,{form:true,im:"numeric",sfx:"m"}):""}</div>`;
+  if(S.art==="bb"){ dialog("Backbone",`<div class="lbl">Art</div><div class="kxk-f">${[["tp","TP – Bereichslinie 0.0"],["ip","IP – KNX IP Routing"]].map(([v,t])=>kxkChip("kxTpBA",v,t,S.bbart===v)).join("")}</div>
+      ${S.bbart==="tp"?`<div class="lbl" style="margin-top:14px">Netzteil der Bereichslinie 0.0</div>${kxTpWahl("kxTpN",S.n,kxNetzteile(),"Noch nicht gewählt",S.nauf,kxNSub)}${nFeld}`:`<p class="meta" style="margin:12px 4px 0">Beim IP-Backbone sind die Bereichskoppler IP-Router, die Bereichslinie ist das Netzwerk – dort braucht es kein KNX-Netzteil.</p>`}`,
+      `<span style="flex:1"></span><button class="btn-text" data-act="kxTpAbbr">Abbrechen</button><button class="btn-text" data-act="kxTpOk">Speichern</button>`,{breit:true}); return; }
+  const l=S.art==="linie"&&kxLinie(g,S.id), b=S.art==="ber"?S.id:l.bereich, ip=BB.art==="ip"||S.art==="linie";
+  const titel=S.art==="ber"?`Bereich ${b} – Koppler und Hauptlinie`:`Linie ${l.bereich}.${l.linie} – Topologie`;
+  const kAdr=S.art==="ber"?`${b}.0.0`:`${l.bereich}.${l.linie}.0`;
+  dialog(titel,`${S.art==="linie"&&l.linie===0?`<p class="meta" style="margin:0 4px 10px">Linie ${b}.0 ist die Hauptlinie – sie hat keinen Linienkoppler. Der Bereichskoppler steht beim Bereich.</p>`:`<div class="lbl">${S.art==="ber"?"Bereichskoppler":"Linienkoppler"} (Adresse ${esc(kAdr)})</div>${kxTpWahl("kxTpK",S.k,kxKoppler(ip),S.art==="ber"?"Kein Bereichskoppler":"Kein Koppler – einzelne Linie",S.kauf,kxKSub)}`}
+    <div class="lbl" style="margin-top:14px">${S.art==="ber"?`Netzteil der Hauptlinie ${b}.0`:"Netzteil"}</div>${kxTpWahl("kxTpN",S.n,kxNetzteile(),"Noch nicht gewählt",S.nauf,kxNSub)}${nFeld}
+    <p class="meta" style="margin:8px 4px 0">Koppler und Netzteile kommen aus dem KNX-Gerätekatalog. Der Ausgangsstrom des Netzteils wird übernommen, wenn der Katalog ihn kennt.</p>`,
     `<span style="flex:1"></span><button class="btn-text" data-act="kxTpAbbr">Abbrechen</button><button class="btn-text" data-act="kxTpOk">Speichern</button>`,{breit:true}); }
+function kxTpStart(art,id){ const g=kxGebAkt(); if(!g) return; const BB=kxBB(g); let k=null,n=null,len="";
+  if(art==="linie"){ const l=kxLinie(g,id); if(!l) return; k=kxAlsWahl(l.koppler); n=l.netzteil; len=l.laenge?String(l.laenge):""; }
+  if(art==="ber"){ const Be=kxBer(g,+id); k=kxAlsWahl(Be.koppler); n=Be.netzteil; id=+id; }
+  if(art==="bb") n=BB.netzteil;
+  KX_TP={art,id,k:k?k.id:"",kn:k?k.name:"",n:n?(n.id||n.gk||""):"",nn:n?n.name:"",ma:n&&n.ma?String(n.ma):"",len,bbart:BB.art,kauf:false,nauf:false};
+  kxTopoDlg(); }
 function kxTpMerken(){ if(!KX_TP) return; const a=document.getElementById("f_kxTpMa"), b=document.getElementById("f_kxTpLen"); if(a) KX_TP.ma=a.value; if(b) KX_TP.len=b.value; }
-function kxTpOk(){ const g=kxGebAkt(), S=KX_TP, l=g&&S&&kxLinie(g,S.id); if(!l) return; kxTpMerken();
-  const ka=S.k&&GK_MAP.get(S.k), na=S.n&&GK_MAP.get(S.n), ma=Math.round(+String(S.ma).replace(",",".")), len=Math.round(+String(S.len).replace(",","."));
+function kxTpOk(){ const g=kxGebAkt(), S=KX_TP; if(!g||!S) return; kxTpMerken();
+  const ma=Math.round(+String(S.ma).replace(",",".")), len=Math.round(+String(S.len).replace(",","."));
   if(S.ma&&!(ma>0&&ma<=5000)){ toast("Strom des Netzteils in mA, z. B. 640"); return; }
-  l.koppler=S.k?{gk:S.k,name:ka?kxGkName(ka):S.kn}:null;
-  if(S.n) l.netzteil={gk:S.n,name:na?kxGkName(na):S.nn,ma:ma>0?ma:null}; else delete l.netzteil;
-  if(len>0) l.laenge=len; else delete l.laenge;
-  if(!l.koppler) delete l.koppler; kxSpeichern(g); KX_TP=null; closeOverlays(); render(); toast(`Linie ${l.bereich}.${l.linie} gespeichert`); }
+  const ke=S.k&&kxkVon(S.k), ne=S.n&&kxkVon(S.n), kop=S.k?{id:S.k,name:ke?kxKatTitel(ke):S.kn}:null, nt=S.n?{id:S.n,name:ne?kxKatTitel(ne):S.nn,ma:ma>0?ma:null}:null;
+  const BB=kxBB(g); let msg="";
+  if(S.art==="bb"){ BB.art=S.bbart; if(S.bbart==="tp"&&nt) BB.netzteil=nt; else delete BB.netzteil; msg="Backbone gespeichert"; }
+  if(S.art==="ber"){ const Be=kxBer(g,S.id); if(kop) Be.koppler=kop; else delete Be.koppler; if(nt) Be.netzteil=nt; else delete Be.netzteil; msg=`Bereich ${S.id} gespeichert`; }
+  if(S.art==="linie"){ const l=kxLinie(g,S.id); if(!l) return; if(kop&&l.linie>0) l.koppler=kop; else delete l.koppler; if(nt) l.netzteil=nt; else delete l.netzteil; if(len>0) l.laenge=len; else delete l.laenge; msg=`Linie ${l.bereich}.${l.linie} gespeichert`; }
+  kxSpeichern(g); KX_TP=null; closeOverlays(); render(); toast(msg); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="kxTp"],[data-act="kxTopo"]'); if(!b) return; const a=b.dataset.act; e.stopPropagation(); e.preventDefault();
-  if(a==="kxTopo"){ KX_TP=null; kxTopoDlg(b.dataset.id); return; }
+  if(a==="kxTopo"){ kxTpStart("linie",b.dataset.id); return; }
+  if(a==="kxTpB"){ kxTpStart("ber",b.dataset.v); return; }
+  if(a==="kxTpBb"){ kxTpStart("bb",""); return; }
+  if(a==="kxTpArt"){ const g=kxGebAkt(); if(!g) return; kxBB(g).art=b.dataset.v; if(b.dataset.v==="ip") delete g.knx.backbone.netzteil; kxSpeichern(g); render(); return; }
   if(!KX_TP) return; kxTpMerken();
-  if(a==="kxTpK"){ KX_TP.k=b.dataset.v; kxTopoDlg(KX_TP.id); return; }
-  if(a==="kxTpN"){ KX_TP.n=b.dataset.v; const x=b.dataset.v&&GK_MAP.get(b.dataset.v), m=x&&kxNtMa(x); KX_TP.ma=m?String(m):b.dataset.v?"":KX_TP.ma; if(!b.dataset.v) KX_TP.ma=""; kxTopoDlg(KX_TP.id); if(b.dataset.v&&!m){ const f=document.getElementById("f_kxTpMa"); if(f) f.focus(); } return; }
-  if(a==="kxTpKMehr"){ KX_TP.kauf=true; kxTopoDlg(KX_TP.id); return; }
-  if(a==="kxTpNMehr"){ KX_TP.nauf=true; kxTopoDlg(KX_TP.id); return; }
+  if(a==="kxTpK"){ KX_TP.k=b.dataset.v; kxTopoDlg(); return; }
+  if(a==="kxTpN"){ KX_TP.n=b.dataset.v; const x=b.dataset.v&&kxkVon(b.dataset.v); KX_TP.ma=x&&x.nt?String(x.nt):""; kxTopoDlg(); if(b.dataset.v&&!(x&&x.nt)){ const f=document.getElementById("f_kxTpMa"); if(f) f.focus(); } return; }
+  if(a==="kxTpBA"){ KX_TP.bbart=b.dataset.v; kxTopoDlg(); return; }
+  if(a==="kxTpKMehr"){ KX_TP.kauf=true; kxTopoDlg(); return; }
+  if(a==="kxTpNMehr"){ KX_TP.nauf=true; kxTopoDlg(); return; }
   if(a==="kxTpAbbr"){ KX_TP=null; closeOverlays(); return; }
   if(a==="kxTpOk"){ kxTpOk(); return; } },true);
 
@@ -119,7 +191,7 @@ function kxoInhalt(P){ const q=String(PW_Q||"").trim(), F=P.map(g=>({g,o:ecOrt(g
     <button type="button" class="vpo-nk" data-act="kxoSeite" data-v="katalog"><span class="vpo-nki">${icon("kxkKat")}</span><b>Gerätekatalog</b><small>${typeof kxkAlle==="function"?kxkAlle().length:0} KNX-Geräte mit Daten aus dem Datenblatt – Hutschiene und extern</small></button>
     <button type="button" class="vpo-nk" data-act="kxTypen"><span class="vpo-nki">${icon("kxListe")}</span><b>Gerätearten und Ströme</b><small>Reihenfolge der Adressen im Raum und Busstrom laut Datenblatt</small></button>
     <button type="button" class="vpo-nk" data-act="knxEti"><span class="vpo-nki">${icon("tag")}</span><b>Etiketten für eine Linie</b><small>Adressbereich von Hand – für den Brother, 6 mm</small></button>
-    ${typeof istEntwickler==="function"&&istEntwickler()?`<button type="button" class="vpo-nk" data-act="kxTest"><span class="vpo-nki">${icon("knx")}</span><b>${kxTestDa()?"Testprojekt zurücksetzen":"Testprojekt anlegen"}</b><small>Bürogebäude, Linien 5.1–5.3 und 6.1–6.3 · nur Entwickler</small></button>`:""}</div>`;
+    ${typeof istEntwickler==="function"&&istEntwickler()?`<button type="button" class="vpo-nk" data-act="kxTest"><span class="vpo-nki">${icon("knx")}</span><b>Testprojekte</b><small>Bürogebäude, Klinik mit IP-Backbone, Einfamilienhaus · nur Entwickler</small></button>`:""}</div>`;
   const schritte=[["Projekt anlegen","Kunde und Standort wählen"],["Räume und Linien","welche Räume an welcher Linie hängen"],["Topologie","Koppler und Netzteil je Linie – die Ampel prüft Teilnehmer und Busstrom"],["Adressen und Etiketten","Raum für Raum vergeben, Etiketten drucken"],["Programmieren","in der ETS, zu zweit mit dem Handy vor Ort"]];
   return `<div class="vpo-breit"><section class="vpo-hero"><h1>${esc(gruss)}${vn?`, ${esc(vn)}`:""}</h1><p>KNX planen: Linien mit Koppler und Netzteil, physikalische Adressen, Etiketten und Programmieren zu zweit. Gruppenadressen bleiben in der ETS.</p></section>
     <div class="vpo-abs"><h2>Neu</h2></div>${neu}
@@ -183,3 +255,108 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   const v=b.dataset.v;
   if(a==="kxgZu"){ if(KXG.zu.has(v)) KXG.zu.delete(v); else KXG.zu.add(v); render(); return; }
   if(a==="kxgSel"){ if(v.startsWith("r:")){ nav.raum=v.slice(2); KXG.sel=v; } else { nav.raum=null; KXG.sel=v; } nav.tab="raeume"; render(); const m=document.getElementById("kxoSeite"); if(m) m.scrollTop=0; return; } },true);
+
+/* ===== Produkte im Projekt (1.57.0, Max 30.11.2026): feste Geräte aus dem KNX-Katalog =====
+   g.knx.produkte = [{id:Katalog-ID, typ:Geräteart (kxTypen-ID oder "kat:<Geräteart>"), std:true|false}]
+   std = Standard für die Geräteart: beim Zählen bekommt jedes neue Gerät dieses Produkt (d.prod). Busstrom kommt dann aus dem Katalog. */
+const KX_KAT_TYP={Schaltaktor:"schalt",Jalousieaktor:"jal",Dimmaktor:"dimm",Heizungsaktor:"heiz",Präsenzmelder:"praes",Bewegungsmelder:"bew",Raumtemperaturregler:"rtr",Taster:"tast",Binäreingang:"bin",Tasterschnittstelle:"bin",Display:"disp"};
+const kxTypVonKat=kat=>{ const t=KX_KAT_TYP[kat]; return t&&kxTypen().some(x=>x.id===t)?t:"kat:"+kat; };
+const kxProdNutz=(g,id)=>kxNorm(g).geraete.filter(d=>d.prod===id).length;
+function kxProdView(g){ const P=kxNorm(g).produkte, E=P.map(p=>({p,e:typeof kxkVon==="function"?kxkVon(p.id):null})).filter(x=>x.e);
+  const ohne=kxNorm(g).geraete.filter(d=>!d.prod&&P.some(p=>p.typ===d.typ&&p.std)).length;
+  const T=kxTypen(), reihen=[...new Set(E.map(x=>x.p.typ))].sort((a,b)=>{ const ia=T.findIndex(t=>t.id===a), ib=T.findIndex(t=>t.id===b); return (ia<0?99:ia)-(ib<0?99:ib)||String(a).localeCompare(String(b),"de"); });
+  const zeile=({p,e})=>{ const n=kxProdNutz(g,e.id), ma=typeof kxkMa==="function"?kxkMa(e):null;
+    return `<div class="kxk-z kxp-z"><span class="kxk-i">${esc((typeof KXK_KURZ!=="undefined"&&KXK_KURZ[e.kat])||"··")}</span>
+      <button type="button" class="kxk-n kxp-n" data-act="kxkAuf" data-id="${esc(e.id)}"><b>${esc(e.name)}</b><small>${esc(e.h+" · "+e.nr)}</small></button>
+      <span class="kxk-m">${esc([e.art==="reg"?"Hutschiene":"Extern",n?`${n} im Projekt`:"noch nicht verwendet"].join(" · "))}</span><span class="kxk-b${ma==null?" leer":""}">${ma==null?"–":esc(kxZahl(ma))+" mA"}</span>
+      <span class="kxp-k"><button type="button" class="kxk-c" data-act="kxpStd" data-id="${esc(e.id)}" aria-pressed="${!!p.std}">Standard</button><button type="button" class="kxt-bt" data-act="kxpWeg" data-id="${esc(e.id)}" ${n?`title="Wird noch von ${n} Geräten verwendet"`:""}>Entfernen</button></span></div>`; };
+  return `<div class="kxp">
+    <div class="kxp-kopf"><p>Die Produkte, die in diesem Projekt verbaut werden. Das Produkt mit „Standard“ bekommt jedes neue Gerät seiner Art beim Zählen automatisch – den Busstrom rechnet die Topologie dann mit dem Wert aus dem Katalog.</p>
+      <div class="kxp-kn"><button type="button" class="btn-filled" data-act="kxpNeu">${icon("add")}<span>Produkte hinzufügen</span></button>${ohne?`<button type="button" class="btn-tonal" data-act="kxpAlle">Standard auf ${ohne} Geräte ohne Produkt anwenden</button>`:""}</div></div>
+    ${E.length?reihen.map(ty=>`<div class="kxp-g"><div class="sec-lbl">${esc(kxTyp(ty).name)}</div><div class="kxk-l">${E.filter(x=>x.p.typ===ty).map(zeile).join("")}</div></div>`).join("")
+      :`<div class="empty">${icon("kxkKat")}<h2>Noch keine Produkte</h2><p>„Produkte hinzufügen“ öffnet den KNX-Gerätekatalog – z. B. MDT AKS-1616.03 als Schaltaktor und BE-TA55P4.02 als Taster.</p></div>`}</div>`; }
+/* Auswahl aus dem Katalog (mehrere auf einmal) */
+let KXP=null;
+function kxpWahlListe(){ const g=kxGebAkt(); if(!g||!KXP) return ""; const drin=new Set(kxNorm(g).produkte.map(p=>p.id)), q=KXP.q.trim();
+  const L=kxkAlle().filter(e=>e.art===KXP.art&&(!KXP.h||e.h===KXP.h)&&(!q||suPasst(q,e.h,e.nr,e.name,e.kat))).sort((a,b)=>a.h.localeCompare(b.h,"de")||KXK_KAT.indexOf(a.kat)-KXK_KAT.indexOf(b.kat)||String(a.nr).localeCompare(String(b.nr),"de",{numeric:true}));
+  return L.length?L.slice(0,120).map(e=>{ const da=drin.has(e.id), an=da||KXP.sel.has(e.id), ma=kxkMa(e);
+    return `<button type="button" class="kxp-w" data-act="kxpW" data-id="${esc(e.id)}" aria-pressed="${an}" ${da?"disabled":""}><span class="kxk-i">${esc(KXK_KURZ[e.kat]||"··")}</span><span class="kxk-n"><b>${esc(e.name)}</b><small>${esc([e.h,e.nr,e.kat,ma!=null?kxZahl(ma)+" mA":""].filter(Boolean).join(" · "))}</small></span><em>${da?"im Projekt":an?"ausgewählt":""}</em></button>`; }).join("")+(L.length>120?`<p class="meta" style="margin:8px 4px">${L.length-120} weitere – Suche eingrenzen</p>`:"")
+    :`<p class="meta" style="margin:8px 4px">Nichts gefunden.</p>`; }
+function kxpWahl(){ if(!KXP) KXP={art:"reg",h:"",q:"",sel:new Set()}; const H=[...new Set(kxkAlle().filter(e=>e.art===KXP.art).map(e=>e.h))].sort((a,b)=>a.localeCompare(b,"de"));
+  dialog("Produkte hinzufügen",`<div class="kxp-d"><div class="kxk-tabs">${KXK_ART.map(([v,t])=>`<button type="button" data-act="kxpArt" data-v="${v}" aria-selected="${KXP.art===v}"><b>${t}</b></button>`).join("")}</div>
+    <label class="vpo-such kxk-such">${icon("vpSuche")}<input id="kxpQ" type="search" placeholder="Bestellnummer, Bezeichnung" value="${esc(KXP.q)}" autocomplete="off"></label>
+    <div class="kxk-f">${kxkChip("kxpH","","Alle",!KXP.h)}${H.map(h=>kxkChip("kxpH",h,h,KXP.h===h)).join("")}</div>
+    <div class="kxp-wl" id="kxpRes">${kxpWahlListe()}</div></div>`,
+    `<span style="flex:1"></span><button class="btn-text" data-act="kxpAbbr">Abbrechen</button><button class="btn-text" data-act="kxpOk" id="kxpOkB">${KXP.sel.size?`${KXP.sel.size} übernehmen`:"Übernehmen"}</button>`,{breit:true}); }
+function kxpOk(){ const g=kxGebAkt(); if(!g||!KXP) return; const P=kxNorm(g).produkte; let n=0;
+  KXP.sel.forEach(id=>{ if(P.some(p=>p.id===id)) return; const e=kxkVon(id); if(!e) return; const typ=kxTypVonKat(e.kat); P.push({id,typ,std:!P.some(p=>p.typ===typ&&p.std)}); n++; });
+  KXP=null; kxSpeichern(g); closeOverlays(); render(); toast(n?`${n} Produkt${n===1?"":"e"} hinzugefügt`:"Nichts ausgewählt"); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="kxp"]'); if(!b) return; const a=b.dataset.act; if(!/^kxp[A-Z]/.test(a)) return; e.stopPropagation(); e.preventDefault();
+  const g=kxGebAkt(); if(!g) return; const P=kxNorm(g).produkte;
+  if(a==="kxpNeu"){ KXP=null; kxpWahl(); return; }
+  if(a==="kxpArt"){ KXP.art=b.dataset.v; KXP.h=""; kxpWahl(); return; }
+  if(a==="kxpH"){ KXP.h=b.dataset.v; kxpWahl(); return; }
+  if(a==="kxpW"){ const id=b.dataset.id; if(KXP.sel.has(id)) KXP.sel.delete(id); else KXP.sel.add(id); const an=KXP.sel.has(id); b.setAttribute("aria-pressed",String(an)); const em=b.querySelector("em"); if(em) em.textContent=an?"ausgewählt":""; const ok=document.getElementById("kxpOkB"); if(ok) ok.textContent=KXP.sel.size?`${KXP.sel.size} übernehmen`:"Übernehmen"; return; }
+  if(a==="kxpAbbr"){ KXP=null; closeOverlays(); return; }
+  if(a==="kxpOk"){ kxpOk(); return; }
+  if(a==="kxpStd"){ const p=P.find(x=>x.id===b.dataset.id); if(!p) return; const an=!p.std; P.filter(x=>x.typ===p.typ).forEach(x=>x.std=false); p.std=an; kxSpeichern(g); render(); return; }
+  if(a==="kxpWeg"){ const id=b.dataset.id, n=kxProdNutz(g,id); g.knx.produkte=P.filter(x=>x.id!==id); if(n) g.knx.geraete.forEach(d=>{ if(d.prod===id) delete d.prod; }); kxSpeichern(g); render(); toast(n?`Entfernt – ${n} Geräte haben jetzt kein Produkt mehr`:"Entfernt"); return; }
+  if(a==="kxpAlle"){ let n=0; kxNorm(g).geraete.forEach(d=>{ if(d.prod) return; const sp=P.find(p=>p.typ===d.typ&&p.std); if(sp){ d.prod=sp.id; n++; } }); kxSpeichern(g); render(); toast(`${n} Geräte haben jetzt ein Produkt`); return; } },true);
+document.addEventListener("input",e=>{ if(e.target&&e.target.id==="kxpQ"&&KXP){ KXP.q=e.target.value; const r=document.getElementById("kxpRes"); if(r) r.innerHTML=kxpWahlListe(); } });
+
+/* ===== Testprojekte mit echter Topologie (1.57.0, nur Entwickler) =====
+   Klinik am Park: IP-Backbone, 3 Bauteile = 3 Bereiche, je Etage eine Linie, Hauptlinien mit Technik, absichtlich ein paar Fehler
+   (überfüllte Linie, zu kleines Netzteil, Hauptlinie ohne Netzteil). Einfamilienhaus: eine Linie, alles im Rahmen.
+   Echte Datensätze wie das Bürogebäude (werden abgeglichen); Kunden „Testkunde KNX (…)“ – dürfen gelöscht werden. */
+const kxKt=id=>{ const e=typeof kxkVon==="function"&&kxkVon(id); return e?{id,name:`${e.h} · ${e.nr}`,...(e.nt?{ma:e.nt}:{})}:{id,name:id}; };
+function kxTestBau(D){ const kid=D.kunde.id; saveRec("kunden",{art:"gewerbe",kdnr:"TEST-KNX",strasse:"Teststraße 1",plz:"51545",ort:"Waldbröl",notiz:"Testdaten für die KNX-Planung – darf gelöscht werden.",...D.kunde},!(DB.kunden.get(kid)&&!DB.kunden.get(kid).deleted));
+  const gid=ecGebId("k:"+kid), alt=DB.gebaeude.get(gid), g={id:gid,ortId:"k:"+kid}; let n=0; const id=x=>`${D.p}-${x}`;
+  g.bauteile=(D.bauteile||[]).map(b=>({id:id("b"+b.k),name:b.name}));
+  const geraete=[], linien=new Map(), produkte=[];
+  const lin=key=>{ if(!linien.has(key)){ const [b,l]=key.split(".").map(Number), def=(D.linien||{})[key]||{}; linien.set(key,{id:id("l"+key),bereich:b,linie:l,start:1,raeume:[],...(def.koppler?{koppler:kxKt(def.koppler)}:{}),...(def.netzteil?{netzteil:kxKt(def.netzteil)}:{}),...(def.laenge?{laenge:def.laenge}:{})}); } return linien.get(key); };
+  g.etagen=D.etagen.map(E=>{ const e={id:id("e"+E.k),name:E.name,ebene:E.ebene,...(E.bauteil?{bauteilId:id("b"+E.bauteil)}:{}),raeume:[],bereiche:(E.zonen||[]).map(z=>({id:id(`z${E.k}${z}`),name:z}))};
+    E.raeume.forEach(([name,linie,G,zone],i)=>{ const r={id:id(`r${E.k}-${i+1}`),name,...(E.bauteil?{bauteilId:id("b"+E.bauteil)}:{}),...(zone?{bereichId:id(`z${E.k}${zone}`)}:{})}; e.raeume.push(r); lin(linie).raeume.push(r.id);
+      G.forEach(([typ,prod,anz,zst])=>{ for(let k=0;k<(anz||1);k++) geraete.push({id:id("d"+(++n)),raumId:r.id,typ,zustand:zst||"neu",created:Date.now()+n,...(prod?{prod}:{})});
+        if(prod&&!produkte.some(p=>p.id===prod)) produkte.push({id:prod,typ,std:!produkte.some(p=>p.typ===typ&&p.std)}); }); });
+    return e; });
+  ecGebNorm(g); g.knx={an:true,created:alt&&alt.knx&&alt.knx.created||Date.now(),linien:[...linien.values()],geraete,produkte,backbone:{art:D.backbone||"tp",...(D.bbNetzteil?{netzteil:kxKt(D.bbNetzteil)}:{})},bereiche:{}};
+  Object.entries(D.bereiche||{}).forEach(([b,v])=>{ g.knx.bereiche[b]={...(v.koppler?{koppler:kxKt(v.koppler)}:{}),...(v.netzteil?{netzteil:kxKt(v.netzteil)}:{})}; });
+  g.knx.linien.forEach(l=>{ let nr=l.start; kxSort(g,geraete.filter(d=>l.raeume.includes(d.raumId)&&kxTyp(d.typ).bus)).forEach(d=>{ d.nr=nr++; }); });
+  saveRec("gebaeude",g,!alt); return g; }
+const KX_TESTS=[
+  {k:"buero",t:"Bürogebäude",s:"Bauteil B, Level 3 und 4 · Linien 5.1–5.3 und 6.1–6.3 · ohne Produkte – zum Ausprobieren von „Programmieren zu zweit“",kid:"test-knx-kunde"},
+  {k:"klinik",t:"Klinik am Park",s:"IP-Backbone · 3 Bauteile = Bereiche 1–3 · je Etage eine Linie · MDT · mit absichtlichen Fehlern in der Topologie",kid:"test-knx-klinik"},
+  {k:"efh",t:"Einfamilienhaus Wiesengrund",s:"Eine Linie 1.1 · KG, EG, OG · MDT · Altbestand Merten im Keller",kid:"test-knx-efh"}];
+function kxTestKlinik(){ const M=x=>"MDT:"+x, zimmer=(nr,linie)=>[`${nr} Patientenzimmer`,linie,[["praes",M("SCN-P360D3.03")],["tast",M("BE-TA55P4.02"),2],["rtr",M("SCN-RTR55S.01")]],"Station"];
+  const etage=(bt,ber,k,name,ebene,anzZ,extra)=>{ const li=`${ber}.${ebene+1}`, R=[];
+    R.push([`UV ${bt}${ebene}`,li,[["schalt",M("AKS-1616.03"),2],["jal",M("JAL-0810.02"),2],["heiz",M("AKH-0800.03"),2],["bin",M("BE-08000.02")]],"Technik"]);
+    for(let i=1;i<=anzZ;i++) R.push(zimmer(`${bt} ${ebene}.${String(i).padStart(2,"0")}`,li));
+    R.push([`Stationszimmer ${bt}${ebene}`,li,[["praes",M("SCN-P360D3.03")],["tast",M("BE-TA55P6.02"),2],["rtr",M("SCN-RTR55S.01")]],"Station"]);
+    R.push([`Flur ${bt}${ebene}`,li,[["praes",M("SCN-P360D3.03"),4],["tast",M("BE-TA55P2.02"),2]],"Station"]);
+    if(extra) R.push(...extra);
+    return {k:`${bt}${ebene}`,name,ebene,bauteil:bt,zonen:["Technik","Station"],raeume:R}; };
+  const tech=(bt,ber)=>[`Technikzentrale ${bt}`,`${ber}.0`,[["kat:Wetterstation",bt==="A"?M("SCN-WS3HW.01"):null],["kat:Visualisierung",M("VC-EASY.03")],["kat:Logik",M("SCN-LOG1.02")]].filter(x=>x[1]),"Technik"];
+  return kxTestBau({p:"tkl",kunde:{id:"test-knx-klinik",name:"Testkunde KNX (Klinik am Park)"},backbone:"ip",
+    bauteile:[{k:"A",name:"A"},{k:"B",name:"B"},{k:"C",name:"C"}],
+    bereiche:{1:{koppler:M("SCN-IP100.03"),netzteil:M("STV-0320.02")},2:{koppler:M("SCN-IP100.03")},3:{koppler:M("SCN-IP100.03"),netzteil:M("STV-0320.02")}},
+    linien:{"1.0":{netzteil:M("STV-0320.02")},"1.1":{koppler:M("SCN-LK001.03"),netzteil:M("STV-0640.02"),laenge:380},"1.2":{koppler:M("SCN-LK001.03"),netzteil:M("STV-0640.02"),laenge:420},"1.3":{koppler:M("SCN-LK001.03"),netzteil:M("STV-0640.02")},
+      "2.0":{},"2.1":{koppler:M("SCN-LK001.03"),netzteil:M("STV-0640.02")},"2.2":{koppler:M("SCN-LK001.03"),netzteil:M("STV-0640.02")},"2.3":{koppler:M("SCN-LK001.03"),netzteil:M("STV-0160.02")},
+      "3.0":{netzteil:M("STV-0320.02")},"3.1":{koppler:M("SCN-LK001.03"),netzteil:M("STV-0640.02")},"3.2":{koppler:M("SCN-LK001.03"),netzteil:M("STV-0640.02")},"3.3":{koppler:M("SCN-LK001.03"),netzteil:M("STV-0640.02"),laenge:1120},"3.4":{koppler:M("SCN-LK001.03"),netzteil:M("STV-0640.02")}},
+    etagen:[etage("A",1,"A0","Erdgeschoss",0,6,[tech("A",1)]),etage("A",1,"A1","1. Obergeschoss",1,8),etage("A",1,"A2","2. Obergeschoss",2,8),
+      etage("B",2,"B0","Erdgeschoss",0,6,[tech("B",2)]),etage("B",2,"B1","1. Obergeschoss",1,8),etage("B",2,"B2","2. Obergeschoss",2,8),
+      etage("C",3,"C0","Erdgeschoss",0,6,[tech("C",3)]),etage("C",3,"C1","1. Obergeschoss",1,8),etage("C",3,"C2","2. Obergeschoss",2,8),etage("C",3,"C3","3. Obergeschoss",3,14)]}); }
+function kxTestEfh(){ const M=x=>"MDT:"+x, L="1.1";
+  return kxTestBau({p:"tef",kunde:{id:"test-knx-efh",art:"privat",name:"Testkunde KNX (Einfamilienhaus Wiesengrund)"},backbone:"tp",
+    linien:{"1.1":{netzteil:M("STV-0640.02"),laenge:260}},
+    etagen:[{k:"KG",name:"Keller",ebene:-1,raeume:[["HWR / Technik",L,[["schalt",M("AKS-1616.03")],["jal",M("JAL-0810.02")],["heiz",M("AKH-0800.03")],["dimm",M("AKD-0401.02")],["bin",M("BE-08000.02")],["kat:Logik",M("SCN-LOG1.02")]]],
+        ["Werkstatt",L,[["tast",M("BE-TA55P2.02")],["schalt","Merten:MTN647893",1,"vorhanden"]]],["Kellerflur",L,[["bew",M("SCN-BWM55.02")]]]]},
+      {k:"EG",name:"Erdgeschoss",ebene:0,raeume:[["Diele",L,[["praes",M("SCN-P360D3.03")],["tast",M("BE-TA55P4.02")]]],["Wohnen",L,[["tast",M("BE-TA55P6.02"),2],["rtr",M("SCN-RTR55S.01")]]],["Essen",L,[["tast",M("BE-TA55P4.02")]]],
+        ["Küche",L,[["tast",M("BE-TA55P4.02")],["rtr",M("SCN-RTR55S.01")]]],["Gäste-WC",L,[["bew",M("SCN-BWM55.02")]]],["Arbeiten",L,[["tast",M("BE-TA55P4.02")],["rtr",M("SCN-RTR55S.01")]]],["Terrasse",L,[["kat:Wetterstation",M("SCN-WS3HW.01")]]]]},
+      {k:"OG",name:"Obergeschoss",ebene:1,raeume:[["Flur OG",L,[["praes",M("SCN-P360D3.03")],["tast",M("BE-TA55P2.02")]]],["Schlafen",L,[["tast",M("BE-TA55P6.02")],["rtr",M("SCN-RTR55S.01")]]],["Kind 1",L,[["tast",M("BE-TA55P4.02")],["rtr",M("SCN-RTR55S.01")]]],
+        ["Kind 2",L,[["tast",M("BE-TA55P4.02")],["rtr",M("SCN-RTR55S.01")]]],["Bad",L,[["tast",M("BE-TA55P4.02")],["rtr",M("SCN-RTR55S.01")],["praes",M("SCN-P360D3.03")]]],["Ankleide",L,[["bew",M("SCN-BWM55.02")]]]]}]}); }
+function kxTestDlg(){ const da=k=>{ const x=DB.kunden&&DB.kunden.get(k); return !!(x&&!x.deleted); };
+  dialog("Testprojekte",`<p class="meta" style="margin:0 4px 10px">Nur für Entwickler. Ist ein Projekt schon da, wird es neu aufgebaut (das Bürogebäude nur zurückgesetzt).</p><div class="kxt-wahl kxt-test">${KX_TESTS.map(t=>`<button type="button" class="kxt-w" data-act="kxTestW" data-v="${t.k}"><b>${esc(t.t)}${da(t.kid)?" – neu aufbauen":""}</b><small>${esc(t.s)}</small></button>`).join("")}</div>`,
+    `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Schließen</button>`,{breit:true}); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="kxTestW"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); closeOverlays();
+  const v=b.dataset.v; if(v==="buero"){ kxTestprojekt(); return; }
+  const g=v==="klinik"?kxTestKlinik():kxTestEfh(); toast(`${(KX_TESTS.find(t=>t.k===v)||{}).t} angelegt – ${g.knx.geraete.length} Geräte, ${g.knx.linien.length} ${g.knx.linien.length===1?"Linie":"Linien"}`); go({v:"kx",g:g.id,tab:"topo"}); },true);
