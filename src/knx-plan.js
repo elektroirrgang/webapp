@@ -167,11 +167,10 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(a==="kxTpOk"){ kxTpOk(); return; } },true);
 
 /* ===== Programmfenster ===== */
-const kxoIni=()=>String((typeof ME!=="undefined"&&ME.name)||"").split(/\s+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase()||"IR";
 function kxoRail(innen){ const lg=c=>(document.querySelector(".logo."+c)||{}).src||"";
   return `<nav class="vpo-rail" aria-label="KNX-Planung"><div class="vpo-rkopf">${lg("l-hell")?`<img class="vpo-logo hell" src="${esc(lg("l-hell"))}" alt="Elektro Irrgang"><img class="vpo-logo dunkel" src="${esc(lg("l-dunkel")||lg("l-hell"))}" alt="">`:`<b>Elektro Irrgang</b>`}</div>${innen}
     <span class="vpo-rlue"></span><button type="button" class="vpo-ni" data-act="vpoZurApp"><span class="vpo-ind">${icon("vpoApp")}</span><span>Zur App</span></button></nav>`; }
-const kxoKopf=(t,s,li)=>`<header class="vpo-kopf vpo-pk"><div class="vpo-li">${li||""}</div><div class="vpo-mi"><b>${esc(t)}</b>${s?`<span> — ${esc(s)}</span>`:""}</div><div class="vpo-re">${nav.v==="pw"&&nav.s!=="katalog"?`<label class="vpo-such">${icon("vpSuche")}<input id="kxoQ" type="search" placeholder="Projekte und Kunden suchen" value="${esc(PW_Q)}" autocomplete="off"></label>`:""}<span class="vpo-av">${esc(kxoIni())}</span></div></header>`;
+const kxoKopf=(t,s,li)=>`<header class="vpo-kopf vpo-pk"><div class="vpo-li">${li||""}</div><div class="vpo-mi"><b>${esc(t)}</b>${s?`<span> — ${esc(s)}</span>`:""}</div><div class="vpo-re">${nav.v==="pw"&&nav.s!=="katalog"?`<label class="vpo-such">${icon("vpSuche")}<input id="kxoQ" type="search" placeholder="Projekte und Kunden suchen" value="${esc(PW_Q)}" autocomplete="off"></label>`:""}${vpAvatar()}</div></header>`;
 const kxoHuelle=(rail,kopf,inhalt,cls)=>`<div class="pw pw-bereich vpo pw-prog vpo-prog kxo">${rail}<div class="vpo-rechts">${kopf}<div class="vpo-seite" id="kxoSeite" role="main">${inhalt}</div></div></div>`;
 /* Start: alle KNX-Projekte */
 function kxoView(){ if(nav.s==="katalog"&&typeof kxoKatalog==="function") return kxoKatalog(); document.title="KNX-Planung · Elektro Irrgang"; const P=kxProjekte();

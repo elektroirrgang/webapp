@@ -127,7 +127,7 @@ function vpoVorschau(T){ const E=vpoLesen(T), G=[]; let cur=null;
   return `<svg viewBox="0 0 ${W} 150" aria-hidden="true">${s}<rect x="0" y="136" width="${W}" height="14" fill="#F3F5F7"/><text x="8" y="146" font-size="8.5" fill="${grau}">Hauptstromlaufplan</text><text x="${W-8}" y="146" text-anchor="end" font-size="8.5" fill="${grau}">A3</text></svg>`; }
 
 /* ---- Daten ---- */
-const vpoVname=()=>{ const n=String((typeof ME!=="undefined"&&ME.name)||"").trim(); return n.split(/\s+/)[0]||""; };
+const vpoVname=()=>{ if(typeof ME==="undefined"||!ME) return ""; if(typeof profilAnwenden==="function") profilAnwenden(); const r=String(ME.ruf||"").trim(); return r||String(ME.name||"").trim().split(/\s+/)[0]||""; };   /* Rufname aus dem Profil (1.57.2) – wie die Begrüßung in der App */
 function vpoEintraege(){ const q=PW_Q, A=pwVtAlle().map(e=>{ const k=kundeOf(e.kundeId)||{}; return {...e,kunde:k.name||e.titel||"",kort:k.ort||""}; });
   return A.filter(e=>(!nav.kunde||e.kundeId===nav.kunde)&&(!q||suPasst(q,e.such||"",e.kunde))); }
 const vpoSortiert=(A,sort)=>[...A].sort(sort==="name"?(a,b)=>String(a.vt.v.name||"").localeCompare(String(b.vt.v.name||""),"de")||a.kunde.localeCompare(b.kunde,"de"):sort==="kunde"?(a,b)=>a.kunde.localeCompare(b.kunde,"de")||String(a.vt.v.name||"").localeCompare(String(b.vt.v.name||""),"de"):(a,b)=>(b.updated||0)-(a.updated||0));
@@ -246,7 +246,7 @@ function vpoView(){ const s=VPO_SEITEN.some(x=>x[0]===nav.s)?nav.s:"start"; nav.
     ${VPO_SEITEN.map(([k,t,i])=>`<button type="button" class="vpo-ni" data-act="vpoSeite" data-v="${k}" ${k===s?'aria-current="page"':""} aria-label="${esc(t)}"><span class="vpo-ind">${icon(i)}</span><span>${esc(t)}</span></button>`).join("")}
     <span class="vpo-rlue"></span><button type="button" class="vpo-ni" data-act="vpoZurApp"><span class="vpo-ind">${icon("vpoApp")}</span><span>Zur App</span></button></nav>`;
   const kopf=`<header class="vpo-kopf vpo-pk"><div class="vpo-li"></div><div class="vpo-mi"><b>Verteilerpläne</b><span> — ${alle} ${alle===1?"Plan":"Pläne"}</span></div>
-    <div class="vpo-re"><label class="vpo-such">${icon("vpSuche")}<input id="vpoQ" type="search" placeholder="Verteiler und Kunden suchen" value="${esc(PW_Q)}" autocomplete="off"></label><span class="vpo-av" title="${esc((typeof ME!=="undefined"&&ME.name)||"")}">${esc(ini)}</span></div></header>`;
+    <div class="vpo-re"><label class="vpo-such">${icon("vpSuche")}<input id="vpoQ" type="search" placeholder="Verteiler und Kunden suchen" value="${esc(PW_Q)}" autocomplete="off"></label>${vpAvatar()}</div></header>`;
   return `<div class="pw pw-bereich vpo pw-prog vpo-prog">${rail}<div class="vpo-rechts">${kopf}<div class="vpo-seite${s==="anleitung"?" anl":""}" id="vpoSeite" role="main">${vpoInhalt(s)}</div></div></div>`; }
 function vpoNeuZeichnen(){ const m=document.getElementById("vpoSeite"); if(!m) return render(); m.innerHTML=vpoInhalt(nav.s); }
 
