@@ -228,7 +228,7 @@ document.addEventListener("click",e=>{ if(nav.v!=="plan"&&!e.target.closest?.("#
   if(a==="ipOArt"){ x.art=v; const D=IP_OEFF[v]; if(!D.b.some(q=>Math.abs(q-x.b)<.001)) x.b=D.b0; x.h=D.h; if(v==="fenster") x.br=x.br??D.br; saveRec("planeintraege",x); pnSvg(); render(); return; }
   if(a==="ipOB"){ x.b=+v; saveRec("planeintraege",x); pnSvg(); render(); return; }
   if(a==="ipOLinks"){ x.links=!x.links; saveRec("planeintraege",x); pnSvg(); render(); return; }
-  if(a==="ipOAussen"){ x.aussen=!x.aussen; saveRec("planeintraege",x); pnSvg(); render(); return; } },true);
+  if(a==="ipOAussen"){ x.aussen=!x.aussen; x.fest=true; saveRec("planeintraege",x); pnSvg(); render(); return; } },true);
 /* Symbole an einer Wand neu ausrichten, wenn sich die Wand ändert */
 function ipSymNeu(p,wid){ pnEintraege(p.id).filter(e=>e.typ==="sym"&&e.wid===wid).forEach(e=>{ const q=ipSymPos(p,e); if(q){ e.x=q[0]; e.y=q[1]; saveRec("planeintraege",e); } }); }
 document.addEventListener("change",e=>{ if(nav.v!=="plan"||!ipAn()) return; const el=e.target, p=pnVon(PN.id); if(!el||!p||!el.id) return; const w=String(el.value||"").trim();
@@ -325,7 +325,8 @@ function ipTipp(p,pt,ev){ if(!ipAn()) return false;
     PN.pts=[...P,q]; IP.len=""; pnSvg(); if(PN.pts.length<=2) render(); return true; }
   if(IP_OEFF[PN.werk]){ const N=ipWandNah(p,pt,ipDpx(p,.6)); if(!N){ toast("Tür und Fenster gehören in eine Wand – auf eine Wand klicken"); return true; }
     const b=(PN.ob&&PN.ob[PN.werk])||IP_OEFF[PN.werk].b0, L=ipDpx(p,b), s=Math.max(L/2,Math.min(N.S.L-L/2,N.t));
-    const o={typ:"oeff",wid:N.w.id,seg:N.i,s:+s.toFixed(2),b,art:PN.werk,h:IP_OEFF[PN.werk].h,...(PN.werk==="fenster"?{br:IP_OEFF.fenster.br}:{}),aussen:N.seite<0,gw:"wand"};
+    const klar=N.d>ipDpx(p,(+N.w.d||.175)/4), g=PN.werk==="tuer"&&!klar?ipTuerSeite(p,N.w,N.i,s):0;
+    const o={typ:"oeff",wid:N.w.id,seg:N.i,s:+s.toFixed(2),b,art:PN.werk,h:IP_OEFF[PN.werk].h,...(PN.werk==="fenster"?{br:IP_OEFF.fenster.br}:{}),aussen:g?g<0:N.seite<0,...(klar&&PN.werk==="tuer"?{fest:true}:{}),gw:"wand"};
     pnEintrag(o); return true; }
   if(PN.werk==="raum"&&ipWaende(p).length&&!(PN.pts&&PN.pts.length)&&!pnRaumVon(p,pt)){ const poly=ipRaumWand(p,pt); if(poly){ PN.pts=null; pnRaumName(p,poly).then(nm=>pnRaumNeu(poly,nm)); } else toast("Hier ist kein geschlossener Raum – Wände schließen oder Ecken mit der Hand setzen"); return true; }
   return false; }
@@ -346,16 +347,37 @@ function ipAlleRaeume(){ const p=pnVon(PN.id); if(!p||!pnDarf(p)) return;
   if(!ipWaende(p).length){ if(!p.dateiId){ toast("Erst Wände zeichnen – Räume entstehen aus den Wänden"); return; } if(!pnMpp(p)){ toast("Erst den Maßstab festlegen – sonst weiß die App nicht, wie breit eine Tür ist"); return; } if(!PN.cv){ toast("Plan wird noch geladen …"); return; }
     pnTexte(p).then(()=>ipAlleAus(p,pnWandMaske(p,PN.cv))); return; }
   pnTexte(p).then(()=>ipAlleAus(p,ipMaskeM(p))); }
-function ipAlleAus(p,M){ if(!M) return; let neu=0, nr=(p.raeume||[]).length;
-  for(const {poly,name} of pnRaeumeAlle(M)){ const c=poly.reduce((a,q)=>[a[0]+q[0]/poly.length,a[1]+q[1]/poly.length],[0,0]); if((p.raeume||[]).some(r=>pnIn(c,r.poly))) continue;
-    p.raeume=[...(p.raeume||[]),{id:uid(),name:name||`Raum ${++nr}`,poly}]; neu++; }
-  if(neu){ saveRec("plaene",p); render(); toast(`${neu} ${neu===1?"Raum":"Räume"} erkannt – anklicken zum Prüfen und Benennen`); } else toast("Keine neuen geschlossenen Räume gefunden"); }
+function ipAlleAus(p,M){ if(!M) return; let neu=0, nr=(p.raeume||[]).length, zwei=0;
+  for(const {poly,name,mehr} of pnRaeumeAlle(M)){ const c=poly.reduce((a,q)=>[a[0]+q[0]/poly.length,a[1]+q[1]/poly.length],[0,0]); if((p.raeume||[]).some(r=>pnIn(c,r.poly))) continue;
+    p.raeume=[...(p.raeume||[]),{id:uid(),name:name||`Raum ${++nr}`,poly}]; neu++; if(mehr) zwei++; }
+  if(neu){ saveRec("plaene",p); ipTuerenAusrichten(p); render(); toast(zwei?`${neu} ${neu===1?"Raum":"Räume"} erkannt – ${zwei===1?"einer hat":zwei+" haben"} zwei Raumnamen: dort fehlt eine Wand oder Trennlinie`:`${neu} ${neu===1?"Raum":"Räume"} erkannt – anklicken zum Prüfen und Benennen`); } else toast("Keine neuen geschlossenen Räume gefunden"); }
 
 /* ---- Wandansicht: die Wand von vorne, Steckdosen und Schalter mit Maß ---- */
 const IP_WSYM=["steckdose","steckdose2","arbeit","herd","schalter","wechsel","taster","knx","daten","tv","wandleuchte"];
 function ipSymPos(p,e){ const w=DB.planeintraege.get(e.wid), S=w&&!w.deleted&&ipSeg(w,e.seg||0); if(!S) return null;
   const sl=e.seite>0?(+e.sm||0):ipLen(p,S.L)-(+e.sm||0), t=ipDpx(p,sl)||0, off=ipDpx(p,ipDickeVon(w))/2+pnSymGr(p)*.62;
   return [+(S.A[0]+S.u[0]*t+S.n[0]*off*e.seite).toFixed(1),+(S.A[1]+S.u[1]*t+S.n[1]*off*e.seite).toFixed(1)]; }
+/* Türaufschlag (1.50.0): Türen gehen in den Raum auf, nicht in den Flur; Außentüren nach innen.
+   +1/-1 = Seite der Wand (Normale), 0 = keine Entscheidung möglich */
+const IP_FLUR=/flur|diele|gang|treppe|eingang|windfang|halle|vorraum|podest/i;
+function ipTuerSeite(p,w,seg,s){ const S=ipSeg(w,seg); if(!S) return 0; const c=[S.A[0]+S.u[0]*s,S.A[1]+S.u[1]*s], k=ipDpx(p,(+w.d||.175)/2+.4);
+  const R=[1,-1].map(g=>pnRaumVon(p,[c[0]+S.n[0]*g*k,c[1]+S.n[1]*g*k]));
+  if(R[0]&&!R[1]) return 1; if(R[1]&&!R[0]) return -1; if(!R[0]) return 0;
+  const f=R.map(r=>IP_FLUR.test(r.name||"")); if(f[0]&&!f[1]) return -1; if(f[1]&&!f[0]) return 1; return 0; }
+function ipTuerenAusrichten(p){ let n=0; ipOeffs(p).forEach(o=>{ if(o.art!=="tuer"||o.fest) return; const w=DB.planeintraege.get(o.wid); if(!w||w.deleted) return; const g=ipTuerSeite(p,w,o.seg||0,+o.s||0); if(!g) return; const au=g<0; if(!!o.aussen!==au){ o.aussen=au; saveRec("planeintraege",o); n++; } }); return n; }
+/* Doppelklick im Grundriss (Auswählen): Wand → Wandansicht */
+function ipDoppel(pt,ev){ if(!ipAn()||PN.werk!=="hand"||PN.mass||PN.trenn) return false; const p=pnVon(PN.id); if(!p) return false;
+  const N=ipWandNah(p,pt,ipDpx(p,.25)+8/(PN.z||1)); if(!N) return false;
+  IP.wa={wid:N.w.id,seg:N.i,seite:N.seite||1}; IP.waSym=IP.waSym||"steckdose"; PN.sel=null; render(); return true; }
+/* Wandansicht 1.50.0: anschließende Wände auf dieser Seite (zeigen, wo ein Raum anfängt und aufhört) und Öffnungen in cm */
+function ipWaAnschl(p,w,A,S){ const d=ipDpx(p,+w.d||.175)/2, tol=ipDpx(p,.06), se=A.seite, aus=[];
+  ipWaende(p).forEach(w2=>{ for(let i=0;i<w2.pts.length-1;i++){ if(w2.id===w.id&&i===A.seg) continue; const P=w2.pts[i], Q=w2.pts[i+1];
+      for(const [E,F] of [[P,Q],[Q,P]]){ const t=(E[0]-S.A[0])*S.u[0]+(E[1]-S.A[1])*S.u[1], sE=(E[0]-S.A[0])*S.n[0]+(E[1]-S.A[1])*S.n[1], sF=(F[0]-S.A[0])*S.n[0]+(F[1]-S.A[1])*S.n[1];
+        if(t<-tol||t>S.L+tol||Math.abs(sE)>d+tol||se*sF<=d) continue; const c=Math.abs((F[0]-E[0])*S.u[0]+(F[1]-E[1])*S.u[1])/(Math.hypot(F[0]-E[0],F[1]-E[1])||1);
+        if(c>.97) continue; /* läuft in derselben Richtung weiter – keine Querwand */ const b=(+w2.d||.175)/Math.sqrt(1-c*c); aus.push({t:ipLen(p,t),b}); } } });
+  return aus; }
+function ipWaOeffCm(p,w,A){ const S=ipSeg(w,A.seg), L=ipLen(p,S.L), se=A.seite, links=x=>se>0?x:L-x;
+  return ipOeffs(p).filter(o=>o.wid===w.id&&(o.seg||0)===A.seg).map(o=>{ const c=ipLen(p,o.s), b=+o.b||.885, x0=(links(c)-b/2)*100, y0=o.art==="fenster"?(+o.br||90):0; return {x0,x1:x0+b*100,y0,y1:y0+(+o.h||201)}; }); }
 function ipWa(p){ const A=IP.wa; if(!A) return ""; const w=DB.planeintraege.get(A.wid); if(!w||w.deleted){ IP.wa=null; return ""; } const S=ipSeg(w,A.seg); if(!S) return "";
   const m=ipMpp(p); if(!m) return `<div class="ip-wa"><div class="ip-wak"><b>Wandansicht</b><span class="vpo-rsp"></span><button type="button" class="vpo-q" data-act="ipWaZu">${icon("close")}</button></div><p class="ip-wal">Für die Wandansicht braucht der Plan einen Maßstab – Plan → Maßstab festlegen.</p></div>`;
   const L=ipLen(p,S.L), H=+p.rh||2.5, se=A.seite, links=x=>se>0?x:L-x; /* x ab linker Kante (von der Seite aus gesehen) */
@@ -367,6 +389,7 @@ function ipWa(p){ const A=IP.wa; if(!A) return ""; const w=DB.planeintraege.get(
   [[Hc-45,Hc-15,"ZW-o"],[15,45,"ZW-u"]].forEach(([a,b])=>z.push(`<rect x="0" y="${Hc-b}" width="${W}" height="${b-a}" fill="#2F74D0" fill-opacity=".09"/>`));
   const vz=(x)=>z.push(`<rect x="${x}" y="0" width="20" height="${Hc}" fill="#2F74D0" fill-opacity=".09"/>`);
   vz(10); vz(W-30); O.forEach(q=>{ vz(q.x0*100-30); vz(q.x1*100+10); });
+  const qw=ipWaAnschl(p,w,A,S).map(j=>{ const x=links(j.t)*100-j.b*50; return `<rect x="${Math.max(0,x)}" y="0" width="${Math.min(W,x+j.b*100)-Math.max(0,x)}" height="${Hc}" fill="#9aa0a6" fill-opacity=".55" stroke="#3d4148" stroke-width="1.2"/>`; }).join("");
   const oe=O.map(q=>`<rect x="${q.x0*100}" y="${Hc-q.y1*100}" width="${(q.x1-q.x0)*100}" height="${(q.y1-q.y0)*100}" fill="${q.o.art==="fenster"?"#DCEBFA":"#fff"}" stroke="#3d4148" stroke-width="1.6"/>${q.o.art==="tuer"?`<path d="M${q.o.links^(se<0)?q.x0*100:q.x1*100} ${Hc} L${(q.x0+q.x1)*50} ${Hc-q.y1*100} L${q.o.links^(se<0)?q.x1*100:q.x0*100} ${Hc}" fill="none" stroke="#9aa0a6" stroke-width="1" stroke-dasharray="6 4"/>`:""}<text x="${(q.x0+q.x1)*50}" y="${Hc-q.y1*100-6}" text-anchor="middle" font-size="11" fill="#5b5e63">${IP_OEFF[q.o.art]?IP_OEFF[q.o.art].t:""} ${ipCm(q.x1-q.x0)}${q.o.art==="fenster"?` · Brüstung ${Math.round(q.y0*100)}`:""}</text>`).join("");
   const sy=SY.map(e=>{ const sd=pnSymDef(e.sym), c=PN_GW[sd[2]][1], x=(+e.sm||0)*100, y=Hc-(e.h==null||e.h==="decke"?Hc-20:+e.h), sel=PN.sel===e.id;
     return `<g class="ip-wsy${sel?" sel":""}" data-wsy="${esc(e.id)}" transform="translate(${x} ${y})">${sel?`<line x1="${-x}" y1="0" x2="0" y2="0" stroke="#C8102E" stroke-width="1" stroke-dasharray="4 3"/><line x1="0" y1="0" x2="0" y2="${Hc-y}" stroke="#C8102E" stroke-width="1" stroke-dasharray="4 3"/>
@@ -374,7 +397,7 @@ function ipWa(p){ const A=IP.wa; if(!A) return ""; const w=DB.planeintraege.get(
       <g transform="scale(26)">${pnSymForm(e.sym,c)}</g>${e.sk?`<text y="-17" text-anchor="middle" font-size="10" font-weight="700" fill="${c}">${esc((ipKreis(p,e.sk)||{}).kz||"")}</text>`:""}</g>`; }).join("");
   const mass=`<line x1="0" y1="${Hc+24}" x2="${W}" y2="${Hc+24}" stroke="#5b5e63" stroke-width="1"/><line x1="0" y1="${Hc+18}" x2="0" y2="${Hc+30}" stroke="#5b5e63"/><line x1="${W}" y1="${Hc+18}" x2="${W}" y2="${Hc+30}" stroke="#5b5e63"/><text x="${W/2}" y="${Hc+42}" text-anchor="middle" font-size="13" font-weight="700" fill="#1d1d1f">${ipNum(L)} m</text>
     <line x1="${-24}" y1="0" x2="${-24}" y2="${Hc}" stroke="#5b5e63"/><text x="${-30}" y="${Hc/2}" text-anchor="middle" font-size="13" font-weight="700" fill="#1d1d1f" transform="rotate(-90 ${-30} ${Hc/2})">${ipNum(H)} m</text>`;
-  const svg=`<svg id="ipWaSvg" viewBox="${-pad} ${-pad} ${W+2*pad} ${Hc+2*pad}" preserveAspectRatio="xMidYMid meet"><rect x="0" y="0" width="${W}" height="${Hc}" fill="#F3F1EC" stroke="#3d4148" stroke-width="2.4"/>${z.join("")}${oe}<line x1="-40" y1="${Hc}" x2="${W+40}" y2="${Hc}" stroke="#3d4148" stroke-width="3"/>${sy}${mass}</svg>`;
+  const svg=`<svg id="ipWaSvg" viewBox="${-pad} ${-pad} ${W+2*pad} ${Hc+2*pad}" preserveAspectRatio="xMidYMid meet"><rect x="0" y="0" width="${W}" height="${Hc}" fill="#F3F1EC" stroke="#3d4148" stroke-width="2.4"/>${z.join("")}${qw}${oe}<line x1="-40" y1="${Hc}" x2="${W+40}" y2="${Hc}" stroke="#3d4148" stroke-width="3"/>${sy}${mass}</svg>`;
   return `<div class="ip-wa"><div class="ip-wak"><span class="vpi-ic">${icon("ipWandAns")}</span><div class="vpi-tt"><b>Wandansicht${r?` · ${esc(r.name||"Raum")}`:""}</b><small>${ipNum(L)} m × ${ipNum(H)} m · Wand ${A.seg+1}${w.pts.length>2?` von ${w.pts.length-1}`:""}</small></div>
       <div class="ip-wasy">${IP_WSYM.filter(k=>pnSymFuer(p).some(s=>s[0]===k)).map(k=>{ const sd=pnSymDef(k); return `<button type="button" class="vpp-b${IP.waSym===k?" an":""}" data-act="ipWaSym" data-v="${k}" title="${esc(sd[1])} – dann in die Wand klicken">${pnSymSvg(k,PN_GW[sd[2]][1],22)}</button>`; }).join("")}</div>
       <span class="vpo-rsp"></span><button type="button" class="vpw-sb" data-act="ipWaSeite" title="Die andere Seite der Wand ansehen">Andere Seite</button><button type="button" class="vpw-sb" data-act="ipWaH">Raumhöhe ${ipNum(H)} m</button><button type="button" class="vpo-q" data-act="ipWaZu" title="Zurück zum Grundriss (Esc)">${icon("close")}</button></div>
@@ -382,7 +405,10 @@ function ipWa(p){ const A=IP.wa; if(!A) return ""; const w=DB.planeintraege.get(
     <p class="ip-wal">${IP.waSym?`${esc(pnSymDef(IP.waSym)[1])}: in die Wand klicken – Höhe und Abstand stehen dann am Symbol. `:"Symbol oben wählen und in die Wand klicken. "}Symbole ziehen zum Verschieben (rastet auf 5 cm). Blau: Installationszonen nach DIN 18015-3.</p></div>`; }
 function ipWaPunkt(ev){ const svg=document.getElementById("ipWaSvg"); if(!svg) return null; const m=svg.getScreenCTM(); if(!m) return null; const q=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(m.inverse()); return [q.x,q.y]; }
 function ipWaSymSetz(p,e,xcm,ycm){ const A=IP.wa, w=DB.planeintraege.get(A.wid), S=ipSeg(w,A.seg), L=ipLen(p,S.L)*100, Hc=(+p.rh||2.5)*100;
-  e.sm=Math.max(0,Math.min(L,Math.round(xcm/5)*5))/100; e.h=Math.max(0,Math.min(Hc,Math.round((Hc-ycm)/5)*5)); const q=ipSymPos(p,e); if(q){ e.x=q[0]; e.y=q[1]; } }
+  e.sm=Math.max(0,Math.min(L,Math.round(xcm/5)*5))/100; e.h=Math.max(0,Math.min(Hc,Math.round((Hc-ycm)/5)*5));
+  /* nicht in eine Tür oder ein Fenster: neben die Öffnung schieben (10 cm Abstand zur Leibung) */
+  for(const o of ipWaOeffCm(p,w,A)){ const x=e.sm*100; if(x>o.x0-8&&x<o.x1+8&&e.h>o.y0-8&&e.h<o.y1+8){ const l=o.x0-10, r=o.x1+10; e.sm=Math.max(0,Math.min(L,Math.round((x-l<r-x&&l>=0?l:r>L?l:r)/5)*5))/100; } }
+  const q=ipSymPos(p,e); if(q){ e.x=q[0]; e.y=q[1]; } }
 let IP_WZ=null;
 document.addEventListener("pointerdown",ev=>{ if(nav.v!=="plan"||!IP.wa) return; const b=ev.target.closest&&ev.target.closest("#ipWaB"); if(!b) return; const p=pnVon(PN.id); if(!p) return; const pt=ipWaPunkt(ev); if(!pt) return;
   const g=ev.target.closest("[data-wsy]"); if(g){ const e=DB.planeintraege.get(g.dataset.wsy); if(!e) return; PN.sel=e.id; IP_WZ={e,ok:pnDarfE(e)&&pnDarf(p),zog:false}; ev.preventDefault(); return; }
@@ -431,7 +457,10 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="ipoQ"){ PW_Q=e.target.value; const m=document.getElementById("ipoSeite"); if(m){ const k=PW_PROG_K||"geb"; m.innerHTML=ipoInhalt(nav.s,pnAlle().filter(p=>pnKat(p)===k&&!(p.art==="raum"&&p.eltern)),k); } } });
 
 /* Doppelklick auf eine Wand öffnet die Wandansicht */
-document.addEventListener("dblclick",ev=>{ if(nav.v!=="plan"||!ipAn()||PN.werk!=="hand") return; const t=ev.target.closest&&ev.target.closest("#pnWrap [data-e]"); if(!t) return; const p=pnVon(PN.id), x=DB.planeintraege.get(t.dataset.e); if(!p||!x) return;
+document.addEventListener("dblclick",ev=>{ if(nav.v!=="plan"||!ipAn()||PN.werk!=="hand"||!(ev.target.closest&&ev.target.closest("#pnWrap"))) return; const p=pnVon(PN.id); if(!p) return;
+  /* Die Bühne hält den Zeiger fest (Ziehen/Zoomen) – das Ziel des Doppelklicks ist dann die Bühne, nicht die Wand. Darum unter dem Zeiger bzw. nach der nächsten Wand suchen (1.50.0) */
+  const t=[ev.target,...(document.elementsFromPoint?document.elementsFromPoint(ev.clientX,ev.clientY):[])].map(e=>e&&e.closest&&e.closest("#pnWrap [data-e]")).find(Boolean);
+  let x=t&&DB.planeintraege.get(t.dataset.e); if(!x||(x.typ!=="wand"&&x.typ!=="oeff")){ const N=ipWandNah(p,pnPunkt(ev),ipDpx(p,.25)+8/(PN.z||1)); x=N&&N.w; } if(!x) return;
   if(x.typ!=="wand"&&x.typ!=="oeff") return; ev.stopPropagation(); ev.preventDefault(); const w=x.typ==="wand"?x:DB.planeintraege.get(x.wid); if(!w) return; const N=ipWandNah(p,pnPunkt(ev),1e9);
   IP.wa={wid:w.id,seg:N&&N.w.id===w.id?N.i:(x.seg||0),seite:N&&N.w.id===w.id?N.seite:1}; IP.waSym=IP.waSym||"steckdose"; PN.sel=null; render(); },true);
 
