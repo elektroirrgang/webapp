@@ -535,7 +535,7 @@ async function pnTipp(pt,ev){ const p=pnVon(PN.id); if(!p) return;
   if(PN.werk==="hand"){ const h=document.elementFromPoint(ev.clientX,ev.clientY), t=h&&h.closest&&h.closest("[data-e]"), ip=typeof ipAn==="function"&&ipAn();
     if(t){ PN.sel=t.dataset.e; PN.raumSel=null; pnSvg(); if(ip){ IP.aend=false; render(); } else pnEDlg(t.dataset.e); return; }
     const r=pnRaumVon(p,pt); PN.sel=null; if(r){ PN.raumSel=r.id; pnSvg(); if(ip){ IP.aend=false; render(); } else pnRaumDlg(r.id); } else { PN.raumSel=null; pnSvg(); if(ip) render(); } return; }
-  if(PN.werk==="sym"){ const [,,,hStd]=pnSymDef(PN.sym); pnEintrag({typ:"sym",sym:PN.sym,x:+pt[0].toFixed(1),y:+pt[1].toFixed(1),h:PN.h===undefined?hStd:PN.h}); return; }
+  if(PN.werk==="sym"){ const [,,,hStd]=pnSymDef(PN.sym), h=PN.h===undefined?hStd:PN.h, an=typeof ipSymAnWand==="function"?ipSymAnWand(p,pt,h):null; pnEintrag(Object.assign({typ:"sym",sym:PN.sym,x:+pt[0].toFixed(1),y:+pt[1].toFixed(1),h},an||{})); return; }
   if(PN.werk==="text"){ pnTextDlg(pt); return; }
   if(PN.werk==="leitung"||PN.werk==="wand"){ PN.pts=[...(PN.pts||[]),[+pt[0].toFixed(1),+pt[1].toFixed(1)]]; pnSvg(); if(PN.pts.length<=2) render(); return; }
   if(PN.werk==="raum"){
