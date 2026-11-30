@@ -54,8 +54,8 @@ const kxDatum=t=>t?new Date(t).toLocaleDateString("de-DE",{day:"2-digit",month:"
 const KX_TEST_K="test-knx-kunde";
 const kxTestDa=()=>{ const k=DB.kunden&&DB.kunden.get(KX_TEST_K); return !!(k&&!k.deleted); };
 function kxTestprojekt(){
-  if(kxTestDa()){ const g=ecGeb("k:"+KX_TEST_K); kxNorm(g).geraete.forEach(d=>{ delete d.prog; delete d.einb; delete d.pruef; delete d.problem; }); kxSpeichern(g); toast("Testprojekt zurückgesetzt – alles wieder offen"); go({v:"kx",g:g.id,tab:"ueb"}); return; }
-  saveRec("kunden",{id:KX_TEST_K,art:"gewerbe",name:"Testkunde KNX (Bürogebäude)",kdnr:"TEST-KNX",strasse:"Teststraße 1",plz:"51545",ort:"Waldbröl",notiz:"Testdaten zum Ausprobieren von „Programmieren zu zweit“ – darf gelöscht werden."},true);
+  if(kxTestDa()&&kxProjekte().some(x=>x.ortId==="k:"+KX_TEST_K)){ const g=ecGeb("k:"+KX_TEST_K); kxNorm(g).geraete.forEach(d=>{ delete d.prog; delete d.einb; delete d.pruef; delete d.problem; }); kxSpeichern(g); toast("Testprojekt zurückgesetzt – alles wieder offen"); go({v:"kx",g:g.id,tab:"ueb"}); return; }
+  saveRec("kunden",{id:KX_TEST_K,art:"gewerbe",name:"Testkunde KNX (Bürogebäude)",kdnr:"TEST-KNX",strasse:"Teststraße 1",plz:"51545",ort:"Waldbröl",notiz:"Testdaten zum Ausprobieren von „Programmieren zu zweit“ – darf gelöscht werden."},!kxTestDa());
   const g={id:ecGebId("k:"+KX_TEST_K),ortId:"k:"+KX_TEST_K}; let n=0; const id=x=>`tk-${x}`;
   g.bauteile=[{id:id("b"),name:"B"}];
   const geraete=[], linien=[], dev=(rid,typ)=>geraete.push({id:id("d"+(++n)),raumId:rid,typ,zustand:"neu",created:Date.now()+n});
@@ -71,7 +71,7 @@ function kxTestprojekt(){
   ecGebNorm(g); g.knx={an:true,created:Date.now(),linien,geraete};
   /* Adressen je Linie Raum für Raum, nur Busgeräte */
   linien.forEach(l=>{ let nr=l.start; kxSort(g,geraete.filter(d=>l.raeume.includes(d.raumId)&&kxTyp(d.typ).bus)).forEach(d=>{ d.nr=nr++; }); });
-  saveRec("gebaeude",g,true); toast("Testprojekt angelegt – auf dem Handy erscheint es nach dem Abgleich"); go({v:"kx",g:g.id,tab:"ueb"}); }
+  saveRec("gebaeude",g,!DB.gebaeude.get(g.id)); toast("Testprojekt angelegt – auf dem Handy erscheint es nach dem Abgleich"); go({v:"kx",g:g.id,tab:"ueb"}); }
 /* ===== Liste im Reiter „KNX“ ===== */
 function kxListeInhalt(){ const q=(typeof query!=="undefined"?query:"").trim().toLowerCase(), P=kxProjekte().map(g=>({g,o:ecOrt(g.ortId)})).filter(({g,o})=>!q||suPasst(q,o.titel,(o.kunde||{}).kdnr)).sort((a,b)=>(b.g.knx.updated||b.g.updated||0)-(a.g.knx.updated||a.g.updated||0));
   if(!P.length) return q?`<p class="meta" style="margin:16px 4px">Kein KNX-Projekt gefunden.</p>`:`<div class="empty">${icon("knx")}<h2>Noch kein KNX-Projekt</h2><p>Mit „Projekt“ einen Kunden wählen – dann Räume anlegen, Geräte bei der Begehung zählen, Adressen vergeben und zu zweit programmieren.</p></div>`;

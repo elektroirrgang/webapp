@@ -1050,3 +1050,9 @@ body[data-vp-geraet="handy"] .vpa-zr input{display:none}
 .kxp-w:hover{background:var(--sc-high)}.kxp-w[aria-pressed="true"]{background:var(--pc);color:var(--on-pc)}.kxp-w[aria-pressed="true"] small{color:inherit;opacity:.8}
 .kxp-w:disabled{cursor:default;opacity:.6}.kxp-w em{font-style:normal;font-size:12px;font-weight:700}
 @media (max-width:820px){.kxp-z{grid-template-columns:40px minmax(0,1fr) auto}.kxp-z .kxk-m{grid-column:2;grid-row:2}.kxp-k{grid-column:1/-1;justify-content:flex-end}}
+/* KNX-Projektliste (1.57.1): eigene Spalten, nichts überlappt */
+.kxo .vpo-tk,.kxo .vpo-z{grid-template-columns:44px minmax(0,1.7fr) minmax(0,1.1fr) minmax(0,1.1fr) 100px 150px}
+.kxo .vpo-zk,.kxo .vpo-zd{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kxo .vpo-zz{display:flex;flex-direction:column;min-width:0}.kxo .vpo-zz b{font-weight:600}.kxo .vpo-zz small{font-size:12px;color:var(--on-sv)}
+.kxo .vpo-zn small{display:none}
+@media (max-width:820px){.kxo .vpo-z{grid-template-columns:44px minmax(0,1fr) auto}.kxo .vpo-zn small{display:block}}

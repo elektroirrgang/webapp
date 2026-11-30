@@ -72,6 +72,7 @@ function kxTopoBackbone(g){ const k=kxNorm(g), BB=kxBB(g), B=[...new Set(k.linie
 /* Busgeräte in Räumen ohne Linie */
 const kxOhneLinie=g=>kxNorm(g).geraete.filter(d=>kxTyp(d.typ).bus&&!kxLinieVonRaum(g,d.raumId));
 const kxLinienSort=g=>kxNorm(g).linien.slice().sort((a,b)=>a.bereich-b.bereich||a.linie-b.linie);
+const kxLinienKurz=LL=>!LL.length?"keine Linie":LL.length<=3?LL.map(l=>l.bereich+"."+l.linie).join(", "):`${LL.length} Linien · ${LL[0].bereich}.${LL[0].linie} – ${LL[LL.length-1].bereich}.${LL[LL.length-1].linie}`;
 function kxTopoTon(g){ const L=kxNorm(g).linien; if(!L.length) return ""; const B=[...new Set(L.map(l=>l.bereich))];
   const T=[...L.map(l=>kxTopoLinie(g,l).ton),...B.map(b=>kxTopoHaupt(g,b).ton),...(B.length>1?[kxTopoBackbone(g).ton]:[])];
   return T.includes("bad")||kxOhneLinie(g).length?"bad":T.includes("wip")?"wip":T.includes("")?"":"ok"; }
@@ -184,8 +185,8 @@ function kxoInhalt(P){ const q=String(PW_Q||"").trim(), F=P.map(g=>({g,o:ecOrt(g
   const h=new Date().getHours(), gruss=h<11?"Guten Morgen":h<18?"Guten Tag":"Guten Abend", vn=typeof vpoVname==="function"?vpoVname():"";
   const alleG=P.flatMap(g=>g.knx.geraete||[]), bus=alleG.filter(d=>kxTyp(d.typ).bus), L=P.reduce((s,g)=>s+(g.knx.linien||[]).length,0);
   const zeile=({g,o})=>{ const G=g.knx.geraete||[], B=G.filter(d=>kxTyp(d.typ).bus), p=B.filter(d=>d.prog).length, LL=kxLinienSort(g), t=kxTopoTon(g), def=G.filter(d=>d.problem).length;
-    return `<button type="button" class="vpo-z" data-act="kxAuf" data-g="${esc(g.id)}"><span class="vpo-zi">${icon("knx")}</span><span class="vpo-zn"><b>${esc(o.titel)}</b><small>${esc(LL.map(l=>l.bereich+"."+l.linie).join(", "))}</small></span><span class="vpo-zk">${esc(LL.length?LL.map(l=>l.bereich+"."+l.linie).join(", "):"keine Linie")}</span>
-      <span class="vpo-zz">${esc(`${G.length} Geräte${B.length?` · ${p}/${B.length} programmiert`:""}`)}</span><span class="vpo-zd">${esc(vpoWann(g.knx.updated||g.updated||g.knx.created))}</span>
+    return `<button type="button" class="vpo-z" data-act="kxAuf" data-g="${esc(g.id)}"><span class="vpo-zi">${icon("knx")}</span><span class="vpo-zn"><b>${esc(o.titel)}</b><small>${esc(LL.map(l=>l.bereich+"."+l.linie).join(", "))}</small></span><span class="vpo-zk">${esc(kxLinienKurz(LL))}</span>
+      <span class="vpo-zz"><b>${G.length} Geräte</b>${B.length?`<small>${p} von ${B.length} programmiert</small>`:""}</span><span class="vpo-zd">${esc(vpoWann(g.knx.updated||g.updated||g.knx.created))}</span>
       <span class="vpo-zs">${def?pill("bad",`${def} defekt`):t==="bad"?pill("bad","Topologie prüfen"):t==="wip"?pill("wip","Topologie offen"):B.length&&p===B.length?pill("ok","programmiert"):""}</span></button>`; };
   const neu=`<div class="vpo-neu-r"><button type="button" class="vpo-nk" data-act="kxNeu"><span class="vpo-nki">${icon("add")}</span><b>Neues KNX-Projekt</b><small>Kunde wählen – Räume und Bauteile kommen aus der Gebäudetechnik</small></button>
     <button type="button" class="vpo-nk" data-act="kxoSeite" data-v="katalog"><span class="vpo-nki">${icon("kxkKat")}</span><b>Gerätekatalog</b><small>${typeof kxkAlle==="function"?kxkAlle().length:0} KNX-Geräte mit Daten aus dem Datenblatt – Hutschiene und extern</small></button>
@@ -240,7 +241,7 @@ function kxGebView(g){ const W=kxgBaum(g); if(!W.kinder.length) return kxRaeumeV
   if(n.k!==KXG.sel&&!nav.raum) KXG.sel=n.k;
   pfad.slice(0,-1).forEach(p=>KXG.zu.delete(p.k));   /* Weg zum gewählten Knoten immer aufgeklappt */
   const baum=`<nav class="kxg-baum" role="tree" aria-label="Gebäude">${kxgKnoten(W,0,n.k)}</nav>`;
-  const B=n.D.filter(d=>kxTyp(d.typ).bus), L=[...new Set(n.D.map(d=>{ const l=kxLinieVonRaum(g,d.raumId); return l?l.bereich+"."+l.linie:""; }).filter(Boolean))];
+  const B=n.D.filter(d=>kxTyp(d.typ).bus), L=kxLinienKurz(kxLinienSort(g).filter(l=>n.D.some(d=>(l.raeume||[]).includes(d.raumId)))).split(", ").filter(x=>x!=="keine Linie");
   const kopf=`<div class="kxg-kopf"><div class="kxg-pfad">${pfad.map((p,i)=>i<pfad.length-1?`<button type="button" data-act="kxgSel" data-v="${esc(p.k)}">${esc(p.t)}</button><span>›</span>`:`<b>${esc(p.t)}</b>`).join("")}</div>
     <div class="kxg-zahlen"><span><b>${n.D.length}</b>Geräte</span><span><b>${B.length}</b>Busgeräte</span><span><b>${B.filter(d=>kxPA(g,d)).length}</b>mit Adresse</span><span><b>${n.D.filter(d=>d.prog).length}</b>programmiert</span><span><b>${n.D.filter(kxFertig).length}</b>fertig</span>${L.length?`<span class="breit"><b>${esc(L.join(", "))}</b>Linie${L.length>1?"n":""}</span>`:""}</div></div>`;
   let rechts;
@@ -354,7 +355,7 @@ function kxTestEfh(){ const M=x=>"MDT:"+x, L="1.1";
         ["Küche",L,[["tast",M("BE-TA55P4.02")],["rtr",M("SCN-RTR55S.01")]]],["Gäste-WC",L,[["bew",M("SCN-BWM55.02")]]],["Arbeiten",L,[["tast",M("BE-TA55P4.02")],["rtr",M("SCN-RTR55S.01")]]],["Terrasse",L,[["kat:Wetterstation",M("SCN-WS3HW.01")]]]]},
       {k:"OG",name:"Obergeschoss",ebene:1,raeume:[["Flur OG",L,[["praes",M("SCN-P360D3.03")],["tast",M("BE-TA55P2.02")]]],["Schlafen",L,[["tast",M("BE-TA55P6.02")],["rtr",M("SCN-RTR55S.01")]]],["Kind 1",L,[["tast",M("BE-TA55P4.02")],["rtr",M("SCN-RTR55S.01")]]],
         ["Kind 2",L,[["tast",M("BE-TA55P4.02")],["rtr",M("SCN-RTR55S.01")]]],["Bad",L,[["tast",M("BE-TA55P4.02")],["rtr",M("SCN-RTR55S.01")],["praes",M("SCN-P360D3.03")]]],["Ankleide",L,[["bew",M("SCN-BWM55.02")]]]]}]}); }
-function kxTestDlg(){ const da=k=>{ const x=DB.kunden&&DB.kunden.get(k); return !!(x&&!x.deleted); };
+function kxTestDlg(){ const da=k=>kxProjekte().some(g=>g.ortId==="k:"+k);
   dialog("Testprojekte",`<p class="meta" style="margin:0 4px 10px">Nur für Entwickler. Ist ein Projekt schon da, wird es neu aufgebaut (das Bürogebäude nur zurückgesetzt).</p><div class="kxt-wahl kxt-test">${KX_TESTS.map(t=>`<button type="button" class="kxt-w" data-act="kxTestW" data-v="${t.k}"><b>${esc(t.t)}${da(t.kid)?" – neu aufbauen":""}</b><small>${esc(t.s)}</small></button>`).join("")}</div>`,
     `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Schließen</button>`,{breit:true}); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="kxTestW"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); closeOverlays();
