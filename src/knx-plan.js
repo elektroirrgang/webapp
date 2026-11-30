@@ -49,7 +49,7 @@ function kxTopoView(g){ const L=kxLinienSort(g), O=kxOhneLinie(g), T=kxTypen().f
   const B=new Map(); L.forEach(l=>{ if(!B.has(l.bereich)) B.set(l.bereich,[]); B.get(l.bereich).push(l); });
   const karte=l=>{ const x=kxTopoLinie(g,l), R=(l.raeume||[]).map(rid=>{ const n=kxRaumTitel(g,rid), z=typeof gvNr==="function"?gvNr(n):null; return z&&z.nr?z.nr:n; }), adr=x.nmax?`${l.bereich}.${l.linie}.${x.nmin} – ${l.bereich}.${l.linie}.${x.nmax}`:"noch keine vergeben";
     const tnTon=x.tn>KX_MAX_TN?"bad":x.tn>KX_MAX_TN*.8?"wip":"ok", maTon=!x.nt||x.unb.size?"":x.ma>x.nt?"bad":x.ma>x.nt*.8?"wip":"ok";
-    return `<article class="kxt-l ${x.ton}"><header class="kxt-lk"><b>${esc(l.bereich+"."+l.linie)}</b><span>${R.length} ${R.length===1?"Raum":"Räume"}</span>
+    return `<article class="kxt-l ${x.ton}"><header class="kxt-lk"><i title="${x.ton==="bad"?"Fehler":x.ton==="wip"?"prüfen":x.ton==="ok"?"in Ordnung":"Strom unbekannt"}"></i><b>${esc(l.bereich+"."+l.linie)}</b><span>${R.length} ${R.length===1?"Raum":"Räume"}</span>
         <button type="button" class="kxt-bt" data-act="kxTopo" data-id="${esc(l.id)}">${icon("edit")}<span>Bearbeiten</span></button></header>
       <p class="kxt-r">${esc(R.length?R.join(", "):"Noch keine Räume – unter „Übersicht“ die Linie öffnen")}</p>
       <div class="kxt-zl"><span class="kxt-zi">${icon("kxTopo")}</span><span class="kxt-zt"><small>Linienkoppler · ${esc(l.bereich+"."+l.linie)}.0</small><b>${l.koppler?esc(l.koppler.name):"keiner"}</b></span></div>
@@ -98,12 +98,13 @@ const kxoIni=()=>String((typeof ME!=="undefined"&&ME.name)||"").split(/\s+/).map
 function kxoRail(innen){ const lg=c=>(document.querySelector(".logo."+c)||{}).src||"";
   return `<nav class="vpo-rail" aria-label="KNX-Planung"><div class="vpo-rkopf">${lg("l-hell")?`<img class="vpo-logo hell" src="${esc(lg("l-hell"))}" alt="Elektro Irrgang"><img class="vpo-logo dunkel" src="${esc(lg("l-dunkel")||lg("l-hell"))}" alt="">`:`<b>Elektro Irrgang</b>`}</div>${innen}
     <span class="vpo-rlue"></span><button type="button" class="vpo-ni" data-act="vpoZurApp"><span class="vpo-ind">${icon("vpoApp")}</span><span>Zur App</span></button></nav>`; }
-const kxoKopf=(t,s,li)=>`<header class="vpo-kopf vpo-pk"><div class="vpo-li">${li||""}</div><div class="vpo-mi"><b>${esc(t)}</b>${s?`<span> — ${esc(s)}</span>`:""}</div><div class="vpo-re">${nav.v==="pw"?`<label class="vpo-such">${icon("vpSuche")}<input id="kxoQ" type="search" placeholder="Projekte und Kunden suchen" value="${esc(PW_Q)}" autocomplete="off"></label>`:""}<span class="vpo-av">${esc(kxoIni())}</span></div></header>`;
+const kxoKopf=(t,s,li)=>`<header class="vpo-kopf vpo-pk"><div class="vpo-li">${li||""}</div><div class="vpo-mi"><b>${esc(t)}</b>${s?`<span> — ${esc(s)}</span>`:""}</div><div class="vpo-re">${nav.v==="pw"&&nav.s!=="katalog"?`<label class="vpo-such">${icon("vpSuche")}<input id="kxoQ" type="search" placeholder="Projekte und Kunden suchen" value="${esc(PW_Q)}" autocomplete="off"></label>`:""}<span class="vpo-av">${esc(kxoIni())}</span></div></header>`;
 const kxoHuelle=(rail,kopf,inhalt,cls)=>`<div class="pw pw-bereich vpo pw-prog vpo-prog kxo">${rail}<div class="vpo-rechts">${kopf}<div class="vpo-seite" id="kxoSeite" role="main">${inhalt}</div></div></div>`;
 /* Start: alle KNX-Projekte */
-function kxoView(){ document.title="KNX-Planung · Elektro Irrgang"; const P=kxProjekte();
+function kxoView(){ if(nav.s==="katalog"&&typeof kxoKatalog==="function") return kxoKatalog(); document.title="KNX-Planung · Elektro Irrgang"; const P=kxProjekte();
   const rail=kxoRail(`<button type="button" class="vpo-nb" data-act="kxNeu">${icon("add")}<span>Neues Projekt</span></button>
     <button type="button" class="vpo-ni" aria-current="page"><span class="vpo-ind">${icon("home")}</span><span>Projekte</span></button>
+    <button type="button" class="vpo-ni" data-act="kxoSeite" data-v="katalog"><span class="vpo-ind">${icon("kxkKat")}</span><span>Gerätekatalog</span></button>
     <button type="button" class="vpo-ni" data-act="kxTypen"><span class="vpo-ind">${icon("kxListe")}</span><span>Gerätearten</span></button>
     <button type="button" class="vpo-ni" data-act="knxEti"><span class="vpo-ind">${icon("tag")}</span><span>Etiketten</span></button>`);
   return kxoHuelle(rail,kxoKopf("KNX-Planung",`${P.length} ${P.length===1?"Projekt":"Projekte"}`),`<div id="kxoInhalt">${kxoInhalt(P)}</div>`); }
@@ -115,6 +116,7 @@ function kxoInhalt(P){ const q=String(PW_Q||"").trim(), F=P.map(g=>({g,o:ecOrt(g
       <span class="vpo-zz">${esc(`${G.length} Geräte${B.length?` · ${p}/${B.length} programmiert`:""}`)}</span><span class="vpo-zd">${esc(vpoWann(g.knx.updated||g.updated||g.knx.created))}</span>
       <span class="vpo-zs">${def?pill("bad",`${def} defekt`):t==="bad"?pill("bad","Topologie prüfen"):t==="wip"?pill("wip","Topologie offen"):B.length&&p===B.length?pill("ok","programmiert"):""}</span></button>`; };
   const neu=`<div class="vpo-neu-r"><button type="button" class="vpo-nk" data-act="kxNeu"><span class="vpo-nki">${icon("add")}</span><b>Neues KNX-Projekt</b><small>Kunde wählen – Räume und Bauteile kommen aus der Gebäudetechnik</small></button>
+    <button type="button" class="vpo-nk" data-act="kxoSeite" data-v="katalog"><span class="vpo-nki">${icon("kxkKat")}</span><b>Gerätekatalog</b><small>${typeof kxkAlle==="function"?kxkAlle().length:0} KNX-Geräte mit Daten aus dem Datenblatt – Hutschiene und extern</small></button>
     <button type="button" class="vpo-nk" data-act="kxTypen"><span class="vpo-nki">${icon("kxListe")}</span><b>Gerätearten und Ströme</b><small>Reihenfolge der Adressen im Raum und Busstrom laut Datenblatt</small></button>
     <button type="button" class="vpo-nk" data-act="knxEti"><span class="vpo-nki">${icon("tag")}</span><b>Etiketten für eine Linie</b><small>Adressbereich von Hand – für den Brother, 6 mm</small></button>
     ${typeof istEntwickler==="function"&&istEntwickler()?`<button type="button" class="vpo-nk" data-act="kxTest"><span class="vpo-nki">${icon("knx")}</span><b>${kxTestDa()?"Testprojekt zurücksetzen":"Testprojekt anlegen"}</b><small>Bürogebäude, Linien 5.1–5.3 und 6.1–6.3 · nur Entwickler</small></button>`:""}</div>`;
@@ -134,5 +136,6 @@ function kxoProjekt(g){ const t=kxTab(), o=ecOrt(g.ortId), f=kxFab(g), {title,su
   return kxoHuelle(rail,kxoKopf(title,nav.raum?sub:o.titel===title?"KNX-Projekt":sub,li),`<div class="kxo-in${t==="topo"?" breit":""}">${kxProjektView(g)}</div>`); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="kxo"]'); if(!b) return; const a=b.dataset.act; if(!/^kxo[A-Z]/.test(a)) return; e.stopPropagation(); e.preventDefault();
   if(a==="kxoAlle"){ go({v:"pw",k:"knx"}); return; }
+  if(a==="kxoSeite"){ nav.s=b.dataset.v||""; PW_Q=""; render(); const m=document.getElementById("kxoSeite"); if(m) m.scrollTop=0; return; }
   if(a==="kxoZur"){ nav.raum=null; render(); return; } },true);
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="kxoQ"){ PW_Q=e.target.value; const m=document.getElementById("kxoInhalt"); if(m) m.innerHTML=kxoInhalt(kxProjekte()); } });
