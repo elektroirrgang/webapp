@@ -35,9 +35,9 @@ function ipBefehle(p,darf){ const x=(act,t,i,o={})=>({act,t,i,...o}), w=(v,t,i,o
     Einfügen:darf?[["Symbole",gk.map(g=>x("ipSymGw",({strom:"Steckdosen",licht:"Licht",daten:"Daten",bus:"KNX",infra:"Außen",sonst:"Sonstiges"})[g]||PN_GW[g][0],gwIc[g]||"pnSym",{v:g,gross:1,dd:1,dot:PN_GW[g][1],an:PN.werk==="sym"&&pnSymDef(PN.sym)[2]===g}))],
       ["Bauteile",[w("wand","Wand","pnWand",{tip:"Ecken nacheinander klicken · Länge eintippen + Enter · Doppelklick beendet"}),w("tuer","Tür","ipTuer",{tip:"Auf eine Wand klicken"}),w("durch","Durchgang","ipDurch",{tip:"Öffnung ohne Tür – auf eine Wand klicken"}),w("fenster","Fenster","ipFenster",{tip:"Auf eine Wand klicken"})]],
       ["Zeichnen",[w("leitung","Leitung","pnLeitung",{tip:"Punkte nacheinander setzen, Doppelklick beendet"}),w("text","Text","pnText")]],
-      ["Raum",[w("raum","Raum","pnRaum",{tip:"In den Raum klicken – er wird aus den Wänden erkannt"}),x("ipAlleR","Alle Räume","ipAlleR",{gross:1,tip:"Alle geschlossenen Räume aus den Wänden anlegen"})]]]:[],
+      ["Raum",[w("raum","Raum","pnRaum",{tip:"In den Raum klicken – er wird aus den Wänden erkannt"}),x("ipAlleR","Alle Räume","ipAlleR",{gross:1,tip:"Alle Räume auf einmal erkennen – aus den gezeichneten Wänden oder dem Architektenplan, Namen aus dem Plan"})]]]:[],
     Plan:[["Maßstab",[...(darf?[x("pnMassStart","Maßstab festlegen","pnMass",{gross:1,tip:"Zwei Punkte einer bemaßten Strecke anklicken"})]:[])]],
-      ["Räume",[...(darf?[w("raum","Raum erkennen","pnRaum"),x("ipAlleR","Alle Räume","ipAlleR",{gross:1,tip:"Alle geschlossenen Räume aus den Wänden anlegen"}),x("pnTrenn","Trennlinie","pnLeitung",{gross:1,an:!!PN.trenn,tip:"Breite Öffnung abtrennen, damit Räume nicht ineinanderlaufen"})]:[])]],
+      ["Räume",[...(darf?[w("raum","Raum erkennen","pnRaum"),x("ipAlleR","Alle Räume","ipAlleR",{gross:1,tip:"Alle Räume auf einmal erkennen – aus den gezeichneten Wänden oder dem Architektenplan, Namen aus dem Plan"}),x("pnTrenn","Trennlinie","pnLeitung",{gross:1,an:!!PN.trenn,tip:"Breite Öffnung abtrennen, damit Räume nicht ineinanderlaufen"})]:[])]],
       ["Pläne",[...(darf?[x("ipNeu","Neuer Plan","add",{gross:1,tip:"Weiteres Geschoss oder Raumplan für diesen Kunden"})]:[]),x("pnMenue","Plan","doc",{gross:1,tip:"Bezeichnung, Seite des PDF, Originaldatei"})]],
       ["Verteiler",[x("ipVerteiler","Verteilerplan","ipVert",{gross:1,tip:"Verteilerplan dieses Gebäudes öffnen"})]]],
     Ansicht:[["Zoom",[x("pnFit","Ganzer Plan","pnFit",{gross:1,k:"0"})]],
@@ -307,7 +307,7 @@ function ipTipp(p,pt,ev){ if(!ipAn()) return false;
     const b=(PN.ob&&PN.ob[PN.werk])||IP_OEFF[PN.werk].b0, L=ipDpx(p,b), s=Math.max(L/2,Math.min(N.S.L-L/2,N.t));
     const o={typ:"oeff",wid:N.w.id,seg:N.i,s:+s.toFixed(2),b,art:PN.werk,h:IP_OEFF[PN.werk].h,...(PN.werk==="fenster"?{br:IP_OEFF.fenster.br}:{}),aussen:N.seite<0,gw:"wand"};
     pnEintrag(o); return true; }
-  if(PN.werk==="raum"&&ipWaende(p).length){ const poly=ipRaumWand(p,pt); if(poly){ PN.pts=null; pnRaumNeu(poly); } else toast("Hier ist kein geschlossener Raum – Wände schließen oder Ecken mit der Hand setzen"); return true; }
+  if(PN.werk==="raum"&&ipWaende(p).length&&!(PN.pts&&PN.pts.length)&&!pnRaumVon(p,pt)){ const poly=ipRaumWand(p,pt); if(poly){ PN.pts=null; pnRaumName(p,poly).then(nm=>pnRaumNeu(poly,nm)); } else toast("Hier ist kein geschlossener Raum – Wände schließen oder Ecken mit der Hand setzen"); return true; }
   return false; }
 function ipFertig(){ const p=pnVon(PN.id); if(!p) return; let P=(PN.pts||[]).filter((q,i,a)=>!i||Math.hypot(q[0]-a[i-1][0],q[1]-a[i-1][1])>.5);
   if(P.length>1) pnEintrag(PN.werk==="wand"?{typ:"wand",pts:P,d:PN.wd,gw:"wand"}:{typ:"leitung",pts:P,gw:PN.gw});
@@ -319,28 +319,17 @@ function ipMaske(p){ const k=Math.min(1600/Math.max(p.W,p.H),4), w=Math.round(p.
   ipWaende(p).forEach(e=>{ x.lineWidth=Math.max(2,ipDpx(p,ipDickeVon(e))*k); x.beginPath(); e.pts.forEach((q,i)=>i?x.lineTo(q[0]*k,q[1]*k):x.moveTo(q[0]*k,q[1]*k)); x.stroke(); });
   (p.trenn||[]).forEach(([a,b])=>{ x.lineWidth=2; x.beginPath(); x.moveTo(a[0]*k,a[1]*k); x.lineTo(b[0]*k,b[1]*k); x.stroke(); });
   const d=x.getImageData(0,0,w,h).data, ink=new Uint8Array(w*h); for(let i=0;i<w*h;i++) ink[i]=d[i*4]<128?1:0; return {ink,w,h,k}; }
-function ipFluten(M,sx,sy){ const {ink,w,h}=M, n=w*h, f=new Uint8Array(n), q=new Int32Array(n); let qa=0,qe=0,rand=false,fl=0; const i0=sy*w+sx; if(ink[i0]) return null; f[i0]=1; q[qe++]=i0;
-  while(qa<qe){ const i=q[qa++], x=i%w; fl++; if(x===0||x===w-1||i<w||i>=n-w) rand=true; const N=[x>0?i-1:-1,x<w-1?i+1:-1,i>=w?i-w:-1,i<n-w?i+w:-1]; for(const j of N) if(j>=0&&!f[j]&&!ink[j]){ f[j]=1; q[qe++]=j; } }
-  return rand?null:{f,fl}; }
-function ipKontur(raum,w,h,k){ const n=w*h; let start=-1; for(let i=0;i<n;i++) if(raum[i]){ start=i; break; } if(start<0) return null;
-  const pts=[], NB=[[-1,0],[-1,-1],[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1]], an=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&raum[y*w+x];
-  let cx=start%w, cy=(start/w)|0, dir=4; const x0=cx,y0=cy; let guard=0;
-  do{ pts.push([cx,cy]); let ok=false; for(let j=0;j<8;j++){ const d=(dir+6+j)%8, nx=cx+NB[d][0], ny=cy+NB[d][1]; if(an(nx,ny)){ cx=nx; cy=ny; dir=d; ok=true; break; } } if(!ok) break; } while((cx!==x0||cy!==y0)&&++guard<n);
-  if(pts.length<8) return null;
-  const dp=(P,eps)=>{ if(P.length<3) return P; let dm=0, ix=0; const [ax,ay]=P[0],[bx,by]=P[P.length-1], L=Math.hypot(bx-ax,by-ay)||1;
-    for(let i=1;i<P.length-1;i++){ const d=Math.abs((by-ay)*P[i][0]-(bx-ax)*P[i][1]+bx*ay-by*ax)/L; if(d>dm){ dm=d; ix=i; } }
-    return dm>eps?[...dp(P.slice(0,ix+1),eps).slice(0,-1),...dp(P.slice(ix),eps)]:[P[0],P[P.length-1]]; };
-  const mi=Math.floor(pts.length/2), poly=[...dp(pts.slice(0,mi+1),1.2).slice(0,-1),...dp([...pts.slice(mi),pts[0]],1.2).slice(0,-1)];
-  return poly.length<3?null:poly.map(([x,y])=>[+(x/k).toFixed(1),+(y/k).toFixed(1)]); }
-function ipRaumWand(p,pt){ const M=ipMaske(p), sx=Math.round(pt[0]*M.k), sy=Math.round(pt[1]*M.k); if(sx<0||sy<0||sx>=M.w||sy>=M.h) return null;
-  const F=ipFluten(M,sx,sy); return F?ipKontur(F.f,M.w,M.h,M.k):null; }
-function ipAlleRaeume(){ const p=pnVon(PN.id); if(!p||!pnDarf(p)) return; if(!ipWaende(p).length){ toast("Erst Wände zeichnen – Räume entstehen aus den Wänden"); return; }
-  const M=ipMaske(p), n=M.w*M.h, ges=new Uint8Array(n), m=ipMpp(p), minPx=m?(1/(m*m))*M.k*M.k:400; let neu=0, nr=(p.raeume||[]).length;
-  for(let i=0;i<n;i++){ if(M.ink[i]||ges[i]) continue; const F=ipFluten(M,i%M.w,(i/M.w)|0); if(!F){ /* außen: markieren */ const g=new Uint8Array(n); const q=[i]; g[i]=1; while(q.length){ const j=q.pop(), x=j%M.w; [x>0?j-1:-1,x<M.w-1?j+1:-1,j>=M.w?j-M.w:-1,j<n-M.w?j+M.w:-1].forEach(t=>{ if(t>=0&&!g[t]&&!M.ink[t]&&!ges[t]){ g[t]=1; ges[t]=1; q.push(t); } }); } ges[i]=1; continue; }
-    for(let j=0;j<n;j++) if(F.f[j]) ges[j]=1; if(F.fl<minPx) continue;
-    const poly=ipKontur(F.f,M.w,M.h,M.k); if(!poly) continue; const c=poly.reduce((a,q)=>[a[0]+q[0]/poly.length,a[1]+q[1]/poly.length],[0,0]);
-    if((p.raeume||[]).some(r=>pnIn(c,r.poly))) continue; p.raeume=[...(p.raeume||[]),{id:uid(),name:`Raum ${++nr}`,poly}]; neu++; }
-  if(neu){ saveRec("plaene",p); render(); toast(`${neu} Räume erkannt – anklicken und benennen`); } else toast("Keine neuen geschlossenen Räume gefunden"); }
+/* gezeichnete Wände als Maske im Format der PDF-Erkennung – dann gelten dieselben Regeln (Teilen nach Raumnamen, rechtwinklig) */
+function ipMaskeM(p){ const M=ipMaske(p), m=ipMpp(p); return {W:M.ink,ink:M.ink,w:M.w,h:M.h,s:M.k,exakt:true,pxm:m?M.k/m:M.k*20,TX:PN_TXT.get(p.dateiId+":"+(p.seite||1))||null}; }
+function ipRaumWand(p,pt){ return pnRaumFlut(ipMaskeM(p),pt,p); }
+function ipAlleRaeume(){ const p=pnVon(PN.id); if(!p||!pnDarf(p)) return;
+  if(!ipWaende(p).length){ if(!p.dateiId){ toast("Erst Wände zeichnen – Räume entstehen aus den Wänden"); return; } if(!pnMpp(p)){ toast("Erst den Maßstab festlegen – sonst weiß die App nicht, wie breit eine Tür ist"); return; } if(!PN.cv){ toast("Plan wird noch geladen …"); return; }
+    pnTexte(p).then(()=>ipAlleAus(p,pnWandMaske(p,PN.cv))); return; }
+  pnTexte(p).then(()=>ipAlleAus(p,ipMaskeM(p))); }
+function ipAlleAus(p,M){ if(!M) return; let neu=0, nr=(p.raeume||[]).length;
+  for(const {poly,name} of pnRaeumeAlle(M)){ const c=poly.reduce((a,q)=>[a[0]+q[0]/poly.length,a[1]+q[1]/poly.length],[0,0]); if((p.raeume||[]).some(r=>pnIn(c,r.poly))) continue;
+    p.raeume=[...(p.raeume||[]),{id:uid(),name:name||`Raum ${++nr}`,poly}]; neu++; }
+  if(neu){ saveRec("plaene",p); render(); toast(`${neu} ${neu===1?"Raum":"Räume"} erkannt – anklicken zum Prüfen und Benennen`); } else toast("Keine neuen geschlossenen Räume gefunden"); }
 
 /* ---- Wandansicht: die Wand von vorne, Steckdosen und Schalter mit Maß ---- */
 const IP_WSYM=["steckdose","steckdose2","arbeit","herd","schalter","wechsel","taster","knx","daten","tv","wandleuchte"];
