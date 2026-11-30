@@ -23,10 +23,12 @@ const kxkVon=id=>kxkAlle(true).find(x=>x.id===id);
 /* Busstrom in mA (aus mA oder aus W bei 30 V) */
 function kxkMa(e){ const b=e&&e.bus; if(!b) return null; if(b.ma!=null&&b.ma!=="") return +b.ma; if(b.w!=null) return b.w/KXK_U*1000; return null; }
 function kxkBusKurz(e){ const b=e&&e.bus; if(!b) return "–"; if(b.ma!=null&&b.ma!=="") return `${b.typ&&b.typ!=="max."?b.typ+" ":b.typ==="max."?"≤ ":""}${kxkZ(b.ma,1)} mA`; return `≈ ${kxkZ(kxkMa(e),1)} mA`; }
-function kxkBusLang(e){ const b=e&&e.bus; if(!b) return "In den Unterlagen des Herstellers, die ausgewertet wurden, steht keine Stromaufnahme am Bus – bitte aus dem Datenblatt eintragen (Bearbeiten).";
-  if(b.ma!=null&&b.ma!=="") return `${b.typ?b.typ+" ":""}${kxkZ(b.ma,2)} mA${b.hand?" (von Hand eingetragen)":""}`;
-  const w=+b.w, i=w/KXK_U, i21=w/21;
+function kxkWText(b){ const w=+b.w, i=w/KXK_U, i21=w/21;
   return `Leistungsaufnahme am Bus ${b.lt?"< ":""}${kxkZ(w,3)} W${b.reihe?" (größter Wert der Baureihe – das Datenblatt nennt mehrere)":b.sp?` (Spalte ${b.sp} der Tabelle im Datenblatt)`:""}. Umgerechnet mit ${KXK_U} V Busspannung: ${kxkZ(w,3)} W ÷ ${KXK_U} V = ${kxkZ(i,5)} A = ${kxkZ(i*1000,2)} mA. Bei 21 V am Leitungsende wären es ${kxkZ(w,3)} W ÷ 21 V = ${kxkZ(i21*1000,2)} mA.`; }
+function kxkBusLang(e){ const b=e&&e.bus; if(!b) return "In den Unterlagen des Herstellers, die ausgewertet wurden, steht keine Stromaufnahme am Bus – bitte aus dem Datenblatt eintragen (Bearbeiten).";
+  if(b.db) return `${kxkZ(b.ma,2)} mA laut Produktdatenbank des Herstellers (knxprod) – derselbe Wert, mit dem die ETS rechnet.${e.busDs&&e.busDs.w!=null?` Zum Vergleich das Datenblatt: ${kxkWText(e.busDs)}`:""}`;
+  if(b.ma!=null&&b.ma!=="") return `${b.typ?b.typ+" ":""}${kxkZ(b.ma,2)} mA${b.hand?" (von Hand eingetragen)":""}`;
+  return kxkWText(b); }
 /* ---- Ansicht ---- */
 const KXK={art:"reg",h:"",kat:"",mont:"",q:"",aus:false};
 const kxkChip=(act,v,t,an,n)=>`<button type="button" class="kxk-c" data-act="${act}" data-v="${esc(v)}" aria-pressed="${!!an}">${esc(t)}${n!=null?`<small>${n}</small>`:""}</button>`;
@@ -52,7 +54,7 @@ function kxkFilter(){ const A=kxkAlle(), T=A.filter(e=>e.art===KXK.art), H=[...n
     ${KXK.art==="ext"?`<div class="kxk-f"><span class="kxk-fl">Montage</span>${kxkChip("kxkM","","Alle",!KXK.mont)}${KXK_MONT.map(([v,t])=>kxkChip("kxkM",v,t,KXK.mont===v,z(e=>(e.mont||"")===v&&(!KXK.h||e.h===KXK.h)))).join("")}</div>`:""}
     <div class="kxk-f"><span class="kxk-fl">Geräteart</span>${kxkChip("kxkK","","Alle",!KXK.kat)}${K.map(k=>kxkChip("kxkK",k,k,KXK.kat===k,z(e=>e.kat===k&&(!KXK.h||e.h===KXK.h)))).join("")}</div>`; }
 function kxkInhalt(){ return `<div class="kxk"><div class="kxk-kopf">${kxkFilter()}</div><div id="kxkRes">${kxkListe()}</div>
-  <p class="meta kxk-fuss">Stammdaten aus den Datenblättern der Hersteller (MDT: mdt.de, Merten/Schneider: se.com) – Quelle steht bei jedem Gerät. Steht im Datenblatt die Leistung in W, rechnet die App mit ${KXK_U} V Busspannung in mA um. Eigene Geräte und Änderungen gelten für die ganze Firma.</p></div>`; }
+  <p class="meta kxk-fuss">Busstrom bei MDT aus der Produktdatenbank des Herstellers (knxprod) – derselbe Wert wie in der ETS; Merten/Schneider aus den Gebrauchsanleitungen (se.com). Steht nur eine Leistung in W im Datenblatt, rechnet die App mit ${KXK_U} V in mA um. Quelle steht bei jedem Gerät. Eigene Geräte und Änderungen gelten für die ganze Firma.</p></div>`; }
 /* in der App (Handy, iPad, PC ohne Programmfenster) */
 function kxkView(){ return `<div class="narrow kxk-app">${kxkInhalt()}</div>`; }
 /* im Programmfenster KNX-Planung */
@@ -75,7 +77,7 @@ function kxkDlg(id){ const e=kxkVon(id); if(!e) return; const M=(KXK_MONT.find(x
     <div class="kxk-dg">${z("Busstrom",esc(kxkBusKurz(e)),true)}${z("Kanäle / Eingänge",e.kan)}${z("Breite",e.te?esc(kxkZ(e.te,1))+" TE ("+esc(kxkZ(e.te*18,0))+" mm)"+(e.teq?"<small>Maß aus der Katalog-Grafik</small>":""):"")}${z("Schaltstrom je Kanal",esc(e.a||""))}
       ${z("Ausgangsstrom",e.nt?esc(e.nt)+" mA":"")}${z("Hilfsspannung",esc(e.hs||""))}${z("Zweite Bestellnummer",esc(e.nr2||""))}${z("Grafik im Verteilerplan",gk?"vorhanden":"")}</div>
     <p class="kxk-dt">${esc(kxkBusLang(e))}</p>
-    ${e.bus&&e.bus.z?`<p class="kxk-dt q">Im Datenblatt: „${esc(e.bus.z)}“</p>`:""}
+    ${(e.bus&&e.bus.z)||(e.busDs&&e.busDs.z)?`<p class="kxk-dt q">Im Datenblatt: „${esc((e.busDs&&e.busDs.z)||e.bus.z)}“</p>`:""}
     ${e.info?`<p class="kxk-dt">${esc(e.info)}</p>`:""}${e.notiz?`<p class="kxk-dt n">${esc(e.notiz)}</p>`:""}
     ${quelle?`<p class="kxk-dq">Quelle: ${quelle}</p>`:""}</div>`,
     `${e.stamm?`<button class="btn-text" data-act="kxkAus" data-id="${esc(e.id)}" style="color:var(--err)">Ausblenden</button>`:`<button class="btn-text" data-act="kxkWeg" data-id="${esc(e.id)}" style="color:var(--err)">Löschen</button>`}
@@ -108,7 +110,7 @@ function kxkEOk(){ kxkMerk(); const S=KXK_E; if(!S) return;
   const n=v=>{ const x=+String(v).replace(",",".").replace(/[^\d.]/g,""); return String(v).trim()!==""&&isFinite(x)?x:null; };
   if(!S.id&&kxkAlle(true).some(e=>e.h.toLowerCase()===h.toLowerCase()&&String(e.nr).toLowerCase()===nr.toLowerCase())){ toast("Das Gerät gibt es schon im Katalog"); return; }
   const d={h,nr,name:name||nr,art:S.art,kat:S.kat,mont:S.art==="ext"?S.mont:"",kan:n(S.kan),te:S.art==="reg"?n(S.te):null,a:S.a.trim(),nt:n(S.nt),hs:S.hs.trim(),sec:S.sec,info:S.info.trim(),notiz:S.notiz.trim(),q:S.q.trim()};
-  const ma=n(S.ma); d.bus=ma!=null?{ma,hand:!(S.bus&&+S.bus.ma===ma),...(S.bus&&+S.bus.ma===ma?{typ:S.bus.typ,z:S.bus.z}:{})}:(S.bus&&S.bus.w!=null&&!(S.bus.ma!=null&&S.bus.ma!=="")?S.bus:null);
+  const ma=n(S.ma); d.bus=ma!=null?(S.bus&&+S.bus.ma===ma?S.bus:{ma,hand:1}):(S.bus&&S.bus.w!=null&&!(S.bus.ma!=null&&S.bus.ma!=="")?S.bus:null);
   Object.keys(d).forEach(k=>{ if(d[k]===null||d[k]==="") delete d[k]; }); if(!d.sec) delete d.sec;
   if(S.stamm){ const st=(KXK_STAMM.find(x=>x.id===S.id)||{}), lz=v=>v==null||v===""||v===false?"":JSON.stringify(v);   /* nur die Abweichungen vom Datenblatt speichern */
     ["h","nr","name","art","kat","mont","kan","te","a","nt","hs","sec","info","notiz","q","bus"].forEach(k=>{ if(lz(d[k])===lz(st[k])) delete d[k]; else if(d[k]==null) d[k]=""; }); }
