@@ -28,6 +28,8 @@ function ipBefehle(p,darf){ const x=(act,t,i,o={})=>({act,t,i,...o}), w=(v,t,i,o
   const off=pnOffen(p.id).length, gk=Object.keys(PN_GW).filter(g=>pnSymFuer(p).some(s=>s[2]===g));
   const gwIc={strom:"pnSym",licht:"vpwHell",daten:"pnLeitung",bus:"vpAkt",sonst:"plan",infra:"plan"};
   return {
+    Datei:[x("ipDrucken","Drucken / PDF","druck",{k:"Strg+P"}),{sep:1},...(darf?[x("ipNeu","Neuer Plan","add")]:[]),x("pnMenue","Plan: Bezeichnung, Seite, Datei","doc"),...(darf?[x("pnMassStart","Maßstab festlegen","pnMass")]:[]),...(p.dateiId?[x("dateiOeffnen","Original-PDF öffnen","pdf",{id:p.dateiId})]:[]),x("ipVerteiler","Verteilerplan öffnen","ipVert"),
+      {sep:1},x("ipHilfe","Tastenkürzel","vpwTasten",{k:"F1"}),x("pwZur",PW_PROG?"Zur Übersicht":"Schließen","back"),...(PW_PROG?[x("pwFensterZu","Programm beenden","close")]:[])],
     Start:[["Werkzeuge",[w("hand","Auswählen","vpwAuswahl",{tip:"Wand, Symbol, Leitung oder Raum anklicken – rechts stehen die Eigenschaften. Doppelklick auf eine Wand öffnet die Wandansicht"}),...(darf?[w("stift","Skizze","pnStift"),w("text","Text","pnText")]:[])]],
       ...(darf?[["Bauteile",[w("wand","Wand","pnWand",{tip:"Ecken nacheinander klicken · Länge eintippen + Enter · Doppelklick beendet"}),w("tuer","Tür","ipTuer"),w("fenster","Fenster","ipFenster"),w("raum","Raum","pnRaum")]]]:[]),
       ["Darstellung",[x("pnAns","Fachplan","plan",{v:"fach",an:pnAnsicht(p)==="fach",gross:1,tip:"Alle Einträge mit Kennzeichen"}),x("pnAns","Baustelle","pnHand",{v:"bau",an:pnAnsicht(p)==="bau",gross:1,tip:"Raumnamen groß, Änderungen von der Baustelle markiert"})]],
@@ -40,18 +42,21 @@ function ipBefehle(p,darf){ const x=(act,t,i,o={})=>({act,t,i,...o}), w=(v,t,i,o
       ["Räume",[...(darf?[w("raum","Raum erkennen","pnRaum"),x("ipAlleR","Alle Räume","ipAlleR",{gross:1,tip:"Alle Räume auf einmal erkennen – aus den gezeichneten Wänden oder dem Architektenplan, Namen aus dem Plan"}),x("pnTrenn","Trennlinie","pnLeitung",{gross:1,an:!!PN.trenn,tip:"Breite Öffnung abtrennen, damit Räume nicht ineinanderlaufen"})]:[])]],
       ["Pläne",[...(darf?[x("ipNeu","Neuer Plan","add",{gross:1,tip:"Weiteres Geschoss oder Raumplan für diesen Kunden"})]:[]),x("pnMenue","Plan","doc",{gross:1,tip:"Bezeichnung, Seite des PDF, Originaldatei"})]],
       ["Verteiler",[x("ipVerteiler","Verteilerplan","ipVert",{gross:1,tip:"Verteilerplan dieses Gebäudes öffnen"})]]],
-    Ansicht:[["Zoom",[x("pnFit","Ganzer Plan","pnFit",{gross:1,k:"0"})]],
-      ["Einblenden",[x("ipPanel","Eigenschaften","vpPanel",{gross:1,an:IP.panel,k:"F4"}),x("ipZeigen","Einträge","pnHand",{gross:1,an:PN.zeigen!==false,tip:"Aus: nur der Plan, z. B. zum Vergleichen"}),...(p.dateiId?[x("ipBlass","PDF blass","ipBlass",{gross:1,an:ipBlassAn(p),tip:"Architekten-PDF blass im Hintergrund – zum Nachzeichnen der Wände"})]:[])]]]}; }
+    Ansicht:[["Zoom",[x("pnFit","Ganzer Plan","pnFit",{gross:1,k:"0"}),x("ipZoom100","Originalgröße","vpwOrig",{gross:1,k:"1",tip:"Plan in Papiergröße – 1 cm auf dem Bildschirm ist 1 cm auf dem Papier"}),x("pnZoom","Vergrößern","add",{v:"1.25",gross:1,k:"+"}),x("pnZoom","Verkleinern","ipMinus",{v:"0.8",gross:1,k:"−"})]],
+      ["Plan",[x("ipZeigen","Einträge","pnHand",{gross:1,an:PN.zeigen!==false,tip:"Aus: nur der Plan, z. B. zum Vergleichen"}),...(p.dateiId?[x("ipBlass","PDF blass","ipBlass",{gross:1,an:ipBlassAn(p),tip:"Architekten-PDF blass im Hintergrund – zum Nachzeichnen der Wände"})]:[])]],
+      ["Einblenden",[x("ipPanel","Eigenschaften","vpPanel",{gross:1,an:IP.panel,k:"F4",tip:"Seitenleiste rechts"}),...(darf?[x("ipPalTog","Werkzeuge","vpwStift",{gross:1,an:IP.palette!==false,tip:"Werkzeugleiste senkrecht am Plan"})]:[]),x("vpVoll","Vollbild","vpVoll",{gross:1,k:"F11"})]],
+      ["Einstellungen",[x("vpAnsMenu","Mausrad","vpwMaus",{v:"rad",gross:1,dd:1,tip:({auto:"Automatisch",zoom:"Rad zoomt",schieben:"Rad verschiebt"})[VP.rad||"auto"]}),x("vpAnsMenu","Darstellung",({light:"vpwHell",dark:"vpwDunkel",auto:"vpwAuto"})[vpThemaJetzt()]||"vpwAuto",{v:"thema",gross:1,dd:1,tip:({light:"Hell",dark:"Dunkel",auto:"Wie System"})[vpThemaJetzt()]}),x("ipBandMenue","Menüband",(VP_BAND.find(y=>y[0]===VP.band)||VP_BAND[0])[2],{gross:1,dd:1,tip:(VP_BAND.find(y=>y[0]===VP.band)||VP_BAND[0])[1]})]]],
+    Hilfe:[["Hilfe",[x("ipHilfe","Tastenkürzel","vpwTasten",{gross:1,k:"F1"})]]]}; }
 const ipBlassAn=p=>p.blass!=null?!!p.blass:ipWaende(p).length>0;
 
 /* ---- Werkzeugleiste links ---- */
-function ipPalette(p,darf){ if(!darf) return "";
+function ipPalette(p,darf){ if(!darf||IP.palette===false) return "";
   const b=(v,t,i)=>`<button type="button" class="vpp-b${PN.werk===v?" an":""}" data-act="pnWerk" data-v="${v}" title="${t}" aria-pressed="${PN.werk===v}">${icon(i)}</button>`;
   const sd=pnSymDef(PN.sym);
   return `<div class="vpp ip-pal" role="toolbar" aria-label="Werkzeuge">${b("hand","Auswählen","vpwAuswahl")}<span class="vpp-tr"></span>
     <button type="button" class="vpp-b${PN.werk==="sym"?" an":""}" data-act="ipSymMenue" title="Symbol: ${esc(sd[1])} – klicken zum Wählen">${pnSymSvg(sd[0],PN_GW[sd[2]][1],24)}</button>
     ${b("wand","Wand","pnWand")}${b("tuer","Tür","ipTuer")}${b("durch","Durchgang","ipDurch")}${b("fenster","Fenster","ipFenster")}${b("raum","Raum","pnRaum")}<span class="vpp-tr"></span>${b("leitung","Leitung","pnLeitung")}${b("stift","Skizze","pnStift")}${b("text","Text","pnText")}
-    <span class="vpp-tr"></span><button type="button" class="vpp-b" data-act="pnUndo" title="Rückgängig">${icon("undo")}</button></div>`; }
+    <span class="vpp-tr"></span><button type="button" class="vpp-b" data-act="ipUndo" title="Rückgängig" data-kurz="Strg+Z" ${IP_H.zurueck.length?"":"disabled"}>${icon("undo")}</button><button type="button" class="vpp-b" data-act="ipRedo" title="Wiederholen" data-kurz="Strg+Y" ${IP_H.vor.length?"":"disabled"}>${icon("vpwRedo")}</button></div>`; }
 function ipSymMenue(x,y,gw){ const p=pnVon(PN.id); if(!p) return; const S=pnSymFuer(p).filter(s=>!gw||s[2]===gw), L=[]; let g0=null;
   S.forEach(s=>{ if(g0&&g0!==s[2]) L.push("-"); g0=s[2]; L.push({t:s[1]+(s[3]?` · ${s[3]} cm`:""),svg:pnSymSvg(s[0],PN_GW[s[2]][1],20),an:PN.werk==="sym"&&PN.sym===s[0],fn:()=>{ PN.werk="sym"; PN.sym=s[0]; PN.h=s[3]; PN.sel=null; render(); }}); });
   kontextMenu(x,y,L); }
@@ -143,14 +148,19 @@ function ipSkDlg(eid){ const p=pnVon(PN.id), e=DB.planeintraege.get(eid); if(!p|
 function ipView(p){ const darf=pnDarf(p)&&ipAn(), K0=PW_KAT.find(x=>x[0]===pnKat(p))||[];
   if(!IP_INIT){ IP_INIT=true; IP.panel=!(typeof matchMedia==="function"&&matchMedia("(max-width:1100px)").matches); }
   if(!darf&&PN.werk!=="hand") PN.werk="hand";
-  if(!["Start","Einfügen","Plan","Ansicht"].includes(IP.tab)) IP.tab="Start"; if(IP.tab==="Einfügen"&&!darf) IP.tab="Start";
-  const BF=ipBefehle(p,darf), G=BF[IP.tab]||BF.Start;
+  if(!IP_REG.includes(IP.tab)||IP.tab==="Datei") IP.tab="Start"; if(IP.tab==="Einfügen"&&!darf) IP.tab="Start";
+  ipHStart(p); const BF=ipBefehle(p,darf), G=BF[IP.tab]||BF.Start; IP.BF=BF;
   const kopf=`<header class="vpo-kopf vpw-kopf"><div class="vpo-li"><button type="button" class="vpo-q" data-act="pwZur" title="Zurück">${icon("back")}</button>
-      ${darf?`<span class="vpw-tr"></span><button type="button" class="vpo-q" data-act="pnUndo" title="Rückgängig" data-kurz="Strg+Z">${icon("undo")}</button>`:""}</div>
+      <span class="vpw-tr"></span><button type="button" class="vpo-q" data-act="ipDrucken" title="Drucken oder als PDF speichern – in Originalgröße, Maßstab bleibt" data-kurz="Strg+P">${icon("druck")}</button>
+      ${darf?`<span class="vpw-tr"></span><button type="button" class="vpo-q" data-act="ipUndo" title="Rückgängig${IP_H.zurueck.length?` – ${IP_H.zurueck.length} Schritt${IP_H.zurueck.length===1?"":"e"}`:""}" data-kurz="Strg+Z" ${IP_H.zurueck.length?"":"disabled"}>${icon("undo")}</button><button type="button" class="vpo-q" data-act="ipRedo" title="Wiederholen" data-kurz="Strg+Y" ${IP_H.vor.length?"":"disabled"}>${icon("vpwRedo")}</button>`:""}</div>
     <div class="vpo-mi"><b>${esc(p.titel||"Plan")}</b><span> · ${esc(K0[1]==="Gebäudepläne"?"Installationsplan":K0[1]||"Plan")}${ecOrt(p.ortId).titel?` — ${esc(ecOrt(p.ortId).titel)}`:""}</span></div>
-    <div class="vpo-re">${typeof vpAvatar==="function"?vpAvatar():""}</div></header>`;
-  const reg=`<nav class="vpo-reg vpw-reg" role="tablist">${["Start",...(darf?["Einfügen"]:[]),"Plan","Ansicht"].map(r=>`<span class="vpo-rw"><button type="button" role="tab" class="${r===IP.tab?"an":""}" data-act="ipReg" data-v="${r}" aria-selected="${r===IP.tab}">${r}</button></span>`).join("")}<span class="vpo-rsp"></span></nav>`;
-  const band=typeof VP!=="undefined"&&VP.band==="kompakt"?`<div class="vpo-band vpw-band kompakt" role="toolbar">${vpBandKompakt(G)}<span class="vpo-rsp"></span></div>`:`<div class="vpo-band vpw-band" role="toolbar">${vpBand(G)}<span class="vpo-rsp"></span></div>`;
+    <div class="vpo-re"><label class="vpo-such vpw-such">${icon("vpSuche")}<input id="ipSuche" type="search" placeholder="Befehle und Pläne suchen" autocomplete="off" value="${esc(IP.such||"")}"><kbd>Strg K</kbd></label><div class="vpo-treffer" id="ipTreffer" hidden></div>${typeof vpAvatar==="function"?vpAvatar():""}</div></header>`;
+  const bandAn=VP.band!=="aus"||IP.bandAuf;
+  const reg=`<nav class="vpo-reg vpw-reg" role="tablist">${IP_REG.filter(r=>r!=="Einfügen"||darf).map(r=>`<span class="vpo-rw"><button type="button" role="tab" class="${r===IP.tab&&r!=="Datei"&&bandAn?"an":""}${r==="Datei"?" datei":""}" data-act="${r==="Datei"?"ipDatei":"ipReg"}" data-v="${r}" aria-selected="${r===IP.tab}">${r}</button></span>`).join("")}<span class="vpo-rsp"></span></nav>`;
+  const zuKn=`<button type="button" class="vpw-bz" data-act="ipBandTog" title="Menüband ausblenden" data-kurz="Strg+F1">${icon("vpwBand")}</button>`;
+  const band=VP.band==="kompakt"?`<div class="vpo-band vpw-band kompakt" role="toolbar">${vpBandKompakt(G)}<span class="vpo-rsp"></span>${zuKn}</div>`
+    :VP.band==="aus"?(IP.bandAuf?`<div class="vpw-schwebe"><div class="vpo-band vpw-band" role="toolbar">${vpBand(G)}<span class="vpo-rsp"></span><button type="button" class="vpw-bz" data-act="ipBandModus" data-v="${VP.bandVor||"voll"}" title="Menüband anheften">${icon("vpwPin")}</button></div></div>`:"")
+    :`<div class="vpo-band vpw-band" role="toolbar">${vpBand(G)}<span class="vpo-rsp"></span>${zuKn}</div>`;
   const P=pnAlle().filter(x=>x.ortId===p.ortId&&pnKat(x)===pnKat(p)).sort((a,b)=>(a.created||0)-(b.created||0)), i=P.findIndex(x=>x.id===p.id);
   const reiter=`<div class="vpa-reiter vpw-reiter"><button type="button" class="vpa-rp dreh" data-act="pnAuf" data-id="${esc((P[i-1]||{}).id||"")}" title="Vorheriger Plan" ${i>0?"":"disabled"}>${icon("chev")}</button>
     <nav class="vpa-tabs" id="vpTabs" aria-label="Pläne">${P.map((x,j)=>`<button type="button" data-act="pnAuf" data-id="${esc(x.id)}" ${x.id===p.id?'aria-current="true"':""}><b>${j+1}</b>${esc(x.titel||"Plan")}${x.eltern?`<small>Raumplan</small>`:""}</button>`).join("")}${darf?`<button type="button" class="vpw-plus" data-act="ipNeu" title="Neuer Plan">${icon("add")}</button>`:""}</nav>
@@ -163,7 +173,7 @@ function ipView(p){ const darf=pnDarf(p)&&ipAn(), K0=PW_KAT.find(x=>x[0]===pnKat
     ${PN.werk==="wand"&&darf?`<span class="ip-dk">${IP_DICKE.map(([v,t])=>`<button type="button" class="vpw-sb${Math.abs(PN.wd-v)<.001?" an":""}" data-act="ipWdW" data-v="${v}" title="Wanddicke ${t} cm">${t}</button>`).join("")}</span>`:""}
     ${IP_OEFF[PN.werk]&&darf?`<span class="ip-dk">${IP_OEFF[PN.werk].b.map(v=>`<button type="button" class="vpw-sb${Math.abs(((PN.ob||{})[PN.werk]||IP_OEFF[PN.werk].b0)-v)<.001?" an":""}" data-act="ipObW" data-v="${v}" title="Breite ${v*100} cm">${ipNum(v*100,1).replace(",0","")}</button>`).join("")}</span>`:""}
     ${zeichnen?`<button type="button" class="vpw-sb" data-act="pnPtsWeg">Verwerfen</button><button type="button" class="vpw-sb an" data-act="pnPtsOk">Fertig</button>`:""}
-    <span class="vpa-zr"><button type="button" class="vpa-zb" data-act="pnZoom" data-v="0.8" title="Verkleinern">−</button><button type="button" class="vpa-zb" data-act="pnFit" title="Ganzer Plan">${icon("pnFit")}</button><button type="button" class="vpa-zb" data-act="pnZoom" data-v="1.25" title="Vergrößern">+</button></span></div>`;
+    <span class="vpa-zr"><button type="button" class="vpa-zb" data-act="pnZoom" data-v="0.8" title="Verkleinern" data-kurz="−">−</button><input type="range" id="ipZr" min="0" max="600" step="1" value="200" aria-label="Zoom"><button type="button" class="vpa-zb" data-act="pnZoom" data-v="1.25" title="Vergrößern" data-kurz="+">+</button><button type="button" class="vpw-zp" data-act="ipZoomMenue" title="Zoom – Ganzer Plan, Originalgröße …" data-kurz="0"><span id="ipZoomP">100 %</span></button></span></div>`;
   const pane=IP.panel?`<aside class="vp-panel vpw-panel" id="vpPanel">${ipPanel(p,darf).replace(/data-act="vpPanelTog"/g,'data-act="ipPanel"')}</aside>`:"";
   const pz=IP.panel?"":`<button type="button" class="vpw-pz" data-act="ipPanel" title="Eigenschaften einblenden" data-kurz="F4">${icon("vpPanel")}</button>`;
   const mitte=`<div class="vp-mitte">${ipPalette(p,darf)}${pz}<div class="pn-buehne ip-buehne${pnAnsicht(p)==="bau"?" bau":""}${ipBlassAn(p)?" blass":""}" id="pnWrap" data-w="${esc(PN.werk)}"><div class="pn-laden">${PN.fehler?esc(PN.fehler):"Plan wird geladen …"}</div></div>${IP.wa?ipWa(p):""}</div>`;
@@ -174,7 +184,18 @@ let IP_INIT=false;
 /* ---- Klicks ---- */
 document.addEventListener("click",e=>{ if(nav.v!=="plan"&&!e.target.closest?.("#dlg")) return; const b=e.target.closest&&e.target.closest('[data-act^="ip"]'); if(!b) return; const a=b.dataset.act; if(!/^ip[A-Z]/.test(a)) return;
   e.stopPropagation(); e.preventDefault(); const p=pnVon(PN.id), id=b.dataset.id, v=b.dataset.v; if(!p) return; const r=b.getBoundingClientRect();
-  if(a==="ipReg"){ IP.tab=v; render(); return; }
+  if(a==="ipReg"){ if(VP.band==="aus") IP.bandAuf=!(IP.bandAuf&&IP.tab===v); IP.tab=v; render(); return; }
+  if(a==="ipDatei") return kontextMenu(r.left,r.bottom,(IP.BF||ipBefehle(p,pnDarf(p)&&ipAn())).Datei.map(it=>it.sep?"-":{t:it.t,ic:it.i,kurz:it.k||"",fn:()=>vpAktion(it)}));
+  if(a==="ipUndo") return ipRueckgaengig();
+  if(a==="ipRedo") return ipWiederholen();
+  if(a==="ipDrucken") return ipDrucken();
+  if(a==="ipHilfe") return ipHilfe();
+  if(a==="ipPalTog"){ IP.palette=IP.palette===false; ipMerk(); render(); return; }
+  if(a==="ipBandTog"){ ipBandSetz(VP.band==="aus"?(VP.bandVor||"voll"):"aus"); return; }
+  if(a==="ipBandModus"){ ipBandSetz(v||"voll"); return; }
+  if(a==="ipBandMenue") return kontextMenu(r.left,r.bottom,VP_BAND.map(([m,t,i])=>({t,ic:i,an:VP.band===m,kurz:m==="aus"?"Strg+F1":"",fn:()=>ipBandSetz(m)})));
+  if(a==="ipZoom100"){ ipZoomAuf(1); return; }
+  if(a==="ipZoomMenue") return kontextMenu(r.left,r.top-8-6*44,[{t:"Ganzer Plan",ic:"pnFit",kurz:"0",fn:()=>{ pnEinpassen(); pnTransform(); }},{t:"Originalgröße",ic:"vpwOrig",kurz:"1",fn:()=>ipZoomAuf(1)},"-",...[.5,1,2,4].map(z=>({t:`${Math.round(z*100)} % Papiergröße`,ic:"vpSuche",fn:()=>ipZoomAuf(z)}))]);
   if(a==="ipPanel"){ IP.panel=!IP.panel; render(); setTimeout(()=>{ pnEinpassen(); pnTransform(); },30); return; }
   if(a==="ipZeigen"){ PN.zeigen=PN.zeigen===false; PN.el?.classList.toggle("ohne",!PN.zeigen); render(); return; }
   if(a==="ipSymMenue") return ipSymMenue(r.right+8,r.top);
@@ -231,7 +252,6 @@ addEventListener("keydown",e=>{ if(nav.v!=="plan"||!ipAn()||e.target.closest?.("
       ipFertig(); return; } }
   if(e.key==="Escape"){ e.preventDefault(); e.stopImmediatePropagation(); if(PN.mass||PN.trenn){ PN.mass=null; PN.trenn=null; } else if(PN.pts){ PN.pts=null; IP.len=""; IP.cur=null; } else if(PN.werk!=="hand"){ PN.werk="hand"; } else if(IP.aend){ IP.aend=false; } else { PN.sel=null; PN.raumSel=null; } pnSvg(); render(); return; }
   if((e.key==="Delete"||e.key==="Backspace")&&PN.sel){ const x=DB.planeintraege.get(PN.sel); if(x&&pnDarfE(x)){ e.preventDefault(); x.deleted=true; saveRec("planeintraege",x); PN.sel=null; render(); toast("Eintrag gelöscht"); } return; }
-  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){ e.preventDefault(); document.querySelector('[data-act="pnUndo"]')?.click(); return; }
   if(e.key==="0"){ pnEinpassen(); pnTransform(); } },true);
 
 /* =====================================================================================================
@@ -414,3 +434,123 @@ document.addEventListener("input",e=>{ if(e.target&&e.target.id==="ipoQ"){ PW_Q=
 document.addEventListener("dblclick",ev=>{ if(nav.v!=="plan"||!ipAn()||PN.werk!=="hand") return; const t=ev.target.closest&&ev.target.closest("#pnWrap [data-e]"); if(!t) return; const p=pnVon(PN.id), x=DB.planeintraege.get(t.dataset.e); if(!p||!x) return;
   if(x.typ!=="wand"&&x.typ!=="oeff") return; ev.stopPropagation(); ev.preventDefault(); const w=x.typ==="wand"?x:DB.planeintraege.get(x.wid); if(!w) return; const N=ipWandNah(p,pnPunkt(ev),1e9);
   IP.wa={wid:w.id,seg:N&&N.w.id===w.id?N.i:(x.seg||0),seite:N&&N.w.id===w.id?N.seite:1}; IP.waSym=IP.waSym||"steckdose"; PN.sel=null; render(); },true);
+
+/* =====================================================================================================
+   Oberfläche wie im Verteilerplan (Max 30.11.2026): Drucken, Rückgängig/Wiederholen, Datei-Menü, Menüband voll/kompakt/aus,
+   Befehlssuche, Zoom mit Regler und Prozent, Rechtsklick-Menü, Mausrad, Hell/Dunkel, Tastenkürzel. Verteiler-Werkzeuge bleiben draußen.
+   ===================================================================================================== */
+Object.assign(IC,{vpwOrig:"M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16H5V5h14v14zM7 9h2v8h2V7H7v2zm6 0h2v8h2V7h-4v2z",ipMinus:"M5 11h14v2H5z"});
+const IP_REG=["Datei","Start","Einfügen","Plan","Ansicht","Hilfe"];
+(()=>{ try{ const o=JSON.parse(localStorage.getItem("irrgang_ip")||"{}"); if(o.palette===false) IP.palette=false; }catch(e){} })();
+function ipMerk(){ try{ localStorage.setItem("irrgang_ip",JSON.stringify({palette:IP.palette!==false})); }catch(e){} }
+function ipBandSetz(m){ if(m!=="aus") VP.bandVor=m; VP.band=m; IP.bandAuf=false; try{ typeof vpBandMerk==="function"&&vpBandMerk(); }catch(e){} render(); setTimeout(()=>{ pnEinpassen(); pnTransform(); },30); }
+
+/* ---- Verlauf: jeder Klick, der speichert, ist ein Schritt – Einträge (Symbole, Wände, Leitungen …) und der Plan selbst (Räume, Maßstab) ---- */
+const IP_H={zurueck:[],vor:[],snap:new Map(),schritt:null,sperre:false,ziel:""};
+function ipHStart(p){ if(IP_H.ziel!==p.id){ IP_H.ziel=p.id; IP_H.zurueck=[]; IP_H.vor=[]; IP_H.snap.clear(); }
+  if(!IP_H.snap.has("plaene|"+p.id)) IP_H.snap.set("plaene|"+p.id,JSON.stringify(p));
+  pnEintraege(p.id).forEach(e=>{ const k="planeintraege|"+e.id; if(!IP_H.snap.has(k)) IP_H.snap.set(k,JSON.stringify(e)); }); }
+{ const _alt3=saveRec; saveRec=function(kind,rec,isNew){
+    const mit=!!(typeof nav!=="undefined"&&nav.v==="plan"&&IP_H.ziel&&!IP_H.sperre&&rec&&(kind==="plaene"&&rec.id===IP_H.ziel||kind==="planeintraege"&&rec.planId===IP_H.ziel));
+    const k=mit?kind+"|"+rec.id:"", vor=mit&&IP_H.snap.has(k)?IP_H.snap.get(k):null;
+    const r=_alt3(kind,rec,isNew);
+    if(mit){ const nach=JSON.stringify(r||rec); if(nach!==vor){ IP_H.snap.set(k,nach);
+        if(!IP_H.schritt){ IP_H.schritt=[]; IP_H.zurueck.push(IP_H.schritt); if(IP_H.zurueck.length>150) IP_H.zurueck.shift(); setTimeout(()=>{ IP_H.schritt=null; },0); }
+        IP_H.schritt.push({kind,id:rec.id,vor,nach}); IP_H.vor=[]; } }
+    return r; }; }
+function ipHSetz(e,wert){ let neu; if(wert==null){ if(e.kind!=="planeintraege") return; neu={...JSON.parse(e.nach),deleted:true}; } else neu=JSON.parse(wert);
+  const cur=DB[e.kind]&&DB[e.kind].get(e.id); let rec=neu; if(cur){ Object.keys(cur).forEach(k=>{ if(!(k in neu)) delete cur[k]; }); Object.assign(cur,neu); rec=cur; }
+  const r=saveRec(e.kind,rec,false); IP_H.snap.set(e.kind+"|"+e.id,JSON.stringify(r||rec)); }
+function ipHFertig(){ PN.sel=null; PN.raumSel=null; PN.pts=null; if(typeof PN_WM!=="undefined") PN_WM.clear(); pnSvg(); render(); }
+function ipRueckgaengig(){ const st=IP_H.zurueck.pop(); if(!st){ toast("Nichts zum Rückgängigmachen"); return; } IP_H.schritt=null; IP_H.sperre=true; try{ [...st].reverse().forEach(e=>ipHSetz(e,e.vor)); } finally{ IP_H.sperre=false; } IP_H.vor.push(st); ipHFertig(); }
+function ipWiederholen(){ const st=IP_H.vor.pop(); if(!st){ toast("Nichts zum Wiederholen"); return; } IP_H.schritt=null; IP_H.sperre=true; try{ st.forEach(e=>ipHSetz(e,e.nach)); } finally{ IP_H.sperre=false; } IP_H.zurueck.push(st); ipHFertig(); }
+
+/* ---- Drucken: Plan in Originalgröße (der Maßstab bleibt), mit allen Einträgen, ohne Auswahl ---- */
+function ipDruckWeg(){ document.getElementById("ipDruck")?.remove(); document.getElementById("ipDruckSeite")?.remove(); document.body.classList.remove("vp-druckt"); }
+function ipDrucken(){ const p=pnVon(PN.id); if(!p) return; if(!PN.cv||PN.cvId!==p.id){ toast("Plan wird noch geladen …"); return; } ipDruckWeg(); if(typeof vpDruckWeg==="function") vpDruckWeg();
+  const s0=PN.sel, r0=PN.raumSel, w0=IP.cur; PN.sel=null; PN.raumSel=null; IP.cur=null; pnSvg(); const sv=PN.el&&PN.el.querySelector(".pn-svg"); let svg=sv?sv.outerHTML:""; PN.sel=s0; PN.raumSel=r0; IP.cur=w0; pnSvg();
+  svg=svg.replace(/<svg([^>]*?)\swidth="[^"]*"/,"<svg$1").replace(/<svg([^>]*?)\sheight="[^"]*"/,"<svg$1").replace(/^<svg/,'<svg class="ip-dsvg"');
+  const mm=v=>(v*25.4/72).toFixed(1), Wm=mm(p.W), Hm=mm(p.H), bild=PN.cv.toDataURL("image/png"), blass=ipBlassAn(p)&&ipWaende(p).length;
+  const box=document.createElement("div"); box.id="ipDruck"; box.innerHTML=`<div class="ip-dseite"><img src="${bild}" alt="" style="${blass?"opacity:.35;filter:grayscale(1)":""}">${svg}</div>`;
+  const st=document.createElement("style"); st.id="ipDruckSeite";
+  st.textContent=`@page{size:${Wm}mm ${Hm}mm;margin:0}@media print{html,body{width:${Wm}mm!important;height:auto!important;min-height:0!important;overflow:visible!important;background:#fff!important}body.vp-druckt>*:not(#ipDruck){display:none!important}body.vp-druckt #ipDruck{display:block!important}.ip-dseite{position:relative;width:${Wm}mm;height:${Hm}mm;overflow:hidden}.ip-dseite img,.ip-dseite .ip-dsvg{position:absolute;inset:0;width:100%;height:100%}}#ipDruck{display:none}`;
+  document.head.appendChild(st); document.body.appendChild(box); document.body.classList.add("vp-druckt");
+  const t0=document.title; document.title=`${p.titel||"Plan"} ${ecOrt(p.ortId).titel||""}`.trim();
+  setTimeout(()=>{ window.print(); setTimeout(()=>addEventListener("pointerdown",()=>{ ipDruckWeg(); document.title=t0; },{once:true,capture:true}),1500); },120); }
+
+/* ---- Tastenkürzel ---- */
+const IP_TASTEN=[["Werkzeuge",[["V","Auswählen"],["W","Wand"],["D","Tür"],["F","Fenster"],["R","Raum"],["L","Leitung"],["S","Skizze"],["T","Text"],["Esc","Abbrechen – Punkte, Werkzeug, Auswahl"]]],
+  ["Wände zeichnen",[["Klick","Nächste Ecke"],["Zahl + Enter","Länge in Metern, z. B. 4,25"],["Rücktaste","Letzte Ecke zurück"],["Doppelklick / Enter","Wand beenden"],["Rechtsklick","Wand beenden"],["Umschalt","Frei zeichnen ohne 45°-Fang"]]],
+  ["Plan und Ansicht",[["0","Ganzer Plan"],["1","Originalgröße (Papier)"],["+ / −","Vergrößern / verkleinern"],["Mausrad","Zoomen an der Mausposition"],["Ziehen","Plan verschieben"],["Doppelklick Wand","Wandansicht öffnen"],["F4","Eigenschaften ein/aus"],["F11","Vollbild"]]],
+  ["Bearbeiten",[["Strg+Z / Strg+Y","Rückgängig / wiederholen"],["Entf","Gewähltes löschen"],["Rechtsklick","Menü zur Stelle"]]],
+  ["Programm",[["Strg+K","Befehle und Pläne suchen"],["Strg+P","Drucken oder PDF"],["Strg+F1","Menüband ausblenden / wieder zeigen"],["F1","Diese Übersicht"]]]];
+function ipHilfe(){ dialog("Tastenkürzel",`<div class="vpw-tasten">${IP_TASTEN.map(([t,L])=>`<section><h3>${esc(t)}</h3>${L.map(([a,b])=>`<div><span>${vpKbd(a)}</span><span>${esc(b)}</span></div>`).join("")}</section>`).join("")}</div>`,
+  `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Schließen</button>`,{breit:true}); }
+
+/* ---- Zoom: Prozent bezogen auf die Papiergröße (100 % = Plan so groß wie gedruckt) ---- */
+const ipPapierZ=()=>96/72; /* CSS-Pixel je Planpunkt bei Originalgröße */
+function ipZoomAuf(z){ const w=document.getElementById("pnWrap"); if(!w) return; const b=w.getBoundingClientRect(); pnZoomUm(z*ipPapierZ()/PN.z,b.width/2,b.height/2); }
+function ipZoomAnz(){ if(nav.v!=="plan"||!ipAn()) return; const pz=Math.round(PN.z/ipPapierZ()*100), t=document.getElementById("ipZoomP"), r=document.getElementById("ipZr");
+  if(t) t.textContent=pz+" %"; if(r&&document.activeElement!==r) r.value=String(Math.round(Math.log2(Math.max(25,Math.min(1600,pz))/25)*100)); }
+{ const _pnT=pnTransform; pnTransform=function(){ _pnT(); ipZoomAnz(); }; }
+/* Regler logarithmisch: 25 % … 1600 % */
+document.addEventListener("input",e=>{ if(e.target&&e.target.id==="ipZr"){ ipZoomAuf(25*Math.pow(2,+e.target.value/100)/100); const t=document.getElementById("ipZoomP"); if(t) t.textContent=Math.round(PN.z/ipPapierZ()*100)+" %"; } });
+
+/* ---- Befehlssuche oben rechts (Strg+K) ---- */
+function ipBefehlListe(){ const p=pnVon(PN.id); if(!p) return []; const B=IP.BF||ipBefehle(p,pnDarf(p)&&ipAn()), L=[], add=it=>{ if(it&&!it.sep&&!it.aus&&it.act&&!L.some(x=>x.t===it.t&&x.act===it.act&&x.v===it.v)) L.push(it); };
+  B.Datei.forEach(add); IP_REG.slice(1).forEach(r=>(B[r]||[]).forEach(([,I])=>I.forEach(add)));
+  pnAlle().filter(x=>x.ortId===p.ortId&&pnKat(x)===pnKat(p)).forEach(x=>add({act:"pnAuf",t:`Plan: ${x.titel||"Plan"}`,i:"plan",id:x.id}));
+  (p.raeume||[]).forEach(r=>add({act:"ipRaumZeig",t:`Raum: ${r.name||"Raum"}`,i:"pnRaum",id:r.id})); return L; }
+function ipTreffer(){ const box=document.getElementById("ipTreffer"); if(!box) return; const q=String(IP.such||"").trim().toLowerCase(); if(!q){ box.innerHTML=""; box.hidden=true; return; }
+  const L=ipBefehlListe().filter(it=>String(it.t).toLowerCase().includes(q)).slice(0,9);
+  box.hidden=!L.length; box.innerHTML=L.map(it=>`<button type="button" ${vpAttr(it)}><span class="vpa-di">${icon(it.i||"doc")}</span><span class="vpa-dt">${esc(it.t)}</span></button>`).join(""); }
+document.addEventListener("input",e=>{ if(e.target&&e.target.id==="ipSuche"){ IP.such=e.target.value; ipTreffer(); } });
+document.addEventListener("keydown",e=>{ if(e.target&&e.target.id==="ipSuche"){ if(e.key==="Enter"){ const f=document.querySelector("#ipTreffer button"); if(f){ e.preventDefault(); IP.such=""; f.click(); } } if(e.key==="Escape"){ IP.such=""; e.target.value=""; ipTreffer(); e.target.blur(); e.stopPropagation(); } } },true);
+document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("#ipTreffer button"); if(t){ IP.such=""; setTimeout(()=>{ const i=document.getElementById("ipSuche"); if(i) i.value=""; ipTreffer(); },0); } },true);
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="ipRaumZeig"]'); if(!b||nav.v!=="plan") return; e.stopPropagation(); PN.raumSel=b.dataset.id; PN.sel=null; IP.panel=true; render(); },true);
+
+/* ---- Ausgeblendetes Menüband klappt nach einem Befehl oder einem Klick daneben wieder zu ---- */
+document.addEventListener("pointerdown",e=>{ if(nav.v!=="plan"||!ipAn()||VP.band!=="aus"||!IP.bandAuf) return; if(e.target.closest&&(e.target.closest(".vpw-schwebe")||e.target.closest(".vpw-reg")||e.target.closest("#menu")||e.target.closest("#dlg"))) return; IP.bandAuf=false; render(); },true);
+document.addEventListener("click",e=>{ if(nav.v!=="plan"||!ipAn()||VP.band!=="aus"||!IP.bandAuf) return; const b=e.target.closest&&e.target.closest(".vpw-schwebe [data-act]"); if(!b||b.dataset.act==="ipBandModus"||b.dataset.dd!=null) return; setTimeout(()=>{ IP.bandAuf=false; render(); },0); },true);
+
+/* ---- Rechtsklick: Menü zur Stelle. Beim Zeichnen beendet Rechtsklick die Wand/Leitung (wie in CAD) ---- */
+document.addEventListener("contextmenu",e=>{ if(nav.v!=="plan"||!ipAn()) return; const wrap=e.target.closest&&e.target.closest("#pnWrap"); if(!wrap) return; e.preventDefault();
+  const p=pnVon(PN.id); if(!p) return; const darf=pnDarf(p), pt=pnPunkt(e), x0=e.clientX, y0=e.clientY;
+  if((PN.werk==="wand"||PN.werk==="leitung")&&PN.pts&&PN.pts.length){ if(PN.pts.length>1) ipFertig(); else { PN.pts=null; pnSvg(); render(); } return; }
+  if(PN.werk==="raum"&&PN.pts&&PN.pts.length>2){ pnRaumNeu(PN.pts); return; }
+  if(PN.werk!=="hand"){ PN.werk="hand"; PN.pts=null; pnSvg(); render(); return; }
+  const t=e.target.closest("[data-e]"), x=t&&DB.planeintraege.get(t.dataset.e), r=!x&&pnRaumVon(p,pt), L=[];
+  const wahl=()=>{ if(x){ PN.sel=x.id; PN.raumSel=null; } else if(r){ PN.raumSel=r.id; PN.sel=null; } IP.panel=true; pnSvg(); render(); };
+  if(x){ const ok=darf&&pnDarfE(x);
+    L.push({t:"Eigenschaften",ic:"vpPanel",kurz:"F4",fn:wahl});
+    if(x.typ==="wand"){ const N=ipWandNah(p,pt,1e9); L.push({t:"Wandansicht öffnen",ic:"ipWandAns",fn:()=>{ IP.wa={wid:x.id,seg:N&&N.w.id===x.id?N.i:0,seite:N&&N.w.id===x.id?N.seite:1}; IP.waSym=IP.waSym||"steckdose"; PN.sel=null; render(); }});
+      if(ok){ L.push("-",...IP_DICKE.map(([v,tt])=>({t:`Dicke ${tt} cm`,ic:"pnWand",an:Math.abs(ipDickeVon(x)-v)<.001,fn:()=>{ x.d=v; saveRec("planeintraege",x); ipSymNeu(p,x.id); pnSvg(); render(); }})),"-",...["tuer","durch","fenster"].map(k=>({t:`${IP_OEFF[k].t} hier einsetzen`,ic:k==="tuer"?"ipTuer":k==="durch"?"ipDurch":"ipFenster",fn:()=>{ const w0=PN.werk; PN.werk=k; ipTipp(p,pt,e); PN.werk=w0; }}))); } }
+    else if(x.typ==="oeff"&&ok){ L.push("-",...Object.entries(IP_OEFF).map(([k,o])=>({t:o.t,ic:k==="tuer"?"ipTuer":k==="durch"?"ipDurch":"ipFenster",an:x.art===k,fn:()=>{ x.art=k; if(!o.b.some(q=>Math.abs(q-x.b)<.001)) x.b=o.b0; x.h=o.h; if(k==="fenster") x.br=x.br??o.br; saveRec("planeintraege",x); pnSvg(); render(); }})));
+      if(x.art==="tuer") L.push({t:"Anschlag tauschen",ic:"ipTuer",fn:()=>{ x.links=!x.links; saveRec("planeintraege",x); pnSvg(); }},{t:"Aufschlag tauschen",ic:"ipTuer",fn:()=>{ x.aussen=!x.aussen; saveRec("planeintraege",x); pnSvg(); }}); }
+    else if(x.typ==="sym"&&ok){ L.push({t:"Stromkreis wählen …",ic:"ipVert",fn:()=>ipSkDlg(x.id)});
+      if(x.wid&&DB.planeintraege.get(x.wid)) L.push({t:"In der Wandansicht",ic:"ipWandAns",fn:()=>{ IP.wa={wid:x.wid,seg:x.seg||0,seite:x.seite||1}; PN.sel=x.id; render(); }});
+      L.push("-",...PN_HOEHEN.map(([h,tt])=>({t:h==null?"ohne Höhe":`Höhe ${tt}`,ic:"vpcRaster",an:(x.h??null)===h,fn:()=>{ x.h=h; saveRec("planeintraege",x); pnSvg(); render(); }}))); }
+    if(ok) L.push("-",{t:"Löschen",ic:"vpwLoeschen",kurz:"Entf",fn:()=>{ x.deleted=true; saveRec("planeintraege",x); if(x.typ==="wand") live("planeintraege").filter(o=>o.typ==="oeff"&&o.wid===x.id).forEach(o=>{ o.deleted=true; saveRec("planeintraege",o); }); PN.sel=null; pnSvg(); render(); }}); }
+  else if(r){ L.push({t:`Raum „${r.name||"Raum"}“`,ic:"pnRaum",fn:wahl});
+    if(darf) L.push({t:"Symbol hier einsetzen …",ic:"pnSym",fn:()=>ipSymMenue(x0,y0)},"-",{t:"Raum löschen",ic:"vpwLoeschen",fn:()=>{ p.raeume=(p.raeume||[]).filter(q=>q.id!==r.id); PN.raumSel=null; saveRec("plaene",p); pnSvg(); render(); }}); }
+  else if(darf){ L.push({t:"Symbol hier einsetzen …",ic:"pnSym",fn:()=>ipSymMenue(x0,y0)},{t:"Raum hier erkennen",ic:"pnRaum",fn:()=>{ PN.werk="raum"; pnTipp(pt,e); setTimeout(()=>{ if(PN.werk==="raum"&&!(PN.pts&&PN.pts.length)){ PN.werk="hand"; render(); } },50); }},{t:"Wand zeichnen",ic:"pnWand",kurz:"W",fn:()=>{ PN.werk="wand"; render(); }},"-",{t:"Alle Räume erkennen",ic:"ipAlleR",fn:ipAlleRaeume}); }
+  L.push("-",{t:"Ganzer Plan",ic:"pnFit",kurz:"0",fn:()=>{ pnEinpassen(); pnTransform(); }},{t:"Originalgröße",ic:"vpwOrig",kurz:"1",fn:()=>ipZoomAuf(1)});
+  if(IP_H.zurueck.length||IP_H.vor.length) L.push("-",{t:"Rückgängig",ic:"undo",kurz:"Strg+Z",fn:ipRueckgaengig},{t:"Wiederholen",ic:"vpwRedo",kurz:"Strg+Y",fn:ipWiederholen});
+  while(L[0]==="-") L.shift(); kontextMenu(x0,y0,L); },true);
+
+/* ---- Tasten: Programm-Kürzel (vor den Zeichen-Tasten) ---- */
+addEventListener("keydown",e=>{ if(nav.v!=="plan"||!ipAn()) return; const strg=e.ctrlKey||e.metaKey, k=e.key;
+  if(strg&&(k==="k"||k==="K")){ e.preventDefault(); const i=document.getElementById("ipSuche"); if(i){ i.focus(); i.select(); } return; }
+  if(e.target.closest?.("input,textarea")) return; if(!($("#dlg").hidden&&$("#menu").hidden)) return;
+  if(strg&&(k==="p"||k==="P")){ e.preventDefault(); e.stopImmediatePropagation(); ipDrucken(); return; }
+  if(strg&&(k==="y"||k==="Y"||((k==="z"||k==="Z")&&e.shiftKey))){ e.preventDefault(); e.stopImmediatePropagation(); ipWiederholen(); return; }
+  if(strg&&(k==="z"||k==="Z")){ e.preventDefault(); e.stopImmediatePropagation(); ipRueckgaengig(); return; }
+  if(strg&&k==="F1"){ e.preventDefault(); ipBandSetz(VP.band==="aus"?(VP.bandVor||"voll"):"aus"); return; }
+  if(k==="F1"){ e.preventDefault(); ipHilfe(); return; }
+  if(k==="F11"){ e.preventDefault(); const el=document.documentElement; if(document.fullscreenElement) document.exitFullscreen?.(); else el.requestFullscreen?.(); return; }
+  if(strg||e.altKey) return; const p=pnVon(PN.id); if(!p) return;
+  const zeichnet=(PN.werk==="wand"||PN.werk==="leitung")&&PN.pts&&PN.pts.length; if(zeichnet) return; /* Zahlen sind dann Längen */
+  if(k==="+"||k==="="){ e.preventDefault(); pnZoomUm(1.25); return; } if(k==="-"){ e.preventDefault(); pnZoomUm(.8); return; }
+  if(k==="1"){ e.preventDefault(); ipZoomAuf(1); return; }
+  if(!pnDarf(p)) return; const W={v:"hand",w:"wand",d:"tuer",f:"fenster",r:"raum",l:"leitung",s:"stift",t:"text"}[k.toLowerCase()];
+  if(W&&!e.shiftKey){ e.preventDefault(); PN.werk=W; PN.pts=null; IP.wa=null; pnSvg(); render(); } },true);

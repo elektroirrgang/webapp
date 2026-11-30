@@ -472,7 +472,8 @@ function pnGesten(el){ const P=new Map(); let start=null, pinch=null, strich=nul
     if(strich&&start&&start.id===ev.pointerId){ const S=strich; strich=null; PN.pts=null; start=null; if(S.length>2) pnEintrag({typ:"skizze",pts:S.map(q=>[+q[0].toFixed(1),+q[1].toFixed(1)]),gw:PN.gw}); else pnSvg(); return; }
     if(start&&start.id===ev.pointerId&&!start.bewegt&&Date.now()-start.t<600) pnTipp(pnPunkt(ev),ev); start=null; };
   el.addEventListener("pointerup",ende); el.addEventListener("pointercancel",ev=>{ P.delete(ev.pointerId); pinch=null; start=null; strich=null; PN.pts=PN.werk==="stift"?null:PN.pts; });
-  el.addEventListener("wheel",ev=>{ ev.preventDefault(); const w=document.getElementById("pnWrap").getBoundingClientRect(); if(ev.ctrlKey||ev.metaKey||Math.abs(ev.deltaY)>=40||ev.deltaMode) pnZoomUm(Math.exp(-ev.deltaY*(ev.ctrlKey?.01:.0018)),ev.clientX-w.left,ev.clientY-w.top); else { PN.tx-=ev.deltaX; PN.ty-=ev.deltaY; pnTransform(); } },{passive:false});
+  el.addEventListener("wheel",ev=>{ ev.preventDefault(); const w=document.getElementById("pnWrap").getBoundingClientRect(), rad=typeof VP!=="undefined"&&VP.rad||"auto";
+    if(ev.ctrlKey||ev.metaKey||rad==="zoom"||(rad==="auto"&&(Math.abs(ev.deltaY)>=40||ev.deltaMode))) pnZoomUm(Math.exp(-ev.deltaY*(ev.ctrlKey?.01:.0018)),ev.clientX-w.left,ev.clientY-w.top); else { PN.tx-=ev.deltaX; PN.ty-=ev.deltaY; pnTransform(); } },{passive:false});
   el.addEventListener("dblclick",ev=>{ if(PN.werk==="hand"){ const w=document.getElementById("pnWrap").getBoundingClientRect(); pnZoomUm(1.8,ev.clientX-w.left,ev.clientY-w.top); } }); }
 
 /* Antippen je Werkzeug */
