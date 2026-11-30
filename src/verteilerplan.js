@@ -766,7 +766,7 @@ function vpDateiMenue(b){ const M=VP.M; if(!M) return; const D=vpBefehle(M,VP.S|
   kontextMenu(r.left,r.bottom,D.map(it=>it.sep?"-":{t:it.t,ic:it.i,kurz:it.k||"",fn:()=>vpAktion(it)})); }
 /* Konto oben rechts: Bild und Farbe wie in der App, Menü mit Konto, Einstellungen und Darstellung */
 const vpThemaJetzt=()=>{ let t=""; try{ t=localStorage.getItem(typeof TH_KEY!=="undefined"?TH_KEY:"evse_theme")||""; }catch(e){} return ["light","dark","auto"].includes(t)?t:(document.documentElement.dataset.theme||"auto"); };
-function vpAvatar(){ const n=(typeof ME!=="undefined"&&ME.name)||"", ini=String(n).split(/\s+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase()||"IR";
+function vpAvatar(){ if(typeof ME!=="undefined"&&ME&&typeof profilAnwenden==="function") profilAnwenden(); const n=(typeof ME!=="undefined"&&ME.name)||"", ini=String(n).split(/\s+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase()||"IR";
   const bild=typeof ME!=="undefined"&&ME.bild, f=!bild&&typeof persFarbe==="function"&&ME.mail?persFarbe(ME.mail):"", s=f&&typeof persSchrift==="function"?persSchrift(f):"";
   const sy=typeof SY!=="undefined"?SY.state:"";
   return `<button type="button" class="vpo-av vpw-av" data-act="vpKonto" data-sync="${esc(sy)}" title="${esc((n||"Konto")+(sy==="ok"?" · alles gespeichert und abgeglichen":sy==="läuft"?" · wird gespeichert …":sy==="offline"?" · offline – wird später abgeglichen":sy==="fehler"||sy==="anmelden"?" · Abgleich gestört":""))}" style="${bild?`background-image:url('${esc(bild)}');`:""}${f?`background-color:${f};`:""}${s?`color:${s};`:""}">${bild?"":esc(ini)}</button>`; }

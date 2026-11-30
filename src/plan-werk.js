@@ -87,7 +87,7 @@ function pwProgView(){ if(PW_PROG_K==="knx"&&typeof kxoView==="function") return
   const kn=nav.kunde?(kundeOf(nav.kunde)||{}).name||"":"", n=nav.kunde?(KD.find(x=>x.id===nav.kunde)||{}).n||0:alle;
   const kopf=`<header class="vpo-kopf"><div class="vpo-li"><button type="button" class="vpo-q" data-act="pwFensterZu" title="${esc(K[1])} beenden">${icon("close")}</button><span class="vpo-app">${icon(K[2])}</span><span class="vpo-gesp">Elektro Irrgang</span></div>
     <div class="vpo-mi"><b>${esc(K[1])}</b>${kn?`<span> — ${esc(kn)}</span>`:""}</div>
-    <div class="vpo-re"><label class="vpo-such">${icon("vpSuche")}<input id="pwQ" type="search" placeholder="${k==="vt"?"Verteiler und Kunden suchen":"Pläne und Kunden suchen"}" value="${esc(PW_Q)}" autocomplete="off"></label><span class="vpo-av" title="${esc((typeof ME!=="undefined"&&ME.name)||"")}">${esc(ini)}</span></div></header>`;
+    <div class="vpo-re"><label class="vpo-such">${icon("vpSuche")}<input id="pwQ" type="search" placeholder="${k==="vt"?"Verteiler und Kunden suchen":"Pläne und Kunden suchen"}" value="${esc(PW_Q)}" autocomplete="off"></label>${vpAvatar()}</div></header>`;
   const knopf=(act,v,t,i)=>`<button type="button" class="pwr-i" data-act="${act}" ${v!=null?`data-v="${esc(v)}"`:""}>${icon(i)}<span>${esc(t)}</span></button>`;
   const neu=k==="vt"?knopf("vpiNeu",null,"HagerCAD-PDF übernehmen","pdf"):k==="geb"?knopf("pwNeu","geb","Neuer Gebäudeplan","add"):knopf("pwNeu","infra","Neuer Infrastrukturplan","add");
   const leiste=`<aside class="pwr"><div class="pwr-t">Neu</div>${neu}

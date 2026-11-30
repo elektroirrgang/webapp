@@ -42,7 +42,7 @@ const kxSaKurz=z=>z.n?[`${z.n} Stellantrieb${z.n===1?"":"e"}`,z.ad&&`${z.ad} Ada
 function kxZustandText(d){ if(d.problem) return d.problem.art==="defekt"?"defekt":"Problem"; if(kxIstStell(d)&&!kxFertig(d)) return kxSaText(d); if(kxFertig(d)) return "fertig";
   const T=[]; if(d.prog) T.push(d.einb?"programmiert":"vorprogrammiert"); if(d.einb) T.push("eingebaut"); if(d.pruef) T.push("überprüft"); return T.join(" · ")||"offen"; }
 const kxTon=d=>d.problem?(d.problem.art==="defekt"?"bad":"wip"):kxFertig(d)?"ok":kxIstStell(d)&&d.sa==="adapter"?"wip":kxIstStell(d)&&d.sa==="ok"?"ok":"";
-const kxWer=()=>({at:Date.now(),von:(typeof ME!=="undefined"&&(ME.name||ME.mail))||""});
+const kxWer=()=>({at:Date.now(),von:(typeof ME!=="undefined"&&(ME.ruf||ME.name||ME.mail))||"",...(typeof ME!=="undefined"&&ME.mail?{mail:String(ME.mail).toLowerCase()}:{})});   /* Rufname (1.57.2) */
 const kxSpeichern=g=>{ g.knx.updated=Date.now(); ecGebSpeichern(g); };
 const kxGebAkt=()=>{ const g=nav.g&&vtGeb(nav.g); return g&&g.knx&&g.knx.an?(kxNorm(g),g):null; };
 const kxDatum=t=>t?new Date(t).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"}):"";
@@ -188,7 +188,7 @@ async function kxEtiketten(id){ const g=kxGebAkt(), l=g&&kxLinie(g,id); if(!l) r
   if(typeof knxAusgeben==="function") knxAusgeben([f],true); }
 /* Gerät */
 function kxGerDlg(id){ const g=kxGebAkt(), d=g&&g.knx.geraete.find(x=>x.id===id); if(!d) return; const t=kxTyp(d.typ), pa=kxPA(g,d), p=d.problem;
-  const sw=(k,txt)=>`<button type="button" data-act="kxSt" data-id="${esc(d.id)}" data-k="${k}" data-dlg="1" aria-pressed="${!!d[k]}">${txt}${d[k]?`<small>${esc(kxDatum(d[k].at))}${d[k].von?" · "+esc(d[k].von):""}</small>`:""}</button>`;
+  const sw=(k,txt)=>`<button type="button" data-act="kxSt" data-id="${esc(d.id)}" data-k="${k}" data-dlg="1" aria-pressed="${!!d[k]}">${txt}${d[k]?`<small>${esc(kxDatum(d[k].at))}${d[k].von?" · "+esc(d[k].mail&&typeof persVoll==="function"?persVoll(d[k].mail,d[k].von):d[k].von):""}</small>`:""}</button>`;
   dialog(`${pa?pa+" · ":""}${t.name}`,`<p class="meta" style="margin:0 0 10px">${esc(kxRaumTitel(g,d.raumId))}${d.zustand?` · ${esc(d.zustand)}`:""}</p>
     <div class="lbl">Status</div><div class="knx-seg kx-dst">${t.bus?sw("prog",d.einb?"programmiert":"vorprogrammiert"):""}${sw("einb","eingebaut")}${sw("pruef","überprüft")}</div>
     <div class="lbl" style="margin-top:12px">Funktioniert es?</div><div class="knx-seg kx-prob-wahl">${[["","in Ordnung"],["problem","Problem"],["defekt","defekt"]].map(([v,tx])=>`<button type="button" data-act="kxProbWahl" data-v="${v}" aria-pressed="${(p?p.art:"")===v}">${tx}</button>`).join("")}</div>
@@ -227,7 +227,7 @@ function kxTypenDlg(){ KX_TDLG=KX_TDLG||kxTypen().map(t=>({...t})); const L=KX_T
 const KX_PROG={rolle:"",g:"",sitz:null,helfer:{},timer:null,letzt:"",busy:false,fehler:"",lokal:{},join:{code:"",zone:""},ton:null,herz:0,autoT:null,fertigAuto:{}};
 const KX_DEV=(()=>{ try{ let d=localStorage.getItem("kx-geraet"); if(!d){ d=Math.random().toString(36).slice(2,10); localStorage.setItem("kx-geraet",d); } return d; }catch(e){ return "g"+Math.random().toString(36).slice(2,8); } })();
 const kxGeraetName=()=>{ const u=navigator.userAgent; return /iPhone/.test(u)?"iPhone":/iPad/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)?"iPad":/Android/.test(u)?"Android":"PC"; };
-const kxIch=()=>(typeof ME!=="undefined"&&(ME.name||ME.mail))||"Ich";
+const kxIch=()=>(typeof ME!=="undefined"&&(ME.ruf||ME.name||ME.mail))||"Ich";
 const kxKurz=n=>String(n||"?").split(/[\s.]+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join("");
 const kxLName=l=>l?`Linie ${l.bereich}.${l.linie}`:"Alle Linien";
 async function kxSitzOrdner(){ if(typeof SYNC_ON==="undefined"||!SYNC_ON||typeof ME==="undefined"||!ME.signedIn) throw new Error("ohne Anmeldung");
