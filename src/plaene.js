@@ -187,12 +187,16 @@ function pnLauf(W,w,h){ const n=w*h, H=new Uint16Array(n), V=new Uint16Array(n);
 /* Lücken zwischen Wandenden füllen. Waagerecht: beide Seiten sind Enden einer waagerechten Wand (senkrecht nur wanddick) → bis 4,5 m (Fenster, Fenstertüren, Durchgänge);
    nur eine Seite ist ein Wandende und die andere eine Wandfläche → bis 1,4 m (Tür neben der Ecke). Quer durch einen Raum (zwei senkrechte Wände) wird nie gefüllt. */
 function pnOeffnungenZu(W,w,h,pxm){ const {H,V}=pnLauf(W,w,h), T=Math.round(.62*pxm), G2=Math.round(4.5*pxm), G1=Math.round(1.4*pxm), neu=[];
-  const dmin=Math.max(2,Math.round(.07*pxm)), lmin=Math.max(3,Math.round(.2*pxm)), ende=(dick,lang)=>dick>=dmin&&dick<=T&&lang>=lmin;
+  const dmin=Math.max(2,Math.round(.09*pxm)), lmin=Math.max(3,Math.round(.2*pxm));
+  /* Wandende: die Dicke wird nicht nur am letzten Pixel gemessen, sondern über die ersten 20 cm der Wand (Median), und auf dem ersten Meter muss sie im Median auch wanddick sein –
+     sonst gilt ein Türblatt mit angesetztem Bogenstrich als Wandende und wird quer durch den Flur verbunden (1.47.0) */
+  const dick=(D,i,st,len,max)=>{ const k=Math.min(len,max), a=new Array(k); for(let j=0;j<k;j++) a[j]=D[i+st*j]; a.sort((x,y)=>x-y); return a[k>>1]; }, l1=Math.round(pxm);
+  const ende=(D,L,i,st)=>{ const lang=L[i]; if(lang<lmin) return false; const d=dick(D,i,st,lang,lmin); return d>=dmin&&d<=T&&dick(D,i,st,lang,l1)>=dmin; };
   for(let y=0;y<h;y++){ let a1=-1; for(let x=0;x<w;x++){ const i=y*w+x; if(!W[i]) continue;
-      if(a1>=0&&x-a1-1>0){ const g=x-a1-1, l=y*w+a1, r=i, el=ende(V[l],H[l]), er=ende(V[r],H[r]); if((el&&er&&g<=G2)||((el||er)&&g<=G1)) neu.push([y*w+a1+1,1,g]); }
+      if(a1>=0&&x-a1-1>0){ const g=x-a1-1, l=y*w+a1, r=i, el=ende(V,H,l,-1), er=ende(V,H,r,1); if((el&&er&&g<=G2)||((el||er)&&g<=G1)) neu.push([y*w+a1+1,1,g]); }
       while(x+1<w&&W[y*w+x+1]) x++; a1=x; } }
   for(let x=0;x<w;x++){ let a1=-1; for(let y=0;y<h;y++){ const i=y*w+x; if(!W[i]) continue;
-      if(a1>=0&&y-a1-1>0){ const g=y-a1-1, o=a1*w+x, u=i, eo=ende(H[o],V[o]), eu=ende(H[u],V[u]); if((eo&&eu&&g<=G2)||((eo||eu)&&g<=G1)) neu.push([(a1+1)*w+x,w,g]); }
+      if(a1>=0&&y-a1-1>0){ const g=y-a1-1, o=a1*w+x, u=i, eo=ende(H,V,o,-w), eu=ende(H,V,u,w); if((eo&&eu&&g<=G2)||((eo||eu)&&g<=G1)) neu.push([(a1+1)*w+x,w,g]); }
       while(y+1<h&&W[(y+1)*w+x]) y++; a1=y; } }
   for(const [i0,st,g] of neu) for(let k=0;k<g;k++) W[i0+k*st]=2; /* 2 = geschlossene Öffnung */
   /* dünne Reste neben einer geschlossenen Öffnung (Fensterbank, Rahmenstrich) mit zumachen: Lücken bis 4 Pixel quer zur Öffnung */
@@ -242,8 +246,38 @@ function pnRaumFlut(M,pt,p){ const {W,w,h,s,pxm}=M, n=w*h; let sx=Math.round(pt[
   while(qa<qe){ const i=q[qa++], x=i%w; if(x===0||x===w-1||i<w||i>=n-w){ rand=true; break; } for(const j of [i-1,i+1,i-w,i+w]) if(!raum[j]&&!W[j]){ raum[j]=1; q[qe++]=j; } }
   if(rand||qe>n*.6) return pnRaumAus(p,W,w,h,s,pt);
   if(qe<.8*pxm*pxm) return null; /* unter 0,8 m² ist das kein Raum */
-  const T=pnTeilen(M,raum,q.subarray(0,qe)), mein=T.find(t=>t.raum[sy*w+sx])||T[0];
+  let px=q.subarray(0,qe), rm=raum; const ta=pnTaschen(M,raum,px); if(ta){ rm=ta.raum; px=ta.px; }
+  const T=pnTeilen(M,rm,px), mein=T.find(t=>t.raum[sy*w+sx])||T[0];
   return pnKonturPoly(mein.raum,w,h,s,Math.max(1.2,.03*pxm),!M.exakt); }
+/* Flächen der Maske einmal durchnummerieren (je Maske zwischengespeichert): Nummer, Größe, ob am Rand, Pixel je Fläche */
+function pnKomp(M){ if(M.lab) return M; const {W,w,h}=M, n=w*h, lab=new Int32Array(n), q=new Int32Array(n), gr=[0], rd=[0], ab=[0]; let nl=0, qe=0;
+  for(let i0=0;i0<n;i0++){ if(W[i0]||lab[i0]) continue; nl++; let qa=qe, rand=false; lab[i0]=nl; q[qe++]=i0;
+    while(qa<qe){ const i=q[qa++], x=i%w; if(x===0||x===w-1||i<w||i>=n-w) rand=true; if(x>0&&!W[i-1]&&!lab[i-1]){ lab[i-1]=nl; q[qe++]=i-1; } if(x<w-1&&!W[i+1]&&!lab[i+1]){ lab[i+1]=nl; q[qe++]=i+1; } if(i>=w&&!W[i-w]&&!lab[i-w]){ lab[i-w]=nl; q[qe++]=i-w; } if(i<n-w&&!W[i+w]&&!lab[i+w]){ lab[i+w]=nl; q[qe++]=i+w; } }
+    gr.push(qe-ab[nl-1]); rd.push(rand?1:0); ab.push(qe); }
+  M.lab=lab; M.kpx=q.subarray(0,qe); M.kab=ab; M.kgr=gr; M.krd=rd; M.kgen=new Int32Array(n); M.kdep=new Uint8Array(n); M.kg=0; return M; }
+/* Taschen (1.47.0): Treppe, Badewanne, WC, Küchenzeile, Möbel sind mit dünnen Strichen gezeichnet und schneiden sonst ein Stück aus dem Raum.
+   Eine Fläche ohne Raumnamen, die nur durch dünne Striche (bis 6 cm) vom Raum getrennt ist und an keinen anderen Raum grenzt, gehört zum Raum.
+   Nur bei PDFs mit Schrift – bei Fotos und Skizzen sind auch die Wände dünne Striche. */
+function pnTaschen(M,raum,px){ const TX=M.TX; if(!TX||!TX.length||M.exakt) return null; pnKomp(M);
+  const {W,w,h,pxm,lab,kpx,kab,kgr,krd,kgen,kdep}=M, n=w*h, r=lab[px[0]], D=3; if(!r) return null;
+  const nach=G=>{ const g=++M.kg, Q=[], aus=new Set(); for(const c of G) for(let k=kab[c-1];k<kab[c];k++){ const i=kpx[k]; kgen[i]=g; kdep[i]=0; Q.push(i); }
+    for(let qa=0;qa<Q.length;qa++){ const i=Q[qa], d=kdep[i], x=i%w; for(const j of [x>0?i-1:-1,x<w-1?i+1:-1,i>=w?i-w:-1,i<n-w?i+w:-1]){ if(j<0||kgen[j]===g) continue; kgen[j]=g;
+        if(W[j]){ if(d<D){ kdep[j]=d+1; Q.push(j); } } else if(!G.has(lab[j])) aus.add(lab[j]); } }
+    return aus; };
+  const L=TX.filter(t=>/[A-Za-zÄÖÜäöüß]{2,}/.test(t.t)&&!/m²|m2\b/.test(t.t)).map(t=>({gr:t.gr,i:Math.round(t.cy*M.s)*w+Math.round(t.cx*M.s)})).filter(t=>t.i>=0&&t.i<n);
+  const gR=Math.max(0,...L.filter(t=>lab[t.i]===r).map(t=>t.gr)), benannt=c=>L.some(t=>lab[t.i]===c&&t.gr>=gR*.75);
+  const ok=c=>c&&c!==r&&!krd[c]&&!benannt(c), dazu=new Set(), grenze=kgr[r]*.6;
+  for(const c0 of nach(new Set([r]))){ if(dazu.has(c0)||!ok(c0)) continue; const G=new Set([c0]); let S=nach(G), f=kgr[c0], gut=true;
+    for(let it=0;it<60;it++){ const neu=[...S].filter(c=>c!==r&&!G.has(c)); if(!neu.length) break; for(const c of neu){ if(!ok(c)){ gut=false; break; } G.add(c); f+=kgr[c]; } if(!gut||f>grenze){ gut=false; break; } S=nach(G); }
+    if(gut&&S.has(r)) G.forEach(c=>dazu.add(c)); }
+  if(!dazu.size) return null;
+  const neu=raum.slice(); let x0=w,x1=0,y0=h,y1=0; const mark=i=>{ neu[i]=1; const x=i%w, y=(i/w)|0; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; };
+  for(const i of px) mark(i); for(const c of dazu) for(let k=kab[c-1];k<kab[c];k++) mark(kpx[k]);
+  /* die dünnen Striche dazwischen mit zum Raum nehmen: Strichpixel mit Raum auf beiden Seiten (waagerecht oder senkrecht, je bis 3 Pixel) */
+  const fuell=[]; for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){ const i=y*w+x; if(neu[i]||!W[i]) continue; let a=0,b=0,c=0,d=0;
+    for(let k=1;k<=D;k++){ if(!a&&x-k>=0&&neu[i-k]) a=1; if(!b&&x+k<w&&neu[i+k]) b=1; if(!c&&y-k>=0&&neu[i-k*w]) c=1; if(!d&&y+k<h&&neu[i+k*w]) d=1; } if((a&&b)||(c&&d)) fuell.push(i); }
+  for(const i of fuell) neu[i]=1; const P=[]; for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++) if(neu[y*w+x]) P.push(y*w+x);
+  return {raum:neu,px:Int32Array.from(P),dazu}; }
 /* Raumnamen (größte Schrift ohne Zahlen/m²) in einer Fläche */
 function pnNamenIn(M,raum){ const {w,h,s,TX}=M; if(!TX) return [];
   const L=TX.filter(t=>/[A-Za-zÄÖÜäöüß]{2,}/.test(t.t)&&!/m²|m2\b/.test(t.t)).map(t=>({...t,px:Math.round(t.cx*s),py:Math.round(t.cy*s)})).filter(t=>t.px>=0&&t.py>=0&&t.px<w&&t.py<h&&raum[t.py*w+t.px]);
@@ -258,10 +292,10 @@ function pnTeilen(M,raum,px){ const {w,h,pxm,ink}=M, n=w*h, N=pnNamenIn(M,raum).
   wachsen(false); wachsen(true);
   return N.map((t,k)=>{ const r=new Uint8Array(n); let c=0; for(let i of px) if(lab[i]===k+1){ r[i]=1; c++; } return c>.8*pxm*pxm?{raum:r,name:t.t}:null; }).filter(Boolean); }
 /* Alle geschlossenen Räume der Maske (ab 1,5 m²), jeweils mit einem Punkt im Inneren */
-function pnRaeumeAlle(M){ const {W,w,h,s,pxm}=M, n=w*h, lab=new Int32Array(n), q=new Int32Array(n), aus=[]; let nl=0;
-  for(let i0=0;i0<n;i0++){ if(W[i0]||lab[i0]) continue; nl++; let qa=0,qe=0,rand=false; lab[i0]=nl; q[qe++]=i0;
-    while(qa<qe){ const i=q[qa++], x=i%w; if(x===0||x===w-1||i<w||i>=n-w) rand=true; if(x>0&&!W[i-1]&&!lab[i-1]){ lab[i-1]=nl; q[qe++]=i-1; } if(x<w-1&&!W[i+1]&&!lab[i+1]){ lab[i+1]=nl; q[qe++]=i+1; } if(i>=w&&!W[i-w]&&!lab[i-w]){ lab[i-w]=nl; q[qe++]=i-w; } if(i<n-w&&!W[i+w]&&!lab[i+w]){ lab[i+w]=nl; q[qe++]=i+w; } }
-    if(rand||qe<1.5*pxm*pxm||qe>n*.6) continue; const raum=new Uint8Array(n), px=q.slice(0,qe); for(let k=0;k<qe;k++) raum[q[k]]=1;
+function pnRaeumeAlle(M){ pnKomp(M); const {W,w,h,s,pxm,lab,kpx,kab,kgr,krd}=M, n=w*h, aus=[], weg=new Set();
+  const K=[]; for(let c=1;c<kgr.length;c++) if(!krd[c]&&kgr[c]>=1.5*pxm*pxm&&kgr[c]<=n*.6) K.push(c); K.sort((a,b)=>kgr[b]-kgr[a]);
+  for(const c of K){ if(weg.has(c)) continue; let raum=new Uint8Array(n), px=kpx.slice(kab[c-1],kab[c]); for(const i of px) raum[i]=1;
+    const ta=pnTaschen(M,raum,px); if(ta){ raum=ta.raum; px=ta.px; ta.dazu.forEach(x=>weg.add(x)); }
     for(const T of pnTeilen(M,raum,px)){ const poly=pnKonturPoly(T.raum,w,h,s,Math.max(1.2,.03*pxm),!M.exakt); if(poly) aus.push({poly,name:T.name}); } }
   return aus; }
 /* Raumname aus der PDF-Schrift: größte Schrift im Raum, keine Flächen-/Zahlenangabe */
@@ -354,7 +388,7 @@ function pnNeuDlg(o={}){ if(!o.kat&&nav.v==="pw") o.kat=nav.k==="infra"?"infra":
     <p class="meta" style="margin:12px 4px 0">PDF oder Foto: landet im Kundenordner unter „Pläne und Schaltpläne“. Oder ein leeres Blatt mit Raster zum Selberzeichnen:</p>
     <div class="lbl" style="margin:10px 4px 6px">Leeres Blatt</div>${seg("pnFmt",o.fmt,Object.entries(PN_FMT).filter(([k])=>k!=="a2q"||o.kat==="infra").map(([k,v])=>[k,v[0]]))}
     <div style="margin-top:8px">${seg("pnMst",o.mst,(o.kat==="infra"?["100","200","250","500"]:["20","50","100","200"]).map(v=>[v,"1:"+v]))}</div>`,
-    `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="pnNeuLeer">Leeres Blatt</button><button class="btn-text" data-act="pnNeuDatei">Datei wählen</button>`,{breit:true}); }
+    `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button>${typeof istEntwickler==="function"&&istEntwickler()&&o.kat!=="infra"&&!el?`<button class="btn-text" data-act="pnNeuTest">Testplan</button>`:""}<button class="btn-text" data-act="pnNeuLeer">Leeres Blatt</button><button class="btn-text" data-act="pnNeuDatei">Datei wählen</button>`,{breit:true}); }
 function pnNeuLeer(F){ const o=PN_NEU||{}, el=o.eltern&&pnVon(o.eltern.planId), ortId=el?el.ortId:(F.ecOrt||(F.ecKunde?"k:"+F.ecKunde:""));
   if(!ortId){ toast("Bitte einen Kunden wählen"); return; }
   const [,w,h]=PN_FMT[o.fmt]||PN_FMT.a3q, f=+o.mst||50, W=+(w*PN_MM).toFixed(1), H=+(h*PN_MM).toFixed(1);
@@ -362,6 +396,16 @@ function pnNeuLeer(F){ const o=PN_NEU||{}, el=o.eltern&&pnVon(o.eltern.planId), 
     mass:{a:[0,0],b:[100,0],m:+(100*f*.0254/72).toFixed(6),auto:"1:"+f},massGeprueft:true};
   if(el) p.eltern={planId:el.id,raumId:o.eltern.raumId};
   saveRec("plaene",p,true); closeOverlays(); PN.werk="wand"; pnOeffnen(p.id,el?{v:"plan",id:el.id}:null); PN.werk=p.kat==="infra"?"leitung":"wand"; render(); }
+/* Testpläne für den Entwickler (1.47.0): liegen frei erfunden im Ordner testplaene/ und werden beim Anlegen wie eine gewählte Datei behandelt */
+const PN_TESTPLAENE=[["01 EFH Erdgeschoss 1-50 (CAD schraffiert).pdf", "CAD, schraffierte Wände", "1:50", "Außenwand unten 13,00 m", ""], ["02 Wohnung OG 1-100 (Mietwohnung mit Möbeln).pdf", "graue Wände, Möbel, blaue Bemaßung", "1:100", "Außenwand unten 15,00 m", ""], ["03 Küche Draufsicht und Ansicht (Küchenstudio).pdf", "Küchenstudio, Draufsicht + Wandansicht", "1:40", "Wand unten 4,20 m", ""], ["04 Markt Verkaufsfläche 1-200 (Gewerbe).pdf", "Gewerbe, große Halle, Stützen, Regale", "1:200", "Außenwand unten 60,00 m", ""], ["05 Altbau offene Wohnküche 1-50 (schwierig).pdf", "Altbau, offene Durchgänge (Erkennung muss teils von Hand)", "1:50", "Außenwand unten 12,00 m", ""], ["06 Wohnung OG als Handyfoto (Scan, leicht schief).jpg", "Handyfoto eines Plans, leicht schief", "1:100", "Außenwand unten 15,00 m", ""], ["07 Bauantrag EFH farbig 1-100 (Raumstempel, Maßketten).pdf", "Bauantrag farbig: rote Wände, Raumfarben, Raumstempel mit Nummer und Umfang, Maßketten, gelbe Abbruchwand", "1:100", "Außenmaß unten 12,00 m", "Flächen im Plan exakt"], ["08 Wohnung nur Linien 1-50 (Wände ungefüllt).pdf", "Wände nur als Doppellinien ohne Füllung (alter CAD-Export)", "1:50", "Außenmaß unten 10,00 m", "Flächen im Plan exakt"], ["09 L-Haus mit Erker und Treppe 1-100.pdf", "L-förmiger Grundriss, Erker mit 45°-Wänden, Treppe im Flur, L-förmiger Raum (Arbeiten)", "1:100", "Außenmaß unten 12,00 m (gesamt)", "Flächen im Plan exakt"], ["10 Dachgeschoss mit Dachschrägen 1-50.pdf", "Dachgeschoss: schraffierte Wände, gestrichelte Dachschrägen-Linien quer durch alle Räume, Treppe", "1:50", "Außenmaß unten 11,00 m", "Flächen im Plan exakt"], ["11 Bürogebäude 1-100 (Raumnummern, Achsraster).pdf", "Büro: Raumstempel mit Raumnummern, Achsraster als Strichpunktlinien quer durch die Räume", "1:100", "Außenmaß 30,00 m", "Flächen im Plan exakt"], ["12 Keller mit Heizungsraum 1-50.pdf", "Keller: dicke Wände, Lichtschächte außen, Geräte im Heizungsraum, lange Treppe", "1:50", "Außenmaß unten 10,00 m", "Flächen im Plan exakt"], ["13 Wohnung mit Fliesenraster 1-50.pdf", "Fliesenraster in Bad und Küche, Sanitärobjekte, Küchenzeile, Möbel", "1:50", "Außenmaß unten 7,50 m", "Flächen im Plan exakt"], ["14 Handskizze auf Karopapier (Foto).jpg", "Handskizze auf Karopapier, Foto mit Vignette, 2° schief, Türen nur als Lücken", "ohne", "Wand oben 9,00 m", ""]];
+let PN_TEST_F=null;
+function pnTestDlg(){ dialog("Testplan wählen",`<p class="meta" style="margin:0 4px 10px">Frei erfundene Pläne in verschiedenen Zeichenstilen zum Ausprobieren der Raumerkennung. Der Plan wird beim gewählten Kunden angelegt.</p>
+  <div class="list">${PN_TESTPLAENE.map(([d,stil,ms,bek,hw],i)=>`<div class="li" role="button" tabindex="0" data-act="pnTestNeu" data-v="${i}"><span class="av">${icon(/\.jpg$/i.test(d)?"cam":"plan")}</span><span class="lt"><span class="h">${esc(d.replace(/\.[^.]+$/,""))}</span><span class="s">${esc([ms&&ms!=="ohne"?"M "+ms:"",stil,hw].filter(Boolean).join(" · "))}</span></span>${icon("chev")}</div>`).join("")}</div>`,
+  `<button class="btn-text" data-act="pnTestZurueck">Zurück</button><span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button>`,{breit:true}); }
+async function pnTestNeu(i){ const T=PN_TESTPLAENE[i], F=PN_TEST_F; if(!T||!F) return; toast("Testplan wird geladen …");
+  try{ const r=await fetch("/testplaene/"+encodeURIComponent(T[0]),{cache:"no-cache"}); if(!r.ok) throw new Error(r.status); const bl=await r.blob();
+    const f=new File([bl],T[0],{type:/\.jpg$/i.test(T[0])?"image/jpeg":"application/pdf"}); await pnNeuAnlegen(f,Object.assign({},F,{pnT:F.pnT||T[0].replace(/\.[^.]+$/,"")})); }
+  catch(e){ toast("Testplan nicht ladbar ("+(e.message||e)+")"); } }
 let pnDateiInput=null;
 function pnDateiWahl(fertig,accept){ if(!pnDateiInput){ pnDateiInput=document.createElement("input"); pnDateiInput.type="file"; pnDateiInput.hidden=true; document.body.appendChild(pnDateiInput); }
   pnDateiInput.accept=accept||"application/pdf,.pdf,image/*"; pnDateiInput.onchange=()=>{ const f=pnDateiInput.files[0]; pnDateiInput.value=""; if(f) fertig(f); }; pnDateiInput.click(); }
@@ -545,6 +589,9 @@ document.addEventListener("click",async e=>{ const b=e.target.closest&&e.target.
     case "pnFmt": case "pnMst": PN_NEU=Object.assign(PN_NEU||{},{[a==="pnFmt"?"fmt":"mst"]:b.dataset.v}); b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); if(typeof segInd==="function") segInd(); return;
     case "pnNeuLeer": { const F=formVals(); if(!(PN_NEU&&PN_NEU.eltern)&&!F.ecKunde){ toast("Bitte einen Kunden wählen"); return; } pnNeuLeer(F); return; }
     case "pnArt": PN_NEU=Object.assign(PN_NEU||{},{art:b.dataset.v}); b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); if(typeof segInd==="function") segInd(); return;
+    case "pnNeuTest": { const F=formVals(); if(!F.ecKunde){ toast("Bitte einen Kunden wählen"); return; } PN_TEST_F=F; pnTestDlg(); return; }
+    case "pnTestZurueck": pnNeuDlg(Object.assign({},PN_NEU||{},{kundeId:(PN_TEST_F||{}).ecKunde||""})); return;
+    case "pnTestNeu": pnTestNeu(+b.dataset.v); return;
     case "pnNeuDatei": { const F=formVals(); if(!(PN_NEU&&PN_NEU.eltern)&&!F.ecKunde){ toast("Bitte einen Kunden wählen"); return; } pnDateiWahl(f=>pnNeuAnlegen(f,F)); return; }
     case "pnAuf": pnOeffnen(id); return;
     case "pnAufZ": closeOverlays(); pnOeffnen(id,{v:"plan",id:PN.id}); return;
