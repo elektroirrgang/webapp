@@ -37,6 +37,7 @@ function ipBefehle(p,darf){ const x=(act,t,i,o={})=>({act,t,i,...o}), w=(v,t,i,o
     Einfügen:darf?[["Symbole",gk.map(g=>x("ipSymGw",({strom:"Steckdosen",licht:"Licht",daten:"Daten",bus:"KNX",infra:"Außen",sonst:"Sonstiges"})[g]||PN_GW[g][0],gwIc[g]||"pnSym",{v:g,gross:1,dd:1,dot:PN_GW[g][1],an:PN.werk==="sym"&&pnSymDef(PN.sym)[2]===g}))],
       ["Bauteile",[w("wand","Wand","pnWand",{tip:"Ecken nacheinander klicken · Länge eintippen + Enter · Doppelklick beendet"}),w("tuer","Tür","ipTuer",{tip:"Auf eine Wand klicken"}),w("durch","Durchgang","ipDurch",{tip:"Öffnung ohne Tür – auf eine Wand klicken"}),w("fenster","Fenster","ipFenster",{tip:"Auf eine Wand klicken"})]],
       ["Zeichnen",[w("leitung","Leitung","pnLeitung",{tip:"Punkte nacheinander setzen, Doppelklick beendet"}),w("text","Text","pnText")]],
+      ["Grundriss",[x("ipAusPdf","Aus dem PDF","plan",{gross:1,tip:"Wände, Türen und Fenster aus dem Architekten-PDF übernehmen – danach nur noch prüfen"})]],
       ["Raum",[w("raum","Raum","pnRaum",{tip:"In den Raum klicken – er wird aus den Wänden erkannt"}),x("ipAlleR","Alle Räume","ipAlleR",{gross:1,tip:"Alle Räume auf einmal erkennen – aus den gezeichneten Wänden oder dem Architektenplan, Namen aus dem Plan"})]]]:[],
     Plan:[["Maßstab",[...(darf?[x("pnMassStart","Maßstab festlegen","pnMass",{gross:1,tip:"Zwei Punkte einer bemaßten Strecke anklicken"})]:[])]],["Standard",[x("ipStd","Höhen und Abstände","ipWandAns",{gross:1,tip:"Firmenstandard: Höhe von Steckdosen, Schaltern und Kombinationen, Abstand zur Tür"})]],
       ["Räume",[...(darf?[w("raum","Raum erkennen","pnRaum"),x("ipAlleR","Alle Räume","ipAlleR",{gross:1,tip:"Alle Räume auf einmal erkennen – aus den gezeichneten Wänden oder dem Architektenplan, Namen aus dem Plan"}),x("pnTrenn","Trennlinie","pnLeitung",{gross:1,an:!!PN.trenn,tip:"Breite Öffnung abtrennen, damit Räume nicht ineinanderlaufen"})]:[])]],
@@ -211,6 +212,7 @@ document.addEventListener("click",e=>{ if(nav.v!=="plan"&&!e.target.closest?.("#
     if(typeof VP!=="undefined"&&id){ VP.sel=id; VP.panel=true; VP.zeigen=id; } go({v:"vplan",g:g.id,id:vId,b:2,zur:{v:"plan",id:p.id}}); return; }
   if(a==="ipSkWahl") return ipSkDlg(id);
   if(a==="ipAlleR") return ipAlleRaeume();
+  if(a==="ipAusPdf") return ipAusPdf();
   if(a==="ipStd") return ipStdDlg();
   if(a==="ipStdNorm"){ IP_STD_L.forEach(([k])=>{ const f=document.getElementById("f_ipStd_"+k); if(f) f.value=PN_STD0.h[k]; }); const f=document.getElementById("f_ipStd_tuer"); if(f) f.value=PN_STD0.tuer; return; }
   if(a==="ipStdOk"){ if(!ipStdDarf()) return; ipStdSpeichern(ipStdLesen()); closeOverlays(); render(); toast("Installationsstandard gespeichert – gilt für neue Symbole"); return; }
@@ -348,11 +350,36 @@ function ipMaske(p){ const k=Math.min(1600/Math.max(p.W,p.H),4), w=Math.round(p.
   const d=x.getImageData(0,0,w,h).data, ink=new Uint8Array(w*h); for(let i=0;i<w*h;i++) ink[i]=d[i*4]<128?1:0; return {ink,w,h,k}; }
 /* gezeichnete Wände als Maske im Format der PDF-Erkennung – dann gelten dieselben Regeln (Teilen nach Raumnamen, rechtwinklig) */
 function ipMaskeM(p){ const M=ipMaske(p), m=ipMpp(p); return {W:M.ink,ink:M.ink,w:M.w,h:M.h,s:M.k,exakt:true,pxm:m?M.k/m:M.k*20,TX:PN_TXT.get(p.dateiId+":"+(p.seite||1))||null}; }
-function ipRaumWand(p,pt){ return pnRaumFlut(ipMaskeM(p),pt,p); }
+/* Mischmaske (1.53.0): Plan-PDF + gezeichnete/übernommene Wände. Wo eine Wand fehlt, schließt der Strich im PDF den Raum; wo sie da ist, gilt ihre genaue Lage. */
+function ipMaskeHyb(p){ if(!p.dateiId||!PN.cv||!pnMpp(p)) return ipMaskeM(p); const M=pnWandMaske(p,PN.cv); if(!M) return ipMaskeM(p);
+  const cv=document.createElement("canvas"); cv.width=M.w; cv.height=M.h; const x=cv.getContext("2d",{willReadFrequently:true}), k=M.s; x.strokeStyle="#000"; x.lineJoin="miter"; x.lineCap="square"; x.miterLimit=6;
+  ipWaende(p).forEach(e=>{ x.lineWidth=Math.max(1,ipDpx(p,ipDickeVon(e))*k); x.beginPath(); e.pts.forEach((q,i)=>i?x.lineTo(q[0]*k,q[1]*k):x.moveTo(q[0]*k,q[1]*k)); x.stroke(); });
+  const d=x.getImageData(0,0,M.w,M.h).data, W=Uint8Array.from(M.W); for(let i=0;i<M.w*M.h;i++) if(d[i*4+3]>100) W[i]=1;
+  return Object.assign({},M,{W,lab:null,kpx:null}); }
+function ipRaumWand(p,pt){ return pnRaumFlut(p.dateiId&&PN.cv?ipMaskeHyb(p):ipMaskeM(p),pt,p); }
+/* Grundriss aus dem PDF übernehmen (1.53.0): Wände, Türen, Fenster aus den Vektorlinien; danach Räume aus den Wänden.
+   Früher übernommene Wände (quelle "pdf") werden ersetzt, selbst gezeichnete bleiben. */
+async function ipAusPdf(){ const p=pnVon(PN.id); if(!p||!pnDarf(p)) return; const mpp=pnMpp(p);
+  if(!p.dateiId){ toast("Dafür braucht der Plan ein Architekten-PDF"); return; } if(!mpp){ toast("Erst den Maßstab festlegen"); pnMassWahl(); return; }
+  let o; try{ o=await pnDok(p); }catch(e){ o=null; } if(!o||o.art!=="pdf"){ toast("Das geht nur bei PDF-Plänen – bei Fotos und Bildern stecken keine Linien drin"); return; }
+  toast("Grundriss wird aus dem PDF gelesen …");
+  let R; try{ const pg=await o.pdf.getPage(p.seite||1), s0=pg.getViewport({scale:1}).width; R=ipVekBau(await ipVekLesen(pg,p.W/s0),mpp); }catch(e){ console.warn(e); toast("Das PDF konnte nicht gelesen werden"); return; }
+  if(!R.waende.length){ toast("Im PDF wurden keine Wände gefunden – vermutlich ein eingescanntes Bild. Wände dann von Hand zeichnen."); return; }
+  const alt=pnEintraege(p.id).filter(e=>e.quelle==="pdf"&&(e.typ==="wand"||e.typ==="oeff")), altW=new Set(alt.filter(e=>e.typ==="wand").map(e=>e.id));
+  alt.forEach(e=>{ e.deleted=true; saveRec("planeintraege",e); }); pnEintraege(p.id).filter(e=>e.typ==="oeff"&&altW.has(e.wid)).forEach(e=>{ e.deleted=true; saveRec("planeintraege",e); });
+  const id=new Map(); let nW=0, nT=0, nF=0, nD=0;
+  for(const w of R.waende){ const e={id:uid(),planId:p.id,typ:"wand",pts:[[+w.p1[0].toFixed(2),+w.p1[1].toFixed(2)],[+w.p2[0].toFixed(2),+w.p2[1].toFixed(2)]],d:w.d,quelle:"pdf",created:Date.now(),by:who()}; saveRec("planeintraege",e,true); id.set(w.w,e.id); nW++; }
+  for(const q of R.oeff){ const wid=id.get(q.w); if(!wid) continue; const art=q.art, D0=IP_OEFF[art]||IP_OEFF.tuer;
+    const e={id:uid(),planId:p.id,typ:"oeff",wid,seg:0,s:+q.s.toFixed(2),b:+q.b.toFixed(3),art,h:D0.h,...(art==="fenster"?{br:D0.br}:{}),aussen:!!q.aussen,links:!!q.links,...(art==="tuer"&&q.aussen!=null?{fest:true}:{}),quelle:"pdf",gw:"wand",created:Date.now(),by:who()};
+    saveRec("planeintraege",e,true); if(art==="tuer") nT++; else if(art==="fenster") nF++; else nD++; }
+  if(typeof pnWmLeeren==="function") pnWmLeeren(); p.blass=true; saveRec("plaene",p); PN.werk="hand"; render();
+  toast(`${nW} Wände, ${nT} Türen, ${nF} Fenster${nD?`, ${nD} Durchgänge`:""} aus dem PDF – bitte kurz prüfen: falsche Wand anklicken und löschen, fehlende mit „Wand“ ergänzen`);
+  if(!(p.raeume||[]).length) setTimeout(()=>ipAlleRaeume(),300); }
 function ipAlleRaeume(){ const p=pnVon(PN.id); if(!p||!pnDarf(p)) return;
   if(!ipWaende(p).length){ if(!p.dateiId){ toast("Erst Wände zeichnen – Räume entstehen aus den Wänden"); return; } if(!pnMpp(p)){ toast("Erst den Maßstab festlegen – sonst weiß die App nicht, wie breit eine Tür ist"); return; } if(!PN.cv){ toast("Plan wird noch geladen …"); return; }
     pnTexte(p).then(()=>ipAlleAus(p,pnWandMaske(p,PN.cv))); return; }
-  pnTexte(p).then(()=>ipAlleAus(p,ipMaskeM(p))); }
+  /* nur die Wände, oder Wände + PDF-Striche (falls Wände fehlen) – genommen wird, was mehr Räume ergibt, bei Gleichstand nur die Wände (genauer) */
+  pnTexte(p).then(()=>{ const M1=ipMaskeM(p); if(!(p.dateiId&&PN.cv)) return ipAlleAus(p,M1); const M2=ipMaskeHyb(p), n1=pnRaeumeAlle(M1).length, n2=pnRaeumeAlle(M2).length; ipAlleAus(p,n2>n1?M2:M1); }); }
 function ipAlleAus(p,M){ if(!M) return; let neu=0, nr=(p.raeume||[]).length, zwei=0;
   for(const {poly,name,mehr} of pnRaeumeAlle(M)){ const c=poly.reduce((a,q)=>[a[0]+q[0]/poly.length,a[1]+q[1]/poly.length],[0,0]); if((p.raeume||[]).some(r=>pnIn(c,r.poly))) continue;
     p.raeume=[...(p.raeume||[]),{id:uid(),name:name||`Raum ${++nr}`,poly}]; neu++; if(mehr) zwei++; }
