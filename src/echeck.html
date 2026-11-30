@@ -2107,6 +2107,7 @@ function pfadTeile(){
   if(nav.v==="geb"){ const o=ecOrt(nav.ort)||{}; return o.kunde?kette(o.kunde.id,o.standort&&o.standort.id):[["Kunden",{v:"kunden"}]]; }   /* Gebäude, Etage, Raum: Zurück-Pfeil im Seitenkopf (PC/iPad) */
   if(nav.v==="kx") return [["Pläne",{v:"plaene"}],["KNX-Planung",{v:"knx"}]];
   if(nav.v==="knx") return [["Pläne",{v:"plaene"}]];
+  if(nav.v==="kxk") return [["Pläne",{v:"plaene"}],["KNX-Planung",{v:"knx"}]];
   if(nav.v==="plan"){ const p=pnVon(nav.id), el=p&&p.eltern&&pnVon(p.eltern.planId); return el?[["Pläne",{v:"plaene"}],[el.titel||"Plan",{v:"plan",id:el.id}]]:[["Pläne",{v:"plaene"}]]; }
   if(nav.v==="pw"||nav.v==="vplan") return [["Pläne",{v:"plaene"}]];
   return [];
@@ -2291,7 +2292,7 @@ function render(){ profilAnwenden(); if(nav.v==="start") nav={v:"anlagen"};
   const rkS=nav.v==="ec"&&!login?ecRkOffen():null;   /* Netzwerkschrank offen: eigene Ebene wie die Ladestation in EVSE */
   $("#menuBtn").hidden=!VIEW_KIND[nav.v]&&!rkS; kdKopfKnopf();
   if(rkS&&!WIDE.matches){ $("#tabs").innerHTML=ecRkTabsHtml(); $("#tabs").hidden=false; }
-  const active=katV?"netzwerk":nav.v==="plan"||nav.v==="pw"||nav.v==="vplan"||nav.v==="knx"||nav.v==="kx"?"plaene":top?nav.v:(MEHR_SUB[nav.v]||nav.v==="mehr")?"mehr":VIEW_KIND[nav.v]||nav.v==="ohnekunde"||nav.v==="legende"||nav.v==="vt"||nav.v==="geb"?"kunden":nav.v==="kx"?"knx":nav.v==="ec"?ecListeV((DB.echecks.get(nav.id)||{}).art):"anlagen";
+  const active=katV?"netzwerk":nav.v==="plan"||nav.v==="pw"||nav.v==="vplan"||nav.v==="knx"||nav.v==="kx"||nav.v==="kxk"?"plaene":top?nav.v:(MEHR_SUB[nav.v]||nav.v==="mehr")?"mehr":VIEW_KIND[nav.v]||nav.v==="ohnekunde"||nav.v==="legende"||nav.v==="vt"||nav.v==="geb"?"kunden":nav.v==="kx"?"knx":nav.v==="ec"?ecListeV((DB.echecks.get(nav.id)||{}).art):"anlagen";
   const lh=$(".logo.l-hell").src, ld=$(".logo.l-dunkel").src;
   $("#navbar").innerHTML=`<div class="nav-head"><button class="icon-btn nav-tog" data-act="railToggle" aria-label="${railOpen?"Seitenleiste einklappen":"Seitenleiste ausklappen"}" aria-expanded="${railOpen}">${icon(railOpen?"menuOpen":"menu")}</button><img class="nav-logo l-hell" src="${lh}" alt="Elektro Irrgang"><img class="nav-logo l-dunkel" src="${ld}" alt=""></div>`
     +(()=>{ if(nav.v==="kx"&&typeof KX_TABS!=="undefined"){ const a=kxTab(); return KX_TABS.map(([k,t,i])=>`<button class="nav-item" data-act="kxTab" data-v="${k}" ${k===a?'aria-current="page"':""}><span class="ind">${icon(i)}</span><span>${t}</span></button>`).join(""); }
@@ -2308,6 +2309,7 @@ function render(){ profilAnwenden(); if(nav.v==="start") nav={v:"anlagen"};
   else if(nav.v==="netzwerk"){ title="Netzwerk"; body=ecListeView("netz"); fab=["ecNeuN","Prüfung","add"]; }
   else if(nav.v==="netzkatalog"){ title="Netzwerk-Katalog"; body=ecKatalogView(); }
   else if(nav.v==="knx"){ title="KNX-Planung"; body=knxView(); fab=["kxNeu","Projekt","add"]; }
+  else if(nav.v==="kxk"){ title="KNX-Gerätekatalog"; body=kxkView(); fab=["kxkNeu","Gerät","add"]; }
   else if(nav.v==="plaene"){ title="Pläne"; body=plaeneStartView(); }
   else if(nav.v==="pw"){ title="Pläne"; body=pwView(); }
   else if(nav.v==="vplan"){ title="Verteilerplan"; body=vpView(); }
@@ -2503,6 +2505,7 @@ function zurueck(){
   if(nav.v==="kx"&&nav.raum){ nav.raum=null; render(); scrollTo(0,0); return; }
   if(nav.v==="kx"){ go(nav.von||{v:"knx"}); return; }
   if(nav.v==="knx"){ go({v:"plaene"}); return; }
+  if(nav.v==="kxk"){ go({v:"knx"}); return; }
   if(nav.v==="ec"&&nav.schr){ nav.schr=null; render(); scrollTo(0,0); return; }   /* erst aus dem Schrank zurück zur Infrastruktur */
   if(nav.v==="ec"){ const p=DB.echecks.get(nav.id); go({v:ecListeV(p&&p.art)}); return; }
   go({v:"anlagen"});
