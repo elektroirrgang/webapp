@@ -281,11 +281,12 @@ function pnTaschen(M,raum,px){ const TX=M.TX; if(!TX||!TX.length||M.exakt) retur
 /* Raumnamen (größte Schrift ohne Zahlen/m²) in einer Fläche */
 function pnNamenIn(M,raum){ const {w,h,s,TX}=M; if(!TX) return [];
   const L=TX.filter(t=>/[A-Za-zÄÖÜäöüß]{2,}/.test(t.t)&&!/m²|m2\b/.test(t.t)).map(t=>({...t,px:Math.round(t.cx*s),py:Math.round(t.cy*s)})).filter(t=>t.px>=0&&t.py>=0&&t.px<w&&t.py<h&&raum[t.py*w+t.px]);
-  if(!L.length) return []; const g=Math.max(...L.map(t=>t.gr)); return L.filter(t=>t.gr>=g*.75); }
+  if(!L.length) return []; const g=Math.max(...L.map(t=>t.gr)); return L.filter(t=>t.gr>=g*.9).sort((a,b)=>b.gr-a.gr); }
 /* Stehen zwei oder mehr Raumnamen in derselben Fläche (offener Grundriss, Raumgrenze nur als dünne Linie), wird geteilt:
    jeder Name wächst von seiner Stelle aus, dünne Linien halten auf; was übrig bleibt, bekommt der nächste */
 function pnTeilen(M,raum,px){ const {w,h,pxm,ink}=M, n=w*h, N=pnNamenIn(M,raum).filter((t,i,a)=>a.findIndex(u=>Math.hypot(u.px-t.px,u.py-t.py)<pxm)===i);
   if(N.length<2) return [{raum,name:N[0]?N[0].t:""}];
+  if(M.exakt) return [{raum,name:N.map(t=>t.t).join(" / ").slice(0,40),mehr:true}]; /* gezeichnete Wände: der Raum ist, was gezeichnet wurde – zwei Namen in einer Fläche heißt: hier fehlt eine Wand oder Trennlinie */
   const lab=new Int16Array(n), q=new Int32Array(px.length+N.length*4); let qa=0,qe=0;
   N.forEach((t,k)=>{ let i=t.py*w+t.px; if(ink[i]){ let best=-1,bd=1e9; const r=Math.round(.4*pxm); for(let dy=-r;dy<=r;dy++) for(let dx=-r;dx<=r;dx++){ const x=t.px+dx,y=t.py+dy; if(x<0||y<0||x>=w||y>=h) continue; const j=y*w+x; if(raum[j]&&!ink[j]&&dx*dx+dy*dy<bd){ bd=dx*dx+dy*dy; best=j; } } if(best>=0) i=best; } if(!lab[i]){ lab[i]=k+1; q[qe++]=i; } });
   const wachsen=frei=>{ qa=0; qe=0; for(let i of px) if(lab[i]) q[qe++]=i; while(qa<qe){ const i=q[qa++], L=lab[i], x=i%w; for(const j of [x>0?i-1:-1,x<w-1?i+1:-1,i-w,i+w]) if(j>=0&&j<n&&raum[j]&&!lab[j]&&(frei||!ink[j])){ lab[j]=L; q[qe++]=j; } } };
@@ -296,7 +297,7 @@ function pnRaeumeAlle(M){ pnKomp(M); const {W,w,h,s,pxm,lab,kpx,kab,kgr,krd}=M, 
   const K=[]; for(let c=1;c<kgr.length;c++) if(!krd[c]&&kgr[c]>=1.5*pxm*pxm&&kgr[c]<=n*.6) K.push(c); K.sort((a,b)=>kgr[b]-kgr[a]);
   for(const c of K){ if(weg.has(c)) continue; let raum=new Uint8Array(n), px=kpx.slice(kab[c-1],kab[c]); for(const i of px) raum[i]=1;
     const ta=pnTaschen(M,raum,px); if(ta){ raum=ta.raum; px=ta.px; ta.dazu.forEach(x=>weg.add(x)); }
-    for(const T of pnTeilen(M,raum,px)){ const poly=pnKonturPoly(T.raum,w,h,s,Math.max(1.2,.03*pxm),!M.exakt); if(poly) aus.push({poly,name:T.name}); } }
+    for(const T of pnTeilen(M,raum,px)){ const poly=pnKonturPoly(T.raum,w,h,s,Math.max(1.2,.03*pxm),!M.exakt); if(poly) aus.push({poly,name:T.name,mehr:!!T.mehr}); } }
   return aus; }
 /* Raumname aus der PDF-Schrift: größte Schrift im Raum, keine Flächen-/Zahlenangabe */
 const PN_TXT=new Map();
@@ -500,6 +501,7 @@ function pnSvg(){ const p=pnVon(PN.id), svg=PN.el&&PN.el.querySelector(".pn-svg"
   svg.innerHTML=`<g class="pn-rr">${raeume}${tl}</g>${typeof ipWandSvg==="function"?ipWandSvg(p,E,sw,fs,bau):""}<g>${ein}</g><g>${offen}${mass}</g>${typeof ipVorSvg==="function"?ipVorSvg():""}`; }
 
 /* ---- Gesten: ein Finger/Maus = Werkzeug, zwei Finger = verschieben und zoomen, Mausrad = zoomen ---- */
+let pnDoppel=null;
 function pnGesten(el){ const P=new Map(); let start=null, pinch=null, strich=null;
   el.addEventListener("pointerdown",ev=>{ if(ev.button>0&&ev.pointerType==="mouse"&&ev.button!==1) return; el.setPointerCapture(ev.pointerId); P.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
     if(P.size===2){ strich=null; start=null; const [a,b]=[...P.values()]; pinch={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2,z:PN.z,tx:PN.tx,ty:PN.ty}; return; }
@@ -514,7 +516,11 @@ function pnGesten(el){ const P=new Map(); let start=null, pinch=null, strich=nul
     if(start.bewegt){ PN.tx=start.tx+dx; PN.ty=start.ty+dy; pnTransform(); } });
   const ende=ev=>{ if(!P.has(ev.pointerId)) return; P.delete(ev.pointerId); if(pinch){ if(P.size<2) pinch=null; start=null; return; }
     if(strich&&start&&start.id===ev.pointerId){ const S=strich; strich=null; PN.pts=null; start=null; if(S.length>2) pnEintrag({typ:"skizze",pts:S.map(q=>[+q[0].toFixed(1),+q[1].toFixed(1)]),gw:PN.gw}); else pnSvg(); return; }
-    if(start&&start.id===ev.pointerId&&!start.bewegt&&(PN.mass||Date.now()-start.t<(ev.pointerType==="mouse"?600:900))) pnTipp(pnPunkt(ev),ev); start=null; };
+    if(start&&start.id===ev.pointerId&&!start.bewegt&&(PN.mass||Date.now()-start.t<(ev.pointerType==="mouse"?600:900))){
+      /* Doppelklick selbst erkennen: nach dem ersten Klick wird neu gezeichnet, dann meldet der Browser keinen dblclick mehr (1.50.0) */
+      const jetzt=Date.now(), d=pnDoppel; pnDoppel={t:jetzt,x:ev.clientX,y:ev.clientY};
+      if(d&&jetzt-d.t<450&&Math.hypot(ev.clientX-d.x,ev.clientY-d.y)<10&&typeof ipDoppel==="function"&&ipDoppel(pnPunkt(ev),ev)){ pnDoppel=null; start=null; return; }
+      pnTipp(pnPunkt(ev),ev); } start=null; };
   el.addEventListener("pointerup",ende); el.addEventListener("pointercancel",ev=>{ P.delete(ev.pointerId); pinch=null; start=null; strich=null; PN.pts=PN.werk==="stift"?null:PN.pts; });
   el.addEventListener("wheel",ev=>{ ev.preventDefault(); const w=document.getElementById("pnWrap").getBoundingClientRect(), rad=typeof VP!=="undefined"&&VP.rad||"auto";
     if(ev.ctrlKey||ev.metaKey||rad==="zoom"||(rad==="auto"&&(Math.abs(ev.deltaY)>=40||ev.deltaMode))) pnZoomUm(Math.exp(-ev.deltaY*(ev.ctrlKey?.01:.0018)),ev.clientX-w.left,ev.clientY-w.top); else { PN.tx-=ev.deltaX; PN.ty-=ev.deltaY; pnTransform(); } },{passive:false});
@@ -638,7 +644,7 @@ document.addEventListener("click",async e=>{ const b=e.target.closest&&e.target.
       p.mass={a:PN.mass[0].map(v=>+v.toFixed(1)),b:PN.mass[1].map(v=>+v.toFixed(1)),m}; saveRec("plaene",p); PN.mass=null; PN.werk="raum"; closeOverlays(); render(); toast("Maßstab gespeichert – jetzt Räume antippen"); return; }
     case "pnRaumAbbr": PN.neuPoly=null; closeOverlays(); pnSvg(); return;
     case "pnRaumOk": { const n=String(formVals().pnRn||"").trim(); if(!n){ toast("Bitte einen Namen eingeben"); return; } if(!p||!PN.neuPoly) return;
-      p.raeume=[...(p.raeume||[]),{id:uid(),name:n,poly:PN.neuPoly}]; PN.neuPoly=null; saveRec("plaene",p); closeOverlays(); PN.werk="raum"; render(); toast(`${n} angelegt`); return; }
+      p.raeume=[...(p.raeume||[]),{id:uid(),name:n,poly:PN.neuPoly}]; PN.neuPoly=null; saveRec("plaene",p); if(typeof ipTuerenAusrichten==="function") ipTuerenAusrichten(p); closeOverlays(); PN.werk="raum"; render(); toast(`${n} angelegt`); return; }
     case "pnRaumAuf": PN.raumSel=id; pnSvg(); pnRaumDlg(id); return;
     case "pnRaumZu": PN.raumSel=null; closeOverlays(); pnSvg(); return;
     case "pnRaumSpeichern": { const r=p&&(p.raeume||[]).find(x=>x.id===id); if(!r) return; const F=formVals(); r.notiz=F.pnRnotiz||""; if(pnDarf(p)&&F.pnRname) r.name=F.pnRname; saveRec("plaene",p); PN.raumSel=null; closeOverlays(); render(); toast("Gespeichert"); return; }
