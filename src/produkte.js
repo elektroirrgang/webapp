@@ -56,7 +56,8 @@ const pdVonKxk=kid=>pdAlle().find(p=>p.q.kxk===kid)||null;
 function pdBild(p,klein){ const gk=p.q.gk&&typeof GK_MAP!=="undefined"&&GK_MAP.get(p.q.gk), e=p.q.kxk&&typeof kxkVon==="function"?kxkVon(p.q.kxk):null;
   /* unten immer die eigene Zeichnung bzw. ein Platzhalter – lädt das Bild (Gerätekatalog im SharePoint, Foto, Bild-Link) nicht, bleibt sie sichtbar */
   const unten=e?(klein&&typeof kxkSymbolKlein==="function"?kxkSymbolKlein(e):kxkSymbol(e)):`<span class="pd-ph">${icon(p.ber.includes("wallbox")?"ev":p.ber.includes("material")&&!p.ber.includes("verteiler")?"kxListe":"kxkKat")}</span>`;
-  const img=(src,cls,rp)=>`<img class="pd-img${cls?" "+cls:""}" loading="lazy" src="${esc(src)}" alt=""${rp?' referrerpolicy="no-referrer"':""} onload="this.classList.add('da')" onerror="this.remove()">`;
+  /* Gerätekatalog-Bilder liegen im SharePoint: der erste Abruf scheitert, dann holt bilder-sp.js das Bild und setzt es ein – darum hier NICHT bei Fehler entfernen (1.62.1) */
+  const img=(src,cls,rp)=>`<img class="pd-img${cls?" "+cls:""}" loading="lazy" src="${esc(src)}" alt=""${rp?' referrerpolicy="no-referrer" onerror="this.remove()"':""} onload="this.classList.add('da')">`;
   if(p.q.net&&typeof ecRkKat==="function"&&typeof ecKatBildHtml==="function"){ const K=ecRkKat(p.q.net); if(K) return `<span class="pd-net">${ecKatBildHtml(K)}</span>`; }
   if(gk&&typeof gkURL==="function") return unten+img(gkURL(gk));
   if(p.bildUrl) return unten+img(typeof bildLokal==="function"?bildLokal(p.bildUrl):p.bildUrl,"foto",true);
