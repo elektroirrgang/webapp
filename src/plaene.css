@@ -1120,3 +1120,10 @@ body.kxa-zieht .kxa-baum [data-ziel]{background:var(--sc-high)}
 .kxa-fuss{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
 .kxa-zl .kx-z{padding:6px 8px}
 @media (max-width:1280px){.kxa-drei{grid-template-columns:220px minmax(0,1fr) 290px}.kxa-tk,.kxa-z{grid-template-columns:28px 64px minmax(0,1.2fr) minmax(0,.9fr) minmax(0,1fr) 40px 40px 40px 66px}}
+/* KNX-Gerätesymbole (1.60.0) */
+.kxk-tb svg.kxs{width:100%;height:100%;display:block}
+.kat-bild .kxk-tb.gross{aspect-ratio:4/3}
+.kxk-dsym{flex:none;width:96px;height:72px;border-radius:14px;background:#fff;overflow:hidden}.kxk-dsym svg{width:100%;height:100%;display:block}
+.kxk-si{display:block;width:56px;height:42px;border-radius:10px;background:#fff;overflow:hidden}.kxk-si svg{width:100%;height:100%;display:block}
+.kxk-z{grid-template-columns:56px minmax(0,1.6fr) minmax(0,1.2fr) 96px 150px}.kxp-z{grid-template-columns:56px minmax(0,1.5fr) minmax(150px,1fr) 64px auto}
+@media (max-width:820px){.kxk-z,.kxp-z{grid-template-columns:56px minmax(0,1fr) auto}.kxk-si{grid-row:1/3}}

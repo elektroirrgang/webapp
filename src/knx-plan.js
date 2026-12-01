@@ -301,7 +301,7 @@ function kxProdView(g){ if(!kxPC()) return kxProdMobil(g); const P=kxNorm(g).pro
   const ohne=kxNorm(g).geraete.filter(d=>!d.prod&&P.some(p=>p.typ===d.typ&&p.std)).length;
   const T=kxTypen(), reihen=[...new Set(E.map(x=>x.p.typ))].sort((a,b)=>{ const ia=T.findIndex(t=>t.id===a), ib=T.findIndex(t=>t.id===b); return (ia<0?99:ia)-(ib<0?99:ib)||String(a).localeCompare(String(b),"de"); });
   const zeile=({p,e})=>{ const n=kxProdNutz(g,e.id), ma=typeof kxkMa==="function"?kxkMa(e):null;
-    return `<div class="kxk-z kxp-z"><span class="kxk-i">${esc((typeof KXK_KURZ!=="undefined"&&KXK_KURZ[e.kat])||"··")}</span>
+    return `<div class="kxk-z kxp-z"><span class="kxk-si">${typeof kxkSymbolKlein==="function"?kxkSymbolKlein(e):""}</span>
       <button type="button" class="kxk-n kxp-n" data-act="kxkAuf" data-id="${esc(e.id)}"><b>${esc(e.name)}</b><small>${esc(e.h+" · "+e.nr)}</small></button>
       <span class="kxk-m">${esc([e.art==="reg"?"Hutschiene":"Extern",n?`${n} im Projekt`:"noch nicht verwendet"].join(" · "))}</span><span class="kxk-b${ma==null?" leer":""}">${ma==null?"–":esc(kxZahl(ma))+" mA"}</span>
       <span class="kxp-k"><button type="button" class="kxk-c" data-act="kxpStd" data-id="${esc(e.id)}" aria-pressed="${!!p.std}">Standard</button><button type="button" class="kxt-bt" data-act="kxpWeg" data-id="${esc(e.id)}" ${n?`title="Wird noch von ${n} Geräten verwendet"`:""}>Entfernen</button></span></div>`; };
