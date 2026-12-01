@@ -2262,7 +2262,6 @@ document.addEventListener("click",e=>{
 })();
 /*PDFSTIL*/
 /*DEMO*/
-/*WALLBOXDATEN*/
 /*BIBLIOTHEK*/
 /*ECHECKPRUEF*/
 /*LEGENDE*/
@@ -2322,7 +2321,7 @@ function render(){ profilAnwenden(); if(nav.v==="start") nav={v:"anlagen"};
   else if(nav.v==="vt"){ const L=vtL(nav.g,nav.id); if(!L){ nav={v:"anlagen"}; return render(); } title=L.titel; sub="Verteiler"; body=legView(L); fab=legFab(L); }
   else if(nav.v==="ohnekunde"){ title="Ohne Kunde"; sub="Ablage für alles ohne Kunden"; body=legOhneView(); fab=["legNeu","Legende","add"]; }
   else if(nav.v==="legende"){ const L=DB.legenden.get(nav.id); if(!L||L.deleted){ nav={v:"kunden"}; return render(); } title=L.titel||"Verteiler"; sub="Verteilerlegende"; body=legView(L); fab=legFab(L); }
-  else if(nav.v==="produkte"){ title="Produktdatenbank"; body=produkteView(); }
+  else if(nav.v==="produkte"){ title="Produktdatenbank"; body=produkteView(); fab=pdFab(); }
   else if(nav.v==="produkt"){ const p=pdVon(nav.id); if(!p){ nav={v:"produkte"}; return render(); } title=p.name; sub=[p.h,p.nr].filter(Boolean).join(" · "); body=produktView(p); }
   else if(nav.v==="netzkatmodell"){ const K=ecRkKat(nav.id); if(!K){ nav={v:"netzkatalog"}; return render(); } title=K.kurz||K.modell; sub=K.hersteller; body=ecKatModellView(K); }
   else if(nav.v==="ec"){ const p=DB.echecks.get(nav.id); if(!p||p.deleted){ nav={v:"anlagen"}; return render(); }

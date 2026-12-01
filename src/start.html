@@ -1698,6 +1698,8 @@ const kette=(kid,sid,lid)=>{ const r=[["Kunden",{v:"kunden"}]], k=kid&&kundeOf(k
   if(k) r.push([k.name||"Kunde",{v:"kunde",id:k.id}]); if(s) r.push([s.name||"Standort",{v:"standort",id:s.id}]); if(l) r.push([l.name||"Ladepark",{v:"ladepark",id:l.id}]); return r; };
 function pfadVerlassen(){}
 function pfadTeile(){
+  if(nav.v==="produkte") return [["Bibliothek",{v:"bibliothek"}]];   /* Produktdatenbank (1.63.0) */
+  if(nav.v==="produkt") return [["Bibliothek",{v:"bibliothek"}],["Produktdatenbank",{v:"produkte"}]];
   if(nav.v==="hb"&&nav.id) return [["Betriebshandbuch",{v:"hb"}]];
   if(nav.v==="standort"){ const s=standortOf(nav.id); return kette(s&&s.kundeId); }
   if(nav.v==="kunde") return kette();
@@ -1900,7 +1902,7 @@ function render(){ profilAnwenden(); setTimeout(()=>{ if(typeof kalPaneKlasse===
   document.body.classList.toggle("has-nav",!login); document.body.classList.toggle("ohne-dock",!login&&!TOP.includes(nav.v)&&(["mehr","konto","meldungen","speicher","abgleich","wuensche","datenschutz"].includes(nav.v)||(typeof MEHR_SUB!=="undefined"&&!!MEHR_SUB[nav.v])));   /* Profil, Einstellungen, Benachrichtigungen: ohne Dock (iPhone) */
   $("#backBtn").hidden=top||login; $("#navbar").hidden=login; $("#tabs").hidden=true; $("#avBtn").hidden=login; $("#avBtn").classList.toggle("aktiv",nav.v==="mehr"||!!MEHR_SUB[nav.v]);
   $("#menuBtn").hidden=!(VIEW_KIND[nav.v]&&kdDarf()); kdKopfKnopf();
-  const active=nav.v==="meldungen"?"":top||(nav.v==="hb"&&TOP.includes("hb"))?nav.v:nav.v==="mldg"?"auftraege":["anl","masch"].includes(nav.v)?"kunden":HANDY_WEG.includes(nav.v)||["hb","fristen"].includes(nav.v)?"start":(MEHR_SUB[nav.v]||nav.v==="mehr")?"mehr":"kunden";
+  const active=nav.v==="meldungen"?"":(nav.v==="produkte"||nav.v==="produkt")?"bibliothek":top||(nav.v==="hb"&&TOP.includes("hb"))?nav.v:nav.v==="mldg"?"auftraege":["anl","masch"].includes(nav.v)?"kunden":HANDY_WEG.includes(nav.v)||["hb","fristen"].includes(nav.v)?"start":(MEHR_SUB[nav.v]||nav.v==="mehr")?"mehr":"kunden";
   const lh=$(".logo.l-hell").src, ld=$(".logo.l-dunkel").src;
   $("#navbar").innerHTML=`<div class="nav-head"><button class="icon-btn nav-tog" data-act="railToggle" aria-label="${railOpen?"Seitenleiste einklappen":"Seitenleiste ausklappen"}" aria-expanded="${railOpen}">${icon(railOpen?"menuOpen":"menu")}</button><img class="nav-logo l-hell" src="${lh}" alt="Elektro Irrgang"><img class="nav-logo l-dunkel" src="${ld}" alt=""></div>`
     +TD.map(([k,t,i])=>`<button class="nav-item${k==="mehr"?" nav-end":""}" data-act="nav" data-v="${k}" ${k===active?'aria-current="page"':""}><span class="ind">${icon(i)}</span><span>${t}</span></button>`).join("");
@@ -1914,6 +1916,8 @@ function render(){ profilAnwenden(); setTimeout(()=>{ if(typeof kalPaneKlasse===
   else if(nav.v==="geraete"){ title="Messgeräte"; gerVorlagen(); body=geraeteView(); fab=ME.admin?["gerNeu","Messgerät","add"]:null; }
   else if(nav.v==="kunden"){ title="Kunden"; body=kundenView(); fab=ME.admin?["newKunde","Kunde","add"]:null; }
   else if(nav.v==="bibliothek"){ title="Bibliothek"; body=bibliothekView(); }
+  else if(nav.v==="produkte"){ title="Produktdatenbank"; body=produkteView(); fab=pdFab(); }
+  else if(nav.v==="produkt"){ const p=pdVon(nav.id); if(!p){ nav={v:"produkte"}; return render(); } title=p.name; sub=[p.h,p.nr].filter(Boolean).join(" · "); body=produktView(p); }
   else if(nav.v==="auftraege"){ title="Aufträge"; body=vorgaengeView(); fab=["vgNeu","Vorgang","add"]; }
   else if(nav.v==="mldg"){ title="Meldungen"; body=mlUebersicht(); }
   else if(nav.v==="anl"){ title="Anlagen"; sub=anOrtInfo(nav.id).titel; body=anSeite(nav.id); fab=(META.anTab||"masch")==="masch"?["anMNeu","Maschine","add"]:null; }
@@ -2699,6 +2703,8 @@ function openMenu(){
   $("#menu").hidden=false; $("#scrim").hidden=false; $("#menuBtn").setAttribute("aria-expanded","true");
 }
 function zurueck(){
+  if(nav.v==="produkt"){ go(nav.von||{v:"produkte"}); return; }
+  if(nav.v==="produkte"){ go({v:"bibliothek"}); return; }
   if(nav.v==="standort"){ const s=standortOf(nav.id); go(s?{v:"kunde",id:s.kundeId}:{v:"kunden"}); return; }
   if(nav.v==="kunde"){ go({v:"kunden"}); return; }
   if(nav.v==="fristen"){ go({v:"start"}); return; }

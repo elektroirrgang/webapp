@@ -1,6 +1,6 @@
 /* ===== KNX-Gerätekatalog (1.55.0, Max 30.11.2026) =====
    Eigener Katalog nur für KNX, getrennt nach Hutschiene (REG) und Extern (Unterputz, Aufputz, Decke).
-   Stammdaten: KXK_STAMM (knx-katalog-daten.js) – aus den Datenblättern, mit Quelle je Gerät, wird mit der App ausgeliefert.
+   Stammdaten: aus der Produktdatenbank (pdKnxStamm, Eingabe tools/produkte.cjs ← knx-katalog-daten.js) – aus den Datenblättern, mit Quelle je Gerät.
    Eigene Geräte und Änderungen der Firma: je Gerät ein Datensatz in „einstellungen“ (wird abgeglichen):
      {id:"kxk-…", kxk:true, gid, basis?:Stamm-ID, d:{Felder}, aus?:true}
      gid = Stamm-ID (Änderung/Ausblenden eines Stammgeräts) oder "F:<uid>" (eigenes Gerät).
@@ -15,7 +15,9 @@ const KXK_U=30;   /* Busspannung für die Umrechnung W → mA */
 const kxkZ=(x,n=2)=>{ const v=+x; if(!isFinite(v)) return ""; return (Math.round(v*10**n)/10**n).toLocaleString("de-DE",{maximumFractionDigits:n}); };
 /* ---- Daten ---- */
 const kxkSaetze=()=>(typeof live==="function"&&DB.einstellungen?live("einstellungen"):[]).filter(r=>r.kxk&&r.gid);
-function kxkAlle(mitAus){ const S=new Map((typeof KXK_STAMM!=="undefined"?KXK_STAMM:[]).map(x=>[x.id,{...x,stamm:true}])), R=kxkSaetze();
+/* Stammdaten kommen seit 1.63.0 aus der Produktdatenbank (produkte.js) – dort Ausgeblendetes ist auch hier ausgeblendet */
+function kxkAlle(mitAus){ const S=new Map(), R=kxkSaetze();
+  (typeof pdKnxStamm==="function"?pdKnxStamm():[]).forEach(x=>{ if(x.pdAus&&!mitAus) return; S.set(x.id,x.pdAus?{...x,stamm:true,aus:true}:{...x,stamm:true}); });
   R.forEach(r=>{ const b=S.get(r.gid); if(r.aus){ if(b){ if(mitAus) S.set(r.gid,{...b,aus:true,rid:r.id}); else S.delete(r.gid); } return; }
     S.set(r.gid,{...(b||{}),...(r.d||{}),id:r.gid,stamm:!!b,eigen:!b,geaendert:!!b,rid:r.id}); });
   return [...S.values()]; }
@@ -149,7 +151,7 @@ function kxkEOk(){ kxkMerk(); const S=KXK_E; if(!S) return;
   const d={h,nr,name:name||nr,art:S.art,kat:S.kat,mont:S.art==="ext"?S.mont:"",kan:n(S.kan),te:S.art==="reg"?n(S.te):null,a:S.a.trim(),nt:n(S.nt),hs:S.hs.trim(),sec:S.sec,info:S.info.trim(),notiz:S.notiz.trim(),q:S.q.trim()};
   const ma=n(S.ma); d.bus=ma!=null?(S.bus&&+S.bus.ma===ma?S.bus:{ma,hand:1}):(S.bus&&S.bus.w!=null&&!(S.bus.ma!=null&&S.bus.ma!=="")?S.bus:null);
   Object.keys(d).forEach(k=>{ if(d[k]===null||d[k]==="") delete d[k]; }); if(!d.sec) delete d.sec;
-  if(S.stamm){ const st=(KXK_STAMM.find(x=>x.id===S.id)||{}), lz=v=>v==null||v===""||v===false?"":JSON.stringify(v);   /* nur die Abweichungen vom Datenblatt speichern */
+  if(S.stamm){ const st=((typeof pdKnxStamm==="function"?pdKnxStamm():[]).find(x=>x.id===S.id)||{}), lz=v=>v==null||v===""||v===false?"":JSON.stringify(v);   /* nur die Abweichungen vom Datenblatt speichern */
     ["h","nr","name","art","kat","mont","kan","te","a","nt","hs","sec","info","notiz","q","bus"].forEach(k=>{ if(lz(d[k])===lz(st[k])) delete d[k]; else if(d[k]==null) d[k]=""; }); }
   const gid=S.id||"F:"+uid(), alt=kxkSatz(gid), r=alt||{id:"kxk-"+uid(),kxk:true,gid};
   if(S.stamm) r.basis=gid; r.d=d; delete r.aus; r.deleted=false; saveRec("einstellungen",r,!alt);
