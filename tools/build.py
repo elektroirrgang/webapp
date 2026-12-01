@@ -18,10 +18,10 @@ _IM_SP = {n for n in json.loads(_alle_json.read_text(encoding="utf-8")) if not n
 # die Übersicht nichts (lädt bei Bedarf produkte/daten.json). Erzeugt aus den bisherigen Katalogen: tools/produkte.cjs
 subprocess.run(["node", str(root / "tools/produkte.cjs")], check=True)
 _PD = json.loads((root / "produkte/daten.json").read_text(encoding="utf-8"))
-def _pd_js(bereich=None, voll=False):
+def _pd_js(bereich=None, voll=False, app=""):
     L = _PD["produkte"] if voll else [p for p in _PD["produkte"] if bereich and bereich in p.get("ber", [])]
-    return json.dumps({"stand": _PD["stand"], "n": _PD["n"], "voll": voll, "produkte": L}, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
-PD_APP = {"echeck/index.html": _pd_js(voll=True), "evse/index.html": _pd_js("wallbox"), "baustelle/index.html": _pd_js("material"), "uebersicht/index.html": _pd_js()}
+    return json.dumps({"stand": _PD["stand"], "n": _PD["n"], "voll": voll, "app": app, "produkte": L}, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+PD_APP = {"echeck/index.html": _pd_js(voll=True, app="echeck"), "evse/index.html": _pd_js("wallbox", app="evse"), "baustelle/index.html": _pd_js("material", app="baustelle"), "uebersicht/index.html": _pd_js(app="uebersicht")}
 _PD_SRC = (root / "src/produkte.js").read_text(encoding="utf-8")
 
 BILDER = {u: n for u, n in (json.loads(_liste.read_text(encoding="utf-8")).items() if _liste.exists() else []) if (root / "bilder" / n).exists() or n in _IM_SP}

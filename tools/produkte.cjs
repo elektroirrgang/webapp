@@ -67,6 +67,20 @@ const F=["hersteller","modell","version","art","leistung","phasen","lps","dc6","
 WB.forEach(z=>{ const o={}; F.forEach((k,i)=>o[k]=z[i]); const nr=String(o.artnr||"").split(/[ ,(]/)[0];
   const p=finde(o.hersteller,nr)||neu("wb:"+keyNr(o.hersteller+o.modell+o.version),{h:hName(o.hersteller),nr,name:`${o.modell}${o.version?" · "+o.version:""}`,kat:o.art||"Wallbox"});
   p.wb=o; if(o.leistung) p.kw=o.leistung; if(o.phasen) p.phasen=o.phasen; p.ber.add("wallbox"); if(!p.bild&&o.bildUrl) p.bild=o.bildUrl; });
+/* ---- Ordnung für die Katalog-Seite (1.65.0) ----
+   Gleiche Kategorien unter einem Namen; Obergruppe je Bereich (gr): Verteiler nach Katalog-Hauptgruppe (KNX extra),
+   KNX nach Aufgabe (Aktoren, Sensoren, Bedienen, System), Material nach Materialart der Baustellen-App. */
+const KAT_NORM={"Schaltaktor":"Schaltaktoren","Dimmaktor":"Dimmaktoren","Jalousieaktor":"Jalousieaktoren","Jalousie und Rollladenaktoren":"Jalousieaktoren","Heizungsaktor":"Heizungsaktoren",
+  "Binäreingang":"Binäreingänge","DALI Gateways":"DALI-Gateways","DALI-Gateway":"DALI-Gateways","Spannungsversorgung":"Spannungsversorgungen","Schnittstelle":"Schnittstellen","Sensor":"Sensoren","Display":"Displays","Analogmodul":"Analogmodule"};
+const KNX_GR={Aktoren:["Schaltaktoren","Dimmaktoren","Jalousieaktoren","Heizungsaktoren","Analogmodule"],"Sensoren und Melder":["Präsenzmelder","Bewegungsmelder","Sensoren","Wetterstation","Binäreingänge"],
+  "Bedienen und Anzeigen":["Taster","Tasterschnittstelle","Raumtemperaturregler","Displays","Anzeige","Visualisierung"],"System und Schnittstellen":["Spannungsversorgungen","Koppler","Schnittstellen","Schnittstellen und Logik","Logik","DALI-Gateways","Energiezähler","Zubehör"]};
+const knxGr=k=>Object.keys(KNX_GR).find(g=>KNX_GR[g].includes(k))||"Weitere KNX-Geräte";
+const GK_ID=new Map(GK.map(a=>[a.id,a])), GK_TOP={Gebaeudeautomation:"Gebäudeautomation",Zubehoer:"Zubehör","Sonstige Geraete":"Weitere Geräte"};
+M.forEach(p=>{ if(KAT_NORM[p.kat]) p.kat=KAT_NORM[p.kat]; const gr={};
+  if(p.ber.has("verteiler")){ const a=p.gk&&GK_ID.get(p.gk), top=a?String(a.category||"").split(" - ")[0]:""; gr.v=p.knx||/^KNX/.test(top)?"KNX":GK_TOP[top]||top||{"Schutzgeräte":"Schutz","Verteiler & Zubehör":"Zubehör"}[p.mat&&MAT_KAT[p.mat.kategorie]]||"Weitere Geräte"; }
+  if(p.ber.has("knx")) gr.k=knxGr(p.kat);
+  if(p.ber.has("material")&&p.mat) gr.m=MAT_KAT[p.mat.kategorie]||"Sonstiges";
+  if(Object.keys(gr).length) p.gr=gr; });
 /* ---- Ausgabe ---- */
 const L=[...M.values()].filter(p=>!p.weg).map(p=>{ const o={...p,ber:[...p.ber]}; delete o.weg; Object.keys(o).forEach(k=>{ if(o[k]==null||o[k]===""||(Array.isArray(o[k])&&!o[k].length)) delete o[k]; }); return o; });
 L.sort((a,b)=>(!a.h)-(!b.h)||(a.h||"").localeCompare(b.h||"","de")||String(a.name).localeCompare(String(b.name),"de",{numeric:true}));

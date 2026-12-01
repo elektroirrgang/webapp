@@ -94,10 +94,33 @@ function pdBild(p,klein){ const e=p.knx&&typeof kxkSymbol==="function"?p.knx:nul
 const pdZ=n=>String(n).replace(".",",");
 const pdFakten=p=>[p.te&&`${pdZ(p.te)} TE`,p.kan&&`${p.kan} Kanäle`,p.ma!=null&&`${pdZ(p.ma)} mA`,p.kw&&`${p.kw} kW`,p.phasen&&`${p.phasen}-phasig`,p.he&&`${p.he} HE`,p.ports&&`${p.ports} Ports`].filter(Boolean).slice(0,3).join(" · ");
 Object.assign(IC,{pdBauteil:IC.pdBauteil||"M4 4h16v16H4V4zm2 2v12h12V6H6zm2 2h3v8H8V8zm5 0h3v8h-3V8z",pdKiste:IC.pdKiste||"M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-1.8L17.6 8 12 10.8 6.4 8 12 5.2zM6 9.6l5 2.5v6.3l-5-2.5V9.6zm7 8.8v-6.3l5-2.5v6.3l-5 2.5z"});
+/* Liste neu zeichnen, ohne dass die Seite springt */
+function pdNeuZeichnen(){ const r=document.getElementById("res"); if(!r){ render(); return; } const y=scrollY; r.innerHTML=pdListe(); scrollTo(0,y); const f=document.querySelector(".such-f"); if(f&&typeof fAktiv==="function") f.classList.toggle("an",fAktiv("pd")); }
+Object.assign(IC,{pdListe1:"M3 5h4v4H3V5zm6 1h12v2H9V6zM3 10h4v4H3v-4zm6 1h12v2H9v-2zm-6 4h4v4H3v-4zm6 1h12v2H9v-2z",pdKachel1:"M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z",pdTab1:"M3 4h18v16H3V4zm2 2v3h4V6H5zm6 0v3h8V6h-8zm-6 5v3h4v-3H5zm6 0v3h8v-3h-8zm-6 5v2h4v-2H5zm6 0v2h8v-2h-8z",pdAuf1:"M7 14l5-5 5 5H7z",pdAb1:"M7 10l5 5 5-5H7z"});
 /* ---- Seite „Produkte“ (Bibliothek): Suche + Filter, Kacheln, Steckbrief ---- */
-let PD_LIMIT=90;
-function pdFdef(){ if(FDEF.pd) return; FDEF.pd={std:{sort:"h",ber:"alle",h:"alle",kat:"alle",st:"an"},sort:[["h","Nach Hersteller"],["kat","Nach Kategorie"],["nr","Artikelnummer A–Z"]],
-  gruppen:[{k:"ber",t:"Bereich",opts:[["alle","Alle"],...PD_BER]},
+/* ===== Katalog-Seite (1.65.0, Max 01.12.2026): passt sich der App an, Gruppen klappbar, drei Ansichten =====
+   App → Startbereich und Reihenfolge der Bereichs-Chips (E-Check Verteiler, EVSE Wallbox, Baustelle Material, Übersicht alles).
+   Ansichten: Liste (eine Zeile je Bauteil), Kacheln (Bild groß), Tabelle (nur PC, Spalten je Bereich, sortierbar).
+   Ansicht je Bereich und offene Gruppen merkt sich jede App (META.pdA / META.pdOffen). */
+const PD_APP=(PD_INLINE&&PD_INLINE.app)||"";
+const PD_APP_BER={echeck:["verteiler","knx","netzwerk","material","wallbox"],evse:["wallbox","verteiler","material","knx","netzwerk"],baustelle:["material","verteiler","knx","netzwerk","wallbox"]};
+const pdBerReihe=()=>PD_APP_BER[PD_APP]?[...PD_APP_BER[PD_APP],"alle"]:["alle","verteiler","knx","netzwerk","wallbox","material"];
+const PD_ANS_STD={verteiler:"kacheln",wallbox:"kacheln"};   /* Bild zählt: Kacheln; sonst Liste */
+const pdPC=()=>typeof matchMedia==="function"&&matchMedia("(min-width:900px)").matches;
+const pdAnsicht=b=>{ const v=((typeof META!=="undefined"&&META.pdA)||{})[b]||PD_ANS_STD[b]||"liste"; return v==="tabelle"&&!pdPC()?"liste":v; };
+/* Tabellenspalten je Bereich: [Schlüssel, Kopf, Wert, Zahl?] */
+const pdNr=(p,b)=>((p.nrn||[]).find(n=>n.bei===b)||{}).nr||"";
+const PD_SP={
+  verteiler:[["te","TE",p=>p.te?pdZ(p.te):"",1],["son","Sonepar",p=>pdNr(p,"Sonepar")]],
+  knx:[["kan","Kanäle",p=>p.kan||"",1],["ma","Busstrom",p=>p.ma!=null?pdZ(p.ma)+" mA":"",1],["te","TE",p=>p.te?pdZ(p.te):"",1],["mont","Montage",p=>p.knx?(p.knx.art==="reg"?"Hutschiene":p.knx.mont||"Extern"):""]],
+  wallbox:[["kw","Leistung",p=>p.kw?p.kw+" kW":"",1],["ph","Phasen",p=>p.phasen||"",1],["lp","Ladepunkte",p=>p.wb&&p.wb.lps||"",1],["dc6","DC 6 mA",p=>p.wb&&p.wb.dc6||""]],
+  netzwerk:[["he","HE",p=>p.he||"",1],["ports","Ports",p=>p.ports||"",1],["poe","PoE",p=>p.poe?"ja":""]],
+  material:[["einheit","Einheit",p=>p.einheit||"Stück"],["son","Sonepar",p=>pdNr(p,"Sonepar")],["efg","EFG",p=>pdNr(p,"EFG")]],
+  alle:[["ber","Bereiche",p=>(p.ber||[]).map(pdBerName).join(", ")],["te","TE",p=>p.te?pdZ(p.te):"",1]]};
+let PD_LIMIT={}, PD_TS={k:"name",auf:true};
+function pdFdef(){ if(FDEF.pd) return; const B0=pdBerReihe()[0];
+  FDEF.pd={std:{sort:"name",grp:"kat",ber:B0,h:"alle",kat:"alle",st:"an"},ohne:["ber"],sort:[["name","Bezeichnung A–Z"],["nr","Artikelnummer A–Z"],["h","Hersteller A–Z"]],
+  gruppen:[{k:"grp",t:"Gruppieren",opts:[["kat","Nach Kategorie"],["h","Nach Hersteller"],["keine","Nicht gruppieren"]]},
     {k:"h",t:"Hersteller",get opts(){ const b=fW("pd","ber"), Z=new Map(); pdAlle(b!=="alle"?{bereich:b}:null).forEach(p=>{ if(p.h) Z.set(p.h,(Z.get(p.h)||0)+1); }); return [["alle","Alle"],...[...Z].sort((a,b)=>b[1]-a[1]).slice(0,24).map(([h])=>[h,h])]; }},
     {k:"kat",t:"Kategorie",get opts(){ const b=fW("pd","ber"), h=fW("pd","h"), Z=new Map(); pdAlle(b!=="alle"?{bereich:b}:null).filter(p=>h==="alle"||p.h===h).forEach(p=>{ if(p.kat) Z.set(p.kat,(Z.get(p.kat)||0)+1); }); return [["alle","Alle"],...[...Z].sort((a,b)=>b[1]-a[1]).slice(0,30).map(([k])=>[k,k])]; }},
     {k:"st",t:"Anzeigen",opts:[["an","Alle sichtbaren"],["eigen","Von uns geändert oder angelegt"],["aus","Ausgeblendete"]]}],
@@ -107,14 +130,68 @@ function pdGefiltert(){ pdFdef(); const q=String(query||"").trim(), b=fW("pd","b
   return pdAlle({bereich:b!=="alle"?b:null,mitAus:st==="aus"}).filter(p=>(st!=="aus"||p.aus)&&(st!=="eigen"||p.geaendert||p.eigenNeu)&&(h==="alle"||p.h===h)&&(k==="alle"||p.kat===k)&&(!q||suPasst(q,p.such))); }
 function pdKachel(p){ return `<button class="ktile${p.aus?" pd-aus":""}" data-act="pdAuf" data-id="${esc(p.id)}"><span class="ktile-bild pd-bild">${pdBild(p)}</span>
   <span class="ktile-t"><b>${esc(p.name)}</b><span>${esc(pdFakten(p)||p.kat||"")}</span><small>${esc([p.h,p.nr].filter(Boolean).join(" · ")||pdBerName((p.ber||[])[0]))}</small></span></button>`; }
+/* Listenzeile: Bild klein, Bezeichnung, Hersteller · Nummer, rechts der wichtigste Wert des Bereichs */
+function pdZeile(p,b){ const s0=(PD_SP[b]||PD_SP.alle).filter(s=>s[3]&&s[2](p))[0], w=s0?String(s0[2](p)):"", sp=w&&/^[\d.,]+$/.test(w)?`${w} ${s0[1]==="Kanäle"&&w==="1"?"Kanal":s0[1]}`:w;
+  return `<button type="button" class="pd-z${p.aus?" pd-aus":""}" data-act="pdAuf" data-id="${esc(p.id)}"><span class="pd-zb pd-bild">${pdBild(p,true)}</span><span class="pd-zt"><b>${esc(p.name)}</b><small>${esc([[p.h,p.nr].filter(Boolean).join(" · "),pdFakten(p)].filter(Boolean).join(" · ")||p.kat||"")}</small></span>${sp?`<span class="pd-zw">${esc(String(sp))}</span>`:""}${icon("chev")}</button>`; }
+function pdTabelle(L,b){ const S=PD_SP[b]||PD_SP.alle, kopf=(k,t,cls)=>`<th class="${cls||""}"><button type="button" data-act="pdTs" data-k="${k}" aria-pressed="${PD_TS.k===k}">${esc(t)}${PD_TS.k===k?icon(PD_TS.auf?"pdAuf1":"pdAb1"):""}</button></th>`;
+  return `<div class="pd-tw"><table class="pd-t"><thead><tr><th class="pd-tbild"></th>${kopf("name","Bezeichnung")}${kopf("h","Hersteller")}${kopf("nr","Artikelnummer")}${S.map(s=>kopf(s[0],s[1],s[3]?"zahl":"")).join("")}</tr></thead><tbody>${L.map(p=>`<tr class="${p.aus?"pd-aus":""}" data-act="pdAuf" data-id="${esc(p.id)}"><td class="pd-tbild"><span class="pd-bild">${pdBild(p,true)}</span></td><td class="pd-tn">${esc(p.name)}</td><td>${esc(p.h||"")}</td><td class="pd-tnr">${esc(p.nr||"")}</td>${S.map(s=>`<td class="${s[3]?"zahl":""}">${esc(String(s[2](p)))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; }
+function pdSortiert(L,b){ const so=fW("pd","sort"), T=pdAnsicht(b)==="tabelle", S=PD_SP[b]||PD_SP.alle, sp=T&&S.find(s=>s[0]===PD_TS.k), r=T&&!PD_TS.auf?-1:1;
+  const wert=T?(sp?p=>sp[2](p):p=>p[PD_TS.k]||""):p=>so==="nr"?p.nr||"":so==="h"?(p.h||"")+" "+p.name:p.name, zahl=T&&sp&&sp[3];
+  return L.slice().sort((x,y)=>{ const a=wert(x), c=wert(y); if(a===""&&c!=="") return 1; if(c===""&&a!=="") return -1;
+    return r*(zahl?(parseFloat(String(a).replace(",","."))||0)-(parseFloat(String(c).replace(",","."))||0):String(a).localeCompare(String(c),"de",{numeric:true})); }); }
+/* Gruppen: Obergruppe je Bereich (aus den Grunddaten, gr), darin Kategorien. Selbst angelegte Bauteile landen über ihre Kategorie
+   in derselben Obergruppe wie gleichartige; bei „nach Hersteller“: Hersteller › Kategorie. */
+const PD_GR_K={verteiler:"v",knx:"k",material:"m"};
+let PD_KG=null, PD_KG_V=-1;
+function pdObergruppe(p,b){ const k=PD_GR_K[b]; if(p.gr&&p.gr[k]) return p.gr[k]; const v=pdVersion();
+  if(!PD_KG||PD_KG_V!==v){ PD_KG={}; pdAlle({mitAus:true}).forEach(x=>{ if(x.gr) Object.entries(x.gr).forEach(([kk,g])=>{ (PD_KG[kk]=PD_KG[kk]||{})[x.kat]=g; }); }); PD_KG_V=v; }
+  return (PD_KG[k]||{})[p.kat]||"Weitere"; }
+function pdEbenen(b,grp){ const kat=p=>p.kat||"Ohne Kategorie";
+  if(grp==="keine") return [()=>"",null];
+  if(grp==="h") return [p=>p.h||"Ohne Hersteller",kat];
+  if(b==="alle") return [p=>pdBerName((p.ber||[])[0]),kat];
+  if(PD_GR_K[b]) return [p=>pdObergruppe(p,b),kat];
+  return [kat,null]; }
+const pdOffenKey=()=>fW("pd","ber")+"|"+fW("pd","grp");
+const pdOffen=()=>new Set((((typeof META!=="undefined"&&META.pdOffen)||{})[pdOffenKey()])||[]);
+const pdSubW=k=>(((typeof META!=="undefined"&&META.pdSub)||{})[pdOffenKey()+"|"+k])||"";
+const pdOrdne=(L,f)=>{ const G=new Map(); L.forEach(p=>{ const k=f(p); if(!G.has(k)) G.set(k,[]); G.get(k).push(p); }); return G; };
+/* Reihenfolge der Obergruppen wie im Verteiler gedacht: erst schützen, dann schalten …; Material wie in der Baustellen-App */
+const PD_GR_ORD={verteiler:["Schutz","Schalten","Steuern","Messen","Signalisieren","Versorgen","Verdrahten","KNX","Gebäudeautomation","Kommunikation","Zubehör"],
+  knx:["Aktoren","Sensoren und Melder","Bedienen und Anzeigen","System und Schnittstellen"],alle:PD_BER.map(x=>x[1])};
+const pdGrOrd=b=>b==="material"&&typeof MAT_KAT!=="undefined"?MAT_KAT.map(x=>x[1]):PD_GR_ORD[b]||[];
+const pdKeys=(G,ord)=>[...G.keys()].sort((x,y)=>{ if(x==="") return -1; if(y==="") return 1; const w=/^(Ohne|Weitere)\b/; if(w.test(x)!==w.test(y)) return w.test(x)?1:-1;
+  const i=(ord||[]).indexOf(x), j=(ord||[]).indexOf(y); if(i>=0||j>=0) return (i<0?99:i)-(j<0?99:j); return x.localeCompare(y,"de"); });
 function pdListe(){ pdFdef(); if(!PD_VOLL) pdLaden();
-  const L=pdGefiltert(), so=fW("pd","sort"), info=fInfo("pd",L.length,"Bauteil","Bauteile");
-  if(!L.length) return `${info}<p class="meta" style="text-align:center;margin-top:24px">${!PD_VOLL?"Die Produktdatenbank wird geladen …":query?`Nichts gefunden für „${esc(query)}“.`:"Keine Bauteile für diesen Filter."}</p>`;
-  const S=(so==="nr"?L.slice().sort((a,b)=>String(a.nr||"").localeCompare(String(b.nr||""),"de",{numeric:true})):so==="kat"?L.slice().sort((a,b)=>String(a.kat||"").localeCompare(String(b.kat||""),"de")||String(a.h||"").localeCompare(String(b.h||""),"de")):L).slice(0,PD_LIMIT);
-  const grp=new Map(); S.forEach(p=>{ const k=so==="nr"?"":so==="kat"?p.kat||"Ohne Kategorie":p.h||"Ohne Hersteller"; if(!grp.has(k)) grp.set(k,[]); grp.get(k).push(p); });
-  return info+(!PD_VOLL?`<p class="meta">Noch nicht alle Bauteile geladen …</p>`:"")+[...grp].map(([k,G])=>`${k?`<div class="sec-lbl">${esc(k)}</div>`:""}<div class="katgrid">${G.map(pdKachel).join("")}</div>`).join("")
-    +(L.length>S.length?`<div class="pd-mehr"><button type="button" class="btn-tonal" data-act="pdMehr">Weitere ${Math.min(90,L.length-S.length)} von ${L.length-S.length} anzeigen</button></div>`:""); }
-function produkteView(){ pdFdef(); if(!PD_VOLL) pdLaden(); return `<div class="narrow">${searchBar("Hersteller, Bezeichnung, Artikel- oder Sonepar-Nr.",fKnopf("pd"))}<div id="res">${pdListe()}</div></div>`; }
+  const b=fW("pd","ber"), ans=pdAnsicht(b), grp=fW("pd","grp"), q=String(query||"").trim(), L=pdSortiert(pdGefiltert(),b);
+  let [f1,f2]=pdEbenen(b,grp), G=pdOrdne(L,f1);
+  /* zu wenig Gruppen zum Ordnen (z. B. Wallboxen: nur Wallbox/Ladesäule) → nach Hersteller, darin Kategorie */
+  if(grp==="kat"&&!q&&G.size<3&&L.length>20){ [f1,f2]=pdEbenen(b,"h"); G=pdOrdne(L,f1); }
+  const K=pdKeys(G,grp==="kat"?pdGrOrd(b):null), auto=!!q||K.length<=3||grp==="keine", offen=pdOffen(), alleOffen=auto||K.every(k=>offen.has(k));
+  /* beim Suchen zeigen die Chips die Treffer je Bereich */
+  const anz=x=>{ const A=x==="alle"?pdAlle():pdAlle({bereich:x}); return q?A.filter(p=>suPasst(q,p.such)).length:A.length; }, AZ={}; pdBerReihe().forEach(x=>{ if(PD_VOLL||x===b) AZ[x]=anz(x); });
+  const chips=`<div class="pd-chips" role="tablist">${pdBerReihe().map(x=>`<button type="button" class="chip${q&&AZ[x]===0?" pd-leer":""}" data-act="pdBerW" data-v="${x}" aria-pressed="${x===b}">${x==="alle"?"Alle":pdBerName(x)}${AZ[x]!=null?`<small>${AZ[x].toLocaleString("de-DE")}</small>`:""}</button>`).join("")}</div>`;
+  const ansKn=[["liste","pdListe1","Liste"],["kacheln","pdKachel1","Kacheln"],...(pdPC()?[["tabelle","pdTab1","Tabelle"]]:[])];
+  const zahl=`<span class="pd-zahl">${L.length.toLocaleString("de-DE")} ${L.length===1?"Bauteil":"Bauteile"}${K.length>1?` · ${K.length} Gruppen`:""}${fAktiv("pd")?` · <button type="button" class="btn-text" data-act="pdFilterWeg">Filter aus</button>`:""}</span>`;
+  const kopf=`${chips}<div class="pd-leiste">${zahl}<span style="flex:1"></span>${!auto&&K.length>1?`<button type="button" class="btn-text pd-allauf" data-act="pdAlleAuf" data-v="${alleOffen?"zu":"auf"}">${alleOffen?"Alle zuklappen":"Alle aufklappen"}</button>`:""}<span class="pd-ans" role="group" aria-label="Ansicht">${ansKn.map(([v,ic,t])=>`<button type="button" data-act="pdAnsicht" data-v="${v}" aria-pressed="${ans===v}" title="${t}" aria-label="${t}">${icon(ic)}</button>`).join("")}</span></div>`;
+  if(!L.length){ const anders=q?pdBerReihe().filter(x=>x!==b&&x!=="alle"&&AZ[x]>0):[];
+    return `${kopf}<p class="meta" style="text-align:center;margin-top:24px">${!PD_VOLL&&b!==pdBerReihe()[0]?"Die Produktdatenbank wird geladen …":q?`Nichts gefunden für „${esc(q)}“ in ${b==="alle"?"allen Bereichen":pdBerName(b)}.`:"Keine Bauteile für diesen Filter."}</p>${anders.length?`<div class="pd-links" style="justify-content:center">${anders.map(x=>`<button type="button" class="btn-tonal" data-act="pdBerW" data-v="${x}">${AZ[x]} in ${pdBerName(x)}</button>`).join("")}</div>`:""}`; }
+  const std=ans==="tabelle"?60:ans==="kacheln"?24:30;
+  const inhalt=(key,X,lim0)=>{ const lim=PD_LIMIT[key]||lim0||std, S=X.slice(0,lim), mehr=X.length-S.length;
+    return (ans==="kacheln"?`<div class="katgrid">${S.map(pdKachel).join("")}</div>`:ans==="tabelle"?pdTabelle(S,b):`<div class="list pd-l">${S.map(p=>pdZeile(p,b)).join("")}</div>`)
+      +(mehr?`<div class="pd-mehr"><button type="button" class="btn-tonal" data-act="pdMehr" data-k="${esc(key)}">Weitere ${Math.min(std,mehr)} von ${mehr} anzeigen</button></div>`:""); };
+  /* geöffnete Gruppe: Unterkategorien als Chips; „Alle“ zeigt je Kategorie die ersten, dann „Alle n“ */
+  const innen=(k,X)=>{ if(!f2) return inhalt(k,X); const U=pdOrdne(X,f2), UK=[...U.keys()].sort((x,y)=>U.get(y).length-U.get(x).length||x.localeCompare(y,"de"));
+    if(UK.length<2) return inhalt(k,X); const s=UK.includes(pdSubW(k))?pdSubW(k):"";
+    const uc=`<div class="pd-chips pd-uchips">${[["","Alle",X.length],...UK.map(u=>[u,u,U.get(u).length])].map(([v,tx,n])=>`<button type="button" class="chip" data-act="pdSub" data-g="${esc(k)}" data-v="${esc(v)}" aria-pressed="${s===v}">${esc(tx)}<small>${n}</small></button>`).join("")}</div>`;
+    if(s) return uc+inhalt(k+"|"+s,U.get(s));
+    const proU=ans==="tabelle"?12:ans==="kacheln"?(pdPC()?5:4):6;
+    return uc+UK.map(u=>{ const Y=U.get(u); return `<div class="pd-uk"><b>${esc(u)}</b><small>${Y.length}</small>${Y.length>proU&&!PD_LIMIT[k+"|"+u]?`<button type="button" class="btn-text" data-act="pdSub" data-g="${esc(k)}" data-v="${esc(u)}">Alle ${Y.length}</button>`:""}</div>${inhalt(k+"|"+u,Y,proU)}`; }).join(""); };
+  const gruppen=K.map(k=>{ const X=G.get(k); if(k==="") return inhalt(k,X); const auf=auto||offen.has(k);
+    const unter=[...new Set(X.map(p=>f2?f2(p):p.h).filter(Boolean))];
+    return `<section class="pd-g${auf?" auf":""}"><button type="button" class="pd-gk" data-act="pdGrp" data-k="${esc(k)}" aria-expanded="${auf}"><span class="pd-gb pd-bild">${pdBild(X.find(p=>p.gkDatei||p.knx||p.net)||X[0],true)}</span><span class="pd-gt"><b>${esc(k)}</b><small>${esc(unter.slice(0,3).join(", ")+(unter.length>3?` und ${unter.length-3} weitere`:""))}</small></span><span class="pd-gn">${X.length}</span>${icon("chev")}</button>${auf?`<div class="pd-gi">${innen(k,X)}</div>`:""}</section>`; }).join("");
+  return kopf+(!PD_VOLL&&b!==pdBerReihe()[0]?`<p class="meta">Noch nicht alle Bauteile geladen …</p>`:"")+gruppen; }
+function produkteView(){ pdFdef(); if(!PD_VOLL&&fW("pd","ber")!==pdBerReihe()[0]) pdLaden(); return `<div class="narrow pd-seite">${searchBar("Hersteller, Bezeichnung, Artikel- oder Sonepar-Nr.",fKnopf("pd"))}<div id="res">${pdListe()}</div></div>`; }
 const pdFab=()=>["pdNeu",pdDarf()?"Bauteil":"Material","add"];   /* Material dürfen alle anlegen */
 function produktView(p){ const z=(l,v)=>v!=null&&v!==""&&v!==false?`<div class="iz"><span>${esc(l)}</span><b>${esc(String(v))}</b></div>`:"", e=p.knx, w=p.wb, kx=e&&typeof kxkBusKurz==="function";
   const stb=[z("Hersteller",p.h),z("Artikelnummer",w&&w.artnr||p.nr),z("Kategorie",p.kat),z("Bereiche",(p.ber||[]).map(pdBerName).join(", ")),z("Breite",p.te?`${pdZ(p.te)} TE (${pdZ(Math.round(p.te*18))} mm)`:""),
@@ -188,12 +265,19 @@ function pdWahlDlg(q){ dialog(PD_WAHL.titel||"Bauteil wählen",`<div class="sear
   `<span style="flex:1"></span><button class="btn-text" data-act="${PD_WAHL.zurueck?"pdWahlZur":"cancel"}">${PD_WAHL.zurueck?"Zurück":"Abbrechen"}</button>`,{breit:true}); setTimeout(()=>document.getElementById("pdWahlQ")?.focus(),30); }
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="pdWahlQ"){ const l=document.getElementById("pdWahlL"); if(l) l.innerHTML=pdWahlZeilen(e.target.value.trim()); } });
 /* Einstieg in der Bibliothek – in jeder App */
-function produkteEinstieg(){ const n=PD_VOLL?pdAlle().length:(PD_INLINE&&PD_INLINE.n)||0;
+function produkteEinstieg(){ const n=PD_VOLL?pdAlle().length:(PD_INLINE&&PD_INLINE.n)||0, b0=pdBerReihe()[0];
   return `<section class="card pd-ein"><button type="button" class="pd-einz" data-act="pdSeite"><span class="pd-einl">${icon("pdBauteil")}</span><span class="pd-eint"><b>Produktdatenbank</b><small>${n?n.toLocaleString("de-DE")+" Bauteile – ":""}Verteiler, KNX, Wallboxen, Netzwerk und Material</small></span>${icon("chev")}</button></section>`; }
 document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest('[data-act^="pd"]'); if(!b) return; const a=b.dataset.act; if(!/^pd[A-Z]/.test(a)) return; ev.stopPropagation(); ev.preventDefault();
-  if(a==="pdSeite"){ PD_LIMIT=90; query=""; go({v:"produkte"}); scrollTo(0,0); return; }
+  if(a==="pdSeite"){ PD_LIMIT={}; query=""; go({v:"produkte"}); scrollTo(0,0); return; }
   if(a==="pdAuf"){ if(typeof closeOverlays==="function") closeOverlays(); go({v:"produkt",id:b.dataset.id,...(nav.v==="produkte"?{}:{von:{...nav}})}); scrollTo(0,0); return; }
-  if(a==="pdMehr"){ PD_LIMIT+=90; const r=document.getElementById("res"); if(r) r.innerHTML=pdListe(); return; }
+  if(a==="pdMehr"){ const k=b.dataset.k||"", ans=pdAnsicht(fW("pd","ber")); PD_LIMIT[k]=(PD_LIMIT[k]||(ans==="tabelle"?60:24))+(ans==="tabelle"?60:48); pdNeuZeichnen(); return; }
+  if(a==="pdBerW"){ META.f={...(META.f||{}),"pd.ber":b.dataset.v,"pd.kat":"alle","pd.h":"alle"}; metaSave(); PD_LIMIT={}; pdNeuZeichnen(); document.querySelector(".pd-chips .chip[aria-pressed=true]")?.scrollIntoView({block:"nearest",inline:"nearest"}); return; }
+  if(a==="pdAnsicht"){ META.pdA={...(META.pdA||{}),[fW("pd","ber")]:b.dataset.v}; metaSave(); PD_LIMIT={}; pdNeuZeichnen(); return; }
+  if(a==="pdGrp"){ const k=b.dataset.k, O=pdOffen(); O.has(k)?O.delete(k):O.add(k); META.pdOffen={...(META.pdOffen||{}),[pdOffenKey()]:[...O]}; metaSave(); pdNeuZeichnen(); return; }
+  if(a==="pdAlleAuf"){ const K=[...new Set(pdGefiltert().map(p=>fW("pd","grp")==="h"?p.h||"Ohne Hersteller":p.kat||"Ohne Kategorie"))]; META.pdOffen={...(META.pdOffen||{}),[pdOffenKey()]:b.dataset.v==="auf"?K:[]}; metaSave(); pdNeuZeichnen(); return; }
+  if(a==="pdSub"){ const k=b.dataset.g, v=b.dataset.v; META.pdSub={...(META.pdSub||{}),[pdOffenKey()+"|"+k]:v}; metaSave(); pdNeuZeichnen(); return; }
+  if(a==="pdFilterWeg"){ fWeg("pd"); pdNeuZeichnen(); return; }
+  if(a==="pdTs"){ const k=b.dataset.k; PD_TS=PD_TS.k===k?{k,auf:!PD_TS.auf}:{k,auf:true}; pdNeuZeichnen(); return; }
   if(a==="pdNeu"){ pdBearbDlg(null); return; }
   if(a==="pdBearb"){ pdBearbDlg(b.dataset.id); return; }
   if(a==="pdBer"&&PD_ED){ const v=b.dataset.v; PD_ED.ber=PD_ED.ber.includes(v)?PD_ED.ber.filter(x=>x!==v):[...PD_ED.ber,v]; b.setAttribute("aria-pressed",PD_ED.ber.includes(v)); return; }
