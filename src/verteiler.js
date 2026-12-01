@@ -603,3 +603,8 @@ if(typeof PD_FUND!=="undefined") PD_FUND.push(p=>{ const nr=pdKeyNr(p.nr), mnr=p
       const kz=[...T.map(x=>x.nr||x.kz),...A.map(a=>a.bmk)].filter(Boolean);
       zeilen.push(pdFundZeile("vtKasten",o.titel,`${v.name||"Verteiler"} · ${k}×${kz.length?" · "+kz.slice(0,6).join(", ")+(kz.length>6?" …":""):""}`,"vtAuf",`data-g="${esc(g.id)}" data-id="${esc(v.id)}"`)); } }
   return {titel:"Verteiler",ic:"vtKasten",n,zeilen}; });
+/* Produktkatalog · „Bei uns oft verbaut“ (1.69.0): Geräte in allen Verteilern zählen */
+if(typeof PD_ZAEHL!=="undefined") PD_ZAEHL.push(()=>{ const Z=new Map(), plus=id=>{ if(id) Z.set(id,(Z.get(id)||0)+1); };
+  for(const g0 of live("gebaeude")){ if(typeof ortTotSicher==="function"&&ortTotSicher(g0.ortId)) continue; const g=ecGebNorm(g0);
+    [...g.rcds,...g.stromkreise,...(g.vtTeile||[])].forEach(x=>plus(x.prod||(x.katalog&&x.katalog.assetId&&typeof GK_MAP!=="undefined"?(pdZuGk(GK_MAP.get(x.katalog.assetId))||{}).id:null))); }
+  return Z; });

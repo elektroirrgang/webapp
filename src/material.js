@@ -294,3 +294,6 @@ if(typeof PD_FUND!=="undefined") PD_FUND.push(p=>{ if(!(p.ber||[]).includes("mat
   const B=new Map(); live("eintraege").forEach(e=>{ const q=(e.mat||[]).filter(x=>K.has(matNorm(x.t))).reduce((s,x)=>s+(+x.q||1),0); if(!q) return; const id=e.baustelleId||""; const b=B.get(id)||{q:0,n:0,u:""}; b.q+=q; b.n++; b.u=b.u||((e.mat||[]).find(x=>K.has(matNorm(x.t)))||{}).u||""; B.set(id,b); });
   const zeilen=[...B].map(([id,b])=>{ const bs=DB.baustellen.get(id); return pdFundZeile("baustelle",bs?bs.name:"Ohne Baustelle",`${matFmt(b.q)} ${b.u||m.einheit||"Stück"} in ${b.n} Übergabe${b.n===1?"":"n"}`,"nav",bs?`data-v="baustelle" data-id="${esc(id)}"`:`data-v="start"`); });
   return {titel:"Baustellen",ic:"baustelle",n:B.size,zeilen}; });
+/* Produktkatalog · „Bei uns oft verbaut“ (1.69.0): Material aus den Übergaben */
+if(typeof PD_ZAEHL!=="undefined") PD_ZAEHL.push(()=>{ const Z=new Map(), N=new Map(), K=new Map(); matAlle().forEach(m=>{ if(!m.produktId) return; const n=matNorm(m.name), k=matKey(m.name); if(!N.has(n)) N.set(n,m.produktId); if(!K.has(k)) K.set(k,m.produktId); });
+  live("eintraege").forEach(e=>(e.mat||[]).forEach(x=>{ if(!x.t) return; const id=N.get(matNorm(x.t))||K.get(matKey(x.t)); if(id) Z.set(id,(Z.get(id)||0)+1); })); return Z; });

@@ -1677,7 +1677,7 @@ const ENTWICKLUNG=[
   {t:"Betriebshandbuch",st:"wip",s:"Im Test",d:"Wie wir arbeiten – in Kapiteln, mit Schaubildern. Artikel gelten erst nach Freigabe durch den Chef, Kollegen können Änderungen vorschlagen."},
   {t:"Anbindung an SCC-CONTROL",st:"open",s:"In Planung",d:"Ziel: Kunden und Aufträge aus SCC übernehmen, statt sie doppelt zu pflegen. Wird mit dem Chef und einem IT-Dienstleister besprochen."}];
 const ENTW_STAND="28.11.2026";
-const TOPDEST_ALLE=[["start","Start","home"],["auftraege","Aufträge","board"],["kalender","Kalender","kal"],["uebersicht","Statistik","chart"],["kunden","Kunden","firma"],["geraete","Messgeräte","geraet"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdBauteil"],["hb","Handbuch","book"]];
+const TOPDEST_ALLE=[["start","Start","home"],["auftraege","Aufträge","board"],["kalender","Kalender","kal"],["uebersicht","Statistik","chart"],["kunden","Kunden","firma"],["geraete","Messgeräte","geraet"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"],["hb","Handbuch","book"]];
 /* Handy (schmaler als iPad): nur vier Tabs – Statistik und Messgeräte sind dort Karten auf der Startseite */
 const HANDY_WEG=["uebersicht","geraete","kalender"], istHandy=()=>!WIDE.matches;
 /* Betriebshandbuch nur am PC in der Leiste (Platz genug); auf Handy/iPad über die Startseite */
@@ -1698,8 +1698,8 @@ const kette=(kid,sid,lid)=>{ const r=[["Kunden",{v:"kunden"}]], k=kid&&kundeOf(k
   if(k) r.push([k.name||"Kunde",{v:"kunde",id:k.id}]); if(s) r.push([s.name||"Standort",{v:"standort",id:s.id}]); if(l) r.push([l.name||"Ladepark",{v:"ladepark",id:l.id}]); return r; };
 function pfadVerlassen(){}
 function pfadTeile(){
-  if(nav.v==="produkte") return nav.g!=null?[["Produkte",{v:"produkte"}]]:[];   /* Produkte: eigener Reiter (1.66.0) */
-  if(nav.v==="produkt") return [["Produkte",{v:"produkte"}],...(nav.von&&nav.von.g!=null?[[nav.von.g,nav.von]]:[])];
+  if(nav.v==="produkte") return nav.g?[["Produkte",{v:"produkte"}],[PD_SORTIMENT[nav.ber]||"",{v:"produkte",ber:nav.ber}]]:nav.ber?[["Produkte",{v:"produkte"}]]:[];   /* Produkte: eigener Reiter (1.66.0) */
+  if(nav.v==="produkt") return [["Produkte",{v:"produkte"}]];
   if(nav.v==="hb"&&nav.id) return [["Betriebshandbuch",{v:"hb"}]];
   if(nav.v==="standort"){ const s=standortOf(nav.id); return kette(s&&s.kundeId); }
   if(nav.v==="kunde") return kette();
@@ -1896,7 +1896,7 @@ function render(){ profilAnwenden(); setTimeout(()=>{ if(typeof kalPaneKlasse===
   if(nav.v==="team"&&!ME.admin) nav={v:"mehr"};
   try{ if(nav.v==="ma") sessionStorage.setItem("irrgang_ma_offen",nav.id||""); else if(nav.v!=="login"&&maWieder) sessionStorage.removeItem("irrgang_ma_offen");
     if(!maWieder&&ME.signedIn&&ME.admin&&nav.v!=="login"){ maWieder=true; const o=sessionStorage.getItem("irrgang_ma_offen"); if(o!==null&&nav.v==="start"&&performance.now()<30000){ teamForm=null; nav={v:"ma",id:o}; } } }catch(e){}
-  const TD=topdest(), TOP=TD.map(x=>x[0]), top=TOP.includes(nav.v)&&!(nav.v==="hb"&&nav.id)&&!(nav.v==="produkte"&&nav.g!=null), login=nav.v==="login";
+  const TD=topdest(), TOP=TD.map(x=>x[0]), top=TOP.includes(nav.v)&&!(nav.v==="hb"&&nav.id)&&!(nav.v==="produkte"&&(nav.g||nav.ber)), login=nav.v==="login";
   document.body.classList.toggle("is-list",nav.v==="start"||login);
   document.body.classList.toggle("is-login",login);
   document.body.classList.toggle("has-nav",!login); document.body.classList.toggle("ohne-dock",!login&&!TOP.includes(nav.v)&&(["mehr","konto","meldungen","speicher","abgleich","wuensche","datenschutz"].includes(nav.v)||(typeof MEHR_SUB!=="undefined"&&!!MEHR_SUB[nav.v])));   /* Profil, Einstellungen, Benachrichtigungen: ohne Dock (iPhone) */
@@ -1916,7 +1916,7 @@ function render(){ profilAnwenden(); setTimeout(()=>{ if(typeof kalPaneKlasse===
   else if(nav.v==="geraete"){ title="Messgeräte"; gerVorlagen(); body=geraeteView(); fab=ME.admin?["gerNeu","Messgerät","add"]:null; }
   else if(nav.v==="kunden"){ title="Kunden"; body=kundenView(); fab=ME.admin?["newKunde","Kunde","add"]:null; }
   else if(nav.v==="bibliothek"){ title="Bibliothek"; body=bibliothekView(); }
-  else if(nav.v==="produkte"){ title=nav.g!=null?nav.g:"Produkte"; body=produkteView(); fab=pdFab(); }
+  else if(nav.v==="produkte"){ title=nav.g&&nav.g!=="*"?nav.g:nav.ber?PD_SORTIMENT[nav.ber]:"Produkte"; body=produkteView(); fab=pdFab(); }
   else if(nav.v==="produkt"){ const p=pdVon(nav.id); if(!p&&!PD_VOLL){ pdLaden(); title="Produkt"; body=`<p class="meta" style="text-align:center;margin-top:32px">Die Produktdatenbank wird geladen …</p>`; } else if(!p){ nav={v:"produkte"}; return render(); } else { title=p.name; sub=[p.h,p.nr].filter(Boolean).join(" · "); body=produktView(p); } }
   else if(nav.v==="auftraege"){ title="Aufträge"; body=vorgaengeView(); fab=["vgNeu","Vorgang","add"]; }
   else if(nav.v==="mldg"){ title="Meldungen"; body=mlUebersicht(); }
@@ -2704,7 +2704,7 @@ function openMenu(){
 }
 function zurueck(){
   if(nav.v==="produkt"){ go(nav.von||{v:"produkte"}); return; }
-  if(nav.v==="produkte"&&nav.g!=null){ go({v:"produkte"}); return; }
+  if(nav.v==="produkte"&&(nav.g||nav.ber)){ go(nav.g?{v:"produkte",ber:nav.ber}:{v:"produkte"}); return; }
   if(nav.v==="standort"){ const s=standortOf(nav.id); go(s?{v:"kunde",id:s.kundeId}:{v:"kunden"}); return; }
   if(nav.v==="kunde"){ go({v:"kunden"}); return; }
   if(nav.v==="fristen"){ go({v:"start"}); return; }

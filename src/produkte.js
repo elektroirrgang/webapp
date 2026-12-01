@@ -95,128 +95,148 @@ const pdZ=n=>String(n).replace(".",",");
 const pdFakten=p=>[p.te&&`${pdZ(p.te)} TE`,p.kan&&`${p.kan} Kanäle`,p.ma!=null&&`${pdZ(p.ma)} mA`,p.kw&&`${p.kw} kW`,p.phasen&&`${p.phasen}-phasig`,p.he&&`${p.he} HE`,p.ports&&`${p.ports} Ports`].filter(Boolean).slice(0,3).join(" · ");
 Object.assign(IC,{pdBauteil:IC.pdBauteil||"M4 4h16v16H4V4zm2 2v12h12V6H6zm2 2h3v8H8V8zm5 0h3v8h-3V8z",pdKiste:IC.pdKiste||"M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-1.8L17.6 8 12 10.8 6.4 8 12 5.2zM6 9.6l5 2.5v6.3l-5-2.5V9.6zm7 8.8v-6.3l5-2.5v6.3l-5 2.5z"});
 /* Liste neu zeichnen, ohne dass die Seite springt */
-function pdNeuZeichnen(){ const r=document.getElementById("res"); if(!r){ render(); return; } const y=scrollY; r.innerHTML=pdListe(); scrollTo(0,y); const f=document.querySelector(".such-f"); if(f&&typeof fAktiv==="function") f.classList.toggle("an",fAktiv("pd")); }
-Object.assign(IC,{pdListe1:"M19 13H5c-1.1 0-2 .9-2 2v4c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-4c0-1.1-.9-2-2-2zm0 6H5v-4h14v4zm0-16H5c-1.1 0-2 .9-2 2v4c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 6H5V5h14v4z",pdKachel1:"M3 3v8h8V3H3zm6 6H5V5h4v4zm-6 4v8h8v-8H3zm6 6H5v-4h4v4zm4-16v8h8V3h-8zm6 6h-4V5h4v4zm-6 4v8h8v-8h-8zm6 6h-4v-4h4v4z",pdTab1:"M20 2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM8 20H4v-4h4v4zm0-6H4v-4h4v4zm0-6H4V4h4v4zm6 12h-4v-4h4v4zm0-6h-4v-4h4v4zm0-6h-4V4h4v4zm6 12h-4v-4h4v4zm0-6h-4v-4h4v4zm0-6h-4V4h4v4z",pdAuf1:"M7 14l5-5 5 5H7z",pdExtern:"M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z",pdAb1:"M7 10l5 5 5-5H7z"});
+function pdNeuZeichnen(){ const r=document.getElementById("res"); if(!r){ render(); return; } const y=scrollY; r.innerHTML=pdListe(); scrollTo(0,y); }
+Object.assign(IC,{pdListe1:"M19 13H5c-1.1 0-2 .9-2 2v4c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-4c0-1.1-.9-2-2-2zm0 6H5v-4h14v4zm0-16H5c-1.1 0-2 .9-2 2v4c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 6H5V5h14v4z",pdKachel1:"M3 3v8h8V3H3zm6 6H5V5h4v4zm-6 4v8h8v-8H3zm6 6H5v-4h4v4zm4-16v8h8V3h-8zm6 6h-4V5h4v4zm-6 4v8h8v-8h-8zm6 6h-4v-4h4v4z",pdTab1:"M20 2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM8 20H4v-4h4v4zm0-6H4v-4h4v4zm0-6H4V4h4v4zm6 12h-4v-4h4v4zm0-6h-4v-4h4v4zm0-6h-4V4h4v4zm6 12h-4v-4h4v4zm0-6h-4v-4h4v4zm0-6h-4V4h4v4z",pdAuf1:"M7 14l5-5 5 5H7z",pdKarton:"M20 2H4c-1 0-2 .9-2 2v3.01c0 .72.43 1.34 1 1.69V20c0 1.1 1.1 2 2 2h14c.9 0 2-.9 2-2V8.7c.57-.35 1-.97 1-1.69V4c0-1.1-1-2-2-2zm-1 18H5V9h14v11zm1-13H4V4h16v3zM9 12h6v2H9v-2z",close:IC.close||"M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z",filter_list:IC.filter_list||"M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z",vgSort:IC.vgSort||"M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z",pdExtern:"M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z",pdAb1:"M7 10l5 5 5-5H7z"});
 /* ---- Seite „Produkte“ (Bibliothek): Suche + Filter, Kacheln, Steckbrief ---- */
-/* ===== Katalog-Seite (1.65.0, Max 01.12.2026): passt sich der App an, Gruppen klappbar, drei Ansichten =====
-   App → Startbereich und Reihenfolge der Bereichs-Chips (E-Check Verteiler, EVSE Wallbox, Baustelle Material, Übersicht alles).
-   Ansichten: Liste (eine Zeile je Bauteil), Kacheln (Bild groß), Tabelle (nur PC, Spalten je Bereich, sortierbar).
-   Ansicht je Bereich und offene Gruppen merkt sich jede App (META.pdA / META.pdOffen). */
+/* ===== Produktkatalog (1.69.0, Max 01.12.2026): aufgebaut wie ein Großhändler-Shop =====
+   Startseite: Sortimente als Kacheln (Reihenfolge je App), „Bei uns oft verbaut“, „Zuletzt angesehen“.
+   Sortiment › Gruppe: Ergebnisliste mit Filterspalte (PC) bzw. Filterblatt (Handy): Kategorie, Hersteller und die Eigenschaften,
+   die in der aktuellen Auswahl wirklich vorkommen (Charakteristik, Nennstrom, Polzahl, Fehlerstrom, Kanäle …), mit Anzahl.
+   Sortieren über das App-Menü; Ansicht Liste / Kacheln / Tabelle (Tabelle zeigt die Eigenschaften als Spalten).
+   Ort im Katalog steht in nav: {v:"produkte", ber, g}. Filter gelten bis zum Wechsel des Sortiments (PD_FX). */
 const PD_APP=(PD_INLINE&&PD_INLINE.app)||"";
 const PD_APP_BER={echeck:["verteiler","knx","netzwerk","material","wallbox"],evse:["wallbox","verteiler","material","knx","netzwerk"],baustelle:["material","verteiler","knx","netzwerk","wallbox"]};
-const pdBerReihe=()=>PD_APP_BER[PD_APP]?[...PD_APP_BER[PD_APP],"alle"]:["alle","verteiler","knx","netzwerk","wallbox","material"];
-const PD_ANS_STD={verteiler:"kacheln",wallbox:"kacheln"};   /* Bild zählt: Kacheln; sonst Liste */
+const pdBerReihe=()=>PD_APP_BER[PD_APP]||["verteiler","knx","netzwerk","material","wallbox"];
+const PD_SORTIMENT={verteiler:"Verteilerbau",knx:"KNX",netzwerk:"Netzwerk",material:"Material",wallbox:"Wallboxen"};
+const PD_SORT_TXT={verteiler:"Schutz-, Schalt- und Reiheneinbaugeräte, Klemmen, Zubehör",knx:"Aktoren, Sensoren, Taster, Systemgeräte",netzwerk:"Patchfelder, Switches, Router, USV",material:"Leitungen, Dosen, Klemmen, Befestigung",wallbox:"Wallboxen und Ladesäulen"};
+const PD_SORT_BILD={verteiler:"verteiler-schutz",knx:"knx-aktoren",netzwerk:"material-daten",material:"material-leitungen"};
+const PD_ANS_STD={verteiler:"kacheln",wallbox:"kacheln"};
 const pdPC=()=>typeof matchMedia==="function"&&matchMedia("(min-width:900px)").matches;
-const pdAnsicht=b=>{ const v=((typeof META!=="undefined"&&META.pdA)||{})[b]||PD_ANS_STD[b]||"liste"; return v==="tabelle"&&!pdPC()?"liste":v; };
-/* Tabellenspalten je Bereich: [Schlüssel, Kopf, Wert, Zahl?] */
+const pdBreit=()=>typeof matchMedia==="function"&&matchMedia("(min-width:1100px)").matches;
+const pdAnsicht=b=>{ const v=((typeof META!=="undefined"&&META.pdA)||{})[b||"*"]||PD_ANS_STD[b]||"liste"; return v==="tabelle"&&!pdPC()?"liste":v; };
 const pdNr=(p,b)=>((p.nrn||[]).find(n=>n.bei===b)||{}).nr||"";
-const PD_SP={
-  verteiler:[["te","TE",p=>p.te?pdZ(p.te):"",1],["son","Sonepar",p=>pdNr(p,"Sonepar")]],
-  knx:[["kan","Kanäle",p=>p.kan||"",1],["ma","Busstrom",p=>p.ma!=null?pdZ(p.ma)+" mA":"",1],["te","TE",p=>p.te?pdZ(p.te):"",1],["mont","Montage",p=>p.knx?(p.knx.art==="reg"?"Hutschiene":p.knx.mont||"Extern"):""]],
-  wallbox:[["kw","Leistung",p=>p.kw?p.kw+" kW":"",1],["ph","Phasen",p=>p.phasen||"",1],["lp","Ladepunkte",p=>p.wb&&p.wb.lps||"",1],["dc6","DC 6 mA",p=>p.wb&&p.wb.dc6||""]],
-  netzwerk:[["he","HE",p=>p.he||"",1],["ports","Ports",p=>p.ports||"",1],["poe","PoE",p=>p.poe?"ja":""]],
-  material:[["einheit","Einheit",p=>p.einheit||"Stück"],["son","Sonepar",p=>pdNr(p,"Sonepar")],["efg","EFG",p=>pdNr(p,"EFG")]],
-  alle:[["ber","Bereiche",p=>(p.ber||[]).map(pdBerName).join(", ")],["te","TE",p=>p.te?pdZ(p.te):"",1]]};
-let PD_LIMIT={}, PD_TS={k:"name",auf:true};
-function pdFdef(){ if(FDEF.pd) return; const B0=pdBerReihe()[0];
-  FDEF.pd={std:{sort:"name",grp:"kat",ber:B0,h:"alle",kat:"alle",st:"an"},ohne:["ber"],sort:[["name","Bezeichnung A–Z"],["nr","Artikelnummer A–Z"],["h","Hersteller A–Z"]],
-  gruppen:[{k:"grp",t:"Gruppieren",opts:[["kat","Nach Kategorie"],["h","Nach Hersteller"],["keine","Nicht gruppieren"]]},
-    {k:"h",t:"Hersteller",get opts(){ const b=fW("pd","ber"), Z=new Map(); pdAlle(b!=="alle"?{bereich:b}:null).forEach(p=>{ if(p.h) Z.set(p.h,(Z.get(p.h)||0)+1); }); return [["alle","Alle"],...[...Z].sort((a,b)=>b[1]-a[1]).slice(0,24).map(([h])=>[h,h])]; }},
-    {k:"kat",t:"Kategorie",get opts(){ const b=fW("pd","ber"), h=fW("pd","h"), Z=new Map(); pdAlle(b!=="alle"?{bereich:b}:null).filter(p=>h==="alle"||p.h===h).forEach(p=>{ if(p.kat) Z.set(p.kat,(Z.get(p.kat)||0)+1); }); return [["alle","Alle"],...[...Z].sort((a,b)=>b[1]-a[1]).slice(0,30).map(([k])=>[k,k])]; }},
-    {k:"st",t:"Anzeigen",opts:[["an","Alle sichtbaren"],["eigen","Von uns geändert oder angelegt"],["aus","Ausgeblendete"]]}],
-  liste:()=>pdListe()};
-  if(typeof SU_LISTE!=="undefined") SU_LISTE.produkte=()=>pdListe(); }
-function pdGefiltert(){ pdFdef(); const q=String(query||"").trim(), b=fW("pd","ber"), h=fW("pd","h"), k=fW("pd","kat"), st=fW("pd","st");
-  return pdAlle({bereich:b!=="alle"?b:null,mitAus:st==="aus"}).filter(p=>(st!=="aus"||p.aus)&&(st!=="eigen"||p.geaendert||p.eigenNeu)&&(h==="alle"||p.h===h)&&(k==="alle"||p.kat===k)&&(!q||suPasst(q,p.such))); }
-function pdKachel(p){ return `<button class="ktile${p.aus?" pd-aus":""}" data-act="pdAuf" data-id="${esc(p.id)}"><span class="ktile-bild pd-bild">${pdBild(p)}</span>
-  <span class="ktile-t"><b>${esc(p.name)}</b><span>${esc(pdFakten(p)||p.kat||"")}</span><small>${esc([p.h,p.nr].filter(Boolean).join(" · ")||pdBerName((p.ber||[])[0]))}</small></span></button>`; }
-/* Listenzeile: Bild klein, Bezeichnung, Hersteller · Nummer, rechts der wichtigste Wert des Bereichs */
-function pdZeile(p,b){ const s0=(PD_SP[b]||PD_SP.alle).filter(s=>s[3]&&s[2](p))[0], w=s0?String(s0[2](p)):"", sp=w&&/^[\d.,]+$/.test(w)?`${w} ${s0[1]==="Kanäle"&&w==="1"?"Kanal":s0[1]}`:w;
-  return `<button type="button" class="pd-z${p.aus?" pd-aus":""}" data-act="pdAuf" data-id="${esc(p.id)}"><span class="pd-zb pd-bild">${pdBild(p,true)}</span><span class="pd-zt"><b>${esc(p.name)}</b><small>${esc([[p.h,p.nr].filter(Boolean).join(" · "),pdFakten(p)].filter(Boolean).join(" · ")||p.kat||"")}</small></span>${sp?`<span class="pd-zw">${esc(String(sp))}</span>`:""}${icon("chev")}</button>`; }
-function pdTabelle(L,b,f1,f2){ const S=[...(f1?[["gruppe","Gruppe",f1]]:[]),...(f2?[["kat","Kategorie",f2]]:[]),...(PD_SP[b]||PD_SP.alle)], kopf=(k,t,cls)=>`<th class="${cls||""}"><button type="button" data-act="pdTs" data-k="${k}" aria-pressed="${PD_TS.k===k}">${esc(t)}${PD_TS.k===k?icon(PD_TS.auf?"pdAuf1":"pdAb1"):""}</button></th>`;
-  return `<div class="pd-tw"><table class="pd-t"><thead><tr><th class="pd-tbild"></th>${kopf("name","Bezeichnung")}${kopf("h","Hersteller")}${kopf("nr","Artikelnummer")}${S.map(s=>kopf(s[0],s[1],s[3]?"zahl":"")).join("")}</tr></thead><tbody>${L.map(p=>`<tr class="${p.aus?"pd-aus":""}" data-act="pdAuf" data-id="${esc(p.id)}"><td class="pd-tbild"><span class="pd-bild">${pdBild(p,true)}</span></td><td class="pd-tn">${esc(p.name)}</td><td>${esc(p.h||"")}</td><td class="pd-tnr">${esc(p.nr||"")}</td>${S.map(s=>`<td class="${s[3]?"zahl":""}">${esc(String(s[2](p)))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; }
-function pdSortiert(L,b){ const so=fW("pd","sort"), T=pdAnsicht(b)==="tabelle", [g1,g2]=pdEbenen(b,fW("pd","grp")), S=[["gruppe","Gruppe",g1],["kat","Kategorie",p=>p.kat||""],...(PD_SP[b]||PD_SP.alle)], sp=T&&S.find(s=>s[0]===PD_TS.k), r=T&&!PD_TS.auf?-1:1;
-  const wert=T?(sp?p=>sp[2](p):p=>p[PD_TS.k]||""):p=>so==="nr"?p.nr||"":so==="h"?(p.h||"")+" "+p.name:p.name, zahl=T&&sp&&sp[3];
-  return L.slice().sort((x,y)=>{ const a=wert(x), c=wert(y); if(a===""&&c!=="") return 1; if(c===""&&a!=="") return -1;
-    return r*(zahl?(parseFloat(String(a).replace(",","."))||0)-(parseFloat(String(c).replace(",","."))||0):String(a).localeCompare(String(c),"de",{numeric:true})); }); }
-/* Gruppen: Obergruppe je Bereich (aus den Grunddaten, gr), darin Kategorien. Selbst angelegte Bauteile landen über ihre Kategorie
-   in derselben Obergruppe wie gleichartige; bei „nach Hersteller“: Hersteller › Kategorie. */
+/* Filter-Eigenschaften: [Schlüssel, Name, Wert(p), Anzeige(v), Zahl?] – erscheinen nur, wenn sie in der Auswahl vorkommen */
+const pdPol=v=>/^\d+P$/.test(v)?v.replace("P","")+"-polig":v, pdE=k=>p=>p.eig&&p.eig[k]!=null?p.eig[k]:null;
+const PD_FAC=[
+  ["ber","Sortiment",p=>p.ber||[],v=>PD_SORTIMENT[v]||v],
+  ["kat","Kategorie",p=>p.kat||null],
+  ["h","Hersteller",p=>p.h||null],
+  ["char","Charakteristik",pdE("char")],
+  ["in","Nennstrom",pdE("in"),v=>pdZ(v)+" A",1],
+  ["pol","Polzahl",pdE("pol"),pdPol],
+  ["idn","Fehlerstrom",pdE("idn"),v=>v+" mA",1],
+  ["fityp","FI-Typ",pdE("fityp"),v=>"Typ "+v],
+  ["icn","Schaltvermögen",pdE("icn"),v=>pdZ(v)+" kA",1],
+  ["spd","Überspannungsschutz",pdE("spd"),v=>"Typ "+v],
+  ["kontakte","Kontakte",pdE("kontakte")],
+  ["quer","Querschnitt",pdE("quer"),v=>pdZ(v)+" mm²",1],
+  ["farbe","Farbe",pdE("farbe")],
+  ["messung","Messung",pdE("messung")],["protokoll","Schnittstelle",pdE("protokoll")],["mid","Eichung",pdE("mid")],
+  ["te","Breite",p=>p.te||null,v=>pdZ(v)+" TE",1],
+  ["kan","Kanäle",p=>p.kan||null,v=>String(v),1],
+  ["mont","Montage",p=>p.knx?(p.knx.art==="reg"?"Hutschiene":({UP:"Unterputz",AP:"Aufputz"})[p.knx.mont]||p.knx.mont||"Sonstige"):null],
+  ["ma","Busstrom",p=>p.knx&&p.ma!=null?p.ma:null,v=>pdZ(v)+" mA",1],
+  ["kw","Leistung",p=>p.kw?+p.kw||p.kw:null,v=>pdZ(v)+" kW",1],["phasen","Phasen",p=>p.phasen||null,v=>v+"-phasig"],
+  ["he","Höhe",p=>p.he||null,v=>v+" HE",1],["ports","Ports",p=>p.ports||null,v=>String(v),1],["poe","PoE",p=>p.poe?"mit PoE":null],
+  ["einheit","Einheit",p=>(p.ber||[]).includes("material")?p.einheit||"Stück":null],
+  ["st","Status",p=>[p.aus&&"Ausgeblendet",(p.geaendert||p.eigenNeu)&&"Von uns geändert"].filter(Boolean)]];
+const pdFacW=(f,p)=>{ const v=f[2](p); return v==null||v===""?[]:Array.isArray(v)?v:[v]; };
+const pdFacT=(f,v)=>f[3]?f[3](v):String(v);
+let PD_FX={}, PD_FX_ORT="", PD_FX_MEHR=new Set(), PD_LIMIT={}, PD_TS={k:"name",auf:true};
+function pdFdef(){ if(typeof SU_LISTE!=="undefined"&&!SU_LISTE.produkte) SU_LISTE.produkte=()=>pdListe(); if(typeof FDEF!=="undefined"&&!FDEF.pd) FDEF.pd={std:{},gruppen:[],liste:()=>pdListe()}; }
+/* Obergruppe je Bereich (aus den Grunddaten, gr) – selbst angelegte Bauteile über ihre Kategorie */
 const PD_GR_K={verteiler:"v",knx:"k",material:"m"};
 let PD_KG=null, PD_KG_V=-1;
-function pdObergruppe(p,b){ const k=PD_GR_K[b]; if(p.gr&&p.gr[k]) return p.gr[k]; const v=pdVersion();
+function pdObergruppe(p,b){ const k=PD_GR_K[b]; if(!k) return null; if(p.gr&&p.gr[k]) return p.gr[k]; const v=pdVersion();
   if(!PD_KG||PD_KG_V!==v){ PD_KG={}; pdAlle({mitAus:true}).forEach(x=>{ if(x.gr) Object.entries(x.gr).forEach(([kk,g])=>{ (PD_KG[kk]=PD_KG[kk]||{})[x.kat]=g; }); }); PD_KG_V=v; }
   return (PD_KG[k]||{})[p.kat]||"Weitere"; }
-function pdEbenen(b,grp){ const kat=p=>p.kat||"Ohne Kategorie";
-  if(grp==="keine") return [()=>"",null];
-  if(grp==="h") return [p=>p.h||"Ohne Hersteller",kat];
-  if(b==="alle") return [p=>pdBerName((p.ber||[])[0]),kat];
-  if(PD_GR_K[b]) return [p=>pdObergruppe(p,b),kat];
-  return [kat,null]; }
-const pdOffenKey=()=>fW("pd","ber")+"|"+fW("pd","grp");
-const pdOffen=()=>new Set((((typeof META!=="undefined"&&META.pdOffen)||{})[pdOffenKey()])||[]);
-const pdSubW=k=>(((typeof META!=="undefined"&&META.pdSub)||{})[pdOffenKey()+"|"+k])||"";
-const pdOrdne=(L,f)=>{ const G=new Map(); L.forEach(p=>{ const k=f(p); if(!G.has(k)) G.set(k,[]); G.get(k).push(p); }); return G; };
-/* Reihenfolge der Obergruppen wie im Verteiler gedacht: erst schützen, dann schalten …; Material wie in der Baustellen-App */
 const PD_GR_ORD={verteiler:["Schutz","Schalten","Steuern","Messen","Signalisieren","Versorgen","Verdrahten","KNX","Gebäudeautomation","Kommunikation","Zubehör"],
-  knx:["Aktoren","Sensoren und Melder","Bedienen und Anzeigen","System und Schnittstellen"],alle:PD_BER.map(x=>x[1])};
-PD_GR_ORD.material=["Leitungen & Kabel","Schutzgeräte","Verteiler & Zubehör","Klemmen & Verbindung","Dosen","Schalter & Steckdosen","Daten, SAT & Telefon","Rohr & Kanal","Befestigung & Kleinmaterial","Erdung & Potentialausgleich","Leuchten & Melder","Geräte & Pauschalen","Sonstiges"];   /* wie MAT_KAT der Baustellen-App */
-const pdGrOrd=b=>PD_GR_ORD[b]||[];
-const pdKeys=(G,ord)=>[...G.keys()].sort((x,y)=>{ if(x==="") return -1; if(y==="") return 1; const w=/^(Ohne|Weitere)\b/; if(w.test(x)!==w.test(y)) return w.test(x)?1:-1;
-  const i=(ord||[]).indexOf(x), j=(ord||[]).indexOf(y); if(i>=0||j>=0) return (i<0?99:i)-(j<0?99:j); return x.localeCompare(y,"de"); });
-/* Gruppen für alle drei Ansichten; zu wenige Gruppen (z. B. Wallboxen) → nach Hersteller, darin Kategorie */
-function pdGruppen(L,b,grp,q){ let [f1,f2]=pdEbenen(b,grp), G=pdOrdne(L,f1);
-  if(grp==="kat"&&!q&&G.size<3&&L.length>20){ [f1,f2]=pdEbenen(b,"h"); G=pdOrdne(L,f1); }
-  return {f1,f2,G,K:pdKeys(G,grp==="kat"?pdGrOrd(b):null)}; }
-const PD_ANS=[["liste","pdListe1","Liste"],["kacheln","pdKachel1","Kacheln"],["tabelle","pdTab1","Tabelle"]];
-const pdAnsKn=()=>PD_ANS.filter(x=>x[0]!=="tabelle"||pdPC());
-/* Vorschaubilder der Gruppen (1.68.0): von Max mit ChatGPT gezeichnet, liegen unter produkte/gruppen/ – sonst Bild des ersten Bauteils */
+  knx:["Aktoren","Sensoren und Melder","Bedienen und Anzeigen","System und Schnittstellen"],
+  material:["Leitungen & Kabel","Schutzgeräte","Verteiler & Zubehör","Klemmen & Verbindung","Dosen","Schalter & Steckdosen","Daten, SAT & Telefon","Rohr & Kanal","Befestigung & Kleinmaterial","Erdung & Potentialausgleich","Leuchten & Melder","Geräte & Pauschalen","Sonstiges"]};
+const pdOrdKeys=(keys,ord)=>keys.sort((x,y)=>{ const w=/^(Ohne|Weitere)\b/; if(w.test(x)!==w.test(y)) return w.test(x)?1:-1; const i=(ord||[]).indexOf(x), j=(ord||[]).indexOf(y); if(i>=0||j>=0) return (i<0?99:i)-(j<0?99:j); return x.localeCompare(y,"de"); });
+/* Vorschaubilder der Gruppen: von Max mit ChatGPT gezeichnet (produkte/gruppen/) */
 const PD_GR_BILD={verteiler:{Schutz:"verteiler-schutz",Schalten:"verteiler-schalten",Steuern:"verteiler-steuern",Messen:"verteiler-messen",Signalisieren:"verteiler-signalisieren",Versorgen:"verteiler-versorgen",
     Verdrahten:"verteiler-verdrahten",KNX:"verteiler-knx","Gebäudeautomation":"verteiler-gebäudeautomation",Kommunikation:"verteiler-kommunikation","Zubehör":"verteiler-zubehör","Weitere Geräte":"verteiler-weitere",Weitere:"verteiler-weitere"},
   knx:{Aktoren:"knx-aktoren","Sensoren und Melder":"knx-sensoren","Bedienen und Anzeigen":"knx-bedienen","System und Schnittstellen":"knx-system"},
   material:{"Leitungen & Kabel":"material-leitungen","Schutzgeräte":"material-schutzgeräte","Verteiler & Zubehör":"material-verteiler","Klemmen & Verbindung":"material-klemmen",Dosen:"material-dosen","Schalter & Steckdosen":"material-schalter",
-    "Daten, SAT & Telefon":"material-daten","Rohr & Kanal":"material-rohr","Befestigung & Kleinmaterial":"material-befestigung","Erdung & Potentialausgleich":"material-erdung","Leuchten & Melder":"material-leuchten","Geräte & Pauschalen":"material-geräte",Sonstiges:"verteiler-weitere",Weitere:"verteiler-weitere"},
-  alle:{Verteiler:"verteiler-schutz",KNX:"knx-aktoren",Material:"material-leitungen"}};
-const pdGrBild=(X,k,b)=>{ const f=k!=null&&fW("pd","grp")==="kat"&&(PD_GR_BILD[b]||{})[k];
-  return f?`<img class="pd-grimg" src="../produkte/gruppen/${encodeURIComponent(f)}.webp" alt="" loading="lazy">`:pdBild(X.find(p=>p.gkDatei||p.knx||p.net||p.bild)||X[0],true); };
-const pdUnter=(X,f2)=>{ const U=[...new Set(X.map(p=>f2?f2(p):p.h).filter(Boolean))]; return U.slice(0,3).join(", ")+(U.length>3?` und ${U.length-3} weitere`:""); };
-/* Liste:  Gruppen als Zeilen zum Auf- und Zuklappen.
-   Kacheln: Gruppen als Ordner-Kacheln – antippen öffnet die Gruppe als eigene Seite (zurück mit dem Pfeil).
-   Tabelle: alles in einer Tabelle mit Spalten Gruppe und Kategorie, sortierbar (nur PC). */
-function pdListe(){ pdFdef(); if(!PD_VOLL) pdLaden();
-  const b=fW("pd","ber"), ans=pdAnsicht(b), grp=fW("pd","grp"), q=String(query||"").trim(), L=pdSortiert(pdGefiltert(),b);
-  const {f1,f2,G,K}=pdGruppen(L,b,grp,q), g=nav.g!=null&&G.has(nav.g)?nav.g:null;
-  /* beim Suchen zeigen die Chips die Treffer je Bereich */
-  const anz=x=>{ const A=x==="alle"?pdAlle():pdAlle({bereich:x}); return q?A.filter(p=>suPasst(q,p.such)).length:A.length; }, AZ={}; pdBerReihe().forEach(x=>{ if(PD_VOLL||x===b) AZ[x]=anz(x); });
-  const chips=nav.g!=null?"":`<div class="chips pd-chips">${pdBerReihe().map(x=>`<button type="button" class="chip${q&&AZ[x]===0?" pd-leer":""}" data-act="pdBerW" data-v="${x}" aria-pressed="${x===b}">${x==="alle"?"Alle":pdBerName(x)}${AZ[x]!=null?`<span class="chip-n">${AZ[x].toLocaleString("de-DE")}</span>`:""}</button>`).join("")}</div>`;
-  const offen=pdOffen(), auto=!!q||K.length<=3||grp==="keine", alleOffen=auto||K.every(k=>offen.has(k));
-  const X0=g!=null?G.get(g):L, zahl=`<div class="pd-leiste"><span class="pd-zahl">${X0.length.toLocaleString("de-DE")} ${X0.length===1?"Bauteil":"Bauteile"}${g==null&&K.length>1&&ans!=="tabelle"?` · ${K.length} Gruppen`:""}${fAktiv("pd")?` · <button type="button" class="btn-text" data-act="pdFilterWeg">Filter aus</button>`:""}</span>${g==null&&ans==="liste"&&!auto&&K.length>1?`<button type="button" class="btn-text pd-allauf" data-act="pdAlleAuf" data-v="${alleOffen?"zu":"auf"}">${alleOffen?"Alle zuklappen":"Alle aufklappen"}</button>`:""}</div>`;
-  if(!L.length){ const anders=q?pdBerReihe().filter(x=>x!==b&&x!=="alle"&&AZ[x]>0):[];
-    return `${chips}${zahl}<p class="meta" style="text-align:center;margin-top:24px">${!PD_VOLL&&b!==pdBerReihe()[0]?"Die Produktdatenbank wird geladen …":q?`Nichts gefunden für „${esc(q)}“ in ${b==="alle"?"allen Bereichen":pdBerName(b)}.`:"Keine Bauteile für diesen Filter."}</p>${anders.length?`<div class="pd-links" style="justify-content:center">${anders.map(x=>`<button type="button" class="btn-tonal" data-act="pdBerW" data-v="${x}">${AZ[x]} in ${pdBerName(x)}</button>`).join("")}</div>`:""}`; }
-  const std=ans==="tabelle"?100:ans==="kacheln"?24:30;
-  const inhalt=(key,X,lim0)=>{ const lim=PD_LIMIT[key]||lim0||std, S=X.slice(0,lim), mehr=X.length-S.length;
-    return (ans==="kacheln"?`<div class="katgrid">${S.map(pdKachel).join("")}</div>`:ans==="tabelle"?pdTabelle(S,b):`<div class="list pd-l">${S.map(p=>pdZeile(p,b)).join("")}</div>`)
-      +(mehr&&!(lim0&&!PD_LIMIT[key])?`<div class="pd-mehr"><button type="button" class="btn-tonal" data-act="pdMehr" data-k="${esc(key)}">Weitere ${Math.min(std,mehr)} von ${mehr} anzeigen</button></div>`:""); };
-  /* Inhalt einer Gruppe: Kategorien als Chips; „Alle“ zeigt je Kategorie die ersten, dann „Alle n“ */
-  const innen=(k,X)=>{ if(!f2) return inhalt(k,X); const U=pdOrdne(X,f2), UK=[...U.keys()].sort((x,y)=>U.get(y).length-U.get(x).length||x.localeCompare(y,"de"));
-    if(UK.length<2) return inhalt(k,X); const s=UK.includes(pdSubW(k))?pdSubW(k):"";
-    const uc=`<div class="chips pd-chips pd-uchips">${[["","Alle",X.length],...UK.map(u=>[u,u,U.get(u).length])].map(([v,tx,n])=>`<button type="button" class="chip" data-act="pdSub" data-g="${esc(k)}" data-v="${esc(v)}" aria-pressed="${s===v}">${esc(tx)}<span class="chip-n">${n}</span></button>`).join("")}</div>`;
-    if(s) return uc+inhalt(k+"|"+s,U.get(s));
-    const proU=ans==="tabelle"?12:ans==="kacheln"?(pdPC()?5:4):5;
-    return uc+UK.map(u=>{ const Y=U.get(u); return `<div class="pd-uk"><b>${esc(u)}</b><small>${Y.length}</small>${Y.length>proU&&!PD_LIMIT[k+"|"+u]?`<button type="button" class="btn-text" data-act="pdSub" data-g="${esc(k)}" data-v="${esc(u)}">Alle ${Y.length}</button>`:""}</div>${inhalt(k+"|"+u,Y,proU)}`; }).join(""); };
-  /* geöffnete Gruppe als eigene Seite */
-  if(g!=null) return zahl+innen(g,G.get(g));
-  if(ans==="tabelle"){ const S=L.slice(0,PD_LIMIT["*"]||100), mehr=L.length-S.length;
-    return chips+zahl+pdTabelle(S,b,f1,f2)+(mehr?`<div class="pd-mehr"><button type="button" class="btn-tonal" data-act="pdMehr" data-k="*">Weitere ${Math.min(100,mehr)} von ${mehr} anzeigen</button></div>`:""); }
-  if(ans==="kacheln"&&!q&&K.length>1&&grp!=="keine")
-    return chips+zahl+`<div class="pd-ordner">${K.map(k=>{ const X=G.get(k); return `<button type="button" class="pd-ok" data-act="pdOrdner" data-k="${esc(k)}"><span class="pd-okb pd-bild">${pdGrBild(X,k,b)}</span><span class="pd-okt"><b>${esc(k)}</b><small>${esc(pdUnter(X,f2))}</small></span><span class="pd-okn">${X.length}</span></button>`; }).join("")}</div>`;
-  const gruppen=K.map(k=>{ const X=G.get(k); if(k==="") return inhalt(k,X); const auf=auto||offen.has(k);
-    return `<section class="pd-g${auf?" auf":""}"><button type="button" class="pd-gk" data-act="pdGrp" data-k="${esc(k)}" aria-expanded="${auf}"><span class="pd-gb pd-bild">${pdGrBild(X,k,b)}</span><span class="pd-gt"><b>${esc(k)}</b><small>${esc(pdUnter(X,f2))}</small></span><span class="pd-gn">${X.length}</span>${icon("chev")}</button>${auf?`<div class="pd-gi">${innen(k,X)}</div>`:""}</section>`; }).join("");
-  return chips+zahl+(!PD_VOLL&&b!==pdBerReihe()[0]?`<p class="meta">Noch nicht alle Bauteile geladen …</p>`:"")+gruppen; }
+    "Daten, SAT & Telefon":"material-daten","Rohr & Kanal":"material-rohr","Befestigung & Kleinmaterial":"material-befestigung","Erdung & Potentialausgleich":"material-erdung","Leuchten & Melder":"material-leuchten","Geräte & Pauschalen":"material-geräte",Sonstiges:"verteiler-weitere",Weitere:"verteiler-weitere"}};
+const pdGrImg=f=>`<img class="pd-grimg" src="../produkte/gruppen/${encodeURIComponent(f)}.webp" alt="" loading="lazy">`;
+const pdGrBild=(X,k,b)=>{ const f=(PD_GR_BILD[b]||{})[k]; return f?pdGrImg(f):pdBild(X.find(p=>p.gkDatei||p.knx||p.net||p.bild)||X[0],true); };
+const PD_ANS=[["liste","pdListe1","Liste"],["kacheln","pdKachel1","Kacheln"],["tabelle","pdTab1","Tabelle"]];
+const pdAnsKn=()=>PD_ANS.filter(x=>x[0]!=="tabelle"||pdPC());
+function pdKachel(p){ return `<button class="ktile${p.aus?" pd-aus":""}" data-act="pdAuf" data-id="${esc(p.id)}"><span class="ktile-bild pd-bild">${pdBild(p)}</span>
+  <span class="ktile-t"><b>${esc(p.name)}</b><span>${esc(pdFakten(p)||p.kat||"")}</span><small>${esc([p.h,p.nr].filter(Boolean).join(" · ")||pdBerName((p.ber||[])[0]))}</small></span></button>`; }
+/* Listenzeile: Bild klein, Bezeichnung, Hersteller · Nummer · Kennwerte, rechts der wichtigste Wert */
+function pdZeile(p,F){ const s0=(F||[]).find(f=>f[4]&&pdFacW(f,p).length), sp=s0?pdFacT(s0,pdFacW(s0,p)[0]):"";
+  return `<button type="button" class="pd-z${p.aus?" pd-aus":""}" data-act="pdAuf" data-id="${esc(p.id)}"><span class="pd-zb pd-bild">${pdBild(p,true)}</span><span class="pd-zt"><b>${esc(p.name)}</b><small>${esc([[p.h,p.nr].filter(Boolean).join(" · "),pdFakten(p)].filter(Boolean).join(" · ")||p.kat||"")}</small></span>${sp?`<span class="pd-zw">${esc(sp)}</span>`:""}${icon("chev")}</button>`; }
+function pdTabelle(L,F){ const S=(F||[]).filter(f=>!["ber","h","st"].includes(f[0])).slice(0,6), kopf=(k,t,cls)=>`<th class="${cls||""}"><button type="button" data-act="pdTs" data-k="${k}" aria-pressed="${PD_TS.k===k}">${esc(t)}${PD_TS.k===k?icon(PD_TS.auf?"pdAuf1":"pdAb1"):""}</button></th>`;
+  return `<div class="pd-tw"><table class="pd-t"><thead><tr><th class="pd-tbild"></th>${kopf("name","Bezeichnung")}${kopf("h","Hersteller")}${kopf("nr","Artikelnummer")}${S.map(f=>kopf(f[0],f[1],f[4]?"zahl":"")).join("")}</tr></thead><tbody>${L.map(p=>`<tr class="${p.aus?"pd-aus":""}" data-act="pdAuf" data-id="${esc(p.id)}"><td class="pd-tbild"><span class="pd-bild">${pdBild(p,true)}</span></td><td class="pd-tn">${esc(p.name)}</td><td>${esc(p.h||"")}</td><td class="pd-tnr">${esc(p.nr||"")}</td>${S.map(f=>`<td class="${f[4]?"zahl":""}">${esc(pdFacW(f,p).map(v=>pdFacT(f,v)).join(", "))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; }
+/* Sortieren: Bezeichnung, Hersteller, Artikelnummer oder eine Zahl-Eigenschaft */
+function pdSortiere(L){ const k=PD_TS.k, f=PD_FAC.find(x=>x[0]===k), r=PD_TS.auf?1:-1, wert=f?p=>{ const w=pdFacW(f,p); return w.length?w[0]:""; }:p=>k==="h"?(p.h||"")+" "+p.name:k==="nr"?p.nr||"":p.name||"";
+  return L.slice().sort((x,y)=>{ const a=wert(x), c=wert(y); if(a===""&&c!=="") return 1; if(c===""&&a!=="") return -1;
+    return r*((f&&f[4])?(parseFloat(a)||0)-(parseFloat(c)||0):String(a).localeCompare(String(c),"de",{numeric:true})); }); }
+/* ---- Auswahl: Ort (Sortiment, Gruppe) + Suche + Filter ---- */
+function pdBasis(){ const q=String(query||"").trim(), b=nav.ber||null, g=nav.g||null;
+  let L=pdAlle({bereich:b,mitAus:true}); if(g&&g!=="*") L=L.filter(p=>pdObergruppe(p,b)===g); if(q) L=L.filter(p=>suPasst(q,p.such));
+  if(!(PD_FX.st||[]).includes("Ausgeblendet")) L=L.filter(p=>!p.aus); return L; }
+function pdFxOrt(){ const o=[nav.ber||"",nav.g||""].join("|"); if(o!==PD_FX_ORT){ PD_FX={}; PD_FX_ORT=o; PD_LIMIT={}; PD_FX_MEHR=new Set(); } }
+const pdPasst=(p,ohne)=>Object.entries(PD_FX).every(([k,V])=>k===ohne||!V.length||(f=>!f||pdFacW(f,p).some(v=>V.includes(String(v))))(PD_FAC.find(x=>x[0]===k)));
+/* Filter, die in der Auswahl vorkommen – mit Anzahl (gezählt ohne den eigenen Filter, wie im Shop) */
+function pdFacetten(B){ const R=[]; PD_FAC.forEach(f=>{ if(f[0]==="st"&&!pdDarf()) return; if(f[0]==="ber"&&nav.ber) return; if(f[0]==="kat"&&!nav.ber&&!String(query||"").trim()) return;
+    const X=B.filter(p=>pdPasst(p,f[0])), Z=new Map(); let mit=0; X.forEach(p=>{ const W=pdFacW(f,p); if(W.length) mit++; W.forEach(v=>Z.set(String(v),(Z.get(String(v))||0)+1)); });
+    const sel=PD_FX[f[0]]||[]; if(!sel.length&&(Z.size<2||mit<X.length*0.2)) return;
+    const V=[...Z].sort((a,b)=>f[4]?(parseFloat(a[0])||0)-(parseFloat(b[0])||0):b[1]-a[1]||a[0].localeCompare(b[0],"de",{numeric:true}));
+    sel.forEach(s=>{ if(!Z.has(s)) V.push([s,0]); }); R.push({f,V,sel}); }); return R; }
+const pdFxAnz=()=>Object.values(PD_FX).reduce((s,V)=>s+V.length,0);
+function pdFacHtml(Fc){ if(!Fc.length) return `<p class="meta">Keine weiteren Filter für diese Auswahl.</p>`;
+  return Fc.map(({f,V,sel})=>{ const mehr=PD_FX_MEHR.has(f[0]), S=mehr?V:V.slice(0,f[0]==="h"||f[0]==="kat"?8:6);
+    return `<section class="pd-fs"><h4>${esc(f[1])}${sel.length?`<button type="button" class="btn-text" data-act="pdFxWeg" data-k="${f[0]}">Zurücksetzen</button>`:""}</h4>${S.map(([v,n])=>`<button type="button" class="pd-fv" data-act="pdFx" data-k="${f[0]}" data-v="${esc(v)}" aria-pressed="${sel.includes(v)}"${!n&&!sel.includes(v)?" disabled":""}><span>${esc(pdFacT(f,v))}</span><small>${n}</small></button>`).join("")}${V.length>S.length||mehr&&V.length>8?`<button type="button" class="btn-text pd-fmehr" data-act="pdFxMehr" data-k="${f[0]}">${mehr?"Weniger":`Alle ${V.length} anzeigen`}</button>`:""}</section>`; }).join(""); }
+/* ---- Startseite ---- */
+const PD_ZAEHL=[];   /* jede App meldet: () => Map(Bauteil-Kennung → Anzahl verbaut) */
+function pdOftVerbaut(){ const Z=new Map(); PD_ZAEHL.forEach(f=>{ try{ f().forEach((n,id)=>Z.set(id,(Z.get(id)||0)+n)); }catch(e){ console.warn("oft verbaut",e); } });
+  return [...Z].sort((a,b)=>b[1]-a[1]).map(([id,n])=>[pdVon(id),n]).filter(x=>x[0]&&!x[0].aus).slice(0,8); }
+function pdStart(){ const R=pdBerReihe();
+  const kach=R.map(b=>{ const L=pdAlle({bereich:b}), f=PD_SORT_BILD[b], bsp=!f&&L.find(p=>p.bild||p.gkDatei);
+    return `<button type="button" class="pd-ok pd-sort" data-act="pdOrt" data-ber="${b}"><span class="pd-okb pd-bild">${f?pdGrImg(f):bsp?pdBild(bsp):`<span class="pd-ph">${icon("ev")}</span>`}</span><span class="pd-okt"><b>${esc(PD_SORTIMENT[b])}</b><small>${esc(PD_SORT_TXT[b])}</small></span><span class="pd-okn">${(PD_VOLL||b===R[0]?L.length:"…").toLocaleString("de-DE")}</span></button>`; }).join("");
+  const oft=pdOftVerbaut(), zul=(((typeof META!=="undefined"&&META.pdZul)||[]).map(id=>pdVon(id)).filter(p=>p&&!p.aus)).slice(0,8);
+  return `<h2 class="pd-h">Sortimente</h2><div class="pd-ordner pd-sorte">${kach}</div>
+    ${oft.length?`<h2 class="pd-h">Bei uns oft verbaut</h2><div class="pd-minis">${oft.map(([p,n])=>pdMini(p,`${n}× verbaut`)).join("")}</div>`:""}
+    ${zul.length?`<h2 class="pd-h">Zuletzt angesehen</h2><div class="pd-minis">${zul.map(p=>pdMini(p)).join("")}</div>`:""}`; }
+/* Pfad: Produkte › Sortiment › Gruppe */
+function pdPfad(){ const T=[["Produkte",""]]; if(nav.ber) T.push([PD_SORTIMENT[nav.ber]||nav.ber,`data-ber="${nav.ber}"`]); if(nav.g) T.push([nav.g==="*"?"Alle Produkte":nav.g,`data-ber="${nav.ber}" data-g="${esc(nav.g)}"`]);
+  return `<nav class="pd-pfad" aria-label="Pfad">${T.map(([t,a],i)=>i<T.length-1?`<button type="button" data-act="pdOrt" ${a}>${esc(t)}</button>${icon("chev")}`:`<b>${esc(t)}</b>`).join("")}</nav>`; }
+/* ---- Seite ---- */
+function pdListe(){ pdFdef(); if(!PD_VOLL) pdLaden(); pdFxOrt();
+  const q=String(query||"").trim(), b=nav.ber||null, g=nav.g||null;
+  if(!b&&!q) return pdStart();
+  if(!PD_VOLL&&b!==pdBerReihe()[0]) return `${pdPfad()}<p class="meta" style="text-align:center;margin-top:32px">Die Produktdatenbank wird geladen …</p>`;
+  /* Sortiment mit Gruppen, noch keine Gruppe gewählt und keine Suche: Gruppen als Kacheln */
+  if(b&&!g&&!q&&PD_GR_K[b]&&!pdFxAnz()){ const L=pdAlle({bereich:b}), G=new Map(); L.forEach(p=>{ const k=pdObergruppe(p,b); if(!G.has(k)) G.set(k,[]); G.get(k).push(p); });
+    return `${pdPfad()}<div class="pd-ordner">${pdOrdKeys([...G.keys()],PD_GR_ORD[b]).map(k=>{ const X=G.get(k), U=[...new Set(X.map(p=>p.kat).filter(Boolean))];
+      return `<button type="button" class="pd-ok" data-act="pdOrt" data-ber="${b}" data-g="${esc(k)}"><span class="pd-okb pd-bild">${pdGrBild(X,k,b)}</span><span class="pd-okt"><b>${esc(k)}</b><small>${esc(U.slice(0,3).join(", ")+(U.length>3?` und ${U.length-3} weitere`:""))}</small></span><span class="pd-okn">${X.length}</span></button>`; }).join("")}</div>
+      <div class="pd-mehr"><button type="button" class="btn-tonal" data-act="pdOrt" data-ber="${b}" data-g="*">Alle ${L.length.toLocaleString("de-DE")} Produkte mit Filtern</button></div>`; }
+  /* Ergebnisse mit Filtern */
+  const B=pdBasis(), Fc=pdFacetten(B), L=pdSortiere(B.filter(p=>pdPasst(p))), ans=pdAnsicht(b), F=Fc.map(x=>x.f).concat(PD_FAC.filter(f=>f[4]&&!Fc.some(x=>x.f===f)&&L.some(p=>pdFacW(f,p).length)));
+  const std=ans==="tabelle"?100:ans==="kacheln"?48:60, lim=PD_LIMIT["*"]||std, S=L.slice(0,lim), mehr=L.length-S.length;
+  const aktiv=Object.entries(PD_FX).flatMap(([k,V])=>{ const f=PD_FAC.find(x=>x[0]===k); return f?V.map(v=>`<button type="button" class="chip pd-fchip" data-act="pdFx" data-k="${k}" data-v="${esc(v)}" aria-pressed="true">${esc(pdFacT(f,v))}${icon("close")}</button>`):[]; }).join("");
+  const sortT=PD_TS.k==="name"?"Bezeichnung":PD_TS.k==="h"?"Hersteller":PD_TS.k==="nr"?"Artikelnummer":(PD_FAC.find(f=>f[0]===PD_TS.k)||[,"Bezeichnung"])[1];
+  const leiste=`<div class="pd-leiste"><span class="pd-zahl">${L.length.toLocaleString("de-DE")} ${L.length===1?"Produkt":"Produkte"}${q?` für „${esc(q)}“`:""}${q&&b?` in ${esc(g&&g!=="*"?g:PD_SORTIMENT[b])} · <button type="button" class="btn-text" data-act="pdOrt">überall suchen</button>`:""}</span>
+    <button type="button" class="btn-text pd-sortk" data-act="pdSortMenue">${icon("vgSort")}<span>${esc(sortT)}</span></button>${!pdBreit()?`<button type="button" class="btn-tonal pd-filterk" data-act="pdFilterDlg">${icon("filter_list")}<span>Filter${pdFxAnz()?` (${pdFxAnz()})`:""}</span></button>`:""}</div>
+    ${aktiv?`<div class="pd-aktiv">${aktiv}<button type="button" class="btn-text" data-act="pdFxAlleWeg">Alle Filter löschen</button></div>`:""}`;
+  const inhalt=!L.length?`<p class="meta" style="text-align:center;margin-top:24px">${q?`Nichts gefunden für „${esc(q)}“.`:"Keine Produkte für diese Filter."}</p>`
+    :(ans==="kacheln"?`<div class="katgrid">${S.map(pdKachel).join("")}</div>`:ans==="tabelle"?pdTabelle(S,F):`<div class="list pd-l">${S.map(p=>pdZeile(p,F)).join("")}</div>`)
+     +(mehr?`<div class="pd-mehr"><button type="button" class="btn-tonal" data-act="pdMehr">Weitere ${Math.min(std,mehr)} von ${mehr} anzeigen</button></div>`:"");
+  return `${pdPfad()}<div class="pd-shop${pdBreit()?" mit-spalte":""}">${pdBreit()?`<aside class="pd-spalte" id="pdSpalte">${pdFacHtml(Fc)}</aside>`:""}<div class="pd-erg">${leiste}${inhalt}</div></div>`; }
 /* Kopf wie Bibliothek und Aufträge: Suchfeld, rechts daneben der Ansicht-Schieber (Handy: Knopf im Suchfeld öffnet ein Menü) */
-function produkteView(){ pdFdef(); if(!PD_VOLL&&fW("pd","ber")!==pdBerReihe()[0]) pdLaden(); const an=pdAnsicht(fW("pd","ber"));
-  const ph=typeof WIDE!=="undefined"&&!WIDE.matches?"Bezeichnung, Artikel-Nr.":"Hersteller, Bezeichnung, Artikel- oder Sonepar-Nr.";
-  return `<div class="narrow pd-seite"><div class="bib-kopf">${searchBar(ph,fKnopf("pd")).replace(/<\/div>\s*$/,`<button type="button" class="such-f such-ans" data-act="ansMenue" aria-label="Ansicht wechseln" title="Ansicht">${icon((PD_ANS.find(x=>x[0]===an)||PD_ANS[0])[1])}</button></div>`)}<div class="seg ans-seg" role="group" aria-label="Ansicht">${pdAnsKn().map(([v,ic,t])=>`<button data-act="pdAnsicht" data-v="${v}" aria-pressed="${an===v}" title="${t}">${icon(ic)}</button>`).join("")}</div></div><div id="res">${pdListe()}</div></div>`; }
-const pdFab=()=>["pdNeu",pdDarf()?"Bauteil":"Material","add"];   /* Material dürfen alle anlegen */
+function produkteView(){ pdFdef(); pdFxOrt(); const b=nav.ber||null, an=pdAnsicht(b);
+  if(!PD_VOLL&&b&&b!==pdBerReihe()[0]) pdLaden();
+  const ph=typeof WIDE!=="undefined"&&!WIDE.matches?"Produkt, Hersteller, Artikel-Nr.":`${b?`In ${nav.g&&nav.g!=="*"?nav.g:PD_SORTIMENT[b]} suchen – `:""}Bezeichnung, Hersteller, Artikel- oder Sonepar-Nr.`;
+  const sb=searchBar(ph,"").replace(/<\/div>\s*$/,`<button type="button" class="such-f such-ans" data-act="ansMenue" aria-label="Ansicht wechseln" title="Ansicht">${icon((PD_ANS.find(x=>x[0]===an)||PD_ANS[0])[1])}</button></div>`);
+  return `<div class="narrow pd-seite"><div class="bib-kopf">${sb}<div class="seg ans-seg" role="group" aria-label="Ansicht">${pdAnsKn().map(([v,ic,t])=>`<button data-act="pdAnsicht" data-v="${v}" aria-pressed="${an===v}" title="${t}">${icon(ic)}</button>`).join("")}</div></div><div id="res">${pdListe()}</div></div>`; }
+/* Filter am Handy/Tablet: eigenes Blatt, wirkt sofort */
+function pdFilterDlg(){ const B=pdBasis(); dialog("Filter",`<div id="pdFxDlg" class="pd-fdlg">${pdFacHtml(pdFacetten(B))}</div>`,`<button class="btn-text" data-act="pdFxAlleWeg">Alle löschen</button><span style="flex:1"></span><button class="btn-tonal" data-act="cancel" id="pdFxZu">${B.filter(p=>pdPasst(p)).length} Produkte anzeigen</button>`,{breit:true}); }
+function pdFxNeu(){ const d=document.getElementById("pdFxDlg"); if(d){ const B=pdBasis(); d.innerHTML=pdFacHtml(pdFacetten(B)); const z=document.getElementById("pdFxZu"); if(z) z.textContent=`${B.filter(p=>pdPasst(p)).length} Produkte anzeigen`; } pdNeuZeichnen(); }
+const pdFab=()=>["pdNeu","Produkt","add"];   /* Material dürfen alle anlegen */
 /* ===== Steckbrief (1.67.0, Max 01.12.2026): Bild + Kennwerte oben, Links nach außen, Technische Daten, Bestellnummern,
    Varianten (gleicher Hersteller, gleiche Baureihe) und Alternativen (gleiche Kategorie, andere Hersteller), wo verbaut ===== */
 /* Herstellerseiten nur mit geprüftem Adressmuster (se.com, new.abb.com); sonst Websuche */
@@ -225,48 +245,64 @@ const pdSuche=q=>`https://www.google.com/search?q=${encodeURIComponent(q)}`;
 function pdLinks(p){ const e=p.knx, w=p.wb, nr=(w&&w.artnr)||p.nr||"", ds=((w&&String(w.quelle||"").match(/https?:\/\/\S+/))||[])[0]||(e&&e.q)||"";
   const a=p.gk&&typeof GK_MAP!=="undefined"?GK_MAP.get(p.gk):null;
   return {nr,ds,dsSuche:!ds&&p.h&&nr?pdSuche(`${p.h} ${nr} Datenblatt`):"",herst:p.h&&nr&&PD_HERST_URL[p.h]?PD_HERST_URL[p.h](nr):"",web:pdSuche([p.h,nr||p.name].filter(Boolean).join(" ")),grafik:a&&a.provenance&&a.provenance.sourceUrl||""}; }
-const pdSerie=p=>String(p.nr||p.name||"").toUpperCase().replace(/[^A-Z0-9]/g," ").trim().split(/\s+/)[0].replace(/\d.*$/,"")||"";
-function pdVerwandte(p){ const A=pdAlle(), s=pdSerie(p), k=p.kat;
-  const varianten=s.length>=2?A.filter(x=>x!==p&&x.h===p.h&&x.kat===k&&pdSerie(x)===s).slice(0,16):[];
-  const alt=A.filter(x=>x!==p&&x.kat===k&&x.h!==p.h&&(p.te==null||x.te==null||x.te===p.te)).slice(0,8);
+/* Baureihe: aus dem Gerätekatalog (serie), sonst erster Teil der Bezeichnung */
+const pdSerie=p=>p.serie||String(p.name||"").split(/\s+/)[0]||"";
+function pdVerwandte(p){ const A=pdAlle(), s=pdSerie(p);
+  const varianten=s?A.filter(x=>x!==p&&x.h===p.h&&pdSerie(x)===s&&x.kat===p.kat).slice(0,24):[];
+  const alt=A.filter(x=>x!==p&&x.kat===p.kat&&x.h!==p.h&&(p.te==null||x.te==null||x.te===p.te)&&(!p.eig||!x.eig||((!p.eig.in||x.eig.in===p.eig.in)&&(!p.eig.pol||x.eig.pol===p.eig.pol)))).slice(0,8);
   return {varianten,alt}; }
-const pdMini=p=>`<button type="button" class="pd-mini" data-act="pdAuf" data-id="${esc(p.id)}"><span class="pd-minib pd-bild">${pdBild(p,true)}</span><span class="pd-minit"><b>${esc(p.name)}</b><small>${esc([p.h,p.nr].filter(Boolean).join(" · ")||pdFakten(p))}</small></span></button>`;
-function produktView(p){ const e=p.knx, w=p.wb, kx=e&&typeof kxkBusKurz==="function", L=pdLinks(p), {varianten,alt}=pdVerwandte(p);
+const pdMini=(p,extra)=>`<button type="button" class="pd-mini" data-act="pdAuf" data-id="${esc(p.id)}"><span class="pd-minib pd-bild">${pdBild(p,true)}</span><span class="pd-minit"><b>${esc(p.name)}</b><small>${esc([extra,[p.h,p.nr].filter(Boolean).join(" · ")||pdFakten(p)].filter(Boolean).join(" · "))}</small></span></button>`;
+/* Eigenschaften eines Bauteils als [Name, Wert] (für Kennwerte und Technische Daten) */
+function pdEigenschaften(p){ return PD_FAC.filter(f=>!["ber","kat","h","st","einheit"].includes(f[0])).map(f=>{ const W=pdFacW(f,p); return W.length?[f[1],W.map(v=>pdFacT(f,v)).join(", ")]:null; }).filter(Boolean); }
+/* ===== Produktseite (1.69.0): aufgebaut wie im Großhändler-Shop =====
+   oben Pfad; links großes Bild, rechts Hersteller, Bezeichnung, Artikelnummer, Kennwerte, Aktionen;
+   darunter Technische Daten | Bestellnummern + wo verbaut; dann Varianten der Baureihe und Alternativen */
+function pdZulMerken(id){ try{ if((META.pdZul||[])[0]===id) return; META.pdZul=[id,...(META.pdZul||[]).filter(x=>x!==id)].slice(0,12); metaSave(); }catch(e){} }
+function produktView(p){ pdZulMerken(p.id); const e=p.knx, w=p.wb, L=pdLinks(p), {varianten,alt}=pdVerwandte(p), E=pdEigenschaften(p), kx=e&&typeof kxkBusKurz==="function";
+  const B=(p.ber||[])[0], b0=pdBerReihe().find(x=>(p.ber||[]).includes(x))||B, g0=b0&&PD_GR_K[b0]?pdObergruppe(p,b0):null;
+  const pfad=`<nav class="pd-pfad" aria-label="Pfad"><button type="button" data-act="pdOrt">Produkte</button>${icon("chev")}${b0?`<button type="button" data-act="pdOrt" data-ber="${b0}">${esc(PD_SORTIMENT[b0]||b0)}</button>${icon("chev")}`:""}${g0?`<button type="button" data-act="pdOrt" data-ber="${b0}" data-g="${esc(g0)}">${esc(g0)}</button>${icon("chev")}`:""}<b>${esc(p.kat||p.name)}</b></nav>`;
   const z=(l,v)=>v!=null&&v!==""&&v!==false?`<div class="iz"><span>${esc(l)}</span><b>${esc(String(v))}</b></div>`:"";
-  /* Kennwerte als große Felder */
-  const kw=[p.te&&[`${pdZ(p.te)} TE`,`${pdZ(Math.round(p.te*18))} mm breit`],p.kan&&[String(p.kan),e&&/Binäreing|Tasterschnitt/.test(e.kat||"")?"Eingänge":p.kan===1?"Kanal":"Kanäle"],
-    (p.ma!=null||kx)&&[kx?kxkBusKurz(e):`${pdZ(p.ma)} mA`,"Busstrom"],p.kw&&[`${p.kw} kW`,"Leistung"],p.phasen&&[`${p.phasen}-phasig`,"Anschluss"],w&&w.lps&&[String(w.lps),"Ladepunkte"],
-    p.he&&[`${p.he} HE`,"Höhe im Schrank"],p.ports&&[String(p.ports),"Ports"],p.poe&&["PoE","Stromversorgung über LAN"],(p.ber||[]).includes("material")&&[p.einheit||"Stück","Einheit"]].filter(Boolean).slice(0,4);
-  const tech=[z("Hersteller",p.h),z("Artikelnummer",L.nr),z("Bezeichnung",p.name),z("Kategorie",p.kat),z("Bereiche",(p.ber||[]).map(pdBerName).join(", ")),
-    z("Montage",e?(e.art==="reg"?"Hutschiene (REG)":e.mont==="AP"?"Aufputz":e.mont==="UP"?"Unterputz":e.mont||""):p.te?"Hutschiene":""),z("Breite",p.te?`${pdZ(p.te)} TE (${pdZ(Math.round(p.te*18))} mm)`:""),
-    z(e&&/Binäreing|Tasterschnitt/.test(e.kat||"")?"Eingänge":"Kanäle",p.kan),z("Busstrom",kx?kxkBusKurz(e):p.ma!=null?`${pdZ(p.ma)} mA`:""),z("Leistung",p.kw?`${p.kw} kW`:""),z("Phasen",p.phasen),
-    z("Ladepunkte",w&&w.lps),z("DC-6-mA-Erkennung",w&&w.dc6),z("Anschluss",w&&w.anschluss),z("Höhe",p.he?`${p.he} HE`:""),z("Ports",p.ports),z("PoE",p.poe?"ja":""),z("Einheit",p.einheit)].join("");
+  const tech=[z("Hersteller",p.h),z("Artikelnummer",L.nr),z("Bezeichnung",p.name),z("Kategorie",p.kat),z("Baureihe",p.serie),
+    ...E.map(([l,v])=>z(l,v)),z("Montage",!e&&p.te?"Hutschiene":""),z("Breite (mm)",p.te?`${pdZ(Math.round(p.te*18))} mm`:""),
+    z("Busstrom (Datenblatt)",kx?kxkBusKurz(e):""),z("Ladepunkte",w&&w.lps),z("DC-6-mA-Erkennung",w&&w.dc6),z("Anschluss",w&&w.anschluss),z("Einheit",(p.ber||[]).includes("material")?p.einheit||"Stück":""),
+    z("Sortimente",(p.ber||[]).map(x=>PD_SORTIMENT[x]||x).join(", "))].join("");
+  const kurz=E.slice(0,6);
   const nrn=[[`${p.h||"Hersteller"}`,L.nr],...(p.nrn||[]).map(n=>[n.bei,n.nr])].filter(x=>x[1]);
   const Q=[e&&"KNX-Katalog",p.gk&&(p.gkSerie?"Gerätekatalog (Bild der Baureihe)":"Gerätekatalog"),p.mat&&(p.mat.firma?"Firmen-Materialliste":"Materialliste"),p.net&&"Netzwerk-Katalog",w&&"Wallbox-Katalog",p.eigenNeu&&"von uns angelegt"].filter(Boolean);
   const wer=p.geaendert?`Geändert${p.geaendert.by&&p.geaendert.by.name?` von ${p.geaendert.by.name}`:""}${p.geaendert.at?` am ${new Date(p.geaendert.at).toLocaleDateString("de-DE")}`:""}`:"";
   const notiz=[e&&e.info,w&&w.notiz,p.notiz].filter(Boolean);
+  const host=u=>{ try{ return new URL(u).hostname.replace(/^www\./,""); }catch(x){ return ""; } };
   const ext=(href,ic,t,sub,haupt)=>`<a class="pd-akt${haupt?" haupt":""}" href="${esc(href)}" target="_blank" rel="noopener">${icon(ic)}<span><b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:""}</span></a>`;
   const intern=(act,attr,ic,t)=>`<button type="button" class="pd-akt" data-act="${act}" ${attr}>${icon(ic)}<span><b>${esc(t)}</b></span></button>`;
-  const host=u=>{ try{ return new URL(u).hostname.replace(/^www\./,""); }catch(x){ return ""; } };
   const akt=[L.ds?ext(L.ds,"doc","Datenblatt",host(L.ds),true):L.dsSuche?ext(L.dsSuche,"search","Datenblatt suchen","Websuche",true):"",
     L.herst?ext(L.herst,"pdExtern","Beim Hersteller",host(L.herst)):"",ext(L.web,"search","Im Web suchen",""),
     e&&typeof kxkVon==="function"?intern("kxkAuf",`data-id="${esc(e.id)}"`,"kxkKat","Im KNX-Katalog"):"",
     p.net&&typeof ecRkKat==="function"?intern("ecKatAuf",`data-id="${esc(p.net.id)}"`,"ecNetz","Im Netzwerk-Katalog"):"",
     pdDarfP(p)?intern("pdBearb",`data-id="${esc(p.id)}"`,"edit","Bearbeiten"):""].filter(Boolean).join("");
-  return `<div class="pd-detail">
-    <div class="pd-dl"><div class="pd-dbild pd-gross${p.gkDatei||p.bild||p.knx||p.net?"":" leer"}">${pdBild(p)}</div><div class="pd-akte">${akt}</div></div>
-    <div class="pd-dr">
-      <div class="pd-dkopf"><div class="pd-dchips">${(p.ber||[]).map(b=>`<span class="pd-tag">${esc(pdBerName(b))}</span>`).join("")}${p.kat?`<span class="pd-tag leise">${esc(p.kat)}</span>`:""}${p.aus?`<span class="pd-tag warn">Ausgeblendet</span>`:""}${p.eigenNeu?`<span class="pd-tag leise">Von uns angelegt</span>`:p.geaendert?`<span class="pd-tag leise">Von uns geändert</span>`:""}</div></div>
-      ${kw.length?`<div class="pd-kw">${kw.map(([v,l])=>`<div><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join("")}</div>`:""}
-      ${p.aus?`<p class="pd-hinweis">${icon("info")}<span>Ausgeblendet – erscheint in keinem Bereich der Apps.</span></p>`:""}
-      ${notiz.length?`<section class="pd-karte pd-text"><h3>Hinweise</h3>${notiz.map(t=>`<p>${esc(t)}</p>`).join("")}</section>`:""}
-      <section class="pd-karte"><h3>Technische Daten</h3><div class="pd-tech">${tech}</div></section>
-      ${nrn.length?`<section class="pd-karte"><h3>Bestellnummern</h3>${nrn.map(([bei,nr])=>`<div class="pd-nr"><span>${esc(bei)}</span><b>${esc(nr)}</b><button type="button" class="icon-btn" data-act="pdKopier" data-v="${esc(nr)}" title="Kopieren" aria-label="${esc(bei)}-Nummer kopieren">${icon("copy")}</button></div>`).join("")}</section>`:""}
-      ${varianten.length?`<section class="pd-karte"><h3>Varianten <small>${esc(p.h)} · gleiche Baureihe</small></h3><div class="pd-minis">${varianten.map(pdMini).join("")}</div></section>`:""}
-      ${alt.length?`<section class="pd-karte"><h3>Alternativen <small>gleiche Kategorie, andere Hersteller</small></h3><div class="pd-minis">${alt.map(pdMini).join("")}</div></section>`:""}
-      <div class="pd-fund">${pdFundHtml(p)}</div>
-      <p class="pd-herkunft">Daten aus: ${esc(Q.join(", ")||"–")}${L.grafik?` · <a href="${esc(L.grafik)}" target="_blank" rel="noopener">Quelle der Grafik</a>`:""}${wer?` · ${esc(wer)}`:""}</p>
-    </div></div>`; }
+  const unter=v=>{ const d=pdEigenschaften(v).filter(([l,x])=>!E.some(([l2,x2])=>l2===l&&x2===x)).map(x=>x[1]); return d.slice(0,3).join(" · "); };
+  return `<div class="pd-seite2">${pfad}
+    <div class="pd-held">
+      <div class="pd-hbild pd-gross${p.gkDatei||p.bild||p.knx||p.net?"":" leer"}">${pdBild(p)}</div>
+      <div class="pd-hinfo">
+        <div class="pd-hmarke">${esc(p.h||"Ohne Hersteller")}</div>
+        <h1 class="pd-hname">${esc(p.name)}</h1>
+        ${L.nr?`<div class="pd-hnr"><span>Art.-Nr. <b>${esc(L.nr)}</b></span><button type="button" class="icon-btn" data-act="pdKopier" data-v="${esc(L.nr)}" title="Kopieren" aria-label="Artikelnummer kopieren">${icon("copy")}</button></div>`:""}
+        <div class="pd-dchips">${p.kat?`<span class="pd-tag">${esc(p.kat)}</span>`:""}${(p.ber||[]).map(x=>`<span class="pd-tag leise">${esc(PD_SORTIMENT[x]||x)}</span>`).join("")}${p.aus?`<span class="pd-tag warn">Ausgeblendet</span>`:""}${p.eigenNeu?`<span class="pd-tag leise">Von uns angelegt</span>`:p.geaendert?`<span class="pd-tag leise">Von uns geändert</span>`:""}</div>
+        ${kurz.length?`<dl class="pd-hfakten">${kurz.map(([l,v])=>`<div><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`:""}
+        <div class="pd-akte">${akt}</div>
+      </div>
+    </div>
+    ${p.aus?`<p class="pd-hinweis">${icon("info")}<span>Ausgeblendet – erscheint in keinem Bereich der Apps.</span></p>`:""}
+    <div class="pd-unten">
+      <div>${notiz.length?`<section class="pd-karte pd-text"><h3>Hinweise</h3>${notiz.map(t=>`<p>${esc(t)}</p>`).join("")}</section>`:""}
+        <section class="pd-karte"><h3>Technische Daten</h3><div class="pd-tech">${tech}</div></section></div>
+      <div>${nrn.length?`<section class="pd-karte"><h3>Bestellnummern</h3>${nrn.map(([bei,nr])=>`<div class="pd-nr"><span>${esc(bei)}</span><b>${esc(nr)}</b><button type="button" class="icon-btn" data-act="pdKopier" data-v="${esc(nr)}" title="Kopieren" aria-label="${esc(bei)}-Nummer kopieren">${icon("copy")}</button></div>`).join("")}</section>`:""}
+        <section class="pd-karte pd-fund">${pdFundHtml(p)}</section></div>
+    </div>
+    ${varianten.length?`<section class="pd-karte"><h3>Varianten <small>${esc(p.h)} ${esc(pdSerie(p))} · ${varianten.length+1} in dieser Baureihe</small></h3><div class="pd-minis">${varianten.map(v=>pdMini(v,unter(v))).join("")}</div></section>`:""}
+    ${alt.length?`<section class="pd-karte"><h3>Alternativen <small>gleiche Kategorie und Kennwerte, andere Hersteller</small></h3><div class="pd-minis">${alt.map(v=>pdMini(v)).join("")}</div></section>`:""}
+    <p class="pd-herkunft">Daten aus: ${esc(Q.join(", ")||"–")}${L.grafik?` · <a href="${esc(L.grafik)}" target="_blank" rel="noopener">Quelle der Grafik</a>`:""}${wer?` · ${esc(wer)}`:""}</p>
+  </div>`; }
 /* ---- Wo verbaut (1.64.0): jede App meldet ihre Fundstellen an (Verteiler, KNX, Netzwerk, Prüfungen, Baustellen) ----
    PD_FUND.push(p => {titel, ic, n, zeilen:[html]} | null) – n = Anzahl verbauter Teile */
 const PD_FUND=[];
@@ -330,15 +366,17 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.clo
   if(a==="pdSeite"){ PD_LIMIT={}; query=""; go({v:"produkte"}); scrollTo(0,0); return; }
   if(a==="pdAuf"){ if(typeof closeOverlays==="function") closeOverlays(); go({v:"produkt",id:b.dataset.id,von:{...nav}}); scrollTo(0,0); return; }
   if(a==="pdKopier"){ const v=b.dataset.v; try{ navigator.clipboard.writeText(v).then(()=>toast(`${v} kopiert`),()=>toast(v)); }catch(x){ toast(v); } return; }
-  if(a==="pdOrdner"){ go({v:"produkte",g:b.dataset.k}); scrollTo(0,0); return; }
-  if(a==="pdMehr"){ const k=b.dataset.k||"", ans=pdAnsicht(fW("pd","ber")); PD_LIMIT[k]=(PD_LIMIT[k]||(ans==="tabelle"?60:24))+(ans==="tabelle"?60:48); pdNeuZeichnen(); return; }
-  if(a==="pdBerW"){ META.f={...(META.f||{}),"pd.ber":b.dataset.v,"pd.kat":"alle","pd.h":"alle"}; metaSave(); PD_LIMIT={}; render(); document.querySelector(".pd-chips .chip[aria-pressed=true]")?.scrollIntoView({block:"nearest",inline:"nearest"}); return; }
-  if(a==="pdAnsicht"){ if(pdAnsicht(fW("pd","ber"))===b.dataset.v) return; META.pdA={...(META.pdA||{}),[fW("pd","ber")]:b.dataset.v}; metaSave(); PD_LIMIT={}; render(); return; }
-  if(a==="pdGrp"){ const k=b.dataset.k, O=pdOffen(); O.has(k)?O.delete(k):O.add(k); META.pdOffen={...(META.pdOffen||{}),[pdOffenKey()]:[...O]}; metaSave(); pdNeuZeichnen(); return; }
-  if(a==="pdAlleAuf"){ const K=pdGruppen(pdGefiltert(),fW("pd","ber"),fW("pd","grp"),String(query||"").trim()).K; META.pdOffen={...(META.pdOffen||{}),[pdOffenKey()]:b.dataset.v==="auf"?K:[]}; metaSave(); pdNeuZeichnen(); return; }
-  if(a==="pdSub"){ const k=b.dataset.g, v=b.dataset.v; META.pdSub={...(META.pdSub||{}),[pdOffenKey()+"|"+k]:v}; metaSave(); pdNeuZeichnen(); return; }
-  if(a==="pdFilterWeg"){ fWeg("pd"); pdNeuZeichnen(); return; }
-  if(a==="pdTs"){ const k=b.dataset.k; PD_TS=PD_TS.k===k?{k,auf:!PD_TS.auf}:{k,auf:true}; pdNeuZeichnen(); return; }
+  if(a==="pdOrt"){ const ber=b.dataset.ber||undefined, g=b.dataset.g||undefined; if(!ber) query="";
+    if(nav.v!=="produkte"||nav.ber!==ber||nav.g!==g) go({v:"produkte",...(ber?{ber}:{}),...(g?{g}:{})}); else render(); scrollTo(0,0); return; }
+  if(a==="pdMehr"){ const ans=pdAnsicht(nav.ber), std=ans==="tabelle"?100:ans==="kacheln"?48:60; PD_LIMIT["*"]=(PD_LIMIT["*"]||std)+std; pdNeuZeichnen(); return; }
+  if(a==="pdAnsicht"){ const k=nav.ber||"*"; if(pdAnsicht(nav.ber)===b.dataset.v) return; META.pdA={...(META.pdA||{}),[k]:b.dataset.v}; metaSave(); PD_LIMIT={}; render(); return; }
+  if(a==="pdFx"){ const k=b.dataset.k, v=b.dataset.v, V=PD_FX[k]||[]; PD_FX={...PD_FX,[k]:V.includes(v)?V.filter(x=>x!==v):[...V,v]}; if(!PD_FX[k].length) delete PD_FX[k]; PD_LIMIT={}; pdFxNeu(); return; }
+  if(a==="pdFxWeg"){ delete PD_FX[b.dataset.k]; PD_LIMIT={}; pdFxNeu(); return; }
+  if(a==="pdFxAlleWeg"){ PD_FX={}; PD_LIMIT={}; pdFxNeu(); return; }
+  if(a==="pdFxMehr"){ const k=b.dataset.k; PD_FX_MEHR.has(k)?PD_FX_MEHR.delete(k):PD_FX_MEHR.add(k); pdFxNeu(); return; }
+  if(a==="pdFilterDlg"){ pdFilterDlg(); return; }
+  if(a==="pdSortMenue"){ const L=pdBasis(), Z=PD_FAC.filter(f=>f[4]&&L.some(p=>pdFacW(f,p).length)), r=b.getBoundingClientRect();
+    kontextMenu(r.left,r.bottom,[["name","Bezeichnung"],["h","Hersteller"],["nr","Artikelnummer"],...Z.map(f=>[f[0],f[1]])].map(([k,t])=>({t:`${t}${PD_TS.k===k?(PD_TS.auf?" (aufsteigend)":" (absteigend)"):""}`,ic:"vgSort",an:PD_TS.k===k,fn:()=>{ PD_TS=PD_TS.k===k?{k,auf:!PD_TS.auf}:{k,auf:true}; pdNeuZeichnen(); }}))); return; }
   if(a==="pdNeu"){ pdBearbDlg(null); return; }
   if(a==="pdBearb"){ pdBearbDlg(b.dataset.id); return; }
   if(a==="pdBer"&&PD_ED){ const v=b.dataset.v; PD_ED.ber=PD_ED.ber.includes(v)?PD_ED.ber.filter(x=>x!==v):[...PD_ED.ber,v]; b.setAttribute("aria-pressed",PD_ED.ber.includes(v)); return; }
