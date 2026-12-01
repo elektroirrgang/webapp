@@ -206,6 +206,7 @@ function kxoView(){ if(nav.s==="katalog"&&typeof kxoKatalog==="function") return
     <button type="button" class="vpo-ni" aria-current="page"><span class="vpo-ind">${icon("home")}</span><span>Projekte</span></button>
     <button type="button" class="vpo-ni" data-act="kxoSeite" data-v="katalog"><span class="vpo-ind">${icon("kxkKat")}</span><span>Gerätekatalog</span></button>
     <button type="button" class="vpo-ni" data-act="kxTypen"><span class="vpo-ind">${icon("kxListe")}</span><span>Gerätearten</span></button>
+    <button type="button" class="vpo-ni" data-act="kxVorlAuf"><span class="vpo-ind">${icon("kxRaum")}</span><span>Raumvorlagen</span></button>
     <button type="button" class="vpo-ni" data-act="knxEti"><span class="vpo-ind">${icon("tag")}</span><span>Etiketten</span></button>`);
   return kxoHuelle(rail,kxoKopf("KNX-Planung",`${P.length} ${P.length===1?"Projekt":"Projekte"}`),`<div id="kxoInhalt">${kxoInhalt(P)}</div>`); }
 function kxoInhalt(P){ const q=String(PW_Q||"").trim(), F=P.map(g=>({g,o:ecOrt(g.ortId)})).filter(({o})=>!q||suPasst(q,[o.titel,(o.kunde||{}).kdnr].join(" "))).sort((a,b)=>(b.g.knx.updated||b.g.updated||0)-(a.g.knx.updated||a.g.updated||0));
