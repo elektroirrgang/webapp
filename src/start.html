@@ -1917,7 +1917,7 @@ function render(){ profilAnwenden(); setTimeout(()=>{ if(typeof kalPaneKlasse===
   else if(nav.v==="kunden"){ title="Kunden"; body=kundenView(); fab=ME.admin?["newKunde","Kunde","add"]:null; }
   else if(nav.v==="bibliothek"){ title="Bibliothek"; body=bibliothekView(); }
   else if(nav.v==="produkte"){ title=nav.g!=null?nav.g:"Produkte"; body=produkteView(); fab=pdFab(); }
-  else if(nav.v==="produkt"){ const p=pdVon(nav.id); if(!p){ nav={v:"produkte"}; return render(); } title=p.name; sub=[p.h,p.nr].filter(Boolean).join(" · "); body=produktView(p); }
+  else if(nav.v==="produkt"){ const p=pdVon(nav.id); if(!p&&!PD_VOLL){ pdLaden(); title="Produkt"; body=`<p class="meta" style="text-align:center;margin-top:32px">Die Produktdatenbank wird geladen …</p>`; } else if(!p){ nav={v:"produkte"}; return render(); } else { title=p.name; sub=[p.h,p.nr].filter(Boolean).join(" · "); body=produktView(p); } }
   else if(nav.v==="auftraege"){ title="Aufträge"; body=vorgaengeView(); fab=["vgNeu","Vorgang","add"]; }
   else if(nav.v==="mldg"){ title="Meldungen"; body=mlUebersicht(); }
   else if(nav.v==="anl"){ title="Anlagen"; sub=anOrtInfo(nav.id).titel; body=anSeite(nav.id); fab=(META.anTab||"masch")==="masch"?["anMNeu","Maschine","add"]:null; }

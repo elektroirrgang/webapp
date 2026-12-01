@@ -1891,7 +1891,7 @@ function render(){ profilAnwenden(); try{ stSnapSetzen(); }catch(e){}
     title=katName(r); sub=r.hersteller; body=katModellView(r); fab=["katHNeu","Hinweis","add"]; fotoFetch(katFotoIds(r)); }
   else if(nav.v==="bibliothek"){ title="Bibliothek"; body=kbSeg("bibliothek",true)+bibliothekView(); }
   else if(nav.v==="produkte"){ title=nav.g!=null?nav.g:"Produkte"; body=(nav.g!=null?"":kbSeg("produkte",true))+produkteView(); fab=pdFab(); }
-  else if(nav.v==="produkt"){ const p=pdVon(nav.id); if(!p){ nav={v:"produkte"}; return render(); } title=p.name; sub=[p.h,p.nr].filter(Boolean).join(" · "); body=produktView(p); }
+  else if(nav.v==="produkt"){ const p=pdVon(nav.id); if(!p&&!PD_VOLL){ pdLaden(); title="Produkt"; body=`<p class="meta" style="text-align:center;margin-top:32px">Die Produktdatenbank wird geladen …</p>`; } else if(!p){ nav={v:"produkte"}; return render(); } else { title=p.name; sub=[p.h,p.nr].filter(Boolean).join(" · "); body=produktView(p); } }
   else if(nav.v==="mehr"){ title="Einstellungen"; body=mehrView(); }
   else if(nav.v==="archiv"){ title="Archiv"; body=archivView(); }
   else if(nav.v==="impressum"){ title="Impressum"; body=impressumView(); }
