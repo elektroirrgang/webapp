@@ -454,7 +454,7 @@ function legReiheKopieren(L,q,ziel,n,mitBez){ const E=legE(L), R=legReihen(L), s
   let pos=ziel==="ende"||!R[+ziel]?E.length:R[+ziel].g[R[+ziel].g.length-1][1]+1;
   const nachher=E[pos]; let zahl=0;
   for(let k=0;k<n;k++) src.forEach((e,j)=>{ const c={id:uid(),art:e.art,bez:e.art==="sk"&&!mitBez?"?":e.bez||"",schutz:e.schutz||"",pole:e.pole||1};
-    ["te","mat","sym","farbe","katalog","klemmenProjekt"].forEach(f=>{ if(e[f]!=null&&e[f]!=="") c[f]=typeof e[f]==="object"?gkClone(e[f]):e[f]; });
+    ["te","mat","sym","farbe","katalog","klemmenProjekt","prod"].forEach(f=>{ if(e[f]!=null&&e[f]!=="") c[f]=typeof e[f]==="object"?gkClone(e[f]):e[f]; });
     if(j===0) c.umbruch=true;
     c.kz=num||e.art==="kl"||e.art==="ge"?"":e.art==="rcd"?legRcdKz(E,pos-1,j===0):legNaechsteKz(E,pos-1);
     E.splice(pos,0,c); pos++; zahl++; });

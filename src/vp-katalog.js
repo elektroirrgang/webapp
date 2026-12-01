@@ -18,9 +18,24 @@ function vpkPasst(a){ const Z=VPK.ziel, M=VP.M, p=a.params||{}; if(!Z||!M) retur
     if(String(p.curve||"").toUpperCase()===String(k.c||"").toUpperCase()) s+=2; if(+p.amperage===+k.In) s+=3; if(/^(3|4)/.test(String(p.poles))===!!k.p3) s+=2; else s-=3; }
   if(Z.art==="rcd"){ const g=M.gruppen.find(x=>x.rcd&&x.rcd.id===Z.id); if(a.type!=="QD") return -1; if(g){ if(/^(3|4)/.test(String(p.poles))===!g.zwei) s+=3; else s-=4; if(+p.amperage===+g.rcd.in) s+=3; if(+p.residualCurrent===+g.rcd.idn) s+=2; if(String(p.RCDtype||"").toUpperCase()===String(g.rcd.typ||"").toUpperCase()) s+=2; } }
   return s; }
+/* KNX (1.62.0): Hutschienengeräte aus der Produktdatenbank – alle MDT/Merten-Geräte mit TE, Kanälen und Busstrom, Bild der Baureihe soweit vorhanden */
+const vpkKnx=()=>VPK.gruppe==="KNX"&&typeof pdAlle==="function";
+function vpkPdListe(){ const q=String(VPK.q||"").trim(); return pdAlle({bereich:"knx"}).filter(p=>p.art==="reg"&&(!VPK.herst||p.h===pdHName(VPK.herst))&&(!q||suPasst(q,p.such))); }
+const vpkIstAktor=p=>!!p&&!!p.kan&&/aktor/i.test(p.kat||"");
+async function vpkSetzeP(id){ if(VPK.busy||!vpDarf()) return; const p=pdVon(id), L=vtL(nav.g,nav.id); if(!p||!L) return; VPK.busy=true;
+  try{ const E=L.eintraege=L.eintraege||[], gk=p.q.gk&&GK_MAP.get(p.q.gk), bez=`${p.h} ${p.nr} ${p.name}`.trim();
+    const n={id:uid(),art:"ge",kz:"",bez,schutz:"",pole:1,te:p.te||2,prod:p.id};
+    if(gk){ try{ const payload=gkPayload(gk,await gkData(gk)); n.katalog=payload; n.te=payload.widthMm/((+L.teMm===17.5||+L.teMm===18)?+L.teMm:18); }catch(e){} }
+    let akt=null; if(vpkIstAktor(p)&&VP.M){ akt={id:uid(),bmk:vaBmkFrei(VP.M),bez:p.name,typ:`${p.h} ${p.nr}`,kan:p.kan,prod:p.id,eid:n.id}; n.kz=akt.bmk; }
+    E.push(n); vtSchreiben(L);
+    if(akt){ const r=vaV(); if(r){ r.v.aktoren=r.v.aktoren||[]; r.v.aktoren.push(akt); r.v.updated=Date.now(); ecGebSpeichern(r.g); } }
+    toast(akt?`${p.nr} als ${akt.bmk} aufgenommen – ${p.kan} Kanäle für die Aktorbelegung`:`${p.nr} als neues Gerät aufgenommen`);
+  }catch(err){ toast(err.message||"Gerät konnte nicht eingesetzt werden"); }
+  VPK.busy=false; render(); }
 function vpkListe(){ let L=typeof gkFilter==="function"?gkFilter(GK_INDEX,VPK.q,VPK.herst,""):[]; if(VPK.gruppe) L=L.filter(a=>String(a.category||"").startsWith(VPK.gruppe));
   L=L.filter(a=>!/^Intern/.test(a.category||"")); if(VPK.ziel) L=L.map(a=>[a,vpkPasst(a)]).filter(x=>x[1]>=0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]); return L; }
-function vpkFenster(){ if(!VPK.auf) return ""; const L=vpkListe(), S=L.slice(0,VPK.limit), darf=vpDarf();
+function vpkFenster(){ if(!VPK.auf) return ""; const knx=vpkKnx(), L=knx?vpkPdListe():vpkListe(), S=L.slice(0,VPK.limit), darf=vpDarf();
+  const karteP=p=>`<button type="button" class="vgk-k" data-act="vpkWahlP" data-id="${esc(p.id)}" draggable="false" ${darf&&!VPK.busy?"":"disabled"} title="${esc(p.h+" "+p.nr)} – klicken nimmt das Gerät in die Betriebsmittelliste auf${vpkIstAktor(p)?", dazu den Aktor für die Belegung":""}"><span class="vgk-b pd-bild">${pdBild(p)}</span><span class="vgk-t"><small>${esc(p.h)}</small><b>${esc(p.nr)}</b><em>${esc(p.name)}</em><i>${esc(pdFakten(p))}</i></span></button>`;
   const chip=(act,v,t,an)=>`<button type="button" class="chip" data-act="${act}" data-v="${esc(v)}" aria-pressed="${an}">${esc(t)}</button>`;
   const karte=a=>{ const p=a.params||{}, d=[p.curve&&p.amperage?`${p.curve}${p.amperage}`:p.amperage&&`${p.amperage} A`,p.poles,p.residualCurrent&&`${p.residualCurrent} mA`,p.RCDtype&&`Typ ${p.RCDtype}`].filter(Boolean).join(" · ");
     return `<button type="button" class="vgk-k" data-act="vpkWahl" data-id="${esc(a.id)}" draggable="${darf}" ${darf&&!VPK.busy?"":"disabled"} title="${esc(a.manufacturer+" "+a.model)} – klicken setzt ein, ziehen auf eine Zeile oder einen Abgang"><span class="vgk-b"><img loading="lazy" src="${esc(gkURL(a))}" alt="" draggable="false"></span><span class="vgk-t"><small>${esc(a.manufacturer)}</small><b>${esc(a.model)}</b><em>${esc(d||vpkKat(a).split(" - ").pop())}</em>${a.article?`<i>${esc(a.article)}</i>`:""}</span></button>`; };
@@ -29,8 +44,8 @@ function vpkFenster(){ if(!VPK.auf) return ""; const L=vpkListe(), S=L.slice(0,V
     <div class="vgk-such">${icon("search")}<input id="vpkQ" type="search" value="${esc(VPK.q)}" placeholder="Gerät, Serie oder Artikelnummer, z. B. B16 oder MBN" autocomplete="off" aria-label="Katalog durchsuchen"></div>
     <div class="vgk-chips"><div class="chips vp-chips">${chip("vpkHerst","","Alle Hersteller",!VPK.herst)}${VPK_HERST.map(h=>chip("vpkHerst",h,h.replace(" Electric",""),VPK.herst===h)).join("")}</div>
       <div class="chips vp-chips">${VPK_GR.map(([v,t])=>chip("vpkGr",v,t,VPK.gruppe===v)).join("")}</div></div>
-    <div class="vgk-liste" id="vpkListe"><p class="vgk-n">${L.length} Geräte${VPK.ziel?" · passende zuerst":""}</p><div class="vgk-grid">${S.map(karte).join("")}</div>${L.length>S.length?`<button type="button" class="vpt-neu" data-act="vpkMehr">${icon("add")}<span>Weitere anzeigen</span></button>`:""}${L.length?"":`<p class="vgk-n">Keine Geräte gefunden.</p>`}</div>
-    <footer class="vgk-fuss">Bilder und Maße aus dem Irrgang-Gerätekatalog (Grafiken: Electromarker). Artikelnummern vor der Bestellung prüfen.</footer></section>`; }
+    <div class="vgk-liste" id="vpkListe"><p class="vgk-n">${L.length} Geräte${knx?" aus der Produktdatenbank":VPK.ziel?" · passende zuerst":""}</p><div class="vgk-grid">${S.map(knx?karteP:karte).join("")}</div>${L.length>S.length?`<button type="button" class="vpt-neu" data-act="vpkMehr">${icon("add")}<span>Weitere anzeigen</span></button>`:""}${L.length?"":`<p class="vgk-n">Keine Geräte gefunden.</p>`}</div>
+    <footer class="vgk-fuss">${knx?"KNX-Geräte aus der Produktdatenbank: TE, Kanäle und Busstrom aus dem KNX-Katalog, Bild der Baureihe aus dem Gerätekatalog. Aktoren landen gleich in der Aktorbelegung.":"Bilder und Maße aus dem Irrgang-Gerätekatalog (Grafiken: Electromarker). Artikelnummern vor der Bestellung prüfen."}</footer></section>`; }
 function vpkAuf(ziel){ const neu=ziel||(VP.sel?{art:"sk",id:VP.sel}:null), alt=VPK.ziel; if(VPK.auf&&(!!neu!==!!alt||(neu&&alt&&(neu.art!==alt.art)))){ VPK.q=""; VPK.gruppe=""; } VPK.auf=true; VPK.ziel=neu; VPK.limit=60; render(); setTimeout(()=>document.getElementById("vpkQ")?.focus(),30); }
 /* Gerät einsetzen: wie in der Legende (Katalogbild eingebettet, Maße, Schutz und Pole aus dem Katalog) */
 async function vpkSetze(id,ziel){ if(VPK.busy||!vpDarf()) return; const a=GK_MAP.get(id), L=vtL(nav.g,nav.id); if(!a||!L) return; VPK.busy=true;
@@ -49,6 +64,7 @@ document.addEventListener("click",e=>{ if(nav.v!=="vplan") return; const b=e.tar
   if(a==="vpkHerst"){ VPK.herst=b.dataset.v; VPK.limit=60; render(); return; }
   if(a==="vpkGr"){ VPK.gruppe=b.dataset.v; VPK.limit=60; render(); return; }
   if(a==="vpkMehr"){ VPK.limit+=60; render(); return; }
+  if(a==="vpkWahlP") return vpkSetzeP(b.dataset.id);
   if(a==="vpkWahl") return vpkSetze(b.dataset.id,VPK.ziel); },true);
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="vpkQ"){ VPK.q=e.target.value; VPK.limit=60; clearTimeout(VPK.t); VPK.t=setTimeout(()=>{ const box=document.getElementById("vpk"); if(!box) return; const pos=e.target.selectionStart; render(); const i=document.getElementById("vpkQ"); if(i){ i.focus(); try{ i.setSelectionRange(pos,pos); }catch(x){} } },180); } });
 addEventListener("keydown",e=>{ if(e.key==="Escape"&&VPK.auf&&nav.v==="vplan"&&$("#menu").hidden&&$("#dlg").hidden){ e.preventDefault(); e.stopImmediatePropagation(); VPK.auf=false; render(); } },true);

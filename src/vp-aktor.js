@@ -58,21 +58,30 @@ function vaSetz(id,aid,c){ if(!vpDarf()) return; const r=vaV(); if(!r) return; c
 /* ---- Aktor anlegen / ändern ---- */
 let VA_DLG=null;
 function vaDlg(aid,fuer){ const M=VP.M; if(!M) return; const r=vaV(); if(!r) return; const a=aid&&(r.v.aktoren||[]).find(x=>x.id===aid);
-  VA_DLG={id:aid||null,fuer:fuer||null,kan:VA_DLG&&VA_DLG.id===aid&&VA_DLG.kan||(a?a.kan:8)};
+  const alt=VA_DLG&&VA_DLG.id===(aid||null)?VA_DLG:null;
+  VA_DLG={id:aid||null,fuer:fuer||null,kan:alt&&alt.kan||(a?a.kan:8),prod:alt?alt.prod:a&&a.prod||null,typ:alt&&alt.typ,bez:alt&&alt.bez,bmk:alt&&alt.bmk};
+  const pd=VA_DLG.prod&&typeof pdVon==="function"?pdVon(VA_DLG.prod):null, KAN=[...new Set([...VA_KAN,VA_DLG.kan])].sort((x,y)=>x-y);
   const B=a?vaBelegung(M,a.id):{}, belegt=Object.keys(B).length;
   dialog(a?`KNX-Aktor ${a.bmk}`:"Neuer KNX-Aktor",`<div class="fg1 va-dlg">
-    <div class="vp-2">${tf("vaBmk","Kennzeichen",a?a.bmk:vaBmkFrei(M),{form:true})}${tf("vaBez","Bezeichnung",a?a.bez||"":"",{form:true,ph:"z. B. Schaltaktor Licht EG"})}</div>
-    ${tf("vaTyp","Gerät",a?a.typ||"":"",{form:true,ph:"z. B. MDT AKS-0816.03"})}
-    <div class="lbl">Kanäle</div><div class="chips vp-chips">${VA_KAN.map(n=>`<button type="button" class="chip" data-act="vaKan" data-v="${n}" aria-pressed="${VA_DLG.kan===n}">${n}</button>`).join("")}</div>
+    <div class="vp-2">${tf("vaBmk","Kennzeichen",VA_DLG.bmk!=null?VA_DLG.bmk:a?a.bmk:vaBmkFrei(M),{form:true})}${tf("vaBez","Bezeichnung",VA_DLG.bez!=null?VA_DLG.bez:a?a.bez||"":"",{form:true,ph:"z. B. Schaltaktor Licht EG"})}</div>
+    ${tf("vaTyp","Gerät",VA_DLG.typ!=null?VA_DLG.typ:a?a.typ||"":"",{form:true,ph:"z. B. MDT AKS-0816.03"})}
+    ${typeof pdAlle==="function"?`<button type="button" class="va-pd${pd?" an":""}" data-act="vaPd">${pd?`<span class="va-pdb pd-bild">${pdBild(pd,true)}</span><span><b>${esc(pd.h+" "+pd.nr)}</b><small>${esc([pd.name,pdFakten(pd)].filter(Boolean).join(" · "))}</small></span>`:`${icon("kxkKat")}<span><b>Aus der Produktdatenbank wählen</b><small>Kanäle, TE und Busstrom kommen dann aus dem Katalog</small></span>`}</button>`:""}
+    <div class="lbl">Kanäle</div><div class="chips vp-chips">${KAN.map(n=>`<button type="button" class="chip" data-act="vaKan" data-v="${n}" aria-pressed="${VA_DLG.kan===n}">${n}</button>`).join("")}</div>
     <p class="vpi-klein">Kanäle heißen A, B, C … wie bei MDT. Anschlüsse am Aktor: Kanal A 1–2, B 3–4 usw. – am Datenblatt prüfen.${a&&belegt?` Belegt sind ${belegt} Kanäle.`:""}</p></div>`,
     `${a?`<button class="btn-filled danger" data-act="vaWeg">Löschen</button>`:""}<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-filled" data-act="vaOk">${a?"Speichern":"Anlegen"}</button>`); }
+/* Aktor aus der Produktdatenbank (1.62.0): nur KNX-Aktoren für die Hutschiene */
+const vaPdListe=q=>pdAlle({bereich:"knx"}).filter(p=>p.art==="reg"&&p.kan&&/aktor/i.test(p.kat||"")&&(!q||suPasst(q,p.such)));
+const vaPdZeilen=q=>{ const L=vaPdListe(q); return L.length?L.slice(0,80).map(p=>`<button type="button" class="va-pdz" data-act="vaPdW" data-id="${esc(p.id)}"><span class="va-pdb pd-bild">${pdBild(p,true)}</span><span><b>${esc(p.name)}</b><small>${esc([p.h+" "+p.nr,pdFakten(p)].join(" · "))}</small></span></button>`).join(""):`<p class="vpi-klein">Nichts gefunden.</p>`; };
+function vaPdDlg(q){ dialog("Aktor aus der Produktdatenbank",`<div class="search va-pds">${icon("search")}<input id="vaPdQ" type="search" placeholder="z. B. AKS, Jalousie, 16-fach" value="${esc(q||"")}" autocomplete="off"></div><div class="va-pdl" id="vaPdL">${vaPdZeilen(q)}</div>`,
+  `<button class="btn-text" data-act="vaPdZur">Zurück</button><span style="flex:1"></span>`,{breit:true}); setTimeout(()=>document.getElementById("vaPdQ")?.focus(),30); }
+document.addEventListener("input",e=>{ if(e.target&&e.target.id==="vaPdQ"){ const l=document.getElementById("vaPdL"); if(l) l.innerHTML=vaPdZeilen(e.target.value.trim()); } });
 function vaOk(){ const r=vaV(), N=VA_DLG; if(!r||!N) return; const F=formVals(), bmk=String(F.vaBmk||"").trim(); if(!bmk){ toast("Bitte ein Kennzeichen eingeben, z. B. -D01"); return; }
   r.v.aktoren=r.v.aktoren||[]; const da=r.v.aktoren.find(x=>x.bmk===bmk&&x.id!==N.id); if(da){ toast(`${bmk} gibt es schon`); return; }
   let a=N.id&&r.v.aktoren.find(x=>x.id===N.id);
   if(a){ const zuViel=r.g.stromkreise.filter(s=>s.vId===nav.id&&s.vp&&s.vp.ak&&s.vp.ak.a===a.id&&VA_BU.indexOf(s.vp.ak.k)>=N.kan);
     if(zuViel.length){ toast(`Erst ${zuViel.map(s=>s.nr||"Abgang").join(", ")} von den oberen Kanälen nehmen`); return; } }
   else { a={id:uid()}; r.v.aktoren.push(a); }
-  Object.assign(a,{bmk,bez:String(F.vaBez||"").trim(),typ:String(F.vaTyp||"").trim(),kan:N.kan});
+  Object.assign(a,{bmk,bez:String(F.vaBez||"").trim(),typ:String(F.vaTyp||"").trim(),kan:N.kan}); if(N.prod) a.prod=N.prod; else delete a.prod;
   /* aus einem Abgang heraus angelegt: diesem gleich den ersten freien Kanal geben */
   if(N.fuer){ const s=r.g.stromkreise.find(x=>x.id===N.fuer); if(s){ s.vp=s.vp||{}; s.vp.ak={a:a.id,k:"A"}; delete s.vp.ueber; delete s.vp.akt; } }
   VA_DLG=null; closeOverlays(); vaSpeichern(r); toast(N.id?`${bmk} gespeichert`:`${bmk} angelegt${N.fuer?" – Abgang hängt an Kanal A":""}`); }
@@ -94,6 +103,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(a==="vaKan"){ const F=formVals(); VA_DLG.kan=+v; const id=VA_DLG.id, fuer=VA_DLG.fuer; vaDlg(id,fuer);
     setTimeout(()=>{ ["vaBmk","vaBez","vaTyp"].forEach(n=>{ const el=document.getElementById("f_"+n); if(el&&F[n]!=null) el.value=F[n]; }); },0); return; }
   if(a==="vaOk") return vaOk();
+  if(a==="vaPd"){ const F=formVals(); Object.assign(VA_DLG,{bmk:F.vaBmk,bez:F.vaBez,typ:F.vaTyp}); vaPdDlg(""); return; }
+  if(a==="vaPdW"){ const p=pdVon(b.dataset.id); if(p){ VA_DLG.prod=p.id; VA_DLG.typ=`${p.h} ${p.nr}`; if(!VA_DLG.bez) VA_DLG.bez=p.name; if(p.kan) VA_DLG.kan=p.kan; } vaDlg(VA_DLG.id,VA_DLG.fuer); return; }
+  if(a==="vaPdZur"){ vaDlg(VA_DLG.id,VA_DLG.fuer); return; }
   if(a==="vaWeg") return vaWeg();
   if(a==="vaKanal"){ if(!VP.sel) return; const [aid,c]=String(v||"").split("|"); vaSetz(VP.sel,aid||"",c||""); return; }
   if(a==="vaTab"){ const r=b.getBoundingClientRect(); vaMenue(r.left,r.bottom,b.dataset.id); return; } },true);

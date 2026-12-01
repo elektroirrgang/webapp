@@ -377,7 +377,7 @@ function bibliothekView(){
   const an=bbAnsicht(), k=an==="kacheln"; if(bbGeladen) setTimeout(bbLaden,0); /* neu abgelegte PDFs sofort zeigen */
   return `<div class="narrow"><div class="bib-kopf"><div class="search mit-f">${icon("search")}<input id="q" type="search" placeholder="Name, Kunde" value="${esc(query||"")}" autocomplete="off" aria-label="Suchen"><button type="button" class="such-f bb-f${bbAktiv()?" an":""}" data-act="bbFilter" aria-label="Filtern und sortieren" title="Filtern und sortieren">${bbIc("filt")}</button><button type="button" class="such-f such-ans" data-act="ansMenue" aria-label="Ansicht wechseln" title="Ansicht">${bbIc(an==="ordner"?"ordner":k?"kacheln":"liste")}</button></div>
     <div class="seg ans-seg" role="group" aria-label="Ansicht"><button data-act="bbAnsicht" data-v="ordner" aria-pressed="${an==="ordner"}" title="Ordner nach Kunde">${bbIc("ordner")}</button><button data-act="bbAnsicht" data-v="kacheln" aria-pressed="${k}" title="Kacheln">${bbIc("kacheln")}</button><button data-act="bbAnsicht" data-v="liste" aria-pressed="${an==="liste"}" title="Liste">${bbIc("liste")}</button></div></div>
-    <div id="res">${bibListe()}</div></div>`;
+    ${typeof produkteEinstieg==="function"?produkteEinstieg():""}<div id="res">${bibListe()}</div></div>`;
 }
 function bbFilterFenster(btn){
   document.getElementById("fpop")?.remove(); document.getElementById("fpopBg")?.remove();

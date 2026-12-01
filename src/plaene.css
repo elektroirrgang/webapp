@@ -1141,3 +1141,24 @@ body.kxa-zieht .kxa-baum [data-ziel]{background:var(--sc-high)}
 .kxv-kopf{display:flex;align-items:center;gap:10px;margin:4px 0 10px}.kxv-kopf b{font-size:16px}.kxv-kopf small{flex:1;min-width:0;font-size:12.5px;color:var(--on-sv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:600px){.kxv-z{flex-wrap:wrap}.kxv-k{width:100%;justify-content:center}}
 .kxa-eig .kxv-ok{width:100%;text-align:center}
+/* Produktdatenbank (1.62.0) */
+.pd-bild{display:grid;place-items:center}.pd-bild img.pd-img,.pd-gross img.pd-img{position:absolute;inset:0;width:100%;height:100%;padding:8%;box-sizing:border-box;object-fit:contain;background:#fff}
+.pd-bild img.pd-img.foto,.pd-gross img.pd-img.foto{padding:0;object-fit:cover}
+.pd-bild>svg,.pd-gross>svg{position:absolute;inset:0;width:100%;height:100%}
+.pd-bild img.pd-img:not([src]),.pd-bild img.pd-img[src=""]{display:none}
+.pd-ph{position:absolute;inset:0;display:grid;place-items:center;color:#9a9aa3}.pd-ph .ic{width:40px;height:40px}
+.pd-net{position:absolute;inset:6%;display:grid;place-items:center}.pd-net svg{max-width:100%;max-height:100%}
+.pd-gross{position:relative;display:block;aspect-ratio:4/3;width:100%;border-radius:16px;background:#fff;overflow:hidden}
+.pd-mehr{display:flex;justify-content:center;margin:18px 0}
+.pd-links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.pd-links .btn-tonal{display:flex;align-items:center;gap:8px}.pd-links .ic{width:18px;height:18px}
+.pd-ein{margin:0 0 14px}
+.pd-img{opacity:0;transition:opacity .15s}.pd-img.da{opacity:1}
+/* Aktor aus der Produktdatenbank (1.62.0) */
+.va-pd,.va-pdz{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 12px;border:0;border-radius:14px;background:var(--sc-high);color:var(--on-surface);text-align:left;font:inherit;cursor:pointer}
+.va-pd:hover,.va-pdz:hover{background:var(--sc-highest)}.va-pd>.ic{width:24px;height:24px;flex:none;color:var(--on-sv)}
+.va-pd span:last-child,.va-pdz span:last-child{display:flex;flex-direction:column;min-width:0}.va-pd b,.va-pdz b{font-size:14px}.va-pd small,.va-pdz small{font-size:12.5px;color:var(--on-sv)}
+.va-pd{margin:4px 0 2px}.va-pd.an{background:var(--sc-high)}
+.va-pdb{position:relative;flex:none;width:56px;height:42px;border-radius:10px;background:#fff;overflow:hidden}
+.va-pdl{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto;margin-top:10px}
+.va-pds{margin:0}
+.vgk-b.pd-bild{position:relative}
