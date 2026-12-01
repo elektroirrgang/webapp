@@ -2338,7 +2338,7 @@ function render(){ profilAnwenden(); if(nav.v==="start") nav={v:"anlagen"};
   { const html=(WIDE.matches&&!login&&!pwVoll()?seitenKopf(title,sub,fab):"")+body, nk=JSON.stringify(nav);
     /* Arbeitsfläche Stromkreise: nur Geändertes austauschen – Bilder bleiben stehen, nichts flackert (Max 28.11.2026) */
     let gm=false; if(typeof legMorph==="function"&&app.dataset.nk===nk&&app.querySelector(".leg-ws")&&html.includes('class="leg-ws"')){ const t=document.createElement("div"); t.innerHTML=html; const neu=t.querySelector(".leg-ws"); if(neu){ legMorph(app.querySelector(".leg-ws"),neu); gm=true; } }
-    if(!gm) app.innerHTML=html; app.dataset.nk=nk; render.gemorpht=gm; } backSetzen(); navIndSetzen(); segInd(); if(!render.gemorpht) kopfEinhaengen(); if(nav.v==="plan"&&typeof pnMount==="function") pnMount(); if(nav.v==="vplan"&&typeof vpMount==="function") vpMount(); if(nav.v==="pw"&&typeof vpoMount==="function") vpoMount();
+    if(!gm) app.innerHTML=html; app.dataset.nk=nk; render.gemorpht=gm; } backSetzen(); navIndSetzen(); segInd(); if(!render.gemorpht) kopfEinhaengen(); if(nav.v==="plan"&&typeof pnMount==="function") pnMount(); if(nav.v==="vplan"&&typeof vpMount==="function") vpMount(); if(nav.v==="pw"&&typeof vpoMount==="function") vpoMount(); if(nav.v==="kx"&&typeof kxaMount==="function") kxaMount();
   $("#topTitle").innerHTML=title?`<span>${esc(title)}</span>${sub?`<small>${esc(String(sub).split(/\s*›\s*/).pop())}</small>`:""}`:"";
   const f=$("#fab"); f.hidden=!fab; document.body.classList.toggle("has-fab",!!fab);
   if(fab){ f.dataset.act=fab[0]; f.setAttribute("aria-label",fab[1]); f.innerHTML=`${icon(fab[2])}<span>${fab[1]}</span>`; }
