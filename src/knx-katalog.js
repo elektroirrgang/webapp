@@ -36,7 +36,7 @@ function kxkGefiltert(A){ const q=KXK.q.trim();
   return A.filter(e=>e.art===KXK.art&&(!KXK.h||e.h===KXK.h)&&(!KXK.kat||e.kat===KXK.kat)&&(!KXK.mont||(e.mont||"")===KXK.mont)&&(!q||suPasst(q,e.h,e.nr,e.nr2||"",e.name,e.kat,e.info||"",e.notiz||"")))
     .sort((a,b)=>a.h.localeCompare(b.h,"de")||KXK_KAT.indexOf(a.kat)-KXK_KAT.indexOf(b.kat)||String(a.nr).localeCompare(String(b.nr),"de",{numeric:true})); }
 function kxkZeile(e){ const m=e.art==="reg"?[e.te&&`${kxkZ(e.te,1)} TE`,e.kan&&`${e.kan} ${e.kat==="Binäreingang"||e.kat==="Tasterschnittstelle"?"Eingänge":"Kanäle"}`,e.a,e.nt&&`${e.nt} mA Ausgang`]:[(KXK_MONT.find(x=>x[0]===e.mont)||[])[1],e.kan&&`${e.kan}-fach`];
-  return `<button type="button" class="kxk-z" data-act="kxkAuf" data-id="${esc(e.id)}"><span class="kxk-i">${esc(KXK_KURZ[e.kat]||"··")}</span>
+  return `<button type="button" class="kxk-z" data-act="kxkAuf" data-id="${esc(e.id)}"><span class="kxk-si">${kxkSymbolKlein(e)}</span>
     <span class="kxk-n"><b>${esc(e.name||e.nr)}</b><small>${esc([e.h,e.nr].filter(Boolean).join(" · "))}</small></span>
     <span class="kxk-m">${esc(m.filter(Boolean).join(" · ")||e.kat)}</span><span class="kxk-b${e.bus?"":" leer"}">${esc(kxkBusKurz(e))}</span>
     <span class="kxk-s">${e.sec?`<i class="kxk-p">Secure</i>`:""}${e.eigen?`<i class="kxk-p e">eigen</i>`:e.geaendert?`<i class="kxk-p e">geändert</i>`:""}</span></button>`; }
@@ -65,7 +65,7 @@ FDEF.kxk={std:{sort:"kat",art:"alle",h:"alle",kat:"alle",mont:"alle"},sort:[["ka
     {k:"mont",t:"Montage (extern)",opts:[["alle","Alle"],...KXK_MONT]}],
   liste:()=>kxkMobListe()};
 if(typeof SU_LISTE!=="undefined") SU_LISTE.kxk=()=>kxkMobListe();
-function kxkKachel(e,so){ return `<button class="ktile" data-act="kxkAuf" data-id="${esc(e.id)}"><span class="ktile-bild"><span class="kxk-tb"><b>${esc(KXK_KURZ[e.kat]||"··")}</b><small>${esc(e.art==="reg"?"Hutschiene":"extern")}</small></span></span>
+function kxkKachel(e,so){ return `<button class="ktile" data-act="kxkAuf" data-id="${esc(e.id)}"><span class="ktile-bild"><span class="kxk-tb">${kxkSymbol(e)}</span></span>
   <span class="ktile-t"><b>${esc(e.name||e.nr)}</b><span>${esc(kxkFakten(e))}</span><small>${esc(so==="h"?e.nr:`${e.h} · ${e.nr}`)}</small></span></button>`; }
 function kxkMobListe(){ const n="kxk", q=String(query||"").trim(), so=fW(n,"sort"), art=fW(n,"art"), h=fW(n,"h"), kat=fW(n,"kat"), mont=fW(n,"mont");
   const L=kxkAlle().filter(e=>(art==="alle"||e.art===art)&&(h==="alle"||e.h===h)&&(kat==="alle"||e.kat===kat)&&(mont==="alle"||e.art==="ext"&&(e.mont||"")===mont)&&(!q||suPasst(q,e.h,e.nr,e.nr2||"",e.name,e.kat,e.info||"",e.notiz||"")))
@@ -83,7 +83,7 @@ function kxkSteckbrief(e){ const z=(l,v)=>v!=null&&v!==""&&v!==false?`<div class
   const quelle=e.q?`<a href="${esc(e.q)}" target="_blank" rel="noopener">${esc(e.q.replace(/^https?:\/\/(www\.)?/,"").split("/")[0])} – ${e.q.endsWith(".pdf")?"Datenblatt":"Produktseite"}</a>`:"";
   const V=typeof kxProjekte==="function"?kxProjekte().map(g=>({g,n:(g.knx.geraete||[]).filter(d=>d.prod===e.id).length})).filter(x=>x.n):[];
   return `<div class="narrow"><div class="sec-row"><div class="sec-lbl">Steckbrief</div></div>
-    <div class="infok kat-kopf"><div class="kat-bild"><span class="kxk-tb gross"><b>${esc(KXK_KURZ[e.kat]||"··")}</b><small>${esc(e.kat||"")}</small></span></div>
+    <div class="infok kat-kopf"><div class="kat-bild"><span class="kxk-tb gross">${kxkSymbol(e)}</span></div>
       <div class="kat-daten">${stb}<div class="by">${e.eigen?"Eigenes Gerät der Firma. ":e.geaendert?"Von euch geändert. ":""}${quelle?`Quelle: ${quelle}`:""}</div></div></div>
     <section class="card kxk-st"><h3>Busstrom</h3><p>${esc(kxkBusLang(e))}</p>${(e.bus&&e.bus.z)||(e.busDs&&e.busDs.z)?`<p class="meta">Im Datenblatt: „${esc((e.busDs&&e.busDs.z)||e.bus.z)}“</p>`:""}
       ${e.info?`<p>${esc(e.info)}</p>`:""}${e.notiz?`<p>${esc(e.notiz)}</p>`:""}</section>
@@ -108,7 +108,7 @@ function kxkDlg(id){ const e=kxkVon(id); if(!e) return; const M=(KXK_MONT.find(x
   const quelle=e.q?`<a href="${esc(e.q)}" target="_blank" rel="noopener">${esc(e.q.replace(/^https?:\/\/(www\.)?/,"").split("/")[0])} – ${e.q.endsWith(".pdf")?"Datenblatt":"Produktseite"}</a>`:"";
   const gk=e.gk&&typeof GK_MAP!=="undefined"&&GK_MAP.get(e.gk);
   dialog(e.name||e.nr,`<div class="kxk-d">
-    <div class="kxk-dk"><span class="kxk-i g">${esc(KXK_KURZ[e.kat]||"··")}</span><span><b>${esc(e.h)} · ${esc(e.nr)}</b><small>${esc([e.kat,(KXK_ART.find(x=>x[0]===e.art)||[])[1],M].filter(Boolean).join(" · "))}</small></span>
+    <div class="kxk-dk"><span class="kxk-dsym">${kxkSymbol(e)}</span><span><b>${esc(e.h)} · ${esc(e.nr)}</b><small>${esc([e.kat,(KXK_ART.find(x=>x[0]===e.art)||[])[1],M].filter(Boolean).join(" · "))}</small></span>
       ${e.sec?`<i class="kxk-p">KNX Secure</i>`:""}${e.eigen?`<i class="kxk-p e">eigenes Gerät</i>`:e.geaendert?`<i class="kxk-p e">von euch geändert</i>`:""}</div>
     <div class="kxk-dg">${z("Busstrom",esc(kxkBusKurz(e)),true)}${z("Kanäle / Eingänge",e.kan)}${z("Breite",e.te?esc(kxkZ(e.te,1))+" TE ("+esc(kxkZ(e.te*18,0))+" mm)"+(e.teq?"<small>Maß aus der Katalog-Grafik</small>":""):"")}${z("Schaltstrom je Kanal",esc(e.a||""))}
       ${z("Ausgangsstrom",e.nt?esc(e.nt)+" mA":"")}${z("Hilfsspannung",esc(e.hs||""))}${z("Zweite Bestellnummer",esc(e.nr2||""))}${z("Grafik im Verteilerplan",gk?"vorhanden":"")}</div>
