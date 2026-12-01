@@ -95,14 +95,23 @@ function kxNeuOk(){ const F=formVals(); if(!F.ecKunde){ toast("Bitte einen Kunde
   const ortId=F.ecOrt||"k:"+F.ecKunde, g=ecGeb(ortId); kxNorm(g); g.knx.an=true; g.knx.created=g.knx.created||Date.now(); kxSpeichern(g); closeOverlays(); go({v:"kx",g:g.id,tab:"raeume"}); }
 
 /* ===== Projekt ===== */
-const KX_TABS=[["ueb","Übersicht","kxUeb"],["topo","Topologie","kxTopo"],["raeume","Gebäude","gvGeb"],["geraete","Geräte","kxListe"],["prod","Produkte","kxkKat",1],["prog","Programmieren","kxProg"]]   /* 4. Feld 1 = nur am PC/iPad in der Leiste, am Handy über die Übersicht */;
+const KX_TABS=[["ueb","Übersicht","kxUeb"],["topo","Topologie","kxTopo"],["raeume","Gebäude","gvGeb"],["geraete","Geräte","kxListe"],["prod","Produkte","kxkKat",1],["prog","Programmieren","kxProg",0,"Prog."]]   /* 4. Feld 1 = nur am PC/iPad in der Leiste, am Handy über die Übersicht */;
 const kxTab=()=>KX_TABS.some(t=>t[0]===nav.tab)?nav.tab:"ueb";
-function kxTitel(g){ if(nav.raum){ const x=kxRaumInfo(g,nav.raum); return {title:x?x.r.name:"Raum",sub:x?kxGruppe(x):""}; } const o=ecOrt(g.ortId); return {title:o.titel,sub:"KNX-Projekt"}; }
-function kxFab(g){ const t=kxTab(); if(t==="raeume"&&!nav.raum) return ["kxRaumNeu","Räume","add"]; if(t==="ueb"||t==="topo") return ["kxLinieNeu","Linie","add"]; if(t==="prod") return ["kxpNeu","Produkte","add"]; return null; }
+/* Was geht wo (Max 01.12.2026): am PC (Programmfenster) alles – iPad: Begehung, Status, Gerät bearbeiten – Handy: größtenteils ansehen, Helfer, Problem melden */
+const kxPC=()=>(typeof PW_PROG!=="undefined"&&!!PW_PROG)||(typeof DESK!=="undefined"&&DESK.matches);
+const kxNurSehen=()=>!kxPC()&&(typeof WIDE!=="undefined"?!WIDE.matches:innerWidth<744);
+const kxAmPC="am PC in der KNX-Planung";
+function kxTitel(g){ const o=ecOrt(g.ortId);
+  if(nav.raum){ const x=kxRaumInfo(g,nav.raum); return {title:x?x.r.name:"Raum",sub:x?kxGruppe(x):""}; }
+  if(nav.linie&&!kxPC()){ const l=kxNorm(g).linien.find(x=>x.id===nav.linie); if(l) return {title:`Linie ${l.bereich}.${l.linie}`,sub:o.titel}; }
+  if(kxTab()==="prod"&&!kxPC()) return {title:"Produkte",sub:o.titel};
+  return {title:o.titel,sub:"KNX-Projekt"}; }
+function kxFab(g){ const t=kxTab(); if(!kxPC()) return t==="raeume"&&!nav.raum&&!kxNurSehen()?["kxRaumNeu","Räume","add"]:null;
+  if(t==="raeume"&&!nav.raum) return ["kxRaumNeu","Räume","add"]; if(t==="ueb"||t==="topo") return ["kxLinieNeu","Linie","add"]; if(t==="prod") return ["kxpNeu","Produkte","add"]; return null; }
 function kxProjektView(g){ kxNorm(g); const t=kxTab();
   if(t==="raeume") return typeof kxgBreit==="function"&&kxgBreit()?kxGebView(g):nav.raum?kxRaumView(g,nav.raum):kxRaeumeView(g);
   if(t==="geraete") return kxGeraeteView(g);
-  if(t==="topo") return kxTopoView(g);
+  if(t==="topo") return !kxPC()&&typeof kxTopoMobil==="function"?(nav.linie?kxLinieSeite(g,nav.linie):kxTopoMobil(g)):kxTopoView(g);
   if(t==="prod") return kxProdView(g);
   if(t==="prog") return kxProgView(g);
   return kxUebView(g); }
@@ -113,13 +122,13 @@ function kxUebView(g){ const G=g.knx.geraete, bus=G.filter(d=>kxTyp(d.typ).bus),
   const prob=P.length?`<section class="card kx-prob"><h3>Funktioniert nicht</h3>${ecListe(kxSort(g,P).map(d=>ecLi({lead:icon("warn"),ton:d.problem.art==="defekt"?"bad":"wip",kopf:esc([kxPA(g,d),kxTyp(d.typ).name].filter(Boolean).join(" · ")),text:esc([kxRaumTitel(g,d.raumId),d.problem.art==="defekt"?"defekt":"Problem",d.problem.notiz,d.problem.von&&`gemeldet von ${d.problem.von}`].filter(Boolean).join(" · ")),act:"kxGer",id:d.id})))}</section>`:"";
   const L=g.knx.linien, lin=`<section class="card"><div class="card-kopf"><h3>Linien</h3></div>${L.length?ecListe(L.map(l=>{ const R=(l.raeume||[]).map(rid=>kxRaumTitel(g,rid)), D=G.filter(d=>(l.raeume||[]).includes(d.raumId)&&kxTyp(d.typ).bus), a=D.filter(d=>d.nr!=null&&d.nr!=="").length;
       return ecLi({lead:`<b>${esc(l.bereich+"."+l.linie)}</b>`,breit:true,kopf:esc(R.length?(R.length>3?`${R[0]} … ${R[R.length-1]} (${R.length} Räume)`:R.join(", ")):"noch keine Räume"),text:esc(`${D.length} Busgeräte · ${a} mit Adresse`),act:"kxLinie",id:l.id}); }))
-      +`<div class="kx-knoepfe">${L.map(l=>`<button type="button" class="btn-tonal" data-act="kxAdr" data-id="${esc(l.id)}">${icon("kxListe")}Adressen ${esc(l.bereich+"."+l.linie)}</button><button type="button" class="btn-tonal" data-act="kxEti" data-id="${esc(l.id)}">${icon("tag")}Etiketten ${esc(l.bereich+"."+l.linie)}</button>`).join("")}</div>`
-    :`<p class="meta">Noch keine Linie. Eine Linie gehört zu einer Gruppe von Räumen, z. B. Raum 403–407 = Linie 6.1. Unten rechts mit „Linie“ anlegen.</p>`}</section>`;
-  const typ=`<section class="card">${ecListe([ecLi({lead:icon("kxListe"),kopf:"Gerätearten und Reihenfolge",text:esc(kxTypen().filter(t=>t.bus).slice(0,5).map(t=>t.name).join(" › ")+" …"),act:"kxTypen"})])}</section>`;
+      +(kxPC()?`<div class="kx-knoepfe">${L.map(l=>`<button type="button" class="btn-tonal" data-act="kxAdr" data-id="${esc(l.id)}">${icon("kxListe")}Adressen ${esc(l.bereich+"."+l.linie)}</button><button type="button" class="btn-tonal" data-act="kxEti" data-id="${esc(l.id)}">${icon("tag")}Etiketten ${esc(l.bereich+"."+l.linie)}</button>`).join("")}</div>`:"")
+    :`<p class="meta">Noch keine Linie. Eine Linie gehört zu einer Gruppe von Räumen, z. B. Raum 403–407 = Linie 6.1. ${kxPC()?"Unten rechts mit „Linie“ anlegen.":`Linien legst du ${kxAmPC} an.`}</p>`}</section>`;
+  const typ=kxPC()?`<section class="card">${ecListe([ecLi({lead:icon("kxListe"),kopf:"Gerätearten und Reihenfolge",text:esc(kxTypen().filter(t=>t.bus).slice(0,5).map(t=>t.name).join(" › ")+" …"),act:"kxTypen"})])}</section>`:"";
   const z=kxSaZahl(G), AD=new Map(); G.filter(d=>kxIstStell(d)&&d.sa==="adapter").forEach(d=>AD.set(d.raumId,(AD.get(d.raumId)||0)+1));
   const stell=z.n?`<section class="card"><h3>Stellantriebe</h3><div class="vu-kacheln">${kachel(z.n,"gesamt","raeume")}${kachel(z.ok,"in Ordnung","raeume")}${kachel(z.ad,"Adapter nötig","raeume")}${kachel(z.offen,"nicht geprüft","raeume")}</div>
     ${AD.size?`<div class="sec-lbl">Adapter nötig</div>${ecListe(kxRaeume(g).filter(x=>AD.has(x.r.id)).map(x=>ecLi({lead:icon("kxRaum"),ton:"wip",kopf:esc(x.r.name),text:esc(`${AD.get(x.r.id)} Adapter · ${kxGruppe(x)}`),act:"kxRaumAuf",id:x.r.id})))}`:""}</section>`:"";
-  const Pr=kxNorm(g).produkte||[], prod=`<section class="card">${ecListe([ecLi({lead:icon("kxkKat"),kopf:`Produkte im Projekt${Pr.length?` (${Pr.length})`:""}`,text:esc(Pr.length?Pr.slice(0,4).map(p=>{ const e=typeof kxkVon==="function"&&kxkVon(p.id); return e?e.nr:p.id; }).join(" · ")+(Pr.length>4?" …":""):"Feste Geräte aus dem Katalog festlegen – beim Zählen werden sie automatisch eingetragen"),act:"kxTab",id:"prod"})])}</section>`;
+  const Pr=kxNorm(g).produkte||[], prod=`<section class="card">${ecListe([ecLi({lead:icon("kxkKat"),kopf:`Produkte im Projekt${Pr.length?` (${Pr.length})`:""}`,text:esc(Pr.length?Pr.slice(0,4).map(p=>{ const e=typeof kxkVon==="function"&&kxkVon(p.id); return e?e.nr:p.id; }).join(" · ")+(Pr.length>4?" …":""):kxPC()?"Feste Geräte aus dem Katalog festlegen – beim Zählen werden sie automatisch eingetragen":`Noch keine festen Geräte – die legst du ${kxAmPC} fest`),act:"kxTab",extra:` data-v="prod"`})])}</section>`;
   return `<div class="narrow ec-spalte">${prob}${zahlen}${prod}${stell}${lin}${typ}</div>`; }
 /* ---- Räume ---- */
 function kxRaeumeView(g){ const R=kxRaeume(g); if(!R.length) return `<div class="narrow"><div class="empty">${icon("kxRaum")}<h2>Noch keine Räume</h2><p>Unten rechts „Räume“: Bauteil, Etage und Raumnummern als Bereich, z. B. 403–407 – in der Reihenfolge, in der du durchgehst.</p></div></div>`;
@@ -133,6 +142,7 @@ function kxStellKarte(g,rid,D){ const st=kxStellTyp(); if(!st) return ""; const 
   return `<section class="card kx-sak"><div class="kx-z${S.length?" hat":""}"><span class="kx-zn"><b>Stellantriebe</b><small>${S.length?esc([z.ok&&`${z.ok} in Ordnung`,z.ad&&`${z.ad} Adapter nötig`,z.offen&&`${z.offen} nicht geprüft`].filter(Boolean).join(" · ")):"wie viele sind im Raum?"}</small></span><button type="button" class="kx-pm" data-act="kxMinus" data-v="${esc(st.id)}" aria-label="Stellantrieb entfernen" ${S.length?"":"disabled"}>−</button><b class="kx-n">${S.length}</b><button type="button" class="kx-pm plus" data-act="kxPlus" data-v="${esc(st.id)}" aria-label="Stellantrieb hinzufügen">+</button></div>
     ${S.length?`<div class="kx-sal">${S.map(zeile).join("")}</div>${z.offen>1?`<div class="kx-knoepfe"><button type="button" class="btn-tonal" data-act="kxSaAlle">Restliche ${z.offen} in Ordnung</button></div>`:""}`:""}</section>`; }
 function kxRaumView(g,rid){ const D=kxGeraete(g,rid), T=kxTypen().filter(t=>t!==kxStellTyp());
+  if(kxNurSehen()) return `<div class="narrow ec-spalte"><section class="card"><h3>Geräte in diesem Raum</h3>${D.length?kxGerListe(g,D):`<p class="meta">Noch keine Geräte erfasst. Gezählt wird bei der Begehung am iPad oder PC.</p>`}</section></div>`;
   const zaehl=T.map(t=>{ const n=D.filter(d=>d.typ===t.id).length;
     return `<div class="kx-z${n?" hat":""}"><span class="kx-zn"><b>${esc(t.name)}</b>${t.bus?"":`<small>ohne Busanschluss</small>`}</span><button type="button" class="kx-pm" data-act="kxMinus" data-v="${esc(t.id)}" aria-label="${esc(t.name)} entfernen" ${n?"":"disabled"}>−</button><b class="kx-n">${n}</b><button type="button" class="kx-pm plus" data-act="kxPlus" data-v="${esc(t.id)}" aria-label="${esc(t.name)} hinzufügen">+</button></div>`; }).join("");
   return `<div class="narrow ec-spalte">${kxStellKarte(g,rid,D)}<section class="card"><h3>Begehung</h3><p class="meta" style="margin:0 0 10px">Zählen, was in den Raum kommt. Neue Geräte gelten als:</p>
@@ -143,14 +153,33 @@ function kxRaumView(g,rid){ const D=kxGeraete(g,rid), T=kxTypen().filter(t=>t!==
 function kxGerZeile(g,d){ const t=kxTyp(d.typ), pa=kxPA(g,d), st=(k,txt)=>`<button type="button" class="kx-st${d[k]?" an":""}" data-act="kxSt" data-id="${esc(d.id)}" data-k="${k}" aria-pressed="${!!d[k]}">${txt}</button>`;
   return `<div class="kx-g ${kxTon(d)}"><button type="button" class="kx-gk" data-act="kxGer" data-id="${esc(d.id)}"><span class="kx-pa${pa?"":" leer"}">${esc(pa||(t.bus?"–":"kein Bus"))}</span><span class="kx-gt"><b>${esc(t.name)}${d.zustand&&d.zustand!=="neu"?` <i>${esc(d.zustand)}</i>`:""}</b><small>${esc([kxZustandText(d),d.prod&&typeof kxkVon==="function"&&(kxkVon(d.prod)||{}).nr,d.problem&&d.problem.notiz,d.notiz].filter(Boolean).join(" · "))}</small></span></button>
     <span class="kx-sts">${t.bus?st("prog","Prog."):""}${st("einb","Einb.")}${st("pruef","Gepr.")}</span></div>`; }
-const kxGerListe=(g,D)=>`<div class="kx-gl">${D.map(d=>kxGerZeile(g,d)).join("")}</div>`;
+/* Handy: nur ansehen – Zeile wie in den Haupt-Apps, Status als Pill, Tippen öffnet das Gerät (Problem melden geht dort) */
+function kxGerLi(g,d,mitRaum){ const t=kxTyp(d.typ), pa=kxPA(g,d), p=d.problem, e=d.prod&&typeof kxkVon==="function"?kxkVon(d.prod):null;
+  return ecLi({lead:`<b>${esc(pa||(t.bus?"–":"o. Bus"))}</b>`,breit:true,ton:kxTon(d),kopf:esc(t.name+(d.zustand&&d.zustand!=="neu"?` · ${d.zustand}`:"")),
+    text:esc([mitRaum&&kxRaumTitel(g,d.raumId),p?p.notiz:kxFertig(d)?"":kxZustandText(d),e&&e.nr,d.notiz].filter(Boolean).join(" · ")),act:"kxGer",id:d.id,
+    rechts:p?pill(p.art==="defekt"?"bad":"wip",p.art==="defekt"?"defekt":"Problem"):kxFertig(d)?pill("ok","fertig"):null}); }
+const kxGerListe=(g,D,mitRaum)=>kxNurSehen()?ecListe(D.map(d=>kxGerLi(g,d,mitRaum))):`<div class="kx-gl">${D.map(d=>kxGerZeile(g,d)).join("")}</div>`;
 /* ---- Geräte (Checkliste über alles) ---- */
-let KX_FILTER="alle";
-function kxGeraeteView(g){ let D=kxGeraete(g); const n={alle:D.length,offen:D.filter(d=>!kxFertig(d)).length,problem:D.filter(d=>d.problem).length};
-  if(KX_FILTER==="offen") D=D.filter(d=>!kxFertig(d)); if(KX_FILTER==="problem") D=D.filter(d=>d.problem);
-  const grp=new Map(); D.forEach(d=>{ if(!grp.has(d.raumId)) grp.set(d.raumId,[]); grp.get(d.raumId).push(d); });
-  return `<div class="narrow"><div class="knx-seg kx-filter">${[["alle","Alle"],["offen","Offen"],["problem","Probleme"]].map(([v,t])=>`<button type="button" data-act="kxFilter" data-v="${v}" aria-pressed="${KX_FILTER===v}">${t} · ${n[v]}</button>`).join("")}</div>
-    ${D.length?[...grp].map(([rid,L])=>`<div class="sec-lbl">${esc(kxRaumTitel(g,rid))}</div>${kxGerListe(g,L)}`).join(""):`<p class="meta" style="margin:16px 4px">${KX_FILTER==="problem"?"Keine Geräte mit Problem.":KX_FILTER==="offen"?"Keine offenen Geräte.":"Noch keine Geräte – unter „Räume“ bei der Begehung zählen."}</p>`}</div>`; }
+/* Suche + Filterknopf wie in den Haupt-Apps (statt Segmentleiste) */
+FDEF.kx_ger={std:{sort:"raum",st:"alle",lin:"alle"},sort:[["raum","Nach Raum"],["adr","Nach Adresse"],["typ","Nach Geräteart"]],
+  gruppen:[{k:"st",t:"Stand",opts:[["alle","Alle"],["offen","Offen"],["prog","Nicht programmiert"],["problem","Probleme"],["fertig","Fertig"]]},
+    {k:"lin",t:"Linie",get opts(){ const g=kxGebAkt(); return [["alle","Alle"],...(g?kxNorm(g).linien.slice().sort((a,b)=>a.bereich-b.bereich||a.linie-b.linie).map(l=>[l.id,`${l.bereich}.${l.linie}`]):[]),["ohne","ohne Linie"]]; }}],
+  liste:()=>{ const g=kxGebAkt(); return g?kxGerInhalt(g):""; }};
+if(typeof SU_LISTE!=="undefined") SU_LISTE.kx=()=>{ const g=kxGebAkt(); return g&&kxTab()==="geraete"?kxGerInhalt(g):""; };
+function kxGerInhalt(g){ const n="kx_ger", q=String(query||"").trim(), st=fW(n,"st"), so=fW(n,"sort"), L=kxNorm(g).linien; let lin=fW(n,"lin"); if(lin!=="alle"&&lin!=="ohne"&&!L.some(l=>l.id===lin)) lin="alle";
+  let D=kxGeraete(g); const alle=D.length;
+  if(st==="offen") D=D.filter(d=>!kxFertig(d)); if(st==="prog") D=D.filter(d=>kxTyp(d.typ).bus&&!d.prog); if(st==="problem") D=D.filter(d=>d.problem); if(st==="fertig") D=D.filter(kxFertig);
+  if(lin!=="alle") D=D.filter(d=>{ const l=kxLinieVonRaum(g,d.raumId); return lin==="ohne"?!l:l&&l.id===lin; });
+  if(q) D=D.filter(d=>suPasst(q,kxPA(g,d),kxTyp(d.typ).name,kxRaumTitel(g,d.raumId),d.notiz||"",d.problem&&d.problem.notiz||"",d.prod&&typeof kxkVon==="function"&&(kxkVon(d.prod)||{}).nr||""));
+  const info=fInfo(n,D.length,"Gerät","Geräte");
+  if(!D.length) return `${info}<p class="meta" style="margin:16px 4px">${q?`Nichts gefunden für „${esc(query)}“.`:!alle?`Noch keine Geräte – unter „Gebäude“ bei der Begehung zählen${kxNurSehen()?" (am iPad oder PC)":""}.`:"Keine Geräte für diesen Filter."}</p>`;
+  const nr=d=>{ const l=kxLinieVonRaum(g,d.raumId); return l?[l.bereich,l.linie,d.nr==null||d.nr===""?999:+d.nr]:[99,99,999]; };
+  const key=so==="adr"?d=>{ const l=kxLinieVonRaum(g,d.raumId); return l?`Linie ${l.bereich}.${l.linie}`:"Ohne Linie"; }:so==="typ"?d=>kxTyp(d.typ).name:d=>d.raumId;
+  if(so==="adr") D=D.slice().sort((a,b)=>{ const x=nr(a), y=nr(b); return x[0]-y[0]||x[1]-y[1]||x[2]-y[2]; });
+  if(so==="typ") D=D.slice().sort((a,b)=>kxRang(a.typ)-kxRang(b.typ));
+  const grp=new Map(); D.forEach(d=>{ const k=key(d); if(!grp.has(k)) grp.set(k,[]); grp.get(k).push(d); });
+  return info+[...grp].map(([k,G])=>`<div class="sec-lbl">${esc(so==="raum"?kxRaumTitel(g,k):k)}</div>${kxGerListe(g,G,so!=="raum")}`).join(""); }
+function kxGeraeteView(g){ return `<div class="narrow">${searchBar("Adresse, Geräteart, Raum",fKnopf("kx_ger"))}<div id="res">${kxGerInhalt(g)}</div></div>`; }
 
 /* ---- Dialoge ---- */
 /* Räume anlegen: gemeinsamer Dialog in gebaeude-verw.js (gvRaumNeuDlg) */
@@ -187,7 +216,19 @@ async function kxEtiketten(id){ const g=kxGebAkt(), l=g&&kxLinie(g,id); if(!l) r
   toast("Etiketten-Liste wird abgelegt …"); if(typeof knxCloud==="function"&&await knxCloud(f,name)){ toast(`${Z.length} Etiketten · liegt in OneDrive › Kundendaten › Etiketten › ${name}`); return; }
   if(typeof knxAusgeben==="function") knxAusgeben([f],true); }
 /* Gerät */
+/* Handy: Gerät ansehen wie ein Steckbrief, ändern lässt sich nur „Funktioniert es?“ */
+function kxGerSicht(g,d){ const t=kxTyp(d.typ), pa=kxPA(g,d), p=d.problem, e=d.prod&&typeof kxkVon==="function"?kxkVon(d.prod):null, l=kxLinieVonRaum(g,d.raumId);
+  const z=(k,v)=>v?`<div class="iz"><span>${esc(k)}</span><b>${esc(v)}</b></div>`:"", wann=k=>d[k]?[kxDatum(d[k].at),d[k].von&&(d[k].mail&&typeof persVoll==="function"?persVoll(d[k].mail,d[k].von):d[k].von)].filter(Boolean).join(" · "):"noch nicht";
+  dialog(`${pa?pa+" · ":""}${t.name}`,`<div class="infok kx-sicht">${z("Raum",kxRaumTitel(g,d.raumId))}${z("Linie",l?`${l.bereich}.${l.linie}`:t.bus?"keine Linie":"")}${z("Adresse",t.bus?pa||"noch keine":"ohne Busanschluss")}
+      ${z("Produkt",e?`${e.h} · ${e.nr}`:"")}${z("Zustand",d.zustand||"neu")}${t.bus?z(d.einb?"Programmiert":"Vorprogrammiert",wann("prog")):""}${z("Eingebaut",wann("einb"))}${z("Überprüft",wann("pruef"))}
+      ${kxIstStell(d)?z("Stellantrieb",kxSaText(d)):""}${z("Notiz",d.notiz||"")}</div>
+    <div class="lbl" style="margin-top:14px">Funktioniert es?</div><div class="knx-seg kx-prob-wahl">${[["","in Ordnung"],["problem","Problem"],["defekt","defekt"]].map(([v,tx])=>`<button type="button" data-act="kxProbWahl" data-v="${v}" aria-pressed="${(p?p.art:"")===v}">${tx}</button>`).join("")}</div>
+    <div class="fg1" style="margin-top:10px">${tf("kxPn","Was ist los?",p&&p.notiz||"",{form:true,ph:"z. B. reagiert nicht, LED aus"})}</div>
+    ${p&&p.von?`<p class="meta" style="margin:8px 4px 0">Gemeldet von ${esc(p.mail&&typeof persVoll==="function"?persVoll(p.mail,p.von):p.von)}${p.at?` am ${esc(kxDatum(p.at))}`:""}</p>`:""}`,
+    `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Schließen</button><button class="btn-text" data-act="kxGerOk" data-id="${esc(d.id)}">Speichern</button>`,{breit:true});
+  KX_PROB=p?p.art:""; }
 function kxGerDlg(id){ const g=kxGebAkt(), d=g&&g.knx.geraete.find(x=>x.id===id); if(!d) return; const t=kxTyp(d.typ), pa=kxPA(g,d), p=d.problem;
+  if(kxNurSehen()){ kxGerSicht(g,d); return; }
   const sw=(k,txt)=>`<button type="button" data-act="kxSt" data-id="${esc(d.id)}" data-k="${k}" data-dlg="1" aria-pressed="${!!d[k]}">${txt}${d[k]?`<small>${esc(kxDatum(d[k].at))}${d[k].von?" · "+esc(d[k].mail&&typeof persVoll==="function"?persVoll(d[k].mail,d[k].von):d[k].von):""}</small>`:""}</button>`;
   dialog(`${pa?pa+" · ":""}${t.name}`,`<p class="meta" style="margin:0 0 10px">${esc(kxRaumTitel(g,d.raumId))}${d.zustand?` · ${esc(d.zustand)}`:""}</p>
     <div class="lbl">Status</div><div class="knx-seg kx-dst">${t.bus?sw("prog",d.einb?"programmiert":"vorprogrammiert"):""}${sw("einb","eingebaut")}${sw("pruef","überprüft")}</div>
@@ -202,7 +243,7 @@ function kxGerDlg(id){ const g=kxGebAkt(), d=g&&g.knx.geraete.find(x=>x.id===id)
   KX_PROB=p?p.art:""; }
 let KX_PROB="";
 function kxGerOk(id){ const g=kxGebAkt(), d=g&&g.knx.geraete.find(x=>x.id===id); if(!d) return; const F=formVals();
-  d.zustand=F.kxZu||d.zustand||"neu"; d.notiz=F.kxNo||""; if(F.kxPr!==undefined){ if(F.kxPr) d.prod=F.kxPr; else delete d.prod; } if(F.kxNr!==undefined){ const n=String(F.kxNr).trim(); d.nr=n===""?null:Math.max(0,Math.min(255,+n||0)); }
+  d.zustand=F.kxZu||d.zustand||"neu"; if(F.kxNo!==undefined) d.notiz=F.kxNo||""; if(F.kxPr!==undefined){ if(F.kxPr) d.prod=F.kxPr; else delete d.prod; } if(F.kxNr!==undefined){ const n=String(F.kxNr).trim(); d.nr=n===""?null:Math.max(0,Math.min(255,+n||0)); }
   if(KX_PROB){ const alt=d.problem; d.problem={art:KX_PROB,notiz:F.kxPn||"",...(alt&&alt.art===KX_PROB&&alt.notiz===(F.kxPn||"")?{von:alt.von,at:alt.at}:kxWer())}; } else delete d.problem;
   kxSpeichern(g); closeOverlays(); render(); }
 /* Gerätearten und Reihenfolge */
@@ -468,11 +509,11 @@ document.addEventListener("click",async ev=>{ const b=ev.target.closest&&ev.targ
   if(a==="kxNeu"){ kxNeuDlg(); return; }
   if(a==="kxNeuHier"){ const s=b.dataset.kind==="standorte"&&standortOf(b.dataset.id), kid=s?s.kundeId:b.dataset.id; kxNeuDlg(kid,s?s.id:""); return; }
   if(a==="kxNeuOk"){ kxNeuOk(); return; }
-  if(a==="kxTab"){ nav.tab=b.dataset.v; nav.raum=null; closeOverlays(); render(); scrollTo(0,0); return; }
-  if(a==="kxRaumAuf"){ nav.raum=b.dataset.id; render(); scrollTo(0,0); return; }
+  if(a==="kxTab"){ nav.tab=b.dataset.v; nav.raum=null; nav.linie=null; query=""; closeOverlays(); render(); scrollTo(0,0); return; }
+  if(a==="kxRaumAuf"){ nav.raum=b.dataset.id; nav.tab="raeume"; nav.linie=null; render(); scrollTo(0,0); return; }
   if(a==="kxRaumNeu"){ gvRaumNeuDlg(kxGebAkt()); return; }
   if(a==="kxLinieNeu"){ kxLinieDlg(); return; }
-  if(a==="kxLinie"){ kxLinieDlg(b.dataset.id); return; }
+  if(a==="kxLinie"){ if(!kxPC()){ nav.tab="topo"; nav.raum=null; nav.linie=b.dataset.id; render(); scrollTo(0,0); return; } kxLinieDlg(b.dataset.id); return; }
   if(a==="kxLRaum"){ const v=b.dataset.v; if(KX_LDLG.raeume.has(v)) KX_LDLG.raeume.delete(v); else KX_LDLG.raeume.add(v); b.setAttribute("aria-pressed",String(KX_LDLG.raeume.has(v)));
     document.querySelectorAll('#dlg [data-act="kxLZone"]').forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.v.split(",").every(i=>KX_LDLG.raeume.has(i))))); return; }
   if(a==="kxLZone"){ const ids=b.dataset.v.split(","), alle=ids.every(i=>KX_LDLG.raeume.has(i)); ids.forEach(i=>{ if(alle) KX_LDLG.raeume.delete(i); else KX_LDLG.raeume.add(i); });
@@ -498,7 +539,6 @@ document.addEventListener("click",async ev=>{ const b=ev.target.closest&&ev.targ
   if(a==="kxGerWeg"){ const g=kxGebAkt(); if(!g) return; g.knx.geraete=g.knx.geraete.filter(d=>d.id!==b.dataset.id); kxSpeichern(g); closeOverlays(); render(); return; }
   if(a==="kxWahl1"){ const w=b.closest(".kx-wahl1"), f=w&&document.getElementById(w.dataset.feld); if(f) f.value=b.dataset.v; w&&w.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); return; }
   if(a==="kxProbWahl"){ KX_PROB=b.dataset.v; b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); return; }
-  if(a==="kxFilter"){ KX_FILTER=b.dataset.v; render(); return; }
   if(a==="kxTypen"){ KX_TDLG=null; kxTypenDlg(); return; }
   if(a==="kxTBus"||a==="kxTEti"||a==="kxTAuf"||a==="kxTAb"){ const i=+b.dataset.i, L=KX_TDLG; if(!L) return;
     if(a==="kxTBus") L[i].bus=!L[i].bus; if(a==="kxTEti") L[i].eti=L[i].eti>1?1:2;

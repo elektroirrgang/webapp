@@ -112,6 +112,34 @@ function kxTopoView(g){ const L=kxLinienSort(g), O=kxOhneLinie(g), Tu=[...new Se
   const zeigeH=(b,LL)=>mehrB||LL.length>1||LL.some(l=>l.linie===0)||kxBer(g,b).koppler||kxBer(g,b).netzteil;
   return `<div class="kxt">${kopf}${mehrB||BB.art==="ip"?backbone:""}${[...B].map(([b,LL])=>`<section class="kxt-ber">${zeigeH(b,LL)?haupt(b):""}<div class="kxt-ls${zeigeH(b,LL)?"":" ohne"}">${LL.map(karte).join("")}</div></section>`).join("")}
     <p class="meta kxt-fuss">Grenzen je Liniensegment: ${KX_MAX_TN} Teilnehmer, ${KX_MAX_LEN} m Busleitung, Netzteil bis Gerät höchstens 350 m, Gerät bis Gerät höchstens 700 m. Koppler zählen als Teilnehmer und ziehen Strom aus der Linie. Höchstens 15 Bereiche mit je 15 Linien. Gruppenadressen bleiben in der ETS.</p></div>`; }
+/* ---- iPad/Handy: Topologie als Liste wie in den Haupt-Apps, nur ansehen – bearbeitet wird am PC im Programmfenster ---- */
+const kxTonPill=t=>t==="bad"?pill("bad","Fehler"):t==="wip"?pill("wip","prüfen"):"";
+const kxRaeumeKurz=(g,l)=>{ const R=(l.raeume||[]).map(rid=>{ const n=kxRaumTitel(g,rid), z=typeof gvNr==="function"?gvNr(n):null; return z&&z.nr?z.nr:n; }); return R.length?(R.length>3?`${R[0]} … ${R[R.length-1]} (${R.length} Räume)`:R.join(", ")):"noch keine Räume"; };
+function kxTopoMobil(g){ const L=kxLinienSort(g), O=kxOhneLinie(g);
+  if(!L.length) return `<div class="narrow"><div class="empty">${icon("kxTopo")}<h2>Noch keine Linie</h2><p>Linien, Koppler und Netzteile legst du ${kxAmPC} an. Hier siehst du danach Teilnehmer und Busstrom jeder Linie.</p></div></div>`;
+  const B=new Map(); L.forEach(l=>{ if(!B.has(l.bereich)) B.set(l.bereich,[]); B.get(l.bereich).push(l); });
+  const bb=kxTopoBackbone(g), BB=bb.BB, mehrB=B.size>1, erster=H=>(H.find(h=>h[0]==="bad")||H.find(h=>h[0]==="wip")||[])[1];
+  const warn=O.length?`<section class="card kx-prob">${ecListe([ecLi({lead:icon("warn"),ton:"bad",kopf:`${O.length} Busgerät${O.length===1?"":"e"} ohne Linie`,text:"Die Räume gehören noch zu keiner Linie und bekommen keine Adresse."})])}</section>`:"";
+  const bbZ=mehrB||BB.art==="ip"?`<div class="sec-lbl">Backbone</div>${ecListe([ecLi({lead:icon("kxTopo"),ton:bb.ton,kopf:BB.art==="ip"?"IP-Backbone":"Bereichslinie 0.0",
+      text:esc(erster(bb.H)||[`${bb.K.length} von ${bb.B.length} Bereichskopplern`,BB.art==="tp"?(BB.netzteil?`Netzteil ${BB.netzteil.name}`:"kein Netzteil"):"KNX IP Routing"].join(" · ")),rechts:kxTonPill(bb.ton)})])}`:"";
+  const zeigeH=(b,LL)=>mehrB||LL.length>1||LL.some(l=>l.linie===0)||kxBer(g,b).koppler||kxBer(g,b).netzteil;
+  const ber=[...B].map(([b,LL])=>{ const h=zeigeH(b,LL)?kxTopoHaupt(g,b):null, Z=[];
+    if(h) Z.push(ecLi({lead:icon("kxTopo"),ton:h.ton,kopf:esc(`Hauptlinie ${b}.0`),text:esc(erster(h.H)||[h.Be.koppler?`Bereichskoppler ${h.Be.koppler.name}`:"kein Bereichskoppler",`${h.tn} Teilnehmer`].join(" · ")),rechts:kxTonPill(h.ton)}));
+    LL.forEach(l=>{ const x=kxTopoLinie(g,l);
+      Z.push(ecLi({lead:`<b>${esc(l.bereich+"."+l.linie)}</b>`,breit:true,ton:x.ton,kopf:esc(kxRaeumeKurz(g,l)),
+        text:esc(erster(x.H)||`${x.tn} / ${KX_MAX_TN} Teilnehmer · ${x.unb.size?(x.ma?`≥ ${kxZahl(x.ma)}`:"?"):kxZahl(x.ma)} mA${x.nt?` von ${x.nt}`:""}`),act:"kxLinie",id:l.id,rechts:kxTonPill(x.ton)||null})); });
+    return `<div class="sec-lbl">${mehrB?`Bereich ${esc(String(b))}`:"Linien"}</div>${ecListe(Z)}`; }).join("");
+  return `<div class="narrow">${warn}${bbZ}${ber}<p class="meta" style="margin:16px 4px">Linien, Koppler und Netzteile bearbeitest du ${kxAmPC}. Grenzen je Liniensegment: ${KX_MAX_TN} Teilnehmer, ${KX_MAX_LEN} m Busleitung.</p></div>`; }
+function kxLinieSeite(g,id){ const l=kxNorm(g).linien.find(x=>x.id===id); if(!l){ nav.linie=null; return kxTopoMobil(g); }
+  const x=kxTopoLinie(g,l), z=(k,v)=>v?`<div class="iz"><span>${esc(k)}</span><b>${esc(v)}</b></div>`:"", mehr=kxNorm(g).linien.length>1;
+  const stand=`<div class="infok kx-sicht">${z("Teilnehmer",`${x.tn} von ${KX_MAX_TN}`)}${z("Busstrom",`${x.unb.size?(x.ma?`mindestens ${kxZahl(x.ma)}`:"unbekannt"):kxZahl(x.ma)} mA${x.nt?` von ${x.nt} mA`:""}`)}
+    ${z("Netzteil",l.netzteil?l.netzteil.name+(x.nt?` · ${x.nt} mA`:""):"nicht gewählt")}${l.linie>0&&mehr?z("Linienkoppler",l.koppler?l.koppler.name:"keiner"):""}
+    ${z("Adressen",x.nmax?`${l.bereich}.${l.linie}.${x.nmin} – ${l.bereich}.${l.linie}.${x.nmax}`:"noch keine vergeben")}${z("Busleitung",l.laenge?`${l.laenge} m`:"")}</div>`;
+  const hin=x.H.length?`<section class="card">${ecListe(x.H.map(([t,s])=>ecLi({lead:icon(t?"warn":"info"),ton:t,kopf:esc(s)})))}</section>`:"";
+  const R=(l.raeume||[]).map(rid=>kxRaumInfo(g,rid)).filter(Boolean), D=kxSort(g,x.D).sort((a,b)=>(a.nr==null||a.nr===""?999:+a.nr)-(b.nr==null||b.nr===""?999:+b.nr));
+  return `<div class="narrow ec-spalte">${stand}${hin}
+    ${R.length?`<div class="sec-lbl">Räume</div>${ecListe(R.map(r=>{ const G=kxGeraete(g,r.r.id); return ecLi({lead:icon("kxRaum"),kopf:esc(r.r.name),text:esc([kxGruppe(r),`${G.length} Geräte`].filter(Boolean).join(" · ")),act:"kxRaumAuf",id:r.r.id}); }))}`:""}
+    ${D.length?`<div class="sec-lbl">Busgeräte</div>${kxGerListe(g,D,true)}`:""}</div>`; }
 /* ---- Dialoge: Linie, Bereich, Backbone – Auswahl aus dem KNX-Gerätekatalog als Liste (kein Systemmenü) ---- */
 let KX_TP=null;
 const kxKatListe=f=>typeof kxkAlle==="function"?kxkAlle().filter(f).sort((a,b)=>a.h.localeCompare(b.h,"de")||String(a.nr).localeCompare(String(b.nr),"de",{numeric:true})):[];
@@ -217,7 +245,7 @@ document.addEventListener("input",e=>{ if(e.target&&e.target.id==="kxoQ"){ PW_Q=
    rechts die Geräte des gewählten Knotens; ein Raum zeigt rechts die Begehung (zählen) und seine Geräte.
    Am Handy bleibt die gruppierte Raumliste mit Antippen in den Raum. */
 const KXG={sel:"g",zu:new Set()};
-const kxgBreit=()=>(typeof PW_PROG!=="undefined"&&PW_PROG)||(typeof WIDE!=="undefined"&&WIDE.matches&&innerWidth>=1000);
+const kxgBreit=()=>kxPC();   /* Baum wie in der ETS nur am PC – iPad/Handy: Liste wie in den Haupt-Apps */
 function kxgBaum(g){ const B=g.bauteile||[], E=ecEtagen(g), mehrB=B.length>0;
   const raum=(r,e)=>({k:"r:"+r.id,t:r.name,typ:"raum",r,e,kinder:[]});
   const etage=e=>{ const Z=(e.bereiche||[]).map(z=>({k:"z:"+z.id,t:z.name,typ:"bereich",kinder:e.raeume.filter(r=>r.bereichId===z.id).map(r=>raum(r,e))})).filter(z=>z.kinder.length);
@@ -262,7 +290,13 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 const KX_KAT_TYP={Schaltaktor:"schalt",Jalousieaktor:"jal",Dimmaktor:"dimm",Heizungsaktor:"heiz",Präsenzmelder:"praes",Bewegungsmelder:"bew",Raumtemperaturregler:"rtr",Taster:"tast",Binäreingang:"bin",Tasterschnittstelle:"bin",Display:"disp"};
 const kxTypVonKat=kat=>{ const t=KX_KAT_TYP[kat]; return t&&kxTypen().some(x=>x.id===t)?t:"kat:"+kat; };
 const kxProdNutz=(g,id)=>kxNorm(g).geraete.filter(d=>d.prod===id).length;
-function kxProdView(g){ const P=kxNorm(g).produkte, E=P.map(p=>({p,e:typeof kxkVon==="function"?kxkVon(p.id):null})).filter(x=>x.e);
+function kxProdMobil(g){ const P=kxNorm(g).produkte, E=P.map(p=>({p,e:typeof kxkVon==="function"?kxkVon(p.id):null})).filter(x=>x.e), T=kxTypen();
+  if(!E.length) return `<div class="narrow"><div class="empty">${icon("kxkKat")}<h2>Noch keine Produkte</h2><p>Welche Geräte fest verbaut werden (z. B. MDT AKS-1616.03 als Schaltaktor), legst du ${kxAmPC} fest.</p></div></div>`;
+  const reihen=[...new Set(E.map(x=>x.p.typ))].sort((a,b)=>{ const ia=T.findIndex(t=>t.id===a), ib=T.findIndex(t=>t.id===b); return (ia<0?99:ia)-(ib<0?99:ib)||String(a).localeCompare(String(b),"de"); });
+  return `<div class="narrow">${reihen.map(ty=>`<div class="sec-lbl">${esc(kxTyp(ty).name)}</div>${ecListe(E.filter(x=>x.p.typ===ty).map(({p,e})=>{ const n=kxProdNutz(g,e.id), ma=typeof kxkMa==="function"?kxkMa(e):null;
+      return ecLi({lead:`<b>${esc((typeof KXK_KURZ!=="undefined"&&KXK_KURZ[e.kat])||"··")}</b>`,kopf:esc(e.name||e.nr),text:esc([`${e.h} · ${e.nr}`,ma!=null?`${kxZahl(ma)} mA`:"",n?`${n}× im Projekt`:"noch nicht verwendet",p.std?"Standard":""].filter(Boolean).join(" · ")),act:"kxkAuf",id:e.id}); }))}`).join("")}
+    <p class="meta" style="margin:16px 4px">Produkte festlegen und den Standard ändern geht ${kxAmPC}.</p></div>`; }
+function kxProdView(g){ if(!kxPC()) return kxProdMobil(g); const P=kxNorm(g).produkte, E=P.map(p=>({p,e:typeof kxkVon==="function"?kxkVon(p.id):null})).filter(x=>x.e);
   const ohne=kxNorm(g).geraete.filter(d=>!d.prod&&P.some(p=>p.typ===d.typ&&p.std)).length;
   const T=kxTypen(), reihen=[...new Set(E.map(x=>x.p.typ))].sort((a,b)=>{ const ia=T.findIndex(t=>t.id===a), ib=T.findIndex(t=>t.id===b); return (ia<0?99:ia)-(ib<0?99:ib)||String(a).localeCompare(String(b),"de"); });
   const zeile=({p,e})=>{ const n=kxProdNutz(g,e.id), ma=typeof kxkMa==="function"?kxkMa(e):null;
