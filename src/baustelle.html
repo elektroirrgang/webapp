@@ -2186,7 +2186,7 @@ function render(){ profilAnwenden();
   else if(nav.v==="notiz"){ fotoFetch(nFotoIds(nEntw)); const ro=!istMeine(nEntw); title=ro||DB.notizen.has(nEntw.id)?"Notiz":"Neue Notiz"; sub=ro?`Von ${vonText(nEntw)}`:""; body=notizView(); fab=ro?null:["edFertig","Fertig","check"]; }
   else if(nav.v==="bibliothek"){ title=kbHandy()?"Kunden":"Bibliothek"; body=kbSeg("bibliothek")+bibliothekView(); }
   else if(nav.v==="produkte"){ title=nav.g!=null?nav.g:"Produkte"; body=(nav.g!=null?"":kbSeg("produkte"))+produkteView(); fab=pdFab(); }
-  else if(nav.v==="produkt"){ const p=pdVon(nav.id); if(!p){ nav={v:"produkte"}; return render(); } title=p.name; sub=[p.h,p.nr].filter(Boolean).join(" · "); body=produktView(p); }
+  else if(nav.v==="produkt"){ const p=pdVon(nav.id); if(!p&&!PD_VOLL){ pdLaden(); title="Produkt"; body=`<p class="meta" style="text-align:center;margin-top:32px">Die Produktdatenbank wird geladen …</p>`; } else if(!p){ nav={v:"produkte"}; return render(); } else { title=p.name; sub=[p.h,p.nr].filter(Boolean).join(" · "); body=produktView(p); } }
   else if(nav.v==="material"){ title="Material"; body=materialView(); fab=["matStammNeu","Material","add"]; }
   else if(nav.v==="materialanf"){ title="Materialanforderungen"; body=`<div class="narrow">${anfListeView()}</div>`; fab=fnAn("materialanf")?["afNeu","Anfordern","add"]:null; }
   else if(nav.v==="mehr"){ title="Einstellungen"; body=mehrView(); }

@@ -96,7 +96,7 @@ const pdFakten=p=>[p.te&&`${pdZ(p.te)} TE`,p.kan&&`${p.kan} Kanäle`,p.ma!=null&
 Object.assign(IC,{pdBauteil:IC.pdBauteil||"M4 4h16v16H4V4zm2 2v12h12V6H6zm2 2h3v8H8V8zm5 0h3v8h-3V8z",pdKiste:IC.pdKiste||"M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-1.8L17.6 8 12 10.8 6.4 8 12 5.2zM6 9.6l5 2.5v6.3l-5-2.5V9.6zm7 8.8v-6.3l5-2.5v6.3l-5 2.5z"});
 /* Liste neu zeichnen, ohne dass die Seite springt */
 function pdNeuZeichnen(){ const r=document.getElementById("res"); if(!r){ render(); return; } const y=scrollY; r.innerHTML=pdListe(); scrollTo(0,y); const f=document.querySelector(".such-f"); if(f&&typeof fAktiv==="function") f.classList.toggle("an",fAktiv("pd")); }
-Object.assign(IC,{pdListe1:"M3 5h4v4H3V5zm6 1h12v2H9V6zM3 10h4v4H3v-4zm6 1h12v2H9v-2zm-6 4h4v4H3v-4zm6 1h12v2H9v-2z",pdKachel1:"M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z",pdTab1:"M3 4h18v16H3V4zm2 2v3h4V6H5zm6 0v3h8V6h-8zm-6 5v3h4v-3H5zm6 0v3h8v-3h-8zm-6 5v2h4v-2H5zm6 0v2h8v-2h-8z",pdAuf1:"M7 14l5-5 5 5H7z",pdAb1:"M7 10l5 5 5-5H7z"});
+Object.assign(IC,{pdListe1:"M19 13H5c-1.1 0-2 .9-2 2v4c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-4c0-1.1-.9-2-2-2zm0 6H5v-4h14v4zm0-16H5c-1.1 0-2 .9-2 2v4c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 6H5V5h14v4z",pdKachel1:"M3 3v8h8V3H3zm6 6H5V5h4v4zm-6 4v8h8v-8H3zm6 6H5v-4h4v4zm4-16v8h8V3h-8zm6 6h-4V5h4v4zm-6 4v8h8v-8h-8zm6 6h-4v-4h4v4z",pdTab1:"M20 2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM8 20H4v-4h4v4zm0-6H4v-4h4v4zm0-6H4V4h4v4zm6 12h-4v-4h4v4zm0-6h-4v-4h4v4zm0-6h-4V4h4v4zm6 12h-4v-4h4v4zm0-6h-4v-4h4v4zm0-6h-4V4h4v4z",pdAuf1:"M7 14l5-5 5 5H7z",pdExtern:"M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z",pdAb1:"M7 10l5 5 5-5H7z"});
 /* ---- Seite „Produkte“ (Bibliothek): Suche + Filter, Kacheln, Steckbrief ---- */
 /* ===== Katalog-Seite (1.65.0, Max 01.12.2026): passt sich der App an, Gruppen klappbar, drei Ansichten =====
    App → Startbereich und Reihenfolge der Bereichs-Chips (E-Check Verteiler, EVSE Wallbox, Baustelle Material, Übersicht alles).
@@ -208,21 +208,56 @@ function produkteView(){ pdFdef(); if(!PD_VOLL&&fW("pd","ber")!==pdBerReihe()[0]
   const ph=typeof WIDE!=="undefined"&&!WIDE.matches?"Bezeichnung, Artikel-Nr.":"Hersteller, Bezeichnung, Artikel- oder Sonepar-Nr.";
   return `<div class="narrow pd-seite"><div class="bib-kopf">${searchBar(ph,fKnopf("pd")).replace(/<\/div>\s*$/,`<button type="button" class="such-f such-ans" data-act="ansMenue" aria-label="Ansicht wechseln" title="Ansicht">${icon((PD_ANS.find(x=>x[0]===an)||PD_ANS[0])[1])}</button></div>`)}<div class="seg ans-seg" role="group" aria-label="Ansicht">${pdAnsKn().map(([v,ic,t])=>`<button data-act="pdAnsicht" data-v="${v}" aria-pressed="${an===v}" title="${t}">${icon(ic)}</button>`).join("")}</div></div><div id="res">${pdListe()}</div></div>`; }
 const pdFab=()=>["pdNeu",pdDarf()?"Bauteil":"Material","add"];   /* Material dürfen alle anlegen */
-function produktView(p){ const z=(l,v)=>v!=null&&v!==""&&v!==false?`<div class="iz"><span>${esc(l)}</span><b>${esc(String(v))}</b></div>`:"", e=p.knx, w=p.wb, kx=e&&typeof kxkBusKurz==="function";
-  const stb=[z("Hersteller",p.h),z("Artikelnummer",w&&w.artnr||p.nr),z("Kategorie",p.kat),z("Bereiche",(p.ber||[]).map(pdBerName).join(", ")),z("Breite",p.te?`${pdZ(p.te)} TE (${pdZ(Math.round(p.te*18))} mm)`:""),
-    z(e&&(e.kat==="Binäreingang"||e.kat==="Tasterschnittstelle")?"Eingänge":"Kanäle",p.kan),z("Busstrom",kx?kxkBusKurz(e):p.ma!=null?`${pdZ(p.ma)} mA`:""),z("Leistung",p.kw?`${p.kw} kW`:""),z("Phasen",p.phasen),z("Ladepunkte",w&&w.lps),z("DC-6-mA-Erkennung",w&&w.dc6),z("Anschluss",w&&w.anschluss),
-    z("Höhe",p.he?`${p.he} HE`:""),z("Ports",p.ports),z("PoE",p.poe?"ja":""),z("Einheit",p.einheit),...(p.nrn||[]).map(n=>z(`Nr. ${n.bei}`,n.nr))].join("");
+/* ===== Steckbrief (1.67.0, Max 01.12.2026): Bild + Kennwerte oben, Links nach außen, Technische Daten, Bestellnummern,
+   Varianten (gleicher Hersteller, gleiche Baureihe) und Alternativen (gleiche Kategorie, andere Hersteller), wo verbaut ===== */
+/* Herstellerseiten nur mit geprüftem Adressmuster (se.com, new.abb.com); sonst Websuche */
+const PD_HERST_URL={Schneider:nr=>`https://www.se.com/de/de/product/${encodeURIComponent(nr)}/`,ABB:nr=>`https://new.abb.com/products/${encodeURIComponent(nr)}`};
+const pdSuche=q=>`https://www.google.com/search?q=${encodeURIComponent(q)}`;
+function pdLinks(p){ const e=p.knx, w=p.wb, nr=(w&&w.artnr)||p.nr||"", ds=((w&&String(w.quelle||"").match(/https?:\/\/\S+/))||[])[0]||(e&&e.q)||"";
+  const a=p.gk&&typeof GK_MAP!=="undefined"?GK_MAP.get(p.gk):null;
+  return {nr,ds,dsSuche:!ds&&p.h&&nr?pdSuche(`${p.h} ${nr} Datenblatt`):"",herst:p.h&&nr&&PD_HERST_URL[p.h]?PD_HERST_URL[p.h](nr):"",web:pdSuche([p.h,nr||p.name].filter(Boolean).join(" ")),grafik:a&&a.provenance&&a.provenance.sourceUrl||""}; }
+const pdSerie=p=>String(p.nr||p.name||"").toUpperCase().replace(/[^A-Z0-9]/g," ").trim().split(/\s+/)[0].replace(/\d.*$/,"")||"";
+function pdVerwandte(p){ const A=pdAlle(), s=pdSerie(p), k=p.kat;
+  const varianten=s.length>=2?A.filter(x=>x!==p&&x.h===p.h&&x.kat===k&&pdSerie(x)===s).slice(0,16):[];
+  const alt=A.filter(x=>x!==p&&x.kat===k&&x.h!==p.h&&(p.te==null||x.te==null||x.te===p.te)).slice(0,8);
+  return {varianten,alt}; }
+const pdMini=p=>`<button type="button" class="pd-mini" data-act="pdAuf" data-id="${esc(p.id)}"><span class="pd-minib pd-bild">${pdBild(p,true)}</span><span class="pd-minit"><b>${esc(p.name)}</b><small>${esc([p.h,p.nr].filter(Boolean).join(" · ")||pdFakten(p))}</small></span></button>`;
+function produktView(p){ const e=p.knx, w=p.wb, kx=e&&typeof kxkBusKurz==="function", L=pdLinks(p), {varianten,alt}=pdVerwandte(p);
+  const z=(l,v)=>v!=null&&v!==""&&v!==false?`<div class="iz"><span>${esc(l)}</span><b>${esc(String(v))}</b></div>`:"";
+  /* Kennwerte als große Felder */
+  const kw=[p.te&&[`${pdZ(p.te)} TE`,`${pdZ(Math.round(p.te*18))} mm breit`],p.kan&&[String(p.kan),e&&/Binäreing|Tasterschnitt/.test(e.kat||"")?"Eingänge":p.kan===1?"Kanal":"Kanäle"],
+    (p.ma!=null||kx)&&[kx?kxkBusKurz(e):`${pdZ(p.ma)} mA`,"Busstrom"],p.kw&&[`${p.kw} kW`,"Leistung"],p.phasen&&[`${p.phasen}-phasig`,"Anschluss"],w&&w.lps&&[String(w.lps),"Ladepunkte"],
+    p.he&&[`${p.he} HE`,"Höhe im Schrank"],p.ports&&[String(p.ports),"Ports"],p.poe&&["PoE","Stromversorgung über LAN"],(p.ber||[]).includes("material")&&[p.einheit||"Stück","Einheit"]].filter(Boolean).slice(0,4);
+  const tech=[z("Hersteller",p.h),z("Artikelnummer",L.nr),z("Bezeichnung",p.name),z("Kategorie",p.kat),z("Bereiche",(p.ber||[]).map(pdBerName).join(", ")),
+    z("Montage",e?(e.art==="reg"?"Hutschiene (REG)":e.mont==="AP"?"Aufputz":e.mont==="UP"?"Unterputz":e.mont||""):p.te?"Hutschiene":""),z("Breite",p.te?`${pdZ(p.te)} TE (${pdZ(Math.round(p.te*18))} mm)`:""),
+    z(e&&/Binäreing|Tasterschnitt/.test(e.kat||"")?"Eingänge":"Kanäle",p.kan),z("Busstrom",kx?kxkBusKurz(e):p.ma!=null?`${pdZ(p.ma)} mA`:""),z("Leistung",p.kw?`${p.kw} kW`:""),z("Phasen",p.phasen),
+    z("Ladepunkte",w&&w.lps),z("DC-6-mA-Erkennung",w&&w.dc6),z("Anschluss",w&&w.anschluss),z("Höhe",p.he?`${p.he} HE`:""),z("Ports",p.ports),z("PoE",p.poe?"ja":""),z("Einheit",p.einheit)].join("");
+  const nrn=[[`${p.h||"Hersteller"}`,L.nr],...(p.nrn||[]).map(n=>[n.bei,n.nr])].filter(x=>x[1]);
   const Q=[e&&"KNX-Katalog",p.gk&&(p.gkSerie?"Gerätekatalog (Bild der Baureihe)":"Gerätekatalog"),p.mat&&(p.mat.firma?"Firmen-Materialliste":"Materialliste"),p.net&&"Netzwerk-Katalog",w&&"Wallbox-Katalog",p.eigenNeu&&"von uns angelegt"].filter(Boolean);
-  const wer=p.geaendert?`Geändert${p.geaendert.by&&p.geaendert.by.name?` von ${p.geaendert.by.name}`:""}${p.geaendert.at?` am ${new Date(p.geaendert.at).toLocaleDateString("de-DE")}`:""}.`:"";
-  const quelle=w&&w.quelle?String(w.quelle).replace(/^.*?(https?:\/\/\S+).*$/,"$1"):e&&e.q||"";
+  const wer=p.geaendert?`Geändert${p.geaendert.by&&p.geaendert.by.name?` von ${p.geaendert.by.name}`:""}${p.geaendert.at?` am ${new Date(p.geaendert.at).toLocaleDateString("de-DE")}`:""}`:"";
   const notiz=[e&&e.info,w&&w.notiz,p.notiz].filter(Boolean);
-  const links=[e&&typeof kxkVon==="function"&&`<button type="button" class="btn-tonal" data-act="kxkAuf" data-id="${esc(e.id)}">${icon("kxkKat")}<span>Im KNX-Katalog</span></button>`,
-    p.net&&typeof ecRkKat==="function"&&`<button type="button" class="btn-tonal" data-act="ecKatAuf" data-id="${esc(p.net.id)}">${icon("ecNetz")}<span>Im Netzwerk-Katalog</span></button>`].filter(Boolean).join("");
-  return `<div class="narrow"><div class="sec-row"><div class="sec-lbl">Steckbrief</div>${pdDarfP(p)?`<button type="button" class="btn-text" data-act="pdBearb" data-id="${esc(p.id)}">Bearbeiten</button>`:""}</div>
-    ${p.aus?`<p class="pd-hinweis">${icon("info")}<span>Ausgeblendet – erscheint in keinem Bereich der Apps.</span></p>`:""}
-    <div class="infok kat-kopf"><div class="kat-bild"><span class="pd-gross">${pdBild(p)}</span></div><div class="kat-daten">${stb}<div class="by">Aus: ${esc(Q.join(", "))}${quelle?` · <a href="${esc(quelle)}" target="_blank" rel="noopener">Datenblatt</a>`:""}${wer?` · ${esc(wer)}`:""}</div></div></div>
-    ${notiz.length?`<section class="card pd-text">${notiz.map(t=>`<p>${esc(t)}</p>`).join("")}</section>`:""}
-    ${links?`<div class="pd-links">${links}</div>`:""}${pdFundHtml(p)}</div>`; }
+  const ext=(href,ic,t,sub,haupt)=>`<a class="pd-akt${haupt?" haupt":""}" href="${esc(href)}" target="_blank" rel="noopener">${icon(ic)}<span><b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:""}</span></a>`;
+  const intern=(act,attr,ic,t)=>`<button type="button" class="pd-akt" data-act="${act}" ${attr}>${icon(ic)}<span><b>${esc(t)}</b></span></button>`;
+  const host=u=>{ try{ return new URL(u).hostname.replace(/^www\./,""); }catch(x){ return ""; } };
+  const akt=[L.ds?ext(L.ds,"doc","Datenblatt",host(L.ds),true):L.dsSuche?ext(L.dsSuche,"search","Datenblatt suchen","Websuche",true):"",
+    L.herst?ext(L.herst,"pdExtern","Beim Hersteller",host(L.herst)):"",ext(L.web,"search","Im Web suchen",""),
+    e&&typeof kxkVon==="function"?intern("kxkAuf",`data-id="${esc(e.id)}"`,"kxkKat","Im KNX-Katalog"):"",
+    p.net&&typeof ecRkKat==="function"?intern("ecKatAuf",`data-id="${esc(p.net.id)}"`,"ecNetz","Im Netzwerk-Katalog"):"",
+    pdDarfP(p)?intern("pdBearb",`data-id="${esc(p.id)}"`,"edit","Bearbeiten"):""].filter(Boolean).join("");
+  return `<div class="pd-detail">
+    <div class="pd-dl"><div class="pd-dbild pd-gross${p.gkDatei||p.bild||p.knx||p.net?"":" leer"}">${pdBild(p)}</div><div class="pd-akte">${akt}</div></div>
+    <div class="pd-dr">
+      <div class="pd-dkopf"><div class="pd-dchips">${(p.ber||[]).map(b=>`<span class="pd-tag">${esc(pdBerName(b))}</span>`).join("")}${p.kat?`<span class="pd-tag leise">${esc(p.kat)}</span>`:""}${p.aus?`<span class="pd-tag warn">Ausgeblendet</span>`:""}${p.eigenNeu?`<span class="pd-tag leise">Von uns angelegt</span>`:p.geaendert?`<span class="pd-tag leise">Von uns geändert</span>`:""}</div></div>
+      ${kw.length?`<div class="pd-kw">${kw.map(([v,l])=>`<div><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join("")}</div>`:""}
+      ${p.aus?`<p class="pd-hinweis">${icon("info")}<span>Ausgeblendet – erscheint in keinem Bereich der Apps.</span></p>`:""}
+      ${notiz.length?`<section class="pd-karte pd-text"><h3>Hinweise</h3>${notiz.map(t=>`<p>${esc(t)}</p>`).join("")}</section>`:""}
+      <section class="pd-karte"><h3>Technische Daten</h3><div class="pd-tech">${tech}</div></section>
+      ${nrn.length?`<section class="pd-karte"><h3>Bestellnummern</h3>${nrn.map(([bei,nr])=>`<div class="pd-nr"><span>${esc(bei)}</span><b>${esc(nr)}</b><button type="button" class="icon-btn" data-act="pdKopier" data-v="${esc(nr)}" title="Kopieren" aria-label="${esc(bei)}-Nummer kopieren">${icon("copy")}</button></div>`).join("")}</section>`:""}
+      ${varianten.length?`<section class="pd-karte"><h3>Varianten <small>${esc(p.h)} · gleiche Baureihe</small></h3><div class="pd-minis">${varianten.map(pdMini).join("")}</div></section>`:""}
+      ${alt.length?`<section class="pd-karte"><h3>Alternativen <small>gleiche Kategorie, andere Hersteller</small></h3><div class="pd-minis">${alt.map(pdMini).join("")}</div></section>`:""}
+      <div class="pd-fund">${pdFundHtml(p)}</div>
+      <p class="pd-herkunft">Daten aus: ${esc(Q.join(", ")||"–")}${L.grafik?` · <a href="${esc(L.grafik)}" target="_blank" rel="noopener">Quelle der Grafik</a>`:""}${wer?` · ${esc(wer)}`:""}</p>
+    </div></div>`; }
 /* ---- Wo verbaut (1.64.0): jede App meldet ihre Fundstellen an (Verteiler, KNX, Netzwerk, Prüfungen, Baustellen) ----
    PD_FUND.push(p => {titel, ic, n, zeilen:[html]} | null) – n = Anzahl verbauter Teile */
 const PD_FUND=[];
@@ -285,6 +320,7 @@ function produkteEinstieg(){ const n=PD_VOLL?pdAlle().length:(PD_INLINE&&PD_INLI
 document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest('[data-act^="pd"]'); if(!b) return; const a=b.dataset.act; if(!/^pd[A-Z]/.test(a)) return; ev.stopPropagation(); ev.preventDefault();
   if(a==="pdSeite"){ PD_LIMIT={}; query=""; go({v:"produkte"}); scrollTo(0,0); return; }
   if(a==="pdAuf"){ if(typeof closeOverlays==="function") closeOverlays(); go({v:"produkt",id:b.dataset.id,von:{...nav}}); scrollTo(0,0); return; }
+  if(a==="pdKopier"){ const v=b.dataset.v; try{ navigator.clipboard.writeText(v).then(()=>toast(`${v} kopiert`),()=>toast(v)); }catch(x){ toast(v); } return; }
   if(a==="pdOrdner"){ go({v:"produkte",g:b.dataset.k}); scrollTo(0,0); return; }
   if(a==="pdMehr"){ const k=b.dataset.k||"", ans=pdAnsicht(fW("pd","ber")); PD_LIMIT[k]=(PD_LIMIT[k]||(ans==="tabelle"?60:24))+(ans==="tabelle"?60:48); pdNeuZeichnen(); return; }
   if(a==="pdBerW"){ META.f={...(META.f||{}),"pd.ber":b.dataset.v,"pd.kat":"alle","pd.h":"alle"}; metaSave(); PD_LIMIT={}; render(); document.querySelector(".pd-chips .chip[aria-pressed=true]")?.scrollIntoView({block:"nearest",inline:"nearest"}); return; }
