@@ -27,7 +27,7 @@ jobs:
           git add bilder
           if git diff --cached --quiet; then echo "Keine neuen Bilder"; exit 0; fi
           python3 tools/build.py
-          git add -A bilder uebersicht evse baustelle echeck
+          git add -A bilder uebersicht evse baustelle echeck produkte
           git commit -m "Herstellerbilder auf eigenen Server geholt"
           git push
           gh api -X POST "repos/${{ github.repository }}/pages/builds" || true

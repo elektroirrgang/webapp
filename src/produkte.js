@@ -1,100 +1,162 @@
-/* ===== Produktdatenbank (1.62.0, Max 01.12.2026) =====
-   „Das Ganze soll später eine Datenbank voller Produkte sein – in den Bereichen sieht man nur, was gerade passt.“
-   Ein Eintrag je Produkt, zusammengeführt über Hersteller + Artikelnummer aus den bisherigen Katalogen:
-   · Verteiler-Gerätekatalog (GK_INDEX): Bild und Maße          · KNX-Katalog (kxkAlle): Busstrom, Kanäle, TE
-   · Firmen-Materialliste (matFirma): Sonepar-/EFG-/Gäfgen-Nr.   · Netzwerk-Katalog (EC_RKKAT): HE, Ports
-   · Wallbox-Katalog (KAT_SEED): Leistung, Phasen, Schutz
-   Jeder Bereich fragt mit pdAlle({bereich}) nur seinen Ausschnitt ab. Die Quellen bleiben, wo sie sind – die Datenbank liest sie. */
+/* ===== Produktdatenbank (1.63.0, Max 01.12.2026): ein Eintrag = ein Bauteil, systemübergreifend =====
+   Grunddaten: produkte/daten.json (tools/produkte.cjs führt die Eingaben zusammen). E-Check hat sie eingebaut,
+   die übrigen Apps nur ihren Ausschnitt (EVSE: Wallboxen, Baustelle: Material) und holen den Rest, wenn die Seite aufgeht.
+   Firmen-Änderungen und eigene Bauteile: Datensätze „pd-…“ in den gemeinsamen Einstellungen (alle Apps teilen sie).
+   Ändern dürfen Admin und Entwickler. Die Bereiche lesen nur ihren Teil: Verteiler, KNX, Wallbox, Netzwerk, Material. */
+const PD_INLINE=/*PD_DATEN*/null;
+let PD_ROH=PD_INLINE&&PD_INLINE.produkte||[], PD_VOLL=!!(PD_INLINE&&PD_INLINE.voll), PD_LAEDT=null, PD_V=0;
 const PD_BER=[["verteiler","Verteiler"],["knx","KNX"],["wallbox","Wallbox"],["netzwerk","Netzwerk"],["material","Material"]];
 const pdBerName=b=>(PD_BER.find(x=>x[0]===b)||[,b])[1];
-const PD_H={"schneider electric":"Schneider","schneider":"Schneider","merlin gerin":"Schneider","busch-jaeger":"Busch-Jaeger","abb":"ABB","jung":"Jung","weidmuller":"Weidmüller","weidmüller":"Weidmüller","obo bettermann":"OBO","te connectivity":"TE Connectivity"};
-const pdHName=h=>{ const t=String(h||"").trim(); return PD_H[t.toLowerCase()]||t; };
-const pdKeyH=h=>pdHName(h).toLowerCase().replace(/[^a-z0-9äöü]/g,"");
 const pdKeyNr=n=>String(n||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
-const PD_UML=[["Schuetze","Schütze"],["Ueberspannung","Überspannung"],["Geraete","Geräte"],["Gebaeude","Gebäude"],["Binaereingaenge","Binäreingänge"],["Stromstoss","Stromstoß"],["Zaehler","Zähler"],["Zubehoer","Zubehör"],["Distanzstuecke","Distanzstücke"],["Schalter und Trenner","Schalter und Trenner"],["Fuer","Für"],["fuer","für"],["Saeule","Säule"],["Stoer","Stör"],["Waerme","Wärme"],["Uhr ","Uhr "]];
-const pdDe=t=>PD_UML.reduce((s,[x,y])=>s.split(x).join(y),String(t||""));
-let PD=null, PD_T=0;
-function pdBauen(){ const M=new Map(), byKey=new Map();
-  const neu=(id,o)=>{ const p=Object.assign({id,h:"",nr:"",name:"",kat:"",ber:new Set(),q:{},nrn:[]},o); M.set(id,p); if(p.h&&p.nr) byKey.set(pdKeyH(p.h)+":"+pdKeyNr(p.nr),p); return p; };
-  const finde=(h,nr)=>h&&nr?byKey.get(pdKeyH(h)+":"+pdKeyNr(nr))||null:null;
-  /* 1. KNX-Katalog (mit den Änderungen der Firma) */
-  if(typeof kxkAlle==="function") kxkAlle().forEach(e=>{ const p=neu("knx:"+e.id,{h:pdHName(e.h),nr:e.nr,name:e.name||e.nr,kat:e.kat,te:e.te||null,kan:e.kan||null,ma:typeof kxkMa==="function"?kxkMa(e):null,art:e.art});
-    p.ber.add("knx"); if(e.art==="reg") p.ber.add("verteiler"); p.q.kxk=e.id; });
-  /* 2. Verteiler-Gerätekatalog: Varianten mit Artikelnummer, sonst Serie + Breite (MDT/Merten-Bilder je Baureihe) */
-  const serie=new Map();
-  if(typeof GK_INDEX!=="undefined") GK_INDEX.forEach(a=>{ if(/^Intern/.test(a.category||"")) return; const h=pdHName(a.manufacturer), w=a.dimension&&a.dimension.width;
-    const k=(pdKeyH(h)+":"+pdKeyNr(a.series||a.model)+":"+Math.round(w||0)); if(!serie.has(k)) serie.set(k,a);
-    const da=finde(h,a.article)||(!a.article&&/\d/.test(a.model||"")?finde(h,a.model):null); if(da){ da.q.gk=da.q.gk||a.id; da.ber.add("verteiler"); if(!da.te&&w) da.te=Math.round(w/18*2)/2; return; }
-    const kat=pdDe(String(a.category||"").split(" - ").pop()), knx=/^KNX/i.test(a.category||"")||/Gebaeudeautomation/.test(a.category||"")&&/^(MDT|Merten|ABB|Gira|Jung|Theben)/.test(h);
-    const p=neu("gk:"+a.id,{h,nr:a.article||"",name:[a.model,pdGkFakten(a)].filter(Boolean).join(" "),kat,te:w?Math.round(w/18*2)/2:null,art:"reg"}); p.q.gk=a.id; p.ber.add("verteiler"); if(knx) p.ber.add("knx"); if(!a.article) p.serie=true; });
-  /* KNX-Geräte ohne eigene Artikelnummer im Gerätekatalog: Bild der Baureihe mit passender Breite übernehmen, Baureihen-Eintrag ausblenden */
-  M.forEach(p=>{ if(!p.q.kxk||p.q.gk||p.art!=="reg"||!p.te) return; const s=String(p.nr).split(/[-.]/)[0], a=serie.get(pdKeyH(p.h)+":"+pdKeyNr(s)+":"+Math.round(p.te*18));
-    if(a){ p.q.gk=a.id; p.bildSerie=true; const g=M.get("gk:"+a.id); if(g&&g.serie) g.weg=true; } });
-  /* 3. Firmen-Materialliste: Bestellnummern an vorhandene Produkte hängen, sonst eigenes Produkt im Bereich Material */
-  const ML=typeof matFirma==="function"?matFirma().concat(typeof MAT_KAT_EXTRA!=="undefined"?MAT_KAT_EXTRA:[]):[];
-  ML.forEach(m=>{ const nrn=[m.sonepar&&{bei:"Sonepar",nr:m.sonepar},...(m.weitere||[]).filter(w=>w&&w.nr&&w.bei!=="Kürzel")].filter(Boolean), t=typeof matTech==="function"?matTech(m):null;
-    let p=finde(m.hersteller,m.herstellerNr);
-    if(!p) p=neu("mat:"+m.id,{h:pdHName(m.hersteller),nr:m.herstellerNr||"",name:m.name,kat:m.gruppe||m.kategorie||"Material",te:t&&t.te||null,art:t?"reg":""});
-    p.q.mat=p.q.mat||m.id; p.ber.add("material"); if(t) p.ber.add("verteiler"); if(m.firma) p.firma=true; nrn.forEach(n=>{ if(!p.nrn.some(x=>x.bei===n.bei)) p.nrn.push(n); }); if(m.einheit) p.einheit=m.einheit; });
-  /* 4. Netzwerk-Katalog */
-  if(typeof EC_RKKAT!=="undefined") EC_RKKAT.forEach(K=>{ const p=finde(K.hersteller,K.artnr)||neu("net:"+K.id,{h:pdHName(K.hersteller),nr:K.artnr||"",name:K.modell,kat:typeof ecKatArt==="function"?ecKatArt(K):K.typ});
-    p.q.net=K.id; p.he=K.he; p.ports=K.ports||null; p.poe=!!K.poe; p.ber.add("netzwerk"); });
-  /* 5. Wallbox-Katalog */
-  if(typeof KAT_SEED!=="undefined") KAT_SEED.forEach(z=>{ const [h,mod,ver,art,kw,ph,lp,dc6,ansch,artnr,quelle,notiz,bild]=z, nr=String(artnr||"").split(/[ ,(]/)[0];
-    const id="wb:"+pdKeyNr(h+mod+ver), p=finde(h,nr)||neu(id,{h:pdHName(h),nr,name:`${mod}${ver?" · "+ver:""}`,kat:art||"Wallbox"});
-    Object.assign(p,{kw,phasen:ph,lp,dc6,anschluss:ansch,quelle,notiz,bildUrl:bild,nrAlle:artnr}); p.ber.add("wallbox"); p.q.wb=id; });
-  const L=[...M.values()].filter(p=>!p.weg); L.forEach(p=>{ p.ber=[...p.ber]; p.such=[p.h,p.nr,p.name,p.kat,...p.nrn.map(n=>n.nr),p.nrAlle||""].join(" "); });
-  L.sort((a,b)=>(!a.h)-(!b.h)||a.h.localeCompare(b.h,"de")||a.name.localeCompare(b.name,"de",{numeric:true}));   /* ohne Hersteller (Kleinmaterial) ans Ende */
+const PD_H={"schneider electric":"Schneider"}; const pdHName=h=>PD_H[String(h||"").toLowerCase()]||String(h||"");
+/* ganze Datenbank nachladen (Apps ohne eingebaute Grunddaten); offline aus dem Zwischenspeicher */
+function pdLaden(){ if(PD_VOLL) return Promise.resolve(); if(PD_LAEDT) return PD_LAEDT;
+  const url="../produkte/daten.json?v="+encodeURIComponent((PD_INLINE&&PD_INLINE.stand)||"");
+  const fertig=d=>{ if(d&&Array.isArray(d.produkte)){ PD_ROH=d.produkte; PD_VOLL=true; PD_V++; if(["produkte","produkt"].includes(nav.v)) render(); } };
+  PD_LAEDT=fetch(url).then(r=>{ if(!r.ok) throw 0; const k=r.clone(); if(typeof caches!=="undefined") caches.open("irrgang-produkte").then(c=>c.put("daten",k)).catch(()=>{}); return r.json(); }).then(fertig)
+    .catch(()=>typeof caches!=="undefined"?caches.open("irrgang-produkte").then(c=>c.match("daten")).then(r=>r?r.json().then(fertig):null):null).catch(()=>{}).finally(()=>{ if(!PD_VOLL) PD_LAEDT=null; });
+  return PD_LAEDT; }
+/* ---- Firmen-Änderungen ---- */
+const pdRecId=id=>"pd-"+String(id).replace(/[^A-Za-z0-9]+/g,"_").slice(0,80)+"-"+[...String(id)].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7).toString(36);
+const pdSaetze=()=>typeof DB!=="undefined"&&DB.einstellungen?[...DB.einstellungen.values()].filter(r=>r&&r.pd&&!r.deleted):[];
+function pdVersion(){ let s=PD_V*1e6; pdSaetze().forEach(r=>{ s+=1+(r.at||0)%997; }); return s; }
+const pdDarf=()=>{ try{ const R=typeof meineRollen==="function"?meineRollen():[]; return R.includes("Admin")||R.includes("Entwickler"); }catch(e){ return false; } };
+let PD=null, PD_SIG=-1;
+function pdBauen(){ const R=pdSaetze(), M=new Map();
+  PD_ROH.forEach(b=>M.set(b.id,b));
+  R.filter(r=>r.neu&&r.p).forEach(r=>M.set(r.pid,{...r.p,id:r.pid,eigenNeu:true}));
+  const byId=new Map(R.map(r=>[r.pid,r]));
+  const L=[...M.values()].map(b=>{ const r=byId.get(b.id); if(!r) return b; const p={...b}; const d=r.d||{};
+    Object.keys(d).forEach(k=>{ if(d[k]!=null&&d[k]!=="") p[k]=d[k]; }); if(r.aus) p.aus=true; p.eigen=d; p.geaendert={by:r.by,at:r.at};
+    /* Änderungen auch in die Bereichsdaten übernehmen, damit KNX, Netzwerk usw. dasselbe zeigen */
+    if(p.knx){ p.knx={...p.knx,...(d.name?{name:d.name}:{}),...(d.te?{te:d.te}:{}),...(d.kan?{kan:d.kan}:{}),...(d.ma!=null&&d.ma!==""?{bus:{ma:+d.ma}}:{})}; }
+    if(p.net&&d.name) p.net={...p.net,modell:d.name};
+    if(p.wb&&d.kw) p.wb={...p.wb,leistung:d.kw};
+    return p; });
+  L.forEach(p=>{ p.such=[p.h,p.nr,p.name,p.kat,...(p.nrn||[]).map(n=>n.nr),p.notiz||""].join(" "); });
   return L; }
-function pdGkFakten(a){ const p=a.params||{}; return [p.curve&&p.amperage?`${p.curve}${p.amperage}`:p.amperage&&`${p.amperage} A`,p.poles&&`${p.poles}-polig`,p.residualCurrent&&`${p.residualCurrent} mA`,p.RCDtype&&`Typ ${p.RCDtype}`].filter(Boolean).join(" "); }
-/* alle Produkte, optional nur ein Bereich; nach Änderungen im KNX-Katalog wird neu zusammengeführt */
-function pdAlle(f){ f=f||{}; const st=typeof DB!=="undefined"&&DB.einstellungen?DB.einstellungen.size:0;
-  if(!PD||PD_T!==st){ PD=pdBauen(); PD_T=st; } return f.bereich?PD.filter(p=>p.ber.includes(f.bereich)):PD; }
-const pdVon=id=>pdAlle().find(p=>p.id===id)||null;
-const pdVonKxk=kid=>pdAlle().find(p=>p.q.kxk===kid)||null;
-/* ---- Bild: Gerätekatalog-Bild > Foto/Bild-Link > eigene Zeichnung ---- */
-function pdBild(p,klein){ const gk=p.q.gk&&typeof GK_MAP!=="undefined"&&GK_MAP.get(p.q.gk), e=p.q.kxk&&typeof kxkVon==="function"?kxkVon(p.q.kxk):null;
-  /* unten immer die eigene Zeichnung bzw. ein Platzhalter – lädt das Bild (Gerätekatalog im SharePoint, Foto, Bild-Link) nicht, bleibt sie sichtbar */
-  const unten=e?(klein&&typeof kxkSymbolKlein==="function"?kxkSymbolKlein(e):kxkSymbol(e)):`<span class="pd-ph">${icon(p.ber.includes("wallbox")?"ev":p.ber.includes("material")&&!p.ber.includes("verteiler")?"kxListe":"kxkKat")}</span>`;
-  /* Gerätekatalog-Bilder liegen im SharePoint: der erste Abruf scheitert, dann holt bilder-sp.js das Bild und setzt es ein – darum hier NICHT bei Fehler entfernen (1.62.1) */
-  const img=(src,cls,rp)=>`<img class="pd-img${cls?" "+cls:""}" loading="lazy" src="${esc(src)}" alt=""${rp?' referrerpolicy="no-referrer" onerror="this.remove()"':""} onload="this.classList.add('da')">`;
-  if(p.q.net&&typeof ecRkKat==="function"&&typeof ecKatBildHtml==="function"){ const K=ecRkKat(p.q.net); if(K) return `<span class="pd-net">${ecKatBildHtml(K)}</span>`; }
-  if(gk&&typeof gkURL==="function") return unten+img(gkURL(gk));
-  if(p.bildUrl) return unten+img(typeof bildLokal==="function"?bildLokal(p.bildUrl):p.bildUrl,"foto",true);
+function pdAlle(f){ f=f||{}; const v=pdVersion(); if(!PD||PD_SIG!==v){ PD=pdBauen(); PD_SIG=v; pdBereicheFuellen(); }
+  return PD.filter(p=>(f.mitAus||!p.aus)&&(!f.bereich||(p.ber||[]).includes(f.bereich))); }
+const pdVon=id=>{ pdAlle(); return PD.find(p=>p.id===id)||null; };
+const pdVonKxk=kid=>{ pdAlle(); return PD.find(p=>p.knx&&p.knx.id===kid)||null; };
+/* ---- Bereiche lesen aus der Datenbank (statt eigener Listen) ---- */
+function pdBereicheFuellen(){
+  try{ if(typeof EC_RKKAT!=="undefined") EC_RKKAT=PD.filter(p=>p.net&&!p.aus).map(p=>p.net); }catch(e){} }
+/* KNX-Katalog: Datenblatt-Angaben der KNX-Bauteile; selbst angelegte KNX-Bauteile bekommen die Grundangaben */
+let PD_KNX=null, PD_KNX_V=-1;
+function pdKnxStamm(){ const v=pdVersion(); if(PD_KNX&&PD_KNX_V===v) return PD_KNX;
+  const KAT=typeof KXK_KAT!=="undefined"?KXK_KAT:[];
+  PD_KNX=pdAlle({mitAus:true}).filter(p=>p.knx||(p.eigenNeu&&(p.ber||[]).includes("knx"))).map(p=>{
+    const e=p.knx||{id:p.id,h:p.h,nr:p.nr||"",name:p.name,kat:KAT.includes(p.kat)?p.kat:"Sonstiges",art:p.te?"reg":"ext",...(p.te?{te:p.te}:{mont:"UP"}),...(p.kan?{kan:p.kan}:{}),...(p.ma!=null&&p.ma!==""?{bus:{ma:+p.ma,hand:1}}:{}),...(p.notiz?{info:p.notiz}:{})};
+    return {...e,produktId:p.id,...(p.aus?{pdAus:true}:{})}; });
+  PD_KNX_V=v; return PD_KNX; }
+/* Gerätekatalog-Bild ↔ Bauteil (Verteilerplan, Legende, Bestücken): über die Bild-Kennung, sonst über die Artikelnummer.
+   Ein ausgeblendetes Bauteil verschwindet damit auch aus allen Katalog-Fenstern. */
+let PD_GK=null, PD_GK_V=-1;
+function pdZuGk(a){ if(!a) return null; const v=pdVersion();
+  if(!PD_GK||PD_GK_V!==v){ PD_GK={id:new Map(),nr:new Map()}; pdAlle({mitAus:true}).forEach(p=>{ if(p.gk&&!p.gkSerie) PD_GK.id.set(p.gk,p); if(p.nr&&!PD_GK.nr.has(pdKeyNr(p.nr))) PD_GK.nr.set(pdKeyNr(p.nr),p); }); PD_GK_V=v; }
+  return PD_GK.id.get(a.id)||(a.article?PD_GK.nr.get(pdKeyNr(a.article)):null)||null; }
+const pdGkSichtbar=a=>{ const p=pdZuGk(a); return !p||!p.aus; };
+/* Wallboxen im Zeilenformat der EVSE-App (katSeed) – mit Bauteil-Kennung */
+const pdWallboxZeilen=()=>pdAlle({bereich:"wallbox"}).filter(p=>p.wb).map(p=>{ const o=p.wb; return [o.hersteller,o.modell,o.version,o.art,o.leistung,o.phasen,o.lps,o.dc6,o.anschluss,o.artnr,o.quelle,o.notiz,p.bild||o.bildUrl,p.id]; });
+/* ---- Darstellung ---- */
+function pdBild(p,klein){ const e=p.knx&&typeof kxkSymbol==="function"?p.knx:null, B=p.ber||[];
+  const unten=e?(klein&&typeof kxkSymbolKlein==="function"?kxkSymbolKlein(e):kxkSymbol(e)):`<span class="pd-ph">${icon(B.includes("wallbox")?"ev":B.includes("material")&&!B.includes("verteiler")?"pdKiste":"pdBauteil")}</span>`;
+  /* Gerätekatalog-Bilder liegen im SharePoint: der erste Abruf scheitert, bilder-sp.js holt sie dann – darum nicht beim Fehler entfernen */
+  const img=(src,cls,fremd)=>`<img class="pd-img${cls?" "+cls:""}" loading="lazy" src="${esc(src)}" alt=""${fremd?' referrerpolicy="no-referrer" onerror="this.remove()"':""} onload="this.classList.add('da')">`;
+  if(p.net&&typeof ecKatBildHtml==="function") return `<span class="pd-net">${ecKatBildHtml(p.net)}</span>`;
+  if(p.bild&&p.eigen&&p.eigen.bild) return unten+img(p.bild,"foto",true);
+  if(p.gkDatei){ const u=new URL("../bilder/katalog/"+p.gkDatei,location.href).href; return unten+img(typeof bspSrc==="function"?bspSrc(u):u); }
+  if(p.bild) return unten+img(typeof bildLokal==="function"?bildLokal(p.bild):p.bild,"foto",true);
   return unten; }
-const pdFakten=p=>[p.te&&`${String(p.te).replace(".",",")} TE`,p.kan&&`${p.kan} Kanäle`,p.ma!=null&&`${String(p.ma).replace(".",",")} mA`,p.kw&&`${p.kw} kW`,p.phasen&&`${p.phasen}-phasig`,p.he&&`${p.he} HE`,p.ports&&`${p.ports} Ports`].filter(Boolean).slice(0,3).join(" · ");
-/* ---- Seite „Produktdatenbank“ (Bibliothek): Suche + Filter, Kacheln, Steckbrief ---- */
-FDEF.pd={std:{sort:"h",ber:"alle",h:"alle",kat:"alle"},sort:[["h","Nach Hersteller"],["kat","Nach Kategorie"],["nr","Artikelnummer A–Z"]],
+const pdZ=n=>String(n).replace(".",",");
+const pdFakten=p=>[p.te&&`${pdZ(p.te)} TE`,p.kan&&`${p.kan} Kanäle`,p.ma!=null&&`${pdZ(p.ma)} mA`,p.kw&&`${p.kw} kW`,p.phasen&&`${p.phasen}-phasig`,p.he&&`${p.he} HE`,p.ports&&`${p.ports} Ports`].filter(Boolean).slice(0,3).join(" · ");
+Object.assign(IC,{pdBauteil:IC.pdBauteil||"M4 4h16v16H4V4zm2 2v12h12V6H6zm2 2h3v8H8V8zm5 0h3v8h-3V8z",pdKiste:IC.pdKiste||"M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-1.8L17.6 8 12 10.8 6.4 8 12 5.2zM6 9.6l5 2.5v6.3l-5-2.5V9.6zm7 8.8v-6.3l5-2.5v6.3l-5 2.5z"});
+/* ---- Seite „Produkte“ (Bibliothek): Suche + Filter, Kacheln, Steckbrief ---- */
+let PD_LIMIT=90;
+function pdFdef(){ if(FDEF.pd) return; FDEF.pd={std:{sort:"h",ber:"alle",h:"alle",kat:"alle",st:"an"},sort:[["h","Nach Hersteller"],["kat","Nach Kategorie"],["nr","Artikelnummer A–Z"]],
   gruppen:[{k:"ber",t:"Bereich",opts:[["alle","Alle"],...PD_BER]},
     {k:"h",t:"Hersteller",get opts(){ const b=fW("pd","ber"), Z=new Map(); pdAlle(b!=="alle"?{bereich:b}:null).forEach(p=>{ if(p.h) Z.set(p.h,(Z.get(p.h)||0)+1); }); return [["alle","Alle"],...[...Z].sort((a,b)=>b[1]-a[1]).slice(0,24).map(([h])=>[h,h])]; }},
-    {k:"kat",t:"Kategorie",get opts(){ const b=fW("pd","ber"), h=fW("pd","h"), Z=new Map(); pdAlle(b!=="alle"?{bereich:b}:null).filter(p=>h==="alle"||p.h===h).forEach(p=>{ if(p.kat) Z.set(p.kat,(Z.get(p.kat)||0)+1); }); return [["alle","Alle"],...[...Z].sort((a,b)=>b[1]-a[1]).slice(0,30).map(([k])=>[k,k])]; }}],
+    {k:"kat",t:"Kategorie",get opts(){ const b=fW("pd","ber"), h=fW("pd","h"), Z=new Map(); pdAlle(b!=="alle"?{bereich:b}:null).filter(p=>h==="alle"||p.h===h).forEach(p=>{ if(p.kat) Z.set(p.kat,(Z.get(p.kat)||0)+1); }); return [["alle","Alle"],...[...Z].sort((a,b)=>b[1]-a[1]).slice(0,30).map(([k])=>[k,k])]; }},
+    {k:"st",t:"Anzeigen",opts:[["an","Alle sichtbaren"],["eigen","Von uns geändert oder angelegt"],["aus","Ausgeblendete"]]}],
   liste:()=>pdListe()};
-if(typeof SU_LISTE!=="undefined") SU_LISTE.produkte=()=>pdListe();
-let PD_LIMIT=90;
-function pdGefiltert(){ const q=String(query||"").trim(), b=fW("pd","ber"), h=fW("pd","h"), k=fW("pd","kat");
-  return pdAlle(b!=="alle"?{bereich:b}:null).filter(p=>(h==="alle"||p.h===h)&&(k==="alle"||p.kat===k)&&(!q||suPasst(q,p.such))); }
-function pdKachel(p){ return `<button class="ktile" data-act="pdAuf" data-id="${esc(p.id)}"><span class="ktile-bild pd-bild">${pdBild(p)}</span>
-  <span class="ktile-t"><b>${esc(p.name)}</b><span>${esc(pdFakten(p)||p.kat||"")}</span><small>${esc([p.h,p.nr].filter(Boolean).join(" · ")||pdBerName(p.ber[0]))}</small></span></button>`; }
-function pdListe(){ const L=pdGefiltert(), so=fW("pd","sort"), info=fInfo("pd",L.length,"Produkt","Produkte");
-  if(!L.length) return `${info}<p class="meta" style="text-align:center;margin-top:24px">${query?`Nichts gefunden für „${esc(query)}“.`:"Keine Produkte für diesen Filter."}</p>`;
-  const S=(so==="nr"?L.slice().sort((a,b)=>String(a.nr).localeCompare(String(b.nr),"de",{numeric:true})):so==="kat"?L.slice().sort((a,b)=>String(a.kat).localeCompare(String(b.kat),"de")||a.h.localeCompare(b.h,"de")):L).slice(0,PD_LIMIT);
+  if(typeof SU_LISTE!=="undefined") SU_LISTE.produkte=()=>pdListe(); }
+function pdGefiltert(){ pdFdef(); const q=String(query||"").trim(), b=fW("pd","ber"), h=fW("pd","h"), k=fW("pd","kat"), st=fW("pd","st");
+  return pdAlle({bereich:b!=="alle"?b:null,mitAus:st==="aus"}).filter(p=>(st!=="aus"||p.aus)&&(st!=="eigen"||p.geaendert||p.eigenNeu)&&(h==="alle"||p.h===h)&&(k==="alle"||p.kat===k)&&(!q||suPasst(q,p.such))); }
+function pdKachel(p){ return `<button class="ktile${p.aus?" pd-aus":""}" data-act="pdAuf" data-id="${esc(p.id)}"><span class="ktile-bild pd-bild">${pdBild(p)}</span>
+  <span class="ktile-t"><b>${esc(p.name)}</b><span>${esc(pdFakten(p)||p.kat||"")}</span><small>${esc([p.h,p.nr].filter(Boolean).join(" · ")||pdBerName((p.ber||[])[0]))}</small></span></button>`; }
+function pdListe(){ pdFdef(); if(!PD_VOLL) pdLaden();
+  const L=pdGefiltert(), so=fW("pd","sort"), info=fInfo("pd",L.length,"Bauteil","Bauteile");
+  if(!L.length) return `${info}<p class="meta" style="text-align:center;margin-top:24px">${!PD_VOLL?"Die Produktdatenbank wird geladen …":query?`Nichts gefunden für „${esc(query)}“.`:"Keine Bauteile für diesen Filter."}</p>`;
+  const S=(so==="nr"?L.slice().sort((a,b)=>String(a.nr||"").localeCompare(String(b.nr||""),"de",{numeric:true})):so==="kat"?L.slice().sort((a,b)=>String(a.kat||"").localeCompare(String(b.kat||""),"de")||String(a.h||"").localeCompare(String(b.h||""),"de")):L).slice(0,PD_LIMIT);
   const grp=new Map(); S.forEach(p=>{ const k=so==="nr"?"":so==="kat"?p.kat||"Ohne Kategorie":p.h||"Ohne Hersteller"; if(!grp.has(k)) grp.set(k,[]); grp.get(k).push(p); });
-  return info+[...grp].map(([k,G])=>`${k?`<div class="sec-lbl">${esc(k)}</div>`:""}<div class="katgrid">${G.map(pdKachel).join("")}</div>`).join("")
+  return info+(!PD_VOLL?`<p class="meta">Noch nicht alle Bauteile geladen …</p>`:"")+[...grp].map(([k,G])=>`${k?`<div class="sec-lbl">${esc(k)}</div>`:""}<div class="katgrid">${G.map(pdKachel).join("")}</div>`).join("")
     +(L.length>S.length?`<div class="pd-mehr"><button type="button" class="btn-tonal" data-act="pdMehr">Weitere ${Math.min(90,L.length-S.length)} von ${L.length-S.length} anzeigen</button></div>`:""); }
-function produkteView(){ return `<div class="narrow">${searchBar("Hersteller, Bezeichnung, Artikel- oder Sonepar-Nr.",fKnopf("pd"))}<div id="res">${pdListe()}</div></div>`; }
-function produktView(p){ const z=(l,v)=>v!=null&&v!==""&&v!==false?`<div class="iz"><span>${esc(l)}</span><b>${esc(String(v))}</b></div>`:"", e=p.q.kxk&&typeof kxkVon==="function"?kxkVon(p.q.kxk):null, gk=p.q.gk&&typeof GK_MAP!=="undefined"?GK_MAP.get(p.q.gk):null;
-  const stb=[z("Hersteller",p.h),z("Artikelnummer",p.nrAlle||p.nr),z("Kategorie",p.kat),z("Bereiche",p.ber.map(pdBerName).join(", ")),z("Breite",p.te?`${String(p.te).replace(".",",")} TE (${String(Math.round(p.te*18)).replace(".",",")} mm)`:""),
-    z(e&&(e.kat==="Binäreingang"||e.kat==="Tasterschnittstelle")?"Eingänge":"Kanäle",p.kan),z("Busstrom",e&&typeof kxkBusKurz==="function"?kxkBusKurz(e):""),z("Leistung",p.kw?`${p.kw} kW`:""),z("Phasen",p.phasen),z("Ladepunkte",p.lp),z("DC-6-mA-Erkennung",p.dc6),z("Anschluss",p.anschluss),
-    z("Höhe",p.he?`${p.he} HE`:""),z("Ports",p.ports),z("PoE",p.poe?"ja":""),z("Einheit",p.einheit&&p.einheit!=="Stück"?p.einheit:""),...p.nrn.map(n=>z(`Nr. ${n.bei}`,n.nr))].join("");
-  const Q=[p.q.kxk&&"KNX-Katalog",gk&&(p.bildSerie?"Gerätekatalog (Bild der Baureihe)":"Gerätekatalog"),p.q.mat&&(p.firma?"Firmen-Materialliste":"Materialliste"),p.q.net&&"Netzwerk-Katalog",p.q.wb&&"Wallbox-Katalog"].filter(Boolean);
-  const links=[p.q.kxk&&`<button type="button" class="btn-tonal" data-act="kxkAuf" data-id="${esc(p.q.kxk)}">${icon("kxkKat")}<span>Im KNX-Katalog</span></button>`,p.q.net&&`<button type="button" class="btn-tonal" data-act="ecKatAuf" data-id="${esc(p.q.net)}">${icon("ecNetz")}<span>Im Netzwerk-Katalog</span></button>`].filter(Boolean).join("");
-  return `<div class="narrow"><div class="sec-row"><div class="sec-lbl">Steckbrief</div></div>
-    <div class="infok kat-kopf"><div class="kat-bild"><span class="pd-gross">${pdBild(p)}</span></div><div class="kat-daten">${stb}<div class="by">Aus: ${esc(Q.join(", "))}${p.quelle?` · <a href="${esc(String(p.quelle).replace(/^.*?(https?:\/\/\S+).*$/,"$1"))}" target="_blank" rel="noopener">Datenblatt</a>`:""}</div></div></div>
-    ${e&&e.info||p.notiz?`<section class="card kxk-st">${e&&e.info?`<p>${esc(e.info)}</p>`:""}${p.notiz?`<p>${esc(p.notiz)}</p>`:""}</section>`:""}
+function produkteView(){ pdFdef(); if(!PD_VOLL) pdLaden(); return `<div class="narrow">${searchBar("Hersteller, Bezeichnung, Artikel- oder Sonepar-Nr.",fKnopf("pd"))}<div id="res">${pdListe()}</div></div>`; }
+const pdFab=()=>pdDarf()?["pdNeu","Bauteil","add"]:null;
+function produktView(p){ const z=(l,v)=>v!=null&&v!==""&&v!==false?`<div class="iz"><span>${esc(l)}</span><b>${esc(String(v))}</b></div>`:"", e=p.knx, w=p.wb, kx=e&&typeof kxkBusKurz==="function";
+  const stb=[z("Hersteller",p.h),z("Artikelnummer",w&&w.artnr||p.nr),z("Kategorie",p.kat),z("Bereiche",(p.ber||[]).map(pdBerName).join(", ")),z("Breite",p.te?`${pdZ(p.te)} TE (${pdZ(Math.round(p.te*18))} mm)`:""),
+    z(e&&(e.kat==="Binäreingang"||e.kat==="Tasterschnittstelle")?"Eingänge":"Kanäle",p.kan),z("Busstrom",kx?kxkBusKurz(e):p.ma!=null?`${pdZ(p.ma)} mA`:""),z("Leistung",p.kw?`${p.kw} kW`:""),z("Phasen",p.phasen),z("Ladepunkte",w&&w.lps),z("DC-6-mA-Erkennung",w&&w.dc6),z("Anschluss",w&&w.anschluss),
+    z("Höhe",p.he?`${p.he} HE`:""),z("Ports",p.ports),z("PoE",p.poe?"ja":""),z("Einheit",p.einheit),...(p.nrn||[]).map(n=>z(`Nr. ${n.bei}`,n.nr))].join("");
+  const Q=[e&&"KNX-Katalog",p.gk&&(p.gkSerie?"Gerätekatalog (Bild der Baureihe)":"Gerätekatalog"),p.mat&&(p.mat.firma?"Firmen-Materialliste":"Materialliste"),p.net&&"Netzwerk-Katalog",w&&"Wallbox-Katalog",p.eigenNeu&&"von uns angelegt"].filter(Boolean);
+  const wer=p.geaendert?`Geändert${p.geaendert.by&&p.geaendert.by.name?` von ${p.geaendert.by.name}`:""}${p.geaendert.at?` am ${new Date(p.geaendert.at).toLocaleDateString("de-DE")}`:""}.`:"";
+  const quelle=w&&w.quelle?String(w.quelle).replace(/^.*?(https?:\/\/\S+).*$/,"$1"):e&&e.q||"";
+  const notiz=[e&&e.info,w&&w.notiz,p.notiz].filter(Boolean);
+  const links=[e&&typeof kxkVon==="function"&&`<button type="button" class="btn-tonal" data-act="kxkAuf" data-id="${esc(e.id)}">${icon("kxkKat")}<span>Im KNX-Katalog</span></button>`,
+    p.net&&typeof ecRkKat==="function"&&`<button type="button" class="btn-tonal" data-act="ecKatAuf" data-id="${esc(p.net.id)}">${icon("ecNetz")}<span>Im Netzwerk-Katalog</span></button>`].filter(Boolean).join("");
+  return `<div class="narrow"><div class="sec-row"><div class="sec-lbl">Steckbrief</div>${pdDarf()?`<button type="button" class="btn-text" data-act="pdBearb" data-id="${esc(p.id)}">Bearbeiten</button>`:""}</div>
+    ${p.aus?`<p class="pd-hinweis">${icon("info")}<span>Ausgeblendet – erscheint in keinem Bereich der Apps.</span></p>`:""}
+    <div class="infok kat-kopf"><div class="kat-bild"><span class="pd-gross">${pdBild(p)}</span></div><div class="kat-daten">${stb}<div class="by">Aus: ${esc(Q.join(", "))}${quelle?` · <a href="${esc(quelle)}" target="_blank" rel="noopener">Datenblatt</a>`:""}${wer?` · ${esc(wer)}`:""}</div></div></div>
+    ${notiz.length?`<section class="card pd-text">${notiz.map(t=>`<p>${esc(t)}</p>`).join("")}</section>`:""}
     ${links?`<div class="pd-links">${links}</div>`:""}</div>`; }
-/* Einstieg in der Bibliothek (nur in der App, die die Kataloge kennt) */
-function produkteEinstieg(){ const n=pdAlle().length; return `<section class="card pd-ein">${ecListe([ecLi({lead:icon("kxkKat"),kopf:"Produktdatenbank",text:esc(`${n.toLocaleString("de-DE")} Produkte – Verteiler, KNX, Wallboxen, Netzwerk und Material`),act:"pdSeite"})])}</section>`; }
+/* ---- Bearbeiten (Admin und Entwickler) ---- */
+let PD_ED=null;
+function pdBearbDlg(id){ if(!pdDarf()){ toast("Bauteile ändern dürfen Admin und Entwickler"); return; } const p=id?pdAlle({mitAus:true}).find(x=>x.id===id):null;
+  PD_ED={id:p?p.id:null,ber:[...((p&&p.ber)||[])]}; const v=k=>p&&p[k]!=null?String(p[k]).replace(/^(\d+)\.(\d+)$/,"$1,$2"):"", nr=b=>{ const n=p&&(p.nrn||[]).find(x=>x.bei===b); return n?n.nr:""; };
+  dialog(p?"Bauteil bearbeiten":"Neues Bauteil",`<div class="fg1 pd-ed">
+    <div class="pd-2">${tf("pdH","Hersteller",v("h"),{form:true,ph:"z. B. Hager"})}${tf("pdNr","Artikelnummer",v("nr"),{form:true,ph:"z. B. MBN116"})}</div>
+    ${tf("pdName","Bezeichnung",v("name"),{form:true,ph:"z. B. LS-Schalter B16 1-polig"})}${tf("pdKat","Kategorie",v("kat"),{form:true,ph:"z. B. Leitungsschutzschalter"})}
+    <div class="lbl">Bereiche – wo das Bauteil erscheint</div><div class="kxk-f pd-ber">${PD_BER.map(([b,t])=>`<button type="button" class="kxk-c chip" data-act="pdBer" data-v="${b}" aria-pressed="${PD_ED.ber.includes(b)}">${t}</button>`).join("")}</div>
+    <div class="pd-3">${tf("pdTe","Breite (TE)",v("te"),{form:true,im:"decimal"})}${tf("pdKan","Kanäle",v("kan"),{form:true,im:"numeric"})}${tf("pdMa","Busstrom (mA)",v("ma"),{form:true,im:"decimal"})}</div>
+    <div class="pd-3">${tf("pdKw","Leistung (kW)",v("kw"),{form:true,im:"decimal"})}${tf("pdEinheit","Einheit",v("einheit"),{form:true,ph:"Stück"})}${tf("pdSon","Sonepar-Nr.",nr("Sonepar"),{form:true})}</div>
+    <div class="pd-2">${tf("pdEfg","EFG-Nr.",nr("EFG"),{form:true})}${tf("pdGae","Gäfgen-Nr.",nr("Gäfgen"),{form:true})}</div>
+    ${tf("pdBild","Bild-Link",p&&p.eigen&&p.eigen.bild||"",{form:true,ph:"https://… (optional, ersetzt das Bild)"})}${tf("pdNotiz","Notiz",v("notiz"),{form:true,ph:"z. B. nur noch Restbestand"})}
+    <p class="meta">Gilt in allen Apps.${p&&!p.eigenNeu?" Die Grunddaten bleiben erhalten – gespeichert wird nur, was ihr ändert.":""}</p></div>`,
+    `${p?(p.eigenNeu?`<button class="btn-text danger" data-act="pdWeg">Löschen</button>`:`<button class="btn-text" data-act="pdAus">${p.aus?"Einblenden":"Ausblenden"}</button>`):""}${p&&p.geaendert&&!p.eigenNeu?`<button class="btn-text" data-act="pdZurueck">Zurücksetzen</button>`:""}<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="pdOk">Speichern</button>`,{breit:true}); }
+function pdSpeichern(pid,fn){ const key=pdRecId(pid), neu=!DB.einstellungen.has(key), r=DB.einstellungen.get(key)||{id:key,pd:true,pid}; fn(r); r.pd=true; r.pid=pid; r.at=Date.now(); r.by=typeof who==="function"?who():null; r.deleted=false; saveRec("einstellungen",r,neu); PD_SIG=-1; }
+function pdOk(){ const F=formVals(), z=k=>String(F[k]||"").trim(), num=k=>{ const t=z(k).replace(",","."); return t===""||isNaN(+t)?"":+t; };
+  const p=PD_ED.id?pdAlle({mitAus:true}).find(x=>x.id===PD_ED.id):null, h=z("pdH"), nr=z("pdNr"), name=z("pdName");
+  if(!name){ toast("Bitte eine Bezeichnung eingeben"); return; } if(!PD_ED.ber.length){ toast("Bitte mindestens einen Bereich wählen"); return; }
+  const nrn=[["Sonepar","pdSon"],["EFG","pdEfg"],["Gäfgen","pdGae"]].map(([bei,k])=>({bei,nr:z(k)})).filter(n=>n.nr);
+  const w={h,nr,name,kat:z("pdKat"),ber:PD_ED.ber,te:num("pdTe"),kan:num("pdKan"),ma:num("pdMa"),kw:num("pdKw"),einheit:z("pdEinheit"),bild:z("pdBild"),notiz:z("pdNotiz"),nrn};
+  if(!p){ const id=h&&nr?`${h}:${nr}`:`eigen:${uid()}`; if(pdAlle({mitAus:true}).some(x=>x.id===id||(h&&nr&&x.h===h&&pdKeyNr(x.nr)===pdKeyNr(nr)))){ toast("Dieses Bauteil gibt es schon – bitte dort bearbeiten"); return; }
+    pdSpeichern(id,r=>{ r.neu=true; r.p={...w}; Object.keys(r.p).forEach(k=>{ if(r.p[k]===""||(Array.isArray(r.p[k])&&!r.p[k].length)) delete r.p[k]; }); });
+    closeOverlays(); toast("Bauteil angelegt – gilt in allen Apps"); go({v:"produkt",id}); return; }
+  if(p.eigenNeu){ pdSpeichern(p.id,r=>{ r.p={...w}; }); }
+  else { const b=PD_ROH.find(x=>x.id===p.id)||{}, d={}; Object.keys(w).forEach(k=>{ const alt=k==="bild"?(p.eigen&&p.eigen.bild)||"":b[k]==null?"":b[k], neuW=w[k]; if(JSON.stringify(alt)!==JSON.stringify(neuW)&&!(neuW===""&&alt==="")) d[k]=neuW; });
+    if(JSON.stringify(b.nrn||[])===JSON.stringify(nrn)) delete d.nrn; pdSpeichern(p.id,r=>{ r.d=d; }); }
+  closeOverlays(); toast("Gespeichert – gilt in allen Apps"); render(); }
+/* Auswahl im eigenen Fenster (für Bereiche, die ein Bauteil zuordnen): pdWahl({bereich,filter,titel,zurueck},fn) */
+let PD_WAHL=null;
+function pdWahl(o,fn){ PD_WAHL={...o,fn}; pdWahlDlg(""); }
+const pdWahlZeilen=q=>{ const W=PD_WAHL; if(!W) return ""; const L=pdAlle({bereich:W.bereich}).filter(p=>(!W.filter||W.filter(p))&&(!q||suPasst(q,p.such)));
+  return L.length?L.slice(0,80).map(p=>`<button type="button" class="va-pdz" data-act="pdWahlW" data-id="${esc(p.id)}"><span class="va-pdb pd-bild">${pdBild(p,true)}</span><span><b>${esc(p.name)}</b><small>${esc([[p.h,p.nr].filter(Boolean).join(" "),pdFakten(p)].filter(Boolean).join(" · "))}</small></span></button>`).join("")+(L.length>80?`<p class="meta">… ${L.length-80} weitere – Suche eingrenzen</p>`:""):`<p class="meta">Nichts gefunden.</p>`; };
+function pdWahlDlg(q){ dialog(PD_WAHL.titel||"Bauteil wählen",`<div class="search va-pds">${icon("search")}<input id="pdWahlQ" type="search" placeholder="Hersteller, Bezeichnung, Artikelnummer" value="${esc(q||"")}" autocomplete="off"></div><div class="va-pdl" id="pdWahlL">${pdWahlZeilen(q)}</div>`,
+  `<span style="flex:1"></span><button class="btn-text" data-act="${PD_WAHL.zurueck?"pdWahlZur":"cancel"}">${PD_WAHL.zurueck?"Zurück":"Abbrechen"}</button>`,{breit:true}); setTimeout(()=>document.getElementById("pdWahlQ")?.focus(),30); }
+document.addEventListener("input",e=>{ if(e.target&&e.target.id==="pdWahlQ"){ const l=document.getElementById("pdWahlL"); if(l) l.innerHTML=pdWahlZeilen(e.target.value.trim()); } });
+/* Einstieg in der Bibliothek – in jeder App */
+function produkteEinstieg(){ const n=PD_VOLL?pdAlle().length:(PD_INLINE&&PD_INLINE.n)||0;
+  return `<section class="card pd-ein"><button type="button" class="pd-einz" data-act="pdSeite"><span class="pd-einl">${icon("pdBauteil")}</span><span class="pd-eint"><b>Produktdatenbank</b><small>${n?n.toLocaleString("de-DE")+" Bauteile – ":""}Verteiler, KNX, Wallboxen, Netzwerk und Material</small></span>${icon("chev")}</button></section>`; }
 document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest('[data-act^="pd"]'); if(!b) return; const a=b.dataset.act; if(!/^pd[A-Z]/.test(a)) return; ev.stopPropagation(); ev.preventDefault();
-  if(a==="pdSeite"){ PD_LIMIT=90; go({v:"produkte"}); scrollTo(0,0); return; }
+  if(a==="pdSeite"){ PD_LIMIT=90; query=""; go({v:"produkte"}); scrollTo(0,0); return; }
   if(a==="pdAuf"){ go({v:"produkt",id:b.dataset.id,...(nav.v==="produkte"?{}:{von:{...nav}})}); scrollTo(0,0); return; }
-  if(a==="pdMehr"){ PD_LIMIT+=90; const r=document.getElementById("res"); if(r) r.innerHTML=pdListe(); return; } },true);
+  if(a==="pdMehr"){ PD_LIMIT+=90; const r=document.getElementById("res"); if(r) r.innerHTML=pdListe(); return; }
+  if(a==="pdNeu"){ pdBearbDlg(null); return; }
+  if(a==="pdBearb"){ pdBearbDlg(b.dataset.id); return; }
+  if(a==="pdBer"&&PD_ED){ const v=b.dataset.v; PD_ED.ber=PD_ED.ber.includes(v)?PD_ED.ber.filter(x=>x!==v):[...PD_ED.ber,v]; b.setAttribute("aria-pressed",PD_ED.ber.includes(v)); return; }
+  if(a==="pdOk"&&PD_ED){ pdOk(); return; }
+  if(a==="pdAus"&&PD_ED){ const p=pdAlle({mitAus:true}).find(x=>x.id===PD_ED.id); if(!p) return; pdSpeichern(p.id,r=>{ r.aus=!p.aus; }); closeOverlays(); toast(p.aus?"Wieder eingeblendet":"Ausgeblendet – erscheint in keinem Bereich mehr"); render(); return; }
+  if((a==="pdZurueck"||a==="pdWeg")&&PD_ED){ const key=pdRecId(PD_ED.id), r=DB.einstellungen.get(key); if(r){ r.deleted=true; r.at=Date.now(); saveRec("einstellungen",r); PD_SIG=-1; } closeOverlays();
+    if(a==="pdWeg"){ toast("Bauteil gelöscht"); go({v:"produkte"}); } else { toast("Wieder wie in den Grunddaten"); render(); } return; }
+  if(a==="pdWahlW"&&PD_WAHL){ const p=pdVon(b.dataset.id), fn=PD_WAHL.fn; if(!PD_WAHL.zurueck) closeOverlays(); PD_WAHL=null; if(p&&fn) fn(p); return; }
+  if(a==="pdWahlZur"&&PD_WAHL){ const z=PD_WAHL.zurueck; PD_WAHL=null; z(); return; } },true);
