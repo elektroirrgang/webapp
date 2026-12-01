@@ -228,10 +228,11 @@ function kxoInhalt(P){ const q=String(PW_Q||"").trim(), F=P.map(g=>({g,o:ecOrt(g
       <aside class="vpo-seitl"><div class="vpo-box"><h3>Überblick</h3><div class="vpo-zahl"><span><b>${P.length}</b>Projekte</span><span><b>${L}</b>Linien</span><span><b>${bus.length}</b>Busgeräte</span><span><b>${bus.filter(d=>d.prog).length}</b>programmiert</span></div></div>
         <div class="vpo-box"><h3>So geht’s</h3><ol class="vpo-schritte">${schritte.map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join("")}</ol></div></aside></div></div>`; }
 /* Projekt im Programmfenster: Reiter links in der Leiste */
-function kxoProjekt(g){ const t=kxTab(), o=ecOrt(g.ortId), f=kxFab(g), baum=t==="raeume"&&kxgBreit(), {title,sub}=baum?{title:o.titel,sub:"KNX-Projekt"}:kxTitel(g); document.title=`${o.titel} · KNX-Planung · Elektro Irrgang`;
+function kxoProjekt(g){ const ar=typeof kxaAn==="function"&&kxaAn(), t0=kxTab(), t=t0==="geraete"&&ar?"raeume":t0, o=ecOrt(g.ortId), f=ar?null:kxFab(g), baum=t==="raeume"&&kxgBreit(), {title,sub}=baum||ar?{title:o.titel,sub:"KNX-Projekt"}:kxTitel(g); document.title=`${o.titel} · KNX-Planung · Elektro Irrgang`;
   const rail=kxoRail(`${f?`<button type="button" class="vpo-nb" data-act="${esc(f[0])}">${icon(f[2])}<span>${f[0]==="kxLinieNeu"?"Neue Linie":f[0]==="kxRaumNeu"?"Räume anlegen":esc(f[1])}</span></button>`:""}
     <button type="button" class="vpo-ni" data-act="kxoAlle"><span class="vpo-ind">${icon("back")}</span><span>Alle Projekte</span></button>
-    ${KX_TABS.map(([k,tt,i])=>`<button type="button" class="vpo-ni" data-act="kxTab" data-v="${k}" ${k===t?'aria-current="page"':""}><span class="vpo-ind">${icon(i)}</span><span>${esc(tt)}</span></button>`).join("")}`);
+    ${KX_TABS.filter(x=>x[0]!=="geraete").map(([k,tt,i])=>`<button type="button" class="vpo-ni" data-act="kxTab" data-v="${k}" ${k===t?'aria-current="page"':""}><span class="vpo-ind">${icon(i)}</span><span>${esc(tt)}</span></button>`).join("")}`);
+  if(ar) return kxoHuelle(rail,kxoKopf(title,sub),`<div class="kxo-in kxa-in">${kxaView(g)}</div>`,"");
   const li=nav.raum&&!(t==="raeume"&&kxgBreit())?`<button type="button" class="vpo-q" data-act="kxoZur" title="Zurück zu den Räumen">${icon("back")}</button>`:"";
   return kxoHuelle(rail,kxoKopf(title,nav.raum?sub:o.titel===title?"KNX-Projekt":sub,li),`<div class="kxo-in${t==="topo"||t==="raeume"?" breit":""}">${kxProjektView(g)}</div>`); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="kxo"]'); if(!b) return; const a=b.dataset.act; if(!/^kxo[A-Z]/.test(a)) return; e.stopPropagation(); e.preventDefault();
