@@ -92,6 +92,7 @@ function kxaKnotenEig(g,n){ const R=kxaRaeumeVon(n), x0=n.typ==="raum"?kxRaumInf
     const zaehl=kxTypen().map(t=>{ const z=D.filter(d=>d.typ===t.id).length; return `<div class="kx-z${z?" hat":""}"><span class="kx-zn"><b>${esc(t.name)}</b>${t.bus?"":`<small>ohne Busanschluss</small>`}</span><button type="button" class="kx-pm" data-act="kxMinus" data-v="${esc(t.id)}" aria-label="${esc(t.name)} entfernen" ${z?"":"disabled"}>−</button><b class="kx-n">${z}</b><button type="button" class="kx-pm plus" data-act="kxPlus" data-v="${esc(t.id)}" aria-label="${esc(t.name)} hinzufügen">+</button></div>`; }).join("");
     return `<div class="kxa-eig"><div class="kxa-et"><b>${esc(x0.r.name)}</b><small>${esc(kxGruppe(x0))}</small></div>
       <div class="lbl">Linie</div>${kxaLinienChips(g,"kxaLin",l?l.id:"")}
+      ${typeof kxVorlZeile==="function"?`<div class="lbl">Raumvorlage</div>${kxVorlZeile(g,rid)}`:""}
       <div class="lbl">Begehung – neue Geräte gelten als</div><div class="knx-seg kx-zst">${[["neu","neu"],["vorhanden","vorhanden"],["ersetzt","ersetzt"]].map(([v,t])=>`<button type="button" data-act="kxZst" data-v="${v}" aria-pressed="${KX_ZUSTAND===v}">${t}</button>`).join("")}</div>
       <div class="kx-zliste kxa-zl">${zaehl}</div></div>`; }
   if(n.typ==="linie"){ const l=n.l, id=esc(l.id);
@@ -107,6 +108,7 @@ function kxaKnotenEig(g,n){ const R=kxaRaeumeVon(n), x0=n.typ==="raum"?kxRaumInf
   const L=new Set(R.map(r=>(kxLinieVonRaum(g,r)||{}).id||"")), akt=L.size===1?[...L][0]:null;
   return `<div class="kxa-eig"><div class="kxa-et"><b>${esc(n.t)}</b><small>${R.length} ${R.length===1?"Raum":"Räume"} · ${n.D.length} Geräte</small></div>
     ${R.length&&kxNorm(g).linien.length?`<div class="lbl">Alle ${R.length} Räume auf Linie</div>${kxaLinienChips(g,"kxaLinAlle",akt)}${akt===null?`<p class="meta kxa-m">Die Räume liegen gerade auf verschiedenen Linien.</p>`:""}`:""}
+    ${typeof kxVorlKnopf==="function"?kxVorlKnopf(g,R):""}
     <div class="kxa-kn"><button type="button" class="btn-tonal" data-act="kxRaumNeu">${icon("add")}<span>Räume anlegen</span></button>${kxNorm(g).linien.length?"":`<button type="button" class="btn-tonal" data-act="kxLinieNeu">${icon("add")}<span>Erste Linie</span></button>`}</div></div>`; }
 /* ---- Ansicht ---- */
 function kxaView(g){ const ans=kxaAns(), W=ans==="topo"?kxaTopoBaum(g):kxgBaum(g);

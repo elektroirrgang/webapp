@@ -99,6 +99,7 @@ function kxoKatalog(){ document.title="Gerätekatalog · KNX-Planung · Elektro 
     <button type="button" class="vpo-ni" data-act="kxoSeite" data-v=""><span class="vpo-ind">${icon("home")}</span><span>Projekte</span></button>
     <button type="button" class="vpo-ni" aria-current="page"><span class="vpo-ind">${icon("kxkKat")}</span><span>Gerätekatalog</span></button>
     <button type="button" class="vpo-ni" data-act="kxTypen"><span class="vpo-ind">${icon("kxListe")}</span><span>Gerätearten</span></button>
+    <button type="button" class="vpo-ni" data-act="kxVorlAuf"><span class="vpo-ind">${icon("kxRaum")}</span><span>Raumvorlagen</span></button>
     <button type="button" class="vpo-ni" data-act="knxEti"><span class="vpo-ind">${icon("tag")}</span><span>Etiketten</span></button>`);
   return kxoHuelle(rail,kxoKopf("KNX-Gerätekatalog",`${kxkAlle().length} Geräte`),`<div class="vpo-breit">${kxkInhalt()}</div>`); }
 Object.assign(IC,{kxkKat:"M4 6h18V4H4c-1.1 0-2 .9-2 2v11H0v3h14v-3H4V6zm19 2h-6c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h6c.55 0 1-.45 1-1V9c0-.55-.45-1-1-1zm-1 9h-4v-7h4v7z"});
