@@ -2311,7 +2311,7 @@ function render(){ profilAnwenden(); if(nav.v==="start") nav={v:"anlagen"};
   else if(nav.v==="netzwerk"){ title="Netzwerk"; body=ecListeView("netz"); fab=["ecNeuN","Prüfung","add"]; }
   else if(nav.v==="netzkatalog"){ title="Netzwerk-Katalog"; body=ecKatalogView(); }
   else if(nav.v==="knx"){ title="KNX-Planung"; body=knxView(); fab=kxNurSehen()?null:["kxNeu","Projekt","add"]; }
-  else if(nav.v==="kxk"){ const e=nav.id&&!kxPC()&&kxkVon(nav.id); title=e?e.name||e.nr:"KNX-Gerätekatalog"; sub=e?`${e.h} · ${e.nr}`:""; body=kxkView(); fab=kxPC()?["kxkNeu","Gerät","add"]:null; }
+  else if(nav.v==="kxk"){ const e=nav.id&&!kxPC()&&kxkVon(nav.id); title=e?e.name||e.nr:"KNX-Gerätekatalog"; sub=e?`${e.h} · ${e.nr}`:""; body=kxkView(); fab=kxPC()&&kxkDarf()?["kxkNeu","Gerät","add"]:null; }
   else if(nav.v==="plaene"){ title="Pläne"; body=plaeneStartView(); }
   else if(nav.v==="pw"){ title="Pläne"; body=pwView(); }
   else if(nav.v==="vplan"){ title="Verteilerplan"; body=vpView(); }

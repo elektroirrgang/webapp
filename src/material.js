@@ -138,15 +138,51 @@ function matKatRaten(n){ const k=String(n||"");
   if(/leuchte|panel|melder|lampe|led/i.test(k)) return "licht";
   return "sonst"; }
 /* Alle Teile: Firmenliste + eigene Datensätze. Ein Datensatz mit gleicher ID oder gleichem Namen ergänzt/überschreibt das Firmen-Teil. */
-function matAlle(){ if(!DB.material) return [];
-  const recs=[...DB.material.values()], byId=new Map(recs.map(r=>[r.id,r])), byName=new Map(), used=new Set(), out=[];
-  recs.forEach(r=>{ if(!r.deleted) byName.set(matNorm(r.name),r); });
+/* ===== Materialstamm in der Produktdatenbank (1.64.0, Max 01.12.2026) =====
+   Jedes Material ist ein Bauteil (produkte.js): Firmenliste aus den Grunddaten, eigene Teile und Änderungen als Datensatz „pd-…“
+   (dm = Angaben für die Materialliste, neu + p = eigenes Teil). Anlegen und ändern dürfen alle.
+   Alte Datensätze der Sammlung „material“ (bis 1.63) gelten weiter, bis matUebernehmen sie nach dem Abgleich übernommen hat. */
+const matNeuP=m=>{ const nrn=[m.sonepar&&{bei:"Sonepar",nr:m.sonepar},m.egu&&{bei:"EGU",nr:m.egu},...(m.weitere||[]).filter(w=>w&&w.nr)].filter(Boolean);
+  return {h:m.hersteller||"",nr:m.herstellerNr||"",name:m.name,kat:MAT_KAT_TXT[m.kategorie]||"Sonstiges",ber:["material"],...(m.einheit&&m.einheit!=="Stück"?{einheit:m.einheit}:{}),...(nrn.length?{nrn}:{}),...(m.notiz?{notiz:m.notiz}:{}),mat:{...m}}; };
+const matKatAus=k=>(MAT_KAT.find(([,t])=>t===k)||[])[0]||"";
+function matAusProdukt(p){ const m={...(p.mat||{id:p.id})}, nr=b=>((p.nrn||[]).find(n=>n.bei===b)||{}).nr;
+  if(p.eigenNeu){ Object.assign(m,{name:p.name,hersteller:p.h||m.hersteller||"",herstellerNr:p.nr||m.herstellerNr||"",einheit:p.einheit||m.einheit||"Stück",notiz:p.notiz||m.notiz||""});
+    if(!m.kategorie) m.kategorie=matKatAus(p.kat)||matKatRaten(p.name); if(nr("Sonepar")) m.sonepar=nr("Sonepar"); if(nr("EGU")) m.egu=nr("EGU"); }
+  else if(p.eigen&&p.eigen.name&&!(p.dmName)) m.name=p.eigen.name;
+  m.produktId=p.id; if(p.geaendert&&p.geaendert.by) m.updatedBy=p.geaendert.by; return m; }
+/* Was in der Materialliste steht: Firmenliste, eigene Teile, alles was in der Baustelle geändert wurde */
+function matAlle(){ const P=typeof pdAlle==="function"?pdAlle({bereich:"material"}):[];
+  const L=P.filter(p=>p.eigenNeu||p.matGeaendert||(p.mat&&p.mat.firma)).map(matAusProdukt);
+  /* alte Datensätze, die noch nicht übernommen sind (wie bis 1.63 zusammengeführt) */
+  const alt=matAltOffen(); if(!alt.length) return L.filter(m=>!m.weg);
+  const byId=new Map(alt.map(r=>[r.id,r])), byName=new Map(), used=new Set(), out=[];
+  alt.forEach(r=>{ if(!r.deleted) byName.set(matNorm(r.name),r); });
   const zu=new Map(); Object.entries(MAT_GRUND_ZU).forEach(([g,fn])=>{ const r=byName.get(matNorm(g)); if(r) zu.set(matNorm(fn),r); });
-  matFirma().forEach(f=>{ const r=byId.get(f.id)||byName.get(matNorm(f.name))||zu.get(matNorm(f.name)); if(!r){ out.push(f); return; } if(used.has(r.id)) return; used.add(r.id); if(r.deleted) return;
-    const m={...f}; Object.entries(r).forEach(([k,v])=>{ if(v===""||v==null||(Array.isArray(v)&&!v.length&&r.grund)) return; m[k]=v; });
+  L.forEach(f=>{ const r=f.firma&&(byId.get(f.id)||byName.get(matNorm(f.name))||zu.get(matNorm(f.name))); if(!r||used.has(r.id)){ out.push(f); return; } used.add(r.id); if(r.deleted) return;
+    const m={...f}; Object.entries(r).forEach(([k,v])=>{ if(v===""||v==null||(Array.isArray(v)&&!v.length&&r.grund)) return; m[k]=v; }); m.produktId=f.produktId;
     if(matNorm(m.name)!==matNorm(f.name)) m.listeName=f.name; out.push(m); });
-  recs.forEach(r=>{ if(!used.has(r.id)&&!r.deleted) out.push(r); });
-  return out; }
+  alt.forEach(r=>{ if(!used.has(r.id)&&!r.deleted) out.push(r); });
+  return out.filter(m=>!m.weg); }
+/* alte Material-Datensätze, die noch kein Bauteil haben */
+function matAltOffen(){ if(!DB.material||!DB.material.size) return []; const da=new Set(); (typeof pdSaetze==="function"?pdSaetze():[]).forEach(r=>(r.matAlt||[]).forEach(id=>da.add(id)));
+  return [...DB.material.values()].filter(r=>!da.has(r.id)); }
+/* Übernahme in die Produktdatenbank – nach dem Abgleich (frische Daten), jeder alte Datensatz einmal */
+function matUebernehmen(){ const alt=matAltOffen(); if(!alt.length||typeof pdSpeichern!=="function") return 0;
+  const firm=pdAlle({bereich:"material"}).filter(p=>p.mat&&p.mat.firma).map(matAusProdukt);
+  const byId=new Map(alt.map(r=>[r.id,r])), byName=new Map(), used=new Set(); alt.forEach(r=>{ if(!r.deleted) byName.set(matNorm(r.name),r); });
+  const zu=new Map(); Object.entries(MAT_GRUND_ZU).forEach(([g,fn])=>{ const r=byName.get(matNorm(g)); if(r) zu.set(matNorm(fn),r); });
+  const F=["name","kategorie","einheit","hersteller","herstellerNr","sonepar","egu","ean","notiz","weitere"], leer=v=>v==null||v===""||(Array.isArray(v)&&!v.length);
+  let n=0;
+  firm.forEach(f=>{ const r=byId.get(f.id)||byName.get(matNorm(f.name))||zu.get(matNorm(f.name)); if(!r||used.has(r.id)) return; used.add(r.id);
+    const dm={}; if(r.deleted) dm.weg=true; else F.forEach(k=>{ if(!leer(r[k])&&JSON.stringify(r[k])!==JSON.stringify(f[k])) dm[k]=r[k]; });
+    pdSpeichern(f.produktId,x=>{ x.dm={...(x.dm||{}),...dm}; x.matAlt=[...new Set([...(x.matAlt||[]),r.id])]; }); n++; });
+  alt.forEach(r=>{ if(used.has(r.id)) return; if(r.deleted){ return; }
+    const m={id:r.id}; ["name","kategorie","einheit","hersteller","herstellerNr","sonepar","egu","ean","notiz","weitere","neu","grund"].forEach(k=>{ if(!leer(r[k])) m[k]=r[k]; });
+    pdSpeichern("matx:"+r.id,x=>{ if(!x.neu){ x.neu=true; x.p=matNeuP(m); } x.matAlt=[...new Set([...(x.matAlt||[]),r.id])]; }); n++; });
+  /* gelöschte alte Datensätze ohne Gegenstück: nur als übernommen merken, damit sie nicht wieder auftauchen */
+  const tot=alt.filter(r=>r.deleted&&!used.has(r.id)).map(r=>r.id);
+  if(tot.length) pdSpeichern("matx:geloescht",x=>{ x.matAlt=[...new Set([...(x.matAlt||[]),...tot])]; });
+  return n; }
 /* Kurze Namen der Grundliste, die eindeutig einem Artikel der Firmenliste entsprechen: Name bleibt, Nummern kommen aus der Liste */
 const MAT_GRUND_ZU={"Wago 221-413":"WAGO Hebelklemme 3-polig","Wago 221-415":"WAGO Hebelklemme 5-polig","Aderendhülsen 1,5 mm²":"Aderendhülsen isoliert 1,5 mm²",
   "Aderendhülsen 2,5 mm²":"Aderendhülsen isoliert 2,5 mm²","Hutschiene":"Hutschiene gelocht","Herdanschlussdose":"Herdanschlussdose UP","Kabelkanal 40×60":"Kanal 40 / 60",
@@ -164,8 +200,8 @@ function matStdEinheitRegel(n){ const k=String(n).toLowerCase();
   if(/wago|aderendh|kabelbinder|dübel|schraub|nagelschell|kabelschell/i.test(k)) return "Packung";
   if(/isolierband/i.test(k)) return "Rolle"; if(/gips|zement/i.test(k)) return "Sack"; return "Stück"; }
 /* Neue Teile aus einer Übergabe in den Stamm übernehmen (als „neu“) */
-function matStammMerken(L){ if(!DB.material) return; (L||[]).forEach(x=>{ const n=String(x.t||"").trim(); if(!n||matStamm(n)) return; const id=matSlug(n); if(DB.material.has(id)&&!DB.material.get(id).deleted) return;
-  saveRec("material",{id,name:n,kategorie:matKatRaten(n),einheit:x.u||matStdEinheitRegel(n),neu:true},true); }); }
+function matStammMerken(L){ if(!DB.material) return; (L||[]).forEach(x=>{ const n=String(x.t||"").trim(); if(!n||matStamm(n)) return; const id=matSlug(n);
+  pdSpeichern("matx:"+id,r=>{ if(r.neu) return; r.neu=true; r.p=matNeuP({id,name:n,kategorie:matKatRaten(n),einheit:x.u||matStdEinheitRegel(n),neu:true}); }); }); }
 function matNutzung(){ const z={}, zul={}; live("eintraege").forEach(e=>(e.mat||[]).forEach(x=>{ const k=matNorm(x.t); z[k]=(z[k]||0)+1; zul[k]=Math.max(zul[k]||0,e.updated||0); })); return {z,zul}; }
 const MAT_ANS=()=>META.matAns||"liste", MAT_SORT=()=>META.matSort||"kat", MAT_F=()=>META.matF||"alle";
 function matNummern(m){ return [m.herstellerNr&&`${m.hersteller?m.hersteller+" ":""}${m.herstellerNr}`,m.sonepar&&`Sonepar ${m.sonepar}`,m.egu&&`EGU ${m.egu}`,...(m.weitere||[]).filter(w=>w&&w.nr).map(w=>`${w.bei||"Nr."} ${w.nr}`)].filter(Boolean); }
@@ -222,15 +258,19 @@ function matStammDialog(m,name){ const r=m||{name:name||"",kategorie:matKatRaten
     ${ta("mNotiz","Notiz",r.notiz||"",{form:true,ph:"z. B. nur in Grau lieferbar, Alternative …"})}
     ${m&&m.firma?`<p class="sup">Aus der Firmen-Materialliste (Stand ${esc(MAT_FIRMA_STAND)})${m.gruppe?`, Abschnitt „${esc(m.gruppe)}“`:""}.${m.listeName?` Dort heißt es „${esc(m.listeName)}“.`:""}</p>`:""}
     ${m?`<p class="sup">${n?`${n}× in Übergaben verwendet, zuletzt ${esc(wann(zul[matNorm(m.name)]))}.`:"Noch nicht in Übergaben verwendet."}${m.updatedBy&&m.updatedBy.name?` Zuletzt geändert von ${esc(m.updatedBy.name)}.`:""}</p>`:""}
-  </div>`,`${m?`<button class="btn-text danger" data-act="matStammDel" data-id="${esc(m.id)}">Löschen</button><span style="flex:1"></span>`:""}<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="matStammSave">${m&&m.neu?"Prüfen & speichern":"Speichern"}</button>`); }
+  </div>`,`${m?`<button class="btn-text danger" data-act="matStammDel" data-id="${esc(m.id)}">Löschen</button>${m.produktId&&typeof pdVon==="function"&&pdVon(m.produktId)?`<button class="btn-text" data-act="pdAuf" data-id="${esc(m.produktId)}">Steckbrief</button>`:""}<span style="flex:1"></span>`:""}<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="matStammSave">${m&&m.neu?"Prüfen & speichern":"Speichern"}</button>`); }
 function matWeitereHtml(){ return (matEd.weitere||[]).map((w,i)=>`<div class="fg2 mat-w">${tf("mWb"+i,"Lieferant",w.bei||"",{form:true,list:"dl-ml"})}<div class="mat-wn">${tf("mWn"+i,"Bestellnummer",w.nr||"",{form:true})}<button type="button" class="icon-btn sm" data-act="matWeiterDel" data-i="${i}" aria-label="Entfernen">${icon("close")}</button></div></div>`).join("")+datalist("dl-ml",MAT_LIEF); }
 function matWeitereLesen(F){ matEd.weitere=(matEd.weitere||[]).map((w,i)=>({bei:(F["mWb"+i]??w.bei)||"",nr:(F["mWn"+i]??w.nr)||""})); }
 function matStammSpeichern(){ const F=formVals(); matWeitereLesen(F); const name=String(F.mName||"").trim(); if(!name){ toast("Bitte eine Bezeichnung eingeben"); return; }
   const doppelt=matAlle().find(m=>matNorm(m.name)===matNorm(name)&&m.id!==matEd.id); if(doppelt){ toast("Dieses Teil gibt es schon"); return; }
-  const neu=!matEd.id, vorh=!neu&&DB.material.get(matEd.id), r=neu?{id:matSlug(name)}:(vorh||JSON.parse(JSON.stringify(matGet(matEd.id))));
-  if(neu&&((DB.material.has(r.id)&&!DB.material.get(r.id).deleted)||matFirma().some(f=>f.id===r.id))) r.id=r.id+"-"+uid().slice(-4);
-  Object.assign(r,{name,kategorie:F.mKat||"sonst",einheit:F.mEinh||"Stück",hersteller:F.mHerst,herstellerNr:F.mHNr,sonepar:F.mSon,egu:F.mEgu,ean:F.mEan,notiz:F.mNotiz,weitere:matEd.weitere.filter(w=>w.nr||w.bei)});
-  delete r.neu; delete r.deleted; saveRec("material",r,neu||!vorh); closeOverlays(); render(); toast(neu?"Material angelegt":"Gespeichert"); }
+  const w={name,kategorie:F.mKat||"sonst",einheit:F.mEinh||"Stück",hersteller:F.mHerst||"",herstellerNr:F.mHNr||"",sonepar:F.mSon||"",egu:F.mEgu||"",ean:F.mEan||"",notiz:F.mNotiz||"",weitere:matEd.weitere.filter(x=>x.nr||x.bei)};
+  const m=matEd.id?matGet(matEd.id):null, p=m&&m.produktId?pdVon(m.produktId):null;
+  if(!m){ let id=matSlug(name); if(matAlle().some(x=>x.id===id)||pdVon("matx:"+id)) id+="-"+uid().slice(-4); pdSpeichern("matx:"+id,r=>{ r.neu=true; r.p=matNeuP({id,...w}); }); }
+  else if(p&&p.eigenNeu) pdSpeichern(p.id,r=>{ const alt=(r.p&&r.p.mat)||{}; const q=matNeuP({...alt,id:m.id,...w}); delete q.mat.neu; r.p={...(r.p||{}),...q,ber:(r.p&&r.p.ber)||q.ber}; });
+  else if(p){ const basis=(typeof PD_ROH!=="undefined"&&(PD_ROH.find(x=>x.id===p.id)||{}).mat)||{}, leer=v=>v==null||v===""||(Array.isArray(v)&&!v.length);
+    pdSpeichern(p.id,r=>{ const dm={...(r.dm||{})}; Object.keys(w).forEach(k=>{ if((leer(w[k])&&leer(basis[k]))||JSON.stringify(w[k])===JSON.stringify(basis[k])) delete dm[k]; else dm[k]=w[k]; }); delete dm.weg; delete dm.neu; r.dm=dm; }); }
+  else pdSpeichern("matx:"+m.id,r=>{ r.neu=true; const q={...m,...w}; delete q.neu; delete q.deleted; r.p=matNeuP(q); r.matAlt=[...new Set([...(r.matAlt||[]),m.id])]; });   /* alter Datensatz: gleich übernehmen */
+  closeOverlays(); render(); toast(m?"Gespeichert – gilt auch in der Produktdatenbank":"Material angelegt"); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="matKopier"],[data-act^="matStamm"],[data-act="matF"],[data-act="matSort"],[data-act="matAns"],[data-act^="matWeiter"]'); if(!b) return; const a=b.dataset.act;
   e.stopPropagation(); e.preventDefault();
   if(a==="matKopier"){ const nr=b.dataset.nr; (navigator.clipboard?navigator.clipboard.writeText(nr):Promise.reject()).then(()=>toast(`${nr} kopiert`),()=>toast(`Nummer: ${nr}`)); }
@@ -240,7 +280,17 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   else if(a==="matStammNeu") matStammDialog(null,b.dataset.name||"");
   else if(a==="matStammOpen"){ const m=matGet(b.dataset.id); if(m) matStammDialog(m); }
   else if(a==="matStammSave") matStammSpeichern();
-  else if(a==="matStammDel"){ const vorh=DB.material.get(b.dataset.id), m=vorh||JSON.parse(JSON.stringify(matGet(b.dataset.id)||null)); if(!m) return; m.deleted=true; saveRec("material",m,!vorh); closeOverlays(); render(); toast("Material gelöscht","Rückgängig",()=>{ delete m.deleted; saveRec("material",m); render(); }); }
+  else if(a==="matStammDel"){ const m=matGet(b.dataset.id); if(!m) return; const p=m.produktId&&pdVon(m.produktId);
+    /* eigenes Teil nur fürs Material: ganz weg; sonst nur aus der Materialliste */
+    const weg=p&&p.eigenNeu&&pdNurMaterial(p), pid=p?p.id:"matx:"+m.id, vorher=JSON.parse(JSON.stringify(DB.einstellungen.get(pdRecId(pid))||null));
+    if(weg) pdSpeichern(pid,r=>{ r.weg=true; }); else if(p) pdSpeichern(pid,r=>{ r.dm={...(r.dm||{}),weg:true}; });
+    else pdSpeichern(pid,r=>{ r.matAlt=[...new Set([...(r.matAlt||[]),m.id])]; });   /* alter Datensatz: als erledigt merken */
+    closeOverlays(); render(); toast("Material gelöscht","Rückgängig",()=>{ const r=DB.einstellungen.get(pdRecId(pid)); if(r&&vorher){ Object.assign(r,vorher); r.deleted=!!vorher.deleted; saveRec("einstellungen",r); } else if(r){ r.deleted=true; saveRec("einstellungen",r); } PD_SIG=-1; render(); }); }
   else if(a==="matWeiterPlus"){ matWeitereLesen(formVals()); matEd.weitere.push({bei:"",nr:""}); document.getElementById("mWeitere").innerHTML=matWeitereHtml(); }
   else if(a==="matWeiterDel"){ matWeitereLesen(formVals()); matEd.weitere.splice(+b.dataset.i,1); document.getElementById("mWeitere").innerHTML=matWeitereHtml(); }
 },true);
+/* Produktdatenbank · wo verbaut (1.64.0): Material in Übergaben der Baustellen */
+if(typeof PD_FUND!=="undefined") PD_FUND.push(p=>{ if(!(p.ber||[]).includes("material")) return null; const m=matAusProdukt(p), K=new Set([m.name,m.listeName,p.name].filter(Boolean).map(matNorm));
+  const B=new Map(); live("eintraege").forEach(e=>{ const q=(e.mat||[]).filter(x=>K.has(matNorm(x.t))).reduce((s,x)=>s+(+x.q||1),0); if(!q) return; const id=e.baustelleId||""; const b=B.get(id)||{q:0,n:0,u:""}; b.q+=q; b.n++; b.u=b.u||((e.mat||[]).find(x=>K.has(matNorm(x.t)))||{}).u||""; B.set(id,b); });
+  const zeilen=[...B].map(([id,b])=>{ const bs=DB.baustellen.get(id); return pdFundZeile("baustelle",bs?bs.name:"Ohne Baustelle",`${matFmt(b.q)} ${b.u||m.einheit||"Stück"} in ${b.n} Übergabe${b.n===1?"":"n"}`,"nav",bs?`data-v="baustelle" data-id="${esc(id)}"`:`data-v="start"`); });
+  return {titel:"Baustellen",ic:"baustelle",n:B.size,zeilen}; });

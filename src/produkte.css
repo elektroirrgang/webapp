@@ -23,3 +23,5 @@
 .pd-ber{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
 .gk-wahl{display:flex;flex-direction:column;gap:8px;margin:6px 0 12px}.gk-wahl .search{margin:0}
 .gk-chips{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.gk-chips::-webkit-scrollbar{display:none}.gk-chips .chip{flex:none}
+.pd-fg{margin:0 0 14px}.pd-fk{display:flex;align-items:center;gap:8px;margin:4px 4px 8px;font-weight:700;font-size:14px}.pd-fk .ic{width:20px;height:20px;color:var(--on-sv)}.pd-fk small{margin-left:auto;font-weight:600;color:var(--on-sv)}
+.pd-nirgends{margin:0 4px 16px}

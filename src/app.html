@@ -2389,6 +2389,10 @@ function katVerbaut(r){
   const m=katNorm(r.modell); if(!m) return [];
   return live("pruefungen").filter(p=>p.s.some(s=>s.katId===r.id||katNorm(s.typ).includes(m))).sort(byDate);
 }
+/* Produktdatenbank · wo verbaut (1.64.0): geprüfte Ladestationen dieses Modells */
+if(typeof PD_FUND!=="undefined") PD_FUND.push(pd=>{ if(!(pd.ber||[]).includes("wallbox")) return null; const R=live("katalog").filter(r=>r.produktId===pd.id); if(!R.length) return null;
+  const P=[...new Map(R.flatMap(r=>katVerbaut(r)).map(p=>[p.id,p])).values()].sort(byDate);
+  return {titel:"Prüfungen",ic:"doc",n:P.length,zeilen:P.map(p=>pdFundZeile("ev",pTitel(p),[pfadText(p),p.p&&p.p.datum&&deDate(p.p.datum),`${p.s.filter(s=>R.some(r=>r.id===s.katId)).length||1}× dieses Modell`].filter(Boolean).join(" · "),"open",`data-id="${esc(p.id)}"`))}; });
 function katItem(r){
   const kurz=[r.leistung&&`${r.leistung} kW`,r.phasen&&`${r.phasen}-phasig`,r.lps&&`${r.lps} Ladepunkt${r.lps==="1"?"":"e"}`].filter(Boolean).join(" · ");
   const nh=(r.hinweise||[]).length, nv=katVerbaut(r).length;
