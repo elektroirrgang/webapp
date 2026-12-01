@@ -1601,7 +1601,7 @@ const pill=(r,t)=>`<span class="pill ${r}">${esc(t??RES_TXT[r])}</span>`;
 const DEST=[["projekt","Auftrag","project"],["saeulen","Ladestationen","ev"],["abschluss","Abschluss","done"]];
 const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:1024px) and (hover:hover) and (pointer:fine)"); DESK.addEventListener?.("change",()=>{ if(typeof render==="function"&&typeof nav!=="undefined"&&nav) render(); }); WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
-const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"]];
+const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdBauteil"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
 const APP_VERSION="<!--VERSION-->";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
@@ -1624,8 +1624,8 @@ const kette=(kid,sid,lid)=>{ const r=[["Kunden",{v:"kunden"}]], k=kid&&kundeOf(k
   if(k) r.push([k.name||"Kunde",{v:"kunde",id:k.id}]); if(k&&kOrt(sid)&&hsZeigen(k)) r.push([hsW(k),{v:"hauptsitz",id:k.id}]); if(s) r.push([s.name||"Standort",{v:"standort",id:s.id}]); if(l) r.push([l.name||"Ladepark",{v:"ladepark",id:l.id}]); return r; };
 function pfadVerlassen(){ saveNow(); if(EDITOR.includes(nav.v)) cur=null; }
 function pfadTeile(){
-  if(nav.v==="produkte") return [["Bibliothek",{v:"bibliothek"}]];   /* Produktdatenbank (1.63.0) */
-  if(nav.v==="produkt") return [["Bibliothek",{v:"bibliothek"}],["Produktdatenbank",{v:"produkte"}]];
+  if(nav.v==="produkte") return nav.g!=null?[["Produkte",{v:"produkte"}]]:[];   /* Produkte: eigener Reiter (1.66.0) */
+  if(nav.v==="produkt") return [["Produkte",{v:"produkte"}],...(nav.von&&nav.von.g!=null?[[nav.von.g,nav.von]]:[])];
   if(EDITOR.includes(nav.v)&&cur){ const s=standortOf(cur.standortId), r=kette(cur.kundeId||(s&&s.kundeId),cur.standortId,cur.ladeparkId);
     if(nav.v==="saeule") r.push(["Ladestationen",{v:"saeulen"}]); return r; }
   if(nav.v==="ladepark"){ const l=ladeparkOf(nav.id); return kette(l&&ortKunde(l.standortId),l&&l.standortId); }
@@ -1870,14 +1870,14 @@ function render(){ profilAnwenden(); try{ stSnapSetzen(); }catch(e){}
   if(QR_WARTET&&nav.v!=="login") qrNachLogin();
   if(ed&&!cur) nav={v:"start"};
   if(nav.v==="saeule"&&!cur.s[nav.si]) nav={v:"saeulen"};
-  const top=TOP.includes(nav.v), login=nav.v==="login", E=EDITOR.includes(nav.v);
+  const top=TOP.includes(nav.v)&&!(nav.v==="produkte"&&nav.g!=null), login=nav.v==="login", E=EDITOR.includes(nav.v);
   document.body.classList.toggle("is-list",nav.v==="start"||login);
   document.body.classList.toggle("is-login",login);
   document.body.classList.toggle("has-nav",!login); document.body.classList.toggle("ohne-dock",!login&&!TOP.includes(nav.v)&&(["mehr","konto","meldungen","speicher","abgleich","wuensche","datenschutz"].includes(nav.v)||(typeof MEHR_SUB!=="undefined"&&!!MEHR_SUB[nav.v])));   /* Profil, Einstellungen, Benachrichtigungen: ohne Dock (iPhone) */
   document.body.classList.toggle("ro",E&&!canEdit(cur));
   $("#backBtn").hidden=(top&&!(nav.v==="katalog"&&!WIDE.matches))||login; $("#navbar").hidden=login; $("#tabs").hidden=nav.v!=="saeule"||WIDE.matches; $("#avBtn").hidden=login; $("#avBtn").classList.toggle("aktiv",nav.v==="mehr"||!!MEHR_SUB[nav.v]); $("#menuBtn").hidden=true; /* kein ⋮-Menü mehr (wie in den anderen Apps): Aktionen stehen auf der Seite */   /* ⋮ nur, wo man arbeitet (Prüfung, Katalogmodell) – sonst Kopf wie in allen Apps: Glocke/Profil */
   const wide=WIDE.matches, katV=nav.v==="katalog"||nav.v==="katmodell";
-  const dests=E?DEST:(L=>typeof leisteOrdnen==="function"?leisteOrdnen(L):L)(TOPDEST.filter(d=>d[0]!=="katalog"||wide)), active=E?(nav.v==="saeule"?"saeulen":nav.v):(nav.v==="produkte"||nav.v==="produkt")?"bibliothek":katV?(wide?"katalog":"mehr"):(top?nav.v:(MEHR_SUB[nav.v]||nav.v==="mehr")?"mehr":"kunden");
+  const dests=E?DEST:(L=>typeof leisteOrdnen==="function"?leisteOrdnen(L):L)(TOPDEST.filter(d=>(d[0]!=="katalog"&&d[0]!=="produkte")||wide)), active=E?(nav.v==="saeule"?"saeulen":nav.v):(nav.v==="produkte"||nav.v==="produkt")?(wide?"produkte":"bibliothek"):katV?(wide?"katalog":"mehr"):(top?nav.v:(MEHR_SUB[nav.v]||nav.v==="mehr")?"mehr":"kunden");
   const lh=$(".logo.l-hell").src, ld=$(".logo.l-dunkel").src;
   $("#navbar").innerHTML=`<div class="nav-head"><button class="icon-btn nav-tog" data-act="railToggle" aria-label="${railOpen?"Seitenleiste einklappen":"Seitenleiste ausklappen"}" aria-expanded="${railOpen}">${icon(railOpen?"menuOpen":"menu")}</button><img class="nav-logo l-hell" src="${lh}" alt="Elektro Irrgang"><img class="nav-logo l-dunkel" src="${ld}" alt=""></div>`+dests.map(([k,t,i])=>`<button class="nav-item${!E&&k==="mehr"?" nav-end":""}" ${E?`data-go="${k}"`:`data-act="nav" data-v="${k}"`} ${k===active?'aria-current="page"':""}${E&&k==="abschluss"&&cur&&umfangS(cur).some(x=>!fertigS(x))?' aria-disabled="true"':""}><span class="ind">${icon(i)}</span><span>${t}</span></button>`).join("");
   let title="", sub="", fab=null, body="";
@@ -1889,8 +1889,8 @@ function render(){ profilAnwenden(); try{ stSnapSetzen(); }catch(e){}
   else if(nav.v==="katalog"){ title="Katalog"; body=katalogView(); fab=["katNeu","Modell","add"]; }
   else if(nav.v==="katmodell"){ const r=DB.katalog.get(nav.id); if(!r||r.deleted){ nav={v:"katalog"}; return render(); }
     title=katName(r); sub=r.hersteller; body=katModellView(r); fab=["katHNeu","Hinweis","add"]; fotoFetch(katFotoIds(r)); }
-  else if(nav.v==="bibliothek"){ title="Bibliothek"; body=bibliothekView(); }
-  else if(nav.v==="produkte"){ title="Produktdatenbank"; body=produkteView(); fab=pdFab(); }
+  else if(nav.v==="bibliothek"){ title="Bibliothek"; body=kbSeg("bibliothek",true)+bibliothekView(); }
+  else if(nav.v==="produkte"){ title=nav.g!=null?nav.g:"Produkte"; body=(nav.g!=null?"":kbSeg("produkte",true))+produkteView(); fab=pdFab(); }
   else if(nav.v==="produkt"){ const p=pdVon(nav.id); if(!p){ nav={v:"produkte"}; return render(); } title=p.name; sub=[p.h,p.nr].filter(Boolean).join(" · "); body=produktView(p); }
   else if(nav.v==="mehr"){ title="Einstellungen"; body=mehrView(); }
   else if(nav.v==="archiv"){ title="Archiv"; body=archivView(); }
@@ -2798,7 +2798,7 @@ function oeffne(id){ const p=DB.pruefungen.get(id); if(!p||p.deleted) return; cu
   fotoFetch(cur.s.flatMap(fotoIds)); go({v:"projekt"}); }
 function zurueck(){
   if(nav.v==="produkt"){ go(nav.von||{v:"produkte"}); return; }
-  if(nav.v==="produkte"){ go({v:"bibliothek"}); return; }
+  if(nav.v==="produkte"&&nav.g!=null){ go({v:"produkte"}); return; }
   saveNow();
   if(nav.zur&&!EDITOR.includes(nav.v)){ go(nav.zur); return; }   /* nach einem Scan: zurück dorthin, wo gescannt wurde */
   if(nav.v==="saeule"){ go({v:"saeulen"}); return; }
