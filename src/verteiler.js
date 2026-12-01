@@ -594,3 +594,12 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(a==="qlPlus"){ qlLesen(); QL.zeilen.push({nr:"",sc:"",bz:""}); qlZeichnen([QL.zeilen.length-1,"ql-bz"]); return; }
   if(a==="qlWeg"){ qlLesen(); const i=+b.closest(".ql-z").dataset.i; QL.zeilen.splice(i,1); if(!QL.zeilen.length) QL.zeilen.push({nr:"",sc:"",bz:""}); qlZeichnen(); return; }
   if(a==="qlOk"){ qlAnlegen(!!b.dataset.pdf); return; } },true);
+/* Produktdatenbank · wo verbaut (1.64.0): Geräte in Verteilern – über das Bauteil, das Katalogbild oder die Herstellernummer */
+if(typeof PD_FUND!=="undefined") PD_FUND.push(p=>{ const nr=pdKeyNr(p.nr), mnr=p.mat?pdKeyNr(p.mat.herstellerNr):"", zeilen=[]; let n=0;
+  const trifft=x=>x.prod===p.id||(!x.prod&&x.katalog&&x.katalog.assetId&&typeof GK_MAP!=="undefined"&&(pdZuGk(GK_MAP.get(x.katalog.assetId))||{}).id===p.id)||(!x.prod&&!x.katalog&&x.mat&&!!pdKeyNr(x.mat)&&(pdKeyNr(x.mat)===nr||pdKeyNr(x.mat)===mnr));
+  for(const g0 of live("gebaeude")){ if(typeof ortTotSicher==="function"&&ortTotSicher(g0.ortId)) continue; const g=ecGebNorm(g0), o=ecOrt(g.ortId);
+    for(const v of g.verteiler){ const T=[...g.rcds,...g.stromkreise,...(g.vtTeile||[])].filter(x=>x.vId===v.id&&trifft(x)), ids=new Set(T.map(x=>x.id));
+      const A=(v.aktoren||[]).filter(a=>a.prod===p.id&&!ids.has(a.eid)), k=T.length+A.length; if(!k) continue; n+=k;
+      const kz=[...T.map(x=>x.nr||x.kz),...A.map(a=>a.bmk)].filter(Boolean);
+      zeilen.push(pdFundZeile("vtKasten",o.titel,`${v.name||"Verteiler"} · ${k}×${kz.length?" · "+kz.slice(0,6).join(", ")+(kz.length>6?" …":""):""}`,"vtAuf",`data-g="${esc(g.id)}" data-id="${esc(v.id)}"`)); } }
+  return {titel:"Verteiler",ic:"vtKasten",n,zeilen}; });
