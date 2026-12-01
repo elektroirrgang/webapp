@@ -55,8 +55,44 @@ function kxkFilter(){ const A=kxkAlle(), T=A.filter(e=>e.art===KXK.art), H=[...n
     <div class="kxk-f"><span class="kxk-fl">Geräteart</span>${kxkChip("kxkK","","Alle",!KXK.kat)}${K.map(k=>kxkChip("kxkK",k,k,KXK.kat===k,z(e=>e.kat===k&&(!KXK.h||e.h===KXK.h)))).join("")}</div>`; }
 function kxkInhalt(){ return `<div class="kxk"><div class="kxk-kopf">${kxkFilter()}</div><div id="kxkRes">${kxkListe()}</div>
   <p class="meta kxk-fuss">Busstrom bei MDT aus der Produktdatenbank des Herstellers (knxprod) – derselbe Wert wie in der ETS; Merten/Schneider aus den Gebrauchsanleitungen (se.com). Steht nur eine Leistung in W im Datenblatt, rechnet die App mit ${KXK_U} V in mA um. Quelle steht bei jedem Gerät. Eigene Geräte und Änderungen gelten für die ganze Firma.</p></div>`; }
-/* in der App (Handy, iPad, PC ohne Programmfenster) */
-function kxkView(){ return `<div class="narrow kxk-app">${kxkInhalt()}</div>`; }
+/* ---- iPad/Handy: wie der Netzwerk-Katalog – Suche mit Filterknopf, Kacheln, Steckbrief-Seite; nur ansehen ---- */
+const kxkFakten=e=>(e.art==="reg"?[e.kan&&`${e.kan} ${e.kat==="Binäreingang"||e.kat==="Tasterschnittstelle"?"Eingänge":"Kanäle"}`,e.te&&`${kxkZ(e.te,1)} TE`,e.nt&&`${e.nt} mA Ausgang`,e.bus&&kxkBusKurz(e)]
+  :[(KXK_MONT.find(x=>x[0]===e.mont)||[])[1],e.kan&&`${e.kan}-fach`,e.bus&&kxkBusKurz(e)]).filter(Boolean).join(" · ")||e.kat;
+FDEF.kxk={std:{sort:"kat",art:"alle",h:"alle",kat:"alle",mont:"alle"},sort:[["kat","Nach Geräteart"],["h","Nach Hersteller"],["nr","Bestellnummer A–Z"]],
+  gruppen:[{k:"art",t:"Bereich",opts:[["alle","Alle"],...KXK_ART]},
+    {k:"h",t:"Hersteller",get opts(){ return [["alle","Alle"],...[...new Set(kxkAlle().map(e=>e.h))].sort((a,b)=>a.localeCompare(b,"de")).map(h=>[h,h])]; }},
+    {k:"kat",t:"Geräteart",get opts(){ const A=kxkAlle(), a=fW("kxk","art"); return [["alle","Alle"],...KXK_KAT.filter(k=>A.some(e=>e.kat===k&&(a==="alle"||e.art===a))).map(k=>[k,k])]; }},
+    {k:"mont",t:"Montage (extern)",opts:[["alle","Alle"],...KXK_MONT]}],
+  liste:()=>kxkMobListe()};
+if(typeof SU_LISTE!=="undefined") SU_LISTE.kxk=()=>kxkMobListe();
+function kxkKachel(e,so){ return `<button class="ktile" data-act="kxkAuf" data-id="${esc(e.id)}"><span class="ktile-bild"><span class="kxk-tb"><b>${esc(KXK_KURZ[e.kat]||"··")}</b><small>${esc(e.art==="reg"?"Hutschiene":"extern")}</small></span></span>
+  <span class="ktile-t"><b>${esc(e.name||e.nr)}</b><span>${esc(kxkFakten(e))}</span><small>${esc(so==="h"?e.nr:`${e.h} · ${e.nr}`)}</small></span></button>`; }
+function kxkMobListe(){ const n="kxk", q=String(query||"").trim(), so=fW(n,"sort"), art=fW(n,"art"), h=fW(n,"h"), kat=fW(n,"kat"), mont=fW(n,"mont");
+  const L=kxkAlle().filter(e=>(art==="alle"||e.art===art)&&(h==="alle"||e.h===h)&&(kat==="alle"||e.kat===kat)&&(mont==="alle"||e.art==="ext"&&(e.mont||"")===mont)&&(!q||suPasst(q,e.h,e.nr,e.nr2||"",e.name,e.kat,e.info||"",e.notiz||"")))
+    .sort((a,b)=>String(a.nr).localeCompare(String(b.nr),"de",{numeric:true}));
+  const info=fInfo(n,L.length,"Gerät","Geräte");
+  if(!L.length) return `${info}<p class="meta" style="text-align:center;margin-top:24px">${q?`Nichts gefunden für „${esc(query)}“.`:"Keine Geräte für diesen Filter."}</p>`;
+  if(so==="nr") return info+`<div class="katgrid">${L.map(e=>kxkKachel(e,so)).join("")}</div>`;
+  const grp=new Map(); (so==="kat"?KXK_KAT.flatMap(k=>L.filter(e=>e.kat===k)).concat(L.filter(e=>!KXK_KAT.includes(e.kat))):[...L].sort((a,b)=>a.h.localeCompare(b.h,"de"))).forEach(e=>{ const k=so==="kat"?e.kat||"Sonstiges":e.h; if(!grp.has(k)) grp.set(k,[]); grp.get(k).push(e); });
+  return info+[...grp].map(([k,G])=>`<div class="sec-lbl">${esc(k)} · ${G.length}</div><div class="katgrid">${G.map(e=>kxkKachel(e,so)).join("")}</div>`).join(""); }
+/* Steckbrief-Seite (wie im Netzwerk-Katalog) */
+function kxkSteckbrief(e){ const z=(l,v)=>v!=null&&v!==""&&v!==false?`<div class="iz"><span>${esc(l)}</span><b>${esc(String(v))}</b></div>`:"", M=(KXK_MONT.find(x=>x[0]===e.mont)||[])[1];
+  const stb=[z("Hersteller",e.h),z("Bestellnummer",e.nr),z("Zweite Nummer",e.nr2),z("Geräteart",e.kat),z("Bereich",(KXK_ART.find(x=>x[0]===e.art)||[])[1]),z("Montage",M),
+    z("Busstrom",e.bus?kxkBusKurz(e):"unbekannt"),z(e.kat==="Binäreingang"||e.kat==="Tasterschnittstelle"?"Eingänge":"Kanäle",e.kan),z("Breite",e.te?`${kxkZ(e.te,1)} TE (${kxkZ(e.te*18,0)} mm)`:""),
+    z("Schaltstrom je Kanal",e.a),z("Ausgangsstrom",e.nt?`${e.nt} mA`:""),z("Hilfsspannung",e.hs),z("KNX Secure",e.sec?"ja":"")].join("");
+  const quelle=e.q?`<a href="${esc(e.q)}" target="_blank" rel="noopener">${esc(e.q.replace(/^https?:\/\/(www\.)?/,"").split("/")[0])} – ${e.q.endsWith(".pdf")?"Datenblatt":"Produktseite"}</a>`:"";
+  const V=typeof kxProjekte==="function"?kxProjekte().map(g=>({g,n:(g.knx.geraete||[]).filter(d=>d.prod===e.id).length})).filter(x=>x.n):[];
+  return `<div class="narrow"><div class="sec-row"><div class="sec-lbl">Steckbrief</div></div>
+    <div class="infok kat-kopf"><div class="kat-bild"><span class="kxk-tb gross"><b>${esc(KXK_KURZ[e.kat]||"··")}</b><small>${esc(e.kat||"")}</small></span></div>
+      <div class="kat-daten">${stb}<div class="by">${e.eigen?"Eigenes Gerät der Firma. ":e.geaendert?"Von euch geändert. ":""}${quelle?`Quelle: ${quelle}`:""}</div></div></div>
+    <section class="card kxk-st"><h3>Busstrom</h3><p>${esc(kxkBusLang(e))}</p>${(e.bus&&e.bus.z)||(e.busDs&&e.busDs.z)?`<p class="meta">Im Datenblatt: „${esc((e.busDs&&e.busDs.z)||e.bus.z)}“</p>`:""}
+      ${e.info?`<p>${esc(e.info)}</p>`:""}${e.notiz?`<p>${esc(e.notiz)}</p>`:""}</section>
+    ${V.length?`<div class="sec-lbl">In Projekten</div>${ecListe(V.map(({g,n})=>ecLi({lead:icon("knx"),kopf:esc(ecOrt(g.ortId).titel),text:`${n}× verbaut`,act:"kxAuf",extra:` data-g="${esc(g.id)}"`})))}`:""}
+    <p class="meta" style="margin:16px 4px">Geräte ändern, ausblenden oder neu anlegen geht am PC in der KNX-Planung.</p></div>`; }
+/* in der App: PC ohne Programmfenster wie bisher, iPad/Handy wie die Haupt-Apps */
+function kxkView(){ if(typeof kxPC==="function"&&!kxPC()){ if(nav.id){ const e=kxkVon(nav.id); if(e) return kxkSteckbrief(e); }
+    return `<div class="narrow">${searchBar("Bestellnummer, Bezeichnung, Hersteller",fKnopf("kxk"))}<div id="res">${kxkMobListe()}</div></div>`; }
+  return `<div class="narrow kxk-app">${kxkInhalt()}</div>`; }
 /* im Programmfenster KNX-Planung */
 function kxoKatalog(){ document.title="Gerätekatalog · KNX-Planung · Elektro Irrgang";
   const rail=kxoRail(`<button type="button" class="vpo-nb" data-act="kxkNeu">${icon("add")}<span>Neues Gerät</span></button>
@@ -125,7 +161,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(a==="kxkK"){ KXK.kat=b.dataset.v; filt(); return; }
   if(a==="kxkM"){ KXK.mont=b.dataset.v; filt(); return; }
   if(a==="kxkAusL"){ KXK.aus=!KXK.aus; neu(); return; }
-  if(a==="kxkAuf"){ kxkDlg(b.dataset.id); return; }
+  if(a==="kxkAuf"){ if(typeof kxPC==="function"&&!kxPC()){ closeOverlays(); go({v:"kxk",id:b.dataset.id,...(nav.v==="kx"?{von:{v:"kx",g:nav.g,tab:nav.tab}}:nav.v==="kxk"?{}:{von:{...nav}})}); scrollTo(0,0); return; } kxkDlg(b.dataset.id); return; }
   if(a==="kxkZuKat"){ go({v:"kxk"}); return; }
   if(a==="kxkNeu"){ kxkBearb(""); return; }
   if(a==="kxkBearb"){ kxkBearb(b.dataset.id); return; }
