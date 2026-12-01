@@ -159,7 +159,8 @@ const pdOrdne=(L,f)=>{ const G=new Map(); L.forEach(p=>{ const k=f(p); if(!G.has
 /* Reihenfolge der Obergruppen wie im Verteiler gedacht: erst schützen, dann schalten …; Material wie in der Baustellen-App */
 const PD_GR_ORD={verteiler:["Schutz","Schalten","Steuern","Messen","Signalisieren","Versorgen","Verdrahten","KNX","Gebäudeautomation","Kommunikation","Zubehör"],
   knx:["Aktoren","Sensoren und Melder","Bedienen und Anzeigen","System und Schnittstellen"],alle:PD_BER.map(x=>x[1])};
-const pdGrOrd=b=>b==="material"&&typeof MAT_KAT!=="undefined"?MAT_KAT.map(x=>x[1]):PD_GR_ORD[b]||[];
+PD_GR_ORD.material=["Leitungen & Kabel","Schutzgeräte","Verteiler & Zubehör","Klemmen & Verbindung","Dosen","Schalter & Steckdosen","Daten, SAT & Telefon","Rohr & Kanal","Befestigung & Kleinmaterial","Erdung & Potentialausgleich","Leuchten & Melder","Geräte & Pauschalen","Sonstiges"];   /* wie MAT_KAT der Baustellen-App */
+const pdGrOrd=b=>PD_GR_ORD[b]||[];
 const pdKeys=(G,ord)=>[...G.keys()].sort((x,y)=>{ if(x==="") return -1; if(y==="") return 1; const w=/^(Ohne|Weitere)\b/; if(w.test(x)!==w.test(y)) return w.test(x)?1:-1;
   const i=(ord||[]).indexOf(x), j=(ord||[]).indexOf(y); if(i>=0||j>=0) return (i<0?99:i)-(j<0?99:j); return x.localeCompare(y,"de"); });
 /* Gruppen für alle drei Ansichten; zu wenige Gruppen (z. B. Wallboxen) → nach Hersteller, darin Kategorie */
@@ -168,7 +169,15 @@ function pdGruppen(L,b,grp,q){ let [f1,f2]=pdEbenen(b,grp), G=pdOrdne(L,f1);
   return {f1,f2,G,K:pdKeys(G,grp==="kat"?pdGrOrd(b):null)}; }
 const PD_ANS=[["liste","pdListe1","Liste"],["kacheln","pdKachel1","Kacheln"],["tabelle","pdTab1","Tabelle"]];
 const pdAnsKn=()=>PD_ANS.filter(x=>x[0]!=="tabelle"||pdPC());
-const pdGrBild=X=>pdBild(X.find(p=>p.gkDatei||p.knx||p.net||p.bild)||X[0],true);
+/* Vorschaubilder der Gruppen (1.68.0): von Max mit ChatGPT gezeichnet, liegen unter produkte/gruppen/ – sonst Bild des ersten Bauteils */
+const PD_GR_BILD={verteiler:{Schutz:"verteiler-schutz",Schalten:"verteiler-schalten",Steuern:"verteiler-steuern",Messen:"verteiler-messen",Signalisieren:"verteiler-signalisieren",Versorgen:"verteiler-versorgen",
+    Verdrahten:"verteiler-verdrahten",KNX:"verteiler-knx","Gebäudeautomation":"verteiler-gebäudeautomation",Kommunikation:"verteiler-kommunikation","Zubehör":"verteiler-zubehör","Weitere Geräte":"verteiler-weitere",Weitere:"verteiler-weitere"},
+  knx:{Aktoren:"knx-aktoren","Sensoren und Melder":"knx-sensoren","Bedienen und Anzeigen":"knx-bedienen","System und Schnittstellen":"knx-system"},
+  material:{"Leitungen & Kabel":"material-leitungen","Schutzgeräte":"material-schutzgeräte","Verteiler & Zubehör":"material-verteiler","Klemmen & Verbindung":"material-klemmen",Dosen:"material-dosen","Schalter & Steckdosen":"material-schalter",
+    "Daten, SAT & Telefon":"material-daten","Rohr & Kanal":"material-rohr","Befestigung & Kleinmaterial":"material-befestigung","Erdung & Potentialausgleich":"material-erdung","Leuchten & Melder":"material-leuchten","Geräte & Pauschalen":"material-geräte",Sonstiges:"verteiler-weitere",Weitere:"verteiler-weitere"},
+  alle:{Verteiler:"verteiler-schutz",KNX:"knx-aktoren",Material:"material-leitungen"}};
+const pdGrBild=(X,k,b)=>{ const f=k!=null&&fW("pd","grp")==="kat"&&(PD_GR_BILD[b]||{})[k];
+  return f?`<img class="pd-grimg" src="../produkte/gruppen/${encodeURIComponent(f)}.webp" alt="" loading="lazy">`:pdBild(X.find(p=>p.gkDatei||p.knx||p.net||p.bild)||X[0],true); };
 const pdUnter=(X,f2)=>{ const U=[...new Set(X.map(p=>f2?f2(p):p.h).filter(Boolean))]; return U.slice(0,3).join(", ")+(U.length>3?` und ${U.length-3} weitere`:""); };
 /* Liste:  Gruppen als Zeilen zum Auf- und Zuklappen.
    Kacheln: Gruppen als Ordner-Kacheln – antippen öffnet die Gruppe als eigene Seite (zurück mit dem Pfeil).
@@ -199,9 +208,9 @@ function pdListe(){ pdFdef(); if(!PD_VOLL) pdLaden();
   if(ans==="tabelle"){ const S=L.slice(0,PD_LIMIT["*"]||100), mehr=L.length-S.length;
     return chips+zahl+pdTabelle(S,b,f1,f2)+(mehr?`<div class="pd-mehr"><button type="button" class="btn-tonal" data-act="pdMehr" data-k="*">Weitere ${Math.min(100,mehr)} von ${mehr} anzeigen</button></div>`:""); }
   if(ans==="kacheln"&&!q&&K.length>1&&grp!=="keine")
-    return chips+zahl+`<div class="pd-ordner">${K.map(k=>{ const X=G.get(k); return `<button type="button" class="pd-ok" data-act="pdOrdner" data-k="${esc(k)}"><span class="pd-okb pd-bild">${pdGrBild(X)}</span><span class="pd-okt"><b>${esc(k)}</b><small>${esc(pdUnter(X,f2))}</small></span><span class="pd-okn">${X.length}</span></button>`; }).join("")}</div>`;
+    return chips+zahl+`<div class="pd-ordner">${K.map(k=>{ const X=G.get(k); return `<button type="button" class="pd-ok" data-act="pdOrdner" data-k="${esc(k)}"><span class="pd-okb pd-bild">${pdGrBild(X,k,b)}</span><span class="pd-okt"><b>${esc(k)}</b><small>${esc(pdUnter(X,f2))}</small></span><span class="pd-okn">${X.length}</span></button>`; }).join("")}</div>`;
   const gruppen=K.map(k=>{ const X=G.get(k); if(k==="") return inhalt(k,X); const auf=auto||offen.has(k);
-    return `<section class="pd-g${auf?" auf":""}"><button type="button" class="pd-gk" data-act="pdGrp" data-k="${esc(k)}" aria-expanded="${auf}"><span class="pd-gb pd-bild">${pdGrBild(X)}</span><span class="pd-gt"><b>${esc(k)}</b><small>${esc(pdUnter(X,f2))}</small></span><span class="pd-gn">${X.length}</span>${icon("chev")}</button>${auf?`<div class="pd-gi">${innen(k,X)}</div>`:""}</section>`; }).join("");
+    return `<section class="pd-g${auf?" auf":""}"><button type="button" class="pd-gk" data-act="pdGrp" data-k="${esc(k)}" aria-expanded="${auf}"><span class="pd-gb pd-bild">${pdGrBild(X,k,b)}</span><span class="pd-gt"><b>${esc(k)}</b><small>${esc(pdUnter(X,f2))}</small></span><span class="pd-gn">${X.length}</span>${icon("chev")}</button>${auf?`<div class="pd-gi">${innen(k,X)}</div>`:""}</section>`; }).join("");
   return chips+zahl+(!PD_VOLL&&b!==pdBerReihe()[0]?`<p class="meta">Noch nicht alle Bauteile geladen …</p>`:"")+gruppen; }
 /* Kopf wie Bibliothek und Aufträge: Suchfeld, rechts daneben der Ansicht-Schieber (Handy: Knopf im Suchfeld öffnet ein Menü) */
 function produkteView(){ pdFdef(); if(!PD_VOLL&&fW("pd","ber")!==pdBerReihe()[0]) pdLaden(); const an=pdAnsicht(fW("pd","ber"));
