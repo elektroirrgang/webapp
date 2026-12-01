@@ -29,7 +29,9 @@ const UML=[["Energiezaehler","Energiezähler"],["geraete","geräte"],["Schuetze"
 const de=t=>UML.reduce((s,[x,y])=>s.split(x).join(y),String(t||""));
 const EC_RK={patch:"Patchfeld",switch:"Switch",kabel:"Kabelführung",boden:"Auf Fachboden",router:"Router / Firewall",usv:"USV",pdu:"Steckdosenleiste",luefter:"Lüftereinschub",blind:"Blindblende",nas:"NAS / Rekorder",sonst:"Sonstiges",modem:"Modem"};
 const kxkMa=e=>{ const b=e&&e.bus; if(!b) return null; if(b.ma!=null&&b.ma!=="") return +b.ma; if(b.w!=null) return Math.round(b.w/30*1000*10)/10; return null; };
-const gkFakten=a=>{ const p=a.params||{}; return [p.curve&&p.amperage?`${p.curve}${p.amperage}`:p.amperage&&`${p.amperage} A`,p.poles&&`${p.poles}-polig`,p.residualCurrent&&`${p.residualCurrent} mA`,p.RCDtype&&`Typ ${p.RCDtype}`].filter(Boolean).join(" "); };
+const gkFakten=a=>{ const p=a.params||{}; return [p.curve&&p.amperage?`${p.curve}${p.amperage}`:p.amperage&&`${p.amperage} A`,p.poles&&`${p.poles}-polig`,p.residualCurrent&&`${p.residualCurrent} mA`,p.RCDtype&&`Typ ${p.RCDtype}`].filter(Boolean).join(" "); };   /* bleibt so: steckt in den Bauteil-Kennungen */
+/* Anzeige: „1-polig“ statt „1P-polig“, „1P+N“ bleibt */
+const gkFaktenSchoen=a=>{ const p=a.params||{}, pol=p.poles?(/^\d+P$/.test(p.poles)?p.poles.replace("P","")+"-polig":p.poles):""; return [p.curve&&p.amperage?`${p.curve}${p.amperage}`:p.amperage&&`${p.amperage} A`,pol,p.residualCurrent&&`${p.residualCurrent} mA`,p.RCDtype&&`Typ ${p.RCDtype}`].filter(Boolean).join(" "); };
 const te=w=>w?Math.round(w/18*2)/2:null;
 /* ---- Zusammenführen ---- */
 const M=new Map(), byKey=new Map();
@@ -48,7 +50,7 @@ GK.forEach(a=>{ if(/^Intern/.test(a.category||"")||a.isExampleAssembly) return; 
   if(da){ if(!da.gk){ da.gk=a.id; da.gkDatei=a.file; } da.ber.add("verteiler"); if(!da.te&&w) da.te=te(w); return; }
   const kat=de(String(a.category||"").split(" - ").pop()), knx=/^KNX/i.test(a.category||"");
   const id=nr?`${h}:${nr}`:`${h}:${a.model}${f?" "+f:""} (${Math.round(w||0)} mm)`;
-  const p=neu(id.replace(/\s+/g," "),{h,nr:"",name:[a.model,f].filter(Boolean).join(" "),kat,te:te(w),art:"reg",gk:a.id,gkDatei:a.file}); if(nr){ p.nr=nr; byKey.set(keyH(h)+":"+keyNr(nr),p); }
+  const p=neu(id.replace(/\s+/g," "),{h,nr:"",name:[a.model,gkFaktenSchoen(a)].filter(Boolean).join(" "),kat,te:te(w),art:"reg",gk:a.id,gkDatei:a.file}); if(nr){ p.nr=nr; byKey.set(keyH(h)+":"+keyNr(nr),p); }
   p.ber.add("verteiler"); if(knx) p.ber.add("knx"); if(!nr) p.ohneNr=true; });
 /* KNX-Geräte ohne eigenes Bild: Bild der Baureihe mit passender Breite; die Baureihen-Vorlage taucht dann nicht als eigenes Bauteil auf */
 M.forEach(p=>{ if(!p.knx||p.gk||p.art!=="reg"||!p.te) return; const s=String(p.nr).split(/[-.]/)[0], a=serie.get(keyH(p.h)+":"+keyNr(s)+":"+Math.round(p.te*18));
@@ -81,6 +83,20 @@ M.forEach(p=>{ if(KAT_NORM[p.kat]) p.kat=KAT_NORM[p.kat]; const gr={};
   if(p.ber.has("knx")) gr.k=knxGr(p.kat);
   if(p.ber.has("material")&&p.mat) gr.m=MAT_KAT[p.mat.kategorie]||"Sonstiges";
   if(Object.keys(gr).length) p.gr=gr; });
+/* ---- Eigenschaften für die Filter im Katalog (1.69.0): aus den Katalogangaben, deutsch benannt ---- */
+const FARBE={Gray:"Grau",Blue:"Blau",PE:"Grün-Gelb",Beige:"Beige",Orange:"Orange",Red:"Rot",Black:"Schwarz",Yellow:"Gelb",Green:"Grün",White:"Weiß",Brown:"Braun",Violet:"Violett"};
+M.forEach(p=>{ const a=p.gk&&GK_ID.get(p.gk); const e={};
+  if(a){ const q=a.params||{}; if(a.series&&!p.gkSerie) p.serie=a.series;
+    if(q.curve) e.char=q.curve; if(q.amperage) e.in=+q.amperage||q.amperage; if(q.poles) e.pol=q.poles; if(q.icn) e.icn=+q.icn/1000;
+    if(q.residualCurrent) e.idn=q.residualCurrent; if(q.RCDtype) e.fityp=q.RCDtype; if(q.SPDclass) e.spd=q.SPDclass; if(q.contactsType) e.kontakte=q.contactsType;
+    if(q.crossSection) e.quer=+q.crossSection||q.crossSection; if(q.terminalColor) e.farbe=FARBE[q.terminalColor]||q.terminalColor; if(q.connection) e.messung=q.connection;
+    if(q.protocol&&q.protocol!=="Keine") e.protokoll=q.protocol; if(q.mid===true) e.mid="MID"; }
+  /* ohne Katalogangaben: aus der Bezeichnung (z. B. „B16 1-polig“, „30 mA Typ A“) */
+  const n=p.name||""; let m;
+  if(!e.char&&(m=n.match(/\b([BCDK])\s?(\d{1,3})\b/))){ e.char=m[1]; if(!e.in) e.in=+m[2]; }
+  if(!e.pol&&(m=n.match(/\b(\d)\s?-?pol/i))) e.pol=m[1]+"P";
+  if(!e.idn&&(m=n.match(/\b(10|30|100|300|500)\s?mA\b/))) e.idn=m[1];
+  if(Object.keys(e).length) p.eig=e; });
 /* ---- Ausgabe ---- */
 const L=[...M.values()].filter(p=>!p.weg).map(p=>{ const o={...p,ber:[...p.ber]}; delete o.weg; Object.keys(o).forEach(k=>{ if(o[k]==null||o[k]===""||(Array.isArray(o[k])&&!o[k].length)) delete o[k]; }); return o; });
 L.sort((a,b)=>(!a.h)-(!b.h)||(a.h||"").localeCompare(b.h||"","de")||String(a.name).localeCompare(String(b.name),"de",{numeric:true}));
