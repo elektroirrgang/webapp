@@ -8,7 +8,7 @@
 <title>Vorführung · Elektro Irrgang</title>
 <link rel="icon" href="<!--ICON_FAV-->">
 <!-- Tafel-Ansicht für die Vorführung (Max 02.12.2026): gedacht für Chrome auf dem Samsung-Touch-Fernseher.
-     Links groß die App (PC-Ansicht) mit der Präsentation, rechts Handy und/oder iPad als Rahmen mit derselben App (gleiche Herkunft:
+     PC (Laptop 1280 × 800) mit der Präsentation, daneben Handy und/oder iPad als Rahmen, alle im selben Maßstab mit derselben App (gleiche Herkunft:
      dieselben Beispieldaten, dieselbe Anmeldung). Die Präsentation meldet nach jedem Schritt App und Ansicht – Handy und iPad laufen mit,
      solange „Mitlaufen“ an ist; antippen und frei bedienen geht immer. Beispieldaten und „nur Beispieldaten“ schaltet die Seite selbst ein,
      „Beenden“ entfernt sie wieder. Nichts davon wird hochgeladen. -->
@@ -36,28 +36,27 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .knopf{height:56px;padding:0 22px;border-radius:28px;background:var(--fl);font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px;white-space:nowrap}
 .knopf svg{width:24px;height:24px;fill:currentColor}.knopf.rund{width:56px;padding:0;justify-content:center}
 .knopf.haupt{background:var(--primary);color:var(--on-primary)}
-/* Bühne */
-.buehne{flex:1;min-height:0;display:flex;gap:16px;padding:16px}
-.haupt{flex:1;min-width:0;border-radius:18px;overflow:hidden;background:#fff;position:relative}
-.haupt iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
-.geraete{flex:none;display:flex;gap:16px;min-width:0}
-.geraet{display:flex;flex-direction:column;gap:10px;min-width:0;height:100%}
-.g-leiste{flex:none;display:flex;align-items:center;gap:6px}
-.g-leiste .app{width:48px;height:48px;border-radius:14px;padding:4px;background:var(--fl);display:grid;place-items:center}
+/* Bühne: PC, Handy, iPad nebeneinander, gemeinsamer Maßstab */
+.buehne{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:24px;padding:14px 16px 16px}
+.geraet{flex:none;display:flex;flex-direction:column;gap:10px;min-width:0}
+.g-leiste{flex:none;display:flex;align-items:center;gap:6px;height:48px}
+.g-leiste .app{flex:none;width:48px;height:48px;border-radius:14px;padding:4px;background:var(--fl);display:grid;place-items:center}
 .g-leiste .app img{width:36px;height:36px;border-radius:9px;display:block;opacity:.55}
 .g-leiste .app[aria-pressed="true"]{background:var(--fl2);box-shadow:inset 0 0 0 3px var(--primary)}.g-leiste .app[aria-pressed="true"] img{opacity:1}
-.g-leiste .mit{height:48px;padding:0 14px 0 10px;border-radius:24px;background:var(--fl);font-size:15px;font-weight:700;color:var(--txt2);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.g-leiste .g-n{font-size:15px;font-weight:700;color:var(--txt2);white-space:nowrap;padding:0 8px}
+.g-leiste .mit{flex:none;height:48px;padding:0 14px 0 10px;border-radius:24px;background:var(--fl);font-size:15px;font-weight:700;color:var(--txt2);display:flex;align-items:center;gap:8px;white-space:nowrap}
 .g-leiste .mit .sch{width:40px;height:24px;border-radius:12px;background:var(--fl2);position:relative;flex:none}
 .g-leiste .mit .sch::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--txt2);transition:transform .2s}
 .g-leiste .mit[aria-pressed="true"]{color:var(--txt)}.g-leiste .mit[aria-pressed="true"] .sch{background:var(--primary)}.g-leiste .mit[aria-pressed="true"] .sch::after{transform:translateX(16px);background:var(--on-primary)}
-.g-leiste .klein{width:48px;height:48px;border-radius:50%;background:var(--fl);display:grid;place-items:center}.g-leiste .klein svg{width:24px;height:24px;fill:currentColor}
-.g-flaeche{flex:1;min-height:0;position:relative}
-.g-skal{position:absolute;left:50%;top:0;transform-origin:top center}
+.g-leiste .klein{flex:none;width:48px;height:48px;border-radius:50%;background:var(--fl);display:grid;place-items:center}.g-leiste .klein svg{width:24px;height:24px;fill:currentColor}
+.g-flaeche{position:relative}
+.g-skal{position:absolute;left:0;top:0;transform-origin:top left}
 .g-koerper{background:var(--rahmen);box-shadow:0 0 0 2px #2B2B30,0 30px 80px rgba(0,0,0,.6)}
 .g-koerper iframe{display:block;border:0;background:#fff}
+.pc .g-koerper{padding:12px;border-radius:22px}.pc .g-koerper iframe{border-radius:8px}
 .handy .g-koerper{padding:14px;border-radius:58px}.handy .g-koerper iframe{border-radius:44px}
 .ipad .g-koerper{padding:22px;border-radius:44px}.ipad .g-koerper iframe{border-radius:22px}
-.g-name{position:absolute;left:0;right:0;bottom:-30px;text-align:center;font-size:14px;font-weight:700;color:var(--txt2)}
+.buehne.voll .pc .g-koerper{padding:0;border-radius:18px;overflow:hidden;box-shadow:none}.buehne.voll .pc .g-koerper iframe{border-radius:0}
 /* Kapitel-Auswahl: große Kacheln */
 .blatt{position:fixed;inset:0;z-index:20;background:rgba(5,5,6,.72);display:none;align-items:center;justify-content:center;padding:32px}
 .blatt.an{display:flex}
@@ -91,9 +90,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
   <button class="knopf rund" id="vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></button>
   <button class="knopf" id="ende"><svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>Beenden</button>
 </div>
-<div class="buehne" id="buehne">
-  <div class="haupt" id="hauptBox"><iframe id="haupt" title="App" allow="fullscreen; clipboard-write"></iframe></div>
-  <div class="geraete" id="geraete"></div>
+<div class="buehne" id="buehne"></div>
 </div>
 <div class="blatt" id="blatt" role="dialog" aria-label="Kapitel">
   <div class="blatt-in">
@@ -109,72 +106,73 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
   "use strict";
   var APPS={uebersicht:{n:"Übersicht",ic:"<!--ICON_START-->"},baustelle:{n:"Baustelle",ic:"<!--ICON_BAU-->"},evse:{n:"EVSE",ic:"<!--ICON_EVSE-->"},echeck:{n:"Gebäudetechnik",ic:"<!--ICON_ECHECK-->"}};
   var FOLGE=["uebersicht","baustelle","evse","echeck"];
-  var GER={handy:{n:"Handy",w:390,h:844,app:"baustelle",mit:true},ipad:{n:"iPad",w:820,h:1180,app:"echeck",mit:true}};
+  /* PC = Laptop mit fester Auflösung (1280 × 800), Handy hochkant, iPad meist quer – alle mit demselben Maßstab, damit die Größen stimmen.
+     Fenstername vf-pc / vf-geraet: die App spielt dann PC (Maus) bzw. Handy/iPad (Finger), egal ob die Tafel Maus oder Touch hat (vf-medien.js). */
+  var GER={pc:{n:"PC",w:1280,h:800,pad:12,app:"uebersicht",name:"vf-pc"},handy:{n:"Handy",w:390,h:844,pad:14,app:"baustelle",mit:true,name:"vf-geraet"},ipad:{n:"iPad",w:820,h:1180,pad:22,app:"echeck",mit:true,quer:true,name:"vf-geraet"}};
   var $=function(id){ return document.getElementById(id); };
   var ls=function(k,v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){ return null; } };
   var hinweisT=0; function hinweis(t){ var h=$("hinweis"); h.textContent=t; h.classList.add("an"); clearTimeout(hinweisT); hinweisT=setTimeout(function(){ h.classList.remove("an"); },2600); }
 
   /* Beispieldaten an, echte Daten aus – gilt für alle Apps dieses Browsers; die Präsentation schaltet sie damit nicht selbst wieder aus */
   ls("irrgang_demo","1"); ls("irrgang_nur_demo","1"); ls("irrgang_demo_tour",null);
-  var ANS=ls("irrgang_vf_ansicht")||"h";
-  var gem={}; try{ gem=JSON.parse(ls("irrgang_vf_geraete")||"{}")||{}; }catch(e){}
-  Object.keys(GER).forEach(function(k){ if(gem[k]){ if(APPS[gem[k].app]) GER[k].app=gem[k].app; if(typeof gem[k].mit==="boolean") GER[k].mit=gem[k].mit; if(gem[k].quer) GER[k].quer=true; } });
-  function merken(){ var o={}; Object.keys(GER).forEach(function(k){ o[k]={app:GER[k].app,mit:GER[k].mit,quer:!!GER[k].quer}; }); ls("irrgang_vf_geraete",JSON.stringify(o)); }
+  var ANS=ls("irrgang_vf_ansicht")||"i";
+  var gem={}; try{ gem=JSON.parse(ls("irrgang_vf_geraete2")||"{}")||{}; }catch(e){}
+  Object.keys(GER).forEach(function(k){ var g=gem[k]; if(!g) return; if(APPS[g.app]&&k!=="pc") GER[k].app=g.app; if(typeof g.mit==="boolean") GER[k].mit=g.mit; if(typeof g.quer==="boolean"&&k==="ipad") GER[k].quer=g.quer; });
+  function merken(){ var o={}; Object.keys(GER).forEach(function(k){ o[k]={app:GER[k].app,mit:GER[k].mit,quer:!!GER[k].quer}; }); ls("irrgang_vf_geraete2",JSON.stringify(o)); }
 
-  /* ---- Geräte (Handy, iPad) ---- */
   var ICS={neu:"M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z",
     dreh:"M16.48 2.52c3.27 1.55 5.61 4.72 5.97 8.48h1.5C23.44 4.84 18.29 0 12 0l-.66.03 3.81 3.81 1.33-1.32zm-6.25-.77a1.49 1.49 0 0 0-2.12 0L1.75 8.11a1.49 1.49 0 0 0 0 2.12l12.02 12.02c.59.59 1.54.59 2.12 0l6.36-6.36c.59-.59.59-1.54 0-2.12L10.23 1.75zm4.6 19.44L2.81 9.17l6.36-6.36 12.02 12.02-6.36 6.36zm-7.31.29C4.25 19.94 1.91 16.76 1.55 13H.05C.56 19.16 5.71 24 12 24l.66-.03-3.81-3.81-1.33 1.32z"};
   var svg=function(p){ return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg>'; };
-  function geraetBauen(k){ var G=GER[k], el=document.createElement("div"); el.className="geraet "+k; el.id="g-"+k;
-    el.innerHTML='<div class="g-leiste">'+FOLGE.map(function(a){ return '<button class="app" data-g="'+k+'" data-app="'+a+'" aria-label="'+APPS[a].n+'" aria-pressed="'+(G.app===a)+'"><img src="'+APPS[a].ic+'" alt=""></button>'; }).join("")
-      +'<span style="flex:1"></span><button class="mit" data-g="'+k+'" data-mit="1" aria-pressed="'+G.mit+'"><span class="sch"></span>Mitlaufen</button>'
-      +(k==="ipad"?'<button class="klein" data-g="'+k+'" data-dreh="1" aria-label="Drehen">'+svg(ICS.dreh)+'</button>':"")
+  function bauen(k){ var G=GER[k], el=document.createElement("div"); el.className="geraet "+k; el.id="g-"+k;
+    el.innerHTML='<div class="g-leiste">'+FOLGE.map(function(a){ return '<button class="app" data-g="'+k+'" data-app="'+a+'" aria-label="'+G.n+': '+APPS[a].n+'" aria-pressed="'+(G.app===a)+'"><img src="'+APPS[a].ic+'" alt=""></button>'; }).join("")
+      +'<span style="flex:1"></span>'+(k==="pc"?'<span class="g-n">PC · '+G.w+' × '+G.h+'</span>':'<button class="mit" data-g="'+k+'" data-mit="1" aria-pressed="'+G.mit+'"><span class="sch"></span>Mitlaufen</button>')
+      +(k==="ipad"?'<button class="klein" data-g="'+k+'" data-dreh="1" aria-label="iPad drehen">'+svg(ICS.dreh)+'</button>':"")
       +'<button class="klein" data-g="'+k+'" data-neu="1" aria-label="Neu laden">'+svg(ICS.neu)+'</button></div>'
-      +'<div class="g-flaeche"><div class="g-skal"><div class="g-koerper"><iframe name="vf-geraet" title="'+G.n+'" allow="clipboard-write"></iframe></div><div class="g-name">'+G.n+'</div></div></div>';
-    G.el=el; G.fr=el.querySelector("iframe"); G.fr.addEventListener("load",function(){ geladen(k); }); return el; }
+      +'<div class="g-flaeche"><div class="g-skal"><div class="g-koerper"><iframe name="'+G.name+'" title="'+G.n+'" allow="fullscreen; clipboard-write"></iframe></div></div></div>';
+    G.el=el; G.fr=el.querySelector("iframe"); G.fr.addEventListener("load",function(){ geladen(k); }); $("buehne").appendChild(el); }
   function masse(k){ var G=GER[k]; return G.quer?{w:G.h,h:G.w}:{w:G.w,h:G.h}; }
-  function laden(k,app){ var G=GER[k]; G.app=app; G.bereit=false; G.fr.src="../"+app+"/?vf=geraet"; G.el.querySelectorAll(".app").forEach(function(b){ b.setAttribute("aria-pressed",String(b.dataset.app===app)); }); merken(); }
-  function geladen(k){ var G=GER[k]; G.bereit=false; clearTimeout(G.t); G.t=setTimeout(function(){ G.bereit=true; if(G.warte){ var n=G.warte; G.warte=null; gehe(k,n); } },1600); }
-  function gehe(k,nv){ var G=GER[k], w=G.fr.contentWindow; if(!G.bereit||!w||!w.VF){ G.warte=nv; return; }
-    try{ w.VF.gehe(JSON.parse(JSON.stringify(nv))); }catch(e){} }
-  function skalieren(){ Object.keys(GER).forEach(function(k){ var G=GER[k]; if(!G.el||!G.el.isConnected) return; var m=masse(k), pad=k==="handy"?28:44, f=G.el.querySelector(".g-flaeche"), s=G.el.querySelector(".g-skal");
-    G.fr.style.width=m.w+"px"; G.fr.style.height=m.h+"px";
-    var aw=f.clientWidth, ah=f.clientHeight-34, sc=Math.max(.2,Math.min(aw/(m.w+pad),ah/(m.h+pad),2));
-    s.style.transform="translateX(-50%) scale("+sc+")"; }); }
-  /* Breite der Geräte-Spalte: so breit, wie die Geräte bei voller Höhe brauchen */
-  function aufteilen(){ var B=$("buehne"), gs=$("geraete"), H=B.clientHeight-32-58, zeig=ANS==="a"?[]:ANS==="h"?["handy"]:ANS==="i"?["ipad"]:["handy","ipad"];
-    $("hauptBox").style.display=ANS==="hi"?"none":"";
-    Object.keys(GER).forEach(function(k){ var G=GER[k]; if(!G.el) gs.appendChild(geraetBauen(k)); G.el.style.display=zeig.indexOf(k)<0?"none":"";
-      if(zeig.indexOf(k)>=0&&!G.fr.getAttribute("src")) laden(k,G.app); });
-    if(ANS==="hi"){ gs.style.flex="1"; gs.style.justifyContent="center"; Object.keys(GER).forEach(function(k){ GER[k].el.style.width=""; GER[k].el.style.flex="1"; }); }
-    else { gs.style.flex="none"; gs.style.justifyContent=""; zeig.forEach(function(k){ var m=masse(k), pad=k==="handy"?28:44, sc=Math.min(H/(m.h+pad),1.6), w=Math.max(Math.ceil((m.w+pad)*sc),k==="handy"?330:420); GER[k].el.style.flex="none"; GER[k].el.style.width=w+"px"; }); }
-    document.querySelectorAll("#ansicht button").forEach(function(b){ b.setAttribute("aria-pressed",String(b.dataset.a===ANS)); });
-    requestAnimationFrame(skalieren); }
+  function laden(k,app){ var G=GER[k]; G.app=app; G.bereit=false; G.fr.src="../"+app+"/?vf="+(k==="pc"?"pc":"geraet"); G.el.querySelectorAll(".app").forEach(function(b){ b.setAttribute("aria-pressed",String(b.dataset.app===app)); }); merken(); }
+  function geladen(k){ var G=GER[k]; G.bereit=false; clearTimeout(G.t);
+    if(k==="pc") setTimeout(function(){ try{ var w=G.fr.contentWindow; if(w.VF){ KAP=w.VF.kapitel(); kapListe(); } }catch(e){} },400);
+    G.t=setTimeout(function(){ G.bereit=true; if(G.warte){ var n=G.warte; G.warte=null; gehe(k,n); } },1600); }
+  function gehe(k,nv){ var G=GER[k], w=G.fr.contentWindow; if(!G.bereit||!w||!w.VF){ G.warte=nv; return; } try{ w.VF.gehe(JSON.parse(JSON.stringify(nv))); }catch(e){} }
+
+  /* Aufteilung: alle sichtbaren Geräte nebeneinander, gemeinsamer Maßstab – so groß, wie Breite und Höhe es zulassen. „Nur App“: PC füllt alles. */
+  var LEISTE=58;
+  function aufteilen(){ var B=$("buehne"), zeig=ANS==="a"?["pc"]:ANS==="h"?["pc","handy"]:ANS==="i"?["pc","ipad"]:["handy","ipad"], voll=ANS==="a";
+    Object.keys(GER).forEach(function(k){ var G=GER[k]; if(!G.el) bauen(k); var an=zeig.indexOf(k)>=0; G.el.style.display=an?"":"none"; if(an&&!G.fr.getAttribute("src")) laden(k,G.app); });
+    B.classList.toggle("voll",voll);
+    var W=B.clientWidth-32, H=B.clientHeight-14-16-LEISTE, gap=24;
+    if(voll){ var G=GER.pc; G.fr.style.width=W+"px"; G.fr.style.height=H+"px"; G.el.style.width=W+"px"; G.el.querySelector(".g-flaeche").style.height=H+"px"; G.el.querySelector(".g-skal").style.transform="none"; }
+    else { var aw=0, ah=0; zeig.forEach(function(k){ var m=masse(k), p=GER[k].pad*2; aw+=m.w+p; ah=Math.max(ah,m.h+p); });
+      var s=Math.min(H/ah,(W-gap*(zeig.length-1))/aw,1.6);
+      zeig.forEach(function(k){ var G=GER[k], m=masse(k), p=G.pad*2; G.fr.style.width=m.w+"px"; G.fr.style.height=m.h+"px";
+        G.el.style.width=Math.floor((m.w+p)*s)+"px"; G.el.querySelector(".g-flaeche").style.height=Math.floor((m.h+p)*s)+"px"; G.el.querySelector(".g-skal").style.transform="scale("+s+")"; }); }
+    document.querySelectorAll("#ansicht button").forEach(function(b){ b.setAttribute("aria-pressed",String(b.dataset.a===ANS)); }); }
   addEventListener("resize",aufteilen);
 
-  /* ---- Haupt-App und Präsentation ---- */
+  /* ---- Präsentation (läuft in der PC-App) ---- */
   var KAP=[], AKT=null;
-  function hw(){ return $("haupt").contentWindow; }
-  $("haupt").src="../uebersicht/?vf=haupt";
-  $("haupt").addEventListener("load",function(){ setTimeout(function(){ try{ var w=hw(); if(w.VF){ KAP=w.VF.kapitel(); kapListe(); } }catch(e){} },400); });
+  function hw(){ return GER.pc.fr&&GER.pc.fr.contentWindow; }
   function kapListe(){ $("kapListe").innerHTML=FOLGE.map(function(a){ var K=KAP.filter(function(x){ return x.app===a; }); if(!K.length) return "";
       return '<div class="gruppe"><b><img src="'+APPS[a].ic+'" alt="">'+APPS[a].n+'</b><div class="kacheln">'+K.map(function(x){ return '<button class="kachel'+(x.k===AKT?" an":"")+'" data-kap="'+x.k+'"><i>'+(KAP.indexOf(x)+1)+'</i><div><b>'+x.t+'</b><span>'+x.s+'</span></div></button>'; }).join("")+'</div></div>'; }).join(""); }
   function kapAnzeigen(k){ AKT=k; var x=KAP.filter(function(y){ return y.k===k; })[0]; $("kapNr").textContent=x?String(KAP.indexOf(x)+1):"–"; $("kapT").textContent=x?x.t:"Kapitel wählen"; }
   function blatt(an){ if(an) kapListe(); $("blatt").classList.toggle("an",an); }
-  function kapStarten(k){ blatt(false); var w=hw(); if(w&&w.VF){ w.VF.starte(k); kapAnzeigen(k); } else hinweis("Die App lädt noch – gleich noch einmal tippen"); }
+  function kapStarten(k){ blatt(false); if(ANS==="hi"){ ANS="i"; aufteilen(); } var w=hw(); if(w&&w.VF){ w.VF.starte(k); kapAnzeigen(k); } else hinweis("Die App lädt noch – gleich noch einmal tippen"); }
   /* Meldungen der Präsentation: Kapitel oben anzeigen, Handy und iPad mitnehmen */
-  addEventListener("message",function(e){ if(e.origin!==location.origin||!e.data||!e.data.irrTour) return; var m=e.data.irrTour;
+  addEventListener("message",function(e){ if(e.origin!==location.origin||!e.data||!e.data.irrTour||e.source!==hw()) return; var m=e.data.irrTour;
     if(m.ende){ kapAnzeigen(null); return; }
     if(m.kap) kapAnzeigen(m.kap);
-    Object.keys(GER).forEach(function(k){ var G=GER[k]; if(!G.mit||!G.el||G.el.style.display==="none"||!m.nav) return;
+    if(m.app&&m.app!==GER.pc.app){ GER.pc.app=m.app; GER.pc.el.querySelectorAll(".app").forEach(function(b){ b.setAttribute("aria-pressed",String(b.dataset.app===m.app)); }); }
+    ["handy","ipad"].forEach(function(k){ var G=GER[k]; if(!G.mit||!G.el||G.el.style.display==="none"||!m.nav) return;
       if(G.app!==m.app){ laden(k,m.app); G.warte=m.nav; } else gehe(k,m.nav); }); });
 
   /* ---- Bedienung ---- */
   document.addEventListener("click",function(e){ var b=e.target.closest("button"); if(!b) return;
-    if(b.dataset.app){ var k=b.dataset.g; laden(k,b.dataset.app); return; }
+    if(b.dataset.app){ laden(b.dataset.g,b.dataset.app); return; }
     if(b.dataset.mit){ var G=GER[b.dataset.g]; G.mit=!G.mit; b.setAttribute("aria-pressed",String(G.mit)); merken(); hinweis(G.mit?G.n+" läuft mit der Präsentation mit":G.n+" bleibt, wo es ist"); return; }
-    if(b.dataset.neu){ var G2=GER[b.dataset.g]; laden(b.dataset.g,G2.app); return; }
-    if(b.dataset.dreh){ var G3=GER[b.dataset.g]; G3.quer=!G3.quer; merken(); aufteilen(); return; }
+    if(b.dataset.neu){ laden(b.dataset.g,GER[b.dataset.g].app); return; }
+    if(b.dataset.dreh){ var G3=GER[b.dataset.g]; G3.quer=!G3.quer; merken(); aufteilen(); hinweis(G3.quer?"iPad quer":"iPad hochkant"); return; }
     if(b.dataset.a){ ANS=b.dataset.a; ls("irrgang_vf_ansicht",ANS); aufteilen(); return; }
     if(b.dataset.kap){ kapStarten(b.dataset.kap); return; }
     if(b.id==="kapAkt"){ blatt(true); return; }

@@ -158,6 +158,7 @@ def baue(quelle, ziel, icon):
     html = html.replace("/*ZEICHNEN*/", (root / "src/zeichnen.js").read_text(encoding="utf-8"))
     html = html.replace("/*AUFNAHME*/", (root / "src/aufnahme.js").read_text(encoding="utf-8") + "\n" + (root / "src/abnahme.js").read_text(encoding="utf-8") + "\n" + (root / "src/schreiben.js").read_text(encoding="utf-8") + "\n" + (root / "src/texte.js").read_text(encoding="utf-8"))
     html = html.replace('href="manifest.webmanifest"', f'href="manifest.webmanifest?v={n}"')
+    html = html.replace("<!--VF_MEDIEN-->", "<script>" + (root / "src/vf-medien.js").read_text(encoding="utf-8") + "</script>")  # Tafel-Ansicht: Gerät je Rahmen
     html = html.replace("<!--ICON_FAV-->", "data:image/png;base64," + b64(icon.split("/")[0] + "/icon-rund-64.png"))  # abgerundet für den Browser-Tab
     html = html.replace("<!--ICON-->", "data:image/png;base64," + b64(icon))
     html = html.replace("<!--ICON_START-->", "data:image/png;base64," + b64("uebersicht/icon-180.png"))
