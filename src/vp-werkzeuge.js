@@ -199,7 +199,7 @@ function vpnEdWeg(speichern){ const ed=VPN_ED; if(!ed) return; VPN_ED=null; cons
   if(speichern){ if(ed.id){ if(!t) vpnLoeschen([ed.id]); else { vpnSetz(ed.id,x=>{ x.text=t; }); render(); } }
     else if(t){ const r=vpnNeu({typ:"text",x:ed.p[0],y:ed.p[1],text:t,gr:(VPN_GROESSE[1])[2],farbe:VP.stil.farbe,fett:true}); if(r){ VP.nsel=new Set([r.id]); } render(); } } }
 function vpnTextEdit(id,p){ vpnEdWeg(true); const svg=vpnSvgEl(), b=document.getElementById("vpB"); if(!svg||!b) return; const alt=id&&vpnGet(id);
-  const gr=alt?+alt.gr||3.5:VPN_GROESSE[1][2], x=alt?alt.x:p[0], y=alt?alt.y:p[1], m=svg.getScreenCTM(), br=b.getBoundingClientRect(); if(!m) return;
+  const gr=alt?+alt.gr||3.5:VPN_GROESSE[1][2], x=alt?alt.x:p[0], y=alt?alt.y:p[1], m=(typeof vpCTM==="function"?vpCTM(svg):svg.getScreenCTM()), br=b.getBoundingClientRect(); if(!m) return;
   const pt=new DOMPoint(x,y-gr*.95).matrixTransform(m), px=gr*m.a;
   const el=document.createElement("textarea"); el.className="vpn-ed"; el.value=alt?alt.text||"":""; el.rows=Math.max(1,(el.value.match(/\n/g)||[]).length+1);
   Object.assign(el.style,{left:(pt.x-br.left-4)+"px",top:(pt.y-br.top-3)+"px",fontSize:Math.max(11,px)+"px",lineHeight:"1.28",color:vpnFarbe(alt?alt.farbe:VP.stil.farbe),fontWeight:alt&&alt.fett===false?"400":"700",minWidth:Math.max(140,px*8)+"px"});
