@@ -262,11 +262,16 @@ const VPG=(()=>{
     if(hatN) s+=nPol?L(xn,tapN,xn,YLS,.37,nVoll)+dot(xn,tapN,"N")+kontakt(xn,YLS,"fiN",18,PC.N||K)+pinO(xn,YLS,String(1+2*n))+pinU(xn,YLS+18,String(2+2*n))+LP(xn,YLS+18,xn,YKL-.8,"N"):L(xn,tapN,xn,YLS+18,.37,nVoll)+LP(xn,YLS+18,xn,YKL-.8,"N")+dot(xn,tapN,"N"); if(hatPE) s+=LP(xp,YPE,xp,YKL-.8,"PE")+dot(xp,YPE,"PE");
     /* Zusatzadern (z. B. DALI DA+/DA−) rechts neben PE: eigene Farbe im Verteiler, auf Wunsch über Hilfskontakte am Schutzgerät mit getrennt */
     const Z=k.zus||[], xz0=(hatPE?xp:hatN?xn:xc+(n-1)*5)+5;
-    Z.forEach((z,j)=>{ const x=xz0+j*5, c=F?vpAderHex(z.i||z.a):K;
-      s+=`<path d="M${x-.9} ${YLS-5} L${x+.9} ${YLS-5} L${x} ${YLS-2.8} Z" fill="${c}"/>`+T(x+.7,YPE-4,z.z||z.f,{s:1.8,r:-90,f:GR});
-      if(k.zusHk){ s+=L(x,YLS-2.8,x,YLS,.35,c)+kontakt(x,YLS,"",18,c)+L(x,YLS+18,x,YKL-.8,.35,c); }
-      else s+=L(x,YLS-2.8,x,YKL-.8,.35,c); });
-    if(k.zusHk&&Z.length) s=wirk(nPol?xn:xc+(n-1)*5,xz0+(Z.length-1)*5,YLS,18)+s;
+    /* DALI & Co. wie Merten-Plan (02.12.2026): Adern mit Ziel (z. B. „-D1 DA+“) werden auf dem Blatt gesammelt und gemeinsam nach oben, quer und
+       rechts mit Pfeil + Ziel herausgeführt (hslpBlatt → zusFuehrung). Ohne Ziel bleibt der kurze Anschluss mit Dreieck. Linie 0,25 mm wie Merten. */
+    Z.forEach((z,j)=>{ const x=xz0+j*5, c=F?vpAderHex(z.i||z.a):K, ziel=String(z.z||"").trim();
+      if(ziel) ZUS.push({x,z:ziel,c,y:k.zusHk?YLS:YLS-2.8});
+      else s+=`<path d="M${x-.9} ${YLS-5} L${x+.9} ${YLS-5} L${x} ${YLS-2.8} Z" fill="${c}"/>`+T(x+.7,YPE-4,z.f,{s:1.8,r:-90,f:GR});
+      if(k.zusHk){ s+=(ziel?"":L(x,YLS-2.8,x,YLS,.25,c))+kontakt(x,YLS,"",18,c)+L(x,YLS+18,x,YKL-.8,.25,c); }
+      else s+=L(x,YLS-2.8,x,YKL-.8,.25,c); });
+    if(Z.length===2&&Z.every(z=>/^DA/.test(z.f))) s+=T(xz0+2.5,YPE-4.5,"+/-",{s:2.9,a:"middle"});   /* wie Merten: „+/-“ über den DALI-Klemmen */
+    /* Hilfskontakte: eigene Wirklinie 1,5 mm tiefer, lange Striche wie Merten (sichtbar 2,1 mm / 0,85 mm) */
+    if(k.zusHk&&Z.length) s=wirk(nPol?xn:xc+(n-1)*5,xz0+(Z.length-1)*5,YLS,18,false,'stroke-dasharray="1.73 1.22"',(k.rcbo?WDY_FILS:1)+1.5)+s;
     const KL=[...ph.map((p,i)=>[xc+i*5,String(k.kl[i]??""),dL,p]),hatN&&[xn,String(k.klN||"N"),dN,"N"],hatPE&&[xp,String(k.klPE||"PE"),dPE,"PE"],...Z.map((z,j)=>[xz0+j*5,String((k.klZ||[])[j]||z.f),false,"Z"])].filter(Boolean);
     KL.forEach(([x,t,d,p])=>{ s+=d?LP(x,YKL-.8,x,YKL+.6,p)+`<path d="M${x-.85} ${YKL+.4} L${x+.85} ${YKL+.4} L${x} ${YKL+2} Z" fill="${K}"/>`:klemme(x,YKL,p)+T(x-.55,YKL-1.5,t,{s:2.6,r:-90}); });
     /* Merten: Außenleiter und Zusatzadern laufen das letzte Stück vor der Klemme schwarz, N und PE bleiben farbig; am PE-Abgang das Schutzleiterzeichen */
@@ -280,7 +285,10 @@ const VPG=(()=>{
       const xm=xc+(n+1)*2.5, x0=xc-6, wz=wEnde-xc+12, z=(f,y,h,x=x0,w=wz)=>`<rect data-vpk="${X(k.id)}" data-vpz="${f}" x="${x}" y="${y}" width="${w}" height="${h}" fill="#000" fill-opacity="0" style="cursor:text"/>`;
       s+=z("w",YT,5)+z("kab",YT+5,10)+z("laenge",YT+20,5)+z("abg",YT+25,5)+z("sym",YT+35,8)+z("bez",YT+43,250-YT-43,x0,xm+1.1-x0)+z("t2",YT+43,250-YT-43,xm+1.1,x0+wz-(xm+1.1)); }
     return s; }
-  const breite=k=>EIN?26:(k.p3?52:40)+((k.zus&&!k.intern?k.zus.length:0)*5);   /* 02.12.2026: breiter, damit die größere Schrift Platz hat (vorher 30/40, einpolig 20) */
+  /* Breite je Abgang (Max 02.12.2026: „luftiger, intelligent entscheiden“): einfacher LS 40 mm wie hagerCAD-Rescue (Abstand F1.2→F1.3),
+     3-polig 52 mm; Abgänge mit Zusatzadern (DALI über Hilfskontakte) 80 mm wie im Merten-Plan (F76→F77) – die herausgeführten Adern brauchen Luft.
+     Ergebnis: einfache LS etwa 7 je Blatt, FI/LS mit DALI 3–4 je Blatt. */
+  const breite=k=>EIN?26:(k.p3?52:40)+(k.zus&&k.zus.length&&!k.intern?30+k.zus.length*5:0);   /* 02.12.2026: breiter, damit die größere Schrift Platz hat (vorher 30/40, einpolig 20) */
   /* Gruppen auf Blätter verteilen: RCD-Block 56 mm, Kreise 30 mm (1-polig) bzw. 40 mm (3-polig), rechts bis x = 398 */
   function packen(G,x1){ const B=[]; let cur=null, x=0; const neu=()=>{ cur={teile:[]}; B.push(cur); x=B.length===1?(x1||84):44; };   /* Blatt 1: links Platz für die Einspeisung (mit Hauptschalter mehr) */
     G.forEach(g=>{ if(!g.kreise.length) return; const vorne=g.rcd?(EIN?34:62):14, erst=breite(g.kreise[0]), ganz=vorne+g.kreise.reduce((a,k)=>a+breite(k),0)-18;
@@ -390,7 +398,20 @@ const VPG=(()=>{
     const kb=vpKabel(E.leitung||"");
     s+=tabWert(Q?59.5:60.5,{w:"",typ:kb?kb.typ:"",qs:kb?`${kb.n}×${kb.qs}`:"",len:E.m?`${String(E.m).replace(".",",")} m`:"",nr:"",t1:"Einspeisung",t2:E.q==="vt"?(E.vonName||""):((VP_ESPQ.find(x=>x[0]===E.q)||[])[1]||"")});
     return s; }
-  function hslpBlatt(nr,key,b,o,links,rechts){ if(EIN) return hslpBlattEin(nr,key,b,o,links,rechts); let s=schienen(34,392,{links,rechts,idL:`cu:${nr}:`,idR:`cu:${nr+1}:`,xL:!links&&o.M&&espQ(o.M)?EQ_XL:0,ende:rechts?null:hslpEnden(b),einsp:!links&&D.einsp?`Einspeisung: ${D.einsp}`:""})+tabelle()+(!links&&o.M?einspeisung(o.M):""), unter=[];
+  /* Zusatzadern mit Ziel (DALI) auf einem Blatt gemeinsam führen – nachgebaut nach Merten-Plan UV1.5:
+     je Ziel eine Ebene: von jedem Anschluss senkrecht hoch auf die Sammelhöhe, waagerecht nach rechts, an der rechten Seite hinunter
+     und am Blattrand mit Pfeil (zeigt nach links), Ordnungsziffer, „x“ und Ziel („D1, DA+“) hinaus. Ebenen 5 mm (über RCD-Schienen 2,5 mm) auseinander. */
+  let ZUS=[];
+  function zusFuehrung(nr,mitRcd){ if(!ZUS.length) return ""; const ziele=[...new Set(ZUS.map(z=>z.z))]; let s="";
+    ziele.forEach((z,k)=>{ const A=ZUS.filter(q=>q.z===z), c=A[0].c, yt=mitRcd?YS.N+2.6+k*2.4:YB.N+8+k*5, xr=380-k*4.8, yb=YPE-22+k*4.7, xa=389;
+      const xs=A.map(q=>q.x), x0=Math.min(...xs);
+      A.forEach(q=>s+=L(q.x,yt,q.x,q.y,.25,c));                                     /* jeder Anschluss hoch auf die Ebene */
+      s+=`<path d="M${x0} ${yt} L${xr} ${yt} L${xr} ${yb} L405 ${yb}" fill="none" stroke="${c}" stroke-width=".25" stroke-linejoin="round"/>`;
+      const n=ord(`zus:${nr}:${z}`), [dev,...sig]=BMK(z).split(/\s+/);
+      s+=`<path d="M${xa} ${yb-1.1} L${xa-2.6} ${yb} L${xa} ${yb+1.1} Z" fill="${K}"/>`+(n?T(xa+.6,yb-.6,String(n),{s:2.2}):"")
+        +T(xa+7,yb-.6,"x",{s:2.2})+T(404.5,yb-.6,[dev,sig.join(" ")].filter(Boolean).join(", "),{s:2.2,a:"end"}); });
+    ZUS=[]; return s; }
+  function hslpBlatt(nr,key,b,o,links,rechts){ if(EIN) return hslpBlattEin(nr,key,b,o,links,rechts); ZUS=[]; let s=schienen(34,392,{links,rechts,idL:`cu:${nr}:`,idR:`cu:${nr+1}:`,xL:!links&&o.M&&espQ(o.M)?EQ_XL:0,ende:rechts?null:hslpEnden(b),einsp:!links&&D.einsp?`Einspeisung: ${D.einsp}`:""})+tabelle()+(!links&&o.M?einspeisung(o.M):""), unter=[];
     b.teile.forEach(t=>{ const g=t.g;
       if(g.rcd){ const P=g.zwei?["L1","N"]:["L1","L2","L3","N"], last=t.kreise[t.kreise.length-1], xl=last.xc+(last.k.p3?15:5);
         if(!t.fort){ s+=rcdK(g.rcd,t.xr); POS[g.rcd.kz]=rf(nr,t.xr,59); unter.push(`RCD ${g.rcd.kz}`); }
@@ -401,6 +422,7 @@ const VPG=(()=>{
         if(fortGeht) P.forEach(p=>s+=pfeilR(392,YS[p],`${nr+1}-B,1`,p,`rcd:${g.rcd.kz}:${nr+1}:${p}`));   /* Max 02.12.2026: wie hagerCAD bis an den Blattrand – Blätter nebeneinander gelegt laufen die Schienen durch */
         t.kreise.forEach(({k,xc})=>s+=kreis(k,xc,nr,YS,o)); }
       else { t.kreise.forEach(({k,xc})=>s+=kreis(k,xc,nr,YB,o)); if(!unter.includes("ohne RCD")) unter.push(g.titel||"ohne RCD"); } });
+    s+=zusFuehrung(nr,b.teile.some(t=>t.g.rcd));
     b.unter=unter.join(" · "); return rahmen(nr,key,"Hauptstromlaufplan",b.unter,s+(o.notiz?o.notiz(key):"")); }
 
   /* ===== Verdrahtung (29.11.2026): aus Abgängen und Schaltungen werden Potenziale, Klemmen, Querbrücker, Kabel und Drähte =====
