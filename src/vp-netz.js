@@ -15,7 +15,7 @@ function vpEspFinde(g,vId){ const v=g&&g.verteiler.find(x=>x.id===vId); if(!v) r
   if(auto){ const L=typeof vtL==="function"?vtL(g.id,vonV.id):null, e=L&&(L.eintraege||[]).find(x=>x.id===s.id); auto.abgKz=e?vpKz(e.kz):""; auto.schutz=s.schutz||""; }
   const q=e0.q||(auto?"vt":"");
   const E={q,von:e0.von||(auto&&q==="vt"?auto.von:""),netz:e0.netz||"",in:e0.in||(auto&&q==="vt"?auto.in:""),vor:e0.vor||(auto&&q==="vt"&&auto.abgKz?`${auto.abgKz} ${auto.schutz}`.trim():""),
-    leitung:e0.leitung||(auto&&q==="vt"?auto.leitung:""),m:e0.m||(auto&&q==="vt"?auto.m:""),ik3:e0.ik3||"",ik1:e0.ik1||"",auto:!!auto&&q==="vt"&&(!e0.von||e0.von===auto.von)};
+    leitung:e0.leitung||(auto&&q==="vt"?auto.leitung:""),m:e0.m||(auto&&q==="vt"?auto.m:""),ik3:e0.ik3||"",ik1:e0.ik1||"",w:e0.w||"",abg:e0.abg||"",vonTxt:e0.vonTxt||"",auto:!!auto&&q==="vt"&&(!e0.von||e0.von===auto.von)};
   E.vonName=E.von?((g.verteiler.find(x=>x.id===E.von)||{}).name||"Verteiler"):""; return E; }
 function vpEspText(E){ if(!E||!E.q) return ""; const qn=(VP_ESPQ.find(x=>x[0]===E.q)||[])[1]||"";
   const von=E.q==="vt"?`von ${E.vonName||"Verteiler"}${E.vor?`, ${E.vor}`:""}`:qn+(E.vor?`, Vorsicherung ${E.vor}`:"");
