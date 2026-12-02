@@ -48,7 +48,7 @@ const VPG=(()=>{
     if(D.angebot) s+=T(XP+2,y+4.8,"Projekt:",{s:2.8})+T(XP+20,y+4.8,String(D.kunde||"").length>28?String(D.kunde).slice(0,27)+"…":D.kunde,{s:3.4,w:700})+L(XP,y+6.5,XLG,y+6.5,.2)+T(XP+2,y+11.4,"Angebot:",{s:2.8})+T(XP+20,y+11.4,D.angebot,{s:3})+L(XP,y+13,XLG,y+13,.2);
     else s+=T(XP+2,y+4.8,"Projekt",{s:2.6,f:GR})+T(XP+2,y+10.9,String(D.kunde||"").length>32?String(D.kunde).slice(0,31)+"…":D.kunde,{s:4,w:700})+L(XP,y+13,XLG,y+13,.2);   /* ohne Angebot: Projektname groß über beide Zeilen */
     s+=T((XP+XLG)/2,y+21.6,titel,{s:5.4,a:"middle",w:700})+T((XP+XLG)/2,y+27.6,String(unter||"").length>38?String(unter).slice(0,37)+"…":unter,{s:3,a:"middle",f:GR});
-    if(D.logo) s+=`<image href="${D.logo}" x="${XLG+5}" y="${y+9}" width="${XKZ-XLG-10}" height="12" preserveAspectRatio="xMidYMid meet"/>`;
+    if(D.logo) s+=vpLogoEl(D.logo,XLG+5,y+9,XKZ-XLG-10,12,"xMidYMid meet");
     /* Kennzeichen (Max 02.12.2026): „=“ nur mit vergebener Anlage, statt „+HV“ Klartext „Verteiler: HV“ */
     const anl=String(D.anl||"").replace(/^=/,"").trim(), xk=XKZ+1.8;
     s+=T(xk,y+4.8,"Index",{s:2.6,f:GR})+T(405-1.8,y+4.8,String(D.index||"0"),{s:3.4,w:700,a:"end"})+L(XKZ,y+6.5,405,y+6.5,.2);
@@ -537,7 +537,7 @@ const VPG=(()=>{
     const G=k=>+(25+k*RX).toFixed(2), Y=r=>+(15+r*RY).toFixed(2), x0=G(1), x1=G(10), xm=(x0+x1)/2;
     const fit=(t,w,mx)=>Math.max(5,Math.min(mx,w/(Math.max(1,String(t).length)*.56)));
     /* Kopf in Zeile A: Logo bündig mit Spalte 2, Titel bündig mit Ende Spalte 10 */
-    if(D.logo) s+=`<image href="${D.logo}" x="${x0}" y="${Y(0)+8}" width="92" height="16" preserveAspectRatio="xMinYMid meet"/>`;
+    if(D.logo) s+=vpLogoEl(D.logo,x0,Y(0)+8,92,16,"xMinYMid meet");
     s+=T(x0,Y(0)+31,"Inh. Joachim Irrgang",{s:3,f:GR})+T(x1,Y(0)+19,"Elektrodokumentation",{s:8,w:700,a:"end",f:NAVY})+T(x1,Y(0)+29,"Verteilerplan",{s:4.2,a:"end",f:GR});
     s+=R(25,+(Y(1)-.7).toFixed(3),380,1.4,{f:SIG,s:"none"});   /* roter Strich auf der Linie A/B */
     /* Felder in Zeile B und C, Beschriftung und Text mittig */
@@ -716,11 +716,21 @@ function vpModell(gid,vId){ const L=vtL(gid,vId), g=vtGeb(gid), v=g&&g.verteiler
     if(!k.ueber) k.ueber={bmk:a.bmk,k:[[k.akt.pins[0],k.akt.pins[1],"K"+q.k]],akt:true,kanal:q.k,kan:a.kan,aid:a.id}; }));
   const ESP=typeof vpEspFinde==="function"?vpEspFinde(g,vId):null;
   const netz=String((ESP&&ESP.netz)||L.netz||"").match(/TN-C-S|TN-S|TN-C|TT|IT/i);
-  const logo=(document.querySelector(".logo.l-hell")||{}).src||"";
+  const logo=vpLogoScharf((document.querySelector(".logo.l-hell")||{}).src||"");
   const D={kunde:L.kunde||o.titel||"",adr:L.anschrift||"",titel:v.name||"Verteiler",dok:P.nr||"",datum:ecDatum(L.stand||ecHeute()),ers:vpNameKurz(L.ersteller||""),best:vpNameKurz(P.best||""),angebot:P.angebot||"",qr:v.qr||"",
     netz:netz?netz[0].toUpperCase():"TN-S",einsp:P.einsp||(ESP?vpEspText(ESP):""),ik3:ESP&&ESP.ik3||"",ik1:ESP&&ESP.ik1||"",art:P.art||"",index:P.index||"0",anl:P.anl||"=",ort:P.ort||`+${v.name||"UV"}`,logo,firma:"Elektro Irrgang · Inh. Joachim Irrgang · Hahner Weg 2 · 51545 Waldbröl"};
   return {L,g,v,D,gruppen:G.filter(x=>x.kreise.length),kreise:G.flatMap(x=>x.kreise),geraete,strg:STRG,aktoren:AKT,frei:(v.blaetter||[]).map(f=>({...f})),esp:ESP,strang:typeof vpStrang==="function"?vpStrang(g,vId):null}; }
 
+/* Logo im Plan (Max 02.12.2026: „wieso ist das Logo so unscharf?“): Als <image> rastert der Browser das Logo einmal in kleiner Größe –
+   beim Hineinzoomen und im Druck wird es matschig, dazu verschmiert der weiche Schatten. Darum wird die Logo-Zeichnung direkt als Vektor
+   in den Plan gesetzt (eingebettetes <svg>), ohne Schatten. Klappt das Lesen nicht, bleibt das Bild als Ersatz. */
+let VP_LOGO_S=null;
+function vpLogoScharf(src){ return src; }
+function vpLogoEl(src,x,y,w,h,par){ let L=VP_LOGO_S&&VP_LOGO_S[0]===src?VP_LOGO_S[1]:null;
+  if(!L){ try{ const m=String(src).match(/^data:image\/svg\+xml;base64,(.*)$/); if(m){ const t=decodeURIComponent(escape(atob(m[1]))), vb=(t.match(/viewBox="([^"]+)"/)||[])[1], inner=(t.match(/<svg[^>]*>([\s\S]*)<\/svg>/)||[])[1];
+        if(vb&&inner) L={vb,inner:inner.replace(/\sfilter="url\(#sch\)"/g,"").replace(/<title>[\s\S]*?<\/title>|<desc>[\s\S]*?<\/desc>/g,"")}; } }catch(e){}
+    VP_LOGO_S=[src,L||false]; }
+  return L?`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${L.vb}" preserveAspectRatio="${par}" overflow="visible">${L.inner}</svg>`:`<image href="${src}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${par}"/>`; }
 /* ---- Liste im Bereich Verteilerpläne ---- */
 function vpListe(f={}){ const A=pwVtAlle().filter(e=>(!f.kunde||e.kundeId===f.kunde)&&(!f.q||suPasst(f.q,e.such||"")));
   if(!A.length) return f.q||f.kunde?`<p class="meta pw-leer">Keine Verteiler für diese Auswahl.</p>`:`<div class="empty pw-empty">${icon("pwVt")}<h2>Noch keine Verteiler</h2><p>Verteiler entstehen beim Kunden unter „Verteiler“. Sobald einer angelegt ist, steht hier sein Plansatz.</p></div>`;
