@@ -113,6 +113,9 @@ function vsAbgangTeil(k,darf){ const M=VP.M, dis=darf?"":"disabled", Q=M.strg.fl
   const u=k.vp.ueber||{};
   return `<fieldset class="vp-fs" ${dis}>${Q.length?`<div class="lbl">Geschaltet über</div><div class="chips vs-chips"><button type="button" class="chip" data-act="vpUeber" data-v="" aria-pressed="${!u.g}">direkt</button>${Q.map(({S,d})=>`<button type="button" class="chip" data-act="vpUeber" data-v="${esc(S.id+"|"+d.id)}" aria-pressed="${u.g===d.id}">${esc(d.bmk)} ${esc(d.bez||"")}</button>`).join("")}</div>`:""}
     <div class="lbl">Leitungen an diesem Abgang</div>${seg("vpKabelN",String(Math.max(1,+k.vp.kabel||1)),["1","2","3","4","5","6"].map(x=>[x,x]))}
+    ${u.g?"":`<div class="lbl">Kontakte im Abgang</div><p class="meta vs-kth">Zwischen Automat und Klemme in Reihe, z. B. Zeitschaltuhr und Schütz. Klemmen von oben nach unten, beim Wechsler drei.</p>
+      <div class="vs-kt">${(k.vp.kontakte||[]).map((c,i)=>`<div class="vs-ktz">${vsIn(`kt|${i}|bmk`,"BMK",c.bmk,"-K1")}${vsIn(`kt|${i}|bez`,"Gerät",c.bez||"","Schütz")}${vsIn(`kt|${i}|pins`,"Klemmen",Array.isArray(c.pins)?c.pins.join(" "):c.pins||"","13 14")}${darf?`<button type="button" class="vs-ktw" data-act="vsKtWeg" data-v="${i}" aria-label="Kontakt entfernen">${icon("close")}</button>`:""}</div>`).join("")}</div>
+      ${darf&&(k.vp.kontakte||[]).length<2?`<button type="button" class="btn-text vs-plus" data-act="vsKtNeu">${icon("add")}Kontakt eintragen</button>`:""}`}
     ${M.strg.length?`<div class="lbl">Klemmleiste</div><div class="chips vs-chips"><button type="button" class="chip" data-act="vpLeisteW" data-v="" aria-pressed="${!k.vp.leiste}">${esc(k.leisteAuto)} (Gruppe)</button>${M.strg.map(S=>`<button type="button" class="chip" data-act="vpLeisteW" data-v="${esc(S.leiste)}" aria-pressed="${k.vp.leiste===S.leiste}">${esc(S.leiste)} ${esc(S.name||"")}</button>`).join("")}</div>`:""}</fieldset>`; }
 function vsListe(M,darf){ return `<div class="lbl">Steuerungen</div><div class="vs-pf">${M.strg.map(S=>`<button type="button" data-act="vsSchAuf" data-id="${esc(S.id)}"><span class="vp-bn">${esc(S.leiste||"")}</span><span><b>${esc(S.name||"Schaltung")}</b><small>${S.geraete.length} Geräte · ${S.pfade.length} Strompfade</small></span>${icon("chev")}</button>`).join("")}
   ${darf?`<button type="button" class="btn-text vs-plus" data-act="vsNeu">${icon("add")}Neue Steuerung</button>`:""}</div>`; }
@@ -122,6 +125,9 @@ document.addEventListener("change",e=>{ const el=e.target; if(!el||!el.dataset||
   if(art==="sch"){ const S=vsS(r,a); if(!S) return; if(b==="leiste"){ const alt=S.leiste; S.leiste=w||alt; r.g.stromkreise.forEach(s=>{ if(s.vp&&s.vp.leiste===alt) s.vp.leiste=S.leiste; }); } else S[b]=w; }
   else if(art==="dev"||art==="pin"){ const S=(r.v.strg||[]).find(s=>s.geraete.some(d=>d.id===a)), d=S&&S.geraete.find(x=>x.id===a); if(!d) return;
     if(art==="dev"){ if(b==="bmk"&&!w) return; if(w) d[b]=w; else delete d[b]; } else { d.pins=d.pins||{}; if(w&&w!==b) d.pins[b]=w; else delete d.pins[b]; if(!Object.keys(d.pins).length) delete d.pins; } }
+  else if(art==="kt"||art==="hw"){ const s=r.g.stromkreise.find(x=>x.id===VP.sel); if(!s) return; s.vp=s.vp||{};
+    if(art==="hw"){ if(w) s.vp.hinweis=String(el.value||"").trim(); else delete s.vp.hinweis; }
+    else { const L=s.vp.kontakte=(s.vp.kontakte||[]).map(c=>({...c})), c=L[+a]; if(!c) return; if(b==="bmk"&&w&&!w.startsWith("-")) c.bmk="-"+w; else c[b]=w; } }
   else if(art==="pfad"){ const S=vsS(r,a), p=S&&S.pfade.find(x=>x.id===b); if(!p) return; p[c]=w; }
   vsSpeichern(r); });
 document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target&&e.target.dataset&&e.target.dataset.vs){ e.preventDefault(); e.target.blur(); } });
@@ -133,6 +139,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(a==="vsVorl"||a==="vsLs"||a==="vsLast"){ const F=formVals(); VS_NEU=Object.assign(VS_NEU||{},{[a==="vsVorl"?"art":a==="vsLs"?"ls":"last"]:v},F.vsNeuLeiste?{leiste:F.vsNeuLeiste}:{}); vsNeuDlg(); return; }
   if(a==="vsAnlegen"){ vsAnlegen(); return; }
   if(!vpDarf()) return; const r=vsV(); if(!r) return;
+  if(a==="vsKtNeu"||a==="vsKtWeg"){ const s=r.g.stromkreise.find(x=>x.id===VP.sel); if(!s) return; s.vp=s.vp||{}; const L=(s.vp.kontakte||[]).map(c=>({...c}));
+    if(a==="vsKtNeu") L.push({bmk:"",bez:"",pins:""}); else L.splice(+v,1); if(L.length) s.vp.kontakte=L; else delete s.vp.kontakte; vsSpeichern(r); return; }
   if(a==="vpUeber"||a==="vpKabelN"||a==="vpLeisteW"){ const s=r.g.stromkreise.find(x=>x.id===VP.sel); if(!s) return; s.vp=s.vp||{};
     if(a==="vpUeber"){ if(v){ const [sid,gid]=v.split("|"); s.vp.ueber={s:sid,g:gid}; const S=vsS(r,sid); if(S&&!s.vp.leiste) s.vp.leiste=S.leiste; } else delete s.vp.ueber; }
     if(a==="vpKabelN"){ if(+v>1) s.vp.kabel=+v; else delete s.vp.kabel; }
