@@ -49,7 +49,7 @@ const VPG=(()=>{
     /* Kennzeichen (Max 02.12.2026): „=“ nur mit vergebener Anlage, statt „+HV“ Klartext „Verteiler: HV“ */
     const anl=String(D.anl||"").replace(/^=/,"").trim(), xk=XKZ+1.8;
     s+=T(xk,y+4.8,"Index",{s:2.6,f:GR})+T(405-1.8,y+4.8,String(D.index||"0"),{s:3.4,w:700,a:"end"})+L(XKZ,y+6.5,405,y+6.5,.2);
-    if(anl) s+=T(xk,y+11.6,"Anlage",{s:2.6,f:GR})+T(405-1.8,y+11.6,String(anl).length>17?String(anl).slice(0,16)+"…":anl,{s:3,w:700,a:"end"});   /* lange Namen liefen über „Anlage“ */
+    if(anl) s+=T(xk,y+11.6,"Anlage",{s:2.6,f:GR})+T(405-1.8,y+11.6,String(anl).length>12?String(anl).slice(0,11)+"…":anl,{s:3,w:700,a:"end"});   /* lange Namen liefen über „Anlage“ */
     s+=T(xk,anl?y+18.2:y+12.4,"Verteiler",{s:2.6,f:GR})+T(xk,anl?y+22.2:y+18.4,String(D.titel||"").length>14?String(D.titel).slice(0,13)+"…":D.titel||"",{s:3.6,w:700});
     s+=L(XKZ,y+24,405,y+24,.2)+T(xk,y+28.8,"Blatt",{s:2.6,f:GR})+T(405-1.8,y+28.8,`${nr} / ${NBL}`,{s:3.6,a:"end",w:700});
     /* 02.12.2026 (Max: „wieso nicht die ganze Breite?“): wie hagerCAD bis 5 mm an den Papierrand – der Rahmen wird auf die volle Seite gezogen.
@@ -618,7 +618,7 @@ const VP_SYM=[["","automatisch"],...VP_SYM_KAT.flatMap(g=>g.s),["kein","ohne"]];
 /* Einträge, die ein vorhandenes Zeichen nutzen (z. B. Gefrierschrank → Kühlen) */
 const VP_SYM_ZEICHEN=Object.fromEntries(VP_SYM.filter(x=>x[2]).map(x=>[x[0],x[2]]));
 const VP_KAB=["NYM-J 3×1,5","NYM-J 3×2,5","NYM-J 5×1,5","NYM-J 5×2,5","NYM-J 5×4","NYM-J 5×6","NYM-J 5×10","NYY-J 3×2,5","NYY-J 5×2,5"];
-function vpSymAuto(bez,p3){ const b=String(bez||"").toLowerCase();
+function vpSymAuto(bez,p3){ const b=String(bez||"").toLowerCase().replace(/pumpen(haus|raum|schacht|keller)/g,"");   /* „Licht Pumpenhaus“ ist keine Pumpe */
   if(/wallbox|lades|ladepunkt|e-auto/.test(b)) return "wb"; if(/wärmepumpe|\bwp\b/.test(b)) return "wp"; if(/\bpv\b|photovolt|wechselrichter/.test(b)) return "wr";
   if(/energiemanag/.test(b)) return "em"; if(/batterie|akku|stromspeicher|hausspeicher|energiespeicher/.test(b)) return "bat"; if(/unterverteil|\buv\b|unterv\./.test(b)) return "uv";
   if(/backofen|\bofen\b|dampfgar/.test(b)) return "bo"; if(/mikrowelle/.test(b)) return "mw"; if(/dunst|abzugshaube/.test(b)) return "da";
