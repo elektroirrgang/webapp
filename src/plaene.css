@@ -1162,3 +1162,6 @@ body.kxa-zieht .kxa-baum [data-ziel]{background:var(--sc-high)}
 .pw-handy .pn-kt .pill{margin-top:4px}
 .pw-handy .pw-empty{margin-top:24px}
 @media (max-width:743px){.pw-kachel .pw-kt small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
+
+/* Angeheftete Verteilerpläne (02.12.2026) */
+.vpo-pin{display:inline-flex;margin-left:6px;vertical-align:-2px;color:var(--primary)}.vpo-pin svg{width:15px;height:15px}
