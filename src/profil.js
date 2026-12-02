@@ -318,6 +318,11 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&LST_EDIT) leisteEd
 function darstellungZeilen(){ const T=einTop(), st=T.find(x=>x[0]===META.startV)||T[0];
   return einZ("einStartDlg","einStart","Start mit",st?st[1]:"")+einZ("lstDlg","menu","Reihenfolge der Leiste",leisteOrdnen(einTop()).map(d=>d[1]).join(" · "))+einZ("einTextDlg","einTxt","Textgröße",(TXT_GR.find(x=>x[0]===txtGr())||TXT_GR[0])[1]+" · für alle Apps auf diesem Gerät"); }
 function geraetZeilen(mitPush){ return (mitPush&&typeof mlGeraetZeile==="function"&&ME.mail?mlGeraetZeile():"")+einZ("nav:speicher","einSp","Speicher auf diesem Gerät","Belegung anzeigen und aufräumen"); }
+/* Apps-Liste in den Einstellungen – in allen vier Apps gleich, mit den echten App-Symbolen (Max 02.12.2026: „alle vier Apps gleich“) */
+const APP_LISTE=[["uebersicht","Übersicht","Start, Aufträge, Kunden und Kalender","../uebersicht/","<!--ICON_START-->"],["evse","EVSE","Prüfung von Wallboxen und Ladesäulen","../evse/","<!--ICON_EVSE-->"],
+  ["baustelle","Baustelle","Tagesstand, offene Punkte und Material","../baustelle/","<!--ICON_BAU-->"],["echeck","Gebäudetechnik","Installation, Verteiler, Pläne und Netzwerk","../echeck/","<!--ICON_ECHECK-->"]];
+function appsSek(){ const ich=(location.pathname.split("/").filter(Boolean)[0])||"uebersicht";
+  return `<div class="app-weiter"><div class="sec-lbl">Apps</div><div class="list">${APP_LISTE.filter(a=>a[0]!==ich).map(([,n,t,h,ic])=>`<a class="li" href="${h}" style="text-decoration:none;color:inherit"><img class="app-mini" src="${ic}" alt=""><span class="lt"><span class="h">${esc(n)}</span><span class="s">${esc(t)}</span></span>${icon("chev")}</a>`).join("")}</div></div>`; }
 /* Konto-Seite – Reihenfolge für alle Apps gleich: Konto · Abgleich · Darstellung · Apps · Dieses Gerät · Verwaltung · App-Eigenes · Info · Entwickler (mit Präsentationsmodus) */
 function kontoSeite(o){ const sek=(t,z)=>{ z=(Array.isArray(z)?z.join(""):z||"").trim(); return z?`<div class="sec-lbl">${t}</div><div class="list">${z}</div>`:""; };
   const pcFuss=typeof KOPF_PC!=="undefined"&&KOPF_PC.matches; /* PC: Konto steht unten in der Seitenleiste – hier nicht doppelt */

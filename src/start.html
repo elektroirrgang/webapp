@@ -2698,7 +2698,7 @@ function mehrView(){
   const row=(act,ic,t,sub)=>`<div class="li" role="button" tabindex="0" data-act="${act}"><span class="av">${icon(ic)}</span><span class="lt"><span class="h">${t}</span>${sub?`<span class="s">${sub}</span>`:""}</span>${icon("chev")}</div>`;
   return kontoSeite({konto:[SYNC_ON?row("konto","person","Konto",esc(ME.name)):"",row("nav:zeit","pending","Meine Arbeitszeit",esc(ztZeile())),!SYNC_ON&&TEST_LOGIN.an&&META.angemeldet?row("testLogout","logout","Abmelden",esc(`Angemeldet: ${META.angemeldet.mail}${ME.admin?" · Admin":""}`)):""],
     darstellung:[row("theme","theme","Darstellung",TH_LABEL[theme]),darstellungZeilen()],
-    apps:`<div class="app-weiter"><div class="sec-lbl">Apps</div>${listOf(APPS.filter(a=>!a.geplant).map(a=>`<a class="li" href="${a.href}" style="text-decoration:none;color:inherit"><img class="app-mini" src="${a.ic}" alt=""><span class="lt"><span class="h">${a.name}</span><span class="s">${a.text}</span></span>${icon("chev")}</a>`))}</div>`,
+    apps:appsSek(),
     geraet:[geraetZeilen(true)],
     verwaltung:[ME.admin?row("nav:team","person","Mitarbeiter und Rechte",`${team().length} aktiv · Protokolle an ${esc(mailAn())}`):"",row("nav:hb","book","Betriebshandbuch",(n=>n?`${n} Artikel neu oder geändert`:"Wie wir arbeiten")(hbKuerzlich().length)),ME.admin?row("nav:ki","bulb","KI",kiAn()?"eingeschaltet":"vorbereitet, noch kein Zugang"):"",anfVerw()?row("nav:aufbewahrung","kal","Aufbewahrung","Prüfprotokolle und Pläne 10 Jahre – was abläuft"):"",bkZeile(),kdoZeile()],
     info:[["nav:entwicklung","bulb","Entwicklung der Apps",`Stand ${ENTW_STAND}`],["nav:impressum","paragraph","Impressum",""],["nav:datenschutz","shield","Datenschutz",""]]});
