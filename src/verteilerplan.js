@@ -31,26 +31,29 @@ const VPG=(()=>{
     for(let i=0;i<7;i++){ const y=15+i*RY; if(i) s+=L(20,y,25,y,.25)+L(405,y,410,y,.25); s+=T(22.5,y+RY/2+1.08,"ABCDEFG"[i],{s:3,a:"middle",f:GR})+T(407.5,y+RY/2+1.08,"ABCDEFG"[i],{s:3,a:"middle",f:GR}); }
     { const P=[]; inhalt=String(inhalt).replace(/<circle class="vp-pkt"[^>]*\/>/g,m=>{ P.push(m); return ""; }); s+=inhalt+P.join(""); }
     /* Max 02.12.2026: Logo-Feld beginnt genau auf der Rasterlinie vor Spalte 9, Kennzeichenfeld auf der vor Spalte 11 */
-    const y=252, rh=6, XLG=+(25+8*RX).toFixed(2), XKZ=+(25+10*RX).toFixed(2); s+=R(25,y,380,30,{f:"#fff",w:.5});
-    for(let i=1;i<5;i++) s+=L(25,y+i*rh,190,y+i*rh,.2);
-    s+=L(85,y,85,282,.2)+L(115,y,115,282,.2)+L(140,y,140,282)+L(158,y,158,y+4*rh,.2)+L(190,y,190,282)+L(XLG,y,XLG,282)+L(XKZ,y,XKZ,282);
-    /* Schrift für den Ausdruck auf A4 (Max 02.12.2026): nichts unter 2,4 mm auf A3 */
-    /* 02.12.2026 (Max, Vorbild hagerCAD): Schriftfeld so groß, dass es auch auf A4 verkleinert gut lesbar bleibt */
+    const y=252, rh=6, XLG=+(25+8*RX).toFixed(2), XKZ=+(25+10*RX).toFixed(2), G=k=>+(25+k*RX).toFixed(2); s+=R(25,y,380,30,{f:"#fff",w:.5});
+    /* Schriftfeld (Max 02.12.2026, Variante A): jede senkrechte Linie auf einer Spaltenlinie des Rahmens –
+       Änderung / Datum / Geändert in Spalte 1, 2, 3 · Planangaben Spalte 4 (Bezeichnung) und 5 (Wert) · Projekt Spalte 6–8 · Logo 9–10 · Kennzeichen 11 */
+    const AE=[[25,G(1),"Änderung"],[G(1),G(2),"Datum"],[G(2),G(3),"Geändert"]], P0=G(3), P1=G(5), XP=P1;
+    const xA=AE[AE.length-1][1];
+    for(let i=1;i<5;i++) s+=L(25,y+i*rh,xA,y+i*rh,.2);
+    AE.slice(1).forEach(([x])=>s+=L(x,y,x,282,.2)); s+=L(P0,y,P0,282)+L(XP,y,XP,282)+L(XLG,y,XLG,282)+L(XKZ,y,XKZ,282);
     ["3","2","1"].forEach((t,i)=>s+=T(26.5,y+i*rh+4.6,t,{s:3}));
-    s+=T(26.5,y+3*rh+4.6,"Änderung",{s:3})+T(86.5,y+3*rh+4.6,"Datum",{s:3})+T(116.5,y+3*rh+4.6,"Geändert",{s:3});
-    /* Maßstab entfällt (Schaltplan), Ik3/Ik1 nur wenn bekannt */
-    if(D.ik3) s+=T(86.5,y+4*rh+4.6,`Ik3: ${String(D.ik3).replace(".",",")} kA`,{s:3}); if(D.ik1) s+=T(116.5,y+4*rh+4.6,`Ik1: ${String(D.ik1).replace(".",",")} kA`,{s:3});
-    [["Plan-Nr.",D.dok],["Datum",D.datum],["Erstellt",D.ers],["Bestätigt",D.best]].forEach(([a,b],i)=>s+=T(141.5,y+i*rh+4.6,a,{s:2.6})+T(159.5,y+i*rh+4.6,b||"",{s:3,w:600}));
-    s+=T(165,y+4*rh+4.6,D.netz,{s:3.2,a:"middle",w:700});
-    if(D.angebot) s+=T(192,y+4.8,"Projekt:",{s:2.8})+T(210,y+4.8,String(D.kunde||"").length>30?String(D.kunde).slice(0,29)+"…":D.kunde,{s:3.4,w:700})+L(190,y+6.5,XLG,y+6.5,.2)+T(192,y+11.4,"Angebot:",{s:2.8})+T(210,y+11.4,D.angebot,{s:3})+L(190,y+13,XLG,y+13,.2);
-    else s+=T(192,y+4.8,"Projekt",{s:2.6,f:GR})+T(192,y+10.9,String(D.kunde||"").length>34?String(D.kunde).slice(0,33)+"…":D.kunde,{s:4,w:700})+L(190,y+13,XLG,y+13,.2);   /* ohne Angebot: Projektname groß über beide Zeilen */
-    s+=T((190+XLG)/2,y+21.6,titel,{s:5.4,a:"middle",w:700})+T((190+XLG)/2,y+27.6,String(unter||"").length>40?String(unter).slice(0,39)+"…":unter,{s:3,a:"middle",f:GR});
+    AE.forEach(([x0,x1,t])=>s+=T((x0+x1)/2,y+3*rh+4.6,t,{s:3,a:"middle"}));
+    if(D.ik3) s+=T((AE[1][0]+AE[1][1])/2,y+4*rh+4.6,`Ik3: ${String(D.ik3).replace(".",",")} kA`,{s:3,a:"middle"}); if(D.ik1) s+=T((AE[2][0]+AE[2][1])/2,y+4*rh+4.6,`Ik1: ${String(D.ik1).replace(".",",")} kA`,{s:3,a:"middle"});
+    const PA=[["Plan-Nr.",D.dok],["Datum",D.datum],["Erstellt",D.ers],["Bestätigt",D.best]];
+    { const xs=G(4); for(let i=1;i<5;i++) s+=L(P0,y+i*rh,P1,y+i*rh,.2); s+=L(xs,y,xs,y+4*rh,.2);
+      PA.forEach(([a,b],i)=>s+=T((P0+xs)/2,y+i*rh+4.6,a,{s:2.6,a:"middle"})+T((xs+P1)/2,y+i*rh+4.6,b||"",{s:3,w:600,a:"middle"})); }
+    s+=T((P0+P1)/2,y+4*rh+4.6,D.netz,{s:3.2,a:"middle",w:700});
+    if(D.angebot) s+=T(XP+2,y+4.8,"Projekt:",{s:2.8})+T(XP+20,y+4.8,String(D.kunde||"").length>28?String(D.kunde).slice(0,27)+"…":D.kunde,{s:3.4,w:700})+L(XP,y+6.5,XLG,y+6.5,.2)+T(XP+2,y+11.4,"Angebot:",{s:2.8})+T(XP+20,y+11.4,D.angebot,{s:3})+L(XP,y+13,XLG,y+13,.2);
+    else s+=T(XP+2,y+4.8,"Projekt",{s:2.6,f:GR})+T(XP+2,y+10.9,String(D.kunde||"").length>32?String(D.kunde).slice(0,31)+"…":D.kunde,{s:4,w:700})+L(XP,y+13,XLG,y+13,.2);   /* ohne Angebot: Projektname groß über beide Zeilen */
+    s+=T((XP+XLG)/2,y+21.6,titel,{s:5.4,a:"middle",w:700})+T((XP+XLG)/2,y+27.6,String(unter||"").length>38?String(unter).slice(0,37)+"…":unter,{s:3,a:"middle",f:GR});
     if(D.logo) s+=`<image href="${D.logo}" x="${XLG+5}" y="${y+9}" width="${XKZ-XLG-10}" height="12" preserveAspectRatio="xMidYMid meet"/>`;
     /* Kennzeichen (Max 02.12.2026): „=“ nur mit vergebener Anlage, statt „+HV“ Klartext „Verteiler: HV“ */
     const anl=String(D.anl||"").replace(/^=/,"").trim(), xk=XKZ+1.8;
     s+=T(xk,y+4.8,"Index",{s:2.6,f:GR})+T(405-1.8,y+4.8,String(D.index||"0"),{s:3.4,w:700,a:"end"})+L(XKZ,y+6.5,405,y+6.5,.2);
     if(anl) s+=T(xk,y+11.6,"Anlage",{s:2.6,f:GR})+T(405-1.8,y+11.6,String(anl).length>12?String(anl).slice(0,11)+"…":anl,{s:3,w:700,a:"end"});   /* lange Namen liefen über „Anlage“ */
-    s+=T(xk,anl?y+18.2:y+12.4,"Verteiler",{s:2.6,f:GR})+T(xk,anl?y+22.2:y+18.4,String(D.titel||"").length>14?String(D.titel).slice(0,13)+"…":D.titel||"",{s:3.6,w:700});
+    s+=T(xk,anl?y+18.2:y+12.4,"Verteiler",{s:2.6,f:GR})+T(xk,anl?y+22.2:y+18.4,(t=>t.length>19?t.slice(0,18)+"…":t)(String(D.titel||"")),{s:String(D.titel||"").length>14?3:3.6,w:700});   /* lange Namen kleiner statt abgeschnitten */
     s+=L(XKZ,y+24,405,y+24,.2)+T(xk,y+28.8,"Blatt",{s:2.6,f:GR})+T(405-1.8,y+28.8,`${nr} / ${NBL}`,{s:3.6,a:"end",w:700});
     /* 02.12.2026 (Max: „wieso nicht die ganze Breite?“): wie hagerCAD bis 5 mm an den Papierrand – der Rahmen wird auf die volle Seite gezogen.
        Gezeichnet wird weiter im alten Raster (20…410 × 10…287), die Gruppe skaliert es auf 5…415 × 5…292. */
@@ -542,7 +545,7 @@ const VPG=(()=>{
     const kv=[["Netzform",D.netz||"–"],["Stand",D.datum||"–"],["Plan-Nr.",D.dok||"–"],["Erstellt",D.ers||"–"],["Umfang",`${NBL} Blätter`]];
     kv.forEach(([k,v],i)=>{ const x=40+i*70; s+=T(x+2,184,k,{s:3.2,f:GR})+T(x+2,193,String(v).length>20?String(v).slice(0,19)+"…":v,{s:4.6,w:700,f:NAVY})+L(x+2,197,x+64,197,.3,LINIE); });
     s+=L(40,236,390,236,.25,LINIE)+T(40,243,"Elektro Irrgang | Inh. Joachim Irrgang | Hahner Weg 2 | 51545 Waldbröl | Tel. 02291 4878 | info@elektro-irrgang.de",{s:3,f:GR});
-    return rahmen(1,"deck","Deckblatt",D.kunde||"",s+(o.notiz?o.notiz("deck"):"")); }
+    return rahmen(1,"deck","Deckblatt",vpLangname(D.titel||""),s+(o.notiz?o.notiz("deck"):"")); }   /* Untertitel: Verteiler statt noch einmal der Kunde (steht schon bei „Projekt“) */
   function inhalt(B,o){ let s=T(40,33,"Inhaltsverzeichnis",{s:6,w:700,f:NAVY})+T(390,33,`${B.length} Blätter`,{s:3.6,a:"end",f:GR})+R(40,37,350,.8,{f:SIG,s:"none"}), y=44;
     const zh=Math.min(8.4,(244-y-14)/Math.max(1,B.length)), fs=zh<7?2.8:3.3;
     s+=R(40,y,350,8,{f:NAVY,s:"none"})+T(44,y+5.6,"Blatt",{s:3,w:700,f:"#fff"})+T(66,y+5.6,"Benennung",{s:3,w:700,f:"#fff"})+T(170,y+5.6,"Inhalt",{s:3,w:700,f:"#fff"}); y+=14;
