@@ -21,7 +21,8 @@ const VPG=(()=>{
   const rf=(b,x,y)=>`${b}-${"ABCDEFG"[Math.min(6,Math.max(0,Math.floor((y-15)/RY)))]},${Math.min(11,Math.max(1,Math.floor((x-25)/RX)+1))}`;
   let D={}, NBL=1, POS={}, EIN=false;
 
-  const VP_RM=[+(410/390).toFixed(6),0,0,+(287/277).toFixed(6),+(5-20*410/390).toFixed(4),+(5-10*287/277).toFixed(4)];
+  /* Max 02.12.2026: beim A4-Druck wurden Raster-Ziffern/-Buchstaben abgeschnitten (Drucker lässt ~4 mm frei) – Rand 8 mm auf A3 = 5,7 mm auf A4 */
+  const VP_RM=[+(404/390).toFixed(6),0,0,+(281/277).toFixed(6),+(8-20*404/390).toFixed(4),+(8-10*281/277).toFixed(4)];
   /* ---- Rahmen + Schriftfeld (DIN EN ISO 7200, Aufbau wie Irrgang-HagerCAD) ---- */
   function rahmen(nr,key,titel,unter,inhalt){ if(typeof VPC_NR!=="undefined") VPC_NR[key]=nr;
     let s=R(20,10,390,277,{w:.7});
@@ -135,7 +136,8 @@ const VPG=(()=>{
   function pfeilR(x,y,ref,t){ return `<path d="M${x} ${y-1.1} L${x+2.6} ${y} L${x} ${y+1.1} Z" fill="${K}"/>`+T(x+3.4,y+.9,ref,{s:2.4,f:GR})+T(x-.6,y-.5,t,{s:2,a:"end",f:GR}); }
   function pfeilL(x,y,ref,t){ return `<path d="M${x} ${y-1.1} L${x-2.6} ${y} L${x} ${y+1.1} Z" fill="${K}"/>`+T(x+.6,y-.5,`${t}  ${ref}`,{s:2,f:GR}); }   /* Verweis rechts vom Pfeil – links ist kein Platz bis zum Rahmen */
   function schienen(x1,x2,o){ let s=""; const bis=p=>o.ende&&o.ende[p]!=null?Math.max(x1+6,o.ende[p]):x2; ["L1","L2","L3","N"].forEach(p=>{ s+=LP(x1,YB[p],bis(p),YB[p],p); if(o.links) s+=pfeilL(x1,YB[p],o.links,p); else s+=T(x1-1,YB[p]+.9,p,{s:2.4,a:"end",f:GR}); if(o.rechts) s+=pfeilR(x2,YB[p],o.rechts,p); });
-    s+=T(x1+5,YB.L1-1.8,"-CU1",{s:3.8,w:700})+LP(x1,YPE,bis("PE"),YPE,"PE")+T(x1+5,YPE-1.6,"-PE0",{s:3.8,w:700});
+    const xl=o.links?x1+18:x1+5;   /* links Fortsetzung: Verweise „L1 3-A,11“ stehen am Schienenanfang – Name dahinter */
+    s+=T(xl,YB.L1-1.8,"-CU1",{s:3.8,w:700})+LP(x1,YPE,bis("PE"),YPE,"PE")+T(xl,YPE-1.6,"-PE0",{s:3.8,w:700});
     if(o.links) s+=pfeilL(x1,YPE,o.links,"PE"); if(o.rechts) s+=pfeilR(x2,YPE,o.rechts,"PE");
     if(o.einsp) s+=T(x1+18,YB.L1-1.6,o.einsp,{s:2.3,f:GR}); return s; }
   function rcdK(g,xr){ let s=""; const P=g.zwei?["L1","N"]:["L1","L2","L3","N"], tp=g.zwei?["1","N"]:["1","3","5","N"], bt=g.zwei?["2","N"]:["2","4","6","N"];
@@ -282,7 +284,7 @@ const VPG=(()=>{
         else { P.forEach(p=>s+=pfeilL(34,YS[p],g.fortVon||"",p)); unter.push(`${g.rcd.kz} (Forts.)`); }
         const fortGeht=g._teile&&g._teile.indexOf(t)<g._teile.length-1, AB={}; t.kreise.forEach(({k,xc})=>kreisAbgriffe(k,xc,AB));
         P.forEach((p,i)=>{ const x0=t.fort?34:t.xr+i*5, x1=fortGeht?392:Math.max(x0,AB[p]!=null?AB[p]:x0);   /* Max 02.12.2026: mit Fortsetzung laufen alle Leiter bis zum Pfeil */ if(x1>x0) s+=LP(x0,YS[p],x1,YS[p],p); });
-        s+=T((t.fort?36:t.xr)+(g.zwei?7:17),YS.L1-1.6,g.cu||"",{s:3.8,w:700});
+        s+=T(t.fort?52:t.xr+(g.zwei?7:17),YS.L1-1.6,g.cu||"",{s:3.8,w:700});
         if(fortGeht) P.forEach(p=>s+=pfeilR(392,YS[p],`${nr+1}-B,1`,p));   /* Max 02.12.2026: wie hagerCAD bis an den Blattrand – Blätter nebeneinander gelegt laufen die Schienen durch */
         t.kreise.forEach(({k,xc})=>s+=kreis(k,xc,nr,YS,o)); }
       else { t.kreise.forEach(({k,xc})=>s+=kreis(k,xc,nr,YB,o)); if(!unter.includes("ohne RCD")) unter.push(g.titel||"ohne RCD"); } });
@@ -496,7 +498,9 @@ const VPG=(()=>{
       return R(40,y,350,h,{f:SUNK,s:"none",rx:4})+T(50,y+9,label,{s:3.2,w:700,f:GR})+T(215,y+h/2+gs*.36,t,{s:gs,w:700,a:"middle",f:NAVY})+(klein?T(215,y+h-6,klein,{s:4.2,a:"middle",f:K}):""); };
     s+=fl(66,46,"AUFTRAGGEBER",D.kunde||"Kunde",D.adr||"",String(D.kunde||"").length>26?10:12);
     const kz=[D.anl&&D.anl!=="="?D.anl:"",D.ort].filter(Boolean).join(" ");
-    s+=fl(120,46,"VERTEILER",D.titel||"Verteiler",[kz,D.einsp&&D.einsp!=="–"?`Einspeisung: ${D.einsp}`:""].filter(Boolean).join(" · "),String(D.titel||"").length>18?12:16);
+    /* Max 02.12.2026: „HV“ und „+HV“ sagen dem Kunden nichts – groß der ausgeschriebene Name, darunter Kurzzeichen und Einspeisung */
+    const lang=vpLangname(D.titel||"Verteiler"), kurz=String(D.titel||"").trim();
+    s+=fl(120,46,"VERTEILER",lang,[lang!==kurz&&kurz?`Kurzzeichen ${kurz}`:"",D.einsp&&D.einsp!=="–"?`Einspeisung: ${D.einsp}`:""].filter(Boolean).join(" · "),lang.length>18?12:16);
     const kv=[["Netzform",D.netz||"–"],["Stand",D.datum||"–"],["Plan-Nr.",D.dok||"–"],["Erstellt",D.ers||"–"],["Umfang",`${NBL} Blätter`]];
     kv.forEach(([k,v],i)=>{ const x=40+i*70; s+=T(x+2,184,k,{s:3.2,f:GR})+T(x+2,193,String(v).length>20?String(v).slice(0,19)+"…":v,{s:4.6,w:700,f:NAVY})+L(x+2,197,x+64,197,.3,LINIE); });
     s+=L(40,236,390,236,.25,LINIE)+T(40,243,"Elektro Irrgang | Inh. Joachim Irrgang | Hahner Weg 2 | 51545 Waldbröl | Tel. 02291 4878 | info@elektro-irrgang.de",{s:3,f:GR});
@@ -537,7 +541,7 @@ const VPG=(()=>{
     const HB=MAN?[]:packen(M.gruppen); HB.forEach(b=>b.teile.forEach(t=>t.g._teile.push(t)));
     const STB=[]; M.strg.forEach(S=>{ for(let i=0;i<Math.max(1,S.P.length);i+=9) STB.push({S,P:S.P.slice(i,i+9),teil:i}); });
     const Z0=bmlZeilen(M), nBml=Math.max(1,Math.ceil(Z0.length/VP_ZPS)), nVd=VD.drht.length?Math.ceil(VD.drht.length/VP_ZPS):0, ZA=aktZeilen(M), nAkt=ZA.length?Math.ceil(ZA.length/VP_ZPS):0, ZH=hinweisZeilen(M), nHw=ZH.length?Math.ceil(ZH.length/VP_ZPS):0;
-    const KS=klemmenSeiten(VD.leisten), STK=stueckliste(VD.leisten), nStk=STK.length?Math.ceil(STK.length/VP_ZPS):0;
+    const KS=klemmenSeiten(VD.leisten), STK=stueckliste(VD.leisten); while(STK.length&&STK[STK.length-1].every(z=>z===""||z==null)) STK.pop(); const nStk=STK.length?Math.ceil(STK.length/VP_ZPS):0;
     const mitStrang=!!(M.strang&&M.strang.zeigen);
     const nH=Math.max(1,HB.length); NBL=2+(mitStrang?1:0)+nH+STB.length+nBml+nHw+nAkt+nVd+nStk+KS.length+(M.frei||[]).length;
     const zeichnen=()=>{ const B=[]; let nr=3;
@@ -674,6 +678,9 @@ function vpMini(e){ const n=Math.min(24,e.n||0), w=200, x0=18, d=n?(w-2*x0)/Math
   return `<svg viewBox="0 0 200 140" aria-hidden="true">${s}<rect x="6" y="112" width="188" height="22" fill="#F6F8FA"/><text x="100" y="127" text-anchor="middle" font-size="11" fill="#5D6B7B">Hauptstromlaufplan</text></svg>`; }
 
 /* ---- Arbeitsfläche ---- */
+/* Verteilerkürzel ausschreiben: HV → Hauptverteiler, UV DG → Unterverteiler DG, ZS → Zählerschrank … */
+function vpLangname(n){ n=String(n||"").trim(); const M=[[/^HV\b/i,"Hauptverteiler"],[/^UV\b/i,"Unterverteiler"],[/^NSHV\b/i,"Niederspannungshauptverteilung"],[/^ZS\b/i,"Zählerschrank"],[/^SV\b/i,"Stromkreisverteiler"],[/^AV\b/i,"Anschlussverteiler"]];
+  for(const [re,t] of M) if(re.test(n)) return (t+n.replace(re,"")).replace(/\s+/g," ").trim(); return n; }
 /* Max 02.12.2026: im Plan nur „M. Pevec“ statt vollem Namen – für alle */
 function vpNameKurz(n){ n=String(n||"").trim(); if(!n) return ""; if(n.includes("@")) n=n.split("@")[0].replace(/[._]+/g," "); const W=n.split(/\s+/).filter(Boolean);
   if(W.length<2) return n; if(/^[A-ZÄÖÜ]\.$/.test(W[0])) return n; return W[0].charAt(0).toUpperCase()+". "+W[W.length-1].replace(/^./,c=>c.toUpperCase()); }
