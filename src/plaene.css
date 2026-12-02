@@ -1208,17 +1208,32 @@ body.kxa-zieht .kxa-baum [data-ziel]{background:var(--sc-high)}
 /* 02.12.2026 Halten zum Durchblättern: kein Markieren/Kontextmenü auf dem Pfeil */
 .vpa-reiter .vpa-rp{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 
-/* 02.12.2026 Tabelle: Spalten einklappen, aktive Zeile deutlich, Verbraucher „auto“ dezent */
-.vpt-sk{display:inline-flex;align-items:center;gap:4px;height:28px;margin:0 -6px;padding:0 6px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;cursor:pointer;white-space:nowrap}
-.vpt-sk .ic{width:14px;height:14px;transform:rotate(180deg);opacity:0;transition:opacity .12s}
-.vpt-sk:hover{background:var(--sc-low)}.vpt-sk:hover .ic{opacity:.6}
-.vpt-sk.fest{cursor:default}.vpt-sk.fest:hover{background:none}
-.vpt-t thead th.vpt-zu,.vpt-t td.vpt-zu{width:22px;min-width:22px;max-width:22px;padding:0!important;background:color-mix(in srgb,var(--sc-low) 70%,transparent)}
-.vpt-sk.zu{width:22px;height:30px;margin:0;padding:0;justify-content:center;border-radius:6px;background:var(--sc-high)}
-.vpt-sk.zu span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:9.5px;line-height:1;max-height:28px;overflow:hidden}
-.vpt-t thead th.akt{color:var(--primary)}
-.vpt-t thead th.akt .vpt-sk{background:color-mix(in srgb,var(--primary) 12%,transparent)}
-.vpt-t tr.gew td,.vpt-t tr.gew th{background:var(--sec-c)!important}
-.vpt-t tr.gew .vpt-griff{background:var(--primary);color:var(--on-primary,#fff)}
+/* 02.12.2026 Tabelle neu (Max: „man erkennt keine Tabellenkonstruktion“): Raster wie Excel – Kopf als gefüllte Leiste,
+   Spalten- und Zeilentrenner, Zellen eckig, aktive Zelle mit Rahmen in Primärfarbe, markierter Bereich getönt mit Außenkante */
+.vpt-t{border-collapse:separate;border-spacing:0;font-size:13px}
+.vpt-t thead th{background:var(--sc-low)!important;height:34px;padding:0 10px;font-size:12px;font-weight:650;color:var(--on-surface);border-right:1px solid var(--vpt-l);border-bottom:1px solid var(--vpt-l2);box-shadow:none}
+.vpt-t thead th:first-child{border-top-left-radius:10px}.vpt-t thead th:last-child{border-top-right-radius:10px;border-right:0}
+.vpt-t thead th.akt{background:color-mix(in srgb,var(--primary) 16%,var(--sc-low))!important;color:var(--primary)}
+.vpt{--vpt-l:color-mix(in srgb,var(--on-surface) 9%,transparent);--vpt-l2:color-mix(in srgb,var(--on-surface) 16%,transparent)}
+.vpt-t td{height:34px;padding:0;border-bottom:1px solid var(--vpt-l);border-right:1px solid var(--vpt-l)}
+.vpt-t td.vpt-h{border-right:0}
+.vpt-nr{border-right:1px solid var(--vpt-l2)!important;border-bottom:1px solid var(--vpt-l)!important;background:var(--sc-low)!important}
+.vpt-in,.vpt-mb{height:33px;border-radius:0!important;padding:0 9px;background:transparent}
+.vpt-in:hover,.vpt-mb:hover{background:color-mix(in srgb,var(--on-surface) 4%,transparent)}
+.vpt-in:focus,.vpt-mb:focus-visible{background:var(--surface)!important;color:var(--on-surface)!important;box-shadow:inset 0 0 0 2px var(--primary);outline:0}
+.vpt-in::selection{background:color-mix(in srgb,var(--primary) 28%,transparent)}
+.vpt-t tr.gew td{background:color-mix(in srgb,var(--primary) 6%,var(--surface))!important}
+.vpt-t tr.gew th{background:color-mix(in srgb,var(--primary) 14%,var(--sc-low))!important}
+.vpt-t tr.gew .vpt-griff{background:var(--primary);color:var(--on-primary,#fff);border-radius:6px}
 .vpt-t tr.gew .vpt-griff .ic{opacity:.85}
+.vpt-t td.msel{background:color-mix(in srgb,var(--primary) 13%,var(--surface))!important}
+.vpt-t td.msel.m-o{box-shadow:inset 0 2px 0 var(--primary)}.vpt-t td.msel.m-u{box-shadow:inset 0 -2px 0 var(--primary)}
+.vpt-t td.msel.m-o.m-u{box-shadow:inset 0 2px 0 var(--primary),inset 0 -2px 0 var(--primary)}
+.vpt-t td.msel.m-l{border-left:2px solid var(--primary)}.vpt-t td.msel.m-r{border-right:2px solid var(--primary)}
+body.vpt-markiert,body.vpt-markiert *{user-select:none;cursor:cell!important}
+.vpt-gk td{padding:0!important;height:auto!important;border-right:0!important;border-bottom:1px solid var(--vpt-l2)!important}
+.vpt-gk .vpt-gb{display:flex;width:100%;max-width:none;border-radius:0;padding:9px 12px;margin-top:14px;background:color-mix(in srgb,var(--on-surface) 5%,var(--surface))}
 .vpt-sym span.auto{font-style:italic;opacity:.6}
+.vpt-spb{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px 0 10px;border:0;border-radius:15px;background:var(--sc-low);color:var(--on-surface);font:inherit;font-size:12.5px;cursor:pointer;flex:none}.vpt-spb .ic{width:16px;height:16px}.vpt-spb:hover{background:var(--sc-high)}
+.vpt-msel{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:15px;background:color-mix(in srgb,var(--primary) 14%,transparent);color:var(--primary);font-size:12.5px;font-weight:600;flex:none}
+.vpt-msel[hidden]{display:none}
