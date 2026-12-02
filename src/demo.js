@@ -245,6 +245,7 @@ function demoHaus(r,P,vor,tag){
     ["uvga","F2","Licht Garage","B10","ga2",L15,[["ga","Doppelgarage","licht",1,"Decke"],["ga","Fahrradraum","licht",1,"Decke"]]],
     ["uvga","F3","Steckdosen Garage","B16","ga2",L25,[["ga","Doppelgarage","sd",2,"Arbeitsfläche"],["ga","Doppelgarage","sd",2,"neben Tür"],["ga","Fahrradraum","sd",2,"E-Bike laden"]]],
     ["uvga","F4","Garagentor","B16","ga2",L25,[["ga","Doppelgarage","fest",1,"Torantrieb"]]],
+    ["uvga","F5","Außensteckdose Einfahrt","B16 FI/LS 30 mA Typ A","",L25,[["ga","Doppelgarage","sd",2,"Außen, Einfahrt"]]],   /* FI/LS für Vorführung und Plan-Zeichen (02.12.2026) */
     ["uvog","F1","Licht 1. OG","B10","og1",L15,["Schlafen","Ankleide","Bad","Kind 1","Kind 2","Bad Kinder","Flur OG"].map(n=>["og1",n,"licht",1,"Decke"])],
     ["uvog","F2","Schlafen","B16","og1",L25,[["og1","Schlafen","sd",2,"Bett"],["og1","Schlafen","sd",2,"Bett"],["og1","Schlafen","sd",2,"TV"]]],
     ["uvog","F3","Ankleide, Flur OG, Balkon","B16","og1",L25,[["og1","Ankleide","sd",1,"neben Tür"],["og1","Flur OG","sd",1,"neben Tür"],["og1","Balkon","sd",2,"Außen"]]],
