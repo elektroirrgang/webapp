@@ -312,7 +312,9 @@ const VPG=(()=>{
      Ohne Hauptschalter geht sie gerade hoch auf -CU1. Mit Hauptschalter wie hagerCAD (Merten Q1, Rescue Q0, Max 02.12.2026 „über die Ecke“):
      links hoch, oben über die Ecke nach rechts, von oben in den Hauptschalter, unten heraus, unten nach rechts und an der Schiene wieder hoch.
      N läuft am Schalter vorbei, PE geht gerade hoch auf -PE0. Pole des Schalters 5 mm auseinander, damit die Schaltstücke frei stehen. */
-  const EQ_FX={L1:27.5,L2:30,L3:32.5,N:35,PE:38}, EQ_QX={L1:52,L2:57,L3:62,N:67}, EQ_RX={L1:80,L2:83,L3:86,N:89}, EQ_YU={L1:142,L2:145,L3:148,N:151}, EQ_XL=76, EQ_QY=46;
+  /* 02.12.2026 (Max): Zuleitung wie hagerCAD 5 mm auseinander, -PE0 beginnt links vor L1 – L1…N kreuzen sie nur, Punkt nur am PE
+     (vorher fing die Schiene direkt vor N an und sah wie eine Brücke N–PE aus). */
+  const EQ_FX={L1:30,L2:35,L3:40,N:45,PE:50}, EQ_QX={L1:61,L2:66,L3:71,N:76}, EQ_RX={L1:84,L2:89,L3:94,N:99}, EQ_YU={L1:142,L2:145,L3:148,N:151}, EQ_XL=80, EQ_QY=46;
   const espQ=M=>(M&&M.geraete||[]).find(g=>/^-?Q/i.test(g.kz)||/hauptschalter|lasttrenn/i.test(g.bez||""));
   function einspeisung(M){ const E=M.esp||{}, Q=espQ(M), P=["L1","L2","L3","N"]; let s="", X;
     if(Q){ X={...EQ_FX};
@@ -321,9 +323,11 @@ const VPG=(()=>{
         if(p==="N") s+=LP(qx,yt,qx,yu,p);                                     /* N am Schalter vorbei */
         else s+=LP(qx,yt,qx,EQ_QY,p)+kontakt(qx,EQ_QY,"hs",16,PC[p]||K)+pin(qx,EQ_QY-.6,String(1+2*i))+pin(qx,EQ_QY+18.4,String(2+2*i))+LP(qx,EQ_QY+16,qx,yu,p);
         s+=LP(qx,yu,rx,yu,p)+LP(rx,yu,rx,yt,p)+dot(rx,yt); });                /* unten rüber, an der Schiene hoch */
-      s+=L(EQ_QX.L1-4.6,EQ_QY+8,EQ_QX.L3-3.4,EQ_QY+8,.25,K,DASH)+`<path d="M${EQ_QX.L1-4} ${EQ_QY+6.3} L${EQ_QX.L1-4.6} ${EQ_QY+6.3} L${EQ_QX.L1-4.6} ${EQ_QY+9.7} L${EQ_QX.L1-5.2} ${EQ_QY+9.7}" fill="none" stroke="${K}" stroke-width=".35"/>`
-        +geraetText(EQ_QX.L1-6.4,EQ_QY+2.4,[Q.kz,Q.code||"",Q.schutz||""]);
-      s+=LP(EQ_FX.PE,YPE,EQ_FX.PE,YKL-.8,"PE")+dot(EQ_FX.PE,YPE); }
+      /* Handbetätigung wie hagerCAD (SBN): T-Balken links, Wirklinie gestrichelt, kurz dahinter die Raste (V-Knick) – kein Drucktaster */
+      const hx=EQ_QX.L1-5.6, hy=EQ_QY+8, ra=hx+1.8;
+      s+=L(hx,hy-1,hx,hy+1,.35,K)+L(hx,hy,ra,hy,.25,K,DASH)+`<path d="M${ra} ${hy} L${ra+.7} ${hy+1.1} L${ra+1} ${hy}" fill="none" stroke="${K}" stroke-width=".3" stroke-linejoin="round"/>`+L(ra+1,hy,EQ_QX.L3-3.4,hy,.25,K,DASH)
+        +geraetText(EQ_QX.L1-7.8,EQ_QY+2.4,[Q.kz,Q.code||"",Q.schutz||""]);
+      s+=L(26.5,YPE,28,YPE,.5,K)+LP(28,YPE,34,YPE,"PE")+LP(EQ_FX.PE,YPE,EQ_FX.PE,YKL-.8,"PE")+dot(EQ_FX.PE,YPE); }
     else { X={L1:54,L2:57,L3:60,N:63,PE:67};
       P.forEach(p=>{ const x=X[p]; s+=dot(x,YB[p])+LP(x,YB[p],x,YKL-.8,p); });
       s+=LP(X.PE,YPE,X.PE,YKL-.8,"PE")+dot(X.PE,YPE); }
@@ -593,7 +597,7 @@ const VPG=(()=>{
   function satz(M,o={}){ EIN=M.D.art==="ein"; const MAN=M.D.art==="man"; F=!!o.farbe; PC=F?{L1:"#8B4A1C",L2:"#111111",L3:"#8E8E8E",N:"#1AA0DC"}:{L1:K,L2:K,L3:K,N:K}; D=M.D; POS={};
     verdrahtung(M);
     M.gruppen.forEach(g=>g._teile=[]); let cuN=1; M.gruppen.forEach(g=>{ g.cu=g.rcd?`-CU${++cuN}`:""; }); o={...o,M};
-    const HB=MAN?[]:packen(M.gruppen,espQ(M)?112:84); HB.forEach(b=>b.teile.forEach(t=>t.g._teile.push(t)));
+    const HB=MAN?[]:packen(M.gruppen,espQ(M)?128:84); HB.forEach(b=>b.teile.forEach(t=>t.g._teile.push(t)));
     const STB=[]; M.strg.forEach(S=>{ for(let i=0;i<Math.max(1,S.P.length);i+=9) STB.push({S,P:S.P.slice(i,i+9),teil:i}); });
     const Z0=bmlZeilen(M), nBml=Math.max(1,Math.ceil(Z0.length/VP_ZPS)), nVd=VD.drht.length?Math.ceil(VD.drht.length/VP_ZPS):0, ZA=aktZeilen(M), nAkt=ZA.length?Math.ceil(ZA.length/VP_ZPS):0, ZH=hinweisZeilen(M), nHw=ZH.length?Math.ceil(ZH.length/VP_ZPS):0;
     const KS=klemmenSeiten(VD.leisten), STK=stueckliste(VD.leisten); while(STK.length&&STK[STK.length-1].every(z=>z===""||z==null)) STK.pop(); const nStk=STK.length?Math.ceil(STK.length/VP_ZPS):0;
