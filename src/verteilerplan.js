@@ -14,7 +14,11 @@ const VPG=(()=>{
   const R=(x,y,w,h,o={})=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${o.f||"none"}" stroke="${o.s===undefined?K:o.s}" stroke-width="${o.w||.35}" ${o.rx?`rx="${o.rx}"`:""} ${o.e||""}/>`;
   const C=(x,y,r,o={})=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${o.f||"#fff"}" stroke="${o.s||K}" stroke-width="${o.w||.3}"/>`;
   /* Anschlusspunkte (Max 02.12.2026): schwarz und immer über den Linien – rahmen() sammelt sie und zeichnet sie zuletzt */
-  const dot=(x,y,p)=>`<circle class="vp-pkt" cx="${x}" cy="${y}" r=".68" fill="${F&&p?(p==="PE"?"#2E9E3E":PC[p]||K):K}"/>`;   /* 02.12.2026 wie hagerCAD: farbig in Aderfarbe */
+  let SCH_ENDE={};   /* rechtes Ende der N-/PE-Schiene im aktuellen Blatt (für die Stücke an den Abgriffen) */
+  /* Abgriffpunkt. N/PE wie hagerCAD: am Punkt immer durchgezogen – je 2,2 mm nach links, nach rechts (nur wenn die Schiene weitergeht) und nach unten */
+  const dot=(x,y,p)=>{ const c=F&&p?(p==="PE"?"#2E9E3E":PC[p]||K):K; let s="";
+    if(p==="N"||p==="PE"){ const r=2.2, re=p==="PE"?(Math.abs(y-YPE)<.01&&SCH_ENDE.PE!=null?SCH_ENDE.PE:x):Math.abs(y-YB.N)<.01&&SCH_ENDE.N!=null?SCH_ENDE.N:Math.abs(y-YS.N)<.01&&SCH_ENDE.NS!=null?SCH_ENDE.NS:x; s+=L(f2(x-r),y,f2(Math.min(x+r,re)),y,.37,c)+L(x,y,x,f2(y+r),.37,c); }
+    return s+`<circle class="vp-pkt" cx="${x}" cy="${y}" r=".68" fill="${c}"/>`; };   /* 02.12.2026 wie hagerCAD: farbig in Aderfarbe */
   const E=(x,y,rx,ry,w=.25)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="none" stroke="${K}" stroke-width="${w}"/>`;
   const f2=v=>+v.toFixed(2);
   const DASH='stroke-dasharray=".83 .72"';   /* Wirklinie wie hagerCAD nachgemessen: sichtbar 1,2 mm Strich, 0,35 mm Lücke bei 0,37er Linie (runde Enden zählen mit) */
@@ -67,7 +71,11 @@ const VPG=(()=>{
      "fi"   Fehlerstromschutzschalter: Kreis am Festkontakt, Auslösepfeil zum Schaltstück (mit Querstrich)
      "fils" FI/LS, Außenleiter: thermischer Auslöser („Hütchen“) plus Auslösepfeil · "fiN" FI/LS, N-Pol: nur Auslösepfeil
      "hs"   Hauptschalter / Lasttrennschalter: Querstrich und Kreis am Festkontakt · "sch" Schütz: Halbkreis */
-  function kontakt(x,y,mark,len=20,c=K){ const a=len*.3, b=len*.7, tx=x-len*.2, ty=y+a+len*.03;
+  /* Schaltstück-Geometrie. Länge 18 (LS, FI/LS, Aktor im Stromkreis) wie hagerCAD MBS/ADS nachgemessen (Rescue -F1.1, -F0.10, Max 02.12.2026):
+     Leitungsende → Knick 6,1 mm, Schaltstück 3,0 mm nach links versetzt, oberes Ende 0,85 mm unter dem Leitungsende. Sonst wie bisher (Q0, FI). */
+  const KGEO=len=>len===18?{a:5.4,b:11.5,dx:3,dt:.85}:{a:len*.3,b:len*.7,dx:len*.2,dt:len*.03};
+  const KSPAN=len=>{ const G=KGEO(len); return G.b-G.a-G.dt; };   /* senkrechte Länge des Schaltstücks */
+  function kontakt(x,y,mark,len=20,c=K){ const G=KGEO(len), a=G.a, b=G.b, tx=x-G.dx, ty=y+a+G.dt;
     /* Schmelzsicherung (D0/Neozed, Diazed, gG) wie hagerCAD -F10.0: Rechteck im Leiter, kein Schaltstück */
     if(mark==="si"){ const m=y+len*.5; return L(x,y,x,m-2,.37,c)+R(x-1.05,m-2,2.1,4,{w:.4,s:c,f:"#fff"})+L(x,m+2,x,y+len,.37,c); }
     /* 02.12.2026 wie hagerCAD: Schaltstück und Abgang als EIN Zug mit runder Verbindung – sonst spitze Außenecke am Knick */
@@ -79,8 +87,10 @@ const VPG=(()=>{
        Dreieck mit der breiten Seite 0,73 mm vor dem Schaltstück, Spitze (leicht stumpf) zeigt nach außen auf den Querstrich bei 1,95 mm */
     const rein=t=>{ const [hx,hy]=P(t), g=(d,e)=>`${f(hx+nx*d+ux*e)} ${f(hy+ny*d+uy*e)}`;
       return `<path d="M${g(3,0)} L${g(0,0)}" fill="none" stroke="${c}" stroke-width=".37"/>`+`<path d="M${g(.73,.6)} L${g(.73,-.6)} L${g(1.65,0)} Z" fill="${c}" stroke="${c}" stroke-width=".22" stroke-linejoin="round"/>`+`<path d="M${g(1.95,.55)} L${g(1.95,-.55)}" fill="none" stroke="${c}" stroke-width=".37"/>`; };
-    if(mark==="ls"){ const [sx,sy]=P(.12), ex=sx+nx*3, ey=sy+ny*3; s+=L(f(sx),f(sy),f(ex-nx*.9),f(ey-ny*.9),.35,c)+spitze(ex,ey,nx,ny); }
-    if(mark==="fi"||mark==="fiN"||mark==="fils") s+=rein((mark==="fi"?1:WDY_FILS)/(.37*len));   /* wie hagerCAD (Rescue -F0.10, -F1.0): jeder Auslösepfeil trifft das Schaltstück genau auf Höhe der Wirklinie (Max 02.12.2026) */   /* Lage wie hagerCAD: FI/LS-Außenleiter unter dem Hütchen, N-Pol etwas höher */
+    /* LS-Auslösepfeil wie hagerCAD -F1.1 (MBS): am oberen Ende des Schaltstücks, 3,2 mm lang, 14° steiler als senkrecht zum Schaltstück, gefüllte Spitze 1,05 mm */
+    if(mark==="ls"){ const cw=Math.cos(14*Math.PI/180), sw=Math.sin(14*Math.PI/180), dx=nx*cw-ux*sw, dy=ny*cw-uy*sw, ex=tx+dx*3.2, ey=ty+dy*3.2, qx=-dy, qy=dx;
+      s+=L(f(tx),f(ty),f(ex-dx*.9),f(ey-dy*.9),.37,c)+`<path d="M${f(ex)} ${f(ey)} L${f(ex-dx*1.2+qx*.55)} ${f(ey-dy*1.2+qy*.55)} L${f(ex-dx*1.2-qx*.55)} ${f(ey-dy*1.2-qy*.55)} Z" fill="${c}" stroke="${c}" stroke-width=".15" stroke-linejoin="round"/>`; }
+    if(mark==="fi"||mark==="fiN"||mark==="fils") s+=rein((mark==="fi"?1:WDY_FILS)/KSPAN(len));   /* wie hagerCAD (Rescue -F0.10, -F1.0): jeder Auslösepfeil trifft das Schaltstück genau auf Höhe der Wirklinie (Max 02.12.2026) */   /* Lage wie hagerCAD: FI/LS-Außenleiter unter dem Hütchen, N-Pol etwas höher */
     if(mark==="fi") s+=C(x,y+a+.5,.5,{s:c,w:.37});
     if(mark==="fils"){ const [ax,ay]=P(.04), q=(n,u)=>`${f(ax+nx*n+ux*u)} ${f(ay+ny*n+uy*u)}`;
       s+=`<path d="M${q(0,0)} L${q(.95,0)} L${q(.95,.95)} L${q(1.9,.95)} L${q(1.9,0)} L${q(2.8,0)}" fill="none" stroke="${c}" stroke-width=".37" stroke-linejoin="round" stroke-linecap="round"/>`; }
@@ -97,12 +107,12 @@ const VPG=(()=>{
   /* FI/LS-Wirklinie wie hagerCAD -F0.10 nachgemessen: keine Striche, sondern durchgezogen mit Mini-Dellen alle 0,76 mm (runde Kappen, die sich gerade berühren) */
   const DELLEN='stroke-dasharray=".53 .23"';   /* Dellen nur 0,04 mm tief je Seite wie Hager */
   const WDY_FILS=1.5;   /* FI/LS: Wirklinie 1,5 mm unter dem Schaltstück-Ende (Hager 1,36 mm × Blattmaßstab) – darüber sitzt das Hütchen frei */
-  const wirk=(x1,x2,y,len,pfeilEnde,stil,dy=1)=>{ const off=-.2*len*((.37*len-dy)/(.37*len)), yy=f2(y+len*.33+dy), P=[]; for(let x=x1;x<=x2+.01;x+=5) P.push(x+off); if(Math.abs(P[P.length-1]-(x2+off))>.01) P.push(x2+off);
+  const wirk=(x1,x2,y,len,pfeilEnde,stil,dy=1)=>{ const G=KGEO(len), sp=KSPAN(len), off=-G.dx*((sp-dy)/sp), yy=f2(y+G.a+G.dt+dy), P=[]; for(let x=x1;x<=x2+.01;x+=5) P.push(x+off); if(Math.abs(P[P.length-1]-(x2+off))>.01) P.push(x2+off);
     /* FI/LS (Max 02.12.2026): Linie durchgehend von Schaltstück zu Schaltstück, UNTER dem braunen Schaltstück und dem blauen Pfeil – wie bei Hager */
     return pfeilEnde?wirkSeg(P,yy,stil,0):wirkSeg(P,yy,stil); };
   const klemme=(x,y)=>C(x,y,.8);
   const pin=(x,y,t)=>T(x+.8,y,t,{s:2.6,f:GR});
-  const geraetText=(x,y,Z)=>Z.map((t,i)=>t?T(x,y+(i?1.6:0)+i*2.9,t,{s:i?2.5:3.1,a:"end"}):"").join("");   /* feste Zeilen wie hagerCAD: fehlt ein Wert, bleibt seine Zeile leer (Max 02.12.2026) */   /* 02.12.2026 (Max: „Q unfassbar dick“): wie hagerCAD nachgemessen – BMK 3,1 mm normal, Daten 2,5 mm, Zeilenabstand 2,9 mm */
+  const geraetText=(x,y,Z)=>Z.map((t,i)=>t?T(x,y+(i?1.3:0)+i*2.9,t,{s:i?2.5:3.1,a:"end"}):"").join("");   /* feste Zeilen wie hagerCAD: fehlt ein Wert, bleibt seine Zeile leer (Max 02.12.2026) */   /* 02.12.2026 (Max: „Q unfassbar dick“): wie hagerCAD nachgemessen – BMK 3,1 mm normal, Daten 2,5 mm, Zeilenabstand 2,9 mm */
   function LP(x1,y1,x2,y2,p,w=.37){   /* Linienstärke wie hagerCAD 0,38 mm auf dem Blatt (vorher 0,45 → zu fett) */
     /* Linienarten 1:1 aus hagerCAD nachgemessen (Rescue-Plan, 02.12.2026): N = langer Strich + kurzer Strich (11,5 · 1,8 · 2 · 1,8 mm),
        PE = langer Strich + Punkt (14,5 · 1,6 · Punkt · 1,6 mm). Gilt farbig und schwarz-weiß gleich – nur die Farbe wechselt. Werte ohne die runden Enden (Strich + Linienbreite = sichtbar). */
@@ -195,13 +205,15 @@ const VPG=(()=>{
   let ORD={}, ORDN=0; const ord=id=>id?(ORD[id]||(ORD[id]=++ORDN)):"";
   function pfeilR(x,y,ref,t,id){ const n=ord(id); return `<path d="M${x} ${y-1.1} L${x+2.6} ${y} L${x} ${y+1.1} Z" fill="${K}"/>`+T(x+3.4,y+.9,ref,{s:2.4,f:GR})+(n?T(x-.6,y-.5,String(n),{s:2,a:"end"})+T(x-5,y-.5,t,{s:2,a:"end",f:GR}):T(x-.6,y-.5,t,{s:2,a:"end",f:GR})); }
   function pfeilL(x,y,ref,t,id){ const n=ord(id); return `<path d="M${x} ${y-1.1} L${x-2.6} ${y} L${x} ${y+1.1} Z" fill="${K}"/>`+(n?T(x+.6,y-.5,String(n),{s:2})+T(x+4.6,y-.5,`${t}  ${ref}`,{s:2,f:GR}):T(x+.6,y-.5,`${t}  ${ref}`,{s:2,f:GR})); }   /* Verweis rechts vom Pfeil – links ist kein Platz bis zum Rahmen */
-  function schienen(x1,x2,o){ let s=""; const xL=o.xL||x1, bis=p=>o.ende&&o.ende[p]!=null?Math.max(xL+6,o.ende[p]):x2; ["L1","L2","L3","N"].forEach(p=>{ s+=LP(xL,YB[p],bis(p),YB[p],p); if(o.links) s+=pfeilL(x1,YB[p],o.links,p,o.idL&&o.idL+p); else if(!o.xL) s+=T(x1-1,YB[p]+.9,p,{s:2.4,a:"end",f:GR}); if(o.rechts) s+=pfeilR(x2,YB[p],o.rechts,p,o.idR&&o.idR+p); });
+  function schienen(x1,x2,o){ let s=""; const xL=o.xL||x1, bis=p=>o.ende&&o.ende[p]!=null?Math.max(xL+6,o.ende[p]):x2; SCH_ENDE={N:bis("N"),PE:bis("PE")};
+    /* unter den Verweisen „N 3-B,11“ am Blattanfang durchgezogen – sonst fehlt die Linie genau unter der Schrift (Max 02.12.2026) */
+    if(o.links){ s+=L(x1,YB.N,x1+16,YB.N,.37,F?PC.N:K)+L(x1,YPE,x1+16,YPE,.37,F?"#2E9E3E":K); } ["L1","L2","L3","N"].forEach(p=>{ s+=LP(xL,YB[p],bis(p),YB[p],p); if(o.links) s+=pfeilL(x1,YB[p],o.links,p,o.idL&&o.idL+p); else if(!o.xL) s+=T(x1-1,YB[p]+.9,p,{s:2.4,a:"end",f:GR}); if(o.rechts) s+=pfeilR(x2,YB[p],o.rechts,p,o.idR&&o.idR+p); });
     const xl=o.links?x1+18:o.xL?o.xL+3:x1+5;   /* links Fortsetzung: Verweise „L1 3-A,11“ stehen am Schienenanfang – Name dahinter */
     s+=T(xl,YB.L1-1.8,"-CU1",{s:3.1})+LP(x1,YPE,bis("PE"),YPE,"PE")+T(xl,YPE-1.6,"-PE0",{s:3.1});
     if(o.links) s+=pfeilL(x1,YPE,o.links,"PE",o.idL&&o.idL+"PE"); if(o.rechts) s+=pfeilR(x2,YPE,o.rechts,"PE",o.idR&&o.idR+"PE");
     if(o.einsp) s+=T((o.xL||x1)+18,YB.L1-1.6,o.einsp,{s:2.3,f:GR}); return s; }
   function rcdK(g,xr){ let s=""; const P=g.zwei?["L1","N"]:["L1","L2","L3","N"], tp=g.zwei?["1","3"]:["1","3","5","7"], bt=g.zwei?["2","4"]:["2","4","6","8"];   /* Anschlüsse wie hagerCAD: N = 7/8 bzw. 3/4 */
-    P.forEach((p,i)=>{ const x=xr+i*5; s+=LP(x,YB[p],x,38,p)+dot(x,YB[p],p)+kontakt(x,38,"fi",16,PC[p]||K)+LP(x,54,x,YS[p],p)+pin(x,37.4,tp[i])+pin(x,56.4,bt[i]); });
+    P.forEach((p,i)=>{ const x=xr+i*5; s+=LP(x,YB[p],x,38,p)+dot(x,YB[p],p)+kontakt(x,38,"fi",16,PC[p]||K)+LP(x,54,x,YS[p],p)+(p==="N"?L(x,YS.N-2.2,x,YS.N,.37,F?PC.N:K)+L(x,YS.N,x+2.2,YS.N,.37,F?PC.N:K):"")+pin(x,37.4,tp[i])+pin(x,56.4,bt[i]); });   /* N-Ecke am FI-Ausgang durchgezogen wie hagerCAD */
     const w=(P.length-1)*5;
     s=wirk(xr,xr+w,38,16)+s;   /* hagerCAD: kein IΔ-Kasten – die FI-Funktion zeigt der Auslösepfeil, Bemessungsfehlerstrom und Typ stehen im Text */
     return s+geraetText(xr-7,38,[g.kz,g.code,g.in&&`${g.in} A`,g.idn&&`${g.idn} mA`,g.typ]); }   /* wie hagerCAD -F1.0: CDS / 40 A / 30 mA / A */
@@ -225,15 +237,16 @@ const VPG=(()=>{
     /* FI/LS (hagerCAD): der N-Pol schaltet mit – eigener Kontakt mit Auslösepfeil, Wirklinie über alle Pole, kein IΔ-Kasten */
     const nPol=k.rcbo&&k.funk.includes("N");
     if((n>1&&!(k.sich&&k.sich.art==="si"))||nPol) s=wirk(xc,nPol?xc+n*5:xc+(n-1)*5,YLS,18,nPol&&k.rcbo,k.rcbo?DELLEN:"",k.rcbo?WDY_FILS:1)+s;   /* Schmelzsicherungen schalten nicht gemeinsam – keine Wirklinie */
-    if(k.sich) s+=geraetText(xc-(k.sich.art==="nh"?6:4.4),YLS-1,[k.kz,k.code,k.sich.kl,k.sich.In&&`${k.sich.In} A`,k.sich.gr]);   /* Text wie hagerCAD: gG / 63 A / D02 */
-    else s+=geraetText(k.rcbo?xc-7.6:xc-4.4,YLS-1,[k.kz,k.code,k.c,k.In&&`${String(k.In).replace(".",",")} A`,k.icn&&`${k.icn} kA`,...(k.rcbo?[k.idn&&`${k.idn} mA`,k.fityp]:[])]);   /* wie hagerCAD: MBS / B / 16 A / 6 kA – FI/LS dazu 30 mA / A */
+    if(k.sich) s+=geraetText(xc-(k.sich.art==="nh"?6:4.4),YLS+.35,[k.kz,k.code,k.sich.kl,k.sich.In&&`${k.sich.In} A`,k.sich.gr]);   /* Text wie hagerCAD: gG / 63 A / D02 */
+    else s+=geraetText(k.rcbo?xc-6.2:xc-6,YLS+.35,[k.kz,k.code,k.c,k.In&&`${String(k.In).replace(".",",")} A`,k.icn&&`${k.icn} kA`,...(k.rcbo?[k.idn&&`${k.idn} mA`,k.fityp]:[])]);   /* wie hagerCAD: MBS / B / 16 A / 6 kA – FI/LS dazu 30 mA / A */
     POS[k.kz]=rf(blatt,xc,YLS+9);
     if(k.intern){ const S=k.intern; s+=ph.map((p,i)=>`<path d="M${xc+i*5-1} ${YKL-12} L${xc+i*5+1} ${YKL-12} L${xc+i*5} ${YKL-9.8} Z" fill="${K}"/>`).join("")+T(xc+1.4,YKL-14,`zur Steuerung ${S.leiste} /${POS["st:"+S.id]||""}`,{s:1.6,r:-90,a:"end"});
       s+=tabWert(xc+2.5,{nr:k.abg,sym:"knx",t1:k.t1,t2:k.t2||"Steuerung "+(S.name||"")});
       s+=hl; if(o.hits){ const xm=xc+2.5; s+=`<rect data-vpk="${X(k.id)}" x="${bX}" y="${bY}" width="${bW}" height="${bH}" fill="#000" fill-opacity="0" style="cursor:pointer"/>`+`<rect data-vpk="${X(k.id)}" data-vpz="bez" x="${xc-6}" y="${YT+43}" width="${xm+1.1-(xc-6)}" height="17" fill="#000" fill-opacity="0" style="cursor:text"/>`; } return s; }
     const xn=xc+n*5, xp=xn+5, tapN=tap.N;
     const hatN=k.funk.includes("N"), hatPE=k.funk.includes("PE"), dL=k.ans==="direkt"||k.ans==="l", dN=k.ans==="direkt"||k.ans==="npe", dPE=dN||k.ans==="pe";
-    if(hatN) s+=nPol?LP(xn,tapN,xn,YLS,"N")+dot(xn,tapN,"N")+kontakt(xn,YLS,"fiN",18,PC.N||K)+pin(xn,YLS-.6,String(1+2*n))+pin(xn,YLS+20.4,String(2+2*n))+LP(xn,YLS+18,xn,YKL-.8,"N"):LP(xn,tapN,xn,YKL-.8,"N")+dot(xn,tapN,"N"); if(hatPE) s+=LP(xp,YPE,xp,YKL-.8,"PE")+dot(xp,YPE,"PE");
+    const nVoll=F?PC.N:K;   /* N-Abgriff wie hagerCAD: vom Abgriff bis unter das Gerät durchgezogen, erst danach Strich-Strich */
+    if(hatN) s+=nPol?L(xn,tapN,xn,YLS,.37,nVoll)+dot(xn,tapN,"N")+kontakt(xn,YLS,"fiN",18,PC.N||K)+pin(xn,YLS-.6,String(1+2*n))+pin(xn,YLS+20.4,String(2+2*n))+LP(xn,YLS+18,xn,YKL-.8,"N"):L(xn,tapN,xn,YLS+18,.37,nVoll)+LP(xn,YLS+18,xn,YKL-.8,"N")+dot(xn,tapN,"N"); if(hatPE) s+=LP(xp,YPE,xp,YKL-.8,"PE")+dot(xp,YPE,"PE");
     /* Zusatzadern (z. B. DALI DA+/DA−) rechts neben PE: eigene Farbe im Verteiler, auf Wunsch über Hilfskontakte am Schutzgerät mit getrennt */
     const Z=k.zus||[], xz0=(hatPE?xp:hatN?xn:xc+(n-1)*5)+5;
     Z.forEach((z,j)=>{ const x=xz0+j*5, c=F?vpAderHex(z.i||z.a):K;
@@ -366,7 +379,8 @@ const VPG=(()=>{
         if(!t.fort){ s+=rcdK(g.rcd,t.xr); POS[g.rcd.kz]=rf(nr,t.xr,59); unter.push(`RCD ${g.rcd.kz}`); }
         else { P.forEach(p=>s+=pfeilL(34,YS[p],g.fortVon||"",p,`rcd:${g.rcd.kz}:${nr}:${p}`)); unter.push(`${g.rcd.kz} (Forts.)`); }
         const fortGeht=g._teile&&g._teile.indexOf(t)<g._teile.length-1, AB={}; t.kreise.forEach(({k,xc})=>kreisAbgriffe(k,xc,AB));
-        P.forEach((p,i)=>{ const x0=t.fort?34:t.xr+i*5, x1=fortGeht?392:Math.max(x0,AB[p]!=null?AB[p]:x0);   /* Max 02.12.2026: mit Fortsetzung laufen alle Leiter bis zum Pfeil */ if(x1>x0) s+=LP(x0,YS[p],x1,YS[p],p); });
+        P.forEach((p,i)=>{ const x0=t.fort?34:t.xr+i*5, x1=fortGeht?392:Math.max(x0,AB[p]!=null?AB[p]:x0);   /* Max 02.12.2026: mit Fortsetzung laufen alle Leiter bis zum Pfeil */ if(x1>x0) s+=LP(x0,YS[p],x1,YS[p],p); if(p==="N") SCH_ENDE.NS=x1; });
+        if(t.fort) s+=L(34,YS.N,50,YS.N,.37,F?PC.N:K);   /* unter dem Verweis „N 3-B,11“ durchgezogen (Max 02.12.2026) */;
         s+=T(t.fort?52:t.xr+(g.zwei?7:17),YS.L1-1.6,g.cu||"",{s:3.1});
         if(fortGeht) P.forEach(p=>s+=pfeilR(392,YS[p],`${nr+1}-B,1`,p,`rcd:${g.rcd.kz}:${nr+1}:${p}`));   /* Max 02.12.2026: wie hagerCAD bis an den Blattrand – Blätter nebeneinander gelegt laufen die Schienen durch */
         t.kreise.forEach(({k,xc})=>s+=kreis(k,xc,nr,YS,o)); }
