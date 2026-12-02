@@ -153,7 +153,10 @@ function vpoLoeschen(){ const Z=VPO_ZIEL; VPO_ZIEL=null; closeOverlays(); if(!Z)
   const name=L.titel||"Verteiler"; L.eintraege=[]; vtSchreiben(L); const g2=vtGeb(Z.g); g2.verteiler=g2.verteiler.filter(v=>v.id!==Z.v); ecGebSpeichern(g2);
   const P=vpoPins().filter(k=>k!==Z.g+"|"+Z.v); try{ localStorage.setItem(VPO_PIN_K,JSON.stringify(P)); }catch(e){}
   render(); toast(`„${name}“ gelöscht`); }
-document.addEventListener("contextmenu",e=>{ const b=e.target.closest&&e.target.closest('[data-act="vpAuf"][data-g][data-id]'); if(!b) return; e.preventDefault(); vpoMenue(e.clientX,e.clientY,b.dataset.g,b.dataset.id); });
+/* Was angeklickt ist, bleibt markiert, solange das Menü offen ist (Max 02.12.2026) */
+function vpoMarke(b){ document.querySelectorAll(".vpo-km").forEach(x=>x.classList.remove("vpo-km")); b.classList.add("vpo-km");
+  const weg=()=>{ const m=document.getElementById("menu"), d=document.getElementById("dlg"); if((!m||m.hidden)&&(!d||d.hidden)) b.classList.remove("vpo-km"); else requestAnimationFrame(weg); }; requestAnimationFrame(weg); }
+document.addEventListener("contextmenu",e=>{ const b=e.target.closest&&e.target.closest('[data-act="vpAuf"][data-g][data-id]'); if(!b) return; e.preventDefault(); vpoMarke(b); vpoMenue(e.clientX,e.clientY,b.dataset.g,b.dataset.id); });
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="vpoNameOk"],[data-act="vpoWegOk"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
   if(b.dataset.act==="vpoWegOk"){ vpoLoeschen(); return; }
   const Z=VPO_ZIEL, t=String(formVals().vpoName||"").trim(); VPO_ZIEL=null; closeOverlays(); if(!Z||!t) return; const g=vtGeb(Z.g), v=g&&g.verteiler.find(x=>x.id===Z.v); if(!v) return; v.name=t; v.updated=Date.now(); ecGebSpeichern(g); render(); toast("Umbenannt"); },true);
