@@ -27,23 +27,31 @@ const VPG=(()=>{
   function rahmen(nr,key,titel,unter,inhalt){ if(typeof VPC_NR!=="undefined") VPC_NR[key]=nr;
     let s=R(20,10,390,277,{w:.7});
     s+=L(25,15,405,15)+L(25,282,405,282)+L(25,10,25,287)+L(405,10,405,287);
-    for(let i=0;i<11;i++){ const x=25+i*RX; if(i) s+=L(x,10,x,15,.25)+L(x,282,x,287,.25); s+=T(x+RX/2,13.9,i+1,{s:3,a:"middle",f:GR})+T(x+RX/2,286.1,i+1,{s:3,a:"middle",f:GR}); }
-    for(let i=0;i<7;i++){ const y=15+i*RY; if(i) s+=L(20,y,25,y,.25)+L(405,y,410,y,.25); s+=T(22.5,y+RY/2+1,"ABCDEFG"[i],{s:3,a:"middle",f:GR})+T(407.5,y+RY/2+1,"ABCDEFG"[i],{s:3,a:"middle",f:GR}); }
+    for(let i=0;i<11;i++){ const x=25+i*RX; if(i) s+=L(x,10,x,15,.25)+L(x,282,x,287,.25); s+=T(x+RX/2,13.58,i+1,{s:3,a:"middle",f:GR})+T(x+RX/2,285.58,i+1,{s:3,a:"middle",f:GR}); }   /* Max 02.12.2026: mittig im Kästchen */
+    for(let i=0;i<7;i++){ const y=15+i*RY; if(i) s+=L(20,y,25,y,.25)+L(405,y,410,y,.25); s+=T(22.5,y+RY/2+1.08,"ABCDEFG"[i],{s:3,a:"middle",f:GR})+T(407.5,y+RY/2+1.08,"ABCDEFG"[i],{s:3,a:"middle",f:GR}); }
     { const P=[]; inhalt=String(inhalt).replace(/<circle class="vp-pkt"[^>]*\/>/g,m=>{ P.push(m); return ""; }); s+=inhalt+P.join(""); }
-    const y=252, rh=6; s+=R(25,y,380,30,{f:"#fff",w:.5});
+    /* Max 02.12.2026: Logo-Feld beginnt genau auf der Rasterlinie vor Spalte 9, Kennzeichenfeld auf der vor Spalte 11 */
+    const y=252, rh=6, XLG=+(25+8*RX).toFixed(2), XKZ=+(25+10*RX).toFixed(2); s+=R(25,y,380,30,{f:"#fff",w:.5});
     for(let i=1;i<5;i++) s+=L(25,y+i*rh,190,y+i*rh,.2);
-    s+=L(85,y,85,282,.2)+L(115,y,115,282,.2)+L(140,y,140,282)+L(158,y,158,y+4*rh,.2)+L(190,y,190,282)+L(300,y,300,282)+L(355,y,355,282);
+    s+=L(85,y,85,282,.2)+L(115,y,115,282,.2)+L(140,y,140,282)+L(158,y,158,y+4*rh,.2)+L(190,y,190,282)+L(XLG,y,XLG,282)+L(XKZ,y,XKZ,282);
     /* Schrift für den Ausdruck auf A4 (Max 02.12.2026): nichts unter 2,4 mm auf A3 */
     /* 02.12.2026 (Max, Vorbild hagerCAD): Schriftfeld so groß, dass es auch auf A4 verkleinert gut lesbar bleibt */
     ["3","2","1"].forEach((t,i)=>s+=T(26.5,y+i*rh+4.6,t,{s:3}));
     s+=T(26.5,y+3*rh+4.6,"Änderung",{s:3})+T(86.5,y+3*rh+4.6,"Datum",{s:3})+T(116.5,y+3*rh+4.6,"Geändert",{s:3});
-    s+=T(26.5,y+4*rh+4.6,"Maßstab: 1",{s:3})+T(86.5,y+4*rh+4.6,`Ik3: ${D.ik3?String(D.ik3).replace(".",",")+" kA":""}`,{s:3})+T(116.5,y+4*rh+4.6,`Ik1: ${D.ik1?String(D.ik1).replace(".",",")+" kA":""}`,{s:3});
+    /* Maßstab entfällt (Schaltplan), Ik3/Ik1 nur wenn bekannt */
+    if(D.ik3) s+=T(86.5,y+4*rh+4.6,`Ik3: ${String(D.ik3).replace(".",",")} kA`,{s:3}); if(D.ik1) s+=T(116.5,y+4*rh+4.6,`Ik1: ${String(D.ik1).replace(".",",")} kA`,{s:3});
     [["Plan-Nr.",D.dok],["Datum",D.datum],["Erstellt",D.ers],["Bestätigt",D.best]].forEach(([a,b],i)=>s+=T(141.5,y+i*rh+4.6,a,{s:2.6})+T(159.5,y+i*rh+4.6,b||"",{s:3,w:600}));
     s+=T(165,y+4*rh+4.6,D.netz,{s:3.2,a:"middle",w:700});
-    s+=T(192,y+4.8,"Projekt:",{s:2.8})+T(210,y+4.8,String(D.kunde||"").length>30?String(D.kunde).slice(0,29)+"…":D.kunde,{s:3.4,w:700})+L(190,y+6.5,300,y+6.5,.2)+T(192,y+11.4,"Angebot:",{s:2.8})+T(210,y+11.4,D.angebot||"",{s:3})+L(190,y+13,300,y+13,.2);
-    s+=T(245,y+21.6,titel,{s:5.4,a:"middle",w:700})+T(245,y+27.6,String(unter||"").length>40?String(unter).slice(0,39)+"…":unter,{s:3,a:"middle",f:GR});
-    if(D.logo) s+=`<image href="${D.logo}" x="304" y="${y+11}" width="47" height="8.2" preserveAspectRatio="xMidYMid meet"/>`;
-    s+=T(357,y+4.8,`Index:  ${D.index||"0"}`,{s:3})+L(355,y+6.5,405,y+6.5,.2)+T(357,y+12.4,D.anl,{s:3.4,w:700})+T(357,y+18.8,D.ort,{s:3.4,w:700})+L(355,y+24,405,y+24,.2)+T(357,y+28.8,"Blatt:",{s:3})+T(390,y+28.8,`${nr} / ${NBL}`,{s:3.6,a:"middle",w:700});
+    if(D.angebot) s+=T(192,y+4.8,"Projekt:",{s:2.8})+T(210,y+4.8,String(D.kunde||"").length>30?String(D.kunde).slice(0,29)+"…":D.kunde,{s:3.4,w:700})+L(190,y+6.5,XLG,y+6.5,.2)+T(192,y+11.4,"Angebot:",{s:2.8})+T(210,y+11.4,D.angebot,{s:3})+L(190,y+13,XLG,y+13,.2);
+    else s+=T(192,y+4.8,"Projekt",{s:2.6,f:GR})+T(192,y+10.9,String(D.kunde||"").length>34?String(D.kunde).slice(0,33)+"…":D.kunde,{s:4,w:700})+L(190,y+13,XLG,y+13,.2);   /* ohne Angebot: Projektname groß über beide Zeilen */
+    s+=T((190+XLG)/2,y+21.6,titel,{s:5.4,a:"middle",w:700})+T((190+XLG)/2,y+27.6,String(unter||"").length>40?String(unter).slice(0,39)+"…":unter,{s:3,a:"middle",f:GR});
+    if(D.logo) s+=`<image href="${D.logo}" x="${XLG+5}" y="${y+9}" width="${XKZ-XLG-10}" height="12" preserveAspectRatio="xMidYMid meet"/>`;
+    /* Kennzeichen (Max 02.12.2026): „=“ nur mit vergebener Anlage, statt „+HV“ Klartext „Verteiler: HV“ */
+    const anl=String(D.anl||"").replace(/^=/,"").trim(), xk=XKZ+1.8;
+    s+=T(xk,y+4.8,"Index",{s:2.6,f:GR})+T(405-1.8,y+4.8,String(D.index||"0"),{s:3.4,w:700,a:"end"})+L(XKZ,y+6.5,405,y+6.5,.2);
+    if(anl) s+=T(xk,y+11.6,"Anlage",{s:2.6,f:GR})+T(405-1.8,y+11.6,anl,{s:3,w:700,a:"end"});
+    s+=T(xk,anl?y+18.2:y+12.4,"Verteiler",{s:2.6,f:GR})+T(xk,anl?y+22.2:y+18.4,String(D.titel||"").length>14?String(D.titel).slice(0,13)+"…":D.titel||"",{s:3.6,w:700});
+    s+=L(XKZ,y+24,405,y+24,.2)+T(xk,y+28.8,"Blatt",{s:2.6,f:GR})+T(405-1.8,y+28.8,`${nr} / ${NBL}`,{s:3.6,a:"end",w:700});
     /* 02.12.2026 (Max: „wieso nicht die ganze Breite?“): wie hagerCAD bis 5 mm an den Papierrand – der Rahmen wird auf die volle Seite gezogen.
        Gezeichnet wird weiter im alten Raster (20…410 × 10…287), die Gruppe skaliert es auf 5…415 × 5…292. */
     return `<svg viewBox="0 0 420 297" xmlns="http://www.w3.org/2000/svg" font-family="Liberation Sans, Arial, Helvetica, sans-serif" data-blatt="${X(key)}"><rect x="0" y="0" width="420" height="297" fill="#fff"/><g class="vp-rm" transform="matrix(${VP_RM.join(" ")})">${s}</g></svg>`; }
