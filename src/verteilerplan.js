@@ -93,13 +93,13 @@ const VPG=(()=>{
   /* Wirklinie zwischen den Schaltstücken mehrpoliger Geräte – knapp unter den Spitzen, wie hagerCAD */
   /* Wirklinie (02.12.2026, Max: „man sieht das Schwarz unter der braunen Linie“): exakt am Schnittpunkt mit jedem Schaltstück berechnet und dort
      um Linienbreite + runde Kappe unterbrochen – die Striche stoßen an die Phasen an, liegen aber nirgends darunter. Pole im 5-mm-Raster ab x1, x2 immer. */
-  const WSPALT=.4, wirkSeg=(P,yy,mitte)=>{ let s=""; for(let i=0;i<P.length-1;i++) s+=L(f2(P[i]+WSPALT),yy,f2(P[i+1]-WSPALT),yy,.37,K,mitte||DASH); return s; };
+  const WSPALT=.4, wirkSeg=(P,yy,mitte,sp=WSPALT)=>{ let s=""; for(let i=0;i<P.length-1;i++) s+=L(f2(P[i]+sp),yy,f2(P[i+1]-sp),yy,.37,K,mitte||DASH); return s; };
   /* FI/LS-Wirklinie wie hagerCAD -F0.10 nachgemessen: keine Striche, sondern durchgezogen mit Mini-Dellen alle 0,76 mm (runde Kappen, die sich gerade berühren) */
   const DELLEN='stroke-dasharray=".53 .23"';   /* Dellen nur 0,04 mm tief je Seite wie Hager */
   const WDY_FILS=1.5;   /* FI/LS: Wirklinie 1,5 mm unter dem Schaltstück-Ende (Hager 1,36 mm × Blattmaßstab) – darüber sitzt das Hütchen frei */
   const wirk=(x1,x2,y,len,pfeilEnde,stil,dy=1)=>{ const off=-.2*len*((.37*len-dy)/(.37*len)), yy=f2(y+len*.33+dy), P=[]; for(let x=x1;x<=x2+.01;x+=5) P.push(x+off); if(Math.abs(P[P.length-1]-(x2+off))>.01) P.push(x2+off);
-    if(pfeilEnde) P[P.length-1]-=1.4;   /* FI/LS-N-Pol: Linie endet an der Pfeilspitze, das Schwarz läuft nicht über den blauen Pfeil */
-    return wirkSeg(P,yy,stil); };
+    /* FI/LS (Max 02.12.2026): Linie durchgehend von Schaltstück zu Schaltstück, UNTER dem braunen Schaltstück und dem blauen Pfeil – wie bei Hager */
+    return pfeilEnde?wirkSeg(P,yy,stil,0):wirkSeg(P,yy,stil); };
   const klemme=(x,y)=>C(x,y,.8);
   const pin=(x,y,t)=>T(x+.8,y,t,{s:2.6,f:GR});
   const geraetText=(x,y,Z)=>Z.map((t,i)=>t?T(x,y+(i?1.6:0)+i*2.9,t,{s:i?2.5:3.1,a:"end"}):"").join("");   /* feste Zeilen wie hagerCAD: fehlt ein Wert, bleibt seine Zeile leer (Max 02.12.2026) */   /* 02.12.2026 (Max: „Q unfassbar dick“): wie hagerCAD nachgemessen – BMK 3,1 mm normal, Daten 2,5 mm, Zeilenabstand 2,9 mm */
