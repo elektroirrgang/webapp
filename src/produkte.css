@@ -144,3 +144,12 @@
 
 .pd-aehnlich{position:absolute;left:12px;bottom:12px;padding:4px 10px;border-radius:999px;background:var(--sc-high);color:var(--on-sv);font-size:12px;line-height:1.3}
 .pd-seite.ohne-ans .ans-seg,.pd-seite.ohne-ans .such-ans{display:none!important}
+/* Intelligente Suche (1.70.0) */
+.pd-erkannt{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:8px 14px;border-radius:14px;background:var(--sc-low);color:var(--on-sv);font-size:13px;line-height:1.4}
+.pd-erkannt .ic{width:18px;height:18px;flex:none}.pd-erkannt b{color:var(--on-surface);font-weight:600}
+.pd-gr{margin:0 0 20px}.pd-gh{display:flex;align-items:baseline;gap:8px;margin:4px 4px 8px;font-size:15px;font-weight:600}.pd-gh small{font-size:12.5px;font-weight:500;color:var(--on-sv)}
+.pd-galle{display:inline-flex;align-items:center;gap:2px;margin:6px 0 0 4px}.pd-galle .ic{width:18px;height:18px}
+.pd-hers{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pd-her{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border:0;border-radius:14px;background:var(--sc-low);color:var(--on-surface);font:inherit;text-align:left;cursor:pointer;min-width:0}
+.pd-her:hover{background:var(--sc-high)}.pd-her b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pd-her small{color:var(--on-sv);font-size:12.5px}
+@media (max-width:743px){.pd-hers{grid-template-columns:1fr 1fr}}
