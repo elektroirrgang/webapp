@@ -909,6 +909,7 @@ html,body{overscroll-behavior-y:none}
 .pick-i.pick-hl{background:color-mix(in srgb,var(--on-surface) 10%,transparent)}
 .pick-m{color:var(--primary);font-weight:800}
 .pick-leer{padding:14px 12px;color:var(--on-sv);font-size:14px}
+.pick-akt{margin-top:4px;padding-top:4px;box-shadow:0 -1px 0 color-mix(in srgb,var(--on-surface) 10%,transparent)}.pick-akt .pick-i{color:var(--primary)}
 
 /* Vorschlagsliste statt System-Datalist */
 .vl{position:fixed;z-index:96;background:var(--sc-high);border-radius:16px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.24),0 2px 6px rgba(0,0,0,.12);overflow:auto;overscroll-behavior:contain;animation:menuAuf .16s cubic-bezier(.2,.8,.2,1);transform-origin:top center}
@@ -1286,7 +1287,7 @@ function canEdit(rec){ if(!rec) return false; if(!SYNC_ON||rec.demo) return true
 function darfLoeschen(rec){ if(!rec) return false; if(!SYNC_ON||rec.demo) return true; if(!ME.signedIn) return false;
   return ME.admin||!rec.createdBy||!rec.createdBy.mail||sameUser(rec.createdBy,ME); }
 function adrText(r){ if(!r) return ""; const z=[r.strasse,[r.plz,r.ort].filter(Boolean).join(" ")].filter(Boolean).join(", "); return z||r.adresse||""; }
-function kundenOpts(){ return [["","Kunde wählen …"],...live("kunden").sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"de")).map(k=>[k.id,k.name+(k.kdnr?` (${k.kdnr})`:""),adrText(k)])]; }
+function kundenOpts(){ return [["","Auswählen …"],...live("kunden").sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"de")).map(k=>[k.id,k.name+(k.kdnr?` (${k.kdnr})`:""),adrText(k)])]; }
 function adrSplit(r){ if(r.strasse||r.plz||r.ort||!r.adresse) return; const m=r.adresse.match(/^(.*?),\s*(\d{5})\s+(.+)$/); if(m){ r.strasse=m[1]; r.plz=m[2]; r.ort=m[3]; } else r.strasse=r.adresse; }
 /* Rechte: SharePoint-Website-Adresse ⇒ nur Sites.Selected (Zugriff nur auf diese eine Website), sonst Freigabe-Link ⇒ Files.ReadWrite.All */
 const SITE_MODUS=/^https:\/\/[^/]+\.sharepoint\.com\/sites\/[^/?#]+/i.test(CONFIG.shareUrl||"")&&!/\/:[a-z]:\//i.test(CONFIG.shareUrl||"");
@@ -1543,9 +1544,11 @@ function ta(path,label,val,o={}){
   const bind=o.form?`data-f="${esc(path)}"`:`data-bind="${esc(path)}"`, id=o.form?"f_"+path:path;
   return `<div class="tf${o.ph?" fl":""}${o.full?" full":""}"><textarea id="${esc(id)}" ${bind} placeholder="${esc(o.ph||" ")}">${esc(val)}</textarea><label for="${esc(id)}">${esc(label)}</label></div>`;
 }
+/* 02.12.2026 (Max): Platzhalter wie „Kunde wählen …“ / „Bitte wählen“ heißen im Feld nur „Auswählen …“ und stehen nicht in der Liste */
+const SF_PH=/^(bitte\s+)?(\S+\s+)?(aus)?wählen\b/i;
 function sf(path,label,val,opts,o={}){
   const bind=o.form?`data-f="${esc(path)}"`:`data-bind="${esc(path)}"`, id=o.form?"f_"+path:path;
-  return `<div class="tf fl${o.full?" full":""}"><select id="${esc(id)}" ${bind}${o.such?` data-such="${o.such===true?1:esc(o.such)}"`:""}>${opts.map(x=>{ const [v,t,u]=Array.isArray(x)?x:[x,x]; return `<option value="${esc(v)}"${u?` data-u="${esc(u)}"`:""} ${v===val?"selected":""}>${esc(t||"–")}</option>`; }).join("")}</select><label for="${esc(id)}">${esc(label)}</label><span class="arr">${icon("drop")}</span></div>`;
+  return `<div class="tf fl${o.full?" full":""}"><select id="${esc(id)}" ${bind}${o.such?` data-such="${o.such===true?1:esc(o.such)}"`:""}>${opts.map(x=>{ let [v,t,u]=Array.isArray(x)?x:[x,x]; const ph=v===""&&SF_PH.test(String(t||"")); if(ph) t="Auswählen …"; return `<option value="${esc(v)}"${u?` data-u="${esc(u)}"`:""}${ph?" data-ph=\"1\"":""} ${v===val?"selected":""}>${esc(t||"–")}</option>`; }).join("")}</select><label for="${esc(id)}">${esc(label)}</label><span class="arr">${icon("drop")}</span></div>`;
 }
 const datalist=(id,vals)=>`<datalist id="${id}">${[...new Set(vals.map(v=>String(v||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"de",{numeric:true})).map(v=>`<option value="${esc(v)}">`).join("")}</datalist>`;
 const seg=(act,cur,opts,cls="")=>`<div class="seg ${cls}" role="group">${opts.map(([v,t])=>`<button type="button" data-act="${act}" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${icon("check")}${esc(t)}</button>`).join("")}</div>`;
@@ -1848,10 +1851,11 @@ document.addEventListener("click",e=>{
     w.forEach(([i,l])=>{ if(i<p) return; o+=esc(t.slice(p,i))+`<b class="pick-m">${esc(t.slice(i,i+l))}</b>`; p=i+l; }); return o+esc(t.slice(p)); };
   const waehle=v=>{ const sel=offen; zu(); sel.value=v; sel.dispatchEvent(new Event("input",{bubbles:true})); sel.dispatchEvent(new Event("change",{bubbles:true})); };
   const zeile=(o,q,uq)=>o.g!=null?`<div class="pick-g">${esc(o.g)}</div>`:`<button type="button" class="pick-i${o.v===offen.value?" an":""}" data-pv="${esc(o.v)}" role="option"><span>${mark(o.t||"–",q)}</span>${o.u?`<small>${mark(o.u,uq?q:"")}</small>`:""}</button>`;
-  const liste=q=>{ if(!q){ let L=O; if(kunden&&!L.some(o=>o.g!=null)&&L.filter(o=>o.v).length>12){ const a=[]; let b=null; L.forEach(o=>{ if(!o.v){ a.push(o); return; } const c=norm(o.t).charAt(0).toUpperCase(), B=/[A-Z]/.test(c)?c:"#"; if(B!==b){ a.push({g:B}); b=B; } a.push(o); }); L=a; } return L.map(o=>zeile(o,"")).join(""); }
+  const akt=o=>o.g==null&&/^__/.test(o.v), ende=()=>{ const A=O.filter(akt); return A.length?`<div class="pick-akt">${A.map(o=>zeile(o,"")).join("")}</div>`:""; };
+  const liste=q=>{ if(!q){ let L=O.filter(o=>!akt(o)); if(kunden&&!L.some(o=>o.g!=null)&&L.filter(o=>o.v).length>12){ const a=[]; let b=null; L.forEach(o=>{ if(!o.v){ a.push(o); return; } const c=norm(o.t).charAt(0).toUpperCase(), B=/[A-Z]/.test(c)?c:"#"; if(B!==b){ a.push({g:B}); b=B; } a.push(o); }); L=a; } return L.map(o=>zeile(o,"")).join("")+ende(); }
     const W=q.split(/\s+/).filter(Boolean), wa=x=>new RegExp("(^|[^a-z0-9])"+x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
-    const T=O.filter(o=>o.g==null&&o.v!=="").map(o=>{ const n=norm(o.t), h=n+" "+norm(o.u); const r=n.startsWith(q)?0:wa(q).test(n)?1:n.includes(q)?2:W.every(x=>h.includes(x))?(W.every(x=>wa(x).test(h))?3:4):-1; return {o,r}; }).filter(x=>x.r>=0).sort((a,b)=>a.r-b.r);
-    return T.length?T.map(x=>zeile(x.o,q,x.r>=3)).join(""):`<div class="pick-leer">Nichts gefunden für „${esc(q)}“</div>`; };
+    const T=O.filter(o=>o.g==null&&o.v!==""&&!akt(o)).map(o=>{ const n=norm(o.t), h=n+" "+norm(o.u); const r=n.startsWith(q)?0:wa(q).test(n)?1:n.includes(q)?2:W.every(x=>h.includes(x))?(W.every(x=>wa(x).test(h))?3:4):-1; return {o,r}; }).filter(x=>x.r>=0).sort((a,b)=>a.r-b.r);
+    return (T.length?T.map(x=>zeile(x.o,q,x.r>=3)).join(""):`<div class="pick-leer">Nichts gefunden für „${esc(q)}“</div>`)+ende(); };
   const markiere=()=>{ const B=[...document.querySelectorAll("#pick .pick-i")]; B.forEach((b,i)=>b.classList.toggle("pick-hl",i===hl)); if(B[hl]) B[hl].scrollIntoView({block:"nearest"}); };
   document.addEventListener("click",e=>{
     if(e.target.closest("#pickBg")){ zu(); return; }
@@ -1859,7 +1863,7 @@ document.addEventListener("click",e=>{
     if(e.target.closest("#pick")) return;
     const tf=e.target.closest(".tf"); if(!tf||tf.closest(".kat-wahl,.tl-sel")) return; const sel=tf.querySelector("select"); if(!sel||sel.disabled) return;
     e.preventDefault(); e.stopPropagation(); zu(); offen=sel;
-    const r=tf.getBoundingClientRect(); O=[]; [...sel.children].forEach(c=>{ if(c.tagName==="OPTGROUP"){ O.push({g:c.label}); [...c.children].forEach(o=>O.push({v:o.value,t:o.textContent,u:o.dataset.u||""})); } else O.push({v:c.value,t:c.textContent,u:c.dataset.u||""}); });
+    const r=tf.getBoundingClientRect(); O=[]; [...sel.children].forEach(c=>{ if(c.tagName==="OPTGROUP"){ O.push({g:c.label}); [...c.children].forEach(o=>O.push({v:o.value,t:o.textContent,u:o.dataset.u||"",ph:!!o.dataset.ph})); } else O.push({v:c.value,t:c.textContent,u:c.dataset.u||"",ph:!!c.dataset.ph}); }); O=O.filter(o=>!o.ph);
     kunden=sel.dataset.such==="kunden"||/kunde/i.test(sel.id); const such=kunden||sel.dataset.such==="1"||O.filter(o=>o.g==null).length>10;
     const bg=document.createElement("div"); bg.id="pickBg"; document.body.appendChild(bg);
     const m=document.createElement("div"); m.id="pick"; m.className="pick"+(such?" mit-such":""); m.setAttribute("role","listbox");
