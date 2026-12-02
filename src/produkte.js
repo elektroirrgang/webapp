@@ -282,7 +282,7 @@ function produktView(p){ pdZulMerken(p.id); const e=p.knx, w=p.wb, L=pdLinks(p),
   const unter=v=>{ const d=pdEigenschaften(v).filter(([l,x])=>!E.some(([l2,x2])=>l2===l&&x2===x)).map(x=>x[1]); return d.slice(0,3).join(" · "); };
   return `<div class="pd-seite2">${pfad}
     <div class="pd-held">
-      <div class="pd-hbild pd-gross${p.gkDatei||p.bild||p.knx||p.net?"":" leer"}">${pdBild(p)}</div>
+      <div class="pd-hbild pd-gross${p.gkDatei||p.bild||p.knx||p.net?"":" leer"}">${pdBild(p)}${p.bildAehnlich?`<span class="pd-aehnlich">Abbildung ähnlich</span>`:""}</div>
       <div class="pd-hinfo">
         <div class="pd-hmarke">${esc(p.h||"Ohne Hersteller")}</div>
         <h1 class="pd-hname">${esc(p.name)}</h1>
