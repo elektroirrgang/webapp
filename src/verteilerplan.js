@@ -80,7 +80,7 @@ const VPG=(()=>{
     const rein=t=>{ const [hx,hy]=P(t), g=(d,e)=>`${f(hx+nx*d+ux*e)} ${f(hy+ny*d+uy*e)}`;
       return `<path d="M${g(3,0)} L${g(0,0)}" fill="none" stroke="${c}" stroke-width=".37"/>`+`<path d="M${g(.73,.6)} L${g(.73,-.6)} L${g(1.65,0)} Z" fill="${c}" stroke="${c}" stroke-width=".22" stroke-linejoin="round"/>`+`<path d="M${g(1.95,.55)} L${g(1.95,-.55)}" fill="none" stroke="${c}" stroke-width=".37"/>`; };
     if(mark==="ls"){ const [sx,sy]=P(.12), ex=sx+nx*3, ey=sy+ny*3; s+=L(f(sx),f(sy),f(ex-nx*.9),f(ey-ny*.9),.35,c)+spitze(ex,ey,nx,ny); }
-    if(mark==="fi"||mark==="fiN"||mark==="fils") s+=rein(mark==="fils"?.25:mark==="fiN"?.17:.22);   /* Lage wie hagerCAD: FI/LS-Außenleiter unter dem Hütchen, N-Pol etwas höher */
+    if(mark==="fi"||mark==="fiN"||mark==="fils") s+=rein(mark==="fils"?.25:mark==="fiN"?1/(.37*len):.22);   /* N-Pol des FI/LS: Pfeil trifft das Schaltstück genau am Ende der Wirklinie (wie hagerCAD, Max 02.12.2026) */   /* Lage wie hagerCAD: FI/LS-Außenleiter unter dem Hütchen, N-Pol etwas höher */
     if(mark==="fi") s+=C(x,y+a+.5,.5,{s:c,w:.37});
     if(mark==="fils"){ const [ax,ay]=P(.04), q=(n,u)=>`${f(ax+nx*n+ux*u)} ${f(ay+ny*n+uy*u)}`;
       s+=`<path d="M${q(0,0)} L${q(.95,0)} L${q(.95,.95)} L${q(1.9,.95)} L${q(1.9,0)} L${q(2.8,0)}" fill="none" stroke="${c}" stroke-width=".37" stroke-linejoin="round" stroke-linecap="round"/>`; }
@@ -94,7 +94,9 @@ const VPG=(()=>{
   /* Wirklinie (02.12.2026, Max: „man sieht das Schwarz unter der braunen Linie“): exakt am Schnittpunkt mit jedem Schaltstück berechnet und dort
      um Linienbreite + runde Kappe unterbrochen – die Striche stoßen an die Phasen an, liegen aber nirgends darunter. Pole im 5-mm-Raster ab x1, x2 immer. */
   const WSPALT=.4, wirkSeg=(P,yy,mitte)=>{ let s=""; for(let i=0;i<P.length-1;i++) s+=L(f2(P[i]+WSPALT),yy,f2(P[i+1]-WSPALT),yy,.37,K,mitte||DASH); return s; };
-  const wirk=(x1,x2,y,len)=>{ const off=-.2*len*((.37*len-1)/(.37*len)), yy=f2(y+len*.33+1), P=[]; for(let x=x1;x<=x2+.01;x+=5) P.push(x+off); if(Math.abs(P[P.length-1]-(x2+off))>.01) P.push(x2+off); return wirkSeg(P,yy); };
+  const wirk=(x1,x2,y,len,pfeilEnde)=>{ const off=-.2*len*((.37*len-1)/(.37*len)), yy=f2(y+len*.33+1), P=[]; for(let x=x1;x<=x2+.01;x+=5) P.push(x+off); if(Math.abs(P[P.length-1]-(x2+off))>.01) P.push(x2+off);
+    if(pfeilEnde) P[P.length-1]-=1.4;   /* FI/LS-N-Pol: Linie endet an der Pfeilspitze, das Schwarz läuft nicht über den blauen Pfeil */
+    return wirkSeg(P,yy); };
   const klemme=(x,y)=>C(x,y,.8);
   const pin=(x,y,t)=>T(x+.8,y,t,{s:2.6,f:GR});
   const geraetText=(x,y,Z)=>Z.map((t,i)=>t?T(x,y+(i?1.6:0)+i*2.9,t,{s:i?2.5:3.1,a:"end"}):"").join("");   /* feste Zeilen wie hagerCAD: fehlt ein Wert, bleibt seine Zeile leer (Max 02.12.2026) */   /* 02.12.2026 (Max: „Q unfassbar dick“): wie hagerCAD nachgemessen – BMK 3,1 mm normal, Daten 2,5 mm, Zeilenabstand 2,9 mm */
@@ -219,7 +221,7 @@ const VPG=(()=>{
     if(U){ if(n>1) s+=L(xc-1.8,YK2+8.3,xc+n*5-1.8,YK2+8.3,.37,K,DASH); s+=geraetText(xc-4.4,YK2+3,U.akt?[U.bmk,`Kanal ${U.kanal}`,U.kan?`${U.kan} fach`:""]:[U.bmk,POS[U.bmk]?"/"+POS[U.bmk]:""]); }
     /* FI/LS (hagerCAD): der N-Pol schaltet mit – eigener Kontakt mit Auslösepfeil, Wirklinie über alle Pole, kein IΔ-Kasten */
     const nPol=k.rcbo&&k.funk.includes("N");
-    if((n>1&&!(k.sich&&k.sich.art==="si"))||nPol) s=wirk(xc,nPol?xc+n*5:xc+(n-1)*5,YLS,18)+s;   /* Schmelzsicherungen schalten nicht gemeinsam – keine Wirklinie */
+    if((n>1&&!(k.sich&&k.sich.art==="si"))||nPol) s=wirk(xc,nPol?xc+n*5:xc+(n-1)*5,YLS,18,nPol&&k.rcbo)+s;   /* Schmelzsicherungen schalten nicht gemeinsam – keine Wirklinie */
     if(k.sich) s+=geraetText(xc-(k.sich.art==="nh"?6:4.4),YLS-1,[k.kz,k.code,k.sich.kl,k.sich.In&&`${k.sich.In} A`,k.sich.gr]);   /* Text wie hagerCAD: gG / 63 A / D02 */
     else s+=geraetText(k.rcbo?xc-7.6:xc-4.4,YLS-1,[k.kz,k.code,k.c,k.In&&`${String(k.In).replace(".",",")} A`,k.icn&&`${k.icn} kA`,...(k.rcbo?[k.idn&&`${k.idn} mA`,k.fityp]:[])]);   /* wie hagerCAD: MBS / B / 16 A / 6 kA – FI/LS dazu 30 mA / A */
     POS[k.kz]=rf(blatt,xc,YLS+9);
