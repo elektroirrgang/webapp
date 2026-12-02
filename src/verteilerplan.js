@@ -1134,3 +1134,25 @@ document.addEventListener("click",e=>{ if(nav.v==="vplan"&&VP.zog&&Date.now()-VP
     case "vpAbg": vpAbgang(+b.dataset.v||1); return;
     case "vpTextOk": { const t=String(formVals().vpTx||"").trim(); closeOverlays(); if(t&&VP_TXT) vpNotiz({typ:"text",x:VP_TXT[0],y:VP_TXT[1],text:t.slice(0,200)}); VP_TXT=null; return; }
   } },true);
+
+/* Max 02.12.2026: Pfeile der Blattleiste gedrückt halten = schnell durchblättern.
+   Kurzer Klick bleibt ein Schritt. Ab 0,4 s Halten läuft es los und wird schneller; währenddessen werden nur Reiter und Blattbild
+   getauscht (leicht), beim Loslassen wird das Blatt vollständig aufgebaut. */
+(()=>{ let t=null, n=0, lief=false, rich=0, sperre=false;
+  const B=()=>[...document.querySelectorAll('#vpTabs [data-act="vpBlatt"]')];
+  const zeige=nb=>{ const S=VP.S||[]; B().forEach((x,i)=>{ if(i===nb) x.setAttribute("aria-current","true"); else x.removeAttribute("aria-current"); });
+    const a=B()[nb]; if(a) a.scrollIntoView({block:"nearest",inline:"center"});
+    const sf=document.querySelector(".vpa-sf0"); if(sf) sf.textContent=`Blatt ${nb+1} von ${S.length}`;
+    const bl=document.getElementById("vpBlatt"); if(bl&&S[nb]){ bl.innerHTML=S[nb].svg; bl.dataset.key=S[nb].key; }
+    document.querySelectorAll(".vpa-rp").forEach(p=>{ const vor=p.classList.contains("dreh"); p.disabled=vor?nb<=0:nb>=S.length-1; }); };
+  const schritt=()=>{ const S=VP.S||[], alt=+nav.b||0, nb=Math.max(0,Math.min(S.length-1,alt+rich)); if(nb===alt){ t=null; return; }
+    nav.b=nb; lief=true; n++; zeige(nb); t=setTimeout(schritt,n<3?200:n<8?120:70); };
+  const ende=()=>{ if(t){ clearTimeout(t); t=null; } if(lief){ lief=false; sperre=true; setTimeout(()=>sperre=false,350); VP.sel=null; VP.selP=null; render(); } rich=0; };
+  document.addEventListener("pointerdown",e=>{ const p=e.target.closest&&e.target.closest(".vpa-reiter .vpa-rp"); if(!p||p.disabled||e.button>0) return;
+    rich=p.classList.contains("dreh")?-1:1; n=0; lief=false; t=setTimeout(schritt,400); });
+  ["pointerup","pointercancel"].forEach(ev=>addEventListener(ev,()=>{ if(rich) ende(); },true));
+  addEventListener("blur",e=>{ if(e.target===window&&rich) ende(); });   /* nur Fenster-Blur – Fokuswechsel auf den Knopf zählt nicht */
+  /* nach dem Halten den anschließenden Klick schlucken – sonst springt es ein Blatt zu weit */
+  document.addEventListener("click",e=>{ if(sperre&&e.target.closest&&e.target.closest(".vpa-rp")){ e.stopPropagation(); e.preventDefault(); sperre=false; } },true);
+  document.addEventListener("contextmenu",e=>{ if(e.target.closest&&e.target.closest(".vpa-reiter .vpa-rp")) e.preventDefault(); });
+})();

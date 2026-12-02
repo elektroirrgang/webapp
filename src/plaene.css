@@ -1204,3 +1204,6 @@ body.kxa-zieht .kxa-baum [data-ziel]{background:var(--sc-high)}
 .vs-ktz{display:grid;grid-template-columns:1fr 1.2fr 1fr 36px;gap:6px;align-items:center}
 .vs-ktw{width:36px;height:36px;border:0;border-radius:18px;background:var(--sc-high);color:var(--on-sv);display:grid;place-items:center;cursor:pointer}
 .vs-ktw .ic{width:18px;height:18px}
+
+/* 02.12.2026 Halten zum Durchblättern: kein Markieren/Kontextmenü auf dem Pfeil */
+.vpa-reiter .vpa-rp{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
