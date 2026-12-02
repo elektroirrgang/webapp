@@ -75,10 +75,12 @@ const VPG=(()=>{
     const bl=Math.hypot(x-tx,y+b-ty), ux=(tx-x)/bl, uy=(ty-y-b)/bl, nx=uy, ny=-ux;   /* u: Schaltstück nach oben, n: senkrecht nach links unten */
     const P=t=>[tx+(x-tx)*t,ty+(y+b-ty)*t], f=v=>+v.toFixed(2);
     const spitze=(qx,qy,dx,dy)=>`<path d="M${f(qx)} ${f(qy)} L${f(qx-dx*1.1-dy*.45)} ${f(qy-dy*1.1+dx*.45)} L${f(qx-dx*1.1+dy*.45)} ${f(qy-dy*1.1-dx*.45)} Z" fill="${c}"/>`;
-    const rein=t=>{ const [hx,hy]=P(t), qx=hx+nx*3.1, qy=hy+ny*3.1, kx=hx+nx*1.45, ky=hy+ny*1.45;
-      return L(f(qx),f(qy),f(hx+nx*.9),f(hy+ny*.9),.35,c)+spitze(hx,hy,-nx,-ny)+L(f(kx+ux*.55),f(ky+uy*.55),f(kx-ux*.55),f(ky-uy*.55),.35,c); };
+    /* FI-Auslösepfeil wie hagerCAD nachgemessen (Rescue -F0.10, Max 02.12.2026): Schaft 3 mm vom Schaltstück schräg nach links unten,
+       Dreieck mit der breiten Seite 0,73 mm vor dem Schaltstück, Spitze (leicht stumpf) zeigt nach außen auf den Querstrich bei 1,95 mm */
+    const rein=t=>{ const [hx,hy]=P(t), g=(d,e)=>`${f(hx+nx*d+ux*e)} ${f(hy+ny*d+uy*e)}`;
+      return `<path d="M${g(3,0)} L${g(0,0)}" fill="none" stroke="${c}" stroke-width=".37"/>`+`<path d="M${g(.73,.6)} L${g(.73,-.6)} L${g(1.65,0)} Z" fill="${c}" stroke="${c}" stroke-width=".22" stroke-linejoin="round"/>`+`<path d="M${g(1.95,.55)} L${g(1.95,-.55)}" fill="none" stroke="${c}" stroke-width=".37"/>`; };
     if(mark==="ls"){ const [sx,sy]=P(.12), ex=sx+nx*3, ey=sy+ny*3; s+=L(f(sx),f(sy),f(ex-nx*.9),f(ey-ny*.9),.35,c)+spitze(ex,ey,nx,ny); }
-    if(mark==="fi"||mark==="fiN"||mark==="fils") s+=rein(mark==="fils"?.3:.22);
+    if(mark==="fi"||mark==="fiN"||mark==="fils") s+=rein(mark==="fils"?.25:mark==="fiN"?.17:.22);   /* Lage wie hagerCAD: FI/LS-Außenleiter unter dem Hütchen, N-Pol etwas höher */
     if(mark==="fi") s+=C(x,y+a+.5,.5,{s:c,w:.37});
     if(mark==="fils"){ const [ax,ay]=P(.04), q=(n,u)=>`${f(ax+nx*n+ux*u)} ${f(ay+ny*n+uy*u)}`;
       s+=`<path d="M${q(0,0)} L${q(.95,0)} L${q(.95,.95)} L${q(1.9,.95)} L${q(1.9,0)} L${q(2.8,0)}" fill="none" stroke="${c}" stroke-width=".37" stroke-linejoin="round" stroke-linecap="round"/>`; }
@@ -95,7 +97,7 @@ const VPG=(()=>{
   const wirk=(x1,x2,y,len)=>{ const off=-.2*len*((.37*len-1)/(.37*len)), yy=f2(y+len*.33+1), P=[]; for(let x=x1;x<=x2+.01;x+=5) P.push(x+off); if(Math.abs(P[P.length-1]-(x2+off))>.01) P.push(x2+off); return wirkSeg(P,yy); };
   const klemme=(x,y)=>C(x,y,.8);
   const pin=(x,y,t)=>T(x+.8,y,t,{s:2.6,f:GR});
-  const geraetText=(x,y,Z)=>Z.filter(Boolean).map((t,i)=>T(x,y+(i?1.2:0)+i*3.6,t,{s:i?2.7:3.1,a:"end"})).join("");   /* 02.12.2026 (Max: „Q unfassbar dick“): wie hagerCAD nachgemessen – BMK 3,1 mm normal, Daten 2,7 mm */
+  const geraetText=(x,y,Z)=>Z.map((t,i)=>t?T(x,y+(i?1.6:0)+i*2.9,t,{s:i?2.5:3.1,a:"end"}):"").join("");   /* feste Zeilen wie hagerCAD: fehlt ein Wert, bleibt seine Zeile leer (Max 02.12.2026) */   /* 02.12.2026 (Max: „Q unfassbar dick“): wie hagerCAD nachgemessen – BMK 3,1 mm normal, Daten 2,5 mm, Zeilenabstand 2,9 mm */
   function LP(x1,y1,x2,y2,p,w=.37){   /* Linienstärke wie hagerCAD 0,38 mm auf dem Blatt (vorher 0,45 → zu fett) */
     /* Linienarten 1:1 aus hagerCAD nachgemessen (Rescue-Plan, 02.12.2026): N = langer Strich + kurzer Strich (11,5 · 1,8 · 2 · 1,8 mm),
        PE = langer Strich + Punkt (14,5 · 1,6 · Punkt · 1,6 mm). Gilt farbig und schwarz-weiß gleich – nur die Farbe wechselt. Werte ohne die runden Enden (Strich + Linienbreite = sichtbar). */
@@ -197,7 +199,7 @@ const VPG=(()=>{
     P.forEach((p,i)=>{ const x=xr+i*5; s+=LP(x,YB[p],x,38,p)+dot(x,YB[p],p)+kontakt(x,38,"fi",16,PC[p]||K)+LP(x,54,x,YS[p],p)+pin(x,37.4,tp[i])+pin(x,56.4,bt[i]); });
     const w=(P.length-1)*5;
     s=wirk(xr,xr+w,38,16)+s;   /* hagerCAD: kein IΔ-Kasten – die FI-Funktion zeigt der Auslösepfeil, Bemessungsfehlerstrom und Typ stehen im Text */
-    return s+geraetText(xr-7,38,[g.kz,g.code,g.in&&`${g.in} A`,g.idn&&`${g.idn} mA`,g.typ&&`Typ ${g.typ}`]); }
+    return s+geraetText(xr-7,38,[g.kz,g.code,g.in&&`${g.in} A`,g.idn&&`${g.idn} mA`,g.typ]); }   /* wie hagerCAD -F1.0: CDS / 40 A / 30 mA / A */
   function kreis(k,xc,blatt,tap,o){ let s=""; const ph=k.p3?["L1","L2","L3"]:[k.ph], n=ph.length, wEnde=xc+(n+1)*5;
     /* Markierung deckt den ganzen Abgang ab: vom Abgriff an der Schiene bis unter die Bezeichnung, inklusive Gerätetexte links */
     const bY=Math.min(...ph.map(p=>tap[p]),tap.N)-2.5, bX=xc-17, bW=breite(k)-2, bH=250.5-bY;
@@ -219,7 +221,7 @@ const VPG=(()=>{
     const nPol=k.rcbo&&k.funk.includes("N");
     if((n>1&&!(k.sich&&k.sich.art==="si"))||nPol) s=wirk(xc,nPol?xc+n*5:xc+(n-1)*5,YLS,18)+s;   /* Schmelzsicherungen schalten nicht gemeinsam – keine Wirklinie */
     if(k.sich) s+=geraetText(xc-(k.sich.art==="nh"?6:4.4),YLS-1,[k.kz,k.code,k.sich.kl,k.sich.In&&`${k.sich.In} A`,k.sich.gr]);   /* Text wie hagerCAD: gG / 63 A / D02 */
-    else s+=geraetText(k.rcbo?xc-7.6:xc-4.4,YLS-1,[k.kz,k.code,[k.c,k.In&&`${String(k.In).replace(".",",")} A`].filter(Boolean).join(" "),k.icn&&`${k.icn} kA`,k.rcbo&&([k.idn?`${k.idn} mA`:"FI/LS",k.fityp&&`Typ ${k.fityp}`].filter(Boolean).join(" "))]);
+    else s+=geraetText(k.rcbo?xc-7.6:xc-4.4,YLS-1,[k.kz,k.code,k.c,k.In&&`${String(k.In).replace(".",",")} A`,k.icn&&`${k.icn} kA`,...(k.rcbo?[k.idn&&`${k.idn} mA`,k.fityp]:[])]);   /* wie hagerCAD: MBS / B / 16 A / 6 kA – FI/LS dazu 30 mA / A */
     POS[k.kz]=rf(blatt,xc,YLS+9);
     if(k.intern){ const S=k.intern; s+=ph.map((p,i)=>`<path d="M${xc+i*5-1} ${YKL-12} L${xc+i*5+1} ${YKL-12} L${xc+i*5} ${YKL-9.8} Z" fill="${K}"/>`).join("")+T(xc+1.4,YKL-14,`zur Steuerung ${S.leiste} /${POS["st:"+S.id]||""}`,{s:1.6,r:-90,a:"end"});
       s+=tabWert(xc+2.5,{nr:k.abg,sym:"knx",t1:k.t1,t2:k.t2||"Steuerung "+(S.name||"")});
@@ -718,7 +720,7 @@ function vpModell(gid,vId){ const L=vtL(gid,vId), g=vtGeb(gid), v=g&&g.verteiler
       const ohneN=vp.n==="0"||(vp.n==null&&p3&&!!kab&&kab.n===4), ohnePE=vp.pe==="0";
       const funk=[...(p3?["L1","L2","L3"]:["L"]),...(ohneN?[]:["N"]),...(ohnePE?[]:["PE"])], adern=kab?kab.n:(+vp.adern||funk.length);
       const zus=(Array.isArray(vp.zus)?vp.zus:[]).filter(z=>z&&z.f), pd=vpProdukt(e), TE=typeof legTeile==="function"?legTeile(e,vp.sym||vpSymAuto(e.bez,p3)):{was:e.bez||"",wo:"",sicher:true};
-      const k={id:e.id,kz,bez:e.bez||"",schutz:e.schutz||"",c:ls?ls.c:"",In:ls?ls.In:sich?sich.In:0,sich,p3,pole,rcbo,zus,zusHk:vp.zusHk==="1",code:pd.code,icn:pd.icn,fityp:pd.fityp||(String(e.schutz).match(/Typ\s*([A-Z][\w-]*)/i)||[])[1]||"",idn:rcbo?(String(e.schutz).match(/(\d+)\s*mA/i)||[])[1]:"",
+      const k={id:e.id,kz,bez:e.bez||"",schutz:e.schutz||"",c:ls?ls.c:"",In:ls?ls.In:sich?sich.In:0,sich,p3,pole,rcbo,zus,zusHk:vp.zusHk==="1",code:pd.code,icn:pd.icn||(String(e.schutz).match(/(\d+(?:[.,]\d+)?)\s*kA/i)||[])[1]||"",fityp:pd.fityp||(String(e.schutz).match(/Typ\s*([A-Z][\w-]*)/i)||[])[1]||"",idn:rcbo?(String(e.schutz).match(/(\d+)\s*mA/i)||[])[1]:"",
         ph:p3?"":(vp.ph||phAuto),phAuto,kabRoh:s.leitung||"",typ:kab?kab.typ:"",qsTxt:kab?`${kab.n}×${kab.qs}`:"",A:kab?kab.A:0,m:s.laenge!=null?+s.laenge:null,
         wAuto:vpWAuto(kz,nAbg+1),w:vp.w||vpWAuto(kz,nAbg+1),abg:vp.abg||abgNeu(),sym:vp.sym||vpSymAuto(e.bez,p3),symAuto:vpSymAuto(e.bez,p3),
         /* Zeile 1 = Was, Zeile 2 = Wo (eigene Angabe vp.t2 geht vor, sonst der Ort aus der Bezeichnung, sonst die Räume aus dem Gebäude) */

@@ -248,7 +248,7 @@ function demoHaus(r,P,vor,tag){
     ["uvga","F2","Licht Garage","B10","ga2",L15,[["ga","Doppelgarage","licht",1,"Decke"],["ga","Fahrradraum","licht",1,"Decke"]]],
     ["uvga","F3","Steckdosen Garage","B16","ga2",L25,[["ga","Doppelgarage","sd",2,"Arbeitsfläche"],["ga","Doppelgarage","sd",2,"neben Tür"],["ga","Fahrradraum","sd",2,"E-Bike laden"]]],
     ["uvga","F4","Garagentor","B16","ga2",L25,[["ga","Doppelgarage","fest",1,"Torantrieb"]]],
-    ["uvga","F5","Außensteckdose Einfahrt","B16 FI/LS 30 mA Typ A","",L25,[["ga","Doppelgarage","sd",2,"Außen, Einfahrt"]]],   /* FI/LS für Vorführung und Plan-Zeichen (02.12.2026) */
+    ["uvga","F5","Außensteckdose Einfahrt","B16 6 kA FI/LS 30 mA Typ A","",L25,[["ga","Doppelgarage","sd",2,"Außen, Einfahrt"]]],   /* FI/LS für Vorführung und Plan-Zeichen (02.12.2026) */
     ["uvog","F1","Licht 1. OG","B10","og1",L15,["Schlafen","Ankleide","Bad","Kind 1","Kind 2","Bad Kinder","Flur OG"].map(n=>["og1",n,"licht",1,"Decke"])],
     ["uvog","F2","Schlafen","B16","og1",L25,[["og1","Schlafen","sd",2,"Bett"],["og1","Schlafen","sd",2,"Bett"],["og1","Schlafen","sd",2,"TV"]]],
     ["uvog","F3","Ankleide, Flur OG, Balkon","B16","og1",L25,[["og1","Ankleide","sd",1,"neben Tür"],["og1","Flur OG","sd",1,"neben Tür"],["og1","Balkon","sd",2,"Außen"]]],
@@ -333,7 +333,7 @@ function demoHaus(r,P,vor,tag){
     dord[raumId]=(dord[raumId]||0)+1; const zw=/WLAN/.test(lage)?"ap":/Kamera/.test(lage)?"kamera":/TV/.test(lage)?"tv":/Wärmepumpe|Wallbox/.test(lage)?"smart":"arbeitsplatz", nutz={}; for(let p=1;p<=ports;p++) nutz[p]=zw==="arbeitsplatz"&&p===2&&/Schreibtisch/.test(lage)?"telefon":zw;
     dosen.push({id:`dh-d-${i+1}`,raumId,ord:dord[raumId],ports,lage,sId:pf===4?"dh-s2":"dh-s1",pp,nutz}); });
   const knx=demoKnx(R,P,vor);
-  const g=r({id:"g-k_demo-k6",demoV:3,ortId:"k:demo-k6",etagen,verteiler,rcds,stromkreise,vtTeile,stellen,schraenke,dosen,knx,beschr:"nr",pkFarben:{an:true,z:{arbeitsplatz:"blau",ap:"gelb",kamera:"schwarz",telefon:"gruen",tv:"weiss",smart:"orange",drucker:"violett",uplink:"rot"}},anschluss:{art:"glasfaser",anbieter:"Deutsche Glasfaser",raumId:raum("kg","Technikraum"),ont:"box",weg:"glas_zum_schrank",routerKat:"fritz-5590",routerOrt:"s:dh-s1",notiz:"Glasfaser im Leerrohr vom Hausübergabepunkt bis in den Serverschrank, GF-TA im Schrank"}},P.mp,vor(6));
+  const g=r({id:"g-k_demo-k6",demoV:4,ortId:"k:demo-k6",etagen,verteiler,rcds,stromkreise,vtTeile,stellen,schraenke,dosen,knx,beschr:"nr",pkFarben:{an:true,z:{arbeitsplatz:"blau",ap:"gelb",kamera:"schwarz",telefon:"gruen",tv:"weiss",smart:"orange",drucker:"violett",uplink:"rot"}},anschluss:{art:"glasfaser",anbieter:"Deutsche Glasfaser",raumId:raum("kg","Technikraum"),ont:"box",weg:"glas_zum_schrank",routerKat:"fritz-5590",routerOrt:"s:dh-s1",notiz:"Glasfaser im Leerrohr vom Hausübergabepunkt bis in den Serverschrank, GF-TA im Schrank"}},P.mp,vor(6));
   /* Netzwerkprüfung (läuft): fast alles gemessen, ein paar typische Fehler, im OG der Balkon noch offen */
   const nw={}; let li=0;
   dosen.forEach(d=>{ for(let p=1;p<=d.ports;p++){ const id=`${d.id}.${p}`, et=Object.keys(R).find(k=>R[k]===d.raumId).split(":")[0], i=li++;
