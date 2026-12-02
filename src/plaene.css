@@ -1197,3 +1197,10 @@ body.kxa-zieht .kxa-baum [data-ziel]{background:var(--sc-high)}
 .vpd-bild{width:100%;height:auto;border-radius:12px;display:block}
 .vpd-info{margin:14px 4px 0}
 @media (max-width:560px){.vpd-wahl{grid-template-columns:1fr}}
+
+/* 02.12.2026 Kontakte im Abgang */
+.vs-kth{margin:2px 2px 8px;font-size:12.5px;line-height:1.35}
+.vs-kt{display:grid;gap:8px}
+.vs-ktz{display:grid;grid-template-columns:1fr 1.2fr 1fr 36px;gap:6px;align-items:center}
+.vs-ktw{width:36px;height:36px;border:0;border-radius:18px;background:var(--sc-high);color:var(--on-sv);display:grid;place-items:center;cursor:pointer}
+.vs-ktw .ic{width:18px;height:18px}

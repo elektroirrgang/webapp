@@ -64,8 +64,12 @@ async function vpHagerLesen(buf){ const lib=await pdfjsLaden(), doc=await lib.ge
       /* LS: dessen Anschlüsse über den Klemmen liegen, sonst der nächste links */
       const kx=K.map(w=>w.x), ls=R.geraete.filter(g=>g.seite===pn&&!g.rcd&&!g.spd).map(g=>({g,t:kx.length?Math.min(...g.pins.concat([g.x+30]).map(px=>Math.min(...kx.map(x=>Math.abs(x-px))))):Math.abs(g.x+40-xc)})).sort((p,q)=>p.t-q.t)[0];
       const akt=W.filter(w=>/^-[DK]\d+$/.test(w.s)&&w.x>lo-20&&w.x<hi&&w.y>(ls?ls.g.y||0:0)&&w.y<(yT||yA)).sort((p,q)=>Math.abs(p.x-xc)-Math.abs(q.x-xc))[0];
+      /* 02.12.2026: Kontakte zwischen LS und Klemme (Zeitschaltuhr -P, Schütz -K, Schalter -Q) mit Klemmennummern und Querverweis */
+      const yLs=ls&&ls.t<25?(ls.g.y||0):0, KT=W.filter(w=>/^-[KPQ]\d+$/.test(w.s)&&!w.rot&&w.x>lo-20&&w.x<hi&&w.y>yLs+15&&w.y<(yT||yA||H)).sort((p,q)=>p.y-q.y);
+      const kontakte=yLs?KT.map((w,i)=>{ const y1=KT[i+1]?KT[i+1].y-12:(yT||yA||H); const P=W.filter(v=>/^\d{1,2}$/.test(v.s)&&v.x>w.x+12&&v.x<w.x+40&&v.y>w.y-13&&v.y<Math.min(y1,w.y+60)).sort((a,b)=>a.y-b.y).map(v=>v.s);
+        const ref=(W.find(v=>/^\d+-[A-G],\d+$/.test(v.s)&&Math.abs(v.x-w.x)<10&&v.y>w.y&&v.y<w.y+40)||{}).s||""; return {bmk:w.s,pins:P.slice(0,3).join(" "),ref,bez:/^-P/.test(w.s)?"Zeitschaltuhr":/^-K/.test(w.s)?"Schütz":""}; }).slice(0,2):[];
       const kanal=akt&&/^-D/.test(akt.s)?(W.filter(w=>w.x>akt.x-30&&w.x<akt.x+40&&w.y>akt.y&&w.y<akt.y+14&&/^[A-Z]$/.test(w.s))[0]||{}).s:"";
-      R.abgaenge.push({abg:/^-?A\d+$/.test(a.s)?(a.s.startsWith("-")?a.s:"-"+a.s):"",zus,kabel:kw,typ:ktyp,qs:kq,laenge:klen,zeilen,leiste,L:Lk.map(w=>w.s),N:iN>=0,PE:iPE>=0,reserve:Res.map(w=>w.s),ls:ls&&ls.t<25?ls.g.kz:"",akt:akt?`${akt.s}${kanal?" Kanal "+kanal:""}`:"",seite:pn}); }); }
+      R.abgaenge.push({abg:/^-?A\d+$/.test(a.s)?(a.s.startsWith("-")?a.s:"-"+a.s):"",zus,kabel:kw,typ:ktyp,qs:kq,laenge:klen,zeilen,leiste,L:Lk.map(w=>w.s),N:iN>=0,PE:iPE>=0,reserve:Res.map(w=>w.s),ls:ls&&ls.t<25?ls.g.kz:"",akt:akt?`${akt.s}${kanal?" Kanal "+kanal:""}`:"",kontakte,seite:pn}); }); }
   /* Gruppen nach Hager-Konvention */
   const ger=new Map(); R.geraete.forEach(g=>{ if(!ger.has(g.kz)) ger.set(g.kz,g); });
   const num=kz=>kz.replace(/^-[A-Z]+/,"").split(".").map(Number);
@@ -93,7 +97,7 @@ function vpHagerEintraege(R){ const E=[];
     const adern=a?a.L.length+(a.N?1:0)+(a.PE?1:0)+a.reserve.length+(a.zus||[]).length:0;
     if(g.spd){ E.push({art:"ge",kz:g.kz,bez:"Überspannungsschutz",schutz:"",pole:g.pole}); return; }
     E.push({art:a||(g.ch&&+g.In<35)?"sk":"ge",kz:g.kz,bez,was:z.length>1?z[0]:"",wo:z.length>1?z.slice(1).join(" "):"",zus:a?a.zus:[],schutz,pole:g.pole>=3?3:1,kabel:a?a.kabel:"",leitung:a&&(a.typ||a.qs)?`${a.typ||"NYM-J"} ${a.qs||""}`.trim():"",laenge:a&&a.laenge?parseFloat(String(a.laenge).replace(",",".")):null,
-      leiste:a?a.leiste:"",adern,akt:a?a.akt:"",abg:a?a.abg:"",reserve:a?a.reserve.length:0,mehr:g.abg.length>1?g.abg.length:0}); });
+      leiste:a?a.leiste:"",adern,akt:a?a.akt:"",kontakte:a?a.kontakte||[]:[],abg:a?a.abg:"",reserve:a?a.reserve.length:0,mehr:g.abg.length>1?g.abg.length:0}); });
   return E; }
 
 /* ---- Ablauf: PDF wählen → lesen → Vorschau → übernehmen ---- */
@@ -107,7 +111,7 @@ function vpImportAbgleich(){ const r=VPI.neu?null:vsV(); const S=r?r.g.stromkrei
   return VPI.E.map(e=>{ const alt=e.art==="rcd"?Rc.find(x=>norm(x.nr)===norm(e.kz)):S.find(s=>norm(s.nr)===norm(e.kz))||S.find(s=>e.bez&&norm(s.bez)===norm(e.bez));
     const st=!alt?"neu":e.art==="sk"&&alt.schutz&&e.schutz&&norm(alt.schutz)!==norm(e.schutz)?"abweichend":"vorhanden"; return {e,alt,st}; }); }
 function vpImportDlg(){ const A=vpImportAbgleich(), R=VPI.R, n=x=>A.filter(a=>a.st===x).length;
-  const zeile=(a,i)=>{ const e=a.e; return `<button type="button" class="vpi-z${e.art==="rcd"?" rcd":""}" data-act="vpiTog" data-v="${i}" aria-pressed="${VPI.an.has(i)}"><span class="vpi-h">${icon("check")}</span><b>${esc(e.kz)}</b><span class="vpi-t">${esc(e.bez||(e.art==="rcd"?"RCD":"–"))}<small>${esc([e.schutz,e.pole===3&&"3-polig",e.kabel,e.leitung,e.laenge!=null&&`${String(e.laenge).replace(".",",")} m`,e.leiste&&`${e.leiste}${e.adern?` · ${e.adern} Adern`:""}`,e.akt&&`über ${e.akt}`,e.mehr&&`${e.mehr} Abgänge`].filter(Boolean).join(" · "))}</small></span><span class="vpi-st ${a.st}">${a.st}</span></button>`; };
+  const zeile=(a,i)=>{ const e=a.e; return `<button type="button" class="vpi-z${e.art==="rcd"?" rcd":""}" data-act="vpiTog" data-v="${i}" aria-pressed="${VPI.an.has(i)}"><span class="vpi-h">${icon("check")}</span><b>${esc(e.kz)}</b><span class="vpi-t">${esc(e.bez||(e.art==="rcd"?"RCD":"–"))}<small>${esc([e.schutz,e.pole===3&&"3-polig",e.kabel,e.leitung,e.laenge!=null&&`${String(e.laenge).replace(".",",")} m`,e.leiste&&`${e.leiste}${e.adern?` · ${e.adern} Adern`:""}`,(e.kontakte&&e.kontakte.length?`über ${e.kontakte.map(c=>c.bmk).join(" + ")}`:e.akt&&`über ${e.akt}`),e.mehr&&`${e.mehr} Abgänge`].filter(Boolean).join(" · "))}</small></span><span class="vpi-st ${a.st}">${a.st}</span></button>`; };
   /* 02.12.2026 (Max): großes Fenster – oben Eckdaten und Ziel fest, die Liste scrollt, Knöpfe bleiben unten stehen */
   const zahl=(t,v)=>`<span>${t} <b>${v}</b></span>`;
   dialog("HagerCAD-PDF übernehmen",`<div class="vpix-kopf">${zahl("Datei",esc(VPI.datei.name))}${zahl("Seiten",R.seiten)}${zahl("Hauptstromlauf",R.hs)}${zahl("Stromkreise",VPI.E.filter(e=>e.art==="sk").length)}${zahl("RCD",VPI.E.filter(e=>e.art==="rcd").length)}${zahl("neu",n("neu"))}${n("vorhanden")?zahl("vorhanden",n("vorhanden")):""}${n("abweichend")?zahl("abweichend",n("abweichend")):""}</div>
@@ -130,7 +134,7 @@ async function vpImportOk(){ if(!VPI) return; const F=formVals(); let gid=nav.g,
   const g=vtGeb(gid), norm=s=>String(s||"").toLowerCase().replace(/[^a-z0-9äöüß]/g,"");
   A.forEach(({e,alt})=>{ if(e.art!=="sk") return; const s=alt&&alt.vId===vId?g.stromkreise.find(x=>x.id===alt.id):g.stromkreise.find(x=>x.vId===vId&&norm(x.nr)===norm(e.kz)); if(!s) return;
     if(e.leitung&&!s.leitung) s.leitung=e.leitung; if(e.laenge!=null&&s.laenge==null) s.laenge=e.laenge;
-    s.vp=s.vp||{}; if(e.kabel) s.vp.w=e.kabel; if(e.leiste) s.vp.leiste=e.leiste; if(e.adern) s.vp.adern=e.adern; if(e.akt) s.vp.akt=e.akt; if(e.abg) s.vp.abg=e.abg; if(e.zus&&e.zus.length&&!s.vp.zus) s.vp.zus=e.zus.map(z=>({...z})); });
+    s.vp=s.vp||{}; if(e.kabel) s.vp.w=e.kabel; if(e.leiste) s.vp.leiste=e.leiste; if(e.adern) s.vp.adern=e.adern; if(e.kontakte&&e.kontakte.length){ if(!s.vp.kontakte) s.vp.kontakte=e.kontakte.map(c=>({...c})); delete s.vp.akt; } else if(e.akt) s.vp.akt=e.akt; if(e.abg) s.vp.abg=e.abg; if(e.zus&&e.zus.length&&!s.vp.zus) s.vp.zus=e.zus.map(z=>({...z})); });
   const v=g.verteiler.find(x=>x.id===vId); if(v&&typeof vaAusText==="function") vaAusText(g,v);
   try{ const o=ecOrt(g.ortId), [kind,bid]=pnOrtKind(g.ortId); if(o&&o.kunde){ const d=await dateiNeu(kind,bid,VPI.datei,{ordner:"plaene"}); if(d&&v) v.hagerPdf=d.id; } }catch(x){ console.warn(x); }
   if(v) v.updated=Date.now(); ecGebSpeichern(g); VPI=null; closeOverlays();
