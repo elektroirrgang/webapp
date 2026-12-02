@@ -17,7 +17,7 @@ const VPG=(()=>{
   const dot=(x,y,p)=>`<circle class="vp-pkt" cx="${x}" cy="${y}" r=".68" fill="${F&&p?(p==="PE"?"#2E9E3E":PC[p]||K):K}"/>`;   /* 02.12.2026 wie hagerCAD: farbig in Aderfarbe */
   const E=(x,y,rx,ry,w=.25)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="none" stroke="${K}" stroke-width="${w}"/>`;
   const f2=v=>+v.toFixed(2);
-  const DASH='stroke-dasharray=".75 .75"';   /* Wirklinie wie hagerCAD nachgemessen: sichtbar 1,1 mm Strich, 0,4 mm Lücke (runde Enden zählen mit) */
+  const DASH='stroke-dasharray=".83 .72"';   /* Wirklinie wie hagerCAD nachgemessen: sichtbar 1,2 mm Strich, 0,35 mm Lücke bei 0,37er Linie (runde Enden zählen mit) */
   const RX=380/11, RY=267/7;
   const rf=(b,x,y)=>`${b}-${"ABCDEFG"[Math.min(6,Math.max(0,Math.floor((y-15)/RY)))]},${Math.min(11,Math.max(1,Math.floor((x-25)/RX)+1))}`;
   let D={}, NBL=1, POS={}, EIN=false;
@@ -69,8 +69,9 @@ const VPG=(()=>{
      "hs"   Hauptschalter / Lasttrennschalter: Querstrich und Kreis am Festkontakt · "sch" Schütz: Halbkreis */
   function kontakt(x,y,mark,len=20,c=K){ const a=len*.3, b=len*.7, tx=x-len*.2, ty=y+a+len*.03;
     /* Schmelzsicherung (D0/Neozed, Diazed, gG) wie hagerCAD -F10.0: Rechteck im Leiter, kein Schaltstück */
-    if(mark==="si"){ const m=y+len*.5; return L(x,y,x,m-2,.45,c)+R(x-1.05,m-2,2.1,4,{w:.4,s:c,f:"#fff"})+L(x,m+2,x,y+len,.45,c); }
-    let s=L(x,y,x,y+a,.45,c)+L(x,y+b,tx,ty,.45,c)+L(x,y+b,x,y+len,.45,c);
+    if(mark==="si"){ const m=y+len*.5; return L(x,y,x,m-2,.37,c)+R(x-1.05,m-2,2.1,4,{w:.4,s:c,f:"#fff"})+L(x,m+2,x,y+len,.37,c); }
+    /* 02.12.2026 wie hagerCAD: Schaltstück und Abgang als EIN Zug mit runder Verbindung – sonst spitze Außenecke am Knick */
+    let s=L(x,y,x,y+a,.37,c)+`<path d="M${tx} ${ty} L${x} ${y+b} L${x} ${y+len}" fill="none" stroke="${c}" stroke-width=".37" stroke-linejoin="round" stroke-linecap="round"/>`;
     const bl=Math.hypot(x-tx,y+b-ty), ux=(tx-x)/bl, uy=(ty-y-b)/bl, nx=uy, ny=-ux;   /* u: Schaltstück nach oben, n: senkrecht nach links unten */
     const P=t=>[tx+(x-tx)*t,ty+(y+b-ty)*t], f=v=>+v.toFixed(2);
     const spitze=(qx,qy,dx,dy)=>`<path d="M${f(qx)} ${f(qy)} L${f(qx-dx*1.1-dy*.45)} ${f(qy-dy*1.1+dx*.45)} L${f(qx-dx*1.1+dy*.45)} ${f(qy-dy*1.1-dx*.45)} Z" fill="${c}"/>`;
@@ -78,30 +79,30 @@ const VPG=(()=>{
       return L(f(qx),f(qy),f(hx+nx*.9),f(hy+ny*.9),.35,c)+spitze(hx,hy,-nx,-ny)+L(f(kx+ux*.55),f(ky+uy*.55),f(kx-ux*.55),f(ky-uy*.55),.35,c); };
     if(mark==="ls"){ const [sx,sy]=P(.12), ex=sx+nx*3, ey=sy+ny*3; s+=L(f(sx),f(sy),f(ex-nx*.9),f(ey-ny*.9),.35,c)+spitze(ex,ey,nx,ny); }
     if(mark==="fi"||mark==="fiN"||mark==="fils") s+=rein(mark==="fils"?.3:.22);
-    if(mark==="fi") s+=C(x,y+a+.5,.5,{s:c,w:.3});
+    if(mark==="fi") s+=C(x,y+a+.5,.5,{s:c,w:.37});
     if(mark==="fils"){ const [ax,ay]=P(.04), q=(n,u)=>`${f(ax+nx*n+ux*u)} ${f(ay+ny*n+uy*u)}`;
       s+=`<path d="M${q(0,0)} L${q(.95,0)} L${q(.95,.95)} L${q(1.9,.95)} L${q(1.9,0)} L${q(2.8,0)}" fill="none" stroke="${c}" stroke-width=".35" stroke-linejoin="miter"/>`; }
-    if(mark==="hs") s+=L(x-1.2,y+a,x+1.2,y+a,.35,c)+C(x,y+a+.55,.5,{s:c,w:.3});
+    if(mark==="hs") s+=L(x-1.2,y+a,x+1.2,y+a,.37,c)+C(x,y+a+.55,.5,{s:c,w:.37});
     /* NH-Sicherungslasttrennschalter (DIN EN 60617): Sicherung im Schaltstück, Lasttrenn-Kreis und Trennstrich am Festkontakt */
     if(mark==="nh"){ const [mx,my]=P(.5), hx=ux*1.9, hy=uy*1.9, wx=nx*.9, wy=ny*.9;
-      s+=`<path d="M${f(mx-hx-wx)} ${f(my-hy-wy)} L${f(mx+hx-wx)} ${f(my+hy-wy)} L${f(mx+hx+wx)} ${f(my+hy+wy)} L${f(mx-hx+wx)} ${f(my-hy+wy)} Z" fill="#fff" stroke="${c}" stroke-width=".4"/>`+L(x-1.2,y+a,x+1.2,y+a,.35,c)+C(x,y+a+.55,.5,{s:c,w:.3}); }
+      s+=`<path d="M${f(mx-hx-wx)} ${f(my-hy-wy)} L${f(mx+hx-wx)} ${f(my+hy-wy)} L${f(mx+hx+wx)} ${f(my+hy+wy)} L${f(mx-hx+wx)} ${f(my-hy+wy)} Z" fill="#fff" stroke="${c}" stroke-width=".4"/>`+L(x-1.2,y+a,x+1.2,y+a,.37,c)+C(x,y+a+.55,.5,{s:c,w:.37}); }
     /* Schütz-Hauptkontakt wie hagerCAD (-K0 Rescue): kleiner Haken am Festkontakt nach links */
     if(mark==="sch") s+=`<path d="M${x} ${y+a} A.5 .5 0 0 1 ${x-1} ${y+a}" fill="none" stroke="${c}" stroke-width=".35"/>`; return s; }
   /* Wirklinie zwischen den Schaltstücken mehrpoliger Geräte – knapp unter den Spitzen, wie hagerCAD */
-  const wirk=(x1,x2,y,len)=>L(+(x1-len*.2+.5).toFixed(2),+(y+len*.33+1).toFixed(2),+(x2-len*.2+.5).toFixed(2),+(y+len*.33+1).toFixed(2),.25,K,DASH);
+  const wirk=(x1,x2,y,len)=>L(+(x1-len*.2+.5).toFixed(2),+(y+len*.33+1).toFixed(2),+(x2-len*.2+.5).toFixed(2),+(y+len*.33+1).toFixed(2),.37,K,DASH);
   const klemme=(x,y)=>C(x,y,.8);
   const pin=(x,y,t)=>T(x+.8,y,t,{s:2.6,f:GR});
   const geraetText=(x,y,Z)=>Z.filter(Boolean).map((t,i)=>T(x,y+(i?1.7:0)+i*4.2,t,{s:i?3.5:4.6,w:i?400:700,a:"end"})).join("");   /* 02.12.2026: Größe wie hagerCAD */
-  function LP(x1,y1,x2,y2,p,w=.45){
+  function LP(x1,y1,x2,y2,p,w=.37){   /* Linienstärke wie hagerCAD 0,38 mm auf dem Blatt (vorher 0,45 → zu fett) */
     /* Linienarten 1:1 aus hagerCAD nachgemessen (Rescue-Plan, 02.12.2026): N = langer Strich + kurzer Strich (11,5 · 1,8 · 2 · 1,8 mm),
        PE = langer Strich + Punkt (14,5 · 1,6 · Punkt · 1,6 mm). Gilt farbig und schwarz-weiß gleich – nur die Farbe wechselt. Werte ohne die runden Enden (Strich + Linienbreite = sichtbar). */
-    if(p==="N") return L(x1,y1,x2,y2,w,F?PC.N:K,'stroke-dasharray="11.05 2.25 1.55 2.25"');
-    if(p==="PE") return L(x1,y1,x2,y2,w,F?"#2E9E3E":K,'stroke-dasharray="14.05 2.05 .01 2.05"');
+    if(p==="N") return L(x1,y1,x2,y2,w,F?PC.N:K,'stroke-dasharray="11.13 2.17 1.63 2.17"');
+    if(p==="PE") return L(x1,y1,x2,y2,w,F?"#2E9E3E":K,'stroke-dasharray="14.13 1.97 .01 1.97"');
     return L(x1,y1,x2,y2,w,PC[p]||K); }
   /* Leiterzug über Ecken als EIN Pfad (02.12.2026, Max: „Ecken sind fatal“): Strichmuster läuft um die Ecke weiter,
      und wie bei hagerCAD ist jede Ecke durchgezogen – bei N/PE ein kurzes volles Stück je Schenkel über die Ecke */
-  function LZ(pts,p,w=.45){ const c=p==="N"?(F?PC.N:K):p==="PE"?(F?"#2E9E3E":K):PC[p]||K, d="M"+pts.map(q=>q.join(" ")).join(" L"),
-      st=p==="N"?'stroke-dasharray="11.05 2.25 1.55 2.25"':p==="PE"?'stroke-dasharray="14.05 2.05 .01 2.05"':"";
+  function LZ(pts,p,w=.37){ const c=p==="N"?(F?PC.N:K):p==="PE"?(F?"#2E9E3E":K):PC[p]||K, d="M"+pts.map(q=>q.join(" ")).join(" L"),
+      st=p==="N"?'stroke-dasharray="11.13 2.17 1.63 2.17"':p==="PE"?'stroke-dasharray="14.13 1.97 .01 1.97"':"";
     let s=`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" ${st}/>`;
     if(st) for(let k=1;k<pts.length-1;k++){ const [a,b,e]=[pts[k-1],pts[k],pts[k+1]], u=(P,Q)=>{ const l=Math.hypot(Q[0]-P[0],Q[1]-P[1])||1; return [(Q[0]-P[0])/l,(Q[1]-P[1])/l]; }, r=1.4, v1=u(b,a), v2=u(b,e);
       s+=`<path d="M${f2(b[0]+v1[0]*r)} ${f2(b[1]+v1[1]*r)} L${b[0]} ${b[1]} L${f2(b[0]+v2[0]*r)} ${f2(b[1]+v2[1]*r)}" fill="none" stroke="${c}" stroke-width="${w}"/>`; }
@@ -208,9 +209,9 @@ const VPG=(()=>{
           y=yk+16; }); s+=LP(x,y,x,YKL-.8,p); }
       else if(k.vp&&k.vp.akt&&!k.intern){ s+=LP(x,YLS+18,x,YK2,p)+kontakt(x,YK2,"",16,PC[p]||K)+LP(x,YK2+16,x,YKL-.8,p); }
       else s+=LP(x,YLS+18,x,k.intern?YKL-12:YKL-.8,p); });
-    if(!U&&KT.length&&!k.intern) KT.forEach((c,j)=>{ const yk=YK2+j*28; if(n>1) s+=L(xc-1.8,yk+8.3,xc+n*5-1.8,yk+8.3,.25,K,DASH); s+=geraetText(xc-4.4,yk+3,[c.bmk,c.bez||"",POS[c.bmk]?"/"+POS[c.bmk]:c.ref?"/"+c.ref:""]); });
+    if(!U&&KT.length&&!k.intern) KT.forEach((c,j)=>{ const yk=YK2+j*28; if(n>1) s+=L(xc-1.8,yk+8.3,xc+n*5-1.8,yk+8.3,.37,K,DASH); s+=geraetText(xc-4.4,yk+3,[c.bmk,c.bez||"",POS[c.bmk]?"/"+POS[c.bmk]:c.ref?"/"+c.ref:""]); });
     else if(!U&&k.vp&&k.vp.akt&&!k.intern){ const [ab,...kn]=String(k.vp.akt).split(" "); s+=geraetText(xc-4.4,YK2+3,[ab,kn.join(" ")]); }
-    if(U){ if(n>1) s+=L(xc-1.8,YK2+8.3,xc+n*5-1.8,YK2+8.3,.25,K,DASH); s+=geraetText(xc-4.4,YK2+3,U.akt?[U.bmk,`Kanal ${U.kanal}`,U.kan?`${U.kan} fach`:""]:[U.bmk,POS[U.bmk]?"/"+POS[U.bmk]:""]); }
+    if(U){ if(n>1) s+=L(xc-1.8,YK2+8.3,xc+n*5-1.8,YK2+8.3,.37,K,DASH); s+=geraetText(xc-4.4,YK2+3,U.akt?[U.bmk,`Kanal ${U.kanal}`,U.kan?`${U.kan} fach`:""]:[U.bmk,POS[U.bmk]?"/"+POS[U.bmk]:""]); }
     /* FI/LS (hagerCAD): der N-Pol schaltet mit – eigener Kontakt mit Auslösepfeil, Wirklinie über alle Pole, kein IΔ-Kasten */
     const nPol=k.rcbo&&k.funk.includes("N");
     if((n>1&&!(k.sich&&k.sich.art==="si"))||nPol) s+=wirk(xc,nPol?xc+n*5:xc+(n-1)*5,YLS,18);   /* Schmelzsicherungen schalten nicht gemeinsam – keine Wirklinie */
@@ -337,7 +338,7 @@ const VPG=(()=>{
          kurz vor dem L1-Schaltstück die Raste als echte Zacke (V aus zwei schrägen Strichen, 1,1 mm breit, 1,15 mm tief).
          bx: wo das Schaltstück (kontakt "hs", Länge 16) die Wirklinie schneidet. */
       const hy=EQ_QY+8, bx=x=>+(x-3.2*(11.2-8)/(11.2-5.28)).toFixed(2), b1=bx(EQ_QX.L1), b3=bx(EQ_QX.L3), hx=+(b1-5.8).toFixed(2), z0=+(b1-2.1).toFixed(2), z1=+(z0+1.1).toFixed(2);
-      s+=L(hx,hy-1.1,hx,hy+1.1,.38,K)+L(hx,hy,f2(hx+2.2),hy,.35,K,DASH)+L(f2(hx+2.4),hy,z0,hy,.35,K)+`<path d="M${z0} ${hy} L${f2(z0+.55)} ${f2(hy+1.15)} L${z1} ${hy}" fill="none" stroke="${K}" stroke-width=".35" stroke-linejoin="round" stroke-linecap="round"/>`+L(z1,hy,b1,hy,.35,K)+L(b1,hy,b3,hy,.35,K,DASH)
+      s+=L(hx,hy-1.1,hx,hy+1.1,.37,K)+L(hx,hy,f2(hx+2.2),hy,.37,K,DASH)+L(f2(hx+2.4),hy,z0,hy,.37,K)+`<path d="M${z0} ${hy} L${f2(z0+.55)} ${f2(hy+1.15)} L${z1} ${hy}" fill="none" stroke="${K}" stroke-width=".37" stroke-linejoin="round" stroke-linecap="round"/>`+L(z1,hy,b1,hy,.37,K)+L(b1,hy,b3,hy,.37,K,DASH)
         +T(hx-4.9,hy-(Q.code?7.3:2.6),Q.kz,{s:4.6,w:700})+(Q.code?T(hx-4.9,hy-2.6,Q.code,{s:3.5}):"")+(Q.schutz?T(hx-4.9,hy+4.6,Q.schutz,{s:3.5}):"");
       /* Text wie hagerCAD (-Q0 / SBN / 63 A): linksbündig, BMK und Typ über dem Betätigungsbalken, Bemessungsstrom darunter */
       s+=L(26.5,YPE,28,YPE,.5,K)+LP(28,YPE,34,YPE,"PE")+LP(EQ_FX.PE,YPE,EQ_FX.PE,YKL-.8,"PE")+dot(EQ_FX.PE,YPE,"PE"); }
@@ -460,9 +461,9 @@ const VPG=(()=>{
 
   /* ---- Steuer-Schaltzeichen ---- */
   function oeffner(x,y,len=16){ const a=len*.3, b=len*.7; return L(x,y,x,y+a)+L(x,y+a,x+2.4,y+a)+L(x,y+b,x+3.2,y+a-1.2)+L(x,y+b,x,y+len); }
-  function taster(x,y,len,oe){ const m=y+len*.5; return (oe?oeffner(x,y,len):kontakt(x,y,"",len))+L(x-(oe?-1.4:1.6),m,x-7,m,.25,K,DASH)+L(x-7,m-1.6,x-7,m+1.6,.3)+L(x-7,m-1.6,x-8.2,m-1.6,.3)+L(x-7,m+1.6,x-8.2,m+1.6,.3); }
+  function taster(x,y,len,oe){ const m=y+len*.5; return (oe?oeffner(x,y,len):kontakt(x,y,"",len))+L(x-(oe?-1.4:1.6),m,x-7,m,.37,K,DASH)+L(x-7,m-1.6,x-7,m+1.6,.3)+L(x-7,m-1.6,x-8.2,m-1.6,.3)+L(x-7,m+1.6,x-8.2,m+1.6,.3); }
   function antriebBox(x,y,s0){ const h=s0==="daemmer"?12:5; let s=R(x-5,y,10,h,{f:"#fff",w:.45});
-    if(s0==="uhr"||s0==="treppe") s+=C(x-9.6,y+2.5,2.5,{f:"#fff"})+L(x-9.6,y+2.5,x-9.6,y+.9,.3)+L(x-9.6,y+2.5,x-8.4,y+2.5,.3)+L(x-7.1,y+2.5,x-5,y+2.5,.25,K,DASH);
+    if(s0==="uhr"||s0==="treppe") s+=C(x-9.6,y+2.5,2.5,{f:"#fff"})+L(x-9.6,y+2.5,x-9.6,y+.9,.3)+L(x-9.6,y+2.5,x-8.4,y+2.5,.3)+L(x-7.1,y+2.5,x-5,y+2.5,.37,K,DASH);
     if(s0==="stoss") s+=L(x-3,y+3.6,x-1,y+1.4,.3)+L(x-1,y+1.4,x+1,y+3.6,.3)+L(x+1,y+3.6,x+3,y+1.4,.3);
     if(s0==="daemmer") s+=T(x,y+7.4,"lx",{s:2.4,a:"middle",w:700});
     return {s,h}; }
