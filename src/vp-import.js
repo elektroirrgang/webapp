@@ -15,6 +15,15 @@ async function vpHagerLesen(buf){ const lib=await pdfjsLaden(), doc=await lib.ge
     /* 02.12.2026 (Merten): Phase je Gerät aus dem Klemmenplan – über der Funktion „L3“ steht die Quelle „F81:2“ (beide gedreht, gleiche Spalte) */
     W.filter(w=>w.rot&&/^-?[A-Z]{1,3}[\d.]+?[:.]\d+$/.test(w.s)).forEach(w=>{ const l=W.find(v=>v.rot&&/^L[123]$/.test(v.s)&&Math.abs(v.x-w.x)<4&&v.y>w.y&&v.y-w.y<120); if(!l) return;
       const kz=w.s.replace(/^-/,"").match(/^([A-Z]{1,3}[\d.]+?)[:.]\d+$/)[1]; R.ph=R.ph||{}; if(!R.ph[kz]) R.ph[kz]=l.s; });
+    /* 02.12.2026 (Merten Blatt 3): Busgeräte im Steuerstromlaufplan – BMK „D1“, darunter Typ „TYFS671D“ und KNX-Adresse „7.2.1“ bzw. „320 mA“,
+       rechts im Kasten „Gateway“ (DALI-Gateway) oder „Spg.vers.“ (KNX-Spannungsversorgung) */
+    if(/Steuerstromlaufplan/.test(txt)){ R.bus=R.bus||[];
+      W.filter(w=>!w.rot&&/^-?[A-Z]{1,2}\d+$/.test(w.s)&&w.y>40&&w.y<H-90).forEach(b=>{ const kz=b.s.startsWith("-")?b.s:"-"+b.s; if(R.bus.some(d=>d.bmk===kz)) return;
+        const U=W.filter(w=>!w.rot&&w.y>b.y+1&&w.y<b.y+30&&w.x>b.x-35&&w.x<b.x+6).sort((p,q)=>p.y-q.y), art=(U.find(w=>/^[A-Z]{2,6}\d{2,5}[A-Z]?$/.test(w.s))||{}).s;
+        if(!art) return; const adr=(U.find(w=>/^\d+\.\d+\.\d+$/.test(w.s))||{}).s||"", mi=U.findIndex(w=>/^mA$/i.test(w.s)), ma=mi>0&&/^\d+$/.test(U[mi-1].s)?`${U[mi-1].s} mA`:"";
+        const K=W.filter(w=>w.x>b.x+5&&w.x<b.x+130&&w.y>b.y-6&&w.y<b.y+45), ist=re=>K.some(w=>re.test(w.s));
+        const typ=ist(/^Gateway$/i)||ist(/^DALI$/)?"daligw":ist(/^Spg\.?/i)||ist(/^Spannungsvers/i)?"knxsv":""; if(!typ) return;
+        R.bus.push({bmk:kz,art,adr,ma,typ,t:typ==="knxsv"?"Spg.vers.":"Gateway"}); }); }
     if(!/Hauptstromlaufplan/.test(txt)) continue; R.hs++;
     /* 02.12.2026 (Merten-Plan): Ziele herausgeführter Adern am Blattrand, z. B. „x  D1, 7.2.1, DA+“ – Gerät, KNX-Adresse, Signal */
     const ZIEL=[]; W.forEach(w=>{ if(!/^DA[+\-−]$/.test(w.s)) return; const row=W.filter(u=>Math.abs(u.y-w.y)<3&&u.x<w.x&&u.x>w.x-140);
@@ -167,6 +176,10 @@ async function vpImportOk(){ if(!VPI) return; const F=formVals(); let gid=nav.g,
   /* Einspeisung aus dem Plan: Kabel-BMK, Abgang-BMK, Herkunft (z. B. „HV1“ – gibt es den Verteiler im Gebäude, wird er verknüpft) */
   if(v&&VPI.R&&VPI.R.esp){ const X=VPI.R.esp; v.vplan=v.vplan||{}; const es=v.vplan.esp=v.vplan.esp||{}; if(X.w&&!es.w) es.w=X.w; if(X.abg&&!es.abg) es.abg=X.abg;
     if(X.von&&!es.von&&!es.vonTxt){ const z=g.verteiler.find(x=>x.id!==vId&&norm(x.name)===norm(X.von)); if(z){ es.q="vt"; es.von=z.id; } else es.vonTxt=X.von; } }
+  /* Busgeräte (KNX-Spannungsversorgung, DALI-Gateways) an die Steuerung hängen, die der Steuerungs-LS versorgt */
+  if(v&&VPI.R&&VPI.R.bus&&VPI.R.bus.length){ v.strg=v.strg||[]; let S=v.strg.find(S=>S.ls&&A.some(({e})=>e.steuer&&g.stromkreise.some(x=>x.id===S.ls&&norm(x.nr)===norm(e.kz))))||v.strg[0];
+    if(!S){ S={id:uid(),name:"Busgeräte",leiste:"-X2",ls:"",geraete:[],pfade:[]}; v.strg.push(S); }
+    if(!S.bus||!S.bus.length) S.bus=VPI.R.bus.map(d=>({...d})); }
   if(v) vpiArtSetz(g,v); if(v&&typeof vaAusText==="function") vaAusText(g,v);
   try{ const o=ecOrt(g.ortId), [kind,bid]=pnOrtKind(g.ortId); if(o&&o.kunde){ const d=await dateiNeu(kind,bid,VPI.datei,{ordner:"plaene"}); if(d&&v) v.hagerPdf=d.id; } }catch(x){ console.warn(x); }
   if(v) v.updated=Date.now(); ecGebSpeichern(g); VPI=null; closeOverlays();
