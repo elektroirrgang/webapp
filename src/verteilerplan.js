@@ -531,7 +531,7 @@ const VPG=(()=>{
   function deckblatt(o,alle){ let s="";
     if(D.logo) s+=`<image href="${D.logo}" x="40" y="25" width="92" height="16" preserveAspectRatio="xMinYMid meet"/>`;
     s+=T(40,48.5,"Inh. Joachim Irrgang",{s:3,f:GR})+T(390,36,"Elektrodokumentation",{s:8,w:700,a:"end",f:NAVY})+T(390,46,"Verteilerplan",{s:4.2,a:"end",f:GR});
-    s+=R(25,54,380,1.4,{f:SIG,s:"none"});
+    s+=R(25,+(15+RY-.7).toFixed(3),380,1.4,{f:SIG,s:"none"});   /* Max 02.12.2026: roter Strich genau auf der Rasterlinie zwischen Zeile A und B */
     const fl=(y,h,label,gross,klein,gs)=>{ const g=String(gross||"–"), max=gs>=14?30:38, t=g.length>max?g.slice(0,max-1)+"…":g;
       return R(40,y,350,h,{f:SUNK,s:"none",rx:4})+T(50,y+9,label,{s:3.2,w:700,f:GR})+T(215,y+h/2+gs*.36,t,{s:gs,w:700,a:"middle",f:NAVY})+(klein?T(215,y+h-6,klein,{s:4.2,a:"middle",f:K}):""); };
     s+=fl(66,46,"AUFTRAGGEBER",D.kunde||"Kunde",D.adr||"",String(D.kunde||"").length>26?10:12);
