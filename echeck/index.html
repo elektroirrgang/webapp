@@ -21948,7 +21948,7 @@ const VPG=(()=>{
           if(!i) s+=pinO(x,yk,c.pins[0]||"")+pinU(x,yk+16,c.pins[c.pins.length-1]||"");
           y=yk+16; }); s+=LP(x,y,x,YKL-.8,p); }
       else if(k.vp&&k.vp.akt&&!k.intern){ s+=LP(x,YLS+18,x,YK2,p)+kontakt(x,YK2,"",16,PC[p]||K)+LP(x,YK2+16,x,YKL-.8,p); }
-      else s+=LP(x,YLS+18,x,k.intern?YKL-12:YKL-.8,p); });
+      else s+=LP(x,YLS+18,x,k.intern?YPE-22.6:YKL-.8,p); });
     if(!U&&KT.length&&!k.intern) KT.forEach((c,j)=>{ const yk=YK2+j*28; if(n>1) s+=L(xc-1.8,yk+8.3,xc+n*5-1.8,yk+8.3,.37,K,DASH); s+=geraetText(xc-4.4,yk+3,[c.bmk,c.bez||"",POS[c.bmk]?"/"+POS[c.bmk]:c.ref?"/"+c.ref:""]); });
     else if(!U&&k.vp&&k.vp.akt&&!k.intern){ const [ab,...kn]=String(k.vp.akt).split(" "); s+=geraetText(xc-4.4,YK2+3,[ab,kn.join(" ")]); }
     if(U){ if(n>1) s+=L(xc-1.8,YK2+8.3,xc+n*5-1.8,YK2+8.3,.37,K,DASH); s+=geraetText(xc-4.4,YK2+3,U.akt?[U.bmk,`Kanal ${U.kanal}`,U.kan?`${U.kan} fach`:""]:[U.bmk,POS[U.bmk]?"/"+POS[U.bmk]:""]); }
@@ -21958,8 +21958,15 @@ const VPG=(()=>{
     if(k.sich) s+=geraetText(xc-(k.sich.art==="nh"?6:4.4),YLS+.35,[k.kz,k.code,k.sich.kl,k.sich.In&&`${k.sich.In} A`,k.sich.gr]);   /* Text wie hagerCAD: gG / 63 A / D02 */
     else s+=geraetText(k.rcbo?xc-6.2:xc-6,YLS+.35,[k.kz,k.code,k.c,k.In&&`${String(k.In).replace(".",",")} A`,k.icn&&`${k.icn} kA`,...(k.rcbo?[k.idn&&`${k.idn} mA`,k.fityp]:[])]);   /* wie hagerCAD: MBS / B / 16 A / 6 kA – FI/LS dazu 30 mA / A */
     POS[k.kz]=rf(blatt,xc,YLS+9);
-    if(k.intern){ const S=k.intern; s+=ph.map((p,i)=>`<path d="M${xc+i*5-1} ${YKL-12} L${xc+i*5+1} ${YKL-12} L${xc+i*5} ${YKL-9.8} Z" fill="${K}"/>`).join("")+T(xc+1.4,YKL-14,`zur Steuerung ${S.leiste} /${POS["st:"+S.id]||""}`,{s:1.6,r:-90,a:"end"});
-      s+=tabWert(xc+2.5,{nr:k.abg,sym:"knx",t1:k.t1,t2:k.t2||"Steuerung "+(S.name||"")});
+    /* Abgang zur Steuerung (z. B. DALI-Gateway F78 im Merten-Plan): keine Klemmen, kein Kabel – jeder Leiter endet 20 mm über -PE1 mit Pfeil nach unten,
+       links daneben gedreht „Ordnungsziffer Leiter“ (10 L3), darunter der Verweis in den Steuerstromlauf (3-A,1). N läuft mit (beim FI/LS über seinen Pol). */
+    if(k.intern){ const S=k.intern, YA=YPE-20, xnI=xc+n*5, nPolI=k.rcbo&&k.funk.includes("N"), L_=[...ph.map((p,i)=>[xc+i*5,p]),...(k.funk.includes("N")?[[xnI,"N"]]:[])];
+      if(k.funk.includes("N")) s+=nPolI?L(xnI,tap.N,xnI,YLS,.37,F?PC.N:K)+dot(xnI,tap.N,"N")+kontakt(xnI,YLS,"fiN",18)+pinO(xnI,YLS,String(1+2*n))+pinU(xnI,YLS+18,String(2+2*n))+LP(xnI,YLS+18,xnI,YA-2.6,"N")
+        :L(xnI,tap.N,xnI,YLS+18,.37,F?PC.N:K)+LP(xnI,YLS+18,xnI,YA-2.6,"N")+dot(xnI,tap.N,"N");
+      L_.forEach(([x,p])=>{ const nr=ord(`st:${S.id}:${p}`), pos=POS["st:"+S.id]||"";
+        s+=`<path d="M${x-.55} ${f2(YA-2.6)} L${x+.55} ${f2(YA-2.6)} L${x} ${YA} Z" fill="${K}" stroke="${K}" stroke-width=".2" stroke-linejoin="round"/>`
+          +T(x-.6,YA-3.4,[nr||"",p].filter(Boolean).join(" "),{s:2.2,r:-90})+(pos?T(x-.6,YA+11,pos,{s:2.2,r:-90}):""); });
+      s+=tabWert(xc+2.5,{t1:k.t1,t2:k.t2||S.name||""});   /* wie Merten: in der Tabelle nur die Bezeichnung */
       s+=hl; if(o.hits){ const xm=xc+2.5; s+=`<rect data-vpk="${X(k.id)}" x="${bX}" y="${bY}" width="${bW}" height="${bH}" fill="#000" fill-opacity="0" style="cursor:pointer"/>`+`<rect data-vpk="${X(k.id)}" data-vpz="bez" x="${xc-6}" y="${YT+43}" width="${xm+1.1-(xc-6)}" height="17" fill="#000" fill-opacity="0" style="cursor:text"/>`; } return s; }
     const xn=xc+n*5, xp=xn+5, tapN=tap.N;
     const hatN=k.funk.includes("N"), hatPE=k.funk.includes("PE"), dL=k.ans==="direkt"||k.ans==="l", dN=k.ans==="direkt"||k.ans==="npe", dPE=dN||k.ans==="pe";
@@ -22078,7 +22085,7 @@ const VPG=(()=>{
      N läuft am Schalter vorbei, PE geht gerade hoch auf -PE0. Pole des Schalters 5 mm auseinander, damit die Schaltstücke frei stehen. */
   /* 02.12.2026 (Max): Zuleitung wie hagerCAD 5 mm auseinander, -PE0 beginnt links vor L1 – L1…N kreuzen sie nur, Punkt nur am PE
      (vorher fing die Schiene direkt vor N an und sah wie eine Brücke N–PE aus). */
-  const EQ_FX={L1:30,L2:35,L3:40,N:45,PE:50}, EQ_QX={L1:64,L2:69,L3:74,N:79}, EQ_RX={L1:87,L2:92,L3:97,N:102}, EQ_YU={L1:142,L2:145,L3:148,N:151}, EQ_XL=83, EQ_QY=46;
+  const EQ_FX={L1:45,L2:50,L3:55,N:60,PE:65}, EQ_QX={L1:85,L2:90,L3:95,N:100}, EQ_RX={L1:125,L2:130,L3:135,N:140}, EQ_YU={L1:142,L2:145,L3:148,N:151}, EQ_XL=121, EQ_QY=46;
   const espQ=M=>(M&&M.geraete||[]).find(g=>/^-?Q/i.test(g.kz)||/hauptschalter|lasttrenn/i.test(g.bez||""));
   function einspeisung(M){ const E=M.esp||{}, Q=espQ(M), P=["L1","L2","L3","N"]; let s="", X;
     if(Q){ X={...EQ_FX};
@@ -22101,7 +22108,7 @@ const VPG=(()=>{
       s+=LP(X.PE,YPE,X.PE,YKL-.8,"PE")+dot(X.PE,YPE,"PE"); }
     ["L1","L2","L3","N","PE"].forEach(p=>{ const x=X[p]; s+=`<path d="M${x} ${YKL-.8} L${x-1} ${YKL+1.6} L${x+1} ${YKL+1.6} Z" fill="#fff" stroke="${p==="N"?PC.N:p==="PE"?(F?"#00A500":K):K}" stroke-width=".37"/>`+(F&&p!=="N"&&p!=="PE"?L(x,YPE+5,x,YKL-.8,.37,K):"")+T(x-.55,YKL-1.2,p,{s:2.9,r:-90,f:p==="N"?PC.N:p==="PE"?(F?"#00A500":K):K}); });   /* wie Merten: L schwarz, N/PE farbig */
     const kb=vpKabel(E.leitung||"");
-    s+=tabWert(Q?59.5:60.5,{w:"",typ:kb?kb.typ:"",qs:kb?`${kb.n}×${kb.qs}`:"",len:E.m?`${String(E.m).replace(".",",")} m`:"",nr:"",t1:"Einspeisung",t2:E.q==="vt"?(E.vonName||""):((VP_ESPQ.find(x=>x[0]===E.q)||[])[1]||"")});
+    s+=tabWert(Q?55:60.5,{w:"",typ:kb?kb.typ:"",qs:kb?`${kb.n}×${kb.qs}`:"",len:E.m?`${String(E.m).replace(".",",")} m`:"",nr:"",t1:"Einspeisung",t2:E.q==="vt"?(E.vonName||""):((VP_ESPQ.find(x=>x[0]===E.q)||[])[1]||"")});
     return s; }
   /* Zusatzadern mit Ziel (DALI) auf einem Blatt gemeinsam führen – nachgebaut nach Merten-Plan UV1.5:
      je Ziel eine Ebene: von jedem Anschluss senkrecht hoch auf die Sammelhöhe, waagerecht nach rechts, an der rechten Seite hinunter
@@ -22379,7 +22386,7 @@ const VPG=(()=>{
   function satz(M,o={}){ EIN=M.D.art==="ein"; const MAN=M.D.art==="man"; F=!!o.farbe; PC=F?{L1:"#804000",L2:"#000000",L3:"#646464",N:"#00AAE1"}:{L1:K,L2:K,L3:K,N:K};   /* Farben exakt aus dem Merten-Plan (hagerCAD, Irrgang 27.11.2026) */ D=M.D; POS={};
     verdrahtung(M);
     M.gruppen.forEach(g=>g._teile=[]); let cuN=1; M.gruppen.forEach(g=>{ g.cu=g.rcd?`-CU${++cuN}`:""; }); o={...o,M};
-    const HB=MAN?[]:packen(M.gruppen,espQ(M)?131:84); HB.forEach(b=>b.teile.forEach(t=>t.g._teile.push(t)));
+    const HB=MAN?[]:packen(M.gruppen,espQ(M)?149:84); HB.forEach(b=>b.teile.forEach(t=>t.g._teile.push(t)));
     const STB=[]; M.strg.forEach(S=>{ for(let i=0;i<Math.max(1,S.P.length);i+=9) STB.push({S,P:S.P.slice(i,i+9),teil:i}); });
     const Z0=bmlZeilen(M), nBml=Math.max(1,Math.ceil(Z0.length/VP_ZPS)), nVd=VD.drht.length?Math.ceil(VD.drht.length/VP_ZPS):0, ZA=aktZeilen(M), nAkt=ZA.length?Math.ceil(ZA.length/VP_ZPS):0, ZH=hinweisZeilen(M), nHw=ZH.length?Math.ceil(ZH.length/VP_ZPS):0;
     const KS=klemmenSeiten(VD.leisten), STK=stueckliste(VD.leisten); while(STK.length&&STK[STK.length-1].every(z=>z===""||z==null)) STK.pop(); const nStk=STK.length?Math.ceil(STK.length/VP_ZPS):0;
