@@ -118,6 +118,12 @@ function vpImportDlg(){ const A=vpImportAbgleich(), R=VPI.R, n=x=>A.filter(a=>a.
     ${VPI.neu||R.hinweise.length?`<div class="vpix-mitte${VPI.neu?"":" nur-hinw"}${R.hinweise.length?"":" ohne-hinw"}">${VPI.neu?`<div class="vpix-ziel">${tf("vpiName","Bezeichnung des Verteilers",R.titel?"HV":"Verteiler",{form:true})}${sf("ecKunde","Kunde","",kundenOpts(),{form:true})}<div id="ecOrtFeld">${ecOrtFeld("")}</div></div>`:""}${R.hinweise.length?`<div class="vpix-hinw">${icon("warn")}<div>${R.hinweise.map(h=>`<p>${esc(h)}</p>`).join("")}</div></div>`:""}</div>`:""}
     <div class="vpi-l">${A.map(zeile).join("")}</div>`,
     `<p class="vpix-fuss">Vorhandene Einträge werden ergänzt (Leitung, Länge, Kabel-BMK, Klemmleiste). Abweichende Absicherungen bleiben, wie sie im Verteiler stehen. Das PDF kommt in den Kundenordner.</p><button class="btn-text" data-act="vpiAlle">Alle / keine</button><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-filled" data-act="vpiOk">Übernehmen</button>`,{breit:true,gross:true}); }
+/* Max 02.12.2026: ein importierter HV wurde als Unterverteiler mit Hager-volta-Gehäuse (3 Reihen, 36 TE) angelegt – die 62 TE lagen
+   verstreut darin. Jetzt: Art aus dem Namen (HV/Haupt/Zähler → Hauptverteiler, sonst UV), freie Reihenzahl aus der belegten Teilung
+   plus ca. 20 % Reserve, kein Gehäusemodell geraten. Gilt auch für früher importierte Verteiler ohne Art. */
+function vpiArtSetz(g,v){ if(!g||!v||v.art) return false; const L=vtL(g.id,v.id), E=(L&&L.eintraege)||[];
+  const te=E.reduce((a,e)=>a+(+e.te||(e.art==="rcd"?(+e.pole===2?2:4):(+e.pole||1))),0), hv=/^(n?s?hv|zs)\b|haupt|zähler/i.test(String(v.name||""));
+  v.art=hv?"hv":"uv"; v.teReihe=12; v.reihen=Math.max(2,Math.ceil(te*1.2/12)); if(!hv) v.typFrei=true; return true; }
 async function vpImportOk(){ if(!VPI) return; const F=formVals(); let gid=nav.g, vId=nav.id;
   if(VPI.neu){ const ortId=F.ecOrt||(F.ecKunde?"k:"+F.ecKunde:""); if(!ortId){ toast("Bitte einen Kunden wählen"); return; } const g=ecGeb(ortId); vId=uid();
     g.verteiler.push({id:vId,name:F.vpiName||"Verteiler",stand:ecHeute(),ersteller:ME.name||"",bmkFest:true}); ecGebSpeichern(g); gid=g.id; }
@@ -135,7 +141,7 @@ async function vpImportOk(){ if(!VPI) return; const F=formVals(); let gid=nav.g,
   A.forEach(({e,alt})=>{ if(e.art!=="sk") return; const s=alt&&alt.vId===vId?g.stromkreise.find(x=>x.id===alt.id):g.stromkreise.find(x=>x.vId===vId&&norm(x.nr)===norm(e.kz)); if(!s) return;
     if(e.leitung&&!s.leitung) s.leitung=e.leitung; if(e.laenge!=null&&s.laenge==null) s.laenge=e.laenge;
     s.vp=s.vp||{}; if(e.kabel) s.vp.w=e.kabel; if(e.leiste) s.vp.leiste=e.leiste; if(e.adern) s.vp.adern=e.adern; if(e.kontakte&&e.kontakte.length){ if(!s.vp.kontakte) s.vp.kontakte=e.kontakte.map(c=>({...c})); delete s.vp.akt; } else if(e.akt) s.vp.akt=e.akt; if(e.abg) s.vp.abg=e.abg; if(e.zus&&e.zus.length&&!s.vp.zus) s.vp.zus=e.zus.map(z=>({...z})); });
-  const v=g.verteiler.find(x=>x.id===vId); if(v&&typeof vaAusText==="function") vaAusText(g,v);
+  const v=g.verteiler.find(x=>x.id===vId); if(v) vpiArtSetz(g,v); if(v&&typeof vaAusText==="function") vaAusText(g,v);
   try{ const o=ecOrt(g.ortId), [kind,bid]=pnOrtKind(g.ortId); if(o&&o.kunde){ const d=await dateiNeu(kind,bid,VPI.datei,{ordner:"plaene"}); if(d&&v) v.hagerPdf=d.id; } }catch(x){ console.warn(x); }
   if(v) v.updated=Date.now(); ecGebSpeichern(g); VPI=null; closeOverlays();
   go({v:"vplan",g:gid,id:vId,b:2,zur:{v:"pw",k:"vt"}}); toast(`Übernommen: ${neu} neu, ${erg} ergänzt`); }
