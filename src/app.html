@@ -861,6 +861,17 @@ body input,body textarea,body select,body [contenteditable],body [contenteditabl
 .pick-i{display:block;width:100%;min-height:42px;border:0;border-radius:10px;background:transparent;color:var(--on-surface);text-align:left;padding:8px 12px;font-size:15px;font-weight:600}
 .pick-i:hover{background:color-mix(in srgb,var(--on-surface) 8%,transparent)}
 .pick-i.an{background:var(--sec-c);color:var(--on-sec-c)}
+.pick.mit-such{display:flex;flex-direction:column;overflow:hidden}
+.pick-such{flex:none;display:flex;align-items:center;gap:8px;height:44px;border-radius:12px;background:var(--sc-highest);padding:0 12px;margin:0 0 6px;cursor:text}
+.pick-such .ic{width:20px;height:20px;fill:var(--on-sv);flex:none}
+.pick-such input{flex:1;min-width:0;height:100%;border:0;background:transparent;font:inherit;font-size:16px;color:var(--on-surface);outline:0;padding:0}
+.pick-such input::-webkit-search-cancel-button{display:none}
+.pick-l{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.pick-i small{display:block;font-size:12.5px;font-weight:500;color:var(--on-sv);line-height:1.3;margin-top:1px}
+.pick-i.an small{color:inherit;opacity:.8}
+.pick-i.pick-hl{background:color-mix(in srgb,var(--on-surface) 10%,transparent)}
+.pick-m{color:var(--primary);font-weight:800}
+.pick-leer{padding:14px 12px;color:var(--on-sv);font-size:14px}
 
 /* Vorschlagsliste statt System-Datalist */
 .vl{position:fixed;z-index:96;background:var(--sc-high);border-radius:16px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.24),0 2px 6px rgba(0,0,0,.12);overflow:auto;overscroll-behavior:contain;animation:menuAuf .16s cubic-bezier(.2,.8,.2,1);transform-origin:top center}
@@ -1280,6 +1291,7 @@ const pruefUnter=(kind,id)=>live("pruefungen").filter(p=>kind==="kunden"?p.kunde
 const standorteVon=kid=>live("standorte").filter(s=>s.kundeId===kid).sort((a,b)=>a.name.localeCompare(b.name,"de"));
 const ladeparksVon=sid=>live("ladeparks").filter(l=>l.standortId===sid).sort((a,b)=>a.name.localeCompare(b.name,"de"));
 function adrText(r){ if(!r) return ""; const z=[r.strasse,[r.plz,r.ort].filter(Boolean).join(" ")].filter(Boolean).join(", "); return z||r.adresse||""; }
+function kundenOpts(){ return [["","Kunde wählen …"],...live("kunden").sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"de")).map(k=>[k.id,k.name+(k.kdnr?` (${k.kdnr})`:""),adrText(k)])]; }
 function adrSplit(r){ if(r.strasse||r.plz||r.ort||!r.adresse) return; const m=r.adresse.match(/^(.*?),\s*(\d{5})\s+(.+)$/); if(m){ r.strasse=m[1]; r.plz=m[2]; r.ort=m[3]; } else r.strasse=r.adresse; }
 const FREIGABEN=["Ladekarte","RFID-Dongle","App","Frei (ohne Freigabe)"], FREI=FREIGABEN[3];
 const freigabeListe=s=>String(s.freigabe||"").split(/\s*[,/+]\s*|\s+und\s+/).map(x=>x.trim()).filter(Boolean).map(x=>/^frei/i.test(x)?FREI:/dongle|dongel|anh(ä|ae)nger|transponder|chip/i.test(x)?"RFID-Dongle":/karte|rfid/i.test(x)?"Ladekarte":/app/i.test(x)?"App":x);
@@ -1814,24 +1826,46 @@ function sichtPill(){ if(!cur||nav.v!=="saeule") return; const s=cur.s[nav.si], 
 function weiterKnopf(s,st){ const li=st==="geraet"?-1:+st.slice(2), k=(v,t)=>`<div class="weiter"><button class="btn-filled" data-act="weiterS" data-v="${v}">${t}${icon("chev")}</button></div>`;
   if(li<s.lps-1) return k(`lp${li+1}`,s.lps>1?`Weiter zu Ladepunkt ${li+2}`:"Weiter zum Ladepunkt");
   return k("liste","Zurück zu den Ladestationen"); }
-(()=>{ let offen=null;
-  const zu=()=>{ $("#pick")?.remove(); $("#pickBg")?.remove(); offen=null; };
+/* 02.12.2026 (Max): Auswahllisten mit Suche – bei Kunden immer, sonst ab 11 Einträgen. Tippen filtert sofort
+   (Anfang vor Wortanfang vor irgendwo, Umlaute egal, mehrere Wörter in beliebiger Reihenfolge), Pfeile + Enter wählen.
+   Kunden ohne Suche alphabetisch mit Buchstaben-Überschriften, Adresse als zweite Zeile. */
+(()=>{ let offen=null, hl=-1, O=[], kunden=false;
+  const zu=()=>{ $("#pick")?.remove(); $("#pickBg")?.remove(); offen=null; hl=-1; };
+  const norm=s=>String(s||"").toLowerCase().replace(/ß/g,"ss").normalize("NFD").replace(/[̀-ͯ]/g,"");
+  const mark=(t,q)=>{ t=String(t||""); if(!q) return esc(t); const n=String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,""); if(n.length!==t.length) return esc(t);
+    let w=q.split(/\s+/).filter(Boolean).map(x=>[n.indexOf(x),x.length]).filter(x=>x[0]>=0).sort((a,b)=>a[0]-b[0]), o="", p=0;
+    w.forEach(([i,l])=>{ if(i<p) return; o+=esc(t.slice(p,i))+`<b class="pick-m">${esc(t.slice(i,i+l))}</b>`; p=i+l; }); return o+esc(t.slice(p)); };
+  const waehle=v=>{ const sel=offen; zu(); sel.value=v; sel.dispatchEvent(new Event("input",{bubbles:true})); sel.dispatchEvent(new Event("change",{bubbles:true})); };
+  const zeile=(o,q,uq)=>o.g!=null?`<div class="pick-g">${esc(o.g)}</div>`:`<button type="button" class="pick-i${o.v===offen.value?" an":""}" data-pv="${esc(o.v)}" role="option"><span>${mark(o.t||"–",q)}</span>${o.u?`<small>${mark(o.u,uq?q:"")}</small>`:""}</button>`;
+  const liste=q=>{ if(!q){ let L=O; if(kunden&&!L.some(o=>o.g!=null)&&L.filter(o=>o.v).length>12){ const a=[]; let b=null; L.forEach(o=>{ if(!o.v){ a.push(o); return; } const c=norm(o.t).charAt(0).toUpperCase(), B=/[A-Z]/.test(c)?c:"#"; if(B!==b){ a.push({g:B}); b=B; } a.push(o); }); L=a; } return L.map(o=>zeile(o,"")).join(""); }
+    const W=q.split(/\s+/).filter(Boolean), wa=x=>new RegExp("(^|[^a-z0-9])"+x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
+    const T=O.filter(o=>o.g==null&&o.v!=="").map(o=>{ const n=norm(o.t), h=n+" "+norm(o.u); const r=n.startsWith(q)?0:wa(q).test(n)?1:n.includes(q)?2:W.every(x=>h.includes(x))?(W.every(x=>wa(x).test(h))?3:4):-1; return {o,r}; }).filter(x=>x.r>=0).sort((a,b)=>a.r-b.r);
+    return T.length?T.map(x=>zeile(x.o,q,x.r>=3)).join(""):`<div class="pick-leer">Nichts gefunden für „${esc(q)}“</div>`; };
+  const markiere=()=>{ const B=[...document.querySelectorAll("#pick .pick-i")]; B.forEach((b,i)=>b.classList.toggle("pick-hl",i===hl)); if(B[hl]) B[hl].scrollIntoView({block:"nearest"}); };
   document.addEventListener("click",e=>{
     if(e.target.closest("#pickBg")){ zu(); return; }
-    const it=e.target.closest("#pick [data-pv]"); if(it&&offen){ const sel=offen; zu(); sel.value=it.dataset.pv; sel.dispatchEvent(new Event("input",{bubbles:true})); sel.dispatchEvent(new Event("change",{bubbles:true})); return; }
+    const it=e.target.closest("#pick [data-pv]"); if(it&&offen){ waehle(it.dataset.pv); return; }
+    if(e.target.closest("#pick")) return;
     const tf=e.target.closest(".tf"); if(!tf||tf.closest(".kat-wahl,.tl-sel")) return; const sel=tf.querySelector("select"); if(!sel||sel.disabled) return;
     e.preventDefault(); e.stopPropagation(); zu(); offen=sel;
-    const r=tf.getBoundingClientRect(), opts=[]; [...sel.children].forEach(c=>{ if(c.tagName==="OPTGROUP"){ opts.push({g:c.label}); [...c.children].forEach(o=>opts.push({v:o.value,t:o.textContent})); } else opts.push({v:c.value,t:c.textContent}); });
+    const r=tf.getBoundingClientRect(); O=[]; [...sel.children].forEach(c=>{ if(c.tagName==="OPTGROUP"){ O.push({g:c.label}); [...c.children].forEach(o=>O.push({v:o.value,t:o.textContent,u:o.dataset.u||""})); } else O.push({v:c.value,t:c.textContent,u:c.dataset.u||""}); });
+    kunden=sel.dataset.such==="kunden"||/kunde/i.test(sel.id); const such=kunden||sel.dataset.such==="1"||O.filter(o=>o.g==null).length>10;
     const bg=document.createElement("div"); bg.id="pickBg"; document.body.appendChild(bg);
-    const m=document.createElement("div"); m.id="pick"; m.className="pick"; m.setAttribute("role","listbox");
-    m.innerHTML=opts.map(o=>o.g!=null?`<div class="pick-g">${esc(o.g)}</div>`:`<button type="button" class="pick-i${o.v===sel.value?" an":""}" data-pv="${esc(o.v)}" role="option">${esc(o.t||"–")}</button>`).join("");
+    const m=document.createElement("div"); m.id="pick"; m.className="pick"+(such?" mit-such":""); m.setAttribute("role","listbox");
+    m.innerHTML=such?`<label class="pick-such">${icon("search")}<input type="search" placeholder="${kunden?"Kunde suchen …":"Suchen …"}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Suchen"></label><div class="pick-l">${liste("")}</div>`:liste("");
     document.body.appendChild(m);
-    const unten=innerHeight-r.bottom-12, oben=r.top-12, h=Math.min(m.scrollHeight,Math.max(unten,oben),innerHeight*.6);
-    m.style.left=Math.max(8,Math.min(r.left,innerWidth-Math.max(r.width,220)-8))+"px"; m.style.width=Math.max(r.width,220)+"px"; m.style.maxHeight=h+"px";
-    if(unten>=Math.min(m.scrollHeight,240)||unten>=oben) m.style.top=(r.bottom+6)+"px"; else m.style.top=(r.top-6-h)+"px";
+    const unten=innerHeight-r.bottom-12, oben=r.top-12, voll=such?Math.max(m.scrollHeight,Math.min(420,innerHeight*.6)):m.scrollHeight, h=Math.min(voll,Math.max(unten,oben),innerHeight*.6);
+    m.style.left=Math.max(8,Math.min(r.left,innerWidth-Math.max(r.width,220)-8))+"px"; m.style.width=Math.max(r.width,such?300:220)+"px"; m.style[such?"height":"maxHeight"]=h+"px";
+    if(unten>=Math.min(voll,240)||unten>=oben) m.style.top=(r.bottom+6)+"px"; else m.style.top=(r.top-6-h)+"px";
     const a=m.querySelector(".an"); if(a) a.scrollIntoView({block:"center"});
+    const inp=m.querySelector(".pick-such input"); if(inp){ inp.focus({preventScroll:true});
+      inp.addEventListener("input",()=>{ const q=norm(inp.value).trim(); m.querySelector(".pick-l").innerHTML=liste(q); m.querySelector(".pick-l").scrollTop=0; hl=q?0:-1; markiere(); });
+      inp.addEventListener("keydown",e=>{ const n=m.querySelectorAll(".pick-i").length;
+        if(e.key==="ArrowDown"||e.key==="ArrowUp"){ e.preventDefault(); hl=n?(hl+(e.key==="ArrowDown"?1:-1)+n)%n:-1; markiere(); }
+        else if(e.key==="Enter"){ e.preventDefault(); e.stopPropagation(); const b=m.querySelectorAll(".pick-i")[hl<0&&n===1?0:hl]; if(b) waehle(b.dataset.pv); }
+        else if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); zu(); } }); }
   },true);
-  addEventListener("resize",zu); document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&offen) zu(); });
+  addEventListener("resize",()=>{ if(!document.activeElement?.closest?.("#pick")) zu(); }); document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&offen) zu(); });
 })();
 (()=>{ let inp=null, hl=-1, still=0;
   const zu=()=>{ $("#vlist")?.remove(); inp=null; hl=-1; };
@@ -1959,7 +1993,7 @@ function ta(path,label,val,o={}){
 }
 function sf(path,label,val,opts,o={}){
   const bind=o.form?`data-f="${esc(path)}"`:`data-bind="${esc(path)}"`, id=o.form?"f_"+path:path;
-  return `<div class="tf fl${o.full?" full":""}"><select id="${esc(id)}" ${bind}>${opts.map(x=>{ const [v,t]=Array.isArray(x)?x:[x,x]; return `<option value="${esc(v)}" ${v===val?"selected":""}>${esc(t||"–")}</option>`; }).join("")}</select><label for="${esc(id)}">${esc(label)}</label><span class="arr">${icon("drop")}</span></div>`;
+  return `<div class="tf fl${o.full?" full":""}"><select id="${esc(id)}" ${bind}${o.such?` data-such="${o.such===true?1:esc(o.such)}"`:""}>${opts.map(x=>{ const [v,t,u]=Array.isArray(x)?x:[x,x]; return `<option value="${esc(v)}"${u?` data-u="${esc(u)}"`:""} ${v===val?"selected":""}>${esc(t||"–")}</option>`; }).join("")}</select><label for="${esc(id)}">${esc(label)}</label><span class="arr">${icon("drop")}</span></div>`;
 }
 const datalist=(id,vals)=>`<datalist id="${id}">${[...new Set(vals.map(v=>String(v||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"de",{numeric:true})).map(v=>`<option value="${esc(v)}">`).join("")}</datalist>`;
 const LEITUNGEN=["NYM-J 5×2,5 mm²","NYM-J 5×4 mm²","NYM-J 5×6 mm²","NYM-J 5×10 mm²","NYM-J 5×16 mm²","NYY-J 5×4 mm²","NYY-J 5×6 mm²","NYY-J 5×10 mm²","NYY-J 5×16 mm²","NYY-J 5×25 mm²","NYM-J 3×2,5 mm²","NYM-J 3×6 mm²"];

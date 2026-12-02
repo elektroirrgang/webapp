@@ -233,12 +233,13 @@ function ecBeiKunde(kind,r){ const L=ecAlle().filter(p=>kind==="kunden"?p.kundeI
     +(Ar.length?`<details class="ec-archiv-box"><summary>${icon("archive")}<span>Archiviert · ${Ar.length}</span>${icon("chev")}</summary>${listOf(Ar.map(ecItem))}</details>`:""); }
 
 /* ---- Neue Prüfung ---- */
-function ecOrtFeld(kid,ort){ const k=kid&&kundeOf(kid); if(!k) return ""; const ss=standorteVon(k.id);
+/* 02.12.2026 (Max): ohne Standorte keine Ort-Auswahl – dann gilt einfach die Adresse des Kunden */
+function ecOrtFeld(kid,ort){ const k=kid&&kundeOf(kid); if(!k) return ""; const ss=standorteVon(k.id); if(!ss.length) return "";
   return sf("ecOrt","Ort",ort||(ss.length===1?ss[0].id:"k:"+k.id),[["k:"+k.id,`Adresse des Kunden${adrText(k)?` (${adrText(k)})`:""}`],...ss.map(s=>[s.id,[s.name,s.ort].filter(Boolean).join(", ")])],{form:true}); }
 let ecNeuArt="anlage";
 function ecNeuDialog(art,kundeId,ort){ ecNeuArt=art; const K=live("kunden").sort((a,b)=>a.name.localeCompare(b.name,"de"));
   dialog(`Neue ${EC_ART[art]||"Prüfung"}`,`<div class="fg1">
-    ${sf("ecKunde","Kunde",kundeId||"",[["","Kunde wählen …"],...K.map(k=>[k.id,k.name+(k.kdnr?` (${k.kdnr})`:"")])],{form:true})}
+    ${sf("ecKunde","Kunde",kundeId||"",kundenOpts(),{form:true})}
     <div id="ecOrtFeld">${ecOrtFeld(kundeId,ort)}</div>
     ${K.length?"":`<p class="meta">Noch keine Kunden – erst unter „Kunden“ anlegen.</p>`}</div>
     <p class="meta" style="margin:12px 4px 0">Prüfart, Messgerät und Umfang legst du danach im Schritt „Auftrag“ fest.</p>`,

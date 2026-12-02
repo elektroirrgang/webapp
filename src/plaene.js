@@ -389,7 +389,7 @@ let PN_NEU=null; /* {eltern} */
 function pnNeuDlg(o={}){ if(!o.kat&&nav.v==="pw") o.kat=nav.k==="infra"?"infra":"geb"; if(o.kat==="infra"&&!o.eltern) o.art="lage"; if(!o.kundeId&&nav.v==="pw"&&nav.kunde) o.kundeId=nav.kunde; if(o.eltern){ const el0=pnVon(o.eltern.planId); if(el0) o.kat=pnKat(el0); }
   o.fmt=o.fmt||"a3q"; o.mst=o.mst||(o.kat==="infra"?"200":"50"); PN_NEU=o; const K=live("kunden").sort((a,b)=>a.name.localeCompare(b.name,"de")), el=o.eltern&&pnVon(o.eltern.planId), raum=el&&(el.raeume||[]).find(r=>r.id===o.eltern.raumId);
   dialog(raum?`Plan für ${raum.name}`:"Neuer Plan",`<div class="fg1">
-    ${el?"":`${sf("ecKunde","Kunde",o.kundeId||"",[["","Kunde wählen …"],...K.map(k=>[k.id,k.name+(k.kdnr?` (${k.kdnr})`:"")])],{form:true})}<div id="ecOrtFeld">${ecOrtFeld(o.kundeId)}</div>`}
+    ${el?"":`${sf("ecKunde","Kunde",o.kundeId||"",kundenOpts(),{form:true})}<div id="ecOrtFeld">${ecOrtFeld(o.kundeId)}</div>`}
     ${tf("pnT","Bezeichnung",raum?`${raum.name} – Ansicht`:"",{form:true,ph:raum?"z. B. Küche Wandansicht":"z. B. Grundriss EG"})}
     ${el?"":`<div class="lbl" style="margin:12px 4px 6px">Art</div>${seg("pnArt",o.art||"grundriss",[["grundriss","Grundriss"],["raum","Raumansicht"],["lage","Lageplan"]])}`}</div>
     <p class="meta" style="margin:12px 4px 0">PDF oder Foto: landet im Kundenordner unter „Pläne und Schaltpläne“. Oder ein leeres Blatt mit Raster zum Selberzeichnen:</p>
