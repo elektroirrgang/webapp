@@ -288,6 +288,8 @@ function demoHaus(r,P,vor,tag){
     ["-K1","KNX-IP-Router (MDT SCN-IP100.03)",2],["-K2","Linienkoppler 1.1 (MDT SCN-LK001.03)",2],["-K3","Linienkoppler 1.2 (MDT SCN-LK001.03)",2],["-K4","Logikmodul (MDT SCN-LOG1.02)",2],["-K5","Heizungsaktor 8-fach (MDT AKH-0800.03)",4],["-K6","Heizungsaktor 8-fach (MDT AKH-0800.03)",4]]);
   ge("dh-uveg",[["-K1","DALI-Gateway, 1 DALI-Linie",4],["-K2","Jalousieaktor 8-fach (MDT JAL-0810.02)",8]]);
   ge("dh-uvog",[["-K1","Jalousieaktor 8-fach (MDT JAL-0810.02)",8]]);
+  /* UV Pumpenhaus: Hauptschalter vor allem (Lasttrennschalter) – zeigt die Einspeisung über den Schalter wie hagerCAD */
+  vtTeile.push({id:"dh-uvpo-ge-q0",vId:"dh-uvpo",art:"ge",kz:"-Q0",bez:"Hauptschalter (Lasttrennschalter)",schutz:"40 A",te:3,pos:-1});
   const VT={"dh-hv":["KS7HV2","TN-C-S | 230/400 V",true,-200],"dh-uveg":["KS7EG2","TN-S | 230/400 V",true,-200],"dh-uvga":["KS7GA2","TN-S | 230/400 V",true,-150],"dh-uvog":["KS7DG2","TN-S | 230/400 V",false,-3],"dh-uvpo":["KS7PH1","TN-S | 230/400 V",false,-1]};
   verteiler.forEach(v=>{ const [qr,netz,fertig,t]=VT[v.id]; Object.assign(v,{qr,netz,fertig,stand:tag(t),ersteller:P.mp.name,updated:vor(-t)}); });
   /* Verteilerplan: Einspeisung (HAK → HV, HV → UVs), Planangaben und KNX-Schaltaktor im Zählerschrank (Kanal → Abgang) */
@@ -331,7 +333,7 @@ function demoHaus(r,P,vor,tag){
     dord[raumId]=(dord[raumId]||0)+1; const zw=/WLAN/.test(lage)?"ap":/Kamera/.test(lage)?"kamera":/TV/.test(lage)?"tv":/Wärmepumpe|Wallbox/.test(lage)?"smart":"arbeitsplatz", nutz={}; for(let p=1;p<=ports;p++) nutz[p]=zw==="arbeitsplatz"&&p===2&&/Schreibtisch/.test(lage)?"telefon":zw;
     dosen.push({id:`dh-d-${i+1}`,raumId,ord:dord[raumId],ports,lage,sId:pf===4?"dh-s2":"dh-s1",pp,nutz}); });
   const knx=demoKnx(R,P,vor);
-  const g=r({id:"g-k_demo-k6",demoV:2,ortId:"k:demo-k6",etagen,verteiler,rcds,stromkreise,vtTeile,stellen,schraenke,dosen,knx,beschr:"nr",pkFarben:{an:true,z:{arbeitsplatz:"blau",ap:"gelb",kamera:"schwarz",telefon:"gruen",tv:"weiss",smart:"orange",drucker:"violett",uplink:"rot"}},anschluss:{art:"glasfaser",anbieter:"Deutsche Glasfaser",raumId:raum("kg","Technikraum"),ont:"box",weg:"glas_zum_schrank",routerKat:"fritz-5590",routerOrt:"s:dh-s1",notiz:"Glasfaser im Leerrohr vom Hausübergabepunkt bis in den Serverschrank, GF-TA im Schrank"}},P.mp,vor(6));
+  const g=r({id:"g-k_demo-k6",demoV:3,ortId:"k:demo-k6",etagen,verteiler,rcds,stromkreise,vtTeile,stellen,schraenke,dosen,knx,beschr:"nr",pkFarben:{an:true,z:{arbeitsplatz:"blau",ap:"gelb",kamera:"schwarz",telefon:"gruen",tv:"weiss",smart:"orange",drucker:"violett",uplink:"rot"}},anschluss:{art:"glasfaser",anbieter:"Deutsche Glasfaser",raumId:raum("kg","Technikraum"),ont:"box",weg:"glas_zum_schrank",routerKat:"fritz-5590",routerOrt:"s:dh-s1",notiz:"Glasfaser im Leerrohr vom Hausübergabepunkt bis in den Serverschrank, GF-TA im Schrank"}},P.mp,vor(6));
   /* Netzwerkprüfung (läuft): fast alles gemessen, ein paar typische Fehler, im OG der Balkon noch offen */
   const nw={}; let li=0;
   dosen.forEach(d=>{ for(let p=1;p<=d.ports;p++){ const id=`${d.id}.${p}`, et=Object.keys(R).find(k=>R[k]===d.raumId).split(":")[0], i=li++;

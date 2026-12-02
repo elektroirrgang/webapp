@@ -174,11 +174,11 @@ const VPG=(()=>{
   let ORD={}, ORDN=0; const ord=id=>id?(ORD[id]||(ORD[id]=++ORDN)):"";
   function pfeilR(x,y,ref,t,id){ const n=ord(id); return `<path d="M${x} ${y-1.1} L${x+2.6} ${y} L${x} ${y+1.1} Z" fill="${K}"/>`+T(x+3.4,y+.9,ref,{s:2.4,f:GR})+(n?T(x-.6,y-.5,String(n),{s:2,a:"end"})+T(x-5,y-.5,t,{s:2,a:"end",f:GR}):T(x-.6,y-.5,t,{s:2,a:"end",f:GR})); }
   function pfeilL(x,y,ref,t,id){ const n=ord(id); return `<path d="M${x} ${y-1.1} L${x-2.6} ${y} L${x} ${y+1.1} Z" fill="${K}"/>`+(n?T(x+.6,y-.5,String(n),{s:2})+T(x+4.6,y-.5,`${t}  ${ref}`,{s:2,f:GR}):T(x+.6,y-.5,`${t}  ${ref}`,{s:2,f:GR})); }   /* Verweis rechts vom Pfeil – links ist kein Platz bis zum Rahmen */
-  function schienen(x1,x2,o){ let s=""; const bis=p=>o.ende&&o.ende[p]!=null?Math.max(x1+6,o.ende[p]):x2; ["L1","L2","L3","N"].forEach(p=>{ s+=LP(x1,YB[p],bis(p),YB[p],p); if(o.links) s+=pfeilL(x1,YB[p],o.links,p,o.idL&&o.idL+p); else s+=T(x1-1,YB[p]+.9,p,{s:2.4,a:"end",f:GR}); if(o.rechts) s+=pfeilR(x2,YB[p],o.rechts,p,o.idR&&o.idR+p); });
-    const xl=o.links?x1+18:x1+5;   /* links Fortsetzung: Verweise „L1 3-A,11“ stehen am Schienenanfang – Name dahinter */
+  function schienen(x1,x2,o){ let s=""; const xL=o.xL||x1, bis=p=>o.ende&&o.ende[p]!=null?Math.max(xL+6,o.ende[p]):x2; ["L1","L2","L3","N"].forEach(p=>{ s+=LP(xL,YB[p],bis(p),YB[p],p); if(o.links) s+=pfeilL(x1,YB[p],o.links,p,o.idL&&o.idL+p); else if(!o.xL) s+=T(x1-1,YB[p]+.9,p,{s:2.4,a:"end",f:GR}); if(o.rechts) s+=pfeilR(x2,YB[p],o.rechts,p,o.idR&&o.idR+p); });
+    const xl=o.links?x1+18:o.xL?o.xL+3:x1+5;   /* links Fortsetzung: Verweise „L1 3-A,11“ stehen am Schienenanfang – Name dahinter */
     s+=T(xl,YB.L1-1.8,"-CU1",{s:3.8,w:700})+LP(x1,YPE,bis("PE"),YPE,"PE")+T(xl,YPE-1.6,"-PE0",{s:3.8,w:700});
     if(o.links) s+=pfeilL(x1,YPE,o.links,"PE",o.idL&&o.idL+"PE"); if(o.rechts) s+=pfeilR(x2,YPE,o.rechts,"PE",o.idR&&o.idR+"PE");
-    if(o.einsp) s+=T(x1+18,YB.L1-1.6,o.einsp,{s:2.3,f:GR}); return s; }
+    if(o.einsp) s+=T((o.xL||x1)+18,YB.L1-1.6,o.einsp,{s:2.3,f:GR}); return s; }
   function rcdK(g,xr){ let s=""; const P=g.zwei?["L1","N"]:["L1","L2","L3","N"], tp=g.zwei?["1","3"]:["1","3","5","7"], bt=g.zwei?["2","4"]:["2","4","6","8"];   /* Anschlüsse wie hagerCAD: N = 7/8 bzw. 3/4 */
     P.forEach((p,i)=>{ const x=xr+i*5; s+=LP(x,YB[p],x,38,p)+dot(x,YB[p])+kontakt(x,38,"fi",16,PC[p]||K)+LP(x,54,x,YS[p],p)+pin(x,37.4,tp[i])+pin(x,56.4,bt[i]); });
     const w=(P.length-1)*5;
@@ -231,7 +231,7 @@ const VPG=(()=>{
     return s; }
   const breite=k=>EIN?26:(k.p3?52:40)+((k.zus&&!k.intern?k.zus.length:0)*5);   /* 02.12.2026: breiter, damit die größere Schrift Platz hat (vorher 30/40, einpolig 20) */
   /* Gruppen auf Blätter verteilen: RCD-Block 56 mm, Kreise 30 mm (1-polig) bzw. 40 mm (3-polig), rechts bis x = 398 */
-  function packen(G){ const B=[]; let cur=null, x=0; const neu=()=>{ cur={teile:[]}; B.push(cur); x=B.length===1?84:44; };   /* Blatt 1: links Platz für die Einspeisung */
+  function packen(G,x1){ const B=[]; let cur=null, x=0; const neu=()=>{ cur={teile:[]}; B.push(cur); x=B.length===1?(x1||84):44; };   /* Blatt 1: links Platz für die Einspeisung (mit Hauptschalter mehr) */
     G.forEach(g=>{ if(!g.kreise.length) return; const vorne=g.rcd?(EIN?34:62):14, erst=breite(g.kreise[0]), ganz=vorne+g.kreise.reduce((a,k)=>a+breite(k),0)-18;
       /* RCD-Gruppe möglichst ganz auf ein Blatt: passt sie hier nicht mehr, aber auf ein neues, beginnt ein neues Blatt */
       if(!cur||(cur.teile.length&&(x+vorne+erst-18>398||(x+ganz>398&&44+ganz<=398)))) neu();
@@ -308,17 +308,30 @@ const VPG=(()=>{
       else t.kreise.forEach(({k,xc})=>{ if((k.funk||[]).includes("PE")) E.PE=Math.max(E.PE||0,xc+(k.p3?3:1)*5+5); }); });
     return E; }
   /* Einspeisung (02.12.2026): Leitung kommt unten links an, geht über den Hauptschalter hoch auf -CU1 – so sieht man, woher der Strom kommt (wie Merten) */
-  function einspeisung(M){ const E=M.esp||{}, Q=(M.geraete||[]).find(g=>/^-?Q/i.test(g.kz)||/hauptschalter|lasttrenn/i.test(g.bez||"")), P=["L1","L2","L3","N"], X={L1:54,L2:57,L3:60,N:63,PE:67}; let s="";
-    P.forEach((p,i)=>{ const x=X[p]; s+=dot(x,YB[p]); if(Q&&p!=="N") s+=LP(x,YB[p],x,120,p)+kontakt(x,120,"hs",16,PC[p]||K)+LP(x,136,x,YKL-.8,p)+pin(x,119.4,String(1+2*i))+pin(x,138.4,String(2+2*i)); else s+=LP(x,YB[p],x,YKL-.8,p); });
-    s+=LP(X.PE,YPE,X.PE,YKL-.8,"PE")+dot(X.PE,YPE);
-    /* Max 02.12.2026: „63 A“ stand auf dem Schaltglied – Text jetzt links neben dem Handantrieb, wie hagerCAD */
-    /* Handantrieb wie hagerCAD: senkrechter Strich, oben Haken nach rechts, unten nach links */
-    if(Q) s+=L(X.L1-4.4,128.3,X.L3-1.8,128.3,.25,K,DASH)+`<path d="M${X.L1-3.8} 126.6 L${X.L1-4.4} 126.6 L${X.L1-4.4} 130 L${X.L1-5} 130" fill="none" stroke="${K}" stroke-width=".35"/>`+geraetText(X.L1-6,122.4,[Q.kz,Q.code||"",Q.schutz||""]);
+  /* Einspeisung (02.12.2026): Leitung kommt unten links an.
+     Ohne Hauptschalter geht sie gerade hoch auf -CU1. Mit Hauptschalter wie hagerCAD (Merten Q1, Rescue Q0, Max 02.12.2026 „über die Ecke“):
+     links hoch, oben über die Ecke nach rechts, von oben in den Hauptschalter, unten heraus, unten nach rechts und an der Schiene wieder hoch.
+     N läuft am Schalter vorbei, PE geht gerade hoch auf -PE0. Pole des Schalters 5 mm auseinander, damit die Schaltstücke frei stehen. */
+  const EQ_FX={L1:27.5,L2:30,L3:32.5,N:35,PE:38}, EQ_QX={L1:52,L2:57,L3:62,N:67}, EQ_RX={L1:80,L2:83,L3:86,N:89}, EQ_YU={L1:142,L2:145,L3:148,N:151}, EQ_XL=76, EQ_QY=46;
+  const espQ=M=>(M&&M.geraete||[]).find(g=>/^-?Q/i.test(g.kz)||/hauptschalter|lasttrenn/i.test(g.bez||""));
+  function einspeisung(M){ const E=M.esp||{}, Q=espQ(M), P=["L1","L2","L3","N"]; let s="", X;
+    if(Q){ X={...EQ_FX};
+      P.forEach((p,i)=>{ const fx=EQ_FX[p], qx=EQ_QX[p], rx=EQ_RX[p], yt=YB[p], yu=EQ_YU[p];
+        s+=LP(fx,YKL-.8,fx,yt,p)+LP(fx,yt,qx,yt,p);                         /* hoch und oben über die Ecke */
+        if(p==="N") s+=LP(qx,yt,qx,yu,p);                                     /* N am Schalter vorbei */
+        else s+=LP(qx,yt,qx,EQ_QY,p)+kontakt(qx,EQ_QY,"hs",16,PC[p]||K)+pin(qx,EQ_QY-.6,String(1+2*i))+pin(qx,EQ_QY+18.4,String(2+2*i))+LP(qx,EQ_QY+16,qx,yu,p);
+        s+=LP(qx,yu,rx,yu,p)+LP(rx,yu,rx,yt,p)+dot(rx,yt); });                /* unten rüber, an der Schiene hoch */
+      s+=L(EQ_QX.L1-4.6,EQ_QY+8,EQ_QX.L3-3.4,EQ_QY+8,.25,K,DASH)+`<path d="M${EQ_QX.L1-4} ${EQ_QY+6.3} L${EQ_QX.L1-4.6} ${EQ_QY+6.3} L${EQ_QX.L1-4.6} ${EQ_QY+9.7} L${EQ_QX.L1-5.2} ${EQ_QY+9.7}" fill="none" stroke="${K}" stroke-width=".35"/>`
+        +geraetText(EQ_QX.L1-6.4,EQ_QY+2.4,[Q.kz,Q.code||"",Q.schutz||""]);
+      s+=LP(EQ_FX.PE,YPE,EQ_FX.PE,YKL-.8,"PE")+dot(EQ_FX.PE,YPE); }
+    else { X={L1:54,L2:57,L3:60,N:63,PE:67};
+      P.forEach(p=>{ const x=X[p]; s+=dot(x,YB[p])+LP(x,YB[p],x,YKL-.8,p); });
+      s+=LP(X.PE,YPE,X.PE,YKL-.8,"PE")+dot(X.PE,YPE); }
     ["L1","L2","L3","N","PE"].forEach(p=>{ const x=X[p]; s+=`<path d="M${x} ${YKL-.8} L${x-1} ${YKL+1.6} L${x+1} ${YKL+1.6} Z" fill="#fff" stroke="${p==="N"?PC.N:p==="PE"?(F?"#2E9E3E":K):PC[p]||K}" stroke-width=".3"/>`+T(x+.8,YKL+5.8,p,{s:2.4,r:-90,f:GR}); });
     const kb=vpKabel(E.leitung||"");
-    s+=tabWert(60.5,{w:"",typ:kb?kb.typ:"",qs:kb?`${kb.n}×${kb.qs}`:"",len:E.m?`${String(E.m).replace(".",",")} m`:"",nr:"",t1:"Einspeisung",t2:E.q==="vt"?(E.vonName||""):((VP_ESPQ.find(x=>x[0]===E.q)||[])[1]||"")});
+    s+=tabWert(Q?59.5:60.5,{w:"",typ:kb?kb.typ:"",qs:kb?`${kb.n}×${kb.qs}`:"",len:E.m?`${String(E.m).replace(".",",")} m`:"",nr:"",t1:"Einspeisung",t2:E.q==="vt"?(E.vonName||""):((VP_ESPQ.find(x=>x[0]===E.q)||[])[1]||"")});
     return s; }
-  function hslpBlatt(nr,key,b,o,links,rechts){ if(EIN) return hslpBlattEin(nr,key,b,o,links,rechts); let s=schienen(34,392,{links,rechts,idL:`cu:${nr}:`,idR:`cu:${nr+1}:`,ende:rechts?null:hslpEnden(b),einsp:!links&&D.einsp?`Einspeisung: ${D.einsp}`:""})+tabelle()+(!links&&o.M?einspeisung(o.M):""), unter=[];
+  function hslpBlatt(nr,key,b,o,links,rechts){ if(EIN) return hslpBlattEin(nr,key,b,o,links,rechts); let s=schienen(34,392,{links,rechts,idL:`cu:${nr}:`,idR:`cu:${nr+1}:`,xL:!links&&o.M&&espQ(o.M)?EQ_XL:0,ende:rechts?null:hslpEnden(b),einsp:!links&&D.einsp?`Einspeisung: ${D.einsp}`:""})+tabelle()+(!links&&o.M?einspeisung(o.M):""), unter=[];
     b.teile.forEach(t=>{ const g=t.g;
       if(g.rcd){ const P=g.zwei?["L1","N"]:["L1","L2","L3","N"], last=t.kreise[t.kreise.length-1], xl=last.xc+(last.k.p3?15:5);
         if(!t.fort){ s+=rcdK(g.rcd,t.xr); POS[g.rcd.kz]=rf(nr,t.xr,59); unter.push(`RCD ${g.rcd.kz}`); }
@@ -580,7 +593,7 @@ const VPG=(()=>{
   function satz(M,o={}){ EIN=M.D.art==="ein"; const MAN=M.D.art==="man"; F=!!o.farbe; PC=F?{L1:"#8B4A1C",L2:"#111111",L3:"#8E8E8E",N:"#1AA0DC"}:{L1:K,L2:K,L3:K,N:K}; D=M.D; POS={};
     verdrahtung(M);
     M.gruppen.forEach(g=>g._teile=[]); let cuN=1; M.gruppen.forEach(g=>{ g.cu=g.rcd?`-CU${++cuN}`:""; }); o={...o,M};
-    const HB=MAN?[]:packen(M.gruppen); HB.forEach(b=>b.teile.forEach(t=>t.g._teile.push(t)));
+    const HB=MAN?[]:packen(M.gruppen,espQ(M)?112:84); HB.forEach(b=>b.teile.forEach(t=>t.g._teile.push(t)));
     const STB=[]; M.strg.forEach(S=>{ for(let i=0;i<Math.max(1,S.P.length);i+=9) STB.push({S,P:S.P.slice(i,i+9),teil:i}); });
     const Z0=bmlZeilen(M), nBml=Math.max(1,Math.ceil(Z0.length/VP_ZPS)), nVd=VD.drht.length?Math.ceil(VD.drht.length/VP_ZPS):0, ZA=aktZeilen(M), nAkt=ZA.length?Math.ceil(ZA.length/VP_ZPS):0, ZH=hinweisZeilen(M), nHw=ZH.length?Math.ceil(ZH.length/VP_ZPS):0;
     const KS=klemmenSeiten(VD.leisten), STK=stueckliste(VD.leisten); while(STK.length&&STK[STK.length-1].every(z=>z===""||z==null)) STK.pop(); const nStk=STK.length?Math.ceil(STK.length/VP_ZPS):0;
