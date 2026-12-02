@@ -132,22 +132,47 @@ function vpoEintraege(){ const q=PW_Q, A=pwVtAlle().map(e=>{ const k=kundeOf(e.k
   return A.filter(e=>(!nav.kunde||e.kundeId===nav.kunde)&&(!q||suPasst(q,e.such||"",e.kunde))); }
 const vpoSortiert=(A,sort)=>[...A].sort(sort==="name"?(a,b)=>String(a.vt.v.name||"").localeCompare(String(b.vt.v.name||""),"de")||a.kunde.localeCompare(b.kunde,"de"):sort==="kunde"?(a,b)=>a.kunde.localeCompare(b.kunde,"de")||String(a.vt.v.name||"").localeCompare(String(b.vt.v.name||""),"de"):(a,b)=>(b.updated||0)-(a.updated||0));
 const vpoAuf=e=>`data-act="vpAuf" data-g="${esc(e.vt.g.id)}" data-id="${esc(e.vt.v.id)}"`;
+/* ===== Rechtsklick auf einen Verteilerplan (Max 02.12.2026): Öffnen, Anheften, Umbenennen, Legende, Löschen =====
+   Angeheftete Pläne stehen in der Übersicht oben (je Gerät gemerkt). */
+const VPO_PIN_K="irrgang_vp_pins";
+const vpoPins=()=>{ try{ return JSON.parse(localStorage.getItem(VPO_PIN_K)||"[]"); }catch(e){ return []; } };
+const vpoPinIst=(g,v)=>vpoPins().includes(g+"|"+v);
+function vpoPinTog(g,v){ const P=vpoPins(), k=g+"|"+v, i=P.indexOf(k); if(i>=0) P.splice(i,1); else P.unshift(k); try{ localStorage.setItem(VPO_PIN_K,JSON.stringify(P.slice(0,30))); }catch(e){} render(); toast(i>=0?"Nicht mehr angeheftet":"Angeheftet – steht in der Übersicht oben"); }
+const vpoPinSort=A=>{ const P=vpoPins(), r=e=>{ const i=P.indexOf(e.vt.g.id+"|"+e.vt.v.id); return i<0?1e9:i; }; return [...A].sort((a,b)=>r(a)-r(b)); };
+const vpoPinIc=e=>vpoPinIst(e.vt.g.id,e.vt.v.id)?`<span class="vpo-pin" title="Angeheftet">${icon("pin")}</span>`:"";
+let VPO_ZIEL=null;
+function vpoMenue(x,y,gid,vid){ const g=vtGeb(gid), v=g&&g.verteiler.find(z=>z.id===vid); if(!v) return; const pin=vpoPinIst(gid,vid);
+  const darfW=typeof canEdit!=="function"||canEdit(g), darfL=typeof darfLoeschen!=="function"||darfLoeschen({createdBy:v.createdBy})||ME.admin;
+  kontextMenu(x,y,[{t:"Öffnen",ic:"chev",fn:()=>{ const b=document.createElement("button"); b.dataset.act="vpAuf"; b.dataset.g=gid; b.dataset.id=vid; b.hidden=true; document.body.appendChild(b); b.click(); b.remove(); }},
+    {t:pin?"Nicht mehr anheften":"Anheften",ic:pin?"pinOff":"pin",fn:()=>vpoPinTog(gid,vid)},
+    darfW&&{t:"Umbenennen",ic:"edit",fn:()=>{ VPO_ZIEL={g:gid,v:vid}; dialog("Verteiler umbenennen",`<div class="fg1">${tf("vpoName","Name",v.name||"",{form:true,ph:"z. B. UV EG"})}</div>`,`<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="vpoNameOk">Speichern</button>`); setTimeout(()=>{ const i=document.getElementById("f_vpoName"); if(i){ i.focus(); i.select(); } },60); }},
+    {t:"Legende öffnen",ic:"pwVt",fn:()=>{ if(typeof PW_PROG!=="undefined"&&PW_PROG&&typeof pwInApp==="function") pwInApp({v:"vt",g:gid,id:vid}); else go({v:"vt",g:gid,id:vid}); }},
+    darfL&&"-",darfL&&{t:"Löschen",ic:"del",gefahr:true,fn:()=>{ VPO_ZIEL={g:gid,v:vid}; const n=g.stromkreise.filter(z=>z.vId===vid).length, r=g.rcds.filter(z=>z.vId===vid).length;
+      confirmDlg("Verteiler löschen?",`„${v.name||"Verteiler"}“${n||r?` mit ${[r&&`${r} RCD`,n&&`${n} Stromkreis${n===1?"":"en"}`].filter(Boolean).join(" und ")}`:""} und dem ganzen Plansatz löschen? Das lässt sich nicht rückgängig machen. Das HagerCAD-Original im Kundenordner bleibt.`,"Löschen","vpoWegOk"); }}]); }
+function vpoLoeschen(){ const Z=VPO_ZIEL; VPO_ZIEL=null; closeOverlays(); if(!Z) return; const L=vtL(Z.g,Z.v), g=vtGeb(Z.g); if(!L||!g) return;
+  const name=L.titel||"Verteiler"; L.eintraege=[]; vtSchreiben(L); const g2=vtGeb(Z.g); g2.verteiler=g2.verteiler.filter(v=>v.id!==Z.v); ecGebSpeichern(g2);
+  const P=vpoPins().filter(k=>k!==Z.g+"|"+Z.v); try{ localStorage.setItem(VPO_PIN_K,JSON.stringify(P)); }catch(e){}
+  render(); toast(`„${name}“ gelöscht`); }
+document.addEventListener("contextmenu",e=>{ const b=e.target.closest&&e.target.closest('[data-act="vpAuf"][data-g][data-id]'); if(!b) return; e.preventDefault(); vpoMenue(e.clientX,e.clientY,b.dataset.g,b.dataset.id); });
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="vpoNameOk"],[data-act="vpoWegOk"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
+  if(b.dataset.act==="vpoWegOk"){ vpoLoeschen(); return; }
+  const Z=VPO_ZIEL, t=String(formVals().vpoName||"").trim(); VPO_ZIEL=null; closeOverlays(); if(!Z||!t) return; const g=vtGeb(Z.g), v=g&&g.verteiler.find(x=>x.id===Z.v); if(!v) return; v.name=t; v.updated=Date.now(); ecGebSpeichern(g); render(); toast("Umbenannt"); },true);
 const vpoStand=e=>{ const v=e.vt.v; if(v.stand) return ecDatum(v.stand); return e.updated?new Date(e.updated).toLocaleDateString("de-DE"):""; };
 const vpoWann=t=>{ if(!t) return ""; const d=Math.floor((Date.now()-t)/864e5); return d<=0?"heute":d===1?"gestern":d<7?`vor ${d} Tagen`:new Date(t).toLocaleDateString("de-DE"); };
 function vpoZeile(e){ const {g,v}=e.vt, R=g.rcds.filter(r=>r.vId===v.id).length;
-  return `<button type="button" class="vpo-z" ${vpoAuf(e)}><span class="vpo-zi">${icon("pwVt")}</span><span class="vpo-zn"><b>${esc(v.name||"Verteiler")}</b><small>${esc(e.kunde)}</small></span>
+  return `<button type="button" class="vpo-z" ${vpoAuf(e)} title="Rechtsklick: Anheften, Umbenennen, Löschen …"><span class="vpo-zi">${icon("pwVt")}</span><span class="vpo-zn"><b>${esc(v.name||"Verteiler")}${vpoPinIc(e)}</b><small>${esc(e.kunde)}</small></span>
     <span class="vpo-zk">${esc(e.kunde)}${e.kort?`<small>${esc(e.kort)}</small>`:""}</span><span class="vpo-zz">${e.n} SK${R?` · ${R} RCD`:""}</span><span class="vpo-zd">${esc(vpoWann(e.updated))}</span>
     <span class="vpo-zs">${v.fertig?pill("ok","abgeschlossen"):pill("wip","in Arbeit")}</span></button>`; }
 const vpoTabelle=(A,leer)=>A.length?`<div class="vpo-tab"><div class="vpo-tk"><span></span><span>Verteiler</span><span>Kunde</span><span>Umfang</span><span>Bearbeitet</span><span>Status</span></div>${A.map(vpoZeile).join("")}</div>`:`<p class="vpo-leer">${esc(leer)}</p>`;
 function vpoKarte(e){ const {g,v}=e.vt, R=g.rcds.filter(r=>r.vId===v.id).length;
-  return `<button type="button" class="vpo-k" ${vpoAuf(e)}><span class="vpo-kv">${vpMini(e)}</span><span class="vpo-kt"><b>${esc(v.name||"Verteiler")}</b><small>${esc(e.kunde)}</small>
+  return `<button type="button" class="vpo-k" ${vpoAuf(e)} title="Rechtsklick: Anheften, Umbenennen, Löschen …"><span class="vpo-kv">${vpMini(e)}</span><span class="vpo-kt"><b>${esc(v.name||"Verteiler")}${vpoPinIc(e)}</b><small>${esc(e.kunde)}</small>
     <span class="vpo-km"><span>${e.n} Stromkreis${e.n===1?"":"e"}${R?` · ${R} RCD`:""}</span>${v.fertig?pill("ok","abgeschlossen"):pill("wip","in Arbeit")}</span></span></button>`; }
 function vpoVorlKarte(T,klein){ const z=vpoZahlen(T);
   return `<button type="button" class="vpo-vk${klein?" klein":""}" data-act="vpoVorl" data-v="${T.k}"><span class="vpo-kv">${vpoVorschau(T)}</span><span class="vpo-kt"><b>${esc(T.titel)}</b>${klein?"":`<small>${esc(T.text)}</small>`}
     <span class="vpo-km"><span>${T.liste?[z.rcd&&`${z.rcd} RCD`,`${z.sk} Stromkreise`,T.strg&&"Steuerung"].filter(Boolean).join(" · "):"leer"}</span></span></span></button>`; }
 
 /* ---- Seiten ---- */
-function vpoStart(){ const A=vpoSortiert(pwVtAlle().map(e=>({...e,kunde:(kundeOf(e.kundeId)||{}).name||e.titel||"",kort:(kundeOf(e.kundeId)||{}).ort||""})),"zuletzt");
+function vpoStart(){ const A=vpoPinSort(vpoSortiert(pwVtAlle().map(e=>({...e,kunde:(kundeOf(e.kundeId)||{}).name||e.titel||"",kort:(kundeOf(e.kundeId)||{}).ort||""})),"zuletzt"));
   const h=new Date().getHours(), gruss=h<11?"Guten Morgen":h<18?"Guten Tag":"Guten Abend", vn=vpoVname();
   const kd=new Set(A.map(e=>e.kundeId).filter(Boolean)).size, sk=A.reduce((s,e)=>s+(e.n||0),0), fertig=A.filter(e=>e.vt.v.fertig).length;
   const neu=`<div class="vpo-neu-r">
@@ -164,7 +189,7 @@ function vpoStart(){ const A=vpoSortiert(pwVtAlle().map(e=>({...e,kunde:(kundeOf
         <div class="vpo-box"><h3>So geht’s</h3><ol class="vpo-schritte">${schritte.map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join("")}</ol>
           <button type="button" class="vpo-mehr" data-act="vpoSeite" data-v="anleitung">Zur Anleitung${icon("chev")}</button></div></aside></div></div>`; }
 
-function vpoPlaene(){ const A=vpoSortiert(vpoEintraege(),VPO.sort), kn=nav.kunde?(kundeOf(nav.kunde)||{}).name||"Kunde":"";
+function vpoPlaene(){ const A=vpoPinSort(vpoSortiert(vpoEintraege(),VPO.sort)), kn=nav.kunde?(kundeOf(nav.kunde)||{}).name||"Kunde":"";
   const seg=(feld,werte)=>`<div class="vpo-seg" role="group">${werte.map(([v,t,i])=>`<button type="button" data-act="vpoOpt" data-f="${feld}" data-v="${v}" aria-pressed="${VPO[feld]===v}" ${i?`title="${esc(t)}" aria-label="${esc(t)}"`:""}>${i?icon(i):esc(t)}</button>`).join("")}</div>`;
   const filter=[kn&&`<button type="button" class="vpo-chip" data-act="vpoKunde" data-id="">${esc(kn)}${icon("close")}</button>`,PW_Q&&`<button type="button" class="vpo-chip" data-act="vpoSucheWeg">„${esc(PW_Q)}“${icon("close")}</button>`].filter(Boolean).join("");
   let inhalt;
