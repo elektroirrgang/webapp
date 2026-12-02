@@ -81,7 +81,7 @@ const VPG=(()=>{
     if(mark==="fi"||mark==="fiN"||mark==="fils") s+=rein(mark==="fils"?.3:.22);
     if(mark==="fi") s+=C(x,y+a+.5,.5,{s:c,w:.37});
     if(mark==="fils"){ const [ax,ay]=P(.04), q=(n,u)=>`${f(ax+nx*n+ux*u)} ${f(ay+ny*n+uy*u)}`;
-      s+=`<path d="M${q(0,0)} L${q(.95,0)} L${q(.95,.95)} L${q(1.9,.95)} L${q(1.9,0)} L${q(2.8,0)}" fill="none" stroke="${c}" stroke-width=".35" stroke-linejoin="miter"/>`; }
+      s+=`<path d="M${q(0,0)} L${q(.95,0)} L${q(.95,.95)} L${q(1.9,.95)} L${q(1.9,0)} L${q(2.8,0)}" fill="none" stroke="${c}" stroke-width=".37" stroke-linejoin="round" stroke-linecap="round"/>`; }
     if(mark==="hs") s+=L(x-1.2,y+a,x+1.2,y+a,.37,c)+C(x,y+a+.55,.5,{s:c,w:.37});
     /* NH-Sicherungslasttrennschalter (DIN EN 60617): Sicherung im Schaltstück, Lasttrenn-Kreis und Trennstrich am Festkontakt */
     if(mark==="nh"){ const [mx,my]=P(.5), hx=ux*1.9, hy=uy*1.9, wx=nx*.9, wy=ny*.9;
@@ -89,7 +89,10 @@ const VPG=(()=>{
     /* Schütz-Hauptkontakt wie hagerCAD (-K0 Rescue): kleiner Haken am Festkontakt nach links */
     if(mark==="sch") s+=`<path d="M${x} ${y+a} A.5 .5 0 0 1 ${x-1} ${y+a}" fill="none" stroke="${c}" stroke-width=".35"/>`; return s; }
   /* Wirklinie zwischen den Schaltstücken mehrpoliger Geräte – knapp unter den Spitzen, wie hagerCAD */
-  const wirk=(x1,x2,y,len)=>L(+(x1-len*.2+.5).toFixed(2),+(y+len*.33+1).toFixed(2),+(x2-len*.2+.5).toFixed(2),+(y+len*.33+1).toFixed(2),.37,K,DASH);
+  /* Wirklinie (02.12.2026, Max: „man sieht das Schwarz unter der braunen Linie“): exakt am Schnittpunkt mit jedem Schaltstück berechnet und dort
+     um Linienbreite + runde Kappe unterbrochen – die Striche stoßen an die Phasen an, liegen aber nirgends darunter. Pole im 5-mm-Raster ab x1, x2 immer. */
+  const WSPALT=.4, wirkSeg=(P,yy,mitte)=>{ let s=""; for(let i=0;i<P.length-1;i++) s+=L(f2(P[i]+WSPALT),yy,f2(P[i+1]-WSPALT),yy,.37,K,mitte||DASH); return s; };
+  const wirk=(x1,x2,y,len)=>{ const off=-.2*len*((.37*len-1)/(.37*len)), yy=f2(y+len*.33+1), P=[]; for(let x=x1;x<=x2+.01;x+=5) P.push(x+off); if(Math.abs(P[P.length-1]-(x2+off))>.01) P.push(x2+off); return wirkSeg(P,yy); };
   const klemme=(x,y)=>C(x,y,.8);
   const pin=(x,y,t)=>T(x+.8,y,t,{s:2.6,f:GR});
   const geraetText=(x,y,Z)=>Z.filter(Boolean).map((t,i)=>T(x,y+(i?1.2:0)+i*3.6,t,{s:i?2.7:3.1,a:"end"})).join("");   /* 02.12.2026 (Max: „Q unfassbar dick“): wie hagerCAD nachgemessen – BMK 3,1 mm normal, Daten 2,7 mm */
@@ -339,7 +342,7 @@ const VPG=(()=>{
          bx: wo das Schaltstück (kontakt "hs", Länge 16) die Wirklinie schneidet. */
       const hy=EQ_QY+8, bx=x=>+(x-3.2*(11.2-8)/(11.2-5.28)).toFixed(2), b1=bx(EQ_QX.L1), b3=bx(EQ_QX.L3), hx=+(b1-5.85).toFixed(2), z0=f2(hx+4.04), z1=f2(hx+4.89), r=.185;
       /* Abfolge wie hagerCAD nachgemessen (Max 02.12.2026: „2 Lücken zwischen T-Stück und Zacke“): T-Balken (Balken mit kurzem Ansatz) · Lücke · Strich · Lücke · durchgezogen in die Zacke · Zacke · durchgezogen bis L1 · gestrichelt bis L3 */
-      s=(L(hx,hy-1.1,hx,hy+1.1,.37,K)+L(hx,hy,f2(hx+.6-r),hy,.37,K)+L(f2(hx+.82+r),hy,f2(hx+2.14-r),hy,.37,K)+L(f2(hx+2.35+r),hy,z0,hy,.37,K)+`<path d="M${z0} ${hy} L${f2((z0+z1)/2)} ${f2(hy+1)} L${z1} ${hy}" fill="none" stroke="${K}" stroke-width=".37" stroke-linejoin="round" stroke-linecap="round"/>`+L(z1,hy,b1,hy,.37,K)+L(b1,hy,b3,hy,.37,K,DASH)
+      s=(L(hx,hy-1.1,hx,hy+1.1,.37,K)+L(hx,hy,f2(hx+.6-r),hy,.37,K)+L(f2(hx+.82+r),hy,f2(hx+2.14-r),hy,.37,K)+L(f2(hx+2.35+r),hy,z0,hy,.37,K)+`<path d="M${z0} ${hy} L${f2((z0+z1)/2)} ${f2(hy+1)} L${z1} ${hy}" fill="none" stroke="${K}" stroke-width=".37" stroke-linejoin="round" stroke-linecap="round"/>`+L(z1,hy,f2(b1-WSPALT),hy,.37,K)+wirkSeg([b1,bx(EQ_QX.L2),b3],hy)
         +T(hx-4.9,hy-(Q.code?6.4:2.4),Q.kz,{s:3.1})+(Q.code?T(hx-4.9,hy-2.4,Q.code,{s:2.7}):"")+(Q.schutz?T(hx-4.9,hy+4,Q.schutz,{s:2.7}):""))+s;   /* Wirklinie UNTER die Phasen (Max 02.12.2026: „Phasen über die schwarze Verbindungsbrücke legen“) */
       /* Text wie hagerCAD (-Q0 / SBN / 63 A): linksbündig, BMK und Typ über dem Betätigungsbalken, Bemessungsstrom darunter */
       s+=L(26.5,YPE,28,YPE,.5,K)+LP(28,YPE,34,YPE,"PE")+LP(EQ_FX.PE,YPE,EQ_FX.PE,YKL-.8,"PE")+dot(EQ_FX.PE,YPE,"PE"); }

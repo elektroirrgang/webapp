@@ -9,6 +9,11 @@
   - Ziel: obere 5 Bit (Grenzwertzeichen?), Byte 0–3 (Prüfart/Ergebnis? Byte 1: 48 = PASS SK II, 20 = FAIL), Textfelder klären.
 - **Danach MFT ONE** (Installationstester): eigene Referenzdaten sammeln, nur Rohdaten – PAT-Format nicht übertragen. Wird aufwendiger (viele Messarten).
 
+## Verteilerplan – noch zu überlegen (Max, 02.12.2026)
+- **Schriftart/-größe im Plan:** Max ist noch nicht zufrieden („das Q ist so dick“). Hager nutzt eine schmalere, leichtere Schrift. Varianten als Bild vergleichen, dann entscheiden.
+- **Hager-Typkürzel erklären** (SBN, ADS, MBS, CDS, SBN …): in der Hilfe alle Kürzel mit Bedeutung auflisten, mit Suchfeld. Noch offen, ob und wie.
+- **Klemmennummern** gedreht links neben der Leitung wie Hager? Max unentschieden.
+
 ## Merkliste Max (05.11.2026)
 - **Kalender verbinden** (Übersicht › Kalender) – noch offen, Max will es sich merken.
 - **Hallen bei Merten** (Bauteil F, G, H): nächste Woche Foto vom Hallenplan machen – danach entscheiden: Hallen-Begriffe (Ebene/Bereich), „Raum im Raum“ für Büros am Rand, Stützenraster (Achsen) als Ortsangabe, Raumarten Hochregallager/Versand/Rampe/Kompressorraum/Leitstand.
