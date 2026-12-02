@@ -16,7 +16,7 @@ const VPG=(()=>{
   /* Anschlusspunkte (Max 02.12.2026): schwarz und immer über den Linien – rahmen() sammelt sie und zeichnet sie zuletzt */
   const dot=(x,y)=>`<circle class="vp-pkt" cx="${x}" cy="${y}" r=".68" fill="${K}"/>`;
   const E=(x,y,rx,ry,w=.25)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="none" stroke="${K}" stroke-width="${w}"/>`;
-  const DASH='stroke-dasharray="1.1 .8"';
+  const DASH='stroke-dasharray="1.1 .4"';   /* Wirklinie wie hagerCAD nachgemessen: 1,1 mm Strich, 0,4 mm Lücke */
   const RX=380/11, RY=267/7;
   const rf=(b,x,y)=>`${b}-${"ABCDEFG"[Math.min(6,Math.max(0,Math.floor((y-15)/RY)))]},${Math.min(11,Math.max(1,Math.floor((x-25)/RX)+1))}`;
   let D={}, NBL=1, POS={}, EIN=false;
@@ -92,11 +92,12 @@ const VPG=(()=>{
   const pin=(x,y,t)=>T(x+.8,y,t,{s:2.6,f:GR});
   const geraetText=(x,y,Z)=>Z.filter(Boolean).map((t,i)=>T(x,y+(i?1.7:0)+i*4.2,t,{s:i?3.5:4.6,w:i?400:700,a:"end"})).join("");   /* 02.12.2026: Größe wie hagerCAD */
   function LP(x1,y1,x2,y2,p,w=.45){
-    /* 02.12.2026 wie hagerCAD: N hellblau strichpunktiert, PE grün strichpunktiert; schwarz-weiß: N gestrichelt, PE strichpunktiert */
-    if(p==="N") return F?L(x1,y1,x2,y2,w,PC.N,'stroke-dasharray="4 1 .6 1"'):L(x1,y1,x2,y2,w,K,'stroke-dasharray="2 1.1"');
-    if(p==="PE") return F?L(x1,y1,x2,y2,w,"#2E9E3E",'stroke-dasharray="6 1 .6 1"'):L(x1,y1,x2,y2,w,K,'stroke-dasharray="3 .8 .6 .8"');
+    /* Linienarten 1:1 aus hagerCAD nachgemessen (Rescue-Plan, 02.12.2026): N = langer Strich + kurzer Strich (11,5 · 1,8 · 2 · 1,8 mm),
+       PE = langer Strich + Punkt (14,5 · 1,6 · Punkt · 1,6 mm). Gilt farbig und schwarz-weiß gleich – nur die Farbe wechselt. */
+    if(p==="N") return L(x1,y1,x2,y2,w,F?PC.N:K,'stroke-dasharray="11.5 1.8 2 1.8"');
+    if(p==="PE") return L(x1,y1,x2,y2,w,F?"#2E9E3E":K,'stroke-dasharray="14.5 1.6 .35 1.6"');
     return L(x1,y1,x2,y2,w,PC[p]||K); }
-  function linienLegende(x,y,h=7.6){ const it=F?[["L1","L1 braun"],["L2","L2 schwarz"],["L3","L3 grau"],["N","N blau"],["PE","PE grün-gelb"]]:[["L1","Außenleiter L1–L3"],["N","N gestrichelt"],["PE","PE strichpunktiert"]];
+  function linienLegende(x,y,h=7.6){ const it=F?[["L1","L1 braun"],["L2","L2 schwarz"],["L3","L3 grau"],["N","N blau"],["PE","PE grün-gelb"]]:[["L1","Außenleiter L1–L3"],["N","N Strich-Strich"],["PE","PE Strich-Punkt"]];
     const W=400-x, st=(W-32)/it.length; let s=R(x,y,W,h,{s:"#C9D1DB",w:.25,f:HELL2})+T(x+4,y+h/2+.9,F?"Leiterfarben":"Linienarten",{s:2.2,w:700,f:NAVY});
     it.forEach(([p,t],i)=>{ const lx=x+30+i*st, ym=y+h/2; s+=LP(lx,ym,lx+10,ym,p,.6)+T(lx+12,ym+.8,t,{s:1.9,f:GR}); }); return s; }
   /* Betriebsmittel-Symbole (Installationsschaltzeichen) für die Abgangstabelle */
@@ -314,7 +315,8 @@ const VPG=(()=>{
      N läuft am Schalter vorbei, PE geht gerade hoch auf -PE0. Pole des Schalters 5 mm auseinander, damit die Schaltstücke frei stehen. */
   /* 02.12.2026 (Max): Zuleitung wie hagerCAD 5 mm auseinander, -PE0 beginnt links vor L1 – L1…N kreuzen sie nur, Punkt nur am PE
      (vorher fing die Schiene direkt vor N an und sah wie eine Brücke N–PE aus). */
-  const EQ_FX={L1:30,L2:35,L3:40,N:45,PE:50}, EQ_QX={L1:61,L2:66,L3:71,N:76}, EQ_RX={L1:84,L2:89,L3:94,N:99}, EQ_YU={L1:142,L2:145,L3:148,N:151}, EQ_XL=80, EQ_QY=46;
+  const EQ_FX={L1:30,L2:35,L3:40,N:45,PE:50}, EQ_QX={L1:64,L2:69,L3:74,N:79}, EQ_RX={L1:87,L2:92,L3:97,N:102}, EQ_YU={L1:142,L2:145,L3:148,N:151}, EQ_XL=83, EQ_QY=46;
+  const f2=v=>+v.toFixed(2);
   const espQ=M=>(M&&M.geraete||[]).find(g=>/^-?Q/i.test(g.kz)||/hauptschalter|lasttrenn/i.test(g.bez||""));
   function einspeisung(M){ const E=M.esp||{}, Q=espQ(M), P=["L1","L2","L3","N"]; let s="", X;
     if(Q){ X={...EQ_FX};
@@ -323,10 +325,13 @@ const VPG=(()=>{
         if(p==="N") s+=LP(qx,yt,qx,yu,p);                                     /* N am Schalter vorbei */
         else s+=LP(qx,yt,qx,EQ_QY,p)+kontakt(qx,EQ_QY,"hs",16,PC[p]||K)+pin(qx,EQ_QY-.6,String(1+2*i))+pin(qx,EQ_QY+18.4,String(2+2*i))+LP(qx,EQ_QY+16,qx,yu,p);
         s+=LP(qx,yu,rx,yu,p)+LP(rx,yu,rx,yt,p)+dot(rx,yt); });                /* unten rüber, an der Schiene hoch */
-      /* Handbetätigung wie hagerCAD (SBN): T-Balken links, Wirklinie gestrichelt, kurz dahinter die Raste (V-Knick) – kein Drucktaster */
-      const hx=EQ_QX.L1-5.6, hy=EQ_QY+8, ra=hx+1.8;
-      s+=L(hx,hy-1,hx,hy+1,.35,K)+L(hx,hy,ra,hy,.25,K,DASH)+`<path d="M${ra} ${hy} L${ra+.7} ${hy+1.1} L${ra+1} ${hy}" fill="none" stroke="${K}" stroke-width=".3" stroke-linejoin="round"/>`+L(ra+1,hy,EQ_QX.L3-3.4,hy,.25,K,DASH)
-        +geraetText(EQ_QX.L1-7.8,EQ_QY+2.4,[Q.kz,Q.code||"",Q.schutz||""]);
+      /* Handbetätigung wie hagerCAD (SBN, nachgemessen 02.12.2026): T-Balken 2,2 mm hoch, Wirklinie gestrichelt bis genau an das L3-Schaltstück,
+         kurz vor dem L1-Schaltstück die Raste als echte Zacke (V aus zwei schrägen Strichen, 1,1 mm breit, 1,15 mm tief).
+         bx: wo das Schaltstück (kontakt "hs", Länge 16) die Wirklinie schneidet. */
+      const hy=EQ_QY+8, bx=x=>+(x-3.2*(11.2-8)/(11.2-5.28)).toFixed(2), b1=bx(EQ_QX.L1), b3=bx(EQ_QX.L3), hx=+(b1-5.8).toFixed(2), z0=+(b1-2.1).toFixed(2), z1=+(z0+1.1).toFixed(2);
+      s+=L(hx,hy-1.1,hx,hy+1.1,.38,K)+L(hx,hy,f2(hx+2.2),hy,.35,K,DASH)+L(f2(hx+2.4),hy,z0,hy,.35,K)+`<path d="M${z0} ${hy} L${f2(z0+.55)} ${f2(hy+1.15)} L${z1} ${hy}" fill="none" stroke="${K}" stroke-width=".35" stroke-linejoin="miter"/>`+L(z1,hy,b1,hy,.35,K)+L(b1,hy,b3,hy,.35,K,DASH)
+        +T(hx-4.9,hy-(Q.code?7.3:2.6),Q.kz,{s:4.6,w:700})+(Q.code?T(hx-4.9,hy-2.6,Q.code,{s:3.5}):"")+(Q.schutz?T(hx-4.9,hy+4.6,Q.schutz,{s:3.5}):"");
+      /* Text wie hagerCAD (-Q0 / SBN / 63 A): linksbündig, BMK und Typ über dem Betätigungsbalken, Bemessungsstrom darunter */
       s+=L(26.5,YPE,28,YPE,.5,K)+LP(28,YPE,34,YPE,"PE")+LP(EQ_FX.PE,YPE,EQ_FX.PE,YKL-.8,"PE")+dot(EQ_FX.PE,YPE); }
     else { X={L1:54,L2:57,L3:60,N:63,PE:67};
       P.forEach(p=>{ const x=X[p]; s+=dot(x,YB[p])+LP(x,YB[p],x,YKL-.8,p); });
@@ -597,7 +602,7 @@ const VPG=(()=>{
   function satz(M,o={}){ EIN=M.D.art==="ein"; const MAN=M.D.art==="man"; F=!!o.farbe; PC=F?{L1:"#8B4A1C",L2:"#111111",L3:"#8E8E8E",N:"#1AA0DC"}:{L1:K,L2:K,L3:K,N:K}; D=M.D; POS={};
     verdrahtung(M);
     M.gruppen.forEach(g=>g._teile=[]); let cuN=1; M.gruppen.forEach(g=>{ g.cu=g.rcd?`-CU${++cuN}`:""; }); o={...o,M};
-    const HB=MAN?[]:packen(M.gruppen,espQ(M)?128:84); HB.forEach(b=>b.teile.forEach(t=>t.g._teile.push(t)));
+    const HB=MAN?[]:packen(M.gruppen,espQ(M)?131:84); HB.forEach(b=>b.teile.forEach(t=>t.g._teile.push(t)));
     const STB=[]; M.strg.forEach(S=>{ for(let i=0;i<Math.max(1,S.P.length);i+=9) STB.push({S,P:S.P.slice(i,i+9),teil:i}); });
     const Z0=bmlZeilen(M), nBml=Math.max(1,Math.ceil(Z0.length/VP_ZPS)), nVd=VD.drht.length?Math.ceil(VD.drht.length/VP_ZPS):0, ZA=aktZeilen(M), nAkt=ZA.length?Math.ceil(ZA.length/VP_ZPS):0, ZH=hinweisZeilen(M), nHw=ZH.length?Math.ceil(ZH.length/VP_ZPS):0;
     const KS=klemmenSeiten(VD.leisten), STK=stueckliste(VD.leisten); while(STK.length&&STK[STK.length-1].every(z=>z===""||z==null)) STK.pop(); const nStk=STK.length?Math.ceil(STK.length/VP_ZPS):0;
@@ -1138,9 +1143,9 @@ function vpAnsichtSetz(k,v){ try{ const o=JSON.parse(localStorage.getItem(VP_ANS
     const r=alt||{id}; r.ansicht=Object.assign({},r.ansicht||{},{[k]:v}); saveRec("profile",r,!alt); }catch(x){ console.warn(x); } }
 let VP_DRUCK=null;
 function vpDruckDlg(){ const M=vpModell(nav.g,nav.id); if(!M) return; VP_DRUCK=!!vpAnsicht("vpDruckFarbe",VP.farbe); const n=(VP.S||[]).length;
-  const bild=f=>`<svg viewBox="0 0 120 64" class="vpd-bild" aria-hidden="true"><rect width="120" height="64" rx="6" fill="#fff"/>${[["#8B5A2B","0"],["#1B1F24","0"],["#8A8F96","0"],[f?"#1AA0DC":"#1B1F24",f?"7 2 1.5 2":"4 2"],[f?"#2E9E44":"#1B1F24","7 2 1.5 2"]].map(([c,d],i)=>`<line x1="12" x2="108" y1="${12+i*10}" y2="${12+i*10}" stroke="${f?c:"#1B1F24"}" stroke-width="${i===4&&f?2.4:1.6}" stroke-dasharray="${f||i>2?d:"0"}"/>${i===4&&f?`<line x1="12" x2="108" y1="${12+i*10}" y2="${12+i*10}" stroke="#F2C500" stroke-width="2.4" stroke-dasharray="5 5"/>`:""}`).join("")}</svg>`;
+  const bild=f=>`<svg viewBox="0 0 120 64" class="vpd-bild" aria-hidden="true"><rect width="120" height="64" rx="6" fill="#fff"/>${[["#8B5A2B","0"],["#1B1F24","0"],["#8A8F96","0"],[f?"#1AA0DC":"#1B1F24","11 2 2.5 2"],[f?"#2E9E44":"#1B1F24","13 2 1 2"]].map(([c,d],i)=>`<line x1="12" x2="108" y1="${12+i*10}" y2="${12+i*10}" stroke="${f?c:"#1B1F24"}" stroke-width="${i===4&&f?2.4:1.6}" stroke-dasharray="${f||i>2?d:"0"}"/>${i===4&&f?`<line x1="12" x2="108" y1="${12+i*10}" y2="${12+i*10}" stroke="#F2C500" stroke-width="2.4" stroke-dasharray="5 5"/>`:""}`).join("")}</svg>`;
   const k=(v,t,u)=>`<button type="button" class="vpd-k" data-act="vpDruckArt" data-v="${v}" aria-pressed="${VP_DRUCK===(v==="f")}">${bild(v==="f")}<b>${t}</b><small>${u}</small></button>`;
-  dialog("Drucken",`<div class="vpd-wahl">${k("f","Farbig","Aderfarben wie hagerCAD – N blau, PE grün-gelb")}${k("s","Schwarz-Weiß","Für Kopierer und Schwarzweißdrucker – N gestrichelt, PE strichpunktiert")}</div>
+  dialog("Drucken",`<div class="vpd-wahl">${k("f","Farbig","Aderfarben wie hagerCAD – N blau, PE grün-gelb")}${k("s","Schwarz-Weiß","Für Kopierer und Schwarzweißdrucker – N Strich-Strich, PE Strich-Punkt wie hagerCAD")}</div>
     <p class="meta vpd-info">${n?`${n} Blätter · `:""}A3 quer · Im nächsten Fenster Drucker wählen oder „Als PDF speichern“.</p>`,
     `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-filled" data-act="vpDruckOk">${icon("druck")}Weiter zum Drucken</button>`); }
 function vpDrucken(farbe){ const M=vpModell(nav.g,nav.id); if(!M) return; vpDruckWeg(); if(typeof farbe!=="boolean") farbe=VP.farbe;
