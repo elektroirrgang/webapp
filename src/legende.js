@@ -19,7 +19,8 @@ function legTeile(e,sym){ const bez=String((e&&e.bez)||"").trim();
   /* zusammengesetzte Wörter: „Außenbeleuchtung“ → Beleuchtung / Außen, „Küchensteckdosen“ → Steckdosen / Küche */
   const W=bez.split(/\s+/); for(let i=0;i<W.length;i++){ const m2=W[i].match(/^(\p{L}{3,}?)(beleuchtung|licht|steckdosen|steckdose|heizung|lüftung)$/iu);
     if(m2){ const was=m2[2][0].toUpperCase()+m2[2].slice(1).toLowerCase(), vor=m2[1].replace(/chen$/i,"che").replace(/^./,c=>c.toUpperCase()); return {was,wo:legTeilRand([...W.slice(0,i),vor,...W.slice(i+1)].join(" ")),sicher:true}; } }
-  const s=sym||(e&&e.vpSym)||(typeof vpSymAuto==="function"?vpSymAuto(bez):""), was=LEG_SYM_WAS[s]||"";
+  /* sym "" = ausdrücklich kein Symbol (z. B. 3-polig ohne Treffer) – dann nicht doch „Steckdosen“ raten (Blindleistungskompensation war „Steckdosen“) */
+  const s=sym===""?"":sym||(e&&e.vpSym)||(typeof vpSymAuto==="function"?vpSymAuto(bez):""), was=LEG_SYM_WAS[s]||"";
   return {was,wo:bez,sicher:false,geraten:!!was}; }
 function legTeileSetzen(e,was,wo){ was=legTeilRand(was); wo=legTeilRand(wo); e.bez=[was,wo].filter(Boolean).join(" ")||"?"; if(was||wo) e.teil={was,wo,bez:e.bez}; else delete e.teil; }
 const LEG_LS=["B10","B13","B16","B20","B25","B32","C16"], LEG_RCD=["40 A / 30 mA Typ A","63 A / 30 mA Typ A","40 A / 30 mA Typ B","40 A / 300 mA Typ A"];
