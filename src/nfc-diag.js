@@ -136,6 +136,9 @@ const NFC_ST={profil:null,laeuft:false,abbruch:null,meldung:"",art:"",fehler:"",
 function nfcUmgebung(){ const u=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&"ontouchend" in document), android=/Android/.test(u);
   let oben=true; try{ oben=window.top===window; }catch(e){ oben=false; }
   const da="NDEFReader" in window;
+  /* Samsung Internet (und andere Chromium-Browser) melden NDEFReader, lesen aber nicht – Android zeigt dann nur „Neues Tag erkannt“ (Max 02.12.2026) */
+  const fremd=(u.match(/SamsungBrowser|EdgA|OPR|YaBrowser|Firefox|FxiOS|UCBrowser|MiuiBrowser|HuaweiBrowser/)||[])[0];
+  if(android&&fremd) return {ok:false,t:fremd==="SamsungBrowser"?"Samsung Internet kann kein NFC lesen":"Dieser Browser kann kein NFC lesen",s:"Web NFC gibt es nur in Chrome. Dieser Browser meldet die Funktion zwar teilweise, liest aber nicht – Android zeigt dann nur „Neues Tag erkannt“. Die Seite in Chrome öffnen (nicht die über Samsung Internet installierte App)."};
   if(da&&window.isSecureContext&&oben) return {ok:true};
   if(!oben) return {ok:false,t:"In diesem Rahmen nicht möglich",s:"Web NFC funktioniert nur, wenn die App direkt geöffnet ist – nicht in der Tafel-Ansicht oder einem eingebetteten Fenster."};
   if(!window.isSecureContext) return {ok:false,t:"Nur über eine sichere Verbindung",s:"Web NFC braucht https. Die App über webapp.elektro-irrgang.de öffnen."};
