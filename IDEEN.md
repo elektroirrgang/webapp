@@ -10,6 +10,7 @@
 - **Danach MFT ONE** (Installationstester): eigene Referenzdaten sammeln, nur Rohdaten – PAT-Format nicht übertragen. Wird aufwendiger (viele Messarten).
 
 ## Verteilerplan – noch zu überlegen (Max, 02.12.2026)
+- **Betriebshandbuch: KNX-Bus erklären** – Aderfarben der Busleitung (Rot + / Schwarz − = Bus, Gelb + / Weiß − = Hilfsspannung, z. B. für Geräte mit externer Versorgung), Busspannung 30 V DC SELV, wie der Bus funktioniert. Im Verteilerplan schon so gezeichnet (1.96.6).
 - **Schriftart/-größe im Plan:** Max ist noch nicht zufrieden („das Q ist so dick“). Hager nutzt eine schmalere, leichtere Schrift. Varianten als Bild vergleichen, dann entscheiden.
 - **Hager-Typkürzel erklären** (SBN, ADS, MBS, CDS, SBN …): in der Hilfe alle Kürzel mit Bedeutung auflisten, mit Suchfeld. Noch offen, ob und wie.
 - **Klemmennummern** gedreht links neben der Leitung wie Hager? Max unentschieden.
