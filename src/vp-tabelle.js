@@ -3,8 +3,8 @@
    Tab/Enter springen weiter, Strg+D übernimmt den Wert von oben, Alt+↑/↓ schiebt die Zeile, Zeilen lassen sich am Griff ziehen.
    Ansicht: nur Zeichnung, nur Tabelle oder beides nebeneinander (VP.ans, gemerkt pro Gerät). */
 /* Eingeklappte Spalten (Max 02.12.2026: „Ort einfahren, damit man mehr Überblick hat“) – gemerkt pro Gerät */
-const VPT_ZU_K="irrgang_vpt_zu", VPT_FEST=["kz","bez"];
-const VPT={zu:(()=>{ try{ return new Set(JSON.parse(localStorage.getItem(VPT_ZU_K)||"[]")); }catch(e){ return new Set(); } })(),zeilen:new Set(),anker:null,fokus:null,ziel:null,scroll:0,zieh:null,breite:(()=>{ try{ const b=+localStorage.getItem("irrgang_vp_split"); return b>=20&&b<=80?b:46; }catch(e){ return 46; } })()};
+const VPT_ZU_K="irrgang_vpt_zu", VPT_FEST=["kz","bez"], VPT_BW_K="irrgang_vpt_bw";
+const VPT={bw:(()=>{ try{ return JSON.parse(localStorage.getItem(VPT_BW_K)||"{}")||{}; }catch(e){ return {}; } })(),zu:(()=>{ try{ return new Set(JSON.parse(localStorage.getItem(VPT_ZU_K)||"[]")); }catch(e){ return new Set(); } })(),zeilen:new Set(),anker:null,fokus:null,ziel:null,scroll:0,zieh:null,breite:(()=>{ try{ const b=+localStorage.getItem("irrgang_vp_split"); return b>=20&&b<=80?b:46; }catch(e){ return 46; } })()};
 VP.ans=(()=>{ try{ return localStorage.getItem("irrgang_vp_ans")||"plan"; }catch(e){ return "plan"; } })();
 function vptAnsSetz(a){ VP.ans=a; try{ localStorage.setItem("irrgang_vp_ans",a); }catch(e){} render(); if(a!=="tabelle") setTimeout(()=>typeof vpFit==="function"&&vpFit(),30); }
 IC.vptTab=IC.vptTab||"M3 3h18a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm1 2v3h16V5H4zm0 5v4h4v-4H4zm6 0v4h10v-4H10zm-6 6v3h4v-3H4zm6 0v3h10v-3H10z";
@@ -49,7 +49,10 @@ function vptView(M,darf){ const L=vtL(nav.g,nav.id), E=(L&&L.eintraege)||[], dis
   let pos=0; const alleAuto=M.kreise.length&&M.kreise.every(k=>!k.vp.sym);
   const titel=c=>c.f==="sym"?`Verbraucher${alleAuto?" (auto)":""}`:c.t;
   const SP=VPT_SP.filter(c=>!VPT.zu.has(c.f));
-  const kopf=`<tr><th class="vpt-nrk" scope="col">#</th>${SP.map(c=>`<th scope="col" data-f="${c.f}" style="width:${c.w}px;min-width:${c.w}px"${c.tip?` title="${esc(c.tip)}"`:""}>${esc(titel(c))}</th>`).join("")}<th class="vpt-hk" scope="col"></th></tr>`;
+  /* Max 02.12.2026: Spaltenbreite am Rand im Kopf ziehen wie in Excel (Doppelklick = Standard), Rechtsklick auf den Kopf = Ausblenden */
+  const bw=c=>Math.round(VPT.bw[c.f]||c.w), tabB=56+30+SP.reduce((a,c)=>a+bw(c),0);
+  const cols=`<colgroup><col style="width:56px">${SP.map(c=>`<col data-f="${c.f}" style="width:${bw(c)}px">`).join("")}<col style="width:30px"></colgroup>`;
+  const kopf=`<tr><th class="vpt-nrk" scope="col">#</th>${SP.map(c=>`<th scope="col" data-f="${c.f}"${c.tip?` title="${esc(c.tip)}"`:""}><span class="vpt-kt">${esc(titel(c))}</span><span class="vpt-rs" data-f="${c.f}" title="Breite ziehen · Doppelklick: Standard"></span></th>`).join("")}<th class="vpt-hk" scope="col"></th></tr>`;
   const zeile=k=>{ pos++; const e=E.find(x=>x.id===k.id), H=vptHinweise(k), gew=VPT.zeilen.has(k.id)||VP.sel===k.id;
     const zellen=SP.map(c=>{ const key=`${k.id}|${c.f}`;
       if(c.typ==="ro") return `<td class="vpt-ro">${esc(vptWert(k,e,c))}</td>`;
@@ -58,7 +61,7 @@ function vptView(M,darf){ const L=vtL(nav.g,nav.id), E=(L&&L.eintraege)||[], dis
       if(c.typ==="kat") return `<td><button type="button" class="vpt-mb${k.gerat?"":" leer"}" data-vtz="${esc(key)}" data-act="vpkAuf" data-id="${esc(k.id)}" ${dis} title="Gerät aus dem Katalog wählen">${k.gerat?icon("vpkKat"):""}<span>${esc(k.gerat||"–")}</span></button></td>`;
       if(c.typ==="sym") return `<td><button type="button" class="vpt-mb vpt-sym" data-vtz="${esc(key)}" data-act="vptSym" data-id="${esc(k.id)}" ${dis} title="Betriebsmittel wählen"><svg viewBox="-5 -1 10 10" aria-hidden="true">${VPG.verbraucher(0,0,k.sym||"kein")}</svg><span${k.vp.sym?"":` class="auto" title="automatisch aus der Bezeichnung erkannt"`}>${esc(k.vp.sym?((VP_SYM.find(x=>x[0]===k.vp.sym)||[])[1]||""):((VP_SYM.find(x=>x[0]===k.symAuto)||[])[1]||"ohne"))}</span></button></td>`;
       const ph=c.ph?c.ph(k):""; return `<td><input class="vpt-in" data-vtz="${esc(key)}" value="${esc(vptWert(k,e,c))}"${ph?` placeholder="${esc(ph)}"`:""}${c.im?` inputmode="${c.im}"`:""} autocomplete="off" spellcheck="false" ${dis} aria-label="${esc(c.t)} ${esc(k.kz)}"></td>`; }).join("");
-    return `<tr data-id="${esc(k.id)}" class="${gew?"gew":""}${k.intern?" intern":""}"><th class="vpt-nr" scope="row"><button type="button" class="vpt-griff" data-act="vptZeile" data-id="${esc(k.id)}" title="Zeile wählen · ziehen zum Umsortieren · Rechtsklick für mehr">${icon("vptGriff")}<span>${pos}</span></button></th>${zellen}
+    return `<tr data-id="${esc(k.id)}" class="${gew?"gew":""}${k.intern?" intern":""}"><th class="vpt-nr" scope="row"><button type="button" class="vpt-griff" data-act="vptZeile" data-id="${esc(k.id)}" title="Zeile wählen · ziehen markiert mehrere · Umschalt/Strg+Klick · Rechtsklick für mehr">${pos}</button></th>${zellen}
       <td class="vpt-h">${H.length?`<span class="vpt-warn" title="${esc(H.join(" · "))}">${icon("warn")}</span>`:""}</td></tr>`; };
   const gruppen=M.gruppen.map(g=>{ const r=g.rcd, t=r?[r.kz,r.in&&`${r.in} A`,r.idn&&`${r.idn} mA`,r.typ&&`Typ ${r.typ}`].filter(Boolean).join(" · "):"ohne RCD";
     const daten=r?[r.in&&`${r.in} A`,r.idn&&`${r.idn} mA`,r.typ&&`Typ ${r.typ}`].filter(Boolean).join(" · "):"";
@@ -71,7 +74,7 @@ function vptView(M,darf){ const L=vtL(nav.g,nav.id), E=(L&&L.eintraege)||[], dis
       <button type="button" class="vpt-spb" data-act="vptSpalten" title="Spalten ein- und ausblenden">${icon("vptTab")}<span>Spalten${VPT.zu.size?` · ${VPT.zu.size} aus`:""}</span></button>
       <span class="vpt-tipp" tabindex="0" title="Tab / Enter: nächste Zelle · Umschalt+Klick, Ziehen oder Umschalt+Pfeil: Bereich markieren · Strg+Klick: einzelne Zellen dazu · tippen + Enter: Wert für alle markierten · Entf: markierte leeren · Strg+C / Strg+V: Kopieren und Einfügen (auch aus Excel) · Strg+D: Wert von oben · Alt+↑/↓: Zeile verschieben · Strg+Enter: neue Zeile · Esc: Eingabe verwerfen">${icon("info")}<span>Tastatur</span></span>
       ${darf?`<button type="button" class="vpt-plus" data-act="vptNeu">${icon("add")}<span>Abgang</span></button>`:""}${VP.ans==="tabelle"&&!VP.panel?`<button type="button" class="vpt-pz" data-act="vpPanelTog" title="Eigenschaften einblenden" data-kurz="F4">${icon("vpPanel")}</button>`:""}</div>
-    <div class="vpt-wrap" id="vptWrap"><table class="vpt-t"><thead>${kopf}</thead><tbody>${gruppen}${leer}</tbody></table>
+    <div class="vpt-wrap" id="vptWrap"><table class="vpt-t" style="width:${tabB}px">${cols}<thead>${kopf}</thead><tbody>${gruppen}${leer}</tbody></table>
     ${darf?`<button type="button" class="vpt-neu" data-act="vptNeu">${icon("add")}<span>Abgang hinzufügen</span></button>`:""}</div></div>`; }
 
 /* ---- Speichern ---- */
@@ -155,15 +158,29 @@ document.addEventListener("keydown",e=>{ const b=e.target; if(!b||!b.classList||
   if((e.key==="Delete"||e.key==="Backspace")&&vpDarf()){ e.preventDefault(); e.stopPropagation(); const ids=VPT.zeilen.size?[...VPT.zeilen]:[b.dataset.id]; if(ids.length>1) vptWegDlg(ids); else vpAbgWegDlg(ids[0]); }
   else if(e.key==="ArrowDown"||e.key==="ArrowUp"){ e.preventDefault(); e.stopPropagation(); const z=e.altKey?null:vptNachbar(`${b.dataset.id}|bez`,e.key==="ArrowDown"?1:-1,0); if(e.altKey){ vpAbgSchieb(b.dataset.id,e.key==="ArrowDown"?1:-1); return; } if(z){ const id=z.split("|")[0]; document.querySelector(`#vpt .vpt-griff[data-id="${CSS.escape(id)}"]`)?.focus(); } }
   else if(e.key==="Enter"||e.key==="F2"){ e.preventDefault(); e.stopPropagation(); vptFokus(`${b.dataset.id}|bez`); } },true);
-/* Zeilen am Griff ziehen */
-document.addEventListener("pointerdown",e=>{ const g=e.target.closest&&e.target.closest("#vpt .vpt-griff"); if(!g||e.button!==0||!vpDarf()) return; VPT.zieh={id:g.dataset.id,y:e.clientY,bewegt:false,ziel:null,nach:false}; },true);
-document.addEventListener("pointermove",e=>{ const Z=VPT.zieh; if(!Z) return; if(!Z.bewegt&&Math.abs(e.clientY-Z.y)<5) return; Z.bewegt=true; document.body.classList.add("vpt-zieht");
-  const tr=document.elementFromPoint(e.clientX,e.clientY)?.closest?.("#vpt tr[data-id]"); document.querySelectorAll("#vpt tr.zu-oben,#vpt tr.zu-unten").forEach(t=>t.classList.remove("zu-oben","zu-unten"));
-  if(tr&&tr.dataset.id!==Z.id){ const r=tr.getBoundingClientRect(); Z.ziel=tr.dataset.id; Z.nach=e.clientY>r.top+r.height/2; tr.classList.add(Z.nach?"zu-unten":"zu-oben"); } else Z.ziel=null;
-  const w=document.getElementById("vptWrap"); if(w){ const r=w.getBoundingClientRect(); if(e.clientY<r.top+30) w.scrollTop-=12; else if(e.clientY>r.bottom-30) w.scrollTop+=12; } });
-document.addEventListener("pointerup",()=>{ const Z=VPT.zieh; if(!Z) return; document.body.classList.remove("vpt-zieht"); document.querySelectorAll("#vpt tr.zu-oben,#vpt tr.zu-unten").forEach(t=>t.classList.remove("zu-oben","zu-unten"));
-  if(Z.bewegt&&Z.ziel){ vpLeg(E=>{ const i=E.findIndex(x=>x.id===Z.id); if(i<0) return false; const [el]=E.splice(i,1); let j=E.findIndex(x=>x.id===Z.ziel); if(j<0){ E.splice(i,0,el); return false; } E.splice(Z.nach?j+1:j,0,el); }); toast("Abgang verschoben"); }
+/* Zeilennummern ziehen = mehrere Zeilen markieren (Max 02.12.2026: „nicht verschieben, sondern markieren“).
+   Verschieben geht über Alt+↑/↓ oder Rechtsklick → Nach oben/unten. */
+document.addEventListener("pointerdown",e=>{ const g=e.target.closest&&e.target.closest("#vpt .vpt-griff"); if(!g||e.button!==0||e.shiftKey||e.ctrlKey||e.metaKey) return; VPT.zieh={id:g.dataset.id,y:e.clientY,bewegt:false}; },true);
+document.addEventListener("pointermove",e=>{ const Z=VPT.zieh; if(!Z||!(e.buttons&1)) return; if(!Z.bewegt&&Math.abs(e.clientY-Z.y)<5) return; Z.bewegt=true; document.body.classList.add("vpt-markiert");
+  const tr=document.elementFromPoint(e.clientX,e.clientY)?.closest?.("#vpt tr[data-id]"); if(tr){ const K=VP.M.kreise.map(k=>k.id), i0=K.indexOf(Z.id), i1=K.indexOf(tr.dataset.id);
+    if(i0>=0&&i1>=0){ VPT.zeilen=new Set(K.slice(Math.min(i0,i1),Math.max(i0,i1)+1)); VPT.anker=Z.id; document.querySelectorAll("#vpt tr[data-id]").forEach(t=>t.classList.toggle("gew",VPT.zeilen.has(t.dataset.id))); } }
+  const w=document.getElementById("vptWrap"); if(w){ const r=w.getBoundingClientRect(); if(e.clientY<r.top+40) w.scrollTop-=14; else if(e.clientY>r.bottom-30) w.scrollTop+=14; } });
+document.addEventListener("pointerup",()=>{ const Z=VPT.zieh; if(!Z) return; document.body.classList.remove("vpt-markiert");
+  if(Z.bewegt){ VP.sel=VPT.zeilen.size===1?[...VPT.zeilen][0]:null; VP.msel=VPT.zeilen.size>1?new Set(VPT.zeilen):new Set(); VPT.cells=new Set(); vptRender(); if(VPT.zeilen.size>1) toast(`${VPT.zeilen.size} Zeilen markiert – Rechtsklick für Aktionen`); }
   setTimeout(()=>{ VPT.zieh=null; },0); });
+
+/* Spaltenbreite ziehen */
+document.addEventListener("pointerdown",e=>{ const h=e.target.closest&&e.target.closest("#vpt .vpt-rs"); if(!h||e.button!==0) return; e.preventDefault(); e.stopPropagation(); const f=h.dataset.f, col=document.querySelector(`#vpt col[data-f="${CSS.escape(f)}"]`), tab=document.querySelector("#vpt .vpt-t"); if(!col||!tab) return;
+  const x0=e.clientX, w0=col.getBoundingClientRect().width||parseFloat(col.style.width), t0=tab.getBoundingClientRect().width; h.setPointerCapture?.(e.pointerId); document.body.classList.add("vpt-teilt"); h.classList.add("zieht");
+  const mv=ev=>{ const w=Math.max(40,Math.min(600,w0+ev.clientX-x0)); col.style.width=w+"px"; tab.style.width=(t0+w-w0)+"px"; VPT.bw[f]=Math.round(w); };
+  const up=()=>{ removeEventListener("pointermove",mv); removeEventListener("pointerup",up); document.body.classList.remove("vpt-teilt"); h.classList.remove("zieht"); try{ localStorage.setItem(VPT_BW_K,JSON.stringify(VPT.bw)); }catch(x){} };
+  addEventListener("pointermove",mv); addEventListener("pointerup",up); },true);
+document.addEventListener("dblclick",e=>{ const h=e.target.closest&&e.target.closest("#vpt .vpt-rs"); if(!h) return; e.preventDefault(); delete VPT.bw[h.dataset.f]; try{ localStorage.setItem(VPT_BW_K,JSON.stringify(VPT.bw)); }catch(x){} vptRender(); },true);
+/* Rechtsklick auf den Spaltenkopf */
+document.addEventListener("contextmenu",e=>{ if(nav.v!=="vplan") return; const th=e.target.closest&&e.target.closest("#vpt thead th[data-f]"); if(!th) return; e.preventDefault(); const f=th.dataset.f, c=VPT_SP.find(x=>x.f===f);
+  kontextMenu(e.clientX,e.clientY,[!VPT_FEST.includes(f)&&{t:`„${c?c.t:f}“ ausblenden`,ic:"vptTab",fn:()=>vptZuTog(f)},{t:"Breite zurücksetzen",ic:"vptTab",fn:()=>{ delete VPT.bw[f]; try{ localStorage.setItem(VPT_BW_K,JSON.stringify(VPT.bw)); }catch(x){} vptRender(); }},
+    {t:"Ganze Spalte markieren",ic:"vptTab",fn:()=>{ const K=VP.M.kreise; if(!K.length) return; VPT.anz=`${K[0].id}|${f}`; VPT.cells=new Set(K.map(k=>`${k.id}|${f}`)); vptMarkZeig(); document.querySelector(`#vpt [data-vtz="${CSS.escape(VPT.anz)}"]`)?.focus(); }},
+    VPT.zu.size&&"-",VPT.zu.size&&{t:"Alle Spalten zeigen",ic:"vptTab",fn:()=>{ VPT.zu.clear(); try{ localStorage.setItem(VPT_ZU_K,"[]"); }catch(x){} vptRender(); }}].filter(Boolean)); },true);
 
 /* Aufteilung Tabelle | Zeichnung: Teiler ziehen (Maus, Stift, Finger), Pfeiltasten, Doppelklick setzt zurück */
 function vptBreiteSetz(b,fertig){ VPT.breite=Math.max(20,Math.min(80,b)); const sp=document.querySelector(".vpt-split"); if(sp) sp.style.setProperty("--vpt-b",VPT.breite+"%");
@@ -197,7 +214,7 @@ function vptAlleSetz(f0,wert,quelle){ const ids=[...VPT.cells].filter(k=>k.endsW
 document.addEventListener("pointerdown",e=>{ if(nav.v!=="vplan"||e.button!==0) return; const el=e.target.closest&&e.target.closest("#vpt [data-vtz]"); if(!el||el.classList.contains("vpt-griff")) return; const key=el.dataset.vtz;
   if(e.shiftKey&&VPT.anz){ e.preventDefault(); VPT.cells=vptBereich(VPT.anz,key); vptMarkZeig(); el.focus(); if(el.select) el.select(); return; }
   if(e.ctrlKey||e.metaKey){ e.preventDefault(); if(!VPT.cells.size&&VPT.anz) VPT.cells.add(VPT.anz); if(VPT.cells.has(key)) VPT.cells.delete(key); else VPT.cells.add(key); VPT.anz=key; vptMarkZeig(); el.focus(); if(el.select) el.select(); return; }
-  VPT.anz=key; VPT.cells=new Set([key]); vptMarkZeig(); VPT.ziehZ={start:key,akt:key};
+  VPT.anz=key; VPT.cells=new Set([key]); if(VPT.zeilen.size){ VPT.zeilen.clear(); VP.msel=new Set(); document.querySelectorAll("#vpt tr.gew").forEach(t=>t.classList.remove("gew")); } vptMarkZeig(); VPT.ziehZ={start:key,akt:key};   /* Zellklick hebt eine Zeilenmarkierung auf */
 },true);
 document.addEventListener("pointermove",e=>{ const Z=VPT.ziehZ; if(!Z||!(e.buttons&1)) return; const el=document.elementFromPoint(e.clientX,e.clientY)?.closest?.("#vpt [data-vtz]"); if(!el||el.dataset.vtz===Z.akt||el.classList.contains("vpt-griff")) return;
   Z.akt=el.dataset.vtz; VPT.cells=vptBereich(Z.start,Z.akt); vptMarkZeig(); document.activeElement?.blur?.(); document.body.classList.add("vpt-markiert"); });
@@ -223,3 +240,24 @@ document.addEventListener("paste",e=>{ const el=e.target; if(!el||!el.dataset||!
   e.preventDefault(); const K=VP.M.kreise, C=vptSpS(), [r0,c0]=vptPos(key); let n=0, aus=0;
   Z.forEach((z,i)=>z.forEach((v,j)=>{ const r=r0+i, c=c0+j; if(r>=K.length||c>=C.length){ aus++; return; } if(!T.has(C[c])){ aus++; return; } vptSetz(K[r].id,C[c],v,false); n++; }));
   VPT.ziel=key; vptRender(); toast(`${n} Zellen eingefügt${aus?` · ${aus} übersprungen (keine Textspalte oder außerhalb)`:""}`); },true);
+
+/* Rechtsklick auf markierte Zellen: Aktionen für alle, inkl. „nach unten ausfüllen“ mit Hochzählen (Büro 1, Büro 2 …) */
+function vptHoch(t,n){ const m=String(t).match(/^(.*?)(\d+)(\D*)$/); if(!m) return t; const z=String(+m[2]+n).padStart(m[2].length,"0"); return m[1]+z+m[3]; }
+function vptAusfuellen(zaehl){ if(!vpDarf()) return; const K=VP.M.kreise, L=vtL(nav.g,nav.id), E=(L&&L.eintraege)||[], T=new Set(vptEinG().filter(c=>!c.typ).map(c=>c.f)), nach={};
+  [...VPT.cells].map(k=>[k,...vptPos(k)]).sort((a,b)=>a[1]-b[1]).forEach(([k,r])=>{ const f=k.split("|")[1]; (nach[f]=nach[f]||[]).push(K[r]); });
+  let n=0; Object.entries(nach).forEach(([f,R])=>{ if(!T.has(f)||R.length<2) return; const c=VPT_SP.find(x=>x.f===f), v0=vptWert(R[0],E.find(x=>x.id===R[0].id),c); R.slice(1).forEach((k,i)=>{ vptSetz(k.id,f,zaehl?vptHoch(v0,i+1):v0,false); n++; }); });
+  vptRender(); toast(n?`${n} Zellen ausgefüllt`:"Nur Textspalten lassen sich ausfüllen"); }
+let VPT_ALLE=null;
+function vptAlleDlg(){ const f=[...VPT.cells][0].split("|")[1], c=VPT_SP.find(x=>x.f===f); VPT_ALLE=f;
+  dialog(`${VPT.cells.size} Zellen ändern`,`<div class="fg1">${tf("vptAlleW",c?c.t:"Wert","",{form:true,ph:c&&c.ph?String(c.ph(VP.M.kreise[0])||""):""})}</div><p class="meta" style="margin:10px 4px 0">Der Wert gilt für alle markierten Zellen der Spalte „${esc(c?c.t:f)}“.</p>`,
+    `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-filled" data-act="vptAlleOk">Übernehmen</button>`); setTimeout(()=>document.getElementById("f_vptAlleW")?.focus(),60); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="vptAlleOk"]'); if(!b) return; e.stopPropagation(); const v=formVals().vptAlleW||"", f=VPT_ALLE; closeOverlays(); if(!f) return; const n=vptAlleSetz(f,v); vptRender(); toast(`${n} Zellen geändert`); },true);
+document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target&&e.target.id==="f_vptAlleW"){ e.preventDefault(); document.querySelector('#dlg [data-act="vptAlleOk"]')?.click(); } },true);
+document.addEventListener("contextmenu",e=>{ if(nav.v!=="vplan") return; const el=e.target.closest&&e.target.closest("#vpt td [data-vtz]"); if(!el||!VPT.cells||VPT.cells.size<2||!VPT.cells.has(el.dataset.vtz)) return; e.preventDefault(); e.stopImmediatePropagation();
+  const n=VPT.cells.size, darf=vpDarf(), T=new Set(vptEinG().filter(c=>!c.typ).map(c=>c.f)), nurText=[...VPT.cells].every(k=>T.has(k.split("|")[1]));
+  kontextMenu(e.clientX,e.clientY,[darf&&nurText&&{t:`Wert für ${n} Zellen eingeben …`,ic:"add",fn:vptAlleDlg},
+    darf&&{t:"Nach unten ausfüllen",ic:"chev",kurz:"Strg+D",fn:()=>vptAusfuellen(false)},darf&&{t:"Nach unten ausfüllen und hochzählen",ic:"chev",fn:()=>vptAusfuellen(true)},"-",
+    {t:"Kopieren",ic:"doc",kurz:"Strg+C",fn:()=>{ el.focus(); document.dispatchEvent(new KeyboardEvent("keydown",{key:"c",ctrlKey:true,bubbles:true})); el.dispatchEvent(new KeyboardEvent("keydown",{key:"c",ctrlKey:true,bubbles:true})); }},
+    darf&&{t:"Leeren",ic:"vpwLoeschen",gefahr:true,kurz:"Entf",fn:()=>{ let m=0; VPT.cells.forEach(k=>{ const [id,f]=k.split("|"); if(T.has(f)&&f!=="kz"){ vptSetz(id,f,"",false); m++; } }); vptRender(); toast(`${m} Zellen geleert`); }}].filter(Boolean)); },true);
+/* Strg+D mit Bereich = nach unten ausfüllen */
+document.addEventListener("keydown",e=>{ const el=e.target; if(!el||!el.dataset||!el.dataset.vtz||nav.v!=="vplan") return; if((e.ctrlKey||e.metaKey)&&(e.key==="d"||e.key==="D")&&VPT.cells&&VPT.cells.size>1&&VPT.cells.has(el.dataset.vtz)){ e.preventDefault(); e.stopImmediatePropagation(); vptAusfuellen(false); } },true);

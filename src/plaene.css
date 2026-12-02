@@ -1237,3 +1237,20 @@ body.vpt-markiert,body.vpt-markiert *{user-select:none;cursor:cell!important}
 .vpt-spb{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px 0 10px;border:0;border-radius:15px;background:var(--sc-low);color:var(--on-surface);font:inherit;font-size:12.5px;cursor:pointer;flex:none}.vpt-spb .ic{width:16px;height:16px}.vpt-spb:hover{background:var(--sc-high)}
 .vpt-msel{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:15px;background:color-mix(in srgb,var(--primary) 14%,transparent);color:var(--primary);font-size:12.5px;font-weight:600;flex:none}
 .vpt-msel[hidden]{display:none}
+
+/* 02.12.2026 Tabelle 2: feste Spaltenbreiten (ziehbar), Nummernspalte ohne rotes Kästchen, sanft gerundete Zellmarkierung */
+.vpt-t{table-layout:fixed}
+.vpt-t thead th{position:sticky;top:0;z-index:2;overflow:visible}
+.vpt-t thead th .vpt-kt{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vpt-rs{position:absolute;top:0;right:-5px;width:10px;height:100%;cursor:col-resize;z-index:3;touch-action:none}
+.vpt-rs::after{content:"";position:absolute;left:4px;top:7px;bottom:7px;width:2px;border-radius:1px;background:transparent;transition:background .12s}
+.vpt-t thead th:hover .vpt-rs::after{background:var(--vpt-l2)}.vpt-rs:hover::after,.vpt-rs.zieht::after{background:var(--primary)!important}
+.vpt-t td>*{max-width:100%}
+.vpt-nrk,.vpt-nr{width:56px!important}
+.vpt-griff{width:100%;height:33px;justify-content:center;padding:0;border-radius:0!important;font-size:12.5px;font-weight:600;color:var(--on-sv,var(--on-surface));cursor:pointer}
+.vpt-griff .ic{display:none}
+.vpt-t tr.gew .vpt-griff{background:transparent!important;color:var(--primary)!important;font-weight:800}
+.vpt-t tr.gew th.vpt-nr{background:color-mix(in srgb,var(--primary) 16%,var(--sc-low))!important}
+.vpt-in:focus,.vpt-mb:focus-visible{border-radius:5px!important}
+.vpt-t thead th:first-child{border-top-left-radius:12px}.vpt-t thead th.vpt-hk{border-top-right-radius:12px}
+.vpt-gk .vpt-gb{border-radius:10px 10px 0 0}
