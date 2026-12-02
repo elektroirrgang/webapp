@@ -397,7 +397,8 @@ addEventListener("keydown",e=>{ if(e.key==="Escape"&&VPN_POP){ e.stopImmediatePr
 addEventListener("keydown",e=>{ if(nav.v!=="vplan"||e.code!=="Space"||e.repeat||document.activeElement?.matches?.("input,textarea,select,button")) return; e.preventDefault(); VP.leertaste=true; document.getElementById("vpB")?.classList.add("hand"); });
 addEventListener("keyup",e=>{ if(e.code!=="Space") return; VP.leertaste=false; document.getElementById("vpB")?.classList.remove("hand"); });
 /* ---- Klicks ---- */
-document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="vpw"],[data-act^="vpb"],[data-act^="vpn"],[data-act="vpKabTyp"],[data-act^="vpLs"],[data-act^="vpAbg"]'); if(!b) return; const a=b.dataset.act;
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="vpw"],[data-act^="vpb"],[data-act^="vpn"],[data-act="vpKabTyp"],[data-act^="vpLs"],[data-act^="vpAbg"],[data-act^="vpZus"]'); if(!b) return; const a=b.dataset.act;
+  if(/^vpZus/.test(a)){ e.stopPropagation(); e.preventDefault(); vpZusAktion(a,b); return; }
   if(/^(vpKabTyp|vpLs[A-Z]|vpAbg[A-Z])/.test(a)){ e.stopPropagation(); e.preventDefault(); vpAbgAktion(a,b); return; }
   if(!/^(vpw[A-Z]|vpb[A-Z]|vpn[A-Z])/.test(a)) return; if(["vpwRedo"].includes(a)) return;
   e.stopPropagation(); e.preventDefault(); const v=b.dataset.v;
@@ -455,7 +456,7 @@ addEventListener("keydown",e=>{ if(nav.v!=="vplan"||!$("#dlg").hidden||!$("#menu
 const VP_QS=["1,5","2,5","4","6","10","16","25"];
 const VP_IZ={"1,5":[19.5,17.5],"2,5":[27,24],"4":[36,32],"6":[46,41],"10":[63,57],"16":[85,76],"25":[112,101]};
 const VP_KTYP=["NYM-J","NYY-J","H07RN-F","NHXMH-J"];
-const vpAdern=k=>k.funk?k.funk.length:(k.p3?5:3);
+const vpAdern=k=>k.funk?k.funk.length+((k.zus||[]).length):(k.p3?5:3);
 const vpIz=(qs,p3)=>{ const z=VP_IZ[String(qs).replace(".",",")]; return z?z[p3?1:0]:0; };
 function vpQsEmpf(k){ if(!k.In) return "1,5"; return VP_QS.find(q=>vpIz(q,k.p3)>=k.In)||"25"; }
 /* Vorschläge: gleicher Typ wie bisher, Adern passend zur Polzahl, ab dem empfohlenen Querschnitt */
@@ -481,6 +482,29 @@ function vpLeiterWahl(k){ const hatN=k.funk.includes("N"), hatPE=k.funk.includes
     <div class="lbl">Schutzleiter</div><div class="chips vp-chips">${ch("pe","","mit PE",hatPE)}${ch("pe","0","ohne PE",!hatPE)}</div>
     <div class="lbl">Anschluss</div><div class="chips vp-chips">${VP_ANS.map(([v,t])=>ch("ans",v,t,(k.ans||"")===v)).join("")}</div>
     <p class="vpi-klein">${vpAdern(k)} Adern: ${esc(k.funk.join(", "))}${k.ans?` · ${k.ans==="direkt"?"ohne Klemme":k.ans==="pe"?"PE ohne Klemme":"N und PE ohne Klemme"} angeschlossen`:""}</p>`; }
+/* ===== Zusatzadern (Max 02.12.2026, Vorbild Merten UV1.5): z. B. DALI DA+/DA− in derselben NYM 5×2,5 –
+   in der Leitung schwarz/grau, im Verteiler rot/orange weiter zum Gateway; auf Wunsch über Hilfskontakte am Schutzgerät mit getrennt ===== */
+const vpZusTxt=k=>(k.zus||[]).length?k.zus.map(z=>z.f).join(" ")+(k.zusHk?" · mit getrennt":""):"keine";
+function vpZusWahl(k){ const Z=k.zus||[], kb=vpKabel(k.kabRoh), braucht=(k.funk||[]).length+Z.length;
+  const farben=(j,f,akt)=>`<div class="chips vp-chips vpz-farben">${VP_ADER.filter(x=>x[0]!=="GNYE").map(([c,n,h])=>`<button type="button" class="chip vpz-f" data-act="${f}" data-j="${j}" data-v="${c}" aria-pressed="${akt===c}" title="${n}"><i style="background:${h}"></i>${n}</button>`).join("")}</div>`;
+  const zeile=(z,j)=>`<div class="vpz-ader"><div class="vpz-kopf"><b>Ader ${j+1}</b><button type="button" class="vpo-q" data-act="vpZusWeg" data-j="${j}" title="Ader entfernen">${icon("del")}</button></div>
+      <div class="vp-2">${tf("vpZf"+j,"Funktion",z.f||"",{form:true,ph:"z. B. DA+"})}${tf("vpZz"+j,"Ziel im Verteiler",z.z||"",{form:true,ph:"z. B. -D1:DA+"})}</div>
+      <div class="lbl">In der Leitung</div>${farben(j,"vpZusA",z.a||"")}
+      <div class="lbl">Draht im Verteiler</div>${farben(j,"vpZusI",z.i||"")}</div>`;
+  return `${Z.map(zeile).join("")}
+    <div class="lbl">${Z.length?"Weitere hinzufügen":"Hinzufügen"}</div><div class="chips vp-chips"><button type="button" class="chip" data-act="vpZusNeu" data-v="dali">DALI (DA+ / DA−)</button><button type="button" class="chip" data-act="vpZusNeu" data-v="bus">Bus (+ / −)</button><button type="button" class="chip" data-act="vpZusNeu" data-v="steuer">Steuerader</button></div>
+    ${Z.length?`<div class="lbl">Trennung</div><div class="chips vp-chips"><button type="button" class="chip" data-act="vpZusHk" data-v="" aria-pressed="${!k.zusHk}">Durchgehend</button><button type="button" class="chip" data-act="vpZusHk" data-v="1" aria-pressed="${!!k.zusHk}">Mit dem Schutzgerät getrennt</button></div>`:""}
+    ${Z.length&&kb&&kb.n<braucht?`<p class="vpi-hinw">${icon("warn")}<span>Die Leitung hat ${kb.n} Adern, gebraucht werden ${braucht} (${esc([...(k.funk||[]),...Z.map(z=>z.f)].join(", "))}).</span></p>`:""}
+    <p class="vpi-klein">Zusatzadern bekommen eigene Klemmen direkt hinter PE und stehen im Klemmenplan mit Aderfarbe. „Mit dem Schutzgerät getrennt“ zeichnet Hilfskontakte am LS/FI-LS, so wie bei Schneider-Geräten mit DALI-Trennung.</p>`; }
+function vpSetzZus(f){ if(!vpDarf()) return; const r=vpSk(VP.sel); if(!r) return; const {g,s}=r; s.vp=s.vp||{}; const Z=Array.isArray(s.vp.zus)?s.vp.zus.map(z=>({...z})):[];
+  if(f(Z,s.vp)===false) return; if(Z.length) s.vp.zus=Z; else { delete s.vp.zus; delete s.vp.zusHk; } if(!Object.keys(s.vp).length) delete s.vp; ecGebSpeichern(g); render(); }
+function vpZusAktion(a,b){ const j=+b.dataset.j, v=b.dataset.v;
+  if(a==="vpZusNeu") return vpSetzZus(Z=>{ (VP_ZUS_VORL[v]||[{f:"S"+(Z.length+1),a:"BK",i:"OG"}]).forEach(x=>Z.push({...x})); });
+  if(a==="vpZusWeg") return vpSetzZus(Z=>{ Z.splice(j,1); });
+  if(a==="vpZusA"||a==="vpZusI") return vpSetzZus(Z=>{ if(!Z[j]) return false; Z[j][a==="vpZusA"?"a":"i"]=v; });
+  if(a==="vpZusHk") return vpSetzZus((Z,vp)=>{ if(v) vp.zusHk="1"; else delete vp.zusHk; }); }
+document.addEventListener("change",e=>{ const m=e.target&&String(e.target.id||"").match(/^f_vpZ([fz])(\d+)$/); if(!m||nav.v!=="vplan") return; const v=String(e.target.value||"").trim();
+  vpSetzZus(Z=>{ const z=Z[+m[2]]; if(!z) return false; if(m[1]==="f"){ if(!v) return false; z.f=v; } else { if(v) z.z=v; else delete z.z; } }); });
 /* Absicherung: Charakteristik, Nennstrom, Polzahl */
 const VP_IN=[6,10,13,16,20,25,32,40,50,63];
 function vpAbsWahl(k){ const c=String(k.c||"B").toUpperCase();

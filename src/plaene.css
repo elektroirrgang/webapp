@@ -92,6 +92,9 @@ body.pw-offen #fab,body.pw-offen #navbar,body.pw-offen #topbar{visibility:hidden
 .vp-fs{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:10px}
 .vp-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .vp-chips{margin:-2px 0 0;flex-wrap:wrap}.vp-chips .chip{height:30px;font-size:12.5px}
+.vpz-ader{background:var(--sc-high);border-radius:12px;padding:8px 10px 10px;margin:0 0 10px}
+.vpz-kopf{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px}.vpz-kopf b{font-size:13px}
+.vpz-farben .chip{gap:6px;padding:0 10px 0 8px}.vpz-f i{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
 .vp-pik{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 .vp-pik button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:0;border-radius:12px;background:var(--sc-low);color:var(--on-surface);font:inherit;font-size:10.5px;line-height:1.15;cursor:pointer;text-align:center}
 .vp-pik svg{width:28px;height:28px;background:#fff;border-radius:6px}
