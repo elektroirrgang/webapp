@@ -309,7 +309,7 @@ const VPG=(()=>{
       /* RCD-Gruppe möglichst ganz auf ein Blatt: passt sie hier nicht mehr, aber auf ein neues, beginnt ein neues Blatt */
       if(!cur||(cur.teile.length&&(x+vorne+erst-18>398||(x+ganz>398&&44+ganz<=398)))) neu();
       let t={g,xr:x,kreise:[],fort:false}; cur.teile.push(t); let xc=x+vorne;
-      g.kreise.forEach(k=>{ if(xc+breite(k)-18>398){ neu(); t={g,xr:34,kreise:[],fort:true}; cur.teile.push(t); xc=g.rcd?(EIN?50:56):46; }
+      g.kreise.forEach(k=>{ if(xc+breite(k)-18>398){ neu(); t={g,xr:34,kreise:[],fort:true}; cur.teile.push(t); xc=g.rcd?(EIN?50:56):58; }   /* Folgeblatt ohne RCD wie neues Blatt (44 + 14): bei 46 lief die Tabelle in die Kopfspalte (Merten F79) */
         t.kreise.push({k,xc}); xc+=breite(k); });
       x=xc+4; });
     return B; }
@@ -410,7 +410,7 @@ const VPG=(()=>{
       s+=LP(X.PE,YPE,X.PE,YKL-.8,"PE")+dot(X.PE,YPE,"PE"); }
     ["L1","L2","L3","N","PE"].forEach(p=>{ const x=X[p]; s+=`<path d="M${x} ${YKL-.8} L${x-1} ${YKL+1.6} L${x+1} ${YKL+1.6} Z" fill="#fff" stroke="${p==="N"?PC.N:p==="PE"?(F?"#00A500":K):K}" stroke-width=".37"/>`+(F&&p!=="N"&&p!=="PE"?L(x,YPE+5,x,YKL-.8,.37,K):"")+T(x-.55,YKL-1.2,p,{s:2.9,r:-90,f:p==="N"?PC.N:p==="PE"?(F?"#00A500":K):K}); });   /* wie Merten: L schwarz, N/PE farbig */
     const kb=vpKabel(E.leitung||"");
-    s+=tabWert(Q?55:60.5,{w:"",typ:kb?kb.typ:"",qs:kb?`${kb.n}×${kb.qs}`:"",len:E.m?`${String(E.m).replace(".",",")} m`:"",nr:"",t1:"Einspeisung",t2:E.q==="vt"?(E.vonName||""):((VP_ESPQ.find(x=>x[0]===E.q)||[])[1]||"")});
+    s+=tabWert(Q?55:60.5,{w:E.w||"",typ:kb?kb.typ:"",qs:kb?`${kb.n}×${kb.qs}`:"",len:E.m?`${String(E.m).replace(".",",")} m`:"",nr:E.abg||"",t1:"Einspeisung",t2:E.q==="vt"?(E.vonName||""):(E.vonTxt||(VP_ESPQ.find(x=>x[0]===E.q)||[])[1]||"")});
     return s; }
   /* Zusatzadern mit Ziel (DALI) auf einem Blatt gemeinsam führen – nachgebaut nach Merten-Plan UV1.5:
      je Ziel eine Ebene: von jedem Anschluss senkrecht hoch auf die Sammelhöhe, waagerecht nach rechts, an der rechten Seite hinunter
@@ -459,7 +459,7 @@ const VPG=(()=>{
     M.kreise.forEach(k=>{ k.intern=intern.has(k.id)&&k.leiste!==undefined&&!steuerLeisten.has(k.leiste)?M.strg.find(S=>S.ls===k.id):null; if(k.intern){ k.kl=[]; k.res=[]; } });
     const ktL=k=>!k.ueber&&!k.intern&&k.kontakte&&k.kontakte.length?k.kontakte.slice(0,2):null;
     const innenL=(k,i)=>k.ueber&&k.ueber.k[i]?`${k.ueber.bmk}:${k.ueber.k[i][1]}`:ktL(k)?(c=>`${c.bmk}:${c.pins[c.pins.length-1]||"?"}`)(ktL(k)[ktL(k).length-1]):`${k.kz}:${2+2*i}`;
-    const nVon=k=>{ const g=k&&M.gruppen.find(x=>x.id===k.gruppe); return g&&g.rcd?`${g.rcd.kz}:N`:"N-Schiene"; };
+    const nVon=k=>{ if(k&&k.rcbo) return `${k.kz}:${k.p3?8:4}`; const g=k&&M.gruppen.find(x=>x.id===k.gruppe); return g&&g.rcd?`${g.rcd.kz}:N`:"N-Schiene"; };   /* FI/LS: N kommt aus dem Gerät (Merten: F76.4), nicht von der Schiene */
     M.kreise.forEach(k=>{ const C=ktL(k); if(!C) return; (k.p3?[0,1,2]:[0]).forEach(i=>{ let von=`${k.kz}:${2+2*i}`; C.forEach(c=>{ drht.push({von,nach:`${c.bmk}:${c.pins[0]||"?"}`,qs:qsVon(k),ader:"BN",hin:`${k.t1} über ${c.bmk}`}); von=`${c.bmk}:${c.pins[c.pins.length-1]||"?"}`; }); }); });
     M.kreise.forEach(k=>{ if(k.ueber) k.ueber.k.forEach((c,i)=>drht.push({von:`${k.kz}:${2+2*i}`,nach:`${k.ueber.bmk}:${c[0]}`,qs:qsVon(k),ader:"BN",hin:`${k.t1} über ${k.ueber.bmk}`})); });
     /* Abgänge auf normalen Leisten */
@@ -468,11 +468,11 @@ const VPG=(()=>{
       const st=new Proxy({},{get:(o,p)=>(st0||(st0=leiste(k.leiste)))[p],set:(o,p,v)=>{ (st0||(st0=leiste(k.leiste)))[p]=v; return true; }});
       k.kl=[]; k.res=[]; k.klZ=[]; delete k.klN; delete k.klPE; const C=Array.from({length:n},()=>[]);
       /* Alle Klemmen fortlaufend nummeriert wie im Merten-Plan (02.12.2026) – die Funktion L/N/PE steht klein darüber */
-      if(n===1){ if(!dL) fL.forEach((f,i)=>{ const nr=nrNeu(st); k.kl.push(nr); C[0].push(add(st,{fn:f,nr,innen:innenL(k,i),qs,hin:k.t1})); });
-        if(hatN&&!dN){ const nr=nrNeu(st); k.klN=nr; C[0].push(add(st,{fn:"N",nr,innen:nsrc,qs,hin:k.t1})); } if(hatPE&&!dPE){ const nr=nrNeu(st); k.klPE=nr; C[0].push(add(st,{fn:"PE",nr,innen:"PE-Schiene",qs,hin:k.t1})); } }
-      else { if(!dL) fL.forEach((f,i)=>{ const grp=[]; for(let j=0;j<n;j++){ const nr=nrNeu(st); if(!j) k.kl.push(nr); const ix=add(st,{fn:f,nr,innen:j?"Brücke":innenL(k,i),qs,hin:k.t1}); grp.push(ix); C[j].push(ix); } st.br.push(grp); });
+      if(n===1){ if(!dL) fL.forEach((f,i)=>{ const nr=nrNeu(st); k.kl.push(nr); C[0].push(add(st,{fn:f==="L"?(k.ph||"L"):f,nr,innen:innenL(k,i),qs,hin:k.t1})); });
+        if(hatN&&!dN){ const nr=nrNeu(st); k.klN=nr; C[0].push(add(st,{fn:"N",nr,innen:nsrc,qs,hin:k.t1})); } if(hatPE&&!dPE){ const nr=nrNeu(st); k.klPE=nr; C[0].push(add(st,{fn:"PE",nr,innen:"PE1",qs,hin:k.t1})); } }
+      else { if(!dL) fL.forEach((f,i)=>{ const grp=[]; for(let j=0;j<n;j++){ const nr=nrNeu(st); if(!j) k.kl.push(nr); const ix=add(st,{fn:f==="L"?(k.ph||"L"):f,nr,innen:j?"Brücke":innenL(k,i),qs,hin:k.t1}); grp.push(ix); C[j].push(ix); } st.br.push(grp); });
         if(hatN&&!dN){ const grp=[]; for(let j=0;j<n;j++){ const nr=nrNeu(st); if(!j) k.klN=nr; const ix=add(st,{fn:"N",nr,innen:j?"Brücke":nsrc,qs,hin:k.t1}); grp.push(ix); C[j].push(ix); } st.br.push(grp); }
-        if(hatPE&&!dPE) for(let j=0;j<n;j++){ const nr=nrNeu(st); if(!j) k.klPE=nr; C[j].push(add(st,{fn:"PE",nr,innen:j?"Tragschiene":"PE-Schiene",qs,hin:k.t1})); } }
+        if(hatPE&&!dPE) for(let j=0;j<n;j++){ const nr=nrNeu(st); if(!j) k.klPE=nr; C[j].push(add(st,{fn:"PE",nr,innen:j?"Tragschiene":"PE1",qs,hin:k.t1})); } }
       (k.zus||[]).forEach(z=>{ const nr=nrNeu(st); k.klZ.push(nr); C[0].push(add(st,{fn:z.f,nr,innen:z.z||"",qs,hin:`${k.t1} · ${z.f}`,ader:z.a||"",draht:z.i||"",zus:true})); });
       for(let j=0;j<n;j++) for(let r=0;r<k.reserve;r++){ const nr=nrNeu(st); if(!j) k.res.push(nr); C[j].push(add(st,{fn:"?",nr,innen:"Reserve",qs,res:true})); }
       /* Aderfarben der Leitung (NYM): Außenleiter braun/schwarz/grau, N blau, PE grün-gelb, übrige Adern für Zusatz- und Reserveadern */
@@ -619,7 +619,8 @@ const VPG=(()=>{
   /* WAGO TOPJOB S – Beispielartikel nach Querschnitt (vor Bestellung prüfen) */
   const WG={"1,5":"2002","2,5":"2002","4":"2004","6":"2006","10":"2010","16":"2016"};
   function stueckliste(LS){ const Z=[];
-    LS.forEach(st=>{ const cnt={}, inc=(k,t)=>{ cnt[k]=cnt[k]||{n:0,t}; cnt[k].n++; };
+    LS.forEach(st=>{ if(!st.cols.length) return;   /* Leiste ohne Klemmen (z. B. Steuerung ohne eigene Klemmen): kein Zubehör */
+      const cnt={}, inc=(k,t)=>{ cnt[k]=cnt[k]||{n:0,t}; cnt[k].n++; };
       st.cols.forEach(c=>{ const s0=WG[c.qs]||"2002", q=({"2002":"2,5","2004":"4","2006":"6","2010":"10","2016":"16"}[s0])+" mm²"; if(c.fn==="PE") inc(`${s0}-1207`,`Schutzleiterklemme ${q}, grün-gelb`); else if(c.fn==="N") inc(`${s0}-1204`,`Durchgangsklemme ${q}, blau`); else inc(`${s0}-1201`,`Durchgangsklemme ${q}, grau`); });
       st.br.forEach(g=>{ let n=g.length; const s0=WG[st.cols[g[0]].qs]||"2002"; while(n>1){ const t=Math.min(10,n); inc(`${s0}-4${String(t).padStart(2,"0")}`,`Querbrücker ${t}-polig`); n-=t-1; if(n===1) break; } });
       inc("2002-1291","Abschlussplatte"); cnt["249-116"]={n:2,t:"Endklammer"};
@@ -663,7 +664,7 @@ const VPG=(()=>{
   const BML_SP=[["BMK",30],["Bezeichnung",100],["Absicherung / Typ",56],["Pole",12],["Leitung",42],["Länge",18],["Kabel",22],["Klemmen",34],["Blatt",24]];
   function bmlZeilen(M){ const Z=[];
     M.gruppen.forEach(g=>{ if(g.rcd) Z.push([g.rcd.kz,g.rcd.bez||"Fehlerstromschutzschalter",[g.rcd.in&&`${g.rcd.in} A`,g.rcd.idn&&`${g.rcd.idn} mA`,g.rcd.typ&&`Typ ${g.rcd.typ}`,g.rcd.gerat].filter(Boolean).join(" / "),g.zwei?"2":"4","","","","",POS[g.rcd.kz]||""]);
-      g.kreise.forEach(k=>Z.push([k.kz,[k.t1,k.t2].filter(Boolean).join(" · "),[k.schutz,k.gerat].filter(Boolean).join(" · "),k.p3?"3":"1",k.kabRoh||"",k.m!=null?`${String(k.m).replace(".",",")} m`:"",k.w,k.intern?`intern (${k.intern.leiste})`:`${k.leiste}: ${[...(k.kl||[]),...(k.res||[])].join(", ")}`,POS[k.kz]||""])); });
+      g.kreise.forEach(k=>Z.push([k.kz,[k.t1,k.t2].filter(Boolean).join(" · "),[k.schutz,k.gerat].filter(Boolean).join(" · "),k.p3?"3":"1",k.kabRoh||"",k.m!=null?`${String(k.m).replace(".",",")} m`:"",k.intern?"":k.w,k.intern?"Steuerung":`${k.leiste}: ${[...(k.kl||[]),...(k.res||[])].join(", ")}`,POS[k.kz]||""])); });
     M.strg.forEach(S=>S.geraete.forEach(d=>{ const T0=VS()[d.typ]||{}; Z.push([d.bmk,[d.bez,T0.t].filter(Boolean).join(" · "),T0.bsp||"","",T0.ort==="feld"?(d.kabelTyp||T0.kabel||""):"","",T0.ort==="feld"?(d.kabel||d._wAuto||""):"",T0.ort==="feld"?S.leiste:"",POS[d.bmk]||""]); }));
     (M.aktoren||[]).forEach(a=>{ const n=M.kreise.filter(k=>k.akt&&k.akt.aid===a.id).length; Z.push([a.bmk,[a.bez||"KNX-Schaltaktor",`${n}/${a.kan} Kanäle belegt`].join(" · "),a.typ||"","","","","","",POS[a.bmk]||""]); });
     M.geraete.forEach(e=>Z.push([e.kz,e.bez,e.schutz,"","","","","",""]));
