@@ -349,6 +349,7 @@ details.optrows .mrow:first-of-type{border-top:0}
 .iso-alle{display:block;margin:12px 0 0;width:100%}
 .bed-jetzt{display:inline-flex;align-items:center;gap:8px}
 .row2.gt-r{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.gt-folge{margin:4px 4px 0}
 .gt-akt{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .gt-akt .btn-tonal{display:inline-flex;flex-direction:row;align-items:center;gap:8px;min-height:40px;padding:0 16px 0 12px}
 .gt-akt .btn-tonal svg{width:18px;height:18px;flex:none}
@@ -2740,7 +2741,7 @@ function stAnlegen(){
   stLesen(); const D=stDlg; stDlg=null; closeOverlays();
   if(D.mode==="neu"){ const neu=stErzeugen([],D); if(!neu.length) neu.push(newSaeule(1)); neuePruefung(D.k,D.s,D.l,{stationen:neu}); return; }
   if(D.mode==="ort"){ const o=ortFest(D.s,D.l); if(!o) return; const neu=stErzeugen(o.geraete,D); if(!neu.length) return;
-    const G=neu.map(x=>Object.assign(stamm(x),{gid:x.id})); o.geraete.push(...G); nummeriere(o.geraete.filter(g=>!g.aus)); saveRec(ortKind(D.l,D.s),o,false); geraeteGeaendert(D.s,D.l); softRender();
+    const G=neu.map(x=>Object.assign(stamm(x),{gid:x.id})); o.geraete.push(...G); nummeriere(o.geraete.filter(g=>!g.aus)); namenFolge(o.geraete.filter(g=>!g.aus)); saveRec(ortKind(D.l,D.s),o,false); geraeteGeaendert(D.s,D.l); softRender();
     gtDlg(D.s,D.l,G.map(g=>g.gid)); return; }
   const start=cur.s.length, neu=stErzeugen(cur.s,D); if(!neu.length) return;
   cur.s.push(...neu); nummeriere(); commit();
@@ -2757,7 +2758,7 @@ function gtTechnik(s){ const ri=rcdInfo(s), inA=!s.absIn?"":GT_IN.includes(Strin
     <div class="row2 gt-r">${sf("gtIn","Nennstrom",inA,[["","–"],...GT_IN.map(v=>[v,v+" A"]),["x","anderer"]],{form:true})}<div id="gtInXz"${inA==="x"?"":" hidden"}>${tf("gtInX","Anderer Nennstrom",inA==="x"?String(s.absIn):"",{form:true,im:"decimal",sfx:"A"})}</div></div>
     <div class="row2 gt-r">${sf("gtRcd","RCD-Typ",ri.t,RCD_TYPEN.map(x=>[x,"Typ "+x]),{form:true})}${sf("gtIdn","IΔn",String(s.idn||"30"),[["30","30 mA"],["100","100 mA"],["300","300 mA"]],{form:true})}</div>
     <div class="row2 gt-r">${sf("gtRdc","RDC-DD intern",ri.dc?"1":"0",[["0","Nein"],["1","Ja"]],{form:true})}${sf("gtInenn","Strom je Ladepunkt",ie,[["","–"],["16","16 A · 11 kW (1-ph. 3,7 kW)"],["32","32 A · 22 kW (1-ph. 7,4 kW)"],...(ie&&!["16","32"].includes(ie)?[[ie,ie+" A"]]:[])],{form:true})}</div>
-    ${tf("gtLeit","Zuleitung",s.leitung||"",{form:true,list:"dl-gtleit",ph:"z. B. NYY-J 5×10 mm²"})}${tf("gtBmk","Beschriftung im Verteiler",s.bmk||"",{form:true,ph:"z. B. -F12"})}${datalist("dl-gtleit",[...LEITUNGEN,...live("pruefungen").flatMap(p=>p.s.map(x=>x.leitung))])}`; }
+    ${tf("gtLeit","Zuleitung",s.leitung||"",{form:true,list:"dl-gtleit",ph:"z. B. NYY-J 5×10 mm²"})}${tf("gtBmk","Beschriftung im Verteiler",s.bmk||"",{form:true,ph:"z. B. -F12"})}<p class="sup gt-folge">Steht in Bezeichnung oder Beschriftung eine Nummer, zählen die Geräte danach automatisch weiter (FP-04 → FP-05 …). Ändern kannst du jede Nummer einzeln – ab dort wird weitergezählt.</p>${datalist("dl-gtleit",[...LEITUNGEN,...live("pruefungen").flatMap(p=>p.s.map(x=>x.leitung))])}`; }
 function gtLesen(F,s){ if(F.gtBf==="rcbo") s.rcbo=true; else delete s.rcbo;
   s.absTyp=F.gtAbs||s.absTyp||"LS B"; if(s.rcbo&&s.absTyp==="manuell") s.absTyp="LS B";
   if(F.gtIn==="x"){ if(F.gtInX){ s.absIn=F.gtInX.replace(",","."); s.absInAnders=true; } } else if(F.gtIn){ s.absIn=F.gtIn; delete s.absInAnders; }
@@ -2766,7 +2767,7 @@ function gtLesen(F,s){ if(F.gtBf==="rcbo") s.rcbo=true; else delete s.rcbo;
 function gtDlg(sid,lid,gids){ const o=ortFest(sid,lid); if(!o) return; const G=gids.map(id=>o.geraete.find(g=>g.gid===id)).filter(Boolean); if(!G.length) return;
   gtD={sid,lid,gids:G.map(g=>g.gid)}; const g=G[0], viele=G.length>1, mitLp=!lid, lpGleich=G.every(x=>(x.lpark||"")===(g.lpark||""));
   dialog(viele?`${G.length} Geräte · gemeinsame Werte`:(g.name||"Gerät"),`${viele?`<p class="sup" style="margin:0 0 12px">Gilt für ${esc(G.map(x=>x.name).join(", "))}. Seriennummer und Stellplatz trägst du später je Gerät ein – einfach antippen.</p>`:""}
-    <div class="fg1">${viele?"":`<div class="row2 gt-r">${tf("gtName","Bezeichnung",g.name||"",{form:true})}${tf("gtSn","Seriennummer",g.sn||"",{form:true})}</div>${tf("gtOrt","Stellplatz / Position",g.ort||"",{form:true,ph:"z. B. P3"})}`}
+    <div class="fg1">${viele?"":`<div class="row2 gt-r">${tf("gtName","Bezeichnung",g.name||"",{form:true,ph:"z. B. FP-04 EVlink 4"})}${tf("gtSn","Seriennummer",g.sn||"",{form:true})}</div>${tf("gtOrt","Stellplatz / Position",g.ort||"",{form:true,ph:"z. B. P3"})}`}
       ${mitLp?`${tf("gtLp","Ladepark (für das Standort-Protokoll)",lpGleich?g.lpark||"":"",{form:true,list:"dl-gtlp",ph:"z. B. Mitarbeiterparkplatz Mennekes"})}${datalist("dl-gtlp",lpNamen(sid,o.geraete))}`:""}
       ${tf("gtTyp","Hersteller / Typ",g.typ||"",{form:true,list:"dl-gttyp"})}${datalist("dl-gttyp",stTypListe())}
       <div class="reihe3">${sf("gtBa","Bauart",G.every(x=>BAUART(x)===BAUART(g))?BAUART(g):"",[...(G.every(x=>BAUART(x)===BAUART(g))?[]:[["","– unverändert –"]]),...BAUARTEN.map(x=>[x[0],x[1]])],{form:true})}${sf("gtPh","Anschluss",String(g.phasen||3),[["3","3-phasig"],["1","1-phasig"]],{form:true})}${sf("gtLps","Ladepunkte",String(g.lps||1),[["1","1"],["2","2"]],{form:true})}</div></div>
@@ -2776,19 +2777,32 @@ function gtDlg(sid,lid,gids){ const o=ortFest(sid,lid); if(!o) return; const G=g
       <button type="button" class="btn-tonal" data-act="gtAusUm">${icon(g.aus?"sync":"wallbox")}${g.aus?"Wieder in Betrieb":"Außer Betrieb nehmen"}</button>
       ${g.sn?`<button type="button" class="btn-tonal" data-act="akte" data-sn="${esc(g.sn)}">${icon("book")}Geräteakte</button>`:""}</div>`}`,
     `${viele?"":`<button class="btn-text danger" data-act="gtDelAsk">Löschen</button>`}<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="gtOk">Speichern</button>`,{breit:true}); }
+/* ===== Bezeichnung und Beschriftung weiterzählen (Max 02.12.2026) =====
+   Hat ein Gerät eine Bezeichnung oder Beschriftung mit Zahl (z. B. „FP-04 EVlink 4“, „-F12“), bekommen die folgenden Geräte
+   automatisch die nächsten Nummern (FP-05 EVlink 5, -F13 …). Wer eine Nummer von Hand ändert (Säule 4 heißt „FP-06“),
+   wird zum neuen Startpunkt – die Geräte danach zählen von dort weiter. Von Hand gesetzte Namen bleiben immer stehen.
+   Gezählt werden alle Zahlen, die den Wert der ersten Zahl haben (04 und 4); weitere Zahlen (z. B. „-1“ für den Ladepunkt) bleiben. */
+const NAME_STD=/^(Ladesäule|Wallbox) \d+$/;
+function nrWeiter(t,d){ t=String(t||""); const M=[...t.matchAll(/\d+/g)]; if(!M.length) return null; const v0=+M[0][0]; let o="",l=0;
+  M.forEach(m=>{ o+=t.slice(l,m.index); const w=m[0]; o+=+w===v0?String(+w+d).padStart(w.length,"0"):w; l=m.index+w.length; }); return o+t.slice(l); }
+function namenFolge(L){ const geaendert=[]; [["name","nameAuto",x=>!x||NAME_STD.test(x)],["bmk","bmkAuto",x=>!x]].forEach(([f,fa,leer])=>{ let anker=null, d=0;
+    L.forEach(g=>{ const auto=g[fa]||leer(g[f]);
+      if(!auto){ anker=/\d/.test(g[f]||"")?g[f]:null; d=0; return; }
+      if(!anker) return; d++; const v=nrWeiter(anker,d); if(v&&v!==g[f]){ g[f]=v; g[fa]=true; geaendert.push(g); } else if(v) g[fa]=true; }); });
+  return [...new Set(geaendert)]; }
 function gtSpeichern(still){ const D=gtD; if(!D) return; const F=formVals(), o=ortFest(D.sid,D.lid); if(!o) return;
   const G=D.gids.map(id=>o.geraete.find(g=>g.gid===id)).filter(Boolean), viele=G.length>1;
-  G.forEach(g=>{ if(!viele){ g.name=F.gtName; g.sn=F.gtSn; g.ort=F.gtOrt; }
+  G.forEach(g=>{ if(!viele){ if((F.gtName||"")!==(g.name||"")) delete g.nameAuto; if(F.gtBmk!==undefined&&(F.gtBmk||"")!==(g.bmk||"")) delete g.bmkAuto; g.name=F.gtName; g.sn=F.gtSn; g.ort=F.gtOrt; }
     if(F.gtLp!==undefined&&(!viele||F.gtLp)) g.lpark=F.gtLp;
     if(!viele||F.gtTyp){ if(katNorm(g.typ||"")!==katNorm(F.gtTyp||"")) delete g.katId; g.typ=F.gtTyp; }
     if(F.gtBa) g.bauart=F.gtBa; g.phasen=+F.gtPh||3; g.lps=+F.gtLps||1; gtLesen(F,g); });
-  nummeriere(o.geraete.filter(g=>!g.aus)); saveRec(ortKind(D.lid,D.sid),o,false);
+  nummeriere(o.geraete.filter(g=>!g.aus)); const W=namenFolge(o.geraete.filter(g=>!g.aus)); saveRec(ortKind(D.lid,D.sid),o,false);
   /* offene Prüfung am Ort mitziehen – sonst schreibt sie beim nächsten Speichern die alten Werte zurück */
   const p=pruefAt(D.sid,D.lid)[0];
   if(p&&istAktuell(p)&&!hatPdf(p)){ const c=cur&&cur.id===p.id?cur:JSON.parse(JSON.stringify(p)); let ch=false;
-    G.forEach(g=>{ const x=c.s.find(s=>(s.gid||s.id)===g.gid); if(!x) return; GT_FELD.forEach(k=>{ if(g[k]===undefined) delete x[k]; else x[k]=JSON.parse(JSON.stringify(g[k])); }); delete x.frisch; ch=true; });
+    [...new Set([...G,...W])].forEach(g=>{ const x=c.s.find(s=>(s.gid||s.id)===g.gid); if(!x) return; GT_FELD.forEach(k=>{ if(g[k]===undefined) delete x[k]; else x[k]=JSON.parse(JSON.stringify(g[k])); }); delete x.frisch; ch=true; });
     if(ch){ if(c===cur){ dirtyCur=true; saveNow(); } else saveRec("pruefungen",c,false); } }
-  geraeteGeaendert(D.sid,D.lid); gtD=null; closeOverlays(); softRender(); if(!still) toast(viele?`${G.length} Geräte gespeichert`:`${G[0].name||"Gerät"} gespeichert`); }
+  geraeteGeaendert(D.sid,D.lid); gtD=null; closeOverlays(); softRender(); if(!still) toast(W.length?`Gespeichert – ${W.length} weitere Gerät${W.length===1?"":"e"} weitergezählt`:viele?`${G.length} Geräte gespeichert`:`${G[0].name||"Gerät"} gespeichert`); }
 /* ===== Gerät duplizieren und löschen (Max 02.12.2026) =====
    Duplizieren übernimmt alles außer Seriennummer, Stellplatz, Beschriftung und QR-Aufkleber – die sind je Gerät eigen. */
 let gtDupZiel=null;
@@ -2800,8 +2814,8 @@ function gtDupDlg(sid,lid,gid){ const o=ortFest(sid,lid), g=o&&o.geraete.find(x=
   setTimeout(()=>{ const i=document.querySelector('#dlg [data-f="gtDupN"]'); if(i){ i.focus(); i.select(); } },60); }
 function gtDuplizieren(n){ const Z=gtDupZiel; gtDupZiel=null; if(!Z) return; n=Math.max(1,Math.min(50,parseInt(n,10)||0)); if(!n){ toast("Bitte eine Anzahl eingeben"); return; }
   const o=ortFest(Z.sid,Z.lid), i=o?o.geraete.findIndex(x=>x.gid===Z.gid):-1; if(i<0) return; const g=o.geraete[i];
-  const K=Array.from({length:n},()=>{ const k=JSON.parse(JSON.stringify(g)); k.gid=uid(); k.name=""; k.sn=""; k.ort=""; k.bmk=""; delete k.qr; delete k.aus; return k; });
-  o.geraete.splice(i+1,0,...K); nummeriere(o.geraete.filter(x=>!x.aus)); saveRec(ortKind(Z.lid,Z.sid),o,false); geraeteGeaendert(Z.sid,Z.lid); closeOverlays(); softRender();
+  const K=Array.from({length:n},()=>{ const k=JSON.parse(JSON.stringify(g)); k.gid=uid(); k.name=""; k.sn=""; k.ort=""; k.bmk=""; k.nameAuto=true; k.bmkAuto=true; delete k.qr; delete k.aus; return k; });
+  o.geraete.splice(i+1,0,...K); nummeriere(o.geraete.filter(x=>!x.aus)); namenFolge(o.geraete.filter(x=>!x.aus)); saveRec(ortKind(Z.lid,Z.sid),o,false); geraeteGeaendert(Z.sid,Z.lid); closeOverlays(); softRender();
   toast(n===1?`${K[0].name} angelegt`:`${n} Geräte angelegt`,"Rückgängig",()=>{ const o2=ortFest(Z.sid,Z.lid); if(!o2) return; const weg=new Set(K.map(k=>k.gid)); o2.geraete=o2.geraete.filter(x=>!weg.has(x.gid)); geraetAusPruefung(Z.sid,Z.lid,weg); nummeriere(o2.geraete.filter(x=>!x.aus)); saveRec(ortKind(Z.lid,Z.sid),o2,false); softRender(); }); }
 /* nimmt Geräte aus der laufenden Prüfung am Ort (ohne PDF) – sonst schreibt sie die Geräte beim nächsten Speichern zurück */
 function geraetAusPruefung(sid,lid,gids){ const p=pruefAt(sid,lid)[0]; if(!p||!istAktuell(p)||hatPdf(p)) return null;
@@ -2963,7 +2977,10 @@ function abgleich(p,neuAbgewaehlt=true){ if(!p||!istAktuell(p)) return false; le
 function zurueckAnOrt(p){ if(!p||!istAktuell(p)) return; const o=ortRec(p.standortId,p.ladeparkId); if(!o||!canEdit(o)&&SYNC_ON&&!o.demo) return;
   const vorher=JSON.stringify(o.geraete||null); ortFest(p.standortId,p.ladeparkId);
   p.s.forEach(x=>{ const gid=x.gid||x.id, i=o.geraete.findIndex(g=>g.gid===gid), neu=Object.assign(stamm(x),{gid});
-    if(i<0) o.geraete.push(neu); else { if(o.geraete[i].aus) neu.aus=true; if(o.geraete[i].qr) neu.qr=o.geraete[i].qr; o.geraete[i]=neu; } });
+    if(i<0) o.geraete.push(neu); else { const a=o.geraete[i]; if(a.aus) neu.aus=true; if(a.qr) neu.qr=a.qr;
+      if((x.name||"")!==(a.name||"")) delete neu.nameAuto; else if(a.nameAuto) neu.nameAuto=true; else delete neu.nameAuto;
+      if((x.bmk||"")!==(a.bmk||"")) delete neu.bmkAuto; else if(a.bmkAuto) neu.bmkAuto=true; else delete neu.bmkAuto;
+      o.geraete[i]=neu; } });
   if(JSON.stringify(o.geraete)!==vorher) saveRec(ortKind(p.ladeparkId,p.standortId),o,false); }
 function geraeteGeaendert(sid,lid){ const p=pruefAt(sid,lid)[0]; if(!p||hatPdf(p)) return;
   const c=JSON.parse(JSON.stringify(p)); if(abgleich(c)){ saveRec("pruefungen",c,false); if(cur&&cur.id===c.id){ cur=JSON.parse(JSON.stringify(c)); dirtyCur=false; } } }
