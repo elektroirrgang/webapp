@@ -2201,7 +2201,8 @@ function projektView(){
       ${tf("p.datum","Prüfdatum",p.datum,{type:"date"})}
       ${tf("p.standort","Verteiler / Anlage",p.standort,{ph:"z. B. UV Tiefgarage"})}
       ${tf("p.pruefer","Prüfer",p.pruefer)}${prueferListe().length?`<div class="full"><div class="lbl">Prüfer</div><div class="chips">${prueferListe().map(m=>`<button type="button" class="chip" data-act="prWahl" data-n="${esc(m.name)}" aria-pressed="${m.name===p.pruefer}" ${canEdit(cur)?"":"disabled"}>${esc(m.name)}</button>`).join("")}</div></div>`:""}
-      ${(()=>{ const T=team().filter(m=>m.mail&&!sameUser(m,cur.createdBy)); if(!T.length) return "";
+      ${(()=>{ /* nur Leute aus der Prüfpraxis: kein Büro (Stufe „Büro“, alex@), nicht der Ersteller und nicht der eingetragene Prüfer – die dürfen ohnehin */
+        const pr=String(p.pruefer||"").trim().toLowerCase(), T=team().filter(m=>m.mail&&m.stufe!=="buero"&&!/^alex@/i.test(m.mail)&&!sameUser(m,cur.createdBy)&&String(m.name||"").trim().toLowerCase()!==pr); if(!T.length) return "";
         const an=m=>(cur.mit||[]).some(x=>sameUser(x,m));
         return `<div class="full"><div class="lbl">Arbeiten mit – dürfen diese Prüfung auch bearbeiten</div><div class="chips">${T.map(m=>`<button type="button" class="chip" data-act="mitWahl" data-m="${esc(m.mail)}" data-n="${esc(m.name||m.mail)}" aria-pressed="${an(m)}" ${canEdit(cur)?"":"disabled"}>${esc(m.name||m.mail)}</button>`).join("")}</div></div>`; })()}
       ${tf("p.projekt","Bezeichnung (optional)",p.projekt,{full:true,ph:"z. B. Erweiterung Ladesäule 5 und 6"})}
