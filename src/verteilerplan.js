@@ -219,7 +219,9 @@ const VPG=(()=>{
   /* Unterbrechungspfeile (Max/Maxi 02.12.2026): kleine Ordnungsziffer am Pfeil – fortlaufend über den ganzen Plan,
      der ankommende Pfeil auf dem Zielblatt trägt dieselbe Ziffer. So gehören Pfeile eindeutig zusammen, auch wenn viele nebeneinander stehen.
      id = Verbindung (gleich für abgehenden und ankommenden Pfeil); vergeben wird beim ersten Auftreten. */
-  let ORD={}, ORDN=0; const ord=id=>id?(ORD[id]||(ORD[id]=++ORDN)):"";
+  /* Ordnungsziffern: aus dem HagerCAD-Import fest übernommen (Max 02.12.2026: „übernehmen, was in der Originalzeichnung ist“), sonst fortlaufend – feste Ziffern werden dabei übersprungen */
+  let ORD={}, ORDN=0, ORDFEST={}, ORDBELEGT=new Set();
+  const ord=(id,fest)=>{ if(!id) return ""; if(ORD[id]) return ORD[id]; const f=+(fest||ORDFEST[id]||0); if(f) return ORD[id]=f; do ORDN++; while(ORDBELEGT.has(ORDN)); return ORD[id]=ORDN; };
   /* N/PE an Blattanfang und -ende (Max 02.12.2026, wie hagerCAD Merten): unter der Beschriftung am Pfeil durchgezogen statt Strich-Strich */
   const pfeilVoll=(xa,xb,y,t)=>t==="N"||t==="PE"?L(f2(xa),y,f2(xb),y,.37,t==="N"?(F?PC.N:K):(F?"#00A500":K)):"";
   function pfeilR(x,y,ref,t,id){ const n=ord(id); return pfeilVoll(x-(n?9:6),x,y,t)+`<path d="M${x} ${y-1.1} L${x+2.6} ${y} L${x} ${y+1.1} Z" fill="${K}"/>`+T(x+3.4,y+.9,ref,{s:2.4,f:GR})+(n?T(x-.6,y-.5,String(n),{s:2,a:"end"})+T(x-5,y-.5,t,{s:2,a:"end",f:GR}):T(x-.6,y-.5,t,{s:2,a:"end",f:GR})); }
@@ -279,7 +281,7 @@ const VPG=(()=>{
     /* DALI & Co. wie Merten-Plan (02.12.2026): Adern mit Ziel (z. B. „-D1 DA+“) werden auf dem Blatt gesammelt und gemeinsam nach oben, quer und
        rechts mit Pfeil + Ziel herausgeführt (hslpBlatt → zusFuehrung). Ohne Ziel bleibt der kurze Anschluss mit Dreieck. Linie 0,25 mm wie Merten. */
     Z.forEach((z,j)=>{ const x=xz0+j*5, c=F?vpAderHex(z.i||z.a):K, ziel=String(z.z||"").trim();
-      if(ziel) ZUS.push({x,z:ziel,c,y:k.zusHk?YLS:YLS-2.8,adr:z.adr||""});
+      if(ziel) ZUS.push({x,z:ziel,c,y:k.zusHk?YLS:YLS-2.8,adr:z.adr||"",nr:z.nr||""});
       else s+=`<path d="M${x-.9} ${YLS-5} L${x+.9} ${YLS-5} L${x} ${YLS-2.8} Z" fill="${c}"/>`+T(x+.7,YPE-4,z.f,{s:1.8,r:-90,f:GR});
       if(k.zusHk){ s+=(ziel?"":L(x,YLS-2.8,x,YLS,.37,c))+kontakt(x,YLS,"",18,c)+L(x,YLS+18,x,YKL-.8,.37,c); }   /* Max 02.12.2026: DALI-Adern dick – in der Verteilung 1,5 mm² flexibel, keine Busleitung */
       else s+=L(x,YLS-2.8,x,YKL-.8,.37,c); });
@@ -422,7 +424,7 @@ const VPG=(()=>{
       const xs=A.map(q=>q.x), x0=Math.min(...xs);
       A.forEach(q=>s+=L(q.x,yt,q.x,q.y,.37,c));                                     /* jeder Anschluss hoch auf die Ebene */
       s+=`<path d="M${x0} ${yt} L${xr} ${yt} L${xr} ${yb} L405 ${yb}" fill="none" stroke="${c}" stroke-width=".37" stroke-linejoin="round"/>`;
-      const n=ord(`zus:${nr}:${z}`), [dev,...sig]=BMK(z).split(/\s+/), zk=busKey(z), zr=POS["bus:"+zk]||"";
+      const n=ord(`zus:${nr}:${z}`,(A.find(q=>q.nr)||{}).nr), [dev,...sig]=BMK(z).split(/\s+/), zk=busKey(z), zr=POS["bus:"+zk]||"";
       ZREF[zk]={ord:`zus:${nr}:${z}`,pos:rf(nr,xa,yb),c};
       s+=`<path d="M${xa} ${yb-1.1} L${xa-2.6} ${yb} L${xa} ${yb+1.1} Z" fill="${K}"/>`+(n?T(xa+.6,yb-.6,String(n),{s:2.2}):"")+(zr?T(xa-3.2,yb-.6,zr,{s:2,a:"end"}):"")
         +T(xa+7,yb-.6,"x",{s:2.2})+T(404.5,yb-.6,[dev,(A.find(q=>q.adr)||{}).adr,sig.join(" ")].filter(Boolean).join(", "),{s:2.2,a:"end"}); });   /* wie Merten: „D1, 7.2.1, DA+“ */
@@ -559,27 +561,33 @@ const VPG=(()=>{
      als Kästen. Oben L und N vom Steuerungs-LS (Pfeil, Ordnungsziffer und Querverweis wie im Hauptstrom), unten der KNX-Bus grün 0,8 mm
      mit Gabel an − und +, DALI-Ausgänge (Da−/Da+) nach unten und links aus dem Blatt mit Ziffer, „x“, Ziel und Verweis zurück. */
   function busBlatt(nr,key,S,M,o){ let s=""; const DV=S.bus||[], k=M.kreise.find(x=>x.id===S.ls), ph=k&&!k.p3?(k.ph||"L1"):"L1";
-    const YL0=31.5, YN0=36.3, YB=110.9, BH=28.9, YU=YB+BH, YBUS=195.3, GR_=F?"#00A500":K, sv=d=>d.typ==="knxsv", W_=d=>sv(d)?22.2:36.6;
+    const YL0=31.5, YN0=36.3, YB=110.9, BH=28.9, YU=YB+BH, YBUS=195.3, GR_=F?"#00A500":K, sv=d=>d.typ==="knxsv", knx=d=>d.typ==="knx", W_=d=>sv(d)||knx(d)?22.2:36.6;
+    /* KNX-Leitung (Max 02.12.2026): Kabel grün durchgehend, am Gerät aufgetrennt – Bus Rot (+) / Schwarz (−), Hilfsspannung Gelb (+) / Weiß (−) */
+    const AD={rt:F?"#E30613":K,sw:K,ge:F?"#F2C200":K,ws:F?"#FFFFFF":K};
+    const ast=(x1,y1,x2,y2,c)=>(c==="#FFFFFF"?L(x1,y1,x2,y2,.8,"#555"):"")+L(x1,y1,x2,y2,c==="#FFFFFF"?.5:.8,c);
+    const gabel=(xm,xp,cm,cp)=>{ const kc=+((xm+xp)/2).toFixed(2); return {kc,s:ast(xm,YU,kc,YU+4.9,cm)+ast(xp,YU,kc,YU+4.9,cp)+L(kc,YU+4.9,kc,YBUS,.8,GR_)}; };
     POS["st:"+S.id]=rf(nr,34,YL0);
-    const nat=(a,b)=>String(a.bmk).localeCompare(String(b.bmk),"de",{numeric:true}), S1=DV.filter(sv).sort(nat), G1=DV.filter(d=>!sv(d)).sort(nat), X={}; let x=45; S1.forEach(d=>{ X[d.bmk]=x; x+=W_(d)+12; });
+    const nat=(a,b)=>String(a.bmk).localeCompare(String(b.bmk),"de",{numeric:true}), S1=DV.filter(sv).sort(nat), G1=DV.filter(d=>!sv(d)).sort((a,b)=>(knx(a)-knx(b))||nat(a,b)), X={}; let x=45; S1.forEach(d=>{ X[d.bmk]=x; x+=W_(d)+12; });
     const x0=S1.length?Math.max(x,177.4):60, dxg=G1.length>1?Math.min(91.5,(398-36.6-x0)/(G1.length-1)):0; G1.forEach((d,i)=>{ X[d.bmk]=+(x0+i*dxg).toFixed(1); });
-    const xe=Math.max(...DV.map(d=>X[d.bmk]+8.7),60);
+    const xe=Math.max(...DV.filter(d=>!knx(d)).map(d=>X[d.bmk]+8.7),60);
     /* Versorgung */
     [[ph,YL0],["N",YN0]].forEach(([p,y])=>{ const n=ord(`st:${S.id}:${p}`), q=POS[`stq:${S.id}:${p}`]||""; POS[`st:${S.id}:${p}`]=rf(nr,34,y);
       s+=LP(32.2,y,xe,y,p)+`<path d="M29.6 ${y-1.1} L32.2 ${y} L29.6 ${y+1.1} Z" fill="${K}"/>`+(n?T(29,y-.6,String(n),{s:2.2,a:"end"}):"")+T(33.4,y-.7,[p==="N"?"N":p,q].filter(Boolean).join("  "),{s:2,f:GR}); });
     const pinT=(x,y,t,unten)=>T(x+.95,unten?y-.8:y+.8,t,{s:2.6,r:-90,a:unten?"start":"end"});
     const busX=[]; let gi=0;
     [...S1,...G1].forEach(d=>{ const bx=X[d.bmk], w=W_(d), xl=bx+3.9, xn=bx+8.7; POS[d.bmk]=rf(nr,bx,YB);
-      s+=LP(xl,YL0,xl,YB,ph)+dot(xl,YL0,ph)+LP(xn,YN0,xn,YB,"N")+dot(xn,YN0,"N")+R(bx,YB,w,BH,{w:.37});
+      s+=(knx(d)?"":LP(xl,YL0,xl,YB,ph)+dot(xl,YL0,ph)+LP(xn,YN0,xn,YB,"N")+dot(xn,YN0,"N"))+R(bx,YB,w,BH,{w:.37});
       s+=geraetText(bx-1.5,YB+3.6,[d.bmk,d.art||"",sv(d)?(d.ma||""):(d.adr||"")]);
       /* KNX-Anschluss: Gabel aus − und + in den Bus */
-      const km=sv(d)?bx+13.1:xl, kp=sv(d)?bx+18.1:xn, kc=+((km+kp)/2).toFixed(2); busX.push(kc);
-      s+=`<path d="M${km} ${YU} L${kc} ${YU+4.9} L${kp} ${YU}" fill="none" stroke="${GR_}" stroke-width=".8" stroke-linejoin="round"/>`+L(kc,YU+4.9,kc,YBUS,.8,GR_);
-      if(sv(d)){ s+=T(bx+2.8,YB+7,"L",{s:3.6})+T(bx+5.3,YB+7.4,"~",{s:5})+T(bx+8.3,YB+7,"N",{s:3.6})+T(bx+2.4,YB+14.9,d.t||"Spg.vers.",{s:3.6})
+      const km=sv(d)?bx+13.1:xl, kp=sv(d)?bx+18.1:xn, G0=gabel(km,kp,AD.sw,AD.rt); busX.push(G0.kc); s+=G0.s;
+      /* Hilfsspannung: Spannungsversorgung mit Ausgang bzw. Gerät, das darüber versorgt wird – zweites Aderpaar gelb/weiß */
+      if(sv(d)?d.hilfsAus:d.hilfs){ const am=sv(d)?bx+3.9:(knx(d)?bx+13.1:bx+13.5), ap=am+4.8, G1=gabel(am,ap,AD.ws,AD.ge); busX.push(G1.kc); s+=G1.s+pinT(am,YU,"−",1)+pinT(ap,YU,"+",1)+T(sv(d)?bx+1.6:am-1.2,YB+(sv(d)?20.6:12),"Hilfssp.",{s:2.2}); }
+      if(knx(d)){ s+=T(bx+2.4,YB+7,d.t||"KNX-Gerät",{s:2.9})+T(bx+2.1,YB+20.6,"Bus KNX",{s:2.9})+pinT(xl,YU,"−",1)+pinT(xn,YU,"+",1); }
+      else if(sv(d)){ s+=T(bx+2.8,YB+7,"L",{s:3.6})+T(bx+5.3,YB+7.4,"~",{s:5})+T(bx+8.3,YB+7,"N",{s:3.6})+T(bx+2.4,YB+14.9,d.t||"Spg.vers.",{s:3.6})
           +T(bx+11.1,YB+20.6,"Bus KNX",{s:2.9})+T(bx+11.6,YB+23.4,"30V",{s:2.9})+L(bx+16.6,YB+22,bx+19,YB+22,.25)+L(bx+16.6,YB+22.9,bx+19,YB+22.9,.25,K,'stroke-dasharray=".5 .35"')
           +pinT(xl,YB,"1")+pinT(xn,YB,"3")+pinT(km,YU,"−",1)+pinT(kp,YU,"+",1); }
       else { const dm=bx+27.9, dp=bx+32.7, yd=209.7+gi*14.5; gi++;
-        s+=T(bx+1.8,YB+7.4,"~",{s:5.4})+T(bx+13,YB+16,d.t||"Gateway",{s:2.9})+T(bx+2.1,YB+20.6,"Bus KNX",{s:2.9})+T(bx+2.1,YB+23.4,"30V",{s:2.9})
+        s+=T(bx+1.8,YB+7.4,"~",{s:5.4})+T(bx+13,YB+(d.hilfs?8:16),d.t||"Gateway",{s:2.9})+T(bx+2.1,YB+20.6,"Bus KNX",{s:2.9})+T(bx+2.1,YB+23.4,"30V",{s:2.9})
           +L(bx+7.3,YB+22,bx+9.7,YB+22,.25)+L(bx+7.3,YB+22.9,bx+9.7,YB+22.9,.25,K,'stroke-dasharray=".5 .35"')+(d.dali!==false?T(bx+27.6,YB+20.6,"DALI",{s:2.9}):"")
           +pinT(xl,YB,"L")+pinT(xn,YB,"N")+pinT(xl,YU,"−",1)+pinT(xn,YU,"+",1);
         if(d.dali!==false) [["DA−",dm,yd],["DA+",dp,yd+4.8]].forEach(([sig,xx,yy])=>{ const zk=busKey(`${d.bmk} ${sig}`), Z=ZREF[zk]||{}, c=F?(Z.c||vpAderHex(sig==="DA+"?"RD":"OG")):K, n=Z.ord?ord(Z.ord):"";
@@ -701,7 +709,7 @@ const VPG=(()=>{
   function bmlZeilen(M){ const Z=[];
     M.gruppen.forEach(g=>{ if(g.rcd) Z.push([g.rcd.kz,g.rcd.bez||"Fehlerstromschutzschalter",[g.rcd.in&&`${g.rcd.in} A`,g.rcd.idn&&`${g.rcd.idn} mA`,g.rcd.typ&&`Typ ${g.rcd.typ}`,g.rcd.gerat].filter(Boolean).join(" / "),g.zwei?"2":"4","","","","",POS[g.rcd.kz]||""]);
       g.kreise.forEach(k=>Z.push([k.kz,[k.t1,k.t2].filter(Boolean).join(" · "),[k.schutz,k.gerat].filter(Boolean).join(" · "),k.p3?"3":"1",k.kabRoh||"",k.m!=null?`${String(k.m).replace(".",",")} m`:"",k.intern?"":k.w,k.intern?"Steuerung":`${k.leiste}: ${[...(k.kl||[]),...(k.res||[])].join(", ")}`,POS[k.kz]||""])); });
-    M.strg.forEach(S=>(S.bus||[]).forEach(d=>Z.push([d.bmk,[d.typ==="knxsv"?"KNX-Spannungsversorgung":"DALI-Gateway",d.adr?`KNX ${d.adr}`:"",S.name].filter(Boolean).join(" · "),[d.art,d.ma].filter(Boolean).join(" · "),"","","","","",POS[d.bmk]||""])));
+    M.strg.forEach(S=>(S.bus||[]).forEach(d=>Z.push([d.bmk,[d.typ==="knxsv"?"KNX-Spannungsversorgung":d.typ==="knx"?(d.t||"KNX-Gerät"):"DALI-Gateway",d.adr?`KNX ${d.adr}`:"",S.name].filter(Boolean).join(" · "),[d.art,d.ma].filter(Boolean).join(" · "),"","","","","",POS[d.bmk]||""])));
     M.strg.forEach(S=>S.geraete.forEach(d=>{ const T0=VS()[d.typ]||{}; Z.push([d.bmk,[d.bez,T0.t].filter(Boolean).join(" · "),T0.bsp||"","",T0.ort==="feld"?(d.kabelTyp||T0.kabel||""):"","",T0.ort==="feld"?(d.kabel||d._wAuto||""):"",T0.ort==="feld"?S.leiste:"",POS[d.bmk]||""]); }));
     (M.aktoren||[]).forEach(a=>{ const n=M.kreise.filter(k=>k.akt&&k.akt.aid===a.id).length; Z.push([a.bmk,[a.bez||"KNX-Schaltaktor",`${n}/${a.kan} Kanäle belegt`].join(" · "),a.typ||"","","","","","",POS[a.bmk]||""]); });
     M.geraete.forEach(e=>Z.push([e.kz,e.bez,e.schutz,"","","","","",""]));
@@ -723,7 +731,9 @@ const VPG=(()=>{
 
   /* ---- Plansatz (zwei Durchgänge: der erste legt die Querverweise fest, der zweite zeichnet mit ihnen) ---- */
   const VP_ZPS=24;   /* Zeilen je Listenblatt */
-  function satz(M,o={}){ EIN=M.D.art==="ein"; const MAN=M.D.art==="man"; F=!!o.farbe; PC=F?{L1:"#804000",L2:"#000000",L3:"#646464",N:"#00AAE1"}:{L1:K,L2:K,L3:K,N:K};   /* Farben exakt aus dem Merten-Plan (hagerCAD, Irrgang 27.11.2026) */ D=M.D; POS={}; ZREF={}; tabSetzen((M.gruppen||[]).some(g=>(g.kreise||[]).some(k=>k.m!=null))||!!(M.esp&&M.esp.m),false);
+  function satz(M,o={}){ EIN=M.D.art==="ein"; const MAN=M.D.art==="man"; F=!!o.farbe; PC=F?{L1:"#804000",L2:"#000000",L3:"#646464",N:"#00AAE1"}:{L1:K,L2:K,L3:K,N:K};   /* Farben exakt aus dem Merten-Plan (hagerCAD, Irrgang 27.11.2026) */ D=M.D; POS={}; ZREF={}; ORDFEST={}; ORDBELEGT=new Set(); const RO=(M.v&&M.v.vplan&&M.v.vplan.ord)||{};
+    Object.values(RO).forEach(n=>+n&&ORDBELEGT.add(+n)); M.strg.forEach(S=>Object.entries(S.ord||{}).forEach(([p,n])=>{ if(+n){ ORDFEST[`st:${S.id}:${p}`]=+n; ORDBELEGT.add(+n); } }));
+    M.kreise.forEach(k=>(k.zus||[]).forEach(z=>{ if(+z.nr) ORDBELEGT.add(+z.nr); })); tabSetzen((M.gruppen||[]).some(g=>(g.kreise||[]).some(k=>k.m!=null))||!!(M.esp&&M.esp.m),false);
     verdrahtung(M);
     M.gruppen.forEach(g=>g._teile=[]); let cuN=1; M.gruppen.forEach(g=>{ g.cu=g.rcd?`-CU${++cuN}`:""; }); o={...o,M};
     const HB=MAN?[]:packen(M.gruppen,espQ(M)?157:84); HB.forEach(b=>b.teile.forEach(t=>t.g._teile.push(t)));
@@ -737,6 +747,7 @@ const VPG=(()=>{
       if(MAN){ const leer=typeof vpnAlle==="function"&&!vpnAlle("man0").length&&VP._schirm;
         B.push({key:"man0",titel:"Stromlaufplan",unter:"von Hand gezeichnet",svg:rahmen(nr++,"man0","Stromlaufplan","von Hand gezeichnet",(leer?T(215,120,"Stromlaufplan von Hand",{s:5,a:"middle",w:700,f:"#9AA5B1"})+T(215,130,"Leitung (W) und Schaltzeichen (Z) aus der Werkzeugleiste – Raster und Fang unten rechts",{s:2.6,a:"middle",f:"#9AA5B1"})+T(215,136,"Weitere Blätter über das + neben den Blattreitern",{s:2.6,a:"middle",f:"#9AA5B1"}):"")+(o.notiz?o.notiz("man0"):"")),art:"hs"}); }
       else if(!HB.length) B.push({key:"leer",titel:"Hauptstromlaufplan",unter:"noch keine Stromkreise",svg:rahmen(nr++,"leer","Hauptstromlaufplan","noch keine Stromkreise",T(210,130,"Im Verteiler sind noch keine Stromkreise angelegt.",{s:4,a:"middle",f:GR})),art:"hs"});
+      if(HB.length>1) Object.entries(RO).forEach(([p,n])=>{ if(+n) ORDFEST[`cu:${nr+1}:${p}`]=+n; });   /* Schienen-Ziffern aus dem Import: erster Blattwechsel wie im Original */
       HB.forEach((b,i)=>{ b.teile.forEach(t=>{ if(t.fort) t.g.fortVon=`${nr-1}-B,11`; }); const key="hs"+i, n0=nr++; B.push({key,titel:"Hauptstromlaufplan",svg:hslpBlatt(n0,key,b,o,i?`${n0-1}-A,11`:"",i<HB.length-1?`${n0+1}-A,1`:""),unter:b.unter,art:"hs"}); });
       STB.forEach((x,i)=>{ const key=`st-${x.S.id}-${x.bus?"bus":x.teil}`; B.push({key,titel:"Steuerstromlaufplan",unter:x.S.name||"Schaltung",svg:x.bus?busBlatt(nr++,key,x.S,M,o):steuerBlatt(nr++,key,x.S,x.P,x.teil,o),art:"st",sid:x.S.id}); });
       const Z=bmlZeilen(M); for(let i=0;i<nBml;i++){ const key="bml"+i; B.push({key,titel:"Betriebsmittelliste",unter:nBml>1?`Teil ${i+1}`:"Geräte im Verteiler",svg:tabelleBlatt(nr++,key,"Betriebsmittelliste","Geräte im Verteiler",BML_SP,Z.slice(i*VP_ZPS,i*VP_ZPS+VP_ZPS),o),art:"bml"}); }

@@ -92,6 +92,11 @@ function vsSchaltungPanel(S,darf){ const dis=darf?"":"disabled", M=VP.M, LS1=M.k
     <div class="lbl">Verteilung von L und N</div>${seg("vsVert",S.vert==="direkt"?"direkt":"klemmen",[["klemmen","Reihenklemmen + Querbrücker"],["direkt","direkt verdrahtet"]])}
     <div class="lbl">Strompfade</div><div class="vs-pf">${S.pfade.map((p,i)=>`<button type="button" data-act="vsPfadAuf" data-id="${esc(p.id)}"><span class="vp-bn">${i+1}</span><span><b>${esc(p.bez||"Strompfad")}</b><small>${esc(vsKette(S,p))}</small></span>${icon("chev")}</button>`).join("")}
       <button type="button" class="btn-text vs-plus" data-act="vsPfadNeu">${icon("add")}Strompfad</button></div>
+    <div class="lbl">Busgeräte (KNX/DALI)</div>${(S.bus||[]).map((d,i)=>`<div class="vs-ger"><div class="vs-gk"><b>${esc(d.bmk)}</b><span>${esc(d.typ==="knxsv"?"KNX-Spannungsversorgung":d.typ==="knx"?"KNX-Gerät":"DALI-Gateway")}</span><button type="button" class="icon-btn sm" data-act="vsBusWeg" data-v="${i}" aria-label="Busgerät entfernen" ${dis}>${icon("close")}</button></div>
+      <div class="vp-2">${vsIn(`bus|${S.id}|${i}|bmk`,"BMK",d.bmk)}${vsIn(`bus|${S.id}|${i}|art`,"Typ",d.art,d.typ==="knxsv"?"TXA111":"TYFS671D")}</div>
+      <div class="vp-2">${d.typ==="knxsv"?vsIn(`bus|${S.id}|${i}|ma`,"Strom",d.ma,"320 mA"):vsIn(`bus|${S.id}|${i}|adr`,"KNX-Adresse",d.adr,"1.1.1")}${d.typ==="knx"?vsIn(`bus|${S.id}|${i}|t`,"Bezeichnung",d.t,"Glastaster"):""}</div>
+      <div class="chips vs-chips"><button type="button" class="chip" data-act="vsBusHilf" data-v="${i}" aria-pressed="${!!(d.typ==="knxsv"?d.hilfsAus:d.hilfs)}">${d.typ==="knxsv"?"Hilfsspannung-Ausgang (gelb/weiß)":"über Hilfsspannung versorgt (gelb/weiß)"}</button></div></div>`).join("")}
+    <div class="chips vs-chips">${[["knxsv","KNX-Spannungsversorgung"],["daligw","DALI-Gateway"],["knx","KNX-Gerät"]].map(([k,t])=>`<button type="button" class="chip" data-act="vsBusNeu" data-v="${k}">${icon("add")}${t}</button>`).join("")}</div>
     <div class="lbl">Geräte</div>${S.geraete.map(ger).join("")}
     <div class="chips vs-chips">${Object.entries(VS_TYP).map(([k,T])=>`<button type="button" class="chip" data-act="vsGerNeu" data-v="${k}">${icon("add")}${esc(T.t)}</button>`).join("")}</div>
     </fieldset>
@@ -123,6 +128,7 @@ function vsListe(M,darf){ return `<div class="lbl">Steuerungen</div><div class="
 /* ---- Ändern ---- */
 document.addEventListener("change",e=>{ const el=e.target; if(!el||!el.dataset||!el.dataset.vs||nav.v!=="vplan"||!vpDarf()) return; const r=vsV(); if(!r) return; const [art,a,b,c]=el.dataset.vs.split("|"), w=String(el.value||"").trim();
   if(art==="sch"){ const S=vsS(r,a); if(!S) return; if(b==="leiste"){ const alt=S.leiste; S.leiste=w||alt; r.g.stromkreise.forEach(s=>{ if(s.vp&&s.vp.leiste===alt) s.vp.leiste=S.leiste; }); } else S[b]=w; }
+  else if(art==="bus"){ const S=vsS(r,a), d=S&&(S.bus||[])[+b]; if(!d) return; if(c==="bmk"&&!w) return; if(w) d[c]=c==="bmk"&&!w.startsWith("-")?"-"+w:w; else delete d[c]; }
   else if(art==="dev"||art==="pin"){ const S=(r.v.strg||[]).find(s=>s.geraete.some(d=>d.id===a)), d=S&&S.geraete.find(x=>x.id===a); if(!d) return;
     if(art==="dev"){ if(b==="bmk"&&!w) return; if(w) d[b]=w; else delete d[b]; } else { d.pins=d.pins||{}; if(w&&w!==b) d.pins[b]=w; else delete d.pins[b]; if(!Object.keys(d.pins).length) delete d.pins; } }
   else if(art==="kt"||art==="hw"){ const s=r.g.stromkreise.find(x=>x.id===VP.sel); if(!s) return; s.vp=s.vp||{};
@@ -153,6 +159,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   switch(a){
     case "vsLsSetz": S.ls=v; break;
     case "vsVert": S.vert=v==="direkt"?"direkt":"klemmen"; break;
+    case "vsBusNeu": { S.bus=S.bus||[]; const n0=new Set([...(S.bus||[]).map(d=>d.bmk),...S.geraete.map(d=>d.bmk)]); let n=1; while(n0.has(`-D${n}`)) n++; S.bus.push({bmk:`-D${n}`,typ:v,art:"",t:v==="knxsv"?"Spg.vers.":v==="knx"?"KNX-Gerät":"Gateway"}); break; }
+    case "vsBusWeg": { S.bus=(S.bus||[]).filter((_,i)=>i!==+v); break; }
+    case "vsBusHilf": { const d=(S.bus||[])[+v]; if(!d) return; const k=d.typ==="knxsv"?"hilfsAus":"hilfs"; if(d[k]) delete d[k]; else d[k]=true; break; }
     case "vsGerNeu": { const T=VS_TYP[v]; if(!T) return; S.geraete.push({id:uid(),typ:v,bmk:vsBmkFrei(VP.M,T.b),bez:T.t}); break; }
     case "vsGerWeg": { const id=b.dataset.id; S.geraete=S.geraete.filter(d=>d.id!==id); S.pfade.forEach(q=>{ q.el=(q.el||[]).filter(e=>e.g!==id); if(q.von&&q.von.g===id) q.von={sk:S.ls}; if(q.nach&&q.nach.g===id) q.nach="N"; });
       r.g.stromkreise.forEach(s=>{ if(s.vp&&s.vp.ueber&&s.vp.ueber.g===id) delete s.vp.ueber; }); break; }
