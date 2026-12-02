@@ -88,7 +88,7 @@ function kxBeiKunde(kind,r){ const orte=kind==="kunden"?["k:"+r.id,...standorteV
     return `<div class="li" role="button" tabindex="0" data-act="kxAuf" data-g="${esc(g.id)}"><span class="av">${icon("knx")}</span><span class="lt"><span class="h">${esc(o.standort?o.standort.name||o.titel:"KNX-Projekt")}</span><span class="s">${G.length} Geräte · ${kxRaeume(g).length} Räume</span></span>${icon("chev")}</div>`; })):`<p class="meta">Noch kein KNX-Projekt.</p>`); }
 /* neues Projekt */
 function kxNeuDlg(kundeId,ort){ const K=live("kunden").sort((a,b)=>a.name.localeCompare(b.name,"de"));
-  dialog("Neues KNX-Projekt",`<div class="fg1">${sf("ecKunde","Kunde",kundeId||"",[["","Kunde wählen …"],...K.map(k=>[k.id,k.name+(k.kdnr?` (${k.kdnr})`:"")])],{form:true})}<div id="ecOrtFeld">${ecOrtFeld(kundeId,ort)}</div></div>
+  dialog("Neues KNX-Projekt",`<div class="fg1">${sf("ecKunde","Kunde",kundeId||"",kundenOpts(),{form:true})}<div id="ecOrtFeld">${ecOrtFeld(kundeId,ort)}</div></div>
     ${K.length?"":`<p class="meta">Noch keine Kunden – erst unter „Kunden“ anlegen.</p>`}<p class="meta" style="margin:12px 4px 0">Räume und Bauteile sind dieselben wie in der übrigen Gebäudetechnik dieses Kunden.</p>`,
     `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="kxNeuOk">Anlegen</button>`,{breit:true}); }
 function kxNeuOk(){ const F=formVals(); if(!F.ecKunde){ toast("Bitte einen Kunden wählen"); return; }
