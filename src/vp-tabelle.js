@@ -128,7 +128,11 @@ function vptNeu(nachId){ if(!vpDarf()) return; const K=(VP.M&&VP.M.kreise)||[], 
   const n={id:uid(),art:"sk",kz:"",bez:"",schutz:e0&&e0.art==="sk"?String(e0.schutz||"B16").replace(/\s*3-polig$/i,""):"B16",pole:1};
   if(i<0) E.push(n); else E.splice(i+1,0,n); vtSchreiben(L); VP.sel=n.id; VPT.ziel=`${n.id}|bez`; vptRender(); }
 function vptMenue(x,y,id){ const K=VP.M.kreise, i=K.findIndex(k=>k.id===id), k=K[i], darf=vpDarf(), viele=VPT.zeilen.size>1&&VPT.zeilen.has(id);
-  kontextMenu(x,y,[darf&&{t:"Zeile darunter einfügen",ic:"add",kurz:"Strg+Enter",fn:()=>vptNeu(id)},darf&&{t:"Zeile darüber einfügen",ic:"add",fn:()=>vpAbgNeu(id,false)},"-",
+  const sel=viele?[...VPT.zeilen]:[id], vq=VPT.vorlage&&K.find(x=>x.id===VPT.vorlage), anker=VPT.anker&&VPT.zeilen.has(VPT.anker)?VPT.anker:sel[0], ak=K.find(x=>x.id===anker);
+  kontextMenu(x,y,[viele&&darf&&ak&&{t:`Wie ${ak.kz} übernehmen …`,ic:"vptTab",fn:()=>vptUebDlg(anker,sel)},
+    !viele&&{t:"Eigenschaften kopieren",ic:"doc",fn:()=>{ VPT.vorlage=id; toast(`${k?k.kz:"Zeile"} gemerkt – Zielzeilen markieren, Rechtsklick → Eigenschaften einfügen`); }},
+    darf&&vq&&!(sel.length===1&&sel[0]===vq.id)&&{t:`Eigenschaften von ${vq.kz} einfügen …`,ic:"doc",fn:()=>vptUebDlg(vq.id,sel)},"-",
+    darf&&{t:"Zeile darunter einfügen",ic:"add",kurz:"Strg+Enter",fn:()=>vptNeu(id)},darf&&{t:"Zeile darüber einfügen",ic:"add",fn:()=>vpAbgNeu(id,false)},"-",
     darf&&{t:"Nach oben",ic:"chev",kurz:"Alt+↑",fn:()=>vpAbgSchieb(id,-1)},darf&&{t:"Nach unten",ic:"chev",kurz:"Alt+↓",fn:()=>vpAbgSchieb(id,1)},"-",
     {t:"In der Zeichnung zeigen",ic:"vptPlan",fn:()=>{ VP.sel=id; VP.zeigen=id; const S=VP.S||[], j=S.findIndex(y=>y.art==="hs"&&y.svg.includes(`data-vpk="${id}"`)); if(j>=0) nav.b=j; if(VP.ans==="tabelle") vptAnsSetz("beides"); else render(); }},
     darf&&"-",darf&&{t:viele?`${VPT.zeilen.size} Abgänge löschen`:`${k?k.kz:"Abgang"} löschen`,ic:"vpwLoeschen",gefahr:true,kurz:"Entf",fn:()=>viele?vptWegDlg([...VPT.zeilen]):vpAbgWegDlg(id)}]); }
@@ -261,3 +265,30 @@ document.addEventListener("contextmenu",e=>{ if(nav.v!=="vplan") return; const e
     darf&&{t:"Leeren",ic:"vpwLoeschen",gefahr:true,kurz:"Entf",fn:()=>{ let m=0; VPT.cells.forEach(k=>{ const [id,f]=k.split("|"); if(T.has(f)&&f!=="kz"){ vptSetz(id,f,"",false); m++; } }); vptRender(); toast(`${m} Zellen geleert`); }}].filter(Boolean)); },true);
 /* Strg+D mit Bereich = nach unten ausfüllen */
 document.addEventListener("keydown",e=>{ const el=e.target; if(!el||!el.dataset||!el.dataset.vtz||nav.v!=="vplan") return; if((e.ctrlKey||e.metaKey)&&(e.key==="d"||e.key==="D")&&VPT.cells&&VPT.cells.size>1&&VPT.cells.has(el.dataset.vtz)){ e.preventDefault(); e.stopImmediatePropagation(); vptAusfuellen(false); } },true);
+
+/* ===== Zeile übertragen (Max 02.12.2026: „einen Stromkreis zusammenbauen und auf alle anderen drüber kopieren“) =====
+   Rechtsklick auf eine Zeile → „Eigenschaften kopieren“; auf markierte Zeilen → „Eigenschaften einfügen …“ mit Auswahl, was übernommen wird.
+   Bei mehreren markierten Zeilen auch direkt: „Wie -F1.1 übernehmen …“ (Vorlage = zuerst angeklickte Zeile). */
+const VPT_UEB=[["schutz","Absicherung"],["pole","Pole"],["geraet","Gerät aus Katalog"],["leiter","Leiter + Anschluss"],["sym","Verbraucher"],["leitung","Leitung"],["laenge","Länge"],["leiste","Leiste"],["zus","Zusatzadern"]];
+VPT.uebF=new Set(["schutz","pole","geraet","leiter","sym","leitung"]); VPT.vorlage=null; VPT.uebZiel=null;
+function vptUebDlg(quelle,ziele){ const K=VP.M.kreise, q=K.find(k=>k.id===quelle); if(!q) return; VPT.uebQ=quelle; VPT.uebZiel=ziele.filter(id=>id!==quelle);
+  const zeig=()=>dialog(`Wie ${q.kz} übernehmen`,`<p class="meta" style="margin:0 4px 10px">Vorlage: <b>${esc(q.kz)}</b> ${esc(q.t1||"")} · ${esc(q.schutz||"")} · ${esc(q.kabRoh||"ohne Leitung")}</p>
+    <div class="lbl">Was übernommen wird – auf ${VPT.uebZiel.length} Abgang${VPT.uebZiel.length===1?"":"e"}</div><div class="chips vp-chips vpt-uebc">${VPT_UEB.map(([f,t])=>`<button type="button" class="chip" data-act="vptUebF" data-v="${f}" aria-pressed="${VPT.uebF.has(f)}">${esc(t)}</button>`).join("")}</div>
+    <p class="meta" style="margin:10px 4px 0">BMK, Bezeichnung, Ort und Kabel-BMK bleiben bei jedem Abgang wie sie sind.</p>`,
+    `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-filled" data-act="vptUebOk">Übernehmen</button>`);
+  VPT.uebZeig=zeig; zeig(); }
+function vptUebernehmen(){ if(!vpDarf()) return; const L=vtL(nav.g,nav.id), g=vtGeb(nav.g); if(!L||!g) return; const E=L.eintraege||[], q=E.find(x=>x.id===VPT.uebQ), sq=g.stromkreise.find(x=>x.id===VPT.uebQ); if(!q) return;
+  const F=VPT.uebF, kopie=o=>o==null?o:JSON.parse(JSON.stringify(o)); let n=0;
+  VPT.uebZiel.forEach(id=>{ const e=E.find(x=>x.id===id), s0=g.stromkreise.find(x=>x.id===id); if(!e||e.art!=="sk") return; n++;
+    if(F.has("schutz")) e.schutz=q.schutz; if(F.has("pole")) e.pole=q.pole;
+    if(F.has("geraet")){ ["katalog","te","prod"].forEach(k=>{ if(q[k]!=null) e[k]=kopie(q[k]); else delete e[k]; }); }
+    if(s0&&sq){ s0.vp=s0.vp||{}; const qv=sq.vp||{};
+      if(F.has("leiter")) ["n","pe","ans","ph"].forEach(k=>{ if(qv[k]!=null) s0.vp[k]=qv[k]; else delete s0.vp[k]; });
+      if(F.has("sym")){ if(qv.sym) s0.vp.sym=qv.sym; else delete s0.vp.sym; }
+      if(F.has("leitung")){ if(sq.leitung) s0.leitung=sq.leitung; else delete s0.leitung; }
+      if(F.has("laenge")){ if(sq.laenge!=null) s0.laenge=sq.laenge; else delete s0.laenge; }
+      if(F.has("leiste")){ if(qv.leiste) s0.vp.leiste=qv.leiste; else delete s0.vp.leiste; }
+      if(F.has("zus")){ if(qv.zus) s0.vp.zus=kopie(qv.zus); else delete s0.vp.zus; } } });
+  vtSchreiben(L); ecGebSpeichern(g); closeOverlays(); vptRender(); toast(`${n} Abgänge wie ${(VP.M.kreise.find(k=>k.id===VPT.uebQ)||{}).kz||"Vorlage"} übernommen`); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="vptUebF"],[data-act="vptUebOk"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
+  if(b.dataset.act==="vptUebOk") return vptUebernehmen(); const f=b.dataset.v; if(VPT.uebF.has(f)) VPT.uebF.delete(f); else VPT.uebF.add(f); b.setAttribute("aria-pressed",String(VPT.uebF.has(f))); },true);
