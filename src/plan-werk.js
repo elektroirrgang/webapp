@@ -11,7 +11,9 @@ const PW_KAT=[
   ["geb","Gebäudepläne","plan","Grundrisse und Raumansichten: Räume, Wände, Steckdosen, Leitungen und Änderungen von der Baustelle"],
   ["infra","Infrastrukturpläne","pwInfra","Lagepläne und Außenanlagen: Hausanschluss, Erdkabel, Leerrohre, Schächte, Glasfaser, Außenleuchten"],
   ["knx","KNX-Planung","knx","Topologie mit Linien, Kopplern und Netzteilen, physikalische Adressen, Etiketten – und Programmieren zu zweit"]];   /* 1.54.0: ersetzt den Reiter „KNX“ der Seitenleiste */
-const pwVoll=()=>nav&&(nav.v==="pw"||nav.v==="plan"||nav.v==="vplan"||(PW_PROG_K==="knx"&&nav.v==="kx"));
+/* Handy (Max 02.12.2026): die Bereiche laufen in der normalen App-Oberfläche wie die KNX-Planung – Kopf mit Zurück, Suche, Liste, Dock */
+const pwHandy=()=>!PW_PROG&&typeof WIDE!=="undefined"&&!WIDE.matches;
+const pwVoll=()=>nav&&((nav.v==="pw"&&!pwHandy())||nav.v==="plan"||nav.v==="vplan"||(PW_PROG_K==="knx"&&nav.v==="kx"));
 /* ---- Pläne-Programm (Max 29.11.2026): Am PC öffnet ein Klick auf Verteiler-, Gebäude- oder Infrastrukturpläne ein eigenes Fenster.
    Darin liegt die Übersicht; jeder Plan öffnet im selben Fenster. Ist das Fenster schon offen, wird es nur nach vorn geholt und umgeschaltet.
    Adresse: …#programm=plaene&ziel=<JSON von nav> · Abgleich über BroadcastChannel „irrgang-plaene“ */
@@ -71,7 +73,11 @@ function pwKunden(k){ const Z=new Map();
   else pwPlaeneK(k).forEach(p=>{ const id=pnKundeId(p); if(id) Z.set(id,(Z.get(id)||0)+1); });
   return [...Z.entries()].map(([id,n])=>({id,n,name:(kundeOf(id)||{}).name||"Kunde"})).sort((a,b)=>a.name.localeCompare(b.name,"de")); }
 function pwListe(){ const k=nav.k||"geb"; return k==="vt"?vpListe({kunde:nav.kunde,q:PW_Q}):plaeneView({kat:k,kunde:nav.kunde,q:PW_Q}); }
-function pwView(){ if(PW_PROG) return pwProgView(); const k=PW_KAT.some(x=>x[0]===nav.k)?nav.k:"geb", K=PW_KAT.find(x=>x[0]===k), KD=pwKunden(k), alle=pwZahl(k);
+let PW_Q_K="";
+function pwHandyView(){ const k=PW_KAT.some(x=>x[0]===nav.k)?nav.k:"geb"; if(PW_Q_K!==k){ PW_Q_K=k; PW_Q=""; }   /* Suche gehört zum Bereich */
+  const sb=searchBar(k==="vt"?"Verteiler, Kunde, Ort":"Plan, Kunde, Ort",null).replace(/<input id="q"([^>]*?)value="[^"]*"/,(x,m)=>`<input id="pwQ"${m}value="${esc(PW_Q)}"`);
+  return `<div class="narrow pw-handy">${sb}<div id="pwRes">${pwListe()}</div></div>`; }
+function pwView(){ if(PW_PROG) return pwProgView(); if(pwHandy()) return pwHandyView(); const k=PW_KAT.some(x=>x[0]===nav.k)?nav.k:"geb", K=PW_KAT.find(x=>x[0]===k), KD=pwKunden(k), alle=pwZahl(k);
   if(nav.kunde&&!KD.some(x=>x.id===nav.kunde)) nav.kunde="";
   const tabs=`<div class="pw-tabs" role="tablist">${PW_KAT.map(([kk,t,i])=>`<button type="button" role="tab" data-act="pwAuf" data-v="${kk}" aria-selected="${kk===k}">${icon(i)}<span>${t}</span></button>`).join("")}</div>`;
   const neu=k==="vt"?`<button type="button" class="btn-filled sm pw-neu" data-act="vpiNeu">${icon("pdf")}<span>HagerCAD-PDF übernehmen</span></button>`:`<button type="button" class="btn-filled sm pw-neu" data-act="pnNeu">${icon("add")}<span>Neuer Plan</span></button>`;
