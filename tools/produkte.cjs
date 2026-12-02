@@ -61,6 +61,18 @@ MAT.forEach(m=>{ const nrn=[m.sonepar&&{bei:"Sonepar",nr:m.sonepar},...(m.weiter
   if(!p) p=neu("mat:"+m.id.replace(/^mat-/,""),{h:hName(m.hersteller),nr:m.herstellerNr||"",name:m.name,kat:de(m.gruppe)||MAT_KAT[m.kategorie]||m.kategorie||"Material",te:m.tech&&m.tech.te||null,art:m.tech?"reg":""});
   if(!p.mat) p.mat=m; p.ber.add("material"); if(m.tech) p.ber.add("verteiler"); if(m.firma) p.firma=true;
   p.nrn=p.nrn||[]; nrn.forEach(n=>{ if(!p.nrn.some(x=>x.bei===n.bei)) p.nrn.push(n); }); if(m.einheit&&m.einheit!=="Stück") p.einheit=m.einheit; if(!p.bild&&m.bild) p.bild=m.bild; });
+/* Material mit Gerätedaten (LS, FI …) ohne eigenes Katalogbild: Bild der Baureihe aus dem Gerätekatalog (Serie aus der Artikelnummer,
+   z. B. „MBS 110“ → MBS, Breite aus den TE). Passen Nennstrom/Charakteristik nicht genau zum Bild, gilt es als „Abbildung ähnlich“ (Max 02.12.2026) */
+const serieVon=nr=>(String(nr||"").replace(/\s+/g,"").match(/^([A-Za-z]+\d?[A-Za-z]*?)(?=\d{3}[A-Z]?$)/)||[])[1]||"";
+/* Schneider-Nummern ohne Serienkürzel: Nummernkreis → Baureihe im Gerätekatalog */
+const NR_SERIE={A9F03:"iC60N",A9F04:"iC60N",A9Z21:"iID",A9D56:"iDPN Vigi"};
+const gkModell=new Map(); GK.forEach(a=>{ if(a.isExampleAssembly) return; const k=keyH(hName(a.manufacturer))+":"+keyNr(a.model); if(!gkModell.has(k)) gkModell.set(k,a); });
+M.forEach(p=>{ if(p.gk||!p.mat||!p.mat.tech||!p.nr||!p.te) return;
+  const genau=gkModell.get(keyH(p.h)+":"+keyNr(p.nr)); if(genau){ p.gk=genau.id; p.gkDatei=genau.file; return; }
+  const s=NR_SERIE[String(p.nr).replace(/\s+/g,"").slice(0,5)]||serieVon(p.nr); if(!s) return;
+  const a=[17.5,18].map(b=>serie.get(keyH(p.h)+":"+keyNr(s)+":"+Math.round(p.te*b))).find(Boolean); if(!a) return;
+  p.gk=a.id; p.gkDatei=a.file; p.serie=a.series||s.toUpperCase(); const q=a.params||{}, t=p.mat.tech;
+  if(!(String(q.amperage)===String(t.in)&&(!q.curve||q.curve===t.char))) p.bildAehnlich=true; });
 /* 4. Netzwerk */
 NET.forEach(K=>{ const p=finde(K.hersteller,K.artnr)||neu("net:"+K.id,{h:hName(K.hersteller),nr:K.artnr||"",name:K.modell,kat:EC_RK[K.typ]||K.typ});
   p.net=K; p.he=K.he; if(K.ports) p.ports=K.ports; if(K.poe) p.poe=true; p.ber.add("netzwerk"); if(!p.bild&&K.bildUrl) p.bild=K.bildUrl; });
@@ -86,14 +98,18 @@ M.forEach(p=>{ if(KAT_NORM[p.kat]) p.kat=KAT_NORM[p.kat]; const gr={};
 /* ---- Eigenschaften für die Filter im Katalog (1.69.0): aus den Katalogangaben, deutsch benannt ---- */
 const FARBE={Gray:"Grau",Blue:"Blau",PE:"Grün-Gelb",Beige:"Beige",Orange:"Orange",Red:"Rot",Black:"Schwarz",Yellow:"Gelb",Green:"Grün",White:"Weiß",Brown:"Braun",Violet:"Violett"};
 M.forEach(p=>{ const a=p.gk&&GK_ID.get(p.gk); const e={};
-  if(a){ const q=a.params||{}; if(a.series&&!p.gkSerie) p.serie=a.series;
+  if(a&&p.bildAehnlich&&a.series) p.serie=a.series;
+  if(a&&!p.bildAehnlich){ const q=a.params||{}; if(a.series&&!p.gkSerie) p.serie=a.series;
     if(q.curve) e.char=q.curve; if(q.amperage) e.in=+q.amperage||q.amperage; if(q.poles) e.pol=q.poles; if(q.icn) e.icn=+q.icn/1000;
     if(q.residualCurrent) e.idn=q.residualCurrent; if(q.RCDtype) e.fityp=q.RCDtype; if(q.SPDclass) e.spd=q.SPDclass; if(q.contactsType) e.kontakte=q.contactsType;
     if(q.crossSection) e.quer=+q.crossSection||q.crossSection; if(q.terminalColor) e.farbe=FARBE[q.terminalColor]||q.terminalColor; if(q.connection) e.messung=q.connection;
     if(q.protocol&&q.protocol!=="Keine") e.protokoll=q.protocol; if(q.mid===true) e.mid="MID"; }
-  /* ohne Katalogangaben: aus der Bezeichnung (z. B. „B16 1-polig“, „30 mA Typ A“) */
+  /* Materialliste mit Gerätedaten (z. B. „LS Hager 16 A/B 1-polig“) – vor dem Bild der Baureihe, das nur ähnlich sein kann */
+  const t=p.mat&&p.mat.tech; if(t&&(p.bildAehnlich||!a)){ if(t.char) e.char=t.char; if(t.in) e.in=+t.in; if(t.pole) e.pol=/\+N/.test(t.pole)?String(t.pole).replace(/^(\d)\+N$/,"$1P+N"):t.pole+"P"; if(t.idn) e.idn=String(t.idn); if(t.typ) e.fityp=t.typ; }
+  /* ohne Katalogangaben: aus der Bezeichnung (z. B. „B16 1-polig“, „16 A/B 1-polig“, „30 mA Typ A“) */
   const n=p.name||""; let m;
-  if(!e.char&&(m=n.match(/\b([BCDK])\s?(\d{1,3})\b/))){ e.char=m[1]; if(!e.in) e.in=+m[2]; }
+  if(!e.char&&(m=n.match(/\b(\d{1,3})\s?A\s?\/\s?([BCDK])\b/))){ e.char=m[2]; if(!e.in) e.in=+m[1]; }
+  if(!e.char&&!e.spd&&!e.quer&&(m=n.match(/\b([BCDK])\s?([1-9]\d{0,2})\b(?!\s?-?pol)/))){ e.char=m[1]; if(!e.in) e.in=+m[2]; }
   if(!e.pol&&(m=n.match(/\b(\d)\s?-?pol/i))) e.pol=m[1]+"P";
   if(!e.idn&&(m=n.match(/\b(10|30|100|300|500)\s?mA\b/))) e.idn=m[1];
   if(Object.keys(e).length) p.eig=e; });

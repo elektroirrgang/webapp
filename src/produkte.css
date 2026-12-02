@@ -141,3 +141,5 @@
 .pd-unten{display:grid;grid-template-columns:minmax(0,1fr);gap:0 16px}@media (min-width:1000px){.pd-unten{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
 .pd-unten .pd-tech{grid-template-columns:1fr}
 .pd-fund .sec-lbl{margin-top:0}
+
+.pd-aehnlich{position:absolute;left:12px;bottom:12px;padding:4px 10px;border-radius:999px;background:var(--sc-high);color:var(--on-sv);font-size:12px;line-height:1.3}
