@@ -537,7 +537,7 @@ const VPG=(()=>{
     });
     /* Klemmennamen und Drähte zu den Klemmen */
     ord.forEach(n=>{ const st=LS[n]; st.cols.forEach((c,i)=>{ c.pos=i+1; c.tl=/^\d+$/.test(c.nr)?`${n}:${c.nr}`:`${n}:${c.nr} (${i+1})`; });
-      st.cols.forEach(c=>{ if(!c.ader&&!c.res&&!c.zus) c.ader=c.fn==="N"?"BU":c.fn==="PE"?"GNYE":""; if(c.innen&&!["Brücke","Reserve","Tragschiene"].includes(c.innen)) drht.push({von:c.innen,nach:c.tl,qs:c.qs,ader:c.draht||adFarbe(c.fn),hin:c.hin||""}); }); });
+      st.cols.forEach(c=>{ if(!c.ader&&!c.res&&!c.zus) c.ader=c.fn==="N"?"BU":c.fn==="PE"?"GNYE":""; if(c.innen&&!["Brücke","Reserve","Tragschiene"].includes(c.innen)) drht.push({von:c.innen,nach:c.tl,qs:c.zus?"1,5":c.qs,ader:c.draht||adFarbe(c.fn),hin:c.hin||""}); }); });   /* Max 02.12.2026: DALI & Co. in der Verteilung 1,5 mm² flexibel */
     VD={leisten:ord.map(n=>LS[n]),drht,hinweise}; return VD; }
 
   /* ---- Steuer-Schaltzeichen ---- */
@@ -561,10 +561,10 @@ const VPG=(()=>{
      als Kästen. Oben L und N vom Steuerungs-LS (Pfeil, Ordnungsziffer und Querverweis wie im Hauptstrom), unten der KNX-Bus grün 0,8 mm
      mit Gabel an − und +, DALI-Ausgänge (Da−/Da+) nach unten und links aus dem Blatt mit Ziffer, „x“, Ziel und Verweis zurück. */
   function busBlatt(nr,key,S,M,o){ let s=""; const DV=S.bus||[], k=M.kreise.find(x=>x.id===S.ls), ph=k&&!k.p3?(k.ph||"L1"):"L1";
-    const YL0=31.5, YN0=36.3, YB=110.9, BH=28.9, YU=YB+BH, YBUS=195.3, GR_=F?"#00A500":K, sv=d=>d.typ==="knxsv", knx=d=>d.typ==="knx", W_=d=>sv(d)||knx(d)?22.2:36.6;
+    const YL0=31.5, YN0=36.3, YB=110.9, BH=28.9, YU=YB+BH, YBUS=195.3, GR_=F?"#00A500":K, sv=d=>d.typ==="knxsv", knx=d=>d.typ==="knx", W_=d=>sv(d)?(d.hilfsAus?31.8:22.2):knx(d)?22.2:36.6;
     /* KNX-Leitung (Max 02.12.2026): Kabel grün durchgehend, am Gerät aufgetrennt – Bus Rot (+) / Schwarz (−), Hilfsspannung Gelb (+) / Weiß (−) */
     const AD={rt:F?"#E30613":K,sw:K,ge:F?"#F2C200":K,ws:F?"#FFFFFF":K};
-    const ast=(x1,y1,x2,y2,c)=>(c==="#FFFFFF"?L(x1,y1,x2,y2,.8,"#555"):"")+L(x1,y1,x2,y2,c==="#FFFFFF"?.5:.8,c);
+    const ast=(x1,y1,x2,y2,c)=>(c==="#FFFFFF"?L(x1,y1,x2,y2,.5,"#555"):"")+L(x1,y1,x2,y2,c==="#FFFFFF"?.28:.37,c);   /* Gabel dünn wie Merten, Stamm 0,8 */
     const gabel=(xm,xp,cm,cp)=>{ const kc=+((xm+xp)/2).toFixed(2); return {kc,s:ast(xm,YU,kc,YU+4.9,cm)+ast(xp,YU,kc,YU+4.9,cp)+L(kc,YU+4.9,kc,YBUS,.8,GR_)}; };
     POS["st:"+S.id]=rf(nr,34,YL0);
     const nat=(a,b)=>String(a.bmk).localeCompare(String(b.bmk),"de",{numeric:true}), S1=DV.filter(sv).sort(nat), G1=DV.filter(d=>!sv(d)).sort((a,b)=>(knx(a)-knx(b))||nat(a,b)), X={}; let x=45; S1.forEach(d=>{ X[d.bmk]=x; x+=W_(d)+12; });
@@ -573,26 +573,31 @@ const VPG=(()=>{
     /* Versorgung */
     [[ph,YL0],["N",YN0]].forEach(([p,y])=>{ const n=ord(`st:${S.id}:${p}`), q=POS[`stq:${S.id}:${p}`]||""; POS[`st:${S.id}:${p}`]=rf(nr,34,y);
       s+=LP(32.2,y,xe,y,p)+`<path d="M29.6 ${y-1.1} L32.2 ${y} L29.6 ${y+1.1} Z" fill="${K}"/>`+(n?T(29,y-.6,String(n),{s:2.2,a:"end"}):"")+T(33.4,y-.7,[p==="N"?"N":p,q].filter(Boolean).join("  "),{s:2,f:GR}); });
-    const pinT=(x,y,t,unten)=>T(x+.95,unten?y-.8:y+.8,t,{s:2.6,r:-90,a:unten?"start":"end"});
+    const pinT=(x,y,t,unten)=>T(x+.95,unten?y-2.6:y+2.6,t,{s:2.6,r:-90,a:unten?"start":"end"});   /* neben dem Anschlussquadrat, im Kasten */
     const busX=[]; let gi=0;
     [...S1,...G1].forEach(d=>{ const bx=X[d.bmk], w=W_(d), xl=bx+3.9, xn=bx+8.7; POS[d.bmk]=rf(nr,bx,YB);
-      s+=(knx(d)?"":LP(xl,YL0,xl,YB,ph)+dot(xl,YL0,ph)+LP(xn,YN0,xn,YB,"N")+dot(xn,YN0,"N"))+R(bx,YB,w,BH,{w:.37});
-      s+=geraetText(bx-1.5,YB+3.6,[d.bmk,d.art||"",sv(d)?(d.ma||""):(d.adr||"")]);
+      s+=(knx(d)?"":LP(xl,YL0,xl,YB,ph)+dot(xl,YL0,ph)+LP(xn,YN0,xn,YB,"N")+dot(xn,YN0,"N"))+R(bx,YB,w,BH,{w:.37})+R(bx,YB,.7,BH,{f:K,s:"none"});   /* linke Kante kräftig wie hagerCAD */
+      /* Beschriftung links wie Merten: BMK, Typ, darunter KNX-Adresse (groß) bzw. Strom – jeweils mit „-“ als leerem Ort */
+      s+=T(bx-1.5,YB+4.1,d.bmk,{s:3.6,a:"end"})+(d.art?T(bx-1.5,YB+9,d.art,{s:2.9,a:"end"}):"")
+        +(sv(d)?(d.ma?T(bx-1.5,YB+12.4,d.ma,{s:2.9,a:"end"}):"")+T(bx-1.5,YB+15.6,"-",{s:2.9,a:"end"}):T(bx-1.5,YB+13.1,[d.adr,"-"].filter(Boolean).join(" "),{s:d.adr?3.6:2.9,a:"end"}));
+      const sq=(xx,oben)=>R(+(xx-.96).toFixed(2),oben?YB:+(YU-1.92).toFixed(2),1.92,1.92,{w:.37});   /* Anschlussquadrate */
+      if(!knx(d)) s+=sq(xl,1)+sq(xn,1);
       /* KNX-Anschluss: Gabel aus − und + in den Bus */
-      const km=sv(d)?bx+13.1:xl, kp=sv(d)?bx+18.1:xn, G0=gabel(km,kp,AD.sw,AD.rt); busX.push(G0.kc); s+=G0.s;
+      const km=sv(d)?bx+13.5:xl, kp=sv(d)?bx+18.3:xn, G0=gabel(km,kp,AD.sw,AD.rt); busX.push(G0.kc); s+=G0.s+sq(km)+sq(kp);
       /* Hilfsspannung: Spannungsversorgung mit Ausgang bzw. Gerät, das darüber versorgt wird – zweites Aderpaar gelb/weiß */
-      if(sv(d)?d.hilfsAus:d.hilfs){ const am=sv(d)?bx+3.9:(knx(d)?bx+13.1:bx+13.5), ap=am+4.8, G1=gabel(am,ap,AD.ws,AD.ge); busX.push(G1.kc); s+=G1.s+pinT(am,YU,"−",1)+pinT(ap,YU,"+",1)+T(sv(d)?bx+1.6:am-1.2,YB+(sv(d)?20.6:12),"Hilfssp.",{s:2.2}); }
+      if(sv(d)?d.hilfsAus:d.hilfs){ const am=sv(d)?bx+23.1:bx+13.5, ap=am+4.8, G1=gabel(am,ap,AD.ws,AD.ge); busX.push(G1.kc); s+=G1.s+sq(am)+sq(ap)+pinT(am,YU,"−",1)+pinT(ap,YU,"+",1)+T(am-1.2,YB+12,"Hilfssp.",{s:2.2}); }
       if(knx(d)){ s+=T(bx+2.4,YB+7,d.t||"KNX-Gerät",{s:2.9})+T(bx+2.1,YB+20.6,"Bus KNX",{s:2.9})+pinT(xl,YU,"−",1)+pinT(xn,YU,"+",1); }
       else if(sv(d)){ s+=T(bx+2.8,YB+7,"L",{s:3.6})+T(bx+5.3,YB+7.4,"~",{s:5})+T(bx+8.3,YB+7,"N",{s:3.6})+T(bx+2.4,YB+14.9,d.t||"Spg.vers.",{s:3.6})
           +T(bx+11.1,YB+20.6,"Bus KNX",{s:2.9})+T(bx+11.6,YB+23.4,"30V",{s:2.9})+L(bx+16.6,YB+22,bx+19,YB+22,.25)+L(bx+16.6,YB+22.9,bx+19,YB+22.9,.25,K,'stroke-dasharray=".5 .35"')
-          +pinT(xl,YB,"1")+pinT(xn,YB,"3")+pinT(km,YU,"−",1)+pinT(kp,YU,"+",1); }
+          +pinT(xl,YB,"1")+pinT(xn,YB,"3")+pinT(km,YU,"−",1)+pinT(kp,YU,"+",1)
+          +sq(xl)+pinT(xl,YU,"5",1)+L(xl,YB+20.2,xl,YB+20.7,.37)+L(xl-1.45,YB+20.7,xl+1.45,YB+20.7,.37)+L(xl-.96,YB+21.2,xl+.96,YB+21.2,.37)+L(xl-.49,YB+21.7,xl+.49,YB+21.7,.37); }   /* Erdanschluss 5 wie Merten D3 */
       else { const dm=bx+27.9, dp=bx+32.7, yd=209.7+gi*14.5; gi++;
         s+=T(bx+1.8,YB+7.4,"~",{s:5.4})+T(bx+13,YB+(d.hilfs?8:16),d.t||"Gateway",{s:2.9})+T(bx+2.1,YB+20.6,"Bus KNX",{s:2.9})+T(bx+2.1,YB+23.4,"30V",{s:2.9})
           +L(bx+7.3,YB+22,bx+9.7,YB+22,.25)+L(bx+7.3,YB+22.9,bx+9.7,YB+22.9,.25,K,'stroke-dasharray=".5 .35"')+(d.dali!==false?T(bx+27.6,YB+20.6,"DALI",{s:2.9}):"")
           +pinT(xl,YB,"L")+pinT(xn,YB,"N")+pinT(xl,YU,"−",1)+pinT(xn,YU,"+",1);
         if(d.dali!==false) [["DA−",dm,yd],["DA+",dp,yd+4.8]].forEach(([sig,xx,yy])=>{ const zk=busKey(`${d.bmk} ${sig}`), Z=ZREF[zk]||{}, c=F?(Z.c||vpAderHex(sig==="DA+"?"RD":"OG")):K, n=Z.ord?ord(Z.ord):"";
           POS["bus:"+zk]=rf(nr,xx,YU);
-          s+=pinT(xx,YU,sig==="DA+"?"Da+":"Da−",1)+`<path d="M${xx} ${YU} L${xx} ${yy} L36 ${yy}" fill="none" stroke="${c}" stroke-width=".37" stroke-linejoin="round"/>`
+          s+=sq(xx)+pinT(xx,YU,sig==="DA+"?"Da+":"Da−",1)+`<path d="M${xx} ${YU} L${xx} ${yy} L36 ${yy}" fill="none" stroke="${c}" stroke-width=".37" stroke-linejoin="round"/>`
             +`<path d="M36 ${yy-1.1} L33.4 ${yy} L36 ${yy+1.1} Z" fill="${K}"/>`+(Z.pos?T(32.6,yy-.6,Z.pos,{s:2,a:"end"}):"")+(n?T(36.6,yy-.6,String(n),{s:2.2}):"")
             +T(41,yy-.6,"x",{s:2.2})+T(46,yy-.6,[BMK(d.bmk),d.adr,sig].filter(Boolean).join(", "),{s:2.2}); }); } });
     if(busX.length>1){ const a=Math.min(...busX), b=Math.max(...busX); s+=L(a,YBUS,b,YBUS,.8,GR_); busX.filter(v=>v>a&&v<b).forEach(v=>s+=`<circle cx="${v}" cy="${YBUS}" r=".85" fill="${GR_}"/>`); }
