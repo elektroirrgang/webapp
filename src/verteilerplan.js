@@ -4,7 +4,7 @@
    A3 quer (420 × 297 mm), Raster 11 Spalten × Zeilen A–G, Querverweise „Blatt-Zeile,Spalte“. Druck schwarz, auf Wunsch farbig.
    Daten: Legende (BMK, Absicherung, Pole, Bezeichnung) + am Stromkreis leitung, laenge (wie Leitungsrechner) und vp:{t2,w,ph,sym,leiste};
    Planangaben am Verteiler: vplan:{nr,index,anl,ort,best,angebot}. Notizen (Stift/Text) als planeintraege mit planId "vp:<Verteiler>:<Blatt>".
-   Klemmen: je RCD-Gruppe eine Leiste -X1, -X2 …, L fortlaufend nummeriert, N und PE benannt, übrige Adern der Leitung als Reserve „?“.
+   Klemmen: je RCD-Gruppe eine Leiste -X1, -X2 …, alle Klemmen fortlaufend nummeriert (L, N, PE, Zusatzadern – wie Merten 11/2026), übrige Adern der Leitung als Reserve „?“.
    ΔU bei In des LS, cos φ = 1, κ = 56: 1-phasig 2·L·I/(56·A·230), 3-phasig √3·L·I/(56·A·400). Strom Ib bleibt leer (Max). */
 const VPG=(()=>{
   let F=false, PC={}; const K="#111", NAVY="#222", GR="#5D6B7B", HELL="#EEF1F5", HELL2="#F6F8FA";
@@ -126,7 +126,7 @@ const VPG=(()=>{
     const w=(P.length-1)*5;
     s+=L(xr-1.8,59.3,xr+w+4.2,59.3,.25,K,DASH)+R(xr+w+4.2,56.3,7,6,{f:"#fff"})+T(xr+w+7.7,60.6,"IΔ",{s:2.6,a:"middle"});
     s+=E(xr+w/2,74,w/2+2.9,2)+L(xr+w+2.9,74,xr+w+7.7,74,.25)+L(xr+w+7.7,74,xr+w+7.7,62.3,.25);
-    return s+geraetText(xr-5.5,50,[g.kz,g.in&&`${g.in} A`,g.idn&&`${g.idn} mA`,g.typ&&`Typ ${g.typ}`]); }
+    return s+geraetText(xr-5.5,50,[g.kz,g.code,g.in&&`${g.in} A`,g.idn&&`${g.idn} mA`,g.typ&&`Typ ${g.typ}`]); }
   function kreis(k,xc,blatt,tap,o){ let s=""; const ph=k.p3?["L1","L2","L3"]:[k.ph], n=ph.length, wEnde=xc+(n+1)*5;
     /* Markierung deckt den ganzen Abgang ab: vom Abgriff an der Schiene bis unter die Bezeichnung, inklusive Gerätetexte links */
     const bY=Math.min(...ph.map(p=>tap[p]),tap.N)-2.5, bX=xc-17, bW=breite(k)-2, bH=250.5-bY;
@@ -141,7 +141,7 @@ const VPG=(()=>{
     if(U){ if(n>1) s+=L(xc-1.8,146.3,xc+n*5-1.8,146.3,.25,K,DASH); s+=geraetText(xc-4.4,141,U.akt?[U.bmk,`Kanal ${U.kanal}`]:[U.bmk,POS[U.bmk]?"/"+POS[U.bmk]:""]); }
     if(n>1) s+=L(xc-1.8,121.3,xc+n*5-1.8,121.3,.25,K,DASH);
     if(k.rcbo){ s+=L(xc-1.8,124.3,xc+n*5+1,124.3,.25,K,DASH)+R(xc+n*5+1,121.6,5.4,5,{f:"#fff"})+T(xc+n*5+3.7,125.1,"IΔ",{s:1.7,a:"middle"}); }
-    s+=geraetText(xc-4.4,111,[k.kz,[k.c,k.In&&`${String(k.In).replace(".",",")} A`].filter(Boolean).join(" "),k.rcbo&&(k.idn?`${k.idn} mA`:"FI/LS")]);
+    s+=geraetText(xc-4.4,111,[k.kz,k.code,[k.c,k.In&&`${String(k.In).replace(".",",")} A`].filter(Boolean).join(" "),k.icn&&`${k.icn} kA`,k.rcbo&&([k.idn?`${k.idn} mA`:"FI/LS",k.fityp&&`Typ ${k.fityp}`].filter(Boolean).join(" "))]);
     POS[k.kz]=rf(blatt,xc,121);
     if(k.intern){ const S=k.intern; s+=ph.map((p,i)=>`<path d="M${xc+i*5-1} ${YKL-12} L${xc+i*5+1} ${YKL-12} L${xc+i*5} ${YKL-9.8} Z" fill="${K}"/>`).join("")+T(xc+1.4,YKL-14,`zur Steuerung ${S.leiste} /${POS["st:"+S.id]||""}`,{s:1.6,r:-90,a:"end"});
       s+=tabWert(xc+2.5,{nr:k.abg,sym:"knx",t1:k.t1,t2:k.t2||"Steuerung "+(S.name||"")});
@@ -149,7 +149,14 @@ const VPG=(()=>{
     const xn=xc+n*5, xp=xn+5, tapN=tap.N;
     const hatN=k.funk.includes("N"), hatPE=k.funk.includes("PE"), dL=k.ans==="direkt"||k.ans==="l", dN=k.ans==="direkt"||k.ans==="npe", dPE=dN||k.ans==="pe";
     if(hatN) s+=LP(xn,tapN,xn,YKL-.8,"N")+dot(xn,tapN); if(hatPE) s+=LP(xp,YPE,xp,YKL-.8,"PE")+dot(xp,YPE);
-    const KL=[...ph.map((p,i)=>[xc+i*5,String(k.kl[i]??""),dL,p]),hatN&&[xn,"N",dN,"N"],hatPE&&[xp,"PE",dPE,"PE"]].filter(Boolean);
+    /* Zusatzadern (z. B. DALI DA+/DA−) rechts neben PE: eigene Farbe im Verteiler, auf Wunsch über Hilfskontakte am Schutzgerät mit getrennt */
+    const Z=k.zus||[], xz0=(hatPE?xp:hatN?xn:xc+(n-1)*5)+5;
+    Z.forEach((z,j)=>{ const x=xz0+j*5, c=F?vpAderHex(z.i||z.a):K;
+      s+=`<path d="M${x-.9} 99 L${x+.9} 99 L${x} 101.2 Z" fill="${c}"/>`+T(x+.7,97.6,z.z||z.f,{s:1.8,r:-90,f:GR});
+      if(k.zusHk){ s+=L(x,101.2,x,112,.35,c)+kontakt(x,112,"",18,c)+L(x,130,x,YKL-.8,.35,c); }
+      else s+=L(x,101.2,x,YKL-.8,.35,c); });
+    if(k.zusHk&&Z.length) s+=L(xc-1.8+(n>1?(n-1)*5:0),121.3,xz0+(Z.length-1)*5-1.8,121.3,.25,K,DASH);
+    const KL=[...ph.map((p,i)=>[xc+i*5,String(k.kl[i]??""),dL,p]),hatN&&[xn,String(k.klN||"N"),dN,"N"],hatPE&&[xp,String(k.klPE||"PE"),dPE,"PE"],...Z.map((z,j)=>[xz0+j*5,String((k.klZ||[])[j]||z.f),false,"Z"])].filter(Boolean);
     KL.forEach(([x,t,d,p])=>{ s+=d?LP(x,YKL-.8,x,YKL+.6,p)+`<path d="M${x-.85} ${YKL+.4} L${x+.85} ${YKL+.4} L${x} ${YKL+2} Z" fill="${K}"/>`:klemme(x,YKL)+T(x-.8,YKL-1.8,t,{s:2.1,r:-90}); });
     if(KL.some(q=>!q[2])) s+=T(xc+(n+1)*2.5,YKL+5,k.leiste,{s:2.5,a:"middle",w:600}); if(KL.some(q=>q[2])) s+=T(xc+(n+1)*2.5,YKL+(KL.some(q=>!q[2])?7.4:4.8),"direkt",{s:1.9,a:"middle",f:GR});
     s+=tabWert(xc+(n+1)*2.5,{w:k.w,typ:k.typ,qs:k.qsTxt,len:k.m!=null?`${String(k.m).replace(".",",")} m`:"",du:k.du,nr:k.abg,sym:k.sym,t1:k.t1,t2:k.t2});
@@ -158,7 +165,7 @@ const VPG=(()=>{
       const xm=xc+(n+1)*2.5, x0=xc-6, wz=wEnde-xc+12, z=(f,y,h,x=x0,w=wz)=>`<rect data-vpk="${X(k.id)}" data-vpz="${f}" x="${x}" y="${y}" width="${w}" height="${h}" fill="#000" fill-opacity="0" style="cursor:text"/>`;
       s+=z("w",YT,5)+z("kab",YT+5,10)+z("laenge",YT+20,5)+z("abg",YT+25,5)+z("sym",YT+35,8)+z("bez",YT+43,17,x0,xm+1.1-x0)+z("t2",YT+43,17,xm+1.1,x0+wz-(xm+1.1)); }
     return s; }
-  const breite=k=>EIN?26:k.p3?52:40;   /* 02.12.2026: breiter, damit die größere Schrift Platz hat (vorher 30/40, einpolig 20) */
+  const breite=k=>EIN?26:(k.p3?52:40)+((k.zus&&!k.intern?k.zus.length:0)*5);   /* 02.12.2026: breiter, damit die größere Schrift Platz hat (vorher 30/40, einpolig 20) */
   /* Gruppen auf Blätter verteilen: RCD-Block 56 mm, Kreise 30 mm (1-polig) bzw. 40 mm (3-polig), rechts bis x = 398 */
   function packen(G){ const B=[]; let cur=null, x=0; const neu=()=>{ cur={teile:[]}; B.push(cur); x=44; };
     G.forEach(g=>{ if(!g.kreise.length) return; const vorne=g.rcd?(EIN?34:62):14, erst=breite(g.kreise[0]), ganz=vorne+g.kreise.reduce((a,k)=>a+breite(k),0)-18;
@@ -276,13 +283,21 @@ const VPG=(()=>{
     M.gruppen.forEach(g=>g.kreise.forEach(k=>{ if(steuerLeisten.has(k.leiste)||k.intern) return;
       let st0=null; const n=Math.max(1,Math.min(9,+k.vp.kabel||1)), qs=qsVon(k), nsrc=nVon(k), fL=k.funk.filter(f=>f.startsWith("L")), hatN=k.funk.includes("N"), hatPE=k.funk.includes("PE"), dL=k.ans==="direkt"||k.ans==="l", dN=k.ans==="direkt"||k.ans==="npe", dPE=dN||k.ans==="pe";
       const st=new Proxy({},{get:(o,p)=>(st0||(st0=leiste(k.leiste)))[p],set:(o,p,v)=>{ (st0||(st0=leiste(k.leiste)))[p]=v; return true; }});
-      k.kl=[]; k.res=[]; const C=Array.from({length:n},()=>[]);
+      k.kl=[]; k.res=[]; k.klZ=[]; delete k.klN; delete k.klPE; const C=Array.from({length:n},()=>[]);
+      /* Alle Klemmen fortlaufend nummeriert wie im Merten-Plan (02.12.2026) – die Funktion L/N/PE steht klein darüber */
       if(n===1){ if(!dL) fL.forEach((f,i)=>{ const nr=nrNeu(st); k.kl.push(nr); C[0].push(add(st,{fn:f,nr,innen:innenL(k,i),qs,hin:k.t1})); });
-        if(hatN&&!dN) C[0].push(add(st,{fn:"N",nr:"N",innen:nsrc,qs,hin:k.t1})); if(hatPE&&!dPE) C[0].push(add(st,{fn:"PE",nr:"PE",innen:"PE-Schiene",qs,hin:k.t1})); }
+        if(hatN&&!dN){ const nr=nrNeu(st); k.klN=nr; C[0].push(add(st,{fn:"N",nr,innen:nsrc,qs,hin:k.t1})); } if(hatPE&&!dPE){ const nr=nrNeu(st); k.klPE=nr; C[0].push(add(st,{fn:"PE",nr,innen:"PE-Schiene",qs,hin:k.t1})); } }
       else { if(!dL) fL.forEach((f,i)=>{ const grp=[]; for(let j=0;j<n;j++){ const nr=nrNeu(st); if(!j) k.kl.push(nr); const ix=add(st,{fn:f,nr,innen:j?"Brücke":innenL(k,i),qs,hin:k.t1}); grp.push(ix); C[j].push(ix); } st.br.push(grp); });
-        if(hatN&&!dN){ const grp=[]; for(let j=0;j<n;j++){ const ix=add(st,{fn:"N",nr:"N",innen:j?"Brücke":nsrc,qs,hin:k.t1}); grp.push(ix); C[j].push(ix); } st.br.push(grp); }
-        if(hatPE&&!dPE) for(let j=0;j<n;j++) C[j].push(add(st,{fn:"PE",nr:"PE",innen:j?"Tragschiene":"PE-Schiene",qs,hin:k.t1})); }
+        if(hatN&&!dN){ const grp=[]; for(let j=0;j<n;j++){ const nr=nrNeu(st); if(!j) k.klN=nr; const ix=add(st,{fn:"N",nr,innen:j?"Brücke":nsrc,qs,hin:k.t1}); grp.push(ix); C[j].push(ix); } st.br.push(grp); }
+        if(hatPE&&!dPE) for(let j=0;j<n;j++){ const nr=nrNeu(st); if(!j) k.klPE=nr; C[j].push(add(st,{fn:"PE",nr,innen:j?"Tragschiene":"PE-Schiene",qs,hin:k.t1})); } }
+      (k.zus||[]).forEach(z=>{ const nr=nrNeu(st); k.klZ.push(nr); C[0].push(add(st,{fn:z.f,nr,innen:z.z||"",qs,hin:`${k.t1} · ${z.f}`,ader:z.a||"",draht:z.i||"",zus:true})); });
       for(let j=0;j<n;j++) for(let r=0;r<k.reserve;r++){ const nr=nrNeu(st); if(!j) k.res.push(nr); C[j].push(add(st,{fn:"?",nr,innen:"Reserve",qs,res:true})); }
+      /* Aderfarben der Leitung (NYM): Außenleiter braun/schwarz/grau, N blau, PE grün-gelb, übrige Adern für Zusatz- und Reserveadern */
+      const kb=vpKabel(k.kabRoh), PAL=kb&&kb.n===3?["BN","BU","GNYE"]:kb&&kb.n===4?["BN","BK","GY","GNYE"]:kb&&kb.n===5?["BN","BK","GY","BU","GNYE"]:null;
+      if(PAL) C.forEach(cols=>{ const frei=PAL.slice(), nimm=c=>{ const i=frei.indexOf(c); if(i>=0) frei.splice(i,1); return c; }, PH=["BN","BK","GY"];
+        cols.forEach(ix=>{ const c=st.cols[ix]; if(c.fn==="PE") c.ader=nimm("GNYE"); else if(c.fn==="N") c.ader=nimm("BU"); else if(/^L[123]?$/.test(c.fn)) c.ader=nimm(PH.find(x=>frei.includes(x))||"BN"); });
+        cols.forEach(ix=>{ const c=st.cols[ix]; if(c.zus&&c.ader) nimm(c.ader); });
+        cols.forEach(ix=>{ const c=st.cols[ix]; if(!c.ader&&(c.zus||c.res)) c.ader=frei.shift()||""; }); });
       C.forEach((cols,j)=>cols.length&&st.cabs.push({cols,w:n>1?`${k.w}.${j+1}`:k.w,typ:k.kabRoh,t1:k.t1,t2:n>1?[k.t2,`Leitung ${j+1}/${n}`].filter(Boolean).join(" · "):k.t2})); }));
     /* Schaltungen */
     M.strg.forEach(S=>{ const st=leiste(S.leiste); st.steuer=S; S.st=st; S.P=[];
@@ -319,12 +334,12 @@ const VPG=(()=>{
       const stil=S.vert!=="direkt";
       pots.forEach(P=>{ const {I,Fd,src,fn,qs}=P, e0=I[0]||Fd[0], last=P.E.find(e=>e.last), name=src==="L"?`L Steuerung (${I[0]&&I[0].key})`:src==="N"?`N ${S.name||"Steuerung"}`:src==="PE"?"PE":last?`${last.last.t1} geschaltet`:(PB[e0.key]||e0.key);
         const kette=A=>{ for(let i=1;i<A.length;i++) drht.push({von:A[i-1].key,nach:A[i].key,qs,ader:adFarbe(fn),hin:name}); };
-        if(!Fd.length){ if(src&&stil&&I.length>2){ const grp=I.map(e=>{ const ix=add(st,{fn,nr:fn==="N"||fn==="PE"?fn:nrNeu(st),innen:e.key,qs,hin:name}); st.termOf[e.key]=ix; return ix; }); st.br.push(grp); } else kette(I); return; }
+        if(!Fd.length){ if(src&&stil&&I.length>2){ const grp=I.map(e=>{ const ix=add(st,{fn,nr:nrNeu(st),innen:e.key,qs,hin:name}); st.termOf[e.key]=ix; return ix; }); st.br.push(grp); } else kette(I); return; }
         if(!I.length){ hinweise.push(`${Fd.map(e=>e.key).join(" – ")}: nur vor Ort verbunden`); return; }
         const verteilt=!!src&&stil&&src!=="PE", nIn=verteilt?I.length:1; if(!verteilt) kette(I);
         const t=Math.max(nIn,Fd.length), grp=[];
         for(let j=0;j<t;j++){ const pe=src==="PE", innen=j<nIn?I[j].key:pe?"Tragschiene":"Brücke";
-          const ix=add(st,{fn,nr:fn==="N"||fn==="PE"?fn:nrNeu(st),innen,aussen:Fd[j]?Fd[j].key:"",fk:Fd[j]?Fd[j].fk:"",qs,hin:name});
+          const ix=add(st,{fn,nr:nrNeu(st),innen,aussen:Fd[j]?Fd[j].key:"",fk:Fd[j]?Fd[j].fk:"",qs,hin:name});
           if(j<nIn) st.termOf[I[j].key]=ix; if(Fd[j]) st.termOf[Fd[j].key]=ix; grp.push(ix); }
         if(t>1&&src!=="PE") st.br.push(grp); });
       /* Kabel je Außengerät, Abgangsnummern für den Hauptstromlauf */
@@ -335,7 +350,7 @@ const VPG=(()=>{
     });
     /* Klemmennamen und Drähte zu den Klemmen */
     ord.forEach(n=>{ const st=LS[n]; st.cols.forEach((c,i)=>{ c.pos=i+1; c.tl=/^\d+$/.test(c.nr)?`${n}:${c.nr}`:`${n}:${c.nr} (${i+1})`; });
-      st.cols.forEach(c=>{ if(c.innen&&!["Brücke","Reserve","Tragschiene"].includes(c.innen)) drht.push({von:c.innen,nach:c.tl,qs:c.qs,ader:adFarbe(c.fn),hin:c.hin||""}); }); });
+      st.cols.forEach(c=>{ if(!c.ader&&!c.res&&!c.zus) c.ader=c.fn==="N"?"BU":c.fn==="PE"?"GNYE":""; if(c.innen&&!["Brücke","Reserve","Tragschiene"].includes(c.innen)) drht.push({von:c.innen,nach:c.tl,qs:c.qs,ader:c.draht||adFarbe(c.fn),hin:c.hin||""}); }); });
     VD={leisten:ord.map(n=>LS[n]),drht,hinweise}; return VD; }
 
   /* ---- Steuer-Schaltzeichen ---- */
@@ -396,16 +411,18 @@ const VPG=(()=>{
     LS.forEach(st=>{ const MAX=58; for(let a=0;a<st.cols.length;a+=MAX){ const b=Math.min(st.cols.length,a+MAX), m=i=>i>=a&&i<b;
       T0.push({name:st.name,fort:a>0,cols:st.cols.slice(a,b),cabs:st.cabs.map(c=>({...c,cols:c.cols.filter(m).map(i=>i-a)})).filter(c=>c.cols.length),br:st.br.map(g=>g.filter(m).map(i=>i-a)).filter(g=>g.length>1)}); } });
     const S=[]; let cur=null, x=0; T0.forEach(t=>{ const w=12+t.cols.length*6; if(!cur||x+w>404){ cur=[]; S.push(cur); x=32; } cur.push(t); x+=w+18; }); return S; }
-  function zeichneLeiste(x0,st){ let s=""; const cw=6, hx=12, KF=f=>f==="PE"?(F?"#E3F2E5":"#fff"):f==="N"?(F?"#E3ECFA":"#fff"):f==="?"?(F?"#FFF4D6":"#F4F4F4"):"#fff", OR=F?"#E8700A":K;
+  function zeichneLeiste(x0,st){ let s=F?`<defs><linearGradient id="vpPeGr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3FB34F"/><stop offset="1" stop-color="#E6E21F"/></linearGradient></defs>`:""; const cw=6, hx=12, KF=f=>f==="PE"?(F?"url(#vpPeGr)":"#fff"):f==="N"?(F?"#2D8BE6":"#fff"):f==="?"?(F?"#FFF4D6":"#F4F4F4"):"#fff", OR=F?"#E8700A":K;
     const xm=i=>x0+hx+i*cw+cw/2;
     s+=R(x0,76,hx,34,{f:"#fff"})+T(x0+7.6,98,st.name+(st.fort?" (Forts.)":""),{s:st.fort?2.2:2.8,w:700,r:-90})+R(x0,110,hx,6,{f:"#fff"})+T(x0+6,114.3,"mm²",{s:2,a:"middle"});
     st.cols.forEach((c,i)=>{ const x=x0+hx+i*cw, m=xm(i), grau=c.res||c.innen==="Brücke"||c.innen==="Tragschiene";
       s+=T(m+.7,46,c.ref||"",{s:2,r:-90,f:GR})+R(x,48,cw,28,{w:.15,s:"#999"})+T(m+.7,66,c.innen,{s:2.4,r:-90,f:grau?GR:K})+T(m+.6,74.5,c.fn,{s:2,r:-90,f:GR});
-      s+=R(x,76,cw,34,{f:KF(c.fn),w:.3})+T(m+.8,106,c.nr,{s:2.8,r:-90,w:700})+R(x,110,cw,6,{f:"#fff",w:.3})+T(m,114.3,c.qs,{s:2,a:"middle"}); });
+      s+=R(x,76,cw,34,{f:KF(c.fn),w:.3})+T(m+.8,106,c.nr,{s:2.8,r:-90,w:700})+R(x,110,cw,6,{f:"#fff",w:.3})+T(m,114.3,c.qs,{s:2,a:"middle"});
+      s+=R(x,116,cw,13,{f:"#fff",w:.25})+(c.ader?T(m+.7,128,vpAderName(c.ader),{s:1.9,r:-90}):""); });
+    s+=R(x0,116,hx,13,{f:"#fff",w:.25})+T(x0+6,123.6,"Ader",{s:1.9,a:"middle",f:GR});
     st.br.forEach(g=>{ const a=Math.min(...g), b=Math.max(...g); s+=L(xm(a),82,xm(b),82,1.1,OR); g.forEach(i=>s+=`<circle cx="${xm(i)}" cy="82" r=".9" fill="${OR}"/>`); });
     const starts=st.cabs.map(c=>Math.min(...c.cols));
-    st.cabs.forEach((c,ci)=>{ const yb=121+(ci%4)*1.7, a=Math.min(...c.cols), b=Math.max(...c.cols), eng=starts.some(x=>x>a&&x<=a+1);
-      c.cols.forEach(i=>s+=L(xm(i),116,xm(i),yb,.25)); s+=L(xm(a),yb,xm(b),yb,.25)+L(xm(a),yb,xm(a),248,.45)+T(xm(a)-1,186,[c.w,c.typ].filter(Boolean).join("  "),{s:2.3,r:-90})+T(xm(a)+2.8,248,c.t1,{s:2.6,r:-90,w:700})+(eng?"":T(xm(a)+6,248,c.t2||"",{s:2.3,r:-90,f:GR})); });
+    st.cabs.forEach((c,ci)=>{ const yb=134+(ci%4)*1.7, a=Math.min(...c.cols), b=Math.max(...c.cols), eng=starts.some(x=>x>a&&x<=a+1);
+      c.cols.forEach(i=>s+=L(xm(i),129,xm(i),yb,.25)); s+=L(xm(a),yb,xm(b),yb,.25)+L(xm(a),yb,xm(a),248,.45)+T(xm(a)-1,186,[c.w,c.typ].filter(Boolean).join("  "),{s:2.3,r:-90})+T(xm(a)+2.8,248,c.t1,{s:2.6,r:-90,w:700})+(eng?"":T(xm(a)+6,248,c.t2||"",{s:2.3,r:-90,f:GR})); });
     return s; }
   /* WAGO TOPJOB S – Beispielartikel nach Querschnitt (vor Bestellung prüfen) */
   const WG={"1,5":"2002","2,5":"2002","4":"2004","6":"2006","10":"2010","16":"2016"};
@@ -486,11 +503,11 @@ const VPG=(()=>{
       const ZA2=aktZeilen(M); for(let i=0;i<nAkt;i++){ const key="akt"+i, n0=nr++; if(!i) (M.aktoren||[]).forEach(a=>{ POS[a.bmk]=String(n0); });
         B.push({key,titel:"Aktorbelegung",unter:"KNX-Aktoren"+(nAkt>1?` · Teil ${i+1}`:""),svg:tabelleBlatt(n0,key,"Aktorbelegung","KNX-Aktoren · Kanäle und Abgänge",AKT_SP,ZA2.slice(i*VP_ZPS,i*VP_ZPS+VP_ZPS),o,"Belegung von Hand festgelegt – danach in der ETS übernehmen. Anschlüsse am Aktor: Kanal A 1–2, B 3–4 … (am Datenblatt prüfen). Reserve = Kanal frei."),art:"akt"}); }
       const VZ=VD.drht.map((d,i)=>[String(i+1),d.von,d.nach,d.qs,d.ader,d.hin]);
-      for(let i=0;i<nVd;i++){ const key="vd"+i; B.push({key,titel:"Verdrahtungsliste",unter:"Innenverdrahtung"+(nVd>1?` · Teil ${i+1}`:""),svg:tabelleBlatt(nr++,key,"Verdrahtungsliste","Innenverdrahtung",[["Nr.",14],["von",70],["nach",70],["mm²",16],["Ader",22],["Hinweis",176]],VZ.slice(i*VP_ZPS,i*VP_ZPS+VP_ZPS),o,"Aderfarben: BN braun (L), BU blau (N), GNYE grün-gelb (PE), GY grau (Signal) · H07V-K mit Aderendhülse"),art:"vd"}); }
+      for(let i=0;i<nVd;i++){ const key="vd"+i; B.push({key,titel:"Verdrahtungsliste",unter:"Innenverdrahtung"+(nVd>1?` · Teil ${i+1}`:""),svg:tabelleBlatt(nr++,key,"Verdrahtungsliste","Innenverdrahtung",[["Nr.",14],["von",70],["nach",70],["mm²",16],["Ader",22],["Hinweis",176]],VZ.slice(i*VP_ZPS,i*VP_ZPS+VP_ZPS),o,"Aderfarben: BN braun (L), BU blau (N), GNYE grün-gelb (PE), GY grau (Signal), RD rot, OG orange, BK schwarz · H07V-K mit Aderendhülse"),art:"vd"}); }
       for(let i=0;i<nStk;i++){ const key="stk"+i; B.push({key,titel:"Klemmen-Stückliste",unter:"WAGO TOPJOB S (Beispiel)",svg:tabelleBlatt(nr++,key,"Klemmen-Stückliste","WAGO TOPJOB S · Beispielartikel",[["Artikel",40],["Bezeichnung",150],["Anzahl",30]],STK.slice(i*VP_ZPS,i*VP_ZPS+VP_ZPS),o,"Artikelnummern sind Beispiele (WAGO TOPJOB S) und vor der Bestellung zu prüfen. Querbrücker im Brückenschacht."),art:"stk"}); }
       KS.forEach((seite,i)=>{ const key="kl"+i; let s="", x=32;
         seite.forEach(st=>{ st.cols.forEach(c=>{ c.ref=POS[c.innen]||POS[String(c.innen).split(":")[0]]||""; }); s+=zeichneLeiste(x,st); x+=12+st.cols.length*6+18; });
-        s+=T(32,24,"oben: Querverweis, Ziel innen, Funktion · Mitte: Klemme, Balken = Querbrücker · unten: Querschnitt, Kabel, Ziel außen · „?“ = Reserveader",{s:2.3,f:GR});
+        s+=T(32,24,"oben: Querverweis, Ziel innen, Funktion · Mitte: Klemme, Balken = Querbrücker · unten: Querschnitt, Aderfarbe, Kabel, Ziel außen · „?“ = Reserveader",{s:2.3,f:GR});
         const unter=[...new Set(seite.map(t=>t.name))].join(", "); B.push({key,titel:"Klemmenplan",unter,svg:rahmen(nr++,key,"Klemmenplan",unter,s+(o.notiz?o.notiz(key):"")),art:"kl"}); });
       (M.frei||[]).forEach(f=>{ const key="fr-"+f.id; B.push({key,titel:f.titel||"Freies Blatt",unter:f.unter||"",svg:rahmen(nr++,key,f.titel||"Freies Blatt",f.unter||"",(typeof vpBlattHilfe==="function"?vpBlattHilfe(f.art):"")+(o.notiz?o.notiz(key):"")),art:"frei",fid:f.id}); });
       return B; };
@@ -531,15 +548,31 @@ function vpSymAuto(bez,p3){ const b=String(bez||"").toLowerCase();
   if(/bewegungsmeld|präsenz/.test(b)) return "bm"; if(/notleucht|sicherheitsbeleucht|notbeleucht/.test(b)) return "nl"; if(/langfeld|leuchtstoff|lichtband/.test(b)) return "lband";
   if(/licht|leucht|lampe|beleucht|spot/.test(b)) return "lampe"; if(/cee|drehstrom|kraftstrom|starkstrom/.test(b)||(p3&&/steckd|dose/.test(b))) return "sd3"; if(/steckd|sd\b|dose/.test(b)) return "sd"; return p3?"":"sd"; }
 function vpKabel(t){ const m=String(t||"").match(/^(.*?)\s*(\d+)\s*[×xX*]\s*(\d+(?:[.,]\d+)?)/); if(!m) return null; return {typ:m[1].trim()||"",n:+m[2],qs:m[3].replace(".",","),A:+m[3].replace(",",".")}; }
+/* Aderfarben nach IEC 60757 – Name, Zeichenfarbe (Max 02.12.2026: Adern lassen sich einfärben, z. B. DALI außen schwarz/grau, innen rot/orange) */
+const VP_ADER=[["BN","Braun","#8B4A1C"],["BK","Schwarz","#111111"],["GY","Grau","#8E8E8E"],["BU","Blau","#1F62C4"],["GNYE","Grün-gelb","#2E9E3E"],["RD","Rot","#E02A2A"],["OG","Orange","#F08A00"],["YE","Gelb","#E0C000"],["GN","Grün","#2E9E3E"],["VT","Violett","#7B3FB5"],["WH","Weiß","#B9C1CA"],["PK","Rosa","#E57BA7"]];
+const vpAderName=c=>(VP_ADER.find(x=>x[0]===c)||[])[1]||c||"";
+const vpAderHex=c=>(VP_ADER.find(x=>x[0]===c)||[])[2]||"#111";
+/* Zusatzadern je Abgang: Vorlagen */
+const VP_ZUS_VORL={dali:[{f:"DA+",a:"BK",i:"RD"},{f:"DA−",a:"GY",i:"OG"}],steuer:[{f:"S1",a:"BK",i:"OG"}],bus:[{f:"+",a:"RD",i:"RD"},{f:"−",a:"BK",i:"BK"}]};
 const vpKz=kz=>{ kz=String(kz||"").replace(/\s+/g,"").trim(); return !kz?"":/^[-=+]/.test(kz)?kz:/^[A-Z]/i.test(kz)?"-"+kz:"-F"+kz; };
 /* Kabel-BMK wie im Irrgang-Plan: -F3.1 → -W031, -F7 → -W007, -F21-23 → -W021 */
 const vpWAuto=(kz,nr)=>{ const m=String(kz).match(/(\d+(?:\.\d+)?)/); const d=m?m[1].replace(".",""):""; return "-W"+(d||String(nr)).padStart(3,"0"); };
+/* Gerät aus der Produktdatenbank: Kurzzeichen wie in hagerCAD (MBS, ADS, CDS …) und Schaltvermögen */
+let VP_PD=null, VP_PD_SIG="";
+function vpProdukt(e){ const leer={code:"",icn:"",fityp:""}; if(!e) return leer;
+  const mod=String((e.katalog&&e.katalog.model)||"").trim(), gk=(e.katalog&&e.katalog.assetId)||e.gk||"", key=x=>String(x||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  let p=null; try{ if(typeof pdAlle==="function"){ const sig=typeof pdVersion==="function"?String(pdVersion()):"1";
+      if(!VP_PD||VP_PD_SIG!==sig){ VP_PD={gk:new Map(),nr:new Map(),id:new Map()}; VP_PD_SIG=sig; pdAlle({mitAus:true}).forEach(x=>{ if(x.gk&&!VP_PD.gk.has(x.gk)) VP_PD.gk.set(x.gk,x); if(x.nr) VP_PD.nr.set(key(x.nr),x); VP_PD.id.set(x.id,x); }); }
+      p=(gk&&VP_PD.gk.get(gk))||(mod&&VP_PD.nr.get(key(mod)))||(e.mat&&(VP_PD.id.get(e.mat)||VP_PD.id.get("mat:"+e.mat)))||null; } }catch(x){}
+  const eig=(p&&p.eig)||{}, nr=(p&&p.nr)||mod;
+  const code=(p&&p.serie&&p.serie.length<=8?p.serie:"")||(String(nr).match(/^([A-Z]{3})\d{3}/)||[])[1]||"";
+  return {code,icn:eig.icn?String(eig.icn).replace(".",","):"",fityp:eig.fityp||""}; }
 function vpModell(gid,vId){ const L=vtL(gid,vId), g=vtGeb(gid), v=g&&g.verteiler.find(x=>x.id===vId); if(!L||!g||!v) return null;
   const E=L.eintraege||[], P=v.vplan||{}, o=ecOrt(g.ortId)||{}, G=[], geraete=[]; let cur=null, nAbg=0, phI=0;
   const neueGruppe=rcd=>{ cur={id:rcd?rcd.id:"ohne"+G.length,rcd,kreise:[],zwei:false}; G.push(cur); return cur; };
   E.forEach(e=>{
     if(e.art==="gr"){ cur=null; return; }
-    if(e.art==="rcd"){ const w=typeof vtRcdLesen==="function"?vtRcdLesen(e.schutz):{}; const r={id:e.id,kz:vpKz(e.kz)||"-F?",bez:e.bez,in:w.in,idn:w.idn,typ:w.typ,gerat:e.katalog?[e.katalog.manufacturer,e.katalog.model].filter(Boolean).join(" "):""}; const gr=neueGruppe(r); gr.zwei=(+(e._rcd&&e._rcd.pole)||0)===2||(+e.te||0)===2; return; }
+    if(e.art==="rcd"){ const w=typeof vtRcdLesen==="function"?vtRcdLesen(e.schutz):{}, pd=vpProdukt(e); const r={id:e.id,kz:vpKz(e.kz)||"-F?",bez:e.bez,in:w.in,idn:w.idn,typ:w.typ||pd.fityp,code:pd.code,gerat:e.katalog?[e.katalog.manufacturer,e.katalog.model].filter(Boolean).join(" "):""}; const gr=neueGruppe(r); gr.zwei=(+(e._rcd&&e._rcd.pole)||0)===2||(+e.te||0)===2; return; }
     if(e.art==="sk"){ const s=g.stromkreise.find(x=>x.id===e.id)||{}, vp=s.vp||{}, rcbo=typeof legIstRcbo==="function"&&legIstRcbo(e);
       if(rcbo&&cur&&cur.rcd) cur=null; if(!cur) neueGruppe(null);
       const pole=+e.pole||1, p3=pole>=3, ls=typeof ecLs==="function"?ecLs(e.schutz):null, kab=vpKabel(s.leitung), kz=vpKz(e.kz)||`-F${G.length}.${cur.kreise.length+1}`;
@@ -548,10 +581,11 @@ function vpModell(gid,vId){ const L=vtL(gid,vId), g=vtGeb(gid), v=g&&g.verteiler
       /* Leiter wie in hagercad: Phasen aus der Polzahl, N und PE an- oder abwählbar (ohne Angabe: 3-polig mit 4-adriger Leitung = ohne N) */
       const ohneN=vp.n==="0"||(vp.n==null&&p3&&!!kab&&kab.n===4), ohnePE=vp.pe==="0";
       const funk=[...(p3?["L1","L2","L3"]:["L"]),...(ohneN?[]:["N"]),...(ohnePE?[]:["PE"])], adern=kab?kab.n:(+vp.adern||funk.length);
-      const k={id:e.id,kz,bez:e.bez||"",schutz:e.schutz||"",c:ls?ls.c:"",In:ls?ls.In:0,p3,pole,rcbo,idn:rcbo?(String(e.schutz).match(/(\d+)\s*mA/i)||[])[1]:"",
+      const zus=(Array.isArray(vp.zus)?vp.zus:[]).filter(z=>z&&z.f), pd=vpProdukt(e);
+      const k={id:e.id,kz,bez:e.bez||"",schutz:e.schutz||"",c:ls?ls.c:"",In:ls?ls.In:0,p3,pole,rcbo,zus,zusHk:vp.zusHk==="1",code:pd.code,icn:pd.icn,fityp:pd.fityp||(String(e.schutz).match(/Typ\s*([A-Z][\w-]*)/i)||[])[1]||"",idn:rcbo?(String(e.schutz).match(/(\d+)\s*mA/i)||[])[1]:"",
         ph:p3?"":(vp.ph||phAuto),phAuto,kabRoh:s.leitung||"",typ:kab?kab.typ:"",qsTxt:kab?`${kab.n}×${kab.qs}`:"",A:kab?kab.A:0,m:s.laenge!=null?+s.laenge:null,
         wAuto:vpWAuto(kz,nAbg+1),w:vp.w||vpWAuto(kz,nAbg+1),abg:vp.abg||"-A"+(++nAbg),sym:vp.sym||vpSymAuto(e.bez,p3),symAuto:vpSymAuto(e.bez,p3),
-        t1:e.bez||"Stromkreis",t2:vp.t2!=null&&vp.t2!==""?vp.t2:raeume.join(", "),t2Auto:raeume.join(", "),vp,funk,ans:vp.ans||"",gerat:e.katalog?[e.katalog.manufacturer,e.katalog.model].filter(Boolean).join(" "):"",reserve:vp.ans==="direkt"?0:Math.max(0,adern-funk.length),rcdKz:cur.rcd?cur.rcd.kz:"",gruppe:cur.id};
+        t1:e.bez||"Stromkreis",t2:vp.t2!=null&&vp.t2!==""?vp.t2:raeume.join(", "),t2Auto:raeume.join(", "),vp,funk,ans:vp.ans||"",gerat:e.katalog?[e.katalog.manufacturer,e.katalog.model].filter(Boolean).join(" "):"",reserve:vp.ans==="direkt"?0:Math.max(0,adern-funk.length-zus.length),rcdKz:cur.rcd?cur.rcd.kz:"",gruppe:cur.id};
       k.du=VPG.dU(k); cur.kreise.push(k); return; }
     if(e.art==="ge"||e.art==="kl") geraete.push({kz:vpKz(e.kz),bez:e.bez||"",schutz:e.schutz||""}); });
   /* Leisten: je Gruppe -X1, -X2 … (eigene Angabe am Stromkreis geht vor) */
@@ -829,6 +863,7 @@ function vpPanel(M,B,darf){ const vor=typeof vpWzPanel==="function"?vpWzPanel(M,
       ${vpSek("abg-beschr","Beschriftung",tf("vpBez","Bezeichnung",k.bez||"",{form:true,ph:"z. B. Steckdosen Küche"})+tf("vpT2","Ort / zweite Zeile",k.vp.t2||"",{form:true,ph:k.t2Auto||"z. B. Küche"})+(typeof ipSymFuer==="function"&&ipSymFuer(k.id).length?`<div class="vpi-wert"><span>Im Installationsplan</span><b>${ipSymFuer(k.id).length} Symbol${ipSymFuer(k.id).length===1?"":"e"}</b></div>`:""),{info:k.vp.t2||k.t2Auto||""})}
       ${vpSek("abg-schutz","Absicherung",vpAbsWahl(k)+`<div class="lbl">Gerät</div><button type="button" class="vpw-akt vgk-gb" data-act="vpkAuf" data-id="${esc(k.id)}" ${dis}>${icon("vpkKat")}<span>${esc(k.gerat||"Aus dem Gerätekatalog wählen")}</span></button>`,{zu:true,info:`${k.schutz||"–"}${k.p3?" · 3-polig":""}${k.gerat?" · "+k.gerat:""}`})}
       ${vpSek("abg-leiter","Leiter",vpLeiterWahl(k),{info:vpLeiterTxt(k)})}
+      ${vpSek("abg-zus","Zusatzadern",vpZusWahl(k),{zu:!(k.zus||[]).length,info:vpZusTxt(k)})}
       ${vpSek("abg-leitung","Leitung",leitung,{info:[k.kabRoh,k.m!=null&&String(k.m).replace(".",",")+" m"].filter(Boolean).join(" · ")})}
       ${vpSek("abg-anschluss","Anschluss",anschluss,{info:[k.p3?"":(k.vp.ph||k.phAuto),k.leiste].filter(Boolean).join(" · ")})}
       ${vpSek("abg-symbol","Betriebsmittel-Symbol",(k.sym==="uv"&&typeof vpUvWahl==="function"?vpUvWahl(k):"")+sym,{zu:k.sym!=="uv",info:symT})}
