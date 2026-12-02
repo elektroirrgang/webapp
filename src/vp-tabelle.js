@@ -2,7 +2,9 @@
    Alle Abgänge als Tabelle: eine Zeile je Abgang, gruppiert nach RCD. Getippt wird direkt in der Zelle,
    Tab/Enter springen weiter, Strg+D übernimmt den Wert von oben, Alt+↑/↓ schiebt die Zeile, Zeilen lassen sich am Griff ziehen.
    Ansicht: nur Zeichnung, nur Tabelle oder beides nebeneinander (VP.ans, gemerkt pro Gerät). */
-const VPT={zeilen:new Set(),anker:null,fokus:null,ziel:null,scroll:0,zieh:null,breite:(()=>{ try{ const b=+localStorage.getItem("irrgang_vp_split"); return b>=20&&b<=80?b:46; }catch(e){ return 46; } })()};
+/* Eingeklappte Spalten (Max 02.12.2026: „Ort einfahren, damit man mehr Überblick hat“) – gemerkt pro Gerät */
+const VPT_ZU_K="irrgang_vpt_zu", VPT_FEST=["kz","bez"];
+const VPT={zu:(()=>{ try{ return new Set(JSON.parse(localStorage.getItem(VPT_ZU_K)||"[]")); }catch(e){ return new Set(); } })(),zeilen:new Set(),anker:null,fokus:null,ziel:null,scroll:0,zieh:null,breite:(()=>{ try{ const b=+localStorage.getItem("irrgang_vp_split"); return b>=20&&b<=80?b:46; }catch(e){ return 46; } })()};
 VP.ans=(()=>{ try{ return localStorage.getItem("irrgang_vp_ans")||"plan"; }catch(e){ return "plan"; } })();
 function vptAnsSetz(a){ VP.ans=a; try{ localStorage.setItem("irrgang_vp_ans",a); }catch(e){} render(); if(a!=="tabelle") setTimeout(()=>typeof vpFit==="function"&&vpFit(),30); }
 IC.vptTab=IC.vptTab||"M3 3h18a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm1 2v3h16V5H4zm0 5v4h4v-4H4zm6 0v4h10v-4H10zm-6 6v3h4v-3H4zm6 0v3h10v-3H10z";
@@ -15,7 +17,7 @@ const VP_ANS_OPT=[["plan","Zeichnung","vptPlan"],["tabelle","Tabelle","vptTab"],
 /* Spalten: f = Feld, q = Quelle (lg Legende, sk Stromkreis), typ: text | menu | sym | ro */
 const VPT_SP=[
   {f:"kz",t:"BMK",w:74,q:"lg",ph:k=>k.kz},
-  {f:"schutz",t:"Absicherung",w:104,q:"lg",ph:()=>"B16"},
+  {f:"schutz",t:"Absicherung",w:132,q:"lg",ph:()=>"B16"},
   {f:"pole",t:"Pole",w:52,q:"lg",im:"numeric",tip:"1 oder 3"},
   {f:"leiter",t:"Leiter",w:118,typ:"menu",tip:"N, PE und Anschlussart"},
   {f:"bez",t:"Bezeichnung",w:210,q:"lg",ph:()=>"z. B. Steckdosen Küche"},
@@ -29,7 +31,9 @@ const VPT_SP=[
   {f:"leiste",t:"Leiste",w:68,q:"sk",ph:k=>k.leisteAuto},
   {f:"klemmen",t:"Klemmen",w:120,typ:"ro"},
   {f:"du",t:"ΔU",w:58,typ:"ro"}];
-const vptEin=VPT_SP.filter(c=>!c.typ||c.typ!=="ro");
+const vptEinAlle=VPT_SP.filter(c=>!c.typ||c.typ!=="ro");
+const vptEinG=()=>vptEinAlle.filter(c=>!VPT.zu.has(c.f));   /* Tab/Enter springen nur durch offene Spalten */
+function vptZuTog(f){ if(VPT_FEST.includes(f)) return; if(VPT.zu.has(f)) VPT.zu.delete(f); else VPT.zu.add(f); try{ localStorage.setItem(VPT_ZU_K,JSON.stringify([...VPT.zu])); }catch(e){} vptRender(); }
 function vptWert(k,e,c){ if(c.f==="kz") return (e&&e.kz)||""; if(c.f==="schutz") return (e&&e.schutz)||""; if(c.f==="pole") return String((e&&+e.pole)||1); if(c.f==="bez") return (e&&e.bez)||"";
   if(c.f==="t2") return k.vp.t2||""; if(c.f==="leitung") return k.kabRoh||""; if(c.f==="laenge") return k.m!=null?String(k.m).replace(".",","):"";
   if(c.f==="w") return k.vp.w||""; if(c.f==="leiste") return k.vp.leiste||"";
@@ -42,14 +46,18 @@ function vptHinweise(k){ if(typeof vpPruef==="function"&&VP.M){ if(VPT.prM!==VP.
   else { if(kb.n<vpAdern(k)) H.push(`${k.funk.join(" ")} brauchen ${vpAdern(k)} Adern, Leitung hat ${kb.n}`); const iz=vpIz(kb.qs,k.p3); if(iz&&k.In&&iz<k.In) H.push(`${kb.qs} mm² zu klein für ${k.schutz} (Iz ≈ ${String(iz).replace(".",",")} A)`); }
   return H; }
 function vptView(M,darf){ const L=vtL(nav.g,nav.id), E=(L&&L.eintraege)||[], dis=darf?"":"disabled";
-  let pos=0; const kopf=`<tr><th class="vpt-nrk" scope="col">#</th>${VPT_SP.map(c=>`<th scope="col" style="width:${c.w}px"${c.tip?` title="${esc(c.tip)}"`:""}>${esc(c.t)}</th>`).join("")}<th class="vpt-hk" scope="col"></th></tr>`;
+  let pos=0; const alleAuto=M.kreise.length&&M.kreise.every(k=>!k.vp.sym);
+  const titel=c=>c.f==="sym"?`Verbraucher${alleAuto?" (auto)":""}`:c.t;
+  const kopf=`<tr><th class="vpt-nrk" scope="col">#</th>${VPT_SP.map(c=>VPT.zu.has(c.f)
+    ?`<th scope="col" class="vpt-zu"><button type="button" class="vpt-sk zu" data-act="vptSpalte" data-f="${c.f}" title="${esc(c.t)} – aufklappen"><span>${esc(c.t)}</span></button></th>`
+    :`<th scope="col" style="width:${c.w}px"${c.f==="sym"?` class="vpt-kf"`:""}>${VPT_FEST.includes(c.f)?`<span class="vpt-sk fest"${c.tip?` title="${esc(c.tip)}"`:""}>${esc(titel(c))}</span>`:`<button type="button" class="vpt-sk" data-act="vptSpalte" data-f="${c.f}" title="${esc((c.tip?c.tip+" · ":"")+"Klicken: Spalte einklappen")}"><span>${esc(titel(c))}</span>${icon("chev")}</button>`}</th>`).join("")}<th class="vpt-hk" scope="col"></th></tr>`;
   const zeile=k=>{ pos++; const e=E.find(x=>x.id===k.id), H=vptHinweise(k), gew=VPT.zeilen.has(k.id)||VP.sel===k.id;
-    const zellen=VPT_SP.map(c=>{ const key=`${k.id}|${c.f}`;
+    const zellen=VPT_SP.map(c=>{ const key=`${k.id}|${c.f}`; if(VPT.zu.has(c.f)) return `<td class="vpt-zu"></td>`;
       if(c.typ==="ro") return `<td class="vpt-ro">${esc(vptWert(k,e,c))}</td>`;
       if(c.typ==="menu") return `<td><button type="button" class="vpt-mb" data-vtz="${esc(key)}" data-act="vptLeiter" data-id="${esc(k.id)}" ${dis} title="N, PE und Anschluss wählen">${esc(k.funk.join(" "))}${k.ans?`<small>${esc((VP_ANS.find(a=>a[0]===k.ans)||[])[1]||"")}</small>`:""}</button></td>`;
       if(c.typ==="akt") return `<td><button type="button" class="vpt-mb${k.akt?"":" leer"}" data-vtz="${esc(key)}" data-act="vaTab" data-id="${esc(k.id)}" ${dis} title="${k.p3?"KNX-Kanäle schalten einpolig":"Aktor und Kanal wählen"}">${k.akt?`<b>${esc(k.akt.bmk)}</b><span>Kanal ${esc(k.akt.kanal)}</span>`:`<span>${k.p3?"–":k.aktFehlt?"Kanal fehlt":"–"}</span>`}</button></td>`;
-      if(c.typ==="kat") return `<td><button type="button" class="vpt-mb${k.gerat?"":" leer"}" data-vtz="${esc(key)}" data-act="vpkAuf" data-id="${esc(k.id)}" ${dis} title="Gerät aus dem Katalog wählen">${icon("vpkKat")}<span>${esc(k.gerat||"wählen …")}</span></button></td>`;
-      if(c.typ==="sym") return `<td><button type="button" class="vpt-mb vpt-sym" data-vtz="${esc(key)}" data-act="vptSym" data-id="${esc(k.id)}" ${dis} title="Betriebsmittel wählen"><svg viewBox="-5 -1 10 10" aria-hidden="true">${VPG.verbraucher(0,0,k.sym||"kein")}</svg><span>${esc(k.vp.sym?((VP_SYM.find(x=>x[0]===k.vp.sym)||[])[1]||""):"Auto: "+((VP_SYM.find(x=>x[0]===k.symAuto)||[])[1]||"ohne"))}</span></button></td>`;
+      if(c.typ==="kat") return `<td><button type="button" class="vpt-mb${k.gerat?"":" leer"}" data-vtz="${esc(key)}" data-act="vpkAuf" data-id="${esc(k.id)}" ${dis} title="Gerät aus dem Katalog wählen">${k.gerat?icon("vpkKat"):""}<span>${esc(k.gerat||"–")}</span></button></td>`;
+      if(c.typ==="sym") return `<td><button type="button" class="vpt-mb vpt-sym" data-vtz="${esc(key)}" data-act="vptSym" data-id="${esc(k.id)}" ${dis} title="Betriebsmittel wählen"><svg viewBox="-5 -1 10 10" aria-hidden="true">${VPG.verbraucher(0,0,k.sym||"kein")}</svg><span${k.vp.sym?"":` class="auto" title="automatisch aus der Bezeichnung erkannt"`}>${esc(k.vp.sym?((VP_SYM.find(x=>x[0]===k.vp.sym)||[])[1]||""):((VP_SYM.find(x=>x[0]===k.symAuto)||[])[1]||"ohne"))}</span></button></td>`;
       const ph=c.ph?c.ph(k):""; return `<td><input class="vpt-in" data-vtz="${esc(key)}" value="${esc(vptWert(k,e,c))}"${ph?` placeholder="${esc(ph)}"`:""}${c.im?` inputmode="${c.im}"`:""} autocomplete="off" spellcheck="false" ${dis} aria-label="${esc(c.t)} ${esc(k.kz)}"></td>`; }).join("");
     return `<tr data-id="${esc(k.id)}" class="${gew?"gew":""}${k.intern?" intern":""}"><th class="vpt-nr" scope="row"><button type="button" class="vpt-griff" data-act="vptZeile" data-id="${esc(k.id)}" title="Zeile wählen · ziehen zum Umsortieren · Rechtsklick für mehr">${icon("vptGriff")}<span>${pos}</span></button></th>${zellen}
       <td class="vpt-h">${H.length?`<span class="vpt-warn" title="${esc(H.join(" · "))}">${icon("warn")}</span>`:""}</td></tr>`; };
@@ -85,7 +93,7 @@ function vptMount(){ const w=document.getElementById("vptWrap"); if(!w) return; 
 document.addEventListener("scroll",e=>{ if(e.target&&e.target.id==="vptWrap") VPT.scroll=e.target.scrollTop; },true);
 document.addEventListener("change",e=>{ const el=e.target; if(!el||!el.classList||!el.classList.contains("vpt-in")) return; const [id,f]=el.dataset.vtz.split("|"); vptSetz(id,f,el.value,false); setTimeout(vptRender,0); });
 /* Nachbarzelle bestimmen: dr = Zeilen (±1), dc = Spalten (±1, springt am Zeilenende in die nächste Zeile) */
-function vptNachbar(key,dr,dc){ const [id,f]=key.split("|"), K=(VP.M&&VP.M.kreise)||[], i=K.findIndex(k=>k.id===id), cols=vptEin.map(c=>c.f); let r=i, c=cols.indexOf(f);
+function vptNachbar(key,dr,dc){ const [id,f]=key.split("|"), K=(VP.M&&VP.M.kreise)||[], i=K.findIndex(k=>k.id===id), cols=vptEinG().map(c=>c.f); let r=i, c=cols.indexOf(f);
   if(dr){ r=i+dr; if(r<0||r>=K.length) return null; }
   if(dc){ c+=dc; if(c>=cols.length){ c=0; r++; } if(c<0){ c=cols.length-1; r--; } if(r<0||r>=K.length) return null; }
   return `${K[r].id}|${cols[c]}`; }
@@ -107,6 +115,8 @@ document.addEventListener("pointerdown",e=>{ const el=e.target; if(!el||!el.clas
 /* Zeile gewählt → im Plan markieren (bei „Beides“ sichtbar), Eigenschaften zeigen */
 document.addEventListener("focusin",e=>{ const el=e.target; if(!el||!el.dataset||!el.dataset.vtz||nav.v!=="vplan") return; const [id]=el.dataset.vtz.split("|");
   document.querySelectorAll("#vpt tr.gew").forEach(t=>{ if(t.dataset.id!==id&&!VPT.zeilen.has(t.dataset.id)) t.classList.remove("gew"); }); el.closest("tr")?.classList.add("gew");
+  /* Spalte der aktiven Zelle im Kopf hervorheben (wie Excel) */
+  const f=el.dataset.vtz.split("|")[1], ix=VPT_SP.findIndex(c=>c.f===f); document.querySelectorAll("#vpt thead th.akt").forEach(t=>t.classList.remove("akt")); if(ix>=0) document.querySelectorAll("#vpt thead th")[ix+1]?.classList.add("akt");
   if(VP.sel!==id){ VP.sel=id; VP.msel.clear(); if(VP.ans==="beides"||VP.panel){ clearTimeout(VPT.t); VPT.t=setTimeout(()=>{ if(document.activeElement===el){ VP.zeigen=id; const S=VP.S||[], j=S.findIndex(y=>y.art==="hs"&&y.svg.includes(`data-vpk="${id}"`)); if(j>=0) nav.b=j; vptRender(); } },250); } } });
 function vptNeu(nachId){ if(!vpDarf()) return; const K=(VP.M&&VP.M.kreise)||[], id=nachId||(K.length?K[K.length-1].id:null);
   const L=vtL(nav.g,nav.id); if(!L) return; const E=L.eintraege=L.eintraege||[], i=id?E.findIndex(x=>x.id===id):-1, e0=E[i];
@@ -124,6 +134,7 @@ document.addEventListener("click",e=>{ if(nav.v!=="vplan") return; const b=e.tar
   if(a==="vptAns") return vptAnsSetz(b.dataset.v);
   if(a==="vpArt") return vpSetzPlan("art",b.dataset.v);
   if(a==="vptNeu") return vptNeu(null);
+  if(a==="vptSpalte") return vptZuTog(b.dataset.f);
   if(a==="vptWegOk"){ const ids=VPT_WEG||[]; VPT_WEG=null; closeOverlays(); vpLeg(E=>{ ids.forEach(id=>{ const i=E.findIndex(x=>x.id===id); if(i>=0) E.splice(i,1); }); }); VPT.zeilen.clear(); VP.sel=null; render(); toast(`${ids.length} Abgänge gelöscht – Strg+Z holt sie zurück`); return; }
   const id=b.dataset.id, r=b.getBoundingClientRect();
   if(a==="vptLeiter"){ const k=VP.M.kreise.find(x=>x.id===id); if(!k) return; const hatN=k.funk.includes("N"), hatPE=k.funk.includes("PE"), key=`${id}|leiter`, s=(f,v)=>()=>{ VPT.ziel=key; vptSetz(id,f,v); };

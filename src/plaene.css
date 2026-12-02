@@ -1207,3 +1207,18 @@ body.kxa-zieht .kxa-baum [data-ziel]{background:var(--sc-high)}
 
 /* 02.12.2026 Halten zum Durchblättern: kein Markieren/Kontextmenü auf dem Pfeil */
 .vpa-reiter .vpa-rp{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+
+/* 02.12.2026 Tabelle: Spalten einklappen, aktive Zeile deutlich, Verbraucher „auto“ dezent */
+.vpt-sk{display:inline-flex;align-items:center;gap:4px;height:28px;margin:0 -6px;padding:0 6px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;cursor:pointer;white-space:nowrap}
+.vpt-sk .ic{width:14px;height:14px;transform:rotate(180deg);opacity:0;transition:opacity .12s}
+.vpt-sk:hover{background:var(--sc-low)}.vpt-sk:hover .ic{opacity:.6}
+.vpt-sk.fest{cursor:default}.vpt-sk.fest:hover{background:none}
+.vpt-t thead th.vpt-zu,.vpt-t td.vpt-zu{width:22px;min-width:22px;max-width:22px;padding:0!important;background:color-mix(in srgb,var(--sc-low) 70%,transparent)}
+.vpt-sk.zu{width:22px;height:30px;margin:0;padding:0;justify-content:center;border-radius:6px;background:var(--sc-high)}
+.vpt-sk.zu span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:9.5px;line-height:1;max-height:28px;overflow:hidden}
+.vpt-t thead th.akt{color:var(--primary)}
+.vpt-t thead th.akt .vpt-sk{background:color-mix(in srgb,var(--primary) 12%,transparent)}
+.vpt-t tr.gew td,.vpt-t tr.gew th{background:var(--sec-c)!important}
+.vpt-t tr.gew .vpt-griff{background:var(--primary);color:var(--on-primary,#fff)}
+.vpt-t tr.gew .vpt-griff .ic{opacity:.85}
+.vpt-sym span.auto{font-style:italic;opacity:.6}
