@@ -1632,7 +1632,7 @@ function pfadTeile(){
   if(nav.v==="hauptsitz") return kette();
   if(nav.v==="standort"){ const s=standortOf(nav.id); return kette(s&&s.kundeId); }
   if(nav.v==="kunde") return kette();
-  if(MEHR_SUB[nav.v]||(nav.v==="katalog"&&!WIDE.matches)) return [["Einstellungen",{v:"mehr"}]];
+  if(MEHR_SUB[nav.v]||(nav.v==="katalog"&&!DESK.matches)) return [["Einstellungen",{v:"mehr"}]];
   if(nav.v==="katmodell") return [["Katalog",{v:"katalog"}]];
   if(nav.v==="geraet") return [["Zurück",null]];
   return [];
@@ -1875,9 +1875,9 @@ function render(){ profilAnwenden(); try{ stSnapSetzen(); }catch(e){}
   document.body.classList.toggle("is-login",login);
   document.body.classList.toggle("has-nav",!login); document.body.classList.toggle("ohne-dock",!login&&!TOP.includes(nav.v)&&(["mehr","konto","meldungen","speicher","abgleich","wuensche","datenschutz"].includes(nav.v)||(typeof MEHR_SUB!=="undefined"&&!!MEHR_SUB[nav.v])));   /* Profil, Einstellungen, Benachrichtigungen: ohne Dock (iPhone) */
   document.body.classList.toggle("ro",E&&!canEdit(cur));
-  $("#backBtn").hidden=(top&&!(nav.v==="katalog"&&!WIDE.matches))||login; $("#navbar").hidden=login; $("#tabs").hidden=nav.v!=="saeule"||WIDE.matches; $("#avBtn").hidden=login; $("#avBtn").classList.toggle("aktiv",nav.v==="mehr"||!!MEHR_SUB[nav.v]); $("#menuBtn").hidden=true; /* kein ⋮-Menü mehr (wie in den anderen Apps): Aktionen stehen auf der Seite */   /* ⋮ nur, wo man arbeitet (Prüfung, Katalogmodell) – sonst Kopf wie in allen Apps: Glocke/Profil */
+  $("#backBtn").hidden=(top&&!(nav.v==="katalog"&&!DESK.matches))||login; $("#navbar").hidden=login; $("#tabs").hidden=nav.v!=="saeule"||WIDE.matches; $("#avBtn").hidden=login; $("#avBtn").classList.toggle("aktiv",nav.v==="mehr"||!!MEHR_SUB[nav.v]); $("#menuBtn").hidden=true; /* kein ⋮-Menü mehr (wie in den anderen Apps): Aktionen stehen auf der Seite */   /* ⋮ nur, wo man arbeitet (Prüfung, Katalogmodell) – sonst Kopf wie in allen Apps: Glocke/Profil */
   const wide=WIDE.matches, katV=nav.v==="katalog"||nav.v==="katmodell";
-  const dests=E?DEST:(L=>typeof leisteOrdnen==="function"?leisteOrdnen(L):L)(TOPDEST.filter(d=>(d[0]!=="katalog"&&d[0]!=="produkte")||wide)), active=E?(nav.v==="saeule"?"saeulen":nav.v):(nav.v==="produkte"||nav.v==="produkt")?(wide?"produkte":"bibliothek"):katV?(wide?"katalog":"mehr"):(top?nav.v:(MEHR_SUB[nav.v]||nav.v==="mehr")?"mehr":"kunden");
+  const dests=E?DEST:(L=>typeof leisteOrdnen==="function"?leisteOrdnen(L):L)(TOPDEST.filter(d=>(d[0]!=="katalog"&&d[0]!=="produkte")||DESK.matches)), active=E?(nav.v==="saeule"?"saeulen":nav.v):(nav.v==="produkte"||nav.v==="produkt")?(DESK.matches?"produkte":"bibliothek"):katV?(DESK.matches?"katalog":"mehr"):(top?nav.v:(MEHR_SUB[nav.v]||nav.v==="mehr")?"mehr":"kunden");
   const lh=$(".logo.l-hell").src, ld=$(".logo.l-dunkel").src;
   $("#navbar").innerHTML=`<div class="nav-head"><button class="icon-btn nav-tog" data-act="railToggle" aria-label="${railOpen?"Seitenleiste einklappen":"Seitenleiste ausklappen"}" aria-expanded="${railOpen}">${icon(railOpen?"menuOpen":"menu")}</button><img class="nav-logo l-hell" src="${lh}" alt="Elektro Irrgang"><img class="nav-logo l-dunkel" src="${ld}" alt=""></div>`+dests.map(([k,t,i])=>`<button class="nav-item${!E&&k==="mehr"?" nav-end":""}" ${E?`data-go="${k}"`:`data-act="nav" data-v="${k}"`} ${k===active?'aria-current="page"':""}${E&&k==="abschluss"&&cur&&umfangS(cur).some(x=>!fertigS(x))?' aria-disabled="true"':""}><span class="ind">${icon(i)}</span><span>${t}</span></button>`).join("");
   let title="", sub="", fab=null, body="";
@@ -2140,7 +2140,7 @@ function mehrView(){
     apps:`<div class="app-weiter"><div class="sec-lbl">Apps</div><div class="list">${link("../uebersicht/","home","Übersicht","Startseite mit Statistik und Kunden")}${link("../uebersicht/#hb=","book","Betriebshandbuch","Wie wir arbeiten – zum Nachschlagen")}${link("../baustelle/","baustelle","Baustelle","Tagesstand, offene Punkte und Material pro Baustelle")}${link("../echeck/","home","Gebäudetechnik","Installation, Verteiler, Geräte und Netzwerk")}</div></div>`,
     geraet:[geraetZeilen(false)],
     verwaltung:[row("nav:team","person",SYNC_ON?"Mitarbeiter und Mail":"Ich bin · Mitarbeiter und Mail",esc(SYNC_ON?`Protokolle an ${mailAn()}`:[META.profil.name||"noch nicht ausgewählt",`Protokolle an ${mailAn()}`].join(" · "))),bkZeile(),kdoZeile()],
-    eigenes:`${WIDE.matches?"":`<div class="sec-lbl">Wissen</div><div class="list">${row("nav:katalog","book","Wallbox-Katalog",`${live("katalog").length} Modelle · Hinweise und Fotos`)}</div>`}
+    eigenes:`${DESK.matches?"":`<div class="sec-lbl">Wissen</div><div class="list">${row("nav:katalog","book","Wallbox-Katalog",`${live("katalog").length} Modelle · Hinweise und Fotos`)}</div>`}
       <div class="sec-lbl">Prüfungen</div><div class="list">${row("nav:archiv","archive","Archiv",nArch?`${nArch} Prüfung${nArch>1?"en":""}`:"leer")}${row("rcStart","rcRech","Stromkreis-Rechner","Spannungsfall, Zs, Abschaltbedingung, maximale Länge")}</div>`,
     infoTitel:"Rechtliches und Info",info:[["nav:impressum","doc","Impressum",""],["nav:datenschutz","shield","Datenschutz",""]]});
 }

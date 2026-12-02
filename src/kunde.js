@@ -415,7 +415,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 /* ===== Handy: höchstens 5 Reiter (04.11.2026) =====
    Wo Kunden UND Bibliothek Reiter sind und die Leiste sonst zu voll wird (Gebäudetechnik, Baustelle), gibt es auf dem Handy
    nur „Kunden“ – oben umschalten zwischen Kunden und Bibliothek. iPad und PC behalten beide Reiter. Die App merkt sich die letzte Wahl. */
-const kbHandy=()=>typeof WIDE!=="undefined"&&!WIDE.matches;
+/* Kompakte Leiste (Handy UND iPad, Max 02.12.2026): höchstens 5 Reiter – Bibliothek und Produkte liegen dann unter „Kunden“ (Umschalter oben).
+   Nur am PC (Seitenleiste) stehen sie als eigene Einträge. */
+const kbHandy=()=>typeof DESK!=="undefined"?!DESK.matches:typeof WIDE!=="undefined"&&!WIDE.matches;
 function kbLetzt(v){ try{ if(v) localStorage.setItem("irrgang_kb",v); return localStorage.getItem("irrgang_kb")||"kunden"; }catch(e){ return "kunden"; } }
 /* 1.66.0: „Produkte“ ist ein eigener Reiter – auf dem Handy als drittes Feld oben (Apps ohne Kunden-Reiter: Bibliothek | Produkte) */
 function kbSeg(v,ohneKunden){ if(!kbHandy()) return ""; kbLetzt(v);

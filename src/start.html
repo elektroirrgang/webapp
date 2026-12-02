@@ -1681,7 +1681,7 @@ const TOPDEST_ALLE=[["start","Start","home"],["auftraege","Aufträge","board"],[
 /* Handy (schmaler als iPad): nur vier Tabs – Statistik und Messgeräte sind dort Karten auf der Startseite */
 const HANDY_WEG=["uebersicht","geraete","kalender"], istHandy=()=>!WIDE.matches;
 /* Betriebshandbuch nur am PC in der Leiste (Platz genug); auf Handy/iPad über die Startseite */
-const topdest=()=>{ const L=TOPDEST_ALLE.filter(d=>(d[0]!=="uebersicht"||ME.admin)&&!(istHandy()&&HANDY_WEG.includes(d[0]))&&(d[0]!=="hb"||DESK.matches)); return typeof leisteOrdnen==="function"?leisteOrdnen(L):L; };
+const topdest=()=>{ const L=TOPDEST_ALLE.filter(d=>(d[0]!=="uebersicht"||ME.admin)&&!(!DESK.matches&&HANDY_WEG.includes(d[0]))&&(d[0]!=="hb"||DESK.matches)); return typeof leisteOrdnen==="function"?leisteOrdnen(L):L; };
 const MEHR_SUB={zeit:"Meine Arbeitszeit",karteEinst:"Karte beim Kunden",ki:"KI",aufbewahrung:"Aufbewahrung",team:"Mitarbeiter",ma:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über",entwicklung:"Entwicklung"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort"};
@@ -1957,7 +1957,7 @@ function startView(){
   const g=WIDE.matches?"":`<div class="gruss-z"><div class="gruss-t"><h2 class="gruss">${esc(startTitel())}</h2><p class="gruss-sub">${esc(startUnter())}</p></div>${anpK}</div>`;
   /* 13.11.2026: auch Mitarbeiter bekommen die Kachel-Startseite (vorher nur „Team heute“ + Apps) – eigene Grundausstattung, selbst anpassbar */
   return `<div class="narrow">${g}${typeof bfStartZeile==="function"?bfStartZeile():""}${anfVerw()?"":pinStart()+vgStartKarte()}${dashboard(kacheln)}</div>`;
-  const gerZ=istHandy()?(()=>{ const G=live("geraete").filter(x=>!x.aus), f=G.map(gerKal).filter(k=>k&&k.s!=="ok").length;
+  const gerZ=!DESK.matches?(()=>{ const G=live("geraete").filter(x=>!x.aus), f=G.map(gerKal).filter(k=>k&&k.s!=="ok").length;
     return `<div class="sec-lbl">Betrieb</div>${listOf([`<div class="li" role="button" tabindex="0" data-act="nav" data-v="geraete"><span class="av">${icon("geraet")}</span><span class="lt"><span class="h">Messgeräte</span><span class="s">${G.length} ${G.length===1?"Gerät":"Geräte"}${f?` · ${f} ${f===1?"braucht":"brauchen"} Kalibrierung`:""}</span></span>${icon("chev")}</div>`])}`; })():"";
   setTimeout(mstKopf,0);
   let h=`<div class="narrow">${g}${typeof bfStartZeile==="function"?bfStartZeile():""}${pinStart()}${vgStartKarte()}${teamHeuteStart()}${gerZ}${typeof hbStartZeile==="function"?hbStartZeile():""}<div class="apps app-weiter">${kacheln}</div>`;
@@ -1978,7 +1978,7 @@ const DB_W={handbuch:"Betriebshandbuch",termine:"Termine",material:"Material",au
 /* Neu hinzugekommene Kacheln erscheinen bei bestehenden Startseiten nicht von selbst (iPad/PC bleiben, wie eingestellt) */
 const DB_NEU_AUS=["geraete","schnell","wetter","heute","pinn","werwo"];
 /* Auf dem Handy sind das die Wege zu Statistik und Messgeräten (dort keine Tabs) – daher immer sichtbar */
-const dbPflicht=()=>istHandy()?["termine","geraete",...(ME.admin?["zahlen"]:[])]:[];
+const dbPflicht=()=>!DESK.matches?["termine","geraete",...(ME.admin?["zahlen"]:[])]:[];   /* Handy und iPad: Kalender, Messgeräte, Statistik haben keinen eigenen Reiter */
 /* Größen wie Handy-Widgets: S = 1×1, M = 2×1, B = 4×1 (breit, nur iPad/PC), L = 2×2 Rasterfelder. Jede Kachel kann nur Größen, für die sie Inhalt hat.
    Raster: Handy und schmales iPad 2 Spalten, iPad quer/PC 4 Spalten, großer Bildschirm 6 Spalten. */
 const DB_GR={handbuch:["s","m","b","l"],termine:["s","m","b","l"],geraete:["s","m","b","l"],material:["s","m","b","l"],auftraege:["s","m","b","l"],pruefungen:["s","m","b","l"],baustellen:["s","m","b","l"],zahlen:["m","b","l"],apps:["m","b","l"],schnell:["m","b"],wetter:["s","m","b"],heute:["m","b","l"],pinn:["m","b","l"],werwo:["s","m","b","l"]};
