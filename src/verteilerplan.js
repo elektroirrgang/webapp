@@ -559,7 +559,7 @@ function vpSymAuto(bez,p3){ const b=String(bez||"").toLowerCase();
   if(/pumpe/.test(b)) return "pu"; if(/solarth/.test(b)) return "st"; if(/enthärt/.test(b)) return "we"; if(/schwimmbad|\bpool/.test(b)) return "sb"; if(/konvektor/.test(b)) return "konv"; if(/erdwärme/.test(b)) return "ewp"; if(/fußboden|fussboden|\bfbh\b/.test(b)) return "fbh"; if(/therme|heizungsanlage|brenner|kessel/.test(b)) return "hzg"; if(/heizung|heizkörper|infrarot|heizlüfter/.test(b)) return "hz";
   if(/lüftungsanlage|\bkwl\b|wohnraumlüft/.test(b)) return "lua"; if(/lüft|ventilator|abluft/.test(b)) return "lu"; if(/aufzug|\blift\b/.test(b)) return "az"; if(/rauchabzug|\brwa\b/.test(b)) return "rwa"; if(/garagentor|sektionaltor|rolltor|torantrieb|\btor\b/.test(b)) return "tor"; if(/roll|jalou|markise|raffstore/.test(b)) return "roll"; if(/motor/.test(b)) return "rl";
   if(/sprechanlage|türstation|türkommunikation/.test(b)) return "spr"; if(/klingel|gong/.test(b)) return "kl"; if(/türöffner/.test(b)) return "toe"; if(/video|kamera/.test(b)) return "cam"; if(/verstärker|multischalter/.test(b)) return "vst"; if(/\bsat\b|antenne/.test(b)) return "sat"; if(/fernseh|\btv\b/.test(b)) return "tv"; if(/rj45|datendose|netzwerkdose/.test(b)) return "rj"; if(/computer|\bpc\b/.test(b)) return "pc"; if(/rauchmelder|brandmeld/.test(b)) return "rm"; if(/alarm|\bema\b|einbruch/.test(b)) return "ema";
-  if(/knx|bus|steuer|netzteil|spannungsvers/.test(b)) return "knx"; if(/netzwerk|router|switch|\bit\b|server|telefon/.test(b)) return "it";
+  if(/knx|bus|steuer|netzteil|spannungsvers|gateway|\bdali\b/.test(b)) return "knx"; if(/netzwerk|router|switch|\bit\b|server|telefon/.test(b)) return "it";
   if(/bewegungsmeld|präsenz/.test(b)) return "bm"; if(/notleucht|sicherheitsbeleucht|notbeleucht/.test(b)) return "nl"; if(/langfeld|leuchtstoff|lichtband/.test(b)) return "lband";
   if(/licht|leucht|lampe|beleucht|spot/.test(b)) return "lampe"; if(/cee|drehstrom|kraftstrom|starkstrom/.test(b)||(p3&&/steckd|dose/.test(b))) return "sd3"; if(/steckd|sd\b|dose/.test(b)) return "sd"; return p3?"":"sd"; }
 function vpKabel(t){ const m=String(t||"").match(/^(.*?)\s*(\d+)\s*[×xX*]\s*(\d+(?:[.,]\d+)?)/); if(!m) return null; return {typ:m[1].trim()||"",n:+m[2],qs:m[3].replace(".",","),A:+m[3].replace(",",".")}; }
@@ -584,6 +584,8 @@ function vpProdukt(e){ const leer={code:"",icn:"",fityp:""}; if(!e) return leer;
   return {code,icn:eig.icn?String(eig.icn).replace(".",","):"",fityp:eig.fityp||""}; }
 function vpModell(gid,vId){ const L=vtL(gid,vId), g=vtGeb(gid), v=g&&g.verteiler.find(x=>x.id===vId); if(!L||!g||!v) return null;
   const E=L.eintraege||[], P=v.vplan||{}, o=ecOrt(g.ortId)||{}, G=[], geraete=[]; let cur=null, nAbg=0, phI=0;
+  /* Abgang-BMK automatisch: Nummern überspringen, die schon von Hand/aus dem Import vergeben sind */
+  const abgBelegt=new Set(g.stromkreise.filter(s=>s.vId===vId&&s.vp&&s.vp.abg).map(s=>String(s.vp.abg))), abgNeu=()=>{ let a; do a="-A"+(++nAbg); while(abgBelegt.has(a)); return a; };
   const neueGruppe=rcd=>{ cur={id:rcd?rcd.id:"ohne"+G.length,rcd,kreise:[],zwei:false}; G.push(cur); return cur; };
   E.forEach(e=>{
     if(e.art==="gr"){ cur=null; return; }
@@ -599,7 +601,7 @@ function vpModell(gid,vId){ const L=vtL(gid,vId), g=vtGeb(gid), v=g&&g.verteiler
       const zus=(Array.isArray(vp.zus)?vp.zus:[]).filter(z=>z&&z.f), pd=vpProdukt(e), TE=typeof legTeile==="function"?legTeile(e,vp.sym||vpSymAuto(e.bez,p3)):{was:e.bez||"",wo:"",sicher:true};
       const k={id:e.id,kz,bez:e.bez||"",schutz:e.schutz||"",c:ls?ls.c:"",In:ls?ls.In:0,p3,pole,rcbo,zus,zusHk:vp.zusHk==="1",code:pd.code,icn:pd.icn,fityp:pd.fityp||(String(e.schutz).match(/Typ\s*([A-Z][\w-]*)/i)||[])[1]||"",idn:rcbo?(String(e.schutz).match(/(\d+)\s*mA/i)||[])[1]:"",
         ph:p3?"":(vp.ph||phAuto),phAuto,kabRoh:s.leitung||"",typ:kab?kab.typ:"",qsTxt:kab?`${kab.n}×${kab.qs}`:"",A:kab?kab.A:0,m:s.laenge!=null?+s.laenge:null,
-        wAuto:vpWAuto(kz,nAbg+1),w:vp.w||vpWAuto(kz,nAbg+1),abg:vp.abg||"-A"+(++nAbg),sym:vp.sym||vpSymAuto(e.bez,p3),symAuto:vpSymAuto(e.bez,p3),
+        wAuto:vpWAuto(kz,nAbg+1),w:vp.w||vpWAuto(kz,nAbg+1),abg:vp.abg||abgNeu(),sym:vp.sym||vpSymAuto(e.bez,p3),symAuto:vpSymAuto(e.bez,p3),
         /* Zeile 1 = Was, Zeile 2 = Wo (eigene Angabe vp.t2 geht vor, sonst der Ort aus der Bezeichnung, sonst die Räume aus dem Gebäude) */
         t1:TE.was||e.bez||"Stromkreis",t2:vp.t2!=null&&vp.t2!==""?vp.t2:(TE.was&&TE.wo?TE.wo:TE.was?raeume.join(", "):""),t2Auto:TE.was&&TE.wo?TE.wo:raeume.join(", "),was:TE.was,wo:TE.wo,teilSicher:TE.sicher,vp,funk,ans:vp.ans||"",gerat:e.katalog?[e.katalog.manufacturer,e.katalog.model].filter(Boolean).join(" "):"",reserve:vp.ans==="direkt"?0:Math.max(0,adern-funk.length-zus.length),rcdKz:cur.rcd?cur.rcd.kz:"",gruppe:cur.id};
       k.du=VPG.dU(k); cur.kreise.push(k); return; }
