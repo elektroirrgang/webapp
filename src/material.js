@@ -291,9 +291,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 },true);
 /* Produktdatenbank · wo verbaut (1.64.0): Material in Übergaben der Baustellen */
 if(typeof PD_FUND!=="undefined") PD_FUND.push(p=>{ if(!(p.ber||[]).includes("material")) return null; const m=matAusProdukt(p), K=new Set([m.name,m.listeName,p.name].filter(Boolean).map(matNorm));
-  const B=new Map(); live("eintraege").forEach(e=>{ const q=(e.mat||[]).filter(x=>K.has(matNorm(x.t))).reduce((s,x)=>s+(+x.q||1),0); if(!q) return; const id=e.baustelleId||""; const b=B.get(id)||{q:0,n:0,u:""}; b.q+=q; b.n++; b.u=b.u||((e.mat||[]).find(x=>K.has(matNorm(x.t)))||{}).u||""; B.set(id,b); });
+  const B=new Map(), zeit=[]; live("eintraege").forEach(e=>{ const q=(e.mat||[]).filter(x=>K.has(matNorm(x.t))).reduce((s,x)=>s+(+x.q||1),0); if(!q) return; zeit.push([Date.parse(e.datum)||e.created||e.updated||0,q]); const id=e.baustelleId||""; const b=B.get(id)||{q:0,n:0,u:""}; b.q+=q; b.n++; b.u=b.u||((e.mat||[]).find(x=>K.has(matNorm(x.t)))||{}).u||""; B.set(id,b); });
   const zeilen=[...B].map(([id,b])=>{ const bs=DB.baustellen.get(id); return pdFundZeile("baustelle",bs?bs.name:"Ohne Baustelle",`${matFmt(b.q)} ${b.u||m.einheit||"Stück"} in ${b.n} Übergabe${b.n===1?"":"n"}`,"nav",bs?`data-v="baustelle" data-id="${esc(id)}"`:`data-v="start"`); });
-  return {titel:"Baustellen",ic:"baustelle",n:B.size,zeilen}; });
+  return {titel:"Baustellen",ic:"baustelle",n:B.size,zeilen,zeit}; });
 /* Produktkatalog · „Bei uns oft verbaut“ (1.69.0): Material aus den Übergaben */
 if(typeof PD_ZAEHL!=="undefined") PD_ZAEHL.push(()=>{ const Z=new Map(), N=new Map(), K=new Map(); matAlle().forEach(m=>{ if(!m.produktId) return; const n=matNorm(m.name), k=matKey(m.name); if(!N.has(n)) N.set(n,m.produktId); if(!K.has(k)) K.set(k,m.produktId); });
   live("eintraege").forEach(e=>(e.mat||[]).forEach(x=>{ if(!x.t) return; const id=N.get(matNorm(x.t))||K.get(matKey(x.t)); if(id) Z.set(id,(Z.get(id)||0)+1); })); return Z; });
