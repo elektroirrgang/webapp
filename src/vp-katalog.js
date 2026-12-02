@@ -10,7 +10,7 @@ const VPK_HERST=["Hager","Schneider Electric","ABB","Siemens","Eaton","WAGO","MD
 const VPK_UML=[["Schuetze","Schütze"],["Ueberspannungsschutz","Überspannungsschutz"],["Geraete","Geräte"],["Gebaeudeautomation","Gebäudeautomation"],["Binaereingaenge","Binäreingänge"],["Stromstossrelais","Stromstoßrelais"],["Zaehler","Zähler"],["Zubehoer","Zubehör"],["Distanzstuecke","Distanzstücke"],["Schalter und Trenner","Schalter und Trenner"]];
 const vpkKat=a=>VPK_UML.reduce((s,[x,y])=>s.split(x).join(y),String(a.category||""));
 /* Ziel bestimmen: gewählter Abgang → LS/FI-LS; ausdrücklich RCD; sonst neues Gerät */
-function vpkZielText(){ const Z=VPK.ziel, M=VP.M; if(!Z||!M) return "Neues Gerät in der Betriebsmittelliste";
+function vpkZielText(){ const Z=VPK.ziel, M=VP.M; if(!Z||!M) return "Neues Gerät in der Betriebsmittelliste"; if(Z.ids&&Z.ids.length>1) return `${Z.ids.length} markierte Abgänge`;
   if(Z.art==="sk"){ const k=M.kreise.find(x=>x.id===Z.id); return k?`Abgang ${k.kz} ${k.bez||""}`.trim():"Abgang"; }
   if(Z.art==="rcd"){ const g=M.gruppen.find(x=>x.rcd&&x.rcd.id===Z.id); return g?`RCD ${g.rcd.kz}`:"RCD"; } return "Neues Gerät"; }
 function vpkPasst(a){ const Z=VPK.ziel, M=VP.M, p=a.params||{}; if(!Z||!M) return 0; let s=0;
@@ -57,15 +57,21 @@ function vpkAuf(ziel){ const neu=ziel||(VP.sel?{art:"sk",id:VP.sel}:null), alt=V
 async function vpkSetze(id,ziel,pid){ if(VPK.busy||!vpDarf()) return; const a=GK_MAP.get(id), L=vtL(nav.g,nav.id); if(!a||!L) return; VPK.busy=true;
   const pp=pid&&typeof pdVon==="function"?pdVon(pid):typeof pdZuGk==="function"?pdZuGk(a):null;
   try{ const data=await gkData(a), payload=gkPayload(a,data), tech=gkTechnik(a), E=L.eintraege=L.eintraege||[], te=payload.widthMm/((+L.teMm===17.5||+L.teMm===18)?+L.teMm:18);
-    if(ziel&&ziel.id){ const e=E.find(x=>x.id===ziel.id); if(!e) throw Error("Eintrag ist nicht mehr vorhanden.");
-      if(e.art!==tech.art) throw Error(e.art==="rcd"?"Für einen RCD bitte einen Fehlerstromschutzschalter wählen.":e.art==="sk"?"Für einen Abgang bitte einen LS oder FI/LS wählen.":"Bitte ein Gerät derselben Art wählen.");
-      Object.assign(e,{katalog:payload,te}); if(pp) e.prod=pp.id; else delete e.prod; if(tech.art!=="ge"){ e.schutz=tech.schutz||e.schutz; e.pole=tech.pole; } delete e.mat; delete e.klemmenProjekt; vtSchreiben(L); toast(`${a.manufacturer} ${a.model} bei ${e.kz||"Eintrag"} eingesetzt`); }
+    if(ziel&&ziel.id){ const ids=ziel.ids&&ziel.ids.length>1?ziel.ids:[ziel.id]; let n=0;
+      ids.forEach(zid=>{ const e=E.find(x=>x.id===zid); if(!e) return;
+        if(e.art!==tech.art){ if(ids.length===1) throw Error(e.art==="rcd"?"Für einen RCD bitte einen Fehlerstromschutzschalter wählen.":e.art==="sk"?"Für einen Abgang bitte einen LS oder FI/LS wählen.":"Bitte ein Gerät derselben Art wählen."); return; }
+        Object.assign(e,{katalog:payload,te}); if(pp) e.prod=pp.id; else delete e.prod; if(tech.art!=="ge"){ e.schutz=tech.schutz||e.schutz; e.pole=tech.pole; } delete e.mat; delete e.klemmenProjekt; n++; });
+      if(!n) throw Error("Für einen Abgang bitte einen LS oder FI/LS wählen."); vtSchreiben(L); toast(ids.length>1?`${a.manufacturer} ${a.model} bei ${n} Abgängen eingesetzt`:`${a.manufacturer} ${a.model} bei ${(E.find(x=>x.id===ids[0])||{}).kz||"Eintrag"} eingesetzt`); }
     else { const n={id:uid(),art:tech.art==="ge"?"ge":tech.art,kz:"",bez:[a.manufacturer,a.model].join(" "),schutz:tech.schutz||"",pole:tech.pole||1,te,katalog:payload,...(pp?{prod:pp.id}:{})};
       if(n.art==="sk") n.bez=""; E.push(n); vtSchreiben(L); toast(`${a.manufacturer} ${a.model} als neues Gerät aufgenommen`); }
   }catch(err){ toast(err.message||"Gerät konnte nicht eingesetzt werden"); }
   VPK.busy=false; render(); }
 document.addEventListener("click",e=>{ if(nav.v!=="vplan") return; const b=e.target.closest&&e.target.closest('[data-act^="vpk"]'); if(!b) return; const a=b.dataset.act; if(!/^vpk[A-Z]/.test(a)) return; e.preventDefault(); e.stopPropagation();
-  if(a==="vpkAuf") return vpkAuf(b.dataset.id?{art:b.dataset.art||"sk",id:b.dataset.id}:null);
+  if(a==="vpkAuf"){ const id=b.dataset.id; let ids=null;
+    /* Max 02.12.2026: Gerät wählen gilt für alle markierten Zeilen bzw. markierten Gerät-Zellen */
+    if(id&&(b.dataset.art||"sk")==="sk"&&typeof VPT!=="undefined"){ if(VPT.zeilen&&VPT.zeilen.size>1&&VPT.zeilen.has(id)) ids=[...VPT.zeilen]; else if(VPT.cells&&VPT.cells.size>1&&VPT.cells.has(`${id}|gerat`)) ids=[...VPT.cells].filter(k=>k.endsWith("|gerat")).map(k=>k.split("|")[0]); }
+    if(!ids&&id&&VP.msel&&VP.msel.size>1&&VP.msel.has(id)) ids=[...VP.msel];
+    return vpkAuf(id?{art:b.dataset.art||"sk",id,...(ids?{ids}:{})}:null); }
   if(a==="vpkZu"){ VPK.auf=false; render(); return; }
   if(a==="vpkZielWeg"){ VPK.ziel=null; render(); return; }
   if(a==="vpkHerst"){ VPK.herst=b.dataset.v; VPK.limit=60; render(); return; }
