@@ -189,16 +189,23 @@ const VPG=(()=>{
   /* ---- Hauptstromlaufplan ---- */
   /* 02.12.2026 (Max, Vorbild hagerCAD): Sammelschienen oben eng zusammen (2,5 mm), RCD-Schiene direkt darunter, LS gleich darunter –
      der Rest des Blattes gehört den Abgängen. YLS = Oberkante LS, YK2 = Oberkante Schütz-/Aktorkontakt */
-  const YB={L1:24,L2:26.5,L3:29,N:31.5}, YS={L1:62,L2:64.5,L3:67,N:69.5}, YLS=78, YK2=108, YPE=160, YKL=168, YT=176;   /* 02.12.2026: Tabelle höher gerückt – Bezeichnung bekommt 31 mm statt 15,5 mm (wie hagerCAD) */
-  const TROWS=[["Kabel BMK",5],["Kabel Typ",5],["Querschnitt",5],["Delta U %",5],["Kabel Länge",5],["Abgang BMK",5],["Strom Ib",5],["Betriebsmittel",8],["Bezeichnung Abgänge",250-176-43]];
+  const YB={L1:24,L2:26.5,L3:29,N:31.5}, YS={L1:62,L2:64.5,L3:67,N:69.5}, YLS=78, YK2=108; let YPE=160, YKL=168, YT=176;   /* 02.12.2026: Tabelle höher gerückt – Bezeichnung bekommt 31 mm statt 15,5 mm (wie hagerCAD) */
+  /* Max 02.12.2026: Zeilen ohne Werte im ganzen Verteiler (Delta U / Kabel Länge ohne Längen, Strom Ib) fallen weg. Die Bezeichnung bleibt
+     unten gleich groß, die Tabelle wird oben kürzer und PE-Schiene + Klemmen rücken um den gewonnenen Platz nach unten (mehr Luft im Stromlauf).
+     Ohne eigene Unterkante: die Bezeichnung läuft bis ans Schriftfeld, keine Doppellinie mehr. */
+  const ZALLE=[["w","Kabel BMK",5],["typ","Kabel Typ",5],["qs","Querschnitt",5],["du","Delta U %",5],["len","Kabel Länge",5],["nr","Abgang BMK",5],["ib","Strom Ib",5],["sym","Betriebsmittel",8]];
+  let ZEILEN=ZALLE, ZY={};
+  function tabSetzen(mitLen,mitIb){ ZEILEN=ZALLE.filter(([k])=>!((k==="du"||k==="len")&&!mitLen)&&!(k==="ib"&&!mitIb)); let y=0; ZY={}; ZEILEN.forEach(([k,,h])=>{ ZY[k]=y; y+=h; }); ZY.bez=y; const off=43-y; YT=176+off; YPE=160+off; YKL=168+off; }
+  tabSetzen(true,true);
+  const zZ=(z,k,h)=>ZY[k]==null?"":z(k==="len"?"laenge":k==="nr"?"abg":k==="typ"?"kab":k,YT+ZY[k],h);
   function tabelle(){ let s=L(25,YT,405,YT), y=YT;
-    TROWS.forEach(([t,h],i)=>{ if(i===8) s+=T(26.5,y+5,"Bezeichnung",{s:3,f:GR})+T(26.5,y+9,"Abgänge",{s:3,f:GR}); else s+=T(26.5,y+h/2+1.1,t,{s:3,f:K}); y+=h; s+=L(25,y,405,y,i===8?.35:.15,i===8?K:"#9AA5B1"); });
-    return s+L(48,YT,48,250,.25); }
-  function tabWert(xm,v){ let s="", y=YT; [v.w,v.typ,v.qs,v.du,v.len,v.nr,""].forEach(t=>{ if(t) s+=T(xm,y+4,t,{s:3.2,a:"middle",w:400}); y+=5; });
-    if(v.sym) s+=verbraucher(xm,y+.2,v.sym); y+=8;
+    ZEILEN.forEach(([,t,h])=>{ s+=T(26.5,y+h/2+1.1,t,{s:3,f:K}); y+=h; s+=L(25,y,405,y,.15,"#9AA5B1"); });
+    s+=T(26.5,y+5,"Bezeichnung",{s:3,f:GR})+T(26.5,y+9,"Abgänge",{s:3,f:GR});
+    return s+L(48,YT,48,252,.25); }
+  function tabWert(xm,v){ let s="", y=YT; ZEILEN.forEach(([k,,h])=>{ if(k==="sym"){ if(v.sym) s+=verbraucher(xm,y+.2,v.sym); } else if(v[k]) s+=T(xm,y+4,v[k],{s:3.2,a:"middle",w:400}); y+=h; });
     /* Bezeichnung (Bug 02.12.2026: „Küche rechts“ ragte ins Betriebsmittel-Feld): Platz von unten bis zur Feldkante sind 15,5 mm.
        Breite wird je Zeichen geschätzt (fett 0,6 × Schriftgröße); zu lang → an einem Leerzeichen auf zwei Zeilen, dann kleiner, zuletzt gekürzt */
-    const H=250-YT-43-2.5, br=(t,g,f)=>[...String(t)].reduce((w,ch)=>w+(/[iIl.,:;|!' ]/.test(ch)?.3:/[mwMWÄÖÜ]/.test(ch)?.85:.58)*(f?1.04:1),0)*g;
+    const H=250-YT-ZY.bez-2.5, br=(t,g,f)=>[...String(t)].reduce((w,ch)=>w+(/[iIl.,:;|!' ]/.test(ch)?.3:/[mwMWÄÖÜ]/.test(ch)?.85:.58)*(f?1.04:1),0)*g;
     /* 02.12.2026 (Max: „Steckdosen al…“ winzig): Was und Wo dürfen je auf mehrere Zeilen umbrechen – nebeneinander ist Platz.
        Erst bei mehr als vier Zeilen wird die Schrift kleiner, gekürzt wird nur noch im Notfall. Steht Wo gleich Was, entfällt Wo. */
     let a=String(v.t1||"").trim(), c=String(v.t2||"").trim(); if(c&&c.toLowerCase()===a.toLowerCase()) c="";
@@ -262,7 +269,7 @@ const VPG=(()=>{
         s+=`<path d="M${x-.55} ${f2(YA-2.6)} L${x+.55} ${f2(YA-2.6)} L${x} ${YA} Z" fill="${K}" stroke="${K}" stroke-width=".2" stroke-linejoin="round"/>`
           +T(x-.6,YA-3.4,[nr||"",p].filter(Boolean).join(" "),{s:2.2,r:-90})+(pos?T(x-.6,YA+11,pos,{s:2.2,r:-90}):""); });
       s+=tabWert(xc+2.5,{t1:k.t1,t2:k.t2||S.name||""});   /* wie Merten: in der Tabelle nur die Bezeichnung */
-      s+=hl; if(o.hits){ const xm=xc+2.5; s+=`<rect data-vpk="${X(k.id)}" x="${bX}" y="${bY}" width="${bW}" height="${bH}" fill="#000" fill-opacity="0" style="cursor:pointer"/>`+`<rect data-vpk="${X(k.id)}" data-vpz="bez" x="${xc-6}" y="${YT+43}" width="${xm+1.1-(xc-6)}" height="17" fill="#000" fill-opacity="0" style="cursor:text"/>`; } return s; }
+      s+=hl; if(o.hits){ const xm=xc+2.5; s+=`<rect data-vpk="${X(k.id)}" x="${bX}" y="${bY}" width="${bW}" height="${bH}" fill="#000" fill-opacity="0" style="cursor:pointer"/>`+`<rect data-vpk="${X(k.id)}" data-vpz="bez" x="${xc-6}" y="${YT+ZY.bez}" width="${xm+1.1-(xc-6)}" height="17" fill="#000" fill-opacity="0" style="cursor:text"/>`; } return s; }
     const xn=xc+n*5, xp=xn+5, tapN=tap.N;
     const hatN=k.funk.includes("N"), hatPE=k.funk.includes("PE"), dL=k.ans==="direkt"||k.ans==="l", dN=k.ans==="direkt"||k.ans==="npe", dPE=dN||k.ans==="pe";
     const nVoll=F?PC.N:K;   /* N-Abgriff wie hagerCAD: vom Abgriff bis unter das Gerät durchgezogen, erst danach Strich-Strich */
@@ -290,7 +297,7 @@ const VPG=(()=>{
     s+=hl; if(o.hits){ s+=`<rect data-vpk="${X(k.id)}" x="${bX}" y="${bY}" width="${bW}" height="${bH}" fill="#000" fill-opacity="0" style="cursor:pointer"/>`;
       /* Zellen der Abgangstabelle: Doppelklick ändert den Wert direkt im Plan */
       const xm=xc+(n+1)*2.5, x0=xc-6, wz=wEnde-xc+12, z=(f,y,h,x=x0,w=wz)=>`<rect data-vpk="${X(k.id)}" data-vpz="${f}" x="${x}" y="${y}" width="${w}" height="${h}" fill="#000" fill-opacity="0" style="cursor:text"/>`;
-      s+=z("w",YT,5)+z("kab",YT+5,10)+z("laenge",YT+20,5)+z("abg",YT+25,5)+z("sym",YT+35,8)+z("bez",YT+43,250-YT-43,x0,xm+1.1-x0)+z("t2",YT+43,250-YT-43,xm+1.1,x0+wz-(xm+1.1)); }
+      s+=z("w",YT,5)+zZ(z,"typ",10)+zZ(z,"len",5)+zZ(z,"nr",5)+zZ(z,"sym",8)+z("bez",YT+ZY.bez,250-YT-ZY.bez,x0,xm+1.1-x0)+z("t2",YT+ZY.bez,250-YT-ZY.bez,xm+1.1,x0+wz-(xm+1.1)); }
     return s; }
   /* Breite je Abgang (Max 02.12.2026: „luftiger, intelligent entscheiden“): einfacher LS 40 mm wie hagerCAD-Rescue (Abstand F1.2→F1.3),
      3-polig 52 mm; Abgänge mit Zusatzadern (DALI über Hilfskontakte) 80 mm wie im Merten-Plan (F76→F77) – die herausgeführten Adern brauchen Luft.
@@ -351,8 +358,8 @@ const VPG=(()=>{
       s+=tabWert(x,{w:k.w,typ:k.typ,qs:k.qsTxt,len:k.m!=null?`${String(k.m).replace(".",",")} m`:"",du:k.du,nr:k.abg,sym:k.sym,t1:k.t1,t2:k.t2}); }
     s+=hl; if(o.hits){ s+=`<rect data-vpk="${X(k.id)}" x="${bX}" y="${bY}" width="${bW}" height="${bH}" fill="#000" fill-opacity="0" style="cursor:pointer"/>`;
       const x0=xc-9, wz=18, z=(f,y,h,xx=x0,w=wz)=>`<rect data-vpk="${X(k.id)}" data-vpz="${f}" x="${xx}" y="${y}" width="${w}" height="${h}" fill="#000" fill-opacity="0" style="cursor:text"/>`;
-      if(!k.intern) s+=z("w",YT,5)+z("kab",YT+5,10)+z("laenge",YT+20,5)+z("abg",YT+25,5)+z("sym",YT+35,8);
-      s+=z("bez",YT+43,250-YT-43,x0,10.1)+z("t2",YT+43,250-YT-43,x+1.1,x0+wz-(x+1.1)); }
+      if(!k.intern) s+=z("w",YT,5)+zZ(z,"typ",10)+zZ(z,"len",5)+zZ(z,"nr",5)+zZ(z,"sym",8);
+      s+=z("bez",YT+ZY.bez,250-YT-ZY.bez,x0,10.1)+z("t2",YT+ZY.bez,250-YT-ZY.bez,x+1.1,x0+wz-(x+1.1)); }
     return s; }
   function hslpBlattEin(nr,key,b,o,links,rechts){ let s=schienenEin(34,392,{links,rechts,idL:`cu:${nr}:`,idR:`cu:${nr+1}:`,einsp:!links&&D.einsp?`Einspeisung: ${D.einsp}`:""})+tabelle(), unter=[];
     s+=T(392,YB.L1+5.5,"Einpolige Darstellung – Schrägstriche = Zahl der Leiter",{s:1.5,a:"end",f:GR});
@@ -678,7 +685,7 @@ const VPG=(()=>{
 
   /* ---- Plansatz (zwei Durchgänge: der erste legt die Querverweise fest, der zweite zeichnet mit ihnen) ---- */
   const VP_ZPS=24;   /* Zeilen je Listenblatt */
-  function satz(M,o={}){ EIN=M.D.art==="ein"; const MAN=M.D.art==="man"; F=!!o.farbe; PC=F?{L1:"#804000",L2:"#000000",L3:"#646464",N:"#00AAE1"}:{L1:K,L2:K,L3:K,N:K};   /* Farben exakt aus dem Merten-Plan (hagerCAD, Irrgang 27.11.2026) */ D=M.D; POS={};
+  function satz(M,o={}){ EIN=M.D.art==="ein"; const MAN=M.D.art==="man"; F=!!o.farbe; PC=F?{L1:"#804000",L2:"#000000",L3:"#646464",N:"#00AAE1"}:{L1:K,L2:K,L3:K,N:K};   /* Farben exakt aus dem Merten-Plan (hagerCAD, Irrgang 27.11.2026) */ D=M.D; POS={}; tabSetzen((M.gruppen||[]).some(g=>(g.kreise||[]).some(k=>k.m!=null))||!!(M.esp&&M.esp.m),false);
     verdrahtung(M);
     M.gruppen.forEach(g=>g._teile=[]); let cuN=1; M.gruppen.forEach(g=>{ g.cu=g.rcd?`-CU${++cuN}`:""; }); o={...o,M};
     const HB=MAN?[]:packen(M.gruppen,espQ(M)?157:84); HB.forEach(b=>b.teile.forEach(t=>t.g._teile.push(t)));
