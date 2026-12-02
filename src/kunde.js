@@ -18,7 +18,7 @@ function infoKarte(r,kind){
   return `<div class="infok2">${aktionen.length?`<div class="qa-row">${aktionen.join("")}</div>`:""}${zeilen?`<div class="dz-list">${zeilen}</div>`:""}</div>`;
 }
 /* Kunden und Standorte pflegen: Chef/Admin und Büro */
-const kdDarf=r=>!!(ME.admin||ME.buero||(r&&canEdit(r)));
+const kdDarf=r=>!!(ME.admin||ME.buero||canEdit(r||{}));
 
 /* ===== Ansprechpartner: mehrere Personen je Kunde/Standort, jeweils mit Rolle =====
    r.kontakte=[{id,rolle,name,tel,mail,notiz}]. Das alte Feld „ansprech“ bleibt als erster Name gefüllt, damit EVSE & Co. es weiter anzeigen. */

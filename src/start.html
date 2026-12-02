@@ -1256,13 +1256,23 @@ function idbReq(rq){ return new Promise((res,rej)=>{ rq.onsuccess=()=>res(rq.res
 function storageWarn(){ if(!warned){ warned=true; toast("Speichern auf dem Gerät fehlgeschlagen – bitte „Alle sichern“"); } }
 const live=k=>[...DB[k].values()].filter(r=>!r.deleted&&(typeof nurDemoFilter!=="function"||nurDemoFilter(k,r)));
 const who=()=>({name:ME.name||META.profil.name||"",mail:ME.mail||""});
-function stamp(rec,isNew){ const t=Date.now(), w=who(); if(isNew||!rec.created){ rec.created=t; rec.createdBy=w; } rec.updated=t; rec.updatedBy=w; if(!rec.demo) rec._dirty=true; }
+function stamp(rec,isNew){ const t=Date.now(), w=who(); if(isNew||!rec.created){ rec.created=t; rec.createdBy=w; } rec.updated=t; rec.updatedBy=w; verlaufNotieren(rec,w,t); if(!rec.demo) rec._dirty=true; }
+/* Bearbeitungsprotokoll: je Person ein Eintrag pro Sitzung (neuer Eintrag nach 30 Min. Pause oder wenn jemand anderes dazwischen war) */
+function verlaufNotieren(rec,w,t){ if(!rec||rec.demo||!w||!w.mail) return; const V=Array.isArray(rec.verlauf)?rec.verlauf:[], l=V[V.length-1];
+  if(l&&l.mail&&l.mail.toLowerCase()===w.mail.toLowerCase()&&t-(l.bis||l.t)<18e5) l.bis=t; else V.push({name:w.name||"",mail:w.mail,t});
+  rec.verlauf=V.slice(-50); }
+/* „Bearbeitet von …“ – alle außer dem Ersteller, jüngste zuerst */
+function bearbeiterText(rec){ const V=(rec&&Array.isArray(rec.verlauf)?rec.verlauf:[]).slice().reverse(), c=rec&&rec.createdBy&&rec.createdBy.mail&&rec.createdBy.mail.toLowerCase(), S=new Set(), N=[];
+  V.forEach(x=>{ const m=String(x.mail||"").toLowerCase(); if(!m||m===c||S.has(m)) return; S.add(m); N.push(x.name||x.mail); }); return N.join(", "); }
 function saveRec(kind,rec,isNew){ stamp(rec,isNew); dbPut(kind,rec); syncSoon(); return rec; }
 function toast(t,action,fn){ const el=$("#toast"); el.innerHTML=`<span>${esc(t)}</span>${action?`<button type="button">${esc(action)}</button>`:""}`; el.hidden=false;
   if(action) el.querySelector("button").onclick=()=>{ el.hidden=true; fn(); };
   clearTimeout(toast._t); toast._t=setTimeout(()=>el.hidden=true,action?6000:2800); }
 const sameUser=(a,b)=>!!(a&&b&&a.mail&&b.mail&&a.mail.toLowerCase()===b.mail.toLowerCase());
-function canEdit(rec){ if(!rec) return false; if(!SYNC_ON||rec.demo) return true; if(!ME.signedIn) return false;
+/* Rechte (02.12.2026, Max): bearbeiten dürfen alle Angemeldeten – protokolliert wird, wer angelegt und wer bearbeitet hat (verlauf).
+   Ganze Einträge löschen bleibt beim Ersteller und beim Admin. */
+function canEdit(rec){ if(!rec) return false; if(!SYNC_ON||rec.demo) return true; return !!ME.signedIn; }
+function darfLoeschen(rec){ if(!rec) return false; if(!SYNC_ON||rec.demo) return true; if(!ME.signedIn) return false;
   return ME.admin||!rec.createdBy||!rec.createdBy.mail||sameUser(rec.createdBy,ME); }
 function adrText(r){ if(!r) return ""; const z=[r.strasse,[r.plz,r.ort].filter(Boolean).join(" ")].filter(Boolean).join(", "); return z||r.adresse||""; }
 function adrSplit(r){ if(r.strasse||r.plz||r.ort||!r.adresse) return; const m=r.adresse.match(/^(.*?),\s*(\d{5})\s+(.+)$/); if(m){ r.strasse=m[1]; r.plz=m[2]; r.ort=m[3]; } else r.strasse=r.adresse; }
@@ -1913,8 +1923,8 @@ function render(){ profilAnwenden(); setTimeout(()=>{ if(typeof kalPaneKlasse===
   else if(nav.v==="hb"){ if(nav.id){ const a=hbArt(nav.id); title=a?a.titel:"Handbuch"; sub="Betriebshandbuch"; body=hbArtikel(nav.id); } else { title="Betriebshandbuch"; body=hbUebersicht(); fab=hbDarf()&&hbGrossGenug()?["hbNeu","Artikel","add"]:null; } }
   else if(nav.v==="uebersicht"){ title="Statistik"; body=uebersichtView()+(SYNC_ON?"":`<p class="hint">Daten auf diesem Gerät – mit der Microsoft-Anbindung kommen die Daten aller Mitarbeiter dazu.</p>`); }
   else if(nav.v==="kalender"){ title=kalTitel(); body=kalenderView(); fab=["kalNeu","Termin","add"]; }
-  else if(nav.v==="geraete"){ title="Messgeräte"; gerVorlagen(); body=geraeteView(); fab=ME.admin?["gerNeu","Messgerät","add"]:null; }
-  else if(nav.v==="kunden"){ title="Kunden"; body=kundenView(); fab=ME.admin?["newKunde","Kunde","add"]:null; }
+  else if(nav.v==="geraete"){ title="Messgeräte"; gerVorlagen(); body=geraeteView(); fab=canEdit({})?["gerNeu","Messgerät","add"]:null; }
+  else if(nav.v==="kunden"){ title="Kunden"; body=kundenView(); fab=canEdit({})?["newKunde","Kunde","add"]:null; }
   else if(nav.v==="bibliothek"){ title="Bibliothek"; body=bibliothekView(); }
   else if(nav.v==="produkte"){ title=nav.g&&nav.g!=="*"?nav.g:nav.ber?PD_SORTIMENT[nav.ber]:"Produkte"; body=produkteView(); fab=pdFab(); }
   else if(nav.v==="produkt"){ const p=pdVon(nav.id); if(!p&&!PD_VOLL){ pdLaden(); title="Produkt"; body=`<p class="meta" style="text-align:center;margin-top:32px">Die Produktdatenbank wird geladen …</p>`; } else if(!p){ nav={v:"produkte"}; return render(); } else { title=p.name; sub=[p.h,p.nr].filter(Boolean).join(" · "); body=produktView(p); } }
@@ -2138,7 +2148,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(a==="pinFarbe"){ PIN_E.farbe=b.dataset.v; b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); return; }
   if(a==="pinOk"){ const F=formVals(), t=String(F.pinT||"").trim(); if(!t){ toast("Bitte einen Text eintragen"); document.getElementById("f_pinT")?.focus(); return; }
     const alt=PIN_E.id&&DB.einstellungen.get(PIN_E.id), r=alt||{id:"pin-"+uid(),typ:"pin"}; Object.assign(r,{t:t.slice(0,400),farbe:PIN_E.farbe,bis:F.pinBis||"",deleted:false}); saveRec("einstellungen",r,!alt); closeOverlays(); render(); toast(alt?"Notiz gespeichert":"Notiz angeheftet – für alle sichtbar"); return; }
-  if(a==="pinWeg"){ const r=PIN_E.id&&DB.einstellungen.get(PIN_E.id); if(r&&canEdit(r)){ r.deleted=true; saveRec("einstellungen",r,false); } closeOverlays(); render(); toast("Notiz abgenommen"); return; } },true);
+  if(a==="pinWeg"){ const r=PIN_E.id&&DB.einstellungen.get(PIN_E.id); if(r&&darfLoeschen(r)){ r.deleted=true; saveRec("einstellungen",r,false); } closeOverlays(); render(); toast("Notiz abgenommen"); return; } },true);
 
 /* ===== Status und Abwesenheit (05.11.2026) =====
    Abwesenheit: je Eintrag ein Datensatz (einstellungen, typ "abw"): wer, Art, von, bis. „Krank“ wird NICHT gespeichert –
@@ -2426,8 +2436,8 @@ function bezugListen(kind,id,opt){
   return `${bauPlus?bauKopf+(bs.length?listOf(bs.map(bZ)):`<p class="meta">Noch keine Baustelle.</p>`):bs.length?`<div class="sec-lbl">Baustellen</div>${listOf(bs.map(bZ))}`:""}${ps.length?`<div class="sec-lbl">Prüfungen</div>${listOf(ps.slice(0,10).map(pZ))}`:""}`;
 }
 function kundeView(k){
-  return kdSeite(k,"kunden",(kdArt(k)!=="privat"||anMaschinen("k:"+k.id).length?anKarteKunde(k):"")+bezugListen("kunden",k.id,{bauPlus:ME.admin})+vtUebersicht("kunden",k)); }
-function standortView(s){ return kdSeite(s,"standorte",anKarte(s.id)+bezugListen("standorte",s.id,{bauPlus:ME.admin})+vtUebersicht("standorte",s)); }
+  return kdSeite(k,"kunden",(kdArt(k)!=="privat"||anMaschinen("k:"+k.id).length?anKarteKunde(k):"")+bezugListen("kunden",k.id,{bauPlus:canEdit(k)})+vtUebersicht("kunden",k)); }
+function standortView(s){ return kdSeite(s,"standorte",anKarte(s.id)+bezugListen("standorte",s.id,{bauPlus:canEdit(s)})+vtUebersicht("standorte",s)); }
 IC.ecMess=IC.ecMess||"M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.27-10.44zm-9.79 6.84a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z";
 /* Verteiler beim Kunden (Daten aus der Gebäudetechnik) – Antippen öffnet die Gebäudetechnik-App */
 function vtUebersicht(kind,r){ if(!DB.gebaeude) return ""; const orte=kind==="kunden"?["k:"+r.id,...standorteVon(r.id).map(s=>s.id)]:[r.id], L=[];
@@ -2439,7 +2449,7 @@ function vtUebersicht(kind,r){ if(!DB.gebaeude) return ""; const orte=kind==="ku
 /* Baustelle direkt aus der Übersicht anlegen (nur Chef/Admin) – landet in der Baustelle-App */
 let bauForm=null;
 function bauDialog(kundeId,standortId){
-  const k=kundeOf(kundeId); if(!k||!ME.admin) return; bauForm={k:k.id};
+  const k=kundeOf(kundeId); if(!k||!canEdit(k)) return; bauForm={k:k.id};
   const ss=standorteVon(k.id), ka=adrText(k);
   dialog("Neue Baustelle",`<div class="fg1">
     ${tf("bName","Baustelle",standortId?(standortOf(standortId)||{}).name||"":"",{form:true,ph:"z. B. Elektroinstallation Neubau"})}
@@ -2449,7 +2459,7 @@ function bauDialog(kundeId,standortId){
     `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="bauSave">Anlegen</button>`,{breit:true});
 }
 function bauSpeichern(){
-  const P=bauForm, k=P&&kundeOf(P.k); if(!k||!ME.admin) return; const F=formVals(), s=F.bOrt?standortOf(F.bOrt):null;
+  const P=bauForm, k=P&&kundeOf(P.k); if(!k||!canEdit(k)) return; const F=formVals(), s=F.bOrt?standortOf(F.bOrt):null;
   const name=F.bName||(s&&s.name)||k.name;
   saveRec("baustellen",{id:uid(),kundeId:k.id,standortId:s?s.id:"",name,auftragsnr:F.bNr||"",notiz:F.bNotiz||"",status:"aktiv"},true);
   bauForm=null; closeOverlays(); render(); toast(`Baustelle „${name}“ angelegt`);
@@ -2554,7 +2564,7 @@ async function gerFotoLaden(f){
 function gerFotoNeu(){ const el=document.getElementById("gerFoto"); if(!el||!gerForm) return; const r=gerForm.id?DB.geraete.get(gerForm.id):{}; const u=document.querySelector('#dlg [data-f="bildUrl"]'); el.innerHTML=gerFotoHtml(Object.assign({},r,{bildUrl:u?u.value.trim():r.bildUrl})); }
 function gerDialog(g){
   gerForm={id:g&&g.id,bild:g&&g.bild||""}; const r=g||{art:"mess"}, T=team().filter(m=>m.mail);
-  if(!ME.admin){ const k=gerKal(r); dialog(gerName(r),`<p>${esc([GER_ART.find(x=>x[0]===r.art)?.[1],r.sn&&`Seriennr. ${r.sn}`,r.snR&&`Gegenstelle ${r.snR}`,r.fw&&`Firmware ${r.fw}`,r.kalAm&&`kalibriert am ${r.kalAm}`,k&&k.t].filter(Boolean).join(" · "))}</p>${r.notiz?`<p class="meta">${esc(r.notiz)}</p>`:""}`,`<button class="btn-text" data-act="cancel">Schließen</button>`); return; }
+  if(!canEdit(r)){ const k=gerKal(r); dialog(gerName(r),`<p>${esc([GER_ART.find(x=>x[0]===r.art)?.[1],r.sn&&`Seriennr. ${r.sn}`,r.snR&&`Gegenstelle ${r.snR}`,r.fw&&`Firmware ${r.fw}`,r.kalAm&&`kalibriert am ${r.kalAm}`,k&&k.t].filter(Boolean).join(" · "))}</p>${r.notiz?`<p class="meta">${esc(r.notiz)}</p>`:""}`,`<button class="btn-text" data-act="cancel">Schließen</button>`); return; }
   dialog(g?"Messgerät bearbeiten":"Neues Messgerät",`<div class="fg1">
     <div class="ger-bildzeile"><div class="ger-foto" id="gerFoto">${gerFotoHtml(r)}</div>${tf("bildUrl","Herstellerbild (Internetadresse, optional)",GER_BILD_ALT[r.bildUrl]||r.bildUrl,{form:true,type:"url"})}</div>
     <div class="reihe3">${sf("art","Art",r.art||"mess",GER_ART,{form:true})}${tf("hersteller","Hersteller",r.hersteller,{form:true,ph:"z. B. Wiha"})}${tf("modell","Modell",r.modell,{form:true,ph:"z. B. MFT one"})}</div>
@@ -2762,7 +2772,7 @@ document.addEventListener("click",async ev=>{
   case "setTheme": theme=b.dataset.v; applyTheme(theme); closeOverlays(); render(); return;
   case "newKunde": locDialog("kunden"); return;
   case "newStandort": if(kdDarf()) locDialog("standorte",null,nav.id); return;
-  case "bauNeu": { if(!ME.admin) return; if(b.dataset.kind==="standorte"){ const st=standortOf(b.dataset.id); if(st) bauDialog(st.kundeId,st.id); } else bauDialog(b.dataset.id); return; }
+  case "bauNeu": { if(!canEdit({})) return; if(b.dataset.kind==="standorte"){ const st=standortOf(b.dataset.id); if(st) bauDialog(st.kundeId,st.id); } else bauDialog(b.dataset.id); return; }
   case "bauSave": bauSpeichern(); return;
   case "dbAnpassen": DB_ANP=true; render(); return;
   case "dbFertig": DB_ANP=false; render(); toast(istHandy()?"Gespeichert – gilt auf all deinen Handys":"Gespeichert – gilt auf deinen iPads und PCs"); return;
@@ -2801,13 +2811,13 @@ document.addEventListener("click",async ev=>{
   case "afSt": anfStatus(DB.anforderungen.get(b.dataset.id),b.dataset.v); render(); return;
   case "afNeu": anfDialog(nav.v==="baustelle"?nav.id:""); return;
   case "afOk": anfSpeichern(); return;
-  case "gerNeu": if(ME.admin) gerDialog(null); return;
+  case "gerNeu": if(canEdit({})) gerDialog(null); return;
   case "gerFoto": { const i=document.getElementById("gerDatei"); if(i){ i.value=""; i.click(); } return; }
   case "gerFotoWeg": if(gerForm){ gerForm.bild=""; gerFotoNeu(); } return;
   case "gerEdit": gerDialog(DB.geraete.get(b.dataset.id)); return;
-  case "gerSave": { if(!ME.admin||!gerForm) return; const F=formVals(); if(!F.modell&&!F.hersteller&&!F.sn){ toast("Bitte mindestens Modell oder Seriennummer eintragen"); return; }
+  case "gerSave": { if(!canEdit({})||!gerForm) return; const F=formVals(); if(!F.modell&&!F.hersteller&&!F.sn){ toast("Bitte mindestens Modell oder Seriennummer eintragen"); return; }
     const r=gerForm.id?DB.geraete.get(gerForm.id):{id:uid()}; Object.assign(r,{art:F.art,hersteller:F.hersteller,modell:F.modell,kurz:(F.kurz||"").trim(),einsatz:F.einsatz||"",sn:F.sn,kal:F.kal,kalAm:F.kalAm||"",fw:F.fw||"",snR:F.snR||"",bei:F.bei,notiz:F.notiz,bildUrl:F.bildUrl,bild:gerForm.bild||""}); saveRec("geraete",r,!gerForm.id); gerForm=null; closeOverlays(); render(); return; }
-  case "gerAus": { const r=gerForm&&DB.geraete.get(gerForm.id); if(!r||!ME.admin) return; r.aus=!r.aus; saveRec("geraete",r); gerForm=null; closeOverlays(); render(); toast(r.aus?"Ausgemustert – in EVSE nicht mehr auswählbar":"Wieder aktiv"); return; }
+  case "gerAus": { const r=gerForm&&DB.geraete.get(gerForm.id); if(!r||!canEdit(r)) return; r.aus=!r.aus; saveRec("geraete",r); gerForm=null; closeOverlays(); render(); toast(r.aus?"Ausgemustert – in EVSE nicht mehr auswählbar":"Wieder aktiv"); return; }
   case "teamEdit": teamForm=null; go({v:"ma",id:b.dataset.mail}); return;
   case "teamStatus": if(teamForm){ if(teamForm.alt===ME.mail&&b.dataset.v==="weg"){ toast("Dich selbst kannst du nicht austragen"); return; } teamForm.status=b.dataset.v; b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); } return;
   case "teamSchule": if(teamForm){ const d=+b.dataset.v, S=teamForm.schule||(teamForm.schule=[]); const i=S.indexOf(d); if(i<0) S.push(d); else S.splice(i,1); S.sort(); b.setAttribute("aria-pressed",String(i<0)); } return;

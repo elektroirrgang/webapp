@@ -32,7 +32,7 @@ document.addEventListener("contextmenu",e=>{ if(WISCH.an&&WISCH.z) e.preventDefa
 
 /* ---- Prüfungen: links löschen, rechts archivieren / zurückholen ---- */
 WISCH_AKT.ec={
-  links(id){ const p=DB.echecks.get(id); if(!p) return; if(SYNC_ON&&!canEdit(p)&&!p.demo){ toast("Diese Prüfung darf nur der Ersteller oder ein Admin löschen"); render(); return; }
+  links(id){ const p=DB.echecks.get(id); if(!p) return; if(SYNC_ON&&!darfLoeschen(p)&&!p.demo){ toast("Diese Prüfung darf nur der Ersteller oder ein Admin löschen"); render(); return; }
     p.deleted=true; saveRec("echecks",p); render(); toast("Prüfung gelöscht","Rückgängig",()=>{ p.deleted=false; saveRec("echecks",p); render(); }); },
   rechts(id){ const p=DB.echecks.get(id); if(!p) return; const war=!!p.archiv; if(war) delete p.archiv; else p.archiv=true; saveRec("echecks",p); render();
     toast(war?"Zurückgeholt":"Archiviert – steht beim Kunden unter „Archiviert“","Rückgängig",()=>{ if(war) p.archiv=true; else delete p.archiv; saveRec("echecks",p); render(); }); } };

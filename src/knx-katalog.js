@@ -121,7 +121,7 @@ function kxkDlg(id){ const e=kxkVon(id); if(!e) return; const M=(KXK_MONT.find(x
 /* ---- Bearbeiten / Neu ---- */
 let KXK_E=null;
 const KXK_FELD=[["h","Hersteller"],["nr","Bestellnummer"],["name","Bezeichnung"],["kan","Kanäle / Eingänge","numeric"],["te","Breite in TE","decimal"],["a","Schaltstrom je Kanal"],["ma","Busstrom (mA)","decimal"],["nt","Ausgangsstrom (mA)","numeric"],["hs","Hilfsspannung"],["info","Beschreibung"],["notiz","Notiz"],["q","Quelle (Link zum Datenblatt)"]];
-function kxkBearb(id){ if(!kxkDarf()){ toast("KNX-Geräte ändern dürfen Admin und Entwickler"); return; } const e=id?kxkVon(id):null;
+function kxkBearb(id){ if(!kxkDarf()){ toast("Zum Ändern bitte anmelden"); return; } const e=id?kxkVon(id):null;
   KXK_E=e?{id:e.id,stamm:!!e.stamm,h:e.h||"",nr:e.nr||"",name:e.name||"",art:e.art||"reg",mont:e.mont||"",kat:e.kat||"Sonstiges",kan:e.kan?String(e.kan):"",te:e.te?String(e.te).replace(".",","):"",a:e.a||"",
       ma:e.bus&&e.bus.ma!=null&&e.bus.ma!==""?String(e.bus.ma).replace(".",","):"",maAus:e.bus&&e.bus.w!=null&&!(e.bus.ma!=null&&e.bus.ma!=="")?kxkMa(e):null,nt:e.nt?String(e.nt):"",hs:e.hs||"",sec:!!e.sec,info:e.info||"",notiz:e.notiz||"",q:e.q||"",bus:e.bus||null}
     :{id:"",stamm:false,h:KXK.h||"",nr:"",name:"",art:KXK.art,mont:KXK.art==="ext"?(KXK.mont||"UP"):"",kat:KXK.kat||"",kan:"",te:"",a:"",ma:"",nt:"",hs:"",sec:false,info:"",notiz:"",q:"",bus:null};
@@ -139,7 +139,7 @@ function kxkBearbDlg(){ const S=KXK_E, f=(k,o={})=>{ const d=KXK_FELD.find(x=>x[
     <div class="knx-felder kxk-eg">${f("info",{full:true})}${f("notiz",{full:true})}${f("q",{full:true,ph:"https://…"})}</div>
     ${S.stamm?`<p class="meta" style="margin:8px 4px 0">Änderungen an einem Stammgerät gelten für die ganze Firma. Unter „Original“ kommt der Stand aus dem Datenblatt zurück.</p>`:""}</div>`,
     `<span style="flex:1"></span><button class="btn-text" data-act="kxkEAbbr">Abbrechen</button><button class="btn-text" data-act="kxkEOk">Speichern</button>`,{breit:true}); }
-function kxkEOk(){ kxkMerk(); const S=KXK_E; if(!S) return; if(!kxkDarf()){ toast("KNX-Geräte ändern dürfen Admin und Entwickler"); return; }
+function kxkEOk(){ kxkMerk(); const S=KXK_E; if(!S) return; if(!kxkDarf()){ toast("Zum Ändern bitte anmelden"); return; }
   const h=S.h.trim(), nr=S.nr.trim(), name=S.name.trim(); if(!h||!nr){ toast("Hersteller und Bestellnummer fehlen"); return; }
   if(!S.kat){ toast("Bitte eine Geräteart wählen"); return; }
   const n=v=>{ const x=+String(v).replace(",",".").replace(/[^\d.]/g,""); return String(v).trim()!==""&&isFinite(x)?x:null; };
@@ -168,7 +168,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(a==="kxkEOk"){ kxkEOk(); return; }
   if(a==="kxkEArt"||a==="kxkEMont"||a==="kxkEKat"||a==="kxkESec"){ if(!KXK_E) return; kxkMerk(); const v=b.dataset.v;
     if(a==="kxkEArt"){ KXK_E.art=v; if(v==="ext"&&!KXK_E.mont) KXK_E.mont="UP"; } if(a==="kxkEMont") KXK_E.mont=v; if(a==="kxkEKat") KXK_E.kat=v; if(a==="kxkESec") KXK_E.sec=!!v; kxkBearbDlg(); return; }
-  if(a==="kxkAus"||a==="kxkEin"||a==="kxkWeg"||a==="kxkZurueck"){ if(!kxkDarf()){ toast("KNX-Geräte ändern dürfen Admin und Entwickler"); return; } const id=b.dataset.id, e=kxkVon(id), pid=e&&e.produktId||id;
+  if(a==="kxkAus"||a==="kxkEin"||a==="kxkWeg"||a==="kxkZurueck"){ if(!kxkDarf()){ toast("Zum Ändern bitte anmelden"); return; } const id=b.dataset.id, e=kxkVon(id), pid=e&&e.produktId||id;
     pdSpeichern(pid,r=>{ if(a==="kxkAus") r.aus=true; else if(a==="kxkEin") delete r.aus; else if(a==="kxkZurueck") delete r.dk; else r.weg=true; });
     toast(a==="kxkAus"?"Ausgeblendet – in allen Apps, unten in der Liste wieder einblendbar":a==="kxkEin"?"Wieder eingeblendet":a==="kxkZurueck"?"Stand aus dem Datenblatt":"Gerät gelöscht");
     closeOverlays(); render(); return; } },true);

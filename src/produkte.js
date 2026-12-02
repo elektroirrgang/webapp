@@ -27,7 +27,8 @@ const pdNurMaterial=p=>!!p&&(p.ber||[]).length>0&&(p.ber||[]).every(b=>b==="mate
 const pdDarfP=p=>pdDarf()||pdNurMaterial(p);
 /* Grundangaben eines selbst angelegten KNX-Geräts (aus dem KNX-Katalog) */
 const pdKnxNeuP=(gid,d)=>({h:d.h||"",nr:d.nr||"",name:d.name||d.nr||"",kat:d.kat||"Sonstiges",art:d.art||"reg",ber:["knx",...((d.art||"reg")==="reg"?["verteiler"]:[])],...(d.te?{te:d.te}:{}),...(d.kan?{kan:d.kan}:{}),...(d.bus&&d.bus.ma!=null&&d.bus.ma!==""?{ma:+d.bus.ma}:{}),knx:{...d,id:gid}});
-const pdDarf=()=>{ try{ const R=typeof meineRollen==="function"?meineRollen():[]; return R.includes("Admin")||R.includes("Entwickler"); }catch(e){ return false; } };
+/* 02.12.2026: Bauteile dürfen alle Angemeldeten ändern – wer was geändert hat, steht im Verlauf */
+const pdDarf=()=>{ try{ return typeof canEdit==="function"&&canEdit({}); }catch(e){ return false; } };
 let PD=null, PD_SIG=-1;
 /* Datensatz je Bauteil „pd-…“: d = Änderungen der Grundangaben, dk = KNX-Datenblatt (KNX-Katalog), dm = Materialliste (Baustelle),
    aus = ausgeblendet, neu + p = selbst angelegtes Bauteil, matAlt = übernommener alter Material-Datensatz */
@@ -444,7 +445,7 @@ function pdFundHtml(p){ const G=pdFundstellen(p), n=G.reduce((s,g)=>s+(g.n||g.ze
 /* ---- Bearbeiten (Admin und Entwickler) ---- */
 let PD_ED=null;
 function pdBearbDlg(id){ const p=id?pdAlle({mitAus:true}).find(x=>x.id===id):null, voll=pdDarf();
-  if(p&&!pdDarfP(p)){ toast("Dieses Bauteil ändern Admin und Entwickler – Material dürfen alle"); return; }
+  if(p&&!pdDarfP(p)){ toast("Zum Ändern bitte anmelden"); return; }
   PD_ED={id:p?p.id:null,ber:voll?[...((p&&p.ber)||[])]:["material"]}; const v=k=>p&&p[k]!=null?String(p[k]).replace(/^(\d+)\.(\d+)$/,"$1,$2"):"", nr=b=>{ const n=p&&(p.nrn||[]).find(x=>x.bei===b); return n?n.nr:""; };
   dialog(p?"Bauteil bearbeiten":"Neues Bauteil",`<div class="fg1 pd-ed">
     <div class="pd-2">${tf("pdH","Hersteller",v("h"),{form:true,ph:"z. B. Hager"})}${tf("pdNr","Artikelnummer",v("nr"),{form:true,ph:"z. B. MBN116"})}</div>

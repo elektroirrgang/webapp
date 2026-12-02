@@ -1484,13 +1484,23 @@ function idbReq(rq){ return new Promise((res,rej)=>{ rq.onsuccess=()=>res(rq.res
 function storageWarn(){ if(!warned){ warned=true; toast("Speichern auf dem Gerät fehlgeschlagen – bitte „Alle sichern“"); } }
 const live=k=>[...DB[k].values()].filter(r=>!r.deleted&&(typeof nurDemoFilter!=="function"||nurDemoFilter(k,r)));
 const who=()=>({name:ME.name||META.profil.name||"",mail:ME.mail||""});
-function stamp(rec,isNew){ const t=Date.now(), w=who(); if(isNew||!rec.created){ rec.created=t; rec.createdBy=w; } rec.updated=t; rec.updatedBy=w; if(!rec.demo) rec._dirty=true; }
+function stamp(rec,isNew){ const t=Date.now(), w=who(); if(isNew||!rec.created){ rec.created=t; rec.createdBy=w; } rec.updated=t; rec.updatedBy=w; verlaufNotieren(rec,w,t); if(!rec.demo) rec._dirty=true; }
+/* Bearbeitungsprotokoll: je Person ein Eintrag pro Sitzung (neuer Eintrag nach 30 Min. Pause oder wenn jemand anderes dazwischen war) */
+function verlaufNotieren(rec,w,t){ if(!rec||rec.demo||!w||!w.mail) return; const V=Array.isArray(rec.verlauf)?rec.verlauf:[], l=V[V.length-1];
+  if(l&&l.mail&&l.mail.toLowerCase()===w.mail.toLowerCase()&&t-(l.bis||l.t)<18e5) l.bis=t; else V.push({name:w.name||"",mail:w.mail,t});
+  rec.verlauf=V.slice(-50); }
+/* „Bearbeitet von …“ – alle außer dem Ersteller, jüngste zuerst */
+function bearbeiterText(rec){ const V=(rec&&Array.isArray(rec.verlauf)?rec.verlauf:[]).slice().reverse(), c=rec&&rec.createdBy&&rec.createdBy.mail&&rec.createdBy.mail.toLowerCase(), S=new Set(), N=[];
+  V.forEach(x=>{ const m=String(x.mail||"").toLowerCase(); if(!m||m===c||S.has(m)) return; S.add(m); N.push(x.name||x.mail); }); return N.join(", "); }
 function saveRec(kind,rec,isNew){ stamp(rec,isNew); dbPut(kind,rec); syncSoon(); return rec; }
 function toast(t,action,fn){ const el=$("#toast"); el.innerHTML=`<span>${esc(t)}</span>${action?`<button type="button">${esc(action)}</button>`:""}`; el.hidden=false;
   if(action) el.querySelector("button").onclick=()=>{ el.hidden=true; fn(); };
   clearTimeout(toast._t); toast._t=setTimeout(()=>el.hidden=true,action?6000:2800); }
 const sameUser=(a,b)=>!!(a&&b&&a.mail&&b.mail&&a.mail.toLowerCase()===b.mail.toLowerCase());
-function canEdit(rec){ if(!rec) return false; if(!SYNC_ON||rec.demo) return true; if(!ME.signedIn) return false;
+/* Rechte (02.12.2026, Max): bearbeiten dürfen alle Angemeldeten – protokolliert wird, wer angelegt und wer bearbeitet hat (verlauf).
+   Ganze Einträge löschen bleibt beim Ersteller und beim Admin. */
+function canEdit(rec){ if(!rec) return false; if(!SYNC_ON||rec.demo) return true; return !!ME.signedIn; }
+function darfLoeschen(rec){ if(!rec) return false; if(!SYNC_ON||rec.demo) return true; if(!ME.signedIn) return false;
   return ME.admin||!rec.createdBy||!rec.createdBy.mail||sameUser(rec.createdBy,ME); }
 function adrText(r){ if(!r) return ""; const z=[r.strasse,[r.plz,r.ort].filter(Boolean).join(" ")].filter(Boolean).join(", "); return z||r.adresse||""; }
 function adrSplit(r){ if(r.strasse||r.plz||r.ort||!r.adresse) return; const m=r.adresse.match(/^(.*?),\s*(\d{5})\s+(.+)$/); if(m){ r.strasse=m[1]; r.plz=m[2]; r.ort=m[3]; } else r.strasse=r.adresse; }
@@ -2465,7 +2475,7 @@ function bDialog(o){
     ${tf("name","Baustelle",P.name,{form:true,ph:"z. B. Elektroinstallation EFH Müller"})}
     ${tf("auftragsnr","Auftragsnummer (optional)",P.auftragsnr,{form:true})}
     ${ta("notiz","Notiz (optional)",P.notiz,{form:true,ph:"z. B. Schlüssel beim Nachbarn"})}</div>`,
-    `${bearb&&nav.v==="baustelle"&&nav.id===P.id&&canEdit(DB.baustellen.get(P.id))?`<button class="btn-text danger" data-act="bDelAsk">Löschen</button><span style="flex:1"></span>`:""}<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="bSave">${bearb?"Speichern":"Anlegen"}</button>`);
+    `${bearb&&nav.v==="baustelle"&&nav.id===P.id&&darfLoeschen(DB.baustellen.get(P.id))?`<button class="btn-text danger" data-act="bDelAsk">Löschen</button><span style="flex:1"></span>`:""}<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="bSave">${bearb?"Speichern":"Anlegen"}</button>`);
 }
 function bLesen(){ Object.assign(nb,formVals()); }
 function bSpeichern(){
@@ -2867,7 +2877,7 @@ function openMenu(){
   const it=[]; $("#menu").removeAttribute("style");
   if(nav.v==="baustelle"){ const b=DB.baustellen.get(nav.id);
     it.push(["bEdit","Baustelle bearbeiten","edit"]);
-    if(canEdit(b)) it.push(["bDelAsk","Baustelle löschen","del","danger"]); }
+    if(darfLoeschen(b)) it.push(["bDelAsk","Baustelle löschen","del","danger"]); }
   else if(VIEW_KIND[nav.v]){ const kind=VIEW_KIND[nav.v], r=DB[kind].get(nav.id);
     if(canEdit(r)) it.push(["editLoc",`${KIND_NAME[kind]} bearbeiten`,"edit"]); }
   if(!it.length) return;
@@ -2969,7 +2979,7 @@ document.addEventListener("click",ev=>{
   case "bTab": nav={...nav,tab:b.dataset.v}; render(); scrollTo(0,0); return;
   case "bStatus": { closeOverlays(); const x=DB.baustellen.get(nav.id); x.status=b.dataset.v; saveRec("baustellen",x); render(); toast(`Status: ${STATUS_TXT[x.status]}`); return; }
   case "bDelAsk": { const x=DB.baustellen.get(nav.id); confirmDlg("Baustelle löschen?",`„${x.name}“ mit allen Übergaben und Fotos löschen? Das lässt sich nicht rückgängig machen.`,"Löschen","bDel"); return; }
-  case "bDel": { const x=DB.baustellen.get(nav.id); closeOverlays(); if(!x||!canEdit(x)) return;
+  case "bDel": { const x=DB.baustellen.get(nav.id); closeOverlays(); if(!x||!darfLoeschen(x)) return;
     eintraegeVon(x.id).forEach(e=>{ fotoDel(e.fotos||[]); e.deleted=true; e.fotos=[]; saveRec("eintraege",e); });
     x.deleted=true; saveRec("baustellen",x); go({v:"start"}); toast("Baustelle gelöscht"); return; }
   case "afSt": anfStatus(DB.anforderungen.get(b.dataset.id),b.dataset.v); render(); return;
@@ -2978,7 +2988,7 @@ document.addEventListener("click",ev=>{
   case "neuerEintrag": entwNeu(DB.baustellen.get(nav.id)); return;
   case "eintragEdit": { const e=DB.eintraege.get(b.dataset.id); if(e&&canEdit(e)){ EK_BACK=!$("#dlg").hidden&&$("#dlg").querySelector(".ek-dlg")?{id:e.id,y:scrollY}:null; closeOverlays(); EK_DLG=null; } if(e&&canEdit(e)) entwNeu(DB.baustellen.get(e.baustelleId),e); return; }
   case "eintragDelAsk": confirmDlg("Übergabe löschen?","Diese Übergabe mit ihren Fotos löschen?","Löschen","eintragDel"); return;
-  case "eintragDel": { EK_BACK=null; clearTimeout(eTimer); const e=DB.eintraege.get(entw&&entw.id); closeOverlays(); if(!e||!canEdit(e)) return; fotoDel([...(e.fotos||[]),...(entw._neueFotos||[])]); e.deleted=true; e.fotos=[]; saveRec("eintraege",e); entw=null; const z=entwZurueck; entwZurueck=null; go(z||{v:"start"}); toast("Übergabe gelöscht"); return; }
+  case "eintragDel": { EK_BACK=null; clearTimeout(eTimer); const e=DB.eintraege.get(entw&&entw.id); closeOverlays(); if(!e||!darfLoeschen(e)) return; fotoDel([...(e.fotos||[]),...(entw._neueFotos||[])]); e.deleted=true; e.fotos=[]; saveRec("eintraege",e); entw=null; const z=entwZurueck; entwZurueck=null; go(z||{v:"start"}); toast("Übergabe gelöscht"); return; }
   case "entwSave": case "edFertig": if(nav.v==="notiz") notizFertig(); else entwFertig(); return;
   case "entwVerwerfen": closeOverlays(); entwVerwerfen(); return;
   case "entwVerwerfenAsk": confirmDlg("Übergabe verwerfen?","Alles, was du hier eingetragen hast, wird entfernt.","Verwerfen","entwVerwerfen"); return;

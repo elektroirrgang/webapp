@@ -1681,13 +1681,23 @@ function idbReq(rq){ return new Promise((res,rej)=>{ rq.onsuccess=()=>res(rq.res
 function storageWarn(){ if(!warned){ warned=true; toast("Speichern auf dem Gerät fehlgeschlagen – bitte „Alle sichern“"); } }
 const live=k=>[...DB[k].values()].filter(r=>!r.deleted&&(typeof nurDemoFilter!=="function"||nurDemoFilter(k,r)));
 const who=()=>({name:ME.name||META.profil.name||"",mail:ME.mail||""});
-function stamp(rec,isNew){ const t=Date.now(), w=who(); if(isNew||!rec.created){ rec.created=t; rec.createdBy=w; } rec.updated=t; rec.updatedBy=w; if(!rec.demo) rec._dirty=true; }
+function stamp(rec,isNew){ const t=Date.now(), w=who(); if(isNew||!rec.created){ rec.created=t; rec.createdBy=w; } rec.updated=t; rec.updatedBy=w; verlaufNotieren(rec,w,t); if(!rec.demo) rec._dirty=true; }
+/* Bearbeitungsprotokoll: je Person ein Eintrag pro Sitzung (neuer Eintrag nach 30 Min. Pause oder wenn jemand anderes dazwischen war) */
+function verlaufNotieren(rec,w,t){ if(!rec||rec.demo||!w||!w.mail) return; const V=Array.isArray(rec.verlauf)?rec.verlauf:[], l=V[V.length-1];
+  if(l&&l.mail&&l.mail.toLowerCase()===w.mail.toLowerCase()&&t-(l.bis||l.t)<18e5) l.bis=t; else V.push({name:w.name||"",mail:w.mail,t});
+  rec.verlauf=V.slice(-50); }
+/* „Bearbeitet von …“ – alle außer dem Ersteller, jüngste zuerst */
+function bearbeiterText(rec){ const V=(rec&&Array.isArray(rec.verlauf)?rec.verlauf:[]).slice().reverse(), c=rec&&rec.createdBy&&rec.createdBy.mail&&rec.createdBy.mail.toLowerCase(), S=new Set(), N=[];
+  V.forEach(x=>{ const m=String(x.mail||"").toLowerCase(); if(!m||m===c||S.has(m)) return; S.add(m); N.push(x.name||x.mail); }); return N.join(", "); }
 function saveRec(kind,rec,isNew){ stamp(rec,isNew); dbPut(kind,rec); syncSoon(); return rec; }
 function toast(t,action,fn){ const el=$("#toast"); el.innerHTML=`<span>${esc(t)}</span>${action?`<button type="button">${esc(action)}</button>`:""}`; el.hidden=false;
   if(action) el.querySelector("button").onclick=()=>{ el.hidden=true; fn(); };
   clearTimeout(toast._t); toast._t=setTimeout(()=>el.hidden=true,action?6000:2800); }
 const sameUser=(a,b)=>!!(a&&b&&a.mail&&b.mail&&a.mail.toLowerCase()===b.mail.toLowerCase());
-function canEdit(rec){ if(!rec) return false; if(!SYNC_ON||rec.demo) return true; if(!ME.signedIn) return false;
+/* Rechte (02.12.2026, Max): bearbeiten dürfen alle Angemeldeten – protokolliert wird, wer angelegt und wer bearbeitet hat (verlauf).
+   Ganze Einträge löschen bleibt beim Ersteller und beim Admin. */
+function canEdit(rec){ if(!rec) return false; if(!SYNC_ON||rec.demo) return true; return !!ME.signedIn; }
+function darfLoeschen(rec){ if(!rec) return false; if(!SYNC_ON||rec.demo) return true; if(!ME.signedIn) return false;
   return ME.admin||!rec.createdBy||!rec.createdBy.mail||sameUser(rec.createdBy,ME); }
 function adrText(r){ if(!r) return ""; const z=[r.strasse,[r.plz,r.ort].filter(Boolean).join(" ")].filter(Boolean).join(", "); return z||r.adresse||""; }
 function adrSplit(r){ if(r.strasse||r.plz||r.ort||!r.adresse) return; const m=r.adresse.match(/^(.*?),\s*(\d{5})\s+(.+)$/); if(m){ r.strasse=m[1]; r.plz=m[2]; r.ort=m[3]; } else r.strasse=r.adresse; }

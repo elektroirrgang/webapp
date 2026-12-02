@@ -905,7 +905,7 @@ const vpLos=e=>{ VP_PTR.delete(e.pointerId); if(!VP_ZIEH) return; if(VP_ZIEH.pin
 document.addEventListener("pointerup",vpLos); document.addEventListener("pointercancel",vpLos);
 /* Tastenkürzel der Arbeitsfläche – wie in einem CAD-Programm: Buchstaben für Werkzeuge, Pfeile für Abgänge, Bild ↑/↓ für Blätter */
 const vpWerkz=w=>{ if(VP.werk===w) return; VP.werk=w; render(); };
-function vpNotizZurueck(){ const E=pnEintraege(vpNotizId(vpBlattKey())).filter(x=>pnDarfE(x)); const x=E[E.length-1]; if(!x){ toast("Keine Notiz auf diesem Blatt"); return; } x.deleted=true; saveRec("planeintraege",x); render(); }
+function vpNotizZurueck(){ const E=pnEintraege(vpNotizId(vpBlattKey())).filter(x=>ME.admin||darfLoeschen(x)); const x=E[E.length-1]; if(!x){ toast("Keine Notiz auf diesem Blatt"); return; } x.deleted=true; saveRec("planeintraege",x); render(); }
 addEventListener("keydown",e=>{ if(nav.v!=="vplan"||!$("#dlg").hidden||!$("#menu").hidden) return; if(e.key==="Escape"&&VP.escZu){ VP.escZu=false; return; } const k=e.key, strg=e.ctrlKey||e.metaKey, feld=document.activeElement?.matches?.("input,textarea,select");
   if(strg&&!e.shiftKey&&(k==="k"||k==="K"||k==="f"||k==="F")){ const i=document.getElementById("vpSuche"); if(i){ e.preventDefault(); i.focus(); i.select(); } return; }
   if(strg&&(k==="p"||k==="P")){ e.preventDefault(); vpDrucken(); return; }

@@ -1206,7 +1206,14 @@ async function dataLoad(){
 }
 const live=k=>[...DB[k].values()].filter(r=>!r.deleted&&(typeof nurDemoFilter!=="function"||nurDemoFilter(k,r)));
 const who=()=>({name:ME.name||META.profil.name||"",mail:ME.mail||""});
-function stamp(rec,isNew){ const t=Date.now(), w=who(); if(isNew||!rec.created){ rec.created=t; rec.createdBy=w; } rec.updated=t; rec.updatedBy=w; if(!rec.demo) rec._dirty=true; }
+function stamp(rec,isNew){ const t=Date.now(), w=who(); if(isNew||!rec.created){ rec.created=t; rec.createdBy=w; } rec.updated=t; rec.updatedBy=w; verlaufNotieren(rec,w,t); if(!rec.demo) rec._dirty=true; }
+/* Bearbeitungsprotokoll: je Person ein Eintrag pro Sitzung (neuer Eintrag nach 30 Min. Pause oder wenn jemand anderes dazwischen war) */
+function verlaufNotieren(rec,w,t){ if(!rec||rec.demo||!w||!w.mail) return; const V=Array.isArray(rec.verlauf)?rec.verlauf:[], l=V[V.length-1];
+  if(l&&l.mail&&l.mail.toLowerCase()===w.mail.toLowerCase()&&t-(l.bis||l.t)<18e5) l.bis=t; else V.push({name:w.name||"",mail:w.mail,t});
+  rec.verlauf=V.slice(-50); }
+/* „Bearbeitet von …“ – alle außer dem Ersteller, jüngste zuerst */
+function bearbeiterText(rec){ const V=(rec&&Array.isArray(rec.verlauf)?rec.verlauf:[]).slice().reverse(), c=rec&&rec.createdBy&&rec.createdBy.mail&&rec.createdBy.mail.toLowerCase(), S=new Set(), N=[];
+  V.forEach(x=>{ const m=String(x.mail||"").toLowerCase(); if(!m||m===c||S.has(m)) return; S.add(m); N.push(x.name||x.mail); }); return N.join(", "); }
 function saveRec(kind,rec,isNew){ stamp(rec,isNew); dbPut(kind,rec); syncSoon(); return rec; }
 /* ===== Messbedingungen (Max 13.11.2026): Zeitpunkt, Außentemperatur, Luftfeuchte – beeinflussen Isolations- und Schleifenwerte.
    Beim ersten Messwert automatisch: Standort per GPS (sonst Adresse), Wetter vom Deutschen Wetterdienst über Bright Sky. Von Hand änderbar. */
@@ -1244,7 +1251,10 @@ const sameUser=(a,b)=>!!(a&&b&&a.mail&&b.mail&&a.mail.toLowerCase()===b.mail.toL
 /* Mitarbeit (Max 02.12.2026): eine Prüfung dürfen außer Ersteller und Admin auch die eingetragenen Mitarbeiter (rec.mit)
    und der eingetragene Prüfer bearbeiten – sonst kann ein Kollege eine angelegte Wiederholungsprüfung nicht fortführen */
 const istMit=rec=>!!(rec&&ME.mail&&((Array.isArray(rec.mit)&&rec.mit.some(m=>sameUser(m,ME)))||(rec.p&&rec.p.pruefer&&ME.name&&String(rec.p.pruefer).trim().toLowerCase()===String(ME.name).trim().toLowerCase())));
-function canEdit(rec){ if(!rec) return false; if(!SYNC_ON||rec.demo) return true; if(!ME.signedIn) return false;
+/* Rechte (02.12.2026, Max): bearbeiten dürfen alle Angemeldeten – protokolliert wird, wer angelegt und wer bearbeitet hat (verlauf).
+   Ganze Einträge löschen bleibt beim Ersteller und beim Admin. */
+function canEdit(rec){ if(!rec) return false; if(!SYNC_ON||rec.demo) return true; return !!ME.signedIn; }
+function darfLoeschen(rec){ if(!rec) return false; if(!SYNC_ON||rec.demo) return true; if(!ME.signedIn) return false;
   return ME.admin||!rec.createdBy||!rec.createdBy.mail||sameUser(rec.createdBy,ME)||istMit(rec); }
 
 /* Zusammengeführte Kunden/Standorte zeigen auf den Eintrag, der bleibt (mergedInto). */
@@ -1916,7 +1926,7 @@ function render(){ profilAnwenden(); try{ stSnapSetzen(); }catch(e){}
     else if(nav.v==="saeulen"){ body=saeulenView(); }
     else if(nav.v==="saeule"){ $("#tabs").innerHTML=saeuleTabs(cur.s[nav.si]); body=saeuleView()+(canEdit(cur)&&cur.s.length>1?`<div class="narrow ev-akt"><button class="btn-tonal" data-act="uebertragAsk">${icon("copy")}Auf andere Stationen übertragen</button></div>`:""); }
     else if(nav.v==="abschluss"){ body=abschlussView(); fab=["pdf","PDF erstellen","pdf"]; }
-    if(!canEdit(cur)) body=`<div class="robanner">${icon("lock")}<span>Nur lesen – erstellt von ${esc(vonText(cur)||"jemand anderem")}. Bearbeiten dürfen der Ersteller, die eingetragenen Mitarbeiter und Admins.</span></div>`+body;
+    if(!canEdit(cur)) body=`<div class="robanner">${icon("lock")}<span>Nur lesen – zum Bearbeiten bitte anmelden.</span></div>`+body;
   }
   if(SY.state==="anmelden"&&!login) body=`<div class="robanner warn">${icon("sync")}<span>Du bist abgemeldet. Änderungen bleiben vorerst nur auf diesem Gerät.</span><button class="btn-text" data-act="relogin">Anmelden</button></div>`+body;
   app.innerHTML=(WIDE.matches&&!login?seitenKopf(title,sub,fab):"")+body; backSetzen(); navIndSetzen(); segInd(); kopfEinhaengen();
@@ -2201,10 +2211,6 @@ function projektView(){
       ${tf("p.datum","Prüfdatum",p.datum,{type:"date"})}
       ${tf("p.standort","Verteiler / Anlage",p.standort,{ph:"z. B. UV Tiefgarage"})}
       ${tf("p.pruefer","Prüfer",p.pruefer)}${prueferListe().length?`<div class="full"><div class="lbl">Prüfer</div><div class="chips">${prueferListe().map(m=>`<button type="button" class="chip" data-act="prWahl" data-n="${esc(m.name)}" aria-pressed="${m.name===p.pruefer}" ${canEdit(cur)?"":"disabled"}>${esc(m.name)}</button>`).join("")}</div></div>`:""}
-      ${(()=>{ /* nur Leute aus der Prüfpraxis: kein Büro (Stufe „Büro“, alex@), nicht der Ersteller und nicht der eingetragene Prüfer – die dürfen ohnehin */
-        const pr=String(p.pruefer||"").trim().toLowerCase(), T=team().filter(m=>m.mail&&m.stufe!=="buero"&&!/^alex@/i.test(m.mail)&&!sameUser(m,cur.createdBy)&&String(m.name||"").trim().toLowerCase()!==pr); if(!T.length) return "";
-        const an=m=>(cur.mit||[]).some(x=>sameUser(x,m));
-        return `<div class="full"><div class="lbl">Arbeiten mit – dürfen diese Prüfung auch bearbeiten</div><div class="chips">${T.map(m=>`<button type="button" class="chip" data-act="mitWahl" data-m="${esc(m.mail)}" data-n="${esc(m.name||m.mail)}" aria-pressed="${an(m)}" ${canEdit(cur)?"":"disabled"}>${esc(m.name||m.mail)}</button>`).join("")}</div></div>`; })()}
       ${tf("p.projekt","Bezeichnung (optional)",p.projekt,{full:true,ph:"z. B. Erweiterung Ladesäule 5 und 6"})}
     </div></section>
     <section class="card"><h3>Messgeräte</h3><div class="fg">${gerChips(p)}
@@ -2226,7 +2232,7 @@ function projektView(){
       ${p.bed&&+p.bed.rh>=85?`<p class="sup" style="margin:12px 4px 0">Hohe Luftfeuchte: Isolationswerte können niedriger ausfallen als bei trockenem Wetter.</p>`:""}</section>
   </div>
   <div class="weiter"><button class="btn-filled" data-act="weiterS" data-v="liste">Weiter zu den Ladestationen${icon("chev")}</button></div>
-  <p class="by-line">Angelegt${cur.createdBy&&cur.createdBy.name?` von ${esc(cur.createdBy.name)}`:""} am ${new Date(cur.created||Date.now()).toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"})}${cur.updatedBy&&cur.updatedBy.name&&cur.updated?` · zuletzt geändert von ${esc(cur.updatedBy.name)} am ${new Date(cur.updated).toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"})}`:""}</p>`;
+  <p class="by-line">Angelegt${cur.createdBy&&cur.createdBy.name?` von ${esc(cur.createdBy.name)}`:""} am ${new Date(cur.created||Date.now()).toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"})}${cur.updatedBy&&cur.updatedBy.name&&cur.updated?` · zuletzt geändert von ${esc(cur.updatedBy.name)} am ${new Date(cur.updated).toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"})}`:""}${bearbeiterText(cur)?`<br>Bearbeitet von ${esc(bearbeiterText(cur))}`:""}</p>`;
 }
 function saeulenView(){
   const U=umfangS(cur), res=U.map(saeuleResult), ok=res.filter(r=>r==="ok").length, bad=res.filter(r=>r==="bad").length, fertig=U.filter(fertigS).length, aus=cur.s.length-U.length;
@@ -2456,7 +2462,7 @@ const DC6_TXT={ja:"integriert (RDC-DD) – RCD Typ A zulässig",nein:"nicht inte
 function evAktionen(){ const ok=canEdit(cur), arch=META.archiv.includes(cur.id);
   const z=(act,ic,t,s)=>`<div class="li" role="button" tabindex="0" data-act="${act}"><span class="av">${icon(ic)}</span><span class="lt"><span class="h">${t}</span>${s?`<span class="s">${s}</span>`:""}</span>${icon("chev")}</div>`;
   return `<div class="narrow ev-akt"><div class="sec-lbl">Prüfung</div>${listOf([z("pdf","pdf","PDF erstellen"),z("newSame","copy","Neue Prüfung am selben Ort","z. B. für die Wiederholungsprüfung"),ok?z("move","move","Kunde oder Standort ändern"):"",z("archCur",arch?"unarchive":"archive",arch?"Aus dem Archiv holen":"Archivieren","bleibt beim Kunden sichtbar")].filter(Boolean))}
-    ${ok?`<div class="ev-akt-f"><button class="btn-text danger" data-act="delask">Prüfung löschen</button></div>`:""}</div>`; }
+    ${darfLoeschen(cur)?`<div class="ev-akt-f"><button class="btn-text danger" data-act="delask">Prüfung löschen</button></div>`:""}</div>`; }
 function katModellView(r){
   const z=(l,v)=>v?`<div class="iz"><span>${l}</span><b>${esc(v)}</b></div>`:"";
   const stb=[z("Hersteller",r.hersteller),z("Modell",r.modell),z("Version",r.version),z("Bauart",r.art),z("Ladeleistung",r.leistung&&`${r.leistung} kW`),
@@ -2474,7 +2480,7 @@ function katModellView(r){
   if(KAT_DATEIEN){ h+=`<div class="sec-row"><div class="sec-lbl">Anleitungen und Datenblätter</div><button class="btn-text" data-act="katDateiAdd">${icon("add")}Anhang</button></div>`;
   h+=an.length?listOf(an.map(d=>`<div class="li" role="button" tabindex="0" data-act="katDateiOpen" data-d="${d.id}"><span class="av">${icon("doc")}</span>
       <span class="lt"><span class="h">${esc(d.name)}</span><span class="s">${esc(anhGroesse(d.size))}${d.by&&d.by.name?` · ${esc(d.by.name)}`:""} · ${new Date(d.at||Date.now()).toLocaleDateString("de-DE")}${ANH_DA.has(d.id)?"":" · nicht auf diesem Gerät"}</span></span>
-      ${canEdit({createdBy:d.by})?`<button class="icon-btn sm" data-act="katDateiDelAsk" data-d="${d.id}" aria-label="Anhang entfernen">${icon("del")}</button>`:icon("chev")}</div>`))
+      ${darfLoeschen({createdBy:d.by})?`<button class="icon-btn sm" data-act="katDateiDelAsk" data-d="${d.id}" aria-label="Anhang entfernen">${icon("del")}</button>`:icon("chev")}</div>`))
     :`<p class="meta">Noch keine Anhänge. Die PDF des Herstellers einmal hier anhängen – danach ist sie auf diesem Gerät auch ohne Internet da.</p>`; }
   h+=`<div class="sec-row"><div class="sec-lbl">Hinweise</div><button class="btn-text" data-act="katHNeu">${icon("add")}Hinweis</button></div>`;
   const hs=[...(r.hinweise||[])].sort((a,b)=>KAT_HINWEIS.indexOf(a.titel)-KAT_HINWEIS.indexOf(b.titel));
@@ -2487,7 +2493,7 @@ function katModellView(r){
     :`<p class="meta">Noch keine Hinweise. Zum Beispiel: Wo wird der PE angeschlossen, wie kommt man an die Klemmen, was muss eingerichtet werden?</p>`;
   const ps=katVerbaut(r);
   if(ps.length) h+=`<details class="kat-gepr"><summary>${icon("doc")}<span>Bei uns geprüft: ${ps.length}× · zuletzt ${esc(deDate(ps[0].p.datum))}</span>${icon("drop")}</summary>${listOf(ps.slice(0,30).map(p=>pItem(p,true)))}${ps.length>30?`<p class="meta">… und ${ps.length-30} weitere</p>`:""}</details>`;
-  if(canEdit(r)) h+=`<div class="ev-akt-f" style="margin-top:24px"><button class="btn-text danger" data-act="katDelAsk">Modell löschen</button></div>`;
+  if(darfLoeschen(r)) h+=`<div class="ev-akt-f" style="margin-top:24px"><button class="btn-text danger" data-act="katDelAsk">Modell löschen</button></div>`;
   return h+`</div>`;
 }
 let anhDB=null; const ANH_DA=new Set();
@@ -2586,20 +2592,20 @@ function openMenu(){
   } else if(nav.v==="katmodell"){
     const r=DB.katalog.get(nav.id);
     it.push(["katEdit","Steckbrief bearbeiten","edit"],["katHNeu","Hinweis hinzufügen","add"]);
-    if(canEdit(r)) it.push(["katDelAsk","Modell löschen","del","danger"]);
+    if(darfLoeschen(r)) it.push(["katDelAsk","Modell löschen","del","danger"]);
   } else if(kind){
     const r=DB[kind].get(nav.id), ok=canEdit(r), pinned=META.pins.includes(r.id);
     if(kind==="standorte") it.push(["newLadepark","Ladepark hinzufügen","add"]);
     if(kind==="kunden") it.push(["newLadepark",`Ladepark am ${hsW(r)} hinzufügen`,"add"]);
     it.push(["pinLocCur",pinned?"Nicht mehr anpinnen":"Anpinnen",pinned?"pinOff":"pin"]);
-    if(ok) it.push(["delLocAsk",`${KIND_NAME[kind]} löschen`,"del","danger"]);
+    if(darfLoeschen(r)) it.push(["delLocAsk",`${KIND_NAME[kind]} löschen`,"del","danger"]);
   } else if(E){
     const ok=canEdit(cur);
     if(nav.v==="saeule"&&ok) it.push(...(cur.s.length>1?[["uebertragAsk","Auf andere Stationen übertragen","copy"]]:[]),"-");
     it.push(["pdf","PDF erstellen","pdf"],["newSame","Neue Prüfung am selben Ort","copy"]);
     if(ok) it.push(["move","Kunde / Standort ändern","move"]);
     it.push(["archCur",META.archiv.includes(cur.id)?"Aus dem Archiv holen":"Archivieren",META.archiv.includes(cur.id)?"unarchive":"archive"]);
-    if(ok) it.push(["delask","Prüfung löschen","del","danger"]);
+    if(darfLoeschen(cur)) it.push(["delask","Prüfung löschen","del","danger"]);
   }
   it.push("-",["konto",SYNC_ON?"Konto":"Mein Name","person"],["theme","Darstellung","theme"]);
   const head=E?`<div class="mh" id="saveState">${esc(saveTxt)}</div>`:SYNC_ON?`<div class="mh" id="syncState">${esc(syncText())}</div>`:"";
@@ -2844,7 +2850,7 @@ function swipeEnd(){ if(!swipe) return; const {sw,li,dx,on}=swipe; swipe=null; i
     else locLoeschenFragen(kind,sw.dataset.id);
     return; }
   const p=DB.pruefungen.get(sw.dataset.id);
-  if(far&&!(dx<0&&!canEdit(p))){ li.style.transform=`translateX(${dx>0?"":"-"}110%)`; setTimeout(()=>swipeAction(sw.dataset.id,dx>0?"arch":"del"),180); }
+  if(far&&!(dx<0&&!darfLoeschen(p))){ li.style.transform=`translateX(${dx>0?"":"-"}110%)`; setTimeout(()=>swipeAction(sw.dataset.id,dx>0?"arch":"del"),180); }
   else{ li.style.transform=""; setTimeout(()=>sw.classList.remove("to-r","to-l"),220); if(dx<0&&Math.abs(dx)>sw.offsetWidth*0.35) toast("Löschen darf nur der Ersteller oder ein Admin"); } }
 document.addEventListener("pointerup",swipeEnd); document.addEventListener("pointercancel",swipeEnd);
 document.addEventListener("click",e=>{ if(Date.now()-swipe_block<400&&e.target.closest(".sw")){ e.stopPropagation(); e.preventDefault(); } },true);
@@ -2863,8 +2869,8 @@ function unterbau(kind,id){
 let delZiel=null;
 function locLoeschenFragen(kind,id){
   const r=DB[kind].get(id); if(!r) return; const {S,L,P}=unterbau(kind,id);
-  const fremd=P.filter(p=>!canEdit(p)).length+S.filter(x=>!canEdit(x)).length+L.filter(x=>!canEdit(x)).length;
-  if(!canEdit(r)||fremd){ toast("Enthält Einträge anderer Mitarbeiter – löschen darf nur ein Admin"); return; }
+  const fremd=P.filter(p=>!darfLoeschen(p)).length+S.filter(x=>!darfLoeschen(x)).length+L.filter(x=>!darfLoeschen(x)).length;
+  if(!darfLoeschen(r)||fremd){ toast("Enthält Einträge anderer Mitarbeiter – löschen darf nur ein Admin"); return; }
   const teile=[S.length&&`${S.length} Standort${S.length>1?"e":""}`,L.length&&`${L.length} Ladepark${L.length>1?"s":""}`,P.length&&`${P.length} Prüfung${P.length>1?"en":""}`].filter(Boolean);
   delZiel={kind,id};
   confirmDlg(`${KIND_NAME[kind]} löschen?`,`„${r.name}“${teile.length?" mit "+teile.join(", ").replace(/, ([^,]*)$/," und $1"):""} wird gelöscht.${SYNC_ON?" Bereits abgelegte PDFs in der Share bleiben erhalten.":""}`,"Löschen","delLoc");
@@ -2984,7 +2990,7 @@ function pMenu(id){
     ${z("open","edit","Öffnen","")}
     ${sns.length===1?`<div class="li" role="button" tabindex="0" data-act="akte" data-sn="${esc(sns[0].sn)}"><span class="av">${icon("wallbox")}</span><span class="lt"><span class="h">Geräteakte</span><span class="s">Alle Prüfungen dieser Wallbox</span></span></div>`:""}
     ${z("pArch",arch?"unarchive":"archive",arch?"Aus dem Archiv holen":"Archivieren","")}
-    ${ok?z("pDel","del","Prüfung löschen","","danger"):""}</div>`,`<button class="btn-text" data-act="cancel">Schließen</button>`);
+    ${darfLoeschen(p)?z("pDel","del","Prüfung löschen","","danger"):""}</div>`,`<button class="btn-text" data-act="cancel">Schließen</button>`);
 }
 
 function loeschePruefung(p){
@@ -3125,7 +3131,7 @@ document.addEventListener("click",ev=>{
   case "akte": { closeOverlays(); if(cur&&EDITOR.includes(nav.v)) saveNow(); go({v:"geraet",sn:b.dataset.sn,von:{...nav}}); return; }
   case "pWdh": { const p=DB.pruefungen.get(b.dataset.id); closeOverlays(); if(p) neuePruefung(p.kundeId,p.standortId,p.ladeparkId,null,p); return; }
   case "pArch": { const id=b.dataset.id; closeOverlays(); swipeAction(id,"arch"); return; }
-  case "pDel": { const p=DB.pruefungen.get(b.dataset.id); closeOverlays(); if(p&&canEdit(p)) loeschePruefung(p); return; }
+  case "pDel": { const p=DB.pruefungen.get(b.dataset.id); closeOverlays(); if(p&&darfLoeschen(p)) loeschePruefung(p); return; }
   case "katNeu": katDialog(null); return;
   case "katExport": katExport(); return;
   case "katImport": $("#katFile").click(); return;
@@ -3163,7 +3169,7 @@ document.addEventListener("click",ev=>{
   case "katEdit": katDialog(DB.katalog.get(nav.id)); return;
   case "katSave": katSave(); return;
   case "katDelAsk": confirmDlg("Modell löschen?",`„${katName(DB.katalog.get(nav.id))}“ mit allen Hinweisen und Fotos aus dem Katalog entfernen?`,"Löschen","katDel"); return;
-  case "katDel": { const r=DB.katalog.get(nav.id); closeOverlays(); if(!r||!canEdit(r)) return; fotoDel(katFotoIds(r)); anhDel((r.anhaenge||[]).map(x=>x.id)); r.deleted=true; r.hinweise=[]; r.anhaenge=[]; delete r.bild; saveRec("katalog",r); go({v:"katalog"}); toast("Modell gelöscht"); return; }
+  case "katDel": { const r=DB.katalog.get(nav.id); closeOverlays(); if(!r||!darfLoeschen(r)) return; fotoDel(katFotoIds(r)); anhDel((r.anhaenge||[]).map(x=>x.id)); r.deleted=true; r.hinweise=[]; r.anhaenge=[]; delete r.bild; saveRec("katalog",r); go({v:"katalog"}); toast("Modell gelöscht"); return; }
   case "katHNeu": katHDialog(DB.katalog.get(nav.id),null); return;
   case "katHEdit": { const r=DB.katalog.get(nav.id); katHDialog(r,(r.hinweise||[]).find(h=>h.id===b.dataset.h)); return; }
   case "katHSave": katHSave(); return;
@@ -3261,7 +3267,7 @@ document.addEventListener("click",ev=>{
   case "delSask": confirmDlg("Ladestation entfernen?",`${cur.s[nav.si].name} wird mit allen Messwerten aus dieser Prüfung entfernt.`,"Entfernen","delS"); return;
   case "delS": { const si=nav.si; closeOverlays(); go({v:"saeulen"}); saeuleEntfernen(si); return; }
   case "delask": confirmDlg("Prüfung löschen?",`Die Prüfung vom ${deDate(cur.p.datum)} (${pfadText(cur)}) wird gelöscht.`,"Löschen","del"); return;
-  case "del": { saveNow(); const p=DB.pruefungen.get(cur.id); closeOverlays(); zurueck(); loeschePruefung(p); return; }
+  case "del": { saveNow(); const p=DB.pruefungen.get(cur.id); closeOverlays(); if(!darfLoeschen(p)) return; zurueck(); loeschePruefung(p); return; }
   }
 });
 $("#backBtn").addEventListener("click",zurueck);
