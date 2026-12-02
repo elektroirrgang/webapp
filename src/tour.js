@@ -163,7 +163,7 @@ const tourSvg=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d
    gesteuert wird über die Karte (Weiter/Zurück, Wischen), einen Bluetooth-Klicker oder lange auf den Kartenkopf drücken (Menü).
    Nur in der Pause bleibt ein kleiner runder Knopf zum Zurückkehren (lange drücken = Menü, verschiebbar). */
 function tourFab(){ if(!TOUR) return; let f=document.getElementById("tourFab");
-  if(!TOUR.pause){ f?.remove(); return; }
+  if(!TOUR.pause||tourFernAn()){ f?.remove(); return; }   /* ferngesteuert: Pause/Weiter kommt vom iPad, an der Tafel kein Knopf */
   if(!f){ document.body.insertAdjacentHTML("beforeend",`<button type="button" id="tourFab" aria-label="Präsentation steuern"></button>`); f=document.getElementById("tourFab");
     let pos=null; try{ pos=JSON.parse(localStorage.getItem("irrgang_tour_fab")||"null"); }catch(e){}
     const setz=(x,y)=>{ const w=f.offsetWidth||160, h=f.offsetHeight||48; f.style.left=Math.max(8,Math.min(innerWidth-w-8,x))+"px"; f.style.top=Math.max(8,Math.min(innerHeight-h-8,y))+"px"; };
@@ -173,6 +173,11 @@ function tourFab(){ if(!TOUR) return; let f=document.getElementById("tourFab");
     f.addEventListener("pointerup",()=>{ clearTimeout(lang); if(!zug) return; const weit=zug.weit, lg=zug.lang; zug=null; if(lg){ f.dataset.gezogen="1"; setTimeout(()=>delete f.dataset.gezogen,50); return; } if(weit){ try{ localStorage.setItem("irrgang_tour_fab",JSON.stringify({x:f.offsetLeft/innerWidth,y:f.offsetTop/innerHeight})); }catch(e){} f.dataset.gezogen="1"; setTimeout(()=>delete f.dataset.gezogen,50); } }); }
   f.classList.add("pause"); f.setAttribute("aria-label","Präsentation fortsetzen – lange drücken für das Menü"); f.innerHTML=tourSvg("play"); }
 function tourMenuZu(){ document.getElementById("tourMenu")?.remove(); }
+/* Pause-Knopf antippen (Max 02.12.2026): nicht gleich weiter, sondern kurz fragen – fortsetzen oder beenden. Lange drücken = großes Menü. */
+function tourMiniMenu(anker){ if(!TOUR) return; if(document.getElementById("tourMenu")){ tourMenuZu(); return; }
+  document.body.insertAdjacentHTML("beforeend",`<div id="tourMenu" class="klein" role="menu"><button class="tm-i haupt" data-tour="weiterspielen">${tourSvg("play")}<span>Präsentation fortsetzen</span></button><button class="tm-i weg" data-tour="ende"><span>Präsentation beenden</span></button></div>`);
+  const m=document.getElementById("tourMenu"), r=anker.getBoundingClientRect(), w=m.offsetWidth, h=m.offsetHeight;
+  m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+"px"; m.style.top=(r.top-h-8>8?r.top-h-8:Math.min(innerHeight-h-8,r.bottom+8))+"px"; }
 function tourMenu(anker){ if(!TOUR) return; if(document.getElementById("tourMenu")){ tourMenuZu(); return; } const f=anker||document.getElementById("tourFab")||document.getElementById("tourBox"), L=TOURS[TOUR.app], nd=typeof nurDemo==="function"&&nurDemo();
   const ak=(L[TOUR.i]||{}).k, S=L.map((s,k)=>({s,k})).filter(x=>!TOUR.kap||x.s.k===TOUR.kap);
   document.body.insertAdjacentHTML("beforeend",`<div id="tourMenu" role="menu">
@@ -263,7 +268,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     else if(a==="nurdemo"){ const an=!(typeof nurDemo==="function"&&nurDemo()); if(typeof nurDemoSetzen==="function") nurDemoSetzen(an); const s=b.querySelector(".schalter"); if(s) s.classList.toggle("an",an); if(TOUR&&!TOUR.pause) setTimeout(tourZeig,200); }
     else if(a==="start"){ if(typeof closeOverlays==="function") closeOverlays(); const app=b.dataset.v||TOUR_APP; if(app===TOUR_APP) tourStart(app,0,true); else tourApp(app); }
     else if(a==="tafel"){ location.href="../vorfuehren/"; } else if(a==="fern"){ if(typeof closeOverlays==="function") closeOverlays(); if(typeof vfFernOeffnen==="function") vfFernOeffnen(); } return; }
-  const fab=e.target.closest&&e.target.closest("#tourFab"); if(fab){ e.stopImmediatePropagation(); e.preventDefault(); if(!fab.dataset.gezogen) tourPause(false); return; }
+  const fab=e.target.closest&&e.target.closest("#tourFab"); if(fab){ e.stopImmediatePropagation(); e.preventDefault(); if(!fab.dataset.gezogen) tourMiniMenu(fab); return; }
   if(Date.now()-tourLang<900){ e.stopImmediatePropagation(); e.preventDefault(); return; }
   if(document.getElementById("tourMenu")&&!(e.target.closest&&e.target.closest("#tourMenu"))) tourMenuZu();
   if(TOUR&&!TOUR.pause&&e.target.closest&&e.target.closest("#tourLayer")){ e.stopImmediatePropagation(); e.preventDefault(); } },true);
