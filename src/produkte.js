@@ -196,27 +196,27 @@ const PD_SYN=[[/^(ls|lss|automat|automaten|sicherungsautomat|sicherungsautomaten
 let PD_HN=null, PD_HN_V=-1, PD_PLAN=null, PD_ZC=null, PD_ZC_T=0;
 function pdHerstNamen(){ const v=pdVersion(); if(!PD_HN||PD_HN_V!==v){ const Z=new Map(); pdAlle().forEach(p=>{ if(p.h) Z.set(p.h,(Z.get(p.h)||0)+1); });
   PD_HN=[...Z].map(([h,n])=>({h,n,k:suNorm(h).replace(/[^a-z0-9]/g,""),w:suNorm(h).split(/[^a-z0-9]+/).filter(Boolean)})).sort((a,b)=>b.n-a.n); PD_HN_V=v; } return PD_HN; }
-function pdSuchPlan(q){ const W=suWorte(q), P={h:[],e:{},kat:[],rest:[],txt:[]}, H=pdHerstNamen();
-  for(let i=0;i<W.length;i++){ const w=W[i], wk=w.replace(/[^a-z0-9]/g,""), n=(W[i+1]||"").replace(/[^a-z0-9+]/g,""); let m; if(!wk) continue;
+function pdSuchPlan(q){ const W=suWorte(q), P={h:[],e:{},kat:[],rest:[],restI:[],txt:[],teile:[]}, H=pdHerstNamen();
+  for(let i=0;i<W.length;i++){ const w=W[i], wk=w.replace(/[^a-z0-9]/g,""), n=(W[i+1]||"").replace(/[^a-z0-9+]/g,""); let m; if(!wk) continue; const i0=i, fund=(t,art)=>{ P.txt.push(t); P.teile.push({t,art:art||"e",von:i0,bis:i}); };
     /* Hersteller: ganzer Name, zweiteilig („schneider electric“) oder eindeutiger Anfang ab 4 Buchstaben */
     let h=H.find(x=>x.k===wk||x.w[0]===wk);
     if(!h&&n){ const h2=H.find(x=>x.w.length>1&&x.k===wk+n); if(h2){ h=h2; i++; } }
     if(!h&&wk.length>=4&&!/\d/.test(wk)){ const C=H.filter(x=>x.k.startsWith(wk)); if(C.length===1) h=C[0]; }
-    if(h){ if(!P.h.includes(h.h)){ P.h.push(h.h); P.txt.push(h.h); } continue; }
-    if((m=w.match(/^(\d{1,3})\s?a\/([bcdk])$/))){ P.e.char=m[2].toUpperCase(); P.e.in=+m[1]; P.txt.push(P.e.char+m[1]); continue; }
-    if((m=wk.match(/^([bcdk])(\d{1,3})$/))){ P.e.char=m[1].toUpperCase(); P.e.in=+m[2]; P.txt.push(P.e.char+m[2]); continue; }
-    if(/^[bcdk]$/.test(wk)&&/^\d{1,3}$/.test(n)){ P.e.char=wk.toUpperCase(); P.e.in=+n; i++; P.txt.push(P.e.char+n); continue; }
-    if((m=wk.match(/^(\d{1,3})a$/))){ P.e.in=+m[1]; P.txt.push(m[1]+" A"); continue; }
-    if(/^\d{1,3}$/.test(wk)&&n==="a"){ P.e.in=+wk; i++; P.txt.push(wk+" A"); continue; }
-    if((m=w.match(/^(\d)\s?p\+n$/))){ P.e.pol=m[1]+"P+N"; P.txt.push(P.e.pol); continue; }
-    if((m=wk.match(/^(\d)(p|pol|polig)$/))){ P.e.pol=m[1]+"P"; P.txt.push(m[1]+"-polig"); continue; }
-    if(/^\d$/.test(wk)&&/^(p|pol|polig)$/.test(n)){ P.e.pol=wk+"P"; i++; P.txt.push(wk+"-polig"); continue; }
-    if((m=wk.match(/^(\d{2,3})ma$/))){ P.e.idn=m[1]; P.txt.push(m[1]+" mA"); continue; }
-    if(/^\d{2,3}$/.test(wk)&&n==="ma"){ P.e.idn=wk; i++; P.txt.push(wk+" mA"); continue; }
-    if(wk==="typ"&&/^(a|b|f|ac|b\+|ev)$/.test(n)){ P.e.fityp=n.toUpperCase(); i++; P.txt.push("Typ "+P.e.fityp); continue; }
-    if((m=wk.match(/^(\d{1,2})te$/))){ P.e.te=+m[1]; P.txt.push(m[1]+" TE"); continue; }
-    const sy=PD_SYN.find(x=>x[0].test(wk)); if(sy){ if(!P.kat.includes(sy)){ P.kat.push(sy); P.txt.push(sy[2]); } continue; }
-    P.rest.push(W[i]); }
+    if(h){ if(!P.h.includes(h.h)){ P.h.push(h.h); fund(h.h,"h"); } continue; }
+    if((m=w.match(/^(\d{1,3})\s?a\/([bcdk])$/))){ P.e.char=m[2].toUpperCase(); P.e.in=+m[1]; fund(P.e.char+m[1]); continue; }
+    if((m=wk.match(/^([bcdk])(\d{1,3})$/))){ P.e.char=m[1].toUpperCase(); P.e.in=+m[2]; fund(P.e.char+m[2]); continue; }
+    if(/^[bcdk]$/.test(wk)&&/^\d{1,3}$/.test(n)){ P.e.char=wk.toUpperCase(); P.e.in=+n; i++; fund(P.e.char+n); continue; }
+    if((m=wk.match(/^(\d{1,3})a$/))){ P.e.in=+m[1]; fund(m[1]+" A"); continue; }
+    if(/^\d{1,3}$/.test(wk)&&n==="a"){ P.e.in=+wk; i++; fund(wk+" A"); continue; }
+    if((m=w.match(/^(\d)\s?p\+n$/))){ P.e.pol=m[1]+"P+N"; fund(P.e.pol); continue; }
+    if((m=wk.match(/^(\d)(p|pol|polig)$/))){ P.e.pol=m[1]+"P"; fund(m[1]+"-polig"); continue; }
+    if(/^\d$/.test(wk)&&/^(p|pol|polig)$/.test(n)){ P.e.pol=wk+"P"; i++; fund(wk+"-polig"); continue; }
+    if((m=wk.match(/^(\d{2,3})ma$/))){ P.e.idn=m[1]; fund(m[1]+" mA"); continue; }
+    if(/^\d{2,3}$/.test(wk)&&n==="ma"){ P.e.idn=wk; i++; fund(wk+" mA"); continue; }
+    if(wk==="typ"&&/^(a|b|f|ac|b\+|ev)$/.test(n)){ P.e.fityp=n.toUpperCase(); i++; fund("Typ "+P.e.fityp); continue; }
+    if((m=wk.match(/^(\d{1,2})te$/))){ P.e.te=+m[1]; fund(m[1]+" TE"); continue; }
+    const sy=PD_SYN.find(x=>x[0].test(wk)); if(sy){ if(!P.kat.includes(sy)){ P.kat.push(sy); fund(sy[2],"k"); } continue; }
+    P.rest.push(W[i]); P.restI.push(i); }
   return P; }
 function pdPlanPasst(P,p){ if(P.h.length&&!P.h.includes(p.h)) return false; const e=p.eig||{};
   for(const [k,v] of Object.entries(P.e)){ if(k==="te"){ if(+p.te!==v) return false; continue; } const x=e[k]; if(x==null) return false;
@@ -241,6 +241,33 @@ function pdGruppiert(L,ans,F){ const b=nav.ber||null, R=pdBerReihe(), G=new Map(
     return `<section class="pd-gr"><h3 class="pd-gh"><span>${esc(t)}</span><small>${X.length.toLocaleString("de-DE")}</small></h3>
       ${ans==="kacheln"?`<div class="katgrid">${X.slice(0,n).map(pdKachel).join("")}</div>`:`<div class="list pd-l">${X.slice(0,n).map(p=>pdZeile(p,F)).join("")}</div>`}
       ${X.length>n?`<button type="button" class="btn-text pd-galle" data-act="pdOrt" data-ber="${esc(be)}"${g?` data-g="${esc(g)}"`:""}>Alle ${X.length.toLocaleString("de-DE")} in ${esc(g||PD_SORTIMENT[be]||be)}${icon("chev")}</button>`:""}</section>`; }).join(""); }
+/* ===== Such-Pillen (1.71.0, Max 02.12.2026) =====
+   „hager, b16, 3-polig“: erkannte Begriffe (Hersteller, Kennwerte, Gerätearten) werden nach Komma, Leertaste oder Enter zu Pillen
+   im Suchfeld, mit × wieder weg; Rücktaste im leeren Feld nimmt die letzte. Unbekanntes (z. B. „mbs“, Artikelnummern) bleibt Text.
+   Die Suche selbst läuft weiter über „query“ = Pillen + Text. */
+let PD_PILLEN=[], PD_TEXT="";
+const pdQZus=()=>[...PD_PILLEN.map(x=>x.roh),PD_TEXT].join(" ").replace(/\s+/g," ").trim();
+function pdPillenAus(text,alles){ const roh=String(text||"").split(/[\s,;]+/).filter(Boolean); if(!roh.length) return false;
+  const offen=!alles&&!/[\s,;]$/.test(text), nutz=offen?roh.slice(0,-1):roh; if(!nutz.length) return false;
+  const P=pdSuchPlan(nutz.join(" ")); if(!P.teile.length) return false;
+  P.teile.forEach(t=>{ if(!PD_PILLEN.some(x=>x.t===t.t)) PD_PILLEN.push({t:t.t,art:t.art,roh:nutz.slice(t.von,t.bis+1).join(" ")}); });
+  const rest=P.restI.map(i=>nutz[i]); if(offen) rest.push(roh[roh.length-1]);
+  PD_TEXT=rest.join(" ")+(rest.length&&!offen&&!alles?" ":""); return true; }
+/* Suchbegriff von außen geändert (Hersteller angetippt, Ort gewechselt): Pillen neu bilden */
+function pdQSync(){ const q=String(query||""); if(q.trim()===pdQZus()) return; PD_PILLEN=[]; PD_TEXT=""; if(q.trim()&&!pdPillenAus(q,true)) PD_TEXT=q.trim(); query=pdQZus(); }
+const pdPillenHtml=()=>PD_PILLEN.map((x,i)=>`<button type="button" class="pd-pille ${x.art}" data-act="pdPilleWeg" data-i="${i}" aria-label="${esc(x.t)} entfernen"><span>${esc(x.t)}</span>${icon("close")}</button>`).join("");
+function pdPillenNeu(){ const w=document.querySelector(".pd-such"); if(!w) return; const s=w.querySelector(".pd-pillen"); if(s){ s.innerHTML=pdPillenHtml(); s.scrollLeft=typeof WIDE!=="undefined"&&!WIDE.matches?0:s.scrollWidth; s.classList.toggle("ueber",s.scrollWidth>s.clientWidth+1); }
+  w.classList.toggle("mit-pillen",PD_PILLEN.length>0); }
+function pdResNeu(){ const r=document.getElementById("res"); if(r) r.innerHTML=pdListe(); }
+document.addEventListener("input",ev=>{ const t=ev.target; if(!t||t.id!=="pdq") return; if(!t.value.trim()&&t.value) t.value=""; PD_TEXT=t.value;
+  const alles=!ev.inputType;   /* ohne Tastatur gesetzt (Spracheingabe): alles gleich umwandeln */
+  if((alles||/[\s,;]$/.test(t.value))&&pdPillenAus(t.value,alles)){ t.value=PD_TEXT; pdPillenNeu(); }
+  query=pdQZus(); PD_LIMIT={}; pdResNeu(); });
+document.addEventListener("keydown",ev=>{ const t=ev.target; if(!t||t.id!=="pdq") return;
+  if(ev.key==="Enter"){ ev.preventDefault(); if(pdPillenAus(t.value,true)){ t.value=PD_TEXT; pdPillenNeu(); query=pdQZus(); pdResNeu(); } if(typeof WIDE!=="undefined"&&!WIDE.matches) t.blur(); return; }
+  if(ev.key==="Backspace"&&!t.value&&PD_PILLEN.length){ ev.preventDefault(); PD_PILLEN.pop(); query=pdQZus(); PD_LIMIT={}; pdPillenNeu(); pdResNeu(); } });
+/* „Suche leeren“ nimmt auch die Pillen weg */
+document.addEventListener("click",ev=>{ const x=ev.target.closest&&ev.target.closest(".pd-such .su-x"); if(!x) return; PD_PILLEN=[]; PD_TEXT=""; query=""; pdPillenNeu(); setTimeout(pdResNeu,0); },true);
 /* ---- Auswahl: Ort (Sortiment, Gruppe) + Suche + Filter ---- */
 function pdBasis(){ const q=String(query||"").trim(), b=nav.ber||null, g=nav.g||null;
   let L=pdAlle({bereich:b,mitAus:true}); if(g&&g!=="*") L=L.filter(p=>pdObergruppe(p,b)===g);
@@ -293,9 +320,8 @@ function pdListe(){ pdFdef(); if(!PD_VOLL) pdLaden(); pdFxOrt(); pdAnsZeigen();
   const std=ans==="tabelle"?100:ans==="kacheln"?48:60, lim=PD_LIMIT["*"]||std, S=L.slice(0,lim), mehr=L.length-S.length;
   const aktiv=Object.entries(PD_FX).flatMap(([k,V])=>{ const f=PD_FAC.find(x=>x[0]===k); return f?V.map(v=>`<button type="button" class="chip pd-fchip" data-act="pdFx" data-k="${k}" data-v="${esc(v)}" aria-pressed="true">${esc(pdFacT(f,v))}${icon("close")}</button>`):[]; }).join("");
   const sortT=PD_TS.k==="rel"?(q?"Relevanz":"Bezeichnung"):PD_TS.k==="name"?"Bezeichnung":PD_TS.k==="h"?"Hersteller":PD_TS.k==="nr"?"Artikelnummer":(PD_FAC.find(f=>f[0]===PD_TS.k)||[,"Bezeichnung"])[1];
-  const leiste=`<div class="pd-leiste"><span class="pd-zahl">${L.length.toLocaleString("de-DE")} ${L.length===1?"Produkt":"Produkte"}${q?` für „${esc(q)}“`:""}${q&&b?` in ${esc(g&&g!=="*"?g:PD_SORTIMENT[b])} · <button type="button" class="btn-text" data-act="pdOrt">überall suchen</button>`:""}</span>
+  const leiste=`<div class="pd-leiste"><span class="pd-zahl">${L.length.toLocaleString("de-DE")} ${L.length===1?"Produkt":"Produkte"}${(t=>t?` für „${esc(t)}“`:"")(PD_PILLEN.length?PD_TEXT.trim():q)}${q&&b?` in ${esc(g&&g!=="*"?g:PD_SORTIMENT[b])} · <button type="button" class="btn-text" data-act="pdOrt" data-q="1">überall suchen</button>`:""}</span>
     <button type="button" class="btn-text pd-sortk" data-act="pdSortMenue">${icon("vgSort")}<span>${esc(sortT)}</span></button>${!pdBreit()?`<button type="button" class="btn-tonal pd-filterk" data-act="pdFilterDlg">${icon("filter_list")}<span>Filter${pdFxAnz()?` (${pdFxAnz()})`:""}</span></button>`:""}</div>
-    ${PD_PLAN&&PD_PLAN.txt.length?`<p class="pd-erkannt">${icon("search")}<span>Gesucht: ${PD_PLAN.txt.map(t=>`<b>${esc(t)}</b>`).join(" · ")}${PD_PLAN.rest.length?` · „${esc(PD_PLAN.rest.join(" "))}“`:""}</span></p>`:""}
     ${aktiv?`<div class="pd-aktiv">${aktiv}<button type="button" class="btn-text" data-act="pdFxAlleWeg">Alle Filter löschen</button></div>`:""}`;
   const grp=q&&(!g||g==="*")&&PD_TS.k==="rel"&&ans!=="tabelle"&&!(PD_FX.kat||[]).length&&L.length>12?pdGruppiert(L,ans,F):null;
   const inhalt=grp?grp:!L.length?`<p class="meta" style="text-align:center;margin-top:24px">${q?`Nichts gefunden für „${esc(q)}“.`:"Keine Produkte für diese Filter."}</p>`
@@ -306,7 +332,9 @@ function pdListe(){ pdFdef(); if(!PD_VOLL) pdLaden(); pdFxOrt(); pdAnsZeigen();
 function produkteView(){ pdFdef(); pdFxOrt(); const b=nav.ber||null, an=pdAnsicht(b);
   if(!PD_VOLL&&b&&b!==pdBerReihe()[0]) pdLaden();
   const ph=typeof WIDE!=="undefined"&&!WIDE.matches?"Produkt, Hersteller, Artikel-Nr.":`${b?`In ${nav.g&&nav.g!=="*"?nav.g:PD_SORTIMENT[b]} suchen – `:""}Bezeichnung, Hersteller, Artikel- oder Sonepar-Nr.`;
-  const sb=searchBar(ph,"").replace(/<\/div>\s*$/,`<button type="button" class="such-f such-ans" data-act="ansMenue" aria-label="Ansicht wechseln" title="Ansicht">${icon((PD_ANS.find(x=>x[0]===an)||PD_ANS[0])[1])}</button></div>`);
+  let sb=searchBar(ph,""); pdQSync(); if(PD_PILLEN.length) setTimeout(pdPillenNeu,0);
+  sb=sb.replace('<div class="search','<div class="search pd-such'+(PD_PILLEN.length?" mit-pillen":"")).replace(/<input id="q"([^>]*?)value="[^"]*"/,(x,m)=>`<span class="pd-pillen">${pdPillenHtml()}</span><input id="pdq"${m}value="${esc(PD_TEXT)}"`);
+  sb=sb.replace(/<\/div>\s*$/,`<button type="button" class="such-f such-ans" data-act="ansMenue" aria-label="Ansicht wechseln" title="Ansicht">${icon((PD_ANS.find(x=>x[0]===an)||PD_ANS[0])[1])}</button></div>`);
   return `<div class="narrow pd-seite${pdMitProdukten()?"":" ohne-ans"}"><div class="bib-kopf">${sb}<div class="seg ans-seg" role="group" aria-label="Ansicht">${pdAnsKn().map(([v,ic,t])=>`<button data-act="pdAnsicht" data-v="${v}" aria-pressed="${an===v}" title="${t}">${icon(ic)}</button>`).join("")}</div></div><div id="res">${pdListe()}</div></div>`; }
 /* Filter am Handy/Tablet: eigenes Blatt, wirkt sofort */
 function pdFilterDlg(){ const B=pdBasis(); dialog("Filter",`<div id="pdFxDlg" class="pd-fdlg">${pdFacHtml(pdFacetten(B))}</div>`,`<button class="btn-text" data-act="pdFxAlleWeg">Alle löschen</button><span style="flex:1"></span><button class="btn-tonal" data-act="cancel" id="pdFxZu">${B.filter(p=>pdPasst(p)).length} Produkte anzeigen</button>`,{breit:true}); }
@@ -441,8 +469,9 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.clo
   if(a==="pdSeite"){ PD_LIMIT={}; query=""; go({v:"produkte"}); scrollTo(0,0); return; }
   if(a==="pdAuf"){ if(typeof closeOverlays==="function") closeOverlays(); go({v:"produkt",id:b.dataset.id,von:{...nav}}); scrollTo(0,0); return; }
   if(a==="pdKopier"){ const v=b.dataset.v; try{ navigator.clipboard.writeText(v).then(()=>toast(`${v} kopiert`),()=>toast(v)); }catch(x){ toast(v); } return; }
-  if(a==="pdOrt"){ const ber=b.dataset.ber||undefined, g=b.dataset.g||undefined; if(!ber) query="";
+  if(a==="pdOrt"){ const ber=b.dataset.ber||undefined, g=b.dataset.g||undefined; if(!ber&&!b.dataset.q) query="";
     if(nav.v!=="produkte"||nav.ber!==ber||nav.g!==g) go({v:"produkte",...(ber?{ber}:{}),...(g?{g}:{})}); else render(); scrollTo(0,0); return; }
+  if(a==="pdPilleWeg"){ PD_PILLEN.splice(+b.dataset.i,1); query=pdQZus(); PD_LIMIT={}; pdPillenNeu(); pdResNeu(); const i=document.getElementById("pdq"); if(i) i.focus(); return; }
   if(a==="pdHerst"){ query=b.dataset.h; PD_TS={k:"rel",auf:true}; PD_LIMIT={}; render(); scrollTo(0,0); return; }
   if(a==="pdMehr"){ const ans=pdAnsicht(nav.ber), std=ans==="tabelle"?100:ans==="kacheln"?48:60; PD_LIMIT["*"]=(PD_LIMIT["*"]||std)+std; pdNeuZeichnen(); return; }
   if(a==="pdAnsicht"){ const k=nav.ber||"*"; if(pdAnsicht(nav.ber)===b.dataset.v) return; META.pdA={...(META.pdA||{}),[k]:b.dataset.v}; metaSave(); PD_LIMIT={}; render(); return; }
