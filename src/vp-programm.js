@@ -331,7 +331,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     case "vpoVorlOk": vpoVorlOk(); return;
     case "vpoAnker": { nav.an=b.dataset.v; const z=document.getElementById("vpoA-"+b.dataset.v), m=document.getElementById("vpoSeite"); if(z&&m) m.scrollTo({top:vpoOben(z,m)-12,behavior:"smooth"});
       document.querySelectorAll(".vpo-toc button").forEach(x=>x.toggleAttribute("aria-current",x===b)); return; }
-    case "vpoZurApp": { let ok=false; try{ if(window.opener&&!window.opener.closed){ window.opener.focus(); ok=true; } }catch(x){} if(!ok) window.open(location.pathname+location.search,"_blank"); return; }
+    case "vpoZurApp": { if(typeof PW_VF!=="undefined"&&PW_VF){ pwVfLaden(); return; } let ok=false; try{ if(window.opener&&!window.opener.closed){ window.opener.focus(); ok=true; } }catch(x){} if(!ok) window.open(location.pathname+location.search,"_blank"); return; }
   } },true);
 /* Suche oben: tippt man auf Start, Vorlagen oder Anleitung, springt die Ansicht zu den Verteilerplänen */
 document.addEventListener("input",e=>{ if(!e.target||e.target.id!=="vpoQ") return; PW_Q=e.target.value;

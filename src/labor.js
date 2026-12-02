@@ -64,7 +64,7 @@ function labZustand(){ labSpeicherHolen(); labSwHolen();
 const labKachel=([t,[k,v],s])=>`<div class="lab-k"><span class="lab-k-t"><i class="lab-p ${k||"aus"}"></i>${esc(t)}</span><b>${esc(v)}</b>${s?`<small>${esc(s)}</small>`:""}</div>`;
 
 /* ---- Werkzeuge nach Kategorie ---- */
-const LAB_KAT=[["alle","Alle"],["ml","Benachrichtigungen"],["daten","Daten"],["ansicht","Ansicht"],["alle-ma","Für alle"],["diag","Diagnose"]];
+const LAB_KAT=[["alle","Alle"],["vorfuehren","Vorführen"],["ml","Benachrichtigungen"],["daten","Daten"],["ansicht","Ansicht"],["alle-ma","Für alle"],["diag","Diagnose"]];
 let LAB_F="alle";
 const labZ=(act,ic,t,s,extra="")=>`<div class="li" role="button" tabindex="0" data-act="${act}"${extra}><span class="av">${icon(ic)}</span><span class="lt"><span class="h">${esc(t)}</span>${s?`<span class="s">${esc(s)}</span>`:""}</span>${icon("chev")}</div>`;
 const labF=(f,...a)=>{ try{ return typeof f==="function"?f(...a)||"":""; }catch(e){ labFehlerMerk("Labor: "+e.message,"labor.js","",e.stack); return ""; } };
@@ -77,7 +77,8 @@ function labKategorien(){ const G=labGeraetText(), angemeldet=!!(ME&&ME.mail);
     ["ml","Benachrichtigungen",(angemeldet?labF(typeof mlGeraetZeile==="function"&&mlGeraetZeile)+labF(typeof mlDiagZeile==="function"&&mlDiagZeile)+labF(typeof mlTestZeile==="function"&&mlTestZeile):""),iosHinweis+labTestVerlauf()],
     ["daten","Daten",labF(typeof taZeile==="function"&&taZeile)+labF(typeof kdImportZeile==="function"&&kdImportZeile)+labF(typeof etsZeile==="function"&&etsZeile)
       +labF(typeof gkUploadZeile==="function"&&gkUploadZeile)+labZ("syncNeu","sync","Alles neu abgleichen","Lädt alle Einträge neu von SharePoint – hilft, wenn auf diesem Gerät etwas fehlt"),""],
-    ["ansicht","Ansicht und Vorführen",labF(typeof ansichtZeile==="function"&&ansichtZeile,false)+labF(typeof tourZeile==="function"&&tourZeile),""],
+    ["vorfuehren","Vorführen",labF(typeof tourZeilen==="function"&&tourZeilen),`<p class="lab-hw">Präsentation: die Kapitel auf diesem Gerät zeigen. Tafel-Ansicht: am Fernseher PC, Handy und iPad nebeneinander. Fernbedienung: die Tafel von diesem Gerät aus steuern. Beispieldaten: Familie Kessler und Kunststoffwerk Nordhang – nur auf diesem Gerät.</p>`],
+    ["ansicht","Ansicht",labF(typeof ansichtZeile==="function"&&ansichtZeile,false),""],
     ["alle-ma","Für alle Mitarbeiter",labF(typeof fnZeile==="function"&&fnZeile)+(typeof MEHR_SUB!=="undefined"&&MEHR_SUB.karteEinst?labZ("nav:karteEinst","ort","Karte beim Kunden","Farben, Umkreis und Anzahl der Anhaltspunkte"):"")+labF(typeof bspZeile==="function"&&typeof MEHR_SUB!=="undefined"&&MEHR_SUB.karteEinst&&bspZeile)+(angemeldet?labF(typeof wuEntwZeile==="function"&&wuEntwZeile):""),""],
     ["diag","Diagnose",labZ("labFehler","labFehler","Fehlerprotokoll",(n=>n?`${n} ${n===1?"Eintrag":"Einträge"} auf diesem Gerät – antippen zeigt Meldung, Stelle und App`:"Keine Fehler aufgezeichnet")(labListe(LAB_FEHLER).length))
       +labZ("labKopie","copy","Gerätebericht kopieren","Version, Gerät, Abgleich, Speicher und letzte Fehler als Text – für Fehlersuche oder Chat")

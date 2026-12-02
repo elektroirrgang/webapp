@@ -8,7 +8,11 @@
 const TOUR_APP=(()=>{ const p=location.pathname; return /\/evse\//.test(p)?"evse":/\/baustelle\//.test(p)?"baustelle":/\/echeck\//.test(p)?"echeck":"uebersicht"; })();
 const TOUR_NAME={uebersicht:"Übersicht",evse:"EVSE",baustelle:"Baustelle",echeck:"Gebäudetechnik"};
 const TOUR_FOLGE=["uebersicht","baustelle","evse","echeck"];
-const TOUR_SK="irrgang_tour", TOUR_PULS="irrgang_tour_puls";
+/* Tafel-Ansicht: welches Gerät spielt dieses Fenster? pc | handy | ipad – sonst "" (normale App).
+   Handy/iPad-Kapitel laufen im Geräte-Rahmen, ihre Erklärkarte zeigt die Tafel daneben (TOUR_EXTERN). Jeder Rahmen merkt sich seine Präsentation getrennt. */
+const TOUR_ROLLE=(()=>{ const n=String(window.name||""); return n==="vf-pc"?"pc":n.indexOf("vf-geraet:ipad")===0?"ipad":n.indexOf("vf-geraet")===0?"handy":""; })();
+const TOUR_EXTERN=TOUR_ROLLE==="handy"||TOUR_ROLLE==="ipad";
+const TOUR_SK="irrgang_tour"+(TOUR_EXTERN?":"+TOUR_ROLLE:""), TOUR_PULS="irrgang_tour_puls";
 /* kleine Helfer für die Schritte (alle Funktionen der Apps sind hier sichtbar, aber nicht in jeder App vorhanden) */
 const tourVg=id=>{ try{ if(typeof vgOpen==="function"&&DB.vorgaenge&&DB.vorgaenge.get(id)) vgOpen(DB.vorgaenge.get(id)); }catch(e){} };
 const tourKlick=sel=>{ const el=[...document.querySelectorAll(sel)].find(x=>x.getBoundingClientRect().width>0); if(el) el.click(); return !!el; };
@@ -27,13 +31,19 @@ const KAPITEL=[
   {k:"industrie",app:"uebersicht",t:"Industriekunde",s:"Kunststoffwerk Nordhang: Rahmenauftrag, Meldungen, Maschinen"},
   {k:"privat",app:"uebersicht",t:"Privatkunde",s:"Familie Kessler: Haus, Dokumente, Prüfungen"},
   {k:"buero",app:"uebersicht",t:"Büro und Ablage",s:"Benachrichtigungen, Bibliothek, Statistik, Messgeräte"},
+  {k:"konto",app:"uebersicht",t:"Konto und Einstellungen",s:"Profilbild, Name, Darstellung, Wünsche"},
+  {k:"handbuch",app:"uebersicht",t:"Betriebshandbuch",s:"Wie wir arbeiten – Sicherheit, Baustelle, Material"},
   {k:"baustelle",app:"baustelle",t:"Baustelle",s:"Übergaben, Material und Notizen – Dachgeschoss Kessler, Halle 4"},
   {k:"evse",app:"evse",t:"Wallbox-Prüfung",s:"Wallbox Kessler, Ladeparks bei Nordhang – einer überfällig, einer neu"},
   {k:"echeck",app:"echeck",t:"E-Check",s:"Installationsprüfung Haus Kessler – Gebäude, Messen, Mängel"},
   {k:"verteiler",app:"echeck",t:"Verteiler und Pläne",s:"Legende, Schrankansicht, QR-Aufkleber, NSHV und Verteilerplan"},
   {k:"vplan",app:"echeck",t:"Verteilerplan (CAD)",s:"Plansatz aus der Legende: Stromlaufplan, KNX-Aktor, Klemmenplan, Tabelle wie Excel, PDF"},
   {k:"knx",app:"echeck",t:"KNX",s:"KNX-Projekt Kessler: Topologie, Geräte, Programmieren"},
-  {k:"netzwerk",app:"echeck",t:"Netzwerk und Geräte",s:"Netzwerkprüfung Haus Kessler, Geräteprüfung"}];
+  {k:"netzwerk",app:"echeck",t:"Netzwerk und Geräte",s:"Netzwerkprüfung Haus Kessler, Geräteprüfung"},
+  /* geraet: läuft in der Tafel-Ansicht auf dem Handy bzw. iPad, die Erklärkarte steht daneben */
+  {k:"handy",app:"uebersicht",geraet:"handy",t:"Am Handy",s:"Dock, Startseite anpassen, Anmelden, Scanner, Profilbild, Mitteilungen"},
+  {k:"handybau",app:"baustelle",geraet:"handy",t:"Baustelle am Handy",s:"Übergabe mit Fotos, Material, Notizen"},
+  {k:"ipad",app:"echeck",geraet:"ipad",t:"Am iPad",s:"Messen vor Ort, Schrankansicht, KNX programmieren, Netzwerk"}];
 const TOURS={
   uebersicht:[
     {k:"einstieg",v:"start",kap:true,t:"Die Irrgang-Apps",x:"Vier Apps, ein Firmenkonto – vom Anruf bis zum Prüfprotokoll.",d:["Übersicht – Büro, Aufträge, Kunden, Anlagen","Baustelle – der Alltag draußen","EVSE – Wallbox-Prüfungen nach Norm","Gebäudetechnik – Installation, Verteiler, KNX, Netzwerk"]},
@@ -62,7 +72,18 @@ const TOURS={
     {k:"buero",v:"bibliothek",ziel:".bib-kopf, #res",t:"Bibliothek",x:"Alle Dokumente, Fotos und Protokolle – sortiert nach Kunde.",d:["Feste Ordner: Angebote, Pläne, Prüfprotokolle, Fotos …","Echtes SharePoint – im Büro genauso im Explorer","Vorschaubilder der PDFs"]},
     {k:"buero",v:"uebersicht",ziel:"#res, #app .narrow",t:"Statistik",x:"Wie läuft es? Aufträge, Prüfungen und Baustellen in Zahlen.",d:["Je Woche und Monat","Nur für Chef und Büro"]},
     {k:"buero",v:"geraete",ziel:"#res, #app .narrow",t:"Messgeräte",x:"Unsere Prüfgeräte mit Kalibrierung.",d:["Wann muss welches Gerät zur Kalibrierung","Wird in den Prüfprotokollen automatisch eingetragen"]},
-    {k:"buero",v:"start",ziel:"#avBtn:not([hidden]), .sf-ich",t:"Konto und Einstellungen",x:"Name, Profilbild, Abgleich und Textgröße.",d:["Chef und Büro verwalten Mitarbeiter und Rechte","„Wünsche und Feedback“ – jeder kann Ideen eintragen und abstimmen"]}],
+    {k:"konto",v:"start",ziel:"#avBtn:not([hidden]), .sf-ich",t:"Konto und Einstellungen",x:"Unten links das eigene Bild – dahinter Profil und Einstellungen.",d:["Chef und Büro verwalten Mitarbeiter und Rechte","„Wünsche und Feedback“ – jeder kann Ideen eintragen und abstimmen"]},
+    {k:"konto",v:"konto",ziel:".pf-karte, .pf-seite",t:"Mein Profil",x:"Jeder pflegt sein Profil selbst.",d:["Auf das Bild tippen: Profilbild aus Kamera oder Galerie, direkt zuschneiden","Vorname, Nachname und „So möchte ich begrüßt werden“ – z. B. Max","Den Namen sehen die Kollegen bei „Dabei“ und als Ersteller"]},
+    {k:"konto",v:"mehr",ziel:".konto-s, #app .narrow",t:"Einstellungen",x:"Alles an einer Stelle – in allen vier Apps gleich aufgebaut.",d:["Darstellung: hell oder dunkel, Textgröße","Apps: mit einem Tipp in die anderen Apps","Dieses Gerät: Benachrichtigungen und Speicher","Mitmachen: Wünsche und Feedback"]},
+    {k:"handbuch",v:"hb",ziel:"#app .narrow, #res",t:"Betriebshandbuch",x:"Wie wir arbeiten – nachlesen am Handy, auf der Baustelle, ohne Ordner.",d:["Allgemeines, Sicherheit, Baustelle, Material …","Neu oder geändert steht oben","Chef und Büro geben Artikel frei – mit Stand und Datum"]},
+    {k:"handbuch",vor:()=>({v:"hb",id:"hb-5sr"}),ziel:"#app .narrow",t:"Ein Artikel",x:"Die fünf Sicherheitsregeln – mit Schaubild.",d:["Checklisten zum Abhaken vor Ort","Verweise auf andere Artikel","Am Handy genauso lesbar"]},
+    {k:"handy",kap:true,t:"Am Handy",x:"Die Apps sind fürs Handy gemacht – als App auf dem Home-Bildschirm.",d:["iPhone: schwebendes Dock wie im App Store","Android: Leiste unten wie gewohnt","Alles mit dem Daumen erreichbar"]},
+    {k:"handy",v:"start",ziel:"nav.navbar",t:"Das Dock",x:"Unten die wichtigsten Bereiche – Start, Aufträge, Kunden, Bibliothek, Produkte.",d:["Am iPhone: Pille gedrückt halten und zur Seite ziehen wechselt den Bereich","Der Rest steht als Karten auf der Startseite"]},
+    {k:"handy",v:"start",tun:()=>tourKlick('[data-act="dbAnpassen"]'),ziel:".wg-raster, .apps, #app .narrow",t:"Startseite anpassen",x:"Den Stift antippen – Karten verschieben, ein- und ausblenden.",d:["Gedrückt halten und ziehen","„Fertig“ speichert – auf allen Geräten gleich","Jeder sieht, was er braucht"]},
+    {k:"handy",v:"start",tun:()=>tourKlick('[data-act="dbFertig"]'),ziel:".robanner, #app .narrow",t:"„Du bist abgemeldet“",x:"Steht das oben, ist die Anmeldung abgelaufen – arbeiten geht trotzdem weiter.",d:["Alles bleibt erst einmal auf dem Handy","„Anmelden“ tippen und das Firmenkonto wählen","Danach gleicht die App alles von selbst ab"]},
+    {k:"handy",v:"start",ziel:"#qrBtn",t:"Scanner",x:"Oben rechts: QR-Aufkleber am Verteiler oder an der Wallbox scannen.",d:["Die App öffnet genau diesen Verteiler","Neuer Aufkleber: die App fragt, wo er klebt"]},
+    {k:"handy",v:"konto",ziel:".pf-karte, .pf-seite",t:"Profilbild am Handy",x:"Auf das Bild tippen – Foto machen oder aus der Galerie nehmen, dann zuschneiden.",d:["Verschieben und zoomen mit zwei Fingern","„So möchte ich begrüßt werden“: so spricht dich die App an"]},
+    {k:"handy",v:"meldungen",ziel:".ml-kats, #mlSeite, .ml-wrap, #app .narrow",t:"Mitteilungen",x:"Neue Meldung, Material da, Auftrag zugewiesen – kommt als Mitteilung aufs Handy.",d:["Antippen führt direkt hin","Am iPhone geht das nur mit der App auf dem Home-Bildschirm – dann Mitteilungen erlauben"]}],
   baustelle:[
     {k:"baustelle",kap:true,t:"Baustelle",x:"Die App für den Alltag draußen – vom Handy aus, auch ohne Netz.",d:["Baustellen mit Übergaben und Fotos","Material direkt ans Büro","Notizen, Checklisten und Skizzen"]},
     {k:"baustelle",v:"start",ziel:"#navbar",t:"Die Bereiche",x:"Baustellen, Aufträge, Notizen, Material, Kunden und Bibliothek."},
@@ -74,7 +95,12 @@ const TOURS={
     {k:"baustelle",v:"baustelle",id:"demo-b2",ziel:".infok2, #app .narrow",t:"Industrie-Baustelle",x:"Halle 4 bei Nordhang: neue Unterverteilung für zwei Spritzgießmaschinen.",d:["Hinweise zum Werk: Pförtner, Unterweisung","Material: NYY-J 5×25, Kabelrinne – schon bestellt"]},
     {k:"baustelle",v:"notizen",ziel:"#res, #app .narrow",t:"Notizen",x:"Eigene Notizen, Checklisten, Skizzen und Fotos.",d:["Privat, mit Kollegen oder der ganzen Firma geteilt","Planungstafel für die Woche","Skizzen mit dem Stift auf dem iPad"]},
     {k:"baustelle",v:"material",ziel:"#res, #app .narrow",t:"Material",x:"Alle Anforderungen mit Stand.",d:["angefordert → bestellt → da","Zu welcher Baustelle es gehört"]},
-    {k:"baustelle",v:"auftraege",ziel:"#res, #app .narrow",t:"Aufträge",x:"Dieselben Aufträge wie in der Übersicht.",d:["Mit Termin wird daraus eine Baustelle","Ist die Baustelle fertig, ist der Auftrag erledigt"]}],
+    {k:"baustelle",v:"auftraege",ziel:"#res, #app .narrow",t:"Aufträge",x:"Dieselben Aufträge wie in der Übersicht.",d:["Mit Termin wird daraus eine Baustelle","Ist die Baustelle fertig, ist der Auftrag erledigt"]},
+    {k:"handybau",kap:true,t:"Baustelle am Handy",x:"Draußen zählt jede Minute – die Übergabe dauert zwei.",d:["Funktioniert auch ohne Netz","Fotos direkt aus der Kamera","Material geht automatisch ans Büro"]},
+    {k:"handybau",v:"start",ziel:"#res, #app .narrow",t:"Meine Baustellen",x:"Oben die eigenen Aufträge, darunter alle laufenden Baustellen.",d:["Erledigt melden mit einem Tipp","Suchen nach Kunde oder Ort"]},
+    {k:"handybau",v:"baustelle",id:"demo-b1",ziel:".infok2, #app .narrow",t:"Dachgeschoss Kessler",x:"Alles zur Baustelle: Adresse mit Route, Notizen, Übergaben.",d:["Schlüssel und Ansprechpartner stehen in der Notiz","Übergaben der Kollegen mit Kürzel"]},
+    {k:"handybau",v:"baustelle",id:"demo-b1",ziel:'[data-act="neuerEintrag"]',t:"Übergabe schreiben",x:"Stand, Offen, Material – tippen oder diktieren, Fotos dazu.",d:["Fehlendes Material geht als Anforderung ans Büro","Der nächste Kollege weiß sofort Bescheid"]},
+    {k:"handybau",v:"material",ziel:"#res, #app .narrow",t:"Material",x:"Was angefordert ist – und ob es bestellt oder schon da ist.",d:["Bescheid, sobald das Büro bestellt hat","„Aus dem Lager“ – dann wird nichts bestellt"]}],
   evse:[
     {k:"evse",kap:true,t:"EVSE – Wallbox-Prüfung",x:"Prüfprotokolle für Ladeeinrichtungen – Schritt für Schritt geführt.",d:["DIN VDE 0100-600 und 0100-722","Messwerte mit Grenzwerten","Am Ende ein fertiges PDF für den Kunden"]},
     {k:"evse",v:"start",ziel:"#navbar",t:"Die Bereiche",x:"Start, Kunden, Prüfungen, Fällig, Katalog und Bibliothek."},
@@ -102,20 +128,23 @@ const TOURS={
     {k:"verteiler",vor:()=>({v:"vt",g:"g-demo-s7",id:"n-v-nshv"}),tun:()=>tourLegAnsicht("liste"),ziel:".leg-gl",t:"NSHV im Werk",x:"Kunststoffwerk Nordhang: Abgänge der Niederspannungshauptverteilung.",d:["Gruppiert nach Verwaltung, Produktion, Außen","NH-Sicherungslasttrennschalter mit Leitung und Länge","Jeder Abgang führt zum nächsten Verteiler"]},
     {k:"vplan",kap:true,t:"Verteilerpläne – unser CAD",x:"Aus der Legende eines Verteilers entsteht der komplette Plansatz – wie mit hagercad, nur direkt in der App und ohne alles abzutippen.",d:["Deckblatt, Inhalt, Strangschema, Stromlaufpläne, Listen, Klemmenpläne","Tabelle wie Excel oder Zeichnung – oder beides nebeneinander","Mit Maus, Finger oder Stift","Als PDF in A3 für Schranktür und Ordner"]},
     {k:"vplan",v:"plaene",ziel:".pw-start, #app .narrow",t:"Pläne – eigene Programme",x:"Verteilerpläne, Gebäudepläne und KNX-Planung. Am PC öffnet jedes in einem eigenen Fenster – wie ein eigenes Programm neben der App. In der Vorführung bleibt es im selben Fenster.",d:["Verteilerpläne brauchen nichts Neues – sie entstehen aus jedem Verteiler der App","Am Handy und iPad öffnen sie direkt in der App"]},
-    {k:"vplan",vor:()=>({v:"pw",k:"vt"}),ziel:".pw-leib, .pw, #app",t:"Alle Verteilerpläne",x:"Links die Kunden, rechts jeder Verteiler als Plan mit Vorschau – hier Familie Kessler und Kunststoffwerk Nordhang.",d:["Oben umschalten: Verteilerpläne, Gebäudepläne, KNX-Planung","Auf jeder Karte Stand und „abgeschlossen“","„HagerCAD-PDF übernehmen“: alte Pläne aus hagercad einlesen"]},
-    {k:"vplan",vor:tourVpK(3),tun:()=>tourVpAns("plan"),ziel:".vpw-reg, .vpo-reg, .vpw-band, #app",t:"Die Arbeitsfläche",x:"Aufgebaut wie Office: oben die Register Datei, Start, Einfügen, Plan, Ansicht und Hilfe, darunter die Befehle des Registers.",d:["Links die Werkzeuge: Auswahl, Stift, Text, Linien, Radierer","In der Mitte das Blatt in A3, rechts die Eigenschaften des gewählten Abgangs","Unten alle Blätter als Reiter, ganz unten Zoom, Raster und Schwarz-Weiß","Oben rechts die Suche nach Befehlen und Blättern (Strg + K)"]},
-    {k:"vplan",vor:tourVpK(0),tun:()=>tourVpAns("plan"),ziel:".vp-rumpf, #app",t:"Deckblatt",x:"Zählerschrank / HV bei Familie Kessler – Kunde, Anlage, Plannummer und Index kommen aus den Planangaben.",d:["Schriftfeld im Irrgang-Stil auf jedem Blatt","Bei jeder Änderung den Index hochzählen – mit Datum und Namen","Unten die Reiter: alle Blätter des Plansatzes"]},
-    {k:"vplan",vor:tourVpK(1),ziel:".vp-rumpf, #app",t:"Inhaltsverzeichnis",x:"Alle Blätter mit Nummer und Inhalt – pflegt sich selbst.",d:["Kommt ein Stromkreis dazu, wächst der Plansatz mit","Nichts mehr von Hand nummerieren"]},
-    {k:"vplan",vor:tourVpK(0),tun:()=>tourVpBlatt("Strangschema"),ziel:".vp-rumpf, #app",t:"Strangschema",x:"Woher kommt der Strom? Vom Hausanschluss über den Zählerschrank bis zum letzten Unterverteiler.",d:["HAK → Zählerschrank/HV → UV EG, UV Garage, UV OG/DG","Je Verteiler die Einspeisung: Vorsicherung, Leitung, Länge","Ergibt sich aus den Angaben – nichts zeichnen"]},
-    {k:"vplan",vor:tourVpK(0),tun:()=>tourVpBlatt("RCD -F1.0"),ziel:".vp-rumpf, #app",t:"Hauptstromlaufplan",x:"Je RCD-Gruppe ein Blatt – mit Symbolen, Betriebsmittelkennzeichen und Querverweisen wie im Normplan.",d:["-F1.0 ist der RCD, -F1.0.1 sein erster Automat","Unter jedem Abgang: Kabel, Querschnitt, Länge, Klemme -X1","Abgang antippen – rechts bearbeiten, der Plan zeichnet sich neu"]},
-    {k:"vplan",vor:tourVpK(0),tun:()=>tourVpBlatt("Aktorbelegung"),ziel:".vp-rumpf, #app",t:"KNX-Aktor im Plan",x:"Automat → Aktorkanal → Reihenklemme → Leitung – so, wie wir im Schrank verdrahten.",d:["Schaltaktor -D01: Kanäle A bis E belegt, der Rest steht als Reserve da","Im Stromlaufplan sitzt der Kanal zwischen Automat und Klemme","Die Belegung geht danach in die ETS"]},
-    {k:"vplan",vor:tourVpK(0),tun:()=>tourVpBlatt("Betriebsmittelliste"),ziel:".vp-rumpf, #app",t:"Betriebsmittelliste",x:"Alle Geräte im Verteiler mit Kennzeichen und Bezeichnung – Blatt für Blatt fortgeschrieben.",d:["Grundlage für die Bestellung beim Großhandel","Geräte kommen aus dem Katalog – Hager, Schneider und Co."]},
-    {k:"vplan",vor:tourVpK(0),tun:()=>tourVpBlatt("Klemmenplan"),ziel:".vp-rumpf, #app",t:"Klemmenplan",x:"Klemmleisten je RCD-Gruppe: -X1, -X2 …, fortlaufend nummeriert mit L, N, PE und Reserven.",d:["Dazu Verdrahtungsliste und Klemmen-Stückliste","Beschriftung passt zum WAGO-Drucker"]},
-    {k:"vplan",vor:tourVpK(3),tun:()=>tourVpAns("tabelle"),ziel:".vp-rumpf, #app",t:"Tabelle wie Excel",x:"Alle Abgänge in einer Tabelle – für die schnelle Aufnahme vor Ort oder im Büro.",d:["Tab und Enter wie in Excel, nach unten ziehen füllt aus (F1, F2, F3 …)","Aus Excel kopieren und hier einfügen","Automaten aus dem Katalog – die zuletzt benutzten stehen oben","Spalten per Ziehen umsortieren"]},
-    {k:"vplan",vor:tourVpK(3),tun:()=>tourVpAns("beides"),ziel:".vp-rumpf, #app",t:"Tabelle und Plan zusammen",x:"Links tippen, rechts steht es sofort im Stromlaufplan.",d:["Markierte Zeile = markierter Abgang im Plan","Mehrere Zeilen auf einmal ändern","Rückgängig mit Strg + Z"]},
-    {k:"vplan",vor:tourVpK(3),tun:()=>tourVpAns("plan"),ziel:".vpw-band, .vpo-band, #app",t:"Prüfen",x:"Der Plan prüft sich selbst – z. B. ob Leitung und Absicherung zusammenpassen und ob Angaben fehlen.",d:["Warnungen und Hinweise getrennt","Antippen springt direkt zur Stelle","Werkzeuge links: Stift, Text, Linien – Notizen direkt aufs Blatt"]},
-    {k:"vplan",vor:tourVpK(3),ziel:".vpw-kopf, .vpo-kopf, #app",t:"Drucken und PDF",x:"Der ganze Plansatz als PDF in A3 quer – schwarz-weiß oder farbig.",d:["Landet im Kundenordner unter „Pläne“","Jeder Monteur sieht den Plan am Handy – ohne hagercad"]},
-    {k:"vplan",vor:()=>({v:"vplan",g:"g-demo-s7",id:"n-v-nshv",b:0,zur:{v:"vt",g:"g-demo-s7",id:"n-v-nshv"}}),tun:()=>{ tourVpAns("plan"); tourVpBlatt("Strangschema"); },ziel:".vp-rumpf, #app",t:"Industrie: NSHV",x:"Kunststoffwerk Nordhang: Trafo → NSHV → Unterverteiler je Halle und Etage → Steuerschrank der Maschine.",d:["Abgänge mit NH-Sicherungslasttrennschaltern","Jeder Abgang, der einen Verteiler speist, erscheint im Strangschema","Derselbe Plan wie im Haus – nur größer"]},
+    {k:"vplan",prog:true,vor:()=>({v:"pw",k:"vt",s:"start"}),ziel:".vpo-seite, #app",t:"Das Programm Verteilerpläne",x:"Eigenes Fenster mit eigener Leiste: Neuer Plan, Start, Verteilerpläne, Kunden, Vorlagen, Anleitung – ganz unten „Zur App“.",d:["Neu: aus einer Vorlage, als leerer Verteiler oder aus einem HagerCAD-PDF","Zuletzt bearbeitet und Überblick: Pläne, Kunden, Stromkreise","Oben die Suche über alle Verteiler und Kunden"]},
+    {k:"vplan",prog:true,vor:()=>({v:"pw",k:"vt",s:"plaene"}),ziel:".vpo-seite, #app",t:"Alle Verteilerpläne",x:"Jeder Verteiler der App ist automatisch ein Plan – nichts anlegen, nichts abtippen.",d:["Vorschau des Stromlaufplans auf jeder Karte","Sortieren nach zuletzt, Name oder Kunde – als Kacheln oder Liste","„in Arbeit“ oder „abgeschlossen“"]},
+    {k:"vplan",prog:true,vor:()=>({v:"pw",k:"vt",s:"vorlagen"}),ziel:".vpo-seite, #app",t:"Vorlagen",x:"Fertige Legenden: Wohnung, Einfamilienhaus, Werkstatt, Steuerungen wie Außenbeleuchtung.",d:["Kunde und Bezeichnung wählen – fertig","Kennzeichen vergibt das Programm nach unserem Schema","Absicherung, Querschnitt und RCD-Typ immer ans Projekt anpassen"]},
+    {k:"vplan",prog:true,vor:()=>({v:"pw",k:"vt",s:"anleitung"}),ziel:".vpo-seite, #app",t:"Anleitung",x:"Die Bedienung steht im Programm selbst – Kapitel für Kapitel.",d:["Neuer Plan, Arbeitsfläche, Abgänge, Zeichnen","Steuerungen und Klemmen, HagerCAD-PDF, Prüfen und Drucken","Alle Tastenkürzel"]},
+    {k:"vplan",prog:true,vor:tourVpK(3),tun:()=>tourVpAns("plan"),ziel:".vpw-reg, .vpo-reg, .vpw-band, #app",t:"Die Arbeitsfläche",x:"Aufgebaut wie Office: oben die Register Datei, Start, Einfügen, Plan, Ansicht und Hilfe, darunter die Befehle des Registers.",d:["Links die Werkzeuge: Auswahl, Stift, Text, Linien, Radierer","In der Mitte das Blatt in A3, rechts die Eigenschaften des gewählten Abgangs","Unten alle Blätter als Reiter, ganz unten Zoom, Raster und Schwarz-Weiß","Oben rechts die Suche nach Befehlen und Blättern (Strg + K)"]},
+    {k:"vplan",prog:true,vor:tourVpK(0),tun:()=>tourVpAns("plan"),ziel:".vp-rumpf, #app",t:"Deckblatt",x:"Zählerschrank / HV bei Familie Kessler – Kunde, Anlage, Plannummer und Index kommen aus den Planangaben.",d:["Schriftfeld im Irrgang-Stil auf jedem Blatt","Bei jeder Änderung den Index hochzählen – mit Datum und Namen","Unten die Reiter: alle Blätter des Plansatzes"]},
+    {k:"vplan",prog:true,vor:tourVpK(1),ziel:".vp-rumpf, #app",t:"Inhaltsverzeichnis",x:"Alle Blätter mit Nummer und Inhalt – pflegt sich selbst.",d:["Kommt ein Stromkreis dazu, wächst der Plansatz mit","Nichts mehr von Hand nummerieren"]},
+    {k:"vplan",prog:true,vor:tourVpK(0),tun:()=>tourVpBlatt("Strangschema"),ziel:".vp-rumpf, #app",t:"Strangschema",x:"Woher kommt der Strom? Vom Hausanschluss über den Zählerschrank bis zum letzten Unterverteiler.",d:["HAK → Zählerschrank/HV → UV EG, UV Garage, UV OG/DG","Je Verteiler die Einspeisung: Vorsicherung, Leitung, Länge","Ergibt sich aus den Angaben – nichts zeichnen"]},
+    {k:"vplan",prog:true,vor:tourVpK(0),tun:()=>tourVpBlatt("RCD -F1.0"),ziel:".vp-rumpf, #app",t:"Hauptstromlaufplan",x:"Je RCD-Gruppe ein Blatt – mit Symbolen, Betriebsmittelkennzeichen und Querverweisen wie im Normplan.",d:["-F1.0 ist der RCD, -F1.0.1 sein erster Automat","Abgang anklicken: rechts Ort, Leitung und Länge – daraus Adern, Reserveadern und Spannungsfall","Kabel -W… und Klemmleiste -X… sind vorbelegt","Mit Umschalt mehrere Abgänge auf einmal ändern"]},
+    {k:"vplan",prog:true,vor:tourVpK(0),tun:()=>tourVpBlatt("Aktorbelegung"),ziel:".vp-rumpf, #app",t:"KNX-Aktor im Plan",x:"Automat → Aktorkanal → Reihenklemme → Leitung – so, wie wir im Schrank verdrahten.",d:["Schaltaktor -D01: Kanäle A bis E belegt, der Rest steht als Reserve da","Im Stromlaufplan sitzt der Kanal zwischen Automat und Klemme","Die Belegung geht danach in die ETS"]},
+    {k:"vplan",prog:true,vor:tourVpK(0),tun:()=>tourVpBlatt("Betriebsmittelliste"),ziel:".vp-rumpf, #app",t:"Betriebsmittelliste",x:"Alle Geräte im Verteiler mit Kennzeichen und Bezeichnung – Blatt für Blatt fortgeschrieben.",d:["Grundlage für die Bestellung beim Großhandel","Geräte kommen aus dem Katalog – Hager, Schneider und Co."]},
+    {k:"vplan",prog:true,vor:tourVpK(0),tun:()=>tourVpBlatt("Klemmenplan"),ziel:".vp-rumpf, #app",t:"Klemmenplan",x:"Klemmleisten je RCD-Gruppe: -X1, -X2 …, fortlaufend nummeriert mit L, N, PE und Reserven.",d:["Steuerungen (Außenbeleuchtung, Stromstoß, Zeitschaltuhr mit Schütz): Klemmen, Brücken und Drähte rechnet das Programm selbst","Dazu Verdrahtungsliste und Klemmen-Stückliste","Beschriftung passt zum WAGO-Drucker"]},
+    {k:"vplan",prog:true,vor:tourVpK(3),tun:()=>tourVpAns("tabelle"),ziel:".vp-rumpf, #app",t:"Tabelle wie Excel",x:"Alle Abgänge in einer Tabelle – für die schnelle Aufnahme vor Ort oder im Büro.",d:["Tab und Enter wie in Excel, nach unten ziehen füllt aus (F1, F2, F3 …)","Aus Excel kopieren und hier einfügen","Automaten aus dem Katalog – die zuletzt benutzten stehen oben","Spalten per Ziehen umsortieren"]},
+    {k:"vplan",prog:true,vor:tourVpK(3),tun:()=>tourVpAns("beides"),ziel:".vp-rumpf, #app",t:"Tabelle und Plan zusammen",x:"Links tippen, rechts steht es sofort im Stromlaufplan.",d:["Markierte Zeile = markierter Abgang im Plan","Mehrere Zeilen auf einmal ändern","Rückgängig mit Strg + Z"]},
+    {k:"vplan",prog:true,vor:tourVpK(3),tun:()=>tourVpAns("plan"),ziel:".vpw-band, .vpo-band, #app",t:"Prüfen",x:"„Prüfen“ listet Warnungen und Hinweise – antippen springt direkt zur Stelle.",d:["Ein automatischer Plan ist so gut wie die Legende dahinter","Komplizierte Pläne vor der Ausgabe von einem Zweiten gegenprüfen lassen","Werkzeuge links: Stift, Textmarker, Text, Linie, Pfeil, Symbol – wird mitgedruckt","Am Stiftmonitor zeichnet der Stift, der Finger verschiebt"]},
+    {k:"vplan",prog:true,vor:tourVpK(3),ziel:".vpw-kopf, .vpo-kopf, #app",t:"Drucken und PDF",x:"Der ganze Plansatz als PDF in A3 quer – schwarz-weiß oder farbig (Strg + P).",d:["Planangaben: Plannummer, Index, Anlage, Ort, Einspeisung, Angebot und Bestellung","Jeder Monteur sieht den Plan am Handy – ohne hagercad"]},
+    {k:"vplan",prog:true,vor:()=>({v:"vplan",g:"g-demo-s7",id:"n-v-nshv",b:0,zur:{v:"vt",g:"g-demo-s7",id:"n-v-nshv"}}),tun:()=>{ tourVpAns("plan"); tourVpBlatt("Strangschema"); },ziel:".vp-rumpf, #app",t:"Industrie: NSHV",x:"Kunststoffwerk Nordhang: Trafo → NSHV → Unterverteiler je Halle und Etage → Steuerschrank der Maschine.",d:["Abgänge mit NH-Sicherungslasttrennschaltern","Jeder Abgang, der einen Verteiler speist, erscheint im Strangschema","Derselbe Plan wie im Haus – nur größer"]},
     {k:"knx",kap:true,t:"KNX",x:"KNX-Projekte im selben Gebäude wie Verteiler und Prüfung.",d:["Geräte bei der Begehung zählen","Topologie mit Linien, Kopplern und Netzteilen","Adressen vergeben und zu zweit programmieren"]},
     {k:"knx",vor:()=>({v:"kx",g:"g-k_demo-k6",tab:"ueb"}),ziel:"#app .narrow, #res, #app",t:"KNX-Projekt Kessler",x:"Über 90 Geräte in allen Räumen – KG bis OG fertig, das DG wird gerade ausgebaut.",d:["Programmiert, eingebaut, geprüft – je Gerät abgehakt","Ein Raumthermostat ist als defekt gemeldet","Räume sind dieselben wie im E-Check"]},
     {k:"knx",vor:()=>({v:"kx",g:"g-k_demo-k6",tab:"topo"}),ziel:"#app .narrow, #res, #app",t:"Topologie",x:"Linie 1.1 für KG, EG und Garage, Linie 1.2 für OG und DG.",d:["Linienkoppler und Spannungsversorgung je Linie","Busstrom gegen das Netzteil gerechnet","Warnung, wenn eine Linie zu voll wird"]},
@@ -123,6 +152,11 @@ const TOURS={
     {k:"netzwerk",v:"netzwerk",ziel:"#res, #app .narrow",t:"Netzwerkprüfung",x:"Datenverkabelung qualifizieren – Schrank, Patchfeld, Dosen.",d:["Messung z. B. mit dem SignalTEK NT","Ergebnis je Link mit Länge und Klasse"]},
     {k:"netzwerk",v:"ec",id:"demo-ec-netz",tab:"infra",ziel:"#app .narrow, #res",t:"Infrastruktur",x:"Serverschrank im Technikraum, Mini-Verteiler im DG und alle Dosen im Haus Kessler.",d:["Jede Dose mit Raum und Port","Fehler sofort sichtbar – z. B. Schlafzimmer und Terrasse","Beschriftung für den Etikettendrucker"]},
     {k:"netzwerk",v:"geraete",ziel:"#res, #app .narrow",t:"Geräteprüfung",x:"Ortsveränderliche Geräte mit Schutzklasse, Messwerten und Frist."},
+    {k:"ipad",kap:true,t:"Am iPad",x:"Vor Ort an der Anlage: messen, nachsehen, programmieren – groß genug für Pläne.",d:["Quer gehalten wie ein Laptop","Mit dem Stift zeichnen und markieren"]},
+    {k:"ipad",v:"ec",id:"demo-ec-anl",tab:"messen",ziel:"#app .narrow, #res",t:"Messen am iPad",x:"E-Check Haus Kessler: je Stromkreis die Messwerte, Grenzwert gleich daneben.",d:["Mängel mit Foto direkt am Messpunkt","Das Protokoll entsteht am Ende von selbst"]},
+    {k:"ipad",vor:()=>({v:"vt",g:"g-k_demo-k6",id:"dh-hv"}),tun:()=>tourLegAnsicht("verteiler"),ziel:".leg-reihe, #app .narrow",t:"Schrankansicht",x:"Der Zählerschrank so, wie er vor einem hängt – Reihe für Reihe.",d:["Freie Plätze antippen und belegen","QR-Aufkleber scannen öffnet genau diesen Verteiler"]},
+    {k:"ipad",vor:()=>({v:"kx",g:"g-k_demo-k6",tab:"geraete"}),ziel:"#app .narrow, #res, #app",t:"KNX programmieren",x:"Zu zweit: einer am Laptop mit der ETS, einer mit dem iPad im Raum.",d:["Gerät antippen, Programmiertaste drücken – die ETS-Seite sieht es sofort","Programmiert, eingebaut, geprüft – Raum für Raum abgehakt"]},
+    {k:"ipad",v:"netzwerk",ziel:"#res, #app .narrow",t:"Netzwerk vor Ort",x:"Dose für Dose messen – mit Länge, Verdrahtung und PoE.",d:["Fehler sofort sichtbar","Beschriftung für den Etikettendrucker"]},
     {k:"netzwerk",kap:true,t:"Das war’s",x:"Fragen? Alles, was hier gezeigt wurde, funktioniert am Handy, iPad und PC – mit demselben Firmenkonto.",d:["Ideen und Wünsche: Einstellungen › Wünsche und Feedback"]}]};
 
 let TOUR=null;
@@ -137,7 +171,7 @@ const kapVon=k=>KAPITEL.find(x=>x.k===k)||null;
 const kapSchritte=(app,k)=>(TOURS[app]||[]).map((s,i)=>({s,i})).filter(x=>x.s.k===k);
 const kapNach=k=>{ const i=KAPITEL.findIndex(x=>x.k===k); return i<0?null:KAPITEL[i+1]||null; };
 /* Nur auf iPad und PC (ab iPad-Breite) – auf dem Handy ist dafür kein Platz und keiner präsentiert vom Handy */
-const tourMoeglich=()=>matchMedia("(min-width:744px)").matches;
+const tourMoeglich=()=>TOUR_EXTERN||matchMedia("(min-width:744px)").matches;
 const tourMerk=()=>{ try{ if(TOUR) sessionStorage.setItem(TOUR_SK,JSON.stringify({app:TOUR.app,i:TOUR.i,kap:TOUR.kap||null})); else sessionStorage.removeItem(TOUR_SK); }catch(e){} };
 let tourPulsT=null;
 const tourPuls=an=>{ clearInterval(tourPulsT); const p=()=>{ try{ localStorage.setItem(TOUR_PULS,String(Date.now())); }catch(e){} }; if(an){ p(); tourPulsT=setInterval(p,4000); } else { try{ localStorage.removeItem(TOUR_PULS); }catch(e){} } };
@@ -163,7 +197,7 @@ const tourSvg=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d
    gesteuert wird über die Karte (Weiter/Zurück, Wischen), einen Bluetooth-Klicker oder lange auf den Kartenkopf drücken (Menü).
    Nur in der Pause bleibt ein kleiner runder Knopf zum Zurückkehren (lange drücken = Menü, verschiebbar). */
 function tourFab(){ if(!TOUR) return; let f=document.getElementById("tourFab");
-  if(!TOUR.pause||tourFernAn()){ f?.remove(); return; }   /* ferngesteuert: Pause/Weiter kommt vom iPad, an der Tafel kein Knopf */
+  if(!TOUR.pause||tourFernAn()||TOUR_EXTERN){ f?.remove(); return; }   /* ferngesteuert: Pause/Weiter kommt vom iPad, an der Tafel kein Knopf */
   if(!f){ document.body.insertAdjacentHTML("beforeend",`<button type="button" id="tourFab" aria-label="Präsentation steuern"></button>`); f=document.getElementById("tourFab");
     let pos=null; try{ pos=JSON.parse(localStorage.getItem("irrgang_tour_fab")||"null"); }catch(e){}
     const setz=(x,y)=>{ const w=f.offsetWidth||160, h=f.offsetHeight||48; f.style.left=Math.max(8,Math.min(innerWidth-w-8,x))+"px"; f.style.top=Math.max(8,Math.min(innerHeight-h-8,y))+"px"; };
@@ -200,6 +234,9 @@ async function tourZeig2(){ if(!TOUR) return; const L=TOURS[TOUR.app], s=L[TOUR.
   if(tourVorher&&tourVorher!==s){ if(tourVorher.auf&&typeof closeOverlays==="function") closeOverlays(); }
   if(!s.vg){ try{ if(typeof VG_SEL!=="undefined"&&VG_SEL){ VG_SEL=null; if(nav.v==="auftraege"&&!s.tun) render(); } }catch(e){} }
   tourVorher=s;
+  /* Tafel-Ansicht: Schritte im Pläne-Programm (prog:true) laufen im echten Programm – der PC-Rahmen lädt dafür um, die Präsentation geht danach weiter */
+  if(TOUR_ROLLE==="pc"&&typeof PW_PROG!=="undefined"&&typeof pwVfLaden==="function"&&!!s.prog!==PW_PROG){ tourMerk();
+    const zz=s.vor?s.vor():{v:s.v||"start"}; pwVfLaden(s.prog?"#programm=plaene-vt&ziel="+encodeURIComponent(JSON.stringify(zz)):""); return; }
   /* Seite wechseln, falls der Schritt woanders spielt */
   let z=s.vor?s.vor():null; if(!z&&s.v) z={v:s.v,...(s.id?{id:s.id}:{}),...(s.tab?{tab:s.tab}:{})};
   if(z&&typeof go==="function"){ const DET=["kunde","baustelle","anl","masch"]; if(DET.includes(z.v)&&!z.id){ const k=(typeof live==="function"?live("kunden"):[])[0]; if(z.v==="kunde"&&k) z.id=k.id; }
@@ -215,7 +252,7 @@ async function tourZeig2(){ if(!TOUR) return; const L=TOURS[TOUR.app], s=L[TOUR.
 /* Tafel-Ansicht (../vorfuehren/): läuft die App dort im Rahmen, erfährt die Seite nach jedem Schritt App, Ansicht und Kapitel – Handy und iPad laufen mit */
 function tourMelden(s){ try{ if(window.parent===window||!TOUR) return; s=s||TOURS[TOUR.app][TOUR.i]; const n=typeof nav!=="undefined"?JSON.parse(JSON.stringify(nav)):null;
   const k=TOUR.kap||s.k||null, K=k?kapSchritte(TOUR.app,k):null, j=K?K.findIndex(x=>x.i===TOUR.i)+1:TOUR.i+1, kn=KAPITEL.findIndex(x=>x.k===k);
-  window.parent.postMessage({irrTour:{app:TOUR.app,i:TOUR.i,kap:k,t:s.t,x:s.x||"",d:s.d||[],j,n:K?K.length:TOURS[TOUR.app].length,kapT:(kapVon(k)||{}).t||"",kapNr:kn+1,pause:!!TOUR.pause,nav:n}},location.origin); }catch(e){} }
+  window.parent.postMessage({irrTour:{app:TOUR.app,i:TOUR.i,kap:k,t:s.t,x:s.x||"",d:s.d||[],j,n:K?K.length:TOURS[TOUR.app].length,kapT:(kapVon(k)||{}).t||"",kapNr:kn+1,pause:!!TOUR.pause,nav:n,rolle:TOUR_ROLLE,prog:!!s.prog}},location.origin); }catch(e){} }
 /* Platz für die Karte: rechts, links, unten, oben – sonst unten in die Ecke über das Ziel */
 function tourPlatz(x,y,w,h,bw,bh,W,H){ const g=20, rand=16, c=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
   const opt=[["r",W-(x+w)-g-rand>=bw,()=>({left:x+w+g,top:c(y+h/2-bh/2,rand,H-bh-rand)})],["l",x-g-rand>=bw,()=>({left:x-g-bw,top:c(y+h/2-bh/2,rand,H-bh-rand)})],
@@ -225,6 +262,10 @@ function tourPlatz(x,y,w,h,bw,bh,W,H){ const g=20, rand=16, c=(v,lo,hi)=>Math.ma
   for(const k of reihe){ const o=opt.find(x=>x[0]===k); if(o[1]) return o[2](); }
   return {left:W-bw-rand,top:c(H/2-bh/2,rand,H-bh-rand),dock:true}; /* kein Platz: Karte rechts andocken, Hervorhebung wird links davon gekürzt */ }
 function tourMale(el,s){ const sp=document.getElementById("tourSpot"), bx=document.getElementById("tourBox"), ly=document.getElementById("tourLayer"); if(!sp||!bx||!TOUR) return; const L=TOURS[TOUR.app], i=TOUR.i;
+  if(TOUR_EXTERN){ bx.style.display="none"; ly.classList.toggle("kap",!el);
+    if(el){ const r=el.getBoundingClientRect(), p=8; Object.assign(sp.style,{left:Math.max(4,r.left-p)+"px",top:Math.max(4,r.top-p)+"px",width:Math.min(innerWidth-8,r.width+2*p)+"px",height:Math.min(innerHeight-8,r.height+2*p)+"px",opacity:1}); sp.classList.remove("leer"); }
+    else { Object.assign(sp.style,{left:"50%",top:"50%",width:"0px",height:"0px",opacity:0}); sp.classList.add("leer"); }
+    return; }
   const K=TOUR.kap?kapSchritte(TOUR.app,TOUR.kap):null, j=K?Math.max(0,K.findIndex(x=>x.i===i)):i, n=K?K.length:L.length, letzte=j===n-1;
   const naechste=TOUR_FOLGE[TOUR_FOLGE.indexOf(TOUR.app)+1], kapN=TOUR.kap?kapNach(TOUR.kap):null, kap=!!s.kap||!el, kt=(kapVon(s.k)||{}).t||"";
   const knopf=letzte?(TOUR.kap?(kapN?`<button class="tb-w" data-tour="kapitel" data-v="${kapN.k}">Weiter: ${esc(kapN.t)}${tourSvg("vor")}</button>`:`<button class="tb-w" data-tour="ende">Präsentation beenden</button>`)
@@ -251,7 +292,10 @@ function tourApp(app,i,kap){ i=i||0; kap=kap||null; if(app===TOUR_APP){ if(TOUR)
   try{ sessionStorage.setItem(TOUR_SK,JSON.stringify({app,i,kap})); }catch(e){} if(!TOUR) tourDemoAn(true);
   const pfad={uebersicht:"uebersicht",evse:"evse",baustelle:"baustelle",echeck:"echeck"}[app]; location.href=`../${pfad}/?tour=${app}`; }
 /* Ein Kapitel starten (auch aus einer anderen App oder von der Vorführseite) */
-function tourKapitel(k){ const K=kapVon(k); if(!K) return; const S=kapSchritte(K.app,k); if(!S.length) return; if(typeof closeOverlays==="function") closeOverlays(); tourMenuZu(); tourApp(K.app,S[0].i,k); }
+function tourKapitel(k){ const K=kapVon(k); if(!K) return; const S=kapSchritte(K.app,k); if(!S.length) return;
+  if(TOUR_ROLLE&&(K.geraet||"pc")!==TOUR_ROLLE){ /* gehört auf ein anderes Gerät der Tafel ⇒ hier still beenden, die Tafel startet es dort */
+    if(TOUR){ TOUR=null; tourMerk(); document.body.classList.remove("tour-an","tour-pause"); document.getElementById("tourLayer")?.remove(); document.getElementById("tourFab")?.remove(); tourMenuZu(); }
+    try{ window.parent.postMessage({irrTour:{wunsch:k}},location.origin); }catch(e){} return; } if(typeof closeOverlays==="function") closeOverlays(); tourMenuZu(); tourApp(K.app,S[0].i,k); }
 /* Wischen auf der Karte (iPad): links = weiter, rechts = zurück. tourLang: Zeitpunkt des letzten langen Drückens – der Klick danach darf das Menü nicht gleich wieder schließen */
 let tourLang=0, tourEsc=0, tourTipp=0;
 function tourWisch(){ const l=document.getElementById("tourLayer"); if(!l||l.dataset.w) return; l.dataset.w="1"; let st=null;
@@ -284,24 +328,26 @@ document.addEventListener("keydown",e=>{ if(!TOUR) return; const k=e.key, tippt=
 addEventListener("resize",()=>{ if(TOUR){ if(!tourMoeglich()){ tourEnde(); return; } tourMenuZu(); if(!TOUR.pause) tourZeig(); } });
 /* Nach dem Laden: Sprung aus einer anderen App (?tour=) oder Neuladen mitten in der Präsentation ⇒ weiter.
    Sonst: Beispieldaten noch an, aber nirgends läuft eine Präsentation (Tab geschlossen o. Ä.) ⇒ aufräumen. */
-addEventListener("load",()=>{ if(String(window.name||"").indexOf("vf-geraet")===0||/[?&]vf=geraet\b/.test(location.search)) return; /* Handy/iPad-Rahmen der Tafel-Ansicht: nie selbst präsentieren, nie aufräumen */
-  let q=null, gem=null; try{ q=new URLSearchParams(location.search).get("tour"); gem=JSON.parse(sessionStorage.getItem(TOUR_SK)||"null"); }catch(e){}
+addEventListener("load",()=>{ let q=null, gem=null;
+  /* Handy/iPad-Rahmen der Tafel: nur die eigene Präsentation fortsetzen (Handy-/iPad-Kapitel), nie aufräumen */
+  if(TOUR_EXTERN||/[?&]vf=geraet\b/.test(location.search)){ try{ gem=JSON.parse(sessionStorage.getItem(TOUR_SK)||"null"); }catch(e){}
+    if(TOUR_EXTERN&&gem&&gem.app===TOUR_APP&&TOURS[gem.app]) setTimeout(()=>tourStart(gem.app,gem.i,false,gem.kap),1800); return; } try{ q=new URLSearchParams(location.search).get("tour"); gem=JSON.parse(sessionStorage.getItem(TOUR_SK)||"null"); }catch(e){}
   if(q&&TOURS[q]){ history.replaceState(null,"",location.pathname); setTimeout(()=>tourStart(q,gem&&gem.app===q?gem.i:0,false,gem&&gem.app===q?gem.kap:null),1800); return; }
   if(gem&&gem.app===TOUR_APP&&TOURS[gem.app]){ setTimeout(()=>tourStart(gem.app,gem.i,false,gem.kap),1800); return; }
   /* nur aufräumen, wenn die Präsentation die Beispieldaten selbst eingeschaltet hat – von Hand eingeschaltete bleiben */
   setTimeout(()=>{ try{ if(TOUR||typeof demoAn!=="function"||!demoAn()||localStorage.getItem(TOUR_DEMO)!=="1") return; const p=+localStorage.getItem(TOUR_PULS)||0; if(Date.now()-p>15000){ localStorage.removeItem(TOUR_DEMO); localStorage.setItem("irrgang_nur_demo","0"); demoUmschalten(false); } }catch(e){} },5000); });
-/* Vorführmodus (Labor › Ansicht und Vorführen): ein Eintrag für Präsentation in Kapiteln, Tafel-Ansicht mit Handy und iPad und die Beispieldaten */
-function tourZeile(){ const an=typeof demoAn==="function"&&demoAn();
-  return `<div class="li" role="button" tabindex="0" data-act="tourWahl"><span class="av">${icon("bulb")}</span><span class="lt"><span class="h">Vorführmodus</span><span class="s">${tourMoeglich()?"Präsentation in Kapiteln, Tafel-Ansicht mit Handy und iPad, Beispielkunden":"Beispielkunden Kessler und Nordhang – die Präsentation gibt es auf iPad und PC"}</span></span><span class="st">${typeof pill==="function"?pill(an?"ok":"wip",an?"Beispieldaten an":"aus"):""}</span>${icon("chev")}</div>`; }
-function tourWahl(){ const pc=tourMoeglich(), n=k=>kapSchritte((kapVon(k)||{}).app,k).length;
-  const kap=pc?TOUR_FOLGE.map(a=>{ const K=KAPITEL.filter(x=>x.app===a); return K.length?`<div class="sec-lbl">${esc(TOUR_NAME[a])}</div><div class="list">${K.map(x=>`<button class="li" data-tour="kapitel" data-v="${x.k}"><span class="av vf-nr">${KAPITEL.indexOf(x)+1}</span><span class="lt"><span class="h">${esc(x.t)}</span><span class="s">${esc(x.s)} · ${n(x.k)} Schritte</span></span>${icon("chev")}</button>`).join("")}</div>`:""; }).join(""):"";
-  dialog("Vorführmodus",`${pc?`<div class="list"><button class="li" data-tour="start" data-v="uebersicht"><span class="av">${icon("bulb")}</span><span class="lt"><span class="h">Alles von vorne</span><span class="s">Alle ${KAPITEL.length} Kapitel der Reihe nach</span></span>${icon("chev")}</button>
-      <button class="li" data-tour="tafel"><span class="av">${icon("bulb")}</span><span class="lt"><span class="h">Tafel-Ansicht</span><span class="s">Für den Touch-Fernseher: PC, daneben Handy und iPad – laufen mit der Präsentation mit</span></span>${icon("chev")}</button>
-      <button class="li" data-tour="fern"><span class="av">${icon("bulb")}</span><span class="lt"><span class="h">Fernbedienung</span><span class="s">Die Tafel von diesem Gerät aus steuern – an der Tafel „iPad verbinden“ tippen</span></span>${icon("chev")}</button></div>${kap}`
-      :`<p class="sup" style="margin:0 4px 12px">Die Präsentation und die Tafel-Ansicht gibt es auf iPad und PC.</p>`}
-    ${pc?"":`<div class="list"><button class="li" data-tour="fern"><span class="av">${icon("bulb")}</span><span class="lt"><span class="h">Fernbedienung</span><span class="s">Die Tafel von diesem Gerät aus steuern – an der Tafel „iPad verbinden“ tippen</span></span>${icon("chev")}</button></div>`}
-    <div class="sec-lbl">Beispieldaten</div><div class="list">${typeof demoZeile==="function"?demoZeile():""}</div>
-    <p class="sup" style="margin:14px 4px 0">Zwei erfundene Kunden: Familie Kessler (Einfamilienhaus mit KG, EG, OG, DG, PV, Wärmepumpe, Wallbox, KNX) und Kunststoffwerk Nordhang (Verwaltung, Spritzgusshallen, NSHV, Maschinen, Ladepark). Nur auf diesem Gerät, nichts davon wird hochgeladen; während der Präsentation sind echte Kunden ausgeblendet.</p>
-    <p class="sup" style="margin:8px 4px 0">Steuern: Knöpfe auf der Karte, auf der Karte wischen oder Bluetooth-Klicker (Bild ab/auf). „Kapitel“ auf der Karte öffnet diese Auswahl. Pause zum freien Zeigen: Pause-Symbol oder Klicker-Taste „Bildschirm schwarz“. Beenden: Esc zweimal.</p>`,
+/* Labor › Vorführen (Max 02.12.2026: sauber getrennt statt eines Sammel-Eintrags) */
+function tourZeilen(){ const pc=tourMoeglich(), z=(attr,ic,t,sub)=>`<div class="li" role="button" tabindex="0" ${attr}><span class="av">${icon(ic)}</span><span class="lt"><span class="h">${t}</span><span class="s">${sub}</span></span>${icon("chev")}</div>`;
+  return (pc?z('data-act="tourWahl"',"bulb","Präsentation",`${KAPITEL.length} Kapitel über alle Apps – auf diesem Gerät zeigen`)+z('data-tour="tafel"',"bulb","Tafel-Ansicht","Für den Touch-Fernseher: PC, Handy und iPad nebeneinander"):"")
+    +z('data-tour="fern"',"bulb","Fernbedienung","Die Tafel von diesem Gerät aus steuern – mit Notizzettel")
+    +(typeof demoZeile==="function"?demoZeile():""); }
+const tourZeile=tourZeilen;
+/* Auswahl der Kapitel – gruppiert nach App, Handy- und iPad-Kapitel extra (die laufen in der Tafel-Ansicht auf dem Gerät) */
+function tourWahl(){ const n=k=>kapSchritte((kapVon(k)||{}).app,k).length;
+  const zeile=x=>`<button class="li" data-tour="kapitel" data-v="${x.k}"><span class="av vf-nr">${KAPITEL.indexOf(x)+1}</span><span class="lt"><span class="h">${esc(x.t)}</span><span class="s">${esc(x.s)} · ${n(x.k)} Schritte</span></span>${icon("chev")}</button>`;
+  const gruppen=[...TOUR_FOLGE.map(a=>[TOUR_NAME[a],KAPITEL.filter(x=>x.app===a&&!x.geraet)]),["Am Handy und iPad",KAPITEL.filter(x=>x.geraet)]].filter(g=>g[1].length);
+  dialog("Präsentation",`<div class="list"><button class="li" data-tour="start" data-v="uebersicht"><span class="av">${icon("bulb")}</span><span class="lt"><span class="h">Alles von vorne</span><span class="s">Alle Kapitel der Reihe nach</span></span>${icon("chev")}</button></div>
+    ${gruppen.map(([t,K])=>`<div class="sec-lbl">${esc(t)}</div><div class="list">${K.map(zeile).join("")}</div>`).join("")}
+    <p class="sup" style="margin:14px 4px 0">Steuern: Knöpfe auf der Karte, wischen oder Bluetooth-Klicker (Bild ab/auf). Pause: Pause-Symbol oder „Bildschirm schwarz“ am Klicker. Beenden: Esc zweimal. Handy- und iPad-Kapitel am besten in der Tafel-Ansicht zeigen.</p>`,
     `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Schließen</button>`,{breit:true}); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="tourWahl"]'); if(!b) return; e.stopImmediatePropagation(); e.preventDefault(); tourWahl(); },true);
