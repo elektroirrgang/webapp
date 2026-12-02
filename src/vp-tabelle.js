@@ -218,6 +218,8 @@ function vptAlleSetz(f0,wert,quelle){ const ids=[...VPT.cells].filter(k=>k.endsW
 document.addEventListener("pointerdown",e=>{ if(nav.v!=="vplan"||e.button!==0) return; const el=e.target.closest&&e.target.closest("#vpt [data-vtz]"); if(!el||el.classList.contains("vpt-griff")) return; const key=el.dataset.vtz;
   if(e.shiftKey&&VPT.anz){ e.preventDefault(); VPT.cells=vptBereich(VPT.anz,key); vptMarkZeig(); el.focus(); if(el.select) el.select(); return; }
   if(e.ctrlKey||e.metaKey){ e.preventDefault(); if(!VPT.cells.size&&VPT.anz) VPT.cells.add(VPT.anz); if(VPT.cells.has(key)) VPT.cells.delete(key); else VPT.cells.add(key); VPT.anz=key; vptMarkZeig(); el.focus(); if(el.select) el.select(); return; }
+  /* Max 02.12.2026: Klick auf eine Zelle IN der Markierung (z. B. „Gerät“ zum Öffnen des Katalogs) hebt sie nicht auf */
+  if(VPT.cells.size>1&&VPT.cells.has(key)){ VPT.ziehZ=null; return; }
   VPT.anz=key; VPT.cells=new Set([key]); if(VPT.zeilen.size){ VPT.zeilen.clear(); VP.msel=new Set(); document.querySelectorAll("#vpt tr.gew").forEach(t=>t.classList.remove("gew")); } vptMarkZeig(); VPT.ziehZ={start:key,akt:key};   /* Zellklick hebt eine Zeilenmarkierung auf */
 },true);
 document.addEventListener("pointermove",e=>{ const Z=VPT.ziehZ; if(!Z||!(e.buttons&1)) return; const el=document.elementFromPoint(e.clientX,e.clientY)?.closest?.("#vpt [data-vtz]"); if(!el||el.dataset.vtz===Z.akt||el.classList.contains("vpt-griff")) return;
@@ -249,8 +251,14 @@ document.addEventListener("paste",e=>{ const el=e.target; if(!el||!el.dataset||!
 function vptHoch(t,n){ const m=String(t).match(/^(.*?)(\d+)(\D*)$/); if(!m) return t; const z=String(+m[2]+n).padStart(m[2].length,"0"); return m[1]+z+m[3]; }
 function vptAusfuellen(zaehl){ if(!vpDarf()) return; const K=VP.M.kreise, L=vtL(nav.g,nav.id), E=(L&&L.eintraege)||[], T=new Set(vptEinG().filter(c=>!c.typ).map(c=>c.f)), nach={};
   [...VPT.cells].map(k=>[k,...vptPos(k)]).sort((a,b)=>a[1]-b[1]).forEach(([k,r])=>{ const f=k.split("|")[1]; (nach[f]=nach[f]||[]).push(K[r]); });
-  let n=0; Object.entries(nach).forEach(([f,R])=>{ if(!T.has(f)||R.length<2) return; const c=VPT_SP.find(x=>x.f===f), v0=vptWert(R[0],E.find(x=>x.id===R[0].id),c); R.slice(1).forEach((k,i)=>{ vptSetz(k.id,f,zaehl?vptHoch(v0,i+1):v0,false); n++; }); });
-  vptRender(); toast(n?`${n} Zellen ausgefüllt`:"Nur Textspalten lassen sich ausfüllen"); }
+  let n=0; const g=vtGeb(nav.g), kop=o=>o==null?o:JSON.parse(JSON.stringify(o));
+  Object.entries(nach).forEach(([f,R])=>{ if(R.length<2) return; const q=R[0];
+    /* Gerät (Katalog): Bild, TE, Produkt, Absicherung und Pole wie in der obersten Zeile */
+    if(f==="gerat"){ const e0=E.find(x=>x.id===q.id); if(!e0) return; R.slice(1).forEach(k=>{ const e=E.find(x=>x.id===k.id); if(!e||e.art!==e0.art) return; ["katalog","te","prod"].forEach(x=>{ if(e0[x]!=null) e[x]=kop(e0[x]); else delete e[x]; }); if(e0.katalog){ e.schutz=e0.schutz; e.pole=e0.pole; } n++; }); if(L) vtSchreiben(L); return; }
+    if(f==="sym"||f==="leiter"){ const sq=g&&g.stromkreise.find(x=>x.id===q.id), qv=(sq&&sq.vp)||{}, F=f==="sym"?["sym"]:["n","pe","ans"];
+      R.slice(1).forEach(k=>{ const s0=g&&g.stromkreise.find(x=>x.id===k.id); if(!s0) return; s0.vp=s0.vp||{}; F.forEach(x=>{ if(qv[x]!=null&&qv[x]!=="") s0.vp[x]=qv[x]; else delete s0.vp[x]; }); n++; }); if(g) ecGebSpeichern(g); return; }
+    if(!T.has(f)) return; const c=VPT_SP.find(x=>x.f===f), v0=vptWert(q,E.find(x=>x.id===q.id),c); R.slice(1).forEach((k,i)=>{ vptSetz(k.id,f,zaehl?vptHoch(v0,i+1):v0,false); n++; }); });
+  vptRender(); toast(n?`${n} Zellen ausgefüllt`:"Diese Spalte lässt sich nicht ausfüllen"); }
 let VPT_ALLE=null;
 function vptAlleDlg(){ const f=[...VPT.cells][0].split("|")[1], c=VPT_SP.find(x=>x.f===f); VPT_ALLE=f;
   dialog(`${VPT.cells.size} Zellen ändern`,`<div class="fg1">${tf("vptAlleW",c?c.t:"Wert","",{form:true,ph:c&&c.ph?String(c.ph(VP.M.kreise[0])||""):""})}</div><p class="meta" style="margin:10px 4px 0">Der Wert gilt für alle markierten Zellen der Spalte „${esc(c?c.t:f)}“.</p>`,
@@ -260,7 +268,8 @@ document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target&&e.target.
 document.addEventListener("contextmenu",e=>{ if(nav.v!=="vplan") return; const el=e.target.closest&&e.target.closest("#vpt td [data-vtz]"); if(!el||!VPT.cells||VPT.cells.size<2||!VPT.cells.has(el.dataset.vtz)) return; e.preventDefault(); e.stopImmediatePropagation();
   const n=VPT.cells.size, darf=vpDarf(), T=new Set(vptEinG().filter(c=>!c.typ).map(c=>c.f)), nurText=[...VPT.cells].every(k=>T.has(k.split("|")[1]));
   kontextMenu(e.clientX,e.clientY,[darf&&nurText&&{t:`Wert für ${n} Zellen eingeben …`,ic:"add",fn:vptAlleDlg},
-    darf&&{t:"Nach unten ausfüllen",ic:"chev",kurz:"Strg+D",fn:()=>vptAusfuellen(false)},darf&&{t:"Nach unten ausfüllen und hochzählen",ic:"chev",fn:()=>vptAusfuellen(true)},"-",
+    darf&&{t:"Nach unten ausfüllen – wie die oberste Zelle",ic:"chev",kurz:"Strg+D",fn:()=>vptAusfuellen(false)},darf&&nurText&&{t:"Nach unten ausfüllen und hochzählen",ic:"chev",fn:()=>vptAusfuellen(true)},
+    darf&&[...VPT.cells].some(k=>k.endsWith("|gerat"))&&{t:`Gerät für ${[...VPT.cells].filter(k=>k.endsWith("|gerat")).length} Abgänge aus dem Katalog …`,ic:"vpkKat",fn:()=>{ const ids=[...VPT.cells].filter(k=>k.endsWith("|gerat")).map(k=>k.split("|")[0]); vpkAuf({art:"sk",id:ids[0],ids}); }},"-",
     {t:"Kopieren",ic:"doc",kurz:"Strg+C",fn:()=>{ el.focus(); document.dispatchEvent(new KeyboardEvent("keydown",{key:"c",ctrlKey:true,bubbles:true})); el.dispatchEvent(new KeyboardEvent("keydown",{key:"c",ctrlKey:true,bubbles:true})); }},
     darf&&{t:"Leeren",ic:"vpwLoeschen",gefahr:true,kurz:"Entf",fn:()=>{ let m=0; VPT.cells.forEach(k=>{ const [id,f]=k.split("|"); if(T.has(f)&&f!=="kz"){ vptSetz(id,f,"",false); m++; } }); vptRender(); toast(`${m} Zellen geleert`); }}].filter(Boolean)); },true);
 /* Strg+D mit Bereich = nach unten ausfüllen */
@@ -292,3 +301,6 @@ function vptUebernehmen(){ if(!vpDarf()) return; const L=vtL(nav.g,nav.id), g=vt
   vtSchreiben(L); ecGebSpeichern(g); closeOverlays(); vptRender(); toast(`${n} Abgänge wie ${(VP.M.kreise.find(k=>k.id===VPT.uebQ)||{}).kz||"Vorlage"} übernommen`); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="vptUebF"],[data-act="vptUebOk"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
   if(b.dataset.act==="vptUebOk") return vptUebernehmen(); const f=b.dataset.v; if(VPT.uebF.has(f)) VPT.uebF.delete(f); else VPT.uebF.add(f); b.setAttribute("aria-pressed",String(VPT.uebF.has(f))); },true);
+
+document.addEventListener("keydown",e=>{ if(e.key!=="Escape"||nav.v!=="vplan"||!VPT.cells||VPT.cells.size<2) return; if(document.querySelector("#menu:not([hidden]),#dlg:not([hidden])")) return; const el=e.target;
+  if(el&&el.tagName==="INPUT"&&el.dataset&&el.dataset.vtz){ const k=el.dataset.vtz; setTimeout(()=>{ VPT.cells=new Set([k]); VPT.anz=k; vptMarkZeig(); },0); return; } VPT.cells=new Set(); vptMarkZeig(); },true);
