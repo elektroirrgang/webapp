@@ -153,3 +153,20 @@
 .pd-her{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border:0;border-radius:14px;background:var(--sc-low);color:var(--on-surface);font:inherit;text-align:left;cursor:pointer;min-width:0}
 .pd-her:hover{background:var(--sc-high)}.pd-her b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pd-her small{color:var(--on-sv);font-size:12.5px}
 @media (max-width:743px){.pd-hers{grid-template-columns:1fr 1fr}}
+/* Such-Pillen (1.71.0) */
+.pd-pillen{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0;max-width:70%;overflow-x:auto;scrollbar-width:none}.pd-pillen::-webkit-scrollbar{display:none}
+.pd-pillen:empty{display:none}
+.pd-pille{display:inline-flex;align-items:center;gap:4px;flex:none;height:32px;padding:0 6px 0 12px;border:0;border-radius:16px;background:var(--surface,#fff);color:var(--on-surface);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.pd-pille.h{background:var(--sec-c);color:var(--on-sec-c)}
+.pd-pille .ic{width:18px;height:18px;opacity:.7}.pd-pille:hover .ic{opacity:1}
+.pd-such #pdq{min-width:90px}
+.pd-such.mit-pillen .su-x{display:grid!important}
+.pd-pillen.ueber{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 24px);mask-image:linear-gradient(to right,transparent 0,#000 24px)}
+.pd-pillen.ueber:hover{-webkit-mask-image:none;mask-image:none}
+/* Handy: Pillen als zweite Zeile im Suchfeld – sonst passt nur eine Pille neben Text, Mikrofon und Ansicht */
+@media (max-width:743px){
+  .search.pd-such.mit-pillen{flex-wrap:wrap;height:auto;min-height:48px;row-gap:0;padding-bottom:8px}
+  .search.pd-such.mit-pillen>.ic:first-child,.search.pd-such.mit-pillen #pdq,.search.pd-such.mit-pillen .su-x,.search.pd-such.mit-pillen .su-mic,.search.pd-such.mit-pillen .such-ans{height:48px}
+  .search.pd-such.mit-pillen .pd-pillen{order:10;flex:1 0 100%;max-width:none;padding:0 0 0 2px}
+  .pd-pillen.ueber{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent)}
+}
