@@ -1188,3 +1188,12 @@ body.kxa-zieht .kxa-baum [data-ziel]{background:var(--sc-high)}
 .vpo-z.vpo-km,.vpo-k.vpo-km,.pn-k.vpo-km{background:color-mix(in srgb,var(--primary) 14%,var(--sc-high));box-shadow:inset 4px 0 0 0 transparent}
 .vpo-z.vpo-km b,.vpo-k.vpo-km b{color:var(--primary)}
 .vpo-k.vpo-km .vpo-kv{opacity:.85}
+
+/* 02.12.2026 Druckdialog Verteilerplan: farbig oder schwarz-weiß */
+.vpd-wahl{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.vpd-k{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px;border:0;border-radius:20px;background:var(--sc);color:var(--on-surface);text-align:left;font:inherit;cursor:pointer}
+.vpd-k b{font-size:16px;font-weight:750;margin-top:6px}.vpd-k small{font-size:13px;color:var(--on-sv);line-height:1.35}
+.vpd-k[aria-pressed="true"]{background:var(--pc);color:var(--on-pc)}.vpd-k[aria-pressed="true"] small{color:inherit;opacity:.85}
+.vpd-bild{width:100%;height:auto;border-radius:12px;display:block}
+.vpd-info{margin:14px 4px 0}
+@media (max-width:560px){.vpd-wahl{grid-template-columns:1fr}}
