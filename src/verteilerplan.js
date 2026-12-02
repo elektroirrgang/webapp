@@ -277,9 +277,9 @@ const VPG=(()=>{
         if(!t.fort){ s+=rcdK(g.rcd,t.xr); POS[g.rcd.kz]=rf(nr,t.xr,59); unter.push(`RCD ${g.rcd.kz}`); }
         else { P.forEach(p=>s+=pfeilL(34,YS[p],g.fortVon||"",p)); unter.push(`${g.rcd.kz} (Forts.)`); }
         const fortGeht=g._teile&&g._teile.indexOf(t)<g._teile.length-1, AB={}; t.kreise.forEach(({k,xc})=>kreisAbgriffe(k,xc,AB));
-        P.forEach((p,i)=>{ const x0=t.fort?34:t.xr+i*5, x1=fortGeht?(p==="N"?xl+2:xl+7):Math.max(x0,AB[p]!=null?AB[p]:x0);   /* Max 02.12.2026: mit Fortsetzung laufen alle Leiter bis zum Pfeil */ if(x1>x0) s+=LP(x0,YS[p],x1,YS[p],p); });
+        P.forEach((p,i)=>{ const x0=t.fort?34:t.xr+i*5, x1=fortGeht?xl+7:Math.max(x0,AB[p]!=null?AB[p]:x0);   /* Max 02.12.2026: mit Fortsetzung laufen alle Leiter bis zum Pfeil */ if(x1>x0) s+=LP(x0,YS[p],x1,YS[p],p); });
         s+=T((t.fort?36:t.xr)+(g.zwei?7:17),YS.L1-1.4,g.cu||"",{s:2.8,w:700});
-        if(fortGeht) P.forEach(p=>s+=pfeilR(xl+(p==="N"?2:7),YS[p],`${nr+1}-B,1`,p));
+        if(fortGeht) P.forEach(p=>s+=pfeilR(xl+7,YS[p],`${nr+1}-B,1`,p));   /* Max 02.12.2026: alle Pfeile in einer Reihe, N läuft mit durch */
         t.kreise.forEach(({k,xc})=>s+=kreis(k,xc,nr,YS,o)); }
       else { t.kreise.forEach(({k,xc})=>s+=kreis(k,xc,nr,YB,o)); if(!unter.includes("ohne RCD")) unter.push(g.titel||"ohne RCD"); } });
     b.unter=unter.join(" · "); return rahmen(nr,key,"Hauptstromlaufplan",b.unter,s+(o.notiz?o.notiz(key):"")); }
