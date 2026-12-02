@@ -1990,7 +1990,7 @@ const ML_FREMD={auftraege:"../uebersicht/",materialanf:"../uebersicht/",geraete:
 /*KUNDE*/
 function closeOverlays(){ ["#menu","#dlg","#scrim"].forEach(s=>$(s).hidden=true); $("#dlg").classList.remove("aw"); $("#scrim").classList.remove("dim"); $("#menuBtn").setAttribute("aria-expanded","false"); }
 function dialog(title,body,actions,opt){
-  $("#dlg").classList.remove("aw"); $("#dlg").classList.toggle("breit",!!(opt&&opt.breit)); $("#dlg").innerHTML=`<h2>${esc(title)}</h2><div class="db">${body}</div>${actions?`<div class="da">${actions}</div>`:""}`;
+  $("#dlg").classList.remove("aw"); $("#dlg").classList.toggle("breit",!!(opt&&opt.breit)); $("#dlg").classList.toggle("gross",!!(opt&&opt.gross)); $("#dlg").innerHTML=`<h2>${esc(title)}</h2><div class="db">${body}</div>${actions?`<div class="da">${actions}</div>`:""}`;
   $("#menu").hidden=true; $("#dlg").hidden=false; $("#scrim").hidden=false; $("#scrim").classList.add("dim");
   const f=$("#dlg").querySelector("input:not([type=hidden])"); if(f&&!f.value) setTimeout(()=>f.focus(),50);
 }

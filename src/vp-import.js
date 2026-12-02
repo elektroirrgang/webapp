@@ -64,7 +64,7 @@ async function vpHagerLesen(buf){ const lib=await pdfjsLaden(), doc=await lib.ge
       /* LS: dessen Anschlüsse über den Klemmen liegen, sonst der nächste links */
       const kx=K.map(w=>w.x), ls=R.geraete.filter(g=>g.seite===pn&&!g.rcd&&!g.spd).map(g=>({g,t:kx.length?Math.min(...g.pins.concat([g.x+30]).map(px=>Math.min(...kx.map(x=>Math.abs(x-px))))):Math.abs(g.x+40-xc)})).sort((p,q)=>p.t-q.t)[0];
       const akt=W.filter(w=>/^-[DK]\d+$/.test(w.s)&&w.x>lo-20&&w.x<hi&&w.y>(ls?ls.g.y||0:0)&&w.y<(yT||yA)).sort((p,q)=>Math.abs(p.x-xc)-Math.abs(q.x-xc))[0];
-      const kanal=akt?(W.filter(w=>w.x>akt.x-30&&w.x<akt.x+40&&w.y>akt.y&&w.y<akt.y+14&&/^[A-Z]$/.test(w.s))[0]||{}).s:"";
+      const kanal=akt&&/^-D/.test(akt.s)?(W.filter(w=>w.x>akt.x-30&&w.x<akt.x+40&&w.y>akt.y&&w.y<akt.y+14&&/^[A-Z]$/.test(w.s))[0]||{}).s:"";
       R.abgaenge.push({abg:/^-?A\d+$/.test(a.s)?(a.s.startsWith("-")?a.s:"-"+a.s):"",zus,kabel:kw,typ:ktyp,qs:kq,laenge:klen,zeilen,leiste,L:Lk.map(w=>w.s),N:iN>=0,PE:iPE>=0,reserve:Res.map(w=>w.s),ls:ls&&ls.t<25?ls.g.kz:"",akt:akt?`${akt.s}${kanal?" Kanal "+kanal:""}`:"",seite:pn}); }); }
   /* Gruppen nach Hager-Konvention */
   const ger=new Map(); R.geraete.forEach(g=>{ if(!ger.has(g.kz)) ger.set(g.kz,g); });
@@ -72,7 +72,9 @@ async function vpHagerLesen(buf){ const lib=await pdfjsLaden(), doc=await lib.ge
   const G=[...ger.values()].sort((a,b)=>{ const p=num(a.kz), q=num(b.kz); return (p[0]-q[0])||((p[1]??-1)-(q[1]??-1)); });
   R.liste=G.map(g=>({...g,abg:R.abgaenge.filter(a=>a.ls===g.kz)}));
   const ohne=R.abgaenge.filter(a=>!a.ls); R.ohneLs=ohne;
-  const ak=ohne.filter(a=>a.akt); if(ak.length) R.hinweise.push(`${ak.length} Abgänge hängen an Aktorkanälen (z. B. ${ak.slice(0,3).map(a=>`${a.abg} ${a.zeilen.join(" ")} über ${a.akt}`).join("; ")}) – werden aufgelistet, aber noch nicht als Stromkreise angelegt.`);
+  const ak=ohne.filter(a=>a.akt&&/^-D/.test(a.akt)), sch=ohne.filter(a=>a.akt&&/^-K/.test(a.akt));
+  if(ak.length) R.hinweise.push(`${ak.length} Abgäng${ak.length===1?"":"e"} an KNX-Aktorkanälen (${ak.slice(0,3).map(a=>`${a.zeilen.join(" ")} über ${a.akt}`).join("; ")}) – noch nicht als Stromkreis angelegt.`);
+  if(sch.length) R.hinweise.push(`${sch.length} Abgang${sch.length===1?"":"/Abgänge"} hinter einem Schütz (${sch.slice(0,3).map(a=>`${a.zeilen.join(" ") || a.leiste} über ${a.akt.split(" ")[0]}`).join("; ")}) – geschaltet über Steuerung (z. B. Zeitschaltuhr), wird noch nicht übernommen.`);
   const rest=ohne.filter(a=>!a.akt); if(rest.length) R.hinweise.push(`${rest.length} Abgänge ohne erkennbaren LS: ${rest.map(a=>`${a.abg}${a.zeilen.length?" "+a.zeilen.join(" "):""}`).join(", ")}`);
   return R; }
 
@@ -101,13 +103,14 @@ function vpImportAbgleich(){ const r=VPI.neu?null:vsV(); const S=r?r.g.stromkrei
   return VPI.E.map(e=>{ const alt=e.art==="rcd"?Rc.find(x=>norm(x.nr)===norm(e.kz)):S.find(s=>norm(s.nr)===norm(e.kz))||S.find(s=>e.bez&&norm(s.bez)===norm(e.bez));
     const st=!alt?"neu":e.art==="sk"&&alt.schutz&&e.schutz&&norm(alt.schutz)!==norm(e.schutz)?"abweichend":"vorhanden"; return {e,alt,st}; }); }
 function vpImportDlg(){ const A=vpImportAbgleich(), R=VPI.R, n=x=>A.filter(a=>a.st===x).length;
-  const zeile=(a,i)=>{ const e=a.e; return `<button type="button" class="vpi-z" data-act="vpiTog" data-v="${i}" aria-pressed="${VPI.an.has(i)}"><span class="vpi-h">${icon("check")}</span><b>${esc(e.kz)}</b><span class="vpi-t">${esc(e.bez||(e.art==="rcd"?"RCD":"–"))}<small>${esc([e.schutz,e.pole===3&&"3-polig",e.kabel,e.leitung,e.laenge!=null&&`${String(e.laenge).replace(".",",")} m`,e.leiste&&`${e.leiste}${e.adern?` · ${e.adern} Adern`:""}`,e.akt&&`über ${e.akt}`,e.mehr&&`${e.mehr} Abgänge`].filter(Boolean).join(" · "))}</small></span><span class="vpi-st ${a.st}">${a.st}</span></button>`; };
-  dialog("HagerCAD-PDF übernehmen",`<p class="meta" style="margin:0 4px 10px">${esc(VPI.datei.name)} · ${R.seiten} Seiten, davon ${R.hs} Hauptstromlauf · ${VPI.E.filter(e=>e.art==="sk").length} Stromkreise, ${VPI.E.filter(e=>e.art==="rcd").length} RCD · neu ${n("neu")}, vorhanden ${n("vorhanden")}, abweichend ${n("abweichend")}</p>
-    ${VPI.neu?`<div class="fg1">${sf("ecKunde","Kunde","",[["","Kunde wählen …"],...live("kunden").sort((a,b)=>a.name.localeCompare(b.name,"de")).map(k=>[k.id,k.name])],{form:true})}<div id="ecOrtFeld">${ecOrtFeld("")}</div>${tf("vpiName","Bezeichnung des Verteilers",R.titel?"HV":"Verteiler",{form:true})}</div>`:""}
+  const zeile=(a,i)=>{ const e=a.e; return `<button type="button" class="vpi-z${e.art==="rcd"?" rcd":""}" data-act="vpiTog" data-v="${i}" aria-pressed="${VPI.an.has(i)}"><span class="vpi-h">${icon("check")}</span><b>${esc(e.kz)}</b><span class="vpi-t">${esc(e.bez||(e.art==="rcd"?"RCD":"–"))}<small>${esc([e.schutz,e.pole===3&&"3-polig",e.kabel,e.leitung,e.laenge!=null&&`${String(e.laenge).replace(".",",")} m`,e.leiste&&`${e.leiste}${e.adern?` · ${e.adern} Adern`:""}`,e.akt&&`über ${e.akt}`,e.mehr&&`${e.mehr} Abgänge`].filter(Boolean).join(" · "))}</small></span><span class="vpi-st ${a.st}">${a.st}</span></button>`; };
+  /* 02.12.2026 (Max): großes Fenster – oben Eckdaten und Ziel fest, die Liste scrollt, Knöpfe bleiben unten stehen */
+  const zahl=(t,v)=>`<span>${t} <b>${v}</b></span>`;
+  dialog("HagerCAD-PDF übernehmen",`<div class="vpix-kopf">${zahl("Datei",esc(VPI.datei.name))}${zahl("Seiten",R.seiten)}${zahl("Hauptstromlauf",R.hs)}${zahl("Stromkreise",VPI.E.filter(e=>e.art==="sk").length)}${zahl("RCD",VPI.E.filter(e=>e.art==="rcd").length)}${zahl("neu",n("neu"))}${n("vorhanden")?zahl("vorhanden",n("vorhanden")):""}${n("abweichend")?zahl("abweichend",n("abweichend")):""}</div>
+    ${VPI.neu?`<div class="vpi-felder"><div class="fg1">${sf("ecKunde","Kunde","",[["","Kunde wählen …"],...live("kunden").sort((a,b)=>a.name.localeCompare(b.name,"de")).map(k=>[k.id,k.name])],{form:true})}<div id="ecOrtFeld">${ecOrtFeld("")}</div>${tf("vpiName","Bezeichnung des Verteilers",R.titel?"HV":"Verteiler",{form:true})}</div></div>`:""}
     ${R.hinweise.map(h=>`<p class="vp-off">${icon("warn")}<span>${esc(h)}</span></p>`).join("")}
-    <div class="vpi-l">${A.map(zeile).join("")}</div>
-    <p class="meta" style="margin:10px 4px 0">Vorhandene Einträge werden ergänzt (Leitung, Länge, Kabel-BMK, Klemmleiste, Adern). Abweichende Absicherungen bleiben, wie sie im Verteiler stehen – bitte prüfen. Das PDF wird im Kundenordner abgelegt.</p>`,
-    `<button class="btn-text" data-act="vpiAlle">Alle / keine</button><span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="vpiOk">Übernehmen</button>`,{breit:true}); }
+    <div class="vpi-l">${A.map(zeile).join("")}</div>`,
+    `<p class="vpix-fuss">Vorhandene Einträge werden ergänzt (Leitung, Länge, Kabel-BMK, Klemmleiste). Abweichende Absicherungen bleiben, wie sie im Verteiler stehen. Das PDF kommt in den Kundenordner.</p><button class="btn-text" data-act="vpiAlle">Alle / keine</button><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-filled" data-act="vpiOk">Übernehmen</button>`,{breit:true,gross:true}); }
 async function vpImportOk(){ if(!VPI) return; const F=formVals(); let gid=nav.g, vId=nav.id;
   if(VPI.neu){ const ortId=F.ecOrt||(F.ecKunde?"k:"+F.ecKunde:""); if(!ortId){ toast("Bitte einen Kunden wählen"); return; } const g=ecGeb(ortId); vId=uid();
     g.verteiler.push({id:vId,name:F.vpiName||"Verteiler",stand:ecHeute(),ersteller:ME.name||"",bmkFest:true}); ecGebSpeichern(g); gid=g.id; }

@@ -147,6 +147,18 @@ body.pw-offen #fab,body.pw-offen #navbar,body.pw-offen #topbar{visibility:hidden
 
 /* HagerCAD-Übernahme */
 .vpi-l{display:flex;flex-direction:column;gap:4px;max-height:52vh;overflow:auto}
+/* Großes Fenster (HagerCAD-Import, 02.12.2026): Kopf fest, Liste scrollt, Knöpfe unten fest */
+.dlg.gross{width:min(1180px,calc(100% - 48px))!important;height:calc(100dvh - 48px);max-height:none;display:flex;flex-direction:column;overflow:hidden}
+.dlg.gross>.db{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.dlg.gross>.da{flex:none;margin-top:0;padding-top:14px;align-items:center}
+.dlg.gross .vpi-l{flex:1;max-height:none;min-height:140px;overflow:auto;margin:0 -6px;padding:0 6px 8px}
+.vpix-kopf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.vpix-kopf span{padding:6px 12px;border-radius:999px;background:var(--sc-low);font-size:13px}.vpix-kopf b{font-weight:750}
+.vpi-felder{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:12px;margin:0 0 10px}.vpi-felder .fg1{display:contents}
+@media (max-width:900px){.vpi-felder{grid-template-columns:minmax(0,1fr)}}
+.vpi-z.rcd{background:var(--sc-high);margin-top:8px}.vpi-z.rcd b{color:var(--primary)}
+.vpi-sp{display:grid;grid-template-columns:22px 90px minmax(0,1fr) auto;align-items:center;gap:10px;padding:0 10px 6px;font-size:12px;color:var(--on-sv);font-weight:600}
+.vpi-z b{min-width:80px}
+.vpix-fuss{font-size:12px;color:var(--on-sv);margin-right:auto;max-width:520px;line-height:1.35}
 .vpi-z{display:flex;align-items:center;gap:10px;padding:8px 10px;border:0;border-radius:12px;background:var(--sc-low);color:var(--on-surface);font:inherit;text-align:left;cursor:pointer}
 .vpi-z>b{min-width:58px;font-size:13.5px}
 .vpi-t{flex:1;min-width:0;display:flex;flex-direction:column;font-size:13.5px}.vpi-t small{font-size:11.5px;color:var(--on-sv)}
