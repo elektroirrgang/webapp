@@ -18,7 +18,7 @@ function vtEintraege(g,vId){ const R=g.rcds.filter(r=>r.vId===vId), S=g.stromkre
   const E=[...mit];
   ohne.forEach(e=>{ let i=-1; if(e.art==="sk"&&e._rcdId){ for(let k=E.length-1;k>=0;k--){ if(E[k].id===e._rcdId||E[k]._rcdId===e._rcdId){ i=k; break; } } }
     if(i<0) E.push(e); else E.splice(i+1,0,e); });
-  E.forEach(e=>{const o=[...R,...S,...T].find(o=>o.id===e.id);if(o?.katalog)e.katalog=o.katalog;if(o?.klemmenProjekt)e.klemmenProjekt=o.klemmenProjekt;if(o?.prod)e.prod=o.prod;if(o?.teil)e.teil=o.teil;});return E; }
+  E.forEach(e=>{const o=[...R,...S,...T].find(o=>o.id===e.id);if(o?.katalog)e.katalog=o.katalog;if(o?.klemmenProjekt)e.klemmenProjekt=o.klemmenProjekt;if(o?.prod)e.prod=o.prod;if(o?.teil)e.teil=o.teil;const cd=o&&(o.code||(o.vp&&o.vp.code));if(cd)e.code=cd;});return E; }   /* code: Gerätetyp aus dem HagerCAD-Import (ADS, HAB) */
 /* Virtuelle Legende: alles, was der Editor braucht, aus dem Gebäude */
 function vtL(gid,vId){ const g=vtGeb(gid), v=g&&g.verteiler.find(x=>x.id===vId); if(!v) return null; const o=ecOrt(g.ortId), k=o.kunde;
   const L={_geb:gid,_v:vId,id:"vt-"+vId,titel:v.name||"Verteiler",kunde:k?k.name:"",anschrift:adrText(o.standort)||adrText(k)||"",kundeId:k?k.id:"",standortId:o.standort?o.standort.id:"",ortId:g.ortId,
