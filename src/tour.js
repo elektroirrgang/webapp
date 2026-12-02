@@ -109,7 +109,10 @@ let TOUR=null;
 /* Schnittstelle für die Tafel-Ansicht (../vorfuehren/): die Apps laufen gekapselt, darum hier ausdrücklich nach außen */
 window.VF={kapitel:()=>KAPITEL.map(x=>({...x})),starte:k=>tourKapitel(k),ende:()=>{ if(TOUR) tourEnde(); },laeuft:()=>!!TOUR,
   gehe:n=>{ try{ if(typeof closeOverlays==="function") closeOverlays(); go(n); scrollTo(0,0); }catch(e){} },
-  demoWeg:()=>{ try{ if(typeof demoSchalten==="function") demoSchalten(); }catch(e){} }};
+  demoWeg:()=>{ try{ if(typeof demoSchalten==="function") demoSchalten(); }catch(e){} },
+  schritt:d=>{ if(TOUR) tourSchritt(d); },pause:an=>{ if(TOUR) tourPause(typeof an==="boolean"?an:!TOUR.pause); },
+  fern:an=>{ try{ if(an) sessionStorage.setItem("irrgang_vf_fern","1"); else sessionStorage.removeItem("irrgang_vf_fern"); }catch(e){} document.getElementById("tourBox")?.classList.toggle("fern",!!an); }};
+const tourFernAn=()=>{ try{ return sessionStorage.getItem("irrgang_vf_fern")==="1"; }catch(e){ return false; } };
 const kapVon=k=>KAPITEL.find(x=>x.k===k)||null;
 const kapSchritte=(app,k)=>(TOURS[app]||[]).map((s,i)=>({s,i})).filter(x=>x.s.k===k);
 const kapNach=k=>{ const i=KAPITEL.findIndex(x=>x.k===k); return i<0?null:KAPITEL[i+1]||null; };
@@ -162,7 +165,7 @@ function tourMenu(anker){ if(!TOUR) return; if(document.getElementById("tourMenu
   const m=document.getElementById("tourMenu"), r=f.getBoundingClientRect(), w=m.offsetWidth, h=m.offsetHeight;
   m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+"px"; m.style.top=(r.top-h-8>8?r.top-h-8:Math.max(8,Math.min(innerHeight-h-8,r.bottom+8)))+"px";
   m.querySelector(".tm-s.an")?.scrollIntoView({block:"center"}); }
-function tourPause(an){ if(!TOUR) return; TOUR.pause=an; const l=document.getElementById("tourLayer"); if(l) l.style.display=an?"none":""; document.body.classList.toggle("tour-pause",an); tourMenuZu(); tourFab(); if(!an) tourZeig(); }
+function tourPause(an){ if(!TOUR) return; TOUR.pause=an; setTimeout(()=>tourMelden(),0); const l=document.getElementById("tourLayer"); if(l) l.style.display=an?"none":""; document.body.classList.toggle("tour-pause",an); tourMenuZu(); tourFab(); if(!an) tourZeig(); }
 function tourSicht(el){ if(!el) return false; const r=el.getBoundingClientRect(), st=getComputedStyle(el); return r.width>4&&r.height>4&&st.visibility!=="hidden"&&st.display!=="none"&&!el.closest("[hidden]"); }
 function tourZiel(sel){ if(!sel) return null; for(const s of sel.split(/\s*,\s*/)){ const el=[...document.querySelectorAll(s)].find(tourSicht); if(el) return el; } return null; }
 let tourVorher=null;
@@ -185,8 +188,9 @@ async function tourZeig2(){ if(!TOUR) return; const L=TOURS[TOUR.app], s=L[TOUR.
     await new Promise(r=>setTimeout(r,360)); }
   tourMale(el,s); tourMelden(s); }
 /* Tafel-Ansicht (../vorfuehren/): läuft die App dort im Rahmen, erfährt die Seite nach jedem Schritt App, Ansicht und Kapitel – Handy und iPad laufen mit */
-function tourMelden(s){ try{ if(window.parent===window||!TOUR) return; const n=typeof nav!=="undefined"?JSON.parse(JSON.stringify(nav)):null;
-  window.parent.postMessage({irrTour:{app:TOUR.app,i:TOUR.i,kap:TOUR.kap||s.k||null,t:s.t,nav:n,vor:s.vor?s.vor():null}},location.origin); }catch(e){} }
+function tourMelden(s){ try{ if(window.parent===window||!TOUR) return; s=s||TOURS[TOUR.app][TOUR.i]; const n=typeof nav!=="undefined"?JSON.parse(JSON.stringify(nav)):null;
+  const k=TOUR.kap||s.k||null, K=k?kapSchritte(TOUR.app,k):null, j=K?K.findIndex(x=>x.i===TOUR.i)+1:TOUR.i+1, kn=KAPITEL.findIndex(x=>x.k===k);
+  window.parent.postMessage({irrTour:{app:TOUR.app,i:TOUR.i,kap:k,t:s.t,x:s.x||"",d:s.d||[],j,n:K?K.length:TOURS[TOUR.app].length,kapT:(kapVon(k)||{}).t||"",kapNr:kn+1,pause:!!TOUR.pause,nav:n}},location.origin); }catch(e){} }
 /* Platz für die Karte: rechts, links, unten, oben – sonst unten in die Ecke über das Ziel */
 function tourPlatz(x,y,w,h,bw,bh,W,H){ const g=20, rand=16, c=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
   const opt=[["r",W-(x+w)-g-rand>=bw,()=>({left:x+w+g,top:c(y+h/2-bh/2,rand,H-bh-rand)})],["l",x-g-rand>=bw,()=>({left:x-g-bw,top:c(y+h/2-bh/2,rand,H-bh-rand)})],
@@ -201,7 +205,7 @@ function tourMale(el,s){ const sp=document.getElementById("tourSpot"), bx=docume
   const knopf=letzte?(TOUR.kap?(kapN?`<button class="tb-w" data-tour="kapitel" data-v="${kapN.k}">Weiter: ${esc(kapN.t)}${tourSvg("vor")}</button>`:`<button class="tb-w" data-tour="ende">Präsentation beenden</button>`)
     :naechste?`<button class="tb-w" data-tour="app" data-v="${naechste}">Weiter: ${esc(TOUR_NAME[naechste])}${tourSvg("vor")}</button>`:`<button class="tb-w" data-tour="ende">Präsentation beenden</button>`):`<button class="tb-w" data-tour="weiter">Weiter${tourSvg("vor")}</button>`;
   const punkte=s.d&&s.d.length?`<ul class="tb-d">${s.d.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
-  bx.className=kap?"kap":""; ly.classList.toggle("kap",kap);
+  bx.className=(kap?"kap":"")+(tourFernAn()?" fern":""); ly.classList.toggle("kap",kap);
   bx.innerHTML=`<div class="tb-k"><span class="tb-app">${esc(TOUR_NAME[TOUR.app])}${kt?` · ${esc(kt)}`:""}</span><span class="tb-n">${j+1} / ${n}</span><button class="tb-zu" data-tour="pause" aria-label="Pause – frei zeigen" title="Pause (P)">${tourSvg("pause")}</button></div>
     <h3>${esc(s.t)}</h3>${s.x?`<p>${esc(s.x)}</p>`:""}${punkte}
     <div class="tb-bar"><i style="width:${Math.round((j+1)/n*100)}%"></i></div>
@@ -238,7 +242,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     else if(a==="geh"&&TOUR){ tourMenuZu(); TOUR.i=+b.dataset.v; tourMerk(); if(TOUR.pause) tourPause(false); else { tourFab(); tourZeig(); } }
     else if(a==="nurdemo"){ const an=!(typeof nurDemo==="function"&&nurDemo()); if(typeof nurDemoSetzen==="function") nurDemoSetzen(an); const s=b.querySelector(".schalter"); if(s) s.classList.toggle("an",an); if(TOUR&&!TOUR.pause) setTimeout(tourZeig,200); }
     else if(a==="start"){ if(typeof closeOverlays==="function") closeOverlays(); const app=b.dataset.v||TOUR_APP; if(app===TOUR_APP) tourStart(app,0,true); else tourApp(app); }
-    else if(a==="tafel"){ location.href="../vorfuehren/"; } return; }
+    else if(a==="tafel"){ location.href="../vorfuehren/"; } else if(a==="fern"){ if(typeof closeOverlays==="function") closeOverlays(); if(typeof vfFernOeffnen==="function") vfFernOeffnen(); } return; }
   const fab=e.target.closest&&e.target.closest("#tourFab"); if(fab){ e.stopImmediatePropagation(); e.preventDefault(); if(!fab.dataset.gezogen) tourPause(false); return; }
   if(Date.now()-tourLang<900){ e.stopImmediatePropagation(); e.preventDefault(); return; }
   if(document.getElementById("tourMenu")&&!(e.target.closest&&e.target.closest("#tourMenu"))) tourMenuZu();
@@ -267,8 +271,10 @@ function tourZeile(){ const an=typeof demoAn==="function"&&demoAn();
 function tourWahl(){ const pc=tourMoeglich(), n=k=>kapSchritte((kapVon(k)||{}).app,k).length;
   const kap=pc?TOUR_FOLGE.map(a=>{ const K=KAPITEL.filter(x=>x.app===a); return K.length?`<div class="sec-lbl">${esc(TOUR_NAME[a])}</div><div class="list">${K.map(x=>`<button class="li" data-tour="kapitel" data-v="${x.k}"><span class="av vf-nr">${KAPITEL.indexOf(x)+1}</span><span class="lt"><span class="h">${esc(x.t)}</span><span class="s">${esc(x.s)} · ${n(x.k)} Schritte</span></span>${icon("chev")}</button>`).join("")}</div>`:""; }).join(""):"";
   dialog("Vorführmodus",`${pc?`<div class="list"><button class="li" data-tour="start" data-v="uebersicht"><span class="av">${icon("bulb")}</span><span class="lt"><span class="h">Alles von vorne</span><span class="s">Alle ${KAPITEL.length} Kapitel der Reihe nach</span></span>${icon("chev")}</button>
-      <button class="li" data-tour="tafel"><span class="av">${icon("bulb")}</span><span class="lt"><span class="h">Tafel-Ansicht</span><span class="s">Für den Touch-Fernseher: App groß, daneben Handy und iPad – laufen mit der Präsentation mit</span></span>${icon("chev")}</button></div>${kap}`
+      <button class="li" data-tour="tafel"><span class="av">${icon("bulb")}</span><span class="lt"><span class="h">Tafel-Ansicht</span><span class="s">Für den Touch-Fernseher: PC, daneben Handy und iPad – laufen mit der Präsentation mit</span></span>${icon("chev")}</button>
+      <button class="li" data-tour="fern"><span class="av">${icon("bulb")}</span><span class="lt"><span class="h">Fernbedienung</span><span class="s">Die Tafel von diesem Gerät aus steuern – an der Tafel „iPad verbinden“ tippen</span></span>${icon("chev")}</button></div>${kap}`
       :`<p class="sup" style="margin:0 4px 12px">Die Präsentation und die Tafel-Ansicht gibt es auf iPad und PC.</p>`}
+    ${pc?"":`<div class="list"><button class="li" data-tour="fern"><span class="av">${icon("bulb")}</span><span class="lt"><span class="h">Fernbedienung</span><span class="s">Die Tafel von diesem Gerät aus steuern – an der Tafel „iPad verbinden“ tippen</span></span>${icon("chev")}</button></div>`}
     <div class="sec-lbl">Beispieldaten</div><div class="list">${typeof demoZeile==="function"?demoZeile():""}</div>
     <p class="sup" style="margin:14px 4px 0">Zwei erfundene Kunden: Familie Kessler (Einfamilienhaus mit KG, EG, OG, DG, PV, Wärmepumpe, Wallbox, KNX) und Kunststoffwerk Nordhang (Verwaltung, Spritzgusshallen, NSHV, Maschinen, Ladepark). Nur auf diesem Gerät, nichts davon wird hochgeladen; während der Präsentation sind echte Kunden ausgeblendet.</p>
     <p class="sup" style="margin:8px 4px 0">Steuern: Knöpfe auf der Karte, auf der Karte wischen oder Bluetooth-Klicker (Bild ab/auf). „Kapitel“ auf der Karte öffnet diese Auswahl. Pause zum freien Zeigen: Pause-Symbol oder Klicker-Taste „Bildschirm schwarz“. Beenden: Esc zweimal.</p>`,
