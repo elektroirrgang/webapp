@@ -1241,8 +1241,11 @@ function toast(t,action,fn){ const el=$("#toast"); el.innerHTML=`<span>${esc(t)}
   clearTimeout(toast._t); toast._t=setTimeout(()=>el.hidden=true,action?6000:2800); }
 
 const sameUser=(a,b)=>!!(a&&b&&a.mail&&b.mail&&a.mail.toLowerCase()===b.mail.toLowerCase());
+/* Mitarbeit (Max 02.12.2026): eine Prüfung dürfen außer Ersteller und Admin auch die eingetragenen Mitarbeiter (rec.mit)
+   und der eingetragene Prüfer bearbeiten – sonst kann ein Kollege eine angelegte Wiederholungsprüfung nicht fortführen */
+const istMit=rec=>!!(rec&&ME.mail&&((Array.isArray(rec.mit)&&rec.mit.some(m=>sameUser(m,ME)))||(rec.p&&rec.p.pruefer&&ME.name&&String(rec.p.pruefer).trim().toLowerCase()===String(ME.name).trim().toLowerCase())));
 function canEdit(rec){ if(!rec) return false; if(!SYNC_ON||rec.demo) return true; if(!ME.signedIn) return false;
-  return ME.admin||!rec.createdBy||!rec.createdBy.mail||sameUser(rec.createdBy,ME); }
+  return ME.admin||!rec.createdBy||!rec.createdBy.mail||sameUser(rec.createdBy,ME)||istMit(rec); }
 
 /* Zusammengeführte Kunden/Standorte zeigen auf den Eintrag, der bleibt (mergedInto). */
 const folgen=(M,id)=>{ let r=M.get(id), n=0; while(r&&r.mergedInto&&M.has(r.mergedInto)&&n++<5) r=M.get(r.mergedInto); return r; };
@@ -1913,7 +1916,7 @@ function render(){ profilAnwenden(); try{ stSnapSetzen(); }catch(e){}
     else if(nav.v==="saeulen"){ body=saeulenView(); }
     else if(nav.v==="saeule"){ $("#tabs").innerHTML=saeuleTabs(cur.s[nav.si]); body=saeuleView()+(canEdit(cur)&&cur.s.length>1?`<div class="narrow ev-akt"><button class="btn-tonal" data-act="uebertragAsk">${icon("copy")}Auf andere Stationen übertragen</button></div>`:""); }
     else if(nav.v==="abschluss"){ body=abschlussView(); fab=["pdf","PDF erstellen","pdf"]; }
-    if(!canEdit(cur)) body=`<div class="robanner">${icon("lock")}<span>Nur lesen – erstellt von ${esc(vonText(cur)||"jemand anderem")}. Bearbeiten darf nur der Ersteller oder ein Admin.</span></div>`+body;
+    if(!canEdit(cur)) body=`<div class="robanner">${icon("lock")}<span>Nur lesen – erstellt von ${esc(vonText(cur)||"jemand anderem")}. Bearbeiten dürfen der Ersteller, die eingetragenen Mitarbeiter und Admins.</span></div>`+body;
   }
   if(SY.state==="anmelden"&&!login) body=`<div class="robanner warn">${icon("sync")}<span>Du bist abgemeldet. Änderungen bleiben vorerst nur auf diesem Gerät.</span><button class="btn-text" data-act="relogin">Anmelden</button></div>`+body;
   app.innerHTML=(WIDE.matches&&!login?seitenKopf(title,sub,fab):"")+body; backSetzen(); navIndSetzen(); segInd(); kopfEinhaengen();
@@ -1991,7 +1994,7 @@ function startView(){
 function startListen(){
   const pins=META.pins.map(id=>{ for(const k of ["kunden","standorte","ladeparks"]){ const r=DB[k].get(id); if(r&&!r.deleted) return locItem(k,r); } return ""; }).filter(Boolean);
   const mine=META.filter==="meine"&&SYNC_ON;
-  const rec=live("pruefungen").filter(p=>!META.archiv.includes(p.id)&&(!mine||sameUser(p.createdBy,ME))).sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,25);
+  const rec=live("pruefungen").filter(p=>!META.archiv.includes(p.id)&&(!mine||sameUser(p.createdBy,ME)||istMit(p))).sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,25);
   let h="";
   if(pins.length) h+=`<div class="sec-lbl">Angepinnt</div>${listOf(pins)}`;
   h+=`<div class="sec-row"><div class="sec-lbl">Zuletzt bearbeitet</div>${SYNC_ON?`<div class="chips">${[["alle","Alle"],["meine","Meine"]].map(([v,t])=>`<button class="chip" data-act="filter" data-v="${v}" aria-pressed="${META.filter===v}">${icon("check")}${t}</button>`).join("")}</div>`:""}</div>`;
@@ -2198,6 +2201,9 @@ function projektView(){
       ${tf("p.datum","Prüfdatum",p.datum,{type:"date"})}
       ${tf("p.standort","Verteiler / Anlage",p.standort,{ph:"z. B. UV Tiefgarage"})}
       ${tf("p.pruefer","Prüfer",p.pruefer)}${prueferListe().length?`<div class="full"><div class="lbl">Prüfer</div><div class="chips">${prueferListe().map(m=>`<button type="button" class="chip" data-act="prWahl" data-n="${esc(m.name)}" aria-pressed="${m.name===p.pruefer}" ${canEdit(cur)?"":"disabled"}>${esc(m.name)}</button>`).join("")}</div></div>`:""}
+      ${(()=>{ const T=team().filter(m=>m.mail&&!sameUser(m,cur.createdBy)); if(!T.length) return "";
+        const an=m=>(cur.mit||[]).some(x=>sameUser(x,m));
+        return `<div class="full"><div class="lbl">Arbeiten mit – dürfen diese Prüfung auch bearbeiten</div><div class="chips">${T.map(m=>`<button type="button" class="chip" data-act="mitWahl" data-m="${esc(m.mail)}" data-n="${esc(m.name||m.mail)}" aria-pressed="${an(m)}" ${canEdit(cur)?"":"disabled"}>${esc(m.name||m.mail)}</button>`).join("")}</div></div>`; })()}
       ${tf("p.projekt","Bezeichnung (optional)",p.projekt,{full:true,ph:"z. B. Erweiterung Ladesäule 5 und 6"})}
     </div></section>
     <section class="card"><h3>Messgeräte</h3><div class="fg">${gerChips(p)}
@@ -3212,6 +3218,7 @@ document.addEventListener("click",ev=>{
     scheduleSave(); const y=scrollY; render(); scrollTo(0,y); return; }
   case "kAbw": cur.a.kAbwesend=!cur.a.kAbwesend; if(cur.a.kAbwesend){ cur.a.sigK=""; } scheduleSave(); { const y=scrollY; render(); scrollTo(0,y); } return;
   case "prWahl": { if(!canEdit(cur)) return; cur.p.pruefer=b.dataset.n; commit(); const y=scrollY; render(); scrollTo(0,y); return; }
+  case "mitWahl": { if(!canEdit(cur)) return; const m={mail:b.dataset.m,name:b.dataset.n}, L=(cur.mit||[]).filter(x=>!sameUser(x,m)); cur.mit=L.length===(cur.mit||[]).length?[...L,m]:L; commit(); const y=scrollY; render(); scrollTo(0,y); return; }
   case "gerWahl": { if(!canEdit(cur)) return; gerSetzen(cur,DB.geraete.get(b.dataset.id)); commit(); const y=scrollY; render(); scrollTo(0,y); return; }
   case "norm": { const n=b.dataset.n, L=cur.p.normen, i=L.indexOf(n); if(i>=0) L.splice(i,1); else L.push(n); b.setAttribute("aria-pressed",i<0); scheduleSave(); return; }
   case "addS": stDialog({mode:"add",bauart:BAUART(cur.s[cur.s.length-1]||{})}); return;
