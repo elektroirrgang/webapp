@@ -914,6 +914,7 @@ body.tour-an .snackbar{display:none}
 #tourFab.pause{width:52px;height:52px;padding:0;justify-content:center;border-radius:50%;background:rgba(29,27,32,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:none}
 .tb-k{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #tourMenu{position:fixed;z-index:330;width:min(360px,calc(100vw - 16px));max-height:min(80vh,640px);overflow:auto;background:var(--dlg-bg,var(--sc-high));border-radius:24px;padding:8px;box-shadow:0 12px 36px rgba(0,0,0,.35)}
+#tourMenu.klein{width:auto;min-width:260px;display:flex;flex-direction:column;gap:4px}#tourMenu.klein .tm-i{min-height:56px;font-size:17px}
 .tm-i{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;border:0;border-radius:16px;background:transparent;color:var(--on-surface);font:inherit;font-size:16px;font-weight:600;padding:0 14px;cursor:pointer;justify-content:space-between}
 .tm-i.haupt{background:var(--sec-c);color:var(--on-sec-c);justify-content:flex-start}.tm-i .ic{width:22px;height:22px;fill:currentColor}
 .tm-i:disabled{opacity:.4}.tm-i.weg{color:var(--err)}

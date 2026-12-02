@@ -11,14 +11,25 @@
     android:["Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36","Linux armv8l",5]}[n.split(":")[1]];
   if(UA) try{ Object.defineProperty(navigator,"userAgent",{get:function(){ return UA[0]; },configurable:true}); Object.defineProperty(navigator,"platform",{get:function(){ return UA[1]; },configurable:true});
     Object.defineProperty(navigator,"maxTouchPoints",{get:function(){ return UA[2]; },configurable:true}); }catch(e){}
-  var WAHR="(min-width: 0px)", FALSCH="(max-width: 0px)";
-  function um(q){ return String(q).replace(/\(\s*(?:any-)?(hover|pointer)\s*:\s*(hover|none|fine|coarse)\s*\)/gi,function(m,f,v){ f=f.toLowerCase(); v=v.toLowerCase();
+  var WAHR="(min-width: 0px)", FALSCH="(max-width: 0px)", typ=n.split(":")[1]||"", ios=typ==="iphone"||typ==="ipad";
+  /* Handy/iPad laufen bei uns als App vom Home-Bildschirm (standalone) – im Rahmen genauso */
+  function um(q){ q=String(q); if(!pc) q=q.replace(/\(\s*display-mode\s*:\s*standalone\s*\)/gi,WAHR); return q.replace(/\(\s*(?:any-)?(hover|pointer)\s*:\s*(hover|none|fine|coarse)\s*\)/gi,function(m,f,v){ f=f.toLowerCase(); v=v.toLowerCase();
     var ja=pc?(v==="hover"||v==="fine"):(f==="hover"?v==="none":v==="coarse"); return ja?WAHR:FALSCH; }); }
   try{ var mm=window.matchMedia.bind(window); window.matchMedia=function(q){ return mm(um(q)); }; }catch(e){}
-  function regeln(L){ if(!L) return; for(var i=0;i<L.length;i++){ var r=L[i];
-    try{ if(r.media&&r.media.mediaText!==undefined&&r.cssRules){ var t=r.media.mediaText, u=um(t); if(u!==t) r.media.mediaText=u; } if(r.cssRules) regeln(r.cssRules); }catch(e){} } }
-  function alle(){ var S=document.styleSheets; for(var i=0;i<S.length;i++){ try{ if(!S[i]._vf){ regeln(S[i].cssRules); S[i]._vf=1; } }catch(e){} } }
+  if(!pc) try{ Object.defineProperty(navigator,"standalone",{get:function(){ return ios; },configurable:true}); }catch(e){}
+  /* iOS-Regeln der Apps stehen in @supports (-webkit-touch-callout:none) – das kennt nur Safari. Im iPhone/iPad-Rahmen werden sie
+     deshalb als @media all eingesetzt (schwebendes Dock, Kapsel-Knöpfe, Statusleistenfarbe …); CSS.supports sagt dazu ebenfalls ja. */
+  var IOS_Q=/-webkit-touch-callout/;
+  if(ios) try{ var cs=CSS.supports.bind(CSS); CSS.supports=function(a,b){ if(IOS_Q.test(String(a))) return true; return b===undefined?cs(a):cs(a,b); }; }catch(e){}
+  function regeln(L,eltern){ if(!L) return; for(var i=L.length-1;i>=0;i--){ var r=L[i];
+    try{ if(ios&&typeof CSSSupportsRule!=="undefined"&&r instanceof CSSSupportsRule&&IOS_Q.test(r.conditionText)&&eltern){ var txt=r.cssText.replace(/^@supports[^{]*\{/,"@media all {"); eltern.deleteRule(i); eltern.insertRule(txt,i); r=L[i]; }
+      if(r.media&&r.media.mediaText!==undefined&&r.cssRules){ var t=r.media.mediaText, u=um(t); if(u!==t) r.media.mediaText=u; } if(r.cssRules) regeln(r.cssRules,r); }catch(e){} } }
+  function alle(){ var S=document.styleSheets; for(var i=0;i<S.length;i++){ try{ if(!S[i]._vf){ S[i]._vf=1; regeln(S[i].cssRules,S[i]); } }catch(e){} } }
   document.documentElement.classList.add(pc?"vf-pc":"vf-touch");
-  document.addEventListener("DOMContentLoaded",function(){ alle(); try{ new MutationObserver(alle).observe(document.head,{childList:true}); }catch(e){} });
+  document.addEventListener("DOMContentLoaded",function(){
+    /* iPhone: der Abstand des Docks über dem Home-Balken kommt am Gerät aus safe-area-inset-bottom (34 pt) – im Rahmen gibt es den nicht */
+    if(typ==="iphone"){ var st=document.createElement("style"); st.textContent="html{--dock-u:22px!important}"; document.head.appendChild(st); }
+    if(!pc) document.documentElement.classList.add("standalone");
+    alle(); try{ new MutationObserver(alle).observe(document.head,{childList:true}); }catch(e){} });
   addEventListener("load",alle);
 })();
