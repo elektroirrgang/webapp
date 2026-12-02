@@ -205,8 +205,10 @@ const VPG=(()=>{
      der ankommende Pfeil auf dem Zielblatt trägt dieselbe Ziffer. So gehören Pfeile eindeutig zusammen, auch wenn viele nebeneinander stehen.
      id = Verbindung (gleich für abgehenden und ankommenden Pfeil); vergeben wird beim ersten Auftreten. */
   let ORD={}, ORDN=0; const ord=id=>id?(ORD[id]||(ORD[id]=++ORDN)):"";
-  function pfeilR(x,y,ref,t,id){ const n=ord(id); return `<path d="M${x} ${y-1.1} L${x+2.6} ${y} L${x} ${y+1.1} Z" fill="${K}"/>`+T(x+3.4,y+.9,ref,{s:2.4,f:GR})+(n?T(x-.6,y-.5,String(n),{s:2,a:"end"})+T(x-5,y-.5,t,{s:2,a:"end",f:GR}):T(x-.6,y-.5,t,{s:2,a:"end",f:GR})); }
-  function pfeilL(x,y,ref,t,id){ const n=ord(id); return `<path d="M${x} ${y-1.1} L${x-2.6} ${y} L${x} ${y+1.1} Z" fill="${K}"/>`+(n?T(x+.6,y-.5,String(n),{s:2})+T(x+4.6,y-.5,`${t}  ${ref}`,{s:2,f:GR}):T(x+.6,y-.5,`${t}  ${ref}`,{s:2,f:GR})); }   /* Verweis rechts vom Pfeil – links ist kein Platz bis zum Rahmen */
+  /* N/PE an Blattanfang und -ende (Max 02.12.2026, wie hagerCAD Merten): unter der Beschriftung am Pfeil durchgezogen statt Strich-Strich */
+  const pfeilVoll=(xa,xb,y,t)=>t==="N"||t==="PE"?L(f2(xa),y,f2(xb),y,.37,t==="N"?(F?PC.N:K):(F?"#2E9E3E":K)):"";
+  function pfeilR(x,y,ref,t,id){ const n=ord(id); return pfeilVoll(x-(n?9:6),x,y,t)+`<path d="M${x} ${y-1.1} L${x+2.6} ${y} L${x} ${y+1.1} Z" fill="${K}"/>`+T(x+3.4,y+.9,ref,{s:2.4,f:GR})+(n?T(x-.6,y-.5,String(n),{s:2,a:"end"})+T(x-5,y-.5,t,{s:2,a:"end",f:GR}):T(x-.6,y-.5,t,{s:2,a:"end",f:GR})); }
+  function pfeilL(x,y,ref,t,id){ const n=ord(id); return pfeilVoll(x,x+(n?4.6:.6)+(t.length+2+String(ref||"").length)*1.15+1,y,t)+`<path d="M${x} ${y-1.1} L${x-2.6} ${y} L${x} ${y+1.1} Z" fill="${K}"/>`+(n?T(x+.6,y-.5,String(n),{s:2})+T(x+4.6,y-.5,`${t}  ${ref}`,{s:2,f:GR}):T(x+.6,y-.5,`${t}  ${ref}`,{s:2,f:GR})); }   /* Verweis rechts vom Pfeil – links ist kein Platz bis zum Rahmen */
   function schienen(x1,x2,o){ let s=""; const xL=o.xL||x1, bis=p=>o.ende&&o.ende[p]!=null?Math.max(xL+6,o.ende[p]):x2; SCH_ENDE={N:bis("N"),PE:bis("PE")};
     /* unter den Verweisen „N 3-B,11“ am Blattanfang durchgezogen – sonst fehlt die Linie genau unter der Schrift (Max 02.12.2026) */
  ["L1","L2","L3","N"].forEach(p=>{ s+=LP(xL,YB[p],bis(p),YB[p],p); if(o.links) s+=pfeilL(x1,YB[p],o.links,p,o.idL&&o.idL+p); else if(!o.xL) s+=T(x1-1,YB[p]+.9,p,{s:2.4,a:"end",f:GR}); if(o.rechts) s+=pfeilR(x2,YB[p],o.rechts,p,o.idR&&o.idR+p); });
