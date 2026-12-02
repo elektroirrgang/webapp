@@ -2882,5 +2882,12 @@ body.vff-an{overflow:hidden}
 .vff-reihe{display:flex;align-items:center;gap:8px;margin-top:8px}
 .vff-sch{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 14px 0 8px;border:0;border-radius:24px;background:var(--surface);color:var(--on-surface);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .vff-unten{display:flex;justify-content:space-between;gap:10px}
+/* Notizzettel und Handy-Typ in der Fernbedienung */
+.vff-notiz{display:flex;flex-direction:column;gap:10px}
+.vff-ntabs{display:flex;gap:6px}.vff-ntabs button,.vff-typ button{border:0;font:inherit;cursor:pointer;min-height:44px;padding:0 16px;border-radius:22px;background:var(--surface);color:var(--on-surface);font-size:15px;font-weight:700}
+.vff-ntabs button[aria-pressed="true"],.vff-typ button[aria-pressed="true"]{background:var(--sec-c);color:var(--on-sec-c)}.vff-ntabs button:disabled{opacity:.4}
+.vff-notiz textarea{width:100%;min-height:170px;resize:vertical;border:0;border-radius:18px;background:var(--surface);color:var(--on-surface);font:inherit;font-size:18px;line-height:1.5;padding:14px 16px;box-sizing:border-box}
+.vff-notiz textarea:focus{outline:none;background:var(--sc-high,var(--surface))}
+.vff-typ{display:inline-flex;gap:4px;padding:4px;border-radius:26px;background:var(--surface)}.vff-typ button{min-height:40px;padding:0 14px;background:transparent}
 /* Präsentationskarte, wenn die Tafel ferngesteuert wird: keine Knöpfe auf der Karte */
 #tourBox.fern .tb-f,#tourBox.fern .tb-zu{display:none}

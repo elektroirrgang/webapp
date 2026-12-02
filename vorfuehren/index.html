@@ -39,7 +39,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 /* Bühne: PC, Handy, iPad nebeneinander, gemeinsamer Maßstab */
 .buehne{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:24px;padding:14px 16px 16px}
 .geraet{flex:none;display:flex;flex-direction:column;gap:10px;min-width:0}
-.g-leiste{flex:none;display:flex;align-items:center;gap:6px;height:48px}
+.g-leiste{flex:none;display:flex;align-items:center;gap:6px;height:48px;width:max-content;min-width:100%}
 .g-leiste .app{flex:none;width:48px;height:48px;border-radius:14px;padding:4px;background:var(--fl);display:grid;place-items:center}
 .g-leiste .app img{width:36px;height:36px;border-radius:9px;display:block;opacity:.55}
 .g-leiste .app[aria-pressed="true"]{background:var(--fl2);box-shadow:inset 0 0 0 3px var(--primary)}.g-leiste .app[aria-pressed="true"] img{opacity:1}
@@ -50,12 +50,25 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .g-leiste .mit[aria-pressed="true"]{color:var(--txt)}.g-leiste .mit[aria-pressed="true"] .sch{background:var(--primary)}.g-leiste .mit[aria-pressed="true"] .sch::after{transform:translateX(16px);background:var(--on-primary)}
 .g-leiste .klein{flex:none;width:48px;height:48px;border-radius:50%;background:var(--fl);display:grid;place-items:center}.g-leiste .klein svg{width:24px;height:24px;fill:currentColor}
 .g-flaeche{position:relative}
-.g-skal{position:absolute;left:0;top:0;transform-origin:top left}
+.g-skal{position:absolute;left:50%;top:0;transform-origin:top center}
 .g-koerper{background:var(--rahmen);box-shadow:0 0 0 2px #2B2B30,0 30px 80px rgba(0,0,0,.6)}
 .g-koerper iframe{display:block;border:0;background:#fff}
 .pc .g-koerper{padding:12px;border-radius:22px}.pc .g-koerper iframe{border-radius:8px}
-.handy .g-koerper{padding:14px;border-radius:58px}.handy .g-koerper iframe{border-radius:44px}
-.ipad .g-koerper{padding:22px;border-radius:44px}.ipad .g-koerper iframe{border-radius:22px}
+/* Bildschirm von Handy/iPad: Statusleiste oben (Uhrzeit, Kamera, Symbole), darunter die App, unten der Home-Balken */
+.g-screen{position:relative;overflow:hidden;background:#fff}
+.g-status{position:relative;display:flex;align-items:center;justify-content:space-between;background:#fff;color:#111;font-family:-apple-system,"SF Pro Text",Roboto,Manrope,sans-serif;font-weight:600;font-variant-numeric:tabular-nums}
+.g-status .sym{display:flex;align-items:center;gap:6px}.g-status svg{display:block;fill:currentColor}
+.g-cam{position:absolute;left:50%;transform:translateX(-50%);background:#000}
+.g-home{position:absolute;left:50%;transform:translateX(-50%);border-radius:3px;background:rgba(0,0,0,.82);pointer-events:none}
+.iphone .g-koerper{padding:12px;border-radius:62px}.iphone .g-screen{border-radius:50px}
+.iphone .g-status{height:54px;padding:6px 34px 0 46px;font-size:17px}.iphone .g-cam{top:11px;width:124px;height:36px;border-radius:20px}.iphone .g-home{bottom:8px;width:136px;height:5px}
+.android .g-koerper{padding:10px;border-radius:44px;background:#1B1C20}.android .g-screen{border-radius:34px}
+.android .g-status{height:34px;padding:0 22px 0 26px;font-size:14px;font-weight:500;font-family:Roboto,"Google Sans",Manrope,sans-serif}.android .g-cam{top:8px;width:20px;height:20px;border-radius:50%}.android .g-home{bottom:7px;width:110px;height:4px;border-radius:2px}
+.ipad .g-koerper{padding:20px;border-radius:40px}.ipad .g-screen{border-radius:20px}
+.ipad .g-status{height:24px;padding:0 22px;font-size:13px}.ipad .g-home{bottom:7px;width:300px;height:5px}
+.g-status.dunkel{color:#F1F1F3}.g-status.dunkel ~ .g-home{background:rgba(255,255,255,.8)}
+.geraet.weg{position:absolute!important;left:-30000px;top:0;visibility:hidden;pointer-events:none}
+.g-leiste .typ{flex:none;height:48px;padding:0 16px;border-radius:24px;background:var(--fl);font-size:15px;font-weight:700;color:var(--txt)}
 .buehne.voll .pc .g-koerper{padding:0;border-radius:18px;overflow:hidden;box-shadow:none}.buehne.voll .pc .g-koerper iframe{border-radius:0}
 /* Kapitel-Auswahl: große Kacheln */
 .blatt{position:fixed;inset:0;z-index:20;background:rgba(5,5,6,.72);display:none;align-items:center;justify-content:center;padding:32px}
@@ -129,7 +142,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var FOLGE=["uebersicht","baustelle","evse","echeck"];
   /* PC = Laptop mit fester Auflösung (1280 × 800), Handy hochkant, iPad meist quer – alle mit demselben Maßstab, damit die Größen stimmen.
      Fenstername vf-pc / vf-geraet: die App spielt dann PC (Maus) bzw. Handy/iPad (Finger), egal ob die Tafel Maus oder Touch hat (vf-medien.js). */
-  var GER={pc:{n:"PC",w:1280,h:800,pad:12,app:"uebersicht",name:"vf-pc"},handy:{n:"Handy",w:390,h:844,pad:14,app:"baustelle",mit:true,name:"vf-geraet"},ipad:{n:"iPad",w:820,h:1180,pad:22,app:"echeck",mit:true,quer:true,name:"vf-geraet"}};
+  var GER={pc:{n:"PC",w:1280,h:800,pad:12,app:"uebersicht",name:"vf-pc"},handy:{n:"Handy",typ:"iphone",pad:12,app:"baustelle",mit:true},ipad:{n:"iPad",typ:"ipad",w:820,h:1180,sb:24,pad:20,app:"echeck",mit:true,quer:true}};
+  /* Handy: iPhone (Standard) oder Android – andere Größe, andere Statusleiste, andere Kennung für die App */
+  var TYP={iphone:{n:"iPhone",w:393,h:852,sb:54,pad:12},android:{n:"Android",w:412,h:915,sb:34,pad:10}};
+  function typSetz(G){ if(G.typ==="ipad") return; var t=TYP[G.typ]||TYP.iphone; G.w=t.w; G.h=t.h; G.sb=t.sb; G.pad=t.pad; }
   var $=function(id){ return document.getElementById(id); };
   var ls=function(k,v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){ return null; } };
   var hinweisT=0; function hinweis(t){ var h=$("hinweis"); h.textContent=t; h.classList.add("an"); clearTimeout(hinweisT); hinweisT=setTimeout(function(){ h.classList.remove("an"); },2600); }
@@ -138,21 +154,36 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   ls("irrgang_demo","1"); ls("irrgang_nur_demo","1"); ls("irrgang_demo_tour",null);
   var ANS=ls("irrgang_vf_ansicht")||"i", VERH=+(ls("irrgang_vf_verh")||.7)||.7;   /* Größe von Handy/iPad im Verhältnis zum PC */
   var gem={}; try{ gem=JSON.parse(ls("irrgang_vf_geraete2")||"{}")||{}; }catch(e){}
-  Object.keys(GER).forEach(function(k){ var g=gem[k]; if(!g) return; if(APPS[g.app]&&k!=="pc") GER[k].app=g.app; if(typeof g.mit==="boolean") GER[k].mit=g.mit; if(typeof g.quer==="boolean"&&k==="ipad") GER[k].quer=g.quer; });
-  function merken(){ var o={}; Object.keys(GER).forEach(function(k){ o[k]={app:GER[k].app,mit:GER[k].mit,quer:!!GER[k].quer}; }); ls("irrgang_vf_geraete2",JSON.stringify(o)); }
+  Object.keys(GER).forEach(function(k){ var g=gem[k]; if(!g) return; if(APPS[g.app]&&k!=="pc") GER[k].app=g.app; if(typeof g.mit==="boolean") GER[k].mit=g.mit; if(typeof g.quer==="boolean"&&k==="ipad") GER[k].quer=g.quer; if(k==="handy"&&TYP[g.typ]) GER[k].typ=g.typ; });
+  typSetz(GER.handy);
+  function merken(){ var o={}; Object.keys(GER).forEach(function(k){ o[k]={app:GER[k].app,mit:GER[k].mit,quer:!!GER[k].quer,typ:GER[k].typ}; }); ls("irrgang_vf_geraete2",JSON.stringify(o)); }
 
   var ICS={neu:"M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z",
     dreh:"M16.48 2.52c3.27 1.55 5.61 4.72 5.97 8.48h1.5C23.44 4.84 18.29 0 12 0l-.66.03 3.81 3.81 1.33-1.32zm-6.25-.77a1.49 1.49 0 0 0-2.12 0L1.75 8.11a1.49 1.49 0 0 0 0 2.12l12.02 12.02c.59.59 1.54.59 2.12 0l6.36-6.36c.59-.59.59-1.54 0-2.12L10.23 1.75zm4.6 19.44L2.81 9.17l6.36-6.36 12.02 12.02-6.36 6.36zm-7.31.29C4.25 19.94 1.91 16.76 1.55 13H.05C.56 19.16 5.71 24 12 24l.66-.03-3.81-3.81-1.33 1.32z"};
   var svg=function(p){ return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg>'; };
-  function bauen(k){ var G=GER[k], el=document.createElement("div"); el.className="geraet "+k; el.id="g-"+k;
+  var SYM='<span class="sym"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>'
+    +'<svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.3-1.4A10.6 10.6 0 0 0 8 .3 10.6 10.6 0 0 0 .7 3.2L2 4.6a8.6 8.6 0 0 1 6-2.4zm0 3.9c1.3 0 2.5.5 3.4 1.3l1.3-1.4A6.8 6.8 0 0 0 8 4.2 6.8 6.8 0 0 0 3.3 6l1.3 1.4C5.5 6.6 6.7 6.1 8 6.1zM8 12l2.2-2.4a3.2 3.2 0 0 0-4.4 0z"/></svg>'
+    +'<svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="1.8"/><rect x="23.5" y="4" width="2" height="4" rx="1" opacity=".45"/></svg></span>';
+  function uhr(){ var d=new Date(); return d.getHours()+":"+String(d.getMinutes()).padStart(2,"0"); }
+  setInterval(function(){ document.querySelectorAll(".g-uhr").forEach(function(e){ e.textContent=uhr(); }); },20000);
+  function bildschirm(k){ var G=GER[k]; if(k==="pc") return '<iframe name="vf-pc" title="PC" allow="fullscreen; clipboard-write"></iframe>';
+    return '<div class="g-screen"><div class="g-status"><span class="g-uhr">'+uhr()+'</span>'+(G.typ==="ipad"?"":'<span class="g-cam"></span>')+SYM+'</div><iframe name="vf-geraet:'+G.typ+'" title="'+G.n+'" allow="clipboard-write"></iframe><div class="g-home"></div></div>'; }
+  function bauen(k){ var G=GER[k], el=document.createElement("div"); el.className="geraet "+k+" "+(G.typ||""); el.id="g-"+k;
     el.innerHTML='<div class="g-leiste">'+FOLGE.map(function(a){ return '<button class="app" data-g="'+k+'" data-app="'+a+'" aria-label="'+G.n+': '+APPS[a].n+'" aria-pressed="'+(G.app===a)+'"><img src="'+APPS[a].ic+'" alt=""></button>'; }).join("")
       +'<span style="flex:1"></span>'+(k==="pc"?'<span class="g-n">PC · '+G.w+' × '+G.h+'</span>':'<button class="mit" data-g="'+k+'" data-mit="1" aria-pressed="'+G.mit+'"><span class="sch"></span>Mitlaufen</button>')
       +(k==="ipad"?'<button class="klein" data-g="'+k+'" data-dreh="1" aria-label="iPad drehen">'+svg(ICS.dreh)+'</button>':"")
+      +(k==="handy"?'<button class="typ" data-typ="1" aria-label="iPhone oder Android">'+(TYP[G.typ]||TYP.iphone).n+'</button>':"")
       +'<button class="klein" data-g="'+k+'" data-neu="1" aria-label="Neu laden">'+svg(ICS.neu)+'</button></div>'
-      +'<div class="g-flaeche"><div class="g-skal"><div class="g-koerper"><iframe name="'+G.name+'" title="'+G.n+'" allow="fullscreen; clipboard-write"></iframe></div></div></div>';
+      +'<div class="g-flaeche"><div class="g-skal"><div class="g-koerper">'+bildschirm(k)+'</div></div></div>';
     G.el=el; G.fr=el.querySelector("iframe"); G.fr.addEventListener("load",function(){ geladen(k); }); $("buehne").appendChild(el); }
-  function masse(k){ var G=GER[k]; return G.quer?{w:G.h,h:G.w}:{w:G.w,h:G.h}; }
-  function laden(k,app){ var G=GER[k]; G.app=app; G.bereit=false; G.fr.src="../"+app+"/?vf="+(k==="pc"?"pc":"geraet"); G.el.querySelectorAll(".app").forEach(function(b){ b.setAttribute("aria-pressed",String(b.dataset.app===app)); }); merken(); }
+  /* Statusleiste in der Farbe der App (hell/dunkel) */
+  function statusFarbe(k){ var G=GER[k], st=G.el&&G.el.querySelector(".g-status"); if(!st) return; try{ var d=G.fr.contentDocument, c=getComputedStyle(d.body).backgroundColor, m=c.match(/\d+/g);
+    if(!m||(m.length>3&&+m[3]===0)) return; st.style.background=c; G.el.querySelector(".g-screen").style.background=c; st.classList.toggle("dunkel",(+m[0]*.299+ +m[1]*.587+ +m[2]*.114)<140); }catch(e){} }
+  setInterval(function(){ statusFarbe("handy"); statusFarbe("ipad"); },2000);
+  /* Handy zwischen iPhone und Android umschalten: neu aufbauen, damit Rahmen und Kennung stimmen */
+  function typUm(typ){ var G=GER.handy; if(!TYP[typ]||typ===G.typ) return; G.typ=typ; typSetz(G); var alt=G.el; G.el=null; G.fr=null; if(alt) alt.remove(); merken(); aufteilen(); hinweis("Handy: "+TYP[typ].n); }
+  function masse(k){ var G=GER[k]; return G.quer?{w:G.h,h:G.w}:{w:G.w,h:G.h}; }   /* ganzer Bildschirm; die App darin ist um die Statusleiste kürzer */
+  function laden(k,app){ var G=GER[k]; G.app=app; G.bereit=false; G.fr.src="../"+app+"/?vf="+(k==="pc"?"pc":"geraet")+"&t="+Date.now(); G.el.querySelectorAll(".app").forEach(function(b){ b.setAttribute("aria-pressed",String(b.dataset.app===app)); }); merken(); }
   function geladen(k){ var G=GER[k]; G.bereit=false; clearTimeout(G.t);
     if(k==="pc"){ LETZT=null; setTimeout(function(){ try{ var w=G.fr.contentWindow; if(w.VF){ KAP=w.VF.kapitel(); kapListe(); if(FERN.weg) w.VF.fern(true); } }catch(e){} fernStand(); },400); }
     G.t=setTimeout(function(){ G.bereit=true; if(G.warte){ var n=G.warte; G.warte=null; gehe(k,n); } },1600); }
@@ -161,15 +192,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   /* Aufteilung: alle sichtbaren Geräte nebeneinander, gemeinsamer Maßstab – so groß, wie Breite und Höhe es zulassen. „Nur App“: PC füllt alles. */
   var LEISTE=58;
   function aufteilen(){ var B=$("buehne"), zeig=ANS==="a"?["pc"]:ANS==="h"?["pc","handy"]:ANS==="i"?["pc","ipad"]:["handy","ipad"], voll=ANS==="a";
-    Object.keys(GER).forEach(function(k){ var G=GER[k]; if(!G.el) bauen(k); var an=zeig.indexOf(k)>=0; G.el.style.display=an?"":"none"; if(an&&!G.fr.getAttribute("src")) laden(k,G.app); });
+    /* Versteckte Geräte behalten ihre Größe (nur beiseitegeschoben). Mit display:none sah die App darin kurz 0 px Breite und
+       stand danach verrückt da – z. B. beim Wechsel zwischen „App + Handy“ und „App + iPad“. */
+    Object.keys(GER).forEach(function(k){ var G=GER[k]; if(!G.el) bauen(k); var an=zeig.indexOf(k)>=0; G.el.classList.toggle("weg",!an); if(an&&!G.fr.getAttribute("src")) laden(k,G.app); });
     B.classList.toggle("voll",voll);
     var fern=document.body.classList.contains("fern"), W=B.clientWidth-32, H=B.clientHeight-(fern?32:14+16+LEISTE), gap=24, f=function(k){ return k==="pc"||ANS==="hi"?1:VERH; };
     $("verhT").textContent=Math.round(VERH*100)+" %";
-    if(voll){ var G=GER.pc; G.fr.style.width=W+"px"; G.fr.style.height=H+"px"; G.el.style.width=W+"px"; G.el.querySelector(".g-flaeche").style.height=H+"px"; G.el.querySelector(".g-skal").style.transform="none"; }
-    else { var aw=0, ah=0; zeig.forEach(function(k){ var m=masse(k), p=GER[k].pad*2; aw+=(m.w+p)*f(k); ah=Math.max(ah,(m.h+p)*f(k)); });
+    zeig.forEach(function(k){ var sv=GER[k].el.querySelector(".g-skal"); if(sv) sv.style.left=""; });
+    if(voll){ var G=GER.pc; G.fr.style.width=W+"px"; G.fr.style.height=H+"px"; G.el.style.width=W+"px"; G.el.querySelector(".g-flaeche").style.height=H+"px"; var sv=G.el.querySelector(".g-skal"); sv.style.transform="none"; sv.style.left="0"; }
+    else { var aw=0, ah=0, lw={}; zeig.forEach(function(k){ var m=masse(k), p=GER[k].pad*2; aw+=(m.w+p)*f(k); ah=Math.max(ah,(m.h+p)*f(k)); lw[k]=fern?0:GER[k].el.querySelector(".g-leiste").scrollWidth; });
       var s=Math.min(H/ah,(W-gap*(zeig.length-1))/aw,1.6);
-      zeig.forEach(function(k){ var G=GER[k], m=masse(k), p=G.pad*2, sk=s*f(k); G.fr.style.width=m.w+"px"; G.fr.style.height=m.h+"px";
-        G.el.style.width=Math.floor((m.w+p)*sk)+"px"; G.el.querySelector(".g-flaeche").style.height=Math.floor((m.h+p)*sk)+"px"; G.el.querySelector(".g-skal").style.transform="scale("+sk+")"; }); }
+      /* Spalte mindestens so breit wie ihre Knopfleiste; passt es dann nicht mehr, alles etwas kleiner */
+      var breit=function(s){ return zeig.reduce(function(a,k){ var m=masse(k); return a+Math.max((m.w+GER[k].pad*2)*s*f(k),lw[k]); },0)+gap*(zeig.length-1); };
+      for(var n=0;n<20&&breit(s)>W;n++) s*=.96;
+      zeig.forEach(function(k){ var G=GER[k], m=masse(k), p=G.pad*2, sk=s*f(k), sb=G.sb||0; G.fr.style.width=m.w+"px"; G.fr.style.height=(m.h-sb)+"px";
+        G.el.style.width=Math.max(Math.floor((m.w+p)*sk),lw[k])+"px"; G.el.querySelector(".g-flaeche").style.height=Math.floor((m.h+p)*sk)+"px"; G.el.querySelector(".g-skal").style.transform="translateX(-50%) scale("+sk+")"; }); }
     fernStand();
     document.querySelectorAll("#ansicht button").forEach(function(b){ b.setAttribute("aria-pressed",String(b.dataset.a===ANS)); }); }
   addEventListener("resize",aufteilen);
@@ -187,7 +224,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if(m.ende){ LETZT=null; kapAnzeigen(null); fernStand(); return; }
     LETZT=m; if(m.kap) kapAnzeigen(m.kap); fernStand();
     if(m.app&&m.app!==GER.pc.app){ GER.pc.app=m.app; GER.pc.el.querySelectorAll(".app").forEach(function(b){ b.setAttribute("aria-pressed",String(b.dataset.app===m.app)); }); }
-    ["handy","ipad"].forEach(function(k){ var G=GER[k]; if(!G.mit||!G.el||G.el.style.display==="none"||!m.nav) return;
+    ["handy","ipad"].forEach(function(k){ var G=GER[k]; if(!G.mit||!G.el||G.el.classList.contains("weg")||!m.nav) return;
       if(G.app!==m.app){ laden(k,m.app); G.warte=m.nav; } else gehe(k,m.nav); }); });
 
   /* ---- Fernbedienung (iPad/Handy, siehe fern.js in der App) ----
@@ -225,7 +262,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   /* Stand an die Fernbedienung: Schritt, Kapitel, Ansicht, Größe, Geräte */
   function fernStand(sofort){ if(!FERN.weg) return; clearTimeout(FERN.zT); FERN.zT=setTimeout(function(){ var m=LETZT, laeuft=false; try{ var w=hw(); laeuft=!!(w&&w.VF&&w.VF.laeuft()); }catch(e){}
     var z={at:Date.now(),laeuft:laeuft&&!!m,kap:m&&m.kap||AKT,kapNr:m&&m.kapNr,pause:!!(m&&m.pause),schritt:m?{t:m.t,x:m.x,d:m.d,j:m.j,n:m.n,kapT:m.kapT}:null,kapitel:KAP.map(function(x){ return {k:x.k,t:x.t}; }),ans:ANS,verh:VERH,
-      geraete:{handy:{app:GER.handy.app,mit:GER.handy.mit},ipad:{app:GER.ipad.app,mit:GER.ipad.mit,quer:!!GER.ipad.quer}}};
+      geraete:{handy:{app:GER.handy.app,mit:GER.handy.mit,typ:GER.handy.typ},ipad:{app:GER.ipad.app,mit:GER.ipad.mit,quer:!!GER.ipad.quer}}};
     if(FERN.weg==="direkt"&&FERN.dc&&FERN.dc.readyState==="open"){ try{ FERN.dc.send(JSON.stringify(z)); }catch(e){} }
     else if(FERN.weg==="datei"){ var D=datei(); if(D) D.schreiben("vf-"+FERN.code+"-z.json",z).catch(function(){}); } },sofort?0:FERN.weg==="datei"?700:120); }
   /* Lebenszeichen: direkt kommt alle 3 s ein „ping“ – 10 s Stille ⇒ getrennt, Knöpfe wieder da */
@@ -239,6 +276,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     else if(c.c==="verh"){ VERH=Math.max(.4,Math.min(1.3,+c.v||.7)); ls("irrgang_vf_verh",String(VERH)); aufteilen(); }
     else if(c.c==="app"&&GER[c.g]&&APPS[c.app]) laden(c.g,c.app);
     else if(c.c==="mit"&&GER[c.g]){ GER[c.g].mit=!!c.an; merken(); }
+    else if(c.c==="typ") typUm(c.typ);
     else if(c.c==="dreh"){ GER.ipad.quer=!!c.quer; merken(); aufteilen(); }
     else if(c.c==="ende"){ beenden(); return; }
     fernStand(); }
@@ -250,6 +288,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if(b.dataset.app){ laden(b.dataset.g,b.dataset.app); return; }
     if(b.dataset.mit){ var G=GER[b.dataset.g]; G.mit=!G.mit; b.setAttribute("aria-pressed",String(G.mit)); merken(); hinweis(G.mit?G.n+" läuft mit der Präsentation mit":G.n+" bleibt, wo es ist"); return; }
     if(b.dataset.neu){ laden(b.dataset.g,GER[b.dataset.g].app); return; }
+    if(b.dataset.typ){ typUm(GER.handy.typ==="iphone"?"android":"iphone"); return; }
     if(b.dataset.dreh){ var G3=GER[b.dataset.g]; G3.quer=!G3.quer; merken(); aufteilen(); hinweis(G3.quer?"iPad quer":"iPad hochkant"); return; }
     if(b.dataset.a){ ANS=b.dataset.a; ls("irrgang_vf_ansicht",ANS); aufteilen(); return; }
     if(b.dataset.verh){ VERH=Math.max(.4,Math.min(1.3,Math.round((VERH+(+b.dataset.verh)*.05)*100)/100)); ls("irrgang_vf_verh",String(VERH)); aufteilen(); return; }

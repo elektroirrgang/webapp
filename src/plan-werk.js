@@ -28,7 +28,8 @@ const PW_PROG=!!PW_PROG_K;
 if(PW_PROG){ window.name="irrgang-plaene-"+PW_PROG_K; window.PW_PROG_AKTIV=true; }
 const pwZielKat=z=>z&&(z.v==="kx"||z.v==="knx")?"knx":z&&z.v==="pw"?pwKatVon(z.k||"vt"):z&&z.v==="vplan"?"vt":z&&z.v==="plan"&&typeof pnVon==="function"&&pnVon(z.id)?"geb":"vt";
 const PW_BC=typeof BroadcastChannel==="function"?new BroadcastChannel("irrgang-plaene"):null;
-const pwProgrammGewuenscht=()=>{ let an=true; try{ an=localStorage.getItem("irrgang_plaene_fenster")!=="0"; }catch(e){} return an&&matchMedia("(min-width:1100px) and (pointer:fine)").matches; };
+/* In der Tafel-Ansicht (PC-Rahmen „vf-pc“, auch in Handy/iPad-Rahmen) nie ein eigenes Fenster – das ginge über die Bühne. Dort im selben Rahmen. */
+const pwProgrammGewuenscht=()=>{ if(/^vf-/.test(window.name||"")) return false; let an=true; try{ an=localStorage.getItem("irrgang_plaene_fenster")!=="0"; }catch(e){} return an&&matchMedia("(min-width:1100px) and (pointer:fine)").matches; };
 function pwProgrammAuf(ziel){ const kat=pwZielKat(ziel), url=location.pathname+location.search+`#programm=plaene-${kat}&ziel=`+encodeURIComponent(JSON.stringify(ziel));
   let w=null; try{ w=window.open("","irrgang-plaene-"+kat,`popup=yes,width=${Math.min(screen.availWidth||1600,1680)},height=${Math.min(screen.availHeight||1000,1050)},left=40,top=30`); }catch(e){}
   if(!w){ toast("Das Pläne-Fenster wurde vom Browser blockiert – bitte Pop-ups für die App erlauben"); return false; }
