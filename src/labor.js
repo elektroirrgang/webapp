@@ -74,7 +74,7 @@ function labTestVerlauf(){ const L=labListe(LAB_TESTS).slice(0,5); if(!L.length)
 function labKategorien(){ const G=labGeraetText(), angemeldet=!!(ME&&ME.mail);
   const iosHinweis=G.ios?`<p class="lab-hw">Am iPhone und iPad hält iOS eine App im Hintergrund an. Tests mit Wartezeit kommen dann erst beim Öffnen – richtig im Hintergrund geht das erst mit dem Push-Server beim Umbau.</p>`:"";
   return [
-    ["ml","Benachrichtigungen",(angemeldet?labF(typeof mlGeraetZeile==="function"&&mlGeraetZeile)+labF(typeof mlDiagZeile==="function"&&mlDiagZeile)+labF(typeof mlTestZeile==="function"&&mlTestZeile)+labF(typeof simZeile==="function"&&simZeile):""),iosHinweis+labTestVerlauf()],
+    ["ml","Benachrichtigungen",(angemeldet?labF(typeof mlGeraetZeile==="function"&&mlGeraetZeile)+labF(typeof mlDiagZeile==="function"&&mlDiagZeile)+labF(typeof mlTestZeile==="function"&&mlTestZeile):""),iosHinweis+labTestVerlauf()],
     ["daten","Daten",labF(typeof demoZeile==="function"&&demoZeile)+labF(typeof taZeile==="function"&&taZeile)+labF(typeof kdImportZeile==="function"&&kdImportZeile)+labF(typeof etsZeile==="function"&&etsZeile)
       +labF(typeof gkUploadZeile==="function"&&gkUploadZeile)+labZ("syncNeu","sync","Alles neu abgleichen","Lädt alle Einträge neu von SharePoint – hilft, wenn auf diesem Gerät etwas fehlt"),""],
     ["ansicht","Ansicht und Vorführen",labF(typeof ansichtZeile==="function"&&ansichtZeile,false)+labF(typeof tourZeile==="function"&&tourZeile),""],

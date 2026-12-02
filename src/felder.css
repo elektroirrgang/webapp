@@ -2838,3 +2838,4 @@ details.ec-klapp[open]>summary{margin-bottom:12px}
 .pn-sy{width:88px}
 @media (max-width:600px){.pn-kopf .seg{flex:1 1 auto}.pn-buehne{height:max(340px,calc(100dvh - 250px))}}
 .pn-trenn{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.app-mini{width:40px;height:40px;border-radius:10px;box-shadow:var(--e1);flex:none;background:#fff}

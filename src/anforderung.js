@@ -296,6 +296,7 @@ let mlFehler="", mlWeg="";
 navigator.serviceWorker&&navigator.serviceWorker.addEventListener("message",e=>{ if(e.data&&"ml" in e.data) mlOeffnenId(e.data.ml); });
 setInterval(mlMelden,10000);
 /* Schalter in „Mehr“ */
+IC.glocke=IC.glocke||"M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z";  /* auch in EVSE und Gebäudetechnik (Max 02.12.2026: alle Apps gleich) */
 function mlGeraetZeile(){ const geht=mlKannSys(), verw=geht&&Notification.permission==="denied", an=mlPushAn();
   const sub=!geht?"Dieser Browser kann keine Benachrichtigungen zeigen – am iPad die App vom Home-Bildschirm öffnen"
     :verw?"Im Browser blockiert – über das Schloss neben der Adresse wieder erlauben"
@@ -329,7 +330,7 @@ setInterval(mlTestPruefen,15000); setTimeout(mlTestPruefen,3000);
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") setTimeout(mlTestPruefen,500); });
 function mlTestZeile(){ const T=mlTestLesen(), lang=T&&T.min>=60;
   return `<div class="li" role="button" tabindex="0" data-act="mlTest" data-min="0"><span class="av">${icon("send")}</span><span class="lt"><span class="h">Test-Benachrichtigung</span><span class="s">Kommt nach 10 Sekunden – vorher die App in den Hintergrund legen oder das Fenster minimieren</span></span>${icon("chev")}</div>
-    <div class="li" role="button" tabindex="0" data-act="mlTest" data-min="60"><span class="av">${icon("send")}</span><span class="lt"><span class="h">Langzeit-Test (60 Minuten)</span><span class="s">${lang?`Läuft – fällig um ${mlUhr(T.f)}. Antippen bricht ab.`:"Prüft, ob Meldungen auch nach langer Zeit im Hintergrund kommen – App danach einfach liegen lassen"}</span></span>${icon("chev")}</div>`; }
+`; }  /* Langzeit-Test (60 Min.) aus dem Labor genommen (Max 02.12.2026) */
 /* Diagnose: zeigt, woran es liegt, wenn am PC nichts erscheint */
 function mlDiagZeile(){ return `<div class="li" role="button" tabindex="0" data-act="mlDiag"><span class="av">${icon("info")}</span><span class="lt"><span class="h">Benachrichtigungen prüfen</span><span class="s">Zeigt Erlaubnis, Schalter und sendet sofort eine Meldung</span></span>${icon("chev")}</div>`; }
 document.addEventListener("click",async e=>{ const b=e.target.closest&&e.target.closest('[data-act="mlDiag"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
