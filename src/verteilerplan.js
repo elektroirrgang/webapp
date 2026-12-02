@@ -114,10 +114,14 @@ const VPG=(()=>{
     return s+L(48,YT,48,250,.25)+T(26.5,248.6,"ΔU bei In, cos φ = 1",{s:1.9,f:GR}); }
   function tabWert(xm,v){ let s="", y=YT; [v.w,v.typ,v.qs,v.du,v.len,v.nr,""].forEach(t=>{ if(t) s+=T(xm,y+3.85,t,{s:2.5,a:"middle",w:t===v.w||t===v.nr?600:400}); y+=5; });
     if(v.sym) s+=verbraucher(xm,y+.2,v.sym); y+=8;
-    /* Bezeichnung passt in 27 mm Höhe: lange Texte auf zwei Zeilen, notfalls kleiner und gekürzt */
-    let a=String(v.t1||""), c=String(v.t2||""); if(!c&&a.length>14){ const i=a.lastIndexOf(" ",18); if(i>4){ c=a.slice(i+1); a=a.slice(0,i); } }
-    const gr=Math.max(a.length,c.length)>14?2.3:2.8, fit=t=>t.length>(gr<2.8?18:15)?t.slice(0,gr<2.8?17:14)+"…":t;
-    return s+T(xm-.9,249,fit(a),{s:gr,r:-90,w:600})+T(xm+3.1,249,fit(c),{s:gr,r:-90}); }
+    /* Bezeichnung (Bug 02.12.2026: „Küche rechts“ ragte ins Betriebsmittel-Feld): Platz von unten bis zur Feldkante sind 15,5 mm.
+       Breite wird je Zeichen geschätzt (fett 0,6 × Schriftgröße); zu lang → an einem Leerzeichen auf zwei Zeilen, dann kleiner, zuletzt gekürzt */
+    const H=15.5, br=(t,g,f)=>[...String(t)].reduce((w,ch)=>w+(/[iIl.,:;|!' ]/.test(ch)?.3:/[mwMWÄÖÜ]/.test(ch)?.85:.58)*(f?1.04:1),0)*g;
+    let a=String(v.t1||""), c=String(v.t2||"");
+    if(!c&&br(a,2.8,1)>H){ let best=-1; for(let i=a.indexOf(" ");i>0;i=a.indexOf(" ",i+1)) if(br(a.slice(0,i),2.8,1)<=H) best=i; if(best<0) best=a.indexOf(" "); if(best>0){ c=a.slice(best+1); a=a.slice(0,best); } }
+    let gr=2.8; while(gr>1.9&&(br(a,gr,1)>H||br(c,gr,0)>H)) gr=+(gr-.1).toFixed(1);
+    const fit=(t,f)=>{ t=String(t); if(br(t,gr,f)<=H) return t; while(t.length>1&&br(t+"…",gr,f)>H) t=t.slice(0,-1); return t.trimEnd()+"…"; };
+    return s+T(xm-.9,249,fit(a,1),{s:gr,r:-90,w:600})+T(xm+3.1,249,fit(c,0),{s:gr,r:-90}); }
   function pfeilR(x,y,ref,t){ return `<path d="M${x} ${y-1} L${x+2.4} ${y} L${x} ${y+1} Z" fill="${K}"/>`+T(x+3.2,y+.8,ref,{s:1.9,f:GR})+T(x-.6,y-.6,t,{s:1.8,a:"end",f:GR}); }
   function pfeilL(x,y,ref,t){ return `<path d="M${x} ${y-1} L${x-2.4} ${y} L${x} ${y+1} Z" fill="${K}"/>`+T(x-3.2,y+.8,ref,{s:1.9,f:GR,a:"end"})+T(x+.6,y-.6,t,{s:1.8,f:GR}); }
   function schienen(x1,x2,o){ let s=""; const bis=p=>o.ende&&o.ende[p]!=null?Math.max(x1+6,o.ende[p]):x2; ["L1","L2","L3","N"].forEach(p=>{ s+=LP(x1,YB[p],bis(p),YB[p],p); if(o.links) s+=pfeilL(x1,YB[p],o.links,p); else s+=T(x1-1,YB[p]+.9,p,{s:2.3,a:"end",f:GR}); if(o.rechts) s+=pfeilR(x2,YB[p],o.rechts,p); });
