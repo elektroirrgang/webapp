@@ -2046,4 +2046,4 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 },true);
 /* Produktdatenbank · wo verbaut (1.64.0): Netzwerkschränke */
 if(typeof PD_FUND!=="undefined") PD_FUND.push(p=>{ if(!p.net) return null; const V=ecKatVerbaut(p.net);
-  return {titel:"Netzwerkschränke",ic:"ecNetz",n:V.reduce((a,x)=>a+x.n,0),zeilen:V.map(({g,sc,n})=>pdFundZeile("ecNetz",ecOrt(g.ortId).titel,`${sc.name||"Schrank"} · ${n}×`,"ecKatVerbaut",`data-o="${esc(g.ortId)}" data-s="${esc(sc.id)}"`))}; });
+  return {titel:"Netzwerkschränke",ic:"ecNetz",n:V.reduce((a,x)=>a+x.n,0),zeit:V.map(({g,n})=>[g.created||g.updated||0,n]),zeilen:V.map(({g,sc,n})=>pdFundZeile("ecNetz",ecOrt(g.ortId).titel,`${sc.name||"Schrank"} · ${n}×`,"ecKatVerbaut",`data-o="${esc(g.ortId)}" data-s="${esc(sc.id)}"`))}; });

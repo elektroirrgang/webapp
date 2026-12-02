@@ -170,3 +170,16 @@
   .search.pd-such.mit-pillen .pd-pillen{order:10;flex:1 0 100%;max-width:none;padding:0 0 0 2px}
   .pd-pillen.ueber{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent)}
 }
+/* Schnellknöpfe + Wo verbaut als Diagramm (1.72.0) */
+.pd-qa{justify-content:flex-start;gap:4px;margin:4px 0 0;padding:4px 0 0}.pd-qa .qa{flex:0 0 auto;width:84px}
+@media (max-width:599px){.pd-qa{justify-content:space-around}.pd-qa .qa{flex:1 1 0;width:auto}}
+.pd-vb{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 24px;margin:2px 0 8px}
+.pd-vbz{display:flex;flex-direction:column;min-width:120px}.pd-vbz b{font-size:32px;line-height:1.1;font-weight:700}.pd-vbz span{font-size:13px;color:var(--on-surface)}.pd-vbz small{font-size:12px;color:var(--on-sv);margin-top:2px}
+.pd-chart{flex:1 1 100%;display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:120px}
+.pd-bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.pd-bar i{display:block;width:100%;max-width:22px;border-radius:6px 6px 2px 2px;background:var(--primary)}
+.pd-bar.null i{height:3px!important;background:var(--sc-high);border-radius:2px}
+.pd-barw{font-size:11px;font-weight:600;color:var(--on-surface);min-height:14px}
+.pd-bar small{font-size:10.5px;color:var(--on-sv);margin-top:4px;white-space:nowrap}
+.pd-fliste{display:none}.pd-f-offen>.pd-fliste{display:block}
+.pd-fauf{display:inline-flex;align-items:center;gap:4px;margin:4px 0 0}.pd-fauf .ic{width:18px;height:18px;transform:rotate(90deg);transition:transform .15s}.pd-f-offen>.pd-fauf .ic{transform:rotate(-90deg)}

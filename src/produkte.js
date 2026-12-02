@@ -375,13 +375,12 @@ function produktView(p){ pdZulMerken(p.id); const e=p.knx, w=p.wb, L=pdLinks(p),
   const wer=p.geaendert?`Geändert${p.geaendert.by&&p.geaendert.by.name?` von ${p.geaendert.by.name}`:""}${p.geaendert.at?` am ${new Date(p.geaendert.at).toLocaleDateString("de-DE")}`:""}`:"";
   const notiz=[e&&e.info,w&&w.notiz,p.notiz].filter(Boolean);
   const host=u=>{ try{ return new URL(u).hostname.replace(/^www\./,""); }catch(x){ return ""; } };
-  const ext=(href,ic,t,sub,haupt)=>`<a class="pd-akt${haupt?" haupt":""}" href="${esc(href)}" target="_blank" rel="noopener">${icon(ic)}<span><b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:""}</span></a>`;
-  const intern=(act,attr,ic,t)=>`<button type="button" class="pd-akt" data-act="${act}" ${attr}>${icon(ic)}<span><b>${esc(t)}</b></span></button>`;
-  const akt=[L.ds?ext(L.ds,"doc","Datenblatt",host(L.ds),true):L.dsSuche?ext(L.dsSuche,"search","Datenblatt suchen","Websuche",true):"",
-    L.herst?ext(L.herst,"pdExtern","Beim Hersteller",host(L.herst)):"",ext(L.web,"search","Im Web suchen",""),
-    e&&typeof kxkVon==="function"?intern("kxkAuf",`data-id="${esc(e.id)}"`,"kxkKat","Im KNX-Katalog"):"",
-    p.net&&typeof ecRkKat==="function"?intern("ecKatAuf",`data-id="${esc(p.net.id)}"`,"ecNetz","Im Netzwerk-Katalog"):"",
-    pdDarfP(p)?intern("pdBearb",`data-id="${esc(p.id)}"`,"edit","Bearbeiten"):""].filter(Boolean).join("");
+  const qa=(href,ic,t,act,attr)=>href?`<a class="qa" href="${esc(href)}" target="_blank" rel="noopener"><span class="qa-ic">${icon(ic)}</span><span>${esc(t)}</span></a>`:`<button type="button" class="qa" data-act="${act}" ${attr||""}><span class="qa-ic">${icon(ic)}</span><span>${esc(t)}</span></button>`;
+  /* Schnellknöpfe wie beim Kunden (Anrufen, E-Mail, Route): rund, rot, je ein eigenes Symbol (Max 02.12.2026) */
+  const akt=[L.ds||L.dsSuche?qa(L.ds||L.dsSuche,"doc","Datenblatt"):"",L.herst?qa(L.herst,"globe","Hersteller"):"",qa(L.web,"search","Websuche"),
+    e&&typeof kxkVon==="function"?qa("","kxkKat","KNX-Katalog","kxkAuf",`data-id="${esc(e.id)}"`):"",
+    p.net&&typeof ecRkKat==="function"?qa("","ecNetz","Netzwerk","ecKatAuf",`data-id="${esc(p.net.id)}"`):"",
+    pdDarfP(p)?qa("","edit","Bearbeiten","pdBearb",`data-id="${esc(p.id)}"`):""].filter(Boolean).join("");
   const unter=v=>{ const d=pdEigenschaften(v).filter(([l,x])=>!E.some(([l2,x2])=>l2===l&&x2===x)).map(x=>x[1]); return d.slice(0,3).join(" · "); };
   return `<div class="pd-seite2">${pfad}
     <div class="pd-held">
@@ -392,7 +391,7 @@ function produktView(p){ pdZulMerken(p.id); const e=p.knx, w=p.wb, L=pdLinks(p),
         ${L.nr?`<div class="pd-hnr"><span>Art.-Nr. <b>${esc(L.nr)}</b></span><button type="button" class="icon-btn" data-act="pdKopier" data-v="${esc(L.nr)}" title="Kopieren" aria-label="Artikelnummer kopieren">${icon("copy")}</button></div>`:""}
         <div class="pd-dchips">${p.kat?`<span class="pd-tag">${esc(p.kat)}</span>`:""}${(p.ber||[]).map(x=>`<span class="pd-tag leise">${esc(PD_SORTIMENT[x]||x)}</span>`).join("")}${p.aus?`<span class="pd-tag warn">Ausgeblendet</span>`:""}${p.eigenNeu?`<span class="pd-tag leise">Von uns angelegt</span>`:p.geaendert?`<span class="pd-tag leise">Von uns geändert</span>`:""}</div>
         ${kurz.length?`<dl class="pd-hfakten">${kurz.map(([l,v])=>`<div><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`:""}
-        <div class="pd-akte">${akt}</div>
+        <div class="qa-row pd-qa">${akt}</div>
       </div>
     </div>
     ${p.aus?`<p class="pd-hinweis">${icon("info")}<span>Ausgeblendet – erscheint in keinem Bereich der Apps.</span></p>`:""}
@@ -411,9 +410,20 @@ function produktView(p){ pdZulMerken(p.id); const e=p.knx, w=p.wb, L=pdLinks(p),
 const PD_FUND=[];
 const pdFundZeile=(ic,kopf,text,act,attr)=>`<div class="li" role="button" tabindex="0" data-act="${esc(act)}" ${attr||""}><span class="av">${icon(ic)}</span><span class="lt"><span class="h">${esc(kopf)}</span><span class="s">${esc(text)}</span></span>${icon("chev")}</div>`;
 function pdFundstellen(p){ const G=[]; PD_FUND.forEach(f=>{ try{ const g=f(p); if(g&&g.zeilen&&g.zeilen.length) G.push(g); }catch(e){ console.warn("Fundstellen",e); } }); return G; }
+/* Wo verbaut (1.72.0, Max 02.12.2026): statt der Kundenliste ein kleines Balkendiagramm – wie oft wir es je Monat eingebaut haben
+   (letzte 12 Monate, Datum = Anlage des Verteilers/Projekts bzw. Übergabe/Prüfung). Die einzelnen Stellen gibt es aufklappbar darunter. */
+const PD_MON=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
 function pdFundHtml(p){ const G=pdFundstellen(p), n=G.reduce((s,g)=>s+(g.n||g.zeilen.length),0);
   if(!G.length) return `<div class="sec-lbl">Wo verbaut</div><p class="meta pd-nirgends">${PD_FUND.length?"In dieser App noch nirgends verbaut.":"In dieser App wird nichts verbaut."}</p>`;
-  return `<div class="sec-lbl">Wo verbaut · ${n}×</div>${G.map(g=>`<div class="pd-fg"><div class="pd-fk">${icon(g.ic)}<span>${esc(g.titel)}</span><small>${g.n||g.zeilen.length}×</small></div>${listOf(g.zeilen.slice(0,40))}${g.zeilen.length>40?`<p class="meta">… und ${g.zeilen.length-40} weitere</p>`:""}</div>`).join("")}`; }
+  const jetzt=new Date(), M=[]; for(let i=11;i>=0;i--){ const d=new Date(jetzt.getFullYear(),jetzt.getMonth()-i,1); M.push({j:d.getFullYear(),m:d.getMonth(),n:0}); }
+  let vorher=0; G.forEach(g=>(g.zeit||[]).forEach(([t,k])=>{ const d=new Date(t||0); const x=M.find(z=>z.j===d.getFullYear()&&z.m===d.getMonth()); if(x) x.n+=+k||0; else vorher+=+k||0; }));
+  const max=Math.max(1,...M.map(x=>x.n)), mitZeit=M.some(x=>x.n);
+  const balken=mitZeit?`<div class="pd-chart" role="img" aria-label="Eingebaut je Monat">${M.map(x=>`<div class="pd-bar${x.n?"":" null"}" title="${PD_MON[x.m]} ${x.j}: ${x.n}×"><span class="pd-barw">${x.n||""}</span><i style="height:${x.n?Math.max(6,Math.round(x.n/max*100)):0}%"></i><small>${PD_MON[x.m].slice(0,x.m===0?3:1)}${x.m===0?` ${String(x.j).slice(2)}`:""}</small></div>`).join("")}</div>`:"";
+  const teile=G.map(g=>`${esc(g.titel)} ${g.n||g.zeilen.length}×`).join(" · ");
+  return `<div class="sec-lbl">Wo verbaut</div>
+    <div class="pd-vb"><div class="pd-vbz"><b>${n}×</b><span>bei uns eingebaut</span><small>${teile}${vorher?` · ${vorher}× früher`:""}</small></div>${balken}</div>
+    <div class="pd-fliste">${G.map(g=>`<div class="pd-fg"><div class="pd-fk">${icon(g.ic)}<span>${esc(g.titel)}</span><small>${g.n||g.zeilen.length}×</small></div>${listOf(g.zeilen.slice(0,40))}${g.zeilen.length>40?`<p class="meta">… und ${g.zeilen.length-40} weitere</p>`:""}</div>`).join("")}</div>
+    <button type="button" class="btn-text pd-fauf" data-act="pdFundAuf">${icon("chev")}<span>Wo genau? ${G.reduce((s,g)=>s+g.zeilen.length,0)} Stellen anzeigen</span></button>`; }
 /* ---- Bearbeiten (Admin und Entwickler) ---- */
 let PD_ED=null;
 function pdBearbDlg(id){ const p=id?pdAlle({mitAus:true}).find(x=>x.id===id):null, voll=pdDarf();
@@ -472,6 +482,7 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.clo
   if(a==="pdOrt"){ const ber=b.dataset.ber||undefined, g=b.dataset.g||undefined; if(!ber&&!b.dataset.q) query="";
     if(nav.v!=="produkte"||nav.ber!==ber||nav.g!==g) go({v:"produkte",...(ber?{ber}:{}),...(g?{g}:{})}); else render(); scrollTo(0,0); return; }
   if(a==="pdPilleWeg"){ PD_PILLEN.splice(+b.dataset.i,1); query=pdQZus(); PD_LIMIT={}; pdPillenNeu(); pdResNeu(); const i=document.getElementById("pdq"); if(i) i.focus(); return; }
+  if(a==="pdFundAuf"){ const w=b.parentElement; const auf=w.classList.toggle("pd-f-offen"); b.querySelector("span").textContent=auf?"Weniger anzeigen":`Wo genau? ${w.querySelectorAll(".pd-fliste .li").length} Stellen anzeigen`; return; }
   if(a==="pdHerst"){ query=b.dataset.h; PD_TS={k:"rel",auf:true}; PD_LIMIT={}; render(); scrollTo(0,0); return; }
   if(a==="pdMehr"){ const ans=pdAnsicht(nav.ber), std=ans==="tabelle"?100:ans==="kacheln"?48:60; PD_LIMIT["*"]=(PD_LIMIT["*"]||std)+std; pdNeuZeichnen(); return; }
   if(a==="pdAnsicht"){ const k=nav.ber||"*"; if(pdAnsicht(nav.ber)===b.dataset.v) return; META.pdA={...(META.pdA||{}),[k]:b.dataset.v}; metaSave(); PD_LIMIT={}; render(); return; }

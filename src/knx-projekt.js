@@ -579,9 +579,9 @@ document.addEventListener("click",async ev=>{ const b=ev.target.closest&&ev.targ
     try{ await kxHelfSchreiben(); }catch(e){ KX_PROG.antwort=null; kxAnzeigen(); toast("Keine Verbindung – nochmal tippen"); } return; }
 },true);
 /* Produktdatenbank · wo verbaut (1.64.0): KNX-Projekte */
-if(typeof PD_FUND!=="undefined") PD_FUND.push(p=>{ if(!p.knx) return null; const kid=p.knx.id; let n=0;
-  const zeilen=kxProjekte().map(g=>{ const D=(g.knx.geraete||[]).filter(d=>d.prod===kid); if(!D.length) return ""; n+=D.length; const o=ecOrt(g.ortId);
+if(typeof PD_FUND!=="undefined") PD_FUND.push(p=>{ if(!p.knx) return null; const kid=p.knx.id, zeit=[]; let n=0;
+  const zeilen=kxProjekte().map(g=>{ const D=(g.knx.geraete||[]).filter(d=>d.prod===kid); if(!D.length) return ""; n+=D.length; zeit.push([g.created||g.updated||0,D.length]); const o=ecOrt(g.ortId);
     const R=[...new Set(D.map(d=>kxRaumTitel(g,d.raumId)))]; return pdFundZeile("knx",o.titel,`KNX-Projekt · ${D.length}× · ${R.slice(0,4).join(", ")}${R.length>4?" …":""}`,"kxAuf",`data-g="${esc(g.id)}"`); }).filter(Boolean);
-  return {titel:"KNX-Projekte",ic:"knx",n,zeilen}; });
+  return {titel:"KNX-Projekte",ic:"knx",n,zeilen,zeit}; });
 /* Produktkatalog · „Bei uns oft verbaut“ (1.69.0): KNX-Geräte aller Projekte */
 if(typeof PD_ZAEHL!=="undefined") PD_ZAEHL.push(()=>{ const Z=new Map(); kxProjekte().forEach(g=>(g.knx.geraete||[]).forEach(d=>{ const p=d.prod&&pdVonKxk(d.prod); if(p) Z.set(p.id,(Z.get(p.id)||0)+1); })); return Z; });
