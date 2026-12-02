@@ -2120,6 +2120,7 @@ const kette=(kid,sid,lid)=>{ const r=[["Kunden",{v:"kunden"}]], k=kid&&kundeOf(k
   if(k) r.push([k.name||"Kunde",{v:"kunde",id:k.id}]); if(s) r.push([s.name||"Standort",{v:"standort",id:s.id}]); if(l) r.push([l.name||"Ladepark",{v:"ladepark",id:l.id}]); return r; };
 function pfadVerlassen(){}
 function pfadTeile(){
+  if(nav.v==="nfcdiag") return [["Einstellungen",{v:"mehr"}],["Labor",{v:"labor"}],...(nav.id?[["NFC-Diagnose",{v:"nfcdiag"}]]:[])];
   if(nav.v==="standort"){ const s=standortOf(nav.id); return kette(s&&s.kundeId); }
   if(nav.v==="kunde") return kette();
   if(nav.v==="gkbilder") return [["Einstellungen",{v:"mehr"}],["Labor",{v:"labor"}]];
@@ -2539,6 +2540,7 @@ function openMenu(){
   $("#menu").hidden=false; $("#scrim").hidden=false; $("#menuBtn").setAttribute("aria-expanded","true");
 }
 function zurueck(){
+  if(nav.v==="nfcdiag"){ go(nav.id?{v:"nfcdiag"}:{v:"labor"}); return; }   /* NFC-Diagnose liegt im Labor */
   if(nav.zur){ go(nav.zur); return; }   /* nach einem Scan: zurück dorthin, wo gescannt wurde */
   if(nav.v==="pw"){ go({v:"plaene"}); return; }
   if(nav.v==="vplan"){ go({v:"pw",k:"vt"}); return; }

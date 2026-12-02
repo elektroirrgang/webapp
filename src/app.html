@@ -1657,6 +1657,7 @@ const kette=(kid,sid,lid)=>{ const r=[["Kunden",{v:"kunden"}]], k=kid&&kundeOf(k
   if(k) r.push([k.name||"Kunde",{v:"kunde",id:k.id}]); if(k&&kOrt(sid)&&hsZeigen(k)) r.push([hsW(k),{v:"hauptsitz",id:k.id}]); if(s) r.push([s.name||"Standort",{v:"standort",id:s.id}]); if(l) r.push([l.name||"Ladepark",{v:"ladepark",id:l.id}]); return r; };
 function pfadVerlassen(){ saveNow(); if(EDITOR.includes(nav.v)) cur=null; }
 function pfadTeile(){
+  if(nav.v==="nfcdiag") return [["Einstellungen",{v:"mehr"}],["Labor",{v:"labor"}],...(nav.id?[["NFC-Diagnose",{v:"nfcdiag"}]]:[])];
   if(nav.v==="produkte") return nav.g?[["Produkte",{v:"produkte"}],[PD_SORTIMENT[nav.ber]||"",{v:"produkte",ber:nav.ber}]]:nav.ber?[["Produkte",{v:"produkte"}]]:[];   /* Produkte: eigener Reiter (1.66.0) */
   if(nav.v==="produkt") return [["Produkte",{v:"produkte"}]];
   if(EDITOR.includes(nav.v)&&cur){ const s=standortOf(cur.standortId), r=kette(cur.kundeId||(s&&s.kundeId),cur.standortId,cur.ladeparkId);
@@ -2939,6 +2940,7 @@ function oeffne(id){ const p=DB.pruefungen.get(id); if(!p||p.deleted) return; cu
   if(canEdit(cur)&&!hatPdf(cur)&&abgleich(cur)){ nummeriere(); dirtyCur=true; saveNow(); } setSub(SYNC_ON?"Abgeglichen":"Gespeichert auf diesem Gerät");
   fotoFetch(cur.s.flatMap(fotoIds)); go({v:"projekt"}); }
 function zurueck(){
+  if(nav.v==="nfcdiag"){ go(nav.id?{v:"nfcdiag"}:{v:"labor"}); return; }   /* NFC-Diagnose liegt im Labor */
   if(nav.v==="produkt"){ go(nav.von||{v:"produkte"}); return; }
   if(nav.v==="produkte"&&(nav.g||nav.ber)){ go(nav.g?{v:"produkte",ber:nav.ber}:{v:"produkte"}); return; }
   saveNow();

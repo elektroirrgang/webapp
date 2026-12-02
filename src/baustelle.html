@@ -2001,6 +2001,7 @@ const kette=(kid,sid,lid)=>{ const r=[["Kunden",{v:"kunden"}]], k=kid&&kundeOf(k
   if(k) r.push([k.name||"Kunde",{v:"kunde",id:k.id}]); if(s) r.push([s.name||"Standort",{v:"standort",id:s.id}]); if(l) r.push([l.name||"Ladepark",{v:"ladepark",id:l.id}]); return r; };
 function pfadVerlassen(){}
 function pfadTeile(){
+  if(nav.v==="nfcdiag") return [["Einstellungen",{v:"mehr"}],["Labor",{v:"labor"}],...(nav.id?[["NFC-Diagnose",{v:"nfcdiag"}]]:[])];
   if(nav.v==="produkte") return nav.g?[["Produkte",{v:"produkte"}],[PD_SORTIMENT[nav.ber]||"",{v:"produkte",ber:nav.ber}]]:nav.ber?[["Produkte",{v:"produkte"}]]:[];   /* Produkte: eigener Reiter (1.66.0) */
   if(nav.v==="produkt") return [["Produkte",{v:"produkte"}]];
   if(nav.v==="notiz"){ const b=nEntw&&nEntw.baustelleId&&DB.baustellen.get(nEntw.baustelleId), z=nZurueck; const zb=z&&z.v==="baustelle"&&DB.baustellen.get(z.id); return [[zb?zb.name:z&&z.v==="start"?"Baustellen":"Notizen",null]]; }
@@ -2923,6 +2924,7 @@ function openMenu(){
   $("#menu").hidden=false; $("#scrim").hidden=false; $("#menuBtn").setAttribute("aria-expanded","true");
 }
 function zurueck(){
+  if(nav.v==="nfcdiag"){ go(nav.id?{v:"nfcdiag"}:{v:"labor"}); return; }   /* NFC-Diagnose liegt im Labor */
   if(nav.v==="produkt"){ go(nav.von||{v:"produkte"}); return; }
   if(nav.v==="produkte"&&(nav.g||nav.ber)){ go(nav.g?{v:"produkte",ber:nav.ber}:{v:"produkte"}); return; }
   if(nav.v==="notiz"){ notizVerlassen(); return; }
