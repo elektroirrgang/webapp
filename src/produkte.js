@@ -53,7 +53,7 @@ function pdBauen(){ const R=pdSaetze(), M=new Map(), byId=new Map(R.map(r=>[r.pi
     if(p.net&&d.name) p.net={...p.net,modell:d.name};
     if(p.wb&&d.kw) p.wb={...p.wb,leistung:d.kw};
     return p; });
-  L.forEach(p=>{ p.such=[p.h,p.nr,p.name,p.kat,...(p.nrn||[]).map(n=>n.nr),p.notiz||""].join(" "); });
+  L.forEach(p=>{ p.such=[p.h,p.nr,p.name,p.kat,p.serie||"",...(p.nrn||[]).map(n=>n.nr),p.notiz||""].join(" ").replace(/×/g,"x"); });   /* „3x1,5“ findet „3×1,5“ */
   return L; }
 function pdAlle(f){ f=f||{}; const v=pdVersion(); if(!PD||PD_SIG!==v){ PD=pdBauen(); PD_SIG=v; pdBereicheFuellen(); }
   return PD.filter(p=>(f.mitAus||!p.aus)&&(!f.bereich||(p.ber||[]).includes(f.bereich))); }
@@ -196,7 +196,13 @@ const PD_SYN=[[/^(ls|lss|automat|automaten|sicherungsautomat|sicherungsautomaten
 let PD_HN=null, PD_HN_V=-1, PD_PLAN=null, PD_ZC=null, PD_ZC_T=0;
 function pdHerstNamen(){ const v=pdVersion(); if(!PD_HN||PD_HN_V!==v){ const Z=new Map(); pdAlle().forEach(p=>{ if(p.h) Z.set(p.h,(Z.get(p.h)||0)+1); });
   PD_HN=[...Z].map(([h,n])=>({h,n,k:suNorm(h).replace(/[^a-z0-9]/g,""),w:suNorm(h).split(/[^a-z0-9]+/).filter(Boolean)})).sort((a,b)=>b.n-a.n); PD_HN_V=v; } return PD_HN; }
-function pdSuchPlan(q){ const W=suWorte(q), P={h:[],e:{},kat:[],rest:[],restI:[],txt:[],teile:[]}, H=pdHerstNamen();
+/* Wörter trennen an Leerzeichen, Komma und Semikolon – nicht am Komma zwischen Ziffern („3x1,5“) */
+const pdWorte=q=>String(q||"").replace(/(\d),(?=\d)/g,"$1\u2063").split(/[\s,;]+/).filter(Boolean).map(w=>w.replace(/\u2063/g,","));
+/* Baureihen (MBS, MBN, iC60N, Resi9 …) ab 3 Produkten */
+let PD_SER=null, PD_SER_V=-1;
+function pdSerien(){ const v=pdVersion(); if(!PD_SER||PD_SER_V!==v){ const Z=new Map(); pdAlle().forEach(p=>{ if(!p.serie) return; const k=suNorm(p.serie).replace(/[^a-z0-9]/g,""); if(k.length<2) return; const z=Z.get(k)||{name:p.serie,k,n:0}; z.n++; Z.set(k,z); });
+  PD_SER=new Map([...Z].filter(([k,z])=>z.n>=3)); PD_SER_V=v; } return PD_SER; }
+function pdSuchPlan(q){ const W=pdWorte(suNorm(q)).map(w=>SU_ZAHL[w]||w), P={h:[],e:{},kat:[],serie:[],rest:[],restI:[],txt:[],teile:[]}, H=pdHerstNamen(), SR=pdSerien();
   for(let i=0;i<W.length;i++){ const w=W[i], wk=w.replace(/[^a-z0-9]/g,""), n=(W[i+1]||"").replace(/[^a-z0-9+]/g,""); let m; if(!wk) continue; const i0=i, fund=(t,art)=>{ P.txt.push(t); P.teile.push({t,art:art||"e",von:i0,bis:i}); };
     /* Hersteller: ganzer Name, zweiteilig („schneider electric“) oder eindeutiger Anfang ab 4 Buchstaben */
     let h=H.find(x=>x.k===wk||x.w[0]===wk);
@@ -216,12 +222,14 @@ function pdSuchPlan(q){ const W=suWorte(q), P={h:[],e:{},kat:[],rest:[],restI:[]
     if(wk==="typ"&&/^(a|b|f|ac|b\+|ev)$/.test(n)){ P.e.fityp=n.toUpperCase(); i++; fund("Typ "+P.e.fityp); continue; }
     if((m=wk.match(/^(\d{1,2})te$/))){ P.e.te=+m[1]; fund(m[1]+" TE"); continue; }
     const sy=PD_SYN.find(x=>x[0].test(wk)); if(sy){ if(!P.kat.includes(sy)){ P.kat.push(sy); fund(sy[2],"k"); } continue; }
+    const se=SR.get(wk); if(se){ if(!P.serie.includes(se.k)){ P.serie.push(se.k); fund(se.name,"s"); } continue; }
     P.rest.push(W[i]); P.restI.push(i); }
   return P; }
 function pdPlanPasst(P,p){ if(P.h.length&&!P.h.includes(p.h)) return false; const e=p.eig||{};
   for(const [k,v] of Object.entries(P.e)){ if(k==="te"){ if(+p.te!==v) return false; continue; } const x=e[k]; if(x==null) return false;
     if(k==="in"?+x!==v:String(x).toUpperCase()!==String(v).toUpperCase()) return false; }
   if(P.kat.length){ const t=suNorm([p.kat,...Object.values(p.gr||{}),p.name].join(" ")); if(!P.kat.every(s=>s[1].test(t))) return false; }
+  if(P.serie.length&&!P.serie.every(k=>suNorm(p.serie||"").replace(/[^a-z0-9]/g,"")===k||suPasst(k,p.such))) return false;
   return !P.rest.length||suPasst(P.rest.join(" "),p.such); }
 /* „bei uns verbaut“ für die Relevanz – höchstens alle 15 s neu zählen */
 function pdZaehlCache(){ if(!PD_ZC||Date.now()-PD_ZC_T>15e3){ PD_ZC=new Map(); PD_ZAEHL.forEach(f=>{ try{ f().forEach((n,id)=>PD_ZC.set(id,(PD_ZC.get(id)||0)+n)); }catch(e){} }); PD_ZC_T=Date.now(); } return PD_ZC; }
@@ -229,6 +237,7 @@ function pdRang(p,q,P){ let s=0; const nk=suNorm(p.nr||"").replace(/[^a-z0-9]/g,
   if(nk&&(nk===qk||nk===rk)) s+=100; else if(nk&&rk.length>=3&&nk.startsWith(rk)) s+=40;
   if((p.nrn||[]).some(n=>String(n.nr).replace(/\D/g,"")===qk)) s+=100;
   if(P.rest.length&&suNorm(p.name).startsWith(suNorm(P.rest[0]))) s+=15;
+  if(P.serie.length&&P.serie.includes(suNorm(p.serie||"").replace(/[^a-z0-9]/g,""))) s+=20;
   if(p.firma) s+=25; const u=pdZaehlCache().get(p.id)||0; if(u) s+=10+Math.min(30,u*3);
   if(PD_TOP_H.includes(p.h)) s+=8; if(p.gkDatei||p.knx||p.bild||p.net) s+=3; if(p.eigenNeu) s+=5; if(p.bildAehnlich) s-=1;
   return s; }
@@ -247,12 +256,20 @@ function pdGruppiert(L,ans,F){ const b=nav.ber||null, R=pdBerReihe(), G=new Map(
    Die Suche selbst läuft weiter über „query“ = Pillen + Text. */
 let PD_PILLEN=[], PD_TEXT="";
 const pdQZus=()=>[...PD_PILLEN.map(x=>x.roh),PD_TEXT].join(" ").replace(/\s+/g," ").trim();
-function pdPillenAus(text,alles){ const roh=String(text||"").split(/[\s,;]+/).filter(Boolean); if(!roh.length) return false;
-  const offen=!alles&&!/[\s,;]$/.test(text), nutz=offen?roh.slice(0,-1):roh; if(!nutz.length) return false;
-  const P=pdSuchPlan(nutz.join(" ")); if(!P.teile.length) return false;
-  P.teile.forEach(t=>{ if(!PD_PILLEN.some(x=>x.t===t.t)) PD_PILLEN.push({t:t.t,art:t.art,roh:nutz.slice(t.von,t.bis+1).join(" ")}); });
-  const rest=P.restI.map(i=>nutz[i]); if(offen) rest.push(roh[roh.length-1]);
-  PD_TEXT=rest.join(" ")+(rest.length&&!offen&&!alles?" ":""); return true; }
+/* Ein Abschnitt: erkannte Begriffe werden Pillen; mitRest: der unerkannte Rest wird eine Text-Pille (Komma), sonst bleibt er Text */
+function pdAbschnitt(seg,mitRest){ const W=pdWorte(seg); if(!W.length) return []; const P=pdSuchPlan(W.join(" ")), neu=[];
+  P.teile.forEach(t=>neu.push({t:t.t,art:t.art,roh:W.slice(t.von,t.bis+1).join(" ")}));
+  const rest=P.restI.map(i=>W[i]).join(" "); if(rest) neu.push(mitRest?{t:rest,art:"t",roh:rest}:{rest}); return neu; }
+function pdPillenAus(text,alles){ text=String(text||""); let halt="";
+  if(!alles&&/\d,$/.test(text)){ halt=","; text=text.slice(0,-1); }   /* „3x1,“ – vielleicht kommt noch „5“ */
+  const segs=text.replace(/(\d),(?=\d)/g,"$1\u2063").split(/[,;]/).map(x=>x.replace(/\u2063/g,",")), offen=segs.pop();
+  const vorher=JSON.stringify([PD_PILLEN,PD_TEXT]), dazu=x=>{ if(!PD_PILLEN.some(y=>y.t.toLowerCase()===x.t.toLowerCase())) PD_PILLEN.push(x); };
+  segs.forEach(sg=>pdAbschnitt(sg,true).forEach(dazu));
+  /* letzter Abschnitt: bei Enter/Spracheingabe alles, nach Leertaste die fertigen Wörter, sonst ohne das angefangene Wort */
+  const W=pdWorte(offen), leer=/\s$/.test(offen), fertig=alles||leer?W:W.slice(0,-1), anfang=alles||leer?"":W[W.length-1]||"";
+  const rest=[]; pdAbschnitt(fertig.join(" "),false).forEach(x=>x.rest!=null?rest.push(x.rest):dazu(x)); if(anfang) rest.push(anfang);
+  PD_TEXT=rest.join(" ")+(rest.length&&leer&&!alles&&!anfang?" ":"")+halt;
+  return JSON.stringify([PD_PILLEN,PD_TEXT])!==vorher; }
 /* Suchbegriff von außen geändert (Hersteller angetippt, Ort gewechselt): Pillen neu bilden */
 function pdQSync(){ const q=String(query||""); if(q.trim()===pdQZus()) return; PD_PILLEN=[]; PD_TEXT=""; if(q.trim()&&!pdPillenAus(q,true)) PD_TEXT=q.trim(); query=pdQZus(); }
 const pdPillenHtml=()=>PD_PILLEN.map((x,i)=>`<button type="button" class="pd-pille ${x.art}" data-act="pdPilleWeg" data-i="${i}" aria-label="${esc(x.t)} entfernen"><span>${esc(x.t)}</span>${icon("close")}</button>`).join("");
@@ -261,7 +278,7 @@ function pdPillenNeu(){ const w=document.querySelector(".pd-such"); if(!w) retur
 function pdResNeu(){ const r=document.getElementById("res"); if(r) r.innerHTML=pdListe(); }
 document.addEventListener("input",ev=>{ const t=ev.target; if(!t||t.id!=="pdq") return; if(!t.value.trim()&&t.value) t.value=""; PD_TEXT=t.value;
   const alles=!ev.inputType;   /* ohne Tastatur gesetzt (Spracheingabe): alles gleich umwandeln */
-  if((alles||/[\s,;]$/.test(t.value))&&pdPillenAus(t.value,alles)){ t.value=PD_TEXT; pdPillenNeu(); }
+  if((alles||/[\s,;]$/.test(t.value))&&pdPillenAus(t.value,alles)){ if(t.value!==PD_TEXT) t.value=PD_TEXT; pdPillenNeu(); }
   query=pdQZus(); PD_LIMIT={}; pdResNeu(); });
 document.addEventListener("keydown",ev=>{ const t=ev.target; if(!t||t.id!=="pdq") return;
   if(ev.key==="Enter"){ ev.preventDefault(); if(pdPillenAus(t.value,true)){ t.value=PD_TEXT; pdPillenNeu(); query=pdQZus(); pdResNeu(); } if(typeof WIDE!=="undefined"&&!WIDE.matches) t.blur(); return; }

@@ -183,3 +183,4 @@
 .pd-bar small{font-size:10.5px;color:var(--on-sv);margin-top:4px;white-space:nowrap}
 .pd-fliste{display:none}.pd-f-offen>.pd-fliste{display:block}
 .pd-fauf{display:inline-flex;align-items:center;gap:4px;margin:4px 0 0}.pd-fauf .ic{width:18px;height:18px;transform:rotate(90deg);transition:transform .15s}.pd-f-offen>.pd-fauf .ic{transform:rotate(-90deg)}
+.pd-pille.s{background:var(--surface,#fff)}.pd-pille.t{background:var(--sc-low);font-weight:500}
