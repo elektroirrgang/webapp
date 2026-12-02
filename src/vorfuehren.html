@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E0E10">
+<title>Vorführung · Elektro Irrgang</title>
+<link rel="icon" href="<!--ICON_FAV-->">
+<!-- Tafel-Ansicht für die Vorführung (Max 02.12.2026): gedacht für Chrome auf dem Samsung-Touch-Fernseher.
+     Links groß die App (PC-Ansicht) mit der Präsentation, rechts Handy und/oder iPad als Rahmen mit derselben App (gleiche Herkunft:
+     dieselben Beispieldaten, dieselbe Anmeldung). Die Präsentation meldet nach jedem Schritt App und Ansicht – Handy und iPad laufen mit,
+     solange „Mitlaufen“ an ist; antippen und frei bedienen geht immer. Beispieldaten und „nur Beispieldaten“ schaltet die Seite selbst ein,
+     „Beenden“ entfernt sie wieder. Nichts davon wird hochgeladen. -->
+<style>
+@font-face{font-family:Manrope;font-weight:400;font-display:swap;src:url(data:font/woff2;base64,<!--F400-->) format("woff2")}
+@font-face{font-family:Manrope;font-weight:700;font-display:swap;src:url(data:font/woff2;base64,<!--F700-->) format("woff2")}
+@font-face{font-family:Manrope;font-weight:800;font-display:swap;src:url(data:font/woff2;base64,<!--F800-->) format("woff2")}
+:root{--buehne:#0E0E10;--leiste:#18181B;--fl:#26262A;--fl2:#323237;--txt:#F1F1F3;--txt2:#A9AAB2;--primary:#FFB3AE;--on-primary:#68000F;--rot:#C8102E;--pc:#5A0A14;--on-pc:#FFDAD8;--rahmen:#050506}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--buehne);color:var(--txt);font:16px/1.4 Manrope,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+/* Leiste oben */
+.kopf{flex:none;display:flex;align-items:center;gap:12px;height:76px;padding:0 16px;background:var(--leiste)}
+.marke{display:flex;align-items:center;gap:12px;margin-right:6px}.marke img{width:44px;height:44px;border-radius:12px}
+.marke b{font-size:20px;font-weight:800;letter-spacing:-.01em}.marke small{display:block;font-size:13px;color:var(--txt2);font-weight:700}
+.kap-akt{display:flex;align-items:center;gap:12px;height:56px;padding:0 22px 0 10px;border-radius:28px;background:var(--fl);font-size:18px;font-weight:700;min-width:0;max-width:44vw}
+.kap-akt i{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--pc);color:var(--on-pc);font-style:normal;font-weight:800;font-variant-numeric:tabular-nums}
+.kap-akt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.luecke{flex:1}
+.seg{display:flex;gap:4px;padding:4px;border-radius:30px;background:var(--fl)}
+.seg button{height:48px;padding:0 18px;border-radius:24px;background:transparent;font-size:16px;font-weight:700;color:var(--txt2);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--fl2);color:var(--txt)}
+.seg svg{width:22px;height:22px;fill:currentColor}
+.knopf{height:56px;padding:0 22px;border-radius:28px;background:var(--fl);font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.knopf svg{width:24px;height:24px;fill:currentColor}.knopf.rund{width:56px;padding:0;justify-content:center}
+.knopf.haupt{background:var(--primary);color:var(--on-primary)}
+/* Bühne */
+.buehne{flex:1;min-height:0;display:flex;gap:16px;padding:16px}
+.haupt{flex:1;min-width:0;border-radius:18px;overflow:hidden;background:#fff;position:relative}
+.haupt iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.geraete{flex:none;display:flex;gap:16px;min-width:0}
+.geraet{display:flex;flex-direction:column;gap:10px;min-width:0;height:100%}
+.g-leiste{flex:none;display:flex;align-items:center;gap:6px}
+.g-leiste .app{width:48px;height:48px;border-radius:14px;padding:4px;background:var(--fl);display:grid;place-items:center}
+.g-leiste .app img{width:36px;height:36px;border-radius:9px;display:block;opacity:.55}
+.g-leiste .app[aria-pressed="true"]{background:var(--fl2);box-shadow:inset 0 0 0 3px var(--primary)}.g-leiste .app[aria-pressed="true"] img{opacity:1}
+.g-leiste .mit{height:48px;padding:0 14px 0 10px;border-radius:24px;background:var(--fl);font-size:15px;font-weight:700;color:var(--txt2);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.g-leiste .mit .sch{width:40px;height:24px;border-radius:12px;background:var(--fl2);position:relative;flex:none}
+.g-leiste .mit .sch::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--txt2);transition:transform .2s}
+.g-leiste .mit[aria-pressed="true"]{color:var(--txt)}.g-leiste .mit[aria-pressed="true"] .sch{background:var(--primary)}.g-leiste .mit[aria-pressed="true"] .sch::after{transform:translateX(16px);background:var(--on-primary)}
+.g-leiste .klein{width:48px;height:48px;border-radius:50%;background:var(--fl);display:grid;place-items:center}.g-leiste .klein svg{width:24px;height:24px;fill:currentColor}
+.g-flaeche{flex:1;min-height:0;position:relative}
+.g-skal{position:absolute;left:50%;top:0;transform-origin:top center}
+.g-koerper{background:var(--rahmen);box-shadow:0 0 0 2px #2B2B30,0 30px 80px rgba(0,0,0,.6)}
+.g-koerper iframe{display:block;border:0;background:#fff}
+.handy .g-koerper{padding:14px;border-radius:58px}.handy .g-koerper iframe{border-radius:44px}
+.ipad .g-koerper{padding:22px;border-radius:44px}.ipad .g-koerper iframe{border-radius:22px}
+.g-name{position:absolute;left:0;right:0;bottom:-30px;text-align:center;font-size:14px;font-weight:700;color:var(--txt2)}
+/* Kapitel-Auswahl: große Kacheln */
+.blatt{position:fixed;inset:0;z-index:20;background:rgba(5,5,6,.72);display:none;align-items:center;justify-content:center;padding:32px}
+.blatt.an{display:flex}
+.blatt-in{width:min(1500px,100%);max-height:100%;overflow:auto;background:var(--leiste);border-radius:32px;padding:32px}
+.blatt h2{margin:0 0 6px;font-size:34px;font-weight:800;letter-spacing:-.015em}
+.blatt p.u{margin:0 0 24px;color:var(--txt2);font-size:18px}
+.gruppe{margin:0 0 22px}.gruppe>b{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:800;color:var(--txt2);margin:0 0 10px;text-transform:uppercase;letter-spacing:.06em}
+.gruppe>b img{width:28px;height:28px;border-radius:8px}
+.kacheln{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.kachel{display:flex;gap:16px;align-items:flex-start;text-align:left;padding:20px;border-radius:22px;background:var(--fl);min-height:112px}
+.kachel i{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--pc);color:var(--on-pc);font-style:normal;font-weight:800;font-size:20px}
+.kachel b{display:block;font-size:21px;font-weight:800;margin:2px 0 4px}.kachel span{display:block;font-size:16px;color:var(--txt2);line-height:1.35}
+.kachel.an{box-shadow:inset 0 0 0 3px var(--primary)}
+.blatt-f{position:sticky;bottom:-32px;display:flex;gap:12px;justify-content:flex-end;margin:8px -32px -32px;padding:16px 32px 32px;background:var(--leiste)}
+.hinweis{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:30;background:#F1F1F3;color:#1F1F22;font-weight:700;padding:14px 22px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.4);display:none}
+.hinweis.an{display:block}
+@media (max-width:1100px){.marke small,.seg .t{display:none}}
+</style>
+</head>
+<body>
+<div class="kopf">
+  <div class="marke"><img src="<!--ICON_START-->" alt=""><div><b>Vorführung</b><small>Elektro Irrgang</small></div></div>
+  <button class="kap-akt" id="kapAkt" aria-label="Kapitel wählen"><i id="kapNr">–</i><span id="kapT">Kapitel wählen</span></button>
+  <span class="luecke"></span>
+  <div class="seg" id="ansicht" role="group" aria-label="Ansicht">
+    <button data-a="h" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M17 1H7C5.9 1 5 1.9 5 3v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-2-2-2zm0 18H7V5h10v14z"/></svg><span class="t">App + Handy</span></button>
+    <button data-a="i" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M18.5 0h-14C3.12 0 2 1.12 2 2.5v19C2 22.88 3.12 24 4.5 24h14c1.38 0 2.5-1.12 2.5-2.5v-19C21 1.12 19.88 0 18.5 0zM19 20H4V4h15v16z"/></svg><span class="t">App + iPad</span></button>
+    <button data-a="hi" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6h18V4H4c-1.1 0-2 .9-2 2v11H0v3h14v-3H4V6zm19 2h-6c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h6c.55 0 1-.45 1-1V9c0-.55-.45-1-1-1zm-1 9h-4v-7h4v7z"/></svg><span class="t">Handy + iPad</span></button>
+    <button data-a="a" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M21 2H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h7v2H8v2h8v-2h-2v-2h7c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H3V4h18v12z"/></svg><span class="t">Nur App</span></button>
+  </div>
+  <button class="knopf rund" id="vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></button>
+  <button class="knopf" id="ende"><svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>Beenden</button>
+</div>
+<div class="buehne" id="buehne">
+  <div class="haupt" id="hauptBox"><iframe id="haupt" title="App" allow="fullscreen; clipboard-write"></iframe></div>
+  <div class="geraete" id="geraete"></div>
+</div>
+<div class="blatt" id="blatt" role="dialog" aria-label="Kapitel">
+  <div class="blatt-in">
+    <h2>Was zeigen wir?</h2>
+    <p class="u">Ein Kapitel antippen – die Präsentation startet dort. Am Ende jedes Kapitels geht es mit dem nächsten weiter, oder hier ein anderes wählen.</p>
+    <div id="kapListe"></div>
+    <div class="blatt-f"><button class="knopf" id="frei">Ohne Präsentation – frei zeigen</button><button class="knopf haupt" id="vonVorne">Alles von vorne</button></div>
+  </div>
+</div>
+<div class="hinweis" id="hinweis"></div>
+<script>
+(function(){
+  "use strict";
+  var APPS={uebersicht:{n:"Übersicht",ic:"<!--ICON_START-->"},baustelle:{n:"Baustelle",ic:"<!--ICON_BAU-->"},evse:{n:"EVSE",ic:"<!--ICON_EVSE-->"},echeck:{n:"Gebäudetechnik",ic:"<!--ICON_ECHECK-->"}};
+  var FOLGE=["uebersicht","baustelle","evse","echeck"];
+  var GER={handy:{n:"Handy",w:390,h:844,app:"baustelle",mit:true},ipad:{n:"iPad",w:820,h:1180,app:"echeck",mit:true}};
+  var $=function(id){ return document.getElementById(id); };
+  var ls=function(k,v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){ return null; } };
+  var hinweisT=0; function hinweis(t){ var h=$("hinweis"); h.textContent=t; h.classList.add("an"); clearTimeout(hinweisT); hinweisT=setTimeout(function(){ h.classList.remove("an"); },2600); }
+
+  /* Beispieldaten an, echte Daten aus – gilt für alle Apps dieses Browsers; die Präsentation schaltet sie damit nicht selbst wieder aus */
+  ls("irrgang_demo","1"); ls("irrgang_nur_demo","1"); ls("irrgang_demo_tour",null);
+  var ANS=ls("irrgang_vf_ansicht")||"h";
+  var gem={}; try{ gem=JSON.parse(ls("irrgang_vf_geraete")||"{}")||{}; }catch(e){}
+  Object.keys(GER).forEach(function(k){ if(gem[k]){ if(APPS[gem[k].app]) GER[k].app=gem[k].app; if(typeof gem[k].mit==="boolean") GER[k].mit=gem[k].mit; if(gem[k].quer) GER[k].quer=true; } });
+  function merken(){ var o={}; Object.keys(GER).forEach(function(k){ o[k]={app:GER[k].app,mit:GER[k].mit,quer:!!GER[k].quer}; }); ls("irrgang_vf_geraete",JSON.stringify(o)); }
+
+  /* ---- Geräte (Handy, iPad) ---- */
+  var ICS={neu:"M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z",
+    dreh:"M16.48 2.52c3.27 1.55 5.61 4.72 5.97 8.48h1.5C23.44 4.84 18.29 0 12 0l-.66.03 3.81 3.81 1.33-1.32zm-6.25-.77a1.49 1.49 0 0 0-2.12 0L1.75 8.11a1.49 1.49 0 0 0 0 2.12l12.02 12.02c.59.59 1.54.59 2.12 0l6.36-6.36c.59-.59.59-1.54 0-2.12L10.23 1.75zm4.6 19.44L2.81 9.17l6.36-6.36 12.02 12.02-6.36 6.36zm-7.31.29C4.25 19.94 1.91 16.76 1.55 13H.05C.56 19.16 5.71 24 12 24l.66-.03-3.81-3.81-1.33 1.32z"};
+  var svg=function(p){ return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg>'; };
+  function geraetBauen(k){ var G=GER[k], el=document.createElement("div"); el.className="geraet "+k; el.id="g-"+k;
+    el.innerHTML='<div class="g-leiste">'+FOLGE.map(function(a){ return '<button class="app" data-g="'+k+'" data-app="'+a+'" aria-label="'+APPS[a].n+'" aria-pressed="'+(G.app===a)+'"><img src="'+APPS[a].ic+'" alt=""></button>'; }).join("")
+      +'<span style="flex:1"></span><button class="mit" data-g="'+k+'" data-mit="1" aria-pressed="'+G.mit+'"><span class="sch"></span>Mitlaufen</button>'
+      +(k==="ipad"?'<button class="klein" data-g="'+k+'" data-dreh="1" aria-label="Drehen">'+svg(ICS.dreh)+'</button>':"")
+      +'<button class="klein" data-g="'+k+'" data-neu="1" aria-label="Neu laden">'+svg(ICS.neu)+'</button></div>'
+      +'<div class="g-flaeche"><div class="g-skal"><div class="g-koerper"><iframe name="vf-geraet" title="'+G.n+'" allow="clipboard-write"></iframe></div><div class="g-name">'+G.n+'</div></div></div>';
+    G.el=el; G.fr=el.querySelector("iframe"); G.fr.addEventListener("load",function(){ geladen(k); }); return el; }
+  function masse(k){ var G=GER[k]; return G.quer?{w:G.h,h:G.w}:{w:G.w,h:G.h}; }
+  function laden(k,app){ var G=GER[k]; G.app=app; G.bereit=false; G.fr.src="../"+app+"/?vf=geraet"; G.el.querySelectorAll(".app").forEach(function(b){ b.setAttribute("aria-pressed",String(b.dataset.app===app)); }); merken(); }
+  function geladen(k){ var G=GER[k]; G.bereit=false; clearTimeout(G.t); G.t=setTimeout(function(){ G.bereit=true; if(G.warte){ var n=G.warte; G.warte=null; gehe(k,n); } },1600); }
+  function gehe(k,nv){ var G=GER[k], w=G.fr.contentWindow; if(!G.bereit||!w||!w.VF){ G.warte=nv; return; }
+    try{ w.VF.gehe(JSON.parse(JSON.stringify(nv))); }catch(e){} }
+  function skalieren(){ Object.keys(GER).forEach(function(k){ var G=GER[k]; if(!G.el||!G.el.isConnected) return; var m=masse(k), pad=k==="handy"?28:44, f=G.el.querySelector(".g-flaeche"), s=G.el.querySelector(".g-skal");
+    G.fr.style.width=m.w+"px"; G.fr.style.height=m.h+"px";
+    var aw=f.clientWidth, ah=f.clientHeight-34, sc=Math.max(.2,Math.min(aw/(m.w+pad),ah/(m.h+pad),2));
+    s.style.transform="translateX(-50%) scale("+sc+")"; }); }
+  /* Breite der Geräte-Spalte: so breit, wie die Geräte bei voller Höhe brauchen */
+  function aufteilen(){ var B=$("buehne"), gs=$("geraete"), H=B.clientHeight-32-58, zeig=ANS==="a"?[]:ANS==="h"?["handy"]:ANS==="i"?["ipad"]:["handy","ipad"];
+    $("hauptBox").style.display=ANS==="hi"?"none":"";
+    Object.keys(GER).forEach(function(k){ var G=GER[k]; if(!G.el) gs.appendChild(geraetBauen(k)); G.el.style.display=zeig.indexOf(k)<0?"none":"";
+      if(zeig.indexOf(k)>=0&&!G.fr.getAttribute("src")) laden(k,G.app); });
+    if(ANS==="hi"){ gs.style.flex="1"; gs.style.justifyContent="center"; Object.keys(GER).forEach(function(k){ GER[k].el.style.width=""; GER[k].el.style.flex="1"; }); }
+    else { gs.style.flex="none"; gs.style.justifyContent=""; zeig.forEach(function(k){ var m=masse(k), pad=k==="handy"?28:44, sc=Math.min(H/(m.h+pad),1.6), w=Math.max(Math.ceil((m.w+pad)*sc),k==="handy"?330:420); GER[k].el.style.flex="none"; GER[k].el.style.width=w+"px"; }); }
+    document.querySelectorAll("#ansicht button").forEach(function(b){ b.setAttribute("aria-pressed",String(b.dataset.a===ANS)); });
+    requestAnimationFrame(skalieren); }
+  addEventListener("resize",aufteilen);
+
+  /* ---- Haupt-App und Präsentation ---- */
+  var KAP=[], AKT=null;
+  function hw(){ return $("haupt").contentWindow; }
+  $("haupt").src="../uebersicht/?vf=haupt";
+  $("haupt").addEventListener("load",function(){ setTimeout(function(){ try{ var w=hw(); if(w.VF){ KAP=w.VF.kapitel(); kapListe(); } }catch(e){} },400); });
+  function kapListe(){ $("kapListe").innerHTML=FOLGE.map(function(a){ var K=KAP.filter(function(x){ return x.app===a; }); if(!K.length) return "";
+      return '<div class="gruppe"><b><img src="'+APPS[a].ic+'" alt="">'+APPS[a].n+'</b><div class="kacheln">'+K.map(function(x){ return '<button class="kachel'+(x.k===AKT?" an":"")+'" data-kap="'+x.k+'"><i>'+(KAP.indexOf(x)+1)+'</i><div><b>'+x.t+'</b><span>'+x.s+'</span></div></button>'; }).join("")+'</div></div>'; }).join(""); }
+  function kapAnzeigen(k){ AKT=k; var x=KAP.filter(function(y){ return y.k===k; })[0]; $("kapNr").textContent=x?String(KAP.indexOf(x)+1):"–"; $("kapT").textContent=x?x.t:"Kapitel wählen"; }
+  function blatt(an){ if(an) kapListe(); $("blatt").classList.toggle("an",an); }
+  function kapStarten(k){ blatt(false); var w=hw(); if(w&&w.VF){ w.VF.starte(k); kapAnzeigen(k); } else hinweis("Die App lädt noch – gleich noch einmal tippen"); }
+  /* Meldungen der Präsentation: Kapitel oben anzeigen, Handy und iPad mitnehmen */
+  addEventListener("message",function(e){ if(e.origin!==location.origin||!e.data||!e.data.irrTour) return; var m=e.data.irrTour;
+    if(m.ende){ kapAnzeigen(null); return; }
+    if(m.kap) kapAnzeigen(m.kap);
+    Object.keys(GER).forEach(function(k){ var G=GER[k]; if(!G.mit||!G.el||G.el.style.display==="none"||!m.nav) return;
+      if(G.app!==m.app){ laden(k,m.app); G.warte=m.nav; } else gehe(k,m.nav); }); });
+
+  /* ---- Bedienung ---- */
+  document.addEventListener("click",function(e){ var b=e.target.closest("button"); if(!b) return;
+    if(b.dataset.app){ var k=b.dataset.g; laden(k,b.dataset.app); return; }
+    if(b.dataset.mit){ var G=GER[b.dataset.g]; G.mit=!G.mit; b.setAttribute("aria-pressed",String(G.mit)); merken(); hinweis(G.mit?G.n+" läuft mit der Präsentation mit":G.n+" bleibt, wo es ist"); return; }
+    if(b.dataset.neu){ var G2=GER[b.dataset.g]; laden(b.dataset.g,G2.app); return; }
+    if(b.dataset.dreh){ var G3=GER[b.dataset.g]; G3.quer=!G3.quer; merken(); aufteilen(); return; }
+    if(b.dataset.a){ ANS=b.dataset.a; ls("irrgang_vf_ansicht",ANS); aufteilen(); return; }
+    if(b.dataset.kap){ kapStarten(b.dataset.kap); return; }
+    if(b.id==="kapAkt"){ blatt(true); return; }
+    if(b.id==="vonVorne"){ kapStarten(KAP.length?KAP[0].k:"einstieg"); return; }
+    if(b.id==="frei"){ blatt(false); try{ var w=hw(); if(w&&w.VF) w.VF.ende(); }catch(x){} kapAnzeigen(null); return; }
+    if(b.id==="vollbild"){ var d=document.documentElement; if(document.fullscreenElement) document.exitFullscreen(); else if(d.requestFullscreen) d.requestFullscreen().catch(function(){}); return; }
+    if(b.id==="ende"){ beenden(); return; } });
+  $("blatt").addEventListener("click",function(e){ if(e.target===$("blatt")) blatt(false); });
+  /* Beenden: Beispieldaten in allen Apps entfernen, zurück in die Übersicht */
+  function beenden(){ hinweis("Beispieldaten werden entfernt …"); ls("irrgang_nur_demo","0"); ls("irrgang_demo","0"); ls("irrgang_vf_ansicht",null);
+    try{ sessionStorage.removeItem("irrgang_tour"); }catch(e){}
+    var w=hw(); try{ if(w&&w.VF) w.VF.demoWeg(); }catch(e){}
+    setTimeout(function(){ location.href="../uebersicht/"; },1800); }
+  aufteilen(); setTimeout(function(){ if(!AKT) blatt(true); },900);
+})();
+</script>
+</body>
+</html>

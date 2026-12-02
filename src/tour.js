@@ -15,82 +15,107 @@ const tourKlick=sel=>{ const el=[...document.querySelectorAll(sel)].find(x=>x.ge
 const tourMeldung=id=>{ try{ const m=DB.vorgaenge.get(id), r=m&&DB.vorgaenge.get(m.rahmenId); if(m&&r&&typeof mlDialog==="function") mlDialog(r,m); }catch(e){} };
 const tourAnTab=t=>{ try{ META.anTab=t; }catch(e){} };
 const tourLegAnsicht=a=>{ try{ if(META.legAnsicht!==a){ META.legAnsicht=a; if(typeof render==="function") render(); } }catch(e){} };
+/* Kapitel (1.85.0): jede Vorführung lässt sich in Kapiteln zeigen – einzeln, der Reihe nach oder alles von vorne.
+   k = Schlüssel, app = App, in der das Kapitel spielt, s = Untertitel in der Auswahl. Die Schritte tragen k (Kapitel). */
+const KAPITEL=[
+  {k:"einstieg",app:"uebersicht",t:"Einstieg",s:"Die vier Apps, ein Speicher, die Startseite"},
+  {k:"auftraege",app:"uebersicht",t:"Aufträge und Kalender",s:"Vom Anruf bis zum Termin – am Beispiel Kessler"},
+  {k:"industrie",app:"uebersicht",t:"Industriekunde",s:"Kunststoffwerk Nordhang: Rahmenauftrag, Meldungen, Maschinen"},
+  {k:"privat",app:"uebersicht",t:"Privatkunde",s:"Familie Kessler: Haus, Dokumente, Prüfungen"},
+  {k:"buero",app:"uebersicht",t:"Büro und Ablage",s:"Benachrichtigungen, Bibliothek, Statistik, Messgeräte"},
+  {k:"baustelle",app:"baustelle",t:"Baustelle",s:"Übergaben, Material und Notizen – Dachgeschoss Kessler, Halle 4"},
+  {k:"evse",app:"evse",t:"Wallbox-Prüfung",s:"Wallbox Kessler, Ladeparks bei Nordhang – einer überfällig, einer neu"},
+  {k:"echeck",app:"echeck",t:"E-Check",s:"Installationsprüfung Haus Kessler – Gebäude, Messen, Mängel"},
+  {k:"verteiler",app:"echeck",t:"Verteiler und Pläne",s:"Legende, Schrankansicht, QR-Aufkleber, NSHV und Verteilerplan"},
+  {k:"knx",app:"echeck",t:"KNX",s:"KNX-Projekt Kessler: Topologie, Geräte, Programmieren"},
+  {k:"netzwerk",app:"echeck",t:"Netzwerk und Geräte",s:"Netzwerkprüfung Haus Kessler, Geräteprüfung"}];
 const TOURS={
   uebersicht:[
-    {v:"start",kap:true,t:"Die Irrgang-Apps",x:"Vier Apps, ein Firmenkonto – vom Anruf bis zum Prüfprotokoll.",d:["Übersicht – Büro, Aufträge, Kunden, Anlagen","Baustelle – der Alltag draußen","EVSE – Wallbox-Prüfungen nach Norm","Gebäudetechnik – Installation, Verteiler, Geräte, Netzwerk"]},
-    {v:"start",kap:true,t:"Ein Speicher für alles",x:"Alles liegt in unserem SharePoint. Die Apps arbeiten auch ohne Netz und gleichen ab, sobald wieder Empfang da ist.",d:["Keine Zettel, keine WhatsApp-Fotos","Am Handy, iPad und PC dasselbe","Jeder meldet sich mit seinem Firmenkonto an"]},
-    {v:"start",ziel:"#navbar",t:"Die Bereiche",x:"Start, Aufträge, Statistik, Kunden, Messgeräte und Bibliothek.",d:["Am Handy unten vier Bereiche, der Rest als Karten auf der Startseite","Am iPad und PC alles oben bzw. links"]},
-    {v:"start",ziel:".wg-raster, .apps",t:"Die Startseite",x:"Jeder sieht sofort, was heute ansteht.",d:["Offenes Material, Aufträge, Prüfungen und Fristen, Baustellen","Über den Stift stellt sich jeder seine Startseite selbst zusammen"]},
-    {v:"start",ziel:'.wg[data-w="material"]',t:"Material",x:"Was auf der Baustelle fehlt, kommt automatisch hier an.",d:["Das Büro setzt auf „bestellt“ und „da“","Wer angefordert hat, bekommt Bescheid","„Aus dem Lager“ – dann wird nichts bestellt"]},
-    {v:"start",ziel:'.wg[data-w="pruefungen"], .wg[data-w="fristen"]',t:"Prüfungen und Fristen",x:"Wiederholungsprüfungen aus EVSE, Gebäudetechnik und den Maschinen der Kunden – rechtzeitig sichtbar.",d:["Rot: überfällig · Gelb: bald fällig","Antippen führt direkt zur Prüfung"]},
-    {v:"auftraege",ziel:".vg-tafel, .vt, .vg-l, #res",t:"Aufträge",x:"Jeder Auftrag läuft von links nach rechts durch.",d:["Anruf → Anfrage ans Büro → Auftrag mit SCC-Nummer → Termin → erledigt","Hängt etwas zu lange, wird es markiert","Karten lassen sich in die nächste Spalte ziehen"]},
-    {v:"auftraege",tun:()=>tourVg("demo-v6"),vg:true,ziel:".vp",t:"Ein Auftrag im Detail",x:"Familie Hoffmann – Außensteckdose Terrasse.",d:["Verlauf: wer hat wann was gemacht","Zuständig, Termin, Notizen und Fotos","Mit dem Termin wird daraus eine Baustelle"]},
-    {v:"auftraege",ziel:"#fab",t:"Neuer Vorgang",x:"Ein Anruf kommt rein: hier tippen, Kunde und Anliegen eintragen, fertig.",d:["Die Telefonnummer schlägt den Kunden vor","Das Büro bekommt die Anfrage und erteilt den Auftrag"]},
-    {v:"auftraege",ziel:".ml-chip",t:"Rahmenaufträge und Meldungen",x:"Für Industriekunden: ein Rahmenauftrag fürs Jahr, darunter jede kleine Meldung.",d:["Wer hat gemeldet – Haustechnik, Schichtleitung, Dienstleister","Bauteil, Ebene und Maschine","Ergebnis, Zeit und Material – auch „kein Befund“"]},
-    {v:"auftraege",tun:()=>tourMeldung("demo-m2"),auf:true,ziel:"#dlg .dlg, #dlg",t:"Eine Meldung",x:"Kunststoffwerk Nordhang: Störung an der Spritzgießmaschine in H1.",d:["Ort per Antippen: Bauteil H, Level 1 – kurz „H1“","Maschine M-17.1 aus der Anlagenliste des Kunden","Zuständig, noch zu tun, mitbringen – oder „aus dem Lager“"]},
-    {v:"kalender",ziel:".kal-woche, .kal-monat, .kal-seite",t:"Kalender",x:"Die eigenen Outlook-Termine und alle Auftragstermine an einer Stelle – ohne Outlook zu öffnen.",d:["Rot: mein Outlook · Blau: Termine aus Aufträgen","Termin anlegen, ändern, löschen – landet direkt in Outlook","Kollegen unter „Mit“ bekommen eine Einladung"]},
-    {v:"kunden",ziel:"#res, .search",t:"Kunden",x:"Alle Kunden aller Apps an einer Stelle.",d:["Suchen nach Name, Ort oder Ansprechpartner","Privat, Gewerbe oder Industrie – danach richtet sich, was angeboten wird"]},
-    {v:"kunde",id:"demo-k6",ziel:".infok2",t:"Privatkunde",x:"Jonas Kessler – Einfamilienhaus mit Wärmepumpe, Wallbox und PV.",d:["Anrufen, E-Mail und Route mit einem Tipp","Dokumente, Fotos und Prüfungen des Hauses","Gebäude mit Etagen und Netzwerk aus dem E-Check"]},
-    {v:"kunde",id:"demo-k7",ziel:".infok2",t:"Industriekunde",x:"Kunststoffwerk Nordhang – zwei Standorte, viele Maschinen.",d:["Ansprechpartner mit Rolle: Haustechnik, Einkauf","Melder für den Rahmenauftrag","Standorte: Werk Rommelsdorf und Lager Elsenroth"]},
-    {v:"kunde",id:"demo-k7",ziel:'[data-act="anAuf"]',t:"Anlagen",x:"Gebäude, Verteiler und Maschinen des Kunden – je Standort getrennt.",d:["Bauteile und Ebenen mit Kürzel wie bei Merten: H1, A0","Fällige Prüfungen auf einen Blick"]},
-    {v:"anl",id:"demo-s7",tun:()=>tourAnTab("masch"),ziel:"#anRes, .an-seite",t:"Maschinen",x:"Werk Rommelsdorf: jede Maschine mit Nummer, Ort und Prüffrist.",d:["Nach Bauteil und Ebene sortiert","Prüffrist: grün, bald fällig, überfällig","Suchen nach Nummer oder Bezeichnung"]},
-    {v:"anl",id:"demo-s7",tun:()=>tourAnTab("vt"),ziel:".an-baum, #res",t:"Verteiler",x:"Von der Hauptverteilung bis zum Steuerschrank.",d:["HV → UV-H1-03 → Steuerschrank SGM 4711","Jeder Verteiler mit Einspeisung und Abgang","Wie viele Maschinen dranhängen"]},
-    {v:"masch",id:"demo-an1",ziel:".an-weg",t:"Eine Maschine",x:"M-17.1 Spritzgießmaschine – woher kommt der Strom?",d:["Versorgungsweg: Verteiler › Abgang › Maschine","Absicherung und Zuleitung","Stammdaten: Hersteller, Typ, Baujahr, Leistung"]},
-    {v:"masch",id:"demo-an1",ziel:"#app .narrow, #res",t:"Änderungen und Prüfungen",x:"Was wurde an der Maschine geändert, wann wurde sie geprüft?",d:["Änderungsprotokoll mit Grund und Monteur","Prüfungen mit Ergebnis und nächster Frist","Dokumente landen im Kundenordner unter Standort › Maschine"]},
-    {v:"anl",id:"demo-s8",tun:()=>tourAnTab("masch"),ziel:"#anRes, .an-seite",t:"Zweiter Standort",x:"Lager Elsenroth – hier gibt es auch eine „M-17.1“: das Hubtor.",d:["Gleiche Nummer, anderer Standort – wird nie vermischt","Auch in der Bibliothek getrennte Ordner"]},
-    {v:"meldungen",ziel:".ml-kats, #mlSeite, .ml-wrap",t:"Benachrichtigungen",x:"Was einen selbst betrifft – nach Bereichen sortiert.",d:["Meldungen, Aufträge, Material, Baustellen, Prüfungen, Wünsche","Antippen führt direkt hin","Am PC links die Bereiche, rechts die Liste"]},
-    {v:"bibliothek",ziel:".bib-kopf, #res",t:"Bibliothek",x:"Alle Dokumente, Fotos und Protokolle – sortiert nach Kunde.",d:["Feste Ordner: Angebote, Pläne, Prüfprotokolle, Fotos …","Echtes SharePoint – im Büro genauso im Explorer","Vorschaubilder der PDFs"]},
-    {v:"uebersicht",ziel:"#res, #app .narrow",t:"Statistik",x:"Wie läuft es? Aufträge, Prüfungen und Baustellen in Zahlen.",d:["Je Woche und Monat","Nur für Chef und Büro"]},
-    {v:"geraete",ziel:"#res, #app .narrow",t:"Messgeräte",x:"Unsere Prüfgeräte mit Kalibrierung.",d:["Wann muss welches Gerät zur Kalibrierung","Wird in den Prüfprotokollen automatisch eingetragen"]},
-    {v:"start",ziel:"#avBtn:not([hidden]), .sf-ich",t:"Konto und Einstellungen",x:"Name, Profilbild, Abgleich und Textgröße.",d:["Chef und Büro verwalten Mitarbeiter und Rechte","„Wünsche und Feedback“ – jeder kann Ideen eintragen und abstimmen"]},
-    {kap:true,t:"Übersicht – fertig",x:"Weiter mit der Baustellen-App – der App für jeden Tag draußen."}],
+    {k:"einstieg",v:"start",kap:true,t:"Die Irrgang-Apps",x:"Vier Apps, ein Firmenkonto – vom Anruf bis zum Prüfprotokoll.",d:["Übersicht – Büro, Aufträge, Kunden, Anlagen","Baustelle – der Alltag draußen","EVSE – Wallbox-Prüfungen nach Norm","Gebäudetechnik – Installation, Verteiler, KNX, Netzwerk"]},
+    {k:"einstieg",v:"start",kap:true,t:"Zwei Beispielkunden",x:"Alles, was wir zeigen, läuft an zwei erfundenen Kunden durch.",d:["Familie Kessler – Einfamilienhaus mit Keller, EG, OG und DG, PV, Wärmepumpe, Wallbox und KNX","Kunststoffwerk Nordhang – Verwaltung, Spritzgusshallen, NSHV, Maschinen und Ladepark"]},
+    {k:"einstieg",v:"start",kap:true,t:"Ein Speicher für alles",x:"Alles liegt in unserem SharePoint. Die Apps arbeiten auch ohne Netz und gleichen ab, sobald wieder Empfang da ist.",d:["Keine Zettel, keine WhatsApp-Fotos","Am Handy, iPad und PC dasselbe","Jeder meldet sich mit seinem Firmenkonto an"]},
+    {k:"einstieg",v:"start",ziel:"#navbar",t:"Die Bereiche",x:"Start, Aufträge, Kalender, Kunden und Bibliothek.",d:["Am Handy unten die wichtigsten Bereiche, der Rest unter „Mehr“","Am iPad und PC alles oben bzw. links"]},
+    {k:"einstieg",v:"start",ziel:".wg-raster, .apps",t:"Die Startseite",x:"Jeder sieht sofort, was heute ansteht.",d:["Offenes Material, Aufträge, Prüfungen und Fristen, Baustellen","Über den Stift stellt sich jeder seine Startseite selbst zusammen"]},
+    {k:"einstieg",v:"start",ziel:'.wg[data-w="material"]',t:"Material",x:"Was auf der Baustelle fehlt, kommt automatisch hier an.",d:["Das Büro setzt auf „bestellt“ und „da“","Wer angefordert hat, bekommt Bescheid","„Aus dem Lager“ – dann wird nichts bestellt"]},
+    {k:"einstieg",v:"start",ziel:'.wg[data-w="pruefungen"], .wg[data-w="fristen"]',t:"Prüfungen und Fristen",x:"Wiederholungsprüfungen aus EVSE, Gebäudetechnik und den Maschinen der Kunden – rechtzeitig sichtbar.",d:["Rot: überfällig – z. B. der Ladepark und zwei Maschinen bei Nordhang","Gelb: bald fällig","Antippen führt direkt zur Prüfung"]},
+    {k:"auftraege",v:"auftraege",ziel:".vg-tafel, .vt, .vg-l, #res",t:"Aufträge",x:"Jeder Auftrag läuft von links nach rechts durch.",d:["Anruf → Anfrage ans Büro → Auftrag mit SCC-Nummer → Termin → erledigt","Hängt etwas zu lange, wird es markiert","Karten lassen sich in die nächste Spalte ziehen"]},
+    {k:"auftraege",v:"auftraege",tun:()=>tourVg("demo-v6"),vg:true,ziel:".vp",t:"Ein Auftrag im Detail",x:"Familie Kessler – zweite Wallbox in der Garage.",d:["Verlauf: wer hat wann was gemacht","Zuständig, Termin, Notizen und Fotos","Mit dem Termin wird daraus eine Baustelle"]},
+    {k:"auftraege",v:"auftraege",ziel:"#fab",t:"Neuer Vorgang",x:"Ein Anruf kommt rein: hier tippen, Kunde und Anliegen eintragen, fertig.",d:["Die Telefonnummer schlägt den Kunden vor","Das Büro bekommt die Anfrage und erteilt den Auftrag"]},
+    {k:"auftraege",v:"kalender",ziel:".kal-woche, .kal-monat, .kal-seite",t:"Kalender",x:"Die eigenen Outlook-Termine und alle Auftragstermine an einer Stelle – ohne Outlook zu öffnen.",d:["Rot: mein Outlook · Blau: Termine aus Aufträgen","Termin anlegen, ändern, löschen – landet direkt in Outlook","Kollegen unter „Mit“ bekommen die Einladung"]},
+    {k:"industrie",v:"kunde",id:"demo-k7",ziel:".infok2",t:"Industriekunde",x:"Kunststoffwerk Nordhang – Spritzgießbetrieb mit zwei Standorten.",d:["Ansprechpartner mit Rolle: Haustechnik, Produktion, Einkauf","Melder für den Rahmenauftrag","Standorte: Werk Rommelsdorf und Lager Elsenroth"]},
+    {k:"industrie",v:"auftraege",ziel:".ml-chip",t:"Rahmenauftrag und Meldungen",x:"Ein Rahmenauftrag fürs Jahr, darunter jede kleine Meldung.",d:["Wer hat gemeldet – Haustechnik, Schichtleitung, Gebäudeservice","Bauteil, Ebene und Maschine","Ergebnis, Zeit und Material – auch „kein Befund“"]},
+    {k:"industrie",v:"auftraege",tun:()=>tourMeldung("demo-m2"),auf:true,ziel:"#dlg .dlg, #dlg",t:"Eine Meldung",x:"Störung an der Spritzgießmaschine M-17.1 in Halle 3.",d:["Ort per Antippen: Bauteil H, Level 1 – kurz „H1“","Maschine aus der Anlagenliste des Kunden","Zuständig, noch zu tun, mitbringen – oder „aus dem Lager“"]},
+    {k:"industrie",v:"kunde",id:"demo-k7",ziel:'[data-act="anAuf"]',t:"Anlagen",x:"Gebäude, Verteiler und Maschinen des Kunden – je Standort getrennt.",d:["Bauteile und Ebenen mit Kürzel: A1 = Verwaltung 1. OG, H1 = Halle 3","Fällige Prüfungen auf einen Blick"]},
+    {k:"industrie",v:"anl",id:"demo-s7",tun:()=>tourAnTab("masch"),ziel:"#anRes, .an-seite",t:"Maschinen",x:"Werk Rommelsdorf: jede Maschine mit Nummer, Ort und Prüffrist.",d:["Nach Bauteil und Ebene sortiert","Prüffrist: grün, bald fällig, überfällig – K-1 und M-11.2 sind drüber","Suchen nach Nummer oder Bezeichnung"]},
+    {k:"industrie",v:"anl",id:"demo-s7",tun:()=>tourAnTab("vt"),ziel:".an-baum, #res",t:"Verteiler",x:"Von der NSHV bis zum Steuerschrank der Maschine.",d:["NSHV → UV-H1-03 → Steuerschrank M-17.1","Jeder Verteiler mit Einspeisung und Abgang","Wie viele Maschinen dranhängen"]},
+    {k:"industrie",v:"masch",id:"demo-an1",ziel:".an-weg",t:"Eine Maschine",x:"M-17.1 Spritzgießmaschine – woher kommt der Strom?",d:["Versorgungsweg: NSHV Q 12 › UV-H1-03 Q 3 › Maschine","Absicherung und Zuleitung","Stammdaten: Hersteller, Typ, Baujahr, Leistung"]},
+    {k:"industrie",v:"masch",id:"demo-an1",ziel:"#app .narrow, #res",t:"Änderungen und Prüfungen",x:"Was wurde an der Maschine geändert, wann wurde sie geprüft?",d:["Änderungsprotokoll mit Grund und Monteur","Prüfungen mit Ergebnis und nächster Frist","Dokumente landen im Kundenordner unter Standort › Maschine"]},
+    {k:"industrie",v:"anl",id:"demo-s8",tun:()=>tourAnTab("masch"),ziel:"#anRes, .an-seite",t:"Zweiter Standort",x:"Lager Elsenroth – hier gibt es auch eine „M-17.1“: das Hubtor.",d:["Gleiche Nummer, anderer Standort – wird nie vermischt","Auch in der Bibliothek getrennte Ordner"]},
+    {k:"privat",v:"kunde",id:"demo-k6",ziel:".infok2",t:"Privatkunde",x:"Jonas Kessler – Einfamilienhaus mit Keller, EG, OG und DG.",d:["Anrufen, E-Mail und Route mit einem Tipp","PV mit Speicher, Wärmepumpe, Wallbox, KNX und Glasfaser","Laufende Baustelle: Ausbau Dachgeschoss"]},
+    {k:"privat",v:"kunde",id:"demo-k6",ziel:"#app .narrow, #res",t:"Alles zum Haus",x:"Dokumente, Fotos, Prüfungen und Anlagen an einer Stelle.",d:["Wallbox-Prüfung aus EVSE, E-Check aus der Gebäudetechnik","Wärmepumpe, Wallbox und PV als Anlagen mit Frist","Aufträge und Baustellen des Kunden"]},
+    {k:"buero",v:"meldungen",ziel:".ml-kats, #mlSeite, .ml-wrap",t:"Benachrichtigungen",x:"Was einen selbst betrifft – nach Bereichen sortiert.",d:["Meldungen, Aufträge, Material, Baustellen, Prüfungen, Wünsche","Antippen führt direkt hin","Am PC links die Bereiche, rechts die Liste"]},
+    {k:"buero",v:"bibliothek",ziel:".bib-kopf, #res",t:"Bibliothek",x:"Alle Dokumente, Fotos und Protokolle – sortiert nach Kunde.",d:["Feste Ordner: Angebote, Pläne, Prüfprotokolle, Fotos …","Echtes SharePoint – im Büro genauso im Explorer","Vorschaubilder der PDFs"]},
+    {k:"buero",v:"uebersicht",ziel:"#res, #app .narrow",t:"Statistik",x:"Wie läuft es? Aufträge, Prüfungen und Baustellen in Zahlen.",d:["Je Woche und Monat","Nur für Chef und Büro"]},
+    {k:"buero",v:"geraete",ziel:"#res, #app .narrow",t:"Messgeräte",x:"Unsere Prüfgeräte mit Kalibrierung.",d:["Wann muss welches Gerät zur Kalibrierung","Wird in den Prüfprotokollen automatisch eingetragen"]},
+    {k:"buero",v:"start",ziel:"#avBtn:not([hidden]), .sf-ich",t:"Konto und Einstellungen",x:"Name, Profilbild, Abgleich und Textgröße.",d:["Chef und Büro verwalten Mitarbeiter und Rechte","„Wünsche und Feedback“ – jeder kann Ideen eintragen und abstimmen"]}],
   baustelle:[
-    {kap:true,t:"Baustelle",x:"Die App für den Alltag draußen – vom Handy aus, auch ohne Netz.",d:["Baustellen mit Übergaben und Fotos","Material direkt ans Büro","Notizen, Checklisten und Skizzen"]},
-    {v:"start",ziel:"#navbar",t:"Die Bereiche",x:"Baustellen, Aufträge, Notizen, Material, Kunden und Bibliothek."},
-    {v:"start",ziel:"#res, #app .narrow",t:"Laufende Baustellen",x:"Alle Baustellen mit dem letzten Stand.",d:["Wer war zuletzt dort, was ist offen","Antippen öffnet die Baustelle"]},
-    {v:"baustelle",id:"demo-b1",ziel:".infok2, #app .narrow",t:"Eine Baustelle",x:"Neubau Einfamilienhaus, Familie Hoffmann.",d:["Adresse mit Route, Ansprechpartner, Schlüssel","Auftragsnummer und Kunde","Dokumente und Pläne aus der Bibliothek"]},
-    {v:"baustelle",id:"demo-b1",ziel:".ek-z",t:"Übergaben",x:"Jeden Tag kurz festhalten, was gemacht wurde.",d:["Wer war dabei – die Kürzel neben dem Datum","Der neueste Stand steht oben"]},
-    {v:"baustelle",id:"demo-b1",tun:()=>{ try{ const e=DB.eintraege.get("demo-e1"); if(e&&typeof ekZeigen==="function") ekZeigen(e); }catch(_){} },auf:true,ziel:"#dlg .dlg, #dlg",t:"Eine Übergabe",x:"Leerrohre im OG verlegt, Dosen gesetzt.",d:["Stand: was gemacht wurde","Offen: was der nächste Kollege wissen muss","Material für morgen und Fotos"]},
-    {v:"baustelle",id:"demo-b1",ziel:'[data-act="neuerEintrag"]',t:"Neue Übergabe",x:"Ein Tipp, drei Felder – in zwei Minuten erledigt.",d:["Fehlendes Material geht automatisch als Anforderung ans Büro","Fotos aus der Kamera oder Galerie","Der nächste Kollege weiß sofort Bescheid"]},
-    {v:"notizen",ziel:"#res, #app .narrow",t:"Notizen",x:"Eigene Notizen, Checklisten, Skizzen und Fotos.",d:["Privat, mit Kollegen oder der ganzen Firma geteilt","Planungstafel für die Woche","Skizzen mit dem Stift auf dem iPad"]},
-    {v:"material",ziel:"#res, #app .narrow",t:"Material",x:"Alle Anforderungen mit Stand.",d:["angefordert → bestellt → da","Zu welcher Baustelle es gehört"]},
-    {v:"auftraege",ziel:"#res, #app .narrow",t:"Aufträge",x:"Dieselben Aufträge wie in der Übersicht.",d:["Mit Termin wird daraus eine Baustelle","Ist die Baustelle fertig, ist der Auftrag erledigt"]},
-    {kap:true,t:"Baustelle – fertig",x:"Weiter mit EVSE, den Wallbox-Prüfungen."}],
+    {k:"baustelle",kap:true,t:"Baustelle",x:"Die App für den Alltag draußen – vom Handy aus, auch ohne Netz.",d:["Baustellen mit Übergaben und Fotos","Material direkt ans Büro","Notizen, Checklisten und Skizzen"]},
+    {k:"baustelle",v:"start",ziel:"#navbar",t:"Die Bereiche",x:"Baustellen, Aufträge, Notizen, Material, Kunden und Bibliothek."},
+    {k:"baustelle",v:"start",ziel:"#res, #app .narrow",t:"Laufende Baustellen",x:"Alle Baustellen mit dem letzten Stand.",d:["Dachgeschoss Kessler und Halle 4 bei Nordhang","Wer war zuletzt dort, was ist offen","Antippen öffnet die Baustelle"]},
+    {k:"baustelle",v:"baustelle",id:"demo-b1",ziel:".infok2, #app .narrow",t:"Eine Baustelle",x:"Ausbau Dachgeschoss bei Familie Kessler.",d:["Adresse mit Route, Ansprechpartner, Schlüssel","Auftragsnummer und Kunde","Dokumente und Pläne aus der Bibliothek"]},
+    {k:"baustelle",v:"baustelle",id:"demo-b1",ziel:".ek-z",t:"Übergaben",x:"Jeden Tag kurz festhalten, was gemacht wurde.",d:["Wer war dabei – die Kürzel neben dem Datum","Der neueste Stand steht oben"]},
+    {k:"baustelle",v:"baustelle",id:"demo-b1",tun:()=>{ try{ const e=DB.eintraege.get("demo-e1"); if(e&&typeof ekZeigen==="function") ekZeigen(e); }catch(_){} },auf:true,ziel:"#dlg .dlg, #dlg",t:"Eine Übergabe",x:"Leerrohre im DG verlegt, Dosen gesetzt.",d:["Stand: was gemacht wurde","Offen: was der nächste Kollege wissen muss","Material für morgen und Fotos"]},
+    {k:"baustelle",v:"baustelle",id:"demo-b1",ziel:'[data-act="neuerEintrag"]',t:"Neue Übergabe",x:"Ein Tipp, drei Felder – in zwei Minuten erledigt.",d:["Fehlendes Material geht automatisch als Anforderung ans Büro","Fotos aus der Kamera oder Galerie","Der nächste Kollege weiß sofort Bescheid"]},
+    {k:"baustelle",v:"baustelle",id:"demo-b2",ziel:".infok2, #app .narrow",t:"Industrie-Baustelle",x:"Halle 4 bei Nordhang: neue Unterverteilung für zwei Spritzgießmaschinen.",d:["Hinweise zum Werk: Pförtner, Unterweisung","Material: NYY-J 5×25, Kabelrinne – schon bestellt"]},
+    {k:"baustelle",v:"notizen",ziel:"#res, #app .narrow",t:"Notizen",x:"Eigene Notizen, Checklisten, Skizzen und Fotos.",d:["Privat, mit Kollegen oder der ganzen Firma geteilt","Planungstafel für die Woche","Skizzen mit dem Stift auf dem iPad"]},
+    {k:"baustelle",v:"material",ziel:"#res, #app .narrow",t:"Material",x:"Alle Anforderungen mit Stand.",d:["angefordert → bestellt → da","Zu welcher Baustelle es gehört"]},
+    {k:"baustelle",v:"auftraege",ziel:"#res, #app .narrow",t:"Aufträge",x:"Dieselben Aufträge wie in der Übersicht.",d:["Mit Termin wird daraus eine Baustelle","Ist die Baustelle fertig, ist der Auftrag erledigt"]}],
   evse:[
-    {kap:true,t:"EVSE – Wallbox-Prüfung",x:"Prüfprotokolle für Ladeeinrichtungen – Schritt für Schritt geführt.",d:["DIN VDE 0100-600 und 0100-722","Messwerte mit Grenzwerten","Am Ende ein fertiges PDF für den Kunden"]},
-    {v:"start",ziel:"#navbar",t:"Die Bereiche",x:"Start, Kunden, Prüfungen, Fällig, Katalog und Bibliothek."},
-    {v:"pruefungen",ziel:"#res",t:"Prüfungen",x:"Alle Prüfungen mit Stand.",d:["In Arbeit, mit Mängeln, fertig","Filter nach Prüfart und Prüfer"]},
-    {v:"pruefungen",tun:()=>{ if(typeof oeffne==="function") oeffne("demo-p6"); },ziel:"#app .narrow, #app",t:"Eine Prüfung",x:"Wallbox in der Garage von Jonas Kessler – Erstprüfung.",d:["Prüfer, Messgerät und Adapter sind vorbelegt","Die Daten der Wallbox kommen aus dem Katalog","Mehrere Ladepunkte je Prüfung möglich"]},
-    {v:"pruefungen",tun:()=>{ if(typeof oeffne==="function"){ oeffne("demo-p6"); go({v:"saeule",si:0,st:"lp0"}); } },ziel:"#app .narrow, #app",t:"Messen",x:"Jeder Messwert mit Sollwert – grün heißt im Grenzwert.",d:["Schutzleiter, Isolation, Schleifenimpedanz, RCD","Zs zulässig wird aus der Absicherung berechnet","Fehlersimulation mit dem FEV300"]},
-    {v:"pruefungen",ziel:"#fab",t:"Neue Prüfung",x:"Kunde, Standort, Wallbox wählen – los geht’s.",d:["Wiederholungsprüfung: alte Prüfung lange drücken","Werte der letzten Prüfung als Vergleich"]},
-    {v:"faellig",ziel:"#res, #app .narrow",t:"Fällige Prüfungen",x:"Welche Wallboxen wieder geprüft werden müssen.",d:["Nach Fälligkeit sortiert","Das Büro macht daraus direkt einen Auftrag"]},
-    {v:"katalog",ziel:"#res, #app .narrow",t:"Wallbox-Katalog",x:"Typen mit Datenblatt, Leistung und Schutzeinrichtung.",d:["Einmal angelegt, bei jeder Prüfung wieder da","Gerätesuche über die Seriennummer"]},
-    {v:"bibliothek",ziel:".bib-kopf, #res",t:"Protokolle",x:"Fertige Protokolle liegen als PDF im Kundenordner.",d:["Unter „Prüfprotokolle“","Gehen automatisch an info@ zur Rechnung"]},
-    {kap:true,t:"EVSE – fertig",x:"Zum Schluss die Gebäudetechnik."}],
+    {k:"evse",kap:true,t:"EVSE – Wallbox-Prüfung",x:"Prüfprotokolle für Ladeeinrichtungen – Schritt für Schritt geführt.",d:["DIN VDE 0100-600 und 0100-722","Messwerte mit Grenzwerten","Am Ende ein fertiges PDF für den Kunden"]},
+    {k:"evse",v:"start",ziel:"#navbar",t:"Die Bereiche",x:"Start, Kunden, Prüfungen, Fällig, Katalog und Bibliothek."},
+    {k:"evse",v:"pruefungen",ziel:"#res",t:"Prüfungen",x:"Alle Prüfungen mit Stand.",d:["In Arbeit, mit Mängeln, fertig","Filter nach Prüfart und Prüfer"]},
+    {k:"evse",v:"pruefungen",tun:()=>{ if(typeof oeffne==="function") oeffne("demo-p6"); },ziel:"#app .narrow, #app",t:"Wallbox Kessler",x:"KEBA in der Garage – Erstprüfung, fertig mit Unterschrift.",d:["Prüfer, Messgerät und Adapter sind vorbelegt","Die Daten der Wallbox kommen aus dem Katalog","Das PDF liegt im Kundenordner"]},
+    {k:"evse",v:"pruefungen",tun:()=>{ if(typeof oeffne==="function"){ oeffne("demo-p6"); go({v:"saeule",si:0,st:"lp0"}); } },ziel:"#app .narrow, #app",t:"Messen",x:"Jeder Messwert mit Sollwert – grün heißt im Grenzwert.",d:["Schutzleiter, Isolation, Schleifenimpedanz, RCD","Zs zulässig wird aus der Absicherung berechnet","Fehlersimulation mit dem FEV300"]},
+    {k:"evse",v:"pruefungen",tun:()=>{ if(typeof oeffne==="function") oeffne("demo-p1"); },ziel:"#app .narrow, #app",t:"Ladepark Nordhang",x:"Neuer Besucherparkplatz mit zwei Ladepunkten – die Erstprüfung läuft heute.",d:["Mehrere Ladepunkte in einer Prüfung","Ladepunkt B1 schon teilweise gemessen, B2 noch offen","Kunde › Standort › Ladepark – sauber getrennt"]},
+    {k:"evse",v:"pruefungen",ziel:"#fab",t:"Neue Prüfung",x:"Kunde, Standort, Wallbox wählen – los geht’s.",d:["Wiederholungsprüfung: alte Prüfung lange drücken","Werte der letzten Prüfung als Vergleich"]},
+    {k:"evse",v:"faellig",ziel:"#res, #app .narrow",t:"Fällige Prüfungen",x:"Welche Wallboxen wieder geprüft werden müssen.",d:["Nach Fälligkeit sortiert – der Mitarbeiterparkplatz bei Nordhang ist überfällig","Das Büro macht daraus direkt einen Auftrag"]},
+    {k:"evse",v:"katalog",ziel:"#res, #app .narrow",t:"Wallbox-Katalog",x:"Typen mit Datenblatt, Leistung und Schutzeinrichtung.",d:["Einmal angelegt, bei jeder Prüfung wieder da","Gerätesuche über die Seriennummer"]},
+    {k:"evse",v:"bibliothek",ziel:".bib-kopf, #res",t:"Protokolle",x:"Fertige Protokolle liegen als PDF im Kundenordner.",d:["Unter „Prüfprotokolle“","Gehen automatisch an info@ zur Rechnung"]}],
   echeck:[
-    {kap:true,t:"Gebäudetechnik",x:"Anlagen, Geräte und Netzwerk prüfen – mit Gebäudeaufbau und Protokoll.",d:["Installation nach DIN VDE 0100-600 / 0105-100","Ortsveränderliche Geräte nach DIN VDE 0701-0702","Netzwerkverkabelung"]},
-    {v:"anlagen",ziel:"#navbar",t:"Die Bereiche",x:"Installation, Geräte, Netzwerk, Kunden und Bibliothek."},
-    {v:"anlagen",ziel:"#res, #app .narrow",t:"Installationsprüfung",x:"Alle Prüfungen der Elektroanlage.",d:["Mit Stand und nächster Frist","Antippen öffnet die Prüfung"]},
-    {v:"ec",id:"demo-ec-anl",tab:"auftrag",ziel:"#app .narrow, #res",t:"Haus Kessler",x:"E-Check des Einfamilienhauses – Schritt für Schritt von links nach rechts.",d:["Auftrag, Gebäude, Besichtigung, Messen, Abschluss","Oben der Fortschritt: Stromkreise, Messpunkte, Mängel","Messgerät mit Kalibrierung ist vorbelegt"]},
-    {v:"ec",id:"demo-ec-anl",tab:"gebaeude",ziel:"#app .narrow, #res",t:"Das Gebäude",x:"Etagen, Räume, Verteiler und Stromkreise.",d:["Einmal erfasst – bei der nächsten Prüfung wieder da","Dasselbe Gebäude wie unter „Anlagen“ in der Übersicht"]},
-    {v:"ec",id:"demo-ec-anl",tab:"messen",ziel:"#app .narrow, #res",t:"Messen",x:"Je Stromkreis die Messwerte – mit Grenzwert.",d:["RCD, Schleifenimpedanz, Isolation","Mängel direkt mit Foto","Am Ende das Protokoll als PDF"]},
-    {kap:true,t:"Verteiler",x:"Jeder Verteiler hat seine eigene Seite – mit Legende, Reihen wie im Schrank und einem QR-Aufkleber.",d:["Einmal erfasst, in 15 Jahren noch da","Dieselben Stromkreise nutzt die Prüfung","Ohne Kunde? Ablage „Ohne Kunde“"]},
-    {v:"kunde",id:"demo-k6",ziel:'.list:has([data-act="vtAuf"])',t:"Verteiler beim Kunden",x:"Haus Kessler: Zählerschrank, UV EG, UV Garage und UV OG.",d:["Mit Stand und Anzahl der Stromkreise","„in Arbeit“ oder abgeschlossen","Antippen öffnet den Verteiler"]},
-    {vor:()=>({v:"vt",g:"g-k_demo-k6",id:"dh-hv"}),tun:()=>tourLegAnsicht("liste"),ziel:".leg-gl",t:"Zählerschrank Kessler",x:"Stromkreise je RCD – im Schema Reihe.RCD.Automat.",d:["F 1.0 ist der RCD, F 1.0.1 sein erster Automat","Wärmepumpe am eigenen Zähler (§ 14a) und PV ohne RCD","Antippen ändert Bezeichnung, Absicherung, Pole"]},
-    {vor:()=>({v:"vt",g:"g-k_demo-k6",id:"dh-hv"}),tun:()=>tourLegAnsicht("verteiler"),ziel:".leg-reihe",t:"Wie im Schrank",x:"Dieselben Stromkreise als Reihen – Breite in TE, mit Symbolen.",d:["12, 18 oder 24 TE je Reihe","Freie Plätze grün – antippen und belegen","Daraus entsteht die Legende als PDF für die Tür"]},
-    {vor:()=>({v:"vt",g:"g-k_demo-k6",id:"dh-hv"}),tun:()=>tourLegAnsicht("liste"),ziel:".qr-karte",t:"QR-Aufkleber",x:"An jeden Verteiler kommt ein Irrgang-Aufkleber.",d:["Brother 24-mm-Band oder PDF-Bogen","Wir scannen – die App öffnet genau diesen Verteiler","Fremde sehen nur: betreut von Elektro Irrgang, mit Telefonnummer"]},
-    {vor:()=>({v:"vt",g:"g-k_demo-k6",id:"dh-hv"}),ziel:"#qrBtn",t:"Scannen",x:"Oben rechts der Scanner – vor Ort die schnellste Abkürzung.",d:["Bekannter Aufkleber: Verteiler geht auf","Neuer Aufkleber: App fragt, an welchem Verteiler er klebt"]},
-    {vor:()=>({v:"vt",g:"g-k_demo-k8",id:"dz-hv"}),tun:()=>tourLegAnsicht("liste"),ziel:".leg-gl",t:"Zwei Haushaltszähler",x:"Zweifamilienhaus Becker: Zählerplatz für Wohnung EG und OG.",d:["Je Zähler Hauptleitungsschalter und Abgang zur Wohnungs-UV","Allgemein (Treppenhaus, Keller, Heizung) über Zähler 1","Die beiden UVs hängen als eigene Verteiler daran"]},
-    {v:"ohnekunde",ziel:"#res, #app .narrow",t:"Ohne Kunde",x:"Legende aufnehmen, bevor es einen Kunden gibt – z. B. bei der Besichtigung.",d:["Später einem Kunden zuordnen","Dann wird daraus ein richtiger Verteiler"]},
-    {v:"netzwerk",ziel:"#res, #app .narrow",t:"Netzwerkprüfung",x:"Datenverkabelung qualifizieren – Schrank, Patchfeld, Dosen.",d:["Messung z. B. mit dem SignalTEK NT","Ergebnis je Link mit Länge und Klasse"]},
-    {v:"ec",id:"demo-ec-netz",tab:"infra",ziel:"#app .narrow, #res",t:"Infrastruktur",x:"Netzwerkschrank mit Patchfeld und allen Dosen im Haus Kessler.",d:["Jede Dose mit Raum und Port","Fehler sofort sichtbar – z. B. Schlafzimmer und Terrasse","Beschriftung für den Etikettendrucker"]},
-    {v:"geraete",ziel:"#res, #app .narrow",t:"Geräteprüfung",x:"Ortsveränderliche Geräte mit Schutzklasse, Messwerten und Frist."},
-    {kap:true,t:"Das war’s",x:"Fragen? Alles, was hier gezeigt wurde, funktioniert am Handy, iPad und PC – mit demselben Firmenkonto.",d:["Ideen und Wünsche: Einstellungen › Wünsche und Feedback"]}]};
+    {k:"echeck",kap:true,t:"Gebäudetechnik",x:"Installation, Verteiler, KNX und Netzwerk – mit Gebäudeaufbau und Protokoll.",d:["Installation nach DIN VDE 0100-600 / 0105-100","Ortsveränderliche Geräte nach DIN VDE 0701-0702","KNX-Projekte und Netzwerkverkabelung"]},
+    {k:"echeck",v:"anlagen",ziel:"#navbar",t:"Die Bereiche",x:"Installation, Geräte, Netzwerk, Pläne, Kunden und Bibliothek."},
+    {k:"echeck",v:"anlagen",ziel:"#res, #app .narrow",t:"Installationsprüfung",x:"Alle Prüfungen der Elektroanlage.",d:["Mit Stand und nächster Frist","Antippen öffnet die Prüfung"]},
+    {k:"echeck",v:"ec",id:"demo-ec-anl",tab:"auftrag",ziel:"#app .narrow, #res",t:"Haus Kessler",x:"E-Check des Einfamilienhauses – Schritt für Schritt von links nach rechts.",d:["Auftrag, Gebäude, Besichtigung, Messen, Abschluss","Oben der Fortschritt: Stromkreise, Messpunkte, Mängel","Messgerät mit Kalibrierung ist vorbelegt"]},
+    {k:"echeck",v:"ec",id:"demo-ec-anl",tab:"gebaeude",ziel:"#app .narrow, #res",t:"Das Gebäude",x:"KG, EG, OG, DG und Garage – mit Räumen, Verteilern und Stromkreisen.",d:["Einmal erfasst – bei der nächsten Prüfung wieder da","Dasselbe Gebäude wie bei KNX und Netzwerk"]},
+    {k:"echeck",v:"ec",id:"demo-ec-anl",tab:"messen",ziel:"#app .narrow, #res",t:"Messen",x:"Je Stromkreis die Messwerte – mit Grenzwert.",d:["RCD, Schleifenimpedanz, Isolation","Mängel direkt mit Foto – hier die Außensteckdose an der Terrasse","Am Ende das Protokoll als PDF"]},
+    {k:"verteiler",kap:true,t:"Verteiler",x:"Jeder Verteiler hat seine eigene Seite – mit Legende, Reihen wie im Schrank und einem QR-Aufkleber.",d:["Einmal erfasst, in 15 Jahren noch da","Dieselben Stromkreise nutzt die Prüfung","Daraus entsteht der Verteilerplan"]},
+    {k:"verteiler",v:"kunde",id:"demo-k6",ziel:'.list:has([data-act="vtAuf"])',t:"Verteiler beim Kunden",x:"Haus Kessler: Zählerschrank/HV im Technikraum, UV EG, UV Garage und UV OG/DG.",d:["Mit Stand und Anzahl der Stromkreise","UV OG/DG „in Arbeit“ – dort läuft der Dachausbau","Antippen öffnet den Verteiler"]},
+    {k:"verteiler",vor:()=>({v:"vt",g:"g-k_demo-k6",id:"dh-hv"}),tun:()=>tourLegAnsicht("liste"),ziel:".leg-gl",t:"Zählerschrank Kessler",x:"Stromkreise je RCD – im Schema Reihe.RCD.Automat.",d:["F 1.0 ist der RCD, F 1.0.1 sein erster Automat","Wärmepumpe (§ 14a), PV und KNX ohne RCD","Antippen ändert Bezeichnung, Absicherung, Pole"]},
+    {k:"verteiler",vor:()=>({v:"vt",g:"g-k_demo-k6",id:"dh-hv"}),tun:()=>tourLegAnsicht("verteiler"),ziel:".leg-reihe",t:"Wie im Schrank",x:"Dieselben Stromkreise als Reihen – Breite in TE, mit Symbolen.",d:["12, 18 oder 24 TE je Reihe","Freie Plätze grün – antippen und belegen","Daraus entsteht die Legende als PDF für die Tür"]},
+    {k:"verteiler",vor:()=>({v:"vt",g:"g-k_demo-k6",id:"dh-hv"}),tun:()=>tourLegAnsicht("liste"),ziel:".qr-karte",t:"QR-Aufkleber",x:"An jeden Verteiler kommt ein Irrgang-Aufkleber.",d:["Brother 24-mm-Band oder PDF-Bogen","Wir scannen – die App öffnet genau diesen Verteiler","Fremde sehen nur: betreut von Elektro Irrgang, mit Telefonnummer"]},
+    {k:"verteiler",vor:()=>({v:"vt",g:"g-k_demo-k6",id:"dh-hv"}),ziel:"#qrBtn",t:"Scannen",x:"Oben rechts der Scanner – vor Ort die schnellste Abkürzung.",d:["Bekannter Aufkleber: Verteiler geht auf","Neuer Aufkleber: App fragt, an welchem Verteiler er klebt"]},
+    {k:"verteiler",vor:()=>({v:"vt",g:"g-demo-s7",id:"n-v-nshv"}),tun:()=>tourLegAnsicht("liste"),ziel:".leg-gl",t:"NSHV im Werk",x:"Kunststoffwerk Nordhang: Abgänge der Niederspannungshauptverteilung.",d:["Gruppiert nach Verwaltung, Produktion, Außen","NH-Sicherungslasttrennschalter mit Leitung und Länge","Jeder Abgang führt zum nächsten Verteiler"]},
+    {k:"verteiler",vor:()=>({v:"vplan",g:"g-demo-s7",id:"n-v-a1",b:3,zur:{v:"vt",g:"g-demo-s7",id:"n-v-a1"}}),ziel:"#app",t:"Verteilerplan",x:"Aus der Legende entsteht der Plansatz – UV-A1 der Verwaltung.",d:["Deckblatt, Inhaltsverzeichnis, Stromlaufplan je RCD-Gruppe","Betriebsmittelliste und Klemmenplan","Als PDF in A3 für die Tür und den Ordner"]},
+    {k:"knx",kap:true,t:"KNX",x:"KNX-Projekte im selben Gebäude wie Verteiler und Prüfung.",d:["Geräte bei der Begehung zählen","Topologie mit Linien, Kopplern und Netzteilen","Adressen vergeben und zu zweit programmieren"]},
+    {k:"knx",vor:()=>({v:"kx",g:"g-k_demo-k6",tab:"ueb"}),ziel:"#app .narrow, #res, #app",t:"KNX-Projekt Kessler",x:"Über 90 Geräte in allen Räumen – KG bis OG fertig, das DG wird gerade ausgebaut.",d:["Programmiert, eingebaut, geprüft – je Gerät abgehakt","Ein Raumthermostat ist als defekt gemeldet","Räume sind dieselben wie im E-Check"]},
+    {k:"knx",vor:()=>({v:"kx",g:"g-k_demo-k6",tab:"topo"}),ziel:"#app .narrow, #res, #app",t:"Topologie",x:"Linie 1.1 für KG, EG und Garage, Linie 1.2 für OG und DG.",d:["Linienkoppler und Spannungsversorgung je Linie","Busstrom gegen das Netzteil gerechnet","Warnung, wenn eine Linie zu voll wird"]},
+    {k:"knx",vor:()=>({v:"kx",g:"g-k_demo-k6",tab:"geraete"}),ziel:"#app .narrow, #res, #app",t:"Geräte und Adressen",x:"Raum für Raum, im Raum nach Geräteart – daraus die physikalische Adresse.",d:["MDT-Produkte aus dem Katalog","Etiketten für den Brother-Drucker","Programmieren zu zweit: einer am Laptop, einer im Raum"]},
+    {k:"netzwerk",v:"netzwerk",ziel:"#res, #app .narrow",t:"Netzwerkprüfung",x:"Datenverkabelung qualifizieren – Schrank, Patchfeld, Dosen.",d:["Messung z. B. mit dem SignalTEK NT","Ergebnis je Link mit Länge und Klasse"]},
+    {k:"netzwerk",v:"ec",id:"demo-ec-netz",tab:"infra",ziel:"#app .narrow, #res",t:"Infrastruktur",x:"Serverschrank im Technikraum, Mini-Verteiler im DG und alle Dosen im Haus Kessler.",d:["Jede Dose mit Raum und Port","Fehler sofort sichtbar – z. B. Schlafzimmer und Terrasse","Beschriftung für den Etikettendrucker"]},
+    {k:"netzwerk",v:"geraete",ziel:"#res, #app .narrow",t:"Geräteprüfung",x:"Ortsveränderliche Geräte mit Schutzklasse, Messwerten und Frist."},
+    {k:"netzwerk",kap:true,t:"Das war’s",x:"Fragen? Alles, was hier gezeigt wurde, funktioniert am Handy, iPad und PC – mit demselben Firmenkonto.",d:["Ideen und Wünsche: Einstellungen › Wünsche und Feedback"]}]};
 
 let TOUR=null;
+/* Schnittstelle für die Tafel-Ansicht (../vorfuehren/): die Apps laufen gekapselt, darum hier ausdrücklich nach außen */
+window.VF={kapitel:()=>KAPITEL.map(x=>({...x})),starte:k=>tourKapitel(k),ende:()=>{ if(TOUR) tourEnde(); },laeuft:()=>!!TOUR,
+  gehe:n=>{ try{ if(typeof closeOverlays==="function") closeOverlays(); go(n); scrollTo(0,0); }catch(e){} },
+  demoWeg:()=>{ try{ if(typeof demoSchalten==="function") demoSchalten(); }catch(e){} }};
+const kapVon=k=>KAPITEL.find(x=>x.k===k)||null;
+const kapSchritte=(app,k)=>(TOURS[app]||[]).map((s,i)=>({s,i})).filter(x=>x.s.k===k);
+const kapNach=k=>{ const i=KAPITEL.findIndex(x=>x.k===k); return i<0?null:KAPITEL[i+1]||null; };
 /* Nur auf iPad und PC (ab iPad-Breite) – auf dem Handy ist dafür kein Platz und keiner präsentiert vom Handy */
 const tourMoeglich=()=>matchMedia("(min-width:744px)").matches;
-const tourMerk=()=>{ try{ if(TOUR) sessionStorage.setItem(TOUR_SK,JSON.stringify({app:TOUR.app,i:TOUR.i})); else sessionStorage.removeItem(TOUR_SK); }catch(e){} };
+const tourMerk=()=>{ try{ if(TOUR) sessionStorage.setItem(TOUR_SK,JSON.stringify({app:TOUR.app,i:TOUR.i,kap:TOUR.kap||null})); else sessionStorage.removeItem(TOUR_SK); }catch(e){} };
 let tourPulsT=null;
 const tourPuls=an=>{ clearInterval(tourPulsT); const p=()=>{ try{ localStorage.setItem(TOUR_PULS,String(Date.now())); }catch(e){} }; if(an){ p(); tourPulsT=setInterval(p,4000); } else { try{ localStorage.removeItem(TOUR_PULS); }catch(e){} } };
 /* Beispieldaten einschalten (nur dieses Gerät); neu=true: frische Präsentation ⇒ „Nur Beispieldaten“ an */
@@ -99,13 +124,13 @@ const tourPuls=an=>{ clearInterval(tourPulsT); const p=()=>{ try{ localStorage.s
 const TOUR_DEMO="irrgang_demo_tour", TOUR_NUR_VOR="irrgang_tour_nur_vorher";
 function tourDemoAn(neu){ try{ if(neu){ sessionStorage.setItem(TOUR_NUR_VOR,localStorage.getItem("irrgang_nur_demo")||"0"); localStorage.setItem("irrgang_nur_demo","1"); }
   if(typeof demoAn==="function"&&!demoAn()&&typeof demoUmschalten==="function"){ localStorage.setItem(TOUR_DEMO,"1"); demoUmschalten(true); } else if(typeof render==="function") render(); }catch(e){} }
-function tourStart(app,ab,neu){ const L=TOURS[app||TOUR_APP]; if(!L||!L.length) return; if(!tourMoeglich()){ if(typeof toast==="function") toast("Den Präsentationsmodus gibt es auf iPad und PC"); return; }
+function tourStart(app,ab,neu,kap){ const L=TOURS[app||TOUR_APP]; if(!L||!L.length) return; if(!tourMoeglich()){ if(typeof toast==="function") toast("Den Präsentationsmodus gibt es auf iPad und PC"); return; }
   if(typeof closeOverlays==="function") closeOverlays(); tourDemoAn(neu);
-  TOUR={app:app||TOUR_APP,i:Math.max(0,Math.min(ab||0,L.length-1))}; tourMerk(); tourPuls(true);
+  TOUR={app:app||TOUR_APP,i:Math.max(0,Math.min(ab||0,L.length-1)),kap:kap||null}; tourMerk(); tourPuls(true);
   document.body.classList.add("tour-an"); if(!document.getElementById("tourLayer")) document.body.insertAdjacentHTML("beforeend",`<div id="tourLayer" aria-live="polite"><div id="tourSpot"></div><div id="tourBox" role="dialog" aria-label="Präsentation"></div></div>`);
   document.getElementById("tourLayer").style.display=""; tourWisch(); tourFab(); setTimeout(tourZeig,250); }
 /* Beenden: Beispieldaten wieder entfernen (lädt die App neu) */
-function tourEnde(){ TOUR=null; tourMerk(); tourPuls(false); document.body.classList.remove("tour-an","tour-pause"); document.getElementById("tourLayer")?.remove(); document.getElementById("tourFab")?.remove(); tourMenuZu();
+function tourEnde(){ TOUR=null; tourMerk(); tourPuls(false); try{ if(window.parent!==window) window.parent.postMessage({irrTour:{ende:true}},location.origin); }catch(e){} document.body.classList.remove("tour-an","tour-pause"); document.getElementById("tourLayer")?.remove(); document.getElementById("tourFab")?.remove(); tourMenuZu();
   let selbst=false; try{ selbst=localStorage.getItem(TOUR_DEMO)==="1"; localStorage.removeItem(TOUR_DEMO); const v=sessionStorage.getItem(TOUR_NUR_VOR); localStorage.setItem("irrgang_nur_demo",selbst?"0":(v||"0")); sessionStorage.removeItem(TOUR_NUR_VOR); }catch(e){}
   if(selbst&&typeof demoAn==="function"&&demoAn()){ if(typeof toast==="function") toast("Präsentation beendet – Beispieldaten werden entfernt"); setTimeout(()=>demoUmschalten(false),600); } else if(typeof render==="function") render(); }
 /* ---- Schwebender Knopf: pausieren (frei zeigen und erklären), fortsetzen, springen, beenden ---- */
@@ -126,11 +151,12 @@ function tourFab(){ if(!TOUR) return; let f=document.getElementById("tourFab");
   f.classList.add("pause"); f.setAttribute("aria-label","Präsentation fortsetzen – lange drücken für das Menü"); f.innerHTML=tourSvg("play"); }
 function tourMenuZu(){ document.getElementById("tourMenu")?.remove(); }
 function tourMenu(anker){ if(!TOUR) return; if(document.getElementById("tourMenu")){ tourMenuZu(); return; } const f=anker||document.getElementById("tourFab")||document.getElementById("tourBox"), L=TOURS[TOUR.app], nd=typeof nurDemo==="function"&&nurDemo();
+  const ak=(L[TOUR.i]||{}).k, S=L.map((s,k)=>({s,k})).filter(x=>!TOUR.kap||x.s.k===TOUR.kap);
   document.body.insertAdjacentHTML("beforeend",`<div id="tourMenu" role="menu">
     <button class="tm-i haupt" data-tour="${TOUR.pause?"weiterspielen":"pause"}">${tourSvg(TOUR.pause?"play":"pause")}<span>${TOUR.pause?"Präsentation fortsetzen":"Pausieren – frei zeigen"}</span></button>
     <div class="tm-reihe"><button class="tm-i" data-tour="zurueck" ${TOUR.i?"":"disabled"}>${tourSvg("zur")}Zurück</button><button class="tm-i" data-tour="weiter">Weiter${tourSvg("vor")}</button></div>
-    <div class="tm-l">${esc(TOUR_NAME[TOUR.app])} – Schritt wählen</div><div class="tm-schritte">${L.map((s,k)=>`<button class="tm-s${k===TOUR.i?" an":""}${s.kap?" kap":""}" data-tour="geh" data-v="${k}"><b>${k+1}</b><span>${esc(s.t)}</span></button>`).join("")}</div>
-    <div class="tm-l">Andere App</div><div class="tm-apps">${TOUR_FOLGE.map(a=>`<button class="tm-a${a===TOUR.app?" an":""}" data-tour="${a===TOUR.app?"geh":"app"}" data-v="${a===TOUR.app?0:a}">${esc(TOUR_NAME[a])}</button>`).join("")}</div>
+    <div class="tm-l">${esc(TOUR.kap?(kapVon(TOUR.kap)||{}).t||"":TOUR_NAME[TOUR.app])} – Schritt wählen</div><div class="tm-schritte">${S.map(({s,k},j)=>`<button class="tm-s${k===TOUR.i?" an":""}${s.kap?" kap":""}" data-tour="geh" data-v="${k}"><b>${j+1}</b><span>${esc(s.t)}</span></button>`).join("")}</div>
+    <div class="tm-l">Kapitel</div><div class="tm-schritte">${KAPITEL.map((x,j)=>`<button class="tm-s${x.k===ak?" an":""}" data-tour="kapitel" data-v="${x.k}"><b>${j+1}</b><span>${esc(x.t)}</span></button>`).join("")}</div>
     <button class="tm-i" data-tour="nurdemo"><span>Nur Beispieldaten</span><span class="schalter${nd?" an":""}" aria-hidden="true"><i></i></span></button>
     <button class="tm-i weg" data-tour="ende"><span>Präsentation beenden</span></button></div>`);
   const m=document.getElementById("tourMenu"), r=f.getBoundingClientRect(), w=m.offsetWidth, h=m.offsetHeight;
@@ -157,7 +183,10 @@ async function tourZeig2(){ if(!TOUR) return; const L=TOURS[TOUR.app], s=L[TOUR.
     if(r.height>H*.6){ if(r.top<0||r.top>H*.45) scrollBy({top:r.top-90,behavior:"smooth"}); }
     else if(r.top<70||r.bottom>H-20) el.scrollIntoView({block:"center",behavior:"smooth"});
     await new Promise(r=>setTimeout(r,360)); }
-  tourMale(el,s); }
+  tourMale(el,s); tourMelden(s); }
+/* Tafel-Ansicht (../vorfuehren/): läuft die App dort im Rahmen, erfährt die Seite nach jedem Schritt App, Ansicht und Kapitel – Handy und iPad laufen mit */
+function tourMelden(s){ try{ if(window.parent===window||!TOUR) return; const n=typeof nav!=="undefined"?JSON.parse(JSON.stringify(nav)):null;
+  window.parent.postMessage({irrTour:{app:TOUR.app,i:TOUR.i,kap:TOUR.kap||s.k||null,t:s.t,nav:n,vor:s.vor?s.vor():null}},location.origin); }catch(e){} }
 /* Platz für die Karte: rechts, links, unten, oben – sonst unten in die Ecke über das Ziel */
 function tourPlatz(x,y,w,h,bw,bh,W,H){ const g=20, rand=16, c=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
   const opt=[["r",W-(x+w)-g-rand>=bw,()=>({left:x+w+g,top:c(y+h/2-bh/2,rand,H-bh-rand)})],["l",x-g-rand>=bw,()=>({left:x-g-bw,top:c(y+h/2-bh/2,rand,H-bh-rand)})],
@@ -166,15 +195,17 @@ function tourPlatz(x,y,w,h,bw,bh,W,H){ const g=20, rand=16, c=(v,lo,hi)=>Math.ma
   const reihe=w>W*.55?["u","o","r","l"]:["r","l","u","o"];
   for(const k of reihe){ const o=opt.find(x=>x[0]===k); if(o[1]) return o[2](); }
   return {left:W-bw-rand,top:c(H/2-bh/2,rand,H-bh-rand),dock:true}; /* kein Platz: Karte rechts andocken, Hervorhebung wird links davon gekürzt */ }
-function tourMale(el,s){ const sp=document.getElementById("tourSpot"), bx=document.getElementById("tourBox"), ly=document.getElementById("tourLayer"); if(!sp||!bx||!TOUR) return; const L=TOURS[TOUR.app], i=TOUR.i, letzte=i===L.length-1;
-  const naechste=TOUR_FOLGE[TOUR_FOLGE.indexOf(TOUR.app)+1], kap=!!s.kap||!el;
-  const knopf=letzte?(naechste?`<button class="tb-w" data-tour="app" data-v="${naechste}">Weiter: ${esc(TOUR_NAME[naechste])}${tourSvg("vor")}</button>`:`<button class="tb-w" data-tour="ende">Präsentation beenden</button>`):`<button class="tb-w" data-tour="weiter">Weiter${tourSvg("vor")}</button>`;
+function tourMale(el,s){ const sp=document.getElementById("tourSpot"), bx=document.getElementById("tourBox"), ly=document.getElementById("tourLayer"); if(!sp||!bx||!TOUR) return; const L=TOURS[TOUR.app], i=TOUR.i;
+  const K=TOUR.kap?kapSchritte(TOUR.app,TOUR.kap):null, j=K?Math.max(0,K.findIndex(x=>x.i===i)):i, n=K?K.length:L.length, letzte=j===n-1;
+  const naechste=TOUR_FOLGE[TOUR_FOLGE.indexOf(TOUR.app)+1], kapN=TOUR.kap?kapNach(TOUR.kap):null, kap=!!s.kap||!el, kt=(kapVon(s.k)||{}).t||"";
+  const knopf=letzte?(TOUR.kap?(kapN?`<button class="tb-w" data-tour="kapitel" data-v="${kapN.k}">Weiter: ${esc(kapN.t)}${tourSvg("vor")}</button>`:`<button class="tb-w" data-tour="ende">Präsentation beenden</button>`)
+    :naechste?`<button class="tb-w" data-tour="app" data-v="${naechste}">Weiter: ${esc(TOUR_NAME[naechste])}${tourSvg("vor")}</button>`:`<button class="tb-w" data-tour="ende">Präsentation beenden</button>`):`<button class="tb-w" data-tour="weiter">Weiter${tourSvg("vor")}</button>`;
   const punkte=s.d&&s.d.length?`<ul class="tb-d">${s.d.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
   bx.className=kap?"kap":""; ly.classList.toggle("kap",kap);
-  bx.innerHTML=`<div class="tb-k"><span class="tb-app">${esc(TOUR_NAME[TOUR.app])}</span><span class="tb-n">${i+1} / ${L.length}</span><button class="tb-zu" data-tour="pause" aria-label="Pause – frei zeigen" title="Pause (P)">${tourSvg("pause")}</button></div>
+  bx.innerHTML=`<div class="tb-k"><span class="tb-app">${esc(TOUR_NAME[TOUR.app])}${kt?` · ${esc(kt)}`:""}</span><span class="tb-n">${j+1} / ${n}</span><button class="tb-zu" data-tour="pause" aria-label="Pause – frei zeigen" title="Pause (P)">${tourSvg("pause")}</button></div>
     <h3>${esc(s.t)}</h3>${s.x?`<p>${esc(s.x)}</p>`:""}${punkte}
-    <div class="tb-bar"><i style="width:${Math.round((i+1)/L.length*100)}%"></i></div>
-    <div class="tb-f">${i?`<button class="tb-z" data-tour="zurueck" aria-label="Zurück">${tourSvg("zur")}</button>`:""}<span style="flex:1"></span>${knopf}</div>`;
+    <div class="tb-bar"><i style="width:${Math.round((j+1)/n*100)}%"></i></div>
+    <div class="tb-f">${j?`<button class="tb-z" data-tour="zurueck" aria-label="Zurück">${tourSvg("zur")}</button>`:""}<button class="tb-kw" data-tour="kapwahl">Kapitel</button><span style="flex:1"></span>${knopf}</div>`;
   const W=innerWidth, H=innerHeight;
   if(!kap){ const r=el.getBoundingClientRect(), p=10, x=Math.max(6,r.left-p), y=Math.max(6,r.top-p), w=Math.min(W-12,r.width+2*p), h=Math.min(H-12,r.height+2*p);
     Object.assign(sp.style,{left:x+"px",top:y+"px",width:w+"px",height:h+"px",opacity:1}); sp.classList.remove("leer"); sp.classList.remove("puls"); void sp.offsetWidth; sp.classList.add("puls");
@@ -184,10 +215,14 @@ function tourMale(el,s){ const sp=document.getElementById("tourSpot"), bx=docume
   else { Object.assign(sp.style,{left:W/2+"px",top:H/2+"px",width:"0px",height:"0px",opacity:1}); sp.classList.add("leer");
     const bw=Math.min(760,W-48); bx.style.width=bw+"px"; Object.assign(bx.style,{left:"50%",top:"50%",transform:"translate(-50%,-50%)"}); }
   if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); }
-function tourSchritt(d){ if(!TOUR) return; const L=TOURS[TOUR.app], n=TOUR.i+d; if(n<0) return; if(n>=L.length){ const nx=TOUR_FOLGE[TOUR_FOLGE.indexOf(TOUR.app)+1]; if(nx) tourApp(nx); else tourEnde(); return; } TOUR.i=n; tourMerk(); if(TOUR.pause) tourPause(false); else { tourFab(); tourZeig(); } }
-function tourApp(app){ if(app===TOUR_APP){ if(TOUR){ TOUR.i=0; tourMerk(); tourFab(); tourZeig(); } else tourStart(app,0,true); return; }
-  try{ sessionStorage.setItem(TOUR_SK,JSON.stringify({app,i:0})); }catch(e){} if(!TOUR) tourDemoAn(true);
+function tourSchritt(d){ if(!TOUR) return; const L=TOURS[TOUR.app], n=TOUR.i+d; if(n<0) return;
+  if(TOUR.kap&&(n>=L.length||L[n].k!==TOUR.kap)){ if(d<0) return; const nx=kapNach(TOUR.kap); if(nx) tourKapitel(nx.k); else tourEnde(); return; }
+  if(n>=L.length){ const nx=TOUR_FOLGE[TOUR_FOLGE.indexOf(TOUR.app)+1]; if(nx) tourApp(nx); else tourEnde(); return; } TOUR.i=n; tourMerk(); if(TOUR.pause) tourPause(false); else { tourFab(); tourZeig(); } }
+function tourApp(app,i,kap){ i=i||0; kap=kap||null; if(app===TOUR_APP){ if(TOUR){ TOUR.i=i; TOUR.kap=kap; tourMerk(); if(TOUR.pause) tourPause(false); else { tourFab(); tourZeig(); } } else tourStart(app,i,true,kap); return; }
+  try{ sessionStorage.setItem(TOUR_SK,JSON.stringify({app,i,kap})); }catch(e){} if(!TOUR) tourDemoAn(true);
   const pfad={uebersicht:"uebersicht",evse:"evse",baustelle:"baustelle",echeck:"echeck"}[app]; location.href=`../${pfad}/?tour=${app}`; }
+/* Ein Kapitel starten (auch aus einer anderen App oder von der Vorführseite) */
+function tourKapitel(k){ const K=kapVon(k); if(!K) return; const S=kapSchritte(K.app,k); if(!S.length) return; if(typeof closeOverlays==="function") closeOverlays(); tourMenuZu(); tourApp(K.app,S[0].i,k); }
 /* Wischen auf der Karte (iPad): links = weiter, rechts = zurück. tourLang: Zeitpunkt des letzten langen Drückens – der Klick danach darf das Menü nicht gleich wieder schließen */
 let tourLang=0, tourEsc=0, tourTipp=0;
 function tourWisch(){ const l=document.getElementById("tourLayer"); if(!l||l.dataset.w) return; l.dataset.w="1"; let st=null;
@@ -198,11 +233,12 @@ function tourWisch(){ const l=document.getElementById("tourLayer"); if(!l||l.dat
     const k=e.target.closest&&e.target.closest(".tb-k"); if(k&&!e.target.closest("button")&&st){ const j=Date.now(); if(j-tourTipp<380){ tourTipp=0; st=null; tourLang=j; tourMenu(k); return; } tourTipp=j; }
     if(!st||!TOUR||TOUR.pause) return; const dx=e.clientX-st.x, dy=e.clientY-st.y; st=null; if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5) tourSchritt(dx<0?1:-1); }); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-tour]"); if(b){ e.stopImmediatePropagation(); e.preventDefault(); const a=b.dataset.tour;
-    if(a==="weiter"){ tourMenuZu(); tourSchritt(1); } else if(a==="zurueck"){ tourMenuZu(); tourSchritt(-1); } else if(a==="ende") tourEnde(); else if(a==="app"){ tourMenuZu(); tourApp(b.dataset.v); }
+    if(a==="weiter"){ tourMenuZu(); tourSchritt(1); } else if(a==="zurueck"){ tourMenuZu(); tourSchritt(-1); } else if(a==="ende") tourEnde(); else if(a==="app"){ tourMenuZu(); tourApp(b.dataset.v); } else if(a==="kapitel") tourKapitel(b.dataset.v); else if(a==="kapwahl"){ if(TOUR&&!TOUR.pause) tourPause(true); tourWahl(); }
     else if(a==="pause") tourPause(true); else if(a==="weiterspielen") tourPause(false);
     else if(a==="geh"&&TOUR){ tourMenuZu(); TOUR.i=+b.dataset.v; tourMerk(); if(TOUR.pause) tourPause(false); else { tourFab(); tourZeig(); } }
     else if(a==="nurdemo"){ const an=!(typeof nurDemo==="function"&&nurDemo()); if(typeof nurDemoSetzen==="function") nurDemoSetzen(an); const s=b.querySelector(".schalter"); if(s) s.classList.toggle("an",an); if(TOUR&&!TOUR.pause) setTimeout(tourZeig,200); }
-    else if(a==="start"){ if(typeof closeOverlays==="function") closeOverlays(); const app=b.dataset.v||TOUR_APP; if(app===TOUR_APP) tourStart(app,0,true); else tourApp(app); } return; }
+    else if(a==="start"){ if(typeof closeOverlays==="function") closeOverlays(); const app=b.dataset.v||TOUR_APP; if(app===TOUR_APP) tourStart(app,0,true); else tourApp(app); }
+    else if(a==="tafel"){ location.href="../vorfuehren/"; } return; }
   const fab=e.target.closest&&e.target.closest("#tourFab"); if(fab){ e.stopImmediatePropagation(); e.preventDefault(); if(!fab.dataset.gezogen) tourPause(false); return; }
   if(Date.now()-tourLang<900){ e.stopImmediatePropagation(); e.preventDefault(); return; }
   if(document.getElementById("tourMenu")&&!(e.target.closest&&e.target.closest("#tourMenu"))) tourMenuZu();
@@ -219,16 +255,22 @@ document.addEventListener("keydown",e=>{ if(!TOUR) return; const k=e.key, tippt=
 addEventListener("resize",()=>{ if(TOUR){ if(!tourMoeglich()){ tourEnde(); return; } tourMenuZu(); if(!TOUR.pause) tourZeig(); } });
 /* Nach dem Laden: Sprung aus einer anderen App (?tour=) oder Neuladen mitten in der Präsentation ⇒ weiter.
    Sonst: Beispieldaten noch an, aber nirgends läuft eine Präsentation (Tab geschlossen o. Ä.) ⇒ aufräumen. */
-addEventListener("load",()=>{ let q=null, gem=null; try{ q=new URLSearchParams(location.search).get("tour"); gem=JSON.parse(sessionStorage.getItem(TOUR_SK)||"null"); }catch(e){}
-  if(q&&TOURS[q]){ history.replaceState(null,"",location.pathname); setTimeout(()=>tourStart(q,gem&&gem.app===q?gem.i:0),1800); return; }
-  if(gem&&gem.app===TOUR_APP&&TOURS[gem.app]){ setTimeout(()=>tourStart(gem.app,gem.i),1800); return; }
+addEventListener("load",()=>{ if(window.name==="vf-geraet"||/[?&]vf=geraet\b/.test(location.search)) return; /* Handy/iPad-Rahmen der Tafel-Ansicht: nie selbst präsentieren, nie aufräumen */
+  let q=null, gem=null; try{ q=new URLSearchParams(location.search).get("tour"); gem=JSON.parse(sessionStorage.getItem(TOUR_SK)||"null"); }catch(e){}
+  if(q&&TOURS[q]){ history.replaceState(null,"",location.pathname); setTimeout(()=>tourStart(q,gem&&gem.app===q?gem.i:0,false,gem&&gem.app===q?gem.kap:null),1800); return; }
+  if(gem&&gem.app===TOUR_APP&&TOURS[gem.app]){ setTimeout(()=>tourStart(gem.app,gem.i,false,gem.kap),1800); return; }
   /* nur aufräumen, wenn die Präsentation die Beispieldaten selbst eingeschaltet hat – von Hand eingeschaltete bleiben */
   setTimeout(()=>{ try{ if(TOUR||typeof demoAn!=="function"||!demoAn()||localStorage.getItem(TOUR_DEMO)!=="1") return; const p=+localStorage.getItem(TOUR_PULS)||0; if(Date.now()-p>15000){ localStorage.removeItem(TOUR_DEMO); localStorage.setItem("irrgang_nur_demo","0"); demoUmschalten(false); } }catch(e){} },5000); });
-/* Zeile im Entwickler-Bereich + Auswahlfenster */
-function tourZeile(){ if(!tourMoeglich()) return ""; return `<div class="li" role="button" tabindex="0" data-act="tourWahl"><span class="av">${icon("bulb")}</span><span class="lt"><span class="h">Präsentationsmodus</span><span class="s">Geführte Vorstellung der Apps mit Beispielkunden – für iPad und PC, auch auf der großen Tafel</span></span>${icon("chev")}</div>`; }
-function tourWahl(){ const n=a=>TOURS[a].length;
-  dialog("Präsentation starten",`<div class="list">${TOUR_FOLGE.map(a=>`<button class="li" data-tour="start" data-v="${a}"><span class="av">${icon("bulb")}</span><span class="lt"><span class="h">${esc(TOUR_NAME[a])}${a==="uebersicht"?" – von vorne":""}</span><span class="s">${n(a)} Schritte${a===TOUR_APP?" · diese App":" · öffnet die App"}</span></span>${icon("chev")}</button>`).join("")}</div>
-    <p class="sup" style="margin:14px 4px 0">Gezeigt werden Beispielkunden (Familie Kessler, Kunststoffwerk Nordhang u. a.) – echte Kunden und Aufträge sind währenddessen ausgeblendet, nichts davon wird hochgeladen. Beim Beenden verschwinden die Beispieldaten wieder.</p>
-    <p class="sup" style="margin:8px 4px 0">Auf der Tafel ist nur die App mit der Erklärkarte zu sehen – keine Steuerknöpfe. Weiter und zurück: Knöpfe auf der Karte, auf der Karte wischen oder Bluetooth-Klicker (Bild ab/auf). Pause zum freien Zeigen: Pause-Symbol auf der Karte oder Klicker-Taste „Bildschirm schwarz“. Zurück aus der Pause: kleiner runder Knopf unten links oder Klicker. Menü mit Schrittliste, App-Wechsel und Beenden: zweimal auf den Kopf der Karte tippen oder lange drücken (in der Pause lange auf den runden Knopf). Beenden mit Tastatur: Umschalt+Esc oder zweimal Esc.</p>`,
-    `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Schließen</button>`); }
+/* Vorführmodus (Labor › Ansicht und Vorführen): ein Eintrag für Präsentation in Kapiteln, Tafel-Ansicht mit Handy und iPad und die Beispieldaten */
+function tourZeile(){ const an=typeof demoAn==="function"&&demoAn();
+  return `<div class="li" role="button" tabindex="0" data-act="tourWahl"><span class="av">${icon("bulb")}</span><span class="lt"><span class="h">Vorführmodus</span><span class="s">${tourMoeglich()?"Präsentation in Kapiteln, Tafel-Ansicht mit Handy und iPad, Beispielkunden":"Beispielkunden Kessler und Nordhang – die Präsentation gibt es auf iPad und PC"}</span></span><span class="st">${typeof pill==="function"?pill(an?"ok":"wip",an?"Beispieldaten an":"aus"):""}</span>${icon("chev")}</div>`; }
+function tourWahl(){ const pc=tourMoeglich(), n=k=>kapSchritte((kapVon(k)||{}).app,k).length;
+  const kap=pc?TOUR_FOLGE.map(a=>{ const K=KAPITEL.filter(x=>x.app===a); return K.length?`<div class="sec-lbl">${esc(TOUR_NAME[a])}</div><div class="list">${K.map(x=>`<button class="li" data-tour="kapitel" data-v="${x.k}"><span class="av vf-nr">${KAPITEL.indexOf(x)+1}</span><span class="lt"><span class="h">${esc(x.t)}</span><span class="s">${esc(x.s)} · ${n(x.k)} Schritte</span></span>${icon("chev")}</button>`).join("")}</div>`:""; }).join(""):"";
+  dialog("Vorführmodus",`${pc?`<div class="list"><button class="li" data-tour="start" data-v="uebersicht"><span class="av">${icon("bulb")}</span><span class="lt"><span class="h">Alles von vorne</span><span class="s">Alle ${KAPITEL.length} Kapitel der Reihe nach</span></span>${icon("chev")}</button>
+      <button class="li" data-tour="tafel"><span class="av">${icon("bulb")}</span><span class="lt"><span class="h">Tafel-Ansicht</span><span class="s">Für den Touch-Fernseher: App groß, daneben Handy und iPad – laufen mit der Präsentation mit</span></span>${icon("chev")}</button></div>${kap}`
+      :`<p class="sup" style="margin:0 4px 12px">Die Präsentation und die Tafel-Ansicht gibt es auf iPad und PC.</p>`}
+    <div class="sec-lbl">Beispieldaten</div><div class="list">${typeof demoZeile==="function"?demoZeile():""}</div>
+    <p class="sup" style="margin:14px 4px 0">Zwei erfundene Kunden: Familie Kessler (Einfamilienhaus mit KG, EG, OG, DG, PV, Wärmepumpe, Wallbox, KNX) und Kunststoffwerk Nordhang (Verwaltung, Spritzgusshallen, NSHV, Maschinen, Ladepark). Nur auf diesem Gerät, nichts davon wird hochgeladen; während der Präsentation sind echte Kunden ausgeblendet.</p>
+    <p class="sup" style="margin:8px 4px 0">Steuern: Knöpfe auf der Karte, auf der Karte wischen oder Bluetooth-Klicker (Bild ab/auf). „Kapitel“ auf der Karte öffnet diese Auswahl. Pause zum freien Zeigen: Pause-Symbol oder Klicker-Taste „Bildschirm schwarz“. Beenden: Esc zweimal.</p>`,
+    `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Schließen</button>`,{breit:true}); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="tourWahl"]'); if(!b) return; e.stopImmediatePropagation(); e.preventDefault(); tourWahl(); },true);

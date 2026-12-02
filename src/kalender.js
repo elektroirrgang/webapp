@@ -54,13 +54,13 @@ function kalDemo(){ if(KAL.demo.length) return KAL.demo; const mo=kalMo(new Date
   const mk=(id,t,[von,bis],o={})=>Object.assign({id,q:"outlook",t,von,bis,ganz:false,ort:"",notiz:"",privat:false,frei:false,eigen:true,link:"",org:"",mit:[],demo:true},o);
   const ganz=(tag,n)=>[kalPlus(mo,tag),kalPlus(mo,tag+n)];
   KAL.demo=[mk("demo-t1","Baubesprechung Kunststoffwerk Nordhang",z(1,9,0,90),{ort:"Werk Rommelsdorf, Am Werk 1, 51545 Waldbröl",mit:[{name:"M. Seipp",mail:""}]}),
-    mk("demo-t2","Angebot Schreinerei Kraus durchgehen",z(1,14,0,60)),
+    mk("demo-t2","Angebot LED-Halle 2 Nordhang durchgehen",z(1,14,0,60)),
     mk("demo-t3","Steuerberater",z(2,10,30,60),{privat:true}),
-    mk("demo-t4","Übergabe Neubau Hoffmann",z(3,13,0,60),{ort:"Lindenweg 7, 51545 Waldbröl",mit:[{name:"A. Brandl",mail:""}]}),
+    mk("demo-t4","Abstimmung Dachgeschoss Kessler",z(3,16,0,60),{ort:"Am Sonnenhang 1, 51545 Waldbröl",mit:[{name:"A. Brandl",mail:""}]}),
     mk("demo-t5","Innungsversammlung",z(3,18,0,120),{ort:"Gummersbach"}),
     mk("demo-t6","Urlaub A. Brandl",ganz(4,1),{ganz:true,frei:true}),
     mk("demo-t7","Lieferung Hager-Verteiler",z(0,7,30,30),{ort:"Lager"}),
-    mk("demo-t8","Kundentermin Jonas Kessler – Wallbox-Erweiterung",z(7,8,0,90),{ort:"Am Sonnenhang 1, 51545 Waldbröl"})];
+    mk("demo-t8","Zweite Wallbox Kessler setzen",z(7,7,30,270),{ort:"Am Sonnenhang 1, 51545 Waldbröl"})];
   return KAL.demo; }
 /* Auftragstermine aus den Vorgängen (Schritt „Termin“) */
 /* Wer bin ich in den Auftragsterminen? Dort stehen Namen („M. Pevec, A. Brandl“) */

@@ -568,7 +568,7 @@ function mlAnfSync(m){ if(!DB.anforderungen||(typeof fnAn==="function"&&!fnAn("m
 /* Quelle: das gemeinsame Gebäudemodell (Seite „Anlagen“ / E-Check), sonst die früheren Textfelder am Kunden/Standort */
 function mlOrte(k){ if(!k) return []; const O=[], gid=o=>"g-"+String(o).replace(/[^A-Za-z0-9_-]/g,"_"), rang=n=>typeof anRang==="function"?anRang(n):0;
   const von=(ortId,r)=>{ const g=DB.gebaeude&&DB.gebaeude.get(gid(ortId)); if(g&&!g.deleted&&((g.bauteile||[]).length||(g.etagen||[]).length>1||((g.etagen||[])[0]&&g.etagen[0].id!=="eg")))
-      return {b:(g.bauteile||[]).map(x=>x.name),e:[...(g.etagen||[])].sort((a,c)=>rang(a.name)-rang(c.name)).map(x=>x.name)};
+      return {b:(g.bauteile||[]).map(x=>x.name),e:[...new Set([...(g.etagen||[])].sort((a,c)=>rang(a.name)-rang(c.name)).map(x=>x.name))]};   /* mehrere Bauteile mit „EG“ ⇒ nur einmal */
     const b=typeof kdListe==="function"?kdListe(r.bauteile):[], e=typeof kdListe==="function"?kdListe(r.ebenen):[]; return b.length||e.length?{b,e}:null; };
   const h=von("k:"+k.id,k); if(h) O.push({id:"",name:"Hauptadresse",...h});
   (typeof standorteVon==="function"?standorteVon(k.id):[]).forEach(x=>{ const s=von(x.id,x); if(s) O.push({id:x.id,name:x.name||"Standort",...s}); }); return O; }
