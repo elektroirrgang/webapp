@@ -13,7 +13,8 @@ const VPG=(()=>{
   const L=(x1,y1,x2,y2,w=.35,c=K,e="")=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${e}/>`;
   const R=(x,y,w,h,o={})=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${o.f||"none"}" stroke="${o.s===undefined?K:o.s}" stroke-width="${o.w||.35}" ${o.rx?`rx="${o.rx}"`:""} ${o.e||""}/>`;
   const C=(x,y,r,o={})=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${o.f||"#fff"}" stroke="${o.s||K}" stroke-width="${o.w||.3}"/>`;
-  const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r=".62" fill="${K}"/>`;
+  /* Anschlusspunkte (Max 02.12.2026): schwarz und immer über den Linien – rahmen() sammelt sie und zeichnet sie zuletzt */
+  const dot=(x,y)=>`<circle class="vp-pkt" cx="${x}" cy="${y}" r=".68" fill="${K}"/>`;
   const E=(x,y,rx,ry,w=.25)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="none" stroke="${K}" stroke-width="${w}"/>`;
   const DASH='stroke-dasharray="1.1 .8"';
   const RX=380/11, RY=267/7;
@@ -26,7 +27,7 @@ const VPG=(()=>{
     s+=L(25,15,405,15)+L(25,282,405,282)+L(25,10,25,287)+L(405,10,405,287);
     for(let i=0;i<11;i++){ const x=25+i*RX; if(i) s+=L(x,10,x,15,.25)+L(x,282,x,287,.25); s+=T(x+RX/2,13.6,i+1,{s:2.4,a:"middle",f:GR})+T(x+RX/2,286.2,i+1,{s:2.4,a:"middle",f:GR}); }
     for(let i=0;i<7;i++){ const y=15+i*RY; if(i) s+=L(20,y,25,y,.25)+L(405,y,410,y,.25); s+=T(22.5,y+RY/2+.8,"ABCDEFG"[i],{s:2.4,a:"middle",f:GR})+T(407.5,y+RY/2+.8,"ABCDEFG"[i],{s:2.4,a:"middle",f:GR}); }
-    s+=inhalt;
+    { const P=[]; inhalt=String(inhalt).replace(/<circle class="vp-pkt"[^>]*\/>/g,m=>{ P.push(m); return ""; }); s+=inhalt+P.join(""); }
     const y=252, rh=6; s+=R(25,y,380,30,{f:"#fff",w:.5});
     for(let i=1;i<5;i++) s+=L(25,y+i*rh,190,y+i*rh,.2);
     s+=L(85,y,85,282,.2)+L(115,y,115,282,.2)+L(140,y,140,282)+L(158,y,158,y+4*rh,.2)+L(190,y,190,282)+L(300,y,300,282)+L(355,y,355,282);
@@ -117,11 +118,16 @@ const VPG=(()=>{
     /* Bezeichnung (Bug 02.12.2026: „Küche rechts“ ragte ins Betriebsmittel-Feld): Platz von unten bis zur Feldkante sind 15,5 mm.
        Breite wird je Zeichen geschätzt (fett 0,6 × Schriftgröße); zu lang → an einem Leerzeichen auf zwei Zeilen, dann kleiner, zuletzt gekürzt */
     const H=15.5, br=(t,g,f)=>[...String(t)].reduce((w,ch)=>w+(/[iIl.,:;|!' ]/.test(ch)?.3:/[mwMWÄÖÜ]/.test(ch)?.85:.58)*(f?1.04:1),0)*g;
-    let a=String(v.t1||""), c=String(v.t2||"");
-    if(!c&&br(a,2.8,1)>H){ let best=-1; for(let i=a.indexOf(" ");i>0;i=a.indexOf(" ",i+1)) if(br(a.slice(0,i),2.8,1)<=H) best=i; if(best<0) best=a.indexOf(" "); if(best>0){ c=a.slice(best+1); a=a.slice(0,best); } }
-    let gr=2.8; while(gr>1.9&&(br(a,gr,1)>H||br(c,gr,0)>H)) gr=+(gr-.1).toFixed(1);
+    /* 02.12.2026 (Max: „Steckdosen al…“ winzig): Was und Wo dürfen je auf mehrere Zeilen umbrechen – nebeneinander ist Platz.
+       Erst bei mehr als vier Zeilen wird die Schrift kleiner, gekürzt wird nur noch im Notfall. Steht Wo gleich Was, entfällt Wo. */
+    let a=String(v.t1||"").trim(), c=String(v.t2||"").trim(); if(c&&c.toLowerCase()===a.toLowerCase()) c="";
+    const umbr=(t,g,f)=>{ if(!t) return []; const W=t.split(/\s+/), Z=[]; let z=""; W.forEach(w=>{ const n=z?z+" "+w:w; if(z&&br(n,g,f)>H){ Z.push(z); z=w; } else z=n; }); if(z) Z.push(z); return Z; };
+    const MAXZ=4; let gr=2.8, A=[], Cz=[];
+    for(;;){ A=umbr(a,gr,1); Cz=umbr(c,gr,0); if((A.length+Cz.length<=MAXZ&&[...A.map(t=>br(t,gr,1)),...Cz.map(t=>br(t,gr,0))].every(w=>w<=H))||gr<=1.9) break; gr=+(gr-.1).toFixed(1); }
     const fit=(t,f)=>{ t=String(t); if(br(t,gr,f)<=H) return t; while(t.length>1&&br(t+"…",gr,f)>H) t=t.slice(0,-1); return t.trimEnd()+"…"; };
-    return s+T(xm-.9,249,fit(a,1),{s:gr,r:-90,w:600})+T(xm+3.1,249,fit(c,0),{s:gr,r:-90}); }
+    if(A.length+Cz.length>MAXZ){ const na=Math.max(1,Math.min(A.length,MAXZ-Math.min(Cz.length,1))); if(A.length>na){ A=A.slice(0,na); A[na-1]=A[na-1]+"…"; } Cz=Cz.slice(0,MAXZ-A.length); }
+    const Z=[...A.map(t=>[t,1]),...Cz.map(t=>[t,0])], sp=+(gr*1.3).toFixed(2), x0=xm+1.1-(Z.length-1)*sp/2;
+    return s+Z.map(([t,f],i)=>T(+(x0+i*sp).toFixed(2),249,fit(t,f),{s:gr,r:-90,w:f?600:400})).join(""); }
   function pfeilR(x,y,ref,t){ return `<path d="M${x} ${y-1} L${x+2.4} ${y} L${x} ${y+1} Z" fill="${K}"/>`+T(x+3.2,y+.8,ref,{s:1.9,f:GR})+T(x-.6,y-.6,t,{s:1.8,a:"end",f:GR}); }
   function pfeilL(x,y,ref,t){ return `<path d="M${x} ${y-1} L${x-2.4} ${y} L${x} ${y+1} Z" fill="${K}"/>`+T(x-3.2,y+.8,ref,{s:1.9,f:GR,a:"end"})+T(x+.6,y-.6,t,{s:1.8,f:GR}); }
   function schienen(x1,x2,o){ let s=""; const bis=p=>o.ende&&o.ende[p]!=null?Math.max(x1+6,o.ende[p]):x2; ["L1","L2","L3","N"].forEach(p=>{ s+=LP(x1,YB[p],bis(p),YB[p],p); if(o.links) s+=pfeilL(x1,YB[p],o.links,p); else s+=T(x1-1,YB[p]+.9,p,{s:2.3,a:"end",f:GR}); if(o.rechts) s+=pfeilR(x2,YB[p],o.rechts,p); });
@@ -253,9 +259,10 @@ const VPG=(()=>{
     return E; }
   /* Einspeisung (02.12.2026): Leitung kommt unten links an, geht über den Hauptschalter hoch auf -CU1 – so sieht man, woher der Strom kommt (wie Merten) */
   function einspeisung(M){ const E=M.esp||{}, Q=(M.geraete||[]).find(g=>/^-?Q/i.test(g.kz)||/hauptschalter|lasttrenn/i.test(g.bez||"")), P=["L1","L2","L3","N"], X={L1:54,L2:57,L3:60,N:63,PE:67}; let s="";
-    P.forEach(p=>{ const x=X[p]; s+=dot(x,YB[p]); if(Q&&p!=="N") s+=LP(x,YB[p],x,120,p)+kontakt(x,120,"",16,PC[p]||K)+LP(x,136,x,YKL-.8,p); else s+=LP(x,YB[p],x,YKL-.8,p); });
+    P.forEach((p,i)=>{ const x=X[p]; s+=dot(x,YB[p]); if(Q&&p!=="N") s+=LP(x,YB[p],x,120,p)+kontakt(x,120,"",16,PC[p]||K)+LP(x,136,x,YKL-.8,p)+pin(x,119.4,String(1+2*i))+pin(x,138.4,String(2+2*i)); else s+=LP(x,YB[p],x,YKL-.8,p); });
     s+=LP(X.PE,YPE,X.PE,YKL-.8,"PE")+dot(X.PE,YPE);
-    if(Q) s+=L(X.L1-1.8,128.3,X.L3+1.8,128.3,.25,K,DASH)+geraetText(X.L1-2,121,[Q.kz,Q.schutz||""]);
+    /* Max 02.12.2026: „63 A“ stand auf dem Schaltglied – Text jetzt links neben dem Handantrieb, wie hagerCAD */
+    if(Q) s+=L(X.L1-4.4,128.3,X.L3+1.8,128.3,.25,K,DASH)+L(X.L1-4.4,126.6,X.L1-4.4,130,.35)+geraetText(X.L1-6,122.4,[Q.kz,Q.code||"",Q.schutz||""]);
     ["L1","L2","L3","N","PE"].forEach(p=>{ const x=X[p]; s+=`<path d="M${x} ${YKL-.8} L${x-1} ${YKL+1.6} L${x+1} ${YKL+1.6} Z" fill="#fff" stroke="${p==="N"?PC.N:p==="PE"?(F?"#2E9E3E":K):PC[p]||K}" stroke-width=".3"/>`+T(x+.7,YKL+5.4,p,{s:1.8,r:-90,f:GR}); });
     const kb=vpKabel(E.leitung||"");
     s+=tabWert(60.5,{w:"",typ:kb?kb.typ:"",qs:kb?`${kb.n}×${kb.qs}`:"",len:E.m?`${String(E.m).replace(".",",")} m`:"",nr:"",t1:"Einspeisung",t2:E.q==="vt"?(E.vonName||""):((VP_ESPQ.find(x=>x[0]===E.q)||[])[1]||"")});
@@ -467,7 +474,7 @@ const VPG=(()=>{
     s+=T(40,48.5,"Inh. Joachim Irrgang",{s:3,f:GR})+T(390,36,"Elektrodokumentation",{s:8,w:700,a:"end",f:NAVY})+T(390,46,"Verteilerplan",{s:4.2,a:"end",f:GR});
     s+=R(25,54,380,1.4,{f:SIG,s:"none"});
     const fl=(y,h,label,gross,klein,gs)=>{ const g=String(gross||"–"), max=gs>=14?30:38, t=g.length>max?g.slice(0,max-1)+"…":g;
-      return R(40,y,350,h,{f:SUNK,s:"none",rx:4})+R(40,y+6,1.6,h-12,{f:SIG,s:"none"})+T(50,y+9,label,{s:3.2,w:700,f:GR})+T(215,y+h/2+gs*.36,t,{s:gs,w:700,a:"middle",f:NAVY})+(klein?T(215,y+h-6,klein,{s:4.2,a:"middle",f:K}):""); };
+      return R(40,y,350,h,{f:SUNK,s:"none",rx:4})+T(50,y+9,label,{s:3.2,w:700,f:GR})+T(215,y+h/2+gs*.36,t,{s:gs,w:700,a:"middle",f:NAVY})+(klein?T(215,y+h-6,klein,{s:4.2,a:"middle",f:K}):""); };
     s+=fl(66,46,"AUFTRAGGEBER",D.kunde||"Kunde",D.adr||"",String(D.kunde||"").length>26?10:12);
     const kz=[D.anl&&D.anl!=="="?D.anl:"",D.ort].filter(Boolean).join(" ");
     s+=fl(120,46,"VERTEILER",D.titel||"Verteiler",[kz,D.einsp&&D.einsp!=="–"?`Einspeisung: ${D.einsp}`:""].filter(Boolean).join(" · "),String(D.titel||"").length>18?12:16);
@@ -620,7 +627,7 @@ function vpModell(gid,vId){ const L=vtL(gid,vId), g=vtGeb(gid), v=g&&g.verteiler
   const ESP=typeof vpEspFinde==="function"?vpEspFinde(g,vId):null;
   const netz=String((ESP&&ESP.netz)||L.netz||"").match(/TN-C-S|TN-S|TN-C|TT|IT/i);
   const logo=(document.querySelector(".logo.l-hell")||{}).src||"";
-  const D={kunde:L.kunde||o.titel||"",adr:L.anschrift||"",titel:v.name||"Verteiler",dok:P.nr||"",datum:ecDatum(L.stand||ecHeute()),ers:L.ersteller||"",best:P.best||"",angebot:P.angebot||"",
+  const D={kunde:L.kunde||o.titel||"",adr:L.anschrift||"",titel:v.name||"Verteiler",dok:P.nr||"",datum:ecDatum(L.stand||ecHeute()),ers:vpNameKurz(L.ersteller||""),best:vpNameKurz(P.best||""),angebot:P.angebot||"",
     netz:netz?netz[0].toUpperCase():"TN-S",einsp:P.einsp||(ESP?vpEspText(ESP):""),ik3:ESP&&ESP.ik3||"",ik1:ESP&&ESP.ik1||"",art:P.art||"",index:P.index||"0",anl:P.anl||"=",ort:P.ort||`+${v.name||"UV"}`,logo,firma:"Elektro Irrgang · Inh. Joachim Irrgang · Hahner Weg 2 · 51545 Waldbröl"};
   return {L,g,v,D,gruppen:G.filter(x=>x.kreise.length),kreise:G.flatMap(x=>x.kreise),geraete,strg:STRG,aktoren:AKT,frei:(v.blaetter||[]).map(f=>({...f})),esp:ESP,strang:typeof vpStrang==="function"?vpStrang(g,vId):null}; }
 
@@ -638,6 +645,9 @@ function vpMini(e){ const n=Math.min(24,e.n||0), w=200, x0=18, d=n?(w-2*x0)/Math
   return `<svg viewBox="0 0 200 140" aria-hidden="true">${s}<rect x="6" y="112" width="188" height="22" fill="#F6F8FA"/><text x="100" y="127" text-anchor="middle" font-size="11" fill="#5D6B7B">Hauptstromlaufplan</text></svg>`; }
 
 /* ---- Arbeitsfläche ---- */
+/* Max 02.12.2026: im Plan nur „M. Pevec“ statt vollem Namen – für alle */
+function vpNameKurz(n){ n=String(n||"").trim(); if(!n) return ""; if(n.includes("@")) n=n.split("@")[0].replace(/[._]+/g," "); const W=n.split(/\s+/).filter(Boolean);
+  if(W.length<2) return n; if(/^[A-ZÄÖÜ]\.$/.test(W[0])) return n; return W[0].charAt(0).toUpperCase()+". "+W[W.length-1].replace(/^./,c=>c.toUpperCase()); }
 const VP={tab:"Start",sel:null,selP:null,selS:null,farbe:false,werk:"hand",z:1,S:null,M:null,cam:null,panel:typeof matchMedia==="function"?matchMedia("(min-width:1100px)").matches:true};
 IC.vpPanel="M3 4h18a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v12h10V6H4zm12 0v12h4V6h-4z";
 const vpNotizId=key=>`vp:${nav.id}:${key}`;
