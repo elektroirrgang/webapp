@@ -143,3 +143,4 @@
 .pd-fund .sec-lbl{margin-top:0}
 
 .pd-aehnlich{position:absolute;left:12px;bottom:12px;padding:4px 10px;border-radius:999px;background:var(--sc-high);color:var(--on-sv);font-size:12px;line-height:1.3}
+.pd-seite.ohne-ans .ans-seg,.pd-seite.ohne-ans .such-ans{display:none!important}
