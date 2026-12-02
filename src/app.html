@@ -350,6 +350,7 @@ details.optrows .mrow:first-of-type{border-top:0}
 .bed-jetzt{display:inline-flex;align-items:center;gap:8px}
 .row2.gt-r{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .gt-folge{margin:4px 4px 0}
+.gt-sk{margin:0 0 4px}
 .gt-akt{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .gt-akt .btn-tonal{display:inline-flex;flex-direction:row;align-items:center;gap:8px;min-height:40px;padding:0 16px 0 12px}
 .gt-akt .btn-tonal svg{width:18px;height:18px;flex:none}
@@ -1197,6 +1198,7 @@ function dbDelHard(kind,id){ DB[kind].delete(id); const db=dbOf(kind); if(db) tr
 function metaSave(){ if(dataDB) try{ dataDB.transaction("meta","readwrite").objectStore("meta").put(META,"meta"); }catch(e){} }
 function storageWarn(){ if(!warned){ warned=true; toast("Speichern auf dem Gerät fehlgeschlagen – bitte „Alle sichern“"); } }
 async function dataLoad(){
+  gtVtLaden();
   try{ dataDB=await dataOpen(); aDB=await openStores("irrgang_apps",["einstellungen",...APP_KINDS],true);
     for(const k of KINDS){ (await idbReq(dbOf(k).transaction(k).objectStore(k).getAll())).forEach(r=>DB[k].set(r.id,r)); }
     const m=await idbReq(dataDB.transaction("meta").objectStore("meta").get("meta")); if(m) META=Object.assign(META,m);
@@ -2273,7 +2275,7 @@ function saeuleView(){
       </div></section>
       ${(()=>{ const sr=sichtState(s); return `<section class="card"><div class="gh sicht-k"><div><h3>Sichtprüfung</h3><p>Vor dem Messen, Ladestation und Anschlussraum ansehen</p></div><span class="pill ${sr}" data-sicht="${si}">${RES_SHORT[sr]}</span></div><div class="mgrid">${SICHT.map(r=>{ const val=(s.sicht||{})[r.k]||"", path=`s.${si}.sicht.${r.k}`; return `<div class="mrow"><div class="txt"><div class="l">${esc(r.l)}</div>${r.d?`<div class="s">${esc(r.d)}</div>`:""}</div><div class="ctl wide">${seg("chk",val,[["ok","i.O."],["nok","n.i.O."]],"ev").replace(/data-act="chk"/g,`data-act="chk" data-path="${path}"`)}</div></div>`; }).join("")}</div><div class="sicht-alle"><button type="button" class="btn-text" data-act="sichtAlle" data-si="${si}">Alle i.O. setzen</button></div></section>`; })()}
       <section class="card"><h3>Schutzeinrichtungen im Verteiler</h3><div class="fg">
-        ${tf(b+"bmk","Beschriftung im Verteiler",s.bmk,{full:true,ph:"z. B. EVSE Säule / -F12"})}
+        ${tf(b+"verteiler","Aus welchem Verteiler",s.verteiler,{list:"dl-vt",ph:"z. B. HV Keller"})}${tf(b+"bmk","Absicherung im Verteiler",s.bmk,{ph:"z. B. -F12"})}${datalist("dl-vt",vtVorschlaege(cur.standortId))}
         <div class="full"><div class="lbl">Bauform</div>${seg("bauf",s.rcbo?"rcbo":"getrennt",[["getrennt","LS + RCD"],["rcbo","FI/LS (RCBO)"]])}</div>
         <div class="full"><div class="lbl">${s.rcbo?`FI/LS-Schalter (RCBO) · ${polRCBO(s)} · Charakteristik`:`Leitungsschutzschalter · ${polLS(s)}`}</div>${seg("abs",s.absTyp,s.rcbo?[["LS B","B"],["LS C","C"]]:[["LS B","B"],["LS C","C"],["manuell","Sicherung"]])}</div>
         ${s.absTyp==="manuell"?tf(b+"zsMan","Zs zulässig (aus Tabelle)",s.zsMan,{im:"decimal",sfx:"Ω",full:true})
@@ -2669,7 +2671,7 @@ let nachName=null;
 function nameFehlt(weiter){ if(SYNC_ON||META.profil.name) return false; nachName=weiter;
   dialog("Wer prüft?",`<div class="list wahl">${team().map(m=>`<div class="li" role="button" tabindex="0" data-act="ichBin" data-mail="${esc(m.mail)}"><span class="av">${icon("person")}</span><span class="lt"><span class="h">${esc(m.name)}</span><span class="s">${esc(m.mail)}</span></span></div>`).join("")}</div>
     <div class="fg1" style="margin-top:12px">${tf("name","Oder Name eingeben",``,{form:true})}</div><p class="sup" style="margin:12px 0 0">Einmalig pro Gerät. Ändern und weitere Mitarbeiter: Mehr → Mitarbeiter und Mail.</p>`,`<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="saveName">Weiter</button>`); return true; }
-const ST_TECHNIK=["rcbo","rcdIntern","absTyp","absIn","absInAnders","zsMan","lsIcn","lsTyp","rcd","rcdTyp","rdc","idn","rcdIn","rcdHT","inenn","inennAnders","leitung"];
+const ST_TECHNIK=["verteiler","rcbo","rcdIntern","absTyp","absIn","absInAnders","zsMan","lsIcn","lsTyp","rcd","rcdTyp","rdc","idn","rcdIn","rcdHT","inenn","inennAnders","leitung"];
 const ST_GERAET=["bauart","katId","typ","fw","freigabe","lps","phasen"];
 let stDlg=null;
 /* Max 12.11.2026: Werte der ersten Station gehen automatisch auf die anderen Stationen derselben Gruppe (zusammen angelegt) über,
@@ -2753,17 +2755,20 @@ function stAnlegen(){
    Die nächste Prüfung übernimmt die Werte, eine offene Prüfung am Ort wird mit nachgezogen. */
 let gtD=null;
 const GT_IN=["16","20","25","32","40","50","63"], GT_FELD=[...ST_TECHNIK,"typ","katId","phasen","lps","lpark","bmk","name","sn","ort"];
-function gtTechnik(s){ const ri=rcdInfo(s), inA=!s.absIn?"":GT_IN.includes(String(s.absIn))&&!s.absInAnders?String(s.absIn):"x", ie=String(s.inenn||"");
-  return `<div class="row2 gt-r">${sf("gtBf","Bauform",s.rcbo?"rcbo":"getrennt",[["getrennt","LS + RCD"],["rcbo","FI/LS (RCBO)"]],{form:true})}${sf("gtAbs","Charakteristik",s.absTyp||"LS B",[["LS B","B"],["LS C","C"],["manuell","Sicherung (Zs lt. Tabelle)"]],{form:true})}</div>
+function gtTechnik(s){ const ri=rcdInfo(s), inA=!s.absIn?"":GT_IN.includes(String(s.absIn))&&!s.absInAnders?String(s.absIn):"x", ie=String(s.inenn||""), sid=gtD&&gtD.sid, viele=gtD&&gtD.gids.length>1;
+  return `<div class="row2 gt-r">${tf("gtVt","Aus welchem Verteiler",s.verteiler||"",{form:true,list:"dl-gtvt",ph:"z. B. HV Keller / UV Tiefgarage"})}${tf("gtBmk",viele?"Beschriftung der ersten Station":"Absicherung im Verteiler",s.bmk||"",{form:true,ph:"z. B. -F12"})}</div>${datalist("dl-gtvt",vtVorschlaege(sid))}
+    <div id="gtSkWahl">${gtSkWahl(sid,s.verteiler,s.bmk)}</div>
+    <div class="row2 gt-r">${sf("gtBf","Bauform",s.rcbo?"rcbo":"getrennt",[["getrennt","LS + RCD"],["rcbo","FI/LS (RCBO)"]],{form:true})}${sf("gtAbs","Charakteristik",s.absTyp||"LS B",[["LS B","B"],["LS C","C"],["manuell","Sicherung (Zs lt. Tabelle)"]],{form:true})}</div>
     <div class="row2 gt-r">${sf("gtIn","Nennstrom",inA,[["","–"],...GT_IN.map(v=>[v,v+" A"]),["x","anderer"]],{form:true})}<div id="gtInXz"${inA==="x"?"":" hidden"}>${tf("gtInX","Anderer Nennstrom",inA==="x"?String(s.absIn):"",{form:true,im:"decimal",sfx:"A"})}</div></div>
     <div class="row2 gt-r">${sf("gtRcd","RCD-Typ",ri.t,RCD_TYPEN.map(x=>[x,"Typ "+x]),{form:true})}${sf("gtIdn","IΔn",String(s.idn||"30"),[["30","30 mA"],["100","100 mA"],["300","300 mA"]],{form:true})}</div>
     <div class="row2 gt-r">${sf("gtRdc","RDC-DD intern",ri.dc?"1":"0",[["0","Nein"],["1","Ja"]],{form:true})}${sf("gtInenn","Strom je Ladepunkt",ie,[["","–"],["16","16 A · 11 kW (1-ph. 3,7 kW)"],["32","32 A · 22 kW (1-ph. 7,4 kW)"],...(ie&&!["16","32"].includes(ie)?[[ie,ie+" A"]]:[])],{form:true})}</div>
-    ${tf("gtLeit","Zuleitung",s.leitung||"",{form:true,list:"dl-gtleit",ph:"z. B. NYY-J 5×10 mm²"})}${tf("gtBmk","Beschriftung im Verteiler",s.bmk||"",{form:true,ph:"z. B. -F12"})}<p class="sup gt-folge">Steht in Bezeichnung oder Beschriftung eine Nummer, zählen die Geräte danach automatisch weiter (FP-04 → FP-05 …). Ändern kannst du jede Nummer einzeln – ab dort wird weitergezählt.</p>${datalist("dl-gtleit",[...LEITUNGEN,...live("pruefungen").flatMap(p=>p.s.map(x=>x.leitung))])}`; }
-function gtLesen(F,s){ if(F.gtBf==="rcbo") s.rcbo=true; else delete s.rcbo;
+    ${tf("gtLeit","Zuleitung",s.leitung||"",{form:true,list:"dl-gtleit",ph:"z. B. NYY-J 5×10 mm²"})}<p class="sup gt-folge">Steht in Bezeichnung oder Beschriftung eine Nummer, zählen die Geräte danach automatisch weiter (FP-04 → FP-05 …). Ändern kannst du jede Nummer einzeln – ab dort wird weitergezählt.</p>${datalist("dl-gtleit",[...LEITUNGEN,...live("pruefungen").flatMap(p=>p.s.map(x=>x.leitung))])}`; }
+function gtLesen(F,s,viele,erste){ if(F.gtBf==="rcbo") s.rcbo=true; else delete s.rcbo; if(!viele||F.gtVt) s.verteiler=F.gtVt||"";
   s.absTyp=F.gtAbs||s.absTyp||"LS B"; if(s.rcbo&&s.absTyp==="manuell") s.absTyp="LS B";
   if(F.gtIn==="x"){ if(F.gtInX){ s.absIn=F.gtInX.replace(",","."); s.absInAnders=true; } } else if(F.gtIn){ s.absIn=F.gtIn; delete s.absInAnders; }
   setRcd(s,F.gtRcd||rcdInfo(s).t,F.gtRdc==="1"); if(F.gtIdn) s.idn=F.gtIdn;
-  s.inenn=F.gtInenn||""; delete s.inennAnders; s.leitung=F.gtLeit||""; s.bmk=F.gtBmk||""; }
+  s.inenn=F.gtInenn||""; delete s.inennAnders; s.leitung=F.gtLeit||"";
+  if(!viele) s.bmk=F.gtBmk||""; else if(F.gtBmk){ if(erste){ s.bmk=F.gtBmk; delete s.bmkAuto; } else { s.bmk=""; s.bmkAuto=true; } } }   /* mehrere: nur die erste bekommt die Beschriftung, die anderen zählen weiter */
 function gtDlg(sid,lid,gids){ const o=ortFest(sid,lid); if(!o) return; const G=gids.map(id=>o.geraete.find(g=>g.gid===id)).filter(Boolean); if(!G.length) return;
   gtD={sid,lid,gids:G.map(g=>g.gid)}; const g=G[0], viele=G.length>1, mitLp=!lid, lpGleich=G.every(x=>(x.lpark||"")===(g.lpark||""));
   dialog(viele?`${G.length} Geräte · gemeinsame Werte`:(g.name||"Gerät"),`${viele?`<p class="sup" style="margin:0 0 12px">Gilt für ${esc(G.map(x=>x.name).join(", "))}. Seriennummer und Stellplatz trägst du später je Gerät ein – einfach antippen.</p>`:""}
@@ -2789,13 +2794,44 @@ function namenFolge(L){ const geaendert=[]; [["name","nameAuto",x=>!x||NAME_STD.
     L.forEach(g=>{ const auto=g[fa]||leer(g[f]);
       if(!auto){ anker=/\d/.test(g[f]||"")?g[f]:null; d=0; return; }
       if(!anker) return; d++; const v=nrWeiter(anker,d); if(v&&v!==g[f]){ g[f]=v; g[fa]=true; geaendert.push(g); } else if(v) g[fa]=true; }); });
+  /* Verteiler: leere Felder übernehmen den Verteiler des Geräts davor (wird nicht hochgezählt) */
+  let vt=null; L.forEach(g=>{ if(g.verteiler&&!g.vtAuto){ vt=g.verteiler; return; } if(!vt) return; if(g.verteiler!==vt){ g.verteiler=vt; g.vtAuto=true; geaendert.push(g); } });
   return [...new Set(geaendert)]; }
+/* ===== Aus welchem Verteiler, welche Absicherung (Max 02.12.2026) =====
+   Vorschläge: Verteiler, die beim selben Kunden schon in EVSE stehen, plus die Verteiler aus Gebäudetechnik
+   (nur lesen, aus dem Gerätespeicher dieses Geräts – wer Gebäudetechnik hier geöffnet hat, sieht sie).
+   Kennt Gebäudetechnik den Verteiler mit Stromkreisen, lässt sich die Absicherung antippen: Kennzeichen, LS und Leitung werden übernommen. */
+let GT_VT=[];
+async function gtVtLaden(){ try{ if(!window.indexedDB) return; if(indexedDB.databases){ const L=await indexedDB.databases(); if(!L.some(d=>d.name==="echeck_daten")) return; }
+  const db=await new Promise((res,rej)=>{ const r=indexedDB.open("echeck_daten"); r.onupgradeneeded=()=>{ try{ r.transaction.abort(); }catch(e){} }; r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); });
+  if(!db.objectStoreNames.contains("gebaeude")){ db.close(); return; }
+  const all=await new Promise((res,rej)=>{ const q=db.transaction("gebaeude").objectStore("gebaeude").getAll(); q.onsuccess=()=>res(q.result||[]); q.onerror=()=>rej(q.error); }); db.close();
+  GT_VT=[]; all.filter(g=>g&&!g.deleted&&Array.isArray(g.verteiler)).forEach(g=>g.verteiler.filter(v=>v&&!v.deleted).forEach(v=>GT_VT.push({ortId:g.ortId,name:v.name||"Verteiler",
+    sk:(g.stromkreise||[]).filter(x=>x&&!x.deleted&&x.vId===v.id).map(x=>({nr:String(x.nr||"").trim(),bez:String(x.bez||"").trim(),schutz:String(x.schutz||"").trim(),leitung:String(x.leitung||"").trim(),pole:x.pole||1}))}))); }catch(e){} }
+const vtOrteVon=sid=>{ const kid=ortKunde(sid)||""; return kid?["k:"+kid,...live("standorte").filter(x=>x.kundeId===kid).map(x=>x.id)]:[sid]; };
+function vtVorschlaege(sid){ if(!sid) return []; const O=vtOrteVon(sid), N=[];
+  GT_VT.filter(v=>v.ortId===sid).forEach(v=>N.push(v.name)); GT_VT.filter(v=>O.includes(v.ortId)).forEach(v=>N.push(v.name));
+  O.forEach(o=>{ geraeteOrt(o,null).forEach(g=>N.push(g.verteiler)); live("ladeparks").filter(l=>l.standortId===o).forEach(l=>geraeteOrt(o,l.id).forEach(g=>N.push(g.verteiler))); });
+  live("pruefungen").filter(p=>O.includes(p.standortId)).forEach(p=>p.s.forEach(x=>N.push(x.verteiler)));
+  return [...new Set(N.map(x=>String(x||"").trim()).filter(Boolean))]; }
+const vtNorm=t=>String(t||"").toLowerCase().replace(/[^a-z0-9äöüß]/g,"");
+const skBmk=nr=>!nr?"":/^[A-Za-z]/.test(nr)?"-"+nr:nr;
+function vtGt(sid,name){ if(!sid||!name) return null; const O=vtOrteVon(sid), n=vtNorm(name); return GT_VT.find(v=>v.ortId===sid&&vtNorm(v.name)===n)||GT_VT.find(v=>O.includes(v.ortId)&&vtNorm(v.name)===n)||null; }
+function gtSkWahl(sid,name,bmk){ const v=vtGt(sid,name); if(!v||!v.sk.length) return ""; const b=vtNorm(bmk);
+  return `<div class="lbl" style="margin:4px 4px 8px">Absicherung aus „${esc(v.name)}“ übernehmen</div><div class="chips gt-sk">${v.sk.map((x,i)=>`<button type="button" class="chip" data-act="gtSk" data-i="${i}" aria-pressed="${!!b&&vtNorm(skBmk(x.nr))===b}">${esc([skBmk(x.nr),x.schutz,x.bez].filter(Boolean).join(" · "))}</button>`).join("")}</div>`; }
+function gtSkAnwenden(i){ const D=gtD; if(!D) return; const F=formVals(), v=vtGt(D.sid,F.gtVt), x=v&&v.sk[+i]; if(!x) return; const gid=D.gids[0], mehr=D.gids.slice();
+  gtSpeichern(true); const o=ortFest(D.sid,D.lid), g=o&&o.geraete.find(y=>y.gid===gid); if(!g) return;
+  if(mehr.length===1){ g.bmk=skBmk(x.nr); delete g.bmkAuto; }
+  const m=x.schutz.match(/^([BCDK])\s*(\d+(?:[.,]\d+)?)/i); if(m){ g.absTyp="LS "+m[1].toUpperCase(); g.absIn=m[2].replace(",","."); if(GT_IN.includes(g.absIn)) delete g.absInAnders; else g.absInAnders=true; }
+  if(x.leitung&&!g.leitung) g.leitung=x.leitung; saveRec(ortKind(D.lid,D.sid),o,false); geraeteGeaendert(D.sid,D.lid);
+  gtDlg(D.sid,D.lid,mehr); toast(`${skBmk(x.nr)||"Absicherung"} übernommen`); }
+document.addEventListener("input",e=>{ const el=e.target; if(!el||el.dataset.f!=="gtVt"||!gtD) return; const w=document.getElementById("gtSkWahl"), F=formVals(); if(w) w.innerHTML=gtSkWahl(gtD.sid,el.value,F.gtBmk); });
 function gtSpeichern(still){ const D=gtD; if(!D) return; const F=formVals(), o=ortFest(D.sid,D.lid); if(!o) return;
   const G=D.gids.map(id=>o.geraete.find(g=>g.gid===id)).filter(Boolean), viele=G.length>1;
-  G.forEach(g=>{ if(!viele){ if((F.gtName||"")!==(g.name||"")) delete g.nameAuto; if(F.gtBmk!==undefined&&(F.gtBmk||"")!==(g.bmk||"")) delete g.bmkAuto; g.name=F.gtName; g.sn=F.gtSn; g.ort=F.gtOrt; }
+  G.forEach(g=>{ if(F.gtVt!==undefined&&(F.gtVt||"")!==(g.verteiler||"")&&(!viele||F.gtVt)) delete g.vtAuto; if(!viele){ if((F.gtName||"")!==(g.name||"")) delete g.nameAuto; if(F.gtBmk!==undefined&&(F.gtBmk||"")!==(g.bmk||"")) delete g.bmkAuto; g.name=F.gtName; g.sn=F.gtSn; g.ort=F.gtOrt; }
     if(F.gtLp!==undefined&&(!viele||F.gtLp)) g.lpark=F.gtLp;
     if(!viele||F.gtTyp){ if(katNorm(g.typ||"")!==katNorm(F.gtTyp||"")) delete g.katId; g.typ=F.gtTyp; }
-    if(F.gtBa) g.bauart=F.gtBa; g.phasen=+F.gtPh||3; g.lps=+F.gtLps||1; gtLesen(F,g); });
+    if(F.gtBa) g.bauart=F.gtBa; g.phasen=+F.gtPh||3; g.lps=+F.gtLps||1; gtLesen(F,g,viele,g===G[0]); });
   nummeriere(o.geraete.filter(g=>!g.aus)); const W=namenFolge(o.geraete.filter(g=>!g.aus)); saveRec(ortKind(D.lid,D.sid),o,false);
   /* offene Prüfung am Ort mitziehen – sonst schreibt sie beim nächsten Speichern die alten Werte zurück */
   const p=pruefAt(D.sid,D.lid)[0];
@@ -3225,6 +3261,7 @@ document.addEventListener("click",ev=>{
   case "gtAusUm": { const D=gtD; if(!D) return; const gid=D.gids[0]; gtSpeichern(true); const o=ortRec(D.sid,D.lid), g=o&&(o.geraete||[]).find(x=>x.gid===gid); geraetAusSetzen(D.sid,D.lid,gid,!(g&&g.aus)); return; }
   case "gtDelAsk": { const D=gtD; if(!D) return; gtD=null; gtDelAsk(D.sid,D.lid,D.gids[0]); return; }
   case "gtDel": gtLoeschen(); return;
+  case "gtSk": gtSkAnwenden(b.dataset.i); return;
   case "geraetNeu": { const sid=b.dataset.sid, lid=b.dataset.lid||null, G=geraeteOrt(sid,lid); stDialog({mode:"ort",s:sid,l:lid,bauart:BAUART(G[G.length-1]||{})}); return; }
   case "stOk": if(!stDlg) return; if(stDlg.mode==="add"&&!canEdit(cur)) return; stAnlegen(); return;
   case "katEdit": katDialog(DB.katalog.get(nav.id)); return;
@@ -3291,7 +3328,7 @@ document.addEventListener("click",ev=>{
   case "norm": { const n=b.dataset.n, L=cur.p.normen, i=L.indexOf(n); if(i>=0) L.splice(i,1); else L.push(n); b.setAttribute("aria-pressed",i<0); scheduleSave(); return; }
   case "addS": stDialog({mode:"add",bauart:BAUART(cur.s[cur.s.length-1]||{})}); return;
   case "addS_": { const prev=cur.s[cur.s.length-1], s=newSaeule(cur.s.length+1);
-    if(prev) ["bauart","typ","rcbo","rcdIntern","absTyp","absIn","zsMan","lsIcn","lsTyp","rcd","rcdTyp","rdc","idn","rcdIn","rcdHT","inenn","freigabe","phasen","lps","leitung"].forEach(k=>s[k]=prev[k]);
+    if(prev) ["bauart","typ","rcbo","rcdIntern","absTyp","absIn","zsMan","lsIcn","lsTyp","rcd","rcdTyp","rdc","idn","rcdIn","rcdHT","inenn","freigabe","phasen","lps","leitung","verteiler"].forEach(k=>s[k]=prev[k]);
     s.name=""; cur.s.push(s); nummeriere(); commit(); go({v:"saeule",si:cur.s.length-1,st:"geraet"}); toast(`${s.name} angelegt`); return; }
   case "dupAsk": { const src=cur.s[nav.si];
     dialog("Ladestation vervielfältigen",`<div class="fg1">${tf("n","Anzahl Kopien",String(1),{form:true,im:"numeric",sfx:"Stück"})}</div>
@@ -3635,7 +3672,7 @@ function buildPDF(P){
     np(s.name,[P._lp&&(s.lpark||"").trim(),/^(Ladesäule|Wallbox) \d+$/.test(s.name||"")?"":BAUART(s),s.typ,s.ort].filter(Boolean).join(" | ")||BAUART(s));
     const z=zsInfo(s); sec("Gerätedaten");
     kv([["Hersteller / Typ",s.typ],["Seriennummer",s.sn],["Stellplatz",[P._lp&&(s.lpark||"").trim(),s.ort].filter(Boolean).join(" · ")],["Firmware",s.fw],["Absicherung",s.absTyp==="manuell"?"Sicherung, Zs lt. Tabelle":s.rcbo?[`FI/LS (RCBO) ${s.absTyp.replace("LS ","")}${s.absIn} A, ${polRCBO(s)}`,s.lsIcn&&`${s.lsIcn} kA`,s.lsTyp].filter(Boolean).join(", "):[`${s.absTyp}${s.absIn} A, ${polLS(s)}`,s.lsIcn&&`${s.lsIcn} kA`,s.lsTyp].filter(Boolean).join(", ")],["Zs zulässig",isNaN(z.zul)?"-":`${fmt(z.zul,2)} Ohm`],
-        ["RCD",s.rcbo?`Typ ${rcdInfo(s).t}, ${s.idn} mA, im FI/LS (RCBO)`:[`Typ ${rcdInfo(s).t}, ${s.idn} mA`,s.rcdIn&&`${s.rcdIn} A`,polRCD(s),s.rcdHT].filter(Boolean).join(", ")],["Im Verteiler",s.bmk],["DC 6 mA",rcdInfo(s).dc?"in der Wallbox (RDC-DD)":rcdInfo(s).t==="A-EV"?"im RCD (Typ A-EV)":rcdInfo(s).t==="B"?"RCD Typ B":rcdInfo(s).t==="B-EV"?"RCD Typ B-EV":"-"],["Zuleitung",[s.leitung,s.laenge&&`ca. ${s.laenge} m`].filter(Boolean).join(", ")],["Ladeleistung",s.inenn?`${s.inenn} A${num(s.inenn)?` (${fmt(Math.round(num(s.inenn)*230*(s.phasen===3?3:1)/100)/10,1)} kW)`:""}`:"-"],["Freigabe",s.freigabe],["Anschluss",s.phasen===3?"3-phasig":"1-phasig"]]);
+        ["RCD",s.rcbo?`Typ ${rcdInfo(s).t}, ${s.idn} mA, im FI/LS (RCBO)`:[`Typ ${rcdInfo(s).t}, ${s.idn} mA`,s.rcdIn&&`${s.rcdIn} A`,polRCD(s),s.rcdHT].filter(Boolean).join(", ")],["Im Verteiler",[s.verteiler,s.bmk].filter(Boolean).join(" · ")],["DC 6 mA",rcdInfo(s).dc?"in der Wallbox (RDC-DD)":rcdInfo(s).t==="A-EV"?"im RCD (Typ A-EV)":rcdInfo(s).t==="B"?"RCD Typ B":rcdInfo(s).t==="B-EV"?"RCD Typ B-EV":"-"],["Zuleitung",[s.leitung,s.laenge&&`ca. ${s.laenge} m`].filter(Boolean).join(", ")],["Ladeleistung",s.inenn?`${s.inenn} A${num(s.inenn)?` (${fmt(Math.round(num(s.inenn)*230*(s.phasen===3?3:1)/100)/10,1)} kW)`:""}`:"-"],["Freigabe",s.freigabe],["Anschluss",s.phasen===3?"3-phasig":"1-phasig"]]);
     const F=fotoSlots(s).map(([k,l,h])=>({l,h,id:(s.fotos||{})[k],data:fotoCache.get((s.fotos||{})[k])}));
     const hasF=F.some(f=>f.data);
     if(hasF){
