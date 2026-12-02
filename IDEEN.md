@@ -1,5 +1,14 @@
 # Geplant / Hintergrund
 
+## Als Nächstes: Wiha-NFC weiter auslesen (Max, 02.12.2026)
+- Stand: NFC-Diagnose (Labor › Diagnose, 1.89.x) liest am **PAT ONE** in Chrome/Android exakt dieselben Bytes wie NFC Tools (Praxistest 02.12.2026, bytegleich mit `tools/testdaten/nfc/export.hex`). Samsung Internet kann kein Web NFC.
+- **PAT ONE – Referenzfälle sammeln** (je App-Scan + Foto vom Display, JSON an Claude):
+  1. Schutzklasse I, PASS mit echtem RPE-Wert (z. B. 0,15 Ω)
+  2. RISO **unter** 19,99 MΩ bzw. SK II FAIL (Wert ohne „>“)
+  3. IEA **über** 0,20 mA (z. B. Gerät mit Netzfilter)
+  - Ziel: obere 5 Bit (Grenzwertzeichen?), Byte 0–3 (Prüfart/Ergebnis? Byte 1: 48 = PASS SK II, 20 = FAIL), Textfelder klären.
+- **Danach MFT ONE** (Installationstester): eigene Referenzdaten sammeln, nur Rohdaten – PAT-Format nicht übertragen. Wird aufwendiger (viele Messarten).
+
 ## Merkliste Max (05.11.2026)
 - **Kalender verbinden** (Übersicht › Kalender) – noch offen, Max will es sich merken.
 - **Hallen bei Merten** (Bauteil F, G, H): nächste Woche Foto vom Hallenplan machen – danach entscheiden: Hallen-Begriffe (Ebene/Bereich), „Raum im Raum“ für Büros am Rand, Stützenraster (Achsen) als Ortsangabe, Raumarten Hochregallager/Versand/Rampe/Kompressorraum/Leitstand.
