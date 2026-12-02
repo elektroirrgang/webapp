@@ -60,21 +60,39 @@ function vffTrennen(still){ clearInterval(VFF.pollT); clearTimeout(VFF.ersatzT);
 function vffSende(cmd){ if(VFF.weg==="direkt"&&VFF.dc&&VFF.dc.readyState==="open"){ try{ VFF.dc.send(JSON.stringify(cmd)); }catch(e){} return; }
   if(VFF.weg==="datei"&&VFF.code){ VFF.n++; VFF.liste=[...VFF.liste,{...cmd,n:VFF.n}].slice(-20); vfD().schreiben(`vf-${VFF.code}-b.json`,{at:Date.now(),liste:VFF.liste}).catch(()=>{}); } }
 function vffStand(z){ if(!z) return; if(z.c==="tschuess"){ vffGetrennt(); return; } VFF.z=z; vffMalen(); }
+/* Notizzettel (Max 02.12.2026): je Schritt eigene Notizen plus ein allgemeiner Zettel. Liegt im Einstellungs-Datensatz „vorfuehrung“
+   und wird abgeglichen – am PC vorbereiten, am iPad während der Vorführung lesen und ergänzen. Schlüssel je Schritt: Kapitel|Titel. */
+const vfNotizRec=()=>{ try{ const r=DB.einstellungen&&DB.einstellungen.get("vorfuehrung"); return r&&!r.deleted?r:null; }catch(e){ return null; } };
+const vfNotizKey=z=>z&&z.laeuft&&z.schritt?`${z.kap||""}|${z.schritt.t||""}`:"";
+function vfNotiz(tab,z){ const r=vfNotizRec()||{}; return tab==="a"?(r.allgemein||""):((r.schritte||{})[vfNotizKey(z)]||""); }
+function vfNotizSpeichern(tab,key,text){ if(typeof saveRec!=="function"||!DB.einstellungen) return; if(tab!=="a"&&!key) return;
+  const neu=!DB.einstellungen.has("vorfuehrung"), r=DB.einstellungen.get("vorfuehrung")||{id:"vorfuehrung"}; r.deleted=false;
+  if(tab==="a") r.allgemein=text; else { const S={...(r.schritte||{})}; if(text.trim()) S[key]=text; else delete S[key]; r.schritte=S; } saveRec("einstellungen",r,neu); }
+let VFF_NTAB="s", VFF_NT=null;
+document.addEventListener("input",e=>{ if(!e.target||e.target.id!=="vffNotiz") return; const t=e.target, tab=t.dataset.tab, key=t.dataset.key; clearTimeout(VFF_NT); VFF_NT=setTimeout(()=>vfNotizSpeichern(tab,key,t.value),700); });
+document.addEventListener("focusout",e=>{ if(!e.target||e.target.id!=="vffNotiz") return; clearTimeout(VFF_NT); vfNotizSpeichern(e.target.dataset.tab,e.target.dataset.key,e.target.value); });
+function vffNotizHtml(z){ const key=vfNotizKey(z), tab=VFF_NTAB==="s"&&!key?"a":VFF_NTAB;
+  return `<section class="vff-karte vff-notiz" id="vffNotizBox" data-key="${esc(tab+"|"+key)}"><div class="vff-ntabs"><button type="button" data-vff="ntab" data-v="s" aria-pressed="${tab==="s"}" ${key?"":"disabled"}>Zu diesem Schritt</button><button type="button" data-vff="ntab" data-v="a" aria-pressed="${tab==="a"}">Allgemein</button></div>
+    <textarea id="vffNotiz" data-tab="${tab}" data-key="${esc(key)}" placeholder="${tab==="a"?"Ablauf, Begrüßung, Fragen aus der Runde …":"Was du bei diesem Schritt sagen oder zeigen willst …"}">${esc(vfNotiz(tab,z))}</textarea></section>`; }
 /* Ansicht der Fernbedienung: links der aktuelle Schritt mit Weiter/Zurück, rechts Kapitel und Tafel */
 function vffMalen(){ const b=document.getElementById("vffInhalt"); if(!b||!VFF.weg) return; const z=VFF.z||{}, s=z.schritt||{}, K=z.kapitel||[], G=z.geraete||{}, A=z.ans||"i", verh=Math.round((z.verh||.7)*100);
   const seg=(v,t)=>`<button type="button" data-vff="ans" data-v="${v}" aria-pressed="${A===v}">${t}</button>`;
   const ger=(k,n)=>{ const x=G[k]||{}; return `<div class="vff-ger"><b>${n}</b><div class="vff-apps">${VFF_APPS.map(([a,t])=>`<button type="button" data-vff="app" data-g="${k}" data-v="${a}" aria-pressed="${x.app===a}">${t}</button>`).join("")}</div>
-    <div class="vff-reihe"><button type="button" class="vff-sch" data-vff="mit" data-g="${k}" aria-pressed="${!!x.mit}"><span class="schalter${x.mit?" an":""}" aria-hidden="true"><i></i></span>Mitlaufen</button>${k==="ipad"?`<button type="button" class="vff-klein" data-vff="dreh" data-g="ipad">${vffSvg("dreh")}${x.quer?"Quer":"Hochkant"}</button>`:""}</div></div>`; };
+    <div class="vff-reihe"><button type="button" class="vff-sch" data-vff="mit" data-g="${k}" aria-pressed="${!!x.mit}"><span class="schalter${x.mit?" an":""}" aria-hidden="true"><i></i></span>Mitlaufen</button>${k==="handy"?`<span class="vff-typ" role="group" aria-label="Handy"><button type="button" data-vff="typ" data-v="iphone" aria-pressed="${(x.typ||"iphone")==="iphone"}">iPhone</button><button type="button" data-vff="typ" data-v="android" aria-pressed="${x.typ==="android"}">Android</button></span>`:""}${k==="ipad"?`<button type="button" class="vff-klein" data-vff="dreh" data-g="ipad">${vffSvg("dreh")}${x.quer?"Quer":"Hochkant"}</button>`:""}</div></div>`; };
+  /* Wer gerade schreibt, verliert seinen Text nicht: gleicher Zettel ⇒ Feld bleibt stehen */
+  const altBox=document.getElementById("vffNotizBox"), schreibt=altBox&&document.activeElement&&document.activeElement.id==="vffNotiz", nKey=(VFF_NTAB==="s"&&!vfNotizKey(z)?"a":VFF_NTAB)+"|"+vfNotizKey(z);
   b.innerHTML=`<div class="vff-raster"><div class="vff-links">
       <section class="vff-karte vff-schritt">${z.laeuft?`<div class="vff-kap"><span class="vff-nr">${z.kapNr||"–"}</span><span>${esc(s.kapT||"")}</span><span class="vff-z">${s.j?`${s.j} / ${s.n}`:""}</span></div>
         <h2>${esc(s.t||"")}</h2>${s.x?`<p>${esc(s.x)}</p>`:""}${(s.d||[]).length?`<ul>${s.d.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${z.pause?`<p class="vff-pause">Pausiert – an der Tafel frei zeigen</p>`:""}`
         :`<h2>Keine Präsentation</h2><p>Rechts ein Kapitel wählen – die Tafel startet dort.</p>`}</section>
-      <div class="vff-tasten"><button type="button" class="vff-t" data-vff="zurueck" aria-label="Zurück" ${z.laeuft?"":"disabled"}>${vffSvg("zur")}</button><button type="button" class="vff-t vff-p" data-vff="pause" ${z.laeuft?"":"disabled"}>${vffSvg(z.pause?"play":"pause")}${z.pause?"Weiter zeigen":"Pause"}</button><button type="button" class="vff-t vff-w" data-vff="weiter" ${z.laeuft?"":"disabled"}>Weiter${vffSvg("vor")}</button></div></div>
+      <div class="vff-tasten"><button type="button" class="vff-t" data-vff="zurueck" aria-label="Zurück" ${z.laeuft?"":"disabled"}>${vffSvg("zur")}</button><button type="button" class="vff-t vff-p" data-vff="pause" ${z.laeuft?"":"disabled"}>${vffSvg(z.pause?"play":"pause")}${z.pause?"Weiter zeigen":"Pause"}</button><button type="button" class="vff-t vff-w" data-vff="weiter" ${z.laeuft?"":"disabled"}>Weiter${vffSvg("vor")}</button></div>
+      <div id="vffNotizPlatz"></div></div>
     <div class="vff-rechts"><section class="vff-karte"><h3>Kapitel</h3><div class="vff-kaps">${K.map((x,i)=>`<button type="button" data-vff="kap" data-v="${esc(x.k)}" aria-pressed="${z.kap===x.k}"><span class="vff-nr">${i+1}</span><span>${esc(x.t)}</span></button>`).join("")}</div></section>
       <section class="vff-karte"><h3>Tafel</h3><div class="vff-seg">${seg("i","App + iPad")}${seg("h","App + Handy")}${seg("hi","Handy + iPad")}${seg("a","Nur App")}</div>
         <div class="vff-groesse"><span>Größe Handy/iPad</span><button type="button" class="vff-klein" data-vff="verh" data-v="-1" aria-label="Kleiner">−</button><b>${verh} %</b><button type="button" class="vff-klein" data-vff="verh" data-v="1" aria-label="Größer">+</button></div>
         ${ger("ipad","iPad")}${ger("handy","Handy")}</section>
-      <div class="vff-unten"><button type="button" class="btn-text" data-vff="trennen">Trennen</button><button type="button" class="btn-text danger" data-vff="ende">Vorführung beenden</button></div></div></div>`; }
+      <div class="vff-unten"><button type="button" class="btn-text" data-vff="trennen">Trennen</button><button type="button" class="btn-text danger" data-vff="ende">Vorführung beenden</button></div></div></div>`;
+  const platz=document.getElementById("vffNotizPlatz"); if(schreibt&&altBox.dataset.key===nKey){ platz.replaceWith(altBox); altBox.querySelector("textarea").focus(); } else platz.outerHTML=vffNotizHtml(z); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-vff]"); if(!b) return; e.preventDefault(); e.stopPropagation(); const a=b.dataset.vff, v=b.dataset.v, gk=b.dataset.g;
   if(a==="zu"){ vffTrennen(); document.getElementById("vfFern")?.remove(); document.body.classList.remove("vff-an"); return; }
   if(a==="los"){ vffVerbinden(document.getElementById("vffCode")?.value); return; }
@@ -88,6 +106,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   else if(a==="verh"){ z.verh=Math.max(.4,Math.min(1.3,Math.round(((z.verh||.7)+(+v)*.05)*100)/100)); vffSende({c:"verh",v:z.verh}); }
   else if(a==="app"){ (z.geraete=z.geraete||{})[gk]={...(z.geraete[gk]||{}),app:v}; vffSende({c:"app",g:gk,app:v}); }
   else if(a==="mit"){ const x=(z.geraete=z.geraete||{})[gk]={...(z.geraete[gk]||{})}; x.mit=!x.mit; vffSende({c:"mit",g:gk,an:x.mit}); }
+  else if(a==="typ"){ (z.geraete=z.geraete||{}).handy={...(z.geraete.handy||{}),typ:v}; vffSende({c:"typ",typ:v}); }
+  else if(a==="ntab"){ VFF_NTAB=v; }
   else if(a==="dreh"){ const x=(z.geraete=z.geraete||{}).ipad={...(z.geraete.ipad||{})}; x.quer=!x.quer; vffSende({c:"dreh",quer:x.quer}); }
   vffMalen(); },true);
 document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target&&e.target.id==="vffCode"){ e.preventDefault(); vffVerbinden(e.target.value); } });

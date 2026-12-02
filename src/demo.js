@@ -161,7 +161,9 @@ function demoWerk(r,P,vor,tag){
   ohne("lp",7,[["Lastmanagement, Router","B6",L15,1,[["Mitarbeiterparkplatz","fest",1,"Lastmanagement-Controller"]]]]);
   const VT={nshv:["NH4WR1",true,-400,P.mp],a0:["NH4WA0",true,-400,P.mp],a1:["NH4WA1",true,-30,P.mp],a2:["NH4WA2",true,-400,P.mp],h01:["NH4H01",true,-300,P.ms],h02:["NH4H02",true,-300,P.ms],h13:["NH4H13",true,-60,P.mp],h04:["NH4H04",false,-1,P.ms],sk:["",true,-60,P.mp],lp:["NH4WLP",true,-418,P.mp]};
   verteiler.forEach(v=>{ const [qr,fertig,t,wer]=VT[v.id.slice(4)]; Object.assign(v,{...(qr?{qr}:{}),netz:"TN-S | 230/400 V",fertig,stand:tag(t),ersteller:wer.name}); });
-  Object.assign(verteiler[0],{vplan:{nr:"NH-E-100",index:"C",anl:"Werk Rommelsdorf, Trafostation 1000 kVA",ort:"Bauteil A, NSHV-Raum A 0.08"}});
+  Object.assign(verteiler[0],{vplan:{nr:"NH-E-100",index:"C",anl:"Werk Rommelsdorf, Trafostation 1000 kVA",ort:"Bauteil A, NSHV-Raum A 0.08",esp:{q:"trafo",netz:"TN-S",in:"1600",leitung:"4 × NYY-J 1×240 SM je Leiter",m:"6"}}});
+  /* Abgänge, die einen Unterverteiler speisen (vp.uv) – daraus ergibt sich das Strangschema von selbst */
+  Object.entries({"nshv-q2":"a0","nshv-q3":"a1","nshv-q4":"a2","nshv-q10":"h01","nshv-q11":"h02","nshv-q12":"h13","nshv-q14":"h04","nshv-q16":"lp","h13-q3":"sk"}).forEach(([sk,v])=>{ const x=stromkreise.find(s=>s.id===id("sk-"+sk)); if(x) x.vp={uv:id("v-"+v)}; });
   const gW=r({id:"g-demo-s7",ortId:"demo-s7",bauteile:[{id:id("bt-a"),name:"A",kurz:"A"},{id:id("bt-h"),name:"H",kurz:"H"}],etagen,verteiler,rcds,stromkreise,vtTeile,stellen,schraenke:[],dosen:[]},P.mp,vor(30));
   const gL=r({id:"g-demo-s8",ortId:"demo-s8",bauteile:[],etagen:[{id:"n8-e-l",name:"Lagerhalle",kurz:"",raeume:[{id:"n8-r-1",name:"Lagerhalle"},{id:"n8-r-2",name:"Laderampe"}]}],
     verteiler:[{id:"n8-v-l",name:"UV Lager",raumId:"n8-r-1",vonVId:"",vonAbgang:"",netz:"TN-C-S | 230/400 V",fertig:true,stand:tag(-500),ersteller:P.ms.name}],rcds:[],stromkreise:[],stellen:[],schraenke:[],dosen:[]},P.ms,vor(60));
@@ -269,6 +271,12 @@ function demoHaus(r,P,vor,tag){
   demoVtSchema("dh-hv",rcds,stromkreise,vtTeile,"Ohne RCD: Wärmepumpe (Zähler 2, § 14a), PV und KNX"); ["dh-uveg","dh-uvga","dh-uvog"].forEach(v=>demoVtSchema(v,rcds,stromkreise,vtTeile,"Ohne RCD"));
   const VT={"dh-hv":["KS7HV2","TN-C-S | 230/400 V",true,-200],"dh-uveg":["KS7EG2","TN-S | 230/400 V",true,-200],"dh-uvga":["KS7GA2","TN-S | 230/400 V",true,-150],"dh-uvog":["KS7DG2","TN-S | 230/400 V",false,-3]};
   verteiler.forEach(v=>{ const [qr,netz,fertig,t]=VT[v.id]; Object.assign(v,{qr,netz,fertig,stand:tag(t),ersteller:P.mp.name,updated:vor(-t)}); });
+  /* Verteilerplan: Einspeisung (HAK → HV, HV → UVs), Planangaben und KNX-Schaltaktor im Zählerschrank (Kanal → Abgang) */
+  const hv=verteiler.find(v=>v.id==="dh-hv");
+  hv.vplan={nr:"KS-2019-01",index:"B",anl:"Einfamilienhaus Kessler",ort:"Technikraum KG",esp:{q:"netz",netz:"TN-C-S",in:"63",vor:"NH 63 A gL/gG im HAK",leitung:"NYY-J 5×16",m:"3"}};
+  [["dh-uveg","14"],["dh-uvga","22"],["dh-uvog","19"]].forEach(([id,m])=>{ verteiler.find(v=>v.id===id).vplan={esp:{q:"vt",von:"dh-hv",in:"35",vor:"C35 3-polig",leitung:"NYM-J 5×10",m}}; });
+  hv.aktoren=[{id:"dh-akt1",bmk:"-D01",bez:"Schaltaktor 16-fach",typ:"MDT AKS-1616.03",kan:16}];
+  [["Licht KG","A"],["Werkstatt Steckdosen","B"],["Heimkino","C"],["Weinkeller Klimagerät","D"],["Außensteckdosen Terrasse","E"]].forEach(([bez,k])=>{ const x=stromkreise.find(s=>s.vId==="dh-hv"&&s.bez===bez); if(x) x.vp={...(x.vp||{}),ak:{a:"dh-akt1",k}}; });
   /* Netzwerk: Serverschrank KG (Patchfeld 1–3), Mini-Verteiler DG (Patchfeld 4) */
   const schraenke=[
     {id:"dh-s1",nr:1,name:"Serverschrank",raumId:raum("kg","Technikraum"),he:42,bauart:"stand",breite:800,tiefe:1000,farbe:"auto",teile:[
