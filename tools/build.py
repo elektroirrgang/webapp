@@ -221,4 +221,19 @@ def baue_qr():
     print(f"recht/index.html: {len(r)} Zeichen")
 
 
+
+# Tafel-Ansicht für Vorführungen (/vorfuehren/): App groß, daneben Handy und iPad als Rahmen – Aufruf aus Labor › Vorführmodus
+def baue_vf():
+    html = (root / "src/vorfuehren.html").read_text(encoding="utf-8")
+    html = html.replace("<!--ICON_FAV-->", "data:image/png;base64," + b64("uebersicht/icon-rund-64.png"))
+    for k, f in (("START", "uebersicht"), ("EVSE", "evse"), ("BAU", "baustelle"), ("ECHECK", "echeck")):
+        html = html.replace(f"<!--ICON_{k}-->", "data:image/png;base64," + b64(f"{f}/icon-180.png"))
+    for w in (400, 700, 800):
+        html = html.replace(f"<!--F{w}-->", b64(f"vendor/fonts/manrope-latin-{w}-normal.woff2"))
+    (root / "vorfuehren").mkdir(exist_ok=True)
+    (root / "vorfuehren" / "index.html").write_text(html, encoding="utf-8")
+    print(f"vorfuehren/index.html: {len(html)} Zeichen")
+
+
 baue_qr()
+baue_vf()
