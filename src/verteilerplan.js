@@ -531,20 +531,32 @@ const VPG=(()=>{
   const abschnitt=(x,y,w,t)=>R(x,y,w,8,{f:SUNK,s:"none"})+R(x,y,1.4,8,{f:SIG,s:"none"})+T(x+5,y+5.5,t,{s:3.2,w:700,f:NAVY});
   /* Deckblatt (02.12.2026, nach dem Vorbild der hagerCAD-Pläne): das Wichtigste groß – Auftraggeber und Verteiler in je einer Fläche,
      darunter wenige Eckdaten. Lesbar auch auf A4. Inhaltsverzeichnis steht auf Blatt 2. */
+  /* Deckblatt (Max 02.12.2026): Grundaufbau wie bisher – Kopf mit Logo, roter Strich, Felder Auftraggeber und Verteiler, Eckdaten –
+     jetzt auf dem Raster (Spalte 2–10, Zeile A–F), Texte in den Feldern mittig, dazu der QR-Code der Anlage (Aufkleber am Verteiler) */
   function deckblatt(o,alle){ let s="";
-    if(D.logo) s+=`<image href="${D.logo}" x="40" y="25" width="92" height="16" preserveAspectRatio="xMinYMid meet"/>`;
-    s+=T(40,48.5,"Inh. Joachim Irrgang",{s:3,f:GR})+T(390,36,"Elektrodokumentation",{s:8,w:700,a:"end",f:NAVY})+T(390,46,"Verteilerplan",{s:4.2,a:"end",f:GR});
-    s+=R(25,+(15+RY-.7).toFixed(3),380,1.4,{f:SIG,s:"none"});   /* Max 02.12.2026: roter Strich genau auf der Rasterlinie zwischen Zeile A und B */
-    const fl=(y,h,label,gross,klein,gs)=>{ const g=String(gross||"–"), max=gs>=14?30:38, t=g.length>max?g.slice(0,max-1)+"…":g;
-      return R(40,y,350,h,{f:SUNK,s:"none",rx:4})+T(50,y+9,label,{s:3.2,w:700,f:GR})+T(215,y+h/2+gs*.36,t,{s:gs,w:700,a:"middle",f:NAVY})+(klein?T(215,y+h-6,klein,{s:4.2,a:"middle",f:K}):""); };
-    s+=fl(66,46,"AUFTRAGGEBER",D.kunde||"Kunde",D.adr||"",String(D.kunde||"").length>26?10:12);
-    const kz=[D.anl&&D.anl!=="="?D.anl:"",D.ort].filter(Boolean).join(" ");
-    /* Max 02.12.2026: „HV“ und „+HV“ sagen dem Kunden nichts – groß der ausgeschriebene Name, darunter Kurzzeichen und Einspeisung */
-    const lang=vpLangname(D.titel||"Verteiler"), kurz=String(D.titel||"").trim();
-    s+=fl(120,46,"VERTEILER",lang,[lang!==kurz&&kurz?`Kurzzeichen ${kurz}`:"",D.einsp&&D.einsp!=="–"?`Einspeisung: ${D.einsp}`:""].filter(Boolean).join(" · "),lang.length>18?12:16);
-    const kv=[["Netzform",D.netz||"–"],["Stand",D.datum||"–"],["Plan-Nr.",D.dok||"–"],["Erstellt",D.ers||"–"],["Umfang",`${NBL} Blätter`]];
-    kv.forEach(([k,v],i)=>{ const x=40+i*70; s+=T(x+2,184,k,{s:3.2,f:GR})+T(x+2,193,String(v).length>20?String(v).slice(0,19)+"…":v,{s:4.6,w:700,f:NAVY})+L(x+2,197,x+64,197,.3,LINIE); });
-    s+=L(40,236,390,236,.25,LINIE)+T(40,243,"Elektro Irrgang | Inh. Joachim Irrgang | Hahner Weg 2 | 51545 Waldbröl | Tel. 02291 4878 | info@elektro-irrgang.de",{s:3,f:GR});
+    const G=k=>+(25+k*RX).toFixed(2), Y=r=>+(15+r*RY).toFixed(2), x0=G(1), x1=G(10), xm=(x0+x1)/2;
+    const fit=(t,w,mx)=>Math.max(5,Math.min(mx,w/(Math.max(1,String(t).length)*.56)));
+    /* Kopf in Zeile A: Logo bündig mit Spalte 2, Titel bündig mit Ende Spalte 10 */
+    if(D.logo) s+=`<image href="${D.logo}" x="${x0}" y="${Y(0)+8}" width="92" height="16" preserveAspectRatio="xMinYMid meet"/>`;
+    s+=T(x0,Y(0)+31,"Inh. Joachim Irrgang",{s:3,f:GR})+T(x1,Y(0)+19,"Elektrodokumentation",{s:8,w:700,a:"end",f:NAVY})+T(x1,Y(0)+29,"Verteilerplan",{s:4.2,a:"end",f:GR});
+    s+=R(25,+(Y(1)-.7).toFixed(3),380,1.4,{f:SIG,s:"none"});   /* roter Strich auf der Linie A/B */
+    /* Felder in Zeile B und C, Beschriftung und Text mittig */
+    const fl=(r,label,gross,klein)=>{ const y0=Y(r)+5, y1=Y(r+1)-3, h=y1-y0, gs=fit(gross||"–",x1-x0-24,10.5), g=String(gross||"–");
+      return R(x0,y0,x1-x0,h,{f:SUNK,s:"none",rx:4})+T(xm,y0+7,label,{s:3,w:700,a:"middle",f:GR})+T(xm,klein?y0+18.6:y0+h/2+gs*.36+2,g,{s:gs,w:700,a:"middle",f:NAVY})+(klein?T(xm,y1-4,String(klein).length>120?String(klein).slice(0,119)+"…":klein,{s:3.2,a:"middle",f:GR}):""); };
+    s+=fl(1,"AUFTRAGGEBER",D.kunde||"Kunde",D.adr||"");
+    const lang=vpLangname(D.titel||"Verteiler"), kurz=String(D.titel||"").trim(), anl=String(D.anl||"").replace(/^=/,"").trim();
+    s+=fl(2,"VERTEILER",lang,[anl?`Anlage ${anl}`:"",lang!==kurz&&kurz?`Kurzzeichen ${kurz}`:"",D.einsp&&D.einsp!=="–"?`Einspeisung: ${D.einsp}`:""].filter(Boolean).join(" · "));
+    /* Eckdaten in Zeile D: drei gleiche Felder, je drei Spalten breit */
+    [["Netzform",D.netz||"–"],["Stand",D.datum||"–"],["Umfang",`${NBL} Blätter`]].forEach(([k,v],i)=>{ const a=G(1+i*3)+(i?2:0), b=G(4+i*3)-(i<2?2:0);
+      s+=R(a,Y(3)+4,b-a,Y(4)-Y(3)-10,{f:SUNK,s:"none",rx:3})+T((a+b)/2,Y(3)+13,k,{s:3,f:GR,a:"middle"})+T((a+b)/2,Y(3)+24.5,v,{s:5.6,w:700,a:"middle",f:NAVY}); });
+    /* QR-Code der Anlage in Zeile E–F, mittig – derselbe Code wie auf dem Aufkleber am Verteiler */
+    const qr=D.qr&&typeof qrMatrix==="function"?(()=>{ try{ return qrMatrix(D.qr); }catch(e){ return null; } })():null;
+    if(qr){ const n=qr.length, q=36, m=q/n, qx=xm-q-8, qy=Y(4)+6; let d="";
+      qr.forEach((z,y)=>z.forEach((on,x)=>{ if(on) d+=`M${+(qx+x*m).toFixed(3)} ${+(qy+y*m).toFixed(3)}h${+m.toFixed(3)}v${+m.toFixed(3)}h-${+m.toFixed(3)}z`; }));
+      s+=R(qx-3,qy-3,q+6,q+6,{f:"#fff",s:LINIE,w:.4,rx:2})+`<path d="${d}" fill="${K}" shape-rendering="crispEdges"/>`;
+      const tx=xm+2; s+=T(tx,qy+7,"Anlage digital",{s:4.6,w:700,f:NAVY})+T(tx,qy+14,"Scannen öffnet diesen Verteiler in der Irrgang-App:",{s:3.2,f:GR})+T(tx,qy+19,"Plan, Legende, Prüfungen und Dokumente.",{s:3.2,f:GR})
+        +T(tx,qy+28,`Anlagen-Nr. ${typeof qrZeig==="function"?qrZeig(D.qr):D.qr}`,{s:4,w:700})+T(tx,qy+34,"webapp.elektro-irrgang.de/q",{s:3,f:GR}); }
+    else s+=T(xm,Y(4)+22,"Noch kein QR-Aufkleber zugeordnet – im Verteiler unter „QR-Aufkleber“ vergeben, dann erscheint er hier.",{s:3.2,a:"middle",f:GR});
     return rahmen(1,"deck","Deckblatt",vpLangname(D.titel||""),s+(o.notiz?o.notiz("deck"):"")); }   /* Untertitel: Verteiler statt noch einmal der Kunde (steht schon bei „Projekt“) */
   function inhalt(B,o){ let s=T(40,33,"Inhaltsverzeichnis",{s:6,w:700,f:NAVY})+T(390,33,`${B.length} Blätter`,{s:3.6,a:"end",f:GR})+R(40,37,350,.8,{f:SIG,s:"none"}), y=44;
     const zh=Math.min(8.4,(244-y-14)/Math.max(1,B.length)), fs=zh<7?2.8:3.3;
@@ -705,7 +717,7 @@ function vpModell(gid,vId){ const L=vtL(gid,vId), g=vtGeb(gid), v=g&&g.verteiler
   const ESP=typeof vpEspFinde==="function"?vpEspFinde(g,vId):null;
   const netz=String((ESP&&ESP.netz)||L.netz||"").match(/TN-C-S|TN-S|TN-C|TT|IT/i);
   const logo=(document.querySelector(".logo.l-hell")||{}).src||"";
-  const D={kunde:L.kunde||o.titel||"",adr:L.anschrift||"",titel:v.name||"Verteiler",dok:P.nr||"",datum:ecDatum(L.stand||ecHeute()),ers:vpNameKurz(L.ersteller||""),best:vpNameKurz(P.best||""),angebot:P.angebot||"",
+  const D={kunde:L.kunde||o.titel||"",adr:L.anschrift||"",titel:v.name||"Verteiler",dok:P.nr||"",datum:ecDatum(L.stand||ecHeute()),ers:vpNameKurz(L.ersteller||""),best:vpNameKurz(P.best||""),angebot:P.angebot||"",qr:v.qr||"",
     netz:netz?netz[0].toUpperCase():"TN-S",einsp:P.einsp||(ESP?vpEspText(ESP):""),ik3:ESP&&ESP.ik3||"",ik1:ESP&&ESP.ik1||"",art:P.art||"",index:P.index||"0",anl:P.anl||"=",ort:P.ort||`+${v.name||"UV"}`,logo,firma:"Elektro Irrgang · Inh. Joachim Irrgang · Hahner Weg 2 · 51545 Waldbröl"};
   return {L,g,v,D,gruppen:G.filter(x=>x.kreise.length),kreise:G.flatMap(x=>x.kreise),geraete,strg:STRG,aktoren:AKT,frei:(v.blaetter||[]).map(f=>({...f})),esp:ESP,strang:typeof vpStrang==="function"?vpStrang(g,vId):null}; }
 
