@@ -182,7 +182,8 @@ const VPG=(()=>{
     const U=k.ueber, KT=U?[]:(k.kontakte||[]).slice(0,2);
     ph.forEach((p,i)=>{ const x=xc+i*5; s+=LP(x,tap[p],x,YLS,p)+dot(x,tap[p])+kontakt(x,YLS,k.rcbo?"fils":"ls",18,PC[p]||K)+pin(x,YLS-.6,String(1+2*i))+pin(x,YLS+20.4,String(2+2*i));
       POS[`${k.kz}:${1+2*i}`]=POS[`${k.kz}:${2+2*i}`]=rf(blatt,xc,YLS+9);
-      if(U&&U.k[i]){ const c=U.k[i]; s+=LP(x,YLS+18,x,YK2,p)+kontakt(x,YK2,"sch",16,PC[p]||K)+pin(x,YK2-.6,c[0])+pin(x,YK2+18.4,c[1])+LP(x,YK2+16,x,YKL-.8,p); POS[`${U.bmk}:${c[0]}`]=POS[`${U.bmk}:${c[1]}`]=POS[`${U.bmk}|${c[2]}`]=rf(blatt,x,YK2+8); }
+      /* KNX-Aktorkanal wie hagerCAD (Plan Schenk, Maxi): einfacher Schließer ohne Funktionszeichen und ohne Anschlussnummern – Schütz behält den Halbkreis */
+      if(U&&U.k[i]){ const c=U.k[i]; s+=LP(x,YLS+18,x,YK2,p)+kontakt(x,YK2,U.akt?"":"sch",16,PC[p]||K)+(U.akt?"":pin(x,YK2-.6,c[0])+pin(x,YK2+18.4,c[1]))+LP(x,YK2+16,x,YKL-.8,p); POS[`${U.bmk}:${c[0]}`]=POS[`${U.bmk}:${c[1]}`]=POS[`${U.bmk}|${c[2]}`]=rf(blatt,x,YK2+8); }
       else if(KT.length&&!k.intern){ let y=YLS+18; KT.forEach((c,j)=>{ const yk=YK2+j*28; s+=LP(x,y,x,yk,p)+kontakt(x,yk,"",16,PC[p]||K);
           if(!i) s+=pin(x,yk-.6,c.pins[0]||"")+pin(x,yk+18.4,c.pins[c.pins.length-1]||"");
           y=yk+16; }); s+=LP(x,y,x,YKL-.8,p); }
@@ -190,7 +191,7 @@ const VPG=(()=>{
       else s+=LP(x,YLS+18,x,k.intern?YKL-12:YKL-.8,p); });
     if(!U&&KT.length&&!k.intern) KT.forEach((c,j)=>{ const yk=YK2+j*28; if(n>1) s+=L(xc-1.8,yk+8.3,xc+n*5-1.8,yk+8.3,.25,K,DASH); s+=geraetText(xc-4.4,yk+3,[c.bmk,c.bez||"",POS[c.bmk]?"/"+POS[c.bmk]:c.ref?"/"+c.ref:""]); });
     else if(!U&&k.vp&&k.vp.akt&&!k.intern){ const [ab,...kn]=String(k.vp.akt).split(" "); s+=geraetText(xc-4.4,YK2+3,[ab,kn.join(" ")]); }
-    if(U){ if(n>1) s+=L(xc-1.8,YK2+8.3,xc+n*5-1.8,YK2+8.3,.25,K,DASH); s+=geraetText(xc-4.4,YK2+3,U.akt?[U.bmk,`Kanal ${U.kanal}`]:[U.bmk,POS[U.bmk]?"/"+POS[U.bmk]:""]); }
+    if(U){ if(n>1) s+=L(xc-1.8,YK2+8.3,xc+n*5-1.8,YK2+8.3,.25,K,DASH); s+=geraetText(xc-4.4,YK2+3,U.akt?[U.bmk,`Kanal ${U.kanal}`,U.kan?`${U.kan} fach`:""]:[U.bmk,POS[U.bmk]?"/"+POS[U.bmk]:""]); }
     /* FI/LS (hagerCAD): der N-Pol schaltet mit – eigener Kontakt mit Auslösepfeil, Wirklinie über alle Pole, kein IΔ-Kasten */
     const nPol=k.rcbo&&k.funk.includes("N");
     if(n>1||nPol) s+=wirk(xc,nPol?xc+n*5:xc+(n-1)*5,YLS,18);
@@ -686,7 +687,7 @@ function vpModell(gid,vId){ const L=vtL(gid,vId), g=vtGeb(gid), v=g&&g.verteiler
   const AKT=(v.aktoren||[]).map(a=>({...a,kan:Math.max(1,Math.min(24,+a.kan||8))})), BU="ABCDEFGHIJKLMNOPQRSTUVWX";
   G.forEach(gr=>gr.kreise.forEach(k=>{ const q=k.vp.ak; if(!q) return; const a=AKT.find(x=>x.id===q.a), i=BU.indexOf(q.k); if(!a||i<0||i>=a.kan){ k.aktFehlt=true; return; }
     k.akt={aid:a.id,bmk:a.bmk,kanal:q.k,typ:a.typ||"",pins:[String(2*i+1),String(2*i+2)]};
-    if(!k.ueber) k.ueber={bmk:a.bmk,k:[[k.akt.pins[0],k.akt.pins[1],"K"+q.k]],akt:true,kanal:q.k,aid:a.id}; }));
+    if(!k.ueber) k.ueber={bmk:a.bmk,k:[[k.akt.pins[0],k.akt.pins[1],"K"+q.k]],akt:true,kanal:q.k,kan:a.kan,aid:a.id}; }));
   const ESP=typeof vpEspFinde==="function"?vpEspFinde(g,vId):null;
   const netz=String((ESP&&ESP.netz)||L.netz||"").match(/TN-C-S|TN-S|TN-C|TT|IT/i);
   const logo=(document.querySelector(".logo.l-hell")||{}).src||"";
