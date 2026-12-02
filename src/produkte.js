@@ -206,7 +206,11 @@ function pdStart(){ const R=pdBerReihe();
 function pdPfad(){ const T=[["Produkte",""]]; if(nav.ber) T.push([PD_SORTIMENT[nav.ber]||nav.ber,`data-ber="${nav.ber}"`]); if(nav.g) T.push([nav.g==="*"?"Alle Produkte":nav.g,`data-ber="${nav.ber}" data-g="${esc(nav.g)}"`]);
   return `<nav class="pd-pfad" aria-label="Pfad">${T.map(([t,a],i)=>i<T.length-1?`<button type="button" data-act="pdOrt" ${a}>${esc(t)}</button>${icon("chev")}`:`<b>${esc(t)}</b>`).join("")}</nav>`; }
 /* ---- Seite ---- */
-function pdListe(){ pdFdef(); if(!PD_VOLL) pdLaden(); pdFxOrt();
+/* Ansicht-Umschalter nur, wenn wirklich Produkte gelistet werden – Startseite und Gruppen-Kacheln haben keine Ansichten (Max 02.12.2026) */
+function pdMitProdukten(){ const q=String(query||"").trim(), b=nav.ber||null, g=nav.g||null;
+  return !(!b&&!q) && !(b&&!g&&!q&&PD_GR_K[b]&&!pdFxAnz()); }
+function pdAnsZeigen(){ const z=pdMitProdukten(); queueMicrotask(()=>{ const s=document.querySelector(".pd-seite"); if(s) s.classList.toggle("ohne-ans",!z); }); }
+function pdListe(){ pdFdef(); if(!PD_VOLL) pdLaden(); pdFxOrt(); pdAnsZeigen();
   const q=String(query||"").trim(), b=nav.ber||null, g=nav.g||null;
   if(!b&&!q) return pdStart();
   if(!PD_VOLL&&b!==pdBerReihe()[0]) return `${pdPfad()}<p class="meta" style="text-align:center;margin-top:32px">Die Produktdatenbank wird geladen …</p>`;
@@ -232,7 +236,7 @@ function produkteView(){ pdFdef(); pdFxOrt(); const b=nav.ber||null, an=pdAnsich
   if(!PD_VOLL&&b&&b!==pdBerReihe()[0]) pdLaden();
   const ph=typeof WIDE!=="undefined"&&!WIDE.matches?"Produkt, Hersteller, Artikel-Nr.":`${b?`In ${nav.g&&nav.g!=="*"?nav.g:PD_SORTIMENT[b]} suchen – `:""}Bezeichnung, Hersteller, Artikel- oder Sonepar-Nr.`;
   const sb=searchBar(ph,"").replace(/<\/div>\s*$/,`<button type="button" class="such-f such-ans" data-act="ansMenue" aria-label="Ansicht wechseln" title="Ansicht">${icon((PD_ANS.find(x=>x[0]===an)||PD_ANS[0])[1])}</button></div>`);
-  return `<div class="narrow pd-seite"><div class="bib-kopf">${sb}<div class="seg ans-seg" role="group" aria-label="Ansicht">${pdAnsKn().map(([v,ic,t])=>`<button data-act="pdAnsicht" data-v="${v}" aria-pressed="${an===v}" title="${t}">${icon(ic)}</button>`).join("")}</div></div><div id="res">${pdListe()}</div></div>`; }
+  return `<div class="narrow pd-seite${pdMitProdukten()?"":" ohne-ans"}"><div class="bib-kopf">${sb}<div class="seg ans-seg" role="group" aria-label="Ansicht">${pdAnsKn().map(([v,ic,t])=>`<button data-act="pdAnsicht" data-v="${v}" aria-pressed="${an===v}" title="${t}">${icon(ic)}</button>`).join("")}</div></div><div id="res">${pdListe()}</div></div>`; }
 /* Filter am Handy/Tablet: eigenes Blatt, wirkt sofort */
 function pdFilterDlg(){ const B=pdBasis(); dialog("Filter",`<div id="pdFxDlg" class="pd-fdlg">${pdFacHtml(pdFacetten(B))}</div>`,`<button class="btn-text" data-act="pdFxAlleWeg">Alle löschen</button><span style="flex:1"></span><button class="btn-tonal" data-act="cancel" id="pdFxZu">${B.filter(p=>pdPasst(p)).length} Produkte anzeigen</button>`,{breit:true}); }
 function pdFxNeu(){ const d=document.getElementById("pdFxDlg"); if(d){ const B=pdBasis(); d.innerHTML=pdFacHtml(pdFacetten(B)); const z=document.getElementById("pdFxZu"); if(z) z.textContent=`${B.filter(p=>pdPasst(p)).length} Produkte anzeigen`; } pdNeuZeichnen(); }
