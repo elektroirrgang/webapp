@@ -25,10 +25,13 @@ async function vpHagerLesen(buf){ const lib=await pdfjsLaden(), doc=await lib.ge
         const typ=ist(/^Gateway$/i)||ist(/^DALI$/)?"daligw":ist(/^Spg\.?/i)||ist(/^Spannungsvers/i)?"knxsv":""; if(!typ) return;
         R.bus.push({bmk:kz,art,adr,ma,typ,t:typ==="knxsv"?"Spg.vers.":"Gateway"}); }); }
     if(!/Hauptstromlaufplan/.test(txt)) continue; R.hs++;
+    /* Ordnungsziffern 1:1 übernehmen: Schienen am rechten Rand (erstes Blatt, „L1 1“ … „PE 9“) und Pfeile zur Steuerung („10“ unter „L3“) */
+    if(R.hs===1){ const Wd=pg.getViewport({scale:1}).width; W.filter(l=>!l.rot&&/^(L[123]|N|PE)$/.test(l.s)&&l.x>Wd*.75).forEach(l=>{ const n=W.find(u=>!u.rot&&/^\d{1,2}$/.test(u.s)&&Math.abs(u.y-l.y)<2&&u.x>l.x&&u.x<l.x+25); if(n){ R.railNr=R.railNr||{}; if(!R.railNr[l.s]) R.railNr[l.s]=+n.s; } }); }
+    W.filter(w=>w.rot&&/^\d{1,2}$/.test(w.s)).forEach(w=>{ const l=W.find(v=>v.rot&&/^(L[123]|N)$/.test(v.s)&&Math.abs(v.x-w.x)<1.5&&v.y<w.y&&w.y-v.y<14); if(l) (R.stNr=R.stNr||[]).push({x:w.x,p:l.s,n:+w.s,seite:pn}); });
     /* 02.12.2026 (Merten-Plan): Ziele herausgeführter Adern am Blattrand, z. B. „x  D1, 7.2.1, DA+“ – Gerät, KNX-Adresse, Signal */
     const ZIEL=[]; W.forEach(w=>{ if(!/^DA[+\-−]$/.test(w.s)) return; const row=W.filter(u=>Math.abs(u.y-w.y)<3&&u.x<w.x&&u.x>w.x-140);
       const dev=row.find(u=>/^-?[A-Z]{1,3}\d+,?$/.test(u.s)), adr=row.find(u=>/^\d+\.\d+\.\d+,?$/.test(u.s));
-      if(dev) ZIEL.push({dev:"-"+dev.s.replace(/,$/,"").replace(/^-/,""),adr:adr?adr.s.replace(/,$/,""):"",sig:w.s.replace(/[-−]$/,"−"),y:w.y}); });
+      if(dev) ZIEL.push({dev:"-"+dev.s.replace(/,$/,"").replace(/^-/,""),adr:adr?adr.s.replace(/,$/,""):"",sig:w.s.replace(/[-−]$/,"−"),y:w.y,nr:(row.find(u=>/^\d{1,2}$/.test(u.s))||{}).s||""}); });
     const zeile=(re,x1=120)=>{ const L=W.filter(w=>w.x<x1&&!w.rot), Z={}; L.forEach(w=>{ const k=Math.round(w.y/3); (Z[k]=Z[k]||[]).push(w); });
       const hit=Object.values(Z).map(a=>a.sort((p,q)=>p.x-q.x)).find(a=>re.test(a.map(w=>w.s).join(" "))); return hit?hit[0].y:null; };
     const yW=zeile(/^Kabel BMK/), yTyp=zeile(/^Kabel Typ/), yQ=zeile(/^Querschnitt/), yLen=zeile(/^Kabel L/), yA=zeile(/^Abgang BMK/), yIb=zeile(/^Strom Ib/), yNr=zeile(/^Nummer/);
@@ -84,8 +87,8 @@ async function vpHagerLesen(buf){ const lib=await pdfjsLaden(), doc=await lib.ge
           /* Ziel vom Blattrand übernehmen (ein Gateway je Blatt wie im Merten-Plan; bei mehreren das erste) – dann zeichnet der Plan die Adern durch */
           const d0=ZIEL[0]; if(d0){ const Zd=ZIEL.filter(q=>q.dev===d0.dev).sort((a,b)=>a.y-b.y), frei=[...Zd];
             /* erst nach Signal, sonst nach Reihenfolge – fängt Schreibfehler im Plan ab (Merten Blatt 2: zweimal „DA+“) */
-            zus.forEach(z=>{ const i=frei.findIndex(q=>q.sig===z.f); if(i>=0){ const t=frei.splice(i,1)[0]; z.z=`${t.dev} ${z.f}`; if(t.adr) z.adr=t.adr; } });
-            zus.forEach(z=>{ if(!z.z&&frei.length){ const t=frei.shift(); z.z=`${t.dev} ${z.f}`; if(t.adr) z.adr=t.adr; } }); } } else Res=rest; }
+            zus.forEach(z=>{ const i=frei.findIndex(q=>q.sig===z.f); if(i>=0){ const t=frei.splice(i,1)[0]; z.z=`${t.dev} ${z.f}`; if(t.adr) z.adr=t.adr; if(t.nr) z.nr=t.nr; } });
+            zus.forEach(z=>{ if(!z.z&&frei.length){ const t=frei.shift(); z.z=`${t.dev} ${z.f}`; if(t.adr) z.adr=t.adr; if(t.nr) z.nr=t.nr; } }); } } else Res=rest; }
       else { Lk=K.slice(0,iN>=0?iN:iPE>=0?iPE:K.length).filter(w=>/^\d+$/.test(w.s)); Res=K.slice((iPE>=0?iPE:iN)+1).filter(w=>/^\d+$/.test(w.s)); }
       /* LS: dessen Anschlüsse über den Klemmen liegen, sonst der nächste links */
       const kx=K.map(w=>w.x), ls=R.geraete.filter(g=>g.seite===pn&&!g.rcd&&!g.spd).map(g=>({g,t:kx.length?Math.min(...g.pins.concat([g.x+30]).map(px=>Math.min(...kx.map(x=>Math.abs(x-px))))):Math.abs(g.x+40-xc)})).sort((p,q)=>p.t-q.t)[0];
@@ -122,7 +125,7 @@ function vpHagerEintraege(R){ const E=[];
     const schutz=g.ch&&g.In?`${g.ch}${g.In}${g.kA?` ${g.kA} kA`:""}${g.rcbo?` FI/LS ${g.idn||30} mA${g.typ?" Typ "+g.typ:""}`:""}`:g.In?`${g.In} A`:"";   /* 02.12.2026: Schaltvermögen mitnehmen */
     const adern=a?a.L.length+(a.N?1:0)+(a.PE?1:0)+a.reserve.length+(a.zus||[]).length:0;
     if(g.spd){ E.push({art:"ge",kz:g.kz,bez:"Überspannungsschutz",schutz:"",pole:g.pole}); return; }
-    E.push({art:a||(g.ch&&+g.In<35)?"sk":"ge",kz:g.kz,bez,ph:g.pole>=3?"":((R.ph||{})[String(g.kz).replace(/^-/,"")]||""),was:z.length>1?z[0]:"",wo:z.length>1?z.slice(1).join(" "):"",code:g.code||"",steuer:!a&&!/^-Q/.test(g.kz)&&g.ch?true:false,zus:a?a.zus:[],zusHk:a&&a.zus&&a.zus.length&&g.rcbo?"1":"",schutz,pole:g.pole>=3?3:1,kabel:a?a.kabel:"",leitung:a&&(a.typ||a.qs)?`${a.typ||"NYM-J"} ${a.qs||""}`.trim():"",laenge:a&&a.laenge?parseFloat(String(a.laenge).replace(",",".")):null,
+    E.push({art:a||(g.ch&&+g.In<35)?"sk":"ge",kz:g.kz,bez,ph:g.pole>=3?"":((R.ph||{})[String(g.kz).replace(/^-/,"")]||""),was:z.length>1?z[0]:"",wo:z.length>1?z.slice(1).join(" "):"",code:g.code||"",steuer:!a&&!/^-Q/.test(g.kz)&&g.ch?true:false,stOrd:!a&&g.ch?Object.fromEntries((R.stNr||[]).filter(q=>q.seite===g.seite&&g.pins.some(px=>Math.abs(px-q.x)<8)).map(q=>[q.p,q.n])):{},zus:a?a.zus:[],zusHk:a&&a.zus&&a.zus.length&&g.rcbo?"1":"",schutz,pole:g.pole>=3?3:1,kabel:a?a.kabel:"",leitung:a&&(a.typ||a.qs)?`${a.typ||"NYM-J"} ${a.qs||""}`.trim():"",laenge:a&&a.laenge?parseFloat(String(a.laenge).replace(",",".")):null,
       leiste:a?a.leiste:"",adern,akt:a?a.akt:"",kontakte:a?a.kontakte||[]:[],abg:a?a.abg:"",reserve:a?a.reserve.length:0,mehr:g.abg.length>1?g.abg.length:0}); });
   return E; }
 
@@ -172,7 +175,8 @@ async function vpImportOk(){ if(!VPI) return; const F=formVals(); let gid=nav.g,
   /* 02.12.2026 (Merten F78): LS ohne eigene Klemmen und ohne Kabel versorgt eine Steuerung – als Steuerung anlegen, Plan zeigt dann Pfeile in den Steuerstromlauf */
   if(v) A.forEach(({e})=>{ if(!e.steuer) return; const s=g.stromkreise.find(x=>x.vId===vId&&norm(x.nr)===norm(e.kz)); if(!s) return; v.strg=v.strg||[];
     if(v.strg.some(S=>S.ls===s.id)) return; const da=new Set(["-X1",...v.strg.map(S=>S.leiste)]); let n=2; while(da.has(`-X${n}`)) n++;
-    v.strg.push({id:uid(),name:e.bez||"Steuerung",leiste:`-X${n}`,ls:s.id,geraete:[],pfade:[]}); });
+    v.strg.push({id:uid(),name:e.bez||"Steuerung",leiste:`-X${n}`,ls:s.id,geraete:[],pfade:[],...(e.stOrd&&Object.keys(e.stOrd).length?{ord:e.stOrd}:{})}); });
+  if(v&&VPI.R&&VPI.R.railNr){ v.vplan=v.vplan||{}; if(!v.vplan.ord) v.vplan.ord={...VPI.R.railNr}; }
   /* Einspeisung aus dem Plan: Kabel-BMK, Abgang-BMK, Herkunft (z. B. „HV1“ – gibt es den Verteiler im Gebäude, wird er verknüpft) */
   if(v&&VPI.R&&VPI.R.esp){ const X=VPI.R.esp; v.vplan=v.vplan||{}; const es=v.vplan.esp=v.vplan.esp||{}; if(X.w&&!es.w) es.w=X.w; if(X.abg&&!es.abg) es.abg=X.abg;
     if(X.von&&!es.von&&!es.vonTxt){ const z=g.verteiler.find(x=>x.id!==vId&&norm(x.name)===norm(X.von)); if(z){ es.q="vt"; es.von=z.id; } else es.vonTxt=X.von; } }
