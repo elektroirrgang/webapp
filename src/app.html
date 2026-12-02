@@ -349,6 +349,9 @@ details.optrows .mrow:first-of-type{border-top:0}
 .iso-alle{display:block;margin:12px 0 0;width:100%}
 .bed-jetzt{display:inline-flex;align-items:center;gap:8px}
 .row2.gt-r{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.gt-akt{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.gt-akt .btn-tonal{display:inline-flex;flex-direction:row;align-items:center;gap:8px;min-height:40px;padding:0 16px 0 12px}
+.gt-akt .btn-tonal svg{width:18px;height:18px;flex:none}
 .iz{display:flex;gap:12px;padding:3px 0}
 .iz span{flex:none;width:118px;color:var(--on-sv);font-size:13px}
 .iz b{font-weight:600}
@@ -2729,6 +2732,7 @@ function stErzeugen(liste,D){
     for(let i=0;i<n;i++){ const s=newSaeule(1,g.bauart); s.name=""; if(n>1){ s.gr=gr; s.frisch=true; } if(g.lpark) s.lpark=g.lpark;
       if(vor){ [...ST_GERAET.filter(k=>k!=="fw"),...ST_TECHNIK].forEach(k=>{ if(vor[k]!==undefined) s[k]=vor[k]; }); }
       if(typ){ s.typ=typ.trim(); if(!vor) katAnwenden(s,kat); }
+      s.bauart=g.bauart||BAUART(s);   /* die im Fenster gewählte Bauart gilt – der Katalog überschreibt sie nicht (02.12.2026) */
       neu.push(s); } }
   return neu;
 }
@@ -2765,22 +2769,55 @@ function gtDlg(sid,lid,gids){ const o=ortFest(sid,lid); if(!o) return; const G=g
     <div class="fg1">${viele?"":`<div class="row2 gt-r">${tf("gtName","Bezeichnung",g.name||"",{form:true})}${tf("gtSn","Seriennummer",g.sn||"",{form:true})}</div>${tf("gtOrt","Stellplatz / Position",g.ort||"",{form:true,ph:"z. B. P3"})}`}
       ${mitLp?`${tf("gtLp","Ladepark (für das Standort-Protokoll)",lpGleich?g.lpark||"":"",{form:true,list:"dl-gtlp",ph:"z. B. Mitarbeiterparkplatz Mennekes"})}${datalist("dl-gtlp",lpNamen(sid,o.geraete))}`:""}
       ${tf("gtTyp","Hersteller / Typ",g.typ||"",{form:true,list:"dl-gttyp"})}${datalist("dl-gttyp",stTypListe())}
-      <div class="row2 gt-r">${sf("gtPh","Anschluss",String(g.phasen||3),[["3","3-phasig"],["1","1-phasig"]],{form:true})}${sf("gtLps","Ladepunkte",String(g.lps||1),[["1","1"],["2","2"]],{form:true})}</div></div>
-    <div class="lbl" style="margin:16px 0 8px">Absicherung im Verteiler und Zuleitung</div><div class="fg1">${gtTechnik(g)}</div>`,
-    `${!viele&&g.sn?`<button class="btn-text" data-act="akte" data-sn="${esc(g.sn)}">Geräteakte</button>`:""}<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="gtOk">Speichern</button>`,{breit:true}); }
-function gtSpeichern(){ const D=gtD; if(!D) return; const F=formVals(), o=ortFest(D.sid,D.lid); if(!o) return;
+      <div class="reihe3">${sf("gtBa","Bauart",G.every(x=>BAUART(x)===BAUART(g))?BAUART(g):"",[...(G.every(x=>BAUART(x)===BAUART(g))?[]:[["","– unverändert –"]]),...BAUARTEN.map(x=>[x[0],x[1]])],{form:true})}${sf("gtPh","Anschluss",String(g.phasen||3),[["3","3-phasig"],["1","1-phasig"]],{form:true})}${sf("gtLps","Ladepunkte",String(g.lps||1),[["1","1"],["2","2"]],{form:true})}</div></div>
+    <div class="lbl" style="margin:16px 0 8px">Absicherung im Verteiler und Zuleitung</div><div class="fg1">${gtTechnik(g)}</div>
+    ${viele?"":`<div class="gt-akt">
+      <button type="button" class="btn-tonal" data-act="gtDup">${icon("copy")}Duplizieren</button>
+      <button type="button" class="btn-tonal" data-act="gtAusUm">${icon(g.aus?"sync":"wallbox")}${g.aus?"Wieder in Betrieb":"Außer Betrieb nehmen"}</button>
+      ${g.sn?`<button type="button" class="btn-tonal" data-act="akte" data-sn="${esc(g.sn)}">${icon("book")}Geräteakte</button>`:""}</div>`}`,
+    `${viele?"":`<button class="btn-text danger" data-act="gtDelAsk">Löschen</button>`}<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="gtOk">Speichern</button>`,{breit:true}); }
+function gtSpeichern(still){ const D=gtD; if(!D) return; const F=formVals(), o=ortFest(D.sid,D.lid); if(!o) return;
   const G=D.gids.map(id=>o.geraete.find(g=>g.gid===id)).filter(Boolean), viele=G.length>1;
   G.forEach(g=>{ if(!viele){ g.name=F.gtName; g.sn=F.gtSn; g.ort=F.gtOrt; }
     if(F.gtLp!==undefined&&(!viele||F.gtLp)) g.lpark=F.gtLp;
     if(!viele||F.gtTyp){ if(katNorm(g.typ||"")!==katNorm(F.gtTyp||"")) delete g.katId; g.typ=F.gtTyp; }
-    g.phasen=+F.gtPh||3; g.lps=+F.gtLps||1; gtLesen(F,g); });
+    if(F.gtBa) g.bauart=F.gtBa; g.phasen=+F.gtPh||3; g.lps=+F.gtLps||1; gtLesen(F,g); });
   nummeriere(o.geraete.filter(g=>!g.aus)); saveRec(ortKind(D.lid,D.sid),o,false);
   /* offene Prüfung am Ort mitziehen – sonst schreibt sie beim nächsten Speichern die alten Werte zurück */
   const p=pruefAt(D.sid,D.lid)[0];
   if(p&&istAktuell(p)&&!hatPdf(p)){ const c=cur&&cur.id===p.id?cur:JSON.parse(JSON.stringify(p)); let ch=false;
     G.forEach(g=>{ const x=c.s.find(s=>(s.gid||s.id)===g.gid); if(!x) return; GT_FELD.forEach(k=>{ if(g[k]===undefined) delete x[k]; else x[k]=JSON.parse(JSON.stringify(g[k])); }); delete x.frisch; ch=true; });
     if(ch){ if(c===cur){ dirtyCur=true; saveNow(); } else saveRec("pruefungen",c,false); } }
-  geraeteGeaendert(D.sid,D.lid); gtD=null; closeOverlays(); softRender(); toast(viele?`${G.length} Geräte gespeichert`:`${G[0].name||"Gerät"} gespeichert`); }
+  geraeteGeaendert(D.sid,D.lid); gtD=null; closeOverlays(); softRender(); if(!still) toast(viele?`${G.length} Geräte gespeichert`:`${G[0].name||"Gerät"} gespeichert`); }
+/* ===== Gerät duplizieren und löschen (Max 02.12.2026) =====
+   Duplizieren übernimmt alles außer Seriennummer, Stellplatz, Beschriftung und QR-Aufkleber – die sind je Gerät eigen. */
+let gtDupZiel=null;
+function gtDupDlg(sid,lid,gid){ const o=ortFest(sid,lid), g=o&&o.geraete.find(x=>x.gid===gid); if(!g) return; gtDupZiel={sid,lid,gid};
+  dialog("Gerät duplizieren",`<p class="sup" style="margin:0 0 12px"><b>${esc(g.name||"Gerät")}</b>${g.typ?` · ${esc(g.typ)}`:""} – mit Absicherung, Zuleitung und Typ. Seriennummer, Stellplatz und Beschriftung trägst du je Gerät ein.</p>
+    <div class="fg1">${tf("gtDupN","Wie oft?","1",{form:true,im:"numeric",sfx:"Stück"})}</div>
+    <div class="chips" style="margin-top:12px">${[1,2,3,4,5,10].map(n=>`<button type="button" class="chip" data-act="gtDupN" data-n="${n}">${n}</button>`).join("")}</div>`,
+    `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="gtDupOk">Duplizieren</button>`);
+  setTimeout(()=>{ const i=document.querySelector('#dlg [data-f="gtDupN"]'); if(i){ i.focus(); i.select(); } },60); }
+function gtDuplizieren(n){ const Z=gtDupZiel; gtDupZiel=null; if(!Z) return; n=Math.max(1,Math.min(50,parseInt(n,10)||0)); if(!n){ toast("Bitte eine Anzahl eingeben"); return; }
+  const o=ortFest(Z.sid,Z.lid), i=o?o.geraete.findIndex(x=>x.gid===Z.gid):-1; if(i<0) return; const g=o.geraete[i];
+  const K=Array.from({length:n},()=>{ const k=JSON.parse(JSON.stringify(g)); k.gid=uid(); k.name=""; k.sn=""; k.ort=""; k.bmk=""; delete k.qr; delete k.aus; return k; });
+  o.geraete.splice(i+1,0,...K); nummeriere(o.geraete.filter(x=>!x.aus)); saveRec(ortKind(Z.lid,Z.sid),o,false); geraeteGeaendert(Z.sid,Z.lid); closeOverlays(); softRender();
+  toast(n===1?`${K[0].name} angelegt`:`${n} Geräte angelegt`,"Rückgängig",()=>{ const o2=ortFest(Z.sid,Z.lid); if(!o2) return; const weg=new Set(K.map(k=>k.gid)); o2.geraete=o2.geraete.filter(x=>!weg.has(x.gid)); geraetAusPruefung(Z.sid,Z.lid,weg); nummeriere(o2.geraete.filter(x=>!x.aus)); saveRec(ortKind(Z.lid,Z.sid),o2,false); softRender(); }); }
+/* nimmt Geräte aus der laufenden Prüfung am Ort (ohne PDF) – sonst schreibt sie die Geräte beim nächsten Speichern zurück */
+function geraetAusPruefung(sid,lid,gids){ const p=pruefAt(sid,lid)[0]; if(!p||!istAktuell(p)||hatPdf(p)) return null;
+  const c=cur&&cur.id===p.id?cur:JSON.parse(JSON.stringify(p)), vorher=JSON.parse(JSON.stringify(c.s)); c.s=c.s.filter(x=>!gids.has(x.gid||x.id)); if(c.s.length===vorher.length) return null;
+  if(!c.s.length) c.s.push(newSaeule(1,BAUART(vorher[0]))); nummeriere(c.s); if(c===cur){ dirtyCur=true; saveNow(); } else saveRec("pruefungen",c,false); return {id:p.id,s:vorher}; }
+let gtDelZiel=null;
+function gtDelAsk(sid,lid,gid){ const o=ortRec(sid,lid); if(SYNC_ON&&o&&!o.demo&&!canEdit(o)){ toast("Zum Löschen bitte anmelden"); return; } const g=((o&&o.geraete)||geraeteOrt(sid,lid)).find(x=>x.gid===gid); if(!g) return; gtDelZiel={sid,lid,gid};
+  const p=pruefAt(sid,lid)[0], lauf=p&&istAktuell(p)&&!hatPdf(p)&&p.s.find(x=>(x.gid||x.id)===gid), mw=lauf&&begonnen(lauf);
+  confirmDlg("Gerät löschen?",`„${g.name||"Gerät"}“ wird vom ${lid?"Ladepark":"Standort"} entfernt${lauf?` und aus der laufenden Prüfung genommen${mw?" – inklusive der dort schon eingetragenen Werte":""}`:""}. Abgeschlossene Prüfungen und PDFs bleiben unverändert. Wurde das Gerät nur abgebaut, nimm es lieber außer Betrieb – dann bleibt es in der Geräteakte sichtbar.`,"Löschen","gtDel"); }
+function gtLoeschen(){ const Z=gtDelZiel; gtDelZiel=null; closeOverlays(); if(!Z) return; const o=ortFest(Z.sid,Z.lid); if(!o) return;
+  const vorG=JSON.parse(JSON.stringify(o.geraete)), g=o.geraete.find(x=>x.gid===Z.gid); if(!g) return;
+  o.geraete=o.geraete.filter(x=>x.gid!==Z.gid); nummeriere(o.geraete.filter(x=>!x.aus)); saveRec(ortKind(Z.lid,Z.sid),o,false);
+  const vorP=geraetAusPruefung(Z.sid,Z.lid,new Set([Z.gid])); softRender();
+  toast(`${g.name||"Gerät"} gelöscht`,"Rückgängig",()=>{ const o2=ortFest(Z.sid,Z.lid); if(!o2) return; o2.geraete=vorG; saveRec(ortKind(Z.lid,Z.sid),o2,false);
+    if(vorP){ const p=DB.pruefungen.get(vorP.id); const c=cur&&cur.id===vorP.id?cur:p&&JSON.parse(JSON.stringify(p)); if(c){ c.s=vorP.s; if(c===cur){ dirtyCur=true; saveNow(); } else saveRec("pruefungen",c,false); } }
+    softRender(); }); }
 function uebertragDialog(){
   const q=cur.s[nav.si], andere=cur.s.map((s,i)=>({s,i})).filter(x=>x.i!==nav.si);
   const vor=x=>BAUART(x.s)===BAUART(q)&&(!x.s.typ||katNorm(x.s.typ)===katNorm(q.typ));
@@ -2839,7 +2876,7 @@ function swipeEnd(){ if(!swipe) return; const {sw,li,dx,on}=swipe; swipe=null; i
   sw.classList.remove("drag"); swipe_block=Date.now();
   const kind=sw.dataset.kind, far=Math.abs(dx)>sw.offsetWidth*0.35;
   if(sw.dataset.gid!==undefined){ li.style.transform=""; setTimeout(()=>sw.classList.remove("to-r","to-l"),220);
-    if(far&&dx<0){ const o=ortRec(sw.dataset.sid,sw.dataset.lid||null), g=((o&&o.geraete)||geraeteOrt(sw.dataset.sid,sw.dataset.lid||null)).find(x=>x.gid===sw.dataset.gid); geraetAusSetzen(sw.dataset.sid,sw.dataset.lid||null,sw.dataset.gid,!(g&&g.aus)); }
+    if(far&&dx<0) gtDelAsk(sw.dataset.sid,sw.dataset.lid||null,sw.dataset.gid);
     return; }
   if(sw.dataset.si!==undefined){
     if(far&&dx<0&&canEdit(cur)){ li.style.transform="translateX(-110%)"; setTimeout(()=>saeuleEntfernen(+sw.dataset.si),180); }
@@ -2906,13 +2943,14 @@ function geraetItem(t){ const T=geraeteTreffer(t.s.sn), r=saeuleResult(t.s);
 const ortRec=(sid,lid)=>lid?ladeparkOf(lid):kOrt(sid)?kundeOf(sid.slice(2)):standortOf(sid), ortKind=(lid,sid)=>lid?"ladeparks":kOrt(sid)?"kunden":"standorte";
 const STAMM_AUS=["id","gid","lp","sicht","fotos","aus","qr","frisch","gr","quelle"];   /* qr: Wallbox-Aufkleber gehört zum Gerät am Ort, nicht zur Prüfung */
 const stamm=s=>{ const o={}; for(const k in s) if(!STAMM_AUS.includes(k)) o[k]=JSON.parse(JSON.stringify(s[k])); return o; };
-const begonnen=s=>Object.keys(s.sicht||{}).length>0||Object.keys(s.fotos||{}).length>0||(s.lp||[]).some(l=>Object.values(l.v||{}).some(v=>v!==""&&v!=null)||(l.bem||"").trim());
+/* Vorgabewerte eines leeren Ladepunkts (z. B. Messspannung 500 V) zählen nicht als „begonnen“ (02.12.2026) */
+const begonnen=s=>{ const V0=newLP().v||{}; return Object.keys(s.sicht||{}).length>0||Object.keys(s.fotos||{}).length>0||(s.lp||[]).some(l=>Object.entries(l.v||{}).some(([k,v])=>v!==""&&v!=null&&v!==V0[k])||(l.bem||"").trim()); };
 function geraeteOrt(sid,lid){ const o=ortRec(sid,lid); if(o&&Array.isArray(o.geraete)) return o.geraete;
   const p=pruefAt(sid,lid)[0]; return p?p.s.map(x=>Object.assign(stamm(x),{gid:x.gid||x.id})):[]; }
 function ortFest(sid,lid){ const o=ortRec(sid,lid); if(!o) return null; if(!Array.isArray(o.geraete)) o.geraete=JSON.parse(JSON.stringify(geraeteOrt(sid,lid))); return o; }
 const istAktuell=p=>!!p&&(pruefAt(p.standortId,p.ladeparkId)[0]||{}).id===p.id;
 const hatPdf=p=>PROT.some(x=>x.pruefungId===p.id);
-function stAusGeraet(g){ const s=Object.assign(newSaeule(1,g.bauart||"Wallbox"),stamm(g)); s.gid=g.gid; s.lp=[newLP(),newLP()]; s.sicht={}; s.fotos={}; return s; }
+function stAusGeraet(g){ const s=Object.assign(newSaeule(1,BAUART(g)),stamm(g)); s.bauart=BAUART(g); s.gid=g.gid; s.lp=[newLP(),newLP()]; s.sicht={}; s.fotos={}; return s; }
 /* holt neue/stillgelegte Geräte des Orts in eine Prüfung; true = geändert */
 function abgleich(p,neuAbgewaehlt=true){ if(!p||!istAktuell(p)) return false; let ch=false;
   p.s.forEach(x=>{ if(!x.gid){ x.gid=x.id; ch=true; } });
@@ -2934,14 +2972,14 @@ function geraetAusSetzen(sid,lid,gid,aus){ const o=ortFest(sid,lid); if(!o) retu
   toast(aus?`${g.name||"Gerät"} außer Betrieb`:`${g.name||"Gerät"} wieder in Betrieb`,"Rückgängig",()=>geraetAusSetzen(sid,lid,gid,!aus)); }
 function geraetOrtItem(g,i,sid,lid){ const T=pruefAt(sid,lid).map(p=>({p,s:p.s.find(x=>(x.gid||x.id)===g.gid)})).filter(t=>t.s), L=T[0], r=L?saeuleResult(L.s):"open";
   const n=g.sn?geraeteTreffer(g.sn).length:T.length;
-  return `<div class="sw" data-gid="${esc(g.gid)}" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}"><div class="sw-bg"><span class="l"></span><span class="r">${g.aus?"Wieder in Betrieb":"Außer Betrieb"}${icon(g.aus?"sync":"del")}</span></div>
+  return `<div class="sw" data-gid="${esc(g.gid)}" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}"><div class="sw-bg"><span class="l"></span><span class="r">Löschen${icon("del")}</span></div>
     <div class="li" role="button" tabindex="0" data-act="gtAuf" data-gid="${esc(g.gid)}" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}" data-sn="${esc(g.sn||"")}">${stAv(g)}<span class="lt"><span class="h">${esc(sName(g,i))}</span>
     <span class="s">${esc([g.lpark,g.typ,g.sn?`SN ${g.sn}`:"",g.ort,g.absIn&&g.absTyp!=="manuell"?`${String(g.absTyp||"").replace("LS ","")}${g.absIn} A`:""].filter(Boolean).join(" · ")||"Antippen: Typ, Absicherung, Leitung eintragen")}</span><span class="st">${g.aus?pill("open","außer Betrieb"):L?pill(r,r==="ok"?"zuletzt i. O.":r==="bad"?"zuletzt Mängel":"zuletzt offen"):pill("open","noch nicht geprüft")}${n?pill("open",`${n} Prüfung${n===1?"":"en"}`):""}</span></span>${icon("chev")}</div></div>`; }
 function geraeteSektion(sid,lid){ const G=geraeteOrt(sid,lid), A=G.filter(g=>!g.aus), X=G.filter(g=>g.aus), ed=!SYNC_ON||canEdit(ortRec(sid,lid))||(ortRec(sid,lid)||{}).demo;
   return `<div class="sec-row"><div class="sec-lbl">Geräte${A.length?` · ${A.length}`:""}</div>${ed?`<button class="btn-text" data-act="geraetNeu" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}">${icon("add")}Gerät</button>`:""}</div>`
     +(A.length?`<div class="list">${A.map((g,i)=>geraetOrtItem(g,i,sid,lid)).join("")}</div>`:`<p class="meta">Noch keine Geräte – über „Gerät“ anlegen.</p>`)
     +(X.length?`<details class="aus-g"><summary class="sec-lbl">Außer Betrieb · ${X.length}</summary><div class="list">${X.map((g,i)=>geraetOrtItem(g,i,sid,lid)).join("")}</div></details>`:"")
-    +(A.length&&ed?`<p class="hint">Gerät nach links wischen: außer Betrieb nehmen</p>`:"")+qrWbOrtZeile(sid,lid); }
+    +(A.length&&ed?`<p class="hint">Gerät antippen: bearbeiten, duplizieren oder außer Betrieb nehmen · nach links wischen: löschen</p>`:"")+qrWbOrtZeile(sid,lid); }
 function verlaufKopf(standortId,ladeparkId){ const p=pruefAt(standortId,ladeparkId)[0]; if(!p||!p.a||!p.a.naechste) return "";
   const t=today(), kl=p.a.naechste<t?"bad":p.a.naechste<=new Date(Date.now()+90*864e5).toISOString().slice(0,10)?"wip":"open";
   return `<p class="faellig-zeile">${icon("pending")}Nächste Prüfung fällig: <b>${esc(deDate(p.a.naechste))}</b> ${pill(kl,kl==="bad"?"überfällig":kl==="wip"?"bald":"geplant")}</p>`; }
@@ -2979,7 +3017,7 @@ document.addEventListener("contextmenu",e=>{ const sw=e.target.closest&&e.target
     kontextMenu(e.clientX,e.clientY,[auf,{t:pin?"Nicht mehr anpinnen":"Anpinnen",ic:pin?"pinOff":"pin",fn:()=>{ const i=META.pins.indexOf(id); if(i>=0) META.pins.splice(i,1); else META.pins.push(id); metaSave(); softRender(); toast(i<0?"Angepinnt – steht jetzt auf der Startseite":"Nicht mehr angepinnt"); }},
       "-",{t:"Löschen",ic:"del",gefahr:true,fn:()=>locLoeschenFragen(sw.dataset.kind,id)}]); return; }
   if(sw.dataset.gid!==undefined){ e.preventDefault(); const o=ortRec(sw.dataset.sid,sw.dataset.lid||null), g=((o&&o.geraete)||geraeteOrt(sw.dataset.sid,sw.dataset.lid||null)).find(x=>x.gid===sw.dataset.gid);
-    kontextMenu(e.clientX,e.clientY,[auf,{t:g&&g.aus?"Wieder in Betrieb":"Außer Betrieb",ic:"wallbox",fn:()=>geraetAusSetzen(sw.dataset.sid,sw.dataset.lid||null,sw.dataset.gid,!(g&&g.aus))}]); return; }
+    kontextMenu(e.clientX,e.clientY,[auf,{t:"Duplizieren",ic:"copy",fn:()=>gtDupDlg(sw.dataset.sid,sw.dataset.lid||null,sw.dataset.gid)},{t:g&&g.aus?"Wieder in Betrieb":"Außer Betrieb",ic:"wallbox",fn:()=>geraetAusSetzen(sw.dataset.sid,sw.dataset.lid||null,sw.dataset.gid,!(g&&g.aus))},"-",{t:"Löschen",ic:"del",gefahr:true,fn:()=>gtDelAsk(sw.dataset.sid,sw.dataset.lid||null,sw.dataset.gid)}]); return; }
   if(sw.dataset.si!==undefined&&canEdit(cur)){ e.preventDefault(); kontextMenu(e.clientX,e.clientY,[auf,"-",{t:"Ladestation entfernen",ic:"del",gefahr:true,fn:()=>saeuleEntfernen(+sw.dataset.si)}]); return; }
 });
 function pMenu(id){
@@ -3164,6 +3202,12 @@ document.addEventListener("click",ev=>{
     if(!ed){ if(b.dataset.sn){ closeOverlays(); go({v:"geraet",sn:b.dataset.sn,von:{...nav}}); } else toast("Keine Berechtigung, die Gerätedaten zu ändern"); return; }
     gtDlg(sid,lid,[b.dataset.gid]); return; }
   case "gtOk": gtSpeichern(); return;
+  case "gtDup": { const D=gtD; if(!D) return; const gid=D.gids[0]; gtSpeichern(true); gtDupDlg(D.sid,D.lid,gid); return; }
+  case "gtDupN": { const i=document.querySelector('#dlg [data-f="gtDupN"]'); if(i) i.value=b.dataset.n; document.querySelectorAll('#dlg [data-act="gtDupN"]').forEach(x=>x.setAttribute("aria-pressed",String(x===b))); return; }
+  case "gtDupOk": gtDuplizieren(formVals().gtDupN); return;
+  case "gtAusUm": { const D=gtD; if(!D) return; const gid=D.gids[0]; gtSpeichern(true); const o=ortRec(D.sid,D.lid), g=o&&(o.geraete||[]).find(x=>x.gid===gid); geraetAusSetzen(D.sid,D.lid,gid,!(g&&g.aus)); return; }
+  case "gtDelAsk": { const D=gtD; if(!D) return; gtD=null; gtDelAsk(D.sid,D.lid,D.gids[0]); return; }
+  case "gtDel": gtLoeschen(); return;
   case "geraetNeu": { const sid=b.dataset.sid, lid=b.dataset.lid||null, G=geraeteOrt(sid,lid); stDialog({mode:"ort",s:sid,l:lid,bauart:BAUART(G[G.length-1]||{})}); return; }
   case "stOk": if(!stDlg) return; if(stDlg.mode==="add"&&!canEdit(cur)) return; stAnlegen(); return;
   case "katEdit": katDialog(DB.katalog.get(nav.id)); return;
