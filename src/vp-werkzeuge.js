@@ -339,7 +339,7 @@ document.addEventListener("contextmenu",e=>{ if(nav.v!=="vplan"||!e.target.close
     vpnAlle().length?{t:"Alle Objekte auswählen",ic:"vpwAuswahl",kurz:"Strg+A",fn:()=>{ VP.nsel=new Set(vpnAlle().map(q=>q.id)); VP.sel=null; VP.msel.clear(); VP.panel=true; render(); }}:null,"-",
     {t:"Ganzes Blatt",ic:"vpwFit",kurz:"0",fn:vpFit},darf?{t:"Neues Blatt",ic:"vpwBlattNeu",fn:()=>vpBlattNeuDlg()}:null,
     frei&&darf?{t:"Blatt umbenennen …",ic:"vpwBearb",fn:()=>vpBlattNeuDlg(B.fid)}:null,frei&&darf?{t:"Blatt löschen",ic:"vpwLoeschen",gefahr:true,fn:()=>vpBlattWeg(B.fid)}:null,"-",
-    {t:"Drucken / PDF",ic:"druck",kurz:"Strg+P",fn:vpDrucken}].filter(Boolean)); },true);
+    {t:"Drucken / PDF",ic:"druck",kurz:"Strg+P",fn:vpDruckDlg}].filter(Boolean)); },true);
 function vpSymWahl(x,y,fn){ vpSymKatMenue(x,y,{akt:VP.symWahl,wahl:s=>{ VP.symWahl=s; vpnStilMerk(); fn(s); }}); }
 function vpTabMenue(x,y,i){ const S=VP.S||[], B=S[i]; if(!B) return; const darf=vpDarf(), frei=B.art==="frei", F=(VP.M&&VP.M.frei)||[], j=frei?F.findIndex(f=>f.id===B.fid):-1;
   kontextMenu(x,y,[{t:"Öffnen",ic:"vpbDeck",fn:()=>{ nav.b=i; render(); }},darf?{t:"Neues Blatt",ic:"vpwBlattNeu",fn:()=>vpBlattNeuDlg()}:null,

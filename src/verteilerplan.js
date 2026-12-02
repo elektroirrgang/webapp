@@ -746,7 +746,7 @@ function vpBandKompakt(G){ return G.map(([t,I])=>!I.length?"":`<div class="vpk-g
 function vpBefehlListe(M,S,b,darf){ const B=vpBefehle(M,S,b,darf), L=[]; const add=it=>{ if(!it.aus&&!L.some(x=>x.t===it.t&&x.act===it.act&&x.v===it.v)) L.push({...it,t:String(it.t).replace(/­/g,"")}); };
   B.Datei.filter(it=>!it.sep).forEach(add); VP_REG.slice(1).forEach(r=>(B[r]||[]).forEach(([,I])=>I.forEach(add)));
   S.forEach((y,i)=>add({act:"vpBlatt",t:`Blatt ${i+1}: ${y.titel}${y.unter?" · "+y.unter:""}`,i:"doc",v:String(i)})); return L; }
-function vpView(){ VP._schirm=true; vpHStart(); const M=vpModell(nav.g,nav.id);
+function vpView(){ VP._schirm=true; vpHStart(); VP.farbe=vpAnsicht("vpFarbe",false); const M=vpModell(nav.g,nav.id);
   if(!M) return pwHuelle(pwKopf({titel:"Verteilerplan"}),`<div class="empty pw-empty">${icon("pwVt")}<h2>Verteiler nicht gefunden</h2></div>`);
   if(VP.sel&&!M.kreise.some(k=>k.id===VP.sel)) VP.sel=null;
   VP.M=M; if(VP.msel) VP.msel.forEach(id=>{ if(!M.kreise.some(k=>k.id===id)) VP.msel.delete(id); });
@@ -961,7 +961,7 @@ const vpWerkz=w=>{ if(VP.werk===w) return; VP.werk=w; render(); };
 function vpNotizZurueck(){ const E=pnEintraege(vpNotizId(vpBlattKey())).filter(x=>ME.admin||darfLoeschen(x)); const x=E[E.length-1]; if(!x){ toast("Keine Notiz auf diesem Blatt"); return; } x.deleted=true; saveRec("planeintraege",x); render(); }
 addEventListener("keydown",e=>{ if(nav.v!=="vplan"||!$("#dlg").hidden||!$("#menu").hidden) return; if(e.key==="Escape"&&VP.escZu){ VP.escZu=false; return; } const k=e.key, strg=e.ctrlKey||e.metaKey, feld=document.activeElement?.matches?.("input,textarea,select");
   if(strg&&!e.shiftKey&&(k==="k"||k==="K"||k==="f"||k==="F")){ const i=document.getElementById("vpSuche"); if(i){ e.preventDefault(); i.focus(); i.select(); } return; }
-  if(strg&&(k==="p"||k==="P")){ e.preventDefault(); vpDrucken(); return; }
+  if(strg&&(k==="p"||k==="P")){ e.preventDefault(); if(!document.querySelector("#dlg:not([hidden]) [data-act=vpDruckOk]")) vpDruckDlg(); return; }
   if(strg&&k==="F1"){ e.preventDefault(); vpBandSetz(VP.band==="aus"?(VP.bandVor||"voll"):"aus"); return; }
   if(k==="F4"){ e.preventDefault(); VP.panel=!VP.panel; render(); vpFit(); return; }
   if(k==="F7"){ e.preventDefault(); const o=VP_ANS_OPT.map(x=>x[0]); vptAnsSetz(o[(o.indexOf(VP.ans)+1)%o.length]); return; }
@@ -1004,8 +1004,23 @@ function vpTextDlg(p){ VP_TXT=p; dialog("Text auf dem Blatt",`<div class="fg1">$
 
 /* ---- Drucken: alle Blätter A3 quer, ohne Auswahl ---- */
 function vpDruckWeg(){ document.getElementById("vpDruck")?.remove(); document.getElementById("vpDruckSeite")?.remove(); document.body.classList.remove("vp-druckt"); }
-function vpDrucken(){ const M=vpModell(nav.g,nav.id); if(!M) return; vpDruckWeg();
-  const S=VPG.satz(M,{farbe:VP.farbe,notiz:vpNotizSvg}), box=document.createElement("div"); box.id="vpDruck";
+/* 02.12.2026 (Max): Ansicht pro Person merken (Profil, also auf allen Geräten; ohne Anmeldung auf diesem Gerät)
+   und vor dem Drucken fragen: farbig oder schwarz-weiß. Vorauswahl = zuletzt gedruckt, sonst wie die Ansicht. */
+const VP_ANS_K="irrgang_vp_ansicht";
+function vpAnsicht(k,std){ try{ const p=typeof profilVon==="function"&&typeof ME!=="undefined"?profilVon(ME.mail):null; if(p&&p.ansicht&&p.ansicht[k]!=null) return p.ansicht[k]; }catch(x){}
+  try{ const o=JSON.parse(localStorage.getItem(VP_ANS_K)||"{}"); if(o[k]!=null) return o[k]; }catch(x){} return std; }
+function vpAnsichtSetz(k,v){ try{ const o=JSON.parse(localStorage.getItem(VP_ANS_K)||"{}"); o[k]=v; localStorage.setItem(VP_ANS_K,JSON.stringify(o)); }catch(x){}
+  try{ const id=String((typeof ME!=="undefined"&&ME.mail)||"").toLowerCase(); if(!id||!DB.profile) return; const alt=DB.profile.get(id); if(alt&&alt.ansicht&&alt.ansicht[k]===v) return;
+    const r=alt||{id}; r.ansicht=Object.assign({},r.ansicht||{},{[k]:v}); saveRec("profile",r,!alt); }catch(x){ console.warn(x); } }
+let VP_DRUCK=null;
+function vpDruckDlg(){ const M=vpModell(nav.g,nav.id); if(!M) return; VP_DRUCK=!!vpAnsicht("vpDruckFarbe",VP.farbe); const n=(VP.S||[]).length;
+  const bild=f=>`<svg viewBox="0 0 120 64" class="vpd-bild" aria-hidden="true"><rect width="120" height="64" rx="6" fill="#fff"/>${[["#8B5A2B","0"],["#1B1F24","0"],["#8A8F96","0"],[f?"#1AA0DC":"#1B1F24",f?"7 2 1.5 2":"4 2"],[f?"#2E9E44":"#1B1F24","7 2 1.5 2"]].map(([c,d],i)=>`<line x1="12" x2="108" y1="${12+i*10}" y2="${12+i*10}" stroke="${f?c:"#1B1F24"}" stroke-width="${i===4&&f?2.4:1.6}" stroke-dasharray="${f||i>2?d:"0"}"/>${i===4&&f?`<line x1="12" x2="108" y1="${12+i*10}" y2="${12+i*10}" stroke="#F2C500" stroke-width="2.4" stroke-dasharray="5 5"/>`:""}`).join("")}</svg>`;
+  const k=(v,t,u)=>`<button type="button" class="vpd-k" data-act="vpDruckArt" data-v="${v}" aria-pressed="${VP_DRUCK===(v==="f")}">${bild(v==="f")}<b>${t}</b><small>${u}</small></button>`;
+  dialog("Drucken",`<div class="vpd-wahl">${k("f","Farbig","Aderfarben wie hagerCAD – N blau, PE grün-gelb")}${k("s","Schwarz-Weiß","Für Kopierer und Schwarzweißdrucker – N gestrichelt, PE strichpunktiert")}</div>
+    <p class="meta vpd-info">${n?`${n} Blätter · `:""}A3 quer · Im nächsten Fenster Drucker wählen oder „Als PDF speichern“.</p>`,
+    `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-filled" data-act="vpDruckOk">${icon("druck")}Weiter zum Drucken</button>`); }
+function vpDrucken(farbe){ const M=vpModell(nav.g,nav.id); if(!M) return; vpDruckWeg(); if(typeof farbe!=="boolean") farbe=VP.farbe;
+  const S=VPG.satz(M,{farbe,notiz:vpNotizSvg}), box=document.createElement("div"); box.id="vpDruck";
   box.innerHTML=S.map(x=>`<div class="vp-dseite">${x.svg}</div>`).join("");
   const st=document.createElement("style"); st.id="vpDruckSeite";
   st.textContent=`@page{size:420mm 297mm;margin:0}@media print{html,body{width:420mm!important;height:auto!important;min-height:0!important;overflow:visible!important;background:#fff!important}body.vp-druckt>*:not(#vpDruck){display:none!important}body.vp-druckt #vpDruck{display:block!important}.vp-dseite{width:420mm;height:297mm;break-after:page;page-break-after:always;overflow:hidden}.vp-dseite:last-child{break-after:auto;page-break-after:auto}.vp-dseite svg{display:block;width:420mm;height:297mm}}`;
@@ -1038,7 +1053,9 @@ document.addEventListener("click",e=>{ if(nav.v==="vplan"&&VP.zog&&Date.now()-VP
     case "vpPlanAng": VP.sel=null; VP.selP=null; VP.panel=true; render(); return;
     case "vpPanelTog": VP.panel=!VP.panel; render(); vpFit(); return;
     case "vpWerk": VP.werk=b.dataset.v; render(); return;
-    case "vpFarbe": VP.farbe=b.dataset.v==="f"; render(); return;
+    case "vpFarbe": VP.farbe=b.dataset.v==="f"; vpAnsichtSetz("vpFarbe",VP.farbe); render(); return;
+    case "vpDruckArt": VP_DRUCK=b.dataset.v==="f"; document.querySelectorAll('#dlg [data-act="vpDruckArt"]').forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.v===b.dataset.v))); return;
+    case "vpDruckOk": { const f=!!VP_DRUCK; vpAnsichtSetz("vpDruckFarbe",f); closeOverlays(); setTimeout(()=>vpDrucken(f),60); return; }
     case "vpZoom": vpZoomUm(+b.dataset.v||1); return;
     case "vpSelWeg": VP.sel=null; render(); return;
     case "vpKabW": vpSetzSk("leitung",b.dataset.v); return;
@@ -1046,7 +1063,7 @@ document.addEventListener("click",e=>{ if(nav.v==="vplan"&&VP.zog&&Date.now()-VP
     case "vpSym": vpSetzSk("sym",b.dataset.v); return;
     case "vpLeiter": vpSetzSk(b.dataset.f,b.dataset.v); return;
     case "vpZumVt": if(PW_PROG){ pwInApp({v:"vt",g:nav.g,id:nav.id}); return; } go({v:"vt",g:nav.g,id:nav.id}); return;
-    case "vpDrucken": vpDrucken(); return;
+    case "vpDrucken": vpDruckDlg(); return;
     case "vpUndo": vpRueckgaengig(); return;
     case "vpBandTog": vpBandSetz(VP.band==="aus"?(VP.bandVor||"voll"):"aus"); return;
     case "vpBandModus": vpBandSetz(b.dataset.v||"voll"); return;
