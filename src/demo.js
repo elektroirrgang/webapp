@@ -406,6 +406,8 @@ let demoCache=null;
 function demoNachfuellen(){
   if(!demoAn()||typeof DB==="undefined"||typeof KINDS==="undefined") return false;
   demoCache=demoCache||demoDaten(); let neu=false;
+  /* Testumgebung (nur mit __EVSE_TEST_AUTH__, also nie live): Speicher für Testskripte erreichbar machen, z. B. um eine Vergleichsanlage lokal einzuspielen */
+  if(window.__EVSE_TEST_AUTH__) window.__TEST_DB__=DB;
   /* EVSE: vollständige Protokolle statt Listen-Platzhalter. Erkennung über newProto – EVSE kennt inzwischen auch „vorgaenge“ */
   const evse=typeof newProto==="function"&&typeof newSaeule==="function", uebersicht=!evse&&KINDS.includes("vorgaenge");
   for(const [k,L] of Object.entries(demoCache)){ if(!DB[k]||!(KINDS.includes(k)||k==="notizen")||(k==="pruefungen"&&!uebersicht&&!evse)) continue;
