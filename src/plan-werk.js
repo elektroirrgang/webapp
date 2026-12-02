@@ -6,11 +6,15 @@
 Object.assign(IC,{
   pwInfra:"M14 6l-3.75 5 2.85 3.8-1.6 1.2C9.81 13.75 7 10 7 10l-6 8h22L14 6z",
   pwVt:"M4 2h16a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm1 3v4h14V5H5zm0 6v4h14v-4H5zm0 6v2h14v-2H5zm2-11h2v2H7zm4 0h2v2h-2zm-4 6h2v2H7zm4 0h2v2h-2z"});
-const PW_KAT=[
+const PW_KAT_ALLE=[
   ["vt","Verteilerpläne","pwVt","Stromlaufpläne mit Abgangstabelle und Klemmenplänen – entstehen automatisch aus jedem Verteiler der App"],
-  ["geb","Gebäudepläne","plan","Grundrisse und Raumansichten: Räume, Wände, Steckdosen, Leitungen und Änderungen von der Baustelle"],
+  ["geb","Gebäudepläne","plan","Grundrisse, Raumansichten und Lagepläne: Räume, Steckdosen, Leitungen, Erdkabel und Außenanlagen – samt Änderungen von der Baustelle"],
   ["infra","Infrastrukturpläne","pwInfra","Lagepläne und Außenanlagen: Hausanschluss, Erdkabel, Leerrohre, Schächte, Glasfaser, Außenleuchten"],
   ["knx","KNX-Planung","knx","Topologie mit Linien, Kopplern und Netzteilen, physikalische Adressen, Etiketten – und Programmieren zu zweit"]];   /* 1.54.0: ersetzt den Reiter „KNX“ der Seitenleiste */
+/* 1.74.0 (Max 02.12.2026): Infrastrukturpläne sind kein eigener Bereich mehr – Lagepläne sind eine Planart der Gebäudepläne.
+   Intern bleibt kat:"infra" (eigene Symbole, Maßstab 1:200, Erdkabel-Linien); angezeigt und aufgelistet wird alles unter „Gebäudepläne“. */
+const PW_KAT=PW_KAT_ALLE.filter(x=>x[0]!=="infra");
+const pwKatVon=k=>k==="infra"?"geb":k;
 /* Handy (Max 02.12.2026): die Bereiche laufen in der normalen App-Oberfläche wie die KNX-Planung – Kopf mit Zurück, Suche, Liste, Dock */
 const pwHandy=()=>!PW_PROG&&typeof WIDE!=="undefined"&&!WIDE.matches;
 const pwVoll=()=>nav&&((nav.v==="pw"&&!pwHandy())||nav.v==="plan"||nav.v==="vplan"||(PW_PROG_K==="knx"&&nav.v==="kx"));
@@ -19,10 +23,10 @@ const pwVoll=()=>nav&&((nav.v==="pw"&&!pwHandy())||nav.v==="plan"||nav.v==="vpla
    Adresse: …#programm=plaene&ziel=<JSON von nav> · Abgleich über BroadcastChannel „irrgang-plaene“ */
 /* Erkennung über den Fensternamen – die Adresse kann beim Anmelden verloren gehen (Max 29.11.2026) */
 /* Jeder Bereich ist ein eigenes Programm mit eigenem Fenster: irrgang-plaene-vt | -geb | -infra (Max 29.11.2026) */
-const PW_PROG_K=(()=>{ const m=/^irrgang-plaene-(vt|geb|infra|knx)$/.exec(window.name||"")||/[#&]programm=plaene-(vt|geb|infra|knx)/.exec(location.hash||""); return m?m[1]:""; })();
+const PW_PROG_K=(()=>{ const m=/^irrgang-plaene-(vt|geb|infra|knx)$/.exec(window.name||"")||/[#&]programm=plaene-(vt|geb|infra|knx)/.exec(location.hash||""); return m?(m[1]==="infra"?"geb":m[1]):""; })();
 const PW_PROG=!!PW_PROG_K;
 if(PW_PROG){ window.name="irrgang-plaene-"+PW_PROG_K; window.PW_PROG_AKTIV=true; }
-const pwZielKat=z=>z&&(z.v==="kx"||z.v==="knx")?"knx":z&&z.v==="pw"?(z.k||"vt"):z&&z.v==="vplan"?"vt":z&&z.v==="plan"&&typeof pnVon==="function"&&pnVon(z.id)?pnKat(pnVon(z.id)):"vt";
+const pwZielKat=z=>z&&(z.v==="kx"||z.v==="knx")?"knx":z&&z.v==="pw"?pwKatVon(z.k||"vt"):z&&z.v==="vplan"?"vt":z&&z.v==="plan"&&typeof pnVon==="function"&&pnVon(z.id)?"geb":"vt";
 const PW_BC=typeof BroadcastChannel==="function"?new BroadcastChannel("irrgang-plaene"):null;
 const pwProgrammGewuenscht=()=>{ let an=true; try{ an=localStorage.getItem("irrgang_plaene_fenster")!=="0"; }catch(e){} return an&&matchMedia("(min-width:1100px) and (pointer:fine)").matches; };
 function pwProgrammAuf(ziel){ const kat=pwZielKat(ziel), url=location.pathname+location.search+`#programm=plaene-${kat}&ziel=`+encodeURIComponent(JSON.stringify(ziel));
@@ -53,7 +57,7 @@ function pwProgStart(n){ if(!PW_PROG) return; if(typeof nav==="undefined"||nav.v
 if(PW_PROG){ setTimeout(()=>pwProgStart(),200); document.documentElement.classList.add("pw-programm"); }
 let PW_Q="";
 const pwVtAlle=()=>typeof vtListenEintraege==="function"?vtListenEintraege():[];
-const pwPlaeneK=k=>pnAlle().filter(p=>pnKat(p)===k&&(p.art!=="raum"||!p.eltern));
+const pwPlaeneK=k=>pnAlle().filter(p=>pwKatVon(pnKat(p))===k&&(p.art!=="raum"||!p.eltern));
 const pwZahl=k=>k==="vt"?pwVtAlle().length:k==="knx"?(typeof kxProjekte==="function"?kxProjekte().length:0):pwPlaeneK(k).length;
 
 /* ---- Start: drei Bereiche ---- */
@@ -102,13 +106,13 @@ function pwProgView(){ if(PW_PROG_K==="knx"&&typeof kxoView==="function") return
   const status=`<div class="vpa-status"><span class="vpa-sf0">${n} ${n===1?was[0]:was[1]}</span><span class="vpa-sf">${kn?esc(kn):"Alle Kunden"}</span>${PW_Q?`<span class="vpa-sf">Suche: ${esc(PW_Q)}</span>`:""}</div>`;
   return pwHuelle(kopf,`<div class="pwr-rumpf">${leiste}<section class="pw-haupt pwr-haupt"><h1 class="pwr-h">${esc(kn||K[1])}</h1><div id="pwRes">${pwListe()}</div></section></div>${status}`,"pw-bereich vpo pw-prog"); }
 /* Planeditor (Gebäude, Infrastruktur) in der eigenen Oberfläche */
-function pwPlanView(p){ if(typeof ipView==="function"&&ipAn()) return ipView(p); const k=pnKat(p), K=PW_KAT.find(x=>x[0]===k);
+function pwPlanView(p){ if(typeof ipView==="function"&&ipAn()) return ipView(p); const k=pnKat(p), K=PW_KAT_ALLE.find(x=>x[0]===k);
   return pwHuelle(pwKopf({titel:p.titel||"Plan",sub:[K[1],ecOrt(p.ortId).titel].filter(Boolean).join(" · ")}),`<div class="pw-planleib">${planView(p)}</div>`,"pw-editor"); }
 
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="pw"]'); if(!b) return; const a=b.dataset.act; if(!/^pw[A-Z]/.test(a)) return;
   e.stopPropagation(); e.preventDefault();
   switch(a){
-    case "pwAuf": { const z={v:"pw",k:b.dataset.v}; if(PW_PROG){ if(b.dataset.v!==PW_PROG_K) return; go(z); return; } if(nav.v==="plaene"&&pwProgrammGewuenscht()&&pwProgrammAuf(z)) return; go(z.k==="knx"?{v:"knx"}:z); return; }
+    case "pwAuf": { const z={v:"pw",k:pwKatVon(b.dataset.v)}; if(PW_PROG){ if(b.dataset.v!==PW_PROG_K) return; go(z); return; } if(nav.v==="plaene"&&pwProgrammGewuenscht()&&pwProgrammAuf(z)) return; go(z.k==="knx"?{v:"knx"}:z); return; }
     case "pwNeu": nav.k=b.dataset.v; render(); pnNeuDlg({kat:b.dataset.v}); return;
     case "pwFensterZu": window.close(); return;
     case "pwInApp": try{ localStorage.setItem("irrgang_plaene_fenster","0"); }catch(x){} toast("Pläne öffnen künftig in der App"); return;
@@ -118,5 +122,5 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   } },true);
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="pwQ"){ PW_Q=e.target.value; const r=document.getElementById("pwRes"); if(r) r.innerHTML=pwListe(); } });
 /* Im Pläne-Programm führt Zurück/Esc aus einem Plan zur Übersicht; in der Übersicht schließt es das Fenster */
-function pwSchliessen(){ if(PW_PROG){ if(nav.v==="kx"){ if(nav.raum){ nav.raum=null; render(); return; } go({v:"pw",k:"knx"}); return; } if(nav.v==="pw"&&nav.k==="vt"&&nav.s&&nav.s!=="start"){ nav.s="start"; render(); return; } if(nav.v==="pw"){ window.close(); return; } go(nav.zur&&nav.zur.v==="pw"?nav.zur:{v:"pw",k:nav.v==="vplan"?"vt":(typeof pnVon==="function"&&pnVon(nav.id)?pnKat(pnVon(nav.id)):"geb")}); return; } zurueck(); }
+function pwSchliessen(){ if(PW_PROG){ if(nav.v==="kx"){ if(nav.raum){ nav.raum=null; render(); return; } go({v:"pw",k:"knx"}); return; } if(nav.v==="pw"&&nav.k==="vt"&&nav.s&&nav.s!=="start"){ nav.s="start"; render(); return; } if(nav.v==="pw"){ window.close(); return; } go(nav.zur&&nav.zur.v==="pw"?nav.zur:{v:"pw",k:nav.v==="vplan"?"vt":(typeof pnVon==="function"&&pnVon(nav.id)?pwKatVon(pnKat(pnVon(nav.id))):"geb")}); return; } zurueck(); }
 addEventListener("keydown",e=>{ if(e.key==="Escape"&&nav.v!=="vplan"&&!(nav.v==="plan"&&typeof ipAn==="function"&&ipAn())&&!(typeof VP!=="undefined"&&VP.menu)&&pwVoll()&&$("#dlg").hidden&&$("#menu").hidden&&!document.activeElement?.matches?.("input,textarea")) pwSchliessen(); });

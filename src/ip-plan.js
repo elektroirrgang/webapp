@@ -72,7 +72,7 @@ function ipPanel(p,darf){ const dis=darf?"":"disabled";
   const mst=p.mass?(p.mass.auto?`Maßstab ${p.mass.auto}${p.mass.hand?" eingestellt":p.dateiId?" aus dem Plan":""}`:"Maßstab gemessen"):"noch nicht festgelegt";
   const status=off.length?`<button type="button" class="vpi-status warn" data-act="ipAend">${icon("warn")}<span><b>${off.length} Änderung${off.length===1?"":"en"} von der Baustelle</b><small>Ansehen und übernehmen</small></span>${icon("chev")}</button>`
     :syms.length&&mitSk<syms.length?`<div class="vpi-status">${icon("info")}<span><b>${syms.length-mitSk} von ${syms.length} Symbolen ohne Stromkreis</b><small>Symbol anklicken und rechts den Stromkreis wählen</small></span></div>`:"";
-  return vpPKopf("plan",esc(p.titel||"Plan"),[pnKat(p)==="infra"?"Infrastrukturplan":"Installationsplan",ecOrt(p.ortId).titel].filter(Boolean).join(" · "))+`<div class="vpa-pi">${status}
+  return vpPKopf("plan",esc(p.titel||"Plan"),[pnKat(p)==="infra"?"Lageplan":"Installationsplan",ecOrt(p.ortId).titel].filter(Boolean).join(" · "))+`<div class="vpa-pi">${status}
     ${vpSek("ip-mass","Maßstab",`<p class="vpi-klein">${p.mass?"Längen und Flächen werden aus dem Maßstab berechnet.":"Ohne Maßstab kennt die App keine Längen und Flächen – eine bemaßte Wand reicht."}</p>${darf?`<button type="button" class="vpw-akt" data-act="pnMassStart">${icon("pnMass")}<span>${p.mass?"Neu festlegen":"Maßstab festlegen"}</span></button>`:""}`,{info:mst,zu:!!p.mass})}
     ${vpSek("ip-raeume","Räume",(p.raeume||[]).length?`<div class="vs-pf">${p.raeume.map(r=>{ const n=syms.filter(x=>pnIn([x.x,x.y],r.poly)).length, qm=pnQm(p,r.poly);
         return `<button type="button" data-act="ipRaumW" data-id="${esc(r.id)}"><span class="vp-bn">${n}</span><span><b>${esc(r.name||"Raum")}</b><small>${[qm&&`ca. ${qm.toLocaleString("de-DE",{maximumFractionDigits:1})} m²`,`${n} Symbol${n===1?"":"e"}`].filter(Boolean).join(" · ")}</small></span>${icon("chev")}</button>`; }).join("")}</div>`
@@ -146,7 +146,7 @@ function ipSkDlg(eid){ const p=pnVon(PN.id), e=DB.planeintraege.get(eid); if(!p|
     `${e.sk?`<button class="btn-text" data-act="ipSk" data-id="${esc(eid)}" data-v="">Zuordnung lösen</button>`:""}<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button>`,{breit:true}); }
 
 /* ---- Oberfläche ---- */
-function ipView(p){ const darf=pnDarf(p)&&ipAn(), K0=PW_KAT.find(x=>x[0]===pnKat(p))||[];
+function ipView(p){ const darf=pnDarf(p)&&ipAn(), K0=PW_KAT_ALLE.find(x=>x[0]===pwKatVon(pnKat(p)))||[];
   if(!IP_INIT){ IP_INIT=true; IP.panel=!(typeof matchMedia==="function"&&matchMedia("(max-width:1100px)").matches); }
   if(!darf&&PN.werk!=="hand") PN.werk="hand";
   if(!IP_REG.includes(IP.tab)||IP.tab==="Datei") IP.tab="Start"; if(IP.tab==="Einfügen"&&!darf) IP.tab="Start";
@@ -162,7 +162,7 @@ function ipView(p){ const darf=pnDarf(p)&&ipAn(), K0=PW_KAT.find(x=>x[0]===pnKat
   const band=VP.band==="kompakt"?`<div class="vpo-band vpw-band kompakt" role="toolbar">${vpBandKompakt(G)}<span class="vpo-rsp"></span>${zuKn}</div>`
     :VP.band==="aus"?(IP.bandAuf?`<div class="vpw-schwebe"><div class="vpo-band vpw-band" role="toolbar">${vpBand(G)}<span class="vpo-rsp"></span><button type="button" class="vpw-bz" data-act="ipBandModus" data-v="${VP.bandVor||"voll"}" title="Menüband anheften">${icon("vpwPin")}</button></div></div>`:"")
     :`<div class="vpo-band vpw-band" role="toolbar">${vpBand(G)}<span class="vpo-rsp"></span>${zuKn}</div>`;
-  const P=pnAlle().filter(x=>x.ortId===p.ortId&&pnKat(x)===pnKat(p)).sort((a,b)=>(a.created||0)-(b.created||0)), i=P.findIndex(x=>x.id===p.id);
+  const P=pnAlle().filter(x=>x.ortId===p.ortId&&pwKatVon(pnKat(x))===pwKatVon(pnKat(p))).sort((a,b)=>(a.created||0)-(b.created||0)), i=P.findIndex(x=>x.id===p.id);
   const reiter=`<div class="vpa-reiter vpw-reiter"><button type="button" class="vpa-rp dreh" data-act="pnAuf" data-id="${esc((P[i-1]||{}).id||"")}" title="Vorheriger Plan" ${i>0?"":"disabled"}>${icon("chev")}</button>
     <nav class="vpa-tabs" id="vpTabs" aria-label="Pläne">${P.map((x,j)=>`<button type="button" data-act="pnAuf" data-id="${esc(x.id)}" ${x.id===p.id?'aria-current="true"':""}><b>${j+1}</b>${esc(x.titel||"Plan")}${x.eltern?`<small>Raumplan</small>`:""}</button>`).join("")}${darf?`<button type="button" class="vpw-plus" data-act="ipNeu" title="Neuer Plan">${icon("add")}</button>`:""}</nav>
     <button type="button" class="vpa-rp" data-act="pnAuf" data-id="${esc((P[i+1]||{}).id||"")}" title="Nächster Plan" ${i<P.length-1?"":"disabled"}>${icon("chev")}</button></div>`;
@@ -483,7 +483,7 @@ document.addEventListener("pointerup",()=>{ if(!IP_WZ) return; const z=IP_WZ; IP
 
 /* ---- Startseite der Gebäudepläne (wie die Verteilerpläne) ---- */
 const IPO_SEITEN=[["start","Start","home"],["plaene","Gebäudepläne","plan"],["kunden","Kunden","firma"]];
-function ipoView(){ const s=IPO_SEITEN.some(x=>x[0]===nav.s)?nav.s:"start"; nav.s=s; const k=PW_PROG_K||"geb", K=PW_KAT.find(x=>x[0]===k)||[], A=pnAlle().filter(p=>pnKat(p)===k&&!(p.art==="raum"&&p.eltern));
+function ipoView(){ const s=IPO_SEITEN.some(x=>x[0]===nav.s)?nav.s:"start"; nav.s=s; const k=PW_PROG_K||"geb", K=PW_KAT.find(x=>x[0]===k)||[], A=pnAlle().filter(p=>pwKatVon(pnKat(p))===k&&!(p.art==="raum"&&p.eltern));
   document.title=`${s==="start"?"":(IPO_SEITEN.find(x=>x[0]===s)||[])[1]+" · "}${K[1]} · Elektro Irrgang`;
   const lg=c=>(document.querySelector(".logo."+c)||{}).src||"", ini=String((typeof ME!=="undefined"&&ME.name)||"").split(/\s+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase()||"IR";
   const rail=`<nav class="vpo-rail" aria-label="${esc(K[1])}"><div class="vpo-rkopf">${lg("l-hell")?`<img class="vpo-logo hell" src="${esc(lg("l-hell"))}" alt="Elektro Irrgang"><img class="vpo-logo dunkel" src="${esc(lg("l-dunkel")||lg("l-hell"))}" alt="">`:`<b>Elektro Irrgang</b>`}</div>
@@ -590,7 +590,7 @@ document.addEventListener("input",e=>{ if(e.target&&e.target.id==="ipZr"){ ipZoo
 /* ---- Befehlssuche oben rechts (Strg+K) ---- */
 function ipBefehlListe(){ const p=pnVon(PN.id); if(!p) return []; const B=IP.BF||ipBefehle(p,pnDarf(p)&&ipAn()), L=[], add=it=>{ if(it&&!it.sep&&!it.aus&&it.act&&!L.some(x=>x.t===it.t&&x.act===it.act&&x.v===it.v)) L.push(it); };
   B.Datei.forEach(add); IP_REG.slice(1).forEach(r=>(B[r]||[]).forEach(([,I])=>I.forEach(add)));
-  pnAlle().filter(x=>x.ortId===p.ortId&&pnKat(x)===pnKat(p)).forEach(x=>add({act:"pnAuf",t:`Plan: ${x.titel||"Plan"}`,i:"plan",id:x.id}));
+  pnAlle().filter(x=>x.ortId===p.ortId&&pwKatVon(pnKat(x))===pwKatVon(pnKat(p))).forEach(x=>add({act:"pnAuf",t:`Plan: ${x.titel||"Plan"}`,i:"plan",id:x.id}));
   (p.raeume||[]).forEach(r=>add({act:"ipRaumZeig",t:`Raum: ${r.name||"Raum"}`,i:"pnRaum",id:r.id})); return L; }
 function ipTreffer(){ const box=document.getElementById("ipTreffer"); if(!box) return; const q=String(IP.such||"").trim().toLowerCase(); if(!q){ box.innerHTML=""; box.hidden=true; return; }
   const L=ipBefehlListe().filter(it=>String(it.t).toLowerCase().includes(q)).slice(0,9);
