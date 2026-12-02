@@ -800,7 +800,9 @@ function vpBandKompakt(G){ return G.map(([t,I])=>!I.length?"":`<div class="vpk-g
 function vpBefehlListe(M,S,b,darf){ const B=vpBefehle(M,S,b,darf), L=[]; const add=it=>{ if(!it.aus&&!L.some(x=>x.t===it.t&&x.act===it.act&&x.v===it.v)) L.push({...it,t:String(it.t).replace(/­/g,"")}); };
   B.Datei.filter(it=>!it.sep).forEach(add); VP_REG.slice(1).forEach(r=>(B[r]||[]).forEach(([,I])=>I.forEach(add)));
   S.forEach((y,i)=>add({act:"vpBlatt",t:`Blatt ${i+1}: ${y.titel}${y.unter?" · "+y.unter:""}`,i:"doc",v:String(i)})); return L; }
-function vpView(){ VP._schirm=true; vpHStart(); VP.farbe=vpAnsicht("vpFarbe",false); const M=vpModell(nav.g,nav.id);
+function vpView(){ VP._schirm=true; vpHStart(); VP.farbe=vpAnsicht("vpFarbe",false);
+  { const g0=vtGeb(nav.g), v0=g0&&g0.verteiler.find(x=>x.id===nav.id); if(v0&&v0.hagerPdf&&!v0.art&&typeof vpiArtSetz==="function"&&vpiArtSetz(g0,v0)){ v0.updated=Date.now(); ecGebSpeichern(g0); } }   /* alte Importe nachziehen */
+  const M=vpModell(nav.g,nav.id);
   if(!M) return pwHuelle(pwKopf({titel:"Verteilerplan"}),`<div class="empty pw-empty">${icon("pwVt")}<h2>Verteiler nicht gefunden</h2></div>`);
   if(VP.sel&&!M.kreise.some(k=>k.id===VP.sel)) VP.sel=null;
   VP.M=M; if(VP.msel) VP.msel.forEach(id=>{ if(!M.kreise.some(k=>k.id===id)) VP.msel.delete(id); });
