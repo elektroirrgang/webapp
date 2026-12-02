@@ -71,7 +71,8 @@ function vpPruef(M){ const P=[], kzZahl={}; M.kreise.forEach(k=>{ kzZahl[k.kz]=(
     else { if(kb.n<a) P.push({id:k.id,kz:k.kz,lvl:"warn",t:`${kb.n} Adern, gebraucht ${a}`,d:`${k.funk.join(" ")} – Leitung oder Leiter anpassen`});
       const iz=vpIz(kb.qs,k.p3); if(iz&&k.In&&iz<k.In) P.push({id:k.id,kz:k.kz,lvl:"warn",t:`${kb.qs} mm² zu klein für ${k.schutz}`,d:`Iz ≈ ${String(iz).replace(".",",")} A (Verlegeart C) – mindestens ${vpQsEmpf(k)} mm²`});
       const du=parseFloat(String(k.du||"").replace(",",".")); if(du>3) P.push({id:k.id,kz:k.kz,lvl:"warn",t:`Spannungsfall ${String(du).replace(".",",")} %`,d:"Mehr als 3 % – Querschnitt erhöhen oder Länge prüfen"}); }
-    if(!String(k.bez||"").trim()) P.push({id:k.id,kz:k.kz,lvl:"info",t:"Bezeichnung fehlt",d:"Steht im Plan unter dem Abgang"});
+    if(!String(k.bez||"").trim()||k.bez==="?") P.push({id:k.id,kz:k.kz,lvl:"info",t:"Bezeichnung fehlt",d:"Steht im Plan unter dem Abgang"});
+    else if(k.teilSicher===false) P.push({id:k.id,kz:k.kz,lvl:"info",t:k.was?`„${k.was}“ geraten – Bezeichnung aufteilen`:"Bezeichnung aufteilen",d:`„${k.bez}“: Was (Verbraucher) und Wo (Ort) getrennt eintragen – so wie in hagerCAD`});
     if(k.sym==="wb"&&gr&&gr.rcd&&String(gr.rcd.typ||"").toUpperCase()!=="B") P.push({id:k.id,kz:k.kz,lvl:"info",t:"Wallbox hinter RCD Typ "+(gr.rcd.typ||"?"),d:"Typ B nötig, außer die Wallbox hat eine DC-Fehlerstromerkennung (RDC-DD 6 mA)"});
     if(k.p3&&!k.funk.includes("N")&&/^sd3$/.test(k.sym)) P.push({id:k.id,kz:k.kz,lvl:"info",t:"CEE-Dose ohne N",d:"Prüfen, ob die Dose wirklich ohne Neutralleiter angeschlossen wird"});
     if((k.sym==="uv"||k.vp.sym==="uv")&&!k.vp.uv&&g0&&g0.verteiler.length>1) P.push({id:k.id,kz:k.kz,lvl:"info",t:"Unterverteilung ohne Ziel",d:"Im Abschnitt Betriebsmittel wählen, welchen Verteiler der Abgang speist"}); });

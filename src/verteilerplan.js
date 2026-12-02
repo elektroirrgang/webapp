@@ -596,11 +596,12 @@ function vpModell(gid,vId){ const L=vtL(gid,vId), g=vtGeb(gid), v=g&&g.verteiler
       /* Leiter wie in hagercad: Phasen aus der Polzahl, N und PE an- oder abwählbar (ohne Angabe: 3-polig mit 4-adriger Leitung = ohne N) */
       const ohneN=vp.n==="0"||(vp.n==null&&p3&&!!kab&&kab.n===4), ohnePE=vp.pe==="0";
       const funk=[...(p3?["L1","L2","L3"]:["L"]),...(ohneN?[]:["N"]),...(ohnePE?[]:["PE"])], adern=kab?kab.n:(+vp.adern||funk.length);
-      const zus=(Array.isArray(vp.zus)?vp.zus:[]).filter(z=>z&&z.f), pd=vpProdukt(e);
+      const zus=(Array.isArray(vp.zus)?vp.zus:[]).filter(z=>z&&z.f), pd=vpProdukt(e), TE=typeof legTeile==="function"?legTeile(e,vp.sym||vpSymAuto(e.bez,p3)):{was:e.bez||"",wo:"",sicher:true};
       const k={id:e.id,kz,bez:e.bez||"",schutz:e.schutz||"",c:ls?ls.c:"",In:ls?ls.In:0,p3,pole,rcbo,zus,zusHk:vp.zusHk==="1",code:pd.code,icn:pd.icn,fityp:pd.fityp||(String(e.schutz).match(/Typ\s*([A-Z][\w-]*)/i)||[])[1]||"",idn:rcbo?(String(e.schutz).match(/(\d+)\s*mA/i)||[])[1]:"",
         ph:p3?"":(vp.ph||phAuto),phAuto,kabRoh:s.leitung||"",typ:kab?kab.typ:"",qsTxt:kab?`${kab.n}×${kab.qs}`:"",A:kab?kab.A:0,m:s.laenge!=null?+s.laenge:null,
         wAuto:vpWAuto(kz,nAbg+1),w:vp.w||vpWAuto(kz,nAbg+1),abg:vp.abg||"-A"+(++nAbg),sym:vp.sym||vpSymAuto(e.bez,p3),symAuto:vpSymAuto(e.bez,p3),
-        t1:e.bez||"Stromkreis",t2:vp.t2!=null&&vp.t2!==""?vp.t2:raeume.join(", "),t2Auto:raeume.join(", "),vp,funk,ans:vp.ans||"",gerat:e.katalog?[e.katalog.manufacturer,e.katalog.model].filter(Boolean).join(" "):"",reserve:vp.ans==="direkt"?0:Math.max(0,adern-funk.length-zus.length),rcdKz:cur.rcd?cur.rcd.kz:"",gruppe:cur.id};
+        /* Zeile 1 = Was, Zeile 2 = Wo (eigene Angabe vp.t2 geht vor, sonst der Ort aus der Bezeichnung, sonst die Räume aus dem Gebäude) */
+        t1:TE.was||e.bez||"Stromkreis",t2:vp.t2!=null&&vp.t2!==""?vp.t2:(TE.was&&TE.wo?TE.wo:TE.was?raeume.join(", "):""),t2Auto:TE.was&&TE.wo?TE.wo:raeume.join(", "),was:TE.was,wo:TE.wo,teilSicher:TE.sicher,vp,funk,ans:vp.ans||"",gerat:e.katalog?[e.katalog.manufacturer,e.katalog.model].filter(Boolean).join(" "):"",reserve:vp.ans==="direkt"?0:Math.max(0,adern-funk.length-zus.length),rcdKz:cur.rcd?cur.rcd.kz:"",gruppe:cur.id};
       k.du=VPG.dU(k); cur.kreise.push(k); return; }
     if(e.art==="ge"||e.art==="kl") geraete.push({kz:vpKz(e.kz),bez:e.bez||"",schutz:e.schutz||""}); });
   /* Leisten: je Gruppe -X1, -X2 … (eigene Angabe am Stromkreis geht vor) */
@@ -875,7 +876,7 @@ function vpPanel(M,B,darf){ const vor=typeof vpWzPanel==="function"?vpWzPanel(M,
       <div class="vpi-chips"><span>${esc(k.schutz||"ohne Absicherung")}</span><span>${k.p3?"3-polig":"1-polig"}</span>${k.rcdKz?`<span>hinter ${esc(k.rcdKz)}</span>`:""}${k.rcbo?"<span>FI/LS</span>":""}${k.funk?`<span>${esc(k.funk.join(" "))}</span>`:""}</div>
       ${fehlt.length?`<p class="vpi-hinw">${icon("warn")}<span>Es fehlt noch: ${esc(fehlt.join(" und "))}</span></p>`:""}
       <fieldset class="vp-fs vpi-fs" ${dis}>
-      ${vpSek("abg-beschr","Beschriftung",tf("vpBez","Bezeichnung",k.bez||"",{form:true,ph:"z. B. Steckdosen Küche"})+tf("vpT2","Ort / zweite Zeile",k.vp.t2||"",{form:true,ph:k.t2Auto||"z. B. Küche"})+(typeof ipSymFuer==="function"&&ipSymFuer(k.id).length?`<div class="vpi-wert"><span>Im Installationsplan</span><b>${ipSymFuer(k.id).length} Symbol${ipSymFuer(k.id).length===1?"":"e"}</b></div>`:""),{info:k.vp.t2||k.t2Auto||""})}
+      ${vpSek("abg-beschr","Beschriftung",`<div class="vp-2">${tf("vpWas","Was",k.was||"",{form:true,list:"dl-vpwas",ph:"z. B. Steckdosen"})}${tf("vpWo","Wo",k.vp.t2||k.wo||"",{form:true,ph:"z. B. Küche rechts"})}</div>${typeof datalist==="function"&&typeof LEG_WAS_VOR!=="undefined"?datalist("dl-vpwas",LEG_WAS_VOR):""}${!k.teilSicher&&k.was?`<p class="vpi-klein">„${esc(k.was)}“ ist aus dem Symbol geraten – bitte prüfen.</p>`:""}<p class="vpi-klein">Im Plan steht „Was“ fett in der ersten Zeile, „Wo“ in der zweiten – wie in hagerCAD. In der Legende stehen beide hintereinander.</p>`+(typeof ipSymFuer==="function"&&ipSymFuer(k.id).length?`<div class="vpi-wert"><span>Im Installationsplan</span><b>${ipSymFuer(k.id).length} Symbol${ipSymFuer(k.id).length===1?"":"e"}</b></div>`:""),{info:k.vp.t2||k.t2Auto||""})}
       ${vpSek("abg-schutz","Absicherung",vpAbsWahl(k)+`<div class="lbl">Gerät</div><button type="button" class="vpw-akt vgk-gb" data-act="vpkAuf" data-id="${esc(k.id)}" ${dis}>${icon("vpkKat")}<span>${esc(k.gerat||"Aus dem Gerätekatalog wählen")}</span></button>`,{zu:true,info:`${k.schutz||"–"}${k.p3?" · 3-polig":""}${k.gerat?" · "+k.gerat:""}`})}
       ${vpSek("abg-leiter","Leiter",vpLeiterWahl(k),{info:vpLeiterTxt(k)})}
       ${vpSek("abg-zus","Zusatzadern",vpZusWahl(k),{zu:!(k.zus||[]).length,info:vpZusTxt(k)})}
@@ -982,8 +983,12 @@ function vpSetzSk(feld,wert){ if(!vpDarf()) return; const r=vpSk(VP.sel); if(!r)
   ecGebSpeichern(g); render(); }
 function vpSetzPlan(feld,wert){ if(!vpDarf()) return; const g=vtGeb(nav.g), v=g&&g.verteiler.find(x=>x.id===nav.id); if(!v) return; wert=String(wert??"").trim();
   v.vplan=v.vplan||{}; if(wert) v.vplan[feld]=wert; else delete v.vplan[feld]; if(!Object.keys(v.vplan).length) delete v.vplan; v.updated=Date.now(); ecGebSpeichern(g); render(); }
-const VP_FELD={f_vpBez:["lg","bez"],f_vpT2:["sk","t2"],f_vpKab:["sk","leitung"],f_vpM:["sk","laenge"],f_vpW:["sk","w"],f_vpLeiste:["sk","leiste"],f_vpNr:["pl","nr"],f_vpIdx:["pl","index"],f_vpAnl:["pl","anl"],f_vpOrt:["pl","ort"],f_vpEinsp:["pl","einsp"],f_vpAng:["pl","angebot"],f_vpBest:["pl","best"]};
-document.addEventListener("change",e=>{ const f=e.target&&VP_FELD[e.target.id]; if(!f||nav.v!=="vplan") return; if(f[0]==="lg"){ if(VP.sel) vpSetzBez(VP.sel,e.target.value); return; } (f[0]==="sk"?vpSetzSk:vpSetzPlan)(f[1],e.target.value); });
+const VP_FELD={f_vpBez:["lg","bez"],f_vpT2:["sk","t2"],f_vpWas:["lt","was"],f_vpWo:["lt","wo"],f_vpKab:["sk","leitung"],f_vpM:["sk","laenge"],f_vpW:["sk","w"],f_vpLeiste:["sk","leiste"],f_vpNr:["pl","nr"],f_vpIdx:["pl","index"],f_vpAnl:["pl","anl"],f_vpOrt:["pl","ort"],f_vpEinsp:["pl","einsp"],f_vpAng:["pl","angebot"],f_vpBest:["pl","best"]};
+/* Was / Wo am Abgang: in die Legende schreiben; „Wo“ ersetzt eine alte zweite Zeile (vp.t2) */
+function vpSetzTeil(id,feld,wert){ if(!vpDarf()||typeof legTeile!=="function") return; const L=vtL(nav.g,nav.id); if(!L) return; const e=(L.eintraege||[]).find(x=>x.id===id); if(!e) return;
+  const k=VP.M&&VP.M.kreise.find(x=>x.id===id), T=legTeile(e,k&&k.sym), was=feld==="was"?wert:(T.was||(k&&k.was)||""), wo=feld==="wo"?wert:(k&&k.vp&&k.vp.t2)||T.wo;
+  legTeileSetzen(e,was,wo); const r=vpSk(id); if(r&&r.s.vp&&r.s.vp.t2!=null){ delete r.s.vp.t2; if(!Object.keys(r.s.vp).length) delete r.s.vp; ecGebSpeichern(r.g); } vtSchreiben(L); render(); }
+document.addEventListener("change",e=>{ const f=e.target&&VP_FELD[e.target.id]; if(!f||nav.v!=="vplan") return; if(f[0]==="lg"){ if(VP.sel) vpSetzBez(VP.sel,e.target.value); return; } if(f[0]==="lt"){ if(VP.sel) vpSetzTeil(VP.sel,f[1],String(e.target.value||"").trim()); return; } (f[0]==="sk"?vpSetzSk:vpSetzPlan)(f[1],e.target.value); });
 document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target&&VP_FELD[e.target.id]&&nav.v==="vplan"){ e.preventDefault(); e.target.blur(); } });
 
 /* ---- Zeichnen auf dem Blatt (Stift, Text) ---- */
