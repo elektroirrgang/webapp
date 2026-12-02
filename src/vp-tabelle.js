@@ -234,18 +234,8 @@ document.addEventListener("keydown",e=>{ const el=e.target; if(!el||!el.dataset|
   if((e.key==="Delete"||e.key==="Backspace")&&VPT.cells.size>1&&VPT.cells.has(key)&&(!ist||el.selectionStart===0&&el.selectionEnd===el.value.length)){
     e.preventDefault(); e.stopImmediatePropagation(); if(!vpDarf()) return; const T=new Set(vptEinG().filter(c=>!c.typ).map(c=>c.f)); let n=0;
     VPT.cells.forEach(k=>{ const [id,f]=k.split("|"); if(T.has(f)&&f!=="kz"){ vptSetz(id,f,"",false); n++; } }); VPT.ziel=key; vptRender(); toast(`${n} Zellen geleert`); return; }
-  if((e.ctrlKey||e.metaKey)&&(e.key==="c"||e.key==="C")&&VPT.cells.size>1){ e.preventDefault(); e.stopImmediatePropagation(); const K=VP.M.kreise, C=vptSpS(), L=vtL(nav.g,nav.id), E=(L&&L.eintraege)||[];
-    const P=[...VPT.cells].map(vptPos), r0=Math.min(...P.map(p=>p[0])), r1=Math.max(...P.map(p=>p[0])), c0=Math.min(...P.map(p=>p[1])), c1=Math.max(...P.map(p=>p[1])), Z=[];
-    for(let r=r0;r<=r1;r++){ const k=K[r], e0=E.find(x=>x.id===k.id), z=[]; for(let c=c0;c<=c1;c++){ const sp=VPT_SP.find(x=>x.f===C[c]); z.push(VPT.cells.has(`${k.id}|${C[c]}`)?vptZText(k,e0,sp):""); } Z.push(z.join("\t")); }
-    navigator.clipboard?.writeText(Z.join("\n")).then(()=>toast(`${VPT.cells.size} Zellen kopiert`)).catch(()=>{}); return; } },true);
+  },true);
 function vptZText(k,e0,c){ if(!c) return ""; if(c.f==="leiter") return k.funk.join(" "); if(c.f==="sym") return (VP_SYM.find(x=>x[0]===(k.vp.sym||k.symAuto))||[])[1]||""; if(c.f==="gerat") return k.gerat||""; if(c.f==="akt") return k.akt?`${k.akt.bmk} ${k.akt.kanal}`:""; return vptWert(k,e0,c); }
-/* Einfügen: eine Zelle in alle markierten, ein Block aus Excel ab der aktiven Zelle */
-document.addEventListener("paste",e=>{ const el=e.target; if(!el||!el.dataset||!el.dataset.vtz||nav.v!=="vplan"||!vpDarf()) return; const txt=(e.clipboardData&&e.clipboardData.getData("text/plain"))||""; if(!txt) return;
-  const Z=txt.replace(/\r/g,"").replace(/\n$/,"").split("\n").map(z=>z.split("\t")), T=new Set(vptEinG().filter(c=>!c.typ).map(c=>c.f)), key=el.dataset.vtz;
-  if(Z.length===1&&Z[0].length===1){ if(VPT.cells.size<2) return; e.preventDefault(); const v=Z[0][0]; let n=0; VPT.cells.forEach(k=>{ const [id,f]=k.split("|"); if(T.has(f)){ vptSetz(id,f,v,false); n++; } }); VPT.ziel=key; vptRender(); toast(`In ${n} Zellen eingefügt`); return; }
-  e.preventDefault(); const K=VP.M.kreise, C=vptSpS(), [r0,c0]=vptPos(key); let n=0, aus=0;
-  Z.forEach((z,i)=>z.forEach((v,j)=>{ const r=r0+i, c=c0+j; if(r>=K.length||c>=C.length){ aus++; return; } if(!T.has(C[c])){ aus++; return; } vptSetz(K[r].id,C[c],v,false); n++; }));
-  VPT.ziel=key; vptRender(); toast(`${n} Zellen eingefügt${aus?` · ${aus} übersprungen (keine Textspalte oder außerhalb)`:""}`); },true);
 
 /* Rechtsklick auf markierte Zellen: Aktionen für alle, inkl. „nach unten ausfüllen“ mit Hochzählen (Büro 1, Büro 2 …) */
 function vptHoch(t,n){ const m=String(t).match(/^(.*?)(\d+)(\D*)$/); if(!m) return t; const z=String(+m[2]+n).padStart(m[2].length,"0"); return m[1]+z+m[3]; }
@@ -304,3 +294,49 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 
 document.addEventListener("keydown",e=>{ if(e.key!=="Escape"||nav.v!=="vplan"||!VPT.cells||VPT.cells.size<2) return; if(document.querySelector("#menu:not([hidden]),#dlg:not([hidden])")) return; const el=e.target;
   if(el&&el.tagName==="INPUT"&&el.dataset&&el.dataset.vtz){ const k=el.dataset.vtz; setTimeout(()=>{ VPT.cells=new Set([k]); VPT.anz=k; vptMarkZeig(); },0); return; } VPT.cells=new Set(); vptMarkZeig(); },true);
+
+
+/* ===== Kopieren / Einfügen wie in Excel (Max 02.12.2026) =====
+   Strg+C kopiert eine Zelle oder den Bereich – auch Gerät, Verbraucher und Leiter (interne Ablage, dazu Text für Excel).
+   Strg+V: ein Wert → in alle markierten Zellen; ein Block → ab der aktiven Zelle. Rechtsklick hat immer Kopieren / Einfügen. */
+VPT.clip=null;
+function vptZWert(k,f){ const L=vtL(nav.g,nav.id), E=(L&&L.eintraege)||[], e=E.find(x=>x.id===k.id), g=vtGeb(nav.g), s0=g&&g.stromkreise.find(x=>x.id===k.id), v=(s0&&s0.vp)||{}, kop=o=>o==null?o:JSON.parse(JSON.stringify(o));
+  if(f==="gerat") return {f,katalog:kop(e&&e.katalog),te:e&&e.te,prod:e&&e.prod,schutz:e&&e.schutz,pole:e&&e.pole,art:e&&e.art};
+  if(f==="sym") return {f,sym:v.sym||""}; if(f==="leiter") return {f,n:v.n,pe:v.pe,ans:v.ans}; if(f==="akt") return null;
+  return {f,t:vptWert(k,e,VPT_SP.find(c=>c.f===f))}; }
+function vptZSetz(id,f,w){ if(!w) return false; const L=vtL(nav.g,nav.id), g=vtGeb(nav.g);
+  if(w.t!=null){ const T=new Set(vptEinAlle.filter(c=>!c.typ).map(c=>c.f)); if(!T.has(f)) return false; vptSetz(id,f,w.t,false); return true; }
+  if(w.f!==f) return false;
+  if(f==="gerat"){ const e=L&&(L.eintraege||[]).find(x=>x.id===id); if(!e||e.art!==(w.art||"sk")) return false; ["katalog","te","prod"].forEach(x=>{ if(w[x]!=null) e[x]=JSON.parse(JSON.stringify(w[x])); else delete e[x]; }); if(w.katalog){ e.schutz=w.schutz; e.pole=w.pole; } vtSchreiben(L); return true; }
+  const s0=g&&g.stromkreise.find(x=>x.id===id); if(!s0) return false; s0.vp=s0.vp||{};
+  (f==="sym"?["sym"]:["n","pe","ans"]).forEach(x=>{ if(w[x]!=null&&w[x]!=="") s0.vp[x]=w[x]; else delete s0.vp[x]; }); ecGebSpeichern(g); return true; }
+function vptKopieren(key){ const K=VP.M.kreise, C=vptSpS(), sel=VPT.cells.size>1&&VPT.cells.has(key)?[...VPT.cells]:[key], P=sel.map(vptPos);
+  const r0=Math.min(...P.map(p=>p[0])), r1=Math.max(...P.map(p=>p[0])), c0=Math.min(...P.map(p=>p[1])), c1=Math.max(...P.map(p=>p[1])), Z=[], T=[];
+  for(let r=r0;r<=r1;r++){ const z=[], t=[]; for(let c=c0;c<=c1;c++){ const k=`${K[r].id}|${C[c]}`, w=sel.includes(k)?vptZWert(K[r],C[c]):null; z.push(w); t.push(w?(w.t!=null?w.t:vptZText(K[r],null,VPT_SP.find(x=>x.f===C[c]))):""); } Z.push(z); T.push(t.join("\t")); }
+  const text=T.join("\n"); VPT.clip={Z,text}; navigator.clipboard?.writeText(text).catch(()=>{}); toast(sel.length>1?`${sel.length} Zellen kopiert`:"Zelle kopiert"); }
+function vptEinfuegen(key,text){ if(!vpDarf()) return; const K=VP.M.kreise, C=vptSpS(); let Z=null;
+  if(VPT.clip&&(text==null||text===VPT.clip.text)) Z=VPT.clip.Z; else if(text) Z=text.replace(/\r/g,"").replace(/\n$/,"").split("\n").map(z=>z.split("\t").map(t=>({t})));
+  if(!Z||!Z.length) return; let n=0;
+  if(Z.length===1&&Z[0].length===1&&VPT.cells.size>1&&VPT.cells.has(key)){ VPT.cells.forEach(k=>{ const [id,f]=k.split("|"); if(vptZSetz(id,f,Z[0][0])) n++; }); }
+  else { const [r0,c0]=vptPos(key); Z.forEach((z,i)=>z.forEach((w,j)=>{ const r=r0+i, c=c0+j; if(r<K.length&&c<C.length&&vptZSetz(K[r].id,C[c],w)) n++; })); }
+  VPT.ziel=key; vptRender(); toast(n?`${n} Zelle${n===1?"":"n"} eingefügt`:"Passt hier nicht – andere Spalte"); }
+/* Tastatur: Strg+C / Strg+V auf Zellen und Knöpfen (Gerät, Verbraucher, Leiter) */
+document.addEventListener("keydown",e=>{ const el=e.target; if(!el||!el.dataset||!el.dataset.vtz||nav.v!=="vplan"||!(e.ctrlKey||e.metaKey)) return; const key=el.dataset.vtz, ist=el.tagName==="INPUT";
+  if(e.key==="c"||e.key==="C"){ if(ist&&VPT.cells.size<2&&el.selectionStart!==el.selectionEnd&&!(el.selectionStart===0&&el.selectionEnd===el.value.length)) return; e.preventDefault(); e.stopImmediatePropagation(); vptKopieren(key); }
+  if((e.key==="v"||e.key==="V")&&!ist){ e.preventDefault(); e.stopImmediatePropagation(); navigator.clipboard?.readText().then(t=>vptEinfuegen(key,t)).catch(()=>vptEinfuegen(key,null)); } },true);
+/* Einfügen in Textzellen läuft über das paste-Ereignis – interne Ablage hat Vorrang, wenn der Text gleich ist */
+document.addEventListener("paste",e=>{ const el=e.target; if(!el||!el.dataset||!el.dataset.vtz||nav.v!=="vplan"||!vpDarf()) return; const t=(e.clipboardData&&e.clipboardData.getData("text/plain"))||"";
+  const block=/[\t\n]/.test(t.replace(/\n$/,"")), intern=VPT.clip&&t===VPT.clip.text&&VPT.clip.Z[0][0]&&VPT.clip.Z[0][0].t==null;
+  if(block||intern||VPT.cells.size>1&&VPT.cells.has(el.dataset.vtz)){ e.preventDefault(); e.stopImmediatePropagation(); vptEinfuegen(el.dataset.vtz,t); } },true);
+/* Rechtsklick auf eine einzelne Zelle: Kopieren / Einfügen */
+document.addEventListener("contextmenu",e=>{ if(nav.v!=="vplan") return; const el=e.target.closest&&e.target.closest("#vpt td [data-vtz]"); if(!el||(VPT.cells.size>1&&VPT.cells.has(el.dataset.vtz))) return; if(el.tagName==="INPUT"&&el.selectionStart!==el.selectionEnd&&!(el.selectionStart===0&&el.selectionEnd===el.value.length)) return;
+  e.preventDefault(); e.stopImmediatePropagation(); const key=el.dataset.vtz, id=key.split("|")[0]; VPT.anz=key; VPT.cells=new Set([key]); vptMarkZeig();
+  kontextMenu(e.clientX,e.clientY,[{t:"Kopieren",ic:"doc",kurz:"Strg+C",fn:()=>vptKopieren(key)},vpDarf()&&{t:"Einfügen",ic:"doc",kurz:"Strg+V",fn:()=>{ navigator.clipboard?.readText().then(t=>vptEinfuegen(key,t)).catch(()=>vptEinfuegen(key,null)); }},"-",
+    {t:"Ganze Zeile …",ic:"vptTab",fn:()=>{ const r=el.getBoundingClientRect(); vptMenue(r.left,r.bottom,id); }}].filter(Boolean)); },true);
+
+/* Markierung aufheben, sobald außerhalb der Zellen geklickt wird – RCD-Balken, Leerfläche, Eigenschaften, Kopf … (Max 02.12.2026)
+   Ausnahmen: Menüs, Dialoge, Katalogfenster und Knöpfe, die mit der Markierung arbeiten */
+document.addEventListener("pointerdown",e=>{ if(nav.v!=="vplan"||e.button>1) return; const t=e.target; if(!t||!t.closest) return;
+  if(t.closest("#vpt td [data-vtz],#vpt .vpt-griff,#menu,#dlg,#vpk,.toast,#vpt .vpt-msel,[data-act=vptSpalten],#vpt .vpt-rs")) return;
+  const hatte=(VPT.cells&&VPT.cells.size>1)||(VPT.zeilen&&VPT.zeilen.size>0); if(!hatte) return;
+  VPT.cells=new Set(); VPT.zeilen=new Set(); VP.msel=new Set(); document.querySelectorAll("#vpt tr.gew").forEach(r=>{ if(r.dataset.id!==VP.sel) r.classList.remove("gew"); }); vptMarkZeig(); },true);
