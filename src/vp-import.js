@@ -84,7 +84,11 @@ function vpHagerEintraege(R){ const E=[];
     if(g.rcd){ E.push({art:"rcd",kz:g.kz,bez:"Fehlerstromschutzschalter",schutz:[g.In&&`${g.In} A`,g.idn&&`${g.idn} mA`].filter(Boolean).join(" / ")+(g.typ?` Typ ${g.typ}`:""),pole:g.pole}); return; }
     /* Bezeichnung: aus dem Abgang, sonst aus der Bezeichnungsspalte über dem LS (z. B. „Daligateway“ ohne eigene Klemmen) */
     const bs=!a&&R.bez?R.bez.filter(b=>b.seite===g.seite&&b.x>g.x-10&&b.x<g.x+70).sort((p,q)=>Math.abs(p.x-g.x-35)-Math.abs(q.x-g.x-35))[0]:null;
-    const z=a?a.zeilen:bs?bs.zeilen:[], bez=z.join(" ").trim()||(/^-Q/.test(g.kz)||g.In>=35?"Hauptschalter":"");
+    /* 02.12.2026: in hagerCAD bricht eine lange Bezeichnung um („Licht Parkplatz vorn, Licht Uhr,“ / „Vordach“) – Zeilen mit Komma/Plus am Ende
+       gehören zusammen; bei drei und mehr Zeilen ist die letzte der Ort (Wo), alles davor das Was */
+    const z0=a?a.zeilen:bs?bs.zeilen:[], z=[]; z0.forEach(t=>{ if(z.length&&/[,+&\/–-]$/.test(z[z.length-1])) z[z.length-1]+=" "+t; else z.push(t); });
+    if(z.length>2) z.splice(0,z.length-1,z.slice(0,-1).join(" "));
+    const bez=z.join(" ").trim()||(/^-Q/.test(g.kz)||g.In>=35?"Hauptschalter":"");
     const schutz=g.ch&&g.In?`${g.ch}${g.In}${g.rcbo?` FI/LS ${g.idn||30} mA${g.typ?" Typ "+g.typ:""}`:""}`:g.In?`${g.In} A`:"";
     const adern=a?a.L.length+(a.N?1:0)+(a.PE?1:0)+a.reserve.length+(a.zus||[]).length:0;
     if(g.spd){ E.push({art:"ge",kz:g.kz,bez:"Überspannungsschutz",schutz:"",pole:g.pole}); return; }

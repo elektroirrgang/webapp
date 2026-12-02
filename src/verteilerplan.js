@@ -433,18 +433,27 @@ const VPG=(()=>{
     LS.forEach(st=>{ const MAX=58; for(let a=0;a<st.cols.length;a+=MAX){ const b=Math.min(st.cols.length,a+MAX), m=i=>i>=a&&i<b;
       T0.push({name:st.name,fort:a>0,cols:st.cols.slice(a,b),cabs:st.cabs.map(c=>({...c,cols:c.cols.filter(m).map(i=>i-a)})).filter(c=>c.cols.length),br:st.br.map(g=>g.filter(m).map(i=>i-a)).filter(g=>g.length>1)}); } });
     const S=[]; let cur=null, x=0; T0.forEach(t=>{ const w=12+t.cols.length*6; if(!cur||x+w>404){ cur=[]; S.push(cur); x=32; } cur.push(t); x+=w+18; }); return S; }
-  function zeichneLeiste(x0,st){ let s=F?`<defs><linearGradient id="vpPeGr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3FB34F"/><stop offset="1" stop-color="#E6E21F"/></linearGradient></defs>`:""; const cw=6, hx=12, KF=f=>f==="PE"?(F?"url(#vpPeGr)":"#fff"):f==="N"?(F?"#2D8BE6":"#fff"):f==="?"?(F?"#FFF4D6":"#F4F4F4"):"#fff", OR=F?"#E8700A":K;
-    const xm=i=>x0+hx+i*cw+cw/2;
-    s+=R(x0,76,hx,34,{f:"#fff"})+T(x0+7.6,98,st.name+(st.fort?" (Forts.)":""),{s:st.fort?2.2:2.8,w:700,r:-90})+R(x0,110,hx,6,{f:"#fff"})+T(x0+6,114.3,"mm²",{s:2,a:"middle"});
+  /* Klemmenplan (Max 02.12.2026: „Kabel unten sehr lang, Schrift klein“): Leisten werden so groß gezogen, dass sie das Blatt füllen
+     (Faktor k bis 1,45 – Klemmen, Schrift, Abstände wachsen gleichmäßig). Kabel sind nur so lang wie Kabeltext + Bezeichnung,
+     alle Bezeichnungen enden auf einer Linie. */
+  const twK=(t,g,f)=>[...String(t||"")].reduce((w,ch)=>w+(/[iIl.,:;|!' ]/.test(ch)?.3:/[mwMWÄÖÜ]/.test(ch)?.85:.58)*(f?1.04:1),0)*g;
+  function klemmenMass(seite){ const n=seite.reduce((a,t)=>a+t.cols.length,0), base=seite.length*12+(seite.length-1)*18+n*6; return Math.max(1,Math.min(1.45,372/base)); }
+  function leisteEnde(st,k){ const Y=v=>40+(v-40)*k, yb0=Y(129)+3.2*k; let e=0;
+    st.cabs.forEach((c,ci)=>{ const yb=yb0+(ci%4)*1.7*k, Lc=twK([c.w,c.typ].filter(Boolean).join("  "),2.3*k,0), Lb=Math.max(twK(c.t1,2.6*k,1),twK(c.t2,2.3*k,0)); e=Math.max(e,yb+4*k+Lc+7*k+Lb); });
+    return e; }
+  function zeichneLeiste(x0,st,k=1,yEnde=248){ let s=F?`<defs><linearGradient id="vpPeGr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3FB34F"/><stop offset="1" stop-color="#E6E21F"/></linearGradient></defs>`:""; const cw=6*k, hx=12*k, KF=f=>f==="PE"?(F?"url(#vpPeGr)":"#fff"):f==="N"?(F?"#2D8BE6":"#fff"):f==="?"?(F?"#FFF4D6":"#F4F4F4"):"#fff", OR=F?"#E8700A":K;
+    const Y=v=>+(40+(v-40)*k).toFixed(2), H=v=>+(v*k).toFixed(2), xm=i=>+(x0+hx+i*cw+cw/2).toFixed(2), g=v=>+(v*k).toFixed(2);
+    s+=R(x0,Y(76),hx,H(34),{f:"#fff"})+T(x0+H(7.6),Y(98),st.name+(st.fort?" (Forts.)":""),{s:g(st.fort?2.2:2.8),w:700,r:-90})+R(x0,Y(110),hx,H(6),{f:"#fff"})+T(x0+hx/2,Y(114.3),"mm²",{s:g(2),a:"middle"});
     st.cols.forEach((c,i)=>{ const x=x0+hx+i*cw, m=xm(i), grau=c.res||c.innen==="Brücke"||c.innen==="Tragschiene";
-      s+=T(m+.7,46,c.ref||"",{s:2,r:-90,f:GR})+R(x,48,cw,28,{w:.15,s:"#999"})+T(m+.7,66,c.innen,{s:2.4,r:-90,f:grau?GR:K})+T(m+.6,74.5,c.fn,{s:2,r:-90,f:GR});
-      s+=R(x,76,cw,34,{f:KF(c.fn),w:.3})+T(m+.8,106,c.nr,{s:2.8,r:-90,w:700})+R(x,110,cw,6,{f:"#fff",w:.3})+T(m,114.3,c.qs,{s:2,a:"middle"});
-      s+=R(x,116,cw,13,{f:"#fff",w:.25})+(c.ader?T(m+.7,128,vpAderName(c.ader),{s:1.9,r:-90}):""); });
-    s+=R(x0,116,hx,13,{f:"#fff",w:.25})+T(x0+6,123.6,"Ader",{s:1.9,a:"middle",f:GR});
-    st.br.forEach(g=>{ const a=Math.min(...g), b=Math.max(...g); s+=L(xm(a),82,xm(b),82,1.1,OR); g.forEach(i=>s+=`<circle cx="${xm(i)}" cy="82" r=".9" fill="${OR}"/>`); });
-    const starts=st.cabs.map(c=>Math.min(...c.cols));
-    st.cabs.forEach((c,ci)=>{ const yb=134+(ci%4)*1.7, a=Math.min(...c.cols), b=Math.max(...c.cols), eng=starts.some(x=>x>a&&x<=a+1);
-      c.cols.forEach(i=>s+=L(xm(i),129,xm(i),yb,.25)); s+=L(xm(a),yb,xm(b),yb,.25)+L(xm(a),yb,xm(a),248,.45)+T(xm(a)-1,186,[c.w,c.typ].filter(Boolean).join("  "),{s:2.3,r:-90})+T(xm(a)+2.8,248,c.t1,{s:2.6,r:-90,w:700})+(eng?"":T(xm(a)+6,248,c.t2||"",{s:2.3,r:-90,f:GR})); });
+      s+=T(m+H(.7),Y(46),c.ref||"",{s:g(2),r:-90,f:GR})+R(x,Y(48),cw,H(28),{w:.15,s:"#999"})+T(m+H(.7),Y(66),c.innen,{s:g(2.4),r:-90,f:grau?GR:K})+T(m+H(.6),Y(74.5),c.fn,{s:g(2),r:-90,f:GR});
+      s+=R(x,Y(76),cw,H(34),{f:KF(c.fn),w:.3})+T(m+H(.8),Y(106),c.nr,{s:g(2.8),r:-90,w:700})+R(x,Y(110),cw,H(6),{f:"#fff",w:.3})+T(m,Y(114.3),c.qs,{s:g(2),a:"middle"});
+      s+=R(x,Y(116),cw,H(13),{f:"#fff",w:.25})+(c.ader?T(m+H(.7),Y(128),vpAderName(c.ader),{s:g(1.9),r:-90}):""); });
+    s+=R(x0,Y(116),hx,H(13),{f:"#fff",w:.25})+T(x0+hx/2,Y(123.6),"Ader",{s:g(1.9),a:"middle",f:GR});
+    st.br.forEach(gr=>{ const a=Math.min(...gr), b=Math.max(...gr); s+=L(xm(a),Y(82),xm(b),Y(82),1.1,OR); gr.forEach(i=>s+=`<circle cx="${xm(i)}" cy="${Y(82)}" r="${g(.9)}" fill="${OR}"/>`); });
+    const starts=st.cabs.map(c=>Math.min(...c.cols)), yb0=Y(129)+3.2*k;
+    st.cabs.forEach((c,ci)=>{ const yb=+(yb0+(ci%4)*1.7*k).toFixed(2), a=Math.min(...c.cols), b=Math.max(...c.cols), eng=starts.some(x=>x>a&&x<=a+1);
+      const kt=[c.w,c.typ].filter(Boolean).join("  "), Lc=twK(kt,2.3*k,0);
+      c.cols.forEach(i=>s+=L(xm(i),Y(129),xm(i),yb,.25)); s+=L(xm(a),yb,xm(b),yb,.25)+L(xm(a),yb,xm(a),yEnde,.45)+T(xm(a)-H(1),+(yb+4*k+Lc).toFixed(2),kt,{s:g(2.3),r:-90})+T(xm(a)+H(2.8),yEnde,c.t1,{s:g(2.6),r:-90,w:700})+(eng||String(c.t2||"").toLowerCase()===String(c.t1||"").toLowerCase()?"":T(xm(a)+H(6),yEnde,c.t2||"",{s:g(2.3),r:-90,f:GR})); });
     return s; }
   /* WAGO TOPJOB S – Beispielartikel nach Querschnitt (vor Bestellung prüfen) */
   const WG={"1,5":"2002","2,5":"2002","4":"2004","6":"2006","10":"2010","16":"2016"};
@@ -527,9 +536,9 @@ const VPG=(()=>{
       const VZ=VD.drht.map((d,i)=>[String(i+1),d.von,d.nach,d.qs,d.ader,d.hin]);
       for(let i=0;i<nVd;i++){ const key="vd"+i; B.push({key,titel:"Verdrahtungsliste",unter:"Innenverdrahtung"+(nVd>1?` · Teil ${i+1}`:""),svg:tabelleBlatt(nr++,key,"Verdrahtungsliste","Innenverdrahtung",[["Nr.",14],["von",70],["nach",70],["mm²",16],["Ader",22],["Hinweis",176]],VZ.slice(i*VP_ZPS,i*VP_ZPS+VP_ZPS),o,"Aderfarben: BN braun (L), BU blau (N), GNYE grün-gelb (PE), GY grau (Signal), RD rot, OG orange, BK schwarz · H07V-K mit Aderendhülse"),art:"vd"}); }
       for(let i=0;i<nStk;i++){ const key="stk"+i; B.push({key,titel:"Klemmen-Stückliste",unter:"WAGO TOPJOB S (Beispiel)",svg:tabelleBlatt(nr++,key,"Klemmen-Stückliste","WAGO TOPJOB S · Beispielartikel",[["Artikel",40],["Bezeichnung",150],["Anzahl",30]],STK.slice(i*VP_ZPS,i*VP_ZPS+VP_ZPS),o,"Artikelnummern sind Beispiele (WAGO TOPJOB S) und vor der Bestellung zu prüfen. Querbrücker im Brückenschacht."),art:"stk"}); }
-      KS.forEach((seite,i)=>{ const key="kl"+i; let s="", x=32;
-        seite.forEach(st=>{ st.cols.forEach(c=>{ c.ref=POS[c.innen]||POS[String(c.innen).split(":")[0]]||""; }); s+=zeichneLeiste(x,st); x+=12+st.cols.length*6+18; });
-        s+=T(32,24,"oben: Querverweis, Ziel innen, Funktion · Mitte: Klemme, Balken = Querbrücker · unten: Querschnitt, Aderfarbe, Kabel, Ziel außen · „?“ = Reserveader",{s:2.3,f:GR});
+      KS.forEach((seite,i)=>{ const key="kl"+i; let s="", x=32; const k=klemmenMass(seite), yE=Math.min(248,Math.max(...seite.map(st=>leisteEnde(st,k))));
+        seite.forEach(st=>{ st.cols.forEach(c=>{ c.ref=POS[c.innen]||POS[String(c.innen).split(":")[0]]||""; }); s+=zeichneLeiste(x,st,k,yE); x+=(12+st.cols.length*6+18)*k; });
+        s+=T(32,24,"oben: Querverweis, Ziel innen, Funktion · Mitte: Klemme, Balken = Querbrücker · unten: Querschnitt, Aderfarbe, Kabel, Ziel außen · „?“ = Reserveader",{s:2.6,f:GR});
         const unter=[...new Set(seite.map(t=>t.name))].join(", "); B.push({key,titel:"Klemmenplan",unter,svg:rahmen(nr++,key,"Klemmenplan",unter,s+(o.notiz?o.notiz(key):"")),art:"kl"}); });
       (M.frei||[]).forEach(f=>{ const key="fr-"+f.id; B.push({key,titel:f.titel||"Freies Blatt",unter:f.unter||"",svg:rahmen(nr++,key,f.titel||"Freies Blatt",f.unter||"",(typeof vpBlattHilfe==="function"?vpBlattHilfe(f.art):"")+(o.notiz?o.notiz(key):"")),art:"frei",fid:f.id}); });
       return B; };
