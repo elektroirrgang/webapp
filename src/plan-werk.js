@@ -23,14 +23,18 @@ const pwVoll=()=>nav&&((nav.v==="pw"&&!pwHandy())||nav.v==="plan"||nav.v==="vpla
    Adresse: …#programm=plaene&ziel=<JSON von nav> · Abgleich über BroadcastChannel „irrgang-plaene“ */
 /* Erkennung über den Fensternamen – die Adresse kann beim Anmelden verloren gehen (Max 29.11.2026) */
 /* Jeder Bereich ist ein eigenes Programm mit eigenem Fenster: irrgang-plaene-vt | -geb | -infra (Max 29.11.2026) */
+const PW_VF=/^vf-/.test(window.name||"");
 const PW_PROG_K=(()=>{ const m=/^irrgang-plaene-(vt|geb|infra|knx)$/.exec(window.name||"")||/[#&]programm=plaene-(vt|geb|infra|knx)/.exec(location.hash||""); return m?(m[1]==="infra"?"geb":m[1]):""; })();
 const PW_PROG=!!PW_PROG_K;
-if(PW_PROG){ window.name="irrgang-plaene-"+PW_PROG_K; window.PW_PROG_AKTIV=true; }
+if(PW_PROG){ if(!PW_VF) window.name="irrgang-plaene-"+PW_PROG_K; window.PW_PROG_AKTIV=true; }
 const pwZielKat=z=>z&&(z.v==="kx"||z.v==="knx")?"knx":z&&z.v==="pw"?pwKatVon(z.k||"vt"):z&&z.v==="vplan"?"vt":z&&z.v==="plan"&&typeof pnVon==="function"&&pnVon(z.id)?"geb":"vt";
 const PW_BC=typeof BroadcastChannel==="function"?new BroadcastChannel("irrgang-plaene"):null;
-/* In der Tafel-Ansicht (PC-Rahmen „vf-pc“, auch in Handy/iPad-Rahmen) nie ein eigenes Fenster – das ginge über die Bühne. Dort im selben Rahmen. */
-const pwProgrammGewuenscht=()=>{ if(/^vf-/.test(window.name||"")) return false; let an=true; try{ an=localStorage.getItem("irrgang_plaene_fenster")!=="0"; }catch(e){} return an&&matchMedia("(min-width:1100px) and (pointer:fine)").matches; };
+/* Tafel-Ansicht (Rahmen „vf-…“): nie ein eigenes Fenster – das ginge über die Bühne. Das Programm läuft dann im selben Rahmen
+   (Rahmen lädt sich mit #programm=… neu), „Zur App“ lädt ihn wieder als App. So sieht man an der Tafel das echte Programm. */
+const pwVfLaden=hash=>location.replace(location.pathname+"?vf=pc&p="+Date.now()+(hash||""));
+const pwProgrammGewuenscht=()=>{ let an=true; try{ an=localStorage.getItem("irrgang_plaene_fenster")!=="0"; }catch(e){} return an&&matchMedia("(min-width:1100px) and (pointer:fine)").matches; };
 function pwProgrammAuf(ziel){ const kat=pwZielKat(ziel), url=location.pathname+location.search+`#programm=plaene-${kat}&ziel=`+encodeURIComponent(JSON.stringify(ziel));
+  if(PW_VF){ pwVfLaden(`#programm=plaene-${kat}&ziel=`+encodeURIComponent(JSON.stringify(ziel))); return true; }
   let w=null; try{ w=window.open("","irrgang-plaene-"+kat,`popup=yes,width=${Math.min(screen.availWidth||1600,1680)},height=${Math.min(screen.availHeight||1000,1050)},left=40,top=30`); }catch(e){}
   if(!w){ toast("Das Pläne-Fenster wurde vom Browser blockiert – bitte Pop-ups für die App erlauben"); return false; }
   try{ localStorage.setItem("irrgang_plaene_ziel_"+kat,JSON.stringify({ziel,at:Date.now()})); }catch(e){}
@@ -38,7 +42,7 @@ function pwProgrammAuf(ziel){ const kat=pwZielKat(ziel), url=location.pathname+l
   if(laeuft){ PW_BC&&PW_BC.postMessage({ziel,kat}); try{ w.VP_ZIEL_SETZEN&&w.VP_ZIEL_SETZEN(ziel); }catch(e){} } else w.location.href=url;
   try{ w.focus(); }catch(e){} return true; }
 /* Aus dem Programm etwas in der App öffnen (z. B. die Legende) */
-function pwInApp(ziel){ PW_BC&&PW_BC.postMessage({app:ziel}); try{ window.opener&&window.opener.focus(); }catch(e){} toast("In der App geöffnet"); }
+function pwInApp(ziel){ if(PW_VF){ try{ sessionStorage.setItem("irrgang_vf_ziel",JSON.stringify(ziel)); }catch(e){} pwVfLaden(); return; } PW_BC&&PW_BC.postMessage({app:ziel}); try{ window.opener&&window.opener.focus(); }catch(e){} toast("In der App geöffnet"); }
 if(PW_BC) PW_BC.onmessage=e=>{ const d=e.data||{};
   if(PW_PROG&&d.ziel&&(d.kat||pwZielKat(d.ziel))===PW_PROG_K){ VP_ZIEL_SETZEN(d.ziel); }
   if(!PW_PROG&&d.app&&typeof go==="function"){ go(d.app); } };
@@ -56,6 +60,10 @@ function pwProgStart(n){ if(!PW_PROG) return; if(typeof nav==="undefined"||nav.v
   try{ history.replaceState(null,"",location.pathname+location.search+"#programm=plaene-"+PW_PROG_K); }catch(e){}
   VP_ZIEL_SETZEN(z); }
 if(PW_PROG){ setTimeout(()=>pwProgStart(),200); document.documentElement.classList.add("pw-programm"); }
+/* Tafel-Ansicht: aus dem Programm zurück in die App – gewünschtes Ziel öffnen, sobald die App steht */
+if(PW_VF&&!PW_PROG){ const vfZiel=n=>{ let z=null; try{ z=JSON.parse(sessionStorage.getItem("irrgang_vf_ziel")||"null"); }catch(e){} if(!z) return;
+  if(typeof nav==="undefined"||nav.v==="login"||typeof DB==="undefined"||!DB.gebaeude){ if((n||0)<40) setTimeout(()=>vfZiel((n||0)+1),300); return; }
+  try{ sessionStorage.removeItem("irrgang_vf_ziel"); }catch(e){} go(z); }; setTimeout(vfZiel,600); }
 let PW_Q="";
 const pwVtAlle=()=>typeof vtListenEintraege==="function"?vtListenEintraege():[];
 const pwPlaeneK=k=>pnAlle().filter(p=>pwKatVon(pnKat(p))===k&&(p.art!=="raum"||!p.eltern));

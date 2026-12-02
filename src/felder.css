@@ -2873,6 +2873,7 @@ body.vff-an{overflow:hidden}
 .vff-kaps button{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px;border-radius:16px;background:var(--surface);color:var(--on-surface);font-size:15px;font-weight:700;text-align:left}
 .vff-kaps button[aria-pressed="true"]{background:var(--sec-c);color:var(--on-sec-c)}
 .vff-seg{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.vff-ger-m{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:8px;background:var(--pc);color:var(--on-pc);font-size:12px;font-weight:700;vertical-align:1px}
 .vff-seg button,.vff-apps button{min-height:48px;padding:6px 10px;border-radius:14px;background:var(--surface);color:var(--on-surface);font-size:15px;font-weight:700}
 .vff-seg button[aria-pressed="true"],.vff-apps button[aria-pressed="true"]{background:var(--sec-c);color:var(--on-sec-c)}
 .vff-groesse{display:flex;align-items:center;gap:10px;margin:14px 0 4px;font-weight:700}.vff-groesse span{flex:1;color:var(--on-sv)}.vff-groesse b{min-width:64px;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}
