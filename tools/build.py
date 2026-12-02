@@ -131,7 +131,7 @@ def baue(quelle, ziel, icon):
     # Wallboxen der EVSE-App kommen aus der Produktdatenbank (wallbox-daten.js ist nur noch Eingabe für tools/produkte.cjs)
     html = html.replace("/*WALLBOXDATEN*/", "const katSeedZeilen=()=>pdWallboxZeilen();")
     html = html.replace("/*BIBLIOTHEK*/", (root / "src/bibliothek.js").read_text(encoding="utf-8") + "\n" + (root / "src/ablage.js").read_text(encoding="utf-8") + "\n" + _PD_SRC.replace("/*PD_DATEN*/null", PD_APP[ziel]))
-    html = html.replace("/*DEMO*/", (root / "src/demo.js").read_text(encoding="utf-8") + "\n" + (root / "src/tour.js").read_text(encoding="utf-8"))
+    html = html.replace("/*DEMO*/", (root / "src/demo.js").read_text(encoding="utf-8") + "\n" + (root / "src/tour.js").read_text(encoding="utf-8") + "\n" + (root / "src/fern.js").read_text(encoding="utf-8"))
     html = html.replace("/*FELDER*/", (root / "src/felder.css").read_text(encoding="utf-8") + "\n" + (root / "src/geraetekatalog.css").read_text(encoding="utf-8") + "\n" + (root / "src/plaene.css").read_text(encoding="utf-8") + "\n" + (root / "src/produkte.css").read_text(encoding="utf-8"))
     html = html.replace("/*KOPF*/", (root / "src/kopf.js").read_text(encoding="utf-8").replace("/*BILDER*/{}", json.dumps(BILDER, ensure_ascii=False)))
     html = html.replace("/*PROFIL*/", (root / "src/profil.js").read_text(encoding="utf-8") + "\n" + (root / "src/wuensche.js").read_text(encoding="utf-8"))
@@ -227,6 +227,7 @@ def baue_qr():
 def baue_vf():
     html = (root / "src/vorfuehren.html").read_text(encoding="utf-8")
     html = html.replace("<!--ICON_FAV-->", "data:image/png;base64," + b64("uebersicht/icon-rund-64.png"))
+    html = html.replace("/*QRGEN*/", (root / "vendor/qrcode-generator.min.js").read_text(encoding="utf-8"))
     for k, f in (("START", "uebersicht"), ("EVSE", "evse"), ("BAU", "baustelle"), ("ECHECK", "echeck")):
         html = html.replace(f"<!--ICON_{k}-->", "data:image/png;base64," + b64(f"{f}/icon-180.png"))
     for w in (400, 700, 800):
