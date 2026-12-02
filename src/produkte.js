@@ -142,7 +142,7 @@ const PD_FAC=[
   ["st","Status",p=>[p.aus&&"Ausgeblendet",(p.geaendert||p.eigenNeu)&&"Von uns geändert"].filter(Boolean)]];
 const pdFacW=(f,p)=>{ const v=f[2](p); return v==null||v===""?[]:Array.isArray(v)?v:[v]; };
 const pdFacT=(f,v)=>f[3]?f[3](v):String(v);
-let PD_FX={}, PD_FX_ORT="", PD_FX_MEHR=new Set(), PD_LIMIT={}, PD_TS={k:"name",auf:true};
+let PD_FX={}, PD_FX_ORT="", PD_FX_MEHR=new Set(), PD_LIMIT={}, PD_TS={k:"rel",auf:true};
 function pdFdef(){ if(typeof SU_LISTE!=="undefined"&&!SU_LISTE.produkte) SU_LISTE.produkte=()=>pdListe(); if(typeof FDEF!=="undefined"&&!FDEF.pd) FDEF.pd={std:{},gruppen:[],liste:()=>pdListe()}; }
 /* Obergruppe je Bereich (aus den Grunddaten, gr) – selbst angelegte Bauteile über ihre Kategorie */
 const PD_GR_K={verteiler:"v",knx:"k",material:"m"};
@@ -172,12 +172,79 @@ function pdZeile(p,F){ const s0=(F||[]).find(f=>f[4]&&pdFacW(f,p).length), sp=s0
 function pdTabelle(L,F){ const S=(F||[]).filter(f=>!["ber","h","st"].includes(f[0])).slice(0,6), kopf=(k,t,cls)=>`<th class="${cls||""}"><button type="button" data-act="pdTs" data-k="${k}" aria-pressed="${PD_TS.k===k}">${esc(t)}${PD_TS.k===k?icon(PD_TS.auf?"pdAuf1":"pdAb1"):""}</button></th>`;
   return `<div class="pd-tw"><table class="pd-t"><thead><tr><th class="pd-tbild"></th>${kopf("name","Bezeichnung")}${kopf("h","Hersteller")}${kopf("nr","Artikelnummer")}${S.map(f=>kopf(f[0],f[1],f[4]?"zahl":"")).join("")}</tr></thead><tbody>${L.map(p=>`<tr class="${p.aus?"pd-aus":""}" data-act="pdAuf" data-id="${esc(p.id)}"><td class="pd-tbild"><span class="pd-bild">${pdBild(p,true)}</span></td><td class="pd-tn">${esc(p.name)}</td><td>${esc(p.h||"")}</td><td class="pd-tnr">${esc(p.nr||"")}</td>${S.map(f=>`<td class="${f[4]?"zahl":""}">${esc(pdFacW(f,p).map(v=>pdFacT(f,v)).join(", "))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; }
 /* Sortieren: Bezeichnung, Hersteller, Artikelnummer oder eine Zahl-Eigenschaft */
-function pdSortiere(L){ const k=PD_TS.k, f=PD_FAC.find(x=>x[0]===k), r=PD_TS.auf?1:-1, wert=f?p=>{ const w=pdFacW(f,p); return w.length?w[0]:""; }:p=>k==="h"?(p.h||"")+" "+p.name:k==="nr"?p.nr||"":p.name||"";
+function pdSortiere(L){ const q=String(query||"").trim();
+  if(PD_TS.k==="rel"){ if(!q) return L.slice().sort((x,y)=>String(x.name||"").localeCompare(String(y.name||""),"de",{numeric:true}));
+    const P=pdSuchPlan(q), R=new Map(L.map(p=>[p,pdRang(p,q,P)])); return L.slice().sort((x,y)=>R.get(y)-R.get(x)||String(x.name||"").localeCompare(String(y.name||""),"de",{numeric:true})); }
+  const k=PD_TS.k, f=PD_FAC.find(x=>x[0]===k), r=PD_TS.auf?1:-1, wert=f?p=>{ const w=pdFacW(f,p); return w.length?w[0]:""; }:p=>k==="h"?(p.h||"")+" "+p.name:k==="nr"?p.nr||"":p.name||"";
   return L.slice().sort((x,y)=>{ const a=wert(x), c=wert(y); if(a===""&&c!=="") return 1; if(c===""&&a!=="") return -1;
     return r*((f&&f[4])?(parseFloat(a)||0)-(parseFloat(c)||0):String(a).localeCompare(String(c),"de",{numeric:true})); }); }
+/* ===== Intelligente Suche (1.70.0, Max 02.12.2026) =====
+   Die Eingabe wird zerlegt: Hersteller („hager“, „schneider“, auch angefangen ab 4 Buchstaben), Kennwerte („b16“, „16 a“, „16a/b“,
+   „3-polig“, „1p+n“, „30ma“, „typ a“, „2te“) und Gerätearten („ls“, „fi“, „fi-ls“, „spd“, „aktor“ …) werden zu echten Bedingungen,
+   der Rest sucht wie bisher im Text. Findet der Plan nichts, gilt die einfache Textsuche. Sortiert wird nach Relevanz:
+   passende Artikelnummer, unsere Firmenliste, bei uns verbaut, unsere Hauptmarken. */
+const PD_TOP_H=["Hager","Schneider","MDT","Mennekes"];   /* Hager/Schneider bei Einbaugeräten, MDT bei KNX, Mennekes bei Wallboxen */
+const PD_SYN=[[/^(ls|lss|automat|automaten|sicherungsautomat|sicherungsautomaten|leitungsschutzschalter)$/,/leitungsschutz|sicherungsautomat/,"Leitungsschutzschalter"],
+  [/^(fils|rcbo|filsschalter)$/,/fi-?ls|fi\/ls|rcbo/,"FI/LS"],
+  [/^(fi|rcd|fehlerstromschutzschalter|fischalter)$/,/fehlerstrom|(^|\s)fi(\s|$)|rcd/,"FI-Schutzschalter"],
+  [/^(spd|uberspannungsschutz|uberspannung|ableiter|kombiableiter)$/,/uberspannung|ableiter/,"Überspannungsschutz"],
+  [/^(aktor|aktoren|schaltaktor|schaltaktoren)$/,/aktor/,"Aktoren"],
+  [/^(netzteil|netzteile|spannungsversorgung)$/,/versorgung|netzteil/,"Spannungsversorgung"],
+  [/^(reihenklemme|reihenklemmen)$/,/klemme/,"Klemmen"],
+  [/^(zahler|stromzahler|energiezahler)$/,/zahler/,"Zähler"],
+  [/^(hauptschalter|lasttrennschalter|trennschalter)$/,/trenn|hauptschalter|lastschalter/,"Lasttrennschalter"]];
+let PD_HN=null, PD_HN_V=-1, PD_PLAN=null, PD_ZC=null, PD_ZC_T=0;
+function pdHerstNamen(){ const v=pdVersion(); if(!PD_HN||PD_HN_V!==v){ const Z=new Map(); pdAlle().forEach(p=>{ if(p.h) Z.set(p.h,(Z.get(p.h)||0)+1); });
+  PD_HN=[...Z].map(([h,n])=>({h,n,k:suNorm(h).replace(/[^a-z0-9]/g,""),w:suNorm(h).split(/[^a-z0-9]+/).filter(Boolean)})).sort((a,b)=>b.n-a.n); PD_HN_V=v; } return PD_HN; }
+function pdSuchPlan(q){ const W=suWorte(q), P={h:[],e:{},kat:[],rest:[],txt:[]}, H=pdHerstNamen();
+  for(let i=0;i<W.length;i++){ const w=W[i], wk=w.replace(/[^a-z0-9]/g,""), n=(W[i+1]||"").replace(/[^a-z0-9+]/g,""); let m; if(!wk) continue;
+    /* Hersteller: ganzer Name, zweiteilig („schneider electric“) oder eindeutiger Anfang ab 4 Buchstaben */
+    let h=H.find(x=>x.k===wk||x.w[0]===wk);
+    if(!h&&n){ const h2=H.find(x=>x.w.length>1&&x.k===wk+n); if(h2){ h=h2; i++; } }
+    if(!h&&wk.length>=4&&!/\d/.test(wk)){ const C=H.filter(x=>x.k.startsWith(wk)); if(C.length===1) h=C[0]; }
+    if(h){ if(!P.h.includes(h.h)){ P.h.push(h.h); P.txt.push(h.h); } continue; }
+    if((m=w.match(/^(\d{1,3})\s?a\/([bcdk])$/))){ P.e.char=m[2].toUpperCase(); P.e.in=+m[1]; P.txt.push(P.e.char+m[1]); continue; }
+    if((m=wk.match(/^([bcdk])(\d{1,3})$/))){ P.e.char=m[1].toUpperCase(); P.e.in=+m[2]; P.txt.push(P.e.char+m[2]); continue; }
+    if(/^[bcdk]$/.test(wk)&&/^\d{1,3}$/.test(n)){ P.e.char=wk.toUpperCase(); P.e.in=+n; i++; P.txt.push(P.e.char+n); continue; }
+    if((m=wk.match(/^(\d{1,3})a$/))){ P.e.in=+m[1]; P.txt.push(m[1]+" A"); continue; }
+    if(/^\d{1,3}$/.test(wk)&&n==="a"){ P.e.in=+wk; i++; P.txt.push(wk+" A"); continue; }
+    if((m=w.match(/^(\d)\s?p\+n$/))){ P.e.pol=m[1]+"P+N"; P.txt.push(P.e.pol); continue; }
+    if((m=wk.match(/^(\d)(p|pol|polig)$/))){ P.e.pol=m[1]+"P"; P.txt.push(m[1]+"-polig"); continue; }
+    if(/^\d$/.test(wk)&&/^(p|pol|polig)$/.test(n)){ P.e.pol=wk+"P"; i++; P.txt.push(wk+"-polig"); continue; }
+    if((m=wk.match(/^(\d{2,3})ma$/))){ P.e.idn=m[1]; P.txt.push(m[1]+" mA"); continue; }
+    if(/^\d{2,3}$/.test(wk)&&n==="ma"){ P.e.idn=wk; i++; P.txt.push(wk+" mA"); continue; }
+    if(wk==="typ"&&/^(a|b|f|ac|b\+|ev)$/.test(n)){ P.e.fityp=n.toUpperCase(); i++; P.txt.push("Typ "+P.e.fityp); continue; }
+    if((m=wk.match(/^(\d{1,2})te$/))){ P.e.te=+m[1]; P.txt.push(m[1]+" TE"); continue; }
+    const sy=PD_SYN.find(x=>x[0].test(wk)); if(sy){ if(!P.kat.includes(sy)){ P.kat.push(sy); P.txt.push(sy[2]); } continue; }
+    P.rest.push(W[i]); }
+  return P; }
+function pdPlanPasst(P,p){ if(P.h.length&&!P.h.includes(p.h)) return false; const e=p.eig||{};
+  for(const [k,v] of Object.entries(P.e)){ if(k==="te"){ if(+p.te!==v) return false; continue; } const x=e[k]; if(x==null) return false;
+    if(k==="in"?+x!==v:String(x).toUpperCase()!==String(v).toUpperCase()) return false; }
+  if(P.kat.length){ const t=suNorm([p.kat,...Object.values(p.gr||{}),p.name].join(" ")); if(!P.kat.every(s=>s[1].test(t))) return false; }
+  return !P.rest.length||suPasst(P.rest.join(" "),p.such); }
+/* „bei uns verbaut“ für die Relevanz – höchstens alle 15 s neu zählen */
+function pdZaehlCache(){ if(!PD_ZC||Date.now()-PD_ZC_T>15e3){ PD_ZC=new Map(); PD_ZAEHL.forEach(f=>{ try{ f().forEach((n,id)=>PD_ZC.set(id,(PD_ZC.get(id)||0)+n)); }catch(e){} }); PD_ZC_T=Date.now(); } return PD_ZC; }
+function pdRang(p,q,P){ let s=0; const nk=suNorm(p.nr||"").replace(/[^a-z0-9]/g,""), qk=suNorm(q).replace(/[^a-z0-9]/g,""), rk=suNorm(P.rest.join("")).replace(/[^a-z0-9]/g,"");
+  if(nk&&(nk===qk||nk===rk)) s+=100; else if(nk&&rk.length>=3&&nk.startsWith(rk)) s+=40;
+  if((p.nrn||[]).some(n=>String(n.nr).replace(/\D/g,"")===qk)) s+=100;
+  if(P.rest.length&&suNorm(p.name).startsWith(suNorm(P.rest[0]))) s+=15;
+  if(p.firma) s+=25; const u=pdZaehlCache().get(p.id)||0; if(u) s+=10+Math.min(30,u*3);
+  if(PD_TOP_H.includes(p.h)) s+=8; if(p.gkDatei||p.knx||p.bild||p.net) s+=3; if(p.eigenNeu) s+=5; if(p.bildAehnlich) s-=1;
+  return s; }
+/* Treffer nach Bereich gruppiert (Suche ohne gewählte Gruppe): je Gruppe die besten, „Alle … in Schutz“ grenzt ein */
+function pdGruppiert(L,ans,F){ const b=nav.ber||null, R=pdBerReihe(), G=new Map();
+  L.forEach(p=>{ const be=b||R.find(x=>(p.ber||[]).includes(x))||(p.ber||[])[0]||""; const g=PD_GR_K[be]?pdObergruppe(p,be):""; const k=be+"|"+g;
+    if(!G.has(k)) G.set(k,{be,g,L:[]}); G.get(k).L.push(p); });
+  if(G.size<2) return null; const n=ans==="kacheln"?4:5;
+  return [...G.values()].map(({be,g,L:X})=>{ const t=b?g||PD_SORTIMENT[be]:[PD_SORTIMENT[be]||be,g].filter(Boolean).join(" › ");
+    return `<section class="pd-gr"><h3 class="pd-gh"><span>${esc(t)}</span><small>${X.length.toLocaleString("de-DE")}</small></h3>
+      ${ans==="kacheln"?`<div class="katgrid">${X.slice(0,n).map(pdKachel).join("")}</div>`:`<div class="list pd-l">${X.slice(0,n).map(p=>pdZeile(p,F)).join("")}</div>`}
+      ${X.length>n?`<button type="button" class="btn-text pd-galle" data-act="pdOrt" data-ber="${esc(be)}"${g?` data-g="${esc(g)}"`:""}>Alle ${X.length.toLocaleString("de-DE")} in ${esc(g||PD_SORTIMENT[be]||be)}${icon("chev")}</button>`:""}</section>`; }).join(""); }
 /* ---- Auswahl: Ort (Sortiment, Gruppe) + Suche + Filter ---- */
 function pdBasis(){ const q=String(query||"").trim(), b=nav.ber||null, g=nav.g||null;
-  let L=pdAlle({bereich:b,mitAus:true}); if(g&&g!=="*") L=L.filter(p=>pdObergruppe(p,b)===g); if(q) L=L.filter(p=>suPasst(q,p.such));
+  let L=pdAlle({bereich:b,mitAus:true}); if(g&&g!=="*") L=L.filter(p=>pdObergruppe(p,b)===g);
+  PD_PLAN=null; if(q){ const P=pdSuchPlan(q), X=L.filter(p=>pdPlanPasst(P,p)); if(X.length||!P.txt.length){ L=X; PD_PLAN=P; } else L=L.filter(p=>suPasst(q,p.such)); }
   if(!(PD_FX.st||[]).includes("Ausgeblendet")) L=L.filter(p=>!p.aus); return L; }
 function pdFxOrt(){ const o=[nav.ber||"",nav.g||""].join("|"); if(o!==PD_FX_ORT){ PD_FX={}; PD_FX_ORT=o; PD_LIMIT={}; PD_FX_MEHR=new Set(); } }
 const pdPasst=(p,ohne)=>Object.entries(PD_FX).every(([k,V])=>k===ohne||!V.length||(f=>!f||pdFacW(f,p).some(v=>V.includes(String(v))))(PD_FAC.find(x=>x[0]===k)));
@@ -199,7 +266,9 @@ function pdStart(){ const R=pdBerReihe();
   const kach=R.map(b=>{ const L=pdAlle({bereich:b}), f=PD_SORT_BILD[b], bsp=!f&&L.find(p=>p.bild||p.gkDatei);
     return `<button type="button" class="pd-ok pd-sort" data-act="pdOrt" data-ber="${b}"><span class="pd-okb pd-bild">${f?pdGrImg(f):bsp?pdBild(bsp):`<span class="pd-ph">${icon("ev")}</span>`}</span><span class="pd-okt"><b>${esc(PD_SORTIMENT[b])}</b><small>${esc(PD_SORT_TXT[b])}</small></span><span class="pd-okn">${(PD_VOLL||b===R[0]?L.length:"…").toLocaleString("de-DE")}</span></button>`; }).join("");
   const oft=pdOftVerbaut(), zul=(((typeof META!=="undefined"&&META.pdZul)||[]).map(id=>pdVon(id)).filter(p=>p&&!p.aus)).slice(0,8);
+  const H=pdHerstNamen().slice(0,12);
   return `<h2 class="pd-h">Sortimente</h2><div class="pd-ordner pd-sorte">${kach}</div>
+    ${H.length>1?`<h2 class="pd-h">Hersteller</h2><div class="pd-hers">${H.map(x=>`<button type="button" class="pd-her" data-act="pdHerst" data-h="${esc(x.h)}"><b>${esc(x.h)}</b><small>${x.n.toLocaleString("de-DE")}</small></button>`).join("")}</div>`:""}
     ${oft.length?`<h2 class="pd-h">Bei uns oft verbaut</h2><div class="pd-minis">${oft.map(([p,n])=>pdMini(p,`${n}× verbaut`)).join("")}</div>`:""}
     ${zul.length?`<h2 class="pd-h">Zuletzt angesehen</h2><div class="pd-minis">${zul.map(p=>pdMini(p)).join("")}</div>`:""}`; }
 /* Pfad: Produkte › Sortiment › Gruppe */
@@ -223,11 +292,13 @@ function pdListe(){ pdFdef(); if(!PD_VOLL) pdLaden(); pdFxOrt(); pdAnsZeigen();
   const B=pdBasis(), Fc=pdFacetten(B), L=pdSortiere(B.filter(p=>pdPasst(p))), ans=pdAnsicht(b), F=Fc.map(x=>x.f).concat(PD_FAC.filter(f=>f[4]&&!Fc.some(x=>x.f===f)&&L.some(p=>pdFacW(f,p).length)));
   const std=ans==="tabelle"?100:ans==="kacheln"?48:60, lim=PD_LIMIT["*"]||std, S=L.slice(0,lim), mehr=L.length-S.length;
   const aktiv=Object.entries(PD_FX).flatMap(([k,V])=>{ const f=PD_FAC.find(x=>x[0]===k); return f?V.map(v=>`<button type="button" class="chip pd-fchip" data-act="pdFx" data-k="${k}" data-v="${esc(v)}" aria-pressed="true">${esc(pdFacT(f,v))}${icon("close")}</button>`):[]; }).join("");
-  const sortT=PD_TS.k==="name"?"Bezeichnung":PD_TS.k==="h"?"Hersteller":PD_TS.k==="nr"?"Artikelnummer":(PD_FAC.find(f=>f[0]===PD_TS.k)||[,"Bezeichnung"])[1];
+  const sortT=PD_TS.k==="rel"?(q?"Relevanz":"Bezeichnung"):PD_TS.k==="name"?"Bezeichnung":PD_TS.k==="h"?"Hersteller":PD_TS.k==="nr"?"Artikelnummer":(PD_FAC.find(f=>f[0]===PD_TS.k)||[,"Bezeichnung"])[1];
   const leiste=`<div class="pd-leiste"><span class="pd-zahl">${L.length.toLocaleString("de-DE")} ${L.length===1?"Produkt":"Produkte"}${q?` für „${esc(q)}“`:""}${q&&b?` in ${esc(g&&g!=="*"?g:PD_SORTIMENT[b])} · <button type="button" class="btn-text" data-act="pdOrt">überall suchen</button>`:""}</span>
     <button type="button" class="btn-text pd-sortk" data-act="pdSortMenue">${icon("vgSort")}<span>${esc(sortT)}</span></button>${!pdBreit()?`<button type="button" class="btn-tonal pd-filterk" data-act="pdFilterDlg">${icon("filter_list")}<span>Filter${pdFxAnz()?` (${pdFxAnz()})`:""}</span></button>`:""}</div>
+    ${PD_PLAN&&PD_PLAN.txt.length?`<p class="pd-erkannt">${icon("search")}<span>Gesucht: ${PD_PLAN.txt.map(t=>`<b>${esc(t)}</b>`).join(" · ")}${PD_PLAN.rest.length?` · „${esc(PD_PLAN.rest.join(" "))}“`:""}</span></p>`:""}
     ${aktiv?`<div class="pd-aktiv">${aktiv}<button type="button" class="btn-text" data-act="pdFxAlleWeg">Alle Filter löschen</button></div>`:""}`;
-  const inhalt=!L.length?`<p class="meta" style="text-align:center;margin-top:24px">${q?`Nichts gefunden für „${esc(q)}“.`:"Keine Produkte für diese Filter."}</p>`
+  const grp=q&&(!g||g==="*")&&PD_TS.k==="rel"&&ans!=="tabelle"&&!(PD_FX.kat||[]).length&&L.length>12?pdGruppiert(L,ans,F):null;
+  const inhalt=grp?grp:!L.length?`<p class="meta" style="text-align:center;margin-top:24px">${q?`Nichts gefunden für „${esc(q)}“.`:"Keine Produkte für diese Filter."}</p>`
     :(ans==="kacheln"?`<div class="katgrid">${S.map(pdKachel).join("")}</div>`:ans==="tabelle"?pdTabelle(S,F):`<div class="list pd-l">${S.map(p=>pdZeile(p,F)).join("")}</div>`)
      +(mehr?`<div class="pd-mehr"><button type="button" class="btn-tonal" data-act="pdMehr">Weitere ${Math.min(std,mehr)} von ${mehr} anzeigen</button></div>`:"");
   return `${pdPfad()}<div class="pd-shop${pdBreit()?" mit-spalte":""}">${pdBreit()?`<aside class="pd-spalte" id="pdSpalte">${pdFacHtml(Fc)}</aside>`:""}<div class="pd-erg">${leiste}${inhalt}</div></div>`; }
@@ -372,6 +443,7 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.clo
   if(a==="pdKopier"){ const v=b.dataset.v; try{ navigator.clipboard.writeText(v).then(()=>toast(`${v} kopiert`),()=>toast(v)); }catch(x){ toast(v); } return; }
   if(a==="pdOrt"){ const ber=b.dataset.ber||undefined, g=b.dataset.g||undefined; if(!ber) query="";
     if(nav.v!=="produkte"||nav.ber!==ber||nav.g!==g) go({v:"produkte",...(ber?{ber}:{}),...(g?{g}:{})}); else render(); scrollTo(0,0); return; }
+  if(a==="pdHerst"){ query=b.dataset.h; PD_TS={k:"rel",auf:true}; PD_LIMIT={}; render(); scrollTo(0,0); return; }
   if(a==="pdMehr"){ const ans=pdAnsicht(nav.ber), std=ans==="tabelle"?100:ans==="kacheln"?48:60; PD_LIMIT["*"]=(PD_LIMIT["*"]||std)+std; pdNeuZeichnen(); return; }
   if(a==="pdAnsicht"){ const k=nav.ber||"*"; if(pdAnsicht(nav.ber)===b.dataset.v) return; META.pdA={...(META.pdA||{}),[k]:b.dataset.v}; metaSave(); PD_LIMIT={}; render(); return; }
   if(a==="pdFx"){ const k=b.dataset.k, v=b.dataset.v, V=PD_FX[k]||[]; PD_FX={...PD_FX,[k]:V.includes(v)?V.filter(x=>x!==v):[...V,v]}; if(!PD_FX[k].length) delete PD_FX[k]; PD_LIMIT={}; pdFxNeu(); return; }
@@ -380,7 +452,7 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.clo
   if(a==="pdFxMehr"){ const k=b.dataset.k; PD_FX_MEHR.has(k)?PD_FX_MEHR.delete(k):PD_FX_MEHR.add(k); pdFxNeu(); return; }
   if(a==="pdFilterDlg"){ pdFilterDlg(); return; }
   if(a==="pdSortMenue"){ const L=pdBasis(), Z=PD_FAC.filter(f=>f[4]&&L.some(p=>pdFacW(f,p).length)), r=b.getBoundingClientRect();
-    kontextMenu(r.left,r.bottom,[["name","Bezeichnung"],["h","Hersteller"],["nr","Artikelnummer"],...Z.map(f=>[f[0],f[1]])].map(([k,t])=>({t:`${t}${PD_TS.k===k?(PD_TS.auf?" (aufsteigend)":" (absteigend)"):""}`,ic:"vgSort",an:PD_TS.k===k,fn:()=>{ PD_TS=PD_TS.k===k?{k,auf:!PD_TS.auf}:{k,auf:true}; pdNeuZeichnen(); }}))); return; }
+    kontextMenu(r.left,r.bottom,[...(String(query||"").trim()?[["rel","Relevanz"]]:[]),["name","Bezeichnung"],["h","Hersteller"],["nr","Artikelnummer"],...Z.map(f=>[f[0],f[1]])].map(([k,t])=>({t:`${t}${PD_TS.k===k?(PD_TS.auf?" (aufsteigend)":" (absteigend)"):""}`,ic:"vgSort",an:PD_TS.k===k,fn:()=>{ PD_TS=PD_TS.k===k&&k!=="rel"?{k,auf:!PD_TS.auf}:{k,auf:true}; pdNeuZeichnen(); }}))); return; }
   if(a==="pdNeu"){ pdBearbDlg(null); return; }
   if(a==="pdBearb"){ pdBearbDlg(b.dataset.id); return; }
   if(a==="pdBer"&&PD_ED){ const v=b.dataset.v; PD_ED.ber=PD_ED.ber.includes(v)?PD_ED.ber.filter(x=>x!==v):[...PD_ED.ber,v]; b.setAttribute("aria-pressed",PD_ED.ber.includes(v)); return; }

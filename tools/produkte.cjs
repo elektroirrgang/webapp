@@ -31,7 +31,9 @@ const EC_RK={patch:"Patchfeld",switch:"Switch",kabel:"Kabelführung",boden:"Auf 
 const kxkMa=e=>{ const b=e&&e.bus; if(!b) return null; if(b.ma!=null&&b.ma!=="") return +b.ma; if(b.w!=null) return Math.round(b.w/30*1000*10)/10; return null; };
 const gkFakten=a=>{ const p=a.params||{}; return [p.curve&&p.amperage?`${p.curve}${p.amperage}`:p.amperage&&`${p.amperage} A`,p.poles&&`${p.poles}-polig`,p.residualCurrent&&`${p.residualCurrent} mA`,p.RCDtype&&`Typ ${p.RCDtype}`].filter(Boolean).join(" "); };   /* bleibt so: steckt in den Bauteil-Kennungen */
 /* Anzeige: „1-polig“ statt „1P-polig“, „1P+N“ bleibt */
-const gkFaktenSchoen=a=>{ const p=a.params||{}, pol=p.poles?(/^\d+P$/.test(p.poles)?p.poles.replace("P","")+"-polig":p.poles):""; return [p.curve&&p.amperage?`${p.curve}${p.amperage}`:p.amperage&&`${p.amperage} A`,pol,p.residualCurrent&&`${p.residualCurrent} mA`,p.RCDtype&&`Typ ${p.RCDtype}`].filter(Boolean).join(" "); };
+/* Teile, die schon im Modellnamen stehen („FI/LS B16 30 mA“), nicht noch einmal anhängen */
+const gkFaktenSchoen=a=>{ const p=a.params||{}, pol=p.poles?(/^\d+P$/.test(p.poles)?p.poles.replace("P","")+"-polig":p.poles):"", mk=String(a.model||"").toLowerCase().replace(/\s+/g,"");
+  return [p.curve&&p.amperage?`${p.curve}${p.amperage}`:p.amperage&&`${p.amperage} A`,pol,p.residualCurrent&&`${p.residualCurrent} mA`,p.RCDtype&&`Typ ${p.RCDtype}`].filter(Boolean).filter(t=>!mk.includes(t.toLowerCase().replace(/\s+/g,""))).join(" "); };
 const te=w=>w?Math.round(w/18*2)/2:null;
 /* ---- Zusammenführen ---- */
 const M=new Map(), byKey=new Map();
