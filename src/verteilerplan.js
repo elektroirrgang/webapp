@@ -42,9 +42,10 @@ const VPG=(()=>{
     return `<svg viewBox="0 0 420 297" xmlns="http://www.w3.org/2000/svg" font-family="Liberation Sans, Arial, Helvetica, sans-serif" data-blatt="${X(key)}">${s}</svg>`; }
 
   /* ---- Schaltzeichen (DIN EN 60617), Stromrichtung von oben nach unten ---- */
-  function kontakt(x,y,mark,len=20){ const a=len*.3, b=len*.7; let s=L(x,y,x,y+a)+L(x,y+b,x-len*.2,y+a+len*.03)+L(x,y+b,x,y+len);
-    if(mark==="ls") s+=L(x-.95,y+a-.95,x+.95,y+a+.95,.3)+L(x+.95,y+a-.95,x-.95,y+a+.95,.3);
-    if(mark==="sch") s+=`<path d="M${x-.95} ${y+a} A.95 .95 0 0 0 ${x+.95} ${y+a}" fill="none" stroke="${K}" stroke-width=".3"/>`; return s; }
+  /* Farbig (Max 02.12.2026): der Kontakt trägt die Farbe seines Leiters – sonst wechselt die Linie mitten im Gerät auf Schwarz */
+  function kontakt(x,y,mark,len=20,c=K){ const a=len*.3, b=len*.7; let s=L(x,y,x,y+a,.35,c)+L(x,y+b,x-len*.2,y+a+len*.03,.35,c)+L(x,y+b,x,y+len,.35,c);
+    if(mark==="ls") s+=L(x-.95,y+a-.95,x+.95,y+a+.95,.3,c)+L(x+.95,y+a-.95,x-.95,y+a+.95,.3,c);
+    if(mark==="sch") s+=`<path d="M${x-.95} ${y+a} A.95 .95 0 0 0 ${x+.95} ${y+a}" fill="none" stroke="${c}" stroke-width=".3"/>`; return s; }
   const klemme=(x,y)=>C(x,y,.8);
   const pin=(x,y,t)=>T(x+.8,y,t,{s:1.3,f:GR});
   const geraetText=(x,y,Z)=>Z.filter(Boolean).map((t,i)=>T(x,y+i*3.2,t,{s:i?1.75:2.3,w:i?400:700,a:"end"})).join("");
@@ -115,12 +116,12 @@ const VPG=(()=>{
     return s+T(xm-.6,249,fit(a),{s:gr,r:-90})+T(xm+2.8,249,fit(c),{s:gr,r:-90}); }
   function pfeilR(x,y,ref,t){ return `<path d="M${x} ${y-1} L${x+2.4} ${y} L${x} ${y+1} Z" fill="${K}"/>`+T(x+3.2,y+.6,ref,{s:1.4,f:GR})+T(x-.6,y-.5,t,{s:1.3,a:"end",f:GR}); }
   function pfeilL(x,y,ref,t){ return `<path d="M${x} ${y-1} L${x-2.4} ${y} L${x} ${y+1} Z" fill="${K}"/>`+T(x-3.2,y+.6,ref,{s:1.4,f:GR,a:"end"})+T(x+.6,y-.5,t,{s:1.3,f:GR}); }
-  function schienen(x1,x2,o){ let s=""; ["L1","L2","L3","N"].forEach(p=>{ s+=LP(x1,YB[p],x2,YB[p],p); if(o.links) s+=pfeilL(x1,YB[p],o.links,p); else s+=T(x1-1,YB[p]+.7,p,{s:1.6,a:"end",f:GR}); if(o.rechts) s+=pfeilR(x2,YB[p],o.rechts,p); });
-    s+=T(x1+5,YB.L1-1.6,"-CU1",{s:1.9,w:700})+LP(x1,YPE,x2,YPE,"PE")+T(x1+5,YPE-1.3,"-PE0",{s:1.9,w:700});
+  function schienen(x1,x2,o){ let s=""; const bis=p=>o.ende&&o.ende[p]!=null?Math.max(x1+6,o.ende[p]):x2; ["L1","L2","L3","N"].forEach(p=>{ s+=LP(x1,YB[p],bis(p),YB[p],p); if(o.links) s+=pfeilL(x1,YB[p],o.links,p); else s+=T(x1-1,YB[p]+.7,p,{s:1.6,a:"end",f:GR}); if(o.rechts) s+=pfeilR(x2,YB[p],o.rechts,p); });
+    s+=T(x1+5,YB.L1-1.6,"-CU1",{s:1.9,w:700})+LP(x1,YPE,bis("PE"),YPE,"PE")+T(x1+5,YPE-1.3,"-PE0",{s:1.9,w:700});
     if(o.links) s+=pfeilL(x1,YPE,o.links,"PE"); if(o.rechts) s+=pfeilR(x2,YPE,o.rechts,"PE");
     if(o.einsp) s+=T(x1+14,YB.L1-1.6,o.einsp,{s:1.6,f:GR}); return s; }
   function rcdK(g,xr){ let s=""; const P=g.zwei?["L1","N"]:["L1","L2","L3","N"], tp=g.zwei?["1","N"]:["1","3","5","N"], bt=g.zwei?["2","N"]:["2","4","6","N"];
-    P.forEach((p,i)=>{ const x=xr+i*5; s+=LP(x,YB[p],x,50,p)+dot(x,YB[p])+kontakt(x,50,"",18)+LP(x,68,x,YS[p],p)+pin(x,49.4,tp[i])+pin(x,70.4,bt[i]); });
+    P.forEach((p,i)=>{ const x=xr+i*5; s+=LP(x,YB[p],x,50,p)+dot(x,YB[p])+kontakt(x,50,"",18,PC[p]||K)+LP(x,68,x,YS[p],p)+pin(x,49.4,tp[i])+pin(x,70.4,bt[i]); });
     const w=(P.length-1)*5;
     s+=L(xr-1.8,59.3,xr+w+4.2,59.3,.25,K,DASH)+R(xr+w+4.2,56.3,7,6,{f:"#fff"})+T(xr+w+7.7,60.4,"IΔ",{s:2.1,a:"middle"});
     s+=E(xr+w/2,74,w/2+2.9,2)+L(xr+w+2.9,74,xr+w+7.7,74,.25)+L(xr+w+7.7,74,xr+w+7.7,62.3,.25);
@@ -130,10 +131,10 @@ const VPG=(()=>{
     const bY=Math.min(...ph.map(p=>tap[p]),tap.N)-2.5, bX=xc-14, bW=(k.p3?40:30)-2, bH=250.5-bY;
     const hl=o.sel===k.id||(o.msel&&o.msel.has(k.id))?`<rect x="${bX}" y="${bY}" width="${bW}" height="${bH}" rx="1" fill="#FFD54F" fill-opacity=".55" stroke="#E0A800" stroke-width=".35" style="mix-blend-mode:multiply" pointer-events="none"/>`:"";
     const U=k.ueber;
-    ph.forEach((p,i)=>{ const x=xc+i*5; s+=LP(x,tap[p],x,112,p)+dot(x,tap[p])+kontakt(x,112,"ls",18)+pin(x,111.4,String(1+2*i))+pin(x,132.4,String(2+2*i));
+    ph.forEach((p,i)=>{ const x=xc+i*5; s+=LP(x,tap[p],x,112,p)+dot(x,tap[p])+kontakt(x,112,"ls",18,PC[p]||K)+pin(x,111.4,String(1+2*i))+pin(x,132.4,String(2+2*i));
       POS[`${k.kz}:${1+2*i}`]=POS[`${k.kz}:${2+2*i}`]=rf(blatt,xc,121);
-      if(U&&U.k[i]){ const c=U.k[i]; s+=LP(x,130,x,138,p)+kontakt(x,138,"sch",16)+pin(x,137.4,c[0])+pin(x,156.4,c[1])+LP(x,154,x,YKL-.8,p); POS[`${U.bmk}:${c[0]}`]=POS[`${U.bmk}:${c[1]}`]=POS[`${U.bmk}|${c[2]}`]=rf(blatt,x,146); }
-      else if(k.vp&&k.vp.akt&&!k.intern){ s+=LP(x,130,x,138,p)+kontakt(x,138,"",16)+LP(x,154,x,YKL-.8,p); }
+      if(U&&U.k[i]){ const c=U.k[i]; s+=LP(x,130,x,138,p)+kontakt(x,138,"sch",16,PC[p]||K)+pin(x,137.4,c[0])+pin(x,156.4,c[1])+LP(x,154,x,YKL-.8,p); POS[`${U.bmk}:${c[0]}`]=POS[`${U.bmk}:${c[1]}`]=POS[`${U.bmk}|${c[2]}`]=rf(blatt,x,146); }
+      else if(k.vp&&k.vp.akt&&!k.intern){ s+=LP(x,130,x,138,p)+kontakt(x,138,"",16,PC[p]||K)+LP(x,154,x,YKL-.8,p); }
       else s+=LP(x,130,x,k.intern?YKL-12:YKL-.8,p); });
     if(!U&&k.vp&&k.vp.akt&&!k.intern){ const [ab,...kn]=String(k.vp.akt).split(" "); s+=geraetText(xc-4.4,141,[ab,kn.join(" ")]); }
     if(U){ if(n>1) s+=L(xc-1.8,146.3,xc+n*5-1.8,146.3,.25,K,DASH); s+=geraetText(xc-4.4,141,U.akt?[U.bmk,`Kanal ${U.kanal}`]:[U.bmk,POS[U.bmk]?"/"+POS[U.bmk]:""]); }
@@ -228,14 +229,22 @@ const VPG=(()=>{
         t.kreise.forEach(({k,xc})=>s+=kreisEin(k,xc,nr,YE,o)); }
       else { t.kreise.forEach(({k,xc})=>s+=kreisEin(k,xc,nr,YB.L1,o)); if(!unter.includes("ohne RCD")) unter.push(g.titel||"ohne RCD"); } });
     b.unter=unter.join(" · "); return rahmen(nr,key,"Hauptstromlaufplan",b.unter,s+(o.notiz?o.notiz(key):"")); }
-  function hslpBlatt(nr,key,b,o,links,rechts){ if(EIN) return hslpBlattEin(nr,key,b,o,links,rechts); let s=linienLegende(110,15.8)+schienen(34,392,{links,rechts,einsp:!links&&D.einsp?`Einspeisung: ${D.einsp}`:""})+tabelle(), unter=[];
+  /* Wo greift jeder Leiter zuletzt ab? Ohne Fortsetzung aufs nächste Blatt endet die Schiene dort (Max 02.12.2026) */
+  function kreisAbgriffe(k,xc,E){ const ph=k.p3?["L1","L2","L3"]:[k.ph], n=ph.length; ph.forEach((p,i)=>E[p]=Math.max(E[p]||0,xc+i*5));
+    if((k.funk||[]).includes("N")) E.N=Math.max(E.N||0,xc+n*5); if((k.funk||[]).includes("PE")) E.PE=Math.max(E.PE||0,xc+n*5+5); }
+  function hslpEnden(b){ const E={}; b.teile.forEach(t=>{ const g=t.g;
+      if(g.rcd&&!t.fort){ (g.zwei?["L1","N"]:["L1","L2","L3","N"]).forEach((p,i)=>E[p]=Math.max(E[p]||0,t.xr+i*5)); }
+      if(!g.rcd) t.kreise.forEach(({k,xc})=>kreisAbgriffe(k,xc,E));
+      else t.kreise.forEach(({k,xc})=>{ if((k.funk||[]).includes("PE")) E.PE=Math.max(E.PE||0,xc+(k.p3?3:1)*5+5); }); });
+    return E; }
+  function hslpBlatt(nr,key,b,o,links,rechts){ if(EIN) return hslpBlattEin(nr,key,b,o,links,rechts); let s=schienen(34,392,{links,rechts,ende:rechts?null:hslpEnden(b),einsp:!links&&D.einsp?`Einspeisung: ${D.einsp}`:""})+tabelle(), unter=[];
     b.teile.forEach(t=>{ const g=t.g;
       if(g.rcd){ const P=g.zwei?["L1","N"]:["L1","L2","L3","N"], last=t.kreise[t.kreise.length-1], xl=last.xc+(last.k.p3?15:5);
         if(!t.fort){ s+=rcdK(g.rcd,t.xr); POS[g.rcd.kz]=rf(nr,t.xr,59); unter.push(`RCD ${g.rcd.kz}`); }
         else { P.forEach(p=>s+=pfeilL(34,YS[p],g.fortVon||"",p)); unter.push(`${g.rcd.kz} (Forts.)`); }
-        P.forEach((p,i)=>{ const x0=t.fort?34:t.xr+i*5; s+=LP(x0,YS[p],p==="N"?xl:xl-5,YS[p],p); });
+        const fortGeht=g._teile&&g._teile.indexOf(t)<g._teile.length-1, AB={}; t.kreise.forEach(({k,xc})=>kreisAbgriffe(k,xc,AB));
+        P.forEach((p,i)=>{ const x0=t.fort?34:t.xr+i*5, x1=fortGeht?(p==="N"?xl:xl-5):Math.max(x0,AB[p]!=null?AB[p]:x0); if(x1>x0) s+=LP(x0,YS[p],x1,YS[p],p); });
         s+=T(xl+2,YS.L2+.7,`-CU v. ${g.rcd.kz}`,{s:1.7,f:GR});
-        const fortGeht=g._teile&&g._teile.indexOf(t)<g._teile.length-1;
         if(fortGeht) P.forEach(p=>s+=pfeilR(xl+(p==="N"?2:7),YS[p],`${nr+1}-B,1`,p));
         t.kreise.forEach(({k,xc})=>s+=kreis(k,xc,nr,YS,o)); }
       else { t.kreise.forEach(({k,xc})=>s+=kreis(k,xc,nr,YB,o)); if(!unter.includes("ohne RCD")) unter.push(g.titel||"ohne RCD"); } });
