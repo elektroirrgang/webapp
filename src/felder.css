@@ -2790,6 +2790,58 @@ details.ec-klapp[open]>summary{margin-bottom:12px}
 .lab-tr span{overflow-wrap:anywhere}.lab-tr span+span{text-align:right}
 .lab-tr span.warn{color:var(--err);font-weight:700}
 .lab-ta{width:100%;height:260px;border:0;border-radius:12px;padding:10px;background:var(--sc-low);color:var(--on-surface);font:12px/1.4 ui-monospace,Consolas,monospace}
+/* NFC-Diagnose Wiha (1.89.0) – Labor, nur lesen */
+.nfc-st{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;margin:4px 0 0;border-radius:20px;background:var(--sc-low)}
+.nfc-st .lab-p{margin-top:6px}
+.nfc-st span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.nfc-st b{font-size:14px;font-weight:700}
+.nfc-st small{font-size:13px;line-height:1.4;color:var(--on-sv);overflow-wrap:anywhere}
+.nfc-st.err{background:color-mix(in srgb,var(--err) 10%,var(--sc-low))}
+.nfc-st.ok{background:color-mix(in srgb,var(--ok) 10%,var(--sc-low))}
+.nfc-pw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.nfc-pk{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:14px 16px;border:0;border-radius:20px;background:var(--sc-low);color:var(--on-surface);text-align:left;font:inherit;cursor:pointer}
+.nfc-pk b{font-size:16px;font-weight:700}
+.nfc-pk span{font-size:13px;font-weight:600;color:var(--on-sv)}
+.nfc-pk small{font-size:12px;color:var(--on-sv)}
+.nfc-pk[aria-pressed="true"]{background:var(--sec-c);color:var(--on-sec-c)}
+.nfc-pk[aria-pressed="true"] span,.nfc-pk[aria-pressed="true"] small{color:var(--on-sec-c)}
+.nfc-hw{margin:8px 4px 0;font-size:13px;line-height:1.45;color:var(--on-sv)}
+.nfc-knoepfe{align-items:center}
+.nfc-knoepfe button[disabled]{opacity:.38}
+.nfc-rec{margin-bottom:8px}
+.nfc-rk{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.nfc-rk b{font-size:15px}.nfc-rk span{font-size:13px;color:var(--on-sv)}
+.nfc-z{display:grid;grid-template-columns:minmax(110px,34%) minmax(0,1fr);gap:10px;padding:5px 0;font-size:14px}
+.nfc-z>span{color:var(--on-sv)}
+.nfc-z b{font-weight:600;overflow-wrap:anywhere;display:flex;flex-direction:column}
+.nfc-z b small{font-size:12px;font-weight:400;color:var(--on-sv)}
+.nfc-mono{font-family:ui-monospace,Consolas,monospace}
+.nfc-lbl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 4px;font-size:12px;font-weight:700;color:var(--on-sv)}
+.nfc-lbl .nfc-kopie{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 10px 0 8px;font-size:13px}.nfc-lbl .nfc-kopie .ic{width:16px;height:16px}
+.nfc-roh{padding:8px 10px;border-radius:12px;background:var(--sc);font:13px/1.55 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+.nfc-roh.leer{font-family:inherit;color:var(--on-sv)}
+.nfc-off{display:inline-block;width:3.2ch;margin-right:1ch;text-align:right;color:var(--on-sv);opacity:.7;white-space:pre}
+.nfc-exp{margin:8px 0;padding:14px 16px;border-radius:20px;background:color-mix(in srgb,var(--wip) 12%,var(--sc-low))}
+.nfc-exp-k{display:flex;gap:10px;align-items:flex-start}
+.nfc-exp-k .ic{flex:none;width:22px;height:22px;color:var(--wip)}
+.nfc-exp-k span{display:flex;flex-direction:column;gap:2px}
+.nfc-exp-k b{font-size:15px}.nfc-exp-k small{font-size:13px;line-height:1.4;color:var(--on-sv)}
+.nfc-feld{margin-top:8px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--on-surface) 4%,transparent)}
+.nfc-fk{display:flex;align-items:baseline;gap:8px}.nfc-fk b{font-size:15px}.nfc-fk>small{color:var(--on-sv);font-size:12px}.nfc-fk span{margin-left:auto;font:700 15px ui-monospace,Consolas,monospace}.nfc-fk span small{font-family:inherit;font-weight:400;font-size:12px;color:var(--on-sv)}
+.nfc-fw{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:12px;color:var(--on-sv)}.nfc-fw b{font:600 12px ui-monospace,Consolas,monospace;color:var(--on-surface)}
+.nfc-tab{display:flex;flex-direction:column;gap:2px;margin-top:10px;overflow-x:auto}
+.nfc-tr{display:grid;grid-template-columns:minmax(70px,1.2fr) 1fr 1fr .9fr 1fr 1fr;gap:6px;padding:6px 8px;border-radius:10px;font-size:13px;min-width:430px}
+.nfc-tr:nth-child(even){background:color-mix(in srgb,var(--on-surface) 4%,transparent)}
+.nfc-tr.kopf{font-size:12px;font-weight:600;color:var(--on-sv)}
+.nfc-tr span{display:flex;flex-direction:column;font-family:ui-monospace,Consolas,monospace}
+.nfc-tr span:first-child{font-family:inherit;font-weight:700}
+.nfc-tr small{font-size:11px;font-weight:400;color:var(--on-sv);font-family:inherit}
+.nfc-leer{font-style:normal;color:var(--on-sv)}
+.nfc-foto{display:block;width:100%;max-height:420px;object-fit:contain;border-radius:14px;background:var(--sc)}
+.nfc-fz{display:flex;align-items:center;gap:4px;margin-top:6px}.nfc-fz small{flex:1;font-size:12px;color:var(--on-sv)}
+.nfc-fbtn{display:inline-flex;align-items:center;gap:8px}
+.nfc-ta{width:100%;box-sizing:border-box;border:0;border-radius:12px;padding:10px 12px;background:var(--sc);color:var(--on-surface);font-family:inherit;font-size:14px;line-height:1.4;resize:vertical}
+@media (max-width:520px){.nfc-pw{grid-template-columns:1fr}}
 /* ===== Pläne (Gebäudetechnik, 28.11.2026) ===== */
 .pn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
 @media (max-width:520px){.pn-grid{grid-template-columns:1fr 1fr;gap:8px}}

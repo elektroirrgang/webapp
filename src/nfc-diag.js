@@ -1,0 +1,301 @@
+/* ===== NFC-Diagnose für Wiha-Prüfgeräte (1.89.0, 02.12.2026) – NUR LESEN =====
+   Labor › Diagnose › „NFC-Diagnose Wiha“ (Rolle „Entwickler“). Ziel des ersten Praxistests: die App liest beim PAT ONE
+   exakt dieselben Nutzdaten wie die App „NFC Tools“. Für den MFT ONE werden zunächst nur Referenzdaten gesammelt.
+
+   Grundsätze (Max 02.12.2026):
+   - Es gibt KEINE Schreib-, Lösch- oder Formatierfunktion für NFC. Benutzt wird nur NDEFReader.scan(), nie write()/makeReadOnly().
+   - Nichts geht automatisch in Prüfprotokolle, keine eigene PASS/FAIL-Bewertung. Scans liegen nur auf diesem Gerät (IndexedDB „irrgang_nfc“).
+   - Bytes bleiben bytegenau: aus dem DataView wird eine Kopie der Bytes gezogen, daraus HEX und Base64. Nie erst Text und daraus Bytes.
+   - Eingelesene Inhalte sind Daten: alles wird escaped angezeigt, URLs werden nie als Link gesetzt oder geöffnet.
+   - Zwei getrennte Geräteprofile. Gemeinsam sind nur die Lesefunktionen; Decoder hängen am Profil. Der MFT ONE hat (noch) keinen Decoder,
+     das PAT-Format wird nicht auf ihn übertragen. Die Profilwahl ist eine Angabe des Benutzers, keine Geräteerkennung.
+   Web NFC gibt es nur in Chrome auf Android (sichere Seite, oberster Rahmen). iPhone/iPad: kein Web NFC.
+   Achtung Web NFC: Bei Text-Datensätzen liefert der Browser in „data“ nur den Text – ohne Statusbyte und Sprachcode. Darum führt der
+   NFC-Tools-Import beides: die komplette NDEF-Nutzlast und die Bytes, die Web NFC liefern würde (für den Vergleich). */
+
+Object.assign(IC,{
+  nfc:"M20 2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 18H4V4h16v16zM18 6h-5c-1.1 0-2 .9-2 2v2.28c-.6.35-1 .98-1 1.72 0 1.1.9 2 2 2s2-.9 2-2c0-.74-.4-1.38-1-1.72V8h3v8H8V8h2V6H6v12h12V6z",
+  nfcDl:"M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z",
+  nfcVgl:"M10 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h5v2h2V1h-2v2zm0 15H5l5-6v6zm9-15h-5v2h5v13l-5-6v9h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"});
+
+/* ---- Geräteprofile: getrennt, Decoder je Profil ---- */
+const NFC_PROFILE={
+  pat:{k:"pat",id:"wiha-pat-one",name:"Wiha PAT ONE",art:"Gerätetester",bereich:"Geräteprüfung",decoder:"pat-experimentell-1"},
+  mft:{k:"mft",id:"wiha-mft-one",name:"Wiha MFT ONE",art:"Installationstester",bereich:"Anlagenprüfung / E-Check",decoder:null}};
+const NFC_FORMAT="irrgang-nfc-diagnose", NFC_FORMAT_V=1;
+
+/* ---- gemeinsame Lesefunktionen (für beide Profile) ---- */
+const nfcHex=u=>Array.from(u||[],b=>b.toString(16).toUpperCase().padStart(2,"0")).join(" ");
+function nfcB64(u){ let s=""; for(let i=0;i<(u?u.length:0);i++) s+=String.fromCharCode(u[i]); return btoa(s); }
+function nfcAusHex(h){ const t=String(h||"").replace(/[^0-9a-fA-F]/g,""); const u=new Uint8Array(t.length>>1); for(let i=0;i<u.length;i++) u[i]=parseInt(t.substr(i*2,2),16); return u; }
+/* exakte Kopie der Bytes eines DataView (byteOffset beachten – der Puffer dahinter kann größer sein) */
+function nfcBytes(dv){ if(!dv) return new Uint8Array(0); if(dv instanceof Uint8Array) return new Uint8Array(dv); return new Uint8Array(dv.buffer.slice(dv.byteOffset,dv.byteOffset+dv.byteLength)); }
+/* Textdarstellung nur, wenn die Bytes sauber als Text lesbar sind (keine Steuerzeichen außer Tab/Zeilenumbruch) */
+function nfcText(u,enc){ if(!u||!u.length) return null;
+  try{ const t=new TextDecoder(enc||"utf-8",{fatal:true}).decode(u); return /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(t)?null:t; }catch(e){ return null; } }
+/* Datensatz aus Web NFC (NDEFRecord) → Diagnose-Datensatz */
+function nfcAusWebNfc(r,nr){ const u=nfcBytes(r.data);
+  return {nr,recordType:r.recordType||"",mediaType:r.mediaType||null,id:r.id||null,encoding:r.encoding||null,lang:r.lang||null,
+    laenge:u.length,hex:nfcHex(u),base64:nfcB64(u),text:r.recordType==="text"?nfcText(u,r.encoding||"utf-8"):nfcText(u),
+    hinweis:r.recordType==="text"?"Web NFC liefert bei Text-Datensätzen nur den Text – ohne Statusbyte und Sprachcode":null}; }
+
+/* ---- NFC-Tools-Speicherexport (Intel HEX) ---- */
+function nfcIntelHex(txt){ const mem=new Map(), fehler=[]; let basis=0, ende=false;
+  String(txt||"").split(/\r?\n/).forEach((z,i)=>{ z=z.trim(); if(!z||ende) return;
+    if(z[0]!==":"){ fehler.push(`Zeile ${i+1}: beginnt nicht mit „:“`); return; }
+    const b=nfcAusHex(z.slice(1)); if(b.length<5||z.length!==1+b.length*2){ fehler.push(`Zeile ${i+1}: unvollständig`); return; }
+    const n=b[0], adr=(b[1]<<8)|b[2], typ=b[3]; if(b.length!==n+5){ fehler.push(`Zeile ${i+1}: Länge passt nicht`); return; }
+    if(b.reduce((s,x)=>s+x,0)&0xFF) fehler.push(`Zeile ${i+1}: Prüfsumme falsch`);
+    if(typ===0) for(let k=0;k<n;k++) mem.set(basis+adr+k,b[4+k]);
+    else if(typ===1) ende=true;
+    else if(typ===2) basis=((b[4]<<8)|b[5])*16;
+    else if(typ===4) basis=((b[4]<<8)|b[5])*65536; });
+  if(!mem.size) return {bytes:new Uint8Array(0),start:0,luecken:0,fehler:fehler.length?fehler:["Keine Daten gefunden"]};
+  const A=[...mem.keys()], lo=Math.min(...A), hi=Math.max(...A), u=new Uint8Array(hi-lo+1); let luecken=0;
+  for(let a=lo;a<=hi;a++){ if(mem.has(a)) u[a-lo]=mem.get(a); else luecken++; }
+  return {bytes:u,start:lo,luecken,fehler}; }
+/* NDEF-Nachricht im Speicherabbild finden: Typ 2 (CC ab Byte 12), Typ 5 (CC ab Byte 0), sonst Suche nach dem NDEF-TLV */
+function nfcTlv(m,i){ while(i<m.length){ const t=m[i]; if(t===0x00){ i++; continue; } if(t===0xFE) return null; if(i+1>=m.length) return null;
+    let l=m[i+1], k=i+2; if(l===0xFF){ l=(m[i+2]<<8)|m[i+3]; k=i+4; }
+    if(t===0x03) return k+l<=m.length?{off:k,len:l}:null; i=k+l; } return null; }
+function nfcNdefFinden(m){
+  if(m.length>16&&m[12]===0xE1){ const t=nfcTlv(m,16); if(t) return {...t,layout:"Typ 2 (z. B. NTAG)"}; }
+  if(m[0]===0xE1||m[0]===0xE2){ const t=nfcTlv(m,m[2]===0?8:4); if(t) return {...t,layout:"Typ 5 (ISO 15693)"}; }
+  for(let i=0;i+2<m.length;i++){ if(m[i]!==0x03) continue; const t=nfcTlv(m,i); if(!t||!t.len) continue;
+    try{ const R=nfcNdef(m.slice(t.off,t.off+t.len)); if(R.length&&R.ok) return {...t,layout:"gefunden per Suche (Aufbau unbekannt)"}; }catch(e){} }
+  if(m.length&&(m[0]&0x80)){ try{ const R=nfcNdef(m); if(R.ok) return {off:0,len:m.length,layout:"reine NDEF-Nachricht"}; }catch(e){} }
+  return null; }
+/* NDEF-Nachricht → Datensätze. „daten“ = was Web NFC als data liefern würde, „payload“ = komplette NDEF-Nutzlast */
+const NFC_WK={T:"text",U:"url",Sp:"smart-poster"};
+function nfcNdef(b){ const R=[]; let i=0, ok=false;
+  while(i<b.length){ const h=b[i++], me=!!(h&0x40), cf=!!(h&0x20), sr=!!(h&0x10), il=!!(h&0x08), tnf=h&7;
+    const tl=b[i++]; let pl; if(sr) pl=b[i++]; else { pl=((b[i]<<24)>>>0)+(b[i+1]<<16)+(b[i+2]<<8)+b[i+3]; i+=4; }
+    const idl=il?b[i++]:0; const typ=b.slice(i,i+tl); i+=tl; const id=b.slice(i,i+idl); i+=idl;
+    if(i+pl>b.length) throw new Error("NDEF-Datensatz abgeschnitten");
+    const payload=b.slice(i,i+pl); i+=pl; const typT=new TextDecoder().decode(typ);
+    let recordType="unknown", mediaType=null, daten=payload, encoding=null, lang=null, hinweis=null;
+    if(tnf===0) recordType="empty"; else if(tnf===1) recordType=NFC_WK[typT]||(":"+typT); else if(tnf===2){ recordType="mime"; mediaType=typT; }
+    else if(tnf===3) recordType="absolute-url"; else if(tnf===4) recordType=typT; else if(tnf===5) recordType="unknown"; else recordType="tnf-"+tnf;
+    if(recordType==="text"&&payload.length){ const s=payload[0], ll=s&0x3F; encoding=s&0x80?"utf-16":"utf-8"; lang=new TextDecoder().decode(payload.slice(1,1+ll)); daten=payload.slice(1+ll); }
+    if(recordType==="url") hinweis="Bei URL-Datensätzen ist nicht sicher, welche Bytes Web NFC liefert – Vergleich nur bedingt aussagekräftig";
+    if(cf) hinweis="Datensatz ist gestückelt (Chunk) – nur roh übernommen";
+    R.push({nr:R.length+1,recordType,mediaType,id:idl?nfcHex(id):null,encoding,lang,laenge:daten.length,hex:nfcHex(daten),base64:nfcB64(daten),
+      text:recordType==="text"?nfcText(daten,encoding):nfcText(daten),hinweis,
+      ndef:{tnf,typ:typT,flags:nfcHex([h]),payloadLaenge:payload.length,payloadHex:nfcHex(payload),payloadBase64:nfcB64(payload)}});
+    if(me){ ok=true; break; } }
+  R.ok=ok&&i===b.length; return R; }
+function nfcAusExport(txt){ const H=nfcIntelHex(txt); if(!H.bytes.length) return {fehler:H.fehler,records:[]};
+  const f=nfcNdefFinden(H.bytes); if(!f) return {fehler:[...H.fehler,"Keine NDEF-Nachricht im Speicherabbild gefunden"],records:[],speicher:H};
+  let R=[]; try{ R=nfcNdef(H.bytes.slice(f.off,f.off+f.len)); }catch(e){ return {fehler:[...H.fehler,e.message],records:[],speicher:H}; }
+  return {fehler:H.fehler,records:R.map(r=>r),layout:f.layout,ndefOffset:f.off,ndefLaenge:f.len,speicher:H}; }
+
+/* ---- Vergleich zweier Scans (z. B. App gegen NFC-Tools-Export): Typ, Länge, Bytes ---- */
+function nfcVergleich(A,B){ const n=Math.max(A.length,B.length), Z=[];
+  for(let i=0;i<n;i++){ const a=A[i], b=B[i];
+    if(!a||!b){ Z.push({nr:i+1,ok:false,t:a?"fehlt im zweiten Scan":"fehlt im ersten Scan"}); continue; }
+    if(a.recordType!==b.recordType||(a.mediaType||"")!==(b.mediaType||"")){ Z.push({nr:i+1,ok:false,t:`Typ verschieden: ${a.recordType}${a.mediaType?" "+a.mediaType:""} / ${b.recordType}${b.mediaType?" "+b.mediaType:""}`}); continue; }
+    if(a.hex===b.hex){ Z.push({nr:i+1,ok:true,t:`${a.laenge} Bytes bytegleich`,bedingt:a.recordType==="url"}); continue; }
+    const x=a.hex.split(" ").filter(Boolean), y=b.hex.split(" ").filter(Boolean); let k=0; while(k<x.length&&k<y.length&&x[k]===y[k]) k++;
+    Z.push({nr:i+1,ok:false,t:x.length!==y.length?`Länge verschieden: ${x.length} / ${y.length} Bytes, erste Abweichung bei Byte ${k}`:`erste Abweichung bei Byte ${k}`}); }
+  return Z; }
+
+/* ---- Decoder: nur PAT ONE, ausdrücklich experimentell (Hypothese vom 02.12.2026, an zwei Fällen abgeleitet) ---- */
+const NFC_PAT_FELDER=[["RPE",4,"Ω"],["IEA",10,"mA"],["RISO",12,"MΩ"]];
+function nfcPatExperimentell(records){
+  const bin=records.find(r=>r.recordType==="mime"&&r.mediaType==="application/octet-stream");
+  const txt=records.find(r=>r.recordType==="text");
+  if(!bin) return {passt:false,grund:"Kein Datensatz application/octet-stream gefunden"};
+  const b=nfcAusHex(bin.hex);
+  if(b.length!==20) return {passt:false,grund:`Binärer Datensatz hat ${b.length} statt 20 Bytes – Hypothese gilt nur für 20 Bytes`};
+  const felder=NFC_PAT_FELDER.map(([name,o,einheit])=>{ const w=b[o]|(b[o+1]<<8);
+    return {name,offset:o,bytes:nfcHex([b[o],b[o+1]]),wort:"0x"+w.toString(16).toUpperCase().padStart(4,"0"),leer:w===0,
+      unten11:w&0x07FF,kandidat:w?(w&0x07FF)/100:null,oben5:(w>>11).toString(2).padStart(5,"0"),einheitVermutet:einheit}; });
+  const belegt=new Set(NFC_PAT_FELDER.flatMap(([,o])=>[o,o+1]));
+  const rest=[]; for(let i=0;i<b.length;i++){ if(belegt.has(i)) continue; let k=i; while(k+1<b.length&&!belegt.has(k+1)) k++; rest.push(`Byte ${i}${k>i?"–"+k:""}: ${nfcHex(b.slice(i,k+1))}`); i=k; }
+  return {passt:true,bestaetigt:false,decoder:"pat-experimentell-1",felder,unzugeordnet:rest,textFelder:txt&&txt.text?txt.text.split(","):null}; }
+const NFC_DECODER={"pat-experimentell-1":nfcPatExperimentell};
+function nfcDeutung(scan){ const P=NFC_PROFILE[scan&&scan.profil&&scan.profil.k]; if(!P||!P.decoder||!NFC_DECODER[P.decoder]) return null; return NFC_DECODER[P.decoder](scan.records||[]); }
+
+/* ---- Speicher auf diesem Gerät (IndexedDB) ---- */
+const NFC_DB="irrgang_nfc";
+function nfcDb(){ return new Promise((res,rej)=>{ if(!window.indexedDB) return rej(new Error("Kein IndexedDB")); const r=indexedDB.open(NFC_DB,1);
+  r.onupgradeneeded=()=>{ if(!r.result.objectStoreNames.contains("scans")) r.result.createObjectStore("scans",{keyPath:"id"}); }; r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function nfcDbTun(modus,fn){ const d=await nfcDb(); return new Promise((res,rej)=>{ const t=d.transaction("scans",modus), s=t.objectStore("scans"); const q=fn(s);
+  t.oncomplete=()=>{ res(q&&"result" in q?q.result:undefined); d.close(); }; t.onerror=()=>{ rej(t.error); d.close(); }; }); }
+let NFC_LISTE=null, NFC_LAEDT=false;
+async function nfcLaden(){ if(NFC_LAEDT) return; NFC_LAEDT=true;
+  try{ const L=await nfcDbTun("readonly",s=>s.getAll()); NFC_LISTE=(L||[]).sort((a,b)=>String(b.zeit).localeCompare(String(a.zeit))); }
+  catch(e){ NFC_LISTE=[]; NFC_ST.fehler="Scans konnten auf diesem Gerät nicht geladen werden: "+e.message; }
+  finally{ NFC_LAEDT=false; if(typeof nav!=="undefined"&&nav.v==="nfcdiag") render(); } }
+async function nfcSichern(scan){ await nfcDbTun("readwrite",s=>s.put(scan)); const L=(NFC_LISTE||[]).filter(x=>x.id!==scan.id); L.unshift(scan); L.sort((a,b)=>String(b.zeit).localeCompare(String(a.zeit))); NFC_LISTE=L; }
+async function nfcWeg(id){ await nfcDbTun("readwrite",s=>s.delete(id)); NFC_LISTE=(NFC_LISTE||[]).filter(x=>x.id!==id); }
+const nfcScan=id=>(NFC_LISTE||[]).find(x=>x.id===id);
+
+/* ---- Zustand und Verfügbarkeit ---- */
+const NFC_ST={profil:null,laeuft:false,abbruch:null,meldung:"",art:"",fehler:"",recht:null};
+function nfcUmgebung(){ const u=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&"ontouchend" in document), android=/Android/.test(u);
+  let oben=true; try{ oben=window.top===window; }catch(e){ oben=false; }
+  const da="NDEFReader" in window;
+  if(da&&window.isSecureContext&&oben) return {ok:true};
+  if(!oben) return {ok:false,t:"In diesem Rahmen nicht möglich",s:"Web NFC funktioniert nur, wenn die App direkt geöffnet ist – nicht in der Tafel-Ansicht oder einem eingebetteten Fenster."};
+  if(!window.isSecureContext) return {ok:false,t:"Nur über eine sichere Verbindung",s:"Web NFC braucht https. Die App über webapp.elektro-irrgang.de öffnen."};
+  if(ios) return {ok:false,t:"Auf iPhone und iPad nicht möglich",s:"Safari und alle Browser auf iOS können kein NFC lesen (kein Web NFC). Am iPad hat Apple NFC für Apps gar nicht freigegeben. Für den Test ein Android-Handy mit Chrome nehmen."};
+  if(android) return {ok:false,t:"Dieser Browser kann kein NFC lesen",s:"Web NFC gibt es nur in Chrome auf Android (ab Version 89). Die App in Chrome öffnen."};
+  return {ok:false,t:"Am Computer nicht möglich",s:"Web NFC gibt es nur in Chrome auf einem Android-Handy. Hier kannst du gespeicherte Scans ansehen, NFC-Tools-Exporte einlesen und vergleichen."}; }
+async function nfcRechtHolen(){ try{ if(!navigator.permissions) return; const p=await navigator.permissions.query({name:"nfc"}); NFC_ST.recht=p.state;
+    p.onchange=()=>{ NFC_ST.recht=p.state; if(nav.v==="nfcdiag") render(); }; if(nav.v==="nfcdiag") render(); }catch(e){} }
+function nfcFehlerText(e){ const n=e&&e.name, m=String(e&&e.message||"");
+  if(n==="NotAllowedError") return "NFC-Zugriff wurde verweigert. In Chrome: Schloss-Symbol links neben der Adresse › Berechtigungen › NFC › Zulassen. Danach erneut starten.";
+  if(n==="NotReadableError") return "NFC ist am Handy ausgeschaltet oder gerade nicht erreichbar. In den Android-Einstellungen NFC einschalten und erneut starten."+(m?` (${m})`:"");
+  if(n==="NotSupportedError") return "Dieses Gerät hat kein NFC oder Chrome kann es nicht nutzen."+(m?` (${m})`:"");
+  if(n==="AbortError") return "Scan beendet.";
+  return "NFC-Lesen fehlgeschlagen: "+(m||n||"unbekannter Fehler"); }
+
+/* ---- Lesen (nur scan(), ein Lesevorgang je Start) ---- */
+async function nfcStarten(){ if(NFC_ST.laeuft) return; const P=NFC_PROFILE[NFC_ST.profil];
+  if(!P){ NFC_ST.meldung="Bitte zuerst das Prüfgerät wählen."; NFC_ST.art="warn"; render(); return; }
+  const U=nfcUmgebung(); if(!U.ok){ NFC_ST.meldung=U.s; NFC_ST.art="err"; render(); return; }
+  const ac=new AbortController(); NFC_ST.abbruch=ac; NFC_ST.laeuft=true; NFC_ST.meldung=`Bereit – Handy an den NFC-Bereich des ${P.name} halten und kurz ruhig halten.`; NFC_ST.art="wip"; render();
+  try{ const r=new NDEFReader();
+    r.onreadingerror=()=>{ if(!NFC_ST.laeuft) return; NFC_ST.meldung="Tag erkannt, aber nicht lesbar (kein NDEF-Inhalt oder Verbindung abgerissen). Handy ruhig halten und noch einmal versuchen – der Scan läuft weiter."; NFC_ST.art="warn"; render(); };
+    r.onreading=async ev=>{ if(!NFC_ST.laeuft) return; NFC_ST.laeuft=false; try{ ac.abort(); }catch(e){}
+      const recs=[...(ev.message&&ev.message.records||[])].map((x,i)=>nfcAusWebNfc(x,i+1));
+      const scan={format:NFC_FORMAT,formatVersion:NFC_FORMAT_V,id:"nfc-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),zeit:new Date().toISOString(),
+        quelle:"web-nfc",profil:{k:P.k,id:P.id,name:P.name,art:P.art,bereich:P.bereich,angabe:"Benutzerangabe vor dem Scan – keine automatische Geräteerkennung"},
+        tagKennung:ev.serialNumber||null,records:recs,notiz:"",foto:null,app:typeof labApp==="function"?labApp():"",version:typeof APP_VERSION!=="undefined"?APP_VERSION:"",browser:navigator.userAgent};
+      try{ await nfcSichern(scan); NFC_ST.meldung=`${recs.length} ${recs.length===1?"Datensatz":"Datensätze"} gelesen und auf diesem Gerät gespeichert.`; NFC_ST.art="ok"; go({v:"nfcdiag",id:scan.id}); }
+      catch(e){ NFC_ST.meldung="Gelesen, aber nicht gespeichert: "+e.message; NFC_ST.art="err"; render(); } };
+    await r.scan({signal:ac.signal}); nfcRechtHolen(); }
+  catch(e){ NFC_ST.laeuft=false; NFC_ST.meldung=nfcFehlerText(e); NFC_ST.art=e&&e.name==="AbortError"?"":"err"; nfcRechtHolen(); render(); } }
+function nfcStoppen(){ if(NFC_ST.abbruch) try{ NFC_ST.abbruch.abort(); }catch(e){} NFC_ST.laeuft=false; NFC_ST.meldung="Scan beendet."; NFC_ST.art=""; render(); }
+
+/* ---- NFC-Tools-Export einlesen ---- */
+function nfcExportWaehlen(){ const P=NFC_PROFILE[NFC_ST.profil]; if(!P){ NFC_ST.meldung="Bitte zuerst das Prüfgerät wählen – der Export wird diesem Profil zugeordnet."; NFC_ST.art="warn"; render(); return; }
+  const i=document.createElement("input"); i.type="file"; i.accept=".hex,.txt,text/plain"; i.onchange=async()=>{ const f=i.files&&i.files[0]; if(!f) return;
+    const E=nfcAusExport(await f.text());
+    if(!E.records.length){ NFC_ST.meldung=`„${f.name}“ nicht lesbar: ${(E.fehler||[]).join(" · ")}`; NFC_ST.art="err"; render(); return; }
+    const scan={format:NFC_FORMAT,formatVersion:NFC_FORMAT_V,id:"nfc-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),zeit:new Date().toISOString(),
+      quelle:"nfc-tools-export",datei:f.name,profil:{k:P.k,id:P.id,name:P.name,art:P.art,bereich:P.bereich,angabe:"Benutzerangabe beim Einlesen – keine automatische Geräteerkennung"},
+      export:{layout:E.layout,ndefOffset:E.ndefOffset,ndefLaenge:E.ndefLaenge,speicherLaenge:E.speicher.bytes.length,luecken:E.speicher.luecken,warnungen:E.fehler},
+      tagKennung:null,records:E.records,notiz:"",foto:null,app:typeof labApp==="function"?labApp():"",version:typeof APP_VERSION!=="undefined"?APP_VERSION:"",browser:navigator.userAgent};
+    try{ await nfcSichern(scan); NFC_ST.meldung=`Export „${f.name}“ eingelesen (${E.records.length} ${E.records.length===1?"Datensatz":"Datensätze"}).`; NFC_ST.art="ok"; go({v:"nfcdiag",id:scan.id}); }
+    catch(e){ NFC_ST.meldung="Nicht gespeichert: "+e.message; NFC_ST.art="err"; render(); } };
+  i.click(); }
+
+/* ---- Foto, Notiz, Export ---- */
+function nfcFotoWaehlen(id){ const i=document.createElement("input"); i.type="file"; i.accept="image/*"; i.setAttribute("capture","environment");
+  i.onchange=()=>{ const f=i.files&&i.files[0], s=nfcScan(id); if(!f||!s) return; const r=new FileReader();
+    r.onload=async()=>{ s.foto={name:f.name,typ:f.type,groesse:f.size,zugeordnet:new Date().toISOString(),dataUrl:r.result}; try{ await nfcSichern(s); toast("Foto zugeordnet"); }catch(e){ toast("Foto nicht gespeichert: "+e.message); } render(); };
+    r.readAsDataURL(f); }; i.click(); }
+let NFC_NOTIZ_T=0;
+function nfcNotiz(id,t){ const s=nfcScan(id); if(!s) return; s.notiz=t; clearTimeout(NFC_NOTIZ_T); NFC_NOTIZ_T=setTimeout(()=>nfcSichern(s).catch(()=>toast("Notiz nicht gespeichert")),400); }
+const nfcDateiZeit=iso=>{ const d=new Date(iso), z=n=>String(n).padStart(2,"0"); return isNaN(d)?"":`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}_${z(d.getHours())}-${z(d.getMinutes())}-${z(d.getSeconds())}`; };   /* Ortszeit */
+function nfcExportObjekt(s){ const d=nfcDeutung(s);
+  return {...s,hinweis:"Rohdaten aus einem NFC-Diagnose-Scan. Keine bestätigte Protokollspezifikation, keine Prüfbewertung – nicht ungeprüft in Prüfprotokolle übernehmen.",
+    experimentelleDeutung:d?{...d,hinweis:"Experimentelle Hypothese, nicht bestätigt. Einheiten, Skalierung, Grenzwertzeichen und Statusbits sind nicht verifiziert; leere Felder sind keine gemessene Null."}:null}; }
+function nfcSpeichernDatei(obj,name){ const u=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:"application/json"})), a=document.createElement("a");
+  a.href=u; a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(u); a.remove(); },1500); }
+function nfcExportEins(id){ const s=nfcScan(id); if(!s) return; nfcSpeichernDatei(nfcExportObjekt(s),`NFC-Diagnose_${s.profil.name.replace(/^Wiha /,"").replace(/\s+/g,"-")}_${nfcDateiZeit(s.zeit)}.json`); }
+function nfcExportAlle(){ const L=NFC_LISTE||[]; if(!L.length) return; nfcSpeichernDatei({format:NFC_FORMAT,formatVersion:NFC_FORMAT_V,exportiert:new Date().toISOString(),anzahl:L.length,scans:L.map(nfcExportObjekt)},`NFC-Diagnose_alle_${nfcDateiZeit(new Date().toISOString())}.json`); }
+
+/* ---- Anzeige ---- */
+const nfcUhr=iso=>{ try{ return new Date(iso).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"}); }catch(e){ return String(iso); } };
+const nfcZahl=x=>x==null?"–":x.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2});
+const NFC_QUELLE={"web-nfc":"App (Web NFC)","nfc-tools-export":"NFC-Tools-Export"};
+function nfcHexBlock(hex){ const B=String(hex||"").split(" ").filter(Boolean); if(!B.length) return `<div class="nfc-roh leer">keine Bytes</div>`;
+  const Z=[]; for(let i=0;i<B.length;i+=8) Z.push(`<span class="nfc-off">${String(i).padStart(3," ")}</span>${B.slice(i,i+8).join(" ")}`);   /* 8 Bytes je Zeile, links der Offset ab 0 – passt aufs Handy */
+  return `<div class="nfc-roh">${Z.join("\n")}</div>`; }
+function nfcRecordKarte(r,s){ const typ=[r.recordType,r.mediaType].filter(Boolean).join(" · ");
+  const zeile=(t,v)=>v==null||v===""?"":`<div class="nfc-z"><span>${esc(t)}</span><b>${esc(v)}</b></div>`;
+  return `<section class="card nfc-rec"><div class="nfc-rk"><b>Datensatz ${r.nr}</b><span>${esc(typ)} · ${r.laenge} ${r.laenge===1?"Byte":"Bytes"}</span></div>
+    ${zeile("Datensatztyp",r.recordType)}${zeile("MIME-Typ",r.mediaType)}${zeile("Kennung (id)",r.id)}${zeile("Kodierung",r.encoding)}${zeile("Sprache",r.lang)}${zeile("Nutzdatenlänge",r.laenge+" Bytes")}
+    <div class="nfc-lbl">HEX<button type="button" class="btn-text nfc-kopie" data-act="nfcKopie" data-id="${esc(s.id)}" data-nr="${r.nr}" data-was="hex">${icon("copy")}Kopieren</button></div>${nfcHexBlock(r.hex)}
+    <div class="nfc-lbl">Base64<button type="button" class="btn-text nfc-kopie" data-act="nfcKopie" data-id="${esc(s.id)}" data-nr="${r.nr}" data-was="base64">${icon("copy")}Kopieren</button></div><div class="nfc-roh">${esc(r.base64||"–")}</div>
+    <div class="nfc-lbl">Text</div><div class="nfc-roh${r.text==null?" leer":""}">${r.text==null?"keine sinnvolle Textdarstellung":esc(r.text)}</div>
+    ${r.ndef?`<div class="nfc-lbl">Komplette NDEF-Nutzlast (aus dem Export) · TNF ${r.ndef.tnf} · Kopf ${esc(r.ndef.flags)} · ${r.ndef.payloadLaenge} Bytes</div>${nfcHexBlock(r.ndef.payloadHex)}`:""}
+    ${r.hinweis?`<p class="nfc-hw">${esc(r.hinweis)}</p>`:""}</section>`; }
+function nfcPatKarte(d){ if(!d) return "";
+  const kopf=`<div class="nfc-exp-k">${icon("warn")}<span><b>Experimentelle PAT-ONE-Decodierung</b><small>Nur eine Hypothese aus zwei Vergleichsfällen – keine Protokollspezifikation. Einheiten, Skalierung, Grenzwertzeichen (&lt; / &gt;), Statusbits und leere Felder sind nicht bestätigt. Keine Bewertung, keine Übernahme ins Protokoll.</small></span></div>`;
+  if(!d.passt) return `<section class="nfc-exp">${kopf}<p class="nfc-hw">${esc(d.grund)}</p></section>`;
+  return `<section class="nfc-exp">${kopf}
+    ${d.felder.map(f=>`<div class="nfc-feld"><div class="nfc-fk"><b>${esc(f.name)}?</b><small>ab Byte ${f.offset}</small><span>${f.leer?`<i class="nfc-leer">leer</i>`:`${esc(nfcZahl(f.kandidat))}<small> ${esc(f.einheitVermutet)}?</small>`}</span></div>
+      <div class="nfc-fw"><span>Bytes <b>${esc(f.bytes)}</b></span><span>Wort (LE) <b>${esc(f.wort)}</b></span><span>& 0x07FF <b>${f.leer?"–":f.unten11}</b></span><span>obere 5 Bit <b>${esc(f.oben5)}</b></span></div></div>`).join("")}
+    <p class="nfc-hw">„leer“ heißt: Wort 0x0000 – das ist kein gemessener Wert 0. Die Einheit mit „?“ stammt aus der Displayanzeige der Vergleichsfälle, nicht aus den Daten. Die oberen 5 Bit sind ungedeutet.</p>
+    <div class="nfc-lbl">Nicht zugeordnete Bytes</div><div class="nfc-roh">${d.unzugeordnet.map(esc).join("\n")}</div>
+    ${d.textFelder?`<div class="nfc-z"><span>Text-Datensatz, durch Komma getrennt</span><b>${d.textFelder.map((t,i)=>`Feld ${i+1}: ${esc(t)}`).join("<br>")}</b></div><p class="nfc-hw">Bedeutung der Textfelder ist nicht bestätigt – das Datum ist ausdrücklich nicht als Prüf- oder Kalibrierdatum zu verstehen.</p>`:""}</section>`; }
+function nfcDetail(s){
+  const P=NFC_PROFILE[s.profil.k]||{}, d=nfcDeutung(s), X=s.export;
+  return `<div class="narrow nfc">
+    <section class="card"><div class="nfc-z"><span>Prüfgerät</span><b>${esc(s.profil.name)}<small>${esc(P.art||"")} · ${esc(P.bereich||"")} · Angabe des Benutzers, nicht erkannt</small></b></div>
+      <div class="nfc-z"><span>Zeitpunkt</span><b>${esc(nfcUhr(s.zeit))}</b></div>
+      <div class="nfc-z"><span>Quelle</span><b>${esc(NFC_QUELLE[s.quelle]||s.quelle)}${s.datei?`<small>${esc(s.datei)}</small>`:""}</b></div>
+      ${s.tagKennung?`<div class="nfc-z"><span>Tag-Kennung</span><b class="nfc-mono">${esc(s.tagKennung)}</b></div>`:""}
+      ${X?`<div class="nfc-z"><span>Speicherabbild</span><b>${X.speicherLaenge} Bytes · ${esc(X.layout||"")} · NDEF ab Byte ${X.ndefOffset}, ${X.ndefLaenge} Bytes${X.luecken?` · ${X.luecken} Lücken`:""}${X.warnungen&&X.warnungen.length?`<small>${esc(X.warnungen.join(" · "))}</small>`:""}</b></div>`:""}
+      <div class="nfc-z"><span>App</span><b>${esc(s.app||"")} ${esc(s.version||"")}</b></div></section>
+    <div class="sec-lbl">Datensätze (${(s.records||[]).length})</div>
+    ${(s.records||[]).length?s.records.map(r=>nfcRecordKarte(r,s)).join(""):`<section class="card"><p class="nfc-hw" style="margin:0">Keine NDEF-Datensätze im Tag.</p></section>`}
+    ${s.profil.k==="pat"?nfcPatKarte(d):`<p class="nfc-hw">${esc(s.profil.name)}: noch keine Decodierung – es werden nur Rohdaten gezeigt. Referenzdaten sammeln: Foto vom Display und Notiz zu jedem Scan.</p>`}
+    <div class="sec-lbl">Angezeigtes Messergebnis</div>
+    <section class="card">
+      ${s.foto?`<img class="nfc-foto" src="${esc(s.foto.dataUrl)}" alt="Foto vom Prüfgerät"><div class="nfc-fz"><small>${esc(s.foto.name||"Foto")} · ${Math.round((s.foto.groesse||0)/1024)} KB</small><button type="button" class="btn-text" data-act="nfcFoto" data-id="${esc(s.id)}">${icon("cam")}Ersetzen</button><button type="button" class="btn-text" data-act="nfcFotoWeg" data-id="${esc(s.id)}">Entfernen</button></div>`
+        :`<button type="button" class="btn-tonal nfc-fbtn" data-act="nfcFoto" data-id="${esc(s.id)}">${icon("cam")}Foto vom Display zuordnen</button>`}
+      <label class="nfc-lbl" for="nfcNotiz">Notiz (optional)</label>
+      <textarea id="nfcNotiz" class="nfc-ta" data-id="${esc(s.id)}" rows="3" placeholder="z. B. PASS; RISO > 19,99 MΩ; IEA < 0,20 mA">${esc(s.notiz||"")}</textarea></section>
+    <div class="kdo-knoepfe nfc-knoepfe"><button type="button" class="btn-text danger" data-act="nfcWeg" data-id="${esc(s.id)}">${icon("del")}Scan löschen</button><span style="flex:1"></span>
+      ${(NFC_LISTE||[]).length>1?`<button type="button" class="btn-tonal" data-act="nfcVgl" data-id="${esc(s.id)}">${icon("nfcVgl")}Vergleichen</button>`:""}
+      <button type="button" class="btn-filled" data-act="nfcJson" data-id="${esc(s.id)}">${icon("nfcDl")}JSON exportieren</button></div>
+    <p class="hint">Nur gelesen, nichts auf den Tag geschrieben. Gespeichert nur auf diesem Gerät, nicht im Prüfprotokoll.</p></div>`; }
+function nfcView(){
+  if(typeof istEntwickler!=="function"||!istEntwickler()) return `<div class="narrow"><div class="empty">${icon("labor")}<h2>Nur für Entwickler</h2></div></div>`;
+  if(NFC_LISTE===null){ nfcLaden(); }
+  if(NFC_ST.recht===null){ NFC_ST.recht=""; nfcRechtHolen(); }
+  if(nav.id){ const s=nfcScan(nav.id); if(s) return nfcDetail(s); if(NFC_LISTE===null) return `<div class="narrow"><p class="hint">Wird geladen …</p></div>`; }
+  const U=nfcUmgebung(), P=NFC_PROFILE[NFC_ST.profil];
+  const kachel=p=>`<button type="button" class="nfc-pk" data-act="nfcProfil" data-v="${p.k}" aria-pressed="${NFC_ST.profil===p.k}"><b>${esc(p.name)}</b><span>${esc(p.art)}</span><small>${esc(p.bereich)}</small></button>`;
+  const status=!U.ok?`<div class="nfc-st err"><i class="lab-p err"></i><span><b>${esc(U.t)}</b><small>${esc(U.s)}</small></span></div>`
+    :NFC_ST.recht==="denied"?`<div class="nfc-st err"><i class="lab-p err"></i><span><b>NFC-Zugriff verweigert</b><small>In Chrome: Schloss-Symbol links neben der Adresse › Berechtigungen › NFC › Zulassen.</small></span></div>`
+    :`<div class="nfc-st"><i class="lab-p ok"></i><span><b>Web NFC verfügbar</b><small>${NFC_ST.recht==="granted"?"NFC-Zugriff erlaubt.":"Beim ersten Start fragt Chrome nach der Erlaubnis für NFC."} Es wird nur gelesen.</small></span></div>`;
+  const L=NFC_LISTE||[];
+  return `<div class="narrow nfc">
+    ${status}
+    <div class="sec-lbl">Prüfgerät wählen</div>
+    <div class="nfc-pw">${kachel(NFC_PROFILE.pat)}${kachel(NFC_PROFILE.mft)}</div>
+    <p class="nfc-hw">Die Auswahl ist deine Angabe – die App erkennt das Gerät nicht selbst. Je Gerät gelten eigene Formate; beim MFT ONE werden nur Rohdaten gezeigt.</p>
+    ${NFC_ST.meldung?`<div class="nfc-st ${NFC_ST.art}"><i class="lab-p ${NFC_ST.art==="ok"?"ok":NFC_ST.art==="err"?"err":NFC_ST.art==="wip"?"wip":"aus"}"></i><span><small>${esc(NFC_ST.meldung)}</small></span></div>`:""}
+    <div class="kdo-knoepfe nfc-knoepfe"><button type="button" class="btn-tonal" data-act="nfcHex">${icon("upload")}NFC-Tools-Export einlesen</button><span style="flex:1"></span>
+      ${NFC_ST.laeuft?`<button type="button" class="btn-filled" data-act="nfcStopp">Scan beenden</button>`:`<button type="button" class="btn-filled" data-act="nfcStart"${!P||!U.ok?" disabled":""}>${icon("nfc")}Scan starten</button>`}</div>
+    <div class="sec-lbl">Gespeicherte Scans auf diesem Gerät${L.length?` (${L.length})`:""}</div>
+    ${L.length?`<div class="list">${L.map(s=>`<div class="li" role="button" tabindex="0" data-act="nfcOeffnen" data-id="${esc(s.id)}"><span class="av">${icon("nfc")}</span><span class="lt"><span class="h">${esc(s.profil.name)} · ${esc(nfcUhr(s.zeit))}</span><span class="s">${esc(NFC_QUELLE[s.quelle]||s.quelle)}${s.datei?" · "+esc(s.datei):""} · ${(s.records||[]).length} ${(s.records||[]).length===1?"Datensatz":"Datensätze"}${s.foto?" · Foto":""}${s.notiz?" · Notiz":""}</span></span>${icon("chev")}</div>`).join("")}</div>
+      <div class="kdo-knoepfe"><button type="button" class="btn-text" data-act="nfcJsonAlle">${icon("nfcDl")}Alle als JSON exportieren</button></div>`
+      :`<p class="nfc-hw">${NFC_LISTE===null?"Wird geladen …":"Noch keine Scans. Nach dem Scan erscheinen hier alle Datensätze mit HEX, Base64 und Text."}</p>`}
+    <p class="hint">Nur Lesen: keine Schreib-, Lösch- oder Formatierfunktion für NFC. Keine Bewertung, keine Übernahme in Prüfprotokolle.</p></div>`; }
+function nfcLaborZeile(){ return labZ("nav:nfcdiag","nfc","NFC-Diagnose Wiha","PAT ONE und MFT ONE nur lesen – Rohdaten, Foto, Notiz und JSON-Export"); }
+function nfcVergleichDlg(id){ const s=nfcScan(id), A=(NFC_LISTE||[]).filter(x=>x.id!==id); if(!s) return;
+  dialog("Vergleichen mit …",`<div class="list">${A.map(x=>`<div class="li" role="button" tabindex="0" data-act="nfcVglMit" data-id="${esc(id)}" data-mit="${esc(x.id)}"><span class="av">${icon("nfc")}</span><span class="lt"><span class="h">${esc(x.profil.name)} · ${esc(nfcUhr(x.zeit))}</span><span class="s">${esc(NFC_QUELLE[x.quelle]||x.quelle)}${x.datei?" · "+esc(x.datei):""}</span></span>${icon("chev")}</div>`).join("")}</div>`,
+    `<button class="btn-text" data-act="cancel">Abbrechen</button>`,{mittel:true}); }
+function nfcVergleichZeigen(id,mit){ const a=nfcScan(id), b=nfcScan(mit); if(!a||!b) return; const Z=nfcVergleich(a.records||[],b.records||[]), alle=Z.length&&Z.every(z=>z.ok);
+  dialog("Vergleich",`<p class="nfc-hw" style="margin:0 0 10px">${esc(NFC_QUELLE[a.quelle]||a.quelle)} (${esc(nfcUhr(a.zeit))}) mit ${esc(NFC_QUELLE[b.quelle]||b.quelle)} (${esc(nfcUhr(b.zeit))})${a.profil.k!==b.profil.k?` – Achtung: verschiedene Profile (${esc(a.profil.name)} / ${esc(b.profil.name)})`:""}</p>
+    <div class="nfc-st ${alle?"ok":"err"}"><i class="lab-p ${alle?"ok":"err"}"></i><span><b>${alle?"Alle Nutzdaten bytegleich":"Nicht gleich"}</b></span></div>
+    <div class="lab-fl" style="margin-top:8px">${Z.map(z=>`<div class="lab-vz"><i class="lab-p ${z.ok?"ok":"err"}"></i><span><b>Datensatz ${z.nr}</b><small>${esc(z.t)}${z.bedingt?" · URL: nur bedingt aussagekräftig":""}</small></span></div>`).join("")}</div>`,
+    `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Schließen</button>`,{mittel:true}); }
+
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="nfc"]'); if(!b) return; const a=b.dataset.act, id=b.dataset.id;
+  if(!["nfcProfil","nfcStart","nfcStopp","nfcHex","nfcOeffnen","nfcFoto","nfcFotoWeg","nfcJson","nfcJsonAlle","nfcWeg","nfcWegJa","nfcVgl","nfcVglMit","nfcKopie"].includes(a)) return;
+  e.stopPropagation(); e.preventDefault(); if(typeof istEntwickler!=="function"||!istEntwickler()) return;
+  if(a==="nfcProfil"){ if(NFC_ST.laeuft) nfcStoppen(); NFC_ST.profil=b.dataset.v; if(NFC_ST.art==="warn") NFC_ST.meldung=""; render(); return; }
+  if(a==="nfcStart"){ nfcStarten(); return; }
+  if(a==="nfcStopp"){ nfcStoppen(); return; }
+  if(a==="nfcHex"){ nfcExportWaehlen(); return; }
+  if(a==="nfcOeffnen"){ go({v:"nfcdiag",id}); return; }
+  if(a==="nfcFoto"){ nfcFotoWaehlen(id); return; }
+  if(a==="nfcFotoWeg"){ const s=nfcScan(id); if(s){ s.foto=null; nfcSichern(s).then(()=>render()).catch(x=>toast("Nicht gespeichert: "+x.message)); } return; }
+  if(a==="nfcJson"){ nfcExportEins(id); return; }
+  if(a==="nfcJsonAlle"){ nfcExportAlle(); return; }
+  if(a==="nfcVgl"){ nfcVergleichDlg(id); return; }
+  if(a==="nfcVglMit"){ closeOverlays(); nfcVergleichZeigen(id,b.dataset.mit); return; }
+  if(a==="nfcKopie"){ const s=nfcScan(id), r=s&&(s.records||[]).find(x=>String(x.nr)===b.dataset.nr); if(!r) return; const t=r[b.dataset.was]||"";
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(b.dataset.was==="hex"?"HEX kopiert":"Base64 kopiert")).catch(()=>toast("Kopieren nicht möglich")); return; }
+  if(a==="nfcWeg"){ dialog("Scan löschen?",`<p class="sup" style="margin:0">Löscht nur diesen gespeicherten Diagnose-Scan auf diesem Gerät (mit Foto und Notiz). Am Prüfgerät und auf dem NFC-Tag ändert sich nichts.</p>`,
+      `<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text danger" data-act="nfcWegJa" data-id="${esc(id)}">Löschen</button>`); return; }
+  if(a==="nfcWegJa"){ closeOverlays(); nfcWeg(id).then(()=>{ toast("Scan gelöscht"); go({v:"nfcdiag"}); }).catch(x=>toast("Nicht gelöscht: "+x.message)); return; } },true);
+document.addEventListener("input",e=>{ const t=e.target; if(t&&t.id==="nfcNotiz") nfcNotiz(t.dataset.id,t.value); });

@@ -83,7 +83,7 @@ function labKategorien(){ const G=labGeraetText(), angemeldet=!!(ME&&ME.mail);
     ["diag","Diagnose",labZ("labFehler","labFehler","Fehlerprotokoll",(n=>n?`${n} ${n===1?"Eintrag":"Einträge"} auf diesem Gerät – antippen zeigt Meldung, Stelle und App`:"Keine Fehler aufgezeichnet")(labListe(LAB_FEHLER).length))
       +labZ("labKopie","copy","Gerätebericht kopieren","Version, Gerät, Abgleich, Speicher und letzte Fehler als Text – für Fehlersuche oder Chat")
       +labZ("labNeu","labNeu","Neueste Version laden","Holt die App frisch vom Server. Gespeicherte Daten bleiben erhalten")
-      +labZ("labDaten","labDaten","Einträge auf diesem Gerät","Anzahl je Datenart, mit Beispieldaten und gelöschten"),""]]; }
+      +labZ("labDaten","labDaten","Einträge auf diesem Gerät","Anzahl je Datenart, mit Beispieldaten und gelöschten")+labF(typeof nfcLaborZeile==="function"&&nfcLaborZeile),""]]; }
 function laborView(){
   if(typeof istEntwickler!=="function"||!istEntwickler()) return `<div class="narrow"><div class="empty">${icon("labor")}<h2>Nur für Entwickler</h2></div></div>`;
   const K=labKategorien().filter(([,,z])=>String(z).trim());
