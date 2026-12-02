@@ -201,14 +201,16 @@ function demoHaus(r,P,vor,tag){
     ["eg","EG",0,["Diele","Gäste-WC","Küche","Speisekammer","Wohnen / Essen","Büro","Wintergarten","Flur EG","Terrasse"]],
     ["ga","Garage",0,["Doppelgarage","Fahrradraum"]],
     ["og1","OG",1,["Schlafen","Ankleide","Bad","Kind 1","Kind 2","Bad Kinder","Flur OG","Balkon"]],
-    ["dg","DG",2,["Studio","Gästezimmer","Duschbad","Abstellraum (Netzwerk)","Flur DG","Dachterrasse"]]];
+    ["dg","DG",2,["Studio","Gästezimmer","Duschbad","Abstellraum (Netzwerk)","Flur DG","Dachterrasse"]],
+    ["au","Garten",0,["Pumpenhaus","Pool"]]];   /* Pool mit Pumpenhaus (Max 02.12.2026) */
   const R={}; const etagen=ET.map(([id,name,ebene,L])=>({id:"dh-"+id,name,ebene,raeume:L.map((n,i)=>{ const rid=`dh-${id}-${i+1}`; R[`${id}:${n}`]=rid; return {id:rid,name:n}; })}));
   const raum=(e,n)=>{ const x=R[`${e}:${n}`]; if(!x) throw new Error("Demo-Raum fehlt: "+e+" "+n); return x; };
   const da=(e,n)=>!!R[`${e}:${n}`];
   const verteiler=[{id:"dh-hv",name:"Zählerschrank / HV",raumId:raum("kg","Technikraum")},{id:"dh-uveg",name:"UV EG",raumId:raum("eg","Flur EG")},
-    {id:"dh-uvga",name:"UV Garage",raumId:raum("ga","Doppelgarage")},{id:"dh-uvog",name:"UV OG/DG",raumId:raum("og1","Flur OG")}];
+    {id:"dh-uvga",name:"UV Garage",raumId:raum("ga","Doppelgarage")},{id:"dh-uvog",name:"UV OG/DG",raumId:raum("og1","Flur OG")},
+    {id:"dh-uvpo",name:"UV Pumpenhaus",raumId:raum("au","Pumpenhaus")}];
   const rcds=[["hv1","dh-hv","1","A",40,30],["hv2","dh-hv","2","F",40,30],["hv3","dh-hv","3","A",16,30,1],["eg1","dh-uveg","1","A",40,30],["eg2","dh-uveg","2","A",40,30],["eg3","dh-uveg","3","F",40,30],
-    ["ga1","dh-uvga","1","A",40,30],["ga2","dh-uvga","2","A",40,30],["og1","dh-uvog","1","A",40,30],["og2","dh-uvog","2","A",40,30],["og3","dh-uvog","3","A",40,30]]
+    ["ga1","dh-uvga","1","A",40,30],["ga2","dh-uvga","2","A",40,30],["og1","dh-uvog","1","A",40,30],["og2","dh-uvog","2","A",40,30],["og3","dh-uvog","3","A",40,30],["po1","dh-uvpo","1","A",40,30],["po2","dh-uvpo","2","B",40,30]]
     .map(([id,vId,nr,typ,In,idn,fils])=>({id:"dh-r-"+id,vId,nr,typ,in:String(In),idn:String(idn),...(fils?{fils:true}:{})}));
   const L15="NYM-J 3×1,5", L25="NYM-J 3×2,5", L525="NYM-J 5×2,5", L56="NYM-J 5×6";
   /* Stromkreise: [Verteiler, Nr, Bezeichnung, Schutz, RCD, Leitung, Stellen [Etage, Raum, Art, Fach, Lage]] */
@@ -241,6 +243,7 @@ function demoHaus(r,P,vor,tag){
     ["uveg","F11","Büro","B16","eg1",L25,[["eg","Büro","sd",3,"Schreibtisch"],["eg","Büro","sd",3,"Schreibtisch"],["eg","Büro","sd",1,"neben Tür"]]],
     ["uveg","F12","Wintergarten","B16","eg1",L25,[["eg","Wintergarten","sd",2,"neben Fenster"],["eg","Wintergarten","sd",2,"neben Fenster"]]],
     ["uveg","F13","Rollläden EG","B10","eg2",L15,[["eg","Wohnen / Essen","fest",1,"Rollladenmotoren"]]],
+    ["uveg","F14","Licht Wohnen / Essen (DALI)","B10","eg1","NYM-J 5×1,5",[["eg","Wohnen / Essen","licht",4,"Decke (DALI)"]]],
     ["uvga","F1","Wallbox 11 kW","B16","ga1",L56,[["ga","Doppelgarage","fest",1,"Wallbox"]]],
     ["uvga","F2","Licht Garage","B10","ga2",L15,[["ga","Doppelgarage","licht",1,"Decke"],["ga","Fahrradraum","licht",1,"Decke"]]],
     ["uvga","F3","Steckdosen Garage","B16","ga2",L25,[["ga","Doppelgarage","sd",2,"Arbeitsfläche"],["ga","Doppelgarage","sd",2,"neben Tür"],["ga","Fahrradraum","sd",2,"E-Bike laden"]]],
@@ -260,24 +263,50 @@ function demoHaus(r,P,vor,tag){
     ["uvog","F12","Durchlauferhitzer DG","B32","",L56,[["dg","Duschbad","fest",1,"Durchlauferhitzer 21 kW"]]],
     ["uvog","F13","Netzwerk-Verteiler DG","B16","og3",L25,[["dg","Abstellraum (Netzwerk)","sd",2,"Netzwerkschrank"]]],
     ["uvog","F14","Studio TV, Dachterrasse","B16","og3",L25,[["dg","Studio","sd",3,"TV"],["dg","Studio","sd",2,"neben Fenster"],["dg","Flur DG","sd",1,"neben Tür"],["dg","Dachterrasse","sd",2,"Außen"]]],
-    ["uvog","F15","Rollläden OG","B10","og1",L15,[["og1","Schlafen","fest",1,"Rollladenmotoren"]]]];
+    ["uvog","F15","Rollläden OG","B10","og1",L15,[["og1","Schlafen","fest",1,"Rollladenmotoren"]]],
+    /* UV Pumpenhaus: Pool nach DIN VDE 0100-702 – alles hinter 30-mA-RCD, Unterwasserscheinwerfer über Sicherheitstrafo 12 V; Pool-Wärmepumpe (Inverter, 3-phasig) an RCD Typ B */
+    ["uvpo","F1","Filterpumpe Pool","B16","po1",L25,[["au","Pumpenhaus","fest",1,"Filterpumpe"]]],
+    ["uvpo","F2","Poolbeleuchtung (Trafo 12 V)","B10","po1",L15,[["au","Pumpenhaus","fest",1,"Sicherheitstrafo 12 V"],["au","Pool","licht",2,"Unterwasserscheinwerfer"]]],
+    ["uvpo","F3","Dosieranlage, Poolsteuerung","B10","po1",L15,[["au","Pumpenhaus","fest",1,"Dosieranlage"]]],
+    ["uvpo","F4","Licht Pumpenhaus, Wege","B10","po1",L15,[["au","Pumpenhaus","licht",1,"Decke"],["au","Pool","licht",3,"Wegeleuchten"]]],
+    ["uvpo","F5","Steckdosen Pumpenhaus, Pool","B16","po1",L25,[["au","Pumpenhaus","sd",2,"Wand"],["au","Pool","sd",1,"Außen"]]],
+    ["uvpo","F6","Wärmepumpe Pool","C16","po2",L525,[["au","Pumpenhaus","fest",1,"Pool-Wärmepumpe (außen)"]]]];
   const stromkreise=[], stellen=[], ord={}; let si=0;
   SK.map(x=>{ const y=x.slice(); y[6]=x[6].filter(st=>da(st[0],st[1])); return y; }).filter(x=>x[6].length).forEach(([v,nr,bez,schutz,rcd,leitung,St],k)=>{ const id=`dh-sk-${v}-${nr}`; stromkreise.push({id,vId:"dh-"+v,nr,bez,schutz,rcdId:rcd?"dh-r-"+rcd:"",leitung});
     St.forEach(([e,n,art,fach,lage])=>{ const raumId=raum(e,n); ord[raumId]=(ord[raumId]||0)+1; stellen.push({id:`dh-st-${++si}`,raumId,ord:ord[raumId],art,fach,lage,skId:id}); }); });
   /* Verteiler im Schema der Legende (Reihe.RCD.Automat), mit QR-Aufkleber und Stand – fünfadrige Kreise sind dreipolig */
   for(let i=rcds.length-1;i>=0;i--) if(!stromkreise.some(x=>x.rcdId===rcds[i].id)) rcds.splice(i,1);   /* RCDs ohne Kreise (Räume im Demo-Haus nicht vorhanden) weglassen */
-  stromkreise.forEach(x=>{ if(/5×/.test(x.leitung)) x.pole=3; });
+  stromkreise.forEach(x=>{ if(/5×/.test(x.leitung)&&!/DALI/.test(x.bez)) x.pole=3; });   /* DALI: einpolig, die zwei weiteren Adern sind DA+/DA− */
   const nrVon=alt=>(stromkreise.find(x=>x.id==="dh-sk-"+alt)||{}).nr||"";
   const vtTeile=[];
-  demoVtSchema("dh-hv",rcds,stromkreise,vtTeile,"Ohne RCD: Wärmepumpe (Zähler 2, § 14a), PV und KNX"); ["dh-uveg","dh-uvga","dh-uvog"].forEach(v=>demoVtSchema(v,rcds,stromkreise,vtTeile,"Ohne RCD"));
-  const VT={"dh-hv":["KS7HV2","TN-C-S | 230/400 V",true,-200],"dh-uveg":["KS7EG2","TN-S | 230/400 V",true,-200],"dh-uvga":["KS7GA2","TN-S | 230/400 V",true,-150],"dh-uvog":["KS7DG2","TN-S | 230/400 V",false,-3]};
+  demoVtSchema("dh-hv",rcds,stromkreise,vtTeile,"Ohne RCD: Wärmepumpe (Zähler 2, § 14a), PV und KNX"); ["dh-uveg","dh-uvga","dh-uvog","dh-uvpo"].forEach(v=>demoVtSchema(v,rcds,stromkreise,vtTeile,"Ohne RCD"));
+  /* KNX im Verteiler (Max 02.12.2026): Busgeräte als Geräte in der Legende – Spannungsversorgungen, IP-Router, Linienkoppler, DALI-Gateway */
+  const ge=(vId,L)=>{ let p=Math.max(-1,...[...rcds,...stromkreise,...vtTeile].filter(x=>x.vId===vId&&typeof x.pos==="number").map(x=>x.pos))+1;
+    vtTeile.push({id:`${vId}-gr-knx`,vId,art:"gr",kz:"",bez:"KNX",schutz:"",pos:p++});
+    L.forEach(([kz,bez,te],i)=>vtTeile.push({id:`${vId}-ge-${i+1}`,vId,art:"ge",kz,bez,schutz:"",te,pos:p++,...(i?{}:{umbruch:true})})); };
+  ge("dh-hv",[["-T1","KNX-Spannungsversorgung 160 mA Hauptlinie (MDT STV-0160.02)",2],["-T2","KNX-Spannungsversorgung 640 mA Linie 1.1 (MDT STV-0640.02)",4],["-T3","KNX-Spannungsversorgung 320 mA Linie 1.2 (MDT STV-0320.02)",4],
+    ["-K1","KNX-IP-Router (MDT SCN-IP100.03)",2],["-K2","Linienkoppler 1.1 (MDT SCN-LK001.03)",2],["-K3","Linienkoppler 1.2 (MDT SCN-LK001.03)",2],["-K4","Logikmodul (MDT SCN-LOG1.02)",2],["-K5","Heizungsaktor 8-fach (MDT AKH-0800.03)",4],["-K6","Heizungsaktor 8-fach (MDT AKH-0800.03)",4]]);
+  ge("dh-uveg",[["-K1","DALI-Gateway, 1 DALI-Linie",4],["-K2","Jalousieaktor 8-fach (MDT JAL-0810.02)",8]]);
+  ge("dh-uvog",[["-K1","Jalousieaktor 8-fach (MDT JAL-0810.02)",8]]);
+  const VT={"dh-hv":["KS7HV2","TN-C-S | 230/400 V",true,-200],"dh-uveg":["KS7EG2","TN-S | 230/400 V",true,-200],"dh-uvga":["KS7GA2","TN-S | 230/400 V",true,-150],"dh-uvog":["KS7DG2","TN-S | 230/400 V",false,-3],"dh-uvpo":["KS7PH1","TN-S | 230/400 V",false,-1]};
   verteiler.forEach(v=>{ const [qr,netz,fertig,t]=VT[v.id]; Object.assign(v,{qr,netz,fertig,stand:tag(t),ersteller:P.mp.name,updated:vor(-t)}); });
   /* Verteilerplan: Einspeisung (HAK → HV, HV → UVs), Planangaben und KNX-Schaltaktor im Zählerschrank (Kanal → Abgang) */
   const hv=verteiler.find(v=>v.id==="dh-hv");
-  hv.vplan={nr:"KS-2019-01",index:"B",anl:"Einfamilienhaus Kessler",ort:"Technikraum KG",esp:{q:"netz",netz:"TN-C-S",in:"63",vor:"NH 63 A gL/gG im HAK",leitung:"NYY-J 5×16",m:"3"}};
+  hv.vplan={nr:"KS-2019-01",index:"B",anl:"EFH Kessler",ort:"Technikraum KG",esp:{q:"netz",netz:"TN-C-S",in:"63",vor:"NH 63 A gL/gG im HAK",leitung:"NYY-J 5×16",m:"3"}};
   [["dh-uveg","14"],["dh-uvga","22"],["dh-uvog","19"]].forEach(([id,m])=>{ verteiler.find(v=>v.id===id).vplan={esp:{q:"vt",von:"dh-hv",in:"35",vor:"C35 3-polig",leitung:"NYM-J 5×10",m}}; });
+  verteiler.find(v=>v.id==="dh-uvpo").vplan={esp:{q:"vt",von:"dh-hv",in:"32",vor:"C32 3-polig",leitung:"NYY-J 5×6 (Erdkabel)",m:"38"}};
   hv.aktoren=[{id:"dh-akt1",bmk:"-D01",bez:"Schaltaktor 16-fach",typ:"MDT AKS-1616.03",kan:16}];
-  [["Licht KG","A"],["Werkstatt Steckdosen","B"],["Heimkino","C"],["Weinkeller Klimagerät","D"],["Außensteckdosen Terrasse","E"]].forEach(([bez,k])=>{ const x=stromkreise.find(s=>s.vId==="dh-hv"&&s.bez===bez); if(x) x.vp={...(x.vp||{}),ak:{a:"dh-akt1",k}}; });
+  /* Schaltaktoren je Verteiler (wie im KNX-Projekt: Technikraum, Flur EG, Flur OG, Pumpenhaus) – Kanal → Abgang */
+  const akt=(vId,a,L)=>{ const v=verteiler.find(x=>x.id===vId); v.aktoren=[...(v.aktoren||[]),a]; L.forEach(([bez,k])=>{ const x=stromkreise.find(s=>s.vId===vId&&s.bez===bez); if(x) x.vp={...(x.vp||{}),ak:{a:a.id,k}}; }); };
+  akt("dh-hv",hv.aktoren.pop(),[["Licht KG","A"],["Werkstatt Steckdosen","B"],["Heimkino","C"],["Weinkeller Klimagerät","D"],["Außensteckdosen Terrasse","E"]]);
+  akt("dh-uveg",{id:"dh-akt-eg",bmk:"-D01",bez:"Schaltaktor 8-fach",typ:"MDT AKS-0816.03",kan:8},[["Licht EG","A"],["Wohnen Steckdosen","B"],["Wintergarten","C"]]);
+  akt("dh-uvog",{id:"dh-akt-og",bmk:"-D01",bez:"Schaltaktor 8-fach",typ:"MDT AKS-0816.03",kan:8},[["Licht 1. OG","A"],["Licht DG","B"],["Studio TV, Dachterrasse","C"]]);
+  akt("dh-uvpo",{id:"dh-akt-po",bmk:"-D01",bez:"Schaltaktor 4-fach",typ:"MDT AKS-0416.03",kan:4},[["Filterpumpe Pool","A"],["Poolbeleuchtung (Trafo 12 V)","B"],["Licht Pumpenhaus, Wege","C"]]);
+  /* Betriebsmittel-Symbol von Hand, wo der Name täuscht (Pool, DALI) */
+  [["dh-uvpo","Filterpumpe Pool","pu"],["dh-uvpo","Poolbeleuchtung (Trafo 12 V)","lampe"],["dh-uvpo","Dosieranlage, Poolsteuerung","sb"],["dh-uvpo","Licht Pumpenhaus, Wege","lampe"],["dh-uvpo","Steckdosen Pumpenhaus, Pool","sd"],["dh-uvpo","Wärmepumpe Pool","wp"],["dh-uveg","Licht Wohnen / Essen (DALI)","lampe"]]
+    .forEach(([vId,bez,sym])=>{ const x=stromkreise.find(s=>s.vId===vId&&s.bez===bez); if(x) x.vp={...(x.vp||{}),sym}; });
+  /* DALI: Leuchten Wohnen/Essen über DALI-Gateway -K1, DA+/DA− in derselben 5-adrigen Leitung, über Hilfskontakte am LS mit getrennt (wie Merten) */
+  { const x=stromkreise.find(s=>s.vId==="dh-uveg"&&/DALI/.test(s.bez)); if(x) x.vp={...(x.vp||{}),zus:[{f:"DA+",a:"BK",i:"RD",z:"-K1 DA+"},{f:"DA−",a:"GY",i:"OG",z:"-K1 DA−"}],zusHk:"1"}; }
   /* Netzwerk: Serverschrank KG (Patchfeld 1–3), Mini-Verteiler DG (Patchfeld 4) */
   const schraenke=[
     {id:"dh-s1",nr:1,name:"Serverschrank",raumId:raum("kg","Technikraum"),he:42,bauart:"stand",breite:800,tiefe:1000,farbe:"auto",teile:[
@@ -302,7 +331,7 @@ function demoHaus(r,P,vor,tag){
     dord[raumId]=(dord[raumId]||0)+1; const zw=/WLAN/.test(lage)?"ap":/Kamera/.test(lage)?"kamera":/TV/.test(lage)?"tv":/Wärmepumpe|Wallbox/.test(lage)?"smart":"arbeitsplatz", nutz={}; for(let p=1;p<=ports;p++) nutz[p]=zw==="arbeitsplatz"&&p===2&&/Schreibtisch/.test(lage)?"telefon":zw;
     dosen.push({id:`dh-d-${i+1}`,raumId,ord:dord[raumId],ports,lage,sId:pf===4?"dh-s2":"dh-s1",pp,nutz}); });
   const knx=demoKnx(R,P,vor);
-  const g=r({id:"g-k_demo-k6",ortId:"k:demo-k6",etagen,verteiler,rcds,stromkreise,vtTeile,stellen,schraenke,dosen,knx,beschr:"nr",pkFarben:{an:true,z:{arbeitsplatz:"blau",ap:"gelb",kamera:"schwarz",telefon:"gruen",tv:"weiss",smart:"orange",drucker:"violett",uplink:"rot"}},anschluss:{art:"glasfaser",anbieter:"Deutsche Glasfaser",raumId:raum("kg","Technikraum"),ont:"box",weg:"glas_zum_schrank",routerKat:"fritz-5590",routerOrt:"s:dh-s1",notiz:"Glasfaser im Leerrohr vom Hausübergabepunkt bis in den Serverschrank, GF-TA im Schrank"}},P.mp,vor(6));
+  const g=r({id:"g-k_demo-k6",demoV:2,ortId:"k:demo-k6",etagen,verteiler,rcds,stromkreise,vtTeile,stellen,schraenke,dosen,knx,beschr:"nr",pkFarben:{an:true,z:{arbeitsplatz:"blau",ap:"gelb",kamera:"schwarz",telefon:"gruen",tv:"weiss",smart:"orange",drucker:"violett",uplink:"rot"}},anschluss:{art:"glasfaser",anbieter:"Deutsche Glasfaser",raumId:raum("kg","Technikraum"),ont:"box",weg:"glas_zum_schrank",routerKat:"fritz-5590",routerOrt:"s:dh-s1",notiz:"Glasfaser im Leerrohr vom Hausübergabepunkt bis in den Serverschrank, GF-TA im Schrank"}},P.mp,vor(6));
   /* Netzwerkprüfung (läuft): fast alles gemessen, ein paar typische Fehler, im OG der Balkon noch offen */
   const nw={}; let li=0;
   dosen.forEach(d=>{ for(let p=1;p<=d.ports;p++){ const id=`${d.id}.${p}`, et=Object.keys(R).find(k=>R[k]===d.raumId).split(":")[0], i=li++;
@@ -342,15 +371,19 @@ function demoHaus(r,P,vor,tag){
    KG bis OG programmiert, eingebaut und geprüft (im OG zwei noch nicht geprüft), ein Raumthermostat defekt; das DG ist im Ausbau und noch offen. */
 function demoKnx(R,P,vor){ const kt=(x,ma)=>({id:"MDT:"+x,name:"MDT · "+x,...(ma?{ma}:{})});
   const RANG=["jal","schalt","dimm","heiz","praes","bew","rtr","tast","bin","disp","stell","motor"], rang=t=>{ const i=RANG.indexOf(t); return i<0?99:i; };
-  const D={"kg:Technikraum":[["schalt","AKS-1616.03",3],["dimm","AKD-0401.02",2],["jal","JAL-0810.02",2],["heiz","AKH-0800.03",2],["bin","BE-08000.02"],["kat:Logik","SCN-LOG1.02"],["kat:IP-Router","SCN-IP100.03"],["kat:Visualisierung","VC-EASY.03"]],
+  /* Aktoren dort, wo sie im Verteilerplan stehen (02.12.2026): HV im Technikraum, UV EG und UV OG im Flur, UV Pumpenhaus */
+  const D={"kg:Technikraum":[["schalt","AKS-1616.03"],["heiz","AKH-0800.03",2],["bin","BE-08000.02"],["kat:Logik","SCN-LOG1.02"],["kat:IP-Router","SCN-IP100.03"],["kat:Visualisierung","VC-EASY.03"]],
+    "eg:Flur EG":[["praes","SCN-P360D3.03"],["schalt","AKS-0816.03"],["dimm","AKD-0401.02"],["jal","JAL-0810.02"],["kat:DALI-Gateway",""]],
+    "og1:Flur OG":[["praes","SCN-P360D3.03"],["tast","BE-TA55P2.02"],["schalt","AKS-0816.03"],["dimm","AKD-0401.02"],["jal","JAL-0810.02"]],
+    "au:Pumpenhaus":[["schalt","AKS-0416.03"],["tast","BE-TA55P2.02"]],
     "kg:Heizungsraum":[["bin","BE-08000.02"]],"kg:Werkstatt":[["tast","BE-TA55P2.02"],["bew","SCN-BWM55.02"]],"kg:Waschküche":[["bew","SCN-BWM55.02"]],"kg:Weinkeller":[["rtr","SCN-RTR55S.01"]],
     "kg:Heimkino":[["tast","BE-TA55P6.02"],["rtr","SCN-RTR55S.01"]],"kg:Flur KG":[["praes","SCN-P360D3.03",2]],
     "eg:Diele":[["praes","SCN-P360D3.03"],["tast","BE-TA55P4.02"]],"eg:Gäste-WC":[["bew","SCN-BWM55.02"]],"eg:Küche":[["tast","BE-TA55P4.02"],["rtr","SCN-RTR55S.01"]],"eg:Speisekammer":[["bew","SCN-BWM55.02"]],
     "eg:Wohnen / Essen":[["praes","SCN-P360D3.03"],["tast","BE-TA55P6.02",2],["rtr","SCN-RTR55S.01"]],"eg:Büro":[["tast","BE-TA55P4.02"],["rtr","SCN-RTR55S.01"]],"eg:Wintergarten":[["tast","BE-TA55P4.02"],["rtr","SCN-RTR55S.01"]],
-    "eg:Flur EG":[["praes","SCN-P360D3.03"]],"eg:Terrasse":[["kat:Wetterstation","SCN-WS3HW.01"]],
+    "eg:Terrasse":[["kat:Wetterstation","SCN-WS3HW.01"]],
     "ga:Doppelgarage":[["praes","SCN-P360D3.03"],["tast","BE-TA55P2.02"]],"ga:Fahrradraum":[["bew","SCN-BWM55.02"]],
     "og1:Schlafen":[["tast","BE-TA55P6.02"],["rtr","SCN-RTR55S.01"]],"og1:Ankleide":[["bew","SCN-BWM55.02"]],"og1:Bad":[["praes","SCN-P360D3.03"],["tast","BE-TA55P4.02"],["rtr","SCN-RTR55S.01"]],
-    "og1:Kind 1":[["tast","BE-TA55P4.02"],["rtr","SCN-RTR55S.01"]],"og1:Kind 2":[["tast","BE-TA55P4.02"],["rtr","SCN-RTR55S.01"]],"og1:Bad Kinder":[["tast","BE-TA55P4.02"],["rtr","SCN-RTR55S.01"]],"og1:Flur OG":[["praes","SCN-P360D3.03"],["tast","BE-TA55P2.02"]],
+    "og1:Kind 1":[["tast","BE-TA55P4.02"],["rtr","SCN-RTR55S.01"]],"og1:Kind 2":[["tast","BE-TA55P4.02"],["rtr","SCN-RTR55S.01"]],"og1:Bad Kinder":[["tast","BE-TA55P4.02"],["rtr","SCN-RTR55S.01"]],
     "dg:Studio":[["praes","SCN-P360D3.03"],["tast","BE-TA55P4.02",2],["rtr","SCN-RTR55S.01"]],"dg:Gästezimmer":[["tast","BE-TA55P4.02"],["rtr","SCN-RTR55S.01"]],"dg:Duschbad":[["tast","BE-TA55P4.02"],["rtr","SCN-RTR55S.01"]],
     "dg:Abstellraum (Netzwerk)":[["bew","SCN-BWM55.02"]],"dg:Flur DG":[["praes","SCN-P360D3.03"]]};
   const linien=[{id:"dh-l11",bereich:1,linie:1,start:1,raeume:[],koppler:kt("SCN-LK001.03"),netzteil:kt("STV-0640.02",640),laenge:240},{id:"dh-l12",bereich:1,linie:2,start:1,raeume:[],koppler:kt("SCN-LK001.03"),netzteil:kt("STV-0320.02",320),laenge:160}];
@@ -374,7 +407,7 @@ function demoNachfuellen(){
   /* EVSE: vollständige Protokolle statt Listen-Platzhalter. Erkennung über newProto – EVSE kennt inzwischen auch „vorgaenge“ */
   const evse=typeof newProto==="function"&&typeof newSaeule==="function", uebersicht=!evse&&KINDS.includes("vorgaenge");
   for(const [k,L] of Object.entries(demoCache)){ if(!DB[k]||!(KINDS.includes(k)||k==="notizen")||(k==="pruefungen"&&!uebersicht&&!evse)) continue;
-    for(const x of L) if(!DB[k].has(x.id)){ let r=JSON.parse(JSON.stringify(x)); if(k==="pruefungen"&&evse){ try{ r=demoEvseVoll(r); }catch(e){ continue; } } DB[k].set(x.id,r); neu=true; } }
+    for(const x of L) if(!DB[k].has(x.id)||(x.demoV&&DB[k].get(x.id).demo&&DB[k].get(x.id).demoV!==x.demoV)){   /* demoV: Beispiel wurde erweitert ⇒ alte gespeicherte Fassung ersetzen */ let r=JSON.parse(JSON.stringify(x)); if(k==="pruefungen"&&evse){ try{ r=demoEvseVoll(r); }catch(e){ continue; } } DB[k].set(x.id,r); neu=true; } }
   return neu;
 }
 /* EVSE-Beispielprotokoll mit echten Messwerten (alle im Grenzwert). fertig=false: Sichtprüfung und die ersten Messungen erledigt, Rest offen */
