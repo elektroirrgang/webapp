@@ -375,9 +375,9 @@ const pnAnsicht=p=>PN.ans||(ME.admin?"fach":"bau");
 
 /* ---- Liste (Reiter „Pläne“) ---- */
 const pnKundeId=p=>{ const o=ecOrt(p.ortId); return o&&o.kunde?o.kunde.id:""; };
-function plaeneView(f={}){ const A=pnAlle().filter(p=>pnKat(p)===(f.kat||"geb")&&(!f.kunde||pnKundeId(p)===f.kunde)&&(!f.q||suPasst(f.q,[p.titel,ecOrt(p.ortId).titel].join(" "))));
+function plaeneView(f={}){ const A=pnAlle().filter(p=>(f.kat==="infra"?pnKat(p)==="infra":(typeof pwKatVon==="function"?pwKatVon(pnKat(p)):pnKat(p))===(f.kat||"geb"))&&(!f.kunde||pnKundeId(p)===f.kunde)&&(!f.q||suPasst(f.q,[p.titel,ecOrt(p.ortId).titel].join(" "))));
   const L=A.filter(p=>p.art!=="raum"||!p.eltern); const R=pnAlle().filter(p=>p.art==="raum"&&p.eltern);
-  if(!L.length) return f.q||f.kunde?`<p class="meta pw-leer">Keine Pläne für diese Auswahl.</p>`:f.kat==="infra"?`<div class="empty pw-empty">${icon("plan")}<h2>Noch keine Infrastrukturpläne</h2><p>Lageplan, Kabeltrasse oder Außenanlage: PDF oder Foto hochladen oder ein leeres Blatt nehmen und selbst zeichnen – Hausanschluss, Erdkabel, Schächte, Glasfaser, Außenleuchten.</p></div>`:`<div class="empty pw-empty">${icon("plan")}<h2>Noch keine Gebäudepläne</h2><p>Grundriss oder Raumansicht als PDF oder Foto hochladen oder ein leeres Blatt nehmen – dann Räume, Wände, Steckdosen, Leitungen und Änderungen eintragen.</p></div>`;
+  if(!L.length) return f.q||f.kunde?`<p class="meta pw-leer">Keine Pläne für diese Auswahl.</p>`:f.kat==="infra"?`<div class="empty pw-empty">${icon("plan")}<h2>Noch keine Infrastrukturpläne</h2><p>Lageplan, Kabeltrasse oder Außenanlage: PDF oder Foto hochladen oder ein leeres Blatt nehmen und selbst zeichnen – Hausanschluss, Erdkabel, Schächte, Glasfaser, Außenleuchten.</p></div>`:`<div class="empty pw-empty">${icon("plan")}<h2>Noch keine Gebäudepläne</h2><p>Grundriss, Lageplan oder Raumansicht als PDF oder Foto hochladen oder ein leeres Blatt nehmen – dann Räume, Wände, Steckdosen, Leitungen und Änderungen eintragen.</p></div>`;
   const G=new Map(); L.forEach(p=>{ const k=p.ortId||""; if(!G.has(k)) G.set(k,[]); G.get(k).push(p); });
   const karte=p=>{ const off=pnOffen(p.id).length, kinder=R.filter(x=>x.eltern.planId===p.id).length;
     return `<button type="button" class="pn-k" data-act="pnAuf" data-id="${esc(p.id)}"><span class="pn-vs"><img data-plvs="${esc(p.id)}" alt="">${icon("plan")}</span><span class="pn-kt"><b>${esc(p.titel||"Plan")}</b><small>${esc([p.art==="raum"?"Raumansicht":p.art==="lage"?"Lageplan":"Grundriss",!p.dateiId&&"eigene Zeichnung",(p.raeume||[]).length&&`${p.raeume.length} ${p.raeume.length===1?"Raum":"Räume"}`,kinder&&`${kinder} Raumansicht${kinder===1?"":"en"}`].filter(Boolean).join(" · "))}</small>${off?`<span class="pill wip">${off} ${off===1?"Änderung offen":"Änderungen offen"}</span>`:""}</span></button>`; };
@@ -386,15 +386,15 @@ function plaeneView(f={}){ const A=pnAlle().filter(p=>pnKat(p)===(f.kat||"geb")&
 
 /* ---- Neuer Plan ---- */
 let PN_NEU=null; /* {eltern} */
-function pnNeuDlg(o={}){ if(!o.kat&&nav.v==="pw") o.kat=nav.k==="infra"?"infra":"geb"; if(!o.kundeId&&nav.v==="pw"&&nav.kunde) o.kundeId=nav.kunde; if(o.eltern){ const el0=pnVon(o.eltern.planId); if(el0) o.kat=pnKat(el0); }
+function pnNeuDlg(o={}){ if(!o.kat&&nav.v==="pw") o.kat=nav.k==="infra"?"infra":"geb"; if(o.kat==="infra"&&!o.eltern) o.art="lage"; if(!o.kundeId&&nav.v==="pw"&&nav.kunde) o.kundeId=nav.kunde; if(o.eltern){ const el0=pnVon(o.eltern.planId); if(el0) o.kat=pnKat(el0); }
   o.fmt=o.fmt||"a3q"; o.mst=o.mst||(o.kat==="infra"?"200":"50"); PN_NEU=o; const K=live("kunden").sort((a,b)=>a.name.localeCompare(b.name,"de")), el=o.eltern&&pnVon(o.eltern.planId), raum=el&&(el.raeume||[]).find(r=>r.id===o.eltern.raumId);
   dialog(raum?`Plan für ${raum.name}`:"Neuer Plan",`<div class="fg1">
     ${el?"":`${sf("ecKunde","Kunde",o.kundeId||"",[["","Kunde wählen …"],...K.map(k=>[k.id,k.name+(k.kdnr?` (${k.kdnr})`:"")])],{form:true})}<div id="ecOrtFeld">${ecOrtFeld(o.kundeId)}</div>`}
     ${tf("pnT","Bezeichnung",raum?`${raum.name} – Ansicht`:"",{form:true,ph:raum?"z. B. Küche Wandansicht":"z. B. Grundriss EG"})}
-    ${el||o.kat==="infra"?"":`<div class="lbl" style="margin:12px 4px 6px">Art</div>${seg("pnArt",o.art||"grundriss",[["grundriss","Grundriss"],["raum","Raumansicht"]])}`}</div>
+    ${el?"":`<div class="lbl" style="margin:12px 4px 6px">Art</div>${seg("pnArt",o.art||"grundriss",[["grundriss","Grundriss"],["raum","Raumansicht"],["lage","Lageplan"]])}`}</div>
     <p class="meta" style="margin:12px 4px 0">PDF oder Foto: landet im Kundenordner unter „Pläne und Schaltpläne“. Oder ein leeres Blatt mit Raster zum Selberzeichnen:</p>
-    <div class="lbl" style="margin:10px 4px 6px">Leeres Blatt</div>${seg("pnFmt",o.fmt,Object.entries(PN_FMT).filter(([k])=>k!=="a2q"||o.kat==="infra").map(([k,v])=>[k,v[0]]))}
-    <div style="margin-top:8px">${seg("pnMst",o.mst,(o.kat==="infra"?["100","200","250","500"]:["20","50","100","200"]).map(v=>[v,"1:"+v]))}</div>`,
+    <div class="lbl" style="margin:10px 4px 6px">Leeres Blatt</div>${seg("pnFmt",o.fmt,Object.entries(PN_FMT).map(([k,v])=>[k,v[0]]))}
+    <div style="margin-top:8px">${seg("pnMst",o.mst,["20","50","100","200","500"].map(v=>[v,"1:"+v]))}</div>`,
     `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button>${typeof istEntwickler==="function"&&istEntwickler()&&o.kat!=="infra"&&!el?`<button class="btn-text" data-act="pnNeuTest">Testplan</button>`:""}<button class="btn-text" data-act="pnNeuLeer">Leeres Blatt</button><button class="btn-text" data-act="pnNeuDatei">Datei wählen</button>`,{breit:true}); }
 function pnNeuLeer(F){ const o=PN_NEU||{}, el=o.eltern&&pnVon(o.eltern.planId), ortId=el?el.ortId:(F.ecOrt||(F.ecKunde?"k:"+F.ecKunde:""));
   if(!ortId){ toast("Bitte einen Kunden wählen"); return; }
@@ -429,7 +429,7 @@ async function pnNeuAnlegen(f,F){ const o=PN_NEU||{}, el=o.eltern&&pnVon(o.elter
 
 /* ---- Betrachter ---- */
 function pnOeffnen(id,zur){ const p=pnVon(id); if(!p) return; if(PN.id!==id){ PN.id=id; PN.cv=null; PN.s=0; PN.z=0; PN.werk="hand"; PN.pts=null; PN.sel=null; PN.fehler=""; PN.mass=null; PN.raumSel=null; }
-  nav={v:"plan",id,zur:zur||{v:"pw",k:pnKat(p)}}; closeOverlays(); render(); scrollTo(0,0); }
+  nav={v:"plan",id,zur:zur||{v:"pw",k:typeof pwKatVon==="function"?pwKatVon(pnKat(p)):pnKat(p)}}; closeOverlays(); render(); scrollTo(0,0); }
 function planView(p){ const ans=pnAnsicht(p), off=pnOffen(p.id), darf=pnDarf(p);
   const werk=PN_WERK.filter(([k])=>k!=="raum"||darf);
   const symLeiste=PN.werk==="sym"?`<div class="pn-pal">${pnSymFuer(p).map(([k,t,g])=>`<button type="button" class="pn-sy${PN.sym===k?" an":""}" data-act="pnSymW" data-v="${k}" title="${esc(t)}" aria-label="${esc(t)}">${pnSymSvg(k,PN_GW[g][1],26)}<span>${esc(t)}</span></button>`).join("")}</div>
@@ -618,7 +618,10 @@ document.addEventListener("click",async e=>{ const b=e.target.closest&&e.target.
     case "pnNeu": pnNeuDlg(); return;
     case "pnFmt": case "pnMst": PN_NEU=Object.assign(PN_NEU||{},{[a==="pnFmt"?"fmt":"mst"]:b.dataset.v}); b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); if(typeof segInd==="function") segInd(); return;
     case "pnNeuLeer": { const F=formVals(); if(!(PN_NEU&&PN_NEU.eltern)&&!F.ecKunde){ toast("Bitte einen Kunden wählen"); return; } pnNeuLeer(F); return; }
-    case "pnArt": PN_NEU=Object.assign(PN_NEU||{},{art:b.dataset.v}); b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); if(typeof segInd==="function") segInd(); return;
+    case "pnArt": { const lage=b.dataset.v==="lage", alt=PN_NEU&&PN_NEU.mst; PN_NEU=Object.assign(PN_NEU||{},{art:b.dataset.v,kat:lage?"infra":"geb"});
+      if(lage&&(!alt||alt==="50")) PN_NEU.mst="200"; if(!lage&&alt==="200") PN_NEU.mst="50";
+      if(PN_NEU.mst!==alt) document.querySelectorAll('#dlg [data-act="pnMst"]').forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.v===PN_NEU.mst))); }
+      b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); if(typeof segInd==="function") segInd(); return;
     case "pnNeuTest": { const F=formVals(); if(!F.ecKunde){ toast("Bitte einen Kunden wählen"); return; } PN_TEST_F=F; pnTestDlg(); return; }
     case "pnTestZurueck": pnNeuDlg(Object.assign({},PN_NEU||{},{kundeId:(PN_TEST_F||{}).ecKunde||""})); return;
     case "pnTestNeu": pnTestNeu(+b.dataset.v); return;
