@@ -105,6 +105,6 @@ document.addEventListener("click",async e=>{ const b=e.target.closest&&e.target.
   else if(a==="dateiSpeichern"){ const d=DB.dateien.get(id), bl=await dateiGet(id); if(!d||!bl) return;
     if(!istBild(d)){ const u=await dateiUrl(d.id); const w=window.open(u,"_blank"); if(w) return; } saveFile(bl,d.name); }
   else if(a==="dateiDelAsk"){ closeOverlays(); dialog("Datei löschen?",`<p>Die Datei wird für alle entfernt.</p>`,`<button class="btn-text danger" data-act="dateiDelOk" data-id="${esc(id)}">Löschen</button><span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button>`); }
-  else if(a==="dateiDelOk"){ const d=DB.dateien.get(id); closeOverlays(); if(!d||!(canEdit(d)||ME.admin)) return; d.deleted=true; saveRec("dateien",d); dateiDel(d.id); urlCache.delete(d.id); render(); toast("Datei gelöscht"); }
+  else if(a==="dateiDelOk"){ const d=DB.dateien.get(id); closeOverlays(); if(!d||!(darfLoeschen(d)||ME.admin)) return; d.deleted=true; saveRec("dateien",d); dateiDel(d.id); urlCache.delete(d.id); render(); toast("Datei gelöscht"); }
 },true);
 document.addEventListener("change",e=>{ if(e.target&&e.target.id==="ablageFile") dateiAufnehmen(e.target); });

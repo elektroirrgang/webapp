@@ -134,7 +134,7 @@ function legView(L){ if(typeof gkMigrieren==="function"&&!L.fertig) gkMigrieren(
     </div></section>
     ${L._geb&&typeof qrKarte==="function"?qrKarte(L):""}
     ${legEtiKarte(L)}
-    ${canEdit(L)?`<section class="card leg-weg-k"><h3>${L._geb?"Verteiler löschen":"Legende löschen"}</h3><p class="meta">Löscht ${L._geb?"den Verteiler mit allen RCDs und Stromkreisen":"die Legende mit allen Zeilen"}. Schon erstellte PDFs bleiben in der Bibliothek.</p><button type="button" class="leg-weg-b" data-act="legDelAsk">${icon("del")}<span>${L._geb?"Verteiler löschen":"Legende löschen"}</span></button></section>`:""}
+    ${darfLoeschen(L)?`<section class="card leg-weg-k"><h3>${L._geb?"Verteiler löschen":"Legende löschen"}</h3><p class="meta">Löscht ${L._geb?"den Verteiler mit allen RCDs und Stromkreisen":"die Legende mit allen Zeilen"}. Schon erstellte PDFs bleiben in der Bibliothek.</p><button type="button" class="leg-weg-b" data-act="legDelAsk">${icon("del")}<span>${L._geb?"Verteiler löschen":"Legende löschen"}</span></button></section>`:""}
   </div>`; }
 /* Abschluss-Karte (27.11.2026): oben klar, was noch fehlt und was „Abschließen“ tut – statt zweier Knöpfe ohne Erklärung */
 function legPdfLetzte(L){ const id=L._v||L.id; return DB.protokolle?[...DB.protokolle.values()].filter(r=>!r.deleted&&r.app==="legende"&&r.vtId===id&&!r.archiv).sort((a,b)=>(b.created||0)-(a.created||0))[0]:null; }

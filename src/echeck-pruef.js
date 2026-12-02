@@ -324,9 +324,9 @@ function ecAuftragView(pr){ const o=ecOrt(pr.ortId), an=ecAn(pr), nz=ecNz(pr), N
     umf=`<section class="card"><h3>Prüfumfang</h3>${L.length?`<div class="lbl">Welche ${nz?"Netzwerkschränke":"Verteiler"} werden heute geprüft?</div><div class="chips ec-wahl">${L.map(([id,n,ein])=>`<button type="button" class="chip" data-act="${act}" data-id="${esc(id)}" aria-pressed="${ein}" ${zu?"disabled":""}>${esc(n)}</button>`).join("")}</div>`
       :`<p class="meta">${nz?"Netzwerkschränke":"Verteiler"} legst du im nächsten Schritt „Gebäude“ an – dann wählst du hier, welche heute geprüft werden.</p>`}
       <div class="ec-fg" style="margin-top:12px"><div class="tf fl"><textarea id="f_ec_umfangText" data-ec="umfangText" placeholder="${esc(nz?ecNetUmfangAuto(pr,g):ecUmfangAuto(pr,g))}" ${zu?"disabled":""}>${esc(pr.umfangText||"")}</textarea><label for="f_ec_umfangText">Text im Protokoll (leer = automatisch)</label></div></div></section>`; }
-  const wer=(x,t)=>x&&x.name?` ${t} ${esc(x.name)}`:"", wann=t=>new Date(t).toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"});
+  const wer=(x,t)=>x&&x.name?` ${t} ${esc(x.name)}`:"", wann=t=>new Date(t).toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"}), bt=bearbeiterText(pr);
   return `${ecKennzahlen(pr)}<div class="ec-spalte">${auftrag}${mg}${pruef}${umf}</div>${ecWeiter(an||nz?"gebaeude":"geraete",an||nz?"Weiter zum Gebäude":"Weiter zu den Geräten")}
-    <p class="by-line">Angelegt${wer(pr.createdBy,"von")} am ${wann(pr.created||Date.now())}${pr.updated&&pr.updatedBy&&pr.updatedBy.name?` · zuletzt geändert von ${esc(pr.updatedBy.name)} am ${wann(pr.updated)}`:""}</p>`; }
+    <p class="by-line">Angelegt${wer(pr.createdBy,"von")} am ${wann(pr.created||Date.now())}${pr.updated&&pr.updatedBy&&pr.updatedBy.name?` · zuletzt geändert von ${esc(pr.updatedBy.name)} am ${wann(pr.updated)}`:""}${bt?`<br>Bearbeitet von ${esc(bt)}`:""}</p>`; }
 /* Auswahl-Fenster */
 const ecWahlZ=(act,w,v,titel,sub,an,extra)=>`<button type="button" class="ec-wz${an?" an":""}" data-act="${act}" data-w="${w}" data-v="${esc(v)}">${extra||""}<span class="ec-zl-l"><b>${esc(titel)}</b>${sub?`<small>${sub}</small>`:""}</span></button>`;
 function ecPickDlg(w){ const pr=ecPr(); if(!pr) return; const knopf=`<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button>`;
@@ -459,7 +459,7 @@ function ecAbschlussView(pr){ const an=ecAn(pr), nz=ecNz(pr), F=ecFehlt(pr), zu=
     ${nz?"":`<div class="sec-lbl">Nächste Prüfung</div>`}${nz?"":seg("ecFrist",String(pr.fristM||fr[1]),fr.map(m=>[String(m),m%12?`${m} Monate`:`${m/12} Jahr${m>12?"e":""}`]))}${nz?"":`<p class="meta">Empfohlen bis ${esc(ecDatum(ecPlus(pr.datum,pr.fristM||fr[1])))} – die Frist legt der Betreiber fest.</p>`}
     <div class="ec-erg ${erg}"><span>${erg==="ok"?"Keine Mängel festgestellt.":erg==="bad"?"Mängel festgestellt – Beseitigung erforderlich.":"Prüfung noch nicht vollständig."}</span>${ecPill(erg)}</div>
     <div class="ec-knoepfe"><button class="btn-filled" data-act="ecPdf">${icon("pdf")}PDF erstellen</button>${zu?`<button class="btn-tonal" data-act="ecAuf">Wieder öffnen</button>`:`<button class="btn-tonal" data-act="ecFertig">${icon("done")}Prüfung abschließen</button>`}
-      ${canEdit(pr)&&!zu?`<span style="flex:1"></span><button class="btn-text danger" data-act="ecDelAsk">Prüfung löschen</button>`:""}</div>`; }
+      ${darfLoeschen(pr)&&!zu?`<span style="flex:1"></span><button class="btn-text danger" data-act="ecDelAsk">Prüfung löschen</button>`:""}</div>`; }
 
 /* ---- Dialoge ---- */
 let ecDlg=null, ecLetzterSk="";
@@ -1793,7 +1793,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     kontextMenu(ecCtxX,ecCtxY,[{t:an?"Nicht mehr anpinnen":"Anpinnen",ic:an?"pinOff":"pin",fn:()=>ecPinUm(id)},"-",{t:"Löschen",ic:"del",gefahr:true,fn:()=>{ const x=document.createElement("button"); x.hidden=true; x.dataset.act="ecPrLoeschen"; x.dataset.id=id; document.body.appendChild(x); x.click(); x.remove(); }}]); return; }
   case "ecSeg": query=""; fSet("ec_anlage","typ",b.dataset.v); render(); return;
   case "ecListeAlle": ecListeAlle[b.dataset.n]=!ecListeAlle[b.dataset.n]; fNeu(b.dataset.n); return;
-  case "ecPrLoeschen": { const p=DB.echecks.get(b.dataset.id); if(!p) return; if(SYNC_ON&&!canEdit(p)&&!p.demo){ toast("Diese Prüfung darf nur der Ersteller oder ein Admin löschen"); return; } ecPrWeg=p.id;
+  case "ecPrLoeschen": { const p=DB.echecks.get(b.dataset.id); if(!p) return; if(SYNC_ON&&!darfLoeschen(p)&&!p.demo){ toast("Diese Prüfung darf nur der Ersteller oder ein Admin löschen"); return; } ecPrWeg=p.id;
     confirmDlg("Prüfung löschen?",`${ecOrt(p.ortId).titel} · ${ecDatum(p.datum)} – die Prüfung wird in allen Apps entfernt. Gebäude, Räume, Schränke und Dosen bleiben erhalten.`,"Löschen","ecPrWeg"); return; }
   case "ecPrWeg": { const p=DB.echecks.get(ecPrWeg); closeOverlays(); if(!p) return; p.deleted=true; saveRec("echecks",p); render(); toast("Prüfung gelöscht"); return; }
   case "ecTab": { if(!pr) return; const T=ecSchritte(pr).find(x=>x[0]===b.dataset.v);
@@ -1912,7 +1912,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   case "ecAuf": pr.status="laeuft"; delete pr.fertigAm; saveRec("echecks",pr); render(); return;
   case "ecPdf": ecPdfAblegen(pr); return;
   case "ecDelAsk": confirmDlg("Prüfung löschen?","Die Prüfung wird in allen Apps entfernt. Gebäude, Räume, Stromkreise und Geräte bleiben erhalten.","Löschen","ecDel"); return;
-  case "ecDel": { closeOverlays(); if(!canEdit(pr)) return; pr.deleted=true; saveRec("echecks",pr); go({v:ecListeV(pr.art)}); toast("Prüfung gelöscht"); return; }
+  case "ecDel": { closeOverlays(); if(!darfLoeschen(pr)) return; pr.deleted=true; saveRec("echecks",pr); go({v:ecListeV(pr.art)}); toast("Prüfung gelöscht"); return; }
   /* Geräte */
   case "ecBmNeu": if(!nichtZu()) return; ecBmDlg(null); return;
   case "ecBmEditAusPr": { ecGerLesen(); const bm=DB.betriebsmittel.get(b.dataset.id); closeOverlays(); if(bm) ecBmDlg(bm); return; }
