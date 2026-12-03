@@ -2142,6 +2142,15 @@ function pfadTeile(){
   return [];
 }
 let NAV_IND_ALT=null;
+/* Max 03.12.2026: Dock nicht bei jedem Seitenwechsel neu bauen – sonst verschwindet die Pille mitten im Gleiten.
+   Gleiche Ziele → nur aria-current/aria-disabled umsetzen; die Pille (.nav-ind) bleibt dasselbe Element und gleitet weiter. */
+function navHtml(nb,h){ const t=document.createElement("div"); t.innerHTML=h; const nz=[...t.querySelectorAll(".nav-item")], az=[...nb.querySelectorAll(".nav-item")];
+  const roh=b=>b.outerHTML.replace(/ aria-current="page"| aria-disabled="true"| nav-ziel/g,"");
+  const kn=t.querySelector(".nav-head"), ka=nb.querySelector(".nav-head");
+  if(az.length&&az.length===nz.length&&az.every((b,i)=>roh(b)===roh(nz[i]))&&(!kn||!ka||kn.outerHTML===ka.outerHTML)){
+    az.forEach((b,i)=>["aria-current","aria-disabled"].forEach(a=>{ const v=nz[i].getAttribute(a); if(v==null) b.removeAttribute(a); else if(b.getAttribute(a)!==v) b.setAttribute(a,v); })); return; }
+  const ind=nb.querySelector(".nav-ind"); nb.innerHTML=h; if(ind) nb.prepend(ind); }
+const NAVB={set innerHTML(h){ navHtml($("#navbar"),h); }};
 const navSatz=nb=>[...nb.querySelectorAll(".nav-item")].map(x=>x.textContent).join("|");
 /* Pille im Dock ziehen: iPad (oben) und iPhone (schwebendes Dock) */
 const NAV_IOS=/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1), navGleit=()=>!DESK.matches&&(WIDE.matches||NAV_IOS);
@@ -2178,6 +2187,18 @@ function navIndSetzen(){
     if(e.type==="pointercancel"||d.ziel.getAttribute("aria-current")==="page") navIndSetzen(); else d.ziel.click(); };
   nb.addEventListener("pointerup",ende); nb.addEventListener("pointercancel",ende);
   document.addEventListener("click",e=>{ if(e.isTrusted&&Date.now()<unterdr&&nb.contains(e.target)){ unterdr=0; e.stopPropagation(); e.preventDefault(); } },true);
+  /* Tippen: Pille gleitet sofort los, der neue Bereich wird erst zwei Bilder später gebaut – so ruckelt das Gleiten nicht (iPhone/iPad) */
+  nb.addEventListener("click",e=>{ if(!e.isTrusted||!navGleit()||nb.classList.contains("klein")) return; const it=e.target.closest(".nav-item");
+    if(!it||it.getAttribute("aria-current")==="page"||it.getAttribute("aria-disabled")==="true") return;
+    e.stopPropagation(); e.preventDefault(); const ind=nb.querySelector(".nav-ind");
+    nb.querySelectorAll('.nav-item[aria-current="page"]').forEach(x=>x.removeAttribute("aria-current")); it.setAttribute("aria-current","page");
+    if(ind){ ind.style.opacity=1; ind.style.translate=`${it.offsetLeft}px 0`; ind.style.width=it.offsetWidth+"px"; NAV_IND_ALT=[it.offsetLeft,it.offsetWidth,navSatz(nb)]; }
+    navHaptik(); requestAnimationFrame(()=>requestAnimationFrame(()=>it.click())); },true);
+  /* iPhone: beim Runterscrollen schrumpft das Dock zur kleinen Kapsel mit dem aktiven Bereich (wie App Store, iOS 26), beim Hochscrollen oder Antippen wird es wieder groß */
+  if(NAV_IOS){ const mq=matchMedia("(max-width:743px)"); let y0=scrollY, acc=0; const klein=k=>{ if(nb.classList.contains("klein")!==k) nb.classList.toggle("klein",k); };
+    addEventListener("scroll",()=>{ if(!mq.matches||nb.hidden||z){ return; } const y=scrollY, d=y-y0; y0=y; if(y<40){ acc=0; klein(false); return; }
+      acc=(d>0)===(acc>0)?acc+d:d; if(acc>28) klein(true); else if(acc<-28) klein(false); },{passive:true});
+    nb.addEventListener("click",e=>{ if(nb.classList.contains("klein")){ e.stopPropagation(); e.preventDefault(); klein(false); } },true); }
   addEventListener("resize",()=>navIndSetzen()); if(window.ResizeObserver) new ResizeObserver(()=>navIndSetzen()).observe(nb); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>navIndSetzen());
 })();
 
@@ -2346,7 +2367,7 @@ function render(){ profilAnwenden(); if(nav.v==="start") nav={v:"anlagen"};
   if(rkS&&!WIDE.matches){ $("#tabs").innerHTML=ecRkTabsHtml(); $("#tabs").hidden=false; }
   const active=katV?"netzwerk":nav.v==="produkte"||nav.v==="produkt"?"produkte":nav.v==="plan"||nav.v==="pw"||nav.v==="vplan"||nav.v==="knx"||nav.v==="kx"||nav.v==="kxk"?"plaene":top?nav.v:(MEHR_SUB[nav.v]||nav.v==="mehr")?"mehr":VIEW_KIND[nav.v]||nav.v==="ohnekunde"||nav.v==="legende"||nav.v==="vt"||nav.v==="geb"?"kunden":nav.v==="kx"?"knx":nav.v==="ec"?ecListeV((DB.echecks.get(nav.id)||{}).art):"anlagen";
   const lh=$(".logo.l-hell").src, ld=$(".logo.l-dunkel").src;
-  $("#navbar").innerHTML=`<div class="nav-head"><button class="icon-btn nav-tog" data-act="railToggle" aria-label="${railOpen?"Seitenleiste einklappen":"Seitenleiste ausklappen"}" aria-expanded="${railOpen}">${icon(railOpen?"menuOpen":"menu")}</button><img class="nav-logo l-hell" src="${lh}" alt="Elektro Irrgang"><img class="nav-logo l-dunkel" src="${ld}" alt=""></div>`
+  NAVB.innerHTML=`<div class="nav-head"><button class="icon-btn nav-tog" data-act="railToggle" aria-label="${railOpen?"Seitenleiste einklappen":"Seitenleiste ausklappen"}" aria-expanded="${railOpen}">${icon(railOpen?"menuOpen":"menu")}</button><img class="nav-logo l-hell" src="${lh}" alt="Elektro Irrgang"><img class="nav-logo l-dunkel" src="${ld}" alt=""></div>`
     +(()=>{ if(nav.v==="kx"&&typeof KX_TABS!=="undefined"){ const pc=kxPC(), a=kxTab()==="prod"&&!pc?"ueb":kxTab(); return KX_TABS.filter(t=>!t[3]||pc).map(([k,t,i,,kurz])=>`<button class="nav-item" data-act="kxTab" data-v="${k}" ${k===a?'aria-current="page"':""} ${kurz?`aria-label="${t}"`:""}><span class="ind">${icon(i)}</span><span>${kurz&&!WIDE.matches?kurz:t}</span></button>`).join(""); }
       const LV=(nav.v==="vt"||nav.v==="legende")&&typeof legAkt==="function"&&legAkt(); if(LV){ const a=legTab(LV); /* im Verteiler: Reiter unten wie die Schritte einer Prüfung */
         return legTabs(LV).map(([k,t,i,kurz])=>`<button class="nav-item" data-act="legTab" data-v="${k}" ${k===a?'aria-current="page"':""} ${kurz?`aria-label="${t}"`:""}><span class="ind">${icon(i)}</span><span>${kurz&&!WIDE.matches?kurz:t}</span></button>`).join(""); }

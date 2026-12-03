@@ -2179,6 +2179,16 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     html body nav.navbar .nav-ind{display:block;position:absolute;left:0;top:5px;height:54px;width:0;border-radius:27px;background:var(--sec-c);pointer-events:none;z-index:0;opacity:0;
       transition:translate .34s cubic-bezier(.32,.72,0,1),width .34s cubic-bezier(.32,.72,0,1),scale .2s ease-out,opacity .15s}
     html body nav.navbar.zieht .nav-ind{transition:width .2s ease-out,scale .22s cubic-bezier(.3,1.4,.5,1),box-shadow .2s;scale:1.18;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+    /* Pille auf eigener Ebene: gleitet auch dann flüssig, wenn gleichzeitig der neue Bereich aufgebaut wird */
+    html body nav.navbar .nav-ind{will-change:translate,width}
+    /* klein beim Scrollen (Max 03.12.2026, wie App Store iOS 26): nur noch der aktive Bereich als runde Kapsel links unten */
+    html body nav.navbar{transition:right .42s cubic-bezier(.32,.72,0,1)}
+    html body nav.navbar.klein{right:calc(100% - max(16px,calc(env(safe-area-inset-left,0px) + 16px)) - 64px)!important}
+    html body nav.navbar .nav-item{transition:color .2s,flex-grow .42s cubic-bezier(.32,.72,0,1),opacity .2s}
+    html body nav.navbar.klein .nav-item:not([aria-current="page"]){flex-grow:0!important;opacity:0;pointer-events:none;padding:0!important;overflow:hidden}
+    html body nav.navbar.klein .nav-item[aria-current="page"]{background:var(--sec-c)!important;color:var(--on-sec-c)}
+    html body nav.navbar.klein .nav-item[aria-current="page"]>span:last-child{display:none}
+    html body nav.navbar.klein .nav-ind{opacity:0!important}
     html body nav.navbar.zieht .nav-item[aria-current="page"]{color:var(--on-sv)}
     html body nav.navbar.zieht .nav-item.nav-ziel{color:var(--on-sec-c)}
     /* Prüfungs-Knopf: kompakter, als Kapsel wie das Dock, 10 pt darüber (body.has-nav .fab der App ist stärker – deshalb hier gleich stark plus html) */
