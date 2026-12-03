@@ -10,6 +10,8 @@ IC.hbSprechen=IC.hbSprechen||"M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.
 IC.hbWerkzeug=IC.hbWerkzeug||"M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z";
 IC.hbBesen=IC.hbBesen||"M16 11h-1V3c0-1.1-.9-2-2-2h-2c-1.1 0-2 .9-2 2v8H8c-2.76 0-5 2.24-5 5v7h18v-7c0-2.76-2.24-5-5-5zm3 10h-2v-3c0-.55-.45-1-1-1s-1 .45-1 1v3h-2v-3c0-.55-.45-1-1-1s-1 .45-1 1v3H9v-3c0-.55-.45-1-1-1s-1 .45-1 1v3H5v-5c0-1.65 1.35-3 3-3h8c1.65 0 3 1.35 3 3v5z";
 IC.hbBericht=IC.hbBericht||"M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z";
+IC.bfTuevIc=IC.bfTuevIc||"M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z";
+IC.bfPlus=IC.bfPlus||"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z";
 IC.hbPerson=IC.hbPerson||"M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z";
 IC.hbChat=IC.hbChat||"M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z";
 IC.hbSms=IC.hbSms||"M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM9 11H7V9h2v2zm4 0h-2V9h2v2zm4 0h-2V9h2v2z";
@@ -60,20 +62,42 @@ function hbDatendose(){ return `<div class="hbx hb-rj"><div class="hb-rj-pins">$
   <p class="hbx-unter">Farbfolge nach T568B</p></div>`; }
 
 /* ---------- Firmenfahrzeuge ---------- */
-function hbKennzeichen(kz,hu){ const s=String(kz||"").trim(), hf=hu&&typeof bfHuFarbe==="function"?bfHuFarbe(hu):"", m=s.match(/^([A-ZÄÖÜ]{1,3})[-\s]+(.+)$/);
-  const sterne=Array.from({length:12},(_,i)=>{ const w=i*Math.PI/6; return `<circle cx="${(10+7*Math.cos(w)).toFixed(1)}" cy="${(10+7*Math.sin(w)).toFixed(1)}" r="1.1" fill="#FFD400"/>`; }).join("");
-  return `<span class="hb-kz" aria-label="Kennzeichen ${esc(s)}"><span class="eu"><svg viewBox="0 0 20 20" aria-hidden="true">${sterne}</svg><b>D</b></span><span class="txt">${m?`${esc(m[1])}<span class="plak" aria-hidden="true"><i></i><i class="hu"${hf?` style="background:${hf}" title="TÜV bis ${esc(bfMonTxt(hu))}"`:""}></i></span>${esc(m[2])}`:esc(s)}</span></span>`; }
+/* Kennzeichen (Max 03.12.2026: „schöner generiert“) – weißes Schild mit Rand, EU-Feld, HU-Plakette in Jahresfarbe mit Jahr und
+   Monatsbalken oben, darunter das Siegel der Zulassungsstelle. Ohne bekannten TÜV bleibt die Plakette grau. */
+function hbKennzeichen(kz,hu){ const s=String(kz||"").trim(), m=s.match(/^([A-ZÄÖÜ]{1,3})[-\s]+(.+)$/), hf=hu&&typeof bfHuFarbe==="function"?bfHuFarbe(hu):"";
+  const sterne=Array.from({length:12},(_,i)=>{ const w=i*Math.PI/6; return `<circle cx="${(10+6.6*Math.cos(w)).toFixed(1)}" cy="${(10+6.6*Math.sin(w)).toFixed(1)}" r="1.15" fill="#FFD400"/>`; }).join("");
+  const jj=hu?String(hu).slice(2,4):"", dunkel=hf&&/^#(2F|8A|3A)/i.test(hf);
+  const huP=`<svg class="hu" viewBox="0 0 12 12" aria-hidden="true"${hu?` role="img"`:""}><circle cx="6" cy="6" r="5.4" fill="${hf||"#D6D9DE"}" stroke="rgba(0,0,0,.28)" stroke-width=".5"/>${hu?`<path d="M6 6 5.1 .7a5.3 5.3 0 0 1 1.8 0Z" fill="#111"/><text x="6" y="7.9" text-anchor="middle" font-size="5" font-weight="700" fill="${dunkel?"#fff":"#111"}" font-family="Arial,sans-serif">${jj}</text>`:""}</svg>`;
+  const sieg=`<svg class="sg" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5.4" fill="#E9EBEE" stroke="#9AA0A8" stroke-width=".6"/><circle cx="6" cy="6" r="3.6" fill="none" stroke="#B9BEC5" stroke-width=".5"/><path d="M4.4 4.2h3.2v2.4c0 .9-.7 1.6-1.6 2-.9-.4-1.6-1.1-1.6-2z" fill="#C5372E" opacity=".75"/></svg>`;
+  return `<span class="hb-kz" aria-label="Kennzeichen ${esc(s)}${hu?`, TÜV bis ${esc(bfMonTxt(hu))}`:""}"${hu?` title="TÜV bis ${esc(bfMonTxt(hu))}"`:""}><span class="hb-kz-in"><span class="eu"><svg viewBox="0 0 20 20" aria-hidden="true">${sterne}</svg><b>D</b></span><span class="txt">${m?`<span>${esc(m[1])}</span><span class="plak" aria-hidden="true">${huP}${sieg}</span><span>${esc(m[2])}</span>`:esc(s)}</span></span></span>`; }
+/* Fahrzeugsymbol nach Typ (Max 03.12.2026): großer Transporter (Sprinter, Master …), Bus (ID. Buzz, Bulli …), Pkw, Lkw – Elektro mit Blitz */
+function hbFzArt(t){ t=String(t||"").toLowerCase();
+  if(/buzz|bulli|multivan|caravelle|\bt[5-7]\b|vito|v-klasse|trafic|vivaro|caddy|kangoo|berlingo|proace|transporter|townstar|citan/.test(t)) return "bus";
+  if(/sprinter|master|crafter|transit|ducato|boxer|jumper|daily|movano|deliver|e-?nv|ram promaster/.test(t)) return "transporter";
+  if(/pritsche|kipper|lkw|atego|canter|actros|\btgl\b|\btgm\b/.test(t)) return "lkw";
+  if(/golf|polo|passat|astra|focus|octavia|corsa|pkw|limousine|kombi|tesla|model [3sy]|\bid\.?\s?[3457]\b|enyaq|zoe|clio|fiesta/.test(t)) return "pkw";
+  return "transporter"; }
+const hbFzElektro=(t,kz)=>/e-?tech|elektro|electric|\bid\.|id\s?buzz|e-?sprinter|e-?crafter|e-?transit|e-?vito|e-?master|\bev\b|\bbev\b|zoe|tesla|enyaq/i.test(String(t||""))||/\d\s*E$/i.test(String(kz||"").trim());
+const HB_FZ_SVG={
+  transporter:`<path fill-rule="evenodd" d="M2.6 5h13.1c.48 0 .93.23 1.21.62l3.5 4.84 1.05.42c.5.2.84.68.84 1.22V15.8c0 .66-.54 1.2-1.2 1.2H2.6A1.6 1.6 0 0 1 1 15.4V6.6C1 5.72 1.72 5 2.6 5zM14.9 6.8h.6l2.55 3.6H14.9zM9.6 6.8h3.8v3.6H9.6z"/>`,
+  bus:`<path fill-rule="evenodd" d="M4.6 4h11.5c.9 0 1.74.44 2.25 1.18l2.6 3.76c.36.52.55 1.14.55 1.78v4.88c0 .77-.63 1.4-1.4 1.4H2.4c-.77 0-1.4-.63-1.4-1.4V7.6A3.6 3.6 0 0 1 4.6 4zM3.2 6.7c0-.39.31-.7.7-.7h3v3.6H3.2zM8.2 6h3.6v3.6H8.2zM13.1 6h2.6c.33 0 .64.16.83.43l2.2 3.17H13.1z"/><path d="M1 12.1h21.4v1.1H1z" opacity=".35"/>`,
+  pkw:`<path fill-rule="evenodd" d="M6.9 6h8.2c.6 0 1.15.32 1.45.84L18.9 11h1.6c.83 0 1.5.67 1.5 1.5v3.3c0 .66-.54 1.2-1.2 1.2H3.2C2.54 17 2 16.46 2 15.8v-3.2c0-.7.48-1.3 1.16-1.46L5.3 10.6l.1-.3 1.55-3.6c.2-.43.5-.7.95-.7zM8 7.6h3.2v3H6.8zM12.8 7.6h2.2c.22 0 .42.12.53.31l1.55 2.69H12.8z"/>`,
+  lkw:`<path fill-rule="evenodd" d="M1 5.4C1 4.63 1.63 4 2.4 4H14v13H2.4C1.63 17 1 16.37 1 15.6zM15 8h3.6c.46 0 .9.22 1.18.59l2.02 2.7c.13.17.2.39.2.61V15.8c0 .66-.54 1.2-1.2 1.2H15zM16.6 9.6v2.6h3.7l-1.8-2.6z"/>`};
+function hbFzSymbol(name,her,kz){ const t=`${name} ${her}`, a=hbFzArt(t), e=hbFzElektro(t,kz), R=a==="pkw"?[6.6,17.4]:[5.6,17.4];
+  const rad=R.map(x=>`<circle cx="${x}" cy="17.4" r="2.3" class="rd"/><circle cx="${x}" cy="17.4" r=".85" class="nb"/>`).join("");
+  return `<span class="hb-fz-i" title="${esc({transporter:"Transporter",bus:"Bus",pkw:"Pkw",lkw:"Lkw"}[a])}${e?" · Elektro":""}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${HB_FZ_SVG[a]}${rad}</svg>${e?`<span class="hb-fz-e" aria-label="Elektro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 2 5 13.4h5.6L9.4 22l8.6-12h-5.7z"/></svg></span>`:""}</span>`; }
 function hbFahrzeuge(T,o){ if(o.druck) return hbTabelle(T); const K=T[0].map(k=>k.toLowerCase()), R=T.slice(1);
   const sp=re=>K.findIndex(k=>re.test(k)), iN=Math.max(0,sp(/fahrzeug|modell|typ/)), iK=sp(/kennzeichen/), iH=sp(/hersteller|marke/), iF=sp(/fahrer|zust/), iT=sp(/^(tüv|hu|hauptunters)/);
   const BF=typeof bfTuevKz==="function", darf=BF&&typeof bfDarf==="function"&&bfDarf(), hm=BF?bfHeuteMon():"";
   /* TÜV (Max 03.12.2026): aus den Betriebsfristen, sonst aus einer Spalte „TÜV“ der Tabelle; Chef und Büro tragen ihn direkt an der Karte ein */
   const tuev=(kz,name)=>{ if(!BF) return ""; const r=bfTuevKz(kz), bis=r?r.bis:"", b0=!bis&&iT>=0?bfYm(String((R.find(x=>x[iK]===kz)||[])[iT]||"")):"", b=bis||b0;
     if(!b&&!darf) return ""; const kl=!b?"":b<hm?"bad":b<=bfPlusMon(hm,2)?"wip":"ok", txt=!b?"TÜV eintragen":`TÜV bis ${bfMonTxt(b)}${kl==="bad"?" · abgelaufen":kl==="wip"&&b===hm?" · diesen Monat":""}`;
-    return darf||r?`<button type="button" class="hb-fz-t ${kl}" data-act="bfTuevKz" data-v="${esc(kz)}" data-t="${esc(name)}">${icon("bfAuto")}${esc(txt)}</button>`:`<span class="hb-fz-t ${kl}">${icon("bfAuto")}${esc(txt)}</span>`; };
+    const inn=`<span class="hb-fz-st ${kl||"leer"}">${icon(b?"bfTuevIc":"bfPlus")}</span>${esc(txt)}`;
+    return darf||r?`<button type="button" class="hb-fz-c" data-act="bfTuevKz" data-v="${esc(kz)}" data-t="${esc(name)}">${inn}</button>`:`<span class="hb-fz-c">${inn}</span>`; };
   if(iK<0||!R.length) return hbTabelle(T);
   return `<div class="hbx hb-fz">${R.map(r=>{ const f=iF>=0?String(r[iF]||"").trim():"", frei=!f||/^[–-]$/.test(f);
-    return `<div class="hb-fz-k"><div class="hb-fz-o"><span class="hb-fz-i">${icon("hbAuto")}</span><div><b>${hbInl(r[iN]||"")}</b>${iH>=0&&r[iH]?`<span>${hbInl(r[iH])}</span>`:""}</div></div>${hbKennzeichen(r[iK],BF&&bfTuevKz(r[iK])?bfTuevKz(r[iK]).bis:"")}
-      <div class="hb-fz-u">${iF>=0?`<div class="hb-fz-f${frei?" frei":""}">${icon("hbPerson")}${frei?"kein fester Fahrer":hbInl(f)}</div>`:""}${tuev(r[iK],String(r[iN]||"").replace(/[*_`]/g,""))}</div></div>`; }).join("")}</div>`; }
+    return `<div class="hb-fz-k"><div class="hb-fz-o">${hbFzSymbol(String(r[iN]||""),iH>=0?String(r[iH]||""):"",r[iK])}<div><b>${hbInl(r[iN]||"")}</b>${iH>=0&&r[iH]?`<span>${hbInl(r[iH])}</span>`:""}</div></div>${hbKennzeichen(r[iK],BF&&bfTuevKz(r[iK])?bfTuevKz(r[iK]).bis:"")}
+      <div class="hb-fz-u">${iF>=0?`<span class="hb-fz-c${frei?" frei":""}"><span class="hb-fz-st">${icon("hbPerson")}</span>${frei?"kein fester Fahrer":hbInl(f)}</span>`:""}${tuev(r[iK],String(r[iN]||"").replace(/[*_`]/g,""))}</div></div>`; }).join("")}</div>`; }
 
 /* ---------- Krankmeldung ----------
    Wird aus dem Artikeltext gelesen (Uhrzeit, Anruf-Knöpfe, Liste). Passt der Text nicht mehr zum Muster, bleibt er einfach Text. */
