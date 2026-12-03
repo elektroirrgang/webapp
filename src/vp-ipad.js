@@ -44,17 +44,24 @@ function vpiOpt(){ if(!vpiAnm()) return "";
   else if(VP.nsel&&VP.nsel.size) h=gr()+tr+alle();
   
   return h?`<div class="vpad-opt">${h}</div>`:""; }
-function vpiBlaetter(S,b){ return `<div class="vpad-pop vpad-bl-pop" role="dialog" aria-label="Blätter"><div class="vpad-pt">Blätter <small>${S.length}</small></div><div class="vpad-bl-l">${S.map((x,i)=>`<button type="button" data-act="vpBlatt" data-v="${i}" ${i===b?'aria-current="true"':""}><b>${i+1}</b><span>${esc(x.titel||"Blatt")}${x.unter&&x.art!=="deck"?`<small>${esc(x.unter)}</small>`:""}</span></button>`).join("")}</div></div>`; }
+function vpiBlaetter(S,b){ return `<div class="vpad-pop vpad-fen vpad-bl-pop" role="dialog" aria-label="Blätter"><div class="vpad-pt">Blätter <small>${S.length}</small></div><div class="vpad-bl-l">${S.map((x,i)=>`<button type="button" data-act="vpBlatt" data-v="${i}" ${i===b?'aria-current="true"':""}><b>${i+1}</b><span>${esc(x.titel||"Blatt")}${x.unter&&x.art!=="deck"?`<small>${esc(x.unter)}</small>`:""}</span></button>`).join("")}</div></div>`; }
 function vpiMehr(){ const seg=(L,act,akt)=>`<div class="vpad-seg">${L.map(([v,t])=>`<button type="button" data-act="${act}" data-v="${v}" aria-pressed="${akt===v}">${t}</button>`).join("")}</div>`;
-  return `<div class="vpad-pop vpad-mehr-pop" role="dialog" aria-label="Ansicht und Drucken">
+  return `<div class="vpad-pop vpad-fen vpad-mehr-pop" role="dialog" aria-label="Ansicht und Drucken">
     <div class="vpad-pt">Druckbild</div>${seg([["f","Farbig"],["s","Schwarz-Weiß"]],"vpFarbe",VP.farbe?"f":"s")}
     <div class="vpad-pt">Ansicht</div>${seg(VP_ANS_OPT.map(([v,t])=>[v,t]),"vptAns",VP.ans)}
     <div class="vpad-zeilen"><button type="button" data-act="vpDrucken">${vpiIc("druck")}<span>Drucken oder als PDF</span></button></div>
-    <p class="vpad-info">Anmerken und Abgänge einstellen. Neue Abgänge, Blätter und Umbauten am PC.</p></div>`; }
+    <div class="vpad-zeilen vpad-z2"><button type="button" data-act="vpiPlan">${vpiIc("blaetter")}<span>Planangaben – Plan-Nr., Index, Anlage …</span></button></div><p class="vpad-info">Anmerken und Abgänge einstellen. Neue Abgänge, Blätter und Umbauten am PC.</p></div>`; }
 /* Eigenschaften auf dem iPad: schwebende Karte rechts, schlicht, aber zum Einstellen (Max 03.12.2026).
    Beschriftung, Absicherung, Leitung, Länge, Kabel, Phase und Hinweis lassen sich ändern; Klemmen, FI und Aktor nur lesen.
    Gespeichert wird über die vorhandenen Felder (f_vpWas …, vpLs…, vpKab…, vpPh, data-vs="hw") – freigegeben mit vpDarfAbg. */
-function vpadKarte(M){ const k=VP.sel&&M.kreise.find(x=>x.id===VP.sel); if(!k) return "";
+function vpadPlanKarte(M){ const P=M.v.vplan||{}, D=M.D||{}, ed=typeof vpDarfAbg==="function"&&vpDarfAbg(), z=(t,v)=>v?`<div class="vpad-z"><span>${t}</span><b>${esc(String(v))}</b></div>`:"";
+  return `<aside class="vpad-pop vpad-karte" aria-label="Planangaben"><div class="vpad-kk"><div class="vpad-kt"><b>Planangaben</b><small>Deckblatt und Schriftfeld</small></div><button type="button" class="vpad-b vpad-rund" data-act="vpiZu" aria-label="Schließen">${vpiIc("zu")}</button></div>
+    <div class="vpad-zn"><fieldset class="vpad-fs" ${ed?"":"disabled"}><div class="vpad-ab">
+      <div class="vp-2">${tf("vpNr","Plan-Nr.",P.nr||"",{form:true,ph:"z. B. IRR-2026-0148"})}${tf("vpIdx","Index",P.index||"",{form:true,ph:"0"})}</div>
+      <div class="vp-2">${tf("vpAnl","Anlage (=)",P.anl||"",{form:true,ph:"="})}${tf("vpOrt","Ort (+)",P.ort||"",{form:true,ph:`+${M.v.name||"UV"}`})}</div>
+      <div class="vp-2">${tf("vpAng","Angebot",P.angebot||"",{form:true})}${tf("vpBest","Bestätigt",P.best||"",{form:true})}</div></div></fieldset>
+      <div class="vpad-ab"><div class="vpad-pt">Aus Kunde und Verteiler</div>${z("Auftraggeber",D.kunde)}${z("Anschrift",D.adr)}${z("Verteiler",M.v.name)}${z("Stand",D.datum)}${z("Erstellt",D.ers)}</div></div></aside>`; }
+function vpadKarte(M){ const k=VP.sel&&M.kreise.find(x=>x.id===VP.sel); if(!k) return VP.iKarte==="plan"?vpadPlanKarte(M):"";
   const n=M.kreise.length, i=M.kreise.indexOf(k), ed=typeof vpDarfAbg==="function"&&vpDarfAbg(), dis=ed?"":"disabled";
   const z=(t,v)=>v?`<div class="vpad-z"><span>${t}</span><b>${esc(String(v))}</b></div>`:"", ab=(t,h)=>`<div class="vpad-ab"><div class="vpad-pt">${t}</div>${h}</div>`;
   const kl=k.intern?[`zur Steuerung ${k.intern.leiste||""}`.trim()]:(k.funk||[]).map((f,j)=>f.startsWith("L")?`${(k.kl&&k.kl[j])||"–"} (${f==="L"?k.ph:f})`:f);
@@ -79,13 +86,38 @@ function vpiHuelle({M,S,b,name,inhalt}){ const tabelle=VP.ans==="tabelle", B=S[b
     <div class="vpad-seiten"><button type="button" class="vpad-b" data-act="vpBlatt" data-v="${Math.max(0,b-1)}" aria-label="Vorheriges Blatt" ${b?"":"disabled"}>${vpiIc("zurueck")}</button><button type="button" class="vpad-chip vpad-blk" data-act="vpiPop" data-v="blaetter" aria-expanded="${VP.iPop==="blaetter"}" title="Alle Blätter"><b>${b+1}</b><span>${esc(B.titel||"Blatt")}</span><small>von ${S.length}</small>${vpiIc("chev")}</button><button type="button" class="vpad-b" data-act="vpBlatt" data-v="${Math.min(S.length-1,b+1)}" aria-label="Nächstes Blatt" ${b<S.length-1?"":"disabled"}>${vpiIc("weiter")}</button></div>`;
   const pop=VP.iPop==="blaetter"&&!tabelle?vpiBlaetter(S,b):VP.iPop==="mehr"?vpiMehr():"";
   return pwHuelle(bar,`<div class="vpad-flaeche">${inhalt}${tabelle?"":undo+vpiOpt()}${tabelle?"":vpadKarte(M)}${unten}${pop}</div>${typeof vpkFenster==="function"?vpkFenster():""}`,"pw-vplan vpa vpo vpw vpad"+(VP.ans!=="plan"?" vpt-an":"")); }
+/* ---- Bedienung am iPad ----
+   Max 03.12.2026: „nur einmal antippen, nicht doppelt – das hakt“. Knöpfe lösen deshalb schon beim Loslassen des Fingers aus
+   (der Klick danach wird verschluckt), und Fenster/Werkzeuge wechseln ohne den ganzen Plan neu zu zeichnen. */
+let VPAD_TAP=null, VPAD_TAP_T=0;
+const vpadAn=()=>typeof nav!=="undefined"&&nav.v==="vplan"&&VP.geraet==="tablet";
+document.addEventListener("pointerdown",e=>{ VPAD_TAP=null; if(e.pointerType==="mouse"||!vpadAn()) return; const b=e.target.closest&&e.target.closest(".vpad button[data-act]"); if(!b||b.disabled||b.closest("#vpB")) return; VPAD_TAP={b,x:e.clientX,y:e.clientY,id:e.pointerId}; },true);
+document.addEventListener("pointerup",e=>{ const t=VPAD_TAP; VPAD_TAP=null; if(!t||t.id!==e.pointerId||Math.hypot(e.clientX-t.x,e.clientY-t.y)>12) return;
+  const b=e.target.closest&&e.target.closest("button[data-act]"); if(b!==t.b||!b.isConnected||b.disabled) return; VPAD_TAP_T=Date.now(); e.preventDefault(); b.click(); },true);
+/* auf window, damit es vor allen Klick-Handlern am Dokument greift (auch denen in der Einfangphase) */
+addEventListener("click",e=>{ if(!e.isTrusted||!VPAD_TAP_T) return; if(Date.now()-VPAD_TAP_T<700){ e.preventDefault(); e.stopImmediatePropagation(); } VPAD_TAP_T=0; },true);
+function vpadFenster(){ document.querySelectorAll(".vpad-fen").forEach(x=>x.remove()); const fl=document.querySelector(".vpad-flaeche");
+  if(fl&&VP.iPop){ const S=VP.S||[], b=Math.max(0,Math.min(+nav.b||0,S.length-1)); fl.insertAdjacentHTML("beforeend",VP.iPop==="blaetter"?vpiBlaetter(S,b):vpiMehr()); }
+  document.querySelectorAll('[data-act="vpiPop"]').forEach(x=>x.setAttribute("aria-expanded",String(x.dataset.v===VP.iPop)));
+  if(VP.iPop==="blaetter"){ const c=document.querySelector('.vpad-bl-l [aria-current]'); if(c) c.scrollIntoView({block:"center"}); } }
+function vpadWerkZeigen(){ const fw=vpiIstForm(VP.werk)?VP.werk:VP.iForm;
+  document.querySelectorAll('.vpad-werkz [data-act="vpiWerk"]').forEach(x=>{ const v=x.dataset.v, an=v==="form"?vpiIstForm(VP.werk):VP.werk===v; x.setAttribute("aria-pressed",String(an)); if(v==="form") x.innerHTML=vpiIc(fw); });
+  const alt=document.querySelector(".vpad-opt"), neu=vpiOpt(); if(alt) alt.remove(); const fl=document.querySelector(".vpad-flaeche"); if(neu&&fl) fl.insertAdjacentHTML("beforeend",neu);
+  const st=document.getElementById("vpB"); if(st){ st.classList.toggle("zeichnen",VP.werk!=="hand"); st.classList.toggle("radiert",VP.werk==="radierer"); } }
 /* Klicks der iPad-Leiste */
-document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-act]"); if(!t||typeof nav==="undefined"||nav.v!=="vplan"||VP.geraet!=="tablet") return; const a=t.dataset.act, v=t.dataset.v;
-  if(VP.iPop&&["vpBlatt","vpDrucken","vpPanelTog","pwZur"].includes(a)) VP.iPop=null; /* danach normal weiter */
+document.addEventListener("click",e=>{ if(!vpadAn()) return; const t=e.target.closest&&e.target.closest("[data-act]");
+  /* Deckblatt oder Schriftfeld antippen (Auswählen): Planangaben */
+  if(!t&&VP.werk==="hand"&&e.target.closest&&e.target.closest("#vpBlatt")&&!e.target.closest("[data-vpk],[data-vpp],[data-vpn],[data-vph]")&&!(VP.zog&&Date.now()-VP.zog<400)){
+    const B=(VP.S||[])[+nav.b||0], p=typeof vpPunkt==="function"?vpPunkt(e):null;
+    if(B&&(B.art==="deck"||(p&&p[1]>252&&p[1]<282&&p[0]>25&&p[0]<405))){ e.preventDefault(); e.stopPropagation(); VP.sel=null; VP.selP=null; VP.iKarte="plan"; render(); } return; }
+  if(!t) return; const a=t.dataset.act, v=t.dataset.v;
+  if(VP.iPop&&["vpBlatt","vpDrucken","vpPanelTog","pwZur"].includes(a)){ VP.iPop=null; document.querySelectorAll(".vpad-fen").forEach(x=>x.remove()); } /* danach normal weiter */
   if(!/^vpi[A-Z]/.test(a)) return; e.preventDefault(); e.stopPropagation();
-  if(a==="vpiPop"){ VP.iPop=VP.iPop===v?null:v; render(); if(VP.iPop==="blaetter") requestAnimationFrame(()=>{ const c=document.querySelector('.vpad-bl-l [aria-current]'); if(c) c.scrollIntoView({block:"center"}); }); return; }
-  if(a==="vpiZu"){ VP.sel=null; VP.panel=false; render(); return; }
-  if(a==="vpiWerk"||a==="vpiForm"){ const w=a==="vpiForm"?v:v==="form"?VP.iForm:v; if(vpiIstForm(w)) VP.iForm=w; if(typeof vpnEdWeg==="function") vpnEdWeg(true); VP.werk=w; if(w!=="hand"&&VP.nsel) VP.nsel.clear(); VP.iPop=null; render(); return; } },true);
+  if(a==="vpiPop"){ VP.iPop=VP.iPop===v?null:v; vpadFenster(); return; }
+  if(a==="vpiPlan"){ VP.iPop=null; VP.sel=null; VP.selP=null; VP.iKarte="plan"; render(); return; }
+  if(a==="vpiZu"){ VP.sel=null; VP.iKarte=null; VP.panel=false; render(); return; }
+  if(a==="vpiWerk"||a==="vpiForm"){ const w=a==="vpiForm"?v:v==="form"?VP.iForm:v; if(vpiIstForm(w)) VP.iForm=w; if(typeof vpnEdWeg==="function") vpnEdWeg(true); const mitSel=VP.nsel&&VP.nsel.size&&w!=="hand";
+    VP.werk=w; if(w!=="hand"&&VP.nsel) VP.nsel.clear(); if(VP.iPop){ VP.iPop=null; vpadFenster(); } if(mitSel) render(); else vpadWerkZeigen(); return; } },true);
 /* Tippen daneben schließt Blätter- und Mehr-Fenster, ohne den Strich zu stören */
-document.addEventListener("pointerdown",e=>{ if(!VP.iPop||!e.target.closest||e.target.closest('.vpad-pop,[data-act="vpiPop"]')) return; VP.iPop=null; document.querySelectorAll(".vpad-pop").forEach(x=>x.remove()); document.querySelectorAll('[data-act="vpiPop"]').forEach(x=>x.setAttribute("aria-expanded","false")); },true);
-addEventListener("keydown",e=>{ if(e.key==="Escape"&&VP.iPop){ e.stopImmediatePropagation(); VP.iPop=null; render(); } },true);
+document.addEventListener("pointerdown",e=>{ if(!VP.iPop||!e.target.closest||e.target.closest('.vpad-fen,[data-act="vpiPop"]')) return; VP.iPop=null; vpadFenster(); },true);
+addEventListener("keydown",e=>{ if(e.key==="Escape"&&VP.iPop){ e.stopImmediatePropagation(); VP.iPop=null; vpadFenster(); } },true);

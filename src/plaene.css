@@ -1373,6 +1373,6 @@ body.vpt-spzieht,body.vpt-spzieht *{user-select:none;cursor:grabbing!important}
 .vpad-ab .chips{display:flex;flex-wrap:wrap;gap:6px}
 .vpad-ab textarea{min-height:64px}
 .vpad-karte .vpad-seg button:disabled{opacity:.5}
-.vpad-karte .tf input,.vpad-karte .tf textarea{background:var(--vpad-bg)}
+.vpad .vpad-karte .tf input,.vpad .vpad-karte .tf textarea{background:var(--vpad-bg)!important}
 .vpad-karte .chip{background:var(--vpad-bg);border:0}
 .vpad-karte .chip[aria-pressed="true"]{background:var(--vpad-akt);font-weight:700}

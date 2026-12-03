@@ -1256,7 +1256,7 @@ function vpSetzSk(feld,wert){ if(!vpDarfAbg()) return; const r=vpSk(VP.sel); if(
   else if(feld==="laenge"){ const n=parseFloat(wert.replace(",",".")); if(n>=0) s.laenge=n; else delete s.laenge; }
   else { s.vp=s.vp||{}; if(wert) s.vp[feld]=wert; else delete s.vp[feld]; if(!Object.keys(s.vp).length) delete s.vp; }
   ecGebSpeichern(g); render(); }
-function vpSetzPlan(feld,wert){ if(!vpDarf()) return; const g=vtGeb(nav.g), v=g&&g.verteiler.find(x=>x.id===nav.id); if(!v) return; wert=String(wert??"").trim();
+function vpSetzPlan(feld,wert){ if(!vpDarfAbg()) return; const g=vtGeb(nav.g), v=g&&g.verteiler.find(x=>x.id===nav.id); if(!v) return; wert=String(wert??"").trim();
   v.vplan=v.vplan||{}; if(wert) v.vplan[feld]=wert; else delete v.vplan[feld]; if(!Object.keys(v.vplan).length) delete v.vplan; v.updated=Date.now(); ecGebSpeichern(g); render(); }
 const VP_FELD={f_vpBez:["lg","bez"],f_vpT2:["sk","t2"],f_vpWas:["lt","was"],f_vpWo:["lt","wo"],f_vpKab:["sk","leitung"],f_vpM:["sk","laenge"],f_vpW:["sk","w"],f_vpLeiste:["sk","leiste"],f_vpNr:["pl","nr"],f_vpIdx:["pl","index"],f_vpAnl:["pl","anl"],f_vpOrt:["pl","ort"],f_vpEinsp:["pl","einsp"],f_vpAng:["pl","angebot"],f_vpBest:["pl","best"]};
 /* Was / Wo am Abgang: in die Legende schreiben; „Wo“ ersetzt eine alte zweite Zeile (vp.t2) */
