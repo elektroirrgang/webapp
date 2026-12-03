@@ -60,15 +60,20 @@ function hbDatendose(){ return `<div class="hbx hb-rj"><div class="hb-rj-pins">$
   <p class="hbx-unter">Farbfolge nach T568B</p></div>`; }
 
 /* ---------- Firmenfahrzeuge ---------- */
-function hbKennzeichen(kz){ const s=String(kz||"").trim(), m=s.match(/^([A-ZÄÖÜ]{1,3})[-\s]+(.+)$/);
+function hbKennzeichen(kz,hu){ const s=String(kz||"").trim(), hf=hu&&typeof bfHuFarbe==="function"?bfHuFarbe(hu):"", m=s.match(/^([A-ZÄÖÜ]{1,3})[-\s]+(.+)$/);
   const sterne=Array.from({length:12},(_,i)=>{ const w=i*Math.PI/6; return `<circle cx="${(10+7*Math.cos(w)).toFixed(1)}" cy="${(10+7*Math.sin(w)).toFixed(1)}" r="1.1" fill="#FFD400"/>`; }).join("");
-  return `<span class="hb-kz" aria-label="Kennzeichen ${esc(s)}"><span class="eu"><svg viewBox="0 0 20 20" aria-hidden="true">${sterne}</svg><b>D</b></span><span class="txt">${m?`${esc(m[1])}<span class="plak" aria-hidden="true"><i></i><i class="hu"></i></span>${esc(m[2])}`:esc(s)}</span></span>`; }
+  return `<span class="hb-kz" aria-label="Kennzeichen ${esc(s)}"><span class="eu"><svg viewBox="0 0 20 20" aria-hidden="true">${sterne}</svg><b>D</b></span><span class="txt">${m?`${esc(m[1])}<span class="plak" aria-hidden="true"><i></i><i class="hu"${hf?` style="background:${hf}" title="TÜV bis ${esc(bfMonTxt(hu))}"`:""}></i></span>${esc(m[2])}`:esc(s)}</span></span>`; }
 function hbFahrzeuge(T,o){ if(o.druck) return hbTabelle(T); const K=T[0].map(k=>k.toLowerCase()), R=T.slice(1);
-  const sp=re=>K.findIndex(k=>re.test(k)), iN=Math.max(0,sp(/fahrzeug|modell|typ/)), iK=sp(/kennzeichen/), iH=sp(/hersteller|marke/), iF=sp(/fahrer|zust/);
+  const sp=re=>K.findIndex(k=>re.test(k)), iN=Math.max(0,sp(/fahrzeug|modell|typ/)), iK=sp(/kennzeichen/), iH=sp(/hersteller|marke/), iF=sp(/fahrer|zust/), iT=sp(/^(tüv|hu|hauptunters)/);
+  const BF=typeof bfTuevKz==="function", darf=BF&&typeof bfDarf==="function"&&bfDarf(), hm=BF?bfHeuteMon():"";
+  /* TÜV (Max 03.12.2026): aus den Betriebsfristen, sonst aus einer Spalte „TÜV“ der Tabelle; Chef und Büro tragen ihn direkt an der Karte ein */
+  const tuev=(kz,name)=>{ if(!BF) return ""; const r=bfTuevKz(kz), bis=r?r.bis:"", b0=!bis&&iT>=0?bfYm(String((R.find(x=>x[iK]===kz)||[])[iT]||"")):"", b=bis||b0;
+    if(!b&&!darf) return ""; const kl=!b?"":b<hm?"bad":b<=bfPlusMon(hm,2)?"wip":"ok", txt=!b?"TÜV eintragen":`TÜV bis ${bfMonTxt(b)}${kl==="bad"?" · abgelaufen":kl==="wip"&&b===hm?" · diesen Monat":""}`;
+    return darf||r?`<button type="button" class="hb-fz-t ${kl}" data-act="bfTuevKz" data-v="${esc(kz)}" data-t="${esc(name)}">${icon("bfAuto")}${esc(txt)}</button>`:`<span class="hb-fz-t ${kl}">${icon("bfAuto")}${esc(txt)}</span>`; };
   if(iK<0||!R.length) return hbTabelle(T);
   return `<div class="hbx hb-fz">${R.map(r=>{ const f=iF>=0?String(r[iF]||"").trim():"", frei=!f||/^[–-]$/.test(f);
-    return `<div class="hb-fz-k"><div class="hb-fz-o"><span class="hb-fz-i">${icon("hbAuto")}</span><div><b>${hbInl(r[iN]||"")}</b>${iH>=0&&r[iH]?`<span>${hbInl(r[iH])}</span>`:""}</div></div>${hbKennzeichen(r[iK])}
-      ${iF>=0?`<div class="hb-fz-f${frei?" frei":""}">${icon("hbPerson")}${frei?"kein fester Fahrer":hbInl(f)}</div>`:""}</div>`; }).join("")}</div>`; }
+    return `<div class="hb-fz-k"><div class="hb-fz-o"><span class="hb-fz-i">${icon("hbAuto")}</span><div><b>${hbInl(r[iN]||"")}</b>${iH>=0&&r[iH]?`<span>${hbInl(r[iH])}</span>`:""}</div></div>${hbKennzeichen(r[iK],BF&&bfTuevKz(r[iK])?bfTuevKz(r[iK]).bis:"")}
+      <div class="hb-fz-u">${iF>=0?`<div class="hb-fz-f${frei?" frei":""}">${icon("hbPerson")}${frei?"kein fester Fahrer":hbInl(f)}</div>`:""}${tuev(r[iK],String(r[iN]||"").replace(/[*_`]/g,""))}</div></div>`; }).join("")}</div>`; }
 
 /* ---------- Krankmeldung ----------
    Wird aus dem Artikeltext gelesen (Uhrzeit, Anruf-Knöpfe, Liste). Passt der Text nicht mehr zum Muster, bleibt er einfach Text. */

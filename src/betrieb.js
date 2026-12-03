@@ -22,6 +22,7 @@ const BF_BETRIEB=[["leiter","Leitern und Tritte",12,"bfLeiter","Sichtprüfung du
   ["dguv","Eigene Elektrowerkzeuge und Leitungsroller",6,"bfStecker","DGUV V3 – Richtwert 6 Monate, auf Baustellen 3 Monate"],
   ["psa","PSA gegen Absturz (Gurte, Falldämpfer)",12,"bfGurt","Prüfung durch Sachkundigen"],
   ["anlage","Elektrische Anlage der Werkstatt",48,"bfHaus","Wiederholungsprüfung der eigenen Anlage"],
+  ["tuev","TÜV (Hauptuntersuchung)",24,"bfAuto","Monat und Jahr von der Plakette hinten am Kennzeichen. Neuwagen zuerst nach 36 Monaten, Lkw über 3,5 t jährlich."],
   ["sonst","Sonstiges",12,"bfStempel",""]];
 const BF_PERSON=[["eh","Erste-Hilfe-Fortbildung",24,"bfKreuz","Betriebliche Ersthelfer: alle 2 Jahre"],
   ["vorsorge","Arbeitsmedizinische Vorsorge",36,"bfHerz","Nur der Termin – keine Befunde eintragen"],
@@ -35,8 +36,21 @@ const bfDarf=()=>typeof anfVerw==="function"?anfVerw():!!ME.admin;
 const bfAlle=()=>DB.bfristen?live("bfristen"):[];
 const bfIch=()=>String(ME.mail||"").toLowerCase();
 const bfVorlage=(typ,v)=>(typ==="person"?BF_PERSON:BF_BETRIEB).find(x=>x[0]===v)||(typ==="person"?BF_PERSON:BF_BETRIEB).slice(-1)[0];
-const bfFaellig=r=>r.zuletzt&&+r.intervallM>0?frPlus(r.zuletzt,+r.intervallM):"";
-const bfZeile=r=>({nie:!r.zuletzt,faellig:bfFaellig(r)});
+/* TÜV der Firmenfahrzeuge (Max 03.12.2026): fester Monat von der Plakette statt „zuletzt + Intervall“.
+   Ist er erreicht, fragt die App auf der Startseite nach, ob er gemacht wurde – und nimmt gleich den neuen Monat auf. */
+const bfKz=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9ÄÖÜ]/g,"");
+const bfYm=s=>{ s=String(s||"").trim(); let m=s.match(/^(\d{4})-(\d{1,2})$/); if(m) return `${m[1]}-${m[2].padStart(2,"0")}`; m=s.match(/^(\d{1,2})\s*[./-]\s*(\d{4})$/); if(m) return `${m[2]}-${m[1].padStart(2,"0")}`; return ""; };
+const bfMonEnde=ym=>{ const [y,m]=String(ym||"").split("-").map(Number); if(!y||!m) return ""; return `${y}-${String(m).padStart(2,"0")}-${String(new Date(y,m,0).getDate()).padStart(2,"0")}`; };
+const bfMonTxt=ym=>{ const [y,m]=String(ym||"").split("-"); return y&&m?`${m}/${y}`:""; };
+const bfPlusMon=(ym,n)=>{ const [y,m]=String(ym).split("-").map(Number); const d=new Date(y,m-1+(+n||0),1); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`; };
+const bfHeuteMon=()=>today().slice(0,7);
+const bfTuev=()=>bfAlle().filter(r=>r.typ==="betrieb"&&r.vorlage==="tuev");
+const bfTuevKz=kz=>bfKz(kz)?bfTuev().find(r=>bfKz(r.kz)===bfKz(kz)):null;
+/* Farbe der HU-Plakette nach Jahr: 2026 blau, 2027 gelb, 2028 braun, 2029 rosa, 2030 grün, 2031 orange – dann von vorn */
+const BF_HU=["#2F6FD6","#F2C230","#8A5A2B","#E89AC0","#3A9A4A","#F08A24"];
+const bfHuFarbe=ym=>{ const y=+String(ym||"").slice(0,4); return y?BF_HU[((y-2026)%6+6)%6]:""; };
+const bfFaellig=r=>r.vorlage==="tuev"?(r.bis?bfMonEnde(r.bis):""):(r.zuletzt&&+r.intervallM>0?frPlus(r.zuletzt,+r.intervallM):"");
+const bfZeile=r=>({nie:r.vorlage==="tuev"?!r.bis:!r.zuletzt,faellig:bfFaellig(r)});
 /* Unterweisungen: die letzte, die schon stattgefunden hat, bestimmt die nächste Frist (12 Monate) */
 const bfUnterw=()=>bfAlle().filter(r=>r.typ==="unterw").sort((a,b)=>String(b.datum||"").localeCompare(String(a.datum||"")));
 const bfLetzteU=()=>bfUnterw().find(u=>u.datum&&u.datum<=today());
@@ -59,7 +73,7 @@ function bfZahlen(){ const t=today(), b=frPlus(t,3), Z=[...bfBetriebZeilen(),...
 const bfStandPill=x=>{ if(x.nie||!x.faellig) return pill("open","Datum fehlt"); const [kl,txt]=frStand(x); return pill(kl,txt); };
 function bfZeileHtml(x){ const t=today();
   if(x.g) return `<div class="fr-z" role="button" tabindex="0" data-act="nav" data-v="geraete"><span class="av">${icon("geraet")}</span><span class="lt"><span class="h">Kalibrierung ${esc(gerLabel(x.g))}</span><span class="s">${esc(gerName(x.g))} · gepflegt unter Messgeräte</span></span><span class="fr-d"><b>${esc(deDate(x.faellig))}</b>${bfStandPill(x)}</span></div>`;
-  const r=x.r, v=bfVorlage(r.typ,r.vorlage), sub=[r.ort,r.zuletzt?`zuletzt ${deDate(r.zuletzt)}`:"noch nicht erledigt",+r.intervallM?`alle ${bfMonate(r.intervallM)}`:"",r.zust].filter(Boolean).join(" · ");
+  const r=x.r, v=bfVorlage(r.typ,r.vorlage), sub=(r.vorlage==="tuev"?[r.kz,r.bis?`TÜV bis ${bfMonTxt(r.bis)}`:"Monat fehlt",r.zuletzt?`zuletzt ${deDate(r.zuletzt)}`:"",r.zust]:[r.ort,r.zuletzt?`zuletzt ${deDate(r.zuletzt)}`:"noch nicht erledigt",+r.intervallM?`alle ${bfMonate(r.intervallM)}`:"",r.zust]).filter(Boolean).join(" · ");
   return `<div class="fr-z" role="button" tabindex="0" data-act="bfAuf" data-id="${esc(r.id)}"><span class="av">${icon(v[3])}</span><span class="lt"><span class="h">${esc(r.titel||v[1])}</span><span class="s">${esc(sub)}</span></span>
     <span class="fr-d"><b>${x.nie||!x.faellig?"–":esc(deDate(x.faellig))}</b>${bfStandPill(x)}</span></div>`; }
 const bfMonate=m=>{ m=+m; return m%12===0?(m===12?"12 Monate":`${m/12} Jahre`):`${m} Monate`; };
@@ -81,8 +95,9 @@ function bfTeamView(){ const q=String(query||"").trim(), ich=bfIch(), chef=bfDar
       <div class="fr-zeilen">${P.length?P.map(bfZeileHtml).join(""):`<p class="meta" style="margin:4px 16px 12px">Keine persönlichen Fristen.</p>`}</div></section>`; }).join("");
   return uKarte+(leute||`<p class="meta" style="margin:16px 4px">${q?`Nichts gefunden für „${esc(q)}“.`:"Keine Mitarbeiter angelegt."}</p>`); }
 /* Hinweis auf der Startseite: Unterweisung bestätigen */
-function bfStartZeile(){ const U=bfZuBestaetigen(); if(!U.length) return "";
-  return listOf(U.slice(0,2).map(u=>`<div class="li" role="button" tabindex="0" data-act="bfUAuf" data-id="${esc(u.id)}"><span class="av">${icon("bfSchule")}</span><span class="lt"><span class="h">Unterweisung bestätigen</span><span class="s">${esc([u.titel,`vom ${deDate(u.datum)}`].filter(Boolean).join(" · "))}</span><span class="st">${pill("wip","offen")}</span></span>${icon("chev")}</div>`)); }
+function bfStartZeile(){ const U=bfZuBestaetigen(), m=bfHeuteMon(), TV=bfDarf()?bfTuev().filter(r=>r.bis&&r.bis<=m).sort((a,b)=>a.bis.localeCompare(b.bis)):[]; if(!U.length&&!TV.length) return "";
+  return listOf([...TV.slice(0,3).map(r=>{ const ab=r.bis<m; return `<div class="li" role="button" tabindex="0" data-act="bfTuevAuf" data-id="${esc(r.id)}"><span class="av">${icon("bfAuto")}</span><span class="lt"><span class="h">${ab?"TÜV abgelaufen – gemacht?":"TÜV diesen Monat fällig"}</span><span class="s">${esc([r.kz||r.titel,`bis ${bfMonTxt(r.bis)}`].filter(Boolean).join(" · "))}</span><span class="st">${ab?pill("bad","abgelaufen"):pill("wip","fällig")}</span></span>${icon("chev")}</div>`; }),
+    ...U.slice(0,2).map(u=>`<div class="li" role="button" tabindex="0" data-act="bfUAuf" data-id="${esc(u.id)}"><span class="av">${icon("bfSchule")}</span><span class="lt"><span class="h">Unterweisung bestätigen</span><span class="s">${esc([u.titel,`vom ${deDate(u.datum)}`].filter(Boolean).join(" · "))}</span><span class="st">${pill("wip","offen")}</span></span>${icon("chev")}</div>`)]); }
 
 /* ---------- Kalender (Ebene „Fristen“) ---------- */
 function bfKalender(){ if(!DB.bfristen) return []; const ich=bfIch(), chef=bfDarf(), E=[];
@@ -98,23 +113,41 @@ function bfKalender(){ if(!DB.bfristen) return []; const ich=bfIch(), chef=bfDar
 
 /* ---------- Fenster: Frist anlegen / ändern ---------- */
 let BF_ED=null;
-function bfFristDlg(r,typ,mail){ const neu=!r; typ=r?r.typ:typ; const V=typ==="person"?BF_PERSON:BF_BETRIEB, vk=r?r.vorlage||"sonst":V[0][0], vor=bfVorlage(typ,vk);
+function bfFristDlg(r,typ,mail,vk0,vor0){ const neu=!r; typ=r?r.typ:typ; const V=typ==="person"?BF_PERSON:BF_BETRIEB, vk=r?r.vorlage||"sonst":vk0||V[0][0], vor=bfVorlage(typ,vk), tv=vk==="tuev"; vor0=vor0||{};
   const m=typ==="person"?(typeof team==="function"?team():[]).find(x=>String(x.mail).toLowerCase()===String(r?r.mail:mail).toLowerCase()):null;
   BF_ED={id:r&&r.id,typ,mail:r?r.mail:mail,name:r?r.name:m&&m.name||"",vorlage:vk};
   dialog(neu?(typ==="person"?`Frist für ${BF_ED.name||"Mitarbeiter"}`:"Neue Betriebsfrist"):(r.titel||vor[1]),
     `${neu?`<div class="chips bf-vorl">${V.map(([k,t])=>`<button type="button" class="chip" data-act="bfVorl" data-v="${k}" aria-pressed="${k===vk}">${esc(t)}</button>`).join("")}</div>`:""}
-    <div class="fg1">${tf("bfT","Bezeichnung",r?r.titel:vor[1],{form:true})}
+    <div class="fg1">${tv?`<div class="reihe2">${tf("bfK","Kennzeichen",r?r.kz||"":vor0.kz||"",{form:true,ph:"z. B. GM-EI 123"})}${tf("bfT","Bezeichnung",r?r.titel:vor0.titel||"",{form:true,ph:"z. B. Sprinter 2"})}</div>
+      <div class="reihe2">${tf("bfB","TÜV bis (Monat)",r?r.bis||"":"",{form:true,type:"month",ph:"2027-05"})}${tf("bfZ","Zuletzt gemacht (optional)",r?r.zuletzt||"":"",{form:true,type:"date"})}</div>
+      ${tf("bfI","Abstand in Monaten",String(r?r.intervallM||24:24),{form:true,type:"number",ph:"24"})}`:`${tf("bfT","Bezeichnung",r?r.titel:vor[1],{form:true})}
       ${typ==="betrieb"?tf("bfO","Wo / wie viele (optional)",r?r.ort:"",{form:true,ph:"z. B. Lager, 4 Stück · Bus 1 und 2"}):""}
-      <div class="reihe2">${tf("bfI","Alle … Monate",String(r?r.intervallM:vor[2]),{form:true,type:"number",ph:"12"})}${tf("bfZ","Zuletzt erledigt",r?r.zuletzt||"":"",{form:true,type:"date"})}</div>
+      <div class="reihe2">${tf("bfI","Alle … Monate",String(r?r.intervallM:vor[2]),{form:true,type:"number",ph:"12"})}${tf("bfZ","Zuletzt erledigt",r?r.zuletzt||"":"",{form:true,type:"date"})}</div>`}
       ${typ==="betrieb"?tf("bfZu","Zuständig (optional)",r?r.zust:"",{form:true,ph:"z. B. A. Brandl"}):""}
       ${ta("bfN","Notiz (optional)",r?r.notiz:"",{form:true,ph:vor[4]||"z. B. Prüfplakette, Prüfer, Firma"})}</div>
     <p class="sup bf-hin" id="bfHin">${esc(vor[4]||"")}</p>
     ${r&&(r.verlauf||[]).length?`<div class="lbl" style="margin:14px 4px 6px">Erledigt</div><div class="bf-verlauf">${r.verlauf.slice(-6).reverse().map(v=>`<span>${esc(deDate(v.datum))}${v.wer?` · ${esc(v.wer)}`:""}</span>`).join("")}</div>`:""}`,
-    `${!neu?`<button class="btn-text danger" data-act="bfDel">Löschen</button>`:""}<span style="flex:1"></span>${!neu?`<button class="btn-text" data-act="bfHeute">Heute erledigt</button>`:""}<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="bfOk">Speichern</button>`); }
+    `${!neu?`<button class="btn-text danger" data-act="bfDel">Löschen</button>`:""}<span style="flex:1"></span>${!neu?(tv?`<button class="btn-text" data-act="bfTuevAuf" data-id="${esc(r.id)}">TÜV gemacht</button>`:`<button class="btn-text" data-act="bfHeute">Heute erledigt</button>`):""}<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="bfOk">Speichern</button>`); }
+/* „TÜV gemacht?“ – fragt nach und nimmt den neuen Monat gleich auf */
+function bfTuevDlg(r){ BF_ED={id:r.id,typ:"betrieb",vorlage:"tuev"}; const n=+r.intervallM||24, ab=r.bis&&r.bis<bfHeuteMon();
+  dialog(`TÜV ${r.kz||r.titel||""}`.trim(),`<div class="bf-tv">${typeof hbKennzeichen==="function"&&r.kz?hbKennzeichen(r.kz,r.bis):""}<p class="sup">${r.bis?(ab?`Der TÜV ist seit Ende ${bfMonTxt(r.bis)} abgelaufen.`:`Der TÜV ist bis Ende ${bfMonTxt(r.bis)} fällig.`):"Noch kein TÜV-Monat eingetragen."} Wurde er gemacht?</p></div>
+    <div class="fg1"><div class="reihe2">${tf("btD","Gemacht am",today(),{form:true,type:"date"})}${tf("btB","Neuer TÜV bis",bfPlusMon(bfHeuteMon(),n),{form:true,type:"month",ph:"2028-12"})}</div></div>
+    <p class="sup" style="margin:10px 4px 0">Vorschlag: Prüfmonat + ${n} Monate. Steht auf der neuen Plakette – bei Bedarf anpassen.</p>`,
+    `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Noch nicht</button><button class="btn-text" data-act="bfTuevOk">Ja, eintragen</button>`); }
+function bfTuevSpeichern(){ const F=formVals(), r=BF_ED&&DB.bfristen.get(BF_ED.id); if(!r) return; const b=bfYm(F.btB); if(!b){ toast("Bitte den neuen TÜV-Monat eintragen (z. B. 05/2028)"); return; }
+  r.bis=b; if(F.btD){ r.zuletzt=F.btD; r.verlauf=[...(r.verlauf||[]),{datum:F.btD,wer:ME.name||""}].slice(-20); }
+  saveRec("bfristen",r); closeOverlays(); BF_ED=null; render(); toast(`Eingetragen – nächster TÜV ${bfMonTxt(b)}`); }
+document.addEventListener("input",e=>{ if(e.target&&e.target.id==="f_btD"&&/^\d{4}-\d{2}/.test(e.target.value)){ const r=BF_ED&&DB.bfristen&&DB.bfristen.get(BF_ED.id), b=document.getElementById("f_btB"); if(r&&b) b.value=bfPlusMon(e.target.value.slice(0,7),+r.intervallM||24); } });
 function bfAnsehen(r){ const v=bfVorlage(r.typ,r.vorlage), f=bfFaellig(r);
-  dialog(r.titel||v[1],`<div class="bf-ans">${[["Fällig",f?deDate(f):"–"],["Zuletzt erledigt",r.zuletzt?deDate(r.zuletzt):"noch nicht"],["Intervall",+r.intervallM?`alle ${bfMonate(r.intervallM)}`:""],["Wo",r.ort],["Zuständig",r.zust],["Notiz",r.notiz]].filter(x=>x[1]).map(([l,w])=>`<div class="bb-ez"><small>${esc(l)}</small><span>${esc(w)}</span></div>`).join("")}</div>`,
+  dialog(r.titel||v[1],`<div class="bf-ans">${[["Kennzeichen",r.kz],["TÜV bis",bfMonTxt(r.bis)],["Fällig",f?deDate(f):"–"],["Zuletzt erledigt",r.zuletzt?deDate(r.zuletzt):"noch nicht"],["Intervall",+r.intervallM?`alle ${bfMonate(r.intervallM)}`:""],["Wo",r.ort],["Zuständig",r.zust],["Notiz",r.notiz]].filter(x=>x[1]).map(([l,w])=>`<div class="bb-ez"><small>${esc(l)}</small><span>${esc(w)}</span></div>`).join("")}</div>`,
     `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Schließen</button>`); }
 function bfSpeichern(heute){ const F=formVals(), E=BF_ED; if(!E) return; const neu=!E.id, r=neu?{id:uid(),typ:E.typ,verlauf:[]}:DB.bfristen.get(E.id); if(!r) return;
+  if(E.vorlage==="tuev"){ const kz=String(F.bfK||"").trim().toUpperCase(), b=bfYm(F.bfB); if(!kz){ toast("Bitte das Kennzeichen eingeben"); return; }
+    if(F.bfB&&!b){ toast("TÜV-Monat bitte als Monat und Jahr, z. B. 05/2027"); return; }
+    const d=bfTuevKz(kz); if(d&&d.id!==r.id){ toast(`Für ${kz} gibt es schon einen TÜV-Eintrag`); return; }
+    const alt=r.zuletzt||""; Object.assign(r,{titel:String(F.bfT||"").trim()||`TÜV ${kz}`,vorlage:"tuev",kz,bis:b,intervallM:Math.max(1,Math.round(+String(F.bfI||"24").replace(",",".")||24)),zuletzt:F.bfZ||"",zust:F.bfZu||"",notiz:F.bfN||"",ort:""});
+    if(r.zuletzt&&r.zuletzt!==alt) r.verlauf=[...(r.verlauf||[]),{datum:r.zuletzt,wer:ME.name||""}].slice(-20);
+    saveRec("bfristen",r,neu); closeOverlays(); BF_ED=null; render(); toast(neu?"TÜV eingetragen – steht im Kalender":"Gespeichert"); return; }
   const t=String(F.bfT||"").trim(); if(!t){ toast("Bitte eine Bezeichnung eingeben"); return; }
   const alt=r.zuletzt||""; Object.assign(r,{titel:t,vorlage:E.vorlage,intervallM:Math.max(0,Math.round(+String(F.bfI||"0").replace(",",".")||0)),zuletzt:heute?today():F.bfZ||"",notiz:F.bfN||""});
   if(E.typ==="betrieb") Object.assign(r,{ort:F.bfO||"",zust:F.bfZu||""}); else Object.assign(r,{mail:String(E.mail||"").toLowerCase(),name:E.name||""});
@@ -159,14 +192,18 @@ async function bfUPdf(id){ const u=DB.bfristen&&DB.bfristen.get(id); if(!u) retu
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="bf"],[data-act^="bu"]'); if(!b||b.disabled) return; const a=b.dataset.act;
   if(!/^(bf|bu)[A-Z]/.test(a)) return; e.stopPropagation();
   const darf=bfDarf(), get=id=>DB.bfristen&&DB.bfristen.get(id);
-  if(a==="bfAuf"){ const r=get(b.dataset.id); if(r) darf?bfFristDlg(r):bfAnsehen(r); return; }
+  if(a==="bfAuf"){ const r=get(b.dataset.id); if(r) darf?(r.vorlage==="tuev"&&r.bis&&r.bis<=bfHeuteMon()?bfTuevDlg(r):bfFristDlg(r)):bfAnsehen(r); return; }
   if(a==="bfUAuf"){ const u=get(b.dataset.id); if(u) bfUAnsehen(u); return; }
   if(a==="buJa"){ bfBestaetigen(b.dataset.id); return; }
   if(a==="buPdf"){ bfUPdf(b.dataset.id); return; }
+  if(a==="bfTuevKz"){ const r=bfTuevKz(b.dataset.v); if(r&&!darf){ bfAnsehen(r); return; } if(!darf) return; closeOverlays();
+    if(!r) bfFristDlg(null,"betrieb",null,"tuev",{kz:b.dataset.v,titel:b.dataset.t||""}); else if(r.bis&&r.bis<=bfHeuteMon()) bfTuevDlg(r); else bfFristDlg(r); return; }
   if(!darf) return;
+  if(a==="bfTuevAuf"){ const r=get(b.dataset.id); closeOverlays(); if(r) bfTuevDlg(r); return; }
+  if(a==="bfTuevOk"){ bfTuevSpeichern(); return; }
   if(a==="bfNeu"){ closeOverlays(); if(b.dataset.v==="unterw") bfUDlg(null); else if(b.dataset.v==="person") bfMitarbeiterWahl(); else bfFristDlg(null,"betrieb"); return; }
   if(a==="bfNeuP"){ bfFristDlg(null,"person",b.dataset.v); return; }
-  if(a==="bfVorl"){ const E=BF_ED; if(!E) return; const v=bfVorlage(E.typ,b.dataset.v); E.vorlage=v[0]; b.parentElement.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c===b)));
+  if(a==="bfVorl"){ const E=BF_ED; if(!E) return; const v=bfVorlage(E.typ,b.dataset.v); if((v[0]==="tuev")!==(E.vorlage==="tuev")){ closeOverlays(); bfFristDlg(null,E.typ,E.mail,v[0]); return; } E.vorlage=v[0]; b.parentElement.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c===b)));
     const set=(id,w)=>{ const el=document.getElementById(id); if(el) el.value=w; }; set("f_bfT",v[0]==="sonst"?"":v[1]); set("f_bfI",String(v[2])); const h=document.getElementById("bfHin"); if(h) h.textContent=v[4]||"";
     const n=document.getElementById("f_bfN"); if(n) n.placeholder=v[4]||"z. B. Prüfplakette, Prüfer, Firma"; if(v[0]==="sonst") document.getElementById("f_bfT")?.focus(); return; }
   if(a==="bfOk"){ bfSpeichern(false); return; }
