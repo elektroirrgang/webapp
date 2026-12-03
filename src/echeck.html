@@ -2384,7 +2384,7 @@ function render(){ profilAnwenden(); if(nav.v==="start") nav={v:"anlagen"};
   else if(nav.v==="knx"){ title="KNX-Planung"; body=knxView(); fab=kxNurSehen()?null:["kxNeu","Projekt","add"]; }
   else if(nav.v==="kxk"){ const e=nav.id&&!kxPC()&&kxkVon(nav.id); title=e?e.name||e.nr:"KNX-Gerätekatalog"; sub=e?`${e.h} · ${e.nr}`:""; body=kxkView(); fab=kxPC()&&kxkDarf()?["kxkNeu","Gerät","add"]:null; }
   else if(nav.v==="plaene"){ title="Pläne"; body=plaeneStartView(); }
-  else if(nav.v==="pw"){ const K=PW_KAT.find(x=>x[0]===nav.k); title=pwHandy()&&K?K[1]:"Pläne"; body=pwView(); if(pwHandy()&&(nav.k==="geb"||nav.k==="infra")) fab=["pnNeu","Plan","add"]; }
+  else if(nav.v==="pw"){ const K=PW_KAT.find(x=>x[0]===nav.k); title=pwHandy()&&K?K[1]:"Pläne"; body=pwView(); if(pwHandy()&&(nav.k==="geb"||nav.k==="infra")) fab=["pnNeu","Plan","add"]; if(pwHandy()&&nav.k==="vt") fab=["vpiNeu","HagerCAD-PDF","pdf"]; }   /* Handy/iPad: Import über den Knopf unten (PC: oben in der Leiste) */
   else if(nav.v==="vplan"){ title="Verteilerplan"; body=vpView(); }
   else if(nav.v==="plan"){ const p=pnVon(nav.id); if(!p){ nav={v:"plaene"}; return render(); } title=p.titel||"Plan"; sub=ecOrt(p.ortId).titel; body=pwPlanView(p); }
   else if(nav.v==="geb"){ body=gvView(); ({title,sub}=gvTitel()); fab=nav.raum||(nav.et&&GV.teil===nav.et)?null:["gvRaumNeu","Räume","add"]; }

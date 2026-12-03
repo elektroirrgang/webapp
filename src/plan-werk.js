@@ -16,7 +16,9 @@ const PW_KAT_ALLE=[
 const PW_KAT=PW_KAT_ALLE.filter(x=>x[0]!=="infra");
 const pwKatVon=k=>k==="infra"?"geb":k;
 /* Handy (Max 02.12.2026): die Bereiche laufen in der normalen App-Oberfläche wie die KNX-Planung – Kopf mit Zurück, Suche, Liste, Dock */
-const pwHandy=()=>!PW_PROG&&typeof WIDE!=="undefined"&&!WIDE.matches;
+/* Max 03.12.2026: auch auf dem iPad laufen die Pläne-Übersichten im normalen App-Rahmen (Leiste oben, Suche, Zeilen, „+“) wie überall sonst –
+   die eigene Vollbild-Oberfläche mit Seitenleiste bleibt dem PC vorbehalten. Plan-Editoren bleiben überall Vollbild. */
+const pwHandy=()=>!PW_PROG&&(typeof DESK!=="undefined"?!DESK.matches:typeof WIDE!=="undefined"&&!WIDE.matches);
 const pwVoll=()=>nav&&((nav.v==="pw"&&!pwHandy())||nav.v==="plan"||nav.v==="vplan"||(PW_PROG_K==="knx"&&nav.v==="kx"));
 /* ---- Pläne-Programm (Max 29.11.2026): Am PC öffnet ein Klick auf Verteiler-, Gebäude- oder Infrastrukturpläne ein eigenes Fenster.
    Darin liegt die Übersicht; jeder Plan öffnet im selben Fenster. Ist das Fenster schon offen, wird es nur nach vorn geholt und umgeschaltet.
