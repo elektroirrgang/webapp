@@ -2181,15 +2181,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     html body nav.navbar.zieht .nav-ind{transition:width .2s ease-out,scale .22s cubic-bezier(.3,1.4,.5,1),box-shadow .2s;scale:1.18;box-shadow:0 6px 18px rgba(0,0,0,.28)}
     /* Pille auf eigener Ebene: gleitet auch dann flüssig, wenn gleichzeitig der neue Bereich aufgebaut wird */
     html body nav.navbar .nav-ind{will-change:translate,width}
-    /* klein beim Scrollen (Max 03.12.2026): Dock bleibt so breit, nur die Beschriftung verschwindet und es wird flacher (64 → 48 pt).
-       Alle Bereiche bleiben mit einem Tipp erreichbar; Pille und „+“-Knopf gehen mit. */
-    html body nav.navbar .nav-item{transition:color .2s,height .38s cubic-bezier(.32,.72,0,1),border-radius .38s}
-    html body nav.navbar .nav-item>span:last-child{max-height:16px;transition:opacity .16s,max-height .38s cubic-bezier(.32,.72,0,1)}
-    html body nav.navbar .nav-ind{transition:translate .34s cubic-bezier(.32,.72,0,1),width .34s cubic-bezier(.32,.72,0,1),height .38s cubic-bezier(.32,.72,0,1),border-radius .38s,scale .2s ease-out,opacity .15s}
-    html body nav.navbar.klein{height:48px;padding:4px!important;border-radius:24px!important}
-    html body nav.navbar.klein .nav-item{height:40px;border-radius:20px;gap:0}
-    html body nav.navbar.klein .nav-item>span:last-child{max-height:0;opacity:0}
-    html body nav.navbar.klein .nav-ind{top:4px;height:40px;border-radius:20px}
 
     html body nav.navbar.zieht .nav-item[aria-current="page"]{color:var(--on-sv)}
     html body nav.navbar.zieht .nav-item.nav-ziel{color:var(--on-sec-c)}
@@ -2204,7 +2195,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     html body .fab .ic{width:26px;height:26px}
     /* „+“ verschwindet/erscheint weich statt hart */
     html body .fab[hidden]{display:grid!important;opacity:0;scale:.4;pointer-events:none}
-    html body:has(nav.navbar.klein) .fab{bottom:calc(var(--dock-u) + 48px + 12px)!important}
     html body nav.navbar{outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;transition:height .38s cubic-bezier(.32,.72,0,1)}
     /* Beschriftung nie abschneiden: darf über ihr Feld hinaus, die Pille wird so breit wie die Beschriftung (navPille) */
     html body nav.navbar .nav-item{overflow:visible}
