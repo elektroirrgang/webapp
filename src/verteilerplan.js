@@ -637,6 +637,160 @@ const VPG=(()=>{
       Z.forEach((t,i)=>s+=T(X0,60+i*5,t,{s:i?2:2.5,w:i?400:700,f:i?(i>=Z.length-2?GR:K):NAVY})); }
     if(VD&&VD.hinweise.length&&!teil) VD.hinweise.slice(0,3).forEach((h,i)=>s+=T(62,244+i*3.4,"Hinweis: "+h,{s:1.6,f:"#B3261E"}));
     return rahmen(nr,key,"Steuerstromlaufplan",`${S.name||"Schaltung"}${teil?" (Forts.)":""}`,s+(o.notiz?o.notiz(key):"")); }
+
+  /* ---- Steuerstromlauf „Geräte als Ganzes“ (Max 03.12.2026: „so cool wie bei Hager“) ----
+     Jedes Gerät ein Kasten mit allen seinen Anschlüssen, L und N oben, Klemmen als Kreis an der Leitung, Außengeräte gestrichelt,
+     daneben in Klartext, was ein Schütz schaltet, und „So funktioniert es“. Nur für kleine Steuerungen: passt etwas nicht sauber
+     aufs Blatt (Leitung durch einen Kasten, Text über Text, mehr als drei Ebenen …), bleibt es bei der aufgelösten Darstellung. */
+  const KY0=62, KLV=58, KH=26, KYL=34, KYN=40;
+  const twB=(t,s)=>String(t||"").length*s*.5;
+  function kompaktLayout(S,M){
+    const st=S.st; if(!st||!S.P||!S.P.length||S.P.length>9||(S.bus&&S.bus.length)) return null;
+    const dev=id=>S.geraete.find(d=>d.id===id), Tt=d=>VS()[d.typ]||{}, main=[], anh=[];
+    for(const x of S.P){ const N=x.N, p=x.p, el=p.el||[];
+      if(N[0].src==="L"&&N[N.length-1].src==="N"&&el.length){ const E=el.map((e,j)=>({d:dev(e.g),c:e.c,a:N[1+2*j],b:N[2+2*j]})); if(E.some(e=>!e.d)) return null; main.push({x,E}); continue; }
+      if(p.von&&p.nach&&p.von.g&&p.von.g===p.nach.g&&el.length===1&&el[0].c==="f"){ const d=dev(el[0].g), h=dev(p.von.g); if(!d||!h) return null; anh.push({x,d,h,c:"f"}); continue; }
+      return null; }
+    if(!main.length) return null;
+    for(const A of anh) if(main.some(m=>m.E.some(e=>e.d===A.d))||anh.some(B=>B!==A&&(B.d===A.d||B.h===A.h))) return null;
+    for(const m of main){ if(m.E.some((e,j)=>e.c==="a"&&j<m.E.length-1)||new Set(m.E.map(e=>e.d.id)).size<m.E.length) return null; }
+    /* Ebenen: in jedem Strompfad liegt jedes Gerät tiefer als das davor */
+    const lv=new Map(); main.forEach(m=>m.E.forEach(e=>lv.set(e.d,0)));
+    let ch=true, n=0; while(ch&&n++<12){ ch=false; main.forEach(m=>{ let pr=-1; m.E.forEach(e=>{ if(lv.get(e.d)<pr+1){ lv.set(e.d,pr+1); ch=true; } pr=lv.get(e.d); }); }); }
+    if(ch||Math.max(...lv.values())>2) return null;
+    const first=new Map(); main.forEach((m,i)=>m.E.forEach(e=>{ if(!first.has(e.d)) first.set(e.d,i); }));
+    const DV=[...lv.keys()].sort((a,b)=>lv.get(a)-lv.get(b)||first.get(a)-first.get(b));
+    if(S.darst!=="kompakt"&&DV.length+anh.length>6) return null;
+    const tief=m=>lv.get(m.E[m.E.length-1].d), ORDER=[], grp=[];
+    DV.forEach(d=>{ const P=main.filter(m=>m.E[0].d===d&&!ORDER.includes(m)).sort((a,b)=>tief(a)-tief(b)||main.indexOf(a)-main.indexOf(b)); P.forEach(m=>ORDER.push(m)); if(P.length) grp.push({d,P}); });
+    const anS=d=>(Tt(d).an||{}).s||"";
+    const spule=d=>(anS(d)==="spule"||anS(d)==="stoss")&&!main.some(m=>m.E.some(e=>e.d===d&&e.c!=="a"))&&!anh.some(A=>A.h===d);
+    const topN=m=>m.E.length===1&&m.E[0].c==="a"&&!spule(m.E[0].d)&&((Tt(m.E[0].d).an||{}).p||[])[1]==="N";
+    const sym=d=>!spule(d)&&["uhr","daemmer","treppe","stoss","lampe"].includes(anS(d))?anS(d):"";
+    const lab=d=>[d.bmk,d.art||(Tt(d).bsp||"").replace(/^z\. B\. /,""),d.bez||Tt(d).t||""];
+    const labW=d=>Math.max(twB(lab(d)[0],3.6),twB(lab(d)[1],2.9),twB(lab(d)[2],2.9))+2;
+    const padL=d=>spule(d)?5:sym(d)?18:Tt(d).sym==="taster"?11:6;
+    /* Spalten */
+    const X=new Map(); let cx=40;
+    grp.forEach(g=>{ cx+=lv.get(g.d)?8:labW(g.d)+2+padL(g.d); g.P.forEach(m=>{ X.set(m,cx); cx+=(topN(m)?7:0)+14; }); cx+=-14+6+(anh.some(A=>A.h===g.d)?52:0)+8; });
+    /* Beschriftung links vom Kasten darf nicht aus dem Blatt laufen – sonst alles nach rechts schieben */
+    { const xsD=d=>main.flatMap(m=>m.E.some(e=>e.d===d)?[X.get(m)]:[]), li=Math.min(...DV.map(d=>Math.min(...xsD(d))-padL(d)-4-labW(d))); if(li<30) ORDER.forEach(m=>X.set(m,X.get(m)+30-li)); }
+    /* Kästen */
+    const BX=new Map(), RECT=[], SEG=[], ausN=[];
+    DV.forEach(d=>{ const xs=[]; main.forEach(m=>m.E.forEach(e=>{ if(e.d===d){ xs.push(X.get(m)); if(topN(m)) xs.push(X.get(m)+7); } }));
+      const t=KY0+lv.get(d)*KLV, h=spule(d)?7:KH, l=Math.min(...xs)-padL(d), r=Math.max(...xs)+(spule(d)?5:6);
+      BX.set(d,{l,r,t,b:t+h,h}); RECT.push({l,r,t,b:t+h,w:"k"}); const lw=labW(d); RECT.push({l:l-2-lw,r:l-2,t,b:t+(lab(d)[2]?11:8),w:"l"}); });
+    anh.forEach(A=>{ const B=BX.get(A.h); A.xa=B.r+28; A.y1=B.t+8; A.y2=B.t+18; RECT.push({l:A.xa,r:A.xa+14,t:B.t+4,b:B.t+22,w:"a"});
+      const lw=Math.max(twB(A.d.bmk,3.2),twB(A.d.bez||Tt(A.d).t,2.6),twB(`${A.d.ort||"außen"} · -W000 ${A.d.kabelTyp||Tt(A.d).kabel||""}`,2.3),26); RECT.push({l:A.xa,r:A.xa+lw,t:B.t+24,b:B.t+35,w:"al"}); });
+    /* Leitungen senkrecht */
+    ORDER.forEach(m=>{ const x=X.get(m), E=m.E, B0=BX.get(E[0].d);
+      SEG.push({x,y1:KYL,y2:B0.t,m}); if(topN(m)) SEG.push({x:x+7,y1:KYN,y2:B0.t,m});
+      for(let j=0;j+1<E.length;j++){ const a=BX.get(E[j].d), b=BX.get(E[j+1].d); SEG.push({x,y1:a.b,y2:b.t,m}); }
+      if(!topN(m)){ const B=BX.get(E[E.length-1].d); ausN.push({x,b:B.b,m}); } });
+    const ov=(a,b,e=0)=>a.l<b.r+e&&b.l<a.r+e&&a.t<b.b+e&&b.t<a.b+e;
+    for(let i=0;i<RECT.length;i++) for(let j=i+1;j<RECT.length;j++) if(ov(RECT[i],RECT[j],1.5)) return null;
+    for(const s0 of SEG) for(const R0 of RECT) if(s0.x>R0.l-.5&&s0.x<R0.r+.5&&s0.y1<R0.b-.01&&s0.y2>R0.t+.01) return null;
+    /* Was die Kontakte schalten (Hauptstromlauf) */
+    const TAB=[]; DV.forEach(d=>{ const T0=Tt(d); if(!T0.k||!T0.k.length) return;
+      const imPfad=new Set(main.flatMap(m=>m.E.filter(e=>e.d===d&&e.c!=="a").map(e=>e.c)));
+      const R=T0.k.filter(c=>!imPfad.has(c[0])).map(([c,art])=>{ const [a,b]=teile(d,c).map(p=>pinT(d,p)), ab=new Set([a,b]);
+        const K=M.kreise.filter(k=>(k.ueber&&k.ueber.gid===d.id&&k.ueber.k.some(q=>q[2]===c))||(k.kontakte||[]).some(q=>q.bmk===d.bmk&&q.pins.length>=2&&ab.has(q.pins[0])&&ab.has(q.pins[q.pins.length-1])));
+        return {c,a,b,art,K}; });
+      if(!R.length||!(spule(d)||R.some(r=>r.K.length))) return;
+      const B=BX.get(d), w=Math.max(30,...R.map(r=>8.5+twB(r.K.length?`${r.K.map(k=>`${k.t1} (${k.kz})`).join(", ")} /0-A,0`:"frei",2.5))), h=7+R.length*5.4;
+      const A=anh.find(x=>x.h===d), cand=[{l:(A?A.xa+30:B.r)+8,t:B.t},{l:(A?A.xa+30:B.r)+8,t:B.b+12},{l:B.l,t:B.b+6}];
+      const ok=cand.find(c=>{ const T1={l:c.l,r:c.l+w,t:c.t,b:c.t+h}; return T1.r<402&&T1.b<246&&!RECT.some(R0=>ov(R0,T1,2))&&!SEG.some(s0=>s0.x>T1.l-1&&s0.x<T1.r+1&&s0.y1<T1.b&&s0.y2>T1.t)&&!ausN.some(a=>a.x>T1.l-1&&a.x<T1.r+1&&a.b<T1.b); });
+      if(!ok) return; const T1={l:ok.l,r:ok.l+w,t:ok.t,b:ok.t+h,w:"t"}; RECT.push(T1); TAB.push({d,R,x:T1.l,y:T1.t}); });
+    /* N-Rückleitung: unter der Spule nach unten, unter allem rechts daneben durch und am Rand hoch zur N-Schiene (wie Entwurf) */
+    const xR=ausN.length?Math.max(...RECT.map(r=>r.r),...SEG.map(s0=>s0.x),...ausN.map(a=>a.x))+8:null;
+    ausN.forEach(a=>{ let y=a.b+8, mehr=true, n2=0; while(mehr&&n2++<20){ mehr=false; RECT.forEach(R0=>{ if(R0.r>a.x+1&&R0.l<xR&&R0.t<y+2.5&&R0.b>y-2.5){ y=R0.b+5; mehr=true; } }); } a.y=y; SEG.push({x:a.x,y1:a.b,y2:y,m:a.m,n:1}); });
+    const HN=[...new Set(ausN.map(a=>a.y))].map(y=>({y,x:Math.min(...ausN.filter(a=>a.y===y).map(a=>a.x)),xs:ausN.filter(a=>a.y===y).map(a=>a.x)}));
+    for(const s0 of SEG.filter(q=>q.n)) for(const R0 of RECT) if(s0.x>R0.l-.5&&s0.x<R0.r+.5&&s0.y1<R0.b-.01&&s0.y2>R0.t+.01) return null;
+    for(const H of HN){ for(const s0 of SEG) if(!(s0.n&&H.xs.includes(s0.x))&&s0.x>H.x&&s0.x<xR&&s0.y1<H.y&&s0.y2>H.y) return null;
+      for(const R0 of RECT) if(R0.t<H.y+1&&R0.b>H.y-1&&R0.r>H.x&&R0.l<xR) return null; }
+    if(xR!=null){ const yM=Math.max(...HN.map(H=>H.y)); for(const R0 of RECT) if(R0.l<xR+1&&R0.r>xR-1&&R0.b>KYN&&R0.t<yM) return null; }
+    if(RECT.some(r=>r.r>402||r.b>246||r.l<27)||(xR!=null&&xR>402)||HN.some(H=>H.y>246)) return null;
+    return {main,anh,ORDER,lv,BX,X,DV,TAB,ausN,HN,xR,RECT,SEG,topN,spule,sym,lab,k:main[0].x.k};
+  }
+  function kompaktText(S,KL){ const Tt=d=>VS()[d.typ]||{}, Z=[], gross=t=>t.charAt(0).toUpperCase()+t.slice(1);
+    KL.anh.forEach(A=>Z.push((Tt(A.h).an||{}).s==="daemmer"?`${A.h.bmk} misst über ${A.d.bmk} die Helligkeit.`:`${A.d.bmk} ist an ${A.h.bmk} angeschlossen.`));
+    KL.ORDER.forEach(m=>{ const E=m.E, z=E[E.length-1], K=z.c==="a"?E.slice(0,-1):E; if(!K.length) return;
+      const bed=K.map(e=>{ const T0=Tt(e.d), def=(T0.k||[]).find(c=>c[0]===e.c)||[e.c,"S"], oe=def[1]==="Ö", s=(T0.an||{}).s, pins=teile(e.d,e.c).map(p=>pinT(e.d,p)).join("–");
+        const was=s==="daemmer"?(oe?"es hell ist":"es dunkel ist"):s==="uhr"?(oe?"das Zeitprogramm aus ist":"das Zeitprogramm läuft"):s==="treppe"?"die Treppenlichtzeit läuft":T0.sym==="taster"?(oe?`${e.d.bmk} nicht gedrückt ist`:`${e.d.bmk} gedrückt wird`):(oe?`${e.d.bmk} abgefallen ist`:`${e.d.bmk} angezogen ist`);
+        return `${was} (${e.d.bmk} ${pins})`; });
+      const s=(Tt(z.d).an||{}).s, wer=z.c!=="a"?"der Strompfad ist geschlossen":s==="lampe"?`${z.d.bmk} leuchtet`:s==="stoss"?`${z.d.bmk} schaltet um`:`${z.d.bmk} zieht an`;
+      Z.push(`${gross(wer)}, wenn ${bed.join(" und ")}.`); });
+    KL.TAB.forEach(T0=>{ const K=[...new Set(T0.R.flatMap(r=>r.K.map(k=>k.t1||k.kz)))]; if(K.length) Z.push(`${T0.d.bmk} schaltet ${K.length>1?K.slice(0,-1).join(", ")+" und "+K[K.length-1]:K[0]}.`); });
+    const W=[]; Z.forEach((t,i)=>{ const wo=String(t).replace(/(^|[\s(])-(?=[A-Z]{1,3}\d)/g,"$1").split(" "); let z=""; const L0=[]; wo.forEach(w=>{ if((z+" "+w).trim().length>58&&z){ L0.push(z); z=w; } else z=(z+" "+w).trim(); }); if(z) L0.push(z); L0.forEach((l,j)=>W.push([j?"":String(i+1),l])); });
+    return W; }
+  function steuerKompakt(nr,key,S,KL,o){ let s=""; const st=S.st, Tt=d=>VS()[d.typ]||{}, k=KL.k, ph=(k&&!k.p3&&k.ph)||"L1";
+    const kl=(x,y,ix,re)=>{ if(ix==null) return ""; const c=st.cols[ix]; return klemme(x,y,"L1")+T(re?x+1.6:x-1.6,y+.85,c.tl,{s:2.2,a:re?"start":"end",f:GR}); };
+    const tk=(...N)=>{ for(const n of N) if(n&&st.termOf[n.key]!=null) return st.termOf[n.key]; return null; };
+    POS["st:"+S.id]=rf(nr,62,KYL);
+    const xs=KL.ORDER.map(m=>KL.X.get(m)), xL=Math.max(...xs), xNr=Math.max(...KL.ORDER.map(m=>KL.X.get(m)+(KL.topN(m)?7:0)),KL.xR||0);
+    /* Schienen oben: L und N vom Steuerungs-LS */
+    const nEnd=KL.main[0].x.N[KL.main[0].x.N.length-1], amPfad=new Set(KL.main.flatMap(m=>m.E.flatMap(e=>[st.termOf[e.a.key],st.termOf[e.b.key]]))), iL0=k?st.termOf[`${k.kz}:2`]:null, iN0=st.termOf[nEnd.key], iL=amPfad.has(iL0)?null:iL0, iN=amPfad.has(iN0)?null:iN0;
+    s+=LP(40,KYL,xL,KYL,ph)+`<path d="M40 ${KYL-1} L37.6 ${KYL} L40 ${KYL+1} Z" fill="${F?PC[ph]||K:K}"/>`+T(42,KYL-1.6,[k?`${ph} v. ${k.kz}:2 /${POS[`${k.kz}:2`]||""}`:"L",iL!=null?`über ${BMK(st.cols[iL].tl)}`:""].filter(Boolean).join("  "),{s:1.9,f:GR});
+    s+=LP(40,KYN,xNr,KYN,"N")+`<path d="M40 ${KYN-1} L37.6 ${KYN} L40 ${KYN+1} Z" fill="${F?PC.N:K}"/>`+T(42,KYN+3.4,[`N v. ${nEnd.key} /${POS[String(nEnd.key).split(":")[0]]||""}`,iN!=null?`über ${BMK(st.cols[iN].tl)}`:""].join("  "),{s:1.9,f:GR});
+    /* Strompfade */
+    KL.ORDER.forEach(m=>{ const x=KL.X.get(m), E=m.E, B0=KL.BX.get(E[0].d), nTop=KL.topN(m), i=S.P.indexOf(m.x);
+      const aN=KL.ausN.find(q=>q.m===m), yEnd=nTop?B0.b:aN.y;
+      if(o.selP===m.x.p.id) s+=`<rect x="${x-6}" y="${KYL-6}" width="${nTop?19:12}" height="${yEnd-KYL+8}" fill="#FFD54F" fill-opacity=".25" stroke="#E0A800" stroke-width=".4"/>`;
+      s+=LP(x,KYL,x,B0.t,ph)+dot(x,KYL,ph)+kl(x,(KYN+B0.t)/2+2,tk(E[0].a),false);
+      if(nTop) s+=LP(x+7,KYN,x+7,B0.t,"N")+dot(x+7,KYN,"N")+kl(x+7,(KYN+B0.t)/2+5,tk(E[0].b),true);
+      for(let j=0;j+1<E.length;j++){ const a=KL.BX.get(E[j].d), b=KL.BX.get(E[j+1].d); s+=LP(x,a.b,x,b.t,ph)+kl(x,(a.b+b.t)/2,tk(E[j].b,E[j+1].a),true); }
+      if(!nTop){ const B=KL.BX.get(E[E.length-1].d); s+=LP(x,B.b,x,aN.y,"N")+kl(x,B.b+5.5,tk(E[E.length-1].b),true); }
+      if(o.hits) s+=`<rect data-vpp="${X_(m.x.p.id)}" x="${x-6}" y="${KYL-6}" width="${nTop?19:12}" height="${yEnd-KYL+8}" fill="#000" fill-opacity="0" style="cursor:pointer"/>`; });
+    /* N-Rückleitung */
+    if(KL.xR!=null){ const yMax=Math.max(...KL.HN.map(H=>H.y)); s+=LP(KL.xR,KYN,KL.xR,yMax,"N")+dot(KL.xR,KYN,"N");
+      KL.HN.forEach(H=>{ s+=LP(H.x,H.y,KL.xR,H.y,"N"); H.xs.filter(v=>v!==H.x).forEach(v=>s+=dot(v,H.y,"N")); if(H.y<yMax) s+=dot(KL.xR,H.y,"N"); }); }
+    /* Geräte */
+    KL.DV.forEach(d=>{ const B=KL.BX.get(d), T0=Tt(d), feld=T0.ort==="feld", sp=KL.spule(d), sy=KL.sym(d), L0=KL.lab(d);
+      s+=R(B.l,B.t,B.r-B.l,B.h,{f:"#fff",w:.4,e:feld?'stroke-dasharray="1.6 .9"':""});
+      s+=T(B.l-2,B.t+3.4,L0[0],{s:3.6,a:"end",w:700})+(L0[1]?T(B.l-2,B.t+7,L0[1],{s:2.6,a:"end",f:GR}):"")+(L0[2]?T(B.l-2,B.t+10.2,L0[2],{s:2.6,a:"end",f:GR}):"");
+      POS[d.bmk]=rf(nr,B.l,B.t);
+      const cy=B.t+B.h/2, sx=B.l+9;
+      if(sy==="uhr"||sy==="treppe") s+=C(sx,cy,4.2,{w:.4})+L(sx,cy,sx,cy-2.8,.4)+L(sx,cy,sx+2.2,cy,.4);
+      if(sy==="daemmer") s+=T(sx,cy+1.6,"lx",{s:4.6,a:"middle",w:700});
+      if(sy==="stoss") s+=`<path d="M${sx-4} ${cy+1.5} L${sx-2} ${cy-1.5} L${sx} ${cy+1.5} L${sx+2} ${cy-1.5} L${sx+4} ${cy+1.5}" fill="none" stroke="${K}" stroke-width=".4"/>`;
+      if(sy==="lampe") s+=C(sx,cy,3.2,{w:.4})+L(sx-2.26,cy-2.26,sx+2.26,cy+2.26,.4)+L(sx+2.26,cy-2.26,sx-2.26,cy+2.26,.4);
+      KL.ORDER.forEach(m=>m.E.forEach(e=>{ if(e.d!==d) return; const x=KL.X.get(m), [a,b]=teile(d,e.c).map(p=>pinT(d,p));
+        POS[e.a.key]=POS[e.b.key]=rf(nr,x,B.t+4);
+        if(e.c==="a"){
+          if(sp){ if(anS0(T0)==="stoss") s+=`<path d="M${x-3} ${B.t+5} L${x-1.5} ${B.t+2} L${x} ${B.t+5} L${x+1.5} ${B.t+2} L${x+3} ${B.t+5}" fill="none" stroke="${K}" stroke-width=".35"/>`;
+            s+=T(x+6,B.t+.4,a,{s:2.4,f:GR})+T(x+6,B.b+2.6,b,{s:2.4,f:GR}); }
+          else if(KL.topN(m)) s+=T(x+.8,B.t+3.4,a,{s:2.4,f:GR})+T(x+7.8,B.t+3.4,b,{s:2.4,f:GR});
+          else s+=L(x,B.t,x,B.t+8,.37)+R(x-3,B.t+8,6,8,{f:"#fff",w:.37})+L(x,B.t+16,x,B.b,.37)+T(x+.8,B.t+3.4,a,{s:2.4,f:GR})+T(x+.8,B.b-1.2,b,{s:2.4,f:GR});
+          return; }
+        const def=(T0.k||[]).find(c=>c[0]===e.c)||[e.c,"S"], oe=def[1]==="Ö";
+        s+=L(x,B.t,x,B.t+3,.37)+(T0.sym==="taster"?taster(x,B.t+3,20,oe):oe?oeffner(x,B.t+3,20):kontakt(x,B.t+3,"",20))+L(x,B.t+23,x,B.b,.37);
+        s+=T(x+1,B.t+3.4,a,{s:2.4,f:GR})+T(x+1,B.b-1.2,b,{s:2.4,f:GR}); POS[`${d.bmk}|${e.c}`]=rf(nr,x,B.t+8); })); });
+    /* Außengeräte am Gerät (z. B. Lichtfühler am Dämmerungsschalter) */
+    KL.anh.forEach(A=>{ const B=KL.BX.get(A.h), N=A.x.N, xa=A.xa, xk=B.r+12, cxx=xa+7, cyy=B.t+13;
+      if(o.selP===A.x.p.id) s+=`<rect x="${B.r}" y="${B.t+3}" width="${xa+16-B.r}" height="20" fill="#FFD54F" fill-opacity=".25" stroke="#E0A800" stroke-width=".4"/>`;
+      s+=L(B.r,A.y1,xa,A.y1,.37)+L(B.r,A.y2,xa,A.y2,.37)+T(B.r-1,A.y1+.9,N[0].pin||"",{s:2.4,a:"end",f:GR})+T(B.r-1,A.y2+.9,N[N.length-1].pin||"",{s:2.4,a:"end",f:GR});
+      [[A.y1,tk(N[1],N[0])],[A.y2,tk(N[2],N[3])]].forEach(([y,ix])=>{ if(ix==null) return; s+=klemme(xk,y,"")+T(xk,y-1.5,st.cols[ix].tl,{s:2.1,a:"middle",f:GR}); });
+      s+=R(xa,B.t+4,14,18,{f:"#fff",w:.4,e:'stroke-dasharray="1.6 .9"'})+C(cxx,cyy,1.5,{f:K,s:K});
+      for(let q=0;q<8;q++){ const w=q*Math.PI/4; s+=L(f2(cxx+Math.cos(w)*2.4),f2(cyy+Math.sin(w)*2.4),f2(cxx+Math.cos(w)*3.8),f2(cyy+Math.sin(w)*3.8),.3); }
+      const ix=tk(N[1],N[2]), cb=ix!=null?st.cabs.find(c0=>c0.cols.includes(ix)):null, T0=Tt(A.d);
+      s+=T(xa,B.t+27.4,A.d.bmk,{s:3.2,w:700})+T(xa,B.t+30.8,A.d.bez||T0.t||"",{s:2.6,f:GR})+T(xa,B.t+34,[A.d.ort||"außen",cb&&[BMK(cb.w),cb.typ].filter(Boolean).join(" ")].filter(Boolean).join(" · "),{s:2.3,f:GR});
+      POS[A.d.bmk]=POS[N[1].key]=POS[N[2].key]=rf(nr,xa,B.t+8);
+      if(o.hits) s+=`<rect data-vpp="${X_(A.x.p.id)}" x="${B.r}" y="${B.t+3}" width="${xa+16-B.r}" height="20" fill="#000" fill-opacity="0" style="cursor:pointer"/>`; });
+    /* „-K0 schaltet:“ */
+    KL.TAB.forEach(T1=>{ const {d,R:Rw,x,y}=T1; s+=T(x,y+3,`${d.bmk} schaltet:`,{s:2.9,w:700});
+      Rw.forEach((r,i)=>{ const yy=y+9+i*5.4, cx0=x+2;
+        s+=r.art==="Ö"?oeffner(cx0,yy-3.6,5):kontakt(cx0,yy-3.6,"",5);
+        const ref=POS[`${d.bmk}|${r.a}-${r.b}`]||POS[`${d.bmk}|${r.c}`]||"";
+        s+=T(x+5,yy,`${r.a}–${r.b}`,{s:2.5,w:700})+(r.K.length?T(x+13,yy,r.K.map(k=>`${k.t1||""} (${BMK(k.kz)})`.trim()).join(", ")+(ref?`  /${ref}`:""),{s:2.5}):T(x+13,yy,"frei",{s:2.5,f:GR})); }); });
+    /* So funktioniert es */
+    const W=kompaktText(S,KL); if(W.length){ const bw=96, bh=10+W.length*4.4, re=Math.max(...KL.RECT.map(r=>r.r),KL.xR||0);
+      let bx=403-bw-2, by=30; if(re+8>bx){ bx=46; by=Math.max(...KL.RECT.map(r=>r.b),...KL.HN.map(H=>H.y))+8; }
+      if(by+bh+6<248){ s+=R(bx,by,bw,bh,{f:HELL2,s:"#D5DAE0",w:.3,rx:2})+T(bx+4,by+6,"So funktioniert es",{s:3.2,w:700});
+        W.forEach(([n0,t],i)=>s+=(n0?T(bx+4,by+11.6+i*4.4,n0,{s:2.5,w:700}):"")+T(bx+8.5,by+11.6+i*4.4,t,{s:2.5}));
+        s+=T(bx,by+bh+4.4,F?"Braun = L · Blau = N · Kreis = Klemme · gestrichelter Kasten = Gerät außen":"Strich-Punkt = N · Kreis = Klemme · gestrichelter Kasten = Gerät außen",{s:2.1,f:GR}); } }
+    if(VD&&VD.hinweise.length) VD.hinweise.slice(0,3).forEach((h,i)=>s+=T(46,244+i*3.4,"Hinweis: "+h,{s:1.6,f:"#B3261E"}));
+    return rahmen(nr,key,"Steuerstromlaufplan",S.name||"Schaltung",s+(o.notiz?o.notiz(key):"")); }
+  const anS0=T0=>(T0.an||{}).s||"";
   const X_=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
   /* ---- Klemmenplan: Leiste mit Querbrückern, Kabel nach außen ---- */
@@ -743,7 +897,7 @@ const VPG=(()=>{
     verdrahtung(M);
     M.gruppen.forEach(g=>g._teile=[]); let cuN=1; M.gruppen.forEach(g=>{ g.cu=g.rcd?`-CU${++cuN}`:""; }); o={...o,M};
     const HB=MAN?[]:packen(M.gruppen,espQ(M)?157:84); HB.forEach(b=>b.teile.forEach(t=>t.g._teile.push(t)));
-    const STB=[]; M.strg.forEach(S=>{ const mitBus=!!(S.bus&&S.bus.length); if(mitBus) STB.push({S,bus:true,P:[],teil:0}); if(mitBus&&!S.P.length) return; for(let i=0;i<Math.max(1,S.P.length);i+=9) STB.push({S,P:S.P.slice(i,i+9),teil:i}); });
+    const STB=[]; M.strg.forEach(S=>{ const mitBus=!!(S.bus&&S.bus.length); if(mitBus) STB.push({S,bus:true,P:[],teil:0}); if(mitBus&&!S.P.length) return; S._kl=!mitBus&&S.darst!=="aufgeloest"?kompaktLayout(S,M):null; if(S._kl){ STB.push({S,P:S.P,teil:0,kompakt:true}); return; } for(let i=0;i<Math.max(1,S.P.length);i+=9) STB.push({S,P:S.P.slice(i,i+9),teil:i}); });
     const Z0=bmlZeilen(M), nBml=Math.max(1,Math.ceil(Z0.length/VP_ZPS)), nVd=VD.drht.length?Math.ceil(VD.drht.length/VP_ZPS):0, ZA=aktZeilen(M), nAkt=ZA.length?Math.ceil(ZA.length/VP_ZPS):0, ZH=hinweisZeilen(M), nHw=ZH.length?Math.ceil(ZH.length/VP_ZPS):0;
     const KS=klemmenSeiten(VD.leisten), STK=stueckliste(VD.leisten); while(STK.length&&STK[STK.length-1].every(z=>z===""||z==null)) STK.pop(); const nStk=STK.length?Math.ceil(STK.length/VP_ZPS):0;
     const mitStrang=!!(M.strang&&M.strang.zeigen);
@@ -755,7 +909,7 @@ const VPG=(()=>{
       else if(!HB.length) B.push({key:"leer",titel:"Hauptstromlaufplan",unter:"noch keine Stromkreise",svg:rahmen(nr++,"leer","Hauptstromlaufplan","noch keine Stromkreise",T(210,130,"Im Verteiler sind noch keine Stromkreise angelegt.",{s:4,a:"middle",f:GR})),art:"hs"});
       if(HB.length>1) Object.entries(RO).forEach(([p,n])=>{ if(+n) ORDFEST[`cu:${nr+1}:${p}`]=+n; });   /* Schienen-Ziffern aus dem Import: erster Blattwechsel wie im Original */
       HB.forEach((b,i)=>{ b.teile.forEach(t=>{ if(t.fort) t.g.fortVon=`${nr-1}-B,11`; }); const key="hs"+i, n0=nr++; B.push({key,titel:"Hauptstromlaufplan",svg:hslpBlatt(n0,key,b,o,i?`${n0-1}-A,11`:"",i<HB.length-1?`${n0+1}-A,1`:""),unter:b.unter,art:"hs"}); });
-      STB.forEach((x,i)=>{ const key=`st-${x.S.id}-${x.bus?"bus":x.teil}`; B.push({key,titel:"Steuerstromlaufplan",unter:x.S.name||"Schaltung",svg:x.bus?busBlatt(nr++,key,x.S,M,o):steuerBlatt(nr++,key,x.S,x.P,x.teil,o),art:"st",sid:x.S.id}); });
+      STB.forEach((x,i)=>{ const key=`st-${x.S.id}-${x.bus?"bus":x.teil}`; B.push({key,titel:"Steuerstromlaufplan",unter:x.S.name||"Schaltung",svg:x.bus?busBlatt(nr++,key,x.S,M,o):x.kompakt?steuerKompakt(nr++,key,x.S,x.S._kl,o):steuerBlatt(nr++,key,x.S,x.P,x.teil,o),art:"st",sid:x.S.id}); });
       const Z=bmlZeilen(M); for(let i=0;i<nBml;i++){ const key="bml"+i; B.push({key,titel:"Betriebsmittelliste",unter:nBml>1?`Teil ${i+1}`:"Geräte im Verteiler",svg:tabelleBlatt(nr++,key,"Betriebsmittelliste","Geräte im Verteiler",BML_SP,Z.slice(i*VP_ZPS,i*VP_ZPS+VP_ZPS),o),art:"bml"}); }
       for(let i=0;i<nHw;i++){ const key="hw"+i; B.push({key,titel:"Hinweise",unter:nHw>1?`Teil ${i+1}`:"zu den Abgängen",svg:tabelleBlatt(nr++,key,"Hinweise","zu den Abgängen",HW_SP,ZH.slice(i*VP_ZPS,i*VP_ZPS+VP_ZPS),o),art:"hw"}); }
       const ZA2=aktZeilen(M); for(let i=0;i<nAkt;i++){ const key="akt"+i, n0=nr++; if(!i) (M.aktoren||[]).forEach(a=>{ POS[a.bmk]=String(n0); });
