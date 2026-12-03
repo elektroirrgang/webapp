@@ -2158,12 +2158,16 @@ const NAV_IOS=/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform===
 const navHaptik=(()=>{ let l=null; return ()=>{ try{ if(navigator.vibrate&&!NAV_IOS){ navigator.vibrate(8); return; } if(!NAV_IOS) return;
   if(!l){ l=document.createElement("label"); l.setAttribute("aria-hidden","true"); l.style.cssText="position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none"; l.innerHTML='<input type="checkbox" switch tabindex="-1">'; l.addEventListener("click",e=>e.stopPropagation()); document.body.appendChild(l); }
   l.click(); }catch(e){} }; })();
+/* Pille so breit wie der Eintrag, mindestens aber wie die Beschriftung + Luft (5 Bereiche + „+“ auf dem iPhone sind eng) */
+function navPille(nb,it){ const its=[...nb.querySelectorAll(".nav-item")], lb=it.querySelector("span:last-child"), klein=nb.classList.contains("klein");
+  const w=Math.max(it.offsetWidth,!klein&&lb?Math.ceil(lb.scrollWidth)+14:0), min=its[0].offsetLeft, max=its[its.length-1].offsetLeft+its[its.length-1].offsetWidth;
+  const x=Math.max(min,Math.min(max-w,it.offsetLeft+it.offsetWidth/2-w/2)); return [Math.round(x),w]; }
 function navIndSetzen(){
   const nb=$("#navbar"); if(!nb||nb.hidden||!navGleit()) return;
   let ind=nb.querySelector(".nav-ind"); const neu=!ind;
   if(neu){ ind=document.createElement("span"); ind.className="nav-ind"; nb.prepend(ind); }
   const it=nb.querySelector('.nav-item[aria-current="page"]'); if(!it){ ind.style.opacity=0; return; }
-  const satz=navSatz(nb), pos=[it.offsetLeft,it.offsetWidth];
+  const satz=navSatz(nb), pos=navPille(nb,it);
   if(neu&&NAV_IND_ALT&&NAV_IND_ALT[2]===satz){ ind.style.transition="none"; ind.style.opacity=1; ind.style.translate=`${NAV_IND_ALT[0]}px 0`; ind.style.width=NAV_IND_ALT[1]+"px"; ind.offsetWidth; ind.style.transition=""; }
   ind.style.opacity=1; ind.style.translate=`${pos[0]}px 0`; ind.style.width=pos[1]+"px";
   NAV_IND_ALT=[pos[0],pos[1],satz];
@@ -2192,7 +2196,7 @@ function navIndSetzen(){
     if(!it||it.getAttribute("aria-current")==="page"||it.getAttribute("aria-disabled")==="true") return;
     e.stopPropagation(); e.preventDefault(); const ind=nb.querySelector(".nav-ind");
     nb.querySelectorAll('.nav-item[aria-current="page"]').forEach(x=>x.removeAttribute("aria-current")); it.setAttribute("aria-current","page");
-    if(ind){ ind.style.opacity=1; ind.style.translate=`${it.offsetLeft}px 0`; ind.style.width=it.offsetWidth+"px"; NAV_IND_ALT=[it.offsetLeft,it.offsetWidth,navSatz(nb)]; }
+    if(ind){ const [px,pw]=navPille(nb,it); ind.style.opacity=1; ind.style.translate=`${px}px 0`; ind.style.width=pw+"px"; NAV_IND_ALT=[px,pw,navSatz(nb)]; }
     navHaptik(); requestAnimationFrame(()=>requestAnimationFrame(()=>it.click())); },true);
   /* iPhone: beim Runterscrollen wird das Dock flacher (Beschriftung weg), beim Hochscrollen wieder normal – Max 03.12.2026 */
   if(NAV_IOS){ const mq=matchMedia("(max-width:743px)"); let y0=scrollY, acc=0; const klein=k=>{ if(nb.classList.contains("klein")!==k) nb.classList.toggle("klein",k); };
