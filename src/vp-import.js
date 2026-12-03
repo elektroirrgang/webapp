@@ -24,6 +24,29 @@ async function vpHagerLesen(buf){ const lib=await pdfjsLaden(), doc=await lib.ge
         const K=W.filter(w=>w.x>b.x+5&&w.x<b.x+130&&w.y>b.y-6&&w.y<b.y+45), ist=re=>K.some(w=>re.test(w.s));
         const typ=ist(/^Gateway$/i)||ist(/^DALI$/)?"daligw":ist(/^Spg\.?/i)||ist(/^Spannungsvers/i)?"knxsv":""; if(!typ) return;
         R.bus.push({bmk:kz,art,adr,ma,typ,t:typ==="knxsv"?"Spg.vers.":"Gateway"}); }); }
+    /* 03.12.2026 (Rescue Service Blatt 8): Steuerung aus dem Steuerstromlaufplan – Zeitschaltuhr -P1, Dämmerungsschalter -P0 mit Fühler, Schütz -K0.
+       Welcher Kontakt die Spule schaltet: die Kontaktnummern stehen in derselben Spalte wie „A1“. Klemmennummern (direkt unter „-X3.1“) zählen nicht. */
+    if(/Steuerstromlaufplan/.test(txt)){ const DV=W.filter(w=>!w.rot&&/^-[PKQS]\d+$/.test(w.s)&&w.y>40&&w.y<H-90).sort((a,b)=>a.y-b.y||a.x-b.x);
+      const XL=W.filter(w=>w.rot&&/^-X\d+(\.\d+)?$/.test(w.s)), istKl=n=>XL.some(x=>Math.abs(x.x-n.x)<10&&n.y>x.y-2&&n.y-x.y<30);
+      const st=R.st=R.st||{geraete:[],pfade:[],leiste:""};
+      if(XL.length&&!st.leiste){ const c={}; XL.forEach(x=>c[x.s]=(c[x.s]||0)+1); st.leiste=Object.entries(c).sort((a,b)=>b[1]-a[1])[0][0]; }
+      const neuG=[]; DV.forEach(d=>{ if(st.geraete.some(x=>x.bmk===d.s)||neuG.some(x=>x.bmk===d.s)) return;
+        const code=(W.find(w=>!w.rot&&(/^[A-Z]{2,5}\d{2,4}[A-Z]?$/.test(w.s)||/^[A-Z]{3,5}$/.test(w.s))&&!/^(AC|DC)$/.test(w.s)&&w.y>d.y+1&&w.y<d.y+22&&Math.abs(w.x-d.x)<30)||{}).s||"";
+        const a1=W.find(w=>/^A1$/.test(w.s)&&w.x>d.x&&w.x<d.x+45&&Math.abs(w.y-d.y)<16);
+        const fu=W.find(w=>/^Fühler$/i.test(w.s)&&w.x>d.x&&w.x<d.x+240&&w.y>d.y&&w.y<d.y+90);
+        let typ=a1?(/^EPN|^ETS/.test(code)?"stoss":"schuetz2"):fu?"daemmer":/^-P/.test(d.s)?"uhr":"relais";
+        if(typ==="schuetz2"&&W.some(w=>/^[5-8]$/.test(w.s)&&Math.abs(w.x-a1.x)<45&&w.y>a1.y+40&&w.y<a1.y+110)) typ="schuetz4";
+        /* Anschlüsse L/N: Nummer direkt über dem Buchstaben (z. B. EE181: L = 2, N = 1) */
+        const pins={}; W.filter(w=>!w.rot&&/^[LN]$/.test(w.s)&&w.x>d.x+20&&w.x<d.x+90&&Math.abs(w.y-d.y)<20).forEach(l=>{ const n=W.filter(v=>/^\d{1,2}$/.test(v.s)&&Math.abs(v.x-l.x)<12&&l.y-v.y>0&&l.y-v.y<16&&!istKl(v)).sort((p,q)=>Math.abs(p.x-l.x)-Math.abs(q.x-l.x))[0]; if(n) pins[l.s]=n.s; });
+        if(pins.L&&pins.L===pins.N){ delete pins.L; delete pins.N; }
+        neuG.push({bmk:d.s,x:d.x,y:d.y,typ,art:code,a1:a1?{x:a1.x,y:a1.y}:null,fu:fu?{x:fu.x,y:fu.y}:null,pins}); });
+      /* Treiber jeder Spule: Kontaktnummern in der Spalte von A1, oberhalb der Spule, im Kasten eines anderen Geräts */
+      neuG.filter(c=>c.a1).forEach(c=>{ const N=W.filter(w=>/^\d{1,2}$/.test(w.s)&&Math.abs(w.x-c.a1.x-4)<14&&w.y<c.a1.y-6&&!istKl(w)).sort((a,b)=>a.y-b.y);
+        const drv=neuG.filter(g=>g!==c&&!g.a1).find(g=>N.some(n=>n.x>g.x-25&&n.x<g.x+170&&n.y>g.y-20&&n.y<g.y+95)); if(!drv) return;
+        const P=N.filter(n=>n.x>drv.x-25&&n.x<drv.x+170&&n.y>drv.y-20&&n.y<drv.y+95).map(n=>n.s); if(P.length>=2){ drv.pins["11"]=P[0]; drv.pins["14"]=P[P.length-1]; } c.drv=drv.bmk; });
+      /* Fühler am Dämmerungsschalter: die beiden Nummern unter „Fühler“ */
+      neuG.filter(g=>g.typ==="daemmer"&&g.fu).forEach(g=>{ const F=W.filter(w=>/^\d$/.test(w.s)&&w.x>g.fu.x-6&&w.x<g.fu.x+34&&w.y>g.fu.y&&w.y<g.fu.y+26).sort((a,b)=>a.x-b.x); if(F.length>=2){ g.pins.S1=F[0].s; g.pins.S2=F[1].s; } });
+      st.geraete.push(...neuG); }
     if(!/Hauptstromlaufplan/.test(txt)) continue; R.hs++;
     /* Ordnungsziffern 1:1 übernehmen: Schienen am rechten Rand (erstes Blatt, „L1 1“ … „PE 9“) und Pfeile zur Steuerung („10“ unter „L3“) */
     if(R.hs===1){ const Wd=pg.getViewport({scale:1}).width; W.filter(l=>!l.rot&&/^(L[123]|N|PE)$/.test(l.s)&&l.x>Wd*.75).forEach(l=>{ const n=W.find(u=>!u.rot&&/^\d{1,2}$/.test(u.s)&&Math.abs(u.y-l.y)<2&&u.x>l.x&&u.x<l.x+25); if(n){ R.railNr=R.railNr||{}; if(!R.railNr[l.s]) R.railNr[l.s]=+n.s; } }); }
@@ -107,7 +130,8 @@ async function vpHagerLesen(buf){ const lib=await pdfjsLaden(), doc=await lib.ge
   const ohne=R.abgaenge.filter(a=>!a.ls); R.ohneLs=ohne;
   const ak=ohne.filter(a=>a.akt&&/^-D/.test(a.akt)), sch=ohne.filter(a=>a.akt&&/^-K/.test(a.akt));
   if(ak.length) R.hinweise.push(`${ak.length} Abgäng${ak.length===1?"":"e"} an KNX-Aktorkanälen (${ak.slice(0,3).map(a=>`${a.zeilen.join(" ")} über ${a.akt}`).join("; ")}) – noch nicht als Stromkreis angelegt.`);
-  if(sch.length) R.hinweise.push(`${sch.length} Abgang${sch.length===1?"":"/Abgänge"} hinter einem Schütz (${sch.slice(0,3).map(a=>`${a.zeilen.join(" ") || a.leiste} über ${a.akt.split(" ")[0]}`).join("; ")}) – geschaltet über Steuerung (z. B. Zeitschaltuhr), wird noch nicht übernommen.`);
+  if(R.st&&R.st.geraete.length) R.hinweise.push(`Steuerstromlaufplan: ${R.st.geraete.map(d=>`${d.bmk}${d.art?" "+d.art:""}`).join(", ")} auf ${R.st.leiste||"eigener Leiste"} – wird als Steuerung übernommen.`);
+  if(sch.length) R.hinweise.push(`${sch.length} Abgang${sch.length===1?"":"/Abgänge"} hinter einem Schütz (${sch.slice(0,3).map(a=>`${a.zeilen.join(" ") || a.leiste} über ${a.akt.split(" ")[0]}`).join("; ")}) – ohne eigenen LS, wird noch nicht als Abgang angelegt. Bitte am PC ergänzen.`);
   const rest=ohne.filter(a=>!a.akt); if(rest.length) R.hinweise.push(`${rest.length} Abgänge ohne erkennbaren LS: ${rest.map(a=>`${a.abg}${a.zeilen.length?" "+a.zeilen.join(" "):""}`).join(", ")}`);
   return R; }
 
@@ -180,6 +204,19 @@ async function vpImportOk(){ if(!VPI) return; const F=formVals(); let gid=nav.g,
   /* Einspeisung aus dem Plan: Kabel-BMK, Abgang-BMK, Herkunft (z. B. „HV1“ – gibt es den Verteiler im Gebäude, wird er verknüpft) */
   if(v&&VPI.R&&VPI.R.esp){ const X=VPI.R.esp; v.vplan=v.vplan||{}; const es=v.vplan.esp=v.vplan.esp||{}; if(X.w&&!es.w) es.w=X.w; if(X.abg&&!es.abg) es.abg=X.abg;
     if(X.von&&!es.von&&!es.vonTxt){ const z=g.verteiler.find(x=>x.id!==vId&&norm(x.name)===norm(X.von)); if(z){ es.q="vt"; es.von=z.id; } else es.vonTxt=X.von; } }
+  /* 03.12.2026: Steuerung aus dem Steuerstromlaufplan (Geräte, Strompfade). Steuersicherung = der LS, dessen Abgang auf der Leiste der Steuerung liegt (Rescue: -F3.1 auf -X3.1) */
+  if(v&&VPI.R&&VPI.R.st&&VPI.R.st.geraete.length){ const X=VPI.R.st; v.strg=v.strg||[];
+    const ls=g.stromkreise.find(s=>s.vId===vId&&s.vp&&X.leiste&&norm(s.vp.leiste)===norm(X.leiste))||g.stromkreise.find(s=>s.vId===vId&&A.some(({e})=>e.steuer&&norm(e.kz)===norm(s.nr)));
+    let S=v.strg.find(S=>(S.geraete||[]).some(d=>X.geraete.some(x=>x.bmk===d.bmk)));
+    if(!S){ S=v.strg.find(S=>!(S.geraete||[]).length&&(!ls||S.ls===ls.id)); if(!S){ S={id:uid(),name:"Steuerung",leiste:X.leiste||"-X2",ls:ls?ls.id:"",geraete:[],pfade:[]}; v.strg.push(S); }
+      const BEZ={uhr:"Zeitschaltuhr",daemmer:"Dämmerungsschalter",schuetz2:"Schütz",schuetz4:"Schütz",stoss:"Stromstoßschalter",relais:"Relais"}, id={};
+      S.geraete=X.geraete.map(d=>{ const o={id:uid(),typ:d.typ,bmk:d.bmk,bez:BEZ[d.typ],...(d.art?{art:d.art}:{})}; if(Object.keys(d.pins).length) o.pins={...d.pins}; id[d.bmk]=o.id; return o; });
+      const sk=ls?{sk:ls.id}:{sk:""}, P=[];
+      X.geraete.filter(d=>d.typ==="uhr"||d.typ==="daemmer").forEach(d=>P.push({id:uid(),bez:`Versorgung ${BEZ[d.typ]}`,von:sk,el:[{g:id[d.bmk],c:"a"}],nach:"N"}));
+      X.geraete.filter(d=>d.typ==="daemmer"&&d.fu).forEach(d=>{ const B=S.geraete.map(x=>x.bmk); let n=1; while(B.includes(`-B${n}`)) n++; const f={id:uid(),typ:"fuehler",bmk:`-B${n}`,bez:"Lichtfühler",ort:"außen"}; S.geraete.push(f);
+        P.push({id:uid(),bez:"Lichtfühler",von:{g:id[d.bmk],pin:"S1"},el:[{g:f.id,c:"f"}],nach:{g:id[d.bmk],pin:"S2"}}); });
+      X.geraete.filter(d=>d.a1).forEach(d=>P.push({id:uid(),bez:`${BEZ[d.typ]} ${d.bmk}`,von:sk,el:[...(d.drv?[{g:id[d.drv],c:"11-14"}]:[]),{g:id[d.bmk],c:"a"}],nach:"N"}));
+      S.pfade=P; if(S.name==="Steuerung"&&X.geraete.some(d=>d.typ==="daemmer")) S.name="Außenbeleuchtung"; if(X.leiste) S.leiste=X.leiste; if(ls) S.ls=ls.id; } }
   /* Busgeräte (KNX-Spannungsversorgung, DALI-Gateways) an die Steuerung hängen, die der Steuerungs-LS versorgt */
   if(v&&VPI.R&&VPI.R.bus&&VPI.R.bus.length){ v.strg=v.strg||[]; let S=v.strg.find(S=>S.ls&&A.some(({e})=>e.steuer&&g.stromkreise.some(x=>x.id===S.ls&&norm(x.nr)===norm(e.kz))))||v.strg[0];
     if(!S){ S={id:uid(),name:"Busgeräte",leiste:"-X2",ls:"",geraete:[],pfade:[]}; v.strg.push(S); }
