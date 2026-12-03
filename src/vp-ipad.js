@@ -37,28 +37,39 @@ function vpiOpt(){ if(!vpiAnm()) return "";
   const alle=()=>fa(VPN_FARBE,VP.stil.farbe);
   let h="";
   if(w==="stift") h=gr()+tr+alle();
-  else if(w==="marker"){ const akt=VP.stil.farbe==="rot"||VP.stil.farbe==="schwarz"?"gelb":VP.stil.farbe; h=fa(VPN_FARBE.filter(x=>["gelb","gruen","blau"].includes(x[0])),akt)+tr+hint("Festhalten macht den Strich gerade"); }
-  else if(w==="text") h=alle()+tr+hint("Antippen und schreiben");
+  else if(w==="marker"){ const akt=VP.stil.farbe==="rot"||VP.stil.farbe==="schwarz"?"gelb":VP.stil.farbe; h=fa(VPN_FARBE.filter(x=>["gelb","gruen","blau"].includes(x[0])),akt); }
+  else if(w==="text") h=alle();
   else if(vpiIstForm(w)) h=VPI_FORM.map(([f,t])=>`<button type="button" class="vpad-b" data-act="vpiForm" data-v="${f}" aria-pressed="${w===f}" aria-label="${t}" title="${t}">${vpiIc(f)}</button>`).join("")+tr+gr()+tr+alle();
-  else if(w==="radierer") h=hint("Über Anmerkungen wischen – sie werden gelöscht");
+  else if(w==="radierer") h="";
   else if(VP.nsel&&VP.nsel.size) h=gr()+tr+alle();
-  else h=hint("Abgang oder Anmerkung antippen");
-  return `<div class="vpad-opt">${h}</div>`; }
+  
+  return h?`<div class="vpad-opt">${h}</div>`:""; }
 function vpiBlaetter(S,b){ return `<div class="vpad-pop vpad-bl-pop" role="dialog" aria-label="Blätter"><div class="vpad-pt">Blätter <small>${S.length}</small></div><div class="vpad-bl-l">${S.map((x,i)=>`<button type="button" data-act="vpBlatt" data-v="${i}" ${i===b?'aria-current="true"':""}><b>${i+1}</b><span>${esc(x.titel||"Blatt")}${x.unter&&x.art!=="deck"?`<small>${esc(x.unter)}</small>`:""}</span></button>`).join("")}</div></div>`; }
 function vpiMehr(){ const seg=(L,act,akt)=>`<div class="vpad-seg">${L.map(([v,t])=>`<button type="button" data-act="${act}" data-v="${v}" aria-pressed="${akt===v}">${t}</button>`).join("")}</div>`;
   return `<div class="vpad-pop vpad-mehr-pop" role="dialog" aria-label="Ansicht und Drucken">
     <div class="vpad-pt">Druckbild</div>${seg([["f","Farbig"],["s","Schwarz-Weiß"]],"vpFarbe",VP.farbe?"f":"s")}
     <div class="vpad-pt">Ansicht</div>${seg(VP_ANS_OPT.map(([v,t])=>[v,t]),"vptAns",VP.ans)}
-    <div class="vpad-zeilen"><button type="button" data-act="vpPanelTog">${vpiIc("panel")}<span>Eigenschaften ${VP.panel?"ausblenden":"einblenden"}</span></button><button type="button" data-act="vpDrucken">${vpiIc("druck")}<span>Drucken oder als PDF</span></button></div>
-    <p class="vpad-info">Ansehen und anmerken. Den Plan selbst ändert man am PC.</p></div>`; }
-/* Eigenschaften auf dem iPad: nur lesen, schlicht als schwebende Karte rechts (Max 03.12.2026: „muss einfacher werden“) */
+    <div class="vpad-zeilen"><button type="button" data-act="vpDrucken">${vpiIc("druck")}<span>Drucken oder als PDF</span></button></div>
+    <p class="vpad-info">Anmerken und Abgänge einstellen. Neue Abgänge, Blätter und Umbauten am PC.</p></div>`; }
+/* Eigenschaften auf dem iPad: schwebende Karte rechts, schlicht, aber zum Einstellen (Max 03.12.2026).
+   Beschriftung, Absicherung, Leitung, Länge, Kabel, Phase und Hinweis lassen sich ändern; Klemmen, FI und Aktor nur lesen.
+   Gespeichert wird über die vorhandenen Felder (f_vpWas …, vpLs…, vpKab…, vpPh, data-vs="hw") – freigegeben mit vpDarfAbg. */
 function vpadKarte(M){ const k=VP.sel&&M.kreise.find(x=>x.id===VP.sel); if(!k) return "";
-  const n=M.kreise.length, i=M.kreise.indexOf(k), z=(t,v)=>v?`<div class="vpad-z"><span>${t}</span><b>${esc(String(v))}</b></div>`:"";
+  const n=M.kreise.length, i=M.kreise.indexOf(k), ed=typeof vpDarfAbg==="function"&&vpDarfAbg(), dis=ed?"":"disabled";
+  const z=(t,v)=>v?`<div class="vpad-z"><span>${t}</span><b>${esc(String(v))}</b></div>`:"", ab=(t,h)=>`<div class="vpad-ab"><div class="vpad-pt">${t}</div>${h}</div>`;
   const kl=k.intern?[`zur Steuerung ${k.intern.leiste||""}`.trim()]:(k.funk||[]).map((f,j)=>f.startsWith("L")?`${(k.kl&&k.kl[j])||"–"} (${f==="L"?k.ph:f})`:f);
-  const abs=[k.schutz||"ohne Absicherung",k.p3?"3-polig":"1-polig",k.rcbo?"FI/LS":""].filter(Boolean).join(" · ");
-  return `<aside class="vpad-pop vpad-karte" aria-label="Abgang ${esc(k.kz)}"><div class="vpad-kk"><div class="vpad-kt"><b>${esc(k.kz)} ${esc(k.bez||"")}</b><small>Abgang ${i+1} von ${n}</small></div>
-      <button type="button" class="vpad-b" data-act="vpAbg" data-v="-1" aria-label="Vorheriger Abgang" ${i>0?"":"disabled"}>${vpiIc("zurueck")}</button><button type="button" class="vpad-b" data-act="vpAbg" data-v="1" aria-label="Nächster Abgang" ${i<n-1?"":"disabled"}>${vpiIc("weiter")}</button><button type="button" class="vpad-b vpad-rund" data-act="vpiZu" aria-label="Schließen">${vpiIc("zu")}</button></div>
-    <div class="vpad-zn">${z("Absicherung",abs)}${z("FI davor",k.rcdKz)}${z("Gerät",k.gerat)}${z("Leitung",k.kabRoh||(k.intern?"":"nicht eingetragen"))}${z("Länge",k.m!=null?String(k.m).replace(".",",")+" m":"")}${z("Kabel",k.vp&&k.vp.w||k.wAuto)}${z("Phase",k.p3?"L1 L2 L3":(k.vp&&k.vp.ph)||k.phAuto)}${z(`Klemmen ${k.leiste||""}`.trim(),kl.join(" · "))}${z("KNX-Aktor",k.akt?`${k.akt.bmk} · Kanal ${k.akt.kanal}`:"")}${z("Spannungsfall",k.du?String(k.du).replace(".",",")+" %":"")}${z("Hinweis",k.hinweis)}</div></aside>`; }
+  const segP=(L,akt)=>`<div class="vpad-seg">${L.map(([v,t])=>`<button type="button" data-act="vpPh" data-v="${v}" aria-pressed="${akt===v}" ${dis}>${t}</button>`).join("")}</div>`;
+  const kopf=`<div class="vpad-kk"><div class="vpad-kt"><b>${esc(k.kz)} ${esc(k.bez||"")}</b><small>Abgang ${i+1} von ${n}</small></div>
+      <button type="button" class="vpad-b" data-act="vpAbg" data-v="-1" aria-label="Vorheriger Abgang" ${i>0?"":"disabled"}>${vpiIc("zurueck")}</button><button type="button" class="vpad-b" data-act="vpAbg" data-v="1" aria-label="Nächster Abgang" ${i<n-1?"":"disabled"}>${vpiIc("weiter")}</button><button type="button" class="vpad-b vpad-rund" data-act="vpiZu" aria-label="Schließen">${vpiIc("zu")}</button></div>`;
+  const inhalt=`<fieldset class="vpad-fs" ${dis}>
+      ${ab("Beschriftung",`<div class="vp-2">${tf("vpWas","Was",k.was||"",{form:true,ph:"z. B. Steckdosen"})}${tf("vpWo","Wo",(k.vp&&k.vp.t2)||k.wo||"",{form:true,ph:"z. B. Küche"})}</div>`)}
+      ${ab("Absicherung",vpAbsWahl(k))}
+      ${k.intern?"":ab("Leitung",vpLeitungWahl(k)+`<div class="vp-2">${tf("vpM","Länge",k.m!=null?String(k.m).replace(".",","):"",{form:true,im:"decimal",sfx:"m",ph:"unbekannt"})}${tf("vpW","Kabel",(k.vp&&k.vp.w)||"",{form:true,ph:k.wAuto||""})}</div>`)}
+      ${k.p3?"":ab("Phase",segP([["",`Auto ${k.phAuto||""}`.trim()],["L1","L1"],["L2","L2"],["L3","L3"]],(k.vp&&k.vp.ph)||""))}
+      ${ab("Hinweis",`<div class="tf fl"><textarea data-vs="hw" placeholder="z. B. Außenuhr über dem Eingang">${esc((k.vp&&k.vp.hinweis)||"")}</textarea><label>Hinweis zum Abgang</label></div>`)}
+    </fieldset>
+    ${ab("Im Plan",`${z("FI davor",k.rcdKz)}${z(`Klemmen ${k.leiste||""}`.trim(),kl.join(" · "))}${z("KNX-Aktor",k.akt?`${k.akt.bmk} · Kanal ${k.akt.kanal}`:"")}${z("Spannungsfall",k.du?String(k.du).replace(".",",")+" %":"")}`)}`;
+  return `<aside class="vpad-pop vpad-karte" aria-label="Abgang ${esc(k.kz)}">${kopf}<div class="vpad-zn">${inhalt}</div></aside>`; }
 function vpiHuelle({M,S,b,name,inhalt}){ const tabelle=VP.ans==="tabelle", B=S[b]||{};
   const bar=`<header class="vpad-bar"><div class="vpad-li"><button type="button" class="vpad-b vpad-rund" data-act="pwZur" aria-label="${PW_PROG?"Zur Übersicht":"Zurück"}" title="${PW_PROG?"Zur Übersicht":"Zurück"}">${vpiIc("zurueck")}</button><div class="vpad-tt"><b>${esc(name)}</b><small>${esc(M.D.kunde||"Verteilerplan")}</small></div></div>
     ${vpiWerkzeuge()}

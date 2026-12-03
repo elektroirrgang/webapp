@@ -126,7 +126,7 @@ function vsListe(M,darf){ return `<div class="lbl">Steuerungen</div><div class="
   ${darf?`<button type="button" class="btn-text vs-plus" data-act="vsNeu">${icon("add")}Neue Steuerung</button>`:""}</div>`; }
 
 /* ---- Ändern ---- */
-document.addEventListener("change",e=>{ const el=e.target; if(!el||!el.dataset||!el.dataset.vs||nav.v!=="vplan"||!vpDarf()) return; const r=vsV(); if(!r) return; const [art,a,b,c]=el.dataset.vs.split("|"), w=String(el.value||"").trim();
+document.addEventListener("change",e=>{ const el=e.target; if(!el||!el.dataset||!el.dataset.vs||nav.v!=="vplan"||!(vpDarf()||(el.dataset.vs==="hw"&&vpDarfAbg()))) return; const r=vsV(); if(!r) return; const [art,a,b,c]=el.dataset.vs.split("|"), w=String(el.value||"").trim();
   if(art==="sch"){ const S=vsS(r,a); if(!S) return; if(b==="leiste"){ const alt=S.leiste; S.leiste=w||alt; r.g.stromkreise.forEach(s=>{ if(s.vp&&s.vp.leiste===alt) s.vp.leiste=S.leiste; }); } else S[b]=w; }
   else if(art==="bus"){ const S=vsS(r,a), d=S&&(S.bus||[])[+b]; if(!d) return; if(c==="bmk"&&!w) return; if(w) d[c]=c==="bmk"&&!w.startsWith("-")?"-"+w:w; else delete d[c]; }
   else if(art==="dev"||art==="pin"){ const S=(r.v.strg||[]).find(s=>s.geraete.some(d=>d.id===a)), d=S&&S.geraete.find(x=>x.id===a); if(!d) return;
