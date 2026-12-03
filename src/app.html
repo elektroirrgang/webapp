@@ -1040,7 +1040,7 @@ const GROUPS = [
     {k:"u2", l:"Spannung L2 – N", u:"V", soll:"207 – 253 V", t:v=>v>=207&&v<=253, p3:true},
     {k:"u3", l:"Spannung L3 – N", u:"V", soll:"207 – 253 V", t:v=>v>=207&&v<=253, p3:true},
     {k:"unpe", l:"Spannung N – PE", u:"V", soll:"≈ 0 V (Richtwert < 10 V)", t:v=>v<10},
-    {k:"dreh", l:"Drehfeld", type:"sel", opts:["rechts (123)","links (321)"], soll:"rechts", t:v=>v.startsWith("rechts"), p3:true},
+    {k:"dreh", l:"Drehfeld", type:"sel", opts:["rechts (123)","links (321)"], soll:"rechts empfohlen, links zulässig", psoll:"rechts empf., links zulässig", p3:true},   /* Max 03.12.2026: links ist kein Mangel, nur ein Hinweis */
     {k:"zs1", l:"Zs L1 – PE", d:"Mode std. RCD", u:"Ω", zs:true},
     {k:"zs2", l:"Zs L2 – PE", u:"Ω", zs:true, p3:true},
     {k:"zs3", l:"Zs L3 – PE", u:"Ω", zs:true, p3:true},
@@ -1147,6 +1147,7 @@ const dcAlt=s=>(s.lp||[]).some(lp=>lp&&lp.v&&lp.v.dc6!=null&&lp.v.dc6!==""&&(lp.
 function rowVisible(r,s){ if(r.dcAlt&&!dcAlt(s)) return false; if(r.dcNeu&&dcAlt(s)) return false; if(r.rcdw) return !!s.rcdIntern; if(r.rcd&&s.rcdIntern) return false; if(r.isoAlt) return isoAlt(s); if(r.iso&&isoAlt(s)) return false; if(r.isoN&&!s.isoN) return false; if(r.isoLL&&s.isoOhneLN) return false; if(r.isoLL&&s.isoN&&!(s.lp||[]).some(lp=>lp&&lp.v&&lp.v[r.k]!=null&&lp.v[r.k]!=="")) return false; if(r.p3&&s.phasen===1) return false; if(r.dc){ const i=rcdInfo(s); if(!i.dc&&i.t!=="A-EV") return false; } return true; }
 /* Kurzschlussstrom aus der Schleifenimpedanz: Ik = U0 / Zs mit U0 = 230 V (Max 12.11.2026) */
 const IK_U0=230;
+const drehText=v=>String(v||"").startsWith("links")?"Linkes Drehfeld – kein Mangel, nur zur Info. Rechts ist der Normalfall.":"";
 function ikText(val,lang){ const z=num(val); if(isNaN(z)||z<=0) return ""; const ik=IK_U0/z;
   return lang?`Ik = ${IK_U0} V / ${fmt(z,z<1?3:2)} Ω = ${fmt(ik,2)} A`:`Ik ${ik>=100?Math.round(ik):fmt(ik,1)} A`; }
 function evalRow(r,val,s){
@@ -2385,7 +2386,7 @@ function saeuleView(){
     for(const r of rows){
       if(r.opt&&!optOpen){ optOpen=true; const hasVal=rows.some(x=>x.opt&&lp.v[x.k]); h+=`</div><details class="optrows"${hasVal?" open":""}><summary>Zusätzliche Messungen (optional)</summary><div class="mgrid">`; }
       const val=lp.v[r.k]??"", e=evalRow(r,val,s), path=`${lb}v.${r.k}`;
-      const txt=`<div class="txt"><div class="l">${esc(r.l)}</div><div class="s"><span data-soll="${r.k}">${esc(sollOf(r,s))}</span>${r.d?` · ${esc(r.d)}`:""}</div>${r.zs?`<div class="s ik" data-ik="${path}">${esc(ikText(val,true))}</div>`:""}</div>`;
+      const txt=`<div class="txt"><div class="l">${esc(r.l)}</div><div class="s"><span data-soll="${r.k}">${esc(sollOf(r,s))}</span>${r.d?` · ${esc(r.d)}`:""}</div>${r.zs?`<div class="s ik" data-ik="${path}">${esc(ikText(val,true))}</div>`:""}${r.k==="dreh"?`<div class="s" data-dreh="${path}">${esc(drehText(val))}</div>`:""}</div>`;
       if(r.type==="chk") h+=`<div class="mrow">${txt}<div class="ctl wide">${seg("chk",val,[["ok","i.O."],["nok","n.i.O."]],"ev").replace(/data-act="chk"/g,`data-act="chk" data-path="${path}"`)}</div></div>`;
       else if(r.type==="sel") h+=`<div class="mrow" data-dot="${path}" data-state="${e}">${txt}<div class="ctl wide"><div class="tf"><select id="${path}" data-bind="${path}" aria-label="${esc(r.l)}">${["",...r.opts].map(o=>`<option value="${esc(o)}" ${o===val?"selected":""}>${o?esc(o):"–"}</option>`).join("")}</select><span class="arr">${icon("drop")}</span></div></div></div>`;
       else h+=`<div class="mrow" data-dot="${path}" data-state="${e}">${txt}<div class="ctl"><div class="tf"><input id="${path}" data-bind="${path}" ${PL_ART[r.k]?`data-pl="${PL_ART[r.k]}"`:""} inputmode="decimal" value="${esc(val)}" placeholder=" " autocomplete="off" aria-label="${esc(r.l)} in ${esc(r.u)}"><span class="sfx">${esc(r.u)}</span></div></div></div>`;
@@ -3168,6 +3169,7 @@ document.addEventListener("input",ev=>{ if(ev.target.id==="kpQ"){ const l=$("#kp
   if(m[2]==="name"&&nav.v==="saeule"){ $("#topTitle span").textContent=sName(s,+m[1]); const h=$(".sk h1"); if(h) h.textContent=sName(s,+m[1]); }
   if(m[2]==="typ"){ const r=s.katId&&DB.katalog.get(s.katId); if(r&&katNorm(s.typ)!==katNorm(katVoll(r))){ delete s.katId; const w=$("#katWahl"); if(w) w.value=""; } }
   { const ik=document.querySelector(`[data-ik="${path}"]`); if(ik) ik.textContent=ikText(el.value,true); }
+  { const dr=document.querySelector(`[data-dreh="${path}"]`); if(dr) dr.textContent=drehText(el.value); }
   if(["absIn","zsMan"].includes(m[2])){ const c=$("#calc"); if(c) c.textContent=zsInfo(s).calc; }
   refresh();
 });
@@ -3778,6 +3780,10 @@ function buildPDF(P){
       if(N.length){ const w=N.map(x=>`${s.lps>1?`LP ${x.li+1} `:""}L${x.j+1}: ${fmt(x.v,3)} Ω`).join(", "), vmax=Math.max(...N.map(x=>x.v)), ikMin=230/vmax;
         const txt=`Hinweis Schleifenimpedanz (${w}): über dem LS-Richtwert ${fmt(z.zul,2)} Ω (2/3 von U0/Ia). Der Fehlerschutz bei Körperschluss erfolgt über den RCD ${fmt(num(s.idn))} mA: Zs ≤ U0 / IΔn = 230 V / ${fmt(num(s.idn)/1000,3)} A = ${fmt(zr,2)} Ω – erfüllt.`
           +(Ia?(ikMin>=Ia?` Ik = 230 V / ${fmt(vmax,3)} Ω = ${fmt(ikMin,2)} A ≥ Ia = ${fmt(Ia)} A – der LS schaltet Kurzschlüsse weiterhin unverzögert ab.`:` Ik = 230 V / ${fmt(vmax,3)} Ω = ${fmt(ikMin,2)} A < Ia = ${fmt(Ia)} A – Kurzschlussschutz L–N gesondert bewerten.`):"");
+        d.setFont("helvetica","normal"); d.setFontSize(7.5); d.setTextColor(...GR); const l=d.splitTextToSize(pt(txt),CW-4); if(y+l.length*3.4+4>280) np(`${s.name} (Fortsetzung)`,""); d.text(l,M+2,y); y+=l.length*3.4+4; } }
+    /* Drehfeld links (Max 03.12.2026): kein Mangel, nur Hinweis */
+    if(+s.phasen===3){ const LL=[]; for(let li=0;li<s.lps;li++) if(String(s.lp[li].v.dreh||"").startsWith("links")) LL.push(li);
+      if(LL.length){ const txt=`Hinweis Drehfeld${s.lps>1?` (Ladepunkt ${LL.map(i=>i+1).join(" und ")})`:""}: linkes Drehfeld gemessen. Das ist kein Mangel – rechtes Drehfeld ist der Normalfall.`;
         d.setFont("helvetica","normal"); d.setFontSize(7.5); d.setTextColor(...GR); const l=d.splitTextToSize(pt(txt),CW-4); if(y+l.length*3.4+4>280) np(`${s.name} (Fortsetzung)`,""); d.text(l,M+2,y); y+=l.length*3.4+4; } }
     if(y+10>280) np(`${s.name} (Fortsetzung)`,"");
     d.setDrawColor(...LINE); d.line(M,y-3.5,M+CW,y-3.5);
