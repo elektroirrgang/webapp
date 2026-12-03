@@ -196,3 +196,7 @@ function loginSeite(app,inhalt){
    am Handy jedes fette Wort in eine eigene Zeile gesetzt hat, z. B. „**38 Stunden**“ und der Punkt darunter). */
 (()=>{ const h=document.documentElement; addEventListener("pointerdown",e=>h.classList.toggle("per-finger",e.pointerType!=="mouse"),{capture:true,passive:true});
   try{ if(matchMedia("(pointer:coarse)").matches) h.classList.add("per-finger"); }catch(e){} })();
+
+/* Max 03.12.2026: Seite auf dem Handy nicht zoombar wie eine App. Safari ignoriert user-scalable=no – deshalb die iOS-Gesten abfangen.
+   Plan-, PDF- und Fotoansichten zoomen mit eigenen touch-Events und sind davon nicht betroffen. */
+["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
