@@ -2189,6 +2189,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     html body nav.navbar.klein .nav-item[aria-current="page"]{background:var(--sec-c)!important;color:var(--on-sec-c)}
     html body nav.navbar.klein .nav-item[aria-current="page"]>span:last-child{display:none}
     html body nav.navbar.klein .nav-ind{opacity:0!important}
+    /* Max 03.12.2026: kleines Dock links, Hinzufügen-Knopf rechts auf derselben Höhe – wie Tab-Kapsel und Suchknopf im App Store */
+    html body .fab{transition:bottom .42s cubic-bezier(.32,.72,0,1),width .15s}
+    html body:has(nav.navbar.klein) .fab{bottom:var(--dock-u)!important}
     html body nav.navbar.zieht .nav-item[aria-current="page"]{color:var(--on-sv)}
     html body nav.navbar.zieht .nav-item.nav-ziel{color:var(--on-sec-c)}
     /* Prüfungs-Knopf: kompakter, als Kapsel wie das Dock, 10 pt darüber (body.has-nav .fab der App ist stärker – deshalb hier gleich stark plus html) */
