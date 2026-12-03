@@ -2,7 +2,7 @@
    Wie in HagerCAD/EPLAN: Man beschreibt die Logik – Geräte und Strompfade –, die App leitet daraus ab:
    Steuerstromlaufplan mit Kontaktspiegel und Querverweisen, Potenziale, Reihenklemmen mit Querbrückern, Kabeladern,
    Verdrahtungsliste und Klemmen-Stückliste. Ein Abgang kann „über“ ein Schütz geschaltet werden und auf der Leiste der Schaltung landen.
-   Daten am Verteiler: strg:[{id,name,leiste,ls,vert,text,geraete:[{id,bmk,typ,bez,pins,kabel,kabelTyp,ort}],pfade:[{id,bez,von,el:[{g,c}],nach}]}]
+   Daten am Verteiler: strg:[{id,name,leiste,ls,vert,darst (auto|kompakt|aufgeloest),text,geraete:[{id,bmk,typ,bez,pins,kabel,kabelTyp,ort}],pfade:[{id,bez,von,el:[{g,c}],nach}]}]
      von: {sk} (Steuersicherung) oder {g,pin} · c: Kontakt "11-14" | "a" Antrieb | "f" passives Außengerät · nach: "N" oder {g,pin}
    Gerätetypen: Anschlussbezeichnungen sind übliche Beispiele – je Gerät unter „Anschlüsse“ an das Datenblatt anpassbar. */
 const VS_TYP={
@@ -90,6 +90,7 @@ function vsSchaltungPanel(S,darf){ const dis=darf?"":"disabled", M=VP.M, LS1=M.k
     <div class="vp-2">${vsIn(`sch|${S.id}|name`,"Name",S.name)}${vsIn(`sch|${S.id}|leiste`,"Klemmleiste",S.leiste)}</div>
     <div class="lbl">Steuersicherung</div><div class="chips vs-chips">${LS1.map(k=>`<button type="button" class="chip" data-act="vsLsSetz" data-v="${esc(k.id)}" aria-pressed="${S.ls===k.id}">${esc(k.kz)}</button>`).join("")}</div>
     <div class="lbl">Verteilung von L und N</div>${seg("vsVert",S.vert==="direkt"?"direkt":"klemmen",[["klemmen","Reihenklemmen + Querbrücker"],["direkt","direkt verdrahtet"]])}
+    <div class="lbl">Zeichnung</div>${seg("vsDarst",["kompakt","aufgeloest"].includes(S.darst)?S.darst:"auto",[["auto","Automatisch"],["kompakt","Geräte als Ganzes"],["aufgeloest","Aufgelöst"]])}
     <div class="lbl">Strompfade</div><div class="vs-pf">${S.pfade.map((p,i)=>`<button type="button" data-act="vsPfadAuf" data-id="${esc(p.id)}"><span class="vp-bn">${i+1}</span><span><b>${esc(p.bez||"Strompfad")}</b><small>${esc(vsKette(S,p))}</small></span>${icon("chev")}</button>`).join("")}
       <button type="button" class="btn-text vs-plus" data-act="vsPfadNeu">${icon("add")}Strompfad</button></div>
     <div class="lbl">Busgeräte (KNX/DALI)</div>${(S.bus||[]).map((d,i)=>`<div class="vs-ger"><div class="vs-gk"><b>${esc(d.bmk)}</b><span>${esc(d.typ==="knxsv"?"KNX-Spannungsversorgung":d.typ==="knx"?"KNX-Gerät":"DALI-Gateway")}</span><button type="button" class="icon-btn sm" data-act="vsBusWeg" data-v="${i}" aria-label="Busgerät entfernen" ${dis}>${icon("close")}</button></div>
@@ -100,7 +101,7 @@ function vsSchaltungPanel(S,darf){ const dis=darf?"":"disabled", M=VP.M, LS1=M.k
     <div class="lbl">Geräte</div>${S.geraete.map(ger).join("")}
     <div class="chips vs-chips">${Object.entries(VS_TYP).map(([k,T])=>`<button type="button" class="chip" data-act="vsGerNeu" data-v="${k}">${icon("add")}${esc(T.t)}</button>`).join("")}</div>
     </fieldset>
-    <p class="meta">Klemmen, Querbrücker, Kabeladern, Verdrahtungsliste und Kontaktspiegel rechnet die App aus den Strompfaden. Ein Laststromkreis wird beim Abgang unter „Geschaltet über“ an ein Schütz gehängt.</p>
+    <p class="meta">Klemmen, Querbrücker, Kabeladern, Verdrahtungsliste und Kontaktspiegel rechnet die App aus den Strompfaden. Ein Laststromkreis wird beim Abgang unter „Geschaltet über“ an ein Schütz gehängt. Zeichnung „Automatisch“: kleine Steuerungen mit Geräten als Ganzes, große aufgelöst nach Norm.</p>
     ${darf?`<button type="button" class="btn-text danger vs-weg" data-act="vsWegAsk">Steuerung löschen</button>`:""}</div>`; }
 function vsPfadPanel(S,p,darf){ const dis=darf?"":"disabled", M=VP.M, i=S.pfade.indexOf(p), dv=id=>S.geraete.find(d=>d.id===id);
   /* Anfang und Ende: Steuersicherung, N oder ein beliebiger Geräteanschluss – so entstehen Parallelzweige (z. B. Hand-Ein, Selbsthaltung) */
@@ -159,6 +160,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   switch(a){
     case "vsLsSetz": S.ls=v; break;
     case "vsVert": S.vert=v==="direkt"?"direkt":"klemmen"; break;
+    case "vsDarst": if(v==="kompakt"||v==="aufgeloest") S.darst=v; else delete S.darst; break;
     case "vsBusNeu": { S.bus=S.bus||[]; const n0=new Set([...(S.bus||[]).map(d=>d.bmk),...S.geraete.map(d=>d.bmk)]); let n=1; while(n0.has(`-D${n}`)) n++; S.bus.push({bmk:`-D${n}`,typ:v,art:"",t:v==="knxsv"?"Spg.vers.":v==="knx"?"KNX-Gerät":"Gateway"}); break; }
     case "vsBusWeg": { S.bus=(S.bus||[]).filter((_,i)=>i!==+v); break; }
     case "vsBusHilf": { const d=(S.bus||[])[+v]; if(!d) return; const k=d.typ==="knxsv"?"hilfsAus":"hilfs"; if(d[k]) delete d[k]; else d[k]=true; break; }
