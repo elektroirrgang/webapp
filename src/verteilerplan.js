@@ -918,6 +918,8 @@ VP.geraet=(()=>{ try{ const o=localStorage.getItem("irrgang_vp_geraet"); if(o===
 if(VP.geraet!=="pc") VP.panel=false; /* auf iPad und Handy erst die Zeichnung, Eigenschaften über den runden Knopf */
 const vpDarfRecht=()=>{ const g0=DB.gebaeude.get(nav.g); return ME.admin||!g0||typeof canEdit!=="function"||canEdit(g0); };
 const vpDarf=()=>VP.geraet==="pc"&&vpDarfRecht();
+/* Abgang einstellen (Beschriftung, Absicherung, Leitung, Phase, Hinweis) geht auch am iPad – Max 03.12.2026 */
+const vpDarfAbg=()=>vpDarf()||(VP.geraet==="tablet"&&vpDarfRecht());
 const VPN_ANM=["text","skizze","marker","linie","pfeil","rechteck","wolke"];
 /* darf dieses Objekt (Typ) auf dem Gerät angelegt, verschoben oder gelöscht werden? */
 const vpDarfTyp=t=>vpDarf()||(vpDarfRecht()&&(VP.geraet==="tablet"?VPN_ANM.includes(t):VP.geraet==="handy"&&t==="text"));
@@ -1249,7 +1251,7 @@ addEventListener("keydown",e=>{ if(nav.v!=="vplan"||!$("#dlg").hidden||!$("#menu
   else if(k==="ArrowRight"||k==="ArrowLeft"){ if(VP.sel||(VP.S&&VP.S[+nav.b||0]&&VP.S[+nav.b||0].art==="hs")){ e.preventDefault(); vpAbgang(k==="ArrowRight"?1:-1); } }
   else if(k==="PageDown"||k==="PageUp"||k==="Home"||k==="End"){ e.preventDefault(); const n=(VP.S||[]).length, c=+nav.b||0, b=k==="Home"?0:k==="End"?n-1:Math.max(0,Math.min(n-1,c+(k==="PageDown"?1:-1))); if(b!==c){ nav.b=b; VP.sel=null; VP.selP=null; render(); } } });
 function vpSk(id){ const g=vtGeb(nav.g), s=g&&g.stromkreise.find(x=>x.id===id); return s?{g,s}:null; }
-function vpSetzSk(feld,wert){ if(!vpDarf()) return; const r=vpSk(VP.sel); if(!r) return; const {g,s}=r; wert=String(wert??"").trim();
+function vpSetzSk(feld,wert){ if(!vpDarfAbg()) return; const r=vpSk(VP.sel); if(!r) return; const {g,s}=r; wert=String(wert??"").trim();
   if(feld==="leitung"){ if(wert) s.leitung=wert; else delete s.leitung; }
   else if(feld==="laenge"){ const n=parseFloat(wert.replace(",",".")); if(n>=0) s.laenge=n; else delete s.laenge; }
   else { s.vp=s.vp||{}; if(wert) s.vp[feld]=wert; else delete s.vp[feld]; if(!Object.keys(s.vp).length) delete s.vp; }
@@ -1258,7 +1260,7 @@ function vpSetzPlan(feld,wert){ if(!vpDarf()) return; const g=vtGeb(nav.g), v=g&
   v.vplan=v.vplan||{}; if(wert) v.vplan[feld]=wert; else delete v.vplan[feld]; if(!Object.keys(v.vplan).length) delete v.vplan; v.updated=Date.now(); ecGebSpeichern(g); render(); }
 const VP_FELD={f_vpBez:["lg","bez"],f_vpT2:["sk","t2"],f_vpWas:["lt","was"],f_vpWo:["lt","wo"],f_vpKab:["sk","leitung"],f_vpM:["sk","laenge"],f_vpW:["sk","w"],f_vpLeiste:["sk","leiste"],f_vpNr:["pl","nr"],f_vpIdx:["pl","index"],f_vpAnl:["pl","anl"],f_vpOrt:["pl","ort"],f_vpEinsp:["pl","einsp"],f_vpAng:["pl","angebot"],f_vpBest:["pl","best"]};
 /* Was / Wo am Abgang: in die Legende schreiben; „Wo“ ersetzt eine alte zweite Zeile (vp.t2) */
-function vpSetzTeil(id,feld,wert){ if(!vpDarf()||typeof legTeile!=="function") return; const L=vtL(nav.g,nav.id); if(!L) return; const e=(L.eintraege||[]).find(x=>x.id===id); if(!e) return;
+function vpSetzTeil(id,feld,wert){ if(!vpDarfAbg()||typeof legTeile!=="function") return; const L=vtL(nav.g,nav.id); if(!L) return; const e=(L.eintraege||[]).find(x=>x.id===id); if(!e) return;
   const k=VP.M&&VP.M.kreise.find(x=>x.id===id), T=legTeile(e,k&&k.sym), was=feld==="was"?wert:(T.was||(k&&k.was)||""), wo=feld==="wo"?wert:(k&&k.vp&&k.vp.t2)||T.wo;
   legTeileSetzen(e,was,wo); const r=vpSk(id); if(r&&r.s.vp&&r.s.vp.t2!=null){ delete r.s.vp.t2; if(!Object.keys(r.s.vp).length) delete r.s.vp; ecGebSpeichern(r.g); } vtSchreiben(L); render(); }
 document.addEventListener("change",e=>{ const f=e.target&&VP_FELD[e.target.id]; if(!f||nav.v!=="vplan") return; if(f[0]==="lg"){ if(VP.sel) vpSetzBez(VP.sel,e.target.value); return; } if(f[0]==="lt"){ if(VP.sel) vpSetzTeil(VP.sel,f[1],String(e.target.value||"").trim()); return; } (f[0]==="sk"?vpSetzSk:vpSetzPlan)(f[1],e.target.value); });

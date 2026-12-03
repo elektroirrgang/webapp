@@ -232,7 +232,7 @@ function vpZelle(id,feld){ vpZelleWeg(true); if(!vpDarf()) return; const k=VP.M&
   el.addEventListener("keydown",ev=>{ ev.stopPropagation(); if(ev.key==="Escape"){ ev.preventDefault(); vpZelleWeg(false); } else if(ev.key==="Enter"){ ev.preventDefault(); vpZelleWeg(true); } else if(ev.key==="Tab"){ ev.preventDefault(); vpZelleWeg(true,ev.shiftKey?-1:1); } });
   el.addEventListener("blur",()=>setTimeout(()=>{ if(VPZ&&VPZ.el===el) vpZelleWeg(true); },0));
   setTimeout(()=>{ el.focus(); el.select(); },0); }
-function vpSetzBez(id,wert){ if(!vpDarf()) return; const L=vtL(nav.g,nav.id); if(!L) return; const e=(L.eintraege||[]).find(x=>x.id===id); if(!e) return; e.bez=String(wert||"").trim(); vtSchreiben(L); render(); }
+function vpSetzBez(id,wert){ if(!vpDarfAbg()) return; const L=vtL(nav.g,nav.id); if(!L) return; const e=(L.eintraege||[]).find(x=>x.id===id); if(!e) return; e.bez=String(wert||"").trim(); vtSchreiben(L); render(); }
 const vpSymSvg=s=>`<svg class="ic" viewBox="-5 -1 10 10" aria-hidden="true" style="background:#fff;border-radius:4px">${VPG.verbraucher(0,0,s)}</svg>`;
 /* Katalog als Menü: erst die Gruppen, dann die Symbole der Gruppe; „Zurück“ führt wieder zu den Gruppen */
 function vpSymKatMenue(x,y,o){ const {akt,auto,wahl,mitAuto}=o;
@@ -511,12 +511,12 @@ function vpAbsWahl(k){ const c=String(k.c||"B").toUpperCase();
   return `<div class="lbl">Charakteristik</div><div class="chips vp-chips">${["B","C","D","K"].map(x=>`<button type="button" class="chip" data-act="vpLsC" data-v="${x}" aria-pressed="${c===x}">${x}</button>`).join("")}</div>
     <div class="lbl">Nennstrom</div><div class="chips vp-chips">${VP_IN.map(x=>`<button type="button" class="chip" data-act="vpLsIn" data-v="${x}" aria-pressed="${+k.In===x}">${x} A</button>`).join("")}</div>
     <div class="lbl">Polzahl</div><div class="chips vp-chips"><button type="button" class="chip" data-act="vpLsPol" data-v="1" aria-pressed="${!k.p3}">1-polig</button><button type="button" class="chip" data-act="vpLsPol" data-v="3" aria-pressed="${!!k.p3}">3-polig</button></div>`; }
-function vpLeg(f){ if(!vpDarf()) return; const L=vtL(nav.g,nav.id); if(!L) return; const r=f(L.eintraege||[]); if(r===false) return; vtSchreiben(L); render(); }
-function vpAbgAktion(a,b){ const id=VP.sel, k=VP.M&&VP.M.kreise.find(x=>x.id===id), v=b.dataset.v; if(!vpDarf()) return;
+function vpLeg(f,abg){ if(!(abg?vpDarfAbg():vpDarf())) return; const L=vtL(nav.g,nav.id); if(!L) return; const r=f(L.eintraege||[]); if(r===false) return; vtSchreiben(L); render(); }
+function vpAbgAktion(a,b){ const id=VP.sel, k=VP.M&&VP.M.kreise.find(x=>x.id===id), v=b.dataset.v; if(!(vpDarf()||(/^(vpLs[A-Z]|vpKabTyp)/.test(a)&&vpDarfAbg()))) return;
   if(a==="vpKabTyp"&&k){ const kb=vpKabel(k.kabRoh); vpSetzSk("leitung",`${v} ${vpAdern(k)}×${kb&&kb.n===vpAdern(k)?kb.qs:vpQsEmpf(k)}`); return; }
   if(a==="vpLsC"||a==="vpLsIn"){ if(!k) return; vpLeg(E=>{ const e=E.find(x=>x.id===id); if(!e) return false; const s=String(e.schutz||""), m=s.match(/^\s*([BCDKZ])\s?(\d+(?:[.,]\d+)?)/i), c=a==="vpLsC"?v:(m?m[1].toUpperCase():"B"), n=a==="vpLsIn"?v:(m?m[2]:"16");
-      e.schutz=m?s.replace(m[0],`${c}${n}`):`${c}${n}${s?" "+s:""}`; }); return; }
-  if(a==="vpLsPol"){ if(!k) return; vpLeg(E=>{ const e=E.find(x=>x.id===id); if(!e) return false; e.pole=+v; }); return; }
+      e.schutz=m?s.replace(m[0],`${c}${n}`):`${c}${n}${s?" "+s:""}`; },true); return; }
+  if(a==="vpLsPol"){ if(!k) return; vpLeg(E=>{ const e=E.find(x=>x.id===id); if(!e) return false; e.pole=+v; },true); return; }
   if(a==="vpAbgNeu") return vpAbgNeu(id,v!=="vor");
   if(a==="vpAbgWeg") return vpAbgWegDlg(id);
   if(a==="vpAbgSchieb") return vpAbgSchieb(id,+v); }
