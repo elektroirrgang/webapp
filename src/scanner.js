@@ -211,11 +211,5 @@ function scPlatz(){ const k=document.getElementById("kxKopf"), b=k&&!k.hidden?k:
   if(b&&!b.hidden&&n&&!n.hidden){ const rb=b.getBoundingClientRect(), rn=n.getBoundingClientRect(), cs=getComputedStyle(n);
     if(rb.width&&rn.width&&cs.position==="fixed"&&rn.top<rb.bottom&&rn.bottom>rb.top&&rn.width<innerWidth*0.9) ov=Math.ceil(innerWidth/2+rn.width/2+8-rb.left); }
   if(ov>0){ bd.style.setProperty("--sc-rueck",ov+"px"); bd.classList.add("sc-eng"); } else { bd.classList.remove("sc-eng"); bd.style.removeProperty("--sc-rueck"); } }
-/* Max 03.12.2026: auf dem iPhone sitzen „Kunden“ nicht im Dock, sondern als Symbol oben in der Kopfzeile – aus jeder App mit einem Tipp erreichbar.
-   Das Dock hat dort 4 Bereiche plus „+“ daneben. Sichtbar nur über die iPhone-Regeln in felder.css. */
-function kdKnopf(){ const gl=document.getElementById("glBtn"), sc=document.getElementById("scBtn")||gl; if(!gl||document.getElementById("kdBtn")) return;
-  const b=document.createElement("button"); b.type="button"; b.className="glocke kd-btn"; b.id="kdBtn"; b.dataset.act="nav"; b.dataset.v="kunden"; b.setAttribute("aria-label","Kunden"); b.title="Kunden";
-  b.innerHTML=typeof icon==="function"?icon("firma"):""; b.hidden=gl.hidden; sc.before(b);
-  new MutationObserver(()=>{ b.hidden=gl.hidden; }).observe(gl,{attributes:true,attributeFilter:["hidden"]}); }
-if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",()=>{ scKnopf(); kdKnopf(); }); else setTimeout(()=>{ scKnopf(); kdKnopf(); },0);
+if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",scKnopf); else setTimeout(scKnopf,0);
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="scStart"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); if(typeof closeOverlays==="function") closeOverlays(); scOeffnen(); },true);

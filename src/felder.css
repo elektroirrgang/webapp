@@ -1431,7 +1431,6 @@ body.pv-offen #scrim{z-index:90}body.pv-offen .menu{z-index:92}body.pv-offen .dl
 .pv-zahl,.pv.kompakt .pv-zahl{top:auto!important;bottom:calc(20px + env(safe-area-inset-bottom,0px))!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important}
 
 /* Glocke – gemeinsam für alle Apps */
-#kdBtn{display:none!important}
 .glocke{position:relative;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--on-surface);display:grid;place-items:center;flex:none;cursor:pointer}
 .glocke .ic{width:24px;height:24px}
 .glocke .gl-n{position:absolute;top:4px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--fab);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;box-sizing:border-box}
@@ -2194,39 +2193,27 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
     html body nav.navbar.zieht .nav-item[aria-current="page"]{color:var(--on-sv)}
     html body nav.navbar.zieht .nav-item.nav-ziel{color:var(--on-sec-c)}
-    /* „+“ nach Apple-Art (Max 03.12.2026): runder Knopf rechts in derselben Reihe wie das Dock (wie die Suche im App Store, iOS 26),
-       das Dock wird dafür schmaler. Kein Text im Knopf, nichts schwebt mehr über dem Dock. Beim Scrollen werden beide flacher (48 pt). */
-    html body.has-nav .fab,html body .fab{bottom:var(--dock-u)!important;right:max(16px,calc(env(safe-area-inset-right,0px) + 16px))!important;left:auto!important;
-      width:64px!important;height:64px;padding:0!important;gap:0;border-radius:32px;justify-content:center;font-size:16px;
-      transition:width .38s cubic-bezier(.32,.72,0,1),height .38s cubic-bezier(.32,.72,0,1),border-radius .38s}
+    /* Max 03.12.2026 (nach Versuchen mit „+“ neben dem Dock und 4 Bereichen): wieder 5 Bereiche über die volle Breite,
+       das „+“ schwebt rechts darüber – klein und ruhig: rund, in Dockfarbe, nur das Plus in Irrgang-Rot. Beim Scrollen wird das Dock flacher, das „+“ rutscht mit. */
+    html body.has-nav .fab,html body .fab{bottom:calc(var(--dock-u) + 64px + 12px)!important;right:max(16px,calc(env(safe-area-inset-right,0px) + 16px))!important;left:auto!important;
+      width:52px!important;height:52px;padding:0!important;gap:0;border-radius:26px;justify-content:center;font-size:16px;
+      background:var(--dock)!important;color:var(--brand,#E11D2F)!important;box-shadow:0 6px 18px rgba(0,0,0,.2),0 1px 3px rgba(0,0,0,.12);
+      outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;
+      transition:bottom .38s cubic-bezier(.32,.72,0,1),opacity .22s,scale .38s cubic-bezier(.32,.72,0,1)!important}
     html body .fab>span{display:none}
-    html body.has-nav .fab,html body .fab{background:var(--dock)!important;color:var(--brand,#E11D2F)!important;box-shadow:0 8px 24px rgba(0,0,0,.22),0 1px 4px rgba(0,0,0,.14);
-      outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
-    html body nav.navbar{outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
+    html body .fab .ic{width:26px;height:26px}
+    /* „+“ verschwindet/erscheint weich statt hart */
+    html body .fab[hidden]{display:grid!important;opacity:0;scale:.4;pointer-events:none}
+    html body:has(nav.navbar.klein) .fab{bottom:calc(var(--dock-u) + 48px + 12px)!important}
+    html body nav.navbar{outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;transition:height .38s cubic-bezier(.32,.72,0,1)}
     /* Beschriftung nie abschneiden: darf über ihr Feld hinaus, die Pille wird so breit wie die Beschriftung (navPille) */
     html body nav.navbar .nav-item{overflow:visible}
     html body nav.navbar .nav-item>span:last-child{max-width:none!important;overflow:visible!important;padding:0!important;text-overflow:clip}
-    html body .fab .ic{width:28px;height:28px;transition:width .38s,height .38s}
-    html body.has-fab:has(#fab:not([hidden])) nav.navbar{right:calc(max(16px,calc(env(safe-area-inset-right,0px) + 16px)) + 74px)!important}
-    /* Kunden oben statt im Dock (Max 03.12.2026) – so bleiben 4 Bereiche + „+“ und die Pille hat Platz */
-    html body nav.navbar .nav-item[data-v="kunden"]{display:none!important}
-    html body #kdBtn:not([hidden]){display:grid!important}
-    html body:has(nav.navbar .nav-item[data-v="kunden"][aria-current="page"]) #kdBtn{background:var(--sec-c);color:var(--on-sec-c)}
-    html body nav.navbar{transition:height .38s cubic-bezier(.32,.72,0,1),right .38s cubic-bezier(.32,.72,0,1)}
-    /* schmaleres Dock: Beschriftung etwas kleiner, damit „Bibliothek“, „Prüfungen“, „Installation“ ganz passen */
-    html body.has-fab:has(#fab:not([hidden])) nav.navbar .nav-item{padding:0}
-    html body:has(nav.navbar.klein) .fab{width:48px!important;height:48px;border-radius:24px}
-    html body:has(nav.navbar.klein) .fab .ic{width:24px;height:24px}
-    html body.has-fab:has(#fab:not([hidden])):has(nav.navbar.klein) nav.navbar{right:calc(max(16px,calc(env(safe-area-inset-right,0px) + 16px)) + 58px)!important}
-    /* kleine iPhones (SE, mini, 375 pt): Ränder 10 statt 16 pt, Schrift etwas enger – sonst werden „Installation“ und „Bibliothek“ abgeschnitten */
+    /* kleine iPhones (SE, mini, 375 pt): Ränder 10 statt 16 pt */
     @media (max-width:389px){
-    html body nav.navbar{left:max(10px,calc(env(safe-area-inset-left,0px) + 10px))!important;right:max(10px,calc(env(safe-area-inset-right,0px) + 10px))!important}
-    html body nav.navbar .nav-item{padding:0;letter-spacing:-.02em}
-    html body.has-nav .fab,html body .fab{right:max(10px,calc(env(safe-area-inset-right,0px) + 10px))!important}
-    html body.has-fab:has(#fab:not([hidden])) nav.navbar{right:calc(max(10px,calc(env(safe-area-inset-right,0px) + 10px)) + 72px)!important}
-    html body.has-fab:has(#fab:not([hidden])):has(nav.navbar.klein) nav.navbar{right:calc(max(10px,calc(env(safe-area-inset-right,0px) + 10px)) + 56px)!important}
-    /* die paar Pixel, die „Installation“ breiter ist als sein Feld, dürfen in den Rand laufen statt abgeschnitten zu werden */
-    html body.has-fab:has(#fab:not([hidden])) nav.navbar .nav-item>span:last-child{max-width:none;overflow:visible;padding:0}
+      html body nav.navbar{left:max(10px,calc(env(safe-area-inset-left,0px) + 10px))!important;right:max(10px,calc(env(safe-area-inset-right,0px) + 10px))!important}
+      html body nav.navbar .nav-item{padding:0;letter-spacing:-.02em}
+      html body.has-nav .fab,html body .fab{right:max(10px,calc(env(safe-area-inset-right,0px) + 10px))!important}
     }
   }
 }
