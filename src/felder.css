@@ -1431,6 +1431,7 @@ body.pv-offen #scrim{z-index:90}body.pv-offen .menu{z-index:92}body.pv-offen .dl
 .pv-zahl,.pv.kompakt .pv-zahl{top:auto!important;bottom:calc(20px + env(safe-area-inset-bottom,0px))!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important}
 
 /* Glocke – gemeinsam für alle Apps */
+#kdBtn{display:none!important}
 .glocke{position:relative;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--on-surface);display:grid;place-items:center;flex:none;cursor:pointer}
 .glocke .ic{width:24px;height:24px}
 .glocke .gl-n{position:absolute;top:4px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--fab);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;box-sizing:border-box}
@@ -2207,9 +2208,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     html body nav.navbar .nav-item>span:last-child{max-width:none!important;overflow:visible!important;padding:0!important;text-overflow:clip}
     html body .fab .ic{width:28px;height:28px;transition:width .38s,height .38s}
     html body.has-fab:has(#fab:not([hidden])) nav.navbar{right:calc(max(16px,calc(env(safe-area-inset-right,0px) + 16px)) + 74px)!important}
+    /* Kunden oben statt im Dock (Max 03.12.2026) – so bleiben 4 Bereiche + „+“ und die Pille hat Platz */
+    html body nav.navbar .nav-item[data-v="kunden"]{display:none!important}
+    html body #kdBtn:not([hidden]){display:grid!important}
+    html body:has(nav.navbar .nav-item[data-v="kunden"][aria-current="page"]) #kdBtn{background:var(--sec-c);color:var(--on-sec-c)}
     html body nav.navbar{transition:height .38s cubic-bezier(.32,.72,0,1),right .38s cubic-bezier(.32,.72,0,1)}
     /* schmaleres Dock: Beschriftung etwas kleiner, damit „Bibliothek“, „Prüfungen“, „Installation“ ganz passen */
-    html body.has-fab:has(#fab:not([hidden])) nav.navbar .nav-item{font-size:9.5px;letter-spacing:-.01em;padding:0}
+    html body.has-fab:has(#fab:not([hidden])) nav.navbar .nav-item{padding:0}
     html body:has(nav.navbar.klein) .fab{width:48px!important;height:48px;border-radius:24px}
     html body:has(nav.navbar.klein) .fab .ic{width:24px;height:24px}
     html body.has-fab:has(#fab:not([hidden])):has(nav.navbar.klein) nav.navbar{right:calc(max(16px,calc(env(safe-area-inset-right,0px) + 16px)) + 58px)!important}
@@ -2220,7 +2225,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     html body.has-nav .fab,html body .fab{right:max(10px,calc(env(safe-area-inset-right,0px) + 10px))!important}
     html body.has-fab:has(#fab:not([hidden])) nav.navbar{right:calc(max(10px,calc(env(safe-area-inset-right,0px) + 10px)) + 72px)!important}
     html body.has-fab:has(#fab:not([hidden])):has(nav.navbar.klein) nav.navbar{right:calc(max(10px,calc(env(safe-area-inset-right,0px) + 10px)) + 56px)!important}
-    html body.has-fab:has(#fab:not([hidden])) nav.navbar .nav-item{font-size:9px;letter-spacing:-.02em}
     /* die paar Pixel, die „Installation“ breiter ist als sein Feld, dürfen in den Rand laufen statt abgeschnitten zu werden */
     html body.has-fab:has(#fab:not([hidden])) nav.navbar .nav-item>span:last-child{max-width:none;overflow:visible;padding:0}
     }

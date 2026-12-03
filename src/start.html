@@ -1755,7 +1755,7 @@ const navHaptik=(()=>{ let l=null; return ()=>{ try{ if(navigator.vibrate&&!NAV_
   if(!l){ l=document.createElement("label"); l.setAttribute("aria-hidden","true"); l.style.cssText="position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none"; l.innerHTML='<input type="checkbox" switch tabindex="-1">'; l.addEventListener("click",e=>e.stopPropagation()); document.body.appendChild(l); }
   l.click(); }catch(e){} }; })();
 /* Pille so breit wie der Eintrag, mindestens aber wie die Beschriftung + Luft (5 Bereiche + „+“ auf dem iPhone sind eng) */
-function navPille(nb,it){ const its=[...nb.querySelectorAll(".nav-item")], lb=it.querySelector("span:last-child"), klein=nb.classList.contains("klein");
+function navPille(nb,it){ if(!it.offsetWidth) return [0,0]; const its=[...nb.querySelectorAll(".nav-item")].filter(x=>x.offsetWidth), lb=it.querySelector("span:last-child"), klein=nb.classList.contains("klein");
   const w=Math.max(it.offsetWidth,!klein&&lb?Math.ceil(lb.scrollWidth)+14:0), min=its[0].offsetLeft, max=its[its.length-1].offsetLeft+its[its.length-1].offsetWidth;
   const x=Math.max(min,Math.min(max-w,it.offsetLeft+it.offsetWidth/2-w/2)); return [Math.round(x),w]; }
 function navIndSetzen(){
@@ -1769,7 +1769,7 @@ function navIndSetzen(){
   NAV_IND_ALT=[pos[0],pos[1],satz];
 }
 (()=>{ const nb=$("#navbar"); let z=null, unterdr=0;
-  const items=()=>[...nb.querySelectorAll(".nav-item")];
+  const items=()=>[...nb.querySelectorAll(".nav-item")].filter(x=>x.offsetWidth);
   nb.addEventListener("pointerdown",e=>{ if(!navGleit()||e.button>0) return; const it=e.target.closest(".nav-item");
     if(!it||it.getAttribute("aria-current")!=="page") return;
     z={id:e.pointerId,x0:e.clientX,dx:e.clientX-it.getBoundingClientRect().left-it.offsetWidth/2,an:false,ziel:it}; });
