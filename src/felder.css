@@ -2142,6 +2142,23 @@ body.has-nav .bsp-karte{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .bsp-karte.klein .bsp-zu{display:none}
 
 
+/* ===== Handy (Max 03.12.2026): nicht zoombar, kein seitliches Wischen, gleiches Dock in allen Apps ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (max-width:1023px),(pointer:coarse){
+  /* nichts darf die Seite breiter machen als den Bildschirm – sonst zoomt das Handy heraus und die Seite wischt seitlich */
+  html{overflow-x:hidden;touch-action:pan-x pan-y}
+  body{overflow-x:clip}
+}
+/* Kopfzeile: Logo darf schrumpfen statt die Knöpfe rechts aus dem Bild zu schieben (320 pt breite Handys) */
+.tb-row .logo{min-width:0;flex-shrink:1;object-fit:contain;object-position:left center}
+/* Android-Dock: in Übersicht, EVSE, E-Check und Baustelle genau gleich (vorher 10,5 / 11 / 11,5 px und 44–64 px breite Markierung) */
+@media (max-width:743px){
+  html body nav.navbar .nav-item{font-size:11px;letter-spacing:0;padding:0;min-width:0;gap:4px}
+  html body nav.navbar .nav-item .ind{width:56px;height:32px}
+  html body nav.navbar .nav-item>span:last-child{max-width:100%;padding:0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media (max-width:359px){ html body nav.navbar .nav-item .ind{width:48px} html body nav.navbar .nav-item{font-size:10.5px} }
+
 /* ===== iPhone/iPad (Safari, als App vom Home-Bildschirm) ===== */
 @supports (-webkit-touch-callout:none){
   /* Statusleiste ist durchsichtig: bei kurzen Seiten rechnet iOS die Bildschirmhöhe ohne Statusleiste –
