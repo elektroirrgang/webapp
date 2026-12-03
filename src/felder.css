@@ -2199,6 +2199,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       width:64px!important;height:64px;padding:0!important;gap:0;border-radius:32px;justify-content:center;font-size:16px;
       transition:width .38s cubic-bezier(.32,.72,0,1),height .38s cubic-bezier(.32,.72,0,1),border-radius .38s}
     html body .fab>span{display:none}
+    html body.has-nav .fab,html body .fab{background:var(--dock)!important;color:var(--brand,#E11D2F)!important;box-shadow:0 8px 24px rgba(0,0,0,.22),0 1px 4px rgba(0,0,0,.14);
+      outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
+    html body nav.navbar{outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
+    /* Beschriftung nie abschneiden: darf über ihr Feld hinaus, die Pille wird so breit wie die Beschriftung (navPille) */
+    html body nav.navbar .nav-item{overflow:visible}
+    html body nav.navbar .nav-item>span:last-child{max-width:none!important;overflow:visible!important;padding:0!important;text-overflow:clip}
     html body .fab .ic{width:28px;height:28px;transition:width .38s,height .38s}
     html body.has-fab:has(#fab:not([hidden])) nav.navbar{right:calc(max(16px,calc(env(safe-area-inset-right,0px) + 16px)) + 74px)!important}
     html body nav.navbar{transition:height .38s cubic-bezier(.32,.72,0,1),right .38s cubic-bezier(.32,.72,0,1)}
