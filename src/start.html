@@ -1784,17 +1784,16 @@ function navIndSetzen(){
   nb.addEventListener("pointerup",ende); nb.addEventListener("pointercancel",ende);
   document.addEventListener("click",e=>{ if(e.isTrusted&&Date.now()<unterdr&&nb.contains(e.target)){ unterdr=0; e.stopPropagation(); e.preventDefault(); } },true);
   /* Tippen: Pille gleitet sofort los, der neue Bereich wird erst zwei Bilder später gebaut – so ruckelt das Gleiten nicht (iPhone/iPad) */
-  nb.addEventListener("click",e=>{ if(!e.isTrusted||!navGleit()||nb.classList.contains("klein")) return; const it=e.target.closest(".nav-item");
+  nb.addEventListener("click",e=>{ if(!e.isTrusted||!navGleit()) return; const it=e.target.closest(".nav-item");
     if(!it||it.getAttribute("aria-current")==="page"||it.getAttribute("aria-disabled")==="true") return;
     e.stopPropagation(); e.preventDefault(); const ind=nb.querySelector(".nav-ind");
     nb.querySelectorAll('.nav-item[aria-current="page"]').forEach(x=>x.removeAttribute("aria-current")); it.setAttribute("aria-current","page");
     if(ind){ ind.style.opacity=1; ind.style.translate=`${it.offsetLeft}px 0`; ind.style.width=it.offsetWidth+"px"; NAV_IND_ALT=[it.offsetLeft,it.offsetWidth,navSatz(nb)]; }
     navHaptik(); requestAnimationFrame(()=>requestAnimationFrame(()=>it.click())); },true);
-  /* iPhone: beim Runterscrollen schrumpft das Dock zur kleinen Kapsel mit dem aktiven Bereich (wie App Store, iOS 26), beim Hochscrollen oder Antippen wird es wieder groß */
+  /* iPhone: beim Runterscrollen wird das Dock flacher (Beschriftung weg), beim Hochscrollen wieder normal – Max 03.12.2026 */
   if(NAV_IOS){ const mq=matchMedia("(max-width:743px)"); let y0=scrollY, acc=0; const klein=k=>{ if(nb.classList.contains("klein")!==k) nb.classList.toggle("klein",k); };
     addEventListener("scroll",()=>{ if(!mq.matches||nb.hidden||z){ return; } const y=scrollY, d=y-y0; y0=y; if(y<40){ acc=0; klein(false); return; }
-      acc=(d>0)===(acc>0)?acc+d:d; if(acc>28) klein(true); else if(acc<-28) klein(false); },{passive:true});
-    nb.addEventListener("click",e=>{ if(nb.classList.contains("klein")){ e.stopPropagation(); e.preventDefault(); klein(false); } },true); }
+      acc=(d>0)===(acc>0)?acc+d:d; if(acc>28) klein(true); else if(acc<-28) klein(false); },{passive:true}); }
   addEventListener("resize",()=>navIndSetzen()); if(window.ResizeObserver) new ResizeObserver(()=>navIndSetzen()).observe(nb); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>navIndSetzen());
 })();
 
