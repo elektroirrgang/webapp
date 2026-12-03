@@ -1045,10 +1045,12 @@ function vpView(){ VP._schirm=true; vpHStart(); VP.farbe=vpAnsicht("vpFarbe",fal
     <span class="vpa-zr"><button type="button" class="vpa-zb" data-act="vpZoom" data-v="0.8" title="Verkleinern" data-kurz="−">−</button><input type="range" id="vpZr" min="40" max="1200" step="5" value="100" aria-label="Zoom"><button type="button" class="vpa-zb" data-act="vpZoom" data-v="1.25" title="Vergrößern" data-kurz="+">+</button><button type="button" class="vpw-zp" data-act="vpFit" title="Ganzes Blatt" data-kurz="0"><span id="vpaZoom">100 %</span></button></span>${vpAnsUm()}</div>`;
   const pane=VP.panel?`<aside class="vp-panel vpw-panel" id="vpPanel">${vpPanel(M,B,darf)}</aside>`:"";
   const pzKn=VP.panel?"":`<button type="button" class="vpw-pz" data-act="vpPanelTog" title="Eigenschaften einblenden" data-kurz="F4">${icon("vpPanel")}</button>`;
-  const mitte=`<div class="vp-mitte">${typeof vpPalette==="function"?vpPalette(darf):""}${pzKn}<div class="vp-buehne${VP.werk!=="hand"?" zeichnen":""}${VP.werk==="radierer"?" radiert":""}" id="vpB"><div class="vp-blatt" id="vpBlatt" data-key="${esc(B.key)}">${VPC.raster&&typeof vpcRasterSvg==="function"?B.svg.replace(/(<g class="vp-rm"[^>]*>)/,"$1"+vpcRasterSvg()):B.svg}</div></div></div>`;
+  const IPAD=VP.geraet==="tablet"&&typeof vpiHuelle==="function";
+  const mitte=`<div class="vp-mitte">${!IPAD&&typeof vpPalette==="function"?vpPalette(darf):""}${IPAD?"":pzKn}<div class="vp-buehne${VP.werk!=="hand"?" zeichnen":""}${VP.werk==="radierer"?" radiert":""}" id="vpB"><div class="vp-blatt" id="vpBlatt" data-key="${esc(B.key)}">${VPC.raster&&typeof vpcRasterSvg==="function"?B.svg.replace(/(<g class="vp-rm"[^>]*>)/,"$1"+vpcRasterSvg()):B.svg}</div></div></div>`;
   const tab=VP.ans!=="plan"?vptView(M,darf):"";
   const inhalt=VP.ans==="tabelle"?`<div class="vpt-solo">${tab}</div>`:VP.ans==="beides"?`<div class="vpt-split" style="--vpt-b:${VPT.breite}%"><div class="vpt-links">${tab}</div><div class="vpt-teiler" role="separator" aria-orientation="vertical" aria-label="Breite der Tabelle – ziehen oder Pfeiltasten" aria-valuenow="${Math.round(VPT.breite)}" aria-valuemin="20" aria-valuemax="80" tabindex="0" title="Ziehen ändert die Aufteilung · Doppelklick: zurücksetzen"></div>${mitte}</div>`:mitte;
   if(typeof document!=="undefined") document.body.dataset.vpGeraet=VP.geraet;
+  if(IPAD) return vpiHuelle({M,S,b,name,inhalt:`<div class="vp-rumpf">${inhalt}${pane}</div>`}); /* iPad: Aufbau wie der Zeichnen-Editor der Notizen */
   return pwHuelle(kopf+(VP.geraet==="pc"?reg+band:""),`<div class="vp-rumpf">${inhalt}${pane}</div>${VP.ans==="tabelle"?"":reiter}${VP.ans==="tabelle"?`<div class="vpa-status vpw-status"><span class="vpa-sh">Tabelle · Tab / Enter wie in Excel · F7 wechselt die Ansicht</span>${vpAnsUm()}</div>`:status}${typeof vpkFenster==="function"?vpkFenster():""}`,"pw-vplan vpa vpo vpw"+(VP.ans!=="plan"?" vpt-an":"")); }
 /* Befehlssuche oben rechts wie in Office */
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="vpSuche"){ VP.such=e.target.value; vpTreffer(); } });
@@ -1188,8 +1190,10 @@ function vpTrans(scharf){ const el=document.getElementById("vpBlatt"); if(!el||!
   if(scharf||!c.bake) c.bake=c.z; el.style.width=Math.round(VP_BW*c.bake)+"px"; el.style.transform=`translate(${c.tx}px,${c.ty}px) scale(${c.z/c.bake})`;
   if(!scharf&&c.z!==c.bake){ clearTimeout(VP_SCHARF); VP_SCHARF=setTimeout(()=>vpTrans(true),160); }
   const pz=Math.round(c.z/c.z0*100)+" %"; ["vpZp","vpaZoom"].forEach(id=>{ const el2=document.getElementById(id); if(el2) el2.textContent=pz; }); const zr=document.getElementById("vpZr"); if(zr&&document.activeElement!==zr) zr.value=String(Math.round(c.z/c.z0*100)); }
-function vpFit(){ const b=document.getElementById("vpB"); if(!b) return; const r=b.getBoundingClientRect(), pl=document.querySelector(".vpp")?76:0; const z=Math.max(.05,Math.min((r.width-28-pl)/VP_BW,(r.height-28)/VP_BH));
-  VP.cam={z,z0:z,bake:z,tx:pl+(r.width-pl-VP_BW*z)/2,ty:(r.height-VP_BH*z)/2,key:(document.getElementById("vpBlatt")||{}).dataset?.key}; vpTrans(true); }
+function vpFit(){ const b=document.getElementById("vpB"); if(!b) return; const r=b.getBoundingClientRect(), pl=document.querySelector(".vpp")?76:0;
+  /* iPad: schwebende Leisten oben (Optionen) und unten (Blatt) nicht über das Blatt legen */ const ob=document.querySelector(".vpi-opt,.vpi-undo")?60:0, un=document.querySelector(".vpi-seiten")?60:0;
+  const z=Math.max(.05,Math.min((r.width-28-pl)/VP_BW,(r.height-28-ob-un)/VP_BH));
+  VP.cam={z,z0:z,bake:z,tx:pl+(r.width-pl-VP_BW*z)/2,ty:ob+(r.height-ob-un-VP_BH*z)/2,key:(document.getElementById("vpBlatt")||{}).dataset?.key}; vpTrans(true); }
 function vpZoomUm(f,cx,cy){ const b=document.getElementById("vpB"); if(!b||!VP.cam) return; const r=b.getBoundingClientRect(); if(cx==null){ cx=r.width/2; cy=r.height/2; }
   const c=VP.cam, z=Math.max(c.z0*.4,Math.min(c.z0*12,c.z*f)), k=z/c.z; c.tx=cx-(cx-c.tx)*k; c.ty=cy-(cy-c.ty)*k; c.z=z; vpTrans(); }
 function vpMount(){ if(typeof vptMount==="function") vptMount(); const el=document.getElementById("vpBlatt"); if(!el) return;
