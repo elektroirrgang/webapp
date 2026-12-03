@@ -14,57 +14,67 @@ const VPI_IC={
   undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
   redo:'<path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
   zurueck:'<path d="M15 5l-7 7 7 7"/>',
+  zu:'<path d="M6 6l12 12M18 6L6 18"/>',
   weiter:'<path d="M9 5l7 7-7 7"/>',
   chev:'<path d="M7 10l5 5 5-5"/>',
   mehr:'<circle cx="5.5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor"/>',
   blaetter:'<rect x="4" y="3.5" width="12" height="15" rx="1.5"/><path d="M8 21h10.5a1.5 1.5 0 0 0 1.5-1.5V7"/>',
   druck:'<path d="M7 9V4h10v5"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6H7z"/>',
   panel:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M14.5 4.5v15"/>'};
-const vpiIc=k=>`<svg class="vpi-sv" viewBox="0 0 24 24" aria-hidden="true">${VPI_IC[k]||""}</svg>`;
+const vpiIc=k=>`<svg class="vpad-sv" viewBox="0 0 24 24" aria-hidden="true">${VPI_IC[k]||""}</svg>`;
 const VPI_FORM=[["linie","Linie"],["pfeil","Pfeil"],["rechteck","Rechteck"]];
 const vpiIstForm=w=>VPI_FORM.some(f=>f[0]===w);
 VP.iForm="linie"; VP.iPop=null;
 const vpiAnm=()=>vpDarfRecht()&&VP.ans!=="tabelle";
 function vpiWerkzeuge(){ if(!vpiAnm()) return "";
-  const k=(w,ic,l,an)=>`<button type="button" class="vpi-b" data-act="vpiWerk" data-v="${w}" aria-pressed="${an}" aria-label="${l}" title="${l}">${vpiIc(ic)}</button>`;
+  const k=(w,ic,l,an)=>`<button type="button" class="vpad-b" data-act="vpiWerk" data-v="${w}" aria-pressed="${an}" aria-label="${l}" title="${l}">${vpiIc(ic)}</button>`;
   const fw=vpiIstForm(VP.werk)?VP.werk:VP.iForm;
-  return `<div class="vpi-werkz" role="toolbar" aria-label="Anmerken">${k("hand","auswahl","Auswählen – Anmerkungen antippen und verschieben",VP.werk==="hand")}${k("stift","stift","Stift",VP.werk==="stift")}${k("marker","marker","Textmarker",VP.werk==="marker")}${k("radierer","radierer","Radierer",VP.werk==="radierer")}${k("text","text","Text",VP.werk==="text")}${k("form",fw,"Formen – Linie, Pfeil, Rechteck",vpiIstForm(VP.werk))}</div>`; }
+  return `<div class="vpad-werkz" role="toolbar" aria-label="Anmerken">${k("hand","auswahl","Auswählen – Anmerkungen antippen und verschieben",VP.werk==="hand")}${k("stift","stift","Stift",VP.werk==="stift")}${k("marker","marker","Textmarker",VP.werk==="marker")}${k("radierer","radierer","Radierer",VP.werk==="radierer")}${k("text","text","Text",VP.werk==="text")}${k("form",fw,"Formen – Linie, Pfeil, Rechteck",vpiIstForm(VP.werk))}</div>`; }
 function vpiOpt(){ if(!vpiAnm()) return "";
-  const w=VP.werk, tr='<i class="vpi-tr"></i>', hint=t=>`<span class="vpi-hint">${t}</span>`;
-  const gr=()=>VPN_DICKE.map(([n,t],i)=>`<button type="button" class="vpi-b vpi-gr" data-act="vpnSetDicke" data-v="${n}" aria-pressed="${VP.stil.dicke===n}" aria-label="Strich ${t}" title="${t}"><span style="--d:${[6,11,17][i]}px"></span></button>`).join("");
-  const fa=(L,akt)=>L.map(([f,t,c])=>`<button type="button" class="vpi-f" data-act="vpnSetFarbe" data-v="${f}" aria-pressed="${akt===f}" aria-label="${t}" title="${t}" style="--c:${c}"></button>`).join("");
+  const w=VP.werk, tr='<i class="vpad-tr"></i>', hint=t=>`<span class="vpad-hint">${t}</span>`;
+  const gr=()=>VPN_DICKE.map(([n,t],i)=>`<button type="button" class="vpad-b vpad-gr" data-act="vpnSetDicke" data-v="${n}" aria-pressed="${VP.stil.dicke===n}" aria-label="Strich ${t}" title="${t}"><span style="--d:${[6,11,17][i]}px"></span></button>`).join("");
+  const fa=(L,akt)=>L.map(([f,t,c])=>`<button type="button" class="vpad-f" data-act="vpnSetFarbe" data-v="${f}" aria-pressed="${akt===f}" aria-label="${t}" title="${t}" style="--c:${c}"></button>`).join("");
   const alle=()=>fa(VPN_FARBE,VP.stil.farbe);
   let h="";
   if(w==="stift") h=gr()+tr+alle();
   else if(w==="marker"){ const akt=VP.stil.farbe==="rot"||VP.stil.farbe==="schwarz"?"gelb":VP.stil.farbe; h=fa(VPN_FARBE.filter(x=>["gelb","gruen","blau"].includes(x[0])),akt)+tr+hint("Festhalten macht den Strich gerade"); }
   else if(w==="text") h=alle()+tr+hint("Antippen und schreiben");
-  else if(vpiIstForm(w)) h=VPI_FORM.map(([f,t])=>`<button type="button" class="vpi-b" data-act="vpiForm" data-v="${f}" aria-pressed="${w===f}" aria-label="${t}" title="${t}">${vpiIc(f)}</button>`).join("")+tr+gr()+tr+alle();
+  else if(vpiIstForm(w)) h=VPI_FORM.map(([f,t])=>`<button type="button" class="vpad-b" data-act="vpiForm" data-v="${f}" aria-pressed="${w===f}" aria-label="${t}" title="${t}">${vpiIc(f)}</button>`).join("")+tr+gr()+tr+alle();
   else if(w==="radierer") h=hint("Über Anmerkungen wischen – sie werden gelöscht");
   else if(VP.nsel&&VP.nsel.size) h=gr()+tr+alle();
-  else h=hint("Anmerkung antippen zum Verschieben · mit zwei Fingern zoomen");
-  return `<div class="vpi-opt">${h}</div>`; }
-function vpiBlaetter(S,b){ return `<div class="vpi-pop vpi-bl-pop" role="dialog" aria-label="Blätter"><div class="vpi-pt">Blätter <small>${S.length}</small></div><div class="vpi-bl-l">${S.map((x,i)=>`<button type="button" data-act="vpBlatt" data-v="${i}" ${i===b?'aria-current="true"':""}><b>${i+1}</b><span>${esc(x.titel||"Blatt")}${x.unter&&x.art!=="deck"?`<small>${esc(x.unter)}</small>`:""}</span></button>`).join("")}</div></div>`; }
-function vpiMehr(){ const seg=(L,act,akt)=>`<div class="vpi-seg">${L.map(([v,t])=>`<button type="button" data-act="${act}" data-v="${v}" aria-pressed="${akt===v}">${t}</button>`).join("")}</div>`;
-  return `<div class="vpi-pop vpi-mehr-pop" role="dialog" aria-label="Ansicht und Drucken">
-    <div class="vpi-pt">Druckbild</div>${seg([["f","Farbig"],["s","Schwarz-Weiß"]],"vpFarbe",VP.farbe?"f":"s")}
-    <div class="vpi-pt">Ansicht</div>${seg(VP_ANS_OPT.map(([v,t])=>[v,t]),"vptAns",VP.ans)}
-    <div class="vpi-zeilen"><button type="button" data-act="vpPanelTog">${vpiIc("panel")}<span>Eigenschaften ${VP.panel?"ausblenden":"einblenden"}</span></button><button type="button" data-act="vpDrucken">${vpiIc("druck")}<span>Drucken oder als PDF</span></button></div>
-    <p class="vpi-info">Ansehen und anmerken. Den Plan selbst ändert man am PC.</p></div>`; }
+  else h=hint("Abgang oder Anmerkung antippen");
+  return `<div class="vpad-opt">${h}</div>`; }
+function vpiBlaetter(S,b){ return `<div class="vpad-pop vpad-bl-pop" role="dialog" aria-label="Blätter"><div class="vpad-pt">Blätter <small>${S.length}</small></div><div class="vpad-bl-l">${S.map((x,i)=>`<button type="button" data-act="vpBlatt" data-v="${i}" ${i===b?'aria-current="true"':""}><b>${i+1}</b><span>${esc(x.titel||"Blatt")}${x.unter&&x.art!=="deck"?`<small>${esc(x.unter)}</small>`:""}</span></button>`).join("")}</div></div>`; }
+function vpiMehr(){ const seg=(L,act,akt)=>`<div class="vpad-seg">${L.map(([v,t])=>`<button type="button" data-act="${act}" data-v="${v}" aria-pressed="${akt===v}">${t}</button>`).join("")}</div>`;
+  return `<div class="vpad-pop vpad-mehr-pop" role="dialog" aria-label="Ansicht und Drucken">
+    <div class="vpad-pt">Druckbild</div>${seg([["f","Farbig"],["s","Schwarz-Weiß"]],"vpFarbe",VP.farbe?"f":"s")}
+    <div class="vpad-pt">Ansicht</div>${seg(VP_ANS_OPT.map(([v,t])=>[v,t]),"vptAns",VP.ans)}
+    <div class="vpad-zeilen"><button type="button" data-act="vpPanelTog">${vpiIc("panel")}<span>Eigenschaften ${VP.panel?"ausblenden":"einblenden"}</span></button><button type="button" data-act="vpDrucken">${vpiIc("druck")}<span>Drucken oder als PDF</span></button></div>
+    <p class="vpad-info">Ansehen und anmerken. Den Plan selbst ändert man am PC.</p></div>`; }
+/* Eigenschaften auf dem iPad: nur lesen, schlicht als schwebende Karte rechts (Max 03.12.2026: „muss einfacher werden“) */
+function vpadKarte(M){ const k=VP.sel&&M.kreise.find(x=>x.id===VP.sel); if(!k) return "";
+  const n=M.kreise.length, i=M.kreise.indexOf(k), z=(t,v)=>v?`<div class="vpad-z"><span>${t}</span><b>${esc(String(v))}</b></div>`:"";
+  const kl=k.intern?[`zur Steuerung ${k.intern.leiste||""}`.trim()]:(k.funk||[]).map((f,j)=>f.startsWith("L")?`${(k.kl&&k.kl[j])||"–"} (${f==="L"?k.ph:f})`:f);
+  const abs=[k.schutz||"ohne Absicherung",k.p3?"3-polig":"1-polig",k.rcbo?"FI/LS":""].filter(Boolean).join(" · ");
+  return `<aside class="vpad-pop vpad-karte" aria-label="Abgang ${esc(k.kz)}"><div class="vpad-kk"><div class="vpad-kt"><b>${esc(k.kz)} ${esc(k.bez||"")}</b><small>Abgang ${i+1} von ${n}</small></div>
+      <button type="button" class="vpad-b" data-act="vpAbg" data-v="-1" aria-label="Vorheriger Abgang" ${i>0?"":"disabled"}>${vpiIc("zurueck")}</button><button type="button" class="vpad-b" data-act="vpAbg" data-v="1" aria-label="Nächster Abgang" ${i<n-1?"":"disabled"}>${vpiIc("weiter")}</button><button type="button" class="vpad-b vpad-rund" data-act="vpiZu" aria-label="Schließen">${vpiIc("zu")}</button></div>
+    <div class="vpad-zn">${z("Absicherung",abs)}${z("FI davor",k.rcdKz)}${z("Gerät",k.gerat)}${z("Leitung",k.kabRoh||(k.intern?"":"nicht eingetragen"))}${z("Länge",k.m!=null?String(k.m).replace(".",",")+" m":"")}${z("Kabel",k.vp&&k.vp.w||k.wAuto)}${z("Phase",k.p3?"L1 L2 L3":(k.vp&&k.vp.ph)||k.phAuto)}${z(`Klemmen ${k.leiste||""}`.trim(),kl.join(" · "))}${z("KNX-Aktor",k.akt?`${k.akt.bmk} · Kanal ${k.akt.kanal}`:"")}${z("Spannungsfall",k.du?String(k.du).replace(".",",")+" %":"")}${z("Hinweis",k.hinweis)}</div></aside>`; }
 function vpiHuelle({M,S,b,name,inhalt}){ const tabelle=VP.ans==="tabelle", B=S[b]||{};
-  const bar=`<header class="vpi-bar"><div class="vpi-li"><button type="button" class="vpi-b vpi-rund" data-act="pwZur" aria-label="${PW_PROG?"Zur Übersicht":"Zurück"}" title="${PW_PROG?"Zur Übersicht":"Zurück"}">${vpiIc("zurueck")}</button><div class="vpi-tt"><b>${esc(name)}</b><small>${esc(M.D.kunde||"Verteilerplan")}</small></div></div>
+  const bar=`<header class="vpad-bar"><div class="vpad-li"><button type="button" class="vpad-b vpad-rund" data-act="pwZur" aria-label="${PW_PROG?"Zur Übersicht":"Zurück"}" title="${PW_PROG?"Zur Übersicht":"Zurück"}">${vpiIc("zurueck")}</button><div class="vpad-tt"><b>${esc(name)}</b><small>${esc(M.D.kunde||"Verteilerplan")}</small></div></div>
     ${vpiWerkzeuge()}
-    <div class="vpi-re"><button type="button" class="vpi-b vpi-rund" data-act="vpiPop" data-v="mehr" aria-expanded="${VP.iPop==="mehr"}" aria-label="Ansicht, Druckbild und Drucken" title="Ansicht, Druckbild und Drucken">${vpiIc("mehr")}</button><button type="button" class="vpi-ok" data-act="pwZur">Fertig</button></div></header>`;
-  const undo=vpiAnm()?`<div class="vpi-undo"><button type="button" class="vpi-b" data-act="vpUndo" aria-label="Rückgängig" title="Rückgängig" ${VP_H.zurueck.length?"":"disabled"}>${vpiIc("undo")}</button><button type="button" class="vpi-b" data-act="vpRedo" aria-label="Wiederholen" title="Wiederholen" ${VP_H.vor.length?"":"disabled"}>${vpiIc("redo")}</button></div>`:"";
-  const unten=tabelle?"":`<button type="button" class="vpi-chip vpi-zoom" id="vpZp" data-act="vpFit" title="Ganzes Blatt zeigen">100 %</button>
-    <div class="vpi-seiten"><button type="button" class="vpi-b" data-act="vpBlatt" data-v="${Math.max(0,b-1)}" aria-label="Vorheriges Blatt" ${b?"":"disabled"}>${vpiIc("zurueck")}</button><button type="button" class="vpi-chip vpi-blk" data-act="vpiPop" data-v="blaetter" aria-expanded="${VP.iPop==="blaetter"}" title="Alle Blätter"><b>${b+1}</b><span>${esc(B.titel||"Blatt")}</span><small>von ${S.length}</small>${vpiIc("chev")}</button><button type="button" class="vpi-b" data-act="vpBlatt" data-v="${Math.min(S.length-1,b+1)}" aria-label="Nächstes Blatt" ${b<S.length-1?"":"disabled"}>${vpiIc("weiter")}</button></div>`;
+    <div class="vpad-re"><button type="button" class="vpad-b vpad-rund" data-act="vpiPop" data-v="mehr" aria-expanded="${VP.iPop==="mehr"}" aria-label="Ansicht, Druckbild und Drucken" title="Ansicht, Druckbild und Drucken">${vpiIc("mehr")}</button><button type="button" class="vpad-ok" data-act="pwZur">Fertig</button></div></header>`;
+  const undo=vpiAnm()?`<div class="vpad-undo"><button type="button" class="vpad-b" data-act="vpUndo" aria-label="Rückgängig" title="Rückgängig" ${VP_H.zurueck.length?"":"disabled"}>${vpiIc("undo")}</button><button type="button" class="vpad-b" data-act="vpRedo" aria-label="Wiederholen" title="Wiederholen" ${VP_H.vor.length?"":"disabled"}>${vpiIc("redo")}</button></div>`:"";
+  const unten=tabelle?"":`<button type="button" class="vpad-chip vpad-zoom" id="vpZp" data-act="vpFit" title="Ganzes Blatt zeigen">100 %</button>
+    <div class="vpad-seiten"><button type="button" class="vpad-b" data-act="vpBlatt" data-v="${Math.max(0,b-1)}" aria-label="Vorheriges Blatt" ${b?"":"disabled"}>${vpiIc("zurueck")}</button><button type="button" class="vpad-chip vpad-blk" data-act="vpiPop" data-v="blaetter" aria-expanded="${VP.iPop==="blaetter"}" title="Alle Blätter"><b>${b+1}</b><span>${esc(B.titel||"Blatt")}</span><small>von ${S.length}</small>${vpiIc("chev")}</button><button type="button" class="vpad-b" data-act="vpBlatt" data-v="${Math.min(S.length-1,b+1)}" aria-label="Nächstes Blatt" ${b<S.length-1?"":"disabled"}>${vpiIc("weiter")}</button></div>`;
   const pop=VP.iPop==="blaetter"&&!tabelle?vpiBlaetter(S,b):VP.iPop==="mehr"?vpiMehr():"";
-  return pwHuelle(bar,`<div class="vpi-flaeche">${inhalt}${tabelle?"":undo+vpiOpt()}${unten}${pop}</div>${typeof vpkFenster==="function"?vpkFenster():""}`,"pw-vplan vpa vpo vpw vpi"+(VP.ans!=="plan"?" vpt-an":"")); }
+  return pwHuelle(bar,`<div class="vpad-flaeche">${inhalt}${tabelle?"":undo+vpiOpt()}${tabelle?"":vpadKarte(M)}${unten}${pop}</div>${typeof vpkFenster==="function"?vpkFenster():""}`,"pw-vplan vpa vpo vpw vpad"+(VP.ans!=="plan"?" vpt-an":"")); }
 /* Klicks der iPad-Leiste */
 document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-act]"); if(!t||typeof nav==="undefined"||nav.v!=="vplan"||VP.geraet!=="tablet") return; const a=t.dataset.act, v=t.dataset.v;
   if(VP.iPop&&["vpBlatt","vpDrucken","vpPanelTog","pwZur"].includes(a)) VP.iPop=null; /* danach normal weiter */
   if(!/^vpi[A-Z]/.test(a)) return; e.preventDefault(); e.stopPropagation();
-  if(a==="vpiPop"){ VP.iPop=VP.iPop===v?null:v; render(); if(VP.iPop==="blaetter") requestAnimationFrame(()=>{ const c=document.querySelector('.vpi-bl-l [aria-current]'); if(c) c.scrollIntoView({block:"center"}); }); return; }
+  if(a==="vpiPop"){ VP.iPop=VP.iPop===v?null:v; render(); if(VP.iPop==="blaetter") requestAnimationFrame(()=>{ const c=document.querySelector('.vpad-bl-l [aria-current]'); if(c) c.scrollIntoView({block:"center"}); }); return; }
+  if(a==="vpiZu"){ VP.sel=null; VP.panel=false; render(); return; }
   if(a==="vpiWerk"||a==="vpiForm"){ const w=a==="vpiForm"?v:v==="form"?VP.iForm:v; if(vpiIstForm(w)) VP.iForm=w; if(typeof vpnEdWeg==="function") vpnEdWeg(true); VP.werk=w; if(w!=="hand"&&VP.nsel) VP.nsel.clear(); VP.iPop=null; render(); return; } },true);
 /* Tippen daneben schließt Blätter- und Mehr-Fenster, ohne den Strich zu stören */
-document.addEventListener("pointerdown",e=>{ if(!VP.iPop||!e.target.closest||e.target.closest('.vpi-pop,[data-act="vpiPop"]')) return; VP.iPop=null; document.querySelectorAll(".vpi-pop").forEach(x=>x.remove()); document.querySelectorAll('[data-act="vpiPop"]').forEach(x=>x.setAttribute("aria-expanded","false")); },true);
+document.addEventListener("pointerdown",e=>{ if(!VP.iPop||!e.target.closest||e.target.closest('.vpad-pop,[data-act="vpiPop"]')) return; VP.iPop=null; document.querySelectorAll(".vpad-pop").forEach(x=>x.remove()); document.querySelectorAll('[data-act="vpiPop"]').forEach(x=>x.setAttribute("aria-expanded","false")); },true);
 addEventListener("keydown",e=>{ if(e.key==="Escape"&&VP.iPop){ e.stopImmediatePropagation(); VP.iPop=null; render(); } },true);

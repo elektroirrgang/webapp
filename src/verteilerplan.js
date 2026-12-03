@@ -1050,7 +1050,7 @@ function vpView(){ VP._schirm=true; vpHStart(); VP.farbe=vpAnsicht("vpFarbe",fal
   const tab=VP.ans!=="plan"?vptView(M,darf):"";
   const inhalt=VP.ans==="tabelle"?`<div class="vpt-solo">${tab}</div>`:VP.ans==="beides"?`<div class="vpt-split" style="--vpt-b:${VPT.breite}%"><div class="vpt-links">${tab}</div><div class="vpt-teiler" role="separator" aria-orientation="vertical" aria-label="Breite der Tabelle – ziehen oder Pfeiltasten" aria-valuenow="${Math.round(VPT.breite)}" aria-valuemin="20" aria-valuemax="80" tabindex="0" title="Ziehen ändert die Aufteilung · Doppelklick: zurücksetzen"></div>${mitte}</div>`:mitte;
   if(typeof document!=="undefined") document.body.dataset.vpGeraet=VP.geraet;
-  if(IPAD) return vpiHuelle({M,S,b,name,inhalt:`<div class="vp-rumpf">${inhalt}${pane}</div>`}); /* iPad: Aufbau wie der Zeichnen-Editor der Notizen */
+  if(IPAD) return vpiHuelle({M,S,b,name,inhalt:`<div class="vp-rumpf">${inhalt}</div>`}); /* iPad: Aufbau wie der Zeichnen-Editor der Notizen */
   return pwHuelle(kopf+(VP.geraet==="pc"?reg+band:""),`<div class="vp-rumpf">${inhalt}${pane}</div>${VP.ans==="tabelle"?"":reiter}${VP.ans==="tabelle"?`<div class="vpa-status vpw-status"><span class="vpa-sh">Tabelle · Tab / Enter wie in Excel · F7 wechselt die Ansicht</span>${vpAnsUm()}</div>`:status}${typeof vpkFenster==="function"?vpkFenster():""}`,"pw-vplan vpa vpo vpw"+(VP.ans!=="plan"?" vpt-an":"")); }
 /* Befehlssuche oben rechts wie in Office */
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="vpSuche"){ VP.such=e.target.value; vpTreffer(); } });
@@ -1191,7 +1191,7 @@ function vpTrans(scharf){ const el=document.getElementById("vpBlatt"); if(!el||!
   if(!scharf&&c.z!==c.bake){ clearTimeout(VP_SCHARF); VP_SCHARF=setTimeout(()=>vpTrans(true),160); }
   const pz=Math.round(c.z/c.z0*100)+" %"; ["vpZp","vpaZoom"].forEach(id=>{ const el2=document.getElementById(id); if(el2) el2.textContent=pz; }); const zr=document.getElementById("vpZr"); if(zr&&document.activeElement!==zr) zr.value=String(Math.round(c.z/c.z0*100)); }
 function vpFit(){ const b=document.getElementById("vpB"); if(!b) return; const r=b.getBoundingClientRect(), pl=document.querySelector(".vpp")?76:0;
-  /* iPad: schwebende Leisten oben (Optionen) und unten (Blatt) nicht über das Blatt legen */ const ob=document.querySelector(".vpi-opt,.vpi-undo")?60:0, un=document.querySelector(".vpi-seiten")?60:0;
+  /* iPad: schwebende Leisten oben (Optionen) und unten (Blatt) nicht über das Blatt legen */ const ob=document.querySelector(".vpad-opt,.vpad-undo")?60:0, un=document.querySelector(".vpad-seiten")?60:0;
   const z=Math.max(.05,Math.min((r.width-28-pl)/VP_BW,(r.height-28-ob-un)/VP_BH));
   VP.cam={z,z0:z,bake:z,tx:pl+(r.width-pl-VP_BW*z)/2,ty:ob+(r.height-ob-un-VP_BH*z)/2,key:(document.getElementById("vpBlatt")||{}).dataset?.key}; vpTrans(true); }
 function vpZoomUm(f,cx,cy){ const b=document.getElementById("vpB"); if(!b||!VP.cam) return; const r=b.getBoundingClientRect(); if(cx==null){ cx=r.width/2; cy=r.height/2; }
