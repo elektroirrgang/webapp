@@ -2029,7 +2029,7 @@ const navHaptik=(()=>{ let l=null; return ()=>{ try{ if(navigator.vibrate&&!NAV_
   l.click(); }catch(e){} }; })();
 /* Pille so breit wie der Eintrag, mindestens aber wie die Beschriftung + Luft (5 Bereiche + „+“ auf dem iPhone sind eng) */
 function navPille(nb,it){ if(!it.offsetWidth) return [0,0]; const its=[...nb.querySelectorAll(".nav-item")].filter(x=>x.offsetWidth), lb=it.querySelector("span:last-child"), klein=nb.classList.contains("klein");
-  const w=Math.max(it.offsetWidth,!klein&&lb?Math.ceil(lb.scrollWidth)+14:0), min=its[0].offsetLeft, max=its[its.length-1].offsetLeft+its[its.length-1].offsetWidth;
+  const w=Math.max(it.offsetWidth,!klein&&lb?Math.ceil(lb.scrollWidth)+28:0), min=its[0].offsetLeft, max=its[its.length-1].offsetLeft+its[its.length-1].offsetWidth;
   const x=Math.max(min,Math.min(max-w,it.offsetLeft+it.offsetWidth/2-w/2)); return [Math.round(x),w]; }
 function navIndSetzen(){
   const nb=$("#navbar"); if(!nb||nb.hidden||!navGleit()) return;
@@ -2067,10 +2067,7 @@ function navIndSetzen(){
     nb.querySelectorAll('.nav-item[aria-current="page"]').forEach(x=>x.removeAttribute("aria-current")); it.setAttribute("aria-current","page");
     if(ind){ const [px,pw]=navPille(nb,it); ind.style.opacity=1; ind.style.translate=`${px}px 0`; ind.style.width=pw+"px"; NAV_IND_ALT=[px,pw,navSatz(nb)]; }
     navHaptik(); requestAnimationFrame(()=>requestAnimationFrame(()=>it.click())); },true);
-  /* iPhone: beim Runterscrollen wird das Dock flacher (Beschriftung weg), beim Hochscrollen wieder normal – Max 03.12.2026 */
-  if(NAV_IOS){ const mq=matchMedia("(max-width:743px)"); let y0=scrollY, acc=0; const klein=k=>{ if(nb.classList.contains("klein")!==k) nb.classList.toggle("klein",k); };
-    addEventListener("scroll",()=>{ if(!mq.matches||nb.hidden||z){ return; } const y=scrollY, d=y-y0; y0=y; if(y<40){ acc=0; klein(false); return; }
-      acc=(d>0)===(acc>0)?acc+d:d; if(acc>28) klein(true); else if(acc<-28) klein(false); },{passive:true}); }
+  /* Max 03.12.2026: Dock bleibt beim Scrollen immer gleich groß – nichts klappt ein */
   addEventListener("resize",()=>navIndSetzen()); if(window.ResizeObserver) new ResizeObserver(()=>navIndSetzen()).observe(nb); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>navIndSetzen());
 })();
 
