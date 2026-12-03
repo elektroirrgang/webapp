@@ -200,3 +200,6 @@ function loginSeite(app,inhalt){
 /* Max 03.12.2026: Seite auf dem Handy nicht zoombar wie eine App. Safari ignoriert user-scalable=no – deshalb die iOS-Gesten abfangen.
    Plan-, PDF- und Fotoansichten zoomen mit eigenen touch-Events und sind davon nicht betroffen. */
 ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+/* Android (u. a. Samsung Internet): Zwei-Finger-Bewegung der Seite selbst abbrechen. Die eigenen Zooms (Plan, PDF, Foto)
+   bekommen die touch-Events trotzdem und zoomen weiter – hier wird nur das Zoomen durch den Browser verhindert. */
+document.addEventListener("touchmove",e=>{ if(e.touches&&e.touches.length>1&&e.cancelable) e.preventDefault(); },{passive:false});
