@@ -120,6 +120,7 @@ function bfFristDlg(r,typ,mail,vk0,vor0){ const neu=!r; typ=r?r.typ:typ; const V
     `${neu?`<div class="chips bf-vorl">${V.map(([k,t])=>`<button type="button" class="chip" data-act="bfVorl" data-v="${k}" aria-pressed="${k===vk}">${esc(t)}</button>`).join("")}</div>`:""}
     <div class="fg1">${tv?`<div class="reihe2">${tf("bfK","Kennzeichen",r?r.kz||"":vor0.kz||"",{form:true,ph:"z. B. GM-EI 123"})}${tf("bfT","Bezeichnung",r?r.titel:vor0.titel||"",{form:true,ph:"z. B. Sprinter 2"})}</div>
       <div class="reihe2">${tf("bfB","TÜV bis (Monat)",r?r.bis||"":"",{form:true,type:"month",ph:"2027-05"})}${tf("bfZ","Zuletzt gemacht (optional)",r?r.zuletzt||"":"",{form:true,type:"date"})}</div>
+      ${bfPlakKnopf("bfB","bfK")}
       ${tf("bfI","Abstand in Monaten",String(r?r.intervallM||24:24),{form:true,type:"number",ph:"24"})}`:`${tf("bfT","Bezeichnung",r?r.titel:vor[1],{form:true})}
       ${typ==="betrieb"?tf("bfO","Wo / wie viele (optional)",r?r.ort:"",{form:true,ph:"z. B. Lager, 4 Stück · Bus 1 und 2"}):""}
       <div class="reihe2">${tf("bfI","Alle … Monate",String(r?r.intervallM:vor[2]),{form:true,type:"number",ph:"12"})}${tf("bfZ","Zuletzt erledigt",r?r.zuletzt||"":"",{form:true,type:"date"})}</div>`}
@@ -131,9 +132,31 @@ function bfFristDlg(r,typ,mail,vk0,vor0){ const neu=!r; typ=r?r.typ:typ; const V
 /* „TÜV gemacht?“ – fragt nach und nimmt den neuen Monat gleich auf */
 function bfTuevDlg(r){ BF_ED={id:r.id,typ:"betrieb",vorlage:"tuev"}; const n=+r.intervallM||24, ab=r.bis&&r.bis<bfHeuteMon();
   dialog(`TÜV ${r.kz||r.titel||""}`.trim(),`<div class="bf-tv">${typeof hbKennzeichen==="function"&&r.kz?hbKennzeichen(r.kz,r.bis):""}<p class="sup">${r.bis?(ab?`Der TÜV ist seit Ende ${bfMonTxt(r.bis)} abgelaufen.`:`Der TÜV ist bis Ende ${bfMonTxt(r.bis)} fällig.`):"Noch kein TÜV-Monat eingetragen."} Wurde er gemacht?</p></div>
-    <div class="fg1"><div class="reihe2">${tf("btD","Gemacht am",today(),{form:true,type:"date"})}${tf("btB","Neuer TÜV bis",bfPlusMon(bfHeuteMon(),n),{form:true,type:"month",ph:"2028-12"})}</div></div>
+    <div class="fg1"><div class="reihe2">${tf("btD","Gemacht am",today(),{form:true,type:"date"})}${tf("btB","Neuer TÜV bis",bfPlusMon(bfHeuteMon(),n),{form:true,type:"month",ph:"2028-12"})}</div>
+      ${bfPlakKnopf("btB")}</div>
     <p class="sup" style="margin:10px 4px 0">Vorschlag: Prüfmonat + ${n} Monate. Steht auf der neuen Plakette – bei Bedarf anpassen.</p>`,
     `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Noch nicht</button><button class="btn-text" data-act="bfTuevOk">Ja, eintragen</button>`); }
+/* Plakette fotografieren (Max 03.12.2026): die KI liest Monat und Jahr ab – Ergebnis landet im Feld und wird kurz gezeigt, prüfen bleibt beim Menschen */
+IC.bfKamera=IC.bfKamera||"M20 4h-3.17L15 2H9L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V6h4.05l1.83-2h4.24l1.83 2H20v12zM12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zm0 8c-1.65 0-3-1.35-3-3s1.35-3 3-3 3 1.35 3 3-1.35 3-3 3z";
+const BF_PLAK_KI=`Du liest deutsche HU-Prüfplaketten („TÜV-Plakette“) auf Fotos von Kfz-Kennzeichen.
+So ist die Plakette aufgebaut: In der Mitte steht das Jahr zweistellig (z. B. 28 = 2028). Außen im Kreis stehen die Monate 1 bis 12.
+Der Monat der nächsten Hauptuntersuchung ist die Zahl, die oben in der 12-Uhr-Stellung steht (dort ist auch der schwarze Balken).
+Jahresfarben zur Kontrolle: 2026 blau, 2027 gelb, 2028 braun, 2029 rosa, 2030 grün, 2031 orange (danach wiederholt sich das).
+Lies, falls sichtbar, auch das Kennzeichen (Schreibweise z. B. „GM-EI 123“, bei Elektro mit E am Ende).
+Antworte nur als JSON: {"jahr":2028,"monat":5,"kennzeichen":"GM-EI 123","sicher":true,"hinweis":""}.
+Wenn etwas nicht lesbar ist: Wert null, "sicher":false und im "hinweis" kurz auf Deutsch, was fehlt. Nichts raten.`;
+function bfPlakKnopf(ziel,kz){ return `<button type="button" class="btn-tonal bf-plak" data-act="bfPlakFoto" data-z="${ziel}"${kz?` data-k="${kz}"`:""}>${icon("bfKamera")}Plakette fotografieren</button>`; }
+async function bfPlakFoto(b){ if(typeof kiFotos!=="function") return; const F=await kiFotos(false); if(!F.length) return;
+  if(!(typeof kiBereit==="function"&&kiBereit())){ toast("Automatisch ablesen geht, sobald die KI eingerichtet ist – bitte den Monat von der Plakette eintragen"); return; }
+  const alt=b.innerHTML; b.disabled=true; b.innerHTML=`${icon("bfKamera")}Die KI liest die Plakette …`;
+  try{ const bild=await kiBild(F[0],1600), j=await kiFrage({system:BF_PLAK_KI,text:"Hier ist das Foto. Welcher Monat und welches Jahr stehen auf der HU-Plakette?",bilder:[bild],json:true,maxTokens:300});
+    const y=+j.jahr, m=+j.monat, z=document.getElementById("f_"+b.dataset.z);
+    if(!(y>=2020&&y<=2045&&m>=1&&m<=12)){ toast(j.hinweis?`Nicht lesbar: ${j.hinweis}`:"Die Plakette war nicht lesbar – bitte näher und gerade fotografieren"); return; }
+    const ym=`${y}-${String(m).padStart(2,"0")}`; if(z){ z.value=ym; z.dispatchEvent(new Event("input",{bubbles:true})); z.closest(".tf")&&z.closest(".tf").classList.add("bf-gelesen"); }
+    const k=b.dataset.k&&document.getElementById("f_"+b.dataset.k); if(k&&!k.value.trim()&&j.kennzeichen){ k.value=String(j.kennzeichen).toUpperCase(); k.dispatchEvent(new Event("input",{bubbles:true})); }
+    toast(`Gelesen: ${bfMonTxt(ym)}${j.sicher===false?" – unsicher, bitte prüfen":" – bitte kurz prüfen"}`); }
+  catch(e){ toast(e.message||"Die KI ist gerade nicht erreichbar"); }
+  finally{ if(b.isConnected){ b.disabled=false; b.innerHTML=alt; } } }
 function bfTuevSpeichern(){ const F=formVals(), r=BF_ED&&DB.bfristen.get(BF_ED.id); if(!r) return; const b=bfYm(F.btB); if(!b){ toast("Bitte den neuen TÜV-Monat eintragen (z. B. 05/2028)"); return; }
   r.bis=b; if(F.btD){ r.zuletzt=F.btD; r.verlauf=[...(r.verlauf||[]),{datum:F.btD,wer:ME.name||""}].slice(-20); }
   saveRec("bfristen",r); closeOverlays(); BF_ED=null; render(); toast(`Eingetragen – nächster TÜV ${bfMonTxt(b)}`); }
@@ -201,6 +224,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(!darf) return;
   if(a==="bfTuevAuf"){ const r=get(b.dataset.id); closeOverlays(); if(r) bfTuevDlg(r); return; }
   if(a==="bfTuevOk"){ bfTuevSpeichern(); return; }
+  if(a==="bfPlakFoto"){ bfPlakFoto(b); return; }
   if(a==="bfNeu"){ closeOverlays(); if(b.dataset.v==="unterw") bfUDlg(null); else if(b.dataset.v==="person") bfMitarbeiterWahl(); else bfFristDlg(null,"betrieb"); return; }
   if(a==="bfNeuP"){ bfFristDlg(null,"person",b.dataset.v); return; }
   if(a==="bfVorl"){ const E=BF_ED; if(!E) return; const v=bfVorlage(E.typ,b.dataset.v); if((v[0]==="tuev")!==(E.vorlage==="tuev")){ closeOverlays(); bfFristDlg(null,E.typ,E.mail,v[0]); return; } E.vorlage=v[0]; b.parentElement.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c===b)));
