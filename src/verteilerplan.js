@@ -253,7 +253,8 @@ const VPG=(()=>{
           y=yk+16; }); s+=LP(x,y,x,YKL-.8,p); }
       else if(k.vp&&k.vp.akt&&!k.intern){ s+=LP(x,YLS+18,x,YK2,p)+kontakt(x,YK2,"",16,PC[p]||K)+LP(x,YK2+16,x,YKL-.8,p); }
       else s+=LP(x,YLS+18,x,k.intern?YPE-22.6:YKL-.8,p); });
-    if(!U&&KT.length&&!k.intern) KT.forEach((c,j)=>{ const yk=YK2+j*28; if(n>1) s+=L(xc-1.8,yk+8.3,xc+n*5-1.8,yk+8.3,.37,K,DASH); s+=geraetText(xc-4.4,yk+3,[c.bmk,c.bez||"",POS[c.bmk]?"/"+POS[c.bmk]:c.ref?"/"+c.ref:""]); });
+    if(!U&&KT.length&&!k.intern) KT.forEach((c,j)=>{ const yk=YK2+j*28; if(c.pins.length>=2){ const kk=`${c.bmk}|${c.pins[0]}-${c.pins[c.pins.length-1]}`; if(!POS[kk]) POS[kk]=rf(blatt,xc,yk+8); }   /* Querverweis für den Kontaktspiegel im Steuerstromlauf (03.12.2026) */
+    if(n>1) s+=L(xc-1.8,yk+8.3,xc+n*5-1.8,yk+8.3,.37,K,DASH); s+=geraetText(xc-4.4,yk+3,[c.bmk,c.bez||"",POS[c.bmk]?"/"+POS[c.bmk]:c.ref?"/"+c.ref:""]); });
     else if(!U&&k.vp&&k.vp.akt&&!k.intern){ const [ab,...kn]=String(k.vp.akt).split(" "); s+=geraetText(xc-4.4,YK2+3,[ab,kn.join(" ")]); }
     if(U){ if(n>1) s+=L(xc-1.8,YK2+8.3,xc+n*5-1.8,YK2+8.3,.37,K,DASH); s+=geraetText(xc-4.4,YK2+3,U.akt?[U.bmk,`Kanal ${U.kanal}`,U.kan?`${U.kan} fach`:""]:[U.bmk,POS[U.bmk]?"/"+POS[U.bmk]:""]); }
     /* FI/LS (hagerCAD): der N-Pol schaltet mit – eigener Kontakt mit Auslösepfeil, Wirklinie über alle Pole, kein IΔ-Kasten */
@@ -618,7 +619,7 @@ const VPG=(()=>{
       for(let i=1;i<N.length-1;i+=2){ const a=N[i], b=N[i+1], e=x.p.el[(i-1)/2]; klem(N[i-1],a); const d=a.d, T0=Tt(d);
         if(e.c==="a"){ const sym=(T0.an&&T0.an.s)||"spule";
           if(!a.in){ s+=LP(X,y,X,y+3,"L1")+C(X,y+6.2,2.6)+L(X-1.85,y+4.35,X+1.85,y+8.05,.3)+L(X+1.85,y+4.35,X-1.85,y+8.05,.3)+T(X+4,y+5.6,d.bmk,{s:2.1,w:700})+T(X+4,y+8.6,d.bez||T0.t||"",{s:1.6,f:GR}); POS[a.key]=POS[b.key]=POS[d.bmk]=rf(nr,X,y+6); y+=9; }
-          else { const ya=Math.max(y+3,YA); s+=LP(X,y,X,ya,"L1"); const B=antriebBox(X,ya,sym); s+=B.s+pin(X,ya-.6,a.pin)+pin(X,ya+B.h+2.4,b.pin)+geraetText(X-(sym==="uhr"||sym==="treppe"?13.6:6.5),ya+2,[d.bmk,(T0.bsp||"").replace(/^z\. B\. /,""),d.bez]);
+          else { const ya=Math.max(y+3,YA); s+=LP(X,y,X,ya,"L1"); const B=antriebBox(X,ya,sym); s+=B.s+pin(X,ya-.6,a.pin)+pin(X,ya+B.h+2.4,b.pin)+geraetText(X-(sym==="uhr"||sym==="treppe"?13.6:6.5),ya+2,[d.bmk,d.art||(T0.bsp||"").replace(/^z\. B\. /,""),d.bez]);
             POS[d.bmk]=POS[a.key]=POS[b.key]=rf(nr,X,ya+2); spiegelX[d.bmk]=X; y=ya+B.h; } }
         else if(e.c==="f"){ s+=LP(X,y,X,y+2,"L1")+fuehlerSym(X,y+2)+T(X+4,y+5,d.bmk,{s:2.1,w:700})+T(X+4,y+8,d.bez||T0.t||"",{s:1.6,f:GR}); POS[a.key]=POS[b.key]=POS[d.bmk]=rf(nr,X,y+6); y+=11; }
         else { const def=(T0.k||[]).find(c=>c[0]===e.c)||[e.c,"S"], oe=def[1]==="Ö";
@@ -715,7 +716,7 @@ const VPG=(()=>{
     M.gruppen.forEach(g=>{ if(g.rcd) Z.push([g.rcd.kz,g.rcd.bez||"Fehlerstromschutzschalter",[g.rcd.in&&`${g.rcd.in} A`,g.rcd.idn&&`${g.rcd.idn} mA`,g.rcd.typ&&`Typ ${g.rcd.typ}`,g.rcd.gerat].filter(Boolean).join(" / "),g.zwei?"2":"4","","","","",POS[g.rcd.kz]||""]);
       g.kreise.forEach(k=>Z.push([k.kz,[k.t1,k.t2].filter(Boolean).join(" · "),[k.schutz,k.gerat].filter(Boolean).join(" · "),k.p3?"3":"1",k.kabRoh||"",k.m!=null?`${String(k.m).replace(".",",")} m`:"",k.intern?"":k.w,k.intern?"Steuerung":`${k.leiste}: ${[...(k.kl||[]),...(k.res||[])].join(", ")}`,POS[k.kz]||""])); });
     M.strg.forEach(S=>(S.bus||[]).forEach(d=>Z.push([d.bmk,[d.typ==="knxsv"?"KNX-Spannungsversorgung":d.typ==="knx"?(d.t||"KNX-Gerät"):"DALI-Gateway",d.adr?`KNX ${d.adr}`:"",S.name].filter(Boolean).join(" · "),[d.art,d.ma].filter(Boolean).join(" · "),"","","","","",POS[d.bmk]||""])));
-    M.strg.forEach(S=>S.geraete.forEach(d=>{ const T0=VS()[d.typ]||{}; Z.push([d.bmk,[d.bez,T0.t].filter(Boolean).join(" · "),T0.bsp||"","",T0.ort==="feld"?(d.kabelTyp||T0.kabel||""):"","",T0.ort==="feld"?(d.kabel||d._wAuto||""):"",T0.ort==="feld"?S.leiste:"",POS[d.bmk]||""]); }));
+    M.strg.forEach(S=>S.geraete.forEach(d=>{ const T0=VS()[d.typ]||{}; Z.push([d.bmk,[d.bez,T0.t].filter(Boolean).join(" · "),d.art||T0.bsp||"","",T0.ort==="feld"?(d.kabelTyp||T0.kabel||""):"","",T0.ort==="feld"?(d.kabel||d._wAuto||""):"",T0.ort==="feld"?S.leiste:"",POS[d.bmk]||""]); }));
     (M.aktoren||[]).forEach(a=>{ const n=M.kreise.filter(k=>k.akt&&k.akt.aid===a.id).length; Z.push([a.bmk,[a.bez||"KNX-Schaltaktor",`${n}/${a.kan} Kanäle belegt`].join(" · "),a.typ||"","","","","","",POS[a.bmk]||""]); });
     M.geraete.forEach(e=>Z.push([e.kz,e.bez,e.schutz,"","","","","",""]));
     return Z; }
