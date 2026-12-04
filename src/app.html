@@ -472,6 +472,8 @@ body.is-login .topbar{display:none}
 .akte-tab td.d small{display:block;color:var(--on-sv);font-size:12px}
 .akte-tab td.bad{color:var(--err);font-weight:700}
 .akte-tab td.leer{color:var(--outline)}
+.sec-akt{display:flex;gap:2px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.imp-tab table{min-width:480px}.imp-tab td{white-space:nowrap}
 
 html.standalone .app-weiter{display:none!important}html.standalone a.li.weiter{pointer-events:none}html.standalone a.li.weiter > .ic:last-child{display:none}
 
@@ -2836,6 +2838,7 @@ function gtLesen(F,s,viele,erste){ if(F.gtBf==="rcbo") s.rcbo=true; else delete 
    Am Ort (Ladepark, Standort oder Hauptsitz) steht, ob es ein Backend gibt, welches, wie es angebunden ist (Mobilfunk, LAN …)
    und welche Säule die Anbindung eingebaut hat. Je Säule: IP-Adresse, interne Adresse und ChargePoint-ID (nur mit Backend). */
 IC.bkCloud=IC.bkCloud||"M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z";
+IC.paste=IC.paste||"M19 2h-4.18C14.4.84 13.3 0 12 0S9.6.84 9.18 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 16H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V8h10v2z";
 const BK_ART=[["gsm","Mobilfunk (GSM/LTE)"],["lan","Netzwerkkabel (LAN)"],["wlan","WLAN"],["plc","Powerline"],["sonst","Sonstiges"]];
 const bkVon=(sid,lid)=>{ const o=ortRec(sid,lid); return o&&o.backend&&o.backend.da?o.backend:null; };
 const bkIstMaster=(sid,lid,g)=>{ const b=bkVon(sid,lid); return !!(b&&b.gid&&g&&b.gid===g.gid); };
@@ -2859,6 +2862,40 @@ function bkGeraetFelder(o,g){ const b=o&&o.backend&&o.backend.da?o.backend:null,
   return `<div class="lbl" style="margin:16px 0 8px">Netzwerk und Backend</div>${m?`<p class="sup" style="margin:0 4px 10px">Diese Säule hat die Backend-Anbindung${a?` (${esc(a[1])})`:""}.</p>`:""}<div class="fg1">
     <div class="row2 gt-r">${tf("gtIp","IP-Adresse",g.ip||"",{form:true,ph:"z. B. 192.168.10.21"})}${tf("gtAdr","Interne Adresse",g.adr||"",{form:true,ph:"z. B. Modbus-ID oder Nr. im Lastmanagement"})}</div>
     ${b||g.cpId?tf("gtCp","ChargePoint-ID (Backend)",g.cpId||"",{form:true,ph:"ID der Säule im Backend"}):""}</div>`; }
+/* ===== Liste aus dem Mennekes Charge Point Manager einfügen (Max 04.12.2026) =====
+   Im CPM die Tabelle markieren (Strg+A), kopieren (Strg+C) und hier einfügen. Je Zeile werden nach Muster erkannt:
+   Seriennummer, IP-Adresse, Firmware und ChargePoint-ID – unabhängig von der Spaltenreihenfolge.
+   Das Geräte-Passwort wird bewusst NICHT gelesen und nicht gespeichert (die App-Daten liegen für alle mit Zugang in SharePoint). */
+let IMP_D=null;
+const IMP_IP=/^\d{1,3}(\.\d{1,3}){3}$/, IMP_SN=/^\d{5,}\.\d{2,}$/, IMP_FW=/^\d+\.\d+\.\d+-\d+$/, IMP_CP=/^[A-Za-z][A-Za-z0-9]*(_[A-Za-z0-9]+)+$/;
+const impNorm=t=>String(t||"").trim().toLowerCase();
+function impParse(txt){ const out=[];
+  for(const z of String(txt||"").split(/\r?\n/)){ const zl=z.trim(); if(!zl) continue;
+    if(/seriennummer|chargepoint|fw-?version|geräte-?passwort|ladepunktstatus/i.test(zl)) continue;   /* Kopfzeile */
+    const tok=zl.split(/\t+| {2,}|;/).map(t=>t.trim()).filter(Boolean); let sn="",ip="",fw="",cp="";
+    for(const t of tok){ if(!ip&&IMP_IP.test(t)) ip=t; else if(!sn&&IMP_SN.test(t)) sn=t; else if(!fw&&IMP_FW.test(t)) fw=t; else if(!cp&&IMP_CP.test(t)) cp=t; }
+    if(sn||ip||cp) out.push({sn,ip,fw,cp}); }
+  return out; }
+function impDlg(sid,lid,txt){ IMP_D={sid,lid,txt:txt||""};
+  dialog("Liste einfügen",`<p class="sup" style="margin:0 0 12px">Im Mennekes Charge Point Manager die Tabelle markieren (Strg+A), kopieren (Strg+C) und hier einfügen. Erkannt werden Seriennummer, IP-Adresse, Firmware und ChargePoint-ID. Das Geräte-Passwort wird nicht gelesen.</p>
+    <div class="fg1">${ta("impTxt","Tabelle hier einfügen",txt||"",{form:true,ph:"Hier einfügen …"})}</div>`,
+    `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="impWeiter">Weiter</button>`,{breit:true}); }
+function impVorschau(txt){ if(!IMP_D) return; IMP_D.txt=txt; const R=impParse(txt); IMP_D.rows=R; const o=ortRec(IMP_D.sid,IMP_D.lid), G=(o&&o.geraete||[]).filter(g=>!g.aus);
+  const find=r=>r.sn&&G.find(g=>impNorm(g.sn)===impNorm(r.sn))||r.cp&&G.find(g=>g.cpId&&impNorm(g.cpId)===impNorm(r.cp))||r.ip&&G.find(g=>g.ip&&impNorm(g.ip)===impNorm(r.ip))||null;
+  R.forEach(r=>{ const g=find(r); r.gid=g?g.gid:null; });
+  const neu=R.filter(r=>!r.gid).length, upd=R.length-neu;
+  if(!R.length){ dialog("Liste einfügen",`<p class="sup">In der eingefügten Liste konnte ich keine Säulen erkennen. Prüfe, ob die Tabelle wirklich kopiert wurde – es sollten Seriennummern wie <b>140612422.00763</b> dabei sein.</p>`,`<span style="flex:1"></span><button class="btn-text" data-act="impZurueck">Zurück</button><button class="btn-text" data-act="cancel">Schließen</button>`,{breit:true}); return; }
+  const zeile=r=>`<tr><td>${r.gid?pill("ok","aktualisieren"):pill("wip","neu")}</td><td><b>${esc(r.sn||"–")}</b></td><td>${esc(r.ip||"–")}</td><td>${esc(r.cp||"–")}</td><td>${esc(r.fw||"–")}</td></tr>`;
+  dialog("Liste einfügen",`<p class="sup" style="margin:0 0 10px">${R.length} Säule${R.length===1?"":"n"} erkannt · ${upd} aktualisieren, ${neu} neu anlegen. Übernommen werden Seriennummer, IP-Adresse, ChargePoint-ID und Firmware – das Passwort nicht.</p>
+    <div class="akte-tab imp-tab"><table><thead><tr><th></th><th>Seriennummer</th><th>IP</th><th>ChargePoint-ID</th><th>Firmware</th></tr></thead><tbody>${R.map(zeile).join("")}</tbody></table></div>`,
+    `<button class="btn-text" data-act="impZurueck">Zurück</button><span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="impOk">${upd+neu} übernehmen</button>`,{breit:true}); }
+function impUebernehmen(){ const D=IMP_D; if(!D||!D.rows||!D.rows.length) return; const o=ortFest(D.sid,D.lid); if(!o) return;
+  const vorBauart=BAUART((o.geraete.filter(g=>!g.aus).slice(-1)[0])||{}); let upd=0,neu=0;
+  for(const r of D.rows){ let g=r.gid&&o.geraete.find(x=>x.gid===r.gid);
+    if(g){ if(r.ip) g.ip=r.ip; if(r.cp) g.cpId=r.cp; if(r.fw) g.fw=r.fw; if(r.sn&&!g.sn) g.sn=r.sn; upd++; }
+    else { const s=newSaeule(1,vorBauart); const n=Object.assign(stamm(s),{gid:s.id}); n.name=""; n.sn=r.sn||""; if(r.ip) n.ip=r.ip; if(r.cp) n.cpId=r.cp; if(r.fw) n.fw=r.fw; o.geraete.push(n); neu++; } }
+  nummeriere(o.geraete.filter(g=>!g.aus)); namenFolge(o.geraete.filter(g=>!g.aus)); saveRec(ortKind(D.lid,D.sid),o,false); geraeteGeaendert(D.sid,D.lid);
+  IMP_D=null; closeOverlays(); softRender(); toast(`${neu} neu, ${upd} aktualisiert`); }
 function gtDlg(sid,lid,gids){ const o=ortFest(sid,lid); if(!o) return; const G=gids.map(id=>o.geraete.find(g=>g.gid===id)).filter(Boolean); if(!G.length) return;
   gtD={sid,lid,gids:G.map(g=>g.gid)}; const g=G[0], viele=G.length>1, mitLp=!lid, lpGleich=G.every(x=>(x.lpark||"")===(g.lpark||""));
   dialog(viele?`${G.length} Geräte · gemeinsame Werte`:(g.name||"Gerät"),`${viele?`<p class="sup" style="margin:0 0 12px">Gilt für ${esc(G.map(x=>x.name).join(", "))}. Seriennummer und Stellplatz trägst du später je Gerät ein – einfach antippen.</p>`:""}
@@ -3122,7 +3159,7 @@ function geraetOrtItem(g,i,sid,lid){ const T=pruefAt(sid,lid).map(p=>({p,s:p.s.f
     <div class="li" role="button" tabindex="0" data-act="gtAuf" data-gid="${esc(g.gid)}" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}" data-sn="${esc(g.sn||"")}">${stAv(g)}<span class="lt"><span class="h">${esc(sName(g,i))}</span>
     <span class="s">${esc([bkIstMaster(sid,lid,g)?`Backend-Anbindung${bkArtKurz(sid,lid)}`:"",g.lpark,g.typ,g.sn?`SN ${g.sn}`:"",g.ort,g.ip?`IP ${g.ip}`:"",g.cpId?`ID ${g.cpId}`:"",g.absIn&&g.absTyp!=="manuell"?`${String(g.absTyp||"").replace("LS ","")}${g.absIn} A`:""].filter(Boolean).join(" · ")||"Antippen: Typ, Absicherung, Leitung eintragen")}</span><span class="st">${g.aus?pill("open","außer Betrieb"):L?pill(r,r==="ok"?"zuletzt i. O.":r==="bad"?"zuletzt Mängel":"zuletzt offen"):pill("open","noch nicht geprüft")}${n?pill("open",`${n} Prüfung${n===1?"":"en"}`):""}</span></span>${icon("chev")}</div></div>`; }
 function geraeteSektion(sid,lid){ const G=geraeteOrt(sid,lid), A=G.filter(g=>!g.aus), X=G.filter(g=>g.aus), ed=!SYNC_ON||canEdit(ortRec(sid,lid))||(ortRec(sid,lid)||{}).demo;
-  return bkZeile(sid,lid,ed)+`<div class="sec-row"><div class="sec-lbl">Geräte${A.length?` · ${A.length}`:""}</div>${ed?`<button class="btn-text" data-act="geraetNeu" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}">${icon("add")}Gerät</button>`:""}</div>`
+  return bkZeile(sid,lid,ed)+`<div class="sec-row"><div class="sec-lbl">Geräte${A.length?` · ${A.length}`:""}</div>${ed?`<span class="sec-akt"><button class="btn-text" data-act="impListe" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}">${icon("paste")}Liste einfügen</button><button class="btn-text" data-act="geraetNeu" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}">${icon("add")}Gerät</button></span>`:""}</div>`
     +(A.length?`<div class="list">${A.map((g,i)=>geraetOrtItem(g,i,sid,lid)).join("")}</div>`:`<p class="meta">Noch keine Geräte – über „Gerät“ anlegen.</p>`)
     +(X.length?`<details class="aus-g"><summary class="sec-lbl">Außer Betrieb · ${X.length}</summary><div class="list">${X.map((g,i)=>geraetOrtItem(g,i,sid,lid)).join("")}</div></details>`:"")
     +(A.length&&ed?`<p class="hint">Gerät antippen: bearbeiten, duplizieren oder außer Betrieb nehmen · nach links wischen: löschen</p>`:"")+qrWbOrtZeile(sid,lid); }
@@ -3351,6 +3388,10 @@ document.addEventListener("click",ev=>{
   case "gtOk": gtSpeichern(); return;
   case "bkAuf": { const sid=b.dataset.sid, lid=b.dataset.lid||null, o=ortRec(sid,lid); if(!(!SYNC_ON||canEdit(o)||(o||{}).demo)){ toast("Keine Berechtigung, das Backend zu ändern"); return; } bkDlg(sid,lid); return; }
   case "bkOk": bkSpeichern(); return;
+  case "impListe": { const sid=b.dataset.sid, lid=b.dataset.lid||null, o=ortRec(sid,lid); if(!(!SYNC_ON||canEdit(o)||(o||{}).demo)){ toast("Keine Berechtigung, Geräte zu ändern"); return; } impDlg(sid,lid); return; }
+  case "impWeiter": { const F=formVals(); impVorschau(F.impTxt||""); return; }
+  case "impZurueck": impDlg(IMP_D.sid,IMP_D.lid,IMP_D.txt); return;
+  case "impOk": impUebernehmen(); return;
   case "gtDup": { const D=gtD; if(!D) return; const gid=D.gids[0]; gtSpeichern(true); gtDupDlg(D.sid,D.lid,gid); return; }
   case "gtDupN": { const i=document.querySelector('#dlg [data-f="gtDupN"]'); if(i) i.value=b.dataset.n; document.querySelectorAll('#dlg [data-act="gtDupN"]').forEach(x=>x.setAttribute("aria-pressed",String(x===b))); return; }
   case "gtDupOk": gtDuplizieren(formVals().gtDupN); return;
