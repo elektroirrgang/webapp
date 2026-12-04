@@ -2986,6 +2986,28 @@ function durUebernehmen(){ const D=DUR_D; if(!D) return; durUpd(); const V=durVo
     o.geraete.forEach(g=>{ const x=c.s.find(y=>(y.gid||y.id)===g.gid); if(x&&x.name!==g.name){ x.name=g.name; delete x.nameAuto; ch=true; } });
     if(ch){ if(c===cur){ dirtyCur=true; saveNow(); } else saveRec("pruefungen",c,false); } }
   geraeteGeaendert(D.sid,D.lid); DUR_D=null; closeOverlays(); softRender(); toast(`${V.length} Säulen durchnummeriert`); }
+/* ===== Geräteliste sortieren (Max 04.12.2026) =====
+   Reihenfolge der Anzeige nach Name, IP-Adresse oder Seriennummer – nur die Ansicht, die gespeicherte Reihenfolge bleibt.
+   Menü im App-Stil (wie der Filtern-Knopf der Prüfungsliste). */
+let GER_SORT={};
+const gerSortKey=(sid,lid)=>String(lid||sid);
+const GER_SORT_OPT=[["manuell","Wie angelegt"],["name","Name (A–Z)"],["ip","IP-Adresse"],["sn","Seriennummer"]];
+const ipKey=ip=>{ const m=String(ip||"").match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/); return m?((+m[1])*16777216+(+m[2])*65536+(+m[3])*256+(+m[4])):null; };
+function gerSortiere(A,sid,lid){ const k=GER_SORT[gerSortKey(sid,lid)]||"manuell"; if(k==="manuell") return A; const B=[...A], s=x=>String(x||"");
+  if(k==="name") B.sort((a,b)=>s(ohneEhem(a.name)||a.name).localeCompare(s(ohneEhem(b.name)||b.name),"de",{numeric:true,sensitivity:"base"}));
+  else if(k==="sn") B.sort((a,b)=>{ const x=s(a.sn),y=s(b.sn); return !x&&!y?0:!x?1:!y?-1:x.localeCompare(y,"de",{numeric:true}); });
+  else if(k==="ip") B.sort((a,b)=>{ const x=ipKey(a.ip),y=ipKey(b.ip); return x==null&&y==null?0:x==null?1:y==null?-1:x-y; });
+  return B; }
+function gerSortPop(btn,sid,lid){ document.getElementById("fpop")&&document.getElementById("fpop").remove(); document.getElementById("fpopBg")&&document.getElementById("fpopBg").remove();
+  const key=gerSortKey(sid,lid), cur0=GER_SORT[key]||"manuell";
+  const bg=document.createElement("div"); bg.id="fpopBg"; document.body.appendChild(bg);
+  const m=document.createElement("div"); m.id="fpop"; m.className="fpop";
+  m.innerHTML=`<div class="fp-t">Sortieren nach</div><div class="fp-sort">${GER_SORT_OPT.map(([v,t])=>`<button type="button" class="fp-i${cur0===v?" an":""}" data-gs="${v}">${esc(t)}</button>`).join("")}</div>`;
+  document.body.appendChild(m);
+  const r=btn.getBoundingClientRect(), w=Math.min(300,innerWidth-16); m.style.width=w+"px"; m.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+"px"; m.style.top=(r.bottom+8)+"px"; m.style.maxHeight=(innerHeight-r.bottom-24)+"px";
+  const zu=()=>{ m.remove(); bg.remove(); removeEventListener("resize",zu); };
+  m.addEventListener("click",e=>{ const a=e.target.closest("[data-gs]"); if(!a) return; if(a.dataset.gs==="manuell") delete GER_SORT[key]; else GER_SORT[key]=a.dataset.gs; zu(); softRender(); });
+  bg.addEventListener("click",zu); addEventListener("resize",zu); }
 function gtDlg(sid,lid,gids){ const o=ortFest(sid,lid); if(!o) return; const G=gids.map(id=>o.geraete.find(g=>g.gid===id)).filter(Boolean); if(!G.length) return;
   gtD={sid,lid,gids:G.map(g=>g.gid)}; const g=G[0], viele=G.length>1, mitLp=!lid, lpGleich=G.every(x=>(x.lpark||"")===(g.lpark||""));
   dialog(viele?`${G.length} Geräte · gemeinsame Werte`:(g.name||"Gerät"),`${viele?`<p class="sup" style="margin:0 0 12px">Gilt für ${esc(G.map(x=>x.name).join(", "))}. Seriennummer und Stellplatz trägst du später je Gerät ein – einfach antippen.</p>`:""}
@@ -3248,8 +3270,9 @@ function geraetOrtItem(g,i,sid,lid){ const T=pruefAt(sid,lid).map(p=>({p,s:p.s.f
   return `<div class="sw" data-gid="${esc(g.gid)}" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}"><div class="sw-bg"><span class="l"></span><span class="r">Löschen${icon("del")}</span></div>
     <div class="li" role="button" tabindex="0" data-act="gtAuf" data-gid="${esc(g.gid)}" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}" data-sn="${esc(g.sn||"")}">${stAv(g)}<span class="lt"><span class="h">${esc(sName(g,i))}</span>
     <span class="s">${esc([bkIstMaster(sid,lid,g)?`Backend-Anbindung${bkArtKurz(sid,lid)}`:"",g.lpark,g.typ,g.sn?`SN ${g.sn}`:"",g.ort,g.ip?`IP ${g.ip}`:"",g.cpId?`ID ${g.cpId}`:"",g.absIn&&g.absTyp!=="manuell"?`${String(g.absTyp||"").replace("LS ","")}${g.absIn} A`:""].filter(Boolean).join(" · ")||"Antippen: Typ, Absicherung, Leitung eintragen")}</span><span class="st">${g.aus?pill("open","außer Betrieb"):L?pill(r,r==="ok"?"zuletzt i. O.":r==="bad"?"zuletzt Mängel":"zuletzt offen"):pill("open","noch nicht geprüft")}${n?pill("open",`${n} Prüfung${n===1?"":"en"}`):""}</span></span>${icon("chev")}</div></div>`; }
-function geraeteSektion(sid,lid){ const G=geraeteOrt(sid,lid), A=G.filter(g=>!g.aus), X=G.filter(g=>g.aus), ed=!SYNC_ON||canEdit(ortRec(sid,lid))||(ortRec(sid,lid)||{}).demo;
-  return bkZeile(sid,lid,ed)+`<div class="sec-row"><div class="sec-lbl">Geräte${A.length?` · ${A.length}`:""}</div>${ed?`<span class="sec-akt"><button class="btn-text" data-act="impListe" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}">${icon("paste")}Liste einfügen</button><button class="btn-text" data-act="geraetNeu" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}">${icon("add")}Gerät</button></span>`:""}</div>`
+function geraeteSektion(sid,lid){ const G=geraeteOrt(sid,lid), A0=G.filter(g=>!g.aus), A=gerSortiere(A0,sid,lid), X=G.filter(g=>g.aus), ed=!SYNC_ON||canEdit(ortRec(sid,lid))||(ortRec(sid,lid)||{}).demo;
+  const gs=GER_SORT[gerSortKey(sid,lid)]||"manuell", gsL={name:"Name",ip:"IP",sn:"SN"}[gs];
+  return bkZeile(sid,lid,ed)+`<div class="sec-row"><div class="sec-lbl">Geräte${A.length?` · ${A.length}`:""}</div><span class="sec-akt">${A0.length>=2?`<button class="btn-text" data-act="gerSort" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}">${icon("filt")}Sortieren${gsL?": "+gsL:""}</button>`:""}${ed?`<button class="btn-text" data-act="impListe" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}">${icon("paste")}Liste einfügen</button><button class="btn-text" data-act="geraetNeu" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}">${icon("add")}Gerät</button></span>`:""}</div>`
     +(A.length?`<div class="list">${A.map((g,i)=>geraetOrtItem(g,i,sid,lid)).join("")}</div>`:`<p class="meta">Noch keine Geräte – über „Gerät“ anlegen.</p>`)
     +(X.length?`<details class="aus-g"><summary class="sec-lbl">Außer Betrieb · ${X.length}</summary><div class="list">${X.map((g,i)=>geraetOrtItem(g,i,sid,lid)).join("")}</div></details>`:"")
     +(ed&&A.filter(g=>ipNum(g.ip)).length>=2?`<button class="btn-text imp-nr" data-act="ipNr" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}">${icon("sort")}Nummern nach IP vergeben</button>`:"")
@@ -3487,6 +3510,7 @@ document.addEventListener("click",ev=>{
   case "ipNr": { const sid=b.dataset.sid, lid=b.dataset.lid||null, o=ortRec(sid,lid); if(!(!SYNC_ON||canEdit(o)||(o||{}).demo)){ toast("Keine Berechtigung, Geräte zu ändern"); return; } ipNrDlg(sid,lid); return; }
   case "ipNrOk": ipNrUebernehmen(); return;
   case "durNr": { const sid=b.dataset.sid, lid=b.dataset.lid||null, o=ortRec(sid,lid); if(!(!SYNC_ON||canEdit(o)||(o||{}).demo)){ toast("Keine Berechtigung, Geräte zu ändern"); return; } durDlg(sid,lid); return; }
+  case "gerSort": gerSortPop(b,b.dataset.sid,b.dataset.lid||null); return;
   case "durOk": durUebernehmen(); return;
   case "gtDup": { const D=gtD; if(!D) return; const gid=D.gids[0]; gtSpeichern(true); gtDupDlg(D.sid,D.lid,gid); return; }
   case "gtDupN": { const i=document.querySelector('#dlg [data-f="gtDupN"]'); if(i) i.value=b.dataset.n; document.querySelectorAll('#dlg [data-act="gtDupN"]').forEach(x=>x.setAttribute("aria-pressed",String(x===b))); return; }
