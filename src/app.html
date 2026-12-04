@@ -257,6 +257,10 @@ body.has-nav .fab{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .dlg .da{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 8px;margin-top:24px}
 .dlg .da .danger{color:var(--err)}
 .dlg .dimg{display:block;width:100%;max-height:58vh;object-fit:contain;border-radius:12px;background:var(--sc)}
+.zoomwrap{position:relative;width:100%;height:62vh;max-height:640px;overflow:hidden;border-radius:12px;background:var(--sc);touch-action:none;cursor:zoom-in}
+.zoomwrap.zoomed{cursor:grab}
+.zoomimg{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transform-origin:center center;will-change:transform;-webkit-user-drag:none;user-select:none;touch-action:none}
+.zoom-hint{margin:8px 4px 0;font-size:12px;color:var(--on-sv);text-align:center}
 .cols > .wide{grid-column:1/-1}
 .banner,.robanner{border-radius:20px}
 .foto{border-radius:16px!important}
@@ -1565,10 +1569,34 @@ async function fotoInit(){
   if(nav.v==="saeule"||nav.v==="katmodell"){ const y=scrollY; render(); scrollTo(0,y); }
 }
 function fotoVerkleinern(file){ return new Promise((res,rej)=>{ const url=URL.createObjectURL(file), img=new Image();
-  img.onload=()=>{ const f=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)), c=document.createElement("canvas");
+  img.onload=()=>{ const f=Math.min(1,2400/Math.max(img.naturalWidth,img.naturalHeight)), c=document.createElement("canvas");
     c.width=Math.round(img.naturalWidth*f); c.height=Math.round(img.naturalHeight*f); c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-    URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg",0.72)); };
+    URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg",0.82)); };
   img.onerror=()=>{ URL.revokeObjectURL(url); rej(0); }; img.src=url; }); }
+/* ===== Foto heranzoomen (Max 04.12.2026) =====
+   Typenschild-Fotos in den Prüfprotokollen lassen sich heranzoomen – zum Ablesen der Serien-/Typnummern:
+   Doppeltippen, zwei Finger oder Mausrad zoomt, Ziehen verschiebt. Das Bild wird in voller gespeicherter Auflösung gezeigt. */
+function zoomBild(src){ return `<div class="zoomwrap" data-zoom><img class="zoomimg" src="${esc(src)}" alt="" draggable="false"></div><p class="zoom-hint">Doppeltippen, zwei Finger oder Mausrad zum Heranzoomen · ziehen zum Verschieben</p>`; }
+const ZB=new WeakMap();
+const zbState=w=>{ let st=ZB.get(w); if(!st){ st={s:1,x:0,y:0}; ZB.set(w,st); } return st; };
+function zbApply(w){ const st=zbState(w), img=w.querySelector(".zoomimg"); if(img) img.style.transform=`translate(${st.x}px,${st.y}px) scale(${st.s})`; w.classList.toggle("zoomed",st.s>1.01); }
+function zbClamp(w){ const st=zbState(w), r=w.getBoundingClientRect(), mx=(st.s-1)*r.width/2, my=(st.s-1)*r.height/2; st.x=Math.max(-mx,Math.min(mx,st.x)); st.y=Math.max(-my,Math.min(my,st.y)); }
+function zbZoom(w,faktor,cx,cy){ const st=zbState(w), r=w.getBoundingClientRect(), ns=Math.max(1,Math.min(6,st.s*faktor)), ox=cx-r.left-r.width/2-st.x, oy=cy-r.top-r.height/2-st.y, k=ns/st.s-1; st.x-=ox*k; st.y-=oy*k; st.s=ns; if(ns<=1.01){ st.x=0; st.y=0; } zbClamp(w); zbApply(w); }
+let zbPts=new Map(), zbPinch=null, zbDrag=null, zbTapT=0, zbDownT=0, zbDownX=0, zbDownY=0, zbMoved=false;
+document.addEventListener("pointerdown",e=>{ const w=e.target.closest&&e.target.closest("[data-zoom]"); if(!w) return;
+  zbPts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(zbPts.size===2){ const v=[...zbPts.values()]; zbPinch={d:Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y),w}; zbDrag=null; return; }
+  zbDownT=Date.now(); zbDownX=e.clientX; zbDownY=e.clientY; zbMoved=false; const st=zbState(w);
+  if(st.s>1.01){ zbDrag={w,id:e.pointerId,x:e.clientX,y:e.clientY,sx:st.x,sy:st.y}; } },true);
+document.addEventListener("pointermove",e=>{ if(!zbPts.has(e.pointerId)) return; zbPts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(Math.hypot(e.clientX-zbDownX,e.clientY-zbDownY)>10) zbMoved=true;
+  if(zbPinch&&zbPts.size>=2){ const v=[...zbPts.values()], d=Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y); zbZoom(zbPinch.w,d/zbPinch.d,(v[0].x+v[1].x)/2,(v[0].y+v[1].y)/2); zbPinch.d=d; e.preventDefault(); return; }
+  if(zbDrag&&e.pointerId===zbDrag.id){ const st=zbState(zbDrag.w); st.x=zbDrag.sx+(e.clientX-zbDrag.x); st.y=zbDrag.sy+(e.clientY-zbDrag.y); zbClamp(zbDrag.w); zbApply(zbDrag.w); e.preventDefault(); } },true);
+function zbEnd(e){ const w=e.target.closest&&e.target.closest("[data-zoom]"); const tap=w&&zbPts.size===1&&!zbMoved&&Date.now()-zbDownT<250;
+  zbPts.delete(e.pointerId); if(zbPts.size<2) zbPinch=null; if(zbDrag&&e.pointerId===zbDrag.id) zbDrag=null;
+  if(tap){ const now=Date.now(); if(now-zbTapT<300){ const st=zbState(w); if(st.s>1.01){ st.s=1; st.x=0; st.y=0; zbApply(w); } else zbZoom(w,2.6,zbDownX,zbDownY); zbTapT=0; } else zbTapT=now; } }
+["pointerup","pointercancel"].forEach(t=>document.addEventListener(t,zbEnd,true));
+document.addEventListener("wheel",e=>{ const w=e.target.closest&&e.target.closest("[data-zoom]"); if(!w) return; e.preventDefault(); zbZoom(w,e.deltaY<0?1.2:1/1.2,e.clientX,e.clientY); },{passive:false,capture:true});
 function saveFile(blob,name){ const url=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download=name; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),60000); }
 
 const THEMES=["auto","light","dark"], TH_LABEL={auto:"Wie System",light:"Hell",dark:"Dunkel"};
@@ -3466,7 +3494,7 @@ document.addEventListener("click",ev=>{
   case "openS": closeOverlays(); saveNow(); go({v:"saeule",si:+b.dataset.si,st:"geraet"}); return;
   case "sub": saveNow(); nav={...nav,st:b.dataset.v}; render(); window.scrollTo(0,0); return;
   case "fotoShow": { const k=b.dataset.k, sl=fotoSlots(cur.s[nav.si]).find(x=>x[0]===k), src=fotoCache.get(cur.s[nav.si].fotos[k]), ok=canEdit(cur), pid=cur.id, si=nav.si;
-    dialog(sl[1],`<img class="dimg" src="${src}" alt="">`,`${ok?`<button class="btn-text danger" data-act="fotoDel" data-k="${k}">Löschen</button><span style="flex:1"></span>${fmKnopf(src,async data=>{ const P=DB.pruefungen.get(pid), s=cur&&cur.id===pid?cur.s[si]:P&&P.s[si]; if(!s||!s.fotos) return; const alt=s.fotos[k]; s.fotos[k]=await fmFotoNeu(data); if(alt) fotoDel([alt]);
+    dialog(sl[1],zoomBild(src),`${ok?`<button class="btn-text danger" data-act="fotoDel" data-k="${k}">Löschen</button><span style="flex:1"></span>${fmKnopf(src,async data=>{ const P=DB.pruefungen.get(pid), s=cur&&cur.id===pid?cur.s[si]:P&&P.s[si]; if(!s||!s.fotos) return; const alt=s.fotos[k]; s.fotos[k]=await fmFotoNeu(data); if(alt) fotoDel([alt]);
       if(cur&&cur.id===pid){ commit(); if(nav.v==="saeule"&&nav.si===si){ const y=scrollY; render(); scrollTo(0,y); } } else saveRec("pruefungen",P); })}<button class="btn-text" data-act="fotoAdd" data-k="${k}">Ersetzen</button>`:""}<button class="btn-text" data-act="cancel">Schließen</button>`); return; }
   }
   if(!canEdit(cur)) return;
