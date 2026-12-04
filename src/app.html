@@ -1675,6 +1675,13 @@ const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte",ladepark:"ladeparks"};
 const sName=(s,si)=>s.name||`${BAUART(s)} ${si+1}`;
+/* Natürliche Sortierung der Ladestationen im Prüfprotokoll (Max 04.12.2026): LB-1 vor LB-11, nicht nach gespeicherter Reihenfolge.
+   Bei mehreren Ladeparks in einer Prüfung bleibt die Ladepark-Reihenfolge (erstes Auftreten), innerhalb jedes Ladeparks natürlich sortiert. */
+const sNat=(a,b)=>String(a.name||"").localeCompare(String(b.name||""),"de",{numeric:true,sensitivity:"base"});
+const sMulti=L=>new Set(L.map(s=>(s.lpark||"").trim())).size>1;
+function sPairs(L){ const P=L.map((s,i)=>[s,i]); if(!sMulti(L)){ P.sort((a,b)=>sNat(a[0],b[0])); return P; }
+  const gr=[], idx=new Map(); P.forEach(pr=>{ const g=(pr[0].lpark||"").trim()||"~"; if(!idx.has(g)){ idx.set(g,gr.length); gr.push([]); } gr[idx.get(g)].push(pr); }); return gr.flatMap(G=>G.sort((a,b)=>sNat(a[0],b[0]))); }
+const sList=L=>sPairs(L).map(pr=>pr[0]);
 const initials=n=>(n||"?").split(/[\s.@]+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join("")||"?";
 const vonText=r=>r&&r.createdBy&&r.createdBy.name?r.createdBy.name:"";
 
@@ -2299,7 +2306,7 @@ function loginView(){
     <p class="hint">${navigator.onLine?"":"Für die Anmeldung wird Internet benötigt."}</p><p class="login-recht"><a href="../recht/#impressum">Impressum</a> · <a href="../recht/#datenschutz">Datenschutz</a></p></div>`;
 }
 
-function umfangChips(){ return `<div class="chips">${cur.s.map((s,si)=>`<button type="button" class="chip" data-act="pdfIn" data-id="${esc(s.id)}" aria-pressed="${imUmfang(cur,s)}">${icon("check")}${esc(sName(s,si))}</button>`).join("")}</div>`; }
+function umfangChips(){ return `<div class="chips">${sPairs(cur.s).map(([s,si])=>`<button type="button" class="chip" data-act="pdfIn" data-id="${esc(s.id)}" aria-pressed="${imUmfang(cur,s)}">${icon("check")}${esc(sName(s,si))}</button>`).join("")}</div>`; }
 function umfangDlg(){ dialog("Welche Ladestationen werden geprüft?",`<p class="sup" style="margin:0 0 12px">Nur die gewählten erscheinen unter „Ladestationen“ und im Protokoll. Die anderen stehen im Protokoll als „nicht Bestandteil dieser Prüfung“. Jederzeit unter „Auftrag“ änderbar.</p>${umfangChips()}`,`<button class="btn-text" data-act="umfangAlle">Alle</button><span style="flex:1"></span><button class="btn-text" data-act="umfangOk">Übernehmen</button>`); }
 function projektView(){
   const p=cur.p, {k,s,l}=pfad(cur);
@@ -2337,7 +2344,7 @@ function projektView(){
 }
 function saeulenView(){
   const U=umfangS(cur), res=U.map(saeuleResult), ok=res.filter(r=>r==="ok").length, bad=res.filter(r=>r==="bad").length, fertig=U.filter(fertigS).length, aus=cur.s.length-U.length;
-  return `<div class="narrow"><p class="meta">${fertig} von ${U.length} ${U.length>1?"Ladestationen":"Ladestation"} geprüft${ok?` · ${ok} bestanden`:""}${bad?` · ${bad} mit Mängeln`:""}</p><div class="list">${cur.s.map((s,si)=>imUmfang(cur,s)||U.length===cur.s.length?
+  return `<div class="narrow"><p class="meta">${fertig} von ${U.length} ${U.length>1?"Ladestationen":"Ladestation"} geprüft${ok?` · ${ok} bestanden`:""}${bad?` · ${bad} mit Mängeln`:""}</p><div class="list">${sPairs(cur.s).map(([s,si])=>imUmfang(cur,s)||U.length===cur.s.length?
     `<div class="li" role="button" tabindex="0" data-act="openS" data-si="${si}">${stAv(s)}<span class="lt"><span class="h">${esc(sName(s,si))}</span>
       <span class="s">${esc([/^(Ladesäule|Wallbox) \d+$/.test(sName(s,si))?"":BAUART(s),s.typ,s.ort].filter(Boolean).join(" · ")||"Gerätedaten fehlen")}</span>
       <span class="lps">${(()=>{ const r=sichtState(s); return s.sicht?pill(r,`Sichtprüfung: ${RES_SHORT[r]}`):""; })()}${s.fotoPflicht&&fotoState(s)!=="ok"?pill(fotoState(s),"Fotos fehlen"):""}${Array.from({length:s.lps},(_,i)=>{const r=lpState(s,i);return pill(r,`Ladepunkt ${i+1}: ${RES_SHORT[r]}`);}).join("")}</span></span>${icon("chev")}</div>`:"").join("")}</div>
@@ -3916,7 +3923,7 @@ function buildPDF(P){
   d.setFillColor(...NAVY); d.rect(M,y-4,CW,6,"F"); d.setTextColor(255); d.setFontSize(8); d.setFont("helvetica","bold");
   const oc=[M+2,M+42,M+100,M+140]; ["Ladestation","Hersteller / Typ","Seriennummer","Ladepunkte"].forEach((t,i)=>d.text(t,oc[i],y)); d.text("Ergebnis",M+CW-2,y,{align:"right"}); y+=6;
   let lpVor=null, zi=0;
-  P.s.forEach((s,i)=>{ if(P._lp){ const g=(s.lpark||"").trim()||"Ohne Ladepark"; if(g!==lpVor){ if(y>262) np("Übersicht (Fortsetzung)",""); lpVor=g; zi=0; const n=P.s.filter(x=>((x.lpark||"").trim()||"Ohne Ladepark")===g).length;
+  sList(P.s).forEach((s,i)=>{ if(P._lp){ const g=(s.lpark||"").trim()||"Ohne Ladepark"; if(g!==lpVor){ if(y>262) np("Übersicht (Fortsetzung)",""); lpVor=g; zi=0; const n=P.s.filter(x=>((x.lpark||"").trim()||"Ohne Ladepark")===g).length;
       y+=1.5; d.setFont("helvetica","bold"); d.setFontSize(8.5); d.setTextColor(...NAVY); d.text(pt(g),M+2,y); d.setFont("helvetica","normal"); d.setTextColor(...GR); d.text(pt(`${n} ${n===1?"Ladestation":"Ladestationen"}`),M+CW-2,y,{align:"right"}); d.setDrawColor(...LINE); d.line(M,y+1.8,M+CW,y+1.8); y+=6.5; } i=zi++; }
     if(y>270) np("Übersicht (Fortsetzung)",""); d.setFontSize(8); if(i%2){ d.setFillColor(...SUNK); d.rect(M,y-4,CW,6,"F"); } d.setFont("helvetica","normal"); d.setTextColor(20);
     d.text(pt(s.name),oc[0],y); d.text(pt(d.splitTextToSize(s.typ||"-",56)[0]),oc[1],y); d.text(pt(s.sn||"-"),oc[2],y); d.text(String(s.lps),oc[3],y); badge(M+CW-1,y,saeuleResult(s)); y+=6; });
@@ -3925,7 +3932,7 @@ function buildPDF(P){
       d.addImage(data,"JPEG",x+(w-iw)/2,yy+(vc?(hmax-ih)/2:0),iw,ih,alias); return vc?hmax:ih; }catch(e){ return 0; } };
   const fotoLinks=[];
   const caption=(t,h,x,yy,w)=>{ d.setFont("helvetica","bold"); d.setFontSize(8.5); d.setTextColor(...NAVY); d.text(pt(t),x,yy); if(h){ d.setFont("helvetica","normal"); d.setTextColor(...GR); d.text(pt(h),x+d.getTextWidth(pt(t))+2,yy); } };
-  P.s.forEach(s=>{
+  sList(P.s).forEach(s=>{
     np(s.name,[P._lp&&(s.lpark||"").trim(),/^(Ladesäule|Wallbox) \d+$/.test(s.name||"")?"":BAUART(s),s.typ,s.ort].filter(Boolean).join(" | ")||BAUART(s));
     const z=zsInfo(s); sec("Gerätedaten");
     kv([["Hersteller / Typ",s.typ],["Seriennummer",s.sn],["Stellplatz",[P._lp&&(s.lpark||"").trim(),s.ort].filter(Boolean).join(" · ")],["Firmware",s.fw],["Absicherung",s.absTyp==="manuell"?"Sicherung, Zs lt. Tabelle":s.rcbo?[`FI/LS (RCBO) ${s.absTyp.replace("LS ","")}${s.absIn} A, ${polRCBO(s)}`,s.lsIcn&&`${s.lsIcn} kA`,s.lsTyp].filter(Boolean).join(", "):[`${s.absTyp}${s.absIn} A, ${polLS(s)}`,s.lsIcn&&`${s.lsIcn} kA`,s.lsTyp].filter(Boolean).join(", ")],["Zs zulässig",isNaN(z.zul)?"-":`${fmt(z.zul,2)} Ohm`],
