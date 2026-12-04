@@ -473,6 +473,8 @@ body.is-login .topbar{display:none}
 .akte-tab td.bad{color:var(--err);font-weight:700}
 .akte-tab td.leer{color:var(--outline)}
 .sec-akt{display:flex;gap:2px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.imp-nr{margin-top:4px}.bad-t{color:var(--err)}
+.nr-tab table{min-width:0}.nr-tab td,.nr-tab th{white-space:normal}.nr-tab td.pf{color:var(--on-sv);white-space:nowrap}.nr-tab .eh{color:var(--on-sv);font-size:12px}
 .imp-tab table{min-width:480px}.imp-tab td{white-space:nowrap}
 
 html.standalone .app-weiter{display:none!important}html.standalone a.li.weiter{pointer-events:none}html.standalone a.li.weiter > .ic:last-child{display:none}
@@ -2839,6 +2841,7 @@ function gtLesen(F,s,viele,erste){ if(F.gtBf==="rcbo") s.rcbo=true; else delete 
    und welche Säule die Anbindung eingebaut hat. Je Säule: IP-Adresse, interne Adresse und ChargePoint-ID (nur mit Backend). */
 IC.bkCloud=IC.bkCloud||"M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z";
 IC.paste=IC.paste||"M19 2h-4.18C14.4.84 13.3 0 12 0S9.6.84 9.18 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 16H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V8h10v2z";
+IC.sort=IC.sort||"M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z";
 const BK_ART=[["gsm","Mobilfunk (GSM/LTE)"],["lan","Netzwerkkabel (LAN)"],["wlan","WLAN"],["plc","Powerline"],["sonst","Sonstiges"]];
 const bkVon=(sid,lid)=>{ const o=ortRec(sid,lid); return o&&o.backend&&o.backend.da?o.backend:null; };
 const bkIstMaster=(sid,lid,g)=>{ const b=bkVon(sid,lid); return !!(b&&b.gid&&g&&b.gid===g.gid); };
@@ -2896,6 +2899,34 @@ function impUebernehmen(){ const D=IMP_D; if(!D||!D.rows||!D.rows.length) return
     else { const s=newSaeule(1,vorBauart); const n=Object.assign(stamm(s),{gid:s.id}); n.name=""; n.sn=r.sn||""; if(r.ip) n.ip=r.ip; if(r.cp) n.cpId=r.cp; if(r.fw) n.fw=r.fw; o.geraete.push(n); neu++; } }
   nummeriere(o.geraete.filter(g=>!g.aus)); namenFolge(o.geraete.filter(g=>!g.aus)); saveRec(ortKind(D.lid,D.sid),o,false); geraeteGeaendert(D.sid,D.lid);
   IMP_D=null; closeOverlays(); softRender(); toast(`${neu} neu, ${upd} aktualisiert`); }
+/* ===== Säulen nach IP nummerieren (Max 04.12.2026) =====
+   Fest installierte Säulen sollen die Nummer ihrer IP-Adresse tragen: IP …101 -> Säule 1, …111 -> Säule 11.
+   Die bisherige Nummer kommt in Klammern dahinter als „(ehemalig X)". Immer mit Vorschau, bevor es übernommen wird. */
+let IPNR_D=null;
+const ipNum=ip=>{ const m=String(ip||"").match(/(\d{1,3})\s*$/); if(!m) return null; let n=+m[1]; if(n>100&&n<200) n-=100; return n>0&&n<100?n:null; };
+const ohneEhem=name=>String(name||"").replace(/\s*\(ehemalig[^)]*\)\s*$/i,"").trim();
+const altNum=name=>{ const m=ohneEhem(name).match(/(\d+)(?!.*\d)/); return m?m[1]:""; };
+function nameNeu(r){ const basis=ohneEhem(r.g.name); const kern=basis?(/\d/.test(basis)?basis.replace(/\d+(?!.*\d)/,String(r.neu)):`${basis} ${r.neu}`):`${BAUART(r.g)} ${r.neu}`; return `${kern} (ehemalig ${r.alt})`; }
+function ipNrDlg(sid,lid){ const o=ortRec(sid,lid); if(!o) return; const G=geraeteOrt(sid,lid).filter(g=>!g.aus&&ipNum(g.ip)!=null);
+  if(G.length<2){ toast("Dafür braucht es mindestens zwei Säulen mit IP-Adresse"); return; }
+  const rows=G.map((g,i)=>({g,neu:ipNum(g.ip),alt:altNum(g.name)||String(i+1)})).sort((a,b)=>a.neu-b.neu);
+  IPNR_D={sid,lid,rows};
+  const seen=new Set(), konf=new Set(); rows.forEach(r=>{ if(seen.has(r.neu)) konf.add(r.neu); seen.add(r.neu); });
+  const zeile=r=>`<tr><td>${esc(r.g.ip)}</td><td class="pf">${esc(r.alt)} →</td><td><b>Nr. ${esc(String(r.neu))}</b> <span class="eh">(ehemalig ${esc(r.alt)})</span></td></tr>`;
+  dialog("Nummern nach IP",`<p class="sup" style="margin:0 0 10px">Jede Säule bekommt die Nummer aus ihrer IP-Adresse (…101 → 1, …111 → 11) und wird danach sortiert. Die bisherige Nummer steht dahinter als „(ehemalig …)".</p>
+    ${konf.size?`<p class="sup bad-t" style="margin:0 0 10px">Achtung: Nummer ${[...konf].join(", ")} käme doppelt vor – bitte die IP-Adressen prüfen.</p>`:""}
+    <div class="akte-tab nr-tab"><table><thead><tr><th>IP</th><th>bisher</th><th>neu</th></tr></thead><tbody>${rows.map(zeile).join("")}</tbody></table></div>`,
+    `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="ipNrOk">Übernehmen</button>`,{breit:true}); }
+function ipNrUebernehmen(){ const D=IPNR_D; if(!D||!D.rows) return; const o=ortFest(D.sid,D.lid); if(!o) return;
+  D.rows.forEach(r=>{ const g=o.geraete.find(x=>x.gid===r.g.gid); if(!g) return; g.name=nameNeu(r); delete g.nameAuto; });
+  const akt=o.geraete.filter(g=>!g.aus), aus=o.geraete.filter(g=>g.aus);
+  akt.sort((a,b)=>{ const na=ipNum(a.ip), nb=ipNum(b.ip); if(na==null&&nb==null) return 0; if(na==null) return 1; if(nb==null) return -1; return na-nb; });
+  o.geraete=[...akt,...aus]; saveRec(ortKind(D.lid,D.sid),o,false);
+  const pr=pruefAt(D.sid,D.lid)[0];
+  if(pr&&istAktuell(pr)&&!hatPdf(pr)){ const c=cur&&cur.id===pr.id?cur:JSON.parse(JSON.stringify(pr)); let ch=false;
+    o.geraete.forEach(g=>{ const x=c.s.find(y=>(y.gid||y.id)===g.gid); if(x&&x.name!==g.name){ x.name=g.name; delete x.nameAuto; ch=true; } });
+    if(ch){ if(c===cur){ dirtyCur=true; saveNow(); } else saveRec("pruefungen",c,false); } }
+  geraeteGeaendert(D.sid,D.lid); IPNR_D=null; closeOverlays(); softRender(); toast(`${D.rows.length} Säulen nach IP nummeriert`); }
 function gtDlg(sid,lid,gids){ const o=ortFest(sid,lid); if(!o) return; const G=gids.map(id=>o.geraete.find(g=>g.gid===id)).filter(Boolean); if(!G.length) return;
   gtD={sid,lid,gids:G.map(g=>g.gid)}; const g=G[0], viele=G.length>1, mitLp=!lid, lpGleich=G.every(x=>(x.lpark||"")===(g.lpark||""));
   dialog(viele?`${G.length} Geräte · gemeinsame Werte`:(g.name||"Gerät"),`${viele?`<p class="sup" style="margin:0 0 12px">Gilt für ${esc(G.map(x=>x.name).join(", "))}. Seriennummer und Stellplatz trägst du später je Gerät ein – einfach antippen.</p>`:""}
@@ -3162,6 +3193,7 @@ function geraeteSektion(sid,lid){ const G=geraeteOrt(sid,lid), A=G.filter(g=>!g.
   return bkZeile(sid,lid,ed)+`<div class="sec-row"><div class="sec-lbl">Geräte${A.length?` · ${A.length}`:""}</div>${ed?`<span class="sec-akt"><button class="btn-text" data-act="impListe" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}">${icon("paste")}Liste einfügen</button><button class="btn-text" data-act="geraetNeu" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}">${icon("add")}Gerät</button></span>`:""}</div>`
     +(A.length?`<div class="list">${A.map((g,i)=>geraetOrtItem(g,i,sid,lid)).join("")}</div>`:`<p class="meta">Noch keine Geräte – über „Gerät“ anlegen.</p>`)
     +(X.length?`<details class="aus-g"><summary class="sec-lbl">Außer Betrieb · ${X.length}</summary><div class="list">${X.map((g,i)=>geraetOrtItem(g,i,sid,lid)).join("")}</div></details>`:"")
+    +(ed&&A.filter(g=>ipNum(g.ip)).length>=2?`<button class="btn-text imp-nr" data-act="ipNr" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}">${icon("sort")}Nummern nach IP vergeben</button>`:"")
     +(A.length&&ed?`<p class="hint">Gerät antippen: bearbeiten, duplizieren oder außer Betrieb nehmen · nach links wischen: löschen</p>`:"")+qrWbOrtZeile(sid,lid); }
 function verlaufKopf(standortId,ladeparkId){ const p=pruefAt(standortId,ladeparkId)[0]; if(!p||!p.a||!p.a.naechste) return "";
   const t=today(), kl=p.a.naechste<t?"bad":p.a.naechste<=new Date(Date.now()+90*864e5).toISOString().slice(0,10)?"wip":"open";
@@ -3392,6 +3424,8 @@ document.addEventListener("click",ev=>{
   case "impWeiter": { const F=formVals(); impVorschau(F.impTxt||""); return; }
   case "impZurueck": impDlg(IMP_D.sid,IMP_D.lid,IMP_D.txt); return;
   case "impOk": impUebernehmen(); return;
+  case "ipNr": { const sid=b.dataset.sid, lid=b.dataset.lid||null, o=ortRec(sid,lid); if(!(!SYNC_ON||canEdit(o)||(o||{}).demo)){ toast("Keine Berechtigung, Geräte zu ändern"); return; } ipNrDlg(sid,lid); return; }
+  case "ipNrOk": ipNrUebernehmen(); return;
   case "gtDup": { const D=gtD; if(!D) return; const gid=D.gids[0]; gtSpeichern(true); gtDupDlg(D.sid,D.lid,gid); return; }
   case "gtDupN": { const i=document.querySelector('#dlg [data-f="gtDupN"]'); if(i) i.value=b.dataset.n; document.querySelectorAll('#dlg [data-act="gtDupN"]').forEach(x=>x.setAttribute("aria-pressed",String(x===b))); return; }
   case "gtDupOk": gtDuplizieren(formVals().gtDupN); return;
