@@ -480,7 +480,12 @@ body.is-login .topbar{display:none}
 .imp-nr{margin-top:4px}.bad-t{color:var(--err)}
 .nr-tab table{min-width:0}.nr-tab td,.nr-tab th{white-space:normal}.nr-tab td.pf{color:var(--on-sv);white-space:nowrap}.nr-tab .eh{color:var(--on-sv);font-size:12px}
 .ip-link{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;font-weight:600;cursor:pointer}
-.ger-tab{margin-top:4px}.ger-tab table{min-width:560px}.ger-tab tbody tr{cursor:pointer}.ger-tab tbody tr:active{background:var(--sc-low)}.ger-tab td b{font-weight:700}
+.ger-tab{margin-top:4px}.ger-tab table{min-width:820px}.ger-tab tbody tr{cursor:pointer}.ger-tab tbody tr:active{background:var(--sc-low)}.ger-tab td b{font-weight:700}
+.ger-akt{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;margin:2px 2px 10px;padding:0 2px}
+.pw-f{position:relative}.pw-f input{padding-right:44px}.pw-f .pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%)}
+.pw-eye{background:none;border:0;cursor:pointer;color:var(--on-sv);padding:4px;display:inline-flex;align-items:center;vertical-align:middle}
+.pw-eye svg{width:20px;height:20px;fill:currentColor}
+.pw-td{white-space:nowrap}.pw-td .pw-m{letter-spacing:1px}
 .imp-tab table{min-width:480px}.imp-tab td{white-space:nowrap}
 
 html.standalone .app-weiter{display:none!important}html.standalone a.li.weiter{pointer-events:none}html.standalone a.li.weiter > .ic:last-child{display:none}
@@ -2879,6 +2884,8 @@ function gtLesen(F,s,viele,erste){ if(F.gtBf==="rcbo") s.rcbo=true; else delete 
 IC.bkCloud=IC.bkCloud||"M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z";
 IC.paste=IC.paste||"M19 2h-4.18C14.4.84 13.3 0 12 0S9.6.84 9.18 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 16H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V8h10v2z";
 IC.table=IC.table||"M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z";
+IC.eye=IC.eye||"M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zm0 12.5a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z";
+IC.eyeoff=IC.eyeoff||"M12 7a5 5 0 0 1 5 5c0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46A11.8 11.8 0 0 0 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65a3 3 0 0 0 3 3c.22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53a5 5 0 0 1-5-5c0-.79.2-1.53.53-2.2z";
 IC.cards=IC.cards||"M4 4h16v4H4V4zm0 6h16v4H4v-4zm0 6h16v4H4v-4z";
 IC.durnum=IC.durnum||"M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z";
 IC.sort=IC.sort||"M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z";
@@ -2904,7 +2911,9 @@ function bkSpeichern(){ const D=BK_D; if(!D) return; const F=formVals(), o=ortRe
 function bkGeraetFelder(o,g){ const b=o&&o.backend&&o.backend.da?o.backend:null, m=b&&b.gid===g.gid, a=b&&BK_ART.find(x=>x[0]===b.art);
   return `<div class="lbl" style="margin:16px 0 8px">Netzwerk und Backend</div>${m?`<p class="sup" style="margin:0 4px 10px">Diese Säule hat die Backend-Anbindung${a?` (${esc(a[1])})`:""}.</p>`:""}<div class="fg1">
     <div class="row2 gt-r">${tf("gtIp","IP-Adresse",g.ip||"",{form:true,ph:"z. B. 192.168.10.21"})}${tf("gtAdr","Interne Adresse",g.adr||"",{form:true,ph:"z. B. Modbus-ID oder Nr. im Lastmanagement"})}</div>
-    ${b||g.cpId?tf("gtCp","ChargePoint-ID (Backend)",g.cpId||"",{form:true,ph:"ID der Säule im Backend"}):""}</div>`; }
+    ${b||g.cpId?tf("gtCp","ChargePoint-ID (Backend)",g.cpId||"",{form:true,ph:"ID der Säule im Backend"}):""}
+    <div class="tf fl pw-f"><input id="f_gtPw" data-f="gtPw" type="password" value="${esc(g.pw||"")}" placeholder=" " autocomplete="off"><label for="f_gtPw">Passwort der Säule</label><button type="button" class="pw-eye" data-act="pwEye" aria-label="Passwort anzeigen">${icon("eye")}</button></div>
+    <p class="sup" style="margin:2px 4px 0">Liegt in der Share – für alle mit Zugang lesbar. Geschützt ist nur das Anzeigen, nicht die Speicherung.</p></div>`; }
 /* ===== Liste aus dem Mennekes Charge Point Manager einfügen (Max 04.12.2026) =====
    Im CPM die Tabelle markieren (Strg+A), kopieren (Strg+C) und hier einfügen. Je Zeile werden nach Muster erkannt:
    Seriennummer, IP-Adresse, Firmware und ChargePoint-ID – unabhängig von der Spaltenreihenfolge.
@@ -3033,8 +3042,9 @@ function ipOpenMenu(btn,ip){ const o=document.getElementById("fpop"); if(o) o.re
 let GER_VIEW={};
 function geraeteTabelle(A,sid,lid){ const z=g=>{ const T=pruefAt(sid,lid).map(pp=>({p:pp,s:pp.s.find(x=>(x.gid||x.id)===g.gid)})).filter(t=>t.s), L=T[0], r=L?saeuleResult(L.s):"open";
     const st=g.aus?pill("open","außer Betrieb"):L?pill(r,r==="ok"?"i. O.":r==="bad"?"Mängel":"offen"):pill("open","—");
-    return `<tr data-act="gtAuf" data-gid="${esc(g.gid)}" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}" data-sn="${esc(g.sn||"")}"><td><b>${esc(sName(g,A.indexOf(g)))}</b></td><td>${esc(g.sn||"–")}</td><td>${g.ip?ipLink(g.ip):"–"}</td><td>${esc(g.cpId||"–")}</td><td>${esc(g.fw||"–")}</td><td>${st}</td></tr>`; };
-  return `<div class="akte-tab ger-tab"><table><thead><tr><th>Name</th><th>Seriennummer</th><th>IP</th><th>ChargePoint-ID</th><th>Firmware</th><th>Status</th></tr></thead><tbody>${A.map(z).join("")}</tbody></table></div>`; }
+    const pw=g.pw?`<span class="pw-m" data-pw="${esc(g.pw)}">••••••</span><button type="button" class="pw-eye" data-act="pwEyeCell" aria-label="Passwort anzeigen">${icon("eye")}</button>`:"–";
+    return `<tr data-act="gtAuf" data-gid="${esc(g.gid)}" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}" data-sn="${esc(g.sn||"")}"><td><b>${esc(sName(g,A.indexOf(g)))}</b></td><td>${esc(g.sn||"–")}</td><td>${esc(g.adr||"–")}</td><td>${g.ip?ipLink(g.ip):"–"}</td><td>${esc(g.cpId||"–")}</td><td class="pw-td">${pw}</td><td>${esc(g.fw||"–")}</td><td>${st}</td></tr>`; };
+  return `<div class="akte-tab ger-tab"><table><thead><tr><th>Name</th><th>Seriennummer</th><th>Interne Adresse</th><th>IP</th><th>ChargePoint-ID</th><th>Passwort</th><th>Firmware</th><th>Status</th></tr></thead><tbody>${A.map(z).join("")}</tbody></table></div>`; }
 function gtDlg(sid,lid,gids){ const o=ortFest(sid,lid); if(!o) return; const G=gids.map(id=>o.geraete.find(g=>g.gid===id)).filter(Boolean); if(!G.length) return;
   gtD={sid,lid,gids:G.map(g=>g.gid)}; const g=G[0], viele=G.length>1, mitLp=!lid, lpGleich=G.every(x=>(x.lpark||"")===(g.lpark||""));
   dialog(viele?`${G.length} Geräte · gemeinsame Werte`:(g.name||"Gerät"),`${viele?`<p class="sup" style="margin:0 0 12px">Gilt für ${esc(G.map(x=>x.name).join(", "))}. Seriennummer und Stellplatz trägst du später je Gerät ein – einfach antippen.</p>`:""}
@@ -3099,7 +3109,7 @@ function gtSpeichern(still){ const D=gtD; if(!D) return; const F=formVals(), o=o
     if(F.gtLp!==undefined&&(!viele||F.gtLp)) g.lpark=F.gtLp;
     if(!viele||F.gtTyp){ if(katNorm(g.typ||"")!==katNorm(F.gtTyp||"")) delete g.katId; g.typ=F.gtTyp; }
     if(F.gtBa) g.bauart=F.gtBa; g.phasen=+F.gtPh||3; g.lps=+F.gtLps||1; gtLesen(F,g,viele,g===G[0]);
-    if(!viele) [["gtIp","ip"],["gtAdr","adr"],["gtCp","cpId"]].forEach(([f,k])=>{ if(F[f]===undefined) return; const v=String(F[f]||"").trim(); if(v) g[k]=v; else delete g[k]; }); });
+    if(!viele) [["gtIp","ip"],["gtAdr","adr"],["gtCp","cpId"],["gtPw","pw"]].forEach(([f,k])=>{ if(F[f]===undefined) return; const v=String(F[f]||"").trim(); if(v) g[k]=v; else delete g[k]; }); });
   nummeriere(o.geraete.filter(g=>!g.aus)); const W=namenFolge(o.geraete.filter(g=>!g.aus)); saveRec(ortKind(D.lid,D.sid),o,false);
   /* offene Prüfung am Ort mitziehen – sonst schreibt sie beim nächsten Speichern die alten Werte zurück */
   const p=pruefAt(D.sid,D.lid)[0];
@@ -3299,8 +3309,14 @@ function geraetOrtItem(g,i,sid,lid){ const T=pruefAt(sid,lid).map(p=>({p,s:p.s.f
     <span class="s">${([bkIstMaster(sid,lid,g)?esc(`Backend-Anbindung${bkArtKurz(sid,lid)}`):"",esc(g.lpark||""),esc(g.typ||""),g.sn?`SN ${esc(g.sn)}`:"",esc(g.ort||""),g.ip?`IP ${ipLink(g.ip)}`:"",g.cpId?`ID ${esc(g.cpId)}`:"",g.absIn&&g.absTyp!=="manuell"?esc(`${String(g.absTyp||"").replace("LS ","")}${g.absIn} A`):""].filter(Boolean).join(" · ")||"Antippen: Typ, Absicherung, Leitung eintragen")}</span><span class="st">${g.aus?pill("open","außer Betrieb"):L?pill(r,r==="ok"?"zuletzt i. O.":r==="bad"?"zuletzt Mängel":"zuletzt offen"):pill("open","noch nicht geprüft")}${n?pill("open",`${n} Prüfung${n===1?"":"en"}`):""}</span></span>${icon("chev")}</div></div>`; }
 function geraeteSektion(sid,lid){ const G=geraeteOrt(sid,lid), A0=G.filter(g=>!g.aus), A=gerSortiere(A0,sid,lid), X=G.filter(g=>g.aus), ed=!SYNC_ON||canEdit(ortRec(sid,lid))||(ortRec(sid,lid)||{}).demo;
   const gs=GER_SORT[gerSortKey(sid,lid)]||"manuell", gsL={name:"Name",ip:"IP",sn:"SN"}[gs];
-  const gview=GER_VIEW[gerSortKey(sid,lid)]||"karten";
-  return bkZeile(sid,lid,ed)+`<div class="sec-row"><div class="sec-lbl">Geräte${A.length?` · ${A.length}`:""}</div><span class="sec-akt">${A0.length?`<button class="btn-text" data-act="gerView" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}">${icon(gview==="tabelle"?"cards":"table")}${gview==="tabelle"?"Karten":"Tabelle"}</button>`:""}${A0.length>=2?`<button class="btn-text" data-act="gerSort" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}">${icon("filt")}Sortieren${gsL?": "+gsL:""}</button>`:""}${ed?`<button class="btn-text" data-act="impListe" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}">${icon("paste")}Liste einfügen</button><button class="btn-text" data-act="geraetNeu" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}">${icon("add")}Gerät</button></span>`:""}</div>`
+  const wide=WIDE.matches, gview=wide?(GER_VIEW[gerSortKey(sid,lid)]||"karten"):"karten";
+  const akt=[
+    wide&&A0.length?`<button class="btn-text" data-act="gerView" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}">${icon(gview==="tabelle"?"cards":"table")}${gview==="tabelle"?"Karten":"Tabelle"}</button>`:"",
+    A0.length>=2?`<button class="btn-text" data-act="gerSort" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}">${icon("filt")}Sortieren${gsL?": "+gsL:""}</button>`:"",
+    ed?`<button class="btn-text" data-act="impListe" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}">${icon("paste")}Liste einfügen</button>`:"",
+    ed?`<button class="btn-text" data-act="geraetNeu" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}">${icon("add")}Gerät</button>`:""
+  ].filter(Boolean).join("");
+  return bkZeile(sid,lid,ed)+`<div class="sec-row"><div class="sec-lbl">Geräte${A.length?` · ${A.length}`:""}</div></div>${akt?`<div class="ger-akt">${akt}</div>`:""}`
     +(A.length?(gview==="tabelle"?geraeteTabelle(A,sid,lid):`<div class="list">${A.map((g,i)=>geraetOrtItem(g,i,sid,lid)).join("")}</div>`):`<p class="meta">Noch keine Geräte – über „Gerät“ anlegen.</p>`)
     +(X.length?`<details class="aus-g"><summary class="sec-lbl">Außer Betrieb · ${X.length}</summary><div class="list">${X.map((g,i)=>geraetOrtItem(g,i,sid,lid)).join("")}</div></details>`:"")
     +(ed&&A.filter(g=>ipNum(g.ip)).length>=2?`<button class="btn-text imp-nr" data-act="ipNr" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}">${icon("sort")}Nummern nach IP vergeben</button>`:"")
@@ -3541,6 +3557,8 @@ document.addEventListener("click",ev=>{
   case "gerSort": gerSortPop(b,b.dataset.sid,b.dataset.lid||null); return;
   case "gerView": { const k=gerSortKey(b.dataset.sid,b.dataset.lid||null); GER_VIEW[k]=GER_VIEW[k]==="tabelle"?"karten":"tabelle"; softRender(); return; }
   case "ipOpen": ipOpenMenu(b,b.dataset.ip); return;
+  case "pwEye": { const i=b.parentElement.querySelector("input"); if(i){ const z=i.type==="password"; i.type=z?"text":"password"; b.innerHTML=icon(z?"eyeoff":"eye"); } return; }
+  case "pwEyeCell": { const sp=b.parentElement.querySelector(".pw-m"); if(sp){ const z=sp.dataset.shown==="1"; sp.textContent=z?"••••••":(sp.dataset.pw||""); sp.dataset.shown=z?"":"1"; b.innerHTML=icon(z?"eye":"eyeoff"); } return; }
   case "durOk": durUebernehmen(); return;
   case "gtDup": { const D=gtD; if(!D) return; const gid=D.gids[0]; gtSpeichern(true); gtDupDlg(D.sid,D.lid,gid); return; }
   case "gtDupN": { const i=document.querySelector('#dlg [data-f="gtDupN"]'); if(i) i.value=b.dataset.n; document.querySelectorAll('#dlg [data-act="gtDupN"]').forEach(x=>x.setAttribute("aria-pressed",String(x===b))); return; }
