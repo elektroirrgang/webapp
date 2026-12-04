@@ -2817,7 +2817,7 @@ function stAnlegen(){
    Antippen eines Geräts am Standort/Ladepark öffnet seine Daten; nach „Gerät“ hinzufügen gleich für alle neuen zusammen.
    Die nächste Prüfung übernimmt die Werte, eine offene Prüfung am Ort wird mit nachgezogen. */
 let gtD=null;
-const GT_IN=["16","20","25","32","40","50","63"], GT_FELD=[...ST_TECHNIK,"typ","katId","phasen","lps","lpark","bmk","name","sn","ort"];
+const GT_IN=["16","20","25","32","40","50","63"], GT_FELD=[...ST_TECHNIK,"typ","katId","phasen","lps","lpark","bmk","name","sn","ort","ip","adr","cpId"];
 function gtTechnik(s){ const ri=rcdInfo(s), inA=!s.absIn?"":GT_IN.includes(String(s.absIn))&&!s.absInAnders?String(s.absIn):"x", ie=String(s.inenn||""), sid=gtD&&gtD.sid, viele=gtD&&gtD.gids.length>1;
   return `<div class="row2 gt-r">${tf("gtVt","Aus welchem Verteiler",s.verteiler||"",{form:true,list:"dl-gtvt",ph:"z. B. HV Keller / UV Tiefgarage"})}${tf("gtBmk",viele?"Beschriftung der ersten Station":"Absicherung im Verteiler",s.bmk||"",{form:true,ph:"z. B. -F12"})}</div>${datalist("dl-gtvt",vtVorschlaege(sid))}
     <div id="gtSkWahl">${gtSkWahl(sid,s.verteiler,s.bmk)}</div>
@@ -2832,6 +2832,33 @@ function gtLesen(F,s,viele,erste){ if(F.gtBf==="rcbo") s.rcbo=true; else delete 
   setRcd(s,F.gtRcd||rcdInfo(s).t,F.gtRdc==="1"); if(F.gtIdn) s.idn=F.gtIdn;
   s.inenn=F.gtInenn||""; delete s.inennAnders; s.leitung=F.gtLeit||"";
   if(!viele) s.bmk=F.gtBmk||""; else if(F.gtBmk){ if(erste){ s.bmk=F.gtBmk; delete s.bmkAuto; } else { s.bmk=""; s.bmkAuto=true; } } }   /* mehrere: nur die erste bekommt die Beschriftung, die anderen zählen weiter */
+/* ===== Backend am Ladepark (Max 04.12.2026) =====
+   Am Ort (Ladepark, Standort oder Hauptsitz) steht, ob es ein Backend gibt, welches, wie es angebunden ist (Mobilfunk, LAN …)
+   und welche Säule die Anbindung eingebaut hat. Je Säule: IP-Adresse, interne Adresse und ChargePoint-ID (nur mit Backend). */
+IC.bkCloud=IC.bkCloud||"M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z";
+const BK_ART=[["gsm","Mobilfunk (GSM/LTE)"],["lan","Netzwerkkabel (LAN)"],["wlan","WLAN"],["plc","Powerline"],["sonst","Sonstiges"]];
+const bkVon=(sid,lid)=>{ const o=ortRec(sid,lid); return o&&o.backend&&o.backend.da?o.backend:null; };
+const bkIstMaster=(sid,lid,g)=>{ const b=bkVon(sid,lid); return !!(b&&b.gid&&g&&b.gid===g.gid); };
+const bkArtKurz=(sid,lid)=>{ const b=bkVon(sid,lid), a=b&&BK_ART.find(x=>x[0]===b.art); return a?` (${a[0]==="gsm"?"Mobilfunk":a[1].replace(/ \(.*\)$/,"")})`:""; };
+function bkZeile(sid,lid,ed){ const o=ortRec(sid,lid); if(!o) return ""; const b=o.backend||{}, G=geraeteOrt(sid,lid), m=b.da&&b.gid&&G.find(g=>g.gid===b.gid), a=BK_ART.find(x=>x[0]===b.art);
+  const h=b.da?`Backend${b.name?`: ${b.name}`:""}`:b.da===false?"Kein Backend":"Backend", sub=b.da?[a&&a[1],m?`Anbindung in ${m.name||"Säule"}`:b.gid===""?"jede Säule einzeln angebunden":"",b.sim,b.notiz].filter(Boolean).join(" · "):b.da===false?"Die Säulen sind an kein Backend angebunden":"Noch nicht eingetragen – antippen";
+  return `<div class="sec-lbl">Backend</div><div class="list"><div class="li"${ed?` role="button" tabindex="0" data-act="bkAuf" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}"`:""}><span class="av">${icon("bkCloud")}</span><span class="lt"><span class="h">${esc(h)}</span><span class="s">${esc(sub)}</span><span class="st">${b.da?pill("ok","vorhanden"):b.da===false?pill("open","ohne Backend"):pill("open","offen")}</span></span>${ed?icon("chev"):""}</div></div>`; }
+function bkDlg(sid,lid){ const o=ortRec(sid,lid); if(!o) return; const b=o.backend||{}, G=geraeteOrt(sid,lid).filter(g=>!g.aus); BK_D={sid,lid};
+  dialog("Backend",`<div class="fg1">${sf("bkDa","Backend vorhanden",b.da===false?"nein":b.da?"ja":"offen",[["offen","Noch unklar"],["ja","Ja"],["nein","Nein"]],{form:true})}
+      ${tf("bkName","Backend / Anbieter",b.name||"",{form:true,ph:"z. B. Name des Backend-Anbieters"})}
+      <div class="row2 gt-r">${sf("bkArt","Anbindung",b.art||"gsm",BK_ART,{form:true})}${sf("bkGid","Säule mit der Anbindung",b.gid||"",[["","jede Säule einzeln"],...G.map((g,i)=>[g.gid,sName(g,i)])],{form:true})}</div>
+      ${tf("bkSim","SIM / Router (optional)",b.sim||"",{form:true,ph:"z. B. SIM vom Betreiber, Router im Technikraum"})}
+      ${tf("bkNotiz","Notiz (optional)",b.notiz||"",{form:true})}</div>
+    <p class="sup" style="margin:12px 4px 0">IP-Adresse, interne Adresse und ChargePoint-ID trägst du je Säule ein – Säule antippen, ganz unten unter „Netzwerk und Backend“.</p>`,
+    `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="bkOk">Speichern</button>`); }
+let BK_D=null;
+function bkSpeichern(){ const D=BK_D; if(!D) return; const F=formVals(), o=ortRec(D.sid,D.lid); if(!o) return;
+  const b={da:F.bkDa==="ja"?true:F.bkDa==="nein"?false:undefined,name:String(F.bkName||"").trim(),art:F.bkArt||"",gid:F.bkGid||"",sim:String(F.bkSim||"").trim(),notiz:String(F.bkNotiz||"").trim()};
+  if(b.da===undefined) delete b.da; o.backend=b; saveRec(ortKind(D.lid,D.sid),o,false); BK_D=null; closeOverlays(); softRender(); toast("Backend gespeichert"); }
+function bkGeraetFelder(o,g){ const b=o&&o.backend&&o.backend.da?o.backend:null, m=b&&b.gid===g.gid, a=b&&BK_ART.find(x=>x[0]===b.art);
+  return `<div class="lbl" style="margin:16px 0 8px">Netzwerk und Backend</div>${m?`<p class="sup" style="margin:0 4px 10px">Diese Säule hat die Backend-Anbindung${a?` (${esc(a[1])})`:""}.</p>`:""}<div class="fg1">
+    <div class="row2 gt-r">${tf("gtIp","IP-Adresse",g.ip||"",{form:true,ph:"z. B. 192.168.10.21"})}${tf("gtAdr","Interne Adresse",g.adr||"",{form:true,ph:"z. B. Modbus-ID oder Nr. im Lastmanagement"})}</div>
+    ${b||g.cpId?tf("gtCp","ChargePoint-ID (Backend)",g.cpId||"",{form:true,ph:"ID der Säule im Backend"}):""}</div>`; }
 function gtDlg(sid,lid,gids){ const o=ortFest(sid,lid); if(!o) return; const G=gids.map(id=>o.geraete.find(g=>g.gid===id)).filter(Boolean); if(!G.length) return;
   gtD={sid,lid,gids:G.map(g=>g.gid)}; const g=G[0], viele=G.length>1, mitLp=!lid, lpGleich=G.every(x=>(x.lpark||"")===(g.lpark||""));
   dialog(viele?`${G.length} Geräte · gemeinsame Werte`:(g.name||"Gerät"),`${viele?`<p class="sup" style="margin:0 0 12px">Gilt für ${esc(G.map(x=>x.name).join(", "))}. Seriennummer und Stellplatz trägst du später je Gerät ein – einfach antippen.</p>`:""}
@@ -2840,6 +2867,7 @@ function gtDlg(sid,lid,gids){ const o=ortFest(sid,lid); if(!o) return; const G=g
       ${tf("gtTyp","Hersteller / Typ",g.typ||"",{form:true,list:"dl-gttyp"})}${datalist("dl-gttyp",stTypListe())}
       <div class="reihe3">${sf("gtBa","Bauart",G.every(x=>BAUART(x)===BAUART(g))?BAUART(g):"",[...(G.every(x=>BAUART(x)===BAUART(g))?[]:[["","– unverändert –"]]),...BAUARTEN.map(x=>[x[0],x[1]])],{form:true})}${sf("gtPh","Anschluss",String(g.phasen||3),[["3","3-phasig"],["1","1-phasig"]],{form:true})}${sf("gtLps","Ladepunkte",String(g.lps||1),[["1","1"],["2","2"]],{form:true})}</div></div>
     <div class="lbl" style="margin:16px 0 8px">Absicherung im Verteiler und Zuleitung</div><div class="fg1">${gtTechnik(g)}</div>
+    ${viele?"":bkGeraetFelder(o,g)}
     ${viele?"":`<div class="gt-akt">
       <button type="button" class="btn-tonal" data-act="gtDup">${icon("copy")}Duplizieren</button>
       <button type="button" class="btn-tonal" data-act="gtAusUm">${icon(g.aus?"sync":"wallbox")}${g.aus?"Wieder in Betrieb":"Außer Betrieb nehmen"}</button>
@@ -2894,7 +2922,8 @@ function gtSpeichern(still){ const D=gtD; if(!D) return; const F=formVals(), o=o
   G.forEach(g=>{ if(F.gtVt!==undefined&&(F.gtVt||"")!==(g.verteiler||"")&&(!viele||F.gtVt)) delete g.vtAuto; if(!viele){ if((F.gtName||"")!==(g.name||"")) delete g.nameAuto; if(F.gtBmk!==undefined&&(F.gtBmk||"")!==(g.bmk||"")) delete g.bmkAuto; g.name=F.gtName; g.sn=F.gtSn; g.ort=F.gtOrt; }
     if(F.gtLp!==undefined&&(!viele||F.gtLp)) g.lpark=F.gtLp;
     if(!viele||F.gtTyp){ if(katNorm(g.typ||"")!==katNorm(F.gtTyp||"")) delete g.katId; g.typ=F.gtTyp; }
-    if(F.gtBa) g.bauart=F.gtBa; g.phasen=+F.gtPh||3; g.lps=+F.gtLps||1; gtLesen(F,g,viele,g===G[0]); });
+    if(F.gtBa) g.bauart=F.gtBa; g.phasen=+F.gtPh||3; g.lps=+F.gtLps||1; gtLesen(F,g,viele,g===G[0]);
+    if(!viele) [["gtIp","ip"],["gtAdr","adr"],["gtCp","cpId"]].forEach(([f,k])=>{ if(F[f]===undefined) return; const v=String(F[f]||"").trim(); if(v) g[k]=v; else delete g[k]; }); });
   nummeriere(o.geraete.filter(g=>!g.aus)); const W=namenFolge(o.geraete.filter(g=>!g.aus)); saveRec(ortKind(D.lid,D.sid),o,false);
   /* offene Prüfung am Ort mitziehen – sonst schreibt sie beim nächsten Speichern die alten Werte zurück */
   const p=pruefAt(D.sid,D.lid)[0];
@@ -3091,9 +3120,9 @@ function geraetOrtItem(g,i,sid,lid){ const T=pruefAt(sid,lid).map(p=>({p,s:p.s.f
   const n=g.sn?geraeteTreffer(g.sn).length:T.length;
   return `<div class="sw" data-gid="${esc(g.gid)}" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}"><div class="sw-bg"><span class="l"></span><span class="r">Löschen${icon("del")}</span></div>
     <div class="li" role="button" tabindex="0" data-act="gtAuf" data-gid="${esc(g.gid)}" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}" data-sn="${esc(g.sn||"")}">${stAv(g)}<span class="lt"><span class="h">${esc(sName(g,i))}</span>
-    <span class="s">${esc([g.lpark,g.typ,g.sn?`SN ${g.sn}`:"",g.ort,g.absIn&&g.absTyp!=="manuell"?`${String(g.absTyp||"").replace("LS ","")}${g.absIn} A`:""].filter(Boolean).join(" · ")||"Antippen: Typ, Absicherung, Leitung eintragen")}</span><span class="st">${g.aus?pill("open","außer Betrieb"):L?pill(r,r==="ok"?"zuletzt i. O.":r==="bad"?"zuletzt Mängel":"zuletzt offen"):pill("open","noch nicht geprüft")}${n?pill("open",`${n} Prüfung${n===1?"":"en"}`):""}</span></span>${icon("chev")}</div></div>`; }
+    <span class="s">${esc([bkIstMaster(sid,lid,g)?`Backend-Anbindung${bkArtKurz(sid,lid)}`:"",g.lpark,g.typ,g.sn?`SN ${g.sn}`:"",g.ort,g.ip?`IP ${g.ip}`:"",g.cpId?`ID ${g.cpId}`:"",g.absIn&&g.absTyp!=="manuell"?`${String(g.absTyp||"").replace("LS ","")}${g.absIn} A`:""].filter(Boolean).join(" · ")||"Antippen: Typ, Absicherung, Leitung eintragen")}</span><span class="st">${g.aus?pill("open","außer Betrieb"):L?pill(r,r==="ok"?"zuletzt i. O.":r==="bad"?"zuletzt Mängel":"zuletzt offen"):pill("open","noch nicht geprüft")}${n?pill("open",`${n} Prüfung${n===1?"":"en"}`):""}</span></span>${icon("chev")}</div></div>`; }
 function geraeteSektion(sid,lid){ const G=geraeteOrt(sid,lid), A=G.filter(g=>!g.aus), X=G.filter(g=>g.aus), ed=!SYNC_ON||canEdit(ortRec(sid,lid))||(ortRec(sid,lid)||{}).demo;
-  return `<div class="sec-row"><div class="sec-lbl">Geräte${A.length?` · ${A.length}`:""}</div>${ed?`<button class="btn-text" data-act="geraetNeu" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}">${icon("add")}Gerät</button>`:""}</div>`
+  return bkZeile(sid,lid,ed)+`<div class="sec-row"><div class="sec-lbl">Geräte${A.length?` · ${A.length}`:""}</div>${ed?`<button class="btn-text" data-act="geraetNeu" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}">${icon("add")}Gerät</button>`:""}</div>`
     +(A.length?`<div class="list">${A.map((g,i)=>geraetOrtItem(g,i,sid,lid)).join("")}</div>`:`<p class="meta">Noch keine Geräte – über „Gerät“ anlegen.</p>`)
     +(X.length?`<details class="aus-g"><summary class="sec-lbl">Außer Betrieb · ${X.length}</summary><div class="list">${X.map((g,i)=>geraetOrtItem(g,i,sid,lid)).join("")}</div></details>`:"")
     +(A.length&&ed?`<p class="hint">Gerät antippen: bearbeiten, duplizieren oder außer Betrieb nehmen · nach links wischen: löschen</p>`:"")+qrWbOrtZeile(sid,lid); }
@@ -3320,6 +3349,8 @@ document.addEventListener("click",ev=>{
     if(!ed){ if(b.dataset.sn){ closeOverlays(); go({v:"geraet",sn:b.dataset.sn,von:{...nav}}); } else toast("Keine Berechtigung, die Gerätedaten zu ändern"); return; }
     gtDlg(sid,lid,[b.dataset.gid]); return; }
   case "gtOk": gtSpeichern(); return;
+  case "bkAuf": { const sid=b.dataset.sid, lid=b.dataset.lid||null, o=ortRec(sid,lid); if(!(!SYNC_ON||canEdit(o)||(o||{}).demo)){ toast("Keine Berechtigung, das Backend zu ändern"); return; } bkDlg(sid,lid); return; }
+  case "bkOk": bkSpeichern(); return;
   case "gtDup": { const D=gtD; if(!D) return; const gid=D.gids[0]; gtSpeichern(true); gtDupDlg(D.sid,D.lid,gid); return; }
   case "gtDupN": { const i=document.querySelector('#dlg [data-f="gtDupN"]'); if(i) i.value=b.dataset.n; document.querySelectorAll('#dlg [data-act="gtDupN"]').forEach(x=>x.setAttribute("aria-pressed",String(x===b))); return; }
   case "gtDupOk": gtDuplizieren(formVals().gtDupN); return;
