@@ -2,7 +2,7 @@
    3D-Lichtplanung als Programm im Planung-Bereich. Nutzt die Office-Editor-Hülle (vpo/vp-Klassen aus plaene.css).
    Three.js wird beim ersten Öffnen nachgeladen. Der WebGL-Canvas lebt in LICHT._cv und wird bei jedem render()
    über lichtMount() wieder in die Bühne gehängt – so übersteht die 3D-Ansicht die normalen App-Redraws. */
-const LICHT={ L:5, B:4, H:2.8, leuchten:[], sel:null, idc:0, modus:"tag", tab:"start", panelAus:false, _r:null, _sc:null, _cam:null, _cv:null, _loop:false, _laedt:false, _ro:null, _warte:[] };
+const LICHT={ L:5, B:4, H:2.8, leuchten:[], sel:null, idc:0, modus:"tag", tab:"start", menu:null, panelAus:false, _r:null, _sc:null, _cam:null, _cv:null, _loop:false, _laedt:false, _ro:null, _warte:[], _hist:{z:[],v:[]} };
 const LICHT_SVG={
  bulb:'M9 21h6v-1H9v1zm3-19a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z',
  spot:'M7 3a2 2 0 0 0-2 2v4h14V5a2 2 0 0 0-2-2H7zm1 8-3 9h2.2l2.3-7h5l2.3 7H19l-3-9H8z',
@@ -18,7 +18,9 @@ const LICHT_SVG={
  back:'M15 18l-6-6 6-6',
  side:'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm10 2v10h5V7h-5z'
 };
-const lichtIco=(k,st)=>`<span class="ic"><svg viewBox="0 0 24 24" ${st?'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"':'fill="currentColor"'}><path d="${LICHT_SVG[k]}"/></svg></span>`;
+const lichtIco=(k,st)=>`<svg class="ic" viewBox="0 0 24 24" ${st?'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"':'fill="currentColor"'}><path d="${LICHT_SVG[k]}"/></svg>`;
+/* Band-Icon in der vpb-i-Hülle der Verteilerplan-Menübänder */
+const lichtBi=(k,st)=>`<span class="vpb-i">${lichtIco(k,st)}</span>`;
 function lichtKelvinRGB(k){ k/=100; let r,g,b;
   if(k<=66){r=255; g=99.47*Math.log(k)-161.12;} else {r=329.7*Math.pow(k-60,-0.1332); g=288.12*Math.pow(k-60,-0.0755);}
   if(k>=66)b=255; else if(k<=19)b=0; else b=138.52*Math.log(k-10)-305.04;
@@ -26,52 +28,67 @@ function lichtKelvinRGB(k){ k/=100; let r,g,b;
 }
 function lichtSwatch(o){ const [r,g,b]=lichtKelvinRGB(o.kelvin); return `rgb(${r*255|0},${g*255|0},${b*255|0})`; }
 
-/* ---- Ansicht (Office-Hülle) ---- */
+/* ---- Ansicht: Office-Editor-Hülle 1:1 wie Verteilerplan (vpw-*) ---- */
 function lichtView(){
-  const T=LICHT.tab;
-  const kopf=`<header class="vpo-kopf">
-    <div class="vpo-li"><span class="vpo-app">${lichtIco("bulb")}</span>
-      <button class="vpo-q" disabled title="Rückgängig">${lichtIco("back")}</button>
-      <span class="vpo-gesp">Beta · nicht gespeichert</span></div>
-    <div class="vpo-mi"><b>Lichtplanung</b> <span>· Beispielraum</span></div>
-    <div class="vpo-re">${typeof vpAvatar==="function"?vpAvatar():""}</div></header>`;
-  const reg=`<div class="vpo-reg" role="tablist">
-    <button role="tab" class="datei" data-act="lichtZu">${lichtIco("back")}Planung</button>
-    <button role="tab" class="${T==="start"?"an":""}" data-act="lichtTab" data-v="start" aria-selected="${T==="start"}">Start</button>
-    <button role="tab" class="${T==="ansicht"?"an":""}" data-act="lichtTab" data-v="ansicht" aria-selected="${T==="ansicht"}">Ansicht</button></div>`;
+  const T=LICHT.tab, HI=LICHT._hist, avatar=typeof vpAvatar==="function"?vpAvatar():"";
+  /* Kopf: Zurück · Rückgängig/Wiederholen · Titel · Avatar */
+  const kopf=`<header class="vpo-kopf vpw-kopf">
+    <div class="vpo-li"><button type="button" class="vpo-q" data-act="lichtZu" title="Zur Planung-Übersicht">${icon("back")}</button>
+      <span class="vpw-tr"></span>
+      <button type="button" class="vpo-q" data-act="lichtUndo" title="Rückgängig" data-kurz="Strg+Z" ${HI.z.length?"":"disabled"}>${icon("undo")}</button>
+      <button type="button" class="vpo-q" data-act="lichtRedo" title="Wiederholen" data-kurz="Strg+Y" ${HI.v.length?"":"disabled"}>${icon("vpwRedo")}</button></div>
+    <div class="vpo-mi"><b>Beispielraum</b><span> · Lichtplanung</span></div>
+    <div class="vpo-re">${avatar}</div></header>`;
+  /* Register: Datei · Start · Ansicht */
+  const dateiDD=LICHT.menu==="datei"?`<div class="vpa-dd" role="menu">
+      <button type="button" role="menuitem" data-act="lichtFit"><span class="vpa-di">${lichtIco("fit")}</span><span class="vpa-dt">Ansicht zurücksetzen</span></button>
+      <button type="button" role="menuitem" data-act="lichtTop"><span class="vpa-di">${lichtIco("top")}</span><span class="vpa-dt">Draufsicht</span></button>
+      <hr>
+      <button type="button" role="menuitem" data-act="lichtZu"><span class="vpa-di">${icon("back")}</span><span class="vpa-dt">Zur Planung-Übersicht</span></button>
+    </div>`:"";
+  const REG=[["datei","Datei"],["start","Start"],["ansicht","Ansicht"]];
+  const reg=`<nav class="vpo-reg vpw-reg" role="tablist">${REG.map(([k,t])=>{
+      const datei=k==="datei", akt=!datei&&T===k;
+      return `<span class="vpo-rw"><button type="button" role="tab" class="${akt?"an":""}${datei?" datei":""}${LICHT.menu===k?" auf":""}" data-act="${datei?"lichtDatei":"lichtReg"}" data-v="${k}" aria-selected="${akt}">${t}</button>${datei?dateiDD:""}</span>`;
+    }).join("")}<span class="vpo-rsp"></span></nav>`;
   const sel=LICHT.leuchten.find(x=>x.id===LICHT.sel);
-  /* ---- Start: Einfügen + Bearbeiten ---- */
+  /* Menüband-Gruppen (vpb-i/vpb-t wie im Verteilerplan) */
   const gEin=`<div class="vpb-gr"><div class="vpb-gi">
-      <button class="vpb-g" data-act="lichtSpot">${lichtIco("spot")}<span>Spot</span></button>
-      <button class="vpb-g" data-act="lichtStrip">${lichtIco("led")}<span>LED-Band</span></button>
-      <div class="vpb-sp"><button class="vpb-k" disabled>${lichtIco("panel")}<span>Panel (bald)</span></button>
-        <button class="vpb-k" disabled>${lichtIco("pend")}<span>Pendel (bald)</span></button></div>
+      <button type="button" class="vpb-g" data-act="lichtSpot">${lichtBi("spot")}<span class="vpb-t">Spot</span></button>
+      <button type="button" class="vpb-g" data-act="lichtStrip">${lichtBi("led")}<span class="vpb-t">LED-Band</span></button>
+      <div class="vpb-sp"><button type="button" class="vpb-k" disabled>${lichtBi("panel")}<span class="vpb-t">Panel (bald)</span></button>
+        <button type="button" class="vpb-k" disabled>${lichtBi("pend")}<span class="vpb-t">Pendel (bald)</span></button></div>
     </div><div class="vpb-gt">Einfügen</div></div>`;
   const gBearb=`<div class="vpb-gr"><div class="vpb-gi">
-      <button class="vpb-g" data-act="lichtAllon">${lichtIco("pow")}<span>Alle an/aus</span></button>
-      <button class="vpb-g" data-act="lichtDel"${sel?"":" disabled"}>${lichtIco("del")}<span>Auswahl löschen</span></button>
+      <button type="button" class="vpb-g" data-act="lichtAllon">${lichtBi("pow")}<span class="vpb-t">Alle an/aus</span></button>
+      <button type="button" class="vpb-g" data-act="lichtDel"${sel?"":" disabled"}>${lichtBi("del")}<span class="vpb-t">Auswahl löschen</span></button>
     </div><div class="vpb-gt">Bearbeiten</div></div>`;
-  /* ---- Ansicht: Darstellung + Kamera + Anzeige ---- */
   const gDar=`<div class="vpb-gr"><div class="vpb-gi">
-      <button class="vpb-g ${LICHT.modus==="tag"?"an":""}" data-act="lichtTag">${lichtIco("sun",1)}<span>Tag</span></button>
-      <button class="vpb-g ${LICHT.modus==="nacht"?"an":""}" data-act="lichtNacht">${lichtIco("moon")}<span>Nacht</span></button>
+      <button type="button" class="vpb-g ${LICHT.modus==="tag"?"an":""}" data-act="lichtTag">${lichtBi("sun",1)}<span class="vpb-t">Tag</span></button>
+      <button type="button" class="vpb-g ${LICHT.modus==="nacht"?"an":""}" data-act="lichtNacht">${lichtBi("moon")}<span class="vpb-t">Nacht</span></button>
     </div><div class="vpb-gt">Darstellung</div></div>`;
   const gKam=`<div class="vpb-gr"><div class="vpb-gi">
-      <button class="vpb-g" data-act="lichtFit">${lichtIco("fit")}<span>Ansicht zurück</span></button>
-      <button class="vpb-g" data-act="lichtTop">${lichtIco("top")}<span>Draufsicht</span></button>
+      <button type="button" class="vpb-g" data-act="lichtFit">${lichtBi("fit")}<span class="vpb-t">Ansicht zurück</span></button>
+      <button type="button" class="vpb-g" data-act="lichtTop">${lichtBi("top")}<span class="vpb-t">Draufsicht</span></button>
     </div><div class="vpb-gt">Kamera</div></div>`;
   const gAnz=`<div class="vpb-gr"><div class="vpb-gi">
-      <button class="vpb-g ${LICHT.panelAus?"":"an"}" data-act="lichtPanelToggle">${lichtIco("side")}<span>Eigenschaften</span></button>
+      <button type="button" class="vpb-g ${LICHT.panelAus?"":"an"}" data-act="lichtPanelToggle">${lichtBi("side")}<span class="vpb-t">Eigenschaften</span></button>
     </div><div class="vpb-gt">Anzeige</div></div>`;
-  const band=`<div class="vpo-band">${T==="start"?gEin+gBearb:gDar+gKam+gAnz}</div>`;
-  const einBtn=LICHT.panelAus?`<button class="licht-panel-ein" data-act="lichtPanelToggle">${lichtIco("side")}<span>Eigenschaften</span></button>`:"";
-  return `<div class="pw pw-vplan vpa vpo vpw licht-prog${LICHT.panelAus?" ohne-panel":""}">${kopf}${reg}${band}
+  const band=`<div class="vpo-band vpw-band" role="toolbar">${T==="start"?gEin+gBearb:gDar+gKam+gAnz}<span class="vpo-rsp"></span></div>`;
+  /* Eigenschaften-Panel – wie vpw-panel: vpi-kopf + gepolstertes vpa-pi (kein Rand-Kleben mehr) */
+  const panel=LICHT.panelAus?"":`<aside class="vp-panel vpw-panel" id="lichtPanel">
+      <div class="vpi-kopf"><span class="vpi-ic">${lichtIco("bulb")}</span>
+        <div class="vpi-tt"><b>Eigenschaften</b><small>Raum und Leuchten</small></div>
+        <button type="button" class="vpo-q" data-act="lichtPanelToggle" title="Eigenschaften schließen" data-kurz="F4">${icon("close")}</button></div>
+      <div class="vpa-pi" id="lichtPanelBody"></div></aside>`;
+  const pzKn=LICHT.panelAus?`<button type="button" class="vpw-pz" data-act="lichtPanelToggle" title="Eigenschaften einblenden" data-kurz="F4">${icon("vpPanel")}</button>`:"";
+  return `<div class="pw pw-vplan vpa vpo vpw licht-prog">${kopf}${reg}${band}
     <div class="pw-leib"><div class="vp-rumpf">
-      <div class="vp-mitte"><div class="vp-buehne" id="lichtB"><div class="licht-hint">Ziehen = drehen · Scrollen/Pinch = zoomen · Lux-Karte folgt in Stufe 2 (Richtwert)</div>${einBtn}</div></div>
-      <aside class="vp-panel" id="lichtPanel"${LICHT.panelAus?" hidden":""}></aside>
+      <div class="vp-mitte">${pzKn}<div class="vp-buehne" id="lichtB"><div class="licht-hint">Ziehen = drehen · Scrollen/Pinch = zoomen · Lux-Karte folgt in Stufe 2 (Richtwert)</div></div></div>
+      ${panel}
     </div></div>
-    <div class="vpa-status"><span class="vpa-sh" id="lichtInfo"></span>
-      <div class="vpa-zr"><button class="vpa-zb" data-act="lichtZoomOut">−</button><input type="range" id="lichtZoom" min="0" max="100" value="50"><button class="vpa-zb" data-act="lichtZoomIn">+</button><span id="lichtZoomT">100%</span></div></div>
+    <div class="vpa-status vpw-status"><span class="vpa-sh" id="lichtInfo"></span>
+      <div class="vpa-zr"><button type="button" class="vpa-zb" data-act="lichtZoomOut">−</button><input type="range" id="lichtZoom" min="0" max="100" value="50"><button type="button" class="vpa-zb" data-act="lichtZoomIn">+</button><span id="lichtZoomT">100%</span></div></div>
   </div>`;
 }
 
@@ -133,6 +150,18 @@ function lichtBaueRaum(){ const TH=window.THREE, L=LICHT.L,B=LICHT.B,H=LICHT.H;
 }
 function lichtFit(){ const O=LICHT.orbit; O.tx=0; O.ty=LICHT.H*0.5; O.tz=0; O.rad=Math.max(LICHT.L,LICHT.B)*1.45+LICHT.H*0.8; O.theta=-0.9; O.phi=1.05; lichtAnwenden(); }
 function lichtTop(){ const O=LICHT.orbit; O.theta=0; O.phi=0.14; O.rad=Math.max(LICHT.L,LICHT.B)*1.4+LICHT.H; lichtAnwenden(); }
+/* ---- Rückgängig / Wiederholen (Momentaufnahmen des Zustands) ---- */
+function lichtSnap(){ return JSON.stringify({L:LICHT.L,B:LICHT.B,H:LICHT.H,sel:LICHT.sel,idc:LICHT.idc,
+  leuchten:LICHT.leuchten.map(o=>({id:o.id,typ:o.typ,name:o.name,x:o.x,z:o.z,an:o.an,kelvin:o.kelvin,hell:o.hell,winkel:o.winkel,laenge:o.laenge,achse:o.achse}))}); }
+function lichtHistUI(){ const u=document.querySelector('[data-act="lichtUndo"]'), r=document.querySelector('[data-act="lichtRedo"]'); if(u)u.disabled=!LICHT._hist.z.length; if(r)r.disabled=!LICHT._hist.v.length; }
+function lichtVor(){ if(!LICHT._sc)return; LICHT._hist.z.push(lichtSnap()); if(LICHT._hist.z.length>60)LICHT._hist.z.shift(); LICHT._hist.v.length=0; lichtHistUI(); }
+function lichtLade(snap){ const TH=window.THREE, s=JSON.parse(snap);
+  LICHT.leuchten.forEach(o=>{ if(o.obj)LICHT._sc.remove(o.obj); });
+  LICHT.L=s.L; LICHT.B=s.B; LICHT.H=s.H; LICHT.idc=s.idc; LICHT.sel=s.sel;
+  LICHT.leuchten=s.leuchten.map(d=>{ const o=Object.assign({},d); o.obj=new TH.Group(); o.lights=[]; LICHT._sc.add(o.obj); return o; });
+  lichtBaueRaum(); LICHT.leuchten.forEach(o=>lichtBaueLeuchte(o)); lichtAnwenden(); render(); }
+function lichtUndo(){ if(!LICHT._hist.z.length)return; LICHT._hist.v.push(lichtSnap()); lichtLade(LICHT._hist.z.pop()); }
+function lichtRedo(){ if(!LICHT._hist.v.length)return; LICHT._hist.z.push(lichtSnap()); lichtLade(LICHT._hist.v.pop()); }
 function lichtClear(o){ while(o.obj.children.length)o.obj.remove(o.obj.children[0]); o.lights=[]; }
 function lichtBaueLeuchte(o){ const TH=window.THREE, H=LICHT.H,L=LICHT.L,B=LICHT.B; lichtClear(o);
   const [r,g,b]=lichtKelvinRGB(o.kelvin); const col=new TH.Color(r,g,b); const px=o.x,pz=o.z,py=H-0.02;
@@ -159,7 +188,7 @@ function lichtSeed(){ [[-1.2,-1],[1.2,-1],[-1.2,1],[1.2,1]].forEach(([x,z])=>{li
   lichtNeu("strip"); const s=LICHT.leuchten[LICHT.leuchten.length-1]; s.x=0;s.z=0;s.achse="x";s.laenge=3;s.kelvin=4000;s.hell=70;lichtBaueLeuchte(s); LICHT.sel=LICHT.leuchten[0].id; }
 
 /* ---- Eigenschaften-Panel ---- */
-function lichtPanel(){ const el=document.getElementById("lichtPanel"); if(!el)return; const o=LICHT.leuchten.find(x=>x.id===LICHT.sel);
+function lichtPanel(){ const el=document.getElementById("lichtPanelBody"); if(!el)return; const o=LICHT.leuchten.find(x=>x.id===LICHT.sel);
   el.innerHTML=`<p class="lp-t">Raum</p>
    <div class="lp-row">
      <div class="lp-f"><label>Länge (m)</label><input type="number" id="lrL" min="1" max="30" step="0.1" value="${LICHT.L}"></div>
@@ -172,6 +201,9 @@ function lichtPanel(){ const el=document.getElementById("lichtPanel"); if(!el)re
   el.querySelectorAll(".lp-i").forEach(it=>it.onclick=()=>{LICHT.sel=+it.dataset.lid;lichtPanel();});
   ["lrL","lrB","lrH"].forEach(id=>{const e=el.querySelector("#"+id); if(e)e.oninput=lichtRaum;});
   if(o)lichtEigWire(o,el);
+  /* Rückgängig: eine Momentaufnahme je Bearbeitung – auf focusin merken, beim ersten input ablegen */
+  el.onfocusin=()=>{ el._pre=lichtSnap(); el._dirty=false; };
+  el.oninput=()=>{ if(!el._dirty){ LICHT._hist.z.push(el._pre||lichtSnap()); if(LICHT._hist.z.length>60)LICHT._hist.z.shift(); LICHT._hist.v.length=0; el._dirty=true; lichtHistUI(); } };
   lichtInfo();
 }
 function lichtEig(o){ const L=LICHT.L,B=LICHT.B; return `<div class="lp-ed">
@@ -200,22 +232,28 @@ function lichtRaum(){ const g=id=>document.getElementById(id); LICHT.L=Math.max(
   lichtBaueRaum(); LICHT.leuchten.forEach(o=>{o.x=Math.max(-LICHT.L/2+.1,Math.min(LICHT.L/2-.1,o.x));o.z=Math.max(-LICHT.B/2+.1,Math.min(LICHT.B/2-.1,o.z));lichtBaueLeuchte(o);}); lichtAnwenden(); lichtInfo(); }
 
 /* ---- Aktionen (Menüband, Reiter, Zoom, Start-Kachel) ---- */
-document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-act]"); if(!b)return; const a=b.dataset.act;
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-act]"); const a=b?b.dataset.act:null;
+  /* Datei-Menü schließen, wenn woanders geklickt wird */
+  if(typeof nav!=="undefined"&&nav.v==="licht"&&LICHT.menu&&a!=="lichtDatei"){ LICHT.menu=null; render(); if(!b)return; }
+  if(!b)return;
   if(a==="lichtAuf"){ go({v:"licht"}); return; }
-  if(a==="lichtZu"){ go({v:"plaene"}); return; }
+  if(a==="lichtZu"){ LICHT.menu=null; go({v:"plaene"}); return; }
   if(typeof nav==="undefined"||nav.v!=="licht") return;
-  if(a==="lichtTab"){ LICHT.tab=b.dataset.v; render(); return; }
+  if(a==="lichtDatei"){ LICHT.menu=LICHT.menu==="datei"?null:"datei"; render(); return; }
+  if(a==="lichtReg"){ LICHT.tab=b.dataset.v; LICHT.menu=null; render(); return; }
+  if(a==="lichtUndo"){ lichtUndo(); return; }
+  if(a==="lichtRedo"){ lichtRedo(); return; }
   if(a==="lichtPanelToggle"){ LICHT.panelAus=!LICHT.panelAus; render(); return; }
-  if(a==="lichtSpot"){ lichtNeu("spot"); return; }
-  if(a==="lichtStrip"){ lichtNeu("strip"); return; }
+  if(a==="lichtSpot"){ lichtVor(); lichtNeu("spot"); return; }
+  if(a==="lichtStrip"){ lichtVor(); lichtNeu("strip"); return; }
   if(a==="lichtTag"){ lichtSetModus("tag"); return; }
   if(a==="lichtNacht"){ lichtSetModus("nacht"); return; }
-  if(a==="lichtAllon"){ const an=!LICHT.leuchten.every(o=>o.an); LICHT.leuchten.forEach(o=>{o.an=an;lichtBaueLeuchte(o);}); lichtPanel(); return; }
+  if(a==="lichtAllon"){ lichtVor(); const an=!LICHT.leuchten.every(o=>o.an); LICHT.leuchten.forEach(o=>{o.an=an;lichtBaueLeuchte(o);}); lichtPanel(); return; }
   if(a==="lichtFit"){ lichtFit(); return; }
   if(a==="lichtTop"){ lichtTop(); return; }
   if(a==="lichtZoomIn"){ LICHT.orbit.rad=Math.max(2,LICHT.orbit.rad*0.88); lichtAnwenden(); return; }
   if(a==="lichtZoomOut"){ LICHT.orbit.rad=Math.min(40,LICHT.orbit.rad*1.14); lichtAnwenden(); return; }
-  if(a==="lichtDel"){ const o=LICHT.leuchten.find(x=>x.id===LICHT.sel); if(o){ LICHT._sc.remove(o.obj); LICHT.leuchten=LICHT.leuchten.filter(x=>x!==o); LICHT.sel=LICHT.leuchten.length?LICHT.leuchten[0].id:null; render(); } return; }
+  if(a==="lichtDel"){ const o=LICHT.leuchten.find(x=>x.id===LICHT.sel); if(o){ lichtVor(); LICHT._sc.remove(o.obj); LICHT.leuchten=LICHT.leuchten.filter(x=>x!==o); LICHT.sel=LICHT.leuchten.length?LICHT.leuchten[0].id:null; render(); } return; }
 });
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="lichtZoom"&&typeof nav!=="undefined"&&nav.v==="licht"){ const p=e.target.value/100; LICHT.orbit.rad=40-p*38; lichtAnwenden(); } });
 function lichtKachel(){ return `<button type="button" class="pw-kachel" data-act="lichtAuf"><span class="pw-ki">${lichtIco("bulb")}</span><span class="pw-kt"><b>Lichtplanung</b><small>3D-Raum, Spots, LED-Bänder, Lichtfarbe und Helligkeit – später DALI und Lux</small></span><span class="pw-kn"><b>3D</b><small>Beta</small></span>${typeof icon==="function"?icon("chev"):""}</button>`; }
