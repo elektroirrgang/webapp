@@ -19,7 +19,7 @@ const pwKatVon=k=>k==="infra"?"geb":k;
 /* Max 03.12.2026: auch auf dem iPad laufen die Pläne-Übersichten im normalen App-Rahmen (Leiste oben, Suche, Zeilen, „+“) wie überall sonst –
    die eigene Vollbild-Oberfläche mit Seitenleiste bleibt dem PC vorbehalten. Plan-Editoren bleiben überall Vollbild. */
 const pwHandy=()=>!PW_PROG&&(typeof DESK!=="undefined"?!DESK.matches:typeof WIDE!=="undefined"&&!WIDE.matches);
-const pwVoll=()=>nav&&((nav.v==="pw"&&!pwHandy())||nav.v==="plan"||nav.v==="vplan"||(PW_PROG_K==="knx"&&nav.v==="kx"));
+const pwVoll=()=>nav&&((nav.v==="pw"&&!pwHandy())||nav.v==="plan"||nav.v==="vplan"||nav.v==="licht"||(PW_PROG_K==="knx"&&nav.v==="kx"));
 /* ---- Pläne-Programm (Max 29.11.2026): Am PC öffnet ein Klick auf Verteiler-, Gebäude- oder Infrastrukturpläne ein eigenes Fenster.
    Darin liegt die Übersicht; jeder Plan öffnet im selben Fenster. Ist das Fenster schon offen, wird es nur nach vorn geholt und umgeschaltet.
    Adresse: …#programm=plaene&ziel=<JSON von nav> · Abgleich über BroadcastChannel „irrgang-plaene“ */
@@ -74,7 +74,7 @@ const pwZahl=k=>k==="vt"?pwVtAlle().length:k==="knx"?(typeof kxProjekte==="funct
 /* ---- Start: drei Bereiche ---- */
 function plaeneStartView(){
   return `<div class="pw-start">${PW_KAT.map(([k,t,i,b])=>{ const n=pwZahl(k);
-    return `<button type="button" class="pw-kachel" data-act="pwAuf" data-v="${k}"><span class="pw-ki">${icon(i)}</span><span class="pw-kt"><b>${t}</b><small>${esc(b)}</small></span><span class="pw-kn"><b>${n}</b><small>${k==="knx"?(n===1?"Projekt":"Projekte"):n===1?"Plan":"Pläne"}</small></span>${icon("chev")}</button>`; }).join("")}</div>
+    return `<button type="button" class="pw-kachel" data-act="pwAuf" data-v="${k}"><span class="pw-ki">${icon(i)}</span><span class="pw-kt"><b>${t}</b><small>${esc(b)}</small></span><span class="pw-kn"><b>${n}</b><small>${k==="knx"?(n===1?"Projekt":"Projekte"):n===1?"Plan":"Pläne"}</small></span>${icon("chev")}</button>`; }).join("")}${typeof lichtKachel==="function"?lichtKachel():""}</div>
     <p class="meta pw-fuss">Jeder Bereich öffnet eine eigene Arbeitsfläche. Verteilerpläne brauchen nichts Neues – sie entstehen aus der Legende des Verteilers und werden dort ergänzt (Leitung, Länge, Klemmen).</p>`; }
 
 /* ---- Rahmen der eigenen Oberfläche ---- */

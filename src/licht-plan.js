@@ -1,0 +1,207 @@
+/* ===== Lichtplanung (Max 05.12.2026) =====
+   3D-Lichtplanung als Programm im Planung-Bereich. Nutzt die Office-Editor-Hülle (vpo/vp-Klassen aus plaene.css).
+   Three.js wird beim ersten Öffnen nachgeladen. Der WebGL-Canvas lebt in LICHT._cv und wird bei jedem render()
+   über lichtMount() wieder in die Bühne gehängt – so übersteht die 3D-Ansicht die normalen App-Redraws. */
+const LICHT={ L:5, B:4, H:2.8, leuchten:[], sel:null, idc:0, modus:"nacht", tab:"start", _r:null, _sc:null, _cam:null, _cv:null, _loop:false, _laedt:false, _warte:[] };
+const LICHT_SVG={
+ bulb:'M9 21h6v-1H9v1zm3-19a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z',
+ spot:'M7 3a2 2 0 0 0-2 2v4h14V5a2 2 0 0 0-2-2H7zm1 8-3 9h2.2l2.3-7h5l2.3 7H19l-3-9H8z',
+ led:'M3 10h18v4H3v-4z',
+ panel:'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 2v10h14V7H5z',
+ pend:'M11 2h2v5h-2V2zm-4 7h10l2 10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L7 9z',
+ sun:'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z',
+ moon:'M12.3 3a9 9 0 1 0 8.7 11.5A7 7 0 0 1 12.3 3z',
+ pow:'M11 3h2v10h-2V3zm-2.8 2.1A9 9 0 1 0 21 12a9 9 0 0 0-3.8-7.3l-1.1 1.7A7 7 0 1 1 7.9 6.8L8.2 5.1z',
+ fit:'M4 9V4h5v2H6v3H4zm11-5h5v5h-2V6h-3V4zM4 15h2v3h3v2H4v-5zm14 0h2v5h-5v-2h3v-3z',
+ top:'M12 3 3 8l9 5 9-5-9-5zm0 7.5L4.8 7 12 5.2 19.2 7 12 10.5zM3 12l9 5 9-5v2l-9 5-9-5v-2z',
+ del:'M7 6V4h10v2h4v2H3V6h4zm1 3h8l-.8 11H8.8L8 9z',
+ back:'M15 18l-6-6 6-6'
+};
+const lichtIco=(k,st)=>`<span class="ic"><svg viewBox="0 0 24 24" ${st?'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"':'fill="currentColor"'}><path d="${LICHT_SVG[k]}"/></svg></span>`;
+function lichtKelvinRGB(k){ k/=100; let r,g,b;
+  if(k<=66){r=255; g=99.47*Math.log(k)-161.12;} else {r=329.7*Math.pow(k-60,-0.1332); g=288.12*Math.pow(k-60,-0.0755);}
+  if(k>=66)b=255; else if(k<=19)b=0; else b=138.52*Math.log(k-10)-305.04;
+  const c=v=>Math.max(0,Math.min(255,v))/255; return [c(r),c(g),c(b)];
+}
+function lichtSwatch(o){ const [r,g,b]=lichtKelvinRGB(o.kelvin); return `rgb(${r*255|0},${g*255|0},${b*255|0})`; }
+
+/* ---- Ansicht (Office-Hülle) ---- */
+function lichtView(){
+  const T=LICHT.tab;
+  const kopf=`<header class="vpo-kopf">
+    <div class="vpo-li"><span class="vpo-app">${lichtIco("bulb")}</span>
+      <button class="vpo-q" disabled title="Rückgängig">${lichtIco("back")}</button>
+      <span class="vpo-gesp">Beta · nicht gespeichert</span></div>
+    <div class="vpo-mi"><b>Lichtplanung</b> <span>· Beispielraum</span></div>
+    <div class="vpo-re">${typeof vpAvatar==="function"?vpAvatar():""}</div></header>`;
+  const reg=`<div class="vpo-reg" role="tablist">
+    <button role="tab" class="datei" data-act="lichtZu">${lichtIco("back")}Planung</button>
+    <button role="tab" class="${T==="start"?"an":""}" data-act="lichtTab" data-v="start" aria-selected="${T==="start"}">Start</button>
+    <button role="tab" class="${T==="ansicht"?"an":""}" data-act="lichtTab" data-v="ansicht" aria-selected="${T==="ansicht"}">Ansicht</button></div>`;
+  const gEin=`<div class="vpb-gr"><div class="vpb-gi">
+      <button class="vpb-g" data-act="lichtSpot">${lichtIco("spot")}<span>Spot</span></button>
+      <button class="vpb-g" data-act="lichtStrip">${lichtIco("led")}<span>LED-Band</span></button>
+      <div class="vpb-sp"><button class="vpb-k" disabled>${lichtIco("panel")}<span>Panel (bald)</span></button>
+        <button class="vpb-k" disabled>${lichtIco("pend")}<span>Pendel (bald)</span></button></div>
+    </div><div class="vpb-gt">Einfügen</div></div>`;
+  const gDar=`<div class="vpb-gr"><div class="vpb-gi">
+      <button class="vpb-g ${LICHT.modus==="tag"?"an":""}" data-act="lichtTag">${lichtIco("sun",1)}<span>Tag</span></button>
+      <button class="vpb-g ${LICHT.modus==="nacht"?"an":""}" data-act="lichtNacht">${lichtIco("moon")}<span>Nacht</span></button>
+      <button class="vpb-g" data-act="lichtAllon">${lichtIco("pow")}<span>Alle an/aus</span></button>
+    </div><div class="vpb-gt">Darstellung</div></div>`;
+  const gKam=`<div class="vpb-gr"><div class="vpb-gi">
+      <button class="vpb-g" data-act="lichtFit">${lichtIco("fit")}<span>Ansicht zurück</span></button>
+      <button class="vpb-g" data-act="lichtTop">${lichtIco("top")}<span>Draufsicht</span></button>
+    </div><div class="vpb-gt">Kamera</div></div>`;
+  const band=`<div class="vpo-band">${T==="start"?gEin+gDar+gKam:gDar+gKam}</div>`;
+  return `<div class="pw pw-vplan vpa vpo vpw licht-prog">${kopf}${reg}${band}
+    <div class="pw-leib"><div class="vp-rumpf">
+      <div class="vp-mitte"><div class="vp-buehne" id="lichtB"><div class="licht-hint">Ziehen = drehen · Scrollen/Pinch = zoomen · Lux-Karte folgt in Stufe 2 (Richtwert)</div></div></div>
+      <aside class="vp-panel" id="lichtPanel"></aside>
+    </div></div>
+    <div class="vpa-status"><span class="vpa-sh" id="lichtInfo"></span>
+      <div class="vpa-zr"><button class="vpa-zb" data-act="lichtZoomOut">−</button><input type="range" id="lichtZoom" min="0" max="100" value="50"><button class="vpa-zb" data-act="lichtZoomIn">+</button><span id="lichtZoomT">100%</span></div></div>
+  </div>`;
+}
+
+/* ---- Three.js nachladen ---- */
+function lichtThree(cb){ if(window.THREE){cb();return;} LICHT._warte.push(cb); if(LICHT._laedt)return; LICHT._laedt=true;
+  const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+  s.onload=()=>{ LICHT._laedt=false; const w=LICHT._warte.slice(); LICHT._warte=[]; w.forEach(f=>{try{f();}catch(e){console.error(e);}}); };
+  s.onerror=()=>{ LICHT._laedt=false; LICHT._warte=[]; const b=document.getElementById("lichtB"); if(b)b.insertAdjacentHTML("beforeend",'<p style="color:#fff;padding:24px;max-width:420px">Das 3D-Modul konnte nicht geladen werden – dafür ist eine Internetverbindung nötig.</p>'); };
+  document.head.appendChild(s);
+}
+
+/* ---- nach jedem render(): Canvas wieder einhängen ---- */
+function lichtMount(){ const b=document.getElementById("lichtB"); if(!b) return;
+  lichtThree(()=>{ if(!LICHT._r) lichtBau(); const b2=document.getElementById("lichtB"); if(!b2) return;
+    if(LICHT._cv.parentElement!==b2) b2.appendChild(LICHT._cv);
+    lichtResize(); lichtPanel(); lichtSetModus(LICHT.modus); if(!LICHT._loop)lichtLoop();
+  });
+}
+function lichtBau(){ const TH=window.THREE;
+  const sc=new TH.Scene(); LICHT._sc=sc;
+  const r=new TH.WebGLRenderer({antialias:true}); r.outputEncoding=TH.sRGBEncoding; r.toneMapping=TH.ACESFilmicToneMapping; r.toneMappingExposure=1.05; r.shadowMap.enabled=true; r.shadowMap.type=TH.PCFSoftShadowMap;
+  LICHT._r=r; LICHT._cv=r.domElement;
+  const cam=new TH.PerspectiveCamera(55,1,0.05,200); LICHT._cam=cam;
+  LICHT.orbit={theta:-0.9,phi:1.02,rad:9,tx:0,ty:0,tz:0};
+  LICHT._hemi=new TH.HemisphereLight(0xffffff,0x444444,0); sc.add(LICHT._hemi);
+  LICHT._amb=new TH.AmbientLight(0xffffff,0); sc.add(LICHT._amb);
+  LICHT._sun=new TH.DirectionalLight(0xfff4e6,0); LICHT._sun.position.set(6,12,4); sc.add(LICHT._sun);
+  LICHT._raum=new TH.Group(); sc.add(LICHT._raum);
+  lichtOrbitEvents(r.domElement);
+  lichtBaueRaum(); lichtSeed(); lichtFit();
+}
+function lichtAnwenden(){ const {theta,phi,rad,tx,ty,tz}=LICHT.orbit, cam=LICHT._cam;
+  cam.position.set(tx+rad*Math.sin(phi)*Math.sin(theta), ty+rad*Math.cos(phi), tz+rad*Math.sin(phi)*Math.cos(theta)); cam.lookAt(tx,ty,tz);
+  const z=document.getElementById("lichtZoom"), p=(40-rad)/38; if(z)z.value=Math.round(p*100); const t=document.getElementById("lichtZoomT"); if(t)t.textContent=Math.round(60+p*160)+"%";
+}
+function lichtOrbitEvents(el){ let drag=false,px=0,py=0,pinch=0; const O=LICHT.orbit;
+  el.addEventListener("pointerdown",e=>{drag=true;px=e.clientX;py=e.clientY;el.setPointerCapture(e.pointerId);});
+  el.addEventListener("pointermove",e=>{ if(!drag)return; const dx=e.clientX-px,dy=e.clientY-py;px=e.clientX;py=e.clientY; O.theta-=dx*0.006; O.phi=Math.max(0.12,Math.min(1.5,O.phi-dy*0.006)); lichtAnwenden(); });
+  const up=()=>drag=false; el.addEventListener("pointerup",up); el.addEventListener("pointercancel",up);
+  el.addEventListener("wheel",e=>{e.preventDefault(); O.rad=Math.max(2,Math.min(40,O.rad*(1+Math.sign(e.deltaY)*0.08))); lichtAnwenden();},{passive:false});
+  const tp=new Map();
+  el.addEventListener("pointerdown",e=>tp.set(e.pointerId,e));
+  el.addEventListener("pointermove",e=>{ if(!tp.has(e.pointerId))return; tp.set(e.pointerId,e);
+    if(tp.size===2){ const a=[...tp.values()]; const d=Math.hypot(a[0].clientX-a[1].clientX,a[0].clientY-a[1].clientY); if(pinch)O.rad=Math.max(2,Math.min(40,O.rad*(pinch/d))); pinch=d; lichtAnwenden(); drag=false; } });
+  const clr=e=>{tp.delete(e.pointerId); if(tp.size<2)pinch=0;}; el.addEventListener("pointerup",clr); el.addEventListener("pointercancel",clr);
+}
+function lichtBaueRaum(){ const TH=window.THREE, L=LICHT.L,B=LICHT.B,H=LICHT.H;
+  LICHT._sc.remove(LICHT._raum); LICHT._raum=new TH.Group(); LICHT._sc.add(LICHT._raum);
+  const wall=new TH.MeshStandardMaterial({color:0xf0f0f2,roughness:.95,side:TH.FrontSide});
+  const floor=new TH.MeshStandardMaterial({color:0xcdced2,roughness:.85});
+  const ceil=new TH.MeshStandardMaterial({color:0xf6f6f8,roughness:.97});
+  const add=(w,h,pos,rot,mat)=>{const m=new TH.Mesh(new TH.PlaneGeometry(w,h),mat);m.position.set(pos[0],pos[1],pos[2]);if(rot)m.rotation.set(rot[0],rot[1],rot[2]);m.receiveShadow=true;LICHT._raum.add(m);};
+  add(L,B,[0,0,0],[-Math.PI/2,0,0],floor); add(L,B,[0,H,0],[Math.PI/2,0,0],ceil);
+  add(L,H,[0,H/2,-B/2],[0,0,0],wall); add(L,H,[0,H/2,B/2],[0,Math.PI,0],wall);
+  add(B,H,[-L/2,H/2,0],[0,Math.PI/2,0],wall); add(B,H,[L/2,H/2,0],[0,-Math.PI/2,0],wall);
+  LICHT.orbit.tx=0; LICHT.orbit.ty=H*.4; LICHT.orbit.tz=0;
+}
+function lichtFit(){ const O=LICHT.orbit; O.rad=Math.max(LICHT.L,LICHT.B)*1.5+LICHT.H; O.theta=-0.9; O.phi=1.02; lichtAnwenden(); }
+function lichtTop(){ const O=LICHT.orbit; O.theta=0; O.phi=0.14; O.rad=Math.max(LICHT.L,LICHT.B)*1.4+LICHT.H; lichtAnwenden(); }
+function lichtClear(o){ while(o.obj.children.length)o.obj.remove(o.obj.children[0]); o.lights=[]; }
+function lichtBaueLeuchte(o){ const TH=window.THREE, H=LICHT.H,L=LICHT.L,B=LICHT.B; lichtClear(o);
+  const [r,g,b]=lichtKelvinRGB(o.kelvin); const col=new TH.Color(r,g,b); const px=o.x,pz=o.z,py=H-0.02;
+  if(o.typ==="spot"){ const fix=new TH.Mesh(new TH.CylinderGeometry(.075,.075,.04,20),new TH.MeshStandardMaterial({color:0x222225,roughness:.5,emissive:o.an?col:0x000000,emissiveIntensity:o.an?.9:0})); fix.position.set(px,py,pz); o.obj.add(fix);
+    const sp=new TH.SpotLight(col.getHex(),o.an?o.hell/100*6:0,Math.hypot(H,1.5)*2.2,o.winkel*Math.PI/180/2,.35,1.4); sp.position.set(px,py,pz); sp.target.position.set(px,0,pz); sp.castShadow=true; sp.shadow.mapSize.set(512,512); o.obj.add(sp); o.obj.add(sp.target); o.lights=[sp];
+  } else { const len=Math.min(o.laenge,(o.achse==="x"?L:B)-0.2); const geo=new TH.BoxGeometry(o.achse==="x"?len:.05,.04,o.achse==="x"?.05:len);
+    const bar=new TH.Mesh(geo,new TH.MeshStandardMaterial({color:0x2a2a2d,roughness:.6,emissive:o.an?col:0x000000,emissiveIntensity:o.an?1.3:0})); bar.position.set(px,py,pz); o.obj.add(bar);
+    const n=Math.max(2,Math.round(len/.7)); for(let i=0;i<n;i++){ const t=n===1?.5:i/(n-1),off=(t-.5)*len; const pl=new TH.PointLight(col.getHex(),o.an?o.hell/100*2/n:0,Math.max(L,B,H)*1.6,2); pl.position.set(o.achse==="x"?px+off:px,py-.05,o.achse==="x"?pz:pz+off); o.obj.add(pl); o.lights.push(pl); } }
+}
+function lichtNeu(typ){ const TH=window.THREE; LICHT.idc++; const o={id:LICHT.idc,typ,name:(typ==="spot"?"Spot ":"LED-Band ")+LICHT.idc,x:0,z:0,an:true,kelvin:3000,hell:80,winkel:38,laenge:Math.min(2,LICHT.L*.6),achse:"x",obj:new TH.Group(),lights:[]};
+  LICHT._sc.add(o.obj); LICHT.leuchten.push(o); LICHT.sel=o.id; lichtBaueLeuchte(o); lichtPanel(); }
+function lichtSetModus(m){ LICHT.modus=m;
+  document.querySelectorAll('[data-act="lichtTag"]').forEach(b=>b.classList.toggle("an",m==="tag"));
+  document.querySelectorAll('[data-act="lichtNacht"]').forEach(b=>b.classList.toggle("an",m==="nacht"));
+  if(!LICHT._sc)return; const TH=window.THREE;
+  if(m==="tag"){ LICHT._hemi.intensity=.85; LICHT._amb.intensity=.5; LICHT._sun.intensity=.7; LICHT._sc.background=new TH.Color(0xaeb4bd); }
+  else { LICHT._hemi.intensity=.06; LICHT._amb.intensity=.04; LICHT._sun.intensity=0; LICHT._sc.background=new TH.Color(0x0e1014); }
+  lichtInfo();
+}
+function lichtInfo(){ const e=document.getElementById("lichtInfo"); if(e)e.textContent=`1 Raum · ${LICHT.leuchten.length} Leuchte${LICHT.leuchten.length===1?"":"n"} · ${LICHT.L}×${LICHT.B}×${LICHT.H} m · ${LICHT.modus==="tag"?"Tag":"Nacht"}`; }
+function lichtResize(){ const b=document.getElementById("lichtB"); if(!b||!LICHT._r)return; const w=b.clientWidth,h=b.clientHeight; if(!w||!h)return; LICHT._r.setPixelRatio(Math.min(2,devicePixelRatio)); LICHT._r.setSize(w,h,false); LICHT._cam.aspect=w/h; LICHT._cam.updateProjectionMatrix(); }
+function lichtLoop(){ LICHT._loop=true; (function f(){ requestAnimationFrame(f); if(LICHT._r&&LICHT._cv&&LICHT._cv.parentElement) LICHT._r.render(LICHT._sc,LICHT._cam); })(); }
+function lichtSeed(){ [[-1.2,-1],[1.2,-1],[-1.2,1],[1.2,1]].forEach(([x,z])=>{lichtNeu("spot"); const o=LICHT.leuchten[LICHT.leuchten.length-1]; o.x=x;o.z=z;o.kelvin=3000;o.hell=85;o.winkel=36;lichtBaueLeuchte(o);});
+  lichtNeu("strip"); const s=LICHT.leuchten[LICHT.leuchten.length-1]; s.x=0;s.z=0;s.achse="x";s.laenge=3;s.kelvin=4000;s.hell=70;lichtBaueLeuchte(s); LICHT.sel=LICHT.leuchten[0].id; }
+
+/* ---- Eigenschaften-Panel ---- */
+function lichtPanel(){ const el=document.getElementById("lichtPanel"); if(!el)return; const o=LICHT.leuchten.find(x=>x.id===LICHT.sel);
+  el.innerHTML=`<p class="lp-t">Raum</p>
+   <div class="lp-row">
+     <div class="lp-f"><label>Länge (m)</label><input type="number" id="lrL" min="1" max="30" step="0.1" value="${LICHT.L}"></div>
+     <div class="lp-f"><label>Breite (m)</label><input type="number" id="lrB" min="1" max="30" step="0.1" value="${LICHT.B}"></div>
+     <div class="lp-f"><label>Höhe (m)</label><input type="number" id="lrH" min="2" max="8" step="0.1" value="${LICHT.H}"></div>
+   </div>
+   <p class="lp-t sp">Leuchten${LICHT.leuchten.length?` · ${LICHT.leuchten.length}`:""}</p>
+   <div class="lp-list">${LICHT.leuchten.length?LICHT.leuchten.map(l=>`<div class="lp-i ${l.id===LICHT.sel?"sel":""} ${l.an?"":"off"}" data-lid="${l.id}"><span class="dot" style="background:${l.an?lichtSwatch(l):"#8a8a8a"}"></span><span class="nm">${esc(l.name)}</span><span class="mt">${l.typ==="spot"?l.winkel+"°":l.laenge.toFixed(1)+" m"} · ${l.hell}%</span></div>`).join(""):'<p class="lp-empty">Noch keine Leuchten. Oben im Menüband „Spot" oder „LED-Band" einfügen.</p>'}</div>
+   ${o?lichtEig(o):""}`;
+  el.querySelectorAll(".lp-i").forEach(it=>it.onclick=()=>{LICHT.sel=+it.dataset.lid;lichtPanel();});
+  ["lrL","lrB","lrH"].forEach(id=>{const e=el.querySelector("#"+id); if(e)e.oninput=lichtRaum;});
+  if(o)lichtEigWire(o,el);
+  lichtInfo();
+}
+function lichtEig(o){ const L=LICHT.L,B=LICHT.B; return `<div class="lp-ed">
+   <p class="h">${esc(o.name)}</p>
+   <div class="lp-seg"><button data-an="1" class="${o.an?"on":""}">An</button><button data-an="0" class="${o.an?"":"on"}">Aus</button></div>
+   <div class="lp-f"><label>Position Länge <span class="val">${o.x.toFixed(1)} m</span></label><input type="range" id="leX" min="${(-L/2+.1).toFixed(2)}" max="${(L/2-.1).toFixed(2)}" step="0.1" value="${o.x}"></div>
+   <div class="lp-f"><label>Position Breite <span class="val">${o.z.toFixed(1)} m</span></label><input type="range" id="leZ" min="${(-B/2+.1).toFixed(2)}" max="${(B/2-.1).toFixed(2)}" step="0.1" value="${o.z}"></div>
+   ${o.typ==="spot"
+     ?`<div class="lp-f"><label>Ausstrahlwinkel <span class="val">${o.winkel}°</span></label><input type="range" id="leW" min="10" max="120" step="1" value="${o.winkel}"></div>`
+     :`<div class="lp-f"><label>Länge <span class="val">${o.laenge.toFixed(1)} m</span></label><input type="range" id="leLen" min="0.3" max="${Math.max(L,B).toFixed(1)}" step="0.1" value="${o.laenge}"></div>
+       <div class="lp-f"><label>Richtung</label><div class="lp-seg"><button data-ax="x" class="${o.achse==="x"?"on":""}">längs</button><button data-ax="z" class="${o.achse==="z"?"on":""}">quer</button></div></div>`}
+   <div class="lp-f"><label>Lichtfarbe <span class="val">${o.kelvin} K</span></label><input type="range" id="leK" min="2200" max="6500" step="100" value="${o.kelvin}"><div class="lp-kbar"></div></div>
+   <div class="lp-f"><label>Helligkeit <span class="val">${o.hell}%</span></label><input type="range" id="leH" min="0" max="100" step="1" value="${o.hell}"></div>
+   <button class="lp-del" data-act="lichtDel">${lichtIco("del")} Leuchte löschen</button>
+  </div>`; }
+function lichtEigWire(o,el){ const upd=()=>{lichtBaueLeuchte(o);lichtListe();};
+  el.querySelectorAll("[data-an]").forEach(b=>b.onclick=()=>{o.an=b.dataset.an==="1";lichtPanel();lichtBaueLeuchte(o);});
+  el.querySelectorAll("[data-ax]").forEach(b=>b.onclick=()=>{o.achse=b.dataset.ax;lichtPanel();lichtBaueLeuchte(o);});
+  const bind=(id,fn,fmt)=>{const e=el.querySelector("#"+id); if(!e)return; e.oninput=()=>{fn(parseFloat(e.value)); const v=e.closest(".lp-f").querySelector(".val"); if(v)v.textContent=fmt(); upd();};};
+  bind("leX",v=>o.x=v,()=>o.x.toFixed(1)+" m"); bind("leZ",v=>o.z=v,()=>o.z.toFixed(1)+" m");
+  bind("leW",v=>o.winkel=v,()=>o.winkel+"°"); bind("leLen",v=>o.laenge=v,()=>o.laenge.toFixed(1)+" m");
+  bind("leK",v=>o.kelvin=v,()=>o.kelvin+" K"); bind("leH",v=>o.hell=v,()=>o.hell+"%");
+}
+function lichtListe(){ document.querySelectorAll(".lp-i").forEach(it=>{const l=LICHT.leuchten.find(x=>x.id==it.dataset.lid); if(!l)return; it.classList.toggle("off",!l.an); const d=it.querySelector(".dot"); if(d)d.style.background=l.an?lichtSwatch(l):"#8a8a8a"; const m=it.querySelector(".mt"); if(m)m.textContent=(l.typ==="spot"?l.winkel+"°":l.laenge.toFixed(1)+" m")+" · "+l.hell+"%";}); lichtInfo(); }
+function lichtRaum(){ const g=id=>document.getElementById(id); LICHT.L=Math.max(1,+g("lrL").value||5); LICHT.B=Math.max(1,+g("lrB").value||4); LICHT.H=Math.max(2,+g("lrH").value||2.8);
+  lichtBaueRaum(); LICHT.leuchten.forEach(o=>{o.x=Math.max(-LICHT.L/2+.1,Math.min(LICHT.L/2-.1,o.x));o.z=Math.max(-LICHT.B/2+.1,Math.min(LICHT.B/2-.1,o.z));lichtBaueLeuchte(o);}); lichtAnwenden(); lichtInfo(); }
+
+/* ---- Aktionen (Menüband, Reiter, Zoom, Start-Kachel) ---- */
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-act]"); if(!b)return; const a=b.dataset.act;
+  if(a==="lichtAuf"){ go({v:"licht"}); return; }
+  if(a==="lichtZu"){ go({v:"plaene"}); return; }
+  if(typeof nav==="undefined"||nav.v!=="licht") return;
+  if(a==="lichtTab"){ LICHT.tab=b.dataset.v; render(); return; }
+  if(a==="lichtSpot"){ lichtNeu("spot"); return; }
+  if(a==="lichtStrip"){ lichtNeu("strip"); return; }
+  if(a==="lichtTag"){ lichtSetModus("tag"); return; }
+  if(a==="lichtNacht"){ lichtSetModus("nacht"); return; }
+  if(a==="lichtAllon"){ const an=!LICHT.leuchten.every(o=>o.an); LICHT.leuchten.forEach(o=>{o.an=an;lichtBaueLeuchte(o);}); lichtPanel(); return; }
+  if(a==="lichtFit"){ lichtFit(); return; }
+  if(a==="lichtTop"){ lichtTop(); return; }
+  if(a==="lichtZoomIn"){ LICHT.orbit.rad=Math.max(2,LICHT.orbit.rad*0.88); lichtAnwenden(); return; }
+  if(a==="lichtZoomOut"){ LICHT.orbit.rad=Math.min(40,LICHT.orbit.rad*1.14); lichtAnwenden(); return; }
+  if(a==="lichtDel"){ const o=LICHT.leuchten.find(x=>x.id===LICHT.sel); if(o){ LICHT._sc.remove(o.obj); LICHT.leuchten=LICHT.leuchten.filter(x=>x!==o); LICHT.sel=LICHT.leuchten.length?LICHT.leuchten[0].id:null; lichtPanel(); } return; }
+});
+document.addEventListener("input",e=>{ if(e.target&&e.target.id==="lichtZoom"&&typeof nav!=="undefined"&&nav.v==="licht"){ const p=e.target.value/100; LICHT.orbit.rad=40-p*38; lichtAnwenden(); } });
+function lichtKachel(){ return `<button type="button" class="pw-kachel" data-act="lichtAuf"><span class="pw-ki">${lichtIco("bulb")}</span><span class="pw-kt"><b>Lichtplanung</b><small>3D-Raum, Spots, LED-Bänder, Lichtfarbe und Helligkeit – später DALI und Lux</small></span><span class="pw-kn"><b>3D</b><small>Beta</small></span>${typeof icon==="function"?icon("chev"):""}</button>`; }
