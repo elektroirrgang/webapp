@@ -2,7 +2,7 @@
    3D-Lichtplanung als Programm im Planung-Bereich. Nutzt die Office-Editor-Hülle (vpo/vp-Klassen aus plaene.css).
    Three.js wird beim ersten Öffnen nachgeladen. Der WebGL-Canvas lebt in LICHT._cv und wird bei jedem render()
    über lichtMount() wieder in die Bühne gehängt – so übersteht die 3D-Ansicht die normalen App-Redraws. */
-const LICHT={ L:5, B:4, H:2.8, leuchten:[], sel:null, idc:0, modus:"nacht", tab:"start", _r:null, _sc:null, _cam:null, _cv:null, _loop:false, _laedt:false, _warte:[] };
+const LICHT={ L:5, B:4, H:2.8, leuchten:[], sel:null, idc:0, modus:"tag", tab:"start", panelAus:false, _r:null, _sc:null, _cam:null, _cv:null, _loop:false, _laedt:false, _ro:null, _warte:[] };
 const LICHT_SVG={
  bulb:'M9 21h6v-1H9v1zm3-19a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z',
  spot:'M7 3a2 2 0 0 0-2 2v4h14V5a2 2 0 0 0-2-2H7zm1 8-3 9h2.2l2.3-7h5l2.3 7H19l-3-9H8z',
@@ -15,7 +15,8 @@ const LICHT_SVG={
  fit:'M4 9V4h5v2H6v3H4zm11-5h5v5h-2V6h-3V4zM4 15h2v3h3v2H4v-5zm14 0h2v5h-5v-2h3v-3z',
  top:'M12 3 3 8l9 5 9-5-9-5zm0 7.5L4.8 7 12 5.2 19.2 7 12 10.5zM3 12l9 5 9-5v2l-9 5-9-5v-2z',
  del:'M7 6V4h10v2h4v2H3V6h4zm1 3h8l-.8 11H8.8L8 9z',
- back:'M15 18l-6-6 6-6'
+ back:'M15 18l-6-6 6-6',
+ side:'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm10 2v10h5V7h-5z'
 };
 const lichtIco=(k,st)=>`<span class="ic"><svg viewBox="0 0 24 24" ${st?'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"':'fill="currentColor"'}><path d="${LICHT_SVG[k]}"/></svg></span>`;
 function lichtKelvinRGB(k){ k/=100; let r,g,b;
@@ -38,26 +39,36 @@ function lichtView(){
     <button role="tab" class="datei" data-act="lichtZu">${lichtIco("back")}Planung</button>
     <button role="tab" class="${T==="start"?"an":""}" data-act="lichtTab" data-v="start" aria-selected="${T==="start"}">Start</button>
     <button role="tab" class="${T==="ansicht"?"an":""}" data-act="lichtTab" data-v="ansicht" aria-selected="${T==="ansicht"}">Ansicht</button></div>`;
+  const sel=LICHT.leuchten.find(x=>x.id===LICHT.sel);
+  /* ---- Start: Einfügen + Bearbeiten ---- */
   const gEin=`<div class="vpb-gr"><div class="vpb-gi">
       <button class="vpb-g" data-act="lichtSpot">${lichtIco("spot")}<span>Spot</span></button>
       <button class="vpb-g" data-act="lichtStrip">${lichtIco("led")}<span>LED-Band</span></button>
       <div class="vpb-sp"><button class="vpb-k" disabled>${lichtIco("panel")}<span>Panel (bald)</span></button>
         <button class="vpb-k" disabled>${lichtIco("pend")}<span>Pendel (bald)</span></button></div>
     </div><div class="vpb-gt">Einfügen</div></div>`;
+  const gBearb=`<div class="vpb-gr"><div class="vpb-gi">
+      <button class="vpb-g" data-act="lichtAllon">${lichtIco("pow")}<span>Alle an/aus</span></button>
+      <button class="vpb-g" data-act="lichtDel"${sel?"":" disabled"}>${lichtIco("del")}<span>Auswahl löschen</span></button>
+    </div><div class="vpb-gt">Bearbeiten</div></div>`;
+  /* ---- Ansicht: Darstellung + Kamera + Anzeige ---- */
   const gDar=`<div class="vpb-gr"><div class="vpb-gi">
       <button class="vpb-g ${LICHT.modus==="tag"?"an":""}" data-act="lichtTag">${lichtIco("sun",1)}<span>Tag</span></button>
       <button class="vpb-g ${LICHT.modus==="nacht"?"an":""}" data-act="lichtNacht">${lichtIco("moon")}<span>Nacht</span></button>
-      <button class="vpb-g" data-act="lichtAllon">${lichtIco("pow")}<span>Alle an/aus</span></button>
     </div><div class="vpb-gt">Darstellung</div></div>`;
   const gKam=`<div class="vpb-gr"><div class="vpb-gi">
       <button class="vpb-g" data-act="lichtFit">${lichtIco("fit")}<span>Ansicht zurück</span></button>
       <button class="vpb-g" data-act="lichtTop">${lichtIco("top")}<span>Draufsicht</span></button>
     </div><div class="vpb-gt">Kamera</div></div>`;
-  const band=`<div class="vpo-band">${T==="start"?gEin+gDar+gKam:gDar+gKam}</div>`;
-  return `<div class="pw pw-vplan vpa vpo vpw licht-prog">${kopf}${reg}${band}
+  const gAnz=`<div class="vpb-gr"><div class="vpb-gi">
+      <button class="vpb-g ${LICHT.panelAus?"":"an"}" data-act="lichtPanelToggle">${lichtIco("side")}<span>Eigenschaften</span></button>
+    </div><div class="vpb-gt">Anzeige</div></div>`;
+  const band=`<div class="vpo-band">${T==="start"?gEin+gBearb:gDar+gKam+gAnz}</div>`;
+  const einBtn=LICHT.panelAus?`<button class="licht-panel-ein" data-act="lichtPanelToggle">${lichtIco("side")}<span>Eigenschaften</span></button>`:"";
+  return `<div class="pw pw-vplan vpa vpo vpw licht-prog${LICHT.panelAus?" ohne-panel":""}">${kopf}${reg}${band}
     <div class="pw-leib"><div class="vp-rumpf">
-      <div class="vp-mitte"><div class="vp-buehne" id="lichtB"><div class="licht-hint">Ziehen = drehen · Scrollen/Pinch = zoomen · Lux-Karte folgt in Stufe 2 (Richtwert)</div></div></div>
-      <aside class="vp-panel" id="lichtPanel"></aside>
+      <div class="vp-mitte"><div class="vp-buehne" id="lichtB"><div class="licht-hint">Ziehen = drehen · Scrollen/Pinch = zoomen · Lux-Karte folgt in Stufe 2 (Richtwert)</div>${einBtn}</div></div>
+      <aside class="vp-panel" id="lichtPanel"${LICHT.panelAus?" hidden":""}></aside>
     </div></div>
     <div class="vpa-status"><span class="vpa-sh" id="lichtInfo"></span>
       <div class="vpa-zr"><button class="vpa-zb" data-act="lichtZoomOut">−</button><input type="range" id="lichtZoom" min="0" max="100" value="50"><button class="vpa-zb" data-act="lichtZoomIn">+</button><span id="lichtZoomT">100%</span></div></div>
@@ -76,7 +87,9 @@ function lichtThree(cb){ if(window.THREE){cb();return;} LICHT._warte.push(cb); i
 function lichtMount(){ const b=document.getElementById("lichtB"); if(!b) return;
   lichtThree(()=>{ if(!LICHT._r) lichtBau(); const b2=document.getElementById("lichtB"); if(!b2) return;
     if(LICHT._cv.parentElement!==b2) b2.appendChild(LICHT._cv);
-    lichtResize(); lichtPanel(); lichtSetModus(LICHT.modus); if(!LICHT._loop)lichtLoop();
+    if(!LICHT.panelAus) lichtPanel();
+    lichtResize(); requestAnimationFrame(lichtResize); lichtSetModus(LICHT.modus); if(!LICHT._loop)lichtLoop();
+    if(typeof ResizeObserver==="function"){ if(!LICHT._ro) LICHT._ro=new ResizeObserver(()=>lichtResize()); LICHT._ro.disconnect(); LICHT._ro.observe(b2); }
   });
 }
 function lichtBau(){ const TH=window.THREE;
@@ -116,9 +129,9 @@ function lichtBaueRaum(){ const TH=window.THREE, L=LICHT.L,B=LICHT.B,H=LICHT.H;
   add(L,B,[0,0,0],[-Math.PI/2,0,0],floor); add(L,B,[0,H,0],[Math.PI/2,0,0],ceil);
   add(L,H,[0,H/2,-B/2],[0,0,0],wall); add(L,H,[0,H/2,B/2],[0,Math.PI,0],wall);
   add(B,H,[-L/2,H/2,0],[0,Math.PI/2,0],wall); add(B,H,[L/2,H/2,0],[0,-Math.PI/2,0],wall);
-  LICHT.orbit.tx=0; LICHT.orbit.ty=H*.4; LICHT.orbit.tz=0;
+  LICHT.orbit.tx=0; LICHT.orbit.ty=H*.5; LICHT.orbit.tz=0;
 }
-function lichtFit(){ const O=LICHT.orbit; O.rad=Math.max(LICHT.L,LICHT.B)*1.5+LICHT.H; O.theta=-0.9; O.phi=1.02; lichtAnwenden(); }
+function lichtFit(){ const O=LICHT.orbit; O.tx=0; O.ty=LICHT.H*0.5; O.tz=0; O.rad=Math.max(LICHT.L,LICHT.B)*1.45+LICHT.H*0.8; O.theta=-0.9; O.phi=1.05; lichtAnwenden(); }
 function lichtTop(){ const O=LICHT.orbit; O.theta=0; O.phi=0.14; O.rad=Math.max(LICHT.L,LICHT.B)*1.4+LICHT.H; lichtAnwenden(); }
 function lichtClear(o){ while(o.obj.children.length)o.obj.remove(o.obj.children[0]); o.lights=[]; }
 function lichtBaueLeuchte(o){ const TH=window.THREE, H=LICHT.H,L=LICHT.L,B=LICHT.B; lichtClear(o);
@@ -136,7 +149,7 @@ function lichtSetModus(m){ LICHT.modus=m;
   document.querySelectorAll('[data-act="lichtNacht"]').forEach(b=>b.classList.toggle("an",m==="nacht"));
   if(!LICHT._sc)return; const TH=window.THREE;
   if(m==="tag"){ LICHT._hemi.intensity=.85; LICHT._amb.intensity=.5; LICHT._sun.intensity=.7; LICHT._sc.background=new TH.Color(0xaeb4bd); }
-  else { LICHT._hemi.intensity=.06; LICHT._amb.intensity=.04; LICHT._sun.intensity=0; LICHT._sc.background=new TH.Color(0x0e1014); }
+  else { LICHT._hemi.intensity=.13; LICHT._amb.intensity=.08; LICHT._sun.intensity=0; LICHT._sc.background=new TH.Color(0x0e1014); }
   lichtInfo();
 }
 function lichtInfo(){ const e=document.getElementById("lichtInfo"); if(e)e.textContent=`1 Raum · ${LICHT.leuchten.length} Leuchte${LICHT.leuchten.length===1?"":"n"} · ${LICHT.L}×${LICHT.B}×${LICHT.H} m · ${LICHT.modus==="tag"?"Tag":"Nacht"}`; }
@@ -192,6 +205,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(a==="lichtZu"){ go({v:"plaene"}); return; }
   if(typeof nav==="undefined"||nav.v!=="licht") return;
   if(a==="lichtTab"){ LICHT.tab=b.dataset.v; render(); return; }
+  if(a==="lichtPanelToggle"){ LICHT.panelAus=!LICHT.panelAus; render(); return; }
   if(a==="lichtSpot"){ lichtNeu("spot"); return; }
   if(a==="lichtStrip"){ lichtNeu("strip"); return; }
   if(a==="lichtTag"){ lichtSetModus("tag"); return; }
@@ -201,7 +215,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(a==="lichtTop"){ lichtTop(); return; }
   if(a==="lichtZoomIn"){ LICHT.orbit.rad=Math.max(2,LICHT.orbit.rad*0.88); lichtAnwenden(); return; }
   if(a==="lichtZoomOut"){ LICHT.orbit.rad=Math.min(40,LICHT.orbit.rad*1.14); lichtAnwenden(); return; }
-  if(a==="lichtDel"){ const o=LICHT.leuchten.find(x=>x.id===LICHT.sel); if(o){ LICHT._sc.remove(o.obj); LICHT.leuchten=LICHT.leuchten.filter(x=>x!==o); LICHT.sel=LICHT.leuchten.length?LICHT.leuchten[0].id:null; lichtPanel(); } return; }
+  if(a==="lichtDel"){ const o=LICHT.leuchten.find(x=>x.id===LICHT.sel); if(o){ LICHT._sc.remove(o.obj); LICHT.leuchten=LICHT.leuchten.filter(x=>x!==o); LICHT.sel=LICHT.leuchten.length?LICHT.leuchten[0].id:null; render(); } return; }
 });
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="lichtZoom"&&typeof nav!=="undefined"&&nav.v==="licht"){ const p=e.target.value/100; LICHT.orbit.rad=40-p*38; lichtAnwenden(); } });
 function lichtKachel(){ return `<button type="button" class="pw-kachel" data-act="lichtAuf"><span class="pw-ki">${lichtIco("bulb")}</span><span class="pw-kt"><b>Lichtplanung</b><small>3D-Raum, Spots, LED-Bänder, Lichtfarbe und Helligkeit – später DALI und Lux</small></span><span class="pw-kn"><b>3D</b><small>Beta</small></span>${typeof icon==="function"?icon("chev"):""}</button>`; }
