@@ -99,7 +99,7 @@ function pwView(){ if(PW_PROG) return pwProgView(); if(pwHandy()) return pwHandy
   const seite=`<aside class="pw-kd"><label class="pw-such">${icon("search")}<input id="pwQ" type="search" placeholder="Suchen …" value="${esc(PW_Q)}" autocomplete="off"></label>
     <div class="pw-kdl"><button type="button" class="pw-kdi" data-act="pwKunde" data-id="" ${!nav.kunde?'aria-current="true"':""}><span>Alle Kunden</span><small>${alle}</small></button>
     ${KD.map(x=>`<button type="button" class="pw-kdi" data-act="pwKunde" data-id="${esc(x.id)}" ${nav.kunde===x.id?'aria-current="true"':""}><span>${esc(x.name)}</span><small>${x.n}</small></button>`).join("")}</div></aside>`;
-  return pwHuelle(pwKopf({titel:K[1],sub:"Pläne",mitte:tabs,rechts:neu}),`${seite}<section class="pw-haupt"><p class="meta pw-info">${esc(K[3])}</p><div id="pwRes">${pwListe()}</div></section>`,"pw-bereich"); }
+  return pwHuelle(pwKopf({titel:K[1],sub:"Planung",mitte:tabs,rechts:neu}),`${seite}<section class="pw-haupt"><p class="meta pw-info">${esc(K[3])}</p><div id="pwRes">${pwListe()}</div></section>`,"pw-bereich"); }
 /* Übersicht im Pläne-Programm: Kopfzeile mit Titel in der Mitte und Suche, links Neu/Bereiche/Kunden, rechts die Pläne, unten Statusleiste */
 function pwProgView(){ if(PW_PROG_K==="knx"&&typeof kxoView==="function") return kxoView(); if(PW_PROG_K==="vt"&&typeof vpoView==="function") return vpoView(); if(PW_PROG_K==="geb"&&typeof ipoView==="function") return ipoView(); const k=PW_PROG_K, K=PW_KAT.find(x=>x[0]===k), KD=pwKunden(k), alle=pwZahl(k); nav.k=k;
   if(nav.kunde&&!KD.some(x=>x.id===nav.kunde)) nav.kunde="";
