@@ -2103,7 +2103,7 @@ applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
 const APP_VERSION="<!--VERSION-->";
-const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Pläne","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
+const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort"};
@@ -2134,11 +2134,11 @@ function pfadTeile(){
   if(nav.v==="ohnekunde") return [["Kunden",{v:"kunden"}]];
   if(nav.v==="vt"){ const L=vtL(nav.g,nav.id); return L&&kundeOf(L.kundeId)?kette(L.kundeId,L.standortId):[["Installation",{v:"anlagen"}]]; }
   if(nav.v==="geb"){ const o=ecOrt(nav.ort)||{}; return o.kunde?kette(o.kunde.id,o.standort&&o.standort.id):[["Kunden",{v:"kunden"}]]; }   /* Gebäude, Etage, Raum: Zurück-Pfeil im Seitenkopf (PC/iPad) */
-  if(nav.v==="kx") return [["Pläne",{v:"plaene"}],["KNX-Planung",{v:"knx"}]];
-  if(nav.v==="knx") return [["Pläne",{v:"plaene"}]];
-  if(nav.v==="kxk") return [["Pläne",{v:"plaene"}],["KNX-Planung",{v:"knx"}],...(nav.id?[["Gerätekatalog",{v:"kxk"}]]:[])];
-  if(nav.v==="plan"){ const p=pnVon(nav.id), el=p&&p.eltern&&pnVon(p.eltern.planId); return el?[["Pläne",{v:"plaene"}],[el.titel||"Plan",{v:"plan",id:el.id}]]:[["Pläne",{v:"plaene"}]]; }
-  if(nav.v==="pw"||nav.v==="vplan") return [["Pläne",{v:"plaene"}]];
+  if(nav.v==="kx") return [["Planung",{v:"plaene"}],["KNX-Planung",{v:"knx"}]];
+  if(nav.v==="knx") return [["Planung",{v:"plaene"}]];
+  if(nav.v==="kxk") return [["Planung",{v:"plaene"}],["KNX-Planung",{v:"knx"}],...(nav.id?[["Gerätekatalog",{v:"kxk"}]]:[])];
+  if(nav.v==="plan"){ const p=pnVon(nav.id), el=p&&p.eltern&&pnVon(p.eltern.planId); return el?[["Planung",{v:"plaene"}],[el.titel||"Plan",{v:"plan",id:el.id}]]:[["Planung",{v:"plaene"}]]; }
+  if(nav.v==="pw"||nav.v==="vplan") return [["Planung",{v:"plaene"}]];
   return [];
 }
 let NAV_IND_ALT=null;
@@ -2383,8 +2383,8 @@ function render(){ profilAnwenden(); if(nav.v==="start") nav={v:"anlagen"};
   else if(nav.v==="netzkatalog"){ title="Netzwerk-Katalog"; body=ecKatalogView(); }
   else if(nav.v==="knx"){ title="KNX-Planung"; body=knxView(); fab=kxNurSehen()?null:["kxNeu","Projekt","add"]; }
   else if(nav.v==="kxk"){ const e=nav.id&&!kxPC()&&kxkVon(nav.id); title=e?e.name||e.nr:"KNX-Gerätekatalog"; sub=e?`${e.h} · ${e.nr}`:""; body=kxkView(); fab=kxPC()&&kxkDarf()?["kxkNeu","Gerät","add"]:null; }
-  else if(nav.v==="plaene"){ title="Pläne"; body=plaeneStartView(); }
-  else if(nav.v==="pw"){ const K=PW_KAT.find(x=>x[0]===nav.k); title=pwHandy()&&K?K[1]:"Pläne"; body=pwView(); if(pwHandy()&&(nav.k==="geb"||nav.k==="infra")) fab=["pnNeu","Plan","add"]; if(pwHandy()&&nav.k==="vt") fab=["vpiNeu","HagerCAD-PDF","pdf"]; }   /* Handy/iPad: Import über den Knopf unten (PC: oben in der Leiste) */
+  else if(nav.v==="plaene"){ title="Planung"; body=plaeneStartView(); }
+  else if(nav.v==="pw"){ const K=PW_KAT.find(x=>x[0]===nav.k); title=pwHandy()&&K?K[1]:"Planung"; body=pwView(); if(pwHandy()&&(nav.k==="geb"||nav.k==="infra")) fab=["pnNeu","Plan","add"]; if(pwHandy()&&nav.k==="vt") fab=["vpiNeu","HagerCAD-PDF","pdf"]; }   /* Handy/iPad: Import über den Knopf unten (PC: oben in der Leiste) */
   else if(nav.v==="vplan"){ title="Verteilerplan"; body=vpView(); }
   else if(nav.v==="plan"){ const p=pnVon(nav.id); if(!p){ nav={v:"plaene"}; return render(); } title=p.titel||"Plan"; sub=ecOrt(p.ortId).titel; body=pwPlanView(p); }
   else if(nav.v==="geb"){ body=gvView(); ({title,sub}=gvTitel()); fab=nav.raum||(nav.et&&GV.teil===nav.et)?null:["gvRaumNeu","Räume","add"]; }
