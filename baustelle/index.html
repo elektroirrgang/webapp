@@ -9227,8 +9227,13 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     /* minimiert = schwebende Pille oben (wie ChatGPT) */
     .elio-callbar{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:21;display:none;align-items:center;gap:13px;padding:9px 11px 9px 12px;background:var(--surface,#fff);border:1px solid var(--outline-variant,rgba(0,0,0,.08));border-radius:999px;box-shadow:0 16px 40px rgba(0,0,0,.28),0 0 0 1px rgba(127,127,127,.05);cursor:pointer}
     .elio-callbar.auf{display:flex}
-    .elio-callbar .cborb{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 38% 30%, #ff5a67, var(--erot) 78%);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto;box-shadow:0 5px 14px rgba(225,29,47,.4)}
-    .elio-callbar .cborb svg{width:23px;height:23px}
+    .elio-callbar .cbwave{display:flex;align-items:center;gap:3.5px;height:30px;padding:0 6px;flex:0 0 auto}
+    .elio-callbar .cbwave i{width:4px;height:9px;border-radius:3px;background:var(--on-surface,#1b1e24);animation:elioCbw 1s ease-in-out infinite}
+    .elio-callbar .cbwave i:nth-child(2){animation-delay:.14s}
+    .elio-callbar .cbwave i:nth-child(3){animation-delay:.28s}
+    .elio-callbar .cbwave i:nth-child(4){animation-delay:.42s}
+    @keyframes elioCbw{0%,100%{height:9px;opacity:.6}50%{height:24px;opacity:1}}
+    @media (prefers-reduced-motion:reduce){.elio-callbar .cbwave i{animation:none}}
     .elio-callbar .cbt{font-weight:700;font-size:16px;color:var(--on-surface,#1b1e24)}
     .elio-callbar .cbtime{font-variant-numeric:tabular-nums;font-weight:600;font-size:15px;color:var(--on-sv,#8a9098);min-width:48px}
     .elio-callbar .cbend{width:44px;height:44px;border:0;border-radius:50%;background:var(--erot);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto;cursor:pointer}
@@ -9241,12 +9246,14 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-callkopf .elio-kbtn{width:52px;height:34px;border-radius:14px;background:rgba(127,127,127,.14)}
     .elio-callkopf .elio-kbtn svg{width:24px;height:24px}
     .elio-callmid{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 24px}
-    .elio-orb{width:134px;height:134px;border-radius:50%;background:radial-gradient(circle at 38% 30%, #ff5a67, var(--erot) 78%);color:var(--on-fab,#fff);display:flex;align-items:center;justify-content:center;box-shadow:0 20px 54px rgba(225,29,47,.4);animation:elioOrb 3.8s ease-in-out infinite}
-    .elio-orb svg{width:62px;height:62px;animation:none}
-    @keyframes elioOrb{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
-    .elio-call.spricht .elio-orb{animation:elioOrbT 1.15s ease-in-out infinite}
-    @keyframes elioOrbT{0%,100%{transform:scale(1);box-shadow:0 20px 54px rgba(225,29,47,.4)}50%{transform:scale(1.11);box-shadow:0 28px 72px rgba(225,29,47,.5)}}
-    @media (prefers-reduced-motion:reduce){.elio-orb,.elio-call.spricht .elio-orb{animation:none}}
+    /* cleaner „Dot" (ohne Funke), weich leuchtend */
+    .elio-orb{position:relative;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 42% 34%, #ff7580, var(--erot) 70%);box-shadow:0 16px 46px rgba(225,29,47,.38),inset 0 -8px 18px rgba(150,0,16,.32),inset 0 7px 16px rgba(255,255,255,.28);animation:elioOrb 4s ease-in-out infinite}
+    .elio-orb::after{content:"";position:absolute;inset:-16px;border-radius:50%;background:radial-gradient(circle, rgba(225,29,47,.2), transparent 70%);z-index:-1;animation:elioGlow 4s ease-in-out infinite}
+    @keyframes elioOrb{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+    @keyframes elioGlow{0%,100%{opacity:.45;transform:scale(.95)}50%{opacity:.9;transform:scale(1.1)}}
+    .elio-call.spricht .elio-orb{animation:elioOrbT 1.2s ease-in-out infinite}
+    @keyframes elioOrbT{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+    @media (prefers-reduced-motion:reduce){.elio-orb,.elio-orb::after,.elio-call.spricht .elio-orb{animation:none}}
     .elio-callname{font-size:24px;font-weight:700;margin-top:28px}
     .elio-callstat{font-size:15px;color:var(--on-sv,#8a9098);margin-top:5px;font-variant-numeric:tabular-nums}
     .elio-callhint{font-size:12px;color:var(--on-sv,#9aa0a8);margin-top:14px;opacity:.85}
@@ -9431,13 +9438,13 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   /* ---- Telefonmodus (Vorschau/Simulation) ---- */
   function elioZeit(s){ s=Math.max(0,Math.floor(s)); const m=Math.floor(s/60), r=s%60; return (m<10?"0":"")+m+":"+(r<10?"0":"")+r; }
   function elioCallHTML(){ return `
-    <div class="elio-callbar" id="elio-callbar" data-elio="callrestore"><span class="cborb">${MARK}</span><span class="cbt">${NAME}</span><span class="cbtime" id="elio-cbtime">00:00</span><button class="cbend" data-elio="callend" aria-label="Anruf beenden" title="Beenden">${ENDC}</button></div>
+    <div class="elio-callbar" id="elio-callbar" data-elio="callrestore"><span class="cbwave"><i></i><i></i><i></i><i></i></span><span class="cbt">${NAME}</span><span class="cbtime" id="elio-cbtime">00:00</span><button class="cbend" data-elio="callend" aria-label="Anruf beenden" title="Beenden">${ENDC}</button></div>
     <div class="elio-call" id="elio-call">
       <div class="elio-callkopf">
         <button class="elio-kbtn" data-elio="callmin" aria-label="Minimieren" title="Minimieren">${MINI}</button>
       </div>
       <div class="elio-callmid">
-        <div class="elio-orb">${MARK}</div>
+        <div class="elio-orb"></div>
         <div class="elio-callname">${NAME}</div>
         <div class="elio-callstat" id="elio-callstat">Verbindung wird aufgebaut …</div>
         <div class="elio-callhint">Vorschau – noch keine echte Sprachverbindung</div>
