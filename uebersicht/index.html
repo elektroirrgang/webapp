@@ -8396,8 +8396,11 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-kbtn:active{background:rgba(128,128,128,.14)}
     .elio-kbtn svg{width:23px;height:23px}
     .elio-kbtn.ruf{color:var(--erot)}
-    .elio-ktt{position:absolute;left:0;right:0;justify-content:center;pointer-events:none;white-space:nowrap;display:flex;align-items:center;gap:7px;font-size:16px;font-weight:700}
-    .elio-ktt .elio-kf{width:18px;height:18px;color:var(--erot);display:flex}
+    /* Kopf-Knoepfe unterlegt (wie zuvor) */
+    .elio-kopf .elio-kbtn{width:48px;height:48px;background:rgba(127,127,127,.16);box-shadow:0 2px 9px rgba(0,0,0,.14);border:.5px solid rgba(127,127,127,.14)}
+    .elio-kopf .elio-kbtn svg{width:25px;height:25px}
+    .elio-kopf .elio-kbtn:active{background:rgba(127,127,127,.3)}
+    .elio-kopf .elio-kbtn.ruf{color:var(--erot)}
     /* Körper */
     .elio-body{flex:1;overflow:auto;overscroll-behavior:contain;padding:6px 16px 14px;display:flex;flex-direction:column;gap:2px}
     .elio-body.leer{padding-bottom:18px}
@@ -8547,13 +8550,15 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-plugh{display:flex;align-items:center;gap:8px;padding:9px 13px 7px;font-size:11px;font-weight:700;color:var(--on-sv,#9aa0a8);text-transform:uppercase;letter-spacing:.04em}
     .elio-plugh span{font-size:10px;color:#fff;background:var(--erot);border-radius:7px;padding:2px 7px;letter-spacing:0}
     /* Telefonmodus – Vorschau (ruhige Irrgang-Oberfläche, kein ChatGPT-Blau) */
-    .elio-callbar{position:absolute;top:0;left:0;right:0;z-index:21;display:none;align-items:center;gap:10px;padding:calc(9px + env(safe-area-inset-top,0px)) 14px 9px;background:var(--erot);color:var(--on-fab,#fff);cursor:pointer}
+    /* minimiert = schwebende Pille oben (wie ChatGPT) */
+    .elio-callbar{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:21;display:none;align-items:center;gap:11px;padding:7px 8px 7px 9px;background:var(--surface,#fff);border:1px solid var(--outline-variant,rgba(0,0,0,.08));border-radius:999px;box-shadow:0 12px 32px rgba(0,0,0,.24),0 0 0 1px rgba(127,127,127,.05);cursor:pointer}
     .elio-callbar.auf{display:flex}
-    .elio-callbar .cbdot{width:9px;height:9px;border-radius:50%;background:#fff;animation:elioPuls 1.4s ease-in-out infinite;flex:0 0 auto}
-    .elio-callbar .cbt{font-weight:700;font-size:14.5px}
-    .elio-callbar .cbtime{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:600;font-size:14px}
-    .elio-callbar .cbend{width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto;cursor:pointer}
-    .elio-callbar .cbend svg{width:18px;height:18px}
+    .elio-callbar .cborb{width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 38% 30%, #ff5a67, var(--erot) 78%);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto;box-shadow:0 4px 12px rgba(225,29,47,.35)}
+    .elio-callbar .cborb svg{width:17px;height:17px}
+    .elio-callbar .cbt{font-weight:700;font-size:14px;color:var(--on-surface,#1b1e24)}
+    .elio-callbar .cbtime{font-variant-numeric:tabular-nums;font-weight:600;font-size:13.5px;color:var(--on-sv,#8a9098);min-width:40px}
+    .elio-callbar .cbend{width:34px;height:34px;border:0;border-radius:50%;background:var(--erot);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto;cursor:pointer}
+    .elio-callbar .cbend svg{width:17px;height:17px}
     .elio-call{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;background:var(--surface,#fff);color:var(--on-surface,#1b1e24);transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
     .elio-call::before{content:"";position:absolute;inset:0;background:radial-gradient(135% 78% at 50% 16%, rgba(225,29,47,.14), transparent 68%);pointer-events:none}
     .elio-call.auf{transform:translateY(0)}
@@ -8751,11 +8756,10 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   /* ---- Telefonmodus (Vorschau/Simulation) ---- */
   function elioZeit(s){ s=Math.max(0,Math.floor(s)); const m=Math.floor(s/60), r=s%60; return (m<10?"0":"")+m+":"+(r<10?"0":"")+r; }
   function elioCallHTML(){ return `
-    <div class="elio-callbar" id="elio-callbar" data-elio="callrestore"><span class="cbdot"></span><span class="cbt">${NAME}</span><span class="cbtime" id="elio-cbtime">00:00</span><button class="cbend" data-elio="callend" aria-label="Anruf beenden">${ENDC}</button></div>
+    <div class="elio-callbar" id="elio-callbar" data-elio="callrestore"><span class="cborb">${MARK}</span><span class="cbt">${NAME}</span><span class="cbtime" id="elio-cbtime">00:00</span><button class="cbend" data-elio="callend" aria-label="Anruf beenden" title="Beenden">${ENDC}</button></div>
     <div class="elio-call" id="elio-call">
       <div class="elio-callkopf">
         <button class="elio-kbtn" data-elio="callmin" aria-label="Minimieren" title="Minimieren">${MINI}</button>
-        <button class="elio-kbtn" id="elio-callmute" data-elio="callmute" aria-label="Stummschalten" title="Stummschalten">${MIC}</button>
       </div>
       <div class="elio-callmid">
         <div class="elio-orb">${MARK}</div>
@@ -8877,11 +8881,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     <section class="elio-panel" id="elio-panel" role="dialog" aria-label="${NAME}">
       <div class="elio-kopf">
         <button class="elio-kbtn" data-elio="draw" aria-label="Menü" title="Menü">${HAM}</button>
-        <div class="elio-ktt"><span class="elio-kf">${MARK}</span>${NAME}</div>
-        <div class="elio-kright">
-          <button class="elio-kbtn ruf" data-elio="call" aria-label="${NAME} anrufen" title="Anrufen">${PHONE}</button>
-          <button class="elio-kbtn" data-elio="zu" aria-label="Schließen" title="Schließen">${XICON}</button>
-        </div>
+        <button class="elio-kbtn ruf" data-elio="call" aria-label="${NAME} anrufen" title="Anrufen">${PHONE}</button>
       </div>
       <div class="elio-body" id="elio-body"></div>
       <div class="elio-fuss">
