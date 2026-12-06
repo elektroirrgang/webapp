@@ -10,12 +10,8 @@
   const NAME="Elio";
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   const ELIO={offen:false,denkt:false,streamt:false,verlauf:[],leser:null,_rec:null};
-  /* Sonne mit unterschiedlich langen Zacken – jede Zacke pulsiert in der Länge, versetzt rundherum (kein Drehen) */
-  function elioSonne(){ var n=16,r1=13,lang=22,kurz=18,g="";
-    for(var i=0;i<n;i++){ var r2=(i%2===0)?lang:kurz, len=r2-r1, d=(i/n*1.4).toFixed(2);
-      g+='<g transform="rotate('+(i*360/n)+' 24 24)"><line class="ray" x1="24" y1="'+(24-r2)+'" x2="24" y2="'+(24-r1)+'" style="--len:'+len+';--d:'+d+'s;stroke-dasharray:'+len+'"/></g>'; }
-    return '<svg class="elio-sun" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">'+g+'<circle class="elio-core" cx="24" cy="24" r="6" fill="currentColor" stroke="none"/></svg>'; }
-  const MARK=elioSonne();
+  /* Klassischer AI-Funke (4-Zacken-Stern), simpel, in Elio-Rot bzw. weiß auf Rot */
+  const MARK='<svg class="elio-spark" viewBox="0 0 48 48" fill="currentColor"><path class="sp" d="M24 2.5C25.2 16 32 22.8 45.5 24 32 25.2 25.2 32 24 45.5 22.8 32 16 25.2 2.5 24 16 22.8 22.8 16 24 2.5Z"/></svg>';
   const esc0 = s => (typeof esc==="function"?esc(s):String(s==null?"":s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])));
 
   /* ---- Stil (einmalig) ---- */
@@ -95,15 +91,12 @@
     .elio-note{font-size:11.5px;color:var(--on-sv,#60656e);text-align:center;padding:0 12px 8px}
     .elio-verb{margin-left:6px;color:var(--primary,#e2001a);font-weight:700;cursor:pointer;text-decoration:underline}
     /* Animiertes Sonnen-Logo: Strahlen drehen langsam, Kern atmet */
-    .elio-sun .elio-core{transform-box:fill-box;transform-origin:center;animation:elioBreath 3.6s ease-in-out infinite}
-    .elio-sun .ray{animation:elioStrahl 2.8s ease-in-out infinite;animation-delay:var(--d)}
-    @keyframes elioBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
-    @keyframes elioStrahl{0%,100%{stroke-dashoffset:calc(var(--len) * .45)}50%{stroke-dashoffset:0}}
-    /* Nachdenken: Zacken schneller/kräftiger, Kern pulsiert */
-    .elio-av.denkt .elio-sun .ray{animation-duration:.95s}
-    .elio-av.denkt .elio-sun .elio-core{animation:elioPulse 1s ease-in-out infinite}
-    @keyframes elioPulse{0%,100%{transform:scale(.86)}50%{transform:scale(1.2)}}
-    @media (prefers-reduced-motion:reduce){.elio-sun .ray,.elio-sun .elio-core{animation:none!important;stroke-dashoffset:0}}`;
+    .elio-spark .sp{transform-box:fill-box;transform-origin:center;animation:elioTwinkle 3.4s ease-in-out infinite}
+    @keyframes elioTwinkle{0%,100%{transform:scale(.94) rotate(0);opacity:.9}50%{transform:scale(1.06) rotate(0);opacity:1}}
+    /* Nachdenken: lebhaftes Funkeln mit leichter Drehung */
+    .elio-av.denkt .elio-spark .sp{animation:elioTwink2 1.3s ease-in-out infinite}
+    @keyframes elioTwink2{0%{transform:scale(.8) rotate(0);opacity:.8}50%{transform:scale(1.14) rotate(45deg);opacity:1}100%{transform:scale(.8) rotate(90deg);opacity:.8}}
+    @media (prefers-reduced-motion:reduce){.elio-spark .sp{animation:none!important}}`;
     document.head.appendChild(s); }
 
   /* ---- Betriebshandbuch als Wissen (gestuft, je nach App) ---- */
