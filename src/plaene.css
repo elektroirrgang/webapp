@@ -1406,3 +1406,8 @@ body.vpt-spzieht,body.vpt-spzieht *{user-select:none;cursor:grabbing!important}
 .lp-empty{color:var(--on-sv);font-size:12.5px;line-height:1.5}
 /* 3D-Canvas immer exakt auf Bühnengröße (verhindert Überlauf unten/rechts) */
 .licht-prog .vp-buehne canvas{display:block;width:100%!important;height:100%!important;position:absolute;inset:0}
+/* 2D/3D-Umschalter in der Statusleiste */
+.licht-prog .licht-vm{display:inline-flex;gap:2px;margin-left:auto;background:rgba(128,132,140,.16);border-radius:8px;padding:2px}
+.licht-prog .licht-vm button{border:0;background:transparent;color:var(--on-sv,#5b626d);font:700 11.5px var(--font);padding:3px 12px;border-radius:6px;cursor:pointer}
+.licht-prog .licht-vm button.an{background:var(--primary);color:#fff}
+.licht-prog .vpa-status .vpa-zr{margin-left:14px}
