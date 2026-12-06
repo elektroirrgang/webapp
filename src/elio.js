@@ -72,12 +72,11 @@
     .elio-kbtn{width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--on-surface,#1b1e24);cursor:pointer;display:flex;align-items:center;justify-content:center}
     .elio-kbtn:active{background:rgba(128,128,128,.14)}
     .elio-kbtn svg{width:23px;height:23px}
-    .elio-kbtn.ruf{color:var(--erot)}
-    /* Kopf-Knoepfe unterlegt (wie zuvor) */
+    /* Kopf-Knoepfe unterlegt (wie zuvor); Icons neutral (on-surface), nicht rot */
     .elio-kopf .elio-kbtn{width:48px;height:48px;background:rgba(127,127,127,.16);box-shadow:0 2px 9px rgba(0,0,0,.14);border:.5px solid rgba(127,127,127,.14)}
     .elio-kopf .elio-kbtn svg{width:25px;height:25px}
     .elio-kopf .elio-kbtn:active{background:rgba(127,127,127,.3)}
-    .elio-kopf .elio-kbtn.ruf{color:var(--erot)}
+    .elio-kopf .elio-kbtn[hidden]{display:none}
     /* Körper */
     .elio-body{flex:1;overflow:auto;overscroll-behavior:contain;padding:6px 16px 14px;display:flex;flex-direction:column;gap:2px}
     .elio-body.leer{padding-bottom:18px}
@@ -452,6 +451,7 @@
     </div>`; }
   function elioCallStart(){ if(ELIO.call) return; const panel=document.getElementById("elio-panel"); if(!panel) return;
     elioPop(null); elioDraw(false);
+    const ruf=document.getElementById("elio-kruf"); if(ruf) ruf.hidden=true;   /* kein Anruf-Knopf waehrend des Anrufs */
     if(!document.getElementById("elio-call")) panel.insertAdjacentHTML("beforeend",elioCallHTML());
     ELIO.call={phase:"connect",secs:0,min:false,mute:false,spk:true,t0:0,timer:null,sprT:null};
     requestAnimationFrame(()=>{ const c=document.getElementById("elio-call"); if(c) c.classList.add("auf"); });
@@ -477,6 +477,7 @@
     const secs=ELIO.call.secs||0, phase=ELIO.call.phase;
     clearTimeout(ELIO.call.conT); clearInterval(ELIO.call.timer); clearInterval(ELIO.call.sprT);
     ELIO.call=null;
+    const ruf=document.getElementById("elio-kruf"); if(ruf) ruf.hidden=false;
     const b=document.getElementById("elio-callbar"); if(b) b.classList.remove("auf");
     const c=document.getElementById("elio-call"); if(c){ c.classList.remove("min"); c.classList.remove("auf"); setTimeout(()=>{ const x=document.getElementById("elio-call"); if(x) x.remove(); },320); }
     if(phase!=="live"||secs<1) return;   /* vor dem Verbinden abgebrochen → nichts im Chat */
@@ -513,10 +514,10 @@
   /* ---- Oberfläche ---- */
   function elioVorname(){ try{ const n=(typeof ME!=="undefined"&&ME&&ME.name)||""; const v=String(n).trim().split(/\s+/)[0]; return (v&&v.indexOf("@")<0)?v:""; }catch(e){ return ""; } }
   function elioGruss(){ const h=new Date().getHours();
-    if(h>=5&&h<11) return {g:"Schönen guten Morgen",e:"☀️"};
-    if(h>=11&&h<17) return {g:"Hallo",e:"👋"};
-    if(h>=17&&h<23) return {g:"Schönen guten Abend",e:"🌙"};
-    return {g:"Hallo",e:"🌙"}; }
+    if(h>=5&&h<11) return {g:"Schönen guten Morgen",e:"☀️",sub:"Bereit für den Tag? Frag mich einfach."};
+    if(h>=11&&h<17) return {g:"Hallo",e:"👋",sub:"Womit kann ich dir helfen?"};
+    if(h>=17&&h<23) return {g:"Schönen guten Abend",e:"🌙",sub:"Noch was offen für heute? Ich bin da."};
+    return {g:"Hallo",e:"🌙",sub:"Noch spät dran – womit kann ich helfen?"}; }
   function elioFett(t){ return esc0(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>"); }
   /* Fließtext + optionale Kontextboxen (:::box Titel … :::) */
   function elioReich(t){ const src=String(t==null?"":t);
@@ -542,8 +543,8 @@
   function elioBody(){ const el=document.getElementById("elio-body"); if(!el) return;
     if(!ELIO.verlauf.length&&!ELIO.denkt){
       el.classList.add("leer"); const vn=elioVorname(), gr=elioGruss();
-      el.innerHTML=`<div class="elio-hallo"><span class="elio-gross">${MARK}</span><b>${esc0(gr.g)}${vn?", "+esc0(vn):""} <span class="elio-emo">${gr.e}</span></b>
-        <p>Wobei kann ich dir helfen?</p></div>`;
+      el.innerHTML=`<div class="elio-hallo"><b>${esc0(gr.g)}${vn?", "+esc0(vn):""} <span class="elio-emo">${gr.e}</span></b>
+        <p>${esc0(gr.sub)}</p></div>`;
       return;
     }
     el.classList.remove("leer");
@@ -558,7 +559,7 @@
     <section class="elio-panel" id="elio-panel" role="dialog" aria-label="${NAME}">
       <div class="elio-kopf">
         <button class="elio-kbtn" data-elio="draw" aria-label="Menü" title="Menü">${HAM}</button>
-        <button class="elio-kbtn ruf" data-elio="call" aria-label="${NAME} anrufen" title="Anrufen">${PHONE}</button>
+        <button class="elio-kbtn" id="elio-kruf" data-elio="call" aria-label="${NAME} anrufen" title="Anrufen"${ELIO.call?" hidden":""}>${PHONE}</button>
       </div>
       <div class="elio-body" id="elio-body"></div>
       <div class="elio-fuss">
