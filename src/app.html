@@ -3501,7 +3501,7 @@ document.addEventListener("click",ev=>{
     return; }
   case "fabClose": return;
   case "cancel": closeOverlays(); pick=null; locForm=null; stDlg=null; return;
-  case "nav": { const v=b.dataset.v; if(v!==nav.v) query=""; saveNow(); if(EDITOR.includes(nav.v)) cur=null; go(b.dataset.id?{v,id:b.dataset.id}:{v}); return; }
+  case "nav": { const v=b.dataset.v; if(v===nav.v&&!b.dataset.id){ window.scrollTo({top:0,behavior:"smooth"}); try{ syncNow(); }catch(e){} return; } if(v!==nav.v) query=""; saveNow(); if(EDITOR.includes(nav.v)) cur=null; go(b.dataset.id?{v,id:b.dataset.id}:{v}); return; }
   case "login": Auth.login(); return;
   case "relogin": Auth.relogin(); return;
   case "syncNow": syncNow(true); return;

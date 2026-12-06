@@ -2604,7 +2604,7 @@ document.addEventListener("click",ev=>{
   case "skZurueck": zurueck(); return;
   case "menu": openMenu(); return;
   case "cancel": closeOverlays(); locForm=null; return;
-  case "nav": { const v=b.dataset.v; if(v!==nav.v) query=""; go(b.dataset.id?{v,id:b.dataset.id}:{v}); return; }
+  case "nav": { const v=b.dataset.v; if(v===nav.v&&!b.dataset.id){ window.scrollTo({top:0,behavior:"smooth"}); try{ syncNow(); }catch(e){} return; } if(v!==nav.v) query=""; go(b.dataset.id?{v,id:b.dataset.id}:{v}); return; }
   case "railToggle": railOpen=!railOpen; $("#railBtn").innerHTML=icon(railOpen?"menuOpen":"menu"); try{ localStorage.setItem("evse_rail",railOpen?"1":"0"); }catch(e){} document.body.classList.toggle("rail-open",railOpen); render(); return;
   case "login": Auth.login(); return;
   case "relogin": Auth.relogin(); return;

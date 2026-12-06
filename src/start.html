@@ -2819,7 +2819,9 @@ document.addEventListener("click",async ev=>{
   case "bibSpeichern": closeOverlays(); bibPdf(b.dataset.id,false); return;
   case "menu": openMenu(); return;
   case "cancel": closeOverlays(); locForm=null; teamForm=null; return;
-  case "nav": { const v=b.dataset.v, z=b.dataset.ziel; if(v!==nav.v) query=""; go(b.dataset.id?{v,id:b.dataset.id}:{v});
+  case "nav": { const v=b.dataset.v, z=b.dataset.ziel;
+    if(v===nav.v&&!b.dataset.id&&!z){ window.scrollTo({top:0,behavior:"smooth"}); try{ syncNow(); }catch(e){} return; }
+    if(v!==nav.v) query=""; go(b.dataset.id?{v,id:b.dataset.id}:{v});
     if(z) setTimeout(()=>{ const el=document.getElementById(z); if(el) el.scrollIntoView({block:"start",behavior:"smooth"}); },60); return; }
   case "railToggle": railOpen=!railOpen; $("#railBtn").innerHTML=icon(railOpen?"menuOpen":"menu"); try{ localStorage.setItem("evse_rail",railOpen?"1":"0"); }catch(e){} document.body.classList.toggle("rail-open",railOpen); render(); return;
   case "login": Auth.login(); return;
