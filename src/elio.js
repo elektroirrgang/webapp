@@ -29,6 +29,7 @@
   const PHOTO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.7"/><path d="M4 17l5-5 4 4 3-3 4 4"/></svg>';
   const PLUG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0zM12 16v5"/></svg>';
   const CHATI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8 8 0 0 1-11.5 7.2L4 20l1.3-5.5A8 8 0 1 1 21 11.5z"/></svg>';
+  const WAVE='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="10" width="2.2" height="4" rx="1.1"/><rect x="7.4" y="7" width="2.2" height="10" rx="1.1"/><rect x="11.9" y="4.5" width="2.2" height="15" rx="1.1"/><rect x="16.4" y="7" width="2.2" height="10" rx="1.1"/><rect x="20.8" y="10" width="2.2" height="4" rx="1.1"/></svg>';
   const esc0 = s => (typeof esc==="function"?esc(s):String(s==null?"":s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])));
 
   /* ---- Stil (einmalig) ---- */
@@ -48,9 +49,9 @@
     .elio-panel.auf{transform:translateY(0)}
     @media (min-width:1024px){ .elio-panel{left:auto;right:18px;bottom:18px;top:18px;width:440px;height:auto;border-radius:20px;transform:translateX(130%);overflow:hidden} .elio-panel.auf{transform:translateX(0)} }
     /* Kopf – schlicht */
-    .elio-kopf{position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:calc(9px + env(safe-area-inset-top,0px)) 8px 9px}
-    .elio-krecht{display:flex;align-items:center;gap:8px}
-    .elio-kopf .elio-kbtn{background:var(--surface,#fff);box-shadow:0 2px 7px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.04)}
+    .elio-kopf{position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 10px}
+    .elio-kopf .elio-kbtn{width:48px;height:48px;background:var(--surface,#fff);box-shadow:0 3px 11px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.05)}
+    .elio-kopf .elio-kbtn svg{width:25px;height:25px}
     .elio-kopf .elio-kbtn:active{background:var(--sc-low,#eef0f3)}
     .elio-kbtn{width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--on-surface,#1b1e24);cursor:pointer;display:flex;align-items:center;justify-content:center}
     .elio-kbtn:active{background:rgba(128,128,128,.14)}
@@ -328,11 +329,7 @@
     <section class="elio-panel" id="elio-panel" role="dialog" aria-label="${NAME}">
       <div class="elio-kopf">
         <button class="elio-kbtn" data-elio="draw" aria-label="Menü" title="Menü">${HAM}</button>
-        <div class="elio-ktt"><span class="elio-kf">${MARK}</span>${NAME}</div>
-        <div class="elio-krecht">
-          <button class="elio-kbtn" data-elio="neu" aria-label="Neuer Chat" title="Neuer Chat">${COMPOSE}</button>
-          <button class="elio-kbtn" data-elio="opt" aria-label="Optionen" title="Optionen">${DOTS}</button>
-        </div>
+        <button class="elio-kbtn" data-elio="mic" aria-label="Sprechen" title="Sprechen">${WAVE}</button>
       </div>
       <div class="elio-body" id="elio-body"></div>
       <div class="elio-fuss">
@@ -349,15 +346,13 @@
         <div class="elio-dtop"><button class="elio-di" data-elio="neu">${COMPOSE}<span class="elio-dt">Neuer Chat</span></button></div>
         <div class="elio-dsec">Zuletzt</div>
         <div class="elio-dlist" id="elio-dlist"></div>
-        <div class="elio-dfuss"><button class="elio-di" data-elio="zu">${XICON}<span class="elio-dt">Elio schließen</span></button></div>
+        <div class="elio-dfuss">
+          ${verbunden?"":`<button class="elio-di" data-elio="verbinden2">${PLUG}<span class="elio-dt">KI verbinden</span></button>`}
+          <button class="elio-di" data-elio="leeren">${TRASH}<span class="elio-dt">Verlauf löschen</span></button>
+          <button class="elio-di" data-elio="zu">${XICON}<span class="elio-dt">Elio schließen</span></button>
+        </div>
       </aside>
       <div class="elio-popback" id="elio-popback" data-elio="popzu"></div>
-      <div class="elio-pop elio-pop-opt" id="elio-opt" role="menu">
-        <button class="elio-pi" data-elio="neu">${COMPOSE}<span>Neuer Chat</span></button>
-        <button class="elio-pi" data-elio="leeren">${TRASH}<span>Verlauf löschen</span></button>
-        ${verbunden?"":`<button class="elio-pi rot" data-elio="verbinden2">${PLUG}<span>KI verbinden</span></button>`}
-        <button class="elio-pi" data-elio="zu">${XICON}<span>Elio schließen</span></button>
-      </div>
       <div class="elio-pop elio-pop-plus" id="elio-plus" role="menu">
         <button class="elio-pi" data-elio="foto" data-cap="1">${CAM}<span>Kamera</span></button>
         <button class="elio-pi" data-elio="foto">${PHOTO}<span>Fotos</span></button>
@@ -391,7 +386,6 @@
     if(a==="neu"){ elioNeu(); return; }
     if(a==="draw"){ elioDraw(true); return; }
     if(a==="drawzu"){ elioDraw(false); return; }
-    if(a==="opt"){ elioPop(ELIO.menu==="opt"?null:"opt"); return; }
     if(a==="plus"){ elioPop(ELIO.menu==="plus"?null:"plus"); return; }
     if(a==="popzu"){ elioPop(null); return; }
     if(a==="leeren"){ elioLeeren(); return; }
