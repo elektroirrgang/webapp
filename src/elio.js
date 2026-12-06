@@ -10,10 +10,12 @@
   const NAME="Elio";
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   const ELIO={offen:false,denkt:false,streamt:false,verlauf:[],leser:null,_rec:null};
-  const MARK='<svg class="elio-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
-    +'<circle class="elio-halo" cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0"/>'
-    +'<g class="elio-rays"><path d="M12 1.8v2.2M12 20v2.2M4.4 4.4l1.6 1.6M18 18l1.6 1.6M1.8 12h2.2M20 12h2.2M4.4 19.6 6 18M18 6l1.6-1.6"/></g>'
-    +'<circle class="elio-core" cx="12" cy="12" r="4" fill="currentColor" stroke="none"/></svg>';
+  /* Sonne mit unterschiedlich langen Zacken – jede Zacke pulsiert in der Länge, versetzt rundherum (kein Drehen) */
+  function elioSonne(){ var n=16,r1=13,lang=22,kurz=18,g="";
+    for(var i=0;i<n;i++){ var r2=(i%2===0)?lang:kurz, len=r2-r1, d=(i/n*1.4).toFixed(2);
+      g+='<g transform="rotate('+(i*360/n)+' 24 24)"><line class="ray" x1="24" y1="'+(24-r2)+'" x2="24" y2="'+(24-r1)+'" style="--len:'+len+';--d:'+d+'s;stroke-dasharray:'+len+'"/></g>'; }
+    return '<svg class="elio-sun" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">'+g+'<circle class="elio-core" cx="24" cy="24" r="6" fill="currentColor" stroke="none"/></svg>'; }
+  const MARK=elioSonne();
   const esc0 = s => (typeof esc==="function"?esc(s):String(s==null?"":s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])));
 
   /* ---- Stil (einmalig) ---- */
@@ -93,18 +95,15 @@
     .elio-note{font-size:11.5px;color:var(--on-sv,#60656e);text-align:center;padding:0 12px 8px}
     .elio-verb{margin-left:6px;color:var(--primary,#e2001a);font-weight:700;cursor:pointer;text-decoration:underline}
     /* Animiertes Sonnen-Logo: Strahlen drehen langsam, Kern atmet */
-    .elio-sun .elio-rays,.elio-sun .elio-core,.elio-sun .elio-halo{transform-box:fill-box;transform-origin:center}
-    .elio-sun .elio-rays{animation:elioSpin 20s linear infinite}
-    .elio-sun .elio-core{animation:elioBreath 3.4s ease-in-out infinite}
-    @keyframes elioSpin{to{transform:rotate(360deg)}}
-    @keyframes elioBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
-    /* Nachdenken: schneller drehen, Kern pulsiert, Halo-Welle */
-    .elio-av.denkt .elio-sun .elio-rays{animation-duration:3.2s}
+    .elio-sun .elio-core{transform-box:fill-box;transform-origin:center;animation:elioBreath 3.6s ease-in-out infinite}
+    .elio-sun .ray{animation:elioStrahl 2.8s ease-in-out infinite;animation-delay:var(--d)}
+    @keyframes elioBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+    @keyframes elioStrahl{0%,100%{stroke-dashoffset:calc(var(--len) * .45)}50%{stroke-dashoffset:0}}
+    /* Nachdenken: Zacken schneller/kräftiger, Kern pulsiert */
+    .elio-av.denkt .elio-sun .ray{animation-duration:.95s}
     .elio-av.denkt .elio-sun .elio-core{animation:elioPulse 1s ease-in-out infinite}
-    .elio-av.denkt .elio-sun .elio-halo{animation:elioWelle 1.4s ease-out infinite}
-    @keyframes elioPulse{0%,100%{transform:scale(.9)}50%{transform:scale(1.16)}}
-    @keyframes elioWelle{0%{transform:scale(.6);opacity:.55}100%{transform:scale(2);opacity:0}}
-    @media (prefers-reduced-motion:reduce){.elio-sun .elio-rays,.elio-sun .elio-core,.elio-sun .elio-halo{animation:none!important}}`;
+    @keyframes elioPulse{0%,100%{transform:scale(.86)}50%{transform:scale(1.2)}}
+    @media (prefers-reduced-motion:reduce){.elio-sun .ray,.elio-sun .elio-core{animation:none!important;stroke-dashoffset:0}}`;
     document.head.appendChild(s); }
 
   /* ---- Betriebshandbuch als Wissen (gestuft, je nach App) ---- */
