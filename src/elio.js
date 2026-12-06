@@ -8,7 +8,7 @@
   if(window.__elioInit) return; window.__elioInit=true;
   const NAME="Elio";
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  const ELIO={offen:false,denkt:false,streamt:false,verlauf:[],leser:null,_rec:null,draw:false,menu:null,bilder:[],chatId:null,chats:[]};
+  const ELIO={offen:false,denkt:false,streamt:false,verlauf:[],leser:null,_rec:null,hoert:false,draw:false,menu:null,bilder:[],chatId:null,chats:[]};
   try{ ELIO.chats=JSON.parse(localStorage.getItem("elio_chats")||"[]")||[]; }catch(e){ ELIO.chats=[]; }
   /* Klassischer AI-Funke (4-Zacken-Stern) */
   const MARK='<svg class="elio-spark" viewBox="0 0 48 48" fill="currentColor"><path class="sp" d="M24 2.5C25.2 16 32 22.8 45.5 24 32 25.2 25.2 32 24 45.5 22.8 32 16 25.2 2.5 24 16 22.8 22.8 16 24 2.5Z"/></svg>';
@@ -30,6 +30,7 @@
   const PLUG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0zM12 16v5"/></svg>';
   const CHATI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8 8 0 0 1-11.5 7.2L4 20l1.3-5.5A8 8 0 1 1 21 11.5z"/></svg>';
   const WAVE='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="10" width="2.2" height="4" rx="1.1"/><rect x="7.4" y="7" width="2.2" height="10" rx="1.1"/><rect x="11.9" y="4.5" width="2.2" height="15" rx="1.1"/><rect x="16.4" y="7" width="2.2" height="10" rx="1.1"/><rect x="20.8" y="10" width="2.2" height="4" rx="1.1"/></svg>';
+  const WELLE='<div class="elio-wave">'+Array.from({length:20},(_,i)=>`<i style="animation-delay:${((i%10)*0.08).toFixed(2)}s"></i>`).join("")+'</div>';
   const esc0 = s => (typeof esc==="function"?esc(s):String(s==null?"":s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])));
 
   /* ---- Stil (einmalig) ---- */
@@ -50,9 +51,9 @@
     @media (min-width:1024px){ .elio-panel{left:auto;right:18px;bottom:18px;top:18px;width:440px;height:auto;border-radius:20px;transform:translateX(130%);overflow:hidden} .elio-panel.auf{transform:translateX(0)} }
     /* Kopf – schlicht */
     .elio-kopf{position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 10px}
-    .elio-kopf .elio-kbtn{width:48px;height:48px;background:var(--surface,#fff);box-shadow:0 3px 11px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.05)}
+    .elio-kopf .elio-kbtn{width:48px;height:48px;background:rgba(127,127,127,.16);box-shadow:0 2px 9px rgba(0,0,0,.14);border:.5px solid rgba(127,127,127,.14)}
     .elio-kopf .elio-kbtn svg{width:25px;height:25px}
-    .elio-kopf .elio-kbtn:active{background:var(--sc-low,#eef0f3)}
+    .elio-kopf .elio-kbtn:active{background:rgba(127,127,127,.3)}
     .elio-kbtn{width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--on-surface,#1b1e24);cursor:pointer;display:flex;align-items:center;justify-content:center}
     .elio-kbtn:active{background:rgba(128,128,128,.14)}
     .elio-kbtn svg{width:23px;height:23px}
@@ -98,15 +99,25 @@
     .elio-pill{display:flex;align-items:flex-end;gap:2px;background:var(--sc-low,#f3f4f6);border:1px solid var(--outline-variant,rgba(0,0,0,.08));border-radius:24px;padding:5px 6px}
     .elio-ein{flex:1;border:0;background:transparent;color:var(--on-surface,#1b1e24);padding:9px 0;font:400 15px var(--font);resize:none;max-height:120px;line-height:1.4;box-sizing:border-box}
     .elio-ein:focus{outline:none}
-    .elio-micbtn{width:40px;height:40px;flex:0 0 auto;border:0;border-radius:50%;background:transparent;color:var(--on-sv,#6a6f78);cursor:pointer;display:flex;align-items:center;justify-content:center}
-    .elio-micbtn svg{width:22px;height:22px}
-    .elio-micbtn.hoert{background:var(--erot);color:#fff;animation:elioMicP 1.1s ease-in-out infinite}
-    @keyframes elioMicP{0%,100%{box-shadow:0 0 0 0 rgba(200,16,46,.45)}50%{box-shadow:0 0 0 9px rgba(200,16,46,0)}}
+    .elio-micbtn{width:40px;height:40px;flex:0 0 auto;border:0;border-radius:50%;background:var(--on-surface,#1b1e24);color:var(--surface,#fff);cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .elio-micbtn svg{width:20px;height:20px}
     .elio-send{width:40px;height:40px;flex:0 0 auto;border:0;border-radius:50%;background:var(--erot);color:#fff;cursor:pointer;display:none;align-items:center;justify-content:center}
     .elio-send svg{width:21px;height:21px}
     .elio-pill.hat .elio-micbtn{display:none}
     .elio-pill.hat .elio-send{display:flex}
-    .elio-note{font-size:11px;color:var(--on-sv,#9aa0a8);text-align:center;padding:7px 12px 2px}
+    /* Sprachaufnahme im Eingabefeld */
+    .elio-rec{display:none;flex:1;align-items:center;gap:8px;min-height:40px;padding:0 2px}
+    .elio-pill.rec{align-items:center}
+    .elio-pill.rec>.elio-plusbtn,.elio-pill.rec>.elio-ein,.elio-pill.rec>.elio-micbtn,.elio-pill.rec>.elio-send{display:none}
+    .elio-pill.rec .elio-rec{display:flex}
+    .elio-rx{width:40px;height:40px;flex:0 0 auto;border:0;border-radius:50%;background:transparent;color:var(--on-sv,#6a6f78);cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .elio-rx svg{width:20px;height:20px}
+    .elio-rok{width:40px;height:40px;flex:0 0 auto;border:0;border-radius:50%;background:var(--erot);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .elio-rok svg{width:21px;height:21px}
+    .elio-wave{flex:1;display:flex;align-items:center;justify-content:center;gap:3px;height:36px;overflow:hidden}
+    .elio-wave i{width:3px;height:7px;border-radius:3px;background:var(--erot);opacity:.85;animation:elioWav 1s ease-in-out infinite}
+    @keyframes elioWav{0%,100%{height:6px;opacity:.5}50%{height:26px;opacity:1}}
+    @media (prefers-reduced-motion:reduce){.elio-wave i{animation:none;height:14px}}
     /* Betriebshandbuch-Leser (Vollbild in Elio) */
     .elio-leser{position:absolute;inset:0;z-index:5;background:var(--surface,#fff);display:flex;flex-direction:column}
     .elio-lkopf{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 10px}
@@ -270,15 +281,21 @@
     const pb=document.getElementById("elio-popback"),o=document.getElementById("elio-opt"),p=document.getElementById("elio-plus");
     if(o)o.classList.toggle("auf",which==="opt"); if(p)p.classList.toggle("auf",which==="plus"); if(pb)pb.classList.toggle("auf",!!which); }
   /* Spracheingabe */
-  function elioMic(){ if(!SR) return; const btn=document.querySelector("#elio-root .elio-micbtn");
-    if(ELIO._rec){ try{ELIO._rec.stop();}catch(e){} return; }
-    const rec=new SR(); ELIO._rec=rec; rec.lang="de-DE"; rec.interimResults=true; rec.continuous=false;
-    const ein=document.getElementById("elio-ein"), basis=ein?ein.value.trim():"";
-    if(btn)btn.classList.add("hoert");
-    rec.onresult=e=>{ let t=""; for(let i=0;i<e.results.length;i++) t+=e.results[i][0].transcript; if(ein){ ein.value=(basis?basis+" ":"")+t; ein.style.height="auto"; ein.style.height=Math.min(120,ein.scrollHeight)+"px"; const p=document.getElementById("elio-pill"); if(p)p.classList.toggle("hat",!!ein.value.trim()); } };
+  function elioMic(){ if(!SR||ELIO._rec) return;
+    const rec=new SR(); ELIO._rec=rec; ELIO._ab=false; ELIO._send=false; rec.lang="de-DE"; rec.interimResults=true; rec.continuous=false;
+    const ein=document.getElementById("elio-ein"); const basis=ein?ein.value.trim():""; ELIO._basis=basis;
+    const pill=document.getElementById("elio-pill"); if(pill)pill.classList.add("rec"); ELIO.hoert=true;
+    rec.onresult=e=>{ let t=""; for(let i=0;i<e.results.length;i++) t+=e.results[i][0].transcript; if(ein) ein.value=(basis?basis+" ":"")+t; };
     rec.onerror=()=>{};
-    rec.onend=()=>{ ELIO._rec=null; const b=document.querySelector("#elio-root .elio-micbtn"); if(b)b.classList.remove("hoert"); if(ein)ein.focus(); };
-    try{ rec.start(); }catch(e){ ELIO._rec=null; if(btn)btn.classList.remove("hoert"); } }
+    rec.onend=()=>{ ELIO._rec=null; ELIO.hoert=false; const p=document.getElementById("elio-pill"); if(p)p.classList.remove("rec");
+      const el=document.getElementById("elio-ein");
+      if(ELIO._ab&&el) el.value=ELIO._basis||"";
+      if(el){ el.style.height="auto"; el.style.height=Math.min(120,el.scrollHeight)+"px"; const pp=document.getElementById("elio-pill"); if(pp&&SR)pp.classList.toggle("hat",!!el.value.trim()); }
+      if(!ELIO._ab&&ELIO._send&&el&&el.value.trim()){ const v=el.value; el.value=""; el.style.height="auto"; elioSenden(v); }
+      else if(el) el.focus();
+      ELIO._ab=false; ELIO._send=false; };
+    try{ rec.start(); }catch(e){ ELIO._rec=null; ELIO.hoert=false; if(pill)pill.classList.remove("rec"); } }
+  function elioMicStop(ab,send){ ELIO._ab=!!ab; ELIO._send=!!send; if(ELIO._rec){ try{ ab?ELIO._rec.abort():ELIO._rec.stop(); }catch(e){} } }
   /* Betriebshandbuch-Leser */
   function elioMd(t){ const Z=String(t||"").replace(/\r/g,"").split("\n"); let h="",liste=false;
     const inl=x=>esc0(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
@@ -337,9 +354,10 @@
         <div class="elio-pill${SR?"":" hat"}" id="elio-pill">
         <button class="elio-plusbtn" data-elio="plus" aria-label="Anhängen" title="Foto anhängen">${PLUS}</button>
         <textarea class="elio-ein" id="elio-ein" rows="1" placeholder="Frag ${NAME} …" enterkeyhint="send"></textarea>
-        ${SR?`<button class="elio-micbtn" data-elio="mic" aria-label="Sprechen" title="Sprechen">${MIC}</button>`:""}
+        ${SR?`<button class="elio-micbtn" data-elio="mic" aria-label="Sprechen" title="Sprechen">${WAVE}</button>`:""}
         <button class="elio-send" data-elio="senden" aria-label="Senden">${UP}</button>
-      </div><div class="elio-note">Elio kann sich irren – bei Sicherheit und Normen im Zweifel den Meister fragen.</div></div>
+        ${SR?`<div class="elio-rec"><button class="elio-rx" data-elio="micab" aria-label="Abbrechen">${XMINI}</button>${WELLE}<button class="elio-rok" data-elio="micok" aria-label="Fertig">${UP}</button></div>`:""}
+      </div></div>
       <div class="elio-drawback" id="elio-drawback" data-elio="drawzu"></div>
       <aside class="elio-draw" id="elio-draw" aria-label="Menü">
         <div class="elio-dk"><div class="elio-such">${SEARCH}<span>Suchen</span></div><button class="elio-kbtn" data-elio="drawzu" aria-label="Menü schließen">${XICON}</button></div>
@@ -395,11 +413,13 @@
     if(a==="vor"){ elioSenden(t.dataset.t); return; }
     if(a==="senden"){ const ein=document.getElementById("elio-ein"); if(ein){ const v=ein.value; ein.value=""; ein.style.height="auto"; elioSenden(v); } return; }
     if(a==="mic"){ elioMic(); return; }
+    if(a==="micab"){ elioMicStop(true,false); return; }
+    if(a==="micok"){ elioMicStop(false,true); return; }
     if(a==="quelle"){ elioLeser(t.dataset.id); return; }
     if(a==="leserzu"){ elioLeserZu(); return; }
     if(a==="verbinden"||a==="verbinden2"){ elioPop(null); if(typeof kiVerbinden==="function") kiVerbinden(); return; }
   });
-  document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if(ELIO.menu){ elioPop(null); } else if(ELIO.draw){ elioDraw(false); } else if(ELIO.leser){ elioLeserZu(); } else if(ELIO.offen){ elioZu(); } } });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if(ELIO._rec){ elioMicStop(true,false); } else if(ELIO.menu){ elioPop(null); } else if(ELIO.draw){ elioDraw(false); } else if(ELIO.leser){ elioLeserZu(); } else if(ELIO.offen){ elioZu(); } } });
   document.addEventListener("click",e=>{ if(ELIO.offen&&e.target&&e.target.id==="elio-back") elioZu(); });
 
   /* ---- Nur anzeigen, wenn in der App angemeldet (nicht auf der Login-Seite) ---- */
