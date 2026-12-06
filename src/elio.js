@@ -384,7 +384,7 @@
     <section class="elio-panel" id="elio-panel" role="dialog" aria-label="${NAME}">
       <div class="elio-kopf">
         <button class="elio-kbtn" data-elio="draw" aria-label="Menü" title="Menü">${HAM}</button>
-        <button class="elio-kbtn" data-elio="mic" aria-label="Sprechen" title="Sprechen">${WAVE}</button>
+        <button class="elio-kbtn" data-elio="zu" aria-label="Elio schließen" title="Schließen">${XICON}</button>
       </div>
       <div class="elio-body" id="elio-body"></div>
       <div class="elio-fuss">
