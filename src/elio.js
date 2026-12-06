@@ -119,9 +119,11 @@
     .elio-rok{width:40px;height:40px;flex:0 0 auto;border:0;border-radius:50%;background:var(--erot);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
     .elio-rok svg{width:21px;height:21px}
     .elio-wave{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;height:34px;overflow:hidden;padding:0 4px}
-    .elio-wave i{width:3px;flex:0 0 auto;height:6px;border-radius:3px;background:var(--erot);opacity:.9;animation:elioWav 1.1s ease-in-out infinite}
-    @keyframes elioWav{0%,100%{height:6px;opacity:.55}50%{height:26px;opacity:1}}
-    @media (prefers-reduced-motion:reduce){.elio-wave i{animation:none;height:14px}}
+    .elio-wave i{width:3px;flex:0 0 auto;height:5px;border-radius:3px;background:var(--on-surface,#fff);opacity:.5;animation:elioWav 1.5s ease-in-out infinite}
+    @keyframes elioWav{0%,100%{height:5px;opacity:.4}50%{height:13px;opacity:.75}}
+    .elio-wave.laut i{opacity:1;animation:elioWavL .5s ease-in-out infinite}
+    @keyframes elioWavL{0%,100%{height:5px}50%{height:28px}}
+    @media (prefers-reduced-motion:reduce){.elio-wave i,.elio-wave.laut i{animation:none;height:14px}}
     /* Betriebshandbuch-Leser (Vollbild in Elio) */
     .elio-leser{position:absolute;inset:0;z-index:5;background:var(--surface,#fff);display:flex;flex-direction:column}
     .elio-lkopf{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 10px}
@@ -294,10 +296,12 @@
     let rec; try{ rec=new SR(); }catch(e){ ELIO._listening=false; return; } ELIO._rec=rec;
     rec.lang="de-DE"; rec.interimResults=true; try{ rec.continuous=false; }catch(e){}
     const ein=document.getElementById("elio-ein");
-    rec.onresult=e=>{ let t=""; for(let i=0;i<e.results.length;i++) t+=e.results[i][0].transcript; ELIO._laufend=t;
+    rec.onresult=e=>{ let t=""; for(let i=0;i<e.results.length;i++) t+=e.results[i][0].transcript; ELIO._laufend=t; elioLaut(true);
       if(ein) ein.value=(ELIO._basis?ELIO._basis+" ":"")+t; };
+    rec.onspeechstart=()=>elioLaut(true); rec.onsoundstart=()=>elioLaut(true);
+    rec.onspeechend=()=>elioLaut(false); rec.onsoundend=()=>elioLaut(false); rec.onaudioend=()=>elioLaut(false);
     rec.onerror=ev=>{ const er=ev&&ev.error; if(er==="not-allowed"||er==="service-not-allowed"||er==="audio-capture"){ ELIO._listening=false; } };
-    rec.onend=()=>{ ELIO._rec=null;
+    rec.onend=()=>{ ELIO._rec=null; elioLaut(false);
       if(ELIO._laufend){ ELIO._basis=((ELIO._basis?ELIO._basis+" ":"")+ELIO._laufend).trim(); ELIO._laufend=""; }
       if(ELIO._listening && (Date.now()-ELIO._recT0)<120000){ setTimeout(elioRecGo,250); return; }
       elioRecEnde(); };
@@ -311,6 +315,7 @@
     if(!ELIO._ab&&ELIO._send&&el&&el.value.trim()){ const v=el.value; el.value=""; el.style.height="auto"; elioSenden(v); }
     else if(el) el.focus();
     ELIO._ab=false; ELIO._send=false; }
+  function elioLaut(on){ const w=document.querySelector("#elio-root .elio-wave"); if(w)w.classList.toggle("laut",!!on); }
   function elioMicStop(ab,send){ ELIO._ab=!!ab; ELIO._send=!!send; ELIO._listening=false;
     if(ELIO._rec){ try{ ab?ELIO._rec.abort():ELIO._rec.stop(); }catch(e){ elioRecEnde(); } }
     else { elioRecEnde(); } }
