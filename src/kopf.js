@@ -172,8 +172,14 @@ function updSicher(){
 function updVersuch(){ if(!updWartet) return; if(!updSicher()){ setTimeout(updVersuch,4000); return; }
   try{ if(typeof saveNow==="function") saveNow(); }catch(e){}
   try{ sessionStorage.setItem("irrgang_upd","1"); }catch(e){} location.reload(); }
-function updNeu(){ if(updWartet) return; updWartet=true; updVersuch(); }
-document.addEventListener("visibilitychange",()=>{ if(updWartet) updVersuch(); });
+/* Update-Verhalten (Max 06.12.2026): nicht mehr automatisch neu laden, sondern "Update verfügbar" anbieten.
+   Geladen wird erst, wenn der Nutzer auf "Aktualisieren" tippt (oder die App sowieso neu startet). */
+function updAnbieten(){ const el=document.getElementById("toast"); if(!el) return;
+  el.classList.add("snack-upd"); el.innerHTML='<span>Update verfügbar</span><button type="button">Aktualisieren</button>'; el.hidden=false;
+  try{ clearTimeout(toast._t); }catch(e){}
+  const b=el.querySelector("button"); if(b) b.onclick=()=>{ try{ if(typeof saveNow==="function") saveNow(); }catch(e){} try{ sessionStorage.setItem("irrgang_upd","1"); }catch(e){} location.reload(); }; }
+function updNeu(){ if(updWartet) return; updWartet=true; updAnbieten(); }
+document.addEventListener("visibilitychange",()=>{ if(updWartet&&document.visibilityState==="visible") updAnbieten(); });
 addEventListener("load",()=>{ try{ if(sessionStorage.getItem("irrgang_upd")){ sessionStorage.removeItem("irrgang_upd"); const v=typeof APP_VERSION!=="undefined"?String(APP_VERSION).split(" ")[0]:""; setTimeout(()=>toast(`Auf Version ${v} aktualisiert`),900); } }catch(e){} });
 window.__updTest=updNeu; /* nur für automatische Tests */
 
