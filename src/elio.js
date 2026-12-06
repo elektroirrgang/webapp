@@ -9,7 +9,10 @@
   if(window.__elioInit) return; window.__elioInit=true;
   const NAME="Elio";
   const ELIO={offen:false,denkt:false,verlauf:[]};
-  const MARK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2.4v2.1M12 19.5v2.1M4.5 4.5l1.5 1.5M18 18l1.5 1.5M2.4 12h2.1M19.5 12h2.1M4.5 19.5 6 18M18 6l1.5-1.5"/></svg>';
+  const MARK='<svg class="elio-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+    +'<circle class="elio-halo" cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0"/>'
+    +'<g class="elio-rays"><path d="M12 1.8v2.2M12 20v2.2M4.4 4.4l1.6 1.6M18 18l1.6 1.6M1.8 12h2.2M20 12h2.2M4.4 19.6 6 18M18 6l1.6-1.6"/></g>'
+    +'<circle class="elio-core" cx="12" cy="12" r="4" fill="currentColor" stroke="none"/></svg>';
   const esc0 = s => (typeof esc==="function"?esc(s):String(s==null?"":s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])));
 
   /* ---- Stil (einmalig) ---- */
@@ -66,7 +69,20 @@
     .elio-send:disabled{opacity:.4;cursor:default}
     .elio-send svg{width:22px;height:22px}
     .elio-note{font-size:11.5px;color:var(--on-sv,#60656e);text-align:center;padding:0 12px 8px}
-    .elio-verb{margin-left:6px;color:var(--primary,#e2001a);font-weight:700;cursor:pointer;text-decoration:underline}`;
+    .elio-verb{margin-left:6px;color:var(--primary,#e2001a);font-weight:700;cursor:pointer;text-decoration:underline}
+    /* Animiertes Sonnen-Logo: Strahlen drehen langsam, Kern atmet */
+    .elio-sun .elio-rays,.elio-sun .elio-core,.elio-sun .elio-halo{transform-box:fill-box;transform-origin:center}
+    .elio-sun .elio-rays{animation:elioSpin 20s linear infinite}
+    .elio-sun .elio-core{animation:elioBreath 3.4s ease-in-out infinite}
+    @keyframes elioSpin{to{transform:rotate(360deg)}}
+    @keyframes elioBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+    /* Nachdenken: schneller drehen, Kern pulsiert, Halo-Welle */
+    .elio-av.denkt .elio-sun .elio-rays{animation-duration:3.2s}
+    .elio-av.denkt .elio-sun .elio-core{animation:elioPulse 1s ease-in-out infinite}
+    .elio-av.denkt .elio-sun .elio-halo{animation:elioWelle 1.4s ease-out infinite}
+    @keyframes elioPulse{0%,100%{transform:scale(.9)}50%{transform:scale(1.16)}}
+    @keyframes elioWelle{0%{transform:scale(.6);opacity:.55}100%{transform:scale(2);opacity:0}}
+    @media (prefers-reduced-motion:reduce){.elio-sun .elio-rays,.elio-sun .elio-core,.elio-sun .elio-halo{animation:none!important}}`;
     document.head.appendChild(s); }
 
   /* ---- Betriebshandbuch als Wissen (gestuft, je nach App) ---- */
@@ -95,9 +111,10 @@
     return "Das hat gerade nicht geklappt: "+m; }
 
   /* ---- Nachricht senden ---- */
+  function elioDenk(an){ document.querySelectorAll("#elio-root .elio-av").forEach(e=>e.classList.toggle("denkt",an)); }
   function elioSenden(txt){ txt=String(txt||"").trim(); if(!txt||ELIO.denkt) return;
-    ELIO.verlauf.push({von:"ich",text:txt}); ELIO.denkt=true; elioBody(); elioRunter();
-    const fertig=m=>{ ELIO.denkt=false; ELIO.verlauf.push(m); elioBody(); elioRunter(); };
+    ELIO.verlauf.push({von:"ich",text:txt}); ELIO.denkt=true; elioBody(); elioRunter(); elioDenk(true);
+    const fertig=m=>{ ELIO.denkt=false; ELIO.verlauf.push(m); elioBody(); elioRunter(); elioDenk(false); };
     if(typeof kiAn==="function"&&kiAn()){
       elioAntwort(txt).then(r=>fertig({von:"elio",text:r.text,quellen:r.quellen}))
         .catch(e=>fertig({von:"elio",fehler:true,text:elioFehler(e),zustimmung:!!(e&&e.zustimmung)}));
