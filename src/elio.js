@@ -3,20 +3,29 @@
    übersteht also jeden App-Redraw. Nutzt die vorhandene KI-Anbindung (kiFrage aus ki.js, Login über das
    Firmen-Microsoft-Konto, kein Schlüssel im Code) und das Betriebshandbuch als Wissen.
    Oberfläche im ChatGPT-Stil (Antwort = Fließtext ohne Blase, eigene Frage als Pill), in Irrgang-Rot.
+   Telefonmodus ist vorerst eine Vorschau/Simulation (noch keine echte Sprachverbindung).
    Name „Elio“: EL(ektro) I(rrgang) + griech. Helios = Sonne/Licht. */
 (function(){
   if(window.__elioInit) return; window.__elioInit=true;
   const NAME="Elio";
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  const ELIO={offen:false,denkt:false,streamt:false,verlauf:[],leser:null,_rec:null,_listening:false,hoert:false,draw:false,menu:null,bilder:[],chatId:null,chats:[]};
+  const ELIO={offen:false,denkt:false,streamt:false,verlauf:[],leser:null,_rec:null,_listening:false,hoert:false,draw:false,menu:null,bilder:[],dateien:[],chatId:null,chats:[],call:null,modell:"nexilo"};
   try{ ELIO.chats=JSON.parse(localStorage.getItem("elio_chats")||"[]")||[]; }catch(e){ ELIO.chats=[]; }
+  try{ const mm=localStorage.getItem("elio_modell"); if(mm) ELIO.modell=mm; }catch(e){}
   /* Klassischer AI-Funke (4-Zacken-Stern) */
   const MARK='<svg class="elio-spark" viewBox="0 0 48 48" fill="currentColor"><path class="sp" d="M24 2.5C25.2 16 32 22.8 45.5 24 32 25.2 25.2 32 24 45.5 22.8 32 16 25.2 2.5 24 16 22.8 22.8 16 24 2.5Z"/></svg>';
   const ASK='<svg viewBox="0 0 48 48" fill="currentColor"><path d="M24 7C25 16 31 22 40 23 31 24 25 30 24 39 23 30 17 24 8 23 17 22 23 16 24 7Z"/></svg>';
   const CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>';
+  const CHEVDN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
   const COMPOSE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>';
   const UP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
   const MIC='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2z"/></svg>';
+  const MICOFF='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2z"/><path d="M3.5 3.5l17 17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>';
+  const SPK='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.6a4 4 0 0 1 0 6.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18.6 6a7 7 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  const PHONE='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.4 0 .8-.3 1l-2.2 2.2z"/></svg>';
+  const ENDC='<svg viewBox="0 0 24 24" fill="currentColor"><g transform="rotate(135 12 12)"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.4 0 .8-.3 1l-2.2 2.2z"/></g></svg>';
+  const MINI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+  const FILE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M14 2.5H7A1.5 1.5 0 0 0 5.5 4v16A1.5 1.5 0 0 0 7 21.5h10a1.5 1.5 0 0 0 1.5-1.5V7L14 2.5z"/><path d="M14 2.5V7h4.5"/></svg>';
   const BOOK=typeof icon==="function"?icon("book"):'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h12a1 1 0 0 1 1 1v17a1 1 0 0 1-1.45.9L13 18.6l-4.55 2.3A1 1 0 0 1 7 20V4H6a1 1 0 0 1 0-2z"/></svg>';
   const XICON=typeof icon==="function"?icon("close"):'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   const XMINI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -29,10 +38,17 @@
   const PHOTO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.7"/><path d="M4 17l5-5 4 4 3-3 4 4"/></svg>';
   const PLUG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0zM12 16v5"/></svg>';
   const CHATI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8 8 0 0 1-11.5 7.2L4 20l1.3-5.5A8 8 0 1 1 21 11.5z"/></svg>';
-  const WAVE='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="10" width="2.2" height="4" rx="1.1"/><rect x="7.4" y="7" width="2.2" height="10" rx="1.1"/><rect x="11.9" y="4.5" width="2.2" height="15" rx="1.1"/><rect x="16.4" y="7" width="2.2" height="10" rx="1.1"/><rect x="20.8" y="10" width="2.2" height="4" rx="1.1"/></svg>';
   const WELLE='<div class="elio-wave">'+Array.from({length:40},(_,i)=>`<i style="animation-delay:${(-(i*0.05)).toFixed(2)}s"></i>`).join("")+'</div>';
   const STOP='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2.6"/></svg>';
   const esc0 = s => (typeof esc==="function"?esc(s):String(s==null?"":s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])));
+
+  /* Auswählbare KI-Modelle (Anzeige – greift erst mit der nexilo-Anbindung) */
+  const MODELLE=[
+    {id:"nexilo",name:"nexilo AI",sub:"Standard · Deutschland"},
+    {id:"curve", name:"Curve",   sub:"schnell & sparsam"},
+    {id:"bold",  name:"Bold",    sub:"für kniffligere Fragen"}
+  ];
+  function elioModell(){ return MODELLE.find(m=>m.id===ELIO.modell)||MODELLE[0]; }
 
   /* ---- Stil (einmalig) ---- */
   function elioStil(){ if(document.getElementById("elio-style")) return; const s=document.createElement("style"); s.id="elio-style";
@@ -50,41 +66,44 @@
     .elio-panel{left:0;right:0;top:0;bottom:auto;height:100dvh;border-radius:0;transform:translateY(100%)}
     .elio-panel.auf{transform:translateY(0)}
     @media (min-width:1024px){ .elio-panel{left:auto;right:18px;bottom:18px;top:18px;width:440px;height:auto;border-radius:20px;transform:translateX(130%);overflow:hidden} .elio-panel.auf{transform:translateX(0)} }
-    /* Kopf – schlicht */
-    .elio-kopf{position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 10px}
-    .elio-kopf .elio-kbtn{width:48px;height:48px;background:rgba(127,127,127,.16);box-shadow:0 2px 9px rgba(0,0,0,.14);border:.5px solid rgba(127,127,127,.14)}
-    .elio-kopf .elio-kbtn svg{width:25px;height:25px}
-    .elio-kopf .elio-kbtn:active{background:rgba(127,127,127,.3)}
+    /* Kopf – schlicht: Menü links, Anrufen + Schließen rechts */
+    .elio-kopf{position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 8px}
+    .elio-kright{display:flex;align-items:center;gap:2px}
     .elio-kbtn{width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--on-surface,#1b1e24);cursor:pointer;display:flex;align-items:center;justify-content:center}
     .elio-kbtn:active{background:rgba(128,128,128,.14)}
     .elio-kbtn svg{width:23px;height:23px}
-    .elio-ktt{position:absolute;left:0;right:0;justify-content:center;pointer-events:none;white-space:nowrap;display:flex;align-items:center;gap:7px;font-size:17px;font-weight:700}
-    .elio-ktt .elio-kf{width:19px;height:19px;color:var(--erot);display:flex}
-    .elio-ktt .elio-off{font-size:11px;font-weight:600;color:var(--on-sv,#9aa0a8);margin-left:1px}
+    /* Kopf-Knoepfe unterlegt (wie zuvor); Icons neutral (on-surface), nicht rot */
+    .elio-kopf .elio-kbtn{width:48px;height:48px;background:rgba(127,127,127,.16);box-shadow:0 2px 9px rgba(0,0,0,.14);border:.5px solid rgba(127,127,127,.14)}
+    .elio-kopf .elio-kbtn svg{width:25px;height:25px}
+    .elio-kopf .elio-kbtn:active{background:rgba(127,127,127,.3)}
+    .elio-kopf .elio-kbtn[hidden]{display:none}
+    .elio-panel.callon .elio-kopf{display:none}   /* im Anruf uebernimmt die Pille die Kopfleiste */
     /* Körper */
     .elio-body{flex:1;overflow:auto;overscroll-behavior:contain;padding:6px 16px 14px;display:flex;flex-direction:column;gap:2px}
     .elio-body.leer{padding-bottom:18px}
     .elio-body.leer .elio-hallo{margin-top:auto;margin-bottom:auto}
     .elio-hallo{text-align:center;color:var(--on-sv,#6a6f78);padding:10px 8px}
-    .elio-hallo .elio-gross{width:48px;height:48px;color:var(--erot);display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px}
-    .elio-hallo .elio-gross svg{width:48px;height:48px}
-    .elio-hallo b{display:block;font-size:22px;color:var(--on-surface,#1b1e24);font-weight:700;letter-spacing:-.01em}
-    .elio-hallo p{font-size:14px;margin:9px auto 0;line-height:1.5;max-width:300px}
-    .elio-vor{display:flex;flex-direction:column;gap:9px;margin:24px auto 0;max-width:360px;text-align:left}
-    .elio-chip{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;border:1px solid var(--outline-variant,rgba(0,0,0,.09));background:transparent;color:var(--on-surface,#1b1e24);border-radius:15px;padding:13px 15px;font:600 14px var(--font);cursor:pointer;text-align:left}
-    .elio-chip:active{background:rgba(128,128,128,.07)}
-    .elio-chip .ic{width:18px;height:18px;flex:0 0 auto;color:var(--erot)}
-    .elio-chip .ar{margin-left:auto;color:#c4c8ce;width:16px;height:16px;flex:0 0 auto}
+    .elio-hallo .elio-gross{width:44px;height:44px;color:var(--erot);display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px}
+    .elio-hallo .elio-gross svg{width:44px;height:44px}
+    .elio-hallo b{display:block;font-size:23px;color:var(--on-surface,#1b1e24);font-weight:700;letter-spacing:-.01em}
+    .elio-hallo b .elio-emo{font-weight:400}
+    .elio-hallo p{font-size:15px;margin:8px auto 0;line-height:1.5;max-width:300px}
     /* eigene Frage = Pill rechts; Antwort = Fließtext ohne Blase */
     .elio-b{font-size:15px;line-height:1.6;word-wrap:break-word}
     .elio-b.ich{align-self:flex-end;max-width:84%;background:var(--efl);color:var(--on-pc,var(--on-surface,#1b1e24));border-radius:20px;padding:11px 16px;margin:12px 0 4px;white-space:pre-wrap}
     .elio-b.elio{align-self:stretch;max-width:100%;color:var(--on-surface,#1b1e24);padding:4px 0 8px}
     .elio-b.elio b{font-weight:700}
+    .elio-b.elio .elio-txt+.elio-txt{margin-top:8px}
     .elio-b.fehler{color:#b11722}
     .elio-denke{align-self:flex-start;color:var(--on-sv,#9aa0a8);font-size:14.5px;padding:8px 0;animation:elioPuls 1.4s ease-in-out infinite}
     @keyframes elioPuls{0%,100%{opacity:.45}50%{opacity:1}}
     .elio-caret{display:inline-block;width:2px;height:1.05em;background:currentColor;vertical-align:-2px;margin-left:2px;animation:elioBlink 1s steps(2,start) infinite}
     @keyframes elioBlink{0%,49%{opacity:1}50%,100%{opacity:0}}
+    /* Kontextbox (später für optische/animierte Inhalte) */
+    .elio-kbox{align-self:stretch;max-width:100%;margin:11px 0;border:1px solid var(--outline-variant,rgba(0,0,0,.1));background:var(--sc-low,#f6f7f9);border-radius:16px;overflow:hidden}
+    .elio-kbox .kbh{display:flex;align-items:center;gap:8px;padding:12px 15px 3px;font-weight:700;font-size:13.5px;color:var(--on-surface,#1b1e24)}
+    .elio-kbox .kbh .ki{width:16px;height:16px;color:var(--erot);flex:0 0 auto;display:flex}
+    .elio-kbox .kbb{padding:5px 15px 14px;font-size:14.5px;line-height:1.55}
     /* Quellen unter der Antwort */
     .elio-q{display:flex;flex-direction:column;gap:7px;margin:2px 0 14px;align-self:stretch}
     .elio-quh{font-size:11px;font-weight:700;color:var(--on-sv,#9aa0a8);text-transform:uppercase;letter-spacing:.04em;margin-bottom:1px}
@@ -96,6 +115,13 @@
     .elio-quelle .elio-qt b{display:block;font-size:13.5px}
     .elio-quelle .elio-qt small{display:block;font-size:11.5px;color:var(--on-sv,#9aa0a8)}
     .elio-verb{margin-left:6px;color:var(--erot);font-weight:700;cursor:pointer;text-decoration:underline}
+    /* Systemzeile (Anruf beendet, Zusammenfassung …) */
+    .elio-sys{align-self:center;color:var(--on-sv,#8a9098);font-size:12.5px;font-weight:600;background:var(--sc,#eef0f3);border-radius:13px;padding:6px 14px;margin:14px auto 4px;display:inline-flex;align-items:center;gap:8px;max-width:90%}
+    .elio-sp3{display:inline-flex;gap:3px}
+    .elio-sp3 i{width:5px;height:5px;border-radius:50%;background:currentColor;animation:elioDot 1s infinite}
+    .elio-sp3 i:nth-child(2){animation-delay:.15s}
+    .elio-sp3 i:nth-child(3){animation-delay:.3s}
+    @keyframes elioDot{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
     /* Eingabe – Pill wie ChatGPT */
     .elio-fuss{padding:6px 12px calc(8px + env(safe-area-inset-bottom,0px))}
     .elio-pill{display:flex;flex-direction:column;gap:1px;background:var(--sc-low,#f3f4f6);border:1px solid var(--outline-variant,rgba(0,0,0,.08));border-radius:26px;padding:6px 8px}
@@ -103,6 +129,13 @@
     .elio-ein:focus{outline:none}
     .elio-pzeile{display:flex;align-items:center;gap:2px}
     .elio-pzeile .elio-sp{flex:1}
+    .elio-plusbtn{width:40px;height:40px;flex:0 0 auto;border:0;border-radius:50%;background:transparent;color:var(--on-sv,#6a6f78);cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .elio-plusbtn svg{width:23px;height:23px}
+    .elio-plusbtn:active{background:rgba(128,128,128,.14)}
+    .elio-modsel{display:flex;align-items:center;gap:4px;flex:0 1 auto;min-width:0;border:0;background:transparent;color:var(--on-sv,#6a6f78);cursor:pointer;font:600 13px var(--font);padding:7px 9px;border-radius:13px}
+    .elio-modsel:active{background:rgba(128,128,128,.12)}
+    .elio-modsel .mname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .elio-modsel svg{width:15px;height:15px;flex:0 0 auto}
     .elio-micbtn{width:44px;height:44px;flex:0 0 auto;border:0;border-radius:50%;background:transparent;color:var(--on-surface,#1b1e24);cursor:pointer;display:flex;align-items:center;justify-content:center}
     .elio-micbtn svg{width:27px;height:27px}
     .elio-send{width:40px;height:40px;flex:0 0 auto;border:0;border-radius:50%;background:var(--erot);color:#fff;cursor:pointer;display:none;align-items:center;justify-content:center}
@@ -121,6 +154,27 @@
     .elio-wave{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;height:34px;overflow:hidden;padding:0 4px}
     .elio-wave i{width:3px;flex:0 0 auto;height:5px;border-radius:3px;background:var(--on-surface,#fff);opacity:.5;transition:height .09s linear,opacity .09s linear}
     @media (prefers-reduced-motion:reduce){.elio-wave i{transition:none}}
+    /* Anhang-Vorschau: Fotos (Thumbs) + Dateien (Karten) */
+    .elio-thumbs{display:flex;flex-wrap:wrap;gap:8px;padding:2px 8px 8px}
+    .elio-thumbs:empty{display:none}
+    .elio-th{position:relative;width:56px;height:56px;border-radius:13px;overflow:hidden;background:var(--sc-low,#eee)}
+    .elio-th img{width:100%;height:100%;object-fit:cover;display:block}
+    .elio-th button{position:absolute;top:3px;right:3px;width:20px;height:20px;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+    .elio-th button svg{width:12px;height:12px}
+    .elio-files{display:flex;flex-direction:column;gap:7px;padding:2px 8px 8px}
+    .elio-files:empty{display:none}
+    .elio-file{display:flex;align-items:center;gap:11px;background:var(--sc-low,#f3f4f6);border:1px solid var(--outline-variant,rgba(0,0,0,.08));border-radius:14px;padding:9px 11px}
+    .elio-file .fic,.elio-bfile .fic{width:38px;height:38px;border-radius:10px;background:var(--erot);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+    .elio-file .fic svg,.elio-bfile .fic svg{width:19px;height:19px}
+    .elio-file .fmeta,.elio-bfile .fmeta{min-width:0;flex:1;line-height:1.3}
+    .elio-file .fmeta b,.elio-bfile .fmeta b{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .elio-file .fmeta small,.elio-bfile .fmeta small{color:var(--on-sv,#9aa0a8);font-size:11.5px}
+    .elio-file .fx{width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--on-sv,#8a9098);cursor:pointer;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+    .elio-file .fx svg{width:15px;height:15px}
+    .elio-bbild{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin:12px 0 2px;align-self:flex-end;max-width:84%}
+    .elio-bbild img{width:128px;max-width:46vw;border-radius:16px;display:block}
+    .elio-bfiles{align-self:flex-end;max-width:84%;display:flex;flex-direction:column;gap:6px;margin:10px 0 2px}
+    .elio-bfile{display:flex;align-items:center;gap:10px;background:var(--sc,#EFF0F3);border-radius:14px;padding:9px 11px}
     /* Betriebshandbuch-Leser (Vollbild in Elio) */
     .elio-leser{position:absolute;inset:0;z-index:5;background:var(--surface,#fff);display:flex;flex-direction:column}
     .elio-lkopf{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 10px}
@@ -131,19 +185,6 @@
     .elio-linh ul{margin:0 0 12px;padding-left:20px}
     .elio-linh li{margin:4px 0}
     .elio-linh .elio-hint2{background:var(--sc-low,rgba(128,128,128,.1));border-radius:10px;padding:10px 13px;margin:0 0 11px}
-    /* + -Knopf in der Eingabe */
-    .elio-plusbtn{width:40px;height:40px;flex:0 0 auto;border:0;border-radius:50%;background:transparent;color:var(--on-sv,#6a6f78);cursor:pointer;display:flex;align-items:center;justify-content:center}
-    .elio-plusbtn svg{width:23px;height:23px}
-    .elio-plusbtn:active{background:rgba(128,128,128,.14)}
-    /* Anhang-Vorschau */
-    .elio-thumbs{display:flex;flex-wrap:wrap;gap:8px;padding:2px 8px 8px}
-    .elio-thumbs:empty{display:none}
-    .elio-th{position:relative;width:56px;height:56px;border-radius:13px;overflow:hidden;background:var(--sc-low,#eee)}
-    .elio-th img{width:100%;height:100%;object-fit:cover;display:block}
-    .elio-th button{position:absolute;top:3px;right:3px;width:20px;height:20px;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
-    .elio-th button svg{width:12px;height:12px}
-    .elio-bbild{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin:12px 0 2px;align-self:flex-end;max-width:84%}
-    .elio-bbild img{width:128px;max-width:46vw;border-radius:16px;display:block}
     /* Schublade (Menü) links */
     .elio-drawback{position:absolute;inset:0;z-index:7;background:rgba(10,12,16,.34);opacity:0;pointer-events:none;transition:opacity .22s}
     .elio-drawback.auf{opacity:1;pointer-events:auto}
@@ -163,19 +204,69 @@
     .elio-di svg{width:19px;height:19px;flex:0 0 auto;color:var(--on-sv,#6a6f78)}
     .elio-di.akt svg{color:var(--erot)}
     .elio-di .elio-dt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    /* Popover-Menüs (Optionen ⋮ + Anhang) */
+    /* Popover-Menüs (Anhang / Modell / Plugins) */
     .elio-popback{position:absolute;inset:0;z-index:11;display:none}
     .elio-popback.auf{display:block}
     .elio-pop{position:absolute;z-index:12;background:var(--surface,#fff);border:1px solid var(--outline-variant,rgba(0,0,0,.08));border-radius:17px;box-shadow:0 14px 40px rgba(0,0,0,.5),0 0 0 1px rgba(127,127,127,.2);padding:6px;min-width:212px;display:none;flex-direction:column;animation:elioPop .14s ease}
     .elio-pop.auf{display:flex}
     @keyframes elioPop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
-    .elio-pop-opt{top:calc(54px + env(safe-area-inset-top,0px));right:10px;transform-origin:top right}
     .elio-pop-plus{left:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform-origin:bottom left}
-    @media (min-width:1024px){ .elio-pop-plus{bottom:84px} }
+    .elio-pop-mod{left:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform-origin:bottom left;min-width:236px}
+    .elio-pop-plug{left:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform-origin:bottom left;min-width:236px}
+    @media (min-width:1024px){ .elio-pop-plus,.elio-pop-mod,.elio-pop-plug{bottom:84px} }
     .elio-pi{display:flex;align-items:center;gap:12px;border:0;background:transparent;color:var(--on-surface,#1b1e24);padding:11px 13px;border-radius:12px;font:600 14.5px var(--font);cursor:pointer;text-align:left;white-space:nowrap}
     .elio-pi:active{background:rgba(128,128,128,.1)}
+    .elio-pi.akt{background:var(--efl)}
     .elio-pi svg{width:19px;height:19px;flex:0 0 auto;color:var(--on-sv,#6a6f78)}
+    .elio-pi.akt svg{color:var(--erot)}
     .elio-pi.rot,.elio-pi.rot svg{color:var(--erot)}
+    .elio-pi .elio-mi{display:flex;flex-direction:column;gap:1px;min-width:0}
+    .elio-pi .elio-mi b{font-size:14px;font-weight:700}
+    .elio-pi .elio-mi small{font-size:11.5px;color:var(--on-sv,#9aa0a8)}
+    .elio-pi.akt .elio-mi small{color:var(--on-pc,inherit);opacity:.75}
+    .elio-plugh{display:flex;align-items:center;gap:8px;padding:9px 13px 7px;font-size:11px;font-weight:700;color:var(--on-sv,#9aa0a8);text-transform:uppercase;letter-spacing:.04em}
+    .elio-plugh span{font-size:10px;color:#fff;background:var(--erot);border-radius:7px;padding:2px 7px;letter-spacing:0}
+    /* Telefonmodus – Vorschau (ruhige Irrgang-Oberfläche, kein ChatGPT-Blau) */
+    /* minimiert = schwebende Pille oben (wie ChatGPT) */
+    .elio-callbar{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:21;display:none;align-items:center;gap:13px;padding:9px 11px 9px 12px;background:var(--surface,#fff);border:1px solid var(--outline-variant,rgba(0,0,0,.08));border-radius:999px;box-shadow:0 16px 40px rgba(0,0,0,.28),0 0 0 1px rgba(127,127,127,.05);cursor:pointer}
+    .elio-callbar.auf{display:flex}
+    .elio-callbar .cbwave{display:flex;align-items:center;gap:3.5px;height:30px;padding:0 6px;flex:0 0 auto}
+    .elio-callbar .cbwave i{width:4px;height:9px;border-radius:3px;background:var(--on-surface,#1b1e24);animation:elioCbw 1s ease-in-out infinite}
+    .elio-callbar .cbwave i:nth-child(2){animation-delay:.14s}
+    .elio-callbar .cbwave i:nth-child(3){animation-delay:.28s}
+    .elio-callbar .cbwave i:nth-child(4){animation-delay:.42s}
+    @keyframes elioCbw{0%,100%{height:9px;opacity:.6}50%{height:24px;opacity:1}}
+    @media (prefers-reduced-motion:reduce){.elio-callbar .cbwave i{animation:none}}
+    .elio-callbar .cbt{font-weight:700;font-size:16px;color:var(--on-surface,#1b1e24)}
+    .elio-callbar .cbtime{font-variant-numeric:tabular-nums;font-weight:600;font-size:15px;color:var(--on-sv,#8a9098);min-width:48px}
+    .elio-callbar .cbend{width:44px;height:44px;border:0;border-radius:50%;background:var(--erot);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto;cursor:pointer}
+    .elio-callbar .cbend svg{width:21px;height:21px}
+    .elio-call{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;background:var(--surface,#fff);color:var(--on-surface,#1b1e24);transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+    .elio-call::before{content:"";position:absolute;inset:0;background:radial-gradient(135% 78% at 50% 16%, rgba(225,29,47,.14), transparent 68%);pointer-events:none}
+    .elio-call.auf{transform:translateY(0)}
+    .elio-call.min{transform:translateY(-100%);pointer-events:none}
+    .elio-callkopf{position:relative;z-index:2;width:100%;display:flex;align-items:center;justify-content:center;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 2px}
+    .elio-callkopf .elio-kbtn{width:52px;height:34px;border-radius:14px;background:rgba(127,127,127,.14)}
+    .elio-callkopf .elio-kbtn svg{width:24px;height:24px}
+    .elio-callmid{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 24px}
+    /* cleaner „Dot" (ohne Funke), weich leuchtend */
+    .elio-orb{position:relative;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 42% 34%, #ff7580, var(--erot) 70%);box-shadow:0 16px 46px rgba(225,29,47,.38),inset 0 -8px 18px rgba(150,0,16,.32),inset 0 7px 16px rgba(255,255,255,.28);animation:elioOrb 4s ease-in-out infinite}
+    .elio-orb::after{content:"";position:absolute;inset:-16px;border-radius:50%;background:radial-gradient(circle, rgba(225,29,47,.2), transparent 70%);z-index:-1;animation:elioGlow 4s ease-in-out infinite}
+    @keyframes elioOrb{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+    @keyframes elioGlow{0%,100%{opacity:.45;transform:scale(.95)}50%{opacity:.9;transform:scale(1.1)}}
+    .elio-call.spricht .elio-orb{animation:elioOrbT 1.2s ease-in-out infinite}
+    @keyframes elioOrbT{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+    @media (prefers-reduced-motion:reduce){.elio-orb,.elio-orb::after,.elio-call.spricht .elio-orb{animation:none}}
+    .elio-callname{font-size:24px;font-weight:700;margin-top:28px}
+    .elio-callstat{font-size:15px;color:var(--on-sv,#8a9098);margin-top:5px;font-variant-numeric:tabular-nums}
+    .elio-callhint{font-size:12px;color:var(--on-sv,#9aa0a8);margin-top:14px;opacity:.85}
+    .elio-callunten{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:24px;padding:0 20px calc(36px + env(safe-area-inset-bottom,0px))}
+    .elio-cbtn{width:62px;height:62px;border:0;border-radius:50%;background:rgba(127,127,127,.16);color:var(--on-surface,#1b1e24);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .12s ease}
+    .elio-cbtn:active{transform:scale(.93)}
+    .elio-cbtn svg{width:26px;height:26px}
+    .elio-cbtn.an{background:var(--on-surface,#1b1e24);color:var(--surface,#fff)}
+    .elio-cbtn.end{background:var(--erot);color:#fff;width:70px;height:70px;box-shadow:0 10px 26px rgba(225,29,47,.4)}
+    .elio-cbtn.end svg{width:30px;height:30px}
     /* Funke-Animation */
     .elio-spark .sp{transform-box:fill-box;transform-origin:center;animation:elioTwinkle 3.4s ease-in-out infinite}
     @keyframes elioTwinkle{0%,100%{transform:scale(.94);opacity:.9}50%{transform:scale(1.06);opacity:1}}
@@ -212,7 +303,7 @@
     const sys=`Du bist ${NAME}, der interne Assistent von Elektro Irrgang (Elektrohandwerk). Antworte auf Deutsch, kurz, konkret und praxisnah für Elektriker auf der Baustelle. Stütze dich vorrangig auf das Betriebshandbuch unten. Steht die Antwort dort nicht, sag das offen und gib allgemeines Elektro-Fachwissen – bei Sicherheits- und Normfragen nicht raten, lieber Rücksprache mit dem Meister empfehlen.`+
       `\n\nKontext: Der Mitarbeiter arbeitet gerade in der ${k.app}${k.ort?`, aktueller Bildschirm: „${k.ort}“`:""}. Beziehe das ein, wenn die Frage sich auf „hier / diesen Kunden / diese Prüfung“ bezieht – erfinde aber keine Daten.`+
       (kontext?`\n\nBetriebshandbuch-Auszüge:\n${kontext}`:`\n\n(Keine passende Betriebshandbuch-Stelle gefunden.)`);
-    const hist=ELIO.verlauf.filter(m=>!m.streaming).slice(-6).map(m=>(m.von==="ich"?"Mitarbeiter":NAME)+": "+m.text).join("\n");
+    const hist=ELIO.verlauf.filter(m=>!m.streaming&&(m.von==="ich"||m.von==="elio")).slice(-6).map(m=>(m.von==="ich"?"Mitarbeiter":NAME)+": "+m.text).join("\n");
     const text=(hist?hist+"\n\n":"")+"Mitarbeiter: "+frage;
     const antwort=await kiFrage({system:sys,text,maxTokens:900,bilder:(bilder&&bilder.length)?bilder:undefined});
     return {text:antwort,quellen:tr.map(a=>({id:a.id,titel:a.titel}))};
@@ -230,12 +321,12 @@
       m.text+=worte[i++]; e.innerHTML=elioFett(m.text)+'<span class="elio-caret"></span>'; elioRunter();
       setTimeout(schritt,22+Math.random()*45); };
     schritt(); }
-  function elioSenden(txt){ txt=String(txt||"").trim(); const bld=ELIO.bilder.slice();
-    if((!txt&&!bld.length)||ELIO.denkt||ELIO.streamt) return;
-    ELIO.bilder=[]; elioThumbs(); elioPop(null);
+  function elioSenden(txt){ txt=String(txt||"").trim(); const bld=ELIO.bilder.slice(), dat=ELIO.dateien.slice();
+    if((!txt&&!bld.length&&!dat.length)||ELIO.denkt||ELIO.streamt) return;
+    ELIO.bilder=[]; ELIO.dateien=[]; elioThumbs(); elioFiles(); elioPop(null);
     if(!ELIO.chatId) ELIO.chatId="c"+Date.now();
     const pill=document.getElementById("elio-pill"); if(pill&&SR) pill.classList.remove("hat");
-    ELIO.verlauf.push({von:"ich",text:txt,bilder:bld.length?bld:null}); ELIO.denkt=true; elioBody(); elioRunter(); elioDenk(true);
+    ELIO.verlauf.push({von:"ich",text:txt,bilder:bld.length?bld:null,dateien:dat.length?dat:null}); ELIO.denkt=true; elioBody(); elioRunter(); elioDenk(true);
     const fertig=m=>{ ELIO.denkt=false; elioDenk(false);
       if(m.fehler){ ELIO.verlauf.push(m); elioBody(); elioRunter(); elioSichern(); return; }
       m.streaming=true; m.voll=m.text; m.text=""; ELIO.streamt=true; ELIO.verlauf.push(m); elioBody(); elioRunter(); elioStream(m); elioSichern(); };
@@ -258,22 +349,30 @@
     inp.click(); }
   function elioThumbs(){ const el=document.getElementById("elio-thumbs"); if(!el) return;
     el.innerHTML=ELIO.bilder.map((u,i)=>`<div class="elio-th"><img src="${u}" alt=""><button data-elio="thumbweg" data-i="${i}" aria-label="Entfernen">${XMINI}</button></div>`).join(""); }
+  /* Datei anhängen (beliebige Datei – schöne Karten-Darstellung) */
+  function elioGroesse(b){ b=+b||0; if(b<1024) return b+" B"; if(b<1048576) return (b/1024).toFixed(0)+" KB"; return (b/1048576).toFixed(1)+" MB"; }
+  function elioDatei(){ elioPop(null);
+    const inp=document.createElement("input"); inp.type="file"; inp.multiple=true;
+    inp.onchange=()=>{ Array.from(inp.files||[]).forEach(f=>{ ELIO.dateien.push({name:f.name||"Datei",size:f.size||0,typ:f.type||""}); }); elioFiles(); elioRunter(); };
+    inp.click(); }
+  function elioFiles(){ const el=document.getElementById("elio-files"); if(!el) return;
+    el.innerHTML=ELIO.dateien.map((d,i)=>`<div class="elio-file"><span class="fic">${FILE}</span><span class="fmeta"><b>${esc0(d.name)}</b><small>${elioGroesse(d.size)}</small></span><button class="fx" data-elio="dateiweg" data-i="${i}" aria-label="Entfernen">${XMINI}</button></div>`).join(""); }
   /* Chat-Verlauf speichern/öffnen (localStorage, appübergreifend) */
   function elioSichern(){ if(!ELIO.verlauf.length) return;
     const id=ELIO.chatId||("c"+Date.now()); ELIO.chatId=id;
     const erste=ELIO.verlauf.find(m=>m.von==="ich"); const titel=((erste&&erste.text)||"Gespräch").slice(0,48)||"Foto-Frage";
-    const verlauf=ELIO.verlauf.map(m=>({von:m.von,text:(m.von==="elio")?(m.voll||m.text):m.text,quellen:m.quellen||null,bilder:m.bilder||null,fehler:!!m.fehler,zustimmung:!!m.zustimmung}));
+    const verlauf=ELIO.verlauf.filter(m=>!m.lade).map(m=>({von:m.von,text:(m.von==="elio")?(m.voll||m.text):m.text,quellen:m.quellen||null,bilder:m.bilder||null,dateien:m.dateien||null,fehler:!!m.fehler,zustimmung:!!m.zustimmung,vorschau:!!m.vorschau}));
     const rec={id,titel,zeit:Date.now(),verlauf};
     ELIO.chats=ELIO.chats.filter(c=>c.id!==id); ELIO.chats.unshift(rec); ELIO.chats=ELIO.chats.slice(0,40);
     try{ localStorage.setItem("elio_chats",JSON.stringify(ELIO.chats)); }catch(e){}
     elioDrawFill(); }
   function elioChatOeffnen(id){ elioSichern(); const c=ELIO.chats.find(x=>String(x.id)===String(id)); if(!c) return;
-    ELIO.verlauf=(c.verlauf||[]).map(m=>({von:m.von,text:m.text,quellen:m.quellen,bilder:m.bilder,fehler:m.fehler,zustimmung:m.zustimmung}));
+    ELIO.verlauf=(c.verlauf||[]).map(m=>({von:m.von,text:m.text,quellen:m.quellen,bilder:m.bilder,dateien:m.dateien,fehler:m.fehler,zustimmung:m.zustimmung,vorschau:m.vorschau}));
     ELIO.chatId=c.id; ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
     elioDraw(false); elioPop(null); elioBody(); elioRunter(); elioDrawFill(); }
   function elioLeeren(){ ELIO.chats=[]; try{ localStorage.removeItem("elio_chats"); }catch(e){}
-    ELIO.verlauf=[]; ELIO.chatId=null; ELIO.bilder=[]; ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
-    elioPop(null); elioDraw(false); elioThumbs(); elioBody(); elioDrawFill(); }
+    ELIO.verlauf=[]; ELIO.chatId=null; ELIO.bilder=[]; ELIO.dateien=[]; ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
+    elioPop(null); elioDraw(false); elioThumbs(); elioFiles(); elioBody(); elioDrawFill(); }
   function elioDrawFill(){ const el=document.getElementById("elio-dlist"); if(!el) return;
     if(!ELIO.chats.length){ el.innerHTML=`<p class="elio-dleer">Noch keine Gespräche.</p>`; return; }
     el.innerHTML=ELIO.chats.map(c=>`<button class="elio-di ${c.id===ELIO.chatId?"akt":""}" data-elio="chat" data-id="${esc0(c.id)}">${CHATI}<span class="elio-dt">${esc0(c.titel)}</span></button>`).join(""); }
@@ -281,8 +380,15 @@
     const d=document.getElementById("elio-draw"),b=document.getElementById("elio-drawback");
     if(d)d.classList.toggle("auf",!!open); if(b)b.classList.toggle("auf",!!open); }
   function elioPop(which){ ELIO.menu=which||null;
-    const pb=document.getElementById("elio-popback"),o=document.getElementById("elio-opt"),p=document.getElementById("elio-plus");
-    if(o)o.classList.toggle("auf",which==="opt"); if(p)p.classList.toggle("auf",which==="plus"); if(pb)pb.classList.toggle("auf",!!which); }
+    const pb=document.getElementById("elio-popback");
+    ["plus","mod","plug"].forEach(k=>{ const el=document.getElementById("elio-"+k); if(el) el.classList.toggle("auf",which===k); });
+    if(pb)pb.classList.toggle("auf",!!which); }
+  function elioModWahl(id){ if(!MODELLE.some(m=>m.id===id)) return; ELIO.modell=id;
+    try{ localStorage.setItem("elio_modell",id); }catch(e){}
+    elioPop(null);
+    const lbl=document.querySelector("#elio-root .elio-modsel .mname"); if(lbl) lbl.textContent=elioModell().name;
+    document.querySelectorAll("#elio-mod .elio-pi").forEach(b=>b.classList.toggle("akt",b.dataset.id===id)); }
+  function elioPlugBald(){ elioPop(null); try{ if(typeof toast==="function") toast("Plugins kommen bald – wir bauen sie für Irrgang."); }catch(e){} }
   /* Spracheingabe */
   function elioMic(){ if(!SR||ELIO._listening) return;
     const ein=document.getElementById("elio-ein"); ELIO._basis0=ein?ein.value.trim():""; ELIO._basis=ELIO._basis0; ELIO._laufend="";
@@ -331,7 +437,68 @@
   function elioMicStop(ab,send){ ELIO._ab=!!ab; ELIO._send=!!send; ELIO._listening=false;
     if(ELIO._rec){ try{ ab?ELIO._rec.abort():ELIO._rec.stop(); }catch(e){ elioRecEnde(); } }
     else { elioRecEnde(); } }
-  /* Betriebshandbuch-Leser */
+
+  /* ---- Telefonmodus (Vorschau/Simulation) ---- */
+  function elioZeit(s){ s=Math.max(0,Math.floor(s)); const m=Math.floor(s/60), r=s%60; return (m<10?"0":"")+m+":"+(r<10?"0":"")+r; }
+  function elioCallHTML(){ return `
+    <div class="elio-callbar" id="elio-callbar" data-elio="callrestore"><span class="cbwave"><i></i><i></i><i></i><i></i></span><span class="cbt">${NAME}</span><span class="cbtime" id="elio-cbtime">00:00</span><button class="cbend" data-elio="callend" aria-label="Anruf beenden" title="Beenden">${ENDC}</button></div>
+    <div class="elio-call" id="elio-call">
+      <div class="elio-callkopf">
+        <button class="elio-kbtn" data-elio="callmin" aria-label="Minimieren" title="Minimieren">${MINI}</button>
+      </div>
+      <div class="elio-callmid">
+        <div class="elio-orb"></div>
+        <div class="elio-callname">${NAME}</div>
+        <div class="elio-callstat" id="elio-callstat">Verbindung wird aufgebaut …</div>
+        <div class="elio-callhint">Vorschau – noch keine echte Sprachverbindung</div>
+      </div>
+      <div class="elio-callunten">
+        <button class="elio-cbtn an" id="elio-callspk" data-elio="callspk" aria-label="Lautsprecher" title="Lautsprecher">${SPK}</button>
+        <button class="elio-cbtn end" data-elio="callend" aria-label="Anruf beenden" title="Beenden">${ENDC}</button>
+        <button class="elio-cbtn" id="elio-callmute2" data-elio="callmute" aria-label="Stummschalten" title="Stummschalten">${MIC}</button>
+      </div>
+    </div>`; }
+  function elioCallStart(){ if(ELIO.call) return; const panel=document.getElementById("elio-panel"); if(!panel) return;
+    elioPop(null); elioDraw(false);
+    panel.classList.add("callon");   /* Kopfleiste waehrend des Anrufs ausblenden – die Pille uebernimmt oben */
+    if(!document.getElementById("elio-call")) panel.insertAdjacentHTML("beforeend",elioCallHTML());
+    ELIO.call={phase:"connect",secs:0,min:false,mute:false,spk:true,t0:0,timer:null,sprT:null};
+    requestAnimationFrame(()=>{ const c=document.getElementById("elio-call"); if(c) c.classList.add("auf"); });
+    ELIO.call.conT=setTimeout(()=>{ if(!ELIO.call) return; ELIO.call.phase="live"; ELIO.call.t0=Date.now();
+      const st=document.getElementById("elio-callstat"); if(st) st.textContent="00:00";
+      const c=document.getElementById("elio-call"); if(c) c.classList.add("spricht");
+      ELIO.call.timer=setInterval(elioCallTick,1000);
+      ELIO.call.sprT=setInterval(()=>{ const cc=document.getElementById("elio-call"); if(cc&&ELIO.call&&!ELIO.call.min) cc.classList.toggle("spricht"); },2200);
+    },1400); }
+  function elioCallTick(){ if(!ELIO.call||ELIO.call.phase!=="live") return;
+    ELIO.call.secs=Math.floor((Date.now()-ELIO.call.t0)/1000);
+    const st=document.getElementById("elio-callstat"); if(st&&!ELIO.call.min) st.textContent=elioZeit(ELIO.call.secs);
+    const bt=document.getElementById("elio-cbtime"); if(bt) bt.textContent=elioZeit(ELIO.call.secs); }
+  function elioCallMin(on){ if(!ELIO.call) return; ELIO.call.min=!!on;
+    const c=document.getElementById("elio-call"),b=document.getElementById("elio-callbar");
+    if(c)c.classList.toggle("min",!!on); if(b)b.classList.toggle("auf",!!on);
+    if(!on){ const st=document.getElementById("elio-callstat"); if(st&&ELIO.call.phase==="live") st.textContent=elioZeit(ELIO.call.secs); } }
+  function elioCallMute(){ if(!ELIO.call) return; ELIO.call.mute=!ELIO.call.mute;
+    document.querySelectorAll("#elio-callmute,#elio-callmute2").forEach(b=>{ b.innerHTML=ELIO.call.mute?MICOFF:MIC; b.classList.toggle("an",ELIO.call.mute); }); }
+  function elioCallSpk(){ if(!ELIO.call) return; ELIO.call.spk=!ELIO.call.spk;
+    const b=document.getElementById("elio-callspk"); if(b) b.classList.toggle("an",ELIO.call.spk); }
+  function elioCallEnd(){ if(!ELIO.call) return;
+    const secs=ELIO.call.secs||0, phase=ELIO.call.phase;
+    clearTimeout(ELIO.call.conT); clearInterval(ELIO.call.timer); clearInterval(ELIO.call.sprT);
+    ELIO.call=null;
+    const panel=document.getElementById("elio-panel"); if(panel) panel.classList.remove("callon");
+    const b=document.getElementById("elio-callbar"); if(b) b.classList.remove("auf");
+    const c=document.getElementById("elio-call"); if(c){ c.classList.remove("min"); c.classList.remove("auf"); setTimeout(()=>{ const x=document.getElementById("elio-call"); if(x) x.remove(); },320); }
+    if(phase!=="live"||secs<1) return;   /* vor dem Verbinden abgebrochen → nichts im Chat */
+    if(!ELIO.chatId) ELIO.chatId="c"+Date.now();
+    ELIO.verlauf.push({von:"sys",text:"Anruf beendet · "+elioZeit(secs)});
+    ELIO.verlauf.push({von:"sys",text:"Zusammenfassung wird erstellt",lade:true});
+    elioBody(); elioRunter();
+    setTimeout(()=>{ const i=ELIO.verlauf.findIndex(m=>m.lade); if(i>=0) ELIO.verlauf.splice(i,1);
+      ELIO.verlauf.push({von:"elio",vorschau:true,text:":::box Zusammenfassung des Anrufs (Vorschau)\nDas war eine Vorschau des Telefonmodus – noch ohne echte Sprachverbindung.\n:::\nIm fertigen Betrieb fasse ich hier nach dem Gespräch die wichtigsten Punkte und Aufgaben zusammen, z. B. „Wallbox-Prüfung bei Kunde Meier dokumentieren“ oder „Material für Baustelle X nachbestellen“. Du kannst dann hier im Chat direkt weiterfragen."});
+      elioBody(); elioRunter(); elioSichern(); },1700); }
+
+  /* ---- Betriebshandbuch-Leser ---- */
   function elioMd(t){ const Z=String(t||"").replace(/\r/g,"").split("\n"); let h="",liste=false;
     const inl=x=>esc0(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
     const zul=()=>{ if(liste){h+="</ul>";liste=false;} };
@@ -354,22 +521,39 @@
   function elioLeserZu(){ ELIO.leser=null; const l=document.getElementById("elio-leser"); if(l)l.remove(); }
 
   /* ---- Oberfläche ---- */
-  const VORSCHLAEGE=[];  /* keine automatischen Vorschlaege (Max 06.12.2026) */
+  function elioVorname(){ try{ const n=(typeof ME!=="undefined"&&ME&&ME.name)||""; const v=String(n).trim().split(/\s+/)[0]; return (v&&v.indexOf("@")<0)?v:""; }catch(e){ return ""; } }
+  function elioGruss(){ const h=new Date().getHours();
+    if(h>=5&&h<11) return {g:"Schönen guten Morgen",e:"☀️",sub:"Bereit für den Tag? Frag mich einfach."};
+    if(h>=11&&h<17) return {g:"Hallo",e:"👋",sub:"Womit kann ich dir helfen?"};
+    if(h>=17&&h<23) return {g:"Schönen guten Abend",e:"🌙",sub:"Noch was offen für heute? Ich bin da."};
+    return {g:"Hallo",e:"🌙",sub:"Noch spät dran – womit kann ich helfen?"}; }
   function elioFett(t){ return esc0(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>"); }
+  /* Fließtext + optionale Kontextboxen (:::box Titel … :::) */
+  function elioReich(t){ const src=String(t==null?"":t);
+    const re=/:::box[ \t]*([^\n]*)\n([\s\S]*?)\n?:::/g; let out="",last=0,m;
+    const txt=s=>{ const v=s.replace(/^\n+|\n+$/g,""); return v?`<div class="elio-txt">${elioFett(v)}</div>`:""; };
+    while((m=re.exec(src))){ if(m.index>last) out+=txt(src.slice(last,m.index));
+      const titel=(m[1]||"").trim(), body=m[2]||"";
+      out+=`<div class="elio-kbox">${titel?`<div class="kbh"><span class="ki">${MARK}</span>${esc0(titel)}</div>`:""}<div class="kbb">${elioFett(body)}</div></div>`;
+      last=re.lastIndex; }
+    out+=txt(src.slice(last));
+    return out||`<div class="elio-txt">${elioFett(src)}</div>`; }
   function elioBlase(m){
-    if(m.von==="ich"){ const bi=(m.bilder&&m.bilder.length)?`<div class="elio-bbild">${m.bilder.map(u=>`<img src="${esc0(u)}" alt="">`).join("")}</div>`:""; const t=esc0(m.text);
-      return bi+(t?`<div class="elio-b ich">${t}</div>`:""); }
+    if(m.von==="sys"){ return `<div class="elio-sys${m.lade?" lade":""}">${m.lade?`<span class="elio-sp3"><i></i><i></i><i></i></span>`:""}${esc0(m.text)}</div>`; }
+    if(m.von==="ich"){ const bi=(m.bilder&&m.bilder.length)?`<div class="elio-bbild">${m.bilder.map(u=>`<img src="${esc0(u)}" alt="">`).join("")}</div>`:"";
+      const df=(m.dateien&&m.dateien.length)?`<div class="elio-bfiles">${m.dateien.map(d=>`<div class="elio-bfile"><span class="fic">${FILE}</span><span class="fmeta"><b>${esc0(d.name)}</b><small>${elioGroesse(d.size)}</small></span></div>`).join("")}</div>`:"";
+      const t=esc0(m.text);
+      return bi+df+(t?`<div class="elio-b ich">${t}</div>`:""); }
     if(m.streaming) return `<div class="elio-b elio" id="elio-stream">${elioFett(m.text)}<span class="elio-caret"></span></div>`;
     const quellen=(m.quellen&&m.quellen.length)?`<div class="elio-q"><span class="elio-quh">Im Betriebshandbuch</span>${m.quellen.map(q=>`<button class="elio-quelle" data-elio="quelle" data-id="${esc0(q.id)}"><span class="elio-bk">${BOOK}</span><span class="elio-qt"><b>${esc0(q.titel)}</b><small>Zum Öffnen tippen</small></span></button>`).join("")}</div>`:"";
     const verb=m.zustimmung&&typeof kiVerbinden==="function"?`<span class="elio-verb" data-elio="verbinden">KI verbinden</span>`:"";
-    return `<div class="elio-b elio ${m.fehler?"fehler":""}">${elioFett(m.text)}${verb}</div>${quellen}`;
+    return `<div class="elio-b elio ${m.fehler?"fehler":""}">${m.fehler?elioFett(m.text):elioReich(m.text)}${verb}</div>${quellen}`;
   }
   function elioBody(){ const el=document.getElementById("elio-body"); if(!el) return;
     if(!ELIO.verlauf.length&&!ELIO.denkt){
-      el.classList.add("leer");
-      el.innerHTML=`<div class="elio-hallo"><span class="elio-gross">${MARK}</span><b>Wie kann ich helfen?</b>
-        <p>Frag mich zum Betriebshandbuch, zu Abläufen, Normen oder Prüfungen.</p>
-        <div class="elio-vor">${VORSCHLAEGE.map(v=>`<button class="elio-chip" data-elio="vor" data-t="${esc0(v)}"><span class="ic">${ASK}</span><span>${esc0(v)}</span><span class="ar">${CHEV}</span></button>`).join("")}</div></div>`;
+      el.classList.add("leer"); const vn=elioVorname(), gr=elioGruss();
+      el.innerHTML=`<div class="elio-hallo"><b>${esc0(gr.g)}${vn?", "+esc0(vn):""} <span class="elio-emo">${gr.e}</span></b>
+        <p>${esc0(gr.sub)}</p></div>`;
       return;
     }
     el.classList.remove("leer");
@@ -379,20 +563,22 @@
   function elioVP(){ const p=document.getElementById("elio-panel"); if(!p) return;
     if(window.matchMedia&&window.matchMedia("(min-width:1024px)").matches){ p.style.height=""; return; }
     const h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight; if(h) p.style.height=Math.round(h)+"px"; }
-  function elioPanelHTML(){ const verbunden=(typeof kiAn==="function"&&kiAn());
+  function elioPanelHTML(){ const verbunden=(typeof kiAn==="function"&&kiAn()); const mod=elioModell();
     return `<div class="elio-back" id="elio-back"></div>
     <section class="elio-panel" id="elio-panel" role="dialog" aria-label="${NAME}">
       <div class="elio-kopf">
-        <button class="elio-kbtn" data-elio="draw" aria-label="Menü" title="Menü">${HAM}</button>
         <button class="elio-kbtn" data-elio="zu" aria-label="Elio schließen" title="Schließen">${XICON}</button>
+        <button class="elio-kbtn" id="elio-kruf" data-elio="call" aria-label="${NAME} anrufen" title="Anrufen">${PHONE}</button>
       </div>
       <div class="elio-body" id="elio-body"></div>
       <div class="elio-fuss">
         <div class="elio-thumbs" id="elio-thumbs"></div>
+        <div class="elio-files" id="elio-files"></div>
         <div class="elio-pill${SR?"":" hat"}" id="elio-pill">
-        <textarea class="elio-ein" id="elio-ein" rows="1" placeholder="Frag ${NAME} …" enterkeyhint="send"></textarea>
+        <textarea class="elio-ein" id="elio-ein" rows="1" placeholder="${NAME} fragen" enterkeyhint="send"></textarea>
         <div class="elio-pzeile">
-          <button class="elio-plusbtn" data-elio="plus" aria-label="Anhängen" title="Foto anhängen">${PLUS}</button>
+          <button class="elio-plusbtn" data-elio="plus" aria-label="Anhängen" title="Anhängen">${PLUS}</button>
+          <button class="elio-modsel" data-elio="modsel" aria-label="Modell wählen" title="Modell wählen"><span class="mname">${esc0(mod.name)}</span>${CHEVDN}</button>
           <span class="elio-sp"></span>
           ${SR?`<button class="elio-micbtn" data-elio="mic" aria-label="Sprechen" title="Sprechen">${MIC}</button>`:""}
           <button class="elio-send" data-elio="senden" aria-label="Senden">${UP}</button>
@@ -415,6 +601,17 @@
       <div class="elio-pop elio-pop-plus" id="elio-plus" role="menu">
         <button class="elio-pi" data-elio="foto" data-cap="1">${CAM}<span>Kamera</span></button>
         <button class="elio-pi" data-elio="foto">${PHOTO}<span>Fotos</span></button>
+        <button class="elio-pi" data-elio="datei">${FILE}<span>Dateien</span></button>
+        <button class="elio-pi" data-elio="plug2">${PLUG}<span>Plugins</span></button>
+      </div>
+      <div class="elio-pop elio-pop-mod" id="elio-mod" role="menu">
+        ${MODELLE.map(mo=>`<button class="elio-pi ${mo.id===ELIO.modell?"akt":""}" data-elio="modpick" data-id="${mo.id}"><span class="elio-mi"><b>${esc0(mo.name)}</b><small>${esc0(mo.sub)}</small></span></button>`).join("")}
+      </div>
+      <div class="elio-pop elio-pop-plug" id="elio-plug" role="menu">
+        <div class="elio-plugh">Plugins <span>bald</span></div>
+        <button class="elio-pi" data-elio="plugsoon">${BOOK}<span>Betriebshandbuch</span></button>
+        <button class="elio-pi" data-elio="plugsoon">${SEARCH}<span>Material finden</span></button>
+        <button class="elio-pi" data-elio="plugsoon">${CHATI}<span>Kundenakte</span></button>
       </div>
       ${ELIO.leser?elioLeserHTML(ELIO.leser):""}
     </section>`; }
@@ -422,7 +619,7 @@
   function elioMount(){ elioStil(); let root=document.getElementById("elio-root");
     if(!root){ root=document.createElement("div"); root.id="elio-root"; document.body.appendChild(root); }
     root.innerHTML=`<button class="elio-fab" data-elio="auf" aria-label="${NAME} öffnen" title="${NAME} fragen">${MARK}<span class="elio-fabt">${NAME}</span></button>`+(ELIO.offen?elioPanelHTML():"");
-    if(ELIO.offen){ elioBody(); elioThumbs(); elioVP(); requestAnimationFrame(()=>{ const b=document.getElementById("elio-back"),p=document.getElementById("elio-panel"); if(b)b.classList.add("auf"); if(p)p.classList.add("auf"); elioVP(); elioRunter(); });
+    if(ELIO.offen){ elioBody(); elioThumbs(); elioFiles(); elioVP(); requestAnimationFrame(()=>{ const b=document.getElementById("elio-back"),p=document.getElementById("elio-panel"); if(b)b.classList.add("auf"); if(p)p.classList.add("auf"); elioVP(); elioRunter(); });
       const ein=document.getElementById("elio-ein"), pill=document.getElementById("elio-pill");
       if(ein){ ein.addEventListener("input",()=>{ ein.style.height="auto"; ein.style.height=Math.min(120,ein.scrollHeight)+"px"; if(pill&&SR) pill.classList.toggle("hat",!!ein.value.trim()); });
         ein.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); const t=ein.value; ein.value=""; ein.style.height="auto"; elioSenden(t); } }); }
@@ -430,10 +627,11 @@
   }
   function elioAuf(){ if(ELIO.offen) return; ELIO.offen=true; elioMount(); setTimeout(()=>{const e=document.getElementById("elio-ein"); if(e&&window.matchMedia("(min-width:1024px)").matches)e.focus();},260); }
   function elioZu(){ if(!ELIO.offen) return; elioSichern(); const b=document.getElementById("elio-back"),p=document.getElementById("elio-panel");
+    if(ELIO.call){ try{ clearTimeout(ELIO.call.conT); clearInterval(ELIO.call.timer); clearInterval(ELIO.call.sprT); }catch(e){} ELIO.call=null; }
     ELIO._listening=false; if(ELIO._rec){ try{ELIO._rec.stop();}catch(e){} } elioBandStop(); ELIO.leser=null; ELIO.draw=false; ELIO.menu=null;
     if(p)p.classList.remove("auf"); if(b)b.classList.remove("auf"); ELIO.offen=false; setTimeout(elioMount,230); }
-  function elioNeu(){ elioSichern(); ELIO.verlauf=[]; ELIO.chatId=null; ELIO.bilder=[]; ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
-    elioDraw(false); elioPop(null); elioThumbs();
+  function elioNeu(){ elioSichern(); ELIO.verlauf=[]; ELIO.chatId=null; ELIO.bilder=[]; ELIO.dateien=[]; ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
+    elioDraw(false); elioPop(null); elioThumbs(); elioFiles();
     const ein=document.getElementById("elio-ein"); if(ein){ ein.value=""; ein.style.height="auto"; }
     const pill=document.getElementById("elio-pill"); if(pill)pill.classList.toggle("hat",!SR);
     elioBody(); if(ein)ein.focus(); }
@@ -446,23 +644,42 @@
     if(a==="draw"){ elioDraw(true); return; }
     if(a==="drawzu"){ elioDraw(false); return; }
     if(a==="plus"){ elioPop(ELIO.menu==="plus"?null:"plus"); return; }
+    if(a==="modsel"){ elioPop(ELIO.menu==="mod"?null:"mod"); return; }
+    if(a==="modpick"){ elioModWahl(t.dataset.id); return; }
+    if(a==="plug2"){ elioPop(ELIO.menu==="plug"?null:"plug"); return; }
+    if(a==="plugsoon"){ elioPlugBald(); return; }
     if(a==="popzu"){ elioPop(null); return; }
     if(a==="leeren"){ elioLeeren(); return; }
     if(a==="chat"){ elioChatOeffnen(t.dataset.id); return; }
     if(a==="foto"){ elioFoto(t.dataset.cap); return; }
+    if(a==="datei"){ elioDatei(); return; }
     if(a==="thumbweg"){ const i=+t.dataset.i; if(i>=0){ ELIO.bilder.splice(i,1); elioThumbs(); } return; }
-    if(a==="vor"){ elioSenden(t.dataset.t); return; }
+    if(a==="dateiweg"){ const i=+t.dataset.i; if(i>=0){ ELIO.dateien.splice(i,1); elioFiles(); } return; }
     if(a==="senden"){ const ein=document.getElementById("elio-ein"); if(ein){ const v=ein.value; ein.value=""; ein.style.height="auto"; elioSenden(v); } return; }
     if(a==="mic"){ elioMic(); return; }
     if(a==="micab"){ elioMicStop(true,false); return; }
     if(a==="micstop"){ elioMicStop(false,false); return; }
     if(a==="micok"){ elioMicStop(false,true); return; }
+    if(a==="call"){ elioCallStart(); return; }
+    if(a==="callmin"){ elioCallMin(true); return; }
+    if(a==="callrestore"){ elioCallMin(false); return; }
+    if(a==="callmute"){ elioCallMute(); return; }
+    if(a==="callspk"){ elioCallSpk(); return; }
+    if(a==="callend"){ elioCallEnd(); return; }
     if(a==="quelle"){ elioLeser(t.dataset.id); return; }
     if(a==="leserzu"){ elioLeserZu(); return; }
     if(a==="verbinden"||a==="verbinden2"){ elioPop(null); if(typeof kiVerbinden==="function") kiVerbinden(); return; }
   });
-  document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if(ELIO._rec){ elioMicStop(true,false); } else if(ELIO.menu){ elioPop(null); } else if(ELIO.draw){ elioDraw(false); } else if(ELIO.leser){ elioLeserZu(); } else if(ELIO.offen){ elioZu(); } } });
+  /* Klick auf den Anruf-Balken (minimiert) selbst öffnet wieder gross */
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if(ELIO.call){ if(!ELIO.call.min) elioCallMin(true); else elioCallEnd(); } else if(ELIO._rec){ elioMicStop(true,false); } else if(ELIO.menu){ elioPop(null); } else if(ELIO.draw){ elioDraw(false); } else if(ELIO.leser){ elioLeserZu(); } else if(ELIO.offen){ elioZu(); } } });
   document.addEventListener("click",e=>{ if(ELIO.offen&&e.target&&e.target.id==="elio-back") elioZu(); });
+  /* Verlauf-Schublade per Wischgeste vom linken Rand oeffnen (statt Menue-Knopf) */
+  let _elioTx=0,_elioTy=0,_elioSw=false;
+  document.addEventListener("touchstart",e=>{ if(!ELIO.offen||ELIO.call||ELIO.leser||ELIO.menu||ELIO.draw){ _elioSw=false; return; }
+    const t=e.touches&&e.touches[0]; if(!t) return; _elioTx=t.clientX; _elioTy=t.clientY; _elioSw=(_elioTx<=30); },{passive:true});
+  document.addEventListener("touchmove",e=>{ if(!_elioSw) return; const t=e.touches&&e.touches[0]; if(!t) return;
+    if((t.clientX-_elioTx)>55 && Math.abs(t.clientY-_elioTy)<45){ _elioSw=false; elioDraw(true); } },{passive:true});
+  document.addEventListener("touchend",()=>{ _elioSw=false; },{passive:true});
   if(window.visualViewport){ window.visualViewport.addEventListener("resize",()=>{ if(ELIO.offen) elioVP(); }); window.visualViewport.addEventListener("scroll",()=>{ if(ELIO.offen) elioVP(); }); }
 
   /* ---- Nur anzeigen, wenn in der App angemeldet (nicht auf der Login-Seite) ---- */
