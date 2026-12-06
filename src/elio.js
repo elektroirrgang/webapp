@@ -103,8 +103,8 @@
     .elio-ein:focus{outline:none}
     .elio-pzeile{display:flex;align-items:center;gap:2px}
     .elio-pzeile .elio-sp{flex:1}
-    .elio-micbtn{width:40px;height:40px;flex:0 0 auto;border:0;border-radius:50%;background:transparent;color:var(--erot);cursor:pointer;display:flex;align-items:center;justify-content:center}
-    .elio-micbtn svg{width:23px;height:23px}
+    .elio-micbtn{width:44px;height:44px;flex:0 0 auto;border:0;border-radius:50%;background:transparent;color:var(--on-surface,#1b1e24);cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .elio-micbtn svg{width:27px;height:27px}
     .elio-send{width:40px;height:40px;flex:0 0 auto;border:0;border-radius:50%;background:var(--erot);color:#fff;cursor:pointer;display:none;align-items:center;justify-content:center}
     .elio-send svg{width:21px;height:21px}
     .elio-pill.hat .elio-send{display:flex}
@@ -354,7 +354,7 @@
   function elioLeserZu(){ ELIO.leser=null; const l=document.getElementById("elio-leser"); if(l)l.remove(); }
 
   /* ---- Oberfläche ---- */
-  const VORSCHLAEGE=["Welche Prüffristen gelten?","Wie läuft ein E-Check ab?","Was tun bei einem Stromunfall?"];
+  const VORSCHLAEGE=[];  /* keine automatischen Vorschlaege (Max 06.12.2026) */
   function elioFett(t){ return esc0(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>"); }
   function elioBlase(m){
     if(m.von==="ich"){ const bi=(m.bilder&&m.bilder.length)?`<div class="elio-bbild">${m.bilder.map(u=>`<img src="${esc0(u)}" alt="">`).join("")}</div>`:""; const t=esc0(m.text);
