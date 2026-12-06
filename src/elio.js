@@ -8,7 +8,7 @@
   if(window.__elioInit) return; window.__elioInit=true;
   const NAME="Elio";
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  const ELIO={offen:false,denkt:false,streamt:false,verlauf:[],leser:null,_rec:null,hoert:false,draw:false,menu:null,bilder:[],chatId:null,chats:[]};
+  const ELIO={offen:false,denkt:false,streamt:false,verlauf:[],leser:null,_rec:null,_listening:false,hoert:false,draw:false,menu:null,bilder:[],chatId:null,chats:[]};
   try{ ELIO.chats=JSON.parse(localStorage.getItem("elio_chats")||"[]")||[]; }catch(e){ ELIO.chats=[]; }
   /* Klassischer AI-Funke (4-Zacken-Stern) */
   const MARK='<svg class="elio-spark" viewBox="0 0 48 48" fill="currentColor"><path class="sp" d="M24 2.5C25.2 16 32 22.8 45.5 24 32 25.2 25.2 32 24 45.5 22.8 32 16 25.2 2.5 24 16 22.8 22.8 16 24 2.5Z"/></svg>';
@@ -37,7 +37,7 @@
   /* ---- Stil (einmalig) ---- */
   function elioStil(){ if(document.getElementById("elio-style")) return; const s=document.createElement("style"); s.id="elio-style";
     s.textContent=`
-    #elio-root{position:fixed;z-index:9998;font-family:var(--font,inherit);--erot:var(--primary,#C8102E);--efl:#FBE8E8}
+    #elio-root{position:fixed;z-index:9998;font-family:var(--font,inherit);--erot:#E20019;--efl:#FBE8E8}
     .elio-fab{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9998;width:54px;height:54px;border:0;border-radius:50%;background:var(--erot);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.18);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .16s ease,box-shadow .16s ease}
     .elio-fab svg{width:26px;height:26px}
     .elio-fab:active{transform:scale(.95)}
@@ -107,7 +107,6 @@
     .elio-micbtn svg{width:23px;height:23px}
     .elio-send{width:40px;height:40px;flex:0 0 auto;border:0;border-radius:50%;background:var(--erot);color:#fff;cursor:pointer;display:none;align-items:center;justify-content:center}
     .elio-send svg{width:21px;height:21px}
-    .elio-pill.hat .elio-micbtn{display:none}
     .elio-pill.hat .elio-send{display:flex}
     /* Sprachaufnahme im Eingabefeld */
     .elio-rec{display:none;width:100%;box-sizing:border-box;align-items:center;gap:8px;min-height:48px;padding:3px 2px}
@@ -287,33 +286,47 @@
     const pb=document.getElementById("elio-popback"),o=document.getElementById("elio-opt"),p=document.getElementById("elio-plus");
     if(o)o.classList.toggle("auf",which==="opt"); if(p)p.classList.toggle("auf",which==="plus"); if(pb)pb.classList.toggle("auf",!!which); }
   /* Spracheingabe */
-  function elioMic(){ if(!SR||ELIO._rec) return;
-    const rec=new SR(); ELIO._rec=rec; ELIO._ab=false; ELIO._send=false; rec.lang="de-DE"; rec.interimResults=true; rec.continuous=false;
-    const ein=document.getElementById("elio-ein"); const basis=ein?ein.value.trim():""; ELIO._basis=basis;
+  function elioMic(){ if(!SR||ELIO._listening) return;
+    const ein=document.getElementById("elio-ein"); ELIO._basis0=ein?ein.value.trim():""; ELIO._basis=ELIO._basis0; ELIO._laufend="";
+    ELIO._listening=true; ELIO._ab=false; ELIO._send=false; ELIO._recT0=Date.now();
     const pill=document.getElementById("elio-pill"); if(pill)pill.classList.add("rec"); ELIO.hoert=true;
-    rec.onresult=e=>{ let t=""; for(let i=0;i<e.results.length;i++) t+=e.results[i][0].transcript; if(ein) ein.value=(basis?basis+" ":"")+t; };
-    rec.onerror=()=>{};
-    rec.onend=()=>{ ELIO._rec=null; ELIO.hoert=false; elioWelleStop(); const p=document.getElementById("elio-pill"); if(p)p.classList.remove("rec");
-      const el=document.getElementById("elio-ein");
-      if(ELIO._ab&&el) el.value=ELIO._basis||"";
-      if(el){ el.style.height="auto"; el.style.height=Math.min(120,el.scrollHeight)+"px"; const pp=document.getElementById("elio-pill"); if(pp&&SR)pp.classList.toggle("hat",!!el.value.trim()); }
-      if(!ELIO._ab&&ELIO._send&&el&&el.value.trim()){ const v=el.value; el.value=""; el.style.height="auto"; elioSenden(v); }
-      else if(el) el.focus();
-      ELIO._ab=false; ELIO._send=false; };
-    try{ rec.start(); elioWelleStart(); }catch(e){ ELIO._rec=null; ELIO.hoert=false; elioWelleStop(); if(pill)pill.classList.remove("rec"); } }
-  function elioMicStop(ab,send){ ELIO._ab=!!ab; ELIO._send=!!send; if(ELIO._rec){ try{ ab?ELIO._rec.abort():ELIO._rec.stop(); }catch(e){} } }
+    elioWelleStart(); elioRecGo(); }
+  function elioRecGo(){ if(!ELIO._listening||!SR) return;
+    let rec; try{ rec=new SR(); }catch(e){ return; } ELIO._rec=rec;
+    rec.lang="de-DE"; rec.interimResults=true; try{ rec.continuous=true; }catch(e){}
+    const ein=document.getElementById("elio-ein");
+    rec.onresult=e=>{ let t=""; for(let i=0;i<e.results.length;i++) t+=e.results[i][0].transcript; ELIO._laufend=t;
+      if(ein) ein.value=(ELIO._basis?ELIO._basis+" ":"")+t; };
+    rec.onerror=ev=>{ const er=ev&&ev.error; if(er==="not-allowed"||er==="service-not-allowed"||er==="audio-capture"){ ELIO._listening=false; } };
+    rec.onend=()=>{ ELIO._rec=null;
+      if(ELIO._laufend){ ELIO._basis=((ELIO._basis?ELIO._basis+" ":"")+ELIO._laufend).trim(); ELIO._laufend=""; }
+      if(ELIO._listening && (Date.now()-ELIO._recT0)<120000){ setTimeout(elioRecGo,120); return; }
+      elioRecEnde(); };
+    try{ rec.start(); }catch(e){ ELIO._rec=null; if(ELIO._listening) setTimeout(elioRecGo,200); } }
+  function elioRecEnde(){ ELIO._listening=false; ELIO._rec=null; elioWelleStop(); ELIO.hoert=false;
+    const p=document.getElementById("elio-pill"); if(p)p.classList.remove("rec");
+    const el=document.getElementById("elio-ein");
+    if(el){ el.value=ELIO._ab?(ELIO._basis0||""):(ELIO._basis||el.value);
+      el.style.height="auto"; el.style.height=Math.min(120,el.scrollHeight)+"px";
+      const pp=document.getElementById("elio-pill"); if(pp&&SR)pp.classList.toggle("hat",!!el.value.trim()); }
+    if(!ELIO._ab&&ELIO._send&&el&&el.value.trim()){ const v=el.value; el.value=""; el.style.height="auto"; elioSenden(v); }
+    else if(el) el.focus();
+    ELIO._ab=false; ELIO._send=false; }
+  function elioMicStop(ab,send){ ELIO._ab=!!ab; ELIO._send=!!send; ELIO._listening=false;
+    if(ELIO._rec){ try{ ab?ELIO._rec.abort():ELIO._rec.stop(); }catch(e){ elioRecEnde(); } }
+    else { elioRecEnde(); } }
   /* Live-Pegel der Wellenform übers Mikrofon */
   function elioWelleStart(){ try{
       if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) return;
       const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
       navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
-        if(!ELIO._rec){ try{stream.getTracks().forEach(t=>t.stop());}catch(e){} return; }
+        if(!ELIO._listening){ try{stream.getTracks().forEach(t=>t.stop());}catch(e){} return; }
         ELIO._stream=stream; const ctx=new AC(); ELIO._actx=ctx; try{ ctx.resume(); }catch(e){}
         const src=ctx.createMediaStreamSource(stream); const an=ctx.createAnalyser(); an.fftSize=64; an.smoothingTimeConstant=0.72; src.connect(an);
         const bins=an.frequencyBinCount, data=new Uint8Array(bins);
         const wave=document.querySelector("#elio-root .elio-wave"); if(wave)wave.classList.add("live");
         const bars=wave?Array.from(wave.querySelectorAll("i")):[];
-        const tick=()=>{ if(!ELIO._rec||!bars.length){ return; } an.getByteFrequencyData(data);
+        const tick=()=>{ if(!ELIO._listening||!bars.length){ return; } an.getByteFrequencyData(data);
           for(let i=0;i<bars.length;i++){ const bi=Math.min(bins-1,Math.floor(i/bars.length*bins)); const v=data[bi]/255; bars[i].style.height=(5+Math.round(v*v*28))+"px"; }
           ELIO._raf=requestAnimationFrame(tick); };
         ELIO._raf=requestAnimationFrame(tick);
@@ -422,7 +435,7 @@
   }
   function elioAuf(){ if(ELIO.offen) return; ELIO.offen=true; elioMount(); setTimeout(()=>{const e=document.getElementById("elio-ein"); if(e&&window.matchMedia("(min-width:1024px)").matches)e.focus();},260); }
   function elioZu(){ if(!ELIO.offen) return; elioSichern(); const b=document.getElementById("elio-back"),p=document.getElementById("elio-panel");
-    if(ELIO._rec){ try{ELIO._rec.stop();}catch(e){} } elioWelleStop(); ELIO.leser=null; ELIO.draw=false; ELIO.menu=null;
+    ELIO._listening=false; if(ELIO._rec){ try{ELIO._rec.stop();}catch(e){} } elioWelleStop(); ELIO.leser=null; ELIO.draw=false; ELIO.menu=null;
     if(p)p.classList.remove("auf"); if(b)b.classList.remove("auf"); ELIO.offen=false; setTimeout(elioMount,230); }
   function elioNeu(){ elioSichern(); ELIO.verlauf=[]; ELIO.chatId=null; ELIO.bilder=[]; ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
     elioDraw(false); elioPop(null); elioThumbs();
