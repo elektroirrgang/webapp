@@ -37,7 +37,7 @@
   /* ---- Stil (einmalig) ---- */
   function elioStil(){ if(document.getElementById("elio-style")) return; const s=document.createElement("style"); s.id="elio-style";
     s.textContent=`
-    #elio-root{position:fixed;z-index:9998;font-family:var(--font,inherit);--erot:#E20019;--efl:#FBE8E8}
+    #elio-root{position:fixed;z-index:9998;font-family:var(--font,inherit);--erot:#E20019;--efl:rgba(226,0,25,.14)}
     .elio-fab{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9998;width:54px;height:54px;border:0;border-radius:50%;background:var(--erot);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.18);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .16s ease,box-shadow .16s ease}
     .elio-fab svg{width:26px;height:26px}
     .elio-fab:active{transform:scale(.95)}
@@ -88,9 +88,9 @@
     /* Quellen unter der Antwort */
     .elio-q{display:flex;flex-direction:column;gap:7px;margin:2px 0 14px;align-self:stretch}
     .elio-quh{font-size:11px;font-weight:700;color:var(--on-sv,#9aa0a8);text-transform:uppercase;letter-spacing:.04em;margin-bottom:1px}
-    .elio-quelle{display:flex;align-items:center;gap:11px;width:100%;box-sizing:border-box;text-align:left;border:1px solid var(--outline-variant,rgba(0,0,0,.1));background:transparent;border-radius:13px;padding:10px 12px;cursor:pointer;color:var(--on-surface,#1b1e24)}
-    .elio-quelle:active{background:rgba(128,128,128,.07)}
-    .elio-quelle .elio-bk{width:30px;height:30px;border-radius:9px;background:var(--efl);color:var(--erot);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+    .elio-quelle{display:flex;align-items:center;gap:11px;width:100%;box-sizing:border-box;text-align:left;border:0;background:var(--sc,#EFF0F3);border-radius:15px;padding:12px 13px;cursor:pointer;color:var(--on-surface,#1b1e24)}
+    .elio-quelle:active{background:var(--sc-high,#E8E9ED)}
+    .elio-quelle .elio-bk{width:32px;height:32px;border-radius:9px;background:var(--erot);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
     .elio-quelle .elio-bk svg{width:17px;height:17px}
     .elio-quelle .elio-qt{min-width:0;line-height:1.3}
     .elio-quelle .elio-qt b{display:block;font-size:13.5px}
