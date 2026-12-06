@@ -466,9 +466,13 @@
   if(window.visualViewport){ window.visualViewport.addEventListener("resize",()=>{ if(ELIO.offen) elioVP(); }); window.visualViewport.addEventListener("scroll",()=>{ if(ELIO.offen) elioVP(); }); }
 
   /* ---- Nur anzeigen, wenn in der App angemeldet (nicht auf der Login-Seite) ---- */
-  function elioErlaubt(){ try{ if(typeof ME==="undefined"||!ME) return false; if("signedIn" in ME) return !!ME.signedIn; return !!document.getElementById("app"); }catch(e){ return false; } }
+  function elioErlaubt(){ try{
+    if(!/\/uebersicht(\/|$)/.test(location.pathname)) return false;   /* Elio nur in der Übersicht-App */
+    if(!window.__elioStart) return false;                            /* und nur auf der Start-Ansicht (von der App gesetzt) */
+    if(typeof ME==="undefined"||!ME) return false; if("signedIn" in ME) return !!ME.signedIn; return !!document.getElementById("app"); }catch(e){ return false; } }
   function elioSync(){ const root=document.getElementById("elio-root"); const an=elioErlaubt();
     if(an&&!root){ elioMount(); } else if(root){ root.style.display=an?"":"none"; } }
+  window.elioSync=elioSync;
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",()=>{ elioSync(); });
   else elioSync();
   setInterval(elioSync,1500);
