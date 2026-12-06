@@ -38,7 +38,7 @@
   function elioStil(){ if(document.getElementById("elio-style")) return; const s=document.createElement("style"); s.id="elio-style";
     s.textContent=`
     #elio-root{position:fixed;z-index:9998;font-family:var(--font,inherit);--erot:var(--fab,#E11D2F);--efl:var(--pc,#FFDAD8)}
-    .elio-fab{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9998;width:56px;height:56px;border:0;border-radius:16px;background:var(--fab,#E11D2F);color:var(--on-fab,#fff);box-shadow:var(--e3,0 6px 18px rgba(0,0,0,.28));cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .16s ease,box-shadow .16s ease}
+    .elio-fab{position:fixed;right:18px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:9998;width:56px;height:56px;border:0;border-radius:16px;background:var(--fab,#E11D2F);color:var(--on-fab,#fff);box-shadow:var(--e3,0 6px 18px rgba(0,0,0,.28));cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .16s ease,box-shadow .16s ease}
     .elio-fab svg{width:26px;height:26px}
     .elio-fab:active{transform:scale(.95)}
     @media (hover:hover) and (pointer:fine){.elio-fab:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,0,0,.3)}}
