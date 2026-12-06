@@ -119,11 +119,8 @@
     .elio-rok{width:40px;height:40px;flex:0 0 auto;border:0;border-radius:50%;background:var(--erot);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
     .elio-rok svg{width:21px;height:21px}
     .elio-wave{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;height:34px;overflow:hidden;padding:0 4px}
-    .elio-wave i{width:3px;flex:0 0 auto;height:5px;border-radius:3px;background:var(--on-surface,#fff);opacity:.5;animation:elioWav 1.5s ease-in-out infinite}
-    @keyframes elioWav{0%,100%{height:5px;opacity:.4}50%{height:13px;opacity:.75}}
-    .elio-wave.laut i{opacity:1;animation:elioWavL .5s ease-in-out infinite}
-    @keyframes elioWavL{0%,100%{height:5px}50%{height:28px}}
-    @media (prefers-reduced-motion:reduce){.elio-wave i,.elio-wave.laut i{animation:none;height:14px}}
+    .elio-wave i{width:3px;flex:0 0 auto;height:5px;border-radius:3px;background:var(--on-surface,#fff);opacity:.5;transition:height .09s linear,opacity .09s linear}
+    @media (prefers-reduced-motion:reduce){.elio-wave i{transition:none}}
     /* Betriebshandbuch-Leser (Vollbild in Elio) */
     .elio-leser{position:absolute;inset:0;z-index:5;background:var(--surface,#fff);display:flex;flex-direction:column}
     .elio-lkopf{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 10px}
@@ -291,7 +288,7 @@
     const ein=document.getElementById("elio-ein"); ELIO._basis0=ein?ein.value.trim():""; ELIO._basis=ELIO._basis0; ELIO._laufend="";
     ELIO._listening=true; ELIO._ab=false; ELIO._send=false; ELIO._recT0=Date.now();
     const pill=document.getElementById("elio-pill"); if(pill)pill.classList.add("rec"); ELIO.hoert=true;
-    elioRecGo(); }
+    elioBandStart(); elioRecGo(); }
   function elioRecGo(){ if(!ELIO._listening||!SR) return;
     let rec; try{ rec=new SR(); }catch(e){ ELIO._listening=false; return; } ELIO._rec=rec;
     rec.lang="de-DE"; rec.interimResults=true; try{ rec.continuous=false; }catch(e){}
@@ -306,7 +303,7 @@
       if(ELIO._listening && (Date.now()-ELIO._recT0)<120000){ setTimeout(elioRecGo,250); return; }
       elioRecEnde(); };
     try{ rec.start(); }catch(e){ ELIO._rec=null; if(ELIO._listening) setTimeout(elioRecGo,300); } }
-  function elioRecEnde(){ ELIO._listening=false; ELIO._rec=null; ELIO.hoert=false;
+  function elioRecEnde(){ ELIO._listening=false; ELIO._rec=null; ELIO.hoert=false; elioBandStop();
     const p=document.getElementById("elio-pill"); if(p)p.classList.remove("rec");
     const el=document.getElementById("elio-ein");
     if(el){ el.value=ELIO._ab?(ELIO._basis0||""):(ELIO._basis||el.value);
@@ -315,7 +312,22 @@
     if(!ELIO._ab&&ELIO._send&&el&&el.value.trim()){ const v=el.value; el.value=""; el.style.height="auto"; elioSenden(v); }
     else if(el) el.focus();
     ELIO._ab=false; ELIO._send=false; }
-  function elioLaut(on){ const w=document.querySelector("#elio-root .elio-wave"); if(w)w.classList.toggle("laut",!!on); }
+  /* Durchlaufendes Band: Balken wandern von rechts nach links; Hoehe richtet sich
+     nach der Sprech-Aktivitaet (hoch beim Sprechen, flach in Pausen). */
+  function elioLaut(on){ ELIO._lvlT = on?0.92:0.13; }
+  function elioBandStart(){ elioBandStop(); ELIO._lvl=0.1; ELIO._lvlT=0.15;
+    const wave=document.querySelector("#elio-root .elio-wave"); if(!wave) return;
+    const bars=Array.prototype.slice.call(wave.querySelectorAll("i")); if(!bars.length) return;
+    const H=bars.map(function(){ return 0.07; });
+    ELIO._band=setInterval(function(){
+      ELIO._lvl += ((ELIO._lvlT||0.15)-ELIO._lvl)*0.3;
+      H.shift();
+      const hi=ELIO._lvl>0.3, jit=hi?(0.5+Math.random()*0.5):(0.3+Math.random()*0.55);
+      H.push(Math.max(0.06, ELIO._lvl*jit));
+      for(let i=0;i<bars.length;i++){ const v=H[i]; bars[i].style.height=(4+Math.round(v*26))+"px"; bars[i].style.opacity=(0.4+v*0.6).toFixed(2); }
+    },70); }
+  function elioBandStop(){ if(ELIO._band){ clearInterval(ELIO._band); ELIO._band=null; }
+    const wave=document.querySelector("#elio-root .elio-wave"); if(wave) wave.querySelectorAll("i").forEach(function(b){ b.style.height=""; b.style.opacity=""; }); }
   function elioMicStop(ab,send){ ELIO._ab=!!ab; ELIO._send=!!send; ELIO._listening=false;
     if(ELIO._rec){ try{ ab?ELIO._rec.abort():ELIO._rec.stop(); }catch(e){ elioRecEnde(); } }
     else { elioRecEnde(); } }
@@ -418,7 +430,7 @@
   }
   function elioAuf(){ if(ELIO.offen) return; ELIO.offen=true; elioMount(); setTimeout(()=>{const e=document.getElementById("elio-ein"); if(e&&window.matchMedia("(min-width:1024px)").matches)e.focus();},260); }
   function elioZu(){ if(!ELIO.offen) return; elioSichern(); const b=document.getElementById("elio-back"),p=document.getElementById("elio-panel");
-    ELIO._listening=false; if(ELIO._rec){ try{ELIO._rec.stop();}catch(e){} } ELIO.leser=null; ELIO.draw=false; ELIO.menu=null;
+    ELIO._listening=false; if(ELIO._rec){ try{ELIO._rec.stop();}catch(e){} } elioBandStop(); ELIO.leser=null; ELIO.draw=false; ELIO.menu=null;
     if(p)p.classList.remove("auf"); if(b)b.classList.remove("auf"); ELIO.offen=false; setTimeout(elioMount,230); }
   function elioNeu(){ elioSichern(); ELIO.verlauf=[]; ELIO.chatId=null; ELIO.bilder=[]; ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
     elioDraw(false); elioPop(null); elioThumbs();
