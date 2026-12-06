@@ -49,7 +49,9 @@
     @media (min-width:1024px){ .elio-panel{left:auto;right:18px;bottom:18px;top:18px;width:440px;height:auto;border-radius:20px;transform:translateX(130%);overflow:hidden} .elio-panel.auf{transform:translateX(0)} }
     /* Kopf – schlicht */
     .elio-kopf{position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:calc(9px + env(safe-area-inset-top,0px)) 8px 9px}
-    .elio-krecht{display:flex;align-items:center;gap:0}
+    .elio-krecht{display:flex;align-items:center;gap:8px}
+    .elio-kopf .elio-kbtn{background:var(--surface,#fff);box-shadow:0 2px 7px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.04)}
+    .elio-kopf .elio-kbtn:active{background:var(--sc-low,#eef0f3)}
     .elio-kbtn{width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--on-surface,#1b1e24);cursor:pointer;display:flex;align-items:center;justify-content:center}
     .elio-kbtn:active{background:rgba(128,128,128,.14)}
     .elio-kbtn svg{width:23px;height:23px}
@@ -326,7 +328,7 @@
     <section class="elio-panel" id="elio-panel" role="dialog" aria-label="${NAME}">
       <div class="elio-kopf">
         <button class="elio-kbtn" data-elio="draw" aria-label="Menü" title="Menü">${HAM}</button>
-        <div class="elio-ktt"><span class="elio-kf">${MARK}</span>${NAME}${verbunden?"":`<span class="elio-off">· offline</span>`}</div>
+        <div class="elio-ktt"><span class="elio-kf">${MARK}</span>${NAME}</div>
         <div class="elio-krecht">
           <button class="elio-kbtn" data-elio="neu" aria-label="Neuer Chat" title="Neuer Chat">${COMPOSE}</button>
           <button class="elio-kbtn" data-elio="opt" aria-label="Optionen" title="Optionen">${DOTS}</button>
