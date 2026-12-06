@@ -3870,8 +3870,7 @@ async function sigOpen(k){
   el.innerHTML=`<div class="sf-head"><button class="btn-text" data-sf="cancel">Abbrechen</button><b>${k==="sigP"?"Unterschrift Prüfer":"Unterschrift Auftraggeber"}</b><button class="btn-text" data-sf="clear">Löschen</button><button class="btn-filled sm" data-sf="ok">Übernehmen</button></div>
     <div class="sf-body"><canvas></canvas><div class="sf-line"></div><p>${esc(nm)}${nm?" · ":""}mit dem Finger oder Stift unterschreiben</p></div>`;
   const handy=Math.min(innerWidth,innerHeight)<600; let fs=false, lock=false;
-  if(handy){ try{ if(window.querErlaubt) querErlaubt(true); }catch(e){}
-    try{ if(document.documentElement.requestFullscreen&&!document.fullscreenElement){ await document.documentElement.requestFullscreen({navigationUI:"hide"}); fs=true; } }catch(e){}
+  if(handy){ try{ if(document.documentElement.requestFullscreen&&!document.fullscreenElement){ await document.documentElement.requestFullscreen({navigationUI:"hide"}); fs=true; } }catch(e){}
     try{ if(screen.orientation&&screen.orientation.lock){ await screen.orientation.lock("landscape"); lock=true; await new Promise(r=>setTimeout(r,350)); } }catch(e){} }
   document.body.appendChild(el); document.body.style.overflow="hidden";
   const quer=()=>handy&&innerHeight>innerWidth; el.classList.toggle("quer",quer());
@@ -3890,7 +3889,7 @@ async function sigOpen(k){
   c.addEventListener("pointermove",e=>{ if(!on) return; const p=pos(e); x.beginPath(); x.moveTo(last[0],last[1]); x.lineTo(p[0],p[1]); x.stroke(); last=p; ink=true; });
   const end=()=>{ on=false; }; c.addEventListener("pointerup",end); c.addEventListener("pointercancel",end);
   const close=()=>{ window.removeEventListener("resize",neuLayout); el.remove(); document.body.style.overflow="";
-    try{ if(lock) screen.orientation.unlock(); }catch(e){} try{ if(fs&&document.fullscreenElement) document.exitFullscreen(); }catch(e){} try{ if(window.querErlaubt) querErlaubt(false); }catch(e){} };
+    try{ if(lock) screen.orientation.unlock(); }catch(e){} try{ if(fs&&document.fullscreenElement) document.exitFullscreen(); }catch(e){} };
   el.addEventListener("click",e=>{ const a=e.target.closest("[data-sf]"); if(!a) return;
     if(a.dataset.sf==="cancel") close();
     else if(a.dataset.sf==="clear"){ x.clearRect(0,0,c.width,c.height); ink=false; }
