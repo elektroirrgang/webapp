@@ -30,7 +30,8 @@
   const PLUG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0zM12 16v5"/></svg>';
   const CHATI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8 8 0 0 1-11.5 7.2L4 20l1.3-5.5A8 8 0 1 1 21 11.5z"/></svg>';
   const WAVE='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="10" width="2.2" height="4" rx="1.1"/><rect x="7.4" y="7" width="2.2" height="10" rx="1.1"/><rect x="11.9" y="4.5" width="2.2" height="15" rx="1.1"/><rect x="16.4" y="7" width="2.2" height="10" rx="1.1"/><rect x="20.8" y="10" width="2.2" height="4" rx="1.1"/></svg>';
-  const WELLE='<div class="elio-wave">'+Array.from({length:20},(_,i)=>`<i style="animation-delay:${((i%10)*0.08).toFixed(2)}s"></i>`).join("")+'</div>';
+  const WELLE='<div class="elio-wave">'+Array.from({length:24},(_,i)=>`<i style="animation-delay:${((i%10)*0.08).toFixed(2)}s"></i>`).join("")+'</div>';
+  const STOP='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2.6"/></svg>';
   const esc0 = s => (typeof esc==="function"?esc(s):String(s==null?"":s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])));
 
   /* ---- Stil (einmalig) ---- */
@@ -114,11 +115,14 @@
     .elio-pill.rec .elio-rec{display:flex}
     .elio-rx{width:40px;height:40px;flex:0 0 auto;border:0;border-radius:50%;background:transparent;color:var(--on-sv,#6a6f78);cursor:pointer;display:flex;align-items:center;justify-content:center}
     .elio-rx svg{width:20px;height:20px}
+    .elio-rstop{width:40px;height:40px;flex:0 0 auto;border:0;border-radius:50%;background:rgba(127,127,127,.2);color:var(--on-surface,#1b1e24);cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .elio-rstop svg{width:22px;height:22px}
     .elio-rok{width:40px;height:40px;flex:0 0 auto;border:0;border-radius:50%;background:var(--erot);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
     .elio-rok svg{width:21px;height:21px}
-    .elio-wave{flex:1;display:flex;align-items:center;justify-content:center;gap:3px;height:36px;overflow:hidden}
-    .elio-wave i{width:3px;height:7px;border-radius:3px;background:var(--erot);opacity:.85;animation:elioWav 1s ease-in-out infinite}
-    @keyframes elioWav{0%,100%{height:6px;opacity:.5}50%{height:26px;opacity:1}}
+    .elio-wave{flex:1;display:flex;align-items:center;justify-content:center;gap:2.5px;height:36px;overflow:hidden}
+    .elio-wave i{width:3px;height:6px;border-radius:3px;background:var(--erot);opacity:.9;transition:height .07s linear;animation:elioWav 1s ease-in-out infinite}
+    .elio-wave.live i{animation:none}
+    @keyframes elioWav{0%,100%{height:6px;opacity:.5}50%{height:24px;opacity:1}}
     @media (prefers-reduced-motion:reduce){.elio-wave i{animation:none;height:14px}}
     /* Betriebshandbuch-Leser (Vollbild in Elio) */
     .elio-leser{position:absolute;inset:0;z-index:5;background:var(--surface,#fff);display:flex;flex-direction:column}
@@ -289,15 +293,36 @@
     const pill=document.getElementById("elio-pill"); if(pill)pill.classList.add("rec"); ELIO.hoert=true;
     rec.onresult=e=>{ let t=""; for(let i=0;i<e.results.length;i++) t+=e.results[i][0].transcript; if(ein) ein.value=(basis?basis+" ":"")+t; };
     rec.onerror=()=>{};
-    rec.onend=()=>{ ELIO._rec=null; ELIO.hoert=false; const p=document.getElementById("elio-pill"); if(p)p.classList.remove("rec");
+    rec.onend=()=>{ ELIO._rec=null; ELIO.hoert=false; elioWelleStop(); const p=document.getElementById("elio-pill"); if(p)p.classList.remove("rec");
       const el=document.getElementById("elio-ein");
       if(ELIO._ab&&el) el.value=ELIO._basis||"";
       if(el){ el.style.height="auto"; el.style.height=Math.min(120,el.scrollHeight)+"px"; const pp=document.getElementById("elio-pill"); if(pp&&SR)pp.classList.toggle("hat",!!el.value.trim()); }
       if(!ELIO._ab&&ELIO._send&&el&&el.value.trim()){ const v=el.value; el.value=""; el.style.height="auto"; elioSenden(v); }
       else if(el) el.focus();
       ELIO._ab=false; ELIO._send=false; };
-    try{ rec.start(); }catch(e){ ELIO._rec=null; ELIO.hoert=false; if(pill)pill.classList.remove("rec"); } }
+    try{ rec.start(); elioWelleStart(); }catch(e){ ELIO._rec=null; ELIO.hoert=false; elioWelleStop(); if(pill)pill.classList.remove("rec"); } }
   function elioMicStop(ab,send){ ELIO._ab=!!ab; ELIO._send=!!send; if(ELIO._rec){ try{ ab?ELIO._rec.abort():ELIO._rec.stop(); }catch(e){} } }
+  /* Live-Pegel der Wellenform übers Mikrofon */
+  function elioWelleStart(){ try{
+      if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) return;
+      const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
+        if(!ELIO._rec){ try{stream.getTracks().forEach(t=>t.stop());}catch(e){} return; }
+        ELIO._stream=stream; const ctx=new AC(); ELIO._actx=ctx; try{ ctx.resume(); }catch(e){}
+        const src=ctx.createMediaStreamSource(stream); const an=ctx.createAnalyser(); an.fftSize=64; an.smoothingTimeConstant=0.72; src.connect(an);
+        const bins=an.frequencyBinCount, data=new Uint8Array(bins);
+        const wave=document.querySelector("#elio-root .elio-wave"); if(wave)wave.classList.add("live");
+        const bars=wave?Array.from(wave.querySelectorAll("i")):[];
+        const tick=()=>{ if(!ELIO._rec||!bars.length){ return; } an.getByteFrequencyData(data);
+          for(let i=0;i<bars.length;i++){ const bi=Math.min(bins-1,Math.floor(i/bars.length*bins)); const v=data[bi]/255; bars[i].style.height=(5+Math.round(v*v*28))+"px"; }
+          ELIO._raf=requestAnimationFrame(tick); };
+        ELIO._raf=requestAnimationFrame(tick);
+      }).catch(()=>{});
+    }catch(e){} }
+  function elioWelleStop(){ if(ELIO._raf){ cancelAnimationFrame(ELIO._raf); ELIO._raf=null; }
+    if(ELIO._stream){ try{ ELIO._stream.getTracks().forEach(t=>t.stop()); }catch(e){} ELIO._stream=null; }
+    if(ELIO._actx){ try{ ELIO._actx.close(); }catch(e){} ELIO._actx=null; }
+    const wave=document.querySelector("#elio-root .elio-wave"); if(wave){ wave.classList.remove("live"); wave.querySelectorAll("i").forEach(b=>b.style.height=""); } }
   /* Betriebshandbuch-Leser */
   function elioMd(t){ const Z=String(t||"").replace(/\r/g,"").split("\n"); let h="",liste=false;
     const inl=x=>esc0(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
@@ -364,7 +389,7 @@
           ${SR?`<button class="elio-micbtn" data-elio="mic" aria-label="Sprechen" title="Sprechen">${MIC}</button>`:""}
           <button class="elio-send" data-elio="senden" aria-label="Senden">${UP}</button>
         </div>
-        ${SR?`<div class="elio-rec"><button class="elio-rx" data-elio="micab" aria-label="Abbrechen">${XMINI}</button>${WELLE}<button class="elio-rok" data-elio="micok" aria-label="Fertig">${UP}</button></div>`:""}
+        ${SR?`<div class="elio-rec"><button class="elio-rx" data-elio="micab" aria-label="Abbrechen">${XMINI}</button>${WELLE}<button class="elio-rstop" data-elio="micstop" aria-label="Aufnahme stoppen">${STOP}</button><button class="elio-rok" data-elio="micok" aria-label="Senden">${UP}</button></div>`:""}
       </div></div>
       <div class="elio-drawback" id="elio-drawback" data-elio="drawzu"></div>
       <aside class="elio-draw" id="elio-draw" aria-label="Menü">
@@ -397,7 +422,7 @@
   }
   function elioAuf(){ if(ELIO.offen) return; ELIO.offen=true; elioMount(); setTimeout(()=>{const e=document.getElementById("elio-ein"); if(e&&window.matchMedia("(min-width:1024px)").matches)e.focus();},260); }
   function elioZu(){ if(!ELIO.offen) return; elioSichern(); const b=document.getElementById("elio-back"),p=document.getElementById("elio-panel");
-    if(ELIO._rec){ try{ELIO._rec.stop();}catch(e){} } ELIO.leser=null; ELIO.draw=false; ELIO.menu=null;
+    if(ELIO._rec){ try{ELIO._rec.stop();}catch(e){} } elioWelleStop(); ELIO.leser=null; ELIO.draw=false; ELIO.menu=null;
     if(p)p.classList.remove("auf"); if(b)b.classList.remove("auf"); ELIO.offen=false; setTimeout(elioMount,230); }
   function elioNeu(){ elioSichern(); ELIO.verlauf=[]; ELIO.chatId=null; ELIO.bilder=[]; ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
     elioDraw(false); elioPop(null); elioThumbs();
@@ -422,6 +447,7 @@
     if(a==="senden"){ const ein=document.getElementById("elio-ein"); if(ein){ const v=ein.value; ein.value=""; ein.style.height="auto"; elioSenden(v); } return; }
     if(a==="mic"){ elioMic(); return; }
     if(a==="micab"){ elioMicStop(true,false); return; }
+    if(a==="micstop"){ elioMicStop(false,false); return; }
     if(a==="micok"){ elioMicStop(false,true); return; }
     if(a==="quelle"){ elioLeser(t.dataset.id); return; }
     if(a==="leserzu"){ elioLeserZu(); return; }
