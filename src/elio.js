@@ -37,8 +37,8 @@
   /* ---- Stil (einmalig) ---- */
   function elioStil(){ if(document.getElementById("elio-style")) return; const s=document.createElement("style"); s.id="elio-style";
     s.textContent=`
-    #elio-root{position:fixed;z-index:9998;font-family:var(--font,inherit);--erot:#E20019;--efl:rgba(226,0,25,.14)}
-    .elio-fab{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9998;width:54px;height:54px;border:0;border-radius:50%;background:var(--erot);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.18);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .16s ease,box-shadow .16s ease}
+    #elio-root{position:fixed;z-index:9998;font-family:var(--font,inherit);--erot:var(--fab,#E11D2F);--efl:var(--pc,#FFDAD8)}
+    .elio-fab{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9998;width:56px;height:56px;border:0;border-radius:16px;background:var(--fab,#E11D2F);color:var(--on-fab,#fff);box-shadow:var(--e3,0 6px 18px rgba(0,0,0,.28));cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .16s ease,box-shadow .16s ease}
     .elio-fab svg{width:26px;height:26px}
     .elio-fab:active{transform:scale(.95)}
     @media (hover:hover) and (pointer:fine){.elio-fab:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,0,0,.3)}}
@@ -77,7 +77,7 @@
     .elio-chip .ar{margin-left:auto;color:#c4c8ce;width:16px;height:16px;flex:0 0 auto}
     /* eigene Frage = Pill rechts; Antwort = Fließtext ohne Blase */
     .elio-b{font-size:15px;line-height:1.6;word-wrap:break-word}
-    .elio-b.ich{align-self:flex-end;max-width:84%;background:var(--efl);color:var(--on-surface,#1b1e24);border-radius:20px;padding:11px 16px;margin:12px 0 4px;white-space:pre-wrap}
+    .elio-b.ich{align-self:flex-end;max-width:84%;background:var(--efl);color:var(--on-pc,var(--on-surface,#1b1e24));border-radius:20px;padding:11px 16px;margin:12px 0 4px;white-space:pre-wrap}
     .elio-b.elio{align-self:stretch;max-width:100%;color:var(--on-surface,#1b1e24);padding:4px 0 8px}
     .elio-b.elio b{font-weight:700}
     .elio-b.fehler{color:#b11722}
