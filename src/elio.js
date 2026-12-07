@@ -168,8 +168,7 @@
     .elio-thumbs,.elio-files{display:contents}
     .elio-th{position:relative;width:112px;height:112px;flex:0 0 auto;border-radius:16px;overflow:hidden;background:var(--sc,#eee);cursor:zoom-in}
     .elio-th img{width:100%;height:100%;object-fit:cover;display:block}
-    .elio-th.durch{background-color:var(--sc-high,#e8e9ed);background-image:linear-gradient(45deg,color-mix(in srgb,var(--on-surface) 9%,transparent) 25%,transparent 25%,transparent 75%,color-mix(in srgb,var(--on-surface) 9%,transparent) 75%),linear-gradient(45deg,color-mix(in srgb,var(--on-surface) 9%,transparent) 25%,transparent 25%,transparent 75%,color-mix(in srgb,var(--on-surface) 9%,transparent) 75%);background-size:14px 14px;background-position:0 0,7px 7px}
-    .elio-th.durch img{object-fit:contain;padding:7px}
+    .elio-th.durch img{object-fit:contain;padding:6px}
     .elio-th button{position:absolute;top:4px;right:4px;width:22px;height:22px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
     .elio-th button svg{width:12px;height:12px}
     .elio-file{position:relative;width:112px;height:112px;flex:0 0 auto;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:6px;background:var(--sc,#eef0f3);border:1px solid color-mix(in srgb,var(--on-surface) 7%,transparent);border-radius:16px;padding:12px 13px;overflow:hidden}
@@ -194,9 +193,31 @@
     .elio-drop .elio-dropin{display:flex;flex-direction:column;align-items:center;gap:12px;border:2.5px dashed var(--fab,#E11D2F);border-radius:22px;padding:32px 44px;background:var(--surface,#fff);color:var(--on-surface,#1b1e24);box-shadow:0 18px 44px rgba(0,0,0,.22);font:700 16px var(--font);text-align:center}
     .elio-drop .elio-dropin svg{width:32px;height:32px;color:var(--fab,#E11D2F)}
     /* Bild-Lightbox (groessere Vorschau) */
-    .elio-lightbox{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(10,12,16,.82);cursor:zoom-out;opacity:0;transition:opacity .16s ease}
+    .elio-lightbox{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;background:#0a0b0d;opacity:0;transition:opacity .16s ease}
     .elio-lightbox.auf{opacity:1}
-    .elio-lightbox img{max-width:100%;max-height:100%;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+    .elio-lightbox img{max-width:100%;max-height:100%;border-radius:10px}
+    .elio-lightbox .elio-lbx{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:12px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+    .elio-lightbox .elio-lbx svg{width:20px;height:20px}
+    /* Datei-Vorschau als saubere Vollbildseite (eigener Viewer je Typ) */
+    .elio-dvoll{position:absolute;inset:0;z-index:42;display:flex;flex-direction:column;background:var(--surface,#fff);opacity:0;transition:opacity .16s ease}
+    .elio-dvoll.auf{opacity:1}
+    .elio-dvk{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;border-bottom:1px solid var(--outline-variant,rgba(0,0,0,.08));flex:0 0 auto}
+    .elio-dvk b{font-size:15px;font-weight:700;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--on-surface,#1b1e24)}
+    .elio-dvk .fic{flex:0 0 auto;display:flex;align-items:center;width:22px;height:22px}
+    .elio-dvk .fic svg{width:22px;height:22px;display:block}
+    .elio-dvb{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;background:var(--sc-low,#f5f5f7)}
+    .elio-dpre{margin:0;padding:16px;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;color:var(--on-surface,#1b1e24)}
+    .elio-dframe{display:none;flex:1;width:100%;border:0;background:#fff;min-height:65vh}
+    .elio-dpdf{margin:auto;display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px;text-align:center;color:var(--on-surface,#1b1e24)}
+    .elio-dpdf .fic{width:56px;height:56px;display:flex;align-items:center;justify-content:center}
+    .elio-dpdf .fic svg{width:56px;height:56px}
+    .elio-dpdf small{color:var(--on-sv,#8a9098)}
+    @media (hover:hover) and (pointer:fine){ .elio-dvb .elio-dframe{display:block} .elio-dvb .elio-dpdf{display:none} }
+    .elio-dleer2{margin:auto;text-align:center;color:var(--on-sv,#8a9098);padding:28px 24px;font-size:14px;line-height:1.7}
+    .elio-dtab{overflow:auto;padding:12px}
+    .elio-dtab table{border-collapse:collapse;width:100%;font-size:13px;background:var(--surface,#fff);border-radius:10px;overflow:hidden}
+    .elio-dtab th,.elio-dtab td{border:1px solid var(--outline-variant,rgba(0,0,0,.1));padding:8px 11px;text-align:left;white-space:nowrap;color:var(--on-surface,#1b1e24)}
+    .elio-dtab th{background:var(--sc,#eef0f3);font-weight:700;position:sticky;top:0}
     /* Claude-Key-Dialog (Testmodus) */
     .elio-keyov{position:absolute;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,12,16,.55)}
     .elio-keybox{width:100%;max-width:400px;box-sizing:border-box;background:var(--surface,#fff);border-radius:22px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
@@ -529,7 +550,7 @@
   function elioDateiTyp(name){ const e=(String(name||"").split(".").pop()||"").toLowerCase(); const m=ELIO_FMAP[e]||[G_FILE,"#64748B"]; return {svg:m[0],farbe:m[1]}; }
   function elioFiles(){ const el=document.getElementById("elio-files"); if(!el) return;
     el.innerHTML=ELIO.dateien.map((d,i)=>{ const t=elioDateiTyp(d.name);
-      return `<div class="elio-file"><span class="fic" style="color:${t.farbe}">${t.svg}</span><button class="fx" data-elio="dateiweg" data-i="${i}" aria-label="Entfernen">${XMINI}</button><span class="fmeta"><b>${esc0(d.name)}</b></span></div>`; }).join(""); elioHat(); }
+      return `<div class="elio-file" data-elio="dateivoll" data-i="${i}" role="button" title="Vorschau"><span class="fic" style="color:${t.farbe}">${t.svg}</span><button class="fx" data-elio="dateiweg" data-i="${i}" aria-label="Entfernen">${XMINI}</button><span class="fmeta"><b>${esc0(d.name)}</b></span></div>`; }).join(""); elioHat(); }
   /* Dateien anhaengen (von Drag&Drop); Bilder -> Vorschau, Rest -> Datei-Karte */
   function elioAnhaengen(list){ const fs=Array.from(list||[]); if(!fs.length) return;
     fs.forEach(f=>{ const t=(f&&f.type)||"";
@@ -548,9 +569,30 @@
   /* Groessere Bild-Vorschau (Lightbox) */
   function elioBildVoll(i){ const u=ELIO.bilder[+i]; if(!u) return; const p=document.getElementById("elio-panel"); if(!p) return;
     const alt=document.getElementById("elio-lightbox"); if(alt) alt.remove();
-    const lb=document.createElement("div"); lb.className="elio-lightbox"; lb.id="elio-lightbox"; const im=document.createElement("img"); im.src=u; im.alt=""; lb.appendChild(im);
-    lb.addEventListener("click",()=>{ lb.classList.remove("auf"); setTimeout(()=>{ try{ lb.remove(); }catch(_){ } },180); });
+    const lb=document.createElement("div"); lb.className="elio-lightbox"; lb.id="elio-lightbox"; lb.innerHTML=`<button class="elio-lbx" aria-label="Schließen">${XICON}</button>`;
+    const im=document.createElement("img"); im.src=u; im.alt=""; lb.appendChild(im);
+    const zu=()=>{ lb.classList.remove("auf"); setTimeout(()=>{ try{ lb.remove(); }catch(_){ } },180); };
+    lb.addEventListener("click",e=>{ if(e.target===lb||(e.target.closest&&e.target.closest(".elio-lbx"))) zu(); });
     p.appendChild(lb); requestAnimationFrame(()=>lb.classList.add("auf")); }
+  /* Datei-Vorschau (Text/CSV/JSON lesbar, PDF eingebettet, sonst Hinweis) */
+  function elioB64Url(b64,mime){ try{ const bin=atob(b64),n=bin.length,a=new Uint8Array(n); for(let i=0;i<n;i++) a[i]=bin.charCodeAt(i); return URL.createObjectURL(new Blob([a],{type:mime})); }catch(e){ return "data:"+mime+";base64,"+b64; } }
+  function elioDVollZu(){ const o=document.getElementById("elio-dvoll"); if(o){ const u=o.getAttribute("data-blob"); if(u){ try{ URL.revokeObjectURL(u); }catch(_){} } o.remove(); } }
+  function elioCsvHTML(text,ext){ const roh=String(text||"").replace(/\r/g,""); const z0=roh.split("\n")[0]||"";
+    const sep=ext==="tsv"?"\t":((z0.split(";").length>z0.split(",").length)?";":",");
+    const rows=roh.split("\n").filter(z=>z.length).slice(0,500).map(z=>z.split(sep));
+    if(rows.length<2) return `<pre class="elio-dpre">${esc0(text)}</pre>`;
+    const head=rows[0], body=rows.slice(1);
+    return `<div class="elio-dtab"><table><thead><tr>${head.map(c=>`<th>${esc0(c)}</th>`).join("")}</tr></thead><tbody>${body.map(r=>`<tr>${r.map(c=>`<td>${esc0(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; }
+  function elioDateiVoll(i){ const d=ELIO.dateien[+i]; if(!d) return; const p=document.getElementById("elio-panel"); if(!p) return; elioDVollZu();
+    const t=elioDateiTyp(d.name), ext=(String(d.name).split(".").pop()||"").toLowerCase(); let body="", blob="";
+    if(d.text){ body=(ext==="csv"||ext==="tsv")?elioCsvHTML(d.text,ext):`<pre class="elio-dpre">${esc0(d.text)}</pre>`; }
+    else if(d.b64&&d.media==="application/pdf"){ blob=elioB64Url(d.b64,"application/pdf");
+      body=`<iframe class="elio-dframe" src="${blob}" title="${esc0(d.name)}"></iframe>`+
+        `<div class="elio-dpdf"><span class="fic" style="color:${t.farbe}">${t.svg}</span><b>${esc0(d.name)}</b><small>${elioGroesse(d.size)}</small><button class="elio-keyb prim" data-elio="dopen" data-url="${blob}">PDF öffnen</button></div>`; }
+    else { body=`<div class="elio-dleer2">Für dieses Format gibt es noch keine Vorschau.<br><small>${esc0(d.name)} · ${elioGroesse(d.size)}</small></div>`; }
+    const ov=document.createElement("div"); ov.className="elio-dvoll"; ov.id="elio-dvoll"; if(blob) ov.setAttribute("data-blob",blob);
+    ov.innerHTML=`<div class="elio-dvk"><button class="elio-kbtn" data-elio="dvollzu" aria-label="Zurück">${XICON}</button><span class="fic" style="color:${t.farbe}">${t.svg}</span><b>${esc0(d.name)}</b></div><div class="elio-dvb">${body}</div>`;
+    p.appendChild(ov); requestAnimationFrame(()=>ov.classList.add("auf")); }
   /* Chat-Verlauf speichern/öffnen (localStorage, appübergreifend) */
   function elioSichern(){ if(!ELIO.verlauf.length) return;
     const id=ELIO.chatId||("c"+Date.now()); ELIO.chatId=id;
@@ -899,6 +941,9 @@
     if(a==="foto"){ elioFoto(t.dataset.cap); return; }
     if(a==="datei"){ elioDatei(); return; }
     if(a==="bildvoll"){ elioBildVoll(t.dataset.i); return; }
+    if(a==="dateivoll"){ elioDateiVoll(t.dataset.i); return; }
+    if(a==="dvollzu"){ elioDVollZu(); return; }
+    if(a==="dopen"){ try{ window.open(t.dataset.url,"_blank","noopener"); }catch(e){} return; }
     if(a==="thumbweg"){ const i=+t.dataset.i; if(i>=0){ ELIO.bilder.splice(i,1); elioThumbs(); } return; }
     if(a==="dateiweg"){ const i=+t.dataset.i; if(i>=0){ ELIO.dateien.splice(i,1); elioFiles(); } return; }
     if(a==="senden"){ const ein=document.getElementById("elio-ein"); if(ein){ const v=ein.value; ein.value=""; ein.style.height="auto"; elioSenden(v); } return; }
@@ -917,7 +962,8 @@
     if(a==="verbinden"||a==="verbinden2"){ elioPop(null); if(typeof kiVerbinden==="function") kiVerbinden(); return; }
   });
   /* Klick auf den Anruf-Balken (minimiert) selbst öffnet wieder gross */
-  document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if(ELIO.call){ if(!ELIO.call.min) elioCallMin(true); else elioCallEnd(); } else if(ELIO._rec){ elioMicStop(true,false); } else if(ELIO.menu){ elioPop(null); } else if(ELIO.draw){ elioDraw(false); } else if(ELIO.leser){ elioLeserZu(); } else if(ELIO.offen){ elioZu(); } } });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ const dv=document.getElementById("elio-dvoll"),lb=document.getElementById("elio-lightbox");
+    if(ELIO.call){ if(!ELIO.call.min) elioCallMin(true); else elioCallEnd(); } else if(ELIO._rec){ elioMicStop(true,false); } else if(dv){ elioDVollZu(); } else if(lb){ try{ lb.remove(); }catch(_){} } else if(ELIO.menu){ elioPop(null); } else if(ELIO.draw){ elioDraw(false); } else if(ELIO.leser){ elioLeserZu(); } else if(ELIO.offen){ elioZu(); } } });
   document.addEventListener("click",e=>{ if(ELIO.offen&&e.target&&e.target.id==="elio-back") elioZu(); });
   /* Verlauf-Schublade per Wischgeste vom linken Rand oeffnen (statt Menue-Knopf) */
   let _elioTx=0,_elioTy=0,_elioSw=false;
