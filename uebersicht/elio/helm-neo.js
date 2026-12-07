@@ -6,6 +6,9 @@ export class HelmNeo extends HTMLElement {
   #raf = 0; #animation; #after = []; #callState = null;
   #lamp = 0; #fade; #ideaTimer = 0;
   #reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  #onMotionPreference = () => {
+    if (this.#callState) this.#start('call-' + this.#callState, true);
+  };
 
   constructor() {
     super();
@@ -14,12 +17,6 @@ export class HelmNeo extends HTMLElement {
     css.textContent = `
       :host{display:inline-block;width:var(--helm-neo-width,120px);vertical-align:middle}
       canvas{display:block;width:100%;height:auto;aspect-ratio:var(--hn-ar,0.9231);transform-origin:50% 95%}
-      canvas[data-call-motion="listening"]{animation:hn-listen 2.7s ease-in-out infinite}
-      canvas[data-call-motion="speaking"]{animation:hn-speak 1.65s ease-in-out infinite}
-      @keyframes hn-listen{0%,100%{transform:none}38%{transform:rotate(-.65deg)}57%{transform:none}}
-      @keyframes hn-speak{0%,100%{transform:none}23%{transform:translateY(-.45%) rotate(.9deg)}
-        49%{transform:none}74%{transform:translateY(-.35%) rotate(-.8deg)}}
-      @media(prefers-reduced-motion:reduce){canvas[data-call-motion]{animation:none!important}}
     `;
     this.#canvas = document.createElement('canvas');
     this.#canvas.setAttribute('aria-hidden', 'true');
@@ -38,15 +35,16 @@ export class HelmNeo extends HTMLElement {
       if (!signal.aborted) this.dispatchEvent(new CustomEvent('peterror', { detail: error }));
       return false;
     });
+    this.#reduced.addEventListener?.('change', this.#onMotionPreference);
   }
 
   disconnectedCallback() {
     this.#loadController?.abort();
+    this.#reduced.removeEventListener?.('change', this.#onMotionPreference);
     clearTimeout(this.#ideaTimer);
     cancelAnimationFrame(this.#raf);
     this.#raf = 0;
     this.#animation = this.#fade = this.#callState = null;
-    delete this.#canvas.dataset.callMotion;
     this.#after = [];
     this.#data = this.#atlas = this.#frame = null;
   }
@@ -90,16 +88,8 @@ export class HelmNeo extends HTMLElement {
     if (this.#callState === next) return true;
     this.#callState = next;
     this.#after = [];
-    if (!next) {
-      delete this.#canvas.dataset.callMotion;
-      return this.#start('idle', true);
-    }
-    // One fixed call pose. Earpieces cannot move independently of the face.
-    this.#animation = null;
-    this.#frame = this.#data.animations['call-' + next].frames[0];
-    this.#canvas.dataset.callMotion = next;
-    this.#draw();
-    return true;
+    // Jeder Anrufmodus ist eine echte Loop-Animation (16 Frames); kein CSS-Transform darueberlegen.
+    return this.#start(next ? 'call-' + next : 'idle', true);
   }
 
   look(angleDeg) {
@@ -181,7 +171,7 @@ export class HelmNeo extends HTMLElement {
         const next = this.#after.shift() ?? (a.name === 'idle' ? null : 'idle');
         if (next) this.#start(next);
         this.dispatchEvent(new CustomEvent('petanimationend', { detail: { name: a.name } }));
-      } else if (!a.reduced) {
+      } else if (!a.reduced && !this.#reduced.matches) {
         let t = elapsed % a.duration;
         const frame = a.frames.find(f => {
           if (t < f.durationMs) return true;
