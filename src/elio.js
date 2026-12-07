@@ -166,22 +166,25 @@
     .elio-anh::-webkit-scrollbar{display:none}
     .elio-anh:has(.elio-th),.elio-anh:has(.elio-file){padding:7px 2px 3px}
     .elio-thumbs,.elio-files{display:contents}
-    .elio-th{position:relative;width:92px;height:92px;flex:0 0 auto;border-radius:14px;overflow:hidden;background:var(--sc,#eee);cursor:zoom-in}
+    .elio-th{position:relative;width:92px;height:92px;flex:0 0 auto;border-radius:16px;overflow:hidden;background:var(--sc,#eee);cursor:zoom-in}
     .elio-th img{width:100%;height:100%;object-fit:cover;display:block}
+    .elio-th.durch{background-color:var(--sc-high,#e8e9ed);background-image:linear-gradient(45deg,color-mix(in srgb,var(--on-surface) 9%,transparent) 25%,transparent 25%,transparent 75%,color-mix(in srgb,var(--on-surface) 9%,transparent) 75%),linear-gradient(45deg,color-mix(in srgb,var(--on-surface) 9%,transparent) 25%,transparent 25%,transparent 75%,color-mix(in srgb,var(--on-surface) 9%,transparent) 75%);background-size:14px 14px;background-position:0 0,7px 7px}
+    .elio-th.durch img{object-fit:contain;padding:7px}
     .elio-th button{position:absolute;top:4px;right:4px;width:22px;height:22px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
     .elio-th button svg{width:12px;height:12px}
-    .elio-file{position:relative;width:108px;height:92px;flex:0 0 auto;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:8px;background:var(--sc,#eef0f3);border-radius:14px;padding:11px 12px}
-    .elio-file .fic{width:36px;height:28px;border-radius:8px;background:var(--fc,var(--erot));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:10px;letter-spacing:.02em;flex:0 0 auto}
-    .elio-file .fmeta{min-width:0;line-height:1.2}
+    .elio-file{position:relative;width:112px;height:92px;flex:0 0 auto;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:6px;background:var(--sc,#eef0f3);border:1px solid color-mix(in srgb,var(--on-surface) 7%,transparent);border-radius:16px;padding:11px 12px;overflow:hidden}
+    .elio-file .fic{width:26px;height:26px;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+    .elio-file .fic svg{width:26px;height:26px;display:block}
+    .elio-file .fmeta{min-width:0;width:100%;line-height:1.2}
     .elio-file .fmeta b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;font-weight:600;word-break:break-word}
-    .elio-file .fmeta small{display:none}
-    .elio-file .fx{position:absolute;top:4px;right:4px;width:22px;height:22px;border:0;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+    .elio-file .fx{position:absolute;top:5px;right:5px;width:22px;height:22px;border:0;border-radius:50%;background:color-mix(in srgb,var(--on-surface) 20%,transparent);color:var(--on-surface,#1b1e24);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
     .elio-file .fx svg{width:13px;height:13px}
     .elio-popout .elio-th{width:100px;height:100px}
-    .elio-popout .elio-file{width:120px;height:100px}
+    .elio-popout .elio-file{width:124px;height:100px}
     .elio-popout #elio-plus [data-elio="foto"][data-cap="1"]{display:none}
     /* Datei in gesendeter Nachricht: kompakte Zeile */
-    .elio-bfile .fic{width:38px;height:38px;border-radius:10px;background:var(--fc,var(--erot));color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto;font-weight:800;font-size:10.5px;letter-spacing:.02em}
+    .elio-bfile .fic{width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,currentColor 14%,transparent);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+    .elio-bfile .fic svg{width:20px;height:20px;display:block}
     .elio-bfile .fmeta{min-width:0;flex:1;line-height:1.3}
     .elio-bfile .fmeta b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .elio-bfile .fmeta small{color:var(--on-sv,#9aa0a8);font-size:11.5px}
@@ -466,8 +469,10 @@
         if(typeof kiBild==="function"){ try{ Promise.resolve(kiBild(f,1280)).then(fertig).catch(()=>{}); }catch(e){} }
         else { const r=new FileReader(); r.onload=()=>fertig(r.result); r.readAsDataURL(f); } }); };
     inp.click(); }
+  function elioAlpha(im){ try{ const c=document.createElement("canvas"); const w=c.width=20,h=c.height=20,x=c.getContext("2d"); x.drawImage(im,0,0,w,h); const d=x.getImageData(0,0,w,h).data; let durch=false; for(let i=3;i<d.length;i+=4){ if(d[i]<240){ durch=true; break; } } const p=im.parentNode; if(p) p.classList.toggle("durch",durch); }catch(e){} }
   function elioThumbs(){ const el=document.getElementById("elio-thumbs"); if(!el) return;
-    el.innerHTML=ELIO.bilder.map((u,i)=>`<div class="elio-th" data-elio="bildvoll" data-i="${i}" role="button" title="Vorschau"><img src="${u}" alt=""><button data-elio="thumbweg" data-i="${i}" aria-label="Entfernen">${XMINI}</button></div>`).join(""); }
+    el.innerHTML=ELIO.bilder.map((u,i)=>`<div class="elio-th" data-elio="bildvoll" data-i="${i}" role="button" title="Vorschau"><img src="${u}" alt=""><button data-elio="thumbweg" data-i="${i}" aria-label="Entfernen">${XMINI}</button></div>`).join("");
+    el.querySelectorAll(".elio-th img").forEach(im=>{ if(im.complete&&im.naturalWidth) elioAlpha(im); else im.addEventListener("load",()=>elioAlpha(im),{once:true}); }); }
   /* Datei anhängen (beliebige Datei – schöne Karten-Darstellung) */
   function elioGroesse(b){ b=+b||0; if(b<1024) return b+" B"; if(b<1048576) return (b/1024).toFixed(0)+" KB"; return (b/1048576).toFixed(1)+" MB"; }
   /* Datei-Inhalt lesen, damit Elio ihn auswerten kann: PDF als Dokument, Text-Formate als Text */
@@ -489,19 +494,25 @@
     inp.onchange=()=>{ Array.from(inp.files||[]).forEach(f=>{ elioDateiAufnehmen(f).then(e=>{ ELIO.dateien.push(e); elioFiles(); elioRunter(); }); }); };
     inp.click(); }
   /* Dateityp -> Kürzel + Farbe fürs Icon-Kästchen */
-  const ELIO_FTYP={ pdf:["PDF","#E5484D"], doc:["DOC","#2563EB"], docx:["DOCX","#2563EB"], rtf:["RTF","#2563EB"],
-    xls:["XLS","#15A34A"], xlsx:["XLSX","#15A34A"], csv:["CSV","#15A34A"], ods:["ODS","#15A34A"],
-    ppt:["PPT","#EA580C"], pptx:["PPTX","#EA580C"],
-    zip:["ZIP","#CA8A04"], rar:["RAR","#CA8A04"], "7z":["7Z","#CA8A04"],
-    txt:["TXT","#6B7280"], md:["MD","#6B7280"], json:["JSON","#6B7280"],
-    dwg:["DWG","#0891B2"], dxf:["DXF","#0891B2"], knxproj:["KNX","#0891B2"],
-    png:["PNG","#7C3AED"], jpg:["JPG","#7C3AED"], jpeg:["JPG","#7C3AED"], heic:["HEIC","#7C3AED"] };
-  function elioDateiTyp(name){ const e=(String(name||"").split(".").pop()||"").toLowerCase();
-    if(ELIO_FTYP[e]) return {label:ELIO_FTYP[e][0],farbe:ELIO_FTYP[e][1]};
-    return {label:(e||"Datei").toUpperCase().slice(0,4),farbe:"#6B7280"}; }
+  /* Typ-Symbole (farbige Glyphen wie bei ChatGPT) */
+  const G_DOC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 16.5h6"/></svg>';
+  const G_SHEET='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 10h16M4 15h16M10.5 4v16"/></svg>';
+  const G_WEB='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.3 2.4 14.7 0 17M12 3.5c-2.4 2.3-2.4 14.7 0 17"/></svg>';
+  const G_CODE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/></svg>';
+  const G_ZIP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M12 3v3M12 8v2M12 12v2"/><rect x="10.3" y="14" width="3.4" height="4.5" rx="1"/></svg>';
+  const G_FILE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';
+  const ELIO_FMAP={ pdf:[G_DOC,"#E5484D"], doc:[G_DOC,"#2563EB"], docx:[G_DOC,"#2563EB"], rtf:[G_DOC,"#2563EB"], odt:[G_DOC,"#2563EB"],
+    txt:[G_DOC,"#64748B"], md:[G_DOC,"#64748B"], markdown:[G_DOC,"#64748B"], log:[G_DOC,"#64748B"],
+    xls:[G_SHEET,"#15A34A"], xlsx:[G_SHEET,"#15A34A"], csv:[G_SHEET,"#15A34A"], tsv:[G_SHEET,"#15A34A"], ods:[G_SHEET,"#15A34A"],
+    ppt:[G_DOC,"#EA580C"], pptx:[G_DOC,"#EA580C"],
+    html:[G_WEB,"#7C3AED"], htm:[G_WEB,"#7C3AED"], xml:[G_WEB,"#7C3AED"], svg:[G_WEB,"#7C3AED"],
+    json:[G_CODE,"#0891B2"], yaml:[G_CODE,"#0891B2"], yml:[G_CODE,"#0891B2"], ini:[G_CODE,"#0891B2"], cfg:[G_CODE,"#0891B2"], conf:[G_CODE,"#0891B2"], js:[G_CODE,"#0891B2"], ts:[G_CODE,"#0891B2"],
+    zip:[G_ZIP,"#CA8A04"], rar:[G_ZIP,"#CA8A04"], "7z":[G_ZIP,"#CA8A04"],
+    dwg:[G_SHEET,"#0E9488"], dxf:[G_SHEET,"#0E9488"], knxproj:[G_SHEET,"#0E9488"] };
+  function elioDateiTyp(name){ const e=(String(name||"").split(".").pop()||"").toLowerCase(); const m=ELIO_FMAP[e]||[G_FILE,"#64748B"]; return {svg:m[0],farbe:m[1]}; }
   function elioFiles(){ const el=document.getElementById("elio-files"); if(!el) return;
     el.innerHTML=ELIO.dateien.map((d,i)=>{ const t=elioDateiTyp(d.name);
-      return `<div class="elio-file"><span class="fic" style="--fc:${t.farbe}">${esc0(t.label)}</span><span class="fmeta"><b>${esc0(d.name)}</b><small>${elioGroesse(d.size)}</small></span><button class="fx" data-elio="dateiweg" data-i="${i}" aria-label="Entfernen">${XMINI}</button></div>`; }).join(""); }
+      return `<div class="elio-file"><span class="fic" style="color:${t.farbe}">${t.svg}</span><button class="fx" data-elio="dateiweg" data-i="${i}" aria-label="Entfernen">${XMINI}</button><span class="fmeta"><b>${esc0(d.name)}</b></span></div>`; }).join(""); }
   /* Dateien anhaengen (von Drag&Drop); Bilder -> Vorschau, Rest -> Datei-Karte */
   function elioAnhaengen(list){ const fs=Array.from(list||[]); if(!fs.length) return;
     fs.forEach(f=>{ const t=(f&&f.type)||"";
@@ -725,7 +736,7 @@
   function elioBlase(m){
     if(m.von==="sys"){ return `<div class="elio-sys${m.lade?" lade":""}">${m.lade?`<span class="elio-sp3"><i></i><i></i><i></i></span>`:""}${esc0(m.text)}</div>`; }
     if(m.von==="ich"){ const bi=(m.bilder&&m.bilder.length)?`<div class="elio-bbild">${m.bilder.map(u=>`<img src="${esc0(u)}" alt="">`).join("")}</div>`:"";
-      const df=(m.dateien&&m.dateien.length)?`<div class="elio-bfiles">${m.dateien.map(d=>{const t=elioDateiTyp(d.name);return `<div class="elio-bfile"><span class="fic" style="--fc:${t.farbe}">${esc0(t.label)}</span><span class="fmeta"><b>${esc0(d.name)}</b><small>${elioGroesse(d.size)}</small></span></div>`;}).join("")}</div>`:"";
+      const df=(m.dateien&&m.dateien.length)?`<div class="elio-bfiles">${m.dateien.map(d=>{const t=elioDateiTyp(d.name);return `<div class="elio-bfile"><span class="fic" style="color:${t.farbe}">${t.svg}</span><span class="fmeta"><b>${esc0(d.name)}</b><small>${elioGroesse(d.size)}</small></span></div>`;}).join("")}</div>`:"";
       const t=esc0(m.text);
       return bi+df+(t?`<div class="elio-b ich">${t}</div>`:""); }
     if(m.streaming) return `<div class="elio-b elio" id="elio-stream">${elioFett(m.text)}<span class="elio-caret"></span></div>`;
