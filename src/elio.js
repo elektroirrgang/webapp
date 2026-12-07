@@ -284,8 +284,13 @@
     .elio-prof{display:flex;align-items:center;gap:11px;padding:9px 12px;margin-top:4px;border-radius:26px;cursor:default}
     .elio-pav{width:38px;height:38px;border-radius:50%;background:var(--sec-c,#eadbd9);color:var(--on-sec-c,#2c1514);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14.5px;flex:0 0 auto}
     .elio-pinfo{min-width:0;display:flex;flex-direction:column;line-height:1.22}
+    .elio-pz{display:flex;align-items:center;gap:6px;min-width:0}
     .elio-pinfo b{font-size:14px;font-weight:700;color:var(--on-surface,#1b1e24);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .elio-pinfo small{font-size:12px;color:var(--on-sv,#8a9098);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    /* Profilbild (aus dem Nutzerkonto) statt Initialen, wenn vorhanden */
+    .elio-pav.mit-bild{background-size:cover;background-position:center;color:transparent;font-size:0}
+    /* Rollen-Badge wie in den übrigen Apps */
+    .elio-prolle{flex:0 0 auto;font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:9px;background:var(--sec-c,#eadbd9);color:var(--on-sec-c,#2c1514);white-space:nowrap}
     .elio-di{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;border:0;background:transparent;color:var(--on-surface,#1b1e24);padding:11px 14px;font:600 14.5px var(--font);cursor:pointer;text-align:left;border-radius:13px}
     .elio-di:active{background:rgba(128,128,128,.1)}
     .elio-di.akt{background:var(--efl)}
@@ -1026,10 +1031,25 @@
   function elioVP(){ const p=document.getElementById("elio-panel"); if(!p) return;
     if(window.matchMedia&&window.matchMedia("(min-width:1024px)").matches){ p.style.height=""; return; }
     const h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight; if(h) p.style.height=Math.round(h)+"px"; }
+  /* Aktueller Nutzer aus dem bestehenden Profil-/Login-System der App (Microsoft-Konto). Alles per typeof abgesichert,
+     damit Elio auch in Apps läuft, die einzelne Funktionen nicht haben – dann Rückfall auf Initialen. */
+  function elioMe(){
+    const me=(typeof ME!=="undefined"&&ME)||{}; const mail=me.mail||"";
+    let p={}; try{ if(typeof profilVon==="function") p=profilVon(mail)||{}; }catch(e){}
+    const voll=[p.vorname,p.nachname].filter(Boolean).join(" ")||String(me.name||"").trim();
+    const t=voll.split(/\s+/).filter(Boolean);
+    const ruf=p.ruf||me.ruf||t[0]||"Konto";
+    const ini=(((t[0]||ruf||"?")[0]||"?")+(t.length>1?t[t.length-1][0]:"")).toUpperCase();
+    let rolle=""; try{ if(typeof team==="function"&&typeof maRolleRest==="function"){ const m=team().find(x=>String(x.mail||"").toLowerCase()===mail.toLowerCase()); if(m) rolle=maRolleRest(m)||""; } }catch(e){}
+    let farbe="",schrift=""; try{ if(typeof persFarbe==="function"&&mail){ farbe=persFarbe(mail)||""; if(farbe&&typeof persSchrift==="function") schrift=persSchrift(farbe)||""; } }catch(e){}
+    return {mail,voll,ruf,ini,bild:p.bild||"",rolle,farbe,schrift};
+  }
   function elioPanelHTML(){ const verbunden=(typeof kiAn==="function"&&kiAn()); const mod=elioModell();
-    const _me=(typeof ME!=="undefined"&&ME)||{}; const _voll=String(_me.name||_me.ruf||"").trim(); const _t=_voll.split(/\s+/).filter(Boolean);
-    const _pini=(((_t[0]||"?")[0]||"?")+(_t.length>1?_t[_t.length-1][0]:"")).toUpperCase();
-    const _pname=esc0(_me.ruf||_t[0]||"Konto"); const _psub=esc0(_me.mail||"Angemeldet");
+    const _u=elioMe(); const _psub=esc0(_u.mail||"Angemeldet"); const _pname=esc0(_u.ruf||"Konto");
+    const _pav=_u.bild
+      ? `<span class="elio-pav mit-bild" style="background-image:url('${esc0(_u.bild)}')"></span>`
+      : `<span class="elio-pav"${_u.farbe?` style="background:${esc0(_u.farbe)};color:${esc0(_u.schrift||"#fff")}"`:""}>${esc0(_u.ini)}</span>`;
+    const _prolle=_u.rolle?`<span class="elio-prolle">${esc0(_u.rolle)}</span>`:"";
     return `<div class="elio-back" id="elio-back"></div>
     <section class="elio-panel" id="elio-panel" role="dialog" aria-label="${NAME}">
       <div class="elio-drop" id="elio-drop" aria-hidden="true"><div class="elio-dropin">${FILE}<span>Dateien hier ablegen</span></div></div>
@@ -1068,7 +1088,7 @@
           ${verbunden?"":`<button class="elio-di" data-elio="verbinden2">${PLUG}<span class="elio-dt">KI verbinden</span></button>`}
           <button class="elio-di" data-elio="leeren">${TRASH}<span class="elio-dt">Verlauf löschen</span></button>
           <button class="elio-di" data-elio="zu">${XICON}<span class="elio-dt">Elio schließen</span></button>
-          <div class="elio-prof" title="${_psub}"><span class="elio-pav">${_pini}</span><span class="elio-pinfo"><b>${_pname}</b><small>${_psub}</small></span></div>
+          <div class="elio-prof" title="${_psub}">${_pav}<span class="elio-pinfo"><span class="elio-pz"><b>${_pname}</b>${_prolle}</span><small>${_psub}</small></span></div>
         </div>
       </aside>
       <div class="elio-popback" id="elio-popback" data-elio="popzu"></div>
