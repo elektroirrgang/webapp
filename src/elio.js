@@ -542,7 +542,11 @@
   function elioLeserZu(){ ELIO.leser=null; const l=document.getElementById("elio-leser"); if(l)l.remove(); }
 
   /* ---- Oberfläche ---- */
-  function elioVorname(){ try{ const n=(typeof ME!=="undefined"&&ME&&ME.name)||""; const v=String(n).trim().split(/\s+/)[0]; return (v&&v.indexOf("@")<0)?v:""; }catch(e){ return ""; } }
+  function elioVorname(){ try{ if(typeof ME==="undefined"||!ME) return "";
+    let v=String(ME.ruf||"").trim();                      /* Spitz-/Rufname aus dem Profil */
+    if(!v||v.indexOf("@")>=0) v=String(ME.name||"").trim();
+    if(!v||v.indexOf("@")>=0) return "";
+    return v.split(/\s+/)[0]; }catch(e){ return ""; } }
   function elioGruss(){ const h=new Date().getHours();
     if(h>=5&&h<11) return {g:"Schönen guten Morgen",e:"☀️",sub:"Bereit für den Tag? Frag mich einfach."};
     if(h>=11&&h<17) return {g:"Hallo",e:"👋",sub:"Womit kann ich dir helfen?"};
