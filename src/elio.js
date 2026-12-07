@@ -386,21 +386,30 @@
     .elio-cbtn.an{background:var(--on-surface,#1b1e24);color:var(--surface,#fff)}
     .elio-cbtn.end{background:var(--erot);color:#fff;width:70px;height:70px;box-shadow:0 10px 26px rgba(225,29,47,.4)}
     .elio-cbtn.end svg{width:30px;height:30px}
-    /* Anruf-Steuerung: Reihe aus Steuer-Knöpfen mit Beschriftung + Auflegen darunter (wie ein Telefon-Anruf) */
-    .elio-callunten{flex-direction:column;gap:20px}
-    .elio-callrow{display:flex;align-items:flex-start;justify-content:center;gap:26px}
-    .elio-cwrap{display:flex;flex-direction:column;align-items:center;gap:7px;width:76px}
+    /* Anruf-Steuerung: Knopf-Reihe mit Beschriftung (umbricht bei vielen Knöpfen), Auflegen groß darunter */
+    .elio-callunten{flex-direction:column;gap:16px;width:100%;padding-left:16px;padding-right:16px}
+    .elio-callrow{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:16px 20px}
+    .elio-cwrap{display:flex;flex-direction:column;align-items:center;gap:7px;width:78px}
     .elio-clab{font-size:12px;color:var(--on-sv,#9aa0a8);white-space:nowrap}
-    /* Tastenfeld (Zahlenfeld) für Codes */
-    .elio-keys{position:absolute;left:0;right:0;bottom:0;z-index:4;background:var(--sc-low,#15181c);border-radius:26px 26px 0 0;padding:8px 20px calc(22px + env(safe-area-inset-bottom,0px));box-shadow:0 -16px 44px rgba(0,0,0,.45);transform:translateY(112%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
-    .elio-call.keys .elio-keys{transform:translateY(0)}
-    .elio-keysgriff{display:block;width:42px;height:5px;border-radius:3px;border:0;background:rgba(127,127,127,.42);margin:2px auto 12px;cursor:pointer;padding:0}
-    .elio-keysdisp{min-height:34px;text-align:center;font-size:27px;font-weight:600;letter-spacing:5px;color:var(--on-surface,#e9edf2);font-variant-numeric:tabular-nums;margin-bottom:10px;word-break:break-all}
-    .elio-keysgrid{display:grid;grid-template-columns:repeat(3,1fr);justify-items:center;gap:14px 18px;max-width:280px;margin:0 auto}
-    .elio-keyk{width:68px;height:68px;border:0;border-radius:50%;background:rgba(127,127,127,.16);color:var(--on-surface,#e9edf2);font-size:26px;font-weight:500;cursor:pointer;font-family:var(--font);-webkit-tap-highlight-color:transparent;transition:background .1s}
+    /* Tastenfeld: klappt INLINE über der Knopf-Reihe auf (kein eigenes Fenster); getippter Code steht über der Box */
+    .elio-keysdisp{text-align:center;font-size:28px;font-weight:600;letter-spacing:5px;color:var(--on-surface,#e9edf2);font-variant-numeric:tabular-nums;height:0;opacity:0;overflow:hidden;transition:height .22s,opacity .2s;word-break:break-all}
+    .elio-call.keys .elio-keysdisp{height:40px;opacity:1}
+    .elio-keys{max-width:290px;width:100%;margin:0 auto;background:var(--sc-low,#15181c);border-radius:22px;max-height:0;opacity:0;overflow:hidden;padding:0 12px;transition:max-height .3s cubic-bezier(.2,.8,.2,1),opacity .2s,padding .3s}
+    .elio-call.keys .elio-keys{max-height:320px;opacity:1;padding:12px}
+    /* Bei offenem Tastenfeld nur die Hauptknöpfe zeigen (Kamera/Mehr aus), damit Auflegen sichtbar bleibt – wie bei Samsung */
+    .elio-call.keys .elio-callrow .elio-cwrap:nth-child(n+4){display:none}
+    .elio-call.keys .elio-callunten{gap:12px}
+    /* …und das Maskottchen/den Hinweis verkleinern, damit alles auf den Schirm passt */
+    .elio-call.keys .neocall{width:78px;transition:width .28s cubic-bezier(.2,.8,.2,1)}
+    .elio-call.keys .elio-callname{font-size:19px;margin-top:10px}
+    .elio-call.keys .elio-callstat{margin-top:2px}
+    .elio-call.keys .elio-callhint{display:none}
+    .elio-call.keys .elio-callmid{flex:1 1 auto;min-height:0;overflow:hidden}
+    .elio-keysgrid{display:grid;grid-template-columns:repeat(3,1fr);justify-items:center;gap:8px 16px}
+    .elio-keyk{width:56px;height:56px;border:0;border-radius:50%;background:rgba(127,127,127,.16);color:var(--on-surface,#e9edf2);font-size:24px;font-weight:500;cursor:pointer;font-family:var(--font);-webkit-tap-highlight-color:transparent;transition:background .1s}
     .elio-keyk:active{background:rgba(127,127,127,.34)}
-    .elio-keysfuss{display:flex;justify-content:center;margin-top:12px}
-    .elio-keysback{width:62px;height:46px;border:0;border-radius:23px;background:transparent;color:var(--on-surface,#e9edf2);cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .elio-keysfuss{display:flex;justify-content:center;margin-top:4px}
+    .elio-keysback{width:58px;height:40px;border:0;border-radius:20px;background:transparent;color:var(--on-surface,#e9edf2);cursor:pointer;display:flex;align-items:center;justify-content:center}
     .elio-keysback svg{width:26px;height:26px}
     .elio-keysback:active{background:rgba(127,127,127,.18)}
     /* Funke-Animation */
@@ -840,18 +849,19 @@
         <div class="elio-callhint">Vorschau – noch keine echte Sprachverbindung</div>
       </div>
       <div class="elio-callunten">
+        <div class="elio-keysdisp" id="elio-keysdisp"></div>
+        <div class="elio-keys" id="elio-keys">
+          <div class="elio-keysgrid">${["1","2","3","4","5","6","7","8","9","*","0","#"].map(k=>`<button class="elio-keyk" data-elio="keyk" data-k="${k}">${k}</button>`).join("")}</div>
+          <div class="elio-keysfuss"><button class="elio-keysback" data-elio="keyback" aria-label="Löschen">${BACK}</button></div>
+        </div>
         <div class="elio-callrow">
           <div class="elio-cwrap"><button class="elio-cbtn an" id="elio-callspk" data-elio="callspk" aria-label="Lautsprecher" title="Lautsprecher">${SPK}</button><span class="elio-clab">Lautsprecher</span></div>
-          <div class="elio-cwrap"><button class="elio-cbtn" data-elio="callkeys" aria-label="Tastenfeld" title="Tastenfeld">${KEYS}</button><span class="elio-clab">Tastenfeld</span></div>
+          <div class="elio-cwrap"><button class="elio-cbtn" id="elio-callkeysbtn" data-elio="callkeys" aria-label="Tastenfeld" title="Tastenfeld">${KEYS}</button><span class="elio-clab" id="elio-callkeyslab">Tasten</span></div>
           <div class="elio-cwrap"><button class="elio-cbtn" id="elio-callmute2" data-elio="callmute" aria-label="Stummschalten" title="Stummschalten">${MIC}</button><span class="elio-clab">Stumm</span></div>
+          <div class="elio-cwrap"><button class="elio-cbtn" data-elio="callcam" aria-label="Kamera" title="Kamera">${CAM}</button><span class="elio-clab">Kamera</span></div>
+          <div class="elio-cwrap"><button class="elio-cbtn" data-elio="callmehr" aria-label="Mehr" title="Mehr">${DOTS}</button><span class="elio-clab">Mehr</span></div>
         </div>
         <button class="elio-cbtn end" data-elio="callend" aria-label="Anruf beenden" title="Beenden">${ENDC}</button>
-      </div>
-      <div class="elio-keys" id="elio-keys">
-        <button class="elio-keysgriff" data-elio="keyszu" aria-label="Tastenfeld schließen"></button>
-        <div class="elio-keysdisp" id="elio-keysdisp"></div>
-        <div class="elio-keysgrid">${["1","2","3","4","5","6","7","8","9","*","0","#"].map(k=>`<button class="elio-keyk" data-elio="keyk" data-k="${k}">${k}</button>`).join("")}</div>
-        <div class="elio-keysfuss"><button class="elio-keysback" data-elio="keyback" aria-label="Löschen">${BACK}</button></div>
       </div>
     </div>`; }
   function elioCallStart(){ if(ELIO.call) return; const panel=document.getElementById("elio-panel"); if(!panel) return;
@@ -883,7 +893,9 @@
   /* Tastenfeld (Zahlenfeld) im Anruf – für Entwickler-Codes */
   function elioCallKeys(on){ if(!ELIO.call) return; ELIO.call.keys=(on==null)?!ELIO.call.keys:!!on;
     const c=document.getElementById("elio-call"); if(c) c.classList.toggle("keys",ELIO.call.keys);
-    if(ELIO.call.keys){ ELIO.call.code=""; elioKeyDisp(); } }
+    const btn=document.getElementById("elio-callkeysbtn"), lab=document.getElementById("elio-callkeyslab");
+    if(btn) btn.classList.toggle("an",ELIO.call.keys); if(lab) lab.textContent=ELIO.call.keys?"Ausblenden":"Tasten";
+    ELIO.call.code=""; elioKeyDisp(); }
   function elioKeyDisp(){ const d=document.getElementById("elio-keysdisp"); if(d) d.textContent=ELIO.call.code||""; }
   function elioKey(k){ if(!ELIO.call||!k) return; ELIO.call.code=((ELIO.call.code||"")+k).slice(-20); elioKeyDisp();
     const fn=ELIO_CODES[ELIO.call.code]; if(typeof fn==="function"){ try{ fn(); }catch(e){} ELIO.call.code=""; elioKeyDisp(); } }
@@ -1134,7 +1146,8 @@
     if(a==="callkeys"){ elioCallKeys(); return; }
     if(a==="keyk"){ elioKey(t.dataset.k); return; }
     if(a==="keyback"){ elioKeyBack(); return; }
-    if(a==="keyszu"){ elioCallKeys(false); return; }
+    if(a==="callcam"){ if(typeof toast==="function") toast("Video-/Kamera-Anruf kommt bald"); return; }
+    if(a==="callmehr"){ if(typeof toast==="function") toast("Mehr (Aufnehmen, Untertitel) – kommt bald"); return; }
     if(a==="callend"){ elioCallEnd(); return; }
     if(a==="quelle"){ elioLeser(t.dataset.id); return; }
     if(a==="leserzu"){ elioLeserZu(); return; }
