@@ -395,10 +395,13 @@
     .elio-callrow{display:flex;align-items:flex-start;justify-content:center;gap:26px}
     .elio-cwrap{display:flex;flex-direction:column;align-items:center;gap:7px;width:78px}
     .elio-clab{font-size:12px;color:var(--on-sv,#9aa0a8);white-space:nowrap}
-    /* Hinweistext ausblenden, solange das Tastenfeld offen ist (Platz bleibt, Maskottchen wandert nicht) */
-    .elio-call.keys .elio-callhint{visibility:hidden}
-    /* Code-Anzeige: feste Höhe + einzeilig → wächst beim Tippen NICHT, nichts verrutscht */
-    .elio-keysdisp{display:flex;align-items:center;justify-content:center;height:34px;width:100%;max-width:300px;text-align:center;font-size:26px;font-weight:600;letter-spacing:5px;color:var(--on-surface,#e9edf2);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+    /* Tastenfeld offen: Name weg, Zeit rückt nach oben, Code als eigene Zeile darunter – keine Überlappung */
+    .elio-call.keys .elio-callname{display:none}
+    .elio-call.keys .elio-callhint{display:none}
+    .elio-call.keys .elio-callstat{margin-top:24px}
+    /* Code-Anzeige: eigene Zeile unter der Zeit, feste Höhe + einzeilig → wächst beim Tippen NICHT */
+    .elio-keysdisp{display:none;align-items:center;justify-content:center;height:40px;margin-top:6px;max-width:86vw;font-size:30px;font-weight:600;letter-spacing:4px;color:var(--on-surface,#e9edf2);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+    .elio-call.keys .elio-keysdisp{display:flex}
     /* Karte im Samsung-Look: durchscheinend/verwischt mit warmem Verlauf; Tasten ohne Kreise, Zahl + Buchstaben */
     .elio-keys{max-width:300px;width:100%;margin:0 auto;border-radius:26px;padding:14px 16px 8px;background:linear-gradient(158deg,rgba(56,58,68,.52),rgba(44,28,34,.5) 58%,rgba(84,30,40,.5));-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:.5px solid rgba(255,255,255,.08)}
     .elio-keysgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 4px}
@@ -844,10 +847,10 @@
         <span class="elio-neo-wrap neocall"><img class="elio-ph" src="/bilder/elio/helm-neo-icon.png" alt="" draggable="false"><helm-neo id="elio-neo" class="elio-neo" style="--helm-neo-width:164px" aria-hidden="true"></helm-neo></span>
         <div class="elio-callname">${NAME}</div>
         <div class="elio-callstat" id="elio-callstat">Verbindung wird aufgebaut …</div>
+        <div class="elio-keysdisp" id="elio-keysdisp"></div>
         <div class="elio-callhint">Vorschau – noch keine echte Sprachverbindung</div>
       </div>
       <div class="elio-keypad">
-        <div class="elio-keysdisp" id="elio-keysdisp"></div>
         <div class="elio-keys" id="elio-keys">
           <div class="elio-keysgrid">${[["1",""],["2","ABC"],["3","DEF"],["4","GHI"],["5","JKL"],["6","MNO"],["7","PQRS"],["8","TUV"],["9","WXYZ"],["*",""],["0","+"],["#",""]].map(([k,l])=>`<button class="elio-keyk" data-elio="keyk" data-k="${k}"><b>${k}</b>${l?`<small>${l}</small>`:""}</button>`).join("")}</div>
           <div class="elio-keysfuss"><button class="elio-keysback" data-elio="keyback" aria-label="Löschen">${BACK}</button></div>
