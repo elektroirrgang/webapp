@@ -381,30 +381,24 @@
     .elio-callname{font-size:24px;font-weight:700;margin-top:28px}
     .elio-callstat{font-size:15px;color:var(--on-sv,#8a9098);margin-top:5px;font-variant-numeric:tabular-nums}
     .elio-callhint{font-size:12px;color:var(--on-sv,#9aa0a8);margin-top:14px;opacity:.85}
-    .elio-callunten{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:24px;padding:0 20px calc(36px + env(safe-area-inset-bottom,0px))}
+    .elio-callunten{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;flex-direction:column;align-items:center;gap:16px;padding:0 16px calc(40px + env(safe-area-inset-bottom,0px))}
     .elio-cbtn{width:62px;height:62px;border:0;border-radius:50%;background:rgba(127,127,127,.16);color:var(--on-surface,#1b1e24);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .12s ease}
     .elio-cbtn:active{transform:scale(.93)}
     .elio-cbtn svg{width:26px;height:26px}
     .elio-cbtn.an{background:var(--on-surface,#1b1e24);color:var(--surface,#fff)}
     .elio-cbtn.end{background:var(--erot);color:#fff;width:70px;height:70px;box-shadow:0 10px 26px rgba(225,29,47,.4)}
     .elio-cbtn.end svg{width:30px;height:30px}
-    /* Anruf-Steuerung: 3 Hauptknöpfe + Auflegen fest unten; darüber wechselt Tastenfeld <-> Zusatzknöpfe (wie Samsung) */
-    .elio-callunten{flex-direction:column;align-items:center;gap:16px;width:100%;padding:0 16px calc(52px + env(safe-area-inset-bottom,0px))}
-    .elio-callmitte{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px}
+    /* Tastenfeld als OVERLAY über den fest verankerten Buttons – ändert deren Position nie, nichts ruckelt */
+    .elio-keypad{position:absolute;left:0;right:0;bottom:calc(228px + env(safe-area-inset-bottom,0px));z-index:3;display:none;flex-direction:column;align-items:center;gap:10px;padding:0 16px}
+    .elio-call.keys .elio-keypad{display:flex}
+    .elio-call.min .elio-keypad{display:none}
     .elio-callrow{display:flex;align-items:flex-start;justify-content:center;gap:26px}
     .elio-cwrap{display:flex;flex-direction:column;align-items:center;gap:7px;width:78px}
     .elio-clab{font-size:12px;color:var(--on-sv,#9aa0a8);white-space:nowrap}
-    /* Tastenfeld steht über den festen Hauptknöpfen; getippter Code über der Box. Umschalten per „Tasten"/„Ausblenden". */
-    .elio-keysdisp,.elio-keys{display:none}
-    .elio-call.keys .elio-keysdisp{display:flex}
-    .elio-call.keys .elio-keys{display:block}
-    .elio-call.keys .elio-callhint{display:none}
-    /* feste Höhe + einzeilig: wächst beim Tippen NICHT, nichts verrutscht */
-    .elio-keysdisp{align-items:center;justify-content:center;height:36px;text-align:center;font-size:26px;font-weight:600;letter-spacing:5px;color:var(--on-surface,#e9edf2);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
-    /* Tastenfeld offen: Elio-Block etwas höher + Feld hochgezogen → mehr Platz fürs Tastenfeld */
-    .elio-call.keys .elio-callmid{padding-top:4px}
-    .elio-call.keys .elio-callname{margin-top:16px}
-    .elio-call.keys .elio-callmitte{margin-bottom:22px}
+    /* Hinweistext ausblenden, solange das Tastenfeld offen ist (Platz bleibt, Maskottchen wandert nicht) */
+    .elio-call.keys .elio-callhint{visibility:hidden}
+    /* Code-Anzeige: feste Höhe + einzeilig → wächst beim Tippen NICHT, nichts verrutscht */
+    .elio-keysdisp{display:flex;align-items:center;justify-content:center;height:34px;width:100%;max-width:300px;text-align:center;font-size:26px;font-weight:600;letter-spacing:5px;color:var(--on-surface,#e9edf2);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
     /* Karte im Samsung-Look: durchscheinend/verwischt mit warmem Verlauf; Tasten ohne Kreise, Zahl + Buchstaben */
     .elio-keys{max-width:300px;width:100%;margin:0 auto;border-radius:26px;padding:14px 16px 8px;background:linear-gradient(158deg,rgba(56,58,68,.52),rgba(44,28,34,.5) 58%,rgba(84,30,40,.5));-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:.5px solid rgba(255,255,255,.08)}
     .elio-keysgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 4px}
@@ -852,14 +846,14 @@
         <div class="elio-callstat" id="elio-callstat">Verbindung wird aufgebaut …</div>
         <div class="elio-callhint">Vorschau – noch keine echte Sprachverbindung</div>
       </div>
-      <div class="elio-callunten">
-        <div class="elio-callmitte">
-          <div class="elio-keysdisp" id="elio-keysdisp"></div>
-          <div class="elio-keys" id="elio-keys">
-            <div class="elio-keysgrid">${[["1",""],["2","ABC"],["3","DEF"],["4","GHI"],["5","JKL"],["6","MNO"],["7","PQRS"],["8","TUV"],["9","WXYZ"],["*",""],["0","+"],["#",""]].map(([k,l])=>`<button class="elio-keyk" data-elio="keyk" data-k="${k}"><b>${k}</b>${l?`<small>${l}</small>`:""}</button>`).join("")}</div>
-            <div class="elio-keysfuss"><button class="elio-keysback" data-elio="keyback" aria-label="Löschen">${BACK}</button></div>
-          </div>
+      <div class="elio-keypad">
+        <div class="elio-keysdisp" id="elio-keysdisp"></div>
+        <div class="elio-keys" id="elio-keys">
+          <div class="elio-keysgrid">${[["1",""],["2","ABC"],["3","DEF"],["4","GHI"],["5","JKL"],["6","MNO"],["7","PQRS"],["8","TUV"],["9","WXYZ"],["*",""],["0","+"],["#",""]].map(([k,l])=>`<button class="elio-keyk" data-elio="keyk" data-k="${k}"><b>${k}</b>${l?`<small>${l}</small>`:""}</button>`).join("")}</div>
+          <div class="elio-keysfuss"><button class="elio-keysback" data-elio="keyback" aria-label="Löschen">${BACK}</button></div>
         </div>
+      </div>
+      <div class="elio-callunten">
         <div class="elio-callrow">
           <div class="elio-cwrap"><button class="elio-cbtn an" id="elio-callspk" data-elio="callspk" aria-label="Lautsprecher" title="Lautsprecher">${SPK}</button><span class="elio-clab">Lautsprecher</span></div>
           <div class="elio-cwrap"><button class="elio-cbtn" id="elio-callkeysbtn" data-elio="callkeys" aria-label="Tastenfeld" title="Tastenfeld">${KEYS}</button><span class="elio-clab" id="elio-callkeyslab">Tasten</span></div>
