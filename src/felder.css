@@ -1418,11 +1418,12 @@ body.pv-offen #scrim{z-index:90}body.pv-offen .menu{z-index:92}body.pv-offen .dl
 .pv.m-seiten .pv-blatt{padding:12px 12px calc(24px + env(safe-area-inset-bottom,0px))}
 .pv.m-seiten .pv-seite{margin:0 auto!important}
 .pv-kopf{position:absolute;top:0;left:0;right:0;z-index:3;min-height:0;height:calc(64px + var(--sat));gap:8px;padding:var(--sat) max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));transition:height .28s cubic-bezier(.3,.7,.2,1)}
-.pv-l,.pv-r{flex:none;width:88px;display:flex;align-items:center;gap:8px;transition:opacity .2s,transform .28s cubic-bezier(.3,.7,.2,1)}
+.pv-l,.pv-r{flex:none;width:104px;display:flex;align-items:center;gap:8px;transition:opacity .2s,transform .28s cubic-bezier(.3,.7,.2,1)}
 .pv-r{justify-content:flex-end}
-.pv-rund{width:40px;height:40px;border-radius:50%;border:0;background:var(--sc-high);color:var(--on-surface);display:grid;place-items:center;flex:none;-webkit-tap-highlight-color:transparent;transition:background .15s,transform .15s}
-.pv-rund:active{transform:scale(.92);background:var(--sc-highest)}
-.pv-rund .ic{width:22px;height:22px}
+/* Knopfgröße wie die App-Kopfleiste (48px, unterlegt) – systemweit einheitlich */
+.pv-rund{width:48px;height:48px;border-radius:50%;background:rgba(127,127,127,.16);box-shadow:0 2px 9px rgba(0,0,0,.14);border:.5px solid rgba(127,127,127,.14);color:var(--on-surface);display:grid;place-items:center;flex:none;-webkit-tap-highlight-color:transparent;transition:background .15s,transform .15s}
+.pv-rund:active{transform:scale(.92);background:rgba(127,127,127,.3)}
+.pv-rund .ic{width:25px;height:25px}
 .pv-t{cursor:default;transition:transform .28s cubic-bezier(.3,.7,.2,1)}
 .pv-t b{transition:font-size .28s cubic-bezier(.3,.7,.2,1)}
 .pv-t span{max-height:18px;overflow:hidden;transition:max-height .25s,opacity .2s}

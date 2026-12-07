@@ -237,6 +237,8 @@
     .elio-dtab table{border-collapse:collapse;width:100%;font-size:13px;background:var(--surface,#fff);border-radius:10px;overflow:hidden}
     .elio-dtab th,.elio-dtab td{border:1px solid var(--outline-variant,rgba(0,0,0,.1));padding:8px 11px;text-align:left;white-space:nowrap;color:var(--on-surface,#1b1e24)}
     .elio-dtab th{background:var(--sc,#eef0f3);font-weight:700;position:sticky;top:0}
+    .elio-xsheet+.elio-xsheet{margin-top:6px}
+    .elio-xname{font-size:11px;font-weight:700;color:var(--on-sv,#9aa0a8);text-transform:uppercase;letter-spacing:.04em;padding:14px 14px 2px}
     /* Claude-Key-Dialog (Testmodus) */
     .elio-keyov{position:absolute;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,12,16,.55)}
     .elio-keybox{width:100%;max-width:400px;box-sizing:border-box;background:var(--surface,#fff);border-radius:22px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
@@ -545,7 +547,11 @@
       const r=new FileReader(); r.onerror=()=>res(e);
       r.onload=()=>{ const s=String(r.result||""); e.text=s.length>200000?s.slice(0,200000)+"\n…(gekürzt)":s; res(e); };   /* ~50k Tokens pro Datei */
       r.readAsText(f); return; }
-    res(e); /* Office / knxproj / sonstige: vorerst nur Name (noch nicht auslesbar) */
+    if(ext==="xlsx"||ext==="xlsm"){ if(size>10*1024*1024){ res(e); return; }   /* Excel: Bytes merken, Tabelle wird beim Öffnen gelesen */
+      const r=new FileReader(); r.onerror=()=>res(e);
+      r.onload=()=>{ const s=String(r.result||""), k=s.indexOf(","); e.b64=k>=0?s.slice(k+1):""; e.media=typ||"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"; res(e); };
+      r.readAsDataURL(f); return; }
+    res(e); /* Word / knxproj / sonstige: vorerst nur Name (noch nicht auslesbar) */
   }); }
   function elioDatei(){ elioPop(null);
     const inp=document.createElement("input"); inp.type="file"; inp.multiple=true;
@@ -606,6 +612,49 @@
     return `<div class="elio-dtab"><table><thead><tr>${head.map(c=>`<th>${esc0(c)}</th>`).join("")}</tr></thead><tbody>${body.map(r=>`<tr>${r.map(c=>`<td>${esc0(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; }
   const ELIO_ESCA=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/"/g,"&quot;");
   function elioJsonPretty(s){ try{ return JSON.stringify(JSON.parse(s),null,2); }catch(e){ return s; } }
+  /* XLSX = ZIP mit XML. zip.js (/vendor) bei Bedarf laden und die Blätter als Tabellen lesen – keine extra Bibliothek nötig. */
+  let _elioZipP=null;
+  function elioZipLib(){ if(window.zip&&window.zip.ZipReader) return Promise.resolve(window.zip);
+    if(!_elioZipP) _elioZipP=new Promise((ok,no)=>{ const s=document.createElement("script"); s.src=new URL("../vendor/zip-no-worker-inflate-2.7.69.min.js",document.baseURI).href;
+      s.onload=()=>{ try{ window.zip.configure({useWebWorkers:false}); }catch(e){} ok(window.zip); }; s.onerror=()=>{ _elioZipP=null; no(new Error("zip")); }; document.head.appendChild(s); });
+    return _elioZipP; }
+  const _elioXTags=(el,n)=>[...el.getElementsByTagNameNS("*",n)];
+  async function elioXlsx(blob){
+    const Z=await elioZipLib(); const rd=new Z.ZipReader(new Z.BlobReader(blob)); const E=await rd.getEntries();
+    const by={}; E.forEach(e=>by[e.filename.replace(/^\//,"")]=e);
+    const txt=async n=>{ const e=by[n]; return e?await e.getData(new Z.TextWriter()):""; };
+    const parse=t=>new DOMParser().parseFromString(t,"application/xml");
+    let shared=[]; const ss=await txt("xl/sharedStrings.xml"); if(ss){ _elioXTags(parse(ss),"si").forEach(si=>{ let s=""; _elioXTags(si,"t").forEach(t=>{ s+=t.textContent; }); shared.push(s); }); }
+    const wb=await txt("xl/workbook.xml"), rel=await txt("xl/_rels/workbook.xml.rels");
+    const relMap={}; if(rel){ _elioXTags(parse(rel),"Relationship").forEach(r=>{ relMap[r.getAttribute("Id")]=r.getAttribute("Target"); }); }
+    let sheets=[]; if(wb){ _elioXTags(parse(wb),"sheet").forEach(sh=>{ const name=sh.getAttribute("name")||"Tabelle";
+      const rid=sh.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships","id")||sh.getAttribute("r:id");
+      let tgt=rid&&relMap[rid]; if(tgt){ tgt=tgt.replace(/^\//,""); if(!/^xl\//.test(tgt)) tgt="xl/"+tgt; } sheets.push({name,path:tgt}); }); }
+    sheets.forEach((s,i)=>{ if(!s.path||!by[s.path]){ const p="xl/worksheets/sheet"+(i+1)+".xml"; if(by[p]) s.path=p; } });
+    if(!sheets.length){ let i=1; while(by["xl/worksheets/sheet"+i+".xml"]){ sheets.push({name:"Tabelle"+i,path:"xl/worksheets/sheet"+i+".xml"}); i++; } }
+    const col=ref=>{ const m=/^([A-Z]+)/.exec(ref||""); if(!m) return 0; let n=0; for(const c of m[1]) n=n*26+(c.charCodeAt(0)-64); return n-1; };
+    const out=[];
+    for(const s of sheets.slice(0,12)){ const xml=await txt(s.path); if(!xml){ out.push({name:s.name,rows:[]}); continue; }
+      const doc=parse(xml), rows=[]; const rEls=_elioXTags(doc,"row").slice(0,2000);
+      for(const r of rEls){ const cells=[]; let max=-1;
+        for(const c of _elioXTags(r,"c")){ const ci=col(c.getAttribute("r")); if(ci<0||ci>200) continue; const t=c.getAttribute("t"); let v="";
+          if(t==="inlineStr"){ const is=_elioXTags(c,"is")[0]; v=is?is.textContent:""; }
+          else { const vn=_elioXTags(c,"v")[0], raw=vn?vn.textContent:""; v=(t==="s")?(shared[+raw]!=null?shared[+raw]:""):raw; }
+          cells[ci]=v; if(ci>max) max=ci; }
+        for(let i=0;i<=max;i++) if(cells[i]==null) cells[i]="";
+        rows.push(cells); }
+      out.push({name:s.name,rows}); }
+    try{ await rd.close(); }catch(e){}
+    return out; }
+  function elioXlsxHTML(sheets){ if(!sheets||!sheets.length) return `<div class="elio-dleer2">Leere Datei.</div>`;
+    const multi=sheets.length>1;
+    return sheets.map(s=>{ const rows=s.rows||[];
+      if(!rows.length) return `<div class="elio-xsheet">${multi?`<div class="elio-xname">${esc0(s.name)}</div>`:""}<div class="elio-dleer2">Leeres Blatt.</div></div>`;
+      const head=rows[0]||[], body=rows.slice(1);
+      const thead=`<tr>${head.map(c=>`<th>${esc0(c)}</th>`).join("")}</tr>`;
+      const tb=body.map(r=>`<tr>${r.map(c=>`<td>${esc0(c)}</td>`).join("")}</tr>`).join("");
+      return `<div class="elio-xsheet">${multi?`<div class="elio-xname">${esc0(s.name)}</div>`:""}<div class="elio-dtab"><table>${thead}${tb}</table></div></div>`;
+    }).join(""); }
   /* pdf.js der App laden (im SW gecacht) und Seiten als Canvas rendern = echter In-App-PDF-Viewer */
   let _pdfjsP=null;
   function elioPdfLib(){ if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
@@ -637,6 +686,14 @@
     /* PDF: echter Prüfprotokoll-Viewer */
     if(d.b64&&d.media==="application/pdf"&&typeof pvOeffnenBlob==="function"){
       try{ pvOeffnenBlob({titel:basis,name:basis,dateiname:d.name,untertitel:unter},elioB64Blob(d.b64,"application/pdf")); return; }catch(e){}
+    }
+    /* XLSX: als Tabelle(n) im gleichen Rahmen – wird beim Öffnen gelesen */
+    if(d.b64&&(ext==="xlsx"||ext==="xlsm")&&typeof pvOeffnenInhalt==="function"){
+      const blob=elioB64Blob(d.b64,d.media||"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+      pvOeffnenInhalt({titel:basis,name:basis,dateiname:d.name,untertitel:unter,blob},`<div class="elio-dleer2" id="elio-xlade">Tabelle wird geladen …</div>`);
+      elioXlsx(blob).then(sheets=>{ const box=document.getElementById("pvSeiten"); if(box&&document.getElementById("elio-xlade")) box.innerHTML=elioXlsxHTML(sheets); })
+        .catch(()=>{ const box=document.getElementById("pvSeiten"); if(box&&document.getElementById("elio-xlade")) box.innerHTML=`<div class="elio-dleer2">Tabelle konnte nicht gelesen werden.<br><small>${esc0(d.name)} · ${elioGroesse(d.size)}</small></div>`; });
+      return;
     }
     /* andere Formate: Inhalt je Typ, gleicher Rahmen */
     let body;
