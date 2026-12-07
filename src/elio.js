@@ -380,7 +380,7 @@
   /* ---- Claude-Testmodus (eigener API-Key, nur im Browser, getrennt von ki.js) ---- */
   function elioClaudeKey(){ try{ return localStorage.getItem("elio_claude_key")||""; }catch(e){ return ""; } }
   function elioClaudeModel(){ try{ let m=localStorage.getItem("elio_claude_model"); if(!m||m==="claude-sonnet-4-5") m="claude-sonnet-5-5"; return m; }catch(e){ return "claude-sonnet-5-5"; } }
-  async function elioClaudeAntwort(frage,bilder){ const key=elioClaudeKey(); if(!key) throw {message:"Kein Claude-Key hinterlegt."};
+  async function elioClaudeAntwort(frage,bilder,dateien){ const key=elioClaudeKey(); if(!key) throw {message:"Kein Claude-Key hinterlegt."};
     const model=elioClaudeModel(), tr=elioSuche(frage), k=elioKontext();
     const kontext=tr.map(a=>`### ${a.titel}\n${String(a.inhalt||"").slice(0,1400)}`).join("\n\n");
     const sys=`Du bist ${NAME}, der interne Assistent von Elektro Irrgang (Elektrohandwerk). Antworte auf Deutsch, kurz, konkret und praxisnah für Elektriker auf der Baustelle. Stütze dich vorrangig auf das Betriebshandbuch unten. Steht die Antwort dort nicht, sag das offen und gib allgemeines Elektro-Fachwissen – bei Sicherheits- und Normfragen nicht raten, lieber Rücksprache mit dem Meister empfehlen.`+
@@ -389,7 +389,10 @@
     const hist=ELIO.verlauf.filter(m=>!m.streaming&&(m.von==="ich"||m.von==="elio")).slice(-6).map(m=>(m.von==="ich"?"Mitarbeiter":NAME)+": "+m.text).join("\n");
     const content=[];
     (bilder||[]).forEach(u=>{ const mm=/^data:(.*?);base64,(.*)$/.exec(String(u||"")); if(mm) content.push({type:"image",source:{type:"base64",media_type:mm[1],data:mm[2]}}); });
-    content.push({type:"text",text:(hist?hist+"\n\n":"")+"Mitarbeiter: "+frage});
+    (dateien||[]).forEach(d=>{ if(d&&d.b64&&d.media==="application/pdf") content.push({type:"document",source:{type:"base64",media_type:"application/pdf",data:d.b64}}); });
+    const dtexte=(dateien||[]).filter(d=>d&&d.text).map(d=>`\n\n--- Datei: ${d.name} ---\n${d.text}`).join("");
+    const dnur=(dateien||[]).filter(d=>d&&!d.text&&!d.b64).map(d=>d.name);
+    content.push({type:"text",text:(hist?hist+"\n\n":"")+"Mitarbeiter: "+frage+dtexte+(dnur.length?`\n\n(Angehängt, aber noch nicht auslesbar: ${dnur.join(", ")})`:"")});
     let res; try{
       res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{
         "content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
@@ -436,7 +439,7 @@
       m.streaming=true; m.voll=m.text; m.text=""; ELIO.streamt=true; ELIO.verlauf.push(m); elioBody(); elioRunter(); elioStream(m); elioSichern(); };
     if(ELIO.modell==="claude"){
       if(!elioClaudeKey()){ elioKeyDialog(); fertig({von:"elio",fehler:true,text:"Bitte zuerst deinen Claude-Key hinterlegen – im Modell-Menü unter „Claude-Key …“."}); return; }
-      elioClaudeAntwort(txt,bld).then(r=>fertig({von:"elio",text:r.text,quellen:r.quellen}))
+      elioClaudeAntwort(txt,bld,dat).then(r=>fertig({von:"elio",text:r.text,quellen:r.quellen}))
         .catch(e=>fertig({von:"elio",fehler:true,text:elioFehler(e)}));
     } else if(ELIO.modell==="test"){
       const tr=elioSuche(txt);
@@ -462,9 +465,23 @@
     el.innerHTML=ELIO.bilder.map((u,i)=>`<div class="elio-th" data-elio="bildvoll" data-i="${i}" role="button" title="Vorschau"><img src="${u}" alt=""><button data-elio="thumbweg" data-i="${i}" aria-label="Entfernen">${XMINI}</button></div>`).join(""); }
   /* Datei anhängen (beliebige Datei – schöne Karten-Darstellung) */
   function elioGroesse(b){ b=+b||0; if(b<1024) return b+" B"; if(b<1048576) return (b/1024).toFixed(0)+" KB"; return (b/1048576).toFixed(1)+" MB"; }
+  /* Datei-Inhalt lesen, damit Elio ihn auswerten kann: PDF als Dokument, Text-Formate als Text */
+  const ELIO_TEXT=/^(txt|text|csv|tsv|md|markdown|yaml|yml|html?|xml|json|log|ini|cfg|conf|svg|ics|css|js|ts)$/;
+  function elioDateiAufnehmen(f){ return new Promise(res=>{
+    const name=f.name||"Datei", size=f.size||0, typ=f.type||"", ext=(name.split(".").pop()||"").toLowerCase(), e={name,size,typ};
+    if(ext==="pdf"||typ==="application/pdf"){ if(size>6*1024*1024){ res(e); return; }
+      const r=new FileReader(); r.onerror=()=>res(e);
+      r.onload=()=>{ const s=String(r.result||""), k=s.indexOf(","); e.b64=k>=0?s.slice(k+1):""; e.media="application/pdf"; res(e); };
+      r.readAsDataURL(f); return; }
+    if(ELIO_TEXT.test(ext)||(typ&&typ.indexOf("text/")===0)){ if(size>2*1024*1024){ res(e); return; }
+      const r=new FileReader(); r.onerror=()=>res(e);
+      r.onload=()=>{ e.text=String(r.result||"").slice(0,40000); res(e); };
+      r.readAsText(f); return; }
+    res(e); /* Office / knxproj / sonstige: vorerst nur Name (noch nicht auslesbar) */
+  }); }
   function elioDatei(){ elioPop(null);
     const inp=document.createElement("input"); inp.type="file"; inp.multiple=true;
-    inp.onchange=()=>{ Array.from(inp.files||[]).forEach(f=>{ ELIO.dateien.push({name:f.name||"Datei",size:f.size||0,typ:f.type||""}); }); elioFiles(); elioRunter(); };
+    inp.onchange=()=>{ Array.from(inp.files||[]).forEach(f=>{ elioDateiAufnehmen(f).then(e=>{ ELIO.dateien.push(e); elioFiles(); elioRunter(); }); }); };
     inp.click(); }
   /* Dateityp -> Kürzel + Farbe fürs Icon-Kästchen */
   const ELIO_FTYP={ pdf:["PDF","#E5484D"], doc:["DOC","#2563EB"], docx:["DOCX","#2563EB"], rtf:["RTF","#2563EB"],
@@ -486,7 +503,7 @@
       if(t.indexOf("image/")===0){ const fertig=url=>{ if(url){ ELIO.bilder.push(url); elioThumbs(); elioRunter(); } };
         if(typeof kiBild==="function"){ try{ Promise.resolve(kiBild(f,1280)).then(fertig).catch(()=>{}); }catch(e){} }
         else { try{ fertig(URL.createObjectURL(f)); }catch(e){} }
-      } else { ELIO.dateien.push({name:f.name||"Datei",size:f.size||0,typ:t}); elioFiles(); elioRunter(); }
+      } else { elioDateiAufnehmen(f).then(e=>{ ELIO.dateien.push(e); elioFiles(); elioRunter(); }); }
     }); }
   /* Drag&Drop: Dateien ins Fenster ziehen (v. a. Desktop) */
   function elioDnD(){ const p=document.getElementById("elio-panel"); if(!p||p._dnd) return; p._dnd=1; let tief=0;
