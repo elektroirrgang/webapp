@@ -231,20 +231,18 @@
     .elio-plugh span{font-size:10px;color:#fff;background:var(--erot);border-radius:7px;padding:2px 7px;letter-spacing:0}
     /* Telefonmodus – Vorschau (ruhige Irrgang-Oberfläche, kein ChatGPT-Blau) */
     /* minimiert = schwebende Pille oben (wie ChatGPT) */
-    .elio-callbar{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:21;display:none;align-items:center;gap:13px;padding:9px 11px 9px 12px;background:var(--surface,#fff);border:1px solid var(--outline-variant,rgba(0,0,0,.08));border-radius:999px;box-shadow:0 16px 40px rgba(0,0,0,.28),0 0 0 1px rgba(127,127,127,.05);cursor:pointer}
+    .elio-callbar{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:12px;right:12px;z-index:21;display:none;align-items:center;gap:12px;padding:11px 12px 11px 14px;background:var(--sc-high,#2a2a2c);border-radius:40px;box-shadow:0 18px 44px rgba(0,0,0,.34);cursor:pointer}
     .elio-callbar.auf{display:flex}
-    .elio-callbar .cbwave{display:flex;align-items:center;gap:3.5px;height:30px;padding:0 6px;flex:0 0 auto}
-    .elio-callbar .cbwave i{width:4px;height:9px;border-radius:3px;background:var(--on-surface,#1b1e24);animation:elioCbw 1s ease-in-out infinite}
-    .elio-callbar .cbwave i:nth-child(2){animation-delay:.14s}
-    .elio-callbar .cbwave i:nth-child(3){animation-delay:.28s}
-    .elio-callbar .cbwave i:nth-child(4){animation-delay:.42s}
-    @keyframes elioCbw{0%,100%{height:9px;opacity:.6}50%{height:24px;opacity:1}}
-    @media (prefers-reduced-motion:reduce){.elio-callbar .cbwave i{animation:none}}
-    .elio-callbar .cbt{font-weight:700;font-size:16px;color:var(--on-surface,#1b1e24)}
-    .elio-callbar .cbtime{font-variant-numeric:tabular-nums;font-weight:600;font-size:15px;color:var(--on-sv,#8a9098);min-width:48px}
-    .elio-callbar .cbend{width:44px;height:44px;border:0;border-radius:50%;background:var(--erot);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto;cursor:pointer}
-    .elio-callbar .cbend svg{width:21px;height:21px}
-    .elio-callbar .cbface{width:40px;height:43px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
+    .elio-callbar .cbface{width:54px;height:58px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 2px 5px rgba(0,0,0,.3))}
+    .elio-callbar .cbmid{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.16;gap:1px}
+    .elio-callbar .cbt{font-weight:800;font-size:18px;color:var(--on-surface,#1b1e24);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .elio-callbar .cbtime{font-variant-numeric:tabular-nums;font-weight:600;font-size:15px;color:var(--on-sv,#8a9098)}
+    .elio-callbar .cbbtn{width:52px;height:52px;border:0;border-radius:50%;background:var(--on-surface,#1b1e24);color:var(--surface,#fff);display:flex;align-items:center;justify-content:center;flex:0 0 auto;cursor:pointer;transition:transform .12s ease}
+    .elio-callbar .cbbtn:active{transform:scale(.93)}
+    .elio-callbar .cbbtn svg{width:23px;height:23px}
+    .elio-callbar .cbend{width:52px;height:52px;border:0;border-radius:50%;background:var(--erot);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto;cursor:pointer;transition:transform .12s ease}
+    .elio-callbar .cbend:active{transform:scale(.93)}
+    .elio-callbar .cbend svg{width:23px;height:23px}
     .elio-neo-wrap{position:relative;display:inline-block;line-height:0}
     .elio-neo-wrap .elio-ph{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .25s ease;pointer-events:none}
     .elio-neo-wrap.bereit .elio-ph{opacity:0}
@@ -462,7 +460,7 @@
   function elioNeoDo(id,fn){ elioNeoLaden().then(()=>{ const neo=document.getElementById(id);
     if(neo&&neo.ready){ Promise.resolve(neo.ready).then(ok=>{ if(ok&&document.getElementById(id)===neo){ try{ fn(neo); }catch(e){} } }).catch(()=>{}); } }); }
   function elioCallHTML(){ return `
-    <div class="elio-callbar" id="elio-callbar" data-elio="callrestore"><img class="cbface" src="/bilder/elio/helm-neo-icon.png" alt="" draggable="false"><span class="cbt">${NAME}</span><span class="cbtime" id="elio-cbtime">00:00</span><button class="cbend" data-elio="callend" aria-label="Anruf beenden" title="Beenden">${ENDC}</button></div>
+    <div class="elio-callbar" id="elio-callbar" data-elio="callrestore"><img class="cbface" src="/bilder/elio/helm-neo-icon.png" alt="" draggable="false"><div class="cbmid"><span class="cbt">${NAME}</span><span class="cbtime" id="elio-cbtime">00:00</span></div><button class="cbbtn" id="elio-cbspk" data-elio="callspk" aria-label="Lautsprecher" title="Lautsprecher">${SPK}</button><button class="cbend" data-elio="callend" aria-label="Anruf beenden" title="Beenden">${ENDC}</button></div>
     <div class="elio-call" id="elio-call">
       <div class="elio-callkopf">
         <button class="elio-kbtn" data-elio="callmin" aria-label="Minimieren" title="Minimieren">${MINI}</button>
@@ -653,7 +651,15 @@
       if(ein){ ein.addEventListener("input",()=>{ ein.style.height="auto"; ein.style.height=Math.min(120,ein.scrollHeight)+"px"; if(pill&&SR) pill.classList.toggle("hat",!!ein.value.trim()); });
         ein.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); const t=ein.value; ein.value=""; ein.style.height="auto"; elioSenden(t); } }); }
     }
+    if(ELIO.offen && window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").matches) elioBlickAn(); else elioBlickAus();
   }
+  /* Desktop: Elios Blick folgt dem Mauszeiger (nutzt look() des Maskottchens am Chatkopf) */
+  let _blickRAF=0,_blickEv=null,_blickOn=false;
+  function elioBlickZiel(){ const el=document.getElementById("elio-neo-kopf"); if(!el||typeof el.look!=="function") return null; const w=el.closest(".elio-neo-wrap"); if(w&&!w.classList.contains("bereit")) return null; return el; }
+  function elioBlickMove(e){ _blickEv=e; if(_blickRAF) return; _blickRAF=requestAnimationFrame(()=>{ _blickRAF=0; const el=elioBlickZiel(),ev=_blickEv; if(!el||!ev) return; const r=el.getBoundingClientRect(); if(!r.width) return; const dx=ev.clientX-(r.left+r.width/2), dy=ev.clientY-(r.top+r.height/2); if(dx*dx+dy*dy<140) return; /* Konvention des Sprites: 0 oben, im Uhrzeigersinn */ const ang=Math.atan2(dx,-dy)*180/Math.PI; try{ el.look(ang); }catch(e){} }); }
+  function elioBlickWeg(){ const el=elioBlickZiel(); if(el){ try{ el.play("idle"); }catch(e){} } }
+  function elioBlickAn(){ if(_blickOn) return; _blickOn=true; document.addEventListener("pointermove",elioBlickMove,{passive:true}); document.addEventListener("mouseleave",elioBlickWeg); window.addEventListener("blur",elioBlickWeg); }
+  function elioBlickAus(){ if(!_blickOn) return; _blickOn=false; document.removeEventListener("pointermove",elioBlickMove); document.removeEventListener("mouseleave",elioBlickWeg); window.removeEventListener("blur",elioBlickWeg); if(_blickRAF){cancelAnimationFrame(_blickRAF);_blickRAF=0;} }
   function elioAuf(){ if(ELIO.offen) return; ELIO.offen=true; elioMount(); setTimeout(()=>{const e=document.getElementById("elio-ein"); if(e&&window.matchMedia("(min-width:1024px)").matches)e.focus();},260); }
   /* Desktop: Elio als eigenes Pop-out-Fenster oeffnen (Handy/iPad bleiben in-app) */
   let _elioWin=null;
