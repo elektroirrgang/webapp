@@ -354,7 +354,7 @@
     .elio-neo-wrap.neokopf{width:50px;flex:0 0 auto;align-self:center;cursor:pointer;z-index:4;transition:transform .32s cubic-bezier(.2,.8,.2,1);transform-origin:50% 6%}
     .elio-neo-wrap.neokopf .elio-ph,.elio-neo-wrap.neokopf helm-neo{pointer-events:none}
     .elio-neo-wrap.neokopf.gross{transform:scale(2.7);z-index:6}
-    .elio-neo-wrap.neocall{width:164px;filter:drop-shadow(0 16px 30px rgba(0,0,0,.3))}
+    .elio-neo-wrap.neocall{width:164px}
     .elio-neo{display:block;width:164px;height:auto}
     .elio-neo-kopf{width:50px;height:auto;display:block}
     .elio-call{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;background:var(--surface,#fff);color:var(--on-surface,#1b1e24);transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
@@ -362,11 +362,12 @@
     .elio-call::before{content:"";position:absolute;inset:0;background:radial-gradient(130% 70% at 50% 108%, rgba(225,29,47,.26), rgba(225,29,47,.08) 42%, transparent 72%);pointer-events:none}
     .elio-call.auf{transform:translateY(0)}
     .elio-call.min{transform:translateY(-100%);pointer-events:none}
-    .elio-callkopf{position:relative;z-index:2;width:100%;display:flex;align-items:center;justify-content:center;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 2px}
-    /* Einklappen: schlichter Griff statt Chevron-Pille (zum Minimieren tippen oder nach unten ziehen) */
-    .elio-callgriff{width:64px;height:24px;border:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;-webkit-tap-highlight-color:transparent}
-    .elio-callgriff::before{content:"";width:42px;height:5px;border-radius:3px;background:rgba(255,255,255,.34);transition:background .15s}
-    .elio-callgriff:active::before{background:rgba(255,255,255,.6)}
+    .elio-call.min::before{display:none} /* kein roter Schein-Rest oben, wenn eingeklappt */
+    .elio-callkopf{position:relative;z-index:3;width:100%;display:flex;align-items:center;justify-content:flex-start;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 2px}
+    /* Einklappen: kleiner runder Knopf oben LINKS in der Ecke (Chevron nach unten) */
+    .elio-callmin{width:40px;height:40px;border:0;border-radius:50%;background:rgba(127,127,127,.16);color:var(--on-surface,#e9edf2);cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,background .12s}
+    .elio-callmin:active{transform:scale(.92);background:rgba(127,127,127,.28)}
+    .elio-callmin svg{width:24px;height:24px}
     /* Maskottchen oben verankert (wie Samsung) – wandert beim Aufklappen des Tastenfeldes nicht mehr */
     .elio-callmid{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:14px 24px 0;overflow:visible}
     /* cleaner „Dot" (ohne Funke), weich leuchtend */
@@ -388,7 +389,7 @@
     .elio-cbtn.end{background:var(--erot);color:#fff;width:70px;height:70px;box-shadow:0 10px 26px rgba(225,29,47,.4)}
     .elio-cbtn.end svg{width:30px;height:30px}
     /* Anruf-Steuerung: 3 Hauptknöpfe + Auflegen fest unten; darüber wechselt Tastenfeld <-> Zusatzknöpfe (wie Samsung) */
-    .elio-callunten{flex-direction:column;align-items:center;gap:14px;width:100%;padding:0 16px}
+    .elio-callunten{flex-direction:column;align-items:center;gap:16px;width:100%;padding:0 16px calc(52px + env(safe-area-inset-bottom,0px))}
     .elio-callmitte{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px}
     .elio-callrow{display:flex;align-items:flex-start;justify-content:center;gap:26px}
     .elio-cwrap{display:flex;flex-direction:column;align-items:center;gap:7px;width:78px}
@@ -838,7 +839,7 @@
     <div class="elio-callbar" id="elio-callbar" data-elio="callrestore"><img class="cbface" src="/bilder/elio/helm-neo-icon.png" alt="" draggable="false"><div class="cbmid"><span class="cbt">${NAME}</span><span class="cbtime" id="elio-cbtime">00:00</span></div><button class="cbbtn" id="elio-cbspk" data-elio="callspk" aria-label="Lautsprecher" title="Lautsprecher">${SPK}</button><button class="cbend" data-elio="callend" aria-label="Anruf beenden" title="Beenden">${ENDC}</button></div>
     <div class="elio-call" id="elio-call">
       <div class="elio-callkopf">
-        <button class="elio-callgriff" data-elio="callmin" aria-label="Minimieren" title="Minimieren"></button>
+        <button class="elio-callmin" data-elio="callmin" aria-label="Minimieren" title="Minimieren"><svg viewBox="0 0 24 24" fill="none"><path d="M6 9.5l6 6 6-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
       <div class="elio-callmid">
         <span class="elio-neo-wrap neocall"><img class="elio-ph" src="/bilder/elio/helm-neo-icon.png" alt="" draggable="false"><helm-neo id="elio-neo" class="elio-neo" style="--helm-neo-width:164px" aria-hidden="true"></helm-neo></span>
