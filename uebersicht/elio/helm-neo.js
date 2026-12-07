@@ -13,7 +13,7 @@ export class HelmNeo extends HTMLElement {
     const css = document.createElement('style');
     css.textContent = `
       :host{display:inline-block;width:var(--helm-neo-width,120px);vertical-align:middle}
-      canvas{display:block;width:100%;height:auto;transform-origin:50% 95%}
+      canvas{display:block;width:100%;height:auto;aspect-ratio:var(--hn-ar,0.9231);transform-origin:50% 95%}
       canvas[data-call-motion="listening"]{animation:hn-listen 2.7s ease-in-out infinite}
       canvas[data-call-motion="speaking"]{animation:hn-speak 1.65s ease-in-out infinite}
       @keyframes hn-listen{0%,100%{transform:none}38%{transform:rotate(-.65deg)}57%{transform:none}}
@@ -65,6 +65,7 @@ export class HelmNeo extends HTMLElement {
         atlas.naturalHeight !== data.size.height) throw Error('Helm-Neo: Falsches Sprite-Sheet');
     this.#atlas = atlas;
     this.#data = data;
+    try { this.style.setProperty('--hn-ar', (data.cell.width / data.cell.height).toFixed(4)); } catch (e) {}
     const rs = Math.min(3, Math.max(1, Math.round(window.devicePixelRatio || 1)));
     this.rScale = rs;
     this.#canvas.width = data.cell.width * rs;
