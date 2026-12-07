@@ -469,13 +469,13 @@
   const ELIO_TEXT=/^(txt|text|csv|tsv|md|markdown|yaml|yml|html?|xml|json|log|ini|cfg|conf|svg|ics|css|js|ts)$/;
   function elioDateiAufnehmen(f){ return new Promise(res=>{
     const name=f.name||"Datei", size=f.size||0, typ=f.type||"", ext=(name.split(".").pop()||"").toLowerCase(), e={name,size,typ};
-    if(ext==="pdf"||typ==="application/pdf"){ if(size>6*1024*1024){ res(e); return; }
+    if(ext==="pdf"||typ==="application/pdf"){ if(size>20*1024*1024){ res(e); return; }   /* base64 muss unter dem 32-MB-Request-Limit bleiben */
       const r=new FileReader(); r.onerror=()=>res(e);
       r.onload=()=>{ const s=String(r.result||""), k=s.indexOf(","); e.b64=k>=0?s.slice(k+1):""; e.media="application/pdf"; res(e); };
       r.readAsDataURL(f); return; }
-    if(ELIO_TEXT.test(ext)||(typ&&typ.indexOf("text/")===0)){ if(size>2*1024*1024){ res(e); return; }
+    if(ELIO_TEXT.test(ext)||(typ&&typ.indexOf("text/")===0)){ if(size>15*1024*1024){ res(e); return; }
       const r=new FileReader(); r.onerror=()=>res(e);
-      r.onload=()=>{ e.text=String(r.result||"").slice(0,40000); res(e); };
+      r.onload=()=>{ const s=String(r.result||""); e.text=s.length>200000?s.slice(0,200000)+"\n…(gekürzt)":s; res(e); };   /* ~50k Tokens pro Datei */
       r.readAsText(f); return; }
     res(e); /* Office / knxproj / sonstige: vorerst nur Name (noch nicht auslesbar) */
   }); }
