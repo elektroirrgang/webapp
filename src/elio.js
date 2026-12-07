@@ -242,8 +242,14 @@
     .elio-callbar .cbend{width:44px;height:44px;border:0;border-radius:50%;background:var(--erot);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto;cursor:pointer}
     .elio-callbar .cbend svg{width:21px;height:21px}
     .elio-callbar .cbface{width:40px;height:43px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
-    .elio-neo{display:block;width:164px;height:auto;filter:drop-shadow(0 16px 30px rgba(0,0,0,.3))}
-    .elio-neo-kopf{width:50px;height:auto;flex:0 0 auto;pointer-events:none;align-self:center}
+    .elio-neo-wrap{position:relative;display:inline-block;line-height:0}
+    .elio-neo-wrap .elio-ph{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .25s ease;pointer-events:none}
+    .elio-neo-wrap.bereit .elio-ph{opacity:0}
+    .elio-neo-wrap helm-neo{position:relative;display:block}
+    .elio-neo-wrap.neokopf{width:50px;flex:0 0 auto;align-self:center;pointer-events:none}
+    .elio-neo-wrap.neocall{width:164px;filter:drop-shadow(0 16px 30px rgba(0,0,0,.3))}
+    .elio-neo{display:block;width:164px;height:auto}
+    .elio-neo-kopf{width:50px;height:auto;display:block}
     .elio-call{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;background:var(--surface,#fff);color:var(--on-surface,#1b1e24);transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
     .elio-call::before{content:"";position:absolute;inset:0;background:radial-gradient(135% 78% at 50% 16%, rgba(225,29,47,.14), transparent 68%);pointer-events:none}
     .elio-call.auf{transform:translateY(0)}
@@ -453,13 +459,13 @@
   function elioNeoDo(id,fn){ elioNeoLaden().then(()=>{ const neo=document.getElementById(id);
     if(neo&&neo.ready){ Promise.resolve(neo.ready).then(ok=>{ if(ok&&document.getElementById(id)===neo){ try{ fn(neo); }catch(e){} } }).catch(()=>{}); } }); }
   function elioCallHTML(){ return `
-    <div class="elio-callbar" id="elio-callbar" data-elio="callrestore"><img class="cbface" src="./elio/helm-neo-icon.png" alt="" draggable="false"><span class="cbt">${NAME}</span><span class="cbtime" id="elio-cbtime">00:00</span><button class="cbend" data-elio="callend" aria-label="Anruf beenden" title="Beenden">${ENDC}</button></div>
+    <div class="elio-callbar" id="elio-callbar" data-elio="callrestore"><img class="cbface" src="/bilder/elio/helm-neo-icon.png" alt="" draggable="false"><span class="cbt">${NAME}</span><span class="cbtime" id="elio-cbtime">00:00</span><button class="cbend" data-elio="callend" aria-label="Anruf beenden" title="Beenden">${ENDC}</button></div>
     <div class="elio-call" id="elio-call">
       <div class="elio-callkopf">
         <button class="elio-kbtn" data-elio="callmin" aria-label="Minimieren" title="Minimieren">${MINI}</button>
       </div>
       <div class="elio-callmid">
-        <helm-neo id="elio-neo" class="elio-neo" style="--helm-neo-width:164px" aria-hidden="true"></helm-neo>
+        <span class="elio-neo-wrap neocall"><img class="elio-ph" src="/bilder/elio/helm-neo-icon.png" alt="" draggable="false"><helm-neo id="elio-neo" class="elio-neo" style="--helm-neo-width:164px" aria-hidden="true"></helm-neo></span>
         <div class="elio-callname">${NAME}</div>
         <div class="elio-callstat" id="elio-callstat">Verbindung wird aufgebaut …</div>
         <div class="elio-callhint">Vorschau – noch keine echte Sprachverbindung</div>
@@ -476,7 +482,7 @@
     if(!document.getElementById("elio-call")) panel.insertAdjacentHTML("beforeend",elioCallHTML());
     ELIO.call={phase:"connect",secs:0,min:false,mute:false,spk:true,spk2:false,t0:0,timer:null,sprT:null};
     requestAnimationFrame(()=>{ const c=document.getElementById("elio-call"); if(c) c.classList.add("auf"); });
-    elioNeoDo("elio-neo",neo=>{ if(ELIO.call&&ELIO.call.phase==="connect") neo.play("waiting"); });
+    elioNeoDo("elio-neo",neo=>{ try{ neo.closest(".elio-neo-wrap").classList.add("bereit"); }catch(e){} if(ELIO.call&&ELIO.call.phase==="connect") neo.play("waiting"); });
     ELIO.call.conT=setTimeout(()=>{ if(!ELIO.call) return; ELIO.call.phase="live"; ELIO.call.t0=Date.now();
       const st=document.getElementById("elio-callstat"); if(st) st.textContent="00:00";
       elioNeoDo("elio-neo",neo=>{ if(ELIO.call) neo.setCallState("listening"); });
@@ -583,7 +589,7 @@
     <section class="elio-panel" id="elio-panel" role="dialog" aria-label="${NAME}">
       <div class="elio-kopf">
         <button class="elio-kbtn" data-elio="zu" aria-label="Elio schließen" title="Schließen">${XICON}</button>
-        <helm-neo id="elio-neo-kopf" class="elio-neo-kopf" style="--helm-neo-width:50px" aria-hidden="true"></helm-neo>
+        <span class="elio-neo-wrap neokopf"><img class="elio-ph" src="/bilder/elio/helm-neo-icon.png" alt="" draggable="false"><helm-neo id="elio-neo-kopf" class="elio-neo-kopf" style="--helm-neo-width:50px" aria-hidden="true"></helm-neo></span>
         <button class="elio-kbtn" id="elio-kruf" data-elio="call" aria-label="${NAME} anrufen" title="Anrufen">${PHONE}</button>
       </div>
       <div class="elio-body" id="elio-body"></div>
@@ -635,7 +641,7 @@
   function elioMount(){ elioStil(); let root=document.getElementById("elio-root");
     if(!root){ root=document.createElement("div"); root.id="elio-root"; document.body.appendChild(root); }
     root.innerHTML=`<button class="elio-fab" data-elio="auf" aria-label="${NAME} öffnen" title="${NAME} fragen">${MARK}<span class="elio-fabt">${NAME}</span></button>`+(ELIO.offen?elioPanelHTML():"");
-    if(ELIO.offen){ elioBody(); elioThumbs(); elioFiles(); elioVP(); elioNeoLaden(); requestAnimationFrame(()=>{ const b=document.getElementById("elio-back"),p=document.getElementById("elio-panel"); if(b)b.classList.add("auf"); if(p)p.classList.add("auf"); elioVP(); elioRunter(); });
+    if(ELIO.offen){ elioBody(); elioThumbs(); elioFiles(); elioVP(); elioNeoLaden(); elioNeoDo("elio-neo-kopf",n=>{ try{ n.closest(".elio-neo-wrap").classList.add("bereit"); }catch(e){} }); requestAnimationFrame(()=>{ const b=document.getElementById("elio-back"),p=document.getElementById("elio-panel"); if(b)b.classList.add("auf"); if(p)p.classList.add("auf"); elioVP(); elioRunter(); });
       const ein=document.getElementById("elio-ein"), pill=document.getElementById("elio-pill");
       if(ein){ ein.addEventListener("input",()=>{ ein.style.height="auto"; ein.style.height=Math.min(120,ein.scrollHeight)+"px"; if(pill&&SR) pill.classList.toggle("hat",!!ein.value.trim()); });
         ein.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); const t=ein.value; ein.value=""; ein.style.height="auto"; elioSenden(t); } }); }
