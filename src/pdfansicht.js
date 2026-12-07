@@ -9,9 +9,21 @@ function pdfjsLaden(){ if(window.pdfjsLib) return Promise.resolve(window.pdfjsLi
 async function pvOeffnen(id){
   const x=PROT.find(y=>y.id===id); if(!x) return; closeOverlays(); $("#pv")?.remove();
   document.body.insertAdjacentHTML("beforeend",`<div class="pv${PV_MODUS==="seiten"?" m-seiten":""}" id="pv" role="dialog" aria-modal="true" aria-label="Vorschau"><div class="pv-kopf"><div class="pv-l"><button class="pv-rund" data-act="pvZu" aria-label="Schließen">${icon("close")}</button></div><div class="pv-t" data-act="pvKopfAuf"><b>${esc(x.titel)}</b><span>${esc([deDate(x.datum),x.art,x.fassung>1?`Fassung ${x.fassung}`:""].filter(Boolean).join(" · "))}</span></div><div class="pv-r"><button class="pv-rund" data-act="pvTeilen" aria-label="Teilen">${icon("share")}</button><button class="pv-rund" data-act="pvMenu" aria-label="Weitere Aktionen" aria-haspopup="menu">${icon("moreH")}</button></div></div><div class="pv-seiten" id="pvSeiten"><p class="pv-lade">PDF wird geladen …</p></div><span class="pv-zahl" id="pvZahl"></span><button class="pv-pfeil l" data-act="pvZurueck" aria-label="Vorherige Seite">${icon("chev")}</button><button class="pv-pfeil r" data-act="pvWeiter" aria-label="Nächste Seite">${icon("chev")}</button></div>`);
-  document.body.classList.add("pv-offen"); PV={id,z:1,doc:null}; const P=PV; pvGesten();
+  document.body.classList.add("pv-offen"); PV={id,z:1,doc:null,x}; const P=PV; pvGesten();
   try{ const [lib,blob]=await Promise.all([pdfjsLaden(),protBlob(id)]); if(PV!==P) return; if(!blob) throw new Error("blob");
     P.blob=blob; P.doc=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise; if(PV!==P) return; $("#pvSeiten").innerHTML=""; await pvZeichnen(); }
+  catch(e){ const s=$("#pvSeiten"); if(s&&PV===P) s.innerHTML=`<p class="pv-lade">Vorschau nicht möglich${navigator.onLine?"":" – beim allerersten Öffnen wird einmal Internet gebraucht"}.<br>Über ⋯ oben rechts lässt sich das PDF trotzdem speichern oder teilen.</p>`; }
+}
+/* Ad-hoc-Einstieg ohne PROT (28.11.2026): dieselbe Ansicht für ein einzelnes PDF, das nur als Blob vorliegt – z. B. ein an Elio angehängtes PDF.
+   meta={titel,name,datum,art,untertitel}. Rückwärtskompatibel: PROT-Weg (pvOeffnen) bleibt unberührt, blobEntry schaltet nur PROT-spezifische Menüpunkte ab. */
+async function pvOeffnenBlob(meta, blob){
+  if(!blob) return; closeOverlays(); $("#pv")?.remove();
+  const x=Object.assign({id:"__blob__",titel:"PDF",name:"dokument",datum:"",art:""},meta||{});
+  const unter=x.untertitel!=null?x.untertitel:[x.datum?deDate(x.datum):"",x.art].filter(Boolean).join(" · ");
+  document.body.insertAdjacentHTML("beforeend",`<div class="pv${PV_MODUS==="seiten"?" m-seiten":""}" id="pv" role="dialog" aria-modal="true" aria-label="Vorschau"><div class="pv-kopf"><div class="pv-l"><button class="pv-rund" data-act="pvZu" aria-label="Schließen">${icon("close")}</button></div><div class="pv-t" data-act="pvKopfAuf"><b>${esc(x.titel)}</b>${unter?`<span>${esc(unter)}</span>`:""}</div><div class="pv-r"><button class="pv-rund" data-act="pvTeilen" aria-label="Teilen">${icon("share")}</button><button class="pv-rund" data-act="pvMenu" aria-label="Weitere Aktionen" aria-haspopup="menu">${icon("moreH")}</button></div></div><div class="pv-seiten" id="pvSeiten"><p class="pv-lade">PDF wird geladen …</p></div><span class="pv-zahl" id="pvZahl"></span><button class="pv-pfeil l" data-act="pvZurueck" aria-label="Vorherige Seite">${icon("chev")}</button><button class="pv-pfeil r" data-act="pvWeiter" aria-label="Nächste Seite">${icon("chev")}</button></div>`);
+  document.body.classList.add("pv-offen","pv-elio"); PV={id:x.id,z:1,doc:null,x,blob,blobEntry:true}; const P=PV; pvGesten();
+  try{ const lib=await pdfjsLaden(); if(PV!==P) return;
+    P.doc=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise; if(PV!==P) return; $("#pvSeiten").innerHTML=""; await pvZeichnen(); }
   catch(e){ const s=$("#pvSeiten"); if(s&&PV===P) s.innerHTML=`<p class="pv-lade">Vorschau nicht möglich${navigator.onLine?"":" – beim allerersten Öffnen wird einmal Internet gebraucht"}.<br>Über ⋯ oben rechts lässt sich das PDF trotzdem speichern oder teilen.</p>`; }
 }
 const PV_KEY="pv_modus"; let PV_MODUS=(()=>{ try{ return localStorage.getItem(PV_KEY)==="seiten"?"seiten":"scroll"; }catch(e){ return "scroll"; } })();
@@ -59,9 +71,9 @@ function pvGesten(){ const box=$("#pvSeiten"); let pinch=null, tap=0, letzte=1, 
     if(t<24) pv.classList.remove("kompakt"); else if(t-alt>6) pv.classList.add("kompakt"); else if(alt-t>10) pv.classList.remove("kompakt"); },{passive:true,capture:true});
 }
 function pvScharf(){ if(!PV) return; clearTimeout(PV.zt); PV.zt=setTimeout(pvZeichnen,PV.pinch?400:120); }
-function pvZu(){ PV=null; pvDruckWeg(); $("#pv")?.remove(); document.body.classList.remove("pv-offen"); closeOverlays(); }
-function pvMenu(){ const x=PV&&PROT.find(y=>y.id===PV.id); if(!x) return;
-  const it=[["pvDrucken","Drucken","druck"],"-",PV_MODUS==="seiten"?["pvModus","Durchgehend scrollen","swapV"]:["pvModus","Seitenweise blättern","swapH"],"-",["pvMail","Per Mail senden","mail"],["pvSpeichern","Auf dem Gerät speichern","pdf"]].concat(typeof PV_EXTRA==="function"?PV_EXTRA(x):[]); if(typeof bbPvExtra==="function") it.push(...bbPvExtra(x,it));
+function pvZu(){ PV=null; pvDruckWeg(); $("#pv")?.remove(); document.body.classList.remove("pv-offen","pv-elio"); closeOverlays(); }
+function pvMenu(){ const x=PV&&(PV.x||PROT.find(y=>y.id===PV.id)); if(!x) return;
+  const it=[["pvDrucken","Drucken","druck"],"-",PV_MODUS==="seiten"?["pvModus","Durchgehend scrollen","swapV"]:["pvModus","Seitenweise blättern","swapH"],"-",["pvMail","Per Mail senden","mail"],["pvSpeichern","Auf dem Gerät speichern","pdf"]].concat(!PV.blobEntry&&typeof PV_EXTRA==="function"?PV_EXTRA(x):[]); if(!PV.blobEntry&&typeof bbPvExtra==="function") it.push(...bbPvExtra(x,it));
   $("#menu").innerHTML=it.map(m=>m==="-"?"<hr>":`<button class="mi ${m[3]||""}" role="menuitem" data-act="${m[0]}">${icon(m[2])}<span>${m[1]}</span></button>`).join("");
   $("#menu").hidden=false; $("#scrim").hidden=false; }
 /* Direkt drucken (27.11.2026): Seiten mit pdf.js als Bilder (200 dpi) in einen Druckbereich legen und den Druckdialog des Geräts öffnen –
@@ -86,7 +98,7 @@ async function pvDrucken(){ const P=PV; if(!P||!P.doc){ toast("PDF lädt noch �
     await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok))); window.print();
   }catch(e){ console.error(e); pvDruckWeg(); toast("Drucken ging nicht – bitte über „Teilen“ drucken"); }
   finally{ P.druckt=false; } }
-async function pvAktion(a){ const x=PV&&PROT.find(y=>y.id===PV.id); if(!x) return; const blob=PV.blob||await protBlob(x.id); if(!blob){ toast("PDF nicht gefunden"); return; }
+async function pvAktion(a){ const x=PV&&(PV.x||PROT.find(y=>y.id===PV.id)); if(!x) return; const blob=PV.blob||await protBlob(x.id); if(!blob){ toast("PDF nicht gefunden"); return; }
   const f=new File([blob],x.name+".pdf",{type:"application/pdf"});
   if(a==="pvSpeichern"){ saveFile(blob,x.name+".pdf"); return; }
   if(a==="pvTeilen"){ if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f],title:x.name}); }catch(e){} } else saveFile(blob,x.name+".pdf"); return; }
