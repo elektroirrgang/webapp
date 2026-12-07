@@ -247,7 +247,9 @@
     .elio-neo-wrap .elio-ph{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .25s ease;pointer-events:none}
     .elio-neo-wrap.bereit .elio-ph{opacity:0}
     .elio-neo-wrap helm-neo{position:relative;display:block}
-    .elio-neo-wrap.neokopf{width:50px;flex:0 0 auto;align-self:center;pointer-events:none}
+    .elio-neo-wrap.neokopf{width:50px;flex:0 0 auto;align-self:center;cursor:pointer;z-index:4;transition:transform .32s cubic-bezier(.2,.8,.2,1);transform-origin:50% 6%}
+    .elio-neo-wrap.neokopf .elio-ph,.elio-neo-wrap.neokopf helm-neo{pointer-events:none}
+    .elio-neo-wrap.neokopf.gross{transform:scale(2.7);z-index:6}
     .elio-neo-wrap.neocall{width:164px;filter:drop-shadow(0 16px 30px rgba(0,0,0,.3))}
     .elio-neo{display:block;width:164px;height:auto}
     .elio-neo-kopf{width:50px;height:auto;display:block}
@@ -594,7 +596,7 @@
     <section class="elio-panel" id="elio-panel" role="dialog" aria-label="${NAME}">
       <div class="elio-kopf">
         <button class="elio-kbtn" data-elio="zu" aria-label="Elio schließen" title="Schließen">${XICON}</button>
-        <span class="elio-neo-wrap neokopf"><img class="elio-ph" src="/bilder/elio/helm-neo-icon.png" alt="" draggable="false"><helm-neo id="elio-neo-kopf" class="elio-neo-kopf" style="--helm-neo-width:50px" aria-hidden="true"></helm-neo></span>
+        <span class="elio-neo-wrap neokopf" data-elio="neogross" role="button" title="Elio vergrößern"><img class="elio-ph" src="/bilder/elio/helm-neo-icon.png" alt="" draggable="false"><helm-neo id="elio-neo-kopf" class="elio-neo-kopf" style="--helm-neo-width:50px" aria-hidden="true"></helm-neo></span>
         <button class="elio-kbtn" id="elio-kruf" data-elio="call" aria-label="${NAME} anrufen" title="Anrufen">${PHONE}</button>
       </div>
       <div class="elio-body" id="elio-body"></div>
@@ -688,6 +690,7 @@
   document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-elio]"); if(!t) return; const a=t.dataset.elio;
     if(a==="auf"){ if(!POP && window.matchMedia && window.matchMedia("(min-width:1024px)").matches){ if(!elioFenster()) elioAuf(); } else { elioAuf(); } return; }
     if(a==="zu"){ elioZu(); return; }
+    if(a==="neogross"){ const w=t.closest(".elio-neo-wrap"); if(w){ const gr=w.classList.toggle("gross"); elioNeoDo("elio-neo-kopf",n=>{ try{ n.play(gr?"waving":"idle"); }catch(e){} }); } return; }
     if(a==="neu"){ elioNeu(); return; }
     if(a==="draw"){ elioDraw(true); return; }
     if(a==="drawzu"){ elioDraw(false); return; }
