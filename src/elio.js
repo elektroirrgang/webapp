@@ -657,7 +657,10 @@
   function elioAuf(){ if(ELIO.offen) return; ELIO.offen=true; elioMount(); setTimeout(()=>{const e=document.getElementById("elio-ein"); if(e&&window.matchMedia("(min-width:1024px)").matches)e.focus();},260); }
   /* Desktop: Elio als eigenes Pop-out-Fenster oeffnen (Handy/iPad bleiben in-app) */
   let _elioWin=null;
-  function elioFenster(){ try{ const url=new URL("elio-fenster.html",document.baseURI).href;
+  function elioFenster(){ try{
+    /* Ist das Pop-out schon offen: nur nach vorn holen, NICHT neu laden (Chat bliebe sonst weg) */
+    if(_elioWin && !_elioWin.closed){ try{ _elioWin.focus(); }catch(e){} return _elioWin; }
+    const url=new URL("elio-fenster.html",document.baseURI).href;
     const w=Math.min((window.screen&&screen.availWidth)||1200,480), h=Math.min((window.screen&&screen.availHeight)||900,820);
     _elioWin=window.open(url,"elio-fenster","popup=yes,width="+w+",height="+h);
     if(_elioWin){ try{ _elioWin.focus(); }catch(e){} } return _elioWin; }catch(e){ return null; } }
