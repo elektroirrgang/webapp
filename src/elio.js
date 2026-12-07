@@ -396,10 +396,15 @@
     .elio-clab{font-size:12px;color:var(--on-sv,#9aa0a8);white-space:nowrap}
     /* Tastenfeld steht über den festen Hauptknöpfen; getippter Code über der Box. Umschalten per „Tasten"/„Ausblenden". */
     .elio-keysdisp,.elio-keys{display:none}
-    .elio-call.keys .elio-keysdisp{display:block}
+    .elio-call.keys .elio-keysdisp{display:flex}
     .elio-call.keys .elio-keys{display:block}
     .elio-call.keys .elio-callhint{display:none}
-    .elio-keysdisp{text-align:center;font-size:26px;font-weight:600;letter-spacing:5px;color:var(--on-surface,#e9edf2);font-variant-numeric:tabular-nums;min-height:30px;word-break:break-all}
+    /* feste Höhe + einzeilig: wächst beim Tippen NICHT, nichts verrutscht */
+    .elio-keysdisp{align-items:center;justify-content:center;height:36px;text-align:center;font-size:26px;font-weight:600;letter-spacing:5px;color:var(--on-surface,#e9edf2);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+    /* Tastenfeld offen: Elio-Block etwas höher + Feld hochgezogen → mehr Platz fürs Tastenfeld */
+    .elio-call.keys .elio-callmid{padding-top:4px}
+    .elio-call.keys .elio-callname{margin-top:16px}
+    .elio-call.keys .elio-callmitte{margin-bottom:22px}
     /* Karte im Samsung-Look: durchscheinend/verwischt mit warmem Verlauf; Tasten ohne Kreise, Zahl + Buchstaben */
     .elio-keys{max-width:300px;width:100%;margin:0 auto;border-radius:26px;padding:14px 16px 8px;background:linear-gradient(158deg,rgba(56,58,68,.52),rgba(44,28,34,.5) 58%,rgba(84,30,40,.5));-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:.5px solid rgba(255,255,255,.08)}
     .elio-keysgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 4px}
