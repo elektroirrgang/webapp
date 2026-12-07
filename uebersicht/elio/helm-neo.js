@@ -65,8 +65,12 @@ export class HelmNeo extends HTMLElement {
         atlas.naturalHeight !== data.size.height) throw Error('Helm-Neo: Falsches Sprite-Sheet');
     this.#atlas = atlas;
     this.#data = data;
-    this.#canvas.width = data.cell.width;
-    this.#canvas.height = data.cell.height;
+    const rs = Math.min(3, Math.max(1, Math.round(window.devicePixelRatio || 1)));
+    this.rScale = rs;
+    this.#canvas.width = data.cell.width * rs;
+    this.#canvas.height = data.cell.height * rs;
+    this.#ctx.imageSmoothingEnabled = true;
+    try { this.#ctx.imageSmoothingQuality = 'high'; } catch (e) {}
     this.play('idle');
     this.dispatchEvent(new Event('petready'));
     return true;
@@ -192,7 +196,10 @@ export class HelmNeo extends HTMLElement {
   #draw() {
     const f = this.#frame, ctx = this.#ctx;
     if (!f || !ctx || !this.#atlas) return;
+    const rs = this.rScale || 1;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.#canvas.width, this.#canvas.height);
+    ctx.setTransform(rs, 0, 0, rs, 0, 0);
     ctx.drawImage(this.#atlas, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h);
     const lens = f.lampLens;
     if (!lens || this.#lamp >= 1) return;
