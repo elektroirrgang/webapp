@@ -367,7 +367,8 @@
     .elio-callgriff{width:64px;height:24px;border:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;-webkit-tap-highlight-color:transparent}
     .elio-callgriff::before{content:"";width:42px;height:5px;border-radius:3px;background:rgba(255,255,255,.34);transition:background .15s}
     .elio-callgriff:active::before{background:rgba(255,255,255,.6)}
-    .elio-callmid{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 24px}
+    /* Maskottchen oben verankert (wie Samsung) – wandert beim Aufklappen des Tastenfeldes nicht mehr */
+    .elio-callmid{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:14px 24px 0;overflow:visible}
     /* cleaner „Dot" (ohne Funke), weich leuchtend */
     .elio-orb{position:relative;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 42% 34%, #ff7580, var(--erot) 70%);box-shadow:0 16px 46px rgba(225,29,47,.38),inset 0 -8px 18px rgba(150,0,16,.32),inset 0 7px 16px rgba(255,255,255,.28);animation:elioOrb 4s ease-in-out infinite}
     .elio-orb::after{content:"";position:absolute;inset:-16px;border-radius:50%;background:radial-gradient(circle, rgba(225,29,47,.2), transparent 70%);z-index:-1;animation:elioGlow 4s ease-in-out infinite}
@@ -389,29 +390,26 @@
     /* Anruf-Steuerung: 3 Hauptknöpfe + Auflegen fest unten; darüber wechselt Tastenfeld <-> Zusatzknöpfe (wie Samsung) */
     .elio-callunten{flex-direction:column;align-items:center;gap:14px;width:100%;padding:0 16px}
     .elio-callmitte{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px}
-    .elio-callextra{display:flex;justify-content:center;gap:24px}
     .elio-callrow{display:flex;align-items:flex-start;justify-content:center;gap:26px}
     .elio-cwrap{display:flex;flex-direction:column;align-items:center;gap:7px;width:78px}
     .elio-clab{font-size:12px;color:var(--on-sv,#9aa0a8);white-space:nowrap}
     /* Tastenfeld steht über den festen Hauptknöpfen; getippter Code über der Box. Umschalten per „Tasten"/„Ausblenden". */
     .elio-keysdisp,.elio-keys{display:none}
-    .elio-call.keys .elio-callextra{display:none}
     .elio-call.keys .elio-keysdisp{display:block}
     .elio-call.keys .elio-keys{display:block}
-    .elio-keysdisp{text-align:center;font-size:27px;font-weight:600;letter-spacing:5px;color:var(--on-surface,#e9edf2);font-variant-numeric:tabular-nums;min-height:34px;word-break:break-all}
-    .elio-keys{max-width:288px;width:100%;margin:0 auto;background:var(--sc-low,#15181c);border-radius:22px;padding:12px}
-    .elio-keysgrid{display:grid;grid-template-columns:repeat(3,1fr);justify-items:center;gap:8px 16px}
-    .elio-keyk{width:56px;height:56px;border:0;border-radius:50%;background:rgba(127,127,127,.16);color:var(--on-surface,#e9edf2);font-size:24px;font-weight:500;cursor:pointer;font-family:var(--font);-webkit-tap-highlight-color:transparent;transition:background .1s}
-    .elio-keyk:active{background:rgba(127,127,127,.34)}
-    .elio-keysfuss{display:flex;justify-content:center;margin-top:4px}
-    .elio-keysback{width:58px;height:40px;border:0;border-radius:20px;background:transparent;color:var(--on-surface,#e9edf2);cursor:pointer;display:flex;align-items:center;justify-content:center}
-    /* Maskottchen bei offenem Tastenfeld etwas kleiner, Hinweis aus – nie abschneiden */
-    .elio-callmid{overflow:visible}
-    .elio-call.keys .neocall{width:104px;transition:width .28s cubic-bezier(.2,.8,.2,1)}
-    .elio-call.keys .elio-callname{font-size:20px;margin-top:14px}
     .elio-call.keys .elio-callhint{display:none}
+    .elio-keysdisp{text-align:center;font-size:26px;font-weight:600;letter-spacing:5px;color:var(--on-surface,#e9edf2);font-variant-numeric:tabular-nums;min-height:30px;word-break:break-all}
+    /* Karte im Samsung-Look: durchscheinend/verwischt mit warmem Verlauf; Tasten ohne Kreise, Zahl + Buchstaben */
+    .elio-keys{max-width:300px;width:100%;margin:0 auto;border-radius:26px;padding:14px 16px 8px;background:linear-gradient(158deg,rgba(56,58,68,.52),rgba(44,28,34,.5) 58%,rgba(84,30,40,.5));-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:.5px solid rgba(255,255,255,.08)}
+    .elio-keysgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 4px}
+    .elio-keyk{height:52px;border:0;border-radius:16px;background:transparent;color:var(--on-surface,#e9edf2);cursor:pointer;font-family:var(--font);-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:background .1s}
+    .elio-keyk b{font-size:29px;font-weight:400;line-height:1}
+    .elio-keyk small{font-size:9.5px;font-weight:700;letter-spacing:1.5px;color:var(--on-sv,#aab0ba);margin-top:2px}
+    .elio-keyk:active{background:rgba(255,255,255,.12)}
+    .elio-keysfuss{display:flex;justify-content:flex-end;margin-top:0}
+    .elio-keysback{width:56px;height:44px;border:0;border-radius:20px;background:transparent;color:var(--on-surface,#e9edf2);cursor:pointer;display:flex;align-items:center;justify-content:center}
     .elio-keysback svg{width:26px;height:26px}
-    .elio-keysback:active{background:rgba(127,127,127,.18)}
+    .elio-keysback:active{background:rgba(255,255,255,.1)}
     /* Funke-Animation */
     .elio-spark .sp{transform-box:fill-box;transform-origin:center;animation:elioTwinkle 3.4s ease-in-out infinite}
     @keyframes elioTwinkle{0%,100%{transform:scale(.94);opacity:.9}50%{transform:scale(1.06);opacity:1}}
@@ -852,12 +850,8 @@
         <div class="elio-callmitte">
           <div class="elio-keysdisp" id="elio-keysdisp"></div>
           <div class="elio-keys" id="elio-keys">
-            <div class="elio-keysgrid">${["1","2","3","4","5","6","7","8","9","*","0","#"].map(k=>`<button class="elio-keyk" data-elio="keyk" data-k="${k}">${k}</button>`).join("")}</div>
+            <div class="elio-keysgrid">${[["1",""],["2","ABC"],["3","DEF"],["4","GHI"],["5","JKL"],["6","MNO"],["7","PQRS"],["8","TUV"],["9","WXYZ"],["*",""],["0","+"],["#",""]].map(([k,l])=>`<button class="elio-keyk" data-elio="keyk" data-k="${k}"><b>${k}</b>${l?`<small>${l}</small>`:""}</button>`).join("")}</div>
             <div class="elio-keysfuss"><button class="elio-keysback" data-elio="keyback" aria-label="Löschen">${BACK}</button></div>
-          </div>
-          <div class="elio-callextra">
-            <div class="elio-cwrap"><button class="elio-cbtn" data-elio="callcam" aria-label="Kamera" title="Kamera">${CAM}</button><span class="elio-clab">Kamera</span></div>
-            <div class="elio-cwrap"><button class="elio-cbtn" data-elio="callmehr" aria-label="Mehr" title="Mehr">${DOTS}</button><span class="elio-clab">Mehr</span></div>
           </div>
         </div>
         <div class="elio-callrow">
@@ -1150,8 +1144,6 @@
     if(a==="callkeys"){ elioCallKeys(); return; }
     if(a==="keyk"){ elioKey(t.dataset.k); return; }
     if(a==="keyback"){ elioKeyBack(); return; }
-    if(a==="callcam"){ if(typeof toast==="function") toast("Video-/Kamera-Anruf kommt bald"); return; }
-    if(a==="callmehr"){ if(typeof toast==="function") toast("Mehr (Aufnehmen, Untertitel) – kommt bald"); return; }
     if(a==="callend"){ elioCallEnd(); return; }
     if(a==="quelle"){ elioLeser(t.dataset.id); return; }
     if(a==="leserzu"){ elioLeserZu(); return; }
