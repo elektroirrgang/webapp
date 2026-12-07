@@ -211,6 +211,8 @@
     body.pv-elio .pv{z-index:10050}
     body.pv-elio #scrim{z-index:10060}
     body.pv-elio #menu{z-index:10070}
+    /* Kopf-Knöpfe auf dieselbe Höhe wie Elios App-Kopf bringen (dort sitzen sie 7px tiefer wegen des größeren Maskottchens) */
+    body.pv-elio .pv-kopf{padding-top:calc(14px + var(--sat,0px))}
     /* Nicht-PDF-Dateien im selben Viewer-Rahmen: Inhaltsfläche wie bisher (sc-low, scrollbar), nur mit dem PDF-Kopf darüber */
     .pv-inhalt .pv-seiten{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:calc(64px + var(--sat,0px)) 0 0!important;background:var(--sc-low,#f5f5f7);overflow:auto;touch-action:auto}
     .elio-dvk{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;border-bottom:1px solid var(--outline-variant,rgba(0,0,0,.08));flex:0 0 auto}
@@ -704,6 +706,8 @@
       else if(ext==="md"||ext==="markdown") body=`<div class="elio-dmd">${elioMd(d.text)}</div>`;
       else if(ext==="json") body=`<pre class="elio-dpre">${esc0(elioJsonPretty(d.text))}</pre>`;
       else body=`<pre class="elio-dpre">${esc0(d.text)}</pre>`;
+    } else if((ext==="xlsx"||ext==="xlsm")&&!d.b64){
+      body=`<div class="elio-dleer2">Diese Tabelle wurde vor dem letzten Update angehängt – bitte einmal neu anhängen, dann wird sie als Tabelle angezeigt.<br><small>${esc0(d.name)} · ${elioGroesse(d.size)}</small></div>`;
     } else {
       body=`<div class="elio-dleer2">Für dieses Format gibt es noch keine Vorschau.<br><small>${esc0(d.name)} · ${elioGroesse(d.size)}</small></div>`;
     }
