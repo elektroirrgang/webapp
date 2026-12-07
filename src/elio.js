@@ -654,10 +654,14 @@
     if(ELIO.offen && window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").matches) elioBlickAn(); else elioBlickAus();
   }
   /* Desktop: Elios Blick folgt dem Mauszeiger (nutzt look() des Maskottchens am Chatkopf) */
-  let _blickRAF=0,_blickEv=null,_blickOn=false;
+  let _blickRAF=0,_blickEv=null,_blickOn=false,_blickAktiv=false;
+  const BLICK_R=170;   /* nur in kleinem Radius um Elio reagieren */
   function elioBlickZiel(){ const el=document.getElementById("elio-neo-kopf"); if(!el||typeof el.look!=="function") return null; const w=el.closest(".elio-neo-wrap"); if(w&&!w.classList.contains("bereit")) return null; return el; }
-  function elioBlickMove(e){ _blickEv=e; if(_blickRAF) return; _blickRAF=requestAnimationFrame(()=>{ _blickRAF=0; const el=elioBlickZiel(),ev=_blickEv; if(!el||!ev) return; const r=el.getBoundingClientRect(); if(!r.width) return; const dx=ev.clientX-(r.left+r.width/2), dy=ev.clientY-(r.top+r.height/2); if(dx*dx+dy*dy<140) return; /* Konvention des Sprites: 0 oben, im Uhrzeigersinn */ const ang=Math.atan2(dx,-dy)*180/Math.PI; try{ el.look(ang); }catch(e){} }); }
-  function elioBlickWeg(){ const el=elioBlickZiel(); if(el){ try{ el.play("idle"); }catch(e){} } }
+  function elioBlickMove(e){ _blickEv=e; if(_blickRAF) return; _blickRAF=requestAnimationFrame(()=>{ _blickRAF=0; const el=elioBlickZiel(),ev=_blickEv; if(!el||!ev) return; const r=el.getBoundingClientRect(); if(!r.width) return; const dx=ev.clientX-(r.left+r.width/2), dy=ev.clientY-(r.top+r.height/2); const d2=dx*dx+dy*dy;
+    if(d2>BLICK_R*BLICK_R){ if(_blickAktiv){ _blickAktiv=false; try{ el.play("idle"); }catch(e){} } return; }   /* ausserhalb des Radius: zurueck in idle */
+    if(d2<140) return;   /* Totzone direkt am Kopf */
+    /* Konvention des Sprites: 0 oben, im Uhrzeigersinn */ const ang=Math.atan2(dx,-dy)*180/Math.PI; try{ el.look(ang); _blickAktiv=true; }catch(e){} }); }
+  function elioBlickWeg(){ _blickAktiv=false; const el=elioBlickZiel(); if(el){ try{ el.play("idle"); }catch(e){} } }
   function elioBlickAn(){ if(_blickOn) return; _blickOn=true; document.addEventListener("pointermove",elioBlickMove,{passive:true}); document.addEventListener("mouseleave",elioBlickWeg); window.addEventListener("blur",elioBlickWeg); }
   function elioBlickAus(){ if(!_blickOn) return; _blickOn=false; document.removeEventListener("pointermove",elioBlickMove); document.removeEventListener("mouseleave",elioBlickWeg); window.removeEventListener("blur",elioBlickWeg); if(_blickRAF){cancelAnimationFrame(_blickRAF);_blickRAF=0;} }
   function elioAuf(){ if(ELIO.offen) return; ELIO.offen=true; elioMount(); setTimeout(()=>{const e=document.getElementById("elio-ein"); if(e&&window.matchMedia("(min-width:1024px)").matches)e.focus();},260); }
