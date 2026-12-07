@@ -49,7 +49,8 @@
     {id:"nexilo",name:"nexilo AI",sub:"Standard · Deutschland"},
     {id:"curve", name:"Curve",   sub:"schnell & sparsam"},
     {id:"bold",  name:"Bold",    sub:"für kniffligere Fragen"},
-    {id:"test",  name:"Test-KI",  sub:"Demo – zum Ausprobieren der Darstellung"}
+    {id:"test",  name:"Test-KI",  sub:"Demo – zum Ausprobieren der Darstellung"},
+    {id:"claude",name:"Claude (Test)",sub:"echte API · dein eigener Key"}
   ];
   function elioModell(){ return MODELLE.find(m=>m.id===ELIO.modell)||MODELLE[0]; }
 
@@ -192,6 +193,16 @@
     .elio-lightbox{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(10,12,16,.82);cursor:zoom-out;opacity:0;transition:opacity .16s ease}
     .elio-lightbox.auf{opacity:1}
     .elio-lightbox img{max-width:100%;max-height:100%;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+    /* Claude-Key-Dialog (Testmodus) */
+    .elio-keyov{position:absolute;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,12,16,.55)}
+    .elio-keybox{width:100%;max-width:400px;box-sizing:border-box;background:var(--surface,#fff);border-radius:22px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+    .elio-keybox h3{margin:0 0 6px;font-size:18px;font-weight:800;color:var(--on-surface,#1b1e24)}
+    .elio-keybox p{margin:0 0 6px;font-size:13px;line-height:1.5;color:var(--on-sv,#8a9098)}
+    .elio-keybox label{display:block;font-size:12px;font-weight:700;color:var(--on-sv,#8a9098);margin:12px 2px 5px}
+    .elio-keybox input{width:100%;box-sizing:border-box;border:0;background:var(--sc,#eef0f3);border-radius:13px;padding:12px 14px;font-size:15px;color:var(--on-surface,#1b1e24);font-family:var(--font)}
+    .elio-keyrow{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+    .elio-keyb{height:44px;border:0;border-radius:22px;padding:0 20px;font-size:14.5px;font-weight:700;cursor:pointer;background:var(--sc-high,#e8e9ed);color:var(--on-surface,#1b1e24);font-family:var(--font)}
+    .elio-keyb.prim{background:var(--erot);color:#fff}
     .elio-bbild{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin:12px 0 2px;align-self:flex-end;max-width:84%}
     .elio-bbild img{width:128px;max-width:46vw;border-radius:16px;display:block}
     .elio-bfiles{align-self:flex-end;max-width:84%;display:flex;flex-direction:column;gap:6px;margin:10px 0 2px}
@@ -370,6 +381,39 @@
       `**So gehst du vor**\n1. Lage prüfen und absichern\n2. Messen bzw. nachsehen\n3. Ergebnis dokumentieren\n\n`+
       `:::box Hinweis\nBei Sicherheits- und Normfragen im Zweifel Rücksprache mit dem Meister – nicht raten.\n:::\n\n`+
       `Sobald die nexilo-KI verbunden ist, steht hier der echte Inhalt.`; }
+  /* ---- Claude-Testmodus (eigener API-Key, nur im Browser, getrennt von ki.js) ---- */
+  function elioClaudeKey(){ try{ return localStorage.getItem("elio_claude_key")||""; }catch(e){ return ""; } }
+  function elioClaudeModel(){ try{ return localStorage.getItem("elio_claude_model")||"claude-sonnet-4-5"; }catch(e){ return "claude-sonnet-4-5"; } }
+  async function elioClaudeAntwort(frage,bilder){ const key=elioClaudeKey(); if(!key) throw {message:"Kein Claude-Key hinterlegt."};
+    const model=elioClaudeModel(), tr=elioSuche(frage), k=elioKontext();
+    const kontext=tr.map(a=>`### ${a.titel}\n${String(a.inhalt||"").slice(0,1400)}`).join("\n\n");
+    const sys=`Du bist ${NAME}, der interne Assistent von Elektro Irrgang (Elektrohandwerk). Antworte auf Deutsch, kurz, konkret und praxisnah für Elektriker auf der Baustelle. Stütze dich vorrangig auf das Betriebshandbuch unten. Steht die Antwort dort nicht, sag das offen und gib allgemeines Elektro-Fachwissen – bei Sicherheits- und Normfragen nicht raten, lieber Rücksprache mit dem Meister empfehlen.`+
+      `\n\nKontext: Der Mitarbeiter arbeitet gerade in der ${k.app}${k.ort?`, aktueller Bildschirm: „${k.ort}“`:""}.`+
+      (kontext?`\n\nBetriebshandbuch-Auszüge:\n${kontext}`:`\n\n(Keine passende Betriebshandbuch-Stelle gefunden.)`);
+    const hist=ELIO.verlauf.filter(m=>!m.streaming&&(m.von==="ich"||m.von==="elio")).slice(-6).map(m=>(m.von==="ich"?"Mitarbeiter":NAME)+": "+m.text).join("\n");
+    const content=[];
+    (bilder||[]).forEach(u=>{ const mm=/^data:(.*?);base64,(.*)$/.exec(String(u||"")); if(mm) content.push({type:"image",source:{type:"base64",media_type:mm[1],data:mm[2]}}); });
+    content.push({type:"text",text:(hist?hist+"\n\n":"")+"Mitarbeiter: "+frage});
+    let res; try{
+      res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{
+        "content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+        body:JSON.stringify({model,max_tokens:900,system:sys,messages:[{role:"user",content}]})});
+    }catch(e){ throw {message:"Netzwerkfehler zur Claude-API (Key/Verbindung prüfen)."}; }
+    if(!res.ok){ let t=""; try{ const j=await res.json(); t=(j&&j.error&&j.error.message)||""; }catch(e){} throw {message:"Claude-API "+res.status+(t?": "+t:"")+(res.status===401?" – Key prüfen":res.status===404?" – Modellname prüfen":"")}; }
+    const data=await res.json();
+    const txt=((data&&data.content)||[]).filter(b=>b.type==="text").map(b=>b.text).join("").trim();
+    return {text:txt||"(leere Antwort)",quellen:tr.map(a=>({id:a.id,titel:a.titel}))}; }
+  function elioKeyWeg(){ const o=document.getElementById("elio-keyov"); if(o) o.remove(); }
+  function elioKeyDialog(){ const p=document.getElementById("elio-panel"); if(!p) return; elioKeyWeg();
+    const ov=document.createElement("div"); ov.className="elio-keyov"; ov.id="elio-keyov";
+    ov.innerHTML=`<div class="elio-keybox"><h3>Claude-Key (Test)</h3><p>Nur zum Ausprobieren. Der Key bleibt ausschließlich in diesem Browser und wird nirgends hochgeladen. Nicht auf geteilten Geräten nutzen.</p>`+
+      `<label>API-Key</label><input type="password" id="elio-keyin" placeholder="sk-ant-…" autocomplete="off" spellcheck="false" value="${esc0(elioClaudeKey())}">`+
+      `<label>Modell</label><input type="text" id="elio-keymod" placeholder="claude-sonnet-4-5" autocomplete="off" spellcheck="false" value="${esc0(elioClaudeModel())}">`+
+      `<div class="elio-keyrow"><button class="elio-keyb" data-elio="keyab">Abbrechen</button><button class="elio-keyb prim" data-elio="keyok">Speichern</button></div></div>`;
+    p.appendChild(ov); setTimeout(()=>{ const i=document.getElementById("elio-keyin"); if(i) i.focus(); },30); }
+  function elioKeySave(){ const i=document.getElementById("elio-keyin"), m=document.getElementById("elio-keymod");
+    try{ localStorage.setItem("elio_claude_key",((i&&i.value)||"").trim()); localStorage.setItem("elio_claude_model",(((m&&m.value)||"").trim())||"claude-sonnet-4-5"); }catch(e){}
+    elioKeyWeg(); try{ if(typeof toast==="function") toast("Claude-Key gespeichert"); }catch(e){} }
   function elioFehler(e){ const m=(e&&e.message)||"Unbekannter Fehler";
     if(e&&e.zustimmung) return "Dafür brauche ich einmal deine Zustimmung fürs Firmenkonto.";
     return "Das hat gerade nicht geklappt: "+m; }
@@ -394,7 +438,11 @@
       elioNeoDo("elio-neo-kopf",n=>{ if(m.fehler) n.play("failed"); else n.idea(); });   /* Antwort da → Lampe an */
       if(m.fehler){ ELIO.verlauf.push(m); elioBody(); elioRunter(); elioSichern(); return; }
       m.streaming=true; m.voll=m.text; m.text=""; ELIO.streamt=true; ELIO.verlauf.push(m); elioBody(); elioRunter(); elioStream(m); elioSichern(); };
-    if(ELIO.modell==="test"){
+    if(ELIO.modell==="claude"){
+      if(!elioClaudeKey()){ elioKeyDialog(); fertig({von:"elio",fehler:true,text:"Bitte zuerst deinen Claude-Key hinterlegen – im Modell-Menü unter „Claude-Key …“."}); return; }
+      elioClaudeAntwort(txt,bld).then(r=>fertig({von:"elio",text:r.text,quellen:r.quellen}))
+        .catch(e=>fertig({von:"elio",fehler:true,text:elioFehler(e)}));
+    } else if(ELIO.modell==="test"){
       const tr=elioSuche(txt);
       setTimeout(()=>fertig({von:"elio",text:elioDemoText(txt),quellen:tr.slice(0,2).map(a=>({id:a.id,titel:a.titel}))}),460);
     } else if(typeof kiAn==="function"&&kiAn()){
@@ -478,7 +526,8 @@
     try{ localStorage.setItem("elio_modell",id); }catch(e){}
     elioPop(null);
     const lbl=document.querySelector("#elio-root .elio-modsel .mname"); if(lbl) lbl.textContent=elioModell().name;
-    document.querySelectorAll("#elio-mod .elio-pi").forEach(b=>b.classList.toggle("akt",b.dataset.id===id)); }
+    document.querySelectorAll("#elio-mod .elio-pi").forEach(b=>b.classList.toggle("akt",b.dataset.id===id));
+    if(id==="claude"&&!elioClaudeKey()) elioKeyDialog(); }
   function elioPlugBald(){ elioPop(null); try{ if(typeof toast==="function") toast("Plugins kommen bald – wir bauen sie für Irrgang."); }catch(e){} }
   /* Spracheingabe */
   function elioMic(){ if(!SR||ELIO._listening) return;
@@ -718,6 +767,7 @@
       </div>
       <div class="elio-pop elio-pop-mod" id="elio-mod" role="menu">
         ${MODELLE.map(mo=>`<button class="elio-pi ${mo.id===ELIO.modell?"akt":""}" data-elio="modpick" data-id="${mo.id}"><span class="elio-mi"><b>${esc0(mo.name)}</b><small>${esc0(mo.sub)}</small></span></button>`).join("")}
+        <button class="elio-pi elio-modkey" data-elio="claudekey"><span class="elio-mi"><b>Claude-Key …</b><small>für „Claude (Test)" – nur in diesem Browser</small></span></button>
       </div>
       <div class="elio-pop elio-pop-plug" id="elio-plug" role="menu">
         <div class="elio-plugh">Plugins <span>bald</span></div>
@@ -779,6 +829,9 @@
     if(a==="neu"){ elioNeu(); return; }
     if(a==="draw"){ elioDraw(true); return; }
     if(a==="sidebar"){ elioDraw(!ELIO.draw); return; }
+    if(a==="claudekey"){ elioPop(null); elioKeyDialog(); return; }
+    if(a==="keyab"){ elioKeyWeg(); return; }
+    if(a==="keyok"){ elioKeySave(); return; }
     if(a==="drawzu"){ elioDraw(false); return; }
     if(a==="plus"){ elioPop(ELIO.menu==="plus"?null:"plus"); return; }
     if(a==="modsel"){ elioPop(ELIO.menu==="mod"?null:"mod"); return; }
