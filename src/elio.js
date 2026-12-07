@@ -78,7 +78,7 @@
     html.elio-locked,html.elio-locked body{overflow:hidden!important;overscroll-behavior:none}
     html.elio-locked body{position:fixed;left:0;right:0;width:100%}
     .elio-panel{position:fixed;z-index:10000;background:var(--surface,#fff);color:var(--on-surface,#1b1e24);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -8px 40px rgba(0,0,0,.28);transition:transform .24s cubic-bezier(.2,.8,.2,1)}
-    .elio-panel{left:0;right:0;top:0;bottom:auto;height:100dvh;border-radius:0;transform:translateY(100%);padding-bottom:var(--elio-kb,0)}
+    .elio-panel{left:0;right:0;top:0;bottom:auto;height:100dvh;height:100lvh;border-radius:0;transform:translateY(100%);padding-bottom:var(--elio-kb,0)}
     .elio-panel.auf{transform:translateY(0)}
     @media (min-width:1024px){ .elio-panel{left:auto;right:18px;bottom:18px;top:18px;width:440px;height:auto;border-radius:20px;transform:translateX(130%);overflow:hidden} .elio-panel.auf{transform:translateX(0)} }
     /* Kopf – schlicht: Menü links, Anrufen + Schließen rechts */
@@ -1149,11 +1149,15 @@
   }
   function elioRunter(){ const el=document.getElementById("elio-body"); if(el) requestAnimationFrame(()=>{el.scrollTop=el.scrollHeight;}); }
   function elioVP(){ const p=document.getElementById("elio-panel"); if(!p) return;
-    p.style.height="";   /* keine JS-Höhe -> CSS 100dvh bleibt stabil, Panel verkleinert sich beim Tastatur-Öffnen nicht (kein Flackern) */
-    if(window.matchMedia&&window.matchMedia("(min-width:1024px)").matches){ p.style.removeProperty("--elio-kb"); return; }
-    /* Tastaturhöhe nur als Innenabstand (--elio-kb); das Panel deckt per 100dvh immer voll ab */
+    if(window.matchMedia&&window.matchMedia("(min-width:1024px)").matches){ p.style.height=""; p.style.removeProperty("--elio-kb"); return; }
     const vv=window.visualViewport; const ih=window.innerHeight||0; const vis=(vv&&vv.height)||ih;
-    let kb=Math.round(ih-vis-((vv&&vv.offsetTop)||0)); if(!(kb>2)) kb=0;
+    /* Stabile Vollbild-Höhe merken (größter je gesehener Wert ohne Tastatur). Beim Tastatur-Öffnen
+       schrumpft vis/ih – _full bleibt aber voll, so verkleinert sich das Panel NICHT und darunter
+       blitzt kein weißer Fenster-Hintergrund durch. */
+    if(!ELIO._full || vis>ELIO._full) ELIO._full=Math.max(ih,vis,ELIO._full||0);
+    const full=ELIO._full||ih||vis;
+    let kb=Math.round(full-vis-((vv&&vv.offsetTop)||0)); if(!(kb>2)) kb=0;
+    if(full) p.style.height=full+"px";
     p.style.setProperty("--elio-kb",kb+"px"); }
   /* Aktueller Nutzer aus dem bestehenden Profil-/Login-System der App (Microsoft-Konto). Alles per typeof abgesichert,
      damit Elio auch in Apps läuft, die einzelne Funktionen nicht haben – dann Rückfall auf Initialen. */
@@ -1283,7 +1287,7 @@
   function elioLock(on){ if(POP) return; const h=document.documentElement, b=document.body;
     if(on){ _elioScrollY=window.scrollY||window.pageYOffset||0; h.classList.add("elio-locked"); b.style.top=(-_elioScrollY)+"px"; }
     else if(h.classList.contains("elio-locked")){ h.classList.remove("elio-locked"); b.style.top=""; try{ window.scrollTo(0,_elioScrollY); }catch(e){} } }
-  function elioAuf(){ if(ELIO.offen) return; ELIO.offen=true; try{ document.documentElement.classList.add("elio-on"); }catch(e){} elioLock(true); elioMount(); setTimeout(()=>{const e=document.getElementById("elio-ein"); if(e&&window.matchMedia("(min-width:1024px)").matches)e.focus();},260); }
+  function elioAuf(){ if(ELIO.offen) return; ELIO.offen=true; ELIO._full=0; try{ document.documentElement.classList.add("elio-on"); }catch(e){} elioLock(true); elioMount(); setTimeout(()=>{const e=document.getElementById("elio-ein"); if(e&&window.matchMedia("(min-width:1024px)").matches)e.focus();},260); }
   /* Desktop: Elio als eigenes Pop-out-Fenster oeffnen (Handy/iPad bleiben in-app) */
   let _elioWin=null;
   function elioFenster(){ try{
