@@ -68,6 +68,9 @@
     .elio-fabt{display:none}
     .elio-back{position:fixed;inset:0;z-index:9999;background:rgba(10,12,16,.38);opacity:0;transition:opacity .2s}
     .elio-back.auf{opacity:1}
+    /* Scroll-Sperre: solange Elio in-app offen ist, darf die Seite dahinter nicht (unsichtbar) mitscrollen */
+    html.elio-locked,html.elio-locked body{overflow:hidden!important;overscroll-behavior:none}
+    html.elio-locked body{position:fixed;left:0;right:0;width:100%}
     .elio-panel{position:fixed;z-index:10000;background:var(--surface,#fff);color:var(--on-surface,#1b1e24);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -8px 40px rgba(0,0,0,.28);transition:transform .24s cubic-bezier(.2,.8,.2,1)}
     .elio-panel{left:0;right:0;top:0;bottom:auto;height:100dvh;border-radius:0;transform:translateY(100%)}
     .elio-panel.auf{transform:translateY(0)}
@@ -874,9 +877,12 @@
       <div class="elio-drop" id="elio-drop" aria-hidden="true"><div class="elio-dropin">${FILE}<span>Dateien hier ablegen</span></div></div>
       <div class="elio-kopf">
         <button class="elio-kbtn elio-nurdesk" data-elio="sidebar" aria-label="Seitenleiste ein-/ausklappen" title="Seitenleiste">${SIDE}</button>
-        <button class="elio-kbtn elio-nurmob" data-elio="zu" aria-label="Elio schließen" title="Schließen">${XICON}</button>
+        <button class="elio-kbtn elio-nurmob" data-elio="sidebar" aria-label="Verlauf" title="Verlauf">${SIDE}</button>
         <span class="elio-neo-wrap neokopf" data-elio="neogross" role="button" title="Elio vergrößern"><img class="elio-ph" src="/bilder/elio/helm-neo-icon.png" alt="" draggable="false"><helm-neo id="elio-neo-kopf" class="elio-neo-kopf" style="--helm-neo-width:50px" aria-hidden="true"></helm-neo></span>
-        <button class="elio-kbtn" id="elio-kruf" data-elio="call" aria-label="${NAME} anrufen" title="Anrufen">${PHONE}</button>
+        <div class="elio-kright">
+          <button class="elio-kbtn" id="elio-kruf" data-elio="call" aria-label="${NAME} anrufen" title="Anrufen">${PHONE}</button>
+          <button class="elio-kbtn elio-nurmob" data-elio="zu" aria-label="Elio schließen" title="Schließen">${XICON}</button>
+        </div>
       </div>
       <div class="elio-body" id="elio-body"></div>
       <div class="elio-fuss">
@@ -948,7 +954,12 @@
   function elioBlickWeg(){ _blickAktiv=false; const el=elioBlickZiel(); if(el){ try{ el.play("idle"); }catch(e){} } }
   function elioBlickAn(){ if(_blickOn) return; _blickOn=true; document.addEventListener("pointermove",elioBlickMove,{passive:true}); document.addEventListener("mouseleave",elioBlickWeg); window.addEventListener("blur",elioBlickWeg); }
   function elioBlickAus(){ if(!_blickOn) return; _blickOn=false; document.removeEventListener("pointermove",elioBlickMove); document.removeEventListener("mouseleave",elioBlickWeg); window.removeEventListener("blur",elioBlickWeg); if(_blickRAF){cancelAnimationFrame(_blickRAF);_blickRAF=0;} }
-  function elioAuf(){ if(ELIO.offen) return; ELIO.offen=true; elioMount(); setTimeout(()=>{const e=document.getElementById("elio-ein"); if(e&&window.matchMedia("(min-width:1024px)").matches)e.focus();},260); }
+  /* Seite hinter dem Panel sperren (nur in-app; Popout hat eh overflow:hidden) */
+  let _elioScrollY=0;
+  function elioLock(on){ if(POP) return; const h=document.documentElement, b=document.body;
+    if(on){ _elioScrollY=window.scrollY||window.pageYOffset||0; h.classList.add("elio-locked"); b.style.top=(-_elioScrollY)+"px"; }
+    else if(h.classList.contains("elio-locked")){ h.classList.remove("elio-locked"); b.style.top=""; try{ window.scrollTo(0,_elioScrollY); }catch(e){} } }
+  function elioAuf(){ if(ELIO.offen) return; ELIO.offen=true; elioLock(true); elioMount(); setTimeout(()=>{const e=document.getElementById("elio-ein"); if(e&&window.matchMedia("(min-width:1024px)").matches)e.focus();},260); }
   /* Desktop: Elio als eigenes Pop-out-Fenster oeffnen (Handy/iPad bleiben in-app) */
   let _elioWin=null;
   function elioFenster(){ try{
@@ -961,7 +972,7 @@
   function elioZu(){ if(POP){ try{ window.close(); }catch(e){} return; } if(!ELIO.offen) return; elioSichern(); const b=document.getElementById("elio-back"),p=document.getElementById("elio-panel");
     if(ELIO.call){ try{ clearTimeout(ELIO.call.conT); clearInterval(ELIO.call.timer); clearInterval(ELIO.call.sprT); }catch(e){} ELIO.call=null; }
     ELIO._listening=false; if(ELIO._rec){ try{ELIO._rec.stop();}catch(e){} } elioBandStop(); ELIO.leser=null; ELIO.draw=false; ELIO.menu=null;
-    if(p)p.classList.remove("auf"); if(b)b.classList.remove("auf"); ELIO.offen=false; setTimeout(elioMount,230); }
+    if(p)p.classList.remove("auf"); if(b)b.classList.remove("auf"); ELIO.offen=false; elioLock(false); setTimeout(elioMount,230); }
   function elioNeu(){ elioSichern(); ELIO.verlauf=[]; ELIO.chatId=null; ELIO.bilder=[]; ELIO.dateien=[]; ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
     if(!POP) elioDraw(false); elioPop(null); elioThumbs(); elioFiles();
     const ein=document.getElementById("elio-ein"); if(ein){ ein.value=""; ein.style.height="auto"; }
