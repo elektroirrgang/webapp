@@ -36,14 +36,14 @@
   .pv-zahl{position:absolute;left:50%!important;bottom:calc(20px + env(safe-area-inset-bottom,0px))!important;top:auto!important;transform:translateX(-50%);background:rgba(40,40,42,.88);color:#fff;font-size:14px;font-weight:700;padding:6px 14px;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none;opacity:0;transition:opacity .35s}
   .pv-zahl.an{opacity:.95}
   .pv-kopf{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;gap:8px;height:calc(64px + var(--sat));padding:var(--sat) max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));background:var(--surface);transition:height .28s cubic-bezier(.3,.7,.2,1)}
-  .pv-l,.pv-r{flex:none;width:88px;display:flex;align-items:center;gap:8px;transition:opacity .2s,transform .28s cubic-bezier(.3,.7,.2,1)}
+  .pv-l,.pv-r{flex:none;width:104px;display:flex;align-items:center;gap:8px;transition:opacity .2s,transform .28s cubic-bezier(.3,.7,.2,1)}
   .pv-r{justify-content:flex-end}
   .pv-t{flex:1;min-width:0;text-align:center;display:flex;flex-direction:column;cursor:default;transition:transform .28s cubic-bezier(.3,.7,.2,1)}
   .pv-t b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:font-size .28s cubic-bezier(.3,.7,.2,1)}
   .pv-t span{font-size:12px;color:var(--on-sv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:18px;transition:max-height .25s,opacity .2s}
-  .pv-rund{width:40px;height:40px;border-radius:50%;border:0;background:var(--sc-high);color:var(--on-surface);display:grid;place-items:center;flex:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,transform .15s}
-  .pv-rund:active{transform:scale(.92);background:var(--sc-highest)}
-  .pv-rund .ic{width:22px;height:22px}
+  .pv-rund{width:48px;height:48px;border-radius:50%;background:rgba(127,127,127,.16);box-shadow:0 2px 9px rgba(0,0,0,.14);border:.5px solid rgba(127,127,127,.14);color:var(--on-surface);display:grid;place-items:center;flex:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,transform .15s}
+  .pv-rund:active{transform:scale(.92);background:rgba(127,127,127,.3)}
+  .pv-rund .ic{width:25px;height:25px}
   .pv.kompakt .pv-kopf{height:calc(36px + var(--sat))}
   .pv.kompakt .pv-l,.pv.kompakt .pv-r{opacity:0;pointer-events:none;transform:scale(.8)}
   .pv.kompakt .pv-t{cursor:pointer}.pv.kompakt .pv-t b{font-size:13px}.pv.kompakt .pv-t span{max-height:0;opacity:0}
