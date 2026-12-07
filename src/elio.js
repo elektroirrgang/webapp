@@ -211,10 +211,10 @@
     body.pv-elio .pv{z-index:10050}
     body.pv-elio #scrim{z-index:10060}
     body.pv-elio #menu{z-index:10070}
-    /* Kopf-Knöpfe auf dieselbe Höhe wie Elios App-Kopf bringen (dort sitzen sie 7px tiefer wegen des größeren Maskottchens) */
-    body.pv-elio .pv-kopf{padding-top:calc(14px + var(--sat,0px))}
+    /* Kopf wie Elios App-Kopf: Knöpfe auf gleicher Höhe (Mitte 39px) und 8px Luft darunter, damit sie nicht am unteren Rand kleben */
+    body.pv-elio .pv-kopf{height:calc(71px + var(--sat,0px));padding-top:calc(15px + var(--sat,0px));padding-bottom:8px}
     /* Nicht-PDF-Dateien im selben Viewer-Rahmen: Inhaltsfläche wie bisher (sc-low, scrollbar), nur mit dem PDF-Kopf darüber */
-    .pv-inhalt .pv-seiten{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:calc(64px + var(--sat,0px)) 0 0!important;background:var(--sc-low,#f5f5f7);overflow:auto;touch-action:auto}
+    .pv-inhalt .pv-seiten{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:calc(79px + var(--sat,0px)) 6px 0!important;background:var(--sc-low,#f5f5f7);overflow:auto;touch-action:auto}
     .elio-dvk{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;border-bottom:1px solid var(--outline-variant,rgba(0,0,0,.08));flex:0 0 auto}
     .elio-dvk b{font-size:15px;font-weight:700;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--on-surface,#1b1e24)}
     .elio-dvk .fic{flex:0 0 auto;display:flex;align-items:center;width:22px;height:22px}
