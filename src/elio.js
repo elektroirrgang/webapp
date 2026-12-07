@@ -161,25 +161,30 @@
     .elio-wave i{width:3px;flex:0 0 auto;height:5px;border-radius:3px;background:var(--on-surface,#fff);opacity:.5;transition:height .09s linear,opacity .09s linear}
     @media (prefers-reduced-motion:reduce){.elio-wave i{transition:none}}
     /* Anhang-Vorschau: Fotos (Thumbs) + Dateien (Karten) */
-    /* Anhänge sitzen OBEN IN der Eingabebox (wie ChatGPT) */
-    .elio-thumbs{display:flex;flex-wrap:wrap;gap:8px;padding:6px 2px 2px}
-    .elio-thumbs:empty{display:none}
-    .elio-th{position:relative;width:62px;height:62px;border-radius:13px;overflow:hidden;background:var(--sc,#eee);cursor:zoom-in;flex:0 0 auto}
+    /* Anhänge: horizontale Kachel-Leiste IN der Eingabebox (wie ChatGPT), nach rechts scrollbar */
+    .elio-anh{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+    .elio-anh::-webkit-scrollbar{display:none}
+    .elio-anh:has(.elio-th),.elio-anh:has(.elio-file){padding:7px 2px 3px}
+    .elio-thumbs,.elio-files{display:contents}
+    .elio-th{position:relative;width:88px;height:88px;flex:0 0 auto;border-radius:14px;overflow:hidden;background:var(--sc,#eee);cursor:zoom-in}
     .elio-th img{width:100%;height:100%;object-fit:cover;display:block}
-    .elio-th button{position:absolute;top:3px;right:3px;width:20px;height:20px;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+    .elio-th button{position:absolute;top:4px;right:4px;width:22px;height:22px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
     .elio-th button svg{width:12px;height:12px}
-    .elio-files{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;padding:6px 2px 2px}
-    .elio-files:empty{display:none}
-    .elio-file{display:flex;align-items:center;gap:10px;width:auto;max-width:230px;box-sizing:border-box;background:var(--sc,#eef0f3);border-radius:14px;padding:8px 10px;flex:0 1 auto}
-    .elio-file .fic{width:40px;height:40px;border-radius:10px;background:var(--fc,var(--erot));color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto;font-weight:800;font-size:10.5px;letter-spacing:.02em}
-    .elio-bfile .fic{width:38px;height:38px;border-radius:10px;background:var(--fc,var(--erot));color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto;font-weight:800;font-size:10.5px;letter-spacing:.02em}
-    .elio-file .fmeta,.elio-bfile .fmeta{min-width:0;flex:1;line-height:1.3}
-    .elio-file .fmeta b,.elio-bfile .fmeta b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .elio-file .fmeta small,.elio-bfile .fmeta small{color:var(--on-sv,#9aa0a8);font-size:11.5px}
-    .elio-file .fx{width:26px;height:26px;border:0;border-radius:50%;background:transparent;color:var(--on-sv,#8a9098);cursor:pointer;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
-    .elio-file .fx svg{width:15px;height:15px}
-    .elio-popout .elio-th{width:70px;height:70px;border-radius:15px}
+    .elio-file{position:relative;width:138px;height:88px;flex:0 0 auto;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:8px;background:var(--sc,#eef0f3);border-radius:14px;padding:11px 12px}
+    .elio-file .fic{width:36px;height:28px;border-radius:8px;background:var(--fc,var(--erot));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:10px;letter-spacing:.02em;flex:0 0 auto}
+    .elio-file .fmeta{min-width:0;line-height:1.2}
+    .elio-file .fmeta b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;font-weight:600;word-break:break-word}
+    .elio-file .fmeta small{display:none}
+    .elio-file .fx{position:absolute;top:4px;right:4px;width:22px;height:22px;border:0;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+    .elio-file .fx svg{width:13px;height:13px}
+    .elio-popout .elio-th{width:96px;height:96px}
+    .elio-popout .elio-file{width:150px;height:96px}
     .elio-popout #elio-plus [data-elio="foto"][data-cap="1"]{display:none}
+    /* Datei in gesendeter Nachricht: kompakte Zeile */
+    .elio-bfile .fic{width:38px;height:38px;border-radius:10px;background:var(--fc,var(--erot));color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto;font-weight:800;font-size:10.5px;letter-spacing:.02em}
+    .elio-bfile .fmeta{min-width:0;flex:1;line-height:1.3}
+    .elio-bfile .fmeta b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .elio-bfile .fmeta small{color:var(--on-sv,#9aa0a8);font-size:11.5px}
     /* Drop-Zone beim Ziehen von Dateien ins Fenster */
     .elio-drop{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:20px;background:color-mix(in srgb,var(--fab,#E11D2F) 12%,transparent);pointer-events:none}
     .elio-panel.dragover .elio-drop{display:flex}
@@ -758,8 +763,7 @@
       <div class="elio-body" id="elio-body"></div>
       <div class="elio-fuss">
         <div class="elio-pill${SR?"":" hat"}" id="elio-pill">
-        <div class="elio-thumbs" id="elio-thumbs"></div>
-        <div class="elio-files" id="elio-files"></div>
+        <div class="elio-anh" id="elio-anh"><div class="elio-thumbs" id="elio-thumbs"></div><div class="elio-files" id="elio-files"></div></div>
         <textarea class="elio-ein" id="elio-ein" rows="1" placeholder="${NAME} fragen" enterkeyhint="send"></textarea>
         <div class="elio-pzeile">
           <button class="elio-plusbtn" data-elio="plus" aria-label="Anhängen" title="Anhängen">${PLUS}</button>
