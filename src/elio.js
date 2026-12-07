@@ -79,7 +79,7 @@
     /* 3-Spalten-Grid: gleich breite Seiten, Maskottchen exakt mittig */
     .elio-kopf{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 8px}
     .elio-kleft{display:flex;align-items:center;gap:2px;justify-self:start}
-    .elio-kright{display:flex;align-items:center;gap:2px;justify-self:end}
+    .elio-kright{display:flex;align-items:center;gap:8px;justify-self:end}
     .elio-kopf>.neokopf{justify-self:center}
     .elio-kbtn{width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--on-surface,#1b1e24);cursor:pointer;display:flex;align-items:center;justify-content:center}
     .elio-kbtn:active{background:rgba(128,128,128,.14)}
