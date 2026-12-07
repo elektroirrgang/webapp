@@ -232,6 +232,17 @@
     .elio-popout .elio-draw{width:272px;max-width:272px;box-shadow:none;border-right:1px solid var(--outline-variant,rgba(0,0,0,.08))}
     .elio-popout .elio-panel{box-sizing:border-box;transition:padding-left .24s cubic-bezier(.2,.8,.2,1)}
     .elio-popout .elio-panel.drawon{padding-left:272px}
+    /* Seitenleiste im System-Look (wie die App-Navigation): --sc-low-Flaeche, Pillen-Eintraege, aktiv als Tonflaeche */
+    .elio-popout .elio-draw{background:var(--sc-low)}
+    .elio-popout .elio-such{background:var(--sc)}
+    .elio-popout .elio-dtop{padding:4px 10px 2px}
+    .elio-popout .elio-dlist{padding:0 10px 8px}
+    .elio-popout .elio-di{height:52px;border-radius:26px;padding:0 16px;gap:12px;font-size:14.5px}
+    .elio-popout .elio-di svg{width:22px;height:22px}
+    .elio-popout .elio-di:not(.akt):hover{background:color-mix(in srgb,var(--on-surface) 6%,transparent)}
+    .elio-popout .elio-di.akt{background:var(--sec-c);color:var(--on-sec-c)}
+    .elio-popout .elio-di.akt svg{color:var(--on-sec-c)}
+    .elio-popout .elio-dfuss{border-top-color:color-mix(in srgb,var(--on-surface) 9%,transparent)}
     /* Popover-Menüs (Anhang / Modell / Plugins) */
     .elio-popback{position:absolute;inset:0;z-index:11;display:none}
     .elio-popback.auf{display:block}
