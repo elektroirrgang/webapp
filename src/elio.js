@@ -174,6 +174,22 @@
     .elio-file .fmeta small,.elio-bfile .fmeta small{color:var(--on-sv,#9aa0a8);font-size:11.5px}
     .elio-file .fx{width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--on-sv,#8a9098);cursor:pointer;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
     .elio-file .fx svg{width:15px;height:15px}
+    .elio-th{cursor:zoom-in}
+    /* --- Desktop (Pop-out): kompakte Anhang-Karten, groessere Bildvorschau, Kamera weg --- */
+    .elio-popout .elio-thumbs{gap:10px}
+    .elio-popout .elio-th{width:92px;height:92px;border-radius:16px}
+    .elio-popout .elio-files{flex-direction:row;flex-wrap:wrap;gap:8px}
+    .elio-popout .elio-file{width:auto;max-width:264px;flex:0 1 auto}
+    .elio-popout #elio-plus [data-elio="foto"][data-cap="1"]{display:none}
+    /* Drop-Zone beim Ziehen von Dateien ins Fenster */
+    .elio-drop{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:20px;background:color-mix(in srgb,var(--fab,#E11D2F) 12%,transparent);pointer-events:none}
+    .elio-panel.dragover .elio-drop{display:flex}
+    .elio-drop .elio-dropin{display:flex;flex-direction:column;align-items:center;gap:12px;border:2.5px dashed var(--fab,#E11D2F);border-radius:22px;padding:32px 44px;background:var(--surface,#fff);color:var(--on-surface,#1b1e24);box-shadow:0 18px 44px rgba(0,0,0,.22);font:700 16px var(--font);text-align:center}
+    .elio-drop .elio-dropin svg{width:32px;height:32px;color:var(--fab,#E11D2F)}
+    /* Bild-Lightbox (groessere Vorschau) */
+    .elio-lightbox{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(10,12,16,.82);cursor:zoom-out;opacity:0;transition:opacity .16s ease}
+    .elio-lightbox.auf{opacity:1}
+    .elio-lightbox img{max-width:100%;max-height:100%;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
     .elio-bbild{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin:12px 0 2px;align-self:flex-end;max-width:84%}
     .elio-bbild img{width:128px;max-width:46vw;border-radius:16px;display:block}
     .elio-bfiles{align-self:flex-end;max-width:84%;display:flex;flex-direction:column;gap:6px;margin:10px 0 2px}
@@ -362,7 +378,7 @@
         else { const r=new FileReader(); r.onload=()=>fertig(r.result); r.readAsDataURL(f); } }); };
     inp.click(); }
   function elioThumbs(){ const el=document.getElementById("elio-thumbs"); if(!el) return;
-    el.innerHTML=ELIO.bilder.map((u,i)=>`<div class="elio-th"><img src="${u}" alt=""><button data-elio="thumbweg" data-i="${i}" aria-label="Entfernen">${XMINI}</button></div>`).join(""); }
+    el.innerHTML=ELIO.bilder.map((u,i)=>`<div class="elio-th" data-elio="bildvoll" data-i="${i}" role="button" title="Vorschau"><img src="${u}" alt=""><button data-elio="thumbweg" data-i="${i}" aria-label="Entfernen">${XMINI}</button></div>`).join(""); }
   /* Datei anhängen (beliebige Datei – schöne Karten-Darstellung) */
   function elioGroesse(b){ b=+b||0; if(b<1024) return b+" B"; if(b<1048576) return (b/1024).toFixed(0)+" KB"; return (b/1048576).toFixed(1)+" MB"; }
   function elioDatei(){ elioPop(null);
@@ -371,6 +387,29 @@
     inp.click(); }
   function elioFiles(){ const el=document.getElementById("elio-files"); if(!el) return;
     el.innerHTML=ELIO.dateien.map((d,i)=>`<div class="elio-file"><span class="fic">${FILE}</span><span class="fmeta"><b>${esc0(d.name)}</b><small>${elioGroesse(d.size)}</small></span><button class="fx" data-elio="dateiweg" data-i="${i}" aria-label="Entfernen">${XMINI}</button></div>`).join(""); }
+  /* Dateien anhaengen (von Drag&Drop); Bilder -> Vorschau, Rest -> Datei-Karte */
+  function elioAnhaengen(list){ const fs=Array.from(list||[]); if(!fs.length) return;
+    fs.forEach(f=>{ const t=(f&&f.type)||"";
+      if(t.indexOf("image/")===0){ const fertig=url=>{ if(url){ ELIO.bilder.push(url); elioThumbs(); elioRunter(); } };
+        if(typeof kiBild==="function"){ try{ Promise.resolve(kiBild(f,1280)).then(fertig).catch(()=>{}); }catch(e){} }
+        else { try{ fertig(URL.createObjectURL(f)); }catch(e){} }
+      } else { ELIO.dateien.push({name:f.name||"Datei",size:f.size||0,typ:t}); elioFiles(); elioRunter(); }
+    }); }
+  /* Drag&Drop: Dateien ins Fenster ziehen (v. a. Desktop) */
+  function elioDnD(){ const p=document.getElementById("elio-panel"); if(!p||p._dnd) return; p._dnd=1; let tief=0;
+    const hatDateien=e=>{ try{ return Array.from((e.dataTransfer&&e.dataTransfer.types)||[]).indexOf("Files")>=0; }catch(_){ return false; } };
+    p.addEventListener("dragenter",e=>{ if(!hatDateien(e)) return; e.preventDefault(); tief++; p.classList.add("dragover"); });
+    p.addEventListener("dragover",e=>{ if(!p.classList.contains("dragover")) return; e.preventDefault(); if(e.dataTransfer) e.dataTransfer.dropEffect="copy"; });
+    p.addEventListener("dragleave",e=>{ if(!p.classList.contains("dragover")) return; tief--; if(tief<=0){ tief=0; p.classList.remove("dragover"); } });
+    p.addEventListener("drop",e=>{ e.preventDefault(); tief=0; p.classList.remove("dragover"); const dt=e.dataTransfer; if(dt&&dt.files&&dt.files.length) elioAnhaengen(dt.files); });
+    if(POP && !window._elioDropGuard){ window._elioDropGuard=1; window.addEventListener("dragover",e=>e.preventDefault()); window.addEventListener("drop",e=>e.preventDefault()); }
+  }
+  /* Groessere Bild-Vorschau (Lightbox) */
+  function elioBildVoll(i){ const u=ELIO.bilder[+i]; if(!u) return; const p=document.getElementById("elio-panel"); if(!p) return;
+    const alt=document.getElementById("elio-lightbox"); if(alt) alt.remove();
+    const lb=document.createElement("div"); lb.className="elio-lightbox"; lb.id="elio-lightbox"; const im=document.createElement("img"); im.src=u; im.alt=""; lb.appendChild(im);
+    lb.addEventListener("click",()=>{ lb.classList.remove("auf"); setTimeout(()=>{ try{ lb.remove(); }catch(_){ } },180); });
+    p.appendChild(lb); requestAnimationFrame(()=>lb.classList.add("auf")); }
   /* Chat-Verlauf speichern/öffnen (localStorage, appübergreifend) */
   function elioSichern(){ if(!ELIO.verlauf.length) return;
     const id=ELIO.chatId||("c"+Date.now()); ELIO.chatId=id;
@@ -594,6 +633,7 @@
   function elioPanelHTML(){ const verbunden=(typeof kiAn==="function"&&kiAn()); const mod=elioModell();
     return `<div class="elio-back" id="elio-back"></div>
     <section class="elio-panel" id="elio-panel" role="dialog" aria-label="${NAME}">
+      <div class="elio-drop" id="elio-drop" aria-hidden="true"><div class="elio-dropin">${FILE}<span>Dateien hier ablegen</span></div></div>
       <div class="elio-kopf">
         <button class="elio-kbtn" data-elio="zu" aria-label="Elio schließen" title="Schließen">${XICON}</button>
         <span class="elio-neo-wrap neokopf" data-elio="neogross" role="button" title="Elio vergrößern"><img class="elio-ph" src="/bilder/elio/helm-neo-icon.png" alt="" draggable="false"><helm-neo id="elio-neo-kopf" class="elio-neo-kopf" style="--helm-neo-width:50px" aria-hidden="true"></helm-neo></span>
@@ -654,6 +694,7 @@
         ein.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); const t=ein.value; ein.value=""; ein.style.height="auto"; elioSenden(t); } }); }
     }
     if(ELIO.offen && window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").matches) elioBlickAn(); else elioBlickAus();
+    if(ELIO.offen) elioDnD();
   }
   /* Desktop: Elios Blick folgt dem Mauszeiger (nutzt look() des Maskottchens am Chatkopf) */
   let _blickRAF=0,_blickEv=null,_blickOn=false,_blickAktiv=false;
@@ -704,6 +745,7 @@
     if(a==="chat"){ elioChatOeffnen(t.dataset.id); return; }
     if(a==="foto"){ elioFoto(t.dataset.cap); return; }
     if(a==="datei"){ elioDatei(); return; }
+    if(a==="bildvoll"){ elioBildVoll(t.dataset.i); return; }
     if(a==="thumbweg"){ const i=+t.dataset.i; if(i>=0){ ELIO.bilder.splice(i,1); elioThumbs(); } return; }
     if(a==="dateiweg"){ const i=+t.dataset.i; if(i>=0){ ELIO.dateien.splice(i,1); elioFiles(); } return; }
     if(a==="senden"){ const ein=document.getElementById("elio-ein"); if(ein){ const v=ein.value; ein.value=""; ein.style.height="auto"; elioSenden(v); } return; }
