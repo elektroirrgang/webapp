@@ -26,6 +26,16 @@ async function pvOeffnenBlob(meta, blob){
     P.doc=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise; if(PV!==P) return; $("#pvSeiten").innerHTML=""; await pvZeichnen(); }
   catch(e){ const s=$("#pvSeiten"); if(s&&PV===P) s.innerHTML=`<p class="pv-lade">Vorschau nicht möglich${navigator.onLine?"":" – beim allerersten Öffnen wird einmal Internet gebraucht"}.<br>Über ⋯ oben rechts lässt sich das PDF trotzdem speichern oder teilen.</p>`; }
 }
+/* Gleicher Rahmen für Nicht-PDF-Dateien (HTML, Tabelle, Markdown, JSON, Text …): identischer Kopf wie der PDF-Viewer.
+   Der fertige Inhalt kommt als HTML in bodyHTML. meta={titel,name,dateiname,untertitel,blob}. blob (optional) erlaubt Teilen/Speichern. */
+function pvOeffnenInhalt(meta, bodyHTML){
+  closeOverlays(); $("#pv")?.remove();
+  const x=Object.assign({id:"__inhalt__",titel:"Datei",name:"datei",dateiname:"",datum:"",art:""},meta||{});
+  const unter=x.untertitel!=null?x.untertitel:[x.datum?deDate(x.datum):"",x.art].filter(Boolean).join(" · ");
+  const akt=x.blob?`<button class="pv-rund" data-act="pvTeilen" aria-label="Teilen">${icon("share")}</button><button class="pv-rund" data-act="pvMenu" aria-label="Weitere Aktionen" aria-haspopup="menu">${icon("moreH")}</button>`:"";
+  document.body.insertAdjacentHTML("beforeend",`<div class="pv pv-inhalt" id="pv" role="dialog" aria-modal="true" aria-label="Vorschau"><div class="pv-kopf"><div class="pv-l"><button class="pv-rund" data-act="pvZu" aria-label="Schließen">${icon("close")}</button></div><div class="pv-t" data-act="pvKopfAuf"><b>${esc(x.titel)}</b>${unter?`<span>${esc(unter)}</span>`:""}</div><div class="pv-r">${akt}</div></div><div class="pv-seiten" id="pvSeiten">${bodyHTML||""}</div></div>`);
+  document.body.classList.add("pv-offen","pv-elio"); PV={id:x.id,z:1,doc:null,x,blob:x.blob||null,inhalt:true,blobEntry:true};
+}
 const PV_KEY="pv_modus"; let PV_MODUS=(()=>{ try{ return localStorage.getItem(PV_KEY)==="seiten"?"seiten":"scroll"; }catch(e){ return "scroll"; } })();
 function pvSeite(){ const box=$("#pvSeiten"); if(!box) return 1; const bl=[...box.querySelectorAll(".pv-blatt")]; if(!bl.length) return 1;
   if(PV_MODUS==="seiten") return Math.min(bl.length,Math.round(box.scrollLeft/Math.max(1,box.clientWidth))+1);
@@ -73,7 +83,9 @@ function pvGesten(){ const box=$("#pvSeiten"); let pinch=null, tap=0, letzte=1, 
 function pvScharf(){ if(!PV) return; clearTimeout(PV.zt); PV.zt=setTimeout(pvZeichnen,PV.pinch?400:120); }
 function pvZu(){ PV=null; pvDruckWeg(); $("#pv")?.remove(); document.body.classList.remove("pv-offen","pv-elio"); closeOverlays(); }
 function pvMenu(){ const x=PV&&(PV.x||PROT.find(y=>y.id===PV.id)); if(!x) return;
-  const it=[["pvDrucken","Drucken","druck"],"-",PV_MODUS==="seiten"?["pvModus","Durchgehend scrollen","swapV"]:["pvModus","Seitenweise blättern","swapH"],"-",["pvMail","Per Mail senden","mail"],["pvSpeichern","Auf dem Gerät speichern","pdf"]].concat(!PV.blobEntry&&typeof PV_EXTRA==="function"?PV_EXTRA(x):[]); if(!PV.blobEntry&&typeof bbPvExtra==="function") it.push(...bbPvExtra(x,it));
+  let it;
+  if(PV.inhalt){ if(!x.blob) return; it=[["pvMail","Per Mail senden","mail"],["pvSpeichern","Auf dem Gerät speichern","pdf"]]; }
+  else it=[["pvDrucken","Drucken","druck"],"-",PV_MODUS==="seiten"?["pvModus","Durchgehend scrollen","swapV"]:["pvModus","Seitenweise blättern","swapH"],"-",["pvMail","Per Mail senden","mail"],["pvSpeichern","Auf dem Gerät speichern","pdf"]].concat(!PV.blobEntry&&typeof PV_EXTRA==="function"?PV_EXTRA(x):[]); if(!PV.inhalt&&!PV.blobEntry&&typeof bbPvExtra==="function") it.push(...bbPvExtra(x,it));
   $("#menu").innerHTML=it.map(m=>m==="-"?"<hr>":`<button class="mi ${m[3]||""}" role="menuitem" data-act="${m[0]}">${icon(m[2])}<span>${m[1]}</span></button>`).join("");
   $("#menu").hidden=false; $("#scrim").hidden=false; }
 /* Direkt drucken (27.11.2026): Seiten mit pdf.js als Bilder (200 dpi) in einen Druckbereich legen und den Druckdialog des Geräts öffnen –
@@ -98,14 +110,15 @@ async function pvDrucken(){ const P=PV; if(!P||!P.doc){ toast("PDF lädt noch �
     await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok))); window.print();
   }catch(e){ console.error(e); pvDruckWeg(); toast("Drucken ging nicht – bitte über „Teilen“ drucken"); }
   finally{ P.druckt=false; } }
-async function pvAktion(a){ const x=PV&&(PV.x||PROT.find(y=>y.id===PV.id)); if(!x) return; const blob=PV.blob||await protBlob(x.id); if(!blob){ toast("PDF nicht gefunden"); return; }
-  const f=new File([blob],x.name+".pdf",{type:"application/pdf"});
-  if(a==="pvSpeichern"){ saveFile(blob,x.name+".pdf"); return; }
-  if(a==="pvTeilen"){ if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f],title:x.name}); }catch(e){} } else saveFile(blob,x.name+".pdf"); return; }
+async function pvAktion(a){ const x=PV&&(PV.x||PROT.find(y=>y.id===PV.id)); if(!x) return; const blob=PV.blob||await protBlob(x.id); if(!blob){ toast("Datei nicht gefunden"); return; }
+  const adhoc=PV.inhalt||PV.blobEntry, nameExt=adhoc?(x.dateiname||x.name):(x.name+".pdf"), typ=adhoc?((blob&&blob.type)||"application/octet-stream"):"application/pdf";
+  const f=new File([blob],nameExt,{type:typ});
+  if(a==="pvSpeichern"){ saveFile(blob,nameExt); return; }
+  if(a==="pvTeilen"){ if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f],title:x.titel||nameExt}); }catch(e){} } else saveFile(blob,nameExt); return; }
   const an=mailAn(); try{ navigator.clipboard&&navigator.clipboard.writeText(an); }catch(e){}
-  const text=`Hallo,\n\nanbei ${/legende/i.test(x.art||"")?"die Verteilerlegende":"das Prüfprotokoll"} ${x.titel}${x.auftragsnr?`, Auftrag ${x.auftragsnr}`:""} vom ${deDate(x.datum)}.\n\nViele Grüße\n${who().name||x.pruefer||""}${who().mail?"\n"+who().mail:""}`;
-  if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f],title:x.name,text}); toast(`Adresse ${an} liegt in der Zwischenablage`); }catch(e){} return; }
-  saveFile(blob,x.name+".pdf"); location.href=`mailto:${an}?subject=${encodeURIComponent(x.name)}&body=${encodeURIComponent(text+"\n\n(PDF bitte anhängen)")}`; toast("PDF gespeichert – bitte in der Mail anhängen"); }
+  const text=adhoc?`Hallo,\n\nanbei die Datei ${nameExt}.\n\nViele Grüße\n${who().name||""}${who().mail?"\n"+who().mail:""}`:`Hallo,\n\nanbei ${/legende/i.test(x.art||"")?"die Verteilerlegende":"das Prüfprotokoll"} ${x.titel}${x.auftragsnr?`, Auftrag ${x.auftragsnr}`:""} vom ${deDate(x.datum)}.\n\nViele Grüße\n${who().name||x.pruefer||""}${who().mail?"\n"+who().mail:""}`;
+  if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f],title:x.titel||nameExt,text}); toast(`Adresse ${an} liegt in der Zwischenablage`); }catch(e){} return; }
+  saveFile(blob,nameExt); location.href=`mailto:${an}?subject=${encodeURIComponent(x.titel||nameExt)}&body=${encodeURIComponent(text+"\n\n(Datei bitte anhängen)")}`; toast("Datei gespeichert – bitte in der Mail anhängen"); }
 addEventListener("keydown",e=>{ if(!PV||!$("#menu").hidden||!$("#dlg").hidden) return; if(e.key==="Escape") pvZu(); else if(e.key==="ArrowRight"||e.key==="PageDown"){ e.preventDefault(); pvGehe(pvSeite()+1,true); } else if(e.key==="ArrowLeft"||e.key==="PageUp"){ e.preventDefault(); pvGehe(pvSeite()-1,true); } });
 addEventListener("resize",()=>{ if(PV){ clearTimeout(PV.rt); PV.rt=setTimeout(pvNeuAufbau,200); } });
 /* Knöpfe der Ansicht – nur die eigenen, App-eigene Menüpunkte (z. B. pvPruefung, pvLoesch) laufen weiter über die App */

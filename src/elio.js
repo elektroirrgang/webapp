@@ -205,6 +205,8 @@
     body.pv-elio .pv{z-index:10050}
     body.pv-elio #scrim{z-index:10060}
     body.pv-elio #menu{z-index:10070}
+    /* Nicht-PDF-Dateien im selben Viewer-Rahmen: Inhaltsfläche wie bisher (sc-low, scrollbar), nur mit dem PDF-Kopf darüber */
+    .pv-inhalt .pv-seiten{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:calc(64px + var(--sat,0px)) 0 0!important;background:var(--sc-low,#f5f5f7);overflow:auto;touch-action:auto}
     .elio-dvk{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;border-bottom:1px solid var(--outline-variant,rgba(0,0,0,.08));flex:0 0 auto}
     .elio-dvk b{font-size:15px;font-weight:700;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--on-surface,#1b1e24)}
     .elio-dvk .fic{flex:0 0 auto;display:flex;align-items:center;width:22px;height:22px}
@@ -587,6 +589,7 @@
     p.appendChild(lb); requestAnimationFrame(()=>lb.classList.add("auf")); }
   /* Datei-Vorschau (Text/CSV/JSON lesbar, PDF eingebettet, sonst Hinweis) */
   function elioB64Url(b64,mime){ try{ const bin=atob(b64),n=bin.length,a=new Uint8Array(n); for(let i=0;i<n;i++) a[i]=bin.charCodeAt(i); return URL.createObjectURL(new Blob([a],{type:mime})); }catch(e){ return "data:"+mime+";base64,"+b64; } }
+  function elioB64Blob(b64,mime){ const bin=atob(b64),n=bin.length,a=new Uint8Array(n); for(let i=0;i<n;i++) a[i]=bin.charCodeAt(i); return new Blob([a],{type:mime}); }
   function elioDVollZu(){ const o=document.getElementById("elio-dvoll"); if(o){ const u=o.getAttribute("data-blob"); if(u){ try{ URL.revokeObjectURL(u); }catch(_){} } o.remove(); } }
   function elioCsvHTML(text,ext){ const roh=String(text||"").replace(/\r/g,""); const z0=roh.split("\n")[0]||"";
     const sep=ext==="tsv"?"\t":((z0.split(";").length>z0.split(",").length)?";":",");
@@ -615,15 +618,19 @@
       wrap.appendChild(cv); await page.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise; }
   }catch(e){ if(document.body.contains(wrap)){ const t=elioDateiTyp(d.name), url=elioB64Url(b64,"application/pdf"), ov=document.getElementById("elio-dvoll"); if(ov) ov.setAttribute("data-blob",url);
     wrap.innerHTML=`<div class="elio-dpdf"><span class="fic" style="color:${t.farbe}">${t.svg}</span><b>${esc0(d.name)}</b><small>${elioGroesse(d.size)}</small><button class="elio-keyb prim" data-elio="dopen" data-url="${url}">PDF öffnen</button></div>`; } } }
-  function elioDateiVoll(i){ const d=ELIO.dateien[+i]; if(!d) return; const p=document.getElementById("elio-panel"); if(!p) return; elioDVollZu();
-    /* PDF: denselben Viewer wie die Prüfprotokolle nutzen (Zoom, Seiten, Drucken/Teilen) – im Popout wird pdfansicht.js mitgeladen */
+  /* Datei-Vorschau: ein Rahmen für alles – PDF über den Prüfprotokoll-Viewer, alle anderen Formate über denselben Rahmen (gleicher Kopf). */
+  function elioDateiVoll(i){ const d=ELIO.dateien[+i]; if(!d) return;
+    if(typeof pvOeffnenBlob!=="function"&&typeof pvOeffnenInhalt!=="function") return;
+    elioDVollZu();
+    const ext=(String(d.name).split(".").pop()||"").toLowerCase();
+    const basis=String(d.name||"Datei").replace(/\.[^.]+$/,"")||String(d.name||"Datei");
+    const unter=(ext?ext.toUpperCase()+" · ":"")+elioGroesse(d.size);
+    /* PDF: echter Prüfprotokoll-Viewer */
     if(d.b64&&d.media==="application/pdf"&&typeof pvOeffnenBlob==="function"){
-      try{ const bin=atob(d.b64),n=bin.length,a=new Uint8Array(n); for(let k=0;k<n;k++) a[k]=bin.charCodeAt(k);
-        const name=String(d.name||"Dokument").replace(/\.pdf$/i,"");
-        pvOeffnenBlob({titel:name,name,untertitel:elioGroesse(d.size)},new Blob([a],{type:"application/pdf"})); return;
-      }catch(e){}
+      try{ pvOeffnenBlob({titel:basis,name:basis,dateiname:d.name,untertitel:unter},elioB64Blob(d.b64,"application/pdf")); return; }catch(e){}
     }
-    const t=elioDateiTyp(d.name), ext=(String(d.name).split(".").pop()||"").toLowerCase(); let body="", pdf=false;
+    /* andere Formate: Inhalt je Typ, gleicher Rahmen */
+    let body;
     if(d.text){
       if(ext==="csv"||ext==="tsv") body=elioCsvHTML(d.text,ext);
       else if(ext==="html"||ext==="htm") body=`<iframe class="elio-dhtml" sandbox="allow-same-origin" srcdoc="${ELIO_ESCA(d.text)}" title="${esc0(d.name)}"></iframe>`;
@@ -631,12 +638,11 @@
       else if(ext==="md"||ext==="markdown") body=`<div class="elio-dmd">${elioMd(d.text)}</div>`;
       else if(ext==="json") body=`<pre class="elio-dpre">${esc0(elioJsonPretty(d.text))}</pre>`;
       else body=`<pre class="elio-dpre">${esc0(d.text)}</pre>`;
-    } else if(d.b64&&d.media==="application/pdf"){ pdf=true; body=`<div class="elio-pdfwrap" id="elio-pdfwrap"><div class="elio-dleer2">PDF wird geladen …</div></div>`; }
-    else { body=`<div class="elio-dleer2">Für dieses Format gibt es noch keine Vorschau.<br><small>${esc0(d.name)} · ${elioGroesse(d.size)}</small></div>`; }
-    const ov=document.createElement("div"); ov.className="elio-dvoll"; ov.id="elio-dvoll";
-    ov.innerHTML=`<div class="elio-dvk"><button class="elio-kbtn" data-elio="dvollzu" aria-label="Zurück">${XICON}</button><span class="fic" style="color:${t.farbe}">${t.svg}</span><b>${esc0(d.name)}</b></div><div class="elio-dvb">${body}</div>`;
-    p.appendChild(ov); requestAnimationFrame(()=>ov.classList.add("auf"));
-    if(pdf){ const wrap=document.getElementById("elio-pdfwrap"); if(wrap) elioPdfRender(d.b64,wrap,d); } }
+    } else {
+      body=`<div class="elio-dleer2">Für dieses Format gibt es noch keine Vorschau.<br><small>${esc0(d.name)} · ${elioGroesse(d.size)}</small></div>`;
+    }
+    let blob=null; try{ if(d.text!=null) blob=new Blob([d.text],{type:d.media||"text/plain;charset=utf-8"}); else if(d.b64) blob=elioB64Blob(d.b64,d.media||"application/octet-stream"); }catch(e){}
+    pvOeffnenInhalt({titel:basis,name:basis,dateiname:d.name,untertitel:unter,blob},body); }
   /* Chat-Verlauf speichern/öffnen (localStorage, appübergreifend) */
   function elioSichern(){ if(!ELIO.verlauf.length) return;
     const id=ELIO.chatId||("c"+Date.now()); ELIO.chatId=id;
