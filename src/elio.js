@@ -48,7 +48,8 @@
   const MODELLE=[
     {id:"nexilo",name:"nexilo AI",sub:"Standard · Deutschland"},
     {id:"curve", name:"Curve",   sub:"schnell & sparsam"},
-    {id:"bold",  name:"Bold",    sub:"für kniffligere Fragen"}
+    {id:"bold",  name:"Bold",    sub:"für kniffligere Fragen"},
+    {id:"test",  name:"Test-KI",  sub:"Demo – zum Ausprobieren der Darstellung"}
   ];
   function elioModell(){ return MODELLE.find(m=>m.id===ELIO.modell)||MODELLE[0]; }
 
@@ -218,6 +219,11 @@
     .elio-dlist{flex:1;overflow:auto;overscroll-behavior:contain;padding:0 8px 8px}
     .elio-dleer{color:var(--on-sv,#9aa0a8);font-size:13px;padding:8px 16px}
     .elio-dfuss{padding:8px;border-top:1px solid var(--outline-variant,rgba(0,0,0,.08))}
+    .elio-prof{display:flex;align-items:center;gap:11px;padding:9px 12px;margin-top:4px;border-radius:26px;cursor:default}
+    .elio-pav{width:38px;height:38px;border-radius:50%;background:var(--sec-c,#eadbd9);color:var(--on-sec-c,#2c1514);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14.5px;flex:0 0 auto}
+    .elio-pinfo{min-width:0;display:flex;flex-direction:column;line-height:1.22}
+    .elio-pinfo b{font-size:14px;font-weight:700;color:var(--on-surface,#1b1e24);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .elio-pinfo small{font-size:12px;color:var(--on-sv,#8a9098);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .elio-di{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;border:0;background:transparent;color:var(--on-surface,#1b1e24);padding:11px 14px;font:600 14.5px var(--font);cursor:pointer;text-align:left;border-radius:13px}
     .elio-di:active{background:rgba(128,128,128,.1)}
     .elio-di.akt{background:var(--efl)}
@@ -356,6 +362,14 @@
     const antwort=await kiFrage({system:sys,text,maxTokens:900,bilder:(bilder&&bilder.length)?bilder:undefined});
     return {text:antwort,quellen:tr.map(a=>({id:a.id,titel:a.titel}))};
   }
+  /* Lokale Demo-Antwort (Modell „Test-KI") – nur zum Ausprobieren der Darstellung, keine echte KI */
+  function elioDemoText(f){ const frage=String(f||"").trim();
+    return `Klar – hier eine **Demo-Antwort** der Test-KI (nur zum Ausprobieren, noch keine echte KI).\n\n`+
+      `Zu deiner Frage „${frage||"…"}" würde eine echte Antwort etwa so aussehen:\n\n`+
+      `**Das Wichtigste**\n• Erster Punkt, kurz und praxisnah\n• Zweiter Punkt mit **Hervorhebung**\n• Dritter Punkt zum Mitnehmen\n\n`+
+      `**So gehst du vor**\n1. Lage prüfen und absichern\n2. Messen bzw. nachsehen\n3. Ergebnis dokumentieren\n\n`+
+      `:::box Hinweis\nBei Sicherheits- und Normfragen im Zweifel Rücksprache mit dem Meister – nicht raten.\n:::\n\n`+
+      `Sobald die nexilo-KI verbunden ist, steht hier der echte Inhalt.`; }
   function elioFehler(e){ const m=(e&&e.message)||"Unbekannter Fehler";
     if(e&&e.zustimmung) return "Dafür brauche ich einmal deine Zustimmung fürs Firmenkonto.";
     return "Das hat gerade nicht geklappt: "+m; }
@@ -380,7 +394,10 @@
       elioNeoDo("elio-neo-kopf",n=>{ if(m.fehler) n.play("failed"); else n.idea(); });   /* Antwort da → Lampe an */
       if(m.fehler){ ELIO.verlauf.push(m); elioBody(); elioRunter(); elioSichern(); return; }
       m.streaming=true; m.voll=m.text; m.text=""; ELIO.streamt=true; ELIO.verlauf.push(m); elioBody(); elioRunter(); elioStream(m); elioSichern(); };
-    if(typeof kiAn==="function"&&kiAn()){
+    if(ELIO.modell==="test"){
+      const tr=elioSuche(txt);
+      setTimeout(()=>fertig({von:"elio",text:elioDemoText(txt),quellen:tr.slice(0,2).map(a=>({id:a.id,titel:a.titel}))}),460);
+    } else if(typeof kiAn==="function"&&kiAn()){
       elioAntwort(txt,bld).then(r=>fertig({von:"elio",text:r.text,quellen:r.quellen}))
         .catch(e=>fertig({von:"elio",fehler:true,text:elioFehler(e),zustimmung:!!(e&&e.zustimmung)}));
     } else {
@@ -652,6 +669,9 @@
     if(window.matchMedia&&window.matchMedia("(min-width:1024px)").matches){ p.style.height=""; return; }
     const h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight; if(h) p.style.height=Math.round(h)+"px"; }
   function elioPanelHTML(){ const verbunden=(typeof kiAn==="function"&&kiAn()); const mod=elioModell();
+    const _me=(typeof ME!=="undefined"&&ME)||{}; const _voll=String(_me.name||_me.ruf||"").trim(); const _t=_voll.split(/\s+/).filter(Boolean);
+    const _pini=(((_t[0]||"?")[0]||"?")+(_t.length>1?_t[_t.length-1][0]:"")).toUpperCase();
+    const _pname=esc0(_me.ruf||_t[0]||"Konto"); const _psub=esc0(_me.mail||"Angemeldet");
     return `<div class="elio-back" id="elio-back"></div>
     <section class="elio-panel" id="elio-panel" role="dialog" aria-label="${NAME}">
       <div class="elio-drop" id="elio-drop" aria-hidden="true"><div class="elio-dropin">${FILE}<span>Dateien hier ablegen</span></div></div>
@@ -686,6 +706,7 @@
           ${verbunden?"":`<button class="elio-di" data-elio="verbinden2">${PLUG}<span class="elio-dt">KI verbinden</span></button>`}
           <button class="elio-di" data-elio="leeren">${TRASH}<span class="elio-dt">Verlauf löschen</span></button>
           <button class="elio-di" data-elio="zu">${XICON}<span class="elio-dt">Elio schließen</span></button>
+          <div class="elio-prof" title="${_psub}"><span class="elio-pav">${_pini}</span><span class="elio-pinfo"><b>${_pname}</b><small>${_psub}</small></span></div>
         </div>
       </aside>
       <div class="elio-popback" id="elio-popback" data-elio="popzu"></div>
