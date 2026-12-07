@@ -201,18 +201,29 @@
     /* Datei-Vorschau als saubere Vollbildseite (eigener Viewer je Typ) */
     .elio-dvoll{position:absolute;inset:0;z-index:42;display:flex;flex-direction:column;background:var(--surface,#fff);opacity:0;transition:opacity .16s ease}
     .elio-dvoll.auf{opacity:1}
+    /* PDF-Viewer (pdfansicht.js) aus Elio heraus über Elios Panel (z-index 10000) legen – nur wenn Elio ihn öffnet (body.pv-elio), Prüfprotokoll-Viewer bleibt unberührt */
+    body.pv-elio .pv{z-index:10050}
+    body.pv-elio #scrim{z-index:10060}
+    body.pv-elio #menu{z-index:10070}
     .elio-dvk{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;border-bottom:1px solid var(--outline-variant,rgba(0,0,0,.08));flex:0 0 auto}
     .elio-dvk b{font-size:15px;font-weight:700;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--on-surface,#1b1e24)}
     .elio-dvk .fic{flex:0 0 auto;display:flex;align-items:center;width:22px;height:22px}
     .elio-dvk .fic svg{width:22px;height:22px;display:block}
     .elio-dvb{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;background:var(--sc-low,#f5f5f7)}
     .elio-dpre{margin:0;padding:16px;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;color:var(--on-surface,#1b1e24)}
-    .elio-dframe{display:none;flex:1;width:100%;border:0;background:#fff;min-height:65vh}
+    .elio-dhtml{display:block;flex:1;width:100%;border:0;background:#fff;min-height:65vh}
+    .elio-dmd{padding:16px;color:var(--on-surface,#1b1e24);font-size:14px;line-height:1.6}
+    .elio-dmd h4{margin:14px 0 6px;font-size:16px;font-weight:700}
+    .elio-dmd ul{margin:6px 0;padding-left:20px} .elio-dmd li{margin:3px 0} .elio-dmd p{margin:8px 0}
+    .elio-dmd a{color:var(--erot)}
+    .elio-dsvgwrap{margin:auto;padding:20px;display:flex;align-items:center;justify-content:center;width:100%}
+    .elio-dsvgwrap img{max-width:100%;max-height:72vh}
+    .elio-pdfwrap{padding:12px;display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;box-sizing:border-box}
+    .elio-pdfpg{max-width:100%;height:auto;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.18)}
     .elio-dpdf{margin:auto;display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px;text-align:center;color:var(--on-surface,#1b1e24)}
     .elio-dpdf .fic{width:56px;height:56px;display:flex;align-items:center;justify-content:center}
     .elio-dpdf .fic svg{width:56px;height:56px}
     .elio-dpdf small{color:var(--on-sv,#8a9098)}
-    @media (hover:hover) and (pointer:fine){ .elio-dvb .elio-dframe{display:block} .elio-dvb .elio-dpdf{display:none} }
     .elio-dleer2{margin:auto;text-align:center;color:var(--on-sv,#8a9098);padding:28px 24px;font-size:14px;line-height:1.7}
     .elio-dtab{overflow:auto;padding:12px}
     .elio-dtab table{border-collapse:collapse;width:100%;font-size:13px;background:var(--surface,#fff);border-radius:10px;overflow:hidden}
@@ -583,16 +594,49 @@
     if(rows.length<2) return `<pre class="elio-dpre">${esc0(text)}</pre>`;
     const head=rows[0], body=rows.slice(1);
     return `<div class="elio-dtab"><table><thead><tr>${head.map(c=>`<th>${esc0(c)}</th>`).join("")}</tr></thead><tbody>${body.map(r=>`<tr>${r.map(c=>`<td>${esc0(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; }
+  const ELIO_ESCA=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/"/g,"&quot;");
+  function elioJsonPretty(s){ try{ return JSON.stringify(JSON.parse(s),null,2); }catch(e){ return s; } }
+  /* pdf.js der App laden (im SW gecacht) und Seiten als Canvas rendern = echter In-App-PDF-Viewer */
+  let _pdfjsP=null;
+  function elioPdfLib(){ if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if(!_pdfjsP) _pdfjsP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src=new URL("pdfjs/pdf.min.js",document.baseURI).href;
+      s.onload=()=>{ try{ window.pdfjsLib.GlobalWorkerOptions.workerSrc=new URL("pdfjs/pdf.worker.min.js",document.baseURI).href; res(window.pdfjsLib); }catch(e){ rej(e); } };
+      s.onerror=()=>{ _pdfjsP=null; rej(new Error("pdfjs")); }; document.head.appendChild(s); });
+    return _pdfjsP; }
+  async function elioPdfRender(b64,wrap,d){ try{
+    const lib=await elioPdfLib(); if(!document.body.contains(wrap)) return;
+    const bin=atob(b64),n=bin.length,a=new Uint8Array(n); for(let i=0;i<n;i++) a[i]=bin.charCodeAt(i);
+    const doc=await lib.getDocument({data:a}).promise; if(!document.body.contains(wrap)) return;
+    wrap.innerHTML=""; const dpr=Math.min(2,window.devicePixelRatio||1), cw=Math.max(140,wrap.clientWidth-24), max=Math.min(doc.numPages,30);
+    for(let pn=1;pn<=max;pn++){ if(!document.body.contains(wrap)) return;
+      const page=await doc.getPage(pn), v1=page.getViewport({scale:1}), vp=page.getViewport({scale:(cw/v1.width)*dpr});
+      const cv=document.createElement("canvas"); cv.className="elio-pdfpg"; cv.width=Math.round(vp.width); cv.height=Math.round(vp.height);
+      cv.style.width=Math.round(vp.width/dpr)+"px"; cv.style.height=Math.round(vp.height/dpr)+"px";
+      wrap.appendChild(cv); await page.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise; }
+  }catch(e){ if(document.body.contains(wrap)){ const t=elioDateiTyp(d.name), url=elioB64Url(b64,"application/pdf"), ov=document.getElementById("elio-dvoll"); if(ov) ov.setAttribute("data-blob",url);
+    wrap.innerHTML=`<div class="elio-dpdf"><span class="fic" style="color:${t.farbe}">${t.svg}</span><b>${esc0(d.name)}</b><small>${elioGroesse(d.size)}</small><button class="elio-keyb prim" data-elio="dopen" data-url="${url}">PDF öffnen</button></div>`; } } }
   function elioDateiVoll(i){ const d=ELIO.dateien[+i]; if(!d) return; const p=document.getElementById("elio-panel"); if(!p) return; elioDVollZu();
-    const t=elioDateiTyp(d.name), ext=(String(d.name).split(".").pop()||"").toLowerCase(); let body="", blob="";
-    if(d.text){ body=(ext==="csv"||ext==="tsv")?elioCsvHTML(d.text,ext):`<pre class="elio-dpre">${esc0(d.text)}</pre>`; }
-    else if(d.b64&&d.media==="application/pdf"){ blob=elioB64Url(d.b64,"application/pdf");
-      body=`<iframe class="elio-dframe" src="${blob}" title="${esc0(d.name)}"></iframe>`+
-        `<div class="elio-dpdf"><span class="fic" style="color:${t.farbe}">${t.svg}</span><b>${esc0(d.name)}</b><small>${elioGroesse(d.size)}</small><button class="elio-keyb prim" data-elio="dopen" data-url="${blob}">PDF öffnen</button></div>`; }
+    /* PDF: denselben Viewer wie die Prüfprotokolle nutzen (Zoom, Seiten, Drucken/Teilen) – im Popout wird pdfansicht.js mitgeladen */
+    if(d.b64&&d.media==="application/pdf"&&typeof pvOeffnenBlob==="function"){
+      try{ const bin=atob(d.b64),n=bin.length,a=new Uint8Array(n); for(let k=0;k<n;k++) a[k]=bin.charCodeAt(k);
+        const name=String(d.name||"Dokument").replace(/\.pdf$/i,"");
+        pvOeffnenBlob({titel:name,name,untertitel:elioGroesse(d.size)},new Blob([a],{type:"application/pdf"})); return;
+      }catch(e){}
+    }
+    const t=elioDateiTyp(d.name), ext=(String(d.name).split(".").pop()||"").toLowerCase(); let body="", pdf=false;
+    if(d.text){
+      if(ext==="csv"||ext==="tsv") body=elioCsvHTML(d.text,ext);
+      else if(ext==="html"||ext==="htm") body=`<iframe class="elio-dhtml" sandbox="allow-same-origin" srcdoc="${ELIO_ESCA(d.text)}" title="${esc0(d.name)}"></iframe>`;
+      else if(ext==="svg") body=`<div class="elio-dsvgwrap"><img src="data:image/svg+xml;utf8,${encodeURIComponent(d.text)}" alt=""></div>`;
+      else if(ext==="md"||ext==="markdown") body=`<div class="elio-dmd">${elioMd(d.text)}</div>`;
+      else if(ext==="json") body=`<pre class="elio-dpre">${esc0(elioJsonPretty(d.text))}</pre>`;
+      else body=`<pre class="elio-dpre">${esc0(d.text)}</pre>`;
+    } else if(d.b64&&d.media==="application/pdf"){ pdf=true; body=`<div class="elio-pdfwrap" id="elio-pdfwrap"><div class="elio-dleer2">PDF wird geladen …</div></div>`; }
     else { body=`<div class="elio-dleer2">Für dieses Format gibt es noch keine Vorschau.<br><small>${esc0(d.name)} · ${elioGroesse(d.size)}</small></div>`; }
-    const ov=document.createElement("div"); ov.className="elio-dvoll"; ov.id="elio-dvoll"; if(blob) ov.setAttribute("data-blob",blob);
+    const ov=document.createElement("div"); ov.className="elio-dvoll"; ov.id="elio-dvoll";
     ov.innerHTML=`<div class="elio-dvk"><button class="elio-kbtn" data-elio="dvollzu" aria-label="Zurück">${XICON}</button><span class="fic" style="color:${t.farbe}">${t.svg}</span><b>${esc0(d.name)}</b></div><div class="elio-dvb">${body}</div>`;
-    p.appendChild(ov); requestAnimationFrame(()=>ov.classList.add("auf")); }
+    p.appendChild(ov); requestAnimationFrame(()=>ov.classList.add("auf"));
+    if(pdf){ const wrap=document.getElementById("elio-pdfwrap"); if(wrap) elioPdfRender(d.b64,wrap,d); } }
   /* Chat-Verlauf speichern/öffnen (localStorage, appübergreifend) */
   function elioSichern(){ if(!ELIO.verlauf.length) return;
     const id=ELIO.chatId||("c"+Date.now()); ELIO.chatId=id;
