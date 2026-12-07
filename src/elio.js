@@ -902,9 +902,43 @@
     const fn=ELIO_CODES[ELIO.call.code]; if(typeof fn==="function"){ try{ fn(); }catch(e){} ELIO.call.code=""; elioKeyDisp(); } }
   function elioKeyBack(){ if(!ELIO.call) return; ELIO.call.code=(ELIO.call.code||"").slice(0,-1); elioKeyDisp(); }
   function elioDevUm(){ let on=false; try{ on=localStorage.getItem("elio_dev")!=="1"; localStorage.setItem("elio_dev",on?"1":"0"); }catch(e){} return on; }
-  /* ===== Entwickler-Codes: Ziffernfolge -> Aktion. Hier weitere eintragen (Beispiel: Entwicklermodus an/aus). ===== */
+  /* Sprachausgabe (Browser-TTS) – Test, ob Elio auf dem Gerät sprechen kann. Später ggf. über Nexilo-Stimme ersetzen. */
+  function elioSprich(text){
+    try{
+      if(!("speechSynthesis" in window)){ if(typeof toast==="function") toast("Sprachausgabe auf diesem Gerät nicht verfügbar"); return false; }
+      const sp=window.speechSynthesis; let spoke=false;
+      const go=()=>{ if(spoke) return; spoke=true; try{
+        const u=new SpeechSynthesisUtterance(text); u.lang="de-DE"; u.rate=1; u.pitch=1;
+        const vs=sp.getVoices()||[]; const de=vs.find(v=>/de([-_]|$)/i.test(v.lang||""));
+        if(de) u.voice=de;
+        sp.cancel(); sp.speak(u);
+      }catch(e){ if(typeof toast==="function") toast("Sprachausgabe-Fehler"); } };
+      if((sp.getVoices()||[]).length===0){ try{ sp.onvoiceschanged=()=>{ sp.onvoiceschanged=null; go(); }; }catch(e){} setTimeout(go,350); }
+      else go();
+      return true;
+    }catch(e){ return false; }
+  }
+  function elioAppName(){ try{ const p=location.pathname||"";
+    if(/\/evse(\/|$)/.test(p)) return "EVSE";
+    if(/\/baustelle(\/|$)/.test(p)) return "Baustelle";
+    if(/\/echeck(\/|$)/.test(p)) return "Gebäudetechnik";
+    return "Übersicht"; }catch(e){ return "App"; } }
+  function elioDiagnose(){
+    const ver=(typeof APP_VERSION!=="undefined")?APP_VERSION:"?";
+    const on=navigator.onLine?"online":"offline";
+    let tts="nein"; try{ if("speechSynthesis" in window){ const n=(window.speechSynthesis.getVoices()||[]).length; tts=n?(n+" Stimmen"):"ja"; } }catch(e){}
+    let dev="aus"; try{ dev=localStorage.getItem("elio_dev")==="1"?"an":"aus"; }catch(e){}
+    const s=elioAppName()+" · v"+ver+" · "+on+" · TTS: "+tts+" · Dev: "+dev;
+    if(typeof toast==="function") toast(s);
+    return s;
+  }
+  /* ===== Entwickler-/Testcodes: Ziffernfolge im Tastenfeld -> Aktion. Hier weitere eintragen. ===== */
   const ELIO_CODES={
     "0000":()=>{ const on=elioDevUm(); if(typeof toast==="function") toast("Entwicklermodus "+(on?"an":"aus")); },
+    "1111":()=>{ if(typeof toast==="function") toast("Sprachausgabe-Test läuft …"); elioSprich("Hallo Max, hier spricht Elio. Wenn du mich hörst, funktioniert die Sprachausgabe."); },
+    "1212":()=>{ const d=new Date(); const z=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2); if(typeof toast==="function") toast("Uhrzeit: "+z); elioSprich("Es ist "+d.getHours()+" Uhr "+d.getMinutes()+"."); },
+    "1234":()=>{ elioDiagnose(); },
+    "4357":()=>{ if(typeof toast==="function") toast("Codes: 0000 Dev · 1111 Sprachtest · 1212 Uhrzeit · 1234 Diagnose · 4357 Hilfe"); },
   };
   function elioCallEnd(){ if(!ELIO.call) return;
     const secs=ELIO.call.secs||0, phase=ELIO.call.phase;
