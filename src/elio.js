@@ -383,7 +383,7 @@
       `Sobald die nexilo-KI verbunden ist, steht hier der echte Inhalt.`; }
   /* ---- Claude-Testmodus (eigener API-Key, nur im Browser, getrennt von ki.js) ---- */
   function elioClaudeKey(){ try{ return localStorage.getItem("elio_claude_key")||""; }catch(e){ return ""; } }
-  function elioClaudeModel(){ try{ return localStorage.getItem("elio_claude_model")||"claude-sonnet-4-5"; }catch(e){ return "claude-sonnet-4-5"; } }
+  function elioClaudeModel(){ try{ let m=localStorage.getItem("elio_claude_model"); if(!m||m==="claude-sonnet-4-5") m="claude-sonnet-5-5"; return m; }catch(e){ return "claude-sonnet-5-5"; } }
   async function elioClaudeAntwort(frage,bilder){ const key=elioClaudeKey(); if(!key) throw {message:"Kein Claude-Key hinterlegt."};
     const model=elioClaudeModel(), tr=elioSuche(frage), k=elioKontext();
     const kontext=tr.map(a=>`### ${a.titel}\n${String(a.inhalt||"").slice(0,1400)}`).join("\n\n");
@@ -408,11 +408,11 @@
     const ov=document.createElement("div"); ov.className="elio-keyov"; ov.id="elio-keyov";
     ov.innerHTML=`<div class="elio-keybox"><h3>Claude-Key (Test)</h3><p>Nur zum Ausprobieren. Der Key bleibt ausschließlich in diesem Browser und wird nirgends hochgeladen. Nicht auf geteilten Geräten nutzen.</p>`+
       `<label>API-Key</label><input type="password" id="elio-keyin" placeholder="sk-ant-…" autocomplete="off" spellcheck="false" value="${esc0(elioClaudeKey())}">`+
-      `<label>Modell</label><input type="text" id="elio-keymod" placeholder="claude-sonnet-4-5" autocomplete="off" spellcheck="false" value="${esc0(elioClaudeModel())}">`+
+      `<label>Modell</label><input type="text" id="elio-keymod" placeholder="claude-sonnet-5-5" autocomplete="off" spellcheck="false" value="${esc0(elioClaudeModel())}">`+
       `<div class="elio-keyrow"><button class="elio-keyb" data-elio="keyab">Abbrechen</button><button class="elio-keyb prim" data-elio="keyok">Speichern</button></div></div>`;
     p.appendChild(ov); setTimeout(()=>{ const i=document.getElementById("elio-keyin"); if(i) i.focus(); },30); }
   function elioKeySave(){ const i=document.getElementById("elio-keyin"), m=document.getElementById("elio-keymod");
-    try{ localStorage.setItem("elio_claude_key",((i&&i.value)||"").trim()); localStorage.setItem("elio_claude_model",(((m&&m.value)||"").trim())||"claude-sonnet-4-5"); }catch(e){}
+    try{ localStorage.setItem("elio_claude_key",((i&&i.value)||"").trim()); localStorage.setItem("elio_claude_model",(((m&&m.value)||"").trim())||"claude-sonnet-5-5"); }catch(e){}
     elioKeyWeg(); try{ if(typeof toast==="function") toast("Claude-Key gespeichert"); }catch(e){} }
   function elioFehler(e){ const m=(e&&e.message)||"Unbekannter Fehler";
     if(e&&e.zustimmung) return "Dafür brauche ich einmal deine Zustimmung fürs Firmenkonto.";
