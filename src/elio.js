@@ -31,6 +31,7 @@
   const XICON=typeof icon==="function"?icon("close"):'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   const XMINI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   const HAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg>';
+  const SIDE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.2"/><path d="M9 4v16"/></svg>';
   const DOTS='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>';
   const PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
   const SEARCH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.2-3.2"/></svg>';
@@ -223,6 +224,14 @@
     .elio-di svg{width:19px;height:19px;flex:0 0 auto;color:var(--on-sv,#6a6f78)}
     .elio-di.akt svg{color:var(--erot)}
     .elio-di .elio-dt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    /* Desktop: Kopf-Umschalter statt X; Seitenleiste angedockt und ein-/ausklappbar */
+    .elio-nurdesk{display:none!important}
+    .elio-popout .elio-nurdesk{display:flex!important}
+    .elio-popout .elio-nurmob{display:none!important}
+    .elio-popout .elio-drawback{display:none}
+    .elio-popout .elio-draw{width:272px;max-width:272px;box-shadow:none;border-right:1px solid var(--outline-variant,rgba(0,0,0,.08))}
+    .elio-popout .elio-panel{box-sizing:border-box;transition:padding-left .24s cubic-bezier(.2,.8,.2,1)}
+    .elio-popout .elio-panel.drawon{padding-left:272px}
     /* Popover-Menüs (Anhang / Modell / Plugins) */
     .elio-popback{position:absolute;inset:0;z-index:11;display:none}
     .elio-popback.auf{display:block}
@@ -422,16 +431,17 @@
   function elioChatOeffnen(id){ elioSichern(); const c=ELIO.chats.find(x=>String(x.id)===String(id)); if(!c) return;
     ELIO.verlauf=(c.verlauf||[]).map(m=>({von:m.von,text:m.text,quellen:m.quellen,bilder:m.bilder,dateien:m.dateien,fehler:m.fehler,zustimmung:m.zustimmung,vorschau:m.vorschau}));
     ELIO.chatId=c.id; ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
-    elioDraw(false); elioPop(null); elioBody(); elioRunter(); elioDrawFill(); }
+    if(!POP) elioDraw(false); elioPop(null); elioBody(); elioRunter(); elioDrawFill(); }
   function elioLeeren(){ ELIO.chats=[]; try{ localStorage.removeItem("elio_chats"); }catch(e){}
     ELIO.verlauf=[]; ELIO.chatId=null; ELIO.bilder=[]; ELIO.dateien=[]; ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
-    elioPop(null); elioDraw(false); elioThumbs(); elioFiles(); elioBody(); elioDrawFill(); }
+    elioPop(null); if(!POP) elioDraw(false); elioThumbs(); elioFiles(); elioBody(); elioDrawFill(); }
   function elioDrawFill(){ const el=document.getElementById("elio-dlist"); if(!el) return;
     if(!ELIO.chats.length){ el.innerHTML=`<p class="elio-dleer">Noch keine Gespräche.</p>`; return; }
     el.innerHTML=ELIO.chats.map(c=>`<button class="elio-di ${c.id===ELIO.chatId?"akt":""}" data-elio="chat" data-id="${esc0(c.id)}">${CHATI}<span class="elio-dt">${esc0(c.titel)}</span></button>`).join(""); }
   function elioDraw(open){ ELIO.draw=!!open; if(open){ elioPop(null); elioDrawFill(); }
-    const d=document.getElementById("elio-draw"),b=document.getElementById("elio-drawback");
-    if(d)d.classList.toggle("auf",!!open); if(b)b.classList.toggle("auf",!!open); }
+    const d=document.getElementById("elio-draw"),b=document.getElementById("elio-drawback"),p=document.getElementById("elio-panel");
+    if(d)d.classList.toggle("auf",!!open); if(b)b.classList.toggle("auf",!!open); if(p)p.classList.toggle("drawon",!!open);
+    if(POP){ try{ localStorage.setItem("elio_side",open?"1":"0"); }catch(e){} } }
   function elioPop(which){ ELIO.menu=which||null;
     const pb=document.getElementById("elio-popback");
     ["plus","mod","plug"].forEach(k=>{ const el=document.getElementById("elio-"+k); if(el) el.classList.toggle("auf",which===k); });
@@ -635,7 +645,8 @@
     <section class="elio-panel" id="elio-panel" role="dialog" aria-label="${NAME}">
       <div class="elio-drop" id="elio-drop" aria-hidden="true"><div class="elio-dropin">${FILE}<span>Dateien hier ablegen</span></div></div>
       <div class="elio-kopf">
-        <button class="elio-kbtn" data-elio="zu" aria-label="Elio schließen" title="Schließen">${XICON}</button>
+        <button class="elio-kbtn elio-nurdesk" data-elio="sidebar" aria-label="Seitenleiste ein-/ausklappen" title="Seitenleiste">${SIDE}</button>
+        <button class="elio-kbtn elio-nurmob" data-elio="zu" aria-label="Elio schließen" title="Schließen">${XICON}</button>
         <span class="elio-neo-wrap neokopf" data-elio="neogross" role="button" title="Elio vergrößern"><img class="elio-ph" src="/bilder/elio/helm-neo-icon.png" alt="" draggable="false"><helm-neo id="elio-neo-kopf" class="elio-neo-kopf" style="--helm-neo-width:50px" aria-hidden="true"></helm-neo></span>
         <button class="elio-kbtn" id="elio-kruf" data-elio="call" aria-label="${NAME} anrufen" title="Anrufen">${PHONE}</button>
       </div>
@@ -695,6 +706,7 @@
     }
     if(ELIO.offen && window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").matches) elioBlickAn(); else elioBlickAus();
     if(ELIO.offen) elioDnD();
+    if(ELIO.offen && POP && !ELIO._sideInit){ ELIO._sideInit=1; let s=true; try{ s=localStorage.getItem("elio_side")!=="0"; }catch(e){} if(s) elioDraw(true); }
   }
   /* Desktop: Elios Blick folgt dem Mauszeiger (nutzt look() des Maskottchens am Chatkopf) */
   let _blickRAF=0,_blickEv=null,_blickOn=false,_blickAktiv=false;
@@ -714,7 +726,7 @@
     /* Ist das Pop-out schon offen: nur nach vorn holen, NICHT neu laden (Chat bliebe sonst weg) */
     if(_elioWin && !_elioWin.closed){ try{ _elioWin.focus(); }catch(e){} return _elioWin; }
     const url=new URL("elio-fenster.html",document.baseURI).href;
-    const w=Math.min((window.screen&&screen.availWidth)||1200,480), h=Math.min((window.screen&&screen.availHeight)||900,820);
+    const w=Math.min((window.screen&&screen.availWidth)||1200,940), h=Math.min((window.screen&&screen.availHeight)||900,860);
     _elioWin=window.open(url,"elio-fenster","popup=yes,width="+w+",height="+h);
     if(_elioWin){ try{ _elioWin.focus(); }catch(e){} } return _elioWin; }catch(e){ return null; } }
   function elioZu(){ if(POP){ try{ window.close(); }catch(e){} return; } if(!ELIO.offen) return; elioSichern(); const b=document.getElementById("elio-back"),p=document.getElementById("elio-panel");
@@ -722,7 +734,7 @@
     ELIO._listening=false; if(ELIO._rec){ try{ELIO._rec.stop();}catch(e){} } elioBandStop(); ELIO.leser=null; ELIO.draw=false; ELIO.menu=null;
     if(p)p.classList.remove("auf"); if(b)b.classList.remove("auf"); ELIO.offen=false; setTimeout(elioMount,230); }
   function elioNeu(){ elioSichern(); ELIO.verlauf=[]; ELIO.chatId=null; ELIO.bilder=[]; ELIO.dateien=[]; ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
-    elioDraw(false); elioPop(null); elioThumbs(); elioFiles();
+    if(!POP) elioDraw(false); elioPop(null); elioThumbs(); elioFiles();
     const ein=document.getElementById("elio-ein"); if(ein){ ein.value=""; ein.style.height="auto"; }
     const pill=document.getElementById("elio-pill"); if(pill)pill.classList.toggle("hat",!SR);
     elioBody(); if(ein)ein.focus(); }
@@ -734,6 +746,7 @@
     if(a==="neogross"){ const w=t.closest(".elio-neo-wrap"); if(w){ const gr=w.classList.toggle("gross"); elioNeoDo("elio-neo-kopf",n=>{ try{ n.play(gr?"waving":"idle"); }catch(e){} }); } return; }
     if(a==="neu"){ elioNeu(); return; }
     if(a==="draw"){ elioDraw(true); return; }
+    if(a==="sidebar"){ elioDraw(!ELIO.draw); return; }
     if(a==="drawzu"){ elioDraw(false); return; }
     if(a==="plus"){ elioPop(ELIO.menu==="plus"?null:"plus"); return; }
     if(a==="modsel"){ elioPop(ELIO.menu==="mod"?null:"mod"); return; }
