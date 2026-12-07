@@ -76,8 +76,11 @@
     .elio-panel.auf{transform:translateY(0)}
     @media (min-width:1024px){ .elio-panel{left:auto;right:18px;bottom:18px;top:18px;width:440px;height:auto;border-radius:20px;transform:translateX(130%);overflow:hidden} .elio-panel.auf{transform:translateX(0)} }
     /* Kopf – schlicht: Menü links, Anrufen + Schließen rechts */
-    .elio-kopf{position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 8px}
-    .elio-kright{display:flex;align-items:center;gap:2px}
+    /* 3-Spalten-Grid: gleich breite Seiten, Maskottchen exakt mittig */
+    .elio-kopf{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 8px}
+    .elio-kleft{display:flex;align-items:center;gap:2px;justify-self:start}
+    .elio-kright{display:flex;align-items:center;gap:2px;justify-self:end}
+    .elio-kopf>.neokopf{justify-self:center}
     .elio-kbtn{width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--on-surface,#1b1e24);cursor:pointer;display:flex;align-items:center;justify-content:center}
     .elio-kbtn:active{background:rgba(128,128,128,.14)}
     .elio-kbtn svg{width:23px;height:23px}
@@ -247,7 +250,8 @@
     .elio-bbild{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin:12px 0 2px;align-self:flex-end;max-width:84%}
     .elio-bbild img{width:128px;max-width:46vw;border-radius:16px;display:block}
     .elio-bfiles{align-self:flex-end;max-width:84%;display:flex;flex-direction:column;gap:6px;margin:10px 0 2px}
-    .elio-bfile{display:flex;align-items:center;gap:10px;background:var(--sc,#EFF0F3);border-radius:14px;padding:9px 11px}
+    .elio-bfile{display:flex;align-items:center;gap:10px;background:var(--sc,#EFF0F3);border:0;border-radius:14px;padding:9px 11px;width:100%;box-sizing:border-box;text-align:left;cursor:pointer;color:inherit;font-family:var(--font);-webkit-tap-highlight-color:transparent;transition:background .12s}
+    .elio-bfile:active{background:var(--sc-high,#e2e4e8)}
     /* Betriebshandbuch-Leser (Vollbild in Elio) */
     .elio-leser{position:absolute;inset:0;z-index:5;background:var(--surface,#fff);display:flex;flex-direction:column}
     .elio-lkopf{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 10px}
@@ -622,7 +626,9 @@
   }catch(e){ if(document.body.contains(wrap)){ const t=elioDateiTyp(d.name), url=elioB64Url(b64,"application/pdf"), ov=document.getElementById("elio-dvoll"); if(ov) ov.setAttribute("data-blob",url);
     wrap.innerHTML=`<div class="elio-dpdf"><span class="fic" style="color:${t.farbe}">${t.svg}</span><b>${esc0(d.name)}</b><small>${elioGroesse(d.size)}</small><button class="elio-keyb prim" data-elio="dopen" data-url="${url}">PDF öffnen</button></div>`; } } }
   /* Datei-Vorschau: ein Rahmen für alles – PDF über den Prüfprotokoll-Viewer, alle anderen Formate über denselben Rahmen (gleicher Kopf). */
-  function elioDateiVoll(i){ const d=ELIO.dateien[+i]; if(!d) return;
+  function elioDateiVoll(i){ elioOeffneDatei(ELIO.dateien[+i]); }
+  function elioMsgDatei(mi,fi){ const m=ELIO.verlauf[+mi]; if(!m||!m.dateien) return; elioOeffneDatei(m.dateien[+fi]); }
+  function elioOeffneDatei(d){ if(!d) return;
     if(typeof pvOeffnenBlob!=="function"&&typeof pvOeffnenInhalt!=="function") return;
     elioDVollZu();
     const ext=(String(d.name).split(".").pop()||"").toLowerCase();
@@ -843,10 +849,10 @@
       last=re.lastIndex; }
     out+=txt(src.slice(last));
     return out||`<div class="elio-txt">${elioFett(src)}</div>`; }
-  function elioBlase(m){
+  function elioBlase(m,mi){
     if(m.von==="sys"){ return `<div class="elio-sys${m.lade?" lade":""}">${m.lade?`<span class="elio-sp3"><i></i><i></i><i></i></span>`:""}${esc0(m.text)}</div>`; }
     if(m.von==="ich"){ const bi=(m.bilder&&m.bilder.length)?`<div class="elio-bbild">${m.bilder.map(u=>`<img src="${esc0(u)}" alt="">`).join("")}</div>`:"";
-      const df=(m.dateien&&m.dateien.length)?`<div class="elio-bfiles">${m.dateien.map(d=>{const t=elioDateiTyp(d.name);return `<div class="elio-bfile"><span class="fic" style="color:${t.farbe}">${t.svg}</span><span class="fmeta"><b>${esc0(d.name)}</b><small>${elioGroesse(d.size)}</small></span></div>`;}).join("")}</div>`:"";
+      const df=(m.dateien&&m.dateien.length)?`<div class="elio-bfiles">${m.dateien.map((d,fi)=>{const t=elioDateiTyp(d.name);return `<button class="elio-bfile" data-elio="msgdatei" data-mi="${mi}" data-fi="${fi}"><span class="fic" style="color:${t.farbe}">${t.svg}</span><span class="fmeta"><b>${esc0(d.name)}</b><small>${elioGroesse(d.size)}</small></span></button>`;}).join("")}</div>`:"";
       const t=esc0(m.text);
       return bi+df+(t?`<div class="elio-b ich">${t}</div>`:""); }
     if(m.streaming) return `<div class="elio-b elio" id="elio-stream">${elioFett(m.text)}<span class="elio-caret"></span></div>`;
@@ -876,8 +882,10 @@
     <section class="elio-panel" id="elio-panel" role="dialog" aria-label="${NAME}">
       <div class="elio-drop" id="elio-drop" aria-hidden="true"><div class="elio-dropin">${FILE}<span>Dateien hier ablegen</span></div></div>
       <div class="elio-kopf">
-        <button class="elio-kbtn elio-nurdesk" data-elio="sidebar" aria-label="Seitenleiste ein-/ausklappen" title="Seitenleiste">${SIDE}</button>
-        <button class="elio-kbtn elio-nurmob" data-elio="sidebar" aria-label="Verlauf" title="Verlauf">${SIDE}</button>
+        <div class="elio-kleft">
+          <button class="elio-kbtn elio-nurdesk" data-elio="sidebar" aria-label="Seitenleiste ein-/ausklappen" title="Seitenleiste">${SIDE}</button>
+          <button class="elio-kbtn elio-nurmob" data-elio="sidebar" aria-label="Verlauf" title="Verlauf">${SIDE}</button>
+        </div>
         <span class="elio-neo-wrap neokopf" data-elio="neogross" role="button" title="Elio vergrößern"><img class="elio-ph" src="/bilder/elio/helm-neo-icon.png" alt="" draggable="false"><helm-neo id="elio-neo-kopf" class="elio-neo-kopf" style="--helm-neo-width:50px" aria-hidden="true"></helm-neo></span>
         <div class="elio-kright">
           <button class="elio-kbtn" id="elio-kruf" data-elio="call" aria-label="${NAME} anrufen" title="Anrufen">${PHONE}</button>
@@ -1003,6 +1011,7 @@
     if(a==="datei"){ elioDatei(); return; }
     if(a==="bildvoll"){ elioBildVoll(t.dataset.i); return; }
     if(a==="dateivoll"){ elioDateiVoll(t.dataset.i); return; }
+    if(a==="msgdatei"){ elioMsgDatei(t.dataset.mi,t.dataset.fi); return; }
     if(a==="dvollzu"){ elioDVollZu(); return; }
     if(a==="dopen"){ try{ window.open(t.dataset.url,"_blank","noopener"); }catch(e){} return; }
     if(a==="thumbweg"){ const i=+t.dataset.i; if(i>=0){ ELIO.bilder.splice(i,1); elioThumbs(); } return; }
