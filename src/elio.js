@@ -64,10 +64,13 @@
     #elio-root{position:fixed;z-index:9998;font-family:var(--font,inherit);--erot:var(--fab,#E11D2F);--efl:var(--pc,#FFDAD8)}
     .elio-popout .elio-fab,.elio-popout .elio-back{display:none!important}
     .elio-popout .elio-panel{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;border-radius:0!important;transform:none!important;box-shadow:none!important}
-    .elio-fab{position:fixed;right:calc(10% - 28px);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:9998;width:56px;height:56px;border:0;border-radius:16px;background:var(--fab,#E11D2F);color:var(--on-fab,#fff);box-shadow:var(--e3,0 6px 18px rgba(0,0,0,.28));cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .16s ease,box-shadow .16s ease}
+    /* Elio als System-FAB: bündig rechts wie das „+" (nicht in Prozent), über dem Dock; einheitlich rot/weiß auf allen Geräten */
+    .elio-fab{position:fixed;right:max(16px,calc(env(safe-area-inset-right,0px) + 16px));bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:9998;width:56px;height:56px;border:0;border-radius:18px;background:var(--fab,#E11D2F);color:var(--on-fab,#fff);box-shadow:var(--e3,0 6px 18px rgba(0,0,0,.28));cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .16s ease,box-shadow .16s ease,bottom .38s cubic-bezier(.32,.72,0,1)}
     .elio-fab svg{width:26px;height:26px}
     .elio-fab:active{transform:scale(.95)}
     @media (hover:hover) and (pointer:fine){.elio-fab:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,0,0,.3)}}
+    /* iPad/PC ohne Dock: gleicher Platz wie der System-FAB (rechts/unten 24) */
+    @media (min-width:744px){ .elio-fab{right:24px;bottom:24px} }
     @media (min-width:1024px){ .elio-fab{right:24px;bottom:24px;width:auto;height:48px;border-radius:24px;padding:0 18px 0 14px;gap:8px;font:700 14.5px var(--font)} .elio-fab .elio-fabt{display:inline} }
     .elio-fabt{display:none}
     .elio-back{position:fixed;inset:0;z-index:9999;background:rgba(10,12,16,.38);opacity:0;transition:opacity .2s}
