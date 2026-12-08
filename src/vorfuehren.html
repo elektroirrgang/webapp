@@ -346,7 +346,7 @@ body.fern .ext-f{display:none}
   /* Stand an die Fernbedienung: Schritt, Kapitel, Ansicht, Größe, Geräte */
   function fernStand(sofort){ if(!FERN.weg) return; clearTimeout(FERN.zT); FERN.zT=setTimeout(function(){ var m=LETZT, laeuft=false; try{ laeuft=!!(TOURW&&TOURW.VF&&TOURW.VF.laeuft()); }catch(e){}
     var z={at:Date.now(),laeuft:laeuft&&!!m,kap:m&&m.kap||AKT,kapNr:m&&m.kapNr,pause:!!(m&&m.pause),schritt:m?{t:m.t,x:m.x,d:m.d,j:m.j,n:m.n,kapT:m.kapT,rolle:m.rolle}:null,kapitel:KAP.map(function(x){ return {k:x.k,t:x.t,geraet:x.geraet||""}; }),ans:ANS,verh:VERH,appz:APPZ,sperre:SPERRE,
-      geraete:{handy:{app:GER.handy.app,mit:GER.handy.mit,typ:GER.handy.typ},ipad:{app:GER.ipad.app,mit:GER.ipad.mit,quer:!!GER.ipad.quer}}};
+      geraete:{pc:{app:GER.pc.app},handy:{app:GER.handy.app,mit:GER.handy.mit,typ:GER.handy.typ},ipad:{app:GER.ipad.app,mit:GER.ipad.mit,quer:!!GER.ipad.quer}}};
     if(FERN.weg==="direkt"&&FERN.dc&&FERN.dc.readyState==="open"){ try{ FERN.dc.send(JSON.stringify(z)); }catch(e){} }
     else if(FERN.weg==="datei"){ var D=datei(); if(D) D.schreiben("vf-"+FERN.code+"-z.json",z).catch(function(){}); } },sofort?0:FERN.weg==="datei"?700:120); }
   /* Lebenszeichen: direkt kommt alle 3 s ein „ping“ – 10 s Stille ⇒ getrennt, Knöpfe wieder da */
