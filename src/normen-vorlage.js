@@ -254,9 +254,10 @@ Elektronik, Relais, Drehzahlregelung, Unterspannungsauslöser: Isolationsmessung
 - **Ersatz-Ableitstromverfahren** – misst mit kleiner Prüfspannung statt Netzspannung; schonend für empfindliche Geräte.
 
 ## Begriffe
+- **Ableitstrom** – Strom, der im Normalbetrieb ungewollt über die Isolation oder den Schutzleiter gegen Erde abfließt. Ein zu hoher Ableitstrom deutet auf ein Isolationsproblem hin. Schutzleiterstrom und Berührungsstrom sind Formen des Ableitstroms.
 - **Schutzleiterwiderstand** – Widerstand der PE-Verbindung vom Stecker bis zu den berührbaren Metallteilen. Je kleiner, desto besser.
-- **Schutzleiterstrom** – Strom, der im Normalbetrieb über den Schutzleiter abfließt.
-- **Berührungsstrom** – Strom, der bei Berührung über den Körper fließen würde.
+- **Schutzleiterstrom** – der Teil des Ableitstroms, der im Normalbetrieb über den Schutzleiter abfließt.
+- **Berührungsstrom** – der Teil des Ableitstroms, der bei Berührung über den Körper fließen würde.
 - **Isolationswiderstand** – Widerstand der Isolation; je höher, desto besser.
 - **Schutzkleinspannung (SELV/PELV)** – ≤ 50 V AC bzw. 120 V DC, galvanisch getrennt (Schutzklasse III).
 
