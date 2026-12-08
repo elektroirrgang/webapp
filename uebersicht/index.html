@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Übersicht">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.146">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.147">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -4307,7 +4307,7 @@ body.vff-an{overflow:hidden}
 .nrg .nrg-a{stroke:var(--g-a);stroke-width:2.4;fill:none}
 .nrg .nrg-a-w{stroke:var(--g-a);stroke-width:1.8;fill:none}
 .nrg .nrg-a-d{stroke:var(--g-a);stroke-width:1.2}
-.nrg .nrg-geh{fill:none;stroke:var(--g-pe);stroke-width:2;opacity:.6}
+.nrg .nrg-gr{stroke:var(--outline-v);stroke-width:1}.nrg .nrg-geh{fill:none;stroke:var(--g-pe);stroke-width:2;opacity:.6}
 .nrg .nrg-bl{fill:var(--sc-high);stroke:var(--outline-v);stroke-width:1.2}
 .nrg .nrg-dash{stroke-dasharray:5 4;stroke:var(--g-a)}
 .nrg .nrg-c-r{fill:var(--surface);stroke:var(--outline);stroke-width:1.2}
@@ -4325,8 +4325,11 @@ body.vff-an{overflow:hidden}
 .nrg .nrg-mg rect{fill:var(--surface);stroke:var(--on-surface);stroke-width:1.6}
 .nrg .nrg-mg-t{font:800 12.5px var(--font);fill:var(--on-surface);text-anchor:middle}
 .nrg .nrg-mg-k{font:600 10px var(--font);fill:var(--on-sv);text-anchor:middle}
-.nrg figcaption{margin-top:12px;font-size:14px;line-height:1.5;color:var(--on-sv)}
-.nrg figcaption b{display:block;color:var(--on-surface);font-size:15px;margin-bottom:3px}
+.nrg figcaption{margin-top:10px;font-size:13.5px;line-height:1.45;color:var(--on-sv);text-align:center}
+.nrg .nrg-gr-f{fill:var(--outline)}.nrg .nrg-nr{fill:#fff;font-size:11px;font-weight:800}.nrg .nrg-b2{font-size:13px;font-weight:800}
+.nrg .nrg-strich{stroke-dasharray:5 4}.nrg .nrg-ok{stroke:var(--g-pe);stroke-width:2.6;fill:none}.nrg .nrg-dick{stroke-width:3.2}
+.nrg .nrg-pe-dick{stroke-width:6}.nrg .nrg-warn{fill:#F5B400;stroke:#7A5600;stroke-width:1}.nrg .nrg-ws{fill:#1F1F22;font-size:11px;font-weight:900}
+.nrg .nrg-zaun line{stroke:var(--on-sv);stroke-width:2.2}.nrg .nrg-rohr{stroke:var(--outline);stroke-width:7;fill:none}
 /* Im Normenbuch nachlesen */
 .nr-stellen{margin:18px 0 4px;padding:14px 16px;border-radius:20px;background:var(--sc-low)}
 .nr-stellen h3{margin:0 0 8px;font-size:15px}
@@ -11579,280 +11582,322 @@ Nach bestandener Prüfung: **E-CHECK-Plakette** mit nächstem Termin.
 /* ===== Ausbau 08.12.2026 aus dem Lehrgangsmaterial (eigene Texte, Werte gegengeprüft) ===== */
 
 /* ---------- Kapitel Maschinen ---------- */
-{id:"nr-m-ueberblick",kapitel:"maschinen",titel:"Maschinen prüfen – was gilt?",norm:"DIN EN 60204-1 (VDE 0113-1):2026-06",stellen:[["DIN EN 60204-1 (VDE 0113-1):2026-06","Abschnitt 18.1"],["BetrSichV","§ 3, § 14"],["DGUV Vorschrift 3","§ 5"],["DIN VDE 0105-100/A1","Abschnitt 5.3.3.101"]],inhalt:`Die DIN EN 60204-1 (VDE 0113-1) regelt die **elektrische Ausrüstung von Maschinen**. Sie ist eine **Herstellernorm**: Wer eine Maschine baut oder umbaut, prüft sie damit einmal vor der Auslieferung (Erstprüfung). Seit Juni 2026 gilt die neue Ausgabe.
+{id:"nr-m-ueberblick",kapitel:"maschinen",titel:"Maschinen prüfen – was gilt?",norm:"DIN EN 60204-1 (VDE 0113-1)",quellen:[{t:"DIN EN 60204-1 (VDE 0113-1)",art:"Norm",stand:"Juni 2026",ab:"Abschnitt 18.1"},{t:"Betriebssicherheitsverordnung (BetrSichV)",art:"Verordnung",stand:"3. Februar 2015, zuletzt geändert 27. Juli 2021",ab:"§ 3, § 14"},{t:"DIN VDE 0105-100/A1",art:"Norm",stand:"Juni 2017",ab:"Abschnitt 5.3.3.101"},{t:"Messtechnik und Schutzmaßnahmen nach DIN VDE 0113-1",art:"Lehrgangsunterlage",stand:"Dezember 2026"}],inhalt:`[[maschineablauf]]
+
+**Kurz gesagt:** Die VDE 0113-1 regelt, wie der **Hersteller** eine Maschine elektrisch prüft, bevor sie ausgeliefert wird. Für die **Wiederholungsprüfung** beim Kunden gilt sie nicht – da prüfen wir nach BetrSichV, DGUV Vorschrift 3 und VDE 0105-100.
+
+## Warum?
+Eine Maschine ist mehr als ein Gerät: viele Motoren, lange Leitungen, Steuerung, bewegte Teile. Wenn hier der Schutzleiter fehlt, steht im Fehlerfall ein ganzes Gestell unter Spannung, an dem Leute täglich arbeiten. Deshalb gibt es feste Prüfschritte, die bei jeder Maschine abgearbeitet werden.
 
 ## Was ist eine Maschine?
-Eine Maschine ist ein Verbraucher mit mindestens einem beweglichen Teil – zum Beispiel Werkzeugmaschinen, Pumpen, Kompressoren, Fördertechnik, Hebezeuge, Lüftungs- und Kälteanlagen, Verpackungs- und Lebensmittelmaschinen. Eine scharfe Grenze zwischen Gerät, Maschine und Anlage gibt es nicht. Entscheidend ist, **welche Schutzmaßnahmen** verbaut sind – danach richtet sich der Prüfablauf.
+Ein Verbraucher mit mindestens einem beweglichen Teil – Werkzeugmaschinen, Pumpen, Kompressoren, Förderbänder, Hebezeuge, Lüftungs- und Kälteanlagen. Eine scharfe Grenze zu „Gerät“ oder „Anlage“ gibt es nicht. Maßgeblich ist, welche Schutzmaßnahmen verbaut sind.
 
-## Erstprüfung (Hersteller)
-Abschnitt 18 der Norm listet die Prüfschritte. Gibt es für die Maschine keine eigene Produktnorm, sind diese Punkte **immer** dran:
-1. Elektrische Ausrüstung stimmt mit der technischen Dokumentation überein (Schaltplan, Beschriftung, Warnschilder)
-2. **Prüfung 1:** Schutzleitersystem durchgängig
-3. **Prüfung 2:** Bedingungen für die automatische Abschaltung erfüllt
-4. Funktionsprüfung
+## So gehst du vor
+1. Klären: **Erstprüfung** (neu gebaut oder wesentlich umgebaut) oder **Wiederholungsprüfung** (läuft schon beim Kunden)?
+2. Unterlagen besorgen: Schaltplan, letztes Protokoll, Herstellerangaben.
+3. Prüfschritte in der Reihenfolge aus dem Bild abarbeiten.
+4. Was nicht geprüft werden konnte, ausdrücklich ins Protokoll schreiben.
 
-Je nach Maschine kommen dazu: Isolationswiderstand, Spannungsprüfung, Schutz gegen Restspannung und die Anforderungen bei Ableitströmen über 10 mA.
-
-## Wiederholungsprüfung (Betreiber)
-Zur Wiederholungsprüfung sagt die VDE 0113-1 **nichts**. Die Pflicht kommt aus der **Betriebssicherheitsverordnung** und der **DGUV Vorschrift 3**. Technisch prüft man ortsfest angeschlossene Maschinen nach **DIN VDE 0105-100/A1**, steckerfertige nach **DIN EN 50699**. Welche Prüfschritte sinnvoll sind, legt der Prüfer fest.
-
-> Eine Wiederholungsprüfung ist **keine Wiederholung der Erstprüfung**. Die Erstprüfung sucht Fehler aus Planung und Bau, die Wiederholungsprüfung sucht Schäden aus Betrieb, Verschleiß und Umbauten.
-
-> ! Wer eine Maschine wesentlich verändert (zum Beispiel Steuerung tauschen, Leistung erhöhen, Schutzeinrichtungen ändern), kann rechtlich zum Hersteller werden. Dann gilt wieder die volle Erstprüfung – im Zweifel vorher mit dem Meister klären.`},
-
-{id:"nr-m-pe",kapitel:"maschinen",titel:"Prüfung 1: Schutzleiter durchgängig",norm:"DIN EN 60204-1 (VDE 0113-1):2026-06",stellen:[["DIN EN 60204-1 (VDE 0113-1):2026-06","Abschnitt 18.2.2"],["DIN VDE 0100-600","Tabelle NA.4 (Leiterwiderstände)"]],inhalt:`Prüfung 1 zeigt, dass jeder relevante Körper der Maschine **sicher mit dem Schutzleiter verbunden** ist. Sie kommt immer zuerst – erst danach darf unter Spannung gemessen werden.
-
-[[maschinepe]]
-
-## So wird gemessen
-- Maschine **ausgeschaltet** und freigeschaltet
-- Messstrom mindestens **0,2 A bis etwa 10 A**, aus einer Quelle mit 24 V (SELV)
-- von der **PE-Klemme der Einspeisung** zu jedem relevanten Punkt: Motorgehäuse, Gestell, Schaltschranktür, Montageplatte, Bedienpult
-- Kontaktstellen sauber machen – Farbe und Rost verfälschen den Wert
-- Größerer Messstrom gibt genauere Werte
-
-## Welcher Wert ist in Ordnung?
-Die Norm gibt **keinen festen Grenzwert** vor. Der gemessene Wert muss zum erwarteten Wert passen – also vorher ausrechnen:
-
-R = Länge × Widerstandsbelag
-
-Beispiel: 20 m Schutzleiter mit 4 mm² → 20 m × 4,74 mΩ/m = 94,8 mΩ, also rund **0,09 Ω** plus Übergangswiderstände. Werte für andere Querschnitte stehen unter „Kupfer: Leiterwiderstand je Meter“.
+## Werte
+Die Grenz- und Richtwerte stehen in den einzelnen Artikeln und gesammelt unter „Maschinen: Grenz- und Richtwerte“.
 
 ## Typische Fehler
-- **Parallelwege**: Das Maschinenbett, Kabelwannen oder Rohre leiten mit. Der Messwert sieht gut aus, obwohl der eigentliche Schutzleiter unterbrochen sein kann. Das Maschinenbett zählt **nicht** als Schutzleiter.
-- **Temperatur**: Warme Leitungen haben mehr Widerstand – etwa 0,4 % je Grad. Eine im Winter bei 0 °C abgenommene Maschine zeigt im Sommer bei 50 bis 70 °C Leitertemperatur 20 bis 28 % höhere Werte.
-- PE-Kabelschuh auf lackierte Fläche geschraubt, lockere Schraube, fehlende Kennzeichnung – das findet oft schon die Besichtigung.
+- Wiederholungsprüfung wie eine Erstprüfung behandeln – mit Spannungsprüfung und allem. Das ist unnötig und kann Bauteile beschädigen.
+- Umbau ohne Prüfung: Wer die Steuerung tauscht oder Leistung erhöht, kann rechtlich zum Hersteller werden. Dann gilt wieder die volle Erstprüfung – vorher mit dem Meister klären.
+- Keine Unterlagen und trotzdem drauflos messen: Ohne Schaltplan weiß man nicht, welcher Wert zu erwarten ist.`},
 
-> Tipp: Messpunkte an der Maschine dauerhaft markieren (E1, E2, E3 …) und die Werte der Erstprüfung im Protokoll mitführen. Dann sieht man bei jeder Wiederholungsprüfung sofort, ob sich etwas verändert hat.`},
+{id:"nr-m-pe",kapitel:"maschinen",titel:"Prüfung 1: Schutzleiter durchgängig",norm:"DIN EN 60204-1 (VDE 0113-1)",quellen:[{t:"DIN EN 60204-1 (VDE 0113-1)",art:"Norm",stand:"Juni 2026",ab:"Abschnitt 18.2.2"},{t:"DIN VDE 0100-600",art:"Norm",stand:"Juni 2017",ab:"Tabelle NA.4"},{t:"Elektrische Erstprüfung von Maschinen (T. Buchner)",art:"Fachartikel, Elektropraktiker",stand:"Mai 2022"}],inhalt:`[[maschinepe]]
 
-{id:"nr-m-schleife",kapitel:"maschinen",titel:"Prüfung 2: Fehlerschleife & Abschaltzeit",norm:"DIN EN 60204-1 (VDE 0113-1):2026-06",stellen:[["DIN EN 60204-1 (VDE 0113-1):2026-06","Abschnitt 18.2.3, Anhang A (Tabelle A.1)"],["DIN VDE 0100-410","Abschaltzeiten"],["DIN EN 61557-3","Messgerät Schleifenimpedanz"]],inhalt:`Prüfung 2 zeigt, dass die vorgeschaltete Sicherung bei einem Körperschluss **schnell genug abschaltet**. Dafür muss der Fehlerstrom groß genug sein – und das hängt an der Schleifenimpedanz Z_s.
+**Kurz gesagt:** Bei ausgeschalteter Maschine von der PE-Klemme der Einspeisung zu jedem Körper messen. Der Wert muss zu Länge und Querschnitt des Schutzleiters passen.
 
-[[maschineschleife]]
+## Warum?
+Bekommt ein Motorgehäuse Kontakt zu einer Phase, muss der Fehlerstrom über den Schutzleiter zurück zur Sicherung fließen – nur dann löst sie aus. Ist der PE unterbrochen oder hochohmig, bleibt das Gehäuse unter Spannung und der nächste, der es anfasst, schließt den Stromkreis. Prüfung 1 kommt deshalb immer **zuerst**: Erst wenn der PE stimmt, darf unter Spannung gemessen werden.
 
-## Bedingung an Maschinen
-Z_s ≤ ⅔ × U_0 / I_a
+## So gehst du vor
+1. Maschine freischalten und gegen Wiedereinschalten sichern.
+2. Messgerät auf Niederohm (R_LO): Messstrom mindestens **0,2 A**, besser bis 10 A, Quelle 24 V.
+3. Erste Messspitze an die **PE-Klemme der Einspeisung**.
+4. Mit der zweiten jeden relevanten Körper anfahren: Motorgehäuse, Gestell, Schaltschranktür, Montageplatte, Bedienpult.
+5. Kontaktstellen vorher blank machen – Farbe und Rost verfälschen den Wert.
+6. Jeden Wert mit Messpunkt ins Protokoll.
 
-- **U_0** = Spannung gegen Erde (230 V)
-- **I_a** = Strom, bei dem die Schutzeinrichtung in der geforderten Zeit sicher auslöst
-- Der Faktor **⅔** ist ein Sicherheitszuschlag: Im Fehlerfall werden die Leiter warm und ihr Widerstand steigt.
+## Werte
+Die Norm gibt **keinen festen Grenzwert** vor. Rechne den erwarteten Wert aus:
 
-## Beispiel LS C20
+R = Länge × Widerstand je Meter
+
+Beispiel: 20 m PE mit 4 mm² → 20 m × 4,74 mΩ/m = 94,8 mΩ, also rund **0,09 Ω** plus Übergangswiderstände. Die Werte je Querschnitt stehen unter „Kupfer: Leiterwiderstand je Meter“.
+
+## Typische Fehler
+- **Parallelwege**: Maschinenbett, Kabelwannen oder Rohre leiten mit. Der Wert sieht gut aus, obwohl der eigentliche PE ab ist. Das Maschinenbett zählt **nicht** als Schutzleiter.
+- **Temperatur vergessen**: Kupfer wird je Grad etwa 0,4 % hochohmiger. Im Winter bei 0 °C abgenommen, im Sommer bei 50 bis 70 °C Leitertemperatur gemessen: 20 bis 28 % mehr.
+- **PE auf Lack geschraubt**, lockere Klemme, fehlende Kennzeichnung – oft schon beim Hinsehen zu finden.
+
+> Tipp: Messpunkte dauerhaft markieren (E1, E2, E3 …) und die Werte der Erstprüfung mitführen. Dann sieht man bei jeder Prüfung sofort, ob sich etwas verändert hat.`},
+
+{id:"nr-m-schleife",kapitel:"maschinen",titel:"Prüfung 2: Fehlerschleife & Abschaltzeit",norm:"DIN EN 60204-1 (VDE 0113-1)",quellen:[{t:"DIN EN 60204-1 (VDE 0113-1)",art:"Norm",stand:"Juni 2026",ab:"Abschnitt 18.2.3, Anhang A (Tabelle A.1)"},{t:"DIN VDE 0100-410",art:"Norm",stand:"Oktober 2018",ab:"Abschaltzeiten"},{t:"Anforderungen an die Prüfung von Maschinen (H. Abbas)",art:"Fachartikel, de",stand:"Heft 5/2024"}],inhalt:`[[maschineschleife]]
+
+**Kurz gesagt:** Unter Spannung zwischen L und PE die Schleifenimpedanz Z_s messen. An Maschinen gilt: Z_s ≤ ⅔ × U_0 / I_a.
+
+## Warum?
+Bei einem Körperschluss fließen schnell ein paar hundert Ampere. Die Leitung heizt sich auf, ihr Widerstand steigt, der Strom sinkt. Reicht er dann nicht mehr für die magnetische Schnellauslösung, schaltet der Automat erst nach Sekunden thermisch ab – so lange steht das Maschinengehäuse unter Spannung. Der Faktor **⅔** sorgt dafür, dass es auch mit warmer Leitung noch reicht.
+
+## So gehst du vor
+1. **Prüfung 1 muss bestanden sein.**
+2. Messgerät für Schleifenimpedanz (nach DIN EN 61557-3) zwischen **L und PE**.
+3. Je Schutzeinrichtung an der **ungünstigsten Stelle** messen – meist am weitesten entfernt.
+4. Gemessenes Z_s mit dem zulässigen Wert vergleichen.
+5. Hat der Stromkreis eine **RCD**, ist die RCD-Prüfung maßgebend.
+
+## Werte
+**Beispiel LS C20:**
 I_a = 10 × 20 A = 200 A
 U_0 / I_a = 230 V / 200 A = 1,15 Ω
-⅔ × 1,15 Ω = 0,7667 Ω → Z_s darf höchstens **0,77 Ω** sein.
+⅔ × 1,15 Ω = 0,7667 Ω → Z_s höchstens **0,77 Ω**
 
-Mit B16 an einer Service-Steckdose: I_a = 5 × 16 A = 80 A → 230 V / 80 A = 2,875 Ω → ⅔ × 2,875 Ω = 1,9167 Ω → höchstens **1,92 Ω**.
-
-> ! Viele Messgeräte rechnen den zulässigen Wert ohne den Faktor ⅔ (so wie bei Hausinstallationen nach VDE 0100-600). Bei Maschinen den Faktor selbst berücksichtigen.
-
-## Abschaltzeiten (TN-System)
 | Was wird versorgt | max. Abschaltzeit |
 | --- | --- |
-| Fest angeschlossene Maschinenteile, weder bewegt noch in der Hand gehalten | 5 s |
-| Steckdosen, Handgeräte, tragbare Ausrüstung bei U_0 = 230 V | 0,4 s |
-| … bei U_0 = 400 V | 0,2 s |
-| … bei U_0 über 400 V | 0,1 s |
+| Fest angeschlossen, weder bewegt noch in der Hand gehalten | 5 s |
+| Steckdosen, Handgeräte, tragbar bei 230 V | 0,4 s |
+| … bei 400 V | 0,2 s |
+| … über 400 V | 0,1 s |
 
-## So wird gemessen
-- **Erst Prüfung 1** bestehen – sonst steht der Prüfer bei einem Schutzleiterfehler unter Spannung.
-- Messung unter Betriebsspannung zwischen **L und PE**, je Schutzeinrichtung an der **ungünstigsten Stelle** (meist am weitesten entfernt).
-- Hat der Stromkreis eine **RCD**, ist statt der Schleifenmessung die RCD-Prüfung maßgebend.
-- **Frequenzumrichter:** Hinter dem Umrichter lässt sich die Schleife nicht messen. Gemessen wird bis zum Umrichter-Eingang; die Abschaltung auf der Motorseite übernimmt der Umrichter. Dazu müssen die Herstellerangaben vorliegen – fehlen sie, ist das ein Mangel.
+Weitere Z_s-Werte stehen unter „Maschinen: Grenz- und Richtwerte“.
 
-> Lässt sich die Abschaltzeit nicht einhalten: schnellere Schutzeinrichtung wählen (zum Beispiel einstellbarer Leistungsschalter statt Sicherung) oder einen zusätzlichen örtlichen Schutzpotentialausgleich herstellen.`},
+## Typische Fehler
+- **Messgerät rechnet ohne ⅔.** Viele Geräte nehmen den Grenzwert für Hausinstallationen. Bei Maschinen den Faktor selbst berücksichtigen.
+- **Hinter dem Frequenzumrichter gemessen.** Dort geht die Schleifenmessung nicht. Bis zum Umrichter-Eingang messen; die Motorseite schützt der Umrichter – dazu müssen die Herstellerangaben vorliegen, sonst ist es ein Mangel.
+- **Nicht am entferntesten Punkt gemessen** – dann ist der Wert zu gut.
 
-{id:"nr-m-iso",kapitel:"maschinen",titel:"Isolationswiderstand an Maschinen",norm:"DIN EN 60204-1 (VDE 0113-1):2026-06",stellen:[["DIN EN 60204-1 (VDE 0113-1):2026-06","Abschnitt 18.3"],["DIN EN 61557-2 (VDE 0413-2)","Messgerät Isolationswiderstand"]],inhalt:`Die Isolationsmessung findet zuverlässig **Montagefehler** und beschädigte Leitungen. An Maschinen ist sie trotzdem eine **Kann-Prüfung** – weil Elektronik die Messspannung oft nicht verträgt und die Messung bei laufender Produktion kaum möglich ist.
+> Wird die Abschaltzeit nicht erreicht: schnellere Schutzeinrichtung (zum Beispiel einstellbarer Leistungsschalter) oder zusätzlicher örtlicher Schutzpotentialausgleich.`},
 
-[[maschineiso]]
+{id:"nr-m-iso",kapitel:"maschinen",titel:"Isolationswiderstand an Maschinen",norm:"DIN EN 60204-1 (VDE 0113-1)",quellen:[{t:"DIN EN 60204-1 (VDE 0113-1)",art:"Norm",stand:"Juni 2026",ab:"Abschnitt 18.3"},{t:"Messtechnik und Schutzmaßnahmen nach DIN VDE 0113-1",art:"Lehrgangsunterlage",stand:"Dezember 2026"}],inhalt:`[[maschineiso]]
 
-## Sollwerte
-- Messspannung **500 V DC**
-- zwischen den **Leitern der Hauptstromkreise** und dem **Schutzleitersystem**
-- Sollwert mindestens **1 MΩ** – in der Praxis liegt der Wert meist über dem Messbereichsende
-- Für einzelne Teile wie Stromschienen, Schleifleitungen oder Schleifringe lässt die Norm einen niedrigeren Mindestwert zu – Wert in der Norm nachlesen.
+**Kurz gesagt:** Freigeschaltet, Elektronik ab, alle aktiven Leiter gebrückt und mit 500 V DC gegen PE messen. Sollwert mindestens 1 MΩ.
 
-## Vorbereitung
-1. Maschine freischalten und gegen Wiedereinschalten sichern
-2. Sicherungen ziehen, **N auftrennen**
-3. **Umrichter, Elektronik und Überspannungsableiter abklemmen** – sie vertragen 500 V DC nicht oder verfälschen den Wert
-4. Aktive Leiter brücken und gegen PE messen
-5. Nach der Messung: alles wieder anklemmen und die Brücke entfernen
+## Warum?
+Die Isolationsmessung findet, was im Betrieb noch nicht auffällt: eingeklemmte Leitungen, Feuchtigkeit im Klemmkasten, angeschmorte Adern. So ein Fehler wird erst zum Körperschluss, wenn es zu spät ist. An Maschinen ist sie trotzdem nur eine **Kann-Prüfung** – weil Umrichter und Elektronik die 500 V nicht vertragen und die Maschine dafür stillstehen muss.
 
-> ! Nach der Messung kann die Leitung noch geladen sein. Gute Prüfgeräte entladen selbst – trotzdem erst anfassen, wenn die Anzeige auf null ist.
+## So gehst du vor
+1. Maschine freischalten und gegen Wiedereinschalten sichern.
+2. Sicherungen ziehen, **N auftrennen**.
+3. **Umrichter, Elektronik, Überspannungsableiter abklemmen.**
+4. L1, L2, L3 und N brücken.
+5. Mit 500 V DC gegen das Schutzleitersystem messen.
+6. Brücke entfernen, alles wieder anklemmen, Funktion prüfen.
 
-## Wenn die Maschine nicht abgeschaltet werden darf
-Dann ist die **Differenzstrommessung** die Alternative – siehe „Differenzstrom statt Isolationsmessung“.`},
+## Werte
+| Was | Wert |
+| --- | --- |
+| Messspannung | 500 V DC |
+| Sollwert | mindestens 1 MΩ |
+| Praxis | meist über dem Messbereichsende |
 
-{id:"nr-m-spannung",kapitel:"maschinen",titel:"Spannungsprüfung & Restspannung",norm:"DIN EN 60204-1 (VDE 0113-1):2026-06",stellen:[["DIN EN 60204-1 (VDE 0113-1):2026-06","Abschnitt 18.4 (Spannungsprüfung)"],["DIN EN 60204-1 (VDE 0113-1):2026-06","Abschnitt 6.2.4 und 18.5 (Restspannung)"],["DIN EN 50191 (VDE 0104)","Prüfplatz Hochspannung"]],inhalt:`## Spannungsprüfung (Hochspannungsprüfung)
-Sie gehört zur **Erstprüfung beim Hersteller** – bei Wiederholungsprüfungen kommt sie praktisch nicht vor.
+Für einzelne Teile wie Stromschienen, Schleifleitungen oder Schleifringe lässt die Norm einen niedrigeren Mindestwert zu – Wert in der Norm nachlesen.
 
-- Prüfspannung: **doppelte Bemessungsspannung oder 1000 V**, je nachdem, was größer ist
-- 50 Hz, Prüftransformator mit mindestens 500 VA
-- zwischen den Leitern der Hauptstromkreise und dem Schutzleitersystem
-- etwa **1 Sekunde** – es darf kein Überschlag oder Durchschlag auftreten
-- Bauteile, die dafür nicht ausgelegt sind (zum Beispiel Überspannungsableiter), vorher abklemmen. Baugruppen, die nach ihrer eigenen Produktnorm schon geprüft sind, dürfen abgeklemmt bleiben.
+## Typische Fehler
+- **Umrichter nicht abgeklemmt** – im besten Fall falscher Wert, im schlechtesten ein defekter Umrichter.
+- **Brücke vergessen zu entfernen** oder N nicht wieder angeklemmt.
+- **Sofort anfassen**: Nach der Messung kann die Leitung noch geladen sein. Warten, bis das Gerät null anzeigt.
+- Maschine darf nicht stehen? Dann **Differenzstrom** messen – siehe eigener Artikel.`},
 
-> ! Nur an einem **Prüfplatz nach DIN EN 50191 (VDE 0104)** und nur mit Unterweisung. Das ist Hochspannung – kein Messen nebenbei.
+{id:"nr-m-spannung",kapitel:"maschinen",titel:"Spannungsprüfung & Restspannung",norm:"DIN EN 60204-1 (VDE 0113-1)",quellen:[{t:"DIN EN 60204-1 (VDE 0113-1)",art:"Norm",stand:"Juni 2026",ab:"Abschnitt 18.4 (Spannungsprüfung), 6.2.4 und 18.5 (Restspannung)"},{t:"DIN EN 50191 (VDE 0104)",art:"Norm",ab:"Prüfplatz für Hochspannung"}],inhalt:`[[restspannung]]
 
-## Schutz gegen Restspannung
-Kondensatoren (zum Beispiel im Zwischenkreis eines Umrichters) halten nach dem Ausschalten noch Spannung.
+**Kurz gesagt:** Nach dem Ausschalten muss die Spannung innerhalb von 5 s unter 60 V fallen, an Steckern innerhalb von 1 s. Die Spannungsprüfung mit Hochspannung macht nur der Hersteller.
 
-- Aktive Teile mit mehr als 60 V müssen **innerhalb von 5 s auf 60 V oder weniger** entladen sein.
-- Werden beim Ziehen eines **Steckers** Kontakte frei (zum Beispiel Steckerstifte): **innerhalb von 1 s**. Sonst müssen die Kontakte fingersicher sein (IP2X bzw. IPXXB).
-- Ausgenommen sind Bauteile mit sehr kleiner gespeicherter Ladung (bis 60 µC).
-- Geht die schnelle Entladung nicht, ohne die Funktion zu stören: **dauerhafter Warnhinweis** am Gehäuse mit der nötigen Wartezeit.
+## Warum?
+Kondensatoren – zum Beispiel im Zwischenkreis eines Umrichters – halten nach dem Ausschalten noch Spannung. Wer den Hauptschalter umlegt und sofort in den Schrank greift, kann sich trotzdem einen Schlag holen. Deshalb müssen sie sich schnell entladen – oder ein Schild muss sagen, wie lange man warten muss.
 
-## So wird gemessen
-Versorgung abschalten bzw. Stecker ziehen und nach 1 s bzw. 5 s die Spannung an den aktiven Teilen messen.
+## Restspannung – so gehst du vor
+1. Versorgung abschalten bzw. Stecker ziehen.
+2. Nach **5 s** (bei Steckern nach **1 s**) an den aktiven Teilen die Spannung messen.
+3. Liegt sie über 60 V: Gibt es ein dauerhaftes **Warnschild** mit Wartezeit am Gehäuse?
 
-> Umrichter haben oft Wartezeiten von **mehreren Minuten** – das Warnschild am Gerät gilt. Vor dem Arbeiten immer selbst Spannungsfreiheit feststellen.`},
+## Spannungsprüfung – nur bei der Erstprüfung
+- Prüfspannung: **doppelte Bemessungsspannung oder 1000 V**, der größere Wert
+- 50 Hz, Prüftrafo mit mindestens 500 VA, etwa **1 s**
+- zwischen Hauptstromkreisen und Schutzleitersystem – kein Überschlag erlaubt
+- nur an einem **Prüfplatz nach DIN EN 50191** und mit Unterweisung
 
-{id:"nr-m-funktion",kapitel:"maschinen",titel:"Funktionsprüfung & Not-Halt",norm:"DIN EN 60204-1 (VDE 0113-1):2026-06",stellen:[["DIN EN 60204-1 (VDE 0113-1):2026-06","Abschnitt 18.6 (Funktionsprüfung)"],["DIN EN 60204-1 (VDE 0113-1):2026-06","Abschnitt 9.2 (Stopp-Kategorien)"],["DIN EN ISO 13850","Not-Halt"]],inhalt:`Die Funktionsprüfung ist der letzte Schritt jeder Maschinenprüfung. Geprüft werden nicht nur die Betriebsfunktionen, sondern vor allem die **Sicherheitsfunktionen**.
+## Werte
+| Was | Wert |
+| --- | --- |
+| Restspannung allgemein | ≤ 60 V nach 5 s |
+| Restspannung an Steckerstiften | ≤ 60 V nach 1 s, sonst fingersicher (IP2X) |
+| Ausnahme | gespeicherte Ladung bis 60 µC |
+| Spannungsprüfung | 2 × U_N, mindestens 1000 V, ca. 1 s |
 
-## Was dazugehört
-- Steuerung und Abläufe, **Drehrichtung** der Motoren
-- **Verriegelungen** und Schutztüren
-- **Hauptschalter** (abschließbar, trennt alle aktiven Leiter)
-- **Not-Halt** an jeder Befehlsstelle
-- Schlüsselschalter, Betriebsartenwahl, Zweihandschaltung
-- Erdschluss- bzw. Isolationsüberwachung
-- **RCDs**: Prüftaste und Messung von Auslösestrom und -zeit
-- Steckdosen an der Maschine (zum Beispiel für die Reinigung): bis 32 A mit **RCD 30 mA**
+## Typische Fehler
+- **Umrichter-Wartezeit ignoriert**: Oft sind es mehrere Minuten – das Schild am Gerät gilt. Vor dem Arbeiten immer selbst Spannungsfreiheit feststellen.
+- **Spannungsprüfung bei der Wiederholungsprüfung**: unnötig und riskant für die Bauteile.
+- **Überspannungsableiter nicht abgeklemmt** vor der Spannungsprüfung – der zündet durch.`},
+
+{id:"nr-m-funktion",kapitel:"maschinen",titel:"Funktionsprüfung & Not-Halt",norm:"DIN EN 60204-1 (VDE 0113-1)",quellen:[{t:"DIN EN 60204-1 (VDE 0113-1)",art:"Norm",stand:"Juni 2026",ab:"Abschnitt 18.6, Abschnitt 9.2 (Stopp-Kategorien)"},{t:"DIN EN ISO 13850",art:"Norm",ab:"Not-Halt, Gestaltungsleitsätze"},{t:"Systematische Maschinenprüfung (B. Landsiedel)",art:"Fachartikel, de",stand:"Heft 19/2023"}],inhalt:`[[stoppkategorie]]
+
+**Kurz gesagt:** Am Ende jeder Prüfung alle Sicherheitsfunktionen ausprobieren – Not-Halt, Hauptschalter, Verriegelungen, RCD. Not-Halt muss mit Kategorie 0 oder 1 stoppen.
+
+## Warum?
+Messwerte zeigen, ob der Schutz gegen elektrischen Schlag stimmt. Aber eine Maschine verletzt Menschen auch durch **Bewegung** – Quetschen, Einziehen, Schneiden. Ein Not-Halt, der klemmt oder nur die Steuerung anhält, während der Motor weiterläuft, ist im Ernstfall nutzlos.
+
+## So gehst du vor
+1. Steuerung und Abläufe, **Drehrichtung** der Motoren.
+2. **Hauptschalter**: trennt alle aktiven Leiter, abschließbar.
+3. **Not-Halt** an jeder Befehlsstelle drücken – Maschine muss stoppen.
+4. Not-Halt entriegeln – Maschine darf **nicht von selbst** wieder anlaufen.
+5. **Verriegelungen** und Schutztüren, Zweihandschaltung, Betriebsartenwahl.
+6. **RCDs**: Prüftaste und Auslösewerte; Steckdosen an der Maschine bis 32 A brauchen RCD 30 mA.
 
 ## Not-Halt oder Not-Aus?
 | | Not-Halt | Not-Aus |
 | --- | --- | --- |
-| Zweck | Gefährliche **Bewegung** stoppen | **Elektrische** Energie abschalten |
-| Typischer Einsatz | Maschine, Förderband, Roboter | Elektrische Gefährdung, zum Beispiel Galvanik |
-| Wirkung | Stopp-Kategorie 0 oder 1 | Abschalten der Versorgung |
+| Zweck | gefährliche **Bewegung** stoppen | **elektrische** Energie abschalten |
+| Wirkung | Stopp-Kategorie 0 oder 1 | Versorgung aus |
 
-## Stopp-Kategorien
-- **0** – Energie sofort weg, Maschine läuft ungesteuert aus
-- **1** – Maschine wird gesteuert gebremst, danach Energie weg
-- **2** – gesteuert gebremst, Energie bleibt an (für Not-Halt **nicht** zulässig)
-
-## Worauf achten
+## Werte
+- Kategorie **0**: Energie sofort weg, Maschine läuft aus
+- Kategorie **1**: erst gesteuert bremsen, dann Energie weg
+- Kategorie **2**: bremsen, Energie bleibt – für Not-Halt **nicht zulässig**
 - Not-Halt-Taster **rot auf gelbem Grund**, gut erreichbar
-- Nach dem Entriegeln darf die Maschine **nicht von selbst** wieder anlaufen – erst ein bewusster Startbefehl
-- Bei mehreren Maschinen klar sein, welcher Not-Halt welche Maschine stoppt
 
-> Wie oft der Not-Halt geprüft wird, legt der Betreiber in der Gefährdungsbeurteilung fest. Ein Fachartikel aus dem Lehrgang empfiehlt spätestens alle 3 Monate – das ist eine Empfehlung, keine Normvorgabe.`},
+## Typische Fehler
+- **Wiederanlauf nach Entriegeln** – die Maschine läuft einfach weiter.
+- Unklar, welcher Not-Halt welche Maschine stoppt – bei verketteten Anlagen gefährlich.
+- Not-Halt wurde jahrelang nicht betätigt und klemmt. Wie oft geprüft wird, legt der Betreiber fest; der Fachartikel aus dem Lehrgang empfiehlt spätestens **alle 3 Monate** – eine Empfehlung, keine Normvorgabe.`},
 
-{id:"nr-m-wiederholung",kapitel:"maschinen",titel:"Wiederholungsprüfung an Maschinen",norm:"DIN VDE 0105-100/A1, BetrSichV",stellen:[["DIN VDE 0105-100/A1","Abschnitt 5.3.3.101 (Wiederkehrende Prüfungen)"],["BetrSichV","§ 14 (Prüfung, Dokumentation)"],["TRBS 1201","Prüfungen von Arbeitsmitteln"],["DGUV Vorschrift 3","§ 5, Tabelle 1A"]],inhalt:`Bei Irrgang ist das der Normalfall: Die Maschine läuft schon, wir prüfen wiederkehrend. Grundlage ist nicht die VDE 0113-1, sondern **BetrSichV**, **DGUV Vorschrift 3** und technisch die **DIN VDE 0105-100/A1**.
+{id:"nr-m-wiederholung",kapitel:"maschinen",titel:"Wiederholungsprüfung an Maschinen",norm:"DIN VDE 0105-100/A1, BetrSichV",quellen:[{t:"DIN VDE 0105-100/A1",art:"Norm",stand:"Juni 2017",ab:"Abschnitt 5.3.3.101"},{t:"Betriebssicherheitsverordnung (BetrSichV)",art:"Verordnung",stand:"3. Februar 2015, zuletzt geändert 27. Juli 2021",ab:"§ 14"},{t:"DGUV Vorschrift 3",art:"Unfallverhütungsvorschrift",stand:"Fassung 1. Januar 1997",ab:"§ 5, Tabelle 1A"},{t:"Systematische Maschinenprüfung (B. Landsiedel)",art:"Fachartikel, de",stand:"Heft 19/2023"}],inhalt:`[[schnittstelle]]
 
-## Vorbereitung
-1. **Unterlagen besorgen**: Schaltplan, Protokoll der Erstprüfung, Herstellerangaben (bei Umrichtern unbedingt). Fehlen sie, erst eine **Vorabuntersuchung**: Besichtigen, Zustand bewerten, Stichproben.
-2. **Schnittstelle festlegen**: Wo hört die Gebäudeinstallation auf, wo fängt die Maschine an? Meist die Netztrenneinrichtung bzw. der Hauptschalter.
-3. Mit dem Betreiber klären: Darf die Maschine abgeschaltet werden, wann und wie lange?
+**Kurz gesagt:** Bei uns der Normalfall. Erst die Schnittstelle zur Gebäudeinstallation festlegen, dann besichtigen, messen, erproben und alles mit Messwerten dokumentieren.
 
-## Ablauf
-1. **Besichtigen**: Warnschilder, Abdeckungen, Leitungen, PE-Anschlüsse, Klemmen, Einstellwerte von Motorschutz und Leistungsschalter
-2. **Schutzleiter** durchgängig (Prüfung 1)
-3. **Schleifenimpedanz** – ohne Umrichter bis zum Motor, mit Umrichter bis zum Maschinenverteiler bzw. Umrichter-Eingang
-4. **Isolation**, wenn freischaltbar – sonst **Differenzstrom**
-5. **RCDs** prüfen (Steckdosen an der Maschine)
-6. **Funktionsprüfung**, Not-Halt
-7. Optional: Anschlussklemmen mit Drehmoment nachziehen (nur spannungsfrei!) oder Thermografie
+## Warum?
+Maschinen werden mit der Zeit nicht sicherer: Leitungen scheuern, Klemmen lockern sich, jemand baut etwas um. Die Wiederholungsprüfung sucht genau diese Schäden aus dem Betrieb. Sie ist **keine Wiederholung der Erstprüfung**, sondern schaut gezielt auf das, was sich verändert haben kann.
 
-> ! Klemmen **unter Spannung** nachziehen ist Arbeiten unter Spannung – das braucht eine eigene Ausbildung. Spannungsfrei nachziehen oder per Thermografie prüfen.
+## So gehst du vor
+1. **Unterlagen** besorgen: Schaltplan, Protokoll der Erstprüfung, Herstellerangaben (bei Umrichtern unbedingt). Fehlen sie: erst Vorabuntersuchung – besichtigen, Zustand bewerten.
+2. **Schnittstelle** festlegen: meist der Hauptschalter.
+3. Mit dem Betreiber klären, ob und wann abgeschaltet werden darf.
+4. **Besichtigen**: Schilder, Abdeckungen, Leitungen, PE-Anschlüsse, Einstellwerte von Motorschutz und Leistungsschalter.
+5. **Schutzleiter** (Prüfung 1), dann **Schleifenimpedanz** (Prüfung 2).
+6. **Isolation**, wenn freischaltbar – sonst Differenzstrom.
+7. **RCDs** und **Funktionsprüfung** mit Not-Halt.
+8. Protokoll mit allen Messwerten und Empfehlungen.
 
-## Wenn nicht abgeschaltet werden darf
-Spannungen an der Schnittstelle messen: L–L, L–N, L–PE und **N–PE**. Liegt N–PE deutlich über etwa 3 V, stimmt im Netz etwas nicht (zum Beispiel PEN-Probleme, Oberschwingungen) – genauer untersuchen. Dazu Differenzstrom mit der Zange messen.
+## Werte
+- Prüffrist legt der Betreiber in der Gefährdungsbeurteilung fest. Orientierung DGUV Vorschrift 3: ortsfest **4 Jahre**, in Räumen besonderer Art **1 Jahr**.
+- Darf nicht abgeschaltet werden: Spannungen L–L, L–N, L–PE und **N–PE** messen. Liegt N–PE deutlich über etwa **3 V**, stimmt im Netz etwas nicht – genauer untersuchen.
+- Protokoll nach BetrSichV mindestens: Art, Umfang, Ergebnis, Name und Unterschrift.
 
-## Prüffrist
-Legt der Betreiber in der **Gefährdungsbeurteilung** fest. Orientierung: DGUV Vorschrift 3, Tabelle 1A – ortsfeste Anlagen und Betriebsmittel **4 Jahre**, in Räumen besonderer Art **1 Jahr**.
+## Typische Fehler
+- **Klemmen unter Spannung nachziehen** – das ist Arbeiten unter Spannung und braucht eine eigene Ausbildung. Spannungsfrei nachziehen oder Thermografie.
+- **Nicht dokumentiert, was nicht geprüft wurde** – im Schadensfall gilt dann: geprüft und für gut befunden.
+- Messwerte nur als „i. O.“ notiert – beim nächsten Mal fehlt der Vergleich.`},
 
-## Dokumentation (BetrSichV § 14)
-Mindestens: **Art** der Prüfung, **Umfang**, **Ergebnis**, **Name und Unterschrift** des Prüfers. Dazu alle Messwerte – damit man beim nächsten Mal vergleichen kann – und Empfehlungen für Reparaturen.`},
+{id:"nr-m-ableit",kapitel:"maschinen",titel:"Betriebsbedingte Ableitströme",norm:"DIN EN 60204-1 (VDE 0113-1), DIN VDE 0100-530",quellen:[{t:"DIN EN 60204-1 (VDE 0113-1)",art:"Norm",stand:"Juni 2026",ab:"Abschnitt 8.2.6"},{t:"DIN VDE 0100-530",art:"Norm",ab:"Auswahl von RCDs"},{t:"Prüfung elektrischer Geräte nach DIN VDE 0701-0702, Teil 4 (E. J. Pott)",art:"Fachartikel, de",stand:"Heft 23-24/2016"},{t:"Betriebsbedingte Ableitströme",art:"Lehrgang, Flipchart-Skizze",stand:"Dezember 2026"}],inhalt:`[[ableitstrom]]
 
-{id:"nr-m-ableit",kapitel:"maschinen",titel:"Betriebsbedingte Ableitströme",norm:"DIN EN 60204-1 (VDE 0113-1), DIN VDE 0100-530",stellen:[["DIN EN 60204-1 (VDE 0113-1):2026-06","Abschnitt 8.2.6"],["DIN VDE 0100-530","Auswahl von RCDs, Ableitströme"],["DIN EN 50699 (VDE 0702)","Schutzleiterstrom an Geräten"]],inhalt:`Der Schutzleiter ist **nicht stromlos**. Auch eine völlig intakte Maschine schickt im Betrieb ständig einen kleinen Strom über den PE – den betriebsbedingten Ableitstrom.
+**Kurz gesagt:** Der Schutzleiter ist nie ganz stromlos. Filter, Netzteile, Umrichter und lange Leitungen schicken im Betrieb ständig einen kleinen Strom über den PE.
 
-[[ableitstrom]]
+## Warum?
+Solange der PE in Ordnung ist, merkt man davon nichts. Reißt er ab, sucht sich der Ableitstrom einen anderen Weg – über das Gehäuse und den Menschen, der es berührt. Und die Ableitströme vieler Geräte addieren sich: Hängen zu viele hinter einer RCD, löst sie „grundlos“ aus.
 
 ## Woher er kommt
-- **Netzfilter** (Entstörfilter): Kondensatoren von L und N gegen PE
-- **Schaltnetzteile, Umrichter, USV** – sie erzeugen hochfrequente Anteile
-- **Leitungen** selbst: Zwischen den Adern und dem PE wirkt eine Kapazität. Als Faustwert fließt bei 230 V etwa **1 mA je 100 m** Leitung.
-- Geschirmte Motorleitungen hinter einem Umrichter – je länger, desto mehr
+- **Netzfilter**: Kondensatoren von L und N gegen PE (siehe Bild)
+- **Schaltnetzteile, Umrichter, USV**: hochfrequente Anteile
+- **Leitungen** selbst: als Faustwert etwa **1 mA je 100 m** bei 230 V
+- lange geschirmte Motorleitungen hinter dem Umrichter
 
-## Warum das wichtig ist
-- **Schutzleiter unterbrochen:** Der Ableitstrom fließt dann über das Gehäuse und über den Menschen, der es berührt. Bei hohen Ableitströmen ist das gefährlich.
-- **RCD löst grundlos aus:** Die Ableitströme aller Verbraucher hinter einer RCD addieren sich. Faustregel: Die Summe sollte unter **30 % des Bemessungsfehlerstroms** bleiben – bei einer 30-mA-RCD also unter 9 mA.
-- **Umrichter** erzeugen glatte Gleichfehlerströme und hochfrequente Ströme. Davor gehört eine RCD **Typ F** (einphasig) oder **Typ B** (dreiphasig). Eine Typ-B-RCD darf nicht hinter einer Typ-A- oder Typ-F-RCD sitzen.
+## So gehst du vor
+1. Mit empfindlicher Zange um **alle aktiven Leiter** (Differenzstrom) oder direkt um den PE messen.
+2. Maschine im **typischen Betrieb** – nur dann stimmt der Wert.
+3. Wert dokumentieren und mit den letzten Prüfungen vergleichen.
 
-## Grenzwerte zur Orientierung
-- Geräte allgemein: Schutzleiterstrom höchstens **3,5 mA**
-- Heizgeräte über 3,5 kW: **1 mA je kW**, höchstens 10 mA
-- Über **10 mA**: besondere Schutzleiter-Ausführung nötig – siehe „Ableitströme über 10 mA“
+## Werte
+| Was | Wert |
+| --- | --- |
+| Geräte allgemein | Schutzleiterstrom höchstens 3,5 mA |
+| Heizgeräte über 3,5 kW | 1 mA je kW, höchstens 10 mA |
+| Summe hinter einer RCD (Faustregel) | unter 30 % von I_ΔN – bei 30 mA also unter 9 mA |
+| Über 10 mA | besonderer Schutzleiter nötig |
 
-> Ableitströme misst man mit einer empfindlichen Zange um alle aktiven Leiter (Differenzstrom) oder direkt im PE. Wichtig ist der **Verlauf**: Steigt der Wert von Prüfung zu Prüfung, lässt die Isolation nach.`},
+## Typische Fehler
+- **Falscher RCD-Typ** vor Umrichtern: einphasig Typ F, dreiphasig Typ B. Eine Typ-B-RCD darf nicht hinter Typ A oder F sitzen.
+- Viele Umrichter-Verbraucher hinter **einer** 30-mA-RCD – sie löst ständig aus.
+- Einzelwert ohne Vergleich bewertet: Entscheidend ist der **Verlauf** – steigt der Wert, lässt die Isolation nach.`},
 
-{id:"nr-m-pe10",kapitel:"maschinen",titel:"Ableitströme über 10 mA: verstärkter Schutzleiter",norm:"DIN VDE 0100-540, DIN EN 60204-1",stellen:[["DIN VDE 0100-540 (VDE 0100-540)","Abschnitt 543.7"],["DIN EN 60204-1 (VDE 0113-1):2026-06","Abschnitt 8.2.6"]],inhalt:`Fließt im Betrieb mehr als **10 mA** über den Schutzleiter, darf der PE auf keinen Fall abreißen. Deshalb verlangen die Normen für fest angeschlossene Verbraucher einen besonders sicheren Schutzleiter.
+{id:"nr-m-pe10",kapitel:"maschinen",titel:"Ableitströme über 10 mA: verstärkter Schutzleiter",norm:"DIN VDE 0100-540, DIN EN 60204-1",quellen:[{t:"DIN VDE 0100-540",art:"Norm",stand:"Juni 2012",ab:"Abschnitt 543.7"},{t:"DIN EN 60204-1 (VDE 0113-1)",art:"Norm",stand:"Juni 2026",ab:"Abschnitt 8.2.6"}],inhalt:`[[schutzleiterzehn]]
 
-## Eine dieser Lösungen
-1. Schutzleiter mit mindestens **10 mm² Cu** (oder 16 mm² Al) auf der ganzen Länge
-2. Bei kleinerem Querschnitt: ein **zweiter, unabhängiger Schutzleiter** mit mindestens gleichem Querschnitt bis zu der Stelle, ab der 10 mm² erreicht sind – mit **eigener Anschlussklemme** am Gerät
-3. Nach VDE 0113-1 zusätzlich möglich: **automatisches Abschalten**, wenn der Schutzleiter unterbrochen wird (Schutzleiterüberwachung)
+**Kurz gesagt:** Fließen im Betrieb mehr als 10 mA über den PE, muss der Schutzleiter besonders sicher sein – mindestens 10 mm² Kupfer oder ein zweiter, eigener Schutzleiter.
 
-## Kennzeichnung
-Neben dem PE-Anschluss ein Warnhinweis, sinngemäß: **„Hoher Ableitstrom – vor dem Netzanschluss Schutzleiter anschließen“**.
+## Warum?
+Bei 10 mA und mehr ist ein abgerissener Schutzleiter direkt gefährlich: Das Gehäuse liegt dann auf einer Spannung, die beim Berühren einen deutlich spürbaren bis gefährlichen Strom treibt. Ein dünner PE kann durch Vibration, Zug oder Korrosion abreißen – ein dicker oder doppelter so gut wie nicht.
 
-## Für die Prüfung
-- Beide Schutzleiter **einzeln** messen – sonst täuscht der zweite Weg einen intakten PE vor.
-- Geräte mit dem Hinweis „Hoher Ableitstrom“ nur durch **erfahrene Elektrofachkräfte** prüfen lassen.
-- An Geräten mit zulässigen Schutzleiterströmen über 3,5 mA auf die besondere Schutzleiterverbindung und den Warnhinweis achten.
+## So gehst du vor
+1. Ableitstrom ermitteln (Herstellerangabe oder Messung).
+2. Über 10 mA: Ausführung des Schutzleiters prüfen – eine der Lösungen aus dem Bild.
+3. Bei zwei Schutzleitern **beide einzeln** messen.
+4. Warnhinweis am PE-Anschluss vorhanden?
 
-> Mehrere Verbraucher mit hohem Ableitstrom gehören nicht hinter eine gemeinsame 30-mA-RCD – sonst löst sie dauernd aus.`},
+## Werte
+- Lösung 1: Schutzleiter mindestens **10 mm² Cu** (oder 16 mm² Al) auf der ganzen Länge
+- Lösung 2: **zweiter Schutzleiter** mit mindestens gleichem Querschnitt bis dorthin, wo 10 mm² erreicht sind, mit **eigener Klemme**
+- Nach VDE 0113-1 außerdem möglich: automatisch abschalten, wenn der PE unterbrochen wird
+- Schild sinngemäß: **„Hoher Ableitstrom – vor dem Netzanschluss Schutzleiter anschließen“**
 
-{id:"nr-m-differenz",kapitel:"maschinen",titel:"Differenzstrom statt Isolationsmessung",norm:"DIN VDE 0105-100/A1",stellen:[["DIN VDE 0105-100/A1","Abschnitt 5.3.3.101, Anhang NC"],["DIN EN 61557-13","Differenzstrom-Messzange"],["DIN EN 62020 (VDE 0663)","Differenzstrom-Überwachungsgeräte (RCM)"]],inhalt:`Viele Maschinen dürfen für eine Isolationsmessung nicht abgeschaltet werden. Seit 2017 erlaubt die DIN VDE 0105-100/A1 bei wiederkehrenden Prüfungen ausdrücklich, stattdessen den **Differenzstrom** zu messen oder dauerhaft zu überwachen.
+## Typische Fehler
+- Beide Schutzleiter zusammen gemessen – der zweite täuscht einen intakten ersten vor.
+- Zweiter PE unter dieselbe Klemme gelegt – dann ist es keine unabhängige Verbindung.
+- Geräte mit „Hoher Ableitstrom“ von Unerfahrenen geprüft: Das gehört in die Hand einer erfahrenen Elektrofachkraft.`},
 
-[[maschinezange]]
+{id:"nr-m-differenz",kapitel:"maschinen",titel:"Differenzstrom statt Isolationsmessung",norm:"DIN VDE 0105-100/A1",quellen:[{t:"DIN VDE 0105-100/A1",art:"Norm",stand:"Juni 2017",ab:"Abschnitt 5.3.3.101, Anhang NC"},{t:"DIN EN 61557-13",art:"Norm",ab:"Differenzstrom-Messzangen"},{t:"Differenzstromüberwachung anstatt Isolationsmessung an Maschinen",art:"Fachartikel, de",stand:"Heft 8/2022"}],inhalt:`[[maschinezange]]
 
-## Messung mit der Zange
-- Zange nach **DIN EN 61557-13** (empfindlicher mA-Bereich)
-- an der Einspeisung um **alle aktiven Leiter**: L1, L2, L3 und N – **nicht** um den PE
-- Die Maschine muss **laufen**, damit alle Teile unter Spannung stehen
-- Messwert mit Datum dokumentieren und mit den letzten Prüfungen vergleichen
-- Messstelle markieren (zum Beispiel Aufkleber im Schaltschrank), damit immer an der gleichen Stelle gemessen wird
+**Kurz gesagt:** Darf die Maschine nicht stehen, misst man im laufenden Betrieb den Differenzstrom mit der Zange – oder überwacht ihn dauerhaft mit einem RCM.
 
-## Dauerhafte Überwachung (RCM)
-Ein Differenzstrom-Überwachungsgerät (RCM) misst ständig. Voraussetzungen, damit es die Isolationsmessung ersetzt:
-- Es ist **dauernd** eingeschaltet.
+## Warum?
+Bei einer intakten Isolation fließt der Strom über L hin und über N zurück – in der Zange heben sich beide auf. Was übrig bleibt, fließt über PE oder Erde ab: Das ist der Anteil, der durch Ableitströme und Isolationsfehler entsteht. Steigt er, lässt die Isolation nach – und zwar **bevor** es zum Ausfall kommt. Seit 2017 erlaubt die VDE 0105-100/A1 das ausdrücklich statt der Isolationsmessung.
+
+## So gehst du vor – Zange
+1. Zange nach DIN EN 61557-13 mit mA-Bereich.
+2. An der Einspeisung um **L1, L2, L3 und N** – nicht um den PE.
+3. Maschine **im typischen Betrieb** laufen lassen.
+4. Wert mit Datum notieren, mit den letzten Prüfungen vergleichen.
+5. Messstelle markieren (zum Beispiel Aufkleber im Schaltschrank).
+
+## So gehst du vor – dauerhafte Überwachung (RCM)
+- Gerät nach DIN EN 62020 ist **ständig** eingeschaltet.
 - Beim Überschreiten des Grenzwerts kommt **sofort eine Meldung**.
-- Eine **Elektrofachkraft bewertet** die Meldung und veranlasst Maßnahmen.
-- Die überwachten Stromkreise wurden mindestens **einmal** mit der Isolationsmessung geprüft (in der Regel bei der Erstprüfung).
+- Eine **Elektrofachkraft bewertet** die Meldung.
+- Die Stromkreise wurden mindestens **einmal** mit der Isolationsmessung geprüft.
 
-## Vorteil
-Ein schleichender Isolationsfehler fällt auf, **bevor** es zum Ausfall kommt – ganz ohne Produktionsstopp.
+## Werte
+Einen festen Grenzwert für die Wiederholungsprüfung gibt es nicht. Bewertet wird der **Verlauf** und die Herstellerangabe. Über 10 mA gelten die Regeln für den verstärkten Schutzleiter.
 
-> Der Differenzstrom ist **kein Isolationswiderstand**. Er sagt etwas über den Zustand im Betrieb, aber nichts über Stromkreise, die gerade ausgeschaltet sind. Deshalb immer im typischen Betriebszustand messen.`},
+## Typische Fehler
+- **PE mit in der Zange** – dann zeigt sie fast immer null.
+- Gemessen, während die Maschine steht oder nur halb läuft – ausgeschaltete Kreise werden nicht erfasst.
+- Einzelwert ohne Vergleich: Ohne frühere Werte weiß niemand, ob 3 mA viel oder wenig sind.`},
 
-{id:"nr-m-pa",kapitel:"maschinen",titel:"Potentialausgleich an Maschinen (Stand 2026)",norm:"DIN EN 60204-1 (VDE 0113-1):2026-06",stellen:[["DIN EN 60204-1 (VDE 0113-1):2026-06","Abschnitt 8.2 (Schutzleitersystem)"],["DKE-Normenauslegung 2023","Einbeziehung von Körpern und leitfähigen Teilen in den Potentialausgleich"]],inhalt:`Der Schutzpotentialausgleich sorgt dafür, dass zwischen gleichzeitig berührbaren Teilen **keine gefährliche Spannung** entsteht. Gegen Spannung zwischen zwei Teilen hilft keine Sicherung – nur der Potentialausgleich.
+{id:"nr-m-pa",kapitel:"maschinen",titel:"Potentialausgleich an Maschinen",norm:"DIN EN 60204-1 (VDE 0113-1)",quellen:[{t:"DIN EN 60204-1 (VDE 0113-1)",art:"Norm",stand:"Juni 2026",ab:"Abschnitt 8.2"},{t:"Klare Anforderungen an den Potentialausgleich von Maschinen",art:"Fachartikel, Elektropraktiker",stand:"Heft 11/2026"},{t:"Einbeziehung von Körpern und leitfähigen Teilen in den Potentialausgleich",art:"DKE-Normenauslegung",stand:"2023"}],inhalt:`[[potentialausgleich]]
 
-## Was zum Schutzleitersystem gehört
-- PE-Klemme(n) der Einspeisung
-- die Schutzleiter in der Maschine
-- die **Körper** der elektrischen Betriebsmittel
-- leitfähige Konstruktionsteile der elektrischen Ausrüstung (zum Beispiel die Montageplatte)
-- leitfähige Konstruktionsteile der Maschine, **die für den Schutzpotentialausgleich verwendet werden**
+**Kurz gesagt:** Nicht jedes Stück Metall muss angeschlossen werden. Einbinden muss man, was ein **fremdes Potential** an die Maschine heranführen kann.
+
+## Warum?
+Fasst jemand gleichzeitig die Maschine und ein Rohr an, das von woanders geerdet ist, liegt er zwischen zwei Potentialen. Gegen diese Spannung hilft keine Sicherung – es gibt ja keinen Kurzschluss, den sie abschalten könnte. Nur eine Verbindung zwischen beiden Teilen, der Potentialausgleich, bringt sie auf das gleiche Potential.
 
 ## Neu in der Ausgabe 2026
-Bisher hieß es „leitfähige Teile der Maschine“ – das wurde oft so gelesen, dass **alles** Metall angeschlossen werden muss. Jetzt ist klar: Nicht jedes leitfähige Teil muss automatisch in den Potentialausgleich. Entscheidend ist, ob es ein **fremdes Potential** einschleppen kann.
+Früher stand „leitfähige Teile der Maschine“ in der Norm – viele haben daraus „alles Metall anschließen“ gemacht. Jetzt heißt es: leitfähige Konstruktionsteile, **die für den Schutzpotentialausgleich verwendet werden**. Entscheidend ist, ob ein Teil ein fremdes Potential einschleppen kann.
 
-## Nicht als Schutzleiter benutzen
-Diese Teile dürfen angeschlossen sein, ersetzen aber **keinen** Schutzleiter:
-- Kabelkanäle, Kabelwannen, Kabelpritschen, Tragseile
-- Metallrohre der Elektroinstallation
-- Kabelschirme und Armierungen
-- Rohre mit brennbaren Stoffen
-- Schutzzäune, Leitern, Handläufe
+## So gehst du vor
+1. Leitfähige Teile im Umkreis von **2,5 m** um die Maschine anschauen – die gelten als gleichzeitig berührbar.
+2. Bei jedem Teil fragen: Wo ist es geerdet? Kommt es aus einem anderen Gebäude oder von einem anderen Erder?
+3. Ja → mit dem Schutzpotentialausgleich verbinden. Nein, es sitzt direkt am Maschinengestell → nicht extra nötig.
+4. Querschnitt prüfen.
 
-## Wann ein Teil dazugehört
-- Gilt als **gleichzeitig berührbar**, wenn es weniger als **2,5 m** von der Maschine entfernt ist.
-- Kann es ein anderes Potential einführen? Beispiel: Druckluftleitung von einem Kompressor in einem anderen Gebäude mit eigenem Erder, Wasser- oder Lüftungsleitungen aus einer zentralen Anlage. Dann **einbeziehen**.
-- Teile, die ohnehin das Potential der Maschine haben (zum Beispiel ein Schutzzaun direkt am Maschinengestell), müssen nicht extra angeschlossen werden.
+## Werte
+- gleichzeitig berührbar: Abstand **unter 2,5 m**
+- Potentialausgleichsleiter zu einem fremden leitfähigen Teil: mindestens **halber Querschnitt** des zugehörigen Schutzleiters
 
-> Der Schutzpotentialausgleichsleiter zu einem fremden leitfähigen Teil muss mindestens den **halben Querschnitt** des zugehörigen Schutzleiters haben.`},
+## Typische Fehler
+- Kabelwannen, Kabelkanäle, Schirme, Elektroinstallationsrohre oder Schutzzäune **als Schutzleiter benutzt** – sie dürfen angeschlossen sein, ersetzen aber keinen PE.
+- **Fremdes Potential übersehen**: Druckluftleitung vom Kompressor in Halle B, Wasser- oder Lüftungsleitungen aus einer zentralen Anlage.
+- Aus Unsicherheit überall grün-gelbe Leitungen montiert – viel Aufwand, ohne dass es nötig ist.`},
 
 /* ---------- Kapitel Messen & Prüfen: Geräte und Anlagen ---------- */
 {id:"nr-g-ablauf",kapitel:"messen",titel:"Geräteprüfung Schritt für Schritt",norm:"DIN EN 50678 / 50699 (VDE 0701 / 0702)",stellen:[["DIN EN 50699 (VDE 0702)","Wiederholungsprüfung"],["DIN EN 50678 (VDE 0701)","Prüfung nach Instandsetzung"],["DGUV Information 203-070","Ablauf und Prüfprotokoll"]],inhalt:`Die Geräteprüfung läuft immer in der **gleichen Reihenfolge**. Jeder Schritt muss bestanden sein, bevor der nächste kommt. Fällt einer durch, ist die ganze Prüfung nicht bestanden.
@@ -12313,12 +12358,16 @@ function nrArtikel(id){ const a=nrArt(id); if(!a) return `<div class="narrow"><p
   const kap=nrKapT(a.kapitel);
   return `<div class="narrow hb hb-art nr-art">
     <article class="hb-text">${typeof hbMd==="function"?hbMd(a.inhalt):`<p>${esc(a.inhalt)}</p>`}</article>
-    <div class="hb-info">${icon("info")}<span>${esc([kap,a.norm?"Grundlage: "+a.norm:""].filter(Boolean).join(" · "))}</span></div>
+    ${Array.isArray(a.quellen)&&a.quellen.length?"":`<div class="hb-info">${icon("info")}<span>${esc([kap,a.norm?"Grundlage: "+a.norm:""].filter(Boolean).join(" · "))}</span></div>`}
     ${nrStellen(a)}
     <p class="hint" style="margin-top:14px">Eigene Zusammenfassung – kein Normtext im Wortlaut. Maßgeblich ist die Original-Norm.</p></div>`; }
 
-/* „Im Normenbuch nachlesen“: stellen = [[Norm, Abschnitt], …] – später auch mit Link aufs Normenbuch */
-function nrStellen(a){ const S=Array.isArray(a.stellen)?a.stellen.filter(x=>x&&x[0]):[]; if(!S.length) return "";
+/* Quellen: quellen = [{t:Titel, art:Norm/Verordnung/Fachartikel…, stand:Ausgabe der Quelle, ab:Abschnitt}]
+   (Max 08.12.2026: Art und Ausgabedatum der Quelle zeigen, nicht unser Datum). Ältere Artikel: stellen = [[Norm, Abschnitt]] */
+function nrStellen(a){
+  const Q=Array.isArray(a.quellen)?a.quellen.filter(x=>x&&x.t):[];
+  if(Q.length) return `<div class="nr-stellen"><h3>Quellen</h3><ul>${Q.map(q=>`<li><b>${esc(q.t)}</b><span>${esc([q.art,q.stand?"Ausgabe "+q.stand:"",q.ab].filter(Boolean).join(" · "))}</span></li>`).join("")}</ul></div>`;
+  const S=Array.isArray(a.stellen)?a.stellen.filter(x=>x&&x[0]):[]; if(!S.length) return "";
   return `<div class="nr-stellen"><h3>Im Normenbuch nachlesen</h3><ul>${S.map(([n,ab])=>`<li><b>${esc(n)}</b><span>${ab?esc(ab):""}</span></li>`).join("")}</ul></div>`; }
 
 /* kürzlich – für ein mögliches Startseiten-Widget (hier noch leer, da read-only Vorlage) */
@@ -12336,7 +12385,8 @@ document.addEventListener("input",e=>{ if(e.target&&e.target.id==="nrQ"){ NR_Q=e
    L = Text-Farbe, PE = grün, N = blau, Strompfade = rot. */
 
 const nrgPfeil=(id,kl)=>`<marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="${kl}-f"/></marker>`;
-const nrgFig=(svg,titel,txt)=>`<figure class="hbx nrg">${svg}<figcaption><b>${titel}</b>${txt?`<span>${txt}</span>`:""}</figcaption></figure>`;
+/* Bild oben, darunter EINE kurze Bildunterschrift – erklärt wird im Artikel darunter (Max 08.12.2026) */
+const nrgFig=(svg,kurz)=>`<figure class="hbx nrg">${svg}<figcaption>${kurz}</figcaption></figure>`;
 /* Messgerät-Kasten: x,y = links oben */
 const nrgGeraet=(x,y,w,zeile1,zeile2)=>`<g class="nrg-mg"><rect x="${x}" y="${y}" width="${w}" height="44" rx="9"/><text x="${x+w/2}" y="${y+19}" class="nrg-mg-t">${zeile1}</text><text x="${x+w/2}" y="${y+35}" class="nrg-mg-k">${zeile2}</text></g>`;
 
@@ -12370,7 +12420,7 @@ function nrgAbleitstrom(){ const P="nrgA";
   <path d="M268 182 l5 -10 l0 10 l5 -10 l0 10 l5 -10 l0 10 l5 -10 l0 10 l5 -10 l0 10" class="nrg-a-w"/>
   <text x="290" y="166" class="nrg-t nrg-k nrg-a-t" text-anchor="middle">hochfrequent</text>
 </svg>`;
-  return nrgFig(svg,"Betriebsbedingte Ableitströme","Der Netzfilter hat zwischen L und PE sowie zwischen N und PE je einen Kondensator. Über beide fließt im normalen Betrieb ein kleiner Strom zum Schutzleiter. Schaltnetzteile und Umrichter erzeugen hochfrequente Anteile, die das noch verstärken. Ist der PE unterbrochen, sucht sich dieser Strom den Weg über das Gehäuse und den Menschen."); }
+  return nrgFig(svg,"Der Netzfilter leitet im Betrieb ständig einen kleinen Strom über den PE ab."); }
 
 /* 2 · Prüfung 1: Durchgängigkeit des Schutzleitersystems an einer Maschine */
 function nrgMaschinePe(){ const P="nrgP";
@@ -12393,7 +12443,7 @@ function nrgMaschinePe(){ const P="nrgP";
   <path d="M120 192 C 90 180 61 176 61 141" class="nrg-ml"/><path d="M240 192 C 300 190 320 120 318 64" class="nrg-ml"/>
   <path d="M74 108 L150 108" class="nrg-a" marker-end="url(#${P}r)"/><path d="M182 108 L284 108" class="nrg-a" marker-end="url(#${P}r)"/>
 </svg>`;
-  return nrgFig(svg,"Prüfung 1: Schutzleiter durchgängig?","Gemessen wird bei ausgeschalteter Maschine von der PE-Klemme der Einspeisung zu jedem relevanten Körper (Messpunkte 1, 2, 3 …). Der Messstrom fließt nur über den Schutzleiter. Der Messwert muss zu Länge und Querschnitt des Schutzleiters passen."); }
+  return nrgFig(svg,"Prüfung 1: von der PE-Klemme der Einspeisung zu jedem Körper messen."); }
 
 /* 3 · Prüfung 2: Fehlerschleifenimpedanz */
 function nrgMaschineSchleife(){ const P="nrgS";
@@ -12416,7 +12466,7 @@ function nrgMaschineSchleife(){ const P="nrgS";
   <text x="18" y="214" class="nrg-t nrg-b">Z<tspan class="nrg-sub" dy="3">S</tspan><tspan dy="-3"> ≤ ⅔ · U</tspan><tspan class="nrg-sub" dy="3">0</tspan><tspan dy="-3"> / I</tspan><tspan class="nrg-sub" dy="3">a</tspan></text>
   <text x="18" y="232" class="nrg-t nrg-k">C20: ⅔ · 230 V / 200 A = 0,77 Ω</text>
 </svg>`;
-  return nrgFig(svg,"Prüfung 2: Schaltet die Absicherung schnell genug ab?","Die rote Schleife ist der Weg des Fehlerstroms: von der Verteilung über den Außenleiter bis zum Fehler und über den Schutzleiter zurück. Gemessen wird unter Spannung zwischen L und PE an der ungünstigsten Stelle, und zwar erst, wenn Prüfung 1 bestanden ist."); }
+  return nrgFig(svg,"Prüfung 2: Der Fehlerstrom läuft über L hin und über PE zurück."); }
 
 /* 4 · Isolationswiderstand an der Maschine */
 function nrgMaschineIso(){ const P="nrgI";
@@ -12438,7 +12488,7 @@ function nrgMaschineIso(){ const P="nrgI";
   ${nrgGeraet(60,186,180,"R<tspan class='nrg-sub' dy='3'>ISO</tspan><tspan dy='-3'> · 500 V DC</tspan>","Sollwert mindestens 1 MΩ")}
   <path d="M110 186 C 120 170 170 160 170 132" class="nrg-ml"/><circle cx="300" cy="152" r="4" class="nrg-pe-f"/><path d="M190 186 C 220 176 300 178 300 156" class="nrg-ml"/>
 </svg>`;
-  return nrgFig(svg,"Isolationswiderstand der Hauptstromkreise","Die Maschine ist freigeschaltet, Sicherungen sind gezogen und der N ist aufgetrennt. Alle aktiven Leiter werden gebrückt und mit 500 V DC gegen das Schutzleitersystem gemessen. Bauteile, die diese Spannung nicht vertragen, werden vorher abgeklemmt."); }
+  return nrgFig(svg,"Aktive Leiter gebrückt und mit 500 V DC gegen das Schutzleitersystem gemessen."); }
 
 /* 5 · Differenzstrom mit der Zange (Ersatz für die Isolationsmessung im Betrieb) */
 function nrgMaschineZange(){ const P="nrgZ";
@@ -12459,9 +12509,116 @@ function nrgMaschineZange(){ const P="nrgZ";
   <path d="M230 172 L 40 172" class="nrg-a" marker-end="url(#${P}r)"/>
   ${nrgGeraet(176,198,170,"I<tspan class='nrg-sub' dy='3'>Δ</tspan><tspan dy='-3'> = 3,2 mA</tspan>","Zange nach DIN EN 61557-13")}
 </svg>`;
-  return nrgFig(svg,"Differenzstrom: Messung mit der Zange im laufenden Betrieb","Die Zange umfasst alle aktiven Leiter, also L1, L2, L3 und N, aber nicht den PE. Hin- und Rückstrom heben sich auf. Angezeigt wird nur, was über PE oder Erde abfließt. Steigt dieser Wert von Prüfung zu Prüfung, lässt die Isolation nach."); }
+  return nrgFig(svg,"Die Zange umfasst L1, L2, L3 und N – der PE bleibt draußen."); }
 
 Object.assign(HB_BILD,{ableitstrom:nrgAbleitstrom,maschinepe:nrgMaschinePe,maschineschleife:nrgMaschineSchleife,maschineiso:nrgMaschineIso,maschinezange:nrgMaschineZange});
+
+/* 6 · Prüfablauf an Maschinen (Überblick) */
+function nrgMaschineAblauf(){ const P="nrgU";
+  const Z=[["1","Dokumentation prüfen","Schaltplan, Schilder",1],["2","Prüfung 1: Schutzleiter","durchgängig?",1],["3","Prüfung 2: Abschaltung","Schleife, Abschaltzeit",1],["4","Weitere Prüfungen","Isolation, Spannung, Restspannung",0],["5","Funktionsprüfung","Not-Halt, Verriegelungen",1]];
+  const zeile=(z,i)=>{ const y=8+i*40; return `<g><rect x="18" y="${y}" width="250" height="32" rx="10" class="nrg-bl${z[3]?"":" nrg-dash"}"/>
+    <circle cx="36" cy="${y+16}" r="10" class="${z[3]?"nrg-pe-f":"nrg-gr-f"}"/><text x="36" y="${y+20}" class="nrg-t nrg-nr" text-anchor="middle">${z[0]}</text>
+    <text x="54" y="${y+14}" class="nrg-t">${z[1]}</text><text x="54" y="${y+27}" class="nrg-t nrg-k">${z[2]}</text>
+    ${i<4?`<line x1="36" y1="${y+32}" x2="36" y2="${y+40}" class="nrg-hl"/>`:""}</g>`; };
+  const svg=`<svg viewBox="0 0 360 214" role="img" aria-label="Prüfschritte an Maschinen in fester Reihenfolge">
+  ${Z.map(zeile).join("")}
+  <circle cx="290" cy="20" r="6" class="nrg-pe-f"/><text x="302" y="24" class="nrg-t nrg-k">immer</text>
+  <rect x="284" y="54" width="12" height="12" rx="3" class="nrg-bl nrg-dash"/><text x="302" y="64" class="nrg-t nrg-k">je nach</text><text x="302" y="77" class="nrg-t nrg-k">Maschine</text>
+  <text x="284" y="128" class="nrg-t nrg-k">Erstprüfung:</text><text x="284" y="141" class="nrg-t nrg-b2">Hersteller</text>
+  <text x="284" y="170" class="nrg-t nrg-k">Wiederholung:</text><text x="284" y="183" class="nrg-t nrg-b2">Betreiber</text>
+</svg>`;
+  return nrgFig(svg,"Die Prüfschritte an einer Maschine – grün immer, gestrichelt je nach Maschine."); }
+
+/* 7 · Restspannung: Entladekurven */
+function nrgRestspannung(){ const P="nrgR"; const X=t=>50+t*35, Y=u=>190-u*0.4;
+  const pfad=(pts)=>"M"+pts.map(([t,u])=>X(t).toFixed(1)+" "+Y(u).toFixed(1)).join(" L");
+  const gut=[[0,400],[0.25,311.5],[0.5,242.6],[0.75,189],[1,147.2],[1.5,89.3],[2,54.1],[3,19.9],[4,7.3],[5,2.7],[8,0.1]];
+  const lang=[[0,400],[1,338.6],[2,286.6],[3,242.6],[4,205.4],[5,173.9],[6,147.2],[8,105.4]];
+  const svg=`<svg viewBox="0 0 360 236" role="img" aria-label="Spannung nach dem Ausschalten über der Zeit, Grenze 60 V nach 1 s bzw. 5 s">
+  <line x1="50" y1="30" x2="50" y2="190" class="nrg-hl"/><line x1="50" y1="190" x2="336" y2="190" class="nrg-hl"/>
+  ${[0,100,200,300,400].map(u=>`<text x="44" y="${Y(u)+4}" class="nrg-t nrg-k" text-anchor="end">${u}</text>`).join("")}<text x="12" y="22" class="nrg-t nrg-k">Volt</text>
+  ${[0,1,2,3,4,5,6,7,8].map(t=>`<text x="${X(t)}" y="206" class="nrg-t nrg-k" text-anchor="middle">${t}</text>`).join("")}<text x="336" y="222" class="nrg-t nrg-k" text-anchor="end">Sekunden nach dem Ausschalten</text>
+  <line x1="50" y1="${Y(60)}" x2="336" y2="${Y(60)}" class="nrg-a nrg-strich"/><text x="334" y="${Y(60)-5}" class="nrg-t nrg-k nrg-a-t" text-anchor="end">60 V</text>
+  <line x1="${X(1)}" y1="30" x2="${X(1)}" y2="190" class="nrg-hl nrg-strich"/><text x="${X(1)+4}" y="40" class="nrg-t nrg-k">1 s: Stecker</text>
+  <line x1="${X(5)}" y1="30" x2="${X(5)}" y2="190" class="nrg-hl nrg-strich"/><text x="${X(5)+4}" y="40" class="nrg-t nrg-k">5 s: allgemein</text>
+  <path d="${pfad(gut)}" class="nrg-ok"/><text x="${X(1.6)}" y="${Y(120)}" class="nrg-t nrg-k nrg-pe-t">schnell entladen</text>
+  <path d="${pfad(lang)}" class="nrg-a"/><text x="${X(5.6)}" y="${Y(190)}" class="nrg-t nrg-k nrg-a-t">Umrichter: Warnschild</text>
+</svg>`;
+  return nrgFig(svg,"Nach dem Ausschalten muss die Spannung rechtzeitig unter 60 V fallen."); }
+
+/* 8 · Stopp-Kategorien 0, 1, 2 */
+function nrgStopp(){ const P="nrgK";
+  const reihe=(y,kat,bew,ene,txt,rot)=>`<g><text x="14" y="${y+16}" class="nrg-t nrg-b">Kat. ${kat}</text>${txt.split("|").map((z,i)=>`<text x="14" y="${y+31+i*13}" class="nrg-t nrg-k${rot?" nrg-a-t":""}">${z}</text>`).join("")}
+    <line x1="110" y1="${y+44}" x2="340" y2="${y+44}" class="nrg-hl"/><line x1="160" y1="${y+2}" x2="160" y2="${y+46}" class="nrg-hl nrg-strich"/>
+    <path d="${ene}" class="nrg-l nrg-dick"/><path d="${bew}" class="nrg-a"/></g>`;
+  const svg=`<svg viewBox="0 0 360 238" role="img" aria-label="Stopp-Kategorien: Verlauf von Bewegung und Energie nach dem Not-Halt">
+  <line x1="110" y1="12" x2="130" y2="12" class="nrg-l nrg-dick"/><text x="134" y="16" class="nrg-t nrg-k">Energie</text>
+  <line x1="196" y1="12" x2="216" y2="12" class="nrg-a"/><text x="220" y="16" class="nrg-t nrg-k">Bewegung</text>
+  <text x="160" y="232" class="nrg-t nrg-k" text-anchor="middle">Not-Halt gedrückt</text>
+  ${reihe(24,"0","M110 34 L160 34 C200 34 220 66 300 66","M110 30 L160 30 L160 66 L340 66","Energie|sofort weg")}
+  ${reihe(92,"1","M110 102 L160 102 L214 134 L340 134","M110 98 L214 98 L214 134 L340 134","erst bremsen,|dann weg")}
+  ${reihe(160,"2","M110 170 L160 170 L214 202 L340 202","M110 166 L340 166","Energie bleibt:|nicht für|Not-Halt!",1)}
+</svg>`;
+  return nrgFig(svg,"Was nach dem Not-Halt passiert: Kategorie 0 und 1 sind erlaubt, 2 nicht."); }
+
+/* 9 · Wiederholungsprüfung: Schnittstelle Anlage / Maschine */
+function nrgSchnittstelle(){ const P="nrgW";
+  const svg=`<svg viewBox="0 0 360 232" role="img" aria-label="Schnittstelle zwischen Gebäudeinstallation und Maschine am Hauptschalter">
+  <defs>${nrgPfeil(P+"r","nrg-a")}</defs>
+  <rect x="12" y="34" width="92" height="120" rx="10" class="nrg-bl"/><text x="58" y="54" class="nrg-t nrg-k" text-anchor="middle">Verteilung</text><text x="58" y="68" class="nrg-t nrg-k" text-anchor="middle">Gebäude</text>
+  <line x1="104" y1="94" x2="150" y2="94" class="nrg-l nrg-dick"/>
+  <line x1="150" y1="18" x2="150" y2="170" class="nrg-a nrg-strich"/><text x="150" y="12" class="nrg-t nrg-k nrg-a-t" text-anchor="middle">Hauptschalter = Schnittstelle</text>
+  <rect x="160" y="34" width="188" height="136" rx="14" class="nrg-geh"/><text x="342" y="50" class="nrg-t nrg-k-t" text-anchor="end">Maschine</text>
+  <line x1="150" y1="94" x2="196" y2="94" class="nrg-l nrg-dick"/><line x1="196" y1="70" x2="196" y2="134" class="nrg-l nrg-dick"/>
+  <line x1="196" y1="70" x2="244" y2="70" class="nrg-l"/><rect x="244" y="58" width="40" height="24" rx="5" class="nrg-c-r"/><text x="264" y="74" class="nrg-t nrg-k" text-anchor="middle">FU</text>
+  <line x1="284" y1="70" x2="300" y2="70" class="nrg-l"/><circle cx="316" cy="70" r="14" class="nrg-bl"/><text x="316" y="75" class="nrg-t nrg-b" text-anchor="middle">M</text>
+  <line x1="196" y1="134" x2="300" y2="134" class="nrg-l"/><circle cx="316" cy="134" r="14" class="nrg-bl"/><text x="316" y="139" class="nrg-t nrg-b" text-anchor="middle">M</text>
+  <path d="M110 186 L240 186" class="nrg-a" marker-end="url(#${P}r)"/><text x="110" y="180" class="nrg-t nrg-k">mit FU: Schleife bis FU-Eingang</text>
+  <path d="M110 214 L300 214" class="nrg-a" marker-end="url(#${P}r)"/><text x="110" y="208" class="nrg-t nrg-k">ohne FU: Schleife bis zum Motor</text>
+  <text x="12" y="176" class="nrg-t nrg-k">Anlage:</text><text x="12" y="189" class="nrg-t nrg-k">VDE 0105-100</text>
+</svg>`;
+  return nrgFig(svg,"Erst die Schnittstelle festlegen, dann weiß jeder, was zur Maschine gehört."); }
+
+/* 10 · Ableitstrom über 10 mA: verstärkter Schutzleiter */
+function nrgPe10(){ const P="nrgV";
+  const geraet=(x)=>`<rect x="${x}" y="70" width="70" height="86" rx="10" class="nrg-bl"/><text x="${x+35}" y="100" class="nrg-t nrg-k" text-anchor="middle">Verbraucher</text><text x="${x+35}" y="114" class="nrg-t nrg-k nrg-a-t" text-anchor="middle">&gt; 10 mA</text>
+    <path d="M${x+35} 124 l10 18 h-20z" class="nrg-warn"/><text x="${x+35}" y="140" class="nrg-t nrg-ws" text-anchor="middle">!</text>`;
+  const svg=`<svg viewBox="0 0 360 210" role="img" aria-label="Zwei Lösungen: Schutzleiter mindestens 10 Quadratmillimeter oder zweiter Schutzleiter">
+  <text x="90" y="24" class="nrg-t nrg-b" text-anchor="middle">Lösung 1</text><text x="90" y="40" class="nrg-t nrg-k" text-anchor="middle">PE ≥ 10 mm² Cu</text>
+  <rect x="14" y="70" width="40" height="86" rx="8" class="nrg-bl"/><text x="34" y="176" class="nrg-t nrg-k" text-anchor="middle">PE-Schiene</text>
+  <line x1="54" y1="113" x2="106" y2="113" class="nrg-pe nrg-pe-dick"/><circle cx="106" cy="113" r="4" class="nrg-pe-f"/>
+  ${geraet(106)}
+  <line x1="190" y1="14" x2="190" y2="182" class="nrg-hl"/>
+  <text x="270" y="24" class="nrg-t nrg-b" text-anchor="middle">Lösung 2</text><text x="270" y="40" class="nrg-t nrg-k" text-anchor="middle">zweiter PE, eigene Klemme</text>
+  <rect x="200" y="70" width="40" height="86" rx="8" class="nrg-bl"/>
+  <line x1="240" y1="100" x2="278" y2="100" class="nrg-pe"/><line x1="240" y1="126" x2="278" y2="126" class="nrg-pe"/><circle cx="278" cy="100" r="4" class="nrg-pe-f"/><circle cx="278" cy="126" r="4" class="nrg-pe-f"/>
+  ${geraet(278)}
+  <text x="180" y="200" class="nrg-t nrg-k" text-anchor="middle">Schild: „Hoher Ableitstrom – zuerst Schutzleiter anschließen“</text>
+</svg>`;
+  return nrgFig(svg,"Bei mehr als 10 mA Ableitstrom darf der Schutzleiter auf keinen Fall abreißen."); }
+
+/* 11 · Potentialausgleich: fremdes leitfähiges Teil */
+function nrgPotential(){ const P="nrgQ";
+  const svg=`<svg viewBox="0 0 360 230" role="img" aria-label="Maschine, Schutzzaun am Gestell und Druckluftleitung aus einem anderen Gebäude">
+  <defs>${nrgPfeil(P+"r","nrg-pe")}</defs>
+  <line x1="10" y1="176" x2="350" y2="176" class="nrg-hl"/>
+  <rect x="30" y="86" width="104" height="90" rx="10" class="nrg-bl"/><text x="82" y="122" class="nrg-t nrg-b" text-anchor="middle">Maschine</text>
+  <circle cx="44" cy="160" r="4" class="nrg-pe-f"/><text x="52" y="164" class="nrg-t nrg-k nrg-pe-t">PE</text>
+  <!-- Schutzzaun am Gestell -->
+  <g class="nrg-zaun"><line x1="134" y1="100" x2="196" y2="100"/><line x1="134" y1="140" x2="196" y2="140"/>${[144,158,172,186].map(x=>`<line x1="${x}" y1="92" x2="${x}" y2="176"/>`).join("")}</g>
+  <text x="166" y="72" class="nrg-t nrg-k" text-anchor="middle">Schutzzaun</text><text x="166" y="84" class="nrg-t nrg-k" text-anchor="middle">am Gestell</text>
+  <text x="166" y="196" class="nrg-t nrg-k" text-anchor="middle">gleiches Potential:</text><text x="166" y="209" class="nrg-t nrg-k" text-anchor="middle">nicht extra nötig</text>
+  <!-- Druckluftleitung von woanders -->
+  <line x1="300" y1="40" x2="300" y2="176" class="nrg-rohr"/><line x1="230" y1="40" x2="350" y2="40" class="nrg-rohr"/>
+  <text x="346" y="30" class="nrg-t nrg-k" text-anchor="end">Druckluft aus Halle B</text><text x="346" y="196" class="nrg-t nrg-k nrg-a-t" text-anchor="end">fremdes Potential:</text><text x="346" y="209" class="nrg-t nrg-k nrg-a-t" text-anchor="end">einbinden!</text>
+  <path d="M296 150 C 260 150 240 166 60 166" class="nrg-pe nrg-strich" marker-end="url(#${P}r)"/>
+  <!-- 2,5 m -->
+  <path d="M134 60 L300 60" class="nrg-hl"/><line x1="134" y1="54" x2="134" y2="66" class="nrg-hl"/><line x1="300" y1="54" x2="300" y2="66" class="nrg-hl"/>
+  <text x="217" y="54" class="nrg-t nrg-k" text-anchor="middle">unter 2,5 m</text>
+</svg>`;
+  return nrgFig(svg,"Eingebunden wird, was ein fremdes Potential an die Maschine heranführen kann."); }
+
+Object.assign(HB_BILD,{maschineablauf:nrgMaschineAblauf,restspannung:nrgRestspannung,stoppkategorie:nrgStopp,schnittstelle:nrgSchnittstelle,schutzleiterzehn:nrgPe10,potentialausgleich:nrgPotential});
 
 /* Meine Arbeitszeit – persönliche Zeiterfassung, NUR auf diesem Gerät (Max 27.11.2026).
    Bewusst ohne Datenbank, ohne Abgleich, ohne SharePoint: niemand außer dem Mitarbeiter sieht oder ändert diese Zeiten,
@@ -12762,7 +12919,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.146 · 08.12.2026";
+const APP_VERSION="1.97.147 · 08.12.2026";
 const APPS=[
   {name:"EVSE",text:"Prüfung von Wallboxen und Ladesäulen",href:"../evse/",ic:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAGYktHRAD/AP8A/6C9p5MAAAAHdElNRQfqCg8LMzi55Kj8AAAyrklEQVR42u19Z5gcxbX2OVUdJu7M5lUCgRAIRBZG5AwCbIwDBi5OBIMBg7kGm88B21x8ba4NJhgbgzCYZILBJhgDhmsyIkggCRCILFBabQ6Terqrzvejenpmd7s3aWZ34c778AC7211dVf121cmFRARVVOEHNtkdqGLqokqOKgJRJUcVgaiSo4pAVMlRRSCq5KgiEFVyVBGIKjmqCESVHFUEokqOKgJRJUcVgaiSo4pAVMlRRSCq5KgiEFVyVBGIKjmqCESVHFUEokqOKgJRJUcVgaiSo4pAVMlRRSCq5KgiEFVyVBGIKjmqCESVHFUEokqOKgJRJUcVgaiSo4pAVMlRRSCq5KgiENpkdyAARID46SgPgYhqOJPdkTFjKpKDiBCRpARJwBgyVL+Z7H6NfQhEICQxRMaICAE+WRSZYl8nESAAIAkJDNU3N7V6OCYguhSREhj7xC0hU2jlKPnaBGpcdHX3//lOa8lS0dZO8hPJD15fa+6+c/zUr2pbzCBHEGdqgJ+UVXCqrByFrYRACtS07DMvdJ73Y/u9NWjoyPlk9268g5KS8nne1Fj3q5/Ejj+WhAAsbDGfBH5MCXIUhQwi5LzvT7d3X3QpkMRoFKSEKdDDcQIBGKNcnrLZxPfOTF50PiCClMj5J4Ifk08OlxlCAkPI57t+8qu+xbfyZAIYIyGm/gyOPDrGAFF0dkWPPar+d5fyuiQJ8YngxySTo8AMgZyLtvb208/PPvEcb6gFIaf+3I1pjKBx2dWj77Bd401XG/PmkuOgphERAsJUHeVkkqOUGU7rprYTz8gvf53V14HjfGqYURwqAOq67O3jLU3Nd//J2HHe1OfHpJFjADM2tLadcHp+1WqWTJBtf6poMWjImibTad5Q33z3DcZOOxT5MSWHPDnkGMCM9Rs3Hf8t+613WLKGbGdqTlM5B65plM6wutqmu28wd5lPjkBtisofk0AOTwJFzpz1Gzd95VR79XvDMMOduE+WQislSRk4HE2jTIYlE0133WDuttOUlU8nnBzKaSIlMib7U61f/GZ+2QpWVxu0mxARck6OI/tSAJ8InRYBiMWiaBhB2pa7v6TSvKWp5aE79C1nqk9lqvFjYsnhudOIkLH2b/1n6q8P8oa64ZihaTKVZjXxyJGHAGMF+/oUBgFoPPfk887a9SxRQ07wcqhrsqfP3HP35r/fzCJh9cFMKfv6hJLD3VAcgRrv+fU13b+8gtfXDTd9mib7+rUtZzUu/q25x64kpfJWTPakDTtCImTM/vDjjjPOt5YuZ7VJchxfl5vih+join/tKw3X/kaNDpQXd2pg4shRKoSm//7P9tO/x2JRdzYDJk529ZgLFzTd+gfe3Ei2M9XXjGLvAXVNZnMdZ30//fd/8oY6soP5oWmis6vukh8m/vPbU034mChylIga9rsfbDzyBMrmUNd8pbYiM/bds+n263htoijSw1T3envfADAGQnSc+f3U3Q/wxjpwxNC37v1GZnPN994UPnAfxY8psrlMUCQYuXYgAICun/xSdnWjaQQyQ9NkZ09o/72a71jMaxMkSpS9KTBlw8P1u6oXzHnD4itiJ31ZtHf5aluuF5oxROz68S9lKq1WjskehIuJIIf7XoVAxvoW35p59EmWTPiKGi4zenpDB+3TdOdiloiPZqVVs0lEJAQ5DjmCHIeEdGd53HNNpO4lKclxCv8I73FB97n8UNIlYON1l8W/dpzs6lb2Lp+LhcBoJP/6mz2/ugoAQMgpEgU3QZ1QG0r+7fdajz6RrDxyBnLwyklEqHGZSuvbbdPy4F9G6aAqenQBigFXAGoX88JtxryLlyhWrhSsTOAl2tZoO4YIUradeEb28adc+dT3LkTK5pruuiF8yH5TZHOpODm89hFg01dOyz7xLEvEyRE+uy9jZNsYDrc8eJsxf95oTIfF+CAAcJzsY09ln32B+tParBmRYxYZ87crKjhjnOgBlrqP1qUfeNh+9wM0DHPP3SOfPZzFooruo+qekMiZaGtv/dxX7Q8/ZtHIUPsHESFnlMlp28ye9sjdLFGjBjW5kmmFyaG+PyGQ8/7b7+38zoWsrjb40wGZzTXddE3kc4eP1ulQUB1FW0f7ty/IPfEsAAAiEGE4nLzw3MT5Z45HRVSTIgk5S911X9cPfyG6upExICCS5q47Niy+0pi3jWuZGKklT0ezVryx6UvfJCuPmo8k7mq27V3JC8+p/ekF5AjgbHIF8MqSw6O/6OlrPfzLztoNaBpQeFsD5kXTRGdX7U8vSP7gnNG7o7z2N514RuYfj/LmJiACIEAER4iu7sbFV8RO+rLSHcZCDiApkPPc8y+3fuEbqGsYCgFJAASGsqPL2Gn7lkfuZvHYKDuJiGpQqbvv7zjz+yxRA1L6XywlGvq0f92jz9160u06lRRIFe2kBID+6/6cf/s9DIfIlxmcy77+8P57Jc4/i4iUYD+qKZESETOP/Dv76L95cyM4DjgOCEm2A4yxWLT3qutlJjPWQEMCAsYAoOe314IQGDLJtkFIEILyNmuot1as6r/1rwAAntgbDHfj45yEiJ3whejxx8ruHvDTSogIdV129fT89lrVj+I0TgYqSA4l0yPnzsZN/bfczWIx8PM1uKtuJFz7y58g5+p9j1ZEIAIAa+lyIFLqcnEHkRINw1m/0Xn/IwAI+lKDmkVE0dFlv/0ehkNQIiG5apeuWa+sABglhQHVjYgAUHvxhdqWsyiXUyLLoKkAIVhNPPPAo9YrK5XYPolKS4VVWUkA0H/znc76VjQN328FOKe+/sR53zZ33ZEcx1X0x7KWymzWbXjQXYjgCMrnx9d3sm3K5yFQs7DU/42qrYJyS47QpjUnf3YBWXnfLYOIgDPKZvsW31r62817DeNEpcjh6nsadza1p+74G4tFQA5ZNoiQM5lKGwt2SZx7GgDAuIzH+pazEAFwsO2BhGCJOG9uAhijWIcIAKw2wRvqwXFK7yUiYAhC6FvOVD+Pukl0X7yQseM+H/ncEbK3D7jv4iFZTTzzz8etlW8gZzB5Fo9KkUMt7ACQ/ts/nI/WoWkOzT0hAAAEIRLnfgtNU+m3Y+MFYwAQ+cLRvLmJshbqJWk4hiG7e8OHHqDNnKZyAsbQeQByBAuFol/+nOztB133bkfOQUgwjOjxn1eXjr7LWKIxJc47AyNhEDJg8eDUn0rdfq/6uULvaOTZrUirSsPUNHKc9D0PYsgEX82Nc9mfCu23MPrFz7pf1VjNPogkhNbSVPtfF1IuJ3v7XfOlEGLjJmPHecmffE9dNmaJnzMAqDnrlPARB4n1G8m23WFlsqKjM/mD75i770JSwkiq7KDeAhEwJCHMBbtEv3i07O0bKpm6Yk00mnn4cdHW7lrDJoMiFZM5pASA7BPP5V97k0Ui4Gc2VjNVc+631PU4LrUNOScpY//xpeZ7bjL33A11nYRgyUT8lBOb77tVmzl9NNYIn2YRiYhFI023/zHxg3N4UwNJiZzr289t/NNVyQvPHap2jbJd7981Z5/KahO+8W9EhKbhrN2Qvv8RNTmTsnpUxM6hskOR846zfpC68++sNgHOkIWdMdnXH150cPOdi8cfyjAweogcx1m/kTJZ3ljPG+pHaecOGkKppVz09IrWNtR1beZ05TIcn+G1MDug5qfz/13Sf93N/oZBxmQqHdprQctDd7jmnAkPUq/AyqEmlHPR1pF95gW1swbJ/PGvH69uwfGZipUxVOUYCgGM6VvO0ufN5Q31JMS4mQGe8wwRlGCbTBjbbaPPmQ2G7mY1Kups3uIR/9pXsCbubzKWkkXC1vLXrZWrEBEkTXyUZGW2FUkAkH3qebF+I5qG7wRRNqvPmxs6aF8AGNvOPaQpANegAoXCDUoaUH7RcVsY1cKAjAFjIIlUswDIOXoXjK9lcP2Cxk7bh/beg9IZNwKyBEoslf2p7KNPAABMRi55+clB7ugh++9n/C8gAsZkNhc99kgWCZMjADbbg1DYlZAx5Aw9Y3nZmsWyN6vYED3uGNdAN7BNRASSaBjZp58HgEkJvq/EtgLIuejusV56FcMhkH4RDLbN6+uiXzgaAIBN9fidSgDBXS/DRxyszdmKcpYP4SRhOGSveju/+l1XvplYnaXc5CACkgCQf/V1Z90GNAyf8TBGmWxo78/o285xJbtPTHRo+aCkGUfwZCKy6CDKZn13FhX6ZC1ZCjBGD0A5UGZyKH8KAFivrKR83l+YQCTHCR2wV3HA//e4UZgKAIDQgfuApg1VfBBReZitZSvUzxMsdlRgW2EMAKxlK1ANeCiEYPGYufceAAD4f3JTAYCCWAoA5q478pYmfx+QJDSN/GurKJ+f+CI2Zd9WABkT3b32ux+g6benIFLO0rfa0thuLgAA+wTEDFcKiEpn4c1Nxo7zKGf5LLREYBjOug32hx+7P04gKiBzAIj1G8WmdtT1wYNRxmPLMvfcDUMmCTGRQ52ikBIAQvvtBQEOIORc9vY7768BAJATKpNWhBz22++6EtbggaJaTc299lAX40hNERFJ6QaUq+BvuRlh5ZVuU4hinPoowt+LO8vC3cE0fUROJYhImX/rHfXzRC605awmSORa8fLvvE8DPd1FCIHRiD57CwB3XfVtyF1yvQprWDBWFkK6lafDnfdRhwWN2CYwhl4HRjfg0mpmXtqVV/+OpBiuzcIMaNNbeF1S9qcGCxYFmdR++z0oabmMb20YlLvUJCIAiHUbkXNfcy8JweIxroIhggsueN4ZIrLfX2O9slJs3ASMaTOmmZ/ZVZs1Q2WpqMjQEeertIilusVZt8FausJZtwGk5C1N5oJdtDmzkTESkhiMpk33ZXvdYEy0dVhLl9sfrYW8zRrrzV131OfNRc5JSMJgQz4iAPCWJt5YL7t6YKgUTwAaFxs3AWyeKXnsKDc5GAMAZ+160LgPNxDBdnhLE69NePMycMI9ZhBynntxWe+V11svLZO9/UpAQc5ZXTK0/97J888ydt6BhKARi78OZFt+1ereK67LPvW87O4hx3HbTNQYu+5Yc+Y3I0ceSlISjMQPz+EnJXJur1nbd9V1mUefEO0dZAsVxISxqLHz/MQ5p0WOPoykJElBpZhJStQ0PmtGftXb7lgG9V/TRWu7TKVZLDqRoT9lJgciUj4v2juLa/7AP5Nta1vMRMNwywcOvd0NSxbdv/5d75XXqW2IJWo8kzNZ+cz9D2cfeyp50fdqzjrFXduH7RUVfIF9i2/tvuRySqUxFmU18WKbQuSefTH31PPx079W998/RtN032IA51xzDhFynvrbQ10/vERsamfxGIsX2wQprZdfbTvp5dg3Tqj75Y9ZPKb44dOmlMCYvs1WGd+9mAg0Lrq7ZW+fSj2fMLGjrMuU8kX3pSiTBeanlCOClNoWKsDOJ/zHfYuInef/rOeSy1k0whJxN6hMCBACpETGWG0SNd51wc+7L7kcGVPhDr6fFHn+cca6f3VV53k/cW9nbECbiCweY7XJvt/f1HHeT0p64z9MN4CZsf4/39l+8jmUyfKGOhUd7bUJACwWZbXJ/htvb/vGd8iy1MpBg6fEnQRty1mu1ct33vK27O4FmFDXbPn3MJlKy4yPMRgKI+NNDWrEPheoGb/5rv5b7uLTW0BK1y03qBXHAUTe0th31fXpfz5ejFn3mVW3KGzmsSd7f3stb25U9lmfNoUAIfi05tTt9/bdcJvLHl+4SWzcWrmq66eXsmQCdZ3s4DZbmrOPP9V96dVqgL4NAgBvrAdN8+cGQ8rnZW+fN4cTg/KuHAAAlMlQLjeM5ZPVJUsnZcAscC77U72/v5FFwiBE0K5fUBAANN531fVUEF19eqRc+QC9V17vujOCaaQkVhaP9l17k+jpRc59XwQVqgv1Xn09pdKoaUHlndxf2jarTaZuudv+YM0wMX8smQj4ogCQke3I/pQ3yROD8q4cBABkOxCkx6pHxmL+fxASADKPPeW89wGGw0Fv0Z0uRJCSRaPW8tdzz74IEPBRSgkAuReWWq+sYNEIjNQmSYmhkPPBR9mH/xcAQPqZ6VTtng/W5J54DuP+yTgDL3fz+dL3PuR2ye96FosOF84oJeVtb5InBhVQjRxn+GhvNPShv/Q+R2vJyyqlcVTaPCLlbeulV1QTPgZZ5QV8YRlY+cDvckB7rl0hp9r0LYUgCQCsZStlb99o/B1u0JCuWUuXAwAMyWVyjWEqxt1/5UCSEuxxJuCMGxUI9lGH6Az3zICHIgKA8/H6oK3X72GEDO0PPlK3U0Cb9kdrPWvSKNoE0LizZm1wVwkAnDUfw+hjjIlQ0511G2TOClweOB9O6QoQvyqK8pMDNW3474lyuYA70f3rmDQ1xMAGvSdmc6NrS11Nyjs4wlU5a2wmB4Zk5cHfnUTuwGUQfQkZ811xK4rykgNB7Rq6NswCLtMZ/z8QAQCrqx1DVAsCEPG62sALCACA19eNwWmics6U1Bx8F6urDdQ8fTsiJEvW+EfUqgsyGaKAgRMA5xgyvUmeGJSVHCq8UtdR14b5qsglh48eCwDG/O1I5TGM9Dpd6xeRsdMO6uehNjX1FGOn7ZXPb+RvXS0bjmPssJ3XJfBpFowd54Ghj5ZzDCGf17edo1Qb30tkOhu4HRMB52ia3iRPDCogkBoGavowYofMZEGNsmRmERGQAUD48AOZOoNnpO1cFb1g9XXFEPahtzAGAKED9uZNDaMqua+UoHAofMRB7jMC2jQ/s5u+9Wz/2M+B8Ey4kUWHFAc74AoAAMpkgkdNyFlh5Zg4lJ8crCaO0QhIX4UFAUBsaHWnZHAaD5KU5m47R44+VPb0gjbs8kMEuia7e6PHH6tvtUWgfqTyJWdOj57wRdnTB/pIbWqa7OkNLzo4tHCBm+3oaz4RgkUj8VNPkqkMDFv/zyu1a+65W+TziwDAr00CAGdjW5ArmyShabDaWjWisr+yIJR3W3GT01myxn/xJALGnLUb1BwFzWnyovP5tGZKZ9ztaUjYrVvkpLff2GHb5AVnjzBlyAAgcf6Zxs47yJ4+JdbREKVXVV2iTJY3NdZedMGgQQ2ZNgYA8VO/Gj50f9nZhYbh02ahBB7ZNhp67c8vRM5JiEGVnLx1RXy8rjhLgyAkRiK8qb6cL2sUKHeAsSRE5E0N/lluRGjoYkMrWfmhGh2qcoBC6Ftt2fDHyzBkyp4+1DTQeLEpRKUNya5u3lDfcMMVvLGehETmb5FFZXsWktcmG6//LZ/WJDu6gTHUtNI2QeOoabK3HzTecN1l+rZzSIjh2lTmMl1r+MOv9R23F23tqmPgBdIjqqdQOkvZXN1vLwntu6dbHNHnJbj6NvqFGYOq6FJfi9GI++NEoeyRYBIA+PQW10g61CqlaaKt3XUTDPprobwrCRE+eL/mf/zFXLhA9vTK7l7K5lR4lczmZFe37E+FDzuw5Z93mLvsSELgMOn5bpuMhDB22r7ln3eGjzpU9qdkV7fMZt0wsFxOdvfKnl5zwS4tD94ePvQAr8TlcG0yRlJqM6e3PHBb7KvHUS4nO7tlJku2atOSvX2yq1ubM7v5nhvjJ315mLKZ6pMQ61tBC3BlOw5vbGCh0ASX6iiny95zuOtz5/iX2gFATZPdPfm33ws3NUChyuegFlSAjLnzDi0P3JZ96vnMQ//Kr3hDdHYDIm+sNxfsEvn8kaF99wTGaBQnLRbblFLbYmbTHddZLyxNP/CotWyFaO8EKXld0th5fuSYI8IH74+moZxq7ulaw7fJGEnJ6pKN111uffub6fsftl5YJja1ke2wZMLYftvI0YeFFx3MYlG32rWvqkEEiM7H65wNG/3TfBDAcfQ5swEAhERt4mLQKxIJZuw4Dw3dPyKSc5nN2W+8Fd5/L19ZD72inEKCxiNHHBQ54iCy8jKVBkQWi7pCg4rMc6vSjkKvKbxLAAjtuzC070KybdmfBiIWiyrzgwoCLYn2G22bJKS5207mbjuR48hUGhyB0QgLh6BQV9m1CvouRW7U7fuyq4fVxAdNmhodERg7bq9+Ueb3NSwqQg5t9hYsmVA10Qb/lQgZs1asUj/6xOko05LihwrCA0DT4Iau1nNX1B1dgGBpq1QgEwkBBKBpvC5ZrGNPAJyNKSvfy7QutEnAOU8mStok4Ly4tvkW8SECgPyKN3xVFSyo1vq2W3vTO2Eot8yhyDFzmjZzmn+1NSI0zfxrq2R6uAqQ6vWgKrOkZp/Iq2E9vjx39LKiOUfOoLD8uKXptXHlzpcmcGsaqGz4YpvayG1yDgDW0uU+mRxqwmyH1SX1bbbyHjdhqIDjTUjkXN96Ntj+QW8YMp0P1uRXvgEAIIet4+lNvZp9FS5apjz30jbLkDtfmo8/yjYLYW/2mrXWylUYDvlsxCqwctZ01thQhlGPEZXIspcAYO61ILBmC2Mym8s+tQTgE3JqW2WgKmgDgLVkqezoHFDtzr2CgDHI580Fu6oTria4h2UmByK6Fuv998JkjW9AHpBE08g9s4RkQfaeAsdHTA4QASD7xLNBOrNS/kMH7wcwtsqFZUEFVg5EANC328aYt01Q2QkWDudXrrJeehWgnNXQaCDKNqKKNYucOes25Ja8jLFo0Rultk7GQNOU7d9csLP7+092rqwatSOQsdC+C32rMLh1NjPZ9L0PluFZJSfxgJCu7URKEJud5OidxKOiyQstj+Y8nlF1W1WFv+2v9up3wRFkWW6GZs6SmayyoYn1rcYu83l9Hak9emJXjgpUEyRStqns089vOu40Fgn7C+GOw2qT05+8jzc1jvN4gJLMIjfDsUQLLeqTQ/40mhGUJjl6zyr+ST10jOr0oEcAACKm7n0QJPHmRhYJYzwGUsq+fkpnRWens3aDvWp15IufjR6zaMwHP5QDlSo1iYgym9t46Jec99dgyPSvWdPVXX/lf8dPPUmVPB/TZzE4azJn5ZYszT75rPPBRzKb4/W1xs47hI842NhuG++aUSbWeifoAAIy5ny8PvP4U/llK0RbB+iaNmtm6IC9wwfuzWri42PeeMbolW39dJBDGXp7fv277l9exev96mwiykzW2HmHaY/chYYxtoOJBmYjZv/3me5Lr8qveB0c4UZiSiIhWU0seuxRyYvO16Y1j/JUTo8ZyJns6++5/NrUX+6RHV2ACJwBgcq21edunbjg7NgJXxj/SWEEBCW2Mk/vJSjEdxSojCwoj7LSqMxhPMoDzpj9zvsbFx1PtjM0jUW5s2V3b8O1v4md9GV1aNcoP45in4Xs+Z+re6+8DhiyaHSAyIYIQoieXn32rPrfXRo+aN+RjwSn4vmm+TdWd5x9ofXqSpWzNKBZIMrkZDYb/8YJdf/zU5W/OsgRP/qJguAbvWFOyrIBlTupyav923byuZkHHmGJGp/iJIiUy2lztpr22D1eivDI30dJBeDu/7m65+LLeEsTAAxuX82mplEqDSGz5cHbzF13GqHUdYHTzsZNrUef6KxZy+qSYDuD+KSuAc7FhtbYySc2Xnd5ocLwOI1UQa9gcg94gwk4qSl2/LFBNk2SEiOR/BurU3+5FwBUdtCoyColcp576dXeK/7IWxrdOghDwyAAyLYxFqV0puuHv/B8K/7KS8mDu3/2a/v9NayuVuURDXpJrqzqOHx6S+qOv6XueVCdgzFWmanUJ+B3BShtq8z681hQsSM1oFBn87ADjJ13kJlMoFcpFum95k/O+o3usXgjtayWFwDo+/2fwHYA2TC5carmKauJWy+9mikUmQ/osZsbbb3yWuahf/HaJATHnBZkYcFCob5rbyLbUQdZDtvvgsrtOYkQVXwT+kKZ4QvU9IjiNTUBKLdXdtD8OQINo+bMkzvO/D5EI+QMyayXEk1TrNvQ/V+XNS6+QgmEI9SkViv/x+tyS5ZiNDJiNqKqiAAA6QcfjX7xaPUD+rTqriiZfz4m0xkeCgWeYlkYnyoim1+12lq2IrT3HiClf51hJcoAgCRl5XTPbsvlZE+f7E/J/hRlsyAlCbd8NnDOohGMR1lNnNXUoKF7JUOKW1jlpZCKkcPNqGcAED3umP6b7rCWv8ai0UGSgXuqWTKRvufB8BEHx447ZuSjIZWP+43VsqeXxWMjJ7mot2gY9up3ZSbDIpHAT5xzAMivfENJoKPa8hmClc+veD209x4+H7RHC/VGGRKR7O1zNrTK9g7ZlyLLciPOh8SjC9UaZxgOsUQNb27iLU0sGgEvitaTvitGkQqSAwtVkVDTas45rf3kc8HvqyUiJMKQ2fOLy0P7LdRamlyxMejLIBWrvYlsZ7TzosITO7tkb797+EtQor3jOJs60Ddcz6dVQkDAQj7m0IeWWClISufj9faHH8meXrAdYAicF0NZ/aID3WfkLJHeJNa3ommwhjp9m615U0NxCamkIlPZGlMEbpR59PNHhvZbqAqiDfpwi7ntH6/vuuBnRct0mV0JIweMFTo06iYRAYFsW9t6ywF3qrp5JcwQrW25p563lr4qO7sQEU0DNQ09WgQIyIX1hqGuqUNexIZNuWdfzC15mfr6vWp3lfO5VJYc7vilBIDEBWcD9z/jwk1PSibSD/6r++LfIGOqOIc7R0NfCYDW0oTDJl0OvkUIVptg8ZjXwlAouy1vrCdn5DPhVFyq6OyOn/6NxFmnEJHaQ4EIUB1dLRGRLMtaujz3/EuyuxcNQwUEjc/Xg4hoaKhxsaE1++Rz+TffVhUlKsePCalOxxgJET5wn/gpJ4mA83aV8MHra/uuvqH/lrtR05R04m3YpZcCgLHzDqw24R8SMGRagSHl8sb8eW6sbxCEAABz913ItmFYpZoKJesjRx5Sf8Ulg4REz8YjOjpzTz7vrPkYNQ01Tptf2V4SAKBhIID9xurccy/JdMZVrSuws1ScHO46wRgAJH90nrHDdpTJIPfJaHLnNB7t+tF/Z59Zos4PxKFbMiJJqc2aEdp/b0qPkHAGUDiDEiHyxaPdBoL6iQwAIscsYsOWZHHtJdmstsXM+it+gYyBJFcHKWGGvWZt7tkXKZtVOa7lsX8X1FpAxJAp2ztzTz0vOru82Onyrh8TsXK4WUBC8GSi9r/+n6flDxk4kpTIGQC1n/zd3AvLFD8GiWwI7gtPfPd0DJkgBAYnz7m5cT29of33jh6zSIV2+veSwD23cZf50S99TnT3BOVOenytu+xibcY0coRnlSciVf3dfuf9/LLlgKhSIqCs5k7P8oGGTpaVe+4lp7XN5UdZ95cJ2VbUrDFGQkQWHRz/+vGis8c3FdZ1ehkGZbJtXz0z9+IrqGlkO67hy7tevcXddkr+8DzR0QkMg2KVUdcplWb1dXW//hlAIRPfP+yqaP+u/fkPjPnzZFePynMshQpGkd298dO/HjniIHJc8xe6Kx8gQ/ud95U+PG6H/ugmFd1QOimtF5Y6m9rLzg9+8cUXV6LrQ0dS+C+aey7IPfGMs6GVhcyhxk13zIZO2VzmH4+aC3fXt5wJjgA20PmJCEShvfcAgNy/nyUh0DTdRHtEYKhSnmR3D29ubLr5GnP3nbxsxOFMWypPKRoJHbB3bsnLzntrMGSiprmnOyCirlE2p20xs+Ha37BIGNS6WOgPMmav+Ti//A0vI7ei/hEv3wKI5IZW1livrDjl0m8r5XjzgRLWhEDO86+/2XrsN8iyXJO5byljzsmy0DTrr7k0eswiUvxws5gKq5GUyHn6ocd6r7o+v3IVWXnkTBnCgYjVJsKLDk3+8LsqDX+sLnvR2dVz+bWZv/1DbGp34/aAQBLZdsMNV8YHepLVjaK9M/fci+N04o9hIgeUrqDCsakYCYcO2ldlTZbl0RNIDm/qHQc1LX3/I+2nnadK8voOxuWHbVPOSl50fvJ7Z6rQrNL4q2KwTz5vLV2RffI5+4M1lMny+jpj5/nhww7Q58wmt1h2kVWj6mQhR8bZ0Jp94jlr2QrR1o6aps2aET50/9BB+3rtoGvUQMpZ2aeep0xmNCwc/+yp4Wgc3Hh0d4VAxiif59Onmft8BjbPS+xhQskBA/nRc9kfui+5jDfWQ0DQvbtmAojunvhXj6u77GIWiw5YQiY8THCQ3dP7ihHRWrrcWbNWWasqxQwpkXMMmbKvnxyH1cSRMZm13JpKjJFlGbvupM/d2i2lvXmYaHIMsgS0n3F+6o6/8abGoLI77kvlXHb36PPn1f/mZ6F9FwYtIQXjPAKQm/ShQlPHsQEXLEse+QrNAiAMejQiOhs3WUuWVijLucgMXadsLv3AI/nX3wIpWV0yfNiB5h67kJUHb4vRtNDB+7FoZPwhSAVMkEBaxECna2TRIfZ7H1qvvsbiMd86wN6LZ9GIaG1L3X2f7E+HFi5g6ugaIigkl6EnjRZC+zfrGNjCjW7zxWbRa7a4oRDlly6nnFWJeNIiMzSNHKf3mj/lnnmBbJuyOdnWkXtxGYvHjO3mkm2DWjxyFkipTWv2JnDcj57Q8zu8eS9K1IbeeMOV0WOPEu2dqOu+kTjq9ZDjsEiYhcO9V13XetQJ2aeXqDRaUOcjqSuLb3PssezDdnj4ZsW6DbKrB/UKiBoluwkA9F13S/71t1htEnUNNY6RMJpm+v6HHXVoGgAQga6JdRtkwfmyOWrtZJBjoA4Ght74pyujxx4p2jtUFd8g05OKxeX1dfnV72067pS2r5+dX/mGSxEiclyKBLqyyg3Pw+x88JFaRsouaHiFYkDjfTf+xVq2gsVj5DhuDLIQqHFKZ52P1ylPk6u5WHnnw4+8To4bk0MOGMQP02y88arolz4n2tqBMwzmB6iEl0iIRSKZhx5rPerEjnN+aK9+FxlTfi/3wLaS4J3NhRfBNShFqhBLIbq6RVe361Er47JRIvmCafbf+tfcsy+q+BUsUZTUpV5Qi7sea9zZuInyo6ieOCwmjRxQyg8pwTAab7o6cd4ZsquHCsU5Au8SEohYsgZ1PXX7PRsPP27TiWdkHniE0hnUuGsgV9uNF103Fq5QKSGkdA908uzu3owTgSqOOAov7thQIrazcDh1133Zx59WzPCmhTy7USSibTmrNLoFGaN0RrR3ABTiB8aFCRdIB2LA+gEQOexA3tKU/deTICUagTph0bmAiJEwAthvvZO5/5HMQ4+J1jY0DF6XZKaplFgVzweSgORw/CBw8yi9zEdEJeQi52Db9jvv80TCs2GQogtRftVqsvLlPDy5mJVDLB5N3/dw+v6HBxmE3P9hjFLp6Jc+G9pjF7KsAfR1BBqGNq1ZbX7jW0ImXJX1n43iAX2oadmnl3R8+/uirZ0lE+A4w0t53jSBisrM5FjI1GbPMvfcPXzwvuZnduMtTSppavR6nWcjEW0d9lvvWEtXpO9/mE9rbvn7zcXILpXVl87k/v1MOQ0bJflaLB7L/OvJ/lvuZpEQUIkxXqnZjMn+VOTIQ2Jf/4qq1F46QBKCJRKhQ/bbHFvtlCDHgEkRAjXNfv/DjnN+lHvuRZZMuOU7RzM8xRIpybIomwPGWF1SmzFd22Kmvt0cfbs5+pyttFkz0DSAc1VeEgBACHIE5fOUSovWNmftenvNWueDj+z31zjvrxFd3SCETGeSF5xVd+lPyRGuVCQJGTrrN1ovLnPbGTAaz0lbMI2M0qZe2CxYPJZ95oX+G27zipwOsO9xLvtToYP2qfnW1yBvD/WnqK05dPD+bs7VuMhRwRjSscGzf2gaCaHP2arlgdv6/nBjzxV/lP0pVhMHKVSR0xFm1q0hZmI4BARk5e3V7+ZffxP+IQEAo1EWi2LIAMNE08CQiYhk5cmyZCqtKEXpTEFB0NA0WDQChg6S3KPpgNygHiAApFQahjhCB1gzTdM1nlkWFaILhosUKTAj9/Ly/hv/Akp9K1mZPGaYCxfUnHIS5G3fcwURkfI2ZbMQi477nUwZckAhkqVQFhI4S3zvzPDhB3X96BfZp5eweAwNY5izvQZNMziuTR3CIYyE3YkTQqbTkEqBW7lLKie7u+SoKl51yaIxVMkftg0ad8mBCF5knlvHfWCyhceMUIhSKevV12RPH6tLGPPnYSRC2ayb0u3rS1LMiEXzr63qu/4WQKa8xIOZkUqbu8yv+fY3QB2+7Es4FUOQzkLj+JMYphI51KBKy/45wthxXvPfb+5bfGvf1Yud1jYWj6Ohj4oipTpFScFTdM+8GVJLsiT/dvBsEiDnLFkz9CFkWYOWDZcZpmm/+37/n+901m5QF+hbbRE/+T/0bWa7lfIGPqLIjGjEfueD3j/8GRyBuubDjHRG33ZOzdmnImdkO8FLEQLBiCfRDI/JVGWDoLZPBECNq7oUie+cNu3pB5MXnM0iYdHZpWzJw4d5Dm20+P9UwhhfLXdwFgkBYxgO+zTrCBh8rRte2vfHm511G1k8yiJhFos6H63r+e21+bffc+NYSyjlMQPDYWftht5rbqBsFg0fZlAmq20xI3HutzAcGpYZhc6IzSojNhXJAVBcvd1Sk0Lwlqban/9g2pP3Jc47A0Om6OyifB41zdVTKi1WM4aRsNuxEgyOcFYhBKZpLV0u2jpcH7JK3omEKZfrvWpx/q13S/lRZEYoJNo7e69eLHv60DRJDGFGLseaGxLnncESNUpxHWn5pFEFYA8z6MrO6ebBS+pS6zAJwWdMq/vFj6b/+77khefylibZ1S1TaQAYUOi+IihYIYecGTy000AkOrqAoXewsvv6DZ1yud6rB/DD24ZkX3/v1YvFpnYMh0q1M9ckaFksUZP47hlaUwPlcqMMGdnMGZnS5FBzjQVFpkiRLWbUXnT+9KceqP/dr0ILF5AjRGeXzGYBAJSrpYxWB3DfN7lnCA3MyBrqoycChqw2CZJKLQWF8NjB/FCnL1A213vNDc7H6zASHswMxijvYDic+O7p+hYzZCY76mAiBG2zZMopT47C1MIQimBNPP7NE5v/cXvLo3clLzzXmD/PZUlvH+VtQCwSZRxUUYGoGgfOAZGsvHvm7yAMOphYWS2tvLn7TixZQ7ZdGhk/mB+r32XRiDrxo/fam+y332fRiA8zhEDOEmefos/dWgmzY7BbbB45Jtl8PjaUUkRZ3IUAxnhzY/jAfWJf/XJ40cH63K1ZJEyZjOjukf0psGwv4A8YAjIVe1z4pxiN7P7jGuYJbJssi9JZmckiQ55MRD5/pD57CygEpwEBIsrObtnZVWoEc5Mw6pIsHreWrkCNlxZtcq1nukZW3lq2Up+7lTatuff3N+aHRLQQETIkSSBlzZknm3vsIlPpMTADAaTUZ2/BEjWjTQof2sZUsZCOA6XVBFVZey/Qt6fXfv0t69WV+Tffcd77ULR1iK5usiwQUtkGAEDV2gJQUWMEJAERNQ00jUUjrK6W19fq284xdt3R2Gl7fZutWW2iVAZUBgb7vQ/yy19Hs6QiXqF2FItGMv/7TOqWu9AwYKBt1BUjchZrqNdmzbBeWcEGnsBdfIqVj3/ra+GD9lFpxmOyWJAQoQP34fV1n3zz+eZgAEtIxYAVnSBCyK4e0d7prFsvO7tlOkP9KZlOUyoj+1MkBAuZGAqxRBxranhTgzZrBm9uYLW1LBEfxuDtsnBTe+75l4ZmzXhus8zjTwfygzFyHLAdDIfcqjWlTjUEmcnFv3585KhDZH/KrTNJoxUyVXpH6JADWHj8wehTzgg2HhRWbFetdY8ukG4pGMZ4Yz1rqDN22HaU7XmeERVeRIUYwaHhqJiIo2lS3h7glVW3M5D9qcjhBwJQ6pa70TDUNlGyv0jkHDTNZ81AlOlM7PhjI0cdIvvTBWaMxdApJYvFFDPGPa+fCnJ4wFLbZzGHlqQEAgJZLOQInhaKA0o7qsQ3RPICiWGgvjrQrMlCIVYTF23twLQB17j8YLI/FTn8IABM3XI3GvogfqhWBjND3XXMougXjpKptMrmGgMzVGS1lKy+1v1xvLrbp4scA1FcS/0cGaUXDr5+NI0Xwm14S5NobRuchDiYHwcCgNpfSvnhA8Zkfyp86AGxE78gM9nxRM+r67nmFlncjHDaTzM5hkF5wi8QAYC3NPnnqvjwo7C/+IkyRUf8vnvGv3kCFLINxvHpkxAsUcOGOcV9dPiE2DmmIArCI4vHeHMjOI5aTAZfU7pTHH5Q7JsnUD4PJXWrFQru1pS5YJea07+mqvqPgxmuu1hIbeZ0ZIw270CKKjnGD++laVvPBsZUEsuQiwL4oSI9C8GqqHGZThvz59WcdTIAepEfY10zXDt9NMJnz1Jd3JwVskqOzQUR8cZ63tykQnx9tAMffpwocxY5AjkHhqhx2Z/Wt9oy8Z3TUNfJGdndGtQTQATH0WbPYqZJcnMz3v6PyhzlQcneoM/fTnR0BgaTDpA/0pHDDkRdS/3lbzKVAmQgpT5368R3TsVYhHL5EQq0B8BLQmbJhD53DsBmu90+JUawSYS7LwAyzK96235zNZpmIEVKEw4iYWfdxvxrb8pcjjfWm7vvjKZBeXszEyrJccy9P6NNbylL7l2VHJuNkkwS67mXRFv7MEkVnoCpLJiFHEagXC4w4G90XVAp9vp2c42ddygWsPtklWD4FKKkeItMZ3JPP085CzUeaMwohAG4ZtyC2W3cOQQFt36eNzWa+y1E7yjnzV45qgLpZsOTJ4hYNGLuuQA4V3Fc/h8eYqHcinv8cTFtf9zMsG2WqDH23A0Zo3JZcarkKA88fkjJG+rMPXcH121b2YXZYwZGIuZenykWfCpTwevqtlI+lBz05Gxqt156BVSR/xKPa/ke5frnKJ9nNXFznz2LyUvlK4VeJUf5ofghunqsl16hdBoNI6ju2Tjb96I98nne3GTsuVvZ1wyFKjkqAsUPmcvlX31NrN8Imo6cbT5FiguG4wCRPneOPn9e0S5S7uMTquSoAEpLawA4H35sv/k2ZbOg6149gXE0CAAqjRYchyWTxk7b85am0tJ1ZY+/r5KjMhhYdFBmsvbb74m168myQNPc8mVjyshSkUdCYDSqbb2lPmcrLFTfrhAzoEqOCmLg+oGIMpV2PvxIbNgkVbIuZ26I15DUTHW/OgPQLRnCOUsmtJnTtS1noWmUNlshZkCVHBXHEIqQ44i2DtHaJnv7KJ2hfN4NkC7mOKD7L87RNFgsymqTfFoLq0sWTrcs1GOp8DFvVXJMCIpelcKrVzGq2RylMzKVokzhAEAEZBw4Z7EIxqIsGkHTHFDtY9yVVceOKjkmEEQASKq4A4zi6y9x1BWDqCeEFgpVckwOBkx70CsYWIxl4jtZJUcVgaj6VqoIRJUcVQSiSo4qAlElRxWBqJKjikBUyVFFIKrkqCIQVXJUEYgqOaoIRJUcVQSiSo4qAlElRxWBqJKjikBUyVFFIKrkqCIQVXJUEYgqOaoIxP8HGNXsHVxFqjIAAAAASUVORK5CYII="},
   {name:"Baustelle",text:"Tagesstand, offene Punkte und Material",href:"../baustelle/",ic:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAGYktHRAD/AP8A/6C9p5MAAAAHdElNRQfqCg8LMzi55Kj8AAAaI0lEQVR42u2deZRkVXnAv++7r17tvc1MTzPsm4CAgshEOVHABFwSCZoExLAGDFFAjgc156iJ8SQeDcYcFT2KuBOEoIiCA7LLIMswwAwzMMPse0/va21vuffLH/fV0jPzZrqrqquqm/s7wzl0zfSrW69+797vbt9FZgaD4UBQswtgaF2MHIZQjByGUIwchlCMHIZQjByGUIwchlCMHIZQjByGUIwchlCMHIZQjByGUIwchlCMHIZQjByGUIwchlCMHIZQjByGUIwchlCMHIZQjByGUIwchlCMHIZQjByGUIwchlCMHIZQjByGUIwchlCMHIZQjByGUIwchlCMHIZQjByGUIwchlCMHIZQjByGUIwchlDefHLMKHkiM7yJsy1azS7ArBPk0tRfMzMgohDMjACAeJBfAwBAZCn1bwV/APAgvzW/wHmYh5QZELlkAzMQIREzV/296t9lpUCpkiiIGHgzT5lHclQ6oVRJCABARDkw5O/Y5W3aiqlk8qIPlF4PvxgjIjNn7/4NAETecrx13NGiq7P0i4EoJJCwVM00+xbUmfnQrARfJABICQBABEIAgBwcdteud1a+4ry4yn1jkxoZlUMjyYs/mLzoA9N54vVlJ+64s/DcStHVKRYtiLz1pOjSM6Nnn2mfdrLo7GBEAODim2LxV5p9P+rG3Jaj9GWwL4EQiBBRDg7nHn489+Cj7utvyIEhdl2MRDBqYzxG7W3Ulp7RW1BHu2hvw1hUDg77jz6Ve+gxjEWtnm779FMTF38gfsF5oqNdV1csFQiCeaTIXJVjihaC0BLseYVnX8z+Zln+ieVydy8IgbEYJROQTgUNjWKQkqWa2TtJyUoiM9oRjNqACErJoZHcQ4/llj1qHXNk/MLzk3/34ehZZ6AlWKn5pMjck6OshZSAiJbggpNZ9tjkHXc6K1eBlJiIU1dnIARz0NbU441L3VqMWGi3AYLsH5y8/eeZn98TPWdp2z9dGb/gXLQsVoqVAqLgt+asInNKjlIwKCUAohBqMpO578HJn9ztrnkdLIvSKUAAqeomRGhJAFgBANo2xmKgVGH584Wnn4u+84z0dZcnPvx+isdYSgZEQYfuNrcqc0aOys6kHqjI3vf7sVtvc9dvpFiMOtuBIagqGvk1MLPvIyKlUwDgrFrrfOIz9hmndXzhM4n3n8/MLCUQ6W7UnGtl5sIIKTNoM6QEBhTCWbNu4JJrB6+92d++SyzowniMfQlKATThAQ2+cilBKUrGqavTXb9x4OPXD1zzaX/LdhQClGKpsNTNnju0es1RGm8A30fLkqNj49/8/uRPf8n5AnW2gwoe3OY/lLoAipl9SsQBMHf/ssJTf2r75DVtN15LyYQOnOdWFdLSNUe5KZEKLct5aXXfhy4b//btKAS1pXVt0Wo3GhFZKlCKOjtYytH/+Gb/xVe46zagJUBKVsUqZC7QunIEZkgFgGiJiR/8rO+iy70t28WihQDAUmJxsqPVKPaxfUQU3QudVWv7PnRZ5p770bIAYA750ZJyMBfNkChIjYwOXH3T8Oe/AkJQIs6eB3Nh9itQxPMonWLfH/rnzw5/5kucyyORNrv1/Wg9OUr9Vd9HIbzN2/r++uO5+5eJBV2BLi2vRSWIyL5EIaizfeJH/9v/kav8vf0oBPtzwI8Wk6M0Ue77aFnOq6/3XXylt3kbLehi359DoVwlpbBJLFrovLS6/6NXe1t3oDUH/GgtOXSloc0oPPti/99eowaGKJ1iz2uJLkm1lJuYznZv45b+j17lvra+9f1oITmCOMP30bLyTyzv/9gnOJvFZFxHds0uXR1ARPZ8akvL3v7+j1ztvLQaLaE/XWv60SpyVJpRWPHy4D/eDL7EaFQ/W80uXd0IPmMyocYnBq64wX1jE1pWy8anLSFHuW9iWe4bmwavvokdB6P2nAs/p0PJDzk0NHjlDf6evShEeQi1lWgBOYojXSiEv7t38IpPyaERjMfnpRka7QelUt7mbYNX3SjHxlGQHv9oqfH1Zsuh1/YpRiKVzQ1e82lvy3ZKJedNnBFG4EdHu7Ny1dD1t+jlB6bmmALr1eGsAGD0S18rvPASdbTPezM0iMieRwu6csseH/v6dxARWkyRZsoRjFtIiUJk7rl/8md3iwVd8OYwQ4OI4PtiQef4t3+Ye+yPrRacNk+OUqhhWe76jSNf/Com4nrgvNn3pMG3gQEACUc+++9+bx8KwS0zm9g0OXSDgkTsecO3fFmNTaAdaZ370jCCJyQe93fsGvn8V4Kb0xoPSZPkCBoUBQATt/+88MwL1J6eZ0Ma0ycITjs7cg8+krn3d0gEsiV6Ls2Rg/XMtSW87TsnbvsxtaVg/nZcp4tSGI+P3XqbHBlFS7BqthpNkaO4eRUAYPzW78q+frRtVk2/Fc2k2LjEvI1bxr91O0CwgLm5lUcT5EAAUAoF5Z/6U+bXD1BHu6k2QPdcpKT2tsmf3u2sfg2FgGbHHQ2XQ39gIVipsVu/q/clN/smtArMjJbgTHb8G9+tfLVZ5WlGzKEUAuT/8KTz4iuUMtFGGR2kU1s6/+QzhZWrkAhUM5vbxspR3KMOAJM//WXTo/EWhJmBkPOFzE9+WflqUwrTUDkYAJRCovwzLxSWP0/pVJDuwlBEVx6YTuUeetxdt6G5kUfDmxVdbfzkLnY9IBNtHABmRstSY+OTP7tH/9yskjRQDr1xjcjbvK3w9HOYTARDPYapICIoiclE/uEn5NCIrjyaokjj5GAAUAwAuUefUsOjGImYaiMUBrRtf3dv/o/PAgA0aUCssc2KIADIL3scIhGYm0vJG0zuwUcAAKg5N6pRcjCDYkR0Vq11Vq+lRDzY92wIQylMJJznV/o79yBRU1qWBsnBEARWuYefUJNZ0O2o4SAwox2R/YO5R58CgKY8Sw1sVgQBgPPci2hbczrfTYPQs7JEheXPAwAQNf5halyzgoj+nj5v41aMRk2bMi2YMRp1121QkxmkJoxlN+Qti+2lu3qtHBrGSKTxn3NOwozRiNzd676xCaCYt6iBNEIODv4DZ+Uq9n3ToEwTZgYSnC84K17RPzf41jWqstIBx0uvoh0xoeg0wWLY4by0GgCgmJC5YTSoWUFEOTTi79yNtm3kmAHMaEe8TVvZdRsfdjRGDgAA2T8gh0fQsowcM4AZLEsNDsvB4eDHBtKogBTA27yN8wVoRtQ9p0HLUuPj/vadAPNPDmZddfi7etnzTDQ6I5gZiFTe8ff2658b+e6zLodO1QMAsm8gMGOONSvNtBkRARgR5J6+xhemIZU8IgDI/sFg9rmJlQeRmpws/ximaSkvmeupTAb01EbTKD5aDacxcgAAqLGxZs0uBjCjHfG37JAjo1j6vvf/1rW+zADg79nbAj0sBgA5OlYuXqOYLTm4CEBQc6jxCUCa4QF8dS4TRqP+jl3Ze+4HAPClLh/vAwCrILV+5s571dAIRpqa55kBiHhiEgCAkPe5t7NJPeXQxQ2ywUsVDPcqBcwsJbseIDbRDQAApTCZGPuv2wrPvIB2cRS/8jS48qEZkeyDj0x8/6fUloaZHtFSd4jYcYKiquI5ZVKylBxW/9XlbetzmXJaWQXMKAQIQiGQSJ+1BgyguKmxXVBMFII9b+DyT0784GdqfBIAgtP8iErnP6rh0bFvfG/o+ltAiBbZVhPsCCQCQiRCIUCIYPnxrO39qc9Fy2YQArPz4qr8k894m7aosQkABkBQyn19AxcKTZld3LeoRCwlZ7LWkYdbRx4OUTto7BgAkQsFf/suubcf0ykkaoWN/ywlpVORU96iPwAgiq7OyCknxv/y3OgZp3FxcW7d87TWQY6KVNTCXbdh9N++nl/+PBdcFFTumCBgPD4bH6DqAgMRuy67Luyzb4gIozZGIqBU65SWpeR8YcqrUlIyEb/w/M4vfy5y3NH6/te3wDXLoZN6SYlC5Jc/P3j1jWpkjDraYf8MAq1xryuLDQiA+9dkDA3bZja9jn3J5imv6tPmRsesIw9ffM8d9umnsFQoqI6DBXWQQ1fU3vZdfR+8VI2MYjIJvj9793OeUHHEdTEQ5iBa1y8Gf8tBELo/WoKIpcYmIicc2/PQPWJBp44/6vUE1hoBlEo99tX/8ff0YTKpTzUw7EPwEOozb/Xw2mRGjYzKoWE1ManyeXZc9iX7Phcclcur8Qk5NKxGx1UmF5wFJoT2pnKAgF2POtrc1zeMf/N7+m3qWOZaaw5WCom8bTv2nv+ReZw5tBZ0zQpE7Pucy7EnMRa1DuuOnHCcdexR1lGHW0cdQR3tlExgOgVKqYlJzubl8LC/Y7e/a4+3Zbu/ZbscHGbPw2iUEnEgAikr22j2JXV1LHn6AV151Cvqr3l4Rykgcla8osbGqbO9+UMCrUOxqkAhOJ9XubzoaI+d/+ex970neubbIiedILo6Dn5qeukIM9nX763b6KxclX9iubtmHRccTCXRtkEp3ZlCOyL39ruvvhZ/33vqWHnUJkexHLJ/UB/n2aD73vIUawtUmRy4buSkE5KX/E3iog/YJx5XjCuQFQMrYGbA4M4Fg4TlcS1GBCLrsB7Rszj+F+9tv+UGd/XazH0P5u5/2N/bR8kExmLBOalSyr5BgHoOQddpYFiIht33Fkc/7mhZXChwvmCf9fb01ZclL/4gpVPBmLceswoCUjrIkbOlFp/1KDMzWMJ+5xkLzj6z/ebrM3f9OnPXfd6W7dSeRksAAFh1/hZqkwNR1xbWUUdgxCwOLVYYAHJ4JHLMUe2fuzH1sY9gxGJm9iUgAmGwFq5CiLCwb0pzo8NPAJ3ORfR0d3z2hrZPXDH+3R9P/vAXanQco1HryCUA9ay+6xOQ+r19vedexPnmD4A2EZ06gfMFlrLtusvbb/mUWNjFSoFiEFROHVnZ44DwoQ7dvhT/CiuXwgSHL7MeSvc2bR35wn+66zcdvuIRSibqOJhUsxzM+ojooZu/OPmTu0T3Qna9N1ufJYgrLUuNjYslPQu+9Z+JC87TbQEQ6aBSNx/leTI9GnHIASs9xqgHQlBfA/X7BaeDMaMQKl/w1m+MvuNtB49wZ0rdBsH8vf19f3WZv2M3dbSBN1fPY6vuBiAiCKFGRuMXnLvgO1+zlvSw7+sZxylaMABCObW546ixCTWZUZMZzuf1wdUAoCfVKJnAdJLa0tTWhnakfPgyAJR2LegrSwUIpamJFqo5isPnCgU5q18bvOpGb+sO0dkOQjRz6UZDQQCWQyPpa/9hwX9/RSe31xVG+bnX/w6RmXli0u/tU4NDaiLDjhMkvtrn6+RiCyII4zFqbxOLu0VPNyUTUM6sVlGF6CQGgkrfSH0+WH0n3vzevrGvfSv724eDxSnzHh1ASNnx+Rs7//WzxUef9mlHdBMgd/V623aosXHwfCAEIbByBP1AVw5m5PVCiKhNC7siJxwnuhfuW4XMTiVd1yl7pQAQCd2NWwpPP+dt3KJGx0v/ZDZK33yIOF+ILn1H+03X6QN1ik0JApYfcdk34K7boEZGAREt6wCzkodE315fAqI4rNs+9WRqb6usQmbDj7otEin7oRfUvMlijtKMVzk4YEYiVSh4a9f7O3cDIEZq3tClZ+I8Dywr8pbjIyedUL7Vs+BHXVcQVYbWSr2JBkwRyr2SCjPk0LCzcjVnMmjbUApdayFYaYCgFLseLV4UfecZlEzUcT5lysdqhTVw84SKZ0OvYXBXrQFmPepVx6o0uBQiux7GY9F3nSUWdAV+1LX+MHLUibIZgITexi3umtfBsurbt5z6hoxE7PsgRPTPzrJ6uuvuh5GjTgRL74tmvPpa3ZqSg74nEuouUvScpdbiRfX148072l1PivugkNDbvtNds64BZkBxaldHG+6Kl/VmLa7YlFUjRo6aKTYoSCQHh91Va/Xs6MzMKG35UYr1hhSlprMnJWi2hGDfd158RRUKQURsao4WIeikFBzn5VehijHsioFUjMUonaJ0CmMxYJhONVA6ZJMzWfeVtVwsUu2VR1M3+s0DKkI2d+06nsxg1J7xVpeSTBHLW7fB27INACLHHxs55S3gedMZxgj8sG25p9fftDVy4nGsuPadyUaO2tChBqK/t9/fuUdnPJtpnBEIFrEy9/w294cn9FpzFBS/8PzUZR/FafoBAMwQiXgbNoslPcHcPUAt7YtpVmqgtAmU2Vu/sfTaTC8CzBSPFZ5ZkXvwEYrHKZWkVBJjsdyyxybvvBdsO1hTePD2pRj3cL7gbdgcXLu2z2fkqANyd68aGcNINZMGenaEfVl4biXaEUDQASkwU1s6/+gfJ3/xf2DbSHBIP4LaJWLJ3b1qYhLDpvSmjZGjerg4QeBv3aFnPaqrwfWJ9pzL6SwxWJyjAaUonSr6EUU6dHwaVB6O62/bUSpk1Rg5qqW41kaOjMqRUbQs/WM1V1IKorbo6WbPB6TyLP/+fpS6qQdZdsoMlvD39te+JM/IUQPMACB7+/RMenXXKFX+8QvOw1iUfR/pIH7Yh/QDAJCIszk5OASg1w1V+fmMHFXCAHqgWg4M1Zg0DIm44NgnHd923eWgFEtZqx+IoFj2DxaLWmXZTFe2JlQuz5msTt5dZurqwGmBqLK52DlLgXnih3cyAAoR7GbT3ZCiHwCQvvJSdN2D9W+ZQZAaHQ8mX6oV18hRLTonzdg4e14QcMDUrQM6W9D0IVK5XOy97waiiTvuLNUfh/TjwF0kIs5lOZvDVLLqj2jkqIog8y5yJhusEK7ck6IUxmPgS87lgWfWh5EDQ9Gz3p7O5yfvug8qNhnMtP7QeTI5nwcjR4MpnautcvnygjfdmihF8Zizam3uD0+q4RGuYme5YozaKMQ+WQsO4McVl5T92AcEYOZsHhZVvx7dyFET7DiV1YY2o/DymonbfsRKVn/s0ASDJfZvMqb48chTFI+nLrmI8wU+wEYmBAYuFGb4xlMwctSGLysqDkYilctnf/N7AKZkMtj/XgWieMH9nviyH6lk7tGnomefYR19BDvuAesGrroAAGC6sjXClQmumCESkYPDcnAYbbt6M4qEDWEFXVkiLjj+9p3hW9iZa8u/ZeSojSnfHwIzWiLIu9qYd7e0GSEa1XZ5I0dNYGVKDAT2PLG42zr2KJXPgd68VPWf8AneYALF86i9LXLS8ey6IUs3EKyawgYTc9SGEKVKItjaRJi69OLx3j45OIyWVc3opI5uY9EDjmGU+q7seemrP2YtXqRy+dABFSNHc2AABIrHZWkkuzgjah19RMe/3JR/6lnZNzDjkFBnZxDC27yNff/AZgBwwUlfeWn83HNUNpjL3S8gZV28Wj6ikaMaEJFZASAm41BRdQQVfsERixelr/j7mQ9yMDBQIp751QPuug04NZlW2QzHSV11SeLC81UmG0StBxhBByDCZByg+sVgRo5qQQQASqdBnzAUvFb0w/XZ8WYWEDIAMCXik3fem73/oVK2BSzGH6U6IzBjMgsUmgGGlcKojYlELR/RyFET2J7GaJRdD6k8zg0ASDj92S4MhlyB4vHMrx7I/u5hSqcqd1AeoM44qBkAAEpRKkXxWC2b1kxvpXqYmWIxakuDOkBggdNGb1nBWDRz3++z9z9EyeSBzSg4qSumYYZ+USla0Bn8WC1GjioJVnsDiJ5uUDVsImIAZorHnRdezv5mGaXCzbjyksT7p1Fn6L8Slujp1j9WvR7MyFEDiAAgerr1XpXqrqEzhbGS+eUvIJFO+XKA1mSaZuhrSkntaerqrPHzGTmqpfj9UTolFi8C39cTodVciRA8nycnQRAczIzMIc0IVohJZR2xBIm4trNBjBzVU/p+rOOOAT1kXvUCY9umhV3sy2DQopjsNmhNLtRm0CHrjCA5WzIhjjlSF7GWEXQjR60ws1i0QCzWa8dnvCavFBDE3/cePYYG+ogFz1OFQkXf5NBmBNWG71vHHEnRKCuz462JVER6kVNPgohV3YFwSMSFgn36KelrP07JJDsOOw6lkm3XXZ644DyVmV6coZcM+j51tEdOPB6gDlm3TPKW2ghSJwASuq9v8Na9gdHojBUJlpAxxaNyeNTf3QsA1hFLxIIulc9PN9exvpLvR999trWkpy6pQYwcNVM+3ICdP62QA4Noz3CjffGL15kU9IG37Hrs+9M0o7jRzYmcdKL9trcG2xqgpjYFTLNSF4qjomSf9XZMxNn3Z7YhoHLeTkqVy6tcXq8+D0ZTpmOG64rF3ZHTToY6mQFGjjpQzMLAzJRMRJeeBUKwVDij4LS4hgMRkQh1+FnxehiVazvspWciEYcvIZspRo56UPJDKbGwK7r0HRAcNjK7rXbJDEwkou86m2Kx+iasNTFH/ShuTUAiv3/QWfEy+D5aFitVl0p+6luVUpG61JaOnrOUUsm6pzI2ctQf7YccGXNWvMzZLNr2rCSpBdBxhr30zLrXGRojx6yg/VCFgvvKGrlnL1gRfVZ0jYqUKwzfB+bIicdHTj05OKRhFtKfGzlmgakbqf1tO711Gzifh0gEq9uPX/rWEVlK8H3q6LBPP0X0dM/qwQlGjtmhMnskosrlvQ2b5a497DhgWUg0szyyekWxlCAlJpPWcUdHjj9WnysIc+JIDcO+7HdMk8pk/W07ZG+/ymT0qYDBjAnCgca6GRhYKdB/hKCOduuIJdbRR2LUnkuH8RhC2f8kL9+XA0Oyb0CNT3A2x64LSpXPGgYIREEAITBqUypJnR3isB7q6giSuhTPips9LYJyGDkaQcWZCsFXr897yxc4m1OZDOeKBwAiIAkQglIJTCUpmcBotPIYlxlNtdSIkaOBMAMgl9IwHfLpDzk3tAFaaIwczWHKbT9Iaq/y/zbh2CsjhyEUM7diCMXIYQjFyGEIxchhCMXIYQjFyGEIxchhCMXIYQjFyGEIxchhCMXIYQjFyGEIxchhCMXIYQjFyGEIxchhCMXIYQjl/wFoi67dWB2gxAAAAABJRU5ErkJggg=="},

@@ -395,280 +395,322 @@ Nach bestandener Prüfung: **E-CHECK-Plakette** mit nächstem Termin.
 /* ===== Ausbau 08.12.2026 aus dem Lehrgangsmaterial (eigene Texte, Werte gegengeprüft) ===== */
 
 /* ---------- Kapitel Maschinen ---------- */
-{id:"nr-m-ueberblick",kapitel:"maschinen",titel:"Maschinen prüfen – was gilt?",norm:"DIN EN 60204-1 (VDE 0113-1):2026-06",stellen:[["DIN EN 60204-1 (VDE 0113-1):2026-06","Abschnitt 18.1"],["BetrSichV","§ 3, § 14"],["DGUV Vorschrift 3","§ 5"],["DIN VDE 0105-100/A1","Abschnitt 5.3.3.101"]],inhalt:`Die DIN EN 60204-1 (VDE 0113-1) regelt die **elektrische Ausrüstung von Maschinen**. Sie ist eine **Herstellernorm**: Wer eine Maschine baut oder umbaut, prüft sie damit einmal vor der Auslieferung (Erstprüfung). Seit Juni 2026 gilt die neue Ausgabe.
+{id:"nr-m-ueberblick",kapitel:"maschinen",titel:"Maschinen prüfen – was gilt?",norm:"DIN EN 60204-1 (VDE 0113-1)",quellen:[{t:"DIN EN 60204-1 (VDE 0113-1)",art:"Norm",stand:"Juni 2026",ab:"Abschnitt 18.1"},{t:"Betriebssicherheitsverordnung (BetrSichV)",art:"Verordnung",stand:"3. Februar 2015, zuletzt geändert 27. Juli 2021",ab:"§ 3, § 14"},{t:"DIN VDE 0105-100/A1",art:"Norm",stand:"Juni 2017",ab:"Abschnitt 5.3.3.101"},{t:"Messtechnik und Schutzmaßnahmen nach DIN VDE 0113-1",art:"Lehrgangsunterlage",stand:"Dezember 2026"}],inhalt:`[[maschineablauf]]
+
+**Kurz gesagt:** Die VDE 0113-1 regelt, wie der **Hersteller** eine Maschine elektrisch prüft, bevor sie ausgeliefert wird. Für die **Wiederholungsprüfung** beim Kunden gilt sie nicht – da prüfen wir nach BetrSichV, DGUV Vorschrift 3 und VDE 0105-100.
+
+## Warum?
+Eine Maschine ist mehr als ein Gerät: viele Motoren, lange Leitungen, Steuerung, bewegte Teile. Wenn hier der Schutzleiter fehlt, steht im Fehlerfall ein ganzes Gestell unter Spannung, an dem Leute täglich arbeiten. Deshalb gibt es feste Prüfschritte, die bei jeder Maschine abgearbeitet werden.
 
 ## Was ist eine Maschine?
-Eine Maschine ist ein Verbraucher mit mindestens einem beweglichen Teil – zum Beispiel Werkzeugmaschinen, Pumpen, Kompressoren, Fördertechnik, Hebezeuge, Lüftungs- und Kälteanlagen, Verpackungs- und Lebensmittelmaschinen. Eine scharfe Grenze zwischen Gerät, Maschine und Anlage gibt es nicht. Entscheidend ist, **welche Schutzmaßnahmen** verbaut sind – danach richtet sich der Prüfablauf.
+Ein Verbraucher mit mindestens einem beweglichen Teil – Werkzeugmaschinen, Pumpen, Kompressoren, Förderbänder, Hebezeuge, Lüftungs- und Kälteanlagen. Eine scharfe Grenze zu „Gerät“ oder „Anlage“ gibt es nicht. Maßgeblich ist, welche Schutzmaßnahmen verbaut sind.
 
-## Erstprüfung (Hersteller)
-Abschnitt 18 der Norm listet die Prüfschritte. Gibt es für die Maschine keine eigene Produktnorm, sind diese Punkte **immer** dran:
-1. Elektrische Ausrüstung stimmt mit der technischen Dokumentation überein (Schaltplan, Beschriftung, Warnschilder)
-2. **Prüfung 1:** Schutzleitersystem durchgängig
-3. **Prüfung 2:** Bedingungen für die automatische Abschaltung erfüllt
-4. Funktionsprüfung
+## So gehst du vor
+1. Klären: **Erstprüfung** (neu gebaut oder wesentlich umgebaut) oder **Wiederholungsprüfung** (läuft schon beim Kunden)?
+2. Unterlagen besorgen: Schaltplan, letztes Protokoll, Herstellerangaben.
+3. Prüfschritte in der Reihenfolge aus dem Bild abarbeiten.
+4. Was nicht geprüft werden konnte, ausdrücklich ins Protokoll schreiben.
 
-Je nach Maschine kommen dazu: Isolationswiderstand, Spannungsprüfung, Schutz gegen Restspannung und die Anforderungen bei Ableitströmen über 10 mA.
-
-## Wiederholungsprüfung (Betreiber)
-Zur Wiederholungsprüfung sagt die VDE 0113-1 **nichts**. Die Pflicht kommt aus der **Betriebssicherheitsverordnung** und der **DGUV Vorschrift 3**. Technisch prüft man ortsfest angeschlossene Maschinen nach **DIN VDE 0105-100/A1**, steckerfertige nach **DIN EN 50699**. Welche Prüfschritte sinnvoll sind, legt der Prüfer fest.
-
-> Eine Wiederholungsprüfung ist **keine Wiederholung der Erstprüfung**. Die Erstprüfung sucht Fehler aus Planung und Bau, die Wiederholungsprüfung sucht Schäden aus Betrieb, Verschleiß und Umbauten.
-
-> ! Wer eine Maschine wesentlich verändert (zum Beispiel Steuerung tauschen, Leistung erhöhen, Schutzeinrichtungen ändern), kann rechtlich zum Hersteller werden. Dann gilt wieder die volle Erstprüfung – im Zweifel vorher mit dem Meister klären.`},
-
-{id:"nr-m-pe",kapitel:"maschinen",titel:"Prüfung 1: Schutzleiter durchgängig",norm:"DIN EN 60204-1 (VDE 0113-1):2026-06",stellen:[["DIN EN 60204-1 (VDE 0113-1):2026-06","Abschnitt 18.2.2"],["DIN VDE 0100-600","Tabelle NA.4 (Leiterwiderstände)"]],inhalt:`Prüfung 1 zeigt, dass jeder relevante Körper der Maschine **sicher mit dem Schutzleiter verbunden** ist. Sie kommt immer zuerst – erst danach darf unter Spannung gemessen werden.
-
-[[maschinepe]]
-
-## So wird gemessen
-- Maschine **ausgeschaltet** und freigeschaltet
-- Messstrom mindestens **0,2 A bis etwa 10 A**, aus einer Quelle mit 24 V (SELV)
-- von der **PE-Klemme der Einspeisung** zu jedem relevanten Punkt: Motorgehäuse, Gestell, Schaltschranktür, Montageplatte, Bedienpult
-- Kontaktstellen sauber machen – Farbe und Rost verfälschen den Wert
-- Größerer Messstrom gibt genauere Werte
-
-## Welcher Wert ist in Ordnung?
-Die Norm gibt **keinen festen Grenzwert** vor. Der gemessene Wert muss zum erwarteten Wert passen – also vorher ausrechnen:
-
-R = Länge × Widerstandsbelag
-
-Beispiel: 20 m Schutzleiter mit 4 mm² → 20 m × 4,74 mΩ/m = 94,8 mΩ, also rund **0,09 Ω** plus Übergangswiderstände. Werte für andere Querschnitte stehen unter „Kupfer: Leiterwiderstand je Meter“.
+## Werte
+Die Grenz- und Richtwerte stehen in den einzelnen Artikeln und gesammelt unter „Maschinen: Grenz- und Richtwerte“.
 
 ## Typische Fehler
-- **Parallelwege**: Das Maschinenbett, Kabelwannen oder Rohre leiten mit. Der Messwert sieht gut aus, obwohl der eigentliche Schutzleiter unterbrochen sein kann. Das Maschinenbett zählt **nicht** als Schutzleiter.
-- **Temperatur**: Warme Leitungen haben mehr Widerstand – etwa 0,4 % je Grad. Eine im Winter bei 0 °C abgenommene Maschine zeigt im Sommer bei 50 bis 70 °C Leitertemperatur 20 bis 28 % höhere Werte.
-- PE-Kabelschuh auf lackierte Fläche geschraubt, lockere Schraube, fehlende Kennzeichnung – das findet oft schon die Besichtigung.
+- Wiederholungsprüfung wie eine Erstprüfung behandeln – mit Spannungsprüfung und allem. Das ist unnötig und kann Bauteile beschädigen.
+- Umbau ohne Prüfung: Wer die Steuerung tauscht oder Leistung erhöht, kann rechtlich zum Hersteller werden. Dann gilt wieder die volle Erstprüfung – vorher mit dem Meister klären.
+- Keine Unterlagen und trotzdem drauflos messen: Ohne Schaltplan weiß man nicht, welcher Wert zu erwarten ist.`},
 
-> Tipp: Messpunkte an der Maschine dauerhaft markieren (E1, E2, E3 …) und die Werte der Erstprüfung im Protokoll mitführen. Dann sieht man bei jeder Wiederholungsprüfung sofort, ob sich etwas verändert hat.`},
+{id:"nr-m-pe",kapitel:"maschinen",titel:"Prüfung 1: Schutzleiter durchgängig",norm:"DIN EN 60204-1 (VDE 0113-1)",quellen:[{t:"DIN EN 60204-1 (VDE 0113-1)",art:"Norm",stand:"Juni 2026",ab:"Abschnitt 18.2.2"},{t:"DIN VDE 0100-600",art:"Norm",stand:"Juni 2017",ab:"Tabelle NA.4"},{t:"Elektrische Erstprüfung von Maschinen (T. Buchner)",art:"Fachartikel, Elektropraktiker",stand:"Mai 2022"}],inhalt:`[[maschinepe]]
 
-{id:"nr-m-schleife",kapitel:"maschinen",titel:"Prüfung 2: Fehlerschleife & Abschaltzeit",norm:"DIN EN 60204-1 (VDE 0113-1):2026-06",stellen:[["DIN EN 60204-1 (VDE 0113-1):2026-06","Abschnitt 18.2.3, Anhang A (Tabelle A.1)"],["DIN VDE 0100-410","Abschaltzeiten"],["DIN EN 61557-3","Messgerät Schleifenimpedanz"]],inhalt:`Prüfung 2 zeigt, dass die vorgeschaltete Sicherung bei einem Körperschluss **schnell genug abschaltet**. Dafür muss der Fehlerstrom groß genug sein – und das hängt an der Schleifenimpedanz Z_s.
+**Kurz gesagt:** Bei ausgeschalteter Maschine von der PE-Klemme der Einspeisung zu jedem Körper messen. Der Wert muss zu Länge und Querschnitt des Schutzleiters passen.
 
-[[maschineschleife]]
+## Warum?
+Bekommt ein Motorgehäuse Kontakt zu einer Phase, muss der Fehlerstrom über den Schutzleiter zurück zur Sicherung fließen – nur dann löst sie aus. Ist der PE unterbrochen oder hochohmig, bleibt das Gehäuse unter Spannung und der nächste, der es anfasst, schließt den Stromkreis. Prüfung 1 kommt deshalb immer **zuerst**: Erst wenn der PE stimmt, darf unter Spannung gemessen werden.
 
-## Bedingung an Maschinen
-Z_s ≤ ⅔ × U_0 / I_a
+## So gehst du vor
+1. Maschine freischalten und gegen Wiedereinschalten sichern.
+2. Messgerät auf Niederohm (R_LO): Messstrom mindestens **0,2 A**, besser bis 10 A, Quelle 24 V.
+3. Erste Messspitze an die **PE-Klemme der Einspeisung**.
+4. Mit der zweiten jeden relevanten Körper anfahren: Motorgehäuse, Gestell, Schaltschranktür, Montageplatte, Bedienpult.
+5. Kontaktstellen vorher blank machen – Farbe und Rost verfälschen den Wert.
+6. Jeden Wert mit Messpunkt ins Protokoll.
 
-- **U_0** = Spannung gegen Erde (230 V)
-- **I_a** = Strom, bei dem die Schutzeinrichtung in der geforderten Zeit sicher auslöst
-- Der Faktor **⅔** ist ein Sicherheitszuschlag: Im Fehlerfall werden die Leiter warm und ihr Widerstand steigt.
+## Werte
+Die Norm gibt **keinen festen Grenzwert** vor. Rechne den erwarteten Wert aus:
 
-## Beispiel LS C20
+R = Länge × Widerstand je Meter
+
+Beispiel: 20 m PE mit 4 mm² → 20 m × 4,74 mΩ/m = 94,8 mΩ, also rund **0,09 Ω** plus Übergangswiderstände. Die Werte je Querschnitt stehen unter „Kupfer: Leiterwiderstand je Meter“.
+
+## Typische Fehler
+- **Parallelwege**: Maschinenbett, Kabelwannen oder Rohre leiten mit. Der Wert sieht gut aus, obwohl der eigentliche PE ab ist. Das Maschinenbett zählt **nicht** als Schutzleiter.
+- **Temperatur vergessen**: Kupfer wird je Grad etwa 0,4 % hochohmiger. Im Winter bei 0 °C abgenommen, im Sommer bei 50 bis 70 °C Leitertemperatur gemessen: 20 bis 28 % mehr.
+- **PE auf Lack geschraubt**, lockere Klemme, fehlende Kennzeichnung – oft schon beim Hinsehen zu finden.
+
+> Tipp: Messpunkte dauerhaft markieren (E1, E2, E3 …) und die Werte der Erstprüfung mitführen. Dann sieht man bei jeder Prüfung sofort, ob sich etwas verändert hat.`},
+
+{id:"nr-m-schleife",kapitel:"maschinen",titel:"Prüfung 2: Fehlerschleife & Abschaltzeit",norm:"DIN EN 60204-1 (VDE 0113-1)",quellen:[{t:"DIN EN 60204-1 (VDE 0113-1)",art:"Norm",stand:"Juni 2026",ab:"Abschnitt 18.2.3, Anhang A (Tabelle A.1)"},{t:"DIN VDE 0100-410",art:"Norm",stand:"Oktober 2018",ab:"Abschaltzeiten"},{t:"Anforderungen an die Prüfung von Maschinen (H. Abbas)",art:"Fachartikel, de",stand:"Heft 5/2024"}],inhalt:`[[maschineschleife]]
+
+**Kurz gesagt:** Unter Spannung zwischen L und PE die Schleifenimpedanz Z_s messen. An Maschinen gilt: Z_s ≤ ⅔ × U_0 / I_a.
+
+## Warum?
+Bei einem Körperschluss fließen schnell ein paar hundert Ampere. Die Leitung heizt sich auf, ihr Widerstand steigt, der Strom sinkt. Reicht er dann nicht mehr für die magnetische Schnellauslösung, schaltet der Automat erst nach Sekunden thermisch ab – so lange steht das Maschinengehäuse unter Spannung. Der Faktor **⅔** sorgt dafür, dass es auch mit warmer Leitung noch reicht.
+
+## So gehst du vor
+1. **Prüfung 1 muss bestanden sein.**
+2. Messgerät für Schleifenimpedanz (nach DIN EN 61557-3) zwischen **L und PE**.
+3. Je Schutzeinrichtung an der **ungünstigsten Stelle** messen – meist am weitesten entfernt.
+4. Gemessenes Z_s mit dem zulässigen Wert vergleichen.
+5. Hat der Stromkreis eine **RCD**, ist die RCD-Prüfung maßgebend.
+
+## Werte
+**Beispiel LS C20:**
 I_a = 10 × 20 A = 200 A
 U_0 / I_a = 230 V / 200 A = 1,15 Ω
-⅔ × 1,15 Ω = 0,7667 Ω → Z_s darf höchstens **0,77 Ω** sein.
+⅔ × 1,15 Ω = 0,7667 Ω → Z_s höchstens **0,77 Ω**
 
-Mit B16 an einer Service-Steckdose: I_a = 5 × 16 A = 80 A → 230 V / 80 A = 2,875 Ω → ⅔ × 2,875 Ω = 1,9167 Ω → höchstens **1,92 Ω**.
-
-> ! Viele Messgeräte rechnen den zulässigen Wert ohne den Faktor ⅔ (so wie bei Hausinstallationen nach VDE 0100-600). Bei Maschinen den Faktor selbst berücksichtigen.
-
-## Abschaltzeiten (TN-System)
 | Was wird versorgt | max. Abschaltzeit |
 | --- | --- |
-| Fest angeschlossene Maschinenteile, weder bewegt noch in der Hand gehalten | 5 s |
-| Steckdosen, Handgeräte, tragbare Ausrüstung bei U_0 = 230 V | 0,4 s |
-| … bei U_0 = 400 V | 0,2 s |
-| … bei U_0 über 400 V | 0,1 s |
+| Fest angeschlossen, weder bewegt noch in der Hand gehalten | 5 s |
+| Steckdosen, Handgeräte, tragbar bei 230 V | 0,4 s |
+| … bei 400 V | 0,2 s |
+| … über 400 V | 0,1 s |
 
-## So wird gemessen
-- **Erst Prüfung 1** bestehen – sonst steht der Prüfer bei einem Schutzleiterfehler unter Spannung.
-- Messung unter Betriebsspannung zwischen **L und PE**, je Schutzeinrichtung an der **ungünstigsten Stelle** (meist am weitesten entfernt).
-- Hat der Stromkreis eine **RCD**, ist statt der Schleifenmessung die RCD-Prüfung maßgebend.
-- **Frequenzumrichter:** Hinter dem Umrichter lässt sich die Schleife nicht messen. Gemessen wird bis zum Umrichter-Eingang; die Abschaltung auf der Motorseite übernimmt der Umrichter. Dazu müssen die Herstellerangaben vorliegen – fehlen sie, ist das ein Mangel.
+Weitere Z_s-Werte stehen unter „Maschinen: Grenz- und Richtwerte“.
 
-> Lässt sich die Abschaltzeit nicht einhalten: schnellere Schutzeinrichtung wählen (zum Beispiel einstellbarer Leistungsschalter statt Sicherung) oder einen zusätzlichen örtlichen Schutzpotentialausgleich herstellen.`},
+## Typische Fehler
+- **Messgerät rechnet ohne ⅔.** Viele Geräte nehmen den Grenzwert für Hausinstallationen. Bei Maschinen den Faktor selbst berücksichtigen.
+- **Hinter dem Frequenzumrichter gemessen.** Dort geht die Schleifenmessung nicht. Bis zum Umrichter-Eingang messen; die Motorseite schützt der Umrichter – dazu müssen die Herstellerangaben vorliegen, sonst ist es ein Mangel.
+- **Nicht am entferntesten Punkt gemessen** – dann ist der Wert zu gut.
 
-{id:"nr-m-iso",kapitel:"maschinen",titel:"Isolationswiderstand an Maschinen",norm:"DIN EN 60204-1 (VDE 0113-1):2026-06",stellen:[["DIN EN 60204-1 (VDE 0113-1):2026-06","Abschnitt 18.3"],["DIN EN 61557-2 (VDE 0413-2)","Messgerät Isolationswiderstand"]],inhalt:`Die Isolationsmessung findet zuverlässig **Montagefehler** und beschädigte Leitungen. An Maschinen ist sie trotzdem eine **Kann-Prüfung** – weil Elektronik die Messspannung oft nicht verträgt und die Messung bei laufender Produktion kaum möglich ist.
+> Wird die Abschaltzeit nicht erreicht: schnellere Schutzeinrichtung (zum Beispiel einstellbarer Leistungsschalter) oder zusätzlicher örtlicher Schutzpotentialausgleich.`},
 
-[[maschineiso]]
+{id:"nr-m-iso",kapitel:"maschinen",titel:"Isolationswiderstand an Maschinen",norm:"DIN EN 60204-1 (VDE 0113-1)",quellen:[{t:"DIN EN 60204-1 (VDE 0113-1)",art:"Norm",stand:"Juni 2026",ab:"Abschnitt 18.3"},{t:"Messtechnik und Schutzmaßnahmen nach DIN VDE 0113-1",art:"Lehrgangsunterlage",stand:"Dezember 2026"}],inhalt:`[[maschineiso]]
 
-## Sollwerte
-- Messspannung **500 V DC**
-- zwischen den **Leitern der Hauptstromkreise** und dem **Schutzleitersystem**
-- Sollwert mindestens **1 MΩ** – in der Praxis liegt der Wert meist über dem Messbereichsende
-- Für einzelne Teile wie Stromschienen, Schleifleitungen oder Schleifringe lässt die Norm einen niedrigeren Mindestwert zu – Wert in der Norm nachlesen.
+**Kurz gesagt:** Freigeschaltet, Elektronik ab, alle aktiven Leiter gebrückt und mit 500 V DC gegen PE messen. Sollwert mindestens 1 MΩ.
 
-## Vorbereitung
-1. Maschine freischalten und gegen Wiedereinschalten sichern
-2. Sicherungen ziehen, **N auftrennen**
-3. **Umrichter, Elektronik und Überspannungsableiter abklemmen** – sie vertragen 500 V DC nicht oder verfälschen den Wert
-4. Aktive Leiter brücken und gegen PE messen
-5. Nach der Messung: alles wieder anklemmen und die Brücke entfernen
+## Warum?
+Die Isolationsmessung findet, was im Betrieb noch nicht auffällt: eingeklemmte Leitungen, Feuchtigkeit im Klemmkasten, angeschmorte Adern. So ein Fehler wird erst zum Körperschluss, wenn es zu spät ist. An Maschinen ist sie trotzdem nur eine **Kann-Prüfung** – weil Umrichter und Elektronik die 500 V nicht vertragen und die Maschine dafür stillstehen muss.
 
-> ! Nach der Messung kann die Leitung noch geladen sein. Gute Prüfgeräte entladen selbst – trotzdem erst anfassen, wenn die Anzeige auf null ist.
+## So gehst du vor
+1. Maschine freischalten und gegen Wiedereinschalten sichern.
+2. Sicherungen ziehen, **N auftrennen**.
+3. **Umrichter, Elektronik, Überspannungsableiter abklemmen.**
+4. L1, L2, L3 und N brücken.
+5. Mit 500 V DC gegen das Schutzleitersystem messen.
+6. Brücke entfernen, alles wieder anklemmen, Funktion prüfen.
 
-## Wenn die Maschine nicht abgeschaltet werden darf
-Dann ist die **Differenzstrommessung** die Alternative – siehe „Differenzstrom statt Isolationsmessung“.`},
+## Werte
+| Was | Wert |
+| --- | --- |
+| Messspannung | 500 V DC |
+| Sollwert | mindestens 1 MΩ |
+| Praxis | meist über dem Messbereichsende |
 
-{id:"nr-m-spannung",kapitel:"maschinen",titel:"Spannungsprüfung & Restspannung",norm:"DIN EN 60204-1 (VDE 0113-1):2026-06",stellen:[["DIN EN 60204-1 (VDE 0113-1):2026-06","Abschnitt 18.4 (Spannungsprüfung)"],["DIN EN 60204-1 (VDE 0113-1):2026-06","Abschnitt 6.2.4 und 18.5 (Restspannung)"],["DIN EN 50191 (VDE 0104)","Prüfplatz Hochspannung"]],inhalt:`## Spannungsprüfung (Hochspannungsprüfung)
-Sie gehört zur **Erstprüfung beim Hersteller** – bei Wiederholungsprüfungen kommt sie praktisch nicht vor.
+Für einzelne Teile wie Stromschienen, Schleifleitungen oder Schleifringe lässt die Norm einen niedrigeren Mindestwert zu – Wert in der Norm nachlesen.
 
-- Prüfspannung: **doppelte Bemessungsspannung oder 1000 V**, je nachdem, was größer ist
-- 50 Hz, Prüftransformator mit mindestens 500 VA
-- zwischen den Leitern der Hauptstromkreise und dem Schutzleitersystem
-- etwa **1 Sekunde** – es darf kein Überschlag oder Durchschlag auftreten
-- Bauteile, die dafür nicht ausgelegt sind (zum Beispiel Überspannungsableiter), vorher abklemmen. Baugruppen, die nach ihrer eigenen Produktnorm schon geprüft sind, dürfen abgeklemmt bleiben.
+## Typische Fehler
+- **Umrichter nicht abgeklemmt** – im besten Fall falscher Wert, im schlechtesten ein defekter Umrichter.
+- **Brücke vergessen zu entfernen** oder N nicht wieder angeklemmt.
+- **Sofort anfassen**: Nach der Messung kann die Leitung noch geladen sein. Warten, bis das Gerät null anzeigt.
+- Maschine darf nicht stehen? Dann **Differenzstrom** messen – siehe eigener Artikel.`},
 
-> ! Nur an einem **Prüfplatz nach DIN EN 50191 (VDE 0104)** und nur mit Unterweisung. Das ist Hochspannung – kein Messen nebenbei.
+{id:"nr-m-spannung",kapitel:"maschinen",titel:"Spannungsprüfung & Restspannung",norm:"DIN EN 60204-1 (VDE 0113-1)",quellen:[{t:"DIN EN 60204-1 (VDE 0113-1)",art:"Norm",stand:"Juni 2026",ab:"Abschnitt 18.4 (Spannungsprüfung), 6.2.4 und 18.5 (Restspannung)"},{t:"DIN EN 50191 (VDE 0104)",art:"Norm",ab:"Prüfplatz für Hochspannung"}],inhalt:`[[restspannung]]
 
-## Schutz gegen Restspannung
-Kondensatoren (zum Beispiel im Zwischenkreis eines Umrichters) halten nach dem Ausschalten noch Spannung.
+**Kurz gesagt:** Nach dem Ausschalten muss die Spannung innerhalb von 5 s unter 60 V fallen, an Steckern innerhalb von 1 s. Die Spannungsprüfung mit Hochspannung macht nur der Hersteller.
 
-- Aktive Teile mit mehr als 60 V müssen **innerhalb von 5 s auf 60 V oder weniger** entladen sein.
-- Werden beim Ziehen eines **Steckers** Kontakte frei (zum Beispiel Steckerstifte): **innerhalb von 1 s**. Sonst müssen die Kontakte fingersicher sein (IP2X bzw. IPXXB).
-- Ausgenommen sind Bauteile mit sehr kleiner gespeicherter Ladung (bis 60 µC).
-- Geht die schnelle Entladung nicht, ohne die Funktion zu stören: **dauerhafter Warnhinweis** am Gehäuse mit der nötigen Wartezeit.
+## Warum?
+Kondensatoren – zum Beispiel im Zwischenkreis eines Umrichters – halten nach dem Ausschalten noch Spannung. Wer den Hauptschalter umlegt und sofort in den Schrank greift, kann sich trotzdem einen Schlag holen. Deshalb müssen sie sich schnell entladen – oder ein Schild muss sagen, wie lange man warten muss.
 
-## So wird gemessen
-Versorgung abschalten bzw. Stecker ziehen und nach 1 s bzw. 5 s die Spannung an den aktiven Teilen messen.
+## Restspannung – so gehst du vor
+1. Versorgung abschalten bzw. Stecker ziehen.
+2. Nach **5 s** (bei Steckern nach **1 s**) an den aktiven Teilen die Spannung messen.
+3. Liegt sie über 60 V: Gibt es ein dauerhaftes **Warnschild** mit Wartezeit am Gehäuse?
 
-> Umrichter haben oft Wartezeiten von **mehreren Minuten** – das Warnschild am Gerät gilt. Vor dem Arbeiten immer selbst Spannungsfreiheit feststellen.`},
+## Spannungsprüfung – nur bei der Erstprüfung
+- Prüfspannung: **doppelte Bemessungsspannung oder 1000 V**, der größere Wert
+- 50 Hz, Prüftrafo mit mindestens 500 VA, etwa **1 s**
+- zwischen Hauptstromkreisen und Schutzleitersystem – kein Überschlag erlaubt
+- nur an einem **Prüfplatz nach DIN EN 50191** und mit Unterweisung
 
-{id:"nr-m-funktion",kapitel:"maschinen",titel:"Funktionsprüfung & Not-Halt",norm:"DIN EN 60204-1 (VDE 0113-1):2026-06",stellen:[["DIN EN 60204-1 (VDE 0113-1):2026-06","Abschnitt 18.6 (Funktionsprüfung)"],["DIN EN 60204-1 (VDE 0113-1):2026-06","Abschnitt 9.2 (Stopp-Kategorien)"],["DIN EN ISO 13850","Not-Halt"]],inhalt:`Die Funktionsprüfung ist der letzte Schritt jeder Maschinenprüfung. Geprüft werden nicht nur die Betriebsfunktionen, sondern vor allem die **Sicherheitsfunktionen**.
+## Werte
+| Was | Wert |
+| --- | --- |
+| Restspannung allgemein | ≤ 60 V nach 5 s |
+| Restspannung an Steckerstiften | ≤ 60 V nach 1 s, sonst fingersicher (IP2X) |
+| Ausnahme | gespeicherte Ladung bis 60 µC |
+| Spannungsprüfung | 2 × U_N, mindestens 1000 V, ca. 1 s |
 
-## Was dazugehört
-- Steuerung und Abläufe, **Drehrichtung** der Motoren
-- **Verriegelungen** und Schutztüren
-- **Hauptschalter** (abschließbar, trennt alle aktiven Leiter)
-- **Not-Halt** an jeder Befehlsstelle
-- Schlüsselschalter, Betriebsartenwahl, Zweihandschaltung
-- Erdschluss- bzw. Isolationsüberwachung
-- **RCDs**: Prüftaste und Messung von Auslösestrom und -zeit
-- Steckdosen an der Maschine (zum Beispiel für die Reinigung): bis 32 A mit **RCD 30 mA**
+## Typische Fehler
+- **Umrichter-Wartezeit ignoriert**: Oft sind es mehrere Minuten – das Schild am Gerät gilt. Vor dem Arbeiten immer selbst Spannungsfreiheit feststellen.
+- **Spannungsprüfung bei der Wiederholungsprüfung**: unnötig und riskant für die Bauteile.
+- **Überspannungsableiter nicht abgeklemmt** vor der Spannungsprüfung – der zündet durch.`},
+
+{id:"nr-m-funktion",kapitel:"maschinen",titel:"Funktionsprüfung & Not-Halt",norm:"DIN EN 60204-1 (VDE 0113-1)",quellen:[{t:"DIN EN 60204-1 (VDE 0113-1)",art:"Norm",stand:"Juni 2026",ab:"Abschnitt 18.6, Abschnitt 9.2 (Stopp-Kategorien)"},{t:"DIN EN ISO 13850",art:"Norm",ab:"Not-Halt, Gestaltungsleitsätze"},{t:"Systematische Maschinenprüfung (B. Landsiedel)",art:"Fachartikel, de",stand:"Heft 19/2023"}],inhalt:`[[stoppkategorie]]
+
+**Kurz gesagt:** Am Ende jeder Prüfung alle Sicherheitsfunktionen ausprobieren – Not-Halt, Hauptschalter, Verriegelungen, RCD. Not-Halt muss mit Kategorie 0 oder 1 stoppen.
+
+## Warum?
+Messwerte zeigen, ob der Schutz gegen elektrischen Schlag stimmt. Aber eine Maschine verletzt Menschen auch durch **Bewegung** – Quetschen, Einziehen, Schneiden. Ein Not-Halt, der klemmt oder nur die Steuerung anhält, während der Motor weiterläuft, ist im Ernstfall nutzlos.
+
+## So gehst du vor
+1. Steuerung und Abläufe, **Drehrichtung** der Motoren.
+2. **Hauptschalter**: trennt alle aktiven Leiter, abschließbar.
+3. **Not-Halt** an jeder Befehlsstelle drücken – Maschine muss stoppen.
+4. Not-Halt entriegeln – Maschine darf **nicht von selbst** wieder anlaufen.
+5. **Verriegelungen** und Schutztüren, Zweihandschaltung, Betriebsartenwahl.
+6. **RCDs**: Prüftaste und Auslösewerte; Steckdosen an der Maschine bis 32 A brauchen RCD 30 mA.
 
 ## Not-Halt oder Not-Aus?
 | | Not-Halt | Not-Aus |
 | --- | --- | --- |
-| Zweck | Gefährliche **Bewegung** stoppen | **Elektrische** Energie abschalten |
-| Typischer Einsatz | Maschine, Förderband, Roboter | Elektrische Gefährdung, zum Beispiel Galvanik |
-| Wirkung | Stopp-Kategorie 0 oder 1 | Abschalten der Versorgung |
+| Zweck | gefährliche **Bewegung** stoppen | **elektrische** Energie abschalten |
+| Wirkung | Stopp-Kategorie 0 oder 1 | Versorgung aus |
 
-## Stopp-Kategorien
-- **0** – Energie sofort weg, Maschine läuft ungesteuert aus
-- **1** – Maschine wird gesteuert gebremst, danach Energie weg
-- **2** – gesteuert gebremst, Energie bleibt an (für Not-Halt **nicht** zulässig)
-
-## Worauf achten
+## Werte
+- Kategorie **0**: Energie sofort weg, Maschine läuft aus
+- Kategorie **1**: erst gesteuert bremsen, dann Energie weg
+- Kategorie **2**: bremsen, Energie bleibt – für Not-Halt **nicht zulässig**
 - Not-Halt-Taster **rot auf gelbem Grund**, gut erreichbar
-- Nach dem Entriegeln darf die Maschine **nicht von selbst** wieder anlaufen – erst ein bewusster Startbefehl
-- Bei mehreren Maschinen klar sein, welcher Not-Halt welche Maschine stoppt
 
-> Wie oft der Not-Halt geprüft wird, legt der Betreiber in der Gefährdungsbeurteilung fest. Ein Fachartikel aus dem Lehrgang empfiehlt spätestens alle 3 Monate – das ist eine Empfehlung, keine Normvorgabe.`},
+## Typische Fehler
+- **Wiederanlauf nach Entriegeln** – die Maschine läuft einfach weiter.
+- Unklar, welcher Not-Halt welche Maschine stoppt – bei verketteten Anlagen gefährlich.
+- Not-Halt wurde jahrelang nicht betätigt und klemmt. Wie oft geprüft wird, legt der Betreiber fest; der Fachartikel aus dem Lehrgang empfiehlt spätestens **alle 3 Monate** – eine Empfehlung, keine Normvorgabe.`},
 
-{id:"nr-m-wiederholung",kapitel:"maschinen",titel:"Wiederholungsprüfung an Maschinen",norm:"DIN VDE 0105-100/A1, BetrSichV",stellen:[["DIN VDE 0105-100/A1","Abschnitt 5.3.3.101 (Wiederkehrende Prüfungen)"],["BetrSichV","§ 14 (Prüfung, Dokumentation)"],["TRBS 1201","Prüfungen von Arbeitsmitteln"],["DGUV Vorschrift 3","§ 5, Tabelle 1A"]],inhalt:`Bei Irrgang ist das der Normalfall: Die Maschine läuft schon, wir prüfen wiederkehrend. Grundlage ist nicht die VDE 0113-1, sondern **BetrSichV**, **DGUV Vorschrift 3** und technisch die **DIN VDE 0105-100/A1**.
+{id:"nr-m-wiederholung",kapitel:"maschinen",titel:"Wiederholungsprüfung an Maschinen",norm:"DIN VDE 0105-100/A1, BetrSichV",quellen:[{t:"DIN VDE 0105-100/A1",art:"Norm",stand:"Juni 2017",ab:"Abschnitt 5.3.3.101"},{t:"Betriebssicherheitsverordnung (BetrSichV)",art:"Verordnung",stand:"3. Februar 2015, zuletzt geändert 27. Juli 2021",ab:"§ 14"},{t:"DGUV Vorschrift 3",art:"Unfallverhütungsvorschrift",stand:"Fassung 1. Januar 1997",ab:"§ 5, Tabelle 1A"},{t:"Systematische Maschinenprüfung (B. Landsiedel)",art:"Fachartikel, de",stand:"Heft 19/2023"}],inhalt:`[[schnittstelle]]
 
-## Vorbereitung
-1. **Unterlagen besorgen**: Schaltplan, Protokoll der Erstprüfung, Herstellerangaben (bei Umrichtern unbedingt). Fehlen sie, erst eine **Vorabuntersuchung**: Besichtigen, Zustand bewerten, Stichproben.
-2. **Schnittstelle festlegen**: Wo hört die Gebäudeinstallation auf, wo fängt die Maschine an? Meist die Netztrenneinrichtung bzw. der Hauptschalter.
-3. Mit dem Betreiber klären: Darf die Maschine abgeschaltet werden, wann und wie lange?
+**Kurz gesagt:** Bei uns der Normalfall. Erst die Schnittstelle zur Gebäudeinstallation festlegen, dann besichtigen, messen, erproben und alles mit Messwerten dokumentieren.
 
-## Ablauf
-1. **Besichtigen**: Warnschilder, Abdeckungen, Leitungen, PE-Anschlüsse, Klemmen, Einstellwerte von Motorschutz und Leistungsschalter
-2. **Schutzleiter** durchgängig (Prüfung 1)
-3. **Schleifenimpedanz** – ohne Umrichter bis zum Motor, mit Umrichter bis zum Maschinenverteiler bzw. Umrichter-Eingang
-4. **Isolation**, wenn freischaltbar – sonst **Differenzstrom**
-5. **RCDs** prüfen (Steckdosen an der Maschine)
-6. **Funktionsprüfung**, Not-Halt
-7. Optional: Anschlussklemmen mit Drehmoment nachziehen (nur spannungsfrei!) oder Thermografie
+## Warum?
+Maschinen werden mit der Zeit nicht sicherer: Leitungen scheuern, Klemmen lockern sich, jemand baut etwas um. Die Wiederholungsprüfung sucht genau diese Schäden aus dem Betrieb. Sie ist **keine Wiederholung der Erstprüfung**, sondern schaut gezielt auf das, was sich verändert haben kann.
 
-> ! Klemmen **unter Spannung** nachziehen ist Arbeiten unter Spannung – das braucht eine eigene Ausbildung. Spannungsfrei nachziehen oder per Thermografie prüfen.
+## So gehst du vor
+1. **Unterlagen** besorgen: Schaltplan, Protokoll der Erstprüfung, Herstellerangaben (bei Umrichtern unbedingt). Fehlen sie: erst Vorabuntersuchung – besichtigen, Zustand bewerten.
+2. **Schnittstelle** festlegen: meist der Hauptschalter.
+3. Mit dem Betreiber klären, ob und wann abgeschaltet werden darf.
+4. **Besichtigen**: Schilder, Abdeckungen, Leitungen, PE-Anschlüsse, Einstellwerte von Motorschutz und Leistungsschalter.
+5. **Schutzleiter** (Prüfung 1), dann **Schleifenimpedanz** (Prüfung 2).
+6. **Isolation**, wenn freischaltbar – sonst Differenzstrom.
+7. **RCDs** und **Funktionsprüfung** mit Not-Halt.
+8. Protokoll mit allen Messwerten und Empfehlungen.
 
-## Wenn nicht abgeschaltet werden darf
-Spannungen an der Schnittstelle messen: L–L, L–N, L–PE und **N–PE**. Liegt N–PE deutlich über etwa 3 V, stimmt im Netz etwas nicht (zum Beispiel PEN-Probleme, Oberschwingungen) – genauer untersuchen. Dazu Differenzstrom mit der Zange messen.
+## Werte
+- Prüffrist legt der Betreiber in der Gefährdungsbeurteilung fest. Orientierung DGUV Vorschrift 3: ortsfest **4 Jahre**, in Räumen besonderer Art **1 Jahr**.
+- Darf nicht abgeschaltet werden: Spannungen L–L, L–N, L–PE und **N–PE** messen. Liegt N–PE deutlich über etwa **3 V**, stimmt im Netz etwas nicht – genauer untersuchen.
+- Protokoll nach BetrSichV mindestens: Art, Umfang, Ergebnis, Name und Unterschrift.
 
-## Prüffrist
-Legt der Betreiber in der **Gefährdungsbeurteilung** fest. Orientierung: DGUV Vorschrift 3, Tabelle 1A – ortsfeste Anlagen und Betriebsmittel **4 Jahre**, in Räumen besonderer Art **1 Jahr**.
+## Typische Fehler
+- **Klemmen unter Spannung nachziehen** – das ist Arbeiten unter Spannung und braucht eine eigene Ausbildung. Spannungsfrei nachziehen oder Thermografie.
+- **Nicht dokumentiert, was nicht geprüft wurde** – im Schadensfall gilt dann: geprüft und für gut befunden.
+- Messwerte nur als „i. O.“ notiert – beim nächsten Mal fehlt der Vergleich.`},
 
-## Dokumentation (BetrSichV § 14)
-Mindestens: **Art** der Prüfung, **Umfang**, **Ergebnis**, **Name und Unterschrift** des Prüfers. Dazu alle Messwerte – damit man beim nächsten Mal vergleichen kann – und Empfehlungen für Reparaturen.`},
+{id:"nr-m-ableit",kapitel:"maschinen",titel:"Betriebsbedingte Ableitströme",norm:"DIN EN 60204-1 (VDE 0113-1), DIN VDE 0100-530",quellen:[{t:"DIN EN 60204-1 (VDE 0113-1)",art:"Norm",stand:"Juni 2026",ab:"Abschnitt 8.2.6"},{t:"DIN VDE 0100-530",art:"Norm",ab:"Auswahl von RCDs"},{t:"Prüfung elektrischer Geräte nach DIN VDE 0701-0702, Teil 4 (E. J. Pott)",art:"Fachartikel, de",stand:"Heft 23-24/2016"},{t:"Betriebsbedingte Ableitströme",art:"Lehrgang, Flipchart-Skizze",stand:"Dezember 2026"}],inhalt:`[[ableitstrom]]
 
-{id:"nr-m-ableit",kapitel:"maschinen",titel:"Betriebsbedingte Ableitströme",norm:"DIN EN 60204-1 (VDE 0113-1), DIN VDE 0100-530",stellen:[["DIN EN 60204-1 (VDE 0113-1):2026-06","Abschnitt 8.2.6"],["DIN VDE 0100-530","Auswahl von RCDs, Ableitströme"],["DIN EN 50699 (VDE 0702)","Schutzleiterstrom an Geräten"]],inhalt:`Der Schutzleiter ist **nicht stromlos**. Auch eine völlig intakte Maschine schickt im Betrieb ständig einen kleinen Strom über den PE – den betriebsbedingten Ableitstrom.
+**Kurz gesagt:** Der Schutzleiter ist nie ganz stromlos. Filter, Netzteile, Umrichter und lange Leitungen schicken im Betrieb ständig einen kleinen Strom über den PE.
 
-[[ableitstrom]]
+## Warum?
+Solange der PE in Ordnung ist, merkt man davon nichts. Reißt er ab, sucht sich der Ableitstrom einen anderen Weg – über das Gehäuse und den Menschen, der es berührt. Und die Ableitströme vieler Geräte addieren sich: Hängen zu viele hinter einer RCD, löst sie „grundlos“ aus.
 
 ## Woher er kommt
-- **Netzfilter** (Entstörfilter): Kondensatoren von L und N gegen PE
-- **Schaltnetzteile, Umrichter, USV** – sie erzeugen hochfrequente Anteile
-- **Leitungen** selbst: Zwischen den Adern und dem PE wirkt eine Kapazität. Als Faustwert fließt bei 230 V etwa **1 mA je 100 m** Leitung.
-- Geschirmte Motorleitungen hinter einem Umrichter – je länger, desto mehr
+- **Netzfilter**: Kondensatoren von L und N gegen PE (siehe Bild)
+- **Schaltnetzteile, Umrichter, USV**: hochfrequente Anteile
+- **Leitungen** selbst: als Faustwert etwa **1 mA je 100 m** bei 230 V
+- lange geschirmte Motorleitungen hinter dem Umrichter
 
-## Warum das wichtig ist
-- **Schutzleiter unterbrochen:** Der Ableitstrom fließt dann über das Gehäuse und über den Menschen, der es berührt. Bei hohen Ableitströmen ist das gefährlich.
-- **RCD löst grundlos aus:** Die Ableitströme aller Verbraucher hinter einer RCD addieren sich. Faustregel: Die Summe sollte unter **30 % des Bemessungsfehlerstroms** bleiben – bei einer 30-mA-RCD also unter 9 mA.
-- **Umrichter** erzeugen glatte Gleichfehlerströme und hochfrequente Ströme. Davor gehört eine RCD **Typ F** (einphasig) oder **Typ B** (dreiphasig). Eine Typ-B-RCD darf nicht hinter einer Typ-A- oder Typ-F-RCD sitzen.
+## So gehst du vor
+1. Mit empfindlicher Zange um **alle aktiven Leiter** (Differenzstrom) oder direkt um den PE messen.
+2. Maschine im **typischen Betrieb** – nur dann stimmt der Wert.
+3. Wert dokumentieren und mit den letzten Prüfungen vergleichen.
 
-## Grenzwerte zur Orientierung
-- Geräte allgemein: Schutzleiterstrom höchstens **3,5 mA**
-- Heizgeräte über 3,5 kW: **1 mA je kW**, höchstens 10 mA
-- Über **10 mA**: besondere Schutzleiter-Ausführung nötig – siehe „Ableitströme über 10 mA“
+## Werte
+| Was | Wert |
+| --- | --- |
+| Geräte allgemein | Schutzleiterstrom höchstens 3,5 mA |
+| Heizgeräte über 3,5 kW | 1 mA je kW, höchstens 10 mA |
+| Summe hinter einer RCD (Faustregel) | unter 30 % von I_ΔN – bei 30 mA also unter 9 mA |
+| Über 10 mA | besonderer Schutzleiter nötig |
 
-> Ableitströme misst man mit einer empfindlichen Zange um alle aktiven Leiter (Differenzstrom) oder direkt im PE. Wichtig ist der **Verlauf**: Steigt der Wert von Prüfung zu Prüfung, lässt die Isolation nach.`},
+## Typische Fehler
+- **Falscher RCD-Typ** vor Umrichtern: einphasig Typ F, dreiphasig Typ B. Eine Typ-B-RCD darf nicht hinter Typ A oder F sitzen.
+- Viele Umrichter-Verbraucher hinter **einer** 30-mA-RCD – sie löst ständig aus.
+- Einzelwert ohne Vergleich bewertet: Entscheidend ist der **Verlauf** – steigt der Wert, lässt die Isolation nach.`},
 
-{id:"nr-m-pe10",kapitel:"maschinen",titel:"Ableitströme über 10 mA: verstärkter Schutzleiter",norm:"DIN VDE 0100-540, DIN EN 60204-1",stellen:[["DIN VDE 0100-540 (VDE 0100-540)","Abschnitt 543.7"],["DIN EN 60204-1 (VDE 0113-1):2026-06","Abschnitt 8.2.6"]],inhalt:`Fließt im Betrieb mehr als **10 mA** über den Schutzleiter, darf der PE auf keinen Fall abreißen. Deshalb verlangen die Normen für fest angeschlossene Verbraucher einen besonders sicheren Schutzleiter.
+{id:"nr-m-pe10",kapitel:"maschinen",titel:"Ableitströme über 10 mA: verstärkter Schutzleiter",norm:"DIN VDE 0100-540, DIN EN 60204-1",quellen:[{t:"DIN VDE 0100-540",art:"Norm",stand:"Juni 2012",ab:"Abschnitt 543.7"},{t:"DIN EN 60204-1 (VDE 0113-1)",art:"Norm",stand:"Juni 2026",ab:"Abschnitt 8.2.6"}],inhalt:`[[schutzleiterzehn]]
 
-## Eine dieser Lösungen
-1. Schutzleiter mit mindestens **10 mm² Cu** (oder 16 mm² Al) auf der ganzen Länge
-2. Bei kleinerem Querschnitt: ein **zweiter, unabhängiger Schutzleiter** mit mindestens gleichem Querschnitt bis zu der Stelle, ab der 10 mm² erreicht sind – mit **eigener Anschlussklemme** am Gerät
-3. Nach VDE 0113-1 zusätzlich möglich: **automatisches Abschalten**, wenn der Schutzleiter unterbrochen wird (Schutzleiterüberwachung)
+**Kurz gesagt:** Fließen im Betrieb mehr als 10 mA über den PE, muss der Schutzleiter besonders sicher sein – mindestens 10 mm² Kupfer oder ein zweiter, eigener Schutzleiter.
 
-## Kennzeichnung
-Neben dem PE-Anschluss ein Warnhinweis, sinngemäß: **„Hoher Ableitstrom – vor dem Netzanschluss Schutzleiter anschließen“**.
+## Warum?
+Bei 10 mA und mehr ist ein abgerissener Schutzleiter direkt gefährlich: Das Gehäuse liegt dann auf einer Spannung, die beim Berühren einen deutlich spürbaren bis gefährlichen Strom treibt. Ein dünner PE kann durch Vibration, Zug oder Korrosion abreißen – ein dicker oder doppelter so gut wie nicht.
 
-## Für die Prüfung
-- Beide Schutzleiter **einzeln** messen – sonst täuscht der zweite Weg einen intakten PE vor.
-- Geräte mit dem Hinweis „Hoher Ableitstrom“ nur durch **erfahrene Elektrofachkräfte** prüfen lassen.
-- An Geräten mit zulässigen Schutzleiterströmen über 3,5 mA auf die besondere Schutzleiterverbindung und den Warnhinweis achten.
+## So gehst du vor
+1. Ableitstrom ermitteln (Herstellerangabe oder Messung).
+2. Über 10 mA: Ausführung des Schutzleiters prüfen – eine der Lösungen aus dem Bild.
+3. Bei zwei Schutzleitern **beide einzeln** messen.
+4. Warnhinweis am PE-Anschluss vorhanden?
 
-> Mehrere Verbraucher mit hohem Ableitstrom gehören nicht hinter eine gemeinsame 30-mA-RCD – sonst löst sie dauernd aus.`},
+## Werte
+- Lösung 1: Schutzleiter mindestens **10 mm² Cu** (oder 16 mm² Al) auf der ganzen Länge
+- Lösung 2: **zweiter Schutzleiter** mit mindestens gleichem Querschnitt bis dorthin, wo 10 mm² erreicht sind, mit **eigener Klemme**
+- Nach VDE 0113-1 außerdem möglich: automatisch abschalten, wenn der PE unterbrochen wird
+- Schild sinngemäß: **„Hoher Ableitstrom – vor dem Netzanschluss Schutzleiter anschließen“**
 
-{id:"nr-m-differenz",kapitel:"maschinen",titel:"Differenzstrom statt Isolationsmessung",norm:"DIN VDE 0105-100/A1",stellen:[["DIN VDE 0105-100/A1","Abschnitt 5.3.3.101, Anhang NC"],["DIN EN 61557-13","Differenzstrom-Messzange"],["DIN EN 62020 (VDE 0663)","Differenzstrom-Überwachungsgeräte (RCM)"]],inhalt:`Viele Maschinen dürfen für eine Isolationsmessung nicht abgeschaltet werden. Seit 2017 erlaubt die DIN VDE 0105-100/A1 bei wiederkehrenden Prüfungen ausdrücklich, stattdessen den **Differenzstrom** zu messen oder dauerhaft zu überwachen.
+## Typische Fehler
+- Beide Schutzleiter zusammen gemessen – der zweite täuscht einen intakten ersten vor.
+- Zweiter PE unter dieselbe Klemme gelegt – dann ist es keine unabhängige Verbindung.
+- Geräte mit „Hoher Ableitstrom“ von Unerfahrenen geprüft: Das gehört in die Hand einer erfahrenen Elektrofachkraft.`},
 
-[[maschinezange]]
+{id:"nr-m-differenz",kapitel:"maschinen",titel:"Differenzstrom statt Isolationsmessung",norm:"DIN VDE 0105-100/A1",quellen:[{t:"DIN VDE 0105-100/A1",art:"Norm",stand:"Juni 2017",ab:"Abschnitt 5.3.3.101, Anhang NC"},{t:"DIN EN 61557-13",art:"Norm",ab:"Differenzstrom-Messzangen"},{t:"Differenzstromüberwachung anstatt Isolationsmessung an Maschinen",art:"Fachartikel, de",stand:"Heft 8/2022"}],inhalt:`[[maschinezange]]
 
-## Messung mit der Zange
-- Zange nach **DIN EN 61557-13** (empfindlicher mA-Bereich)
-- an der Einspeisung um **alle aktiven Leiter**: L1, L2, L3 und N – **nicht** um den PE
-- Die Maschine muss **laufen**, damit alle Teile unter Spannung stehen
-- Messwert mit Datum dokumentieren und mit den letzten Prüfungen vergleichen
-- Messstelle markieren (zum Beispiel Aufkleber im Schaltschrank), damit immer an der gleichen Stelle gemessen wird
+**Kurz gesagt:** Darf die Maschine nicht stehen, misst man im laufenden Betrieb den Differenzstrom mit der Zange – oder überwacht ihn dauerhaft mit einem RCM.
 
-## Dauerhafte Überwachung (RCM)
-Ein Differenzstrom-Überwachungsgerät (RCM) misst ständig. Voraussetzungen, damit es die Isolationsmessung ersetzt:
-- Es ist **dauernd** eingeschaltet.
+## Warum?
+Bei einer intakten Isolation fließt der Strom über L hin und über N zurück – in der Zange heben sich beide auf. Was übrig bleibt, fließt über PE oder Erde ab: Das ist der Anteil, der durch Ableitströme und Isolationsfehler entsteht. Steigt er, lässt die Isolation nach – und zwar **bevor** es zum Ausfall kommt. Seit 2017 erlaubt die VDE 0105-100/A1 das ausdrücklich statt der Isolationsmessung.
+
+## So gehst du vor – Zange
+1. Zange nach DIN EN 61557-13 mit mA-Bereich.
+2. An der Einspeisung um **L1, L2, L3 und N** – nicht um den PE.
+3. Maschine **im typischen Betrieb** laufen lassen.
+4. Wert mit Datum notieren, mit den letzten Prüfungen vergleichen.
+5. Messstelle markieren (zum Beispiel Aufkleber im Schaltschrank).
+
+## So gehst du vor – dauerhafte Überwachung (RCM)
+- Gerät nach DIN EN 62020 ist **ständig** eingeschaltet.
 - Beim Überschreiten des Grenzwerts kommt **sofort eine Meldung**.
-- Eine **Elektrofachkraft bewertet** die Meldung und veranlasst Maßnahmen.
-- Die überwachten Stromkreise wurden mindestens **einmal** mit der Isolationsmessung geprüft (in der Regel bei der Erstprüfung).
+- Eine **Elektrofachkraft bewertet** die Meldung.
+- Die Stromkreise wurden mindestens **einmal** mit der Isolationsmessung geprüft.
 
-## Vorteil
-Ein schleichender Isolationsfehler fällt auf, **bevor** es zum Ausfall kommt – ganz ohne Produktionsstopp.
+## Werte
+Einen festen Grenzwert für die Wiederholungsprüfung gibt es nicht. Bewertet wird der **Verlauf** und die Herstellerangabe. Über 10 mA gelten die Regeln für den verstärkten Schutzleiter.
 
-> Der Differenzstrom ist **kein Isolationswiderstand**. Er sagt etwas über den Zustand im Betrieb, aber nichts über Stromkreise, die gerade ausgeschaltet sind. Deshalb immer im typischen Betriebszustand messen.`},
+## Typische Fehler
+- **PE mit in der Zange** – dann zeigt sie fast immer null.
+- Gemessen, während die Maschine steht oder nur halb läuft – ausgeschaltete Kreise werden nicht erfasst.
+- Einzelwert ohne Vergleich: Ohne frühere Werte weiß niemand, ob 3 mA viel oder wenig sind.`},
 
-{id:"nr-m-pa",kapitel:"maschinen",titel:"Potentialausgleich an Maschinen (Stand 2026)",norm:"DIN EN 60204-1 (VDE 0113-1):2026-06",stellen:[["DIN EN 60204-1 (VDE 0113-1):2026-06","Abschnitt 8.2 (Schutzleitersystem)"],["DKE-Normenauslegung 2023","Einbeziehung von Körpern und leitfähigen Teilen in den Potentialausgleich"]],inhalt:`Der Schutzpotentialausgleich sorgt dafür, dass zwischen gleichzeitig berührbaren Teilen **keine gefährliche Spannung** entsteht. Gegen Spannung zwischen zwei Teilen hilft keine Sicherung – nur der Potentialausgleich.
+{id:"nr-m-pa",kapitel:"maschinen",titel:"Potentialausgleich an Maschinen",norm:"DIN EN 60204-1 (VDE 0113-1)",quellen:[{t:"DIN EN 60204-1 (VDE 0113-1)",art:"Norm",stand:"Juni 2026",ab:"Abschnitt 8.2"},{t:"Klare Anforderungen an den Potentialausgleich von Maschinen",art:"Fachartikel, Elektropraktiker",stand:"Heft 11/2026"},{t:"Einbeziehung von Körpern und leitfähigen Teilen in den Potentialausgleich",art:"DKE-Normenauslegung",stand:"2023"}],inhalt:`[[potentialausgleich]]
 
-## Was zum Schutzleitersystem gehört
-- PE-Klemme(n) der Einspeisung
-- die Schutzleiter in der Maschine
-- die **Körper** der elektrischen Betriebsmittel
-- leitfähige Konstruktionsteile der elektrischen Ausrüstung (zum Beispiel die Montageplatte)
-- leitfähige Konstruktionsteile der Maschine, **die für den Schutzpotentialausgleich verwendet werden**
+**Kurz gesagt:** Nicht jedes Stück Metall muss angeschlossen werden. Einbinden muss man, was ein **fremdes Potential** an die Maschine heranführen kann.
+
+## Warum?
+Fasst jemand gleichzeitig die Maschine und ein Rohr an, das von woanders geerdet ist, liegt er zwischen zwei Potentialen. Gegen diese Spannung hilft keine Sicherung – es gibt ja keinen Kurzschluss, den sie abschalten könnte. Nur eine Verbindung zwischen beiden Teilen, der Potentialausgleich, bringt sie auf das gleiche Potential.
 
 ## Neu in der Ausgabe 2026
-Bisher hieß es „leitfähige Teile der Maschine“ – das wurde oft so gelesen, dass **alles** Metall angeschlossen werden muss. Jetzt ist klar: Nicht jedes leitfähige Teil muss automatisch in den Potentialausgleich. Entscheidend ist, ob es ein **fremdes Potential** einschleppen kann.
+Früher stand „leitfähige Teile der Maschine“ in der Norm – viele haben daraus „alles Metall anschließen“ gemacht. Jetzt heißt es: leitfähige Konstruktionsteile, **die für den Schutzpotentialausgleich verwendet werden**. Entscheidend ist, ob ein Teil ein fremdes Potential einschleppen kann.
 
-## Nicht als Schutzleiter benutzen
-Diese Teile dürfen angeschlossen sein, ersetzen aber **keinen** Schutzleiter:
-- Kabelkanäle, Kabelwannen, Kabelpritschen, Tragseile
-- Metallrohre der Elektroinstallation
-- Kabelschirme und Armierungen
-- Rohre mit brennbaren Stoffen
-- Schutzzäune, Leitern, Handläufe
+## So gehst du vor
+1. Leitfähige Teile im Umkreis von **2,5 m** um die Maschine anschauen – die gelten als gleichzeitig berührbar.
+2. Bei jedem Teil fragen: Wo ist es geerdet? Kommt es aus einem anderen Gebäude oder von einem anderen Erder?
+3. Ja → mit dem Schutzpotentialausgleich verbinden. Nein, es sitzt direkt am Maschinengestell → nicht extra nötig.
+4. Querschnitt prüfen.
 
-## Wann ein Teil dazugehört
-- Gilt als **gleichzeitig berührbar**, wenn es weniger als **2,5 m** von der Maschine entfernt ist.
-- Kann es ein anderes Potential einführen? Beispiel: Druckluftleitung von einem Kompressor in einem anderen Gebäude mit eigenem Erder, Wasser- oder Lüftungsleitungen aus einer zentralen Anlage. Dann **einbeziehen**.
-- Teile, die ohnehin das Potential der Maschine haben (zum Beispiel ein Schutzzaun direkt am Maschinengestell), müssen nicht extra angeschlossen werden.
+## Werte
+- gleichzeitig berührbar: Abstand **unter 2,5 m**
+- Potentialausgleichsleiter zu einem fremden leitfähigen Teil: mindestens **halber Querschnitt** des zugehörigen Schutzleiters
 
-> Der Schutzpotentialausgleichsleiter zu einem fremden leitfähigen Teil muss mindestens den **halben Querschnitt** des zugehörigen Schutzleiters haben.`},
+## Typische Fehler
+- Kabelwannen, Kabelkanäle, Schirme, Elektroinstallationsrohre oder Schutzzäune **als Schutzleiter benutzt** – sie dürfen angeschlossen sein, ersetzen aber keinen PE.
+- **Fremdes Potential übersehen**: Druckluftleitung vom Kompressor in Halle B, Wasser- oder Lüftungsleitungen aus einer zentralen Anlage.
+- Aus Unsicherheit überall grün-gelbe Leitungen montiert – viel Aufwand, ohne dass es nötig ist.`},
 
 /* ---------- Kapitel Messen & Prüfen: Geräte und Anlagen ---------- */
 {id:"nr-g-ablauf",kapitel:"messen",titel:"Geräteprüfung Schritt für Schritt",norm:"DIN EN 50678 / 50699 (VDE 0701 / 0702)",stellen:[["DIN EN 50699 (VDE 0702)","Wiederholungsprüfung"],["DIN EN 50678 (VDE 0701)","Prüfung nach Instandsetzung"],["DGUV Information 203-070","Ablauf und Prüfprotokoll"]],inhalt:`Die Geräteprüfung läuft immer in der **gleichen Reihenfolge**. Jeder Schritt muss bestanden sein, bevor der nächste kommt. Fällt einer durch, ist die ganze Prüfung nicht bestanden.

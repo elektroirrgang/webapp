@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.146">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.147">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -4087,7 +4087,7 @@ body.vff-an{overflow:hidden}
 .nrg .nrg-a{stroke:var(--g-a);stroke-width:2.4;fill:none}
 .nrg .nrg-a-w{stroke:var(--g-a);stroke-width:1.8;fill:none}
 .nrg .nrg-a-d{stroke:var(--g-a);stroke-width:1.2}
-.nrg .nrg-geh{fill:none;stroke:var(--g-pe);stroke-width:2;opacity:.6}
+.nrg .nrg-gr{stroke:var(--outline-v);stroke-width:1}.nrg .nrg-geh{fill:none;stroke:var(--g-pe);stroke-width:2;opacity:.6}
 .nrg .nrg-bl{fill:var(--sc-high);stroke:var(--outline-v);stroke-width:1.2}
 .nrg .nrg-dash{stroke-dasharray:5 4;stroke:var(--g-a)}
 .nrg .nrg-c-r{fill:var(--surface);stroke:var(--outline);stroke-width:1.2}
@@ -4105,8 +4105,11 @@ body.vff-an{overflow:hidden}
 .nrg .nrg-mg rect{fill:var(--surface);stroke:var(--on-surface);stroke-width:1.6}
 .nrg .nrg-mg-t{font:800 12.5px var(--font);fill:var(--on-surface);text-anchor:middle}
 .nrg .nrg-mg-k{font:600 10px var(--font);fill:var(--on-sv);text-anchor:middle}
-.nrg figcaption{margin-top:12px;font-size:14px;line-height:1.5;color:var(--on-sv)}
-.nrg figcaption b{display:block;color:var(--on-surface);font-size:15px;margin-bottom:3px}
+.nrg figcaption{margin-top:10px;font-size:13.5px;line-height:1.45;color:var(--on-sv);text-align:center}
+.nrg .nrg-gr-f{fill:var(--outline)}.nrg .nrg-nr{fill:#fff;font-size:11px;font-weight:800}.nrg .nrg-b2{font-size:13px;font-weight:800}
+.nrg .nrg-strich{stroke-dasharray:5 4}.nrg .nrg-ok{stroke:var(--g-pe);stroke-width:2.6;fill:none}.nrg .nrg-dick{stroke-width:3.2}
+.nrg .nrg-pe-dick{stroke-width:6}.nrg .nrg-warn{fill:#F5B400;stroke:#7A5600;stroke-width:1}.nrg .nrg-ws{fill:#1F1F22;font-size:11px;font-weight:900}
+.nrg .nrg-zaun line{stroke:var(--on-sv);stroke-width:2.2}.nrg .nrg-rohr{stroke:var(--outline);stroke-width:7;fill:none}
 /* Im Normenbuch nachlesen */
 .nr-stellen{margin:18px 0 4px;padding:14px 16px;border-radius:20px;background:var(--sc-low)}
 .nr-stellen h3{margin:0 0 8px;font-size:15px}
@@ -7126,7 +7129,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.146 · 08.12.2026";
+const APP_VERSION="1.97.147 · 08.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};

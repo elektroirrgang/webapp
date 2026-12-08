@@ -27,12 +27,16 @@ function nrArtikel(id){ const a=nrArt(id); if(!a) return `<div class="narrow"><p
   const kap=nrKapT(a.kapitel);
   return `<div class="narrow hb hb-art nr-art">
     <article class="hb-text">${typeof hbMd==="function"?hbMd(a.inhalt):`<p>${esc(a.inhalt)}</p>`}</article>
-    <div class="hb-info">${icon("info")}<span>${esc([kap,a.norm?"Grundlage: "+a.norm:""].filter(Boolean).join(" · "))}</span></div>
+    ${Array.isArray(a.quellen)&&a.quellen.length?"":`<div class="hb-info">${icon("info")}<span>${esc([kap,a.norm?"Grundlage: "+a.norm:""].filter(Boolean).join(" · "))}</span></div>`}
     ${nrStellen(a)}
     <p class="hint" style="margin-top:14px">Eigene Zusammenfassung – kein Normtext im Wortlaut. Maßgeblich ist die Original-Norm.</p></div>`; }
 
-/* „Im Normenbuch nachlesen“: stellen = [[Norm, Abschnitt], …] – später auch mit Link aufs Normenbuch */
-function nrStellen(a){ const S=Array.isArray(a.stellen)?a.stellen.filter(x=>x&&x[0]):[]; if(!S.length) return "";
+/* Quellen: quellen = [{t:Titel, art:Norm/Verordnung/Fachartikel…, stand:Ausgabe der Quelle, ab:Abschnitt}]
+   (Max 08.12.2026: Art und Ausgabedatum der Quelle zeigen, nicht unser Datum). Ältere Artikel: stellen = [[Norm, Abschnitt]] */
+function nrStellen(a){
+  const Q=Array.isArray(a.quellen)?a.quellen.filter(x=>x&&x.t):[];
+  if(Q.length) return `<div class="nr-stellen"><h3>Quellen</h3><ul>${Q.map(q=>`<li><b>${esc(q.t)}</b><span>${esc([q.art,q.stand?"Ausgabe "+q.stand:"",q.ab].filter(Boolean).join(" · "))}</span></li>`).join("")}</ul></div>`;
+  const S=Array.isArray(a.stellen)?a.stellen.filter(x=>x&&x[0]):[]; if(!S.length) return "";
   return `<div class="nr-stellen"><h3>Im Normenbuch nachlesen</h3><ul>${S.map(([n,ab])=>`<li><b>${esc(n)}</b><span>${ab?esc(ab):""}</span></li>`).join("")}</ul></div>`; }
 
 /* kürzlich – für ein mögliches Startseiten-Widget (hier noch leer, da read-only Vorlage) */
