@@ -26,7 +26,7 @@ const VFF_IC={zur:"M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z",vor:"M10 6 8.5
 const vffSvg=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${VFF_IC[k]}"/></svg>`;
 const VFF_APPS=[["uebersicht","Übersicht"],["baustelle","Baustelle"],["evse","EVSE"],["echeck","Gebäudetechnik"]];
 function vfFernOeffnen(code){ document.getElementById("vfFern")?.remove(); if(typeof closeOverlays==="function") closeOverlays();
-  document.body.insertAdjacentHTML("beforeend",`<div id="vfFern" class="vff" role="dialog" aria-label="Fernbedienung"><div class="vff-kopf"><div class="vff-titel"><b>Fernbedienung</b><span id="vffStatus">Nicht verbunden</span></div><button type="button" class="vff-zu" data-vff="zu" aria-label="Schließen">${vffSvg("zu")}</button></div><div class="vff-tabs" id="vffTabs" hidden><button type="button" data-vff="tab" data-v="schritt">Schritt</button><button type="button" data-vff="tab" data-v="tafel">Tafel</button></div><div class="vff-inhalt" id="vffInhalt"></div><div class="vff-steuer" id="vffSteuer" hidden></div></div>`);
+  document.body.insertAdjacentHTML("beforeend",`<div id="vfFern" class="vff" role="dialog" aria-label="Fernbedienung"><div class="vff-kopf"><div class="vff-titel"><b>Fernbedienung</b><span id="vffStatus">Nicht verbunden</span></div><span class="vff-zeit" id="vffZeit" hidden><b id="vffZeitT">0:00</b><small>gezeigt</small></span><button type="button" class="vff-zu" data-vff="zu" aria-label="Schließen">${vffSvg("zu")}</button></div><div class="vff-tabs" id="vffTabs" hidden><button type="button" data-vff="tab" data-v="schritt">Schritt</button><button type="button" data-vff="tab" data-v="tafel">Tafel</button></div><div class="vff-inhalt" id="vffInhalt"></div><div class="vff-steuer" id="vffSteuer" hidden></div></div>`);
   document.body.classList.add("vff-an");
   if(code) vffVerbinden(code); else vffKoppeln(); }
 function vffStatus(t){ const s=document.getElementById("vffStatus"); if(s) s.textContent=t; }
@@ -59,7 +59,7 @@ function vffTrennen(still){ clearInterval(VFF.pollT); clearTimeout(VFF.ersatzT);
   if(!still&&VFF.weg==="datei") vffSende({c:"tschuess"}); VFF.pc=null; VFF.dc=null; VFF.weg=""; VFF.z=null; }
 function vffSende(cmd){ if(VFF.weg==="direkt"&&VFF.dc&&VFF.dc.readyState==="open"){ try{ VFF.dc.send(JSON.stringify(cmd)); }catch(e){} return; }
   if(VFF.weg==="datei"&&VFF.code){ VFF.n++; VFF.liste=[...VFF.liste,{...cmd,n:VFF.n}].slice(-20); vfD().schreiben(`vf-${VFF.code}-b.json`,{at:Date.now(),liste:VFF.liste}).catch(()=>{}); } }
-function vffStand(z){ if(!z) return; if(z.c==="tschuess"){ vffGetrennt(); return; } VFF.z=z; vffMalen(); }
+function vffStand(z){ if(!z) return; if(z.c==="tschuess"){ vffGetrennt(); return; } VFF.z=z; vffZeitStand(z); vffMalen(); }
 /* Notizzettel (Max 02.12.2026): je Schritt eigene Notizen plus ein allgemeiner Zettel. Liegt im Einstellungs-Datensatz „vorfuehrung“
    und wird abgeglichen – am PC vorbereiten, am iPad während der Vorführung lesen und ergänzen. Schlüssel je Schritt: Kapitel|Titel. */
 const vfNotizRec=()=>{ try{ const r=DB.einstellungen&&DB.einstellungen.get("vorfuehrung"); return r&&!r.deleted?r:null; }catch(e){ return null; } };
@@ -69,14 +69,28 @@ function vfNotizSpeichern(tab,key,text){ if(typeof saveRec!=="function"||!DB.ein
   const neu=!DB.einstellungen.has("vorfuehrung"), r=DB.einstellungen.get("vorfuehrung")||{id:"vorfuehrung"}; r.deleted=false;
   if(tab==="a") r.allgemein=text; else { const S={...(r.schritte||{})}; if(text.trim()) S[key]=text; else delete S[key]; r.schritte=S; } saveRec("einstellungen",r,neu); }
 let VFF_NTAB="s", VFF_NT=null, VFF_TAB="schritt", VFF_DRAG=false, VFF_SENDT=null;
-function vffChrome(an){ const t=document.getElementById("vffTabs"), s=document.getElementById("vffSteuer"); if(t) t.hidden=!an; if(s) s.hidden=!an; }
+function vffChrome(an){ const t=document.getElementById("vffTabs"), s=document.getElementById("vffSteuer"), z=document.getElementById("vffZeit"); if(t) t.hidden=!an; if(s) s.hidden=!an; if(z&&!an) z.hidden=true; }
+/* Timer (von der Tafel: aktive Zeit seit Start) + Pausen-Vorschlag am Kapitelende ab 25 min aktiver Zeit */
+let VFF_ZBASE=0, VFF_ZAT=0, VFF_ZPAUSE=false, VFF_LAEUFT=false, VFF_PBASE=0, VFF_LASTKAP=0, VFF_SUGGEST=false;
+const VFF_PAUSE_MS=25*60*1000;
+const vffZeitFmt=ms=>{ const s=Math.max(0,Math.floor(ms/1000)), h=Math.floor(s/3600), m=Math.floor((s%3600)/60), se=s%60, p=n=>String(n).padStart(2,"0"); return h?h+":"+p(m)+":"+p(se):m+":"+p(se); };
+function vffZeitJetzt(){ return VFF_ZPAUSE?VFF_ZBASE:VFF_ZBASE+(Date.now()-VFF_ZAT); }
+function vffZeitTick(){ const e=document.getElementById("vffZeit"); if(!e) return; if(!VFF_LAEUFT||!VFF.weg){ e.hidden=true; return; } e.hidden=false; const t=document.getElementById("vffZeitT"); if(t) t.textContent=vffZeitFmt(vffZeitJetzt()); }
+setInterval(vffZeitTick,1000);
+/* Stand auswerten für Timer und Pausen-Vorschlag */
+function vffZeitStand(z){ VFF_LAEUFT=!!z.laeuft; VFF_ZPAUSE=!!z.pause; VFF_ZBASE=+z.verg||0; VFF_ZAT=Date.now();
+  if(!z.laeuft){ VFF_PBASE=0; VFF_LASTKAP=0; VFF_SUGGEST=false; vffZeitTick(); return; }
+  if(VFF_ZBASE<VFF_PBASE){ VFF_PBASE=0; VFF_LASTKAP=0; VFF_SUGGEST=false; }   /* neue Präsentation */
+  if(z.pause){ VFF_PBASE=VFF_ZBASE; VFF_SUGGEST=false; }                       /* Freeze zählt als Pause */
+  else if(z.kapNr&&z.kapNr!==VFF_LASTKAP){ VFF_LASTKAP=z.kapNr; if(VFF_ZBASE-VFF_PBASE>VFF_PAUSE_MS) VFF_SUGGEST=true; }
+  vffZeitTick(); }
 document.addEventListener("input",e=>{ if(!e.target||e.target.id!=="vffNotiz") return; const t=e.target, tab=t.dataset.tab, key=t.dataset.key; clearTimeout(VFF_NT); VFF_NT=setTimeout(()=>vfNotizSpeichern(tab,key,t.value),700); });
 document.addEventListener("focusout",e=>{ if(!e.target||e.target.id!=="vffNotiz") return; clearTimeout(VFF_NT); vfNotizSpeichern(e.target.dataset.tab,e.target.dataset.key,e.target.value); });
 function vffNotizHtml(z){ const key=vfNotizKey(z), tab=VFF_NTAB==="s"&&!key?"a":VFF_NTAB;
   return `<section class="vff-karte vff-notiz" id="vffNotizBox" data-key="${esc(tab+"|"+key)}"><div class="vff-ntabs"><button type="button" data-vff="ntab" data-v="s" aria-pressed="${tab==="s"}" ${key?"":"disabled"}>Zu diesem Schritt</button><button type="button" data-vff="ntab" data-v="a" aria-pressed="${tab==="a"}">Allgemein</button></div>
     <textarea id="vffNotiz" data-tab="${tab}" data-key="${esc(key)}" placeholder="${tab==="a"?"Ablauf, Begrüßung, Fragen aus der Runde …":"Was du bei diesem Schritt sagen oder zeigen willst …"}">${esc(vfNotiz(tab,z))}</textarea></section>`; }
 /* Feste Steuerleiste unten (immer in Daumen-Reichweite, egal wie weit gescrollt wird) */
-function vffSteuerHtml(z){ return `<button type="button" class="vff-t" data-vff="zurueck" aria-label="Zurück" ${z.laeuft?"":"disabled"}>${vffSvg("zur")}</button><button type="button" class="vff-t vff-p" data-vff="pause" ${z.laeuft?"":"disabled"}>${vffSvg(z.pause?"play":"pause")}${z.pause?"Weiter zeigen":"Pause"}</button><button type="button" class="vff-t vff-w" data-vff="weiter" ${z.laeuft?"":"disabled"}>Weiter${vffSvg("vor")}</button>`; }
+function vffSteuerHtml(z){ return `<button type="button" class="vff-t" data-vff="zurueck" aria-label="Zurück" ${z.laeuft?"":"disabled"}>${vffSvg("zur")}</button><button type="button" class="vff-t vff-p${z.pause?" an":""}" data-vff="pause" ${z.laeuft?"":"disabled"}>${vffSvg(z.pause?"play":"pause")}${z.pause?"Weiterzeigen":"Einfrieren"}</button><button type="button" class="vff-t vff-w" data-vff="weiter" ${z.laeuft?"":"disabled"}>Weiter${vffSvg("vor")}</button>`; }
 /* Mini-Vorschau: zeichnet maßstäblich aus dem Stand, was gerade an der Tafel steht (Ansicht, Geräte, Größe, Apps) */
 function vffVorschau(z){ const A=z.ans||"i", G=z.geraete||{}, verh=Math.max(.4,Math.min(1.3,z.verh||.7)), ZEIG={a:["pc"],h:["pc","handy"],i:["pc","ipad"],hi:["handy","ipad"],ho:["handy"],io:["ipad"]}, APP={uebersicht:"Übersicht",baustelle:"Baustelle",evse:"EVSE",echeck:"Gebäude"}, H=66, shown=ZEIG[A]||ZEIG.i;
   const box=k=>{ let w,h,lab;
@@ -97,9 +111,9 @@ function vffMalen(){ const b=document.getElementById("vffInhalt"); if(!b||!VFF.w
   const kapListe=KURS.length?KURS.map(c=>{ const KK=K.filter(x=>x.kurs===c.k); return KK.length?`<div class="vff-kursgr"><div class="vff-kurskopf"><b>${esc(c.t)}</b><button type="button" class="vff-kursstart" data-vff="kurs" data-v="${esc(c.k)}">Ganzer Kurs</button></div><div class="vff-kaps">${KK.map(kapBtn).join("")}</div></div>`:""; }).join(""):`<div class="vff-kaps">${K.map(kapBtn).join("")}</div>`;
   /* Wer gerade schreibt, verliert seinen Text nicht: gleicher Zettel ⇒ Feld bleibt stehen */
   const altBox=document.getElementById("vffNotizBox"), schreibt=altBox&&document.activeElement&&document.activeElement.id==="vffNotiz", nKey=(VFF_NTAB==="s"&&!vfNotizKey(z)?"a":VFF_NTAB)+"|"+vfNotizKey(z);
-  b.innerHTML=`<div class="vff-blatt" data-tab="schritt"${VFF_TAB==="schritt"?"":" hidden"}>
+  b.innerHTML=`${VFF_SUGGEST?`<div class="vff-tipp" role="status"><span>Guter Moment für eine Pause – ${vffZeitFmt(vffZeitJetzt())} gezeigt.</span><div class="vff-tipp-f"><button type="button" class="vff-tipp-x" data-vff="spaeter">Später</button><button type="button" class="vff-tipp-j" data-vff="pause">Einfrieren</button></div></div>`:""}${z.pause?`<div class="vff-frost" role="status"><b>Eingefroren</b><span>Zeig frei an der Tafel – „Weiterzeigen“ bringt dich zum Schritt zurück.</span></div>`:""}<div class="vff-blatt" data-tab="schritt"${VFF_TAB==="schritt"?"":" hidden"}>
       <section class="vff-karte vff-schritt">${z.laeuft?`<div class="vff-kap"><span class="vff-nr">${z.kapNr||"–"}</span><span>${esc(s.kapT||"")}</span><span class="vff-z">${s.rolle==="handy"?"Handy · ":s.rolle==="ipad"?"iPad · ":""}${s.j?`${s.j} / ${s.n}`:""}</span></div>
-        <h2>${esc(s.t||"")}</h2>${s.x?`<p>${esc(s.x)}</p>`:""}${(s.d||[]).length?`<ul>${s.d.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${z.pause?`<p class="vff-pause">Pausiert – an der Tafel frei zeigen</p>`:""}`
+        <h2>${esc(s.t||"")}</h2>${s.x?`<p>${esc(s.x)}</p>`:""}${(s.d||[]).length?`<ul>${s.d.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}`
         :`<h2>Keine Präsentation</h2><p>Unter „Tafel“ ein Kapitel wählen – die Tafel startet dort.</p>`}</section>
       <div id="vffNotizPlatz"></div></div>
     <div class="vff-blatt" data-tab="tafel"${VFF_TAB==="tafel"?"":" hidden"}>
@@ -114,6 +128,7 @@ function vffMalen(){ const b=document.getElementById("vffInhalt"); if(!b||!VFF.w
   const platz=document.getElementById("vffNotizPlatz"); if(platz){ if(schreibt&&altBox.dataset.key===nKey){ platz.replaceWith(altBox); altBox.querySelector("textarea").focus(); } else platz.outerHTML=vffNotizHtml(z); } }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-vff]"); if(!b) return; e.preventDefault(); e.stopPropagation(); const a=b.dataset.vff, v=b.dataset.v, gk=b.dataset.g;
   if(a==="tab"){ VFF_TAB=v; document.querySelectorAll("#vffTabs button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.v===VFF_TAB))); document.querySelectorAll(".vff-blatt").forEach(bl=>{ bl.hidden=(bl.dataset.tab!==VFF_TAB); }); return; }
+  if(a==="spaeter"){ VFF_SUGGEST=false; VFF_PBASE=vffZeitJetzt(); vffMalen(); return; }
   if(a==="zu"){ vffTrennen(); document.getElementById("vfFern")?.remove(); document.body.classList.remove("vff-an"); return; }
   if(a==="los"){ vffVerbinden(document.getElementById("vffCode")?.value); return; }
   if(a==="scan"){ if(typeof scOeffnen==="function") scOeffnen(); return; }

@@ -3022,5 +3022,14 @@ body.vff-an{overflow:hidden}
 .vff-kurskopf{display:flex;align-items:center;gap:10px;margin:0 0 8px}
 .vff-kurskopf b{flex:1;min-width:0;font-size:16px;font-weight:800}
 .vff-kursstart{flex:none;border:0;height:40px;padding:0 16px;border-radius:20px;background:var(--pc,var(--sec-c));color:var(--on-pc,var(--on-sec-c));font:inherit;font-size:14px;font-weight:800;cursor:pointer;touch-action:manipulation}
+.vff-zeit{flex:none;display:flex;flex-direction:column;align-items:flex-end;line-height:1.1;margin-right:4px}
+.vff-zeit b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}.vff-zeit small{font-size:12px;color:var(--on-sv);font-weight:700}
+.vff-tipp{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:760px;margin:0 auto 14px;padding:14px 16px;border-radius:18px;background:var(--pc);color:var(--on-pc);font-weight:700}
+.vff-tipp>span{flex:1;min-width:160px}.vff-tipp-f{display:flex;gap:8px}
+.vff-tipp-x{border:0;height:44px;padding:0 16px;border-radius:22px;background:rgba(0,0,0,.14);color:inherit;font:inherit;font-weight:800;cursor:pointer}
+.vff-tipp-j{border:0;height:44px;padding:0 18px;border-radius:22px;background:var(--on-pc);color:var(--pc);font:inherit;font-weight:800;cursor:pointer}
+.vff-frost{display:flex;flex-direction:column;gap:2px;max-width:760px;margin:0 auto 14px;padding:14px 16px;border-radius:18px;background:var(--sec-c);color:var(--on-sec-c)}
+.vff-frost b{font-size:17px}.vff-frost span{font-size:14px;opacity:.9}
+.vff-t.vff-p.an{background:var(--primary);color:var(--on-primary)}
 /* Präsentationskarte, wenn die Tafel ferngesteuert wird: keine Knöpfe auf der Karte */
 #tourBox.fern .tb-f,#tourBox.fern .tb-zu{display:none}
