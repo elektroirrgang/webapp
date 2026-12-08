@@ -125,7 +125,10 @@ Daraus: **Z_s zulässig = U_0 / I_a**. Das Messgerät rechnet das aus der einges
 - Endstromkreise bis 32 A: **0,4 s**
 - Verteilungsstromkreise und > 32 A: **5 s**
 
-> Grundlage: DIN VDE 0100-410. Beispiele siehe „Schleifenimpedanz: zulässige Z_s-Werte“.`},
+## Beispiel
+B16 (LS Typ B): I_a = 5 × 16 A = 80 A → Z_s zulässig = 230 V / 80 A = **2,87 Ω**. Gemessen z. B. 0,9 Ω → in Ordnung. Gemessen 3,2 Ω → zu hoch, schaltet nicht sicher ab.
+
+> ! Z_s immer an der **ungünstigsten (entferntesten) Stelle** des Stromkreises messen. Grundlage: DIN VDE 0100-410, Werte siehe „Schleifenimpedanz: zulässige Z_s-Werte“.`},
 
 {id:"nr-rcd",kapitel:"messen",titel:"RCD-Prüfung (FI-Schutzschalter)",norm:"DIN VDE 0100-410 / -600",inhalt:`Der RCD (FI) muss bei einem Fehlerstrom **rechtzeitig** auslösen. Geprüft werden Auslösestrom und Auslösezeit.
 
@@ -140,7 +143,89 @@ Daraus: **Z_s zulässig = U_0 / I_a**. Das Messgerät rechnet das aus der einges
 - **Typ F** – zusätzlich für Frequenzumrichter (z. B. Waschmaschinen mit FU).
 - **Typ B / B+** – auch glatte Gleichfehlerströme (PV, Ladeeinrichtungen, FU).
 
+## In der Praxis
+- An mehreren Punkten stichprobenartig messen, nicht nur am RCD selbst.
+- Vorgelagerte **selektive RCD (Typ S)** können mitauslösen – vorher klären, sonst fällt mehr aus als gewollt.
+- **Zusatzschutz**: Steckdosen bis 32 A und Endstromkreise im Außenbereich brauchen einen RCD mit **I_ΔN ≤ 30 mA**.
+
 > Grundlage: DIN VDE 0100-410. Grenzwerte siehe „RCD: Auslösezeiten & -ströme“.`},
+
+{id:"nr-drehfeld",kapitel:"messen",titel:"Drehfeld, Spannung & Polarität",norm:"DIN VDE 0100-600",inhalt:`Gehört zum „Erproben“ und zu den abschließenden Messungen.
+
+## Drehfeld
+- **Rechtsdrehfeld** ist Pflicht an Drehstrom-Steckdosen (CEE) und für die richtige Drehrichtung von Motoren.
+- Reihenfolge L1 → L2 → L3 mit dem Drehfeldmessgerät prüfen.
+
+## Spannung
+| Messung | Erwartet (ca.) |
+| --- | --- |
+| L gegen N | 230 V |
+| L gegen L | 400 V |
+| N gegen PE | nahe 0 V |
+
+## Polarität
+- Schalt- und Schutzgeräte (Sicherung, LS) liegen **im Außenleiter (L)**, nicht im Neutralleiter.
+- L und N dürfen nicht vertauscht sein – an Steckdosen und Klemmen prüfen.
+
+> Grundlage: DIN VDE 0100-600. Werte bitte gegenprüfen.`},
+
+{id:"nr-netzform",kapitel:"messen",titel:"Netzformen: TN, TT, IT",norm:"DIN VDE 0100-410",inhalt:`Die Netzform bestimmt, wie der Schutz gegen elektrischen Schlag funktioniert – und was gemessen wird.
+
+| Netz | Erde / PE | Schutz vor allem über |
+| --- | --- | --- |
+| TN-C | PEN gemeinsam | Überstrom / kurze Z_s |
+| TN-S | getrennt N und PE | Überstrom + RCD |
+| TN-C-S | erst PEN, dann getrennt | Überstrom + RCD |
+| TT | eigener Erder beim Kunden | **RCD** (hohe Erdungswiderstände) |
+| IT | nicht/​hochohmig geerdet | Isolationsüberwachung |
+
+## Praxis
+- Im **TT-Netz** ist der RCD meist das tragende Schutzelement – Z_s ist dort oft zu hoch für reine Überstromabschaltung.
+- Netzform vor der Prüfung feststellen (Hausanschluss, Zählerschrank).
+
+> Grundlage: DIN VDE 0100-410. Bitte gegenprüfen.`},
+
+{id:"nr-spannungsfall",kapitel:"messen",titel:"Spannungsfall",norm:"DIN VDE 0100-520",inhalt:`Zu lange oder zu dünne Leitungen führen zu Spannungsfall – am Ende kommt zu wenig an.
+
+## Richtwerte (von der Übergabestelle bis zum Verbraucher)
+- **Beleuchtung: 3 %**
+- **übrige Verbraucher: 5 %**
+
+## Wogegen hilft
+- Größerer **Querschnitt**, kürzere Leitungswege.
+- Bei langen Zuleitungen (z. B. Außenanlage, Halle) vorher rechnen.
+
+> Grundlage: DIN VDE 0100-520 (Anhang). Die Prozentwerte sind Richtwerte – bitte gegenprüfen.`},
+
+{id:"nr-messgeraet",kapitel:"messen",titel:"Messgerät richtig nutzen",norm:"DIN VDE 0413 / DIN EN 61557",inhalt:`Ein Messwert ist nur so gut wie das Gerät und seine Handhabung.
+
+## Vor der Messung
+- **Kalibrierfrist** prüfen – nie mit überfälligem Gerät messen (steht in der Übersicht unter „Messgeräte“).
+- Messleitungen auf Beschädigung prüfen, Messspitzen nach **GS38**.
+- Bei Niederohm- und Schleifenmessung die **Messleitungen nullen** (Abgleich).
+
+## Spannungsprüfer
+- Zweipolig nach DIN EN 61243-3, vor und nach der Messung an bekannter Spannung testen.
+
+## Geräte bei uns
+- Wiha MFT one (Installationstester), Fluke FEV300 (Wallbox). Werte landen automatisch im Protokoll.
+
+> Grundlage: Messgerätenormen DIN VDE 0413 / DIN EN 61557.`},
+
+{id:"nr-protokoll",kapitel:"messen",titel:"Das Prüfprotokoll",norm:"DIN VDE 0100-600",inhalt:`Jede Prüfung endet mit einem Protokoll – ohne Protokoll keine Prüfung.
+
+## Was reingehört
+- Anlage/Kunde, Datum, **Prüfer** und verwendete **Messgeräte** (mit Kalibrierstand).
+- Jeder **Messwert mit Grenzwert** daneben.
+- Festgestellte **Mängel** mit Foto.
+- **Bewertung**: bestanden / nicht bestanden, und die nächste Frist.
+- Unterschrift.
+
+## Bei Elektro Irrgang
+- EVSE und Gebäudetechnik erzeugen das PDF automatisch.
+- Das fertige Protokoll geht an **info@** – der Chef prüft und gibt es mit der Rechnung an den Kunden.
+
+> Grundlage: DIN VDE 0100-600 (Dokumentation).`},
 
 /* ---------- Normen-Übersicht ---------- */
 {id:"nr-ueberblick",kapitel:"normen",titel:"Welche Norm wofür – Überblick",norm:"DIN VDE",inhalt:`Schneller Überblick, welche VDE-Norm für was gilt.
