@@ -65,9 +65,11 @@
     .elio-popout .elio-fab,.elio-popout .elio-back{display:none!important}
     .elio-popout .elio-panel{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;border-radius:0!important;transform:none!important;box-shadow:none!important}
     /* Elio als System-FAB: bündig rechts wie das „+" (nicht in Prozent), über dem Dock; einheitlich rot/weiß auf allen Geräten */
-    .elio-fab{position:fixed;right:max(16px,calc(env(safe-area-inset-right,0px) + 16px));bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:9998;width:56px;height:56px;border:0;border-radius:18px;background:var(--fab,#E11D2F);color:var(--on-fab,#fff);box-shadow:var(--e3,0 6px 18px rgba(0,0,0,.28));cursor:pointer;display:flex;align-items:center;justify-content:center;white-space:nowrap;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .16s ease,box-shadow .16s ease,bottom .38s cubic-bezier(.32,.72,0,1)}
+    .elio-fab{position:fixed;right:max(16px,calc(env(safe-area-inset-right,0px) + 16px));bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:9998;width:56px;height:56px;border:0;border-radius:18px;background:var(--fab,#E11D2F);color:var(--on-fab,#fff);box-shadow:var(--e3,0 6px 18px rgba(0,0,0,.28));cursor:pointer;display:flex;align-items:center;justify-content:center;white-space:nowrap;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .16s ease,box-shadow .16s ease}
     /* langer Druck aufs System-„+" darf keinen Text markieren / kein Android-Auswahlmenü auslösen */
     #fab,.fab{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+    /* solange das Panel offen ist (auch während der Schließanimation), den Fab nie zeigen – sonst blitzt er über dem „+" auf */
+    #elio-root:has(.elio-panel) .elio-fab{display:none!important}
     /* breiter „+" (mit Label) ⇒ Elio genauso breit mit ausgeschriebenem „Elio" */
     .elio-fab.breit{padding:0 20px 0 16px;gap:8px;font:700 15px var(--font,inherit)}
     .elio-fab.breit .elio-fabt{display:inline}
@@ -1272,6 +1274,8 @@
     if(ELIO.offen && window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").matches) elioBlickAn(); else elioBlickAus();
     if(ELIO.offen) elioDnD();
     if(ELIO.offen && POP && !ELIO._sideInit){ ELIO._sideInit=1; let s=true; try{ s=localStorage.getItem("elio_side")!=="0"; }catch(e){} if(s) elioDraw(true); }
+    /* Sichtbarkeit und Fab-Platz direkt setzen – sonst blitzt nach dem Schließen kurz der Fab über dem „+" auf */
+    if(!POP){ root.style.display=(ELIO.offen||elioErlaubt())?"":"none"; elioFabPlatz(); }
   }
   /* Desktop: Elios Blick folgt dem Mauszeiger (nutzt look() des Maskottchens am Chatkopf) */
   let _blickRAF=0,_blickEv=null,_blickOn=false,_blickAktiv=false;
