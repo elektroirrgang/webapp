@@ -88,7 +88,7 @@
     html.elio-locked,html.elio-locked body{overflow:hidden!important;overscroll-behavior:none}
     html.elio-locked body{position:fixed;left:0;right:0;width:100%}
     .elio-panel{position:fixed;z-index:10000;background:var(--surface,#fff);color:var(--on-surface,#1b1e24);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -8px 40px rgba(0,0,0,.28);transition:transform .24s cubic-bezier(.2,.8,.2,1)}
-    .elio-panel{left:0;right:0;top:0;bottom:auto;height:100dvh;border-radius:0;transform:translateY(100%)}
+    .elio-panel{left:0;right:0;top:0;bottom:0;height:auto;box-sizing:border-box;border-radius:0;transform:translateY(100%)}
     .elio-panel.auf{transform:translateY(0)}
     @media (min-width:1024px){ .elio-panel{left:auto;right:18px;bottom:18px;top:18px;width:440px;height:auto;border-radius:20px;transform:translateX(130%);overflow:hidden} .elio-panel.auf{transform:translateX(0)} }
     /* Kopf – schlicht: Menü links, Anrufen + Schließen rechts */
@@ -1160,10 +1160,14 @@
   }
   function elioRunter(){ const el=document.getElementById("elio-body"); if(el) requestAnimationFrame(()=>{el.scrollTop=el.scrollHeight;}); }
   function elioVP(){ const p=document.getElementById("elio-panel"); if(!p) return;
-    if(window.matchMedia&&window.matchMedia("(min-width:1024px)").matches){ p.style.height=""; return; }
-    /* +4px: Panel reicht minimal ÜBER die Tastaturkante, damit am Übergang kein feiner Spalt bleibt,
-       durch den der rote Host-Hintergrund durchschimmert. Die Eingabe sitzt weiterhin darüber. */
-    const h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight; if(h) p.style.height=(Math.ceil(h)+4)+"px"; }
+    if(window.matchMedia&&window.matchMedia("(min-width:1024px)").matches){ p.style.height=""; p.style.paddingBottom=""; return; }
+    /* Panel bleibt voll bis zum unteren Rand (sein eigener Hintergrund deckt alles ab – auch beim
+       Tastatur-Öffnen, kein durchblitzender PWA-Hintergrund). Nur die Eingabe wird per padding-bottom
+       um die Tastaturhöhe nach oben gehoben. */
+    p.style.height="";
+    const vv=window.visualViewport;
+    const kb=vv?Math.max(0,Math.round(window.innerHeight-vv.height-(vv.offsetTop||0))):0;
+    p.style.paddingBottom=kb+"px"; }
   /* Aktueller Nutzer aus dem bestehenden Profil-/Login-System der App (Microsoft-Konto). Alles per typeof abgesichert,
      damit Elio auch in Apps läuft, die einzelne Funktionen nicht haben – dann Rückfall auf Initialen. */
   function elioMe(){
