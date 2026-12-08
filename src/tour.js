@@ -26,24 +26,36 @@ const tourLegAnsicht=a=>{ try{ if(META.legAnsicht!==a){ META.legAnsicht=a; if(ty
 /* Kapitel (1.85.0): jede Vorführung lässt sich in Kapiteln zeigen – einzeln, der Reihe nach oder alles von vorne.
    k = Schlüssel, app = App, in der das Kapitel spielt, s = Untertitel in der Auswahl. Die Schritte tragen k (Kapitel). */
 const KAPITEL=[
-  {k:"einstieg",app:"uebersicht",t:"Einstieg",s:"Die vier Apps, ein Speicher, die Startseite"},
-  {k:"auftraege",app:"uebersicht",t:"Aufträge und Kalender",s:"Vom Anruf bis zum Termin – am Beispiel Kessler"},
-  {k:"industrie",app:"uebersicht",t:"Industriekunde",s:"Kunststoffwerk Nordhang: Rahmenauftrag, Meldungen, Maschinen"},
-  {k:"privat",app:"uebersicht",t:"Privatkunde",s:"Familie Kessler: Haus, Dokumente, Prüfungen"},
-  {k:"buero",app:"uebersicht",t:"Büro und Ablage",s:"Benachrichtigungen, Bibliothek, Statistik, Messgeräte"},
-  {k:"konto",app:"uebersicht",t:"Konto und Einstellungen",s:"Profilbild, Name, Darstellung, Wünsche"},
-  {k:"handbuch",app:"uebersicht",t:"Betriebshandbuch",s:"Wie wir arbeiten – Sicherheit, Baustelle, Material"},
-  {k:"baustelle",app:"baustelle",t:"Baustelle",s:"Übergaben, Material und Notizen – Dachgeschoss Kessler, Halle 4"},
-  {k:"evse",app:"evse",t:"Wallbox-Prüfung",s:"Wallbox Kessler, Ladeparks bei Nordhang – einer überfällig, einer neu"},
-  {k:"echeck",app:"echeck",t:"E-Check",s:"Installationsprüfung Haus Kessler – Gebäude, Messen, Mängel"},
-  {k:"verteiler",app:"echeck",t:"Verteiler und Pläne",s:"Legende, Schrankansicht, QR-Aufkleber, NSHV und Verteilerplan"},
-  {k:"vplan",app:"echeck",t:"Verteilerplan (CAD)",s:"Plansatz aus der Legende: Stromlaufplan, KNX-Aktor, Klemmenplan, Tabelle wie Excel, PDF"},
-  {k:"knx",app:"echeck",t:"KNX",s:"KNX-Projekt Kessler: Topologie, Geräte, Programmieren"},
-  {k:"netzwerk",app:"echeck",t:"Netzwerk und Geräte",s:"Netzwerkprüfung Haus Kessler, Geräteprüfung"},
+  {k:"einstieg",kurs:"grund",app:"uebersicht",t:"Einstieg",s:"Die vier Apps, ein Speicher, die Startseite"},
+  {k:"auftraege",kurs:"grund",app:"uebersicht",t:"Aufträge und Kalender",s:"Vom Anruf bis zum Termin – am Beispiel Kessler"},
+  {k:"privat",kurs:"grund",app:"uebersicht",t:"Privatkunde",s:"Familie Kessler: Haus, Dokumente, Prüfungen"},
+  {k:"buero",kurs:"grund",app:"uebersicht",t:"Büro und Ablage",s:"Benachrichtigungen, Bibliothek, Statistik, Messgeräte"},
+  {k:"konto",kurs:"grund",app:"uebersicht",t:"Konto und Einstellungen",s:"Profilbild, Name, Darstellung, Wünsche"},
+  {k:"handbuch",kurs:"grund",app:"uebersicht",t:"Betriebshandbuch",s:"Wie wir arbeiten – Sicherheit, Baustelle, Material"},
+  {k:"baustelle",kurs:"grund",app:"baustelle",t:"Baustelle",s:"Übergaben, Material und Notizen – Dachgeschoss Kessler, Halle 4"},
+  {k:"evse",kurs:"evse",app:"evse",t:"Wallbox-Prüfung",s:"Wallbox Kessler, Ladeparks bei Nordhang – einer überfällig, einer neu"},
+  {k:"echeck",kurs:"echeck",app:"echeck",t:"E-Check",s:"Installationsprüfung Haus Kessler – Gebäude, Messen, Mängel"},
+  {k:"netzwerk",kurs:"echeck",app:"echeck",t:"Netzwerk und Geräte",s:"Netzwerkprüfung Haus Kessler, Geräteprüfung"},
+  {k:"verteiler",kurs:"cad",app:"echeck",t:"Verteiler und Pläne",s:"Legende, Schrankansicht, QR-Aufkleber, NSHV und Verteilerplan"},
+  {k:"vplan",kurs:"cad",app:"echeck",t:"Verteilerplan (CAD)",s:"Plansatz aus der Legende: Stromlaufplan, KNX-Aktor, Klemmenplan, Tabelle wie Excel, PDF"},
+  {k:"knx",kurs:"knx",app:"echeck",t:"KNX",s:"KNX-Projekt Kessler: Topologie, Geräte, Programmieren"},
+  {k:"industrie",kurs:"industrie",app:"uebersicht",t:"Industriekunde",s:"Kunststoffwerk Nordhang: Rahmenauftrag, Meldungen, Maschinen"},
   /* geraet: läuft in der Tafel-Ansicht auf dem Handy bzw. iPad, die Erklärkarte steht daneben */
-  {k:"handy",app:"uebersicht",geraet:"handy",t:"Am Handy",s:"Dock, Startseite anpassen, Anmelden, Scanner, Profilbild, Mitteilungen"},
-  {k:"handybau",app:"baustelle",geraet:"handy",t:"Baustelle am Handy",s:"Übergabe mit Fotos, Material, Notizen"},
-  {k:"ipad",app:"echeck",geraet:"ipad",t:"Am iPad",s:"Messen vor Ort, Schrankansicht, KNX programmieren, Netzwerk"}];
+  {k:"handy",kurs:"geraet",app:"uebersicht",geraet:"handy",t:"Am Handy",s:"Dock, Startseite anpassen, Anmelden, Scanner, Profilbild, Mitteilungen"},
+  {k:"handybau",kurs:"geraet",app:"baustelle",geraet:"handy",t:"Baustelle am Handy",s:"Übergabe mit Fotos, Material, Notizen"},
+  {k:"ipad",kurs:"geraet",app:"echeck",geraet:"ipad",t:"Am iPad",s:"Messen vor Ort, Schrankansicht, KNX programmieren, Netzwerk"}];
+/* Kurse (Max 08.12.2026): die Kapitel in einen Grundkurs und Spezialkurse gebündelt – einzeln zeigbar, ganzer Kurs am Stück.
+   Der Fortlauf bleibt im Kurs: am Kapitelende geht es zum nächsten Kapitel DESSELBEN Kurses, am Kursende ist Schluss. */
+const KURSE=[
+  {k:"grund",t:"Grundkurs",s:"Die vier Apps, der Alltag und das Büro"},
+  {k:"evse",t:"Wallbox-Prüfung (EVSE)",s:"Prüfprotokolle für Ladeeinrichtungen nach Norm"},
+  {k:"echeck",t:"E-Check & Netzwerk",s:"Installationsprüfung und Datenverkabelung"},
+  {k:"cad",t:"Planungstool (Verteilerpläne)",s:"Verteiler, Legende und der CAD-Plansatz"},
+  {k:"knx",t:"KNX",s:"Topologie, Geräte und Programmieren"},
+  {k:"industrie",t:"Industriekunde",s:"Rahmenauftrag, Anlagen und Maschinen"},
+  {k:"geraet",t:"Am Handy & iPad",s:"Vor Ort auf dem Gerät – läuft in der Tafel-Ansicht"}];
+const kursVon=k=>{ const K=KAPITEL.find(x=>x.k===k); return K&&K.kurs||null; };
+const kursKaps=kurs=>KAPITEL.filter(x=>x.kurs===kurs);
 const TOURS={
   uebersicht:[
     {k:"einstieg",v:"start",kap:true,t:"Die Irrgang-Apps",x:"Vier Apps, ein Firmenkonto – vom Anruf bis zum Prüfprotokoll.",d:["Übersicht – Büro, Aufträge, Kunden, Anlagen","Baustelle – der Alltag draußen","EVSE – Wallbox-Prüfungen nach Norm","Gebäudetechnik – Installation, Verteiler, KNX, Netzwerk"]},
@@ -161,7 +173,7 @@ const TOURS={
 
 let TOUR=null;
 /* Schnittstelle für die Tafel-Ansicht (../vorfuehren/): die Apps laufen gekapselt, darum hier ausdrücklich nach außen */
-window.VF={kapitel:()=>KAPITEL.map(x=>({...x})),starte:k=>tourKapitel(k),ende:()=>{ if(TOUR) tourEnde(); },laeuft:()=>!!TOUR,
+window.VF={kapitel:()=>KAPITEL.map(x=>({...x})),kurse:()=>KURSE.map(x=>({...x})),kurs:k=>tourKurs(k),starte:k=>tourKapitel(k),ende:()=>{ if(TOUR) tourEnde(); },laeuft:()=>!!TOUR,
   gehe:n=>{ try{ if(typeof closeOverlays==="function") closeOverlays(); go(n); scrollTo(0,0); }catch(e){} },
   demoWeg:()=>{ try{ if(typeof demoSchalten==="function") demoSchalten(); }catch(e){} },
   schritt:d=>{ if(TOUR) tourSchritt(d); },pause:an=>{ if(TOUR) tourPause(typeof an==="boolean"?an:!TOUR.pause); },
@@ -169,7 +181,10 @@ window.VF={kapitel:()=>KAPITEL.map(x=>({...x})),starte:k=>tourKapitel(k),ende:()
 const tourFernAn=()=>{ try{ return sessionStorage.getItem("irrgang_vf_fern")==="1"; }catch(e){ return false; } };
 const kapVon=k=>KAPITEL.find(x=>x.k===k)||null;
 const kapSchritte=(app,k)=>(TOURS[app]||[]).map((s,i)=>({s,i})).filter(x=>x.s.k===k);
-const kapNach=k=>{ const i=KAPITEL.findIndex(x=>x.k===k); return i<0?null:KAPITEL[i+1]||null; };
+/* Nächstes Kapitel IM SELBEN KURS (am Kursende: nichts mehr) */
+const kapNach=k=>{ const K=kapVon(k); if(!K) return null; const list=kursKaps(K.kurs); const i=list.findIndex(x=>x.k===k); return i<0?null:list[i+1]||null; };
+/* Ganzen Kurs starten: beim ersten Kapitel beginnen, der Fortlauf bleibt dank kapNach im Kurs */
+function tourKurs(kurs){ const list=kursKaps(kurs); if(list.length) tourKapitel(list[0].k); }
 /* Nur auf iPad und PC (ab iPad-Breite) – auf dem Handy ist dafür kein Platz und keiner präsentiert vom Handy */
 const tourMoeglich=()=>TOUR_EXTERN||matchMedia("(min-width:744px)").matches;
 const tourMerk=()=>{ try{ if(TOUR) sessionStorage.setItem(TOUR_SK,JSON.stringify({app:TOUR.app,i:TOUR.i,kap:TOUR.kap||null})); else sessionStorage.removeItem(TOUR_SK); }catch(e){} };
@@ -252,7 +267,8 @@ async function tourZeig2(){ if(!TOUR) return; const L=TOURS[TOUR.app], s=L[TOUR.
 /* Tafel-Ansicht (../vorfuehren/): läuft die App dort im Rahmen, erfährt die Seite nach jedem Schritt App, Ansicht und Kapitel – Handy und iPad laufen mit */
 function tourMelden(s){ try{ if(window.parent===window||!TOUR) return; s=s||TOURS[TOUR.app][TOUR.i]; const n=typeof nav!=="undefined"?JSON.parse(JSON.stringify(nav)):null;
   const k=TOUR.kap||s.k||null, K=k?kapSchritte(TOUR.app,k):null, j=K?K.findIndex(x=>x.i===TOUR.i)+1:TOUR.i+1, kn=KAPITEL.findIndex(x=>x.k===k);
-  window.parent.postMessage({irrTour:{app:TOUR.app,i:TOUR.i,kap:k,t:s.t,x:s.x||"",d:s.d||[],j,n:K?K.length:TOURS[TOUR.app].length,kapT:(kapVon(k)||{}).t||"",kapNr:kn+1,pause:!!TOUR.pause,nav:n,rolle:TOUR_ROLLE,prog:!!s.prog}},location.origin); }catch(e){} }
+  const kurs=kursVon(k), kursT=(KURSE.find(c=>c.k===kurs)||{}).t||"";
+  window.parent.postMessage({irrTour:{app:TOUR.app,i:TOUR.i,kap:k,kurs,kursT,t:s.t,x:s.x||"",d:s.d||[],j,n:K?K.length:TOURS[TOUR.app].length,kapT:(kapVon(k)||{}).t||"",kapNr:kn+1,pause:!!TOUR.pause,nav:n,rolle:TOUR_ROLLE,prog:!!s.prog}},location.origin); }catch(e){} }
 /* Platz für die Karte: rechts, links, unten, oben – sonst unten in die Ecke über das Ziel */
 function tourPlatz(x,y,w,h,bw,bh,W,H){ const g=20, rand=16, c=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
   const opt=[["r",W-(x+w)-g-rand>=bw,()=>({left:x+w+g,top:c(y+h/2-bh/2,rand,H-bh-rand)})],["l",x-g-rand>=bw,()=>({left:x-g-bw,top:c(y+h/2-bh/2,rand,H-bh-rand)})],
@@ -306,7 +322,7 @@ function tourWisch(){ const l=document.getElementById("tourLayer"); if(!l||l.dat
     const k=e.target.closest&&e.target.closest(".tb-k"); if(k&&!e.target.closest("button")&&st){ const j=Date.now(); if(j-tourTipp<380){ tourTipp=0; st=null; tourLang=j; tourMenu(k); return; } tourTipp=j; }
     if(!st||!TOUR||TOUR.pause) return; const dx=e.clientX-st.x, dy=e.clientY-st.y; st=null; if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5) tourSchritt(dx<0?1:-1); }); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-tour]"); if(b){ e.stopImmediatePropagation(); e.preventDefault(); const a=b.dataset.tour;
-    if(a==="weiter"){ tourMenuZu(); tourSchritt(1); } else if(a==="zurueck"){ tourMenuZu(); tourSchritt(-1); } else if(a==="ende") tourEnde(); else if(a==="app"){ tourMenuZu(); tourApp(b.dataset.v); } else if(a==="kapitel") tourKapitel(b.dataset.v); else if(a==="kapwahl"){ if(TOUR&&!TOUR.pause) tourPause(true); tourWahl(); }
+    if(a==="weiter"){ tourMenuZu(); tourSchritt(1); } else if(a==="zurueck"){ tourMenuZu(); tourSchritt(-1); } else if(a==="ende") tourEnde(); else if(a==="app"){ tourMenuZu(); tourApp(b.dataset.v); } else if(a==="kapitel") tourKapitel(b.dataset.v); else if(a==="kurs") tourKurs(b.dataset.v); else if(a==="kapwahl"){ if(TOUR&&!TOUR.pause) tourPause(true); tourWahl(); }
     else if(a==="pause") tourPause(true); else if(a==="weiterspielen") tourPause(false);
     else if(a==="geh"&&TOUR){ tourMenuZu(); TOUR.i=+b.dataset.v; tourMerk(); if(TOUR.pause) tourPause(false); else { tourFab(); tourZeig(); } }
     else if(a==="nurdemo"){ const an=!(typeof nurDemo==="function"&&nurDemo()); if(typeof nurDemoSetzen==="function") nurDemoSetzen(an); const s=b.querySelector(".schalter"); if(s) s.classList.toggle("an",an); if(TOUR&&!TOUR.pause) setTimeout(tourZeig,200); }
@@ -345,9 +361,9 @@ const tourZeile=tourZeilen;
 /* Auswahl der Kapitel – gruppiert nach App, Handy- und iPad-Kapitel extra (die laufen in der Tafel-Ansicht auf dem Gerät) */
 function tourWahl(){ const n=k=>kapSchritte((kapVon(k)||{}).app,k).length;
   const zeile=x=>`<button class="li" data-tour="kapitel" data-v="${x.k}"><span class="av vf-nr">${KAPITEL.indexOf(x)+1}</span><span class="lt"><span class="h">${esc(x.t)}</span><span class="s">${esc(x.s)} · ${n(x.k)} Schritte</span></span>${icon("chev")}</button>`;
-  const gruppen=[...TOUR_FOLGE.map(a=>[TOUR_NAME[a],KAPITEL.filter(x=>x.app===a&&!x.geraet)]),["Am Handy und iPad",KAPITEL.filter(x=>x.geraet)]].filter(g=>g[1].length);
-  dialog("Präsentation",`<div class="list"><button class="li" data-tour="start" data-v="uebersicht"><span class="av">${icon("bulb")}</span><span class="lt"><span class="h">Alles von vorne</span><span class="s">Alle Kapitel der Reihe nach</span></span>${icon("chev")}</button></div>
-    ${gruppen.map(([t,K])=>`<div class="sec-lbl">${esc(t)}</div><div class="list">${K.map(zeile).join("")}</div>`).join("")}
+  const grup=KURSE.map(c=>[c,kursKaps(c.k)]).filter(g=>g[1].length);
+  dialog("Präsentation",`<div class="list"><button class="li" data-tour="start" data-v="uebersicht"><span class="av">${icon("bulb")}</span><span class="lt"><span class="h">Alles von vorne</span><span class="s">Alle Kurse der Reihe nach</span></span>${icon("chev")}</button></div>
+    ${grup.map(([c,K])=>`<div class="sec-lbl">${esc(c.t)}</div><div class="list"><button class="li" data-tour="kurs" data-v="${c.k}"><span class="av">${icon("bulb")}</span><span class="lt"><span class="h">Ganzer Kurs</span><span class="s">${esc(c.s)} · ${K.length} Kapitel</span></span>${icon("chev")}</button>${K.map(zeile).join("")}</div>`).join("")}
     <p class="sup" style="margin:14px 4px 0">Steuern: Knöpfe auf der Karte, wischen oder Bluetooth-Klicker (Bild ab/auf). Pause: Pause-Symbol oder „Bildschirm schwarz“ am Klicker. Beenden: Esc zweimal. Handy- und iPad-Kapitel am besten in der Tafel-Ansicht zeigen.</p>`,
     `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Schließen</button>`,{breit:true}); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="tourWahl"]'); if(!b) return; e.stopImmediatePropagation(); e.preventDefault(); tourWahl(); },true);
