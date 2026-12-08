@@ -101,6 +101,8 @@
     html.elio-seite .elio-back{display:none!important}
     html.elio-seite .elio-panel{position:static!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;height:100vh;height:100dvh;max-width:none;width:auto;border-radius:0;box-shadow:none;transition:none;animation:elioSeiteAuf .15s ease-out}
     @keyframes elioSeiteAuf{from{opacity:0}to{opacity:1}}
+    /* Chrome mit VirtualKeyboard API: Tastatur überlagert, Eingabe um die Tastaturhöhe anheben */
+    html.elio-vkb .elio-panel{box-sizing:border-box;padding-bottom:env(keyboard-inset-height,0px)}
     /* Kopf – schlicht: Menü links, Anrufen + Schließen rechts */
     /* 3-Spalten-Grid: gleich breite Seiten, Maskottchen exakt mittig */
     .elio-kopf{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 8px}
@@ -1321,9 +1323,13 @@
     if(on){ const c=m.getAttribute("content")||""; if(_elioVPorig==null) _elioVPorig=c;
       if(!/interactive-widget/.test(c)) m.setAttribute("content",(c?c+",":"")+"interactive-widget=resizes-content"); }
     else if(_elioVPorig!=null){ m.setAttribute("content",_elioVPorig); _elioVPorig=null; } }
-  function elioSeiteAn(on){ const h=document.documentElement;
-    if(on){ h.classList.add("elio-seite"); elioVPMeta(true); }
-    else { h.classList.remove("elio-seite"); elioVPMeta(false); } }
+  /* Chrome (Android): VirtualKeyboard API – die Tastatur legt sich nur ÜBER die Seite, der Viewport
+     wird gar nicht verkleinert (kein Resize = kein durchblitzender Fensterhintergrund). Die Eingabe
+     wird per env(keyboard-inset-height) selbst angehoben. Ohne API (Safari): resizes-content wie bisher. */
+  const elioVKB=()=>{ try{ return ("virtualKeyboard" in navigator)&&navigator.virtualKeyboard; }catch(e){ return null; } };
+  function elioSeiteAn(on){ const h=document.documentElement, vk=elioVKB();
+    if(on){ h.classList.add("elio-seite"); if(vk){ try{ vk.overlaysContent=true; h.classList.add("elio-vkb"); }catch(e){ elioVPMeta(true); } } else elioVPMeta(true); }
+    else { h.classList.remove("elio-seite","elio-vkb"); if(vk){ try{ vk.overlaysContent=false; }catch(e){} } elioVPMeta(false); } }
   function elioAuf(){ if(ELIO.offen) return; ELIO.offen=true; ELIO.enthuellt=false;
     if(elioMobil()) elioSeiteAn(true); else elioLock(true);
     elioMount(); setTimeout(()=>{const e=document.getElementById("elio-ein"); if(e&&window.matchMedia("(min-width:1024px)").matches)e.focus();},260); }
