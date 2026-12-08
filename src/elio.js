@@ -91,6 +91,16 @@
     .elio-panel{left:0;right:0;top:0;bottom:0;height:auto;box-sizing:border-box;border-radius:0;transform:translateY(100%)}
     .elio-panel.auf{transform:translateY(0)}
     @media (min-width:1024px){ .elio-panel{left:auto;right:18px;bottom:18px;top:18px;width:440px;height:auto;border-radius:20px;transform:translateX(130%);overflow:hidden} .elio-panel.auf{transform:translateX(0)} }
+    /* ===== Seiten-Modus (mobil): Elio ist eine eigenständige Seite, kein schwebendes Popup =====
+       Die gesamte App-Umgebung wird ausgeblendet, nur Elio bleibt als Body-Seite stehen.
+       Zusammen mit viewport interactive-widget=resizes-content sitzt die Eingabe immer sauber
+       über der Tastatur – keine Slide-Animation, kein durchblitzender Hintergrund. */
+    html.elio-seite,html.elio-seite body{overflow:hidden;height:100%;position:static}
+    html.elio-seite body>*:not(#elio-root){display:none!important}
+    html.elio-seite #elio-root{position:static}
+    html.elio-seite .elio-back{display:none!important}
+    html.elio-seite .elio-panel{position:static!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;height:100vh;height:100dvh;max-width:none;width:auto;border-radius:0;box-shadow:none;transition:none;animation:elioSeiteAuf .15s ease-out}
+    @keyframes elioSeiteAuf{from{opacity:0}to{opacity:1}}
     /* Kopf – schlicht: Menü links, Anrufen + Schließen rechts */
     /* 3-Spalten-Grid: gleich breite Seiten, Maskottchen exakt mittig */
     .elio-kopf{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 8px}
@@ -1160,6 +1170,9 @@
   }
   function elioRunter(){ const el=document.getElementById("elio-body"); if(el) requestAnimationFrame(()=>{el.scrollTop=el.scrollHeight;}); }
   function elioVP(){ const p=document.getElementById("elio-panel"); if(!p) return;
+    /* Seiten-Modus (mobil): die Tastatur wird über interactive-widget=resizes-content geregelt,
+       der Viewport schrumpft selbst – kein padding-Trick, kein durchblitzender Streifen. */
+    if(document.documentElement.classList.contains("elio-seite")){ p.style.height=""; p.style.paddingBottom=""; return; }
     if(window.matchMedia&&window.matchMedia("(min-width:1024px)").matches){ p.style.height=""; p.style.paddingBottom=""; return; }
     /* Panel bleibt voll bis zum unteren Rand (sein eigener Hintergrund deckt alles ab – auch beim
        Tastatur-Öffnen, kein durchblitzender PWA-Hintergrund). Nur die Eingabe wird per padding-bottom
@@ -1298,7 +1311,22 @@
   function elioLock(on){ if(POP) return; const h=document.documentElement, b=document.body;
     if(on){ _elioScrollY=window.scrollY||window.pageYOffset||0; h.classList.add("elio-locked"); b.style.top=(-_elioScrollY)+"px"; }
     else if(h.classList.contains("elio-locked")){ h.classList.remove("elio-locked"); b.style.top=""; try{ window.scrollTo(0,_elioScrollY); }catch(e){} } }
-  function elioAuf(){ if(ELIO.offen) return; ELIO.offen=true; ELIO.enthuellt=false; elioLock(true); elioMount(); setTimeout(()=>{const e=document.getElementById("elio-ein"); if(e&&window.matchMedia("(min-width:1024px)").matches)e.focus();},260); }
+  /* mobil (Handy + iPad) wird Elio als eigenständige Seite geöffnet, nicht als schwebendes Popup;
+     Desktop (>=1024) öffnet ein eigenes Fenster (elioFenster). */
+  const elioMobil=()=>!POP && !(window.matchMedia&&window.matchMedia("(min-width:1024px)").matches);
+  /* Viewport auf resizes-content umstellen, solange die Seite offen ist – damit sitzt die Eingabe
+     beim Tippen immer über der Tastatur (der Layout-Viewport schrumpft mit). Danach zurücksetzen. */
+  let _elioVPorig=null;
+  function elioVPMeta(on){ const m=document.querySelector('meta[name="viewport"]'); if(!m) return;
+    if(on){ const c=m.getAttribute("content")||""; if(_elioVPorig==null) _elioVPorig=c;
+      if(!/interactive-widget/.test(c)) m.setAttribute("content",(c?c+",":"")+"interactive-widget=resizes-content"); }
+    else if(_elioVPorig!=null){ m.setAttribute("content",_elioVPorig); _elioVPorig=null; } }
+  function elioSeiteAn(on){ const h=document.documentElement;
+    if(on){ h.classList.add("elio-seite"); elioVPMeta(true); }
+    else { h.classList.remove("elio-seite"); elioVPMeta(false); } }
+  function elioAuf(){ if(ELIO.offen) return; ELIO.offen=true; ELIO.enthuellt=false;
+    if(elioMobil()) elioSeiteAn(true); else elioLock(true);
+    elioMount(); setTimeout(()=>{const e=document.getElementById("elio-ein"); if(e&&window.matchMedia("(min-width:1024px)").matches)e.focus();},260); }
   /* Desktop: Elio als eigenes Pop-out-Fenster oeffnen (Handy/iPad bleiben in-app) */
   let _elioWin=null;
   function elioFenster(){ try{
@@ -1311,6 +1339,7 @@
   function elioZu(){ if(POP){ try{ window.close(); }catch(e){} return; } if(!ELIO.offen) return; elioSichern(); const b=document.getElementById("elio-back"),p=document.getElementById("elio-panel");
     if(ELIO.call){ try{ clearTimeout(ELIO.call.conT); clearInterval(ELIO.call.timer); clearInterval(ELIO.call.sprT); }catch(e){} ELIO.call=null; }
     ELIO._listening=false; if(ELIO._rec){ try{ELIO._rec.stop();}catch(e){} } elioBandStop(); ELIO.leser=null; ELIO.einst=false; ELIO._cmenu=null; ELIO.draw=false; ELIO.menu=null;
+    if(document.documentElement.classList.contains("elio-seite")){ ELIO.offen=false; elioSeiteAn(false); elioMount(); return; }
     if(p)p.classList.remove("auf"); if(b)b.classList.remove("auf"); ELIO.offen=false; elioLock(false); setTimeout(elioMount,230); }
   function elioNeu(){ elioSichern(); ELIO.verlauf=[]; ELIO.chatId=null; ELIO.bilder=[]; ELIO.dateien=[]; ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
     if(!POP) elioDraw(false); elioPop(null); elioThumbs(); elioFiles();
