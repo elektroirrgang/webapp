@@ -1386,7 +1386,7 @@
     if(!/\/uebersicht(\/|$)/.test(location.pathname)) return false;   /* dauerhaft nur in der Übersicht-App */
     if(!window.__elioStart) return false;                            /* und nur auf der Start-Ansicht (von der App gesetzt) */
     if(typeof ME==="undefined"||!ME) return false; if("signedIn" in ME) return !!ME.signedIn; return !!document.getElementById("app"); }catch(e){ return false; } }
-  function elioErlaubt(){ return elioDauernd() || !!ELIO.enthuellt; }
+  function elioErlaubt(){ return !!ELIO.offen || elioDauernd() || !!ELIO.enthuellt; }
   /* Eingeblendeter Elio sitzt genau über dem „+" (dynamisch gemessen); dauerhafter Elio nutzt die CSS-Position */
   function elioFabPlatz(){ const el=document.querySelector("#elio-root .elio-fab"); if(!el) return;
     if(ELIO.enthuellt&&!elioDauernd()){ const f=elioSysFab(); if(f){ const r=f.getBoundingClientRect(), breit=r.width>72;
