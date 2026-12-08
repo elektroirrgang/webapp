@@ -52,11 +52,11 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .g-flaeche{position:relative}
 .g-skal{position:absolute;left:50%;top:0;transform-origin:top center}
 .g-koerper{background:var(--rahmen);box-shadow:0 0 0 2px #2B2B30,0 30px 80px rgba(0,0,0,.6)}
-.g-koerper iframe{display:block;border:0;background:#fff}
+.g-koerper iframe{display:block;border:0;background:var(--scr,#fff)}
 .pc .g-koerper{padding:12px;border-radius:22px}.pc .g-koerper iframe{border-radius:8px}
 /* Bildschirm von Handy/iPad: Statusleiste oben (Uhrzeit, Kamera, Symbole), darunter die App, unten der Home-Balken */
-.g-screen{position:relative;overflow:hidden;background:#fff}
-.g-status{position:relative;display:flex;align-items:center;justify-content:space-between;background:#fff;color:#111;font-family:-apple-system,"SF Pro Text",Roboto,Manrope,sans-serif;font-weight:600;font-variant-numeric:tabular-nums}
+.g-screen{position:relative;overflow:hidden;background:var(--scr,#fff)}
+.g-status{position:relative;display:flex;align-items:center;justify-content:space-between;background:var(--scr,#fff);color:#111;font-family:-apple-system,"SF Pro Text",Roboto,Manrope,sans-serif;font-weight:600;font-variant-numeric:tabular-nums}
 .g-status .sym{display:flex;align-items:center;gap:6px}.g-status svg{display:block;fill:currentColor}
 .g-cam{position:absolute;left:50%;transform:translateX(-50%);background:#000}
 .g-home{position:absolute;left:50%;transform:translateX(-50%);border-radius:3px;background:rgba(0,0,0,.82);pointer-events:none}
@@ -176,6 +176,8 @@ body.fern .ext-f{display:none}
 <script>
 (function(){
   "use strict";
+  /* Geräte-Bildschirm/-iframe-Grundfarbe passend zum Theme (dunkel im Dark-Mode) – sonst blitzt der iframe beim Laden/App-Wechsel weiß auf */
+  try{ document.documentElement.style.setProperty("--scr",(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"#131314":"#FCFCFD"); }catch(e){}
   var APPS={uebersicht:{n:"Übersicht",ic:"<!--ICON_START-->"},baustelle:{n:"Baustelle",ic:"<!--ICON_BAU-->"},evse:{n:"EVSE",ic:"<!--ICON_EVSE-->"},echeck:{n:"Gebäudetechnik",ic:"<!--ICON_ECHECK-->"}};
   var FOLGE=["uebersicht","baustelle","evse","echeck"];
   /* PC = Laptop mit fester Auflösung (1280 × 800), Handy hochkant, iPad meist quer – alle mit demselben Maßstab, damit die Größen stimmen.
@@ -221,13 +223,14 @@ body.fern .ext-f{display:none}
     G.el=el; G.fr=el.querySelector("iframe"); G.fr.addEventListener("load",function(){ geladen(k); }); $("buehne").appendChild(el); }
   /* Statusleiste in der Farbe der App (hell/dunkel) */
   function statusFarbe(k){ var G=GER[k], st=G.el&&G.el.querySelector(".g-status"); if(!st) return; try{ var d=G.fr.contentDocument, c=getComputedStyle(d.body).backgroundColor, m=c.match(/\d+/g);
-    if(!m||(m.length>3&&+m[3]===0)) return; st.style.background=c; G.el.querySelector(".g-screen").style.background=c; st.classList.toggle("dunkel",(+m[0]*.299+ +m[1]*.587+ +m[2]*.114)<140); }catch(e){} }
+    if(!m||(m.length>3&&+m[3]===0)) return; st.style.background=c; G.el.querySelector(".g-screen").style.background=c; G.fr.style.background=c; G.bg=c; st.classList.toggle("dunkel",(+m[0]*.299+ +m[1]*.587+ +m[2]*.114)<140); }catch(e){} }
   setInterval(function(){ statusFarbe("handy"); statusFarbe("ipad"); },2000);
   /* Handy zwischen iPhone und Android umschalten: neu aufbauen, damit Rahmen und Kennung stimmen */
   function typUm(typ){ var G=GER.handy; if(!TYP[typ]||typ===G.typ) return; G.typ=typ; typSetz(G); var alt=G.el; G.el=null; G.fr=null; if(alt) alt.remove(); merken(); aufteilen(); hinweis("Handy: "+TYP[typ].n); }
   function masse(k){ var G=GER[k]; return G.quer?{w:G.h,h:G.w}:{w:G.w,h:G.h}; }   /* ganzer Bildschirm; die App darin ist um die Statusleiste kürzer */
   function laden(k,app){ var G=GER[k]; G.app=app; G.bereit=false; G.fr.src="../"+app+"/?vf="+(k==="pc"?"pc":"geraet")+"&t="+Date.now(); G.el.querySelectorAll(".app").forEach(function(b){ b.setAttribute("aria-pressed",String(b.dataset.app===app)); }); merken(); }
   function geladen(k){ var G=GER[k]; G.bereit=false; clearTimeout(G.t);
+    if(k!=="pc"){ statusFarbe(k); setTimeout(function(){ statusFarbe(k); },120); }
     if(k==="pc"){ if(LETZT&&LETZT.rolle==="pc"){ LETZT=null; extMalen(); } setTimeout(function(){ try{ var w=G.fr.contentWindow; if(w.VF){ KAP=w.VF.kapitel(); kapListe(); if(FERN.weg) w.VF.fern(true); } }catch(e){} fernStand(); },400); }
     G.t=setTimeout(function(){ G.bereit=true; if(G.warte){ var n=G.warte; G.warte=null; gehe(k,n); } },1600); }
   function gehe(k,nv){ var G=GER[k], w=G.fr.contentWindow; if(!G.bereit||!w||!w.VF){ G.warte=nv; return; } try{ w.VF.gehe(JSON.parse(JSON.stringify(nv))); }catch(e){} }
