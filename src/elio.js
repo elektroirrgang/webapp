@@ -1148,7 +1148,9 @@
   function elioRunter(){ const el=document.getElementById("elio-body"); if(el) requestAnimationFrame(()=>{el.scrollTop=el.scrollHeight;}); }
   function elioVP(){ const p=document.getElementById("elio-panel"); if(!p) return;
     if(window.matchMedia&&window.matchMedia("(min-width:1024px)").matches){ p.style.height=""; return; }
-    const h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight; if(h) p.style.height=Math.round(h)+"px"; }
+    /* +4px: Panel reicht minimal ÜBER die Tastaturkante, damit am Übergang kein feiner Spalt bleibt,
+       durch den der rote Host-Hintergrund durchschimmert. Die Eingabe sitzt weiterhin darüber. */
+    const h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight; if(h) p.style.height=(Math.ceil(h)+4)+"px"; }
   /* Aktueller Nutzer aus dem bestehenden Profil-/Login-System der App (Microsoft-Konto). Alles per typeof abgesichert,
      damit Elio auch in Apps läuft, die einzelne Funktionen nicht haben – dann Rückfall auf Initialen. */
   function elioMe(){
