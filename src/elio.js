@@ -95,11 +95,16 @@
        Die gesamte App-Umgebung wird ausgeblendet, nur Elio bleibt als Body-Seite stehen.
        Zusammen mit viewport interactive-widget=resizes-content sitzt die Eingabe immer sauber
        über der Tastatur – keine Slide-Animation, kein durchblitzender Hintergrund. */
-    html.elio-seite,html.elio-seite body{overflow:hidden;height:100%;position:static}
+    html.elio-seite{height:auto;overflow:visible}
+    html.elio-seite body{height:auto;min-height:100%;overflow:visible;position:static}
     html.elio-seite body>*:not(#elio-root){display:none!important}
     html.elio-seite #elio-root{position:static}
     html.elio-seite .elio-back{display:none!important}
-    html.elio-seite .elio-panel{position:static!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;height:100vh;height:100dvh;max-width:none;width:auto;border-radius:0;box-shadow:none;transition:none;animation:elioSeiteAuf .15s ease-out}
+    /* Panel wächst mit dem Inhalt (min 100dvh), das Dokument scrollt – nichts fest unten angeheftet,
+       nichts resized -> keine durchblitzende Manifest-Farbe beim Tastatur-Öffnen. */
+    html.elio-seite .elio-panel{position:static!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;min-height:100vh;min-height:100dvh;height:auto;max-width:none;width:auto;border-radius:0;box-shadow:none;transition:none;animation:elioSeiteAuf .15s ease-out}
+    html.elio-seite .elio-body{overflow:visible;flex:1 1 auto}
+    html.elio-seite .elio-kopf{position:sticky;top:0;z-index:3;background:var(--surface,#fff)}
     @keyframes elioSeiteAuf{from{opacity:0}to{opacity:1}}
     /* Kopf – schlicht: Menü links, Anrufen + Schließen rechts */
     /* 3-Spalten-Grid: gleich breite Seiten, Maskottchen exakt mittig */
@@ -1314,16 +1319,11 @@
   /* mobil (Handy + iPad) wird Elio als eigenständige Seite geöffnet, nicht als schwebendes Popup;
      Desktop (>=1024) öffnet ein eigenes Fenster (elioFenster). */
   const elioMobil=()=>!POP && !(window.matchMedia&&window.matchMedia("(min-width:1024px)").matches);
-  /* Viewport auf resizes-content umstellen, solange die Seite offen ist – damit sitzt die Eingabe
-     beim Tippen immer über der Tastatur (der Layout-Viewport schrumpft mit). Danach zurücksetzen. */
-  let _elioVPorig=null;
-  function elioVPMeta(on){ const m=document.querySelector('meta[name="viewport"]'); if(!m) return;
-    if(on){ const c=m.getAttribute("content")||""; if(_elioVPorig==null) _elioVPorig=c;
-      if(!/interactive-widget/.test(c)) m.setAttribute("content",(c?c+",":"")+"interactive-widget=resizes-content"); }
-    else if(_elioVPorig!=null){ m.setAttribute("content",_elioVPorig); _elioVPorig=null; } }
+  /* Seite als ganz normaler Dokumentfluss (wie Normen): KEIN Viewport-Resize (resizes-content würde
+     das html-Element verkleinern und dabei die feste Manifest-Farbe durchblitzen lassen) und nichts
+     unten Angeheftetes. Die Tastatur legt sich einfach drüber, der Browser scrollt die Eingabe in Sicht. */
   function elioSeiteAn(on){ const h=document.documentElement;
-    if(on){ h.classList.add("elio-seite"); elioVPMeta(true); }
-    else { h.classList.remove("elio-seite"); elioVPMeta(false); } }
+    if(on) h.classList.add("elio-seite"); else h.classList.remove("elio-seite"); }
   function elioAuf(){ if(ELIO.offen) return; ELIO.offen=true; ELIO.enthuellt=false;
     if(elioMobil()) elioSeiteAn(true); else elioLock(true);
     elioMount(); setTimeout(()=>{const e=document.getElementById("elio-ein"); if(e&&window.matchMedia("(min-width:1024px)").matches)e.focus();},260); }
