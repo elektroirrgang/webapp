@@ -52,7 +52,15 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .g-flaeche{position:relative}
 .g-skal{position:absolute;left:50%;top:0;transform-origin:top center}
 .g-koerper{background:var(--rahmen);box-shadow:0 0 0 2px #2B2B30,0 30px 80px rgba(0,0,0,.6)}
-.g-koerper iframe{display:block;border:0;background:var(--scr,#fff)}
+.g-koerper iframe{display:block;border:0;background:var(--scr,#fff);opacity:1;transition:opacity .24s ease}
+/* Weiche Größen-/Ansichtsübergänge – erst nach dem ersten Layout, damit der Aufbau nicht hereinanimiert */
+.buehne.bereit .geraet{transition:width .24s cubic-bezier(.2,.75,.25,1)}
+.buehne.bereit .g-skal{transition:transform .24s cubic-bezier(.2,.75,.25,1)}
+.buehne.bereit .g-flaeche{transition:height .24s cubic-bezier(.2,.75,.25,1)}
+.geraet.weg{transition:none!important}
+/* Tipp-Ring auf dem Geräte-Bildschirm (wie bei echten Demos) */
+.tap{position:fixed;left:0;top:0;z-index:12;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;pointer-events:none;box-shadow:0 0 0 2.5px var(--primary);background:radial-gradient(circle,rgba(255,179,174,.35),rgba(255,179,174,0) 70%);animation:tap .52s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes tap{from{transform:scale(.35);opacity:.95}to{transform:scale(2.6);opacity:0}}
 .pc .g-koerper{padding:12px;border-radius:22px}.pc .g-koerper iframe{border-radius:8px}
 /* Bildschirm von Handy/iPad: Statusleiste oben (Uhrzeit, Kamera, Symbole), darunter die App, unten der Home-Balken */
 .g-screen{position:relative;overflow:hidden;background:var(--scr,#fff)}
@@ -229,8 +237,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   /* Handy zwischen iPhone und Android umschalten: neu aufbauen, damit Rahmen und Kennung stimmen */
   function typUm(typ){ var G=GER.handy; if(!TYP[typ]||typ===G.typ) return; G.typ=typ; typSetz(G); var alt=G.el; G.el=null; G.fr=null; if(alt) alt.remove(); merken(); aufteilen(); hinweis("Handy: "+TYP[typ].n); }
   function masse(k){ var G=GER[k]; return G.quer?{w:G.h,h:G.w}:{w:G.w,h:G.h}; }   /* ganzer Bildschirm; die App darin ist um die Statusleiste kürzer */
-  function laden(k,app){ var G=GER[k]; G.app=app; G.bereit=false; G.fr.src="../"+app+"/?vf="+(k==="pc"?"pc":"geraet")+"&t="+Date.now(); G.el.querySelectorAll(".app").forEach(function(b){ b.setAttribute("aria-pressed",String(b.dataset.app===app)); }); merken(); }
-  function geladen(k){ var G=GER[k]; G.bereit=false; clearTimeout(G.t);
+  function laden(k,app){ var G=GER[k]; G.app=app; G.bereit=false; if(G.fr) G.fr.style.opacity="0"; G.fr.src="../"+app+"/?vf="+(k==="pc"?"pc":"geraet")+"&t="+Date.now(); G.el.querySelectorAll(".app").forEach(function(b){ b.setAttribute("aria-pressed",String(b.dataset.app===app)); }); merken(); }
+  function tippMarke(x,y){ var t=document.createElement("div"); t.className="tap"; t.style.left=x+"px"; t.style.top=y+"px"; document.body.appendChild(t); setTimeout(function(){ t.remove(); },560); }
+  /* Finger-Tipp im Geräte-iframe (gleiche Herkunft) als Ring auf dem Bildschirm zeigen – frisches document je Laden, daher kein Mehrfach-Horchen */
+  function tippHorch(k){ if(k==="pc") return; var G=GER[k]; try{ var doc=G.fr&&G.fr.contentDocument; if(!doc) return; doc.addEventListener("pointerdown",function(ev){ if(document.body.classList.contains("gesperrt")) return; var r=G.fr.getBoundingClientRect(), ratio=r.width/(G.fr.offsetWidth||1); tippMarke(r.left+ev.clientX*ratio,r.top+ev.clientY*ratio); },true); }catch(e){} }
+  function geladen(k){ var G=GER[k]; G.bereit=false; clearTimeout(G.t); if(G.fr) G.fr.style.opacity="1"; tippHorch(k);
     if(k!=="pc"){ statusFarbe(k); setTimeout(function(){ statusFarbe(k); },120); }
     if(k==="pc"){ if(LETZT&&LETZT.rolle==="pc"){ LETZT=null; extMalen(); } setTimeout(function(){ try{ var w=G.fr.contentWindow; if(w.VF){ KAP=w.VF.kapitel(); kapListe(); if(FERN.weg) w.VF.fern(true); } }catch(e){} fernStand(); },400); }
     G.t=setTimeout(function(){ G.bereit=true; if(G.warte){ var n=G.warte; G.warte=null; gehe(k,n); } },1600); }
@@ -389,7 +400,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     alleEnde(); try{ ["irrgang_tour:handy","irrgang_tour:ipad"].forEach(function(k){ sessionStorage.removeItem(k); }); }catch(e){}
     var w=hw(); try{ if(w&&w.VF) w.VF.demoWeg(); }catch(e){}
     setTimeout(function(){ location.href="../uebersicht/"; },1800); }
-  aufteilen(); setTimeout(function(){ if(!AKT) blatt(true); },900);
+  aufteilen(); requestAnimationFrame(function(){ var B=$("buehne"); if(B) B.classList.add("bereit"); }); setTimeout(function(){ if(!AKT) blatt(true); },900);
 })();
 </script>
 </body>
