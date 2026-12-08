@@ -139,7 +139,7 @@
     .elio-sp3 i:nth-child(3){animation-delay:.3s}
     @keyframes elioDot{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
     /* Eingabe – Pill wie ChatGPT */
-    .elio-fuss{padding:6px 12px calc(8px + env(safe-area-inset-bottom,0px))}
+    .elio-fuss{padding:6px 12px calc(18px + env(safe-area-inset-bottom,0px))}
     .elio-pill{display:flex;flex-direction:column;gap:1px;background:var(--sc-low,#f3f4f6);border:1px solid var(--outline-variant,rgba(0,0,0,.08));border-radius:26px;padding:6px 8px}
     .elio-ein{width:100%;box-sizing:border-box;border:0;background:transparent;color:var(--on-surface,#1b1e24);padding:9px 8px 3px;font:400 15.5px var(--font);resize:none;min-height:26px;max-height:120px;line-height:1.4}
     .elio-ein:focus{outline:none}
