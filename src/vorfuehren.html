@@ -119,6 +119,8 @@ body.fern .kopf,body.fern .g-leiste{display:none}body.fern .buehne{padding:16px}
 body.gesperrt #sperre{display:block}
 .sperr-marke{position:fixed;right:18px;bottom:16px;z-index:16;display:none;align-items:center;gap:6px;padding:6px 12px;border-radius:14px;background:rgba(255,255,255,.08);color:var(--txt2);font-size:13px;font-weight:700}
 .sperr-marke svg{width:16px;height:16px;fill:currentColor}body.gesperrt .sperr-marke{display:flex}
+.freeze-marke{position:fixed;left:18px;bottom:16px;z-index:16;display:none;align-items:center;gap:8px;padding:8px 14px;border-radius:14px;background:var(--primary);color:var(--on-primary);font-size:14px;font-weight:800}
+.freeze-marke svg{width:16px;height:16px;fill:currentColor}
 #sperrKnopf[aria-pressed="true"]{background:var(--primary);color:var(--on-primary)}
 /* Erklärkarte neben Handy/iPad (Handy- und iPad-Kapitel) */
 .ext-karte{flex:none;width:500px;align-self:center;background:#F7F7F9;color:#1F1F22;border-radius:30px;padding:30px;box-shadow:0 18px 60px rgba(0,0,0,.4)}
@@ -150,6 +152,7 @@ body.fern .ext-f{display:none}
 </div>
 <div class="buehne" id="buehne"></div>
 <div id="sperre" aria-hidden="true"></div><div class="sperr-marke" id="sperrMarke"><svg viewBox="0 0 24 24"><path d="M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9V6z"/></svg>Gesperrt</div>
+<div class="freeze-marke" id="freezeMarke"><svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>Eingefroren</div>
 <div class="blatt" id="ansBlatt" role="dialog" aria-label="Ansicht">
   <div class="blatt-in ans-in">
     <h2>Ansicht</h2>
@@ -277,7 +280,12 @@ body.fern .ext-f{display:none}
   addEventListener("resize",aufteilen);
 
   /* ---- Präsentation (läuft in der PC-App) ---- */
-  var KAP=[], KURSE_V=[], AKT=null, LETZT=null;
+  var KAP=[], KURSE_V=[], AKT=null, LETZT=null, VFZEIT=0, VFPAUS=0, VFPAUSAT=0;
+  /* Timer: eine Uhr für die ganze Vorführung, auf der Tafel gerechnet (egal welches Gerät gerade sendet) */
+  function vfVerg(){ if(!VFZEIT) return 0; var p=VFPAUS+(VFPAUSAT?Date.now()-VFPAUSAT:0); return Math.max(0,Date.now()-VFZEIT-p); }
+  function vfPauseZeit(an){ if(an){ if(!VFPAUSAT) VFPAUSAT=Date.now(); } else if(VFPAUSAT){ VFPAUS+=Date.now()-VFPAUSAT; VFPAUSAT=0; } }
+  function vfZeitAus(){ VFZEIT=0; VFPAUS=0; VFPAUSAT=0; }
+  function freezeMarke(an){ var m=$("freezeMarke"); if(m) m.style.display=an?"flex":"none"; }
   function hw(){ return GER.pc.fr&&GER.pc.fr.contentWindow; }
   function kapGruppen(){ if(KURSE_V.length) return KURSE_V.map(function(c){ return [c,KAP.filter(function(x){ return x.kurs===c.k; })]; }).filter(function(g){ return g[1].length; });
     /* Rückfall, solange die App die Kurse noch nicht gemeldet hat: nach App */
@@ -309,8 +317,8 @@ body.fern .ext-f{display:none}
   addEventListener("message",function(e){ if(e.origin!==location.origin||!e.data||!e.data.irrTour) return; var m=e.data.irrTour;
     var von=["pc","handy","ipad"].filter(function(k){ return fw(k)===e.source; })[0]; if(!von) return;
     if(m.wunsch){ kapStarten(m.wunsch); return; }
-    if(m.ende){ if(TOURW===e.source){ TOURW=null; LETZT=null; kapAnzeigen(null); } extMalen(); aufteilen(); fernStand(); return; }
-    TOURW=e.source; LETZT=m; if(m.kap) kapAnzeigen(m.kap); extMalen(); fernStand();
+    if(m.ende){ if(TOURW===e.source){ TOURW=null; LETZT=null; kapAnzeigen(null); vfZeitAus(); freezeMarke(false); } extMalen(); aufteilen(); fernStand(); return; }
+    TOURW=e.source; LETZT=m; if(!VFZEIT) vfZeitAus(),VFZEIT=Date.now(); vfPauseZeit(!!m.pause); freezeMarke(!!m.pause); if(m.kap) kapAnzeigen(m.kap); extMalen(); fernStand();
     if(von!=="pc") return;
     if(m.app&&m.app!==GER.pc.app){ GER.pc.app=m.app; GER.pc.el.querySelectorAll(".app").forEach(function(b){ b.setAttribute("aria-pressed",String(b.dataset.app===m.app)); }); }
     if(m.prog) return;   /* im Pläne-Programm: Handy und iPad bleiben stehen */
@@ -351,7 +359,7 @@ body.fern .ext-f{display:none}
     document.body.classList.remove("fern"); try{ var w=hw(); if(w&&w.VF) w.VF.fern(false); }catch(e){} aufteilen(); }
   /* Stand an die Fernbedienung: Schritt, Kapitel, Ansicht, Größe, Geräte */
   function fernStand(sofort){ if(!FERN.weg) return; clearTimeout(FERN.zT); FERN.zT=setTimeout(function(){ var m=LETZT, laeuft=false; try{ laeuft=!!(TOURW&&TOURW.VF&&TOURW.VF.laeuft()); }catch(e){}
-    var z={at:Date.now(),laeuft:laeuft&&!!m,kap:m&&m.kap||AKT,kapNr:m&&m.kapNr,pause:!!(m&&m.pause),schritt:m?{t:m.t,x:m.x,d:m.d,j:m.j,n:m.n,kapT:m.kapT,rolle:m.rolle}:null,kapitel:KAP.map(function(x){ return {k:x.k,t:x.t,geraet:x.geraet||"",kurs:x.kurs||""}; }),kurse:KURSE_V,ans:ANS,verh:VERH,appz:APPZ,sperre:SPERRE,
+    var z={at:Date.now(),laeuft:laeuft&&!!m,kap:m&&m.kap||AKT,kapNr:m&&m.kapNr,pause:!!(m&&m.pause),schritt:m?{t:m.t,x:m.x,d:m.d,j:m.j,n:m.n,kapT:m.kapT,rolle:m.rolle}:null,kapitel:KAP.map(function(x){ return {k:x.k,t:x.t,geraet:x.geraet||"",kurs:x.kurs||""}; }),kurse:KURSE_V,verg:vfVerg(),ans:ANS,verh:VERH,appz:APPZ,sperre:SPERRE,
       geraete:{pc:{app:GER.pc.app},handy:{app:GER.handy.app,mit:GER.handy.mit,typ:GER.handy.typ},ipad:{app:GER.ipad.app,mit:GER.ipad.mit,quer:!!GER.ipad.quer}}};
     if(FERN.weg==="direkt"&&FERN.dc&&FERN.dc.readyState==="open"){ try{ FERN.dc.send(JSON.stringify(z)); }catch(e){} }
     else if(FERN.weg==="datei"){ var D=datei(); if(D) D.schreiben("vf-"+FERN.code+"-z.json",z).catch(function(){}); } },sofort?0:FERN.weg==="datei"?700:120); }
