@@ -565,7 +565,7 @@
     let res; try{
       res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{
         "content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
-        body:JSON.stringify({model,max_tokens:900,system:sys,messages:[{role:"user",content}]})});
+        body:JSON.stringify({model,max_tokens:2000,system:sys,messages:[{role:"user",content}]})});
     }catch(e){ throw {message:"Netzwerkfehler zur Claude-API (Key/Verbindung prüfen)."}; }
     if(!res.ok){ let t=""; try{ const j=await res.json(); t=(j&&j.error&&j.error.message)||""; }catch(e){} throw {message:"Claude-API "+res.status+(t?": "+t:"")+(res.status===401?" – Key prüfen":res.status===404?" – Modellname prüfen":"")}; }
     const data=await res.json();
