@@ -28,7 +28,12 @@ function nrArtikel(id){ const a=nrArt(id); if(!a) return `<div class="narrow"><p
   return `<div class="narrow hb hb-art nr-art">
     <article class="hb-text">${typeof hbMd==="function"?hbMd(a.inhalt):`<p>${esc(a.inhalt)}</p>`}</article>
     <div class="hb-info">${icon("info")}<span>${esc([kap,a.norm?"Grundlage: "+a.norm:""].filter(Boolean).join(" · "))}</span></div>
+    ${nrStellen(a)}
     <p class="hint" style="margin-top:14px">Eigene Zusammenfassung – kein Normtext im Wortlaut. Maßgeblich ist die Original-Norm.</p></div>`; }
+
+/* „Im Normenbuch nachlesen“: stellen = [[Norm, Abschnitt], …] – später auch mit Link aufs Normenbuch */
+function nrStellen(a){ const S=Array.isArray(a.stellen)?a.stellen.filter(x=>x&&x[0]):[]; if(!S.length) return "";
+  return `<div class="nr-stellen"><h3>Im Normenbuch nachlesen</h3><ul>${S.map(([n,ab])=>`<li><b>${esc(n)}</b><span>${ab?esc(ab):""}</span></li>`).join("")}</ul></div>`; }
 
 /* kürzlich – für ein mögliches Startseiten-Widget (hier noch leer, da read-only Vorlage) */
 const nrKuerzlich=()=>{ try{ return nrAlle().filter(a=>a.frei&&String(a.frei.am||"")>=new Date(Date.now()-14*864e5).toISOString().slice(0,10)); }catch(e){ return []; } };
