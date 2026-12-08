@@ -62,8 +62,6 @@
   function elioStil(){ if(document.getElementById("elio-style")) return; const s=document.createElement("style"); s.id="elio-style";
     s.textContent=`
     #elio-root{position:fixed;z-index:9998;font-family:var(--font,inherit);--erot:var(--fab,#E11D2F);--efl:var(--pc,#FFDAD8)}
-    /* Solange Elio offen ist: Wurzel-Hintergrund = Flächenfarbe, damit beim Tastatur-Öffnen nichts Weißes durchblitzt */
-    html.elio-on{background:var(--surface,#131314)}
     .elio-popout .elio-fab,.elio-popout .elio-back{display:none!important}
     .elio-popout .elio-panel{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;border-radius:0!important;transform:none!important;box-shadow:none!important}
     .elio-fab{position:fixed;right:calc(10% - 28px);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:9998;width:56px;height:56px;border:0;border-radius:16px;background:var(--fab,#E11D2F);color:var(--on-fab,#fff);box-shadow:var(--e3,0 6px 18px rgba(0,0,0,.28));cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .16s ease,box-shadow .16s ease}
@@ -78,7 +76,7 @@
     html.elio-locked,html.elio-locked body{overflow:hidden!important;overscroll-behavior:none}
     html.elio-locked body{position:fixed;left:0;right:0;width:100%}
     .elio-panel{position:fixed;z-index:10000;background:var(--surface,#fff);color:var(--on-surface,#1b1e24);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -8px 40px rgba(0,0,0,.28);transition:transform .24s cubic-bezier(.2,.8,.2,1)}
-    .elio-panel{left:0;right:0;top:0;bottom:auto;height:100dvh;height:100lvh;border-radius:0;transform:translateY(100%);padding-bottom:var(--elio-kb,0)}
+    .elio-panel{left:0;right:0;top:0;bottom:auto;height:100dvh;border-radius:0;transform:translateY(100%)}
     .elio-panel.auf{transform:translateY(0)}
     @media (min-width:1024px){ .elio-panel{left:auto;right:18px;bottom:18px;top:18px;width:440px;height:auto;border-radius:20px;transform:translateX(130%);overflow:hidden} .elio-panel.auf{transform:translateX(0)} }
     /* Kopf – schlicht: Menü links, Anrufen + Schließen rechts */
@@ -275,7 +273,7 @@
     /* Schublade (Menü) links */
     .elio-drawback{position:absolute;inset:0;z-index:7;background:rgba(10,12,16,.34);opacity:0;pointer-events:none;transition:opacity .22s}
     .elio-drawback.auf{opacity:1;pointer-events:auto}
-    .elio-draw{position:absolute;top:0;left:0;bottom:var(--elio-kb,0);z-index:8;width:84%;max-width:324px;background:var(--surface,#fff);box-shadow:4px 0 34px rgba(0,0,0,.22);display:flex;flex-direction:column;transform:translateX(-102%);transition:transform .24s cubic-bezier(.2,.8,.2,1)}
+    .elio-draw{position:absolute;top:0;left:0;bottom:0;z-index:8;width:84%;max-width:324px;background:var(--surface,#fff);box-shadow:4px 0 34px rgba(0,0,0,.22);display:flex;flex-direction:column;transform:translateX(-102%);transition:transform .24s cubic-bezier(.2,.8,.2,1)}
     .elio-draw.auf{transform:translateX(0)}
     .elio-dk{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 6px}
     .elio-such{flex:1;display:flex;align-items:center;gap:9px;background:var(--sc-low,#f3f4f6);border-radius:13px;padding:10px 13px;color:var(--on-sv,#8a9098);font-size:14px}
@@ -1149,16 +1147,8 @@
   }
   function elioRunter(){ const el=document.getElementById("elio-body"); if(el) requestAnimationFrame(()=>{el.scrollTop=el.scrollHeight;}); }
   function elioVP(){ const p=document.getElementById("elio-panel"); if(!p) return;
-    if(window.matchMedia&&window.matchMedia("(min-width:1024px)").matches){ p.style.height=""; p.style.removeProperty("--elio-kb"); return; }
-    const vv=window.visualViewport; const ih=window.innerHeight||0; const vis=(vv&&vv.height)||ih;
-    /* Stabile Vollbild-Höhe merken (größter je gesehener Wert ohne Tastatur). Beim Tastatur-Öffnen
-       schrumpft vis/ih – _full bleibt aber voll, so verkleinert sich das Panel NICHT und darunter
-       blitzt kein weißer Fenster-Hintergrund durch. */
-    if(!ELIO._full || vis>ELIO._full) ELIO._full=Math.max(ih,vis,ELIO._full||0);
-    const full=ELIO._full||ih||vis;
-    let kb=Math.round(full-vis-((vv&&vv.offsetTop)||0)); if(!(kb>2)) kb=0;
-    if(full) p.style.height=full+"px";
-    p.style.setProperty("--elio-kb",kb+"px"); }
+    if(window.matchMedia&&window.matchMedia("(min-width:1024px)").matches){ p.style.height=""; return; }
+    const h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight; if(h) p.style.height=Math.round(h)+"px"; }
   /* Aktueller Nutzer aus dem bestehenden Profil-/Login-System der App (Microsoft-Konto). Alles per typeof abgesichert,
      damit Elio auch in Apps läuft, die einzelne Funktionen nicht haben – dann Rückfall auf Initialen. */
   function elioMe(){
@@ -1287,7 +1277,7 @@
   function elioLock(on){ if(POP) return; const h=document.documentElement, b=document.body;
     if(on){ _elioScrollY=window.scrollY||window.pageYOffset||0; h.classList.add("elio-locked"); b.style.top=(-_elioScrollY)+"px"; }
     else if(h.classList.contains("elio-locked")){ h.classList.remove("elio-locked"); b.style.top=""; try{ window.scrollTo(0,_elioScrollY); }catch(e){} } }
-  function elioAuf(){ if(ELIO.offen) return; ELIO.offen=true; ELIO._full=0; try{ document.documentElement.classList.add("elio-on"); }catch(e){} elioLock(true); elioMount(); setTimeout(()=>{const e=document.getElementById("elio-ein"); if(e&&window.matchMedia("(min-width:1024px)").matches)e.focus();},260); }
+  function elioAuf(){ if(ELIO.offen) return; ELIO.offen=true; elioLock(true); elioMount(); setTimeout(()=>{const e=document.getElementById("elio-ein"); if(e&&window.matchMedia("(min-width:1024px)").matches)e.focus();},260); }
   /* Desktop: Elio als eigenes Pop-out-Fenster oeffnen (Handy/iPad bleiben in-app) */
   let _elioWin=null;
   function elioFenster(){ try{
@@ -1300,7 +1290,7 @@
   function elioZu(){ if(POP){ try{ window.close(); }catch(e){} return; } if(!ELIO.offen) return; elioSichern(); const b=document.getElementById("elio-back"),p=document.getElementById("elio-panel");
     if(ELIO.call){ try{ clearTimeout(ELIO.call.conT); clearInterval(ELIO.call.timer); clearInterval(ELIO.call.sprT); }catch(e){} ELIO.call=null; }
     ELIO._listening=false; if(ELIO._rec){ try{ELIO._rec.stop();}catch(e){} } elioBandStop(); ELIO.leser=null; ELIO.einst=false; ELIO._cmenu=null; ELIO.draw=false; ELIO.menu=null;
-    if(p)p.classList.remove("auf"); if(b)b.classList.remove("auf"); ELIO.offen=false; elioLock(false); setTimeout(()=>{ try{ document.documentElement.classList.remove("elio-on"); }catch(e){} elioMount(); },230); }
+    if(p)p.classList.remove("auf"); if(b)b.classList.remove("auf"); ELIO.offen=false; elioLock(false); setTimeout(elioMount,230); }
   function elioNeu(){ elioSichern(); ELIO.verlauf=[]; ELIO.chatId=null; ELIO.bilder=[]; ELIO.dateien=[]; ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
     if(!POP) elioDraw(false); elioPop(null); elioThumbs(); elioFiles();
     const ein=document.getElementById("elio-ein"); if(ein){ ein.value=""; ein.style.height="auto"; }
