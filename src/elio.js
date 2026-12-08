@@ -68,6 +68,8 @@
     .elio-fab{position:fixed;right:max(16px,calc(env(safe-area-inset-right,0px) + 16px));bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:9998;width:56px;height:56px;border:0;border-radius:18px;background:var(--fab,#E11D2F);color:var(--on-fab,#fff);box-shadow:var(--e3,0 6px 18px rgba(0,0,0,.28));cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .16s ease,box-shadow .16s ease,bottom .38s cubic-bezier(.32,.72,0,1)}
     .elio-fab svg{width:26px;height:26px}
     .elio-fab:active{transform:scale(.95)}
+    .elio-fab.enthuellt{animation:elioPop .2s cubic-bezier(.2,.9,.3,1.3)}
+    @keyframes elioPop{from{transform:scale(.4);opacity:.3}to{transform:scale(1);opacity:1}}
     @media (hover:hover) and (pointer:fine){.elio-fab:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,0,0,.3)}}
     /* iPad/PC ohne Dock: gleicher Platz wie der System-FAB (rechts/unten 24) */
     @media (min-width:744px){ .elio-fab{right:24px;bottom:24px} }
@@ -1282,7 +1284,7 @@
   function elioLock(on){ if(POP) return; const h=document.documentElement, b=document.body;
     if(on){ _elioScrollY=window.scrollY||window.pageYOffset||0; h.classList.add("elio-locked"); b.style.top=(-_elioScrollY)+"px"; }
     else if(h.classList.contains("elio-locked")){ h.classList.remove("elio-locked"); b.style.top=""; try{ window.scrollTo(0,_elioScrollY); }catch(e){} } }
-  function elioAuf(){ if(ELIO.offen) return; ELIO.offen=true; elioLock(true); elioMount(); setTimeout(()=>{const e=document.getElementById("elio-ein"); if(e&&window.matchMedia("(min-width:1024px)").matches)e.focus();},260); }
+  function elioAuf(){ if(ELIO.offen) return; ELIO.offen=true; ELIO.enthuellt=false; elioLock(true); elioMount(); setTimeout(()=>{const e=document.getElementById("elio-ein"); if(e&&window.matchMedia("(min-width:1024px)").matches)e.focus();},260); }
   /* Desktop: Elio als eigenes Pop-out-Fenster oeffnen (Handy/iPad bleiben in-app) */
   let _elioWin=null;
   function elioFenster(){ try{
@@ -1373,15 +1375,32 @@
   document.addEventListener("touchend",()=>{ _elioSw=false; },{passive:true});
   if(window.visualViewport){ window.visualViewport.addEventListener("resize",()=>{ if(ELIO.offen) elioVP(); }); window.visualViewport.addEventListener("scroll",()=>{ if(ELIO.offen) elioVP(); }); }
 
-  /* ---- Nur anzeigen, wenn in der App angemeldet (nicht auf der Login-Seite) ---- */
-  function elioErlaubt(){ if(POP) return true; try{
-    if(!/\/uebersicht(\/|$)/.test(location.pathname)) return false;   /* Elio nur in der Übersicht-App */
+  /* ---- Sichtbarkeit: dauerhaft nur auf der Übersicht-Startseite; sonst nur eingeblendet per langem Druck aufs „+" ---- */
+  const elioSysFab=()=>document.querySelector("#fab, .fab");
+  function elioDauernd(){ if(POP) return true; try{
+    if(!/\/uebersicht(\/|$)/.test(location.pathname)) return false;   /* dauerhaft nur in der Übersicht-App */
     if(!window.__elioStart) return false;                            /* und nur auf der Start-Ansicht (von der App gesetzt) */
     if(typeof ME==="undefined"||!ME) return false; if("signedIn" in ME) return !!ME.signedIn; return !!document.getElementById("app"); }catch(e){ return false; } }
+  function elioErlaubt(){ return elioDauernd() || !!ELIO.enthuellt; }
+  /* Eingeblendeter Elio sitzt genau über dem „+" (dynamisch gemessen); dauerhafter Elio nutzt die CSS-Position */
+  function elioFabPlatz(){ const el=document.querySelector("#elio-root .elio-fab"); if(!el) return;
+    if(ELIO.enthuellt&&!elioDauernd()){ const f=elioSysFab(); if(f){ const r=f.getBoundingClientRect(); el.style.right=Math.max(8,Math.round(innerWidth-r.right))+"px"; el.style.bottom=Math.round(innerHeight-r.top+10)+"px"; el.classList.add("enthuellt"); return; } }
+    el.style.right=""; el.style.bottom=""; el.classList.remove("enthuellt"); }
   function elioSync(){ if(POP){ if(!ELIO.offen) ELIO.offen=true; if(!document.getElementById("elio-root")) elioMount(); return; }
+    if(ELIO.enthuellt&&!elioDauernd()){ const f=elioSysFab(); if(!f||f.hidden||getComputedStyle(f).display==="none") ELIO.enthuellt=false; }
     const root=document.getElementById("elio-root"); const an=elioErlaubt();
-    if(an&&!root){ elioMount(); } else if(root){ root.style.display=an?"":"none"; } }
+    if(an&&!root){ elioMount(); } else if(root){ root.style.display=an?"":"none"; }
+    elioFabPlatz(); }
   window.elioSync=elioSync;
+  /* Langes Drücken aufs System-„+" blendet Elio darüber ein (alle vier Apps); daneben tippen blendet wieder aus */
+  let elioLangT=null, elioLangX=0, elioLangY=0, elioWarLang=false;
+  document.addEventListener("pointerdown",function(e){ if(POP) return; const f=e.target.closest&&e.target.closest("#fab, .fab"); if(f){ elioWarLang=false; elioLangX=e.clientX; elioLangY=e.clientY; clearTimeout(elioLangT);
+      elioLangT=setTimeout(function(){ elioWarLang=true; ELIO.enthuellt=true; try{ if(navigator.vibrate) navigator.vibrate(8); }catch(_){} elioSync(); },500); return; }
+    if(ELIO.enthuellt&&!elioDauernd()&&!(e.target.closest&&(e.target.closest("#elio-root")||e.target.closest("#fab, .fab")))){ ELIO.enthuellt=false; elioSync(); } },true);
+  document.addEventListener("pointermove",function(e){ if(elioLangT&&Math.hypot(e.clientX-elioLangX,e.clientY-elioLangY)>8) clearTimeout(elioLangT); },true);
+  const elioLangAus=function(){ clearTimeout(elioLangT); }; document.addEventListener("pointerup",elioLangAus,true); document.addEventListener("pointercancel",elioLangAus,true);
+  document.addEventListener("click",function(e){ if(elioWarLang&&e.target.closest&&e.target.closest("#fab, .fab")){ e.preventDefault(); e.stopImmediatePropagation(); elioWarLang=false; } },true);
+  addEventListener("scroll",function(){ if(ELIO.enthuellt&&!elioDauernd()) elioFabPlatz(); },{passive:true});
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",()=>{ elioSync(); });
   else elioSync();
   setInterval(elioSync,1500);
