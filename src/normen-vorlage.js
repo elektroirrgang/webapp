@@ -227,6 +227,46 @@ B16 (LS Typ B): I_a = 5 × 16 A = 80 A → Z_s zulässig = 230 V / 80 A = **2,87
 
 > Grundlage: DIN VDE 0100-600 (Dokumentation).`},
 
+{id:"nr-geraete-sk",kapitel:"messen",titel:"Geräteprüfung nach Schutzklasse",norm:"DIN EN 50678 / 50699 (VDE 0701/0702)",inhalt:`Wie ortsveränderliche Geräte geprüft werden – je nach Schutzklasse. Reihenfolge immer: **Sichtprüfung → Messungen → Funktionsprüfung → Protokoll.**
+
+## Schutzklasse I – mit Schutzleiter (Schutzkontaktstecker)
+- **Schutzleiterwiderstand**: ≤ 0,3 Ω bis 5 m Leitung (bei I_N ≤ 16 A); je weitere 7,5 m + 0,1 Ω, höchstens **1,0 Ω**.
+- **Isolationswiderstand** mit 500 V DC (Gerät eingeschaltet): **≥ 1 MΩ**; bei Geräten mit Heizelement **≥ 0,3 MΩ**.
+- Statt oder zusätzlich zur Isolationsmessung **Schutzleiterstrom**: **≤ 3,5 mA**; bei Heizgeräten 1 mA/kW bis max. 10 mA.
+
+## Schutzklasse II – schutzisoliert (Eurostecker)
+- **Isolationswiderstand** mit 500 V DC: **≥ 2 MΩ**.
+- **Berührungsstrom** an berührbaren leitfähigen Teilen: **≤ 0,5 mA** – alle Metallteile abtasten.
+
+## Schutzklasse III – Schutzkleinspannung (SELV/PELV)
+- **Isolationswiderstand** mit 500 V DC: **≥ 0,25 MΩ**.
+
+## Geräte, die sich nicht einschalten lassen
+Elektronik, Relais, Drehzahlregelung, Unterspannungsauslöser: Isolationsmessung ersatzweise **≥ 2 MΩ**, bzw. Schutzleiter-/Berührungsstrom über das **Ersatz-Ableitstromverfahren**.
+
+> ! Isolationsmessung mit 500 V kann empfindliche Elektronik beschädigen – dann das Ersatz-Ableitstromverfahren nutzen. Werte nach DIN EN 50678/50699 – bitte gegenprüfen.`},
+
+{id:"nr-geraete-begriffe",kapitel:"messen",titel:"Geräteprüfung: Messverfahren & Begriffe",norm:"DIN EN 50678 / 50699",inhalt:`Kurz erklärt, was bei der Geräteprüfung gemeint ist.
+
+## Messverfahren
+- **Direktes Messverfahren** – misst den Strom direkt über den Schutzleiter bei Betriebsspannung (Gerät läuft).
+- **Differenzstrom-Messverfahren** – misst die Differenz aller zu- und abfließenden Ströme; was „fehlt“, fließt über Erde ab.
+- **Ersatz-Ableitstromverfahren** – misst mit kleiner Prüfspannung statt Netzspannung; schonend für empfindliche Geräte.
+
+## Begriffe
+- **Schutzleiterwiderstand** – Widerstand der PE-Verbindung vom Stecker bis zu den berührbaren Metallteilen. Je kleiner, desto besser.
+- **Schutzleiterstrom** – Strom, der im Normalbetrieb über den Schutzleiter abfließt.
+- **Berührungsstrom** – Strom, der bei Berührung über den Körper fließen würde.
+- **Isolationswiderstand** – Widerstand der Isolation; je höher, desto besser.
+- **Schutzkleinspannung (SELV/PELV)** – ≤ 50 V AC bzw. 120 V DC, galvanisch getrennt (Schutzklasse III).
+
+## Schutzklassen
+- **I** – berührbare Metallteile sind mit dem Schutzleiter verbunden (Schutzkontaktstecker).
+- **II** – doppelte/verstärkte Isolierung, kein Schutzleiter (Eurostecker, Zeichen „Quadrat im Quadrat“).
+- **III** – nur Schutzkleinspannung.
+
+> Grundlage: DIN EN 50678 / 50699.`},
+
 /* ---------- Normen-Übersicht ---------- */
 {id:"nr-ueberblick",kapitel:"normen",titel:"Welche Norm wofür – Überblick",norm:"DIN VDE",inhalt:`Schneller Überblick, welche VDE-Norm für was gilt.
 
@@ -273,19 +313,31 @@ Grundlage unserer Wallbox-Prüfungen in der EVSE-App.
 
 > Grundlage: DIN VDE 0100-722 (zusammen mit 0100-600 für die Prüfung).`},
 
-{id:"nr-0701-0702",kapitel:"normen",titel:"DIN VDE 0701-0702 – Geräteprüfung",norm:"DIN VDE 0701-0702",inhalt:`Prüfung **ortsveränderlicher** elektrischer Geräte (Geräte mit Stecker) nach Reparatur (0701) und als Wiederholungsprüfung (0702).
+{id:"nr-0701-0702",kapitel:"normen",titel:"Geräteprüfung – VDE 0701 / VDE 0702",norm:"DIN EN 50678 (VDE 0701), DIN EN 50699 (VDE 0702)",inhalt:`Prüfung **ortsveränderlicher** elektrischer Geräte (Geräte mit Stecker). Seit 2021 gelten die europäischen Normen – sie haben die alte DIN VDE 0701-0702 ersetzt.
 
-## Gemessen wird
-- **Schutzleiterwiderstand** (bei Schutzklasse I).
-- **Isolationswiderstand.**
-- **Schutzleiter- bzw. Berührungs-/Ersatzableitstrom.**
-- Sichtprüfung und Funktionsprüfung.
+## Zwei Normen
+- **DIN EN 50678 (VDE 0701)** – Prüfung nach **Instandsetzung/Änderung** (Reparatur).
+- **DIN EN 50699 (VDE 0702)** – **Wiederholungsprüfung** (regelmäßig, Grundlage DGUV V3).
 
-Nach bestandener Prüfung: **E-CHECK-Plakette** mit nächstem Prüftermin.
+## Ablauf
+1. **Sichtprüfung**
+2. **Messungen** je nach Schutzklasse (Schutzleiter, Isolation, Ableit-/Berührungsstrom)
+3. **Funktionsprüfung**
+4. **Dokumentation** im Prüfprotokoll
 
-> Grundlage: DIN VDE 0701-0702. Elektro Irrgang darf die E-CHECK-Plakette verwenden.`},
+Nach bestandener Prüfung: **E-CHECK-Plakette** mit nächstem Termin.
+
+> Details siehe „Geräteprüfung nach Schutzklasse“ und „Geräteprüfung: Grenzwerte“. Elektro Irrgang darf die E-CHECK-Plakette verwenden.`},
 
 /* ---------- Grenzwerte & Tabellen ---------- */
+{id:"nr-geraete-grenz",kapitel:"grenzwerte",titel:"Geräteprüfung: Grenzwerte je Schutzklasse",norm:"DIN EN 50678 / 50699",inhalt:`| Schutzklasse | Schutzleiter R | Isolation (500 V DC) | Ableit-/Berührungsstrom |
+| --- | --- | --- | --- |
+| I | ≤ 0,3 Ω (+0,1 Ω je 7,5 m, max. 1,0 Ω) | ≥ 1 MΩ (Heizung ≥ 0,3 MΩ) | Schutzleiterstrom ≤ 3,5 mA (Heizung 1 mA/kW, max. 10 mA) |
+| II | – | ≥ 2 MΩ | Berührungsstrom ≤ 0,5 mA |
+| III | – | ≥ 0,25 MΩ | – |
+
+> Grundlage: DIN EN 50678 (VDE 0701) / DIN EN 50699 (VDE 0702). Nicht einschaltbare Geräte: Isolation ersatzweise ≥ 2 MΩ. Bitte gegenprüfen.`},
+
 {id:"nr-rcd-zeiten",kapitel:"grenzwerte",titel:"RCD: Auslösezeiten & -ströme",norm:"DIN VDE 0100-410",inhalt:`Richtwerte für die Bewertung der RCD-Prüfung.
 
 ## Auslösestrom
