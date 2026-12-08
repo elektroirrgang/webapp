@@ -3033,3 +3033,45 @@ body.vff-an{overflow:hidden}
 .vff-t.vff-p.an{background:var(--primary);color:var(--on-primary)}
 /* Präsentationskarte, wenn die Tafel ferngesteuert wird: keine Knöpfe auf der Karte */
 #tourBox.fern .tb-f,#tourBox.fern .tb-zu{display:none}
+/* ===== Normen & Regeln: Schaubilder und Messschaltungen (normen-grafik.js) =====
+   Aderfarben: L = Textfarbe, PE = grün, N = blau, Strompfade = rot – in Hell und Dunkel lesbar */
+.nrg{--g-l:var(--on-surface);--g-pe:#1B7F45;--g-n:#1F5FD6;--g-a:#D0312D;margin:6px 0 18px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .nrg{--g-pe:#7FD79E;--g-n:#8AB4F8;--g-a:#FF8A80}}
+:root[data-theme="dark"] .nrg{--g-pe:#7FD79E;--g-n:#8AB4F8;--g-a:#FF8A80}
+.nrg svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto;overflow:visible}
+.nrg svg *{stroke-linecap:round;stroke-linejoin:round}
+.nrg .nrg-l{stroke:var(--g-l);stroke-width:2.6;fill:none}
+.nrg .nrg-pe{stroke:var(--g-pe);stroke-width:2.6;fill:none}
+.nrg .nrg-n{stroke:var(--g-n);stroke-width:2.6;fill:none}
+.nrg .nrg-l-f{fill:var(--g-l)}.nrg .nrg-pe-f{fill:var(--g-pe)}.nrg .nrg-n-f{fill:var(--g-n)}.nrg .nrg-a-f{fill:var(--g-a)}
+.nrg .nrg-c{stroke:var(--g-l);stroke-width:3.6}
+.nrg .nrg-a{stroke:var(--g-a);stroke-width:2.4;fill:none}
+.nrg .nrg-a-w{stroke:var(--g-a);stroke-width:1.8;fill:none}
+.nrg .nrg-a-d{stroke:var(--g-a);stroke-width:1.2}
+.nrg .nrg-geh{fill:none;stroke:var(--g-pe);stroke-width:2;opacity:.6}
+.nrg .nrg-bl{fill:var(--sc-high);stroke:var(--outline-v);stroke-width:1.2}
+.nrg .nrg-dash{stroke-dasharray:5 4;stroke:var(--g-a)}
+.nrg .nrg-c-r{fill:var(--surface);stroke:var(--outline);stroke-width:1.2}
+.nrg .nrg-hl{stroke:var(--on-sv);stroke-width:1.2}
+.nrg .nrg-ml{fill:none;stroke:var(--on-sv);stroke-width:1.8;stroke-dasharray:6 4}
+.nrg .nrg-br{stroke:var(--g-l);stroke-dasharray:none;stroke-width:3}
+.nrg .nrg-x path{stroke:var(--g-a);stroke-width:2.6}
+.nrg .nrg-zange{fill:none;stroke:var(--on-surface);stroke-width:3.4}
+.nrg .nrg-t{font:600 12px var(--font);fill:var(--on-surface)}
+.nrg .nrg-b{font-size:14px;font-weight:800}
+.nrg .nrg-k{font-size:11px;font-weight:600;fill:var(--on-sv)}
+.nrg .nrg-pe-t{fill:var(--g-pe)}.nrg .nrg-n-t{fill:var(--g-n)}.nrg .nrg-a-t{fill:var(--g-a)}.nrg .nrg-k-t{fill:var(--g-pe);font-size:11px;font-weight:700}
+.nrg .nrg-sub{font-size:.72em}
+.nrg .nrg-mp circle{fill:var(--g-a)}.nrg .nrg-mp text{fill:#fff;font:800 10px var(--font);text-anchor:middle}
+.nrg .nrg-mg rect{fill:var(--surface);stroke:var(--on-surface);stroke-width:1.6}
+.nrg .nrg-mg-t{font:800 12.5px var(--font);fill:var(--on-surface);text-anchor:middle}
+.nrg .nrg-mg-k{font:600 10px var(--font);fill:var(--on-sv);text-anchor:middle}
+.nrg figcaption{margin-top:12px;font-size:14px;line-height:1.5;color:var(--on-sv)}
+.nrg figcaption b{display:block;color:var(--on-surface);font-size:15px;margin-bottom:3px}
+/* Im Normenbuch nachlesen */
+.nr-stellen{margin:18px 0 4px;padding:14px 16px;border-radius:20px;background:var(--sc-low)}
+.nr-stellen h3{margin:0 0 8px;font-size:15px}
+.nr-stellen ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.nr-stellen li{font-size:14px;line-height:1.4}
+.nr-stellen li b{display:block;font-weight:700}
+.nr-stellen li span{display:block;color:var(--on-sv)}
