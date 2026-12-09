@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.157">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.158">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -11427,7 +11427,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.157 · 09.12.2026";
+const APP_VERSION="1.97.158 · 09.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -17913,10 +17913,16 @@ function vtListenItem({g,v}){ const o=ecOrt(g.ortId), n=g.stromkreise.filter(s=>
   return `<div class="li" role="button" tabindex="0" data-act="vtAuf" data-g="${esc(g.id)}" data-id="${esc(v.id)}"><span class="av">${icon("vtKasten")}</span>
     <span class="lt"><span class="h">${esc(o.titel)}</span><span class="s">${esc(["Verteiler",v.name,`${n} Stromkreis${n===1?"":"e"}`,v.stand&&ecDatum(v.stand),v.ersteller].filter(Boolean).join(" · "))}</span>
     <span class="st">${v.fertig?pill("ok","abgeschlossen"):pill("wip","in Arbeit")}</span></span>${icon("chev")}</div>`; }
+/* Öffnen mit Rückfallebene (Max 09.12.2026: Geselle konnte vom Chef angelegte Verteiler nicht öffnen – Tipp tat „nichts“):
+   Gebäude notfalls über die Verteiler-ID suchen, und jeden Fehler als Meldung zeigen statt still abzubrechen. */
+function vtOeffnen(gid,vid){ let g=gid;
+  if(!vtL(g,vid)){ const x=live("gebaeude").find(r=>(r.verteiler||[]).some(v=>v.id===vid)); if(x) g=x.id; }
+  if(!vtL(g,vid)){ toast("Verteiler nicht gefunden – bitte einmal neu laden"); return; }
+  const vor=nav; try{ go({v:"vt",g,id:vid}); }catch(err){ console.error(err); nav=vor; try{ render(); }catch(_){} toast("Verteiler lässt sich nicht öffnen: "+String(err&&err.message||err).slice(0,120)); } }
 function vtZuruck(gid){ const g=vtGeb(gid), o=g&&ecOrt(g.ortId); return o&&o.standort?{v:"standort",id:o.standort.id}:o&&o.kunde?{v:"kunde",id:o.kunde.id}:{v:"anlagen"}; }
 
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="vt"]'); if(!b||b.disabled) return; e.stopPropagation(); const a=b.dataset.act;
-  if(a==="vtAuf"){ go({v:"vt",g:b.dataset.g,id:b.dataset.id}); return; }
+  if(a==="vtAuf"){ vtOeffnen(b.dataset.g,b.dataset.id); return; }
   if(a==="vtNeu"){ awNeuStart(b.dataset.kind,b.dataset.id); return; }
   if(a==="vtNeuOk"){ vtNeuOk(); return; }
   if(a==="vtImp"){ vtImpDlg(b.dataset.kind,b.dataset.id); return; }

@@ -82,10 +82,16 @@ function vtListenItem({g,v}){ const o=ecOrt(g.ortId), n=g.stromkreise.filter(s=>
   return `<div class="li" role="button" tabindex="0" data-act="vtAuf" data-g="${esc(g.id)}" data-id="${esc(v.id)}"><span class="av">${icon("vtKasten")}</span>
     <span class="lt"><span class="h">${esc(o.titel)}</span><span class="s">${esc(["Verteiler",v.name,`${n} Stromkreis${n===1?"":"e"}`,v.stand&&ecDatum(v.stand),v.ersteller].filter(Boolean).join(" · "))}</span>
     <span class="st">${v.fertig?pill("ok","abgeschlossen"):pill("wip","in Arbeit")}</span></span>${icon("chev")}</div>`; }
+/* Öffnen mit Rückfallebene (Max 09.12.2026: Geselle konnte vom Chef angelegte Verteiler nicht öffnen – Tipp tat „nichts“):
+   Gebäude notfalls über die Verteiler-ID suchen, und jeden Fehler als Meldung zeigen statt still abzubrechen. */
+function vtOeffnen(gid,vid){ let g=gid;
+  if(!vtL(g,vid)){ const x=live("gebaeude").find(r=>(r.verteiler||[]).some(v=>v.id===vid)); if(x) g=x.id; }
+  if(!vtL(g,vid)){ toast("Verteiler nicht gefunden – bitte einmal neu laden"); return; }
+  const vor=nav; try{ go({v:"vt",g,id:vid}); }catch(err){ console.error(err); nav=vor; try{ render(); }catch(_){} toast("Verteiler lässt sich nicht öffnen: "+String(err&&err.message||err).slice(0,120)); } }
 function vtZuruck(gid){ const g=vtGeb(gid), o=g&&ecOrt(g.ortId); return o&&o.standort?{v:"standort",id:o.standort.id}:o&&o.kunde?{v:"kunde",id:o.kunde.id}:{v:"anlagen"}; }
 
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="vt"]'); if(!b||b.disabled) return; e.stopPropagation(); const a=b.dataset.act;
-  if(a==="vtAuf"){ go({v:"vt",g:b.dataset.g,id:b.dataset.id}); return; }
+  if(a==="vtAuf"){ vtOeffnen(b.dataset.g,b.dataset.id); return; }
   if(a==="vtNeu"){ awNeuStart(b.dataset.kind,b.dataset.id); return; }
   if(a==="vtNeuOk"){ vtNeuOk(); return; }
   if(a==="vtImp"){ vtImpDlg(b.dataset.kind,b.dataset.id); return; }
