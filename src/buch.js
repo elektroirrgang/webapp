@@ -63,8 +63,8 @@ function buchStart(o){
     return `<div class="buch-toc">${K.map((x,i)=>{ const an=auf===x.k; return `<div class="buch-tk${an?" auf":""}">
       <button type="button" class="buch-tkk" data-act="buchToc" data-b="${esc(o.b)}" data-k="${esc(x.k)}" aria-expanded="${an}"><span class="buch-nr">${i+1}</span><span class="buch-tt">${esc(x.t)}</span><span class="buch-tn">${x.A.length}</span>${icon("chev")}</button>
       ${an?`<div class="buch-tl">${x.A.map((a,j)=>buchZeile(o,a,`${i+1}.${j+1}`)).join("")}</div>`:""}</div>`; }).join("")}</div>`; }
-  return `<div class="buch-chips">${K.map(x=>`<button type="button" class="chip" data-act="buchSprung" data-k="${esc(o.b+"-"+x.k)}">${esc(x.t.replace(/\s*\(.*\)/,""))}</button>`).join("")}</div>
-    ${K.map(x=>`<div class="buch-sec" id="buchsec-${esc(o.b+"-"+x.k)}"><span>${esc(x.t)}</span>${x.k!=="_weitere"?`<button type="button" class="btn-text buch-alle" ${buchKapKey(o,x.k)}>Alle ${x.A.length}${icon("chev")}</button>`:""}</div>
+  /* Max 09.12.2026: keine Kapitel-Chips zum Springen – man scrollt ohnehin durch */
+  return `${K.map(x=>`<div class="buch-sec" id="buchsec-${esc(o.b+"-"+x.k)}"><span>${esc(x.t)}</span>${x.k!=="_weitere"?`<button type="button" class="btn-text buch-alle" ${buchKapKey(o,x.k)}>Alle ${x.A.length}${icon("chev")}</button>`:""}</div>
       <div class="buch-reihe">${x.A.slice(0,8).map(a=>buchKarte(o,a)).join("")}</div>`).join("")}` }
 
 /* Kapitelseite: alle Beiträge eines Kapitels als Zeilen mit Vorschaubild */
