@@ -6,9 +6,7 @@
 
 const nrgPfeil=(id,kl)=>`<marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="${kl}-f"/></marker>`;
 /* Bild oben, darunter EINE kurze Bildunterschrift – erklärt wird im Artikel darunter (Max 08.12.2026) */
-/* PE wie die echte Ader grün-gelb: über jede PE-Linie eine gelbe Strichlage (Max 09.12.2026: Aderfarben wie im CAD) */
-const nrgGelb=svg=>svg.replace(/<(line|path)\b([^>]*?)class="nrg-pe((?: nrg-[a-z-]+)*)"([^>]*?)\/>/g,(m,tag,a,zus,b)=>zus.includes("nrg-strich")?m:m+`<${tag}${a}class="nrg-gb${zus.includes("nrg-pe-dick")?" nrg-gb-dick":""}"${b.replace(/\s*marker-(end|start)="[^"]*"/g,"")}/>`);
-const nrgFig=(svg,kurz)=>`<figure class="hbx nrg">${nrgGelb(svg)}<figcaption>${kurz}</figcaption></figure>`;
+const nrgFig=(svg,kurz)=>`<figure class="hbx nrg">${svg}<figcaption>${kurz}</figcaption></figure>`;
 /* Messgerät-Kasten: x,y = links oben */
 const nrgGeraet=(x,y,w,zeile1,zeile2)=>`<g class="nrg-mg"><rect x="${x}" y="${y}" width="${w}" height="44" rx="9"/><text x="${x+w/2}" y="${y+19}" class="nrg-mg-t">${zeile1}</text><text x="${x+w/2}" y="${y+35}" class="nrg-mg-k">${zeile2}</text></g>`;
 
@@ -80,7 +78,7 @@ function nrgMaschineSchleife(){ const P="nrgS";
   <line x1="92" y1="132" x2="300" y2="132" class="nrg-n"/><text x="100" y="126" class="nrg-t nrg-k nrg-n-t">N</text>
   <line x1="92" y1="160" x2="300" y2="160" class="nrg-pe"/><text x="100" y="154" class="nrg-t nrg-k nrg-pe-t">PE</text>
   <rect x="226" y="40" width="120" height="140" rx="14" class="nrg-geh"/><text x="340" y="56" class="nrg-t nrg-k-t" text-anchor="end">Maschine</text>
-  <circle cx="300" cy="76" r="4" class="nrg-l-f"/><circle cx="300" cy="160" r="4" class="nrg-pe-f"/><text x="286" y="117" class="nrg-t nrg-k nrg-a-t" text-anchor="end">Körper-</text><text x="286" y="128" class="nrg-t nrg-k nrg-a-t" text-anchor="end">schluss</text>
+  <circle cx="300" cy="76" r="4" class="nrg-l-f"/><circle cx="300" cy="160" r="4" class="nrg-pe-f"/><text x="286" y="122" class="nrg-t nrg-k nrg-a-t" text-anchor="end">Körperschluss</text>
   <!-- Fehlerschleife -->
   <path d="M74 88 L292 88 L292 170 L60 170 L60 96" class="nrg-a" fill="none" marker-end="url(#${P}r)"/>
   ${nrgGeraet(196,196,150,"Z<tspan class='nrg-sub' dy='3'>S</tspan><tspan dy='-3'> L–PE messen</tspan>","Gerät nach DIN EN 61557-3")}
@@ -245,7 +243,7 @@ Object.assign(HB_BILD,{maschineablauf:nrgMaschineAblauf,restspannung:nrgRestspan
 /* ===== Kapitel „Messen & Prüfen“ (09.12.2026) ===== */
 const nrgErde=(x,y,kl="nrg-pe")=>`<line x1="${x}" y1="${y}" x2="${x}" y2="${y+10}" class="${kl}"/><line x1="${x-11}" y1="${y+10}" x2="${x+11}" y2="${y+10}" class="${kl}"/><line x1="${x-7}" y1="${y+15}" x2="${x+7}" y2="${y+15}" class="${kl}"/><line x1="${x-3}" y1="${y+20}" x2="${x+3}" y2="${y+20}" class="${kl}"/>`;
 const nrgSteckdose=(x,y)=>`<g><rect x="${x-20}" y="${y-20}" width="40" height="40" rx="9" class="nrg-c-r"/><circle cx="${x}" cy="${y}" r="13" class="nrg-bl"/><circle cx="${x-5}" cy="${y}" r="2.2" class="nrg-sym-f"/><circle cx="${x+5}" cy="${y}" r="2.2" class="nrg-sym-f"/><line x1="${x}" y1="${y-13}" x2="${x}" y2="${y-9}" class="nrg-pe"/><line x1="${x}" y1="${y+9}" x2="${x}" y2="${y+13}" class="nrg-pe"/></g>`;
-const nrgTrafo=(x,y)=>`<circle cx="${x}" cy="${y-9}" r="13" class="nrg-trafo"/><circle cx="${x}" cy="${y+9}" r="13" class="nrg-trafo" style="fill:none"/>`;
+const nrgTrafo=(x,y)=>`<circle cx="${x}" cy="${y-9}" r="13" class="nrg-c-r"/><circle cx="${x}" cy="${y+9}" r="13" class="nrg-c-r"/>`;
 
 /* 12 · Prüfablauf: Besichtigen – Erproben – Messen – Protokoll */
 function nrgPruefdrei(){ const P="nrg3";
@@ -356,7 +354,7 @@ function nrgDrehfeld(){ const P="nrgH"; const cx=110, cy=118, r=76; const pt=a=>
   const [a1,a2,a3]=[0,120,240].map(pt);
   const svg=`<svg viewBox="0 0 360 236" role="img" aria-label="Drei Außenleiter um 120 Grad versetzt, rechtsdrehend; 230 Volt gegen N, 400 Volt zwischen den Außenleitern">
   <defs>${nrgPfeil(P+"r","nrg-a")}${nrgPfeil(P+"l","nrg-l")}</defs>
-  ${[[a1,"L1",""],[a2,"L2"," nrg-l2"],[a3,"L3"," nrg-l3"]].map(([p,t,k])=>`<line x1="${cx}" y1="${cy}" x2="${p[0].toFixed(1)}" y2="${p[1].toFixed(1)}" class="nrg-l${k} nrg-dick"/><text x="${(cx+(p[0]-cx)*1.2).toFixed(1)}" y="${(cy+(p[1]-cy)*1.2+5).toFixed(1)}" class="nrg-t nrg-b" text-anchor="middle">${t}</text>`).join("")}
+  ${[[a1,"L1",""],[a2,"L2"," nrg-l2"],[a3,"L3"," nrg-l3"]].map(([p,t,k])=>`<line x1="${cx}" y1="${cy}" x2="${p[0].toFixed(1)}" y2="${p[1].toFixed(1)}" class="nrg-l${k}"/><text x="${(cx+(p[0]-cx)*1.2).toFixed(1)}" y="${(cy+(p[1]-cy)*1.2+5).toFixed(1)}" class="nrg-t nrg-b" text-anchor="middle">${t}</text>`).join("")}
   <line x1="${a1[0].toFixed(1)}" y1="${a1[1].toFixed(1)}" x2="${a2[0].toFixed(1)}" y2="${a2[1].toFixed(1)}" class="nrg-hl nrg-strich"/>
   <circle cx="${cx}" cy="${cy}" r="4" class="nrg-n-f"/><text x="${cx-10}" y="${cy+4}" class="nrg-t nrg-b nrg-n-t" text-anchor="end">N</text>
   <path d="M${cx-56} ${cy+28} A62 62 0 0 1 ${cx-38} ${cy-48}" class="nrg-a" marker-end="url(#${P}r)"/>
