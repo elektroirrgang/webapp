@@ -46,7 +46,7 @@ function vuView(L){ const g=vtGeb(L._geb), v=g&&g.verteiler.find(x=>x.id===L._v)
   </section>`;
 
   /* Inhalt des Verteilers in Zahlen – antippen springt in die Legende */
-  const sk=E.filter(e=>e.art==="sk"), res=E.filter(e=>e.art==="res"||(e.art==="sk"&&/^reserve$/i.test((e.bez||"").trim()))).length;
+  const sk=E.filter(e=>e.art==="sk"), res=sk.filter(e=>/^reserve$/i.test((e.bez||"").trim())).length;   /* Reserve = eingebauter Reserveautomat; Leerplätze (Abdeckung) zählen nicht (Max 09.12.2026) */
   const rcd=E.filter(e=>e.art==="rcd").length+sk.filter(legIstRcbo).length, kap=(+L.reihen||0)*(+L.teReihe||12);
   const belegt=E.filter(e=>e.art!=="gr").reduce((s,e)=>s+legTE(e),0), frei=kap&&!(v.art==="hv"||L.zs)?Math.max(0,kap-belegt):null;
   const kachel=(n,t,tab)=>`<button type="button" class="vu-k" data-act="legTab" data-v="${tab}"><b>${n}</b><span>${t}</span></button>`;

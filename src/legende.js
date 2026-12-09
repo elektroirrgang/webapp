@@ -30,7 +30,15 @@ let legDlg=null;
 const legAlle=()=>live("legenden").sort((a,b)=>(b.updated||0)-(a.updated||0));
 const legAkt=()=>nav.v==="legende"?DB.legenden.get(nav.id):nav.v==="vt"&&typeof vtL==="function"?vtL(nav.g,nav.id):null;
 const legE=L=>Array.isArray(L.eintraege)?L.eintraege:(L.eintraege=[]);
-const legSkZahl=L=>legE(L).filter(e=>e.art==="sk"||e.art==="res").length;
+const legSkZahl=L=>legE(L).filter(e=>e.art==="sk").length;
+/* Welcher RCD versorgt welchen Automaten (Max 09.12.2026): normal die Automaten danach (rechts). Ein RCD mit speist:"links" versorgt die Automaten
+   davor bis zum vorigen RCD – z. B. Hager univers mit dem FI rechts am Reihenende („Sicherungen 13–27“). FI/LS und Überschrift beenden eine Gruppe. */
+function legRcdMap(E){ const M={}; let rcd="", offen=[];
+  E.forEach(e=>{ if(e.art==="gr"){ rcd=""; offen=[]; return; }
+    if(e.art==="rcd"){ if(e.speist==="links"){ offen.forEach(id=>{ M[id]=e.id; }); offen=[]; rcd=""; } else { rcd=e.id; offen=[]; } return; }
+    if(e.art!=="sk") return; if(legIstRcbo(e)){ M[e.id]=""; rcd=""; offen=[]; return; }
+    M[e.id]=rcd; if(!rcd) offen.push(e.id); });
+  return M; }
 const legSchutz=e=>[e.schutz,e.art==="sk"&&+e.pole===3?"3-polig":""].filter(Boolean).join(" ");
 /* Speichern: freie Legende als eigener Datensatz, Verteiler zurück ins Gebäude */
 /* ===== Betriebsmittelkennzeichen nach DIN EN IEC 81346 – automatisch (Max, 03.11.2026) =====
@@ -53,18 +61,17 @@ const legKzA=k=>String(k||"").trim().replace(/^(\d+)-(\d+)$/,"$1 - $2");
 function legSchemaNum(E){ const k=e=>String(e.kz||"").trim(); return E.filter(e=>legBmkArt(e)).every(e=>!k(e)||LEG_BMK.test(k(e))||LEG_NUM.test(k(e))||LEG_FI.test(k(e))); }
 /* Gestuft (Max, 03.11.2026): Automaten hinter einem RCD tragen dessen Nummer – RCD -F1, dahinter -F1.1, -F1.2 …;
    FI/LS (eigener Fehlerstromschutz) und Automaten ohne RCD zählen auf der obersten Ebene weiter (-F2, -F3 …). Überschrift und FI/LS beenden die RCD-Gruppe. */
-function legNummern(E){ if(!legSchemaNum(E)) return false; const z={}; let ch=false, rcd=null, sub=0; const setz=(e,kz)=>{ if(e.kz!==kz){ e.kz=kz; ch=true; } };
-  E.forEach(e=>{ if(e.art==="gr"){ rcd=null; return; } const b=legBmkArt(e); if(!b) return;
-    if(e.art==="sk"&&rcd&&!legIstRcbo(e)){ sub++; setz(e,`${rcd.kz}.${sub}`); return; }
-    if(legIstRcbo(e)) rcd=null;
-    z[b]=(z[b]||0)+1; setz(e,`-${b}${z[b]}`); if(e.art==="rcd"){ rcd=e; sub=0; } }); return ch; }
+function legNummern(E){ if(!legSchemaNum(E)) return false; const z={}, M=legRcdMap(E), sub={}, kz={}; let ch=false; const setz=(e,k)=>{ if(e.kz!==k){ e.kz=k; ch=true; } };
+  E.forEach(e=>{ const b=legBmkArt(e); if(!b||(e.art==="sk"&&M[e.id])) return; z[b]=(z[b]||0)+1; setz(e,`-${b}${z[b]}`); if(e.art==="rcd") kz[e.id]=e.kz; });
+  E.forEach(e=>{ if(e.art==="sk"&&M[e.id]&&kz[M[e.id]]){ sub[M[e.id]]=(sub[M[e.id]]||0)+1; setz(e,`${kz[M[e.id]]}.${sub[M[e.id]]}`); } }); return ch; }
 /* Einbauplatz je Gerät aus der Anordnung: Reihe und TE-Platz (wie in der Zeichnung) */
 function legPlaetze(L){ const M={}; legReihen(L).forEach((r,ri)=>{ let t=0; r.g.forEach(([e,i,w])=>{ M[e.id]={r:ri+1,von:t+1,bis:t+w}; t+=w; }); }); return M; }
 const legPlatzText=p=>p?`R${p.r} · ${p.von===p.bis?"Platz "+p.von:`Platz ${p.von}–${p.bis}`}`:"";
 /* Hager volta (27.11.2026): Die Platznummern sind auf die Abdeckung gedruckt und laufen durch (Reihe 1: 1–12, Reihe 2: 13–24 …).
    Deshalb ist die Nummer eines Geräts die aufgedruckte Zahl über seinem Platz, bei mehreren Plätzen von–bis („1-4“, Max 27.11.2026) – nichts muss überklebt werden,
    der Brother-Streifen trägt nur die Bezeichnung und kommt ins Feld unter der Reihe. Abschaltbar je Verteiler (L.nrAbdeckung=false). */
-function legVoltaNr(L){ return !!L&&L.art==="uv"&&!L.typFrei&&L.nrAbdeckung!==false&&(+L.teReihe||12)===12&&typeof uvMasse==="function"&&!!uvMasse(L).modell; }
+function legVoltaNr(L){ if(!L||(+L.teReihe||12)!==12) return false; if(L.art==="hv") return L.nrAbdeckung===true;   /* Zählerschrank (Hager univers mit Nummernstreifen): eingeschaltet je Verteiler, Max 09.12.2026 */
+  return L.art==="uv"&&!L.typFrei&&L.nrAbdeckung!==false&&typeof uvMasse==="function"&&!!uvMasse(L).modell; }
 function legNummernVolta(L){ const P=legPlaetze(L), n=+L.teReihe||12; legE(L).forEach(e=>{ if(!legBmkArt(e)) return; const p=P[e.id]; if(p){ const a=Math.round((p.r-1)*n+p.von), z=Math.max(a,Math.round((p.r-1)*n+p.bis)); e.kz=a===z?String(a):`${a}-${z}`; } }); }
 /* Aus HagerCAD übernommene Verteiler behalten ihre Betriebsmittelkennzeichen (-F2.0, -F2.1 …), so wie sie im Schrank beschriftet sind */
 function legNummernAlle(L){ if(L&&L.bmkFest) return; if(legVoltaNr(L)) legNummernVolta(L); else legNummern(legE(L)); }
@@ -199,7 +206,7 @@ function legUvKarte(L){ if(typeof uvZeichnung!=="function") return ""; const Z=u
     ${legVonFeld(L)}
     ${legE(L).length?"":`<p class="meta">Noch keine Geräte. Unten rechts über „Gerät“ einsetzen – Reihen-Vorlagen wie RCD + 6 × B16 gehen in einem Rutsch.</p>`}</section>`; }
 /* Karte „Stromkreise“ (Reiter Stromkreise) */
-function legSkKarte(L,E){ return `<section class="card"><div class="card-kopf leg-kopf"><h3>Stromkreise${E.length?` <small class="leg-n">${legSkZahl(L)}</small>`:""}</h3>${E.length?seg("legAnsicht",legAnsicht(),[["liste","Liste"],["verteiler","Verteiler"]],"leg-seg"):""}</div>
+function legSkKarte(L,E){ return `<section class="card"><div class="card-kopf leg-kopf"><h3>Stromkreise${E.length?` <small class="leg-n">${legSkZahl(L)}</small>`:""}</h3>${E.length?seg("legAnsicht",legAnsicht()==="verteiler"?"verteiler":legListeArt(),[["reihen","Reihen"],["fi","Nach FI"],["verteiler","Verteiler"]],"leg-seg"):""}</div>
       ${E.length?(legAnsicht()==="verteiler"?legVtView(L):legListeView(L)):`<p class="meta">Noch keine Geräte. Unten rechts über „Gerät“ einsetzen – Gerät aus der Materialliste antippen, die Kennzeichnung zählt mit. Oder eine ganze Liste auf einmal einfügen.</p>`}
       ${nav.v==="vt"&&!L.fertig&&!E.length?`<div class="leg-imp"><button type="button" class="kd-tel-neu" data-act="vtImpHier">${icon("vtListe")}<span>Liste einfügen</span></button></div>`:""}
     </section>
@@ -214,15 +221,31 @@ const legTE=(e,L)=>e.katalog?gkTE(e,L):e.art==="kl"?1:e.art==="sk"&&+e.pole===3?
 /* FI/LS (RCBO) hat seinen eigenen Fehlerstromschutz: gehört NIE unter den RCD davor und beendet dessen Gruppe */
 const legIstRcbo=e=>!!e&&e.art==="sk"&&/FI\s*\/\s*LS|LS\s*\/\s*FI|RCBO/i.test(e.schutz||"");
 const legOffen=e=>e.art==="sk"&&/^\s*\??\s*$/.test(e.bez||"");
-/* Liste: RCD als Kopf, seine Automaten eingerückt darunter; Überschriften trennen */
-function legListeView(L){ const E=legE(L), zu=L.fertig, B=[], PL=legPlaetze(L); let g=null; const pl=e=>PL[e.id]?`<small class="leg-pl">${esc(legPlatzText(PL[e.id]))}</small>`:"";
-  E.forEach((e,i)=>{ if(e.art==="gr"){ B.push({gr:e}); g=null; } else if(e.art==="rcd"){ g={rcd:e,i,kids:[]}; B.push(g); } else if(g&&e.art!=="ge"&&!legIstRcbo(e)){ g.kids.push([e,i]); g.last=i; } else if(legIstRcbo(e)){ g=null; B.push({z:[e,i]}); } else B.push({z:[e,i]}); });
-  const zeile=([e],kl)=>`<button type="button" class="leg-r${kl||""}${e.art==="res"?" res":""}${legOffen(e)?" offen":""}${legWsAktiv(L)&&kfIstAn(e.id)?" an":""}" data-act="legEdit" data-id="${esc(e.id)}" ${zu?"disabled":""}><span class="kz">${esc(legKzA(e.kz)||"–")}</span><span class="bz">${e.art==="res"?"Leerplatz":legOffen(e)?"? – noch unbekannt":esc(e.bez)}${pl(e)}</span>${legSchutz(e)?`<span class="sc">${esc(legSchutz(e))}</span>`:""}</button>`;
+/* Liste (Max 09.12.2026): umschaltbar „Reihen“ (wie im Schrank, je Automat der versorgende RCD) oder „Nach FI“ (RCD als Kopf, seine Automaten darunter).
+   Leerplätze nebeneinander in einer Reihe als eine Zeile. */
+const legListeArt=()=>META.legListe==="reihen"?"reihen":"fi";
+function legListeView(L){ const E=legE(L), zu=L.fertig, PL=legPlaetze(L), M=legRcdMap(E), art=legListeArt(); const byId={}; E.forEach(e=>{ byId[e.id]=e; });
+  const pl=(e,extra)=>{ const t=[PL[e.id]?legPlatzText(PL[e.id]):"",extra||""].filter(Boolean).join(" · "); return t?`<small class="leg-pl">${esc(t)}</small>`:""; };
+  const anRcd=e=>art==="reihen"&&e.art==="sk"&&M[e.id]&&byId[M[e.id]]?"an "+(legKzA(byId[M[e.id]].kz)||"RCD"):"";
+  const zeile=([e],kl)=>`<button type="button" class="leg-r${kl||""}${legOffen(e)?" offen":""}${legWsAktiv(L)&&kfIstAn(e.id)?" an":""}" data-act="legEdit" data-id="${esc(e.id)}" ${zu?"disabled":""}><span class="kz">${esc(legKzA(e.kz)||"–")}</span><span class="bz">${legOffen(e)?"? – noch unbekannt":esc(e.bez)}${pl(e,anRcd(e))}</span>${legSchutz(e)?`<span class="sc">${esc(legSchutz(e))}</span>`:""}</button>`;
+  const leer=(G,kl)=>{ const a=PL[G[0].id], z=PL[G[G.length-1].id], t=a&&z?`R${a.r} · ${a.von===z.bis?"Platz "+a.von:`Platz ${a.von}–${z.bis}`}`:"";
+    return `<button type="button" class="leg-r res${kl||""}" data-act="legEdit" data-id="${esc(G[0].id)}" ${zu?"disabled":""}><span class="kz">–</span><span class="bz">${G.length>1?`${G.length} Leerplätze`:"Leerplatz"}${t?`<small class="leg-pl">${esc(t)}</small>`:""}</span></button>`; };
+  /* Zeilen mit zusammengefassten Leerplätzen (nur innerhalb einer Reihe) */
+  const zeilen=(arr,kl)=>{ let out="", G=[]; const fl=()=>{ if(G.length){ out+=leer(G,kl); G=[]; } };
+    arr.forEach(([e,i])=>{ if(e.art==="res"){ const v=G.length&&PL[G[G.length-1].id], p=PL[e.id]; if(v&&p&&v.r!==p.r) fl(); G.push(e); return; } fl(); out+=zeile([e,i],kl); }); fl(); return out; };
+  const neu=zu?"":`<div class="leg-neu"><button type="button" data-act="legNeuRcd">${icon("add")}Neuer RCD mit Stromkreisen</button>${legReihen(L).length?`<button type="button" data-act="legRkDlg">${icon("copy")}Reihe kopieren</button>`:""}</div>`;
+  if(art==="reihen"){ const idx={}; E.forEach((e,i)=>{ idx[e.id]=i; });
+    return `<div class="leg-gl">${legReihen(L).map((r,ri)=>`<div class="leg-ue leg-rh-l">Reihe ${ri+1}</div><div class="leg-grp solo">${zeilen(r.g.map(([e,i])=>[e,i]))}</div>`).join("")}${neu}</div>`; }
+  const B=[];
+  E.forEach((e,i)=>{ if(e.art==="gr"){ B.push({gr:e}); return; }
+    if(e.art==="rcd"){ const kids=[]; E.forEach((k,j)=>{ if(k.art==="sk"&&M[k.id]===e.id) kids.push([k,j]); }); B.push({rcd:e,i,kids,last:kids.length?kids[kids.length-1][1]:null}); return; }
+    if(e.art==="sk"&&M[e.id]) return;
+    const v=B[B.length-1]; if(v&&v.z) v.z.push([e,i]); else B.push({z:[[e,i]]}); });
   return `<div class="leg-gl">${B.map(b=>b.gr?`<button type="button" class="leg-ue" data-act="legEdit" data-id="${esc(b.gr.id)}" ${zu?"disabled":""}>${esc(b.gr.bez||"Überschrift")}</button>`
-    :b.z?`<div class="leg-grp solo">${zeile(b.z)}</div>`
+    :b.z?`<div class="leg-grp solo">${zeilen(b.z)}</div>`
     :`<div class="leg-grp"><button type="button" class="leg-gk${legWsAktiv(L)&&LEG_WS.id===b.rcd.id?" an":""}" data-act="legEdit" data-id="${esc(b.rcd.id)}" ${zu?"disabled":""}><span class="kz">${esc(legKzA(b.rcd.kz)||"–")}</span><span class="bz">${esc(b.rcd.bez||"Fehlerstromschutzschalter")}${pl(b.rcd)}</span>${b.rcd.schutz?`<span class="sc">${esc(b.rcd.schutz)}</span>`:""}</button>
-      ${b.kids.map(k=>zeile(k," kind")).join("")}${zu?"":`<button type="button" class="leg-add" data-act="legNach" data-i="${b.last!=null?b.last:b.i}">${icon("add")}Stromkreis an ${esc(b.rcd.kz||"RCD")}</button>`}</div>`).join("")}
-    ${zu?"":`<div class="leg-neu"><button type="button" data-act="legNeuRcd">${icon("add")}Neuer RCD mit Stromkreisen</button>${legReihen(L).length?`<button type="button" data-act="legRkDlg">${icon("copy")}Reihe kopieren</button>`:""}</div>`}</div>`; }
+      ${b.kids.map(k=>zeile(k," kind")).join("")}${zu?"":`<button type="button" class="leg-add" data-act="legNach" data-i="${b.last!=null?b.last:(b.rcd.speist==="links"?b.i-1:b.i)}">${icon("add")}Stromkreis an ${esc(legKzA(b.rcd.kz)||"RCD")}</button>`}</div>`).join("")}
+    ${neu}</div>`; }
 /* Reihen bilden: Breite je Gerät in TE, „Neue Reihe ab hier“ bricht um */
 /* ===== Schienenformat (Max 28.11.2026) =====
    Auf der Hutschiene gibt es keine festen Plätze: Geräte stecken ab dem linken Rastpunkt direkt aneinander, jedes mit seiner echten Breite
@@ -405,7 +428,7 @@ function legRcdKz(E,i,neueReihe){ let vor="F ", reihe=1, rcd=-1;
 function legSkDlg(id,nach,neuArt){ const L=legAkt(); if(!L) return; const E=legE(L), i=id?E.findIndex(x=>x.id===id):-1, e=i>=0?E[i]:null;
   const pos=e?i:nach!=null?nach+1:E.length, art=e?e.art:neuArt||"sk";
   const bmk=E.some(x=>LEG_BMK.test(String(x.kz||"").trim())), v=e||{art,kz:art==="rcd"&&!bmk?legRcdKz(E,pos-1,false):legNaechsteKz(E,pos-1),bez:art==="rcd"?"Fehlerstromschutzschalter":"",schutz:art==="rcd"?"40 A / 30 mA Typ A":"",pole:1};
-  legDlg={id:e?e.id:null,pos,art:v.art,pole:String(v.pole||1),auto:e?null:v.kz,te:e&&e.te?String(e.te):"",umbruch:!!(e&&e.umbruch),sym:e&&e.sym||""};
+  legDlg={id:e?e.id:null,pos,art:v.art,pole:String(v.pole||1),auto:e?null:v.kz,te:e&&e.te?String(e.te):"",umbruch:!!(e&&e.umbruch),sym:e&&e.sym||"",speist:e&&e.speist||""};
   const rcdN=legRcdKz(E,pos-1,false), rcdR=legRcdKz(E,pos-1,true);
   const vorschl=[...new Set(live("legenden").flatMap(x=>legE(x).filter(y=>y.art==="sk"&&y.bez).map(y=>y.bez)))];
   /* Aufgeräumt (03.11.2026): Auswahlfelder statt Chip-Wänden – Art, Raum, Verbraucher, Breite und Symbol als Picker, Absicherung mit Vorschlagsliste, Selteneres unter „Mehr“ */
@@ -421,6 +444,7 @@ function legSkDlg(id,nach,neuArt){ const L=legAkt(); if(!L) return; const E=legE
       <div class="leg-nur" data-nicht="res sk">${tf("legBez",v.art==="gr"?"Überschrift":"Bezeichnung",v.bez||"",{form:true,ph:v.art==="gr"?"z. B. Erdgeschoss":v.art==="rcd"?"Fehlerstromschutzschalter":"z. B. Küche Steckdosen",list:"legBezListe"})}</div>
       ${(()=>{ const TT=v.art==="sk"&&v.bez?legTeile(v):{was:"",wo:""}; return `<div class="row2 leg-nur" data-nur="sk">${tf("legWas","Was",TT.was,{form:true,ph:"z. B. Steckdosen",list:"legWasListe"})}${tf("legWo","Wo",TT.wo,{form:true,ph:"z. B. Küche rechts",list:"legWoListe"})}</div>${TT.was&&TT.sicher===false?`<p class="meta leg-nur" data-nur="sk" style="margin:-4px 4px 4px">„${esc(TT.was)}“ ist aus dem Symbol geraten – bitte prüfen.</p>`:""}${datalist("legWasListe",LEG_WAS_VOR)}${datalist("legWoListe",typeof awRaeume==="function"?awRaeume(L):LEG_RAUM)}`; })()}
       <div class="row2 leg-nur" data-nicht="gr"><div class="leg-nur" data-nur="sk">${wahl("pole","Pole",legDlg.pole,[["1","1-polig"],["3","3-polig"]])}</div>${wahl("te","Breite",legDlg.te,[["","automatisch"],["1","1 TE"],["2","2 TE"],["3","3 TE"],["4","4 TE"]])}</div>
+      <div class="leg-nur" data-nur="rcd">${wahl("speist","Versorgt",legDlg.speist,[["","Automaten danach (rechts davon)"],["links","Automaten davor (links davon)"]])}</div>
       <div class="leg-nur" data-nicht="gr">${wahl("sym","Symbol",legDlg.sym,[["","automatisch"],...LEG_SYM_LISTE,["keins","kein Symbol"]])}</div>
       <button type="button" class="leg-schalt leg-nur" data-nicht="gr" data-act="legNr" aria-pressed="${legDlg.umbruch}"><span>Neue Reihe ab hier</span><span class="schalter${legDlg.umbruch?" an":""}"><i></i></span></button>
       ${e?`<div class="leg-aks">${e.art!=="gr"?akt("legDupl","copy","Duplizieren"):""}${e.art==="sk"&&L._geb?akt("legRech","calc","Berechnen"):""}${akt("legOrd","chev","Nach oben",` data-d="-1" ${i?"":"disabled"}`)}${akt("legOrd","chev","Nach unten",` data-d="1" ${i<E.length-1?"":"disabled"}`)}</div>
@@ -437,7 +461,7 @@ function legArtZeigen(){ const a=legDlg&&legDlg.art; if(!a) return;
 function legSkOk(weiter){ const L=legAkt(); if(!L||!legDlg) return; const F=formVals(), E=legE(L), a=legDlg.art;
   if(a==="gr"&&!F.legBez){ toast("Bitte eine Überschrift eintragen"); return; }
   if(a!=="gr"&&!F.legKz&&!legSchemaNum(E)){ toast("Bitte eine Kennzeichnung eintragen"); return; }
-  const r={id:legDlg.id||uid(),art:a,kz:a==="gr"?"":F.legKz,bez:a==="res"?"":a==="rcd"&&!F.legBez?"Fehlerstromschutzschalter":a==="sk"?"":F.legBez,schutz:a==="gr"?"":F.legSchutz,pole:a==="sk"?+legDlg.pole:1,...(legDlg.te&&!(a==="sk"&&+legDlg.pole===3&&+legDlg.te<3)?{te:+legDlg.te}:{}),...(legDlg.umbruch?{umbruch:true}:{}),...(legDlg.sym?{sym:legDlg.sym}:{})};
+  const r={id:legDlg.id||uid(),art:a,kz:a==="gr"?"":F.legKz,bez:a==="res"?"":a==="rcd"&&!F.legBez?"Fehlerstromschutzschalter":a==="sk"?"":F.legBez,schutz:a==="gr"?"":F.legSchutz,pole:a==="sk"?+legDlg.pole:1,...(legDlg.te&&!(a==="sk"&&+legDlg.pole===3&&+legDlg.te<3)?{te:+legDlg.te}:{}),...(legDlg.umbruch?{umbruch:true}:{}),...(legDlg.sym?{sym:legDlg.sym}:{}),...(a==="rcd"&&legDlg.speist==="links"?{speist:"links"}:{})};
   { const alt=E.find(x=>x.id===r.id); if(alt?.katalog&&(alt.art!==r.art||alt.schutz!==r.schutz||(+alt.pole||1)!==(+r.pole||1))){toast("Technische Daten bitte über Ersetzen im Gerätekatalog ändern.");return;} if(alt?.katalog&&a!=="gr"){r.katalog=gkClone(alt.katalog);if(alt.klemmenProjekt)r.klemmenProjekt=gkClone(alt.klemmenProjekt);r.te=gkTE(r,L);} if(alt&&alt.mat&&alt.schutz===r.schutz&&alt.art===r.art&&(+alt.pole||1)===(+r.pole||1)) r.mat=alt.mat; }   /* Artikel aus der Materialliste bleibt, solange die Absicherung gleich ist */
   if(a==="sk") legTeileSetzen(r,F.legWas||"",F.legWo||"");   /* Was + Wo (02.12.2026) */
   let i=E.findIndex(x=>x.id===r.id); if(i>=0) E[i]=r; else { E.splice(legDlg.pos,0,r); i=legDlg.pos; }
@@ -651,7 +675,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   case "legTe": legDlg.te=b.dataset.v; b.parentElement.querySelectorAll('[data-act="legTe"]').forEach(c=>c.setAttribute("aria-pressed",c===b)); return;
   case "legNr": { legDlg.umbruch=!legDlg.umbruch; b.setAttribute("aria-pressed",legDlg.umbruch); const sw=b.querySelector(".schalter"); if(sw) sw.classList.toggle("an",legDlg.umbruch); return; }
   case "legSym": legDlg.sym=b.dataset.v; b.parentElement.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b)); return;
-  case "legAnsicht": META.legAnsicht=b.dataset.v; metaSave(); render(); return;
+  case "legAnsicht": if(b.dataset.v==="verteiler") META.legAnsicht="verteiler"; else { META.legAnsicht="liste"; if(b.dataset.v==="reihen"||b.dataset.v==="fi") META.legListe=b.dataset.v; } metaSave(); render(); return;
   /* Katalog mit Marken und Bildern statt nur Formular (Max 18.11.2026); „Ohne Produkt eintragen“ führt im Katalog zum Formular */
   case "legNach": if(typeof awGeraetStart==="function"&&!L.fertig){ awGeraetStart({nach:+b.dataset.i,tab:"ls"}); return; } legSkDlg(null,+b.dataset.i); return;
   case "legNeuRcd": if(typeof awGeraetStart==="function"&&!L.fertig){ awGeraetStart({tab:"rcd"}); return; } legSkDlg(null,legE(L).length-1,"rcd"); return;
@@ -701,7 +725,7 @@ document.addEventListener("change",ev=>{ const s=ev.target; if(!s||!s.dataset||!
   if(k==="art"){ legDlg.art=v; legArtZeigen(); const f=document.getElementById("f_legKz"), Lx=legAkt();
     if(f&&Lx&&legDlg.auto!=null&&f.value.trim()===legDlg.auto){ const E=legE(Lx); legDlg.auto=v==="rcd"?legRcdKz(E,legDlg.pos-1,false):legNaechsteKz(E,legDlg.pos-1); f.value=legDlg.auto; f.parentElement.classList.toggle("fl",!!f.value); } return; }
   if(k==="raum"||k==="was"){ if(!v) return; const f=document.getElementById("f_legBez"); if(f){ const t=f.value.trim(); f.value=!t?v:t.split(/\s+/).includes(v)?t:t+" "+v; f.parentElement.classList.add("fl"); } s.value=""; return; }
-  if(k==="pole"){ legDlg.pole=v; if(v==="3"&&+legDlg.te&&+legDlg.te<3){ legDlg.te=""; const t=document.getElementById("legW_te"); if(t) t.value=""; } } else if(k==="te") legDlg.te=v; else if(k==="sym") legDlg.sym=v; });
+  if(k==="pole"){ legDlg.pole=v; if(v==="3"&&+legDlg.te&&+legDlg.te<3){ legDlg.te=""; const t=document.getElementById("legW_te"); if(t) t.value=""; } } else if(k==="te") legDlg.te=v; else if(k==="sym") legDlg.sym=v; else if(k==="speist") legDlg.speist=v; });
 
 /* Schrankbild ein-/ausblenden (vor allem am Handy) – gilt für Zählerschrank- und Verteilerbild, je Gerät gemerkt */
 const legBildAn=()=>!(META&&META.schrankBildAus);
@@ -756,7 +780,7 @@ function uvBestandOk(){ const L=legAkt(); if(!L) return; const F=formVals(), b=d
   else delete L.bst;
   legSave(L); closeOverlays(); render(); toast(best?"Als Bestand gespeichert":"Als neu gesetzt gespeichert"); }
 document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest('[data-act="legNrAbd"]'); if(!b||b.disabled) return; ev.stopPropagation(); ev.preventDefault();
-  const L=legAkt(); if(!L) return; const an=L.nrAbdeckung===false; if(an) delete L.nrAbdeckung; else L.nrAbdeckung=false;
+  const L=legAkt(); if(!L) return; const an=!legVoltaNr(L); if(L.art==="hv"){ if(an) L.nrAbdeckung=true; else delete L.nrAbdeckung; } else if(an) delete L.nrAbdeckung; else L.nrAbdeckung=false;
   if(!an) legE(L).forEach(e=>{ if(legBmkArt(e)&&LEG_NUM.test(String(e.kz||""))) e.kz=""; });
   legSave(L); render(); toast(an?"Nummern wie auf der Abdeckung":"Eigenes Nummernschema"); },true);
 document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest('[data-act="uvTyp"],[data-act="uvTypOk"],[data-act="uvTypMo"],[data-act="uvBestand"],[data-act="uvBestandOk"]'); if(!b||b.disabled) return; ev.stopPropagation(); ev.preventDefault();
@@ -972,7 +996,7 @@ function legWsView(L){ const Z=legWsZahlen(L), E=legE(L), zu=L.fertig;
   const chip=(b,t,kl)=>`<span class="leg-wz${kl?" "+kl:""}"><b>${b}</b>${t}</span>`;
   return `<div class="leg-ws">
     <section class="card leg-ws-l"><div class="card-kopf leg-kopf leg-ws-kopf"><h3>Stromkreise</h3>
-      <span style="flex:1"></span>${E.length?seg("legAnsicht",legAnsicht(),[["liste","Liste"],["verteiler","Verteiler"]],"leg-seg"):""}</div>
+      <span style="flex:1"></span>${E.length?seg("legAnsicht",legAnsicht()==="verteiler"?"verteiler":legListeArt(),[["reihen","Reihen"],["fi","Nach FI"],["verteiler","Verteiler"]],"leg-seg"):""}</div>
       <div class="leg-ws-lin">${E.length?(legAnsicht()==="verteiler"?legVtView(L):legListeView(L)):`<p class="meta">Noch keine Geräte. Rechts unter „Einsetzen“ auswählen – die Kennzeichnung zählt mit.</p>`}
       ${zu||!E.length?"":`${LEG_WS.marke&&LEG_WS.marke.neu&&LEG_WS.marke.nach>=E.length-1&&LEG_WS.tab!=="sel"&&legAnsicht()!=="verteiler"?`<div class="kf-pend"><span class="kf-pm">Hier einsetzen</span>Neue Reihe – rechts ein Gerät oder eine Vorlage wählen</div>`:""}${kfReiheVoll(L)?`<p class="kf-voll">${icon("info")}<span>Alle ${kfMaxR(L)} Reihen dieses Verteilers sind angelegt – eine weitere Reihe passt nicht.</span></p>`:`<button type="button" class="kf-neureihe" data-act="kfNeuReihe">${icon("add")}<span>Reihe hinzufügen</span>${kfMaxR(L)?`<small>${legReihen(L).length} von ${kfMaxR(L)}</small>`:""}</button>`}`}</div></section>
     ${kfPanel(L)}</div>`; }
