@@ -176,12 +176,17 @@ function nfcStoppen(){ if(NFC_ST.abbruch) try{ NFC_ST.abbruch.abort(); }catch(e)
 function nfcExportWaehlen(){ const P=NFC_PROFILE[NFC_ST.profil]; if(!P){ NFC_ST.meldung="Bitte zuerst das Prüfgerät wählen – der Export wird diesem Profil zugeordnet."; NFC_ST.art="warn"; render(); return; }
   const i=document.createElement("input"); i.type="file"; i.accept=".hex,.txt,text/plain"; i.onchange=async()=>{ const f=i.files&&i.files[0]; if(!f) return;
     const E=nfcAusExport(await f.text());
+    /* Kein NDEF (z. B. MFT ONE, 09.12.2026): trotzdem den kompletten Tag-Speicher roh sichern – zum Vergleichen mehrerer Messungen */
+    if(!E.records.length&&E.speicher&&E.speicher.bytes&&E.speicher.bytes.length){ const u=E.speicher.bytes;
+      E.records=[{nr:1,recordType:"speicherabbild",mediaType:null,id:null,encoding:null,lang:null,laenge:u.length,hex:nfcHex(u),base64:nfcB64(u),text:null,
+        hinweis:"Kein NDEF auf dem Tag – kompletter Speicher roh (ab Adresse "+E.speicher.start+"). Web NFC im Browser kann solche Tags nicht lesen."}];
+      E.layout="kein NDEF – Rohspeicher"; }
     if(!E.records.length){ NFC_ST.meldung=`„${f.name}“ nicht lesbar: ${(E.fehler||[]).join(" · ")}`; NFC_ST.art="err"; render(); return; }
     const scan={format:NFC_FORMAT,formatVersion:NFC_FORMAT_V,id:"nfc-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),zeit:new Date().toISOString(),
       quelle:"nfc-tools-export",datei:f.name,profil:{k:P.k,id:P.id,name:P.name,art:P.art,bereich:P.bereich,angabe:"Benutzerangabe beim Einlesen – keine automatische Geräteerkennung"},
       export:{layout:E.layout,ndefOffset:E.ndefOffset,ndefLaenge:E.ndefLaenge,speicherLaenge:E.speicher.bytes.length,luecken:E.speicher.luecken,warnungen:E.fehler},
       tagKennung:null,records:E.records,notiz:"",foto:null,app:typeof labApp==="function"?labApp():"",version:typeof APP_VERSION!=="undefined"?APP_VERSION:"",browser:navigator.userAgent};
-    try{ await nfcSichern(scan); NFC_ST.meldung=`Export „${f.name}“ eingelesen (${E.records.length} ${E.records.length===1?"Datensatz":"Datensätze"}).`; NFC_ST.art="ok"; go({v:"nfcdiag",id:scan.id}); }
+    try{ await nfcSichern(scan); NFC_ST.meldung=`${E.layout==="kein NDEF – Rohspeicher"?`Export „${f.name}“ eingelesen – kein NDEF, Rohspeicher ${E.records[0].laenge} Byte gesichert.`:`Export „${f.name}“ eingelesen (${E.records.length} ${E.records.length===1?"Datensatz":"Datensätze"}).`}`; NFC_ST.art="ok"; go({v:"nfcdiag",id:scan.id}); }
     catch(e){ NFC_ST.meldung="Nicht gespeichert: "+e.message; NFC_ST.art="err"; render(); } };
   i.click(); }
 
