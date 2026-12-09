@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.147">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.148">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -4059,7 +4059,7 @@ body.vff-an{overflow:hidden}
 .vff-t.vff-p.an{background:var(--primary);color:var(--on-primary)}
 /* Präsentationskarte, wenn die Tafel ferngesteuert wird: keine Knöpfe auf der Karte */
 #tourBox.fern .tb-f,#tourBox.fern .tb-zu{display:none}
-/* ===== Normen & Regeln: Schaubilder und Messschaltungen (normen-grafik.js) =====
+/* ===== Normen & Vorschriften: Schaubilder und Messschaltungen (normen-grafik.js) =====
    Aderfarben: L = Textfarbe, PE = grün, N = blau, Strompfade = rot – in Hell und Dunkel lesbar */
 .nrg{--g-l:var(--on-surface);--g-pe:#1B7F45;--g-n:#1F5FD6;--g-a:#D0312D;margin:6px 0 18px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .nrg{--g-pe:#7FD79E;--g-n:#8AB4F8;--g-a:#FF8A80}}
@@ -4104,6 +4104,59 @@ body.vff-an{overflow:hidden}
 .nr-stellen li{font-size:14px;line-height:1.4}
 .nr-stellen li b{display:block;font-weight:700}
 .nr-stellen li span{display:block;color:var(--on-sv)}
+
+/* ===== Buchansicht: Startseite Betriebshandbuch und Normen & Vorschriften (buch.js) ===== */
+.buch-such{display:flex;align-items:center;gap:8px;margin:8px 0}
+.buch-such .search{flex:1;min-width:0;margin:0}
+.buch-umsch{flex:none;width:56px;height:56px;border-radius:28px;border:0;background:var(--sc-high);color:var(--on-surface);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+@media (hover:hover) and (pointer:fine){:where(html:not(.per-finger)) .buch-umsch:hover{background:color-mix(in srgb,var(--on-surface) 8%,var(--sc-high))}}
+.buch-umsch:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+#menu .spick-mi .spick-ic{display:grid;place-items:center;flex:none;width:24px;color:var(--on-sv)}
+#menu .spick-mi.an .spick-ic{color:var(--primary)}
+.buch-sec{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:16px;font-weight:700;margin:22px 2px 10px;color:var(--on-surface)}
+.buch-alle{display:inline-flex;align-items:center;gap:2px;font-size:14px;min-height:36px;padding:0 6px 0 10px}
+.buch-alle .ic{width:18px;height:18px}
+.buch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:6px}
+.buch-kachel{all:unset;box-sizing:border-box;cursor:pointer;background:var(--sc-low);border-radius:20px;padding:16px 14px 14px;min-height:118px;display:flex;flex-direction:column;color:var(--on-surface);-webkit-tap-highlight-color:transparent}
+@media (hover:hover) and (pointer:fine){:where(html:not(.per-finger)) .buch-kachel:hover{background:var(--sc)}}.buch-kachel:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.buch-kic{width:48px;height:48px;border-radius:16px;background:var(--pc);color:var(--on-pc);display:grid;place-items:center;margin-bottom:auto}
+.buch-kt{font-weight:700;font-size:15px;margin-top:12px;line-height:1.25}
+.buch-kn{font-size:13px;color:var(--on-sv);margin-top:2px}
+.buch-reihe{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:0 16px 6px;scrollbar-width:none;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.buch-reihe::-webkit-scrollbar{display:none}
+.buch-karte{flex:0 0 220px;scroll-snap-align:start;background:var(--sc-low);border-radius:20px;overflow:hidden;cursor:pointer;color:var(--on-surface)}
+@media (hover:hover) and (pointer:fine){:where(html:not(.per-finger)) .buch-karte:hover{background:var(--sc)}}.buch-karte:focus-visible,.buch-zeile:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.buch-th{height:120px;background:var(--sc);display:grid;place-items:center;overflow:hidden;padding:6px;box-sizing:border-box}
+.buch-th svg{width:100%;height:100%;max-width:none}
+.buch-th.hbx{background:var(--sc)}
+.buch-th-foto{padding:0}.buch-th-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.buch-th-leer{color:var(--on-sv);background:var(--sc-high)}
+.buch-kk{padding:10px 12px 12px}
+.buch-at{font-weight:700;font-size:14.5px;line-height:1.3}
+.buch-as{font-size:13px;color:var(--on-sv);line-height:1.4;margin-top:4px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.buch-st{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:5px}
+.buch-meta{font-size:12.5px;color:var(--on-sv)}
+.buch-chips{display:flex;gap:8px;overflow-x:auto;margin:6px -16px 0;padding:0 16px;scrollbar-width:none}
+.buch-chips::-webkit-scrollbar{display:none}.buch-chips .chip{flex:none}
+.buch-liste{display:grid;gap:8px;margin-top:10px}
+.buch-zeile{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;background:var(--sc-low);border-radius:16px;padding:8px;cursor:pointer;color:var(--on-surface)}
+@media (hover:hover) and (pointer:fine){:where(html:not(.per-finger)) .buch-zeile:hover{background:var(--sc)}}
+.buch-zeile .buch-th{height:72px;border-radius:10px;padding:4px}
+.buch-zk{min-width:0;padding-right:4px}
+.buch-zeile .buch-as{-webkit-line-clamp:2}
+.buch-nr2{color:var(--on-sv);font-weight:600}
+.buch-toc{display:grid;gap:8px;margin-top:10px}
+.buch-tk{background:var(--sc-low);border-radius:18px;overflow:hidden;scroll-margin-top:72px}
+.buch-tkk{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:56px;color:var(--on-surface)}
+.buch-tkk:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
+.buch-tkk .ic{width:20px;height:20px;color:var(--on-sv);transition:transform .2s}
+.buch-tk.auf .buch-tkk .ic{transform:rotate(90deg)}
+.buch-nr{width:28px;height:28px;border-radius:50%;background:var(--sc-high);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.buch-tk.auf .buch-nr{background:var(--primary);color:var(--on-primary)}
+.buch-tt{flex:1;font-weight:700;font-size:15px}.buch-tn{font-size:13px;color:var(--on-sv)}
+.buch-tl{padding:0 10px 10px;display:grid;gap:8px}
+.buch-tl .buch-zeile{background:var(--surface)}
+@media (min-width:900px){ .buch-reihe{margin:0;padding:0 0 6px} .buch-chips{margin:6px 0 0;padding:0} }
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
@@ -10340,9 +10393,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     return {app,ort,bereich}; }
   async function elioAntwort(frage,bilder){ const tr=elioSuche(frage), k=elioKontext();
     const kontext=tr.map(a=>`### ${a.titel}\n${String(a.inhalt||"").slice(0,1400)}`).join("\n\n");
-    const sys=`Du bist ${NAME}, der interne Assistent von Elektro Irrgang (Elektrohandwerk). Antworte auf Deutsch, kurz, konkret und praxisnah für Elektriker auf der Baustelle. Stütze dich vorrangig auf das Betriebshandbuch und das Nachschlagewerk „Normen & Regeln“ unten. Steht die Antwort dort nicht, sag das offen und gib allgemeines Elektro-Fachwissen – bei Sicherheits- und Normfragen nicht raten, lieber Rücksprache mit dem Meister empfehlen.`+
+    const sys=`Du bist ${NAME}, der interne Assistent von Elektro Irrgang (Elektrohandwerk). Antworte auf Deutsch, kurz, konkret und praxisnah für Elektriker auf der Baustelle. Stütze dich vorrangig auf das Betriebshandbuch und das Nachschlagewerk „Normen & Vorschriften“ unten. Steht die Antwort dort nicht, sag das offen und gib allgemeines Elektro-Fachwissen – bei Sicherheits- und Normfragen nicht raten, lieber Rücksprache mit dem Meister empfehlen.`+
       `\n\nKontext: Der Mitarbeiter arbeitet gerade in der ${k.app}${k.ort?`, aktueller Bildschirm: „${k.ort}“`:""}. Beziehe das ein, wenn die Frage sich auf „hier / diesen Kunden / diese Prüfung“ bezieht – erfinde aber keine Daten.`+
-      (kontext?`\n\nAuszüge (Betriebshandbuch und Normen & Regeln):\n${kontext}`:`\n\n(Keine passende Stelle im Betriebshandbuch oder Nachschlagewerk gefunden.)`);
+      (kontext?`\n\nAuszüge (Betriebshandbuch und Normen & Vorschriften):\n${kontext}`:`\n\n(Keine passende Stelle im Betriebshandbuch oder Nachschlagewerk gefunden.)`);
     const hist=ELIO.verlauf.filter(m=>!m.streaming&&(m.von==="ich"||m.von==="elio")).slice(-6).map(m=>(m.von==="ich"?"Mitarbeiter":NAME)+": "+m.text).join("\n");
     const text=(hist?hist+"\n\n":"")+"Mitarbeiter: "+frage;
     const antwort=await kiFrage({system:sys,text,maxTokens:900,bilder:(bilder&&bilder.length)?bilder:undefined});
@@ -10362,9 +10415,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   async function elioClaudeAntwort(frage,bilder,dateien){ const key=elioClaudeKey(); if(!key) throw {message:"Kein Claude-Key hinterlegt."};
     const model=elioClaudeModel(), tr=elioSuche(frage), k=elioKontext();
     const kontext=tr.map(a=>`### ${a.titel}\n${String(a.inhalt||"").slice(0,1400)}`).join("\n\n");
-    const sys=`Du bist ${NAME}, der interne Assistent von Elektro Irrgang (Elektrohandwerk). Antworte auf Deutsch, kurz, konkret und praxisnah für Elektriker auf der Baustelle. Stütze dich vorrangig auf das Betriebshandbuch und das Nachschlagewerk „Normen & Regeln“ unten. Steht die Antwort dort nicht, sag das offen und gib allgemeines Elektro-Fachwissen – bei Sicherheits- und Normfragen nicht raten, lieber Rücksprache mit dem Meister empfehlen.`+
+    const sys=`Du bist ${NAME}, der interne Assistent von Elektro Irrgang (Elektrohandwerk). Antworte auf Deutsch, kurz, konkret und praxisnah für Elektriker auf der Baustelle. Stütze dich vorrangig auf das Betriebshandbuch und das Nachschlagewerk „Normen & Vorschriften“ unten. Steht die Antwort dort nicht, sag das offen und gib allgemeines Elektro-Fachwissen – bei Sicherheits- und Normfragen nicht raten, lieber Rücksprache mit dem Meister empfehlen.`+
       `\n\nKontext: Der Mitarbeiter arbeitet gerade in der ${k.app}${k.ort?`, aktueller Bildschirm: „${k.ort}“`:""}.`+
-      (kontext?`\n\nAuszüge (Betriebshandbuch und Normen & Regeln):\n${kontext}`:`\n\n(Keine passende Stelle im Betriebshandbuch oder Nachschlagewerk gefunden.)`);
+      (kontext?`\n\nAuszüge (Betriebshandbuch und Normen & Vorschriften):\n${kontext}`:`\n\n(Keine passende Stelle im Betriebshandbuch oder Nachschlagewerk gefunden.)`);
     const hist=ELIO.verlauf.filter(m=>!m.streaming&&(m.von==="ich"||m.von==="elio")).slice(-6).map(m=>(m.von==="ich"?"Mitarbeiter":NAME)+": "+m.text).join("\n");
     const content=[];
     (bilder||[]).forEach(u=>{ const mm=/^data:(.*?);base64,(.*)$/.exec(String(u||"")); if(mm) content.push({type:"image",source:{type:"base64",media_type:mm[1],data:mm[2]}}); });
@@ -10954,7 +11007,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       const t=esc0(m.text);
       return bi+df+(t?`<div class="elio-b ich">${t}</div>`:""); }
     if(m.streaming) return `<div class="elio-b elio" id="elio-stream">${elioFett(m.text)}<span class="elio-caret"></span></div>`;
-    const quellen=(m.quellen&&m.quellen.length)?`<div class="elio-q"><span class="elio-quh">Zum Nachlesen</span>${m.quellen.map(q=>`<button class="elio-quelle" data-elio="quelle" data-id="${esc0(q.id)}" data-buch="${esc0(q.buch||"handbuch")}"><span class="elio-bk">${BOOK}</span><span class="elio-qt"><b>${esc0(q.titel)}</b><small>${q.buch==="normen"?"Normen & Regeln":"Betriebshandbuch"} · zum Öffnen tippen</small></span></button>`).join("")}</div>`:"";
+    const quellen=(m.quellen&&m.quellen.length)?`<div class="elio-q"><span class="elio-quh">Zum Nachlesen</span>${m.quellen.map(q=>`<button class="elio-quelle" data-elio="quelle" data-id="${esc0(q.id)}" data-buch="${esc0(q.buch||"handbuch")}"><span class="elio-bk">${BOOK}</span><span class="elio-qt"><b>${esc0(q.titel)}</b><small>${q.buch==="normen"?"Normen & Vorschriften":"Betriebshandbuch"} · zum Öffnen tippen</small></span></button>`).join("")}</div>`:"";
     const verb=m.zustimmung&&typeof kiVerbinden==="function"?`<span class="elio-verb" data-elio="verbinden">KI verbinden</span>`:"";
     return `<div class="elio-b elio ${m.fehler?"fehler":""}">${m.fehler?elioFett(m.text):elioReich(m.text)}${verb}</div>${quellen}`;
   }
@@ -11377,7 +11430,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.147 · 08.12.2026";
+const APP_VERSION="1.97.148 · 09.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};

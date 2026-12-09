@@ -1,4 +1,4 @@
-/* ===== Normen & Regeln: Schaubilder und Messschaltungen (08.12.2026) =====
+/* ===== Normen & Vorschriften: Schaubilder und Messschaltungen (08.12.2026) =====
    Eigene Zeichnungen (keine Normbilder). Im Artikeltext steht der Platzhalter allein in einer Zeile,
    z. B. „[[ableitstrom]]“ – hbMd setzt dann das Bild ein (HB_BILD, nur Kleinbuchstaben im Namen).
    Farben kommen aus CSS-Variablen (.nrg in felder.css), damit Hell- und Dunkelmodus stimmen:
