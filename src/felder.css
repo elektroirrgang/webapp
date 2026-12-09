@@ -3129,10 +3129,11 @@ body.vff-an{overflow:hidden}
 .buch-tl .buch-zeile{background:var(--surface)}
 @media (min-width:900px){ .buch-reihe{margin:0;padding:0 0 6px} .buch-chips{margin:6px 0 0;padding:0} }
 
-/* Reihen verschieben im Verteiler (vt-konfig.js rhSchieben) */
-.leg-rk>.leg-rh{margin-left:0;display:inline-flex;gap:4px}
-.leg-rh-b{width:32px;height:32px;border:0;border-radius:16px;background:var(--sc-high);color:var(--on-surface);display:grid;place-items:center;cursor:pointer;padding:0}
-.leg-rh-b .ic{width:18px;height:18px;transform:rotate(-90deg)}.leg-rh-b.runter .ic{transform:rotate(90deg)}
-.leg-rh-b:disabled{opacity:.35;cursor:default}
-.leg-rh-b:not(:disabled):hover{background:color-mix(in srgb,var(--on-surface) 10%,var(--sc-high))}
+/* Reihen verschieben im Verteiler: Griff zum Ziehen (vt-konfig.js) */
+.leg-rh-griff{width:32px;height:32px;margin:-6px 0 -6px -6px;border:0;border-radius:10px;background:transparent;color:var(--on-sv);display:grid;place-items:center;cursor:grab;touch-action:none;padding:0;flex:none}
+.leg-rh-griff:hover{background:var(--sc-high);color:var(--on-surface)}
+.rh-aktiv,.rh-aktiv *{cursor:grabbing!important;user-select:none!important}
+.leg-reihe.rh-zieht{position:relative;z-index:5;box-shadow:0 10px 28px rgba(0,0,0,.28);transition:box-shadow .15s}
+.leg-reihe.rh-platz{transition:transform .18s cubic-bezier(.2,.8,.2,1)}
 .leg-rk-n{white-space:nowrap;font-weight:800}
+.leg-rk>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}

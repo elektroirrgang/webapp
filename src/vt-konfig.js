@@ -283,15 +283,36 @@ document.addEventListener("keydown",ev=>{ const L=legAkt(); if(!L||!legWsAktiv(L
    Eine Reihe wird als Block mit der Nachbarreihe getauscht. Die Reihenfolge der Einträge bestimmt auch, welcher RCD welche Stromkreise schützt –
    ändert sich dadurch eine Zuordnung, sagt die Meldung das, und „Rückgängig“ stellt den alten Stand wieder her. */
 function rhRcdZuordnung(E){ const M={}; let rcd=""; E.forEach(e=>{ if(e.art==="gr") rcd=""; else if(e.art==="rcd") rcd=e.id; else if(e.art==="sk"){ if(legIstRcbo(e)) rcd=""; M[e.id]=rcd; } }); return M; }
-function rhSchieben(ri,richtung){ const L=legAkt(); if(!L||L.fertig) return; const R=legReihen(L), a=R[ri], b=R[ri+richtung]; if(!a||!b) return;
-  const E=legE(L), vorher=JSON.stringify(E), rcdVor=rhRcdZuordnung(E);
+/* eine Reihe als Block mit der Nachbarreihe tauschen (nur die Einträge, ohne Speichern) */
+function rhTausch(L,ri,richtung){ const R=legReihen(L), a=R[ri], b=R[ri+richtung]; if(!a||!b) return false; const E=legE(L);
   const [o,u]=richtung<0?[b,a]:[a,b], oI=o.g.map(([,i])=>i), uI=u.g.map(([,i])=>i);
   const o1=oI[0], o2=oI[oI.length-1], u1=uI[0], u2=uI[uI.length-1];
   const oben=E.slice(o1,o2+1), zwischen=E.slice(o2+1,u1), unten=E.slice(u1,u2+1);
-  const neu=[...E.slice(0,o1),...unten,...zwischen,...oben,...E.slice(u2+1)];
   [unten[0],oben[0],E[u2+1]].forEach(e=>{ if(e&&e.art!=="gr") e.umbruch=true; });
-  L.eintraege=neu; legSpeichern(L); render();
-  const rcdNach=rhRcdZuordnung(neu), geaendert=Object.keys(rcdNach).some(id=>rcdNach[id]!==rcdVor[id]);
+  L.eintraege=[...E.slice(0,o1),...unten,...zwischen,...oben,...E.slice(u2+1)]; return true; }
+/* Reihe ri an die Stelle ziel bringen (Ziehen oder Menü) – ein Speichern, eine Meldung mit Rückgängig */
+function rhVerschieben(ri,ziel){ const L=legAkt(); if(!L||L.fertig||ri===ziel) return; const n=legReihen(L).length; ziel=Math.max(0,Math.min(n-1,ziel));
+  const vorher=JSON.stringify(legE(L)), rcdVor=rhRcdZuordnung(legE(L)); let i=ri;
+  while(i<ziel&&rhTausch(L,i,1)) i++; while(i>ziel&&rhTausch(L,i,-1)) i--;
+  legSpeichern(L); render();
+  const rcdNach=rhRcdZuordnung(legE(L)), geaendert=Object.keys(rcdNach).some(id=>rcdNach[id]!==rcdVor[id]);
   const zurueck=()=>{ const L2=legAkt(); if(!L2) return; L2.eintraege=JSON.parse(vorher); legSpeichern(L2); render(); };
-  toast(geaendert?`Reihe ${ri+1} verschoben – Achtung: RCD-Zuordnung hat sich geändert, bitte prüfen`:`Reihe ${ri+1} nach ${richtung<0?"oben":"unten"} verschoben`,"Rückgängig",zurueck); }
+  toast(geaendert?`Reihe verschoben – Achtung: RCD-Zuordnung hat sich geändert, bitte prüfen`:`Reihe ${ri+1} ist jetzt Reihe ${ziel+1}`,"Rückgängig",zurueck); }
+const rhSchieben=(ri,richtung)=>rhVerschieben(ri,ri+richtung);
+/* Ziehen am Griff (Max 09.12.2026: Wunsch vom Chef – Drag and Drop statt Pfeilen). Maus, Stift und Finger; nur der Griff zieht, sonst wird normal gescrollt. */
+(()=>{ let z=null;
+  document.addEventListener("pointerdown",e=>{ const h=e.target.closest&&e.target.closest(".leg-rh-griff"); if(!h||h.disabled||e.button>0) return;
+    const el=h.closest(".leg-reihe"), box=el&&el.parentElement; if(!el) return; e.preventDefault();
+    const alle=[...box.querySelectorAll(":scope > .leg-reihe")], ri=alle.indexOf(el); if(ri<0) return;
+    const R=alle.map(x=>x.getBoundingClientRect()), gap=alle.length>1?Math.max(0,R[1].top-R[0].bottom):12;
+    z={h,el,alle,R,ri,ziel:ri,y0:e.clientY,hoch:R[ri].height+gap,id:e.pointerId}; try{ h.setPointerCapture(e.pointerId); }catch(_){}
+    el.classList.add("rh-zieht"); alle.forEach(x=>{ if(x!==el) x.classList.add("rh-platz"); }); document.body.classList.add("rh-aktiv"); });
+  document.addEventListener("pointermove",e=>{ if(!z||e.pointerId!==z.id) return; e.preventDefault(); const dy=e.clientY-z.y0; z.el.style.transform=`translateY(${dy}px)`;
+    const mitte=z.R[z.ri].top+z.R[z.ri].height/2+dy; let ziel=z.ri;
+    z.R.forEach((r,i)=>{ if(i<z.ri&&mitte<r.top+r.height/2) ziel=Math.min(ziel,i); if(i>z.ri&&mitte>r.top+r.height/2) ziel=Math.max(ziel,i); });
+    z.ziel=ziel; z.alle.forEach((x,i)=>{ if(x===z.el) return; const s=z.ri<i&&i<=ziel?-z.hoch:ziel<=i&&i<z.ri?z.hoch:0; x.style.transform=s?`translateY(${s}px)`:""; });
+    /* am Rand mitscrollen */ if(e.clientY<80) scrollBy(0,-12); else if(e.clientY>innerHeight-80) scrollBy(0,12); },{passive:false});
+  const ende=e=>{ if(!z||e.pointerId!==z.id) return; const d=z; z=null; d.alle.forEach(x=>{ x.style.transform=""; x.classList.remove("rh-zieht","rh-platz"); }); document.body.classList.remove("rh-aktiv");
+    if(d.ziel!==d.ri) rhVerschieben(d.ri,d.ziel); };
+  document.addEventListener("pointerup",ende); document.addEventListener("pointercancel",ende); })();
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="rhSchieben"]'); if(!b||b.disabled) return; e.stopPropagation(); e.preventDefault(); rhSchieben(+b.dataset.r,+b.dataset.d); });
