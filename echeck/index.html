@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.169">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.170">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -11518,7 +11518,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.169 · 09.12.2026";
+const APP_VERSION="1.97.170 · 09.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -20442,17 +20442,17 @@ Du bekommst den bisherigen Entwurf als JSON und eine neue Information (Fotos und
  "legende":{"13":"Wintergarten","14":"Küche/Essen/Wohnen"},
  "reihen":[[{"t":"leer","te":12}],
            [{"t":"ls","artikel":"MBS116","char":"B","in":16,"pole":1}],
-           [{"t":"ls","artikel":"MBS132","char":"B","in":32,"pole":1},{"t":"leer","te":5},{"t":"rcd","artikel":"CDA440D","in":40,"idn":30,"typ":"A","pole":4,"versorgt":"13-27"}],
+           [{"t":"ls","artikel":"MBN132","char":"B","in":32,"pole":1},{"t":"leer","te":5},{"t":"rcd","artikel":"CDA440D","in":40,"idn":30,"typ":"A","pole":4,"versorgt":"13-27"}],
            [{"t":"rcbo","artikel":"","char":"B","in":16,"idn":30,"typ":"A","te":2},{"t":"kl","farbe":"n|pe"},{"t":"ge","geraet":"hauptschalter|uess|schuetz|stromstoss|treppenlicht|klingeltrafo|neozed|zeitschaltuhr|netzteil|sonstiges","artikel":"","pole":3,"te":3}]],
  "kunde_laut_foto":"","adresse_laut_foto":"",
  "antwort":"1–3 kurze Sätze an den Elektriker (du-Form): was du erkannt hast und was noch fehlt oder unsicher ist – keine Aufzählung aller Geräte"}
 Regeln:
 - reihen = alle Hutschienen des Verteilerfelds von oben nach unten, jede Reihe über ihre ganze Breite (meist 12 TE): Geräte von links nach rechts, Lücken und Abdeckstreifen als {"t":"leer","te":Anzahl}, komplett leere Reihen als [{"t":"leer","te":12}]. Die TE einer Reihe ergeben zusammen die Reihenbreite. Reihen, die du nicht gesehen hast, erfindest du nicht.
 - Platznummern (Nummernstreifen 1, 2, 3 … unter den Reihen) zählen Teilungseinheiten fortlaufend, 12 je Reihe: 1–12 = Reihe 1, 13–24 = Reihe 2, 25–36 = Reihe 3 usw. Nutze sie, um Reihe und Position jedes Geräts sicher zu bestimmen.
-- artikel: Aufdruck auf dem Gerät genau übernehmen. Hager-Automaten: M + Charakteristik (B/C) + Serie (S/N) + Polzahl + Nennstrom zweistellig, z. B. MBS116 = B16 1-polig, MBS132 = B32 1-polig, MCN316 = C16 3-polig. Jeder Automat mit eigenem Griff ist ein eigener Eintrag – drei einzelne LS nebeneinander sind drei Einträge, kein 3-poliger.
+- artikel: Aufdruck auf dem Gerät genau übernehmen. Hager-Automaten: M + Charakteristik (B/C) + Serie (S/N) + Polzahl + Nennstrom zweistellig, z. B. MBS116 = B16 1-polig, MBN132 = B32 1-polig, MCN316 = C16 3-polig. Jeder Automat mit eigenem Griff ist ein eigener Eintrag – drei einzelne LS nebeneinander sind drei Einträge, kein 3-poliger.
 - char/in/idn/typ/pole nur aus Aufdruck, Artikel oder Anweisung. Nicht erkennbar: weglassen und "unsicher":true setzen. Nichts erfinden, keine Standardwerte raten.
 - Legende/Beschriftungsliste: daraus KEINE Geräte anlegen. Die Bezeichnungen kommen unter "legende", Schlüssel = Platznummer, Wert = Text in normaler Schreibweise statt GROSSBUCHSTABEN, eindeutige Abkürzungen ausgeschrieben („Schlafzi“ → „Schlafzimmer“). Durchgestrichenes gilt nicht, Darübergeschriebenes schon; „dto.“ und Gänsefüßchen = Text der Zeile darüber (mit Zusatz wie „DG“). Zeilen wie „FI-Schutzschalter“ oder „Sicherungen 13–27“ beschreiben das Gerät auf dieser Nummer.
-- versorgt (nur RCD): Platznummern der Automaten, die dieser RCD versorgt, z. B. "13-27" – aus der Legende oder der sichtbaren Verdrahtung; sonst weglassen.
+- versorgt (nur RCD): Platznummern der Automaten, die dieser RCD versorgt, z. B. "13-27" – aus der Legende oder der sichtbaren Verdrahtung (Kammschiene, Brücken vom RCD-Ausgang); sonst weglassen. Ein FI rechts am Reihenende versorgt oft die Automaten links davon und die Reihe darüber.
 - art: hv = Zählerschrank (Zählerfeld mit Zählerplatz/Zähler). Zähler, SLS, Hauptschalter und Überspannungsschutz im Zählerfeld sind KEINE Reihengeräte: Zähleranzahl unter "zaehler" (hh Haushalt, allg Allgemein, wp Wärmepumpe, wb Wallbox, pv PV, gew Gewerbe, res Reserveplatz), Feldaufteilung links → rechts unter "rahmen.felder" (z = Zählerfeld mit Anzahl Zählerplätze, v = Verteilerfeld mit Anzahl Reihen, m = Multimedia). APZ nur angeben, wenn ein APZ-Feld zu sehen ist.
 - Hager univers Z: Typenschild ZB + Höhenziffer + Feldzahl …, Höhenziffer 2 = 950 mm (Verteilerfeld 6 Reihen), 3 = 1100 mm (7 Reihen), 5 = 1400 mm (9 Reihen). Beispiel ZB22EL26F1 = 950 mm, 2 Felder. uv = Unter-/Kleinverteiler (Hager volta VU + Reihenzahl …), gw = Gewerbe-/Standverteiler.
 - bez am Gerät nur, wenn direkt auf dem Gerät lesbar oder vom Elektriker gesagt.
@@ -20522,7 +20522,16 @@ function veTeil(g,d){ const H=veHerst(d), M=awGeraete(), T=m=>matTech(m)||{};
 function veEintraege(d){ const E=[]; (d.reihen||[]).forEach((R,ri)=>{ let erst=true; R.forEach(g=>{ const n=g.t==="leer"?Math.max(1,Math.min(12,Math.round(+g.te||1))):1;
     for(let k=0;k<n;k++){ const t=veTeil(g,d); t.id=uid(); if(ri&&erst) t.umbruch=true; erst=false; if(t.art==="rcd"&&veSpeistLinks(g)) t.speist="links"; E.push(t); } }); }); return E; }
 /* FI versorgt die Automaten links davon (FI am Reihenende): aus „versorgt“ (Platznummern) oder dem Legendentext „Sicherungen 13–27“ */
-function veSpeistLinks(g){ const t=String(g.versorgt||g.legende||""), m=/(\d+)\s*[-–]\s*(\d+)/.exec(t); if(m&&g.nr) return +m[2]<+g.nr; return g.versorgt==="links"; }
+function veSpeistLinks(g){ if(g.speist) return g.speist==="links"; const t=String(g.versorgt||g.legende||""), m=/(\d+)\s*[-–]\s*(\d+)/.exec(t); if(m&&g.nr) return +m[2]<+g.nr; return g.versorgt==="links"||!!g._links; }
+/* FI-Blöcke wie im Schrank (Max 09.12.2026): je RCD die Automaten, die er versorgt – Vorschlag aus Legende/Lage, Elio lässt ihn bestätigen */
+function veFiBloecke(d){ const A=(d.reihen||[]).flat(), B=[]; let frei=[];
+  A.forEach((g,i)=>{ if(g.t==="rcd"){ const nach=[]; for(let j=i+1;j<A.length&&A[j].t!=="rcd"&&A[j].t!=="rcbo";j++) if(A[j].t==="ls") nach.push(A[j]);
+      g._links=!g.speist&&!g.versorgt&&!g.legende&&!nach.length&&frei.length>0;   /* nichts danach, aber Automaten davor: FI am Reihenende */
+      const links=veSpeistLinks(g), K=links?frei:nach; B.push({g,K,links}); frei=[]; if(!links) for(const k of nach) k._belegt=true; return; }
+    if(g.t==="rcbo"){ frei=[]; return; } if(g.t==="ls"&&!g._belegt) frei.push(g); });
+  A.forEach(g=>{ delete g._belegt; }); return B; }
+const veNrBereich=K=>{ const n=K.map(g=>g.nr).filter(Boolean); return n.length?(n.length>1?`${Math.min(...n)}–${Math.max(...n)}`:String(n[0])):""; };
+const veGrpText=K=>{ const M={}; K.forEach(g=>{ const k=g.in?`${g.char||""}${g.in}`:"?"; M[k]=(M[k]||0)+1; }); return Object.entries(M).map(([k,n])=>`${n} × ${k}`).join(", "); };
 /* Legende nach Platznummer (Nummernstreifen: 12 je Reihe) auf die Geräte legen – fest im Code, nicht von der KI geraten */
 const veTE=(g,d)=>g.t==="leer"?Math.max(1,Math.round(+g.te||1)):Math.max(1,+veTeil(g,d).te||1);
 function veLegende(d){ const Lg=d.legende||{};
@@ -20587,9 +20596,9 @@ async function veUpdate(anweisung,bilder,warten){ VE.busy=warten||"Elio liest �
   let zuletzt=0; const fs=txt=>{ const n=(txt.match(/"t"\s*:\s*"(ls|rcd|rcbo|ge)"/g)||[]).length, jetzt=Date.now(); if(n&&jetzt-zuletzt>800){ zuletzt=jetzt; VE.busy=`${warten||"Elio liest …"} ${n} Gerät${n>1?"e":""} erkannt`; veMale(); } };
   try{ const j=await veKi(`Bisheriger Entwurf:\n${JSON.stringify({rahmen:VE.d.rahmen||{},zaehler:VE.d.zaehler||{},legende:VE.d.legende||{},reihen:VE.d.reihen})}\n\nNeue Information: ${anweisung}`,bilder,fs);
     /* vom Elektriker schon geklärte Plätze (gleiche Platznummer, gleicher Gerätetyp) bleiben geklärt */
-    if(Array.isArray(j.reihen)){ VE.d._alt=VE.d.reihen.flat().filter(a=>a.weiss&&a.nr); VE.d.reihen=j.reihen.filter(r=>Array.isArray(r)&&r.length).map(r=>r.map(g=>({...g,weiss:false,ausLegende:false}))); }
+    if(Array.isArray(j.reihen)){ VE.d._alt=VE.d.reihen.flat().filter(a=>(a.weiss||a.fiOk)&&a.nr); VE.d.reihen=j.reihen.filter(r=>Array.isArray(r)&&r.length).map(r=>r.map(g=>({...g,weiss:false,ausLegende:false}))); }
     if(j.legende&&typeof j.legende==="object") VE.d.legende=j.legende;
-    if(Array.isArray(j.reihen)){ const alt=VE.d._alt||[]; veLegende({...VE.d,legende:{}}); VE.d.reihen.flat().forEach(g=>{ const w=alt.find(a=>a.nr===g.nr&&a.t===g.t); if(w){ g.bez=w.bez; g.weiss=true; } }); }
+    if(Array.isArray(j.reihen)){ const alt=VE.d._alt||[]; veLegende({...VE.d,legende:{}}); VE.d.reihen.flat().forEach(g=>{ const w=alt.find(a=>a.nr===g.nr&&a.t===g.t); if(w&&w.weiss){ g.bez=w.bez; g.weiss=true; } if(w&&w.fiOk&&!g.versorgt){ g.fiOk=true; g.speist=w.speist; } }); }
     delete VE.d._alt; veLegende(VE.d);
     if(j.rahmen&&typeof j.rahmen==="object") VE.d.rahmen={...(VE.d.rahmen||{}),...j.rahmen}; if(j.zaehler&&typeof j.zaehler==="object") VE.d.zaehler=j.zaehler;
     ["kunde_laut_foto","adresse_laut_foto"].forEach(k=>{ if(j[k]) VE.d[k]=String(j[k]).trim(); });
@@ -20609,7 +20618,12 @@ function veFotoWeiter(a){ if(a==null) return;
 
 /* Schritt 2: offene Plätze nacheinander klären */
 function veNaechsteFrage(){
-  if(VE.schritt===2){ let ri=-1,pi=-1; VE.d.reihen.some((r,i)=>r.some((g,j)=>{ if(veOffen(g)){ ri=i; pi=j; return true; } return false; }));
+  if(VE.schritt===2){
+    const fb=veFiBloecke(VE.d).find(b=>!b.g.fiOk&&b.K.length);
+    if(fb){ const r=fb.g, nb=veNrBereich(fb.K); VE.fiFrage=r; VE.warte="fi";
+      veElio(`**FI ${r.nr?`Nr. ${r.nr}–${r.nr+3}`:""}** (${r.in||40} A / ${r.idn||30} mA${r.typ?" Typ "+r.typ:""}) – ich ordne ihm ${nb?`**Nr. ${nb}**`:`${fb.K.length} Automaten`} zu (${veGrpText(fb.K)}), also die Automaten ${fb.links?"**davor**":"**danach**"}${r.legende?` – so steht es auch auf der Legende`:""}. Passt das? Schau kurz, wo Kammschiene und Brücken vom FI-Ausgang hingehen.`,
+        {chips:[["fiok","Passt",1],["fiwechsel",fb.links?"Nein, die danach":"Nein, die davor"],["fianders","Anders – sag ich dir"]]}); veMale(); return; }
+    let ri=-1,pi=-1; VE.d.reihen.some((r,i)=>r.some((g,j)=>{ if(veOffen(g)){ ri=i; pi=j; return true; } return false; }));
     if(ri>=0&&!VE.einzeln){ /* mehrere unbeschriftete Automaten nebeneinander: einmal fragen */
       const R=VE.d.reihen[ri]; let bis=pi; while(bis+1<R.length&&veOffen(R[bis+1])) bis++;
       if(bis>pi){ const G=R.slice(pi,bis+1), a=G[0].nr, z=G[G.length-1].nr, w=[...new Set(G.map(g=>g.in?`${g.char||""}${g.in}`:"?"))].join("/");
@@ -20674,6 +20688,10 @@ async function veText(t){ t=String(t||"").trim(); if(!t||!VE||VE.busy) return; v
     else if(T.length){ veElio("Welcher davon?",{chips:[...T.map(k=>["kwahl",k.name,"",k.id]),["kneu","Neuer Kunde"]]}); }
     else { VE.d.kunde_laut_foto=t; veElio(`„${t}“ finde ich nicht. Soll ich den Kunden neu anlegen?`,{chips:[["kneu","Neu anlegen",1],["kandere","Anders suchen"]]}); } veMale(); return; }
   /* Antwort auf „Was hängt an Platz …?“ – kurze Antworten direkt, längere Sätze versteht die KI */
+  if(w==="fitext"&&VE.fiFrage){ const r=VE.fiFrage, m=/(\d+)\s*(?:-|–|bis)\s*(\d+)/.exec(t);
+    if(m){ r.versorgt=`${m[1]}-${m[2]}`; delete r.speist; r.speist=veSpeistLinks(r)?"links":"rechts"; r.fiOk=true; VE.fiFrage=null; VE.warte=null; veElio("Übernommen.",{karte:true}); veNaechsteFrage(); veMale(); return; }
+    const a=await veUpdate(`Der Elektriker sagt zum FI auf Nr. ${r.nr}: „${t}“. Setze bei diesem RCD "versorgt" auf die Platznummern der Automaten, die er versorgt.`,[],"Elio ändert …"); if(a==null) return;
+    VE.d.reihen.flat().forEach(g=>{ if(g.t==="rcd"&&g.nr===r.nr){ g.fiOk=true; delete g.speist; g.speist=veSpeistLinks(g)?"links":"rechts"; } }); VE.fiFrage=null; VE.warte=null; veElio(a,{karte:true}); veNaechsteFrage(); veMale(); return; }
   if(w==="bezgrp"&&VE.frage&&VE.frage.bis!=null&&t.split(/\s+/).length<=5){ VE.d.reihen[VE.frage.ri].slice(VE.frage.pi,VE.frage.bis+1).forEach(g=>{ g.bez=t; g.weiss=true; }); veElio("Eingetragen.",{karte:false}); veNaechsteFrage(); veMale(); return; }
   if(w==="bez"&&VE.frage&&!/\b(tausch|verschieb|lösch|entfern|reihe\s+\d|platz\s+\d|ändere|füg|neu)\b/i.test(t)&&t.split(/\s+/).length<=5){
     const g=VE.d.reihen[VE.frage.ri][VE.frage.pi]; g.bez=t; g.unsicher=false; g.weiss=true; veElio("Eingetragen.",{karte:false}); veNaechsteFrage(); veMale(); return; }
@@ -20685,6 +20703,8 @@ function veChip(a,v,t){ if(!VE||VE.busy) return;
   veIch(t);
   if(a==="fertigfotos"){ if(!VE.d.reihen.length){ veElio("Ich hab noch keine Reihe. Fotografier zuerst den Verteiler.",{chips:[["foto","Verteiler fotografieren",1]]}); veMale(); return; } veSchritt2(); veMale(); return; }
   if(a==="bez"||a==="bezok"||a==="unbekannt"){ const f=VE.frage; if(f){ const g=VE.d.reihen[f.ri][f.pi]; if(a==="bez") g.bez=v; if(a==="unbekannt"&&!g.bez) g.bez=""; g.unsicher=false; g.weiss=true; } veNaechsteFrage(); return; }
+  if((a==="fiok"||a==="fiwechsel")&&VE.fiFrage){ const r=VE.fiFrage, l=veSpeistLinks(r); r.speist=(a==="fiok")===l?"links":"rechts"; r.fiOk=true; VE.fiFrage=null; VE.warte=null; veElio(a==="fiok"?"Gut, übernommen.":"Geändert.",{karte:a!=="fiok"}); veNaechsteFrage(); return; }
+  if(a==="fianders"){ VE.warte="fitext"; veElio("Sag mir, welche Automaten an diesem FI hängen – z. B. „13 bis 27“ oder „die obere Reihe und die drei links“."); veMale(); return; }
   if(a==="grpres"||a==="grpunb"||a==="grpeinzeln"){ const f=VE.frage; if(f&&f.bis!=null){ const G=VE.d.reihen[f.ri].slice(f.pi,f.bis+1);
       if(a==="grpeinzeln"){ VE.einzeln=true; VE.frage=null; veNaechsteFrage(); VE.einzeln=false; return; }
       G.forEach(g=>{ g.bez=a==="grpres"?"Reserve":""; g.weiss=true; }); } veNaechsteFrage(); return; }
