@@ -272,7 +272,7 @@ function nrgMessreihe(){ const P="nrgM";
   <rect x="4" y="12" width="164" height="208" rx="16" class="nrg-bl"/><text x="86" y="34" class="nrg-t nrg-b2 nrg-pe-t" text-anchor="middle">spannungsfrei</text>
   ${z(14,50,"1","Schutzleiter","Niederohm, ≥ 0,2 A")}${z(14,98,"2","Isolation","500 V DC gegen PE")}
   <text x="86" y="166" class="nrg-t nrg-k" text-anchor="middle">Findet Unterbrechungen</text><text x="86" y="180" class="nrg-t nrg-k" text-anchor="middle">und Kurzschlüsse, bevor</text><text x="86" y="194" class="nrg-t nrg-k" text-anchor="middle">Spannung draufkommt.</text>
-  <path d="M176 104 l8 -14 h-6 l6 -12 h10 l-7 11 h7 l-14 25z" class="nrg-warn"/>
+  <path d="M186 82 L171 110 L180 110 L174 136 L190 104 L181 104 L187 82 Z" class="nrg-warn"/>
   <rect x="192" y="12" width="164" height="208" rx="16" class="nrg-bl"/><text x="274" y="34" class="nrg-t nrg-b2 nrg-a-t" text-anchor="middle">unter Spannung</text>
   ${z(202,50,"3","Schleife Z<tspan class='nrg-sub' dy='3'>S</tspan>","LS löst aus?",1)}${z(202,98,"4","RCD","Strom und Zeit",1)}${z(202,146,"5","Drehfeld","und Spannung",1)}
 </svg>`;
