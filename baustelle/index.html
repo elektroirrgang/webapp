@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.175">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.176">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -10840,7 +10840,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.175 · 09.12.2026";
+const APP_VERSION="1.97.176 · 09.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -15121,7 +15121,7 @@ Object.assign(IC,{
 /* ---- Geräteprofile: getrennt, Decoder je Profil ---- */
 const NFC_PROFILE={
   pat:{k:"pat",id:"wiha-pat-one",name:"Wiha PAT ONE",art:"Gerätetester",bereich:"Geräteprüfung",decoder:"pat-experimentell-1"},
-  mft:{k:"mft",id:"wiha-mft-one",name:"Wiha MFT ONE",art:"Installationstester",bereich:"Anlagenprüfung / E-Check",decoder:null}};
+  mft:{k:"mft",id:"wiha-mft-one",name:"Wiha MFT ONE",art:"Installationstester",bereich:"Anlagenprüfung / E-Check",decoder:"mft-experimentell-1"}};
 const NFC_FORMAT="irrgang-nfc-diagnose", NFC_FORMAT_V=1;
 
 /* ---- gemeinsame Lesefunktionen (für beide Profile) ---- */
@@ -15213,7 +15213,30 @@ function nfcPatExperimentell(records){
   const belegt=new Set(NFC_PAT_FELDER.flatMap(([,o])=>[o,o+1]));
   const rest=[]; for(let i=0;i<b.length;i++){ if(belegt.has(i)) continue; let k=i; while(k+1<b.length&&!belegt.has(k+1)) k++; rest.push(`Byte ${i}${k>i?"–"+k:""}: ${nfcHex(b.slice(i,k+1))}`); i=k; }
   return {passt:true,bestaetigt:false,decoder:"pat-experimentell-1",felder,unzugeordnet:rest,textFelder:txt&&txt.text?txt.text.split(","):null}; }
-const NFC_DECODER={"pat-experimentell-1":nfcPatExperimentell};
+/* ---- MFT ONE: experimentelle Decodierung (09.12.2026, aus 3 Vergleichsmessungen: Auto-Sequenz, Zs, Zi) ----
+   Datensatz 1 (application/octet-stream, 64 oder 128 Byte): Bytes 2–7 Zeitstempel (Jahr seit 1970, Monat, Tag, Sekunde, Minute, Stunde),
+   Byte 15 Messart. Messwerte als 2 Byte Zahl (little endian) + 1 Byte Kommastellen. Spannungen offenbar in 0,1-V-Schritten (Kommabyte 0).
+   Datensatz 2 (Text): Seriennummer, Datum (Bedeutung offen), Firmware. Nichts davon ist bestätigt – nur Anzeige in der Diagnose. */
+const NFC_MFT_ARTEN={0x7E:"Auto-Sequenz",0x82:"Zi (Netzimpedanz)",0x83:"Zs, no Trip"};
+const NFC_MFT_FELDER={
+  0x7E:[["U L-PE",28,"V","z10"],["U (2. Wert)",31,"V","z10"],["Zi",37,"Ω"],["Zs",40,"Ω"],["Ik (Zi)",67,"A"],["Ik (Zs)",70,"A"],["RCD Ub",73,"V","z10"],["RCD t",76,"ms"],["RCD I",91,"mA"]],
+  0x82:[["Zi",28,"Ω"],["Ik",31,"A"],["Lim",26,"A","z10w"],["F Ik",52,"","z100w"]],
+  0x83:[["Zs",28,"Ω"],["Ik",31,"A"],["F Ik",52,"","z100w"]]};
+function nfcMftExperimentell(records){ const r=records.find(x=>x.mediaType==="application/octet-stream"), t=records.find(x=>x.recordType==="text");
+  if(!r) return {passt:false,grund:"Kein Datensatz application/octet-stream gefunden."};
+  const b=nfcAusHex(r.hex); if(b.length<34) return {passt:false,grund:"Datensatz zu kurz ("+b.length+" Bytes)."};
+  const hx=(o,n)=>nfcHex(b.slice(o,o+n)), w=o=>b[o]|(b[o+1]<<8);
+  const zeit=`${String(b[4]).padStart(2,"0")}.${String(b[3]).padStart(2,"0")}.${1970+b[2]} ${String(b[7]).padStart(2,"0")}:${String(b[6]).padStart(2,"0")}:${String(b[5]).padStart(2,"0")}`;
+  const art=b[15], F=NFC_MFT_FELDER[art]||[];
+  const felder=F.filter(([,o])=>o+1<b.length).map(([name,o,einheit,m])=>{ let v, bytes;
+    if(m==="z10w"){ v=w(o)/10; bytes=hx(o,2); } else if(m==="z100w"){ v=w(o)/100; bytes=hx(o,2); }
+    else { const k=b[o+2]; v=m==="z10"?w(o)/10:w(o)/Math.pow(10,k); bytes=hx(o,3); }
+    return {name,offset:o,bytes,wert:v,einheit}; });
+  const ascii=o=>{ let x=""; for(let i=o;i<b.length&&b[i]>=0x20&&b[i]<0x7F;i++) x+=String.fromCharCode(b[i]); return x; };
+  const texte=art===0x82?[["Typ",ascii(17)],["Abschaltzeit",ascii(21)]].filter(x=>x[1]):[];
+  return {passt:true,bestaetigt:false,decoder:"mft-experimentell-1",zeit,art:NFC_MFT_ARTEN[art]||`unbekannt (0x${art.toString(16).toUpperCase()})`,artCode:"0x"+art.toString(16).toUpperCase(),felder,texte,
+    textFelder:t&&t.text?t.text.split(","):null}; }
+const NFC_DECODER={"pat-experimentell-1":nfcPatExperimentell,"mft-experimentell-1":nfcMftExperimentell};
 function nfcDeutung(scan){ const P=NFC_PROFILE[scan&&scan.profil&&scan.profil.k]; if(!P||!P.decoder||!NFC_DECODER[P.decoder]) return null; return NFC_DECODER[P.decoder](scan.records||[]); }
 
 /* ---- Speicher auf diesem Gerät (IndexedDB) ---- */
@@ -15335,6 +15358,16 @@ function nfcPatKarte(d){ if(!d) return "";
     <p class="nfc-hw">„leer“ heißt: Wort 0x0000 – das ist kein gemessener Wert 0. Die Einheit mit „?“ stammt aus der Displayanzeige der Vergleichsfälle, nicht aus den Daten. Die oberen 5 Bit sind ungedeutet.</p>
     <div class="nfc-lbl">Nicht zugeordnete Bytes</div><div class="nfc-roh">${d.unzugeordnet.map(esc).join("\n")}</div>
     ${d.textFelder?`<div class="nfc-z"><span>Text-Datensatz, durch Komma getrennt</span><b>${d.textFelder.map((t,i)=>`Feld ${i+1}: ${esc(t)}`).join("<br>")}</b></div><p class="nfc-hw">Bedeutung der Textfelder ist nicht bestätigt – das Datum ist ausdrücklich nicht als Prüf- oder Kalibrierdatum zu verstehen.</p>`:""}</section>`; }
+function nfcMftKarte(d){ if(!d) return "";
+  const kopf=`<div class="nfc-exp-k">${icon("warn")}<span><b>Experimentelle MFT-ONE-Decodierung</b><small>Hypothese aus drei Vergleichsmessungen (Auto-Sequenz, Zs, Zi) – keine Protokollspezifikation. Keine Bewertung, keine Übernahme ins Protokoll. Werte immer mit dem Display vergleichen.</small></span></div>`;
+  if(!d.passt) return `<section class="nfc-exp">${kopf}<p class="nfc-hw">${esc(d.grund)}</p></section>`;
+  const z=(t,v)=>`<div class="nfc-z"><span>${esc(t)}</span><b>${esc(v)}</b></div>`;
+  return `<section class="nfc-exp">${kopf}${z("Messart (Byte 15)",`${d.art} · ${d.artCode}`)}${z("Zeitstempel (Bytes 2–7)",d.zeit)}
+    ${d.felder.length?d.felder.map(f=>`<div class="nfc-feld"><div class="nfc-fk"><b>${esc(f.name)}?</b><small>ab Byte ${f.offset}</small><span>${esc(f.wert.toLocaleString("de-DE",{maximumFractionDigits:3}))}<small> ${esc(f.einheit)}</small></span></div>
+      <div class="nfc-fw"><span>Bytes <b>${esc(f.bytes)}</b></span></div></div>`).join(""):`<p class="nfc-hw">Für diese Messart ist noch keine Zuordnung bekannt – bitte Displayfoto und Scan schicken.</p>`}
+    ${d.texte.map(([t,v])=>z(t+" (Klartext im Datensatz)",v)).join("")}
+    ${d.textFelder?z("Text-Datensatz",d.textFelder.map((t,i)=>["Seriennummer?","Datum?","Firmware?"][i]?`${["Seriennummer?","Datum?","Firmware?"][i]} ${t}`:t).join(" · ")):""}
+    <p class="nfc-hw">Spannungen und Lim/F Ik sind fest skaliert vermutet (0,1 V bzw. 0,1 A bzw. 0,01) – noch nicht bestätigt.</p></section>`; }
 function nfcDetail(s){
   const P=NFC_PROFILE[s.profil.k]||{}, d=nfcDeutung(s), X=s.export;
   return `<div class="narrow nfc">
@@ -15346,7 +15379,7 @@ function nfcDetail(s){
       <div class="nfc-z"><span>App</span><b>${esc(s.app||"")} ${esc(s.version||"")}</b></div></section>
     <div class="sec-lbl">Datensätze (${(s.records||[]).length})</div>
     ${(s.records||[]).length?s.records.map(r=>nfcRecordKarte(r,s)).join(""):`<section class="card"><p class="nfc-hw" style="margin:0">Keine NDEF-Datensätze im Tag.</p></section>`}
-    ${s.profil.k==="pat"?nfcPatKarte(d):`<p class="nfc-hw">${esc(s.profil.name)}: noch keine Decodierung – es werden nur Rohdaten gezeigt. Referenzdaten sammeln: Foto vom Display und Notiz zu jedem Scan.</p>`}
+    ${s.profil.k==="pat"?nfcPatKarte(d):s.profil.k==="mft"&&d?nfcMftKarte(d):`<p class="nfc-hw">${esc(s.profil.name)}: noch keine Decodierung – es werden nur Rohdaten gezeigt. Referenzdaten sammeln: Foto vom Display und Notiz zu jedem Scan.</p>`}
     <div class="sec-lbl">Angezeigtes Messergebnis</div>
     <section class="card">
       ${s.foto?`<img class="nfc-foto" src="${esc(s.foto.dataUrl)}" alt="Foto vom Prüfgerät"><div class="nfc-fz"><small>${esc(s.foto.name||"Foto")} · ${Math.round((s.foto.groesse||0)/1024)} KB</small><button type="button" class="btn-text" data-act="nfcFoto" data-id="${esc(s.id)}">${icon("cam")}Ersetzen</button><button type="button" class="btn-text" data-act="nfcFotoWeg" data-id="${esc(s.id)}">Entfernen</button></div>`
