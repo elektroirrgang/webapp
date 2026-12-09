@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.173">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.174">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7225,7 +7225,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.173 · 09.12.2026";
+const APP_VERSION="1.97.174 · 09.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -12252,12 +12252,17 @@ function nfcStoppen(){ if(NFC_ST.abbruch) try{ NFC_ST.abbruch.abort(); }catch(e)
 function nfcExportWaehlen(){ const P=NFC_PROFILE[NFC_ST.profil]; if(!P){ NFC_ST.meldung="Bitte zuerst das Prüfgerät wählen – der Export wird diesem Profil zugeordnet."; NFC_ST.art="warn"; render(); return; }
   const i=document.createElement("input"); i.type="file"; i.accept=".hex,.txt,text/plain"; i.onchange=async()=>{ const f=i.files&&i.files[0]; if(!f) return;
     const E=nfcAusExport(await f.text());
+    /* Kein NDEF (z. B. MFT ONE, 09.12.2026): trotzdem den kompletten Tag-Speicher roh sichern – zum Vergleichen mehrerer Messungen */
+    if(!E.records.length&&E.speicher&&E.speicher.bytes&&E.speicher.bytes.length){ const u=E.speicher.bytes;
+      E.records=[{nr:1,recordType:"speicherabbild",mediaType:null,id:null,encoding:null,lang:null,laenge:u.length,hex:nfcHex(u),base64:nfcB64(u),text:null,
+        hinweis:"Kein NDEF auf dem Tag – kompletter Speicher roh (ab Adresse "+E.speicher.start+"). Web NFC im Browser kann solche Tags nicht lesen."}];
+      E.layout="kein NDEF – Rohspeicher"; }
     if(!E.records.length){ NFC_ST.meldung=`„${f.name}“ nicht lesbar: ${(E.fehler||[]).join(" · ")}`; NFC_ST.art="err"; render(); return; }
     const scan={format:NFC_FORMAT,formatVersion:NFC_FORMAT_V,id:"nfc-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),zeit:new Date().toISOString(),
       quelle:"nfc-tools-export",datei:f.name,profil:{k:P.k,id:P.id,name:P.name,art:P.art,bereich:P.bereich,angabe:"Benutzerangabe beim Einlesen – keine automatische Geräteerkennung"},
       export:{layout:E.layout,ndefOffset:E.ndefOffset,ndefLaenge:E.ndefLaenge,speicherLaenge:E.speicher.bytes.length,luecken:E.speicher.luecken,warnungen:E.fehler},
       tagKennung:null,records:E.records,notiz:"",foto:null,app:typeof labApp==="function"?labApp():"",version:typeof APP_VERSION!=="undefined"?APP_VERSION:"",browser:navigator.userAgent};
-    try{ await nfcSichern(scan); NFC_ST.meldung=`Export „${f.name}“ eingelesen (${E.records.length} ${E.records.length===1?"Datensatz":"Datensätze"}).`; NFC_ST.art="ok"; go({v:"nfcdiag",id:scan.id}); }
+    try{ await nfcSichern(scan); NFC_ST.meldung=`${E.layout==="kein NDEF – Rohspeicher"?`Export „${f.name}“ eingelesen – kein NDEF, Rohspeicher ${E.records[0].laenge} Byte gesichert.`:`Export „${f.name}“ eingelesen (${E.records.length} ${E.records.length===1?"Datensatz":"Datensätze"}).`}`; NFC_ST.art="ok"; go({v:"nfcdiag",id:scan.id}); }
     catch(e){ NFC_ST.meldung="Nicht gespeichert: "+e.message; NFC_ST.art="err"; render(); } };
   i.click(); }
 
