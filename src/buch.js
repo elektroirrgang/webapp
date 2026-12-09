@@ -1,14 +1,13 @@
 /* ===== Buchansicht: gemeinsame Startseite für Betriebshandbuch und Normen & Vorschriften (09.12.2026) =====
-   Drei Ansichten, umschaltbar neben der Suchleiste (wie im Kalender); jedes Gerät merkt sich seine Wahl:
-   - kacheln: Kapitel als Kacheln, darunter eine Reihe hervorgehobener Beiträge
+   Zwei Ansichten, umschaltbar neben der Suchleiste wie im Kalender (Max 09.12.2026); jedes Gerät merkt sich seine Wahl:
    - reihen:  je Kapitel eine Reihe Bildkarten zum Wischen (wie im Play Store)
    - inhalt:  Inhaltsverzeichnis wie im Buch, Kapitel zum Aufklappen
    Bei Suche oder aktivem Filter zeigt jede Ansicht dieselbe Trefferliste mit Vorschaubild.
    Ein Tipp auf ein Kapitel öffnet die Kapitelseite (nav.kap) – „Zurück“ führt wieder zur Startseite. */
 
-const BUCH_ANSICHTEN=[["kacheln","Kapitel-Kacheln"],["reihen","Reihen mit Bildern"],["inhalt","Inhaltsverzeichnis"]];
+/* Max 09.12.2026: nur zwei Ansichten, umgeschaltet wie im Kalender (zwei Symbole nebeneinander) */
+const BUCH_ANSICHTEN=[["reihen","Reihen mit Bildern"],["inhalt","Inhaltsverzeichnis"]];
 const BUCH_IC={
-  kacheln:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
   reihen:'<rect x="3" y="5" width="8" height="6" rx="1.5"/><rect x="13" y="5" width="8" height="6" rx="1.5"/><path d="M3 15h18M3 19h12"/>',
   inhalt:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>',
   /* Kapitel Normen */
@@ -24,14 +23,14 @@ const BUCH_IC={
   buch:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>'};
 const buchIc=(k,s=24)=>`<svg class="buch-ic" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${BUCH_IC[k]||BUCH_IC.buch}</svg>`;
 
-const buchAnsicht=b=>{ try{ const v=localStorage.getItem("irrgang_buchansicht|"+b); if(BUCH_ANSICHTEN.some(x=>x[0]===v)) return v; }catch(e){} return "kacheln"; };
+const buchAnsicht=b=>{ try{ const v=localStorage.getItem("irrgang_buchansicht|"+b); if(BUCH_ANSICHTEN.some(x=>x[0]===v)) return v; }catch(e){} return "reihen"; };
 function buchAnsichtSetzen(b,v){ try{ localStorage.setItem("irrgang_buchansicht|"+b,v); }catch(e){} if(typeof render==="function") render(); }
 const BUCH_AUF={};   /* Inhaltsverzeichnis: aufgeklapptes Kapitel je Buch */
 
-/* Suchleiste mit Ansicht-Umschalter daneben */
-function buchSuche(b,id,wert,ph,mitUmschalter){ const v=buchAnsicht(b), t=(BUCH_ANSICHTEN.find(x=>x[0]===v)||[])[1];
+/* Suchleiste mit Ansicht-Umschalter daneben (Segment wie im Kalender) */
+function buchSuche(b,id,wert,ph,mitUmschalter){ const v=buchAnsicht(b);
   return `<div class="buch-such"><div class="search">${icon("search")}<input id="${id}" type="search" value="${esc(wert)}" placeholder="${esc(ph)}" autocomplete="off" aria-label="${esc(ph)}"></div>
-    ${mitUmschalter?`<button type="button" class="buch-umsch" data-act="buchAnsichtMenu" data-b="${esc(b)}" aria-haspopup="menu" aria-label="Ansicht wählen – jetzt: ${esc(t)}" title="Ansicht: ${esc(t)}">${buchIc(v,22)}</button>`:""}</div>`; }
+    ${mitUmschalter?`<div class="seg ans-seg buch-ans" role="group" aria-label="Ansicht">${BUCH_ANSICHTEN.map(([k,t])=>`<button type="button" data-act="buchAnsicht" data-b="${esc(b)}" data-v="${k}" aria-pressed="${v===k}" title="${esc(t)}" aria-label="${esc(t)}">${buchIc(k,22)}</button>`).join("")}</div>`:""}</div>`; }
 
 /* Vorschaubild eines Beitrags: erstes Schaubild im Text, sonst erstes Foto, sonst Kapitel-Symbol */
 function buchDaumen(a,kap,text){ const t=String(text==null?a.inhalt||"":text), m=t.match(/\[\[([a-z]+)\]\]/);
@@ -57,30 +56,21 @@ function buchStart(o){
   if(!o.A.length) return `<p class="meta" style="margin:16px 4px">${o.leer||"Hier ist gerade nichts."}</p>`;
   if(o.suche) return `<div class="buch-liste">${o.A.map(a=>buchZeile(o,a)).join("")}</div>`;
   const v=buchAnsicht(o.b);
-  if(v==="reihen") return `<div class="buch-chips">${K.map(x=>`<button type="button" class="chip" data-act="buchSprung" data-k="${esc(o.b+"-"+x.k)}">${esc(x.t.replace(/\s*\(.*\)/,""))}</button>`).join("")}</div>
-    ${K.map(x=>`<div class="buch-sec" id="buchsec-${esc(o.b+"-"+x.k)}"><span>${esc(x.t)}</span>${x.k!=="_weitere"?`<button type="button" class="btn-text buch-alle" ${buchKapKey(o,x.k)}>Alle ${x.A.length}${icon("chev")}</button>`:""}</div>
-      <div class="buch-reihe">${x.A.slice(0,8).map(a=>buchKarte(o,a)).join("")}</div>`).join("")}`;
   if(v==="inhalt"){ const auf=BUCH_AUF[o.b];
     return `<div class="buch-toc">${K.map((x,i)=>{ const an=auf===x.k; return `<div class="buch-tk${an?" auf":""}">
       <button type="button" class="buch-tkk" data-act="buchToc" data-b="${esc(o.b)}" data-k="${esc(x.k)}" aria-expanded="${an}"><span class="buch-nr">${i+1}</span><span class="buch-tt">${esc(x.t)}</span><span class="buch-tn">${x.A.length}</span>${icon("chev")}</button>
       ${an?`<div class="buch-tl">${x.A.map((a,j)=>buchZeile(o,a,`${i+1}.${j+1}`)).join("")}</div>`:""}</div>`; }).join("")}</div>`; }
-  /* kacheln */
-  return `<div class="buch-grid">${K.filter(x=>x.k!=="_weitere").map(x=>`<button type="button" class="buch-kachel" ${buchKapKey(o,x.k)}><span class="buch-kic">${buchIc(x.k,26)}</span><span class="buch-kt">${esc(x.t)}</span><span class="buch-kn">${x.A.length} ${x.A.length===1?"Beitrag":"Beiträge"}</span></button>`).join("")}</div>
-    ${o.hervor&&o.hervor.A.length?`<div class="buch-sec"><span>${esc(o.hervor.titel)}</span></div><div class="buch-reihe">${o.hervor.A.slice(0,8).map(a=>buchKarte(o,a)).join("")}</div>`:""}`; }
+  return `<div class="buch-chips">${K.map(x=>`<button type="button" class="chip" data-act="buchSprung" data-k="${esc(o.b+"-"+x.k)}">${esc(x.t.replace(/\s*\(.*\)/,""))}</button>`).join("")}</div>
+    ${K.map(x=>`<div class="buch-sec" id="buchsec-${esc(o.b+"-"+x.k)}"><span>${esc(x.t)}</span>${x.k!=="_weitere"?`<button type="button" class="btn-text buch-alle" ${buchKapKey(o,x.k)}>Alle ${x.A.length}${icon("chev")}</button>`:""}</div>
+      <div class="buch-reihe">${x.A.slice(0,8).map(a=>buchKarte(o,a)).join("")}</div>`).join("")}` }
 
 /* Kapitelseite: alle Beiträge eines Kapitels als Zeilen mit Vorschaubild */
 function buchKapitel(o,k){ const i=o.kapitel.findIndex(([x])=>x===k), A=o.A.filter(a=>a.kapitel===k);
   if(!A.length) return `<p class="meta" style="margin:16px 4px">In diesem Kapitel ist gerade nichts.</p>`;
   return `<div class="buch-liste">${A.map((a,j)=>buchZeile(o,a,i>=0?`${i+1}.${j+1}`:"")).join("")}</div>`; }
 
-/* Ansicht-Menü: App-eigenes Menü direkt unter dem Knopf, gewählte Ansicht als Tonfläche */
-function buchAnsichtMenuAuf(btn){ const b=btn.dataset.b, v=buchAnsicht(b), m=$("#menu"), r=btn.getBoundingClientRect();
-  m.innerHTML=BUCH_ANSICHTEN.map(([k,t])=>`<button class="mi spick-mi${k===v?" an":""}" role="menuitem" data-act="buchAnsicht" data-b="${esc(b)}" data-v="${k}"><span class="spick-ic">${buchIc(k,20)}</span><span>${t}</span></button>`).join("");
-  m.style.top=(r.bottom+6)+"px"; m.style.right=Math.max(8,innerWidth-r.right)+"px"; m.style.left="auto"; m.style.minWidth="240px"; m.hidden=false; $("#scrim").hidden=false; }
-
 document.addEventListener("click",e=>{ const el=e.target.closest&&e.target.closest("[data-act]"); if(!el) return; const a=el.dataset.act;
-  if(a==="buchAnsichtMenu"){ e.preventDefault(); buchAnsichtMenuAuf(el); }
-  else if(a==="buchAnsicht"){ buchAnsichtSetzen(el.dataset.b,el.dataset.v); }
+  if(a==="buchAnsicht"){ if(buchAnsicht(el.dataset.b)!==el.dataset.v) buchAnsichtSetzen(el.dataset.b,el.dataset.v); }
   else if(a==="buchKap"&&typeof go==="function"){ go({v:el.dataset.v,kap:el.dataset.k}); }
   else if(a==="buchToc"){ const b=el.dataset.b,k=el.dataset.k; BUCH_AUF[b]=BUCH_AUF[b]===k?null:k; if(typeof render==="function") render();
     requestAnimationFrame(()=>{ const x=document.querySelector(`.buch-tk.auf`); if(x&&x.getBoundingClientRect().top<70) x.scrollIntoView({block:"start",behavior:"smooth"}); }); }
