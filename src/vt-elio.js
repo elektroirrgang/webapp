@@ -138,7 +138,7 @@ const veRahmenText=d=>{ const x=veRahmen(d), z=veZahl(d); return [x.art==="hv"?`
 function veStart(kid,ort){ if(!veKiDa()){ toast("Elio braucht die KI – Claude-Key in Elio hinterlegen oder Firmen-KI einrichten"); return; }
   if(typeof AW!=="undefined") AW=null; const dl=$("#dlg"); if(dl) dl.classList.remove("aw"); closeOverlays();
   const k=kid&&kundeOf(kid);
-  VE={schritt:1,d:{reihen:[]},kid:k?k.id:"",ort:ort||"",verlauf:[],busy:false,warte:null,neuK:null,fertig:null};
+  veEntwurfWeg(); VE={schritt:1,d:{reihen:[]},kid:k?k.id:"",ort:ort||"",verlauf:[],busy:false,warte:null,neuK:null,fertig:null};
   veElio(`Alles klar, wir nehmen den Verteiler zusammen auf${k?` – bei **${k.name}**`:""}. Fotografier den **offenen Verteiler** (Abdeckung ab, möglichst gerade, Aufdrucke lesbar) – bei großen Schränken gern in Teilen –, dazu **Typenschild** und **Legende**. Mehrere Fotos auf einmal gehen auch.`,
     {chips:[["foto","Verteiler fotografieren",1],["legende","Legende fotografieren"]]});
   go({v:"vtelio"}); }
@@ -151,19 +151,20 @@ function veVorschau(d){ if(!(d.reihen||[]).length) return "";
   let bild=""; try{ bild=legVtView(L); }catch(e){ bild=""; }
   const ohne=L.eintraege.filter(e=>e._ohne).length;
   return `<div class="ve-karte"><div class="ve-kh"><span>${esc(veRahmenText(d))}</span><span>${veZahl(d).sk} Stromkreise</span></div><div class="ve-vt">${bild}</div>${ohne?`<p class="ve-hin">${ohne} Gerät${ohne>1?"e":""} ohne passenden Artikel in Materialliste/Katalog – wird ohne Artikelnummer eingesetzt.</p>`:""}</div>`; }
-function veView(){ if(!VE) return `<div class="narrow"><p class="meta">Keine Aufnahme aktiv.</p></div>`;
+function veView(){ if(!VE&&nav.g&&nav.id) veLaden(nav.g,nav.id); if(!VE) veEntwurfHolen();
+  if(!VE) return `<div class="narrow"><p class="meta">Keine Aufnahme aktiv.</p></div>`;
   const msg=m=>m.von==="ich"?`${m.bild?`<img class="ve-bild" src="${esc(m.bild)}" alt="">`:""}${m.text?`<div class="ve-b ich">${esc(m.text)}</div>`:""}`
     :`<div class="ve-b elio">${typeof elioMdLeicht==="function"?elioMdLeicht(m.text):esc(m.text).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")}</div>${m.kd?m.kd:""}${m.karte&&m===VE.verlauf.filter(x=>x.karte).pop()?veVorschau(VE.d):""}`;
   const letzte=VE.verlauf[VE.verlauf.length-1], chips=!VE.busy&&letzte&&letzte.von==="elio"&&letzte.chips;
   return `<div class="narrow ve">
-    <div class="ve-schritte">${VE_SCHRITTE.map((t,i)=>`<span class="${i<VE.schritt?"an":""}"><i></i>${esc(t)}</span>`).join("")}</div>
+    ${VE.projekt?"":`<div class="ve-schritte">`+VE_SCHRITTE.map((t,i)=>`<span class="${i<VE.schritt?"an":""}"><i></i>${esc(t)}</span>`).join("")+`</div>`}
     <div class="ve-chat" id="veChat">${VE.verlauf.map(msg).join("")}
       ${VE.busy?`<div class="ve-b elio denkt"><span class="ve-p"><i></i><i></i><i></i></span>${esc(VE.busy)}</div>`:""}
       ${chips?`<div class="ve-chips">${chips.map(([a,t,p,v])=>`<button type="button" class="ve-chip${p?" p":""}" data-act="veC" data-a="${esc(a)}" data-v="${esc(v||"")}">${esc(t)}</button>`).join("")}</div>`:""}</div>
     <form class="ve-ein" data-ve-form onsubmit="return false"><button type="button" class="ve-kam" data-act="veC" data-a="foto" aria-label="Foto aufnehmen">${icon("cam")}</button>
       <input id="veText" type="text" autocomplete="off" placeholder="${VE.warte==="text"?"Antworten …":"Antworten oder korrigieren …"}" ${VE.busy?"disabled":""}>
       <button type="submit" class="ve-send" data-act="veC" data-a="senden" aria-label="Senden">${icon("chev")}</button></form></div>`; }
-function veMale(){ if(nav.v!=="vtelio") return; render(); requestAnimationFrame(()=>{ const c=document.getElementById("veChat"); if(c){ const l=c.lastElementChild; if(l) l.scrollIntoView({block:"end",behavior:"smooth"}); } }); }
+function veMale(){ veMerken(); if(nav.v!=="vtelio") return; render(); requestAnimationFrame(()=>{ const c=document.getElementById("veChat"); if(c){ const l=c.lastElementChild; if(l) l.scrollIntoView({block:"end",behavior:"smooth"}); } }); }
 
 /* ---- KI: Entwurf mit Foto oder Anweisung aktualisieren ---- */
 async function veUpdate(anweisung,bilder,warten){ VE.busy=warten||"Elio liest …"; veMale();
@@ -172,22 +173,23 @@ async function veUpdate(anweisung,bilder,warten){ VE.busy=warten||"Elio liest �
     /* vom Elektriker schon geklärte Plätze (gleiche Platznummer, gleicher Gerätetyp) bleiben geklärt */
     if(Array.isArray(j.reihen)){ VE.d._alt=VE.d.reihen.flat().filter(a=>(a.weiss||a.fiOk)&&a.nr); VE.d.reihen=j.reihen.filter(r=>Array.isArray(r)&&r.length).map(r=>r.map(g=>({...g,weiss:false,ausLegende:false}))); }
     if(j.legende&&typeof j.legende==="object") VE.d.legende=j.legende;
-    if(Array.isArray(j.reihen)){ const alt=VE.d._alt||[]; veLegende({...VE.d,legende:{}}); VE.d.reihen.flat().forEach(g=>{ const w=alt.find(a=>a.nr===g.nr&&a.t===g.t); if(w&&w.weiss){ g.bez=w.bez; g.weiss=true; } if(w&&w.fiOk&&!g.versorgt){ g.fiOk=true; g.speist=w.speist; } }); }
+    if(Array.isArray(j.reihen)){ const alt=VE.d._alt||[]; veLegende({...VE.d,legende:{}}); VE.d.reihen.flat().forEach(g=>{ const w=alt.find(a=>a.nr===g.nr&&a.t===g.t); if(w&&w.weiss&&(!String(g.bez||"").trim()||g.bez===w.bez)){ g.bez=w.bez; g.weiss=true; } if(w&&w.fiOk&&!g.versorgt){ g.fiOk=true; g.speist=w.speist; } }); }
     delete VE.d._alt; veLegende(VE.d);
     if(j.rahmen&&typeof j.rahmen==="object") VE.d.rahmen={...(VE.d.rahmen||{}),...j.rahmen}; if(j.zaehler&&typeof j.zaehler==="object") VE.d.zaehler=j.zaehler;
     ["kunde_laut_foto","adresse_laut_foto"].forEach(k=>{ if(j[k]) VE.d[k]=String(j[k]).trim(); });
     VE.busy=false; return String(j.antwort||"Erledigt.").trim(); }
   catch(e){ VE.busy=false; VE.nochmal={anweisung,bilder,warten};
     veElio("Das hat gerade nicht geklappt: "+(e.message||"KI nicht erreichbar")+".",{chips:[["nochmal_senden",bilder&&bilder.length?`Nochmal senden (${bilder.length} Foto${bilder.length>1?"s":""})`:"Nochmal senden",1],...veChipsSchritt().map(c=>[c[0],c[1]])]}); veMale(); return null; } }
-function veChipsSchritt(){ return VE.schritt===1?[["foto","Weiteres Foto",1],["legende","Legende fotografieren"],["fertigfotos","Das war alles"]]:VE.schritt===2?[["weiter2","Weiter"]]:VE.schritt===3?[["kundesuche","Kunde suchen"]]:[["anlegen","Anlegen",1]]; }
+function veChipsSchritt(){ if(VE.projekt) return VE.offen?[["uebernehmen","Übernehmen",1],["verwerfen","Verwerfen"]]:[["foto","Foto schicken",1],["oeffnen","Zum Verteiler"]]; return VE.schritt===1?[["foto","Weiteres Foto",1],["legende","Legende fotografieren"],["fertigfotos","Das war alles"]]:VE.schritt===2?[["weiter2","Weiter"]]:VE.schritt===3?[["kundesuche","Kunde suchen"]]:[["anlegen","Anlegen",1]]; }
 
 async function veFoto(legende){ const F=await kiFotos(true); if(!F.length) return; const B=[]; for(const f of F){ try{ B.push(await kiBild(f,1400)); }catch(e){} } if(!B.length) return;
-  B.forEach(u=>veIch("",u)); const n=VE.d.reihen.length;
+  for(const u of B) veIch("",await veDaumen(u)); const n=VE.d.reihen.length;
   const anw=legende?`${B.length>1?"Die Fotos zeigen":"Das Foto zeigt"} die Legende bzw. Beschriftung des Verteilers. Ordne die Bezeichnungen zu und übernimm Kunde, Adresse und Verteilername, wenn sie draufstehen.`
     :VE.schritt===1?`${B.length>1?"Neue Fotos":"Neues Foto"} vom Verteiler (ganzer Schrank, einzelne Reihen oder Typenschild). Ergänze bzw. korrigiere den Entwurf; schon erfasste Reihen nur ändern, wenn das Foto sie zeigt – Position über die Platznummern bestimmen.`
     :`Zusätzliches Foto zum Verteiler – nutze es, um Bezeichnungen oder Geräte zu ergänzen oder zu korrigieren.`;
   veFotoWeiter(await veUpdate(anw,B,legende?"Elio liest die Legende …":"Elio liest den Verteiler …")); }
 function veFotoWeiter(a){ if(a==null) return;
+  if(VE.projekt){ VE.offen=true; veElio(a+"\n\nSo würde der Verteiler aussehen – übernehmen?",{karte:true,chips:veChipsSchritt()}); veMale(); return; }
   if(VE.schritt===2){ veElio(a,{karte:true}); veNaechsteFrage(); return; } veElio(a,{karte:true,chips:veChipsSchritt()}); veMale(); }
 
 /* Schritt 2: offene Plätze nacheinander klären */
@@ -247,8 +249,8 @@ function veAnlegen(){ try{ const k=kundeOf(VE.kid); if(!k) throw new Error("Kund
     g.verteiler.push({id:vId,name:r.name||"Verteiler",netz:r.netz||"",stand:ecHeute(),ersteller:wer,...veRahmen(VE.d)}); ecGebSpeichern(g);
     const L=vtL(g.id,vId); if(!L) throw new Error("Verteiler ließ sich nicht anlegen");
     L.eintraege=veEintraege(VE.d).map(e=>{ delete e._ohne; return e; }); legSpeichern(L);
-    const z=veZahl(VE.d); VE.fertig={gid:g.id,vId};
-    veElio(`Ist angelegt: **${r.name||"Verteiler"}** bei ${ecOrt(g.ortId).titel} – ${z.fi} FI, ${z.sk} Stromkreise. Was machen wir als Nächstes?`,{chips:[["oeffnen","Verteiler öffnen",1],["nochmal","Noch einen Verteiler aufnehmen"]]}); }
+    const z=veZahl(VE.d); VE.fertig={gid:g.id,vId}; VE.projekt=true; VE.schritt=5; VE.basis=JSON.stringify(VE.d); veEntwurfWeg();
+    veElio(`Ist angelegt: **${r.name||"Verteiler"}** bei ${ecOrt(g.ortId).titel} – ${z.fi} FI, ${z.sk} Stromkreise. Dieser Chat bleibt beim Verteiler: Du kannst jederzeit über „Mit Elio“ im Verteiler weitermachen, Fotos schicken oder Änderungen sagen.`,{chips:[["oeffnen","Verteiler öffnen",1],["nochmal","Noch einen Verteiler aufnehmen"]]}); }
   catch(e){ veElio("Anlegen ging nicht: "+(e.message||e),{chips:[["anlegen","Nochmal versuchen",1]]}); } veMale(); }
 
 /* ---- Eingaben ---- */
@@ -270,6 +272,7 @@ async function veText(t){ t=String(t||"").trim(); if(!t||!VE||VE.busy) return; v
   if(w==="bez"&&VE.frage&&!/\b(tausch|verschieb|lösch|entfern|reihe\s+\d|platz\s+\d|ändere|füg|neu)\b/i.test(t)&&t.split(/\s+/).length<=5){
     const g=VE.d.reihen[VE.frage.ri][VE.frage.pi]; g.bez=t; g.unsicher=false; g.weiss=true; veElio("Eingetragen.",{karte:false}); veNaechsteFrage(); veMale(); return; }
   const a=await veUpdate(`Der Elektriker sagt: „${t}“`,[],"Elio ändert …"); if(a==null) return;
+  if(VE.projekt){ VE.offen=true; veElio(a+"\n\nSo würde der Verteiler aussehen – übernehmen?",{karte:true,chips:veChipsSchritt()}); veMale(); return; }
   veElio(a,{karte:true}); if(VE.schritt===1) VE.verlauf[VE.verlauf.length-1].chips=veChipsSchritt(); else if(VE.schritt===2) veNaechsteFrage(); else if(VE.schritt===4) VE.verlauf[VE.verlauf.length-1].chips=veChipsSchritt(); veMale(); }
 function veChip(a,v,t){ if(!VE||VE.busy) return;
   if(a==="foto"){ veFoto(false); return; }
@@ -293,8 +296,56 @@ function veChip(a,v,t){ if(!VE||VE.busy) return;
   if(a==="umbenennen"){ VE.warte="umbenennen"; veElio("Wie soll der Verteiler heißen?"); veMale(); return; }
   if(a==="weiter2"){ veNaechsteFrage(); return; }
   if(a==="anlegen"){ veAnlegen(); return; }
-  if(a==="oeffnen"&&VE.fertig){ const x=VE.fertig; VE=null; vtOeffnen(x.gid,x.vId); return; }
+  if(a==="oeffnen"&&VE.fertig){ const x=VE.fertig; veMerken(true); VE=null; vtOeffnen(x.gid,x.vId); return; }
+  if(a==="uebernehmen"&&VE.projekt){ veAnwenden(); return; }
+  if(a==="verwerfen"&&VE.projekt){ try{ VE.d=JSON.parse(VE.basis); }catch(e){} VE.offen=false; veElio("Verworfen – der Verteiler bleibt wie er war.",{chips:veChipsSchritt()}); veMale(); return; }
   if(a==="nochmal"){ const kid=VE.kid, ort=VE.ort; veStart(kid,ort); return; } }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="veC"]'); if(!b) return; e.preventDefault(); e.stopPropagation(); veChip(b.dataset.a,b.dataset.v,b.textContent.trim()); });
 document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target&&e.target.id==="veText"){ e.preventDefault(); const x=e.target.value; e.target.value=""; veText(x); } });
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="veStart"]'); if(!b) return; e.preventDefault(); e.stopPropagation(); veStart(typeof AW!=="undefined"&&AW?AW.kid:"",typeof AW!=="undefined"&&AW?AW.ort:""); },true);
+
+/* ===== Elio als Projektmitarbeiter am Verteiler (Max 09.12.2026) =====
+   Der Chat gehört zum Verteiler (v.elio im Gebäude, damit beim Kunden): jederzeit fortsetzen, Fotos schicken, Änderungen sagen.
+   Änderungen zeigt Elio erst als Vorschau; „Übernehmen“ schreibt sie in den Verteiler. Vorhandene Einträge behalten ihre ID (Messwerte und Prüfungen hängen daran).
+   VORMERKEN (Max 09.12.2026): Kundendaten (Name, Adresse) von Fotos liest im Test Claude – später soll das nur über die Firmen-KI laufen, ohne Claude. */
+function veDaumen(u){ return new Promise(ok=>{ const i=new Image(); i.onload=()=>{ const f=Math.min(1,360/Math.max(i.naturalWidth,i.naturalHeight)), c=document.createElement("canvas"); c.width=Math.round(i.naturalWidth*f); c.height=Math.round(i.naturalHeight*f); c.getContext("2d").drawImage(i,0,0,c.width,c.height); ok(c.toDataURL("image/jpeg",.6)); }; i.onerror=()=>ok(""); i.src=u; }); }
+const veSauber=d=>JSON.parse(JSON.stringify(d,(k,v)=>k.startsWith("_")?undefined:v));
+let VE_MT=0;
+function veMerken(sofort){ if(!VE) return; clearTimeout(VE_MT); const tu=()=>{ if(!VE) return;
+    const dat={d:veSauber(VE.d),verlauf:(()=>{ let n=0; return VE.verlauf.slice(-120).reverse().map(m=>({von:m.von,text:m.text||"",bild:m.bild&&String(m.bild).length<60000&&n++<24?m.bild:"",karte:!!m.karte})).reverse(); })(),kid:VE.kid,ort:VE.ort,stand:Date.now()};
+    if(VE.fertig){ const g=DB.gebaeude.get(VE.fertig.gid), v=g&&g.verteiler.find(x=>x.id===VE.fertig.vId); if(!v) return; v.elio=dat; ecGebSpeichern(g); }
+    else { try{ localStorage.setItem("irrgang_elio_entwurf",JSON.stringify({...dat,schritt:VE.schritt})); }catch(e){} } };
+  if(sofort) tu(); else VE_MT=setTimeout(tu,1200); }
+function veEntwurfWeg(){ try{ localStorage.removeItem("irrgang_elio_entwurf"); }catch(e){} }
+function veEntwurfHolen(){ if(nav.g) return; let x=null; try{ x=JSON.parse(localStorage.getItem("irrgang_elio_entwurf")||"null"); }catch(e){} if(!x||!x.d) return;
+  VE={schritt:x.schritt||1,d:x.d,kid:x.kid||"",ort:x.ort||"",verlauf:x.verlauf||[],busy:false,warte:null,neuK:null,fertig:null};
+  VE.verlauf.push({von:"elio",text:"Da waren wir stehen geblieben – mach einfach weiter.",chips:veChipsSchritt()}); }
+/* Verteiler aus der App in den Entwurf übersetzen (wenn Elio einen Verteiler übernimmt, den er nicht selbst aufgenommen hat) */
+function veAusL(L){ const R=legReihen(L), reihen=R.map(r=>{ const A=[];
+    r.g.forEach(([e])=>{ const p=String(e.schutz||"");
+      if(e.art==="res"){ const v=A[A.length-1]; if(v&&v.t==="leer") v.te++; else A.push({t:"leer",te:1}); return; }
+      if(e.art==="kl"){ A.push({t:"kl",farbe:e.farbe||"n"}); return; }
+      if(e.art==="rcd"){ const m=/(\d+)\s*A.*?(\d+)\s*mA(?:.*?Typ\s*([A-Za-z]+))?/.exec(p)||[]; A.push({t:"rcd",in:+m[1]||40,idn:+m[2]||30,typ:m[3]||"A",te:legTE(e,L),artikel:e.mat||"",speist:e.speist==="links"?"links":"rechts",fiOk:true}); return; }
+      if(e.art==="sk"){ const m=/([BCDK])\s*(\d+)/i.exec(p)||[]; A.push({t:legIstRcbo(e)?"rcbo":"ls",char:(m[1]||"B").toUpperCase(),in:+m[2]||0,pole:+e.pole||1,bez:e.bez==="?"?"":e.bez||"",artikel:e.mat||"",weiss:!!(e.bez&&e.bez!=="?"),te:legTE(e,L)}); return; }
+      A.push({t:"ge",geraet:"sonstiges",bez:e.bez||"",artikel:e.mat||"",te:legTE(e,L)}); });
+    return A; });
+  const zs=L.zs, b=zs&&zs.bedarf||{};
+  return {rahmen:{art:L.art||"uv",montage:L.montage||"up",hersteller_geraete:L.gerHerst||"Hager",typenschild:zs&&zs.modell?zs.modell.hnr:"",name:L.titel||""},zaehler:L.art==="hv"?{hh:+b.hh||0,allg:+b.allg||0,wp:+b.wp||0,wb:+b.wb||0,pv:+b.pv||0,gew:+b.gew||0,res:+b.res||0}:{},legende:{},reihen}; }
+function veLaden(gid,vId){ const g=DB.gebaeude.get(gid), v=g&&g.verteiler.find(x=>x.id===vId), L=v&&vtL(gid,vId); if(!L) return;
+  const x=v.elio, k=L.kundeId&&kundeOf(L.kundeId);
+  VE={schritt:5,projekt:true,d:x&&x.d?x.d:veAusL(L),kid:L.kundeId||(x&&x.kid)||"",ort:g.ortId,verlauf:x&&x.verlauf?x.verlauf.slice():[],busy:false,warte:null,neuK:null,fertig:{gid,vId},offen:false};
+  if(!x||!x.d) VE.d=veAusL(L); else { const frisch=veAusL(L); VE.d.reihen=frisch.reihen; }   /* der Verteiler kann sich inzwischen in der App geändert haben – er ist maßgeblich */
+  veLegende(VE.d); VE.basis=JSON.stringify(VE.d);
+  VE.verlauf.push({von:"elio",text:`${x?"Weiter geht's":"Ich bin dabei"} – **${L.titel||"Verteiler"}**${k?` bei ${k.name}`:""}. Schick mir Fotos oder sag, was sich geändert hat (z. B. „Nr. 57 ist jetzt Wallbox, C32 3-polig“). Ich zeige dir die Änderung, du übernimmst sie.`,karte:true,chips:veChipsSchritt()}); }
+function veVtOeffnen(gid,vId){ if(!veKiDa()){ toast("Elio braucht die KI – Claude-Key in Elio hinterlegen oder Firmen-KI einrichten"); return; } VE=null; veLaden(gid,vId); if(!VE) return; go({v:"vtelio",g:gid,id:vId}); }
+/* Übernehmen: neue Einträge aus dem Entwurf, an gleicher Stelle mit gleicher Art und Absicherung bleibt der alte Eintrag samt ID (nur Bezeichnung neu) */
+function veAnwenden(){ try{ const f=VE.fertig, L=vtL(f.gid,f.vId); if(!L) throw new Error("Verteiler nicht gefunden");
+    const PA=legPlaetze(L), key=(p,e)=>p?`${p.r}:${p.von}:${e.art}`:"", M={}; legE(L).forEach(e=>{ const k=key(PA[e.id],e); if(k) M[k]=e; });
+    const neu=veEintraege(VE.d), PN=legPlaetze({...L,eintraege:neu}); let gleich=0, ge=0;
+    L.eintraege=neu.map(e=>{ delete e._ohne; const o=M[key(PN[e.id],e)];
+      if(o&&String(o.schutz||"")===String(e.schutz||"")&&legTE(o,L)===legTE(e,L)){ gleich++; const k={...o}; if(e.art==="sk"||e.art==="ge") k.bez=e.bez; if(e.umbruch) k.umbruch=true; else delete k.umbruch; if(e.speist) k.speist=e.speist; else delete k.speist; return k; }
+      if(o){ e.id=o.id; ge++; } return e; });
+    L.reihen=Math.max(+L.reihen||0,(VE.d.reihen||[]).length); legSpeichern(L);
+    VE.basis=JSON.stringify(VE.d); VE.offen=false; veElio(`Übernommen.${ge?` ${ge} Gerät${ge>1?"e":""} ersetzt.`:""}`,{chips:veChipsSchritt()}); }
+  catch(e){ veElio("Übernehmen ging nicht: "+(e.message||e),{chips:veChipsSchritt()}); } veMale(); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="veVt"]'); if(!b) return; e.preventDefault(); e.stopPropagation(); veVtOeffnen(nav.g,nav.id); },true);
