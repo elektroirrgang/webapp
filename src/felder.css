@@ -2339,6 +2339,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   html body.ohne-dock nav.navbar{display:none!important}
   html body.ohne-dock.has-nav main{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
   html body.ohne-dock.has-nav .fab{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+  html body.ohne-dock .ve-ein{bottom:0;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+  html body.ohne-dock .ve{padding-bottom:96px}
 }
 /* ===== Parken (parken.js): Karte auf der Kunden-/Standortseite ===== */
 .kx-live-sek .kx-live+.kx-live{margin-top:8px}

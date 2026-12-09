@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.164">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.165">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -3378,6 +3378,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   html body.ohne-dock nav.navbar{display:none!important}
   html body.ohne-dock.has-nav main{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
   html body.ohne-dock.has-nav .fab{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+  html body.ohne-dock .ve-ein{bottom:0;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+  html body.ohne-dock .ve{padding-bottom:96px}
 }
 /* ===== Parken (parken.js): Karte auf der Kunden-/Standortseite ===== */
 .kx-live-sek .kx-live+.kx-live{margin-top:8px}
@@ -7223,7 +7225,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.164 · 09.12.2026";
+const APP_VERSION="1.97.165 · 09.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
