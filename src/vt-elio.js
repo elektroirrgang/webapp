@@ -118,7 +118,7 @@ function veZs(d,b){ const r=d.rahmen||{}, typ=String(r.typenschild||"").toUpperC
   const vf=felder.find(f=>f.typ==="v"), apz=r.apz==="oben"||r.apz==="unten"?{feldId:vf.id,lage:r.apz}:null;
   const zs={felder,apz,zp:[],hoehe,hersteller:zb||/hager/i.test(String(r.typenschild||""))?"hager":"",steuerbar:zsBedarfSteuer(b),bedarf:{...b},...(typ?{modell:{h:zb?"hager":"",hnr:typ,name:zb?`univers Z${hoehe?`, ${hoehe} mm`:""}, ${felder.length}-feldig`:"laut Typenschild",bild:""}}:{})};
   zsZpAusBedarf(zs,b); return Object.assign(zsAbgleich(zs),{bestand:true}); }
-const veOffen=g=>(g.t==="ls"||g.t==="rcbo")&&!g.weiss&&(!String(g.bez||"").trim()||g.unsicher);
+const veOffen=g=>(g.t==="ls"||g.t==="rcbo")&&!g.weiss&&!String(g.bez||"").trim();
 const veZahl=d=>{ const A=(d.reihen||[]).flat(); return {reihen:(d.reihen||[]).length,fi:A.filter(g=>g.t==="rcd").length,sk:A.filter(g=>g.t==="ls"||g.t==="rcbo").length,res:A.filter(g=>String(g.bez||"").toLowerCase()==="reserve").length,offen:A.filter(veOffen).length,zp:Object.values(d.zaehler||{}).reduce((a,v)=>a+(+v||0),0)}; };
 const veRahmenText=d=>{ const x=veRahmen(d), z=veZahl(d); return [x.art==="hv"?`Zählerschrank${x.zs&&x.zs.modell?" "+x.zs.modell.hnr:""} · ${z.zp||1} Zählerplatz${(z.zp||1)>1?"e":""}${x.zs?` · ${zsReihenSumme(x.zs,0)} Reihen`:""}`:x.art==="gw"?"Gewerbe-/Standverteiler":x.typFrei?"Kleinverteiler (freie Größe)":`${(d.rahmen||{}).typenschild?"Hager volta "+d.rahmen.typenschild:`Hager volta ${x.reihen}-reihig`}`,{up:"Unterputz",ap:"Aufputz",hw:"Hohlwand"}[x.montage],`Geräte ${awHerstKurz?awHerstKurz(x.gerHerst):x.gerHerst}`].filter(Boolean).join(" · "); };
 
@@ -181,6 +181,11 @@ function veFotoWeiter(a){ if(a==null) return;
 /* Schritt 2: offene Plätze nacheinander klären */
 function veNaechsteFrage(){
   if(VE.schritt===2){ let ri=-1,pi=-1; VE.d.reihen.some((r,i)=>r.some((g,j)=>{ if(veOffen(g)){ ri=i; pi=j; return true; } return false; }));
+    if(ri>=0&&!VE.einzeln){ /* mehrere unbeschriftete Automaten nebeneinander: einmal fragen */
+      const R=VE.d.reihen[ri]; let bis=pi; while(bis+1<R.length&&veOffen(R[bis+1])) bis++;
+      if(bis>pi){ const G=R.slice(pi,bis+1), a=G[0].nr, z=G[G.length-1].nr, w=[...new Set(G.map(g=>g.in?`${g.char||""}${g.in}`:"?"))].join("/");
+        VE.frage={ri,pi,bis}; VE.warte="bezgrp";
+        veElio(`**${a&&z?`Nr. ${a}–${z}`:`Reihe ${ri+1}, Platz ${pi+1}–${bis+1}`}**: ${G.length} Automaten ${w} ohne Bezeichnung. Was ist das?`,{chips:[["grpres","Alle Reserve",1],["grpeinzeln","Einzeln durchgehen"],["grpunb","Unbekannt lassen"]]}); veMale(); return; } }
     if(ri>=0){ const g=VE.d.reihen[ri][pi]; VE.frage={ri,pi}; VE.warte="bez";
       veElio(`Was hängt an **${g.nr?`Nr. ${g.nr}`:`Reihe ${ri+1}, Platz ${pi+1}`}** (${g.t==="rcbo"?"FI/LS ":"Automat "}${g.in?`${g.char||""}${g.in}`:"Wert nicht lesbar"}${+g.pole===3?", 3-polig":""}, Reihe ${ri+1})?${g.bez&&g.unsicher?` Ich hab „${g.bez}“ gelesen, bin mir aber nicht sicher.`:""}`,
         {chips:[...(g.bez&&g.unsicher?[["bezok",`Ja, „${g.bez.slice(0,18)}“`,1]]:[]),["bez","Reserve","","Reserve"],["unbekannt","Unbekannt lassen"],["alleunbekannt","Rest unbekannt lassen"]]}); veMale(); return; }
@@ -188,8 +193,8 @@ function veNaechsteFrage(){
     if(!(VE.d.rahmen||(VE.d.rahmen={})).name){ VE.warte="name"; veElio("Alle Plätze sind geklärt. Wie heißt der Verteiler?",{chips:(veRahmen(VE.d).art==="hv"?["HV","Zählerschrank","HV Allgemein"]:["UV EG","UV KG","UV OG","HV"]).map(n=>["name",n,"",n])}); veMale(); return; }
     veSchritt3(); return; }
 }
-function veSchritt2(){ VE.schritt=2; VE.warte=null; const z=veZahl(VE.d);
-  veElio(`Gut, ich hab **${z.reihen} Reihe${z.reihen===1?"":"n"}** mit ${z.fi} FI und ${z.sk} Automaten – ${veRahmenText(VE.d)}.${z.offen?` ${z.offen===1?"Ein Platz ist":z.offen+" Plätze sind"} noch unklar – die gehen wir kurz durch.`:""} Korrigieren kannst du jederzeit unten, auch per Sprache („tausch Reihe 2 und 3“, „ist Aufputz“, „Geräte sind Schneider“).`,{karte:true});
+function veSchritt2(){ VE.schritt=2; VE.warte=null; const z=veZahl(VE.d), uns=VE.d.reihen.flat().filter(g=>g.unsicher&&g.t!=="leer").map(g=>g.nr).filter(Boolean);
+  veElio(`Gut, ich hab **${z.reihen} Reihe${z.reihen===1?"":"n"}** mit ${z.fi} FI und ${z.sk} Automaten – ${veRahmenText(VE.d)}.${z.offen?` ${z.offen===1?"Ein Platz ist":z.offen+" Plätze sind"} noch ohne Bezeichnung – die gehen wir kurz durch.`:""}${uns.length?` Nicht sicher lesen konnte ich die Werte bei Nr. ${uns.slice(0,8).join(", ")}${uns.length>8?" …":""} – schau in der Zeichnung kurz drüber.`:""} Korrigieren kannst du jederzeit unten, auch per Sprache („tausch Reihe 2 und 3“, „ist Aufputz“, „Geräte sind Schneider“).`,{karte:true});
   veNaechsteFrage(); }
 
 /* Schritt 3: Kunde */
@@ -240,6 +245,7 @@ async function veText(t){ t=String(t||"").trim(); if(!t||!VE||VE.busy) return; v
     else if(T.length){ veElio("Welcher davon?",{chips:[...T.map(k=>["kwahl",k.name,"",k.id]),["kneu","Neuer Kunde"]]}); }
     else { VE.d.kunde_laut_foto=t; veElio(`„${t}“ finde ich nicht. Soll ich den Kunden neu anlegen?`,{chips:[["kneu","Neu anlegen",1],["kandere","Anders suchen"]]}); } veMale(); return; }
   /* Antwort auf „Was hängt an Platz …?“ – kurze Antworten direkt, längere Sätze versteht die KI */
+  if(w==="bezgrp"&&VE.frage&&VE.frage.bis!=null&&t.split(/\s+/).length<=5){ VE.d.reihen[VE.frage.ri].slice(VE.frage.pi,VE.frage.bis+1).forEach(g=>{ g.bez=t; g.weiss=true; }); veElio("Eingetragen.",{karte:false}); veNaechsteFrage(); veMale(); return; }
   if(w==="bez"&&VE.frage&&!/\b(tausch|verschieb|lösch|entfern|reihe\s+\d|platz\s+\d|ändere|füg|neu)\b/i.test(t)&&t.split(/\s+/).length<=5){
     const g=VE.d.reihen[VE.frage.ri][VE.frage.pi]; g.bez=t; g.unsicher=false; g.weiss=true; veElio("Eingetragen.",{karte:false}); veNaechsteFrage(); veMale(); return; }
   const a=await veUpdate(`Der Elektriker sagt: „${t}“`,[],"Elio ändert …"); if(a==null) return;
@@ -250,6 +256,9 @@ function veChip(a,v,t){ if(!VE||VE.busy) return;
   veIch(t);
   if(a==="fertigfotos"){ if(!VE.d.reihen.length){ veElio("Ich hab noch keine Reihe. Fotografier zuerst den Verteiler.",{chips:[["foto","Verteiler fotografieren",1]]}); veMale(); return; } veSchritt2(); veMale(); return; }
   if(a==="bez"||a==="bezok"||a==="unbekannt"){ const f=VE.frage; if(f){ const g=VE.d.reihen[f.ri][f.pi]; if(a==="bez") g.bez=v; if(a==="unbekannt"&&!g.bez) g.bez=""; g.unsicher=false; g.weiss=true; } veNaechsteFrage(); return; }
+  if(a==="grpres"||a==="grpunb"||a==="grpeinzeln"){ const f=VE.frage; if(f&&f.bis!=null){ const G=VE.d.reihen[f.ri].slice(f.pi,f.bis+1);
+      if(a==="grpeinzeln"){ VE.einzeln=true; VE.frage=null; veNaechsteFrage(); VE.einzeln=false; return; }
+      G.forEach(g=>{ g.bez=a==="grpres"?"Reserve":""; g.weiss=true; }); } veNaechsteFrage(); return; }
   if(a==="alleunbekannt"){ VE.d.reihen.flat().forEach(g=>{ if(veOffen(g)){ g.weiss=true; g.unsicher=false; } }); veNaechsteFrage(); return; }
   if(a==="name"){ (VE.d.rahmen||(VE.d.rahmen={})).name=v; VE.warte=null; veSchritt3(); return; }
   if(a==="kja"){ veKundeGewaehlt(VE.vorschlag); return; } if(a==="kwahl"){ veKundeGewaehlt(v); return; }
