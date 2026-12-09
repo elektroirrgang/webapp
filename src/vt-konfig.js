@@ -282,7 +282,7 @@ document.addEventListener("keydown",ev=>{ const L=legAkt(); if(!L||!legWsAktiv(L
 /* ===== Reihen verschieben (Max 09.12.2026: Chef wollte Hutschienen tauschen, z. B. 2 Reihen Automaten, dann Zähler, dann wieder Automaten) =====
    Eine Reihe wird als Block mit der Nachbarreihe getauscht. Die Reihenfolge der Einträge bestimmt auch, welcher RCD welche Stromkreise schützt –
    ändert sich dadurch eine Zuordnung, sagt die Meldung das, und „Rückgängig“ stellt den alten Stand wieder her. */
-function rhRcdZuordnung(E){ const M={}; let rcd=""; E.forEach(e=>{ if(e.art==="gr") rcd=""; else if(e.art==="rcd") rcd=e.id; else if(e.art==="sk"){ if(legIstRcbo(e)) rcd=""; M[e.id]=rcd; } }); return M; }
+const rhRcdZuordnung=E=>legRcdMap(E);
 /* eine Reihe als Block mit der Nachbarreihe tauschen (nur die Einträge, ohne Speichern) */
 function rhTausch(L,ri,richtung){ const R=legReihen(L), a=R[ri], b=R[ri+richtung]; if(!a||!b) return false; const E=legE(L);
   const [o,u]=richtung<0?[b,a]:[a,b], oI=o.g.map(([,i])=>i), uI=u.g.map(([,i])=>i);
