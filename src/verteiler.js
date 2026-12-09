@@ -87,7 +87,9 @@ function vtListenItem({g,v}){ const o=ecOrt(g.ortId), n=g.stromkreise.filter(s=>
 function vtOeffnen(gid,vid){ let g=gid;
   if(!vtL(g,vid)){ const x=live("gebaeude").find(r=>(r.verteiler||[]).some(v=>v.id===vid)); if(x) g=x.id; }
   if(!vtL(g,vid)){ toast("Verteiler nicht gefunden – bitte einmal neu laden"); return; }
-  const vor=nav; try{ go({v:"vt",g,id:vid}); }catch(err){ console.error(err); nav=vor; try{ render(); }catch(_){} const st=String(err&&err.stack||""), F=[]; st.split("\n").forEach(z=>{ const m=z.match(/(?:at\s+(?:\S+\.)?(\w+)\s*\(|^(\w+)@).*?:(\d+):\d+/); if(m){ const k=(m[1]||m[2])+":"+m[3]; if(!F.includes(k)) F.push(k); } });
+  const vor=nav, lim=Error.stackTraceLimit; Error.stackTraceLimit=100000; try{ go({v:"vt",g,id:vid}); Error.stackTraceLimit=lim; }catch(err){ Error.stackTraceLimit=lim; console.error(err); nav=vor; try{ render(); }catch(_){} const st=String(err&&err.stack||""), F=[]; st.split("\n").forEach(z=>{ const m=z.match(/(?:at\s+(?:\S+\.)?(\w+)\s*\(|^(\w+)@).*?:(\d+):\d+/); if(m){ const k=(m[1]||m[2])+":"+m[3]; F.push(k); } });
+    /* Schleife finden: die am häufigsten wiederholten Aufrufe zeigen */
+    const Z={}; F.forEach(k=>Z[k]=(Z[k]||0)+1); const oft=Object.entries(Z).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,n])=>k+"×"+n); F.length=0; F.push(...oft);
     toast("Verteiler lässt sich nicht öffnen: "+String(err&&err.message||err).slice(0,80)+(F.length?" · "+F.slice(0,6).join(" › "):""),"OK",()=>{}); } }
 function vtZuruck(gid){ const g=vtGeb(gid), o=g&&ecOrt(g.ortId); return o&&o.standort?{v:"standort",id:o.standort.id}:o&&o.kunde?{v:"kunde",id:o.kunde.id}:{v:"anlagen"}; }
 

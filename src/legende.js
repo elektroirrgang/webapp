@@ -210,7 +210,7 @@ const legBauart=L=>[{hv:"Zählerschrank / HV",uv:"Unterverteiler",gw:"Gewerbe / 
 /* Breite in TE. Dreipolige LS sind mindestens 3 TE breit – auch wenn aus der Aufnahme noch die Breite eines 1-poligen Artikels (1 TE) gespeichert ist */
 /* Geräte belegen ganze TE (Max 28.11.2026: „5,1 TE geht nicht“) – nur schmale Klemmen aus dem Katalog bleiben in Millimetern */
 const legTeRund=t=>t>=.72?Math.max(1,Math.round(t)):t;
-const legTE=e=>e.katalog?gkTE(e):e.art==="kl"?1:e.art==="sk"&&+e.pole===3?Math.max(3,+e.te||3):legTeRund(+e.te||(e.art==="rcd"?4:1));
+const legTE=(e,L)=>e.katalog?gkTE(e,L):e.art==="kl"?1:e.art==="sk"&&+e.pole===3?Math.max(3,+e.te||3):legTeRund(+e.te||(e.art==="rcd"?4:1));
 /* FI/LS (RCBO) hat seinen eigenen Fehlerstromschutz: gehört NIE unter den RCD davor und beendet dessen Gruppe */
 const legIstRcbo=e=>!!e&&e.art==="sk"&&/FI\s*\/\s*LS|LS\s*\/\s*FI|RCBO/i.test(e.schutz||"");
 const legOffen=e=>e.art==="sk"&&/^\s*\??\s*$/.test(e.bez||"");
@@ -232,12 +232,12 @@ function legListeView(L){ const E=legE(L), zu=L.fertig, B=[], PL=legPlaetze(L); 
 const LEG_MM_TE=18, LEG_UEBER=32, LEG_HS_ID="asset_dbd1994461c0e19d";   /* Nutzbreite je TE; Schiene ragt links und rechts über die Öffnung hinaus (volta VZ551N: 280 mm für 12 TE) */
 const legNutz=L=>(+L.teReihe||12)*LEG_MM_TE;
 function legMm(e,L){ if(e.art==="gr") return 0; if(e.katalog&&+e.katalog.widthMm>0) return +e.katalog.widthMm;
-  const t=legTE(e), a=typeof gkFuerEintrag==="function"&&gkFuerEintrag(e), w=a&&a.dimension&&+a.dimension.width;
+  const t=legTE(e,L), a=typeof gkFuerEintrag==="function"&&gkFuerEintrag(e), w=a&&a.dimension&&+a.dimension.width;
   if(w&&t>=1&&w/t>=16.5&&w/t<=19) return w;   /* Breite aus dem Katalog, wenn sie zur TE-Zahl passt */
   if(w&&t<1) return w;
   return t*(typeof gkPitch==="function"?gkPitch(L):17.5); }
 function legReihen(L){ const n=+L.teReihe||12, nutz=legNutz(L), R=[]; let r=null;
-  legE(L).forEach((e,i)=>{ if(e.art==="gr") return; const w=Math.min(legTE(e),n), mm=Math.min(legMm(e,L),nutz); if(!r||e.umbruch||r.mm+mm>nutz+.5){ r={te:0,mm:0,g:[]}; R.push(r); } r.g.push([e,i,w,mm]); r.te+=w; r.mm+=mm; });
+  legE(L).forEach((e,i)=>{ if(e.art==="gr") return; const w=Math.min(legTE(e,L),n), mm=Math.min(legMm(e,L),nutz); if(!r||e.umbruch||r.mm+mm>nutz+.5){ r={te:0,mm:0,g:[]}; R.push(r); } r.g.push([e,i,w,mm]); r.te+=w; r.mm+=mm; });
   return R; }
 /* Gezeichneter Verteiler: Geräte schlicht und herstellerneutral, feste Größe (50 px je TE), darunter Beschriftung wie im Streifen */
 const LEG_P=50;
@@ -955,7 +955,7 @@ const LEG_WS_MQ=typeof matchMedia==="function"?matchMedia("(min-width:1100px) an
 function legWsAktiv(L){ return !!(LEG_WS_MQ&&LEG_WS_MQ.matches&&L&&(nav.v==="legende"||nav.v==="vt")&&legTab(L)==="sk"); }
 function legWsAus(){ if(typeof AW!=="undefined"&&AW&&AW.panel) AW=null; }
 if(LEG_WS_MQ&&LEG_WS_MQ.addEventListener) LEG_WS_MQ.addEventListener("change",()=>{ legWsAus(); if(typeof render==="function") render(); });
-function legWsZahlen(L){ const E=legE(L).filter(e=>e.art!=="gr"), te=E.reduce((s,e)=>s+legTE(e),0), n=+L.teReihe||12, ges=(+L.reihen||0)*n;
+function legWsZahlen(L){ const E=legE(L).filter(e=>e.art!=="gr"), te=E.reduce((s,e)=>s+legTE(e,L),0), n=+L.teReihe||12, ges=(+L.reihen||0)*n;
   return {te:Math.round(te*10)/10,ges,sk:legSkZahl(L),rcd:E.filter(e=>e.art==="rcd").length,offen:E.filter(legOffen).length}; }
 /* Bild eines Eintrags für die Leiste: Katalog, angepasster Aufdruck, Herstellerfoto oder bisheriges Bild */
 function legWsBild(e){ if(e.katalog&&e.katalog.data) return e.katalog.data; const ka=typeof gkFuerEintrag==="function"&&gkFuerEintrag(e); if(ka) return gkBildURL(ka);
