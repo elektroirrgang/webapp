@@ -41,7 +41,10 @@ function gkPayload(a,data){ const d=a.dimension;if(!Number.isFinite(d.width)||d.
 function gkTechnik(a){const p=a.params||{},rcd=a.type==="QD",sk=["QF","QFD"].includes(a.type),art=rcd?"rcd":sk?"sk":"ge",pole=sk&&/^(3|4)/.test(String(p.poles))?3:1;
  return {art,pole,schutz:rcd?[[p.amperage&&p.amperage+" A",p.residualCurrent&&p.residualCurrent+" mA"].filter(Boolean).join(" / "),p.RCDtype&&"Typ "+p.RCDtype].filter(Boolean).join(" "):sk?`${p.curve||""}${p.amperage||""}${a.type==="QFD"?" FI/LS":""}`:""};}
 function gkPitch(L){return [17.5,18].includes(+L?.teMm)?+L.teMm:legGerTe(L||{});}
-function gkTE(e,L){const t=e.katalog.widthMm/gkPitch(L||legAkt()||{});return e.katalog.widthMm>=13?Math.max(1,Math.round(t)):t;}
+/* Max 09.12.2026 (Endlosschleife beim Öffnen): ohne L nicht legAkt() fragen, solange vtL den Verteiler gerade baut –
+   vtL → Volta-Nummern → legTE → gkTE → legAkt → vtL … */
+let GK_TE_IN=false;
+function gkTE(e,L){ if(!L&&!GK_TE_IN){ GK_TE_IN=true; try{ L=legAkt(); }finally{ GK_TE_IN=false; } } const t=e.katalog.widthMm/gkPitch(L||{});return e.katalog.widthMm>=13?Math.max(1,Math.round(t)):t;}
 function gkExtents(row,L,H){const scale=LEG_P/18,a=row.g.map(([e])=>{ if(e.katalog) return e.katalog; const k=gkFuerEintrag(e); return k?{frontCenterMm:Number.isFinite(k.dimension.faceCenterFromTop)?k.dimension.faceCenterFromTop:k.dimension.height/2,heightMm:k.dimension.height}:null; }).filter(Boolean);return {top:Math.min(0,...a.map(a=>H/2-a.frontCenterMm*scale)),bottom:Math.max(H,...a.map(a=>H/2+(a.heightMm-a.frontCenterMm)*scale))};}
 function gkEintrag(a,payload,L){const tech=gkTechnik(a),p=typeof pdZuGk==="function"?pdZuGk(a):null;return {id:uid(),...tech,kz:tech.art==="ge"?"":awKz(L,tech.art).kz,bez:[a.manufacturer,a.model].join(" "),te:payload.widthMm/gkPitch(L),katalog:payload,...(p?{prod:p.id}:{})};}
 async function gkWahl(id){if(!GK||GK.busy)return;const state=GK,a=GK_MAP.get(id),L=legAkt();if(!a||!L||L.fertig)return;state.busy=true;gkGrid();
