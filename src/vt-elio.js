@@ -16,7 +16,7 @@ Du bekommst den bisherigen Entwurf als JSON und eine neue Information (Fotos und
  "legende":{"13":"Wintergarten","14":"Küche/Essen/Wohnen"},
  "reihen":[[{"t":"leer","te":12}],
            [{"t":"ls","artikel":"MBS116","char":"B","in":16,"pole":1}],
-           [{"t":"ls","artikel":"MBS132","char":"B","in":32,"pole":1},{"t":"leer","te":5},{"t":"rcd","artikel":"CDA440D","in":40,"idn":30,"typ":"A","pole":4}],
+           [{"t":"ls","artikel":"MBS132","char":"B","in":32,"pole":1},{"t":"leer","te":5},{"t":"rcd","artikel":"CDA440D","in":40,"idn":30,"typ":"A","pole":4,"versorgt":"13-27"}],
            [{"t":"rcbo","artikel":"","char":"B","in":16,"idn":30,"typ":"A","te":2},{"t":"kl","farbe":"n|pe"},{"t":"ge","geraet":"hauptschalter|uess|schuetz|stromstoss|treppenlicht|klingeltrafo|neozed|zeitschaltuhr|netzteil|sonstiges","artikel":"","pole":3,"te":3}]],
  "kunde_laut_foto":"","adresse_laut_foto":"",
  "antwort":"1–3 kurze Sätze an den Elektriker (du-Form): was du erkannt hast und was noch fehlt oder unsicher ist – keine Aufzählung aller Geräte"}
@@ -26,6 +26,7 @@ Regeln:
 - artikel: Aufdruck auf dem Gerät genau übernehmen. Hager-Automaten: M + Charakteristik (B/C) + Serie (S/N) + Polzahl + Nennstrom zweistellig, z. B. MBS116 = B16 1-polig, MBS132 = B32 1-polig, MCN316 = C16 3-polig. Jeder Automat mit eigenem Griff ist ein eigener Eintrag – drei einzelne LS nebeneinander sind drei Einträge, kein 3-poliger.
 - char/in/idn/typ/pole nur aus Aufdruck, Artikel oder Anweisung. Nicht erkennbar: weglassen und "unsicher":true setzen. Nichts erfinden, keine Standardwerte raten.
 - Legende/Beschriftungsliste: daraus KEINE Geräte anlegen. Die Bezeichnungen kommen unter "legende", Schlüssel = Platznummer, Wert = Text in normaler Schreibweise statt GROSSBUCHSTABEN, eindeutige Abkürzungen ausgeschrieben („Schlafzi“ → „Schlafzimmer“). Durchgestrichenes gilt nicht, Darübergeschriebenes schon; „dto.“ und Gänsefüßchen = Text der Zeile darüber (mit Zusatz wie „DG“). Zeilen wie „FI-Schutzschalter“ oder „Sicherungen 13–27“ beschreiben das Gerät auf dieser Nummer.
+- versorgt (nur RCD): Platznummern der Automaten, die dieser RCD versorgt, z. B. "13-27" – aus der Legende oder der sichtbaren Verdrahtung; sonst weglassen.
 - art: hv = Zählerschrank (Zählerfeld mit Zählerplatz/Zähler). Zähler, SLS, Hauptschalter und Überspannungsschutz im Zählerfeld sind KEINE Reihengeräte: Zähleranzahl unter "zaehler" (hh Haushalt, allg Allgemein, wp Wärmepumpe, wb Wallbox, pv PV, gew Gewerbe, res Reserveplatz), Feldaufteilung links → rechts unter "rahmen.felder" (z = Zählerfeld mit Anzahl Zählerplätze, v = Verteilerfeld mit Anzahl Reihen, m = Multimedia). APZ nur angeben, wenn ein APZ-Feld zu sehen ist.
 - Hager univers Z: Typenschild ZB + Höhenziffer + Feldzahl …, Höhenziffer 2 = 950 mm (Verteilerfeld 6 Reihen), 3 = 1100 mm (7 Reihen), 5 = 1400 mm (9 Reihen). Beispiel ZB22EL26F1 = 950 mm, 2 Felder. uv = Unter-/Kleinverteiler (Hager volta VU + Reihenzahl …), gw = Gewerbe-/Standverteiler.
 - bez am Gerät nur, wenn direkt auf dem Gerät lesbar oder vom Elektriker gesagt.
@@ -93,7 +94,9 @@ function veTeil(g,d){ const H=veHerst(d), M=awGeraete(), T=m=>matTech(m)||{};
     if(a){ const T2=gkTechnik(a), te=Math.max(1,Math.round(a.dimension.width/kfPitch({teMm:18}))); return {art:T2.art,bez:g.bez||a.model,schutz:T2.schutz,pole:T2.pole,te,...(a.article&&kfAsset(a.article)?{mat:a.article}:{gk:a.id})}; } }
   return {art:"ge",bez:g.bez||({hauptschalter:"Hauptschalter",uess:"Überspannungsschutz",schuetz:"Schütz",stromstoss:"Stromstoßschalter",treppenlicht:"Treppenlichtautomat",klingeltrafo:"Klingeltrafo",neozed:"NEOZED",zeitschaltuhr:"Zeitschaltuhr",netzteil:"Netzteil"}[g.geraet]||"Gerät"),schutz:"",pole:1,te:+g.te||+g.pole||1,kb:"K",_ohne:true}; }
 function veEintraege(d){ const E=[]; (d.reihen||[]).forEach((R,ri)=>{ let erst=true; R.forEach(g=>{ const n=g.t==="leer"?Math.max(1,Math.min(12,Math.round(+g.te||1))):1;
-    for(let k=0;k<n;k++){ const t=veTeil(g,d); t.id=uid(); if(ri&&erst) t.umbruch=true; erst=false; E.push(t); } }); }); return E; }
+    for(let k=0;k<n;k++){ const t=veTeil(g,d); t.id=uid(); if(ri&&erst) t.umbruch=true; erst=false; if(t.art==="rcd"&&veSpeistLinks(g)) t.speist="links"; E.push(t); } }); }); return E; }
+/* FI versorgt die Automaten links davon (FI am Reihenende): aus „versorgt“ (Platznummern) oder dem Legendentext „Sicherungen 13–27“ */
+function veSpeistLinks(g){ const t=String(g.versorgt||g.legende||""), m=/(\d+)\s*[-–]\s*(\d+)/.exec(t); if(m&&g.nr) return +m[2]<+g.nr; return g.versorgt==="links"; }
 /* Legende nach Platznummer (Nummernstreifen: 12 je Reihe) auf die Geräte legen – fest im Code, nicht von der KI geraten */
 const veTE=(g,d)=>g.t==="leer"?Math.max(1,Math.round(+g.te||1)):Math.max(1,+veTeil(g,d).te||1);
 function veLegende(d){ const Lg=d.legende||{};
@@ -104,7 +107,7 @@ function veLegende(d){ const Lg=d.legende||{};
 function veRahmen(d){ const r=d.rahmen||{}, art=["hv","gw"].includes(r.art)?r.art:"uv", montage=["ap","hw"].includes(r.montage)?r.montage:"up", H=veHerst(d);
   const x={art,montage,teReihe:12,gerHerst:H,...((art==="uv"||art==="gw")?{bst:{bestand:true}}:{})};
   if(art==="hv"){ const b={...zsBedarfStd(),hh:0}; Object.entries(d.zaehler||{}).forEach(([k,v])=>{ if(k in b) b[k]=Math.max(0,Math.min(18,+v||0)); }); if(zsBedarfZp(b)<1) b.hh=1;
-    Object.assign(x,{zs:veZs(d,b)}); x.reihen=Math.max(zsReihenSumme(x.zs,0),(d.reihen||[]).length,1); }
+    Object.assign(x,{zs:veZs(d,b)}); if(x.zs.hersteller==="hager"||(d.legende&&Object.keys(d.legende).length)) x.nrAbdeckung=true;   /* Nummernstreifen 1, 2, 3 … wie im Schrank */ x.reihen=Math.max(zsReihenSumme(x.zs,0),(d.reihen||[]).length,1); }
   else { const n=Math.max(+r.reihen||0,(d.reihen||[]).length,1); x.reihen=n; if(art==="uv"&&(n>5||r.schrank&&!/volta/i.test(r.schrank))) x.typFrei=true; }
   return x; }
 /* Zählerschrank wie im Assistenten (Bestand): Felder wie verbaut, Höhe aus dem Typenschild, Zählerplätze aus dem Bedarf */
