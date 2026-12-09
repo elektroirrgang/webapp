@@ -2899,6 +2899,15 @@ button.hb-fz-c{cursor:pointer}button.hb-fz-c:active{filter:brightness(.95)}.hb-f
 .nfc-fz{display:flex;align-items:center;gap:4px;margin-top:6px}.nfc-fz small{flex:1;font-size:12px;color:var(--on-sv)}
 .nfc-fbtn{display:inline-flex;align-items:center;gap:8px}
 .nfc-ta{width:100%;box-sizing:border-box;border:0;border-radius:12px;padding:10px 12px;background:var(--sc);color:var(--on-surface);font-family:inherit;font-size:14px;line-height:1.4;resize:vertical}
+.nfc-plan{padding:14px 16px}
+.nfc-pl-k{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.nfc-pl-k b{font-size:15px}.nfc-pl-k span{font-size:14px;font-weight:700;color:var(--on-sv)}
+.nfc-bar{height:8px;margin:10px 0 8px;border-radius:4px;background:var(--sc-highest);overflow:hidden}.nfc-bar i{display:block;height:100%;border-radius:4px;background:var(--primary);transition:width .3s}
+.nfc-pl-s{display:block;font-size:13px;line-height:1.4;color:var(--on-sv)}
+.nfc-pl{margin-top:8px}
+.nfc-pl .li[aria-pressed="true"],.list .li[data-act="nfcPlanSetzen"][aria-pressed="true"]{background:var(--sec-c);color:var(--on-sec-c)}
+.nfc-pl .li[aria-pressed="true"] .s,.nfc-pl .li[aria-pressed="true"] .nfc-pl-st{color:var(--on-sec-c)}
+.nfc-pl-st{display:flex;align-items:center;gap:6px;flex:none;margin-left:8px;font-size:12px;font-weight:600;color:var(--on-sv);white-space:nowrap}
+.nfc-z-btn{grid-template-columns:minmax(110px,34%) minmax(0,1fr) auto;align-items:center}
 @media (max-width:520px){.nfc-pw{grid-template-columns:1fr}}
 /* ===== Pläne (Gebäudetechnik, 28.11.2026) ===== */
 .pn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
