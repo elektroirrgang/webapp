@@ -34,7 +34,10 @@ function buchSuche(b,id,wert,ph,mitUmschalter){ const v=buchAnsicht(b);
 
 /* Vorschaubild eines Beitrags: erstes Schaubild im Text, sonst erstes Foto, sonst Kapitel-Symbol */
 function buchDaumen(a,kap,text){ const t=String(text==null?a.inhalt||"":text), m=t.match(/\[\[([a-z]+)\]\]/);
-  if(m&&typeof HB_BILD!=="undefined"&&typeof HB_BILD[m[1]]==="function"){ try{ const h=HB_BILD[m[1]]({}); const s=String(h).match(/<svg[\s\S]*<\/svg>/); if(s) return `<div class="buch-th ${/class="hbx nrg/.test(h)?"nrg":"hbx"}">${s[0]}</div>`; }catch(e){} }
+  /* Nur reine Zeichnungen als Vorschau (genau ein SVG, keine Links/Knöpfe) – Handbuch-Bausteine wie Krankmeldung oder Organigramm
+     sind HTML mit Symbolen und würden zerschnitten (Max 09.12.2026: „übelst verbuggt“) */
+  if(m&&typeof HB_BILD!=="undefined"&&typeof HB_BILD[m[1]]==="function"){ try{ const h=String(HB_BILD[m[1]]({})||""), n=(h.match(/<svg\b/g)||[]).length;
+    if(n===1&&!/<(a|button|input)\b/.test(h)){ const s=h.match(/<svg\b[\s\S]*?<\/svg>/); if(s&&/viewBox="0 0 [3-9]\d\d /.test(s[0])) return `<div class="buch-th ${/class="hbx nrg/.test(h)?"nrg":"hbx"}">${s[0]}</div>`; } }catch(e){} }
   if(Array.isArray(a.fotos)&&a.fotos[0]) return `<div class="buch-th buch-th-foto"><img src="${esc(a.fotos[0])}" alt="" loading="lazy"></div>`;
   return `<div class="buch-th buch-th-leer">${buchIc(kap||a.kapitel,30)}</div>`; }
 /* Kurztext: „Kurz gesagt“ oder der Anfang des Textes ohne Auszeichnung */
