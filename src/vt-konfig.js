@@ -202,6 +202,8 @@ function kfReiheMenu(b){ const L=legAkt(); if(!L) return; const R=legReihen(L), 
     !zu&&{t:voll?"Reihe darüber einfügen – alle Reihen belegt":"Reihe darüber einfügen",ic:"add",fn:()=>neuBei(von-1)},
     !zu&&{t:voll?"Reihe darunter einfügen – alle Reihen belegt":"Reihe darunter einfügen",ic:"add",fn:()=>neuBei(bis)},
     !zu&&{t:voll?"Reihe duplizieren – alle Reihen belegt":"Reihe duplizieren",ic:"copy",fn:()=>{ if(voll){ toast(kfVollText(L)); return; } LEG_WS.marke={nach:bis,neu:true}; kfRein(L,kfVorlageTeile(r.g.map(([e])=>e)).map((t,k)=>{ const q=r.g[k]&&r.g[k][0]; if(q&&q.art!=="sk") t.bez=q.bez; return t; }),`Reihe ${ri+1} dupliziert`); }},
+    !zu&&ri>0&&{t:"Reihe nach oben",ic:"chev",fn:()=>rhSchieben(ri,-1)},
+    !zu&&ri<R.length-1&&{t:"Reihe nach unten",ic:"chev",fn:()=>rhSchieben(ri,1)},
     {t:"Reihe auswählen",ic:"check",fn:()=>{ LEG_WS.ids=ids; LEG_WS.id=ids[0]; LEG_WS.tab="sel"; LEG_WS.weg=null; render(); }},
     {t:"Als Vorlage speichern",ic:"pin",fn:()=>kfVorlageDlg(kfVorlageTeile(r.g.map(([e])=>e)),`Reihe ${ri+1}`)},
     !zu&&"-",
@@ -276,3 +278,20 @@ document.addEventListener("keydown",ev=>{ const L=legAkt(); if(!L||!legWsAktiv(L
   if(k==="v"&&!L.fertig){ let C=LEG_WS.clip; if(!C){ try{ C=JSON.parse(localStorage.getItem("irrgang_kf_clip")||"null"); }catch(e){} } if(!C||!C.length) return; ev.preventDefault(); kfLeeren(); kfRein(L,C,`${C.length} eingefügt`); return; }
   if(k==="a"){ ev.preventDefault(); const ids=legE(L).filter(e=>e.art!=="gr").map(e=>e.id); LEG_WS.ids=ids; LEG_WS.id=ids[0]||null; LEG_WS.tab=ids.length?"sel":"ein"; LEG_WS.weg=null; render(); }
 });
+
+/* ===== Reihen verschieben (Max 09.12.2026: Chef wollte Hutschienen tauschen, z. B. 2 Reihen Automaten, dann Zähler, dann wieder Automaten) =====
+   Eine Reihe wird als Block mit der Nachbarreihe getauscht. Die Reihenfolge der Einträge bestimmt auch, welcher RCD welche Stromkreise schützt –
+   ändert sich dadurch eine Zuordnung, sagt die Meldung das, und „Rückgängig“ stellt den alten Stand wieder her. */
+function rhRcdZuordnung(E){ const M={}; let rcd=""; E.forEach(e=>{ if(e.art==="gr") rcd=""; else if(e.art==="rcd") rcd=e.id; else if(e.art==="sk"){ if(legIstRcbo(e)) rcd=""; M[e.id]=rcd; } }); return M; }
+function rhSchieben(ri,richtung){ const L=legAkt(); if(!L||L.fertig) return; const R=legReihen(L), a=R[ri], b=R[ri+richtung]; if(!a||!b) return;
+  const E=legE(L), vorher=JSON.stringify(E), rcdVor=rhRcdZuordnung(E);
+  const [o,u]=richtung<0?[b,a]:[a,b], oI=o.g.map(([,i])=>i), uI=u.g.map(([,i])=>i);
+  const o1=oI[0], o2=oI[oI.length-1], u1=uI[0], u2=uI[uI.length-1];
+  const oben=E.slice(o1,o2+1), zwischen=E.slice(o2+1,u1), unten=E.slice(u1,u2+1);
+  const neu=[...E.slice(0,o1),...unten,...zwischen,...oben,...E.slice(u2+1)];
+  [unten[0],oben[0],E[u2+1]].forEach(e=>{ if(e&&e.art!=="gr") e.umbruch=true; });
+  L.eintraege=neu; legSpeichern(L); render();
+  const rcdNach=rhRcdZuordnung(neu), geaendert=Object.keys(rcdNach).some(id=>rcdNach[id]!==rcdVor[id]);
+  const zurueck=()=>{ const L2=legAkt(); if(!L2) return; L2.eintraege=JSON.parse(vorher); legSpeichern(L2); render(); };
+  toast(geaendert?`Reihe ${ri+1} verschoben – Achtung: RCD-Zuordnung hat sich geändert, bitte prüfen`:`Reihe ${ri+1} nach ${richtung<0?"oben":"unten"} verschoben`,"Rückgängig",zurueck); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="rhSchieben"]'); if(!b||b.disabled) return; e.stopPropagation(); e.preventDefault(); rhSchieben(+b.dataset.r,+b.dataset.d); });

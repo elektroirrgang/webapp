@@ -3128,3 +3128,11 @@ body.vff-an{overflow:hidden}
 .buch-tl{padding:0 10px 10px;display:grid;gap:8px}
 .buch-tl .buch-zeile{background:var(--surface)}
 @media (min-width:900px){ .buch-reihe{margin:0;padding:0 0 6px} .buch-chips{margin:6px 0 0;padding:0} }
+
+/* Reihen verschieben im Verteiler (vt-konfig.js rhSchieben) */
+.leg-rk>.leg-rh{margin-left:0;display:inline-flex;gap:4px}
+.leg-rh-b{width:32px;height:32px;border:0;border-radius:16px;background:var(--sc-high);color:var(--on-surface);display:grid;place-items:center;cursor:pointer;padding:0}
+.leg-rh-b .ic{width:18px;height:18px;transform:rotate(-90deg)}.leg-rh-b.runter .ic{transform:rotate(90deg)}
+.leg-rh-b:disabled{opacity:.35;cursor:default}
+.leg-rh-b:not(:disabled):hover{background:color-mix(in srgb,var(--on-surface) 10%,var(--sc-high))}
+.leg-rk-n{white-space:nowrap;font-weight:800}
