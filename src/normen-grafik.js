@@ -6,7 +6,9 @@
 
 const nrgPfeil=(id,kl)=>`<marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="${kl}-f"/></marker>`;
 /* Bild oben, darunter EINE kurze Bildunterschrift – erklärt wird im Artikel darunter (Max 08.12.2026) */
-const nrgFig=(svg,kurz)=>`<figure class="hbx nrg">${svg}<figcaption>${kurz}</figcaption></figure>`;
+/* PE wie die echte Ader grün-gelb: über jede PE-Linie eine gelbe Strichlage (Max 09.12.2026: Aderfarben wie im CAD) */
+const nrgGelb=svg=>svg.replace(/<(line|path)\b([^>]*?)class="nrg-pe((?: nrg-[a-z-]+)*)"([^>]*?)\/>/g,(m,tag,a,zus,b)=>zus.includes("nrg-strich")?m:m+`<${tag}${a}class="nrg-gb${zus.includes("nrg-pe-dick")?" nrg-gb-dick":""}"${b.replace(/\s*marker-(end|start)="[^"]*"/g,"")}/>`);
+const nrgFig=(svg,kurz)=>`<figure class="hbx nrg">${nrgGelb(svg)}<figcaption>${kurz}</figcaption></figure>`;
 /* Messgerät-Kasten: x,y = links oben */
 const nrgGeraet=(x,y,w,zeile1,zeile2)=>`<g class="nrg-mg"><rect x="${x}" y="${y}" width="${w}" height="44" rx="9"/><text x="${x+w/2}" y="${y+19}" class="nrg-mg-t">${zeile1}</text><text x="${x+w/2}" y="${y+35}" class="nrg-mg-k">${zeile2}</text></g>`;
 
@@ -78,7 +80,7 @@ function nrgMaschineSchleife(){ const P="nrgS";
   <line x1="92" y1="132" x2="300" y2="132" class="nrg-n"/><text x="100" y="126" class="nrg-t nrg-k nrg-n-t">N</text>
   <line x1="92" y1="160" x2="300" y2="160" class="nrg-pe"/><text x="100" y="154" class="nrg-t nrg-k nrg-pe-t">PE</text>
   <rect x="226" y="40" width="120" height="140" rx="14" class="nrg-geh"/><text x="340" y="56" class="nrg-t nrg-k-t" text-anchor="end">Maschine</text>
-  <circle cx="300" cy="76" r="4" class="nrg-l-f"/><circle cx="300" cy="160" r="4" class="nrg-pe-f"/><text x="286" y="122" class="nrg-t nrg-k nrg-a-t" text-anchor="end">Körperschluss</text>
+  <circle cx="300" cy="76" r="4" class="nrg-l-f"/><circle cx="300" cy="160" r="4" class="nrg-pe-f"/><text x="286" y="117" class="nrg-t nrg-k nrg-a-t" text-anchor="end">Körper-</text><text x="286" y="128" class="nrg-t nrg-k nrg-a-t" text-anchor="end">schluss</text>
   <!-- Fehlerschleife -->
   <path d="M74 88 L292 88 L292 170 L60 170 L60 96" class="nrg-a" fill="none" marker-end="url(#${P}r)"/>
   ${nrgGeraet(196,196,150,"Z<tspan class='nrg-sub' dy='3'>S</tspan><tspan dy='-3'> L–PE messen</tspan>","Gerät nach DIN EN 61557-3")}
@@ -242,16 +244,16 @@ Object.assign(HB_BILD,{maschineablauf:nrgMaschineAblauf,restspannung:nrgRestspan
 
 /* ===== Kapitel „Messen & Prüfen“ (09.12.2026) ===== */
 const nrgErde=(x,y,kl="nrg-pe")=>`<line x1="${x}" y1="${y}" x2="${x}" y2="${y+10}" class="${kl}"/><line x1="${x-11}" y1="${y+10}" x2="${x+11}" y2="${y+10}" class="${kl}"/><line x1="${x-7}" y1="${y+15}" x2="${x+7}" y2="${y+15}" class="${kl}"/><line x1="${x-3}" y1="${y+20}" x2="${x+3}" y2="${y+20}" class="${kl}"/>`;
-const nrgSteckdose=(x,y)=>`<g><rect x="${x-20}" y="${y-20}" width="40" height="40" rx="9" class="nrg-c-r"/><circle cx="${x}" cy="${y}" r="13" class="nrg-bl"/><circle cx="${x-5}" cy="${y}" r="2.2" class="nrg-l-f"/><circle cx="${x+5}" cy="${y}" r="2.2" class="nrg-l-f"/><line x1="${x}" y1="${y-13}" x2="${x}" y2="${y-9}" class="nrg-pe"/><line x1="${x}" y1="${y+9}" x2="${x}" y2="${y+13}" class="nrg-pe"/></g>`;
-const nrgTrafo=(x,y)=>`<circle cx="${x}" cy="${y-9}" r="13" class="nrg-c-r"/><circle cx="${x}" cy="${y+9}" r="13" class="nrg-c-r"/>`;
+const nrgSteckdose=(x,y)=>`<g><rect x="${x-20}" y="${y-20}" width="40" height="40" rx="9" class="nrg-c-r"/><circle cx="${x}" cy="${y}" r="13" class="nrg-bl"/><circle cx="${x-5}" cy="${y}" r="2.2" class="nrg-sym-f"/><circle cx="${x+5}" cy="${y}" r="2.2" class="nrg-sym-f"/><line x1="${x}" y1="${y-13}" x2="${x}" y2="${y-9}" class="nrg-pe"/><line x1="${x}" y1="${y+9}" x2="${x}" y2="${y+13}" class="nrg-pe"/></g>`;
+const nrgTrafo=(x,y)=>`<circle cx="${x}" cy="${y-9}" r="13" class="nrg-trafo"/><circle cx="${x}" cy="${y+9}" r="13" class="nrg-trafo" style="fill:none"/>`;
 
 /* 12 · Prüfablauf: Besichtigen – Erproben – Messen – Protokoll */
 function nrgPruefdrei(){ const P="nrg3";
   const S=[["1","Besichtigen","anschauen","auge"],["2","Erproben","schalten, Taste","hand"],["3","Messen","Werte nehmen","mess"],["4","Protokoll","Werte + Urteil","doc"]];
-  const ic=(t,cx,cy)=>t==="auge"?`<path d="M${cx-16} ${cy} Q${cx} ${cy-14} ${cx+16} ${cy} Q${cx} ${cy+14} ${cx-16} ${cy}z" class="nrg-l"/><circle cx="${cx}" cy="${cy}" r="5" class="nrg-l-f"/>`
-    :t==="hand"?`<rect x="${cx-16}" y="${cy-8}" width="32" height="16" rx="8" class="nrg-l"/><circle cx="${cx+8}" cy="${cy}" r="5" class="nrg-l-f"/>`
-    :t==="mess"?`<path d="M${cx-15} ${cy+7} A16 16 0 0 1 ${cx+15} ${cy+7}" class="nrg-l"/><line x1="${cx}" y1="${cy+7}" x2="${cx+8}" y2="${cy-6}" class="nrg-a"/><circle cx="${cx}" cy="${cy+7}" r="2.5" class="nrg-l-f"/>`
-    :`<rect x="${cx-11}" y="${cy-14}" width="22" height="28" rx="3" class="nrg-l"/><line x1="${cx-6}" y1="${cy-5}" x2="${cx+6}" y2="${cy-5}" class="nrg-hl"/><line x1="${cx-6}" y1="${cy+1}" x2="${cx+6}" y2="${cy+1}" class="nrg-hl"/><line x1="${cx-6}" y1="${cy+7}" x2="${cx+2}" y2="${cy+7}" class="nrg-hl"/>`;
+  const ic=(t,cx,cy)=>t==="auge"?`<path d="M${cx-16} ${cy} Q${cx} ${cy-14} ${cx+16} ${cy} Q${cx} ${cy+14} ${cx-16} ${cy}z" class="nrg-sym"/><circle cx="${cx}" cy="${cy}" r="5" class="nrg-sym-f"/>`
+    :t==="hand"?`<rect x="${cx-16}" y="${cy-8}" width="32" height="16" rx="8" class="nrg-sym"/><circle cx="${cx+8}" cy="${cy}" r="5" class="nrg-sym-f"/>`
+    :t==="mess"?`<path d="M${cx-15} ${cy+7} A16 16 0 0 1 ${cx+15} ${cy+7}" class="nrg-sym"/><line x1="${cx}" y1="${cy+7}" x2="${cx+8}" y2="${cy-6}" class="nrg-a"/><circle cx="${cx}" cy="${cy+7}" r="2.5" class="nrg-sym-f"/>`
+    :`<rect x="${cx-11}" y="${cy-14}" width="22" height="28" rx="3" class="nrg-sym"/><line x1="${cx-6}" y1="${cy-5}" x2="${cx+6}" y2="${cy-5}" class="nrg-hl"/><line x1="${cx-6}" y1="${cy+1}" x2="${cx+6}" y2="${cy+1}" class="nrg-hl"/><line x1="${cx-6}" y1="${cy+7}" x2="${cx+2}" y2="${cy+7}" class="nrg-hl"/>`;
   const svg=`<svg viewBox="0 0 360 200" role="img" aria-label="Vier Schritte: Besichtigen, Erproben, Messen, Protokoll">
   <defs>${nrgPfeil(P+"r","nrg-hl")}</defs>
   ${S.map((s,i)=>{ const x=8+i*88; return `<rect x="${x}" y="30" width="80" height="112" rx="14" class="nrg-bl"/>
@@ -354,7 +356,7 @@ function nrgDrehfeld(){ const P="nrgH"; const cx=110, cy=118, r=76; const pt=a=>
   const [a1,a2,a3]=[0,120,240].map(pt);
   const svg=`<svg viewBox="0 0 360 236" role="img" aria-label="Drei Außenleiter um 120 Grad versetzt, rechtsdrehend; 230 Volt gegen N, 400 Volt zwischen den Außenleitern">
   <defs>${nrgPfeil(P+"r","nrg-a")}${nrgPfeil(P+"l","nrg-l")}</defs>
-  ${[[a1,"L1"],[a2,"L2"],[a3,"L3"]].map(([p,t])=>`<line x1="${cx}" y1="${cy}" x2="${p[0].toFixed(1)}" y2="${p[1].toFixed(1)}" class="nrg-l" marker-end="url(#${P}l)"/><text x="${(cx+(p[0]-cx)*1.2).toFixed(1)}" y="${(cy+(p[1]-cy)*1.2+5).toFixed(1)}" class="nrg-t nrg-b" text-anchor="middle">${t}</text>`).join("")}
+  ${[[a1,"L1",""],[a2,"L2"," nrg-l2"],[a3,"L3"," nrg-l3"]].map(([p,t,k])=>`<line x1="${cx}" y1="${cy}" x2="${p[0].toFixed(1)}" y2="${p[1].toFixed(1)}" class="nrg-l${k} nrg-dick"/><text x="${(cx+(p[0]-cx)*1.2).toFixed(1)}" y="${(cy+(p[1]-cy)*1.2+5).toFixed(1)}" class="nrg-t nrg-b" text-anchor="middle">${t}</text>`).join("")}
   <line x1="${a1[0].toFixed(1)}" y1="${a1[1].toFixed(1)}" x2="${a2[0].toFixed(1)}" y2="${a2[1].toFixed(1)}" class="nrg-hl nrg-strich"/>
   <circle cx="${cx}" cy="${cy}" r="4" class="nrg-n-f"/><text x="${cx-10}" y="${cy+4}" class="nrg-t nrg-b nrg-n-t" text-anchor="end">N</text>
   <path d="M${cx-56} ${cy+28} A62 62 0 0 1 ${cx-38} ${cy-48}" class="nrg-a" marker-end="url(#${P}r)"/>
@@ -413,12 +415,12 @@ function nrgMessgeraet(){ const P="nrgE";
   const svg=`<svg viewBox="0 0 360 236" role="img" aria-label="Messgerät mit Kalibrierplakette, Messspitze nach GS38 mit höchstens 4 Millimeter blanker Spitze">
   <rect x="18" y="26" width="120" height="176" rx="18" class="nrg-bl"/><rect x="32" y="42" width="92" height="46" rx="8" class="nrg-c-r"/>
   <text x="78" y="72" class="nrg-t nrg-b" text-anchor="middle">0,00 Ω</text>
-  <circle cx="78" cy="128" r="24" class="nrg-c-r"/><line x1="78" y1="128" x2="92" y2="112" class="nrg-l"/>
+  <circle cx="78" cy="128" r="24" class="nrg-c-r"/><line x1="78" y1="128" x2="92" y2="112" class="nrg-sym"/>
   <rect x="34" y="166" width="88" height="22" rx="6" class="nrg-pe-f"/><text x="78" y="181" class="nrg-t nrg-nr" text-anchor="middle">bis 03/2027</text>
   <path d="M138 150 C 180 150 170 90 210 90" class="nrg-ml"/>
   <!-- Messspitze GS38 -->
   <rect x="210" y="80" width="80" height="20" rx="8" class="nrg-bl"/><rect x="288" y="74" width="8" height="32" rx="2" class="nrg-c-r"/>
-  <rect x="296" y="86" width="26" height="8" rx="2" class="nrg-c-r"/><rect x="322" y="88" width="14" height="4" rx="1" class="nrg-l-f"/>
+  <rect x="296" y="86" width="26" height="8" rx="2" class="nrg-c-r"/><rect x="322" y="88" width="14" height="4" rx="1" class="nrg-sym-f"/>
   <line x1="322" y1="110" x2="336" y2="110" class="nrg-a"/><line x1="322" y1="105" x2="322" y2="115" class="nrg-a"/><line x1="336" y1="105" x2="336" y2="115" class="nrg-a"/>
   <text x="329" y="130" class="nrg-t nrg-k nrg-a-t" text-anchor="middle">max.</text><text x="329" y="143" class="nrg-t nrg-k nrg-a-t" text-anchor="middle">4 mm</text>
   <text x="292" y="66" class="nrg-t nrg-k" text-anchor="middle">Fingerschutz</text>
@@ -442,7 +444,7 @@ function nrgProtokoll(){ const P="nrgO";
   ${[0,1,2,3].map(i=>`<line x1="52" y1="${108+i*16}" x2="208" y2="${108+i*16}" class="nrg-gr"/><rect x="56" y="${111+i*16}" width="60" height="8" rx="2" class="nrg-gr-f"/><rect x="132" y="${111+i*16}" width="26" height="8" rx="2" class="nrg-gr-f"/><rect x="172" y="${111+i*16}" width="26" height="8" rx="2" class="nrg-gr-f"/>`).join("")}
   <rect x="52" y="178" width="70" height="18" rx="4" class="nrg-a-f" opacity=".2"/><text x="58" y="191" class="nrg-t nrg-k nrg-a-t">Mängel</text>
   <rect x="128" y="178" width="80" height="18" rx="4" class="nrg-pe-f" opacity=".2"/><text x="134" y="191" class="nrg-t nrg-k nrg-pe-t">bestanden</text>
-  <path d="M60 216 q10 -12 20 0 t20 0 t20 -4" class="nrg-l"/><line x1="52" y1="220" x2="208" y2="220" class="nrg-hl"/></g>
+  <path d="M60 216 q10 -12 20 0 t20 0 t20 -4" class="nrg-sym"/><line x1="52" y1="220" x2="208" y2="220" class="nrg-hl"/></g>
   ${pfeil(35,"wer, wo, wann")}${pfeil(63,"womit gemessen")}${pfeil(132,"jeder Wert mit Grenzwert")}${pfeil(187,"Urteil, nächste Frist")}${pfeil(216,"Unterschrift")}
 </svg>`;
   return nrgFig(svg,"Ohne Protokoll keine Prüfung – jeder Wert steht neben seinem Grenzwert."); }
@@ -453,8 +455,8 @@ function nrgSchutzklassen(){ const P="nrgK1";
   const sp=(x,t,ic,z)=>`<rect x="${x}" y="14" width="108" height="210" rx="14" class="nrg-bl"/><text x="${x+54}" y="38" class="nrg-t nrg-b" text-anchor="middle">${t}</text>${ic}${z.map((s,i)=>`<text x="${x+54}" y="${136+i*15}" class="nrg-t nrg-k" text-anchor="middle">${nsub(s)}</text>`).join("")}`;
   const svg=`<svg viewBox="0 0 360 236" role="img" aria-label="Symbole der Schutzklassen I, II und III mit den wichtigsten Grenzwerten">
   ${sp(6,"SK I",`<circle cx="60" cy="82" r="26" class="nrg-pe"/>${nrgErde(60,66)}`,["Schutzleiter","Schuko-Stecker","R_PE ≤ 0,3 Ω","R_ISO ≥ 1 MΩ","I_PE ≤ 3,5 mA"])}
-  ${sp(126,"SK II",`<rect x="154" y="56" width="52" height="52" class="nrg-l"/><rect x="166" y="68" width="28" height="28" class="nrg-l"/>`,["schutzisoliert","Eurostecker","R_ISO ≥ 2 MΩ","I_B ≤ 0,5 mA",""])}
-  ${sp(246,"SK III",`<path d="M300 54 L328 82 L300 110 L272 82z" class="nrg-l"/><text x="300" y="88" class="nrg-t nrg-b2" text-anchor="middle">III</text>`,["Schutzklein-","spannung","R_ISO ≥ 0,25 MΩ","",""])}
+  ${sp(126,"SK II",`<rect x="154" y="56" width="52" height="52" class="nrg-sym"/><rect x="166" y="68" width="28" height="28" class="nrg-sym"/>`,["schutzisoliert","Eurostecker","R_ISO ≥ 2 MΩ","I_B ≤ 0,5 mA",""])}
+  ${sp(246,"SK III",`<path d="M300 54 L328 82 L300 110 L272 82z" class="nrg-sym"/><text x="300" y="88" class="nrg-t nrg-b2" text-anchor="middle">III</text>`,["Schutzklein-","spannung","R_ISO ≥ 0,25 MΩ","",""])}
 </svg>`;
   return nrgFig(svg,"Am Typenschild-Symbol erkennst du, wie das Gerät geschützt ist und was du misst."); }
 
