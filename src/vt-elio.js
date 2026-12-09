@@ -8,43 +8,52 @@ const veModell=()=>{ try{ let m=localStorage.getItem("elio_claude_model"); if(!m
 const veKiDa=()=>!!veKey()||(typeof kiAn==="function"&&kiAn());
 const VE_SCHRITTE=["Fotos","Prüfen","Kunde","Anlegen"];
 
-const VE_SYSTEM=`Du hilfst einem Elektriker von Elektro Irrgang, einen bestehenden Verteiler genau so in der App zu konfigurieren, wie er tatsächlich gebaut ist.
-Du bekommst den bisherigen Entwurf als JSON und eine neue Information: ein Foto und/oder eine Anweisung. Gib den vollständigen, aktualisierten Entwurf zurück – nur JSON:
-{"rahmen":{"art":"uv|hv|gw","montage":"up|ap|hw","reihen":3,"hersteller_geraete":"Hager|Schneider Electric|ABB|Siemens|Eaton|Doepke|…","schrank":"z. B. Hager volta VU36NC – nur wenn erkennbar","name":"z. B. UV KG","netz":"z. B. TN-C-S | 230/400 V – nur wenn erkennbar"},
- "zaehler":{"hh":0,"allg":0,"wp":0,"wb":0,"pv":0,"gew":0,"res":0},
- "reihen":[[ {"t":"rcd","in":40,"idn":30,"typ":"A","pole":4},
-             {"t":"ls","char":"B","in":16,"pole":1,"bez":"Küche"},
-             {"t":"rcbo","char":"B","in":16,"idn":30,"typ":"A","bez":"Bad"},
-             {"t":"kl","farbe":"n|pe"},
-             {"t":"ge","geraet":"hauptschalter|uess|schuetz|stromstoss|treppenlicht|klingeltrafo|neozed|zeitschaltuhr|netzteil|sonstiges","bez":"","pole":3},
-             {"t":"leer"} ]],
+const VE_SYSTEM=`Du hilfst einem Elektriker von Elektro Irrgang, einen bestehenden Verteiler oder Zählerschrank genau so in der App zu konfigurieren, wie er tatsächlich gebaut ist – Platz für Platz, wie auf den Fotos.
+Du bekommst den bisherigen Entwurf als JSON und eine neue Information (Fotos und/oder eine Anweisung). Gib den vollständigen, aktualisierten Entwurf zurück – nur JSON, ohne Text davor oder danach:
+{"rahmen":{"art":"uv|hv|gw","montage":"up|ap|hw","hersteller_geraete":"Hager|Schneider Electric|ABB|Siemens|Eaton|Doepke|…","typenschild":"Typ genau wie aufgedruckt, z. B. ZB22EL26F1 oder VU36NC","hoehe_mm":950,
+   "felder":[{"typ":"z","zaehler":1},{"typ":"v","reihen":6}],"apz":"oben|unten|keine","name":"","netz":""},
+ "zaehler":{"hh":1,"allg":0,"wp":0,"wb":0,"pv":0,"gew":0,"res":0},
+ "legende":{"13":"Wintergarten","14":"Küche/Essen/Wohnen"},
+ "reihen":[[{"t":"leer","te":12}],
+           [{"t":"ls","artikel":"MBS116","char":"B","in":16,"pole":1}],
+           [{"t":"ls","artikel":"MBS132","char":"B","in":32,"pole":1},{"t":"leer","te":5},{"t":"rcd","artikel":"CDA440D","in":40,"idn":30,"typ":"A","pole":4}],
+           [{"t":"rcbo","artikel":"","char":"B","in":16,"idn":30,"typ":"A","te":2},{"t":"kl","farbe":"n|pe"},{"t":"ge","geraet":"hauptschalter|uess|schuetz|stromstoss|treppenlicht|klingeltrafo|neozed|zeitschaltuhr|netzteil|sonstiges","artikel":"","pole":3,"te":3}]],
  "kunde_laut_foto":"","adresse_laut_foto":"",
- "antwort":"1–2 kurze Sätze an den Elektriker (du-Form): was du erkannt oder geändert hast, was unsicher ist"}
+ "antwort":"1–3 kurze Sätze an den Elektriker (du-Form): was du erkannt hast und was noch fehlt oder unsicher ist – keine Aufzählung aller Geräte"}
 Regeln:
-- art: uv = Unterverteiler/Kleinverteiler; hv = Zählerschrank (sobald Zähler/Zählerplätze drin sind – Zähler sind KEINE Reihengeräte, sondern gehören in "zaehler": hh Haushalt, allg Allgemein, wp Wärmepumpe, wb Wallbox, pv PV, gew Gewerbe, res Reserve); gw = Gewerbe-/Standverteiler.
-- reihen im Rahmen = Anzahl Hutschienen. reihen-Liste = Hutschienen von oben nach unten, Geräte links nach rechts, nur Reiheneinbaugeräte.
-- Reserve-Automat: t=ls mit bez "Reserve". Freier Platz/Blindabdeckung: t=leer. Reihenklemmen N/PE: t=kl.
-- bez nur, wenn lesbar oder gesagt – sonst "". "unsicher":true, wenn Werte oder Bezeichnung nicht sicher lesbar sind.
-- Nichts erfinden. Was die neue Information nicht betrifft, bleibt unverändert.
-- Legende/Beschriftungsliste: Bezeichnungen den Geräten in Reihenfolge zuordnen (über Kennzeichen wie F1, F2 …, sonst der Reihe nach); Kunde, Adresse, Verteilername übernehmen, wenn sie draufstehen.
-- Anweisungen („tausch Reihe 2 und 3“, „Platz 4 ist die Garage“, „das ist Schneider“, „Aufputz“) setzt du direkt um.`;
+- reihen = alle Hutschienen des Verteilerfelds von oben nach unten, jede Reihe über ihre ganze Breite (meist 12 TE): Geräte von links nach rechts, Lücken und Abdeckstreifen als {"t":"leer","te":Anzahl}, komplett leere Reihen als [{"t":"leer","te":12}]. Die TE einer Reihe ergeben zusammen die Reihenbreite. Reihen, die du nicht gesehen hast, erfindest du nicht.
+- Platznummern (Nummernstreifen 1, 2, 3 … unter den Reihen) zählen Teilungseinheiten fortlaufend, 12 je Reihe: 1–12 = Reihe 1, 13–24 = Reihe 2, 25–36 = Reihe 3 usw. Nutze sie, um Reihe und Position jedes Geräts sicher zu bestimmen.
+- artikel: Aufdruck auf dem Gerät genau übernehmen. Hager-Automaten: M + Charakteristik (B/C) + Serie (S/N) + Polzahl + Nennstrom zweistellig, z. B. MBS116 = B16 1-polig, MBS132 = B32 1-polig, MCN316 = C16 3-polig. Jeder Automat mit eigenem Griff ist ein eigener Eintrag – drei einzelne LS nebeneinander sind drei Einträge, kein 3-poliger.
+- char/in/idn/typ/pole nur aus Aufdruck, Artikel oder Anweisung. Nicht erkennbar: weglassen und "unsicher":true setzen. Nichts erfinden, keine Standardwerte raten.
+- Legende/Beschriftungsliste: daraus KEINE Geräte anlegen. Die Bezeichnungen kommen unter "legende", Schlüssel = Platznummer, Wert = Text in normaler Schreibweise statt GROSSBUCHSTABEN, eindeutige Abkürzungen ausgeschrieben („Schlafzi“ → „Schlafzimmer“). Durchgestrichenes gilt nicht, Darübergeschriebenes schon; „dto.“ und Gänsefüßchen = Text der Zeile darüber (mit Zusatz wie „DG“). Zeilen wie „FI-Schutzschalter“ oder „Sicherungen 13–27“ beschreiben das Gerät auf dieser Nummer.
+- art: hv = Zählerschrank (Zählerfeld mit Zählerplatz/Zähler). Zähler, SLS, Hauptschalter und Überspannungsschutz im Zählerfeld sind KEINE Reihengeräte: Zähleranzahl unter "zaehler" (hh Haushalt, allg Allgemein, wp Wärmepumpe, wb Wallbox, pv PV, gew Gewerbe, res Reserveplatz), Feldaufteilung links → rechts unter "rahmen.felder" (z = Zählerfeld mit Anzahl Zählerplätze, v = Verteilerfeld mit Anzahl Reihen, m = Multimedia). APZ nur angeben, wenn ein APZ-Feld zu sehen ist.
+- Hager univers Z: Typenschild ZB + Höhenziffer + Feldzahl …, Höhenziffer 2 = 950 mm (Verteilerfeld 6 Reihen), 3 = 1100 mm (7 Reihen), 5 = 1400 mm (9 Reihen). Beispiel ZB22EL26F1 = 950 mm, 2 Felder. uv = Unter-/Kleinverteiler (Hager volta VU + Reihenzahl …), gw = Gewerbe-/Standverteiler.
+- bez am Gerät nur, wenn direkt auf dem Gerät lesbar oder vom Elektriker gesagt.
+- Was die neue Information nicht betrifft, bleibt unverändert. Anweisungen („tausch Reihe 2 und 3“, „Platz 57 ist Reserve“, „das ist Schneider“, „Aufputz“) setzt du direkt um.`;
 
-async function veKi(text,bilder){
+/* Antwort gestreamt (Max 09.12.2026, zweimal „Failed to fetch“ im Mobilnetz): ein ganzer Schrank braucht bei der KI gut eine Minute –
+   ohne Datenfluss trennt das Mobilnetz die Verbindung. Beim Streamen kommen laufend Daten, dazu bis zu 3 Versuche. */
+async function veKi(text,bilder,fortschritt){
   if(veKey()){ const content=[]; (bilder||[]).forEach(u=>{ const m=/^data:(.*?);base64,(.*)$/.exec(String(u||"")); if(m) content.push({type:"image",source:{type:"base64",media_type:m[1],data:m[2]}}); });
     content.push({type:"text",text});
-    /* Handy im Mobilnetz: einzelne Abbrüche kommen vor (09.12.2026 „Keine Verbindung zur KI“ bei Max) – bis zu 3 Versuche, dann mit der echten Fehlermeldung */
-    const body=JSON.stringify({model:veModell(),max_tokens:8000,system:VE_SYSTEM,messages:[{role:"user",content}]}); let r, fehler="";
-    for(let v=0;v<3&&!r;v++){ if(v) await new Promise(ok=>setTimeout(ok,1500*v));
-      const ab=new AbortController(), uhr=setTimeout(()=>ab.abort(),120000);
-      try{ r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal:ab.signal,headers:{"content-type":"application/json","x-api-key":veKey(),"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body}); }
-      catch(e){ fehler=e&&e.name==="AbortError"?"Zeitüberschreitung":String(e&&e.message||e); }
-      finally{ clearTimeout(uhr); }
-      if(r&&(r.status===529||r.status>=500)&&v<2){ r=null; fehler="Server ausgelastet"; } }
-    if(!r) throw new Error("Keine Verbindung zur KI ("+(navigator.onLine===false?"offline":fehler||"unbekannt")+")");
-    if(!r.ok){ let t=""; try{ t=((await r.json()).error||{}).message||""; }catch(e){} throw new Error("KI meldet Fehler "+r.status+(t?": "+t.slice(0,120):"")); }
-    const j=await r.json(), out=(j.content||[]).filter(b=>b.type==="text").map(b=>b.text).join(""), m=out.match(/\{[\s\S]*\}/);
-    if(!m) throw new Error("Die KI hat keine verwertbare Antwort geliefert"); return JSON.parse(m[0]); }
-  return kiFrage({system:VE_SYSTEM,text,bilder:bilder||[],json:true,maxTokens:4000}); }
+    const body=JSON.stringify({model:veModell(),max_tokens:16000,stream:true,system:VE_SYSTEM,messages:[{role:"user",content}]}); let out=null, fehler="";
+    for(let v=0;v<3&&out==null;v++){ if(v) await new Promise(ok=>setTimeout(ok,2000*v));
+      const ab=new AbortController(); let uhr=setTimeout(()=>ab.abort(),90000); const wecken=()=>{ clearTimeout(uhr); uhr=setTimeout(()=>ab.abort(),90000); };
+      try{ const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal:ab.signal,headers:{"content-type":"application/json","x-api-key":veKey(),"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body});
+        if(!r.ok){ let t=""; try{ t=((await r.json()).error||{}).message||""; }catch(e){} if((r.status===529||r.status>=500)&&v<2){ fehler="Server ausgelastet"; continue; } throw Object.assign(new Error("KI meldet Fehler "+r.status+(t?": "+t.slice(0,140):"")),{endgueltig:true}); }
+        const rd=r.body.getReader(), dec=new TextDecoder(); let buf="", txt="", stop="";
+        for(;;){ const {done,value}=await rd.read(); if(done) break; wecken(); buf+=dec.decode(value,{stream:true}); let i;
+          while((i=buf.indexOf("\n"))>=0){ const z=buf.slice(0,i).trim(); buf=buf.slice(i+1); if(!z.startsWith("data:")) continue; let ev; try{ ev=JSON.parse(z.slice(5)); }catch(e){ continue; }
+            if(ev.type==="content_block_delta"&&ev.delta&&ev.delta.type==="text_delta"){ txt+=ev.delta.text; if(fortschritt) fortschritt(txt); }
+            else if(ev.type==="message_delta"&&ev.delta&&ev.delta.stop_reason) stop=ev.delta.stop_reason;
+            else if(ev.type==="error"){ const em=(ev.error&&ev.error.message)||"unbekannt"; if(/overload/i.test(em)&&v<2) throw new Error("Server ausgelastet"); throw Object.assign(new Error("KI meldet Fehler: "+em),{endgueltig:true}); } } }
+        if(stop==="max_tokens") throw Object.assign(new Error("Die Antwort war zu lang – fotografier den Schrank in zwei Teilen"),{endgueltig:true});
+        out=txt; }
+      catch(e){ if(e&&e.endgueltig) throw e; fehler=e&&e.name==="AbortError"?"Zeitüberschreitung":String(e&&e.message||e); }
+      finally{ clearTimeout(uhr); } }
+    if(out==null) throw new Error("Keine Verbindung zur KI ("+(navigator.onLine===false?"offline":fehler||"unbekannt")+")");
+    const m=out.match(/\{[\s\S]*\}/); if(!m) throw new Error("Die KI hat keine verwertbare Antwort geliefert"); return JSON.parse(m[0]); }
+  return kiFrage({system:VE_SYSTEM,text,bilder:bilder||[],json:true,maxTokens:8000}); }
 
 /* ---- Entwurf → echte Geräte wie in der Werkstatt (Max 09.12.2026: „1:1 so, als wenn wir es konfigurieren“) ----
    Automaten: Artikelnummer wie im Automaten-Wähler (kfLsMat), RCD/FI-LS/Sondergeräte aus der Materialliste, sonst aus dem Gerätekatalog. */
@@ -53,7 +62,15 @@ const veHerstGleich=(a,b)=>String(a||"").toLowerCase().split(" ")[0]===String(b|
 const VE_GE_RE={hauptschalter:/hauptschalter|lasttrenn/i,uess:/überspannung|üss|ableiter|spd/i,schuetz:/schütz/i,stromstoss:/stromstoß|fernschalter/i,treppenlicht:/treppenlicht/i,klingeltrafo:/klingel|trafo/i,neozed:/neozed|d0[1-3]|sls/i,zeitschaltuhr:/zeitschalt|schaltuhr/i,netzteil:/netzteil|stromversorgung/i};
 function veTeil(g,d){ const H=veHerst(d), M=awGeraete(), T=m=>matTech(m)||{};
   const besteMat=(f,ber)=>{ const A=M.filter(m=>f(T(m),m)); return A.find(m=>veHerstGleich(m.hersteller,H))||A[0]||null; };
-  if(g.t==="leer") return {art:"res",bez:"",te:1};
+  if(g.t==="leer") return {art:"res",bez:"",schutz:"",pole:1,te:1};
+  /* Aufgedruckter Artikel: Hager-Automat direkt wie im Automaten-Wähler, sonst Materialliste, sonst Gerätekatalog */
+  const art=String(g.artikel||"").toUpperCase().replace(/\s+/g,"");
+  if(art){ const hl=/^M([BC])([SN])([13])(\d{2})$/.exec(art);
+    if(hl&&g.t!=="rcd") return {art:"sk",bez:g.bez||"?",schutz:`${hl[1]}${+hl[4]}`,pole:+hl[3],te:+hl[3],mat:art};
+    const m=M.find(m=>matHnr(m.herstellerNr)===art);
+    if(m){ const t=kfMatTeil(m); return t.art==="rcd"?t:{...t,...(g.bez?{bez:g.bez}:t.art==="sk"?{bez:"?"}:{})}; }
+    const a=typeof GK_INDEX!=="undefined"&&GK_INDEX.find(a=>String(a.article||"").toUpperCase()===art);
+    if(a){ const T2=gkTechnik(a), te=Math.max(1,Math.round(a.dimension.width/kfPitch({teMm:18}))); return {art:T2.art,bez:g.bez||(T2.art==="ge"?a.model:T2.art==="rcd"?"Fehlerstromschutzschalter":"?"),schutz:T2.schutz,pole:T2.pole,te,...(kfAsset(a.article)?{mat:a.article}:{gk:a.id})}; } }
   if(g.t==="kl") return {art:"kl",farbe:g.farbe==="pe"?"pe":"n",bez:g.farbe==="pe"?"PE 14-S":"N 14-S",schutz:"",pole:1,te:1};
   if(g.t==="ls"){ const ch=String(g.char||"B").toUpperCase()==="C"?"C":"B", amp=+g.in||16, pol=+g.pole===3?3:1;
     /* genau wie „Automat“ in der Werkstatt (kfLsRein): Serie wie zuletzt gewählt, sonst die erste des Herstellers */
@@ -62,35 +79,53 @@ function veTeil(g,d){ const H=veHerst(d), M=awGeraete(), T=m=>matTech(m)||{};
     const m=besteMat(t=>t.art==="ls"&&+t.in===amp&&String(t.char||"B").toUpperCase()===ch&&(+t.pole||1)===pol); return m?{...kfMatTeil(m),bez:g.bez||"?"}:{art:"sk",bez:g.bez||"?",schutz:`${ch}${amp}`,pole:pol,te:pol,_ohne:true}; }
   if(g.t==="rcd"){ const m=besteMat(t=>t.art==="rcd"&&+t.in===(+g.in||40)&&+t.idn===(+g.idn||30)&&String(t.typ||"A").toUpperCase()===String(g.typ||"A").toUpperCase()&&(!g.pole||+t.pole===+g.pole))
       ||besteMat(t=>t.art==="rcd"&&+t.in===(+g.in||40)&&+t.idn===(+g.idn||30));
-    return m?kfMatTeil(m):{art:"rcd",bez:"Fehlerstromschutzschalter",schutz:`${g.in||40} A / ${g.idn||30} mA Typ ${g.typ||"A"}`,pole:1,te:+g.pole===2?2:4,_ohne:true}; }
+    return m?kfMatTeil(m):{art:"rcd",bez:"Fehlerstromschutzschalter",schutz:`${g.in||40} A / ${g.idn||30} mA Typ ${g.typ||"A"}`,pole:1,te:+g.te||(+g.pole===2?2:4),_ohne:true}; }
   if(g.t==="rcbo"){ const m=besteMat(t=>t.art==="rcbo"&&+t.in===(+g.in||16)&&String(t.char||"B").toUpperCase()===String(g.char||"B").toUpperCase());
-    return m?{...kfMatTeil(m),bez:g.bez||"?"}:{art:"sk",bez:g.bez||"?",schutz:`${g.char||"B"}${g.in||16} FI/LS ${g.idn||30} mA Typ ${g.typ||"A"}`,pole:1,te:2,_ohne:true}; }
+    return m?{...kfMatTeil(m),bez:g.bez||"?"}:{art:"sk",bez:g.bez||"?",schutz:`${g.char||"B"}${g.in||16} FI/LS ${g.idn||30} mA Typ ${g.typ||"A"}`,pole:1,te:+g.te||2,_ohne:true}; }
   /* Sondergerät: Materialliste, dann Gerätekatalog */
   const re=VE_GE_RE[g.geraet]||null;
   if(re){ const m=besteMat((t,m)=>t.art==="ge"&&re.test([t.name,m.name].join(" "))&&(!g.pole||!t.pole||+t.pole===+g.pole))||besteMat((t,m)=>t.art==="ge"&&re.test([t.name,m.name].join(" ")));
     if(m) return {...kfMatTeil(m),...(g.bez?{bez:g.bez}:{})};
     const a=typeof GK_INDEX!=="undefined"&&(GK_INDEX.find(a=>!a.isExampleAssembly&&re.test([a.model,a.category].join(" "))&&veHerstGleich(a.manufacturer,H))||GK_INDEX.find(a=>!a.isExampleAssembly&&re.test([a.model,a.category].join(" "))));
     if(a){ const T2=gkTechnik(a), te=Math.max(1,Math.round(a.dimension.width/kfPitch({teMm:18}))); return {art:T2.art,bez:g.bez||a.model,schutz:T2.schutz,pole:T2.pole,te,...(a.article&&kfAsset(a.article)?{mat:a.article}:{gk:a.id})}; } }
-  return {art:"ge",bez:g.bez||({hauptschalter:"Hauptschalter",uess:"Überspannungsschutz",schuetz:"Schütz",stromstoss:"Stromstoßschalter",treppenlicht:"Treppenlichtautomat",klingeltrafo:"Klingeltrafo",neozed:"NEOZED",zeitschaltuhr:"Zeitschaltuhr",netzteil:"Netzteil"}[g.geraet]||"Gerät"),schutz:"",pole:1,te:+g.pole||1,kb:"K",_ohne:true}; }
-function veEintraege(d){ const E=[]; (d.reihen||[]).forEach((R,ri)=>R.forEach((g,j)=>{ const t=veTeil(g,d); t.id=uid(); if(ri&&!j) t.umbruch=true; E.push(t); })); return E; }
+  return {art:"ge",bez:g.bez||({hauptschalter:"Hauptschalter",uess:"Überspannungsschutz",schuetz:"Schütz",stromstoss:"Stromstoßschalter",treppenlicht:"Treppenlichtautomat",klingeltrafo:"Klingeltrafo",neozed:"NEOZED",zeitschaltuhr:"Zeitschaltuhr",netzteil:"Netzteil"}[g.geraet]||"Gerät"),schutz:"",pole:1,te:+g.te||+g.pole||1,kb:"K",_ohne:true}; }
+function veEintraege(d){ const E=[]; (d.reihen||[]).forEach((R,ri)=>{ let erst=true; R.forEach(g=>{ const n=g.t==="leer"?Math.max(1,Math.min(12,Math.round(+g.te||1))):1;
+    for(let k=0;k<n;k++){ const t=veTeil(g,d); t.id=uid(); if(ri&&erst) t.umbruch=true; erst=false; E.push(t); } }); }); return E; }
+/* Legende nach Platznummer (Nummernstreifen: 12 je Reihe) auf die Geräte legen – fest im Code, nicht von der KI geraten */
+const veTE=(g,d)=>g.t==="leer"?Math.max(1,Math.round(+g.te||1)):Math.max(1,+veTeil(g,d).te||1);
+function veLegende(d){ const Lg=d.legende||{};
+  (d.reihen||[]).forEach((R,ri)=>{ let x=0; R.forEach(g=>{ const w=veTE(g,d), von=ri*12+x+1; x+=w; if(g.t==="leer"||g.t==="kl") return;
+    let txt=""; for(let n=von;n<von+w&&!txt;n++) txt=String(Lg[n]||Lg[String(n)]||"").trim();
+    g.nr=von; if(!txt||g.weiss) return; if(g.t==="rcd"){ g.legende=txt; return; } if(!String(g.bez||"").trim()||g.ausLegende){ g.bez=txt; g.ausLegende=true; } }); }); }
 /* Rahmen wie im Verteiler-Assistenten (awNeuAnlegen): Art, Montage, Reihen, Geräte-Hersteller, Bestand, Zählerschrank aus den Zählerplätzen */
 function veRahmen(d){ const r=d.rahmen||{}, art=["hv","gw"].includes(r.art)?r.art:"uv", montage=["ap","hw"].includes(r.montage)?r.montage:"up", H=veHerst(d);
   const x={art,montage,teReihe:12,gerHerst:H,...((art==="uv"||art==="gw")?{bst:{bestand:true}}:{})};
   if(art==="hv"){ const b={...zsBedarfStd(),hh:0}; Object.entries(d.zaehler||{}).forEach(([k,v])=>{ if(k in b) b[k]=Math.max(0,Math.min(18,+v||0)); }); if(zsBedarfZp(b)<1) b.hh=1;
-    const zs=zsAusBedarf(b,null); zs.hersteller=/hager/i.test(H)?"hager":zs.hersteller; Object.assign(x,{zs:Object.assign(zsAbgleich(zs),{bestand:true}),reihen:+zs.hoehe?zsReihenSumme(zs,0):Math.max(1,(d.reihen||[]).length)}); }
+    Object.assign(x,{zs:veZs(d,b)}); x.reihen=Math.max(zsReihenSumme(x.zs,0),(d.reihen||[]).length,1); }
   else { const n=Math.max(+r.reihen||0,(d.reihen||[]).length,1); x.reihen=n; if(art==="uv"&&(n>5||r.schrank&&!/volta/i.test(r.schrank))) x.typFrei=true; }
   return x; }
+/* Zählerschrank wie im Assistenten (Bestand): Felder wie verbaut, Höhe aus dem Typenschild, Zählerplätze aus dem Bedarf */
+function veZs(d,b){ const r=d.rahmen||{}, typ=String(r.typenschild||"").toUpperCase().replace(/\s+/g,""), mod=typ&&ZS_MODELLE.find(m=>m.hnr.replace(/\s+/g,"")===typ);
+  if(mod){ const zs=zsAusModell(mod,b,null); return Object.assign(zsAbgleich(zs),{bestand:true}); }
+  const zb=/^ZB(\d)(\d)/.exec(typ), H={1:800,2:950,3:1100,4:1250,5:1400}, hoehe=+r.hoehe_mm||(zb&&H[zb[1]])||0;
+  const F=(Array.isArray(r.felder)?r.felder:[]).filter(f=>f&&["z","v","m"].includes(f.typ));
+  if(!F.length){ const zs=zsAusBedarf(b,{hoehe:hoehe||1100}); if(zb) zs.hersteller="hager"; return Object.assign(zsAbgleich(zs),{bestand:true}); }
+  const felder=F.map(f=>f.typ==="z"?{id:uid(),typ:"z",n:+f.zaehler===2?2:1}:f.typ==="v"?{id:uid(),typ:"v",...(+f.reihen?{reihen:+f.reihen}:hoehe?{reihen:Math.max(1,Math.round((hoehe-50)/150))}:{})}:{id:uid(),typ:"m"});
+  if(!felder.some(f=>f.typ==="v")) felder.push({id:uid(),typ:"v"});
+  const vf=felder.find(f=>f.typ==="v"), apz=r.apz==="oben"||r.apz==="unten"?{feldId:vf.id,lage:r.apz}:null;
+  const zs={felder,apz,zp:[],hoehe,hersteller:zb||/hager/i.test(String(r.typenschild||""))?"hager":"",steuerbar:zsBedarfSteuer(b),bedarf:{...b},...(typ?{modell:{h:zb?"hager":"",hnr:typ,name:zb?`univers Z${hoehe?`, ${hoehe} mm`:""}, ${felder.length}-feldig`:"laut Typenschild",bild:""}}:{})};
+  zsZpAusBedarf(zs,b); return Object.assign(zsAbgleich(zs),{bestand:true}); }
 const veOffen=g=>(g.t==="ls"||g.t==="rcbo")&&!g.weiss&&(!String(g.bez||"").trim()||g.unsicher);
-const veZahl=d=>{ const A=(d.reihen||[]).flat(); return {reihen:(d.reihen||[]).length,fi:A.filter(g=>g.t==="rcd").length,sk:A.filter(g=>g.t==="ls"||g.t==="rcbo").length,res:A.filter(g=>g.t==="leer"||String(g.bez||"").toLowerCase()==="reserve").length,offen:A.filter(veOffen).length,zp:Object.values(d.zaehler||{}).reduce((a,v)=>a+(+v||0),0)}; };
-const veRahmenText=d=>{ const x=veRahmen(d), z=veZahl(d); return [x.art==="hv"?`Zählerschrank mit ${z.zp||1} Zählerplatz${(z.zp||1)>1?"en":""}`:x.art==="gw"?"Gewerbe-/Standverteiler":x.typFrei?"Kleinverteiler (freie Größe)":`Hager volta ${x.reihen}-reihig`,{up:"Unterputz",ap:"Aufputz",hw:"Hohlwand"}[x.montage],`Geräte ${awHerstKurz?awHerstKurz(x.gerHerst):x.gerHerst}`].filter(Boolean).join(" · "); };
+const veZahl=d=>{ const A=(d.reihen||[]).flat(); return {reihen:(d.reihen||[]).length,fi:A.filter(g=>g.t==="rcd").length,sk:A.filter(g=>g.t==="ls"||g.t==="rcbo").length,res:A.filter(g=>String(g.bez||"").toLowerCase()==="reserve").length,offen:A.filter(veOffen).length,zp:Object.values(d.zaehler||{}).reduce((a,v)=>a+(+v||0),0)}; };
+const veRahmenText=d=>{ const x=veRahmen(d), z=veZahl(d); return [x.art==="hv"?`Zählerschrank${x.zs&&x.zs.modell?" "+x.zs.modell.hnr:""} · ${z.zp||1} Zählerplatz${(z.zp||1)>1?"e":""}${x.zs?` · ${zsReihenSumme(x.zs,0)} Reihen`:""}`:x.art==="gw"?"Gewerbe-/Standverteiler":x.typFrei?"Kleinverteiler (freie Größe)":`${(d.rahmen||{}).typenschild?"Hager volta "+d.rahmen.typenschild:`Hager volta ${x.reihen}-reihig`}`,{up:"Unterputz",ap:"Aufputz",hw:"Hohlwand"}[x.montage],`Geräte ${awHerstKurz?awHerstKurz(x.gerHerst):x.gerHerst}`].filter(Boolean).join(" · "); };
 
 /* ---- Start ---- */
 function veStart(kid,ort){ if(!veKiDa()){ toast("Elio braucht die KI – Claude-Key in Elio hinterlegen oder Firmen-KI einrichten"); return; }
   if(typeof AW!=="undefined") AW=null; const dl=$("#dlg"); if(dl) dl.classList.remove("aw"); closeOverlays();
   const k=kid&&kundeOf(kid);
   VE={schritt:1,d:{reihen:[]},kid:k?k.id:"",ort:ort||"",verlauf:[],busy:false,warte:null,neuK:null,fertig:null};
-  veElio(`Alles klar, wir nehmen den Verteiler zusammen auf${k?` – bei **${k.name}**`:""}. Mach zuerst ein Foto von der **obersten Reihe**: möglichst gerade, Beschriftung lesbar. Du kannst auch die Legende zuerst fotografieren.`,
-    {chips:[["foto","Reihe fotografieren",1],["legende","Legende fotografieren"]]});
+  veElio(`Alles klar, wir nehmen den Verteiler zusammen auf${k?` – bei **${k.name}**`:""}. Fotografier den **offenen Verteiler** (Abdeckung ab, möglichst gerade, Aufdrucke lesbar) – bei großen Schränken gern in Teilen –, dazu **Typenschild** und **Legende**. Mehrere Fotos auf einmal gehen auch.`,
+    {chips:[["foto","Verteiler fotografieren",1],["legende","Legende fotografieren"]]});
   go({v:"vtelio"}); }
 function veElio(text,o={}){ VE.verlauf.push({von:"elio",text,karte:!!o.karte,chips:o.chips||null,kd:o.kd||null}); }
 function veIch(text,bild){ VE.verlauf.push({von:"ich",text,bild}); }
@@ -117,27 +152,32 @@ function veMale(){ if(nav.v!=="vtelio") return; render(); requestAnimationFrame(
 
 /* ---- KI: Entwurf mit Foto oder Anweisung aktualisieren ---- */
 async function veUpdate(anweisung,bilder,warten){ VE.busy=warten||"Elio liest …"; veMale();
-  try{ const j=await veKi(`Bisheriger Entwurf:\n${JSON.stringify({rahmen:VE.d.rahmen||{},zaehler:VE.d.zaehler||{},reihen:VE.d.reihen})}\n\nNeue Information: ${anweisung}`,bilder);
-    if(Array.isArray(j.reihen)) VE.d.reihen=j.reihen.filter(r=>Array.isArray(r)&&r.length).map(r=>r.map(g=>({...g,weiss:false})));
+  let zuletzt=0; const fs=txt=>{ const n=(txt.match(/"t"\s*:\s*"(ls|rcd|rcbo|ge)"/g)||[]).length, jetzt=Date.now(); if(n&&jetzt-zuletzt>800){ zuletzt=jetzt; VE.busy=`${warten||"Elio liest …"} ${n} Gerät${n>1?"e":""} erkannt`; veMale(); } };
+  try{ const j=await veKi(`Bisheriger Entwurf:\n${JSON.stringify({rahmen:VE.d.rahmen||{},zaehler:VE.d.zaehler||{},legende:VE.d.legende||{},reihen:VE.d.reihen})}\n\nNeue Information: ${anweisung}`,bilder,fs);
+    /* vom Elektriker schon geklärte Plätze (gleiche Platznummer, gleicher Gerätetyp) bleiben geklärt */
+    if(Array.isArray(j.reihen)){ VE.d._alt=VE.d.reihen.flat().filter(a=>a.weiss&&a.nr); VE.d.reihen=j.reihen.filter(r=>Array.isArray(r)&&r.length).map(r=>r.map(g=>({...g,weiss:false,ausLegende:false}))); }
+    if(j.legende&&typeof j.legende==="object") VE.d.legende=j.legende;
+    if(Array.isArray(j.reihen)){ const alt=VE.d._alt||[]; veLegende({...VE.d,legende:{}}); VE.d.reihen.flat().forEach(g=>{ const w=alt.find(a=>a.nr===g.nr&&a.t===g.t); if(w){ g.bez=w.bez; g.weiss=true; } }); }
+    delete VE.d._alt; veLegende(VE.d);
     if(j.rahmen&&typeof j.rahmen==="object") VE.d.rahmen={...(VE.d.rahmen||{}),...j.rahmen}; if(j.zaehler&&typeof j.zaehler==="object") VE.d.zaehler=j.zaehler;
     ["kunde_laut_foto","adresse_laut_foto"].forEach(k=>{ if(j[k]) VE.d[k]=String(j[k]).trim(); });
     VE.busy=false; return String(j.antwort||"Erledigt.").trim(); }
   catch(e){ VE.busy=false; veElio("Das hat gerade nicht geklappt: "+(e.message||"KI nicht erreichbar")+". Versuch es nochmal.",{chips:veChipsSchritt()}); veMale(); return null; } }
-function veChipsSchritt(){ return VE.schritt===1?[["foto","Nächste Reihe fotografieren",1],["legende","Legende fotografieren"],["fertigfotos","Das war alles"]]:VE.schritt===2?[["weiter2","Weiter"]]:VE.schritt===3?[["kundesuche","Kunde suchen"]]:[["anlegen","Anlegen",1]]; }
+function veChipsSchritt(){ return VE.schritt===1?[["foto","Weiteres Foto",1],["legende","Legende fotografieren"],["fertigfotos","Das war alles"]]:VE.schritt===2?[["weiter2","Weiter"]]:VE.schritt===3?[["kundesuche","Kunde suchen"]]:[["anlegen","Anlegen",1]]; }
 
 async function veFoto(legende){ const F=await kiFotos(true); if(!F.length) return; const B=[]; for(const f of F){ try{ B.push(await kiBild(f,1568)); }catch(e){} } if(!B.length) return;
   B.forEach(u=>veIch("",u)); const n=VE.d.reihen.length;
   const anw=legende?`${B.length>1?"Die Fotos zeigen":"Das Foto zeigt"} die Legende bzw. Beschriftung des Verteilers. Ordne die Bezeichnungen zu und übernimm Kunde, Adresse und Verteilername, wenn sie draufstehen.`
-    :VE.schritt===1?`${B.length>1?`Die Fotos zeigen die nächsten Reihen`:`Das Foto zeigt Reihe ${n+1}`} (von oben gezählt). Füge sie am Ende an. Steht eine Beschriftung darauf, übernimm sie.`
+    :VE.schritt===1?`${B.length>1?"Neue Fotos":"Neues Foto"} vom Verteiler (ganzer Schrank, einzelne Reihen oder Typenschild). Ergänze bzw. korrigiere den Entwurf; schon erfasste Reihen nur ändern, wenn das Foto sie zeigt – Position über die Platznummern bestimmen.`
     :`Zusätzliches Foto zum Verteiler – nutze es, um Bezeichnungen oder Geräte zu ergänzen oder zu korrigieren.`;
-  const a=await veUpdate(anw,B,legende?"Elio liest die Legende …":`Elio liest Reihe ${n+1} …`); if(a==null) return;
+  const a=await veUpdate(anw,B,legende?"Elio liest die Legende …":"Elio liest den Verteiler …"); if(a==null) return;
   if(VE.schritt===2){ veElio(a,{karte:true}); veNaechsteFrage(); return; } veElio(a,{karte:true,chips:veChipsSchritt()}); veMale(); }
 
 /* Schritt 2: offene Plätze nacheinander klären */
 function veNaechsteFrage(){
   if(VE.schritt===2){ let ri=-1,pi=-1; VE.d.reihen.some((r,i)=>r.some((g,j)=>{ if(veOffen(g)){ ri=i; pi=j; return true; } return false; }));
     if(ri>=0){ const g=VE.d.reihen[ri][pi]; VE.frage={ri,pi}; VE.warte="bez";
-      veElio(`Was hängt an **Reihe ${ri+1}, Platz ${pi+1}** (${g.t==="rcbo"?"FI/LS ":""}${g.schutz||"Automat"}${+g.pole===3?", 3-polig":""})?${g.bez&&g.unsicher?` Ich hab „${g.bez}“ gelesen, bin mir aber nicht sicher.`:""}`,
+      veElio(`Was hängt an **${g.nr?`Nr. ${g.nr}`:`Reihe ${ri+1}, Platz ${pi+1}`}** (${g.t==="rcbo"?"FI/LS ":"Automat "}${g.in?`${g.char||""}${g.in}`:"Wert nicht lesbar"}${+g.pole===3?", 3-polig":""}, Reihe ${ri+1})?${g.bez&&g.unsicher?` Ich hab „${g.bez}“ gelesen, bin mir aber nicht sicher.`:""}`,
         {chips:[...(g.bez&&g.unsicher?[["bezok",`Ja, „${g.bez.slice(0,18)}“`,1]]:[]),["bez","Reserve","","Reserve"],["unbekannt","Unbekannt lassen"],["alleunbekannt","Rest unbekannt lassen"]]}); veMale(); return; }
     VE.frage=null;
     if(!(VE.d.rahmen||(VE.d.rahmen={})).name){ VE.warte="name"; veElio("Alle Plätze sind geklärt. Wie heißt der Verteiler?",{chips:(veRahmen(VE.d).art==="hv"?["HV","Zählerschrank","HV Allgemein"]:["UV EG","UV KG","UV OG","HV"]).map(n=>["name",n,"",n])}); veMale(); return; }
@@ -202,7 +242,7 @@ async function veText(t){ t=String(t||"").trim(); if(!t||!VE||VE.busy) return; v
 function veChip(a,v,t){ if(!VE||VE.busy) return;
   if(a==="foto"){ veFoto(false); return; } if(a==="legende"){ veFoto(true); return; } if(a==="senden"){ const i=document.getElementById("veText"); const x=i?i.value:""; if(i) i.value=""; veText(x); return; }
   veIch(t);
-  if(a==="fertigfotos"){ if(!VE.d.reihen.length){ veElio("Ich hab noch keine Reihe. Mach zuerst ein Foto.",{chips:[["foto","Reihe fotografieren",1]]}); veMale(); return; } veSchritt2(); veMale(); return; }
+  if(a==="fertigfotos"){ if(!VE.d.reihen.length){ veElio("Ich hab noch keine Reihe. Fotografier zuerst den Verteiler.",{chips:[["foto","Verteiler fotografieren",1]]}); veMale(); return; } veSchritt2(); veMale(); return; }
   if(a==="bez"||a==="bezok"||a==="unbekannt"){ const f=VE.frage; if(f){ const g=VE.d.reihen[f.ri][f.pi]; if(a==="bez") g.bez=v; if(a==="unbekannt"&&!g.bez) g.bez=""; g.unsicher=false; g.weiss=true; } veNaechsteFrage(); return; }
   if(a==="alleunbekannt"){ VE.d.reihen.flat().forEach(g=>{ if(veOffen(g)){ g.weiss=true; g.unsicher=false; } }); veNaechsteFrage(); return; }
   if(a==="name"){ (VE.d.rahmen||(VE.d.rahmen={})).name=v; VE.warte=null; veSchritt3(); return; }
