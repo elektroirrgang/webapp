@@ -1,4 +1,4 @@
-/* ===== Normen & Regeln: Nachschlagewerk (08.12.2026) =====
+/* ===== Normen & Vorschriften: Nachschlagewerk (08.12.2026) =====
    EIGENE Erklärungen nach gängiger Praxis (DIN/VDE, DGUV) – KEINE Normtexte im Wortlaut (Urheberrecht).
    Jede Angabe mit Verweis auf die Norm; maßgeblich ist immer die Original-Norm.
    Gleiches Textformat wie das Betriebshandbuch: Absätze, "## Zwischenüberschrift", "- Aufzählung",

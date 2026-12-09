@@ -146,20 +146,22 @@ function hbKorrekturen(){ if(HB_KORR||!hbEinspielDarf()||!DB.handbuch) return; H
   if(m&&!m.deleted&&typeof HB_MUELL_TEXT==="string"&&/\|\s*Reiner Bauschutt\s*\|\s*Bauschutt-Big-Pack/.test(String(m.inhalt||""))){
     m.inhalt=HB_MUELL_TEXT; m.stand=(+m.stand||1)+1; m.frei={von:"Maximillian Pevec",am:today()}; delete m.ausgabe; saveRec("handbuch",m,false); } }
 let HB_Q="", HB_F="alle";
-function hbUebersicht(){ hbKorrekturen(); const A=hbAlle(), q=HB_Q.trim().toLowerCase();
+function hbUebersicht(kap){ hbKorrekturen(); const A=hbAlle(), q=HB_Q.trim().toLowerCase();
   const ung=hbKuerzlich(), entw=A.filter(a=>!hbGilt(a)), vor=A.filter(a=>a.vorschlaege.length);
   const off=hbDarf()?A.filter(hbOffen):[];
   let L=A; if(HB_F==="neu") L=ung; else if(HB_F==="entwurf") L=entw; else if(HB_F==="vorschlag") L=vor; else if(HB_F==="offen") L=off;
   if(q) L=L.filter(a=>suPasst(q,a.titel,a.inhalt,a.checkliste));
   const chip=(v,t,n)=>`<button type="button" class="chip" data-act="hbFilter" data-v="${v}" aria-pressed="${HB_F===v}">${t}${n!=null?` · ${n}`:""}</button>`;
-  const item=a=>{ const st=!hbGilt(a)?pill("open","Entwurf"):ung.includes(a)?pill("wip",hbNeuText(a)):"";
-    return `<div class="li" role="button" tabindex="0" data-act="hbAuf" data-id="${esc(a.id)}"><span class="av">${icon(a.checkliste.length?"check":"book")}</span><span class="lt"><span class="h">${esc(a.titel)}</span>
-      <span class="s">${esc(hbGilt(a)?hbStandText(a):"noch nicht freigegeben")}${a.vorschlaege.length?` · ${a.vorschlaege.length} Vorschlag${a.vorschlaege.length===1?"":"e"}`:""}</span><span class="st">${st}</span></span>${icon("chev")}</div>`; };
-  const nachKap=HB_KAPITEL.map(([k,t])=>[t,L.filter(a=>a.kapitel===k)]).concat([["Weitere",L.filter(a=>!HB_KAPITEL.some(([k])=>k===a.kapitel))]]).filter(([,X])=>X.length);
-  return `<div class="narrow hb">
-    <div class="search">${icon("search")}<input id="hbQ" type="search" value="${esc(HB_Q)}" placeholder="Im Handbuch suchen" autocomplete="off" aria-label="Im Handbuch suchen"></div>
+  /* Buchansicht (buch.js): Status als kleine Plakette unter dem Titel, Vorschaubild aus Schaubild oder Foto */
+  const o={b:"hb",v:"hb",kapitel:HB_KAPITEL,A:L,auf:"hbAuf",text:a=>hbMitSchaubild(a),suche:!!q||HB_F!=="alle",
+    status:a=>{ const st=!hbGilt(a)?pill("open","Entwurf"):ung.includes(a)?pill("wip",hbNeuText(a)):""; const v=a.vorschlaege.length?`<span class="buch-meta">${a.vorschlaege.length} Vorschlag${a.vorschlaege.length===1?"":"e"}</span>`:""; return st||v?`<div class="buch-st">${st}${v}</div>`:""; },
+    hervor:{titel:ung.length?"Kürzlich geändert":"Zuletzt freigegeben",A:ung.length?ung:A.filter(hbGilt).slice().sort((x,y)=>String((y.frei||{}).am||"").localeCompare(String((x.frei||{}).am||""))).slice(0,6)},
+    leer:q?"Nichts gefunden.":"Hier ist gerade nichts."};
+  if(kap) return `<div class="narrow hb buch">${buchKapitel(o,kap)}</div>`;
+  return `<div class="narrow hb buch">
+    ${buchSuche("hb","hbQ",HB_Q,"Im Handbuch suchen",true)}
     <div class="chips ec-wahl hb-filter">${chip("alle","Alle")}${ung.length?chip("neu","Kürzlich geändert",ung.length):""}${chip("entwurf","Entwürfe",entw.length)}${hbDarf()||vor.length?chip("vorschlag","Vorschläge",vor.length):""}${off.length?chip("offen","Offen",off.length):""}</div>
-    ${nachKap.length?nachKap.map(([t,X])=>`<div class="sec-lbl">${esc(t)}</div>${listOf(X.map(item))}`).join(""):`<p class="meta" style="margin:16px 4px">${q?"Nichts gefunden.":"Hier ist gerade nichts."}</p>`}
+    ${buchStart(o)}
     <div class="hb-aktionen"><button type="button" class="btn-tonal" data-act="hbDruck">${icon("druck")}Drucken oder als PDF</button>${hbEinspielDarf()?`<button type="button" class="btn-text" data-act="hbEinspielen">${icon("upload")}Handbuch einspielen</button>${hbEingespielt().length?`<button type="button" class="btn-text" data-act="hbVfDlg">${icon("person")}Verfasser und Ausgabe</button>`:""}`:""}</div>
     <p class="hint">${hbDarf()?"Entwürfe sind Vorschläge – erst nach deiner Freigabe gelten sie. Änderungsvorschläge der Kollegen landen unter „Vorschläge“.":"Fehlt etwas oder stimmt etwas nicht? Im Artikel „Änderung vorschlagen“ – der Chef gibt frei."}</p></div>`; }
 const ecDatumKurz=iso=>iso?String(iso).slice(0,10).split("-").reverse().join("."):"";
@@ -263,7 +265,7 @@ function hbDrucken(){ const A=hbAlle().filter(a=>hbGilt(a)&&hbDruckbar(a)); if(!
   setTimeout(()=>{ window.print(); setTimeout(()=>addEventListener("pointerdown",hbDruckWeg,{once:true,capture:true}),1500); },60); }
 /* ---- Klicks ---- */
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="hb"]'); if(!b||b.disabled) return; e.stopPropagation(); const a=b.dataset.act, id=b.dataset.id;
-  if(a==="hbAuf"){ go({v:"hb",id}); return; }
+  if(a==="hbAuf"){ go(nav.v==="hb"&&nav.kap?{v:"hb",id,von:{v:"hb",kap:nav.kap}}:{v:"hb",id}); return; }
   if(a==="hbAf"){ HB_AFK=b.dataset.k; render(); return; }
   if(a==="hbKl"){ HB_KL=+b.dataset.i||0; render(); return; }
   if(a==="hbDruck"){ hbDrucken(); return; }

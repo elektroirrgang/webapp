@@ -540,9 +540,9 @@
     return {app,ort,bereich}; }
   async function elioAntwort(frage,bilder){ const tr=elioSuche(frage), k=elioKontext();
     const kontext=tr.map(a=>`### ${a.titel}\n${String(a.inhalt||"").slice(0,1400)}`).join("\n\n");
-    const sys=`Du bist ${NAME}, der interne Assistent von Elektro Irrgang (Elektrohandwerk). Antworte auf Deutsch, kurz, konkret und praxisnah für Elektriker auf der Baustelle. Stütze dich vorrangig auf das Betriebshandbuch und das Nachschlagewerk „Normen & Regeln“ unten. Steht die Antwort dort nicht, sag das offen und gib allgemeines Elektro-Fachwissen – bei Sicherheits- und Normfragen nicht raten, lieber Rücksprache mit dem Meister empfehlen.`+
+    const sys=`Du bist ${NAME}, der interne Assistent von Elektro Irrgang (Elektrohandwerk). Antworte auf Deutsch, kurz, konkret und praxisnah für Elektriker auf der Baustelle. Stütze dich vorrangig auf das Betriebshandbuch und das Nachschlagewerk „Normen & Vorschriften“ unten. Steht die Antwort dort nicht, sag das offen und gib allgemeines Elektro-Fachwissen – bei Sicherheits- und Normfragen nicht raten, lieber Rücksprache mit dem Meister empfehlen.`+
       `\n\nKontext: Der Mitarbeiter arbeitet gerade in der ${k.app}${k.ort?`, aktueller Bildschirm: „${k.ort}“`:""}. Beziehe das ein, wenn die Frage sich auf „hier / diesen Kunden / diese Prüfung“ bezieht – erfinde aber keine Daten.`+
-      (kontext?`\n\nAuszüge (Betriebshandbuch und Normen & Regeln):\n${kontext}`:`\n\n(Keine passende Stelle im Betriebshandbuch oder Nachschlagewerk gefunden.)`);
+      (kontext?`\n\nAuszüge (Betriebshandbuch und Normen & Vorschriften):\n${kontext}`:`\n\n(Keine passende Stelle im Betriebshandbuch oder Nachschlagewerk gefunden.)`);
     const hist=ELIO.verlauf.filter(m=>!m.streaming&&(m.von==="ich"||m.von==="elio")).slice(-6).map(m=>(m.von==="ich"?"Mitarbeiter":NAME)+": "+m.text).join("\n");
     const text=(hist?hist+"\n\n":"")+"Mitarbeiter: "+frage;
     const antwort=await kiFrage({system:sys,text,maxTokens:900,bilder:(bilder&&bilder.length)?bilder:undefined});
@@ -562,9 +562,9 @@
   async function elioClaudeAntwort(frage,bilder,dateien){ const key=elioClaudeKey(); if(!key) throw {message:"Kein Claude-Key hinterlegt."};
     const model=elioClaudeModel(), tr=elioSuche(frage), k=elioKontext();
     const kontext=tr.map(a=>`### ${a.titel}\n${String(a.inhalt||"").slice(0,1400)}`).join("\n\n");
-    const sys=`Du bist ${NAME}, der interne Assistent von Elektro Irrgang (Elektrohandwerk). Antworte auf Deutsch, kurz, konkret und praxisnah für Elektriker auf der Baustelle. Stütze dich vorrangig auf das Betriebshandbuch und das Nachschlagewerk „Normen & Regeln“ unten. Steht die Antwort dort nicht, sag das offen und gib allgemeines Elektro-Fachwissen – bei Sicherheits- und Normfragen nicht raten, lieber Rücksprache mit dem Meister empfehlen.`+
+    const sys=`Du bist ${NAME}, der interne Assistent von Elektro Irrgang (Elektrohandwerk). Antworte auf Deutsch, kurz, konkret und praxisnah für Elektriker auf der Baustelle. Stütze dich vorrangig auf das Betriebshandbuch und das Nachschlagewerk „Normen & Vorschriften“ unten. Steht die Antwort dort nicht, sag das offen und gib allgemeines Elektro-Fachwissen – bei Sicherheits- und Normfragen nicht raten, lieber Rücksprache mit dem Meister empfehlen.`+
       `\n\nKontext: Der Mitarbeiter arbeitet gerade in der ${k.app}${k.ort?`, aktueller Bildschirm: „${k.ort}“`:""}.`+
-      (kontext?`\n\nAuszüge (Betriebshandbuch und Normen & Regeln):\n${kontext}`:`\n\n(Keine passende Stelle im Betriebshandbuch oder Nachschlagewerk gefunden.)`);
+      (kontext?`\n\nAuszüge (Betriebshandbuch und Normen & Vorschriften):\n${kontext}`:`\n\n(Keine passende Stelle im Betriebshandbuch oder Nachschlagewerk gefunden.)`);
     const hist=ELIO.verlauf.filter(m=>!m.streaming&&(m.von==="ich"||m.von==="elio")).slice(-6).map(m=>(m.von==="ich"?"Mitarbeiter":NAME)+": "+m.text).join("\n");
     const content=[];
     (bilder||[]).forEach(u=>{ const mm=/^data:(.*?);base64,(.*)$/.exec(String(u||"")); if(mm) content.push({type:"image",source:{type:"base64",media_type:mm[1],data:mm[2]}}); });
@@ -1154,7 +1154,7 @@
       const t=esc0(m.text);
       return bi+df+(t?`<div class="elio-b ich">${t}</div>`:""); }
     if(m.streaming) return `<div class="elio-b elio" id="elio-stream">${elioFett(m.text)}<span class="elio-caret"></span></div>`;
-    const quellen=(m.quellen&&m.quellen.length)?`<div class="elio-q"><span class="elio-quh">Zum Nachlesen</span>${m.quellen.map(q=>`<button class="elio-quelle" data-elio="quelle" data-id="${esc0(q.id)}" data-buch="${esc0(q.buch||"handbuch")}"><span class="elio-bk">${BOOK}</span><span class="elio-qt"><b>${esc0(q.titel)}</b><small>${q.buch==="normen"?"Normen & Regeln":"Betriebshandbuch"} · zum Öffnen tippen</small></span></button>`).join("")}</div>`:"";
+    const quellen=(m.quellen&&m.quellen.length)?`<div class="elio-q"><span class="elio-quh">Zum Nachlesen</span>${m.quellen.map(q=>`<button class="elio-quelle" data-elio="quelle" data-id="${esc0(q.id)}" data-buch="${esc0(q.buch||"handbuch")}"><span class="elio-bk">${BOOK}</span><span class="elio-qt"><b>${esc0(q.titel)}</b><small>${q.buch==="normen"?"Normen & Vorschriften":"Betriebshandbuch"} · zum Öffnen tippen</small></span></button>`).join("")}</div>`:"";
     const verb=m.zustimmung&&typeof kiVerbinden==="function"?`<span class="elio-verb" data-elio="verbinden">KI verbinden</span>`:"";
     return `<div class="elio-b elio ${m.fehler?"fehler":""}">${m.fehler?elioFett(m.text):elioReich(m.text)}${verb}</div>${quellen}`;
   }
