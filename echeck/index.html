@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.161">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.162">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -4155,13 +4155,14 @@ body.vff-an{overflow:hidden}
 .buch-tl .buch-zeile{background:var(--surface)}
 @media (min-width:900px){ .buch-reihe{margin:0;padding:0 0 6px} .buch-chips{margin:6px 0 0;padding:0} }
 
-/* Reihen verschieben im Verteiler (vt-konfig.js rhSchieben) */
-.leg-rk>.leg-rh{margin-left:0;display:inline-flex;gap:4px}
-.leg-rh-b{width:32px;height:32px;border:0;border-radius:16px;background:var(--sc-high);color:var(--on-surface);display:grid;place-items:center;cursor:pointer;padding:0}
-.leg-rh-b .ic{width:18px;height:18px;transform:rotate(-90deg)}.leg-rh-b.runter .ic{transform:rotate(90deg)}
-.leg-rh-b:disabled{opacity:.35;cursor:default}
-@media (hover:hover) and (pointer:fine){:where(html:not(.per-finger)) .leg-rh-b:not(:disabled):hover{background:color-mix(in srgb,var(--on-surface) 10%,var(--sc-high))}}
+/* Reihen verschieben im Verteiler: Griff zum Ziehen (vt-konfig.js) */
+.leg-rh-griff{width:32px;height:32px;margin:-6px 0 -6px -6px;border:0;border-radius:10px;background:transparent;color:var(--on-sv);display:grid;place-items:center;cursor:grab;touch-action:none;padding:0;flex:none}
+@media (hover:hover) and (pointer:fine){:where(html:not(.per-finger)) .leg-rh-griff:hover{background:var(--sc-high);color:var(--on-surface)}}
+.rh-aktiv,.rh-aktiv *{cursor:grabbing!important;user-select:none!important}
+.leg-reihe.rh-zieht{position:relative;z-index:5;box-shadow:0 10px 28px rgba(0,0,0,.28);transition:box-shadow .15s}
+.leg-reihe.rh-platz{transition:transform .18s cubic-bezier(.2,.8,.2,1)}
 .leg-rk-n{white-space:nowrap;font-weight:800}
+.leg-rk>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
@@ -11435,7 +11436,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.161 · 09.12.2026";
+const APP_VERSION="1.97.162 · 09.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -16636,7 +16637,7 @@ function legVtView(L){ const n=+L.teReihe||12, P=LEG_P, R=legReihen(L), zu=L.fer
       const leg=mobil?`<div class="leg-rl">${r.g.filter(([e])=>e.art!=="kl").map(([e])=>`<button type="button" class="leg-rl-z${e.art==="rcd"?" rcd":""}" data-act="legEdit" data-id="${esc(e.id)}" ${zu?"disabled":""}><span class="kz">${esc(legKzA(e.kz)||"–")}</span><span class="bz">${e.art==="res"?"Reserve":e.art==="rcd"?esc(e.bez||"Fehlerstromschutzschalter"):legOffen(e)?"? – noch unbekannt":esc(e.bez||"–")}</span><span class="sc">${esc(legSchutz(e))}</span></button>`).join("")}</div>`:"";
       const wsk=legWsAktiv(L)&&!mobil, M=LEG_WS.marke, pend=wsk&&!zu&&M&&M.neu&&LEG_WS.tab!=="sel"&&(M.nach===last||M.nach<r.g[0][1]&&ri===0&&M.nach===r.g[0][1]-1);
       const pendHtml=`<div class="kf-pend"><span class="kf-pm">Hier einsetzen</span>Neue Reihe – rechts ein Gerät oder eine Vorlage wählen</div>`;
-      const reihe=`<div class="leg-reihe" style="width:min(100%,${Math.round(BG*1.45)+28}px)"><div class="leg-rk"><b class="leg-rk-n">Reihe ${ri+1}</b><span>${gkZahl(r.te)} von ${n} TE · ${gkZahl(Math.round(r.mm*10)/10)} von ${NZ} mm</span>${!zu&&R.length>1?`<span class="leg-rh"><button type="button" class="leg-rh-b" data-act="rhSchieben" data-r="${ri}" data-d="-1" ${ri===0?"disabled":""} title="Reihe nach oben" aria-label="Reihe ${ri+1} nach oben">${icon("chev")}</button><button type="button" class="leg-rh-b runter" data-act="rhSchieben" data-r="${ri}" data-d="1" ${ri===R.length-1?"disabled":""} title="Reihe nach unten" aria-label="Reihe ${ri+1} nach unten">${icon("chev")}</button></span>`:""}${wsk?`<button type="button" class="kf-rm" data-act="kfReihe" data-r="${ri}" title="Reihe …">${icon("more")}</button>`:""}</div><div class="leg-rs"><svg viewBox="${-O} ${Math.min(ext.top,r.g.some(([e])=>e.art==="kl")?-20:0)} ${BG} ${hoch-Math.min(ext.top,r.g.some(([e])=>e.art==="kl")?-20:0)}" class="leg-svg" role="img" aria-label="Reihe ${ri+1}">${schiene}${g}${fr}${TR.join("")}${typeof kfM==="string"?kfM:""}</svg></div>${leg}</div>`;
+      const reihe=`<div class="leg-reihe" style="width:min(100%,${Math.round(BG*1.45)+28}px)"><div class="leg-rk">${!zu&&R.length>1?`<button type="button" class="leg-rh-griff" aria-label="Reihe ${ri+1} ziehen zum Verschieben"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></g></svg></button>`:""}<b class="leg-rk-n">Reihe ${ri+1}</b><span>${gkZahl(r.te)} von ${n} TE · ${gkZahl(Math.round(r.mm*10)/10)} von ${NZ} mm</span>${wsk?`<button type="button" class="kf-rm" data-act="kfReihe" data-r="${ri}" title="Reihe …">${icon("more")}</button>`:""}</div><div class="leg-rs"><svg viewBox="${-O} ${Math.min(ext.top,r.g.some(([e])=>e.art==="kl")?-20:0)} ${BG} ${hoch-Math.min(ext.top,r.g.some(([e])=>e.art==="kl")?-20:0)}" class="leg-svg" role="img" aria-label="Reihe ${ri+1}">${schiene}${g}${fr}${TR.join("")}${typeof kfM==="string"?kfM:""}</svg></div>${leg}</div>`;
       return pend&&M.nach<r.g[0][1]?pendHtml+reihe:pend?reihe+pendHtml:reihe; }).join(""); }
 /* ===== Symbole für Beschriftung (eigene, schlichte Piktogramme, 24er-Raster, Linien) ===== */
 const LEG_SYM={
@@ -19295,17 +19296,38 @@ document.addEventListener("keydown",ev=>{ const L=legAkt(); if(!L||!legWsAktiv(L
    Eine Reihe wird als Block mit der Nachbarreihe getauscht. Die Reihenfolge der Einträge bestimmt auch, welcher RCD welche Stromkreise schützt –
    ändert sich dadurch eine Zuordnung, sagt die Meldung das, und „Rückgängig“ stellt den alten Stand wieder her. */
 function rhRcdZuordnung(E){ const M={}; let rcd=""; E.forEach(e=>{ if(e.art==="gr") rcd=""; else if(e.art==="rcd") rcd=e.id; else if(e.art==="sk"){ if(legIstRcbo(e)) rcd=""; M[e.id]=rcd; } }); return M; }
-function rhSchieben(ri,richtung){ const L=legAkt(); if(!L||L.fertig) return; const R=legReihen(L), a=R[ri], b=R[ri+richtung]; if(!a||!b) return;
-  const E=legE(L), vorher=JSON.stringify(E), rcdVor=rhRcdZuordnung(E);
+/* eine Reihe als Block mit der Nachbarreihe tauschen (nur die Einträge, ohne Speichern) */
+function rhTausch(L,ri,richtung){ const R=legReihen(L), a=R[ri], b=R[ri+richtung]; if(!a||!b) return false; const E=legE(L);
   const [o,u]=richtung<0?[b,a]:[a,b], oI=o.g.map(([,i])=>i), uI=u.g.map(([,i])=>i);
   const o1=oI[0], o2=oI[oI.length-1], u1=uI[0], u2=uI[uI.length-1];
   const oben=E.slice(o1,o2+1), zwischen=E.slice(o2+1,u1), unten=E.slice(u1,u2+1);
-  const neu=[...E.slice(0,o1),...unten,...zwischen,...oben,...E.slice(u2+1)];
   [unten[0],oben[0],E[u2+1]].forEach(e=>{ if(e&&e.art!=="gr") e.umbruch=true; });
-  L.eintraege=neu; legSpeichern(L); render();
-  const rcdNach=rhRcdZuordnung(neu), geaendert=Object.keys(rcdNach).some(id=>rcdNach[id]!==rcdVor[id]);
+  L.eintraege=[...E.slice(0,o1),...unten,...zwischen,...oben,...E.slice(u2+1)]; return true; }
+/* Reihe ri an die Stelle ziel bringen (Ziehen oder Menü) – ein Speichern, eine Meldung mit Rückgängig */
+function rhVerschieben(ri,ziel){ const L=legAkt(); if(!L||L.fertig||ri===ziel) return; const n=legReihen(L).length; ziel=Math.max(0,Math.min(n-1,ziel));
+  const vorher=JSON.stringify(legE(L)), rcdVor=rhRcdZuordnung(legE(L)); let i=ri;
+  while(i<ziel&&rhTausch(L,i,1)) i++; while(i>ziel&&rhTausch(L,i,-1)) i--;
+  legSpeichern(L); render();
+  const rcdNach=rhRcdZuordnung(legE(L)), geaendert=Object.keys(rcdNach).some(id=>rcdNach[id]!==rcdVor[id]);
   const zurueck=()=>{ const L2=legAkt(); if(!L2) return; L2.eintraege=JSON.parse(vorher); legSpeichern(L2); render(); };
-  toast(geaendert?`Reihe ${ri+1} verschoben – Achtung: RCD-Zuordnung hat sich geändert, bitte prüfen`:`Reihe ${ri+1} nach ${richtung<0?"oben":"unten"} verschoben`,"Rückgängig",zurueck); }
+  toast(geaendert?`Reihe verschoben – Achtung: RCD-Zuordnung hat sich geändert, bitte prüfen`:`Reihe ${ri+1} ist jetzt Reihe ${ziel+1}`,"Rückgängig",zurueck); }
+const rhSchieben=(ri,richtung)=>rhVerschieben(ri,ri+richtung);
+/* Ziehen am Griff (Max 09.12.2026: Wunsch vom Chef – Drag and Drop statt Pfeilen). Maus, Stift und Finger; nur der Griff zieht, sonst wird normal gescrollt. */
+(()=>{ let z=null;
+  document.addEventListener("pointerdown",e=>{ const h=e.target.closest&&e.target.closest(".leg-rh-griff"); if(!h||h.disabled||e.button>0) return;
+    const el=h.closest(".leg-reihe"), box=el&&el.parentElement; if(!el) return; e.preventDefault();
+    const alle=[...box.querySelectorAll(":scope > .leg-reihe")], ri=alle.indexOf(el); if(ri<0) return;
+    const R=alle.map(x=>x.getBoundingClientRect()), gap=alle.length>1?Math.max(0,R[1].top-R[0].bottom):12;
+    z={h,el,alle,R,ri,ziel:ri,y0:e.clientY,hoch:R[ri].height+gap,id:e.pointerId}; try{ h.setPointerCapture(e.pointerId); }catch(_){}
+    el.classList.add("rh-zieht"); alle.forEach(x=>{ if(x!==el) x.classList.add("rh-platz"); }); document.body.classList.add("rh-aktiv"); });
+  document.addEventListener("pointermove",e=>{ if(!z||e.pointerId!==z.id) return; e.preventDefault(); const dy=e.clientY-z.y0; z.el.style.transform=`translateY(${dy}px)`;
+    const mitte=z.R[z.ri].top+z.R[z.ri].height/2+dy; let ziel=z.ri;
+    z.R.forEach((r,i)=>{ if(i<z.ri&&mitte<r.top+r.height/2) ziel=Math.min(ziel,i); if(i>z.ri&&mitte>r.top+r.height/2) ziel=Math.max(ziel,i); });
+    z.ziel=ziel; z.alle.forEach((x,i)=>{ if(x===z.el) return; const s=z.ri<i&&i<=ziel?-z.hoch:ziel<=i&&i<z.ri?z.hoch:0; x.style.transform=s?`translateY(${s}px)`:""; });
+    /* am Rand mitscrollen */ if(e.clientY<80) scrollBy(0,-12); else if(e.clientY>innerHeight-80) scrollBy(0,12); },{passive:false});
+  const ende=e=>{ if(!z||e.pointerId!==z.id) return; const d=z; z=null; d.alle.forEach(x=>{ x.style.transform=""; x.classList.remove("rh-zieht","rh-platz"); }); document.body.classList.remove("rh-aktiv");
+    if(d.ziel!==d.ri) rhVerschieben(d.ri,d.ziel); };
+  document.addEventListener("pointerup",ende); document.addEventListener("pointercancel",ende); })();
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="rhSchieben"]'); if(!b||b.disabled) return; e.stopPropagation(); e.preventDefault(); rhSchieben(+b.dataset.r,+b.dataset.d); });
 
 /* ===== Zählerschrank nach VDE-AR-N 4100: Felder und Zählerplätze =====
