@@ -62,7 +62,10 @@ function vuView(L){ const g=vtGeb(L._geb), v=g&&g.verteiler.find(x=>x.id===L._v)
   /* Verlauf: nur Prüfungen DIESES Verteilers. Wallbox-Prüfungen gehören zur Wallbox bzw. zum Kunden, nicht hierher (Max 06.11.2026) */
   const verlauf=P.length?`<section class="card"><h3>Verlauf</h3>${ecListe(P.slice(0,6).map(p=>{ const e=vuErg(p); return ecLi({lead:icon("ecMess"),ton:e==="bad"?"bad":e==="wip"?"wip":"ok",kopf:esc(`${p.pruefart||"Prüfung"} · ${ecDatum(p.datum)}`),text:esc([p.pruefer,p.status==="fertig"?(e==="bad"?"mit Mängeln":"ohne Mängel"):"in Arbeit"].filter(Boolean).join(" · ")),act:"ecOeffnen",id:p.id}); }))}</section>`:"";
 
-  return `<div class="narrow ec-spalte leg vu">${kopf}${pruef}${zahlen}${geb}${verlauf}</div>`; }
+  /* Elio als Projektmitarbeiter: Chat zu diesem Verteiler (Max 09.12.2026) */
+  const el=v.elio, elN=el&&el.verlauf?el.verlauf.filter(m=>m.von==="ich").length:0;
+  const elio=`<section class="card"><h3>Mit Elio</h3>${ecListe([ecLi({lead:icon("project"),kopf:el?"Chat fortsetzen":"Mit Elio bearbeiten",text:esc(el?`${elN} Nachricht${elN===1?"":"en"} von dir · zuletzt ${ecDatum(vuIso(el.stand))}`:"Fotos schicken, Änderungen sagen – Elio zeigt sie dir und du übernimmst"),act:"veVt",id:v.id})])}</section>`;
+  return `<div class="narrow ec-spalte leg vu">${kopf}${pruef}${zahlen}${elio}${geb}${verlauf}</div>`; }
 
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="vu"]'); if(!b||nav.v!=="vt") return; e.stopPropagation();
   if(b.dataset.act==="vuVt"){ go({v:"vt",g:nav.g,id:b.dataset.id,tab:"info"}); return; }
