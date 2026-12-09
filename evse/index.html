@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.162">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.163">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7188,7 +7188,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.162 · 09.12.2026";
+const APP_VERSION="1.97.163 · 09.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -14872,15 +14872,58 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     const dtexte=(dateien||[]).filter(d=>d&&d.text).map(d=>`\n\n--- Datei: ${d.name} ---\n${d.text}`).join("");
     const dnur=(dateien||[]).filter(d=>d&&!d.text&&!d.b64).map(d=>d.name);
     content.push({type:"text",text:(hist?hist+"\n\n":"")+"Mitarbeiter: "+frage+dtexte+(dnur.length?`\n\n(Angehängt, aber noch nicht auslesbar: ${dnur.join(", ")})`:"")});
-    let res; try{
-      res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{
-        "content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
-        body:JSON.stringify({model,max_tokens:2000,system:sys,messages:[{role:"user",content}]})});
-    }catch(e){ throw {message:"Netzwerkfehler zur Claude-API (Key/Verbindung prüfen)."}; }
-    if(!res.ok){ let t=""; try{ const j=await res.json(); t=(j&&j.error&&j.error.message)||""; }catch(e){} throw {message:"Claude-API "+res.status+(t?": "+t:"")+(res.status===401?" – Key prüfen":res.status===404?" – Modellname prüfen":"")}; }
-    const data=await res.json();
-    const txt=((data&&data.content)||[]).filter(b=>b.type==="text").map(b=>b.text).join("").trim();
-    return {text:txt||"(leere Antwort)",quellen:tr.map(a=>({id:a.id,titel:a.titel,buch:a.buch}))}; }
+    /* Werkzeuge: Verteiler per Foto aufnehmen (nur in der App, die Verteiler kennt) */
+    const werkzeuge=elioVtWerkzeugeAn(), messages=[{role:"user",content}], ergebnis={aktion:null};
+    const system=werkzeuge?sys+elioVtSystem():sys; let data=null, txtAlle="";
+    for(let runde=0;runde<8;runde++){
+      let res; try{
+        res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{
+          "content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+          body:JSON.stringify({model,max_tokens:werkzeuge?4096:2000,system,messages,...(werkzeuge?{tools:ELIO_VT_TOOLS}:{})})});
+      }catch(e){ throw {message:"Netzwerkfehler zur Claude-API (Key/Verbindung prüfen)."}; }
+      if(!res.ok){ let t=""; try{ const j=await res.json(); t=(j&&j.error&&j.error.message)||""; }catch(e){} throw {message:"Claude-API "+res.status+(t?": "+t:"")+(res.status===401?" – Key prüfen":res.status===404?" – Modellname prüfen":"")}; }
+      data=await res.json(); const C=(data&&data.content)||[];
+      txtAlle+=C.filter(b=>b.type==="text").map(b=>b.text).join("");
+      if(data.stop_reason!=="tool_use") break;
+      messages.push({role:"assistant",content:C});
+      messages.push({role:"user",content:C.filter(b=>b.type==="tool_use").map(b=>{ let out; try{ out=elioVtWerkzeug(b.name,b.input||{},ergebnis); }catch(e){ out={fehler:String(e&&e.message||e)}; }
+        return {type:"tool_result",tool_use_id:b.id,content:JSON.stringify(out)}; })});
+      if(txtAlle&&!/\n$/.test(txtAlle)) txtAlle+="\n\n"; }
+    const txt=txtAlle.trim();
+    return {text:txt||"(leere Antwort)",quellen:ergebnis.aktion?[]:tr.map(a=>({id:a.id,titel:a.titel,buch:a.buch})),aktion:ergebnis.aktion}; }
+  /* ---- Verteiler per Foto aufnehmen (09.12.2026) ----
+     Elio liest Fotos von Verteiler und Beschriftung, merkt sich den Entwurf, klärt den Kunden (suchen, sonst nach Rückfrage anlegen) und legt den Verteiler an. */
+  const elioVtWerkzeugeAn=()=>typeof vtAusZeilen==="function"&&typeof live==="function"&&typeof vtImpLesen==="function";
+  const ELIO_VT_TOOLS=[
+    {name:"verteiler_entwurf_speichern",description:"Speichert die von Fotos abgelesene Stromkreisliste als Entwurf. Sofort aufrufen, sobald Fotos eines Verteilers oder seiner Beschriftung/Legende vorliegen und der Mitarbeiter ihn aufnehmen will – die Fotos stehen später nicht mehr zur Verfügung. Erneut aufrufen ersetzt den Entwurf.",
+      input_schema:{type:"object",properties:{zeilen:{type:"array",items:{type:"string"},description:"Geräte im Zeilenformat (siehe Systemanweisung), je Hutschiene links nach rechts, Reihen oben nach unten"},name:{type:"string",description:"Name des Verteilers, z. B. UV EG, HV, UV Keller – von der Beschriftung, sonst leer"},kunde_laut_foto:{type:"string",description:"Kundenname, falls auf Legende/Beschriftung erkennbar"},adresse_laut_foto:{type:"string"},hinweis:{type:"string",description:"Was unsicher oder unlesbar war"}},required:["zeilen"]}},
+    {name:"kunden_suchen",description:"Sucht Kunden der Firma nach Name, Ort oder Straße. Liefert Kunden mit ihren Standorten.",input_schema:{type:"object",properties:{suchtext:{type:"string"}},required:["suchtext"]}},
+    {name:"kunde_anlegen",description:"Legt einen neuen Kunden an. NUR aufrufen, wenn kunden_suchen nichts Passendes fand UND der Mitarbeiter das Anlegen mit diesen Daten ausdrücklich bestätigt hat.",
+      input_schema:{type:"object",properties:{name:{type:"string"},art:{type:"string",enum:["privat","gewerbe"]},strasse:{type:"string"},plz:{type:"string"},ort:{type:"string"},tel:{type:"string"}},required:["name","art"]}},
+    {name:"verteiler_anlegen",description:"Legt den gespeicherten Entwurf als Verteiler beim Kunden (optional an einem seiner Standorte) an. NUR aufrufen, nachdem der Mitarbeiter Kunde, Standort und Verteilername bestätigt hat.",
+      input_schema:{type:"object",properties:{kunde_id:{type:"string"},standort_id:{type:"string",description:"leer = Adresse des Kunden"},name:{type:"string"}},required:["kunde_id"]}}];
+  function elioVtSystem(){ const E=ELIO.vtEntwurf;
+    return `\n\nVERTEILER AUFNEHMEN: Du kannst Verteiler in der App anlegen. Ablauf: (1) Schickt der Mitarbeiter Fotos von einem Verteiler oder seiner Beschriftung und will ihn aufnehmen, lies die Geräte ab und rufe sofort verteiler_entwurf_speichern auf. Zeilenformat:\n`+
+      (typeof VTI_KI_SYSTEM==="string"?VTI_KI_SYSTEM.split("\n").slice(1,-1).join("\n"):"")+
+      `\n(2) Fasse kurz zusammen, was du erkannt hast (Anzahl Reihen, FI, Stromkreise, Unsicheres). (3) Kläre den Kunden: rufe kunden_suchen mit dem Namen von der Beschriftung bzw. dem, was der Mitarbeiter sagt, auf und lass den Treffer bestätigen. Hat der Kunde mehrere Standorte, frag welcher. Gibt es ihn nicht, frag nach Name, privat/gewerblich und Anschrift und lege ihn erst nach ausdrücklichem OK mit kunde_anlegen an. (4) Frag nach dem Verteilernamen, falls unklar (z. B. „UV EG“). (5) Erst nach Bestätigung verteiler_anlegen. Stelle immer nur eine Frage auf einmal. Erfinde keine Kunden-IDs – nutze nur IDs aus den Werkzeug-Ergebnissen.`+
+      (E?`\n\nAKTUELLER ENTWURF (noch nicht angelegt): ${E.name||"ohne Namen"}, ${E.zeilen.length} Zeilen${E.kunde?`, Kunde laut Foto: ${E.kunde}`:""}${E.adresse?`, Adresse laut Foto: ${E.adresse}`:""}. Zeilen:\n${E.zeilen.join("\n")}`:""); }
+  function elioVtWerkzeug(name,inp,erg){
+    if(name==="verteiler_entwurf_speichern"){ const Z=(inp.zeilen||[]).map(z=>String(z||"").trim()).filter(Boolean); if(!Z.length) return {fehler:"Keine Zeilen"};
+      const {E}=vtImpLesen(Z.join("\n")); ELIO.vtEntwurf={zeilen:Z,name:inp.name||"",kunde:inp.kunde_laut_foto||"",adresse:inp.adresse_laut_foto||"",hinweis:inp.hinweis||""};
+      const R=E.filter(e=>e.umbruch).length+1; return {ok:true,reihen:R,fi:E.filter(e=>e.art==="rcd").length,stromkreise:E.filter(e=>e.art==="sk").length,leer_reserve:E.filter(e=>e.art==="res").length}; }
+    if(name==="kunden_suchen"){ const q=String(inp.suchtext||"").toLowerCase().split(/\s+/).filter(Boolean);
+      const adr=k=>[k.strasse,[k.plz,k.ort].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+      const T=live("kunden").map(k=>{ const ss=typeof standorteVon==="function"?standorteVon(k.id):[], h=[k.name,k.kdnr,k.strasse,k.ort,...ss.map(s=>[s.name,s.strasse,s.ort].join(" "))].join(" ").toLowerCase();
+        return {k,ss,p:q.filter(w=>h.includes(w)).length}; }).filter(x=>x.p>0).sort((a,b)=>b.p-a.p).slice(0,8);
+      return {treffer:T.map(({k,ss})=>({kunde_id:k.id,name:k.name,adresse:adr(k),standorte:ss.map(s=>({standort_id:s.id,name:s.name,adresse:adr(s)}))}))}; }
+    if(name==="kunde_anlegen"){ const n=String(inp.name||"").trim(); if(!n) return {fehler:"Name fehlt"};
+      const r={id:uid(),name:n,art:inp.art==="gewerbe"?"gewerbe":"privat"}; ["strasse","plz","ort","tel"].forEach(f=>{ if(inp[f]) r[f]=String(inp[f]).trim(); });
+      saveRec("kunden",r,true); return {ok:true,kunde_id:r.id,name:r.name}; }
+    if(name==="verteiler_anlegen"){ const E=ELIO.vtEntwurf; if(!E) return {fehler:"Kein Entwurf – erst Fotos ablesen"};
+      const x=vtAusZeilen({kundeId:inp.kunde_id,standortId:inp.standort_id||"",name:inp.name||E.name,zeilen:E.zeilen});
+      ELIO.vtEntwurf=null; erg.aktion={t:"Verteiler öffnen",g:x.gid,id:x.vId}; try{ if(typeof render==="function") render(); }catch(e){}
+      return {ok:true,kunde:x.titel,stromkreise:x.sk,fi:x.rcd}; }
+    return {fehler:"Unbekanntes Werkzeug"}; }
   function elioKeyWeg(){ const o=document.getElementById("elio-keyov"); if(o) o.remove(); }
   function elioKeyDialog(){ const p=document.getElementById("elio-panel"); if(!p) return; elioKeyWeg();
     const ov=document.createElement("div"); ov.className="elio-keyov"; ov.id="elio-keyov";
@@ -14918,7 +14961,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       m.streaming=true; m.voll=m.text; m.text=""; ELIO.streamt=true; ELIO.verlauf.push(m); elioBody(); elioRunter(); elioStream(m); elioSichern(); };
     if(ELIO.modell==="claude"){
       if(!elioClaudeKey()){ elioKeyDialog(); fertig({von:"elio",fehler:true,text:"Bitte zuerst deinen Claude-Key hinterlegen – im Modell-Menü unter „Claude-Key …“."}); return; }
-      elioClaudeAntwort(txt,bld,dat).then(r=>fertig({von:"elio",text:r.text,quellen:r.quellen}))
+      elioClaudeAntwort(txt,bld,dat).then(r=>fertig({von:"elio",text:r.text,quellen:r.quellen,aktion:r.aktion||null}))
         .catch(e=>fertig({von:"elio",fehler:true,text:elioFehler(e)}));
     } else if(ELIO.modell==="test"){
       const tr=elioSuche(txt);
@@ -15143,7 +15186,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   function elioSichern(){ if(!ELIO.verlauf.length) return;
     const id=ELIO.chatId||("c"+Date.now()); ELIO.chatId=id;
     const erste=ELIO.verlauf.find(m=>m.von==="ich"); const titel=((erste&&erste.text)||"Gespräch").slice(0,48)||"Foto-Frage";
-    const verlauf=ELIO.verlauf.filter(m=>!m.lade).map(m=>({von:m.von,text:(m.von==="elio")?(m.voll||m.text):m.text,quellen:m.quellen||null,bilder:m.bilder||null,dateien:m.dateien||null,fehler:!!m.fehler,zustimmung:!!m.zustimmung,vorschau:!!m.vorschau}));
+    const verlauf=ELIO.verlauf.filter(m=>!m.lade).map(m=>({von:m.von,text:(m.von==="elio")?(m.voll||m.text):m.text,quellen:m.quellen||null,aktion:m.aktion||null,bilder:m.bilder||null,dateien:m.dateien||null,fehler:!!m.fehler,zustimmung:!!m.zustimmung,vorschau:!!m.vorschau}));
     const rec={id,titel,zeit:Date.now(),verlauf};
     ELIO.chats=ELIO.chats.filter(c=>c.id!==id); ELIO.chats.unshift(rec); ELIO.chats=ELIO.chats.slice(0,40);
     try{ localStorage.setItem("elio_chats",JSON.stringify(ELIO.chats)); }catch(e){}
@@ -15456,7 +15499,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     if(m.streaming) return `<div class="elio-b elio" id="elio-stream">${elioFett(m.text)}<span class="elio-caret"></span></div>`;
     const quellen=(m.quellen&&m.quellen.length)?`<div class="elio-q"><span class="elio-quh">Zum Nachlesen</span>${m.quellen.map(q=>`<button class="elio-quelle" data-elio="quelle" data-id="${esc0(q.id)}" data-buch="${esc0(q.buch||"handbuch")}"><span class="elio-bk">${BOOK}</span><span class="elio-qt"><b>${esc0(q.titel)}</b><small>${q.buch==="normen"?"Normen & Vorschriften":"Betriebshandbuch"} · zum Öffnen tippen</small></span></button>`).join("")}</div>`:"";
     const verb=m.zustimmung&&typeof kiVerbinden==="function"?`<span class="elio-verb" data-elio="verbinden">KI verbinden</span>`:"";
-    return `<div class="elio-b elio ${m.fehler?"fehler":""}">${m.fehler?elioFett(m.text):elioReich(m.text)}${verb}</div>${quellen}`;
+    const akt=m.aktion?`<div class="elio-q"><button class="elio-quelle" data-elio="vtauf" data-g="${esc0(m.aktion.g)}" data-id="${esc0(m.aktion.id)}"><span class="elio-bk">${BOOK}</span><span class="elio-qt"><b>${esc0(m.aktion.t)}</b><small>Zum Öffnen tippen</small></span></button></div>`:"";
+    return `<div class="elio-b elio ${m.fehler?"fehler":""}">${m.fehler?elioFett(m.text):elioReich(m.text)}${verb}</div>${akt}${quellen}`;
   }
   function elioBody(){ const el=document.getElementById("elio-body"); if(!el) return;
     if(!ELIO.verlauf.length&&!ELIO.denkt){
@@ -15701,6 +15745,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     if(a==="keyk"){ elioKey(t.dataset.k); return; }
     if(a==="keyback"){ elioKeyBack(); return; }
     if(a==="callend"){ elioCallEnd(); return; }
+    if(a==="vtauf"){ elioZu(); if(typeof vtOeffnen==="function") vtOeffnen(t.dataset.g,t.dataset.id); else if(typeof go==="function") go({v:"vt",g:t.dataset.g,id:t.dataset.id}); return; }
     if(a==="quelle"){ if(t.dataset.buch==="normen"){ elioZu(); if(typeof go==="function") go({v:"nr",id:t.dataset.id}); } else elioLeser(t.dataset.id); return; }
     if(a==="leserzu"){ elioLeserZu(); return; }
     if(a==="verbinden"||a==="verbinden2"){ elioPop(null); if(typeof kiVerbinden==="function") kiVerbinden(); return; }

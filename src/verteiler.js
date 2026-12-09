@@ -617,3 +617,16 @@ if(typeof PD_ZAEHL!=="undefined") PD_ZAEHL.push(()=>{ const Z=new Map(), plus=id
   for(const g0 of live("gebaeude")){ if(typeof ortTotSicher==="function"&&ortTotSicher(g0.ortId)) continue; const g=ecGebNorm(g0);
     [...g.rcds,...g.stromkreise,...(g.vtTeile||[])].forEach(x=>plus(x.prod||(x.katalog&&x.katalog.assetId&&typeof GK_MAP!=="undefined"?(pdZuGk(GK_MAP.get(x.katalog.assetId))||{}).id:null))); }
   return Z; });
+
+/* ===== Verteiler aus Zeilen anlegen – für Elio (Max 09.12.2026: „Fotos vom Verteiler und der Beschriftung machen, Elio legt ihn beim Kunden an“)
+   Gleiche Logik wie „Liste einfügen“ → Anlegen, nur ohne Dialog. ortId: Standort-ID oder "k:"+Kunden-ID. */
+function vtAusZeilen({kundeId,standortId,name,zeilen}){ const k=kundeOf(kundeId); if(!k) throw new Error("Kunde nicht gefunden");
+  const s=standortId?standortOf(standortId):null; if(standortId&&(!s||s.kundeId!==k.id)) throw new Error("Standort gehört nicht zu diesem Kunden");
+  const {E}=vtImpLesen((zeilen||[]).join("\n")); if(!E.length) throw new Error("Keine Geräte in der Liste");
+  const g=ecGeb(s?s.id:"k:"+k.id), vId=uid();
+  g.verteiler.push({id:vId,name:String(name||"").trim()||"Verteiler",stand:ecHeute(),ersteller:(n=>legTeam().includes(n)?n:"")(ME.name||(META.profil&&META.profil.name)||"")}); ecGebSpeichern(g);
+  const L=vtL(g.id,vId); if(!L) throw new Error("Verteiler ließ sich nicht anlegen");
+  const RW=vtiReihen(E,L.teReihe); L.reihen=Math.max(1,...RW);
+  vtiKzVergeben(legE(L),E); const neu=E.map(e=>{ const o={...e}; ["_auto","_ref","_nr","_te","_anz","leitung"].forEach(x=>delete o[x]); if(o.art==="rcd"&&+o.te===1) delete o.te; return o; });
+  L.eintraege=neu; legNummern(L.eintraege); vtSchreiben(L);
+  return {gid:g.id,vId,sk:E.filter(e=>e.art==="sk").length,rcd:E.filter(e=>e.art==="rcd").length,titel:ecOrt(g.ortId).titel}; }
