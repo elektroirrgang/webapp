@@ -10,7 +10,7 @@ function ecqOffen(pr,L){ return L.filter(p=>["open","wip"].includes(ecNetStand(p
 function ecqKarte(pr,g,L0){ if(pr.status==="fertig") return ""; const L=ecqReihe(L0), O=ecqOffen(pr,L); if(!O.length) return "";
   let p=ECQ.id&&L.find(x=>x.id===ECQ.id); if(!p||!O.includes(p)) p=O[0]; ECQ.id=p.id;
   const w=ecW(pr,p.id), sp=ecqSpeed(), fertig=L.length-O.length, ort=typeof ecPortOrt==="function"?ecPortOrt(g,p):ecRaumName(g,p.raumId);
-  const x=ecPpTeile(p.ppk), patch=x?`Patchfeld ${x.pf}, Port ${x.port}`:"noch kein Patchport";
+  const x=ecPpTeile(p.ppk), patch=x?`Patchfeld ${x.pf}, Port ${x.port}`:ecGs(p)?`Strecke zu ${ecGs(p)}`:"noch kein Patchport";
   return `<section class="card ecq" id="ecq">
     <div class="ecq-kopf"><span class="ecq-nr">${esc(p.nr||p.pp||"–")}</span><span class="ecq-t"><b>${esc(ort)}</b><small>${esc([patch,ecSchrName(g,p.d.sId)].filter(Boolean).join(" · "))}</small></span><span class="ecq-z">${fertig+1} / ${L.length}</span></div>
     <div class="ecq-zeile"><label for="ecqLen">Länge</label><span class="ec-ein"><input id="ecqLen" inputmode="decimal" placeholder="optional" value="${esc(w.len||"")}" autocomplete="off"><span>m</span></span></div>
