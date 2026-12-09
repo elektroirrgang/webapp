@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.166">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.167">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -11518,7 +11518,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.166 · 09.12.2026";
+const APP_VERSION="1.97.167 · 09.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -20439,7 +20439,7 @@ async function veKi(text,bilder,fortschritt){
   if(veKey()){ const content=[]; (bilder||[]).forEach(u=>{ const m=/^data:(.*?);base64,(.*)$/.exec(String(u||"")); if(m) content.push({type:"image",source:{type:"base64",media_type:m[1],data:m[2]}}); });
     content.push({type:"text",text});
     const body=JSON.stringify({model:veModell(),max_tokens:16000,stream:true,system:VE_SYSTEM,messages:[{role:"user",content}]}); let out=null, fehler="";
-    for(let v=0;v<3&&out==null;v++){ if(v) await new Promise(ok=>setTimeout(ok,2000*v));
+    for(let v=0;v<3&&out==null;v++){ if(v) await new Promise(ok=>setTimeout(ok,v===1?2000:5000));
       const ab=new AbortController(); let uhr=setTimeout(()=>ab.abort(),90000); const wecken=()=>{ clearTimeout(uhr); uhr=setTimeout(()=>ab.abort(),90000); };
       try{ const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal:ab.signal,headers:{"content-type":"application/json","x-api-key":veKey(),"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body});
         if(!r.ok){ let t=""; try{ t=((await r.json()).error||{}).message||""; }catch(e){} if((r.status===529||r.status>=500)&&v<2){ fehler="Server ausgelastet"; continue; } throw Object.assign(new Error("KI meldet Fehler "+r.status+(t?": "+t.slice(0,140):"")),{endgueltig:true}); }
@@ -20453,7 +20453,10 @@ async function veKi(text,bilder,fortschritt){
         out=txt; }
       catch(e){ if(e&&e.endgueltig) throw e; fehler=e&&e.name==="AbortError"?"Zeitüberschreitung":String(e&&e.message||e); }
       finally{ clearTimeout(uhr); } }
-    if(out==null) throw new Error("Keine Verbindung zur KI ("+(navigator.onLine===false?"offline":fehler||"unbekannt")+")");
+    if(out==null){ const nc=navigator.connection||{}, kb=Math.round(body.length/1024);
+      /* Firmen-KI als zweiter Weg, falls eingerichtet */
+      if(typeof kiAn==="function"&&kiAn()){ try{ return await kiFrage({system:VE_SYSTEM,text,bilder:bilder||[],json:true,maxTokens:8000}); }catch(e){} }
+      throw new Error("Keine Verbindung zur KI ("+(navigator.onLine===false?"offline":fehler||"unbekannt")+` · ${kb} KB${nc.effectiveType?" · Netz "+nc.effectiveType:""})`); }
     const m=out.match(/\{[\s\S]*\}/); if(!m) throw new Error("Die KI hat keine verwertbare Antwort geliefert"); return JSON.parse(m[0]); }
   return kiFrage({system:VE_SYSTEM,text,bilder:bilder||[],json:true,maxTokens:8000}); }
 
@@ -20564,15 +20567,17 @@ async function veUpdate(anweisung,bilder,warten){ VE.busy=warten||"Elio liest �
     if(j.rahmen&&typeof j.rahmen==="object") VE.d.rahmen={...(VE.d.rahmen||{}),...j.rahmen}; if(j.zaehler&&typeof j.zaehler==="object") VE.d.zaehler=j.zaehler;
     ["kunde_laut_foto","adresse_laut_foto"].forEach(k=>{ if(j[k]) VE.d[k]=String(j[k]).trim(); });
     VE.busy=false; return String(j.antwort||"Erledigt.").trim(); }
-  catch(e){ VE.busy=false; veElio("Das hat gerade nicht geklappt: "+(e.message||"KI nicht erreichbar")+". Versuch es nochmal.",{chips:veChipsSchritt()}); veMale(); return null; } }
+  catch(e){ VE.busy=false; VE.nochmal={anweisung,bilder,warten};
+    veElio("Das hat gerade nicht geklappt: "+(e.message||"KI nicht erreichbar")+".",{chips:[["nochmal_senden",bilder&&bilder.length?`Nochmal senden (${bilder.length} Foto${bilder.length>1?"s":""})`:"Nochmal senden",1],...veChipsSchritt().map(c=>[c[0],c[1]])]}); veMale(); return null; } }
 function veChipsSchritt(){ return VE.schritt===1?[["foto","Weiteres Foto",1],["legende","Legende fotografieren"],["fertigfotos","Das war alles"]]:VE.schritt===2?[["weiter2","Weiter"]]:VE.schritt===3?[["kundesuche","Kunde suchen"]]:[["anlegen","Anlegen",1]]; }
 
-async function veFoto(legende){ const F=await kiFotos(true); if(!F.length) return; const B=[]; for(const f of F){ try{ B.push(await kiBild(f,1568)); }catch(e){} } if(!B.length) return;
+async function veFoto(legende){ const F=await kiFotos(true); if(!F.length) return; const B=[]; for(const f of F){ try{ B.push(await kiBild(f,1400)); }catch(e){} } if(!B.length) return;
   B.forEach(u=>veIch("",u)); const n=VE.d.reihen.length;
   const anw=legende?`${B.length>1?"Die Fotos zeigen":"Das Foto zeigt"} die Legende bzw. Beschriftung des Verteilers. Ordne die Bezeichnungen zu und übernimm Kunde, Adresse und Verteilername, wenn sie draufstehen.`
     :VE.schritt===1?`${B.length>1?"Neue Fotos":"Neues Foto"} vom Verteiler (ganzer Schrank, einzelne Reihen oder Typenschild). Ergänze bzw. korrigiere den Entwurf; schon erfasste Reihen nur ändern, wenn das Foto sie zeigt – Position über die Platznummern bestimmen.`
     :`Zusätzliches Foto zum Verteiler – nutze es, um Bezeichnungen oder Geräte zu ergänzen oder zu korrigieren.`;
-  const a=await veUpdate(anw,B,legende?"Elio liest die Legende …":"Elio liest den Verteiler …"); if(a==null) return;
+  veFotoWeiter(await veUpdate(anw,B,legende?"Elio liest die Legende …":"Elio liest den Verteiler …")); }
+function veFotoWeiter(a){ if(a==null) return;
   if(VE.schritt===2){ veElio(a,{karte:true}); veNaechsteFrage(); return; } veElio(a,{karte:true,chips:veChipsSchritt()}); veMale(); }
 
 /* Schritt 2: offene Plätze nacheinander klären */
@@ -20642,7 +20647,8 @@ async function veText(t){ t=String(t||"").trim(); if(!t||!VE||VE.busy) return; v
   const a=await veUpdate(`Der Elektriker sagt: „${t}“`,[],"Elio ändert …"); if(a==null) return;
   veElio(a,{karte:true}); if(VE.schritt===1) VE.verlauf[VE.verlauf.length-1].chips=veChipsSchritt(); else if(VE.schritt===2) veNaechsteFrage(); else if(VE.schritt===4) VE.verlauf[VE.verlauf.length-1].chips=veChipsSchritt(); veMale(); }
 function veChip(a,v,t){ if(!VE||VE.busy) return;
-  if(a==="foto"){ veFoto(false); return; } if(a==="legende"){ veFoto(true); return; } if(a==="senden"){ const i=document.getElementById("veText"); const x=i?i.value:""; if(i) i.value=""; veText(x); return; }
+  if(a==="foto"){ veFoto(false); return; }
+  if(a==="nochmal_senden"&&VE.nochmal){ const n=VE.nochmal; VE.nochmal=null; veUpdate(n.anweisung,n.bilder,n.warten).then(veFotoWeiter); return; } if(a==="legende"){ veFoto(true); return; } if(a==="senden"){ const i=document.getElementById("veText"); const x=i?i.value:""; if(i) i.value=""; veText(x); return; }
   veIch(t);
   if(a==="fertigfotos"){ if(!VE.d.reihen.length){ veElio("Ich hab noch keine Reihe. Fotografier zuerst den Verteiler.",{chips:[["foto","Verteiler fotografieren",1]]}); veMale(); return; } veSchritt2(); veMale(); return; }
   if(a==="bez"||a==="bezok"||a==="unbekannt"){ const f=VE.frage; if(f){ const g=VE.d.reihen[f.ri][f.pi]; if(a==="bez") g.bez=v; if(a==="unbekannt"&&!g.bez) g.bez=""; g.unsicher=false; g.weiss=true; } veNaechsteFrage(); return; }
