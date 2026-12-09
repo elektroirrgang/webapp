@@ -3034,41 +3034,42 @@ body.vff-an{overflow:hidden}
 /* Präsentationskarte, wenn die Tafel ferngesteuert wird: keine Knöpfe auf der Karte */
 #tourBox.fern .tb-f,#tourBox.fern .tb-zu{display:none}
 /* ===== Normen & Vorschriften: Schaubilder und Messschaltungen (normen-grafik.js) =====
-   Aderfarben: L = Textfarbe, PE = grün, N = blau, Strompfade = rot – in Hell und Dunkel lesbar */
-.nrg{--g-l:var(--on-surface);--g-pe:#1B7F45;--g-n:#1F5FD6;--g-a:#D0312D;margin:6px 0 18px}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .nrg{--g-pe:#7FD79E;--g-n:#8AB4F8;--g-a:#FF8A80}}
-:root[data-theme="dark"] .nrg{--g-pe:#7FD79E;--g-n:#8AB4F8;--g-a:#FF8A80}
+   Max 09.12.2026: kräftig wie die Handbuch-Bilder, Aderfarben wie im CAD (hagerCAD/Merten-Plan):
+   L1 braun, L2 schwarz, L3 grau, N blau, PE grün-gelb; Fehlerstrom Irrgang-Rot. Im Dunkelmodus aufgehellt, damit Schwarz/Braun sichtbar bleiben. */
+.nrg{--g-l:#804000;--g-l2:#000;--g-l3:#646464;--g-n:#00AAE1;--g-n-t:#0083B0;--g-pe:#00A500;--g-pe-t:#008A00;--g-gb:#FFD400;--g-a:#E20019;--g-sym:var(--on-surface);--g-box:var(--surface);--g-box2:color-mix(in srgb,var(--on-surface) 11%,var(--surface));margin:6px 0 18px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .nrg{--g-l:#C9813F;--g-l2:#EDEDED;--g-l3:#9E9E9E;--g-n:#33C2F2;--g-n-t:#5ACFF5;--g-pe:#2EC24A;--g-pe-t:#5FD777;--g-gb:#F2CC00;--g-a:#FF4D5E;--g-box:var(--sc-high);--g-box2:color-mix(in srgb,var(--on-surface) 22%,var(--surface))}}
+:root[data-theme="dark"] .nrg{--g-l:#C9813F;--g-l2:#EDEDED;--g-l3:#9E9E9E;--g-n:#33C2F2;--g-n-t:#5ACFF5;--g-pe:#2EC24A;--g-pe-t:#5FD777;--g-gb:#F2CC00;--g-a:#FF4D5E;--g-box:var(--sc-high);--g-box2:color-mix(in srgb,var(--on-surface) 22%,var(--surface))}
 .nrg svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto;overflow:visible}
 .nrg svg *{stroke-linecap:round;stroke-linejoin:round}
-.nrg .nrg-l{stroke:var(--g-l);stroke-width:2.6;fill:none}
-.nrg .nrg-pe{stroke:var(--g-pe);stroke-width:2.6;fill:none}
-.nrg .nrg-n{stroke:var(--g-n);stroke-width:2.6;fill:none}
+.nrg .nrg-l{stroke:var(--g-l);stroke-width:3.2;fill:none}.nrg .nrg-l.nrg-l2{stroke:var(--g-l2)}.nrg .nrg-l.nrg-l3{stroke:var(--g-l3)}
+.nrg .nrg-pe{stroke:var(--g-pe);stroke-width:3.2;fill:none}.nrg .nrg-gb{stroke:var(--g-gb);stroke-width:3.2;fill:none;stroke-dasharray:7 7;stroke-linecap:butt!important}.nrg .nrg-gb-dick{stroke-width:6}
+.nrg .nrg-n{stroke:var(--g-n);stroke-width:3.2;fill:none}.nrg .nrg-sym{stroke:var(--g-sym);stroke-width:2.6;fill:none}.nrg .nrg-sym-f{fill:var(--g-sym)}.nrg .nrg-trafo{fill:var(--g-box);stroke:var(--g-sym);stroke-width:2.4}
 .nrg .nrg-l-f{fill:var(--g-l)}.nrg .nrg-pe-f{fill:var(--g-pe)}.nrg .nrg-n-f{fill:var(--g-n)}.nrg .nrg-a-f{fill:var(--g-a)}
-.nrg .nrg-c{stroke:var(--g-l);stroke-width:3.6}
-.nrg .nrg-a{stroke:var(--g-a);stroke-width:2.4;fill:none}
-.nrg .nrg-a-w{stroke:var(--g-a);stroke-width:1.8;fill:none}
+.nrg .nrg-c{stroke:var(--g-sym);stroke-width:3.6}
+.nrg .nrg-a{stroke:var(--g-a);stroke-width:3;fill:none}
+.nrg .nrg-a-w{stroke:var(--g-a);stroke-width:2.4;fill:none}
 .nrg .nrg-a-d{stroke:var(--g-a);stroke-width:1.2}
-.nrg .nrg-gr{stroke:var(--outline-v);stroke-width:1}.nrg .nrg-geh{fill:none;stroke:var(--g-pe);stroke-width:2;opacity:.6}
-.nrg .nrg-bl{fill:var(--sc-high);stroke:var(--outline-v);stroke-width:1.2}
-.nrg .nrg-dash{stroke-dasharray:5 4;stroke:var(--g-a)}
-.nrg .nrg-c-r{fill:var(--surface);stroke:var(--outline);stroke-width:1.2}
-.nrg .nrg-hl{stroke:var(--on-sv);stroke-width:1.2}
-.nrg .nrg-ml{fill:none;stroke:var(--on-sv);stroke-width:1.8;stroke-dasharray:6 4}
-.nrg .nrg-br{stroke:var(--g-l);stroke-dasharray:none;stroke-width:3}
-.nrg .nrg-x path{stroke:var(--g-a);stroke-width:2.6}
+.nrg .nrg-gr{stroke:var(--outline-v);stroke-width:1}.nrg .nrg-geh{fill:none;stroke:var(--g-pe);stroke-width:2.4;stroke-dasharray:10 5}
+.nrg .nrg-bl{fill:var(--g-box);stroke:none}
+.nrg .nrg-dash{stroke-dasharray:6 4;stroke:var(--g-a);stroke-width:2}
+.nrg .nrg-c-r{fill:var(--g-box2);stroke:none}
+.nrg .nrg-hl{stroke:var(--on-sv);stroke-width:1.6}
+.nrg .nrg-ml{fill:none;stroke:var(--on-surface);stroke-width:2;stroke-dasharray:6 4}
+.nrg .nrg-br{stroke:var(--g-sym);stroke-dasharray:none;stroke-width:3.4}
+.nrg .nrg-x path{stroke:var(--g-a);stroke-width:3.4}
 .nrg .nrg-zange{fill:none;stroke:var(--on-surface);stroke-width:3.4}
-.nrg .nrg-t{font:600 12px var(--font);fill:var(--on-surface)}
+.nrg .nrg-t{font:700 12px var(--font);fill:var(--on-surface)}
 .nrg .nrg-b{font-size:14px;font-weight:800}
-.nrg .nrg-k{font-size:11px;font-weight:600;fill:var(--on-sv)}
-.nrg .nrg-pe-t{fill:var(--g-pe)}.nrg .nrg-n-t{fill:var(--g-n)}.nrg .nrg-a-t{fill:var(--g-a)}.nrg .nrg-k-t{fill:var(--g-pe);font-size:11px;font-weight:700}
+.nrg .nrg-k{font-size:11px;font-weight:600;fill:var(--on-surface)}
+.nrg .nrg-pe-t{fill:var(--g-pe-t)}.nrg .nrg-n-t{fill:var(--g-n-t)}.nrg .nrg-a-t{fill:var(--g-a)}.nrg .nrg-k-t{fill:var(--g-pe-t);font-size:11px;font-weight:800}
 .nrg .nrg-sub{font-size:.72em}
 .nrg .nrg-mp circle{fill:var(--g-a)}.nrg .nrg-mp text{fill:#fff;font:800 10px var(--font);text-anchor:middle}
-.nrg .nrg-mg rect{fill:var(--surface);stroke:var(--on-surface);stroke-width:1.6}
-.nrg .nrg-mg-t{font:800 12.5px var(--font);fill:var(--on-surface);text-anchor:middle}
-.nrg .nrg-mg-k{font:600 10px var(--font);fill:var(--on-sv);text-anchor:middle}
-.nrg figcaption{margin-top:10px;font-size:13.5px;line-height:1.45;color:var(--on-sv);text-align:center}
-.nrg .nrg-gr-f{fill:var(--outline)}.nrg .nrg-nr{fill:#fff;font-size:11px;font-weight:800}.nrg .nrg-b2{font-size:13px;font-weight:800}
-.nrg .nrg-strich{stroke-dasharray:5 4}.nrg .nrg-ok{stroke:var(--g-pe);stroke-width:2.6;fill:none}.nrg .nrg-dick{stroke-width:3.2}
+.nrg .nrg-mg rect{fill:var(--on-surface);stroke:none}
+.nrg .nrg-mg-t{font:800 12.5px var(--font);fill:var(--surface);text-anchor:middle}
+.nrg .nrg-mg-k{font:600 10px var(--font);fill:var(--surface);opacity:.8;text-anchor:middle}
+.nrg figcaption{margin-top:10px;font-size:13.5px;line-height:1.45;color:var(--on-sv)}
+.nrg .nrg-gr-f{fill:var(--on-sv)}.nrg .nrg-nr{fill:#fff;font-size:11px;font-weight:800}.nrg .nrg-b2{font-size:13px;font-weight:800}
+.nrg .nrg-strich{stroke-dasharray:5 4}.nrg .nrg-ok{stroke:var(--g-pe);stroke-width:3.2;fill:none}.nrg .nrg-dick{stroke-width:3.2}
 .nrg .nrg-pe-dick{stroke-width:6}.nrg .nrg-warn{fill:#F5B400;stroke:#7A5600;stroke-width:1}.nrg .nrg-ws{fill:#1F1F22;font-size:11px;font-weight:900}
 .nrg .nrg-zaun line{stroke:var(--on-sv);stroke-width:2.2}.nrg .nrg-rohr{stroke:var(--outline);stroke-width:7;fill:none}
 /* Im Normenbuch nachlesen */
