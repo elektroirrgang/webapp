@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.156">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.157">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -4063,8 +4063,8 @@ body.vff-an{overflow:hidden}
    Aderfarben wie im Verteilerplan (hagerCAD/Merten, verteilerplan.js): L1 braun, L2 schwarz, L3 grau,
    N blau Strich-Strich, PE grün Strich-Punkt (Max 09.12.2026: nur die Adern anpassen, Rest wie gehabt). */
 .nrg{--g-l:#804000;--g-l2:#000;--g-l3:#646464;--g-sym:var(--on-surface);--g-pe:#00A500;--g-n:#00AAE1;--g-a:#D0312D;margin:6px 0 18px}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .nrg{--g-l:#C9813F;--g-l2:#EDEDED;--g-l3:#9E9E9E;--g-pe:#2EC24A;--g-n:#33C2F2;--g-a:#FF8A80}}
-:root[data-theme="dark"] .nrg{--g-l:#C9813F;--g-l2:#EDEDED;--g-l3:#9E9E9E;--g-pe:#2EC24A;--g-n:#33C2F2;--g-a:#FF8A80}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .nrg{--g-l:#B87A42;--g-l2:#E0E0E0;--g-l3:#9A9A9A;--g-pe:#4CAF5C;--g-n:#4FA9D6;--g-a:#F28B82}}
+:root[data-theme="dark"] .nrg{--g-l:#B87A42;--g-l2:#E0E0E0;--g-l3:#9A9A9A;--g-pe:#4CAF5C;--g-n:#4FA9D6;--g-a:#F28B82}
 .nrg svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto;overflow:visible}
 .nrg svg *{stroke-linecap:round;stroke-linejoin:round}
 .nrg .nrg-l{stroke:var(--g-l);stroke-width:2.6;fill:none}.nrg .nrg-l.nrg-l2{stroke:var(--g-l2)}.nrg .nrg-l.nrg-l3{stroke:var(--g-l3)}
@@ -4095,7 +4095,8 @@ body.vff-an{overflow:hidden}
 .nrg .nrg-mg-t{font:800 12.5px var(--font);fill:var(--on-surface);text-anchor:middle}
 .nrg .nrg-mg-k{font:600 10px var(--font);fill:var(--on-sv);text-anchor:middle}
 .nrg figcaption{margin-top:10px;font-size:13.5px;line-height:1.45;color:var(--on-sv);text-align:center}
-.nrg .nrg-gr-f{fill:var(--outline)}.nrg .nrg-nr{fill:#fff;font-size:11px;font-weight:800}.nrg .nrg-b2{font-size:13px;font-weight:800}
+.nrg .nrg-gr-f{fill:var(--outline)}.nrg .nrg-num{fill:var(--on-surface)}.nrg .nrg-nr{fill:var(--surface);font-size:11px;font-weight:800}
+.nrg .nrg-voll{stroke-dasharray:none}.nrg .nrg-sk{stroke-width:3.4}.nrg .nrg-ring{fill:none;stroke:var(--on-surface);stroke-width:7;opacity:.85}.nrg .nrg-b2{font-size:13px;font-weight:800}
 .nrg .nrg-strich{stroke-dasharray:5 4}.nrg .nrg-ok{stroke:var(--g-pe);stroke-width:2.6;fill:none}.nrg .nrg-dick{stroke-width:3.2}
 .nrg .nrg-pe-dick{stroke-width:6;stroke-dasharray:26 9 .01 9}.nrg .nrg-warn{fill:#F5B400;stroke:#7A5600;stroke-width:1}.nrg .nrg-ws{fill:#1F1F22;font-size:11px;font-weight:900}
 .nrg .nrg-zaun line{stroke:var(--on-sv);stroke-width:2.2}.nrg .nrg-rohr{stroke:var(--outline);stroke-width:7;fill:none}
@@ -11426,7 +11427,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.156 · 09.12.2026";
+const APP_VERSION="1.97.157 · 09.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};

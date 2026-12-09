@@ -227,6 +227,18 @@ Selektive RCD (Typ S) lösen absichtlich langsamer aus: 130 bis 500 ms bei I_ΔN
 ## Warum?
 Die Reihenfolge der Phasen bestimmt die Drehrichtung eines Motors. Ist das Drehfeld links, läuft die Kreissäge rückwärts, die Pumpe fördert nicht, und der Kompressor geht kaputt. Vertauschte L und N sind gefährlich: Dann schaltet der Lichtschalter den N, und die Lampenfassung bleibt bei ausgeschaltetem Licht unter Spannung.
 
+## Warum 230 und 400 V?
+Der Trafo hat drei Wicklungen, die zeitlich versetzt arbeiten: Jede Spannung erreicht ihren Höchstwert **120° später** als die vorige – bei 50 Hz sind das 20 ms ÷ 3 = 6,67 ms. Das ist das Drehfeld.
+
+- **Strangspannung** U_Str: zwischen einem Außenleiter und dem Sternpunkt (N) – **230 V**.
+- **Außenleiterspannung** U: zwischen zwei Außenleitern. Weil die beiden um 120° versetzt sind, addieren sie sich nicht einfach zu 460 V. Es gilt:
+
+U = 2 × U_Str × sin 60° = √3 × U_Str
+
+√3 × 230 V = 398,37 V, gerundet **400 V**. Umgekehrt: 400 V / √3 = 230,94 V.
+
+Nur wenn zwei Spannungen genau **180°** gegeneinander stünden, kämen die vollen 460 V heraus – das gibt es im Drehstromnetz nicht.
+
 ## So gehst du vor
 1. Drehfeldmessgerät an die CEE-Steckdose oder an L1, L2, L3.
 2. Anzeige muss **rechts** zeigen. Wenn nicht: zwei Außenleiter tauschen – am Abgang, nicht in der Steckdose.
