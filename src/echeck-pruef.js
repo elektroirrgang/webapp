@@ -184,7 +184,7 @@ const EC_LISTE_ART={anlagen:"anlage",geraete:"geraete",netzwerk:"netz"};
   liste:()=>ecListeInhalt(art)}; });
 /* Installation: Verteilerlegenden stehen mit in der Liste – Filter nach Art und „Ohne Kunde“ */
 /* „Art“ steht als Umschalter Prüfungen | Verteiler oben in der Liste, nicht mehr im Filter */
-Object.assign(FDEF.ec_anlage.std,{typ:"pruef",kunde:"alle"});
+Object.assign(FDEF.ec_anlage.std,{typ:"leg",kunde:"alle"});   /* Max 09.12.2026: zuerst die Verteiler, dann die Prüfungen */
 const ecInstVt=()=>fW("ec_anlage","typ")==="leg";
 FDEF.ec_anlage.ohne=["typ"];
 FDEF.ec_anlage.gruppen.push({k:"kunde",t:"Kunde",opts:[["alle","Alle"],["ohne","Ohne Kunde"]]});
@@ -224,7 +224,8 @@ function ecListeView(art){
   if(!L.length&&art!=="anlage") return h+`<div class="empty">${icon(art==="geraete"?"ecStecker":"home")}<h2>${art==="geraete"?"Noch keine Geräteprüfung":"Noch keine Installationsprüfung"}</h2><p>${art==="geraete"
       ?"Ortsveränderliche Geräte (DGUV V3, DIN VDE 0701-0702): Geräte je Kunde erfassen, prüfen, Prüffrist setzen – das Protokoll landet in der Bibliothek."
       :"Hausinstallationen und Anlagen (DIN VDE 0100-600 / 0105-100): Räume, Verteiler, Stromkreise und Steckdosen anlegen, besichtigen, messen – das Protokoll landet in der Bibliothek."}</p></div></div>`;
-  const seg=art==="anlage"?`<div class="ec-seg" role="group" aria-label="Anzeigen">${[["pruef","Prüfungen"],["leg","Verteiler"]].map(([k,t])=>`<button type="button" data-act="ecSeg" data-v="${k}" aria-pressed="${fW("ec_anlage","typ")===k}">${t}</button>`).join("")}</div>`:"";
+  if(art==="anlage"&&!META.anlVt1){ META.anlVt1=1; if(META.f&&META.f["ec_anlage.typ"]==="pruef") delete META.f["ec_anlage.typ"]; metaSave(); }   /* einmalig: alte Wahl „Prüfungen“ zurück auf den neuen Standard Verteiler */
+  const seg=art==="anlage"?`<div class="ec-seg" role="group" aria-label="Anzeigen">${[["leg","Verteiler"],["pruef","Prüfungen"]].map(([k,t])=>`<button type="button" data-act="ecSeg" data-v="${k}" aria-pressed="${fW("ec_anlage","typ")===k}">${t}</button>`).join("")}</div>`:"";
   return h+`${seg}${searchBar(art==="anlage"&&ecInstVt()?"Verteiler, Kunde, Ort":"Ort, Kunde, Prüfer",fKnopf("ec_"+art))}${typeof qrOhneZeile==="function"?qrOhneZeile(art):""}<div id="res">${ecListeInhalt(art)}</div>${art==="netz"?ecRkDefs()+ecKatVorschau():""}</div>`; }
 /* Abschnitt in der Kunden-/Standortansicht */
 function ecBeiKunde(kind,r){ const L=ecAlle().filter(p=>kind==="kunden"?p.kundeId===r.id:p.standortId===r.id).sort((a,b)=>String(b.datum||"").localeCompare(String(a.datum||"")));
