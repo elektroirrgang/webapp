@@ -161,8 +161,12 @@ async function nfcStarten(){ if(NFC_ST.laeuft) return; const P=NFC_PROFILE[NFC_S
   const ac=new AbortController(); NFC_ST.abbruch=ac; NFC_ST.laeuft=true; NFC_ST.meldung=`Bereit – Handy an den NFC-Bereich des ${P.name} halten und kurz ruhig halten.`; NFC_ST.art="wip"; render();
   try{ const r=new NDEFReader();
     r.onreadingerror=()=>{ if(!NFC_ST.laeuft) return; NFC_ST.meldung="Tag erkannt, aber nicht lesbar (kein NDEF-Inhalt oder Verbindung abgerissen). Handy ruhig halten und noch einmal versuchen – der Scan läuft weiter."; NFC_ST.art="warn"; render(); };
-    r.onreading=async ev=>{ if(!NFC_ST.laeuft) return; NFC_ST.laeuft=false; try{ ac.abort(); }catch(e){}
+    NFC_ST.leer=0;
+    r.onreading=async ev=>{ if(!NFC_ST.laeuft) return;
       const recs=[...(ev.message&&ev.message.records||[])].map((x,i)=>nfcAusWebNfc(x,i+1));
+      /* MFT ONE (09.12.2026): Chrome lieferte einmal nur einen leeren Datensatz, NFC Tools gleich danach 191 Byte – leere Lesung nicht speichern, weiter scannen */
+      if(!recs.length||recs.every(x=>x.recordType==="empty")){ NFC_ST.leer=(NFC_ST.leer||0)+1; NFC_ST.meldung=`Tag ${NFC_ST.leer}× leer gelesen – Handy kurz wegnehmen und wieder ruhig dranhalten. Der Scan läuft weiter.`; NFC_ST.art="warn"; render(); return; }
+      NFC_ST.laeuft=false; try{ ac.abort(); }catch(e){}
       const scan={format:NFC_FORMAT,formatVersion:NFC_FORMAT_V,id:"nfc-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),zeit:new Date().toISOString(),
         quelle:"web-nfc",profil:{k:P.k,id:P.id,name:P.name,art:P.art,bereich:P.bereich,angabe:"Benutzerangabe vor dem Scan – keine automatische Geräteerkennung"},
         tagKennung:ev.serialNumber||null,records:recs,notiz:"",foto:null,app:typeof labApp==="function"?labApp():"",version:typeof APP_VERSION!=="undefined"?APP_VERSION:"",browser:navigator.userAgent};

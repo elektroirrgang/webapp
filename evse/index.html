@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.174">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.175">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7225,7 +7225,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.174 · 09.12.2026";
+const APP_VERSION="1.97.175 · 09.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -12237,8 +12237,12 @@ async function nfcStarten(){ if(NFC_ST.laeuft) return; const P=NFC_PROFILE[NFC_S
   const ac=new AbortController(); NFC_ST.abbruch=ac; NFC_ST.laeuft=true; NFC_ST.meldung=`Bereit – Handy an den NFC-Bereich des ${P.name} halten und kurz ruhig halten.`; NFC_ST.art="wip"; render();
   try{ const r=new NDEFReader();
     r.onreadingerror=()=>{ if(!NFC_ST.laeuft) return; NFC_ST.meldung="Tag erkannt, aber nicht lesbar (kein NDEF-Inhalt oder Verbindung abgerissen). Handy ruhig halten und noch einmal versuchen – der Scan läuft weiter."; NFC_ST.art="warn"; render(); };
-    r.onreading=async ev=>{ if(!NFC_ST.laeuft) return; NFC_ST.laeuft=false; try{ ac.abort(); }catch(e){}
+    NFC_ST.leer=0;
+    r.onreading=async ev=>{ if(!NFC_ST.laeuft) return;
       const recs=[...(ev.message&&ev.message.records||[])].map((x,i)=>nfcAusWebNfc(x,i+1));
+      /* MFT ONE (09.12.2026): Chrome lieferte einmal nur einen leeren Datensatz, NFC Tools gleich danach 191 Byte – leere Lesung nicht speichern, weiter scannen */
+      if(!recs.length||recs.every(x=>x.recordType==="empty")){ NFC_ST.leer=(NFC_ST.leer||0)+1; NFC_ST.meldung=`Tag ${NFC_ST.leer}× leer gelesen – Handy kurz wegnehmen und wieder ruhig dranhalten. Der Scan läuft weiter.`; NFC_ST.art="warn"; render(); return; }
+      NFC_ST.laeuft=false; try{ ac.abort(); }catch(e){}
       const scan={format:NFC_FORMAT,formatVersion:NFC_FORMAT_V,id:"nfc-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),zeit:new Date().toISOString(),
         quelle:"web-nfc",profil:{k:P.k,id:P.id,name:P.name,art:P.art,bereich:P.bereich,angabe:"Benutzerangabe vor dem Scan – keine automatische Geräteerkennung"},
         tagKennung:ev.serialNumber||null,records:recs,notiz:"",foto:null,app:typeof labApp==="function"?labApp():"",version:typeof APP_VERSION!=="undefined"?APP_VERSION:"",browser:navigator.userAgent};
