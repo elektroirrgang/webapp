@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.149">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.150">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -4565,9 +4565,8 @@ body.vff-an{overflow:hidden}
 /* ===== Buchansicht: Startseite Betriebshandbuch und Normen & Vorschriften (buch.js) ===== */
 .buch-such{display:flex;align-items:center;gap:8px;margin:8px 0}
 .buch-such .search{flex:1;min-width:0;margin:0}
-.buch-such .seg.ans-seg{height:56px;border-radius:28px!important}
-.buch-such .seg.ans-seg button{height:48px!important;flex-basis:52px!important;width:52px;border-radius:24px!important}
-.buch-such .seg.ans-seg .seg-ind{border-radius:24px!important}
+/* Umschalter genauso hoch wie die Suchleiste (52 px), Aufbau wie im Kalender (.ans-seg) */
+.buch-such .seg.ans-seg{height:52px}
 .buch-sec{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:16px;font-weight:700;margin:22px 2px 10px;color:var(--on-surface)}
 .buch-alle{display:inline-flex;align-items:center;gap:2px;font-size:14px;min-height:36px;padding:0 6px 0 10px}
 .buch-alle .ic{width:18px;height:18px}
@@ -10745,7 +10744,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.149 · 09.12.2026";
+const APP_VERSION="1.97.150 · 09.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
