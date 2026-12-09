@@ -58,215 +58,364 @@ Aufheben erst nach Abschluss der Arbeit, in umgekehrter Reihenfolge, wenn alle i
 > Grundlage: DGUV V3. Konkrete Fristen stehen beim Kunden/Betrieb; im Zweifel Meister fragen.`},
 
 /* ---------- Messen & Prüfen ---------- */
-{id:"nr-ablauf",kapitel:"messen",titel:"Prüfablauf: Besichtigen – Erproben – Messen",norm:"DIN VDE 0100-600",inhalt:`Jede Prüfung einer Anlage läuft in dieser Reihenfolge – erst anschauen, dann funktionieren lassen, dann messen.
+{id:"nr-ablauf",kapitel:"messen",titel:"Prüfablauf: Besichtigen – Erproben – Messen",norm:"DIN VDE 0100-600",quellen:[{t:"DIN VDE 0100-600",art:"Norm",stand:"Juni 2017",ab:"Abschnitt 6.4 (Erstprüfung)"},{t:"DIN VDE 0105-100/A1",art:"Norm",stand:"Juni 2017",ab:"Abschnitt 5.3.3.101 (Wiederholungsprüfung)"},{t:"DGUV Information 203-072",art:"DGUV Information",stand:"April 2021"}],inhalt:`[[pruefdrei]]
 
-1. **Besichtigen** – vor dem Einschalten: richtige Betriebsmittel, Schutzart, Leitungsverlegung, Kennzeichnung, Schutzleiter, keine sichtbaren Mängel.
-2. **Erproben** – Funktion der Schutz- und Schaltgeräte: FI-Prüftaste, Schalten, Drehfeld.
-3. **Messen** – die elektrischen Werte in sinnvoller Reihenfolge (siehe „Reihenfolge der Messungen“).
+**Kurz gesagt:** Jede Anlagenprüfung hat vier Schritte in fester Reihenfolge: anschauen, ausprobieren, messen, aufschreiben.
 
-Am Ende: Bewertung und **Protokoll** mit allen Messwerten und Grenzwerten.
+## Warum?
+Die meisten Fehler sieht man, bevor ein Messgerät dran ist: fehlende Abdeckung, verschmorte Klemme, falscher LS. Wer gleich misst, übersieht sie oder schaltet sogar auf einen Fehler. Und ohne Protokoll kann später niemand nachweisen, dass geprüft wurde.
 
-> Grundlage: DIN VDE 0100-600 (Erstprüfung). Für die Wiederholung gilt DIN VDE 0105-100.`},
+## So gehst du vor
+1. **Besichtigen** – Anlage noch aus: richtige Betriebsmittel, Schutzart, Verlegung, Kennzeichnung, Schutzleiter, keine sichtbaren Schäden. Checkliste unter „Anlagen besichtigen“.
+2. **Erproben** – Funktion: RCD-Prüftaste, Schalter, Verriegelungen, Drehrichtung.
+3. **Messen** – in der richtigen Reihenfolge, erst spannungsfrei, dann unter Spannung (siehe „Reihenfolge der Messungen“).
+4. **Protokoll** – jeder Wert mit Grenzwert, Mängel, Urteil, Unterschrift.
 
-{id:"nr-reihenfolge",kapitel:"messen",titel:"Reihenfolge der Messungen",norm:"DIN VDE 0100-600",inhalt:`Die Messungen bauen aufeinander auf – die spannungsfreien zuerst, dann unter Spannung.
+## Erst- oder Wiederholungsprüfung?
+- **Erstprüfung**: neue oder geänderte Anlage, nach DIN VDE 0100-600.
+- **Wiederholungsprüfung**: bestehende Anlage in festen Abständen, nach DIN VDE 0105-100. Gleicher Ablauf, Vergleich mit dem letzten Protokoll.
 
-## Im spannungsfreien Zustand
-1. **Durchgängigkeit des Schutzleiters** (Niederohm).
-2. **Isolationswiderstand.**
+## Typische Fehler
+- **Besichtigen übersprungen**, weil „das Messgerät ja alles findet“. Ein vertauschter PE und N fällt beim Messen nicht immer auf.
+- **Erproben vergessen**: Der RCD misst gut, aber die Prüftaste klemmt.
+- Protokoll **später aus dem Kopf** geschrieben – Werte gehören sofort rein.`},
 
-## Im eingeschalteten Zustand
-3. **Schleifenimpedanz / Netzinnenwiderstand** (Z_s, Z_i).
-4. **RCD-Prüfung** (Auslösestrom und -zeit).
-5. **Drehfeld** und **Spannung.**
+{id:"nr-reihenfolge",kapitel:"messen",titel:"Reihenfolge der Messungen",norm:"DIN VDE 0100-600",quellen:[{t:"DIN VDE 0100-600",art:"Norm",stand:"Juni 2017",ab:"Abschnitt 6.4.3"}],inhalt:`[[messreihe]]
 
-> Warum so: Erst prüfen, dass nichts einen Schluss hat (Isolation), bevor man einschaltet. Die Schleifenimpedanz braucht dagegen Netzspannung.`},
+**Kurz gesagt:** Erst die beiden Messungen ohne Spannung (Schutzleiter, Isolation), dann einschalten und Schleife, RCD, Drehfeld und Spannung messen.
 
-{id:"nr-niederohm",kapitel:"messen",titel:"Durchgängigkeit des Schutzleiters (Niederohm)",norm:"DIN VDE 0100-600",inhalt:`Prüft, dass Schutzleiter und Potentialausgleich **durchgehend niederohmig** verbunden sind.
+## Warum?
+Die Reihenfolge schützt dich und die Anlage. Ein unterbrochener Schutzleiter oder ein Kurzschluss gegen PE wird gefunden, **bevor** Spannung draufkommt. Bei der Schleifen- und RCD-Messung fließt Strom über den PE – das ist nur sicher, wenn der PE vorher als durchgängig gemessen wurde.
 
-## So wird gemessen
-- Mit einem Prüfstrom von **mindestens 200 mA** (Niederohmmessung), spannungsfrei.
-- Gemessen wird z. B. von der Haupterdungsschiene bis zum Schutzkontakt jeder Steckdose/jedem Gehäuse.
-- Messleitungswiderstand vorher **nullen** (abgleichen).
+## So gehst du vor
+**Spannungsfrei:**
+1. **Schutzleiter** durchgängig (Niederohm, mindestens 0,2 A)
+2. **Isolationswiderstand** (500 V DC gegen PE)
 
-## Bewertung
-- Es gibt keinen festen Normgrenzwert für R_PE; bewertet wird über einen Richtwert bzw. den erwarteten Wert aus Länge und Querschnitt.
-- Praxis-Richtwert: wenige Hundert mΩ bis ~1 Ω, je nach Leitungslänge. Auffällig hohe Werte = schlechte Verbindung.
+**Unter Spannung:**
+3. **Schleifenimpedanz Z_s** – schaltet der LS rechtzeitig ab?
+4. **RCD** – Auslösestrom und Auslösezeit
+5. **Drehfeld und Spannung** – rechtsdrehend, Werte plausibel
 
-> Grundlage: DIN VDE 0100-600. Wert bitte an eurer Praxis/Messgerät prüfen.`},
+## Typische Fehler
+- **Schleife vor Schutzleiter** gemessen: Ist der PE unterbrochen, liegt das Gehäuse während der Messung kurz an Spannung.
+- **Isolation nach dem Einschalten** – dann sind oft schon Verbraucher dran, und der Wert sagt nichts mehr.
+- Messungen nicht **an jedem Stromkreis**, sondern nur an einem „stellvertretend“.`},
 
-{id:"nr-iso",kapitel:"messen",titel:"Isolationswiderstand",norm:"DIN VDE 0100-600",inhalt:`Prüft, dass die Isolation zwischen aktiven Leitern und gegen PE in Ordnung ist – spannungsfrei, Verbraucher abgeklemmt.
+{id:"nr-niederohm",kapitel:"messen",titel:"Durchgängigkeit des Schutzleiters (Niederohm)",norm:"DIN VDE 0100-600",quellen:[{t:"DIN VDE 0100-600",art:"Norm",stand:"Juni 2017",ab:"Abschnitt 6.4.3.2"},{t:"DIN EN 61557-4 (VDE 0413-4)",art:"Norm, Anforderungen an Messgeräte"}],inhalt:`[[niederohm]]
 
-## Prüfspannung und Mindestwert
+**Kurz gesagt:** Spannungsfrei mit mindestens 0,2 A von der Haupterdungsschiene zum Schutzkontakt jeder Steckdose und zu jedem Gehäuse messen.
 
-| Stromkreis | Prüfspannung (DC) | Mindestwert |
+## Warum?
+Der Schutzleiter ist der Rückweg für den Fehlerstrom. Ist er unterbrochen oder hat er eine schlechte Klemmstelle, fließt im Fehlerfall zu wenig Strom – der LS schaltet nicht ab, und das Gehäuse bleibt unter Spannung. Mit einem Durchgangspiepser findet man das nicht: Der misst mit Mikroampere und piept auch bei einer halb abgerissenen Ader.
+
+## So gehst du vor
+1. Stromkreis freischalten und sichern.
+2. Messgerät auf Niederohm (R_LO), **Messleitung nullen** – vor allem die lange Leitung.
+3. Eine Messspitze an die **Haupterdungsschiene** (bzw. die PE-Schiene im Verteiler).
+4. Mit der anderen nacheinander die **Schutzkontakte** aller Steckdosen und alle Gehäuse der Betriebsmittel anfahren.
+5. Werte notieren und mit dem erwarteten Wert vergleichen.
+
+## Werte
+- Prüfstrom mindestens **0,2 A**, Leerlaufspannung 4 bis 24 V.
+- Die Norm nennt **keinen festen Grenzwert**. Der Wert muss zu Länge und Querschnitt passen:
+
+R = Länge × Widerstand je Meter
+
+Beispiel: 20 m Schutzleiter 1,5 mm² → 20 m × 12,58 mΩ/m = 251,6 mΩ, also rund **0,25 Ω** plus Klemmstellen. Werte je Querschnitt unter „Kupfer: Leiterwiderstand je Meter“.
+
+## Typische Fehler
+- **Nicht genullt**: Eine 10-m-Messleitung bringt schnell 0,1 bis 0,2 Ω mit.
+- **Parallelwege** über Rohre oder Metallgehäuse – der Wert sieht gut aus, obwohl der PE ab ist.
+- Schutzkontakt **verbogen oder überstrichen**: Messspitze direkt auf die Klammer drücken, nicht nur in die Nähe.`},
+
+{id:"nr-iso",kapitel:"messen",titel:"Isolationswiderstand",norm:"DIN VDE 0100-600",quellen:[{t:"DIN VDE 0100-600",art:"Norm",stand:"Juni 2017",ab:"Abschnitt 6.4.3.3, Tabelle 6.1"},{t:"DIN EN 61557-2 (VDE 0413-2)",art:"Norm, Anforderungen an Messgeräte"}],inhalt:`[[isoanlage]]
+
+**Kurz gesagt:** Stromkreis aus, Verbraucher ab, L und N gebrückt mit 500 V DC gegen PE messen. In einer 230/400-V-Anlage gilt mindestens 1 MΩ.
+
+## Warum?
+Die Isolation trennt die Leiter voneinander und vom Schutzleiter. Ist sie beschädigt – durch einen Nagel in der Leitung, Feuchtigkeit oder Hitze –, fließt Strom dort, wo er nicht hingehört. Im harmlosen Fall löst irgendwann der RCD aus, im schlimmen Fall entsteht ein Brand.
+
+## So gehst du vor
+1. Stromkreis freischalten und sichern.
+2. **Verbraucher trennen**: Geräte abstecken, Leuchtmittel raus, **Überspannungsschutz und Elektronik abklemmen** (Dimmer, Bewegungsmelder, KNX-Aktoren) – die 500 V können sie zerstören.
+3. **L und N brücken** und gemeinsam gegen PE messen.
+4. Bei Auffälligkeit einzeln messen: L–PE, N–PE, L–N.
+5. Wert erst ablesen, wenn er sich nicht mehr ändert.
+
+## Werte
+| Stromkreis | Prüfspannung | Mindestwert |
 | --- | --- | --- |
-| SELV / PELV | 250 V | 0,5 MΩ |
-| bis 500 V (übliche 230/400-V-Anlage) | 500 V | 1,0 MΩ |
-| über 500 V | 1000 V | 1,0 MΩ |
+| SELV, PELV | 250 V DC | 0,5 MΩ |
+| bis 500 V (230/400 V) | 500 V DC | 1,0 MΩ |
+| über 500 V | 1000 V DC | 1,0 MΩ |
 
-## Praxis
-- Zwischen L–N, L–PE, N–PE messen (bzw. aktive Leiter gegen PE).
-- Elektronik, Überspannungsableiter und empfindliche Verbraucher vorher trennen.
+Eine intakte Neuanlage liegt meist bei weit über 100 MΩ. Ein Wert knapp über 1 MΩ ist formal bestanden, aber verdächtig.
 
-> Grundlage: DIN VDE 0100-600. Werte bitte gegenprüfen.`},
+## Typische Fehler
+- **Elektronik nicht abgeklemmt** – der Wert ist zu klein, oder das Gerät ist danach kaputt.
+- **N vergessen**: Nur L gegen PE gemessen, ein N-Schluss gegen PE bleibt unentdeckt und löst später den RCD aus.
+- Mit **angeschlossenen Verbrauchern** gemessen und den kleinen Wert als Isolationsfehler gewertet.`},
 
-{id:"nr-schleife",kapitel:"messen",titel:"Schleifenimpedanz Z_s und Abschaltbedingung",norm:"DIN VDE 0100-410 / -600",inhalt:`Die Schleifenimpedanz entscheidet, ob im Fehlerfall die Schutzeinrichtung **schnell genug** abschaltet.
+{id:"nr-schleife",kapitel:"messen",titel:"Schleifenimpedanz Z_s und Abschaltbedingung",norm:"DIN VDE 0100-410 / -600",quellen:[{t:"DIN VDE 0100-410",art:"Norm",stand:"Oktober 2018",ab:"Abschnitt 411.4, Tabelle 41.1"},{t:"DIN VDE 0100-600",art:"Norm",stand:"Juni 2017",ab:"Abschnitt 6.4.3.6, Anhang C"},{t:"DIN EN 61557-3 (VDE 0413-3)",art:"Norm, Anforderungen an Messgeräte"}],inhalt:`[[fehlerschleife]]
 
-## Bedingung
-Z_s × I_a ≤ U_0
+**Kurz gesagt:** Z_s ist der Widerstand des ganzen Wegs, den der Fehlerstrom nimmt. Ist er zu groß, fließt zu wenig Strom, und der LS schaltet nicht rechtzeitig ab.
 
-- **Z_s** = gemessene Schleifenimpedanz (Fehlerschleife L–PE)
-- **I_a** = Abschaltstrom der Schutzeinrichtung in der geforderten Zeit
-- **U_0** = Nennspannung gegen Erde (230 V)
+## Warum?
+Bei einem Körperschluss fließt der Strom vom Trafo über L zum Gerät, über das Gehäuse in den PE und zurück zum Trafo. Nach dem ohmschen Gesetz gilt: Je kleiner der Widerstand dieser Schleife, desto größer der Strom. Nur ein großer Strom lässt den LS **sofort** (magnetisch) auslösen. Ein kleiner Strom lässt ihn erst nach Sekunden oder Minuten fallen – so lange steht das Gehäuse unter Spannung.
 
-Daraus: **Z_s zulässig = U_0 / I_a**. Das Messgerät rechnet das aus der eingestellten Absicherung meist selbst.
+## So gehst du vor
+1. Unter Spannung, Messgerät auf Z_s (L–PE), Absicherung einstellen.
+2. An der **entferntesten Stelle** des Stromkreises messen, meist der letzten Steckdose.
+3. Wert mit dem zulässigen Z_s vergleichen. Viele Geräte zeigen das Urteil direkt an.
 
-## Abschaltzeiten (TN, 230 V)
-- Endstromkreise bis 32 A: **0,4 s**
-- Verteilungsstromkreise und > 32 A: **5 s**
+## Werte
+Bedingung: Z_s × I_a ≤ U_0
 
-## Beispiel
-B16 (LS Typ B): I_a = 5 × 16 A = 80 A → Z_s zulässig = 230 V / 80 A = **2,87 Ω**. Gemessen z. B. 0,9 Ω → in Ordnung. Gemessen 3,2 Ω → zu hoch, schaltet nicht sicher ab.
+- **U_0** = 230 V (gegen Erde)
+- **I_a** = Strom, bei dem der LS sicher sofort auslöst: Typ B = 5 × I_N, Typ C = 10 × I_N
+- Abschaltzeit in Endstromkreisen bis 32 A: **0,4 s**, in Verteilungsstromkreisen **5 s**
 
-> ! Z_s immer an der **ungünstigsten (entferntesten) Stelle** des Stromkreises messen. Grundlage: DIN VDE 0100-410, Werte siehe „Schleifenimpedanz: zulässige Z_s-Werte“.`},
+Beispiel B16: I_a = 5 × 16 A = 80 A → Z_s = 230 V / 80 A = 2,875 Ω.
 
-{id:"nr-rcd",kapitel:"messen",titel:"RCD-Prüfung (FI-Schutzschalter)",norm:"DIN VDE 0100-410 / -600",inhalt:`Der RCD (FI) muss bei einem Fehlerstrom **rechtzeitig** auslösen. Geprüft werden Auslösestrom und Auslösezeit.
+Weil sich die Leitung im Fehlerfall erwärmt und hochohmiger wird, nimmt man in der Praxis **⅔** davon: 2,875 Ω × ⅔ = 1,9167 Ω, also **1,92 Ω**. Weitere Werte unter „Schleifenimpedanz: zulässige Z_s-Werte“.
 
-## Was wird gemessen
-- **Auslösestrom**: steigend bis zum Auslösen – muss zwischen **0,5 × I_ΔN und I_ΔN** liegen.
-- **Auslösezeit** bei I_ΔN und bei 5 × I_ΔN.
-- **FI-Prüftaste** zusätzlich betätigen (mechanische Funktion).
+## Typische Fehler
+- **Am Verteiler** gemessen statt am Ende des Stromkreises – der Wert ist zu gut.
+- **RCD löst bei der Messung aus**: Gerät auf das RCD-schonende Verfahren stellen (kleiner Prüfstrom).
+- ⅔-Regel vergessen – 2,5 Ω an einem B16 sieht bestanden aus, ist es mit warmer Leitung aber nicht.`},
 
-## Typen (Auswahl)
-- **Typ AC** – nur sinusförmige Wechselfehlerströme (für reine Wechselstromkreise; für viele Anwendungen nicht mehr zulässig).
-- **Typ A** – Standard im Wohn-/Zweckbau, auch pulsierende Gleichfehlerströme.
-- **Typ F** – zusätzlich für Frequenzumrichter (z. B. Waschmaschinen mit FU).
-- **Typ B / B+** – auch glatte Gleichfehlerströme (PV, Ladeeinrichtungen, FU).
+{id:"nr-rcd",kapitel:"messen",titel:"RCD-Prüfung (FI-Schutzschalter)",norm:"DIN VDE 0100-410 / -600",quellen:[{t:"DIN VDE 0100-600",art:"Norm",stand:"Juni 2017",ab:"Abschnitt 6.4.3.7"},{t:"DIN VDE 0100-410",art:"Norm",stand:"Oktober 2018",ab:"Abschnitt 411.3.3 (Zusatzschutz)"},{t:"DIN VDE 0100-530",art:"Norm",stand:"Juni 2018",ab:"RCD-Typen"},{t:"DIN EN 61557-6 (VDE 0413-6)",art:"Norm, Anforderungen an Messgeräte"}],inhalt:`[[rcd]]
 
-## In der Praxis
-- An mehreren Punkten stichprobenartig messen, nicht nur am RCD selbst.
-- Vorgelagerte **selektive RCD (Typ S)** können mitauslösen – vorher klären, sonst fällt mehr aus als gewollt.
-- **Zusatzschutz**: Steckdosen bis 32 A und Endstromkreise im Außenbereich brauchen einen RCD mit **I_ΔN ≤ 30 mA**.
+**Kurz gesagt:** Der RCD vergleicht den Strom, der hinfließt, mit dem, der zurückkommt. Fehlen mehr als etwa 30 mA, schaltet er ab. Gemessen wird, ob er bei welchem Strom und wie schnell auslöst.
 
-> Grundlage: DIN VDE 0100-410. Grenzwerte siehe „RCD: Auslösezeiten & -ströme“.`},
+## Warum?
+Ein LS reagiert erst bei großen Strömen. Ein Mensch stirbt aber schon bei rund 50 mA durchs Herz. Der RCD merkt diese kleinen Ströme, weil sie über PE oder den Menschen „am RCD vorbei“ fließen und in der Bilanz fehlen. Deshalb ist er bei Steckdosen bis 32 A und draußen Pflicht – als Zusatzschutz.
 
-{id:"nr-drehfeld",kapitel:"messen",titel:"Drehfeld, Spannung & Polarität",norm:"DIN VDE 0100-600",inhalt:`Gehört zum „Erproben“ und zu den abschließenden Messungen.
+## So gehst du vor
+1. **Prüftaste** drücken – mechanische Funktion.
+2. Messgerät an eine Steckdose hinter dem RCD, Typ und I_ΔN einstellen.
+3. **Auslösestrom** steigend messen (Rampe).
+4. **Auslösezeit** bei I_ΔN messen, bei Bedarf auch bei 5 × I_ΔN.
+5. **Berührungsspannung** U_B mit ablesen.
 
-## Drehfeld
-- **Rechtsdrehfeld** ist Pflicht an Drehstrom-Steckdosen (CEE) und für die richtige Drehrichtung von Motoren.
-- Reihenfolge L1 → L2 → L3 mit dem Drehfeldmessgerät prüfen.
+## Werte (RCD 30 mA, Typ A, nicht selektiv)
+| Messung | Grenzwert |
+| --- | --- |
+| Auslösestrom | zwischen 15 und 30 mA (0,5 bis 1 × I_ΔN) |
+| Auslösezeit bei I_ΔN | höchstens 300 ms |
+| Auslösezeit bei 5 × I_ΔN | höchstens 40 ms |
+| Berührungsspannung U_B | höchstens 50 V |
 
-## Spannung
-| Messung | Erwartet (ca.) |
+Selektive RCD (Typ S) lösen absichtlich langsamer aus: 130 bis 500 ms bei I_ΔN. Weitere Werte unter „RCD: Auslösezeiten & -ströme“.
+
+## Typen
+- **Typ A** – Standard, auch pulsierende Gleichfehlerströme.
+- **Typ F** – zusätzlich für Geräte mit einphasigem Umrichter (Waschmaschine, Wärmepumpe).
+- **Typ B** – auch glatte Gleichfehlerströme: Ladeeinrichtungen, PV, dreiphasige Umrichter.
+- **Typ AC** – in Deutschland nicht mehr zulässig.
+
+## Typische Fehler
+- **Nur die Prüftaste** gedrückt – die sagt nichts über Auslösezeit und -strom.
+- Falscher **Typ eingestellt** – Typ B mit Typ-A-Verfahren gemessen.
+- Vorgelagerter **selektiver RCD** löst mit aus, und der ganze Betrieb steht. Vorher fragen, was dranhängt.`},
+
+{id:"nr-drehfeld",kapitel:"messen",titel:"Drehfeld, Spannung & Polarität",norm:"DIN VDE 0100-600",quellen:[{t:"DIN VDE 0100-600",art:"Norm",stand:"Juni 2017",ab:"Abschnitte 6.4.3.9 und 6.4.3.10"},{t:"DIN EN 61557-7 (VDE 0413-7)",art:"Norm, Anforderungen an Messgeräte"}],inhalt:`[[drehfeld]]
+
+**Kurz gesagt:** An jeder Drehstromsteckdose muss ein Rechtsdrehfeld anliegen. Dazu die Spannungen messen und prüfen, dass LS und Schalter im Außenleiter sitzen.
+
+## Warum?
+Die Reihenfolge der Phasen bestimmt die Drehrichtung eines Motors. Ist das Drehfeld links, läuft die Kreissäge rückwärts, die Pumpe fördert nicht, und der Kompressor geht kaputt. Vertauschte L und N sind gefährlich: Dann schaltet der Lichtschalter den N, und die Lampenfassung bleibt bei ausgeschaltetem Licht unter Spannung.
+
+## So gehst du vor
+1. Drehfeldmessgerät an die CEE-Steckdose oder an L1, L2, L3.
+2. Anzeige muss **rechts** zeigen. Wenn nicht: zwei Außenleiter tauschen – am Abgang, nicht in der Steckdose.
+3. Spannungen messen: L–N, L–L, L–PE, N–PE.
+4. Bei Schaltern und Fassungen prüfen: Ausgeschaltet darf keine Spannung mehr gegen PE anliegen.
+
+## Werte
+| Messung | Erwartet |
 | --- | --- |
 | L gegen N | 230 V |
 | L gegen L | 400 V |
-| N gegen PE | nahe 0 V |
+| L gegen PE | 230 V |
+| N gegen PE | fast 0 V |
 
-## Polarität
-- Schalt- und Schutzgeräte (Sicherung, LS) liegen **im Außenleiter (L)**, nicht im Neutralleiter.
-- L und N dürfen nicht vertauscht sein – an Steckdosen und Klemmen prüfen.
+400 V / √3 = 230,94 V – deshalb gehören 230 und 400 V zusammen. Steht zwischen N und PE mehr als ein paar Volt, ist der N hochohmig oder überlastet.
 
-> Grundlage: DIN VDE 0100-600. Werte bitte gegenprüfen.`},
+## Typische Fehler
+- Drehfeld in der Verteilung korrigiert, aber die **Steckdose selbst** falsch angeklemmt.
+- N–PE nicht gemessen – ein **loser N** fällt so erst auf, wenn Geräte kaputtgehen.
+- Bei Motoren das Drehfeld getauscht, statt zu prüfen, ob der **Motor** falsch angeschlossen ist.`},
 
-{id:"nr-netzform",kapitel:"messen",titel:"Netzformen: TN, TT, IT",norm:"DIN VDE 0100-410",inhalt:`Die Netzform bestimmt, wie der Schutz gegen elektrischen Schlag funktioniert – und was gemessen wird.
+{id:"nr-netzform",kapitel:"messen",titel:"Netzformen: TN, TT, IT",norm:"DIN VDE 0100-410",quellen:[{t:"DIN VDE 0100-410",art:"Norm",stand:"Oktober 2018",ab:"Abschnitte 411.4 bis 411.6"},{t:"DIN VDE 0100-100",art:"Norm",ab:"Arten der Erdverbindungen"}],inhalt:`[[netzformen]]
 
-| Netz | Erde / PE | Schutz vor allem über |
+**Kurz gesagt:** Die Netzform sagt, wie der Fehlerstrom zurück zum Trafo kommt – über den Schutzleiter (TN) oder über die Erde (TT). Davon hängt ab, welcher Schutz abschaltet.
+
+## Warum?
+Im TN-Netz läuft der Fehlerstrom über Kupfer zurück: kleiner Widerstand, großer Strom, der LS fällt sofort. Im TT-Netz muss er durchs Erdreich zum Trafo: Der Widerstand ist viel größer, es fließen nur ein paar Ampere – zu wenig für den LS. Deshalb ist im TT-Netz der **RCD** der eigentliche Schutz.
+
+## Die Netzformen
+| Netz | Schutzleiter | Schutz vor allem über |
 | --- | --- | --- |
-| TN-C | PEN gemeinsam | Überstrom / kurze Z_s |
-| TN-S | getrennt N und PE | Überstrom + RCD |
-| TN-C-S | erst PEN, dann getrennt | Überstrom + RCD |
-| TT | eigener Erder beim Kunden | **RCD** (hohe Erdungswiderstände) |
-| IT | nicht/​hochohmig geerdet | Isolationsüberwachung |
+| TN-C | PEN gemeinsam | Überstrom |
+| TN-S | N und PE getrennt | Überstrom und RCD |
+| TN-C-S | erst PEN, dann getrennt | Überstrom und RCD |
+| TT | eigener Erder beim Kunden | RCD |
+| IT | nicht oder hochohmig geerdet | Isolationsüberwachung |
 
-## Praxis
-- Im **TT-Netz** ist der RCD meist das tragende Schutzelement – Z_s ist dort oft zu hoch für reine Überstromabschaltung.
-- Netzform vor der Prüfung feststellen (Hausanschluss, Zählerschrank).
+Bei uns üblich: **TN-C-S** – der Netzbetreiber liefert PEN, im Hausanschluss wird in N und PE aufgeteilt.
 
-> Grundlage: DIN VDE 0100-410. Bitte gegenprüfen.`},
+## So gehst du vor
+1. Vor der Prüfung die Netzform klären: Hausanschluss, Zählerschrank, Unterlagen des Netzbetreibers.
+2. Im TT-Netz den **Erdungswiderstand** messen und prüfen, dass jeder Stromkreis hinter einem RCD liegt.
 
-{id:"nr-spannungsfall",kapitel:"messen",titel:"Spannungsfall",norm:"DIN VDE 0100-520",inhalt:`Zu lange oder zu dünne Leitungen führen zu Spannungsfall – am Ende kommt zu wenig an.
+## Werte
+TT-Netz: R_A × I_ΔN ≤ 50 V. Bei RCD 30 mA: 50 V / 0,03 A = 1666,67 Ω – darunter muss der Erder liegen. In der Praxis liegt ein guter Erder weit darunter.
 
-## Richtwerte (von der Übergabestelle bis zum Verbraucher)
-- **Beleuchtung: 3 %**
-- **übrige Verbraucher: 5 %**
+## Typische Fehler
+- **PEN nach der Aufteilung wieder verbunden** – dann fließt Betriebsstrom über den PE, und RCD lösen aus.
+- Im TT-Netz Z_s gemessen und den **LS als Schutz** gewertet – er schaltet dort meist nicht rechtzeitig ab.`},
 
-## Wogegen hilft
-- Größerer **Querschnitt**, kürzere Leitungswege.
-- Bei langen Zuleitungen (z. B. Außenanlage, Halle) vorher rechnen.
+{id:"nr-spannungsfall",kapitel:"messen",titel:"Spannungsfall",norm:"DIN VDE 0100-520",quellen:[{t:"DIN VDE 0100-520",art:"Norm",stand:"Juni 2013",ab:"Abschnitt 525, Anhang G"},{t:"DIN 18015-1",art:"Norm, Elektrische Anlagen in Wohngebäuden"}],inhalt:`[[spannungsfall]]
 
-> Grundlage: DIN VDE 0100-520 (Anhang). Die Prozentwerte sind Richtwerte – bitte gegenprüfen.`},
+**Kurz gesagt:** Jede Leitung hat einen Widerstand. Je länger und dünner sie ist und je mehr Strom fließt, desto weniger Spannung kommt am Gerät an.
 
-{id:"nr-messgeraet",kapitel:"messen",titel:"Messgerät richtig nutzen",norm:"DIN VDE 0413 / DIN EN 61557",inhalt:`Ein Messwert ist nur so gut wie das Gerät und seine Handhabung.
+## Warum?
+Fehlt Spannung, laufen Motoren schwer an, Leuchten flackern, Ladegeräte brechen ab, und die Leitung wird warm. Der Spannungsfall ist auch ein Hinweis auf zu kleine Querschnitte – die man oft erst bei der Inbetriebnahme bemerkt.
 
-## Vor der Messung
-- **Kalibrierfrist** prüfen – nie mit überfälligem Gerät messen (steht in der Übersicht unter „Messgeräte“).
-- Messleitungen auf Beschädigung prüfen, Messspitzen nach **GS38**.
-- Bei Niederohm- und Schleifenmessung die **Messleitungen nullen** (Abgleich).
+## So gehst du vor
+1. Bei langen Leitungen **vorher rechnen**: Gartenhaus, Halle, Wallbox in der Garage.
+2. Formel für Wechselstrom (Hin- und Rückleiter):
 
-## Spannungsprüfer
-- Zweipolig nach DIN EN 61243-3, vor und nach der Messung an bekannter Spannung testen.
+ΔU = 2 × l × I / (κ × A)
+
+l = Länge in m, I = Strom in A, κ = 56 m/(Ω·mm²) für Kupfer, A = Querschnitt in mm².
+
+3. Für Drehstrom statt 2 den Faktor √3 nehmen und auf 400 V beziehen.
+
+## Werte
+Beispiel: 25 m NYM 3 × 2,5 mm², 16 A
+ΔU = 2 × 25 m × 16 A / (56 × 2,5 mm²) = 800 / 140 = 5,7143 V
+5,7143 V / 230 V = 2,4845 % → am Gerät kommen 224,29 V an.
+
+- Richtwert nach DIN VDE 0100-520: **3 %** für Beleuchtung, **5 %** für andere Verbraucher
+- In Wohngebäuden empfiehlt DIN 18015-1 ab dem Zähler höchstens **3 %**
+
+## Typische Fehler
+- Nur die **Belastbarkeit** geprüft – 2,5 mm² hält 16 A aus, über 60 m kommt aber zu wenig an.
+- Länge der **einfachen Strecke** genommen und den Faktor 2 vergessen.
+- Bei Wallboxen mit Dauerstrom nicht gerechnet – die laufen stundenlang unter Volllast.`},
+
+{id:"nr-messgeraet",kapitel:"messen",titel:"Messgerät richtig nutzen",norm:"DIN EN 61557",quellen:[{t:"DIN EN 61557 (VDE 0413), Teile 1 bis 16",art:"Norm, Anforderungen an Messgeräte"},{t:"DIN EN 61243-3 (VDE 0682-401)",art:"Norm, zweipolige Spannungsprüfer"},{t:"GS38 Electrical test equipment for use on low voltage electrical systems",art:"Leitfaden der britischen Arbeitsschutzbehörde HSE",stand:"4. Ausgabe 2015"}],inhalt:`[[messgeraet]]
+
+**Kurz gesagt:** Ein Messwert ist nur so gut wie das Gerät: gültige Kalibrierung, heile Leitungen, kurze Messspitzen, Leitung genullt.
+
+## Warum?
+Ein Messgerät mit abgelaufener Kalibrierung kann falsch anzeigen – und das Protokoll ist dann nichts wert. Beschädigte Messleitungen sind gefährlich: An 400 V bei hohem Kurzschlussstrom kann eine abrutschende lange Messspitze einen Lichtbogen auslösen.
+
+## So gehst du vor
+1. **Kalibrierfrist** auf der Plakette prüfen. In der App unter „Messgeräte“ steht, was fällig ist.
+2. Messleitungen ansehen: Isolierung heil, Stecker fest, keine Knicke.
+3. Messspitzen mit **Fingerschutz**, möglichst kurze blanke Spitze.
+4. Bei Niederohm und Schleife die **Messleitung nullen**.
+5. **Spannungsprüfer** vor und nach dem Prüfen an einer bekannten Spannung testen.
+
+## Werte
+- Blanke Messspitze nach GS38: **höchstens 4 mm**, besser 2 mm.
+- Messkategorie passend zum Einsatzort: im Verteiler und am Hausanschluss **CAT III oder CAT IV**.
 
 ## Geräte bei uns
-- Wiha MFT one (Installationstester), Fluke FEV300 (Wallbox). Werte landen automatisch im Protokoll.
+- **Wiha MFT one** – Installationstester (Niederohm, Isolation, Schleife, RCD, Drehfeld)
+- **Fluke FEV300** – Prüfadapter für Wallboxen
+Die Werte landen über die App direkt im Protokoll.
 
-> Grundlage: Messgerätenormen DIN VDE 0413 / DIN EN 61557.`},
+## Typische Fehler
+- Mit einem Gerät gemessen, dessen **Kalibrierung abgelaufen** ist – das Protokoll ist angreifbar.
+- Spannungsprüfer nur **nach** der Messung getestet – wenn er vorher schon defekt war, zeigte er „spannungsfrei“ an.
+- Die **lange Messleitung** nicht genullt.`},
 
-{id:"nr-protokoll",kapitel:"messen",titel:"Das Prüfprotokoll",norm:"DIN VDE 0100-600",inhalt:`Jede Prüfung endet mit einem Protokoll – ohne Protokoll keine Prüfung.
+{id:"nr-protokoll",kapitel:"messen",titel:"Das Prüfprotokoll",norm:"DIN VDE 0100-600",quellen:[{t:"DIN VDE 0100-600",art:"Norm",stand:"Juni 2017",ab:"Abschnitt 6.5 (Bericht)"},{t:"DGUV Information 203-071",art:"DGUV Information",stand:"Januar 2020"}],inhalt:`[[protokoll]]
 
-## Was reingehört
-- Anlage/Kunde, Datum, **Prüfer** und verwendete **Messgeräte** (mit Kalibrierstand).
-- Jeder **Messwert mit Grenzwert** daneben.
-- Festgestellte **Mängel** mit Foto.
-- **Bewertung**: bestanden / nicht bestanden, und die nächste Frist.
-- Unterschrift.
+**Kurz gesagt:** Ohne Protokoll keine Prüfung. Rein gehört: wer, wo, wann, womit, jeder Messwert mit Grenzwert, Mängel, Urteil und Unterschrift.
+
+## Warum?
+Das Protokoll ist der Nachweis. Passiert ein Unfall, fragt die Berufsgenossenschaft oder der Staatsanwalt zuerst danach. Fehlt es, gilt die Anlage als **nicht geprüft** – egal wie gut gemessen wurde. Außerdem braucht die nächste Prüfung die Werte zum Vergleich.
+
+## So gehst du vor
+1. **Kopf**: Kunde, Anlage, Ort, Datum, Art der Prüfung (Erst- oder Wiederholungsprüfung).
+2. **Prüfer** und **Messgerät** mit Seriennummer und Kalibrierstand.
+3. **Je Stromkreis** jeden Messwert mit Grenzwert.
+4. **Mängel** mit Ort und Foto.
+5. **Urteil**: bestanden oder nicht bestanden, nächste Frist.
+6. **Unterschrift**.
 
 ## Bei Elektro Irrgang
-- EVSE und Gebäudetechnik erzeugen das PDF automatisch.
-- Das fertige Protokoll geht an **info@** – der Chef prüft und gibt es mit der Rechnung an den Kunden.
+- Die Apps erzeugen das Protokoll als PDF.
+- Fertige Protokolle gehen an **info@elektro-irrgang.de** – der Chef prüft sie und gibt sie mit der Rechnung an den Kunden.
 
-> Grundlage: DIN VDE 0100-600 (Dokumentation).`},
+## Typische Fehler
+- **Nur „i. O.“** statt Messwert – nicht nachprüfbar.
+- **Messgerät fehlt** im Protokoll – dann kann niemand belegen, dass es kalibriert war.
+- Mangel gefunden, aber **„bestanden“** angekreuzt, weil man ihn „gleich behebt“. Erst beheben, dann nachmessen, dann bestanden.`},
 
-{id:"nr-geraete-sk",kapitel:"messen",titel:"Geräteprüfung nach Schutzklasse",norm:"DIN EN 50678 / 50699 (VDE 0701/0702)",inhalt:`Wie ortsveränderliche Geräte geprüft werden – je nach Schutzklasse. Reihenfolge immer: **Sichtprüfung → Messungen → Funktionsprüfung → Protokoll.**
+{id:"nr-geraete-sk",kapitel:"messen",titel:"Geräteprüfung nach Schutzklasse",norm:"DIN EN 50678 / 50699 (VDE 0701/0702)",quellen:[{t:"DIN EN 50678 (VDE 0701)",art:"Norm",stand:"Februar 2021",ab:"Prüfung nach Instandsetzung"},{t:"DIN EN 50699 (VDE 0702)",art:"Norm",stand:"Juni 2021",ab:"Wiederholungsprüfung"},{t:"DGUV Information 203-070",art:"DGUV Information",stand:"April 2026"}],inhalt:`[[schutzklassen]]
 
-## Schutzklasse I – mit Schutzleiter (Schutzkontaktstecker)
-- **Schutzleiterwiderstand**: ≤ 0,3 Ω bis 5 m Leitung (bei I_N ≤ 16 A); je weitere 7,5 m + 0,1 Ω, höchstens **1,0 Ω**.
-- **Isolationswiderstand** mit 500 V DC (Gerät eingeschaltet): **≥ 1 MΩ**; bei Geräten mit Heizelement **≥ 0,3 MΩ**.
-- Statt oder zusätzlich zur Isolationsmessung **Schutzleiterstrom**: **≤ 3,5 mA**; bei Heizgeräten 1 mA/kW bis max. 10 mA.
+**Kurz gesagt:** Die Schutzklasse steht als Symbol auf dem Typenschild. Sie sagt, wie das Gerät gegen Stromschlag geschützt ist – und damit, was du misst.
 
-## Schutzklasse II – schutzisoliert (Eurostecker)
-- **Isolationswiderstand** mit 500 V DC: **≥ 2 MΩ**.
-- **Berührungsstrom** an berührbaren leitfähigen Teilen: **≤ 0,5 mA** – alle Metallteile abtasten.
+## Warum?
+Ein Gerät mit Schutzleiter (SK I) ist nur sicher, wenn der PE durchgeht. Ein schutzisoliertes Gerät (SK II) hat keinen PE, dort schützt nur die Isolierung – also misst man, ob über berührbares Metall Strom fließt. Wer die Schutzklasse falsch erkennt, misst das Falsche und übersieht den Fehler.
 
-## Schutzklasse III – Schutzkleinspannung (SELV/PELV)
-- **Isolationswiderstand** mit 500 V DC: **≥ 0,25 MΩ**.
+## So gehst du vor
+1. **Typenschild** lesen und Symbol suchen.
+2. Schutzklasse I: Schutzleiter, Isolation, Schutzleiterstrom.
+3. Schutzklasse II: Isolation, Berührungsstrom an allen berührbaren Metallteilen.
+4. Schutzklasse III: Isolation, sichere Trennung des Netzteils.
 
-## Geräte, die sich nicht einschalten lassen
-Elektronik, Relais, Drehzahlregelung, Unterspannungsauslöser: Isolationsmessung ersatzweise **≥ 2 MΩ**, bzw. Schutzleiter-/Berührungsstrom über das **Ersatz-Ableitstromverfahren**.
+## Werte
+**Schutzklasse I**
+- Schutzleiterwiderstand: **≤ 0,3 Ω** bis 5 m Leitung, je weitere 7,5 m **+ 0,1 Ω**, höchstens **1 Ω**
+- Isolation (500 V DC): **≥ 1 MΩ**, mit Heizelement **≥ 0,3 MΩ**
+- Schutzleiterstrom: **≤ 3,5 mA**, Heizgeräte über 3,5 kW **1 mA je kW**, höchstens 10 mA
 
-> ! Isolationsmessung mit 500 V kann empfindliche Elektronik beschädigen – dann das Ersatz-Ableitstromverfahren nutzen. Werte nach DIN EN 50678/50699 – bitte gegenprüfen.`},
+**Schutzklasse II**
+- Isolation (500 V DC): **≥ 2 MΩ**
+- Berührungsstrom: **≤ 0,5 mA**
 
-{id:"nr-geraete-begriffe",kapitel:"messen",titel:"Geräteprüfung: Messverfahren & Begriffe",norm:"DIN EN 50678 / 50699",inhalt:`Kurz erklärt, was bei der Geräteprüfung gemeint ist.
+**Schutzklasse III**
+- Isolation (250 V DC): **≥ 0,25 MΩ**
 
-## Messverfahren
-- **Direktes Messverfahren** – misst den Strom direkt über den Schutzleiter bei Betriebsspannung (Gerät läuft).
-- **Differenzstrom-Messverfahren** – misst die Differenz aller zu- und abfließenden Ströme; was „fehlt“, fließt über Erde ab.
-- **Ersatz-Ableitstromverfahren** – misst mit kleiner Prüfspannung statt Netzspannung; schonend für empfindliche Geräte.
+Beispiel Schutzleiterwiderstand bei 12,5 m Leitung: 0,3 Ω + 0,1 Ω = **0,4 Ω**.
+
+## Typische Fehler
+- SK II mit **Metallgehäuse** für SK I gehalten – dann wird ein PE gesucht, den es nicht gibt.
+- Bei SK II nur Isolation gemessen und die **Metallteile nicht abgetastet**.
+- Isolationsmessung an **Elektronik**, die sich davon nicht erholt – dann Ersatz-Ableitstrom oder aktive Messung.`},
+
+{id:"nr-geraete-begriffe",kapitel:"messen",titel:"Geräteprüfung: Messverfahren & Begriffe",norm:"DIN EN 50678 / 50699",quellen:[{t:"DIN EN 50699 (VDE 0702)",art:"Norm",stand:"Juni 2021",ab:"Messverfahren Schutzleiter- und Berührungsstrom"},{t:"DGUV Information 203-070",art:"DGUV Information",stand:"April 2026"}],inhalt:`[[ableitverfahren]]
+
+**Kurz gesagt:** Ableitströme misst man auf drei Arten – direkt, über die Differenz oder mit einer Ersatzspannung. Welche du nimmst, hängt davon ab, ob das Gerät laufen darf und wie es steht.
+
+## Warum?
+Jedes Gerät leitet im Betrieb ein bisschen Strom über die Isolation ab. Wird es mehr, ist die Isolation schlecht. Bei SK I fließt dieser Strom über den PE (Schutzleiterstrom), bei SK II über den Menschen, der das Gerät anfasst (Berührungsstrom). Gemessen wird, ob er klein genug bleibt.
+
+## Die drei Verfahren
+- **Direkt** – das Messgerät sitzt im Schutzleiter. Das Gerät muss **isoliert stehen**, sonst fließt ein Teil über Rohre oder den Boden ab und wird nicht gemessen.
+- **Differenzstrom** – das Messgerät vergleicht den Strom in L und N. Was fehlt, ist der Ableitstrom, egal welchen Weg er nimmt. Gerät läuft an Netzspannung.
+- **Ersatz-Ableitstrom** – L und N gebrückt, kleine Prüfspannung gegen PE oder Metallteile. Gerät läuft nicht. Schonend, erfasst aber keine Teile, die erst unter Spannung zugeschaltet werden (Relais, Elektronik).
 
 ## Begriffe
-- **Ableitstrom** – Strom, der im Normalbetrieb ungewollt über die Isolation oder den Schutzleiter gegen Erde abfließt. Ein zu hoher Ableitstrom deutet auf ein Isolationsproblem hin. Schutzleiterstrom und Berührungsstrom sind Formen des Ableitstroms.
-- **Schutzleiterwiderstand** – Widerstand der PE-Verbindung vom Stecker bis zu den berührbaren Metallteilen. Je kleiner, desto besser.
-- **Schutzleiterstrom** – der Teil des Ableitstroms, der im Normalbetrieb über den Schutzleiter abfließt.
-- **Berührungsstrom** – der Teil des Ableitstroms, der bei Berührung über den Körper fließen würde.
-- **Isolationswiderstand** – Widerstand der Isolation; je höher, desto besser.
-- **Schutzkleinspannung (SELV/PELV)** – ≤ 50 V AC bzw. 120 V DC, galvanisch getrennt (Schutzklasse III).
+- **Ableitstrom** – Strom, der im Betrieb über die Isolation gegen Erde abfließt.
+- **Schutzleiterstrom** – der Teil davon, der über den PE fließt (SK I).
+- **Berührungsstrom** – der Teil, der über einen Menschen fließen würde (SK II, Metallteile ohne PE).
+- **Schutzleiterwiderstand** – Widerstand vom Steckerschutzkontakt bis zum Gehäuse.
+- **Isolationswiderstand** – Widerstand der Isolation, je größer desto besser.
+- **Schutzkleinspannung (SELV/PELV)** – höchstens 50 V AC bzw. 120 V DC, sicher getrennt (SK III).
 
-## Schutzklassen
-- **I** – berührbare Metallteile sind mit dem Schutzleiter verbunden (Schutzkontaktstecker).
-- **II** – doppelte/verstärkte Isolierung, kein Schutzleiter (Eurostecker, Zeichen „Quadrat im Quadrat“).
-- **III** – nur Schutzkleinspannung.
-
-> Grundlage: DIN EN 50678 / 50699.`},
+## Typische Fehler
+- **Direkt** gemessen an einer festgeschraubten Ständerbohrmaschine – der Wert ist zu klein.
+- **Ersatz-Ableitstrom** an einem Gerät mit Relais – der Teil hinter dem Relais wird nicht erfasst.
+- Verfahren **nicht ins Protokoll** geschrieben – bei der nächsten Prüfung sind die Werte nicht vergleichbar.`},
 
 /* ---------- Normen-Übersicht ---------- */
 {id:"nr-ueberblick",kapitel:"normen",titel:"Welche Norm wofür – Überblick",norm:"DIN VDE",inhalt:`Schneller Überblick, welche VDE-Norm für was gilt.
@@ -713,119 +862,134 @@ Früher stand „leitfähige Teile der Maschine“ in der Norm – viele haben d
 - Aus Unsicherheit überall grün-gelbe Leitungen montiert – viel Aufwand, ohne dass es nötig ist.`},
 
 /* ---------- Kapitel Messen & Prüfen: Geräte und Anlagen ---------- */
-{id:"nr-g-ablauf",kapitel:"messen",titel:"Geräteprüfung Schritt für Schritt",norm:"DIN EN 50678 / 50699 (VDE 0701 / 0702)",stellen:[["DIN EN 50699 (VDE 0702)","Wiederholungsprüfung"],["DIN EN 50678 (VDE 0701)","Prüfung nach Instandsetzung"],["DGUV Information 203-070","Ablauf und Prüfprotokoll"]],inhalt:`Die Geräteprüfung läuft immer in der **gleichen Reihenfolge**. Jeder Schritt muss bestanden sein, bevor der nächste kommt. Fällt einer durch, ist die ganze Prüfung nicht bestanden.
+{id:"nr-g-ablauf",kapitel:"messen",titel:"Geräteprüfung Schritt für Schritt",norm:"DIN EN 50678 / 50699 (VDE 0701 / 0702)",quellen:[{t:"DIN EN 50699 (VDE 0702)",art:"Norm",stand:"Juni 2021",ab:"Wiederholungsprüfung"},{t:"DIN EN 50678 (VDE 0701)",art:"Norm",stand:"Februar 2021",ab:"Prüfung nach Instandsetzung"},{t:"DGUV Information 203-070",art:"DGUV Information",stand:"April 2026",ab:"Ablauf und Prüfprotokoll"}],inhalt:`[[geraeteablauf]]
 
-## Reihenfolge
-1. **Besichtigen**
-2. **Schutzleiter** prüfen (nur bei Teilen mit PE)
-3. **Isolationswiderstand** messen
-4. **Schutzleiterstrom** messen
-5. **Berührungsstrom** messen (berührbare leitfähige Teile ohne PE)
-6. **Sichere Trennung** bei SELV/PELV nachweisen (Netzteile, Ladegeräte)
-7. **Aufschriften** prüfen
-8. **Funktionsprüfung**
-9. Bewerten und **dokumentieren**
+**Kurz gesagt:** Neun Schritte in fester Reihenfolge. Jeder muss bestanden sein, bevor der nächste kommt. Fällt einer durch, ist das ganze Gerät durchgefallen.
+
+## Warum?
+Die Reihenfolge schützt dich: Erst wenn der Schutzleiter durchgeht und die Isolation stimmt, wird das Gerät an Netzspannung betrieben. Ein Gerät mit abgerissenem PE und Körperschluss stünde sonst während der Messung unter Spannung.
+
+## So gehst du vor
+1. **Besichtigen** – Leitung, Stecker, Gehäuse, Knickschutz, Aufschriften.
+2. **Schutzleiter** – nur bei Teilen mit PE. Leitung dabei bewegen.
+3. **Isolation** – SK I und II mit 500 V DC, SK III mit 250 V DC.
+4. **Schutzleiterstrom** – SK I, Gerät eingeschaltet.
+5. **Berührungsstrom** – an berührbaren Metallteilen ohne PE.
+6. **Sichere Trennung** – bei Netzteilen und Ladegeräten mit SELV/PELV.
+7. **Aufschriften** – lesbar, vollständig.
+8. **Funktion** – Gerät tut, was es soll, Schalter schalten.
+9. **Bewerten und dokumentieren** – Prüfplakette, Protokoll.
 
 ## Vor dem Messen klären
 - Ist das Gerät **eindeutig gekennzeichnet**? Eigene Nummer, Barcode oder RFID – die Seriennummer allein reicht nicht.
 - Darf es dort benutzt werden, wo es steht? Manche Geräte sind laut Anleitung nur für den Privatbereich.
-- Steht das Gerät auf der Liste gefährlicher Produkte (Produktwarnungen der **BAuA**)?
-- Welche leitfähigen Teile sind **berührbar** – und welche hängen am PE? Zum Beispiel: Die Bodensohle eines Bügeleisens hängt am PE, eine Gehäuseschraube im Kunststoffgehäuse nicht. Für Schrauben legt die verantwortliche Elektrofachkraft einmal fest, wie sie bewertet werden.
-
-## Isolationsmessung
-- Schutzklasse I und II: **500 V DC**, Schutzklasse III: **250 V DC**
-- Darf bei **IT-Geräten** und Geräten mit SELV entfallen, wenn die Messspannung schaden würde. Dann müssen die Ableitströme **aktiv** (mit Netzspannung) gemessen werden.
-- Schalten Relais oder Elektronik die Verbraucher erst unter Netzspannung zu, erreicht die Isolationsmessung nicht alle Teile – dann ebenfalls aktiv messen.
+- Steht es auf der Liste gefährlicher Produkte der **BAuA**?
+- Welche leitfähigen Teile sind **berührbar**, und welche hängen am PE?
 
 ## Wer darf prüfen
-- Nach **Instandsetzung** oder Änderung: Elektrofachkraft
-- **Wiederholungsprüfung**: auch elektrotechnisch unterwiesene Person, mit geeignetem Prüfgerät und unter Leitung und Aufsicht einer Elektrofachkraft
+- Nach **Instandsetzung** oder Änderung: Elektrofachkraft.
+- **Wiederholungsprüfung**: auch eine elektrotechnisch unterwiesene Person mit geeignetem Prüfgerät, unter Leitung und Aufsicht einer Elektrofachkraft.
 
-> Fest angeschlossene Geräte, die man im Betrieb nicht in der Hand hält, darf die Elektrofachkraft bei der Wiederholungsprüfung auch nach DIN VDE 0105-100 prüfen.`},
+## Typische Fehler
+- Isolation an **IT-Geräten** mit 500 V – dann besser aktiv messen.
+- Gerät beim Ableitstrom **nicht eingeschaltet** – Teile hinter dem Schalter bleiben ungeprüft.
+- Plakette geklebt, obwohl ein Schritt **nicht bestanden** war.`},
 
-{id:"nr-g-fallen",kapitel:"messen",titel:"Geräteprüfung: Praxisfallen",norm:"DIN EN 50699 (VDE 0702)",stellen:[["DIN EN 50699 (VDE 0702)","Messverfahren Schutzleiter-, Berührungsstrom"],["DGUV Information 203-070","Messmethoden (direkt, Differenzstrom, alternativ)"]],inhalt:`Die Messwerte sind nur so gut wie die Messung. Diese Fallen tauchen in der Praxis immer wieder auf.
+{id:"nr-g-fallen",kapitel:"messen",titel:"Geräteprüfung: Praxisfallen",norm:"DIN EN 50699 (VDE 0702)",quellen:[{t:"DIN EN 50699 (VDE 0702)",art:"Norm",stand:"Juni 2021",ab:"Messverfahren Schutzleiter-, Berührungsstrom"},{t:"DGUV Information 203-070",art:"DGUV Information",stand:"April 2026",ab:"Messmethoden"},{t:"Prüfung ortsveränderlicher Geräte",art:"Lehrgangsunterlage",stand:"Dezember 2026"}],inhalt:`[[netzverbund]]
+
+**Kurz gesagt:** Der Messwert ist nur so gut wie die Messung. Parallelwege, falsche Polarität und ein ausgeschaltetes Gerät lassen kaputte Geräte gut aussehen.
+
+## Warum?
+Das Prüfgerät misst, was es sieht. Hängt ein PC über die Netzwerkleitung an einem geerdeten Switch, fließt der Messstrom über den Schirm – der Schutzleiter kann komplett fehlen, und der Wert ist trotzdem gut. So wird ein gefährliches Gerät mit Plakette zurückgegeben.
 
 ## Schutzleitermessung
-- **Leitung bewegen** während der Messung – besonders am Stecker und an der Geräteeinführung. Schwankt der Wert, ist der PE beschädigt.
-- Prüfstrom mindestens **200 mA**. Mit 10 A werden Übergangswiderstände oft „freigebrannt“ – auf empfindlichen Oberflächen kann das Brandspuren hinterlassen.
-- **Netzverbund-Messung** an IT-Geräten: Ist eine Datenleitung (Netzwerk, Monitor) angesteckt, führt deren Schirm ebenfalls PE-Potential. Der Messwert sieht gut aus, obwohl der eigentliche Schutzleiter fehlen kann. Für eine sichere Aussage **alle Parallelwege abstecken**.
+- **Leitung bewegen** während der Messung – besonders am Stecker und an der Einführung. Schwankt der Wert, ist der PE beschädigt.
+- Prüfstrom mindestens **0,2 A**. Mit 10 A werden Übergangswiderstände oft „freigebrannt“ – auf empfindlichen Oberflächen bleiben Brandspuren.
+- **Netzverbund**: Datenleitungen (Netzwerk, Monitor, USB zu geerdeten Geräten) **abstecken**, sonst misst man den Schirm mit.
 
 ## Ableitströme
-- Bei Schuko-Steckern **beide Polaritäten** messen. Ein Fehler an einer Seite der Heizwendel fällt sonst nur in 50 % der Fälle auf. Der höhere Wert zählt.
-- **Direkte Methode** nur, wenn das Gerät **isoliert** steht – sonst fließt ein Teil des Stroms über die Erdverbindung und wird nicht erfasst. Eine fest aufgeschraubte Ständerbohrmaschine zeigt so zu kleine Werte.
-- Schalter am Gerät **einschalten**, alle Stufen durchschalten – nur dann liegen alle Teile an Spannung.
-- Kleine Werte nicht unterschätzen: 0,157 mA an einem Bügeleisen entsprechen rund **1,46 MΩ** Isolation (230 V / 0,157 mA) – ein intaktes Bügeleisen liegt bei über 300 MΩ.
+- Bei Schuko-Steckern **beide Polaritäten** messen. Ein Fehler an einer Seite der Heizwendel fällt sonst nur in der Hälfte der Fälle auf. Der höhere Wert zählt.
+- **Direkte Methode** nur, wenn das Gerät isoliert steht.
+- Schalter am Gerät **einschalten**, alle Stufen durchschalten.
+- Kleine Werte nicht unterschätzen: 0,157 mA an einem Bügeleisen entsprechen 230 V / 0,157 mA = 1,465 MΩ Isolation. Ein intaktes Bügeleisen liegt bei über 300 MΩ.
 
 ## Isolation bei Heizgeräten
-Heizelemente (Bügeleisen, Lötkolben, Heißluftgebläse) ziehen **Feuchtigkeit**. Ein im Kalten gelagerter Lötkolben zeigte zum Beispiel 14 MΩ, im warmen Raum über 300 MΩ. Mit anliegender Messspannung steigt der Wert oft an. Erst bewerten, wenn sich der Wert stabilisiert hat.
+Heizelemente ziehen **Feuchtigkeit**. Ein kalt gelagerter Lötkolben zeigte 14 MΩ, im warmen Raum über 300 MΩ. Erst bewerten, wenn sich der Wert stabilisiert hat.
 
-## Grenzwerte, die man kennen sollte
+## Werte
 - Schutzleiterstrom allgemein: **3,5 mA**
-- Heizgeräte über 3,5 kW mit eingeschalteter Heizung: **1 mA je kW**, höchstens 10 mA
+- Heizgeräte über 3,5 kW, Heizung an: **1 mA je kW**, höchstens 10 mA
 - Berührungsstrom: **0,5 mA**
 
-## Sonstiges
-- Abnehmbare Geräteleitungen **getrennt kennzeichnen und prüfen** – sie werden gern an anderen Geräten weiterbenutzt.
-- Bei Verlängerungen und Mehrfachsteckdosen ohne Elektronik darf die Ableitstrommessung entfallen – mitmessen schadet aber nicht.`},
+## Typische Fehler
+- **Abnehmbare Geräteleitungen** nicht getrennt gekennzeichnet – sie wandern an andere Geräte.
+- Verlängerungen mit **Elektronik** (Überspannungsschutz, Schalter mit LED) wie einfache Leitungen behandelt.`},
 
-{id:"nr-a-besichtigen",kapitel:"messen",titel:"Anlagen besichtigen – Checkliste",norm:"DGUV Information 203-072",stellen:[["DGUV Information 203-072","Checkliste Besichtigung ortsfester Anlagen"],["DIN VDE 0105-100/A1","Abschnitt 5.3.3.101"],["DIN VDE 0100-600","Abschnitt 6.4.2 (Besichtigen)"]],inhalt:`Die Besichtigung findet die meisten Mängel – noch bevor gemessen wird. Diese Punkte gehören mindestens dazu.
+{id:"nr-a-besichtigen",kapitel:"messen",titel:"Anlagen besichtigen – Checkliste",norm:"DGUV Information 203-072",quellen:[{t:"DGUV Information 203-072",art:"DGUV Information",stand:"April 2021",ab:"Checkliste Besichtigung ortsfester Anlagen"},{t:"DIN VDE 0105-100/A1",art:"Norm",stand:"Juni 2017",ab:"Abschnitt 5.3.3.101"},{t:"DIN VDE 0100-600",art:"Norm",stand:"Juni 2017",ab:"Abschnitt 6.4.2 (Besichtigen)"}],inhalt:`[[besichtigen]]
+
+**Kurz gesagt:** Die Besichtigung findet die meisten Mängel – noch bevor gemessen wird. Diese Punkte gehören mindestens dazu.
+
+## Warum?
+Ein verschmorter Klemmenblock, eine fehlende Abdeckung oder ein LS mit zu großem Nennstrom fallen beim Messen oft nicht auf. Messen prüft Werte, Besichtigen prüft, ob die Anlage überhaupt so gebaut ist, wie sie sein muss.
 
 ## Unterlagen
 - Liegt das **Protokoll der letzten Prüfung** vor – mit allen Messwerten?
-- Sind Schaltpläne und Dokumentation **vorhanden, aktuell und vollständig**?
-- Sind Verteiler, Stromkreise, Sicherungen, Klemmen, N und PE **gekennzeichnet**?
+- Sind Schaltpläne **vorhanden, aktuell und vollständig**?
+- Sind Verteiler, Stromkreise, Klemmen, N und PE **gekennzeichnet**?
 
 ## Zugang
 - Lässt sich die Anlage sicher bedienen, warten und prüfen?
-- Ist der Fluchtweg frei?
-- Sind elektrische Betriebsräume **verschlossen**?
+- Ist der Fluchtweg frei, sind elektrische Betriebsräume **verschlossen**?
 
 ## Schutz gegen elektrischen Schlag
-- **Basisschutz**: Abdeckungen, Isolierungen, keine offenen aktiven Teile
-- **Fehlerschutz**: Schutzleiter, Erdungsleiter und Potentialausgleichsleiter mit ausreichendem Querschnitt, fest angeschlossen, richtig gekennzeichnet
-- Erder (Fundamenterder, Blitzschutz) noch mit der **Haupterdungsschiene** verbunden?
-- Metallrohre (Wasser, Gas, Heizung) im Potentialausgleich, Überbrückungen an Wasseruhr und Gaszähler vorhanden?
-- PE und L bzw. PE und N **nicht verwechselt**, keine Sicherung und kein Schalter im PE oder PEN
-- **Schutzkontakte** der Steckdosen wirksam – nicht verbogen, verschmutzt, korrodiert oder überstrichen
-- **Schutzeinrichtungen passend**: Wurde zum Beispiel nachträglich ein Umrichter eingebaut, braucht es oft eine RCD Typ B.
-
-## SELV, PELV, Schutztrennung
-- Stromquellen und Steckvorrichtungen noch die richtigen, nicht an andere Spannungen steckbar?
-- Bei Schutztrennung nur **ein** Verbraucher, wenn so vorgeschrieben?
+- **Basisschutz**: Abdeckungen und Isolierungen vollständig, keine offenen aktiven Teile.
+- **Fehlerschutz**: Schutz- und Potentialausgleichsleiter fest angeschlossen, Querschnitt passend, richtig gekennzeichnet.
+- Erder noch mit der **Haupterdungsschiene** verbunden? Wasser-, Gas- und Heizungsrohre im Potentialausgleich?
+- PE und N **nicht vertauscht**, keine Sicherung und kein Schalter im PE oder PEN.
+- **Schutzkontakte** wirksam – nicht verbogen, verschmutzt oder überstrichen.
+- **Schutzeinrichtungen passend**: Nachträglich ein Umrichter eingebaut? Dann braucht es oft einen RCD Typ B.
 
 ## Anlagenschutz
-- Leitungen nach **Strombelastbarkeit** und Spannungsfall ausreichend?
-- Schutzeinrichtungen richtig **ausgewählt und eingestellt**?
-- **IP-Schutzart** passend und noch vorhanden?
-- **Brandschottungen** vollständig?
-- Spuren von **Überhitzung**: Verfärbungen, Verformungen, Brandgeruch?
-- Alle Abdeckungen da, keine **Manipulationen**?
-- Sicherheitsausrüstung vorhanden: Schild „Nicht schalten“, Erdungs- und Kurzschließvorrichtung, NH-Aufsteckgriff mit Stulpe, Helm mit Gesichtsschutz?`},
+- Leitungen nach Belastbarkeit und Spannungsfall ausreichend? LS richtig ausgewählt?
+- **IP-Schutzart** passend? **Brandschottungen** vollständig?
+- Spuren von **Überhitzung**: Verfärbung, Verformung, Brandgeruch?
+- Sicherheitsausrüstung da: Schild „Nicht schalten“, Erdungs- und Kurzschließvorrichtung, NH-Aufsteckgriff mit Stulpe, Helm mit Gesichtsschutz?
 
-{id:"nr-a-fristen",kapitel:"messen",titel:"Prüffristen nach DGUV V3",norm:"DGUV Vorschrift 3, BetrSichV",stellen:[["DGUV Vorschrift 3","§ 5, Tabellen 1A und 1B"],["BetrSichV","§ 3 Abs. 6, § 14"],["TRBS 1201","Prüfungen von Arbeitsmitteln"],["DGUV Information 203-071","Organisation der Prüfungen"]],inhalt:`Die Prüffrist legt der **Unternehmer in der Gefährdungsbeurteilung** fest (BetrSichV). Die Tabellen der DGUV Vorschrift 3 gelten als bewährte Orientierung – wer sie einhält, ist auf der sicheren Seite.
+## Typische Fehler
+- Abdeckung **nicht abgenommen** – verschmorte Klemmen sieht man nur von innen.
+- **Letztes Protokoll** nicht verlangt – dann fehlt der Vergleich.
+- Mängel nur gemerkt statt **fotografiert**.`},
+
+{id:"nr-a-fristen",kapitel:"messen",titel:"Prüffristen nach DGUV V3",norm:"DGUV Vorschrift 3, BetrSichV",quellen:[{t:"DGUV Vorschrift 3",art:"Unfallverhütungsvorschrift",stand:"Fassung 1. Januar 1997",ab:"§ 5, Tabellen 1A und 1B"},{t:"Betriebssicherheitsverordnung (BetrSichV)",art:"Verordnung",stand:"3. Februar 2015, zuletzt geändert 27. Juli 2021",ab:"§ 3 Abs. 6, § 14"},{t:"TRBS 1201",art:"Technische Regel für Betriebssicherheit",ab:"Prüfungen von Arbeitsmitteln"},{t:"DGUV Information 203-071",art:"DGUV Information",stand:"Januar 2020",ab:"Organisation der Prüfungen"}],inhalt:`[[fristen]]
+
+**Kurz gesagt:** Die Prüffrist legt der Unternehmer in seiner Gefährdungsbeurteilung fest. Die Tabellen der DGUV V3 sind die bewährte Orientierung – wer sie einhält, ist auf der sicheren Seite.
+
+## Warum?
+Geräte und Anlagen nutzen sich ab. Eine Leitung auf der Baustelle wird täglich überfahren, geknickt und nass – eine Verteilung im Büro kaum. Deshalb wird auf der Baustelle viel öfter geprüft. Passiert ein Unfall und war die Frist überschritten, haftet der Unternehmer.
 
 ## Ortsfeste Anlagen und Betriebsmittel (Tabelle 1A)
 | Was | Frist | Wer |
 | --- | --- | --- |
-| Elektrische Anlagen und ortsfeste Betriebsmittel | 4 Jahre | Elektrofachkraft |
-| … in Räumen und Anlagen besonderer Art (VDE 0100 Gruppe 700) | 1 Jahr | Elektrofachkraft |
-| RCD-Schutz in nichtstationären Anlagen – Wirksamkeit | 1 Monat | EFK oder EuP mit Prüfgerät |
-| RCD-Prüftaste in stationären Anlagen | 6 Monate | Benutzer |
-| RCD-Prüftaste in nichtstationären Anlagen | arbeitstäglich | Benutzer |
+| Anlagen und ortsfeste Betriebsmittel | 4 Jahre | Elektrofachkraft |
+| in Räumen besonderer Art (VDE 0100 Gruppe 700) | 1 Jahr | Elektrofachkraft |
+| RCD in nichtstationären Anlagen, Wirksamkeit | 1 Monat | EFK oder EuP mit Prüfgerät |
+| RCD-Prüftaste, stationär | 6 Monate | Benutzer |
+| RCD-Prüftaste, nichtstationär | arbeitstäglich | Benutzer |
 
-## Ortsveränderliche Betriebsmittel (Tabelle 1B)
-- **Richtwert 6 Monate**, auf Baustellen **3 Monate**
-- Liegt die **Fehlerquote unter 2 %**, darf die Frist verlängert werden
-- Höchstens: auf Baustellen, in Werkstätten und Fertigungsstätten **1 Jahr**, in Büros **2 Jahre**
-- Prüfen darf auch eine elektrotechnisch unterwiesene Person mit geeignetem Prüfgerät
+## Ortsveränderliche Geräte (Tabelle 1B)
+- **Richtwert 6 Monate**, auf Baustellen **3 Monate**.
+- Liegt die **Fehlerquote unter 2 %**, darf die Frist verlängert werden.
+- Höchstens: Baustelle, Werkstatt und Fertigung **1 Jahr**, Büro **2 Jahre**.
 
-## Fehlerquote
-Fehlerquote = defekte Geräte ÷ geprüfte Geräte. Beispiel: 3 von 200 Geräten fallen durch → 3 ÷ 200 = 1,5 % → Frist reicht. 9 von 200 → 4,5 % → Frist verkürzen.
+## Werte
+Fehlerquote = defekte Geräte ÷ geprüfte Geräte
+- 3 von 200 durchgefallen: 3 ÷ 200 = 1,5 % → Frist reicht.
+- 9 von 200 durchgefallen: 9 ÷ 200 = 4,5 % → Frist verkürzen.
 
-## Ständige Überwachung
-Werden ortsfeste Anlagen ständig von Elektrofachkräften instand gehalten **und** messtechnisch überwacht (zum Beispiel Isolationsüberwachung), kann das die Wiederholungsprüfung ersetzen. Für ortsveränderliche Geräte gilt das nicht.
-
-> Fälligkeiten nach BetrSichV werden mit Monat und Jahr angegeben.`},
+## Typische Fehler
+- Frist **einfach aus der Tabelle** übernommen, ohne Gefährdungsbeurteilung – die Tabelle ist kein Gesetz.
+- Bei 2 % Fehlerquote die Frist **verlängert, ohne es aufzuschreiben**.
+- **Ständige Überwachung** (Isolationsüberwachung, Instandhaltung durch EFK) als Ersatz für Geräte angenommen – das gilt nur für ortsfeste Anlagen.`},
 
 /* ---------- Kapitel Arbeitsschutz & Recht ---------- */
 {id:"nr-r-qualifikation",kapitel:"arbeitsschutz",titel:"Wer darf was? EFK, EuP und befähigte Person",norm:"DGUV Vorschrift 3, TRBS 1203, DIN VDE 1000-10",stellen:[["DGUV Vorschrift 3","§ 2 (Begriffe)"],["BetrSichV","§ 2 Abs. 6 (befähigte Person)"],["TRBS 1203","Zur Prüfung befähigte Personen"],["DIN VDE 1000-10","Anforderungen an Personen in der Elektrotechnik"]],inhalt:`## Elektrofachkraft (EFK)
