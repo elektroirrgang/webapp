@@ -609,6 +609,10 @@
     .elio-popout .elio-sgriff::after{left:3px!important;width:3px!important;border-radius:0!important}
     .elio-popout .elio-panel.seitevoll .elio-seite{left:0!important;width:auto!important;border-left:0}
     .elio-popout .elio-panel.seitevoll.drawon .elio-seite{left:260px!important}
+    /* Max 10.12.2026: Seitenbereich durchgehend in der Farbe der Seitenleiste – Reiterleiste und Inhalt; aktiver Reiter leicht abgesetzt */
+    .elio-popout .elio-seite,.elio-popout .elio-sinhalt{background:var(--sc-low)!important}
+    .elio-popout .elio-re.akt{background:var(--sc)!important;border-radius:10px!important}
+    .elio-popout .elio-re.akt::before,.elio-popout .elio-re.akt::after{display:none!important}
     .elio-wbw{border-radius:0!important}
     /* Reiterleiste: „+“ und Vergrößern auf derselben Mittellinie wie die Reiter (Reiter 34px, Knöpfe 28px → 3px Abstand unten) */
     .elio-popout .elio-sreiter>.elio-kb2,.elio-popout .elio-sreiter>.elio-mb{align-self:flex-end!important;margin:0 0 3px 2px!important;width:28px;height:28px;border-radius:50%}
@@ -2037,7 +2041,7 @@
     if(!ELIO.verlauf.length&&!ELIO.denkt){
       el.classList.add("leer"); const vn=elioVorname(), gr=elioGruss(); const _p=document.getElementById("elio-panel"); if(_p) _p.classList.add("leer");
       el.innerHTML=`<div class="elio-hallo">${POP?`<span class="elio-neo-wrap elio-hneo"><img class="elio-ph" src="/bilder/elio/helm-neo-icon.png" alt="" draggable="false"><helm-neo id="elio-neo-hallo" style="--helm-neo-width:120px" aria-hidden="true"></helm-neo></span>`:""}<b>${esc0(gr.g)}${vn?", "+esc0(vn):""} <span class="elio-emo">${gr.e}</span></b>
-        <p>${esc0(gr.sub)}</p></div>`;
+        </div>`;
       if(POP) elioNeoDo("elio-neo-hallo",n=>{ try{ n.closest(".elio-neo-wrap").classList.add("bereit"); n.play("waving"); clearTimeout(ELIO._halloT); ELIO._halloT=setTimeout(()=>{ try{ if(document.getElementById("elio-neo-hallo")===n) n.play("idle",{loop:true}); }catch(e){} },2400); }catch(e){} });
       return;
     }
@@ -2467,18 +2471,25 @@
       const o={name:k.name,art:k.art||"",kundennummer:k.kdnr||"",adresse:adr(k),telefon:k.tel||"",mail:k.mail||"",ansprechpartner:k.ansprech||k.kontakt||"",notiz:k.notiz||"",
         standorte:ss.map(x=>({name:x.name,adresse:adr(x)})),auftraege:V.slice(-15).map(v=>({titel:v.titel||v.t||v.name||"",status:v.status||v.schritt||"",datum:v.datum||v.termin||""}))};
       return JSON.stringify(o).slice(0,6000); } }; }catch(e){} }
-  async function elioKundenBruecke(){ try{ if(window.__elioKunden) return window.__elioKunden; if(POP){ const O=window.opener; if(O&&!O.closed&&O.__elioKunden) return O.__elioKunden; } }catch(e){}
-    if(!ELIO_BC) return null; try{ const z=await elioBcRuf("ping",[],null,1500,"kunden"); return {liste:()=>elioBcRuf("liste",[],z,20000,"kunden"),details:id=>elioBcRuf("details",[id],z,20000,"kunden")}; }catch(e){ return null; } }
+  async function elioKundenBruecke(){ try{ if(window.__elioKunden) return window.__elioKunden; }catch(e){}
+    /* Fenster: alle offenen Apps fragen (opener + Kanal) und die mit den meisten Kunden nehmen – eine frisch geöffnete App hat evtl. noch nichts geladen */
+    const kand=[]; try{ const O=POP&&window.opener; if(O&&!O.closed&&O.__elioKunden) kand.push(O.__elioKunden); }catch(e){}
+    for(const z of await elioBcAlle("kunden")) kand.push({liste:()=>elioBcRuf("liste",[],z,20000,"kunden"),details:id=>elioBcRuf("details",[id],z,20000,"kunden")});
+    let best=null,n=-1; for(const k of kand){ try{ const L=JSON.parse(await k.liste()); if(L.length>n){ n=L.length; best=k; best._l=L; } }catch(e){} } return best; }
+  /* alle Antwortenden eines Objekts sammeln (statt nur des ersten) */
+  function elioBcAlle(obj,ms){ return new Promise(ok=>{ if(!ELIO_BC){ ok([]); return; } const id="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,7), L=[];
+    const h=e=>{ const m=e.data||{}; if(m.typ==="res"&&m.id===id&&m.ok&&L.indexOf(m.r)<0) L.push(m.r); }; ELIO_BC.addEventListener("message",h);
+    ELIO_BC.postMessage({typ:"req",id,fn:"ping",args:[],ziel:null,obj}); setTimeout(()=>{ ELIO_BC.removeEventListener("message",h); ok(L); },ms||900); }); }
   function elioBezugChipHTML(){ const b=ELIO.bezug, I=window.__appIcon;
     return `<span class="elio-bezugw" id="elio-bezugw"><button class="elio-modsel elio-bezug${b?" an":""}" data-elio="bezug" title="Kunde oder Projekt">${I?I(b&&b.typ==="projekt"?"folder":"person"):""}<span class="mname">${esc0(b?b.name:"Kunde oder Projekt")}</span>${b?"":CHEVDN}</button>${b?`<button class="elio-bezugx" data-elio="bezugweg" aria-label="Bezug entfernen">${XMINI}</button>`:""}</span>`; }
   function elioBezugChipNeu(){ const w=document.getElementById("elio-bezugw"); if(w) w.outerHTML=elioBezugChipHTML(); }
   function elioBezugListe(q){ q=String(q||"").toLowerCase().trim(); const K=(ELIO._kunden||[]).filter(k=>!q||(k.name+" "+k.ort+" "+k.kdnr).toLowerCase().includes(q)).slice(0,30);
-    return (ELIO._kunden?`<div class="elio-mkopf">Kunden</div>`+(K.length?K.map(k=>`<button class="elio-mi elio-mi2" data-elio="bezugwahl" data-id="${esc0(k.id)}" data-name="${esc0(k.name)}"><span><b>${esc0(k.name)}</b>${k.ort?`<em>${esc0(k.ort)}</em>`:""}</span></button>`).join(""):`<p class="elio-mtext">Kein Kunde gefunden.</p>`)
+    return (ELIO._kunden?`<div class="elio-mkopf">Kunden</div>`+(!ELIO._kunden.length?`<p class="elio-mtext">Die offene App hat noch keine Kunden geladen. Öffne die Übersicht und warte kurz, bis sie abgeglichen ist.</p>`:K.length?K.map(k=>`<button class="elio-mi elio-mi2" data-elio="bezugwahl" data-id="${esc0(k.id)}" data-name="${esc0(k.name)}"><span><b>${esc0(k.name)}</b>${k.ort?`<em>${esc0(k.ort)}</em>`:""}</span></button>`).join(""):`<p class="elio-mtext">Kein Kunde gefunden.</p>`)
       :`<p class="elio-mtext">${ELIO._kundenL?"Kunden werden geladen …":"Kunden gibt es nur, wenn eine Irrgang-App offen und angemeldet ist."}</p>`)
       +`<div class="elio-mtr"></div><div class="elio-mkopf">Projekte</div><p class="elio-mtext">Noch keine Projekte.</p>`; }
   async function elioBezugAuf(t){ ELIO._frei={key:"bezug",html:`<div class="elio-bzs">${(window.__appIcon||(()=>""))("search")}<input id="elio-bzq" type="search" placeholder="Kunden durchsuchen" autocomplete="off"></div><div id="elio-bzl">${elioBezugListe("")}</div>`}; elioDMenu("bezug",t);
     setTimeout(()=>{ const i=document.getElementById("elio-bzq"); if(i) i.focus(); },30);
-    if(!ELIO._kunden&&!ELIO._kundenL){ ELIO._kundenL=1; try{ const B=await elioKundenBruecke(); ELIO._kunden=B?JSON.parse(await B.liste()):null; }catch(e){ ELIO._kunden=null; } ELIO._kundenL=0;
+    if((!ELIO._kunden||!ELIO._kunden.length||Date.now()-(ELIO._kundenZ||0)>60000)&&!ELIO._kundenL){ ELIO._kundenL=1; try{ const B=await elioKundenBruecke(); ELIO._kunden=B?(B._l||JSON.parse(await B.liste())):null; }catch(e){ ELIO._kunden=null; } ELIO._kundenL=0; ELIO._kundenZ=Date.now();
       const l=document.getElementById("elio-bzl"), i=document.getElementById("elio-bzq"); if(l) l.innerHTML=elioBezugListe(i&&i.value); } }
   document.addEventListener("input",e=>{ if(e.target&&e.target.id==="elio-bzq"){ const l=document.getElementById("elio-bzl"); if(l) l.innerHTML=elioBezugListe(e.target.value); } });
   /* ===== Schnellbefehle mit „/“ (Max 10.12.2026) ===== */
