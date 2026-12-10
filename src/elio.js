@@ -734,19 +734,23 @@
     .elio-pfz .elio-pav{position:relative;overflow:visible}
     /* gleich wie das Profilbild in der Übersicht (felder.css .avatar): Punkt grün, beim Abgleich dreht ein Ring und der Punkt pulsiert,
        danach ploppt er einmal auf; Fehler rot mit Warnwelle, ohne Verbindung grau */
-    .elio-sdot{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;box-sizing:border-box;border-radius:50%;border:2px solid var(--sc,#EFF0F3);background:var(--ok,#1E9E55)}
+    .elio-sdot{position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;box-sizing:content-box;border-radius:50%;border:2px solid var(--surface,#FCFCFD);background:var(--ok,#1B7F45)}
     .elio-sdot[data-s="sync"]{animation:elioAvPuls 1.1s ease-in-out infinite}
     .elio-sdot[data-s="fehler"]{background:var(--err,var(--erot,#e11d2f));animation:elioAvWarn 2.4s ease-in-out infinite}
     .elio-sdot[data-s="lokal"]{background:var(--outline,#9AA0A6)}
     .elio-sdot.fertig{animation:elioAvPop .7s cubic-bezier(.3,1.6,.5,1)}
-    .elio-pfz .elio-pav::before{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid transparent;border-top-color:var(--ok,#1E9E55);border-right-color:color-mix(in srgb,var(--ok,#1E9E55) 35%,transparent);opacity:0;transition:opacity .35s;pointer-events:none}
+    .elio-pfz .elio-pav::before{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid transparent;border-top-color:var(--ok,#1B7F45);border-right-color:color-mix(in srgb,var(--ok,#1B7F45) 35%,transparent);opacity:0;transition:opacity .35s;pointer-events:none}
     .elio-pfz .elio-pav[data-s="sync"]::before{opacity:1;animation:elioAvDreh .9s linear infinite}
     @keyframes elioAvDreh{to{transform:rotate(360deg)}}
     @keyframes elioAvPuls{0%,100%{transform:scale(1)}50%{transform:scale(.72)}}
     @keyframes elioAvPop{0%{transform:scale(.3)}100%{transform:scale(1)}}
     @keyframes elioAvWarn{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--err,#e11d2f) 55%,transparent)}60%{box-shadow:0 0 0 6px color-mix(in srgb,var(--err,#e11d2f) 0%,transparent)}}
     .elio-popout .elio-pfz .elio-prof.akt{background:var(--sec-c,#F9DEDC);color:var(--on-sec-c,#410E0B)}
-    .elio-popout .elio-pfz .elio-prof.akt .elio-sdot{box-shadow:0 0 0 2px var(--sec-c,#F9DEDC)}
+    /* Zeile 1:1 wie .sf-z.sf-ich der App-Leiste (felder.css): 52 px, Bild 32 px, Name 15 px/650 */
+    .elio-popout .elio-pfz .elio-prof{height:52px!important;border-radius:26px!important;padding:0 12px 0 10px!important;gap:10px!important}
+    .elio-popout .elio-pfz .elio-pav{width:32px!important;height:32px!important;font-size:12px!important;font-weight:800}
+    .elio-popout .elio-pfz .elio-pinfo b{font-size:15px!important;font-weight:650!important;color:var(--on-sv,#4A4D55)}
+    .elio-popout .elio-pfz .elio-prof.akt .elio-pinfo b{color:var(--on-sec-c,#410E0B)}
     .elio-mtext{margin:2px 14px 8px;font-size:13px;line-height:1.4;color:var(--on-sv,#4A4D55);max-width:260px}
     /* Konto-Seite */
     .elio-kkarte{display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 20px 22px;border-radius:28px;background:var(--sc,#EFF0F3);text-align:center}

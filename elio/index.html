@@ -64,7 +64,7 @@
   /* Design-Tokens (aktuelles Theme) von der App uebernehmen */
   try{ if(O&&O.document){
     var cs=O.getComputedStyle(O.document.documentElement);
-    var toks=["--surface","--sc-low","--sc","--sc-high","--sc-highest","--on-surface","--on-sv","--outline-variant","--outline-v","--fab","--on-fab","--pc","--on-pc","--sec-c","--on-sec-c","--e3","--schweben","--err","--font"];
+    var toks=["--surface","--sc-low","--sc","--sc-high","--sc-highest","--on-surface","--on-sv","--outline-variant","--outline-v","--fab","--on-fab","--pc","--on-pc","--sec-c","--on-sec-c","--e3","--schweben","--err","--font","--ok","--outline","--primary"];
     var rs=document.documentElement.style;
     toks.forEach(function(t){ var v=cs.getPropertyValue(t); if(v&&v.trim()) rs.setProperty(t,v.trim()); });
     var sf=(cs.getPropertyValue("--surface")||"").trim(); if(sf) document.documentElement.style.background=sf;
