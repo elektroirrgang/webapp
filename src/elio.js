@@ -616,6 +616,16 @@
     .elio-popout .elio-sreiter>.elio-mb{width:auto;border-radius:14px;padding:0 10px}
     .elio-popout .elio-sreiter>.elio-kb2 svg{width:16px;height:16px}
     .elio-popout .elio-sreiter>.elio-kb2:last-child{margin-right:4px!important}
+    /* Chat wie bei Claude: Verlauf läuft bis ganz unten (Eingabe schwebt darüber), schmale Scrollleiste (Max 10.12.2026) */
+    .elio-popout .elio-panel,.elio-popout .elio-panel *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--on-surface,#1b1b1f) 24%,transparent) transparent}
+    .elio-popout .elio-panel:not(.leer) .elio-body{padding-bottom:calc(var(--elio-fh,130px) + 12px)}
+    .elio-popout .elio-panel:not(.leer) .elio-fuss{position:absolute;left:0;right:12px;bottom:0;z-index:3;pointer-events:none;background:linear-gradient(to bottom,transparent,var(--surface,#fff) 26px)}
+    .elio-popout .elio-panel:not(.leer) .elio-fuss>*{pointer-events:auto}
+    .elio-popout .elio-panel:not(.leer) .elio-fuss{padding:8px 12px 16px 24px}   /* % im absoluten Element bezöge sich aufs ganze Fenster */
+    .elio-popout .elio-panel:not(.leer) .elio-fuss>*{max-width:784px;margin-left:auto;margin-right:auto}
+    .elio-popout .elio-panel.drawon:not(.leer) .elio-fuss{left:260px}
+    .elio-popout .elio-panel.seiteon:not(.leer) .elio-fuss{right:calc(var(--elio-sw,460px) + 12px)}
+    .elio-popout .elio-panel.seitevoll .elio-fuss{display:none}
     /* Karte im Chat */
     .elio-auskarte .elio-fk{width:30px;height:30px;border-radius:8px}.elio-auskarte .elio-fk svg{width:18px;height:18px}
     .elio-fk{width:26px;height:26px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--fk);background:color-mix(in srgb,var(--fk) 14%,transparent)}
@@ -1505,7 +1515,7 @@
     const ausg=(m.ausgaben&&m.ausgaben.length)?`<div class="elio-q elio-ausq">${m.ausgaben.map(id=>elioAusKarte(id)).join("")}</div>`:"";
     return `<div class="elio-b elio ${m.fehler?"fehler":""}">${m.fehler?elioFett(m.text):elioReich(m.text)}${verb}</div>${ausg}${akt}${quellen}`;
   }
-  function elioBody(){ const el=document.getElementById("elio-body"); if(!el) return;
+  function elioBody(){ const el=document.getElementById("elio-body"); if(!el) return; elioFussBeob();
     if(!ELIO.verlauf.length&&!ELIO.denkt){
       el.classList.add("leer"); const vn=elioVorname(), gr=elioGruss(); const _p=document.getElementById("elio-panel"); if(_p) _p.classList.add("leer");
       el.innerHTML=`<div class="elio-hallo">${POP?`<img class="elio-hmask" src="/bilder/elio/helm-neo-icon.png" alt="">`:""}<b>${esc0(gr.g)}${vn?", "+esc0(vn):""} <span class="elio-emo">${gr.e}</span></b>
@@ -1515,7 +1525,10 @@
     el.classList.remove("leer"); { const _p=document.getElementById("elio-panel"); if(_p) _p.classList.remove("leer"); }
     el.innerHTML=ELIO.verlauf.map(elioBlase).join("")+(ELIO.denkt?`<div class="elio-denke">${NAME} denkt nach …</div>`:"");
   }
-  function elioRunter(){ const el=document.getElementById("elio-body"); if(el) requestAnimationFrame(()=>{el.scrollTop=el.scrollHeight;}); }
+  /* Höhe der schwebenden Eingabe merken, damit der Verlauf unten genug Luft hat */
+  function elioFussBeob(){ if(!POP||ELIO._fussRO||!window.ResizeObserver) return; const f=document.querySelector("#elio-panel .elio-fuss"), p=document.getElementById("elio-panel"); if(!f||!p) return;
+    ELIO._fussRO=new ResizeObserver(()=>{ const b=document.getElementById("elio-body"), unten=b&&b.scrollHeight-b.scrollTop-b.clientHeight<40; p.style.setProperty("--elio-fh",Math.round(f.offsetHeight)+"px"); if(unten) b.scrollTop=b.scrollHeight; }); ELIO._fussRO.observe(f); }
+  function elioRunter(){ elioFussBeob(); const el=document.getElementById("elio-body"); if(el) requestAnimationFrame(()=>{el.scrollTop=el.scrollHeight;}); }
   function elioVP(){ const p=document.getElementById("elio-panel"); if(!p) return;
     /* Seiten-Modus (mobil): die Tastatur wird über interactive-widget=resizes-content geregelt,
        der Viewport schrumpft selbst – kein padding-Trick, kein durchblitzender Streifen. */
