@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Elio</title>
+<link rel="stylesheet" href="/elio/zeichnen.css">
 <style>
   html,body{margin:0;height:100%;background:#131314;overflow:hidden}
   @media (prefers-color-scheme:light){ html,body{background:#FCFCFD} }
@@ -109,6 +110,8 @@
   <div id="menu" class="menu" role="menu" hidden></div>
   <div id="dlg" hidden></div>
   <script src="/src/pdfansicht.js"></script>
+  <script>window.uid=window.uid||function(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); };</script>
+  <script src="/src/zeichnen.js"></script>
   <script src="/src/elio.js"></script>
   <script>
     /* Ladehinweis entfernen, sobald Elio da ist */
