@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.208">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.209">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7241,7 +7241,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.208 · 10.12.2026";
+const APP_VERSION="1.97.209 · 10.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -15138,13 +15138,15 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-popout .elio-reck .elio-wave i{width:2px}
     .elio-rq{width:30px;height:30px;flex:none;border:0;border-radius:8px;background:color-mix(in srgb,var(--on-surface,#1b1b1f) 8%,transparent);color:var(--on-surface,#1b1b1f);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
     .elio-rq svg{width:16px;height:16px}.elio-rq:hover{background:color-mix(in srgb,var(--on-surface,#1b1b1f) 12%,var(--sc,#EFF0F3))}
-    /* Dot auf dem Eingabefeld: schaut über die Kante, arbeitet mit, Klick = groß winken */
-    .elio-popout #elio-pill{position:relative}
-    .elio-popout #elio-pill>.neokopf{position:absolute;right:18px;top:-46px;width:48px;z-index:2;transform-origin:70% 100%}
-    .elio-popout #elio-pill>.neokopf helm-neo{--helm-neo-width:48px!important;width:48px}
-    .elio-popout .elio-panel:not(.leer) #elio-pill>.elio-ein{padding-right:72px;box-sizing:border-box}   /* Text läuft nicht unter Dot */
-    .elio-popout #elio-pill>.neokopf.gross{transform:scale(2.2)}
-    .elio-popout .elio-panel.leer #elio-pill>.neokopf{display:none}
+    /* Dot oben in der Mitte (wie ChatGPT), darunter eine Blase, die sagt, was Elio gerade macht (Max 10.12.2026) */
+    .elio-popout .elio-kopf{position:relative}
+    .elio-popout .elio-kopf>.neokopf{display:block!important;position:absolute;left:50%;top:5px;width:42px;margin-left:-21px;z-index:6;transform-origin:50% 10%}
+    .elio-popout .elio-kopf>.neokopf helm-neo{--helm-neo-width:42px!important;width:42px}
+    .elio-popout .elio-kopf>.neokopf.gross{transform:scale(2.4)}
+    .elio-popout .elio-panel.leer .elio-kopf>.neokopf{display:none!important}
+    .elio-dotblase{position:absolute;left:50%;top:54px;transform:translate(-50%,-4px);z-index:7;max-width:320px;padding:6px 12px;border-radius:10px;background:var(--on-surface,#1b1b1f);color:var(--surface,#fff);font:600 12.5px var(--font,system-ui,sans-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+    .elio-dotblase.an{opacity:1;transform:translate(-50%,0)}
+    .elio-panel.leer .elio-dotblase{display:none}
     /* Karte im Chat */
     .elio-auskarte .elio-fk{width:30px;height:30px;border-radius:8px}.elio-auskarte .elio-fk svg{width:18px;height:18px}
     .elio-fk{width:26px;height:26px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--fk);background:color-mix(in srgb,var(--fk) 14%,transparent)}
@@ -15468,11 +15470,14 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     return "Das hat gerade nicht geklappt: "+m; }
 
   /* ---- Nachricht senden ---- */
-  function elioDenk(an){ document.querySelectorAll("#elio-root .elio-kf").forEach(e=>e.classList.toggle("denkt",an)); }
-  function elioStream(m){ const worte=String(m.voll).split(/(\s+)/); let i=0;
+  function elioDenk(an){ document.querySelectorAll("#elio-root .elio-kf").forEach(e=>e.classList.toggle("denkt",an)); if(an) elioDotSag("Denkt nach …"); }
+  /* Blase unter Dot: was Elio gerade macht (nur PC-Fenster) */
+  function elioDotSag(t,dauer){ const b=document.getElementById("elio-dotblase"); if(!b) return; clearTimeout(ELIO._dotT);
+    if(!t){ b.classList.remove("an"); return; } b.textContent=t; b.classList.add("an"); if(dauer) ELIO._dotT=setTimeout(()=>b.classList.remove("an"),dauer); }
+  function elioStream(m){ const worte=String(m.voll).split(/(\s+)/); let i=0; elioDotSag("Schreibt …");
     const schritt=()=>{ const e=document.getElementById("elio-stream");
       if(!e){ m.text=m.voll; m.streaming=false; ELIO.streamt=false; return; }
-      if(i>=worte.length){ m.text=m.voll; m.streaming=false; ELIO.streamt=false; elioBody(); elioRunter(); return; }
+      if(i>=worte.length){ m.text=m.voll; m.streaming=false; ELIO.streamt=false; elioBody(); elioRunter(); elioDotSag((m.ausgaben&&m.ausgaben.length)?"Fertig – rechts im Seitenbereich":"Fertig",1800); return; }
       m.text+=worte[i++]; e.innerHTML=elioFett(m.text)+'<span class="elio-caret"></span>'; elioRunter();
       setTimeout(schritt,22+Math.random()*45); };
     schritt(); }
@@ -15485,7 +15490,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     elioNeoDo("elio-neo-kopf",n=>n.play("running"));   /* Elio arbeitet */
     const fertig=m=>{ ELIO.denkt=false; elioDenk(false);
       elioNeoDo("elio-neo-kopf",n=>{ if(m.fehler) n.play("failed"); else n.idea(); });   /* Antwort da → Lampe an */
-      if(m.fehler){ ELIO.verlauf.push(m); elioBody(); elioRunter(); elioSichern(); return; }
+      if(m.fehler){ elioDotSag("Hat nicht geklappt",2600); ELIO.verlauf.push(m); elioBody(); elioRunter(); elioSichern(); return; }
       m.streaming=true; m.voll=m.text; m.text=""; ELIO.streamt=true; ELIO.verlauf.push(m); elioBody(); elioRunter(); elioStream(m); elioSichern(); };
     if(ELIO.modell==="claude"){
       if(!elioClaudeKey()){ elioKeyDialog(); fertig({von:"elio",fehler:true,text:"Bitte zuerst deinen Claude-Key hinterlegen – im Modell-Menü unter „Claude-Key …“."}); return; }
@@ -15778,7 +15783,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   function elioMic(){ if(!SR||ELIO._listening) return;
     const ein=document.getElementById("elio-ein"); ELIO._basis0=ein?ein.value.trim():""; ELIO._basis=ELIO._basis0; ELIO._laufend="";
     ELIO._listening=true; ELIO._ab=false; ELIO._send=false; ELIO._recT0=Date.now();
-    const pill=document.getElementById("elio-pill"); if(pill)pill.classList.add("rec"); ELIO.hoert=true; if(ein){ ELIO._ph=ein.placeholder; ein.placeholder="Sprich jetzt …"; }
+    const pill=document.getElementById("elio-pill"); if(pill)pill.classList.add("rec"); ELIO.hoert=true; elioDotSag("Hört zu …"); if(ein){ ELIO._ph=ein.placeholder; ein.placeholder="Sprich jetzt …"; }
     elioBandStart(); elioRecGo(); }
   function elioRecGo(){ if(!ELIO._listening||!SR) return;
     let rec; try{ rec=new SR(); }catch(e){ ELIO._listening=false; return; } ELIO._rec=rec;
@@ -15794,7 +15799,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       if(ELIO._listening && (Date.now()-ELIO._recT0)<120000){ setTimeout(elioRecGo,250); return; }
       elioRecEnde(); };
     try{ rec.start(); }catch(e){ ELIO._rec=null; if(ELIO._listening) setTimeout(elioRecGo,300); } }
-  function elioRecEnde(){ ELIO._listening=false; ELIO._rec=null; ELIO.hoert=false; elioBandStop(); { const e0=document.getElementById("elio-ein"); if(e0&&ELIO._ph){ e0.placeholder=ELIO._ph; ELIO._ph=null; } }
+  function elioRecEnde(){ ELIO._listening=false; ELIO._rec=null; ELIO.hoert=false; elioBandStop(); if(!ELIO.denkt&&!ELIO.streamt) elioDotSag(null); { const e0=document.getElementById("elio-ein"); if(e0&&ELIO._ph){ e0.placeholder=ELIO._ph; ELIO._ph=null; } }
     const p=document.getElementById("elio-pill"); if(p)p.classList.remove("rec");
     const el=document.getElementById("elio-ein");
     if(el){ el.value=ELIO._ab?(ELIO._basis0||""):(ELIO._basis||el.value);
@@ -16873,10 +16878,12 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     if(!root){ root=document.createElement("div"); root.id="elio-root"; document.body.appendChild(root); }
     root.innerHTML=(POP?"":`<button class="elio-fab" data-elio="auf" aria-label="${NAME} öffnen" title="${NAME} fragen">${MARK}<span class="elio-fabt">${NAME}</span></button>`)+(ELIO.offen?elioPanelHTML():"");
     /* Dot (Elio-Helm) sitzt im PC-Fenster oben auf dem Eingabefeld (Max 10.12.2026) */
-    if(POP){ const nk=document.querySelector("#elio-panel .elio-kopf>.neokopf"), pl=document.getElementById("elio-pill"); if(nk&&pl) pl.insertBefore(nk,pl.firstChild); }
+    if(POP){ const k=document.querySelector("#elio-panel .elio-kopf"); if(k&&!document.getElementById("elio-dotblase")) k.insertAdjacentHTML("beforeend",'<div class="elio-dotblase" id="elio-dotblase" role="status" aria-live="polite"></div>'); }
     if(ELIO.offen){ elioBody(); elioThumbs(); elioFiles(); elioVP(); elioNeoLaden(); elioNeoDo("elio-neo-kopf",n=>{ try{ n.closest(".elio-neo-wrap").classList.add("bereit"); }catch(e){} }); requestAnimationFrame(()=>{ const b=document.getElementById("elio-back"),p=document.getElementById("elio-panel"); if(b)b.classList.add("auf"); if(p)p.classList.add("auf"); elioVP(); elioRunter(); });
       const ein=document.getElementById("elio-ein"), pill=document.getElementById("elio-pill");
-      if(ein){ ein.addEventListener("input",()=>{ ein.style.height="auto"; ein.style.height=Math.min(120,ein.scrollHeight)+"px"; elioHat(); if(POP){ clearTimeout(ELIO._entT); ELIO._entT=setTimeout(elioUiSichern,400); } });
+      if(ein){ ein.addEventListener("input",()=>{ if(POP&&!ELIO.denkt&&!ELIO.streamt&&!ELIO.hoert&&ein.value.trim()){ elioDotSag("Liest mit …",1400);
+          const el=elioBlickZiel(); if(el){ const r=el.getBoundingClientRect(), q=ein.getBoundingClientRect(), x=q.left+Math.min(q.width-20,ein.value.length*7.5); try{ el.look(Math.atan2(x-(r.left+r.width/2),-(q.top+12-(r.top+r.height/2)))*180/Math.PI); }catch(_){} } }
+        ein.style.height="auto"; ein.style.height=Math.min(120,ein.scrollHeight)+"px"; elioHat(); if(POP){ clearTimeout(ELIO._entT); ELIO._entT=setTimeout(elioUiSichern,400); } });
         ein.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); const t=ein.value; ein.value=""; ein.style.height="auto"; elioSenden(t); } }); }
     }
     if(ELIO.offen && window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").matches) elioBlickAn(); else elioBlickAus();
