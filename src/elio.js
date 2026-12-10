@@ -495,6 +495,15 @@
     .elio-fk svg{width:16px;height:16px}
     .elio-mi .elio-fk{flex:none}
     .elio-fk svg,.elio-mi .elio-fk svg{color:var(--fk)!important}   /* sonst färbt .elio-mi svg die Symbole grau */
+    /* Startansicht im Seitenbereich etwas größer – wie Claude Desktop (Max 10.12.2026) */
+    .elio-sstart{padding:24px max(20px,calc((100% - 440px)/2))}
+    .elio-sstart .elio-sslbl{font-size:13.5px;padding:18px 10px 8px}
+    .elio-sstart .elio-mi{min-height:46px;font-size:15.5px;gap:14px;padding:6px 10px}
+    .elio-sstart .elio-mi small{font-size:12.5px}
+    .elio-sstart .elio-fk{width:32px;height:32px;border-radius:9px}.elio-sstart .elio-fk svg{width:19px;height:19px}
+    .elio-sstart .elio-mthumb{width:32px;height:32px;border-radius:9px}
+    .elio-sstart .elio-neuraster{gap:4px 10px}
+    .elio-sstart .elio-sshin{font-size:14px;margin-top:22px}
     .elio-sstart{flex:1;overflow:auto;display:flex;flex-direction:column;justify-content:center;padding:20px max(16px,calc((100% - 380px)/2))}
     .elio-sslbl{font-size:12px;font-weight:700;color:var(--on-sv);padding:14px 10px 6px}
     .elio-sstart .elio-mi{min-height:38px}
