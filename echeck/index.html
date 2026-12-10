@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.232">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.233">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -10762,6 +10762,17 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-ezprof .elio-ezt b{font-size:18px}
     .elio-einstpop .elio-etog{width:52px;height:32px;border-radius:16px}
     .elio-egsync{margin-bottom:16px}
+    /* Terminkarte im Chat: Karte im App-Stil mit Feldern, Kalender-Chips, Einladungen */
+    .elio-tk{margin:8px 0 4px;padding:16px;border-radius:24px;background:var(--sc,#EFF0F3);color:var(--on-surface);display:flex;flex-direction:column;gap:10px;max-width:640px}
+    .elio-tk-kopf{display:flex;align-items:center;gap:12px}.elio-tk-kopf .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--sec-c);color:var(--on-sec-c);flex:none}.elio-tk-kopf .av .ic{width:22px;height:22px;fill:currentColor}
+    .elio-tk-kopf .lt{flex:1;min-width:0;display:flex;flex-direction:column}.elio-tk-kopf .h{font-weight:700;font-size:15.5px}.elio-tk-kopf .s{font-size:13px;color:var(--on-sv)}
+    .elio-tk .tf{margin:0}.elio-tk-zeit{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.elio-tk-zeit .tf{flex:1;min-width:120px}
+    .elio-tk .lbl{font-size:13px;font-weight:600;color:var(--on-sv);margin:4px 4px -2px}.elio-tk .sup{margin:-2px 4px 0;font-size:12.5px;color:var(--on-sv)}
+    .elio-tk-dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+    .elio-tk-fuss{display:flex;align-items:center;gap:8px;margin-top:4px}
+    .elio-tk-warn{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0}
+    .elio-tk.fertig{gap:6px}.elio-tk-info{margin:0 4px;font-size:13.5px;color:var(--on-sv)}
+    .elio-tk-st{flex:none;padding:3px 10px;border-radius:10px;font:600 12.5px var(--font)}.elio-tk-st.angelegt{background:var(--ok-c,#D3F0DD);color:var(--on-ok-c,#0B3A1E)}.elio-tk-st.verworfen{background:var(--sc-highest);color:var(--on-sv)}
     /* Navigation oben wie bei Claude: schlichte Zeilen, 18-px-Strichsymbole, Hover/aktiv grau hinterlegt */
     /* Navigation oben: Zeilen genau wie „Einstellungen“ unten (Pille 48 px, aktiv als Tonfläche), mit Luft dazwischen und zur Chatliste */
     .elio-popout .elio-dtop{padding:8px 0 18px}
@@ -11137,8 +11148,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     const dnur=(dateien||[]).filter(d=>d&&!d.text&&!d.b64).map(d=>d.name);
     content.push({type:"text",text:(hist?hist+"\n\n":"")+"Mitarbeiter: "+frage+dtexte+(dnur.length?`\n\n(Angehängt, aber noch nicht auslesbar: ${dnur.join(", ")})`:"")});
     /* Werkzeuge: Verteiler per Foto aufnehmen (nur in der App, die Verteiler kennt) */
-    const vtW=elioVtWerkzeugeAn(), TOOLS=[...(vtW?ELIO_VT_TOOLS:[]),...(POP?ELIO_AUS_TOOLS:[])], werkzeuge=TOOLS.length>0, messages=[{role:"user",content}], ergebnis={aktion:null};
-    const system=sys+(vtW?elioVtSystem():"")+(POP?elioAusSystem():""); let data=null, txtAlle="";
+    const tmW=elioTerminAn(); if(tmW) await elioKalOptLaden();
+    const vtW=elioVtWerkzeugeAn(), TOOLS=[...(vtW?ELIO_VT_TOOLS:[]),...(POP?ELIO_AUS_TOOLS:[]),...(tmW?ELIO_TERMIN_TOOLS:[])], werkzeuge=TOOLS.length>0, messages=[{role:"user",content}], ergebnis={aktion:null};
+    const system=sys+(vtW?elioVtSystem():"")+(POP?elioAusSystem():"")+(tmW?elioTerminSystem():""); let data=null, txtAlle="";
     for(let runde=0;runde<8;runde++){
       let res; try{
         res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{
@@ -11150,11 +11162,11 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       txtAlle+=C.filter(b=>b.type==="text").map(b=>b.text).join("");
       if(data.stop_reason!=="tool_use") break;
       messages.push({role:"assistant",content:C});
-      messages.push({role:"user",content:C.filter(b=>b.type==="tool_use").map(b=>{ let out; try{ out=/^ausgabe_/.test(b.name)?elioAusWerkzeug(b.name,b.input||{},ergebnis):elioVtWerkzeug(b.name,b.input||{},ergebnis); }catch(e){ out={fehler:String(e&&e.message||e)}; }
+      messages.push({role:"user",content:C.filter(b=>b.type==="tool_use").map(b=>{ let out; try{ out=b.name==="termin_vorschlagen"?elioTerminWerkzeug(b.input||{},ergebnis):/^ausgabe_/.test(b.name)?elioAusWerkzeug(b.name,b.input||{},ergebnis):elioVtWerkzeug(b.name,b.input||{},ergebnis); }catch(e){ out={fehler:String(e&&e.message||e)}; }
         return {type:"tool_result",tool_use_id:b.id,content:JSON.stringify(out)}; })});
       if(txtAlle&&!/\n$/.test(txtAlle)) txtAlle+="\n\n"; }
     const txt=txtAlle.trim();
-    return {text:txt||(ergebnis.ausgaben&&ergebnis.ausgaben.length?"Fertig – rechts im Seitenbereich.":"(leere Antwort)"),quellen:ergebnis.aktion||(ergebnis.ausgaben&&ergebnis.ausgaben.length)?[]:tr.map(a=>({id:a.id,titel:a.titel,buch:a.buch})),aktion:ergebnis.aktion,ausgaben:ergebnis.ausgaben&&ergebnis.ausgaben.length?ergebnis.ausgaben:null}; }
+    return {text:txt||(ergebnis.ausgaben&&ergebnis.ausgaben.length?"Fertig – rechts im Seitenbereich.":"(leere Antwort)"),quellen:ergebnis.aktion||(ergebnis.ausgaben&&ergebnis.ausgaben.length)?[]:tr.map(a=>({id:a.id,titel:a.titel,buch:a.buch})),aktion:ergebnis.aktion,ausgaben:ergebnis.ausgaben&&ergebnis.ausgaben.length?ergebnis.ausgaben:null,karten:ergebnis.karten&&ergebnis.karten.length?ergebnis.karten:null}; }
   /* ---- Verteiler per Foto aufnehmen (09.12.2026) ----
      Elio liest Fotos von Verteiler und Beschriftung, merkt sich den Entwurf, klärt den Kunden (suchen, sonst nach Rückfrage anlegen) und legt den Verteiler an. */
   const elioVtWerkzeugeAn=()=>typeof vtAusZeilen==="function"&&typeof live==="function"&&typeof vtImpLesen==="function";
@@ -11246,7 +11258,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       m.streaming=true; m.voll=m.text; m.text=""; ELIO.streamt=true; ELIO.verlauf.push(m); elioBody(); elioRunter(); elioStream(m); elioSichern(); elioDotSetz(); };
     if(ELIO.modell==="claude"){
       if(!elioClaudeKey()){ elioKeyDialog(); fertig({von:"elio",fehler:true,text:"Bitte zuerst deinen Claude-Key hinterlegen – im Modell-Menü unter „Claude-Key …“."}); return; }
-      elioClaudeAntwort(txt,bld,dat).then(r=>fertig({von:"elio",text:r.text,quellen:r.quellen,aktion:r.aktion||null,ausgaben:r.ausgaben||null}))
+      elioClaudeAntwort(txt,bld,dat).then(r=>fertig({von:"elio",text:r.text,quellen:r.quellen,aktion:r.aktion||null,ausgaben:r.ausgaben||null,karten:r.karten||null}))
         .catch(e=>fertig({von:"elio",fehler:true,text:elioFehler(e)}));
     } else if(ELIO.modell==="test"){
       const tr=elioSuche(txt);
@@ -11471,7 +11483,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   function elioSichern(){ if(!ELIO.verlauf.length) return;
     const id=ELIO.chatId||("c"+Date.now()); ELIO.chatId=id;
     const erste=ELIO.verlauf.find(m=>m.von==="ich"); const titel=((erste&&erste.text)||"Gespräch").slice(0,48)||"Foto-Frage";
-    const verlauf=ELIO.verlauf.filter(m=>!m.lade).map(m=>({von:m.von,text:(m.von==="elio")?(m.voll||m.text):m.text,quellen:m.quellen||null,aktion:m.aktion||null,ausgaben:m.ausgaben||null,bilder:m.bilder||null,dateien:m.dateien||null,fehler:!!m.fehler,zustimmung:!!m.zustimmung,vorschau:!!m.vorschau}));
+    const verlauf=ELIO.verlauf.filter(m=>!m.lade).map(m=>({von:m.von,text:(m.von==="elio")?(m.voll||m.text):m.text,quellen:m.quellen||null,aktion:m.aktion||null,ausgaben:m.ausgaben||null,karten:m.karten||null,bilder:m.bilder||null,dateien:m.dateien||null,fehler:!!m.fehler,zustimmung:!!m.zustimmung,vorschau:!!m.vorschau}));
     const alt=ELIO.chats.find(c=>c.id===id), ger=Array.from(new Set([...((alt&&alt.geraete)||[]),elioGeraet()]));
     const rec={id,titel:alt&&alt.eigen?alt.titel:titel,eigen:!!(alt&&alt.eigen),geraete:ger,zeit:Date.now(),verlauf};
     if(ELIO.hist&&ELIO.histI!=null&&ELIO.hist[ELIO.histI]==null) ELIO.hist[ELIO.histI]=id;
@@ -11479,7 +11491,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     try{ localStorage.setItem("elio_chats",JSON.stringify(ELIO.chats)); }catch(e){}
     elioDrawFill(); elioKopfFill(); elioAbgleichBald(); }
   function elioChatOeffnen(id){ elioSichern(); const c=ELIO.chats.find(x=>String(x.id)===String(id)); if(!c) return;
-    ELIO.verlauf=(c.verlauf||[]).map(m=>({von:m.von,text:m.text,quellen:m.quellen,aktion:m.aktion,ausgaben:m.ausgaben,bilder:m.bilder,dateien:m.dateien,fehler:m.fehler,zustimmung:m.zustimmung,vorschau:m.vorschau}));
+    ELIO.verlauf=(c.verlauf||[]).map(m=>({von:m.von,text:m.text,quellen:m.quellen,aktion:m.aktion,ausgaben:m.ausgaben,karten:m.karten,bilder:m.bilder,dateien:m.dateien,fehler:m.fehler,zustimmung:m.zustimmung,vorschau:m.vorschau}));
     ELIO.chatId=c.id; ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
     if(!POP) elioDraw(false); elioPop(null); elioBody(); elioRunter(); elioDrawFill(); elioHistPush(String(c.id)); elioKopfFill(); elioUiSichern(); }
   function elioLeeren(){ elioWegMerk(ELIO.chats.map(c=>String(c.id))); ELIO.chats=[]; try{ localStorage.removeItem("elio_chats"); }catch(e){}
@@ -11901,7 +11913,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   const ELIO_PLUGINS=[["handbuch","Betriebshandbuch","Beantwortet Fragen aus dem Irrgang-Handbuch, z. B. zu Abläufen und Zuständigkeiten.","book",true,"wissen",true],
     ["normen","Normen und Vorschriften","Schlägt Prüffristen, Grenzwerte und Regeln nach.","paragraph",true,"wissen",true],
     ["dokumente","Dokumente und Tabellen","Erstellt Dokumente, Tabellen, Diagramme und Whiteboards als Artefakte.","doc",true,"werkzeug",true],
-    ["termine","Termine","Legt Termine im Kalender an und erinnert dich rechtzeitig.","pending",false,"werkzeug",false],
+    ["termine","Termine","Bereitet Termine als Karte im Chat vor – du wählst Kalender und Eingeladene und legst sie an.","pending",false,"werkzeug",true],
     ["material","Material anfordern","Schreibt Materialanforderungen für Baustellen und Aufträge.","lager",false,"werkzeug",false],
     ["pruefen","Prüfen und kontrollieren","Prüft Messwerte gegen Grenzwerte und meldet Auffälligkeiten.","done",false,"werkzeug",false],
     ["kunden","Kunden und Aufträge","Findet Kunden, Standorte und Aufträge und fasst sie zusammen.","person",false,"wissen",false],
@@ -12036,7 +12048,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     const verb=m.zustimmung&&typeof kiVerbinden==="function"?`<span class="elio-verb" data-elio="verbinden">KI verbinden</span>`:"";
     const akt=m.aktion?`<div class="elio-q"><button class="elio-quelle" data-elio="vtauf" data-g="${esc0(m.aktion.g)}" data-id="${esc0(m.aktion.id)}"><span class="elio-bk">${BOOK}</span><span class="elio-qt"><b>${esc0(m.aktion.t)}</b><small>Zum Öffnen tippen</small></span></button></div>`:"";
     const ausg=(m.ausgaben&&m.ausgaben.length)?`<div class="elio-q elio-ausq">${m.ausgaben.map(id=>elioAusKarte(id)).join("")}</div>`:"";
-    return `<div class="elio-b elio ${m.fehler?"fehler":""}">${m.fehler?elioFett(m.text):elioReich(m.text)}${verb}</div>${ausg}${akt}${quellen}`;
+    const karten=(m.karten&&m.karten.length)?m.karten.map((k,ki)=>{ if(k.typ!=="termin") return ""; if(k.status==="offen"){ elioTerminVorbelegen(k); if(!ELIO._kalOpt) setTimeout(()=>elioKalOptLaden(),0); } return elioTerminKarte(k,mi,ki); }).join(""):"";
+    return `<div class="elio-b elio ${m.fehler?"fehler":""}">${m.fehler?elioFett(m.text):elioReich(m.text)}${verb}</div>${karten}${ausg}${akt}${quellen}`;
   }
   function elioBody(){ const el=document.getElementById("elio-body"); if(!el) return; elioFussBeob();
     if(!ELIO.verlauf.length&&!ELIO.denkt){
@@ -12322,20 +12335,91 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   const ELIO_TAB="t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   let ELIO_BC=null; try{ ELIO_BC=new BroadcastChannel("elio-ablage"); }catch(e){}
   if(ELIO_BC&&!POP) ELIO_BC.addEventListener("message",async e=>{ const m=e.data||{}; if(m.typ!=="req"||(m.ziel&&m.ziel!==ELIO_TAB)) return;
-    const A=window.__elioAblage; if(!A) return;
+    const A=m.obj==="kal"?window.__elioKal:window.__elioAblage; if(!A) return;
     if(m.fn==="ping"){ if(typeof ME==="undefined"||!ME||!ME.mail) return; ELIO_BC.postMessage({typ:"res",id:m.id,ok:true,r:ELIO_TAB}); return; }
     if(typeof A[m.fn]!=="function") return;
     try{ const r=await A[m.fn](...(m.args||[])); ELIO_BC.postMessage({typ:"res",id:m.id,ok:true,r}); }
     catch(err){ ELIO_BC.postMessage({typ:"res",id:m.id,ok:false,f:String(err&&err.message||err)}); } });
   const elioBcWarte=new Map();
-  if(ELIO_BC&&POP) ELIO_BC.addEventListener("message",e=>{ const m=e.data||{}; if(m.typ!=="res") return; const w=elioBcWarte.get(m.id); if(!w) return; elioBcWarte.delete(m.id); m.ok?w.ok(m.r):w.no(new Error(m.f||"Fehler")); });
-  function elioBcRuf(fn,args,ziel,ms){ return new Promise((ok,no)=>{ if(!ELIO_BC){ no(new Error("kein Kanal")); return; } const id="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-    elioBcWarte.set(id,{ok,no}); ELIO_BC.postMessage({typ:"req",id,fn,args:args||[],ziel:ziel||null});
+  if(ELIO_BC) ELIO_BC.addEventListener("message",e=>{ const m=e.data||{}; if(m.typ!=="res") return; const w=elioBcWarte.get(m.id); if(!w) return; elioBcWarte.delete(m.id); m.ok?w.ok(m.r):w.no(new Error(m.f||"Fehler")); });
+  function elioBcRuf(fn,args,ziel,ms,obj){ return new Promise((ok,no)=>{ if(!ELIO_BC){ no(new Error("kein Kanal")); return; } const id="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+    elioBcWarte.set(id,{ok,no}); ELIO_BC.postMessage({typ:"req",id,fn,args:args||[],ziel:ziel||null,obj:obj||null});
     setTimeout(()=>{ if(elioBcWarte.delete(id)){ if(ziel&&ELIO._bcZiel===ziel){ ELIO._bcZiel=null; ELIO._bcA=null; } no(new Error("keine App erreichbar")); } },ms||25000); }); }
   async function elioBcFinden(){ if(!POP||!ELIO_BC) return null; if(ELIO._bcA) return ELIO._bcA;
     try{ const z=await elioBcRuf("ping",[],null,1500); ELIO._bcZiel=z; const f=fn=>(...a)=>elioBcRuf(fn,a,z);
       ELIO._bcA={speichern:f("speichern"),loeschen:f("loeschen"),liste:f("liste"),laden:f("laden"),lesenDatei:f("lesenDatei"),schreibenDatei:f("schreibenDatei")}; return ELIO._bcA; }catch(e){ return null; } }
   function elioAblage(){ try{ if(POP){ const O=window.opener; const A=O&&!O.closed&&O.__elioAblage; return (A&&A.lesenDatei?A:null)||ELIO._bcA||null; } return window.__elioAblage||null; }catch(e){ return ELIO._bcA||null; } }
+  /* ===== Plugin „Termine“ (Max 10.12.2026): Elio schlägt einen Termin als Karte im Chat vor; Kalender und Einladungen wählt der Mitarbeiter,
+     „Anlegen“ speichert über den Kalender der Übersicht (kalender.js) – mit denselben Rechten: Firmentermine nur Büro/Chef, einladen dürfen alle. ===== */
+  if(!POP&&typeof kalAblegen==="function"){ try{ window.__elioKal={
+    async optionen(){ const buero=typeof istBuero==="function"&&istBuero(); let outlook=false; try{ outlook=KAL.ok===true||!!(await kalToken()); }catch(e){}
+      const eigene=kalKalListe().filter(kalKalMein).map(c=>[c.id,c.name,c.farbe]);
+      const wahl=[...(outlook?[["outlook","Mein Outlook","#C8102E"]]:[]),...eigene,...(eigene.length?[]:[["neu-ich","Mein Kalender",(KAL_PAL.find(([f])=>!kalFarbenBelegt("ich").has(f))||KAL_PAL[0])[0]]]),...(buero?[["firma","Firmentermine","#2e9b5b"]]:[])];
+      const leute=(typeof team==="function"?team():[]).filter(m=>m.mail&&String(m.mail).toLowerCase()!==kalIchMail()).map(m=>({mail:String(m.mail).toLowerCase(),name:(()=>{ const v=typeof persVoll==="function"?persVoll(m.mail,m.name):""; return v&&!/@/.test(v)?v:(m.name||m.mail); })()}));
+      return JSON.stringify({wahl,team:leute,buero,outlook}); },
+    async anlegen(json){ const o=JSON.parse(json), demo=typeof demoAn==="function"&&demoAn(), buero=typeof istBuero==="function"&&istBuero();
+      if(!o.t) throw new Error("Titel fehlt"); if(o.art==="firma"&&!buero) throw new Error("Firmentermine dürfen nur Büro und Chef anlegen");
+      const T=typeof team==="function"?team():[], mitA=(o.mit||[]).map(m=>{ const t=T.find(x=>String(x.mail).toLowerCase()===m); return {emailAddress:{address:m,name:t?t.name:m},type:"required"}; });
+      if(o.art==="firma"){ saveRec("termine",{id:uid(),fuer:"alle",t:o.t,von:o.von.slice(0,16),bis:o.bis.slice(0,16),ganz:!!o.ganz,ort:o.ort||"",notiz:o.notiz||"",...(demo?{demo:true}:{})},true); if(typeof render==="function") render(); return JSON.stringify({ok:true,text:"Firmentermin angelegt – für alle sichtbar"}); }
+      if(o.art==="outlook"){ const body={subject:o.t,start:{dateTime:o.von,timeZone:KAL_TZ},end:{dateTime:o.bis,timeZone:KAL_TZ},isAllDay:!!o.ganz,location:{displayName:o.ort||""},body:{contentType:"text",content:o.notiz||""},attendees:mitA};
+        const r=await kalG("/me/events",{method:"POST",body:JSON.stringify(body)}); try{ KAL.ev=[...KAL.ev,kalAusOutlook(r||body)]; kalLaden(true); }catch(e){}
+        return JSON.stringify({ok:true,text:mitA.length?"In Outlook angelegt – Einladungen verschickt":"In Outlook angelegt",link:r&&r.webLink||""}); }
+      let kid=o.art; if(kid==="neu-ich"){ const f=(KAL_PAL.find(([x])=>!kalFarbenBelegt("ich").has(x))||KAL_PAL[0])[0]; kid=kalKalAblegen({name:"Mein Kalender",farbe:f,sicht:"ich",personen:[]},kalPAn()).id; }
+      const kal=kalRec(kid); if(!kal) throw new Error("Kalender nicht gefunden"); const privat=!!kal.privat;
+      kalAblegen({id:uid(),kal:kid,t:o.t,von:o.von.slice(0,16),bis:o.bis.slice(0,16),ganz:!!o.ganz,ort:o.ort||"",notiz:o.notiz||"",...(demo?{demo:true}:{})},privat,true); if(typeof render==="function") render();
+      return JSON.stringify({ok:true,text:`In „${kal.name}“ angelegt`}); } }; }catch(e){} }
+  async function elioKalBruecke(){ try{ if(window.__elioKal) return window.__elioKal; if(POP){ const O=window.opener; if(O&&!O.closed&&O.__elioKal) return O.__elioKal; } }catch(e){}
+    if(!ELIO_BC) return null; try{ const z=await elioBcRuf("ping",[],null,1500,"kal"); return {optionen:()=>elioBcRuf("optionen",[],z,20000,"kal"),anlegen:j=>elioBcRuf("anlegen",[j],z,30000,"kal")}; }catch(e){ return null; } }
+  const ELIO_TERMIN_TOOLS=[{name:"termin_vorschlagen",description:"Zeigt im Chat eine Terminkarte, die der Mitarbeiter prüft und selbst anlegt (Kalender und Eingeladene wählt er in der Karte). Nutzen, sobald der Mitarbeiter einen Termin, eine Besprechung oder eine Erinnerung mit Zeitpunkt haben will. Fehlt Wichtiges (Tag, Uhrzeit), vorher kurz nachfragen. Nie behaupten, der Termin sei schon angelegt.",
+    input_schema:{type:"object",properties:{titel:{type:"string"},beginn:{type:"string",description:"lokale Zeit YYYY-MM-DDTHH:MM"},ende:{type:"string",description:"lokale Zeit YYYY-MM-DDTHH:MM; ohne Angabe 1 Stunde nach Beginn"},ganztaegig:{type:"boolean"},ort:{type:"string"},notiz:{type:"string"},teilnehmer:{type:"array",items:{type:"string"},description:"Namen von Kollegen, die eingeladen werden sollen"},firmentermin:{type:"boolean",description:"true, wenn der Termin für die ganze Firma gedacht ist (z. B. Weihnachtsfeier, Teambesprechung)"}},required:["titel","beginn"]}}];
+  const elioTerminAn=()=>!!elioPlugAlle().termine;
+  function elioTerminSystem(){ const j=new Date(), tage=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"], T=(ELIO._kalOpt&&ELIO._kalOpt.team)||[];
+    return `\n\nTERMINE: Mit termin_vorschlagen zeigst du eine Terminkarte; anlegen tut der Mitarbeiter selbst über die Karte. Heute ist ${tage[j.getDay()]}, ${j.toLocaleDateString("de-DE")} ${j.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr. Rechne relative Angaben („Dienstag“, „morgen früh“) in ein genaues Datum um.`+(T.length?` Kollegen: ${T.map(t=>t.name).join(", ")}.`:""); }
+  function elioTerminWerkzeug(inp,erg){ const beg=String(inp.beginn||"").slice(0,16), ganz=!!inp.ganztaegig;
+    const vonD=/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(beg)?beg:(/^\d{4}-\d\d-\d\d/.test(beg)?beg.slice(0,10)+"T08:00":null); if(!vonD) return {fehler:"beginn fehlt oder ist kein Datum"};
+    let bis=String(inp.ende||"").slice(0,16); if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(bis)||bis<=vonD){ const x=new Date(vonD); x.setHours(x.getHours()+1); bis=`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}T${String(x.getHours()).padStart(2,"0")}:${String(x.getMinutes()).padStart(2,"0")}`; }
+    const k={typ:"termin",id:"k"+Date.now().toString(36),status:"offen",namen:(inp.teilnehmer||[]).map(String),firma:!!inp.firmentermin,
+      d:{t:String(inp.titel||"Termin").slice(0,120),datum:vonD.slice(0,10),von:vonD.slice(11,16),bis:bis.slice(11,16),ganz,ort:String(inp.ort||""),notiz:String(inp.notiz||""),mit:[],art:""}};
+    (erg.karten=erg.karten||[]).push(k); return {ok:true,hinweis:"Terminkarte wird angezeigt. Der Mitarbeiter wählt Kalender und Eingeladene und legt selbst an. Sag kurz, was du vorbereitet hast."}; }
+  /* Karte: Optionen (erlaubte Kalender, Team) kommen aus der Übersicht; Namen aus dem Gespräch werden Kollegen zugeordnet */
+  async function elioKalOptLaden(neu){ if(ELIO._kalOptL) return; if(ELIO._kalOpt&&!neu&&Date.now()-ELIO._kalOptZ<60000) return; ELIO._kalOptL=1;
+    try{ const B=await elioKalBruecke(); ELIO._kalOpt=B?JSON.parse(await B.optionen()):null; }catch(e){ ELIO._kalOpt=null; } ELIO._kalOptZ=Date.now(); ELIO._kalOptL=0;
+    (ELIO.verlauf||[]).forEach(m=>(m.karten||[]).forEach(k=>{ if(k.typ==="termin"&&k.status==="offen") elioTerminVorbelegen(k); }));
+    document.querySelectorAll(".elio-tk[data-mi]").forEach(el=>{ const m=ELIO.verlauf[+el.dataset.mi], k=m&&m.karten&&m.karten[+el.dataset.ki]; if(k) el.outerHTML=elioTerminKarte(k,+el.dataset.mi,+el.dataset.ki); }); }
+  function elioTerminVorbelegen(k){ const O=ELIO._kalOpt; if(!O) return; const d=k.d;
+    if(!d.art||!O.wahl.some(w=>w[0]===d.art)) d.art=(k.firma&&O.wahl.some(w=>w[0]==="firma"))?"firma":((O.wahl.find(w=>w[0]==="outlook")||O.wahl[0]||[""])[0]);
+    if(!k._namenZu){ k._namenZu=1; (k.namen||[]).forEach(n=>{ const q=String(n).toLowerCase().trim(); const t=O.team.find(x=>String(x.name).toLowerCase()===q)||O.team.find(x=>String(x.name).toLowerCase().split(/[\s.]+/).some(w=>w&&w===q.split(/\s+/)[0]))||O.team.find(x=>String(x.name).toLowerCase().includes(q));
+      if(t&&!d.mit.includes(t.mail)) d.mit.push(t.mail); }); } }
+  function elioTerminKarte(k,mi,ki){ const d=k.d, O=ELIO._kalOpt, I=window.__APP_IC||{};
+    const kalIc=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zM9 14H7v-2h2v2zm4 0h-2v-2h2v2zm4 0h-2v-2h2v2zm-8 4H7v-2h2v2zm4 0h-2v-2h2v2zm4 0h-2v-2h2v2z"/></svg>`;
+    const wann=(()=>{ const x=new Date(d.datum+"T"+(d.von||"00:00")); const tag=x.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"}); return d.ganz?tag+" · ganztägig":`${tag} · ${d.von}–${d.bis} Uhr`; })();
+    const kalName=O&&(O.wahl.find(w=>w[0]===d.art)||[])[1]||"";
+    if(k.status!=="offen"){ const mitN=O?d.mit.map(m=>(O.team.find(t=>t.mail===m)||{}).name||m):d.mit;
+      return `<div class="elio-tk fertig" data-mi="${mi}" data-ki="${ki}"><div class="elio-tk-kopf"><span class="av">${kalIc}</span><span class="lt"><span class="h">${esc0(d.t)}</span><span class="s">${esc0(wann)}${d.ort?" · "+esc0(d.ort):""}</span></span><span class="elio-tk-st ${k.status}">${k.status==="angelegt"?"Angelegt":"Verworfen"}</span></div>
+        ${k.status==="angelegt"?`<p class="elio-tk-info">${esc0(k.text||("In „"+kalName+"“ angelegt"))}${mitN.length?" · mit "+esc0(mitN.join(", ")):""}</p>`:""}</div>`; }
+    const tf=(f,l,v,typ,ph)=>`<div class="tf${ph?" fl":""}"><input data-tk="${f}" type="${typ||"text"}" value="${esc0(v||"")}" placeholder="${esc0(ph||" ")}" autocomplete="off"><label>${esc0(l)}</label></div>`;
+    const kalChips=O?(O.wahl.length?`<div class="chips">${O.wahl.map(([id,n,f])=>`<button type="button" class="chip" data-elio="tkart" data-v="${esc0(id)}" aria-pressed="${id===d.art}"><i class="elio-tk-dot" style="background:${esc0(f)}"></i>${esc0(n)}</button>`).join("")}</div>`:`<p class="meta">Kein Kalender verfügbar.</p>`)
+      :`<p class="meta elio-tk-warn">${ELIO._kalOptL?"Kalender werden geladen …":"Zum Anlegen die Übersicht offen und angemeldet lassen – dort liegt der Kalender."} <button class="btn-text" data-elio="tkneu">Erneut versuchen</button></p>`;
+    const hinweis=d.art==="firma"?"Erscheint bei allen in den Irrgang-Apps im Kalender, in Grün – nicht in Outlook.":d.art==="outlook"?"Landet in deinem Outlook. Ausgewählte Kollegen bekommen eine Einladung.":d.art?"Liegt in den Irrgang-Apps und ist so sichtbar, wie der Kalender eingestellt ist.":"";
+    const mitChips=O&&O.team.length&&d.art==="outlook"?`<div class="lbl">Mit – bekommen eine Einladung</div><div class="chips">${O.team.map(t=>`<button type="button" class="chip" data-elio="tkmit" data-v="${esc0(t.mail)}" aria-pressed="${d.mit.includes(t.mail)}">${esc0(t.name)}</button>`).join("")}</div>`:"";
+    return `<div class="elio-tk" data-mi="${mi}" data-ki="${ki}"><div class="elio-tk-kopf"><span class="av">${kalIc}</span><span class="lt"><span class="h">Termin</span><span class="s">Prüfen, dann anlegen</span></span></div>
+      ${tf("t","Titel",d.t)}<div class="elio-tk-zeit">${tf("datum","Datum",d.datum,"date")}${d.ganz?"":tf("von","Von",d.von,"time")+tf("bis","Bis",d.bis,"time")}<button type="button" class="chip" data-elio="tkganz" aria-pressed="${!!d.ganz}">Ganztägig</button></div>
+      ${tf("ort","Ort (optional)",d.ort,"text","Kunde oder Adresse")}
+      <div class="lbl">Kalender</div>${kalChips}${hinweis?`<p class="sup">${hinweis}</p>`:""}${mitChips}
+      ${tf("notiz","Notiz (optional)",d.notiz,"text","z. B. Unterlagen mitbringen")}
+      <div class="elio-tk-fuss"><button class="btn-text" data-elio="tkweg">Verwerfen</button><span style="flex:1"></span><button class="btn-filled" data-elio="tkok" ${O&&d.art?"":"disabled"}>Anlegen</button></div></div>`; }
+  function elioTkFinde(t){ const el=t.closest(".elio-tk"); if(!el) return null; const m=ELIO.verlauf[+el.dataset.mi], k=m&&m.karten&&m.karten[+el.dataset.ki]; return k?{el,k,mi:+el.dataset.mi,ki:+el.dataset.ki}:null; }
+  function elioTkNeu(x){ x.el.outerHTML=elioTerminKarte(x.k,x.mi,x.ki); elioSichern(); }
+  document.addEventListener("input",e=>{ const f=e.target&&e.target.dataset&&e.target.dataset.tk; if(!f) return; const x=elioTkFinde(e.target); if(!x) return; x.k.d[f]=e.target.value; clearTimeout(ELIO._tkT); ELIO._tkT=setTimeout(elioSichern,600); });
+  async function elioTkAnlegen(x){ const d=x.k.d; if(!d.t.trim()){ if(typeof toast==="function") toast("Bitte einen Titel eintragen"); return; }
+    const von=d.ganz?`${d.datum}T00:00:00`:`${d.datum}T${d.von||"08:00"}:00`; let bis;
+    if(d.ganz){ const b=new Date(d.datum+"T00:00"); b.setDate(b.getDate()+1); bis=`${b.getFullYear()}-${String(b.getMonth()+1).padStart(2,"0")}-${String(b.getDate()).padStart(2,"0")}T00:00:00`; }
+    else { let b=d.bis||""; if(!b||b<=d.von){ const y=new Date(`${d.datum}T${d.von||"08:00"}`); y.setHours(y.getHours()+1); b=`${String(y.getHours()).padStart(2,"0")}:${String(y.getMinutes()).padStart(2,"0")}`; } bis=`${d.datum}T${b}:00`; }
+    const btn=x.el.querySelector('[data-elio="tkok"]'); if(btn){ btn.disabled=true; btn.textContent="Legt an …"; }
+    try{ const B=await elioKalBruecke(); if(!B) throw new Error("Übersicht nicht erreichbar");
+      const r=JSON.parse(await B.anlegen(JSON.stringify({art:d.art,t:d.t.trim(),von,bis,ganz:!!d.ganz,ort:d.ort,notiz:d.notiz,mit:d.art==="outlook"?d.mit:[]})));
+      x.k.status="angelegt"; x.k.text=r.text; const neu=document.querySelector(`.elio-tk[data-mi="${x.mi}"][data-ki="${x.ki}"]`); if(neu) neu.outerHTML=elioTerminKarte(x.k,x.mi,x.ki); elioSichern(); if(typeof toast==="function") toast(r.text||"Termin angelegt"); }
+    catch(err){ if(btn){ btn.disabled=false; btn.textContent="Anlegen"; } const msg=String(err&&err.message||err); if(typeof toast==="function") toast(/verbinden/.test(msg)?"Outlook ist nicht verbunden – im Kalender der Übersicht auf „Verbinden“":"Nicht angelegt: "+msg); } }
   function elioAusSyncBald(){ clearTimeout(ELIO._ausSyncT); ELIO._ausSyncT=setTimeout(elioAusSync,1800); }
   async function elioAusSync(){ if(ELIO._ausSyncL) { elioAusSyncBald(); return; } const A=elioAblage(); const alle=elioAusAlle();
     const offen=Object.values(alle).filter(r=>r._dirty);
@@ -13082,6 +13166,13 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     if(a==="wahl"){ elioWahlSetz(t.dataset.k,t.dataset.v); return; }
     if(a==="dlgzu"){ elioDlgZu(); return; }
     if(a==="nav"){ elioNavSeite(t.dataset.k); return; }
+    if(a==="tkart"||a==="tkmit"||a==="tkganz"||a==="tkweg"||a==="tkok"||a==="tkneu"){ const x=elioTkFinde(t); if(!x) return;
+      if(a==="tkart"){ x.k.d.art=t.dataset.v; elioTkNeu(x); return; }
+      if(a==="tkmit"){ const L=x.k.d.mit, v=t.dataset.v, i=L.indexOf(v); if(i>=0) L.splice(i,1); else L.push(v); t.setAttribute("aria-pressed",String(i<0)); elioSichern(); return; }
+      if(a==="tkganz"){ x.k.d.ganz=!x.k.d.ganz; elioTkNeu(x); return; }
+      if(a==="tkweg"){ x.k.status="verworfen"; elioTkNeu(x); return; }
+      if(a==="tkneu"){ elioKalOptLaden(true); return; }
+      if(a==="tkok"){ elioTkAnlegen(x); return; } }
     if(a==="sart"){ const k=t.dataset.k; ELIO.sf[k]=Object.assign({},ELIO.sf[k],{art:t.dataset.v}); t.parentElement.querySelectorAll(".chip,button").forEach(c=>c.setAttribute("aria-pressed",String(c===t))); elioSegInd(t.closest(".seg")); elioSNeu(k); return; }
     if(a==="sans"){ const k=t.dataset.k; let o={}; try{ o=JSON.parse(localStorage.getItem("elio_seitenans")||"{}")||{}; }catch(_){} o[k]=t.dataset.v; try{ localStorage.setItem("elio_seitenans",JSON.stringify(o)); }catch(_){}
       t.parentElement.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===t))); elioSegInd(t.closest(".seg")); elioSNeu(k); return; }
@@ -13347,7 +13438,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.232 · 10.12.2026";
+const APP_VERSION="1.97.233 · 10.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
