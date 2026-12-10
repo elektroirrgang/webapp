@@ -602,6 +602,15 @@
     .elio-wbw .zg-opt{top:auto!important;bottom:66px;max-width:calc(100% - 24px)}
     .elio-wbw .zg-flaeche .zg-karte{top:12px!important;bottom:auto!important;width:150px!important;height:100px!important}
     .elio-wbw .zg-zoom{bottom:auto!important;top:60px}
+    /* Seitenbereich bündig über die volle Höhe wie die Seitenleiste links (Max 10.12.2026) – keine abgerundete Karte mehr */
+    .elio-popout .elio-seite{top:0!important;right:0!important;bottom:0!important;width:var(--elio-sw,460px)!important;border-radius:0!important;box-shadow:none!important;border-left:1px solid var(--outline-variant,rgba(0,0,0,.08))}
+    .elio-popout .elio-sinhalt,.elio-popout .elio-seite.erstakt .elio-sinhalt,.elio-popout .elio-seite:not(.erstakt) .elio-sinhalt{margin:0!important;border-radius:0!important}
+    .elio-popout .elio-sreiter{padding:6px 6px 0 8px}
+    .elio-popout .elio-sgriff{left:-5px!important;width:9px!important}
+    .elio-popout .elio-sgriff::after{left:3px!important;width:3px!important;border-radius:0!important}
+    .elio-popout .elio-panel.seitevoll .elio-seite{left:0!important;width:auto!important;border-left:0}
+    .elio-popout .elio-panel.seitevoll.drawon .elio-seite{left:260px!important}
+    .elio-wbw{border-radius:0!important}
     /* Karte im Chat */
     .elio-auskarte .elio-fk{width:30px;height:30px;border-radius:8px}.elio-auskarte .elio-fk svg{width:18px;height:18px}
     .elio-fk{width:26px;height:26px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--fk);background:color-mix(in srgb,var(--fk) 14%,transparent)}
