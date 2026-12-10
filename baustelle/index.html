@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.199">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.200">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -9371,7 +9371,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-pill.hat .elio-send{display:flex}
     /* Sprachaufnahme im Eingabefeld */
     .elio-rec{display:none;width:100%;box-sizing:border-box;align-items:center;gap:8px;min-height:48px;padding:3px 2px}
-    .elio-pill.rec>.elio-ein,.elio-pill.rec>.elio-pzeile{display:none}
+    .elio-pill.rec>.elio-pzeile{display:none}
+    .elio-pill.rec>.elio-ein{font-style:italic;color:var(--on-sv,#6a6f78);pointer-events:none}   /* Diktat: erkannter Text läuft live mit (wie Claude) */
     .elio-pill.rec .elio-rec{display:flex}
     .elio-rx{width:40px;height:40px;flex:0 0 auto;border:0;border-radius:50%;background:transparent;color:var(--on-sv,#6a6f78);cursor:pointer;display:flex;align-items:center;justify-content:center}
     .elio-rx svg{width:20px;height:20px}
@@ -9627,7 +9628,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-sleer>svg{width:34px;height:34px;opacity:.6}.elio-sleer b{color:var(--on-surface);font-size:15px}.elio-sleer p{margin:0 0 6px;font-size:13px;line-height:1.45;max-width:280px}
     .elio-popout .elio-panel.seiteon .elio-body{padding-left:max(24px,calc((100% - 760px)/2));padding-right:max(24px,calc((100% - 760px)/2))}
     /* ===== Etappe 2 (Max 10.12.2026): kompakter wie Claude Desktop, Seitenbereich abgesetzt, Konto + Gerät unten links ===== */
-    .elio-popout #elio-kruf{display:none!important}
+    #elio-kruf{display:none!important}   /* Sprachmodus über die Wellen-Taste im Eingabefeld – auf allen Geräten gleich (Max 10.12.2026) */
     .elio-popout .elio-kopf{min-height:48px;padding:6px 10px 4px}
     .elio-popout .elio-kopf .elio-kbtn{width:34px;height:34px;border-radius:10px}.elio-popout .elio-kopf .elio-kbtn svg{width:19px;height:19px}
     .elio-popout .elio-titel{height:34px;font-size:14px;margin-left:4px}
@@ -9919,9 +9920,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-pi svg{width:19px;height:19px;flex:0 0 auto;color:var(--on-sv,#6a6f78)}
     .elio-pi.akt svg{color:var(--erot)}
     .elio-pi.rot,.elio-pi.rot svg{color:var(--erot)}
-    .elio-pi .elio-mi{display:flex;flex-direction:column;gap:1px;min-width:0}
-    .elio-pi .elio-mi b{font-size:14px;font-weight:700}
-    .elio-pi .elio-mi small{font-size:11.5px;color:var(--on-sv,#9aa0a8)}
+    .elio-pi .elio-pim{display:flex;flex-direction:column;gap:1px;min-width:0}
+    .elio-pi .elio-pim b{font-size:14px;font-weight:700}
+    .elio-pi .elio-pim small{font-size:11.5px;color:var(--on-sv,#9aa0a8)}
     .elio-pi.akt .elio-mi small{color:var(--on-pc,inherit);opacity:.75}
     .elio-plugh{display:flex;align-items:center;gap:8px;padding:9px 13px 7px;font-size:11px;font-weight:700;color:var(--on-sv,#9aa0a8);text-transform:uppercase;letter-spacing:.04em}
     .elio-plugh span{font-size:10px;color:#fff;background:var(--erot);border-radius:7px;padding:2px 7px;letter-spacing:0}
@@ -10431,7 +10432,13 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   function elioPop(which){ ELIO.menu=which||null;
     const pb=document.getElementById("elio-popback");
     ["plus","mod","plug"].forEach(k=>{ const el=document.getElementById("elio-"+k); if(el) el.classList.toggle("auf",which===k); });
-    if(pb)pb.classList.toggle("auf",!!which); }
+    if(pb)pb.classList.toggle("auf",!!which);
+    /* PC-Fenster: Menü direkt am Knopf (über dem Eingabefeld) statt fest unten links */
+    if(POP&&which){ const m=document.getElementById("elio-"+which), p=document.getElementById("elio-panel"), b=document.querySelector(which==="mod"?"#elio-pill .elio-modsel":"#elio-pill [data-elio=\"plus\"]");
+      if(m&&p&&b){ const pr=p.getBoundingClientRect(), r=b.getBoundingClientRect(), mh=m.offsetHeight||200, mw=m.offsetWidth||240;
+        m.style.left=Math.max(8,Math.min(r.left-pr.left,pr.width-mw-8))+"px";
+        if(r.top-pr.top>mh+12){ m.style.bottom=(pr.bottom-r.top+6)+"px"; m.style.top="auto"; m.style.transformOrigin="bottom left"; }
+        else { m.style.top=(r.bottom-pr.top+6)+"px"; m.style.bottom="auto"; m.style.transformOrigin="top left"; } } } }
   function elioModWahl(id){ if(!MODELLE.some(m=>m.id===id)) return; ELIO.modell=id;
     try{ localStorage.setItem("elio_modell",id); }catch(e){}
     elioPop(null);
@@ -10443,14 +10450,14 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   function elioMic(){ if(!SR||ELIO._listening) return;
     const ein=document.getElementById("elio-ein"); ELIO._basis0=ein?ein.value.trim():""; ELIO._basis=ELIO._basis0; ELIO._laufend="";
     ELIO._listening=true; ELIO._ab=false; ELIO._send=false; ELIO._recT0=Date.now();
-    const pill=document.getElementById("elio-pill"); if(pill)pill.classList.add("rec"); ELIO.hoert=true;
+    const pill=document.getElementById("elio-pill"); if(pill)pill.classList.add("rec"); ELIO.hoert=true; if(ein){ ELIO._ph=ein.placeholder; ein.placeholder="Sprich jetzt …"; }
     elioBandStart(); elioRecGo(); }
   function elioRecGo(){ if(!ELIO._listening||!SR) return;
     let rec; try{ rec=new SR(); }catch(e){ ELIO._listening=false; return; } ELIO._rec=rec;
     rec.lang="de-DE"; rec.interimResults=true; try{ rec.continuous=false; }catch(e){}
     const ein=document.getElementById("elio-ein");
     rec.onresult=e=>{ let t=""; for(let i=0;i<e.results.length;i++) t+=e.results[i][0].transcript; ELIO._laufend=t; elioLaut(true);
-      if(ein) ein.value=(ELIO._basis?ELIO._basis+" ":"")+t; };
+      if(ein){ ein.value=(ELIO._basis?ELIO._basis+" ":"")+t; ein.style.height="auto"; ein.style.height=Math.min(120,ein.scrollHeight)+"px"; } };
     rec.onspeechstart=()=>elioLaut(true); rec.onsoundstart=()=>elioLaut(true);
     rec.onspeechend=()=>elioLaut(false); rec.onsoundend=()=>elioLaut(false); rec.onaudioend=()=>elioLaut(false);
     rec.onerror=ev=>{ const er=ev&&ev.error; if(er==="not-allowed"||er==="service-not-allowed"||er==="audio-capture"){ ELIO._listening=false; } };
@@ -10459,7 +10466,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       if(ELIO._listening && (Date.now()-ELIO._recT0)<120000){ setTimeout(elioRecGo,250); return; }
       elioRecEnde(); };
     try{ rec.start(); }catch(e){ ELIO._rec=null; if(ELIO._listening) setTimeout(elioRecGo,300); } }
-  function elioRecEnde(){ ELIO._listening=false; ELIO._rec=null; ELIO.hoert=false; elioBandStop();
+  function elioRecEnde(){ ELIO._listening=false; ELIO._rec=null; ELIO.hoert=false; elioBandStop(); { const e0=document.getElementById("elio-ein"); if(e0&&ELIO._ph){ e0.placeholder=ELIO._ph; ELIO._ph=null; } }
     const p=document.getElementById("elio-pill"); if(p)p.classList.remove("rec");
     const el=document.getElementById("elio-ein");
     if(el){ el.value=ELIO._ab?(ELIO._basis0||""):(ELIO._basis||el.value);
@@ -11454,7 +11461,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
           <button class="elio-modsel" data-elio="modsel" aria-label="Modell wählen" title="Modell wählen"><span class="mname">${esc0(mod.name)}</span>${CHEVDN}</button>
           <span class="elio-sp"></span>
           ${SR?`<button class="elio-micbtn" data-elio="mic" aria-label="Sprechen" title="Diktieren">${MIC}</button>`:""}
-          ${POP?`<button class="elio-micbtn elio-callbtn" data-elio="call" aria-label="Sprachmodus" title="Sprachmodus">${sv('<path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/>')}</button>`:""}
+          <button class="elio-micbtn elio-callbtn" data-elio="call" aria-label="Sprachmodus" title="Sprachmodus">${sv('<path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/>')}</button>
           <button class="elio-send" data-elio="senden" aria-label="Senden">${UP}</button>
         </div>
         ${SR?`<div class="elio-rec"><button class="elio-rx" data-elio="micab" aria-label="Abbrechen">${XMINI}</button>${WELLE}<button class="elio-rstop" data-elio="micstop" aria-label="Aufnahme stoppen">${STOP}</button><button class="elio-rok" data-elio="micok" aria-label="Senden">${UP}</button></div>`:""}
@@ -11500,8 +11507,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
         <button class="elio-pi" data-elio="plug2">${PLUG}<span>Plugins</span></button>
       </div>
       <div class="elio-pop elio-pop-mod" id="elio-mod" role="menu">
-        ${MODELLE.map(mo=>`<button class="elio-pi ${mo.id===ELIO.modell?"akt":""}" data-elio="modpick" data-id="${mo.id}"><span class="elio-mi"><b>${esc0(mo.name)}</b><small>${esc0(mo.sub)}</small></span></button>`).join("")}
-        <button class="elio-pi elio-modkey" data-elio="claudekey"><span class="elio-mi"><b>Claude-Key …</b><small>für „Claude (Test)" – nur in diesem Browser</small></span></button>
+        ${MODELLE.map(mo=>`<button class="elio-pi ${mo.id===ELIO.modell?"akt":""}" data-elio="modpick" data-id="${mo.id}"><span class="elio-pim"><b>${esc0(mo.name)}</b><small>${esc0(mo.sub)}</small></span></button>`).join("")}
+        <button class="elio-pi elio-modkey" data-elio="claudekey"><span class="elio-pim"><b>Claude-Key …</b><small>für „Claude (Test)" – nur in diesem Browser</small></span></button>
       </div>
       <div class="elio-pop elio-pop-plug" id="elio-plug" role="menu">
         <div class="elio-plugh">Plugins <span>bald</span></div>
@@ -11898,7 +11905,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.199 · 10.12.2026";
+const APP_VERSION="1.97.200 · 10.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
