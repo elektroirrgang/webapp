@@ -245,3 +245,28 @@ _bs = (root / "src/baustelle.html").read_text(encoding="utf-8").split("\n")
 _a = next(i for i, z in enumerate(_bs) if z.startswith("body.zg-offen{overflow:hidden}"))
 _b = next(i for i, z in enumerate(_bs) if i > _a and z.startswith("@media (max-width:700px){.zg-flaeche"))
 (root / "elio/zeichnen.css").write_text("/* automatisch aus src/baustelle.html (tools/build.py) – nicht von Hand ändern */\n" + "\n".join(_bs[_a:_b + 1]) + "\n", encoding="utf-8")
+
+# Elio-Fenster: Stil und Symbole 1:1 aus der Übersicht (Max 10.12.2026: „einfach in der Übersicht gucken und das in Elio einbauen“)
+import re as _re
+_ue = (root / "uebersicht/index.html").read_text(encoding="utf-8")
+(root / "elio/app.css").write_text("/* automatisch aus uebersicht/index.html (tools/build.py) – nicht von Hand ändern */\n" + "\n".join(_re.findall(r"<style[^>]*>(.*?)</style>", _ue, _re.S)) + "\n", encoding="utf-8")
+def _objekt(txt, start):
+    i = txt.index(start); j = txt.index("{", i); tiefe = 0; k = j; s = None
+    while True:
+        c = txt[k]
+        if s:
+            if c == "\\": k += 2; continue
+            if c == s: s = None
+        elif c in "\"'`": s = c
+        elif c == "{": tiefe += 1
+        elif c == "}":
+            tiefe -= 1
+            if tiefe == 0: return txt[j:k + 1]
+        k += 1
+_kopf = (root / "src/kopf.js").read_text(encoding="utf-8")
+(root / "elio/app-ic.js").write_text("/* automatisch aus der Übersicht (tools/build.py) – nicht von Hand ändern */\n(function(){\n"
+    + "var IC=" + _objekt(_ue, "const IC=") + ";\nvar SYNC_P=" + _objekt(_ue, "const SYNC_P=") + ";\nvar SF_IC=" + _objekt(_kopf, "const SF_IC=") + ";\n"
+    + "Object.assign(IC," + _objekt((root / "src/profil.js").read_text(encoding="utf-8"), "Object.assign(IC,{einTxt") + ");\n"
+    + "window.__APP_IC=IC; window.__SYNC_P=SYNC_P; window.__SF_IC=SF_IC;\n"
+    + "window.__appIcon=function(n){ return '<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"'+(IC[n]||'')+'\"/></svg>'; };\n"
+    + "window.__sfSvg=function(k){ return '<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"'+(SF_IC[k]||'')+'\"/></svg>'; };\n})();\n", encoding="utf-8")
