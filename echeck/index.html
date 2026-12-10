@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.214">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.215">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -11036,7 +11036,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
      Web-/Firmensuche gibt es in Elio noch nicht als eigenen Vorgang – dafür sind die Posen schon im Atlas. */
   const DOT={ist:null,tippt:false,tippT:0,wartT:0,cue:false,cueT:0};
   function elioDotZiel(){ if(ELIO.call) return null; if(ELIO.hoert) return "listening"; if(ELIO.denkt||ELIO.streamt) return "thinking"; if(DOT.tippt) return "reading"; return "idle"; }
-  function elioDotSpiel(name,opt){ elioNeoDo("elio-neo-kopf",n=>{ try{ if(name==="idle"&&n.offsetWidth&&n.offsetWidth<=64){ n.play("compact"); } else n.play(name,opt||{}); }catch(e){} }); }
+  function elioDotSpiel(name,opt){ elioNeoDo("elio-neo-kopf",n=>{ try{ n.play(name,opt||{}); }catch(e){}   /* Kleinversion mit dickem Rand nicht mehr nutzen (Max 10.12.2026: passt nicht zu den anderen Posen) */ }); }
   function elioDotSetz(){ const z=elioDotZiel(); if(!z) return;
     if(DOT.cue){ if(z==="thinking"||(z==="idle"&&DOT.cueArt!=="waiting-cue")) return; clearTimeout(DOT.cueT); DOT.cue=false; }   /* Warte-Pose bricht bei Zustandswechsel sofort ab; Aha/Fehler laufen zu Ende, außer Mikro/Tippen */
     if(z!=="thinking") clearTimeout(DOT.wartT);
@@ -12810,7 +12810,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.214 · 10.12.2026";
+const APP_VERSION="1.97.215 · 10.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};

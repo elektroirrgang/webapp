@@ -1004,7 +1004,7 @@
      Web-/Firmensuche gibt es in Elio noch nicht als eigenen Vorgang – dafür sind die Posen schon im Atlas. */
   const DOT={ist:null,tippt:false,tippT:0,wartT:0,cue:false,cueT:0};
   function elioDotZiel(){ if(ELIO.call) return null; if(ELIO.hoert) return "listening"; if(ELIO.denkt||ELIO.streamt) return "thinking"; if(DOT.tippt) return "reading"; return "idle"; }
-  function elioDotSpiel(name,opt){ elioNeoDo("elio-neo-kopf",n=>{ try{ if(name==="idle"&&n.offsetWidth&&n.offsetWidth<=64){ n.play("compact"); } else n.play(name,opt||{}); }catch(e){} }); }
+  function elioDotSpiel(name,opt){ elioNeoDo("elio-neo-kopf",n=>{ try{ n.play(name,opt||{}); }catch(e){}   /* Kleinversion mit dickem Rand nicht mehr nutzen (Max 10.12.2026: passt nicht zu den anderen Posen) */ }); }
   function elioDotSetz(){ const z=elioDotZiel(); if(!z) return;
     if(DOT.cue){ if(z==="thinking"||(z==="idle"&&DOT.cueArt!=="waiting-cue")) return; clearTimeout(DOT.cueT); DOT.cue=false; }   /* Warte-Pose bricht bei Zustandswechsel sofort ab; Aha/Fehler laufen zu Ende, außer Mikro/Tippen */
     if(z!=="thinking") clearTimeout(DOT.wartT);
