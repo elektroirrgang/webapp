@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.233">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.234">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -10388,7 +10388,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-popout .elio-kopf .elio-kbtn svg{width:21px;height:21px}
     .elio-popout .elio-kopf .elio-kbtn:hover:not(:disabled){background:color-mix(in srgb,var(--on-surface) 7%,transparent);color:var(--on-surface)}
     .elio-popout .elio-kopf .elio-kbtn:disabled{opacity:.32;cursor:default}
-    .elio-popout .elio-kopf .elio-kbtn.an{background:var(--sec-c);color:var(--on-sec-c)}
+    .elio-popout .elio-kopf .elio-kbtn.an{background:transparent;color:inherit}   /* Max 10.12.2026: Seitenbereich-Knopf nicht dauerhaft rot hinterlegen */
     .elio-popout .elio-kopf #elio-kruf{margin-left:4px}
     .elio-titel{display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:min(460px,100%);height:38px;margin-left:6px;padding:0 10px 0 12px;border:0;border-radius:12px;background:transparent;color:var(--on-surface);font:700 15px var(--font);cursor:pointer}
     .elio-titel span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -10437,7 +10437,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
     .elio-sk{display:flex;gap:12px;align-items:flex-start;text-align:left;border:0;background:var(--sc-low,#F5F5F7);border-radius:18px;padding:12px 14px;cursor:pointer;color:var(--on-surface);font-family:var(--font)}
     .elio-sk:hover{background:color-mix(in srgb,var(--on-surface) 6%,var(--sc-low,#F5F5F7))}
-    .elio-ski{width:36px;height:36px;border-radius:12px;background:var(--pc,#FFDAD8);color:#7a0d18;display:flex;align-items:center;justify-content:center;flex:none}.elio-ski svg{width:19px;height:19px}
+    .elio-ski{width:36px;height:36px;border-radius:12px;background:var(--pc,#FFDAD8);color:var(--on-pc,#7a0d18);display:flex;align-items:center;justify-content:center;flex:none}.elio-ski svg{width:19px;height:19px}
     .elio-sk b{display:block;font-size:13.5px}.elio-sk small{display:block;font-size:12px;color:var(--on-sv);line-height:1.35;margin-top:2px}
     .elio-bbild img{cursor:zoom-in}
     /* Seitenbereich rechts */
@@ -10504,6 +10504,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-popout .elio-fuss{padding-bottom:16px}
     .elio-popout .elio-panel.leer .elio-hallo b{font-size:24px}
     .elio-popout .elio-hmask{width:52px;height:52px;margin-bottom:10px}
+    .elio-hneo{display:block;width:120px;margin:0 auto 6px}.elio-hneo helm-neo{display:block;width:120px}
     .elio-popout .elio-sk{padding:10px 12px;border-radius:14px}.elio-popout .elio-ski{width:32px;height:32px;border-radius:10px}.elio-popout .elio-ski svg{width:17px;height:17px}
     .elio-popout .elio-sk b{font-size:13px}.elio-popout .elio-sk small{font-size:11.5px}
     .elio-popout .elio-skills{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
@@ -12054,8 +12055,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   function elioBody(){ const el=document.getElementById("elio-body"); if(!el) return; elioFussBeob();
     if(!ELIO.verlauf.length&&!ELIO.denkt){
       el.classList.add("leer"); const vn=elioVorname(), gr=elioGruss(); const _p=document.getElementById("elio-panel"); if(_p) _p.classList.add("leer");
-      el.innerHTML=`<div class="elio-hallo">${POP?`<img class="elio-hmask" src="/bilder/elio/helm-neo-icon.png" alt="">`:""}<b>${esc0(gr.g)}${vn?", "+esc0(vn):""} <span class="elio-emo">${gr.e}</span></b>
+      el.innerHTML=`<div class="elio-hallo">${POP?`<span class="elio-neo-wrap elio-hneo"><img class="elio-ph" src="/bilder/elio/helm-neo-icon.png" alt="" draggable="false"><helm-neo id="elio-neo-hallo" style="--helm-neo-width:120px" aria-hidden="true"></helm-neo></span>`:""}<b>${esc0(gr.g)}${vn?", "+esc0(vn):""} <span class="elio-emo">${gr.e}</span></b>
         <p>${esc0(gr.sub)}</p></div>`;
+      if(POP) elioNeoDo("elio-neo-hallo",n=>{ try{ n.closest(".elio-neo-wrap").classList.add("bereit"); n.play("waving"); clearTimeout(ELIO._halloT); ELIO._halloT=setTimeout(()=>{ try{ if(document.getElementById("elio-neo-hallo")===n) n.play("idle",{loop:true}); }catch(e){} },2400); }catch(e){} });
       return;
     }
     el.classList.remove("leer"); { const _p=document.getElementById("elio-panel"); if(_p) _p.classList.remove("leer"); }
@@ -13438,7 +13440,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.233 · 10.12.2026";
+const APP_VERSION="1.97.234 · 10.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
