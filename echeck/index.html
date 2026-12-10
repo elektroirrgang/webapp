@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.182">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.183">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -10372,6 +10372,12 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-popout .elio-di.akt{background:var(--sec-c);color:var(--on-sec-c)}
     .elio-popout .elio-di.akt svg{color:var(--on-sec-c)}
     .elio-popout .elio-dfuss{border-top-color:color-mix(in srgb,var(--on-surface) 9%,transparent)}
+    /* PC-Fenster (Max 10.12.2026 „komplett beschissen“): Fußbereich der Seitenleiste untereinander statt nebeneinander (lief über die Eingabe),
+       Chat und Eingabe als mittige Spalte wie bei ChatGPT statt über die volle Fensterbreite */
+    .elio-popout .elio-dfuss{flex-direction:column;align-items:stretch;gap:2px;padding:8px 10px 12px}
+    .elio-popout .elio-dfuss .elio-prof{margin-top:6px}
+    .elio-popout .elio-body{padding-left:max(24px,calc((100% - 760px)/2));padding-right:max(24px,calc((100% - 760px)/2))}
+    .elio-popout .elio-fuss{padding:8px max(24px,calc((100% - 784px)/2)) 22px}
     /* ===== Handy-Seitenleiste im M3-Look (wie Desktop/App) ===== */
     .elio-draw{background:var(--sc-low,#f3f4f6);border-radius:0 24px 24px 0;box-shadow:6px 0 44px rgba(0,0,0,.3)}
     .elio-popout .elio-draw{border-radius:0;box-shadow:none}
@@ -11666,7 +11672,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.182 · 10.12.2026";
+const APP_VERSION="1.97.183 · 10.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};

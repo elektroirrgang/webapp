@@ -340,6 +340,12 @@
     .elio-popout .elio-di.akt{background:var(--sec-c);color:var(--on-sec-c)}
     .elio-popout .elio-di.akt svg{color:var(--on-sec-c)}
     .elio-popout .elio-dfuss{border-top-color:color-mix(in srgb,var(--on-surface) 9%,transparent)}
+    /* PC-Fenster (Max 10.12.2026 „komplett beschissen“): Fußbereich der Seitenleiste untereinander statt nebeneinander (lief über die Eingabe),
+       Chat und Eingabe als mittige Spalte wie bei ChatGPT statt über die volle Fensterbreite */
+    .elio-popout .elio-dfuss{flex-direction:column;align-items:stretch;gap:2px;padding:8px 10px 12px}
+    .elio-popout .elio-dfuss .elio-prof{margin-top:6px}
+    .elio-popout .elio-body{padding-left:max(24px,calc((100% - 760px)/2));padding-right:max(24px,calc((100% - 760px)/2))}
+    .elio-popout .elio-fuss{padding:8px max(24px,calc((100% - 784px)/2)) 22px}
     /* ===== Handy-Seitenleiste im M3-Look (wie Desktop/App) ===== */
     .elio-draw{background:var(--sc-low,#f3f4f6);border-radius:0 24px 24px 0;box-shadow:6px 0 44px rgba(0,0,0,.3)}
     .elio-popout .elio-draw{border-radius:0;box-shadow:none}
