@@ -2895,7 +2895,7 @@ button.hb-fz-c{cursor:pointer}button.hb-fz-c:active{filter:brightness(.95)}.hb-f
 .nfc-tr span:first-child{font-family:inherit;font-weight:700}
 .nfc-tr small{font-size:11px;font-weight:400;color:var(--on-sv);font-family:inherit}
 .nfc-leer{font-style:normal;color:var(--on-sv)}
-.nfc-foto{display:block;width:100%;max-height:420px;object-fit:contain;border-radius:14px;background:var(--sc)}
+.nfc-foto{display:block;width:100%;max-height:340px;object-fit:contain;border-radius:14px;background:var(--sc)}
 .nfc-fz{display:flex;align-items:center;gap:4px;margin-top:6px}.nfc-fz small{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--on-sv)}.nfc-fz .btn-text{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex:none}.nfc-fz .btn-text svg{width:18px;height:18px}
 .nfc-fbtn{display:inline-flex;align-items:center;gap:8px}
 .nfc-ta{width:100%;box-sizing:border-box;border:0;border-radius:12px;padding:10px 12px;background:var(--sc);color:var(--on-surface);font-family:inherit;font-size:14px;line-height:1.4;resize:vertical}
@@ -3183,3 +3183,10 @@ body.vff-an{overflow:hidden}
 .ve-kam,.ve-send{flex:none;width:52px;height:52px;border:0;border-radius:26px;display:grid;place-items:center;cursor:pointer}
 .ve-kam{background:var(--primary);color:var(--on-primary)}.ve-send{background:var(--sc-high);color:var(--on-surface)}
 .ve-kam .ic,.ve-send .ic{width:24px;height:24px}
+
+.nfc-pl .li .s+.h{margin-top:2px}
+.nfc-fk2{padding:12px;margin-top:12px}
+.nfc-fk2 .nfc-fbtn{width:100%;justify-content:center}
+.nfc-auf{margin-top:12px}.nfc-auf>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-radius:16px;background:var(--sc);font-weight:600;font-size:15px}
+.nfc-auf>summary::-webkit-details-marker{display:none}.nfc-auf>summary::after{content:"";width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .2s}
+.nfc-auf[open]>summary::after{transform:rotate(-135deg);margin-top:4px}.nfc-auf>section,.nfc-auf>.card{margin-top:8px}
