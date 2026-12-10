@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.230">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.231">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -10778,6 +10778,16 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-plk .av,.elio-plz .av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--sec-c);color:var(--on-sec-c)}.elio-plk .av .ic{width:22px;height:22px}
     .elio-plk .bib-kt small{white-space:normal}
     .elio-plb{height:36px!important;padding:0 16px!important;flex:none}
+    /* Plugins wie bei Claude: Deine Plugins als Liste, Verfügbare zweispaltig; Art-Umschalter als Segment */
+    .seg.ans-seg.elio-plseg button{flex:0 0 auto!important;width:auto!important;padding:0 18px!important;font:600 14px var(--font)!important;white-space:nowrap}
+    .elio-plgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:8px 12px}
+    .elio-plgrid>.li{border:0!important;border-radius:18px!important;background:var(--sc);align-items:flex-start;padding-top:14px;padding-bottom:14px}
+    .elio-plgrid>.li:hover{background:color-mix(in srgb,var(--on-surface) 6%,var(--sc))}
+    .elio-plbe{color:var(--on-surface)!important;white-space:normal!important}
+    .elio-plst{flex:none;padding:3px 10px;border-radius:10px;background:var(--wip-c,#FFEDB8);color:var(--on-wip-c,#4A3400);font:600 12.5px var(--font);margin-right:4px}
+    .elio-plmehr{flex:none;width:40px;height:40px;border:0;border-radius:20px;background:transparent;color:var(--on-sv);display:grid;place-items:center;cursor:pointer}
+    .elio-plmehr:hover{background:color-mix(in srgb,var(--on-surface) 8%,transparent)}.elio-plmehr .ic{width:22px;height:22px}
+    .elio-pldet{display:flex;align-items:center;gap:12px;margin:0 0 14px}.elio-pldet .av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--sec-c);color:var(--on-sec-c)}.elio-pldet .av .ic{width:22px;height:22px}
     .elio-avk{background:transparent!important}
     .elio-seitepop .li .av>svg:not(.ic){width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
     .elio-sleer2{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:72px 20px;color:var(--on-sv)}
@@ -11887,15 +11897,20 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     ["geplant","Geplant",'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',"pending"],
     ["plugins","Plugins",'<path d="M9 3v4M15 3v4"/><path d="M6.5 7h11v3.5a5.5 5.5 0 0 1-11 0z"/><path d="M12 16v5"/>',"kacheln"]];
   /* Plugins wie ein App-Store: aktivieren/deaktivieren, auf allen Geräten gleich (Abgleich). Die Funktionen werden nach und nach angebunden. */
-  const ELIO_PLUGINS=[["handbuch","Betriebshandbuch","Beantwortet Fragen aus dem Irrgang-Handbuch, z. B. zu Abläufen und Zuständigkeiten.","book",true],
-    ["normen","Normen und Vorschriften","Schlägt Prüffristen, Grenzwerte und Regeln nach.","paragraph",true],
-    ["dokumente","Dokumente und Tabellen","Erstellt Dokumente, Tabellen, Diagramme und Whiteboards als Artefakte.","doc",true],
-    ["termine","Termine","Legt Termine im Kalender an und erinnert dich rechtzeitig.","pending",false],
-    ["material","Material anfordern","Schreibt Materialanforderungen für Baustellen und Aufträge.","lager",false],
-    ["pruefen","Prüfen und kontrollieren","Prüft Messwerte gegen Grenzwerte und meldet Auffälligkeiten.","done",false],
-    ["kunden","Kunden und Aufträge","Findet Kunden, Standorte und Aufträge und fasst sie zusammen.","person",false],
-    ["mail","E-Mails","Entwirft Kundenmails, z. B. zum Prüfprotokoll oder Angebot.","mail",false]];
+  /* [id, Name, Kurztext, Symbol, Standard an, Art, bereit] – Art: wissen | werkzeug; bereit=false heißt: Elio kann es noch nicht */
+  const ELIO_PLUGINS=[["handbuch","Betriebshandbuch","Beantwortet Fragen aus dem Irrgang-Handbuch, z. B. zu Abläufen und Zuständigkeiten.","book",true,"wissen",true],
+    ["normen","Normen und Vorschriften","Schlägt Prüffristen, Grenzwerte und Regeln nach.","paragraph",true,"wissen",true],
+    ["dokumente","Dokumente und Tabellen","Erstellt Dokumente, Tabellen, Diagramme und Whiteboards als Artefakte.","doc",true,"werkzeug",true],
+    ["termine","Termine","Legt Termine im Kalender an und erinnert dich rechtzeitig.","pending",false,"werkzeug",false],
+    ["material","Material anfordern","Schreibt Materialanforderungen für Baustellen und Aufträge.","lager",false,"werkzeug",false],
+    ["pruefen","Prüfen und kontrollieren","Prüft Messwerte gegen Grenzwerte und meldet Auffälligkeiten.","done",false,"werkzeug",false],
+    ["kunden","Kunden und Aufträge","Findet Kunden, Standorte und Aufträge und fasst sie zusammen.","person",false,"wissen",false],
+    ["mail","E-Mails","Entwirft Kundenmails, z. B. zum Prüfprotokoll oder Angebot.","mail",false,"werkzeug",false]];
+  const elioPlugArt=p=>p[5]==="wissen"?"Wissen":"Werkzeug";
   function elioPlugAlle(){ let o={}; try{ o=JSON.parse(localStorage.getItem("elio_plugins")||"{}")||{}; }catch(e){} const r={}; ELIO_PLUGINS.forEach(p=>r[p[0]]=o[p[0]]!=null?!!o[p[0]]:p[4]); return r; }
+  function elioPlugDetail(id){ const p=ELIO_PLUGINS.find(x=>x[0]===id); if(!p) return; const an=elioPlugAlle()[id];
+    elioAppDlg(p[1],`<div class="elio-pldet"><span class="av">${aic(p[3])}</span><span class="s">${esc0(elioPlugArt(p))} · Von Elektro Irrgang</span></div><p style="margin:0 0 8px">${esc0(p[2])}</p>${p[6]?"":`<p class="meta" style="margin:0">Elio kann das noch nicht – das Plugin wird gerade angebunden. Aktivieren kannst du es trotzdem schon.</p>`}`,
+      `<button class="btn-text" data-elio="dlgzu">Schließen</button><button class="btn-text${an?" danger":""}" data-elio="plug" data-id="${id}">${an?"Deaktivieren":"Aktivieren"}</button>`); }
   function elioPlugSetz(id,an){ const o=elioPlugAlle(); o[id]=an; try{ localStorage.setItem("elio_plugins",JSON.stringify(o)); }catch(e){} elioEinstGeaendert(); }
   ELIO.sf=ELIO.sf||{};   /* Seitenfilter: {q, art, ans} je Seite */
   function elioNavSeite(k){ elioEinstZu(); ELIO.einst=k; const panel=document.getElementById("elio-panel"); if(!panel) return;
@@ -11917,10 +11932,13 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       if(ans==="kacheln") return `<div class="bib-raster">${A.map(r=>{ const n=elioArtNeu(r.art); return `<div class="bib-k" role="button" tabindex="0" data-elio="ausauf" data-id="${esc0(r.id)}"><span class="bib-kb elio-kbart" style="--fk:${n[1]}">${fi(n[2])}</span><span class="bib-kt"><b>${esc0(r.titel)}</b><small>${esc0(ELIO_ARTEN[r.art][0])} · ${esc0(elioWann(r.zeit||r.erstellt))}</small></span></div>`; }).join("")}</div>`;
       return `<div class="list">${A.map(r=>{ const n=elioArtNeu(r.art); return `<div class="li" role="button" tabindex="0" data-elio="ausauf" data-id="${esc0(r.id)}"><span class="av elio-avk">${elioKachel(n[1],fi(n[2]))}</span><span class="lt"><span class="h">${esc0(r.titel)}</span><span class="s">${esc0(ELIO_ARTEN[r.art][0])} · ${esc0(elioWann(r.zeit||r.erstellt))}</span></span>${aic("chev")}</div>`; }).join("")}</div>`; }
     if(k==="projekte") return q||art!=="alle"?`<p class="meta" style="margin:16px 4px">Nichts gefunden.</p>`:elioLeerHTML("Noch keine Projekte","Hier kommen später Chats, Dateien und Anweisungen zu einem Thema zusammen.");
-    if(k==="plugins"){ const S=elioPlugAlle(); const L=ELIO_PLUGINS.filter(p=>(art==="alle"||(art==="aktiv")===S[p[0]])&&(!q||(p[1]+" "+p[2]).toLowerCase().includes(q)));
+    if(k==="plugins"){ const S=elioPlugAlle(); const L=ELIO_PLUGINS.filter(p=>(art==="alle"||p[5]===art)&&(!q||(p[1]+" "+p[2]).toLowerCase().includes(q)));
       if(!L.length) return `<p class="meta" style="margin:16px 4px">Nichts gefunden.</p>`;
-      if(ans==="liste") return `<div class="list">${L.map(p=>`<div class="li elio-plz"><span class="av">${aic(p[3])}</span><span class="lt"><span class="h">${esc0(p[1])}</span><span class="s">${esc0(p[2])}</span></span><button class="${S[p[0]]?"btn-tonal":"btn-filled"} elio-plb" data-elio="plug" data-id="${p[0]}">${S[p[0]]?"Aktiv":"Aktivieren"}</button></div>`).join("")}</div>`;
-      return `<div class="bib-raster elio-plraster">${L.map(p=>`<div class="bib-k elio-plk"><span class="elio-plkopf"><span class="av">${aic(p[3])}</span><button class="${S[p[0]]?"btn-tonal":"btn-filled"} elio-plb" data-elio="plug" data-id="${p[0]}">${S[p[0]]?"Aktiv":"Aktivieren"}</button></span><span class="bib-kt"><b>${esc0(p[1])}</b><small>${esc0(p[2])}</small></span></div>`).join("")}</div>`; }
+      const an=L.filter(p=>S[p[0]]), aus=L.filter(p=>!S[p[0]]);
+      const unter=p=>`${elioPlugArt(p)} · Von Elektro Irrgang`;
+      const deine=an.length?`<div class="sec-lbl">Deine Plugins</div><div class="list">${an.map(p=>`<div class="li" role="button" tabindex="0" data-elio="plugdet" data-id="${p[0]}"><span class="av">${aic(p[3])}</span><span class="lt"><span class="h">${esc0(p[1])}</span><span class="s">${esc0(unter(p))}</span></span>${p[6]?"":`<span class="elio-plst">Noch in Arbeit</span>`}<button class="elio-plmehr" data-elio="plugmenu" data-id="${p[0]}" aria-label="Mehr">${aic("more")}</button></div>`).join("")}</div>`:"";
+      const verf=aus.length?`<div class="sec-lbl">Verfügbar</div><div class="elio-plgrid">${aus.map(p=>`<div class="li" role="button" tabindex="0" data-elio="plugdet" data-id="${p[0]}"><span class="av">${aic(p[3])}</span><span class="lt"><span class="h">${esc0(p[1])}</span><span class="s elio-plbe">${esc0(p[2])}</span><span class="s">${esc0(unter(p))}</span></span></div>`).join("")}</div>`:"";
+      return deine+verf; }
     return ""; }
   function elioSucheListe(q){ q=String(q||"").trim().toLowerCase();
     const L=(ELIO.chats||[]).filter(c=>!q||String(c.titel||"").toLowerCase().includes(q)||(c.verlauf||[]).some(m=>String(m.text||"").toLowerCase().includes(q)));
@@ -11937,7 +11955,10 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     else if(k==="artefakte") inh=elioSKopf("artefakte","Artefakte durchsuchen",true)+elioSChips("artefakte",[["alle","Alle"],["dokument","Dokumente"],["tabelle","Tabellen"],["daten","Daten"],["whiteboard","Whiteboards"]])+`<div id="elio-sres">${elioSInhalt("artefakte")}</div>`;
     else if(k==="projekte") inh=elioSKopf("projekte","Projekte durchsuchen",true)+elioSChips("projekte",[["alle","Alle"],["aktiv","Aktiv"],["archiv","Archiviert"]])+`<div id="elio-sres">${elioSInhalt("projekte")}</div>`;
     else if(k==="geplant") inh=elioLeerHTML("Nichts geplant","Hier stehen später Aufgaben, die Elio zu einer festen Zeit für dich erledigt.");
-    else if(k==="plugins") inh=`<p class="meta" style="margin:0 4px 14px">Hier aktivierst du, was Elio für dich erledigen darf. Gilt auf allen deinen Geräten.</p>`+elioSKopf("plugins","Plugins durchsuchen",true)+elioSChips("plugins",[["alle","Alle"],["aktiv","Aktiv"],["verfuegbar","Verfügbar"]])+`<div id="elio-sres">${elioSInhalt("plugins")}</div>`;
+    else if(k==="plugins"){ const an=(ELIO.sf.plugins||{}).art||"alle";
+      inh=`<div class="bib-kopf"><div class="search">${aic("search")}<input class="elio-sq" data-k="plugins" type="search" placeholder="Suchen" value="${esc0((ELIO.sf.plugins||{}).q||"")}" autocomplete="off" aria-label="Suchen"></div>
+        <div class="seg ans-seg elio-ans elio-plseg" role="group" aria-label="Art">${[["alle","Alle"],["wissen","Wissen"],["werkzeug","Werkzeuge"]].map(([v,t])=>`<button data-elio="sart" data-k="plugins" data-v="${v}" aria-pressed="${v===an}">${t}</button>`).join("")}</div></div>
+        <div id="elio-sres">${elioSInhalt("plugins")}</div>`; }
     return `<div class="elio-einst elio-einstpop elio-seitepop" id="elio-einst" data-seite="${k}"><div class="elio-epkopf"><b>${T}</b></div><div class="elio-epinh"><div class="narrow">${inh}</div></div></div>`; }
   document.addEventListener("input",e=>{ const t=e.target; if(t&&t.classList&&t.classList.contains("elio-sq")){ const k=t.dataset.k; ELIO.sf[k]=Object.assign({},ELIO.sf[k],{q:t.value}); const r=document.getElementById("elio-sres"); if(r) r.innerHTML=elioSInhalt(k); } });
   function elioSNeu(k){ const r=document.getElementById("elio-sres"); if(r) r.innerHTML=elioSInhalt(k); }
@@ -13058,7 +13079,10 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     if(a==="sart"){ const k=t.dataset.k; ELIO.sf[k]=Object.assign({},ELIO.sf[k],{art:t.dataset.v}); t.parentElement.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c===t))); elioSNeu(k); return; }
     if(a==="sans"){ const k=t.dataset.k; let o={}; try{ o=JSON.parse(localStorage.getItem("elio_seitenans")||"{}")||{}; }catch(_){} o[k]=t.dataset.v; try{ localStorage.setItem("elio_seitenans",JSON.stringify(o)); }catch(_){}
       t.parentElement.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===t))); elioSNeu(k); return; }
-    if(a==="plug"){ const id=t.dataset.id, an=!elioPlugAlle()[id]; elioPlugSetz(id,an); elioSNeu("plugins"); const p=ELIO_PLUGINS.find(x=>x[0]===id); if(typeof toast==="function") toast(`${p?p[1]:"Plugin"} ${an?"aktiviert":"deaktiviert"}`); return; }
+    if(a==="plugdet"){ if(e.target.closest('[data-elio="plugmenu"]')) return; elioPlugDetail(t.dataset.id); return; }
+    if(a==="plugmenu"){ e.stopPropagation(); const id=t.dataset.id; ELIO._frei={key:"plm-"+id,html:`<button class="elio-mi" data-elio="plugdet2" data-id="${id}"><span><b>Details</b></span></button><button class="elio-mi rot" data-elio="plug" data-id="${id}"><span><b>Deaktivieren</b></span></button>`}; elioDMenu(ELIO._frei.key,t); return; }
+    if(a==="plugdet2"){ elioDMenuZu(); elioPlugDetail(t.dataset.id); return; }
+    if(a==="plug"){ elioDMenuZu(); elioDlgZu(); const id=t.dataset.id, an=!elioPlugAlle()[id]; elioPlugSetz(id,an); elioSNeu("plugins"); const p=ELIO_PLUGINS.find(x=>x[0]===id); if(typeof toast==="function") toast(`${p?p[1]:"Plugin"} ${an?"aktiviert":"deaktiviert"}`); return; }
     if(a==="leerenfrage"){ elioFrage("Verlauf löschen?","Alle Chats werden gelöscht – auf allen Geräten, auf denen du mit Elio arbeitest. Das lässt sich nicht rückgängig machen.","Löschen","leerenok"); return; }
     if(a==="leerenok"){ elioDlgZu(); elioLeeren(); if(ELIO.einst) elioEinstAuf(); if(typeof toast==="function") toast("Verlauf gelöscht"); return; }
     if(a==="sprechfrage"){ elioFrage("Sprachausgabe testen?","Elio sagt einen kurzen Satz über den Lautsprecher. Achte darauf, dass der Ton an ist.","Abspielen","sprechtest"); return; }
@@ -13317,7 +13341,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.230 · 10.12.2026";
+const APP_VERSION="1.97.231 · 10.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
