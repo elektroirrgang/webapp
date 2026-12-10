@@ -2425,11 +2425,25 @@
   let _blickRAF=0,_blickEv=null,_blickOn=false,_blickAktiv=false;
   const BLICK_R=170;   /* nur in kleinem Radius um Elio reagieren */
   function elioBlickZiel(){ const el=document.getElementById("elio-neo-kopf"); if(!el||typeof el.look!=="function") return null; const w=el.closest(".elio-neo-wrap"); if(w&&!w.classList.contains("bereit")) return null; return el; }
-  function elioBlickMove(e){ _blickEv=e; if(_blickRAF) return; _blickRAF=requestAnimationFrame(()=>{ _blickRAF=0; const el=elioBlickZiel(),ev=_blickEv; if(!el||!ev) return; const r=el.getBoundingClientRect(); if(!r.width) return; const dx=ev.clientX-(r.left+r.width/2), dy=ev.clientY-(r.top+r.height/2); const d2=dx*dx+dy*dy;
-    if(d2>BLICK_R*BLICK_R){ if(_blickAktiv){ _blickAktiv=false; try{ el.play("idle"); }catch(e){} } return; }   /* ausserhalb des Radius: zurueck in idle */
-    if(d2<140) return;   /* Totzone direkt am Kopf */
-    /* Konvention des Sprites: 0 oben, im Uhrzeigersinn */ const ang=Math.atan2(dx,-dy)*180/Math.PI; try{ el.look(ang); _blickAktiv=true; }catch(e){} }); }
-  function elioBlickWeg(){ _blickAktiv=false; const el=elioBlickZiel(); if(el){ try{ el.play("idle"); }catch(e){} } }
+  /* Blick folgt der Maus – ruhig (Max 10.12.2026: „nicht so hektisch, als wenn du kirre bist“):
+     Winkel wird weich nachgezogen, Richtung wechselt erst mit Abstand (Hysterese) und höchstens alle 160 ms,
+     große Totzone am Kopf, beim Verlassen des Radius erst nach kurzer Pause zurück. Läuft Elio gerade (denkt, schreibt, hört), bleibt die Animation. */
+  let _blickZiel=null,_blickIst=null,_blickSek=null,_blickZeit=0,_blickWegT=0;
+  const _winkelDiff=(a,b)=>((b-a+540)%360)-180;
+  function elioBlickTick(){ _blickRAF=0; const el=elioBlickZiel(); if(!el||_blickZiel==null) return;
+    if(_blickIst==null) _blickIst=_blickZiel; const d=_winkelDiff(_blickIst,_blickZiel); _blickIst=(_blickIst+d*0.18+360)%360;
+    const sek=((Math.round(_blickIst/22.5)%16)+16)%16, jetzt=performance.now();
+    const weitWeg=_blickSek==null||Math.abs(_winkelDiff(_blickSek*22.5,_blickIst))>22.5*0.75;
+    if(sek!==_blickSek&&weitWeg&&jetzt-_blickZeit>160){ _blickSek=sek; _blickZeit=jetzt; try{ el.look(sek*22.5); _blickAktiv=true; }catch(e){} }
+    if(Math.abs(d)>0.8) _blickRAF=requestAnimationFrame(elioBlickTick); }
+  function elioBlickMove(e){ const el=elioBlickZiel(); if(!el) return; if(ELIO.denkt||ELIO.streamt||ELIO.hoert) return;
+    const r=el.getBoundingClientRect(); if(!r.width) return; const dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2), d2=dx*dx+dy*dy;
+    if(d2>BLICK_R*BLICK_R*1.1){ if(_blickAktiv&&!_blickWegT) _blickWegT=setTimeout(()=>{ _blickWegT=0; _blickAktiv=false; _blickZiel=_blickIst=_blickSek=null; try{ el.play("idle"); }catch(_){} },700); return; }
+    clearTimeout(_blickWegT); _blickWegT=0;
+    if(d2<44*44) return;   /* Totzone am Kopf: hier springt der Winkel sonst wild */
+    _blickZiel=(Math.atan2(dx,-dy)*180/Math.PI+360)%360;   /* Sprite: 0 oben, im Uhrzeigersinn */
+    if(!_blickRAF) _blickRAF=requestAnimationFrame(elioBlickTick); }
+  function elioBlickWeg(){ _blickAktiv=false; _blickZiel=_blickIst=_blickSek=null; clearTimeout(_blickWegT); _blickWegT=0; const el=elioBlickZiel(); if(el){ try{ el.play("idle"); }catch(e){} } }
   function elioBlickAn(){ if(_blickOn) return; _blickOn=true; document.addEventListener("pointermove",elioBlickMove,{passive:true}); document.addEventListener("mouseleave",elioBlickWeg); window.addEventListener("blur",elioBlickWeg); }
   function elioBlickAus(){ if(!_blickOn) return; _blickOn=false; document.removeEventListener("pointermove",elioBlickMove); document.removeEventListener("mouseleave",elioBlickWeg); window.removeEventListener("blur",elioBlickWeg); if(_blickRAF){cancelAnimationFrame(_blickRAF);_blickRAF=0;} }
   /* Seite hinter dem Panel sperren (nur in-app; Popout hat eh overflow:hidden) */
