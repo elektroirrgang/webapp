@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.200">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.201">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -9817,6 +9817,11 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-popout .elio-panel.drawon:not(.leer) .elio-fuss{left:260px}
     .elio-popout .elio-panel.seiteon:not(.leer) .elio-fuss{right:calc(var(--elio-sw,460px) + 12px)}
     .elio-popout .elio-panel.seitevoll .elio-fuss{display:none}
+    /* Senden wie bei Claude: schlichtes Enter-Symbol statt rundem Messenger-Knopf, immer sichtbar, ausgegraut ohne Text (Max 10.12.2026) */
+    .elio-popout .elio-send{display:flex!important;background:transparent!important;color:var(--on-sv,#6a6f78);opacity:.45;border-radius:9px;width:34px;height:34px}
+    .elio-popout .elio-send svg{width:20px;height:20px}
+    .elio-popout .elio-pill.hat .elio-send{opacity:1;color:var(--on-surface,#1b1b1f)}
+    .elio-popout .elio-pill.hat .elio-send:hover{background:var(--sc,#EFF0F3)!important}
     /* Karte im Chat */
     .elio-auskarte .elio-fk{width:30px;height:30px;border-radius:8px}.elio-auskarte .elio-fk svg{width:18px;height:18px}
     .elio-fk{width:26px;height:26px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--fk);background:color-mix(in srgb,var(--fk) 14%,transparent)}
@@ -11462,7 +11467,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
           <span class="elio-sp"></span>
           ${SR?`<button class="elio-micbtn" data-elio="mic" aria-label="Sprechen" title="Diktieren">${MIC}</button>`:""}
           <button class="elio-micbtn elio-callbtn" data-elio="call" aria-label="Sprachmodus" title="Sprachmodus">${sv('<path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/>')}</button>
-          <button class="elio-send" data-elio="senden" aria-label="Senden">${UP}</button>
+          <button class="elio-send" data-elio="senden" aria-label="Senden" title="Senden (Enter)">${POP?sv('<path d="M20 5v7a3 3 0 0 1-3 3H5"/><path d="M9 11l-4 4 4 4"/>'):UP}</button>
         </div>
         ${SR?`<div class="elio-rec"><button class="elio-rx" data-elio="micab" aria-label="Abbrechen">${XMINI}</button>${WELLE}<button class="elio-rstop" data-elio="micstop" aria-label="Aufnahme stoppen">${STOP}</button><button class="elio-rok" data-elio="micok" aria-label="Senden">${UP}</button></div>`:""}
       </div></div>
@@ -11905,7 +11910,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.200 · 10.12.2026";
+const APP_VERSION="1.97.201 · 10.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
