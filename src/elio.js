@@ -916,7 +916,10 @@
     /* Logo in einer Flucht: links mit den Symbolen der Einträge, Höhe mittig zur Kopfzeile (Max 10.12.2026) */
     .elio-popout .elio-dlogo{box-sizing:border-box;height:var(--elio-kopfh,56px);padding:0 0 0 28px}
     .elio-popout .elio-pfz{align-items:center}
-    .elio-popout .elio-pfz .elio-gbtn{align-self:center;width:40px;height:40px;border-radius:20px;margin:0}
+    .elio-popout .elio-pfz .elio-gbtn{align-self:center;width:52px;height:52px;border-radius:26px;margin:0}   /* gleich hoch wie die Profil-Pille daneben (Max 10.12.2026) */
+    /* Seitenleiste rechts oben und unten abgerundet wie die Leisten der Apps, Seitenbereich oben links (Max 10.12.2026) */
+    .elio-popout .elio-draw{border-radius:0 28px 28px 0!important}
+    .elio-popout .elio-seite{border-top-left-radius:28px!important}
     /* Titel laufen hinten weich aus statt „…“ (wie bei Claude); Leiste breiter ziehen zeigt mehr */
     .elio-popout .elio-dlist .elio-dt{flex:1;text-overflow:clip;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
     .elio-popout .elio-dlist .elio-di:not(:hover):not(.akt) .elio-chatmenu{width:0;margin:0;overflow:hidden}
