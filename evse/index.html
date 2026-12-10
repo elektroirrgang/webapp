@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.241">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.242">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7241,7 +7241,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.241 · 10.12.2026";
+const APP_VERSION="1.97.242 · 10.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -15095,6 +15095,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-popout .elio-re.akt::before{background:radial-gradient(circle at 0 0,transparent 9.5px,var(--rb) 10px)!important}
     .elio-popout .elio-re.akt::after{background:radial-gradient(circle at 100% 0,transparent 9.5px,var(--rb) 10px)!important}
     .elio-popout .elio-sinhalt>.elio-rbar{background:var(--rb);border-bottom:1px solid var(--rlin)}
+    .elio-popout .elio-sinhalt>.elio-rbar{margin-bottom:10px}   /* Luft zwischen Werkzeugzeile und Inhalt, z. B. Formelzeile (Max 10.12.2026) */
     .elio-popout .elio-urlw{background:var(--rf)}
     .elio-wbw{border-radius:0!important}
     /* Browser-Reiter Variante A (Max 10.12.2026): Adressfeld als sichtbare Pille mit Weltkugel, davor Zurück/Vor/Neu laden; aktiver Reiter im selben Ton */

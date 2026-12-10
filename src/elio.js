@@ -622,6 +622,7 @@
     .elio-popout .elio-re.akt::before{background:radial-gradient(circle at 0 0,transparent 9.5px,var(--rb) 10px)!important}
     .elio-popout .elio-re.akt::after{background:radial-gradient(circle at 100% 0,transparent 9.5px,var(--rb) 10px)!important}
     .elio-popout .elio-sinhalt>.elio-rbar{background:var(--rb);border-bottom:1px solid var(--rlin)}
+    .elio-popout .elio-sinhalt>.elio-rbar{margin-bottom:10px}   /* Luft zwischen Werkzeugzeile und Inhalt, z. B. Formelzeile (Max 10.12.2026) */
     .elio-popout .elio-urlw{background:var(--rf)}
     .elio-wbw{border-radius:0!important}
     /* Browser-Reiter Variante A (Max 10.12.2026): Adressfeld als sichtbare Pille mit Weltkugel, davor Zurück/Vor/Neu laden; aktiver Reiter im selben Ton */
