@@ -64,15 +64,43 @@ export class HelmNeo extends HTMLElement {
     this.#atlas = atlas;
     this.#data = data;
     try { this.style.setProperty('--hn-ar', (data.cell.width / data.cell.height).toFixed(4)); } catch (e) {}
-    const rs = Math.min(3, Math.max(1, Math.round(window.devicePixelRatio || 1)));
-    this.rScale = rs;
-    this.#canvas.width = data.cell.width * rs;
-    this.#canvas.height = data.cell.height * rs;
-    this.#ctx.imageSmoothingEnabled = true;
-    try { this.#ctx.imageSmoothingQuality = 'high'; } catch (e) {}
+    this.#groesse();
+    if (!this.#ro && window.ResizeObserver) { this.#ro = new ResizeObserver(() => { if (this.#groesse()) this.#draw(); }); this.#ro.observe(this); }
     this.play('idle');
     this.dispatchEvent(new Event('petready'));
     return true;
+  }
+
+  /* Schärfe (10.12.2026): Leinwand genau in Anzeigegröße × Bildschirmdichte zeichnen und das Sprite-Sheet
+     vorher in Halbschritten verkleinern – sonst verkleinert der Browser 384 px in einem Schritt auf ~40 px und es wird matschig.
+     Attribut zoom="2.2" rendert schärfer, wenn die Figur per CSS-transform vergrößert wird. */
+  #ro = null; #stufen = new Map();
+  static get observedAttributes() { return ['zoom']; }
+  attributeChangedCallback() { if (this.#data && this.#groesse()) this.#draw(); }
+  #groesse() {
+    const data = this.#data; if (!data) return false;
+    const cssW = this.offsetWidth || parseFloat(getComputedStyle(this).width) || data.cell.width;
+    const zoom = Math.max(1, parseFloat(this.getAttribute('zoom')) || 1);
+    const s = Math.min(3, Math.max(0.05, cssW * zoom * (window.devicePixelRatio || 1) / data.cell.width));
+    const w = Math.max(1, Math.round(data.cell.width * s)), h = Math.max(1, Math.round(data.cell.height * s));
+    if (this.rScale === s && this.#canvas.width === w) return false;
+    this.rScale = s; this.#canvas.width = w; this.#canvas.height = h;
+    this.#ctx.imageSmoothingEnabled = true;
+    try { this.#ctx.imageSmoothingQuality = 'high'; } catch (e) {}
+    return true;
+  }
+  #quelle(s) {
+    let k = 1; while (k / 2 >= s) k /= 2;
+    if (k === 1) return { img: this.#atlas, k: 1 };
+    let st = this.#stufen.get(k); if (st) return st;
+    let cur = this.#atlas, ck = 1;
+    while (ck > k) {
+      const nk = ck / 2, c = document.createElement('canvas');
+      c.width = Math.round(this.#data.size.width * nk); c.height = Math.round(this.#data.size.height * nk);
+      const x = c.getContext('2d'); x.imageSmoothingEnabled = true; try { x.imageSmoothingQuality = 'high'; } catch (e) {}
+      x.drawImage(cur, 0, 0, c.width, c.height); cur = c; ck = nk;
+    }
+    st = { img: cur, k }; this.#stufen.set(k, st); return st;
   }
 
   play(name, { loop } = {}) {
@@ -187,11 +215,11 @@ export class HelmNeo extends HTMLElement {
   #draw() {
     const f = this.#frame, ctx = this.#ctx;
     if (!f || !ctx || !this.#atlas) return;
-    const rs = this.rScale || 1;
+    const rs = this.rScale || 1, q = this.#quelle(rs);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.#canvas.width, this.#canvas.height);
     ctx.setTransform(rs, 0, 0, rs, 0, 0);
-    ctx.drawImage(this.#atlas, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h);
+    ctx.drawImage(q.img, f.x * q.k, f.y * q.k, f.w * q.k, f.h * q.k, 0, 0, f.w, f.h);
     const lens = f.lampLens;
     if (!lens || this.#lamp >= 1) return;
     ctx.save();
