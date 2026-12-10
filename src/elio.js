@@ -611,6 +611,11 @@
     .elio-popout .elio-panel.seitevoll .elio-seite{left:0!important;width:auto!important;border-left:0}
     .elio-popout .elio-panel.seitevoll.drawon .elio-seite{left:260px!important}
     .elio-wbw{border-radius:0!important}
+    /* Reiterleiste: „+“ und Vergrößern auf derselben Mittellinie wie die Reiter (Reiter 34px, Knöpfe 28px → 3px Abstand unten) */
+    .elio-popout .elio-sreiter>.elio-kb2,.elio-popout .elio-sreiter>.elio-mb{align-self:flex-end!important;margin:0 0 3px 2px!important;width:28px;height:28px;border-radius:50%}
+    .elio-popout .elio-sreiter>.elio-mb{width:auto;border-radius:14px;padding:0 10px}
+    .elio-popout .elio-sreiter>.elio-kb2 svg{width:16px;height:16px}
+    .elio-popout .elio-sreiter>.elio-kb2:last-child{margin-right:4px!important}
     /* Karte im Chat */
     .elio-auskarte .elio-fk{width:30px;height:30px;border-radius:8px}.elio-auskarte .elio-fk svg{width:18px;height:18px}
     .elio-fk{width:26px;height:26px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--fk);background:color-mix(in srgb,var(--fk) 14%,transparent)}
@@ -1691,7 +1696,7 @@
     s.querySelector(".elio-sreiter").innerHTML=R.map(r=>`<span class="elio-re${akt&&r.id===akt.id?" akt":""}" data-elio="reiter" data-id="${r.id}" title="${esc0(r.titel)}">${ico(r)}<span class="elio-ret">${esc0(r.titel)}</span><button class="elio-rex" data-elio="reiterzu" data-id="${r.id}" aria-label="Reiter schließen">${XMINI}</button></span>`).join("")
       +`<button class="elio-kb2" data-elio="splus" title="Hinzufügen">${PLUS}</button><span class="elio-sp"></span>`
       +(ELIO.seiteVoll?`<button class="elio-mb elio-chatzeig" data-elio="seitevoll">${sv('<path d="M10 14L3 21M3 15v6h6M14 10l7-7M21 9V3h-6"/>')}Chat anzeigen</button>`
-        :`<button class="elio-kb2" data-elio="seitevoll" title="Seitenbereich vergrößern">${sv('<path d="M14 10l7-7M15 3h6v6M10 14l-7 7M9 21H3v-6"/>')}</button><button class="elio-kb2" data-elio="seite" title="Seitenbereich schließen">${XMINI}</button>`);
+        :`<button class="elio-kb2" data-elio="seitevoll" title="Seitenbereich vergrößern">${sv('<path d="M14 10l7-7M15 3h6v6M10 14l-7 7M9 21H3v-6"/>')}</button>`);
     s.classList.toggle("erstakt",!!(akt&&R[0]&&R[0].id===akt.id));
     /* Werkzeug-Reiter nicht bei jedem Auffrischen neu aufbauen – sonst gehen Cursor, Auswahl und Zeichnung verloren */
     const SI=s.querySelector(".elio-sinhalt");
