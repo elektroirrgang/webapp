@@ -270,3 +270,9 @@ _kopf = (root / "src/kopf.js").read_text(encoding="utf-8")
     + "window.__APP_IC=IC; window.__SYNC_P=SYNC_P; window.__SF_IC=SF_IC;\n"
     + "window.__appIcon=function(n){ return '<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"'+(IC[n]||'')+'\"/></svg>'; };\n"
     + "window.__sfSvg=function(k){ return '<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"'+(SF_IC[k]||'')+'\"/></svg>'; };\n})();\n", encoding="utf-8")
+
+# Elio-Fenster: Versionsanhang an alle eigenen Dateien, sonst lädt der Browser nach einem Update noch den alten Stand (Max 10.12.2026)
+_ver = (root / "VERSION").read_text(encoding="utf-8").strip()
+_ei = (root / "elio/index.html").read_text(encoding="utf-8")
+_ei2 = _re.sub(r'((?:src|href)="/(?:src|elio)/[^"?]+\.(?:js|css))(?:\?v=[^"]*)?"', lambda m: m.group(1) + "?v=" + _ver + '"', _ei)
+if _ei2 != _ei: (root / "elio/index.html").write_text(_ei2, encoding="utf-8")
