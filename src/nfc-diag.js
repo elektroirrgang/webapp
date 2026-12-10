@@ -288,7 +288,7 @@ function nfcExportWaehlen(){ const P=NFC_PROFILE[NFC_ST.profil]; if(!P){ NFC_ST.
   i.click(); }
 
 /* ---- Foto, Notiz, Export ---- */
-function nfcFotoWaehlen(id){ const i=document.createElement("input"); i.type="file"; i.accept="image/*"; i.setAttribute("capture","environment");
+function nfcFotoWaehlen(id){ const i=document.createElement("input"); i.type="file"; i.accept="image/*"; /* ohne capture: Android bietet Kamera und Galerie an (Max 10.12.2026) */
   i.onchange=()=>{ const f=i.files&&i.files[0], s=nfcScan(id); if(!f||!s) return; const r=new FileReader();
     r.onload=async()=>{ s.foto={name:f.name,typ:f.type,groesse:f.size,zugeordnet:new Date().toISOString(),dataUrl:r.result}; try{ await nfcSichern(s); toast("Foto zugeordnet"); }catch(e){ toast("Foto nicht gespeichert: "+e.message); } render(); };
     r.readAsDataURL(f); }; i.click(); }
