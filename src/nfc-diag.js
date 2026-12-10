@@ -340,27 +340,29 @@ function nfcMftKarte(d){ if(!d) return "";
     ${d.textFelder?z("Text-Datensatz",d.textFelder.map((t,i)=>["Seriennummer","Kalibrierdatum","Firmware"][i]?`${["Seriennummer","Kalibrierdatum","Firmware"][i]} ${t}`:t).join(" · ")):""}
     <p class="nfc-hw">Spannungen und Lim/F Ik sind fest skaliert vermutet (0,1 V bzw. 0,1 A bzw. 0,01) – noch nicht bestätigt.</p></section>`; }
 function nfcDetail(s){
-  const P=NFC_PROFILE[s.profil.k]||{}, d=nfcDeutung(s), X=s.export;
+  const P=NFC_PROFILE[s.profil.k]||{}, d=nfcDeutung(s), X=s.export, pp=s.aufgabe&&nfcPlanPunkt(s.aufgabe), n=(s.records||[]).length;
+  /* Aufbau 10.12.2026 (Max: Zuordnung versteckt, Foto-Bereich verbuggt): oben Messliste und Foto, dann Werte, Details und Rohdaten zum Aufklappen */
   return `<div class="narrow nfc">
-    <section class="card"><div class="nfc-z"><span>Prüfgerät</span><b>${esc(s.profil.name)}<small>${esc(P.art||"")} · ${esc(P.bereich||"")} · Angabe des Benutzers, nicht erkannt</small></b></div>
+    <div class="list nfc-pl"><div class="li" role="button" tabindex="0" data-act="nfcPlanDlg" data-id="${esc(s.id)}"><span class="lt"><span class="s">Messliste</span><span class="h">${esc(pp?pp.t:"Nicht zugeordnet – antippen zum Zuordnen")}</span></span>${icon("chev")}</div></div>
+    <section class="card nfc-fk2">
+      ${s.foto?`<img class="nfc-foto" src="${esc(s.foto.dataUrl)}" alt="Foto vom Prüfgerät"><div class="nfc-fz"><small>${esc(nfcUhr(s.zeit))}</small><button type="button" class="btn-text" data-act="nfcFoto" data-id="${esc(s.id)}">${icon("cam")}Ersetzen</button><button type="button" class="btn-text" data-act="nfcFotoWeg" data-id="${esc(s.id)}">Entfernen</button></div>`
+        :`<button type="button" class="btn-tonal nfc-fbtn" data-act="nfcFoto" data-id="${esc(s.id)}">${icon("cam")}Foto vom Display hinzufügen</button>`}
+      <label class="nfc-lbl" for="nfcNotiz">Notiz</label>
+      <textarea id="nfcNotiz" class="nfc-ta" data-id="${esc(s.id)}" rows="2" placeholder="optional">${esc(s.notiz||"")}</textarea></section>
+    ${s.profil.k==="pat"?nfcPatKarte(d):s.profil.k==="mft"&&d?nfcMftKarte(d):`<p class="nfc-hw">${esc(s.profil.name)}: noch keine Decodierung – es werden nur Rohdaten gezeigt.</p>`}
+    <details class="nfc-auf"><summary>Scan-Details</summary><section class="card">
+      <div class="nfc-z"><span>Prüfgerät</span><b>${esc(s.profil.name)}<small>${esc(P.art||"")} · Angabe des Benutzers, nicht erkannt</small></b></div>
       <div class="nfc-z"><span>Zeitpunkt</span><b>${esc(nfcUhr(s.zeit))}</b></div>
       <div class="nfc-z"><span>Quelle</span><b>${esc(NFC_QUELLE[s.quelle]||s.quelle)}${s.datei?`<small>${esc(s.datei)}</small>`:""}</b></div>
       ${s.tagKennung?`<div class="nfc-z"><span>Tag-Kennung</span><b class="nfc-mono">${esc(s.tagKennung)}</b></div>`:""}
       ${X?`<div class="nfc-z"><span>Speicherabbild</span><b>${X.speicherLaenge} Bytes · ${esc(X.layout||"")} · NDEF ab Byte ${X.ndefOffset}, ${X.ndefLaenge} Bytes${X.luecken?` · ${X.luecken} Lücken`:""}${X.warnungen&&X.warnungen.length?`<small>${esc(X.warnungen.join(" · "))}</small>`:""}</b></div>`:""}
       <div class="nfc-z"><span>App</span><b>${esc(s.app||"")} ${esc(s.version||"")}</b></div>
-      <div class="nfc-z nfc-z-btn"><span>Messliste</span><b>${esc(s.aufgabe&&nfcPlanPunkt(s.aufgabe)?nfcPlanPunkt(s.aufgabe).t:"Nicht zugeordnet")}</b><button type="button" class="btn-text" data-act="nfcPlanDlg" data-id="${esc(s.id)}">Ändern</button></div></section>
-    <div class="sec-lbl">Datensätze (${(s.records||[]).length})</div>
-    ${(s.records||[]).length?s.records.map(r=>nfcRecordKarte(r,s)).join(""):`<section class="card"><p class="nfc-hw" style="margin:0">Keine NDEF-Datensätze im Tag.</p></section>`}
-    ${s.profil.k==="pat"?nfcPatKarte(d):s.profil.k==="mft"&&d?nfcMftKarte(d):`<p class="nfc-hw">${esc(s.profil.name)}: noch keine Decodierung – es werden nur Rohdaten gezeigt. Referenzdaten sammeln: Foto vom Display und Notiz zu jedem Scan.</p>`}
-    <div class="sec-lbl">Angezeigtes Messergebnis</div>
-    <section class="card">
-      ${s.foto?`<img class="nfc-foto" src="${esc(s.foto.dataUrl)}" alt="Foto vom Prüfgerät"><div class="nfc-fz"><small>${esc(s.foto.name||"Foto")} · ${Math.round((s.foto.groesse||0)/1024)} KB</small><button type="button" class="btn-text" data-act="nfcFoto" data-id="${esc(s.id)}">${icon("cam")}Ersetzen</button><button type="button" class="btn-text" data-act="nfcFotoWeg" data-id="${esc(s.id)}">Entfernen</button></div>`
-        :`<button type="button" class="btn-tonal nfc-fbtn" data-act="nfcFoto" data-id="${esc(s.id)}">${icon("cam")}Foto vom Display zuordnen</button>`}
-      <label class="nfc-lbl" for="nfcNotiz">Notiz (optional)</label>
-      <textarea id="nfcNotiz" class="nfc-ta" data-id="${esc(s.id)}" rows="3" placeholder="z. B. PASS; RISO > 19,99 MΩ; IEA < 0,20 mA">${esc(s.notiz||"")}</textarea></section>
-    <div class="kdo-knoepfe nfc-knoepfe"><button type="button" class="btn-text danger" data-act="nfcWeg" data-id="${esc(s.id)}">${icon("del")}Scan löschen</button><span style="flex:1"></span>
+      ${s.foto?`<div class="nfc-z"><span>Foto</span><b>${esc(s.foto.name||"Foto")} · ${Math.round((s.foto.groesse||0)/1024)} KB</b></div>`:""}</section></details>
+    <details class="nfc-auf"><summary>Rohdaten (${n} ${n===1?"Datensatz":"Datensätze"})</summary>
+      ${n?s.records.map(r=>nfcRecordKarte(r,s)).join(""):`<section class="card"><p class="nfc-hw" style="margin:0">Keine NDEF-Datensätze im Tag.</p></section>`}</details>
+    <div class="kdo-knoepfe nfc-knoepfe"><button type="button" class="btn-text danger" data-act="nfcWeg" data-id="${esc(s.id)}">${icon("del")}Löschen</button><span style="flex:1"></span>
       ${(NFC_LISTE||[]).length>1?`<button type="button" class="btn-tonal" data-act="nfcVgl" data-id="${esc(s.id)}">${icon("nfcVgl")}Vergleichen</button>`:""}
-      <button type="button" class="btn-filled" data-act="nfcJson" data-id="${esc(s.id)}">${icon("nfcDl")}JSON exportieren</button></div>
+      <button type="button" class="btn-filled" data-act="nfcJson" data-id="${esc(s.id)}">${icon("nfcDl")}JSON</button></div>
     <p class="hint">Nur gelesen, nichts auf den Tag geschrieben. Gespeichert nur auf diesem Gerät, nicht im Prüfprotokoll.</p></div>`; }
 function nfcView(){
   if(typeof istEntwickler!=="function"||!istEntwickler()) return `<div class="narrow"><div class="empty">${icon("labor")}<h2>Nur für Entwickler</h2></div></div>`;
