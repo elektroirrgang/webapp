@@ -671,8 +671,9 @@
     .elio-popout .elio-kopf>.neokopf helm-neo{--helm-neo-width:42px!important;width:42px}
     .elio-popout .elio-kopf>.neokopf.gross{transform:scale(2.4)}
     .elio-popout .elio-panel.leer .elio-kopf>.neokopf{display:none!important}
-    .elio-dotblase{position:absolute;left:50%;top:54px;transform:translate(-50%,-4px);z-index:7;max-width:320px;padding:6px 12px;border-radius:10px;background:var(--on-surface,#1b1b1f);color:var(--surface,#fff);font:600 12.5px var(--font,system-ui,sans-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+    .elio-dotblase{position:absolute;left:50%;top:54px;transform:translate(-50%,-4px);z-index:7;max-width:320px;padding:6px 14px;border-radius:999px;background:color-mix(in srgb,var(--on-surface,#1b1b1f) 68%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--surface,#fff);font:600 12.5px var(--font,system-ui,sans-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease,top .32s cubic-bezier(.2,.8,.2,1);box-shadow:0 4px 14px rgba(0,0,0,.10)}
     .elio-dotblase.an{opacity:1;transform:translate(-50%,0)}
+    .elio-popout .elio-kopf:has(>.neokopf.gross)>.elio-dotblase{top:122px}   /* wächst Dot beim Klick, rutscht die Blase mit */
     .elio-panel.leer .elio-dotblase{display:none}
     /* Karte im Chat */
     .elio-auskarte .elio-fk{width:30px;height:30px;border-radius:8px}.elio-auskarte .elio-fk svg{width:18px;height:18px}
