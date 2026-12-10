@@ -730,6 +730,8 @@
     .elio-ezprof .elio-ezt b{font-size:18px}
     .elio-einstpop .elio-etog{width:52px;height:32px;border-radius:16px}
     .elio-egsync{margin-bottom:16px}
+    /* Dialog im Fenster: Schriftfarbe wie im <body> der App (dort erbt h2 von body) – sonst im Dark Mode dunkle Titel */
+    #elio-dlg{color:var(--on-surface);font-family:var(--font)}
     /* Seite wie <main> der Übersicht: Titel und Inhalt in einer Flucht, 64 px Rand */
     .elio-einstpop .elio-epkopf{padding:0 64px}
     .elio-einstpop .elio-epinh{padding:8px 64px 40px}
