@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.242">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.243">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -9878,6 +9878,20 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-msubw:hover>.elio-mi{background:color-mix(in srgb,var(--on-surface,#1b1b1f) 7%,transparent)}
     .elio-msub .elio-fk{width:22px;height:22px;border-radius:6px}.elio-msub .elio-fk svg{width:14px!important;height:14px!important}
     .elio-popout .elio-dmenu .elio-mi.akt{background:color-mix(in srgb,var(--erot,#E11D2F) 11%,transparent)}
+    /* Schrägstrich-Menü wie bei Claude: schmal, einzeilig, markierte Zeile als Tonfläche, Erklärung rechts daneben */
+    .elio-popout .elio-dmenu.elio-dm-slash{width:250px!important;min-width:0;max-height:min(60vh,520px);padding:5px;background:var(--surface);box-shadow:0 10px 32px rgba(0,0,0,.18),0 1px 3px rgba(0,0,0,.08)}
+    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .elio-dmenu.elio-dm-slash{background:var(--sc-high)}}
+    :root[data-theme="dark"] .elio-dmenu.elio-dm-slash{background:var(--sc-high)}
+    .elio-popout .elio-dm-slash .elio-mi{min-height:32px;padding:4px 9px;gap:10px;font-weight:600}
+    .elio-popout .elio-dm-slash .elio-mi>svg,.elio-popout .elio-dm-slash .elio-mi>.ic{width:17px;height:17px;flex:none;color:var(--on-sv)}
+    .elio-popout .elio-dm-slash .elio-mi .elio-fk{width:20px;height:20px;border-radius:6px}.elio-popout .elio-dm-slash .elio-mi .elio-fk svg{width:14px;height:14px}
+    .elio-popout .elio-dm-slash .elio-mi.akt{background:var(--sec-c)!important;color:var(--on-sec-c)}
+    .elio-popout .elio-dm-slash .elio-mi.akt>svg,.elio-popout .elio-dm-slash .elio-mi.akt>.ic{color:inherit}
+    .elio-popout .elio-dm-slash .elio-mtr{margin:4px 6px}
+    .elio-sltip{position:absolute;z-index:32;max-width:240px;padding:8px 11px;border-radius:10px;background:var(--surface);color:var(--on-surface);font:500 12.5px/1.4 var(--font,system-ui,sans-serif);box-shadow:0 8px 24px rgba(0,0,0,.18),0 1px 3px rgba(0,0,0,.08);opacity:0;pointer-events:none;transition:opacity .12s,top .1s}
+    .elio-sltip.an{opacity:1}.elio-sltip small{display:block;margin-top:4px;font-size:11.5px;color:var(--on-sv)}
+    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .elio-sltip{background:var(--sc-high)}}
+    :root[data-theme="dark"] .elio-sltip{background:var(--sc-high)}
     .elio-popout .elio-dmenu .elio-mi.akt b{color:var(--erot,#E11D2F)}
     /* Diktat im PC-Fenster ruhiger wie bei Claude: kurze Welle rechts, kleine X- und Übernehmen-Knöpfe, kein roter Senden-Knopf (Max 10.12.2026) */
     .elio-popout .elio-reck{min-height:36px;gap:6px;padding:2px 0}.elio-reck .elio-sp{flex:1}
@@ -11346,7 +11360,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       <button class="elio-mi" data-elio="gname">${sv(I_STIFT)}<span>Namen festlegen</span></button><p class="elio-mleer">Der Name steht bei jedem Chat, den du hier bearbeitest – zum Beispiel „PC Büro“.</p>`; }
   function elioDMenu(key,btn){ const m=document.getElementById("elio-dmenu"), bk=document.getElementById("elio-dmback"), p=document.getElementById("elio-panel"); if(!m||!bk||!p) return;
     if(ELIO.dm===key&&m.classList.contains("auf")){ elioDMenuZu(); return; }
-    ELIO.dm=key; m.className="elio-dmenu elio-dm-"+key; m.innerHTML=ELIO._frei&&key===ELIO._frei.key?ELIO._frei.html:key==="titel"?elioTitelMenuHTML():key==="akt"?elioAktHTML():key==="konto"?elioKontoMenuHTML():key==="splus"?elioSPlusHTML():key==="eplus"?elioEPlusHTML():key==="emod"?elioEModHTML():key==="eplug"?elioEPlugHTML():elioGeraetMenuHTML();
+    ELIO.dm=key; m.style.maxHeight=""; m.className="elio-dmenu elio-dm-"+key; m.innerHTML=ELIO._frei&&key===ELIO._frei.key?ELIO._frei.html:key==="titel"?elioTitelMenuHTML():key==="akt"?elioAktHTML():key==="konto"?elioKontoMenuHTML():key==="splus"?elioSPlusHTML():key==="eplus"?elioEPlusHTML():key==="emod"?elioEModHTML():key==="eplug"?elioEPlugHTML():elioGeraetMenuHTML();
     bk.classList.add("auf"); m.classList.add("auf");
     const pr=p.getBoundingClientRect(), r=btn.getBoundingClientRect(), mw=m.offsetWidth||280, mh=m.offsetHeight||200;
     let left=(key==="slash"||key==="bezug"||key==="titel"||key==="konto"||key==="splus"||key==="eplus"||key==="emod"||key==="eplug"||key==="geraet"&&r.left-pr.left<300)?r.left-pr.left:r.right-pr.left-mw; left=Math.max(8,Math.min(left,pr.width-mw-8)); m.style.left=left+"px";
@@ -11399,7 +11413,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     if(d) d.classList.toggle("off",!on); if(b) b.title=`${elioGeraet()} · ${on?"verbunden":"gerade nicht erreichbar"}`; }
   addEventListener("resize",()=>{ if(POP&&ELIO.seite&&ELIO._webWin&&!ELIO._webWin.closed){ clearTimeout(ELIO._dockT); ELIO._dockT=setTimeout(elioWebAndock,250); } });
   addEventListener("online",()=>elioGeraetStatus()); addEventListener("offline",()=>elioGeraetStatus());
-  function elioDMenuZu(){ const m=document.getElementById("elio-dmenu"), bk=document.getElementById("elio-dmback"); if(m) m.classList.remove("auf"); if(bk) bk.classList.remove("auf"); ELIO.dm=null; }
+  function elioDMenuZu(){ const m=document.getElementById("elio-dmenu"), bk=document.getElementById("elio-dmback"); if(m) m.classList.remove("auf"); if(bk) bk.classList.remove("auf"); ELIO.dm=null; const st=document.getElementById("elio-sltip"); if(st) st.classList.remove("an"); }
   /* kleines Eingabefeld im selben Menü (Umbenennen, Gerätename) – kein System-Dialog */
   function elioDMenuEingabe(titel,wert,ph,ok){ const m=document.getElementById("elio-dmenu"); if(!m) return;
     m.innerHTML=`<div class="elio-mkopf">${esc0(titel)}</div><div class="elio-mein"><input id="elio-dmein" type="text" value="${esc0(wert||"")}" placeholder="${esc0(ph||"")}" autocomplete="off"></div>
@@ -11722,17 +11736,57 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       const l=document.getElementById("elio-bzl"), i=document.getElementById("elio-bzq"); if(l) l.innerHTML=elioBezugListe(i&&i.value); } }
   document.addEventListener("input",e=>{ if(e.target&&e.target.id==="elio-bzq"){ const l=document.getElementById("elio-bzl"); if(l) l.innerHTML=elioBezugListe(e.target.value); } });
   /* ===== Schnellbefehle mit „/“ (Max 10.12.2026) ===== */
-  const ELIO_SLASH=[["termin","Termin anlegen","Termin: "],["material","Material anfordern","Material anfordern: "],["kunde","Kunde wählen",null],["dokument","Dokument erstellen","Erstelle ein Dokument: "],["tabelle","Tabelle erstellen","Erstelle eine Tabelle: "],
-    ["whiteboard","Whiteboard erstellen","Erstelle ein Whiteboard: "],["norm","In Normen nachschlagen","Was sagen die Normen zu "],["handbuch","Im Handbuch nachschlagen","Was steht im Handbuch zu "],["suche","Chats durchsuchen",null],["neu","Neuer Chat",null]];
+  /* ===== Schrägstrich-Befehle (Max 10.12.2026, wie bei Claude): einzeilige Liste mit Symbol, beim Tippen gefiltert,
+     erster Treffer markiert, rechts daneben steht, was der Befehl macht. Frisch geöffnet: nach Gruppen, für Maus und Tastatur. */
+  const I_KALS='<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>', I_KLAMMER='<path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l8-8"/>';
+  /* [Befehl, Name, Beschreibung, Symbol(fn), Aktion: {text}|{elio,art,i}, Suchwörter, Kürzel] – Gruppen durch null getrennt */
+  const ELIO_SLASH=[
+    ["datei","Dateien hinzufügen","Fotos, PDFs, Tabellen oder Pläne an die Nachricht hängen",()=>sv(I_KLAMMER),{elio:"datei"},"anhang hochladen upload","Strg+U"],
+    ["foto","Fotos hinzufügen","Ein Foto aufnehmen oder aus der Galerie wählen",()=>sv(I_BILD),{elio:"foto"},"bild kamera"],
+    ["kunde","Kunde oder Projekt","Elio weiß dann, um welchen Kunden oder welche Baustelle es geht",()=>aic("person"),{elio:"bezug"},"projekt baustelle bezug"],
+    null,
+    ["dokument","Dokument","Neues Dokument im Seitenbereich – Elio kann es mit dir schreiben",()=>elioKachel(ELIO_NEU[0][1],fi(ELIO_NEU[0][2])),{elio:"ausneu",art:"dokument"},"text brief bericht"],
+    ["tabelle","Tabelle","Neue Tabelle mit Formeln, als CSV oder Excel herunterladbar",()=>elioKachel(ELIO_NEU[1][1],fi(ELIO_NEU[1][2])),{elio:"ausneu",art:"tabelle"},"excel liste"],
+    ["daten","Daten","Diagramm oder Dashboard aus Zahlen oder einer Tabelle",()=>elioKachel(ELIO_NEU[2][1],fi(ELIO_NEU[2][2])),{elio:"ausneu",art:"daten"},"diagramm dashboard chart grafik"],
+    ["whiteboard","Whiteboard","Freie Zeichenfläche für Skizzen und Abläufe",()=>elioKachel(ELIO_NEU[3][1],fi(ELIO_NEU[3][2])),{elio:"ausneu",art:"whiteboard"},"zeichnen skizze tafel"],
+    ["browser","Browser","Webseite rechts neben dem Chat öffnen",()=>elioKachel("#475569",fi(ELIO_WEBGLYPH)),{elio:"webneu"},"web internet seite","Strg+Umschalt+B"],
+    null,
+    ["termin","Termin anlegen","Termin in deinen oder den Firmenkalender eintragen – Elio fragt nach, was fehlt",()=>sv(I_KALS),{text:"Termin: "},"kalender"],
+    ["material","Material anfordern","Material für eine Baustelle anfordern – Chef und Büro sehen es in der Übersicht",()=>aic("lager"),{text:"Material anfordern: "},"bestellen lager"],
+    ["norm","In Normen nachschlagen","Grenzwerte, Fristen und Vorgaben aus den Normen",()=>aic("paragraph"),{text:"Was sagen die Normen zu "},"normen vde din"],
+    ["handbuch","Im Handbuch nachschlagen","Abläufe und Regeln aus dem Irrgang-Betriebshandbuch",()=>aic("book"),{text:"Was steht im Handbuch zu "},"betriebshandbuch"],
+    null,
+    ["neu","Neuer Chat","Leeren Chat beginnen",()=>aic("add"),{elio:"neu"},"chat"],
+    ["suche","Chats durchsuchen","Frühere Chats nach Stichwort finden",()=>aic("search"),{elio:"suche"},"suchen verlauf"]];
+  function elioSlashTreffer(q){ if(!q) return ELIO_SLASH; q=q.toLowerCase();
+    return ELIO_SLASH.filter(c=>c&&(c[0].startsWith(q)||c[1].toLowerCase().split(/\s+/).some(w=>w.startsWith(q))||String(c[5]||"").split(" ").some(w=>w.startsWith(q))||(q.length>2&&c[1].toLowerCase().includes(q)))); }
   function elioSlashPruef(ein){ const v=ein.value, m=/^\/(\S*)$/.exec(v); if(!m){ if(ELIO.dm==="slash") elioDMenuZu(); return; }
-    const q=m[1].toLowerCase(), L=ELIO_SLASH.filter(c=>c[0].startsWith(q)||c[1].toLowerCase().includes(q)); if(!L.length){ if(ELIO.dm==="slash") elioDMenuZu(); return; }
-    ELIO._frei={key:"slash",html:`<div class="elio-mkopf">Befehle</div>`+L.map((c,i)=>`<button class="elio-mi elio-mi2${i?"":" akt"}" data-elio="slashcmd" data-k="${c[0]}"><span><b>/${c[0]}</b><em>${esc0(c[1])}</em></span></button>`).join("")};
-    const dmn=document.getElementById("elio-dmenu"); if(ELIO.dm==="slash"&&dmn&&dmn.classList.contains("auf")){ dmn.innerHTML=ELIO._frei.html; return; }
-    elioDMenu("slash",document.getElementById("elio-pill")||ein); }
-  function elioSlashWahl(d){ const L=[...document.querySelectorAll('#elio-dmenu [data-elio="slashcmd"]')]; if(!L.length) return; let i=L.findIndex(b=>b.classList.contains("akt")); L.forEach(b=>b.classList.remove("akt")); i=(i+d+L.length)%L.length; L[i].classList.add("akt"); }
-  function elioSlashAus(k){ elioDMenuZu(); const ein=document.getElementById("elio-ein"), c=ELIO_SLASH.find(x=>x[0]===k); if(!ein||!c) return; ein.value="";
-    if(k==="neu"){ elioNeu(); return; } if(k==="suche"&&POP){ elioNavSeite("suche"); return; } if(k==="kunde"){ const b=document.querySelector('[data-elio="bezug"]'); if(b) elioBezugAuf(b); return; }
-    ein.value=c[2]||""; ein.focus(); try{ ein.setSelectionRange(ein.value.length,ein.value.length); }catch(e){} ein.dispatchEvent(new Event("input")); }
+    const L=elioSlashTreffer(m[1]); if(!L.some(Boolean)){ if(ELIO.dm==="slash") elioDMenuZu(); return; }
+    let erst=true; ELIO._frei={key:"slash",html:L.map(c=>{ if(!c) return `<div class="elio-mtr"></div>`; const h=`<button class="elio-mi${erst?" akt":""}" data-elio="slashcmd" data-k="${c[0]}">${c[3]()}<span>${esc0(c[1])}</span></button>`; erst=false; return h; }).join("")};
+    const dmn=document.getElementById("elio-dmenu"), pill=document.getElementById("elio-pill")||ein;
+    if(ELIO.dm==="slash"&&dmn&&dmn.classList.contains("auf")){ dmn.innerHTML=ELIO._frei.html; dmn.scrollTop=0; }
+    else elioDMenu("slash",pill);
+    /* nie über den Fensterrand: Höhe auf den Platz über dem Eingabefeld begrenzen, dann direkt darüber setzen */
+    const p=document.getElementById("elio-panel"), m2=document.getElementById("elio-dmenu"); if(p&&m2){ const pr=p.getBoundingClientRect(), r=pill.getBoundingClientRect(), platz=Math.max(160,r.top-pr.top-16);
+      m2.style.maxHeight=Math.min(520,platz)+"px"; m2.style.top=Math.max(8,r.top-pr.top-m2.offsetHeight-6)+"px"; }
+    elioSlashTipp(); }
+  /* Erklärung rechts neben dem markierten Befehl */
+  function elioSlashTipp(){ const m=document.getElementById("elio-dmenu"), p=document.getElementById("elio-panel"); if(!m||!p) return;
+    let t=document.getElementById("elio-sltip"); if(!t){ t=document.createElement("div"); t.id="elio-sltip"; t.className="elio-sltip"; p.appendChild(t); }
+    const b=ELIO.dm==="slash"&&m.classList.contains("auf")&&m.querySelector('.elio-mi.akt[data-elio="slashcmd"]'); if(!b){ t.classList.remove("an"); return; }
+    const c=ELIO_SLASH.find(x=>x&&x[0]===b.dataset.k); if(!c){ t.classList.remove("an"); return; }
+    t.innerHTML=`${esc0(c[2])}<small>/${esc0(c[0])}${c[6]?" · "+esc0(c[6]):""}</small>`;
+    const top=m.offsetTop+b.offsetTop-m.scrollTop; t.style.left=(m.offsetLeft+m.offsetWidth+8)+"px"; t.style.top=Math.max(8,top)+"px"; t.classList.add("an"); }
+  document.addEventListener("mouseover",e=>{ const b=e.target.closest&&e.target.closest('#elio-dmenu [data-elio="slashcmd"]'); if(!b||b.classList.contains("akt")) return;
+    document.querySelectorAll('#elio-dmenu [data-elio="slashcmd"].akt').forEach(x=>x.classList.remove("akt")); b.classList.add("akt"); elioSlashTipp(); });
+  function elioSlashWahl(d){ const L=[...document.querySelectorAll('#elio-dmenu [data-elio="slashcmd"]')]; if(!L.length) return; let i=L.findIndex(b=>b.classList.contains("akt")); L.forEach(b=>b.classList.remove("akt")); i=(i+d+L.length)%L.length; L[i].classList.add("akt"); L[i].scrollIntoView({block:"nearest"}); elioSlashTipp(); }
+  function elioSlashAus(k){ elioDMenuZu(); const ein=document.getElementById("elio-ein"), c=ELIO_SLASH.find(x=>x&&x[0]===k); if(!ein||!c) return; ein.value=""; ein.dispatchEvent(new Event("input"));
+    const A=c[4];
+    if(A.text!=null){ ein.value=A.text; ein.focus(); try{ ein.setSelectionRange(ein.value.length,ein.value.length); }catch(e){} ein.dispatchEvent(new Event("input")); return; }
+    if(A.elio==="neu"){ elioNeu(); return; } if(A.elio==="suche"){ if(POP) elioNavSeite("suche"); return; }
+    if(A.elio==="bezug"){ const b=document.querySelector('[data-elio="bezug"]'); if(b) elioBezugAuf(b); return; }
+    /* übrige Befehle laufen über denselben Klickweg wie die Knöpfe im Plus-Menü */
+    const root=document.getElementById("elio-panel")||document.body, x=document.createElement("button"); x.hidden=true; x.dataset.elio=A.elio; if(A.art) x.dataset.art=A.art; root.appendChild(x); x.click(); x.remove(); }
   /* ===== Wechselnder Platzhalter im Eingabefeld (wie bei Claude) ===== */
   const ELIO_PH=["Womit kann ich dir helfen?","Tippe / für Befehle","Was steht heute an?","Frag nach Normen, Fristen oder Grenzwerten","Termin anlegen? Einfach sagen, wann.","Material fehlt? Schreib einfach, was du brauchst."];
   function elioPlatzhalterStart(ein){ ein.placeholder=ELIO_PH[0]; ELIO._phI=0; clearInterval(ELIO._phT);
@@ -12826,7 +12880,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.242 · 10.12.2026";
+const APP_VERSION="1.97.243 · 10.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
