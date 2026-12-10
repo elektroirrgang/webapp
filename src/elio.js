@@ -667,7 +667,8 @@
     .elio-rq svg{width:16px;height:16px}.elio-rq:hover{background:color-mix(in srgb,var(--on-surface,#1b1b1f) 12%,var(--sc,#EFF0F3))}
     /* Dot auf dem Eingabefeld: schaut über die Kante, arbeitet mit, Klick = groß winken */
     .elio-popout #elio-pill{position:relative}
-    .elio-popout #elio-pill>.neokopf{position:absolute;left:22px;top:-37px;width:40px;z-index:2;transform-origin:30% 100%}
+    .elio-popout #elio-pill>.neokopf{position:absolute;right:22px;top:-37px;width:40px;z-index:2;transform-origin:70% 100%}
+    .elio-popout .elio-panel:not(.leer) #elio-pill>.elio-ein{padding-right:64px;box-sizing:border-box}   /* Text läuft nicht unter Dot */
     .elio-popout #elio-pill>.neokopf.gross{transform:scale(2.2)}
     .elio-popout .elio-panel.leer #elio-pill>.neokopf{display:none}
     /* Karte im Chat */
