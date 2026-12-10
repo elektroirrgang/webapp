@@ -1466,18 +1466,21 @@
       ${verb?"":`<button class="elio-mi" data-elio="verbinden2">${PLUG}<span>KI verbinden</span></button>`}
       <button class="elio-mi" data-elio="gname">${sv(I_PC)}<span>Gerät benennen</span><small>${esc0(elioGeraet())}</small></button>
       <div class="elio-mtr"></div><button class="elio-mi rot" data-elio="leeren">${TRASH}<span>Verlauf löschen</span></button>`; }
-  const ELIO_NEU=[["Dokument","#2563EB",'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>'],
-    ["Tabelle","#15A34A",'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/>'],
-    ["Folien","#EA580C",'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'],
-    ["Daten","#E5484D",'<path d="M5 20V11M10 20V5M15 20v-7M20 20v-4"/>'],
-    ["Design","#7C3AED",'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="15.5" cy="10" r="1.2"/><path d="M12 21a3 3 0 0 1 0-6h2"/>'],
-    ["Whiteboard","#DB2777",'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 21l2-4M17 21l-2-4M8 12l3-3 2 2 3-3"/>']];
+  /* Symbole für „Etwas Neues erstellen“: gefüllte Glyphen (Material Symbols, Apache 2.0) statt Linien – ruhiger, wie bei Claude Desktop */
+  const fi=p=>`<svg viewBox="0 0 24 24" fill="currentColor">${p}</svg>`;
+  const ELIO_NEU=[["Dokument","#2563EB",'<path d="M8 16h8v2H8zm0-4h8v2H8zm6-10H6c-1.1 0-2 .9-2 2v16c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z"/>'],
+    ["Tabelle","#15A34A",'<path d="M10 10.02h5V21h-5zM17 21h3c1.1 0 2-.9 2-2v-9h-5v11zm3-18H5c-1.1 0-2 .9-2 2v3h19V5c0-1.1-.9-2-2-2zM3 19c0 1.1.9 2 2 2h3V10H3v9z"/>'],
+    ["Folien","#EA580C",'<path d="M10 8v8l5-4-5-4zm9-5H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14z"/>'],
+    ["Daten","#E5484D",'<path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/>'],
+    ["Design","#7C3AED",'<path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>'],
+    ["Whiteboard","#DB2777",'<path d="M12 2l-5.5 9h11z"/><circle cx="17.5" cy="17.5" r="4.5"/><path d="M3 13.5h8v8H3z"/>']];
+  const ELIO_WEBGLYPH='<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>';
   const elioKachel=(farbe,svg)=>`<span class="elio-fk" style="--fk:${farbe}">${svg}</span>`;
   function elioAusgaben(){ const A=[]; ELIO.verlauf.forEach((m,mi)=>{ (m.bilder||[]).forEach((u,bi)=>A.push({h:`<button class="elio-mi" data-elio="msgbild" data-mi="${mi}" data-bi="${bi}"><img class="elio-mthumb" src="${esc0(u)}" alt=""><span>Foto ${bi+1}</span></button>`}));
       (m.dateien||[]).forEach((d,fi)=>{ const t=elioDateiTyp(d.name); A.push({h:`<button class="elio-mi" data-elio="msgdatei" data-mi="${mi}" data-fi="${fi}">${elioKachel(t.farbe,t.svg)}<span>${esc0(d.name)}</span><small>${esc0(elioGroesse(d.size))}</small></button>`}); }); });
     return A.reverse().map(x=>x.h); }
-  function elioNeuHTML(raster){ return (raster?`<div class="elio-neuraster">`:"")+ELIO_NEU.map(([t,f,ic])=>`<button class="elio-mi" data-elio="tbald" data-t="${t} mit Elio erstellen" title="kommt bald">${elioKachel(f,sv(ic))}<span>${t}</span>${raster?"":`<small>bald</small>`}</button>`).join("")+(raster?`</div>`:"")
-      +`<button class="elio-mi" data-elio="webneu">${elioKachel("#64748B",sv(I_WELT))}<span>Browser</span><small>Strg+Umschalt+B</small></button>`; }
+  function elioNeuHTML(raster){ return (raster?`<div class="elio-neuraster">`:"")+ELIO_NEU.map(([t,f,ic])=>`<button class="elio-mi" data-elio="tbald" data-t="${t} mit Elio erstellen" title="kommt bald">${elioKachel(f,fi(ic))}<span>${t}</span>${raster?"":`<small>bald</small>`}</button>`).join("")+(raster?`</div>`:"")
+      +`<button class="elio-mi" data-elio="webneu">${elioKachel("#475569",fi(ELIO_WEBGLYPH))}<span>Browser</span><small>Strg+Umschalt+B</small></button>`; }
   /* Seitenbereich ohne Auswahl – wie Claude Desktop: Ausgaben aus diesem Chat, Etwas Neues erstellen, Hinweis */
   function elioSeiteLeerHTML(){ const A=elioAusgaben();
     return `<div class="elio-sstart">${A.length?`<div class="elio-sslbl">Ausgaben</div>${A.slice(0,8).join("")}`:""}
