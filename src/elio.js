@@ -494,6 +494,7 @@
     .elio-fk{width:26px;height:26px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--fk);background:color-mix(in srgb,var(--fk) 14%,transparent)}
     .elio-fk svg{width:16px;height:16px}
     .elio-mi .elio-fk{flex:none}
+    .elio-fk svg,.elio-mi .elio-fk svg{color:var(--fk)!important}   /* sonst färbt .elio-mi svg die Symbole grau */
     .elio-sstart{flex:1;overflow:auto;display:flex;flex-direction:column;justify-content:center;padding:20px max(16px,calc((100% - 380px)/2))}
     .elio-sslbl{font-size:12px;font-weight:700;color:var(--on-sv);padding:14px 10px 6px}
     .elio-sstart .elio-mi{min-height:38px}
