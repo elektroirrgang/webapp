@@ -491,6 +491,14 @@
     .elio-popout .elio-panel.seitevoll .elio-sgriff{display:none}
     .elio-chatzeig{height:30px;padding:0 12px;font-size:12.5px}.elio-chatzeig svg{width:15px;height:15px}
     .elio-sreiter .elio-sp,.elio-rbar .elio-sp{flex:1}
+    .elio-fk{width:26px;height:26px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--fk);background:color-mix(in srgb,var(--fk) 14%,transparent)}
+    .elio-fk svg{width:16px;height:16px}
+    .elio-mi .elio-fk{flex:none}
+    .elio-sstart{flex:1;overflow:auto;display:flex;flex-direction:column;justify-content:center;padding:20px max(16px,calc((100% - 380px)/2))}
+    .elio-sslbl{font-size:12px;font-weight:700;color:var(--on-sv);padding:14px 10px 6px}
+    .elio-sstart .elio-mi{min-height:38px}
+    .elio-neuraster{display:grid;grid-template-columns:1fr 1fr;gap:2px 6px}
+    .elio-sshin{margin:18px 10px 0;font-size:12.5px;line-height:1.45;color:var(--on-sv)}
     .elio-lnk{border:0;background:none;padding:0;color:var(--erot);font:700 inherit/inherit var(--font);font-size:inherit;cursor:pointer;text-decoration:underline}
 
 
@@ -1440,7 +1448,7 @@
     ELIO.dm=key; m.className="elio-dmenu elio-dm-"+key; m.innerHTML=key==="titel"?elioTitelMenuHTML():key==="akt"?elioAktHTML():key==="konto"?elioKontoMenuHTML():key==="splus"?elioSPlusHTML():elioGeraetMenuHTML();
     bk.classList.add("auf"); m.classList.add("auf");
     const pr=p.getBoundingClientRect(), r=btn.getBoundingClientRect(), mw=m.offsetWidth||280, mh=m.offsetHeight||200;
-    let left=(key==="titel"||key==="konto"||key==="geraet"&&r.left-pr.left<300)?r.left-pr.left:r.right-pr.left-mw; left=Math.max(8,Math.min(left,pr.width-mw-8)); m.style.left=left+"px";
+    let left=(key==="titel"||key==="konto"||key==="splus"||key==="geraet"&&r.left-pr.left<300)?r.left-pr.left:r.right-pr.left-mw; left=Math.max(8,Math.min(left,pr.width-mw-8)); m.style.left=left+"px";
     m.style.top=(r.bottom-pr.top+mh+12>pr.height?Math.max(8,r.top-pr.top-mh-6):r.bottom-pr.top+6)+"px"; }
   function elioKontoMenuHTML(){ const verb=(typeof kiAn==="function"&&kiAn()), u=elioMe();
     return `<div class="elio-mkopf">${esc0(u.voll||u.ruf||"Konto")}</div>
@@ -1448,13 +1456,26 @@
       ${verb?"":`<button class="elio-mi" data-elio="verbinden2">${PLUG}<span>KI verbinden</span></button>`}
       <button class="elio-mi" data-elio="gname">${sv(I_PC)}<span>Gerät benennen</span><small>${esc0(elioGeraet())}</small></button>
       <div class="elio-mtr"></div><button class="elio-mi rot" data-elio="leeren">${TRASH}<span>Verlauf löschen</span></button>`; }
-  function elioSPlusHTML(){ const A=[]; ELIO.verlauf.forEach((m,mi)=>{ (m.bilder||[]).forEach((u,bi)=>A.push(`<button class="elio-mi" data-elio="msgbild" data-mi="${mi}" data-bi="${bi}"><img class="elio-mthumb" src="${esc0(u)}" alt=""><span>Foto ${bi+1}</span></button>`));
-      (m.dateien||[]).forEach((d,fi)=>A.push(`<button class="elio-mi" data-elio="msgdatei" data-mi="${mi}" data-fi="${fi}">${sv(I_TXT)}<span>${esc0(d.name)}</span><small>${esc0(elioGroesse(d.size))}</small></button>`)); });
-    const neu=[["Dokument",I_TXT],["Folien",'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>'],["Design",'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="15.5" cy="10" r="1.2"/>'],["Tabelle",'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>'],["Daten",'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],["Whiteboard",'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 21l2-4M17 21l-2-4M8 9l3 3 5-5"/>']];
-    return `<div class="elio-mkopf">Aus diesem Chat</div>${A.length?A.slice(-8).join(""):`<p class="elio-mleer">Noch keine Fotos oder Dateien in diesem Chat.</p>`}
-      <div class="elio-mtr"></div><div class="elio-mkopf">Neu</div>
-      ${neu.map(([t,ic])=>`<button class="elio-mi" data-elio="tbald" data-t="${t} mit Elio erstellen">${sv(ic)}<span>${t}</span><small>bald</small></button>`).join("")}
-      <div class="elio-mtr"></div><button class="elio-mi" data-elio="webneu">${sv(I_WELT)}<span>Browser</span><small>Strg+Umschalt+B</small></button>`; }
+  const ELIO_NEU=[["Dokument","#2563EB",'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>'],
+    ["Tabelle","#15A34A",'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/>'],
+    ["Folien","#EA580C",'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'],
+    ["Daten","#E5484D",'<path d="M5 20V11M10 20V5M15 20v-7M20 20v-4"/>'],
+    ["Design","#7C3AED",'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="15.5" cy="10" r="1.2"/><path d="M12 21a3 3 0 0 1 0-6h2"/>'],
+    ["Whiteboard","#DB2777",'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 21l2-4M17 21l-2-4M8 12l3-3 2 2 3-3"/>']];
+  const elioKachel=(farbe,svg)=>`<span class="elio-fk" style="--fk:${farbe}">${svg}</span>`;
+  function elioAusgaben(){ const A=[]; ELIO.verlauf.forEach((m,mi)=>{ (m.bilder||[]).forEach((u,bi)=>A.push({h:`<button class="elio-mi" data-elio="msgbild" data-mi="${mi}" data-bi="${bi}"><img class="elio-mthumb" src="${esc0(u)}" alt=""><span>Foto ${bi+1}</span></button>`}));
+      (m.dateien||[]).forEach((d,fi)=>{ const t=elioDateiTyp(d.name); A.push({h:`<button class="elio-mi" data-elio="msgdatei" data-mi="${mi}" data-fi="${fi}">${elioKachel(t.farbe,t.svg)}<span>${esc0(d.name)}</span><small>${esc0(elioGroesse(d.size))}</small></button>`}); }); });
+    return A.reverse().map(x=>x.h); }
+  function elioNeuHTML(raster){ return (raster?`<div class="elio-neuraster">`:"")+ELIO_NEU.map(([t,f,ic])=>`<button class="elio-mi" data-elio="tbald" data-t="${t} mit Elio erstellen" title="kommt bald">${elioKachel(f,sv(ic))}<span>${t}</span>${raster?"":`<small>bald</small>`}</button>`).join("")+(raster?`</div>`:"")
+      +`<button class="elio-mi" data-elio="webneu">${elioKachel("#64748B",sv(I_WELT))}<span>Browser</span><small>Strg+Umschalt+B</small></button>`; }
+  /* Seitenbereich ohne Auswahl – wie Claude Desktop: Ausgaben aus diesem Chat, Etwas Neues erstellen, Hinweis */
+  function elioSeiteLeerHTML(){ const A=elioAusgaben();
+    return `<div class="elio-sstart">${A.length?`<div class="elio-sslbl">Ausgaben</div>${A.slice(0,8).join("")}`:""}
+      <div class="elio-sslbl">Etwas Neues erstellen</div>${elioNeuHTML(true)}
+      <p class="elio-sshin">Öffne eine Datei, ein Foto oder eine Seite, um sie hier zu sehen.</p></div>`; }
+  function elioSPlusHTML(){ const A=elioAusgaben();
+    return `<div class="elio-mkopf">Aus diesem Chat</div>${A.length?A.slice(0,8).join(""):`<p class="elio-mleer">Noch keine Fotos oder Dateien in diesem Chat.</p>`}
+      <div class="elio-mtr"></div><div class="elio-mkopf">Neu</div>${elioNeuHTML(false)}`; }
   /* Gerät: grüner Punkt = verbunden (online), gelber Punkt = gerade nicht erreichbar */
   function elioGeraetStatus(){ const d=document.getElementById("elio-gdot"), b=document.getElementById("elio-gbtn"); const on=navigator.onLine!==false;
     if(d) d.classList.toggle("off",!on); if(b) b.title=`${elioGeraet()} · ${on?"verbunden":"gerade nicht erreichbar"}`; }
@@ -1530,7 +1551,7 @@
       +`<button class="elio-kb2" data-elio="splus" title="Hinzufügen">${PLUS}</button><span class="elio-sp"></span>`
       +(ELIO.seiteVoll?`<button class="elio-mb elio-chatzeig" data-elio="seitevoll">${sv('<path d="M10 14L3 21M3 15v6h6M14 10l7-7M21 9V3h-6"/>')}Chat anzeigen</button>`
         :`<button class="elio-kb2" data-elio="seitevoll" title="Seitenbereich vergrößern">${sv('<path d="M14 10l7-7M15 3h6v6M10 14l-7 7M9 21H3v-6"/>')}</button><button class="elio-kb2" data-elio="seite" title="Seitenbereich schließen">${XMINI}</button>`);
-    s.querySelector(".elio-sinhalt").innerHTML=akt?elioReiterInhalt(akt):`<div class="elio-sleer">${sv(I_SEITE)}<b>Seitenbereich</b><p>Hier öffnen sich Fotos und Dateien aus dem Chat. Mit + öffnest du eine Webseite.</p><button class="elio-mb voll" data-elio="webneu">${sv(I_WELT)}Webseite öffnen</button></div>`;
+    s.querySelector(".elio-sinhalt").innerHTML=akt?elioReiterInhalt(akt):elioSeiteLeerHTML();
     if(akt&&akt.typ==="datei") elioReiterNach(akt);
     const u=document.getElementById("elio-url"); if(u&&!u._an){ u._an=1; u.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); if(r){ r.url=elioUrl(u.value); r.titel=/google\.com\/search/.test(r.url)?("Suche: "+u.value.trim()).slice(0,40):(r.url.replace(/^https?:\/\/(www\.)?/i,"").split("/")[0])||"Webseite"; if(!r.hier) elioWebFenster(r.url); elioSeiteFill(); } } }); if(akt&&akt.typ==="web"&&!akt.url) setTimeout(()=>u.focus(),30); }
     elioGriff(); elioKopfFill(); }
