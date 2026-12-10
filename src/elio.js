@@ -611,18 +611,27 @@
     .elio-popout .elio-panel.seitevoll .elio-seite{left:0!important;width:auto!important;border-left:0}
     .elio-popout .elio-panel.seitevoll.drawon .elio-seite{left:260px!important}
     /* Max 10.12.2026: Seitenbereich durchgehend in der Farbe der Seitenleiste – Reiterleiste und Inhalt; aktiver Reiter leicht abgesetzt */
-    .elio-popout .elio-seite,.elio-popout .elio-sinhalt{background:var(--sc-low)!important}
-    .elio-popout .elio-re.akt{background:var(--sc)!important;border-radius:10px!important}
-    .elio-popout .elio-re.akt::before,.elio-popout .elio-re.akt::after{display:none!important}
+    /* Max 10.12.2026 (2): wieder echte Reiter – Leiste in Seitenleistenfarbe, aktiver Reiter geht nahtlos in den Inhalt (Chatfarbe) über */
+    .elio-popout .elio-seite{background:var(--sc-low)!important}
+    .elio-popout .elio-sinhalt{background:var(--surface)!important}
     .elio-wbw{border-radius:0!important}
     /* Browser-Reiter Variante A (Max 10.12.2026): Adressfeld als sichtbare Pille mit Weltkugel, davor Zurück/Vor/Neu laden; aktiver Reiter im selben Ton */
-    .elio-popout .elio-re.akt{background:var(--sc-high)!important}
     .elio-popout .elio-wbar{gap:2px;padding:8px 10px 8px 6px}
     .elio-wnav{width:32px!important;height:32px!important;border-radius:50%!important}.elio-wnav svg{width:17px!important;height:17px!important}
     .elio-wnav:disabled{opacity:.35;cursor:default;background:transparent!important}
     .elio-urlw{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:36px;margin:0 4px 0 6px;padding:0 14px 0 12px;border-radius:18px;background:var(--sc-high);color:var(--on-sv);cursor:text}
     .elio-urlw>svg{width:16px;height:16px;flex:none}
     .elio-urlw .elio-url{height:36px;padding:0;background:transparent!important;border-radius:0}
+    /* Werkzeugleisten unten (Tabelle, Daten, Dokument, Whiteboard) heben sich deutlich vom Inhalt ab */
+    .elio-popout .elio-pille,.elio-popout .elio-wbw .zg-bar{background:var(--sc-high)!important;box-shadow:0 8px 28px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.14)!important}
+    /* Titel läuft vor dem Dot aus, nie dahinter (Max 10.12.2026) */
+    .elio-popout .elio-kleft{flex:0 1 auto;max-width:calc(50% - 34px)}
+    .elio-popout .elio-kright{margin-left:auto}
+    /* Kunde/Projekt-Pille: X sitzt mit in der Farbfläche, Pille etwas schmaler */
+    .elio-bezugw.an{background:var(--sec-c);color:var(--on-sec-c);border-radius:13px;padding-right:3px}
+    .elio-bezugw.an .elio-bezug{background:transparent;padding:4px 4px 4px 9px}
+    .elio-bezugw.an .elio-bezugx{width:22px;height:22px;margin-left:0;color:inherit}
+    .elio-bezugw.an .elio-bezugx:hover{background:color-mix(in srgb,currentColor 14%,transparent)}
     /* Reiterleiste: „+“ und Vergrößern auf derselben Mittellinie wie die Reiter (Reiter 34px, Knöpfe 28px → 3px Abstand unten) */
     .elio-popout .elio-sreiter>.elio-kb2,.elio-popout .elio-sreiter>.elio-mb{align-self:flex-end!important;margin:0 0 3px 2px!important;width:28px;height:28px;border-radius:50%}
     .elio-popout .elio-sreiter>.elio-mb{width:auto;border-radius:14px;padding:0 10px}
@@ -2501,7 +2510,7 @@
     const h=e=>{ const m=e.data||{}; if(m.typ==="res"&&m.id===id&&m.ok&&L.indexOf(m.r)<0) L.push(m.r); }; ELIO_BC.addEventListener("message",h);
     ELIO_BC.postMessage({typ:"req",id,fn:"ping",args:[],ziel:null,obj}); setTimeout(()=>{ ELIO_BC.removeEventListener("message",h); ok(L); },ms||900); }); }
   function elioBezugChipHTML(){ const b=ELIO.bezug, I=window.__appIcon;
-    return `<span class="elio-bezugw" id="elio-bezugw"><button class="elio-modsel elio-bezug${b?" an":""}" data-elio="bezug" title="Kunde oder Projekt">${I?I(b&&b.typ==="projekt"?"folder":"person"):""}<span class="mname">${esc0(b?b.name:"Kunde oder Projekt")}</span>${b?"":CHEVDN}</button>${b?`<button class="elio-bezugx" data-elio="bezugweg" aria-label="Bezug entfernen">${XMINI}</button>`:""}</span>`; }
+    return `<span class="elio-bezugw${b?" an":""}" id="elio-bezugw"><button class="elio-modsel elio-bezug${b?" an":""}" data-elio="bezug" title="Kunde oder Projekt">${I?I(b&&b.typ==="projekt"?"folder":"person"):""}<span class="mname">${esc0(b?b.name:"Kunde oder Projekt")}</span>${b?"":CHEVDN}</button>${b?`<button class="elio-bezugx" data-elio="bezugweg" aria-label="Bezug entfernen">${XMINI}</button>`:""}</span>`; }
   function elioBezugChipNeu(){ const w=document.getElementById("elio-bezugw"); if(w) w.outerHTML=elioBezugChipHTML(); }
   function elioBezugListe(q){ q=String(q||"").toLowerCase().trim(); const K=(ELIO._kunden||[]).filter(k=>!q||(k.name+" "+k.ort+" "+k.kdnr).toLowerCase().includes(q)).slice(0,30);
     return (ELIO._kunden?`<div class="elio-mkopf">Kunden</div>`+(!ELIO._kunden.length?`<p class="elio-mtext">${ELIO_APP?"Noch keine Kunden – sie kommen mit dem Abgleich. Gleich nochmal öffnen.":"Die offene App hat noch keine Kunden geladen. Öffne die Übersicht und warte kurz, bis sie abgeglichen ist."}</p>`:K.length?K.map(k=>`<button class="elio-mi elio-mi2" data-elio="bezugwahl" data-id="${esc0(k.id)}" data-name="${esc0(k.name)}"><span><b>${esc0(k.name)}</b>${k.ort?`<em>${esc0(k.ort)}</em>`:""}</span></button>`).join(""):`<p class="elio-mtext">Kein Kunde gefunden.</p>`)
