@@ -715,7 +715,6 @@
     .elio-epkopf{box-sizing:border-box;height:var(--elio-kopfh,56px);display:flex;align-items:center;padding:0 48px;flex:none}
     .elio-epkopf b{font:600 22px var(--font,system-ui,sans-serif);color:var(--on-surface,#1b1b1f)}
     .elio-epinh{flex:1;overflow:auto;padding:12px 48px 40px;scrollbar-width:thin}
-    .elio-epinh>*{max-width:1000px}
     .elio-esek{font:500 16px var(--font,system-ui,sans-serif);color:var(--erot,#e11d2f);margin:22px 2px 10px}
     .elio-egr{display:flex;flex-direction:column;gap:4px;border-radius:22px;overflow:hidden}
     .elio-ez{display:flex;align-items:center;gap:16px;width:100%;box-sizing:border-box;min-height:72px;padding:12px 20px 12px 16px;border:0;background:var(--sc,#EFF0F3);color:var(--on-surface,#1b1b1f);text-align:left;font:inherit;cursor:default}
@@ -733,9 +732,19 @@
     .elio-egsync{margin-bottom:16px}
     /* Abgleich-Punkt am Profilbild (wie in den Apps): grün abgeglichen, pulsiert beim Abgleich, rot Fehler, grau nur lokal */
     .elio-pfz .elio-pav{position:relative;overflow:visible}
-    .elio-sdot{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#1E9E55;box-shadow:0 0 0 2px var(--sc,#EFF0F3)}
-    .elio-sdot[data-s="sync"]{animation:elio-puls .8s ease-in-out infinite alternate}
-    .elio-sdot[data-s="fehler"]{background:var(--erot,#e11d2f)}.elio-sdot[data-s="lokal"]{background:#9AA0A6}
+    /* gleich wie das Profilbild in der Übersicht (felder.css .avatar): Punkt grün, beim Abgleich dreht ein Ring und der Punkt pulsiert,
+       danach ploppt er einmal auf; Fehler rot mit Warnwelle, ohne Verbindung grau */
+    .elio-sdot{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;box-sizing:border-box;border-radius:50%;border:2px solid var(--sc,#EFF0F3);background:var(--ok,#1E9E55)}
+    .elio-sdot[data-s="sync"]{animation:elioAvPuls 1.1s ease-in-out infinite}
+    .elio-sdot[data-s="fehler"]{background:var(--err,var(--erot,#e11d2f));animation:elioAvWarn 2.4s ease-in-out infinite}
+    .elio-sdot[data-s="lokal"]{background:var(--outline,#9AA0A6)}
+    .elio-sdot.fertig{animation:elioAvPop .7s cubic-bezier(.3,1.6,.5,1)}
+    .elio-pfz .elio-pav::before{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid transparent;border-top-color:var(--ok,#1E9E55);border-right-color:color-mix(in srgb,var(--ok,#1E9E55) 35%,transparent);opacity:0;transition:opacity .35s;pointer-events:none}
+    .elio-pfz .elio-pav[data-s="sync"]::before{opacity:1;animation:elioAvDreh .9s linear infinite}
+    @keyframes elioAvDreh{to{transform:rotate(360deg)}}
+    @keyframes elioAvPuls{0%,100%{transform:scale(1)}50%{transform:scale(.72)}}
+    @keyframes elioAvPop{0%{transform:scale(.3)}100%{transform:scale(1)}}
+    @keyframes elioAvWarn{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--err,#e11d2f) 55%,transparent)}60%{box-shadow:0 0 0 6px color-mix(in srgb,var(--err,#e11d2f) 0%,transparent)}}
     .elio-popout .elio-pfz .elio-prof.akt{background:var(--sec-c,#F9DEDC);color:var(--on-sec-c,#410E0B)}
     .elio-popout .elio-pfz .elio-prof.akt .elio-sdot{box-shadow:0 0 0 2px var(--sec-c,#F9DEDC)}
     .elio-mtext{margin:2px 14px 8px;font-size:13px;line-height:1.4;color:var(--on-sv,#4A4D55);max-width:260px}
@@ -2150,7 +2159,7 @@
   async function elioAbgleich(manuell){ if(ELIO._abL){ if(manuell) return; elioAbgleichBald(); return; }
     let A=elioAblage(); if(!A&&POP) A=await elioBcFinden();
     if(!A||!A.lesenDatei){ ELIO.sync={s:"lokal",zeit:(ELIO.sync||{}).zeit||0}; elioSyncZeigen(); if(manuell&&typeof toast==="function") toast("Zum Abgleichen die Übersicht öffnen und angemeldet lassen"); return; }
-    ELIO._abL=1; ELIO.sync=Object.assign({},ELIO.sync,{s:"sync"}); elioSyncZeigen();
+    ELIO._abL=1; ELIO.sync=Object.assign({},ELIO.sync,{s:"sync"}); elioSyncZeigen(); const t0=Date.now();
     try{ const t=await A.lesenDatei("_stand.json"); let fern=null; try{ fern=t?JSON.parse(t):null; }catch(e){}
       const r=elioStandMisch(fern); if(r.lokalNeu) elioStandAnwenden(r.stand);
       if(r.fernNeu){ let txt=JSON.stringify(r.stand);
@@ -2159,13 +2168,16 @@
       try{ await elioAusHolen(); await elioAusSync(); }catch(e){}
       ELIO.sync={s:"ok",zeit:Date.now()}; }
     catch(e){ ELIO.sync={s:"fehler",zeit:(ELIO.sync||{}).zeit||0,f:String(e&&e.message||e)}; }
+    const rest=900-(Date.now()-t0); if(rest>0) await new Promise(r=>setTimeout(r,rest));
     ELIO._abL=0; elioSyncZeigen(); }
   function elioSyncText(){ const x=ELIO.sync||{s:"lokal"}, uhr=x.zeit?new Date(x.zeit).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}):"";
     if(x.s==="ok") return ["Abgeglichen",`Zuletzt heute ${uhr} · alle Geräte auf demselben Stand`];
     if(x.s==="sync") return ["Wird abgeglichen …","Chats, Einstellungen und Ausgaben"];
     if(x.s==="fehler") return ["Abgleich hat nicht geklappt","SharePoint: "+(x.f||"Fehler")+(uhr?` · zuletzt ${uhr}`:"")];
     return ["Nur auf diesem Gerät","Zum Abgleichen eine App (z. B. die Übersicht) offen und angemeldet lassen"]; }
-  function elioSyncZeigen(){ const d=document.getElementById("elio-sdot"); if(d) d.dataset.s=(ELIO.sync||{}).s||"lokal";
+  function elioSyncZeigen(){ const d=document.getElementById("elio-sdot"), st=(ELIO.sync||{}).s||"lokal";
+    if(d){ const vor=d.dataset.s; d.dataset.s=st; if(d.parentElement) d.parentElement.dataset.s=st;
+      if(vor==="sync"&&st==="ok"){ d.classList.remove("fertig"); void d.offsetWidth; d.classList.add("fertig"); setTimeout(()=>d.classList.remove("fertig"),800); } }
     const e=document.getElementById("elio-sync"); if(!e) return; const [t,h]=elioSyncText(), x=(ELIO.sync||{}).s||"lokal";
     e.dataset.s=x; const b=e.querySelector("b"), sm=e.querySelector("small"); if(b) b.textContent=t; if(sm) sm.textContent=h; }
   /* Start, alle 60 s und beim Zurückkommen ins Fenster abgleichen */
