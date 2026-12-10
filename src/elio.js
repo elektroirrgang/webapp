@@ -1068,7 +1068,7 @@
   function elioChatOeffnen(id){ elioSichern(); const c=ELIO.chats.find(x=>String(x.id)===String(id)); if(!c) return;
     ELIO.verlauf=(c.verlauf||[]).map(m=>({von:m.von,text:m.text,quellen:m.quellen,bilder:m.bilder,dateien:m.dateien,fehler:m.fehler,zustimmung:m.zustimmung,vorschau:m.vorschau}));
     ELIO.chatId=c.id; ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
-    if(!POP) elioDraw(false); elioPop(null); elioBody(); elioRunter(); elioDrawFill(); elioHistPush(String(c.id)); elioKopfFill(); }
+    if(!POP) elioDraw(false); elioPop(null); elioBody(); elioRunter(); elioDrawFill(); elioHistPush(String(c.id)); elioKopfFill(); elioUiSichern(); }
   function elioLeeren(){ ELIO.chats=[]; try{ localStorage.removeItem("elio_chats"); }catch(e){}
     ELIO.verlauf=[]; ELIO.chatId=null; ELIO.bilder=[]; ELIO.dateien=[]; ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
     elioPop(null); if(!POP) elioDraw(false); elioThumbs(); elioFiles(); elioBody(); elioDrawFill(); }
@@ -1564,7 +1564,24 @@
     s.querySelector(".elio-sinhalt").innerHTML=akt?elioReiterInhalt(akt):elioSeiteLeerHTML();
     if(akt&&akt.typ==="datei") elioReiterNach(akt);
     const u=document.getElementById("elio-url"); if(u&&!u._an){ u._an=1; u.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); if(r){ r.url=elioUrl(u.value); r.titel=/google\.com\/search/.test(r.url)?("Suche: "+u.value.trim()).slice(0,40):(r.url.replace(/^https?:\/\/(www\.)?/i,"").split("/")[0])||"Webseite"; if(!r.hier) elioWebFenster(r.url); elioSeiteFill(); } } }); if(akt&&akt.typ==="web"&&!akt.url) setTimeout(()=>u.focus(),30); }
-    elioGriff(); elioKopfFill(); }
+    elioGriff(); elioKopfFill(); elioUiSichern(); }
+  /* Zustand des PC-Fensters über Neuladen (Strg+F5) hinweg merken (Max 10.12.2026): offener Chat, Seitenbereich, Reiter, Vollbild, Entwurf */
+  function elioUiSichern(){ if(!POP||!ELIO._uiGeladen) return; try{
+    const R=(ELIO.reiter||[]).map(r=>({typ:r.typ,titel:r.titel,url:r.typ==="web"?r.url:"",key:r.key||"",hier:!!r.hier,akt:r.id===ELIO.reiterAkt}));
+    const e=document.getElementById("elio-ein");
+    localStorage.setItem("elio_ui",JSON.stringify({chatId:ELIO.chatId||null,seite:!!ELIO.seite,voll:!!ELIO.seiteVoll,reiter:R,entwurf:e?e.value:""})); }catch(_){} }
+  function elioUiLaden(){ let z=null; try{ z=JSON.parse(localStorage.getItem("elio_ui")||"null"); }catch(_){} ELIO._uiGeladen=1; if(!z) return;
+    if(z.chatId&&ELIO.chats.some(c=>String(c.id)===String(z.chatId))) elioChatOeffnen(z.chatId);
+    ELIO.reiter=[]; let akt=null;
+    (z.reiter||[]).forEach(r=>{ let t=null;
+      if(r.typ==="web") t={typ:"web",titel:r.titel||"Webseite",url:r.url||"",hier:!!r.hier};
+      else { const m=/^([bd])(\d+)-(\d+)$/.exec(r.key||""); const msg=m&&ELIO.verlauf[+m[2]];
+        if(m&&msg&&m[1]==="b"&&msg.bilder&&msg.bilder[+m[3]]) t={typ:"bild",titel:r.titel,url:msg.bilder[+m[3]],key:r.key};
+        if(m&&msg&&m[1]==="d"&&msg.dateien&&msg.dateien[+m[3]]) t={typ:"datei",titel:r.titel,d:msg.dateien[+m[3]],key:r.key}; }
+      if(t){ t.id="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6); ELIO.reiter.push(t); if(r.akt) akt=t.id; } });
+    ELIO.reiterAkt=akt||(ELIO.reiter[ELIO.reiter.length-1]||{}).id||null; ELIO.seite=!!z.seite; ELIO.seiteVoll=!!(z.seite&&z.voll);
+    const e=document.getElementById("elio-ein"); if(e&&z.entwurf&&!e.value){ e.value=z.entwurf; e.dispatchEvent(new Event("input")); } }
+  addEventListener("beforeunload",()=>elioUiSichern());
   function elioGriff(){ const g=document.getElementById("elio-sgriff"); if(!g||g._an) return; g._an=1;
     g.addEventListener("pointerdown",e=>{ e.preventDefault(); const p=document.getElementById("elio-panel"); if(!p) return; try{ g.setPointerCapture(e.pointerId); }catch(_){} p.classList.add("zieht"); let w0=0;
       const mv=ev=>{ const r=p.getBoundingClientRect(); const max=Math.max(320,r.width-(ELIO.draw?272:0)-440); w0=Math.max(300,Math.min(max,Math.round(r.right-ev.clientX))); p.style.setProperty("--elio-sw",w0+"px"); };
@@ -1676,12 +1693,12 @@
     root.innerHTML=(POP?"":`<button class="elio-fab" data-elio="auf" aria-label="${NAME} öffnen" title="${NAME} fragen">${MARK}<span class="elio-fabt">${NAME}</span></button>`)+(ELIO.offen?elioPanelHTML():"");
     if(ELIO.offen){ elioBody(); elioThumbs(); elioFiles(); elioVP(); elioNeoLaden(); elioNeoDo("elio-neo-kopf",n=>{ try{ n.closest(".elio-neo-wrap").classList.add("bereit"); }catch(e){} }); requestAnimationFrame(()=>{ const b=document.getElementById("elio-back"),p=document.getElementById("elio-panel"); if(b)b.classList.add("auf"); if(p)p.classList.add("auf"); elioVP(); elioRunter(); });
       const ein=document.getElementById("elio-ein"), pill=document.getElementById("elio-pill");
-      if(ein){ ein.addEventListener("input",()=>{ ein.style.height="auto"; ein.style.height=Math.min(120,ein.scrollHeight)+"px"; elioHat(); });
+      if(ein){ ein.addEventListener("input",()=>{ ein.style.height="auto"; ein.style.height=Math.min(120,ein.scrollHeight)+"px"; elioHat(); if(POP){ clearTimeout(ELIO._entT); ELIO._entT=setTimeout(elioUiSichern,400); } });
         ein.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); const t=ein.value; ein.value=""; ein.style.height="auto"; elioSenden(t); } }); }
     }
     if(ELIO.offen && window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").matches) elioBlickAn(); else elioBlickAus();
     if(ELIO.offen) elioDnD();
-    if(ELIO.offen && POP){ elioGeraetStatus(); try{ ELIO.grpZu=ELIO.grpZu||JSON.parse(localStorage.getItem("elio_grp")||"{}"); }catch(_){ ELIO.grpZu={}; } elioSeiteFill(); elioKopfFill(); if(ELIO.histI==null) elioHistPush(ELIO.chatId?String(ELIO.chatId):null); }
+    if(ELIO.offen && POP){ elioGeraetStatus(); if(!ELIO._uiGeladen) elioUiLaden(); try{ ELIO.grpZu=ELIO.grpZu||JSON.parse(localStorage.getItem("elio_grp")||"{}"); }catch(_){ ELIO.grpZu={}; } elioSeiteFill(); elioKopfFill(); if(ELIO.histI==null) elioHistPush(ELIO.chatId?String(ELIO.chatId):null); }
     if(ELIO.offen && POP && !ELIO._sideInit){ ELIO._sideInit=1; let s=true; try{ s=localStorage.getItem("elio_side")!=="0"; }catch(e){} if(s) elioDraw(true); }
     /* Sichtbarkeit und Fab-Platz direkt setzen – sonst blitzt nach dem Schließen kurz der Fab über dem „+" auf */
     if(!POP){ root.style.display=(ELIO.offen||elioErlaubt())?"":"none"; elioFabPlatz(); }
@@ -1736,7 +1753,7 @@
     if(!POP) elioDraw(false); elioPop(null); elioThumbs(); elioFiles();
     const ein=document.getElementById("elio-ein"); if(ein){ ein.value=""; ein.style.height="auto"; }
     const pill=document.getElementById("elio-pill"); if(pill)pill.classList.toggle("hat",!SR);
-    elioBody(); if(ein)ein.focus(); elioHistPush(null); elioKopfFill(); }
+    elioBody(); if(ein)ein.focus(); elioHistPush(null); elioKopfFill(); elioUiSichern(); }
 
   /* ---- Suche in der Seitenleiste (filtert die Chat-Liste live) ---- */
   document.addEventListener("input",e=>{ const t=e.target; if(t&&t.classList&&t.classList.contains("elio-suchein")){ ELIO._such=t.value||""; elioDrawFill(); } });
