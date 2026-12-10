@@ -77,6 +77,8 @@
     });
     try{ Object.defineProperty(window,"ME",{configurable:true,get:function(){ try{ return O.ME; }catch(e){ return undefined; } }}); }catch(e){}
   } }catch(e){}
+  /* Hell/Dunkel wie in der App (Whiteboard-Stil richtet sich nach data-theme) */
+  try{ var th=O&&O.document&&O.document.documentElement.getAttribute("data-theme"); if(th) document.documentElement.setAttribute("data-theme",th); }catch(e){}
   window.__elioStart=true;
   window.__elioPop=true;
   /* Fenstertitel mit Rufname, wenn verfuegbar */
