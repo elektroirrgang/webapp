@@ -74,7 +74,8 @@ export class HelmNeo extends HTMLElement {
   /* Schärfe (10.12.2026): Leinwand genau in Anzeigegröße × Bildschirmdichte zeichnen und das Sprite-Sheet
      vorher in Halbschritten verkleinern – sonst verkleinert der Browser 384 px in einem Schritt auf ~40 px und es wird matschig.
      Attribut zoom="2.2" rendert schärfer, wenn die Figur per CSS-transform vergrößert wird. */
-  #ro = null; #stufen = new Map();
+  #ro = null; #stufen = new Map(); #xf = null; #xfRaf = 0;
+  #xfTick() { this.#xfRaf = 0; if (!this.#xf) return; this.#draw(); if (this.#xf && performance.now() - this.#xf.t0 < 120) this.#xfRaf = requestAnimationFrame(() => this.#xfTick()); else { this.#xf = null; this.#draw(); } }
   static get observedAttributes() { return ['zoom']; }
   attributeChangedCallback() { if (this.#data && this.#groesse()) this.#draw(); }
   #groesse() {
@@ -125,7 +126,11 @@ export class HelmNeo extends HTMLElement {
     const i = ((Math.round(angleDeg / 22.5) % 16) + 16) % 16;
     this.#after = [];
     this.#animation = null;
-    this.#frame = this.#data.lookDirections[i];
+    const neu = this.#data.lookDirections[i];
+    if (neu === this.#frame) return true;
+    /* Blickwechsel weich überblenden (120 ms), damit die 16 Richtungen nicht ruckeln */
+    const alt = this.#frame; this.#frame = neu;
+    if (alt && !this.#reduced.matches) { this.#xf = { alt, t0: performance.now() }; if (!this.#xfRaf) this.#xfRaf = requestAnimationFrame(() => this.#xfTick()); }
     this.#draw();
     return true;
   }
@@ -220,6 +225,8 @@ export class HelmNeo extends HTMLElement {
     ctx.clearRect(0, 0, this.#canvas.width, this.#canvas.height);
     ctx.setTransform(rs, 0, 0, rs, 0, 0);
     ctx.drawImage(q.img, f.x * q.k, f.y * q.k, f.w * q.k, f.h * q.k, 0, 0, f.w, f.h);
+    const xf = this.#xf;
+    if (xf && xf.alt && xf.alt !== f) { const p = Math.min(1, (performance.now() - xf.t0) / 120); if (p < 1) { const a = xf.alt; ctx.globalAlpha = 1 - p * p * (3 - 2 * p); ctx.drawImage(q.img, a.x * q.k, a.y * q.k, a.w * q.k, a.h * q.k, 0, 0, a.w, a.h); ctx.globalAlpha = 1; } }
     const lens = f.lampLens;
     if (!lens || this.#lamp >= 1) return;
     ctx.save();

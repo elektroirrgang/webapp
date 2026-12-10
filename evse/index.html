@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.211">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.212">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7241,7 +7241,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.211 · 10.12.2026";
+const APP_VERSION="1.97.212 · 10.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -15834,7 +15834,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   /* Helm-Neo (Elio-Maennchen) – Sprite-Figur als Lazy-Modul, nur bei Bedarf geladen */
   let _elioNeoLoad=null;
   function elioNeoLaden(){ if(_elioNeoLoad) return _elioNeoLoad;
-    _elioNeoLoad=import(new URL("/uebersicht/elio/helm-neo.js?v=2",location.origin).href).then(()=>customElements.whenDefined("helm-neo")).catch(e=>{ _elioNeoLoad=null; return null; });
+    _elioNeoLoad=import(new URL("/uebersicht/elio/helm-neo.js?v=3",location.origin).href).then(()=>customElements.whenDefined("helm-neo")).catch(e=>{ _elioNeoLoad=null; return null; });
     return _elioNeoLoad; }
   function elioNeoDo(id,fn){ elioNeoLaden().then(()=>{ const neo=document.getElementById(id);
     if(neo&&neo.ready){ Promise.resolve(neo.ready).then(ok=>{ if(ok&&document.getElementById(id)===neo){ try{ fn(neo); }catch(e){} } }).catch(()=>{}); } }); }
@@ -16904,10 +16904,10 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   let _blickZiel=null,_blickIst=null,_blickSek=null,_blickZeit=0,_blickWegT=0;
   const _winkelDiff=(a,b)=>((b-a+540)%360)-180;
   function elioBlickTick(){ _blickRAF=0; const el=elioBlickZiel(); if(!el||_blickZiel==null) return;
-    if(_blickIst==null) _blickIst=_blickZiel; const d=_winkelDiff(_blickIst,_blickZiel); _blickIst=(_blickIst+d*0.18+360)%360;
+    if(_blickIst==null) _blickIst=_blickZiel; const d=_winkelDiff(_blickIst,_blickZiel); _blickIst=(_blickIst+d*0.3+360)%360;
     const sek=((Math.round(_blickIst/22.5)%16)+16)%16, jetzt=performance.now();
-    const weitWeg=_blickSek==null||Math.abs(_winkelDiff(_blickSek*22.5,_blickIst))>22.5*0.75;
-    if(sek!==_blickSek&&weitWeg&&jetzt-_blickZeit>160){ _blickSek=sek; _blickZeit=jetzt; try{ el.look(sek*22.5); _blickAktiv=true; }catch(e){} }
+    const weitWeg=_blickSek==null||Math.abs(_winkelDiff(_blickSek*22.5,_blickIst))>22.5*0.62;
+    if(sek!==_blickSek&&weitWeg&&jetzt-_blickZeit>85){ _blickSek=sek; _blickZeit=jetzt; try{ el.look(sek*22.5); _blickAktiv=true; }catch(e){} }
     if(Math.abs(d)>0.8) _blickRAF=requestAnimationFrame(elioBlickTick); }
   function elioBlickMove(e){ const el=elioBlickZiel(); if(!el) return; if(ELIO.denkt||ELIO.streamt||ELIO.hoert) return;
     const r=el.getBoundingClientRect(); if(!r.width) return; const dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2), d2=dx*dx+dy*dy;
