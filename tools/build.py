@@ -239,3 +239,9 @@ def baue_vf():
 
 baue_qr()
 baue_vf()
+
+# Elio-Fenster (/elio/): Whiteboard nutzt den Zeichnen-Editor der Notizen – dessen Stil aus der Baustellen-App herausziehen (Max 10.12.2026)
+_bs = (root / "src/baustelle.html").read_text(encoding="utf-8").split("\n")
+_a = next(i for i, z in enumerate(_bs) if z.startswith("body.zg-offen{overflow:hidden}"))
+_b = next(i for i, z in enumerate(_bs) if i > _a and z.startswith("@media (max-width:700px){.zg-flaeche"))
+(root / "elio/zeichnen.css").write_text("/* automatisch aus src/baustelle.html (tools/build.py) – nicht von Hand ändern */\n" + "\n".join(_bs[_a:_b + 1]) + "\n", encoding="utf-8")
