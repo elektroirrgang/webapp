@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.244">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.245">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7241,7 +7241,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.244 · 10.12.2026";
+const APP_VERSION="1.97.245 · 10.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -15654,7 +15654,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     verteiler:["chef","buero","mitarbeiter"],         /* Verteiler aufnehmen und anlegen */
     auswertung:["chef","buero"]                       /* firmenweite Zusammenstellungen – für spätere Chef-Werkzeuge */
   };
-  const ELIO_WERKZEUG_RECHT={verteiler_entwurf_speichern:"verteiler",verteiler_anlegen:"verteiler",kunden_suchen:"kunden_lesen",kunde_anlegen:"kunde_anlegen",
+  const ELIO_WERKZEUG_RECHT={nachschlagen:"nachschlagen",artikel_lesen:"nachschlagen",verteiler_entwurf_speichern:"verteiler",verteiler_anlegen:"verteiler",kunden_suchen:"kunden_lesen",kunde_anlegen:"kunde_anlegen",
     termin_vorschlagen:"termin",material_vorschlagen:"material",ausgabe_erstellen:"ausgaben",ausgabe_aendern:"ausgaben"};
   const elioDarf=f=>!!(ELIO_RECHTE[f]&&ELIO_RECHTE[f].includes(elioRolle()));
   const elioWerkzeugErlaubt=n=>!!ELIO_WERKZEUG_RECHT[n]&&elioDarf(ELIO_WERKZEUG_RECHT[n]);
@@ -15673,6 +15673,30 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     if((t.toUpperCase().match(/\b(?:DE|AT|CH|NL|LU|BE|FR|IT|ES|PL|HR)\d{2}(?:[ ]?[A-Z0-9]{4}){3,7}(?:[ ]?[A-Z0-9]{1,3})?\b/g)||[]).some(x=>x.replace(/\D/g,"").length>=14)) return {hart:false,was:"eine IBAN"};
     const K=/karte|visa|master|amex|cvc|cvv/i.test(t)?(t.match(/\b(?:\d[ -]?){13,19}\b/g)||[]):[]; if(K.some(k=>{ const z=k.replace(/\D/g,""); return z.length>=13&&z.length<=19&&elioLuhn(z); })) return {hart:false,was:"eine Kartennummer"};
     return null; }
+  /* ===== Ehrlich und gründlich (Max 10.12.2026): nichts erfinden, lieber länger nachschlagen, Unsicheres kennzeichnen ===== */
+  const ELIO_RECHERCHE_TOOLS=[
+    {name:"nachschlagen",description:"Durchsucht das Irrgang-Betriebshandbuch und das Nachschlagewerk „Normen & Vorschriften“. Liefert passende Artikel mit Auszug. Vor jeder fachlichen Antwort nutzen, ruhig mehrmals mit anderen Begriffen (Fachwort, Synonym, Gerätename).",
+      input_schema:{type:"object",properties:{suchbegriffe:{type:"string",description:"Stichwörter, z. B. „Isolationswiderstand Grenzwert“ oder „RCD Prüffrist“"}},required:["suchbegriffe"]}},
+    {name:"artikel_lesen",description:"Liest einen Artikel aus nachschlagen vollständig, wenn der Auszug nicht reicht.",input_schema:{type:"object",properties:{id:{type:"string"}},required:["id"]}}];
+  function elioQuellen(tr,gel){ const A=elioArtikel(), L=[]; (gel?[...gel]:[]).forEach(id=>{ const a=A.find(x=>x.id===id); if(a) L.push(a); }); tr.forEach(a=>{ if(!L.some(x=>x.id===a.id)) L.push(a); });
+    return L.slice(0,4).map(a=>({id:a.id,titel:a.titel,buch:a.buch})); }
+  function elioRechercheWerkzeug(name,inp,erg){ const A=elioArtikel(); erg.gelesen=erg.gelesen||new Set();
+    if(name==="nachschlagen"){ const q=String(inp.suchbegriffe||""), toks=(q.toLowerCase().match(/[a-zäöüß0-9]{3,}/g)||[]); if(!toks.length) return {treffer:[],hinweis:"Keine Suchbegriffe"};
+      const T=A.map(a=>{ const t=(a.titel||"").toLowerCase(), inh=(a.inhalt||"").toLowerCase(); let sc=0; toks.forEach(w=>{ if(t.includes(w)) sc+=5; sc+=Math.min(inh.split(w).length-1,6); }); return {a,sc}; })
+        .filter(x=>x.sc>0).sort((x,y)=>y.sc-x.sc).slice(0,5);
+      return {treffer:T.map(({a})=>{ const inh=String(a.inhalt||""), i=Math.max(0,inh.toLowerCase().indexOf(toks.find(w=>inh.toLowerCase().includes(w))||"")-300);
+        return {id:a.id,titel:a.titel,quelle:a.buch==="normen"?"Normen & Vorschriften":"Betriebshandbuch",auszug:inh.slice(i,i+1600)}; }),
+        hinweis:T.length?"":"Nichts gefunden – andere Begriffe versuchen oder offen sagen, dass es dazu nichts im Handbuch/Nachschlagewerk gibt."}; }
+    if(name==="artikel_lesen"){ const a=A.find(x=>x.id===inp.id); if(!a) return {fehler:"Artikel nicht gefunden"}; erg.gelesen.add(a.id);
+      return {id:a.id,titel:a.titel,quelle:a.buch==="normen"?"Normen & Vorschriften":"Betriebshandbuch",text:String(a.inhalt||"").slice(0,12000)}; }
+    return {fehler:"Unbekanntes Werkzeug"}; }
+  function elioEhrlichSystem(recherche){ return `\n\nEHRLICH UND GRÜNDLICH – wichtiger als schnell:`+
+    `\n(1) Erfinde nichts. Keine Grenzwerte, Normnummern, Abschnitte, Fristen, Artikelnummern, Preise, Mengen, Kunden, Termine oder Namen, die nicht aus den Auszügen, einem Werkzeugergebnis oder vom Nutzer stammen.`+
+    (recherche?`\n(2) Recherchiere vor fachlichen Antworten mit nachschlagen – ruhig mehrmals mit anderen Begriffen – und lies mit artikel_lesen nach, wenn der Auszug nicht reicht. Lieber eine Runde länger suchen als raten.`:`\n(2) Stütze dich auf die Auszüge unten.`)+
+    `\n(3) Sag bei jeder fachlichen Aussage, woher sie kommt: „laut Betriebshandbuch „Titel““, „laut Normen & Vorschriften „Titel““ oder „aus allgemeinem Fachwissen – bitte nachprüfen“.`+
+    `\n(4) Bist du unsicher oder findest nichts, sag das klar („Dazu habe ich nichts Sicheres gefunden“) statt eine plausible Antwort zu bauen. Fehlt eine Angabe, frag nach statt anzunehmen; nötige Annahmen nenne offen.`+
+    `\n(5) Bei sicherheitsrelevanten Werten (Abschaltbedingung, Schleifenimpedanz, Isolationswiderstand, RCD, Querschnitt, Absicherung, Prüffristen) schließe mit einem kurzen Satz, dass der Wert vor dem Einsatz anhand Norm, Herstellerangaben oder mit dem Meister zu kontrollieren ist.`+
+    `\n(6) Rechnungen Schritt für Schritt, Zwischenergebnisse ungerundet, erst das Endergebnis sinnvoll runden.`; }
   async function elioClaudeAntwort(frage,bilder,dateien){ const key=elioClaudeKey(); if(!key) throw {message:"Kein Claude-Key hinterlegt."};
     const model=elioClaudeModel(), tr=elioSuche(frage), k=elioKontext();
     const kontext=tr.map(a=>`### ${a.titel}\n${String(a.inhalt||"").slice(0,1400)}`).join("\n\n");
@@ -15689,9 +15713,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     /* Werkzeuge: Verteiler per Foto aufnehmen (nur in der App, die Verteiler kennt) */
     let bezugTxt=""; if(ELIO.bezug&&ELIO.bezug.typ==="kunde"){ try{ const B=await elioKundenBruecke(); const d=B?await B.details(ELIO.bezug.id):null; bezugTxt=`\n\nBEZUG: Dieser Chat gehört zum Kunden „${ELIO.bezug.name}“. Beziehe Fragen ohne anderen Bezug auf diesen Kunden. Daten aus der App:\n${d||"(nicht erreichbar)"}`; }catch(e){} }
     const tmW=elioTerminAn(); if(tmW) await elioKalOptLaden(); const maW=elioMatAn(); if(maW) await elioMatOptLaden();
-    const vtW=elioVtWerkzeugeAn(), TOOLS=[...(vtW?ELIO_VT_TOOLS:[]),...(POP?ELIO_AUS_TOOLS:[]),...(tmW?ELIO_TERMIN_TOOLS:[]),...(maW?ELIO_MAT_TOOLS:[])].filter(w=>elioWerkzeugErlaubt(w.name)), werkzeuge=TOOLS.length>0, messages=[{role:"user",content}], ergebnis={aktion:null};
-    const system=sys+elioRegelnSystem()+(vtW?elioVtSystem():"")+(POP?elioAusSystem():"")+(tmW?elioTerminSystem():"")+(maW?elioMatSystem():"")+bezugTxt; let data=null, txtAlle="";
-    for(let runde=0;runde<8;runde++){
+    const rcW=elioArtikel().length>0, vtW=elioVtWerkzeugeAn(), TOOLS=[...(rcW?ELIO_RECHERCHE_TOOLS:[]),...(vtW?ELIO_VT_TOOLS:[]),...(POP?ELIO_AUS_TOOLS:[]),...(tmW?ELIO_TERMIN_TOOLS:[]),...(maW?ELIO_MAT_TOOLS:[])].filter(w=>elioWerkzeugErlaubt(w.name)), werkzeuge=TOOLS.length>0, messages=[{role:"user",content}], ergebnis={aktion:null};
+    const system=sys+elioRegelnSystem()+elioEhrlichSystem(rcW&&elioWerkzeugErlaubt("nachschlagen"))+(vtW?elioVtSystem():"")+(POP?elioAusSystem():"")+(tmW?elioTerminSystem():"")+(maW?elioMatSystem():"")+bezugTxt; let data=null, txtAlle="";
+    for(let runde=0;runde<12;runde++){
       let res; try{
         res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{
           "content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
@@ -15702,11 +15726,11 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       txtAlle+=C.filter(b=>b.type==="text").map(b=>b.text).join("");
       if(data.stop_reason!=="tool_use") break;
       messages.push({role:"assistant",content:C});
-      messages.push({role:"user",content:C.filter(b=>b.type==="tool_use").map(b=>{ let out; try{ if(!elioWerkzeugErlaubt(b.name)||!TOOLS.some(w=>w.name===b.name)){ elioSperreMerken("Werkzeug "+b.name); out={fehler:"Keine Berechtigung: Dieses Werkzeug ist für die Rolle „"+ELIO_ROLLE_TXT[elioRolle()]+"“ nicht freigegeben. Sag dem Nutzer kurz, dass du das nicht darfst, und biete an, was er selbst tun kann."}; } else out=b.name==="termin_vorschlagen"?elioTerminWerkzeug(b.input||{},ergebnis):b.name==="material_vorschlagen"?elioMatWerkzeug(b.input||{},ergebnis):/^ausgabe_/.test(b.name)?elioAusWerkzeug(b.name,b.input||{},ergebnis):elioVtWerkzeug(b.name,b.input||{},ergebnis); }catch(e){ out={fehler:String(e&&e.message||e)}; }
+      messages.push({role:"user",content:C.filter(b=>b.type==="tool_use").map(b=>{ let out; try{ if(!elioWerkzeugErlaubt(b.name)||!TOOLS.some(w=>w.name===b.name)){ elioSperreMerken("Werkzeug "+b.name); out={fehler:"Keine Berechtigung: Dieses Werkzeug ist für die Rolle „"+ELIO_ROLLE_TXT[elioRolle()]+"“ nicht freigegeben. Sag dem Nutzer kurz, dass du das nicht darfst, und biete an, was er selbst tun kann."}; } else out=(b.name==="nachschlagen"||b.name==="artikel_lesen")?elioRechercheWerkzeug(b.name,b.input||{},ergebnis):b.name==="termin_vorschlagen"?elioTerminWerkzeug(b.input||{},ergebnis):b.name==="material_vorschlagen"?elioMatWerkzeug(b.input||{},ergebnis):/^ausgabe_/.test(b.name)?elioAusWerkzeug(b.name,b.input||{},ergebnis):elioVtWerkzeug(b.name,b.input||{},ergebnis); }catch(e){ out={fehler:String(e&&e.message||e)}; }
         return {type:"tool_result",tool_use_id:b.id,content:JSON.stringify(out)}; })});
       if(txtAlle&&!/\n$/.test(txtAlle)) txtAlle+="\n\n"; }
     const txt=txtAlle.trim();
-    return {text:txt||(ergebnis.ausgaben&&ergebnis.ausgaben.length?"Fertig – rechts im Seitenbereich.":"(leere Antwort)"),quellen:ergebnis.aktion||(ergebnis.ausgaben&&ergebnis.ausgaben.length)?[]:tr.map(a=>({id:a.id,titel:a.titel,buch:a.buch})),aktion:ergebnis.aktion,ausgaben:ergebnis.ausgaben&&ergebnis.ausgaben.length?ergebnis.ausgaben:null,karten:ergebnis.karten&&ergebnis.karten.length?ergebnis.karten:null}; }
+    return {text:txt||(ergebnis.ausgaben&&ergebnis.ausgaben.length?"Fertig – rechts im Seitenbereich.":"(leere Antwort)"),quellen:ergebnis.aktion||(ergebnis.ausgaben&&ergebnis.ausgaben.length)?[]:elioQuellen(tr,ergebnis.gelesen),aktion:ergebnis.aktion,ausgaben:ergebnis.ausgaben&&ergebnis.ausgaben.length?ergebnis.ausgaben:null,karten:ergebnis.karten&&ergebnis.karten.length?ergebnis.karten:null}; }
   /* ---- Verteiler per Foto aufnehmen (09.12.2026) ----
      Elio liest Fotos von Verteiler und Beschriftung, merkt sich den Entwurf, klärt den Kunden (suchen, sonst nach Rückfrage anlegen) und legt den Verteiler an. */
   const elioVtWerkzeugeAn=()=>typeof vtAusZeilen==="function"&&typeof live==="function"&&typeof vtImpLesen==="function";
