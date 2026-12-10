@@ -1361,7 +1361,7 @@
   /* Helm-Neo (Elio-Maennchen) – Sprite-Figur als Lazy-Modul, nur bei Bedarf geladen */
   let _elioNeoLoad=null;
   function elioNeoLaden(){ if(_elioNeoLoad) return _elioNeoLoad;
-    _elioNeoLoad=import(new URL("/uebersicht/elio/helm-neo.js?v=3",location.origin).href).then(()=>customElements.whenDefined("helm-neo")).catch(e=>{ _elioNeoLoad=null; return null; });
+    _elioNeoLoad=import(new URL("/uebersicht/elio/helm-neo.js?v=4",location.origin).href).then(()=>customElements.whenDefined("helm-neo")).catch(e=>{ _elioNeoLoad=null; return null; });
     return _elioNeoLoad; }
   function elioNeoDo(id,fn){ elioNeoLaden().then(()=>{ const neo=document.getElementById(id);
     if(neo&&neo.ready){ Promise.resolve(neo.ready).then(ok=>{ if(ok&&document.getElementById(id)===neo){ try{ fn(neo); }catch(e){} } }).catch(()=>{}); } }); }
@@ -2431,10 +2431,10 @@
   let _blickZiel=null,_blickIst=null,_blickSek=null,_blickZeit=0,_blickWegT=0;
   const _winkelDiff=(a,b)=>((b-a+540)%360)-180;
   function elioBlickTick(){ _blickRAF=0; const el=elioBlickZiel(); if(!el||_blickZiel==null) return;
-    if(_blickIst==null) _blickIst=_blickZiel; const d=_winkelDiff(_blickIst,_blickZiel); _blickIst=(_blickIst+d*0.3+360)%360;
+    if(_blickIst==null) _blickIst=_blickZiel; const d=_winkelDiff(_blickIst,_blickZiel); _blickIst=(_blickIst+d*0.24+360)%360;
     const sek=((Math.round(_blickIst/22.5)%16)+16)%16, jetzt=performance.now();
     const weitWeg=_blickSek==null||Math.abs(_winkelDiff(_blickSek*22.5,_blickIst))>22.5*0.62;
-    if(sek!==_blickSek&&weitWeg&&jetzt-_blickZeit>85){ _blickSek=sek; _blickZeit=jetzt; try{ el.look(sek*22.5); _blickAktiv=true; }catch(e){} }
+    if(sek!==_blickSek&&weitWeg&&jetzt-_blickZeit>110){ _blickSek=sek; _blickZeit=jetzt; try{ el.look(sek*22.5); _blickAktiv=true; }catch(e){} }
     if(Math.abs(d)>0.8) _blickRAF=requestAnimationFrame(elioBlickTick); }
   function elioBlickMove(e){ const el=elioBlickZiel(); if(!el) return; if(ELIO.denkt||ELIO.streamt||ELIO.hoert) return;
     const r=el.getBoundingClientRect(); if(!r.width) return; const dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2), d2=dx*dx+dy*dy;
