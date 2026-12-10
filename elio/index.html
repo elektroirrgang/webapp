@@ -6,6 +6,42 @@
 <title>Elio</title>
 <link rel="stylesheet" href="/elio/zeichnen.css">
 <style>
+  /* Design-Tokens 1:1 aus src/start.html und src/felder.css (Max 10.12.2026) – damit Hell/Dunkel im Fenster selbst umschaltet,
+     auch ohne offene App. Früher kopiert aus der App als feste Inline-Werte, die beim Umschalten hängen blieben. */
+:root{
+  --primary:#C8102E; --on-primary:#FFFFFF; --pc:#FFDAD8; --on-pc:#410006; --brand:#E11D2F;
+  --sec-c:#F3DDDC; --on-sec-c:#2C1514;
+  --surface:#FCFCFD; --sc-low:#F5F5F7; --sc:#EFF0F3; --sc-high:#E8E9ED; --sc-highest:#E1E2E7;
+  --on-surface:#1F1F22; --on-sv:#4A4D55; --outline:#7A7D85; --outline-v:#C9CBD1;
+  --wip:#E0A100; --wip-c:#FFEDB8; --on-wip-c:#4A3400;
+  --ok:#1B7F45; --ok-c:#D3F0DD; --on-ok-c:#0B3A1E; --err:#BA1A1A; --err-c:#FFDAD6; --on-err-c:#410002;
+  --fab:#E11D2F; --on-fab:#FFFFFF; --scrim:rgba(0,0,0,.32);
+  --e1:0 1px 2px rgba(0,0,0,.3),0 1px 3px 1px rgba(0,0,0,.15); --e3:0 1px 3px rgba(0,0,0,.3),0 4px 8px 3px rgba(0,0,0,.15);
+  --font:"Manrope",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --primary:#FFB3AE; --on-primary:#68000F; --pc:#930019; --on-pc:#FFDAD8; --sec-c:#5C3F3D; --on-sec-c:#FFDAD8;
+  --surface:#131314; --sc-low:#1B1B1D; --sc:#1F1F21; --sc-high:#2A2A2C; --sc-highest:#353537;
+  --on-surface:#E5E5E7; --on-sv:#C1C3C9; --outline:#8C8F96; --outline-v:#44464C;
+  --wip:#F2C14E; --wip-c:#4A3A10; --on-wip-c:#FFE7A8;
+  --ok:#7FD79E; --ok-c:#10391F; --on-ok-c:#B6F2C9; --err:#FFB4AB; --err-c:#93000A; --on-err-c:#FFDAD6;
+  --fab:#C8102E; --on-fab:#FFFFFF; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --primary:#FFB3AE; --on-primary:#68000F; --pc:#930019; --on-pc:#FFDAD8; --sec-c:#5C3F3D; --on-sec-c:#FFDAD8;
+  --surface:#131314; --sc-low:#1B1B1D; --sc:#1F1F21; --sc-high:#2A2A2C; --sc-highest:#353537;
+  --on-surface:#E5E5E7; --on-sv:#C1C3C9; --outline:#8C8F96; --outline-v:#44464C;
+  --wip:#F2C14E; --wip-c:#4A3A10; --on-wip-c:#FFE7A8;
+  --ok:#7FD79E; --ok-c:#10391F; --on-ok-c:#B6F2C9; --err:#FFB4AB; --err-c:#93000A; --on-err-c:#FFDAD6;
+  --fab:#C8102E; --on-fab:#FFFFFF; color-scheme:dark}
+:root{--bedien:#E3E4E9;--dock:#FCFCFD;--dock-schatten:0 -2px 12px rgba(20,20,40,.08);--feld:var(--bedien);--dlg-bg:#FFFFFF;--feld-dlg:#DFE2E8;--feld-karte:#FFFFFF}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bedien:#2E2E31;--dock:#2A2A2D;--dock-schatten:none;--feld:var(--bedien);--dlg-bg:#222225;--feld-dlg:#37373B;--feld-karte:#36363A}}
+:root[data-theme="dark"]{--bedien:#2E2E31;--dock:#2A2A2D;--dock-schatten:none;--feld:var(--bedien);--dlg-bg:#222225;--feld-dlg:#37373B;--feld-karte:#36363A}
+:root{--schweben:0 10px 28px rgba(0,0,0,.16),0 2px 6px rgba(0,0,0,.10);--schweben-dlg:0 22px 56px rgba(0,0,0,.24),0 4px 12px rgba(0,0,0,.12)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--schweben:0 10px 28px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.4);--schweben-dlg:0 22px 56px rgba(0,0,0,.6),0 4px 12px rgba(0,0,0,.45)}}
+:root[data-theme="dark"]{--schweben:0 10px 28px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.4);--schweben-dlg:0 22px 56px rgba(0,0,0,.6),0 4px 12px rgba(0,0,0,.45)}
+html{background:var(--surface)}
+
   html,body{margin:0;height:100%;background:#131314;overflow:hidden}
   @media (prefers-color-scheme:light){ html,body{background:#FCFCFD} }
   #elio-laden{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#8a9098;font:500 15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
@@ -64,10 +100,9 @@
   /* Design-Tokens (aktuelles Theme) von der App uebernehmen */
   try{ if(O&&O.document){
     var cs=O.getComputedStyle(O.document.documentElement);
-    var toks=["--surface","--sc-low","--sc","--sc-high","--sc-highest","--on-surface","--on-sv","--outline-variant","--outline-v","--fab","--on-fab","--pc","--on-pc","--sec-c","--on-sec-c","--e3","--schweben","--err","--font","--ok","--outline","--primary"];
+    var toks=["--font","--outline-variant"];   /* Farben kommen aus der Token-Tabelle oben */
     var rs=document.documentElement.style;
     toks.forEach(function(t){ var v=cs.getPropertyValue(t); if(v&&v.trim()) rs.setProperty(t,v.trim()); });
-    var sf=(cs.getPropertyValue("--surface")||"").trim(); if(sf) document.documentElement.style.background=sf;
     var ff=(cs.getPropertyValue("--font")||"").trim(); if(ff) document.documentElement.style.fontFamily=ff;
   } }catch(e){}
   /* KI, Handbuch, Konto usw. aus der App („opener") durchreichen */
