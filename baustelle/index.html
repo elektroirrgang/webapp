@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.225">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.226">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -9920,6 +9920,22 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-ezprof .elio-ezt b{font-size:18px}
     .elio-einstpop .elio-etog{width:52px;height:32px;border-radius:16px}
     .elio-egsync{margin-bottom:16px}
+    /* Dialog 1:1 nach start.html (.scrim.dim/.dlg/.radio/.chip/.btn-text) + felder.css (--dlg-bg, --schweben-dlg, --feld-dlg) */
+    .elio-dscrim{position:fixed;inset:0;z-index:2147483600;background:var(--scrim,rgba(0,0,0,.32))}
+    .elio-dlg{position:fixed;z-index:2147483601;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(680px,calc(100% - 64px));max-height:calc(100dvh - 48px);overflow:auto;overscroll-behavior:contain;
+      background:var(--dlg-bg,#fff);border-radius:24px;padding:24px;box-shadow:var(--schweben-dlg,0 22px 56px rgba(0,0,0,.24),0 4px 12px rgba(0,0,0,.12));color:var(--on-surface,#1F1F22);font:16px/24px var(--font,system-ui,sans-serif)}
+    .elio-dlg h2{margin:0 0 16px;font-size:24px;font-weight:700;line-height:1.3}
+    .elio-dlg .db{color:var(--on-sv,#4A4D55);font-size:15px;line-height:1.5}
+    .elio-dlg .da{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 8px;margin-top:24px}
+    .elio-radio{display:flex;align-items:center;gap:16px;width:100%;height:48px;border:0;background:transparent;font:16px/24px var(--font,system-ui,sans-serif);color:var(--on-surface,#1F1F22);padding:0 4px;text-align:left;cursor:pointer}
+    .elio-radio .rb{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--on-sv,#4A4D55);flex:none}
+    .elio-radio[aria-checked="true"] .rb{box-shadow:inset 0 0 0 2px var(--primary,#C8102E),inset 0 0 0 5px var(--sc-high,#E8E9ED),inset 0 0 0 10px var(--primary,#C8102E)}
+    .elio-dmeta{margin:0 0 12px;color:var(--on-sv,#4A4D55);font-size:14px;line-height:1.5}
+    .elio-chips{display:flex;flex-wrap:wrap;gap:8px}
+    .elio-chip{min-height:36px;border:0;border-radius:12px;padding:4px 16px;font:600 14px/1.25 var(--font,system-ui,sans-serif);background:var(--feld-dlg,#DFE2E8);color:var(--on-surface,#1F1F22);display:inline-flex;align-items:center;cursor:pointer}
+    .elio-chip[aria-pressed="true"]{background:var(--sec-c,#F3DDDC);color:var(--on-sec-c,#2C1514)}
+    .elio-btxt{height:40px;padding:0 12px;border:0;border-radius:20px;background:transparent;color:var(--primary,#C8102E);font:700 14px var(--font,system-ui,sans-serif);cursor:pointer}
+    .elio-btxt:hover{background:color-mix(in srgb,var(--primary,#C8102E) 8%,transparent)}
     /* Abgleich-Punkt am Profilbild (wie in den Apps): grün abgeglichen, pulsiert beim Abgleich, rot Fehler, grau nur lokal */
     .elio-pfz .elio-pav{position:relative;overflow:visible}
     /* gleich wie das Profilbild in der Übersicht (felder.css .avatar): Punkt grün, beim Abgleich dreht ein Ring und der Punkt pulsiert,
@@ -10881,8 +10897,25 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(!POP) addEventListener("storage",e=>{ if(e.key==="evse_theme"&&e.newValue){ try{ if(typeof applyTheme==="function") applyTheme(e.newValue); if(typeof render==="function") render(); }catch(_){} } });
   function elioWahlHTML(k){ const L=k==="theme"?ELIO_THEMES:ELIO_TXT, an=k==="theme"?elioThemeGet():elioTxtGet();
     return `<div class="elio-mkopf">${k==="theme"?"Darstellung":"Textgröße"}</div>`+L.map(x=>`<button class="elio-mi${x[0]===an?" akt":""}" data-elio="wahl" data-k="${k}" data-v="${x[0]}"><span><b>${esc0(x[1])}</b></span></button>`).join(""); }
+  /* Dialoge „Darstellung“ und „Textgröße“ 1:1 wie dialog() der Übersicht (start.html .dlg/.radio/.chip, felder.css):
+     Darstellung = Optionsfelder, Auswahl übernimmt und schließt; Textgröße = Hinweis + Chips, bleibt offen bis „Fertig“ */
+  function elioDlgAuf(k){ elioDlgZu(); const p=document.body;
+    const an=k==="theme"?elioThemeGet():elioTxtGet();
+    const body=k==="theme"
+      ? ELIO_THEMES.map(([v,t])=>`<button class="elio-radio" role="radio" data-elio="wahl" data-k="theme" data-v="${v}" aria-checked="${v===an}"><span class="rb"></span>${esc0(t)}</button>`).join("")
+      : `<p class="elio-dmeta">Gilt für alle Apps auf diesem Gerät.</p><div class="elio-chips">${ELIO_TXT.map(([v,t])=>`<button type="button" class="elio-chip" data-elio="wahl" data-k="text" data-v="${v}" aria-pressed="${v===an}">${esc0(t)}</button>`).join("")}</div>`;
+    const da=k==="theme"?`<button class="elio-btxt" data-elio="dlgzu">Schließen</button>`:`<span style="flex:1"></span><button class="elio-btxt" data-elio="dlgzu">Fertig</button>`;
+    p.insertAdjacentHTML("beforeend",`<div class="elio-dscrim" id="elio-dscrim" data-elio="dlgzu"></div><div class="elio-dlg" id="elio-dlg" role="dialog" aria-modal="true"><h2>${k==="theme"?"Darstellung":"Textgröße"}</h2><div class="db">${body}</div><div class="da">${da}</div></div>`);
+    elioDlgLage(); }
+  /* wie in der App: mittig über dem Inhalt rechts der Seitenleiste, nicht über dem ganzen Fenster */
+  function elioDlgLage(){ const d=document.getElementById("elio-dlg"); if(!d) return; const dr=document.getElementById("elio-draw"), pan=document.getElementById("elio-panel");
+    const links=(POP&&pan&&pan.classList.contains("drawon")&&dr)?dr.getBoundingClientRect().right:0; d.style.left=Math.round(links+(innerWidth-links)/2)+"px"; }
+  function elioDlgZu(){ ["elio-dlg","elio-dscrim"].forEach(id=>{ const e=document.getElementById(id); if(e) e.remove(); }); }
+  addEventListener("keydown",e=>{ if(e.key==="Escape"&&document.getElementById("elio-dlg")){ e.stopPropagation(); elioDlgZu(); } },true);
+  addEventListener("resize",()=>elioDlgLage());
   function elioWahlSetz(k,v){ try{ localStorage.setItem(k==="theme"?"evse_theme":"irrgang_text",v); }catch(e){}
     elioDarstAnwenden(); try{ const O=window.opener; if(O&&!O.closed){ if(k==="theme"&&typeof O.applyTheme==="function") O.applyTheme(v); if(k==="text"&&typeof O.txtAnwenden==="function") O.txtAnwenden(); } }catch(e){}
+    if(k==="theme") elioDlgZu(); else document.querySelectorAll("#elio-dlg .elio-chip").forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.v===v)));
     elioDMenuZu(); if(ELIO.einst) elioEinstAuf(); }
 
   /* ===== Konto-Seite im Fenster (wie „Konto“ in der Übersicht): Klick auf die Profilzeile unten ===== */
@@ -12041,8 +12074,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     if(a==="webneu"){ elioDMenuZu(); elioSeiteAuf({typ:"web",titel:"Neue Seite",url:""}); return; }
     if(a==="splus"){ elioDMenu("splus",t); return; }
     if(a==="konto"){ if(POP){ elioDMenuZu(); elioKontoAuf(); return; } elioDMenu("konto",t); return; }
-    if(a==="wahlauf"){ ELIO._frei={key:"wahl-"+t.dataset.k,html:elioWahlHTML(t.dataset.k)}; elioDMenu(ELIO._frei.key,t); return; }
+    if(a==="wahlauf"){ elioDlgAuf(t.dataset.k); return; }
     if(a==="wahl"){ elioWahlSetz(t.dataset.k,t.dataset.v); return; }
+    if(a==="dlgzu"){ elioDlgZu(); return; }
     if(a==="kbild"){ const i=document.getElementById("elio-kdatei"); if(i) i.click(); return; }
     if(a==="kbildweg"){ ELIO._kBild=""; elioKontoNeu(); return; }
     if(a==="kspeichern"){ elioKontoSpeichern(); return; }
@@ -12338,7 +12372,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.225 · 10.12.2026";
+const APP_VERSION="1.97.226 · 10.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
