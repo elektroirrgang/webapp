@@ -130,7 +130,7 @@ export class HelmNeo extends HTMLElement {
     if (neu === this.#frame) return true;
     /* Blickwechsel weich überblenden (120 ms), damit die 16 Richtungen nicht ruckeln */
     const alt = this.#frame; this.#frame = neu;
-    if (alt && !this.#reduced.matches) { this.#xf = { alt, t0: performance.now() }; if (!this.#xfRaf) this.#xfRaf = requestAnimationFrame(() => this.#xfTick()); }
+    /* Überblenden wieder aus (Max 10.12.2026: Stirnlampe flackert dabei) */
     this.#draw();
     return true;
   }
