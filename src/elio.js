@@ -659,6 +659,12 @@
     .elio-msub .elio-fk{width:22px;height:22px;border-radius:6px}.elio-msub .elio-fk svg{width:14px!important;height:14px!important}
     .elio-popout .elio-dmenu .elio-mi.akt{background:color-mix(in srgb,var(--erot,#E11D2F) 11%,transparent)}
     .elio-popout .elio-dmenu .elio-mi.akt b{color:var(--erot,#E11D2F)}
+    /* Diktat im PC-Fenster ruhiger wie bei Claude: kurze Welle rechts, kleine X- und Übernehmen-Knöpfe, kein roter Senden-Knopf (Max 10.12.2026) */
+    .elio-popout .elio-reck{min-height:36px;gap:6px;padding:2px 0}.elio-reck .elio-sp{flex:1}
+    .elio-popout .elio-reck .elio-wave{flex:0 0 112px;height:26px;padding:0}
+    .elio-popout .elio-reck .elio-wave i{width:2px}
+    .elio-rq{width:30px;height:30px;flex:none;border:0;border-radius:8px;background:color-mix(in srgb,var(--on-surface,#1b1b1f) 8%,transparent);color:var(--on-surface,#1b1b1f);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+    .elio-rq svg{width:16px;height:16px}.elio-rq:hover{background:color-mix(in srgb,var(--on-surface,#1b1b1f) 12%,var(--sc,#EFF0F3))}
     /* Karte im Chat */
     .elio-auskarte .elio-fk{width:30px;height:30px;border-radius:8px}.elio-auskarte .elio-fk svg{width:18px;height:18px}
     .elio-fk{width:26px;height:26px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--fk);background:color-mix(in srgb,var(--fk) 14%,transparent)}
@@ -2326,7 +2332,8 @@
           <button class="elio-micbtn elio-callbtn" data-elio="call" aria-label="Sprachmodus" title="Sprachmodus">${sv('<path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/>')}</button>
           <button class="elio-send" data-elio="senden" aria-label="Senden" title="Senden (Enter)">${POP?sv('<path d="M20 5v7a3 3 0 0 1-3 3H5"/><path d="M9 11l-4 4 4 4"/>'):UP}</button>
         </div>
-        ${SR?`<div class="elio-rec"><button class="elio-rx" data-elio="micab" aria-label="Abbrechen">${XMINI}</button>${WELLE}<button class="elio-rstop" data-elio="micstop" aria-label="Aufnahme stoppen">${STOP}</button><button class="elio-rok" data-elio="micok" aria-label="Senden">${UP}</button></div>`:""}
+        ${SR?(POP?`<div class="elio-rec elio-reck"><span class="elio-sp"></span>${'<div class="elio-wave">'+Array.from({length:22},()=>"<i></i>").join("")+'</div>'}<button class="elio-rq" data-elio="micab" aria-label="Abbrechen" title="Abbrechen">${XMINI}</button><button class="elio-rq" data-elio="micstop" aria-label="Übernehmen" title="Text übernehmen">${sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>')}</button></div>`
+          :`<div class="elio-rec"><button class="elio-rx" data-elio="micab" aria-label="Abbrechen">${XMINI}</button>${WELLE}<button class="elio-rstop" data-elio="micstop" aria-label="Aufnahme stoppen">${STOP}</button><button class="elio-rok" data-elio="micok" aria-label="Senden">${UP}</button></div>`):""}
       </div></div>
       ${POP?elioStartHTML():""}
       ${POP?`<aside class="elio-seite" id="elio-seite" aria-label="Seitenbereich"><div class="elio-sgriff" id="elio-sgriff" title="Breite ändern"></div><div class="elio-sreiter"></div><div class="elio-sinhalt"></div></aside>`:""}
