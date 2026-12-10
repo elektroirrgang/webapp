@@ -665,6 +665,11 @@
     .elio-popout .elio-reck .elio-wave i{width:2px}
     .elio-rq{width:30px;height:30px;flex:none;border:0;border-radius:8px;background:color-mix(in srgb,var(--on-surface,#1b1b1f) 8%,transparent);color:var(--on-surface,#1b1b1f);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
     .elio-rq svg{width:16px;height:16px}.elio-rq:hover{background:color-mix(in srgb,var(--on-surface,#1b1b1f) 12%,var(--sc,#EFF0F3))}
+    /* Dot auf dem Eingabefeld: schaut über die Kante, arbeitet mit, Klick = groß winken */
+    .elio-popout #elio-pill{position:relative}
+    .elio-popout #elio-pill>.neokopf{position:absolute;left:22px;top:-37px;width:40px;z-index:2;transform-origin:30% 100%}
+    .elio-popout #elio-pill>.neokopf.gross{transform:scale(2.2)}
+    .elio-popout .elio-panel.leer #elio-pill>.neokopf{display:none}
     /* Karte im Chat */
     .elio-auskarte .elio-fk{width:30px;height:30px;border-radius:8px}.elio-auskarte .elio-fk svg{width:18px;height:18px}
     .elio-fk{width:26px;height:26px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--fk);background:color-mix(in srgb,var(--fk) 14%,transparent)}
@@ -2392,6 +2397,8 @@
   function elioMount(){ elioStil(); let root=document.getElementById("elio-root");
     if(!root){ root=document.createElement("div"); root.id="elio-root"; document.body.appendChild(root); }
     root.innerHTML=(POP?"":`<button class="elio-fab" data-elio="auf" aria-label="${NAME} öffnen" title="${NAME} fragen">${MARK}<span class="elio-fabt">${NAME}</span></button>`)+(ELIO.offen?elioPanelHTML():"");
+    /* Dot (Elio-Helm) sitzt im PC-Fenster oben auf dem Eingabefeld (Max 10.12.2026) */
+    if(POP){ const nk=document.querySelector("#elio-panel .elio-kopf>.neokopf"), pl=document.getElementById("elio-pill"); if(nk&&pl) pl.insertBefore(nk,pl.firstChild); }
     if(ELIO.offen){ elioBody(); elioThumbs(); elioFiles(); elioVP(); elioNeoLaden(); elioNeoDo("elio-neo-kopf",n=>{ try{ n.closest(".elio-neo-wrap").classList.add("bereit"); }catch(e){} }); requestAnimationFrame(()=>{ const b=document.getElementById("elio-back"),p=document.getElementById("elio-panel"); if(b)b.classList.add("auf"); if(p)p.classList.add("auf"); elioVP(); elioRunter(); });
       const ein=document.getElementById("elio-ein"), pill=document.getElementById("elio-pill");
       if(ein){ ein.addEventListener("input",()=>{ ein.style.height="auto"; ein.style.height=Math.min(120,ein.scrollHeight)+"px"; elioHat(); if(POP){ clearTimeout(ELIO._entT); ELIO._entT=setTimeout(elioUiSichern,400); } });
