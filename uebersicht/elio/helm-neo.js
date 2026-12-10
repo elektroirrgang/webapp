@@ -1,4 +1,4 @@
-const defaultSrc = new URL('./helm-neo-frames.json', import.meta.url);
+const defaultSrc = new URL('./helm-neo-frames.json?v=3', import.meta.url);   /* ?v= bei neuem Atlas hochzählen */
 
 export class HelmNeo extends HTMLElement {
   #canvas; #ctx; #data; #atlas; #frame;

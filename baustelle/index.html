@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.213">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.214">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -10188,6 +10188,24 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     return "Das hat gerade nicht geklappt: "+m; }
 
   /* ---- Nachricht senden ---- */
+  /* ---- Dot-Zustände aus echten Ereignissen (Max 10.12.2026, Posen aus dem ChatGPT-Paket) ----
+     Priorität: Anruf > Mikrofon > laufende Anfrage (auch während die Antwort reinläuft) > Tippen > Ruhe.
+     Nach 4 s Arbeit einmal „warten“ einstreuen, dann frühestens alle 8 s. Aha nur bei echtem Ergebnis.
+     Web-/Firmensuche gibt es in Elio noch nicht als eigenen Vorgang – dafür sind die Posen schon im Atlas. */
+  const DOT={ist:null,tippt:false,tippT:0,wartT:0,cue:false,cueT:0};
+  function elioDotZiel(){ if(ELIO.call) return null; if(ELIO.hoert) return "listening"; if(ELIO.denkt||ELIO.streamt) return "thinking"; if(DOT.tippt) return "reading"; return "idle"; }
+  function elioDotSpiel(name,opt){ elioNeoDo("elio-neo-kopf",n=>{ try{ if(name==="idle"&&n.offsetWidth&&n.offsetWidth<=64){ n.play("compact"); } else n.play(name,opt||{}); }catch(e){} }); }
+  function elioDotSetz(){ const z=elioDotZiel(); if(!z) return;
+    if(DOT.cue){ if(z==="thinking"||(z==="idle"&&DOT.cueArt!=="waiting-cue")) return; clearTimeout(DOT.cueT); DOT.cue=false; }   /* Warte-Pose bricht bei Zustandswechsel sofort ab; Aha/Fehler laufen zu Ende, außer Mikro/Tippen */
+    if(z!=="thinking") clearTimeout(DOT.wartT);
+    if(z===DOT.ist) return; DOT.ist=z; elioDotSpiel(z);
+    if(z==="thinking"){ clearTimeout(DOT.wartT); DOT.wartT=setTimeout(elioDotWarten,4000); } }
+  function elioDotCue(name,ms,danach){ DOT.cue=true; DOT.cueArt=name; clearTimeout(DOT.cueT); elioDotSpiel(name,{loop:false});
+    DOT.cueT=setTimeout(()=>{ DOT.cue=false; DOT.ist=null; elioDotSetz(); if(danach) danach(); },ms); }
+  function elioDotWarten(){ if(elioDotZiel()!=="thinking") return; elioDotCue("waiting-cue",990,()=>{ if(elioDotZiel()==="thinking"){ clearTimeout(DOT.wartT); DOT.wartT=setTimeout(elioDotWarten,8000); } }); }
+  function elioDotAha(){ clearTimeout(DOT.wartT); elioNeoDo("elio-neo-kopf",n=>{ try{ n.setLamp(true,{durationMs:120}); setTimeout(()=>n.setLamp(false,{durationMs:260}),1100); }catch(e){} }); elioDotCue("aha",640); }
+  function elioDotFehler(){ clearTimeout(DOT.wartT); elioDotCue("failed",1100); }
+  function elioDotTippt(){ DOT.tippt=true; clearTimeout(DOT.tippT); DOT.tippT=setTimeout(()=>{ DOT.tippt=false; elioDotSetz(); },800); elioDotSetz(); }
   function elioDenk(an){ document.querySelectorAll("#elio-root .elio-kf").forEach(e=>e.classList.toggle("denkt",an)); if(an) elioDotSag("Denkt nach …"); }
   /* Blase unter Dot: was Elio gerade macht (nur PC-Fenster) */
   function elioDotSag(t,dauer){ const b=document.getElementById("elio-dotblase"); if(!b) return; clearTimeout(ELIO._dotT);
@@ -10195,7 +10213,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   function elioStream(m){ const worte=String(m.voll).split(/(\s+)/); let i=0; elioDotSag("Schreibt …");
     const schritt=()=>{ const e=document.getElementById("elio-stream");
       if(!e){ m.text=m.voll; m.streaming=false; ELIO.streamt=false; return; }
-      if(i>=worte.length){ m.text=m.voll; m.streaming=false; ELIO.streamt=false; elioBody(); elioRunter(); elioDotSag((m.ausgaben&&m.ausgaben.length)?"Fertig – rechts im Seitenbereich":"Fertig",1800); return; }
+      if(i>=worte.length){ m.text=m.voll; m.streaming=false; ELIO.streamt=false; elioBody(); elioRunter(); elioDotSag((m.ausgaben&&m.ausgaben.length)?"Fertig – rechts im Seitenbereich":"Fertig",1800); elioDotSetz(); return; }
       m.text+=worte[i++]; e.innerHTML=elioFett(m.text)+'<span class="elio-caret"></span>'; elioRunter();
       setTimeout(schritt,22+Math.random()*45); };
     schritt(); }
@@ -10205,11 +10223,11 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     if(!ELIO.chatId) ELIO.chatId="c"+Date.now();
     const pill=document.getElementById("elio-pill"); if(pill&&SR) pill.classList.remove("hat");
     ELIO.verlauf.push({von:"ich",text:txt,bilder:bld.length?bld:null,dateien:dat.length?dat:null}); ELIO.denkt=true; elioBody(); elioRunter(); elioDenk(true);
-    elioNeoDo("elio-neo-kopf",n=>n.play("running"));   /* Elio arbeitet */
+    DOT.tippt=false; clearTimeout(DOT.tippT); elioDotSetz();   /* Dot: nachdenken */
     const fertig=m=>{ ELIO.denkt=false; elioDenk(false);
-      elioNeoDo("elio-neo-kopf",n=>{ if(m.fehler) n.play("failed"); else n.idea(); });   /* Antwort da → Lampe an */
+      if(m.fehler) elioDotFehler(); else if(m.aktion||(m.ausgaben&&m.ausgaben.length)) elioDotAha();   /* Aha nur bei echtem Ergebnis (Verteiler angelegt, Ausgabe erstellt) */
       if(m.fehler){ elioDotSag("Hat nicht geklappt",2600); ELIO.verlauf.push(m); elioBody(); elioRunter(); elioSichern(); return; }
-      m.streaming=true; m.voll=m.text; m.text=""; ELIO.streamt=true; ELIO.verlauf.push(m); elioBody(); elioRunter(); elioStream(m); elioSichern(); };
+      m.streaming=true; m.voll=m.text; m.text=""; ELIO.streamt=true; ELIO.verlauf.push(m); elioBody(); elioRunter(); elioStream(m); elioSichern(); elioDotSetz(); };
     if(ELIO.modell==="claude"){
       if(!elioClaudeKey()){ elioKeyDialog(); fertig({von:"elio",fehler:true,text:"Bitte zuerst deinen Claude-Key hinterlegen – im Modell-Menü unter „Claude-Key …“."}); return; }
       elioClaudeAntwort(txt,bld,dat).then(r=>fertig({von:"elio",text:r.text,quellen:r.quellen,aktion:r.aktion||null,ausgaben:r.ausgaben||null}))
@@ -10501,7 +10519,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   function elioMic(){ if(!SR||ELIO._listening) return;
     const ein=document.getElementById("elio-ein"); ELIO._basis0=ein?ein.value.trim():""; ELIO._basis=ELIO._basis0; ELIO._laufend="";
     ELIO._listening=true; ELIO._ab=false; ELIO._send=false; ELIO._recT0=Date.now();
-    const pill=document.getElementById("elio-pill"); if(pill)pill.classList.add("rec"); ELIO.hoert=true; elioDotSag("Hört zu …"); if(ein){ ELIO._ph=ein.placeholder; ein.placeholder="Sprich jetzt …"; }
+    const pill=document.getElementById("elio-pill"); if(pill)pill.classList.add("rec"); ELIO.hoert=true; elioDotSag("Hört zu …"); elioDotSetz(); if(ein){ ELIO._ph=ein.placeholder; ein.placeholder="Sprich jetzt …"; }
     elioBandStart(); elioRecGo(); }
   function elioRecGo(){ if(!ELIO._listening||!SR) return;
     let rec; try{ rec=new SR(); }catch(e){ ELIO._listening=false; return; } ELIO._rec=rec;
@@ -10517,7 +10535,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       if(ELIO._listening && (Date.now()-ELIO._recT0)<120000){ setTimeout(elioRecGo,250); return; }
       elioRecEnde(); };
     try{ rec.start(); }catch(e){ ELIO._rec=null; if(ELIO._listening) setTimeout(elioRecGo,300); } }
-  function elioRecEnde(){ ELIO._listening=false; ELIO._rec=null; ELIO.hoert=false; elioBandStop(); if(!ELIO.denkt&&!ELIO.streamt) elioDotSag(null); { const e0=document.getElementById("elio-ein"); if(e0&&ELIO._ph){ e0.placeholder=ELIO._ph; ELIO._ph=null; } }
+  function elioRecEnde(){ ELIO._listening=false; ELIO._rec=null; ELIO.hoert=false; elioBandStop(); if(!ELIO.denkt&&!ELIO.streamt) elioDotSag(null); elioDotSetz(); { const e0=document.getElementById("elio-ein"); if(e0&&ELIO._ph){ e0.placeholder=ELIO._ph; ELIO._ph=null; } }
     const p=document.getElementById("elio-pill"); if(p)p.classList.remove("rec");
     const el=document.getElementById("elio-ein");
     if(el){ el.value=ELIO._ab?(ELIO._basis0||""):(ELIO._basis||el.value);
@@ -10551,7 +10569,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   /* Helm-Neo (Elio-Maennchen) – Sprite-Figur als Lazy-Modul, nur bei Bedarf geladen */
   let _elioNeoLoad=null;
   function elioNeoLaden(){ if(_elioNeoLoad) return _elioNeoLoad;
-    _elioNeoLoad=import(new URL("/uebersicht/elio/helm-neo.js?v=4",location.origin).href).then(()=>customElements.whenDefined("helm-neo")).catch(e=>{ _elioNeoLoad=null; return null; });
+    _elioNeoLoad=import(new URL("/uebersicht/elio/helm-neo.js?v=5",location.origin).href).then(()=>customElements.whenDefined("helm-neo")).catch(e=>{ _elioNeoLoad=null; return null; });
     return _elioNeoLoad; }
   function elioNeoDo(id,fn){ elioNeoLaden().then(()=>{ const neo=document.getElementById(id);
     if(neo&&neo.ready){ Promise.resolve(neo.ready).then(ok=>{ if(ok&&document.getElementById(id)===neo){ try{ fn(neo); }catch(e){} } }).catch(()=>{}); } }); }
@@ -11597,10 +11615,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     root.innerHTML=(POP?"":`<button class="elio-fab" data-elio="auf" aria-label="${NAME} öffnen" title="${NAME} fragen">${MARK}<span class="elio-fabt">${NAME}</span></button>`)+(ELIO.offen?elioPanelHTML():"");
     /* Dot (Elio-Helm) sitzt im PC-Fenster oben auf dem Eingabefeld (Max 10.12.2026) */
     if(POP){ const k=document.querySelector("#elio-panel .elio-kopf"); if(k&&!document.getElementById("elio-dotblase")) k.insertAdjacentHTML("beforeend",'<div class="elio-dotblase" id="elio-dotblase" role="status" aria-live="polite"></div>'); }
-    if(ELIO.offen){ elioBody(); elioThumbs(); elioFiles(); elioVP(); elioNeoLaden(); elioNeoDo("elio-neo-kopf",n=>{ try{ n.closest(".elio-neo-wrap").classList.add("bereit"); }catch(e){} }); requestAnimationFrame(()=>{ const b=document.getElementById("elio-back"),p=document.getElementById("elio-panel"); if(b)b.classList.add("auf"); if(p)p.classList.add("auf"); elioVP(); elioRunter(); });
+    if(ELIO.offen){ elioBody(); elioThumbs(); elioFiles(); elioVP(); elioNeoLaden(); elioNeoDo("elio-neo-kopf",n=>{ try{ n.closest(".elio-neo-wrap").classList.add("bereit"); }catch(e){} DOT.ist=null; elioDotSetz(); }); requestAnimationFrame(()=>{ const b=document.getElementById("elio-back"),p=document.getElementById("elio-panel"); if(b)b.classList.add("auf"); if(p)p.classList.add("auf"); elioVP(); elioRunter(); });
       const ein=document.getElementById("elio-ein"), pill=document.getElementById("elio-pill");
-      if(ein){ ein.addEventListener("input",()=>{ if(POP&&!ELIO.denkt&&!ELIO.streamt&&!ELIO.hoert&&ein.value.trim()){ elioDotSag("Liest mit …",1400);
-          const el=elioBlickZiel(); if(el){ const r=el.getBoundingClientRect(), q=ein.getBoundingClientRect(), x=q.left+Math.min(q.width-20,ein.value.length*7.5); try{ el.look(Math.atan2(x-(r.left+r.width/2),-(q.top+12-(r.top+r.height/2)))*180/Math.PI); }catch(_){} } }
+      if(ein){ ein.addEventListener("input",()=>{ if(ein.value.trim()){ if(POP&&!ELIO.denkt&&!ELIO.streamt&&!ELIO.hoert) elioDotSag("Liest mit …",1400); elioDotTippt(); }
         ein.style.height="auto"; ein.style.height=Math.min(120,ein.scrollHeight)+"px"; elioHat(); if(POP){ clearTimeout(ELIO._entT); ELIO._entT=setTimeout(elioUiSichern,400); } });
         ein.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); const t=ein.value; ein.value=""; ein.style.height="auto"; elioSenden(t); } }); }
     }
@@ -11626,14 +11643,14 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     const weitWeg=_blickSek==null||Math.abs(_winkelDiff(_blickSek*22.5,_blickIst))>22.5*0.62;
     if(sek!==_blickSek&&weitWeg&&jetzt-_blickZeit>110){ _blickSek=sek; _blickZeit=jetzt; try{ el.look(sek*22.5); _blickAktiv=true; }catch(e){} }
     if(Math.abs(d)>0.8) _blickRAF=requestAnimationFrame(elioBlickTick); }
-  function elioBlickMove(e){ const el=elioBlickZiel(); if(!el) return; if(ELIO.denkt||ELIO.streamt||ELIO.hoert) return;
+  function elioBlickMove(e){ const el=elioBlickZiel(); if(!el) return; if(elioDotZiel()!=="idle"||DOT.cue) return;
     const r=el.getBoundingClientRect(); if(!r.width) return; const dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2), d2=dx*dx+dy*dy;
-    if(d2>BLICK_R*BLICK_R*1.1){ if(_blickAktiv&&!_blickWegT) _blickWegT=setTimeout(()=>{ _blickWegT=0; _blickAktiv=false; _blickZiel=_blickIst=_blickSek=null; try{ el.play("idle"); }catch(_){} },700); return; }
+    if(d2>BLICK_R*BLICK_R*1.1){ if(_blickAktiv&&!_blickWegT) _blickWegT=setTimeout(()=>{ _blickWegT=0; _blickAktiv=false; _blickZiel=_blickIst=_blickSek=null; DOT.ist=null; elioDotSetz(); },400); return; }
     clearTimeout(_blickWegT); _blickWegT=0;
     if(d2<44*44) return;   /* Totzone am Kopf: hier springt der Winkel sonst wild */
     _blickZiel=(Math.atan2(dx,-dy)*180/Math.PI+360)%360;   /* Sprite: 0 oben, im Uhrzeigersinn */
     if(!_blickRAF) _blickRAF=requestAnimationFrame(elioBlickTick); }
-  function elioBlickWeg(){ _blickAktiv=false; _blickZiel=_blickIst=_blickSek=null; clearTimeout(_blickWegT); _blickWegT=0; const el=elioBlickZiel(); if(el){ try{ el.play("idle"); }catch(e){} } }
+  function elioBlickWeg(){ _blickAktiv=false; _blickZiel=_blickIst=_blickSek=null; clearTimeout(_blickWegT); _blickWegT=0; DOT.ist=null; elioDotSetz(); }
   function elioBlickAn(){ if(_blickOn) return; _blickOn=true; document.addEventListener("pointermove",elioBlickMove,{passive:true}); document.addEventListener("mouseleave",elioBlickWeg); window.addEventListener("blur",elioBlickWeg); }
   function elioBlickAus(){ if(!_blickOn) return; _blickOn=false; document.removeEventListener("pointermove",elioBlickMove); document.removeEventListener("mouseleave",elioBlickWeg); window.removeEventListener("blur",elioBlickWeg); if(_blickRAF){cancelAnimationFrame(_blickRAF);_blickRAF=0;} }
   /* Seite hinter dem Panel sperren (nur in-app; Popout hat eh overflow:hidden) */
@@ -11686,7 +11703,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-elio]"); if(!t) return; const a=t.dataset.elio;
     if(a==="auf"){ if(!POP && window.matchMedia && window.matchMedia("(min-width:1024px)").matches){ if(!elioFenster()) elioAuf(); } else { elioAuf(); } return; }
     if(a==="zu"){ elioZu(); return; }
-    if(a==="neogross"){ const w=t.closest(".elio-neo-wrap"); if(w){ const gr=w.classList.toggle("gross"); { const hn=w.querySelector("helm-neo"); if(hn){ if(gr) hn.setAttribute("zoom","2.7"); else hn.removeAttribute("zoom"); } } elioNeoDo("elio-neo-kopf",n=>{ try{ n.play(gr?"waving":"idle"); }catch(e){} }); } return; }
+    if(a==="neogross"){ const w=t.closest(".elio-neo-wrap"); if(w){ const gr=w.classList.toggle("gross"); { const hn=w.querySelector("helm-neo"); if(hn){ if(gr) hn.setAttribute("zoom","2.7"); else hn.removeAttribute("zoom"); } } elioNeoDo("elio-neo-kopf",n=>{ try{ if(gr) n.play("waving"); else { DOT.ist=null; elioDotSetz(); }; }catch(e){} }); } return; }
     if(a==="neu"){ elioNeu(); return; }
     if(a==="draw"){ elioDraw(true); return; }
     if(a==="sidebar"){ elioDraw(!ELIO.draw); return; }
@@ -11995,7 +12012,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.213 · 10.12.2026";
+const APP_VERSION="1.97.214 · 10.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
