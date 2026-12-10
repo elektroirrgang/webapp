@@ -491,6 +491,7 @@
     .elio-popout .elio-panel.seitevoll .elio-sgriff{display:none}
     .elio-chatzeig{height:30px;padding:0 12px;font-size:12.5px}.elio-chatzeig svg{width:15px;height:15px}
     .elio-sreiter .elio-sp,.elio-rbar .elio-sp{flex:1}
+    .elio-lnk{border:0;background:none;padding:0;color:var(--erot);font:700 inherit/inherit var(--font);font-size:inherit;cursor:pointer;text-decoration:underline}
 
 
     /* ===== Handy-Seitenleiste im M3-Look (wie Desktop/App) ===== */
@@ -1457,6 +1458,7 @@
   /* Gerät: grüner Punkt = verbunden (online), gelber Punkt = gerade nicht erreichbar */
   function elioGeraetStatus(){ const d=document.getElementById("elio-gdot"), b=document.getElementById("elio-gbtn"); const on=navigator.onLine!==false;
     if(d) d.classList.toggle("off",!on); if(b) b.title=`${elioGeraet()} · ${on?"verbunden":"gerade nicht erreichbar"}`; }
+  addEventListener("resize",()=>{ if(POP&&ELIO.seite&&ELIO._webWin&&!ELIO._webWin.closed){ clearTimeout(ELIO._dockT); ELIO._dockT=setTimeout(elioWebAndock,250); } });
   addEventListener("online",()=>elioGeraetStatus()); addEventListener("offline",()=>elioGeraetStatus());
   function elioDMenuZu(){ const m=document.getElementById("elio-dmenu"), bk=document.getElementById("elio-dmback"); if(m) m.classList.remove("auf"); if(bk) bk.classList.remove("auf"); ELIO.dm=null; }
   /* kleines Eingabefeld im selben Menü (Umbenennen, Gerätename) – kein System-Dialog */
@@ -1475,7 +1477,18 @@
     const sb=document.getElementById("elio-seitebtn"); if(sb) sb.classList.toggle("an",!!ELIO.seite);
     const n=elioAktListe().filter(a=>a.status==="laeuft"||a.status==="warten").length, bd=document.getElementById("elio-aktbadge"); if(bd){ bd.hidden=!n; bd.textContent=n; } }
   /* Seitenbereich rechts: Reiter für Fotos, Dateien und Webseiten; Breite per Griff verstellbar */
-  function elioUrl(u){ u=String(u||"").trim(); if(!u) return ""; if(!/^https?:\/\//i.test(u)) u="https://"+u.replace(/^\/+/,""); return u; }
+  function elioUrl(u){ u=String(u||"").trim(); if(!u) return ""; if(/^https?:\/\//i.test(u)) return u;
+    if(/\s/.test(u)||!/\.[a-z]{2,}(\/|$|:|\?)/i.test(u)) return "https://www.google.com/search?q="+encodeURIComponent(u);
+    return "https://"+u.replace(/^\/+/,""); }
+  /* Browser im Fenster (Max 10.12.2026): Fremde Seiten verbieten das Einbetten – deshalb ein echtes Chrome-Fenster,
+     das genau über dem Seitenbereich sitzt und beim Verschieben der Breite mitwandert */
+  function elioWebRect(){ const s=document.getElementById("elio-seite"); if(!s) return null; const r=s.getBoundingClientRect(); const kopf=Math.max(0,window.outerHeight-window.innerHeight);
+    return {left:Math.round(window.screenX+r.left),top:Math.round(window.screenY+kopf+r.top),width:Math.round(r.width),height:Math.round(r.height)}; }
+  function elioWebFenster(url){ const R=elioWebRect(); if(!R) return null; let w=null;
+    try{ w=window.open(url||"about:blank","elio-browser",`popup=yes,left=${R.left},top=${R.top},width=${R.width},height=${R.height}`); }catch(e){}
+    if(!w){ if(typeof toast==="function") toast("Der Browser hat das Fenster blockiert – bitte Pop-ups für diese Seite erlauben."); return null; }
+    ELIO._webWin=w; try{ w.focus(); }catch(e){} return w; }
+  function elioWebAndock(){ const w=ELIO._webWin, R=elioWebRect(); if(!w||w.closed||!R) return false; try{ w.moveTo(R.left,R.top); w.resizeTo(R.width,R.height); w.focus(); }catch(e){ return false; } return true; }
   function elioSeiteAuf(tab){ ELIO.reiter=ELIO.reiter||[];
     if(tab){ const i=tab.key?ELIO.reiter.findIndex(r=>r.key===tab.key):-1; if(i>=0) ELIO.reiterAkt=ELIO.reiter[i].id; else { tab.id="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6); ELIO.reiter.push(tab); ELIO.reiterAkt=tab.id; } }
     ELIO.seite=true; elioSeiteFill(); }
@@ -1497,8 +1510,12 @@
   function elioReiterInhalt(r){
     if(r.typ==="web") return `<div class="elio-rbar"><input class="elio-url" id="elio-url" value="${esc0(r.url||"")}" placeholder="Adresse eingeben, z. B. hager.de" autocomplete="off" spellcheck="false">
         <button class="elio-kb2" data-elio="webext" title="Im Browser öffnen">${sv(I_EXT)}</button></div>
-      ${r.url?`<iframe class="elio-rweb" src="${esc0(r.url)}" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Webseite"></iframe>
-        <p class="elio-rhin">Bleibt die Seite leer, erlaubt sie das Einbetten nicht – dann „Im Browser öffnen“ oben rechts.</p>`:`<div class="elio-sleer">${sv(I_WELT)}<p>Adresse eingeben und Enter drücken.</p></div>`}`;
+      ${r.url&&r.hier?`<iframe class="elio-rweb" src="${esc0(r.url)}" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Webseite"></iframe>
+        <p class="elio-rhin">Bleibt die Seite leer, erlaubt sie das Einbetten nicht. <button class="elio-lnk" data-elio="webfenster">Im Browser-Fenster öffnen</button></p>`
+      :r.url?`<div class="elio-sleer">${sv(I_WELT)}<b>${esc0(r.titel)}</b><p>Die Seite läuft als echtes Chrome-Fenster genau hier rechts neben dem Chat – mit allen Seiten und Anmeldungen.</p>
+        <div class="elio-mbtns" style="justify-content:center"><button class="elio-mb voll" data-elio="webfenster">${sv(I_EXT)}Fenster nach vorne holen</button><button class="elio-mb" data-elio="webandock">Wieder andocken</button></div>
+        <p class="elio-rhin" style="text-align:center"><button class="elio-lnk" data-elio="webhier">Stattdessen hier anzeigen</button> – klappt nur bei Seiten, die das erlauben.</p></div>`
+      :`<div class="elio-sleer">${sv(I_WELT)}<p>Adresse oder Suchbegriff eingeben und Enter drücken.</p></div>`}`;
     if(r.typ==="bild") return `<div class="elio-rbar"><b class="elio-rt">${esc0(r.titel)}</b><span class="elio-sp"></span><a class="elio-kb2" href="${esc0(r.url)}" download="${esc0(r.titel)}.jpg" title="Herunterladen">${sv(I_DL)}</a></div><div class="elio-rbild"><img src="${esc0(r.url)}" alt=""></div>`;
     const d=r.d||{}; const inh=elioDateiHTML(d,r);
     return `<div class="elio-rbar"><b class="elio-rt">${esc0(d.name||r.titel)}</b><small>${esc0(elioGroesse(d.size))}</small><span class="elio-sp"></span><button class="elio-kb2" data-elio="dgross" data-id="${r.id}" title="Groß öffnen">${sv(I_GROSS)}</button></div>${inh}`; }
@@ -1515,12 +1532,12 @@
         :`<button class="elio-kb2" data-elio="seitevoll" title="Seitenbereich vergrößern">${sv('<path d="M14 10l7-7M15 3h6v6M10 14l-7 7M9 21H3v-6"/>')}</button><button class="elio-kb2" data-elio="seite" title="Seitenbereich schließen">${XMINI}</button>`);
     s.querySelector(".elio-sinhalt").innerHTML=akt?elioReiterInhalt(akt):`<div class="elio-sleer">${sv(I_SEITE)}<b>Seitenbereich</b><p>Hier öffnen sich Fotos und Dateien aus dem Chat. Mit + öffnest du eine Webseite.</p><button class="elio-mb voll" data-elio="webneu">${sv(I_WELT)}Webseite öffnen</button></div>`;
     if(akt&&akt.typ==="datei") elioReiterNach(akt);
-    const u=document.getElementById("elio-url"); if(u&&!u._an){ u._an=1; u.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); if(r){ r.url=elioUrl(u.value); r.titel=(r.url.replace(/^https?:\/\/(www\.)?/i,"").split("/")[0])||"Webseite"; elioSeiteFill(); } } }); if(akt&&akt.typ==="web"&&!akt.url) setTimeout(()=>u.focus(),30); }
+    const u=document.getElementById("elio-url"); if(u&&!u._an){ u._an=1; u.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); if(r){ r.url=elioUrl(u.value); r.titel=/google\.com\/search/.test(r.url)?("Suche: "+u.value.trim()).slice(0,40):(r.url.replace(/^https?:\/\/(www\.)?/i,"").split("/")[0])||"Webseite"; if(!r.hier) elioWebFenster(r.url); elioSeiteFill(); } } }); if(akt&&akt.typ==="web"&&!akt.url) setTimeout(()=>u.focus(),30); }
     elioGriff(); elioKopfFill(); }
   function elioGriff(){ const g=document.getElementById("elio-sgriff"); if(!g||g._an) return; g._an=1;
     g.addEventListener("pointerdown",e=>{ e.preventDefault(); const p=document.getElementById("elio-panel"); if(!p) return; try{ g.setPointerCapture(e.pointerId); }catch(_){} p.classList.add("zieht"); let w0=0;
       const mv=ev=>{ const r=p.getBoundingClientRect(); const max=Math.max(320,r.width-(ELIO.draw?272:0)-440); w0=Math.max(300,Math.min(max,Math.round(r.right-ev.clientX))); p.style.setProperty("--elio-sw",w0+"px"); };
-      const up=()=>{ g.removeEventListener("pointermove",mv); g.removeEventListener("pointerup",up); g.removeEventListener("pointercancel",up); p.classList.remove("zieht"); if(w0) try{ localStorage.setItem("elio_sw",w0); }catch(_){} };
+      const up=()=>{ g.removeEventListener("pointermove",mv); g.removeEventListener("pointerup",up); g.removeEventListener("pointercancel",up); p.classList.remove("zieht"); if(w0) try{ localStorage.setItem("elio_sw",w0); }catch(_){} if(ELIO._webWin&&!ELIO._webWin.closed) elioWebAndock(); };
       g.addEventListener("pointermove",mv); g.addEventListener("pointerup",up); g.addEventListener("pointercancel",up); }); }
   const ELIO_SKILLS=[[I_VT,"Verteiler aufnehmen","Fotos rein, fertiger Verteiler raus","Ich möchte einen Verteiler aufnehmen. Ich schicke dir gleich Fotos vom Schrank, vom Typenschild und von der Beschriftung."],
     [I_MESS,"Messwerte prüfen","Grenzwerte und Abschaltbedingung","Prüf bitte diesen Messwert: "],[I_PROT,"Prüfprotokoll vorbereiten","aus Verteiler und Messungen","Hilf mir, ein Prüfprotokoll vorzubereiten für "],
@@ -1717,8 +1734,11 @@
     if(a==="splus"){ elioDMenu("splus",t); return; }
     if(a==="konto"){ elioDMenu("konto",t); return; }
     if(a==="seitevoll"){ ELIO.seiteVoll=!ELIO.seiteVoll; elioSeiteFill(); return; }
+    if(a==="webfenster"){ const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); if(r&&r.url){ r.hier=false; if(ELIO._webWin&&!ELIO._webWin.closed&&!t.closest(".elio-rhin")){ try{ ELIO._webWin.focus(); }catch(_){} } else elioWebFenster(r.url); elioSeiteFill(); } return; }
+    if(a==="webandock"){ if(!elioWebAndock()){ const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); if(r&&r.url) elioWebFenster(r.url); } return; }
+    if(a==="webhier"){ const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); if(r){ r.hier=true; elioSeiteFill(); } return; }
     if(a==="webext"){ const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); const u=document.getElementById("elio-url"); const url=elioUrl((u&&u.value)||(r&&r.url)||""); if(url) try{ window.open(url,"_blank","noopener"); }catch(_){} return; }
-    if(a==="reiter"){ if(e.target.closest&&e.target.closest(".elio-rex")) return; ELIO.reiterAkt=t.dataset.id; elioSeiteFill(); return; }
+    if(a==="reiter"){ if(e.target.closest&&e.target.closest(".elio-rex")) return; ELIO.reiterAkt=t.dataset.id; const r=(ELIO.reiter||[]).find(x=>x.id===t.dataset.id); if(r&&r.typ==="web"&&r.url&&!r.hier&&ELIO._webWin&&!ELIO._webWin.closed){ try{ ELIO._webWin.location.href=r.url; }catch(_){ elioWebFenster(r.url); } elioWebAndock(); } elioSeiteFill(); return; }
     if(a==="reiterzu"){ if(e.stopPropagation) e.stopPropagation(); elioReiterZu(t.dataset.id); return; }
     if(a==="dgross"){ const r=(ELIO.reiter||[]).find(x=>x.id===t.dataset.id); if(r&&r.d) elioOeffneDatei(r.d); return; }
     if(a==="msgbild"){ elioDMenuZu(); const m=ELIO.verlauf[+t.dataset.mi], u=m&&m.bilder&&m.bilder[+t.dataset.bi]; if(!u) return; if(POP) elioSeiteAuf({typ:"bild",titel:"Foto "+(+t.dataset.bi+1),url:u,key:"b"+t.dataset.mi+"-"+t.dataset.bi}); return; }
