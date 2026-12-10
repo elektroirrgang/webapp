@@ -1482,8 +1482,20 @@
     if(ELIO.enthuellt&&!elioDauernd()){ const f=elioSysFab(); if(!f||f.hidden||getComputedStyle(f).display==="none") ELIO.enthuellt=false; }
     const root=document.getElementById("elio-root"); const an=elioErlaubt();
     if(an&&!root){ elioMount(); } else if(root){ root.style.display=an?"":"none"; }
-    elioFabPlatz(); }
+    elioFabPlatz(); if(window.elioSnackPlatz) requestAnimationFrame(window.elioSnackPlatz); }
   window.elioSync=elioSync;
+  /* Snackbar (z. B. „Update verfügbar“) darf den Elio-Knopf und das System-„+“ nicht verdecken (Max 10.12.2026): liegt sie über dem Knopf, rückt sie darüber –
+     wie beim System-„+“ (has-fab). Gilt für Handy, iPad und PC; ohne sichtbaren Knopf greift wieder die normale Position. */
+  function elioSnackPlatz(){ const t=document.getElementById("toast"); if(!t) return; t.style.removeProperty("bottom"); if(t.hidden) return;
+    const a=t.getBoundingClientRect(); let oben=Infinity;
+    document.querySelectorAll("#elio-root .elio-fab, #fab, .fab").forEach(f=>{ if(!f.getClientRects().length||getComputedStyle(f).visibility==="hidden") return; const b=f.getBoundingClientRect();
+      if(a.left<b.right&&a.right>b.left&&a.bottom>b.top-8) oben=Math.min(oben,b.top); });
+    if(oben<Infinity) t.style.setProperty("bottom",Math.round(innerHeight-oben+12)+"px","important"); }
+  window.elioSnackPlatz=elioSnackPlatz;
+  (function(){ const los=()=>{ const t=document.getElementById("toast"); if(!t) return;
+      new MutationObserver(()=>requestAnimationFrame(elioSnackPlatz)).observe(t,{attributes:true,attributeFilter:["hidden","class"],childList:true}); elioSnackPlatz(); };
+    if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",los); else los();
+    addEventListener("resize",()=>requestAnimationFrame(elioSnackPlatz)); })();
   /* Langes Drücken aufs System-„+" blendet Elio darüber ein (alle vier Apps); daneben tippen blendet wieder aus */
   let elioLangT=null, elioLangX=0, elioLangY=0, elioWarLang=false;
   document.addEventListener("pointerdown",function(e){ if(POP) return; const f=e.target.closest&&e.target.closest("#fab, .fab"); if(f){ elioWarLang=false; elioLangX=e.clientX; elioLangY=e.clientY; clearTimeout(elioLangT);
