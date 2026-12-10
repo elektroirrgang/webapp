@@ -709,6 +709,10 @@
     .elio-popout .elio-pfz .elio-pinfo b{font-size:15px;font-weight:600}
     .elio-popout .elio-pfz .elio-pinfo small{display:none}
     .elio-popout .elio-dlist{overflow-x:hidden}
+    /* Logo in einer Flucht: links mit den Symbolen der Einträge, Höhe mittig zur Kopfzeile (Max 10.12.2026) */
+    .elio-popout .elio-dlogo{box-sizing:border-box;height:var(--elio-kopfh,56px);padding:0 0 0 28px}
+    .elio-popout .elio-pfz{align-items:center}
+    .elio-popout .elio-pfz .elio-gbtn{align-self:center;width:40px;height:40px;border-radius:20px;margin:0}
     /* Titel laufen hinten weich aus statt „…“ (wie bei Claude); Leiste breiter ziehen zeigt mehr */
     .elio-popout .elio-dlist .elio-dt{flex:1;text-overflow:clip;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
     .elio-popout .elio-dlist .elio-di:not(:hover):not(.akt) .elio-chatmenu{width:0;margin:0;overflow:hidden}
@@ -1606,7 +1610,8 @@
   function elioEinstZu(){ ELIO.einst=false; const l=document.getElementById("elio-einst"); if(l)l.remove(); }
 
   /* ---- Oberfläche ---- */
-  function elioVorname(){ try{ if(typeof ME==="undefined"||!ME) return "";
+  function elioVorname(){ try{ if(POP&&(typeof ME==="undefined"||!ME)){ const u=elioMe(); const r=String(u.ruf||"").trim(); return r&&r!=="Konto"&&r.indexOf("@")<0?r.split(/\s+/)[0]:""; }
+    if(typeof ME==="undefined"||!ME) return "";
     let v=String(ME.ruf||"").trim();                      /* Spitz-/Rufname aus dem Profil */
     if(!v||v.indexOf("@")>=0) v=String(ME.name||"").trim();
     if(!v||v.indexOf("@")>=0) return "";

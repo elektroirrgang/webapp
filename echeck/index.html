@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.218">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.219">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -10741,6 +10741,10 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-popout .elio-pfz .elio-pinfo b{font-size:15px;font-weight:600}
     .elio-popout .elio-pfz .elio-pinfo small{display:none}
     .elio-popout .elio-dlist{overflow-x:hidden}
+    /* Logo in einer Flucht: links mit den Symbolen der Einträge, Höhe mittig zur Kopfzeile (Max 10.12.2026) */
+    .elio-popout .elio-dlogo{box-sizing:border-box;height:var(--elio-kopfh,56px);padding:0 0 0 28px}
+    .elio-popout .elio-pfz{align-items:center}
+    .elio-popout .elio-pfz .elio-gbtn{align-self:center;width:40px;height:40px;border-radius:20px;margin:0}
     /* Titel laufen hinten weich aus statt „…“ (wie bei Claude); Leiste breiter ziehen zeigt mehr */
     .elio-popout .elio-dlist .elio-dt{flex:1;text-overflow:clip;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
     .elio-popout .elio-dlist .elio-di:not(:hover):not(.akt) .elio-chatmenu{width:0;margin:0;overflow:hidden}
@@ -11638,7 +11642,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   function elioEinstZu(){ ELIO.einst=false; const l=document.getElementById("elio-einst"); if(l)l.remove(); }
 
   /* ---- Oberfläche ---- */
-  function elioVorname(){ try{ if(typeof ME==="undefined"||!ME) return "";
+  function elioVorname(){ try{ if(POP&&(typeof ME==="undefined"||!ME)){ const u=elioMe(); const r=String(u.ruf||"").trim(); return r&&r!=="Konto"&&r.indexOf("@")<0?r.split(/\s+/)[0]:""; }
+    if(typeof ME==="undefined"||!ME) return "";
     let v=String(ME.ruf||"").trim();                      /* Spitz-/Rufname aus dem Profil */
     if(!v||v.indexOf("@")>=0) v=String(ME.name||"").trim();
     if(!v||v.indexOf("@")>=0) return "";
@@ -12877,7 +12882,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.218 · 10.12.2026";
+const APP_VERSION="1.97.219 · 10.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
