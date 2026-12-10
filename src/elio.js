@@ -615,6 +615,14 @@
     .elio-popout .elio-re.akt{background:var(--sc)!important;border-radius:10px!important}
     .elio-popout .elio-re.akt::before,.elio-popout .elio-re.akt::after{display:none!important}
     .elio-wbw{border-radius:0!important}
+    /* Browser-Reiter Variante A (Max 10.12.2026): Adressfeld als sichtbare Pille mit Weltkugel, davor Zurück/Vor/Neu laden; aktiver Reiter im selben Ton */
+    .elio-popout .elio-re.akt{background:var(--sc-high)!important}
+    .elio-popout .elio-wbar{gap:2px;padding:8px 10px 8px 6px}
+    .elio-wnav{width:32px!important;height:32px!important;border-radius:50%!important}.elio-wnav svg{width:17px!important;height:17px!important}
+    .elio-wnav:disabled{opacity:.35;cursor:default;background:transparent!important}
+    .elio-urlw{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:36px;margin:0 4px 0 6px;padding:0 14px 0 12px;border-radius:18px;background:var(--sc-high);color:var(--on-sv);cursor:text}
+    .elio-urlw>svg{width:16px;height:16px;flex:none}
+    .elio-urlw .elio-url{height:36px;padding:0;background:transparent!important;border-radius:0}
     /* Reiterleiste: „+“ und Vergrößern auf derselben Mittellinie wie die Reiter (Reiter 34px, Knöpfe 28px → 3px Abstand unten) */
     .elio-popout .elio-sreiter>.elio-kb2,.elio-popout .elio-sreiter>.elio-mb{align-self:flex-end!important;margin:0 0 3px 2px!important;width:28px;height:28px;border-radius:50%}
     .elio-popout .elio-sreiter>.elio-mb{width:auto;border-radius:14px;padding:0 10px}
@@ -2211,6 +2219,12 @@
     if(!w){ if(typeof toast==="function") toast("Der Browser hat das Fenster blockiert – bitte Pop-ups für diese Seite erlauben."); return null; }
     ELIO._webWin=w; try{ w.focus(); }catch(e){} return w; }
   function elioWebAndock(){ const w=ELIO._webWin, R=elioWebRect(); if(!w||w.closed||!R) return false; try{ w.moveTo(R.left,R.top); w.resizeTo(R.width,R.height); w.focus(); }catch(e){ return false; } return true; }
+  /* Zurück/Vor im Browser-Reiter (Max 10.12.2026, Variante A): fremde Seiten lassen keinen Zugriff auf ihren Verlauf zu –
+     deshalb merkt sich der Reiter die hier eingegebenen Adressen und blättert durch diese */
+  function elioWebMerk(r){ const H=r.hist=r.hist||[]; let hi=r.hi==null?H.length-1:r.hi; if(H[hi]===r.url) return; H.splice(hi+1); H.push(r.url); r.hi=H.length-1; }
+  function elioWebGeh(r,d){ const H=r.hist||[], hi=(r.hi==null?H.length-1:r.hi)+d; if(hi<0||hi>=H.length) return; r.hi=hi; r.url=H[hi];
+    r.titel=/google\.com\/search/.test(r.url)?("Suche: "+decodeURIComponent((r.url.split("q=")[1]||"").replace(/\+/g," "))).slice(0,40):(r.url.replace(/^https?:\/\/(www\.)?/i,"").split("/")[0])||"Webseite";
+    if(!r.hier) elioWebFenster(r.url); elioSeiteFill(); }
   function elioSeiteAuf(tab){ ELIO.reiter=ELIO.reiter||[];
     if(tab){ const i=tab.key?ELIO.reiter.findIndex(r=>r.key===tab.key):-1; if(i>=0) ELIO.reiterAkt=ELIO.reiter[i].id; else { tab.id="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6); ELIO.reiter.push(tab); ELIO.reiterAkt=tab.id; } }
     ELIO.seite=true; elioSeiteFill(); }
@@ -2231,14 +2245,16 @@
     return `<div class="elio-sleer"><b>${esc0(d.name)}</b><p>Für dieses Format gibt es noch keine Vorschau.</p></div>`; }
   function elioReiterInhalt(r){
     if(r.typ==="aus") return elioAusInhalt(r);
-    if(r.typ==="web") return `<div class="elio-rbar"><input class="elio-url" id="elio-url" value="${esc0(r.url||"")}" placeholder="Adresse eingeben, z. B. hager.de" autocomplete="off" spellcheck="false">
+    if(r.typ==="web"){ const H=r.hist||[], hi=r.hi==null?H.length-1:r.hi;
+      return `<div class="elio-rbar elio-wbar"><button class="elio-kb2 elio-wnav" data-elio="webzur" title="Zurück"${hi>0?"":" disabled"}>${sv('<path d="M19 12H5M11 6l-6 6 6 6"/>')}</button><button class="elio-kb2 elio-wnav" data-elio="webvor" title="Vor"${hi<H.length-1?"":" disabled"}>${sv('<path d="M5 12h14M13 6l6 6-6 6"/>')}</button><button class="elio-kb2 elio-wnav" data-elio="webneu2" title="Neu laden"${r.url?"":" disabled"}>${sv('<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>')}</button>
+        <label class="elio-urlw">${sv(I_WELT)}<input class="elio-url" id="elio-url" value="${esc0(r.url||"")}" placeholder="Adresse eingeben, z. B. hager.de" autocomplete="off" spellcheck="false"></label>
         <button class="elio-kb2" data-elio="webext" title="Im Browser öffnen">${sv(I_EXT)}</button></div>
       ${r.url&&r.hier?`<iframe class="elio-rweb" src="${esc0(r.url)}" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Webseite"></iframe>
         <p class="elio-rhin">Bleibt die Seite leer, erlaubt sie das Einbetten nicht. <button class="elio-lnk" data-elio="webfenster">Im Browser-Fenster öffnen</button></p>`
       :r.url?`<div class="elio-sleer">${sv(I_WELT)}<b>${esc0(r.titel)}</b><p>Die Seite läuft als echtes Chrome-Fenster genau hier rechts neben dem Chat – mit allen Seiten und Anmeldungen.</p>
         <div class="elio-mbtns" style="justify-content:center"><button class="elio-mb voll" data-elio="webfenster">${sv(I_EXT)}Fenster nach vorne holen</button><button class="elio-mb" data-elio="webandock">Wieder andocken</button></div>
         <p class="elio-rhin" style="text-align:center"><button class="elio-lnk" data-elio="webhier">Stattdessen hier anzeigen</button> – klappt nur bei Seiten, die das erlauben.</p></div>`
-      :`<div class="elio-sleer">${sv(I_WELT)}<p>Adresse oder Suchbegriff eingeben und Enter drücken.</p></div>`}`;
+      :`<div class="elio-sleer">${sv(I_WELT)}<p>Adresse oder Suchbegriff eingeben und Enter drücken.</p></div>`}` }
     if(r.typ==="bild") return `<div class="elio-rbar"><b class="elio-rt">${esc0(r.titel)}</b><span class="elio-sp"></span><a class="elio-kb2" href="${esc0(r.url)}" download="${esc0(r.titel)}.jpg" title="Herunterladen">${sv(I_DL)}</a></div><div class="elio-rbild"><img src="${esc0(r.url)}" alt=""></div>`;
     const d=r.d||{}; const inh=elioDateiHTML(d,r);
     const _ext=(String(d.name).split(".").pop()||"").toLowerCase(), _tb=(d.text!=null&&/^(csv|tsv)$/.test(_ext))||(d.b64&&/^xls[xm]$/.test(_ext));
@@ -2263,7 +2279,7 @@
     const SI=s.querySelector(".elio-sinhalt");
     if(!(akt&&akt.typ==="aus"&&SI.dataset.mount===akt.id&&SI.firstChild)){ elioAusAbbau(); SI.innerHTML=akt?elioReiterInhalt(akt):elioSeiteLeerHTML(); SI.dataset.mount=akt?akt.id:""; SI.classList.toggle("aus",!!(akt&&akt.typ==="aus")); if(akt&&akt.typ==="aus") elioAusNach(akt); }
     if(akt&&akt.typ==="datei") elioReiterNach(akt);
-    const u=document.getElementById("elio-url"); if(u&&!u._an){ u._an=1; u.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); if(r){ r.url=elioUrl(u.value); r.titel=/google\.com\/search/.test(r.url)?("Suche: "+u.value.trim()).slice(0,40):(r.url.replace(/^https?:\/\/(www\.)?/i,"").split("/")[0])||"Webseite"; if(!r.hier) elioWebFenster(r.url); elioSeiteFill(); } } }); if(akt&&akt.typ==="web"&&!akt.url) setTimeout(()=>u.focus(),30); }
+    const u=document.getElementById("elio-url"); if(u&&!u._an){ u._an=1; u.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); if(r){ r.url=elioUrl(u.value); elioWebMerk(r); r.titel=/google\.com\/search/.test(r.url)?("Suche: "+u.value.trim()).slice(0,40):(r.url.replace(/^https?:\/\/(www\.)?/i,"").split("/")[0])||"Webseite"; if(!r.hier) elioWebFenster(r.url); elioSeiteFill(); } } }); if(akt&&akt.typ==="web"&&!akt.url) setTimeout(()=>u.focus(),30); }
     elioGriff(); elioKopfFill(); elioUiSichern(); }
   /* Seitenbereich-Breite: gemerkte Breite, aber nie so breit, dass der Chat unter 440px fällt (Max 10.12.2026: Chat muss sichtbar bleiben) */
   function elioSwAnwenden(){ const p=document.getElementById("elio-panel"); if(!p) return; let w=460; try{ w=+localStorage.getItem("elio_sw")||460; }catch(e){}
@@ -3303,6 +3319,8 @@
     if(a==="seitevoll"){ ELIO.seiteVoll=!ELIO.seiteVoll; elioSeiteFill(); return; }
     if(a==="webfenster"){ const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); if(r&&r.url){ r.hier=false; if(ELIO._webWin&&!ELIO._webWin.closed&&!t.closest(".elio-rhin")){ try{ ELIO._webWin.focus(); }catch(_){} } else elioWebFenster(r.url); elioSeiteFill(); } return; }
     if(a==="webandock"){ if(!elioWebAndock()){ const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); if(r&&r.url) elioWebFenster(r.url); } return; }
+    if(a==="webzur"||a==="webvor"){ const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); if(r) elioWebGeh(r,a==="webzur"?-1:1); return; }
+    if(a==="webneu2"){ const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); if(r&&r.url){ if(r.hier){ const f=document.querySelector("#elio-seite .elio-rweb"); if(f) f.src=r.url; } else elioWebFenster(r.url); } return; }
     if(a==="webhier"){ const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); if(r){ r.hier=true; elioSeiteFill(); } return; }
     if(a==="webext"){ const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); const u=document.getElementById("elio-url"); const url=elioUrl((u&&u.value)||(r&&r.url)||""); if(url) try{ window.open(url,"_blank","noopener"); }catch(_){} return; }
     if(a==="reiter"){ if(e.target.closest&&e.target.closest(".elio-rex")) return; ELIO.reiterAkt=t.dataset.id; const r=(ELIO.reiter||[]).find(x=>x.id===t.dataset.id); if(r&&r.typ==="web"&&r.url&&!r.hier&&ELIO._webWin&&!ELIO._webWin.closed){ try{ ELIO._webWin.location.href=r.url; }catch(_){ elioWebFenster(r.url); } elioWebAndock(); } elioSeiteFill(); return; }
@@ -3398,7 +3416,7 @@
   window.elioSync=elioSync;
   if(ELIO_APP){
     const st=document.createElement("style"); st.textContent=`html.elio-app.elio-angemeldet body>*:not(#elio-root):not(#dlg):not(#scrim):not(#menu):not(#toast):not(.pv):not(#zg):not(script):not(style){display:none!important}
-      html.elio-app:not(.elio-angemeldet) #elio-root{display:none!important} html.elio-app body{overflow:hidden}`; document.head.appendChild(st);
+      html.elio-app:not(.elio-angemeldet) #elio-root{display:none!important} html.elio-app body{overflow:hidden} html.elio-app{scrollbar-gutter:auto!important}`; document.head.appendChild(st);
     document.title="Elio";
     const anm=()=>{ let ok=false; try{ ok=!!(ME&&ME.mail); }catch(e){} document.documentElement.classList.toggle("elio-angemeldet",ok);
       if(ok){ try{ elioProfilZeileNeu(); if(!ELIO.verlauf.length) elioBody(); elioMeMerken(); }catch(e){} } return ok; };
