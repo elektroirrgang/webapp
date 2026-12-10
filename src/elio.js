@@ -654,6 +654,7 @@
     .elio-mch{display:flex;margin-left:auto;opacity:.55}.elio-mch svg{width:14px!important;height:14px!important}
     .elio-msub{display:none;position:absolute;left:calc(100% + 2px);top:-5px;min-width:230px;max-width:320px;background:var(--surface,#fff);border-radius:12px;padding:5px;box-shadow:0 10px 32px rgba(0,0,0,.16),0 1px 3px rgba(0,0,0,.08);z-index:2}
     .elio-msubw:hover>.elio-msub,.elio-msubw:focus-within>.elio-msub{display:block}
+    .elio-msubw.hoch>.elio-msub{top:auto;bottom:-5px}
     .elio-msubw:hover>.elio-mi{background:color-mix(in srgb,var(--on-surface,#1b1b1f) 7%,transparent)}
     .elio-msub .elio-fk{width:22px;height:22px;border-radius:6px}.elio-msub .elio-fk svg{width:14px!important;height:14px!important}
     .elio-popout .elio-dmenu .elio-mi.akt{background:color-mix(in srgb,var(--erot,#E11D2F) 11%,transparent)}
@@ -1670,7 +1671,7 @@
       ${sub('<path d="M12 5v14M5 12h14"/>',"Erstellen",ELIO_NEU.map(([t,f,ic])=>`<button class="elio-mi" data-elio="ausneu" data-art="${t.toLowerCase()}">${elioKachel(f,fi(ic))}<span>${t}</span></button>`).join(""))}
       ${sub(I_TXT,"Vorlagen",ELIO_SKILLS.map((k,i)=>`<button class="elio-mi" data-elio="skill" data-i="${i}">${sv(k[0])}<span>${esc0(k[1])}</span></button>`).join(""))}
       <button class="elio-mi" data-elio="webneu">${sv(I_WELT)}<span>Browser öffnen</span><small>Strg+Umschalt+B</small></button><div class="elio-mtr"></div>
-      <button class="elio-mi" data-elio="plug2">${PLUG}<span>Plugins</span><i class="elio-mch">${CH}</i></button>
+      <div class="elio-msubw"><button class="elio-mi" type="button">${PLUG}<span>Plugins</span><i class="elio-mch">${CH}</i></button><div class="elio-msub">${elioEPlugHTML()}</div></div>
       <button class="elio-mi" data-elio="skill" data-i="3">${sv(ELIO_SKILLS[3][0])}<span>Im Handbuch nachschlagen</span></button>`; }
   /* Modell- und Plugin-Menü im PC-Fenster im selben Stil wie die übrigen Menüs */
   function elioEModHTML(){ return `<div class="elio-mkopf">Modell</div>`+MODELLE.map(mo=>`<button class="elio-mi elio-mi2${mo.id===ELIO.modell?" akt":""}" data-elio="modpick" data-id="${mo.id}"><span><b>${esc0(mo.name)}</b><em>${esc0(mo.sub)}</em></span></button>`).join("")
@@ -2258,6 +2259,10 @@
   /* ---------- Klicks der Werkzeuge ---------- */
   document.addEventListener("mousedown",e=>{ if(e.target.closest&&e.target.closest(".elio-pille,.elio-dmenu [data-p]")) e.preventDefault(); });
   document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest(".elio-dm-eplus [data-elio],.elio-dm-emod [data-elio],.elio-dm-eplug [data-elio]"); if(t&&t.dataset.elio!=="plug2") setTimeout(elioDMenuZu,0); });
+  /* Untermenü nach oben aufklappen, wenn unten kein Platz ist (Eingabefeld unten im Chat) */
+  document.addEventListener("mouseover",e=>{ const w=e.target.closest&&e.target.closest(".elio-msubw"); if(!w||w._chk===1) return; const sm=w.querySelector(".elio-msub"); if(!sm) return;
+    sm.style.visibility="hidden"; sm.style.display="block"; const h=sm.offsetHeight, r=w.getBoundingClientRect(); sm.style.display=""; sm.style.visibility="";
+    w.classList.toggle("hoch",r.top-5+h>innerHeight-8); });
   if(POP) document.addEventListener("keydown",e=>{ if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==="u"){ e.preventDefault(); elioDMenuZu(); elioDatei(); } });
   document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-elio],[data-p]"); if(!t) return;
     if(t.dataset.p!=null&&!t.dataset.elio){ if(t.closest(".elio-dmenu")) elioDMenuZu(); const r=elioAusGet(ELIO._ausAkt); if(r) elioPBefehl(r,t.dataset.p,t.dataset.v||""); return; }
