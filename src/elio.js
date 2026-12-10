@@ -611,9 +611,18 @@
     .elio-popout .elio-panel.seitevoll .elio-seite{left:0!important;width:auto!important;border-left:0}
     .elio-popout .elio-panel.seitevoll.drawon .elio-seite{left:260px!important}
     /* Max 10.12.2026: Seitenbereich durchgehend in der Farbe der Seitenleiste – Reiterleiste und Inhalt; aktiver Reiter leicht abgesetzt */
-    /* Max 10.12.2026 (2): wieder echte Reiter – Leiste in Seitenleistenfarbe, aktiver Reiter geht nahtlos in den Inhalt (Chatfarbe) über */
-    .elio-popout .elio-seite{background:var(--sc-low)!important}
+    /* Max 10.12.2026 (3): Reiter 1:1 wie im Verteilerplan – dunklere Reiterleiste (--sc), aktiver Reiter geht nahtlos in die
+       hellere Werkzeugzeile (--surface) über, darunter Trennlinie (--outline-v) und der Inhalt; Dunkel-Töne aus plaene.css (.vpw) */
+    .elio-seite{--rl:var(--sc);--rb:var(--surface);--rf:var(--sc-high);--rlin:var(--outline-v,rgba(0,0,0,.08))}
+    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .elio-seite{--rl:#18191B;--rb:#202124;--rf:#2A2B2F;--rlin:#323338}}
+    :root[data-theme="dark"] .elio-seite{--rl:#18191B;--rb:#202124;--rf:#2A2B2F;--rlin:#323338}
+    .elio-popout .elio-seite{background:var(--rl)!important}
     .elio-popout .elio-sinhalt{background:var(--surface)!important}
+    .elio-popout .elio-re.akt{background:var(--rb)!important}
+    .elio-popout .elio-re.akt::before{background:radial-gradient(circle at 0 0,transparent 9.5px,var(--rb) 10px)!important}
+    .elio-popout .elio-re.akt::after{background:radial-gradient(circle at 100% 0,transparent 9.5px,var(--rb) 10px)!important}
+    .elio-popout .elio-sinhalt>.elio-rbar{background:var(--rb);border-bottom:1px solid var(--rlin)}
+    .elio-popout .elio-urlw{background:var(--rf)}
     .elio-wbw{border-radius:0!important}
     /* Browser-Reiter Variante A (Max 10.12.2026): Adressfeld als sichtbare Pille mit Weltkugel, davor Zurück/Vor/Neu laden; aktiver Reiter im selben Ton */
     .elio-popout .elio-wbar{gap:2px;padding:8px 10px 8px 6px}
