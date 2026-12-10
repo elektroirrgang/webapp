@@ -1246,11 +1246,12 @@
       let res; try{
         res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{
           "content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
-          body:JSON.stringify({model,max_tokens:werkzeuge?8192:2000,system,messages,...(werkzeuge?{tools:TOOLS}:{})})});
+          body:JSON.stringify({model,max_tokens:werkzeuge?((dateien&&dateien.length)||(bilder&&bilder.length)?16000:8192):2000,system,messages,...(werkzeuge?{tools:TOOLS}:{})})});
       }catch(e){ throw {message:"Netzwerkfehler zur Claude-API (Key/Verbindung prüfen)."}; }
       if(!res.ok){ let t=""; try{ const j=await res.json(); t=(j&&j.error&&j.error.message)||""; }catch(e){} throw {message:"Claude-API "+res.status+(t?": "+t:"")+(res.status===401?" – Key prüfen":res.status===404?" – Modellname prüfen":"")}; }
       data=await res.json(); const C=(data&&data.content)||[];
       txtAlle+=C.filter(b=>b.type==="text").map(b=>b.text).join("");
+      if(data.stop_reason==="max_tokens"){ txtAlle+="\n\n(Die Antwort war zu lang und wurde abgeschnitten – schreib „weiter“, dann macht Elio dort weiter.)"; break; }
       if(data.stop_reason!=="tool_use") break;
       messages.push({role:"assistant",content:C});
       messages.push({role:"user",content:C.filter(b=>b.type==="tool_use").map(b=>{ let out; try{ if(!elioWerkzeugErlaubt(b.name)||!TOOLS.some(w=>w.name===b.name)){ elioSperreMerken("Werkzeug "+b.name); out={fehler:"Keine Berechtigung: Dieses Werkzeug ist für die Rolle „"+ELIO_ROLLE_TXT[elioRolle()]+"“ nicht freigegeben. Sag dem Nutzer kurz, dass du das nicht darfst, und biete an, was er selbst tun kann."}; } else out=(b.name==="nachschlagen"||b.name==="artikel_lesen")?elioRechercheWerkzeug(b.name,b.input||{},ergebnis):b.name==="termin_vorschlagen"?elioTerminWerkzeug(b.input||{},ergebnis):b.name==="material_vorschlagen"?elioMatWerkzeug(b.input||{},ergebnis):/^ausgabe_/.test(b.name)?elioAusWerkzeug(b.name,b.input||{},ergebnis):elioVtWerkzeug(b.name,b.input||{},ergebnis); }catch(e){ out={fehler:String(e&&e.message||e)}; }
@@ -2627,6 +2628,7 @@
     ["tabelle","Tabelle","Neue Tabelle mit Formeln, als CSV oder Excel herunterladbar",()=>elioKachel(ELIO_NEU[1][1],fi(ELIO_NEU[1][2])),{elio:"ausneu",art:"tabelle"},"excel liste"],
     ["daten","Daten","Diagramm oder Dashboard aus Zahlen oder einer Tabelle",()=>elioKachel(ELIO_NEU[2][1],fi(ELIO_NEU[2][2])),{elio:"ausneu",art:"daten"},"diagramm dashboard chart grafik"],
     ["whiteboard","Whiteboard","Freie Zeichenfläche für Skizzen und Abläufe",()=>elioKachel(ELIO_NEU[3][1],fi(ELIO_NEU[3][2])),{elio:"ausneu",art:"whiteboard"},"zeichnen skizze tafel"],
+    ["pdf","PDF in Tabelle","PDF anhängen – Elio macht daraus eine Excel-Tabelle und zeigt sie rechts im Seitenbereich",()=>elioKachel(ELIO_NEU[1][1],fi(ELIO_NEU[1][2])),{elio:"datei",text:"Mach aus der PDF eine Excel-Tabelle"},"excel umwandeln konvertieren tabelle"],
     ["browser","Browser","Webseite rechts neben dem Chat öffnen",()=>elioKachel("#475569",fi(ELIO_WEBGLYPH)),{elio:"webneu"},"web internet seite","Strg+Umschalt+B"],
     null,
     ["termin","Termin anlegen","Termin in deinen oder den Firmenkalender eintragen – Elio fragt nach, was fehlt",()=>sv(I_KALS),{text:"Termin: "},"kalender"],
@@ -2660,10 +2662,11 @@
   function elioSlashWahl(d){ const L=[...document.querySelectorAll('#elio-dmenu [data-elio="slashcmd"]')]; if(!L.length) return; let i=L.findIndex(b=>b.classList.contains("akt")); L.forEach(b=>b.classList.remove("akt")); i=(i+d+L.length)%L.length; L[i].classList.add("akt"); L[i].scrollIntoView({block:"nearest"}); elioSlashTipp(); }
   function elioSlashAus(k){ elioDMenuZu(); const ein=document.getElementById("elio-ein"), c=ELIO_SLASH.find(x=>x&&x[0]===k); if(!ein||!c) return; ein.value=""; ein.dispatchEvent(new Event("input"));
     const A=c[4];
-    if(A.text!=null){ ein.value=A.text; ein.focus(); try{ ein.setSelectionRange(ein.value.length,ein.value.length); }catch(e){} ein.dispatchEvent(new Event("input")); return; }
+    if(A.text!=null&&!A.elio){ ein.value=A.text; ein.focus(); try{ ein.setSelectionRange(ein.value.length,ein.value.length); }catch(e){} ein.dispatchEvent(new Event("input")); return; }
     if(A.elio==="neu"){ elioNeu(); return; } if(A.elio==="suche"){ if(POP) elioNavSeite("suche"); return; }
     if(A.elio==="bezug"){ const b=document.querySelector('[data-elio="bezug"]'); if(b) elioBezugAuf(b); return; }
     /* übrige Befehle laufen über denselben Klickweg wie die Knöpfe im Plus-Menü */
+    if(A.text){ ein.value=A.text; ein.dispatchEvent(new Event("input")); }
     const root=document.getElementById("elio-panel")||document.body, x=document.createElement("button"); x.hidden=true; x.dataset.elio=A.elio; if(A.art) x.dataset.art=A.art; root.appendChild(x); x.click(); x.remove(); }
   /* ===== Wechselnder Platzhalter im Eingabefeld (wie bei Claude) ===== */
   const ELIO_PH=["Womit kann ich dir helfen?","Tippe / für Befehle","Was steht heute an?","Frag nach Normen, Fristen oder Grenzwerten","Termin anlegen? Einfach sagen, wann.","Material fehlt? Schreib einfach, was du brauchst."];
@@ -3133,8 +3136,8 @@
   const ELIO_AUS_TOOLS=[
     {name:"ausgabe_erstellen",description:"Erstellt eine Ausgabe, die rechts im Seitenbereich als eigener Reiter aufgeht und die der Mitarbeiter selbst weiterbearbeiten, exportieren und behalten kann: dokument (Bericht, Mängelbericht, Kundenmail, Angebotstext, Anleitung), tabelle (Materialliste, Messwerte, Stromkreisliste, Berechnung mit Formeln), daten (Diagramm aus Zahlen) oder whiteboard (Zettel und Pfeile: Ablauf, Planung, Brainstorming). Nur nutzen, wenn der Mitarbeiter so etwas haben will oder es klar besser ist als eine Chat-Antwort. Danach im Chat nur kurz sagen, was drin ist – den Inhalt nicht wiederholen.",
       input_schema:{type:"object",properties:{art:{type:"string",enum:["dokument","tabelle","daten","whiteboard"]},titel:{type:"string",description:"kurz, ohne Schlusspunkt"},...ELIO_AUS_FELDER},required:["art","titel"]}},
-    {name:"ausgabe_aendern",description:"Ändert eine bestehende Ausgabe aus diesem Chat. Immer den kompletten neuen Stand des passenden Felds schicken (nicht nur die Änderung). Für Änderungswünsche an einer vorhandenen Ausgabe IMMER dies statt ausgabe_erstellen nutzen.",
-      input_schema:{type:"object",properties:{id:{type:"string"},titel:{type:"string"},...ELIO_AUS_FELDER},required:["id"]}}];
+    {name:"ausgabe_aendern",description:"Ändert eine bestehende Ausgabe aus diesem Chat. Immer den kompletten neuen Stand des passenden Felds schicken (nicht nur die Änderung) – Ausnahme: zeilen_anhaengen hängt bei großen Tabellen weitere Zeilen hinten an. Für Änderungswünsche an einer vorhandenen Ausgabe IMMER dies statt ausgabe_erstellen nutzen.",
+      input_schema:{type:"object",properties:{id:{type:"string"},titel:{type:"string"},...ELIO_AUS_FELDER,zeilen_anhaengen:{type:"array",items:{type:"array",items:{type:"string"}},description:"nur tabelle: diese Zeilen hinten anhängen (ohne Spaltenköpfe) – für große Tabellen aus PDFs in Teilen"}},required:["id"]}}];
   function elioAusInhaltAus(art,inp,alt){
     if(art==="dokument") return {html:elioMdHtml(inp.markdown||"")};
     if(art==="tabelle") return {zeilen:(Array.isArray(inp.zeilen)?inp.zeilen:[]).slice(0,2000).map(z=>(Array.isArray(z)?z:[z]).map(c=>String(c==null?"":c))),breiten:alt&&alt.breiten};
@@ -3147,6 +3150,8 @@
       if(inp.titel) x.titel=String(inp.titel).trim()||x.titel;
       const hat=x.art==="dokument"?inp.markdown!=null:x.art==="tabelle"?Array.isArray(inp.zeilen):x.art==="daten"?!!inp.diagramm:Array.isArray(inp.elemente);
       if(hat){ if(ELIO._wb&&ELIO._wb.id===x.id) elioWbZu(); x.inhalt=elioAusInhaltAus(x.art,inp,x.inhalt); }
+      else if(x.art==="tabelle"&&Array.isArray(inp.zeilen_anhaengen)){ const alt=(x.inhalt&&x.inhalt.zeilen)||[];
+        x.inhalt={...(x.inhalt||{}),zeilen:[...alt,...inp.zeilen_anhaengen.map(z=>(Array.isArray(z)?z:[z]).map(c=>String(c==null?"":c)))].slice(0,5000)}; }
       elioAusSpeichern(x); if(!erg.ausgaben.includes(x.id)) erg.ausgaben.push(x.id);
       if(POP){ const s=document.querySelector("#elio-seite .elio-sinhalt"); if(s&&ELIO._ausAkt===x.id) s.dataset.mount=""; elioAusOeffnen(x.id); }
       return {ok:true,id:x.id}; }
@@ -3158,6 +3163,7 @@
       if(x.art==="daten"){ const d=elioDtDaten(x); return (i.quelle&&elioAusGet(i.quelle)?`(Werte kommen live aus Tabelle id=${i.quelle} – Werte dort ändern)\n`:"")+JSON.stringify({typ:d.typ,beschriftungen:d.beschriftungen,reihen:d.reihen,einheit:d.einheit}).slice(0,4000); }
       return JSON.stringify(elioWbElemente(i.striche)).slice(0,5000); };
     return `\n\nAUSGABEN: Mit ausgabe_erstellen kannst du Dokumente, Tabellen, Diagramme (daten) und Whiteboards erstellen; sie gehen rechts im Seitenbereich auf. Erfinde keine Messwerte oder Kundendaten – nimm nur, was im Chat steht oder der Mitarbeiter sagt; Platzhalter in eckigen Klammern sind ok. Normen nur sinngemäß, nicht wörtlich zitieren.`+
+      `\nPDF/FOTO → TABELLE (Excel): Will der Mitarbeiter aus einer angehängten PDF, einem Foto oder einer Liste eine Tabelle oder Excel-Datei, erstelle sie mit ausgabe_erstellen (art tabelle) – sie geht rechts auf und lässt sich dort als Excel herunterladen. Übernimm ALLE Zeilen und Spalten der Vorlage in derselben Reihenfolge, Spaltenköpfe aus der Vorlage (Einheit in den Kopf, z. B. „Länge (m)“), Zahlen als reine Zahl mit Komma, nichts ergänzen, glätten oder zusammenfassen. Unlesbares als [?] eintragen. Mehrere Tabellen in der PDF: frag, ob eine gemeinsame oder je eine eigene, wenn es nicht klar ist. Mehr als etwa 150 Zeilen: erst die ersten ~150 mit ausgabe_erstellen, den Rest in Teilen mit ausgabe_aendern und zeilen_anhaengen. Sag danach kurz, wie viele Zeilen und Spalten es sind, was unsicher war, und dass man sie stichprobenartig mit dem Original vergleichen sollte.`+
       (L.length?`\nVorhandene Ausgaben in diesem Chat (aktueller Stand, der Mitarbeiter kann sie selbst geändert haben):\n`+L.map(x=>`--- id=${x.id} · ${x.art} · „${x.titel}“${offen&&offen.typ==="aus"&&offen.aid===x.id?" · GERADE OFFEN":""}\n${kurz(x)}`).join("\n"):""); }
 
   /* ---------- Klicks der Werkzeuge ---------- */
