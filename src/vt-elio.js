@@ -252,6 +252,7 @@ function veAnlegen(){ try{ const k=kundeOf(VE.kid); if(!k) throw new Error("Kund
     const L=vtL(g.id,vId); if(!L) throw new Error("Verteiler ließ sich nicht anlegen");
     L.eintraege=veEintraege(VE.d).map(e=>{ delete e._ohne; return e; }); legSpeichern(L);
     const z=veZahl(VE.d); VE.fertig={gid:g.id,vId}; VE.projekt=true; VE.schritt=5; VE.basis=JSON.stringify(VE.d); veEntwurfWeg();
+    try{ if(window.elioAktivitaet) elioAktivitaet({t:"Verteiler aufgenommen",sub:`${r.name||"Verteiler"} · ${ecOrt(g.ortId).titel} · ${z.sk} Stromkreise`}); }catch(_){}
     veElio(`Ist angelegt: **${r.name||"Verteiler"}** bei ${ecOrt(g.ortId).titel} – ${z.fi} FI, ${z.sk} Stromkreise. Dieser Chat bleibt beim Verteiler: Du kannst jederzeit über „Mit Elio“ im Verteiler weitermachen, Fotos schicken oder Änderungen sagen.`,{chips:[["oeffnen","Verteiler öffnen",1],["nochmal","Noch einen Verteiler aufnehmen"]]}); }
   catch(e){ veElio("Anlegen ging nicht: "+(e.message||e),{chips:[["anlegen","Nochmal versuchen",1]]}); } veMale(); }
 
@@ -348,6 +349,7 @@ function veAnwenden(){ try{ const f=VE.fertig, L=vtL(f.gid,f.vId); if(!L) throw 
       if(o&&String(o.schutz||"")===String(e.schutz||"")&&legTE(o,L)===legTE(e,L)){ gleich++; const k={...o}; if(e.art==="sk"||e.art==="ge") k.bez=e.bez; if(e.umbruch) k.umbruch=true; else delete k.umbruch; if(e.speist) k.speist=e.speist; else delete k.speist; return k; }
       if(o){ e.id=o.id; ge++; } return e; });
     L.reihen=Math.max(+L.reihen||0,(VE.d.reihen||[]).length); legSpeichern(L);
+    try{ if(window.elioAktivitaet) elioAktivitaet({t:"Verteiler geändert",sub:`${L.name||"Verteiler"}${ge?` · ${ge} Gerät${ge>1?"e":""} ersetzt`:""}`}); }catch(_){}
     VE.basis=JSON.stringify(VE.d); VE.offen=false; veElio(`Übernommen.${ge?` ${ge} Gerät${ge>1?"e":""} ersetzt.`:""}`,{chips:veChipsSchritt()}); }
   catch(e){ veElio("Übernehmen ging nicht: "+(e.message||e),{chips:veChipsSchritt()}); } veMale(); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="veVt"]'); if(!b) return; e.preventDefault(); e.stopPropagation(); veVtOeffnen(nav.g,nav.id); },true);
