@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.184">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.185">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -10468,6 +10468,62 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-sleer{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:24px;color:var(--on-sv)}
     .elio-sleer>svg{width:34px;height:34px;opacity:.6}.elio-sleer b{color:var(--on-surface);font-size:15px}.elio-sleer p{margin:0 0 6px;font-size:13px;line-height:1.45;max-width:280px}
     .elio-popout .elio-panel.seiteon .elio-body{padding-left:max(24px,calc((100% - 760px)/2));padding-right:max(24px,calc((100% - 760px)/2))}
+    /* ===== Etappe 2 (Max 10.12.2026): kompakter wie Claude Desktop, Seitenbereich abgesetzt, Konto + Gerät unten links ===== */
+    .elio-popout #elio-kruf{display:none!important}
+    .elio-popout .elio-kopf{min-height:48px;padding:6px 10px 4px}
+    .elio-popout .elio-kopf .elio-kbtn{width:34px;height:34px;border-radius:10px}.elio-popout .elio-kopf .elio-kbtn svg{width:19px;height:19px}
+    .elio-popout .elio-titel{height:34px;font-size:14px;margin-left:4px}
+    .elio-popout .elio-dk{padding:10px 10px 4px}
+    .elio-popout .elio-such{padding:8px 12px;font-size:13.5px;border-radius:10px}
+    .elio-popout .elio-di{height:36px;border-radius:10px;padding:0 10px;gap:10px;font-size:13.5px;font-weight:500}
+    .elio-popout .elio-di svg{width:18px;height:18px}
+    .elio-popout .elio-dsec{padding:12px 10px 4px;font-size:11.5px;text-transform:none;letter-spacing:0;font-weight:600}
+    .elio-popout .elio-draw,.elio-popout .elio-panel.drawon{--elio-dw:260px}
+    .elio-popout .elio-draw{width:260px;max-width:260px}
+    .elio-popout .elio-panel.drawon{padding-left:260px}
+    .elio-popout .elio-dfuss{border-top:0;padding:6px 8px 10px}
+    .elio-popout .elio-dfuss [data-elio="verbinden2"],.elio-popout .elio-dfuss [data-elio="leeren"]{display:none!important}
+    .elio-pfz{display:flex;align-items:center;gap:4px}
+    .elio-pfz .elio-prof{flex:1;min-width:0;margin:0;padding:6px 8px;border:0;background:transparent;border-radius:10px;cursor:pointer;text-align:left;font-family:var(--font);color:var(--on-surface)}
+    .elio-pfz .elio-prof:hover,.elio-gbtn:hover{background:color-mix(in srgb,var(--on-surface) 7%,transparent)}
+    .elio-pfz .elio-pav{width:30px;height:30px;font-size:12px}
+    .elio-pfz .elio-pinfo b{font-size:13px}.elio-pfz .elio-pinfo small{font-size:11.5px}
+    .elio-pfz .elio-prof>svg{width:15px;height:15px;color:var(--on-sv);margin-left:auto;flex:none}
+    .elio-gbtn{position:relative;width:34px;height:34px;border:0;border-radius:10px;background:transparent;color:var(--on-sv);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+    .elio-gbtn svg{width:19px;height:19px}
+    .elio-gdot{position:absolute;right:5px;bottom:7px;width:8px;height:8px;border-radius:50%;background:#1E9E55;box-shadow:0 0 0 2px var(--sc-low,#F5F5F7)}
+    .elio-gdot.off{background:#E8A400}
+    .elio-gdot.inl{position:static;display:inline-block;margin-right:6px;box-shadow:none;vertical-align:1px}
+    .elio-mthumb{width:24px;height:24px;border-radius:6px;object-fit:cover;flex:none}
+    .elio-dmenu{width:270px;border-radius:14px;padding:6px}.elio-mi{min-height:36px;font-size:13px;border-radius:9px;padding:5px 10px;gap:10px}.elio-mi svg{width:18px;height:18px}
+    /* Chat und Eingabe kompakter */
+    .elio-popout .elio-b{font-size:14.5px;line-height:1.55}
+    .elio-popout .elio-b.ich{padding:9px 14px;border-radius:18px}
+    .elio-popout .elio-pill{border:0;border-radius:22px;padding:4px 6px}
+    .elio-popout .elio-ein{font-size:14.5px;padding:8px 8px 2px}
+    .elio-popout .elio-plusbtn,.elio-popout .elio-send{width:34px;height:34px}
+    .elio-popout .elio-micbtn{width:36px;height:36px;color:var(--on-sv)}.elio-popout .elio-micbtn svg{width:20px;height:20px}
+    .elio-popout .elio-fuss{padding-bottom:16px}
+    .elio-popout .elio-panel.leer .elio-hallo b{font-size:24px}
+    .elio-popout .elio-hmask{width:52px;height:52px;margin-bottom:10px}
+    .elio-popout .elio-sk{padding:10px 12px;border-radius:14px}.elio-popout .elio-ski{width:32px;height:32px;border-radius:10px}.elio-popout .elio-ski svg{width:17px;height:17px}
+    .elio-popout .elio-sk b{font-size:13px}.elio-popout .elio-sk small{font-size:11.5px}
+    .elio-popout .elio-skills{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+    /* Seitenbereich optisch abgesetzt: eigene Karte mit Abstand; Griff als Linie in der Lücke */
+    .elio-popout .elio-seite{top:8px;right:8px;bottom:8px;width:calc(var(--elio-sw,460px) - 14px);background:var(--sc-low,#F5F5F7);border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+    .elio-popout .elio-sgriff{left:-10px;width:12px}
+    .elio-popout .elio-sgriff::after{left:5px;width:2px;border-radius:1px}
+    .elio-popout .elio-sgriff:hover::after,.elio-popout .elio-panel.zieht .elio-sgriff::after{background:var(--erot)}
+    .elio-popout .elio-sinhalt{border-radius:0 12px 12px 12px;margin:0 6px 6px}
+    .elio-popout .elio-sreiter{padding:6px 6px 0;min-height:40px}
+    .elio-popout .elio-re{height:32px;font-size:12px;border-radius:10px 10px 0 0}
+    /* Vollbild: Seitenbereich über den ganzen Chat, „Chat anzeigen“ holt ihn zurück */
+    .elio-popout .elio-panel.seitevoll .elio-seite{width:auto;left:8px}
+    .elio-popout .elio-panel.seitevoll.drawon .elio-seite{left:268px}
+    .elio-popout .elio-panel.seitevoll .elio-sgriff{display:none}
+    .elio-chatzeig{height:30px;padding:0 12px;font-size:12.5px}.elio-chatzeig svg{width:15px;height:15px}
+    .elio-sreiter .elio-sp,.elio-rbar .elio-sp{flex:1}
+
 
     /* ===== Handy-Seitenleiste im M3-Look (wie Desktop/App) ===== */
     .elio-draw{background:var(--sc-low,#f3f4f6);border-radius:0 24px 24px 0;box-shadow:6px 0 44px rgba(0,0,0,.3)}
@@ -11406,15 +11462,34 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       <button class="elio-mi" data-elio="tbald" data-t="Sitzungen teilen">${sv(I_TEILEN)}<span>Sitzung teilen</span><small>bald</small></button>
       <div class="elio-mtr"></div><div class="elio-mi info">${sv(I_PC)}<span>Bearbeitet auf</span><small>${esc0(ger)}</small></div><div class="elio-mtr"></div>
       <button class="elio-mi rot" data-elio="tdel"${dis}>${TRASH}<span>Löschen</span></button>`; }
-  function elioGeraetMenuHTML(){ const a=elioGeraetAuto();
-    return `<div class="elio-mkopf">Dieses Gerät</div><div class="elio-mi info">${sv(I_PC)}<span>${esc0(elioGeraet())}</span><small>${esc0([a.os,a.br].filter(Boolean).join(" · "))}</small></div>
+  function elioGeraetMenuHTML(){ const a=elioGeraetAuto(), on=navigator.onLine!==false;
+    return `<div class="elio-mkopf">Dieses Gerät</div><div class="elio-mi info">${sv(I_PC)}<span>${esc0(elioGeraet())}</span><small><i class="elio-gdot inl${on?"":" off"}"></i>${on?"verbunden":"nicht erreichbar"}</small></div>
+      <div class="elio-mi info"><span style="padding-left:31px;color:var(--on-sv)">${esc0([a.os,a.br].filter(Boolean).join(" · "))}</span></div>
       <button class="elio-mi" data-elio="gname">${sv(I_STIFT)}<span>Namen festlegen</span></button><p class="elio-mleer">Der Name steht bei jedem Chat, den du hier bearbeitest – zum Beispiel „PC Büro“.</p>`; }
   function elioDMenu(key,btn){ const m=document.getElementById("elio-dmenu"), bk=document.getElementById("elio-dmback"), p=document.getElementById("elio-panel"); if(!m||!bk||!p) return;
     if(ELIO.dm===key&&m.classList.contains("auf")){ elioDMenuZu(); return; }
-    ELIO.dm=key; m.className="elio-dmenu elio-dm-"+key; m.innerHTML=key==="titel"?elioTitelMenuHTML():key==="akt"?elioAktHTML():elioGeraetMenuHTML();
+    ELIO.dm=key; m.className="elio-dmenu elio-dm-"+key; m.innerHTML=key==="titel"?elioTitelMenuHTML():key==="akt"?elioAktHTML():key==="konto"?elioKontoMenuHTML():key==="splus"?elioSPlusHTML():elioGeraetMenuHTML();
     bk.classList.add("auf"); m.classList.add("auf");
-    const pr=p.getBoundingClientRect(), r=btn.getBoundingClientRect(), mw=m.offsetWidth||280;
-    let left=key==="titel"?r.left-pr.left:r.right-pr.left-mw; left=Math.max(8,Math.min(left,pr.width-mw-8)); m.style.left=left+"px"; m.style.top=(r.bottom-pr.top+6)+"px"; }
+    const pr=p.getBoundingClientRect(), r=btn.getBoundingClientRect(), mw=m.offsetWidth||280, mh=m.offsetHeight||200;
+    let left=(key==="titel"||key==="konto"||key==="geraet"&&r.left-pr.left<300)?r.left-pr.left:r.right-pr.left-mw; left=Math.max(8,Math.min(left,pr.width-mw-8)); m.style.left=left+"px";
+    m.style.top=(r.bottom-pr.top+mh+12>pr.height?Math.max(8,r.top-pr.top-mh-6):r.bottom-pr.top+6)+"px"; }
+  function elioKontoMenuHTML(){ const verb=(typeof kiAn==="function"&&kiAn()), u=elioMe();
+    return `<div class="elio-mkopf">${esc0(u.voll||u.ruf||"Konto")}</div>
+      <button class="elio-mi" data-elio="einst">${GEAR}<span>Einstellungen</span></button>
+      ${verb?"":`<button class="elio-mi" data-elio="verbinden2">${PLUG}<span>KI verbinden</span></button>`}
+      <button class="elio-mi" data-elio="gname">${sv(I_PC)}<span>Gerät benennen</span><small>${esc0(elioGeraet())}</small></button>
+      <div class="elio-mtr"></div><button class="elio-mi rot" data-elio="leeren">${TRASH}<span>Verlauf löschen</span></button>`; }
+  function elioSPlusHTML(){ const A=[]; ELIO.verlauf.forEach((m,mi)=>{ (m.bilder||[]).forEach((u,bi)=>A.push(`<button class="elio-mi" data-elio="msgbild" data-mi="${mi}" data-bi="${bi}"><img class="elio-mthumb" src="${esc0(u)}" alt=""><span>Foto ${bi+1}</span></button>`));
+      (m.dateien||[]).forEach((d,fi)=>A.push(`<button class="elio-mi" data-elio="msgdatei" data-mi="${mi}" data-fi="${fi}">${sv(I_TXT)}<span>${esc0(d.name)}</span><small>${esc0(elioGroesse(d.size))}</small></button>`)); });
+    const neu=[["Dokument",I_TXT],["Folien",'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>'],["Design",'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="15.5" cy="10" r="1.2"/>'],["Tabelle",'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>'],["Daten",'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],["Whiteboard",'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 21l2-4M17 21l-2-4M8 9l3 3 5-5"/>']];
+    return `<div class="elio-mkopf">Aus diesem Chat</div>${A.length?A.slice(-8).join(""):`<p class="elio-mleer">Noch keine Fotos oder Dateien in diesem Chat.</p>`}
+      <div class="elio-mtr"></div><div class="elio-mkopf">Neu</div>
+      ${neu.map(([t,ic])=>`<button class="elio-mi" data-elio="tbald" data-t="${t} mit Elio erstellen">${sv(ic)}<span>${t}</span><small>bald</small></button>`).join("")}
+      <div class="elio-mtr"></div><button class="elio-mi" data-elio="webneu">${sv(I_WELT)}<span>Browser</span><small>Strg+Umschalt+B</small></button>`; }
+  /* Gerät: grüner Punkt = verbunden (online), gelber Punkt = gerade nicht erreichbar */
+  function elioGeraetStatus(){ const d=document.getElementById("elio-gdot"), b=document.getElementById("elio-gbtn"); const on=navigator.onLine!==false;
+    if(d) d.classList.toggle("off",!on); if(b) b.title=`${elioGeraet()} · ${on?"verbunden":"gerade nicht erreichbar"}`; }
+  addEventListener("online",()=>elioGeraetStatus()); addEventListener("offline",()=>elioGeraetStatus());
   function elioDMenuZu(){ const m=document.getElementById("elio-dmenu"), bk=document.getElementById("elio-dmback"); if(m) m.classList.remove("auf"); if(bk) bk.classList.remove("auf"); ELIO.dm=null; }
   /* kleines Eingabefeld im selben Menü (Umbenennen, Gerätename) – kein System-Dialog */
   function elioDMenuEingabe(titel,wert,ph,ok){ const m=document.getElementById("elio-dmenu"); if(!m) return;
@@ -11463,11 +11538,13 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     const blob=elioB64Blob(d.b64,d.media||"application/octet-stream");
     elioXlsx(blob).then(sh=>{ const b=document.getElementById("elio-rx"); if(b) b.innerHTML=elioXlsxHTML(sh); }).catch(()=>{ const b=document.getElementById("elio-rx"); if(b) b.innerHTML=`<div class="elio-dleer2">Tabelle konnte nicht gelesen werden.</div>`; }); }
   function elioSeiteFill(){ const p=document.getElementById("elio-panel"), s=document.getElementById("elio-seite"); if(!p||!s) return;
-    p.classList.toggle("seiteon",!!ELIO.seite); let w=460; try{ w=+localStorage.getItem("elio_sw")||460; }catch(e){} p.style.setProperty("--elio-sw",w+"px");
+    p.classList.toggle("seiteon",!!ELIO.seite); p.classList.toggle("seitevoll",!!(ELIO.seite&&ELIO.seiteVoll)); let w=460; try{ w=+localStorage.getItem("elio_sw")||460; }catch(e){} p.style.setProperty("--elio-sw",w+"px");
     const R=ELIO.reiter||[], akt=R.find(r=>r.id===ELIO.reiterAkt)||R[R.length-1]||null; if(akt) ELIO.reiterAkt=akt.id;
     const ico=r=>r.typ==="web"?sv(I_WELT):r.typ==="bild"?sv(I_BILD):sv(I_TXT);
     s.querySelector(".elio-sreiter").innerHTML=R.map(r=>`<span class="elio-re${akt&&r.id===akt.id?" akt":""}" data-elio="reiter" data-id="${r.id}" title="${esc0(r.titel)}">${ico(r)}<span class="elio-ret">${esc0(r.titel)}</span><button class="elio-rex" data-elio="reiterzu" data-id="${r.id}" aria-label="Reiter schließen">${XMINI}</button></span>`).join("")
-      +`<button class="elio-kb2" data-elio="webneu" title="Webseite öffnen">${PLUS}</button><span class="elio-sp"></span><button class="elio-kb2" data-elio="seite" title="Seitenbereich schließen">${XMINI}</button>`;
+      +`<button class="elio-kb2" data-elio="splus" title="Hinzufügen">${PLUS}</button><span class="elio-sp"></span>`
+      +(ELIO.seiteVoll?`<button class="elio-mb elio-chatzeig" data-elio="seitevoll">${sv('<path d="M10 14L3 21M3 15v6h6M14 10l7-7M21 9V3h-6"/>')}Chat anzeigen</button>`
+        :`<button class="elio-kb2" data-elio="seitevoll" title="Seitenbereich vergrößern">${sv('<path d="M14 10l7-7M15 3h6v6M10 14l-7 7M9 21H3v-6"/>')}</button><button class="elio-kb2" data-elio="seite" title="Seitenbereich schließen">${XMINI}</button>`);
     s.querySelector(".elio-sinhalt").innerHTML=akt?elioReiterInhalt(akt):`<div class="elio-sleer">${sv(I_SEITE)}<b>Seitenbereich</b><p>Hier öffnen sich Fotos und Dateien aus dem Chat. Mit + öffnest du eine Webseite.</p><button class="elio-mb voll" data-elio="webneu">${sv(I_WELT)}Webseite öffnen</button></div>`;
     if(akt&&akt.typ==="datei") elioReiterNach(akt);
     const u=document.getElementById("elio-url"); if(u&&!u._an){ u._an=1; u.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); if(r){ r.url=elioUrl(u.value); r.titel=(r.url.replace(/^https?:\/\/(www\.)?/i,"").split("/")[0])||"Webseite"; elioSeiteFill(); } } }); if(akt&&akt.typ==="web"&&!akt.url) setTimeout(()=>u.focus(),30); }
@@ -11504,8 +11581,6 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
         <span class="elio-neo-wrap neokopf" data-elio="neogross" role="button" title="Elio vergrößern"><img class="elio-ph" src="/bilder/elio/helm-neo-icon.png" alt="" draggable="false"><helm-neo id="elio-neo-kopf" class="elio-neo-kopf" style="--helm-neo-width:50px" aria-hidden="true"></helm-neo></span>
         <div class="elio-kright">
           ${POP?`<button class="elio-kbtn" id="elio-aktbtn" data-elio="akt" aria-label="Aktivität" title="Aktivität">${sv(I_AKT)}<i class="elio-badge" id="elio-aktbadge" hidden></i></button>
-          <button class="elio-kbtn" data-elio="geraet" aria-label="Gerät" title="Dieses Gerät: ${esc0(elioGeraet())}">${sv(I_PC)}</button>
-          <span class="elio-kav" title="${_pname} (du)">${_pav}</span>
           <button class="elio-kbtn" id="elio-seitebtn" data-elio="seite" aria-label="Seitenbereich" title="Seitenbereich">${sv(I_SEITE)}</button>`:""}
           <button class="elio-kbtn" id="elio-kruf" data-elio="call" aria-label="${NAME} anrufen" title="Anrufen">${PHONE}</button>
           <button class="elio-kbtn elio-nurmob" data-elio="zu" aria-label="Elio schließen" title="Schließen">${XICON}</button>
@@ -11520,7 +11595,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
           <button class="elio-plusbtn" data-elio="plus" aria-label="Anhängen" title="Anhängen">${PLUS}</button>
           <button class="elio-modsel" data-elio="modsel" aria-label="Modell wählen" title="Modell wählen"><span class="mname">${esc0(mod.name)}</span>${CHEVDN}</button>
           <span class="elio-sp"></span>
-          ${SR?`<button class="elio-micbtn" data-elio="mic" aria-label="Sprechen" title="Sprechen">${MIC}</button>`:""}
+          ${SR?`<button class="elio-micbtn" data-elio="mic" aria-label="Sprechen" title="Diktieren">${MIC}</button>`:""}
+          ${POP?`<button class="elio-micbtn elio-callbtn" data-elio="call" aria-label="Sprachmodus" title="Sprachmodus">${sv('<path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/>')}</button>`:""}
           <button class="elio-send" data-elio="senden" aria-label="Senden">${UP}</button>
         </div>
         ${SR?`<div class="elio-rec"><button class="elio-rx" data-elio="micab" aria-label="Abbrechen">${XMINI}</button>${WELLE}<button class="elio-rstop" data-elio="micstop" aria-label="Aufnahme stoppen">${STOP}</button><button class="elio-rok" data-elio="micok" aria-label="Senden">${UP}</button></div>`:""}
@@ -11544,7 +11620,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
           ${verbunden?"":`<button class="elio-di" data-elio="verbinden2">${PLUG}<span class="elio-dt">KI verbinden</span></button>`}
           <button class="elio-di" data-elio="leeren">${TRASH}<span class="elio-dt">Verlauf löschen</span></button>
           <button class="elio-di" data-elio="zu">${XICON}<span class="elio-dt">Elio schließen</span></button>
-          <div class="elio-prof" title="${_psub}">${_pav}<span class="elio-pinfo"><span class="elio-pz"><b>${_pname}</b>${_prolle}</span><small>${_psub}</small></span></div>
+          ${POP?`<div class="elio-pfz"><button class="elio-prof" data-elio="konto" title="${_psub}">${_pav}<span class="elio-pinfo"><span class="elio-pz"><b>${_pname}</b>${_prolle}</span><small>${_psub}</small></span>${CHEVDN}</button><button class="elio-gbtn" data-elio="geraet" id="elio-gbtn" title="Dieses Gerät">${sv(I_PC)}<i class="elio-gdot" id="elio-gdot"></i></button></div>`
+            :`<div class="elio-prof" title="${_psub}">${_pav}<span class="elio-pinfo"><span class="elio-pz"><b>${_pname}</b>${_prolle}</span><small>${_psub}</small></span></div>`}
         </div>
         <div class="elio-dfussm elio-nurmob">
           <div class="elio-dbar">
@@ -11588,7 +11665,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     }
     if(ELIO.offen && window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").matches) elioBlickAn(); else elioBlickAus();
     if(ELIO.offen) elioDnD();
-    if(ELIO.offen && POP){ try{ ELIO.grpZu=ELIO.grpZu||JSON.parse(localStorage.getItem("elio_grp")||"{}"); }catch(_){ ELIO.grpZu={}; } elioSeiteFill(); elioKopfFill(); if(ELIO.histI==null) elioHistPush(ELIO.chatId?String(ELIO.chatId):null); }
+    if(ELIO.offen && POP){ elioGeraetStatus(); try{ ELIO.grpZu=ELIO.grpZu||JSON.parse(localStorage.getItem("elio_grp")||"{}"); }catch(_){ ELIO.grpZu={}; } elioSeiteFill(); elioKopfFill(); if(ELIO.histI==null) elioHistPush(ELIO.chatId?String(ELIO.chatId):null); }
     if(ELIO.offen && POP && !ELIO._sideInit){ ELIO._sideInit=1; let s=true; try{ s=localStorage.getItem("elio_side")!=="0"; }catch(e){} if(s) elioDraw(true); }
     /* Sichtbarkeit und Fab-Platz direkt setzen – sonst blitzt nach dem Schließen kurz der Fab über dem „+" auf */
     if(!POP){ root.style.display=(ELIO.offen||elioErlaubt())?"":"none"; elioFabPlatz(); }
@@ -11667,20 +11744,23 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     if(a==="tdel"){ const c=elioChatAkt(); elioDMenuZu(); if(c){ elioChatDel(c.id); ELIO.verlauf=[]; ELIO.chatId=null; elioNeu(); } return; }
     if(a==="tbald"){ elioDMenuZu(); if(typeof toast==="function") toast(t.dataset.t+" kommt mit der Anbindung an die Firmen-Daten."); return; }
     if(a==="gname"){ elioDMenuEingabe("Name für dieses Gerät",(()=>{ try{ return localStorage.getItem("elio_geraet")||""; }catch(e){ return ""; } })(),elioGeraetAuto().os,v=>{ try{ if(v) localStorage.setItem("elio_geraet",v.slice(0,40)); else localStorage.removeItem("elio_geraet"); }catch(e){} if(typeof toast==="function") toast("Gerät heißt jetzt „"+elioGeraet()+"“"); }); return; }
-    if(a==="seite"){ if(ELIO.seite) { ELIO.seite=false; elioSeiteFill(); } else elioSeiteAuf(null); return; }
-    if(a==="webneu"){ elioSeiteAuf({typ:"web",titel:"Neue Seite",url:""}); return; }
+    if(a==="seite"){ if(ELIO.seite) { ELIO.seite=false; ELIO.seiteVoll=false; elioSeiteFill(); } else elioSeiteAuf(null); return; }
+    if(a==="webneu"){ elioDMenuZu(); elioSeiteAuf({typ:"web",titel:"Neue Seite",url:""}); return; }
+    if(a==="splus"){ elioDMenu("splus",t); return; }
+    if(a==="konto"){ elioDMenu("konto",t); return; }
+    if(a==="seitevoll"){ ELIO.seiteVoll=!ELIO.seiteVoll; elioSeiteFill(); return; }
     if(a==="webext"){ const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); const u=document.getElementById("elio-url"); const url=elioUrl((u&&u.value)||(r&&r.url)||""); if(url) try{ window.open(url,"_blank","noopener"); }catch(_){} return; }
     if(a==="reiter"){ if(e.target.closest&&e.target.closest(".elio-rex")) return; ELIO.reiterAkt=t.dataset.id; elioSeiteFill(); return; }
     if(a==="reiterzu"){ if(e.stopPropagation) e.stopPropagation(); elioReiterZu(t.dataset.id); return; }
     if(a==="dgross"){ const r=(ELIO.reiter||[]).find(x=>x.id===t.dataset.id); if(r&&r.d) elioOeffneDatei(r.d); return; }
-    if(a==="msgbild"){ const m=ELIO.verlauf[+t.dataset.mi], u=m&&m.bilder&&m.bilder[+t.dataset.bi]; if(!u) return; if(POP) elioSeiteAuf({typ:"bild",titel:"Foto "+(+t.dataset.bi+1),url:u,key:"b"+t.dataset.mi+"-"+t.dataset.bi}); return; }
+    if(a==="msgbild"){ elioDMenuZu(); const m=ELIO.verlauf[+t.dataset.mi], u=m&&m.bilder&&m.bilder[+t.dataset.bi]; if(!u) return; if(POP) elioSeiteAuf({typ:"bild",titel:"Foto "+(+t.dataset.bi+1),url:u,key:"b"+t.dataset.mi+"-"+t.dataset.bi}); return; }
     if(a==="grp"){ ELIO.grpZu=ELIO.grpZu||{}; ELIO.grpZu[t.dataset.k]=!ELIO.grpZu[t.dataset.k]; try{ localStorage.setItem("elio_grp",JSON.stringify(ELIO.grpZu)); }catch(_){} elioDrawFill(); return; }
     if(a==="skill"){ elioSkill(t.dataset.i); return; }
     if(a==="claudekey"){ elioPop(null); elioKeyDialog(); return; }
     if(a==="keyab"){ elioKeyWeg(); return; }
     if(a==="keyok"){ elioKeySave(); return; }
     if(a==="drawzu"){ elioDraw(false); return; }
-    if(a==="einst"){ elioEinstAuf(); return; }
+    if(a==="einst"){ elioDMenuZu(); elioEinstAuf(); return; }
     if(a==="einstzu"){ elioEinstZu(); return; }
     if(a==="devum"){ const on=elioDevUm(); const tg=document.getElementById("elio-devtog"); if(tg) tg.classList.toggle("an",on); if(typeof toast==="function") toast("Entwicklermodus "+(on?"an":"aus")); return; }
     if(a==="sprechtest"){ if(typeof toast==="function") toast("Sprachausgabe-Test läuft …"); elioSprich("Hallo Max, hier spricht Elio. Wenn du mich hörst, funktioniert die Sprachausgabe."); return; }
@@ -11691,7 +11771,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     if(a==="plug2"){ elioPop(ELIO.menu==="plug"?null:"plug"); return; }
     if(a==="plugsoon"){ elioPlugBald(); return; }
     if(a==="popzu"){ elioPop(null); return; }
-    if(a==="leeren"){ elioLeeren(); return; }
+    if(a==="leeren"){ elioDMenuZu(); elioLeeren(); return; }
     if(a==="chat"){ elioChatOeffnen(t.dataset.id); return; }
     if(a==="chatmenu"){ if(e.stopPropagation) e.stopPropagation(); elioCMenuAuf(t.dataset.id,t); return; }
     if(a==="chatpin"){ if(ELIO._cmenu) elioChatPin(ELIO._cmenu); elioCMenuZu(); return; }
@@ -11701,7 +11781,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     if(a==="datei"){ elioDatei(); return; }
     if(a==="bildvoll"){ elioBildVoll(t.dataset.i); return; }
     if(a==="dateivoll"){ elioDateiVoll(t.dataset.i); return; }
-    if(a==="msgdatei"){ if(POP){ const m=ELIO.verlauf[+t.dataset.mi], d=m&&m.dateien&&m.dateien[+t.dataset.fi]; if(d){ elioSeiteAuf({typ:"datei",titel:d.name,d,key:"d"+t.dataset.mi+"-"+t.dataset.fi}); return; } } elioMsgDatei(t.dataset.mi,t.dataset.fi); return; }
+    if(a==="msgdatei"){ elioDMenuZu(); if(POP){ const m=ELIO.verlauf[+t.dataset.mi], d=m&&m.dateien&&m.dateien[+t.dataset.fi]; if(d){ elioSeiteAuf({typ:"datei",titel:d.name,d,key:"d"+t.dataset.mi+"-"+t.dataset.fi}); return; } } elioMsgDatei(t.dataset.mi,t.dataset.fi); return; }
     if(a==="dvollzu"){ elioDVollZu(); return; }
     if(a==="dopen"){ try{ window.open(t.dataset.url,"_blank","noopener"); }catch(e){} return; }
     if(a==="thumbweg"){ const i=+t.dataset.i; if(i>=0){ ELIO.bilder.splice(i,1); elioThumbs(); } return; }
@@ -11723,9 +11803,10 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     if(a==="vtauf"){ elioZu(); if(typeof vtOeffnen==="function") vtOeffnen(t.dataset.g,t.dataset.id); else if(typeof go==="function") go({v:"vt",g:t.dataset.g,id:t.dataset.id}); return; }
     if(a==="quelle"){ if(t.dataset.buch==="normen"){ elioZu(); if(typeof go==="function") go({v:"nr",id:t.dataset.id}); } else elioLeser(t.dataset.id); return; }
     if(a==="leserzu"){ elioLeserZu(); return; }
-    if(a==="verbinden"||a==="verbinden2"){ elioPop(null); if(typeof kiVerbinden==="function") kiVerbinden(); return; }
+    if(a==="verbinden"||a==="verbinden2"){ elioDMenuZu(); elioPop(null); if(typeof kiVerbinden==="function") kiVerbinden(); return; }
   });
   /* Klick auf den Anruf-Balken (minimiert) selbst öffnet wieder gross */
+  document.addEventListener("keydown",e=>{ if(POP&&ELIO.offen&&(e.ctrlKey||e.metaKey)&&e.shiftKey&&(e.key==="B"||e.key==="b")){ e.preventDefault(); elioSeiteAuf({typ:"web",titel:"Neue Seite",url:""}); } },true);
   document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&ELIO.dm){ elioDMenuZu(); return; } if(e.key==="Escape"){ const dv=document.getElementById("elio-dvoll"),lb=document.getElementById("elio-lightbox");
     if(ELIO.call){ if(!ELIO.call.min) elioCallMin(true); else elioCallEnd(); } else if(ELIO._rec){ elioMicStop(true,false); } else if(dv){ elioDVollZu(); } else if(lb){ try{ lb.remove(); }catch(_){} } else if(ELIO._cmenu){ elioCMenuZu(); } else if(ELIO.einst){ elioEinstZu(); } else if(ELIO.menu){ elioPop(null); } else if(ELIO.draw){ elioDraw(false); } else if(ELIO.leser){ elioLeserZu(); } else if(ELIO.offen){ elioZu(); } } });
   document.addEventListener("click",e=>{ if(ELIO.offen&&e.target&&e.target.id==="elio-back") elioZu(); });
@@ -11909,7 +11990,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.184 · 10.12.2026";
+const APP_VERSION="1.97.185 · 10.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
