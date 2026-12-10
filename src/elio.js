@@ -667,8 +667,9 @@
     .elio-rq svg{width:16px;height:16px}.elio-rq:hover{background:color-mix(in srgb,var(--on-surface,#1b1b1f) 12%,var(--sc,#EFF0F3))}
     /* Dot auf dem Eingabefeld: schaut über die Kante, arbeitet mit, Klick = groß winken */
     .elio-popout #elio-pill{position:relative}
-    .elio-popout #elio-pill>.neokopf{position:absolute;right:22px;top:-37px;width:40px;z-index:2;transform-origin:70% 100%}
-    .elio-popout .elio-panel:not(.leer) #elio-pill>.elio-ein{padding-right:64px;box-sizing:border-box}   /* Text läuft nicht unter Dot */
+    .elio-popout #elio-pill>.neokopf{position:absolute;right:18px;top:-46px;width:48px;z-index:2;transform-origin:70% 100%}
+    .elio-popout #elio-pill>.neokopf helm-neo{--helm-neo-width:48px!important;width:48px}
+    .elio-popout .elio-panel:not(.leer) #elio-pill>.elio-ein{padding-right:72px;box-sizing:border-box}   /* Text läuft nicht unter Dot */
     .elio-popout #elio-pill>.neokopf.gross{transform:scale(2.2)}
     .elio-popout .elio-panel.leer #elio-pill>.neokopf{display:none}
     /* Karte im Chat */
@@ -1354,7 +1355,7 @@
   /* Helm-Neo (Elio-Maennchen) – Sprite-Figur als Lazy-Modul, nur bei Bedarf geladen */
   let _elioNeoLoad=null;
   function elioNeoLaden(){ if(_elioNeoLoad) return _elioNeoLoad;
-    _elioNeoLoad=import(new URL("/uebersicht/elio/helm-neo.js",location.origin).href).then(()=>customElements.whenDefined("helm-neo")).catch(e=>{ _elioNeoLoad=null; return null; });
+    _elioNeoLoad=import(new URL("/uebersicht/elio/helm-neo.js?v=2",location.origin).href).then(()=>customElements.whenDefined("helm-neo")).catch(e=>{ _elioNeoLoad=null; return null; });
     return _elioNeoLoad; }
   function elioNeoDo(id,fn){ elioNeoLaden().then(()=>{ const neo=document.getElementById(id);
     if(neo&&neo.ready){ Promise.resolve(neo.ready).then(ok=>{ if(ok&&document.getElementById(id)===neo){ try{ fn(neo); }catch(e){} } }).catch(()=>{}); } }); }
@@ -2473,7 +2474,7 @@
   document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-elio]"); if(!t) return; const a=t.dataset.elio;
     if(a==="auf"){ if(!POP && window.matchMedia && window.matchMedia("(min-width:1024px)").matches){ if(!elioFenster()) elioAuf(); } else { elioAuf(); } return; }
     if(a==="zu"){ elioZu(); return; }
-    if(a==="neogross"){ const w=t.closest(".elio-neo-wrap"); if(w){ const gr=w.classList.toggle("gross"); elioNeoDo("elio-neo-kopf",n=>{ try{ n.play(gr?"waving":"idle"); }catch(e){} }); } return; }
+    if(a==="neogross"){ const w=t.closest(".elio-neo-wrap"); if(w){ const gr=w.classList.toggle("gross"); { const hn=w.querySelector("helm-neo"); if(hn){ if(gr) hn.setAttribute("zoom","2.7"); else hn.removeAttribute("zoom"); } } elioNeoDo("elio-neo-kopf",n=>{ try{ n.play(gr?"waving":"idle"); }catch(e){} }); } return; }
     if(a==="neu"){ elioNeu(); return; }
     if(a==="draw"){ elioDraw(true); return; }
     if(a==="sidebar"){ elioDraw(!ELIO.draw); return; }
