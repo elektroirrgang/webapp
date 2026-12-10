@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.179">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.180">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -3935,7 +3935,7 @@ button.hb-fz-c{cursor:pointer}button.hb-fz-c:active{filter:brightness(.95)}.hb-f
 .nfc-tr small{font-size:11px;font-weight:400;color:var(--on-sv);font-family:inherit}
 .nfc-leer{font-style:normal;color:var(--on-sv)}
 .nfc-foto{display:block;width:100%;max-height:420px;object-fit:contain;border-radius:14px;background:var(--sc)}
-.nfc-fz{display:flex;align-items:center;gap:4px;margin-top:6px}.nfc-fz small{flex:1;font-size:12px;color:var(--on-sv)}
+.nfc-fz{display:flex;align-items:center;gap:4px;margin-top:6px}.nfc-fz small{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--on-sv)}.nfc-fz .btn-text{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex:none}.nfc-fz .btn-text svg{width:18px;height:18px}
 .nfc-fbtn{display:inline-flex;align-items:center;gap:8px}
 .nfc-ta{width:100%;box-sizing:border-box;border:0;border-radius:12px;padding:10px 12px;background:var(--sc);color:var(--on-surface);font-family:inherit;font-size:14px;line-height:1.4;resize:vertical}
 .nfc-plan{padding:14px 16px}
@@ -7234,7 +7234,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.179 · 10.12.2026";
+const APP_VERSION="1.97.180 · 10.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -12373,7 +12373,7 @@ function nfcExportWaehlen(){ const P=NFC_PROFILE[NFC_ST.profil]; if(!P){ NFC_ST.
   i.click(); }
 
 /* ---- Foto, Notiz, Export ---- */
-function nfcFotoWaehlen(id){ const i=document.createElement("input"); i.type="file"; i.accept="image/*"; i.setAttribute("capture","environment");
+function nfcFotoWaehlen(id){ const i=document.createElement("input"); i.type="file"; i.accept="image/*"; /* ohne capture: Android bietet Kamera und Galerie an (Max 10.12.2026) */
   i.onchange=()=>{ const f=i.files&&i.files[0], s=nfcScan(id); if(!f||!s) return; const r=new FileReader();
     r.onload=async()=>{ s.foto={name:f.name,typ:f.type,groesse:f.size,zugeordnet:new Date().toISOString(),dataUrl:r.result}; try{ await nfcSichern(s); toast("Foto zugeordnet"); }catch(e){ toast("Foto nicht gespeichert: "+e.message); } render(); };
     r.readAsDataURL(f); }; i.click(); }

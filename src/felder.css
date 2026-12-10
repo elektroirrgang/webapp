@@ -2896,7 +2896,7 @@ button.hb-fz-c{cursor:pointer}button.hb-fz-c:active{filter:brightness(.95)}.hb-f
 .nfc-tr small{font-size:11px;font-weight:400;color:var(--on-sv);font-family:inherit}
 .nfc-leer{font-style:normal;color:var(--on-sv)}
 .nfc-foto{display:block;width:100%;max-height:420px;object-fit:contain;border-radius:14px;background:var(--sc)}
-.nfc-fz{display:flex;align-items:center;gap:4px;margin-top:6px}.nfc-fz small{flex:1;font-size:12px;color:var(--on-sv)}
+.nfc-fz{display:flex;align-items:center;gap:4px;margin-top:6px}.nfc-fz small{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--on-sv)}.nfc-fz .btn-text{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex:none}.nfc-fz .btn-text svg{width:18px;height:18px}
 .nfc-fbtn{display:inline-flex;align-items:center;gap:8px}
 .nfc-ta{width:100%;box-sizing:border-box;border:0;border-radius:12px;padding:10px 12px;background:var(--sc);color:var(--on-surface);font-family:inherit;font-size:14px;line-height:1.4;resize:vertical}
 .nfc-plan{padding:14px 16px}
