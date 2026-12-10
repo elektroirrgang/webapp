@@ -2076,7 +2076,26 @@
       if(r.status===404) return null; if(!r.ok) throw new Error("SharePoint meldet "+r.status); return r.text(); },
     async schreibenDatei(name,text){ const f=await this.ordner(); const r=await g(`/drives/${f}:/${encodeURIComponent(name)}:/content`,{method:"PUT",headers:{"Content-Type":"application/json"},body:text});
       if(!r.ok) throw new Error("SharePoint meldet "+r.status); return true; } }; }catch(e){} }
-  function elioAblage(){ try{ if(POP){ const O=window.opener; return (O&&!O.closed&&O.__elioAblage)||null; } return window.__elioAblage||null; }catch(e){ return null; } }
+  /* Verbindung Fenster ↔ App über einen BroadcastChannel (Max 10.12.2026: „Nur auf diesem Gerät“, obwohl die Übersicht offen war).
+     window.opener reicht nicht: Fenster direkt geöffnet, App-Tab neu geladen oder aus einer anderen App gestartet – dann fehlt er.
+     Jeder angemeldete App-Tab derselben Adresse antwortet; das Fenster nimmt den ersten und schickt danach alles gezielt an ihn. */
+  const ELIO_TAB="t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  let ELIO_BC=null; try{ ELIO_BC=new BroadcastChannel("elio-ablage"); }catch(e){}
+  if(ELIO_BC&&!POP) ELIO_BC.addEventListener("message",async e=>{ const m=e.data||{}; if(m.typ!=="req"||(m.ziel&&m.ziel!==ELIO_TAB)) return;
+    const A=window.__elioAblage; if(!A) return;
+    if(m.fn==="ping"){ if(typeof ME==="undefined"||!ME||!ME.mail) return; ELIO_BC.postMessage({typ:"res",id:m.id,ok:true,r:ELIO_TAB}); return; }
+    if(typeof A[m.fn]!=="function") return;
+    try{ const r=await A[m.fn](...(m.args||[])); ELIO_BC.postMessage({typ:"res",id:m.id,ok:true,r}); }
+    catch(err){ ELIO_BC.postMessage({typ:"res",id:m.id,ok:false,f:String(err&&err.message||err)}); } });
+  const elioBcWarte=new Map();
+  if(ELIO_BC&&POP) ELIO_BC.addEventListener("message",e=>{ const m=e.data||{}; if(m.typ!=="res") return; const w=elioBcWarte.get(m.id); if(!w) return; elioBcWarte.delete(m.id); m.ok?w.ok(m.r):w.no(new Error(m.f||"Fehler")); });
+  function elioBcRuf(fn,args,ziel,ms){ return new Promise((ok,no)=>{ if(!ELIO_BC){ no(new Error("kein Kanal")); return; } const id="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+    elioBcWarte.set(id,{ok,no}); ELIO_BC.postMessage({typ:"req",id,fn,args:args||[],ziel:ziel||null});
+    setTimeout(()=>{ if(elioBcWarte.delete(id)){ if(ziel&&ELIO._bcZiel===ziel){ ELIO._bcZiel=null; ELIO._bcA=null; } no(new Error("keine App erreichbar")); } },ms||25000); }); }
+  async function elioBcFinden(){ if(!POP||!ELIO_BC) return null; if(ELIO._bcA) return ELIO._bcA;
+    try{ const z=await elioBcRuf("ping",[],null,1500); ELIO._bcZiel=z; const f=fn=>(...a)=>elioBcRuf(fn,a,z);
+      ELIO._bcA={speichern:f("speichern"),loeschen:f("loeschen"),liste:f("liste"),laden:f("laden"),lesenDatei:f("lesenDatei"),schreibenDatei:f("schreibenDatei")}; return ELIO._bcA; }catch(e){ return null; } }
+  function elioAblage(){ try{ if(POP){ const O=window.opener; const A=O&&!O.closed&&O.__elioAblage; return (A&&A.lesenDatei?A:null)||ELIO._bcA||null; } return window.__elioAblage||null; }catch(e){ return ELIO._bcA||null; } }
   function elioAusSyncBald(){ clearTimeout(ELIO._ausSyncT); ELIO._ausSyncT=setTimeout(elioAusSync,1800); }
   async function elioAusSync(){ if(ELIO._ausSyncL) { elioAusSyncBald(); return; } const A=elioAblage(); const alle=elioAusAlle();
     const offen=Object.values(alle).filter(r=>r._dirty);
@@ -2088,7 +2107,7 @@
     catch(e){ ELIO.ausStatus="fehler"; ELIO.ausFehler=String(e&&e.message||e); }
     ELIO._ausSyncL=0; elioAusStatusZeigen(); }
   /* Beim Start: was im SharePoint neuer ist, herunterholen (anderes Gerät) */
-  async function elioAusHolen(){ const A=elioAblage(); if(!A) { ELIO.ausStatus="lokal"; return; }
+  async function elioAusHolen(){ const A=elioAblage()||await elioBcFinden(); if(!A) { ELIO.ausStatus="lokal"; return; }
     try{ const L=JSON.parse(await A.liste()), alle=elioAusAlle(); let neu=0;
       for(const x of L){ const l=alle[x.id]; if(l&&(l._dirty||(l.zeit||0)>=x.zeit-2000)) continue; if(!x.url) continue;
         try{ const r=JSON.parse(await A.laden(x.url)); if(r&&r.id){ alle[r.id]=r; neu++; } }catch(e){} }
@@ -2129,7 +2148,8 @@
     try{ elioDrawFill(); elioKopfFill(); const lbl=document.querySelector("#elio-root .elio-modsel .mname"); if(lbl) lbl.textContent=elioModell().name; }catch(e){} }
   function elioAbgleichBald(){ clearTimeout(ELIO._abT); ELIO._abT=setTimeout(()=>elioAbgleich(false),4000); }
   async function elioAbgleich(manuell){ if(ELIO._abL){ if(manuell) return; elioAbgleichBald(); return; }
-    const A=elioAblage(); if(!A||!A.lesenDatei){ ELIO.sync={s:"lokal",zeit:(ELIO.sync||{}).zeit||0}; elioSyncZeigen(); if(manuell&&typeof toast==="function") toast("Zum Abgleichen die Übersicht öffnen und angemeldet lassen"); return; }
+    let A=elioAblage(); if(!A&&POP) A=await elioBcFinden();
+    if(!A||!A.lesenDatei){ ELIO.sync={s:"lokal",zeit:(ELIO.sync||{}).zeit||0}; elioSyncZeigen(); if(manuell&&typeof toast==="function") toast("Zum Abgleichen die Übersicht öffnen und angemeldet lassen"); return; }
     ELIO._abL=1; ELIO.sync=Object.assign({},ELIO.sync,{s:"sync"}); elioSyncZeigen();
     try{ const t=await A.lesenDatei("_stand.json"); let fern=null; try{ fern=t?JSON.parse(t):null; }catch(e){}
       const r=elioStandMisch(fern); if(r.lokalNeu) elioStandAnwenden(r.stand);
