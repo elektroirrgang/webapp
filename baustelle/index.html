@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.234">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.235">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -9927,6 +9927,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-tk-kopf .lt{flex:1;min-width:0;display:flex;flex-direction:column}.elio-tk-kopf .h{font-weight:700;font-size:15.5px}.elio-tk-kopf .s{font-size:13px;color:var(--on-sv)}
     .elio-tk .tf{margin:0}.elio-tk-zeit{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.elio-tk-zeit .tf{flex:1;min-width:120px}
     .elio-tk .lbl{font-size:13px;font-weight:600;color:var(--on-sv);margin:4px 4px -2px}.elio-tk .sup{margin:-2px 4px 0;font-size:12.5px;color:var(--on-sv)}
+    .elio-mk-z{display:grid;grid-template-columns:90px 110px 1fr 40px;gap:8px;align-items:center}
+    .elio-mk-plus{align-self:flex-start;display:inline-flex;align-items:center;gap:6px}.elio-mk-plus .ic{width:20px;height:20px}
+    .elio-mk-such{margin:0!important;height:48px!important}.elio-mk-such input{flex:1;min-width:0;border:0;background:transparent;outline:none;font:15px var(--font);color:var(--on-surface)}
     .elio-tk-dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
     .elio-tk-fuss{display:flex;align-items:center;gap:8px;margin-top:4px}
     .elio-tk-warn{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0}
@@ -10307,9 +10310,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     const dnur=(dateien||[]).filter(d=>d&&!d.text&&!d.b64).map(d=>d.name);
     content.push({type:"text",text:(hist?hist+"\n\n":"")+"Mitarbeiter: "+frage+dtexte+(dnur.length?`\n\n(Angehängt, aber noch nicht auslesbar: ${dnur.join(", ")})`:"")});
     /* Werkzeuge: Verteiler per Foto aufnehmen (nur in der App, die Verteiler kennt) */
-    const tmW=elioTerminAn(); if(tmW) await elioKalOptLaden();
-    const vtW=elioVtWerkzeugeAn(), TOOLS=[...(vtW?ELIO_VT_TOOLS:[]),...(POP?ELIO_AUS_TOOLS:[]),...(tmW?ELIO_TERMIN_TOOLS:[])], werkzeuge=TOOLS.length>0, messages=[{role:"user",content}], ergebnis={aktion:null};
-    const system=sys+(vtW?elioVtSystem():"")+(POP?elioAusSystem():"")+(tmW?elioTerminSystem():""); let data=null, txtAlle="";
+    const tmW=elioTerminAn(); if(tmW) await elioKalOptLaden(); const maW=elioMatAn(); if(maW) await elioMatOptLaden();
+    const vtW=elioVtWerkzeugeAn(), TOOLS=[...(vtW?ELIO_VT_TOOLS:[]),...(POP?ELIO_AUS_TOOLS:[]),...(tmW?ELIO_TERMIN_TOOLS:[]),...(maW?ELIO_MAT_TOOLS:[])], werkzeuge=TOOLS.length>0, messages=[{role:"user",content}], ergebnis={aktion:null};
+    const system=sys+(vtW?elioVtSystem():"")+(POP?elioAusSystem():"")+(tmW?elioTerminSystem():"")+(maW?elioMatSystem():""); let data=null, txtAlle="";
     for(let runde=0;runde<8;runde++){
       let res; try{
         res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{
@@ -10321,7 +10324,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       txtAlle+=C.filter(b=>b.type==="text").map(b=>b.text).join("");
       if(data.stop_reason!=="tool_use") break;
       messages.push({role:"assistant",content:C});
-      messages.push({role:"user",content:C.filter(b=>b.type==="tool_use").map(b=>{ let out; try{ out=b.name==="termin_vorschlagen"?elioTerminWerkzeug(b.input||{},ergebnis):/^ausgabe_/.test(b.name)?elioAusWerkzeug(b.name,b.input||{},ergebnis):elioVtWerkzeug(b.name,b.input||{},ergebnis); }catch(e){ out={fehler:String(e&&e.message||e)}; }
+      messages.push({role:"user",content:C.filter(b=>b.type==="tool_use").map(b=>{ let out; try{ out=b.name==="termin_vorschlagen"?elioTerminWerkzeug(b.input||{},ergebnis):b.name==="material_vorschlagen"?elioMatWerkzeug(b.input||{},ergebnis):/^ausgabe_/.test(b.name)?elioAusWerkzeug(b.name,b.input||{},ergebnis):elioVtWerkzeug(b.name,b.input||{},ergebnis); }catch(e){ out={fehler:String(e&&e.message||e)}; }
         return {type:"tool_result",tool_use_id:b.id,content:JSON.stringify(out)}; })});
       if(txtAlle&&!/\n$/.test(txtAlle)) txtAlle+="\n\n"; }
     const txt=txtAlle.trim();
@@ -11073,7 +11076,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     ["normen","Normen und Vorschriften","Schlägt Prüffristen, Grenzwerte und Regeln nach.","paragraph",true,"wissen",true],
     ["dokumente","Dokumente und Tabellen","Erstellt Dokumente, Tabellen, Diagramme und Whiteboards als Artefakte.","doc",true,"werkzeug",true],
     ["termine","Termine","Bereitet Termine als Karte im Chat vor – du wählst Kalender und Eingeladene und legst sie an.","pending",false,"werkzeug",true],
-    ["material","Material anfordern","Schreibt Materialanforderungen für Baustellen und Aufträge.","lager",false,"werkzeug",false],
+    ["material","Material anfordern","Bereitet Materialanforderungen als Karte im Chat vor – du prüfst, wählst die Baustelle und forderst an.","lager",false,"werkzeug",true],
     ["pruefen","Prüfen und kontrollieren","Prüft Messwerte gegen Grenzwerte und meldet Auffälligkeiten.","done",false,"werkzeug",false],
     ["kunden","Kunden und Aufträge","Findet Kunden, Standorte und Aufträge und fasst sie zusammen.","person",false,"wissen",false],
     ["mail","E-Mails","Entwirft Kundenmails, z. B. zum Prüfprotokoll oder Angebot.","mail",false,"werkzeug",false]];
@@ -11207,7 +11210,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     const verb=m.zustimmung&&typeof kiVerbinden==="function"?`<span class="elio-verb" data-elio="verbinden">KI verbinden</span>`:"";
     const akt=m.aktion?`<div class="elio-q"><button class="elio-quelle" data-elio="vtauf" data-g="${esc0(m.aktion.g)}" data-id="${esc0(m.aktion.id)}"><span class="elio-bk">${BOOK}</span><span class="elio-qt"><b>${esc0(m.aktion.t)}</b><small>Zum Öffnen tippen</small></span></button></div>`:"";
     const ausg=(m.ausgaben&&m.ausgaben.length)?`<div class="elio-q elio-ausq">${m.ausgaben.map(id=>elioAusKarte(id)).join("")}</div>`:"";
-    const karten=(m.karten&&m.karten.length)?m.karten.map((k,ki)=>{ if(k.typ!=="termin") return ""; if(k.status==="offen"){ elioTerminVorbelegen(k); if(!ELIO._kalOpt) setTimeout(()=>elioKalOptLaden(),0); } return elioTerminKarte(k,mi,ki); }).join(""):"";
+    const karten=(m.karten&&m.karten.length)?m.karten.map((k,ki)=>{ if(k.typ==="material"){ if(k.status==="offen"){ elioMatVorbelegen(k); if(!ELIO._matOpt) setTimeout(()=>elioMatOptLaden(),0); } return elioMatKarte(k,mi,ki); } if(k.typ!=="termin") return ""; if(k.status==="offen"){ elioTerminVorbelegen(k); if(!ELIO._kalOpt) setTimeout(()=>elioKalOptLaden(),0); } return elioTerminKarte(k,mi,ki); }).join(""):"";
     return `<div class="elio-b elio ${m.fehler?"fehler":""}">${m.fehler?elioFett(m.text):elioReich(m.text)}${verb}</div>${karten}${ausg}${akt}${quellen}`;
   }
   function elioBody(){ const el=document.getElementById("elio-body"); if(!el) return; elioFussBeob();
@@ -11568,7 +11571,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       <div class="lbl">Kalender</div>${kalChips}${hinweis?`<p class="sup">${hinweis}</p>`:""}${mitChips}
       ${tf("notiz","Notiz (optional)",d.notiz,"text","z. B. Unterlagen mitbringen")}
       <div class="elio-tk-fuss"><button class="btn-text" data-elio="tkweg">Verwerfen</button><span style="flex:1"></span><button class="btn-filled" data-elio="tkok" ${O&&d.art?"":"disabled"}>Anlegen</button></div></div>`; }
-  function elioTkFinde(t){ const el=t.closest(".elio-tk"); if(!el) return null; const m=ELIO.verlauf[+el.dataset.mi], k=m&&m.karten&&m.karten[+el.dataset.ki]; return k?{el,k,mi:+el.dataset.mi,ki:+el.dataset.ki}:null; }
+  function elioTkFinde(t){ const el=t.closest('.elio-tk:not([data-typ="material"])'); if(!el) return null; const m=ELIO.verlauf[+el.dataset.mi], k=m&&m.karten&&m.karten[+el.dataset.ki]; return k?{el,k,mi:+el.dataset.mi,ki:+el.dataset.ki}:null; }
   function elioTkNeu(x){ x.el.outerHTML=elioTerminKarte(x.k,x.mi,x.ki); elioSichern(); }
   document.addEventListener("input",e=>{ const f=e.target&&e.target.dataset&&e.target.dataset.tk; if(!f) return; const x=elioTkFinde(e.target); if(!x) return; x.k.d[f]=e.target.value; clearTimeout(ELIO._tkT); ELIO._tkT=setTimeout(elioSichern,600); });
   async function elioTkAnlegen(x){ const d=x.k.d; if(!d.t.trim()){ if(typeof toast==="function") toast("Bitte einen Titel eintragen"); return; }
@@ -11580,6 +11583,60 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       const r=JSON.parse(await B.anlegen(JSON.stringify({art:d.art,t:d.t.trim(),von,bis,ganz:!!d.ganz,ort:d.ort,notiz:d.notiz,mit:d.art==="outlook"?d.mit:[]})));
       x.k.status="angelegt"; x.k.text=r.text; const neu=document.querySelector(`.elio-tk[data-mi="${x.mi}"][data-ki="${x.ki}"]`); if(neu) neu.outerHTML=elioTerminKarte(x.k,x.mi,x.ki); elioSichern(); if(typeof toast==="function") toast(r.text||"Termin angelegt"); }
     catch(err){ if(btn){ btn.disabled=false; btn.textContent="Anlegen"; } const msg=String(err&&err.message||err); if(typeof toast==="function") toast(/verbinden/.test(msg)?"Outlook ist nicht verbunden – im Kalender der Übersicht auf „Verbinden“":"Nicht angelegt: "+msg); } }
+  /* ===== Plugin „Material anfordern“ (Max 10.12.2026): Karte im Chat mit Positionen, Baustelle und Notiz; „Anfordern“ legt eine
+     Materialanforderung wie im Dialog der Apps an (anforderung.js) – Chef und Büro sehen sie in der Übersicht. Anfordern darf jeder. ===== */
+  if(!POP&&typeof anfZeileParsen==="function"){ try{ window.__elioMat={
+    async optionen(){ const an=!!(typeof DB!=="undefined"&&DB.anforderungen)&&!(typeof fnAn==="function"&&!fnAn("materialanf"));
+      const B=(DB.baustellen?[...DB.baustellen.values()]:[]).filter(b=>!b.deleted&&(b.status||"aktiv")!=="fertig").sort((a,b)=>String(a.name).localeCompare(String(b.name),"de")).map(b=>[b.id,b.name]);
+      return JSON.stringify({an,baustellen:B}); },
+    async anfordern(json){ const o=JSON.parse(json); if(!DB.anforderungen) throw new Error("Materialanforderungen gibt es in dieser App nicht"); if(typeof fnAn==="function"&&!fnAn("materialanf")) throw new Error("Materialanforderungen sind ausgeschaltet");
+      const pos=(o.pos||[]).map(p=>({t:String(p.t||"").trim(),q:+String(p.q).replace(",",".")||1,u:String(p.u||"Stück").trim()||"Stück"})).filter(p=>p.t); if(!pos.length) throw new Error("Keine Position");
+      saveRec("anforderungen",{id:uid(),baustelleId:o.bs||"",eintragId:"",pos,notiz:String(o.notiz||"").trim(),status:"angefordert",statusAm:Date.now(),statusVon:who()},true); if(typeof render==="function") render();
+      return JSON.stringify({ok:true,text:"Angefordert – Chef und Büro sehen es in der Übersicht"}); } }; }catch(e){} }
+  async function elioMatBruecke(){ try{ if(window.__elioMat) return window.__elioMat; if(POP){ const O=window.opener; if(O&&!O.closed&&O.__elioMat) return O.__elioMat; } }catch(e){}
+    if(!ELIO_BC) return null; try{ const z=await elioBcRuf("ping",[],null,1500,"mat"); return {optionen:()=>elioBcRuf("optionen",[],z,20000,"mat"),anfordern:j=>elioBcRuf("anfordern",[j],z,30000,"mat")}; }catch(e){ return null; } }
+  const ELIO_MAT_TOOLS=[{name:"material_vorschlagen",description:"Zeigt im Chat eine Karte „Material anfordern“ mit den Positionen. Der Mitarbeiter prüft, wählt die Baustelle und fordert selbst an. Nutzen, sobald jemand Material braucht oder bestellen lassen will. Mengen und Einheiten nur aus dem Gesagten, nichts erfinden. Nie behaupten, es sei schon angefordert.",
+    input_schema:{type:"object",properties:{positionen:{type:"array",items:{type:"object",properties:{menge:{type:"number"},einheit:{type:"string",description:"z. B. m, Stück, Pck, Rolle"},text:{type:"string",description:"Bezeichnung, z. B. NYM-J 3×1,5"}},required:["text"]}},wofuer:{type:"string",description:"Baustelle oder Kunde, für den das Material ist; leer = Lager/Werkstatt"},notiz:{type:"string"}},required:["positionen"]}}];
+  const elioMatAn=()=>!!elioPlugAlle().material;
+  function elioMatSystem(){ const B=(ELIO._matOpt&&ELIO._matOpt.baustellen)||[]; return `\n\nMATERIAL: Mit material_vorschlagen zeigst du eine Anforderungskarte; anfordern tut der Mitarbeiter selbst über die Karte.`+(B.length?` Aktive Baustellen: ${B.slice(0,40).map(b=>b[1]).join(", ")}.`:""); }
+  function elioMatWerkzeug(inp,erg){ const pos=(inp.positionen||[]).map(p=>({q:p.menge!=null?String(p.menge).replace(".",","):"1",u:String(p.einheit||"Stück"),t:String(p.text||"").trim()})).filter(p=>p.t);
+    if(!pos.length) return {fehler:"Keine Positionen"};
+    (erg.karten=erg.karten||[]).push({typ:"material",id:"k"+Date.now().toString(36),status:"offen",wofuer:String(inp.wofuer||""),d:{pos,bs:null,notiz:String(inp.notiz||""),such:""}});
+    return {ok:true,hinweis:"Anforderungskarte wird angezeigt. Der Mitarbeiter prüft und fordert selbst an. Sag kurz, was drin ist."}; }
+  async function elioMatOptLaden(neu){ if(ELIO._matOptL) return; if(ELIO._matOpt&&!neu&&Date.now()-ELIO._matOptZ<60000) return; ELIO._matOptL=1;
+    try{ const B=await elioMatBruecke(); ELIO._matOpt=B?JSON.parse(await B.optionen()):null; }catch(e){ ELIO._matOpt=null; } ELIO._matOptZ=Date.now(); ELIO._matOptL=0;
+    document.querySelectorAll('.elio-tk[data-typ="material"]').forEach(el=>{ const m=ELIO.verlauf[+el.dataset.mi], k=m&&m.karten&&m.karten[+el.dataset.ki]; if(k) el.outerHTML=elioMatKarte(k,+el.dataset.mi,+el.dataset.ki); }); }
+  function elioMatVorbelegen(k){ const O=ELIO._matOpt; if(!O||k.d.bs!==null) return; const q=String(k.wofuer||"").toLowerCase().trim();
+    const t=q&&(O.baustellen.find(b=>String(b[1]).toLowerCase()===q)||O.baustellen.find(b=>String(b[1]).toLowerCase().includes(q)||q.includes(String(b[1]).toLowerCase())));
+    k.d.bs=t?t[0]:(!q||/lager|werkstatt|allgemein/.test(q)?"":null); if(k.d.bs===null) k.d.such=k.wofuer; }
+  function elioMatKarte(k,mi,ki){ const d=k.d, O=ELIO._matOpt, I=window.__APP_IC||{};
+    const ic=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${I.lager||""}"/></svg>`;
+    const bsName=d.bs===""?"Allgemein (Lager / Werkstatt)":O&&d.bs?((O.baustellen.find(b=>b[0]===d.bs)||[])[1]||""):"";
+    const posTxt=d.pos.map(p=>`${p.q} ${p.u} ${p.t}`.replace(/\s+/g," ").trim()).join(", ");
+    if(k.status!=="offen") return `<div class="elio-tk fertig" data-typ="material" data-mi="${mi}" data-ki="${ki}"><div class="elio-tk-kopf"><span class="av">${ic}</span><span class="lt"><span class="h">Material${bsName?" · "+esc0(bsName):""}</span><span class="s">${esc0(posTxt)}</span></span><span class="elio-tk-st ${k.status==="angelegt"?"angelegt":"verworfen"}">${k.status==="angelegt"?"Angefordert":"Verworfen"}</span></div>${k.status==="angelegt"?`<p class="elio-tk-info">${esc0(k.text||"")}</p>`:""}</div>`;
+    const tf=(f,l,v,i,ph,kl)=>`<div class="tf${ph?" fl":""}${kl?" "+kl:""}"><input data-mk="${f}"${i!=null?` data-i="${i}"`:""} type="text" value="${esc0(v||"")}" placeholder="${esc0(ph||" ")}" autocomplete="off"><label>${esc0(l)}</label></div>`;
+    const zeilen=d.pos.map((p,i)=>`<div class="elio-mk-z">${tf("q","Menge",p.q,i,"","elio-mk-q")}${tf("u","Einheit",p.u,i,"","elio-mk-u")}${tf("t","Bezeichnung",p.t,i,"","elio-mk-t")}<button class="elio-plmehr" data-elio="mkweg" data-i="${i}" aria-label="Position entfernen">${aic("close")}</button></div>`).join("");
+    let wo;
+    if(!O) wo=`<p class="meta elio-tk-warn">${ELIO._matOptL?"Baustellen werden geladen …":"Zum Anfordern eine Irrgang-App offen und angemeldet lassen."} <button class="btn-text" data-elio="mkneu">Erneut versuchen</button></p>`;
+    else if(!O.an) wo=`<p class="meta">Materialanforderungen sind ausgeschaltet.</p>`;
+    else { const q=String(d.such||"").toLowerCase().trim(), L=[["","Allgemein (Lager / Werkstatt)"],...O.baustellen].filter(b=>!q||String(b[1]).toLowerCase().includes(q)).slice(0,8);
+      wo=`<div class="search elio-mk-such">${aic("search")}<input data-mk="such" type="search" placeholder="Baustelle suchen" value="${esc0(d.such||"")}" autocomplete="off"></div><div class="chips">${L.map(([id,n])=>`<button type="button" class="chip" data-elio="mkbs" data-v="${esc0(id)}" aria-pressed="${d.bs===id}">${esc0(n)}</button>`).join("")||`<span class="meta">Keine passende Baustelle.</span>`}</div>`; }
+    return `<div class="elio-tk" data-typ="material" data-mi="${mi}" data-ki="${ki}"><div class="elio-tk-kopf"><span class="av">${ic}</span><span class="lt"><span class="h">Material anfordern</span><span class="s">Prüfen, dann anfordern</span></span></div>
+      <div class="lbl">Positionen</div>${zeilen}<button class="btn-text elio-mk-plus" data-elio="mkplus">${aic("add")}Position</button>
+      <div class="lbl">Wofür?</div>${wo}
+      ${tf("notiz","Notiz (optional)",d.notiz,null,"z. B. bis Donnerstag, Lieferung auf die Baustelle")}
+      <div class="elio-tk-fuss"><button class="btn-text" data-elio="mkverw">Verwerfen</button><span style="flex:1"></span><button class="btn-filled" data-elio="mkok" ${O&&O.an&&d.bs!==null&&d.pos.some(p=>String(p.t).trim())?"":"disabled"}>Anfordern</button></div></div>`; }
+  function elioMkFinde(t){ const el=t.closest('.elio-tk[data-typ="material"]'); if(!el) return null; const m=ELIO.verlauf[+el.dataset.mi], k=m&&m.karten&&m.karten[+el.dataset.ki]; return k?{el,k,mi:+el.dataset.mi,ki:+el.dataset.ki}:null; }
+  function elioMkNeu(x,fokus){ x.el.outerHTML=elioMatKarte(x.k,x.mi,x.ki); elioSichern(); if(fokus){ const el=document.querySelector(`.elio-tk[data-typ="material"][data-mi="${x.mi}"][data-ki="${x.ki}"] ${fokus}`); if(el){ el.focus(); try{ const n=el.value.length; el.setSelectionRange(n,n); }catch(e){} } } }
+  document.addEventListener("input",e=>{ const f=e.target&&e.target.dataset&&e.target.dataset.mk; if(!f) return; const x=elioMkFinde(e.target); if(!x) return;
+    if(f==="such"){ x.k.d.such=e.target.value; elioMkNeu(x,'input[data-mk="such"]'); return; }
+    if(f==="notiz") x.k.d.notiz=e.target.value; else { const p=x.k.d.pos[+e.target.dataset.i]; if(p) p[f]=e.target.value; const b=x.el.querySelector('[data-elio="mkok"]'); if(b&&ELIO._matOpt&&ELIO._matOpt.an) b.disabled=!(x.k.d.bs!==null&&x.k.d.pos.some(p=>String(p.t).trim())); }
+    clearTimeout(ELIO._tkT); ELIO._tkT=setTimeout(elioSichern,600); });
+  async function elioMkAnfordern(x){ const d=x.k.d, btn=x.el.querySelector('[data-elio="mkok"]'); if(btn){ btn.disabled=true; btn.textContent="Fordert an …"; }
+    try{ const B=await elioMatBruecke(); if(!B) throw new Error("keine App erreichbar");
+      const r=JSON.parse(await B.anfordern(JSON.stringify({bs:d.bs||"",pos:d.pos,notiz:d.notiz}))); x.k.status="angelegt"; x.k.text=r.text;
+      const neu=document.querySelector(`.elio-tk[data-typ="material"][data-mi="${x.mi}"][data-ki="${x.ki}"]`); if(neu) neu.outerHTML=elioMatKarte(x.k,x.mi,x.ki); elioSichern(); if(typeof toast==="function") toast(r.text); }
+    catch(err){ if(btn){ btn.disabled=false; btn.textContent="Anfordern"; } if(typeof toast==="function") toast("Nicht angefordert: "+String(err&&err.message||err)); } }
   function elioAusSyncBald(){ clearTimeout(ELIO._ausSyncT); ELIO._ausSyncT=setTimeout(elioAusSync,1800); }
   async function elioAusSync(){ if(ELIO._ausSyncL) { elioAusSyncBald(); return; } const A=elioAblage(); const alle=elioAusAlle();
     const offen=Object.values(alle).filter(r=>r._dirty);
@@ -12326,6 +12383,13 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     if(a==="wahl"){ elioWahlSetz(t.dataset.k,t.dataset.v); return; }
     if(a==="dlgzu"){ elioDlgZu(); return; }
     if(a==="nav"){ elioNavSeite(t.dataset.k); return; }
+    if(/^mk/.test(a)){ const x=elioMkFinde(t); if(!x) return;
+      if(a==="mkbs"){ x.k.d.bs=t.dataset.v; elioMkNeu(x); return; }
+      if(a==="mkplus"){ x.k.d.pos.push({q:"1",u:"Stück",t:""}); elioMkNeu(x,`input[data-mk="t"][data-i="${x.k.d.pos.length-1}"]`); return; }
+      if(a==="mkweg"){ x.k.d.pos.splice(+t.dataset.i,1); if(!x.k.d.pos.length) x.k.d.pos.push({q:"1",u:"Stück",t:""}); elioMkNeu(x); return; }
+      if(a==="mkverw"){ x.k.status="verworfen"; elioMkNeu(x); return; }
+      if(a==="mkneu"){ elioMatOptLaden(true); return; }
+      if(a==="mkok"){ elioMkAnfordern(x); return; } }
     if(a==="tkart"||a==="tkmit"||a==="tkganz"||a==="tkweg"||a==="tkok"||a==="tkneu"){ const x=elioTkFinde(t); if(!x) return;
       if(a==="tkart"){ x.k.d.art=t.dataset.v; elioTkNeu(x); return; }
       if(a==="tkmit"){ const L=x.k.d.mit, v=t.dataset.v, i=L.indexOf(v); if(i>=0) L.splice(i,1); else L.push(v); t.setAttribute("aria-pressed",String(i<0)); elioSichern(); return; }
@@ -12642,7 +12706,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.234 · 10.12.2026";
+const APP_VERSION="1.97.235 · 10.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
