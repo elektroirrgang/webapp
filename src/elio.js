@@ -740,7 +740,7 @@
     .elio-popout .elio-dk{display:none}
     .elio-seitepop .search input{flex:1;min-width:0;border:0;background:transparent;outline:none;font:16px var(--font,system-ui,sans-serif);color:var(--on-surface)}
     .elio-schips{margin:0 0 16px}
-    .elio-ans button[aria-pressed="true"]{background:var(--surface)!important;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+    .elio-ans .seg-ind{position:absolute;left:0;width:0;z-index:0;pointer-events:none;opacity:0;transition:translate .32s cubic-bezier(.32,.72,0,1),width .32s cubic-bezier(.32,.72,0,1)}
     .elio-kbart{background:color-mix(in srgb,var(--fk) 12%,var(--sc))!important;color:var(--fk)!important}.elio-kbart svg{width:44px;height:44px}
     .elio-plk{cursor:default!important}.elio-plkopf{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 0}
     .elio-plk .av,.elio-plz .av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--sec-c);color:var(--on-sec-c)}.elio-plk .av .ic{width:22px;height:22px}
@@ -1883,6 +1883,7 @@
   ELIO.sf=ELIO.sf||{};   /* Seitenfilter: {q, art, ans} je Seite */
   function elioNavSeite(k){ elioEinstZu(); ELIO.einst=k; const panel=document.getElementById("elio-panel"); if(!panel) return;
     panel.insertAdjacentHTML("beforeend",elioSeiteHTML(k)); document.querySelectorAll(`.elio-nv[data-k="${k}"]`).forEach(b=>b.classList.add("akt"));
+    document.querySelectorAll("#elio-einst .seg").forEach(sg=>elioSegInd(sg,true));
     if(k==="suche"){ const i=document.querySelector(".elio-sq"); if(i) setTimeout(()=>i.focus(),30); } }
   const elioLeerHTML=(t,txt)=>`<div class="leer elio-sleer2"><b>${t}</b><p>${txt}</p></div>`;
   const elioWann=z=>{ if(!z) return ""; const d=new Date(z), h=new Date(); if(d.toDateString()===h.toDateString()) return "heute "+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
@@ -1929,6 +1930,11 @@
         <div id="elio-sres">${elioSInhalt("plugins")}</div>`; }
     return `<div class="elio-einst elio-einstpop elio-seitepop" id="elio-einst" data-seite="${k}"><div class="elio-epkopf"><b>${T}</b></div><div class="elio-epinh"><div class="narrow">${inh}</div></div></div>`; }
   document.addEventListener("input",e=>{ const t=e.target; if(t&&t.classList&&t.classList.contains("elio-sq")){ const k=t.dataset.k; ELIO.sf[k]=Object.assign({},ELIO.sf[k],{q:t.value}); const r=document.getElementById("elio-sres"); if(r) r.innerHTML=elioSInhalt(k); } });
+  /* gleitende Pille wie segInd() der Übersicht: .seg-ind wandert zum gedrückten Knopf */
+  function elioSegInd(sg,sofort){ if(!sg) return; let ind=sg.querySelector(".seg-ind"); if(!ind){ ind=document.createElement("span"); ind.className="seg-ind"; sg.prepend(ind); sg.classList.add("hat-ind"); sofort=true; }
+    const b=sg.querySelector('button[aria-pressed="true"]'); if(!b){ ind.style.opacity=0; return; }
+    if(sofort) ind.style.transition="none"; ind.style.opacity=1; ind.style.translate=b.offsetLeft+"px 0"; ind.style.width=b.offsetWidth+"px";
+    if(sofort){ ind.offsetWidth; ind.style.transition=""; } }
   function elioSNeu(k){ const r=document.getElementById("elio-sres"); if(r) r.innerHTML=elioSInhalt(k); }
   function elioEinstHTML(){
     if(POP) return elioEinstAppHTML();
@@ -3044,9 +3050,9 @@
     if(a==="wahl"){ elioWahlSetz(t.dataset.k,t.dataset.v); return; }
     if(a==="dlgzu"){ elioDlgZu(); return; }
     if(a==="nav"){ elioNavSeite(t.dataset.k); return; }
-    if(a==="sart"){ const k=t.dataset.k; ELIO.sf[k]=Object.assign({},ELIO.sf[k],{art:t.dataset.v}); t.parentElement.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c===t))); elioSNeu(k); return; }
+    if(a==="sart"){ const k=t.dataset.k; ELIO.sf[k]=Object.assign({},ELIO.sf[k],{art:t.dataset.v}); t.parentElement.querySelectorAll(".chip,button").forEach(c=>c.setAttribute("aria-pressed",String(c===t))); elioSegInd(t.closest(".seg")); elioSNeu(k); return; }
     if(a==="sans"){ const k=t.dataset.k; let o={}; try{ o=JSON.parse(localStorage.getItem("elio_seitenans")||"{}")||{}; }catch(_){} o[k]=t.dataset.v; try{ localStorage.setItem("elio_seitenans",JSON.stringify(o)); }catch(_){}
-      t.parentElement.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===t))); elioSNeu(k); return; }
+      t.parentElement.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===t))); elioSegInd(t.closest(".seg")); elioSNeu(k); return; }
     if(a==="plugdet"){ if(e.target.closest('[data-elio="plugmenu"]')) return; elioPlugDetail(t.dataset.id); return; }
     if(a==="plugmenu"){ e.stopPropagation(); const id=t.dataset.id; ELIO._frei={key:"plm-"+id,html:`<button class="elio-mi" data-elio="plugdet2" data-id="${id}"><span><b>Details</b></span></button><button class="elio-mi rot" data-elio="plug" data-id="${id}"><span><b>Deaktivieren</b></span></button>`}; elioDMenu(ELIO._frei.key,t); return; }
     if(a==="plugdet2"){ elioDMenuZu(); elioPlugDetail(t.dataset.id); return; }
