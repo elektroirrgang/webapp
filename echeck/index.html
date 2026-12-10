@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.216">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.217">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -10720,6 +10720,32 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .eck-b.an{background:var(--on-surface,#1b1b1f);color:var(--surface,#fff)}
     .eck-b.end{flex:1.6;background:#E5484D;color:#fff}.eck-b.end:hover{background:#D63B40}
     .elio-popout .elio-panel.callpop .elio-kopf>.neokopf,.elio-popout .elio-panel.callpop .elio-dotblase{visibility:hidden}
+    /* Linke Seitenleiste wie in den Irrgang-Apps (Max 10.12.2026): Logo oben, große Pillen-Einträge, aktiver Eintrag als Tonfläche, unten Einstellungen + Profil */
+    .elio-popout .elio-draw{background:var(--sc,#EFF0F3)}
+    .elio-dlogo{display:flex;align-items:center;height:56px;padding:8px 24px 4px;flex:none}
+    .elio-dlogo img{height:26px;width:auto;display:block}.elio-dlogo .l-dunkel{display:none}
+    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .elio-dlogo .l-hell{display:none}:root:not([data-theme="light"]) .elio-dlogo .l-dunkel{display:block}}
+    :root[data-theme="dark"] .elio-dlogo .l-hell{display:none}:root[data-theme="dark"] .elio-dlogo .l-dunkel{display:block}
+    .elio-popout .elio-draw .elio-dk{padding:8px 12px 4px}
+    .elio-popout .elio-draw .elio-suchfeld{height:44px;border-radius:22px;background:var(--surface,#fff);padding:0 16px;gap:12px;font-size:14px}
+    .elio-popout .elio-draw .elio-di{box-sizing:border-box;width:calc(100% - 24px);margin:0 12px;height:48px;padding:0 16px;gap:12px;border-radius:24px;font:600 14.5px var(--font,system-ui,sans-serif);color:var(--on-sv,#4A4D55)}
+    .elio-popout .elio-draw .elio-di>svg{width:22px;height:22px;flex:none}
+    .elio-popout .elio-draw .elio-di:hover{background:color-mix(in srgb,var(--on-surface,#1b1b1f) 6%,transparent)}
+    .elio-popout .elio-dlist .elio-di{height:42px;font-weight:500;font-size:14px;color:var(--on-surface,#1b1b1f)}
+    .elio-popout .elio-dlist .elio-di>svg{width:18px;height:18px;opacity:.7}
+    .elio-popout .elio-draw .elio-di.akt{background:var(--sec-c,#F9DEDC);color:var(--on-sec-c,#410E0B);font-weight:600}
+    .elio-popout .elio-draw .elio-dsec{margin:14px 12px 4px;padding:0 16px;font-size:12.5px;font-weight:600;color:var(--on-sv,#4A4D55)}
+    .elio-popout .elio-draw .elio-dtop{padding:4px 0 2px}
+    .elio-popout .elio-dfuss{padding:8px 0 12px;gap:2px}
+    .elio-popout .elio-deinst{margin-bottom:2px!important}
+    .elio-popout .elio-pfz{margin:0 12px;padding:4px 4px 0 4px}
+    .elio-popout .elio-pfz .elio-prof{height:52px;border-radius:26px;padding:0 12px 0 6px;gap:12px}
+    .elio-popout .elio-pfz .elio-pav{width:36px;height:36px;font-size:13px}
+    .elio-popout .elio-pfz .elio-pinfo b{font-size:15px;font-weight:600}
+    .elio-popout .elio-pfz .elio-pinfo small{display:none}
+    .elio-popout .elio-draw .elio-dlist{padding:0 0 8px}
+    .elio-popout .elio-dlist .elio-chatmenu{width:30px;height:30px;margin-right:-8px;opacity:0;transition:opacity .12s}
+    .elio-popout .elio-dlist .elio-di:hover .elio-chatmenu,.elio-popout .elio-dlist .elio-di.akt .elio-chatmenu,.elio-popout .elio-dlist .elio-chatmenu:focus-visible{opacity:1}
     /* Karte im Chat */
     .elio-auskarte .elio-fk{width:30px;height:30px;border-radius:8px}.elio-auskarte .elio-fk svg{width:18px;height:18px}
     .elio-fk{width:26px;height:26px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--fk);background:color-mix(in srgb,var(--fk) 14%,transparent)}
@@ -11669,7 +11695,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     p.style.paddingBottom=kb+"px"; }
   /* Aktueller Nutzer aus dem bestehenden Profil-/Login-System der App (Microsoft-Konto). Alles per typeof abgesichert,
      damit Elio auch in Apps läuft, die einzelne Funktionen nicht haben – dann Rückfall auf Initialen. */
+  if(!POP){ try{ window.__elioMe=()=>elioMe(); }catch(e){} }   /* das Elio-Fenster holt Name/Foto aus der App (ME ist dort nicht global) */
   function elioMe(){
+    if(POP){ try{ const O=window.opener; if(O&&!O.closed&&typeof O.__elioMe==="function"){ const r=O.__elioMe(); if(r&&r.ruf&&r.ruf!=="Konto") return JSON.parse(JSON.stringify(r)); } }catch(e){} }
     const me=(typeof ME!=="undefined"&&ME)||{}; const mail=me.mail||"";
     let p={}; try{ if(typeof profilVon==="function") p=profilVon(mail)||{}; }catch(e){}
     const voll=[p.vorname,p.nachname].filter(Boolean).join(" ")||String(me.name||"").trim();
@@ -12420,6 +12448,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       ${POP?`<aside class="elio-seite" id="elio-seite" aria-label="Seitenbereich"><div class="elio-sgriff" id="elio-sgriff" title="Breite ändern"></div><div class="elio-sreiter"></div><div class="elio-sinhalt"></div></aside>`:""}
       <div class="elio-drawback" id="elio-drawback" data-elio="drawzu"></div>
       <aside class="elio-draw" id="elio-draw" aria-label="Menü">
+        ${POP?`<div class="elio-dlogo"><img class="l-hell" src="/brand/logo-v2-hell.svg" alt="Elektro Irrgang"><img class="l-dunkel" src="/brand/logo-v2-dunkel.svg" alt="Elektro Irrgang"></div>`:""}
         <div class="elio-dk">
           <span class="elio-dmarke elio-nurmob">${NAME}</span>
           <label class="elio-such elio-suchfeld elio-nurdesk"><span class="elio-suchic">${SEARCH}</span><input class="elio-suchein" type="text" placeholder="Suchen" aria-label="Chats durchsuchen" autocomplete="off"></label>
@@ -12435,7 +12464,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
           ${verbunden?"":`<button class="elio-di" data-elio="verbinden2">${PLUG}<span class="elio-dt">KI verbinden</span></button>`}
           <button class="elio-di" data-elio="leeren">${TRASH}<span class="elio-dt">Verlauf löschen</span></button>
           <button class="elio-di" data-elio="zu">${XICON}<span class="elio-dt">Elio schließen</span></button>
-          ${POP?`<div class="elio-pfz"><button class="elio-prof" data-elio="konto" title="${_psub}">${_pav}<span class="elio-pinfo"><span class="elio-pz"><b>${_pname}</b>${_prolle}</span><small>${_psub}</small></span>${CHEVDN}</button><button class="elio-gbtn" data-elio="geraet" id="elio-gbtn" title="Dieses Gerät">${sv(I_PC)}<i class="elio-gdot" id="elio-gdot"></i></button></div>`
+          ${POP?`<button class="elio-di elio-deinst" data-elio="einst">${GEAR}<span class="elio-dt">Einstellungen</span></button><div class="elio-pfz"><button class="elio-prof" data-elio="konto" title="${_psub}">${_pav}<span class="elio-pinfo"><span class="elio-pz"><b>${_pname}</b>${_prolle}</span><small>${_psub}</small></span>${CHEVDN}</button><button class="elio-gbtn" data-elio="geraet" id="elio-gbtn" title="Dieses Gerät">${sv(I_PC)}<i class="elio-gdot" id="elio-gdot"></i></button></div>`
             :`<div class="elio-prof" title="${_psub}">${_pav}<span class="elio-pinfo"><span class="elio-pz"><b>${_pname}</b>${_prolle}</span><small>${_psub}</small></span></div>`}
         </div>
         <div class="elio-dfussm elio-nurmob">
@@ -12828,7 +12857,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.216 · 10.12.2026";
+const APP_VERSION="1.97.217 · 10.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
