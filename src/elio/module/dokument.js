@@ -34,11 +34,26 @@
     const inl=n=>[...n.childNodes].map(c=>c.nodeType===3?c.textContent:c.nodeType!==1?"":/^(B|STRONG)$/.test(c.tagName)?`**${inl(c)}**`:/^(I|EM)$/.test(c.tagName)?`*${inl(c)}*`:c.tagName==="BR"?"\n":inl(c)).join("");
     const blk=n=>{ for(const c of n.childNodes){ if(c.nodeType===3){ if(c.textContent.trim()) out.push(c.textContent.trim()); continue; } if(c.nodeType!==1) continue; const t=c.tagName;
       if(/^H[1-6]$/.test(t)) out.push("#".repeat(Math.min(3,+t[1]))+" "+inl(c).trim());
-      else if(t==="UL"||t==="OL") [...c.children].forEach((li,i)=>out.push((t==="OL"?(i+1)+". ":"- ")+inl(li).trim()));
-      else if(t==="TABLE"){ [...c.querySelectorAll("tr")].forEach((tr,i)=>{ out.push("| "+[...tr.children].map(x=>inl(x).trim()).join(" | ")+" |"); if(i===0) out.push("|"+[...tr.children].map(()=>" --- |").join("")); }); }
+      else if(t==="UL"||t==="OL") out.push([...c.children].map((li,i)=>(t==="OL"?(i+1)+". ":"- ")+inl(li).trim().replace(/\n/g," ")).join("\n"));
+      else if(t==="TABLE"){ const z=[]; [...c.querySelectorAll("tr")].forEach((tr,i)=>{ z.push("| "+[...tr.children].map(x=>inl(x).trim().replace(/\n/g," ").replace(/\|/g,"/")).join(" | ")+" |"); if(i===0) z.push("|"+[...tr.children].map(()=>" --- |").join("")); }); out.push(z.join("\n")); }
       else if(t==="DIV"&&c.querySelector("p,h1,h2,h3,ul,ol,div,table")) blk(c);
       else { const s=inl(c).trim(); if(s) out.push(s); } } };
     blk(d); return out.join("\n\n"); }
+  /* Teiländerung durch Elio (wie Claudes „alt → neu“): ersetzt genau eine Textstelle im Markdown-Stand.
+     Nur die Absätze, die die Stelle berührt, werden neu aus Markdown gebaut – alle anderen behalten ihr HTML (Farben, Unterstreichung …). */
+  function elioDkBloecke(html){ const d=document.createElement("div"); d.innerHTML=html||"";
+    const B=[]; d.childNodes.forEach(n=>{ if(n.nodeType===3&&!n.textContent.trim()) return; const h=n.nodeType===1?n.outerHTML:esc0(n.textContent); B.push({h,md:elioHtmlMd(h)}); });
+    return B.filter(b=>b.md!==""||/<(hr|table|img)/i.test(b.h)); }
+  function elioDkErsetzen(html,liste){ let B=elioDkBloecke(html);
+    for(const e of liste){ const alt=String(e&&e.alt||""), neu=String(e&&e.neu!=null?e.neu:"");
+      if(!alt) return {fehler:"ersetzen: „alt“ fehlt"};
+      let md="", pos=[]; B.forEach((b,i)=>{ if(i) md+="\n\n"; pos.push([md.length,md.length+b.md.length]); md+=b.md; });
+      const i=md.indexOf(alt); if(i<0) return {fehler:"ersetzen: Text nicht gefunden: „"+alt.slice(0,80)+"“ – genau so schreiben, wie er im aktuellen Stand steht"};
+      if(md.indexOf(alt,i+1)>=0) return {fehler:"ersetzen: „"+alt.slice(0,80)+"“ kommt mehrfach vor – mehr Text drumherum mitschicken"};
+      let a=pos.findIndex(p=>p[1]>=i), z=pos.length-1; for(let k=a;k<pos.length;k++){ if(pos[k][0]<=i+alt.length) z=k; else break; } if(a<0) a=pos.length-1;
+      const von=pos[a][0], bis=pos[z][1], stueck=md.slice(von,bis), neuMd=stueck.slice(0,i-von)+neu+stueck.slice(i-von+alt.length);
+      const neuB=elioDkBloecke(elioMdHtml(neuMd)); B=[...B.slice(0,a),...neuB,...B.slice(z+1)]; }
+    return {html:B.map(b=>b.h).join("")}; }
   function elioDkDruckHTML(r){ const H=(r.inhalt&&r.inhalt.html)||"";
     return `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${esc0(r.titel)}</title><style>
       @page{size:A4;margin:16mm 16mm 20mm}body{font:11pt/1.5 "Segoe UI",Roboto,Arial,sans-serif;color:#1b1b1f;margin:0}
@@ -72,6 +87,9 @@
     aktionen:{ dkpdf:elioDkPdf, dkword:elioDkWord },
     elio:{ wofuer:"dokument (Bericht, Mängelbericht, Kundenmail, Angebotstext, Anleitung)", liste:"Dokumente",
       felder:{ markdown:{type:"string",description:"nur dokument: kompletter Inhalt als Markdown (# Überschrift, ## Unterüberschrift, - Aufzählung, 1. Liste, **fett**, Tabellen mit | Spalte | Spalte |)"} },
+      felderAendern:{ ersetzen:{type:"array",description:"nur dokument: Teiländerung – jede Stelle „alt“ (genau so, wie sie im aktuellen Markdown-Stand steht, eindeutig, gern mit etwas Text drumherum) wird durch „neu“ ersetzt. Zum Einfügen: einen vorhandenen Absatz als alt nehmen und in neu den Absatz plus das Neue schicken. Leeres neu löscht.",items:{type:"object",properties:{alt:{type:"string"},neu:{type:"string"}},required:["alt","neu"]}} },
+      teil:"Dokument mit ersetzen (alt → neu)",
       aus:(inp,alt)=>({html:elioMdHtml(inp.markdown||"")}),
       hat:inp=>inp.markdown!=null,
-      kurz:x=>elioHtmlMd((x.inhalt||{}).html).slice(0,6000) } });
+      nachtrag:(x,inp)=>{ if(!Array.isArray(inp.ersetzen)) return; const e=elioDkErsetzen((x.inhalt||{}).html,inp.ersetzen); if(e.fehler) return e; x.inhalt={...(x.inhalt||{}),html:e.html}; },
+      kurz:x=>{ const t=elioHtmlMd((x.inhalt||{}).html); return t.length>12000?t.slice(0,12000)+"\n[… gekürzt – für Änderungen weiter hinten ersetzen mit eindeutigem Text nutzen]":t; } } });

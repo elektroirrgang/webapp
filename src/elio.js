@@ -1453,7 +1453,28 @@
   function elioAusGet(id){ return elioAusAlle()[id]||null; }
   function elioAusLokal(){ try{ localStorage.setItem(ELIO_AUS_KEY,JSON.stringify(ELIO.aus||{})); return true; }catch(e){ return false; } }
   function elioAusNeuId(){ return "a"+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
-  function elioAusSpeichern(rec){ rec.zeit=Date.now(); rec._dirty=1; elioAusAlle()[rec.id]=rec; if(!elioAusLokal()) ELIO.ausStatus="voll"; elioAusSyncBald(); elioAusStatusZeigen(); elioAusKartenNeu(rec); }
+  /* Versionen (wie Claude „Version 2 von 3“): rec.ver = frühere Stände {z,von,titel,inhalt}, rec.inhalt ist der aktuelle.
+     Neue Version: vor jeder Änderung durch Elio; bei Änderungen von Hand, wenn der Stand vorher nicht von Hand war oder seit 15 min läuft.
+     ELIO._ausLetzt hält den zuletzt gespeicherten Stand je Ausgabe, weil die Module ihre Daten vor dem Speichern direkt ändern. */
+  const ELIO_VER_MAX=20, ELIO_VER_HAND=15*60000, ELIO_VER_BYTES=1500000;
+  const elioAusStandJson=rec=>JSON.stringify({titel:rec.titel,inhalt:rec.inhalt});
+  function elioAusLetztMerken(rec){ (ELIO._ausLetzt=ELIO._ausLetzt||{})[rec.id]=elioAusStandJson(rec); }
+  function elioAusVerMerken(rec,standJson,von,z){ let st; try{ st=JSON.parse(standJson); }catch(e){ return; }
+    const m=elioModulVon(rec.art); if(m&&JSON.stringify(st.inhalt)===JSON.stringify(m.leer())) return;   /* leere Ausgabe ist keine Version */
+    const V=rec.ver=rec.ver||[]; V.push({z:z||Date.now(),von:von||"hand",titel:st.titel,inhalt:st.inhalt});
+    while(V.length>ELIO_VER_MAX) V.shift(); while(V.length>1&&JSON.stringify(V).length>ELIO_VER_BYTES) V.shift(); }
+  const elioAusVersionen=rec=>[...(rec.ver||[]),{z:rec.standZeit||rec.erstellt||rec.zeit,von:rec.von||"hand",titel:rec.titel,inhalt:rec.inhalt,akt:true}];
+  function elioAusVerHolen(id,i){ const rec=elioAusGet(id); if(!rec) return null; const V=rec.ver||[]; if(!V[i]) return null;
+    const m=elioModulVon(rec.art); if(m&&m.vorAenderung) m.vorAenderung(rec);
+    elioAusVerMerken(rec,elioAusStandJson(rec),rec.von,rec.standZeit); const alt=JSON.parse(JSON.stringify(V[i]));
+    rec.titel=alt.titel||rec.titel; rec.inhalt=alt.inhalt; elioAusSpeichern(rec,"wieder"); return rec; }
+  function elioAusSpeichern(rec,von){ const jetzt=Date.now(), L=ELIO._ausLetzt=ELIO._ausLetzt||{}, alt=L[rec.id];
+    if(von){ rec.von=von; rec.standZeit=jetzt; }
+    else if(alt&&alt!==elioAusStandJson(rec)&&(rec.von&&rec.von!=="hand"||jetzt-(rec.standZeit||rec.erstellt||0)>ELIO_VER_HAND)){
+      elioAusVerMerken(rec,alt,rec.von,rec.standZeit||rec.erstellt); rec.von="hand"; rec.standZeit=jetzt; }
+    else if(!rec.von){ rec.von="hand"; rec.standZeit=rec.standZeit||rec.erstellt||jetzt; }
+    L[rec.id]=elioAusStandJson(rec);
+    rec.zeit=jetzt; rec._dirty=1; elioAusAlle()[rec.id]=rec; if(!elioAusLokal()) ELIO.ausStatus="voll"; elioAusSyncBald(); elioAusStatusZeigen(); elioAusKartenNeu(rec); }
   /* App-Seite: SharePoint-Ablage (nur hier sind Anmeldung und Graph-Helfer vorhanden) */
   if(!POP||ELIO_APP){ try{ window.__elioAblage={
     async ordner(){ if(typeof syncRoot!=="function"||typeof folderId!=="function"||typeof CONFIG==="undefined"||!CONFIG||!CONFIG.shareUrl) throw new Error("keine Ablage eingerichtet");
@@ -1785,9 +1806,9 @@
   setTimeout(()=>elioAbgleich(false),2500); setInterval(()=>{ if(!document.hidden) elioAbgleich(false); },60000);
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden) elioAbgleichBald(); });
   function elioAusDefault(art){ return elioModulVon(art).leer(); }
-  function elioAusNeu(art,titel,inhalt,offen){ if(!elioModulVon(art)) return null; if(!ELIO.chatId) ELIO.chatId="c"+Date.now();
+  function elioAusNeu(art,titel,inhalt,offen,von){ if(!elioModulVon(art)) return null; if(!ELIO.chatId) ELIO.chatId="c"+Date.now();
     const rec={id:elioAusNeuId(),art,titel:String(titel||"").trim()||"Unbenannt",chatId:ELIO.chatId,erstellt:Date.now(),inhalt:inhalt||elioAusDefault(art)};
-    elioAusSpeichern(rec); if(offen!==false&&POP) elioAusOeffnen(rec.id); return rec; }
+    elioAusSpeichern(rec,von||"hand"); if(offen!==false&&POP) elioAusOeffnen(rec.id); return rec; }
   function elioAusOeffnen(id){ const r=elioAusGet(id); if(!r) return; if(!POP){ if(typeof toast==="function") toast("Öffnet am PC im Elio-Fenster"); return; }
     elioSeiteAuf({typ:"aus",aid:id,titel:r.titel,art:r.art,key:"aus-"+id}); }
   function elioAusLoeschen(id){ const r=elioAusGet(id); if(!r) return; delete elioAusAlle()[id]; elioAusLokal(); (ELIO._ausWeg=ELIO._ausWeg||[]).push(id); elioAusSyncBald();
@@ -1806,7 +1827,7 @@
   const elioAKn=(a,titel,ic,txt)=>`<button class="elio-akn" data-elio="${a}" title="${esc0(titel)}">${ic?sv(ic):""}${txt?`<span>${esc0(txt)}</span>`:""}</button>`;
   function elioAusInhalt(t){ const r=elioAusGet(t.aid); if(!r) return `<div class="elio-sleer"><p>Diese Ausgabe gibt es nicht mehr.</p></div>`;
     const m=elioModulVon(r.art); return m?m.html(r):`<div class="elio-sleer"><p>Für diese Ausgabe fehlt das Modul.</p></div>`; }
-  function elioAusNach(t){ const r=elioAusGet(t.aid); if(!r) return; ELIO._ausAkt=r.id; elioAusStatusZeigen();
+  function elioAusNach(t){ const r=elioAusGet(t.aid); if(!r) return; ELIO._ausAkt=r.id; elioAusStatusZeigen(); if(!(ELIO._ausLetzt||{})[r.id]) elioAusLetztMerken(r);
     const m=elioModulVon(r.art); if(m&&m.nach) m.nach(r); }
   function elioAusAbbau(){ ELIO_MODULE.forEach(m=>{ if(m.abbau) m.abbau(); }); ELIO._ausAkt=null; const ein=document.getElementById("elio-ein"); if(ein&&/^Elio zu „/.test(ein.placeholder)) ein.placeholder=ELIO_PH[0]; }
   function elioDownload(blob,name){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),3000); }
@@ -1839,18 +1860,22 @@
   const ELIO_AUS_TOOLS=[
     {name:"ausgabe_erstellen",description:"Erstellt eine Ausgabe, die rechts im Seitenbereich als eigener Reiter aufgeht und die der Mitarbeiter selbst weiterbearbeiten, exportieren und behalten kann: "+elioUndListe(elioAusgabeModule().map(m=>m.elio.wofuer)," oder ")+". Nur nutzen, wenn der Mitarbeiter so etwas haben will oder es klar besser ist als eine Chat-Antwort. Danach im Chat nur kurz sagen, was drin ist – den Inhalt nicht wiederholen.",
       input_schema:{type:"object",properties:{art:{type:"string",enum:elioAusgabeModule().map(m=>m.art)},titel:{type:"string",description:"kurz, ohne Schlusspunkt"},...ELIO_AUS_FELDER},required:["art","titel"]}},
-    {name:"ausgabe_aendern",description:"Ändert eine bestehende Ausgabe aus diesem Chat. Immer den kompletten neuen Stand des passenden Felds schicken (nicht nur die Änderung) – Ausnahme: zeilen_anhaengen hängt bei großen Tabellen weitere Zeilen hinten an. Für Änderungswünsche an einer vorhandenen Ausgabe IMMER dies statt ausgabe_erstellen nutzen.",
+    {name:"ausgabe_aendern",description:"Ändert eine bestehende Ausgabe aus diesem Chat. Ändere NUR, was der Mitarbeiter verlangt – alles andere (auch seine eigenen Änderungen und Formatierungen) bleibt, wie es ist. Dafür die Teil-Felder nutzen: "+elioUndListe(elioAusgabeModule().filter(m=>m.elio.teil).map(m=>m.elio.teil)," und ")+". Den kompletten Inhalt nur schicken, wenn sich fast alles ändert. Jede Änderung wird als neue Version gemerkt, der Mitarbeiter kann zurückblättern. Für Änderungswünsche an einer vorhandenen Ausgabe IMMER dies statt ausgabe_erstellen nutzen.",
       input_schema:{type:"object",properties:{id:{type:"string"},titel:{type:"string"},...ELIO_AUS_FELDER,...Object.assign({},...elioAusgabeModule().map(m=>m.elio.felderAendern||{}))},required:["id"]}}];
   function elioAusInhaltAus(art,inp,alt){ return elioModulVon(art).elio.aus(inp,alt); }
   function elioAusWerkzeug(name,inp,erg){ erg.ausgaben=erg.ausgaben||[];
-    if(name==="ausgabe_erstellen"){ if(!elioModulVon(inp.art)) return {fehler:"Unbekannte Art"}; const rec=elioAusNeu(inp.art,inp.titel,elioAusInhaltAus(inp.art,inp,null),true);
+    if(name==="ausgabe_erstellen"){ if(!elioModulVon(inp.art)) return {fehler:"Unbekannte Art"}; const rec=elioAusNeu(inp.art,inp.titel,elioAusInhaltAus(inp.art,inp,null),true,"elio");
       if(!rec) return {fehler:"Konnte nicht erstellt werden"}; if(!erg.ausgaben.includes(rec.id)) erg.ausgaben.push(rec.id); return {ok:true,id:rec.id}; }
     if(name==="ausgabe_aendern"){ const x=elioAusGet(inp.id); if(!x) return {fehler:"Ausgabe "+inp.id+" gibt es nicht"};
-      if(inp.titel) x.titel=String(inp.titel).trim()||x.titel;
       const m=elioModulVon(x.art); if(!m) return {fehler:"Für diese Ausgabe fehlt das Modul"};
-      if(m.elio.hat(inp)){ if(m.vorAenderung) m.vorAenderung(x); x.inhalt=elioAusInhaltAus(x.art,inp,x.inhalt); }
-      else if(m.elio.nachtrag) m.elio.nachtrag(x,inp);
-      elioAusSpeichern(x); if(!erg.ausgaben.includes(x.id)) erg.ausgaben.push(x.id);
+      if(m.vorAenderung) m.vorAenderung(x);   /* offenen Editor zuerst sichern, damit nichts vom Mitarbeiter verloren geht */
+      const vorher=elioAusStandJson(x); let neu=x.inhalt;
+      if(m.elio.hat(inp)) neu=elioAusInhaltAus(x.art,inp,x.inhalt);
+      else if(m.elio.nachtrag){ const y={...x,inhalt:JSON.parse(JSON.stringify(x.inhalt||{}))}; const f=m.elio.nachtrag(y,inp); if(f&&f.fehler) return {fehler:f.fehler}; neu=y.inhalt; }
+      const titel=inp.titel?String(inp.titel).trim()||x.titel:x.titel;
+      if(JSON.stringify({titel,inhalt:neu})===vorher) return {ok:true,id:x.id,hinweis:"Nichts geändert – prüfe die Felder"};
+      elioAusVerMerken(x,vorher,x.von,x.standZeit||x.erstellt); x.titel=titel; x.inhalt=neu;
+      elioAusSpeichern(x,"elio"); if(!erg.ausgaben.includes(x.id)) erg.ausgaben.push(x.id);
       if(POP){ const s=document.querySelector("#elio-seite .elio-sinhalt"); if(s&&ELIO._ausAkt===x.id) s.dataset.mount=""; elioAusOeffnen(x.id); }
       return {ok:true,id:x.id}; }
     return {fehler:"Unbekanntes Werkzeug"}; }

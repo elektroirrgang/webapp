@@ -30,6 +30,11 @@ Datei-Öffnen und Elios Werkzeuge `ausgabe_erstellen` / `ausgabe_aendern` kommen
 **Neues Werkzeug = neue Datei in `src/elio/module/`**, sonst nichts. Beim Laden darf ein Modul nur sich anmelden
 und eigene Konstanten anlegen. Felder: siehe `LIESMICH.md`.
 
+- **Versionen und Teiländerungen (1.97.262):** Jede Ausgabe merkt sich frühere Stände (`ver`), Elio ändert nur Teile
+  (Dokument `ersetzen`, Tabelle `zellen`, Whiteboard `elemente_*`). Anzeige folgt: Mini-Picker „Version 3 ▾“ im Kopf, ältere
+  Version mit Hinweis und „Wiederherstellen“ (Max, 11.12.2026). Markieren: Eingabe direkt an der Stelle (Max, Variante B).
+- Vorlage für alle Werkzeuge: `docs/claude-werkzeuge.md` (Funktionen von Claude übernehmen, Aussehen im Irrgang-Stil).
+
 ## Modelle, Werkzeuge, Skills, Rechte
 
 - Modell-Anschluss: `elioAnschluss()` → `claude` oder `openai` (OpenAI-kompatibel, für eine lokale/eigene KI;
