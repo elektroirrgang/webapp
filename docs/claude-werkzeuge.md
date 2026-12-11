@@ -238,6 +238,44 @@ Bilder: `tabelle_start.jpg` und die übrigen `tabelle_*.jpg`.
   - Blatt-Reiter „Sheet1 ˅“: Umbenennen, Duplizieren, Link kopieren, Schützen, Ausblenden, Löschen (rot)
 - **Unten rechts:** Zoom.
 
+#### Tabelle mit Inhalt (Test mit Stromkreisliste, danach wieder gelöscht)
+
+- **Tabellen werden erkannt.** Eine Kopfzeile bekommt ein Band. Links in Zeile 1 steht ein Griff `⠿`, mit dem man die
+  ganze Tabelle markiert. Rechts neben der Kopfzeile sitzt der Filterknopf, nur für mich. → `tabelle_gefüllt.jpg`
+- **Drop-down als farbige Pillen** in der Zelle, z. B. Offen grau, Geprüft grün, Mangel rot. Ein Klick zeigt alle
+  Optionen, je Option `⋯` (umbenennen, Farbe), „Option hinzufügen“, „Optionen bearbeiten“, „Vorlagen ›“.
+  Die Werkzeugleiste zeigt dann statt „123“ das Drop-down-Symbol. → `tabelle_dropdown.jpg`
+- **Bereich markieren:** Der Zellbezug oben zeigt `D2:D5`, unten rechts erscheint eine **Statusleiste** „Summe 750,4 ˅“.
+  Ihr Menü: Summe, Durchschnitt, Min, Max, Anzahl. → `tabelle_bereich_markiert.jpg`, `tabelle_statusleiste.jpg`
+- **Rechtsklick auf Zelle oder Spaltenkopf** (vollständig):
+  - Kommentieren, **Claude fragen**
+  - Ausschneiden, Kopieren, Einfügen
+  - Zeilen oder Spalten einfügen ›, **Diagramm erstellen**, **Pivot-Tabelle**, **Link hinzufügen** (Strg+K)
+  - Entfernen ›, Zeilen oder Spalten löschen ›
+  - Sortieren ›, Filter ›, Fixieren ›
+  - Zellen schützen
+  - **Zelltyp ›** (Automatisch), Formatierung ›, Bedingte Formatierung, Benannte Bereiche ›
+  - Verlauf anzeigen
+
+  → `tabelle_rechtsklick_spalte.jpg`
+- **Diagramm mit Markierung:** Oben das Feld „Claude bitten, ein Diagramm zu erstellen“. Darunter „Vorschläge“, passend
+  zu den Daten (Balken, Linie, Kreis), dann „Weitere Typen ›“ (Fläche, horizontale Balken) und „Schnelldiagramm“.
+  → `tabelle_diagramm_typen.jpg`
+- Formeln: `=SUMME(D2:D5)` rechnet und zeigt das Ergebnis mit deutschem Komma (750,4). Das Gebietsschema steht auf
+  Deutsch. Eine Funktionsliste beim Tippen von `=SU` erschien nicht sofort.
+
+#### Was das für Elios Tabelle heißt (Lücken, nach Wichtigkeit für Irrgang)
+
+1. **Zelltyp Drop-down mit farbigen Pillen** (Status: Offen / Geprüft / Mangel), dazu Kontrollkästchen und Person.
+2. **Statusleiste bei Markierung** (Summe, Durchschnitt, Min, Max, Anzahl): wenig Aufwand, großer Nutzen bei Messwerten.
+3. **Rechtsklick-Menü** an Zelle, Zeile und Spalte mit „Elio fragen“ ganz oben. Elio hat bisher keins.
+4. **Tabellen erkennen:** Kopfband, Griff, Filter und Sortieren nur für mich.
+5. **Fixieren** von Kopfzeile und erster Spalte.
+6. **Mehrere Blätter** mit Reiter unten und Blatt-Menü, CSV-Import über `+`.
+7. **Bedingte Formatierung** mit Eingabefeld „Elio um eine Regel bitten“, z. B. „Riso unter 1 MΩ rot“.
+8. **Diagramm-Vorschläge** passend zur Markierung, mit Feld für Elio.
+9. Zellen schützen, benannte Bereiche, Pivot, Verlauf: später.
+
 ### Dokument
 
 Bilder: `dokument_start.jpg` und die übrigen `dokument_*.jpg`.
@@ -254,6 +292,13 @@ Bilder: `dokument_start.jpg` und die übrigen `dokument_*.jpg`.
   - `⋯`: Wörter und Zeichen in diesem Tab, Schriftarten (Serif …)
   - **Claude fragen**
 - **Unten rechts:** Zoom.
+- **Inline-Frage an Claude** (aus dem Quellcode des Dokuments gelesen, nicht gesehen):
+  - Wo der Cursor steht, öffnet sich eine kleine Karte mit dem Feld „Sag Claude, was es schreiben oder ändern soll“,
+    in einer leeren Zeile „… was es hier schreiben soll“.
+  - Die Karte hat ein Mikrofon zum Diktieren und zeigt beim Schreiben ein Arbeitszeichen.
+  - Escape schließt sie, Tippen außerhalb ebenso.
+  - Wer sie ungenutzt schließt, wird einmal gefragt, warum. Antworten als Chips: „Von Hand schneller“, „Nicht sicher,
+    was es tut“, „Nur geschaut“, „Nutzung sparen“, „Anderes“.
 - **Kommentare:**
   - Markierte Wörter erscheinen gelb hinterlegt, und rechts am Absatz steht ein Zähler (Sprechblase und Anzahl).
   - In der Kopfzeile öffnet „Alle Kommentare anzeigen“ eine Leiste. Ihr Kopf hat einen Filter, `⋯` mit
