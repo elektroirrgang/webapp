@@ -257,6 +257,16 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
   (Achsen, Kurven aus Punkten/Sinus/Abklingen, Hilfslinien), `balken`, `schritte`. Alle 28 Normen-Schaubilder stehen jetzt als
   Vorbild in `skizze-vorbilder.js` (29 mit Erdung). Neue Zeichnungen im Normenbuch: einmal dort nachtragen, dann nutzt Elio sie.
 
+## Rechenkarte im Chat (1.97.317, Max 11.12.2026: Variante A)
+
+- `src/elio/module/rechnung.js` / `.css`. Elio schreibt einen Block ```` ```rechnung ```` mit Zeilen `titel:`, `gegeben:`, `schritt:`,
+  `formel:`, `einsetzen:`, `rechne:`, `ergebnis:`, `hinweis:`, `fazit: ok|warn|nein | Ergebnis | Satz` (kein JSON → keine Escape-Fehler).
+  Regel steht im Systemprompt (`ELIO_RK_REGEL`). `elioAbsatz` erkennt die Sprache am Codeblock.
+- Formelsatz: kleine LaTeX-Teilmenge (`\frac`, `\sqrt`, `\sqrt[3]`, `_`/`^` auch gestapelt, griechische Buchstaben, `\cdot`, `\le` …),
+  Klammern wachsen mit Brüchen/Wurzeln, Minus wird echtes Minuszeichen. Lange Zeilen am Handy seitlich wischbar.
+- Nachrechnen: `rechne:` wird mit eigenem Parser (kein eval) exakt gerechnet, Winkel in Grad, Namen aus `gegeben` und früheren
+  Ergebnissen. Die Karte zeigt immer den eigenen Wert (10 gültige Stellen); weicht Elio um mehr als 0,5 % ab, steht „Nachgerechnet – Elio hatte …“ darunter.
+
 ## Offene Punkte (Stand 11.12.2026)
 
 1. Claudes Menüs für Dashboard, Docs, Sheets und Whiteboard 1:1 ansehen (mit Max am Firmen-PC in Chrome) und

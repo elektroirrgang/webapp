@@ -336,7 +336,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     let bezugTxt=""; if(ELIO.bezug&&ELIO.bezug.typ==="kunde"){ try{ const B=await elioKundenBruecke(); const d=B?await B.details(ELIO.bezug.id):null; bezugTxt=`\n\nBEZUG: Dieser Chat gehört zum Kunden „${ELIO.bezug.name}“. Beziehe Fragen ohne anderen Bezug auf diesen Kunden. Daten aus der App:\n${d||"(nicht erreichbar)"}`; }catch(e){} }
     const WZ=elioWzListe().filter(elioWzBereit), TOOLS=WZ.map(w=>w.d), hat=n=>TOOLS.some(t=>t.name===n), werkzeuge=TOOLS.length>0, messages=[{role:"user",content}], ergebnis={aktion:null,schritte:[]};
     const tmW=hat("termin_vorschlagen"); if(tmW) await elioKalOptLaden(); const maW=hat("material_vorschlagen"); if(maW) await elioMatOptLaden();
-    const system=sys+`\n\nREAKTION: Du darfst – selten, nur wenn es wirklich passt (Dank, Lob, ein Witz, gute Nachricht) – auf die Nachricht des Mitarbeiters mit genau einem Emoji reagieren. Schreib dafür ganz an den Anfang deiner Antwort [[reaktion:EMOJI]], z. B. [[reaktion:😂]]. Bei normalen Fachfragen keine Reaktion.`+elioRegelnSystem()+elioPersonSystem()+elioEhrlichSystem(hat("nachschlagen"))+elioSkillSystem()+(hat("verteiler_anlegen")?elioVtSystem():"")+(hat("ausgabe_erstellen")?elioAusSystem():"")+(tmW?elioTerminSystem():"")+(maW?elioMatSystem():"")+bezugTxt; let txtAlle="";
+    const system=sys+`\n\nREAKTION: Du darfst – selten, nur wenn es wirklich passt (Dank, Lob, ein Witz, gute Nachricht) – auf die Nachricht des Mitarbeiters mit genau einem Emoji reagieren. Schreib dafür ganz an den Anfang deiner Antwort [[reaktion:EMOJI]], z. B. [[reaktion:😂]]. Bei normalen Fachfragen keine Reaktion.`+(typeof ELIO_RK_REGEL==="string"?ELIO_RK_REGEL:"")+elioRegelnSystem()+elioPersonSystem()+elioEhrlichSystem(hat("nachschlagen"))+elioSkillSystem()+(hat("verteiler_anlegen")?elioVtSystem():"")+(hat("ausgabe_erstellen")?elioAusSystem():"")+(tmW?elioTerminSystem():"")+(maW?elioMatSystem():"")+bezugTxt; let txtAlle="";
     for(let runde=0;runde<12;runde++){ if(ELIO._abbr&&ELIO._abbr.signal.aborted) throw {abbruch:true,message:"Abgebrochen"};
       /* Genug Platz für große Ausgaben (Tabelle + Dokument in einem Zug): sonst bricht Elio mitten im Werkzeug ab und alles ist weg (Max 11.12.2026).
          Reicht es trotzdem nicht, wird dieselbe Runde einmal mit doppeltem Platz wiederholt. */
@@ -1377,7 +1377,12 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   function elioFett(t){ return esc0(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>"); }
   /* Antworttext wie bei Claude setzen (Max 11.12.2026): Absätze als <p>, Listen als <ol>/<ul> (eingerückt = Unterliste),
      Überschriften fett. Abstände kommen aus dem Stil – keine leeren Zeilen, die beim Markieren mitmarkiert werden. */
-  function elioAbsatz(t){ const src=String(t||""); if(src.includes("```")){ const T=src.split(/```[^\n]*\n?/); return T.map((x,i)=>i%2?`<div class="elio-code"><button class="elio-codekop" data-elio="codekop" title="Kopieren">${sv(I_KOPIE)}</button><pre>${esc0(x.replace(/\n$/,""))}</pre></div>`:elioAbsatz0(x)).join(""); } return elioAbsatz0(src); }
+  function elioAbsatz(t){ const src=String(t||""); if(!src.includes("```")) return elioAbsatz0(src);
+    /* Teile: Text, Sprache, Code, Rest der Schlusszeile, Text … – ```rechnung wird zur Rechenkarte (src/elio/module/rechnung.js) */
+    const T=src.split(/```([^\n]*)\n?/); let h=""; for(let i=0;i<T.length;i+=4){ h+=elioAbsatz0(T[i]); if(i+2>=T.length) break;
+      const spr=String(T[i+1]||"").trim().toLowerCase(), code=T[i+2], offen=i+3>=T.length;
+      h+=spr==="rechnung"&&typeof elioRechnung==="function"?elioRechnung(code,offen):`<div class="elio-code"><button class="elio-codekop" data-elio="codekop" title="Kopieren">${sv(I_KOPIE)}</button><pre>${esc0(code.replace(/\n$/,""))}</pre></div>`; }
+    return h; }
   function elioAbsatz0(t){ const inl=x=>esc0(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>");
     const Z=String(t||"").replace(/\r/g,"").split("\n"); let h="", p=[]; const L=[];   /* L: offene Listen [{typ,ein}] */
     const pzu=()=>{ if(p.length){ h+=`<p>${p.map(inl).join("<br>")}</p>`; p=[]; } };
