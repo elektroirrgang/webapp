@@ -101,3 +101,9 @@
     .elio-bhplak{margin-left:auto;background:var(--bhton);color:var(--bhtxt);border-radius:10px;padding:2px 9px;font-size:11.5px;font-weight:700}
     .elio-bhart{color:var(--on-sv);font-size:12.5px}
     .elio-bhzk .elio-bhart{font-size:13px}
+    .elio-bhez{gap:8px}
+    .elio-bhezb{display:flex;flex-direction:column;gap:6px}
+    .elio-bhezb>b{font-size:13px;color:var(--on-sv);margin-top:2px}
+    .elio-bhplak.gr{background:rgba(22,163,74,.16);color:#15803D}
+    @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .elio-bhplak.gr{color:#4ADE80} }
+    :root[data-theme="dark"] .elio-bhplak.gr{color:#4ADE80}
