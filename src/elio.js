@@ -1416,16 +1416,24 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   /* 5 Vorschläge (Max 11.12.2026): 2 feste, 1 neuer (wechselt), 2 zuletzt benutzte; „+“ öffnet die ganze Bibliothek */
   const ELIO_EMO_STD=["👍","❤️"];
   const ELIO_EMO_BIB=[["Häufig","👍 👎 ❤️ 😂 😮 🤔 🙏 👏 🔥 💯 ✅ ❌ 🎉 😅 😎 🤝"],
-    ["Smileys","😀 😃 😄 😁 😆 🙂 😉 😊 😇 🥰 😍 😘 😋 😜 🤪 🤗 🤭 🤫 😐 😑 😶 🙄 😏 😬 😌 😔 😪 😴 😷 🤒 🤕 🥵 🥶 😵 🤯 🥳 🧐 😕 😟 🙁 😯 😲 😳 🥺 😢 😭 😱 😖 😤 😡 🤬 💀 🤡"],
-    ["Gesten","👋 🤚 ✋ 👌 🤌 ✌️ 🤞 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ 👊 ✊ 🤛 🤜 🙌 👐 🤲 💪 🫡 🫶"],
-    ["Herzen","❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝"],
-    ["Arbeit","⚡ 🔌 💡 🔦 🔋 🪫 🔧 🔨 🪛 🪚 ⚙️ 🧰 🪜 🧱 🏗️ 🏠 🏢 🚐 🚚 📏 📐 📋 📝 📎 📌 📅 ⏰ ☕ 🍺 🦺 ⛑️ 🧤"],
-    ["Symbole","✅ ☑️ ❌ ❗ ❓ ⚠️ 🚫 ⛔ 💯 🔥 ✨ ⭐ 🌟 🎯 🏆 🥇 🎉 🎊 👀 💬 💭 🆗 🆒 🆕 ➕ ➖ 🔴 🟠 🟡 🟢 🔵 ⚪ ⚫"]];
+    ["Smileys","👀 😭 😜 😅 🥶 🥵 😵 😩 😀 🤷‍♂️ 👁 😃 😄 😁 😆 🙂 😉 😊 😇 🥰 😍 😘 😋 🤪 🤗 🤭 🤫 😐 😑 😶 🙄 😏 😬 😌 😔 😪 😴 😷 🤒 🤕 🤯 🥳 🧐 😕 😟 🙁 😯 😲 😳 🥺 😢 😱 😖 😤 😡 🤬 💀 🤡"],
+    ["Gesten","💪🏽 🤝🏼 🫷 🫱 🫲 🙌 🫶 👐 🤲 🙏 🦾 👋 🤚 ✋ 👌 🤌 ✌️ 🤞 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ 👊 ✊ 🤛 🤜 💪 🫡"],
+    ["Herzen","❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 ♥️"],
+    ["Feiern & Spiele","🔥 🌟 ✨️ 🚀 🧨 🎈 🎁 🎉 🎊 🏆 🥇 🎯 ♦️ ♣️ ♠️ ♟️ 🎱 🎲 🔮 🪄 🎨 🖼 🎭"],
+    ["Zeit","⏰️ ⌛️ ⏳️ 🛎 🕰 📅 📆 🗓"],
+    ["Baustelle & Gebäude","🚧 🚨 ⚓️ 🏗️ 🧱 🦺 ⛑️ 🧤 🚐 🚚 🏘 🏠 🏡 🏢 🏥 🏣 🚪 🛗 🪞 🪟 🛏 🛋 🪑 🚽 🪠 🚿 🛁"],
+    ["Werkzeug","🔨 🪓 ⛏️ ⚒️ 🔧 🪚 🪛 🔩 ⚙️ 🗜 ⚖️ 🧰 🧲 🪜 🪏 🔗 ⛓️ ⛓️‍💥 🪝 🦯 🗡 ⚔️ 🪃 🏹 🛡 🔒 🔓 🔏 🔐 🔑 🗝"],
+    ["Technik","⚡️ 🔌 💡 🔦 🔋 🪫 💻 🖥 🖨 ⌨️ 🖱 📞 📡 📸 📷 🎥 📹 📼 🧮 🔎 🔍"],
+    ["Büro & Papier","📦 🗑 ♻️ 💼 📁 📂 🗂 🗃 🗄 📋 📌 📍 📎 🖇 📏 📐 ✂️ 📝 🗒 📇 📈 📉 📊 ✉️ 📧 📨 📩 📤 📥 ✒️ 🖋 🖊 🖌 🖍 📔 📕 📖 📗 📘 📙 📚 📓 📒 📃 📜 📄 📰 🗞 📑 🔖 🏷 🪪 🪧"],
+    ["Geld","💰 🪙 💴 💵 💶 💷 💸 💳 🧾 🪎"],
+    ["Labor & Gesundheit","⚗️ 🧪 🧫 🧬 🔬 🔭 💉 🩸 💊 🩹 🩼 🩺 🩻"],
+    ["Haushalt","🧹 🧺 🧻 🪣 🧼 🫧 🪥 🧽 🧴 🧷 🪒 🪤 🧯 🛒 ☕ 🍺 🚬 ⚰️ 🪦 ⚱️ 🗿"],
+    ["Zeichen","⚠️ ⛔️ 🚸 🚫 📵 🚷 ☢️ 📛 ✔️ ✅️ ☑️ ❌️ ❎️ ✖️ ‼️ ⁉️ ❓️ ❗️ ❔️ ❕️ ➕️ ➖️ ➗️ 🟰 💯 💬 💭 🆗 🆕 🔴 🟠 🟡 🟢 🔵 ⚪ ⚫"]];
   const elioEmoAlle=()=>[...new Set(ELIO_EMO_BIB.flatMap(g=>g[1].split(" ")))];
   function elioEmoZuletzt(){ try{ return JSON.parse(localStorage.getItem("elio_emo_zuletzt")||"[]")||[]; }catch(e){ return []; } }
   function elioEmoMerken(x){ const L=[x,...elioEmoZuletzt().filter(y=>y!==x)].slice(0,12); elioLSSet("elio_emo_zuletzt",L); }
   function elioEmoVorschlag(){ const L=[...ELIO_EMO_STD], z=elioEmoZuletzt().filter(x=>!L.includes(x)).slice(0,2);
-    const A=elioEmoAlle().filter(x=>!L.includes(x)&&!z.includes(x)), neu=A[Math.floor(Math.random()*A.length)];
+    const A=[...new Set(ELIO_EMO_BIB.slice(0,5).flatMap(g=>g[1].split(" ")))].filter(x=>!L.includes(x)&&!z.includes(x)), neu=A[Math.floor(Math.random()*A.length)];
     L.push(neu); z.forEach(x=>L.push(x)); for(const f of ["😂","🤔","🔥"]) if(L.length<5&&!L.includes(f)) L.push(f); return L.slice(0,5); }
   function elioEmoLeiste(m){ return `<div class="elio-reakt">${elioEmoVorschlag().map(x=>`<button class="elio-reakte${m.reakt===x?" an":""}" data-elio="reakt" data-e="${x}">${x}</button>`).join("")}<button class="elio-reakte plus" data-elio="emobib" title="Alle Emojis">${sv('<path d="M12 5v14M5 12h14"/>')}</button></div>`; }
   function elioEmoBibHTML(m){ return `<div class="elio-emobib">${ELIO_EMO_BIB.map(([t,l])=>`<div class="elio-emot">${t}</div><div class="elio-emog">${l.split(" ").map(x=>`<button class="elio-reakte${m.reakt===x?" an":""}" data-elio="reakt" data-e="${x}">${x}</button>`).join("")}</div>`).join("")}</div>`; }
