@@ -1313,7 +1313,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(k==="suche") inh=elioSKopf("suche","Chats und Artefakte durchsuchen",false)+`<div id="elio-sres">${elioSInhalt("suche")}</div>`;
     else if(k==="artefakte") inh=elioSKopf("artefakte","Artefakte durchsuchen",true)+elioSChips("artefakte",[["alle","Alle"],...elioAusgabeModule().map(m=>[m.art,m.mehrzahl])])+`<div id="elio-sres">${elioSInhalt("artefakte")}</div>`;
     else if(k==="projekte") inh=elioSKopf("projekte","Projekte durchsuchen",true)+elioSChips("projekte",[["alle","Alle"],["aktiv","Aktiv"],["archiv","Archiviert"]])+`<div id="elio-sres">${elioSInhalt("projekte")}</div>`;
-    else if(k==="geplant") inh=elioLeerHTML("Nichts geplant","Hier stehen später Aufgaben, die Elio zu einer festen Zeit für dich erledigt.");
+    else if(k==="geplant") inh=elioGpHTML();
     else if(k==="plugins"){ const an=(ELIO.sf.plugins||{}).art||"alle";
       inh=`<div class="bib-kopf"><div class="search">${aic("search")}<input class="elio-sq" data-k="plugins" type="search" placeholder="Suchen" value="${esc0((ELIO.sf.plugins||{}).q||"")}" autocomplete="off" aria-label="Suchen"></div>
         <div class="seg ans-seg elio-ans elio-plseg" role="group" aria-label="Art">${[["alle","Alle"],["wissen","Wissen"],["werkzeug","Werkzeuge"]].map(([v,t])=>`<button data-elio="sart" data-k="plugins" data-v="${v}" aria-pressed="${v===an}">${t}</button>`).join("")}</div></div>
@@ -1325,7 +1325,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     const b=sg.querySelector('button[aria-pressed="true"]'); if(!b){ ind.style.opacity=0; return; }
     if(sofort) ind.style.transition="none"; ind.style.opacity=1; ind.style.translate=b.offsetLeft+"px 0"; ind.style.width=b.offsetWidth+"px";
     if(sofort){ ind.offsetWidth; ind.style.transition=""; } }
-  function elioSNeu(k){ const r=document.getElementById("elio-sres"); if(r) r.innerHTML=elioSInhalt(k); }
+  function elioSNeu(k){ const r=document.getElementById("elio-sres"); if(r) r.innerHTML=k==="geplant"?elioGpInhalt():elioSInhalt(k); }
   function elioEinstHTML(){
     if(POP) return elioEinstAppHTML();
     const u=elioMe();
@@ -2119,7 +2119,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   /* ===== Abgleich (Max 10.12.2026): auf allen Geräten derselbe Stand – Chats, Angepinnte, Einstellungen, Ausgaben.
      Eine Datei „_stand.json“ im SharePoint-Ordner <Datenordner>/elio/<mail>/. Pro Chat gewinnt der neuere (zeit),
      Löschungen werden als Grabstein gemerkt, Einstellungen als Ganzes nach Zeitstempel. Der Claude-Key bleibt auf dem Gerät. */
-  const ELIO_EINST_KEYS=["elio_ruhig","elio_modell","elio_dev","elio_pins","elio_grp","elio_claude_model","elio_plugins","elio_seitenans","elio_abs","elio_archiv","elio_zf","elio_bh_stil","elio_bh_wochen","elio_emo_zuletzt","elio_emo_ton","elio_anrede","elio_ueber","elio_laenge"];
+  const ELIO_EINST_KEYS=["elio_ruhig","elio_modell","elio_dev","elio_pins","elio_grp","elio_claude_model","elio_plugins","elio_seitenans","elio_abs","elio_archiv","elio_zf","elio_bh_stil","elio_bh_wochen","elio_emo_zuletzt","elio_emo_ton","elio_geplant","elio_anrede","elio_ueber","elio_laenge"];
   function elioWegAlle(){ try{ return JSON.parse(localStorage.getItem("elio_weg")||"{}")||{}; }catch(e){ return {}; } }
   function elioWegMerk(ids){ const w=elioWegAlle(), z=Date.now(); ids.forEach(i=>{ w[i]=z; }); try{ localStorage.setItem("elio_weg",JSON.stringify(w)); }catch(e){} elioAbgleichBald(); }
   /* Einstellungen je Schlüssel abgleichen (Max 11.12.2026): Anpinnen am Handy und neuer Abschnitt am Laptop dürfen sich nicht gegenseitig überschreiben.
@@ -2415,7 +2415,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
         </div>
         <div class="elio-dtop">
           <button class="elio-dneu elio-nurmob" data-elio="neu">${COMPOSE}<span>Neuer Chat</span></button>
-          ${POP?`<nav class="elio-nav">${ELIO_NAV.map(([k,t,,ai])=>`<button class="elio-di elio-nv" data-elio="${k==="neu"?"neu":"nav"}" data-k="${k}">${aic(ai)}<span class="elio-dt">${t}</span></button>`).join("")}</nav>`:""}
+          ${POP?(setTimeout(()=>typeof elioGpPunkt==="function"&&elioGpPunkt(),0),"")+`<nav class="elio-nav">${ELIO_NAV.map(([k,t,,ai])=>`<button class="elio-di elio-nv" data-elio="${k==="neu"?"neu":"nav"}" data-k="${k}">${aic(ai)}<span class="elio-dt">${t}</span></button>`).join("")}</nav>`:""}
         </div>
         <div class="elio-dlist" id="elio-dlist"></div>
         <div class="elio-dfuss elio-nurdesk">
@@ -2620,6 +2620,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       if(a==="tkweg"){ x.k.status="verworfen"; elioTkNeu(x); return; }
       if(a==="tkneu"){ elioKalOptLaden(true); return; }
       if(a==="tkok"){ elioTkAnlegen(x); return; } }
+    if(/^gp/.test(a)&&elioGpAktion(a,t)) return;
     if(a==="sart"){ const k=t.dataset.k; ELIO.sf[k]=Object.assign({},ELIO.sf[k],{art:t.dataset.v}); t.parentElement.querySelectorAll(".chip,button").forEach(c=>c.setAttribute("aria-pressed",String(c===t))); elioSegInd(t.closest(".seg")); elioSNeu(k); return; }
     if(a==="sans"){ const k=t.dataset.k; let o={}; try{ o=JSON.parse(localStorage.getItem("elio_seitenans")||"{}")||{}; }catch(_){} o[k]=t.dataset.v; try{ localStorage.setItem("elio_seitenans",JSON.stringify(o)); }catch(_){}
       t.parentElement.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===t))); elioSegInd(t.closest(".seg")); elioSNeu(k); return; }
