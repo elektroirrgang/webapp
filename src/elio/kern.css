@@ -858,3 +858,13 @@
     .elio-bewc{height:30px;border:0;border-radius:15px;padding:0 12px;background:var(--sc-highest);color:var(--on-surface);font:600 12.5px var(--font);cursor:pointer}
     .elio-bewc.an{background:color-mix(in srgb,var(--erot,#E11D2F) 16%,transparent);color:var(--erot,#E11D2F)}
     .elio-bew textarea{border:0;border-radius:12px;background:var(--surface);color:var(--on-surface);font:14px/1.45 var(--font);padding:9px 12px;resize:vertical;outline:none}
+    /* Emoji-Reaktionen (Rechtsklick) */
+    .elio-reakt{display:flex;gap:2px;padding:2px}
+    .elio-reakte{width:40px;height:40px;border:0;border-radius:12px;background:transparent;font-size:21px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .elio-reakte:hover{background:var(--sc-high);transform:scale(1.12)}
+    .elio-reakte.an{background:color-mix(in srgb,var(--erot,#E11D2F) 14%,transparent)}
+    .elio-dmenu.elio-dm-reakt{min-width:0;width:auto}
+    .elio-reaktb{align-self:flex-start;border:0;background:var(--sc-high);border-radius:12px;height:28px;padding:0 9px;font-size:15px;cursor:pointer;margin:-2px 0 4px}
+    .elio-mw.ich .elio-reaktb{align-self:flex-end;margin:-6px 6px 2px 0}
+    .elio-reaktb:hover{background:var(--sc-highest)}
+    .elio-popout .elio-dmenu.elio-dm-reakt{min-width:0}
