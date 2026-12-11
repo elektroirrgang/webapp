@@ -1,7 +1,7 @@
   /* Elio-Modul Nachschlagen – Betriebshandbuch und Normen & Vorschriften als Reiter im Seitenbereich (Max 11.12.2026:
      Quellen unter einer Antwort öffnen sich hier statt im Vollbild; „wie Dokumente, direkt in Elio“).
      Nur lesen. Ohne Artikel: Liste mit Suche, Klick öffnet den Artikel im selben Reiter. Stil: handbuch.css */
-  const ELIO_HBGLYPH="M5 2h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM7 5v1.5h6V5zM7 8.5V10h6V8.5z";
+  const ELIO_HBGLYPH='<svg viewBox="0 0 20 20" fill="none"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path fill="none" stroke-width="1.55" d="M5.2 2.85H15.75Q17.1 2.85 17.1 4.2V16Q17.1 17.2 15.9 17.2H5.2A2.3 2.3 0 0 1 2.9 14.9V5.15A2.3 2.3 0 0 1 5.2 2.85ZM6.15 3V17"/><path fill="currentColor" stroke-width=".58" d="M14.39 7.72A2.05 2.05 0 0 1 11.55 10.1L9.31 12.63A.89.89 0 0 1 8 11.42L10.51 9.02A2.05 2.05 0 0 1 12.55 6.29L11.6 7.53L12.85 8.67Z"/></g></svg>', ELIO_NRGLYPH='<svg viewBox="0 0 20 20" fill="none"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path fill="none" stroke-width="1.55" d="M9.3 2.8Q10 2.35 10.7 2.8C12.2 3.8 13.95 4.35 15.75 4.55Q16.70 4.65 16.70 5.65V9.05C16.70 12.7 14.45 15.35 10.62 17.28Q10 17.62 9.38 17.28C5.55 15.35 3.30 12.7 3.30 9.05V5.65Q3.30 4.65 4.25 4.55C6.05 4.35 7.8 3.8 9.3 2.8Z"/><path fill="currentColor" stroke-width=".58" d="M10.45 6.05L7.18 10.22H9.55L9.14 13.69L12.83 8.96H10.4Z"/></g></svg>';
   const elioHbBuch=b=>b==="normen"?"Normen & Vorschriften":"Betriebshandbuch";
   function elioHbListe(q,buch){ q=String(q||"").trim().toLowerCase(); const A=elioArtikel().filter(a=>(!buch||a.buch===buch)&&(!q||(a.titel+" "+(a.norm||"")+" "+a.inhalt).toLowerCase().includes(q)));
     if(!A.length) return `<p class="elio-hbleer">${q?"Nichts gefunden.":"Noch keine Artikel geladen – die kommen mit dem Abgleich der Übersicht."}</p>`;
@@ -70,7 +70,7 @@
       const pos=i.selectionStart; elioSeiteFill(); const n=document.querySelector(".elio-hbkopf #"+i.id); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(_){} } },true);
     addEventListener("keydown",e=>{ if(e.key!=="Enter"||!e.target.closest) return; const el=e.target.closest('.elio-hbbuch [data-act="hbAuf"],.elio-hbbuch [data-act="nrAuf"]'); if(el){ e.preventDefault(); e.stopPropagation(); el.click(); } },true); }
   elioHbBuchModul("handbuch",70,"#E11D2F",ELIO_HBGLYPH);
-  elioHbBuchModul("normen",71,"#1D4ED8","M10 2l7 3v5c0 4.2-2.9 7.3-7 8-4.1-.7-7-3.8-7-8V5zM7 8.5V10h6V8.5zM7 11.5V13h4v-1.5z");
+  elioHbBuchModul("normen",71,"#1D4ED8",ELIO_NRGLYPH);
   /* Quelle unter einer Antwort im Seitenbereich öffnen (PC-Fenster); mobil bleibt der Leser */
   function elioHbOeffnen(id,buch){ const a=elioArtikel().find(x=>String(x.id)===String(id)); if(!a) return false;
     const typ=elioHbTyp(a.buch); elioSeiteAuf({typ,titel:a.titel,aid:a.id,key:typ+"-"+a.id}); return true; }

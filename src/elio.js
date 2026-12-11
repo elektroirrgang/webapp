@@ -1410,7 +1410,7 @@
       <button class="elio-mi" data-elio="gname">${sv(I_PC)}<span>Gerät benennen</span><small>${esc0(elioGeraet())}</small></button>
       <div class="elio-mtr"></div><button class="elio-mi rot" data-elio="leeren">${TRASH}<span>Verlauf löschen</span></button>`; }
   /* Symbole für „Etwas Neues erstellen“: Max' SVG-Satz (10.12.2026, 20×20, gefüllte Konturen), nur eingefärbt */
-  const fi=p=>`<svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="${p}"/></svg>`;
+  const fi=p=>String(p).startsWith("<")?p:`<svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="${p}"/></svg>`;   /* ganzes SVG geht auch (Strichsymbole) */
   /* ===== Baukasten für die Werkzeuge im Seitenbereich (Max 11.12.2026) =====
      Jedes Werkzeug ist ein Modul in src/elio/module/ und meldet sich mit elioModul({…}) an – Aufbau in src/elio/module/LIESMICH.md.
      Der Kern fragt nur noch die Module: Menüs „Neu“ und „/“, Reiter, Werkzeugleiste, Knöpfe, Export und was Elio damit machen darf. */
