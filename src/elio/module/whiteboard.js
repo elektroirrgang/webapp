@@ -1,5 +1,5 @@
   /* Elio-Modul Whiteboard – Zeichnen-Editor der Baustellen-Notizen im Seitenbereich, Elio legt Zettel/Text/Pfeile an. Teile: elioWbHTML, elioWbNach, elioWbAusElementen, elioWbElemente.
-     Wird von tools/build.py an seinem Platzhalter in src/elio.js eingesetzt (gleicher Gültigkeitsbereich). Stil: whiteboard.css */
+     Wird von tools/build.py automatisch in src/elio.js eingesetzt (gleicher Gültigkeitsbereich). Stil: whiteboard.css */
   /* ---------- Whiteboard: Zeichnen-Editor der Baustellen-Notizen im Seitenbereich ---------- */
   const ELIO_WBF={gelb:"#FFE58A",rosa:"#FFC2D6",blau:"#BDE3FF",gruen:"#C6EFC0",orange:"#FFD2A6",lila:"#E2D4FF",weiss:"#FFFFFF"};
   function elioWbHTML(r){ return elioAusKopf(r,"")+(typeof zeichnenOeffnen==="function"?`<div class="elio-wbw" id="elio-wbw"></div>`:`<div class="elio-sleer"><p>Das Whiteboard läuft im Elio-Fenster am PC.</p></div>`); }

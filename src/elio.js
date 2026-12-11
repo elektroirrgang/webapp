@@ -1370,7 +1370,6 @@
   function elioUrl(u){ u=String(u||"").trim(); if(!u) return ""; if(/^https?:\/\//i.test(u)) return u;
     if(/\s/.test(u)||!/\.[a-z]{2,}(\/|$|:|\?)/i.test(u)) return "https://www.google.com/search?q="+encodeURIComponent(u);
     return "https://"+u.replace(/^\/+/,""); }
-  /*ELIO_MODUL:browser*/
   function elioSeiteAuf(tab){ ELIO.reiter=ELIO.reiter||[];
     if(tab){ const i=tab.key?ELIO.reiter.findIndex(r=>r.key===tab.key):-1; if(i>=0) ELIO.reiterAkt=ELIO.reiter[i].id; else { tab.id="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6); ELIO.reiter.push(tab); ELIO.reiterAkt=tab.id; } }
     ELIO.seite=true; elioSeiteFill(); }
@@ -1394,8 +1393,8 @@
     { const m=elioModulReiter(r.typ); if(m) return m.reiter.html(r); }
     if(r.typ==="bild") return `<div class="elio-rbar"><b class="elio-rt">${esc0(r.titel)}</b><span class="elio-sp"></span><a class="elio-kb2" href="${esc0(r.url)}" download="${esc0(r.titel)}.jpg" title="Herunterladen">${sv(I_DL)}</a></div><div class="elio-rbild"><img src="${esc0(r.url)}" alt=""></div>`;
     const d=r.d||{}; const inh=elioDateiHTML(d,r);
-    const _ext=(String(d.name).split(".").pop()||"").toLowerCase(), _tb=(d.text!=null&&/^(csv|tsv)$/.test(_ext))||(d.b64&&/^xls[xm]$/.test(_ext));
-    return `<div class="elio-rbar"><b class="elio-rt">${esc0(d.name||r.titel)}</b><small>${esc0(elioGroesse(d.size))}</small><span class="elio-sp"></span>${_tb?`<button class="elio-akn" data-elio="dzutab" data-id="${r.id}" title="Als bearbeitbare Tabelle öffnen">${sv(I_TAB)}<span>Bearbeiten</span></button>`:""}<button class="elio-kb2" data-elio="dgross" data-id="${r.id}" title="Groß öffnen">${sv(I_GROSS)}</button></div>${inh}`; }
+    const _dm=ELIO_MODULE.find(m=>m.datei&&m.datei.kann(d));
+    return `<div class="elio-rbar"><b class="elio-rt">${esc0(d.name||r.titel)}</b><small>${esc0(elioGroesse(d.size))}</small><span class="elio-sp"></span>${_dm?`<button class="elio-akn" data-elio="dmodul" data-art="${_dm.art}" data-id="${r.id}" title="${esc0(_dm.datei.titel)}">${sv(_dm.datei.ic)}<span>${esc0(_dm.datei.text)}</span></button>`:""}<button class="elio-kb2" data-elio="dgross" data-id="${r.id}" title="Groß öffnen">${sv(I_GROSS)}</button></div>${inh}`; }
   function elioReiterNach(r){ const d=r.d||{}, ext=(String(d.name).split(".").pop()||"").toLowerCase(); if(!(d.b64&&(ext==="xlsx"||ext==="xlsm"))) return;
     const blob=elioB64Blob(d.b64,d.media||"application/octet-stream");
     elioXlsx(blob).then(sh=>{ const b=document.getElementById("elio-rx"); if(b) b.innerHTML=elioXlsxHTML(sh); }).catch(()=>{ const b=document.getElementById("elio-rx"); if(b) b.innerHTML=`<div class="elio-dleer2">Tabelle konnte nicht gelesen werden.</div>`; }); }
@@ -1831,11 +1830,9 @@
   const elioFarbwahl=(p,L,leer)=>`<div class="elio-swr">${L.map(c=>`<button class="elio-swb" data-p="${p}" data-v="${c}" style="--c:${c}" title="${c}"></button>`).join("")}</div>${elioMenuPunkt(p,"",leer)}`;
   function elioPMenuHTML(m){ for(const x of ELIO_MODULE){ const f=x.menues&&x.menues[m]; if(f) return f(); } return ""; }
 
-  /*ELIO_MODUL:dokument*/
-  /*ELIO_MODUL:tabelle*/
-  /*ELIO_MODUL:daten*/
   function elioPBefehl(r,p,v){ const m=elioModulVon(r.art); if(m&&m.befehl) m.befehl(r,p,v); }
-  /*ELIO_MODUL:whiteboard*/
+  /* Alle Werkzeug-Module aus src/elio/module/ – build.py setzt sie hier ein (vor Elios Werkzeugliste, die sie braucht) */
+  /*ELIO_MODULE*/
   /* ---------- Elio (Claude) erstellt und ändert Ausgaben ---------- */
   const elioUndListe=(L,und)=>L.length>1?L.slice(0,-1).join(", ")+und+L[L.length-1]:L.join("");
   const ELIO_AUS_FELDER=Object.assign({},...elioAusgabeModule().map(m=>m.elio.felder));
@@ -1880,7 +1877,7 @@
     if(a==="ausauf"){ elioAusOeffnen(t.dataset.id); return; }
     if(a==="ausdel"){ if(!t.classList.contains("sicher")){ t.classList.add("sicher"); t.innerHTML=`<span>Wirklich löschen?</span>`; clearTimeout(t._t); t._t=setTimeout(()=>{ t.classList.remove("sicher"); t.innerHTML=TRASH; },3500); return; }
       elioAusLoeschen(t.dataset.id); return; }
-    if(a==="dzutab"){ const x=(ELIO.reiter||[]).find(q=>q.id===t.dataset.id); if(x&&x.d) elioDateiZuTabelle(x.d); return; }
+    if(a==="dmodul"){ const x=(ELIO.reiter||[]).find(q=>q.id===t.dataset.id), m=ELIO_MODULE.find(q=>q.art===t.dataset.art); if(x&&x.d&&m&&m.datei) m.datei.oeffnen(x.d); return; }
     const r=akt(); if(!r) return;
     const m=elioModulVon(r.art), f=m&&m.aktionen&&m.aktionen[a]; if(f) f(r); });
   document.addEventListener("input",e=>{ const ti=e.target.closest&&e.target.closest('[data-aus="titel"]'); if(!ti) return; const r=elioAusGet(ELIO._ausAkt); if(!r) return;
@@ -2175,7 +2172,7 @@
     if(a==="kabmelden"){ elioFrage("Abmelden?","Nicht abgeglichene Änderungen bleiben auf dem Gerät und werden nach der nächsten Anmeldung hochgeladen.","Abmelden","kabok"); return; }
     if(a==="kabok"){ elioDlgZu(); const B=elioKontoBruecke(); try{ B&&B.abmelden(); }catch(e){} return; }
     if(a==="seitevoll"){ ELIO.seiteVoll=!ELIO.seiteVoll; elioSeiteFill(); return; }
-    if(a==="reiter"){ if(e.target.closest&&e.target.closest(".elio-rex")) return; ELIO.reiterAkt=t.dataset.id; const r=(ELIO.reiter||[]).find(x=>x.id===t.dataset.id); if(r&&r.typ==="web"&&r.url&&!r.hier&&ELIO._webWin&&!ELIO._webWin.closed){ try{ ELIO._webWin.location.href=r.url; }catch(_){ elioWebFenster(r.url); } elioWebAndock(); } elioSeiteFill(); return; }
+    if(a==="reiter"){ if(e.target.closest&&e.target.closest(".elio-rex")) return; ELIO.reiterAkt=t.dataset.id; const r=(ELIO.reiter||[]).find(x=>x.id===t.dataset.id), mr=elioModulReiter(r&&r.typ); if(mr&&mr.reiter.aktiviert) mr.reiter.aktiviert(r); elioSeiteFill(); return; }
     if(a==="reiterzu"){ if(e.stopPropagation) e.stopPropagation(); elioReiterZu(t.dataset.id); return; }
     if(a==="dgross"){ const r=(ELIO.reiter||[]).find(x=>x.id===t.dataset.id); if(r&&r.d) elioOeffneDatei(r.d); return; }
     if(a==="msgbild"){ elioDMenuZu(); const m=ELIO.verlauf[+t.dataset.mi], u=m&&m.bilder&&m.bilder[+t.dataset.bi]; if(!u) return; if(POP) elioSeiteAuf({typ:"bild",titel:"Foto "+(+t.dataset.bi+1),url:u,key:"b"+t.dataset.mi+"-"+t.dataset.bi}); return; }

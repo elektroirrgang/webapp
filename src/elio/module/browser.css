@@ -1,4 +1,4 @@
-    /* Elio-Modul browser – eingesetzt im Kern-Stil an seinem Platzhalter */
+    /* Elio-Modul browser – automatisch im Kern-Stil eingesetzt */
     /* Browser */
     .elio-wnav{width:32px!important;height:32px!important;border-radius:50%!important}.elio-wnav svg{width:17px!important;height:17px!important}
     .elio-wnav:disabled{opacity:.35;cursor:default;background:transparent!important}

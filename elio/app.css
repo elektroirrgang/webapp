@@ -6033,6 +6033,7 @@ body.vpt-spzieht,body.vpt-spzieht *{user-select:none;cursor:grabbing!important}
 .pd-pille.s{background:var(--surface,#fff)}.pd-pille.t{background:var(--sc-low);font-weight:500}
 
 
+text{font:22px Arial,sans-serif;fill:#4A4D55}.lg{fill:#1b1b1f}.gl{stroke:#E3E5EA}.gl.null{stroke:#9AA0AA}
 
       @page{size:A4;margin:16mm 16mm 20mm}body{font:11pt/1.5 "Segoe UI",Roboto,Arial,sans-serif;color:#1b1b1f;margin:0}
       .kopf{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #E11D2F;padding-bottom:8px;margin-bottom:18px}
@@ -6042,82 +6043,3 @@ body.vpt-spzieht,body.vpt-spzieht *{user-select:none;cursor:grabbing!important}
       h1,h2,h3{break-after:avoid}tr,img{break-inside:avoid}img{max-width:100%}
       .fuss{position:fixed;bottom:-12mm;left:0;right:0;font-size:7pt;color:#5D6B7B;border-top:1px solid #D3DAE3;padding-top:3px}
 body{font-family:Calibri,Arial,sans-serif;font-size:11pt}table{border-collapse:collapse}th,td{border:1px solid #999;padding:3pt 6pt}
-<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf/><xf fontId="1" applyFont="1"/></cellXfs></styleSheet>`],
-      ["xl/worksheets/sheet1.xml",sheet]];
-    elioDownload(elioZip(D),elioDateiname(r.titel)+".xlsx"); }
-  /* Tabelle → Diagramm: erste Spalte = Beschriftungen, erste Zeile = Reihennamen, nur Spalten mit Zahlen */
-  /* Tabelle → Diagrammdaten: erste Spalte = Beschriftungen, erste Zeile = Reihennamen, nur Spalten mit Zahlen, Summenzeilen raus */
-  function elioTbDiagrammDaten(r){ const Z=(r.inhalt&&r.inhalt.zeilen)||[], W=elioTbWerte(Z); if(Z.length<2) return null;
-    const C=Z.reduce((m,z)=>Math.max(m,z.length),0), reihen=[], I=Z.slice(1).map((_,i)=>i+1).filter(i=>!/^\s*(summe|gesamt|total|mittelwert|durchschnitt)\b/i.test(String((Z[i]||[])[0]||"")));
-    for(let c=1;c<C;c++){ const w=I.map(i=>W.wert(i,c)); if(w.some(v=>typeof v==="number")) reihen.push({name:elioTbAnzeige(W.wert(0,c))||elioSpalte(c),werte:w.map(v=>typeof v==="number"?v:0)}); }
-    return reihen.length?{beschriftungen:I.map(i=>elioTbAnzeige(W.wert(i,0))),reihen}:null; }
-  function elioTbZuDaten(r){ if(!elioTbDiagrammDaten(r)){ if(typeof toast==="function") toast("Erst eine Spalte mit Bezeichnungen und eine mit Zahlen eintragen"); return; }
-    elioAusNeu("daten","Diagramm: "+r.titel,{typ:"balken",beschriftungen:[],reihen:[],einheit:"",quelle:r.id}); }
-  function elioDateiZuTabelle(d){ const ext=(String(d.name).split(".").pop()||"").toLowerCase(), titel=String(d.name).replace(/\.[^.]+$/,"");
-    if(d.text!=null&&(ext==="csv"||ext==="tsv"||ext==="txt")){ const roh=String(d.text).replace(/\r/g,""), z0=roh.split("\n")[0]||"", sep=ext==="tsv"?"\t":((z0.split(";").length>=z0.split(",").length)?";":",");
-      elioAusNeu("tabelle",titel,{zeilen:roh.split("\n").filter(z=>z.length).slice(0,2000).map(z=>z.split(sep).map(c=>c.replace(/^"(.*)"$/,"$1")))}); return; }
-    if(d.b64&&(ext==="xlsx"||ext==="xlsm")) elioXlsx(elioB64Blob(d.b64,d.media||"application/octet-stream")).then(sh=>{ const s=(sh||[])[0]; elioAusNeu("tabelle",titel,{zeilen:(s&&s.rows||[]).slice(0,2000).map(z=>z.map(c=>String(c==null?"":c)))}); })
-      .catch(()=>{ if(typeof toast==="function") toast("Tabelle konnte nicht gelesen werden"); }); }
-  /* ---- Anmeldung im Baukasten ---- */
-  const ELIO_SWF=["#1B1B1F","#5F6368","#B4232F","#E5484D","#EA580C","#CA8A04","#15A34A","#0891B2","#2563EB","#7C3AED","#DB2777"],
-    ELIO_SWB=["#FDE2E1","#FFEDD5","#FEF3C7","#DCFCE7","#CCFBF1","#DBEAFE","#EDE9FE","#FCE7F3","#F1F3F5","#E3E5EA","#FFE58A"];
-  elioModul({ art:"tabelle", reihe:20, ausgabe:true, name:"Tabelle", mehrzahl:"Tabellen", farbe:"#15A34A",
-    glyph:"M7.25 2.38L15.25 2.41L16.62 3.04L16.88 3.25L17.67 4.50L17.74 15.25L17.61 15.62L16.98 16.62L16.75 16.88L15.50 17.52L4.75 17.59L3.38 16.96L3.12 16.75L2.33 15.50L2.26 4.75L2.39 4.38L3.02 3.38L3.25 3.12L4.50 2.48L7.12 2.38ZM4.62 4.12L4.37 4.25L4.23 4.38L4.10 4.62L4.03 5.62L3.91 6.25L3.95 6.50L4.02 6.62L4.25 6.83L4.62 6.95L6.25 6.87L6.62 6.72L6.80 6.50L6.85 6.12L6.80 5.38L6.84 4.75L6.79 4.50L6.60 4.25L6.37 4.12L4.88 4.07L4.75 4.09ZM9.12 4.12L8.75 4.29L8.57 4.50L8.50 4.88L8.57 5.50L8.50 6.27L8.57 6.50L8.75 6.69L9.25 6.88L15.38 6.95L15.75 6.83L16.00 6.59L16.08 6.38L15.90 4.62L15.75 4.35L15.50 4.17L9.38 4.06L9.25 4.09ZM4.50 8.61L4.25 8.76L4.08 9.00L3.92 9.88L4.00 10.76L4.16 11.12L4.38 11.33L4.62 11.42L6.25 11.40L6.50 11.32L6.62 11.23L6.78 11.00L6.94 10.12L6.86 9.25L6.71 8.88L6.50 8.68L6.25 8.60L4.62 8.58ZM9.38 8.62L9.00 8.75L8.83 8.88L8.67 9.12L8.54 10.12L8.62 10.76L8.75 11.03L8.88 11.17L9.12 11.31L15.25 11.44L15.62 11.33L15.91 11.00L16.08 10.12L16.00 9.25L15.84 8.88L15.62 8.67L15.38 8.57L9.50 8.61ZM4.38 13.11L4.12 13.25L3.95 13.50L3.91 13.75L4.06 14.75L4.07 15.25L4.14 15.50L4.25 15.65L4.50 15.83L6.12 15.96L6.54 15.88L6.75 15.73L6.91 15.50L6.96 15.12L6.92 14.38L6.96 13.75L6.84 13.38L6.62 13.19L6.25 13.09L4.62 13.05L4.50 13.07ZM9.25 13.12L8.85 13.25L8.57 13.50L8.50 13.75L8.57 14.62L8.50 15.25L8.57 15.50L8.88 15.78L9.50 15.95L15.12 15.93L15.50 15.83L15.77 15.63L15.90 15.38L15.97 14.38L16.09 13.75L16.05 13.50L15.98 13.38L15.75 13.17L15.38 13.05L9.38 13.10Z",
-    slash:[{reihe:20,eintrag:()=>["tabelle","Tabelle","Neue Tabelle mit Formeln, als CSV oder Excel herunterladbar",()=>elioKachel(elioArtNeu("tabelle")[1],fi(elioArtNeu("tabelle")[2])),{elio:"ausneu",art:"tabelle"},"excel liste"]},{reihe:50,eintrag:()=>["pdf","PDF in Tabelle","PDF anhängen – Elio macht daraus eine Excel-Tabelle und zeigt sie rechts im Seitenbereich",()=>elioKachel(elioArtNeu("tabelle")[1],fi(elioArtNeu("tabelle")[2])),{elio:"datei",text:"Mach aus der PDF eine Excel-Tabelle"},"excel umwandeln konvertieren tabelle"]}],
-    leer:()=>({zeilen:[]}),
-    html:elioTbHTML, nach:elioTbNach,
-    menues:{
-      tbal:()=>elioMenuPunkt("al","left","Linksbündig",'<path d="M4 6h16M4 10h10M4 14h16M4 18h10"/>')+elioMenuPunkt("al","center","Zentriert",'<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>')+elioMenuPunkt("al","right","Rechtsbündig",'<path d="M4 6h16M10 10h10M4 14h16M10 18h10"/>'),
-      tbfg:()=>`<div class="elio-mkopf">Textfarbe</div>`+elioFarbwahl("fg",ELIO_SWF,"Automatisch"),
-      tbbg:()=>`<div class="elio-mkopf">Füllfarbe</div>`+elioFarbwahl("bg",ELIO_SWB,"Keine Füllung"),
-      tbn:()=>elioMenuPunkt("n","","Standard")+elioMenuPunkt("n","2","Zahl (2 Nachkommastellen)")+elioMenuPunkt("n","eur","Euro")+elioMenuPunkt("n","pct","Prozent") },
-    befehl:(r,p,v)=>{ if(p==="b"||p==="i"||p==="u") elioTbFormat(r,p); else if(p==="al"||p==="fg"||p==="bg"||p==="n") elioTbFormat(r,p,v); else if(p==="verb") elioTbVerbinden(r); else if(p==="diag") elioTbZuDaten(r);
-      const w=document.getElementById("elio-tbw"); if(w&&ELIO._ausAkt===r.id) w.focus({preventScroll:true}); },
-    aktionen:{ tbcsv:elioTbCsv, tbxlsx:elioTbXlsx },
-    elio:{ wofuer:"tabelle (Materialliste, Messwerte, Stromkreisliste, Berechnung mit Formeln)", liste:"Tabellen",
-      felder:{ zeilen:{type:"array",items:{type:"array",items:{type:"string"}},description:"nur tabelle: alle Zeilen, erste Zeile = Spaltenköpfe. Zahlen mit Komma (0,82). Formeln wie in Excel mit ; als Trenner, z. B. =SUMME(C2:C9), =B2*C2, =MITTELWERT(D2:D8), =WENN(D2<=0,4;\"i.O.\";\"zu hoch\")"} },
-      felderAendern:{ zeilen_anhaengen:{type:"array",items:{type:"array",items:{type:"string"}},description:"nur tabelle: diese Zeilen hinten anhängen (ohne Spaltenköpfe) – für große Tabellen aus PDFs in Teilen"} },
-      aus:(inp,alt)=>({zeilen:(Array.isArray(inp.zeilen)?inp.zeilen:[]).slice(0,2000).map(z=>(Array.isArray(z)?z:[z]).map(c=>String(c==null?"":c))),breiten:alt&&alt.breiten}),
-      hat:inp=>Array.isArray(inp.zeilen),
-      nachtrag:(x,inp)=>{ if(!Array.isArray(inp.zeilen_anhaengen)) return; const alt=(x.inhalt&&x.inhalt.zeilen)||[];
-        x.inhalt={...(x.inhalt||{}),zeilen:[...alt,...inp.zeilen_anhaengen.map(z=>(Array.isArray(z)?z:[z]).map(c=>String(c==null?"":c)))].slice(0,5000)}; },
-      kurz:x=>((x.inhalt||{}).zeilen||[]).slice(0,120).map((z,r)=>`${r+1}: `+z.map((c,k)=>c===""?"":`${elioSpalte(k)}=${c}`).filter(Boolean).join(" | ")).join("\n") } });
-  /* Elio-Modul Daten – Diagramme (Balken, Linie, Kreis) aus Werten oder einer Tabelle. Teile: elioDtSvg (Zeichnen), elioDtHTML/elioDtNach, PNG-Export, elioDtZuTabelle.
-     Wird von tools/build.py an seinem Platzhalter in src/elio.js eingesetzt (gleicher Gültigkeitsbereich). Stil: daten.css */
-  /* ---------- Daten (Diagramm) ---------- */
-  const ELIO_DFARBEN=["#2563EB","#E5484D","#15A34A","#EA580C","#7C3AED","#0891B2","#DB2777","#CA8A04"];
-  function elioDtSvg(d,breite,hoehe){ const B=d.beschriftungen||[], R=(d.reihen||[]).filter(x=>x&&Array.isArray(x.werte)), typ=d.typ||"balken", E=d.einheit?` ${d.einheit}`:"";
-    const W=breite||640, H=hoehe||360, tx=(x,y,s,o)=>`<text x="${x}" y="${y}" ${o||""}>${esc0(s)}</text>`;
-    if(!R.length||!R.some(x=>x.werte.length)) return `<svg viewBox="0 0 ${W} ${H}" class="elio-dsvg"><text x="${W/2}" y="${H/2}" text-anchor="middle" class="leer">Noch keine Daten – Elio bitten oder aus einer Tabelle erzeugen</text></svg>`;
-    if(typ==="kreis"){ const v=R[0].werte.map(x=>Math.max(0,+x||0)), sum=v.reduce((a,b)=>a+b,0)||1, cx=Math.min(W*0.32,H/2+20), cy=H/2, ra=Math.min(H/2-16,W*0.28); let a=-Math.PI/2, s="";
-      v.forEach((x,i)=>{ const w=x/sum*Math.PI*2, a2=a+w, gr=w>Math.PI?1:0, f=ELIO_DFARBEN[i%ELIO_DFARBEN.length];
-        s+=v.length===1||w>=Math.PI*2-1e-6?`<circle cx="${cx}" cy="${cy}" r="${ra}" fill="${f}"><title>${esc0(B[i]||"")}: ${elioZahlText(x)}${esc0(E)}</title></circle>`
-          :`<path d="M${cx} ${cy}L${cx+ra*Math.cos(a)} ${cy+ra*Math.sin(a)}A${ra} ${ra} 0 ${gr} 1 ${cx+ra*Math.cos(a2)} ${cy+ra*Math.sin(a2)}Z" fill="${f}" stroke="var(--dsvg-bg,#fff)" stroke-width="2"><title>${esc0(B[i]||"")}: ${elioZahlText(x)}${esc0(E)}</title></path>`; a=a2; });
-      const lx=cx+ra+28; v.slice(0,14).forEach((x,i)=>{ const y=cy-Math.min(v.length,14)*11+i*22+8; s+=`<rect x="${lx}" y="${y-9}" width="12" height="12" rx="3" fill="${ELIO_DFARBEN[i%ELIO_DFARBEN.length]}"/>`+tx(lx+18,y+1,`${B[i]||"–"}  ${elioZahlText(x)}${E} (${elioZahlText(Math.round(x/sum*1000)/10)} %)`,'class="lg"'); });
-      return `<svg viewBox="0 0 ${W} ${H}" class="elio-dsvg">${s}</svg>`; }
-    const alle=R.flatMap(x=>x.werte.map(v=>+v||0)); let mn=Math.min(0,...alle), mx=Math.max(0,...alle); if(mx===mn) mx=mn+1;
-    const roh=(mx-mn)/5, p=Math.pow(10,Math.floor(Math.log10(roh))), st=[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=roh)||roh; mn=Math.floor(mn/st)*st; mx=Math.ceil(mx/st)*st;
-    const leg=R.length>1?24:0, L=58, T=14+leg, Rr=16, U=40, pw=W-L-Rr, ph=H-T-U, y=v=>T+ph-(v-mn)/(mx-mn)*ph, n=Math.max(...R.map(x=>x.werte.length),B.length), sx=pw/Math.max(1,n);
-    let s=""; for(let v=mn;v<=mx+st/2;v+=st){ const yy=y(v); s+=`<line x1="${L}" x2="${W-Rr}" y1="${yy}" y2="${yy}" class="gl${Math.abs(v)<st/1e6?" null":""}"/>`+tx(L-8,yy+4,elioZahlText(Math.round(v*1e9)/1e9),'text-anchor="end" class="ax"'); }
-    const jede=Math.max(1,Math.ceil(n/Math.max(1,Math.floor(pw/64))));
-    for(let i=0;i<n;i+=jede){ const lb=String(B[i]==null?"":B[i]); s+=tx(L+sx*i+sx/2,T+ph+18,lb.length>12?lb.slice(0,11)+"…":lb,'text-anchor="middle" class="ax"'); }
-    if(typ==="linie") R.forEach((r,k)=>{ const f=ELIO_DFARBEN[k%ELIO_DFARBEN.length], P=r.werte.map((v,i)=>[L+sx*i+sx/2,y(+v||0)]);
-      s+=`<polyline points="${P.map(q=>q.join(",")).join(" ")}" fill="none" stroke="${f}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`+P.map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="3.5" fill="${f}"><title>${esc0(r.name||"")} · ${esc0(B[i]||"")}: ${elioZahlText(+r.werte[i]||0)}${esc0(E)}</title></circle>`).join(""); });
-    else { const gw=sx*0.72, bw=gw/R.length; R.forEach((r,k)=>{ const f=ELIO_DFARBEN[k%ELIO_DFARBEN.length]; r.werte.forEach((v,i)=>{ const x0=L+sx*i+(sx-gw)/2+k*bw, a=y(Math.max(0,+v||0)), b=y(Math.min(0,+v||0));
-        s+=`<rect x="${x0+1}" y="${a}" width="${Math.max(1,bw-2)}" height="${Math.max(0.5,b-a)}" rx="${Math.min(4,bw/4)}" fill="${f}"><title>${esc0(r.name||"")} · ${esc0(B[i]||"")}: ${elioZahlText(+v||0)}${esc0(E)}</title></rect>`; }); }); }
-    if(leg){ let lx=L; R.forEach((r,k)=>{ s+=`<rect x="${lx}" y="6" width="12" height="12" rx="3" fill="${ELIO_DFARBEN[k%ELIO_DFARBEN.length]}"/>`+tx(lx+17,16,r.name||("Reihe "+(k+1)),'class="lg"'); lx+=34+String(r.name||"Reihe 0").length*7; }); }
-    if(d.einheit) s+=tx(8,T-4,d.einheit,'class="ax"');
-    return `<svg viewBox="0 0 ${W} ${H}" class="elio-dsvg">${s}</svg>`; }
-  /* Diagramm mit Tabelle als Quelle: Werte immer frisch aus der Tabelle */
-  function elioDtDaten(r){ const d=r.inhalt||{}, q=d.quelle&&elioAusGet(d.quelle); if(!q||q.art!=="tabelle") return d; return Object.assign({},d,elioTbDiagrammDaten(q)||{beschriftungen:[],reihen:[]}); }
-  function elioAusNeuZeichnen(id){ const s=document.querySelector("#elio-seite .elio-sinhalt"); if(s&&ELIO._ausAkt===id){ s.dataset.mount=""; elioSeiteFill(); } }
-  function elioDtHTML(r){ const d=elioDtDaten(r), t=d.typ||"balken", q=d.quelle&&elioAusGet(d.quelle), B=d.beschriftungen||[], R=d.reihen||[], hat=R.some(x=>x.werte&&x.werte.length), n=elioArtNeu("daten");
-    const tab=R.length?`<div class="elio-dtab"><table><thead><tr><th></th>${R.map(x=>`<th>${esc0(x.name||"")}</th>`).join("")}</tr></thead><tbody>${Array.from({length:Math.max(B.length,...R.map(x=>x.werte.length))},(_,i)=>`<tr><td>${esc0(B[i]==null?"":B[i])}</td>${R.map(x=>`<td class="z">${x.werte[i]==null?"":elioZahlText(+x.werte[i])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:"";
-    const inh=hat?`<div class="elio-dtc" id="elio-dtc">${elioDtSvg(d)}</div>${q?`<p class="elio-dthin">Die Werte kommen aus der Tabelle „${esc0(q.titel)}“ – Änderungen dort erscheinen hier automatisch.</p>`:tab}`
-      :`<div class="elio-dtleer">${elioKachel(n[1],fi(n[2]))}<b>${q?"In der Tabelle stehen noch keine Zahlen":"Noch keine Daten"}</b><p>${q?`Trag in „${esc0(q.titel)}“ links die Bezeichnungen und daneben die Zahlen ein – das Diagramm zeichnet sich dann selbst.`:"Wähle eine Tabelle als Datenquelle, trag die Werte in eine neue Tabelle ein oder bitte Elio, ein Diagramm zu machen."}</p>
-        <div class="elio-dtlk">${q?`<button class="elio-akn" data-elio="dttab">${sv(I_TAB)}<span>Tabelle öffnen</span></button>`:`<button class="elio-akn" data-elio="pmenu" data-m="dtq">${sv(I_TAB)}<span>Tabelle wählen</span></button><button class="elio-akn" data-p="dtwerte">${PLUS}<span>Werte eingeben</span></button>`}</div></div>`;
-    return elioAusKopf(r,(q?elioAKn("dttab","Verknüpfte Tabelle öffnen",I_TAB,"Tabelle"):hat?elioAKn("dttab","Werte als Tabelle bearbeiten",I_TAB,"Tabelle"):"")+(hat?elioAKn("dtsvg","Als Bild herunterladen",I_DL,"Bild"):""))+
-      `<div class="elio-dtw">${inh}</div>`+elioPille(elioPk("typ","balken","","Balkendiagramm","Balken",t==="balken"?"akt":"")+elioPk("typ","linie","","Liniendiagramm","Linie",t==="linie"?"akt":"")+elioPk("typ","kreis","","Kreisdiagramm","Kreis",t==="kreis"?"akt":"")+ELIO_PTR+elioPm("dtq",I_TAB,"Datenquelle")); }
-  function elioDtNach(){}
-  function elioDtPng(r){ const svg=elioDtSvg(elioDtDaten(r),1280,720).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" ')
-      .replace(/<svg([^>]*)>/,'<svg$1><style>text{font:22px Arial,sans-serif;fill:#4A4D55}.lg{fill:#1b1b1f}.gl{stroke:#E3E5EA}.gl.null{stroke:#9AA0AA}
