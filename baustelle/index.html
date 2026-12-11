@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.274">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.275">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -2333,7 +2333,7 @@ body.sf-an nav.navbar.navbar{padding-bottom:200px!important}
 .sf-ic .sf-n{position:absolute;top:-7px;right:-9px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--primary);color:#fff;font-size:11px;box-shadow:0 0 0 2px var(--sc-low)}
 .sf-z.an .sf-ic .sf-n{background:var(--primary);color:#fff;box-shadow:0 0 0 2px var(--sec-c)}
 /* PC-Seitenleiste: alle Symbole auf einer Linie (Mitte 38 px), das Profilbild ringsum gleich weit vom Rand seiner Pille (10 px) */
-@media (min-width:1024px) and (hover:hover) and (pointer:fine){ :root body nav.navbar.navbar .nav-item{padding:0 14px!important} }
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){ :root body nav.navbar.navbar .nav-item{padding:0 6px 0 14px!important} }
 .ma-ruf{font-weight:500;color:var(--on-sv)}
 .pill.stufe{background:var(--sec-c);color:var(--on-sec-c)}
 .ma-pillen{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:6px}
@@ -4713,6 +4713,9 @@ body.vff-an{overflow:hidden}
 .nfc-auf{margin-top:12px}.nfc-auf>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-radius:16px;background:var(--sc);font-weight:600;font-size:15px}
 .nfc-auf>summary::-webkit-details-marker{display:none}.nfc-auf>summary::after{content:"";width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .2s}
 .nfc-auf[open]>summary::after{transform:rotate(-135deg);margin-top:4px}.nfc-auf>section,.nfc-auf>.card{margin-top:8px}
+/* Normen & Vorschriften: Regelwerk hinter dem Titel, Filter-Chips (11.12.2026) */
+.nr-norm{font-size:12.5px;font-weight:600;color:var(--on-sv);margin-top:2px}
+.nr-fam{margin:4px 0 14px;flex-wrap:wrap}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
@@ -9780,8 +9783,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-hbsek{font-size:12.5px;font-weight:600;color:var(--on-sv,#4A4D55);margin:14px 0 4px;padding:0 10px}
     .elio-hbz{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;border:0;background:transparent;text-align:left;font:500 14px var(--font,system-ui,sans-serif);color:var(--on-surface,#1b1b1f);padding:9px 10px;border-radius:10px;cursor:pointer}
     .elio-hbz:hover{background:color-mix(in srgb,var(--on-surface,#1b1b1f) 6%,transparent)}
-    .elio-hbz span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .elio-hbz small{color:var(--on-sv,#4A4D55);font-size:12px;flex:none}
+    .elio-hbz span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+    .elio-hbz small{color:var(--on-sv,#4A4D55);font-size:12px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .elio-hbz:has(small){flex-direction:column;align-items:flex-start;gap:1px}
     .elio-hbleer{color:var(--on-sv,#4A4D55);font-size:13.5px;margin:16px 10px}
     .elio-hbapp .narrow{max-width:none;padding:0;margin:0}
     .elio-hbapp .hb-info{margin-top:18px}
@@ -12694,35 +12698,40 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
      Quellen unter einer Antwort öffnen sich hier statt im Vollbild; „wie Dokumente, direkt in Elio“).
      Nur lesen. Ohne Artikel: Liste mit Suche, Klick öffnet den Artikel im selben Reiter. Stil: handbuch.css */
   const ELIO_HBGLYPH="M5 2h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM7 5v1.5h6V5zM7 8.5V10h6V8.5z";
-  const elioHbBuch=b=>b==="normen"?"Normen und Vorschriften":"Betriebshandbuch";
-  function elioHbListe(q){ q=String(q||"").trim().toLowerCase(); const A=elioArtikel().filter(a=>!q||(a.titel+" "+(a.norm||"")+" "+a.inhalt).toLowerCase().includes(q));
+  const elioHbBuch=b=>b==="normen"?"Normen & Vorschriften":"Betriebshandbuch";
+  function elioHbListe(q,buch){ q=String(q||"").trim().toLowerCase(); const A=elioArtikel().filter(a=>(!buch||a.buch===buch)&&(!q||(a.titel+" "+(a.norm||"")+" "+a.inhalt).toLowerCase().includes(q)));
     if(!A.length) return `<p class="elio-hbleer">${q?"Nichts gefunden.":"Noch keine Artikel geladen – die kommen mit dem Abgleich der Übersicht."}</p>`;
     return ["handbuch","normen"].map(b=>{ const L=A.filter(a=>a.buch===b).sort((x,y)=>String(x.titel).localeCompare(String(y.titel),"de")); if(!L.length) return "";
-      return `<div class="elio-hbsek">${elioHbBuch(b)}</div>`+L.map(a=>`<button class="elio-hbz" data-elio="hbart" data-id="${esc0(a.id)}"><span>${esc0(a.titel)}</span>${a.norm?`<small>${esc0(a.norm)}</small>`:""}</button>`).join(""); }).join(""); }
+      return (buch?"":`<div class="elio-hbsek">${elioHbBuch(b)}</div>`)+L.map(a=>`<button class="elio-hbz" data-elio="hbart" data-id="${esc0(a.id)}"><span>${esc0(a.titel)}</span>${a.norm?`<small>${esc0(a.norm)}</small>`:""}</button>`).join(""); }).join(""); }
   /* Inhalt 1:1 wie in der Übersicht (Max 11.12.2026: „mit den Grafiken, 1:1 übertragen“): deren eigene Darstellung samt Schaubildern.
      Bearbeiten/Vorschläge bleiben in der App. Fenster ohne Handbuch-Code (aus EVSE usw. geöffnet): einfache Darstellung. */
   function elioHbInhalt(a){ try{ const f=a.buch==="normen"?(typeof nrArtikel==="function"?nrArtikel:null):(typeof hbArtikel==="function"?hbArtikel:null);
       if(f) return `<div class="elio-hbapp">${f(a.id)}</div>`; }catch(e){}
     return (a.norm?`<p class="elio-hbnorm">${esc0(a.norm)}</p>`:"")+(elioMd(a.inhalt)||"<p>Für diesen Artikel ist noch kein Text hinterlegt.</p>"); }
-  const elioHbAkt=()=>(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt&&x.typ==="hb");
-  elioModul({ art:"handbuch", reihe:70, ausgabe:false, name:"Nachschlagen", farbe:"#B45309", glyph:ELIO_HBGLYPH,
-    reiter:{ typ:"hb", neu:"hbneu", farbe:"#B45309",
-      html:r=>{ const a=r.aid&&elioArtikel().find(x=>String(x.id)===String(r.aid));
-        if(a) return `<div class="elio-rbar"><button class="elio-kb2" data-elio="hbliste" title="Alle Artikel">${sv('<path d="M19 12H5M11 6l-6 6 6 6"/>')}</button><b class="elio-rt">${esc0(elioHbBuch(a.buch))}</b><span class="elio-sp"></span></div>
-          <div class="elio-linh elio-hb"><h2 class="elio-hbt">${esc0(a.titel)}</h2>${elioHbInhalt(a)}</div>`;
-        return `<div class="elio-rbar"><label class="elio-urlw elio-hbsuch">${sv('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>')}<input class="elio-url" id="elio-hbq" value="${esc0(r.q||"")}" placeholder="Handbuch und Normen durchsuchen" autocomplete="off" spellcheck="false"></label></div>
-          <div class="elio-linh elio-hb" id="elio-hbl">${r.aid?`<p class="elio-hbleer">Dieser Artikel ist hier nicht mehr vorhanden.</p>`:""}${elioHbListe(r.q)}</div>`; },
-      nach:()=>{ document.querySelectorAll(".elio-hbapp .hb-fuss,.elio-hbapp .hb-vor,.elio-hbapp .hb-entwurf").forEach(x=>x.remove());
-        document.querySelectorAll(".elio-hbapp").forEach(w=>{ if(w._an) return; w._an=1; w.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest('[data-act="hbCk"],[data-act="hbCkNeu"]')) setTimeout(()=>{ try{ elioSeiteFill(); }catch(_){} },60); }); });
-        const i=document.getElementById("elio-hbq"); if(i&&!i._an){ i._an=1; i.addEventListener("input",()=>{ const r=elioHbAkt(); if(r) r.q=i.value; const l=document.getElementById("elio-hbl"); if(l) l.innerHTML=elioHbListe(i.value); }); } },
-      laden:r=>({typ:"hb",titel:r.titel||"Nachschlagen",aid:r.aid||"",key:r.key||""}),
-      aktionen:{
-        hbneu:()=>{ elioDMenuZu(); elioSeiteAuf({typ:"hb",titel:"Nachschlagen",aid:""}); },
-        hbart:t=>{ const r=elioHbAkt(), a=elioArtikel().find(x=>String(x.id)===String(t.dataset.id)); if(!r||!a) return; r.aid=a.id; r.titel=a.titel; r.key="hb-"+a.id; elioSeiteFill(); },
-        hbliste:()=>{ const r=elioHbAkt(); if(!r) return; r.aid=""; r.titel="Nachschlagen"; r.key=""; elioSeiteFill(); } } } });
+  /* Zwei getrennte Bücher (Max 11.12.2026): Betriebshandbuch (Reiter „hb“) und Normen & Vorschriften (Reiter „nr“) */
+  const elioHbTyp=b=>b==="normen"?"nr":"hb";
+  const elioHbAkt=()=>(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt&&(x.typ==="hb"||x.typ==="nr"));
+  function elioHbBuchModul(buch,reihe,farbe,glyph){ const typ=elioHbTyp(buch), name=elioHbBuch(buch);
+    elioModul({ art:buch, reihe, ausgabe:false, name, farbe, glyph,
+      reiter:{ typ, neu:typ+"neu", farbe,
+        html:r=>{ const a=r.aid&&elioArtikel().find(x=>String(x.id)===String(r.aid)&&x.buch===buch);
+          if(a) return `<div class="elio-rbar"><button class="elio-kb2" data-elio="hbliste" title="Alle Artikel">${sv('<path d="M19 12H5M11 6l-6 6 6 6"/>')}</button><b class="elio-rt">${esc0(name)}</b><span class="elio-sp"></span></div>
+            <div class="elio-linh elio-hb"><h2 class="elio-hbt">${esc0(a.titel)}</h2>${elioHbInhalt(a)}</div>`;
+          return `<div class="elio-rbar"><label class="elio-urlw elio-hbsuch">${sv('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>')}<input class="elio-url" id="elio-hbq" value="${esc0(r.q||"")}" placeholder="${esc0(name)} durchsuchen" autocomplete="off" spellcheck="false"></label></div>
+            <div class="elio-linh elio-hb" id="elio-hbl">${r.aid?`<p class="elio-hbleer">Dieser Artikel ist hier nicht mehr vorhanden.</p>`:""}${elioHbListe(r.q,buch)}</div>`; },
+        nach:()=>{ document.querySelectorAll(".elio-hbapp .hb-fuss,.elio-hbapp .hb-vor,.elio-hbapp .hb-entwurf").forEach(x=>x.remove());
+          document.querySelectorAll(".elio-hbapp").forEach(w=>{ if(w._an) return; w._an=1; w.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest('[data-act="hbCk"],[data-act="hbCkNeu"]')) setTimeout(()=>{ try{ elioSeiteFill(); }catch(_){} },60); }); });
+          const i=document.getElementById("elio-hbq"); if(i&&!i._an){ i._an=1; i.addEventListener("input",()=>{ const r=elioHbAkt(); if(r) r.q=i.value; const l=document.getElementById("elio-hbl"); if(l) l.innerHTML=elioHbListe(i.value,r&&r.typ==="nr"?"normen":"handbuch"); }); } },
+        laden:r=>({typ,titel:r.titel||name,aid:r.aid||"",key:r.key||""}),
+        aktionen:Object.assign({[typ+"neu"]:()=>{ elioDMenuZu(); elioSeiteAuf({typ,titel:name,aid:""}); }},
+          buch==="handbuch"?{
+            hbart:t=>{ const r=elioHbAkt(), a=elioArtikel().find(x=>String(x.id)===String(t.dataset.id)); if(!r||!a) return; r.aid=a.id; r.titel=a.titel; r.key=elioHbTyp(a.buch)+"-"+a.id; elioSeiteFill(); },
+            hbliste:()=>{ const r=elioHbAkt(); if(!r) return; r.aid=""; r.titel=elioHbBuch(r.typ==="nr"?"normen":"handbuch"); r.key=""; elioSeiteFill(); } }:{}) } }); }
+  elioHbBuchModul("handbuch",70,"#B45309",ELIO_HBGLYPH);
+  elioHbBuchModul("normen",71,"#1D4ED8","M10 2l7 3v5c0 4.2-2.9 7.3-7 8-4.1-.7-7-3.8-7-8V5zM7 8.5V10h6V8.5zM7 11.5V13h4v-1.5z");
   /* Quelle unter einer Antwort im Seitenbereich öffnen (PC-Fenster); mobil bleibt der Leser */
   function elioHbOeffnen(id,buch){ const a=elioArtikel().find(x=>String(x.id)===String(id)); if(!a) return false;
-    elioSeiteAuf({typ:"hb",titel:a.titel,aid:a.id,key:"hb-"+a.id}); return true; }
+    const typ=elioHbTyp(a.buch); elioSeiteAuf({typ,titel:a.titel,aid:a.id,key:typ+"-"+a.id}); return true; }
   /* Elio-Modul Tabelle – Rechenkern, austauschbar (Max 11.12.2026). Die Tabelle spricht nur über ELIO_RK mit dem Kern.
      Heute steckt IronCalc 0.9.1 dahinter (MIT oder Apache-2.0, liegt unter /vendor/ironcalc/, 2,5 MB, wird erst geladen,
      wenn eine Tabelle aufgeht). Ein anderer Kern muss nur dasselbe liefern:
@@ -14086,7 +14095,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.274 · 11.12.2026";
+const APP_VERSION="1.97.275 · 11.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};

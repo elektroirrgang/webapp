@@ -13,14 +13,21 @@ function nrAlle(){ let saved=[]; try{ if(typeof live==="function") saved=live("n
 const nrArt=id=>nrAlle().find(a=>a.id===id)||null;
 const nrKapT=k=>(NR_KAPITEL.find(([x])=>x===k)||[,""])[1];
 
-let NR_Q="";
+let NR_Q="", NR_F="";
+/* Filter nach Regelwerk (Max/Chef 11.12.2026): VDE, DGUV usw. – ein Beitrag kann zu mehreren gehören (z. B. „DIN EN 60204-1 (VDE 0113-1)“) */
+const NR_FAM=[["vde","DIN VDE",n=>/VDE/i.test(n)],["en","DIN EN",n=>/\bEN\s?\d/i.test(n)],["dguv","DGUV",n=>/DGUV/i.test(n)],["trbs","TRBS",n=>/TRBS/i.test(n)],
+  ["recht","Gesetze & Verordnungen",n=>/ArbSchG|BetrSichV|BGB|StGB|Verordnung|ArbStättV|GefStoffV/i.test(n)]];
+const nrFam=a=>NR_FAM.filter(([,,t])=>t(String(a.norm||""))).map(([k])=>k);
+const nrNorm=a=>a.norm?`<div class="nr-norm">${esc(a.norm)}</div>`:"";
 function nrUebersicht(kap){ const A=nrAlle(), q=NR_Q.trim().toLowerCase();
   let L=A; if(q) L=L.filter(a=>(typeof suPasst==="function"?suPasst(q,a.titel,a.inhalt,a.norm):((a.titel+" "+a.inhalt+" "+(a.norm||"")).toLowerCase().includes(q))));
+  if(NR_F) L=L.filter(a=>nrFam(a).includes(NR_F));
   /* Hervorgehoben: Artikel im neuen Aufbau (mit Schaubild und Quellen) */
-  const o={b:"nr",v:"nr",kapitel:NR_KAPITEL,A:L,auf:"nrAuf",suche:!!q,hervor:{titel:"Mit Schaubild",A:L.filter(a=>Array.isArray(a.quellen)&&/\[\[[a-z]+\]\]/.test(a.inhalt||""))},leer:q?"Nichts gefunden.":"Hier ist gerade nichts."};
+  const o={b:"nr",v:"nr",kapitel:NR_KAPITEL,A:L,auf:"nrAuf",suche:!!q||!!NR_F,status:nrNorm,hervor:{titel:"Mit Schaubild",A:L.filter(a=>Array.isArray(a.quellen)&&/\[\[[a-z]+\]\]/.test(a.inhalt||""))},leer:q?"Nichts gefunden.":"Hier ist gerade nichts."};
   if(kap) return `<div class="narrow hb nr buch">${buchKapitel(o,kap)}</div>`;
   return `<div class="narrow hb nr buch">
     ${buchSuche("nr","nrQ",NR_Q,"In Normen suchen",true)}
+    <div class="chips nr-fam">${[["","Alle"],...NR_FAM.filter(([k])=>A.some(a=>nrFam(a).includes(k)))].map(([k,t])=>`<button type="button" class="chip" data-act="nrFam" data-k="${k}" aria-pressed="${NR_F===k}">${esc(t)}</button>`).join("")}</div>
     ${buchStart(o)}
     <p class="hint">Eigene Zusammenfassungen nach gängiger Praxis (DIN/VDE, DGUV) – <b>keine Normtexte im Wortlaut</b>. Maßgeblich ist immer die Original-Norm. Bei Sicherheits- und Normfragen im Zweifel Rücksprache mit dem Meister.</p></div>`; }
 
@@ -44,6 +51,7 @@ function nrStellen(a){
 const nrKuerzlich=()=>{ try{ return nrAlle().filter(a=>a.frei&&String(a.frei.am||"")>=new Date(Date.now()-14*864e5).toISOString().slice(0,10)); }catch(e){ return []; } };
 
 /* Eigene Handler (wie beim Handbuch), damit normen.js in sich geschlossen bleibt */
+document.addEventListener("click",e=>{ const el=e.target.closest&&e.target.closest('[data-act="nrFam"]'); if(el){ NR_F=el.dataset.k||""; if(typeof render==="function") render(); } });
 document.addEventListener("click",e=>{ const el=e.target.closest&&e.target.closest('[data-act="nrAuf"]'); if(el&&typeof go==="function") go(nav.v==="nr"&&nav.kap?{v:"nr",id:el.dataset.id,von:{v:"nr",kap:nav.kap}}:{v:"nr",id:el.dataset.id}); });
 document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target&&e.target.closest){ const el=e.target.closest('[data-act="nrAuf"]'); if(el){ e.preventDefault(); el.click(); } } });
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="nrQ"){ NR_Q=e.target.value; const pos=e.target.selectionStart; if(typeof render==="function") render(); const q=document.getElementById("nrQ"); if(q){ q.focus(); try{ q.setSelectionRange(pos,pos); }catch(x){} } } });
