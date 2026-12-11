@@ -185,6 +185,16 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
     Ein alter Import ohne Wochenliste zeigt statt falscher Zahlen „Einmal neu einlesen“.
   - Schnittstelle: keine öffentliche Ezubis-API gefunden (Stand 11.12.2026) – Übergabe bleibt Kopieren.
 
+## Reaktionen und Rückmeldungen (1.97.305, Max 11.12.2026)
+
+- **Emoji per Rechtsklick** auf eine Nachricht (👍 👎 ❤️ 😂 😮 🤔): zeigt die Stimmung; geht als „[Der Mitarbeiter hat … reagiert]“
+  im Verlauf an Elio. Gespeichert als `reakt` an der Nachricht. Markierter Text behält das normale Rechtsklick-Menü.
+- **Daumen unter der Antwort = Rückmeldung zur Auswertung**, nicht für den Chat: je Antwort ein Eintrag mit ID (`rm-…`) in
+  `<dataFolder>/elio/_rueckmeldungen/<id>.json` (Frage, Antwort, Gründe, Text, Nutzer, Rolle, Modell, Version, Schritte, Dauer).
+  Ohne Verbindung wartet er in `elio_rm_warte` und wird beim nächsten Abgleich geschickt; Daumen zurücknehmen löscht den Eintrag.
+- **Modul „Rückmeldungen“** (nur Entwickler): Liste mit Filter Gut/Schlecht und JSON-Export. Claude lernt daraus nicht von selbst –
+  die Auswertung fließt von Hand ins Handbuch, die Normen oder Elios Anweisungen.
+
 ## Offene Punkte (Stand 11.12.2026)
 
 1. Claudes Menüs für Dashboard, Docs, Sheets und Whiteboard 1:1 ansehen (mit Max am Firmen-PC in Chrome) und
