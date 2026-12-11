@@ -44,7 +44,7 @@ async function fmOeffnen(quelle,ersetze){
       <span class="fm-mitte"><button class="fm-b" data-fz="undo" aria-label="Rückgängig" title="Rückgängig">${fmIc("undo")}</button><button class="fm-b" data-fz="redo" aria-label="Wiederholen" title="Wiederholen">${fmIc("redo")}</button></span>
       <button class="fm-ok" data-fz="ok">Fertig</button></div>
     <div class="fm-werkz"><span class="fm-gr" role="toolbar" aria-label="Werkzeuge">${FM_WZ.map(([k,l])=>knopf(k,l)).join("")}</span>
-      <span class="fm-gr" aria-label="Farbe">${FM_FARBEN.map(([c,n])=>`<button class="fm-farbe" data-fz="farbe" data-v="${c}" style="--f:${c}" aria-pressed="${c===FM_CFG.farbe}" aria-label="${n}" title="${n}"></button>`).join("")}</span>
+      <span class="fm-gr" aria-label="Farbe">${FM_FARBEN.map(([c,n])=>`<button class="fm-farbe" data-fz="farbe" data-v="${c}" style="--f:${c}" aria-pressed="${c===FM_CFG.farbe}" aria-label="${n}" title="${n}"></button>`).join("")}${fmEigenKnopf(FM_CFG.farbe)}${typeof farbWahlPC==="function"&&farbWahlPC()?`<button class="fm-farbe fm-plus" data-fz="farbeNeu" aria-label="Eigene Farbe" title="Eigene Farbe"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>`:""}</span>
       <span class="fm-gr" aria-label="Stärke">${FM_DICKE.map((_,i)=>`<button class="fm-b fm-d" data-fz="dicke" data-v="${i}" aria-pressed="${i===FM_CFG.dicke}" aria-label="Stärke ${i+1}" title="${["Dünn","Mittel","Dick"][i]}"><i style="--d:${[4,7,11][i]}px"></i></button>`).join("")}
         <button class="fm-b fm-weg" data-fz="weg" aria-label="Markierung löschen" title="Ausgewählte Markierung löschen" hidden>${fmIc("weg")}</button></span></div>
     <div class="fm-flaeche"><canvas></canvas><p class="fm-tipp" id="fmTipp"></p></div>
@@ -150,8 +150,12 @@ async function fmFertig(){ if(!FM) return; if(!FM.formen.length){ fmZu(); return
   const c=document.createElement("canvas"); c.width=FM.W; c.height=FM.H; const x=c.getContext("2d"); x.drawImage(FM.img,0,0); FM.formen.forEach(f=>fmForm(x,f,1));
   const data=c.toDataURL("image/jpeg",.9), ers=FM.ersetze; fmZu();
   try{ await ers(data); toast("Markiertes Foto gespeichert"); }catch(e){ console.error(e); toast("Speichern hat nicht geklappt"); } }
+/* eigene Farbe (nur am PC, gemeinsamer Farbwähler aus src/farbwahl.js – Max 11.12.2026) */
+const fmEigenKnopf=c=>c&&!FM_FARBEN.some(x=>x[0]===c)?`<button class="fm-farbe eigen" data-fz="farbe" data-v="${c}" style="--f:${c}" aria-pressed="${c===FM_CFG.farbe}" aria-label="Eigene Farbe" title="${c}"></button>`:"";
 function fmKlick(e){ const b=e.target.closest("[data-fz]"); if(!b||!FM) return; const a=b.dataset.fz;
   if(a==="wz"){ FM_CFG.wz=b.dataset.v; fmCfgSichern(); if(FM_CFG.wz!=="auswahl"&&FM_CFG.wz!=="text") FM.sel=-1; fmKnoepfe(); fmTipp(); fmMalen(); }
+  else if(a==="farbeNeu"){ farbWahl({anker:b,wert:FM_CFG.farbe,leer:null,ok:c=>{ if(!c||!FM) return; const ov=b.parentNode, alt=ov&&ov.querySelector(".fm-farbe.eigen"); if(alt) alt.remove();
+      if(ov&&!FM_FARBEN.some(x=>x[0]===c)) b.insertAdjacentHTML("beforebegin",fmEigenKnopf(c)); FM_CFG.farbe=c; fmCfgSichern(); if(FM.sel>=0){ fmMerken(); FM.formen[FM.sel].c=c; } fmKnoepfe(); fmMalen(); }}); }
   else if(a==="farbe"){ FM_CFG.farbe=b.dataset.v; fmCfgSichern(); if(FM.sel>=0){ fmMerken(); FM.formen[FM.sel].c=b.dataset.v; } fmKnoepfe(); fmMalen(); }
   else if(a==="dicke"){ FM_CFG.dicke=+b.dataset.v; fmCfgSichern(); if(FM.sel>=0){ fmMerken(); FM.formen[FM.sel].d=+b.dataset.v; } fmKnoepfe(); fmMalen(); }
   else if(a==="undo") fmUndo(); else if(a==="redo") fmRedo(); else if(a==="weg") fmWeg();

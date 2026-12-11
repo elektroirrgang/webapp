@@ -109,10 +109,12 @@
       let t=(pct?v*100:v).toLocaleString("de-DE",{minimumFractionDigits:dez,maximumFractionDigits:dez,useGrouping:/#,#|0,0/.test(o)}); if(pct) t+="%"; if(n.includes("€")) t+=" €"; return t; }
     return elioTbAnzeige(v); }
   const ELIO_RD={thin:"1px solid",hair:"1px solid",dotted:"1px dotted",dashed:"1px dashed",dashDot:"1px dashed",dashDotDot:"1px dashed",medium:"2px solid",mediumdashed:"2px dashed",mediumDashed:"2px dashed",mediumdashdot:"2px dashed",mediumdashdotdot:"2px dashed",slantdashdot:"2px dashed",thick:"3px solid",double:"3px double"};
+  /* Dark Mode (Max 11.12.2026): gespeichert bleibt die echte Farbe (Excel), angezeigt wird sie im Dunkeln gespiegelt (fwDunkel aus src/farbwahl.js) */
+  const elioTbDunkel=(c,art)=>typeof fwDunkel==="function"&&fwDunkel(c,art)||c;
   function elioTbCss(f){ if(!f) return ""; let s=""; if(f.b) s+="font-weight:700;"; if(f.i) s+="font-style:italic;";
     const d=[f.u&&"underline",f.s&&"line-through"].filter(Boolean); if(d.length) s+=`text-decoration:${d.join(" ")};`;
     if(/^(left|center|right|justify)$/.test(f.al||"")) s+=`text-align:${f.al};`; if(f.va) s+=`vertical-align:${f.va==="center"?"middle":f.va==="top"?"top":"bottom"};`; if(f.wr) s+="white-space:normal;";
-    if(f.sz) s+=`font-size:${Math.round(f.sz*130/11)/10}px;`; if(f.fg) s+=`color:${f.fg};`; if(f.bg) s+=`background:${f.bg};`;
+    if(f.sz) s+=`font-size:${Math.round(f.sz*130/11)/10}px;`; if(f.fg) s+=`--zf:${f.fg};--zfd:${elioTbDunkel(f.fg,"text")};color:var(--zfa,var(--zf));`; if(f.bg) s+=`--zb:${f.bg};--zbd:${elioTbDunkel(f.bg,"flaeche")};background:var(--zba,var(--zb));`;
     for(const [k,p] of [["t","top"],["r","right"],["b","bottom"],["l","left"]]){ const t=f.rd&&f.rd[k]; if(t){ const [st,col]=String(t).split(" "); s+=`border-${p}:${ELIO_RD[st]||"1px solid"} ${col||"#000"};`; } }
     return s.replace(/["<>]/g,""); }
   function elioTbHTML(r){ return elioAusKopf(r,elioAKn("tbcsv","Dieses Blatt als CSV herunterladen",I_DL,"CSV")+elioAKn("tbxlsx","Als Excel-Datei herunterladen",I_DL,"Excel"))+
@@ -158,6 +160,7 @@
       else if(e.key==="Escape"){ e.preventDefault(); ende(false); } else if((e.key==="ArrowUp"||e.key==="ArrowDown")&&start!=null){ e.preventDefault(); ende(true,e.key==="ArrowUp"?-1:1,0); } e.stopPropagation(); });
     inp.addEventListener("blur",()=>ende(true)); }
   /* Format auf die Markierung: fett/kursiv/unterstrichen umschalten, Ausrichtung, Farben, Zahlenformat */
+  function elioTbFmtAkt(x){ const S=ELIO.tbSel||{r:0,c:0}; return (elioTbBl(x).fmt||{})[S.r+":"+S.c]||{}; }
   function elioTbFormat(x,k,v){ const b=elioTbBereich(x), bl=elioTbBl(x), F=bl.fmt=bl.fmt||{}, Z=[];
     for(let r=b.r0;r<=b.r1;r++) for(let c=b.c0;c<=b.c1;c++) Z.push(r+":"+c);
     const an=(k==="b"||k==="i"||k==="u")?!Z.every(q=>F[q]&&F[q][k]):null;
@@ -211,6 +214,7 @@
   /* Drop-down (Excel: Datenüberprüfung „Liste“): blatt.dd = [{bereich:"E2:E20", werte:[…]} oder {bereich, quelle:"Listen!A1:A5"}].
      Die Farben der Optionen kommen aus der Reihenfolge (wie bei Claude) und gibt es nur in Elio. */
   const ELIO_DDF=["#5F6368","#15A34A","#B4232F","#CA8A04","#2563EB","#7C3AED","#EA580C","#0891B2","#DB2777"];
+  const elioTbDdF=(d,v,k)=>(d&&d.farben&&d.farben[v])||ELIO_DDF[k%ELIO_DDF.length];
   function elioTbDdAn(x,r,c,bl){ return ((bl||elioTbBl(x)).dd||[]).find(d=>{ const B=elioTbBer(d.bereich); return B&&r>=B.r0&&r<=B.r1&&c>=B.c0&&c<=B.c1; }); }
   function elioTbDdWerte(x,d){ if(Array.isArray(d.werte)) return d.werte.map(String);
     const m=/^(?:('(?:[^']|'')+'|[^!]+)!)?(.+)$/.exec(String(d.quelle||"").replace(/^=/,"")); if(!m) return [];
@@ -218,22 +222,29 @@
     const H=elioTbRechner(x), Z=I.blaetter[bi].zeilen||[], o=[];
     for(let r=B.r0;r<=Math.min(B.r1,B.r0+300);r++) for(let c=B.c0;c<=B.c1;c++){ const v=(Z[r]||[])[c]; if(v!=null&&v!=="") o.push(H.text(bi,r,c)); } return [...new Set(o)]; }
   function elioTbDdSetzen(b,d){ const B=elioTbBer(d&&d.bereich); if(!B) return false; const ref=elioTbRef(B.r0,B.c0,B.r1,B.c1);
+    const alt=(b.dd||[]).find(q=>q.bereich===ref&&q.farben), fa=d.farben&&typeof d.farben==="object"?d.farben:alt&&alt.farben;
     b.dd=(b.dd||[]).filter(q=>{ const Q=elioTbBer(q.bereich); return Q&&!(Q.r0<=B.r1&&Q.r1>=B.r0&&Q.c0<=B.c1&&Q.c1>=B.c0); });
-    if(Array.isArray(d.werte)&&d.werte.length) b.dd.push({bereich:ref,werte:[...new Set(d.werte.map(v=>String(v).trim()).filter(Boolean))].slice(0,60)});
+    if(Array.isArray(d.werte)&&d.werte.length){ const W=[...new Set(d.werte.map(v=>String(v).trim()).filter(Boolean))].slice(0,60), F={};
+      if(fa) W.forEach(v=>{ const c=typeof fwHex==="function"?fwHex(fa[v]):""; if(c) F[v]=c; });
+      b.dd.push({bereich:ref,werte:W,...(Object.keys(F).length?{farben:F}:{})}); }
     if(!b.dd.length) delete b.dd; return true; }
   function elioTbDdZelle(d,W,txt){ const k=W.indexOf(txt), ch=`<i>${sv(I_CHEV)}</i>`;
     if(txt==="") return `<span class="elio-tbddc">${sv(I_CHEV)}</span>`;
-    return k>=0?`<span class="elio-tbdd" style="--f:${ELIO_DDF[k%ELIO_DDF.length]}">${esc0(txt)}${ch}</span>`:`<span class="elio-tbdd x" title="Steht nicht in der Liste">${esc0(txt)}${ch}</span>`; }
-  function elioTbDdMenue(x,td){ const S=ELIO.tbSel||{r:0,c:0}, d=elioTbDdAn(x,S.r,S.c); if(!d||!td) return; const W=elioTbDdWerte(x,d), bi=elioTbAi(x);
+    return k>=0?`<span class="elio-tbdd" style="--f:${elioTbDdF(d,txt,k)}">${esc0(txt)}${ch}</span>`:`<span class="elio-tbdd x" title="Steht nicht in der Liste">${esc0(txt)}${ch}</span>`; }
+  function elioTbDdMenue(x,td){ const S=ELIO.tbSel||{r:0,c:0}, d=elioTbDdAn(x,S.r,S.c); if(!d||!td) return; const W=elioTbDdWerte(x,d), bi=elioTbAi(x), pc=typeof farbWahlPC==="function"&&farbWahlPC();
     const roh=(elioTbZ(x)[S.r]||[])[S.c], akt=roh==null||roh===""?"":elioTbRechner(x).text(bi,S.r,S.c);
-    const html=`<div class="elio-mkopf">${esc0(elioSpalte(S.c)+(S.r+1))} auswählen</div>`+W.map((v,k)=>`<div class="elio-tbddz"><button class="elio-mi${v===akt?" akt":""}" data-p="ddwahl" data-v="${esc0(v)}"><span class="elio-tbdd" style="--f:${ELIO_DDF[k%ELIO_DDF.length]}">${esc0(v)}</span></button>${d.werte?`<button class="elio-tbddx" data-p="ddentf" data-v="${esc0(v)}" title="Option entfernen">${sv('<path d="M7 7l10 10M17 7L7 17"/>')}</button>`:""}</div>`).join("")+
+    const html=`<div class="elio-mkopf">${esc0(elioSpalte(S.c)+(S.r+1))} auswählen</div>`+W.map((v,k)=>`<div class="elio-tbddz"><button class="elio-mi${v===akt?" akt":""}" data-p="ddwahl" data-v="${esc0(v)}"><span class="elio-tbdd" style="--f:${elioTbDdF(d,v,k)}">${esc0(v)}</span></button>${pc?`<button class="elio-tbddx elio-tbddfb" data-p="ddfarbe" data-v="${esc0(v)}" title="Farbe ändern"><i style="--f:${elioTbDdF(d,v,k)}"></i></button>`:""}${d.werte?`<button class="elio-tbddx" data-p="ddentf" data-v="${esc0(v)}" title="Option entfernen">${sv('<path d="M7 7l10 10M17 7L7 17"/>')}</button>`:""}</div>`).join("")+
       (W.length?"":`<p class="elio-mleer">Die Liste ist leer.</p>`)+(akt?`<button class="elio-mi" data-p="ddwahl" data-v=""><span>Zelle leeren</span></button>`:"")+`<div class="elio-mtr"></div>`+
       (d.werte?`<button class="elio-mi" data-p="ddneu" data-v="">${sv('<path d="M12 5v14M5 12h14"/>')}<span>Option hinzufügen</span></button>`:`<p class="elio-mleer">Die Optionen kommen aus ${esc0(d.quelle)}.</p>`)+
       `<button class="elio-mi" data-p="dd" data-v="weg">${sv('<path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13"/>')}<span>Drop-down entfernen</span></button>`;
     ELIO._tbDdTd=td; ELIO._frei={key:"tbdd",html}; elioDMenu("tbdd",td); }
   function elioTbDdBefehl(x,p,v){ const S=ELIO.tbSel||{r:0,c:0}, bl=elioTbBl(x), d=elioTbDdAn(x,S.r,S.c);
     if(p==="ddwahl"){ elioTbSetzen(x,S.r,S.c,v); elioAusSpeichern(x); elioTbZeichnen(x); return; }
-    if(p==="ddentf"&&d&&d.werte){ d.werte=d.werte.filter(w=>w!==v); elioAusSpeichern(x); elioTbZeichnen(x); return; }
+    if(p==="ddentf"&&d&&d.werte){ d.werte=d.werte.filter(w=>w!==v); if(d.farben){ delete d.farben[v]; if(!Object.keys(d.farben).length) delete d.farben; } elioAusSpeichern(x); elioTbZeichnen(x); return; }
+    /* Farbe einer Option: gemeinsamer Farbwähler (nur am PC), „Automatisch“ = Farbe aus der Reihenfolge */
+    if(p==="ddfarbe"&&d){ const td=document.querySelector(`#elio-tbw td[data-r="${S.r}"][data-c="${S.c}"]`);
+      farbWahl({anker:td,wert:(d.farben||{})[v]||"",leer:"Automatisch",ok:c=>{ const y=elioAusGet(x.id)||x, e=elioTbDdAn(y,S.r,S.c); if(!e) return;
+        e.farben=Object.assign({},e.farben); if(c) e.farben[v]=c; else delete e.farben[v]; if(!Object.keys(e.farben).length) delete e.farben; elioAusSpeichern(y); elioTbZeichnen(y); },zu:()=>{}}); return; }
     if(p==="ddneu"&&d&&d.werte){ const td=document.querySelector(`#elio-tbw td[data-r="${S.r}"][data-c="${S.c}"]`); ELIO._frei={key:"tbddneu",html:""}; elioDMenu("tbddneu",td);
       elioDMenuEingabe("Option hinzufügen","","z. B. In Arbeit",t=>{ const y=elioAusGet(x.id)||x, e=elioTbDdAn(y,S.r,S.c); if(!t||!e||!e.werte) return; if(!e.werte.includes(t)) e.werte.push(t); elioTbSetzen(y,S.r,S.c,t); elioAusSpeichern(y); elioTbZeichnen(y); }); return; }
     if(p==="dd"){ const b=elioTbBereich(x);
@@ -488,10 +499,12 @@
           `<button class="elio-mi" data-p="blatt" data-v="links"${a>0?"":" disabled"}>${sv('<path d="M15 6l-6 6 6 6"/>')}<span>Nach links</span></button><button class="elio-mi" data-p="blatt" data-v="rechts"${a<n-1?"":" disabled"}>${sv('<path d="M9 6l6 6-6 6"/>')}<span>Nach rechts</span></button><div class="elio-mtr"></div>`+
           `<button class="elio-mi" data-p="blatt" data-v="aus"${sicht>1?"":" disabled"}>${sv('<path d="M3 3l18 18"/><path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-2.6 3.2M6.6 6.6C4.3 8.1 3 12 3 12s4 6 9 6a9 9 0 0 0 4.4-1.1"/>')}<span>Tabellenblatt ausblenden</span></button><div class="elio-mtr"></div>`+
           `<button class="elio-mi rot" data-tbweg="1"${n>1?"":" disabled"}>${TRASH}<span>Tabellenblatt löschen</span></button>`; } },
+    /* am PC: gemeinsamer Farbwähler wie bei Claude statt der Farbreihe (src/farbwahl.js) */
+    farben:{ tbfg:x=>({p:"fg",wert:elioTbFmtAkt(x).fg||"",leer:"Automatisch"}), tbbg:x=>({p:"bg",wert:elioTbFmtAkt(x).bg||"",leer:"Keine Füllung"}) },
     befehl:(r,p,v)=>{ if(p==="blatt"){ elioTbBlatt(r,v); return; }
       if(p==="stat"){ try{ localStorage.setItem("elio_tb_stat",v); }catch(_){} elioTbStatus(r); return; }
       if(p==="ddneu"){ elioTbDdBefehl(r,p,v); return; }
-      if(p==="dd"||p==="ddwahl"||p==="ddentf") elioTbDdBefehl(r,p,v==="an"?"":v); else if(p==="kx") elioTbKx(r,v); else if(p==="b"||p==="i"||p==="u") elioTbFormat(r,p); else if(p==="al"||p==="fg"||p==="bg"||p==="n") elioTbFormat(r,p,v); else if(p==="verb") elioTbVerbinden(r); else if(p==="diag") elioTbZuDaten(r);
+      if(p==="dd"||p==="ddwahl"||p==="ddentf"||p==="ddfarbe") elioTbDdBefehl(r,p,v==="an"?"":v); else if(p==="kx") elioTbKx(r,v); else if(p==="b"||p==="i"||p==="u") elioTbFormat(r,p); else if(p==="al"||p==="fg"||p==="bg"||p==="n") elioTbFormat(r,p,v); else if(p==="verb") elioTbVerbinden(r); else if(p==="diag") elioTbZuDaten(r);
       const w=document.getElementById("elio-tbw"); if(w&&ELIO._ausAkt===r.id) w.focus({preventScroll:true}); },
     aktionen:{ tbcsv:elioTbCsv, tbxlsx:elioTbBericht },
     /* angehängte CSV- und Excel-Dateien: Knopf „Bearbeiten“ macht daraus eine Tabelle */
@@ -501,7 +514,7 @@
     elio:{ wofuer:"tabelle (Materialliste, Messwerte, Stromkreisliste, Berechnung mit Formeln)", liste:"Tabellen",
       felder:{ zeilen:{type:"array",items:{type:"array",items:{type:"string"}},description:"nur tabelle: alle Zeilen eines Blatts, erste Zeile = Spaltenköpfe. Zahlen mit Komma (0,82). Formeln wie in Excel, deutsche Funktionsnamen mit ; als Trenner – es gibt fast alle Excel-Funktionen, z. B. =SUMME(C2:C9), =B2*C2, =WENN(D2<=0,4;\"i.O.\";\"zu hoch\"), =SVERWEIS(A2;Preise!A:B;2;FALSCH), =XVERWEIS(…), =SUMMEWENN(…), =ZÄHLENWENN(…), =WENNFEHLER(…), =RUNDEN(…;2), =HEUTE(). Bezug auf ein anderes Blatt: Blattname!A1"},
         blaetter:{type:"array",description:"nur tabelle: Mappe mit mehreren Blättern wie in Excel – statt zeilen. Jedes Blatt {name, zeilen}",items:{type:"object",properties:{name:{type:"string"},zeilen:{type:"array",items:{type:"array",items:{type:"string"}}}},required:["name","zeilen"]}},
-        dropdowns:{type:"array",description:"nur tabelle: Drop-down-Listen wie in Excel (Datenüberprüfung), z. B. {bereich:\"E2:E30\",werte:[\"Offen\",\"Geprüft\",\"Mangel\"]}; blatt optional; leere werte entfernen das Drop-down",items:{type:"object",properties:{bereich:{type:"string"},werte:{type:"array",items:{type:"string"}},blatt:{type:"string"}},required:["bereich","werte"]}},
+        dropdowns:{type:"array",description:"nur tabelle: Drop-down-Listen wie in Excel (Datenüberprüfung), z. B. {bereich:\"E2:E30\",werte:[\"Offen\",\"Geprüft\",\"Mangel\"]}; blatt optional; leere werte entfernen das Drop-down; farben optional je Option als Hex, z. B. {\"Mangel\":\"#DC2626\"} (sonst automatisch)",items:{type:"object",properties:{bereich:{type:"string"},werte:{type:"array",items:{type:"string"}},farben:{type:"object",additionalProperties:{type:"string"}},blatt:{type:"string"}},required:["bereich","werte"]}},
         blatt:{type:"string",description:"nur tabelle beim Ändern: Name des Blatts, für das zeilen oder zeilen_anhaengen gelten (fehlt = das offene Blatt; neuer Name = neues Blatt)"} },
       felderAendern:{ zeilen_anhaengen:{type:"array",items:{type:"array",items:{type:"string"}},description:"nur tabelle: diese Zeilen hinten anhängen (ohne Spaltenköpfe) – für große Tabellen aus PDFs in Teilen"},
         zellen:{type:"array",description:"nur tabelle: Teiländerung – einzelne Zellen setzen, z. B. {zelle:\"C4\",wert:\"12,5\"}, eine Formel {zelle:\"D10\",wert:\"=SUMME(D2:D9)\"} oder in einem anderen Blatt {zelle:\"Preise!B3\",wert:\"4,20\"}; leerer wert leert die Zelle. Alles andere bleibt, wie es ist.",items:{type:"object",properties:{zelle:{type:"string"},wert:{type:"string"}},required:["zelle","wert"]}} },

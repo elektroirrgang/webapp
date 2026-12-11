@@ -67,3 +67,8 @@
     .elio-tbkf{display:flex;align-items:center;gap:8px;margin:2px 4px;padding:0 10px;height:38px;border-radius:10px;background:var(--sc-low,#F5F5F7);color:#B4232F}
     .elio-tbkf svg{width:17px;height:17px;flex:none}
     .elio-tbkf input{flex:1;min-width:200px;border:0;outline:none;background:transparent;font:14px var(--font,system-ui,sans-serif);color:var(--on-surface,#1b1b1f)}
+    /* Text- und Füllfarbe im Dark Mode gespiegelt anzeigen (gespeichert bleibt die echte Farbe, Max 11.12.2026) */
+    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .elio-tb td{--zfa:var(--zfd);--zba:var(--zbd)}}
+    :root[data-theme="dark"] .elio-tb td{--zfa:var(--zfd);--zba:var(--zbd)}
+    /* Farbe einer Drop-down-Option ändern (am PC) */
+    .elio-tbddfb i{width:14px;height:14px;border-radius:50%;background:var(--f)}

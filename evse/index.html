@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.273">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.274">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -1037,6 +1037,44 @@ body[data-speichert="1"] .avatar::after{display:block!important;background:var(-
 .tb-kopf.pc{flex:1;align-self:stretch;display:flex;align-items:center;padding-right:12px}
 .tb-kopf:not(.pc){padding:2px 0 10px}
 body.kopf-oben .edk-platz{display:none!important}
+/* Farbwähler für alle Apps (src/farbwahl.js) – wie bei Claude, Flächen und Ring statt Rahmen, passt sich Hell/Dunkel an */
+#fwBg{position:fixed;inset:0;z-index:2147483610}
+.fw{position:fixed;z-index:2147483611;width:282px;box-sizing:border-box;padding:12px 14px 14px;border-radius:20px;background:var(--sc-high,#F1F3F4);color:var(--on-surface,#1B1B1F);
+  box-shadow:0 12px 32px rgba(0,0,0,.24),0 2px 6px rgba(0,0,0,.12);font-size:14px;animation:fwAuf .14s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fw{background:var(--sc-highest,#353537)}}
+:root[data-theme="dark"] .fw{background:var(--sc-highest,#353537)}
+@keyframes fwAuf{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.fw-tabs{display:flex;gap:4px;margin-bottom:12px}
+.fw-tabs button{border:0;background:transparent;color:var(--on-sv,#4A4D55);font:inherit;font-weight:600;font-size:13.5px;height:30px;padding:0 13px;border-radius:15px;cursor:pointer}
+.fw-tabs button[aria-pressed="true"]{background:color-mix(in srgb,var(--on-surface,#1B1B1F) 10%,transparent);color:var(--on-surface,#1B1B1F)}
+.fw-g{display:grid;grid-template-columns:repeat(8,26px);gap:6px}
+.fw-g+.fw-g{margin-top:12px}.fw-st{row-gap:6px}
+.fw-sw{width:26px;height:26px;padding:0;border:0;border-radius:7px;background:var(--c);cursor:pointer;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--on-surface,#1B1B1F) 12%,transparent)}
+@media (hover:hover) and (pointer:fine){:where(html:not(.per-finger)) .fw-sw:hover{transform:scale(1.1)}}
+.fw-sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--sc-high,#F1F3F4),0 0 0 4px var(--on-surface,#1B1B1F)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fw-sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--sc-highest,#353537),0 0 0 4px var(--on-surface,#E3E3E3)}}
+:root[data-theme="dark"] .fw-sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--sc-highest,#353537),0 0 0 4px var(--on-surface,#E3E3E3)}
+.fw-plus{--c:color-mix(in srgb,var(--on-surface,#1B1B1F) 8%,transparent);display:grid;place-items:center;box-shadow:none;color:var(--on-sv,#4A4D55)}
+.fw-plus svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.fw-leer{display:flex;align-items:center;gap:10px;width:100%;height:34px;margin:0 0 10px;padding:0 8px 0 4px;border:0;border-radius:10px;background:transparent;color:inherit;font:inherit;cursor:pointer;text-align:left}
+.fw-leer[aria-pressed="true"]{background:color-mix(in srgb,var(--on-surface,#1B1B1F) 8%,transparent)}@media (hover:hover) and (pointer:fine){:where(html:not(.per-finger)) .fw-leer:hover{background:color-mix(in srgb,var(--on-surface,#1B1B1F) 8%,transparent)}}
+.fw-leer i{flex:none;width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,transparent 46%,#E5484D 46%,#E5484D 54%,transparent 54%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--on-surface,#1B1B1F) 22%,transparent)}
+.fw-t{margin:14px 0 8px;font-size:12.5px;font-weight:700;color:var(--on-sv,#4A4D55)}
+.fw-sv{--h:red;position:relative;height:150px;border-radius:12px;cursor:crosshair;touch-action:none;background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,var(--h))}
+.fw-svk,.fw-huek{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;box-shadow:0 0 0 2.5px #fff,0 1px 4px rgba(0,0,0,.45);pointer-events:none}
+.fw-hue{position:relative;height:14px;margin:14px 0 0;border-radius:7px;cursor:pointer;touch-action:none;background:linear-gradient(to right,#f00,#ff0 17%,#0f0 33%,#0ff 50%,#00f 67%,#f0f 83%,#f00)}
+.fw-huek{top:50%;background:transparent}
+.fw-zeile{display:flex;align-items:center;gap:8px;margin-top:14px}
+.fw-pip{flex:none;width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:10px;background:color-mix(in srgb,var(--on-surface,#1B1B1F) 8%,transparent);color:inherit;cursor:pointer}
+.fw-pip svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fw-vor{flex:none;width:34px;height:34px;border-radius:10px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--on-surface,#1B1B1F) 12%,transparent)}
+.fw-hex{flex:1;min-width:0;height:34px;box-sizing:border-box;padding:0 10px;border:0;border-radius:10px;background:color-mix(in srgb,var(--on-surface,#1B1B1F) 8%,transparent);color:inherit;font:inherit;font-variant-numeric:tabular-nums;text-transform:uppercase;outline:none}
+.fw-hex:focus{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--on-surface,#1B1B1F) 35%,transparent)}
+.fw-kn{display:flex;justify-content:flex-end;gap:6px;margin-top:14px}
+.fw-kn button{height:34px;padding:0 14px;border:0;border-radius:17px;font:inherit;font-weight:600;cursor:pointer}
+.fw-tx{background:transparent;color:var(--on-sv,#4A4D55)}@media (hover:hover) and (pointer:fine){:where(html:not(.per-finger)) .fw-tx:hover{background:color-mix(in srgb,var(--on-surface,#1B1B1F) 8%,transparent)}}
+.fw-ok{background:var(--primary,#C8102E);color:var(--on-primary,#fff)}
+
 /* Oberer Rand: --sat = Statusleiste. iPad als Home-Bildschirm-App (iPadOS 26/27): das System legt eine milchige Fläche über den
    oberen Rand, die man nicht abschalten kann (WebKit-Fehler 301994) – Kopfzeile, Tab-Leiste und alles oben verankerte rücken
    deshalb 16 pt nach unten, und der Streifen hinter der Statusleiste ist auf iPhone und iPad Hintergrundfarbe statt Rot. */
@@ -2670,6 +2708,7 @@ body.fm-offen{overflow:hidden}
 .fm-d i{display:block;width:var(--d);height:var(--d);border-radius:50%;background:currentColor}
 .fm-farbe{width:30px;height:30px;border:0;border-radius:50%;background:var(--f);cursor:pointer;padding:0;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);-webkit-tap-highlight-color:transparent}
 .fm-farbe[aria-pressed="true"]{box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--on-surface)}
+.fm-plus{--f:color-mix(in srgb,var(--on-surface) 10%,transparent);display:grid;place-items:center;box-shadow:none;color:var(--on-sv)}.fm-plus svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .fm-txt{height:44px;padding:0 14px;border:0;border-radius:22px;background:var(--sc-high,#ECEDF1);color:var(--on-surface);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
 .fm-ok{height:44px;padding:0 20px;border:0;border-radius:22px;background:var(--fab,#E11D2F);color:var(--on-fab,#fff);font:inherit;font-size:16px;font-weight:700;cursor:pointer;flex:none}
 .fm-flaeche{position:relative;flex:1;min-height:0;overflow:hidden}
@@ -3117,6 +3156,7 @@ body:has(.gv-aktbar) #app{padding-bottom:190px}
 .ka-farben{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .ka-f{width:36px;height:36px;border-radius:50%;border:0;cursor:pointer;font:600 11px var(--font);color:var(--on-surface);background:var(--sc-high)}
 .ka-f[aria-pressed="true"]{box-shadow:0 0 0 3px var(--surface),0 0 0 5.5px var(--on-surface)}
+.ka-plus{display:grid;place-items:center;color:var(--on-sv)}.ka-plus svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .ka-vorschau{margin-top:16px;padding:16px;border-radius:16px;background:var(--sc-high);display:flex;justify-content:center}.ka-vorschau .kd-poi{position:static}
 .ka-vorschau .kd-poi{--kk:var(--surface)}
 .ka-icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;margin-top:6px;max-height:190px;overflow:auto}
@@ -7241,7 +7281,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.273 · 11.12.2026";
+const APP_VERSION="1.97.274 · 11.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -12517,6 +12557,91 @@ document.addEventListener("input",e=>{ const t=e.target; if(t&&t.id==="nfcNotiz"
 
 /* Benachrichtigungen: Aufträge und Materialanforderungen öffnen in der Übersicht */
 const ML_FREMD={auftraege:"../uebersicht/",materialanf:"../uebersicht/",geraete:"../uebersicht/"};
+/* ===== Farbwähler für alle Apps (Max 11.12.2026: „systemweit solche Pop-ups, erst nur für Desktop“) =====
+   Aufbau wie bei Claude: Reiter „Farben“ (Keine, Graureihe, 8 Farbtöne in 5 Stufen, eigene Farben) und „Eigene“
+   (Farbfeld, Farbton-Regler, Pipette, Hex-Feld). Eigene Farben gelten für alle Apps auf dem Gerät (localStorage irrgang_farben).
+   Nur am PC – Handy und iPad bekommen ein eigenes Konzept; dort bleiben die bisherigen Farbreihen.
+   Aufruf: farbWahl({anker, wert:"#RRGGBB"|"", leer:"Keine"|null, ok:hex=>…})  – hex ist "" für „Keine“. */
+const FW_GRAU=["#1B1B1F","#3C3D42","#5F6368","#868A91","#AEB1B7","#D3D5D9","#ECEDEF","#FFFFFF"];
+/* Spalten: Rot, Orange, Gelb, Grün, Türkis, Blau, Violett, Pink – Zeilen: dunkel → hell */
+const FW_STUFEN=[
+  ["#991B1B","#9A3412","#92400E","#166534","#115E59","#1E40AF","#5B21B6","#9D174D"],
+  ["#DC2626","#EA580C","#D97706","#16A34A","#0D9488","#2563EB","#7C3AED","#DB2777"],
+  ["#EF4444","#F97316","#F59E0B","#22C55E","#14B8A6","#3B82F6","#8B5CF6","#EC4899"],
+  ["#FCA5A5","#FDBA74","#FCD34D","#86EFAC","#5EEAD4","#93C5FD","#C4B5FD","#F9A8D4"],
+  ["#FEE2E2","#FFEDD5","#FEF3C7","#DCFCE7","#CCFBF1","#DBEAFE","#EDE9FE","#FCE7F3"]];
+const FW_NAMEN=["Rot","Orange","Gelb","Grün","Türkis","Blau","Violett","Pink"], FW_STNAMEN=["dunkel","kräftig","mittel","hell","sehr hell"];
+let FW=null;
+/* PC = Maus und kein Touch-Tablet (iPad meldet sich als Mac mit Touch) */
+function farbWahlPC(){ try{ const ua=navigator.userAgent||""; if(/iPhone|iPad|Android|Mobile/i.test(ua)) return false; if(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1) return false;
+  return matchMedia("(hover:hover) and (pointer:fine)").matches; }catch(e){ return false; } }
+const fwHex=c=>{ const m=/^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(String(c||"").trim()); if(!m) return ""; const h=m[1].length===3?m[1].replace(/./g,x=>x+x):m[1]; return "#"+h.toUpperCase(); };
+function fwEigene(){ try{ const a=JSON.parse(localStorage.getItem("irrgang_farben")||"[]"); return Array.isArray(a)?a.map(fwHex).filter(Boolean).slice(-16):[]; }catch(e){ return []; } }
+function fwEigeneSetzen(L){ try{ localStorage.setItem("irrgang_farben",JSON.stringify(L.slice(-16))); }catch(e){} }
+function fwMerken(c){ c=fwHex(c); if(!c||FW_GRAU.includes(c)||FW_STUFEN.some(z=>z.includes(c))) return; fwEigeneSetzen([...fwEigene().filter(x=>x!==c),c]); }
+/* Umrechnung Hex ↔ HSV (Farbfeld) und HSL (Dark Mode) */
+function fwRgb(h){ h=fwHex(h)||"#000000"; return [1,3,5].map(i=>parseInt(h.substr(i,2),16)/255); }
+const fwAusRgb=(r,g,b)=>"#"+[r,g,b].map(v=>Math.round(Math.max(0,Math.min(1,v))*255).toString(16).padStart(2,"0")).join("").toUpperCase();
+function fwHsv(h){ const [r,g,b]=fwRgb(h), mx=Math.max(r,g,b), mn=Math.min(r,g,b), d=mx-mn; let H=0;
+  if(d){ H=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4; H*=60; if(H<0) H+=360; } return [H,mx?d/mx:0,mx]; }
+function fwAusHsv(H,S,V){ const f=n=>{ const k=(n+H/60)%6; return V-V*S*Math.max(0,Math.min(k,4-k,1)); }; return fwAusRgb(f(5),f(3),f(1)); }
+function fwHsl(h){ const [r,g,b]=fwRgb(h), mx=Math.max(r,g,b), mn=Math.min(r,g,b), L=(mx+mn)/2, d=mx-mn; let H=0, S=0;
+  if(d){ S=d/(1-Math.abs(2*L-1)); H=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4; H*=60; if(H<0) H+=360; } return [H,S,L]; }
+function fwAusHsl(H,S,L){ const a=S*Math.min(L,1-L), f=n=>{ const k=(n+H/30)%12; return L-a*Math.max(-1,Math.min(k-3,9-k,1)); }; return fwAusRgb(f(0),f(8),f(4)); }
+/* Dark Mode: gespeichert bleibt die echte Farbe (auch für Excel/PDF), angezeigt wird sie im Dunkeln gespiegelt –
+   dunkle Schrift wird hell, helle Füllung wird dunkel getönt, Farbton bleibt. art = "text" oder "flaeche". */
+function fwDunkel(c,art){ c=fwHex(c); if(!c) return ""; const [H,S,L]=fwHsl(c);
+  if(art==="text"&&L<.5) return fwAusHsl(H,S,.5+(.5-L)*.75); if(art!=="text"&&L>.5) return fwAusHsl(H,S*.85,.5-(L-.5)*.75); return c; }
+
+function fwFeld(c,akt,eigen){ const n=FW_GRAU.indexOf(c), z=FW_STUFEN.findIndex(r=>r.includes(c)), t=n>=0?(n===0?"Schwarz":n===7?"Weiß":"Grau "+n):z>=0?FW_NAMEN[FW_STUFEN[z].indexOf(c)]+" "+FW_STNAMEN[z]:c;
+  return `<button type="button" class="fw-sw${eigen?" eigen":""}" data-fw="wahl" data-v="${c}" style="--c:${c}" aria-pressed="${c===akt}" title="${t}${eigen?" (Rechtsklick entfernt)":""}" aria-label="${t}"></button>`; }
+function fwFarbenHTML(){ const akt=FW.wert, E=fwEigene().slice().reverse();
+  return (FW.leer?`<button type="button" class="fw-leer" data-fw="wahl" data-v="" aria-pressed="${!akt}"><i></i><span>${FW.leer}</span></button>`:"")+
+    `<div class="fw-g">${FW_GRAU.map(c=>fwFeld(c,akt)).join("")}</div><div class="fw-g fw-st">${FW_STUFEN.flat().map(c=>fwFeld(c,akt)).join("")}</div>`+
+    `<div class="fw-t">Eigene Farben</div><div class="fw-g">${E.map(c=>fwFeld(c,akt,1)).join("")}<button type="button" class="fw-sw fw-plus" data-fw="tab" data-t="e" title="Eigene Farbe hinzufügen" aria-label="Eigene Farbe hinzufügen"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button></div>`; }
+function fwEigeneHTML(){ const pip=typeof window.EyeDropper==="function";
+  return `<div class="fw-sv"><i class="fw-svk"></i></div><div class="fw-hue"><i class="fw-huek"></i></div>
+    <div class="fw-zeile">${pip?`<button type="button" class="fw-pip" data-fw="pip" title="Farbe vom Bildschirm aufnehmen" aria-label="Pipette"><svg viewBox="0 0 24 24"><path d="M14.5 5.5l4 4M17 3.5a2.1 2.1 0 0 1 3 3L17.5 9 15 6.5z"/><path d="M15.5 8.5L7 17l-3 1 1-3 8.5-8.5"/></svg></button>`:""}<span class="fw-vor"></span><input class="fw-hex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Hex-Wert"></div>
+    <div class="fw-kn"><button type="button" class="fw-tx" data-fw="tab" data-t="f">Abbrechen</button><button type="button" class="fw-ok" data-fw="ok">Übernehmen</button></div>`; }
+function fwMalen(){ const p=FW&&FW.el; if(!p) return; p.querySelectorAll(".fw-tabs button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.t===FW.tab)));
+  const k=p.querySelector(".fw-k"); k.className="fw-k fw-"+FW.tab; k.innerHTML=FW.tab==="f"?fwFarbenHTML():fwEigeneHTML(); if(FW.tab==="e") fwEigeneZeigen(true); fwPlatz(); }
+function fwEigeneZeigen(hexNeu){ const p=FW.el, [H,S,V]=FW.hsv, c=fwAusHsv(H,S,V), sv=p.querySelector(".fw-sv"); if(!sv) return;
+  sv.style.setProperty("--h",`hsl(${H} 100% 50%)`); p.querySelector(".fw-svk").style.cssText=`left:${S*100}%;top:${(1-V)*100}%;background:${c}`;
+  p.querySelector(".fw-huek").style.left=(H/360*100)+"%"; p.querySelector(".fw-vor").style.background=c; if(hexNeu){ const i=p.querySelector(".fw-hex"); if(i) i.value=c; } }
+function fwPlatz(){ const p=FW&&FW.el; if(!p) return; const r=FW.anker&&FW.anker.isConnected?FW.anker.getBoundingClientRect():FW.r||{left:innerWidth/2,right:innerWidth/2,top:innerHeight/2,bottom:innerHeight/2};
+  FW.r={left:r.left,right:r.right,top:r.top,bottom:r.bottom}; const w=p.offsetWidth, h=p.offsetHeight, rand=8;
+  let left=Math.min(Math.max(rand,r.left),innerWidth-w-rand), top=r.bottom+6; if(FW.oben||top+h>innerHeight-rand) top=r.top-h-6; if(top<rand) top=Math.max(rand,Math.min(innerHeight-h-rand,r.bottom+6));
+  p.style.left=left+"px"; p.style.top=top+"px"; }
+function farbWahl(o){ farbWahlZu(); const wert=fwHex(o.wert);
+  FW={...o,wert,tab:"f",hsv:fwHsv(wert||"#2563EB")};
+  const bg=document.createElement("div"); bg.id="fwBg"; const p=document.createElement("div"); p.id="fwPop"; p.className="fw"; p.setAttribute("role","dialog"); p.setAttribute("aria-label","Farbe wählen");
+  p.innerHTML=`<div class="fw-tabs"><button type="button" data-fw="tab" data-t="f">Farben</button><button type="button" data-fw="tab" data-t="e">Eigene</button></div><div class="fw-k"></div>`;
+  document.body.append(bg,p); FW.el=p; FW.bg=bg;
+  /* Klicks bleiben im Farbwähler – sonst schließt der Klick daneben auch Dialog oder Menü darunter */
+  bg.addEventListener("pointerdown",e=>e.preventDefault()); bg.addEventListener("click",e=>{ e.stopPropagation(); farbWahlZu(); }); bg.addEventListener("contextmenu",e=>{ e.preventDefault(); farbWahlZu(); });
+  p.addEventListener("mousedown",e=>{ if(!e.target.closest("input")) e.preventDefault(); });
+  p.addEventListener("click",fwKlick); p.addEventListener("pointerdown",fwZieh);
+  p.addEventListener("contextmenu",e=>{ const t=e.target.closest(".fw-sw.eigen"); if(!t) return; e.preventDefault(); fwEigeneSetzen(fwEigene().filter(x=>x!==t.dataset.v)); fwMalen(); });
+  p.addEventListener("input",e=>{ if(!e.target.classList.contains("fw-hex")) return; const c=fwHex(e.target.value); if(c){ FW.hsv=fwHsv(c); fwEigeneZeigen(false); } });
+  p.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.classList.contains("fw-hex")){ e.preventDefault(); fwOk(); } });
+  fwMalen(); }
+function farbWahlZu(){ if(!FW) return; const f=FW; FW=null; f.el&&f.el.remove(); f.bg&&f.bg.remove(); if(f.zu) try{ f.zu(); }catch(e){} }
+function fwFertig(c){ const ok=FW&&FW.ok; farbWahlZu(); if(ok) ok(c); }
+function fwOk(){ const i=FW.el.querySelector(".fw-hex"), c=fwHex(i&&i.value)||fwAusHsv(...FW.hsv); fwMerken(c); fwFertig(c); }
+async function fwKlick(e){ e.stopPropagation(); const t=e.target.closest("[data-fw]"); if(!t||!FW) return; const a=t.dataset.fw;
+  if(a==="tab"){ FW.tab=t.dataset.t; fwMalen(); if(FW.tab==="e"){ const i=FW.el.querySelector(".fw-hex"); if(i){ i.focus(); i.select(); } } return; }
+  if(a==="wahl"){ fwFertig(fwHex(t.dataset.v)); return; }
+  if(a==="ok"){ fwOk(); return; }
+  if(a==="pip"){ try{ const r=await new window.EyeDropper().open(); const c=fwHex(r&&r.sRGBHex); if(c&&FW){ FW.hsv=fwHsv(c); fwEigeneZeigen(true); } }catch(_){} } }
+function fwZieh(e){ const f=e.target.closest(".fw-sv,.fw-hue"); if(!f||!FW||e.button) return; e.preventDefault(); const hue=f.classList.contains("fw-hue");
+  const zu=ev=>{ const r=f.getBoundingClientRect(), x=Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width)), y=Math.max(0,Math.min(1,(ev.clientY-r.top)/r.height));
+    if(hue) FW.hsv=[Math.min(x*360,359.9),FW.hsv[1],FW.hsv[2]]; else FW.hsv=[FW.hsv[0],x,1-y]; fwEigeneZeigen(true); };
+  zu(e); try{ f.setPointerCapture(e.pointerId); }catch(_){}
+  const mv=ev=>zu(ev), up=()=>{ f.removeEventListener("pointermove",mv); f.removeEventListener("pointerup",up); f.removeEventListener("pointercancel",up); };
+  f.addEventListener("pointermove",mv); f.addEventListener("pointerup",up); f.addEventListener("pointercancel",up); }
+addEventListener("keydown",e=>{ if(FW&&e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); farbWahlZu(); } },true);
+addEventListener("resize",()=>{ if(FW) fwPlatz(); });
+
 /* Kundenansicht – gemeinsam für Übersicht, EVSE, Baustelle und E-Check (tools/build.py setzt es ein).
    Eckdaten mit Schnellknöpfen, kleine Karte mit Anhaltspunkten, Ansprechpartner mit Rolle.
    kdOben(r,kind,ss) = Eckdaten + Karte; kontakteView(kind,r); Ablage kommt aus dateien.js. */
@@ -12963,15 +13088,17 @@ function karteEinstView(){ const C=kaCfg(), r=DB.einstellungen.get("karte")||{};
       return `<div class="ka-z${an?"":" aus"}"><button type="button" class="ka-k" data-act="kaArt" data-v="${k}"><i style="background:${C.farbe(k)}"><svg viewBox="0 0 24 24"><path d="${pfad}"/></svg></i><b>${esc(t)}</b><small>${an?"wird gezeigt":"ausgeblendet"}</small></button>
         <button type="button" class="kx-tk" data-act="kaAuf" data-i="${i}" ${i?"":"disabled"} aria-label="${esc(t)} nach oben">↑</button><button type="button" class="kx-tk" data-act="kaAb" data-i="${i}" ${i<C.rang.length-1?"":"disabled"} aria-label="${esc(t)} nach unten">↓</button></div>`; }).join("")}</div>
     <div class="sec-lbl" style="margin-top:22px">Markierung des Kunden</div>
-    <div class="ka-farben">${["",...KA_FARBEN].map(f=>`<button type="button" class="ka-f${f?"":" std"}" data-act="kaPin" data-v="${f}" aria-pressed="${(r.pin||"")===f}" style="${f?`background:${f}`:""}" aria-label="${f||"Standard"}">${f?"":"Std"}</button>`).join("")}</div>
+    <div class="ka-farben">${["",...KA_FARBEN,...(r.pin&&!KA_FARBEN.includes(r.pin)?[r.pin]:[])].map(f=>`<button type="button" class="ka-f${f?"":" std"}" data-act="kaPin" data-v="${f}" aria-pressed="${(r.pin||"")===f}" style="${f?`background:${f}`:""}" aria-label="${f||"Standard"}">${f?"":"Std"}</button>`).join("")}${kaPlus("kaPinNeu","")}</div>
     <div class="kx-knoepfe" style="margin-top:24px"><button type="button" class="btn-tonal" data-act="kaStd">Alles auf Standard</button><button type="button" class="btn-tonal" data-act="kaNeu">Gemerkte Punkte neu suchen</button></div></div>`; }
+/* eigene Farbe über den gemeinsamen Farbwähler (src/farbwahl.js) – nur am PC (Max 11.12.2026) */
+const kaPlus=(act,k)=>typeof farbWahlPC==="function"&&farbWahlPC()?`<button type="button" class="ka-f ka-plus" data-act="${act}" data-k="${k}" aria-label="Eigene Farbe" title="Eigene Farbe"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>`:"";
 function kaArtDlg(k){ const C=kaCfg(), [t]=POI_ART[k], pfad=C.icon(k), akt=((DB.einstellungen.get("karte")||{}).arten||{})[k]||{};
   dialog(t,`<div class="knx-seg">${[["1","zeigen"],["0","ausblenden"]].map(([v,x])=>`<button type="button" data-act="kaAn" data-k="${k}" data-v="${v}" aria-pressed="${(C.an(k)?"1":"0")===v}">${x}</button>`).join("")}</div>
-    <div class="lbl" style="margin-top:14px">Farbe</div><div class="ka-farben">${KA_FARBEN.map(f=>`<button type="button" class="ka-f" data-act="kaFarbe" data-k="${k}" data-v="${f}" aria-pressed="${C.farbe(k).toLowerCase()===f.toLowerCase()}" style="background:${f}" aria-label="${f}"></button>`).join("")}</div>
+    <div class="lbl" style="margin-top:14px">Farbe</div><div class="ka-farben">${[...KA_FARBEN,...(akt.farbe&&!KA_FARBEN.some(f=>f.toLowerCase()===akt.farbe.toLowerCase())?[akt.farbe]:[])].map(f=>`<button type="button" class="ka-f" data-act="kaFarbe" data-k="${k}" data-v="${f}" aria-pressed="${C.farbe(k).toLowerCase()===f.toLowerCase()}" style="background:${f}" aria-label="${f}"></button>`).join("")}${kaPlus("kaFarbeNeu",k)}</div>
     <div class="lbl" style="margin-top:14px">Symbol</div><div class="ka-icons">${Object.entries(KA_ICONS).map(([n,pf])=>`<button type="button" class="ka-ic" data-act="kaIcon" data-k="${k}" data-v="${n}" aria-pressed="${pfad===pf}" aria-label="${n}"><svg viewBox="0 0 24 24"><path d="${pf}"/></svg></button>`).join("")}</div>
     <div class="ka-vorschau"><span class="kd-poi zeig"><i style="--poi:${C.farbe(k)}"><svg viewBox="0 0 24 24"><path d="${pfad}"/></svg></i><span>${esc(t)}</span></span></div>`,
     `<button class="btn-text" data-act="kaArtStd" data-k="${k}">Standard</button><span style="flex:1"></span><button class="btn-text" data-act="cancel">Fertig</button>`); }
-document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="ka"]'); if(!b||!["kaRad","kaMax","kaAbst","kaArt","kaAuf","kaAb","kaPin","kaStd","kaNeu","kaAn","kaFarbe","kaArtStd","kaIcon"].includes(b.dataset.act)) return; e.stopPropagation();
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="ka"]'); if(!b||!["kaRad","kaMax","kaAbst","kaArt","kaAuf","kaAb","kaPin","kaStd","kaNeu","kaAn","kaFarbe","kaArtStd","kaIcon","kaPinNeu","kaFarbeNeu"].includes(b.dataset.act)) return; e.stopPropagation();
   const a=b.dataset.act, v=b.dataset.v, k=b.dataset.k, y=scrollY, neu=()=>{ render(); scrollTo(0,y); };
   if(a==="kaRad"){ kaSpeichern(r=>r.radius=+v); neu(); return; }
   if(a==="kaMax"){ kaSpeichern(r=>r.max=+v); neu(); return; }
@@ -12979,6 +13106,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(a==="kaArt"){ kaArtDlg(v); return; }
   if(a==="kaAuf"||a==="kaAb"){ const R=kaCfg().rang.slice(), i=+b.dataset.i, j=a==="kaAuf"?i-1:i+1; if(j<0||j>=R.length) return; [R[i],R[j]]=[R[j],R[i]]; kaSpeichern(r=>r.rang=R); neu(); return; }
   if(a==="kaPin"){ kaSpeichern(r=>{ if(v) r.pin=v; else delete r.pin; }); neu(); return; }
+  if(a==="kaPinNeu"){ farbWahl({anker:b,wert:(DB.einstellungen.get("karte")||{}).pin||"",leer:"Standard",ok:c=>{ kaSpeichern(r=>{ if(c) r.pin=c; else delete r.pin; }); neu(); }}); return; }
+  if(a==="kaFarbeNeu"){ farbWahl({anker:b,wert:kaCfg().farbe(k),leer:null,ok:c=>{ if(!c) return; kaSpeichern(r=>{ r.arten=r.arten||{}; (r.arten[k]=r.arten[k]||{}).farbe=c; }); kaArtDlg(k); neu(); }}); return; }
   if(a==="kaStd"){ kaSpeichern(r=>{ ["radius","max","abstand","pin","arten","rang"].forEach(x=>delete r[x]); }); neu(); toast("Karte auf Standard"); return; }
   if(a==="kaNeu"){ if(META.poi2){ META.poi2={}; metaSave(); } toast("Wird beim nächsten Öffnen einer Kundenkarte neu gesucht"); return; }
   if(a==="kaAn"||a==="kaFarbe"||a==="kaArtStd"||a==="kaIcon"){ kaSpeichern(r=>{ r.arten=r.arten||{}; const o=r.arten[k]=r.arten[k]||{}; if(a==="kaAn") o.an=v==="1"; if(a==="kaFarbe") o.farbe=v; if(a==="kaIcon") o.icon=v; if(a==="kaArtStd"){ delete o.farbe; delete o.icon; } }); kaArtDlg(k); neu(); return; } },true);
@@ -13884,7 +14013,7 @@ async function fmOeffnen(quelle,ersetze){
       <span class="fm-mitte"><button class="fm-b" data-fz="undo" aria-label="Rückgängig" title="Rückgängig">${fmIc("undo")}</button><button class="fm-b" data-fz="redo" aria-label="Wiederholen" title="Wiederholen">${fmIc("redo")}</button></span>
       <button class="fm-ok" data-fz="ok">Fertig</button></div>
     <div class="fm-werkz"><span class="fm-gr" role="toolbar" aria-label="Werkzeuge">${FM_WZ.map(([k,l])=>knopf(k,l)).join("")}</span>
-      <span class="fm-gr" aria-label="Farbe">${FM_FARBEN.map(([c,n])=>`<button class="fm-farbe" data-fz="farbe" data-v="${c}" style="--f:${c}" aria-pressed="${c===FM_CFG.farbe}" aria-label="${n}" title="${n}"></button>`).join("")}</span>
+      <span class="fm-gr" aria-label="Farbe">${FM_FARBEN.map(([c,n])=>`<button class="fm-farbe" data-fz="farbe" data-v="${c}" style="--f:${c}" aria-pressed="${c===FM_CFG.farbe}" aria-label="${n}" title="${n}"></button>`).join("")}${fmEigenKnopf(FM_CFG.farbe)}${typeof farbWahlPC==="function"&&farbWahlPC()?`<button class="fm-farbe fm-plus" data-fz="farbeNeu" aria-label="Eigene Farbe" title="Eigene Farbe"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>`:""}</span>
       <span class="fm-gr" aria-label="Stärke">${FM_DICKE.map((_,i)=>`<button class="fm-b fm-d" data-fz="dicke" data-v="${i}" aria-pressed="${i===FM_CFG.dicke}" aria-label="Stärke ${i+1}" title="${["Dünn","Mittel","Dick"][i]}"><i style="--d:${[4,7,11][i]}px"></i></button>`).join("")}
         <button class="fm-b fm-weg" data-fz="weg" aria-label="Markierung löschen" title="Ausgewählte Markierung löschen" hidden>${fmIc("weg")}</button></span></div>
     <div class="fm-flaeche"><canvas></canvas><p class="fm-tipp" id="fmTipp"></p></div>
@@ -13990,8 +14119,12 @@ async function fmFertig(){ if(!FM) return; if(!FM.formen.length){ fmZu(); return
   const c=document.createElement("canvas"); c.width=FM.W; c.height=FM.H; const x=c.getContext("2d"); x.drawImage(FM.img,0,0); FM.formen.forEach(f=>fmForm(x,f,1));
   const data=c.toDataURL("image/jpeg",.9), ers=FM.ersetze; fmZu();
   try{ await ers(data); toast("Markiertes Foto gespeichert"); }catch(e){ console.error(e); toast("Speichern hat nicht geklappt"); } }
+/* eigene Farbe (nur am PC, gemeinsamer Farbwähler aus src/farbwahl.js – Max 11.12.2026) */
+const fmEigenKnopf=c=>c&&!FM_FARBEN.some(x=>x[0]===c)?`<button class="fm-farbe eigen" data-fz="farbe" data-v="${c}" style="--f:${c}" aria-pressed="${c===FM_CFG.farbe}" aria-label="Eigene Farbe" title="${c}"></button>`:"";
 function fmKlick(e){ const b=e.target.closest("[data-fz]"); if(!b||!FM) return; const a=b.dataset.fz;
   if(a==="wz"){ FM_CFG.wz=b.dataset.v; fmCfgSichern(); if(FM_CFG.wz!=="auswahl"&&FM_CFG.wz!=="text") FM.sel=-1; fmKnoepfe(); fmTipp(); fmMalen(); }
+  else if(a==="farbeNeu"){ farbWahl({anker:b,wert:FM_CFG.farbe,leer:null,ok:c=>{ if(!c||!FM) return; const ov=b.parentNode, alt=ov&&ov.querySelector(".fm-farbe.eigen"); if(alt) alt.remove();
+      if(ov&&!FM_FARBEN.some(x=>x[0]===c)) b.insertAdjacentHTML("beforebegin",fmEigenKnopf(c)); FM_CFG.farbe=c; fmCfgSichern(); if(FM.sel>=0){ fmMerken(); FM.formen[FM.sel].c=c; } fmKnoepfe(); fmMalen(); }}); }
   else if(a==="farbe"){ FM_CFG.farbe=b.dataset.v; fmCfgSichern(); if(FM.sel>=0){ fmMerken(); FM.formen[FM.sel].c=b.dataset.v; } fmKnoepfe(); fmMalen(); }
   else if(a==="dicke"){ FM_CFG.dicke=+b.dataset.v; fmCfgSichern(); if(FM.sel>=0){ fmMerken(); FM.formen[FM.sel].d=+b.dataset.v; } fmKnoepfe(); fmMalen(); }
   else if(a==="undo") fmUndo(); else if(a==="redo") fmRedo(); else if(a==="weg") fmWeg();
@@ -15011,6 +15144,11 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-tbkf{display:flex;align-items:center;gap:8px;margin:2px 4px;padding:0 10px;height:38px;border-radius:10px;background:var(--sc-low,#F5F5F7);color:#B4232F}
     .elio-tbkf svg{width:17px;height:17px;flex:none}
     .elio-tbkf input{flex:1;min-width:200px;border:0;outline:none;background:transparent;font:14px var(--font,system-ui,sans-serif);color:var(--on-surface,#1b1b1f)}
+    /* Text- und Füllfarbe im Dark Mode gespiegelt anzeigen (gespeichert bleibt die echte Farbe, Max 11.12.2026) */
+    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .elio-tb td{--zfa:var(--zfd);--zba:var(--zbd)}}
+    :root[data-theme="dark"] .elio-tb td{--zfa:var(--zfd);--zba:var(--zbd)}
+    /* Farbe einer Drop-down-Option ändern (am PC) */
+    .elio-tbddfb i{width:14px;height:14px;border-radius:50%;background:var(--f)}
     /* Elio-Modul whiteboard – automatisch im Kern-Stil eingesetzt */
     /* Whiteboard: Zeichnen-Editor eingebettet statt Vollbild */
     .elio-wbw{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:0 0 12px 12px}
@@ -15435,7 +15573,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
        Zusammen mit viewport interactive-widget=resizes-content sitzt die Eingabe immer sauber
        über der Tastatur – keine Slide-Animation, kein durchblitzender Hintergrund. */
     html:where(:not(.elio-popout)).elio-seite,html:where(:not(.elio-popout)).elio-seite body {overflow:hidden;height:100%;position:static}
-    html:where(:not(.elio-popout)).elio-seite body>*:not(#elio-root) {display:none!important}
+    html:where(:not(.elio-popout)).elio-seite body>*:not(#elio-root):not(#fwPop):not(#fwBg) {display:none!important}
     html:where(:not(.elio-popout)).elio-seite #elio-root {position:static}
     html:where(:not(.elio-popout)).elio-seite .elio-back {display:none!important}
     html:where(:not(.elio-popout)).elio-seite .elio-panel {position:static!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;height:100vh;height:100dvh;max-width:none;width:auto;border-radius:0;box-shadow:none;transition:none;animation:elioSeiteAuf .15s ease-out}
@@ -17625,6 +17763,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   /* Bausteine für die Klappmenüs der Werkzeugleiste – die Menüs selbst liefern die Module (menues) */
   const elioMenuPunkt=(p,v,t,ic)=>`<button class="elio-mi" data-p="${p}" data-v="${v}">${ic?sv(ic):""}<span>${t}</span></button>`;
   const elioFarbwahl=(p,L,leer)=>`<div class="elio-swr">${L.map(c=>`<button class="elio-swb" data-p="${p}" data-v="${c}" style="--c:${c}" title="${c}"></button>`).join("")}</div>${elioMenuPunkt(p,"",leer)}`;
+  /* Farbmenüs der Module (farben:{menü:r=>({p,wert,leer})}): am PC der gemeinsame Farbwähler wie bei Claude (src/farbwahl.js), mobil die Farbreihe */
+  function elioPFarbe(m,r){ for(const x of ELIO_MODULE){ const f=x.farben&&x.farben[m]; if(f) return f(r); } return null; }
   function elioPMenuHTML(m){ for(const x of ELIO_MODULE){ const f=x.menues&&x.menues[m]; if(f) return f(); } return ""; }
 
   function elioPBefehl(r,p,v){ const m=elioModulVon(r.art); if(m&&m.befehl) m.befehl(r,p,v); }
@@ -18070,10 +18210,12 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       let t=(pct?v*100:v).toLocaleString("de-DE",{minimumFractionDigits:dez,maximumFractionDigits:dez,useGrouping:/#,#|0,0/.test(o)}); if(pct) t+="%"; if(n.includes("€")) t+=" €"; return t; }
     return elioTbAnzeige(v); }
   const ELIO_RD={thin:"1px solid",hair:"1px solid",dotted:"1px dotted",dashed:"1px dashed",dashDot:"1px dashed",dashDotDot:"1px dashed",medium:"2px solid",mediumdashed:"2px dashed",mediumDashed:"2px dashed",mediumdashdot:"2px dashed",mediumdashdotdot:"2px dashed",slantdashdot:"2px dashed",thick:"3px solid",double:"3px double"};
+  /* Dark Mode (Max 11.12.2026): gespeichert bleibt die echte Farbe (Excel), angezeigt wird sie im Dunkeln gespiegelt (fwDunkel aus src/farbwahl.js) */
+  const elioTbDunkel=(c,art)=>typeof fwDunkel==="function"&&fwDunkel(c,art)||c;
   function elioTbCss(f){ if(!f) return ""; let s=""; if(f.b) s+="font-weight:700;"; if(f.i) s+="font-style:italic;";
     const d=[f.u&&"underline",f.s&&"line-through"].filter(Boolean); if(d.length) s+=`text-decoration:${d.join(" ")};`;
     if(/^(left|center|right|justify)$/.test(f.al||"")) s+=`text-align:${f.al};`; if(f.va) s+=`vertical-align:${f.va==="center"?"middle":f.va==="top"?"top":"bottom"};`; if(f.wr) s+="white-space:normal;";
-    if(f.sz) s+=`font-size:${Math.round(f.sz*130/11)/10}px;`; if(f.fg) s+=`color:${f.fg};`; if(f.bg) s+=`background:${f.bg};`;
+    if(f.sz) s+=`font-size:${Math.round(f.sz*130/11)/10}px;`; if(f.fg) s+=`--zf:${f.fg};--zfd:${elioTbDunkel(f.fg,"text")};color:var(--zfa,var(--zf));`; if(f.bg) s+=`--zb:${f.bg};--zbd:${elioTbDunkel(f.bg,"flaeche")};background:var(--zba,var(--zb));`;
     for(const [k,p] of [["t","top"],["r","right"],["b","bottom"],["l","left"]]){ const t=f.rd&&f.rd[k]; if(t){ const [st,col]=String(t).split(" "); s+=`border-${p}:${ELIO_RD[st]||"1px solid"} ${col||"#000"};`; } }
     return s.replace(/["<>]/g,""); }
   function elioTbHTML(r){ return elioAusKopf(r,elioAKn("tbcsv","Dieses Blatt als CSV herunterladen",I_DL,"CSV")+elioAKn("tbxlsx","Als Excel-Datei herunterladen",I_DL,"Excel"))+
@@ -18119,6 +18261,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       else if(e.key==="Escape"){ e.preventDefault(); ende(false); } else if((e.key==="ArrowUp"||e.key==="ArrowDown")&&start!=null){ e.preventDefault(); ende(true,e.key==="ArrowUp"?-1:1,0); } e.stopPropagation(); });
     inp.addEventListener("blur",()=>ende(true)); }
   /* Format auf die Markierung: fett/kursiv/unterstrichen umschalten, Ausrichtung, Farben, Zahlenformat */
+  function elioTbFmtAkt(x){ const S=ELIO.tbSel||{r:0,c:0}; return (elioTbBl(x).fmt||{})[S.r+":"+S.c]||{}; }
   function elioTbFormat(x,k,v){ const b=elioTbBereich(x), bl=elioTbBl(x), F=bl.fmt=bl.fmt||{}, Z=[];
     for(let r=b.r0;r<=b.r1;r++) for(let c=b.c0;c<=b.c1;c++) Z.push(r+":"+c);
     const an=(k==="b"||k==="i"||k==="u")?!Z.every(q=>F[q]&&F[q][k]):null;
@@ -18172,6 +18315,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   /* Drop-down (Excel: Datenüberprüfung „Liste“): blatt.dd = [{bereich:"E2:E20", werte:[…]} oder {bereich, quelle:"Listen!A1:A5"}].
      Die Farben der Optionen kommen aus der Reihenfolge (wie bei Claude) und gibt es nur in Elio. */
   const ELIO_DDF=["#5F6368","#15A34A","#B4232F","#CA8A04","#2563EB","#7C3AED","#EA580C","#0891B2","#DB2777"];
+  const elioTbDdF=(d,v,k)=>(d&&d.farben&&d.farben[v])||ELIO_DDF[k%ELIO_DDF.length];
   function elioTbDdAn(x,r,c,bl){ return ((bl||elioTbBl(x)).dd||[]).find(d=>{ const B=elioTbBer(d.bereich); return B&&r>=B.r0&&r<=B.r1&&c>=B.c0&&c<=B.c1; }); }
   function elioTbDdWerte(x,d){ if(Array.isArray(d.werte)) return d.werte.map(String);
     const m=/^(?:('(?:[^']|'')+'|[^!]+)!)?(.+)$/.exec(String(d.quelle||"").replace(/^=/,"")); if(!m) return [];
@@ -18179,22 +18323,29 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     const H=elioTbRechner(x), Z=I.blaetter[bi].zeilen||[], o=[];
     for(let r=B.r0;r<=Math.min(B.r1,B.r0+300);r++) for(let c=B.c0;c<=B.c1;c++){ const v=(Z[r]||[])[c]; if(v!=null&&v!=="") o.push(H.text(bi,r,c)); } return [...new Set(o)]; }
   function elioTbDdSetzen(b,d){ const B=elioTbBer(d&&d.bereich); if(!B) return false; const ref=elioTbRef(B.r0,B.c0,B.r1,B.c1);
+    const alt=(b.dd||[]).find(q=>q.bereich===ref&&q.farben), fa=d.farben&&typeof d.farben==="object"?d.farben:alt&&alt.farben;
     b.dd=(b.dd||[]).filter(q=>{ const Q=elioTbBer(q.bereich); return Q&&!(Q.r0<=B.r1&&Q.r1>=B.r0&&Q.c0<=B.c1&&Q.c1>=B.c0); });
-    if(Array.isArray(d.werte)&&d.werte.length) b.dd.push({bereich:ref,werte:[...new Set(d.werte.map(v=>String(v).trim()).filter(Boolean))].slice(0,60)});
+    if(Array.isArray(d.werte)&&d.werte.length){ const W=[...new Set(d.werte.map(v=>String(v).trim()).filter(Boolean))].slice(0,60), F={};
+      if(fa) W.forEach(v=>{ const c=typeof fwHex==="function"?fwHex(fa[v]):""; if(c) F[v]=c; });
+      b.dd.push({bereich:ref,werte:W,...(Object.keys(F).length?{farben:F}:{})}); }
     if(!b.dd.length) delete b.dd; return true; }
   function elioTbDdZelle(d,W,txt){ const k=W.indexOf(txt), ch=`<i>${sv(I_CHEV)}</i>`;
     if(txt==="") return `<span class="elio-tbddc">${sv(I_CHEV)}</span>`;
-    return k>=0?`<span class="elio-tbdd" style="--f:${ELIO_DDF[k%ELIO_DDF.length]}">${esc0(txt)}${ch}</span>`:`<span class="elio-tbdd x" title="Steht nicht in der Liste">${esc0(txt)}${ch}</span>`; }
-  function elioTbDdMenue(x,td){ const S=ELIO.tbSel||{r:0,c:0}, d=elioTbDdAn(x,S.r,S.c); if(!d||!td) return; const W=elioTbDdWerte(x,d), bi=elioTbAi(x);
+    return k>=0?`<span class="elio-tbdd" style="--f:${elioTbDdF(d,txt,k)}">${esc0(txt)}${ch}</span>`:`<span class="elio-tbdd x" title="Steht nicht in der Liste">${esc0(txt)}${ch}</span>`; }
+  function elioTbDdMenue(x,td){ const S=ELIO.tbSel||{r:0,c:0}, d=elioTbDdAn(x,S.r,S.c); if(!d||!td) return; const W=elioTbDdWerte(x,d), bi=elioTbAi(x), pc=typeof farbWahlPC==="function"&&farbWahlPC();
     const roh=(elioTbZ(x)[S.r]||[])[S.c], akt=roh==null||roh===""?"":elioTbRechner(x).text(bi,S.r,S.c);
-    const html=`<div class="elio-mkopf">${esc0(elioSpalte(S.c)+(S.r+1))} auswählen</div>`+W.map((v,k)=>`<div class="elio-tbddz"><button class="elio-mi${v===akt?" akt":""}" data-p="ddwahl" data-v="${esc0(v)}"><span class="elio-tbdd" style="--f:${ELIO_DDF[k%ELIO_DDF.length]}">${esc0(v)}</span></button>${d.werte?`<button class="elio-tbddx" data-p="ddentf" data-v="${esc0(v)}" title="Option entfernen">${sv('<path d="M7 7l10 10M17 7L7 17"/>')}</button>`:""}</div>`).join("")+
+    const html=`<div class="elio-mkopf">${esc0(elioSpalte(S.c)+(S.r+1))} auswählen</div>`+W.map((v,k)=>`<div class="elio-tbddz"><button class="elio-mi${v===akt?" akt":""}" data-p="ddwahl" data-v="${esc0(v)}"><span class="elio-tbdd" style="--f:${elioTbDdF(d,v,k)}">${esc0(v)}</span></button>${pc?`<button class="elio-tbddx elio-tbddfb" data-p="ddfarbe" data-v="${esc0(v)}" title="Farbe ändern"><i style="--f:${elioTbDdF(d,v,k)}"></i></button>`:""}${d.werte?`<button class="elio-tbddx" data-p="ddentf" data-v="${esc0(v)}" title="Option entfernen">${sv('<path d="M7 7l10 10M17 7L7 17"/>')}</button>`:""}</div>`).join("")+
       (W.length?"":`<p class="elio-mleer">Die Liste ist leer.</p>`)+(akt?`<button class="elio-mi" data-p="ddwahl" data-v=""><span>Zelle leeren</span></button>`:"")+`<div class="elio-mtr"></div>`+
       (d.werte?`<button class="elio-mi" data-p="ddneu" data-v="">${sv('<path d="M12 5v14M5 12h14"/>')}<span>Option hinzufügen</span></button>`:`<p class="elio-mleer">Die Optionen kommen aus ${esc0(d.quelle)}.</p>`)+
       `<button class="elio-mi" data-p="dd" data-v="weg">${sv('<path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13"/>')}<span>Drop-down entfernen</span></button>`;
     ELIO._tbDdTd=td; ELIO._frei={key:"tbdd",html}; elioDMenu("tbdd",td); }
   function elioTbDdBefehl(x,p,v){ const S=ELIO.tbSel||{r:0,c:0}, bl=elioTbBl(x), d=elioTbDdAn(x,S.r,S.c);
     if(p==="ddwahl"){ elioTbSetzen(x,S.r,S.c,v); elioAusSpeichern(x); elioTbZeichnen(x); return; }
-    if(p==="ddentf"&&d&&d.werte){ d.werte=d.werte.filter(w=>w!==v); elioAusSpeichern(x); elioTbZeichnen(x); return; }
+    if(p==="ddentf"&&d&&d.werte){ d.werte=d.werte.filter(w=>w!==v); if(d.farben){ delete d.farben[v]; if(!Object.keys(d.farben).length) delete d.farben; } elioAusSpeichern(x); elioTbZeichnen(x); return; }
+    /* Farbe einer Option: gemeinsamer Farbwähler (nur am PC), „Automatisch“ = Farbe aus der Reihenfolge */
+    if(p==="ddfarbe"&&d){ const td=document.querySelector(`#elio-tbw td[data-r="${S.r}"][data-c="${S.c}"]`);
+      farbWahl({anker:td,wert:(d.farben||{})[v]||"",leer:"Automatisch",ok:c=>{ const y=elioAusGet(x.id)||x, e=elioTbDdAn(y,S.r,S.c); if(!e) return;
+        e.farben=Object.assign({},e.farben); if(c) e.farben[v]=c; else delete e.farben[v]; if(!Object.keys(e.farben).length) delete e.farben; elioAusSpeichern(y); elioTbZeichnen(y); },zu:()=>{}}); return; }
     if(p==="ddneu"&&d&&d.werte){ const td=document.querySelector(`#elio-tbw td[data-r="${S.r}"][data-c="${S.c}"]`); ELIO._frei={key:"tbddneu",html:""}; elioDMenu("tbddneu",td);
       elioDMenuEingabe("Option hinzufügen","","z. B. In Arbeit",t=>{ const y=elioAusGet(x.id)||x, e=elioTbDdAn(y,S.r,S.c); if(!t||!e||!e.werte) return; if(!e.werte.includes(t)) e.werte.push(t); elioTbSetzen(y,S.r,S.c,t); elioAusSpeichern(y); elioTbZeichnen(y); }); return; }
     if(p==="dd"){ const b=elioTbBereich(x);
@@ -18449,10 +18600,12 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
           `<button class="elio-mi" data-p="blatt" data-v="links"${a>0?"":" disabled"}>${sv('<path d="M15 6l-6 6 6 6"/>')}<span>Nach links</span></button><button class="elio-mi" data-p="blatt" data-v="rechts"${a<n-1?"":" disabled"}>${sv('<path d="M9 6l6 6-6 6"/>')}<span>Nach rechts</span></button><div class="elio-mtr"></div>`+
           `<button class="elio-mi" data-p="blatt" data-v="aus"${sicht>1?"":" disabled"}>${sv('<path d="M3 3l18 18"/><path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-2.6 3.2M6.6 6.6C4.3 8.1 3 12 3 12s4 6 9 6a9 9 0 0 0 4.4-1.1"/>')}<span>Tabellenblatt ausblenden</span></button><div class="elio-mtr"></div>`+
           `<button class="elio-mi rot" data-tbweg="1"${n>1?"":" disabled"}>${TRASH}<span>Tabellenblatt löschen</span></button>`; } },
+    /* am PC: gemeinsamer Farbwähler wie bei Claude statt der Farbreihe (src/farbwahl.js) */
+    farben:{ tbfg:x=>({p:"fg",wert:elioTbFmtAkt(x).fg||"",leer:"Automatisch"}), tbbg:x=>({p:"bg",wert:elioTbFmtAkt(x).bg||"",leer:"Keine Füllung"}) },
     befehl:(r,p,v)=>{ if(p==="blatt"){ elioTbBlatt(r,v); return; }
       if(p==="stat"){ try{ localStorage.setItem("elio_tb_stat",v); }catch(_){} elioTbStatus(r); return; }
       if(p==="ddneu"){ elioTbDdBefehl(r,p,v); return; }
-      if(p==="dd"||p==="ddwahl"||p==="ddentf") elioTbDdBefehl(r,p,v==="an"?"":v); else if(p==="kx") elioTbKx(r,v); else if(p==="b"||p==="i"||p==="u") elioTbFormat(r,p); else if(p==="al"||p==="fg"||p==="bg"||p==="n") elioTbFormat(r,p,v); else if(p==="verb") elioTbVerbinden(r); else if(p==="diag") elioTbZuDaten(r);
+      if(p==="dd"||p==="ddwahl"||p==="ddentf"||p==="ddfarbe") elioTbDdBefehl(r,p,v==="an"?"":v); else if(p==="kx") elioTbKx(r,v); else if(p==="b"||p==="i"||p==="u") elioTbFormat(r,p); else if(p==="al"||p==="fg"||p==="bg"||p==="n") elioTbFormat(r,p,v); else if(p==="verb") elioTbVerbinden(r); else if(p==="diag") elioTbZuDaten(r);
       const w=document.getElementById("elio-tbw"); if(w&&ELIO._ausAkt===r.id) w.focus({preventScroll:true}); },
     aktionen:{ tbcsv:elioTbCsv, tbxlsx:elioTbBericht },
     /* angehängte CSV- und Excel-Dateien: Knopf „Bearbeiten“ macht daraus eine Tabelle */
@@ -18462,7 +18615,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     elio:{ wofuer:"tabelle (Materialliste, Messwerte, Stromkreisliste, Berechnung mit Formeln)", liste:"Tabellen",
       felder:{ zeilen:{type:"array",items:{type:"array",items:{type:"string"}},description:"nur tabelle: alle Zeilen eines Blatts, erste Zeile = Spaltenköpfe. Zahlen mit Komma (0,82). Formeln wie in Excel, deutsche Funktionsnamen mit ; als Trenner – es gibt fast alle Excel-Funktionen, z. B. =SUMME(C2:C9), =B2*C2, =WENN(D2<=0,4;\"i.O.\";\"zu hoch\"), =SVERWEIS(A2;Preise!A:B;2;FALSCH), =XVERWEIS(…), =SUMMEWENN(…), =ZÄHLENWENN(…), =WENNFEHLER(…), =RUNDEN(…;2), =HEUTE(). Bezug auf ein anderes Blatt: Blattname!A1"},
         blaetter:{type:"array",description:"nur tabelle: Mappe mit mehreren Blättern wie in Excel – statt zeilen. Jedes Blatt {name, zeilen}",items:{type:"object",properties:{name:{type:"string"},zeilen:{type:"array",items:{type:"array",items:{type:"string"}}}},required:["name","zeilen"]}},
-        dropdowns:{type:"array",description:"nur tabelle: Drop-down-Listen wie in Excel (Datenüberprüfung), z. B. {bereich:\"E2:E30\",werte:[\"Offen\",\"Geprüft\",\"Mangel\"]}; blatt optional; leere werte entfernen das Drop-down",items:{type:"object",properties:{bereich:{type:"string"},werte:{type:"array",items:{type:"string"}},blatt:{type:"string"}},required:["bereich","werte"]}},
+        dropdowns:{type:"array",description:"nur tabelle: Drop-down-Listen wie in Excel (Datenüberprüfung), z. B. {bereich:\"E2:E30\",werte:[\"Offen\",\"Geprüft\",\"Mangel\"]}; blatt optional; leere werte entfernen das Drop-down; farben optional je Option als Hex, z. B. {\"Mangel\":\"#DC2626\"} (sonst automatisch)",items:{type:"object",properties:{bereich:{type:"string"},werte:{type:"array",items:{type:"string"}},farben:{type:"object",additionalProperties:{type:"string"}},blatt:{type:"string"}},required:["bereich","werte"]}},
         blatt:{type:"string",description:"nur tabelle beim Ändern: Name des Blatts, für das zeilen oder zeilen_anhaengen gelten (fehlt = das offene Blatt; neuer Name = neues Blatt)"} },
       felderAendern:{ zeilen_anhaengen:{type:"array",items:{type:"array",items:{type:"string"}},description:"nur tabelle: diese Zeilen hinten anhängen (ohne Spaltenköpfe) – für große Tabellen aus PDFs in Teilen"},
         zellen:{type:"array",description:"nur tabelle: Teiländerung – einzelne Zellen setzen, z. B. {zelle:\"C4\",wert:\"12,5\"}, eine Formel {zelle:\"D10\",wert:\"=SUMME(D2:D9)\"} oder in einem anderen Blatt {zelle:\"Preise!B3\",wert:\"4,20\"}; leerer wert leert die Zelle. Alles andere bleibt, wie es ist.",items:{type:"object",properties:{zelle:{type:"string"},wert:{type:"string"}},required:["zelle","wert"]}} },
@@ -18604,7 +18757,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-elio],[data-p]"); if(!t) return;
     if(t.dataset.p!=null&&!t.dataset.elio){ if(t.closest(".elio-dmenu")) elioDMenuZu(); const r=elioAusGet(ELIO._ausAkt); if(r) elioPBefehl(r,t.dataset.p,t.dataset.v||""); return; }
     const a=t.dataset.elio; const akt=()=>elioAusGet(ELIO._ausAkt);
-    if(a==="pmenu"){ ELIO._frei={key:"p-"+t.dataset.m,html:elioPMenuHTML(t.dataset.m)}; elioDMenu(ELIO._frei.key,t); return; }
+    if(a==="pmenu"){ const fr=akt(), fw=fr&&typeof farbWahl==="function"&&farbWahlPC()&&elioPFarbe(t.dataset.m,fr);
+      if(fw){ elioDMenuZu(); farbWahl({anker:t,oben:true,wert:fw.wert,leer:fw.leer,ok:v=>{ const r=elioAusGet(ELIO._ausAkt); if(r) elioPBefehl(r,fw.p,v); }}); return; }
+      ELIO._frei={key:"p-"+t.dataset.m,html:elioPMenuHTML(t.dataset.m)}; elioDMenu(ELIO._frei.key,t); return; }
     if(a==="ausfrag"){ const ein=document.getElementById("elio-ein"), r=akt(); if(ein){ if(r) ein.placeholder=`Elio zu „${r.titel}“ fragen …`; ein.focus(); } return; }
     if(a==="ausneu"){ elioDMenuZu(); const r=elioAusNeu(t.dataset.art,"Unbenannt"); if(r&&!POP&&typeof toast==="function") toast("Angelegt – öffnet am PC im Elio-Fenster"); return; }
     if(a==="ausauf"){ elioAusOeffnen(t.dataset.id); return; }
@@ -19012,7 +19167,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     elioFabPlatz(); if(window.elioSnackPlatz) requestAnimationFrame(window.elioSnackPlatz); }
   window.elioSync=elioSync;
   if(ELIO_APP){
-    const st=document.createElement("style"); st.textContent=`html.elio-app.elio-angemeldet body>*:not(#elio-root):not(#elio-dlg):not(#elio-dscrim):not(iframe):not(#dlg):not(#scrim):not(#menu):not(#toast):not(.pv):not(#zg):not(script):not(style){display:none!important}
+    const st=document.createElement("style"); st.textContent=`html.elio-app.elio-angemeldet body>*:not(#elio-root):not(#elio-dlg):not(#elio-dscrim):not(iframe):not(#dlg):not(#scrim):not(#menu):not(#toast):not(.pv):not(#zg):not(#fwPop):not(#fwBg):not(script):not(style){display:none!important}
       html.elio-app:not(.elio-angemeldet) #elio-root{display:none!important} html.elio-app body{overflow:hidden} html.elio-app{scrollbar-gutter:auto!important}`; document.head.appendChild(st);
     document.title="Elio";
     const anm=()=>{ let ok=false; try{ ok=!!(ME&&ME.mail); }catch(e){} document.documentElement.classList.toggle("elio-angemeldet",ok);
