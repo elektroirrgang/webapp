@@ -235,7 +235,15 @@
   function elioDtStdFarbe(k,n){ let j=-1; const such=d=>{ if(j>=0||!d) return; if(d.typ==="ring"||d.typ==="kreis"){ const R=(d.reihen||[])[0]; let x=0; (d.beschriftungen||[]).forEach((b,i)=>{ if(R&&+R.werte[i]>0){ if(String(b)===n&&j<0) j=x; x++; } }); } else (d.reihen||[]).forEach((r,i)=>{ if(j<0&&(r.name||`Reihe ${i+1}`)===n) j=i; }); };
     if(k.art==="rechner"){ const E=elioReRechne(k); (E?E.charts:[]).forEach(such); } else such(elioDtKDaten(k)); return ELIO_DV[Math.max(0,j)%8][0]; }
   const elioDtSpalten=q=>((elioTbDiagrammDaten(q)||{reihen:[]}).reihen).map(x=>x.name);
+  /* Zielmodus „Elio fragen“: Diagrammpunkt, Kennzahl, Rechner-Feld/-Ergebnis, Tabellenzeile oder ganze Karte – als lesbarer Kontext */
+  function elioDtZiel(r,t){ const K=t.closest&&t.closest("#elio-dash .elio-dq[data-v]"); if(!K) return null; const k=(elioDtNorm(r.inhalt).karten||[]).find(x=>x.id===K.dataset.v);
+    const T=el=>(el.innerText||el.textContent||"").replace(/\s+/g," ").trim(), kt=`Karte „${(k&&k.titel)||T(K.querySelector(".elio-dqk")||K).slice(0,60)}“${k?` (id ${k.id}, ${k.art})`:""}`;
+    const sp=t.closest("[data-tt]"); if(sp){ try{ const d=JSON.parse(sp.dataset.tt), w=(d.z||[]).map(z=>`${z[1]}: ${z[2]}`).join(", "); return {el:sp,label:`${d.t}${w?` · ${w}`:""}`,kontext:`${kt}, Diagrammpunkt „${d.t}“ (${w})`}; }catch(_){} }
+    const el=t.closest(".elio-rzk,.elio-rzi,.elio-rzweg li,tr,.elio-dqw,.elio-dqtx")||K; let v=T(el); const i=el.querySelector&&el.querySelector("input"); if(i) v+=` = ${i.value||i.placeholder||"leer"}`;
+    if(el===K) return {el:K,label:kt.replace(/ \(id.*$/,""),kontext:`${kt} – die ganze Karte`};
+    return {el,label:v.length>70?v.slice(0,70)+" …":v,kontext:`${kt}: „${v.slice(0,500)}“`}; }
   elioModul({ art:"daten", reihe:30, ausgabe:true, name:"Daten", mehrzahl:"Daten", farbe:"#E5484D",
+    ziel:elioDtZiel,
     glyph:"M8.42 3.00L11.25 2.93L11.75 3.07L12.02 3.25L12.75 4.12L12.90 4.50L12.90 5.25L13.00 5.55L13.25 5.77L13.62 5.89L15.50 5.92L16.12 6.16L16.90 7.00L17.14 7.62L17.12 15.50L16.98 15.88L16.37 16.62L16.00 16.92L15.50 17.08L4.50 17.08L3.88 16.84L3.10 16.00L2.86 15.38L2.88 10.50L3.02 10.12L3.63 9.38L4.00 9.09L4.62 8.90L6.38 8.87L6.75 8.72L6.96 8.50L7.07 8.12L7.08 4.62L7.26 4.12L8.00 3.23L8.38 3.01ZM9.50 4.23L9.12 4.42L8.92 4.62L8.79 5.00L8.69 15.12L8.78 15.38L8.88 15.50L9.25 15.70L10.00 15.82L10.62 15.74L11.00 15.58L11.22 15.38L11.31 15.12L11.22 5.00L11.08 4.62L10.75 4.34L10.25 4.18L9.62 4.20ZM13.62 7.23L13.25 7.41L13.09 7.62L13.02 8.00L13.01 15.12L13.08 15.38L13.29 15.62L13.62 15.77L14.38 15.79L15.12 15.60L15.42 15.38L15.52 15.12L15.52 7.88L15.38 7.57L15.00 7.35L14.12 7.19L13.75 7.20ZM5.38 10.25L4.88 10.40L4.58 10.62L4.48 10.88L4.48 15.12L4.62 15.43L5.00 15.65L5.88 15.81L6.50 15.73L6.75 15.59L6.92 15.37L6.99 15.00L6.97 10.88L6.84 10.50L6.62 10.32L6.25 10.20L5.50 10.23Z",
     slash:[{reihe:30,eintrag:()=>["daten","Daten","Dashboard mit Kennzahlen, Diagrammen und Tabellen",()=>elioKachel(elioArtNeu("daten")[1],fi(elioArtNeu("daten")[2])),{elio:"ausneu",art:"daten"},"diagramm dashboard chart grafik kennzahl statistik"]}],
     leer:()=>({stand:"",karten:[]}),

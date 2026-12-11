@@ -164,7 +164,12 @@
       <style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt}table{border-collapse:collapse}th,td{border:1px solid #999;padding:3pt 6pt}</style></head><body><h1>${esc0(r.titel)}</h1>${H}</body></html>`;
     elioDownload(new Blob(["﻿",html],{type:"application/msword"}),elioDateiname(r.titel)+".doc"); }
   /* ---- Anmeldung im Baukasten ---- */
+  /* Zielmodus „Elio fragen“: Klick auf einen Absatz, eine Überschrift, einen Listenpunkt oder eine Tabellenzelle */
+  function elioDkZiel(r,t){ const el=t.closest&&t.closest("#elio-dk p,#elio-dk li,#elio-dk h1,#elio-dk h2,#elio-dk h3,#elio-dk h4,#elio-dk blockquote,#elio-dk pre,#elio-dk td,#elio-dk th"); if(!el) return null;
+    const txt=(el.innerText||"").replace(/\s+/g," ").trim(); if(!txt) return {el,label:"Leere Zeile",senden:q=>elioDkFragen(r,q,"(leere Zeile)")};
+    return {el,label:`„${txt.length>70?txt.slice(0,70)+" …":txt}“`,senden:q=>elioDkFragen(r,q,txt)}; }
   elioModul({ art:"dokument", reihe:10, ausgabe:true, name:"Dokument", mehrzahl:"Dokumente", farbe:"#2563EB",
+    ziel:elioDkZiel,
     glyph:"M5.64 3.00L11.88 3.00L12.38 3.16L14.78 5.38L15.79 6.50L16.13 7.50L16.18 14.62L15.97 15.50L15.73 15.88L14.62 16.90L6.00 17.06L5.50 16.96L5.12 16.73L4.09 15.62L3.81 14.50L3.84 5.25L4.03 4.50L4.27 4.12L5.38 3.10L5.62 3.00ZM8.88 4.25L6.75 4.29L6.38 4.41L6.09 4.62L5.62 5.38L5.51 14.25L5.89 15.12L6.25 15.52L6.62 15.68L13.25 15.71L13.62 15.59L13.92 15.38L14.38 14.62L14.62 11.62L14.41 9.38L14.25 9.00L13.96 8.75L11.62 7.98L11.25 7.73L10.54 6.50L10.41 5.88L10.48 5.00L10.44 4.75L10.37 4.62L10.24 4.50L9.75 4.30L9.00 4.25ZM12.50 5.49L12.38 5.52L12.24 5.62L12.15 5.88L12.18 6.25L12.30 6.50L12.50 6.68L12.88 6.81L13.25 6.81L13.43 6.75L13.57 6.62L13.60 6.50L13.58 6.38L13.38 6.12L12.75 5.59L12.53 5.50Z",
     slash:[{reihe:10,eintrag:()=>["dokument","Dokument","Neues Dokument im Seitenbereich – Elio kann es mit dir schreiben",()=>elioKachel(elioArtNeu("dokument")[1],fi(elioArtNeu("dokument")[2])),{elio:"ausneu",art:"dokument"},"text brief bericht"]}],
     leer:()=>({html:""}),

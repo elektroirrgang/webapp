@@ -97,6 +97,14 @@ und eigene Konstanten anlegen. Felder: siehe `LIESMICH.md`.
 - **Eigene Diagrammfarben (1.97.295, Max 11.12.2026):** Karte wählen → Pille „Farben“ ˅ → Reihe bzw. Ring-Stück → gemeinsamer Farbwähler.
   Gespeichert je Karte `farben:{Name:"#RRGGBB"}` (nach Name, nicht nach Reihenfolge), im Dark Mode über `fwDunkel` gespiegelt (`--dkl/--dkd/--dkc` am SVG),
   gilt auch für Rechner-Diagramme, Bild-Export und Tooltip; „Standardfarben“ setzt zurück. Elio kann `farben` setzen.
+- **„Elio fragen“ als Zielmodus wie bei Claude (1.97.301, Max 11.12.2026):** Knopf „Elio fragen“ in der Pille → Zeiger wird zum Fadenkreuz,
+  die Stelle unter der Maus wird rot hinterlegt, Hinweis oben (Esc bricht ab) → Klick → kleine Eingabe direkt dort → Enter schickt die Frage mit
+  der Stelle als Kontext an Elio. Rechtsklick im Werkzeug öffnet dieselbe Eingabe statt des Browser-Menüs – außer in Textfeldern und im
+  Dokument-Text (contenteditable: dort bleibt das Browser-Menü für Rechtschreibung/Einfügen); Tabelle behält ihr eigenes Rechtsklick-Menü.
+  Kern in `src/elio.js` (`elioZiel*`), Module liefern die Stelle über `ziel(r,element,event)` → `{el, label, kontext | senden(frage)}`
+  (`el` darf ein Objekt mit `getBoundingClientRect` sein): Tabelle Zelle bzw. markierter Bereich (`elioTbFragen`), Dokument Absatz/Überschrift/
+  Listenpunkt (`elioDkFragen`), Daten Diagrammpunkt/Kennzahl/Rechner-Feld/Zeile/Karte, Whiteboard Element unter der Maus (`zgTreffer`) oder
+  leere Stelle mit Board-Koordinaten. Ohne `ziel` gilt ein allgemeiner Rückfall (nächster Block mit Text). Klassen `elio-ziel*`.
 
 ## Modelle, Werkzeuge, Skills, Rechte
 

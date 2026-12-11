@@ -813,3 +813,11 @@
     .elio-pill.arbeitet .elio-stopp{display:flex}
     .elio-pill.arbeitet .elio-send{display:none!important}
     .elio-abbr{align-self:flex-start;font-size:13.5px;color:var(--on-sv);padding:2px 0 10px;font-style:italic}
+
+    /* „Elio fragen“-Zielmodus (wie Claude): Zeiger, hinterlegte Stelle, Hinweis oben */
+    html.elio-zielmodus #elio-seite .elio-sinhalt,html.elio-zielmodus #elio-seite .elio-sinhalt *{cursor:crosshair!important}
+    html.elio-zielmodus #elio-seite .elio-pille,html.elio-zielmodus #elio-seite .elio-pille *{cursor:pointer!important}
+    .elio-zielr{position:fixed;z-index:2147483400;pointer-events:none;border-radius:10px;background:color-mix(in srgb,var(--erot,#C8102E) 12%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--erot,#C8102E) 55%,transparent);transition:all .08s}
+    .elio-zielh{position:fixed;z-index:2147483450;transform:translateX(-50%);display:flex;align-items:center;gap:8px;height:34px;padding:0 8px 0 12px;border-radius:17px;background:var(--on-surface,#1b1b1f);color:var(--surface,#fff);font:600 12.5px var(--font,system-ui,sans-serif);box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap}
+    .elio-zielh svg{width:16px;height:16px}.elio-zielh small{font-size:11px;opacity:.75;background:color-mix(in srgb,var(--surface,#fff) 18%,transparent);border-radius:6px;padding:2px 6px}
+    .elio-pfrag.akt{background:var(--efl,#FFDAD8)!important}

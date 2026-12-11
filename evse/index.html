@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.300">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.301">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7284,7 +7284,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.300 · 11.12.2026";
+const APP_VERSION="1.97.301 · 11.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -15920,6 +15920,14 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-pill.arbeitet .elio-send{display:none!important}
     .elio-abbr{align-self:flex-start;font-size:13.5px;color:var(--on-sv);padding:2px 0 10px;font-style:italic}
 
+    /* „Elio fragen“-Zielmodus (wie Claude): Zeiger, hinterlegte Stelle, Hinweis oben */
+    html.elio-zielmodus #elio-seite .elio-sinhalt,html.elio-zielmodus #elio-seite .elio-sinhalt *{cursor:crosshair!important}
+    html.elio-zielmodus #elio-seite .elio-pille,html.elio-zielmodus #elio-seite .elio-pille *{cursor:pointer!important}
+    .elio-zielr{position:fixed;z-index:2147483400;pointer-events:none;border-radius:10px;background:color-mix(in srgb,var(--erot,#C8102E) 12%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--erot,#C8102E) 55%,transparent);transition:all .08s}
+    .elio-zielh{position:fixed;z-index:2147483450;transform:translateX(-50%);display:flex;align-items:center;gap:8px;height:34px;padding:0 8px 0 12px;border-radius:17px;background:var(--on-surface,#1b1b1f);color:var(--surface,#fff);font:600 12.5px var(--font,system-ui,sans-serif);box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap}
+    .elio-zielh svg{width:16px;height:16px}.elio-zielh small{font-size:11px;opacity:.75;background:color-mix(in srgb,var(--surface,#fff) 18%,transparent);border-radius:6px;padding:2px 6px}
+    .elio-pfrag.akt{background:var(--efl,#FFDAD8)!important}
+
 /* ---- Mobil ---- */
 /* Elio Mobil (Handy und iPad) – Regeln hier treffen nur die mobile Oberfläche – wird vom Build in src/elio.js eingesetzt (tools/elio_css.py). */
 /* ===== Seiten-Modus (mobil): Elio ist eine eigenständige Seite, kein schwebendes Popup =====
@@ -18215,6 +18223,54 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   const elioPm=(m,ic,tt,txt)=>`<button class="elio-pk elio-pkm" data-elio="pmenu" data-m="${m}" title="${esc0(tt)}">${ic?sv(ic):`<span class="elio-pkt">${txt}</span>`}<span class="elio-pkc">${sv(I_CHEV)}</span></button>`;
   const ELIO_PTR='<i class="elio-ptr"></i>';
   function elioPille(inhalt){ return `<div class="elio-pille" role="toolbar">${inhalt}${inhalt?ELIO_PTR:""}<button class="elio-pfrag" data-elio="ausfrag" title="Elio fragen">${sv(I_FRAG)}<span>Elio fragen</span></button></div>`; }
+  /* ---------- „Elio fragen“ wie bei Claude: Zielmodus ----------
+     Klick auf „Elio fragen“ → Zeiger wird zum Ziel, die Stelle unter der Maus wird hinterlegt → Klick → kurze Eingabe direkt dort → geht mit
+     der Stelle als Kontext an Elio. Rechtsklick im Werkzeug öffnet die Eingabe sofort (außer in Textfeldern – dort bleibt das Browser-Menü
+     für Rechtschreibung und Einfügen). Module liefern die Stelle über ziel(r,element,event) → {el, label, senden(frage)}; sonst allgemein. */
+  const elioZielGeht=()=>!!document.querySelector("#elio-seite .elio-sinhalt")&&!!elioAusGet(ELIO._ausAkt);
+  const elioZielInhalt=t=>{ const c=t&&t.closest&&t.closest("#elio-seite .elio-sinhalt"); return c&&!t.closest(".elio-pille,.elio-rbar,.zg-bar,#elio-zielk")?c:null; };
+  function elioZielFinde(t,e){ const r=elioAusGet(ELIO._ausAkt); if(!r) return null; const m=elioModulVon(r.art);
+    const z=m&&m.ziel&&m.ziel(r,t,e); if(z&&z.el) return z;
+    const el=t.closest("tr,li,p,h1,h2,h3,h4,blockquote,pre,figure,.elio-dq,canvas,svg,img")||t, txt=(el.innerText||el.textContent||"").replace(/\s+/g," ").trim();
+    return {el,label:txt?(txt.length>70?txt.slice(0,70)+" …":txt):"diese Stelle",kontext:txt?`„${txt.slice(0,800)}“`:"(Stelle ohne Text)"}; }
+  function elioZielSenden(r,z,q){ if(z.senden){ z.senden(q); return; } const x=elioAusGet(r.id)||r, imChat=elioAusChat(ELIO.chatId).some(y=>y.id===x.id);
+    const t=`${q}
+
+[${elioArtNeu(x.art)[0]} „${x.titel}“${imChat?"":` (id ${x.id})`} · gemeint ist diese Stelle: ${z.kontext||z.label}]`;
+    if(ELIO.denkt||ELIO.streamt){ if(typeof toast==="function") toast("Elio antwortet gerade – gleich nochmal"); const e=document.getElementById("elio-ein"); if(e){ e.value=t; e.dispatchEvent(new Event("input")); } return; }
+    elioSenden(t); }
+  function elioZielRahmen(el){ let o=document.getElementById("elio-zielr"); if(!el){ if(o) o.remove(); return; }
+    if(!o){ o=document.createElement("div"); o.id="elio-zielr"; o.className="elio-zielr"; (document.getElementById("elio-root")||document.body).appendChild(o); }
+    const b=el.getBoundingClientRect(), s=document.querySelector("#elio-seite .elio-sinhalt"), g=s?s.getBoundingClientRect():b;
+    const l=Math.max(b.left,g.left)-3, t=Math.max(b.top,g.top)-3, rr=Math.min(b.right,g.right)+3, bb=Math.min(b.bottom,g.bottom)+3;
+    Object.assign(o.style,{left:l+"px",top:t+"px",width:Math.max(0,rr-l)+"px",height:Math.max(0,bb-t)+"px"}); }
+  function elioZielAn(){ elioZielAus(); ELIO._ziel=1; document.documentElement.classList.add("elio-zielmodus");
+    document.querySelectorAll(".elio-pfrag").forEach(b=>b.classList.add("akt"));
+    const h=document.createElement("div"); h.id="elio-zielh"; h.className="elio-zielh"; h.innerHTML=`${sv(I_FRAG)}<span>Klick auf die Stelle, zu der du Elio fragen willst</span><small>Esc</small>`;
+    (document.getElementById("elio-root")||document.body).appendChild(h); const s=document.querySelector("#elio-seite .elio-sinhalt");
+    if(s){ const b=s.getBoundingClientRect(); h.style.left=(b.left+b.width/2)+"px"; h.style.top=(b.top+12)+"px"; } }
+  function elioZielAus(){ ELIO._ziel=0; document.documentElement.classList.remove("elio-zielmodus"); document.querySelectorAll(".elio-pfrag.akt").forEach(b=>b.classList.remove("akt"));
+    const h=document.getElementById("elio-zielh"); if(h) h.remove(); elioZielRahmen(null); }
+  function elioZielKarte(x,y,z){ const r=elioAusGet(ELIO._ausAkt); if(!r) return; elioZielZu(); elioZielRahmen(z.el); ELIO._zielEl=z.el;
+    const K=document.createElement("div"); K.id="elio-zielk"; K.className="elio-dkmk elio-zielk";
+    K.innerHTML=`<div class="elio-dkmkz">${esc0(z.label||"diese Stelle")}</div><div class="elio-dkmkf"><input id="elio-zieli" placeholder="Was soll Elio hier tun oder erklären?" autocomplete="off"><button data-zk="los" title="Senden">${sv('<path d="M12 19V5M6 11l6-6 6 6"/>')}</button></div>`;
+    (document.getElementById("elio-root")||document.body).appendChild(K); const w=K.offsetWidth, h=K.offsetHeight;
+    K.style.left=Math.max(8,Math.min(innerWidth-w-8,x-20))+"px"; K.style.top=(y+14+h>innerHeight-90?Math.max(8,y-h-14):y+14)+"px";
+    const i=K.querySelector("input"); setTimeout(()=>i.focus(),0);
+    const aus=e=>{ if(!K.contains(e.target)) elioZielZu(); }; ELIO._zielAus=aus; setTimeout(()=>document.addEventListener("mousedown",aus,true),0);
+    const los=()=>{ const q=i.value.trim(); if(!q) return; elioZielZu(); elioZielSenden(r,z,q); };
+    i.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); los(); } else if(e.key==="Escape"){ e.preventDefault(); elioZielZu(); } });
+    K.querySelector('[data-zk="los"]').addEventListener("click",los); }
+  function elioZielZu(){ const K=document.getElementById("elio-zielk"); if(K) K.remove(); if(ELIO._zielAus){ document.removeEventListener("mousedown",ELIO._zielAus,true); ELIO._zielAus=null; } ELIO._zielEl=null; if(!ELIO._ziel) elioZielRahmen(null); }
+  document.addEventListener("mousemove",e=>{ if(!ELIO._ziel) return; const c=elioZielInhalt(e.target); if(!c){ elioZielRahmen(null); return; } const z=elioZielFinde(e.target,e); elioZielRahmen(z&&z.el); },true);
+  ["pointerdown","pointerup","mousedown","click","mouseup"].forEach(ev=>document.addEventListener(ev,e=>{ if(!ELIO._ziel||e.button!==0) return; if(e.target.closest&&e.target.closest(".elio-pfrag")) return;
+    const c=elioZielInhalt(e.target); if(!c){ if(ev==="mousedown"&&!(e.target.closest&&e.target.closest("#elio-zielk"))) elioZielAus(); return; }
+    e.preventDefault(); e.stopPropagation(); if(ev!=="click") return; const z=elioZielFinde(e.target,e); elioZielAus(); if(z) elioZielKarte(e.clientX,e.clientY,z); },true));
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&ELIO._ziel){ e.preventDefault(); e.stopPropagation(); elioZielAus(); } },true);
+  /* Rechtsklick im Werkzeug: unsere Eingabe statt Browser-Menü (Module mit eigenem Menü, z. B. Tabelle, verhindern das vorher selbst) */
+  document.addEventListener("contextmenu",e=>{ if(e.defaultPrevented) return; const t=e.target; if(!t.closest||!elioZielInhalt(t)) return;
+    if(t.closest("input,textarea,select,[contenteditable]:not([contenteditable=false]),iframe")) return;
+    e.preventDefault(); elioZielAus(); const z=elioZielFinde(t,e); if(z) elioZielKarte(e.clientX,e.clientY,z); });
   /* Bausteine für die Klappmenüs der Werkzeugleiste – die Menüs selbst liefern die Module (menues) */
   const elioMenuPunkt=(p,v,t,ic)=>`<button class="elio-mi" data-p="${p}" data-v="${v}">${ic?sv(ic):""}<span>${t}</span></button>`;
   const elioFarbwahl=(p,L,leer)=>`<div class="elio-swr">${L.map(c=>`<button class="elio-swb" data-p="${p}" data-v="${c}" style="--c:${c}" title="${c}"></button>`).join("")}</div>${elioMenuPunkt(p,"",leer)}`;
@@ -18903,7 +18959,15 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   function elioDtStdFarbe(k,n){ let j=-1; const such=d=>{ if(j>=0||!d) return; if(d.typ==="ring"||d.typ==="kreis"){ const R=(d.reihen||[])[0]; let x=0; (d.beschriftungen||[]).forEach((b,i)=>{ if(R&&+R.werte[i]>0){ if(String(b)===n&&j<0) j=x; x++; } }); } else (d.reihen||[]).forEach((r,i)=>{ if(j<0&&(r.name||`Reihe ${i+1}`)===n) j=i; }); };
     if(k.art==="rechner"){ const E=elioReRechne(k); (E?E.charts:[]).forEach(such); } else such(elioDtKDaten(k)); return ELIO_DV[Math.max(0,j)%8][0]; }
   const elioDtSpalten=q=>((elioTbDiagrammDaten(q)||{reihen:[]}).reihen).map(x=>x.name);
+  /* Zielmodus „Elio fragen“: Diagrammpunkt, Kennzahl, Rechner-Feld/-Ergebnis, Tabellenzeile oder ganze Karte – als lesbarer Kontext */
+  function elioDtZiel(r,t){ const K=t.closest&&t.closest("#elio-dash .elio-dq[data-v]"); if(!K) return null; const k=(elioDtNorm(r.inhalt).karten||[]).find(x=>x.id===K.dataset.v);
+    const T=el=>(el.innerText||el.textContent||"").replace(/\s+/g," ").trim(), kt=`Karte „${(k&&k.titel)||T(K.querySelector(".elio-dqk")||K).slice(0,60)}“${k?` (id ${k.id}, ${k.art})`:""}`;
+    const sp=t.closest("[data-tt]"); if(sp){ try{ const d=JSON.parse(sp.dataset.tt), w=(d.z||[]).map(z=>`${z[1]}: ${z[2]}`).join(", "); return {el:sp,label:`${d.t}${w?` · ${w}`:""}`,kontext:`${kt}, Diagrammpunkt „${d.t}“ (${w})`}; }catch(_){} }
+    const el=t.closest(".elio-rzk,.elio-rzi,.elio-rzweg li,tr,.elio-dqw,.elio-dqtx")||K; let v=T(el); const i=el.querySelector&&el.querySelector("input"); if(i) v+=` = ${i.value||i.placeholder||"leer"}`;
+    if(el===K) return {el:K,label:kt.replace(/ \(id.*$/,""),kontext:`${kt} – die ganze Karte`};
+    return {el,label:v.length>70?v.slice(0,70)+" …":v,kontext:`${kt}: „${v.slice(0,500)}“`}; }
   elioModul({ art:"daten", reihe:30, ausgabe:true, name:"Daten", mehrzahl:"Daten", farbe:"#E5484D",
+    ziel:elioDtZiel,
     glyph:"M8.42 3.00L11.25 2.93L11.75 3.07L12.02 3.25L12.75 4.12L12.90 4.50L12.90 5.25L13.00 5.55L13.25 5.77L13.62 5.89L15.50 5.92L16.12 6.16L16.90 7.00L17.14 7.62L17.12 15.50L16.98 15.88L16.37 16.62L16.00 16.92L15.50 17.08L4.50 17.08L3.88 16.84L3.10 16.00L2.86 15.38L2.88 10.50L3.02 10.12L3.63 9.38L4.00 9.09L4.62 8.90L6.38 8.87L6.75 8.72L6.96 8.50L7.07 8.12L7.08 4.62L7.26 4.12L8.00 3.23L8.38 3.01ZM9.50 4.23L9.12 4.42L8.92 4.62L8.79 5.00L8.69 15.12L8.78 15.38L8.88 15.50L9.25 15.70L10.00 15.82L10.62 15.74L11.00 15.58L11.22 15.38L11.31 15.12L11.22 5.00L11.08 4.62L10.75 4.34L10.25 4.18L9.62 4.20ZM13.62 7.23L13.25 7.41L13.09 7.62L13.02 8.00L13.01 15.12L13.08 15.38L13.29 15.62L13.62 15.77L14.38 15.79L15.12 15.60L15.42 15.38L15.52 15.12L15.52 7.88L15.38 7.57L15.00 7.35L14.12 7.19L13.75 7.20ZM5.38 10.25L4.88 10.40L4.58 10.62L4.48 10.88L4.48 15.12L4.62 15.43L5.00 15.65L5.88 15.81L6.50 15.73L6.75 15.59L6.92 15.37L6.99 15.00L6.97 10.88L6.84 10.50L6.62 10.32L6.25 10.20L5.50 10.23Z",
     slash:[{reihe:30,eintrag:()=>["daten","Daten","Dashboard mit Kennzahlen, Diagrammen und Tabellen",()=>elioKachel(elioArtNeu("daten")[1],fi(elioArtNeu("daten")[2])),{elio:"ausneu",art:"daten"},"diagramm dashboard chart grafik kennzahl statistik"]}],
     leer:()=>({stand:"",karten:[]}),
@@ -19151,7 +19215,12 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       <style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt}table{border-collapse:collapse}th,td{border:1px solid #999;padding:3pt 6pt}</style></head><body><h1>${esc0(r.titel)}</h1>${H}</body></html>`;
     elioDownload(new Blob(["﻿",html],{type:"application/msword"}),elioDateiname(r.titel)+".doc"); }
   /* ---- Anmeldung im Baukasten ---- */
+  /* Zielmodus „Elio fragen“: Klick auf einen Absatz, eine Überschrift, einen Listenpunkt oder eine Tabellenzelle */
+  function elioDkZiel(r,t){ const el=t.closest&&t.closest("#elio-dk p,#elio-dk li,#elio-dk h1,#elio-dk h2,#elio-dk h3,#elio-dk h4,#elio-dk blockquote,#elio-dk pre,#elio-dk td,#elio-dk th"); if(!el) return null;
+    const txt=(el.innerText||"").replace(/\s+/g," ").trim(); if(!txt) return {el,label:"Leere Zeile",senden:q=>elioDkFragen(r,q,"(leere Zeile)")};
+    return {el,label:`„${txt.length>70?txt.slice(0,70)+" …":txt}“`,senden:q=>elioDkFragen(r,q,txt)}; }
   elioModul({ art:"dokument", reihe:10, ausgabe:true, name:"Dokument", mehrzahl:"Dokumente", farbe:"#2563EB",
+    ziel:elioDkZiel,
     glyph:"M5.64 3.00L11.88 3.00L12.38 3.16L14.78 5.38L15.79 6.50L16.13 7.50L16.18 14.62L15.97 15.50L15.73 15.88L14.62 16.90L6.00 17.06L5.50 16.96L5.12 16.73L4.09 15.62L3.81 14.50L3.84 5.25L4.03 4.50L4.27 4.12L5.38 3.10L5.62 3.00ZM8.88 4.25L6.75 4.29L6.38 4.41L6.09 4.62L5.62 5.38L5.51 14.25L5.89 15.12L6.25 15.52L6.62 15.68L13.25 15.71L13.62 15.59L13.92 15.38L14.38 14.62L14.62 11.62L14.41 9.38L14.25 9.00L13.96 8.75L11.62 7.98L11.25 7.73L10.54 6.50L10.41 5.88L10.48 5.00L10.44 4.75L10.37 4.62L10.24 4.50L9.75 4.30L9.00 4.25ZM12.50 5.49L12.38 5.52L12.24 5.62L12.15 5.88L12.18 6.25L12.30 6.50L12.50 6.68L12.88 6.81L13.25 6.81L13.43 6.75L13.57 6.62L13.60 6.50L13.58 6.38L13.38 6.12L12.75 5.59L12.53 5.50Z",
     slash:[{reihe:10,eintrag:()=>["dokument","Dokument","Neues Dokument im Seitenbereich – Elio kann es mit dir schreiben",()=>elioKachel(elioArtNeu("dokument")[1],fi(elioArtNeu("dokument")[2])),{elio:"ausneu",art:"dokument"},"text brief bericht"]}],
     leer:()=>({html:""}),
@@ -19921,7 +19990,13 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   /* ---- Anmeldung im Baukasten ---- */
   const ELIO_SWF=["#1B1B1F","#5F6368","#B4232F","#E5484D","#EA580C","#CA8A04","#15A34A","#0891B2","#2563EB","#7C3AED","#DB2777"],
     ELIO_SWB=["#FDE2E1","#FFEDD5","#FEF3C7","#DCFCE7","#CCFBF1","#DBEAFE","#EDE9FE","#FCE7F3","#F1F3F5","#E3E5EA","#FFE58A"];
+  /* Zielmodus „Elio fragen“: Klick auf eine Zelle – liegt sie in der Markierung, gilt der ganze Bereich */
+  function elioTbZiel(r,t){ const td=t.closest&&t.closest("#elio-tbw td[data-r]"); if(!td) return null; const x=elioAusGet(r.id)||r, R=+td.dataset.r, C=+td.dataset.c, b=elioTbBereich(x);
+    const B=R>=b.r0&&R<=b.r1&&C>=b.c0&&C<=b.c1&&(b.r1>b.r0||b.c1>b.c0)?b:{r0:R,c0:C,r1:R+(td.rowSpan||1)-1,c1:C+(td.colSpan||1)-1}, ref=elioTbRef(B.r0,B.c0,B.r1,B.c1), v=(td.innerText||"").trim();
+    const el=B===b?{getBoundingClientRect:()=>{ const w=document.getElementById("elio-tbw"), a=w.querySelector(`td[data-r="${B.r0}"][data-c="${B.c0}"]`), e=w.querySelector(`td[data-r="${B.r1}"][data-c="${B.c1}"]`)||td; if(!a) return td.getBoundingClientRect(); const p=a.getBoundingClientRect(), q=e.getBoundingClientRect(); return {left:p.left,top:p.top,right:q.right,bottom:q.bottom}; }}:td;
+    return {el,label:B===b?`Bereich ${ref}`:`Zelle ${ref}${v?` · ${v.length>50?v.slice(0,50)+" …":v}`:" (leer)"}`,senden:q=>elioTbFragen(x,q,B)}; }
   elioModul({ art:"tabelle", reihe:20, ausgabe:true, name:"Tabelle", mehrzahl:"Tabellen", farbe:"#15A34A",
+    ziel:elioTbZiel,
     glyph:"M7.25 2.38L15.25 2.41L16.62 3.04L16.88 3.25L17.67 4.50L17.74 15.25L17.61 15.62L16.98 16.62L16.75 16.88L15.50 17.52L4.75 17.59L3.38 16.96L3.12 16.75L2.33 15.50L2.26 4.75L2.39 4.38L3.02 3.38L3.25 3.12L4.50 2.48L7.12 2.38ZM4.62 4.12L4.37 4.25L4.23 4.38L4.10 4.62L4.03 5.62L3.91 6.25L3.95 6.50L4.02 6.62L4.25 6.83L4.62 6.95L6.25 6.87L6.62 6.72L6.80 6.50L6.85 6.12L6.80 5.38L6.84 4.75L6.79 4.50L6.60 4.25L6.37 4.12L4.88 4.07L4.75 4.09ZM9.12 4.12L8.75 4.29L8.57 4.50L8.50 4.88L8.57 5.50L8.50 6.27L8.57 6.50L8.75 6.69L9.25 6.88L15.38 6.95L15.75 6.83L16.00 6.59L16.08 6.38L15.90 4.62L15.75 4.35L15.50 4.17L9.38 4.06L9.25 4.09ZM4.50 8.61L4.25 8.76L4.08 9.00L3.92 9.88L4.00 10.76L4.16 11.12L4.38 11.33L4.62 11.42L6.25 11.40L6.50 11.32L6.62 11.23L6.78 11.00L6.94 10.12L6.86 9.25L6.71 8.88L6.50 8.68L6.25 8.60L4.62 8.58ZM9.38 8.62L9.00 8.75L8.83 8.88L8.67 9.12L8.54 10.12L8.62 10.76L8.75 11.03L8.88 11.17L9.12 11.31L15.25 11.44L15.62 11.33L15.91 11.00L16.08 10.12L16.00 9.25L15.84 8.88L15.62 8.67L15.38 8.57L9.50 8.61ZM4.38 13.11L4.12 13.25L3.95 13.50L3.91 13.75L4.06 14.75L4.07 15.25L4.14 15.50L4.25 15.65L4.50 15.83L6.12 15.96L6.54 15.88L6.75 15.73L6.91 15.50L6.96 15.12L6.92 14.38L6.96 13.75L6.84 13.38L6.62 13.19L6.25 13.09L4.62 13.05L4.50 13.07ZM9.25 13.12L8.85 13.25L8.57 13.50L8.50 13.75L8.57 14.62L8.50 15.25L8.57 15.50L8.88 15.78L9.50 15.95L15.12 15.93L15.50 15.83L15.77 15.63L15.90 15.38L15.97 14.38L16.09 13.75L16.05 13.50L15.98 13.38L15.75 13.17L15.38 13.05L9.38 13.10Z",
     slash:[{reihe:20,eintrag:()=>["tabelle","Tabelle","Neue Tabelle mit Formeln, als CSV oder Excel herunterladbar",()=>elioKachel(elioArtNeu("tabelle")[1],fi(elioArtNeu("tabelle")[2])),{elio:"ausneu",art:"tabelle"},"excel liste"]},{reihe:50,eintrag:()=>["pdf","PDF in Tabelle","PDF anhängen – Elio macht daraus eine Excel-Tabelle und zeigt sie rechts im Seitenbereich",()=>elioKachel(elioArtNeu("tabelle")[1],fi(elioArtNeu("tabelle")[2])),{elio:"datei",text:"Mach aus der PDF eine Excel-Tabelle"},"excel umwandeln konvertieren tabelle"]}],
     leer:()=>({blaetter:[{name:"Tabelle1",zeilen:[]}]}),
@@ -20042,7 +20117,14 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   function elioWbElemente(striche){ return (striche||[]).filter(s=>s.t==="zettel"||s.t==="text"||s.t==="verb").map(s=>s.t==="verb"?{typ:"pfeil",von:s.von,nach:s.nach}
     :{id:s.id||"",typ:s.t,text:s.s||"",x:Math.round(s.p[0]),y:Math.round(s.p[1]),...(s.t==="zettel"?{breite:Math.round(s.p[2]-s.p[0]),hoehe:Math.round(s.p[3]-s.p[1]),farbe:(Object.entries(ELIO_WBF).find(([,c])=>c===String(s.c).toUpperCase())||["gelb"])[0]}:{})}); }
   /* ---- Anmeldung im Baukasten ---- */
+  /* Zielmodus „Elio fragen“: Element unter der Maus (Zettel, Text, Strich …) oder die leere Stelle mit Board-Koordinaten */
+  function elioWbZiel(r,t,e){ if(typeof ZG==="undefined"||!ZG||!ZG.cv||t!==ZG.cv||!e) return null; const P=zgPunkt(e), i=zgTreffer(P[0],P[1],zgToleranz(e)), c=ZG.cv.getBoundingClientRect();
+    const box=(a,b,x,y)=>({getBoundingClientRect:()=>({left:c.left+ZG.px+a*ZG.sk,top:c.top+ZG.top-ZG.sy+b*ZG.sk,right:c.left+ZG.px+x*ZG.sk,bottom:c.top+ZG.top-ZG.sy+y*ZG.sk})});
+    if(i==null){ const d=14/ZG.sk; return {el:box(P[0]-d,P[1]-d,P[0]+d,P[1]+d),label:"Leere Stelle auf dem Board",kontext:`leere Stelle bei x=${Math.round(P[0])}, y=${Math.round(P[1])} (Board-Koordinaten)`}; }
+    const s=ZG.striche[i], [a,b,x,y]=zgBox(s), nm={zettel:"Zettel",text:"Text",verb:"Pfeil/Verbindung",bild:"Bild"}[s.t]||"Zeichnung", tx=String(s.s||"").replace(/\s+/g," ").trim();
+    return {el:box(a,b,x,y),label:`${nm}${tx?` „${tx.length>50?tx.slice(0,50)+" …":tx}“`:""}`,kontext:`${nm}${s.id?` (id ${s.id})`:""}${tx?` „${tx.slice(0,400)}“`:""} bei x=${Math.round(a)}, y=${Math.round(b)}`}; }
   elioModul({ art:"whiteboard", reihe:40, ausgabe:true, name:"Whiteboard", mehrzahl:"Whiteboards", farbe:"#DB2777",
+    ziel:elioWbZiel,
     glyph:"M5.99 2.00L8.88 1.97L9.50 2.13L11.25 3.29L12.02 4.12L12.90 5.62L13.09 6.38L13.08 7.25L13.16 7.50L13.25 7.62L13.50 7.80L16.50 7.95L17.00 8.15L17.90 9.12L18.09 9.62L18.11 16.25L17.97 16.75L17.25 17.65L16.88 17.92L9.62 18.06L9.00 17.85L8.09 16.88L7.91 16.38L7.82 14.62L7.91 13.88L7.88 13.61L7.75 13.37L7.50 13.20L5.75 12.95L5.25 12.69L4.63 12.25L3.75 11.71L2.98 10.88L2.11 9.38L1.84 7.38L2.05 5.75L2.27 5.25L3.12 3.97L4.00 3.12L5.01 2.50L5.62 2.10L5.88 2.02ZM7.25 3.25L6.62 3.42L5.00 4.27L4.36 4.88L3.50 6.50L3.35 7.50L3.46 8.38L4.18 9.88L4.75 10.53L6.75 11.67L7.12 11.75L7.38 11.73L7.63 11.62L7.75 11.50L7.85 11.25L7.88 9.75L8.03 9.25L8.75 8.35L9.12 8.07L9.75 7.91L11.12 7.83L11.38 7.75L11.62 7.57L11.73 7.38L11.74 7.12L11.57 6.62L10.83 5.12L10.25 4.49L8.25 3.35L7.50 3.23L7.38 3.24ZM10.50 9.23L10.00 9.41L9.75 9.62L9.56 10.00L9.50 15.75L9.66 16.25L9.88 16.50L10.25 16.70L15.38 16.78L16.00 16.59L16.25 16.38L16.44 16.00L16.50 10.25L16.34 9.75L16.12 9.50L15.75 9.30L10.62 9.21Z",
     slash:[{reihe:40,eintrag:()=>["whiteboard","Whiteboard","Freie Zeichenfläche für Skizzen und Abläufe",()=>elioKachel(elioArtNeu("whiteboard")[1],fi(elioArtNeu("whiteboard")[2])),{elio:"ausneu",art:"whiteboard"},"zeichnen skizze tafel"]}],
     leer:()=>({striche:[]}),
@@ -20106,7 +20188,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     if(a==="pmenu"){ const fr=akt(), fw=fr&&typeof farbWahl==="function"&&farbWahlPC()&&elioPFarbe(t.dataset.m,fr);
       if(fw){ elioDMenuZu(); farbWahl({anker:t,oben:true,wert:fw.wert,leer:fw.leer,ok:v=>{ const r=elioAusGet(ELIO._ausAkt); if(r) elioPBefehl(r,fw.p,v); }}); return; }
       ELIO._frei={key:"p-"+t.dataset.m,html:elioPMenuHTML(t.dataset.m)}; elioDMenu(ELIO._frei.key,t); return; }
-    if(a==="ausfrag"){ const ein=document.getElementById("elio-ein"), r=akt(); if(ein){ if(r) ein.placeholder=`Elio zu „${r.titel}“ fragen …`; ein.focus(); } return; }
+    if(a==="ausfrag"){ const r=akt(); if(r&&elioZielGeht()){ if(ELIO._ziel) elioZielAus(); else elioZielAn(); return; }
+      const ein=document.getElementById("elio-ein"); if(ein){ if(r) ein.placeholder=`Elio zu „${r.titel}“ fragen …`; ein.focus(); } return; }
     if(a==="ausneu"){ elioDMenuZu(); const r=elioAusNeu(t.dataset.art,"Unbenannt"); if(r&&!POP&&typeof toast==="function") toast("Angelegt – öffnet am PC im Elio-Fenster"); return; }
     if(a==="ausauf"){ elioAusOeffnen(t.dataset.id); return; }
     if(a==="ausdel"){ if(!t.classList.contains("sicher")){ t.classList.add("sicher"); t.innerHTML=`<span>Wirklich löschen?</span>`; clearTimeout(t._t); t._t=setTimeout(()=>{ t.classList.remove("sicher"); t.innerHTML=TRASH; },3500); return; }
