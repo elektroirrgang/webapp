@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.268">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.269">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -9686,6 +9686,28 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-tbberb .elio-keyb{display:inline-flex;align-items:center;gap:6px}.elio-tbberb .elio-keyb svg{width:17px;height:17px}
     .elio-dm-p-tbn .elio-mi small,.elio-dm-p-tbliste .elio-mi small{margin-left:auto;padding-left:16px;color:var(--on-sv,#4A4D55);opacity:.8;font-size:12px}
     .elio-dm-p-tbliste .elio-mi.akt{background:color-mix(in srgb,#15A34A 14%,transparent)}
+    /* Drop-down (Stufe 2): Option als farbige Tonfläche wie bei Claude, Pfeil zum Aufklappen */
+    .elio-tb td.dd{cursor:default}
+    .elio-tbdd{display:inline-flex;align-items:center;gap:3px;max-width:100%;height:20px;padding:0 6px 0 9px;border-radius:10px;box-sizing:border-box;font-weight:600;font-size:12.5px;line-height:20px;
+      background:color-mix(in srgb,var(--f,#5F6368) 17%,transparent);color:color-mix(in srgb,var(--f,#5F6368) 78%,var(--on-surface,#1b1b1f));cursor:pointer;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+    .elio-tbdd i{display:inline-flex;flex:none;opacity:.75}.elio-tbdd i svg{width:12px;height:12px}
+    .elio-tbdd.x{--f:#B4232F;background:transparent;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,#B4232F 45%,transparent)}
+    .elio-tbddc{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:flex;padding:2px;border-radius:6px;color:var(--on-sv,#4A4D55);opacity:.45;cursor:pointer}
+    .elio-tbddc svg{width:13px;height:13px}.elio-tb td.dd:hover .elio-tbddc,.elio-tb td.sel .elio-tbddc{opacity:1;background:color-mix(in srgb,var(--on-surface,#1b1b1f) 7%,transparent)}
+    .elio-tbddz{display:flex;align-items:center;gap:2px}.elio-tbddz .elio-mi{flex:1;min-width:0}
+    .elio-tbddx{flex:none;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:transparent;color:var(--on-sv,#4A4D55);cursor:pointer;opacity:.6}
+    .elio-tbddx:hover{opacity:1;background:color-mix(in srgb,var(--on-surface,#1b1b1f) 7%,transparent)}.elio-tbddx svg{width:15px;height:15px}
+    .elio-dm-tbdd .elio-mi .elio-tbdd{flex:none;width:auto;cursor:inherit}
+    .elio-dm-p-tbstat .elio-mi small,.elio-dm-tbkx .elio-mi small{margin-left:auto;padding-left:18px;color:var(--on-sv,#4A4D55);opacity:.8;font-size:12px}
+    /* Statusleiste unten rechts */
+    .elio-tbbl .elio-sp{flex:1}
+    .elio-tbst{flex:none;display:flex;align-items:center;gap:4px;height:32px;padding:0 8px 0 12px;border:0;border-radius:9px;background:var(--sc-low,#F5F5F7);color:var(--on-surface,#1b1b1f);font:600 12.5px var(--font,system-ui,sans-serif);font-variant-numeric:tabular-nums;cursor:pointer;white-space:nowrap}
+    .elio-tbst[hidden]{display:none}.elio-tbst .elio-pkc svg{width:12px;height:12px}
+    .elio-tbst:hover{background:color-mix(in srgb,var(--on-surface,#1b1b1f) 9%,var(--sc-low,#F5F5F7))}
+    /* Rechtsklick: oben Elio fragen */
+    .elio-tbkf{display:flex;align-items:center;gap:8px;margin:2px 4px;padding:0 10px;height:38px;border-radius:10px;background:var(--sc-low,#F5F5F7);color:#B4232F}
+    .elio-tbkf svg{width:17px;height:17px;flex:none}
+    .elio-tbkf input{flex:1;min-width:200px;border:0;outline:none;background:transparent;font:14px var(--font,system-ui,sans-serif);color:var(--on-surface,#1b1b1f)}
     /* Elio-Modul whiteboard – automatisch im Kern-Stil eingesetzt */
     /* Whiteboard: Zeichnen-Editor eingebettet statt Vollbild */
     .elio-wbw{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:0 0 12px 12px}
@@ -12501,7 +12523,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
      wenn eine Tabelle aufgeht). Ein anderer Kern muss nur dasselbe liefern:
        laden() → Promise<true|false>      bereit() → true|false      name
        mappe(inhalt) → {text(b,r,c), typ(b,r,c) "leer"|"zahl"|"text"|"wahr"|"fehler", wert(b,r,c), setzen(b,r,c,eingabe), rechne(), xlsx() → Uint8Array, frei()}
-       ausXlsx(bytes, titel) → {blaetter, namen}
+       ausXlsx(bytes, titel) → {blaetter, namen}      umbau(inhalt, {art, b, ab, n}, ext) → {blaetter, namen} (Zeilen/Spalten einfügen/löschen)
      b, r, c zählen ab 0. inhalt ist die Mappe aus tabelle.js ({blaetter:[{name, zeilen, fmt, verb, breiten, fix, farbe, aus, cf}], namen}). */
   const ELIO_RK=(()=>{ let lib=null, P=null;
     const ort=d=>new URL("../vendor/ironcalc/"+d,document.baseURI).href;
@@ -12521,7 +12543,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       let t=s.replace(/\b(SUM|AVERAGE|COUNTA|COUNT|ROUNDUP|ROUNDDOWN|ROUND|IF|SQRT|PRODUCT|POWER|AND|OR)\s*\(/gi,(_,n)=>EN[n.toUpperCase()]+"(");
       if(!t.includes(";")){ let q=false, o=""; for(const ch of t){ if(ch==='"') q=!q; o+=!q&&ch===","?";":!q&&ch==="."?",":ch; } t=o; } return t; }
     const TYP={1:"zahl",2:"text",4:"wahr",16:"fehler"};
-    function mappe(I){ const m=new lib.Model("Elio","de","Europe/Berlin","de"), B=I.blaetter||[];
+    function bauen(I){ const m=new lib.Model("Elio","de","Europe/Berlin","de"), B=I.blaetter||[];
       try{ m.pauseEvaluation(); }catch(_){}
       B.forEach((b,i)=>{ if(i>0) m.newSheet(); try{ m.renameSheet(i,b.name); }catch(_){} });
       B.forEach((b,i)=>{ (b.zeilen||[]).forEach((z,r)=>(z||[]).forEach((v,c)=>{ if(v!==""&&v!=null) try{ m.setUserInput(i,r+1,c+1,eingabe(v)); }catch(_){} }));
@@ -12533,7 +12555,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
         (b.cf||[]).forEach(q=>{ try{ m.addConditionalFormatting(i,q.bereich,q.regel); }catch(_){} }); });
       (I.namen||[]).forEach(n=>{ try{ m.newDefinedName(n.name,n.scope==null?null:n.scope,n.formel); }catch(_){} });
       B.forEach((b,i)=>{ if(b.aus&&B.some(q=>!q.aus)) try{ m.hideSheet(i); }catch(_){} });
-      try{ m.resumeEvaluation(); }catch(_){} m.evaluate();
+      try{ m.resumeEvaluation(); }catch(_){} m.evaluate(); return m; }
+    function mappe(I){ const m=bauen(I);
       const leer=(b,r,c)=>{ try{ return m.getCellContent(b,r+1,c+1)===""; }catch(_){ return true; } };
       return { kern:"IronCalc",
         text:(b,r,c)=>{ try{ return m.getFormattedCellValue(b,r+1,c+1); }catch(_){ return ""; } },
@@ -12549,6 +12572,13 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
         xlsx:()=>m.toXlsx(), frei:()=>{ try{ m.free(); }catch(_){} } }; }
     /* Excel-Datei → Mappe: alle Blätter, Formeln (deutsch), Formate, Rahmen, Breiten, verbundene Zellen, Fixieren, bedingte Formatierung, Namen */
     function ausXlsx(bytes,titel){ const m=lib.Model.fromXlsx(bytes instanceof Uint8Array?bytes:new Uint8Array(bytes),titel||"Mappe","de","Europe/Berlin","de"); m.evaluate();
+      try{ return lesen(m); } finally{ try{ m.free(); }catch(_){} } }
+    /* Zeilen/Spalten einfügen oder löschen wie in Excel: der Kern zieht Formeln, Formate, verbundene Zellen und Regeln mit.
+       op = {art:"zeilenEin"|"zeilenWeg"|"spaltenEin"|"spaltenWeg", b, ab (ab 0), n} → {blaetter, namen} */
+    function umbau(I,op,ext){ const m=bauen(I), f={zeilenEin:"insertRows",zeilenWeg:"deleteRows",spaltenEin:"insertColumns",spaltenWeg:"deleteColumns"}[op.art];
+      try{ m[f](op.b,op.ab+1,op.n); m.evaluate(); return lesen(m,ext); } finally{ try{ m.free(); }catch(_){} } }
+    /* den Kern zurück in die Mappe lesen (Excel-Datei oder nach einem Umbau) */
+    function lesen(m,ext){
       const P=m.getWorksheetsProperties(), farbe=x=>{ if(x==null) return null; try{ return String(m.resolveColor(x)).toUpperCase(); }catch(_){ return null; } }, gekuerzt=[];
       /* bedingte Formatierung zuerst merken und aus dem Kern nehmen – sonst stünde ihr Ergebnis als feste Farbe in den Zellen */
       const CF=P.map((p,i)=>{ const L=m.getConditionalFormattingList(i)||[], o=L.map(v=>{ const q=Object.assign({},v.cf_rule), d=q.dxf_id; delete q.dxf_id;
@@ -12556,6 +12586,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
         L.map(v=>v.index).sort((a,b)=>b-a).forEach(k=>{ try{ m.deleteConditionalFormatting(i,k); }catch(_){} }); return o; }); m.evaluate();
       const blaetter=P.map((p,i)=>{ let C=0, R=0;
         for(let c=1;c<=200;c++){ const L=m.getRowsWithData(i,c); if(L.length){ C=c; R=Math.max(R,L[L.length-1]); } }
+        if(ext&&ext[i]){ R=Math.max(R,ext[i].R); C=Math.max(C,ext[i].C); }
         const V=m.getMergedCells(i)||[]; V.forEach(v=>{ R=Math.max(R,v.row+v.height-1); C=Math.max(C,v.column+v.width-1); });
         if(R>5000){ gekuerzt.push(p.name); R=5000; } C=Math.min(C,200);
         const D=m.getCellStyle(i,R+40,C+40).style, Df=D.font||{}, Dfg=farbe(Df.color)||"#000000", Dbg=farbe((D.fill||{}).color);
@@ -12578,8 +12609,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
         if(CF[i].length) b.cf=CF[i];
         return b; });
       const namen=(m.getDefinedNameList()||[]).map(n=>({name:n.name,scope:n.scope==null?null:n.scope,formel:n.formula}));
-      try{ m.free(); }catch(_){} return {blaetter,namen,gekuerzt}; }
-    return { name:"IronCalc 0.9.1", laden, bereit:()=>!!lib, mappe, ausXlsx, _lib:l=>{ lib=l; } }; })();
+      return {blaetter,namen,gekuerzt}; }
+    return { name:"IronCalc 0.9.1", laden, bereit:()=>!!lib, mappe, ausXlsx, umbau, _lib:l=>{ lib=l; } }; })();
   /* Elio-Modul Tabelle – Mappe wie in Excel (Blätter, Zellen mit Wert/Formel/Format), Rechenkern über ELIO_RK (tabelle-kern.js), xlsx öffnen/speichern ohne Verlust, PDF→Tabelle. Teile: elioTbHTML, elioTbNach, elioTbWerte (Formeln), elioTbFormat, elioDateiZuTabelle.
      Wird von tools/build.py automatisch in src/elio.js eingesetzt (gleicher Gültigkeitsbereich). Stil: tabelle.css */
   /* ---------- Tabelle ---------- */
@@ -12706,15 +12737,15 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   function elioTbReiterHTML(r){ const I=elioTbMappe(r), a=elioTbAi(r);
     return `<button class="elio-tbbk" data-elio="pmenu" data-m="tbplus" title="Tabellenblatt hinzufügen">${PLUS}</button><button class="elio-tbbk elio-tbbli" data-elio="pmenu" data-m="tbliste" title="Alle Tabellenblätter">${sv(I_UL)}<span class="elio-pkc">${sv(I_CHEV)}</span></button>
       <div class="elio-tbbls">${I.blaetter.map((b,i)=>b.aus?"":i===a?`<button class="elio-tbb akt" data-tbb="${i}" data-elio="pmenu" data-m="tbblatt" title="Blatt-Menü: umbenennen, duplizieren, löschen">${b.farbe?`<i style="background:${esc0(b.farbe)}"></i>`:""}<span>${esc0(b.name)}</span><span class="elio-pkc">${sv(I_CHEV)}</span></button>`
-        :`<button class="elio-tbb" data-tbb="${i}">${b.farbe?`<i style="background:${esc0(b.farbe)}"></i>`:""}<span>${esc0(b.name)}</span></button>`).join("")}</div>`; }
-  function elioTbReiter(r){ const e=document.getElementById("elio-tbbl"); if(e) e.innerHTML=elioTbReiterHTML(r); }
+        :`<button class="elio-tbb" data-tbb="${i}">${b.farbe?`<i style="background:${esc0(b.farbe)}"></i>`:""}<span>${esc0(b.name)}</span></button>`).join("")}</div><span class="elio-sp"></span><button class="elio-tbst" id="elio-tbst" data-elio="pmenu" data-m="tbstat" title="Summe, Mittelwert, Min, Max, Anzahl der Markierung" hidden></button>`; }
+  function elioTbReiter(r){ const e=document.getElementById("elio-tbbl"); if(e){ e.innerHTML=elioTbReiterHTML(r); elioTbStatus(r); } }
   function elioTbZeichnen(r){ const w=document.getElementById("elio-tbw"); if(!w) return; const bi=elioTbAi(r), bl=elioTbBl(r), Z=bl.zeilen||[], {R,C}=elioTbGroesse(Z), H=elioTbRechner(r);
-    const B=bl.breiten||{}, F=bl.fmt||{}, deckt=new Set(), start={};
+    const B=bl.breiten||{}, F=bl.fmt||{}, deckt=new Set(), start={}, DD=(bl.dd||[]).map(d=>({d,B:elioTbBer(d.bereich),W:elioTbDdWerte(r,d)})).filter(q=>q.B);
     elioTbVerb(r).forEach(m=>{ start[m[0]+":"+m[1]]=m; for(let i=m[0];i<=m[2];i++) for(let c=m[1];c<=m[3];c++) if(i!==m[0]||c!==m[1]) deckt.add(i+":"+c); });
     let h=`<table class="elio-tb"><colgroup><col class="elio-tbnr">${Array.from({length:C},(_,c)=>`<col style="width:${+B[c]||110}px">`).join("")}</colgroup><thead><tr><th class="elio-tbecke"></th>${Array.from({length:C},(_,c)=>`<th data-tc="${c}">${elioSpalte(c)}</th>`).join("")}</tr></thead><tbody>`;
     for(let i=0;i<R;i++){ h+=`<tr><th data-tr="${i}">${i+1}</th>`; for(let c=0;c<C;c++){ const k=i+":"+c; if(deckt.has(k)) continue; const m=start[k], raw=(Z[i]||[])[c];
-        const ty=raw==null||raw===""?"leer":H.typ(bi,i,c), txt=ty==="leer"?"":H.text(bi,i,c), st=elioTbCss(F[k]);
-        h+=`<td data-r="${i}" data-c="${c}"${m?` rowspan="${m[2]-m[0]+1}" colspan="${m[3]-m[1]+1}"`:""} class="${ty==="zahl"?"z":ty==="wahr"?"w":""}${ty==="fehler"?" f":""}${m?" vb":""}"${st?` style="${st}"`:""}>${esc0(txt)}</td>`; } h+="</tr>"; }
+        const ty=raw==null||raw===""?"leer":H.typ(bi,i,c), txt=ty==="leer"?"":H.text(bi,i,c), st=elioTbCss(F[k]), dd=DD.length&&DD.find(q=>i>=q.B.r0&&i<=q.B.r1&&c>=q.B.c0&&c<=q.B.c1);
+        h+=`<td data-r="${i}" data-c="${c}"${m?` rowspan="${m[2]-m[0]+1}" colspan="${m[3]-m[1]+1}"`:""} class="${ty==="zahl"?"z":ty==="wahr"?"w":""}${ty==="fehler"?" f":""}${m?" vb":""}${dd?" dd":""}"${st?` style="${st}"`:""}>${dd?elioTbDdZelle(dd.d,dd.W,txt):esc0(txt)}</td>`; } h+="</tr>"; }
     w.innerHTML=h+"</tbody></table>"; elioTbMarke(r); }
   function elioTbMarke(r){ const w=document.getElementById("elio-tbw"); if(!w) return; const A=ELIO.tbSel||{r:0,c:0}, b=elioTbBereich(r);
     w.querySelectorAll(".sel,.inr,.akt").forEach(x=>x.classList.remove("sel","inr","akt"));
@@ -12723,7 +12754,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     const td=w.querySelector(`td[data-r="${m?m[0]:A.r}"][data-c="${m?m[1]:A.c}"]`); if(td) td.classList.add("sel");
     w.querySelectorAll("thead th[data-tc]").forEach(th=>{ const c=+th.dataset.tc; if(c>=b.c0&&c<=b.c1) th.classList.add("akt"); });
     w.querySelectorAll("tbody th[data-tr]").forEach(th=>{ const i=+th.dataset.tr; if(i>=b.r0&&i<=b.r1) th.classList.add("akt"); });
-    elioTbFx(r); }
+    elioTbFx(r); elioTbStatus(r); }
   function elioTbFx(r){ const S=ELIO.tbSel||{r:0,c:0}, Z=elioTbZ(r), b=elioTbBereich(r); const ref=document.getElementById("elio-tbref"), fx=document.getElementById("elio-tbfx");
     if(ref) ref.textContent=elioSpalte(b.c0)+(b.r0+1)+(b.r0!==b.r1||b.c0!==b.c1?":"+elioSpalte(b.c1)+(b.r1+1):""); if(fx&&document.activeElement!==fx) fx.value=(Z[S.r]||[])[S.c]||""; }
   function elioTbSetzen(r,row,col,val,bl){ const B=bl||elioTbBl(r), Z=B.zeilen=B.zeilen||[]; while(Z.length<=row) Z.push([]); const z=Z[row]; while(z.length<=col) z.push(""); z[col]=val;
@@ -12755,21 +12786,24 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     const w=document.getElementById("elio-tbw"), fx=document.getElementById("elio-tbfx"); if(!w) return; const akt=()=>elioAusGet(r.id)||r;
     const zelle=e=>{ const td=e.target.closest&&e.target.closest("td[data-r]"); return td?{r:+td.dataset.r,c:+td.dataset.c}:null; };
     w.addEventListener("mousedown",e=>{ if(e.target.closest(".elio-tbin")) return; const z=zelle(e); if(!z) return; e.preventDefault(); w.focus({preventScroll:true});
-      elioTbSel(akt(),z.r,z.c,e.shiftKey); ELIO._tbZieh=true; });
+      if(e.button===2){ const x=akt(), b=elioTbBereich(x); if(z.r>=b.r0&&z.r<=b.r1&&z.c>=b.c0&&z.c<=b.c1) return; elioTbSel(x,z.r,z.c); return; }
+      elioTbSel(akt(),z.r,z.c,e.shiftKey); ELIO._tbZieh=true;
+      if(!e.shiftKey&&e.target.closest(".elio-tbdd,.elio-tbddc")){ ELIO._tbZieh=false; const td=e.target.closest("td"); setTimeout(()=>elioTbDdMenue(akt(),td),0); } });
+    w.addEventListener("contextmenu",e=>{ if(e.target.closest(".elio-tbin")) return; e.preventDefault(); elioTbKontext(akt(),e); });
     w.addEventListener("mousemove",e=>{ if(!ELIO._tbZieh||!(e.buttons&1)) return; const z=zelle(e); if(!z) return; const E=ELIO.tbEnd||{}; if(E.r===z.r&&E.c===z.c) return; ELIO.tbEnd=z; elioTbMarke(akt()); });
     if(!ELIO._tbUp){ ELIO._tbUp=1; document.addEventListener("mouseup",()=>{ ELIO._tbZieh=false; }); }
     w.addEventListener("dblclick",e=>{ if(zelle(e)) elioTbEdit(akt()); });
     w.addEventListener("keydown",e=>{ if(e.target!==w) return; const x=akt(), S=ELIO.tbSel, E=ELIO.tbEnd||S, m=elioTbVerbAn(x,S.r,S.c), k=e.key.toLowerCase();
       const mv={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
-      if(mv){ e.preventDefault(); if(e.shiftKey) elioTbSel(x,E.r+mv[0],E.c+mv[1],true); else elioTbSel(x,mv[0]>0&&m?m[2]+1:S.r+mv[0],mv[1]>0&&m?m[3]+1:S.c+mv[1]); return; }
+      if(mv&&!(e.altKey&&e.key==="ArrowDown")){ e.preventDefault(); if(e.shiftKey) elioTbSel(x,E.r+mv[0],E.c+mv[1],true); else elioTbSel(x,mv[0]>0&&m?m[2]+1:S.r+mv[0],mv[1]>0&&m?m[3]+1:S.c+mv[1]); return; }
       if(e.key==="Tab"){ e.preventDefault(); elioTbSel(x,S.r,e.shiftKey?S.c-1:(m?m[3]+1:S.c+1)); return; }
       if(e.key==="Enter"||e.key==="F2"){ e.preventDefault(); elioTbEdit(x); return; }
       if(e.key==="Delete"||e.key==="Backspace"){ e.preventDefault(); const b=elioTbBereich(x); for(let i=b.r0;i<=b.r1;i++) for(let c=b.c0;c<=b.c1;c++) elioTbSetzen(x,i,c,""); elioAusSpeichern(x); elioTbZeichnen(x); return; }
       if((e.ctrlKey||e.metaKey)&&(k==="b"||k==="i"||k==="u")){ e.preventDefault(); elioTbFormat(x,k); return; }
       if((e.ctrlKey||e.metaKey)&&k==="a"){ e.preventDefault(); const Z=elioTbZ(x); ELIO.tbSel={r:0,c:0}; ELIO.tbEnd={r:Math.max(0,Z.length-1),c:Math.max(0,Z.reduce((q,z)=>Math.max(q,z.length),1)-1)}; elioTbMarke(x); return; }
-      if((e.ctrlKey||e.metaKey)&&k==="c"){ const b=elioTbBereich(x), Z=elioTbZ(x), H=elioTbRechner(x), bi=elioTbAi(x), t=[];
-        for(let i=b.r0;i<=b.r1;i++){ const z=[]; for(let c=b.c0;c<=b.c1;c++){ const raw=(Z[i]||[])[c]; z.push(raw==null||raw===""?"":H.text(bi,i,c)); } t.push(z.join("\t")); }
-        try{ navigator.clipboard.writeText(t.join("\n")); }catch(_){} e.preventDefault(); return; }
+      if((e.ctrlKey||e.metaKey)&&(k==="c"||k==="x")){ e.preventDefault(); elioTbKopieren(x,k==="x"); return; }
+      if(e.altKey&&e.key==="ArrowDown"&&elioTbDdAn(x,S.r,S.c)){ e.preventDefault(); elioTbDdMenue(x,w.querySelector(`td[data-r="${S.r}"][data-c="${S.c}"]`)); return; }
+      if(e.key==="ContextMenu"||(e.shiftKey&&e.key==="F10")){ e.preventDefault(); const td=w.querySelector(`td[data-r="${S.r}"][data-c="${S.c}"]`); if(td){ const q=td.getBoundingClientRect(); elioTbKontext(x,{clientX:q.left+12,clientY:q.bottom}); } return; }
       if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){ e.preventDefault(); ELIO.tbEnd=ELIO.tbSel; elioTbMarke(x); elioTbEdit(x,e.key); } });
     w.addEventListener("paste",e=>{ const t=e.clipboardData&&e.clipboardData.getData("text/plain"); if(t==null) return; e.preventDefault(); const x=akt(), S=ELIO.tbSel;
       const rows=t.replace(/\r/g,"").replace(/\n$/,"").split("\n").map(z=>z.split("\t")); rows.forEach((z,i)=>z.forEach((v,j)=>elioTbSetzen(x,S.r+i,S.c+j,v))); elioAusSpeichern(x); elioTbZeichnen(x); });
@@ -12782,6 +12816,108 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       if(!t.classList.contains("sicher")){ t.classList.add("sicher"); t.querySelector("span").textContent="Wirklich löschen?"; return; }
       elioDMenuZu(); const x=elioAusGet(ELIO._ausAkt); if(x&&x.art==="tabelle") elioTbBlatt(x,"weg"); },true); }
     setTimeout(()=>w.focus({preventScroll:true}),40); }
+  /* ---- Stufe 2 (Max 11.12.2026): Drop-downs, Statusleiste, Rechtsklick mit „Elio fragen“ ---- */
+  const elioTbRef=(r0,c0,r1,c1)=>elioSpalte(c0)+(r0+1)+(r0===r1&&c0===c1?"":":"+elioSpalte(c1)+(r1+1));
+  function elioTbBer(s){ const m=/^\s*\$?([A-Z]{1,3})\$?(\d+)(?::\$?([A-Z]{1,3})\$?(\d+))?\s*$/i.exec(String(s||"")); if(!m) return null;
+    const r0=+m[2]-1, c0=elioSpalteNr(m[1].toUpperCase()), r1=m[3]?+m[4]-1:r0, c1=m[3]?elioSpalteNr(m[3].toUpperCase()):c0;
+    return {r0:Math.min(r0,r1),c0:Math.min(c0,c1),r1:Math.max(r0,r1),c1:Math.max(c0,c1)}; }
+  /* Drop-down (Excel: Datenüberprüfung „Liste“): blatt.dd = [{bereich:"E2:E20", werte:[…]} oder {bereich, quelle:"Listen!A1:A5"}].
+     Die Farben der Optionen kommen aus der Reihenfolge (wie bei Claude) und gibt es nur in Elio. */
+  const ELIO_DDF=["#5F6368","#15A34A","#B4232F","#CA8A04","#2563EB","#7C3AED","#EA580C","#0891B2","#DB2777"];
+  function elioTbDdAn(x,r,c,bl){ return ((bl||elioTbBl(x)).dd||[]).find(d=>{ const B=elioTbBer(d.bereich); return B&&r>=B.r0&&r<=B.r1&&c>=B.c0&&c<=B.c1; }); }
+  function elioTbDdWerte(x,d){ if(Array.isArray(d.werte)) return d.werte.map(String);
+    const m=/^(?:('(?:[^']|'')+'|[^!]+)!)?(.+)$/.exec(String(d.quelle||"").replace(/^=/,"")); if(!m) return [];
+    const I=elioTbMappe(x), bi=m[1]?I.blaetter.findIndex(b=>b.name.toLowerCase()===m[1].replace(/^'|'$/g,"").replace(/''/g,"'").toLowerCase()):elioTbAi(x), B=elioTbBer(m[2]); if(bi<0||!B) return [];
+    const H=elioTbRechner(x), Z=I.blaetter[bi].zeilen||[], o=[];
+    for(let r=B.r0;r<=Math.min(B.r1,B.r0+300);r++) for(let c=B.c0;c<=B.c1;c++){ const v=(Z[r]||[])[c]; if(v!=null&&v!=="") o.push(H.text(bi,r,c)); } return [...new Set(o)]; }
+  function elioTbDdSetzen(b,d){ const B=elioTbBer(d&&d.bereich); if(!B) return false; const ref=elioTbRef(B.r0,B.c0,B.r1,B.c1);
+    b.dd=(b.dd||[]).filter(q=>{ const Q=elioTbBer(q.bereich); return Q&&!(Q.r0<=B.r1&&Q.r1>=B.r0&&Q.c0<=B.c1&&Q.c1>=B.c0); });
+    if(Array.isArray(d.werte)&&d.werte.length) b.dd.push({bereich:ref,werte:[...new Set(d.werte.map(v=>String(v).trim()).filter(Boolean))].slice(0,60)});
+    if(!b.dd.length) delete b.dd; return true; }
+  function elioTbDdZelle(d,W,txt){ const k=W.indexOf(txt), ch=`<i>${sv(I_CHEV)}</i>`;
+    if(txt==="") return `<span class="elio-tbddc">${sv(I_CHEV)}</span>`;
+    return k>=0?`<span class="elio-tbdd" style="--f:${ELIO_DDF[k%ELIO_DDF.length]}">${esc0(txt)}${ch}</span>`:`<span class="elio-tbdd x" title="Steht nicht in der Liste">${esc0(txt)}${ch}</span>`; }
+  function elioTbDdMenue(x,td){ const S=ELIO.tbSel||{r:0,c:0}, d=elioTbDdAn(x,S.r,S.c); if(!d||!td) return; const W=elioTbDdWerte(x,d), bi=elioTbAi(x);
+    const roh=(elioTbZ(x)[S.r]||[])[S.c], akt=roh==null||roh===""?"":elioTbRechner(x).text(bi,S.r,S.c);
+    const html=`<div class="elio-mkopf">${esc0(elioSpalte(S.c)+(S.r+1))} auswählen</div>`+W.map((v,k)=>`<div class="elio-tbddz"><button class="elio-mi${v===akt?" akt":""}" data-p="ddwahl" data-v="${esc0(v)}"><span class="elio-tbdd" style="--f:${ELIO_DDF[k%ELIO_DDF.length]}">${esc0(v)}</span></button>${d.werte?`<button class="elio-tbddx" data-p="ddentf" data-v="${esc0(v)}" title="Option entfernen">${sv('<path d="M7 7l10 10M17 7L7 17"/>')}</button>`:""}</div>`).join("")+
+      (W.length?"":`<p class="elio-mleer">Die Liste ist leer.</p>`)+(akt?`<button class="elio-mi" data-p="ddwahl" data-v=""><span>Zelle leeren</span></button>`:"")+`<div class="elio-mtr"></div>`+
+      (d.werte?`<button class="elio-mi" data-p="ddneu" data-v="">${sv('<path d="M12 5v14M5 12h14"/>')}<span>Option hinzufügen</span></button>`:`<p class="elio-mleer">Die Optionen kommen aus ${esc0(d.quelle)}.</p>`)+
+      `<button class="elio-mi" data-p="dd" data-v="weg">${sv('<path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13"/>')}<span>Drop-down entfernen</span></button>`;
+    ELIO._tbDdTd=td; ELIO._frei={key:"tbdd",html}; elioDMenu("tbdd",td); }
+  function elioTbDdBefehl(x,p,v){ const S=ELIO.tbSel||{r:0,c:0}, bl=elioTbBl(x), d=elioTbDdAn(x,S.r,S.c);
+    if(p==="ddwahl"){ elioTbSetzen(x,S.r,S.c,v); elioAusSpeichern(x); elioTbZeichnen(x); return; }
+    if(p==="ddentf"&&d&&d.werte){ d.werte=d.werte.filter(w=>w!==v); elioAusSpeichern(x); elioTbZeichnen(x); return; }
+    if(p==="ddneu"&&d&&d.werte){ const td=document.querySelector(`#elio-tbw td[data-r="${S.r}"][data-c="${S.c}"]`); ELIO._frei={key:"tbddneu",html:""}; elioDMenu("tbddneu",td);
+      elioDMenuEingabe("Option hinzufügen","","z. B. In Arbeit",t=>{ const y=elioAusGet(x.id)||x, e=elioTbDdAn(y,S.r,S.c); if(!t||!e||!e.werte) return; if(!e.werte.includes(t)) e.werte.push(t); elioTbSetzen(y,S.r,S.c,t); elioAusSpeichern(y); elioTbZeichnen(y); }); return; }
+    if(p==="dd"){ const b=elioTbBereich(x);
+      if(v==="weg"||(v===""&&elioTbDdAn(x,b.r0,b.c0))){ bl.dd=(bl.dd||[]).filter(q=>{ const Q=elioTbBer(q.bereich); return Q&&!(Q.r0<=b.r1&&Q.r1>=b.r0&&Q.c0<=b.c1&&Q.c1>=b.c0); }); if(!bl.dd.length) delete bl.dd; }
+      else { const Z=elioTbZ(x), H=elioTbRechner(x), bi=elioTbAi(x), W=[]; for(let r=b.r0;r<=b.r1&&W.length<20;r++) for(let c=b.c0;c<=b.c1;c++){ const q=(Z[r]||[])[c]; if(q!=null&&q!==""){ const t=H.text(bi,r,c); if(!W.includes(t)) W.push(t); } }
+        elioTbDdSetzen(bl,{bereich:elioTbRef(b.r0,b.c0,b.r1,b.c1),werte:W.length?W:["Offen","In Arbeit","Erledigt"]}); }
+      elioAusSpeichern(x); elioTbZeichnen(x); } }
+  /* Statusleiste unten rechts: Summe der Markierung, im Menü Mittelwert, Min, Max, Anzahl (wie Claude, Auswahl als Tonfläche) */
+  const ELIO_TB_ST=[["summe","Summe"],["mittel","Mittelwert"],["min","Min"],["max","Max"],["anzahl","Anzahl"]];
+  function elioTbStatWerte(x){ const b=elioTbBereich(x); if(b.r0===b.r1&&b.c0===b.c1) return null; const Z=elioTbZ(x), H=elioTbRechner(x), bi=elioTbAi(x); let n=0, s=0, mn=Infinity, mx=-Infinity, a=0;
+    for(let r=b.r0;r<=Math.min(b.r1,Z.length-1);r++){ const z=Z[r]||[]; for(let c=b.c0;c<=Math.min(b.c1,z.length-1);c++){ const v=z[c]; if(v==null||v==="") continue; a++;
+        if(H.typ(bi,r,c)==="zahl"){ const w=H.wert(bi,r,c); if(typeof w==="number"&&isFinite(w)){ n++; s+=w; mn=Math.min(mn,w); mx=Math.max(mx,w); } } } }
+    return a?{summe:n?s:null,mittel:n?s/n:null,min:n?mn:null,max:n?mx:null,anzahl:a}:null; }
+  const elioTbStZahl=v=>v==null?"–":elioZahlText(Math.round(v*1e10)/1e10);
+  function elioTbStatus(x){ cancelAnimationFrame(ELIO._tbStF||0); ELIO._tbStF=requestAnimationFrame(()=>{ const e=document.getElementById("elio-tbst"); if(!e) return; const W=elioTbStatWerte(x);
+    if(!W){ e.hidden=true; return; } let k=localStorage.getItem("elio_tb_stat")||"summe"; if(W[k]==null) k="anzahl";
+    e.hidden=false; e.innerHTML=`<span>${ELIO_TB_ST.find(q=>q[0]===k)[1]} ${k==="anzahl"?W.anzahl:elioTbStZahl(W[k])}</span><span class="elio-pkc">${sv(I_CHEV)}</span>`; }); }
+  /* Rechtsklick: oben fragt man Elio direkt zur Markierung (Max: Eingabe an der Stelle), darunter Excel-Befehle */
+  function elioTbKontext(x,ev){ const b=elioTbBereich(x), ref=elioTbRef(b.r0,b.c0,b.r1,b.c1), nz=b.r1-b.r0+1, ns=b.c1-b.c0+1, kern=ELIO_RK.bereit(), dd=!!elioTbDdAn(x,b.r0,b.c0);
+    const mi=(v,t,ic,k,dis,kl)=>`<button class="elio-mi${kl?" "+kl:""}" data-p="kx" data-v="${v}"${dis?" disabled":""}>${sv(ic||"")}<span>${t}</span>${k?`<small>${k}</small>`:""}</button>`;
+    const Z_=n=>n>1?n+" Zeilen":"Zeile", S_=n=>n>1?n+" Spalten":"Spalte";
+    const html=`<div class="elio-tbkf">${sv(I_FRAG)}<input id="elio-tbkfi" placeholder="Elio zu ${esc0(ref)} fragen …" autocomplete="off" spellcheck="false"></div><div class="elio-mtr"></div>`+
+      mi("aus","Ausschneiden",'<circle cx="6" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M8.1 8.1L20 20M14.5 14.5L20 4M8.1 15.9l3.4-3.4"/>',"Strg+X")+
+      mi("kop","Kopieren",'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',"Strg+C")+
+      mi("ein","Einfügen",'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1"/>',"Strg+V")+`<div class="elio-mtr"></div>`+
+      mi("zo",Z_(nz)+" oberhalb einfügen",'<path d="M4 15h16M4 19h16M12 3v8M8 7h8"/>',"",!kern)+mi("zu",Z_(nz)+" unterhalb einfügen",'<path d="M4 5h16M4 9h16M12 13v8M8 17h8"/>',"",!kern)+
+      mi("sl",S_(ns)+" links einfügen",'<path d="M15 4v16M19 4v16M3 12h8M7 8v8"/>',"",!kern)+mi("sr",S_(ns)+" rechts einfügen",'<path d="M5 4v16M9 4v16M13 12h8M17 8v8"/>',"",!kern)+`<div class="elio-mtr"></div>`+
+      mi("zw",Z_(nz)+" löschen",'<path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13"/>',"",!kern)+mi("sw",S_(ns)+" löschen",'<path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13"/>',"",!kern)+
+      mi("leer","Inhalt löschen",'<path d="M20 20H9L4 15l10-10 6 6-7 7"/>',"Entf")+`<div class="elio-mtr"></div>`+
+      mi("dd",dd?"Drop-down entfernen":"Drop-down",'<rect x="3" y="7" width="18" height="10" rx="3"/><path d="M14 11l2 2 2-2"/>')+mi("verb","Zellen verbinden / trennen",I_VERB);
+    const p=document.getElementById("elio-panel"), a=document.createElement("span"); a.style.cssText=`position:fixed;left:${ev.clientX}px;top:${ev.clientY}px;width:1px;height:1px`; p.appendChild(a);
+    ELIO._frei={key:"tbkx",html}; elioDMenu("tbkx",a); a.remove();
+    const i=document.getElementById("elio-tbkfi"); if(!i) return; setTimeout(()=>i.focus(),0);
+    i.addEventListener("keydown",e=>{ e.stopPropagation(); if(e.key==="Escape"){ elioDMenuZu(); return; } if(e.key!=="Enter"||!i.value.trim()) return; e.preventDefault(); const q=i.value.trim(); elioDMenuZu(); elioTbFragen(elioAusGet(x.id)||x,q,b); }); }
+  /* Frage zur Markierung an Elio: mit Tabelle, Blatt, Bereich und dem Inhalt der markierten Zellen */
+  function elioTbFragen(x,q,b){ const bl=elioTbBl(x), Z=elioTbZ(x), H=elioTbRechner(x), bi=elioTbAi(x), I=elioTbMappe(x), z=[];
+    for(let r=b.r0;r<=b.r1&&z.length<60;r++) for(let c=b.c0;c<=b.c1&&z.length<60;c++){ const v=(Z[r]||[])[c]; if(v!=null&&v!=="") z.push(`${elioSpalte(c)}${r+1}=${v}${String(v).trim()[0]==="="?" → "+H.text(bi,r,c):""}`); }
+    /* die id nur, wenn die Tabelle nicht zu diesem Chat gehört – sonst kennt Elio sie schon (Ausgaben im Systemtext) */
+    const imChat=elioAusChat(ELIO.chatId).some(q=>q.id===x.id), ref=elioTbRef(b.r0,b.c0,b.r1,b.c1);
+    const txt=`${q}\n\n[Tabelle „${x.titel}“${imChat?"":` (id ${x.id})`}${I.blaetter.length>1?` · Blatt „${bl.name}“`:""} · ${ref}${z.length===1&&ref===z[0].split("=")[0]?` = ${z[0].slice(ref.length+1)}`:z.length?`: ${z.join(" | ")}`:" (leer)"}]`;
+    if(ELIO.denkt||ELIO.streamt){ if(typeof toast==="function") toast("Elio antwortet gerade – gleich nochmal"); const e=document.getElementById("elio-ein"); if(e){ e.value=txt; e.dispatchEvent(new Event("input")); } return; }
+    elioSenden(txt); }
+  function elioTbKopieren(x,aus){ const b=elioTbBereich(x), Z=elioTbZ(x), H=elioTbRechner(x), bi=elioTbAi(x), t=[];
+    for(let i=b.r0;i<=b.r1;i++){ const z=[]; for(let c=b.c0;c<=b.c1;c++){ const raw=(Z[i]||[])[c]; z.push(raw==null||raw===""?"":H.text(bi,i,c)); } t.push(z.join("\t")); }
+    try{ navigator.clipboard.writeText(t.join("\n")); }catch(_){}
+    if(aus){ for(let i=b.r0;i<=b.r1;i++) for(let c=b.c0;c<=b.c1;c++) elioTbSetzen(x,i,c,""); elioAusSpeichern(x); elioTbZeichnen(x); } }
+  function elioTbEinfuegenText(x,t){ const S=ELIO.tbSel||{r:0,c:0}, rows=String(t).replace(/\r/g,"").replace(/\n$/,"").split("\n").map(z=>z.split("\t"));
+    rows.forEach((z,i)=>z.forEach((v,j)=>elioTbSetzen(x,S.r+i,S.c+j,v))); elioAusSpeichern(x); elioTbZeichnen(x); }
+  /* Zeilen/Spalten einfügen oder löschen: der Rechenkern zieht Formeln, Formate und verbundene Zellen mit, Drop-downs ziehen wir selbst */
+  function elioTbBerUm(s,op){ const B=elioTbBer(s); if(!B) return s; const z=op.art.startsWith("zeilen"), {ab,n}=op; let a0=z?B.r0:B.c0, a1=z?B.r1:B.c1;
+    if(op.art.endsWith("Ein")){ if(a0>=ab) a0+=n; if(a1>=ab) a1+=n; }
+    else { const e=ab+n-1; a0=a0<ab?a0:a0>e?a0-n:ab; a1=a1<ab?a1:a1>e?a1-n:ab-1; if(a1<a0) return null; }
+    return z?elioTbRef(a0,B.c0,a1,B.c1):elioTbRef(B.r0,a0,B.r1,a1); }
+  function elioTbUmbau(x,op){ if(!ELIO_RK.bereit()){ if(typeof toast==="function") toast("Der Rechenkern lädt noch – gleich nochmal"); return; }
+    const I=elioTbMappe(x), bi=elioTbAi(x); op.b=bi;
+    const ext=I.blaetter.map((b,i)=>{ let R=(b.zeilen||[]).length, C=(b.zeilen||[]).reduce((m,z)=>Math.max(m,z.length),0);
+      Object.keys(b.fmt||{}).forEach(k=>{ const [r,c]=k.split(":").map(Number); R=Math.max(R,r+1); C=Math.max(C,c+1); });
+      if(i===bi&&op.art.endsWith("Ein")){ if(op.art.startsWith("zeilen")) R+=op.n; else C+=op.n; } return {R,C}; });
+    let o=null; try{ o=ELIO_RK.umbau(I,op,ext); }catch(e){ console.warn("Umbau",e); } if(!o){ if(typeof toast==="function") toast("Hat nicht geklappt"); return; }
+    I.blaetter=o.blaetter.map((nb,k)=>{ const alt=I.blaetter[k]||{}; let dd=alt.dd; if(k===bi&&dd) dd=dd.map(d=>{ const s=elioTbBerUm(d.bereich,op); return s?Object.assign({},d,{bereich:s}):null; }).filter(Boolean);
+      if(dd&&dd.length) nb.dd=dd; return nb; });
+    if(o.namen&&o.namen.length) I.namen=o.namen; else delete I.namen;
+    elioAusSpeichern(x); elioTbZeichnen(x); }
+  function elioTbKx(x,v){ const b=elioTbBereich(x), nz=b.r1-b.r0+1, ns=b.c1-b.c0+1;
+    if(v==="kop"||v==="aus"){ elioTbKopieren(x,v==="aus"); return; }
+    if(v==="ein"){ try{ navigator.clipboard.readText().then(t=>elioTbEinfuegenText(elioAusGet(x.id)||x,t)).catch(()=>{ if(typeof toast==="function") toast("Einfügen mit Strg+V"); }); }catch(_){ if(typeof toast==="function") toast("Einfügen mit Strg+V"); } return; }
+    if(v==="leer"){ for(let i=b.r0;i<=b.r1;i++) for(let c=b.c0;c<=b.c1;c++) elioTbSetzen(x,i,c,""); elioAusSpeichern(x); elioTbZeichnen(x); return; }
+    if(v==="zo") elioTbUmbau(x,{art:"zeilenEin",ab:b.r0,n:nz}); else if(v==="zu") elioTbUmbau(x,{art:"zeilenEin",ab:b.r1+1,n:nz});
+    else if(v==="sl") elioTbUmbau(x,{art:"spaltenEin",ab:b.c0,n:ns}); else if(v==="sr") elioTbUmbau(x,{art:"spaltenEin",ab:b.c1+1,n:ns});
+    else if(v==="zw") elioTbUmbau(x,{art:"zeilenWeg",ab:b.r0,n:nz}); else if(v==="sw") elioTbUmbau(x,{art:"spaltenWeg",ab:b.c0,n:ns});
+    else if(v==="dd") elioTbDdBefehl(x,"dd",""); else if(v==="verb") elioTbVerbinden(x); }
   /* ---- Tabellenblätter ---- */
   function elioTbBlattZu(x,i){ const I=elioTbMappe(x); if(!I.blaetter[i]) return; delete I.blaetter[i].aus; (ELIO._tbAkt=ELIO._tbAkt||{})[x.id]=i;
     ELIO.tbSel={r:0,c:0}; ELIO.tbEnd={r:0,c:0}; elioTbZeichnen(x); elioTbReiter(x); const w=document.getElementById("elio-tbw"); if(w){ w.scrollTop=0; w.scrollLeft=0; w.focus({preventScroll:true}); } }
@@ -12822,18 +12958,39 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     if(await ELIO_RK.laden()) try{ M=ELIO_RK.ausXlsx(bytes,titel); }catch(e){ console.warn("Excel lesen",e); }
     if(!M){ try{ const sh=await elioXlsx(new Blob([bytes])); return {blaetter:(sh||[]).map(s=>({name:s.name||"Tabelle",zeilen:(s.rows||[]).slice(0,5000).map(z=>z.map(c=>String(c==null?"":c)))})),
         hinweise:["Nur Werte übernommen – Formeln und Formatierung nicht (Rechenkern nicht geladen)"]}; }catch(_){ return null; } }
-    const H=await elioTbVerlust(bytes); if(M.gekuerzt.length) H.push("Nur die ersten 5000 Zeilen von: "+M.gekuerzt.join(", "));
+    const H=await elioTbVerlust(bytes), DD=await elioTbXlsxDd(bytes); M.blaetter.forEach(b=>{ const L=DD[b.name]; if(L&&L.length) b.dd=L; });
+    if(M.gekuerzt.length) H.push("Nur die ersten 5000 Zeilen von: "+M.gekuerzt.join(", "));
     const o={blaetter:M.blaetter.length?M.blaetter:[{name:"Tabelle1",zeilen:[]}]}; if(M.namen.length) o.namen=M.namen; if(H.length) o.hinweise=H; return o; }
   async function elioTbVerlust(bytes){ const H=[]; try{ const Z=await elioZipLib(), rd=new Z.ZipReader(new Z.Uint8ArrayReader(bytes)), E=await rd.getEntries(), N=E.map(e=>e.filename);
       let xml=""; for(const e of E) if(/^xl\/worksheets\/[^/]+\.xml$/.test(e.filename)) xml+=await e.getData(new Z.TextWriter());
       const da=re=>N.some(n=>re.test(n));
-      if(/<dataValidation[ >]/.test(xml)||/<x14:dataValidation/.test(xml)) H.push("Dropdown-Listen und Eingaberegeln (Datenüberprüfung)");
+      if(/<(x14:)?dataValidation [^>]*type="(?!list")[a-z]+"/.test(xml)) H.push("Eingaberegeln außer Drop-down-Listen (Datenüberprüfung: Zahl, Datum, Länge …)");
       if(da(/^xl\/charts\//)) H.push("Diagramme"); if(da(/^xl\/media\//)) H.push("Bilder"); else if(da(/^xl\/drawings\/drawing/)&&!da(/^xl\/charts\//)) H.push("Formen und Textfelder");
       if(da(/^xl\/(comments|threadedComments)/)) H.push("Kommentare und Notizen"); if(da(/^xl\/pivotTables\//)) H.push("Pivot-Tabellen (die Werte bleiben)");
       if(da(/^xl\/tables\//)) H.push("Als Tabelle formatierte Bereiche (Werte und Formate bleiben, die Tabellenfunktion nicht)");
       if(da(/vbaProject\.bin$/)) H.push("Makros"); if(/<autoFilter[ >]/.test(xml)) H.push("Filter"); if(/<sheetProtection[ >]/.test(xml)) H.push("Blattschutz");
       if(/<row [^>]*customHeight="1"/.test(xml)) H.push("Eigene Zeilenhöhen"); await rd.close(); }catch(e){ console.warn("Excel prüfen",e); }
     return H.map(h=>"Beim Öffnen nicht übernommen: "+h); }
+  async function elioTbXlsxBlaetter(Z,E){ const by={}; E.forEach(e=>by[e.filename]=e); const txt=async n=>by[n]?await by[n].getData(new Z.TextWriter()):"";
+    const P=s=>new DOMParser().parseFromString(s,"application/xml"), rel={}, L=[];
+    _elioXTags(P(await txt("xl/_rels/workbook.xml.rels")),"Relationship").forEach(r=>{ let z=(r.getAttribute("Target")||"").replace(/^\//,""); if(!/^xl\//.test(z)) z="xl/"+z; rel[r.getAttribute("Id")]=z; });
+    _elioXTags(P(await txt("xl/workbook.xml")),"sheet").forEach(s=>{ const id=s.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships","id")||s.getAttribute("r:id"); L.push({name:s.getAttribute("name"),pfad:rel[id]}); });
+    return {L,by,txt}; }
+  /* Drop-downs (Datenüberprüfung „Liste“) aus der Excel-Datei: feste Werte "a,b,c" oder ein Bereich als Quelle */
+  async function elioTbXlsxDd(bytes){ const o={}; try{ const Z=await elioZipLib(), rd=new Z.ZipReader(new Z.Uint8ArrayReader(bytes)), E=await rd.getEntries(), {L,txt}=await elioTbXlsxBlaetter(Z,E);
+      for(const s of L){ const x=await txt(s.pfad); if(!x||!/dataValidation/.test(x)) continue; const d=new DOMParser().parseFromString(x,"application/xml"), A=[];
+        _elioXTags(d,"dataValidation").forEach(v=>{ if(v.getAttribute("type")!=="list") return; const f1=_elioXTags(v,"formula1")[0]; let f=f1?f1.textContent.trim():""; const fx=f1&&_elioXTags(f1,"f")[0]; if(fx) f=fx.textContent.trim();
+          const sq=(v.getAttribute("sqref")||(_elioXTags(v,"sqref")[0]||{}).textContent||"").trim(); if(!f||!sq) return;
+          const q=/^"(.*)"$/.exec(f), werte=q?q[1].split(",").map(w=>w.trim()).filter(Boolean):null;
+          sq.split(/\s+/).forEach(b=>{ const B=elioTbBer(b); if(B&&B.r1<1048575) A.push(werte?{bereich:elioTbRef(B.r0,B.c0,B.r1,B.c1),werte}:{bereich:elioTbRef(B.r0,B.c0,B.r1,B.c1),quelle:f.replace(/^=/,"").replace(/\$/g,"")}); else if(B) A.push(werte?{bereich:elioTbRef(B.r0,B.c0,Math.min(B.r1,4999),B.c1),werte}:{bereich:elioTbRef(B.r0,B.c0,Math.min(B.r1,4999),B.c1),quelle:f.replace(/^=/,"").replace(/\$/g,"")}); }); });
+        if(A.length) o[s.name]=A; }
+      await rd.close(); }catch(e){ console.warn("Drop-downs lesen",e); } return o; }
+  /* Drop-downs in die fertige Datei schreiben (der Rechenkern kennt sie nicht) – an die Stelle, die Excel erwartet */
+  function elioTbDdXml(dd){ const xe=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    const V=(dd||[]).map(d=>{ let f; if(d.werte){ const s=d.werte.join(","); if(!d.werte.length||s.length>255||d.werte.some(w=>/[,"]/.test(w))) return ""; f='"'+s+'"'; } else f=String(d.quelle||""); if(!f) return "";
+      return `<dataValidation type="list" allowBlank="1" showInputMessage="1" showErrorMessage="1" sqref="${xe(d.bereich)}"><formula1>${xe(f)}</formula1></dataValidation>`; }).filter(Boolean);
+    return V.length?`<dataValidations count="${V.length}">${V.join("")}</dataValidations>`:""; }
+  const elioTbDdZuLang=d=>d.werte&&(!d.werte.length||d.werte.join(",").length>255||d.werte.some(w=>/[,"]/.test(w)));
   /* ---- Excel speichern ---- */
   /* Vor dem Herunterladen (Max 11.12.2026): Liste „Was in Excel anders ist“ */
   function elioTbUnterschiede(x){ const I=elioTbMappe(x), L=[...(I.hinweise||[])], H=ELIO_RK.bereit()?elioTbRechner(x):null;
@@ -12844,6 +13001,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     const fx=I.blaetter.filter(b=>b.fix&&(b.fix.z||b.fix.s)).map(b=>b.name); if(fx.length) L.push(`Fixierte Zeilen/Spalten (${fx.join(", ")}) zeigt Elio noch nicht – in Excel sind sie fixiert.`);
     if(I.blaetter.some(b=>(b.zeilen||[]).some(z=>z.some(v=>/^=.*\bTEXT\s*\(/i.test(String(v)))))) L.push("TEXT(): Elio zeigt Nachkommastellen dort manchmal anders, Excel rechnet beim Öffnen selbst und richtig.");
     const au=I.blaetter.filter(b=>b.aus).map(b=>b.name); if(au.length) L.push(`Ausgeblendete Blätter bleiben ausgeblendet: ${au.join(", ")}.`);
+    const dd=I.blaetter.flatMap(b=>(b.dd||[]).map(d=>({b,d}))); if(dd.length) L.push("Drop-downs gehen als Auswahlliste mit. Die Farben der Optionen gibt es nur in Elio, Excel zeigt sie ohne Farbe.");
+    dd.filter(q=>elioTbDdZuLang(q.d)).forEach(q=>L.push(`Drop-down ${q.b.name}!${q.d.bereich}: Liste zu lang oder mit Komma/Anführungszeichen – geht ohne Auswahlliste nach Excel.`));
     L.push("Schrift: Elio zeigt die App-Schrift. In der Datei steht die Schrift aus Excel, bei neuen Tabellen Calibri.");
     return L; }
   function elioTbBericht(x){ const p=document.getElementById("elio-tbw"), box=p&&p.parentElement; if(!box) return; let o=box.querySelector(".elio-tbber"); if(o) o.remove();
@@ -12857,11 +13016,15 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   async function elioTbXlsxLaden(x){ const name=elioDateiname(x.titel)+".xlsx";
     if(!await ELIO_RK.laden()){ elioTbXlsx(x); return; }
     let u=null; const h=ELIO_RK.mappe(elioTbMappe(x)); try{ u=h.xlsx(); }catch(e){ console.warn("Excel schreiben",e); } finally{ h.frei(); }
-    if(!u){ elioTbXlsx(x); return; } u=await elioTbXlsxNach(u);
+    if(!u){ elioTbXlsx(x); return; } u=await elioTbXlsxNach(u,elioTbMappe(x));
     elioDownload(new Blob([u],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),name); }
   /* Nacharbeit an der fertigen Datei: Schrift Inter (Vorgabe des Kerns) → Calibri 11 wie in Excel */
-  async function elioTbXlsxNach(u){ try{ const Z=await elioZipLib(), rd=new Z.ZipReader(new Z.Uint8ArrayReader(u)), E=await rd.getEntries(), D=[];
-      for(const e of E){ if(e.directory) continue; if(e.filename==="xl/styles.xml"){ let s=await e.getData(new Z.TextWriter());
+  async function elioTbXlsxNach(u,I){ try{ const Z=await elioZipLib(), rd=new Z.ZipReader(new Z.Uint8ArrayReader(u)), E=await rd.getEntries(), D=[], {L}=await elioTbXlsxBlaetter(Z,E), DV={};
+      L.forEach((s,i)=>{ const b=I&&I.blaetter[i]; if(b&&b.dd&&b.dd.length&&s.pfad) DV[s.pfad]=elioTbDdXml(b.dd); });
+      for(const e of E){ if(e.directory) continue; if(DV[e.filename]){ let s=(await e.getData(new Z.TextWriter())).replace(/<dataValidations[\s\S]*?<\/dataValidations>/,"");
+          const m=/<(hyperlinks|printOptions|pageMargins|pageSetup|headerFooter|rowBreaks|colBreaks|customProperties|cellWatches|ignoredErrors|smartTags|drawing|legacyDrawing|legacyDrawingHF|picture|oleObjects|controls|webPublishItems|tableParts|extLst)[\s>\/]|<\/worksheet>/.exec(s);
+          if(m) s=s.slice(0,m.index)+DV[e.filename]+s.slice(m.index); D.push([e.filename,s]); continue; }
+        if(e.filename==="xl/styles.xml"){ let s=await e.getData(new Z.TextWriter());
           s=s.replace(/<font>((?:(?!<\/font>)[\s\S])*?)<name val="Inter"\/>((?:(?!<\/font>)[\s\S])*?)<\/font>/g,(m,a,b)=>"<font>"+(a+'<name val="Calibri"/>'+b).replace(/<sz val="12"\/>/,'<sz val="11"/>')+"</font>"); D.push([e.filename,s]); }
         else D.push([e.filename,await e.getData(new Z.Uint8ArrayWriter())]); }
       await rd.close(); return new Uint8Array(await elioZip(D).arrayBuffer()); }catch(e){ console.warn("Excel Nacharbeit",e); return u; } }
@@ -12923,9 +13086,12 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       tbal:()=>elioMenuPunkt("al","left","Linksbündig",'<path d="M4 6h16M4 10h10M4 14h16M4 18h10"/>')+elioMenuPunkt("al","center","Zentriert",'<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>')+elioMenuPunkt("al","right","Rechtsbündig",'<path d="M4 6h16M10 10h10M4 14h16M10 18h10"/>'),
       tbfg:()=>`<div class="elio-mkopf">Textfarbe</div>`+elioFarbwahl("fg",ELIO_SWF,"Automatisch"),
       tbbg:()=>`<div class="elio-mkopf">Füllfarbe</div>`+elioFarbwahl("bg",ELIO_SWB,"Keine Füllung"),
-      tbn:()=>`<div class="elio-mkopf">Zahlenformat</div>`+[["","Automatisch","1234,5"],["@","Nur Text","1234,5"],["#,##0","Zahl ohne Komma","1.235"],["#,##0.00","Zahl","1.234,50"],['#,##0.00 "€"',"Euro","1.234,50 €"],
+      tbn:()=>{ const x=elioAusGet(ELIO._ausAkt), b=x&&elioTbBereich(x), dd=x&&elioTbDdAn(x,b.r0,b.c0);
+        return `<div class="elio-mkopf">Zelltyp</div><button class="elio-mi" data-p="dd" data-v="${dd?"weg":"an"}">${sv('<rect x="3" y="7" width="18" height="10" rx="3"/><path d="M14 11l2 2 2-2"/>')}<span>${dd?"Drop-down entfernen":"Drop-down"}</span></button><div class="elio-mtr"></div><div class="elio-mkopf">Zahlenformat</div>`+[["","Automatisch","1234,5"],["@","Nur Text","1234,5"],["#,##0","Zahl ohne Komma","1.235"],["#,##0.00","Zahl","1.234,50"],['#,##0.00 "€"',"Euro","1.234,50 €"],
           ["0%","Prozent","12%"],["0.00%","Prozent mit Komma","12,34%"],["dd.mm.yyyy","Datum","11.12.2026"],["hh:mm","Uhrzeit","14:30"],["dd.mm.yyyy hh:mm","Datum und Uhrzeit","11.12.2026 14:30"]]
-          .map(([v,t,b])=>`<button class="elio-mi" data-p="n" data-v="${esc0(v)}"><span>${t}</span><small>${b}</small></button>`).join(""),
+          .map(([v,t,b])=>`<button class="elio-mi" data-p="n" data-v="${esc0(v)}"><span>${t}</span><small>${b}</small></button>`).join(""); },
+      tbstat:()=>{ const x=elioAusGet(ELIO._ausAkt), W=x&&elioTbStatWerte(x); if(!W) return ""; const a=localStorage.getItem("elio_tb_stat")||"summe";
+        return ELIO_TB_ST.map(([k,t])=>`<button class="elio-mi${k===a?" akt":""}" data-p="stat" data-v="${k}"${W[k]==null?" disabled":""}><span>${t}</span><small>${k==="anzahl"?W.anzahl:elioTbStZahl(W[k])}</small></button>`).join(""); },
       /* Blatt-Reiter: +, Liste aller Blätter, Menü des offenen Blatts (wie Claude: Umbenennen, Duplizieren, Ausblenden, Löschen) */
       tbplus:()=>elioMenuPunkt("blatt","neu","Leeres Tabellenblatt",'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/>')+elioMenuPunkt("blatt","import","Excel- oder CSV-Datei als Blatt",'<path d="M12 15V4"/><path d="M7 9l5-5 5 5"/><path d="M5 20h14"/>'),
       tbliste:()=>{ const x=elioAusGet(ELIO._ausAkt); if(!x) return ""; const I=elioTbMappe(x), a=elioTbAi(x);
@@ -12935,7 +13101,10 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
           `<button class="elio-mi" data-p="blatt" data-v="links"${a>0?"":" disabled"}>${sv('<path d="M15 6l-6 6 6 6"/>')}<span>Nach links</span></button><button class="elio-mi" data-p="blatt" data-v="rechts"${a<n-1?"":" disabled"}>${sv('<path d="M9 6l6 6-6 6"/>')}<span>Nach rechts</span></button><div class="elio-mtr"></div>`+
           `<button class="elio-mi" data-p="blatt" data-v="aus"${sicht>1?"":" disabled"}>${sv('<path d="M3 3l18 18"/><path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-2.6 3.2M6.6 6.6C4.3 8.1 3 12 3 12s4 6 9 6a9 9 0 0 0 4.4-1.1"/>')}<span>Tabellenblatt ausblenden</span></button><div class="elio-mtr"></div>`+
           `<button class="elio-mi rot" data-tbweg="1"${n>1?"":" disabled"}>${TRASH}<span>Tabellenblatt löschen</span></button>`; } },
-    befehl:(r,p,v)=>{ if(p==="blatt"){ elioTbBlatt(r,v); return; } if(p==="b"||p==="i"||p==="u") elioTbFormat(r,p); else if(p==="al"||p==="fg"||p==="bg"||p==="n") elioTbFormat(r,p,v); else if(p==="verb") elioTbVerbinden(r); else if(p==="diag") elioTbZuDaten(r);
+    befehl:(r,p,v)=>{ if(p==="blatt"){ elioTbBlatt(r,v); return; }
+      if(p==="stat"){ try{ localStorage.setItem("elio_tb_stat",v); }catch(_){} elioTbStatus(r); return; }
+      if(p==="ddneu"){ elioTbDdBefehl(r,p,v); return; }
+      if(p==="dd"||p==="ddwahl"||p==="ddentf") elioTbDdBefehl(r,p,v==="an"?"":v); else if(p==="kx") elioTbKx(r,v); else if(p==="b"||p==="i"||p==="u") elioTbFormat(r,p); else if(p==="al"||p==="fg"||p==="bg"||p==="n") elioTbFormat(r,p,v); else if(p==="verb") elioTbVerbinden(r); else if(p==="diag") elioTbZuDaten(r);
       const w=document.getElementById("elio-tbw"); if(w&&ELIO._ausAkt===r.id) w.focus({preventScroll:true}); },
     aktionen:{ tbcsv:elioTbCsv, tbxlsx:elioTbBericht },
     /* angehängte CSV- und Excel-Dateien: Knopf „Bearbeiten“ macht daraus eine Tabelle */
@@ -12945,10 +13114,11 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     elio:{ wofuer:"tabelle (Materialliste, Messwerte, Stromkreisliste, Berechnung mit Formeln)", liste:"Tabellen",
       felder:{ zeilen:{type:"array",items:{type:"array",items:{type:"string"}},description:"nur tabelle: alle Zeilen eines Blatts, erste Zeile = Spaltenköpfe. Zahlen mit Komma (0,82). Formeln wie in Excel, deutsche Funktionsnamen mit ; als Trenner – es gibt fast alle Excel-Funktionen, z. B. =SUMME(C2:C9), =B2*C2, =WENN(D2<=0,4;\"i.O.\";\"zu hoch\"), =SVERWEIS(A2;Preise!A:B;2;FALSCH), =XVERWEIS(…), =SUMMEWENN(…), =ZÄHLENWENN(…), =WENNFEHLER(…), =RUNDEN(…;2), =HEUTE(). Bezug auf ein anderes Blatt: Blattname!A1"},
         blaetter:{type:"array",description:"nur tabelle: Mappe mit mehreren Blättern wie in Excel – statt zeilen. Jedes Blatt {name, zeilen}",items:{type:"object",properties:{name:{type:"string"},zeilen:{type:"array",items:{type:"array",items:{type:"string"}}}},required:["name","zeilen"]}},
+        dropdowns:{type:"array",description:"nur tabelle: Drop-down-Listen wie in Excel (Datenüberprüfung), z. B. {bereich:\"E2:E30\",werte:[\"Offen\",\"Geprüft\",\"Mangel\"]}; blatt optional; leere werte entfernen das Drop-down",items:{type:"object",properties:{bereich:{type:"string"},werte:{type:"array",items:{type:"string"}},blatt:{type:"string"}},required:["bereich","werte"]}},
         blatt:{type:"string",description:"nur tabelle beim Ändern: Name des Blatts, für das zeilen oder zeilen_anhaengen gelten (fehlt = das offene Blatt; neuer Name = neues Blatt)"} },
       felderAendern:{ zeilen_anhaengen:{type:"array",items:{type:"array",items:{type:"string"}},description:"nur tabelle: diese Zeilen hinten anhängen (ohne Spaltenköpfe) – für große Tabellen aus PDFs in Teilen"},
         zellen:{type:"array",description:"nur tabelle: Teiländerung – einzelne Zellen setzen, z. B. {zelle:\"C4\",wert:\"12,5\"}, eine Formel {zelle:\"D10\",wert:\"=SUMME(D2:D9)\"} oder in einem anderen Blatt {zelle:\"Preise!B3\",wert:\"4,20\"}; leerer wert leert die Zelle. Alles andere bleibt, wie es ist.",items:{type:"object",properties:{zelle:{type:"string"},wert:{type:"string"}},required:["zelle","wert"]}} },
-      teil:"Tabelle mit zellen (einzelne Zellen, auch Blatt!B3) oder zeilen_anhaengen (mit blatt)",
+      teil:"Tabelle mit zellen (einzelne Zellen, auch Blatt!B3), dropdowns oder zeilen_anhaengen (mit blatt)",
       /* ganze Tabelle neu: Formatierung, verbundene Zellen und Spaltenbreiten des Mitarbeiters bleiben stehen */
       aus:(inp,alt)=>{ const N=Z=>(Array.isArray(Z)?Z:[]).slice(0,5000).map(z=>(Array.isArray(z)?z:[z]).map(c=>String(c==null?"":c)));
         const x={id:"",inhalt:alt?JSON.parse(JSON.stringify(alt)):{blaetter:[]}}, I=elioTbMappe(x);
@@ -12956,18 +13126,22 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
             I.blaetter.push({...(v||{}),name:n,zeilen:N(b&&b.zeilen)}); }); return I; }
         if(!alt) I.blaetter=[{name:elioTbName({blaetter:[]},inp.blatt||"Tabelle1"),zeilen:[]}];
         let b=inp.blatt?I.blaetter.find(q=>q.name.toLowerCase()===String(inp.blatt).toLowerCase()):(alt?I.blaetter[(()=>{ const o=elioAusGet(ELIO._ausAkt); return o&&JSON.stringify(o.inhalt)===JSON.stringify(alt)?elioTbAi(o):0; })()]:I.blaetter[0]);
-        if(!b){ b={name:elioTbName(I,inp.blatt),zeilen:[]}; I.blaetter.push(b); } b.zeilen=N(inp.zeilen); return I; },
+        if(!b){ b={name:elioTbName(I,inp.blatt),zeilen:[]}; I.blaetter.push(b); } b.zeilen=N(inp.zeilen);
+        if(Array.isArray(inp.dropdowns)) inp.dropdowns.forEach(d=>{ const z=d&&d.blatt?I.blaetter.find(q=>q.name.toLowerCase()===String(d.blatt).toLowerCase()):b; if(z) elioTbDdSetzen(z,d); }); return I; },
       hat:inp=>Array.isArray(inp.zeilen)||Array.isArray(inp.blaetter),
       nachtrag:(x,inp)=>{ const I=elioTbMappe(x), offen=I.blaetter[elioTbAi(x)];
         const blatt=n=>!n?offen:I.blaetter.find(q=>q.name.toLowerCase()===String(n).replace(/^'|'$/g,"").replace(/''/g,"'").toLowerCase());
         const fehlt=n=>({fehler:`Blatt „${n}“ gibt es nicht. Blätter: ${I.blaetter.map(b=>b.name).join(", ")}. Neues Blatt: zeilen mit blatt`});
         if(Array.isArray(inp.zellen)) for(const z of inp.zellen){ const m=/^\s*(?:('(?:[^']|'')+'|[^!]+)!)?\$?([A-Z]{1,3})\$?(\d{1,5})\s*$/i.exec(String(z&&z.zelle||"")); if(!m) return {fehler:"zellen: „"+(z&&z.zelle)+"“ ist keine Zelle wie B3 oder Blatt!B3"};
           const b=blatt(m[1]); if(!b) return fehlt(m[1]); elioTbSetzen(x,+m[3]-1,elioSpalteNr(m[2].toUpperCase()),String(z.wert==null?"":z.wert),b); }
+        if(Array.isArray(inp.dropdowns)) for(const d of inp.dropdowns){ const b=blatt(d&&d.blatt); if(!b) return fehlt(d.blatt);
+          if(!elioTbDdSetzen(b,d||{})) return {fehler:"dropdowns: „"+(d&&d.bereich)+"“ ist kein Bereich wie E2:E30"}; }
         if(Array.isArray(inp.zeilen_anhaengen)){ const b=blatt(inp.blatt); if(!b) return fehlt(inp.blatt);
           b.zeilen=[...(b.zeilen||[]),...inp.zeilen_anhaengen.map(z=>(Array.isArray(z)?z:[z]).map(c=>String(c==null?"":c)))].slice(0,5000); } },
       /* was Elio von der Tabelle sieht: alle Blätter mit Eingaben (Formeln als Formel) */
       kurz:x=>{ const I=elioTbMappe(x), a=elioTbAi(x), viele=I.blaetter.length>1;
-        return I.blaetter.map((b,i)=>(viele?`Blatt „${b.name}“${i===a?" (offen)":""}${b.aus?" (ausgeblendet)":""}:\n`:"")+(b.zeilen||[]).slice(0,120).map((z,r)=>`${r+1}: `+z.map((c,k)=>c===""?"":`${elioSpalte(k)}=${c}`).filter(Boolean).join(" | ")).join("\n")).join("\n\n").slice(0,16000); } } });
+        return I.blaetter.map((b,i)=>(viele?`Blatt „${b.name}“${i===a?" (offen)":""}${b.aus?" (ausgeblendet)":""}:\n`:"")+(b.zeilen||[]).slice(0,120).map((z,r)=>`${r+1}: `+z.map((c,k)=>c===""?"":`${elioSpalte(k)}=${c}`).filter(Boolean).join(" | ")).join("\n")
+          +((b.dd||[]).length?"\nDrop-downs: "+b.dd.map(d=>`${d.bereich} = ${d.werte?d.werte.join(" | "):"Liste aus "+d.quelle}`).join("; "):"")).join("\n\n").slice(0,16000); } } });
   /* Elio-Modul Whiteboard – Zeichnen-Editor der Baustellen-Notizen im Seitenbereich, Elio legt Zettel/Text/Pfeile an. Teile: elioWbHTML, elioWbNach, elioWbAusElementen, elioWbElemente.
      Wird von tools/build.py automatisch in src/elio.js eingesetzt (gleicher Gültigkeitsbereich). Stil: whiteboard.css */
   /* ---------- Whiteboard: Zeichnen-Editor der Baustellen-Notizen im Seitenbereich ---------- */
@@ -13692,7 +13866,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.268 · 11.12.2026";
+const APP_VERSION="1.97.269 · 11.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
