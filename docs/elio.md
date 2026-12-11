@@ -85,6 +85,14 @@ und eigene Konstanten anlegen. Felder: siehe `LIESMICH.md`.
   eine Karte gelesen (`elioDtNorm`), Elio-Feld `diagramm` bleibt gültig; neu `dashboard` + Teiländerung `karten_hinzufuegen/_aendern/_entfernen`.
   Klassen `elio-dq*` (nicht `elio-dk*` – das ist Dokument/Desktop). „Beispiel ansehen“ füllt ein klar markiertes Beispiel mit erfundenen Zahlen.
   Nächste Stufen (Max entscheidet): Formen Analyse/Bericht/Kurzfilm, Looks, Filter-Leiste (Zeitraum), CSV-Import, Live-Daten aus den Apps.
+- **Energie-Rechner (1.97.293, Max 11.12.2026):** Kartenart `rechner` in Daten (`src/elio/module/daten-rechner.js`), `rechner:"pv"|"wallbox"`,
+  Eingaben in `werte` (fehlend = Standardwert). PV: Stundensimulation 8.760 h mit typischem Haushalts-Tagesgang, Monatsverteilung, Wetterwechsel
+  (40 % sonnige Tage), Speicher (Wirkungsgrad 0,92, Leistung 0,5 C), Wärmepumpe, E-Auto (tagsüber zu Hause → Solarladen) → Autarkie (mit/ohne
+  Speicher), Eigenverbrauch, Ersparnis, Amortisation 25 Jahre (Vergütung 20 Jahre). Wallbox: Strom je Phase, Absicherung, Ladezeit, Kosten,
+  Verbrenner-Vergleich, Spannungsfall (κ 56), Hausanschluss-Reserve, Hinweise Anmeldung/§ 14a/RCD (sinngemäß). Rechenweg ungerundet. Werte auch
+  aus einer Tabelle „Name | Wert“ (Excel-Import) – ⋯ „Werte aus Tabelle holen“/„Tabelle lösen“. Standardwerte Stand 11.12.2026 (EEG 7,70/6,66 ct,
+  Strompreis 37,97 ct Destatis 1. Hj. 2026, 950 kWh/kWp) – bei EEG-Änderung in `ELIO_RECHNER`/`elioReVerg` nachziehen. Klassen `elio-rz*`
+  (`elio-re*` ist im Kern belegt). Offen: Kundenblatt (PDF mit Irrgang-Kopf), echte Ertragsdaten je Standort.
 
 ## Modelle, Werkzeuge, Skills, Rechte
 
