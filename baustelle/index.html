@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.270">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.271">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -10507,7 +10507,12 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     {name:"nachschlagen",description:"Durchsucht das Irrgang-Betriebshandbuch und das Nachschlagewerk „Normen & Vorschriften“. Liefert passende Artikel mit Auszug. Vor jeder fachlichen Antwort nutzen, ruhig mehrmals mit anderen Begriffen (Fachwort, Synonym, Gerätename).",
       input_schema:{type:"object",properties:{suchbegriffe:{type:"string",description:"Stichwörter, z. B. „Isolationswiderstand Grenzwert“ oder „RCD Prüffrist“"}},required:["suchbegriffe"]}},
     {name:"artikel_lesen",description:"Liest einen Artikel aus nachschlagen vollständig, wenn der Auszug nicht reicht.",input_schema:{type:"object",properties:{id:{type:"string"}},required:["id"]}}];
-  function elioQuellen(tr,gel){ const A=elioArtikel(), L=[]; (gel?[...gel]:[]).forEach(id=>{ const a=A.find(x=>x.id===id); if(a) L.push(a); }); tr.forEach(a=>{ if(!L.some(x=>x.id===a.id)) L.push(a); });
+  /* „Zum Nachlesen“ nur mit Artikeln, die Elio in der Antwort wirklich nennt (Max 11.12.2026: bei „5 Sicherheitsregeln“ stand „Zeiterfassung“ da).
+     Früher kamen die Treffer der Stichwortsuche zur Frage dazu – die passen oft nicht. Gelesene Artikel zählen nur, wenn ihr Titel in der Antwort steht. */
+  function elioQuellen(text,gel){ const A=elioArtikel(), t=String(text||"").toLowerCase(), L=[];
+    const genannt=a=>{ const ti=String(a.titel||"").trim().toLowerCase(); return ti.length>=6&&t.includes(ti); };
+    (gel?[...gel]:[]).forEach(id=>{ const a=A.find(x=>x.id===id); if(a&&genannt(a)) L.push(a); });
+    A.forEach(a=>{ if(!L.some(x=>x.id===a.id)&&genannt(a)) L.push(a); });
     return L.slice(0,4).map(a=>({id:a.id,titel:a.titel,buch:a.buch})); }
   function elioRechercheWerkzeug(name,inp,erg){ const A=elioArtikel(); erg.gelesen=erg.gelesen||new Set();
     if(name==="nachschlagen"){ const q=String(inp.suchbegriffe||""), toks=(q.toLowerCase().match(/[a-zäöüß0-9]{3,}/g)||[]); if(!toks.length) return {treffer:[],hinweis:"Keine Suchbegriffe"};
@@ -10624,7 +10629,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
         return {type:"tool_result",tool_use_id:b.id,content:JSON.stringify(out)}; })});
       if(txtAlle&&!/\n$/.test(txtAlle)) txtAlle+="\n\n"; }
     const txt=txtAlle.trim();
-    return {text:txt||(ergebnis.ausgaben&&ergebnis.ausgaben.length?"Fertig – rechts im Seitenbereich.":"(leere Antwort)"),quellen:ergebnis.aktion||(ergebnis.ausgaben&&ergebnis.ausgaben.length)?[]:elioQuellen(tr,ergebnis.gelesen),aktion:ergebnis.aktion,ausgaben:ergebnis.ausgaben&&ergebnis.ausgaben.length?ergebnis.ausgaben:null,karten:ergebnis.karten&&ergebnis.karten.length?ergebnis.karten:null,schritte:ergebnis.schritte.length?ergebnis.schritte:null}; }
+    return {text:txt||(ergebnis.ausgaben&&ergebnis.ausgaben.length?"Fertig – rechts im Seitenbereich.":"(leere Antwort)"),quellen:ergebnis.aktion||(ergebnis.ausgaben&&ergebnis.ausgaben.length)?[]:elioQuellen(txt,ergebnis.gelesen),aktion:ergebnis.aktion,ausgaben:ergebnis.ausgaben&&ergebnis.ausgaben.length?ergebnis.ausgaben:null,karten:ergebnis.karten&&ergebnis.karten.length?ergebnis.karten:null,schritte:ergebnis.schritte.length?ergebnis.schritte:null}; }
   /* ---- Verteiler per Foto aufnehmen (09.12.2026) ----
      Elio liest Fotos von Verteiler und Beschriftung, merkt sich den Entwurf, klärt den Kunden (suchen, sonst nach Rückfrage anlegen) und legt den Verteiler an. */
   const elioVtWerkzeugeAn=()=>typeof vtAusZeilen==="function"&&typeof live==="function"&&typeof vtImpLesen==="function";
@@ -13873,7 +13878,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.270 · 11.12.2026";
+const APP_VERSION="1.97.271 · 11.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
