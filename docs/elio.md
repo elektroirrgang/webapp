@@ -75,6 +75,16 @@ und eigene Konstanten anlegen. Felder: siehe `LIESMICH.md`.
   `ersetzen`. Markdown kennt jetzt `- [ ]`/`- [x]`, `>`, ```` ``` ````, `---`, `~~…~~`, `[Status: …]`. Pille zu breit (schmaler
   Seitenbereich): „Elio fragen“ nur als Symbol, dann ohne Menü-Pfeile (`elioPilleEng`, gilt für alle Werkzeuge).
   Stufe 2 offen: Kommentare (Faden an Elio), Reiter, Vorschlagen-Modus, Suchen, Zoom, `@Elio` in leerer Zeile.
+- **Daten Stufe 1 – Dashboard (1.97.290, Max 11.12.2026):** `inhalt={stand,karten:[…]}`, Karten `zahl` (Kennzahl mit Vergleich, Trend-Pfeil
+  gut/schlecht über `gut`, kleiner Verlauf, Rechnung „=“), `diagramm` (`typ` balken/quer/linie/flaeche/ring), `tabelle`, `text`; `breit` = ganze
+  Breite. Jede Karte zeigt ihre Quelle (fehlt sie: „Quelle fehlt“), oben „Quellen n“ als Liste. `tabelle=id` macht Werte live (Kennzahl:
+  `spalte` + `funktion` summe/mittel/anzahl/max/min, Rechnung im Klartext). Klick auf Balken/Ring-Stück/Tabellenzeile filtert alle Karten
+  (gleiche Beschriftung, Esc hebt auf; Kennzahlen bleiben Gesamtwerte), Tooltip überall, Titel/Text direkt bearbeiten, Karte anklicken →
+  Pille mit Diagrammart, Breite, ⋯ (Bild, Tabelle, verschieben, entfernen). Export PNG je Karte, CSV (Excel, Semikolon). Farben: geprüfte
+  farbenblind-sichere Palette `--dv1…8`, hell/dunkel eigene Stufen, nie nach Rang umfärben. Alte Einzel-Diagramme (`typ/reihen/quelle`) werden als
+  eine Karte gelesen (`elioDtNorm`), Elio-Feld `diagramm` bleibt gültig; neu `dashboard` + Teiländerung `karten_hinzufuegen/_aendern/_entfernen`.
+  Klassen `elio-dq*` (nicht `elio-dk*` – das ist Dokument/Desktop). „Beispiel ansehen“ füllt ein klar markiertes Beispiel mit erfundenen Zahlen.
+  Nächste Stufen (Max entscheidet): Formen Analyse/Bericht/Kurzfilm, Looks, Filter-Leiste (Zeitraum), CSV-Import, Live-Daten aus den Apps.
 
 ## Modelle, Werkzeuge, Skills, Rechte
 

@@ -6076,7 +6076,7 @@ body.vpt-spzieht,body.vpt-spzieht *{user-select:none;cursor:grabbing!important}
 .pd-pille.s{background:var(--surface,#fff)}.pd-pille.t{background:var(--sc-low);font-weight:500}
 
 
-text{font:22px Arial,sans-serif;fill:#4A4D55}.lg{fill:#1b1b1f}.gl{stroke:#E3E5EA}.gl.null{stroke:#9AA0AA}
+text{font:11.5px Arial,sans-serif;fill:#666}.lg{fill:#191919}.rs{font:bold 20px Arial,sans-serif;fill:#191919}.wl{fill:#191919}.gl{stroke:#e7e7e7}.gl.null{stroke:#c2c2c2}.hit,.gd{fill:none;stroke:none}.ln{fill:none;stroke-width:2.5;stroke-linejoin:round}.fl{opacity:.16}.seg{stroke:#fff;stroke-width:2}.nur{display:none}.t{font:bold 30px Arial,sans-serif;fill:#191919}.q{font:20px Arial,sans-serif}
 
       @page{size:A4;margin:16mm 16mm 20mm}body{font:11pt/1.5 ${{serif:'Georgia,"Times New Roman",serif',mono:'"Courier New",Consolas,monospace'}[(r.inhalt||{}).schrift]||'"Segoe UI",Roboto,Arial,sans-serif'};color:#1b1b1f;margin:0}
       .kopf{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #E11D2F;padding-bottom:8px;margin-bottom:18px}

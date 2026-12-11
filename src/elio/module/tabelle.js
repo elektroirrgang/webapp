@@ -468,7 +468,7 @@
     for(let c=1;c<C;c++){ const w=I.map(i=>W(i,c)); if(w.some(v=>typeof v==="number")) reihen.push({name:elioTbAnzeige(W(0,c))||elioSpalte(c),werte:w.map(v=>typeof v==="number"?v:0)}); }
     return reihen.length?{beschriftungen:I.map(i=>elioTbAnzeige(W(i,0))),reihen}:null; }
   function elioTbZuDaten(r){ if(!elioTbDiagrammDaten(r)){ if(typeof toast==="function") toast("Erst eine Spalte mit Bezeichnungen und eine mit Zahlen eintragen"); return; }
-    elioAusNeu("daten","Diagramm: "+r.titel,{typ:"balken",beschriftungen:[],reihen:[],einheit:"",quelle:r.id}); }
+    elioAusNeu("daten","Diagramm: "+r.titel,{stand:"",karten:[{id:"k1",art:"diagramm",titel:r.titel,typ:"balken",tabelle:r.id,breit:true}]}); }
   /* angehängte CSV- oder Excel-Datei → neue Tabelle; Excel mit allen Blättern, Formeln und Formatierung */
   function elioDateiZuTabelle(d){ const ext=(String(d.name).split(".").pop()||"").toLowerCase(), titel=String(d.name).replace(/\.[^.]+$/,"");
     if(d.text!=null&&(ext==="csv"||ext==="tsv"||ext==="txt")){ elioAusNeu("tabelle",titel,{blaetter:[{name:elioTbName({blaetter:[]},titel),zeilen:elioTbCsvZeilen(d.text,ext)}]}); return; }
