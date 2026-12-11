@@ -141,8 +141,10 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
   - Elio schreibt je Tag einen Absatz im Stil der Beispiele (Rechtschreibung korrigiert, nichts erfinden), Rahmenplan-Positionen
     nur, wenn eine vergleichbare Tätigkeit in den Beispielen steht, und einen Zusatzbericht zu einem Thema, das noch nicht in der
     Themenliste steht (oder zum vorgegebenen Thema). Ausgabe je Tag und Zusatzbericht (Titel/Text) mit Kopieren-Knopf.
-  - Annahme: In Ezubis ist jeder Tag ein eigenes Feld und „[Beginn - Positionen]“ entsteht aus Ezubis-Feldern – deshalb kopiert
-    Elio nur den Text und zeigt Beginn und Positionen daneben. Von Max noch zu bestätigen.
+  - Ezubis-Aufbau (Screenshots von Max, 11.12.2026): Woche mit Leiste Mo–So, Tag wählen, Art-Chips; je Tag Einträge
+    „Tätigkeit“ + „Dauer“. Die Klammer „[7:30 - A/10/j]“ im Export ist **Dauer** und Rahmenplan-Positionen (Wochensumme =
+    Summe der Tage), nicht der Beginn. Elio bildet das seit 1.97.287 nach, im Ezubis-Gelb `#F4D300`.
+  - Schnittstelle: keine öffentliche Ezubis-API gefunden (Stand 11.12.2026) – Übergabe bleibt Kopieren.
 
 ## Offene Punkte (Stand 11.12.2026)
 
