@@ -382,7 +382,7 @@
       if(!e){ m.text=m.voll; m.streaming=false; ELIO.streamt=false; return; }
       if(i>=worte.length){ m.text=m.voll; m.streaming=false; ELIO.streamt=false; elioArbeitet(); elioBody(); elioRunter(); elioDotSag((m.ausgaben&&m.ausgaben.length)?"Fertig – rechts im Seitenbereich":"Fertig",1800); elioDotSetz(); return; }
       const b=document.getElementById("elio-body"), unten=!b||b.scrollHeight-b.scrollTop-b.clientHeight<90;   /* wer hochgescrollt hat, wird nicht runtergerissen */
-      m.text+=worte[i++]; e.innerHTML=`<div class="elio-txt">${elioAbsatz(m.text)}</div><span class="elio-caret"></span>`; if(unten) elioRunter(); else elioRunterKnopf();
+      m.text+=worte[i++]; e.innerHTML=`<div class="elio-txt">${elioAbsatz(m.text)}</div>`; if(unten) elioRunter(); else elioRunterKnopf();
       setTimeout(schritt,22+Math.random()*45); };
     schritt(); }
   function elioSenden(txt,frei){ txt=String(txt||"").trim(); const bld=ELIO.bilder.slice(), dat=ELIO.dateien.slice();
@@ -395,10 +395,10 @@
     ELIO.bilder=[]; ELIO.dateien=[]; elioThumbs(); elioFiles(); elioPop(null);
     if(!ELIO.chatId) ELIO.chatId="c"+Date.now();
     const pill=document.getElementById("elio-pill"); if(pill&&SR) pill.classList.remove("hat");
-    ELIO.verlauf.push({von:"ich",text:txt,bilder:bld.length?bld:null,dateien:dat.length?dat:null}); ELIO.denkt=true; elioBody(); elioRunter(); elioDenk(true);
+    ELIO.verlauf.push({von:"ich",text:txt,bilder:bld.length?bld:null,dateien:dat.length?dat:null,z:Date.now()}); ELIO.denkt=true; elioBody(); elioRunter(); elioDenk(true);
     DOT.tippt=false; clearTimeout(DOT.tippT); elioDotSetz();   /* Dot: nachdenken */
     const lauf=ELIO._laufNr=(ELIO._laufNr||0)+1; try{ ELIO._abbr=new AbortController(); }catch(e){ ELIO._abbr=null; }
-    const fertig=m=>{ if(lauf!==ELIO._laufNr||ELIO._gestoppt===lauf) return; if(ELIO._lauf&&!m.fehler) m.dauer=Math.max(1,Math.round((Date.now()-ELIO._lauf.start)/1000)); ELIO.denkt=false; elioDenk(false);
+    const fertig=m=>{ if(lauf!==ELIO._laufNr||ELIO._gestoppt===lauf) return; m.z=Date.now(); if(ELIO._lauf&&!m.fehler) m.dauer=Math.max(1,Math.round((Date.now()-ELIO._lauf.start)/1000)); ELIO.denkt=false; elioDenk(false);
       if(m.fehler) elioDotFehler(); else if(m.aktion||(m.ausgaben&&m.ausgaben.length)) elioDotAha();   /* Aha nur bei echtem Ergebnis (Verteiler angelegt, Ausgabe erstellt) */
       if(m.fehler){ elioDotSag("Hat nicht geklappt",2600); ELIO.verlauf.push(m); elioBody(); elioRunter(); elioSichern(); return; }
       m.streaming=true; m.voll=m.text; m.text=""; ELIO.streamt=true; ELIO.verlauf.push(m); elioBody(); elioRunter(); elioStream(m); elioSichern(); elioDotSetz(); };
@@ -629,12 +629,13 @@
   function elioSichern(){ if(!ELIO.verlauf.length) return;
     const id=ELIO.chatId||("c"+Date.now()); ELIO.chatId=id;
     const erste=ELIO.verlauf.find(m=>m.von==="ich"); const titel=((erste&&erste.text)||"Gespräch").slice(0,48)||"Foto-Frage";
-    const verlauf=ELIO.verlauf.filter(m=>!m.lade).map(m=>({von:m.von,text:(m.von==="elio")?(m.voll||m.text):m.text,quellen:m.quellen||null,aktion:m.aktion||null,ausgaben:m.ausgaben||null,karten:m.karten||null,schritte:m.schritte||null,dauer:m.dauer||null,abgebrochen:!!m.abgebrochen,bilder:m.bilder||null,dateien:m.dateien||null,fehler:!!m.fehler,zustimmung:!!m.zustimmung,vorschau:!!m.vorschau}));
+    const verlauf=ELIO.verlauf.filter(m=>!m.lade).map(m=>({von:m.von,text:(m.von==="elio")?(m.voll||m.text):m.text,quellen:m.quellen||null,aktion:m.aktion||null,ausgaben:m.ausgaben||null,karten:m.karten||null,schritte:m.schritte||null,dauer:m.dauer||null,abgebrochen:!!m.abgebrochen,z:m.z||null,bew:m.bew||null,bilder:m.bilder||null,dateien:m.dateien||null,fehler:!!m.fehler,zustimmung:!!m.zustimmung,vorschau:!!m.vorschau}));
     const alt=ELIO.chats.find(c=>c.id===id), ger=Array.from(new Set([...((alt&&alt.geraete)||[]),elioGeraet()]));
     /* Nur wenn sich wirklich etwas geändert hat, rückt der Chat nach oben (Max 11.12.2026: beim bloßen Wechseln sprang die Liste) */
     const sigV=V=>JSON.stringify((V||[]).map(m=>[m.von,m.text||"",(m.bilder||[]).length,(m.dateien||[]).length,(m.ausgaben||[]).length])), gleich=!!alt&&sigV(alt.verlauf)===sigV(verlauf), bezGleich=!!alt&&JSON.stringify(alt.bezug||null)===JSON.stringify(ELIO.bezug||null);
     if(ELIO.hist&&ELIO.histI!=null&&ELIO.hist[ELIO.histI]==null) ELIO.hist[ELIO.histI]=id;
-    if(gleich&&bezGleich) return;
+    const bewGleich=!!alt&&JSON.stringify((alt.verlauf||[]).map(m=>m.bew||null))===JSON.stringify(verlauf.map(m=>m.bew||null));   /* Daumen speichern, ohne dass der Chat nach oben rückt */
+    if(gleich&&bezGleich&&bewGleich) return;
     const rec={id,titel:alt&&alt.eigen?alt.titel:titel,eigen:!!(alt&&alt.eigen),geraete:ger,zeit:gleich?(alt.zeit||Date.now()):Date.now(),geaendert:Date.now(),verlauf,bezug:ELIO.bezug||null};
     if(gleich){ ELIO.chats=ELIO.chats.map(c=>c.id===id?rec:c); }
     else { ELIO.chats=ELIO.chats.filter(c=>c.id!==id); ELIO.chats.unshift(rec); } ELIO.chats=ELIO.chats.slice(0,60);
@@ -648,7 +649,7 @@
     ELIO.reiter=z?z.reiter:[]; ELIO.reiterAkt=z?z.akt:null; ELIO.seite=!!(z&&z.seite&&z.reiter.length); ELIO.seiteVoll=!!(ELIO.seite&&z.voll);
     try{ elioSeiteFill(); }catch(e){} }
   function elioChatOeffnen(id){ elioSichern(); const c=ELIO.chats.find(x=>String(x.id)===String(id)); if(!c) return; const _alt=ELIO.chatId;
-    ELIO.verlauf=(c.verlauf||[]).map(m=>({von:m.von,text:m.text,quellen:m.quellen,aktion:m.aktion,ausgaben:m.ausgaben,karten:m.karten,schritte:m.schritte,dauer:m.dauer,abgebrochen:m.abgebrochen,bilder:m.bilder,dateien:m.dateien,fehler:m.fehler,zustimmung:m.zustimmung,vorschau:m.vorschau}));
+    ELIO.verlauf=(c.verlauf||[]).map(m=>({von:m.von,text:m.text,quellen:m.quellen,aktion:m.aktion,ausgaben:m.ausgaben,karten:m.karten,schritte:m.schritte,dauer:m.dauer,abgebrochen:m.abgebrochen,z:m.z,bew:m.bew,bilder:m.bilder,dateien:m.dateien,fehler:m.fehler,zustimmung:m.zustimmung,vorschau:m.vorschau}));
     ELIO.chatId=c.id; ELIO.bezug=c.bezug||null; if(POP) elioSeiteWechsel(_alt,c.id); elioBezugChipNeu(); ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
     if(!POP) elioDraw(false); elioPop(null); elioBody(); elioRunter(); elioDrawFill(); elioHistPush(String(c.id)); elioKopfFill(); elioUiSichern(); }
   function elioLeeren(){ elioWegMerk(ELIO.chats.map(c=>String(c.id))); ELIO.chats=[]; try{ localStorage.removeItem("elio_chats"); }catch(e){}
@@ -1304,7 +1305,8 @@
   function elioFett(t){ return esc0(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>"); }
   /* Antworttext wie bei Claude setzen (Max 11.12.2026): Absätze als <p>, Listen als <ol>/<ul> (eingerückt = Unterliste),
      Überschriften fett. Abstände kommen aus dem Stil – keine leeren Zeilen, die beim Markieren mitmarkiert werden. */
-  function elioAbsatz(t){ const inl=x=>esc0(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>");
+  function elioAbsatz(t){ const src=String(t||""); if(src.includes("```")){ const T=src.split(/```[^\n]*\n?/); return T.map((x,i)=>i%2?`<div class="elio-code"><button class="elio-codekop" data-elio="codekop" title="Kopieren">${sv(I_KOPIE)}</button><pre>${esc0(x.replace(/\n$/,""))}</pre></div>`:elioAbsatz0(x)).join(""); } return elioAbsatz0(src); }
+  function elioAbsatz0(t){ const inl=x=>esc0(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>");
     const Z=String(t||"").replace(/\r/g,"").split("\n"); let h="", p=[]; const L=[];   /* L: offene Listen [{typ,ein}] */
     const pzu=()=>{ if(p.length){ h+=`<p>${p.map(inl).join("<br>")}</p>`; p=[]; } };
     const lzu=bis=>{ while(L.length>bis){ h+=`</li></${L.pop().typ}>`; } };
@@ -1333,13 +1335,25 @@
       last=re.lastIndex; }
     out+=txt(src.slice(last));
     return out||`<div class="elio-txt">${elioFett(src)}</div>`; }
-  function elioBlase(m,mi){
+  /* Aktionen unter Nachrichten wie bei Claude (Max 11.12.2026): eigene Nachricht – Zeit, Kopieren, Bearbeiten (schickt neu);
+     Antwort – Kopieren, Vorlesen, Daumen hoch/runter, Zeit. Am PC beim Drüberfahren, die letzte Antwort immer. */
+  function elioVorZeit(z){ if(!z) return ""; const s=Math.round((Date.now()-z)/1000), m=Math.floor(s/60), h=Math.floor(m/60), d=new Date(z);
+    if(s<60) return "gerade eben"; if(m<60) return m===1?"vor 1 Minute":`vor ${m} Minuten`; if(h<24) return h===1?"vor 1 Stunde":`vor ${h} Stunden`;
+    return d.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"})+", "+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}); }
+  function elioAktHTML2(m,mi){ const zt=m.z?`<span class="elio-mzeit" title="${esc0(new Date(m.z).toLocaleString("de-DE"))}">${elioVorZeit(m.z)}</span>`:"";
+    const b=(a,ic,t,x)=>`<button class="elio-mak${x||""}" data-elio="${a}" data-mi="${mi}" title="${t}" aria-label="${t}">${ic}</button>`;
+    if(m.von==="ich") return `<div class="elio-makt ich">${zt}${b("mkop",sv(I_KOPIE),"Kopieren")}${m.text?b("medit",sv(I_STIFT),"Bearbeiten"):""}</div>`;
+    return `<div class="elio-makt">${b("mkop",sv(I_KOPIE),"Kopieren")}${b("mlies",sv(I_LAUT),"Vorlesen")}${b("mbew",sv(I_DHOCH),"Gute Antwort",m.bew==="hoch"?" an":"").replace('data-elio="mbew"','data-elio="mbew" data-b="hoch"')}${b("mbew",sv(I_DRUNTER),"Schlechte Antwort",m.bew==="runter"?" an":"").replace('data-elio="mbew"','data-elio="mbew" data-b="runter"')}${zt}</div>`; }
+  function elioBlase(m,mi){ const h=elioBlase0(m,mi); if(m.von==="sys"||m.streaming||m.vorschau||!h) return h;
+    if(m.von==="ich"&&ELIO._edit===mi) return `<div class="elio-mw ich"><div class="elio-medit"><textarea id="elio-medit" rows="2">${esc0(m.text)}</textarea><div class="elio-meditk"><button class="elio-keyb" data-elio="meditzu">Abbrechen</button><button class="elio-keyb prim" data-elio="meditok" data-mi="${mi}">Senden</button></div></div></div>`;
+    return `<div class="elio-mw ${m.von==="ich"?"ich":"elio"}">${h}${m.abgebrochen&&!m.text?"":elioAktHTML2(m,mi)}</div>`; }
+  function elioBlase0(m,mi){
     if(m.von==="sys"){ return `<div class="elio-sys${m.lade?" lade":""}">${m.lade?`<span class="elio-sp3"><i></i><i></i><i></i></span>`:""}${esc0(m.text)}</div>`; }
     if(m.von==="ich"){ const bi=(m.bilder&&m.bilder.length)?`<div class="elio-bbild">${m.bilder.map((u,bi)=>`<img src="${esc0(u)}" alt="" data-elio="msgbild" data-mi="${mi}" data-bi="${bi}">`).join("")}</div>`:"";
       const df=(m.dateien&&m.dateien.length)?`<div class="elio-bfiles">${m.dateien.map((d,fi)=>{const t=elioDateiTyp(d.name);return `<button class="elio-bfile" data-elio="msgdatei" data-mi="${mi}" data-fi="${fi}"><span class="fic" style="color:${t.farbe}">${t.svg}</span><span class="fmeta"><b>${esc0(d.name)}</b><small>${elioGroesse(d.size)}</small></span></button>`;}).join("")}</div>`:"";
       const t=esc0(m.text);
       return bi+df+(t?`<div class="elio-b ich">${t}</div>`:""); }
-    if(m.streaming) return `<div class="elio-b elio" id="elio-stream"><div class="elio-txt">${elioAbsatz(m.text)}</div><span class="elio-caret"></span></div>`;
+    if(m.streaming) return `<div class="elio-b elio" id="elio-stream"><div class="elio-txt">${elioAbsatz(m.text)}</div></div>`;
     const quellen=(m.quellen&&m.quellen.length)?`<div class="elio-q"><span class="elio-quh">Zum Nachlesen</span>${m.quellen.map(q=>`<button class="elio-quelle" data-elio="quelle" data-id="${esc0(q.id)}" data-buch="${esc0(q.buch||"handbuch")}"><span class="elio-bk">${BOOK}</span><span class="elio-qt"><b>${esc0(q.titel)}</b><small>${q.buch==="normen"?"Normen & Vorschriften":"Betriebshandbuch"} · zum Öffnen tippen</small></span></button>`).join("")}</div>`:"";
     const verb=m.zustimmung&&typeof kiVerbinden==="function"?`<span class="elio-verb" data-elio="verbinden">KI verbinden</span>`:"";
     const akt=m.aktion?`<div class="elio-q"><button class="elio-quelle" data-elio="vtauf" data-g="${esc0(m.aktion.g)}" data-id="${esc0(m.aktion.id)}"><span class="elio-bk">${BOOK}</span><span class="elio-qt"><b>${esc0(m.aktion.t)}</b><small>Zum Öffnen tippen</small></span></button></div>`:"";
@@ -1406,6 +1420,10 @@
   const sv=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   const I_PIN='<path d="M9 3h6v2l-1.3 6 3.3 2.5v2H7v-2l3.3-2.5L9 5z"/><path d="M12 15.5v5.5"/>', I_LINKS='<path d="M19 12H5M11 18l-6-6 6-6"/>', I_RECHTS='<path d="M5 12h14M13 6l6 6-6 6"/>';
   const I_AKT='<path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11"/><circle cx="5" cy="18" r="1.2"/>', I_PC='<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>';
+  const I_KOPIE='<rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V5.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/>',
+    I_LAUT='<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>',
+    I_DHOCH='<path d="M7 11v9H4v-9z"/><path d="M7 11l4-7.5a2 2 0 0 1 2.9 1.9L13.3 10H19a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 17.8 20H7"/>',
+    I_DRUNTER='<path d="M7 13V4H4v9z"/><path d="M7 13l4 7.5a2 2 0 0 0 2.9-1.9L13.3 14H19a2 2 0 0 0 2-2.3l-1.2-6A2 2 0 0 0 17.8 4H7"/>';
   const I_SEITE='<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M14.5 4v16"/>', I_STIFT='<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>';
   const I_KUNDE='<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>', I_ORDNER='<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>';
   const I_TEILEN='<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>';
@@ -2534,6 +2552,19 @@
     if(a==="thumbweg"){ const i=+t.dataset.i; if(i>=0){ ELIO.bilder.splice(i,1); elioThumbs(); } return; }
     if(a==="dateiweg"){ const i=+t.dataset.i; if(i>=0){ ELIO.dateien.splice(i,1); elioFiles(); } return; }
     if(a==="stopp"){ elioStopp(); return; }
+    if(a==="mkop"||a==="codekop"){ const m=ELIO.verlauf[+t.dataset.mi]; const txt=a==="codekop"?((t.parentElement.querySelector("pre")||{}).textContent||""):m?(m.voll||m.text||""):"";
+      const ok=()=>{ t.classList.add("kopiert"); setTimeout(()=>t.classList.remove("kopiert"),1400); if(typeof toast==="function") toast("Kopiert"); };
+      try{ navigator.clipboard.writeText(txt).then(ok,()=>{}); }catch(e){} return; }
+    if(a==="mlies"){ const m=ELIO.verlauf[+t.dataset.mi]; if(!m) return; try{ if(window.speechSynthesis&&speechSynthesis.speaking){ speechSynthesis.cancel(); t.classList.remove("an"); return; } }catch(e){}
+      const roh=String(m.voll||m.text||"").replace(/```[\s\S]*?```/g," ").replace(/:::box[^\n]*|:::/g," ").replace(/[*#>`|]/g,"").replace(/\[([^\]]+)\]\([^)]*\)/g,"$1");
+      if(elioSprich(roh)){ t.classList.add("an"); const w=setInterval(()=>{ try{ if(!speechSynthesis.speaking&&!speechSynthesis.pending){ t.classList.remove("an"); clearInterval(w); } }catch(e){ clearInterval(w); } },400); } return; }
+    if(a==="mbew"){ const m=ELIO.verlauf[+t.dataset.mi]; if(!m) return; const b=t.dataset.b; m.bew=m.bew===b?null:b; m.geaendert=Date.now(); elioSichern(); elioBody();
+      if(m.bew&&typeof toast==="function") toast(m.bew==="hoch"?"Danke für die Rückmeldung":"Danke – sag Elio im Chat gern, was nicht gepasst hat"); return; }
+    if(a==="medit"){ ELIO._edit=+t.dataset.mi; elioBody(); const f=document.getElementById("elio-medit"); if(f){ f.focus(); f.setSelectionRange(f.value.length,f.value.length); f.style.height=f.scrollHeight+"px"; } return; }
+    if(a==="meditzu"){ ELIO._edit=null; elioBody(); return; }
+    if(a==="meditok"){ if(ELIO.denkt||ELIO.streamt) return; const mi=+t.dataset.mi, m=ELIO.verlauf[mi], f=document.getElementById("elio-medit"); if(!m||!f) return; const neu=f.value.trim(); if(!neu) return;
+      /* bearbeitete Nachricht ersetzt sich selbst und alles danach – dann wird sie neu geschickt */
+      ELIO._edit=null; ELIO.verlauf=ELIO.verlauf.slice(0,mi); ELIO.bilder=(m.bilder||[]).slice(); ELIO.dateien=(m.dateien||[]).slice(); elioSenden(neu); return; }
     if(a==="senden"){ if(ELIO.denkt||ELIO.streamt) return; const ein=document.getElementById("elio-ein"); if(ein){ const v=ein.value; ein.value=""; ein.style.height="auto"; elioSenden(v); } return; }
     if(a==="mic"){ elioMic(); return; }
     if(a==="micab"){ elioMicStop(true,false); return; }
