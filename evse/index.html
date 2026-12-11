@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.266">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.267">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7241,7 +7241,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.266 · 11.12.2026";
+const APP_VERSION="1.97.267 · 11.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -16209,9 +16209,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     const erste=ELIO.verlauf.find(m=>m.von==="ich"); const titel=((erste&&erste.text)||"Gespräch").slice(0,48)||"Foto-Frage";
     const verlauf=ELIO.verlauf.filter(m=>!m.lade).map(m=>({von:m.von,text:(m.von==="elio")?(m.voll||m.text):m.text,quellen:m.quellen||null,aktion:m.aktion||null,ausgaben:m.ausgaben||null,karten:m.karten||null,schritte:m.schritte||null,bilder:m.bilder||null,dateien:m.dateien||null,fehler:!!m.fehler,zustimmung:!!m.zustimmung,vorschau:!!m.vorschau}));
     const alt=ELIO.chats.find(c=>c.id===id), ger=Array.from(new Set([...((alt&&alt.geraete)||[]),elioGeraet()]));
-    const rec={id,titel:alt&&alt.eigen?alt.titel:titel,eigen:!!(alt&&alt.eigen),geraete:ger,zeit:Date.now(),verlauf,bezug:ELIO.bezug||null};
+    const rec={id,titel:alt&&alt.eigen?alt.titel:titel,eigen:!!(alt&&alt.eigen),geraete:ger,zeit:Date.now(),geaendert:Date.now(),verlauf,bezug:ELIO.bezug||null};
     if(ELIO.hist&&ELIO.histI!=null&&ELIO.hist[ELIO.histI]==null) ELIO.hist[ELIO.histI]=id;
-    ELIO.chats=ELIO.chats.filter(c=>c.id!==id); ELIO.chats.unshift(rec); ELIO.chats=ELIO.chats.slice(0,40);
+    ELIO.chats=ELIO.chats.filter(c=>c.id!==id); ELIO.chats.unshift(rec); ELIO.chats=ELIO.chats.slice(0,60);
     try{ localStorage.setItem("elio_chats",JSON.stringify(ELIO.chats)); }catch(e){}
     elioDrawFill(); elioKopfFill(); elioAbgleichBald(); }
   function elioChatOeffnen(id){ elioSichern(); const c=ELIO.chats.find(x=>String(x.id)===String(id)); if(!c) return;
@@ -17059,7 +17059,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       <div class="elio-mbtns"><button class="elio-mb" data-elio="dmzu">Abbrechen</button><button class="elio-mb voll" data-elio="dmok">Speichern</button></div>`;
     ELIO._dmok=ok; const i=document.getElementById("elio-dmein"); if(i){ i.focus(); i.select(); i.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); elioDMenuOk(); } }); } }
   function elioDMenuOk(){ const i=document.getElementById("elio-dmein"); const f=ELIO._dmok; ELIO._dmok=null; elioDMenuZu(); if(f&&i) f(i.value.trim()); }
-  function elioUmbenennen(t,id){ const c=id!=null?ELIO.chats.find(x=>String(x.id)===String(id)):elioChatAkt(); if(!c||!t) return; c.titel=t.slice(0,80); c.eigen=true; try{ localStorage.setItem("elio_chats",JSON.stringify(ELIO.chats)); }catch(e){} elioDrawFill(); elioKopfFill(); }
+  function elioUmbenennen(t,id){ const c=id!=null?ELIO.chats.find(x=>String(x.id)===String(id)):elioChatAkt(); if(!c||!t) return; c.titel=t.slice(0,80); c.eigen=true; c.geaendert=Date.now(); try{ localStorage.setItem("elio_chats",JSON.stringify(ELIO.chats)); }catch(e){} elioAbgleichBald(); elioDrawFill(); elioKopfFill(); }
   function elioHistPush(id){ if(ELIO._histNav) return; ELIO.hist=ELIO.hist||[]; if(ELIO.histI==null) ELIO.histI=-1;
     if(ELIO.hist[ELIO.histI]===id) return; ELIO.hist=ELIO.hist.slice(0,ELIO.histI+1); ELIO.hist.push(id); ELIO.histI=ELIO.hist.length-1; elioKopfFill(); }
   function elioHistGo(d){ const H=ELIO.hist||[], i=(ELIO.histI==null?-1:ELIO.histI)+d; if(i<0||i>=H.length) return; ELIO.histI=i; ELIO._histNav=1;
@@ -17182,7 +17182,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   /* App-Seite: SharePoint-Ablage (nur hier sind Anmeldung und Graph-Helfer vorhanden) */
   if(!POP||ELIO_APP){ try{ window.__elioAblage={
     async ordner(){ if(typeof syncRoot!=="function"||typeof folderId!=="function"||typeof CONFIG==="undefined"||!CONFIG||!CONFIG.shareUrl) throw new Error("keine Ablage eingerichtet");
-      await syncRoot(); const mail=String((elioMe()||{}).mail||"ohne").toLowerCase(); const bib=(typeof BIB!=="undefined"&&BIB&&BIB.notizen)||undefined;
+      const mail=String((elioMe()||{}).mail||"").toLowerCase(); if(!mail) throw new Error("nicht angemeldet"); await syncRoot(); const bib=(typeof BIB!=="undefined"&&BIB&&BIB.notizen)||undefined;
       return folderId(`${CONFIG.dataFolder}/elio/${mail}`,bib); },
     async speichern(json){ const f=await this.ordner(); const r=await g(`/drives/${f}:/${encodeURIComponent(JSON.parse(json).id)}.json:/content`,{method:"PUT",headers:{"Content-Type":"application/json"},body:json});
       if(!r.ok) throw new Error("SharePoint meldet "+r.status); return true; },
@@ -17459,21 +17459,39 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   const ELIO_EINST_KEYS=["elio_ruhig","elio_modell","elio_dev","elio_pins","elio_grp","elio_claude_model","elio_plugins","elio_seitenans","elio_abs","elio_archiv","elio_zf"];
   function elioWegAlle(){ try{ return JSON.parse(localStorage.getItem("elio_weg")||"{}")||{}; }catch(e){ return {}; } }
   function elioWegMerk(ids){ const w=elioWegAlle(), z=Date.now(); ids.forEach(i=>{ w[i]=z; }); try{ localStorage.setItem("elio_weg",JSON.stringify(w)); }catch(e){} elioAbgleichBald(); }
-  function elioEinstGeaendert(){ try{ localStorage.setItem("elio_einst_zeit",String(Date.now())); }catch(e){} elioAbgleichBald(); }
-  function elioEinstLokal(){ const o={}; ELIO_EINST_KEYS.forEach(k=>{ try{ const v=localStorage.getItem(k); if(v!=null) o[k]=v; }catch(e){} });
-    let z=0; try{ z=+localStorage.getItem("elio_einst_zeit")||0; }catch(e){} return {werte:o,zeit:z}; }
+  /* Einstellungen je Schlüssel abgleichen (Max 11.12.2026): Anpinnen am Handy und neuer Abschnitt am Laptop dürfen sich nicht gegenseitig überschreiben.
+     elio_einst_zeiten merkt pro Schlüssel, wann er hier zuletzt geändert wurde; elio_einst_snap ist der zuletzt bekannte Wert. */
+  function elioEinstMerken(){ try{ let Z={}, S=null; try{ Z=JSON.parse(localStorage.getItem("elio_einst_zeiten")||"{}")||{}; S=JSON.parse(localStorage.getItem("elio_einst_snap")||"null"); }catch(e){}
+    /* erster Lauf nach dem Update: bisherige Werte gelten als so alt wie der alte Gesamtstand, sonst würde jedes Gerät alles als neu melden */
+    if(!S||typeof S!=="object"){ const alt=+localStorage.getItem("elio_einst_zeit")||0; S={}; ELIO_EINST_KEYS.forEach(k=>{ S[k]=localStorage.getItem(k); if(Z[k]==null) Z[k]=alt; });
+      localStorage.setItem("elio_einst_zeiten",JSON.stringify(Z)); localStorage.setItem("elio_einst_snap",JSON.stringify(S)); return Z; }
+    const jetzt=Date.now(); let neu=false;
+    ELIO_EINST_KEYS.forEach(k=>{ let v=null; try{ v=localStorage.getItem(k); }catch(e){} if((S[k]==null?null:S[k])!==v){ S[k]=v; Z[k]=jetzt; neu=true; } });
+    if(neu){ try{ localStorage.setItem("elio_einst_zeiten",JSON.stringify(Z)); localStorage.setItem("elio_einst_snap",JSON.stringify(S)); localStorage.setItem("elio_einst_zeit",String(jetzt)); }catch(e){} }
+    return Z; }catch(e){ return {}; } }
+  function elioEinstGeaendert(){ elioEinstMerken(); elioAbgleichBald(); }
+  function elioEinstLokal(){ const Z=elioEinstMerken(), o={}; ELIO_EINST_KEYS.forEach(k=>{ try{ const v=localStorage.getItem(k); if(v!=null) o[k]=v; }catch(e){} });
+    let z=0; try{ z=+localStorage.getItem("elio_einst_zeit")||0; }catch(e){} return {werte:o,zeit:z,zeiten:Z}; }
   function elioStandLokal(){ return {v:1,chats:ELIO.chats||[],weg:elioWegAlle(),einst:elioEinstLokal()}; }
-  function elioStandMisch(fern){ const lok=elioStandLokal(); if(!fern||typeof fern!=="object") return {stand:lok,lokalNeu:false};
+  const elioChatZeit=c=>Math.max(c&&c.zeit||0,c&&c.geaendert||0);
+  function elioStandMisch(fern){ const lok=elioStandLokal(); if(!fern||typeof fern!=="object") return {stand:lok,lokalNeu:false,fernNeu:true};
     const weg=Object.assign({},fern.weg||{}); Object.entries(lok.weg).forEach(([k,v])=>{ if(!(weg[k]>=v)) weg[k]=v; });
-    const m=new Map(); [...(fern.chats||[]),...lok.chats].forEach(c=>{ if(!c||!c.id) return; const a=m.get(String(c.id)); if(!a||(c.zeit||0)>(a.zeit||0)) m.set(String(c.id),c); });
-    const chats=[...m.values()].filter(c=>!(weg[String(c.id)]>=(c.zeit||0))).sort((a,b)=>(b.zeit||0)-(a.zeit||0)).slice(0,60);
-    const fe=fern.einst||{zeit:0,werte:{}}, einst=(fe.zeit||0)>(lok.einst.zeit||0)?fe:lok.einst;
-    const sig=x=>JSON.stringify(x.map(c=>[c.id,c.zeit||0]));
-    return {stand:{v:1,chats,weg,einst},lokalNeu:sig(chats)!==sig(lok.chats)||einst!==lok.einst,fernNeu:sig(chats)!==sig(fern.chats||[])||einst!==fe||elioWegSig(weg)!==elioWegSig(fern.weg||{})}; }
+    const m=new Map(); [...(fern.chats||[]),...lok.chats].forEach(c=>{ if(!c||!c.id) return; const a=m.get(String(c.id)); if(!a||elioChatZeit(c)>elioChatZeit(a)) m.set(String(c.id),c); });
+    const chats=[...m.values()].filter(c=>!(weg[String(c.id)]>=elioChatZeit(c))).sort((a,b)=>(b.zeit||0)-(a.zeit||0)).slice(0,60);
+    /* Einstellungen: pro Schlüssel gewinnt die jüngere Änderung; alte Stände ohne „zeiten“ zählen mit ihrer Gesamtzeit */
+    const fe=fern.einst||{zeit:0,werte:{}}, fz=fe.zeiten||{}, lz=lok.einst.zeiten||{}, fw=fe.werte||{}, lw=lok.einst.werte||{};
+    const werte={}, zeiten={}; let einLok=false, einFern=false;
+    ELIO_EINST_KEYS.forEach(k=>{ const tf=fz[k]!=null?fz[k]:(k in fw?(fe.zeit||0):0), tl=lz[k]||0, nimmFern=tf>tl;
+      const v=nimmFern?(k in fw?fw[k]:null):(k in lw?lw[k]:null); if(v!=null) werte[k]=v; zeiten[k]=Math.max(tf,tl);
+      if((lw[k]==null?null:lw[k])!==v) einLok=true; if((fw[k]==null?null:fw[k])!==v||fz[k]!==zeiten[k]) einFern=true; });
+    const einst={werte,zeiten,zeit:Math.max(fe.zeit||0,lok.einst.zeit||0)};
+    const sig=x=>JSON.stringify(x.map(c=>[c.id,elioChatZeit(c)]));
+    return {stand:{v:1,chats,weg,einst},lokalNeu:sig(chats)!==sig(lok.chats)||einLok,fernNeu:sig(chats)!==sig(fern.chats||[])||einFern||elioWegSig(weg)!==elioWegSig(fern.weg||{})}; }
   const elioWegSig=w=>JSON.stringify(Object.keys(w).sort().map(k=>[k,w[k]]));
   function elioStandAnwenden(st){ ELIO.chats=st.chats; try{ localStorage.setItem("elio_chats",JSON.stringify(st.chats)); localStorage.setItem("elio_weg",JSON.stringify(st.weg)); }catch(e){}
     const w=(st.einst&&st.einst.werte)||{}; ELIO_EINST_KEYS.forEach(k=>{ try{ if(w[k]!=null) localStorage.setItem(k,w[k]); else localStorage.removeItem(k); }catch(e){} }); try{ elioRuhigAnwenden(); }catch(e){}
-    try{ localStorage.setItem("elio_einst_zeit",String(st.einst.zeit||0)); }catch(e){}
+    try{ localStorage.setItem("elio_einst_zeit",String(st.einst.zeit||0)); localStorage.setItem("elio_einst_zeiten",JSON.stringify(st.einst.zeiten||{}));
+      const S={}; ELIO_EINST_KEYS.forEach(k=>{ S[k]=w[k]!=null?w[k]:null; }); localStorage.setItem("elio_einst_snap",JSON.stringify(S)); }catch(e){}
     try{ ELIO.pins=JSON.parse(localStorage.getItem("elio_pins")||"[]")||[]; ELIO.grpZu=JSON.parse(localStorage.getItem("elio_grp")||"{}")||{}; const mm=localStorage.getItem("elio_modell"); if(mm) ELIO.modell=mm; }catch(e){}
     /* offenen Chat nachziehen, wenn er auf dem anderen Gerät weitergeführt wurde und hier gerade nichts läuft */
     const akt=ELIO.chatId&&st.chats.find(c=>String(c.id)===String(ELIO.chatId));
@@ -17492,7 +17510,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
         await A.schreibenDatei("_stand.json",txt); }
       try{ await elioAusHolen(); await elioAusSync(); }catch(e){}
       ELIO.sync={s:"ok",zeit:Date.now()}; }
-    catch(e){ ELIO.sync={s:"fehler",zeit:(ELIO.sync||{}).zeit||0,f:String(e&&e.message||e)}; }
+    catch(e){ const f=String(e&&e.message||e); ELIO.sync=f==="nicht angemeldet"?{s:"lokal",zeit:(ELIO.sync||{}).zeit||0}:{s:"fehler",zeit:(ELIO.sync||{}).zeit||0,f}; }
     const rest=900-(Date.now()-t0); if(rest>0) await new Promise(r=>setTimeout(r,rest));
     ELIO._abL=0; elioSyncZeigen(); }
   function elioSyncText(){ const x=ELIO.sync||{s:"lokal"}, uhr=x.zeit?new Date(x.zeit).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}):"";
@@ -17506,8 +17524,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     const sk=document.getElementById("elio-synck"); if(sk) sk.outerHTML=elioSyncKarteHTML();
     const e=document.getElementById("elio-sync"); if(!e) return; const [t,h]=elioSyncText(), x=(ELIO.sync||{}).s||"lokal";
     e.dataset.s=x; const b=e.querySelector("b"), sm=e.querySelector("small"); if(b) b.textContent=t; if(sm) sm.textContent=h; }
-  /* Start, alle 60 s und beim Zurückkommen ins Fenster abgleichen */
-  setTimeout(()=>elioAbgleich(false),2500); setInterval(()=>{ if(!document.hidden) elioAbgleich(false); },60000);
+  /* Start, alle 30 s und beim Zurückkommen ins Fenster abgleichen */
+  setTimeout(()=>elioAbgleich(false),2500); setInterval(()=>{ if(!document.hidden) elioAbgleich(false); },30000);
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden) elioAbgleichBald(); });
   function elioAusDefault(art){ return elioModulVon(art).leer(); }
   function elioAusNeu(art,titel,inhalt,offen,von){ if(!elioModulVon(art)) return null; if(!ELIO.chatId) ELIO.chatId="c"+Date.now();
