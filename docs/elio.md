@@ -120,6 +120,17 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - **Ausgabe:** als Text mit Kopieren-Knopf (Ezubis hat keine Schnittstelle), sauber getrennt mit Datum, KW und Titel –
   Aufbau wie in Ezubis (Max schickt noch, wie Ezubis das unterteilt).
 - **Zusatzbericht:** Elio sucht aus den Tagesberichten der Woche ein Thema, das noch nicht behandelt wurde, und arbeitet es aus.
+- **Aufbau des Ezubis-Exports** („Ausbildungsnachweis“, PDF, „Powered by Zubido“), aus Max' Export gelesen:
+  - Deckblatt: Name, Ausbildungsberuf, Betrieb, Ausbildungsdaten, Modus (Wochenberichte), Statistik.
+  - Je Woche eine Seite „Ausbildungsnachweis #n“ mit Zeitraum und KW, Signatur-Zeile („Signiert von … am …“),
+    Tagesleiste Mo–So mit Art je Tag (Betrieb, Schule, Frei, Krank, Urlaub, Anderes).
+  - Block **Betrieb** mit Wochenstunden (z. B. 31:15): je Tag ein Absatz, getrennt durch „—“, am Ende in eckigen Klammern
+    Beginn und die Positionen aus dem Ausbildungsrahmenplan, z. B. „[7:30 - D/1/a, D/2/a, A/2/h]“.
+  - Block **Schule** mit Stunden: Unterricht nach Doppelstunden, am Ende „[8:00]“.
+  - **Zusatzberichte** im Anhang: „Zusatzbericht <Datum>“, KW, „<Datum> · Wochenbericht“, Titel (z. B. „Wechselschaltung“),
+    dann Fachtext mit Zwischenüberschriften (Funktionsweise, Vorteile …).
+  - Elio soll genau so ausgeben: je Tag Absatz + Klammer mit Uhrzeit und Rahmenplan-Positionen, Zusatzbericht mit KW,
+    Datum, Titel und Abschnitten.
 - **Woher der Inhalt kommt:** erst mit ERP (SCC) und nexilo – dann sucht Elio im Hintergrund anhand des Azubis und des Datums,
   wo er war: Auftrag, Stundenzettel-Text usw. **Deshalb wird das Plugin erst freigeschaltet, wenn ERP und nexilo angebunden sind.**
 

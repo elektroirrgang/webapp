@@ -44,7 +44,7 @@ Am Ende der Datei meldet sich das Modul mit `elioModul({…})` an. Der Kern frag
 
 ## Felder für einen eigenen Reitertyp (Browser)
 
-`ausgabe: false` und `reiter:{ typ, neu, farbe, plus(), html(r), nach(akt), aktiviert(r), laden(r), aktionen:{name:t=>…} }`.
+`ausgabe: false`, optional `sichtbar:()=>true|false` (z. B. nur für Azubis), und `reiter:{ typ, neu, farbe, plus(), html(r), nach(akt), aktiviert(r), laden(r), aktionen:{name:t=>…} }`.
 `aktiviert` läuft beim Klick auf den Reiter (Browser: Chrome-Fenster auf die Seite stellen und andocken).
 `neu` ist die `data-elio`-Aktion zum Öffnen, `laden` baut den Reiter nach dem Neuladen wieder auf.
 

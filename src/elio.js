@@ -1426,7 +1426,7 @@
     elioAusChat(ELIO.chatId).forEach(x=>{ const n=elioArtNeu(x.art); A.push({h:`<button class="elio-mi" data-elio="ausauf" data-id="${esc0(x.id)}">${elioKachel(n[1],fi(n[2]))}<span>${esc0(x.titel)}</span><small>${esc0(elioArtNeu(x.art)[0])}</small></button>`}); });
     return A.reverse().map(x=>x.h); }
   function elioNeuHTML(raster){ return (raster?`<div class="elio-neuraster">`:"")+elioAusgabeModule().map(m=>`<button class="elio-mi" data-elio="ausneu" data-art="${m.art}">${elioKachel(m.farbe,fi(m.glyph))}<span>${m.name}</span></button>`).join("")+(raster?`</div>`:"")
-      +ELIO_MODULE.filter(m=>m.reiter).map(m=>`<button class="elio-mi" data-elio="${m.reiter.neu}">${elioKachel(m.farbe,fi(m.glyph))}<span>${m.name}</span></button>`).join(""); }   /* Tastenkürzel hier weg (Max 11.12.2026), später als Hinweis beim Drüberfahren */
+      +ELIO_MODULE.filter(m=>m.reiter&&(!m.sichtbar||m.sichtbar())).map(m=>`<button class="elio-mi" data-elio="${m.reiter.neu}">${elioKachel(m.farbe,fi(m.glyph))}<span>${m.name}</span></button>`).join(""); }   /* Tastenkürzel hier weg (Max 11.12.2026), später als Hinweis beim Drüberfahren */
   /* Seitenbereich ohne Auswahl – wie Claude Desktop: Ausgaben aus diesem Chat, Etwas Neues erstellen, Hinweis */
   function elioSeiteLeerHTML(){ const A=elioAusgaben();
     return `<div class="elio-sstart">${A.length?`<div class="elio-sslbl">Ausgaben</div>${A.slice(0,8).join("")}`:""}
