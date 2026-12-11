@@ -65,7 +65,9 @@
       const z=s.slice(i).match(/^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/i); if(z){ i+=z[0].length; return parseFloat(z[0]); }
       const n=s.slice(i).match(/^[\p{L}_ꞏ][\p{L}\p{N}_ꞏ]*/u); if(n){ i+=n[0].length; const k=n[0]; sp();
         if(s[i]==="("&&F[k.toLowerCase()]){ i++; const A=[sum()]; sp(); while(s[i]===","||s[i]===";"){ i++; A.push(sum()); sp(); } if(s[i]===")") i++; return F[k.toLowerCase()](...A); }
-        if(k==="pi"||k==="π") return Math.PI; if(V&&V[k]!=null) return V[k]; throw new Error("Unbekannt: "+k); }
+        if(k==="pi"||k==="π") return Math.PI; if(V&&V[k]!=null) return V[k];
+        /* großzügig: „I_AΔ“ findet „I_A,Δ“, „UB“ findet „U_B“ */ const nz=x=>String(x).replace(/[_,{}\s\\]/g,""), g=V&&Object.keys(V).find(x=>!x.startsWith("ꞏ")&&nz(x)===nz(k)); if(g) return V[g];
+        throw new Error("Unbekannt: "+k); }
       throw new Error("Zeichen „"+(c||"Ende")+"“"); };
     const pot=()=>{ let b=prim(); sp(); if(s[i]==="^"){ i++; const e=pot(); b=Math.pow(b,e); } return b; };
     const pro=()=>{ let v=pot(); for(;;){ sp(); if(s[i]==="*"){ i++; v*=pot(); } else if(s[i]==="/"){ i++; v/=pot(); } else return v; } };

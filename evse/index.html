@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.319">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.320">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7318,7 +7318,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.319 · 11.12.2026";
+const APP_VERSION="1.97.320 · 11.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -17830,7 +17830,9 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       const spr=String(T[i+1]||"").trim().toLowerCase(), code=T[i+2], offen=i+3>=T.length;
       h+=spr==="rechnung"&&typeof elioRechnung==="function"?elioRechnung(code,offen):`<div class="elio-code"><button class="elio-codekop" data-elio="codekop" title="Kopieren">${sv(I_KOPIE)}</button><pre>${esc0(code.replace(/\n$/,""))}</pre></div>`; }
     return h; }
-  function elioAbsatz0(t){ const inl=x=>esc0(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>");
+  /* Formelzeichen im Fließtext: „I_N“, „U_B“, „Z_{S,max}“ → Index tiefgestellt (nicht in Code) */
+  const elioIndex=h=>h.split(/(<code>[\s\S]*?<\/code>)/).map((x,i)=>i%2?x:x.replace(/(^|[^\p{L}\p{N}_])([A-ZΔΦΨΩηφκρ])_(?:\{([^}]{1,12})\}|([A-Za-z0-9Δ]{1,5}(?:,[A-Za-zΔ]{1,4})?))(?![\p{L}\p{N}_])/gu,(m,a,b,c,d)=>`${a}${b}<sub>${c||d}</sub>`)).join("");
+  function elioAbsatz0(t){ const inl=x=>elioIndex(esc0(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>"));
     const Z=String(t||"").replace(/\r/g,"").split("\n"); let h="", p=[]; const L=[];   /* L: offene Listen [{typ,ein}] */
     const pzu=()=>{ if(p.length){ h+=`<p>${p.map(inl).join("<br>")}</p>`; p=[]; } };
     const lzu=bis=>{ while(L.length>bis){ h+=`</li></${L.pop().typ}>`; } };
@@ -20097,7 +20099,9 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       const z=s.slice(i).match(/^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/i); if(z){ i+=z[0].length; return parseFloat(z[0]); }
       const n=s.slice(i).match(/^[\p{L}_ꞏ][\p{L}\p{N}_ꞏ]*/u); if(n){ i+=n[0].length; const k=n[0]; sp();
         if(s[i]==="("&&F[k.toLowerCase()]){ i++; const A=[sum()]; sp(); while(s[i]===","||s[i]===";"){ i++; A.push(sum()); sp(); } if(s[i]===")") i++; return F[k.toLowerCase()](...A); }
-        if(k==="pi"||k==="π") return Math.PI; if(V&&V[k]!=null) return V[k]; throw new Error("Unbekannt: "+k); }
+        if(k==="pi"||k==="π") return Math.PI; if(V&&V[k]!=null) return V[k];
+        /* großzügig: „I_AΔ“ findet „I_A,Δ“, „UB“ findet „U_B“ */ const nz=x=>String(x).replace(/[_,{}\s\\]/g,""), g=V&&Object.keys(V).find(x=>!x.startsWith("ꞏ")&&nz(x)===nz(k)); if(g) return V[g];
+        throw new Error("Unbekannt: "+k); }
       throw new Error("Zeichen „"+(c||"Ende")+"“"); };
     const pot=()=>{ let b=prim(); sp(); if(s[i]==="^"){ i++; const e=pot(); b=Math.pow(b,e); } return b; };
     const pro=()=>{ let v=pot(); for(;;){ sp(); if(s[i]==="*"){ i++; v*=pot(); } else if(s[i]==="/"){ i++; v/=pot(); } else return v; } };
