@@ -105,6 +105,9 @@ und eigene Konstanten anlegen. Felder: siehe `LIESMICH.md`.
   (`el` darf ein Objekt mit `getBoundingClientRect` sein): Tabelle Zelle bzw. markierter Bereich (`elioTbFragen`), Dokument Absatz/Überschrift/
   Listenpunkt (`elioDkFragen`), Daten Diagrammpunkt/Kennzahl/Rechner-Feld/Zeile/Karte, Whiteboard Element unter der Maus (`zgTreffer`) oder
   leere Stelle mit Board-Koordinaten. Ohne `ziel` gilt ein allgemeiner Rückfall (nächster Block mit Text). Klassen `elio-ziel*`.
+  **Kontext unsichtbar (1.97.303, Max):** Im Chat steht nur die Frage, darunter ein kleines Kärtchen mit der Stelle („Zelle C8“, „Textstelle“,
+  „Karte · Mär“, „Stelle auf dem Board“). Der Block `[Tabelle „…“ · …]` bleibt im gespeicherten Text (Elio und Verlauf brauchen ihn) und wird
+  nur bei Anzeige, Kopieren, Bearbeiten und Chat-Titel abgetrennt (`elioBezugTeil`, Muster `ELIO_BZUG`). Neue Werkzeuge: Block mit „[Name „Titel““ beginnen.
 
 ## Modelle, Werkzeuge, Skills, Rechte
 
