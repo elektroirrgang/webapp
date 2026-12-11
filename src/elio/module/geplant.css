@@ -38,3 +38,59 @@
     /* roter Punkt an „Geplant“ in der Seitenleiste, wenn etwas fällig ist */
     .elio-nv.elio-gppunkt{position:relative}
     .elio-nv.elio-gppunkt::after{content:"";position:absolute;left:30px;top:9px;width:8px;height:8px;border-radius:50%;background:var(--erot,#E11D2F)}
+    /* Baukasten (Puzzlesteine) */
+    .elio-gped{display:flex;flex-direction:column;gap:14px;padding-bottom:30px}
+    .elio-gpedk{display:flex;align-items:center;gap:8px}
+    .elio-gpname{flex:1;min-width:0;border:0;background:transparent;font:700 22px var(--font);color:var(--on-surface);padding:6px 10px;border-radius:12px;outline:none}
+    .elio-gpname:hover,.elio-gpname:focus{background:var(--sc-high)}
+    .elio-gpkette{display:flex;flex-direction:column;align-items:center;max-width:560px;width:100%;margin:6px auto 0}
+    .elio-gpst{position:relative;width:100%;background:var(--sc-low);border-radius:18px;transition:background .12s}
+    .elio-gpst::before{content:"";position:absolute;left:50%;top:-6px;translate:-50% 0;width:26px;height:12px;border-radius:0 0 13px 13px;background:var(--surface);}
+    .elio-gpst:first-child::before{display:none}
+    .elio-gpst::after{content:"";position:absolute;left:50%;bottom:-6px;translate:-50% 0;width:22px;height:10px;border-radius:0 0 11px 11px;background:inherit;z-index:1}
+    .elio-gpst.auf{background:var(--sc-high)}
+    .elio-gpstk{display:flex;align-items:center;gap:12px;padding:12px 10px 12px 12px;cursor:pointer;border-radius:18px}
+    .elio-gpstk:hover{background:color-mix(in srgb,var(--on-surface) 4%,transparent)}
+    .elio-gpsti{flex:none;width:40px;height:40px;border-radius:12px;background:var(--gpk);color:#fff;display:flex;align-items:center;justify-content:center}
+    .elio-gpsti svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .elio-gpstt{flex:1;min-width:0;display:flex;flex-direction:column}
+    .elio-gpstt small{font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--gpk)}
+    .elio-gpstt b{font-size:14.5px}
+    .elio-gpstt span{font-size:12.5px;color:var(--on-sv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .elio-gpstm{flex:none;width:32px;height:32px;border:0;border-radius:10px;background:transparent;color:var(--on-sv);display:flex;align-items:center;justify-content:center;cursor:pointer}
+    .elio-gpstm:hover{background:var(--sc-highest)}
+    .elio-gpbaldt{flex:none;font-style:normal;font-size:11px;font-weight:700;color:var(--on-sv);background:var(--sc-highest);border-radius:8px;padding:2px 7px}
+    .elio-gpstin{padding:2px 14px 14px 64px;display:flex;flex-direction:column;gap:8px}
+    .elio-gpinz{display:flex;align-items:center;gap:10px}.elio-gpinz label{font-size:13px;color:var(--on-sv)}
+    .elio-gpin{border:0;border-radius:12px;background:var(--surface);color:var(--on-surface);font:14px/1.45 var(--font);padding:9px 12px;outline:none;box-sizing:border-box}
+    .elio-gpinz .elio-gpin{width:80px;text-align:center}
+    .elio-gpta2{width:100%;resize:vertical}
+    .elio-gpbald{margin:0;font-size:12.5px;color:var(--on-sv)}
+    .elio-gpsttest{width:100%;font-size:12.5px;color:var(--on-sv);padding:4px 16px 0 66px;box-sizing:border-box}
+    .elio-gpver{position:relative;height:34px;width:2px;background:var(--sc-highest);display:flex;align-items:center;justify-content:center}
+    .elio-gpplus{position:absolute;width:26px;height:26px;border-radius:50%;border:0;background:var(--sc-highest);color:var(--on-sv);display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:.0;transition:opacity .12s}
+    .elio-gpkette:hover .elio-gpplus,.elio-gpplus:focus{opacity:1}
+    @media (hover:none){ .elio-gpplus{opacity:1} }
+    .elio-gpplus:hover{background:var(--erot,#E11D2F);color:#fff}
+    .elio-gpplus svg{width:15px;height:15px}
+    .elio-gpende{font-size:12px;font-weight:700;color:var(--on-sv);background:var(--sc-low);border-radius:12px;padding:5px 14px;letter-spacing:.3px}
+    .elio-gpring2{flex:none;width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--sc-highest)}
+    .elio-gpring2.lauf{box-shadow:none;border:2.5px solid color-mix(in srgb,var(--erot,#E11D2F) 20%,transparent);border-top-color:var(--erot,#E11D2F);animation:elioLpkDreh .9s linear infinite;box-sizing:border-box}
+    .elio-gpring2.ok{box-shadow:inset 0 0 0 6px #16A34A}
+    .elio-gpring2.leer{box-shadow:inset 0 0 0 6px var(--on-sv)}
+    .elio-gpring2.bald{box-shadow:inset 0 0 0 2px var(--on-sv);opacity:.6}
+    .elio-gptest{max-width:560px;width:100%;margin:0 auto;background:var(--sc-low);border-radius:18px;padding:14px 16px;box-sizing:border-box}
+    .elio-gptk{display:flex;align-items:baseline;gap:10px}.elio-gptk span{font-size:12.5px;color:var(--on-sv)}
+    .elio-gptaus{margin-top:8px;font-size:14px;line-height:1.55}.elio-gptaus p{margin:0 0 .7em}
+    .elio-gpedf{display:flex;align-items:center;gap:8px;max-width:560px;width:100%;margin:4px auto 0}
+    .elio-gpedf .btn-tonal svg,.elio-gpedf .btn-tonal .ic{width:16px;height:16px;margin-right:6px;fill:currentColor;stroke:none}
+    .elio-gpedf .btn-tonal{display:inline-flex;align-items:center}
+    .elio-gpmi{gap:10px!important}.elio-gpmi .elio-gpsti{width:30px;height:30px;border-radius:9px}.elio-gpmi .elio-gpsti svg{width:17px;height:17px}
+    .elio-gpmi small{margin-left:auto;font-size:11px;color:var(--on-sv)}
+    .elio-gpmini{display:flex;gap:4px;margin-top:4px}
+    .elio-gpmini i{width:22px;height:22px;border-radius:7px;background:var(--gpk);color:#fff;display:flex;align-items:center;justify-content:center}
+    .elio-gpmini i svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .elio-dmenu.elio-dm-gpbl{min-width:270px!important}
+    .elio-gpmi>.elio-gpsti{flex:0 0 30px!important;width:30px!important;height:30px!important;padding:0!important}
+    .elio-gpmi>span:not(.elio-gpsti){flex:1;min-width:0}
+    .elio-gpmi small{flex:none}
