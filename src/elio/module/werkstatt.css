@@ -1,0 +1,20 @@
+    /* Beitrags-Werkstatt (Handbuch und Normen mit Elio) – nutzt die Grundformen des Berichtshefts (elio-bh*) */
+    .elio-wk .elio-bhknopf{background:var(--erot,#E11D2F);color:#fff}
+    .elio-wk .elio-bhlink{color:var(--erot,#E11D2F)}
+    .elio-wkkb svg{width:19px;height:19px}
+    .elio-wkkb{color:var(--erot,#E11D2F)}
+    .elio-wkvk{display:flex;align-items:baseline;gap:8px;margin:8px 4px 0}
+    .elio-wkvk b{font-size:15px}.elio-wkvk>span:not(.elio-sp){font-size:12.5px;color:var(--on-sv)}
+    .elio-wkvor{background:var(--surface,#fff);border-radius:16px;padding:4px 6px 10px;box-shadow:0 0 0 1px color-mix(in srgb,var(--on-surface) 6%,transparent)}
+    .elio-wkvor .narrow{max-width:none;padding:0 10px}
+    .elio-wkroh{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;min-height:320px;resize:vertical}
+    .elio-wkaend{display:flex;gap:8px}.elio-wkaend .elio-bhin{flex:1}.elio-wkaend .elio-bhknopf{flex:none}
+    .elio-wkfuss{display:flex;align-items:center;gap:12px}.elio-wkfuss>span{flex:1;font-size:12.5px;color:var(--on-sv)}
+    .elio-wkok{background:rgba(22,163,74,.12);color:#15803D;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:600}
+    .elio-wkck{margin-top:14px;display:flex;flex-direction:column;gap:6px}.elio-wkck b{font-size:14px}
+    .elio-wkck>div{display:flex;align-items:center;gap:8px;font-size:14px}.elio-wkck .elio-gpring{width:18px;height:18px;margin:0;cursor:default}
+    .elio-wkfr{display:flex;align-items:center;gap:8px;padding:6px 0}.elio-wkfr>span{flex:1;min-width:0;display:flex;flex-direction:column}
+    .elio-wkfr small{font-size:12px;color:var(--on-sv)}
+    @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .elio-wkok{color:#4ADE80} :root:not([data-theme="light"]) .elio-wkvor{background:var(--sc-low)} }
+    :root[data-theme="dark"] .elio-wkok{color:#4ADE80}
+    :root[data-theme="dark"] .elio-wkvor{background:var(--sc-low)}

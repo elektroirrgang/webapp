@@ -23,8 +23,8 @@
   function elioHbBuchModul(buch,reihe,farbe,glyph){ const typ=elioHbTyp(buch), name=elioHbBuch(buch);
     elioModul({ art:buch, reihe, ausgabe:false, name, farbe, glyph,
       reiter:{ typ, neu:typ+"neu", farbe,
-        html:r=>{ const a=r.aid&&elioHbFind(r.aid,buch), zur=`<button class="elio-kb2" data-elio="hbliste" title="Zurück">${sv('<path d="M19 12H5M11 6l-6 6 6 6"/>')}</button>`;
-          if(a) return `<div class="elio-rbar">${zur}<b class="elio-rt">${esc0(r.kap?elioHbKapT(buch,r.kap):name)}</b><span class="elio-sp"></span></div>
+        html:r=>{ if(r.werk&&typeof elioWkHTML==="function") return elioWkHTML(r); const a=r.aid&&elioHbFind(r.aid,buch), zur=`<button class="elio-kb2" data-elio="hbliste" title="Zurück">${sv('<path d="M19 12H5M11 6l-6 6 6 6"/>')}</button>`;
+          if(a) return `<div class="elio-rbar">${zur}<b class="elio-rt">${esc0(r.kap?elioHbKapT(buch,r.kap):name)}</b><span class="elio-sp"></span><button class="elio-kb2 elio-wkkb" data-elio="wkueber" title="Mit Elio überarbeiten">${sv(ELIO_WK_FUNKE)}</button></div>
             <div class="elio-linh elio-hb"><h2 class="elio-hbt">${esc0(a.titel)}</h2>${elioHbInhalt(a)}</div>`;
           /* Übersicht 1:1 aus der App (Kacheln, Kapitel, Suche, Filter) – Max 11.12.2026: „auch diese Kacheln“ */
           const f=buch==="normen"?(typeof nrUebersicht==="function"?nrUebersicht:null):(typeof hbUebersicht==="function"?hbUebersicht:null);
@@ -37,15 +37,16 @@
           document.querySelectorAll(".elio-hbapp").forEach(w=>{ if(w._an) return; w._an=1; w.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest('[data-act="hbCk"],[data-act="hbCkNeu"]')) setTimeout(()=>{ try{ elioSeiteFill(); }catch(_){} },60); }); });
           const i=document.getElementById("elio-hbq"); if(i&&!i._an){ i._an=1; i.addEventListener("input",()=>{ const r=elioHbAkt(); if(r) r.q=i.value; const l=document.getElementById("elio-hbl"); if(l) l.innerHTML=elioHbListe(i.value,r&&r.typ==="nr"?"normen":"handbuch"); }); } },
         laden:r=>({typ,titel:r.titel||name,aid:r.aid||"",key:r.key||""}),
-        aktionen:Object.assign({[typ+"neu"]:()=>{ elioDMenuZu(); elioSeiteAuf({typ,titel:name,aid:""}); }},
+        aktionen:Object.assign(typeof elioWkAktionen==="function"?elioWkAktionen(buch):{},{[typ+"neu"]:()=>{ elioDMenuZu(); elioSeiteAuf({typ,titel:name,aid:""}); }},
           buch==="handbuch"?{
             hbart:t=>{ const r=elioHbAkt(), a=elioArtikel().find(x=>String(x.id)===String(t.dataset.id)); if(!r||!a) return; r.aid=a.id; r.titel=a.titel; r.key=elioHbTyp(a.buch)+"-"+a.id; elioSeiteFill(); },
             hbliste:()=>{ const r=elioHbAkt(); if(!r) return; if(r.aid) r.aid=""; else r.kap=""; r.titel=elioHbBuch(r.typ==="nr"?"normen":"handbuch"); r.key=""; elioSeiteFill(); } }:{}) } }); }
   /* Kopf im Stil der Module (Max 11.12.2026: Suche und Umschalter der App sind im Seitenbereich „zu fett“) – Inhalt bleibt wie in der Übersicht */
   function elioHbKopf(buch){ const b=buch==="normen"?"nr":"hb", id=b+"Q"; let q="", v="reihen"; try{ q=buch==="normen"?NR_Q:HB_Q; }catch(e){} try{ v=localStorage.getItem("irrgang_buchansicht|"+b)||"reihen"; }catch(e){}
     const ic=k=>typeof buchIc==="function"?buchIc(k,18):"";
+    const wk=`<button class="elio-kb2 elio-wkkb" data-elio="wkneu" title="Neuer Beitrag mit Elio">${sv(ELIO_WK_FUNKE)}</button>`;
     return `<div class="elio-rbar elio-hbkopf"><label class="elio-urlw elio-hbsuch">${sv('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>')}<input class="elio-url" id="${id}" value="${esc0(q)}" placeholder="${buch==="normen"?"In Normen suchen":"Im Handbuch suchen"}" autocomplete="off" spellcheck="false"></label>
-      <button class="elio-kb2${v!=="inhalt"?" an":""}" data-act="buchAnsicht" data-b="${b}" data-v="reihen" title="Kacheln" aria-pressed="${v!=="inhalt"}">${ic("reihen")}</button><button class="elio-kb2${v==="inhalt"?" an":""}" data-act="buchAnsicht" data-b="${b}" data-v="inhalt" title="Inhaltsverzeichnis" aria-pressed="${v==="inhalt"}">${ic("inhalt")}</button></div>`; }
+      <button class="elio-kb2${v!=="inhalt"?" an":""}" data-act="buchAnsicht" data-b="${b}" data-v="reihen" title="Kacheln" aria-pressed="${v!=="inhalt"}">${ic("reihen")}</button><button class="elio-kb2${v==="inhalt"?" an":""}" data-act="buchAnsicht" data-b="${b}" data-v="inhalt" title="Inhaltsverzeichnis" aria-pressed="${v==="inhalt"}">${ic("inhalt")}</button>${wk}</div>`; }
   const elioHbKapT=(buch,k)=>{ try{ const K=buch==="normen"?NR_KAPITEL:HB_KAPITEL; return (K.find(([x])=>x===k)||[,""])[1]||"Kapitel"; }catch(e){ return "Kapitel"; } };
   /* Klicks in der App-Ansicht selbst erledigen (Max 11.12.2026): Die Übersicht lässt Klicks im Elio-Bereich nicht bis zu ihren
      eigenen Handlern durch – deshalb fängt Elio sie ganz vorne (window, Capture) ab: Artikel und Kapitel öffnen sich im Reiter,

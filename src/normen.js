@@ -8,7 +8,9 @@
 function nrAlle(){ let saved=[]; try{ if(typeof live==="function") saved=live("normen")||[]; }catch(e){}
   const R=new Map(saved.filter(r=>r&&!r.deleted).map(r=>[r.id,r])), out=[];
   NR_VORLAGE.forEach(v=>{ const r=R.get(v.id); out.push(r?{...v,...r,vorlage:true}:{...v,vorlage:true}); R.delete(v.id); });
-  R.forEach(r=>out.push(r));
+  /* Entwürfe von Elio (Werkstatt, Max 11.12.2026) sehen nur Chef/Büro, bis sie freigegeben sind */
+  const darf=typeof hbDarf==="function"&&hbDarf();
+  R.forEach(r=>{ if(r.entwurf&&!(+r.stand>0)&&!darf) return; out.push(r); });
   return out; }
 const nrArt=id=>nrAlle().find(a=>a.id===id)||null;
 const nrKapT=k=>(NR_KAPITEL.find(([x])=>x===k)||[,""])[1];
@@ -33,7 +35,7 @@ function nrUebersicht(kap){ const A=nrAlle(), q=NR_Q.trim().toLowerCase();
 
 function nrArtikel(id){ const a=nrArt(id); if(!a) return `<div class="narrow"><p class="meta">Nicht gefunden.</p></div>`;
   const kap=nrKapT(a.kapitel);
-  return `<div class="narrow hb hb-art nr-art">
+  return `<div class="narrow hb hb-art nr-art">${a.entwurf&&!(+a.stand>0)?`<div class="hb-entwurf">${icon("warn")}<span><b>Entwurf – noch nicht freigegeben.</b> Mit Elio geschrieben von ${esc((a.entwurf&&a.entwurf.von)||"")}; bitte prüfen und in Elio freigeben.</span></div>`:""}
     <article class="hb-text">${typeof hbMd==="function"?hbMd(a.inhalt):`<p>${esc(a.inhalt)}</p>`}</article>
     ${Array.isArray(a.quellen)&&a.quellen.length?"":`<div class="hb-info">${icon("info")}<span>${esc([kap,a.norm?"Grundlage: "+a.norm:""].filter(Boolean).join(" · "))}</span></div>`}
     ${nrStellen(a)}
