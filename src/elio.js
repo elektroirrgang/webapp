@@ -798,7 +798,9 @@
     .elio-bzs input{flex:1;min-width:0;border:0;background:transparent;outline:none;font:14.5px var(--font);color:var(--on-surface)}
     .elio-dm-bezug{width:320px!important;max-height:420px;overflow:auto}.elio-dm-slash{width:300px!important}
     .elio-ein.phwechsel::placeholder{opacity:0}.elio-ein::placeholder{transition:opacity .18s}
-    .elio-emo{display:inline-block;transform-origin:70% 80%;animation:elio-wink 1.6s ease-in-out .3s 2}
+    .elio-emo{display:inline-block}   /* nicht mehr animiert – der Dot oben reicht (Max 11.12.2026) */
+    /* Bewegung reduzieren (Einstellungen › Darstellung): keine Animationen und Übergänge in Elio, Dot steht still */
+    html.elio-ruhig #elio-root *,html.elio-ruhig #elio-root *::before,html.elio-ruhig #elio-root *::after,html.elio-ruhig #elio-dlg,html.elio-ruhig #elio-dlg *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
     @keyframes elio-wink{0%,100%{transform:rotate(0)}15%{transform:rotate(16deg)}30%{transform:rotate(-8deg)}45%{transform:rotate(14deg)}60%{transform:rotate(-4deg)}75%{transform:rotate(10deg)}}
     .elio-mk-z{display:grid;grid-template-columns:90px 110px 1fr 40px;gap:8px;align-items:center}
     .elio-mk-plus{align-self:flex-start;display:inline-flex;align-items:center;gap:6px}.elio-mk-plus .ic{width:20px;height:20px}
@@ -1769,7 +1771,7 @@
   /* Helm-Neo (Elio-Maennchen) – Sprite-Figur als Lazy-Modul, nur bei Bedarf geladen */
   let _elioNeoLoad=null;
   function elioNeoLaden(){ if(_elioNeoLoad) return _elioNeoLoad;
-    _elioNeoLoad=import(new URL("/uebersicht/elio/helm-neo.js?v=5",location.origin).href).then(()=>customElements.whenDefined("helm-neo")).catch(e=>{ _elioNeoLoad=null; return null; });
+    _elioNeoLoad=import(new URL("/uebersicht/elio/helm-neo.js?v=6",location.origin).href).then(()=>customElements.whenDefined("helm-neo")).catch(e=>{ _elioNeoLoad=null; return null; });
     return _elioNeoLoad; }
   function elioNeoDo(id,fn){ elioNeoLaden().then(()=>{ const neo=document.getElementById(id);
     if(neo&&neo.ready){ Promise.resolve(neo.ready).then(ok=>{ if(ok&&document.getElementById(id)===neo){ try{ fn(neo); }catch(e){} } }).catch(()=>{}); } }); }
@@ -2053,7 +2055,7 @@
     const sek=(t,z)=>`<div class="sec-lbl">${t}</div><div class="list">${z}</div>`;
     return `<div class="elio-einst elio-einstpop" id="elio-einst"><div class="elio-epkopf"><b>Einstellungen</b></div><div class="elio-epinh"><div class="narrow konto-s">
       ${elioSyncKarteHTML()}
-      ${sek("Darstellung",aZ("wahlauf",  "theme","Darstellung",ELIO_THEMES.find(x=>x[0]===elioThemeGet())[1],' data-k="theme"')+aZ("wahlauf","einTxt","Textgröße",ELIO_TXT.find(x=>x[0]===elioTxtGet())[1]+" · für alle Apps auf diesem Gerät",' data-k="text"'))}
+      ${sek("Darstellung",aZ("wahlauf",  "theme","Darstellung",ELIO_THEMES.find(x=>x[0]===elioThemeGet())[1],' data-k="theme"')+aZ("wahlauf","einTxt","Textgröße",ELIO_TXT.find(x=>x[0]===elioTxtGet())[1]+" · für alle Apps auf diesem Gerät",' data-k="text"')+`<div class="li" role="switch" tabindex="0" aria-checked="${elioRuhig()}" data-elio="ruhigum"><span class="av">${aic("tune")}</span><span class="lt"><span class="h">Bewegung reduzieren</span><span class="s">Keine Animationen, der Dot steht still</span></span><span class="schalter${elioRuhig()?" an":""}" aria-hidden="true"><i></i></span></div>`)}
       ${sek("Elio",aZ("wahlauf","tune","KI-Modell",mod.name+" · "+mod.sub,' data-k="modell"')+aZ("sprechfrage","lautsp","Sprachausgabe testen","Elio sagt einen kurzen Satz über den Lautsprecher")+aZ("leerenfrage","del","Verlauf löschen","Alle Chats – auf allen Geräten"))}
       ${sek("Dieses Gerät",aZ("gnamedlg","pc","Gerätename",elioGeraet()))}
       ${elioEntw()?sek("Für Entwickler",aZ("wzseite","tune","Werkzeuge und Skills","Was Elio kann, wer es darf, eigene Anleitungen")):""}
@@ -2785,6 +2787,9 @@
     const root=document.getElementById("elio-panel")||document.body, x=document.createElement("button"); x.hidden=true; x.dataset.elio=A.elio; if(A.art) x.dataset.art=A.art; root.appendChild(x); x.click(); x.remove(); }
   /* ===== Wechselnder Platzhalter im Eingabefeld (wie bei Claude) ===== */
   const ELIO_PH=["Womit kann ich dir helfen?","Tippe / für Befehle","Was steht heute an?","Frag nach Normen, Fristen oder Grenzwerten","Termin anlegen? Einfach sagen, wann.","Material fehlt? Schreib einfach, was du brauchst."];
+  function elioRuhig(){ try{ return localStorage.getItem("elio_ruhig")==="1"; }catch(e){ return false; } }
+  function elioRuhigAnwenden(){ document.documentElement.classList.toggle("elio-ruhig",elioRuhig()); }
+  elioRuhigAnwenden();
   function elioPlatzhalterStart(ein){ ein.placeholder=ELIO_PH[0]; ELIO._phI=0; clearInterval(ELIO._phT);
     ELIO._phT=setInterval(()=>{ const e=document.getElementById("elio-ein"); if(!e){ clearInterval(ELIO._phT); return; } if(e.value||ELIO._ausAkt||ELIO.hoert) return; ELIO._phI=(ELIO._phI+1)%ELIO_PH.length; e.classList.add("phwechsel"); setTimeout(()=>{ e.placeholder=ELIO_PH[ELIO._phI]; e.classList.remove("phwechsel"); },180); },4500); }
   function elioAusSyncBald(){ clearTimeout(ELIO._ausSyncT); ELIO._ausSyncT=setTimeout(elioAusSync,1800); }
@@ -2813,7 +2818,7 @@
   /* ===== Abgleich (Max 10.12.2026): auf allen Geräten derselbe Stand – Chats, Angepinnte, Einstellungen, Ausgaben.
      Eine Datei „_stand.json“ im SharePoint-Ordner <Datenordner>/elio/<mail>/. Pro Chat gewinnt der neuere (zeit),
      Löschungen werden als Grabstein gemerkt, Einstellungen als Ganzes nach Zeitstempel. Der Claude-Key bleibt auf dem Gerät. */
-  const ELIO_EINST_KEYS=["elio_modell","elio_dev","elio_pins","elio_grp","elio_claude_model","elio_plugins","elio_seitenans"];
+  const ELIO_EINST_KEYS=["elio_ruhig","elio_modell","elio_dev","elio_pins","elio_grp","elio_claude_model","elio_plugins","elio_seitenans"];
   function elioWegAlle(){ try{ return JSON.parse(localStorage.getItem("elio_weg")||"{}")||{}; }catch(e){ return {}; } }
   function elioWegMerk(ids){ const w=elioWegAlle(), z=Date.now(); ids.forEach(i=>{ w[i]=z; }); try{ localStorage.setItem("elio_weg",JSON.stringify(w)); }catch(e){} elioAbgleichBald(); }
   function elioEinstGeaendert(){ try{ localStorage.setItem("elio_einst_zeit",String(Date.now())); }catch(e){} elioAbgleichBald(); }
@@ -2829,7 +2834,7 @@
     return {stand:{v:1,chats,weg,einst},lokalNeu:sig(chats)!==sig(lok.chats)||einst!==lok.einst,fernNeu:sig(chats)!==sig(fern.chats||[])||einst!==fe||elioWegSig(weg)!==elioWegSig(fern.weg||{})}; }
   const elioWegSig=w=>JSON.stringify(Object.keys(w).sort().map(k=>[k,w[k]]));
   function elioStandAnwenden(st){ ELIO.chats=st.chats; try{ localStorage.setItem("elio_chats",JSON.stringify(st.chats)); localStorage.setItem("elio_weg",JSON.stringify(st.weg)); }catch(e){}
-    const w=(st.einst&&st.einst.werte)||{}; ELIO_EINST_KEYS.forEach(k=>{ try{ if(w[k]!=null) localStorage.setItem(k,w[k]); else localStorage.removeItem(k); }catch(e){} });
+    const w=(st.einst&&st.einst.werte)||{}; ELIO_EINST_KEYS.forEach(k=>{ try{ if(w[k]!=null) localStorage.setItem(k,w[k]); else localStorage.removeItem(k); }catch(e){} }); try{ elioRuhigAnwenden(); }catch(e){}
     try{ localStorage.setItem("elio_einst_zeit",String(st.einst.zeit||0)); }catch(e){}
     try{ ELIO.pins=JSON.parse(localStorage.getItem("elio_pins")||"[]")||[]; ELIO.grpZu=JSON.parse(localStorage.getItem("elio_grp")||"{}")||{}; const mm=localStorage.getItem("elio_modell"); if(mm) ELIO.modell=mm; }catch(e){}
     /* offenen Chat nachziehen, wenn er auf dem anderen Gerät weitergeführt wurde und hier gerade nichts läuft */
@@ -3537,6 +3542,7 @@
     if(a==="webneu"){ elioDMenuZu(); elioSeiteAuf({typ:"web",titel:"Neue Seite",url:""}); return; }
     if(a==="splus"){ elioDMenu("splus",t); return; }
     if(a==="konto"){ if(POP){ elioDMenuZu(); elioKontoAuf(); return; } elioDMenu("konto",t); return; }
+    if(a==="ruhigum"){ const an=!elioRuhig(); try{ localStorage.setItem("elio_ruhig",an?"1":"0"); }catch(e){} elioRuhigAnwenden(); t.setAttribute("aria-checked",String(an)); const sw=t.querySelector(".schalter"); if(sw) sw.classList.toggle("an",an); if(typeof elioEinstGeaendert==="function") elioEinstGeaendert(); return; }
     if(a==="wzseite"){ elioNavSeite("werkzeuge"); return; }
     if(a==="wzauf"){ elioWzDetail(t.dataset.n); return; }
     if(a==="skauf"){ elioSkDialog(t.dataset.id); return; }
