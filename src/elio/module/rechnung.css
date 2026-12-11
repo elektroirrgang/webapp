@@ -1,0 +1,29 @@
+    /* Rechenkarte im Chat (rechnung.js) – Variante A: Schritte mit Nummer, Ergebnis als rote Tonfläche, Fazit mit Statuspunkt */
+    .rk{background:var(--sc);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;margin:10px 0;max-width:100%}
+    .rk-kopf{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.rk-kopf b{font-size:16px}.rk-kopf span{font-size:12.5px;color:var(--on-sv)}
+    .rk-geg{display:flex;flex-wrap:wrap;gap:6px}.rk-geg>span{background:var(--sc-high);border-radius:8px;padding:5px 9px;font-size:13px;font-weight:600;display:inline-block;line-height:1.5}
+    .rk-s{display:flex;gap:10px;background:var(--surface);border-radius:14px;padding:10px 12px;min-width:0}
+    .rk-n{flex:none;width:24px;height:24px;border-radius:12px;background:var(--on-surface);color:var(--surface);display:grid;place-items:center;font-size:12.5px;font-weight:800}
+    .rk-i{flex:1;display:flex;flex-direction:column;gap:7px;min-width:0}.rk-t{font-size:12.5px;font-weight:700;color:var(--on-sv)}
+    .rk-f{font-size:15px;line-height:1.5;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:2px 0;scrollbar-width:thin}
+    .rk-e{align-self:flex-start;font-weight:800;font-size:15px;background:rgba(225,29,47,.10);color:#B4232F;border-radius:8px;padding:4px 10px;white-space:nowrap;max-width:100%;overflow-x:auto}
+    .rk-note{font-size:12px;color:#9A5B00;display:flex;align-items:center;gap:6px}.rk-note::before{content:"";width:8px;height:8px;border-radius:4px;background:#F59E0B;flex:none}
+    .rk-hw{font-size:12.5px;color:var(--on-sv);white-space:normal}
+    .rk-erg{display:flex;align-items:center;gap:10px;background:#DDF2DF;color:#173D1B;border-radius:14px;padding:10px 14px}.rk-erg b{display:block;font-size:17px}.rk-erg small{font-size:12.5px;display:block}
+    .rk-dot{width:10px;height:10px;border-radius:5px;background:#16A34A;flex:none}
+    .rk-erg.rk-warn{background:#FDF0D5;color:#5C3B00}.rk-warn .rk-dot{background:#F59E0B}.rk-erg.rk-nein{background:#FCE3E1;color:#6B1414}.rk-nein .rk-dot{background:#E11D2F}
+    .rk-bau{font-size:12.5px;color:var(--on-sv)}
+    /* Formelsatz: Bruch, Wurzel, wachsende Klammern, Index klein und tief, Hochzahl */
+    .rk-br{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;font-size:.9em}
+    .rk-br>span{padding:0 4px;line-height:1.4}.rk-br>span:first-child{border-bottom:1.4px solid currentColor;padding-bottom:1px}.rk-br>span:last-child{padding-top:1px}
+    .rk-wz{display:inline-flex;align-items:stretch;vertical-align:middle;margin:0 1px;position:relative}
+    .rk-ws{width:.62em;flex:none;align-self:stretch;height:auto}.rk-wi{border-top:1.4px solid currentColor;padding:2px 3px 0 2px;display:block;white-space:nowrap}
+    .rk-wk{position:absolute;left:-1px;top:-2px;font-size:.6em}
+    .rk-hoch{display:inline-flex;align-items:stretch;vertical-align:middle}.rk-hi{display:block;white-space:nowrap;align-self:center}.rk-kl{width:.42em;flex:none;align-self:stretch;height:auto}
+    .rk-ix{font-size:.68em;vertical-align:-.32em;line-height:0;margin-left:.5px}.rk-hx{font-size:.68em;vertical-align:.55em;line-height:0}
+    .rk-sx{display:inline-flex;flex-direction:column;vertical-align:-.5em;font-size:.68em;line-height:1.1;margin-left:.5px}
+    .rk-fn,.rk-tx{font-style:normal}
+    @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .rk-erg{background:#1B3B1E;color:#BFE6BC} :root:not([data-theme="light"]) .rk-e{color:#FF8A93;background:rgba(255,138,147,.14)}
+      :root:not([data-theme="light"]) .rk-erg.rk-warn{background:#3D2E10;color:#F6D58E} :root:not([data-theme="light"]) .rk-erg.rk-nein{background:#4A1418;color:#FFB4B4} :root:not([data-theme="light"]) .rk-note{color:#F6C15B} }
+    :root[data-theme="dark"] .rk-erg{background:#1B3B1E;color:#BFE6BC} :root[data-theme="dark"] .rk-e{color:#FF8A93;background:rgba(255,138,147,.14)}
+    :root[data-theme="dark"] .rk-erg.rk-warn{background:#3D2E10;color:#F6D58E} :root[data-theme="dark"] .rk-erg.rk-nein{background:#4A1418;color:#FFB4B4} :root[data-theme="dark"] .rk-note{color:#F6C15B}
