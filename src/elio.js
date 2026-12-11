@@ -223,7 +223,9 @@
   /* Laufzeile unten im Verlauf wie bei Claude (Max 11.12.2026): Punkte, aktueller Schritt, mitlaufende Zeit, aufklappbar mit
      allen Schritten. Oben an der Figur bleibt die Pille. */
   function elioDauerTxt(s){ s=Math.max(0,Math.round(s||0)); return s<60?s+" Sek.":Math.floor(s/60)+" Min. "+(s%60)+" Sek."; }
-  const ELIO_PKT='<span class="elio-lpk"><i></i><i></i><i></i><i></i></span>';
+  /* läuft: M3-Fortschrittsring in Rot; fertig: Listen-Symbol (Max 11.12.2026: die 4 Punkte gefielen nicht) */
+  const ELIO_PKT='<svg class="elio-lpk" viewBox="0 0 24 24"><circle class="r0" cx="12" cy="12" r="8.5"/><circle class="r1" cx="12" cy="12" r="8.5"/></svg>';
+  const ELIO_PKT_FERTIG='<svg class="elio-lpk fertig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 7h11M9 12h11M9 17h11"/><circle cx="4.5" cy="7" r=".6" fill="currentColor"/><circle cx="4.5" cy="12" r=".6" fill="currentColor"/><circle cx="4.5" cy="17" r=".6" fill="currentColor"/></svg>';
   function elioLaufListe(L,aus){ let ai=0; const A=aus||[];
     return `<div class="elio-schl">${L.map(x=>{ const t=typeof x==="string"?x:x.t; let th="";
       if(/^Erstellt /.test(t)&&A[ai]){ const r=elioAusGet(A[ai++]); if(r){ const n=elioArtNeu(r.art); th=`<button class="elio-schth" data-elio="ausauf" data-id="${esc0(r.id)}" title="Öffnen">${elioKachel(n[1],fi(n[2]))}</button>`; } }
@@ -279,7 +281,11 @@
     const tmW=hat("termin_vorschlagen"); if(tmW) await elioKalOptLaden(); const maW=hat("material_vorschlagen"); if(maW) await elioMatOptLaden();
     const system=sys+elioRegelnSystem()+elioEhrlichSystem(hat("nachschlagen"))+elioSkillSystem()+(hat("verteiler_anlegen")?elioVtSystem():"")+(hat("ausgabe_erstellen")?elioAusSystem():"")+(tmW?elioTerminSystem():"")+(maW?elioMatSystem():"")+bezugTxt; let txtAlle="";
     for(let runde=0;runde<12;runde++){
-      const R=await elioModellRuf(an,{system,messages,tools:TOOLS,max_tokens:werkzeuge?((dateien&&dateien.length)||(bilder&&bilder.length)?16000:8192):2000}), C=R.inhalt||[], data={stop_reason:R.stop};
+      /* Genug Platz für große Ausgaben (Tabelle + Dokument in einem Zug): sonst bricht Elio mitten im Werkzeug ab und alles ist weg (Max 11.12.2026).
+         Reicht es trotzdem nicht, wird dieselbe Runde einmal mit doppeltem Platz wiederholt. */
+      let mt=an!=="claude"?(werkzeuge?((dateien&&dateien.length)||(bilder&&bilder.length)?16000:8192):2000):werkzeuge?32000:4000, R=await elioModellRuf(an,{system,messages,tools:TOOLS,max_tokens:mt});
+      if(R.stop==="max_tokens"&&an==="claude"){ try{ mt*=2; elioSchrittZeig("Braucht mehr Platz für die Antwort – versucht es noch einmal"); R=await elioModellRuf(an,{system,messages,tools:TOOLS,max_tokens:mt}); }catch(e){} }
+      const C=R.inhalt||[], data={stop_reason:R.stop};
       txtAlle+=C.filter(b=>b.type==="text").map(b=>b.text).join("");
       if(data.stop_reason==="max_tokens"){ txtAlle+="\n\n(Die Antwort war zu lang und wurde abgeschnitten – schreib „weiter“, dann macht Elio dort weiter.)"; break; }
       if(data.stop_reason!=="tool_use") break;
@@ -1329,7 +1335,7 @@
     const akt=m.aktion?`<div class="elio-q"><button class="elio-quelle" data-elio="vtauf" data-g="${esc0(m.aktion.g)}" data-id="${esc0(m.aktion.id)}"><span class="elio-bk">${BOOK}</span><span class="elio-qt"><b>${esc0(m.aktion.t)}</b><small>Zum Öffnen tippen</small></span></button></div>`:"";
     const ausg=(m.ausgaben&&m.ausgaben.length)?`<div class="elio-q elio-ausq">${m.ausgaben.map(id=>elioAusKarte(id)).join("")}</div>`:"";
     const karten=(m.karten&&m.karten.length)?m.karten.map((k,ki)=>{ if(k.typ==="material"){ if(k.status==="offen"){ elioMatVorbelegen(k); if(!ELIO._matOpt) setTimeout(()=>elioMatOptLaden(),0); } return elioMatKarte(k,mi,ki); } if(k.typ!=="termin") return ""; if(k.status==="offen"){ elioTerminVorbelegen(k); if(!ELIO._kalOpt) setTimeout(()=>elioKalOptLaden(),0); } return elioTerminKarte(k,mi,ki); }).join(""):"";
-    const schr=(m.schritte&&m.schritte.length)?`<details class="elio-schr"><summary>${ELIO_PKT}<span class="elio-lt">${m.schritte.length===1?"1 Schritt ausgeführt":m.schritte.length+" Schritte ausgeführt"}</span>${m.dauer?`<span class="elio-lz">${elioDauerTxt(m.dauer)}</span>`:""}<span class="elio-lch">›</span></summary>${elioLaufListe(m.schritte,m.ausgaben)}</details>`:"";
+    const schr=(m.schritte&&m.schritte.length)?`<details class="elio-schr"><summary>${ELIO_PKT_FERTIG}<span class="elio-lt">${m.schritte.length===1?"1 Schritt ausgeführt":m.schritte.length+" Schritte ausgeführt"}</span>${m.dauer?`<span class="elio-lz">${elioDauerTxt(m.dauer)}</span>`:""}<span class="elio-lch">›</span></summary>${elioLaufListe(m.schritte,m.ausgaben)}</details>`:"";
     return `${schr}<div class="elio-b elio ${m.fehler?"fehler":""}">${m.fehler?elioFett(m.text):elioReich(m.text)}${verb}</div>${karten}${ausg}${akt}${quellen}`;
   }
   function elioBody(){ const el=document.getElementById("elio-body"); if(!el) return; elioFussBeob();
