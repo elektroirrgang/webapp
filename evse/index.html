@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.258">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.259">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7241,7 +7241,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.258 · 11.12.2026";
+const APP_VERSION="1.97.259 · 11.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -15626,7 +15626,13 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-popout .elio-draw::before {content:"";position:absolute;inset:0;border-radius:inherit;border-right:3px solid color-mix(in srgb,var(--on-surface) 30%,transparent);pointer-events:none;z-index:4;opacity:0;transition:opacity .15s}
     .elio-popout .elio-draw:has(.elio-dzieh:hover)::before,.elio-popout .elio-draw:has(.elio-dzieh.zieht)::before {opacity:1}
     /* Max 11.12.2026: Hover auf einem anderen Reiter darf die Ausläufe des gewählten Reiters nicht ausblenden (Trennstrich-Regel traf auch das ::before des aktiven Reiters) */
-    .elio-popout .elio-re.akt::before,.elio-popout .elio-re.akt::after {opacity:1!important}`;
+    .elio-popout .elio-re.akt::before,.elio-popout .elio-re.akt::after {opacity:1!important}
+    /* Max 11.12.2026: das X eines Reiters erscheint nur beim Drüberfahren (wie bei Claude); ohne X bekommt der Titel den Platz */
+    .elio-popout .elio-re {padding-right:6px}
+    .elio-popout .elio-rex {position:absolute;right:6px;top:50%;transform:translateY(-50%);opacity:0!important;pointer-events:none;transition:opacity .12s}
+    .elio-popout .elio-re:hover .elio-rex,.elio-popout .elio-rex:focus-visible {opacity:.75!important;pointer-events:auto}
+    .elio-popout .elio-re:hover .elio-rex:hover {opacity:1!important}
+    .elio-popout .elio-re:hover .elio-ret {margin-right:24px}`;
     document.head.appendChild(s); }
 
   /* ---- Betriebshandbuch als Wissen (gestuft, je nach App) ---- */

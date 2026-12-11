@@ -256,3 +256,9 @@
     .elio-popout .elio-draw:has(.elio-dzieh:hover)::before,.elio-popout .elio-draw:has(.elio-dzieh.zieht)::before{opacity:1}
     /* Max 11.12.2026: Hover auf einem anderen Reiter darf die Ausläufe des gewählten Reiters nicht ausblenden (Trennstrich-Regel traf auch das ::before des aktiven Reiters) */
     .elio-popout .elio-re.akt::before,.elio-popout .elio-re.akt::after{opacity:1!important}
+    /* Max 11.12.2026: das X eines Reiters erscheint nur beim Drüberfahren (wie bei Claude); ohne X bekommt der Titel den Platz */
+    .elio-popout .elio-re{padding-right:6px}
+    .elio-popout .elio-rex{position:absolute;right:6px;top:50%;transform:translateY(-50%);opacity:0!important;pointer-events:none;transition:opacity .12s}
+    .elio-popout .elio-re:hover .elio-rex,.elio-popout .elio-rex:focus-visible{opacity:.75!important;pointer-events:auto}
+    .elio-popout .elio-re:hover .elio-rex:hover{opacity:1!important}
+    .elio-popout .elio-re:hover .elio-ret{margin-right:24px}
