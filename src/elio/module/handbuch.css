@@ -19,3 +19,5 @@
       .elio-hbapp .hb5:not(.druck) .hb5-bild{height:auto}
       .elio-hbapp .hb5:not(.druck) .hb5-bild img{height:auto;max-height:170px}
       .elio-hbapp .hb5:not(.druck) .hb5-r{grid-template-columns:52% 1fr;grid-template-areas:"t t" "b k" "h h";align-items:center;align-content:normal;hyphens:manual;margin:0 0 8px} }
+    .elio-hbbuch{padding:14px 18px 28px}
+    .elio-hbbuch .buch-reihe{margin-right:-18px}
