@@ -446,9 +446,9 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       if(i>=worte.length){ m.text=m.voll; m.streaming=false; ELIO.streamt=false; elioArbeitet(); elioBody(); elioRunter(); elioDotSag((m.ausgaben&&m.ausgaben.length)?"Fertig – rechts im Seitenbereich":"Fertig",1800); elioDotSetz(); return; }
       const b=document.getElementById("elio-body"), unten=!b||b.scrollHeight-b.scrollTop-b.clientHeight<90;   /* wer hochgescrollt hat, wird nicht runtergerissen */
       m.text+=worte[i++];
-      /* in einer Rechenkarte Zeile für Zeile statt Wort für Wort (Max 11.12.2026: „das flackert ganz schnell“) */
+      /* Rechenkarte steht sofort ganz da – nicht mittippen (Max 11.12.2026: „10 Sekunden warten, bis die ganze Zeichnung da ist, macht keinen Sinn“) */
       const inRk=()=>{ const t=m.text, f=t.split("```").length-1; return f%2===1&&/^rechnung/i.test(t.slice(t.lastIndexOf("```")+3)); };
-      if(inRk()) while(i<worte.length&&!/\n/.test(worte[i-1])) m.text+=worte[i++];
+      while(i<worte.length&&inRk()) m.text+=worte[i++];
       let tx=e.firstElementChild; if(!tx||!tx.classList.contains("elio-txt")){ e.innerHTML=`<div class="elio-txt"></div>`; tx=e.firstElementChild; }
       elioAbgleich(tx,elioAbsatz(m.text)); if(unten) elioRunter(); else elioRunterKnopf();
       setTimeout(schritt,22+Math.random()*45); };
