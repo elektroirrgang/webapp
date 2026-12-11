@@ -868,3 +868,17 @@
     .elio-mw.ich .elio-reaktb{align-self:flex-end;margin:-6px 6px 2px 0}
     .elio-reaktb:hover{background:var(--sc-highest)}
     .elio-popout .elio-dmenu.elio-dm-reakt{min-width:0}
+    /* Emoji-Auswahl: 5 Vorschläge + Bibliothek; Elios eigene Reaktion */
+    .elio-reakte.plus{color:var(--on-sv)}.elio-reakte.plus svg{width:20px;height:20px}
+    .elio-reakte.plus{border-left:0;margin-left:2px;background:var(--sc-high)}
+    .elio-emobib{width:340px;max-width:calc(100vw - 40px);padding:2px 4px 6px}
+    .elio-emot{font-size:11.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--on-sv);margin:8px 6px 4px}
+    .elio-emog{display:grid;grid-template-columns:repeat(8,1fr);gap:0}
+    .elio-emog .elio-reakte{width:auto;height:38px;font-size:21px}
+    .elio-popout .elio-dmenu.elio-dm-reaktbib{min-width:0;max-width:380px}
+    .elio-dmenu.elio-dm-reaktbib{width:auto;max-height:min(60vh,440px)}
+    .elio-reaktw{display:flex;gap:6px;align-self:flex-start;margin:-2px 0 4px}
+    .elio-mw.ich .elio-reaktw{align-self:flex-end;margin:-6px 6px 2px 0}
+    .elio-reaktw .elio-reaktb{margin:0}
+    .elio-reaktb.vonelio{display:inline-flex;align-items:center;gap:5px;cursor:default;background:color-mix(in srgb,var(--erot,#E11D2F) 10%,var(--sc-high))}
+    .elio-reaktb.vonelio small{font-size:11px;font-weight:700;color:var(--erot,#E11D2F)}
