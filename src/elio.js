@@ -601,9 +601,13 @@
     const erste=ELIO.verlauf.find(m=>m.von==="ich"); const titel=((erste&&erste.text)||"Gespräch").slice(0,48)||"Foto-Frage";
     const verlauf=ELIO.verlauf.filter(m=>!m.lade).map(m=>({von:m.von,text:(m.von==="elio")?(m.voll||m.text):m.text,quellen:m.quellen||null,aktion:m.aktion||null,ausgaben:m.ausgaben||null,karten:m.karten||null,schritte:m.schritte||null,bilder:m.bilder||null,dateien:m.dateien||null,fehler:!!m.fehler,zustimmung:!!m.zustimmung,vorschau:!!m.vorschau}));
     const alt=ELIO.chats.find(c=>c.id===id), ger=Array.from(new Set([...((alt&&alt.geraete)||[]),elioGeraet()]));
-    const rec={id,titel:alt&&alt.eigen?alt.titel:titel,eigen:!!(alt&&alt.eigen),geraete:ger,zeit:Date.now(),geaendert:Date.now(),verlauf,bezug:ELIO.bezug||null};
+    /* Nur wenn sich wirklich etwas geändert hat, rückt der Chat nach oben (Max 11.12.2026: beim bloßen Wechseln sprang die Liste) */
+    const sigV=V=>JSON.stringify((V||[]).map(m=>[m.von,m.text||"",(m.bilder||[]).length,(m.dateien||[]).length,(m.ausgaben||[]).length])), gleich=!!alt&&sigV(alt.verlauf)===sigV(verlauf), bezGleich=!!alt&&JSON.stringify(alt.bezug||null)===JSON.stringify(ELIO.bezug||null);
     if(ELIO.hist&&ELIO.histI!=null&&ELIO.hist[ELIO.histI]==null) ELIO.hist[ELIO.histI]=id;
-    ELIO.chats=ELIO.chats.filter(c=>c.id!==id); ELIO.chats.unshift(rec); ELIO.chats=ELIO.chats.slice(0,60);
+    if(gleich&&bezGleich) return;
+    const rec={id,titel:alt&&alt.eigen?alt.titel:titel,eigen:!!(alt&&alt.eigen),geraete:ger,zeit:gleich?(alt.zeit||Date.now()):Date.now(),geaendert:Date.now(),verlauf,bezug:ELIO.bezug||null};
+    if(gleich){ ELIO.chats=ELIO.chats.map(c=>c.id===id?rec:c); }
+    else { ELIO.chats=ELIO.chats.filter(c=>c.id!==id); ELIO.chats.unshift(rec); } ELIO.chats=ELIO.chats.slice(0,60);
     try{ localStorage.setItem("elio_chats",JSON.stringify(ELIO.chats)); }catch(e){}
     elioDrawFill(); elioKopfFill(); elioAbgleichBald(); }
   /* Seitenbereich gehört zum Chat (Max 11.12.2026: „wie eine Art Explorer“): beim Wechsel die Reiter des alten Chats merken
