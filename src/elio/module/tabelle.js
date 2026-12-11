@@ -179,4 +179,27 @@
       elioAusNeu("tabelle",titel,{zeilen:roh.split("\n").filter(z=>z.length).slice(0,2000).map(z=>z.split(sep).map(c=>c.replace(/^"(.*)"$/,"$1")))}); return; }
     if(d.b64&&(ext==="xlsx"||ext==="xlsm")) elioXlsx(elioB64Blob(d.b64,d.media||"application/octet-stream")).then(sh=>{ const s=(sh||[])[0]; elioAusNeu("tabelle",titel,{zeilen:(s&&s.rows||[]).slice(0,2000).map(z=>z.map(c=>String(c==null?"":c)))}); })
       .catch(()=>{ if(typeof toast==="function") toast("Tabelle konnte nicht gelesen werden"); }); }
-
+  /* ---- Anmeldung im Baukasten ---- */
+  const ELIO_SWF=["#1B1B1F","#5F6368","#B4232F","#E5484D","#EA580C","#CA8A04","#15A34A","#0891B2","#2563EB","#7C3AED","#DB2777"],
+    ELIO_SWB=["#FDE2E1","#FFEDD5","#FEF3C7","#DCFCE7","#CCFBF1","#DBEAFE","#EDE9FE","#FCE7F3","#F1F3F5","#E3E5EA","#FFE58A"];
+  elioModul({ art:"tabelle", reihe:20, ausgabe:true, name:"Tabelle", mehrzahl:"Tabellen", farbe:"#15A34A",
+    glyph:"M7.25 2.38L15.25 2.41L16.62 3.04L16.88 3.25L17.67 4.50L17.74 15.25L17.61 15.62L16.98 16.62L16.75 16.88L15.50 17.52L4.75 17.59L3.38 16.96L3.12 16.75L2.33 15.50L2.26 4.75L2.39 4.38L3.02 3.38L3.25 3.12L4.50 2.48L7.12 2.38ZM4.62 4.12L4.37 4.25L4.23 4.38L4.10 4.62L4.03 5.62L3.91 6.25L3.95 6.50L4.02 6.62L4.25 6.83L4.62 6.95L6.25 6.87L6.62 6.72L6.80 6.50L6.85 6.12L6.80 5.38L6.84 4.75L6.79 4.50L6.60 4.25L6.37 4.12L4.88 4.07L4.75 4.09ZM9.12 4.12L8.75 4.29L8.57 4.50L8.50 4.88L8.57 5.50L8.50 6.27L8.57 6.50L8.75 6.69L9.25 6.88L15.38 6.95L15.75 6.83L16.00 6.59L16.08 6.38L15.90 4.62L15.75 4.35L15.50 4.17L9.38 4.06L9.25 4.09ZM4.50 8.61L4.25 8.76L4.08 9.00L3.92 9.88L4.00 10.76L4.16 11.12L4.38 11.33L4.62 11.42L6.25 11.40L6.50 11.32L6.62 11.23L6.78 11.00L6.94 10.12L6.86 9.25L6.71 8.88L6.50 8.68L6.25 8.60L4.62 8.58ZM9.38 8.62L9.00 8.75L8.83 8.88L8.67 9.12L8.54 10.12L8.62 10.76L8.75 11.03L8.88 11.17L9.12 11.31L15.25 11.44L15.62 11.33L15.91 11.00L16.08 10.12L16.00 9.25L15.84 8.88L15.62 8.67L15.38 8.57L9.50 8.61ZM4.38 13.11L4.12 13.25L3.95 13.50L3.91 13.75L4.06 14.75L4.07 15.25L4.14 15.50L4.25 15.65L4.50 15.83L6.12 15.96L6.54 15.88L6.75 15.73L6.91 15.50L6.96 15.12L6.92 14.38L6.96 13.75L6.84 13.38L6.62 13.19L6.25 13.09L4.62 13.05L4.50 13.07ZM9.25 13.12L8.85 13.25L8.57 13.50L8.50 13.75L8.57 14.62L8.50 15.25L8.57 15.50L8.88 15.78L9.50 15.95L15.12 15.93L15.50 15.83L15.77 15.63L15.90 15.38L15.97 14.38L16.09 13.75L16.05 13.50L15.98 13.38L15.75 13.17L15.38 13.05L9.38 13.10Z",
+    slash:[{reihe:20,eintrag:()=>["tabelle","Tabelle","Neue Tabelle mit Formeln, als CSV oder Excel herunterladbar",()=>elioKachel(elioArtNeu("tabelle")[1],fi(elioArtNeu("tabelle")[2])),{elio:"ausneu",art:"tabelle"},"excel liste"]},{reihe:50,eintrag:()=>["pdf","PDF in Tabelle","PDF anhängen – Elio macht daraus eine Excel-Tabelle und zeigt sie rechts im Seitenbereich",()=>elioKachel(elioArtNeu("tabelle")[1],fi(elioArtNeu("tabelle")[2])),{elio:"datei",text:"Mach aus der PDF eine Excel-Tabelle"},"excel umwandeln konvertieren tabelle"]}],
+    leer:()=>({zeilen:[]}),
+    html:elioTbHTML, nach:elioTbNach,
+    menues:{
+      tbal:()=>elioMenuPunkt("al","left","Linksbündig",'<path d="M4 6h16M4 10h10M4 14h16M4 18h10"/>')+elioMenuPunkt("al","center","Zentriert",'<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>')+elioMenuPunkt("al","right","Rechtsbündig",'<path d="M4 6h16M10 10h10M4 14h16M10 18h10"/>'),
+      tbfg:()=>`<div class="elio-mkopf">Textfarbe</div>`+elioFarbwahl("fg",ELIO_SWF,"Automatisch"),
+      tbbg:()=>`<div class="elio-mkopf">Füllfarbe</div>`+elioFarbwahl("bg",ELIO_SWB,"Keine Füllung"),
+      tbn:()=>elioMenuPunkt("n","","Standard")+elioMenuPunkt("n","2","Zahl (2 Nachkommastellen)")+elioMenuPunkt("n","eur","Euro")+elioMenuPunkt("n","pct","Prozent") },
+    befehl:(r,p,v)=>{ if(p==="b"||p==="i"||p==="u") elioTbFormat(r,p); else if(p==="al"||p==="fg"||p==="bg"||p==="n") elioTbFormat(r,p,v); else if(p==="verb") elioTbVerbinden(r); else if(p==="diag") elioTbZuDaten(r);
+      const w=document.getElementById("elio-tbw"); if(w&&ELIO._ausAkt===r.id) w.focus({preventScroll:true}); },
+    aktionen:{ tbcsv:elioTbCsv, tbxlsx:elioTbXlsx },
+    elio:{ wofuer:"tabelle (Materialliste, Messwerte, Stromkreisliste, Berechnung mit Formeln)", liste:"Tabellen",
+      felder:{ zeilen:{type:"array",items:{type:"array",items:{type:"string"}},description:"nur tabelle: alle Zeilen, erste Zeile = Spaltenköpfe. Zahlen mit Komma (0,82). Formeln wie in Excel mit ; als Trenner, z. B. =SUMME(C2:C9), =B2*C2, =MITTELWERT(D2:D8), =WENN(D2<=0,4;\"i.O.\";\"zu hoch\")"} },
+      felderAendern:{ zeilen_anhaengen:{type:"array",items:{type:"array",items:{type:"string"}},description:"nur tabelle: diese Zeilen hinten anhängen (ohne Spaltenköpfe) – für große Tabellen aus PDFs in Teilen"} },
+      aus:(inp,alt)=>({zeilen:(Array.isArray(inp.zeilen)?inp.zeilen:[]).slice(0,2000).map(z=>(Array.isArray(z)?z:[z]).map(c=>String(c==null?"":c))),breiten:alt&&alt.breiten}),
+      hat:inp=>Array.isArray(inp.zeilen),
+      nachtrag:(x,inp)=>{ if(!Array.isArray(inp.zeilen_anhaengen)) return; const alt=(x.inhalt&&x.inhalt.zeilen)||[];
+        x.inhalt={...(x.inhalt||{}),zeilen:[...alt,...inp.zeilen_anhaengen.map(z=>(Array.isArray(z)?z:[z]).map(c=>String(c==null?"":c)))].slice(0,5000)}; },
+      kurz:x=>((x.inhalt||{}).zeilen||[]).slice(0,120).map((z,r)=>`${r+1}: `+z.map((c,k)=>c===""?"":`${elioSpalte(k)}=${c}`).filter(Boolean).join(" | ")).join("\n") } });
