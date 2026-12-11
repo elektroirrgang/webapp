@@ -1387,7 +1387,9 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       const spr=String(T[i+1]||"").trim().toLowerCase(), code=T[i+2], offen=i+3>=T.length;
       h+=spr==="rechnung"&&typeof elioRechnung==="function"?elioRechnung(code,offen):`<div class="elio-code"><button class="elio-codekop" data-elio="codekop" title="Kopieren">${sv(I_KOPIE)}</button><pre>${esc0(code.replace(/\n$/,""))}</pre></div>`; }
     return h; }
-  function elioAbsatz0(t){ const inl=x=>esc0(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>");
+  /* Formelzeichen im Fließtext: „I_N“, „U_B“, „Z_{S,max}“ → Index tiefgestellt (nicht in Code) */
+  const elioIndex=h=>h.split(/(<code>[\s\S]*?<\/code>)/).map((x,i)=>i%2?x:x.replace(/(^|[^\p{L}\p{N}_])([A-ZΔΦΨΩηφκρ])_(?:\{([^}]{1,12})\}|([A-Za-z0-9Δ]{1,5}(?:,[A-Za-zΔ]{1,4})?))(?![\p{L}\p{N}_])/gu,(m,a,b,c,d)=>`${a}${b}<sub>${c||d}</sub>`)).join("");
+  function elioAbsatz0(t){ const inl=x=>elioIndex(esc0(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>"));
     const Z=String(t||"").replace(/\r/g,"").split("\n"); let h="", p=[]; const L=[];   /* L: offene Listen [{typ,ein}] */
     const pzu=()=>{ if(p.length){ h+=`<p>${p.map(inl).join("<br>")}</p>`; p=[]; } };
     const lzu=bis=>{ while(L.length>bis){ h+=`</li></${L.pop().typ}>`; } };
