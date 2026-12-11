@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.249">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.250">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -10444,10 +10444,10 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-sk b{display:block;font-size:13.5px}.elio-sk small{display:block;font-size:12px;color:var(--on-sv);line-height:1.35;margin-top:2px}
     .elio-bbild img{cursor:zoom-in}
     /* Seitenbereich rechts */
-    .elio-seite{display:none}
+    .elio-panel .elio-seite{display:none}   /* nur der Seitenbereich – html.elio-seite (Handy-Vollbild) darf davon nicht getroffen werden */
     .elio-popout .elio-panel.seiteon{padding-right:var(--elio-sw,460px)}
     .elio-popout .elio-panel.seiteon .elio-seite{display:flex}
-    .elio-seite{position:absolute;top:0;right:0;bottom:0;width:var(--elio-sw,460px);z-index:7;flex-direction:column;background:var(--sc-low,#F5F5F7);box-sizing:border-box}
+    .elio-panel .elio-seite{position:absolute;top:0;right:0;bottom:0;width:var(--elio-sw,460px);z-index:7;flex-direction:column;background:var(--sc-low,#F5F5F7);box-sizing:border-box}
     .elio-sgriff{position:absolute;left:-4px;top:0;bottom:0;width:8px;cursor:col-resize;z-index:2}
     .elio-sgriff::after{content:"";position:absolute;left:3px;top:0;bottom:0;width:2px;background:transparent;transition:background .15s}
     .elio-sgriff:hover::after,.elio-panel.zieht .elio-sgriff::after{background:var(--erot)}
@@ -13883,7 +13883,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.249 · 11.12.2026";
+const APP_VERSION="1.97.250 · 11.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
