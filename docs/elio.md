@@ -47,6 +47,12 @@ und eigene Konstanten anlegen. Felder: siehe `LIESMICH.md`.
   - Blatt-Reiter unten: `+` (leeres Blatt, Excel/CSV als Blatt), Liste aller Blätter, Menü am offenen Blatt (umbenennen –
     Bezüge in Formeln ziehen mit –, duplizieren, verschieben, ausblenden, löschen mit Rückfrage).
   - Elio: `zeilen` (+ `blatt`), `blaetter` für eine ganze Mappe, `zellen` auch als `Blatt!B3`.
+- **Tabelle Stufe 2 (1.97.269, Max 11.12.2026):** Drop-downs (`blatt.dd` = `[{bereich, werte}]` oder `{bereich, quelle}`) als farbige
+  Tonflächen wie bei Claude; kommen aus Excel mit und gehen als Datenüberprüfung „Liste“ zurück (die Farben nur in Elio).
+  Statusleiste unten rechts (Summe ˅ → Mittelwert, Min, Max, Anzahl; Wahl in `localStorage` `elio_tb_stat`).
+  Rechtsklick: oben Eingabe „Elio zu B2 fragen …“ (Frage geht mit Tabelle, Bereich und Inhalt in den Chat), dann Ausschneiden,
+  Kopieren, Einfügen, Zeilen/Spalten einfügen und löschen (über den Rechenkern, `ELIO_RK.umbau` – Formeln ziehen mit),
+  Inhalt löschen, Drop-down, Verbinden. Elio: Feld `dropdowns`.
 
 ## Modelle, Werkzeuge, Skills, Rechte
 
@@ -92,6 +98,5 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
    Test-Assistent; nexilo-Anschluss in Elio.
 5. Nächste Plugins: Prüfen, Kunden/Aufträge, E-Mails. Verteiler-Werkzeuge in die Übersicht.
 6. Elio-Anmeldeseite / eigene Web-App, Websuche, bessere Suche, Seiten „Projekte“ und „Geplant“.
-7. Tabelle, nächste Stufen (Reihenfolge `docs/claude-werkzeuge.md` §6): Dropdowns (Datenüberprüfung) selbst lesen und
-   schreiben, bedingte Formatierung und fixierte Zeilen auch anzeigen, Statusleiste, Rechtsklick mit „Elio fragen“,
-   Sortieren/Filter, „Fehler beheben“, Rahmen-Menü, Zoom. Danach Versionen-Picker und Markieren (Variante B) in allen Werkzeugen.
+7. Tabelle, nächste Stufen (Reihenfolge `docs/claude-werkzeuge.md` §6): bedingte Formatierung und fixierte Zeilen auch
+   anzeigen, Sortieren/Filter, „Fehler beheben“, Rahmen-Menü, Zoom, Rückgängig (Strg+Z). Danach Versionen-Picker und Markieren (Variante B) in allen Werkzeugen.

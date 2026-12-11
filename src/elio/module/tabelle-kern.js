@@ -3,7 +3,7 @@
      wenn eine Tabelle aufgeht). Ein anderer Kern muss nur dasselbe liefern:
        laden() → Promise<true|false>      bereit() → true|false      name
        mappe(inhalt) → {text(b,r,c), typ(b,r,c) "leer"|"zahl"|"text"|"wahr"|"fehler", wert(b,r,c), setzen(b,r,c,eingabe), rechne(), xlsx() → Uint8Array, frei()}
-       ausXlsx(bytes, titel) → {blaetter, namen}
+       ausXlsx(bytes, titel) → {blaetter, namen}      umbau(inhalt, {art, b, ab, n}, ext) → {blaetter, namen} (Zeilen/Spalten einfügen/löschen)
      b, r, c zählen ab 0. inhalt ist die Mappe aus tabelle.js ({blaetter:[{name, zeilen, fmt, verb, breiten, fix, farbe, aus, cf}], namen}). */
   const ELIO_RK=(()=>{ let lib=null, P=null;
     const ort=d=>new URL("../vendor/ironcalc/"+d,document.baseURI).href;
@@ -23,7 +23,7 @@
       let t=s.replace(/\b(SUM|AVERAGE|COUNTA|COUNT|ROUNDUP|ROUNDDOWN|ROUND|IF|SQRT|PRODUCT|POWER|AND|OR)\s*\(/gi,(_,n)=>EN[n.toUpperCase()]+"(");
       if(!t.includes(";")){ let q=false, o=""; for(const ch of t){ if(ch==='"') q=!q; o+=!q&&ch===","?";":!q&&ch==="."?",":ch; } t=o; } return t; }
     const TYP={1:"zahl",2:"text",4:"wahr",16:"fehler"};
-    function mappe(I){ const m=new lib.Model("Elio","de","Europe/Berlin","de"), B=I.blaetter||[];
+    function bauen(I){ const m=new lib.Model("Elio","de","Europe/Berlin","de"), B=I.blaetter||[];
       try{ m.pauseEvaluation(); }catch(_){}
       B.forEach((b,i)=>{ if(i>0) m.newSheet(); try{ m.renameSheet(i,b.name); }catch(_){} });
       B.forEach((b,i)=>{ (b.zeilen||[]).forEach((z,r)=>(z||[]).forEach((v,c)=>{ if(v!==""&&v!=null) try{ m.setUserInput(i,r+1,c+1,eingabe(v)); }catch(_){} }));
@@ -35,7 +35,8 @@
         (b.cf||[]).forEach(q=>{ try{ m.addConditionalFormatting(i,q.bereich,q.regel); }catch(_){} }); });
       (I.namen||[]).forEach(n=>{ try{ m.newDefinedName(n.name,n.scope==null?null:n.scope,n.formel); }catch(_){} });
       B.forEach((b,i)=>{ if(b.aus&&B.some(q=>!q.aus)) try{ m.hideSheet(i); }catch(_){} });
-      try{ m.resumeEvaluation(); }catch(_){} m.evaluate();
+      try{ m.resumeEvaluation(); }catch(_){} m.evaluate(); return m; }
+    function mappe(I){ const m=bauen(I);
       const leer=(b,r,c)=>{ try{ return m.getCellContent(b,r+1,c+1)===""; }catch(_){ return true; } };
       return { kern:"IronCalc",
         text:(b,r,c)=>{ try{ return m.getFormattedCellValue(b,r+1,c+1); }catch(_){ return ""; } },
@@ -51,6 +52,13 @@
         xlsx:()=>m.toXlsx(), frei:()=>{ try{ m.free(); }catch(_){} } }; }
     /* Excel-Datei → Mappe: alle Blätter, Formeln (deutsch), Formate, Rahmen, Breiten, verbundene Zellen, Fixieren, bedingte Formatierung, Namen */
     function ausXlsx(bytes,titel){ const m=lib.Model.fromXlsx(bytes instanceof Uint8Array?bytes:new Uint8Array(bytes),titel||"Mappe","de","Europe/Berlin","de"); m.evaluate();
+      try{ return lesen(m); } finally{ try{ m.free(); }catch(_){} } }
+    /* Zeilen/Spalten einfügen oder löschen wie in Excel: der Kern zieht Formeln, Formate, verbundene Zellen und Regeln mit.
+       op = {art:"zeilenEin"|"zeilenWeg"|"spaltenEin"|"spaltenWeg", b, ab (ab 0), n} → {blaetter, namen} */
+    function umbau(I,op,ext){ const m=bauen(I), f={zeilenEin:"insertRows",zeilenWeg:"deleteRows",spaltenEin:"insertColumns",spaltenWeg:"deleteColumns"}[op.art];
+      try{ m[f](op.b,op.ab+1,op.n); m.evaluate(); return lesen(m,ext); } finally{ try{ m.free(); }catch(_){} } }
+    /* den Kern zurück in die Mappe lesen (Excel-Datei oder nach einem Umbau) */
+    function lesen(m,ext){
       const P=m.getWorksheetsProperties(), farbe=x=>{ if(x==null) return null; try{ return String(m.resolveColor(x)).toUpperCase(); }catch(_){ return null; } }, gekuerzt=[];
       /* bedingte Formatierung zuerst merken und aus dem Kern nehmen – sonst stünde ihr Ergebnis als feste Farbe in den Zellen */
       const CF=P.map((p,i)=>{ const L=m.getConditionalFormattingList(i)||[], o=L.map(v=>{ const q=Object.assign({},v.cf_rule), d=q.dxf_id; delete q.dxf_id;
@@ -58,6 +66,7 @@
         L.map(v=>v.index).sort((a,b)=>b-a).forEach(k=>{ try{ m.deleteConditionalFormatting(i,k); }catch(_){} }); return o; }); m.evaluate();
       const blaetter=P.map((p,i)=>{ let C=0, R=0;
         for(let c=1;c<=200;c++){ const L=m.getRowsWithData(i,c); if(L.length){ C=c; R=Math.max(R,L[L.length-1]); } }
+        if(ext&&ext[i]){ R=Math.max(R,ext[i].R); C=Math.max(C,ext[i].C); }
         const V=m.getMergedCells(i)||[]; V.forEach(v=>{ R=Math.max(R,v.row+v.height-1); C=Math.max(C,v.column+v.width-1); });
         if(R>5000){ gekuerzt.push(p.name); R=5000; } C=Math.min(C,200);
         const D=m.getCellStyle(i,R+40,C+40).style, Df=D.font||{}, Dfg=farbe(Df.color)||"#000000", Dbg=farbe((D.fill||{}).color);
@@ -80,5 +89,5 @@
         if(CF[i].length) b.cf=CF[i];
         return b; });
       const namen=(m.getDefinedNameList()||[]).map(n=>({name:n.name,scope:n.scope==null?null:n.scope,formel:n.formula}));
-      try{ m.free(); }catch(_){} return {blaetter,namen,gekuerzt}; }
-    return { name:"IronCalc 0.9.1", laden, bereit:()=>!!lib, mappe, ausXlsx, _lib:l=>{ lib=l; } }; })();
+      return {blaetter,namen,gekuerzt}; }
+    return { name:"IronCalc 0.9.1", laden, bereit:()=>!!lib, mappe, ausXlsx, umbau, _lib:l=>{ lib=l; } }; })();
