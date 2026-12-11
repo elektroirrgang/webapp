@@ -156,7 +156,7 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
     Summe der Tage), nicht der Beginn. Elio bildet das seit 1.97.287 nach, im Ezubis-Gelb `#F4D300`.
   - Übersicht (1.97.288) wie die Ezubis-Startseite: Profil, Ring „offen/geschrieben“, aktuelle Woche, offene Wochen,
     Zusatzberichte (Liste nach Monaten, „Von Elio“ markiert). Geschrieben = in Ezubis mit Text oder signiert (aus dem PDF)
-    oder von Elio geschrieben; offen = alle anderen Wochen ab der ersten Ezubis-Woche bis heute. Ohne Stati abgelehnt/eingereicht.
+    – ein Entwurf von Elio zählt nicht (1.97.290); offen = alle anderen Wochen ab der ersten Ezubis-Woche bis einschließlich der laufenden. Ohne Stati abgelehnt/eingereicht.
   - Vergleich mit Ezubis (1.97.289): Beim Einlesen wird das ganze Heft lokal abgelegt (`elio_bh_ezubis`, ca. 300 KB, nur auf
     diesem Gerät). Wochen und Tage aus Ezubis zeigen ihren Text, Dauer und Positionen; Zusatzberichte aus Ezubis lassen sich öffnen.
     Ein alter Import ohne Wochenliste zeigt statt falscher Zahlen „Einmal neu einlesen“.
