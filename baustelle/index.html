@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.284">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.285">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -9738,6 +9738,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     @container (max-width:520px){ .elio-akn span{display:none} .elio-akn{padding:0 8px} }
     .elio-adel{color:var(--on-sv,#4A4D55)}.elio-adel.sicher{width:auto;padding:0 12px;background:#E5484D;color:#fff;font:700 12px var(--font,system-ui,sans-serif);border-radius:16px}
     .elio-sinhalt{container-type:inline-size}
+    /* Berichtsheft (Platzhalter) */
+    .elio-bhleer svg{width:40px;height:40px;color:#CA8A04}
+    .elio-bhleer p{max-width:360px;margin:4px 0 0}
     /* Elio-Modul browser – automatisch im Kern-Stil eingesetzt */
     /* Browser */
     .elio-wnav{width:32px!important;height:32px!important;border-radius:50%!important}.elio-wnav svg{width:17px!important;height:17px!important}
@@ -12014,7 +12017,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     elioAusChat(ELIO.chatId).forEach(x=>{ const n=elioArtNeu(x.art); A.push({h:`<button class="elio-mi" data-elio="ausauf" data-id="${esc0(x.id)}">${elioKachel(n[1],fi(n[2]))}<span>${esc0(x.titel)}</span><small>${esc0(elioArtNeu(x.art)[0])}</small></button>`}); });
     return A.reverse().map(x=>x.h); }
   function elioNeuHTML(raster){ return (raster?`<div class="elio-neuraster">`:"")+elioAusgabeModule().map(m=>`<button class="elio-mi" data-elio="ausneu" data-art="${m.art}">${elioKachel(m.farbe,fi(m.glyph))}<span>${m.name}</span></button>`).join("")+(raster?`</div>`:"")
-      +ELIO_MODULE.filter(m=>m.reiter).map(m=>`<button class="elio-mi" data-elio="${m.reiter.neu}">${elioKachel(m.farbe,fi(m.glyph))}<span>${m.name}</span></button>`).join(""); }   /* Tastenkürzel hier weg (Max 11.12.2026), später als Hinweis beim Drüberfahren */
+      +ELIO_MODULE.filter(m=>m.reiter&&(!m.sichtbar||m.sichtbar())).map(m=>`<button class="elio-mi" data-elio="${m.reiter.neu}">${elioKachel(m.farbe,fi(m.glyph))}<span>${m.name}</span></button>`).join(""); }   /* Tastenkürzel hier weg (Max 11.12.2026), später als Hinweis beim Drüberfahren */
   /* Seitenbereich ohne Auswahl – wie Claude Desktop: Ausgaben aus diesem Chat, Etwas Neues erstellen, Hinweis */
   function elioSeiteLeerHTML(){ const A=elioAusgaben();
     return `<div class="elio-sstart">${A.length?`<div class="elio-sslbl">Ausgaben</div>${A.slice(0,8).join("")}`:""}
@@ -12572,6 +12575,20 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 
   function elioPBefehl(r,p,v){ const m=elioModulVon(r.art); if(m&&m.befehl) m.befehl(r,p,v); }
   /* Alle Werkzeug-Module aus src/elio/module/ – build.py setzt sie hier ein (vor Elios Werkzeugliste, die sie braucht) */
+  /* Elio-Modul Berichtsheft – nur für Azubis (Max 11.12.2026). Platzhalter: der Seitenbereich steht schon,
+     schreiben kann Elio die Berichte erst, wenn ERP (SCC) und nexilo angebunden sind – Plan in docs/elio.md. Stil: berichtsheft.css */
+  const ELIO_BHGLYPH='<svg viewBox="0 0 20 20" fill="none"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="1.55" d="M5.2 2.85H15.75Q17.1 2.85 17.1 4.2V16Q17.1 17.2 15.9 17.2H5.2A2.3 2.3 0 0 1 2.9 14.9V5.15A2.3 2.3 0 0 1 5.2 2.85ZM6.15 3V17"/><path stroke-width="1.45" d="M9 7.2h5M9 10h5M9 12.8h3"/></g></svg>';
+  /* Azubi = Stufe „Azubi“ in der Mitarbeiterliste (maStufe aus profil.js); nach Ausbildungsende automatisch nicht mehr */
+  function elioIstAzubi(){ try{ const mail=String((elioMe()||{}).mail||"").toLowerCase(); if(!mail||typeof team!=="function"||typeof maStufe!=="function") return false;
+      const m=team().find(x=>String(x.mail||"").toLowerCase()===mail); return !!m&&maStufe(m).k==="azubi"; }catch(e){ return false; } }
+  elioModul({ art:"berichtsheft", reihe:69, ausgabe:false, name:"Berichtsheft", farbe:"#CA8A04", glyph:ELIO_BHGLYPH, sichtbar:()=>elioIstAzubi()||elioEntw(),
+    reiter:{ typ:"bh", neu:"bhneu", farbe:"#CA8A04",
+      html:()=>`<div class="elio-rbar"><b class="elio-rt">Berichtsheft</b><span class="elio-sp"></span></div>
+        <div class="elio-sleer elio-bhleer">${fi(ELIO_BHGLYPH)}<b>Berichtsheft kommt bald</b>
+          <p>Hier schreibt Elio später deine Tagesberichte und den Zusatzbericht der Woche – in deinem Stil, mit Datum, KW und Titel zum Kopieren für Ezubis.</p>
+          <p>Freigeschaltet wird es, sobald die Warenwirtschaft und nexilo angebunden sind. Dann weiß Elio, wo du an welchem Tag warst.</p></div>`,
+      laden:r=>({typ:"bh",titel:"Berichtsheft"}),
+      aktionen:{ bhneu:()=>{ elioDMenuZu(); elioSeiteAuf({typ:"bh",titel:"Berichtsheft",key:"bh"}); } } } });
   /* Elio-Modul Browser – Webseite neben dem Chat: echtes Fenster angedockt an den Seitenbereich, Zurück/Vor über eigene Liste. Teile: elioWebFenster, elioWebAndock, elioWebMerk, elioWebGeh.
      Wird von tools/build.py automatisch in src/elio.js eingesetzt (gleicher Gültigkeitsbereich). Stil: browser.css */
   /* Browser im Fenster (Max 10.12.2026): Fremde Seiten verbieten das Einbetten – deshalb ein echtes Chrome-Fenster,
@@ -12948,7 +12965,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       const pos=i.selectionStart; elioSeiteFill(); const n=document.querySelector(".elio-hbkopf #"+i.id); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(_){} } },true);
     addEventListener("keydown",e=>{ if(e.key!=="Enter"||!e.target.closest) return; const el=e.target.closest('.elio-hbbuch [data-act="hbAuf"],.elio-hbbuch [data-act="nrAuf"]'); if(el){ e.preventDefault(); e.stopPropagation(); el.click(); } },true); }
   elioHbBuchModul("handbuch",71,"#E11D2F",ELIO_HBGLYPH);
-  elioHbBuchModul("normen",70,"#CA8A04",ELIO_NRGLYPH);
+  elioHbBuchModul("normen",70,"#0891B2",ELIO_NRGLYPH);
   /* Quelle unter einer Antwort im Seitenbereich öffnen (PC-Fenster); mobil bleibt der Leser */
   function elioHbOeffnen(id,buch){ const a=elioArtikel().find(x=>String(x.id)===String(id)); if(!a) return false;
     const typ=elioHbTyp(a.buch); elioSeiteAuf({typ,titel:a.titel,aid:a.id,key:typ+"-"+a.id}); return true; }
@@ -14411,7 +14428,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.284 · 11.12.2026";
+const APP_VERSION="1.97.285 · 11.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};

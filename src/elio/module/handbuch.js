@@ -70,7 +70,7 @@
       const pos=i.selectionStart; elioSeiteFill(); const n=document.querySelector(".elio-hbkopf #"+i.id); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(_){} } },true);
     addEventListener("keydown",e=>{ if(e.key!=="Enter"||!e.target.closest) return; const el=e.target.closest('.elio-hbbuch [data-act="hbAuf"],.elio-hbbuch [data-act="nrAuf"]'); if(el){ e.preventDefault(); e.stopPropagation(); el.click(); } },true); }
   elioHbBuchModul("handbuch",71,"#E11D2F",ELIO_HBGLYPH);
-  elioHbBuchModul("normen",70,"#CA8A04",ELIO_NRGLYPH);
+  elioHbBuchModul("normen",70,"#0891B2",ELIO_NRGLYPH);
   /* Quelle unter einer Antwort im Seitenbereich öffnen (PC-Fenster); mobil bleibt der Leser */
   function elioHbOeffnen(id,buch){ const a=elioArtikel().find(x=>String(x.id)===String(id)); if(!a) return false;
     const typ=elioHbTyp(a.buch); elioSeiteAuf({typ,titel:a.titel,aid:a.id,key:typ+"-"+a.id}); return true; }
