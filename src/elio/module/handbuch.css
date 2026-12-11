@@ -21,3 +21,12 @@
       .elio-hbapp .hb5:not(.druck) .hb5-r{grid-template-columns:52% 1fr;grid-template-areas:"t t" "b k" "h h";align-items:center;align-content:normal;hyphens:manual;margin:0 0 8px} }
     .elio-hbbuch{padding:14px 18px 28px}
     .elio-hbbuch .buch-reihe{margin-right:-18px}
+    /* Modul-Kopf statt der großen App-Suche; Inhalt wie in der Übersicht, Bedienelemente schmal (Max 11.12.2026) */
+    .elio-hbbuch .buch-such{display:none}
+    .elio-hbkopf{gap:6px}
+    .elio-hbkopf .elio-kb2.an{background:var(--sec-c,#F9DEDC);color:var(--on-sec-c,#410E0B)}
+    .elio-hbbuch{padding-top:10px;scrollbar-gutter:stable}
+    .elio-hbbuch .chips{gap:6px;margin:0 0 10px}
+    .elio-hbbuch .chips .chip{height:30px;min-height:30px;padding:0 12px;font-size:13px}
+    .elio-hbbuch .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.elio-hbbuch .chips::-webkit-scrollbar{display:none}
+    .elio-hbbuch .chips .chip{flex:none}
