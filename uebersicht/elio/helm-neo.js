@@ -6,6 +6,8 @@ export class HelmNeo extends HTMLElement {
   #raf = 0; #animation; #after = []; #callState = null;
   #lamp = 0; #fade; #ideaTimer = 0;
   #reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  /* ruhig = System-Einstellung „Bewegung reduzieren“ ODER Elio-Einstellung „Bewegung reduzieren“ (html.elio-ruhig) */
+  get #ruhig() { return this.#reduced.matches || document.documentElement.classList.contains('elio-ruhig'); }
   #onMotionPreference = () => {
     if (this.#callState) this.#start('call-' + this.#callState, true);
   };
@@ -139,7 +141,7 @@ export class HelmNeo extends HTMLElement {
     clearTimeout(this.#ideaTimer);
     const to = on ? 1 : 0;
     const duration = Math.min(3000, Math.max(0, Number(durationMs) || 0));
-    if (duration && this.#data && !this.#reduced.matches && this.#lamp !== to) {
+    if (duration && this.#data && !this.#ruhig && this.#lamp !== to) {
       this.#fade = { from: this.#lamp, to, start: performance.now(), duration };
       this.#schedule();
     } else {
@@ -168,7 +170,7 @@ export class HelmNeo extends HTMLElement {
     const list = this.#data?.animations;
     if (!list || !Object.hasOwn(list, name)) return false;
     const { frames, loop: defaultLoop } = list[name];
-    const reduced = this.#reduced.matches;
+    const reduced = this.#ruhig;
     const repeat = loop ?? defaultLoop;
     this.#frame = frames[reduced && !repeat ? Math.floor(frames.length / 2) : 0];
     this.#animation = reduced && repeat ? null : {
@@ -204,7 +206,7 @@ export class HelmNeo extends HTMLElement {
         const next = this.#after.shift() ?? (a.name === 'idle' ? null : 'idle');
         if (next) this.#start(next);
         this.dispatchEvent(new CustomEvent('petanimationend', { detail: { name: a.name } }));
-      } else if (!a.reduced && !this.#reduced.matches) {
+      } else if (!a.reduced && !this.#ruhig) {
         let t = elapsed % a.duration;
         const frame = a.frames.find(f => {
           if (t < f.durationMs) return true;
