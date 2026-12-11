@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.307">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.308">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -12003,7 +12003,42 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     input_schema:{type:"object",properties:{id:{type:"string",description:"id aus der Liste ANLEITUNGEN"}},required:["id"]}};
   const ELIO_ANL_FEST=[
     {id:"pdf_in_tabelle",plugin:"dokumente",titel:"PDF oder Foto in Tabelle",kurz:"Tabelle oder Excel-Datei aus einer PDF, einem Foto oder einer Liste übernehmen",
-      text:`Will der Mitarbeiter aus einer angehängten PDF, einem Foto oder einer Liste eine Tabelle oder Excel-Datei, erstelle sie mit ausgabe_erstellen (art tabelle) – sie geht rechts auf und lässt sich dort als Excel herunterladen. Übernimm ALLE Zeilen und Spalten der Vorlage in derselben Reihenfolge, Spaltenköpfe aus der Vorlage (Einheit in den Kopf, z. B. „Länge (m)“), Zahlen als reine Zahl mit Komma, nichts ergänzen, glätten oder zusammenfassen. Unlesbares als [?] eintragen. Mehrere Tabellen in der PDF: frag, ob eine gemeinsame oder je eine eigene, wenn es nicht klar ist. Mehr als etwa 150 Zeilen: erst die ersten ~150 mit ausgabe_erstellen, den Rest in Teilen mit ausgabe_aendern und zeilen_anhaengen. Sag danach kurz, wie viele Zeilen und Spalten es sind, was unsicher war, und dass man sie stichprobenartig mit dem Original vergleichen sollte.`}];
+      text:`Will der Mitarbeiter aus einer angehängten PDF, einem Foto oder einer Liste eine Tabelle oder Excel-Datei, erstelle sie mit ausgabe_erstellen (art tabelle) – sie geht rechts auf und lässt sich dort als Excel herunterladen. Übernimm ALLE Zeilen und Spalten der Vorlage in derselben Reihenfolge, Spaltenköpfe aus der Vorlage (Einheit in den Kopf, z. B. „Länge (m)“), Zahlen als reine Zahl mit Komma, nichts ergänzen, glätten oder zusammenfassen. Unlesbares als [?] eintragen. Mehrere Tabellen in der PDF: frag, ob eine gemeinsame oder je eine eigene, wenn es nicht klar ist. Mehr als etwa 150 Zeilen: erst die ersten ~150 mit ausgabe_erstellen, den Rest in Teilen mit ausgabe_aendern und zeilen_anhaengen. Sag danach kurz, wie viele Zeilen und Spalten es sind, was unsicher war, und dass man sie stichprobenartig mit dem Original vergleichen sollte.`},
+    /* ===== Stufe 2 „Schreiben“ (Max 11.12.2026): Stundenzettel, Kundenmail, Angebotstext, Bericht. Grundsatz: nichts erfinden, Lücken als [bitte ergänzen: …] ===== */
+    {id:"stundenzettel_text",plugin:"",titel:"Stundenzettel-Text",kurz:"Tätigkeitstext für den Stundenzettel des Kunden (zum Einfügen in SCC) aus Stichpunkten, Fotos oder dem Chat",
+      text:`Ziel: Tätigkeitstext für den Stundenzettel des Kunden, zum Kopieren in SCC. Regeln wie in der Baustelle (Übergabe → „Zum Übernehmen“):
+- Sachlich, professionell, kurz. Vergangenheitsform ohne Personen: „Zählerschrank montiert“, nicht „Wir haben …“. Aufzählung mit „- “, jeder Punkt beginnt groß und endet mit Punkt.
+- Abkürzungen ausschreiben: UV → Unterverteilung, HV → Hauptverteilung, HAK → Hausanschlusskasten, PA → Potentialausgleich, PAS → Potentialausgleichsschiene, LS → Leitungsschutzschalter, FI/RCD → Fehlerstromschutzschalter, FI/LS → FI/LS-Schalter, ÜSS → Überspannungsschutz, AP/UP → Aufputz/Unterputz, WB → Wallbox, WP → Wärmepumpe, PV → Photovoltaik, ZS → Zählerschrank, SD → Steckdose. „gesetzt“ → „montiert“.
+- Leitungen sauber: „NYM 5x2,5“ → „NYM-J 5×2,5 mm²“; zwischen Zahl und Einheit ein Leerzeichen (16 A, 30 mA, 11 kW).
+- Material (falls genannt) als eigener Block „Material:“ mit „- 3 × …“.
+- Nichts erfinden und nichts weglassen: keine Stunden, Uhrzeiten, Mengen oder Tätigkeiten, die nicht genannt wurden. Interne Dinge (Ärger, Fehler von Kollegen, Wartezeiten ohne Grund) gehören nicht auf den Zettel – frag, wenn unklar ist, ob etwas drauf soll.
+- Fehlen Stichpunkte, frag kurz nach („Was wurde gemacht, und welches Material?“) statt einen Text zu bauen.
+Ausgabe: nur der fertige Text im Chat (zum Kopieren), darunter höchstens ein Satz, was du ergänzt oder umformuliert hast.`},
+    {id:"kundenmail",plugin:"",titel:"Kundenmail",kurz:"E-Mail an einen Kunden entwerfen, z. B. zum Prüfprotokoll, Termin, Angebot oder einer Rückfrage",
+      text:`Ziel: E-Mail-Entwurf an einen Kunden, den der Mitarbeiter selbst verschickt (Elio verschickt nichts).
+- Kunden immer mit „Sie“ ansprechen, egal welche Anrede du mit dem Mitarbeiter nutzt. Anrede „Sehr geehrte Frau …“ / „Sehr geehrter Herr …“ nur, wenn Name und Anrede bekannt sind, sonst „Guten Tag“ und [bitte ergänzen: Ansprechpartner].
+- Aufbau: Zeile „Betreff: …“, Anrede, Anliegen in 2–5 kurzen Absätzen, klare nächste Schritte, „Mit freundlichen Grüßen“, Name des Mitarbeiters (aus GESPRÄCHSPARTNER), darunter „Elektro Irrgang · Inh. Joachim Irrgang“.
+- Freundlich, klar, ohne Floskeln und ohne Fachchinesisch; Fachbegriffe kurz erklären, wenn der Kunde Laie ist.
+- Nichts zusagen, was nicht genannt wurde: keine Termine, Preise, Fristen, Gewährleistungs- oder Kulanzzusagen. Fehlt so etwas, setz [bitte ergänzen: …].
+- Bei Beschwerden: sachlich, Verständnis zeigen, keine Schuldzuweisung und kein Schuldeingeständnis – im Zweifel empfehlen, dass Büro oder Chef antwortet.
+- Anhänge nur erwähnen, wenn der Mitarbeiter sie nennt („Im Anhang finden Sie das Prüfprotokoll.“).
+Ausgabe: der Entwurf im Chat zum Kopieren. Wünscht der Mitarbeiter mehrere Fassungen (kürzer, förmlicher), jeweils komplett.`},
+    {id:"angebotstext",plugin:"dokumente",titel:"Angebotstext",kurz:"Angebot bzw. Leistungsbeschreibung mit Positionen als Dokument – Preise nur aus Vorgabe, nie erfunden",
+      text:`Ziel: Angebotstext mit Leistungsbeschreibung und Positionen als Dokument (ausgabe_erstellen, art dokument), das der Mitarbeiter prüft und in SCC bzw. ins Angebot übernimmt.
+- Vorher mit nachschlagen im Betriebshandbuch nach Angebot, Zahlungsbedingungen, Gewährleistung, Stundensätzen suchen. Nur was dort steht oder der Mitarbeiter nennt, kommt hinein.
+- Aufbau im Markdown: oben Auftraggeber (Name, Anschrift – sonst [bitte ergänzen: Auftraggeber]); darunter „Elektro Irrgang · Inh. Joachim Irrgang“; Titel „Angebot: <Vorhaben>“ (ohne Schlusspunkt); Bauvorhaben/Ort; kurze Einleitung (1–2 Sätze); Leistungsbeschreibung; Positionen als Tabelle | Pos. | Menge | Einheit | Leistung | EP (€) | GP (€) |; Hinweise/Annahmen (z. B. „bauseits“); Bedingungen; Gruß mit Name des Mitarbeiters; Fußzeile „Elektro Irrgang · Inh. Joachim Irrgang“.
+- PREISE: Elio kennt keine Artikel und Preise (die liegen in SCC). EP nur eintragen, wenn der Mitarbeiter sie nennt oder in einer angehängten Liste/Excel stehen; sonst EP und GP leer lassen und einmal darauf hinweisen. GP = Menge × EP, nachvollziehbar rechnen; Netto, 19 % MwSt. und Brutto nur, wenn alle Preise da sind.
+- Mengen nur aus den Angaben (Aufmaß, Plan, Liste, Fotos mit Beschriftung). Geschätzte Mengen als „ca.“ und unter Hinweise als Annahme nennen.
+- Positionen fachlich sauber und für den Kunden verständlich (z. B. „Leitung NYM-J 3×1,5 mm² im Aufputz-Kabelkanal verlegen, inkl. Befestigung“). Prüf- und Messarbeiten nach Fertigstellung als eigene Position, wenn sie dazugehören.
+- Nichts zusagen, was nicht genannt ist: keine Fristen, Termine, Rabatte, Gewährleistung über das Handbuch hinaus.
+Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und welche Annahmen du getroffen hast.`},
+    {id:"bericht_schreiben",plugin:"dokumente",titel:"Bericht oder Zusammenfassung",kurz:"Baustellen-, Mängel- oder Tagesbericht bzw. Zusammenfassung aus Stichpunkten, Fotos oder Dateien",
+      text:`Ziel: sachlicher Bericht (Baustellenbericht, Mängelbericht, Tagesbericht, Gesprächsnotiz) oder eine Zusammenfassung.
+- Kurz (unter etwa 15 Zeilen) direkt im Chat; länger oder zum Weitergeben als Dokument (ausgabe_erstellen, art dokument).
+- Aufbau Bericht: Titel ohne Schlusspunkt; Auftraggeber/Kunde, Ort, Datum, Beteiligte (nur genannte); Ausgangslage; Durchgeführte Arbeiten bzw. Feststellungen; Messwerte als Tabelle mit Einheit; Offene Punkte / nächste Schritte als Checkliste; bei Dokumenten „Elektro Irrgang · Inh. Joachim Irrgang“ oben und am Ende.
+- Mängelbericht: je Mangel Ort, Beschreibung, Foto-Bezug (falls vorhanden), Einstufung nur, wenn genannt oder klar belegbar – sonst „Einstufung durch Elektrofachkraft“.
+- Zusammenfassung von Dateien/Chats: das Wichtigste zuerst, dann Details, Zahlen exakt übernehmen, Widersprüche und Lücken offen nennen.
+- Nichts erfinden: keine Messwerte, Uhrzeiten, Namen oder Ursachen, die nicht genannt sind. Vermutungen als solche kennzeichnen.`}];
   function elioSkillsEigen(){ try{ if(typeof live!=="function"||typeof DB==="undefined"||!DB.einstellungen) return [];
       return live("einstellungen").filter(r=>r&&r.typ==="elio_skill"&&!r.deleted).map(r=>({id:r.id,plugin:r.plugin||"",titel:r.titel||"",kurz:r.kurz||"",text:r.text||"",an:r.an!==false,rollen:r.rollen||[],eigen:true,by:r.by||null,at:r.at||0})); }catch(e){ return []; } }
   function elioSkillsAlle(){ return [...ELIO_ANL_FEST.map(x=>({...x,an:true,rollen:[],eigen:false})),...elioSkillsEigen()]; }
@@ -13779,6 +13814,11 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     ["kunde","Kunde oder Projekt","Elio weiß dann, um welchen Kunden oder welche Baustelle es geht",()=>aic("person"),{elio:"bezug"},"projekt baustelle bezug"],
     null,
     "MODULE",
+    null,
+    ["stunden","Stundenzettel-Text","Aus deinen Stichpunkten einen sauberen Text für den Stundenzettel machen",()=>aic("edit"),{text:"Stundenzettel-Text aus diesen Stichpunkten: "},"stundenzettel scc tätigkeit"],
+    ["mail","Kundenmail schreiben","E-Mail an einen Kunden entwerfen – du verschickst sie selbst",()=>aic("mail"),{text:"Schreib eine Mail an den Kunden: "},"email e-mail kunde"],
+    ["angebot","Angebotstext","Leistungsbeschreibung mit Positionen – Preise nur, wenn du sie angibst",()=>aic("doc"),{text:"Angebotstext für: "},"angebot positionen leistung"],
+    ["bericht","Bericht schreiben","Baustellen-, Mängel- oder Tagesbericht aus Stichpunkten oder Fotos",()=>aic("notes"),{text:"Bericht schreiben: "},"mängel tagesbericht zusammenfassung"],
     null,
     ["termin","Termin anlegen","Termin in deinen oder den Firmenkalender eintragen – Elio fragt nach, was fehlt",()=>sv(I_KALS),{text:"Termin: "},"kalender"],
     ["material","Material anfordern","Material für eine Baustelle anfordern – Chef und Büro sehen es in der Übersicht",()=>aic("lager"),{text:"Material anfordern: "},"bestellen lager"],
@@ -16574,7 +16614,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.307 · 11.12.2026";
+const APP_VERSION="1.97.308 · 11.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
