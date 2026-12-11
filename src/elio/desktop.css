@@ -277,3 +277,9 @@
     .elio-popout .elio-dmenu.elio-dm-cm,.elio-popout .elio-dmenu.elio-dm-am,.elio-popout .elio-dmenu.elio-dm-zf{overflow:visible;max-height:none}
     .elio-popout .elio-dmenu .elio-msubw .elio-mi small{margin-left:auto;padding-left:18px;opacity:.7}
     .elio-popout .elio-dmenu .elio-msubw .elio-mi small+.elio-mch{margin-left:6px}
+    /* Konto-Seite: Abschnitt „Elio“ (Anrede, Über dich, Antwortlänge) – Max 11.12.2026 */
+    .elio-popout .elio-ueber .elio-uhin{margin:0 4px 14px}
+    .elio-popout .elio-ueber .fg1+.elio-uhin{margin-top:6px}
+    .elio-popout .elio-ueber .elio-uz{display:flex;align-items:center;gap:16px;margin:0 4px 16px}
+    .elio-popout .elio-ueber .elio-ul{min-width:112px;font-size:14px;color:var(--on-sv)}
+    .elio-popout .elio-ueber .chips{margin:0}
