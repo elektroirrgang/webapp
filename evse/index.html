@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.312">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.313">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7284,7 +7284,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.312 · 11.12.2026";
+const APP_VERSION="1.97.313 · 11.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -15558,6 +15558,26 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-tbfxf span{width:100%}.elio-tbfxf small{margin:0!important;padding:0!important;text-align:left;font-size:12px;color:var(--on-sv,#4A4D55);line-height:1.35;white-space:normal}
     .elio-tbfxf code{font-size:11.5px}.elio-tbfxf em{font-style:normal}
     .elio-tbfxel{background:color-mix(in srgb,#15A34A 12%,transparent);margin:0 0 4px}
+    /* Beitrags-Werkstatt (Handbuch und Normen mit Elio) – nutzt die Grundformen des Berichtshefts (elio-bh*) */
+    .elio-wk .elio-bhknopf{background:var(--erot,#E11D2F);color:#fff}
+    .elio-wk .elio-bhlink{color:var(--erot,#E11D2F)}
+    .elio-wkkb svg{width:19px;height:19px}
+    .elio-wkkb{color:var(--erot,#E11D2F)}
+    .elio-wkvk{display:flex;align-items:baseline;gap:8px;margin:8px 4px 0}
+    .elio-wkvk b{font-size:15px}.elio-wkvk>span:not(.elio-sp){font-size:12.5px;color:var(--on-sv)}
+    .elio-wkvor{background:var(--surface,#fff);border-radius:16px;padding:4px 6px 10px;box-shadow:0 0 0 1px color-mix(in srgb,var(--on-surface) 6%,transparent)}
+    .elio-wkvor .narrow{max-width:none;padding:0 10px}
+    .elio-wkroh{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;min-height:320px;resize:vertical}
+    .elio-wkaend{display:flex;gap:8px}.elio-wkaend .elio-bhin{flex:1}.elio-wkaend .elio-bhknopf{flex:none}
+    .elio-wkfuss{display:flex;align-items:center;gap:12px}.elio-wkfuss>span{flex:1;font-size:12.5px;color:var(--on-sv)}
+    .elio-wkok{background:rgba(22,163,74,.12);color:#15803D;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:600}
+    .elio-wkck{margin-top:14px;display:flex;flex-direction:column;gap:6px}.elio-wkck b{font-size:14px}
+    .elio-wkck>div{display:flex;align-items:center;gap:8px;font-size:14px}.elio-wkck .elio-gpring{width:18px;height:18px;margin:0;cursor:default}
+    .elio-wkfr{display:flex;align-items:center;gap:8px;padding:6px 0}.elio-wkfr>span{flex:1;min-width:0;display:flex;flex-direction:column}
+    .elio-wkfr small{font-size:12px;color:var(--on-sv)}
+    @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .elio-wkok{color:#4ADE80} :root:not([data-theme="light"]) .elio-wkvor{background:var(--sc-low)} }
+    :root[data-theme="dark"] .elio-wkok{color:#4ADE80}
+    :root[data-theme="dark"] .elio-wkvor{background:var(--sc-low)}
     /* Elio-Modul whiteboard – automatisch im Kern-Stil eingesetzt */
     /* Whiteboard: Zeichnen-Editor eingebettet statt Vollbild */
     .elio-wbw{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:0 0 12px 12px}
@@ -16417,7 +16437,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   function elioArtikel(){ let out=[];
     try{ if(typeof hbAlle==="function"){ out=hbAlle().filter(a=>+a.stand>0||a.vorlage).map(a=>({id:a.id,titel:a.titel,inhalt:a.inhalt||"",buch:"handbuch"})); }
       else if(typeof live==="function"){ const L=live("handbuch")||[]; out=L.filter(a=>!a.deleted).map(a=>({id:a.id,titel:a.titel||"",inhalt:a.inhalt||"",buch:"handbuch"})); } }catch(e){}
-    try{ if(typeof nrAlle==="function"){ nrAlle().forEach(a=>out.push({id:a.id,titel:a.titel,inhalt:a.inhalt||"",buch:"normen",norm:a.norm||""})); } }catch(e){}
+    try{ if(typeof nrAlle==="function"){ nrAlle().filter(a=>!(a.entwurf&&!(+a.stand>0))).forEach(a=>out.push({id:a.id,titel:a.titel,inhalt:a.inhalt||"",buch:"normen",norm:a.norm||""})); } }catch(e){}
     return out;
   }
   function elioSuche(frage){ const A=elioArtikel(); if(!A.length) return [];
@@ -19872,8 +19892,8 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   function elioHbBuchModul(buch,reihe,farbe,glyph){ const typ=elioHbTyp(buch), name=elioHbBuch(buch);
     elioModul({ art:buch, reihe, ausgabe:false, name, farbe, glyph,
       reiter:{ typ, neu:typ+"neu", farbe,
-        html:r=>{ const a=r.aid&&elioHbFind(r.aid,buch), zur=`<button class="elio-kb2" data-elio="hbliste" title="Zurück">${sv('<path d="M19 12H5M11 6l-6 6 6 6"/>')}</button>`;
-          if(a) return `<div class="elio-rbar">${zur}<b class="elio-rt">${esc0(r.kap?elioHbKapT(buch,r.kap):name)}</b><span class="elio-sp"></span></div>
+        html:r=>{ if(r.werk&&typeof elioWkHTML==="function") return elioWkHTML(r); const a=r.aid&&elioHbFind(r.aid,buch), zur=`<button class="elio-kb2" data-elio="hbliste" title="Zurück">${sv('<path d="M19 12H5M11 6l-6 6 6 6"/>')}</button>`;
+          if(a) return `<div class="elio-rbar">${zur}<b class="elio-rt">${esc0(r.kap?elioHbKapT(buch,r.kap):name)}</b><span class="elio-sp"></span><button class="elio-kb2 elio-wkkb" data-elio="wkueber" title="Mit Elio überarbeiten">${sv(ELIO_WK_FUNKE)}</button></div>
             <div class="elio-linh elio-hb"><h2 class="elio-hbt">${esc0(a.titel)}</h2>${elioHbInhalt(a)}</div>`;
           /* Übersicht 1:1 aus der App (Kacheln, Kapitel, Suche, Filter) – Max 11.12.2026: „auch diese Kacheln“ */
           const f=buch==="normen"?(typeof nrUebersicht==="function"?nrUebersicht:null):(typeof hbUebersicht==="function"?hbUebersicht:null);
@@ -19886,15 +19906,16 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
           document.querySelectorAll(".elio-hbapp").forEach(w=>{ if(w._an) return; w._an=1; w.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest('[data-act="hbCk"],[data-act="hbCkNeu"]')) setTimeout(()=>{ try{ elioSeiteFill(); }catch(_){} },60); }); });
           const i=document.getElementById("elio-hbq"); if(i&&!i._an){ i._an=1; i.addEventListener("input",()=>{ const r=elioHbAkt(); if(r) r.q=i.value; const l=document.getElementById("elio-hbl"); if(l) l.innerHTML=elioHbListe(i.value,r&&r.typ==="nr"?"normen":"handbuch"); }); } },
         laden:r=>({typ,titel:r.titel||name,aid:r.aid||"",key:r.key||""}),
-        aktionen:Object.assign({[typ+"neu"]:()=>{ elioDMenuZu(); elioSeiteAuf({typ,titel:name,aid:""}); }},
+        aktionen:Object.assign(typeof elioWkAktionen==="function"?elioWkAktionen(buch):{},{[typ+"neu"]:()=>{ elioDMenuZu(); elioSeiteAuf({typ,titel:name,aid:""}); }},
           buch==="handbuch"?{
             hbart:t=>{ const r=elioHbAkt(), a=elioArtikel().find(x=>String(x.id)===String(t.dataset.id)); if(!r||!a) return; r.aid=a.id; r.titel=a.titel; r.key=elioHbTyp(a.buch)+"-"+a.id; elioSeiteFill(); },
             hbliste:()=>{ const r=elioHbAkt(); if(!r) return; if(r.aid) r.aid=""; else r.kap=""; r.titel=elioHbBuch(r.typ==="nr"?"normen":"handbuch"); r.key=""; elioSeiteFill(); } }:{}) } }); }
   /* Kopf im Stil der Module (Max 11.12.2026: Suche und Umschalter der App sind im Seitenbereich „zu fett“) – Inhalt bleibt wie in der Übersicht */
   function elioHbKopf(buch){ const b=buch==="normen"?"nr":"hb", id=b+"Q"; let q="", v="reihen"; try{ q=buch==="normen"?NR_Q:HB_Q; }catch(e){} try{ v=localStorage.getItem("irrgang_buchansicht|"+b)||"reihen"; }catch(e){}
     const ic=k=>typeof buchIc==="function"?buchIc(k,18):"";
+    const wk=`<button class="elio-kb2 elio-wkkb" data-elio="wkneu" title="Neuer Beitrag mit Elio">${sv(ELIO_WK_FUNKE)}</button>`;
     return `<div class="elio-rbar elio-hbkopf"><label class="elio-urlw elio-hbsuch">${sv('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>')}<input class="elio-url" id="${id}" value="${esc0(q)}" placeholder="${buch==="normen"?"In Normen suchen":"Im Handbuch suchen"}" autocomplete="off" spellcheck="false"></label>
-      <button class="elio-kb2${v!=="inhalt"?" an":""}" data-act="buchAnsicht" data-b="${b}" data-v="reihen" title="Kacheln" aria-pressed="${v!=="inhalt"}">${ic("reihen")}</button><button class="elio-kb2${v==="inhalt"?" an":""}" data-act="buchAnsicht" data-b="${b}" data-v="inhalt" title="Inhaltsverzeichnis" aria-pressed="${v==="inhalt"}">${ic("inhalt")}</button></div>`; }
+      <button class="elio-kb2${v!=="inhalt"?" an":""}" data-act="buchAnsicht" data-b="${b}" data-v="reihen" title="Kacheln" aria-pressed="${v!=="inhalt"}">${ic("reihen")}</button><button class="elio-kb2${v==="inhalt"?" an":""}" data-act="buchAnsicht" data-b="${b}" data-v="inhalt" title="Inhaltsverzeichnis" aria-pressed="${v==="inhalt"}">${ic("inhalt")}</button>${wk}</div>`; }
   const elioHbKapT=(buch,k)=>{ try{ const K=buch==="normen"?NR_KAPITEL:HB_KAPITEL; return (K.find(([x])=>x===k)||[,""])[1]||"Kapitel"; }catch(e){ return "Kapitel"; } };
   /* Klicks in der App-Ansicht selbst erledigen (Max 11.12.2026): Die Übersicht lässt Klicks im Elio-Bereich nicht bis zu ihren
      eigenen Handlern durch – deshalb fängt Elio sie ganz vorne (window, Capture) ab: Artikel und Kapitel öffnen sich im Reiter,
@@ -20699,6 +20720,122 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       kurz:x=>{ const I=elioTbMappe(x), a=elioTbAi(x), viele=I.blaetter.length>1;
         return I.blaetter.map((b,i)=>(viele?`Blatt „${b.name}“${i===a?" (offen)":""}${b.aus?" (ausgeblendet)":""}:\n`:"")+(b.zeilen||[]).slice(0,120).map((z,r)=>`${r+1}: `+z.map((c,k)=>c===""?"":`${elioSpalte(k)}=${c}`).filter(Boolean).join(" | ")).join("\n")
           +((b.dd||[]).length?"\nDrop-downs: "+b.dd.map(d=>`${d.bereich} = ${d.werte?d.werte.join(" | "):"Liste aus "+d.quelle}`).join("; "):"")).join("\n\n").slice(0,16000); } } });
+  /* ===== Beitrags-Werkstatt (Max 11.12.2026: „mit Elio die Beiträge für Normen & Vorschriften und das Betriebshandbuch machen“)
+     Im Seitenbereich der beiden Bücher: Thema, Kapitel, Stichpunkte und gewünschte Bausteine angeben → Elio schreibt den Beitrag im
+     Textformat der App (hbMd: ##, -, 1., > , > ! , | Tabelle |, [[Schaubild]], ?? offen) → Vorschau 1:1 wie im Buch → „Ändern lassen“
+     oder selbst nachbessern → als Entwurf bzw. Vorschlag speichern. Elio gibt nie selbst frei:
+     - Betriebshandbuch: neuer Beitrag = Entwurf (stand 0), Überarbeitung = Vorschlag am Artikel; Chef/Büro geben in der Übersicht frei.
+     - Normen & Vorschriften: Datenart „normen“; Entwürfe und Vorschläge sehen nur Chef/Büro, die geben hier in der Werkstatt frei. ===== */
+  const ELIO_WK_FUNKE='<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/>';
+  const ELIO_WK_BS={handbuch:[["schritte","Schritte 1-2-3"],["tabelle","Tabelle"],["hinweis","Hinweis"],["warnung","Warnung"],["checkliste","Checkliste"],["anruf","Anruf-Knopf"],["offen","Offene Fragen markieren"]],
+    normen:[["tabelle","Tabelle mit Grenzwerten"],["schritte","Prüfschritte"],["hinweis","Praxis-Hinweis"],["warnung","Warnung"],["checkliste","Checkliste"],["offen","Unsicheres markieren"]]};
+  const elioWkDarf=()=>{ try{ return typeof hbDarf==="function"&&hbDarf(); }catch(e){ return false; } };
+  const elioWkKap=buch=>{ try{ return buch==="normen"?NR_KAPITEL:HB_KAPITEL; }catch(e){ return []; } };
+  const elioWkSchaubilder=()=>{ try{ return HB_SCHAUBILDER||[]; }catch(e){ return []; } };
+  function elioWkStart(r,buch,basisId){ const a=basisId?elioWkArt(buch,basisId):null;
+    r.werk={buch,basis:a?a.id:"",kapitel:a?a.kapitel:(r.kap||(elioWkKap(buch)[0]||[""])[0]),titel:a?a.titel:"",norm:a?(a.norm||""):"",wunsch:"",bs:[],
+      text:a?String(a.inhalt||""):"",ck:a?(a.checkliste||[]).slice():[],alt:a?String(a.inhalt||""):"",aend:"",roh:false,lauf:"",fehler:"",fertig:""}; elioSeiteFill(); }
+  function elioWkArt(buch,id){ try{ return (buch==="normen"?nrAlle():hbAlle()).find(a=>String(a.id)===String(id))||null; }catch(e){ return null; } }
+  function elioWkVorschau(w){ const a={id:w.basis||"neu",titel:w.titel,inhalt:w.text,kapitel:w.kapitel};
+    let t=w.text; try{ if(w.buch!=="normen"&&typeof hbMitSchaubild==="function") t=hbMitSchaubild(a,false); }catch(e){}
+    let h=""; try{ h=typeof hbMd==="function"?hbMd(t):elioMd(t); }catch(e){ h=elioMd(t); }
+    return `<div class="elio-hbapp"><div class="narrow hb hb-art${w.buch==="normen"?" nr-art":""}"><h2 class="elio-hbt">${esc0(w.titel||"Ohne Titel")}</h2>${w.buch==="normen"&&w.norm?`<div class="nr-norm">${esc0(w.norm)}</div>`:""}<article class="hb-text">${h}</article>
+      ${w.ck.length?`<div class="elio-wkck"><b>Checkliste</b>${w.ck.map(c=>`<div><span class="elio-gpring"></span>${esc0(c)}</div>`).join("")}</div>`:""}
+      ${w.buch==="normen"?`<p class="hint" style="margin-top:14px">Eigene Zusammenfassung – kein Normtext im Wortlaut. Maßgeblich ist die Original-Norm.</p>`:""}</div></div>`; }
+  function elioWkHTML(r){ const w=r.werk, N=w.buch==="normen", K=elioWkKap(w.buch), basis=w.basis?elioWkArt(w.buch,w.basis):null;
+    const zur=`<button class="elio-kb2" data-elio="wkzu" title="Zurück">${sv('<path d="M19 12H5M11 6l-6 6 6 6"/>')}</button>`;
+    const chips=(name,L,an,mehr)=>`<div class="elio-gpchips">${L.map(([v,t])=>`<button class="elio-gpc${(mehr?an.includes(v):an===v)?" an":""}" data-elio="wkchip" data-n="${name}" data-v="${esc0(v)}">${esc0(t)}</button>`).join("")}</div>`;
+    const sb=N?[]:elioWkSchaubilder().map(([k,t])=>["sb:"+k,"Schaubild: "+t]);
+    const form=`<div class="elio-bhk"><b class="elio-bhkt">${basis?"Was soll Elio ändern?":"Worum geht es?"}</b>
+        ${basis?"":`<input class="elio-bhin" data-wk="titel" value="${esc0(w.titel)}" placeholder="Titel, z. B. ${N?"Schleifenimpedanz messen":"Verteiler beschriften"}">`}
+        ${N&&!basis?`<input class="elio-bhin" data-wk="norm" value="${esc0(w.norm)}" placeholder="Grundlage, z. B. DIN VDE 0100-600">`:""}
+        ${basis?"":`<div class="elio-gplbl">Kapitel</div>${chips("kapitel",K,w.kapitel,false)}`}
+        <textarea class="elio-bhin elio-bhnotiz" data-wk="wunsch" rows="4" placeholder="${basis?"z. B. Abschnitt zu Typ B ergänzen, Tabelle mit Auslösezeiten, kürzer fassen …":"Stichpunkte: Was soll rein? Wie macht ihr das bei Irrgang? Worauf kommt es an?"}">${esc0(w.wunsch)}</textarea>
+        <div class="elio-gplbl">Bausteine</div>${chips("bs",[...ELIO_WK_BS[w.buch],...sb],w.bs,true)}</div>`;
+    const knopf=`<button class="elio-bhknopf elio-bhlos" data-elio="wklos"${w.lauf?" disabled":""}>${w.lauf?esc0(w.lauf):basis?(w.text!==w.alt?"Noch einmal überarbeiten":"Elio überarbeitet den Beitrag"):w.text?"Neu schreiben":"Elio schreibt den Beitrag"}</button>`;
+    const fertig=w.text&&(!basis||w.text!==w.alt);
+    const vor=fertig?`<div class="elio-wkvk"><b>Vorschau</b><span>so sieht es im Buch aus</span><span class="elio-sp"></span><button class="elio-bhlink" data-elio="wkroh">${w.roh?"Vorschau":"Text bearbeiten"}</button></div>
+        ${w.roh?`<textarea class="elio-bhin elio-wkroh" data-wk="text" rows="18">${esc0(w.text)}</textarea><textarea class="elio-bhin" data-wk="ck" rows="3" placeholder="Checkliste – ein Punkt pro Zeile">${esc0(w.ck.join("\n"))}</textarea>`:`<div class="elio-wkvor">${elioWkVorschau(w)}</div>`}
+        <div class="elio-bhk"><b class="elio-bhkt">Ändern lassen</b><div class="elio-wkaend"><input class="elio-bhin" data-wk="aend" value="${esc0(w.aend)}" placeholder="z. B. kürzer, mehr Praxis, Tabelle statt Liste …"><button class="elio-bhknopf" data-elio="wkaend"${w.lauf?" disabled":""}>Ändern</button></div></div>
+        <div class="elio-wkfuss"><span>${N?(elioWkDarf()?"Als Entwurf speichern – freigeben kannst du danach hier.":"Wird als Vorschlag gespeichert – Chef oder Büro geben frei."):(basis?"Wird als Vorschlag am Artikel gespeichert – Chef oder Büro geben in der Übersicht frei.":"Wird als Entwurf im Handbuch gespeichert – Chef oder Büro geben in der Übersicht frei.")}</span>
+          <button class="elio-bhknopf" data-elio="wkspeich">${basis?"Als Vorschlag speichern":"Als Entwurf speichern"}</button></div>`:"";
+    const offen=N&&elioWkDarf()?elioWkOffenHTML():"";
+    return `<div class="elio-rbar">${zur}<b class="elio-rt">${basis?"Überarbeiten: "+esc0(basis.titel):N?"Neuer Normen-Beitrag":"Neuer Handbuch-Beitrag"}</b><span class="elio-sp"></span></div>
+      <div class="elio-bh elio-wk">${w.fertig?`<div class="elio-wkok">${esc0(w.fertig)}</div>`:""}${form}${w.fehler?`<div class="elio-bhfehler">${esc0(w.fehler)}</div>`:""}${knopf}${vor}${offen}</div>`; }
+  /* Normen: Entwürfe und Vorschläge zur Freigabe (nur Chef/Büro) */
+  function elioWkOffenHTML(){ let L=[]; try{ L=(typeof live==="function"&&DB.normen?live("normen"):[]).filter(r=>!r.deleted); }catch(e){}
+    const E=L.filter(r=>r.entwurf&&!(+r.stand>0)), V=L.flatMap(r=>(r.vorschlaege||[]).filter(v=>!v.erledigt).map(v=>({r,v})));
+    if(!E.length&&!V.length) return "";
+    return `<div class="elio-bhk"><b class="elio-bhkt">Warten auf Freigabe</b>${E.map(r=>`<div class="elio-wkfr"><span><b>${esc0(r.titel)}</b><small>Neuer Beitrag · ${esc0((r.entwurf&&r.entwurf.von)||"")} · ${esc0((r.entwurf&&r.entwurf.am)||"")}</small></span><button class="elio-bhlink" data-elio="wkfreiab" data-id="${esc0(r.id)}">Ansehen</button><button class="elio-bhknopf" data-elio="wkfrei" data-id="${esc0(r.id)}">Freigeben</button></div>`).join("")}
+      ${V.map(({r,v})=>`<div class="elio-wkfr"><span><b>${esc0(v.titel||r.titel)}</b><small>Vorschlag · ${esc0(v.von||"")} · ${esc0(v.am||"")}</small></span><button class="elio-bhknopf" data-elio="wkfrei" data-id="${esc0(r.id)}" data-v="${esc0(v.id)}">Übernehmen</button></div>`).join("")}</div>`; }
+
+  /* ---------- Elio schreibt ---------- */
+  function elioWkJson(t){ const s=String(t||""), a=s.indexOf("{"), b=s.lastIndexOf("}"); if(a<0||b<=a) return null; try{ return JSON.parse(s.slice(a,b+1)); }catch(e){ return null; } }
+  function elioWkBeispiel(w){ try{ const L=(w.buch==="normen"?nrAlle():hbAlle()).filter(a=>a.inhalt&&a.id!==w.basis&&(w.buch==="normen"||+a.stand>0));
+      const a=L.find(x=>x.kapitel===w.kapitel&&String(x.inhalt).length>600)||L.find(x=>String(x.inhalt).length>800); return a?`### Beispiel „${a.titel}“\n${String(a.inhalt).slice(0,3200)}`:""; }catch(e){ return ""; } }
+  async function elioWkSchreiben(r,aenderung){ const w=r.werk; if(!w||w.lauf) return; const N=w.buch==="normen", basis=w.basis;
+    if(!aenderung&&!basis&&!String(w.titel||"").trim()){ w.fehler="Gib zuerst einen Titel ein."; elioSeiteFill(); return; }
+    if(basis&&!aenderung&&!String(w.wunsch||"").trim()){ w.fehler="Schreib kurz, was Elio ändern soll."; elioSeiteFill(); return; }
+    const kapT=(elioWkKap(w.buch).find(([k])=>k===w.kapitel)||[,""])[1], bsT=w.bs.map(v=>v.startsWith("sb:")?"Schaubild [["+v.slice(3)+"]]":(ELIO_WK_BS[w.buch].find(x=>x[0]===v)||[,v])[1]);
+    const sys=`Du schreibst Beiträge für ${N?"das Nachschlagewerk „Normen & Vorschriften“":"das Betriebshandbuch"} von Elektro Irrgang (Elektrohandwerk, Inh. Joachim Irrgang) – Leser sind Monteure, Gesellen und Azubis.
+Schreib im Stil des Beispiels: kurze Absätze, klar, praxisnah, Du-Form wie im Beispiel, keine Füllsätze.
+TEXTFORMAT (nur diese Zeichen benutzen, so wie im Beispiel):
+- „## “ Zwischenüberschrift (keine Überschrift mit dem Titel am Anfang)
+- Leerzeile = neuer Absatz, **fett** für Wichtiges
+- „- “ Aufzählung, „1. “ Schritte
+- „> “ Hinweis, „> ! “ Warnung (je eine Zeile)
+- Tabelle: „| Kopf | Kopf |“, darunter Zeilen „| a | b |“ (keine Trennzeile mit ---)
+- „[[name]]“ Schaubild – nur diese Namen: ${elioWkSchaubilder().map(x=>x[0]).join(", ")||"keine"}
+- „[Text](tel:+49…)“ Anruf-Knopf, „[Text](https://…)“ Link
+- „?? “ am Zeilenanfang = offene Frage für Chef/Büro
+${N?`REGELN NORMEN: Eigene Zusammenfassung – NIE Normtext im Wortlaut zitieren. Grenzwerte und Abschnittsnummern nur, wenn du dir sicher bist; sonst als „?? “ markieren. Grundlage (Norm/Vorschrift) ins Feld „norm“.`:`REGELN HANDBUCH: Interne Abläufe von Irrgang (Namen, Telefonnummern, Lagerorte, Zuständigkeiten) nie erfinden – was in den Stichpunkten fehlt, als „?? “ markieren.`}
+Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","checkliste":["…"]} – „checkliste“ nur, wenn eine Checkliste gewünscht ist, sonst [].`;
+    const bsp=elioWkBeispiel(w);
+    const frage=basis||aenderung?`Hier ist der aktuelle Beitrag „${w.titel}“${N&&w.norm?` (Grundlage: ${w.norm})`:""}:\n\n${w.text}\n\n${w.ck.length?"Checkliste:\n- "+w.ck.join("\n- ")+"\n\n":""}Bitte überarbeite ihn: ${aenderung||w.wunsch}${bsT.length?`\nBausteine, die drin sein sollen: ${bsT.join(", ")}.`:""}\nGib den ganzen Beitrag zurück.`
+      :`Neuer Beitrag „${w.titel}“ im Kapitel „${kapT}“.${N&&w.norm?` Grundlage: ${w.norm}.`:""}\n${w.wunsch?`Stichpunkte vom Mitarbeiter:\n${w.wunsch}\n`:""}${bsT.length?`Bausteine, die drin sein sollen: ${bsT.join(", ")}.`:""}`;
+    w.lauf=aenderung?"Elio ändert …":"Elio schreibt …"; w.fehler=""; w.fertig=""; elioSeiteFill();
+    try{ const R=await elioModellRuf(elioAnschluss(),{system:sys+(bsp?"\n\n"+bsp:""),messages:[{role:"user",content:frage}],tools:[],max_tokens:12000});
+      const j=elioWkJson((R.inhalt||[]).filter(b=>b.type==="text").map(b=>b.text).join(""));
+      if(!j||!j.inhalt) throw {message:"Elio hat nicht im erwarteten Format geantwortet – bitte noch einmal."};
+      if(j.titel&&!basis) w.titel=String(j.titel).trim(); if(N&&j.norm&&!basis) w.norm=String(j.norm).trim();
+      w.text=String(j.inhalt).replace(/\r/g,"").trim(); w.ck=Array.isArray(j.checkliste)?j.checkliste.map(String).filter(Boolean):w.ck; w.aend=""; w.roh=false; }
+    catch(e){ w.fehler=(e&&e.message)||"Elio konnte den Beitrag nicht schreiben."; }
+    w.lauf=""; elioSeiteFill(); }
+
+  /* ---------- Speichern (nie direkt freigeben) ---------- */
+  function elioWkSpeichern(r){ const w=r.werk; if(!w||!w.text) return; const N=w.buch==="normen", kind=N?"normen":"handbuch";
+    if(typeof saveRec!=="function"||!DB[kind]){ w.fehler="Speichern geht nur in der Übersicht (angemeldet)."; elioSeiteFill(); return; }
+    const me=(typeof ME!=="undefined"&&ME)||{}, heute=typeof today==="function"?today():new Date().toISOString().slice(0,10), titel=String(w.titel||"").trim()||"Ohne Titel";
+    if(w.basis){ const alt=DB[kind].get(w.basis), rec=alt||{id:w.basis,vorschlaege:[]};
+      if(!alt&&!N){ const a=elioWkArt("handbuch",w.basis)||{}; Object.assign(rec,{kapitel:a.kapitel,titel:a.titel,inhalt:a.inhalt,checkliste:a.checkliste||[],fotos:a.fotos||[],apps:a.apps||[],stand:0}); }
+      rec.vorschlaege=(rec.vorschlaege||[]).filter(x=>!x.erledigt);
+      rec.vorschlaege.push({id:(typeof uid==="function"?uid():Date.now().toString(36)),von:me.name||"",mail:me.mail||"",am:heute,titel,kapitel:w.kapitel,inhalt:w.text,checkliste:w.ck,...(N?{norm:w.norm}:{fotos:(alt&&alt.fotos)||[]}),notiz:"Mit Elio überarbeitet: "+String(w.wunsch||"").trim(),mitElio:true});
+      saveRec(kind,rec,!alt); w.fertig="Als Vorschlag gespeichert – Chef oder Büro geben frei."; }
+    else { const id=(N?"nr-":"hb-")+(typeof uid==="function"?uid():Date.now().toString(36));
+      saveRec(kind,{id,kapitel:w.kapitel,titel,inhalt:w.text,checkliste:w.ck,fotos:[],apps:[],stand:0,vorschlaege:[],...(N?{norm:w.norm}:{}),entwurf:{von:me.name||"",mail:me.mail||"",am:heute,mitElio:true}},true);
+      w.basis=""; w.fertig=N?"Als Entwurf gespeichert – sichtbar für Chef und Büro, bis er freigegeben ist.":"Als Entwurf im Handbuch gespeichert – Chef oder Büro geben in der Übersicht frei."; }
+    w.text=""; w.ck=[]; w.wunsch=""; w.bs=[]; w.titel=""; w.norm=""; w.alt=""; elioSeiteFill(); }
+  function elioWkFreigeben(id,vid){ if(!elioWkDarf()||!DB.normen) return; const rec=DB.normen.get(id); if(!rec) return; const me=(typeof ME!=="undefined"&&ME)||{}, heute=typeof today==="function"?today():"";
+    if(vid){ const v=(rec.vorschlaege||[]).find(x=>x.id===vid); if(!v) return; const V=(NR_VORLAGE||[]).find(x=>x.id===id)||{};
+      Object.assign(rec,{titel:v.titel||rec.titel||V.titel,kapitel:v.kapitel||rec.kapitel||V.kapitel,inhalt:v.inhalt,checkliste:v.checkliste||[],norm:v.norm!=null?v.norm:(rec.norm||V.norm||"")}); v.erledigt=true; }
+    else delete rec.entwurf;
+    rec.stand=(+rec.stand||0)+1; rec.frei={von:me.name||"",am:heute}; saveRec("normen",rec,false); elioSeiteFill(); }
+  /* Eingaben direkt in den Zustand (ohne neu zu zeichnen) */
+  if(!window._elioWkB){ window._elioWkB=1; window.addEventListener("input",e=>{ const el=e.target; if(!el||!el.dataset||!el.dataset.wk||!el.closest(".elio-wk")) return;
+      const r=elioHbAkt(); if(!r||!r.werk) return; const f=el.dataset.wk; if(f==="ck") r.werk.ck=el.value.split("\n").map(x=>x.trim()).filter(Boolean); else r.werk[f]=el.value; },true); }
+  function elioWkAktionen(buch){ const R=()=>{ const r=elioHbAkt(); return r&&r.werk?r:null; };
+    return {
+      /* Buch immer aus dem offenen Reiter – beide Bücher teilen sich die Aktionen */
+      wkneu:()=>{ const r=elioHbAkt(); if(r) elioWkStart(r,r.typ==="nr"?"normen":"handbuch",null); },
+      wkueber:()=>{ const r=elioHbAkt(); if(r&&r.aid) elioWkStart(r,r.typ==="nr"?"normen":"handbuch",r.aid); },
+      wkzu:()=>{ const r=elioHbAkt(); if(r){ r.werk=null; elioSeiteFill(); } },
+      wkchip:t=>{ const r=R(); if(!r) return; const w=r.werk, n=t.dataset.n, v=t.dataset.v; if(n==="kapitel") w.kapitel=v; else w.bs=w.bs.includes(v)?w.bs.filter(x=>x!==v):[...w.bs,v]; elioSeiteFill(); },
+      wklos:()=>{ const r=R(); if(r) elioWkSchreiben(r,""); },
+      wkaend:()=>{ const r=R(); if(!r) return; const a=String(r.werk.aend||"").trim(); if(!a){ r.werk.fehler="Schreib kurz, was Elio ändern soll."; elioSeiteFill(); return; } elioWkSchreiben(r,a); },
+      wkroh:()=>{ const r=R(); if(r){ r.werk.roh=!r.werk.roh; elioSeiteFill(); } },
+      wkspeich:()=>{ const r=R(); if(r) elioWkSpeichern(r); },
+      wkfrei:t=>elioWkFreigeben(t.dataset.id,t.dataset.v||""),
+      wkfreiab:t=>{ const r=elioHbAkt(); if(!r) return; r.werk=null; r.aid=t.dataset.id; r.titel="Entwurf"; elioSeiteFill(); } }; }
   /* Elio-Modul Whiteboard – Zeichnen-Editor der Baustellen-Notizen im Seitenbereich, Elio legt Zettel/Text/Pfeile an. Teile: elioWbHTML, elioWbNach, elioWbAusElementen, elioWbElemente.
      Wird von tools/build.py automatisch in src/elio.js eingesetzt (gleicher Gültigkeitsbereich). Stil: whiteboard.css */
   /* ---------- Whiteboard: Zeichnen-Editor der Baustellen-Notizen im Seitenbereich ---------- */

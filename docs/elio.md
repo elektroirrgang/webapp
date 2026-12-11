@@ -223,6 +223,17 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
   die Kette ohne Folgen durch (Status-Ring je Stein, Ergebnis unten). Nicht angebundene Steine tragen „bald“ und werden übersprungen.
 - Echte Zeitsteuerung ohne offenes Elio und Mails brauchen Firmenserver bzw. Graph-Mail-Freigabe (IT) – Oberfläche ist dafür vorbereitet.
 
+## Beitrags-Werkstatt – Handbuch und Normen mit Elio schreiben (1.97.313, Max 11.12.2026)
+
+- Im Seitenbereich der beiden Bücher: Funken-Knopf oben = neuer Beitrag, am Artikel = „Mit Elio überarbeiten“. Code `src/elio/module/werkstatt.js`.
+- Eingabe: Titel, (Normen: Grundlage), Kapitel, Stichpunkte, gewünschte Bausteine (Schritte, Tabelle, Hinweis, Warnung, Checkliste,
+  Anruf-Knopf, offene Fragen, Schaubilder). Elio schreibt im Textformat der App (hbMd), Stil nach einem Beispielartikel desselben Kapitels.
+- Vorschau 1:1 mit den Renderern der Übersicht; „Ändern lassen“ (Freitext) oder „Text bearbeiten“ (roh).
+- Elio gibt nie selbst frei: Handbuch neu = Entwurf (stand 0, `entwurf:{von,am,mitElio}`), Überarbeitung = Vorschlag am Artikel →
+  Freigabe wie bisher in der Übersicht. Normen: neue Datenart `normen` (KINDS, Ablage „Kundendaten“); Entwürfe/Vorschläge sehen nur
+  Chef/Büro (`hbDarf`), Freigabe in der Werkstatt („Warten auf Freigabe“). Ungeprüfte Normen-Entwürfe nutzt Elio nicht als Quelle.
+- Normen: nie Normtext im Wortlaut; unsichere Werte als „?? “ markieren. Handbuch: interne Abläufe nie erfinden, sondern „?? “.
+
 ## Offene Punkte (Stand 11.12.2026)
 
 1. Claudes Menüs für Dashboard, Docs, Sheets und Whiteboard 1:1 ansehen (mit Max am Firmen-PC in Chrome) und
