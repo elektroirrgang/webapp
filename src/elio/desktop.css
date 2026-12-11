@@ -263,3 +263,17 @@
     .elio-popout .elio-re:hover .elio-rex,.elio-popout .elio-rex:focus-visible{opacity:.75!important;pointer-events:auto}
     .elio-popout .elio-re:hover .elio-rex:hover{opacity:1!important}
     .elio-popout .elio-re:hover .elio-ret{margin-right:24px}
+    /* Abschnitte in der Seitenleiste wie bei Claude (Max 11.12.2026): Kopf mit leichtem Hintergrund beim Drüberfahren, dann ⋮ bzw. Filter */
+    .elio-popout .elio-draw .elio-dkopf{display:flex;align-items:center;box-sizing:border-box;height:28px;margin:4px 12px 0;padding:0 4px 0 16px;border-radius:14px;transition:background .12s}
+    .elio-popout .elio-draw .elio-dkopf:hover,.elio-popout .elio-draw .elio-dkopf:focus-within{background:color-mix(in srgb,var(--on-surface,#1b1b1f) 6%,transparent)}
+    .elio-popout .elio-dkopf .elio-dgrp{flex:1;min-width:0;height:100%;padding:0;font:inherit;color:inherit;background:transparent}
+    .elio-popout .elio-dkm{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:12px;flex:none;color:var(--on-sv,#4A4D55);cursor:pointer;opacity:0;transition:opacity .12s,background .12s}
+    .elio-popout .elio-dkm svg{width:17px;height:17px}
+    .elio-popout .elio-dkopf:hover .elio-dkm,.elio-popout .elio-dkm:focus-visible,.elio-popout .elio-dkm.an{opacity:1}
+    .elio-popout .elio-dkm:hover{background:color-mix(in srgb,var(--on-surface,#1b1b1f) 8%,transparent)}
+    .elio-popout .elio-dkm.an{color:var(--erot,#E11D2F)}
+    .elio-popout .elio-draw .elio-dsub{margin:8px 12px 2px;padding:0 16px;font-size:11.5px;font-weight:600;color:var(--on-sv,#4A4D55);opacity:.75}
+    .elio-popout .elio-draw .elio-dleer3{margin:2px 12px 6px;padding:6px 16px;font-size:13px;color:var(--on-sv,#4A4D55);opacity:.7;text-align:left}
+    .elio-popout .elio-dmenu.elio-dm-cm,.elio-popout .elio-dmenu.elio-dm-am,.elio-popout .elio-dmenu.elio-dm-zf{overflow:visible;max-height:none}
+    .elio-popout .elio-dmenu .elio-msubw .elio-mi small{margin-left:auto;padding-left:18px;opacity:.7}
+    .elio-popout .elio-dmenu .elio-msubw .elio-mi small+.elio-mch{margin-left:6px}

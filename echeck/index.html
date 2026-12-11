@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.264">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.265">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -11218,7 +11218,21 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-popout .elio-rex {position:absolute;right:6px;top:50%;transform:translateY(-50%);opacity:0!important;pointer-events:none;transition:opacity .12s}
     .elio-popout .elio-re:hover .elio-rex,.elio-popout .elio-rex:focus-visible {opacity:.75!important;pointer-events:auto}
     .elio-popout .elio-re:hover .elio-rex:hover {opacity:1!important}
-    .elio-popout .elio-re:hover .elio-ret {margin-right:24px}`;
+    .elio-popout .elio-re:hover .elio-ret {margin-right:24px}
+    /* Abschnitte in der Seitenleiste wie bei Claude (Max 11.12.2026): Kopf mit leichtem Hintergrund beim Drüberfahren, dann ⋮ bzw. Filter */
+    .elio-popout .elio-draw .elio-dkopf {display:flex;align-items:center;box-sizing:border-box;height:28px;margin:4px 12px 0;padding:0 4px 0 16px;border-radius:14px;transition:background .12s}
+    .elio-popout .elio-draw .elio-dkopf:hover,.elio-popout .elio-draw .elio-dkopf:focus-within {background:color-mix(in srgb,var(--on-surface,#1b1b1f) 6%,transparent)}
+    .elio-popout .elio-dkopf .elio-dgrp {flex:1;min-width:0;height:100%;padding:0;font:inherit;color:inherit;background:transparent}
+    .elio-popout .elio-dkm {display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:12px;flex:none;color:var(--on-sv,#4A4D55);cursor:pointer;opacity:0;transition:opacity .12s,background .12s}
+    .elio-popout .elio-dkm svg {width:17px;height:17px}
+    .elio-popout .elio-dkopf:hover .elio-dkm,.elio-popout .elio-dkm:focus-visible,.elio-popout .elio-dkm.an {opacity:1}
+    .elio-popout .elio-dkm:hover {background:color-mix(in srgb,var(--on-surface,#1b1b1f) 8%,transparent)}
+    .elio-popout .elio-dkm.an {color:var(--erot,#E11D2F)}
+    .elio-popout .elio-draw .elio-dsub {margin:8px 12px 2px;padding:0 16px;font-size:11.5px;font-weight:600;color:var(--on-sv,#4A4D55);opacity:.75}
+    .elio-popout .elio-draw .elio-dleer3 {margin:2px 12px 6px;padding:6px 16px;font-size:13px;color:var(--on-sv,#4A4D55);opacity:.7;text-align:left}
+    .elio-popout .elio-dmenu.elio-dm-cm,.elio-popout .elio-dmenu.elio-dm-am,.elio-popout .elio-dmenu.elio-dm-zf {overflow:visible;max-height:none}
+    .elio-popout .elio-dmenu .elio-msubw .elio-mi small {margin-left:auto;padding-left:18px;opacity:.7}
+    .elio-popout .elio-dmenu .elio-msubw .elio-mi small+.elio-mch {margin-left:6px}`;
     document.head.appendChild(s); }
 
   /* ---- Betriebshandbuch als Wissen (gestuft, je nach App) ---- */
@@ -11763,22 +11777,98 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   function elioLeeren(){ elioWegMerk(ELIO.chats.map(c=>String(c.id))); ELIO.chats=[]; try{ localStorage.removeItem("elio_chats"); }catch(e){}
     ELIO.verlauf=[]; ELIO.chatId=null; ELIO.bilder=[]; ELIO.dateien=[]; ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
     elioPop(null); if(!POP) elioDraw(false); elioThumbs(); elioFiles(); elioBody(); elioDrawFill(); }
+  /* ===== Seitenleiste mit Abschnitten wie bei Claude (Max 11.12.2026): Angepinnt, eigene Abschnitte, Zuletzt mit Filter.
+     Abschnitte, Archiv und Filter liegen bei den Einstellungen und werden mit abgeglichen. ===== */
+  const elioLS=(k,d)=>{ try{ const v=JSON.parse(localStorage.getItem(k)||"null"); return v==null?d:v; }catch(e){ return d; } };
+  const elioLSSet=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} elioEinstGeaendert(); };
+  function elioAbs(){ const a=elioLS("elio_abs",[]); return Array.isArray(a)?a.filter(x=>x&&x.id).map(x=>({id:String(x.id),name:String(x.name||"Abschnitt"),chats:(x.chats||[]).map(String)})):[]; }
+  function elioArchiv(){ const a=elioLS("elio_archiv",[]); return Array.isArray(a)?a.map(String):[]; }
+  const ELIO_ZF0={status:"aktiv",zeit:0,grp:"keine",sort:"aktiv"};
+  function elioZf(){ const z=elioLS("elio_zf",{}); return Object.assign({},ELIO_ZF0,z&&typeof z==="object"?z:{}); }
+  const elioChatErstellt=c=>{ const m=/^c(\d{12,})$/.exec(String(c.id)); return m?+m[1]:(c.zeit||0); };
+  const ELIO_ZF_OPT={status:["Status",[["aktiv","Aktive"],["archiv","Archiviert"],["alle","Alle"]]],
+    zeit:["Letzte Aktivität",[[1,"1 Tag"],[3,"3 Tage"],[7,"7 Tage"],[30,"30 Tage"],[0,"Beliebig"]]],
+    grp:["Gruppieren nach",[["keine","Keine"],["datum","Datum"],["kunde","Kunde oder Projekt"]]],
+    sort:["Sortieren nach",[["aktiv","Letzte Aktivität"],["erstellt","Erstellt"],["name","Name"]]]};
+  const ELIO_FILTER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>';
   function elioDrawFill(){ const el=document.getElementById("elio-dlist"); if(!el) return;
-    if(!ELIO.chats.length){ el.innerHTML=POP?"":`<p class="elio-dleer">Noch keine Gespräche.</p>`; return; }
-    const q=(ELIO._such||"").trim().toLowerCase();
-    const pins=ELIO.pins||[]; const ist=id=>pins.indexOf(String(id))>=0;
+    const abs=elioAbs();
+    if(!ELIO.chats.length&&!abs.length){ el.innerHTML=POP?"":`<p class="elio-dleer">Noch keine Gespräche.</p>`; return; }
+    const q=(ELIO._such||"").trim().toLowerCase(), arch=elioArchiv(), zf=elioZf(), zu=ELIO.grpZu||{}, menus=POP&&!q;
+    const byId=new Map(ELIO.chats.map(c=>[String(c.id),c])), pins=(ELIO.pins||[]).map(String).filter(i=>byId.has(i)&&!arch.includes(i));
+    const inAbs=new Set(); abs.forEach(x=>x.chats.forEach(i=>inAbs.add(i)));
     const m=c=>!q||String(c.titel||"").toLowerCase().includes(q);
-    const ang=ELIO.chats.filter(c=>ist(c.id)&&m(c)), rest=ELIO.chats.filter(c=>!ist(c.id)&&m(c));
-    const row=c=>`<button class="elio-di ${c.id===ELIO.chatId?"akt":""}" data-elio="chat" data-id="${esc0(c.id)}">${CHATI}<span class="elio-dt">${esc0(c.titel||"Gespräch")}</span><span class="elio-chatmenu" data-elio="chatmenu" data-id="${esc0(c.id)}" role="button" aria-label="Mehr" tabindex="0">${DOTS}</span></button>`;
-    if(q&&!ang.length&&!rest.length){ el.innerHTML=`<p class="elio-dleer">Nichts gefunden.</p>`; return; }
-    const zu=ELIO.grpZu||{}, kopf=(k,t)=>POP&&!q?`<button class="elio-dsec elio-dgrp${zu[k]?" zu":""}" data-elio="grp" data-k="${k}">${t}${CHEVDN}</button>`:`<div class="elio-dsec">${t}</div>`;
-    let h=""; if(ang.length) h+=kopf("ang","Angepinnt")+(POP&&!q&&zu.ang?"":ang.map(row).join(""));
-    if(rest.length) h+=kopf("rest",q?"Treffer":"Zuletzt")+(POP&&!q&&zu.rest?"":rest.map(row).join(""));
+    const row=(c,wo)=>`<button class="elio-di ${c.id===ELIO.chatId?"akt":""}" data-elio="chat" data-id="${esc0(c.id)}">${CHATI}<span class="elio-dt">${esc0(c.titel||"Gespräch")}</span><span class="elio-chatmenu" data-elio="chatmenu" data-id="${esc0(c.id)}" data-wo="${esc0(wo)}" role="button" aria-label="Weitere Optionen für ${esc0(c.titel||"Gespräch")}" tabindex="0">${DOTS}</span></button>`;
+    const kopf=(k,t,menu,an)=>menus?`<div class="elio-dsec elio-dkopf${zu[k]?" zu":""}"><button class="elio-dgrp${zu[k]?" zu":""}" data-elio="grp" data-k="${esc0(k)}">${esc0(t)}${CHEVDN}</button><span class="elio-dkm${an?" an":""}" data-elio="${menu}" data-k="${esc0(k)}" role="button" tabindex="0" aria-label="${menu==="zfmenu"?"Zuletzt filtern und gruppieren":"Weitere Optionen für "+esc0(t)}">${menu==="zfmenu"?ELIO_FILTER:DOTS}</span></div>`:`<div class="elio-dsec">${esc0(t)}</div>`;
+    const offen=k=>!(menus&&zu[k]);
+    let h=""; const ang=pins.map(i=>byId.get(i)).filter(m);
+    if(ang.length) h+=kopf("ang","Angepinnt","absmenu")+(offen("ang")?ang.map(c=>row(c,"ang")).join(""):"");
+    abs.forEach(x=>{ const L=x.chats.filter(i=>byId.has(i)&&!arch.includes(i)).map(i=>byId.get(i)).filter(m); if(q&&!L.length) return;
+      h+=kopf("a-"+x.id,x.name,"absmenu")+(offen("a-"+x.id)?(L.length?L.map(c=>row(c,"a-"+x.id)).join(""):`<p class="elio-dleer elio-dleer3">Hier ist noch nichts</p>`):""); });
+    const jetzt=Date.now(), seit=zf.zeit?jetzt-zf.zeit*86400000:0;
+    let rest=ELIO.chats.filter(c=>{ const id=String(c.id); if(pins.includes(id)||inAbs.has(id)) return false; const ar=arch.includes(id);
+      if(!q&&(zf.status==="aktiv"&&ar||zf.status==="archiv"&&!ar)) return false; if(q&&ar) return false; if(!q&&seit&&(c.zeit||0)<seit) return false; return m(c); });
+    if(zf.sort==="erstellt") rest.sort((a,b)=>elioChatErstellt(b)-elioChatErstellt(a)); else if(zf.sort==="name") rest.sort((a,b)=>String(a.titel||"").localeCompare(String(b.titel||""),"de")); else rest.sort((a,b)=>(b.zeit||0)-(a.zeit||0));
+    const zfAn=JSON.stringify(zf)!==JSON.stringify(ELIO_ZF0), titel=q?"Treffer":zf.status==="archiv"?"Archiviert":"Zuletzt";
+    if(rest.length||zfAn&&!q){ h+=kopf("rest",titel,"zfmenu",zfAn);
+      if(offen("rest")){ if(!rest.length) h+=`<p class="elio-dleer elio-dleer3">Nichts für diesen Filter</p>`;
+        else if(q||zf.grp==="keine") h+=rest.map(c=>row(c,"rest")).join("");
+        else { const G=new Map(), h0=new Date(); h0.setHours(0,0,0,0); const t0=h0.getTime();
+          const gk=c=>{ if(zf.grp==="kunde") return (c.bezug&&c.bezug.name)||"Ohne Kunde oder Projekt"; const z=zf.sort==="erstellt"?elioChatErstellt(c):(c.zeit||0);
+            return z>=t0?"Heute":z>=t0-86400000?"Gestern":z>=t0-6*86400000?"Letzte 7 Tage":z>=t0-29*86400000?"Letzte 30 Tage":"Älter"; };
+          rest.forEach(c=>{ const k=gk(c); if(!G.has(k)) G.set(k,[]); G.get(k).push(c); });
+          let keys=[...G.keys()]; if(zf.grp==="kunde") keys.sort((a,b)=>a==="Ohne Kunde oder Projekt"?1:b==="Ohne Kunde oder Projekt"?-1:a.localeCompare(b,"de"));
+          keys.forEach(k=>{ h+=`<div class="elio-dsub">${esc0(k)}</div>`+G.get(k).map(c=>row(c,"rest")).join(""); }); } } }
+    if(q&&!h) h=`<p class="elio-dleer">Nichts gefunden.</p>`;
     el.innerHTML=h; }
+  /* Menüs der Seitenleiste – im Stil der übrigen Elio-Menüs, Untermenüs klappen seitlich auf */
+  const elioSubMenu=(ic,t,wert,inner)=>`<div class="elio-msubw"><button class="elio-mi" type="button">${ic?sv(ic):""}<span>${t}</span>${wert?`<small>${esc0(wert)}</small>`:""}<i class="elio-mch">${sv('<path d="M9 6l6 6-6 6"/>')}</i></button><div class="elio-msub">${inner}</div></div>`;
+  function elioChatMenuHTML(id,wo){ id=String(id); const c=ELIO.chats.find(x=>String(x.id)===id); if(!c) return "";
+    const pin=(ELIO.pins||[]).map(String).includes(id), ar=elioArchiv().includes(id), abs=elioAbs(), da=abs.find(x=>x.chats.includes(id));
+    let liste=null; if(wo==="ang") liste=(ELIO.pins||[]).map(String); else if(da&&wo==="a-"+da.id) liste=da.chats;
+    const ex=liste&&liste.filter(i=>ELIO.chats.some(x=>String(x.id)===i)), pos=ex?ex.indexOf(id):-1;
+    const inner=abs.map(x=>`<button class="elio-mi${da&&da.id===x.id?" akt":""}" data-elio="cmabs" data-a="${esc0(x.id)}"><span>${esc0(x.name)}</span></button>`).join("")
+      +(abs.length?`<div class="elio-mtr"></div>`:"")+(da?`<button class="elio-mi" data-elio="cmabsweg"><span>Aus Abschnitt nehmen</span></button>`:"")+`<button class="elio-mi" data-elio="cmabsneu"><span>Neuer Abschnitt</span></button>`;
+    return `<button class="elio-mi" data-elio="cmpin">${sv(I_PIN)}<span>${pin?"Lösen":"Anpinnen"}</span></button>
+      <button class="elio-mi" data-elio="cmumb">${sv(I_STIFT)}<span>Umbenennen</span></button>
+      ${elioSubMenu(I_ORDNER,"In Abschnitt verschieben","",inner)}
+      ${ex?`<div class="elio-mtr"></div><button class="elio-mi" data-elio="cmhoch"${pos<=0?" disabled":""}>${sv('<path d="M12 19V5M6 11l6-6 6 6"/>')}<span>Nach oben verschieben</span></button><button class="elio-mi" data-elio="cmrunter"${pos<0||pos>=ex.length-1?" disabled":""}>${sv('<path d="M12 5v14M6 13l6 6 6-6"/>')}<span>Nach unten verschieben</span></button>`:""}
+      ${POP?`<button class="elio-mi" data-elio="cmfenster">${sv('<rect x="3" y="5" width="13" height="13" rx="2"/><path d="M8 5V4a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-4"/>')}<span>In neuem Fenster öffnen</span></button>`:""}
+      <div class="elio-mtr"></div><button class="elio-mi" data-elio="cmarch">${sv('<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4"/>')}<span>${ar?"Wiederherstellen":"Archivieren"}</span></button>
+      <button class="elio-mi rot" data-elio="cmdel">${TRASH}<span>Löschen</span></button>`; }
+  function elioAbsMenuHTML(k){ const eigen=k!=="ang";
+    return `<button class="elio-mi" data-elio="absneu">${sv('<path d="M12 5v14M5 12h14"/>')}<span>${eigen?"Neuer Abschnitt":"Neuen Abschnitt erstellen"}</span></button>
+      ${eigen?`<button class="elio-mi" data-elio="absumb">${sv(I_STIFT)}<span>Abschnitt umbenennen</span></button>`:""}
+      <button class="elio-mi" data-elio="abseinkl">${sv('<path d="M7 9l5-5 5 5M7 15l5 5 5-5"/>')}<span>Andere einklappen</span></button>
+      ${eigen?`<div class="elio-mtr"></div><button class="elio-mi rot" data-elio="absdel">${TRASH}<span>Abschnitt löschen</span></button>`:""}`; }
+  function elioZfMenuHTML(){ const zf=elioZf();
+    return Object.entries(ELIO_ZF_OPT).map(([f,[t,O]])=>{ const akt=O.find(o=>String(o[0])===String(zf[f]))||O[0];
+      return elioSubMenu("",t,akt[1],O.map(([v,n])=>`<button class="elio-mi${String(v)===String(zf[f])?" akt":""}" data-elio="zfset" data-f="${f}" data-v="${v}"><span>${n}</span></button>`).join("")); }).join("")
+      +`<div class="elio-mtr"></div><button class="elio-mi" data-elio="absneu">${sv('<path d="M12 5v14M5 12h14"/>')}<span>Neuen Abschnitt erstellen</span></button>`; }
+  function elioSlMenu(key,html,btn){ ELIO._frei={key,html}; elioDMenu(key,btn); }
+  function elioAbsNeu(chatId){ elioDMenuEingabe("Neuer Abschnitt","","Name des Abschnitts",n=>{ n=String(n||"").trim().slice(0,40); if(!n) return;
+      const abs=elioAbs(), id="a"+Date.now().toString(36); abs.push({id,name:n,chats:[]}); elioLSSet("elio_abs",abs); if(chatId) elioChatInAbs(chatId,id); else elioDrawFill(); }); }
+  function elioChatInAbs(id,aid){ id=String(id); const abs=elioAbs(); abs.forEach(x=>{ x.chats=x.chats.filter(i=>i!==id); }); const z=abs.find(x=>x.id===aid); if(z) z.chats.unshift(id);
+    elioLSSet("elio_abs",abs); const pi=(ELIO.pins||[]).map(String).indexOf(id); if(z&&pi>=0){ ELIO.pins.splice(pi,1); elioPinsSave(); }
+    const ar=elioArchiv(); if(z&&ar.includes(id)) elioLSSet("elio_archiv",ar.filter(i=>i!==id)); elioDrawFill(); }
+  function elioChatSchieben(id,wo,d){ id=String(id); const exist=i=>ELIO.chats.some(x=>String(x.id)===i);
+    const tausch=L=>{ const E=L.filter(exist), i=E.indexOf(id), j=i+d; if(i<0||j<0||j>=E.length) return null; [E[i],E[j]]=[E[j],E[i]]; return E; };
+    if(wo==="ang"){ const E=tausch((ELIO.pins||[]).map(String)); if(E){ ELIO.pins=E; elioPinsSave(); } }
+    else if(/^a-/.test(wo)){ const abs=elioAbs(), x=abs.find(a=>"a-"+a.id===wo); const E=x&&tausch(x.chats); if(E){ x.chats=E; elioLSSet("elio_abs",abs); } }
+    elioDrawFill(); }
+  function elioChatArchiv(id){ id=String(id); const ar=elioArchiv(), ist=ar.includes(id);
+    if(ist) elioLSSet("elio_archiv",ar.filter(i=>i!==id));
+    else { ar.push(id); elioLSSet("elio_archiv",ar); const pi=(ELIO.pins||[]).map(String).indexOf(id); if(pi>=0){ ELIO.pins.splice(pi,1); elioPinsSave(); }
+      const abs=elioAbs(); if(abs.some(x=>x.chats.includes(id))){ abs.forEach(x=>{ x.chats=x.chats.filter(i=>i!==id); }); elioLSSet("elio_abs",abs); } }
+    elioDrawFill(); if(typeof toast==="function") toast(ist?"Gespräch wiederhergestellt":"Gespräch archiviert"); }
+  function elioChatFenster(id){ try{ const url=new URL("/uebersicht/?elio=1&chat="+encodeURIComponent(id),location.origin).href;
+      const w=Math.min(((window.screen&&screen.availWidth)||1280)-80,1320), h=Math.min(((window.screen&&screen.availHeight)||900)-60,900);
+      window.open(url,"elio-chat-"+id,"popup=yes,width="+w+",height="+h); }catch(e){} }
   function elioPinsSave(){ try{ localStorage.setItem("elio_pins",JSON.stringify(ELIO.pins||[])); }catch(e){} elioEinstGeaendert(); }
   function elioChatPin(id){ id=String(id); ELIO.pins=ELIO.pins||[]; const i=ELIO.pins.indexOf(id); if(i>=0) ELIO.pins.splice(i,1); else ELIO.pins.unshift(id); elioPinsSave(); elioDrawFill(); }
   function elioChatDel(id){ id=String(id); elioWegMerk([id]); ELIO.chats=ELIO.chats.filter(c=>String(c.id)!==id); const i=(ELIO.pins||[]).indexOf(id); if(i>=0) ELIO.pins.splice(i,1);
-    try{ localStorage.setItem("elio_chats",JSON.stringify(ELIO.chats)); }catch(e){} elioPinsSave(); if(String(ELIO.chatId)===id) ELIO.chatId=null; elioDrawFill(); if(typeof toast==="function") toast("Gespräch gelöscht"); }
+    try{ localStorage.setItem("elio_chats",JSON.stringify(ELIO.chats)); }catch(e){} elioPinsSave(); if(String(ELIO.chatId)===id) ELIO.chatId=null;
+    const _abs=elioAbs(); if(_abs.some(x=>x.chats.includes(id))){ _abs.forEach(x=>{ x.chats=x.chats.filter(i=>i!==id); }); elioLSSet("elio_abs",_abs); } const _ar=elioArchiv(); if(_ar.includes(id)) elioLSSet("elio_archiv",_ar.filter(i=>i!==id)); elioDrawFill(); if(typeof toast==="function") toast("Gespräch gelöscht"); }
   function elioCMenuAuf(id,btn){ const m=document.getElementById("elio-cmenu"),bk=document.getElementById("elio-cmback"); if(!m||!bk) return; ELIO._cmenu=String(id);
     const pinned=(ELIO.pins||[]).indexOf(String(id))>=0;
     const PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v2l-1.3 6 3.3 2.5v2H7v-2l3.3-2.5L9 5z"/><path d="M12 15.5v5.5"/></svg>';
@@ -12512,7 +12602,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       <div class="elio-mbtns"><button class="elio-mb" data-elio="dmzu">Abbrechen</button><button class="elio-mb voll" data-elio="dmok">Speichern</button></div>`;
     ELIO._dmok=ok; const i=document.getElementById("elio-dmein"); if(i){ i.focus(); i.select(); i.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); elioDMenuOk(); } }); } }
   function elioDMenuOk(){ const i=document.getElementById("elio-dmein"); const f=ELIO._dmok; ELIO._dmok=null; elioDMenuZu(); if(f&&i) f(i.value.trim()); }
-  function elioUmbenennen(t){ const c=elioChatAkt(); if(!c||!t) return; c.titel=t.slice(0,80); c.eigen=true; try{ localStorage.setItem("elio_chats",JSON.stringify(ELIO.chats)); }catch(e){} elioDrawFill(); elioKopfFill(); }
+  function elioUmbenennen(t,id){ const c=id!=null?ELIO.chats.find(x=>String(x.id)===String(id)):elioChatAkt(); if(!c||!t) return; c.titel=t.slice(0,80); c.eigen=true; try{ localStorage.setItem("elio_chats",JSON.stringify(ELIO.chats)); }catch(e){} elioDrawFill(); elioKopfFill(); }
   function elioHistPush(id){ if(ELIO._histNav) return; ELIO.hist=ELIO.hist||[]; if(ELIO.histI==null) ELIO.histI=-1;
     if(ELIO.hist[ELIO.histI]===id) return; ELIO.hist=ELIO.hist.slice(0,ELIO.histI+1); ELIO.hist.push(id); ELIO.histI=ELIO.hist.length-1; elioKopfFill(); }
   function elioHistGo(d){ const H=ELIO.hist||[], i=(ELIO.histI==null?-1:ELIO.histI)+d; if(i<0||i>=H.length) return; ELIO.histI=i; ELIO._histNav=1;
@@ -12581,7 +12671,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     const R=(ELIO.reiter||[]).map(r=>({typ:r.typ,titel:r.titel,url:elioModulReiter(r.typ)?r.url:"",key:r.key||"",aid:r.aid||"",hier:!!r.hier,akt:r.id===ELIO.reiterAkt}));
     const e=document.getElementById("elio-ein");
     sessionStorage.setItem("elio_ui",JSON.stringify({chatId:ELIO.chatId||null,seite:!!ELIO.seite,voll:!!ELIO.seiteVoll,reiter:R,entwurf:e?e.value:""})); }catch(_){} }
-  function elioUiLaden(){ let z=null; try{ localStorage.removeItem("elio_ui"); }catch(_){} try{ z=JSON.parse(sessionStorage.getItem("elio_ui")||"null"); }catch(_){} ELIO._uiGeladen=1; if(!z) return;
+  function elioUiLaden(){ let z=null; try{ localStorage.removeItem("elio_ui"); }catch(_){} try{ z=JSON.parse(sessionStorage.getItem("elio_ui")||"null"); }catch(_){} ELIO._uiGeladen=1;
+    try{ const u=new URL(location.href), pc=u.searchParams.get("chat"); if(pc){ u.searchParams.delete("chat"); history.replaceState(history.state,"",u.pathname+u.search+u.hash); if(ELIO.chats.some(c=>String(c.id)===pc)){ elioChatOeffnen(pc); return; } } }catch(_){}
+    if(!z) return;
     if(z.chatId&&ELIO.chats.some(c=>String(c.id)===String(z.chatId))) elioChatOeffnen(z.chatId);
     ELIO.reiter=[]; let akt=null;
     (z.reiter||[]).forEach(r=>{ let t=null;
@@ -12907,7 +12999,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   /* ===== Abgleich (Max 10.12.2026): auf allen Geräten derselbe Stand – Chats, Angepinnte, Einstellungen, Ausgaben.
      Eine Datei „_stand.json“ im SharePoint-Ordner <Datenordner>/elio/<mail>/. Pro Chat gewinnt der neuere (zeit),
      Löschungen werden als Grabstein gemerkt, Einstellungen als Ganzes nach Zeitstempel. Der Claude-Key bleibt auf dem Gerät. */
-  const ELIO_EINST_KEYS=["elio_ruhig","elio_modell","elio_dev","elio_pins","elio_grp","elio_claude_model","elio_plugins","elio_seitenans"];
+  const ELIO_EINST_KEYS=["elio_ruhig","elio_modell","elio_dev","elio_pins","elio_grp","elio_claude_model","elio_plugins","elio_seitenans","elio_abs","elio_archiv","elio_zf"];
   function elioWegAlle(){ try{ return JSON.parse(localStorage.getItem("elio_weg")||"{}")||{}; }catch(e){ return {}; } }
   function elioWegMerk(ids){ const w=elioWegAlle(), z=Date.now(); ids.forEach(i=>{ w[i]=z; }); try{ localStorage.setItem("elio_weg",JSON.stringify(w)); }catch(e){} elioAbgleichBald(); }
   function elioEinstGeaendert(){ try{ localStorage.setItem("elio_einst_zeit",String(Date.now())); }catch(e){} elioAbgleichBald(); }
@@ -14123,7 +14215,22 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     if(a==="popzu"){ elioPop(null); return; }
     if(a==="leeren"){ elioDMenuZu(); elioLeeren(); return; }
     if(a==="chat"){ elioChatOeffnen(t.dataset.id); return; }
-    if(a==="chatmenu"){ if(e.stopPropagation) e.stopPropagation(); elioCMenuAuf(t.dataset.id,t); return; }
+    if(a==="chatmenu"){ if(e.stopPropagation) e.stopPropagation(); if(!POP){ elioCMenuAuf(t.dataset.id,t); return; } ELIO._cm={id:t.dataset.id,wo:t.dataset.wo||"rest"}; elioSlMenu("cm",elioChatMenuHTML(t.dataset.id,t.dataset.wo||"rest"),t); return; }
+    if(a==="absmenu"){ if(e.stopPropagation) e.stopPropagation(); ELIO._am=t.dataset.k; elioSlMenu("am",elioAbsMenuHTML(t.dataset.k),t); return; }
+    if(a==="zfmenu"){ if(e.stopPropagation) e.stopPropagation(); ELIO._am="rest"; elioSlMenu("zf",elioZfMenuHTML(),t); return; }
+    if(/^cm/.test(a)&&a!=="cmzu"&&ELIO._cm&&a!=="cmumb"&&a!=="cmabsneu"){ const {id,wo}=ELIO._cm; elioDMenuZu();
+      if(a==="cmpin"){ elioChatPin(id); const abs=elioAbs(); if((ELIO.pins||[]).map(String).includes(String(id))&&abs.some(x=>x.chats.includes(String(id)))){ abs.forEach(x=>{ x.chats=x.chats.filter(i=>i!==String(id)); }); elioLSSet("elio_abs",abs); elioDrawFill(); } }
+      else if(a==="cmabs") elioChatInAbs(id,t.dataset.a); else if(a==="cmabsweg") elioChatInAbs(id,null);
+      else if(a==="cmhoch") elioChatSchieben(id,wo,-1); else if(a==="cmrunter") elioChatSchieben(id,wo,1);
+      else if(a==="cmfenster") elioChatFenster(id); else if(a==="cmarch") elioChatArchiv(id); else if(a==="cmdel") elioChatDel(id);
+      return; }
+    if(a==="cmumb"&&ELIO._cm){ const id=ELIO._cm.id, c=ELIO.chats.find(x=>String(x.id)===String(id)); if(c) elioDMenuEingabe("Chat umbenennen",c.titel,"Name des Chats",v=>elioUmbenennen(v,id)); return; }
+    if(a==="cmabsneu"&&ELIO._cm){ elioAbsNeu(ELIO._cm.id); return; }
+    if(a==="absneu"){ elioAbsNeu(null); return; }
+    if(a==="absumb"){ const k=ELIO._am||"", x=elioAbs().find(y=>"a-"+y.id===k); if(x) elioDMenuEingabe("Abschnitt umbenennen",x.name,"Name des Abschnitts",n=>{ n=String(n||"").trim().slice(0,40); if(!n) return; const abs=elioAbs(), z=abs.find(y=>y.id===x.id); if(z){ z.name=n; elioLSSet("elio_abs",abs); elioDrawFill(); } }); return; }
+    if(a==="abseinkl"){ const k=ELIO._am; elioDMenuZu(); const zu={}; ["ang","rest",...elioAbs().map(x=>"a-"+x.id)].forEach(x=>{ zu[x]=x!==k; }); ELIO.grpZu=zu; try{ localStorage.setItem("elio_grp",JSON.stringify(zu)); }catch(_){} elioEinstGeaendert(); elioDrawFill(); return; }
+    if(a==="absdel"){ const k=ELIO._am; elioDMenuZu(); const abs=elioAbs().filter(x=>"a-"+x.id!==k); elioLSSet("elio_abs",abs); elioDrawFill(); if(typeof toast==="function") toast("Abschnitt gelöscht – die Chats stehen wieder unter Zuletzt"); return; }
+    if(a==="zfset"){ const zf=elioZf(), f=t.dataset.f; zf[f]=f==="zeit"?+t.dataset.v:t.dataset.v; elioLSSet("elio_zf",zf); elioDrawFill(); const m=document.getElementById("elio-dmenu"); if(m&&ELIO.dm==="zf") m.innerHTML=elioZfMenuHTML(); return; }
     if(a==="chatpin"){ if(ELIO._cmenu) elioChatPin(ELIO._cmenu); elioCMenuZu(); return; }
     if(a==="chatdel"){ if(ELIO._cmenu) elioChatDel(ELIO._cmenu); elioCMenuZu(); return; }
     if(a==="cmzu"){ elioCMenuZu(); return; }
@@ -14349,7 +14456,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.264 · 11.12.2026";
+const APP_VERSION="1.97.265 · 11.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
