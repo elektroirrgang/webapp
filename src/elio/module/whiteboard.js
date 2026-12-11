@@ -28,4 +28,17 @@
     return S; }
   function elioWbElemente(striche){ return (striche||[]).filter(s=>s.t==="zettel"||s.t==="text"||s.t==="verb").map(s=>s.t==="verb"?{typ:"pfeil",von:s.von,nach:s.nach}
     :{id:s.id||"",typ:s.t,text:s.s||"",x:Math.round(s.p[0]),y:Math.round(s.p[1]),...(s.t==="zettel"?{breite:Math.round(s.p[2]-s.p[0]),hoehe:Math.round(s.p[3]-s.p[1]),farbe:(Object.entries(ELIO_WBF).find(([,c])=>c===String(s.c).toUpperCase())||["gelb"])[0]}:{})}); }
-
+  /* ---- Anmeldung im Baukasten ---- */
+  elioModul({ art:"whiteboard", reihe:40, ausgabe:true, name:"Whiteboard", mehrzahl:"Whiteboards", farbe:"#DB2777",
+    glyph:"M5.99 2.00L8.88 1.97L9.50 2.13L11.25 3.29L12.02 4.12L12.90 5.62L13.09 6.38L13.08 7.25L13.16 7.50L13.25 7.62L13.50 7.80L16.50 7.95L17.00 8.15L17.90 9.12L18.09 9.62L18.11 16.25L17.97 16.75L17.25 17.65L16.88 17.92L9.62 18.06L9.00 17.85L8.09 16.88L7.91 16.38L7.82 14.62L7.91 13.88L7.88 13.61L7.75 13.37L7.50 13.20L5.75 12.95L5.25 12.69L4.63 12.25L3.75 11.71L2.98 10.88L2.11 9.38L1.84 7.38L2.05 5.75L2.27 5.25L3.12 3.97L4.00 3.12L5.01 2.50L5.62 2.10L5.88 2.02ZM7.25 3.25L6.62 3.42L5.00 4.27L4.36 4.88L3.50 6.50L3.35 7.50L3.46 8.38L4.18 9.88L4.75 10.53L6.75 11.67L7.12 11.75L7.38 11.73L7.63 11.62L7.75 11.50L7.85 11.25L7.88 9.75L8.03 9.25L8.75 8.35L9.12 8.07L9.75 7.91L11.12 7.83L11.38 7.75L11.62 7.57L11.73 7.38L11.74 7.12L11.57 6.62L10.83 5.12L10.25 4.49L8.25 3.35L7.50 3.23L7.38 3.24ZM10.50 9.23L10.00 9.41L9.75 9.62L9.56 10.00L9.50 15.75L9.66 16.25L9.88 16.50L10.25 16.70L15.38 16.78L16.00 16.59L16.25 16.38L16.44 16.00L16.50 10.25L16.34 9.75L16.12 9.50L15.75 9.30L10.62 9.21Z",
+    slash:[{reihe:40,eintrag:()=>["whiteboard","Whiteboard","Freie Zeichenfläche für Skizzen und Abläufe",()=>elioKachel(elioArtNeu("whiteboard")[1],fi(elioArtNeu("whiteboard")[2])),{elio:"ausneu",art:"whiteboard"},"zeichnen skizze tafel"]}],
+    leer:()=>({striche:[]}),
+    html:elioWbHTML, nach:elioWbNach,
+    abbau:()=>{ if(ELIO._wb) elioWbZu(); },
+    vorAenderung:x=>{ if(ELIO._wb&&ELIO._wb.id===x.id) elioWbZu(); },
+    elio:{ wofuer:"whiteboard (Zettel und Pfeile: Ablauf, Planung, Brainstorming)", liste:"Whiteboards",
+      felder:{ elemente:{type:"array",description:"nur whiteboard: Zettel, Texte und Pfeile. Koordinaten in Punkten (Fläche etwa 0–1600 breit, 0–1000 hoch), Zettel etwa 220×150 mit 40 Abstand. Pfeile verbinden zwei Elemente über deren id.",
+      items:{type:"object",properties:{id:{type:"string"},typ:{type:"string",enum:["zettel","text","pfeil"]},text:{type:"string"},x:{type:"number"},y:{type:"number"},breite:{type:"number"},hoehe:{type:"number"},farbe:{type:"string",enum:["gelb","rosa","blau","gruen","orange","lila","weiss"]},von:{type:"string"},nach:{type:"string"}},required:["typ"]}} },
+      aus:(inp,alt)=>({striche:elioWbAusElementen(inp.elemente,alt&&alt.striche),raster:(alt&&alt.raster)||"punkte",papier:alt&&alt.papier}),
+      hat:inp=>Array.isArray(inp.elemente),
+      kurz:x=>JSON.stringify(elioWbElemente((x.inhalt||{}).striche)).slice(0,5000) } });

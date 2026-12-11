@@ -1093,7 +1093,7 @@
     if(k==="suche") return elioSucheListe(f.q);
     if(k==="artefakte"){ const A=Object.values(elioAusAlle()).filter(r=>(art==="alle"||r.art===art)&&(!q||String(r.titel||"").toLowerCase().includes(q))).sort((a,b)=>(b.zeit||0)-(a.zeit||0));
       if(!A.length) return q||art!=="alle"?`<p class="meta" style="margin:16px 4px">Nichts gefunden.</p>`:elioLeerHTML("Noch keine Artefakte","Dokumente, Tabellen, Daten und Whiteboards, die Elio für dich erstellt, findest du hier.");
-      if(ans==="kacheln") return `<div class="bib-raster">${A.map(r=>{ const n=elioArtNeu(r.art); return `<div class="bib-k" role="button" tabindex="0" data-elio="ausauf" data-id="${esc0(r.id)}"><span class="bib-kb elio-kbart" style="--fk:${n[1]}">${fi(n[2])}</span><span class="bib-kt"><b>${esc0(r.titel)}</b><small>${esc0(ELIO_ARTEN[r.art][0])} · ${esc0(elioWann(r.zeit||r.erstellt))}</small></span></div>`; }).join("")}</div>`;
+      if(ans==="kacheln") return `<div class="bib-raster">${A.map(r=>{ const n=elioArtNeu(r.art); return `<div class="bib-k" role="button" tabindex="0" data-elio="ausauf" data-id="${esc0(r.id)}"><span class="bib-kb elio-kbart" style="--fk:${n[1]}">${fi(n[2])}</span><span class="bib-kt"><b>${esc0(r.titel)}</b><small>${esc0(elioArtNeu(r.art)[0])} · ${esc0(elioWann(r.zeit||r.erstellt))}</small></span></div>`; }).join("")}</div>`;
       return `<div class="list">${A.map(r=>{ const n=elioArtNeu(r.art); return `<div class="li" role="button" tabindex="0" data-elio="ausauf" data-id="${esc0(r.id)}"><span class="av elio-avk">${elioKachel(n[1],fi(n[2]))}</span><span class="lt"><span class="h">${esc0(r.titel)}</span><span class="s">${esc0(ELIO_ARTEN[r.art][0])} · ${esc0(elioWann(r.zeit||r.erstellt))}</span></span>${aic("chev")}</div>`; }).join("")}</div>`; }
     if(k==="projekte") return q||art!=="alle"?`<p class="meta" style="margin:16px 4px">Nichts gefunden.</p>`:elioLeerHTML("Noch keine Projekte","Hier kommen später Chats, Dateien und Anweisungen zu einem Thema zusammen.");
     if(k==="plugins"){ const S=elioPlugAlle(); const L=ELIO_PLUGINS.filter(p=>(art==="alle"||p[5]===art)&&(!q||(p[1]+" "+p[2]).toLowerCase().includes(q)));
@@ -1118,7 +1118,7 @@
     if(k==="werkzeuge"){ const an=(ELIO.sf.werkzeuge||{}).art||"werkzeuge";
       inh=`<div class="bib-kopf"><div class="seg ans-seg elio-ans elio-wzseg" role="group" aria-label="Ansicht">${[["werkzeuge","Werkzeuge"],["skills","Skills"]].map(([v,t])=>`<button data-elio="sart" data-k="werkzeuge" data-v="${v}" aria-pressed="${v===an}">${t}</button>`).join("")}</div></div><div id="elio-sres">${elioSInhalt("werkzeuge")}</div>`; }
     if(k==="suche") inh=elioSKopf("suche","Chats und Artefakte durchsuchen",false)+`<div id="elio-sres">${elioSInhalt("suche")}</div>`;
-    else if(k==="artefakte") inh=elioSKopf("artefakte","Artefakte durchsuchen",true)+elioSChips("artefakte",[["alle","Alle"],["dokument","Dokumente"],["tabelle","Tabellen"],["daten","Daten"],["whiteboard","Whiteboards"]])+`<div id="elio-sres">${elioSInhalt("artefakte")}</div>`;
+    else if(k==="artefakte") inh=elioSKopf("artefakte","Artefakte durchsuchen",true)+elioSChips("artefakte",[["alle","Alle"],...elioAusgabeModule().map(m=>[m.art,m.mehrzahl])])+`<div id="elio-sres">${elioSInhalt("artefakte")}</div>`;
     else if(k==="projekte") inh=elioSKopf("projekte","Projekte durchsuchen",true)+elioSChips("projekte",[["alle","Alle"],["aktiv","Aktiv"],["archiv","Archiviert"]])+`<div id="elio-sres">${elioSInhalt("projekte")}</div>`;
     else if(k==="geplant") inh=elioLeerHTML("Nichts geplant","Hier stehen später Aufgaben, die Elio zu einer festen Zeit für dich erledigt.");
     else if(k==="plugins"){ const an=(ELIO.sf.plugins||{}).art||"alle";
@@ -1306,18 +1306,22 @@
       <div class="elio-mtr"></div><button class="elio-mi rot" data-elio="leeren">${TRASH}<span>Verlauf löschen</span></button>`; }
   /* Symbole für „Etwas Neues erstellen“: Max' SVG-Satz (10.12.2026, 20×20, gefüllte Konturen), nur eingefärbt */
   const fi=p=>`<svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="${p}"/></svg>`;
-  const ELIO_NEU=[["Dokument","#2563EB","M5.64 3.00L11.88 3.00L12.38 3.16L14.78 5.38L15.79 6.50L16.13 7.50L16.18 14.62L15.97 15.50L15.73 15.88L14.62 16.90L6.00 17.06L5.50 16.96L5.12 16.73L4.09 15.62L3.81 14.50L3.84 5.25L4.03 4.50L4.27 4.12L5.38 3.10L5.62 3.00ZM8.88 4.25L6.75 4.29L6.38 4.41L6.09 4.62L5.62 5.38L5.51 14.25L5.89 15.12L6.25 15.52L6.62 15.68L13.25 15.71L13.62 15.59L13.92 15.38L14.38 14.62L14.62 11.62L14.41 9.38L14.25 9.00L13.96 8.75L11.62 7.98L11.25 7.73L10.54 6.50L10.41 5.88L10.48 5.00L10.44 4.75L10.37 4.62L10.24 4.50L9.75 4.30L9.00 4.25ZM12.50 5.49L12.38 5.52L12.24 5.62L12.15 5.88L12.18 6.25L12.30 6.50L12.50 6.68L12.88 6.81L13.25 6.81L13.43 6.75L13.57 6.62L13.60 6.50L13.58 6.38L13.38 6.12L12.75 5.59L12.53 5.50Z"],
-    ["Tabelle","#15A34A","M7.25 2.38L15.25 2.41L16.62 3.04L16.88 3.25L17.67 4.50L17.74 15.25L17.61 15.62L16.98 16.62L16.75 16.88L15.50 17.52L4.75 17.59L3.38 16.96L3.12 16.75L2.33 15.50L2.26 4.75L2.39 4.38L3.02 3.38L3.25 3.12L4.50 2.48L7.12 2.38ZM4.62 4.12L4.37 4.25L4.23 4.38L4.10 4.62L4.03 5.62L3.91 6.25L3.95 6.50L4.02 6.62L4.25 6.83L4.62 6.95L6.25 6.87L6.62 6.72L6.80 6.50L6.85 6.12L6.80 5.38L6.84 4.75L6.79 4.50L6.60 4.25L6.37 4.12L4.88 4.07L4.75 4.09ZM9.12 4.12L8.75 4.29L8.57 4.50L8.50 4.88L8.57 5.50L8.50 6.27L8.57 6.50L8.75 6.69L9.25 6.88L15.38 6.95L15.75 6.83L16.00 6.59L16.08 6.38L15.90 4.62L15.75 4.35L15.50 4.17L9.38 4.06L9.25 4.09ZM4.50 8.61L4.25 8.76L4.08 9.00L3.92 9.88L4.00 10.76L4.16 11.12L4.38 11.33L4.62 11.42L6.25 11.40L6.50 11.32L6.62 11.23L6.78 11.00L6.94 10.12L6.86 9.25L6.71 8.88L6.50 8.68L6.25 8.60L4.62 8.58ZM9.38 8.62L9.00 8.75L8.83 8.88L8.67 9.12L8.54 10.12L8.62 10.76L8.75 11.03L8.88 11.17L9.12 11.31L15.25 11.44L15.62 11.33L15.91 11.00L16.08 10.12L16.00 9.25L15.84 8.88L15.62 8.67L15.38 8.57L9.50 8.61ZM4.38 13.11L4.12 13.25L3.95 13.50L3.91 13.75L4.06 14.75L4.07 15.25L4.14 15.50L4.25 15.65L4.50 15.83L6.12 15.96L6.54 15.88L6.75 15.73L6.91 15.50L6.96 15.12L6.92 14.38L6.96 13.75L6.84 13.38L6.62 13.19L6.25 13.09L4.62 13.05L4.50 13.07ZM9.25 13.12L8.85 13.25L8.57 13.50L8.50 13.75L8.57 14.62L8.50 15.25L8.57 15.50L8.88 15.78L9.50 15.95L15.12 15.93L15.50 15.83L15.77 15.63L15.90 15.38L15.97 14.38L16.09 13.75L16.05 13.50L15.98 13.38L15.75 13.17L15.38 13.05L9.38 13.10Z"],
-    ["Daten","#E5484D","M8.42 3.00L11.25 2.93L11.75 3.07L12.02 3.25L12.75 4.12L12.90 4.50L12.90 5.25L13.00 5.55L13.25 5.77L13.62 5.89L15.50 5.92L16.12 6.16L16.90 7.00L17.14 7.62L17.12 15.50L16.98 15.88L16.37 16.62L16.00 16.92L15.50 17.08L4.50 17.08L3.88 16.84L3.10 16.00L2.86 15.38L2.88 10.50L3.02 10.12L3.63 9.38L4.00 9.09L4.62 8.90L6.38 8.87L6.75 8.72L6.96 8.50L7.07 8.12L7.08 4.62L7.26 4.12L8.00 3.23L8.38 3.01ZM9.50 4.23L9.12 4.42L8.92 4.62L8.79 5.00L8.69 15.12L8.78 15.38L8.88 15.50L9.25 15.70L10.00 15.82L10.62 15.74L11.00 15.58L11.22 15.38L11.31 15.12L11.22 5.00L11.08 4.62L10.75 4.34L10.25 4.18L9.62 4.20ZM13.62 7.23L13.25 7.41L13.09 7.62L13.02 8.00L13.01 15.12L13.08 15.38L13.29 15.62L13.62 15.77L14.38 15.79L15.12 15.60L15.42 15.38L15.52 15.12L15.52 7.88L15.38 7.57L15.00 7.35L14.12 7.19L13.75 7.20ZM5.38 10.25L4.88 10.40L4.58 10.62L4.48 10.88L4.48 15.12L4.62 15.43L5.00 15.65L5.88 15.81L6.50 15.73L6.75 15.59L6.92 15.37L6.99 15.00L6.97 10.88L6.84 10.50L6.62 10.32L6.25 10.20L5.50 10.23Z"],
-    ["Whiteboard","#DB2777","M5.99 2.00L8.88 1.97L9.50 2.13L11.25 3.29L12.02 4.12L12.90 5.62L13.09 6.38L13.08 7.25L13.16 7.50L13.25 7.62L13.50 7.80L16.50 7.95L17.00 8.15L17.90 9.12L18.09 9.62L18.11 16.25L17.97 16.75L17.25 17.65L16.88 17.92L9.62 18.06L9.00 17.85L8.09 16.88L7.91 16.38L7.82 14.62L7.91 13.88L7.88 13.61L7.75 13.37L7.50 13.20L5.75 12.95L5.25 12.69L4.63 12.25L3.75 11.71L2.98 10.88L2.11 9.38L1.84 7.38L2.05 5.75L2.27 5.25L3.12 3.97L4.00 3.12L5.01 2.50L5.62 2.10L5.88 2.02ZM7.25 3.25L6.62 3.42L5.00 4.27L4.36 4.88L3.50 6.50L3.35 7.50L3.46 8.38L4.18 9.88L4.75 10.53L6.75 11.67L7.12 11.75L7.38 11.73L7.63 11.62L7.75 11.50L7.85 11.25L7.88 9.75L8.03 9.25L8.75 8.35L9.12 8.07L9.75 7.91L11.12 7.83L11.38 7.75L11.62 7.57L11.73 7.38L11.74 7.12L11.57 6.62L10.83 5.12L10.25 4.49L8.25 3.35L7.50 3.23L7.38 3.24ZM10.50 9.23L10.00 9.41L9.75 9.62L9.56 10.00L9.50 15.75L9.66 16.25L9.88 16.50L10.25 16.70L15.38 16.78L16.00 16.59L16.25 16.38L16.44 16.00L16.50 10.25L16.34 9.75L16.12 9.50L15.75 9.30L10.62 9.21Z"]];
-  const ELIO_WEBGLYPH="M7.96 2.00L12.38 2.04L13.12 2.30L14.88 3.29L16.14 4.38L16.77 5.12L17.76 6.75L18.38 9.12L18.35 11.12L17.75 13.26L16.48 15.25L14.75 16.79L12.73 17.88L7.75 17.98L7.12 17.82L5.12 16.71L3.86 15.62L3.23 14.88L2.25 13.25L1.62 10.88L1.65 8.88L2.25 6.74L3.52 4.75L5.25 3.21L7.27 2.12L7.88 2.01ZM9.62 4.12L9.38 4.39L8.23 8.00L8.21 8.38L8.29 8.62L8.38 8.75L8.62 8.92L11.00 9.02L11.38 8.92L11.62 8.75L11.76 8.50L11.79 8.12L10.93 5.00L10.61 4.38L10.37 4.12L10.12 4.02L9.88 4.02L9.75 4.06ZM6.50 4.60L6.24 4.75L4.99 6.00L3.92 7.88L3.82 8.25L3.83 8.50L4.00 8.80L4.38 9.02L5.12 9.10L5.64 9.00L5.88 8.86L6.08 8.62L6.20 8.25L6.45 6.50L6.89 5.12L6.91 4.88L6.88 4.72L6.75 4.61L6.63 4.59ZM13.25 4.61L13.11 4.75L13.09 5.00L13.73 7.38L13.82 8.38L13.92 8.62L14.14 8.88L14.50 9.05L15.25 9.09L15.75 8.97L16.05 8.75L16.17 8.50L16.15 8.12L15.10 6.12L13.75 4.74L13.50 4.60L13.38 4.59ZM4.38 10.98L4.08 11.12L3.95 11.25L3.83 11.50L3.85 11.88L4.90 13.88L6.25 15.26L6.50 15.40L6.62 15.41L6.79 15.38L6.89 15.25L6.91 15.00L6.27 12.62L6.18 11.62L6.08 11.38L5.86 11.12L5.50 10.95L4.75 10.91L4.50 10.95ZM9.00 10.98L8.62 11.08L8.38 11.26L8.24 11.50L8.21 11.88L9.07 15.00L9.39 15.62L9.62 15.88L9.88 15.98L10.12 15.98L10.38 15.88L10.62 15.61L11.77 12.00L11.78 11.62L11.71 11.38L11.62 11.25L11.38 11.08L9.12 10.97ZM14.38 10.99L14.12 11.14L13.92 11.38L13.80 11.75L13.55 13.50L13.11 14.88L13.09 15.12L13.12 15.28L13.25 15.39L13.38 15.41L13.62 15.34L15.01 14.00L16.08 12.12L16.18 11.75L16.17 11.50L16.00 11.20L15.62 10.98L14.88 10.90L14.50 10.95Z";
+  /* ===== Baukasten für die Werkzeuge im Seitenbereich (Max 11.12.2026) =====
+     Jedes Werkzeug ist ein Modul in src/elio/module/ und meldet sich mit elioModul({…}) an – Aufbau in src/elio/module/LIESMICH.md.
+     Der Kern fragt nur noch die Module: Menüs „Neu“ und „/“, Reiter, Werkzeugleiste, Knöpfe, Export und was Elio damit machen darf. */
+  const ELIO_MODULE=[];
+  function elioModul(m){ ELIO_MODULE.push(m); ELIO_MODULE.sort((a,b)=>(a.reihe||0)-(b.reihe||0)); }
+  const elioAusgabeModule=()=>ELIO_MODULE.filter(m=>m.ausgabe);
+  const elioModulVon=art=>ELIO_MODULE.find(m=>m.ausgabe&&m.art===art)||null;
+  const elioModulReiter=typ=>(typ&&ELIO_MODULE.find(m=>m.reiter&&m.reiter.typ===typ))||null;
+  const elioArtNeu=art=>{ const m=elioModulVon(art)||elioAusgabeModule()[0]; return [m.name,m.farbe,m.glyph]; };
   const elioKachel=(farbe,svg)=>`<span class="elio-fk" style="--fk:${farbe}">${svg}</span>`;
   function elioAusgaben(){ const A=[]; ELIO.verlauf.forEach((m,mi)=>{ (m.bilder||[]).forEach((u,bi)=>A.push({h:`<button class="elio-mi" data-elio="msgbild" data-mi="${mi}" data-bi="${bi}"><img class="elio-mthumb" src="${esc0(u)}" alt=""><span>Foto ${bi+1}</span></button>`}));
       (m.dateien||[]).forEach((d,fi)=>{ const t=elioDateiTyp(d.name); A.push({h:`<button class="elio-mi" data-elio="msgdatei" data-mi="${mi}" data-fi="${fi}">${elioKachel(t.farbe,t.svg)}<span>${esc0(d.name)}</span><small>${esc0(elioGroesse(d.size))}</small></button>`}); }); });
-    elioAusChat(ELIO.chatId).forEach(x=>{ const n=elioArtNeu(x.art); A.push({h:`<button class="elio-mi" data-elio="ausauf" data-id="${esc0(x.id)}">${elioKachel(n[1],fi(n[2]))}<span>${esc0(x.titel)}</span><small>${esc0(ELIO_ARTEN[x.art][0])}</small></button>`}); });
+    elioAusChat(ELIO.chatId).forEach(x=>{ const n=elioArtNeu(x.art); A.push({h:`<button class="elio-mi" data-elio="ausauf" data-id="${esc0(x.id)}">${elioKachel(n[1],fi(n[2]))}<span>${esc0(x.titel)}</span><small>${esc0(elioArtNeu(x.art)[0])}</small></button>`}); });
     return A.reverse().map(x=>x.h); }
-  function elioNeuHTML(raster){ return (raster?`<div class="elio-neuraster">`:"")+ELIO_NEU.map(([t,f,ic])=>`<button class="elio-mi" data-elio="ausneu" data-art="${t.toLowerCase()}">${elioKachel(f,fi(ic))}<span>${t}</span></button>`).join("")+(raster?`</div>`:"")
-      +`<button class="elio-mi" data-elio="webneu">${elioKachel("#475569",fi(ELIO_WEBGLYPH))}<span>Browser</span><small>Strg+Umschalt+B</small></button>`; }
+  function elioNeuHTML(raster){ return (raster?`<div class="elio-neuraster">`:"")+elioAusgabeModule().map(m=>`<button class="elio-mi" data-elio="ausneu" data-art="${m.art}">${elioKachel(m.farbe,fi(m.glyph))}<span>${m.name}</span></button>`).join("")+(raster?`</div>`:"")
+      +ELIO_MODULE.filter(m=>m.reiter).map(m=>`<button class="elio-mi" data-elio="${m.reiter.neu}">${elioKachel(m.farbe,fi(m.glyph))}<span>${m.name}</span>${m.kuerzel?`<small>${m.kuerzel}</small>`:""}</button>`).join(""); }
   /* Seitenbereich ohne Auswahl – wie Claude Desktop: Ausgaben aus diesem Chat, Etwas Neues erstellen, Hinweis */
   function elioSeiteLeerHTML(){ const A=elioAusgaben();
     return `<div class="elio-sstart">${A.length?`<div class="elio-sslbl">Ausgaben</div>${A.slice(0,8).join("")}`:""}
@@ -1327,9 +1331,9 @@
   function elioEPlusHTML(){ const CH=sv('<path d="M9 6l6 6-6 6"/>'), sub=(ic,t,inner)=>`<div class="elio-msubw"><button class="elio-mi" type="button">${sv(ic)}<span>${t}</span><i class="elio-mch">${CH}</i></button><div class="elio-msub">${inner}</div></div>`;
     return `<button class="elio-mi" data-elio="datei">${sv('<path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l8-8"/>')}<span>Dateien hochladen oder hinzufügen</span><small>Strg+U</small></button>
       <button class="elio-mi" data-elio="foto">${sv(I_BILD)}<span>Fotos hinzufügen</span></button><div class="elio-mtr"></div>
-      ${sub('<path d="M12 5v14M5 12h14"/>',"Erstellen",ELIO_NEU.map(([t,f,ic])=>`<button class="elio-mi" data-elio="ausneu" data-art="${t.toLowerCase()}">${elioKachel(f,fi(ic))}<span>${t}</span></button>`).join(""))}
+      ${sub('<path d="M12 5v14M5 12h14"/>',"Erstellen",elioAusgabeModule().map(m=>`<button class="elio-mi" data-elio="ausneu" data-art="${m.art}">${elioKachel(m.farbe,fi(m.glyph))}<span>${m.name}</span></button>`).join(""))}
       ${sub(I_TXT,"Vorlagen",ELIO_SKILLS.map((k,i)=>`<button class="elio-mi" data-elio="skill" data-i="${i}">${sv(k[0])}<span>${esc0(k[1])}</span></button>`).join(""))}
-      <button class="elio-mi" data-elio="webneu">${sv(I_WELT)}<span>Browser öffnen</span><small>Strg+Umschalt+B</small></button><div class="elio-mtr"></div>
+      ${ELIO_MODULE.filter(m=>m.reiter&&m.reiter.plus).map(m=>m.reiter.plus()).join("")}<div class="elio-mtr"></div>
       <div class="elio-msubw"><button class="elio-mi" type="button">${PLUG}<span>Plugins</span><i class="elio-mch">${CH}</i></button><div class="elio-msub">${elioEPlugHTML()}</div></div>
       <button class="elio-mi" data-elio="skill" data-i="3">${sv(ELIO_SKILLS[3][0])}<span>Im Handbuch nachschlagen</span></button>`; }
   /* Modell- und Plugin-Menü im PC-Fenster im selben Stil wie die übrigen Menüs */
@@ -1387,16 +1391,7 @@
     return `<div class="elio-sleer"><b>${esc0(d.name)}</b><p>Für dieses Format gibt es noch keine Vorschau.</p></div>`; }
   function elioReiterInhalt(r){
     if(r.typ==="aus") return elioAusInhalt(r);
-    if(r.typ==="web"){ const H=r.hist||[], hi=r.hi==null?H.length-1:r.hi;
-      return `<div class="elio-rbar elio-wbar"><button class="elio-kb2 elio-wnav" data-elio="webzur" title="Zurück"${hi>0?"":" disabled"}>${sv('<path d="M19 12H5M11 6l-6 6 6 6"/>')}</button><button class="elio-kb2 elio-wnav" data-elio="webvor" title="Vor"${hi<H.length-1?"":" disabled"}>${sv('<path d="M5 12h14M13 6l6 6-6 6"/>')}</button><button class="elio-kb2 elio-wnav" data-elio="webneu2" title="Neu laden"${r.url?"":" disabled"}>${sv('<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>')}</button>
-        <label class="elio-urlw">${sv(I_WELT)}<input class="elio-url" id="elio-url" value="${esc0(r.url||"")}" placeholder="Adresse eingeben, z. B. hager.de" autocomplete="off" spellcheck="false"></label>
-        <button class="elio-kb2" data-elio="webext" title="Im Browser öffnen">${sv(I_EXT)}</button></div>
-      ${r.url&&r.hier?`<iframe class="elio-rweb" src="${esc0(r.url)}" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Webseite"></iframe>
-        <p class="elio-rhin">Bleibt die Seite leer, erlaubt sie das Einbetten nicht. <button class="elio-lnk" data-elio="webfenster">Im Browser-Fenster öffnen</button></p>`
-      :r.url?`<div class="elio-sleer">${sv(I_WELT)}<b>${esc0(r.titel)}</b><p>Die Seite läuft als echtes Chrome-Fenster genau hier rechts neben dem Chat – mit allen Seiten und Anmeldungen.</p>
-        <div class="elio-mbtns" style="justify-content:center"><button class="elio-mb voll" data-elio="webfenster">${sv(I_EXT)}Fenster nach vorne holen</button><button class="elio-mb" data-elio="webandock">Wieder andocken</button></div>
-        <p class="elio-rhin" style="text-align:center"><button class="elio-lnk" data-elio="webhier">Stattdessen hier anzeigen</button> – klappt nur bei Seiten, die das erlauben.</p></div>`
-      :`<div class="elio-sleer">${sv(I_WELT)}<p>Adresse oder Suchbegriff eingeben und Enter drücken.</p></div>`}` }
+    { const m=elioModulReiter(r.typ); if(m) return m.reiter.html(r); }
     if(r.typ==="bild") return `<div class="elio-rbar"><b class="elio-rt">${esc0(r.titel)}</b><span class="elio-sp"></span><a class="elio-kb2" href="${esc0(r.url)}" download="${esc0(r.titel)}.jpg" title="Herunterladen">${sv(I_DL)}</a></div><div class="elio-rbild"><img src="${esc0(r.url)}" alt=""></div>`;
     const d=r.d||{}; const inh=elioDateiHTML(d,r);
     const _ext=(String(d.name).split(".").pop()||"").toLowerCase(), _tb=(d.text!=null&&/^(csv|tsv)$/.test(_ext))||(d.b64&&/^xls[xm]$/.test(_ext));
@@ -1409,7 +1404,7 @@
     const R=ELIO.reiter||[], akt=R.find(r=>r.id===ELIO.reiterAkt)||R[R.length-1]||null; if(akt) ELIO.reiterAkt=akt.id;
     /* Reiter-Symbole farbig wie die Dateien/„Neu“-Kacheln (Max 10.12.2026); Fotos bleiben neutral */
     const farb=(svg,f)=>svg.replace("<svg",`<svg style="color:${f}"`);
-    const ico=r=>{ if(r.typ==="web") return farb(fi(ELIO_WEBGLYPH),"#64748B"); if(r.typ==="bild") return sv(I_BILD);
+    const ico=r=>{ const mr=elioModulReiter(r.typ); if(mr) return farb(fi(mr.glyph),mr.reiter.farbe||mr.farbe); if(r.typ==="bild") return sv(I_BILD);
       if(r.typ==="aus"){ const n=elioArtNeu((elioAusGet(r.aid)||r).art); return farb(fi(n[2]),n[1]); }
       if(r.typ==="datei"){ const t=elioDateiTyp((r.d||{}).name||r.titel); return farb(t.svg,t.farbe); } return sv(I_TXT); };
     s.querySelector(".elio-sreiter").innerHTML=R.map(r=>`<span class="elio-re${akt&&r.id===akt.id?" akt":""}" data-elio="reiter" data-id="${r.id}" title="${esc0(r.titel)}">${ico(r)}<span class="elio-ret">${esc0(r.titel)}</span><button class="elio-rex" data-elio="reiterzu" data-id="${r.id}" aria-label="Reiter schließen">${XMINI}</button></span>`).join("")
@@ -1421,7 +1416,7 @@
     const SI=s.querySelector(".elio-sinhalt");
     if(!(akt&&akt.typ==="aus"&&SI.dataset.mount===akt.id&&SI.firstChild)){ elioAusAbbau(); SI.innerHTML=akt?elioReiterInhalt(akt):elioSeiteLeerHTML(); SI.dataset.mount=akt?akt.id:""; SI.classList.toggle("aus",!!(akt&&akt.typ==="aus")); if(akt&&akt.typ==="aus") elioAusNach(akt); }
     if(akt&&akt.typ==="datei") elioReiterNach(akt);
-    const u=document.getElementById("elio-url"); if(u&&!u._an){ u._an=1; u.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); if(r){ r.url=elioUrl(u.value); elioWebMerk(r); r.titel=/google\.com\/search/.test(r.url)?("Suche: "+u.value.trim()).slice(0,40):(r.url.replace(/^https?:\/\/(www\.)?/i,"").split("/")[0])||"Webseite"; if(!r.hier) elioWebFenster(r.url); elioSeiteFill(); } } }); if(akt&&akt.typ==="web"&&!akt.url) setTimeout(()=>u.focus(),30); }
+    ELIO_MODULE.forEach(m=>{ if(m.reiter&&m.reiter.nach) m.reiter.nach(akt); });
     elioGriff(); elioKopfFill(); elioUiSichern(); }
   /* Seitenbereich-Breite: gemerkte Breite, aber nie so breit, dass der Chat unter 440px fällt (Max 10.12.2026: Chat muss sichtbar bleiben) */
   function elioSwAnwenden(){ const p=document.getElementById("elio-panel"); if(!p) return; let w=460; try{ w=+localStorage.getItem("elio_sw")||460; }catch(e){}
@@ -1429,14 +1424,14 @@
   addEventListener("resize",()=>{ if(POP&&ELIO.seite) elioSwAnwenden(); });
   /* Zustand des PC-Fensters über Neuladen (Strg+F5) hinweg merken (Max 10.12.2026): offener Chat, Seitenbereich, Reiter, Vollbild, Entwurf */
   function elioUiSichern(){ if(!POP||!ELIO._uiGeladen) return; try{
-    const R=(ELIO.reiter||[]).map(r=>({typ:r.typ,titel:r.titel,url:r.typ==="web"?r.url:"",key:r.key||"",aid:r.aid||"",hier:!!r.hier,akt:r.id===ELIO.reiterAkt}));
+    const R=(ELIO.reiter||[]).map(r=>({typ:r.typ,titel:r.titel,url:elioModulReiter(r.typ)?r.url:"",key:r.key||"",aid:r.aid||"",hier:!!r.hier,akt:r.id===ELIO.reiterAkt}));
     const e=document.getElementById("elio-ein");
     sessionStorage.setItem("elio_ui",JSON.stringify({chatId:ELIO.chatId||null,seite:!!ELIO.seite,voll:!!ELIO.seiteVoll,reiter:R,entwurf:e?e.value:""})); }catch(_){} }
   function elioUiLaden(){ let z=null; try{ localStorage.removeItem("elio_ui"); }catch(_){} try{ z=JSON.parse(sessionStorage.getItem("elio_ui")||"null"); }catch(_){} ELIO._uiGeladen=1; if(!z) return;
     if(z.chatId&&ELIO.chats.some(c=>String(c.id)===String(z.chatId))) elioChatOeffnen(z.chatId);
     ELIO.reiter=[]; let akt=null;
     (z.reiter||[]).forEach(r=>{ let t=null;
-      if(r.typ==="web") t={typ:"web",titel:r.titel||"Webseite",url:r.url||"",hier:!!r.hier};
+      if(elioModulReiter(r.typ)) t=elioModulReiter(r.typ).reiter.laden(r);
       else if(r.typ==="aus"){ const x=elioAusGet(r.aid); if(x) t={typ:"aus",aid:x.id,titel:x.titel,art:x.art,key:"aus-"+x.id}; }
       else { const m=/^([bd])(\d+)-(\d+)$/.exec(r.key||""); const msg=m&&ELIO.verlauf[+m[2]];
         if(m&&msg&&m[1]==="b"&&msg.bilder&&msg.bilder[+m[3]]) t={typ:"bild",titel:r.titel,url:msg.bilder[+m[3]],key:r.key};
@@ -1454,8 +1449,6 @@
      Jede Ausgabe ist ein eigener Datensatz (id, art, titel, chatId, inhalt) und läuft als Reiter im Seitenbereich.
      Speicher: sofort im Browser (localStorage „elio_ausgaben“), dazu im SharePoint unter <Datenordner>/elio/<mail>/<id>.json.
      Den SharePoint-Zugriff hat nur die App (Anmeldung, Graph) – das Elio-Fenster ruft dafür window.opener.__elioAblage auf. */
-  const ELIO_ARTEN={dokument:["Dokument",0],tabelle:["Tabelle",1],daten:["Daten",2],whiteboard:["Whiteboard",3]};
-  const elioArtNeu=art=>ELIO_NEU[(ELIO_ARTEN[art]||[])[1]]||ELIO_NEU[0];
   const ELIO_AUS_KEY="elio_ausgaben";
   function elioAusAlle(){ if(!ELIO.aus){ try{ ELIO.aus=JSON.parse(localStorage.getItem(ELIO_AUS_KEY)||"{}")||{}; }catch(e){ ELIO.aus={}; } } return ELIO.aus; }
   function elioAusGet(id){ return elioAusAlle()[id]||null; }
@@ -1664,12 +1657,7 @@
     ["foto","Fotos hinzufügen","Ein Foto aufnehmen oder aus der Galerie wählen",()=>sv(I_BILD),{elio:"foto"},"bild kamera"],
     ["kunde","Kunde oder Projekt","Elio weiß dann, um welchen Kunden oder welche Baustelle es geht",()=>aic("person"),{elio:"bezug"},"projekt baustelle bezug"],
     null,
-    ["dokument","Dokument","Neues Dokument im Seitenbereich – Elio kann es mit dir schreiben",()=>elioKachel(ELIO_NEU[0][1],fi(ELIO_NEU[0][2])),{elio:"ausneu",art:"dokument"},"text brief bericht"],
-    ["tabelle","Tabelle","Neue Tabelle mit Formeln, als CSV oder Excel herunterladbar",()=>elioKachel(ELIO_NEU[1][1],fi(ELIO_NEU[1][2])),{elio:"ausneu",art:"tabelle"},"excel liste"],
-    ["daten","Daten","Diagramm oder Dashboard aus Zahlen oder einer Tabelle",()=>elioKachel(ELIO_NEU[2][1],fi(ELIO_NEU[2][2])),{elio:"ausneu",art:"daten"},"diagramm dashboard chart grafik"],
-    ["whiteboard","Whiteboard","Freie Zeichenfläche für Skizzen und Abläufe",()=>elioKachel(ELIO_NEU[3][1],fi(ELIO_NEU[3][2])),{elio:"ausneu",art:"whiteboard"},"zeichnen skizze tafel"],
-    ["pdf","PDF in Tabelle","PDF anhängen – Elio macht daraus eine Excel-Tabelle und zeigt sie rechts im Seitenbereich",()=>elioKachel(ELIO_NEU[1][1],fi(ELIO_NEU[1][2])),{elio:"datei",text:"Mach aus der PDF eine Excel-Tabelle"},"excel umwandeln konvertieren tabelle"],
-    ["browser","Browser","Webseite rechts neben dem Chat öffnen",()=>elioKachel("#475569",fi(ELIO_WEBGLYPH)),{elio:"webneu"},"web internet seite","Strg+Umschalt+B"],
+    "MODULE",
     null,
     ["termin","Termin anlegen","Termin in deinen oder den Firmenkalender eintragen – Elio fragt nach, was fehlt",()=>sv(I_KALS),{text:"Termin: "},"kalender"],
     ["material","Material anfordern","Material für eine Baustelle anfordern – Chef und Büro sehen es in der Übersicht",()=>aic("lager"),{text:"Material anfordern: "},"bestellen lager"],
@@ -1678,8 +1666,11 @@
     null,
     ["neu","Neuer Chat","Leeren Chat beginnen",()=>aic("add"),{elio:"neu"},"chat"],
     ["suche","Chats durchsuchen","Frühere Chats nach Stichwort finden",()=>aic("search"),{elio:"suche"},"suchen verlauf"]];
-  function elioSlashTreffer(q){ if(!q) return ELIO_SLASH; q=q.toLowerCase();
-    return ELIO_SLASH.filter(c=>c&&(c[0].startsWith(q)||c[1].toLowerCase().split(/\s+/).some(w=>w.startsWith(q))||String(c[5]||"").split(" ").some(w=>w.startsWith(q))||(q.length>2&&c[1].toLowerCase().includes(q)))); }
+  /* Die Einträge der Werkzeug-Module (je mit reihe) kommen an die Stelle "MODULE" */
+  let elioSlashL=null;
+  function elioSlashListe(){ if(!elioSlashL){ const E=ELIO_MODULE.flatMap(m=>(m.slash||[]).map(s=>[s.reihe||0,s.eintrag()])).sort((a,b)=>a[0]-b[0]).map(x=>x[1]), i=ELIO_SLASH.indexOf("MODULE"); elioSlashL=[...ELIO_SLASH.slice(0,i),...E,...ELIO_SLASH.slice(i+1)]; } return elioSlashL; }
+  function elioSlashTreffer(q){ if(!q) return elioSlashListe(); q=q.toLowerCase();
+    return elioSlashListe().filter(c=>c&&(c[0].startsWith(q)||c[1].toLowerCase().split(/\s+/).some(w=>w.startsWith(q))||String(c[5]||"").split(" ").some(w=>w.startsWith(q))||(q.length>2&&c[1].toLowerCase().includes(q)))); }
   function elioSlashPruef(ein){ const v=ein.value, m=/^\/(\S*)$/.exec(v); if(!m){ if(ELIO.dm==="slash") elioDMenuZu(); return; }
     const L=elioSlashTreffer(m[1]); if(!L.some(Boolean)){ if(ELIO.dm==="slash") elioDMenuZu(); return; }
     let erst=true; ELIO._frei={key:"slash",html:L.map(c=>{ if(!c) return `<div class="elio-mtr"></div>`; const h=`<button class="elio-mi${erst?" akt":""}" data-elio="slashcmd" data-k="${c[0]}">${c[3]()}<span>${esc0(c[1])}</span></button>`; erst=false; return h; }).join("")};
@@ -1694,13 +1685,13 @@
   function elioSlashTipp(){ const m=document.getElementById("elio-dmenu"), p=document.getElementById("elio-panel"); if(!m||!p) return;
     let t=document.getElementById("elio-sltip"); if(!t){ t=document.createElement("div"); t.id="elio-sltip"; t.className="elio-sltip"; p.appendChild(t); }
     const b=ELIO.dm==="slash"&&m.classList.contains("auf")&&m.querySelector('.elio-mi.akt[data-elio="slashcmd"]'); if(!b){ t.classList.remove("an"); return; }
-    const c=ELIO_SLASH.find(x=>x&&x[0]===b.dataset.k); if(!c){ t.classList.remove("an"); return; }
+    const c=elioSlashListe().find(x=>x&&x[0]===b.dataset.k); if(!c){ t.classList.remove("an"); return; }
     t.innerHTML=`${esc0(c[2])}<small>/${esc0(c[0])}${c[6]?" · "+esc0(c[6]):""}</small>`;
     const top=m.offsetTop+b.offsetTop-m.scrollTop; t.style.left=(m.offsetLeft+m.offsetWidth+8)+"px"; t.style.top=Math.max(8,top)+"px"; t.classList.add("an"); }
   document.addEventListener("mouseover",e=>{ const b=e.target.closest&&e.target.closest('#elio-dmenu [data-elio="slashcmd"]'); if(!b||b.classList.contains("akt")) return;
     document.querySelectorAll('#elio-dmenu [data-elio="slashcmd"].akt').forEach(x=>x.classList.remove("akt")); b.classList.add("akt"); elioSlashTipp(); });
   function elioSlashWahl(d){ const L=[...document.querySelectorAll('#elio-dmenu [data-elio="slashcmd"]')]; if(!L.length) return; let i=L.findIndex(b=>b.classList.contains("akt")); L.forEach(b=>b.classList.remove("akt")); i=(i+d+L.length)%L.length; L[i].classList.add("akt"); L[i].scrollIntoView({block:"nearest"}); elioSlashTipp(); }
-  function elioSlashAus(k){ elioDMenuZu(); const ein=document.getElementById("elio-ein"), c=ELIO_SLASH.find(x=>x&&x[0]===k); if(!ein||!c) return; ein.value=""; ein.dispatchEvent(new Event("input"));
+  function elioSlashAus(k){ elioDMenuZu(); const ein=document.getElementById("elio-ein"), c=elioSlashListe().find(x=>x&&x[0]===k); if(!ein||!c) return; ein.value=""; ein.dispatchEvent(new Event("input"));
     const A=c[4];
     if(A.text!=null&&!A.elio){ ein.value=A.text; ein.focus(); try{ ein.setSelectionRange(ein.value.length,ein.value.length); }catch(e){} ein.dispatchEvent(new Event("input")); return; }
     if(A.elio==="neu"){ elioNeu(); return; } if(A.elio==="suche"){ if(POP) elioNavSeite("suche"); return; }
@@ -1794,9 +1785,8 @@
   /* Start, alle 60 s und beim Zurückkommen ins Fenster abgleichen */
   setTimeout(()=>elioAbgleich(false),2500); setInterval(()=>{ if(!document.hidden) elioAbgleich(false); },60000);
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden) elioAbgleichBald(); });
-  function elioAusDefault(art){ if(art==="dokument") return {html:""}; if(art==="tabelle") return {zeilen:[]};
-    if(art==="daten") return {typ:"balken",beschriftungen:[],reihen:[],einheit:""}; return {striche:[]}; }
-  function elioAusNeu(art,titel,inhalt,offen){ if(!ELIO_ARTEN[art]) return null; if(!ELIO.chatId) ELIO.chatId="c"+Date.now();
+  function elioAusDefault(art){ return elioModulVon(art).leer(); }
+  function elioAusNeu(art,titel,inhalt,offen){ if(!elioModulVon(art)) return null; if(!ELIO.chatId) ELIO.chatId="c"+Date.now();
     const rec={id:elioAusNeuId(),art,titel:String(titel||"").trim()||"Unbenannt",chatId:ELIO.chatId,erstellt:Date.now(),inhalt:inhalt||elioAusDefault(art)};
     elioAusSpeichern(rec); if(offen!==false&&POP) elioAusOeffnen(rec.id); return rec; }
   function elioAusOeffnen(id){ const r=elioAusGet(id); if(!r) return; if(!POP){ if(typeof toast==="function") toast("Öffnet am PC im Elio-Fenster"); return; }
@@ -1807,7 +1797,7 @@
     document.querySelectorAll(`[data-elio="ausauf"][data-id="${rec.id}"] b`).forEach(b=>{ b.textContent=rec.titel; }); }
   const elioAusChat=cid=>Object.values(elioAusAlle()).filter(r=>cid&&r.chatId===cid).sort((a,b)=>(a.erstellt||0)-(b.erstellt||0));
   function elioAusKarte(id,klein){ const r=elioAusGet(id); if(!r) return ""; const n=elioArtNeu(r.art);
-    return `<button class="elio-quelle elio-auskarte" data-elio="ausauf" data-id="${esc0(r.id)}">${elioKachel(n[1],fi(n[2]))}<span class="elio-qt"><b>${esc0(r.titel)}</b><small>${esc0(ELIO_ARTEN[r.art][0])}${klein?"":(POP?" · Zum Öffnen klicken":" · im Elio-Fenster am PC")}</small></span></button>`; }
+    return `<button class="elio-quelle elio-auskarte" data-elio="ausauf" data-id="${esc0(r.id)}">${elioKachel(n[1],fi(n[2]))}<span class="elio-qt"><b>${esc0(r.titel)}</b><small>${esc0(elioArtNeu(r.art)[0])}${klein?"":(POP?" · Zum Öffnen klicken":" · im Elio-Fenster am PC")}</small></span></button>`; }
 
   /* ---------- Gemeinsamer Kopf eines Werkzeug-Reiters ---------- */
   function elioAusKopf(r,knoepfe){ const [t,h]=elioAusStatusText();
@@ -1816,10 +1806,10 @@
       <button class="elio-kb2 elio-adel" data-elio="ausdel" data-id="${esc0(r.id)}" title="Löschen">${TRASH}</button></div>`; }
   const elioAKn=(a,titel,ic,txt)=>`<button class="elio-akn" data-elio="${a}" title="${esc0(titel)}">${ic?sv(ic):""}${txt?`<span>${esc0(txt)}</span>`:""}</button>`;
   function elioAusInhalt(t){ const r=elioAusGet(t.aid); if(!r) return `<div class="elio-sleer"><p>Diese Ausgabe gibt es nicht mehr.</p></div>`;
-    if(r.art==="dokument") return elioDkHTML(r); if(r.art==="tabelle") return elioTbHTML(r); if(r.art==="daten") return elioDtHTML(r); return elioWbHTML(r); }
+    const m=elioModulVon(r.art); return m?m.html(r):`<div class="elio-sleer"><p>Für diese Ausgabe fehlt das Modul.</p></div>`; }
   function elioAusNach(t){ const r=elioAusGet(t.aid); if(!r) return; ELIO._ausAkt=r.id; elioAusStatusZeigen();
-    if(r.art==="dokument") elioDkNach(r); else if(r.art==="tabelle") elioTbNach(r); else if(r.art==="daten") elioDtNach(r); else elioWbNach(r); }
-  function elioAusAbbau(){ if(ELIO._wb) elioWbZu(); ELIO._ausAkt=null; const ein=document.getElementById("elio-ein"); if(ein&&/^Elio zu „/.test(ein.placeholder)) ein.placeholder=ELIO_PH[0]; }
+    const m=elioModulVon(r.art); if(m&&m.nach) m.nach(r); }
+  function elioAusAbbau(){ ELIO_MODULE.forEach(m=>{ if(m.abbau) m.abbau(); }); ELIO._ausAkt=null; const ein=document.getElementById("elio-ein"); if(ein&&/^Elio zu „/.test(ein.placeholder)) ein.placeholder=ELIO_PH[0]; }
   function elioDownload(blob,name){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),3000); }
   const elioDateiname=s=>String(s||"Elio").replace(/[\\/:*?"<>|#&'%]+/g," ").replace(/\s+/g," ").trim().slice(0,80)||"Elio";
 
@@ -1836,69 +1826,40 @@
   const elioPm=(m,ic,tt,txt)=>`<button class="elio-pk elio-pkm" data-elio="pmenu" data-m="${m}" title="${esc0(tt)}">${ic?sv(ic):`<span class="elio-pkt">${txt}</span>`}<span class="elio-pkc">${sv(I_CHEV)}</span></button>`;
   const ELIO_PTR='<i class="elio-ptr"></i>';
   function elioPille(inhalt){ return `<div class="elio-pille" role="toolbar">${inhalt}${inhalt?ELIO_PTR:""}<button class="elio-pfrag" data-elio="ausfrag">${sv(I_FRAG)}<span>Elio fragen</span></button></div>`; }
-  const ELIO_SWF=["#1B1B1F","#5F6368","#B4232F","#E5484D","#EA580C","#CA8A04","#15A34A","#0891B2","#2563EB","#7C3AED","#DB2777"],
-    ELIO_SWB=["#FDE2E1","#FFEDD5","#FEF3C7","#DCFCE7","#CCFBF1","#DBEAFE","#EDE9FE","#FCE7F3","#F1F3F5","#E3E5EA","#FFE58A"];
-  function elioPMenuHTML(m){ const mi=(p,v,t,ic)=>`<button class="elio-mi" data-p="${p}" data-v="${v}">${ic?sv(ic):""}<span>${t}</span></button>`;
-    const sw=(p,L,leer)=>`<div class="elio-swr">${L.map(c=>`<button class="elio-swb" data-p="${p}" data-v="${c}" style="--c:${c}" title="${c}"></button>`).join("")}</div>${mi(p,"",leer)}`;
-    if(m==="dkabs") return mi("formatBlock","p","Text")+mi("formatBlock","h1","Überschrift 1")+mi("formatBlock","h2","Überschrift 2")+mi("formatBlock","h3","Überschrift 3");
-    if(m==="dkliste") return mi("insertUnorderedList","","Aufzählung",I_UL)+mi("insertOrderedList","","Nummerierte Liste",'<path d="M10 6h10M10 12h10M10 18h10M4 4.5h1.5v4M4 8.5h3"/>');
-    if(m==="dkmehr") return mi("insertHorizontalRule","","Trennlinie",'<path d="M4 12h16"/>')+mi("undo","","Rückgängig",I_UNDO)+mi("redo","","Wiederholen",I_REDO);
-    if(m==="tbal") return mi("al","left","Linksbündig",'<path d="M4 6h16M4 10h10M4 14h16M4 18h10"/>')+mi("al","center","Zentriert",'<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>')+mi("al","right","Rechtsbündig",'<path d="M4 6h16M10 10h10M4 14h16M10 18h10"/>');
-    if(m==="tbfg") return `<div class="elio-mkopf">Textfarbe</div>`+sw("fg",ELIO_SWF,"Automatisch");
-    if(m==="tbbg") return `<div class="elio-mkopf">Füllfarbe</div>`+sw("bg",ELIO_SWB,"Keine Füllung");
-    if(m==="tbn") return mi("n","","Standard")+mi("n","2","Zahl (2 Nachkommastellen)")+mi("n","eur","Euro")+mi("n","pct","Prozent");
-    if(m==="dtq"){ const T=Object.values(elioAusAlle()).filter(x=>x.art==="tabelle").sort((a,b)=>(b.chatId===ELIO.chatId)-(a.chatId===ELIO.chatId)||(b.zeit||0)-(a.zeit||0)).slice(0,12), n=elioArtNeu("tabelle");
-      return `<div class="elio-mkopf">Daten aus Tabelle</div>`+(T.length?T.map(x=>`<button class="elio-mi" data-p="quelle" data-v="${esc0(x.id)}">${elioKachel(n[1],fi(n[2]))}<span>${esc0(x.titel)}</span></button>`).join(""):`<div class="elio-mleer">Noch keine Tabelle vorhanden</div>`)
-        +`<div class="elio-mtr"></div>`+mi("dtwerte","","Neue Tabelle für die Werte",PLUS.replace(/<svg[^>]*>|<\/svg>/g,"")); }
-    return ""; }
+  /* Bausteine für die Klappmenüs der Werkzeugleiste – die Menüs selbst liefern die Module (menues) */
+  const elioMenuPunkt=(p,v,t,ic)=>`<button class="elio-mi" data-p="${p}" data-v="${v}">${ic?sv(ic):""}<span>${t}</span></button>`;
+  const elioFarbwahl=(p,L,leer)=>`<div class="elio-swr">${L.map(c=>`<button class="elio-swb" data-p="${p}" data-v="${c}" style="--c:${c}" title="${c}"></button>`).join("")}</div>${elioMenuPunkt(p,"",leer)}`;
+  function elioPMenuHTML(m){ for(const x of ELIO_MODULE){ const f=x.menues&&x.menues[m]; if(f) return f(); } return ""; }
 
   /*ELIO_MODUL:dokument*/
   /*ELIO_MODUL:tabelle*/
   /*ELIO_MODUL:daten*/
-  function elioPBefehl(r,p,v){
-    if(r.art==="dokument"){ elioDkBefehl(p,v); return; }
-    if(r.art==="tabelle"){ if(p==="b"||p==="i"||p==="u") elioTbFormat(r,p); else if(p==="al"||p==="fg"||p==="bg"||p==="n") elioTbFormat(r,p,v); else if(p==="verb") elioTbVerbinden(r); else if(p==="diag") elioTbZuDaten(r);
-      const w=document.getElementById("elio-tbw"); if(w&&ELIO._ausAkt===r.id) w.focus({preventScroll:true}); return; }
-    if(r.art==="daten"){ if(p==="typ"||p==="quelle"){ r.inhalt=Object.assign({},r.inhalt,{[p]:v}); elioAusSpeichern(r); elioAusNeuZeichnen(r.id); }
-      else if(p==="dtwerte"){ const t=elioAusNeu("tabelle",r.titel==="Unbenannt"?"Werte":r.titel.replace(/^Diagramm: /,"")+" – Werte",{zeilen:[["Bezeichnung","Wert"]]},false); r.inhalt=Object.assign({},r.inhalt,{quelle:t.id}); elioAusSpeichern(r); elioAusOeffnen(t.id); } } }
+  function elioPBefehl(r,p,v){ const m=elioModulVon(r.art); if(m&&m.befehl) m.befehl(r,p,v); }
   /*ELIO_MODUL:whiteboard*/
   /* ---------- Elio (Claude) erstellt und ändert Ausgaben ---------- */
-  const ELIO_AUS_FELDER={
-    markdown:{type:"string",description:"nur dokument: kompletter Inhalt als Markdown (# Überschrift, ## Unterüberschrift, - Aufzählung, 1. Liste, **fett**, Tabellen mit | Spalte | Spalte |)"},
-    zeilen:{type:"array",items:{type:"array",items:{type:"string"}},description:"nur tabelle: alle Zeilen, erste Zeile = Spaltenköpfe. Zahlen mit Komma (0,82). Formeln wie in Excel mit ; als Trenner, z. B. =SUMME(C2:C9), =B2*C2, =MITTELWERT(D2:D8), =WENN(D2<=0,4;\"i.O.\";\"zu hoch\")"},
-    diagramm:{type:"object",description:"nur daten",properties:{typ:{type:"string",enum:["balken","linie","kreis"]},beschriftungen:{type:"array",items:{type:"string"}},reihen:{type:"array",items:{type:"object",properties:{name:{type:"string"},werte:{type:"array",items:{type:"number"}}},required:["werte"]}},einheit:{type:"string"}},required:["reihen"]},
-    elemente:{type:"array",description:"nur whiteboard: Zettel, Texte und Pfeile. Koordinaten in Punkten (Fläche etwa 0–1600 breit, 0–1000 hoch), Zettel etwa 220×150 mit 40 Abstand. Pfeile verbinden zwei Elemente über deren id.",
-      items:{type:"object",properties:{id:{type:"string"},typ:{type:"string",enum:["zettel","text","pfeil"]},text:{type:"string"},x:{type:"number"},y:{type:"number"},breite:{type:"number"},hoehe:{type:"number"},farbe:{type:"string",enum:["gelb","rosa","blau","gruen","orange","lila","weiss"]},von:{type:"string"},nach:{type:"string"}},required:["typ"]}}};
+  const elioUndListe=(L,und)=>L.length>1?L.slice(0,-1).join(", ")+und+L[L.length-1]:L.join("");
+  const ELIO_AUS_FELDER=Object.assign({},...elioAusgabeModule().map(m=>m.elio.felder));
   const ELIO_AUS_TOOLS=[
-    {name:"ausgabe_erstellen",description:"Erstellt eine Ausgabe, die rechts im Seitenbereich als eigener Reiter aufgeht und die der Mitarbeiter selbst weiterbearbeiten, exportieren und behalten kann: dokument (Bericht, Mängelbericht, Kundenmail, Angebotstext, Anleitung), tabelle (Materialliste, Messwerte, Stromkreisliste, Berechnung mit Formeln), daten (Diagramm aus Zahlen) oder whiteboard (Zettel und Pfeile: Ablauf, Planung, Brainstorming). Nur nutzen, wenn der Mitarbeiter so etwas haben will oder es klar besser ist als eine Chat-Antwort. Danach im Chat nur kurz sagen, was drin ist – den Inhalt nicht wiederholen.",
-      input_schema:{type:"object",properties:{art:{type:"string",enum:["dokument","tabelle","daten","whiteboard"]},titel:{type:"string",description:"kurz, ohne Schlusspunkt"},...ELIO_AUS_FELDER},required:["art","titel"]}},
+    {name:"ausgabe_erstellen",description:"Erstellt eine Ausgabe, die rechts im Seitenbereich als eigener Reiter aufgeht und die der Mitarbeiter selbst weiterbearbeiten, exportieren und behalten kann: "+elioUndListe(elioAusgabeModule().map(m=>m.elio.wofuer)," oder ")+". Nur nutzen, wenn der Mitarbeiter so etwas haben will oder es klar besser ist als eine Chat-Antwort. Danach im Chat nur kurz sagen, was drin ist – den Inhalt nicht wiederholen.",
+      input_schema:{type:"object",properties:{art:{type:"string",enum:elioAusgabeModule().map(m=>m.art)},titel:{type:"string",description:"kurz, ohne Schlusspunkt"},...ELIO_AUS_FELDER},required:["art","titel"]}},
     {name:"ausgabe_aendern",description:"Ändert eine bestehende Ausgabe aus diesem Chat. Immer den kompletten neuen Stand des passenden Felds schicken (nicht nur die Änderung) – Ausnahme: zeilen_anhaengen hängt bei großen Tabellen weitere Zeilen hinten an. Für Änderungswünsche an einer vorhandenen Ausgabe IMMER dies statt ausgabe_erstellen nutzen.",
-      input_schema:{type:"object",properties:{id:{type:"string"},titel:{type:"string"},...ELIO_AUS_FELDER,zeilen_anhaengen:{type:"array",items:{type:"array",items:{type:"string"}},description:"nur tabelle: diese Zeilen hinten anhängen (ohne Spaltenköpfe) – für große Tabellen aus PDFs in Teilen"}},required:["id"]}}];
-  function elioAusInhaltAus(art,inp,alt){
-    if(art==="dokument") return {html:elioMdHtml(inp.markdown||"")};
-    if(art==="tabelle") return {zeilen:(Array.isArray(inp.zeilen)?inp.zeilen:[]).slice(0,2000).map(z=>(Array.isArray(z)?z:[z]).map(c=>String(c==null?"":c))),breiten:alt&&alt.breiten};
-    if(art==="daten"){ const d=inp.diagramm||{}; return {typ:["balken","linie","kreis"].includes(d.typ)?d.typ:"balken",beschriftungen:(d.beschriftungen||[]).map(String),reihen:(d.reihen||[]).map(x=>({name:String(x.name||""),werte:(x.werte||[]).map(v=>+v||0)})),einheit:String(d.einheit||"")}; }
-    return {striche:elioWbAusElementen(inp.elemente,alt&&alt.striche),raster:(alt&&alt.raster)||"punkte",papier:alt&&alt.papier}; }
+      input_schema:{type:"object",properties:{id:{type:"string"},titel:{type:"string"},...ELIO_AUS_FELDER,...Object.assign({},...elioAusgabeModule().map(m=>m.elio.felderAendern||{}))},required:["id"]}}];
+  function elioAusInhaltAus(art,inp,alt){ return elioModulVon(art).elio.aus(inp,alt); }
   function elioAusWerkzeug(name,inp,erg){ erg.ausgaben=erg.ausgaben||[];
-    if(name==="ausgabe_erstellen"){ if(!ELIO_ARTEN[inp.art]) return {fehler:"Unbekannte Art"}; const rec=elioAusNeu(inp.art,inp.titel,elioAusInhaltAus(inp.art,inp,null),true);
+    if(name==="ausgabe_erstellen"){ if(!elioModulVon(inp.art)) return {fehler:"Unbekannte Art"}; const rec=elioAusNeu(inp.art,inp.titel,elioAusInhaltAus(inp.art,inp,null),true);
       if(!rec) return {fehler:"Konnte nicht erstellt werden"}; if(!erg.ausgaben.includes(rec.id)) erg.ausgaben.push(rec.id); return {ok:true,id:rec.id}; }
     if(name==="ausgabe_aendern"){ const x=elioAusGet(inp.id); if(!x) return {fehler:"Ausgabe "+inp.id+" gibt es nicht"};
       if(inp.titel) x.titel=String(inp.titel).trim()||x.titel;
-      const hat=x.art==="dokument"?inp.markdown!=null:x.art==="tabelle"?Array.isArray(inp.zeilen):x.art==="daten"?!!inp.diagramm:Array.isArray(inp.elemente);
-      if(hat){ if(ELIO._wb&&ELIO._wb.id===x.id) elioWbZu(); x.inhalt=elioAusInhaltAus(x.art,inp,x.inhalt); }
-      else if(x.art==="tabelle"&&Array.isArray(inp.zeilen_anhaengen)){ const alt=(x.inhalt&&x.inhalt.zeilen)||[];
-        x.inhalt={...(x.inhalt||{}),zeilen:[...alt,...inp.zeilen_anhaengen.map(z=>(Array.isArray(z)?z:[z]).map(c=>String(c==null?"":c)))].slice(0,5000)}; }
+      const m=elioModulVon(x.art); if(!m) return {fehler:"Für diese Ausgabe fehlt das Modul"};
+      if(m.elio.hat(inp)){ if(m.vorAenderung) m.vorAenderung(x); x.inhalt=elioAusInhaltAus(x.art,inp,x.inhalt); }
+      else if(m.elio.nachtrag) m.elio.nachtrag(x,inp);
       elioAusSpeichern(x); if(!erg.ausgaben.includes(x.id)) erg.ausgaben.push(x.id);
       if(POP){ const s=document.querySelector("#elio-seite .elio-sinhalt"); if(s&&ELIO._ausAkt===x.id) s.dataset.mount=""; elioAusOeffnen(x.id); }
       return {ok:true,id:x.id}; }
     return {fehler:"Unbekanntes Werkzeug"}; }
   function elioAusSystem(){ const L=elioAusChat(ELIO.chatId); const offen=(ELIO.reiter||[]).find(t=>t.id===ELIO.reiterAkt);
-    const kurz=x=>{ const i=x.inhalt||{};
-      if(x.art==="dokument") return elioHtmlMd(i.html).slice(0,6000);
-      if(x.art==="tabelle") return (i.zeilen||[]).slice(0,120).map((z,r)=>`${r+1}: `+z.map((c,k)=>c===""?"":`${elioSpalte(k)}=${c}`).filter(Boolean).join(" | ")).join("\n");
-      if(x.art==="daten"){ const d=elioDtDaten(x); return (i.quelle&&elioAusGet(i.quelle)?`(Werte kommen live aus Tabelle id=${i.quelle} – Werte dort ändern)\n`:"")+JSON.stringify({typ:d.typ,beschriftungen:d.beschriftungen,reihen:d.reihen,einheit:d.einheit}).slice(0,4000); }
-      return JSON.stringify(elioWbElemente(i.striche)).slice(0,5000); };
-    return `\n\nAUSGABEN: Mit ausgabe_erstellen kannst du Dokumente, Tabellen, Diagramme (daten) und Whiteboards erstellen; sie gehen rechts im Seitenbereich auf. Erfinde keine Messwerte oder Kundendaten – nimm nur, was im Chat steht oder der Mitarbeiter sagt; Platzhalter in eckigen Klammern sind ok. Normen nur sinngemäß, nicht wörtlich zitieren.`+
+    const kurz=x=>{ const m=elioModulVon(x.art); return m?m.elio.kurz(x):""; };
+    return `\n\nAUSGABEN: Mit ausgabe_erstellen kannst du ${elioUndListe(elioAusgabeModule().map(m=>m.elio.liste)," und ")} erstellen; sie gehen rechts im Seitenbereich auf. Erfinde keine Messwerte oder Kundendaten – nimm nur, was im Chat steht oder der Mitarbeiter sagt; Platzhalter in eckigen Klammern sind ok. Normen nur sinngemäß, nicht wörtlich zitieren.`+
 
       (L.length?`\nVorhandene Ausgaben in diesem Chat (aktueller Stand, der Mitarbeiter kann sie selbst geändert haben):\n`+L.map(x=>`--- id=${x.id} · ${x.art} · „${x.titel}“${offen&&offen.typ==="aus"&&offen.aid===x.id?" · GERADE OFFEN":""}\n${kurz(x)}`).join("\n"):""); }
 
@@ -1921,8 +1882,7 @@
       elioAusLoeschen(t.dataset.id); return; }
     if(a==="dzutab"){ const x=(ELIO.reiter||[]).find(q=>q.id===t.dataset.id); if(x&&x.d) elioDateiZuTabelle(x.d); return; }
     const r=akt(); if(!r) return;
-    if(a==="dkpdf") elioDkPdf(r); else if(a==="dkword") elioDkWord(r); else if(a==="tbcsv") elioTbCsv(r); else if(a==="tbxlsx") elioTbXlsx(r);
-    else if(a==="dtsvg") elioDtPng(r); else if(a==="dttab") elioDtZuTabelle(r); });
+    const m=elioModulVon(r.art), f=m&&m.aktionen&&m.aktionen[a]; if(f) f(r); });
   document.addEventListener("input",e=>{ const ti=e.target.closest&&e.target.closest('[data-aus="titel"]'); if(!ti) return; const r=elioAusGet(ELIO._ausAkt); if(!r) return;
     clearTimeout(ELIO._tiT); ELIO._tiT=setTimeout(()=>{ r.titel=ti.value.trim()||"Unbenannt"; elioAusSpeichern(r); },400); });
   document.addEventListener("keydown",e=>{ const ti=e.target.closest&&e.target.closest('[data-aus="titel"]'); if(ti&&e.key==="Enter"){ e.preventDefault(); ti.blur(); } });
@@ -2159,7 +2119,7 @@
     if(a==="tbald"){ elioDMenuZu(); if(typeof toast==="function") toast(t.dataset.t+" kommt mit der Anbindung an die Firmen-Daten."); return; }
     if(a==="gname"){ elioDMenuEingabe("Name für dieses Gerät",(()=>{ try{ return localStorage.getItem("elio_geraet")||""; }catch(e){ return ""; } })(),elioGeraetAuto().os,v=>{ try{ if(v) localStorage.setItem("elio_geraet",v.slice(0,40)); else localStorage.removeItem("elio_geraet"); }catch(e){} if(typeof toast==="function") toast("Gerät heißt jetzt „"+elioGeraet()+"“"); if(POP&&ELIO.einst) elioEinstAuf(); }); return; }
     if(a==="seite"){ if(ELIO.seite) { ELIO.seite=false; ELIO.seiteVoll=false; elioSeiteFill(); } else elioSeiteAuf(null); return; }
-    if(a==="webneu"){ elioDMenuZu(); elioSeiteAuf({typ:"web",titel:"Neue Seite",url:""}); return; }
+    { const f=ELIO_MODULE.map(m=>m.reiter&&m.reiter.aktionen&&m.reiter.aktionen[a]).find(Boolean); if(f){ f(t); return; } }
     if(a==="splus"){ elioDMenu("splus",t); return; }
     if(a==="konto"){ if(POP){ elioDMenuZu(); elioKontoAuf(); return; } elioDMenu("konto",t); return; }
     if(a==="ruhigum"){ const an=!elioRuhig(); try{ localStorage.setItem("elio_ruhig",an?"1":"0"); }catch(e){} elioRuhigAnwenden(); t.setAttribute("aria-checked",String(an)); const sw=t.querySelector(".schalter"); if(sw) sw.classList.toggle("an",an); if(typeof elioEinstGeaendert==="function") elioEinstGeaendert(); return; }
@@ -2215,12 +2175,6 @@
     if(a==="kabmelden"){ elioFrage("Abmelden?","Nicht abgeglichene Änderungen bleiben auf dem Gerät und werden nach der nächsten Anmeldung hochgeladen.","Abmelden","kabok"); return; }
     if(a==="kabok"){ elioDlgZu(); const B=elioKontoBruecke(); try{ B&&B.abmelden(); }catch(e){} return; }
     if(a==="seitevoll"){ ELIO.seiteVoll=!ELIO.seiteVoll; elioSeiteFill(); return; }
-    if(a==="webfenster"){ const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); if(r&&r.url){ r.hier=false; if(ELIO._webWin&&!ELIO._webWin.closed&&!t.closest(".elio-rhin")){ try{ ELIO._webWin.focus(); }catch(_){} } else elioWebFenster(r.url); elioSeiteFill(); } return; }
-    if(a==="webandock"){ if(!elioWebAndock()){ const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); if(r&&r.url) elioWebFenster(r.url); } return; }
-    if(a==="webzur"||a==="webvor"){ const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); if(r) elioWebGeh(r,a==="webzur"?-1:1); return; }
-    if(a==="webneu2"){ const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); if(r&&r.url){ if(r.hier){ const f=document.querySelector("#elio-seite .elio-rweb"); if(f) f.src=r.url; } else elioWebFenster(r.url); } return; }
-    if(a==="webhier"){ const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); if(r){ r.hier=true; elioSeiteFill(); } return; }
-    if(a==="webext"){ const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); const u=document.getElementById("elio-url"); const url=elioUrl((u&&u.value)||(r&&r.url)||""); if(url) try{ window.open(url,"_blank","noopener"); }catch(_){} return; }
     if(a==="reiter"){ if(e.target.closest&&e.target.closest(".elio-rex")) return; ELIO.reiterAkt=t.dataset.id; const r=(ELIO.reiter||[]).find(x=>x.id===t.dataset.id); if(r&&r.typ==="web"&&r.url&&!r.hier&&ELIO._webWin&&!ELIO._webWin.closed){ try{ ELIO._webWin.location.href=r.url; }catch(_){ elioWebFenster(r.url); } elioWebAndock(); } elioSeiteFill(); return; }
     if(a==="reiterzu"){ if(e.stopPropagation) e.stopPropagation(); elioReiterZu(t.dataset.id); return; }
     if(a==="dgross"){ const r=(ELIO.reiter||[]).find(x=>x.id===t.dataset.id); if(r&&r.d) elioOeffneDatei(r.d); return; }

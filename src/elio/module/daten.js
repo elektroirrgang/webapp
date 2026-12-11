@@ -43,3 +43,21 @@
     const B=d.beschriftungen||[], R=d.reihen||[], n=Math.max(B.length,...R.map(x=>x.werte.length),0);
     const t=elioAusNeu("tabelle",r.titel.replace(/^Diagramm: /,"")+" – Werte",{zeilen:[["",...R.map(x=>x.name||"")],...Array.from({length:n},(_,i)=>[String(B[i]==null?"":B[i]),...R.map(x=>x.werte[i]==null?"":elioZahlText(+x.werte[i]))])]},false);
     r.inhalt=Object.assign({},d,{quelle:t.id}); elioAusSpeichern(r); elioAusOeffnen(t.id); }
+  /* ---- Anmeldung im Baukasten ---- */
+  elioModul({ art:"daten", reihe:30, ausgabe:true, name:"Daten", mehrzahl:"Daten", farbe:"#E5484D",
+    glyph:"M8.42 3.00L11.25 2.93L11.75 3.07L12.02 3.25L12.75 4.12L12.90 4.50L12.90 5.25L13.00 5.55L13.25 5.77L13.62 5.89L15.50 5.92L16.12 6.16L16.90 7.00L17.14 7.62L17.12 15.50L16.98 15.88L16.37 16.62L16.00 16.92L15.50 17.08L4.50 17.08L3.88 16.84L3.10 16.00L2.86 15.38L2.88 10.50L3.02 10.12L3.63 9.38L4.00 9.09L4.62 8.90L6.38 8.87L6.75 8.72L6.96 8.50L7.07 8.12L7.08 4.62L7.26 4.12L8.00 3.23L8.38 3.01ZM9.50 4.23L9.12 4.42L8.92 4.62L8.79 5.00L8.69 15.12L8.78 15.38L8.88 15.50L9.25 15.70L10.00 15.82L10.62 15.74L11.00 15.58L11.22 15.38L11.31 15.12L11.22 5.00L11.08 4.62L10.75 4.34L10.25 4.18L9.62 4.20ZM13.62 7.23L13.25 7.41L13.09 7.62L13.02 8.00L13.01 15.12L13.08 15.38L13.29 15.62L13.62 15.77L14.38 15.79L15.12 15.60L15.42 15.38L15.52 15.12L15.52 7.88L15.38 7.57L15.00 7.35L14.12 7.19L13.75 7.20ZM5.38 10.25L4.88 10.40L4.58 10.62L4.48 10.88L4.48 15.12L4.62 15.43L5.00 15.65L5.88 15.81L6.50 15.73L6.75 15.59L6.92 15.37L6.99 15.00L6.97 10.88L6.84 10.50L6.62 10.32L6.25 10.20L5.50 10.23Z",
+    slash:[{reihe:30,eintrag:()=>["daten","Daten","Diagramm oder Dashboard aus Zahlen oder einer Tabelle",()=>elioKachel(elioArtNeu("daten")[1],fi(elioArtNeu("daten")[2])),{elio:"ausneu",art:"daten"},"diagramm dashboard chart grafik"]}],
+    leer:()=>({typ:"balken",beschriftungen:[],reihen:[],einheit:""}),
+    html:elioDtHTML, nach:elioDtNach,
+    menues:{
+      dtq:()=>{ const T=Object.values(elioAusAlle()).filter(x=>x.art==="tabelle").sort((a,b)=>(b.chatId===ELIO.chatId)-(a.chatId===ELIO.chatId)||(b.zeit||0)-(a.zeit||0)).slice(0,12), n=elioArtNeu("tabelle");
+      return `<div class="elio-mkopf">Daten aus Tabelle</div>`+(T.length?T.map(x=>`<button class="elio-mi" data-p="quelle" data-v="${esc0(x.id)}">${elioKachel(n[1],fi(n[2]))}<span>${esc0(x.titel)}</span></button>`).join(""):`<div class="elio-mleer">Noch keine Tabelle vorhanden</div>`)
+        +`<div class="elio-mtr"></div>`+elioMenuPunkt("dtwerte","","Neue Tabelle für die Werte",PLUS.replace(/<svg[^>]*>|<\/svg>/g,"")); } },
+    befehl:(r,p,v)=>{ if(p==="typ"||p==="quelle"){ r.inhalt=Object.assign({},r.inhalt,{[p]:v}); elioAusSpeichern(r); elioAusNeuZeichnen(r.id); }
+      else if(p==="dtwerte"){ const t=elioAusNeu("tabelle",r.titel==="Unbenannt"?"Werte":r.titel.replace(/^Diagramm: /,"")+" – Werte",{zeilen:[["Bezeichnung","Wert"]]},false); r.inhalt=Object.assign({},r.inhalt,{quelle:t.id}); elioAusSpeichern(r); elioAusOeffnen(t.id); } },
+    aktionen:{ dtsvg:elioDtPng, dttab:elioDtZuTabelle },
+    elio:{ wofuer:"daten (Diagramm aus Zahlen)", liste:"Diagramme (daten)",
+      felder:{ diagramm:{type:"object",description:"nur daten",properties:{typ:{type:"string",enum:["balken","linie","kreis"]},beschriftungen:{type:"array",items:{type:"string"}},reihen:{type:"array",items:{type:"object",properties:{name:{type:"string"},werte:{type:"array",items:{type:"number"}}},required:["werte"]}},einheit:{type:"string"}},required:["reihen"]} },
+      aus:inp=>{ const d=inp.diagramm||{}; return {typ:["balken","linie","kreis"].includes(d.typ)?d.typ:"balken",beschriftungen:(d.beschriftungen||[]).map(String),reihen:(d.reihen||[]).map(x=>({name:String(x.name||""),werte:(x.werte||[]).map(v=>+v||0)})),einheit:String(d.einheit||"")}; },
+      hat:inp=>!!inp.diagramm,
+      kurz:x=>{ const i=x.inhalt||{}, d=elioDtDaten(x); return (i.quelle&&elioAusGet(i.quelle)?`(Werte kommen live aus Tabelle id=${i.quelle} – Werte dort ändern)\n`:"")+JSON.stringify({typ:d.typ,beschriftungen:d.beschriftungen,reihen:d.reihen,einheit:d.einheit}).slice(0,4000); } } });
