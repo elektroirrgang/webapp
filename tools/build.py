@@ -1,6 +1,11 @@
 import base64, datetime, json, pathlib, shutil, subprocess
 
 root = pathlib.Path(__file__).resolve().parent.parent
+import sys as _sys; _sys.path.insert(0, str(root / "tools")); import elio_css as _elio_css
+def _elio_js():   # Elio: Stil aus src/elio/{gemeinsam,mobil,desktop}.css einsetzen (Max 11.12.2026: Desktop und Mobil getrennt)
+    t = (root / "src/elio.js").read_text(encoding="utf-8")
+    assert "/*ELIO_CSS*/" in t
+    return t.replace("/*ELIO_CSS*/", _elio_css.baue(root))
 b64 = lambda p: base64.b64encode((root / p).read_bytes()).decode()
 import hashlib, re
 # Versionsnummer wird von Hand in der Datei VERSION gepflegt (Major.Minor.Patch, 1.0.0 = mit Synchronisation)
@@ -139,7 +144,7 @@ def baue(quelle, ziel, icon):
     html = html.replace("/*ABGLEICH*/", (root / "src/abgleich.js").read_text(encoding="utf-8"))
     html = html.replace("/*ANSCHLUSS*/", (root / "src/anschluss.js").read_text(encoding="utf-8").replace("/*MFTSVG*/\"\"", json.dumps((root / "src/geraete/pruefgeraet.svg").read_text(encoding="utf-8"), ensure_ascii=False)).replace("/*FEVSVG*/\"\"", json.dumps((root / "src/geraete/fev300.svg").read_text(encoding="utf-8"), ensure_ascii=False)))
     html = html.replace("/*FILTER*/", (root / "src/filter.js").read_text(encoding="utf-8"))
-    html = html.replace("/*KUNDE*/", (root / "src/kunde.js").read_text(encoding="utf-8") + "\n" + (root / "src/funktionen.js").read_text(encoding="utf-8") + "\n" + (root / "src/parken.js").read_text(encoding="utf-8") + "\n" + (root / "src/standort.js").read_text(encoding="utf-8") + "\n" + (root / "src/kdimport.js").read_text(encoding="utf-8") + "\n" + (root / "src/ki.js").read_text(encoding="utf-8") + "\n" + (root / "src/handbuch-link.js").read_text(encoding="utf-8") + "\n" + (root / "src/suche.js").read_text(encoding="utf-8") + "\n" + (root / "src/foto-markieren.js").read_text(encoding="utf-8") + "\n" + (root / "src/plausi.js").read_text(encoding="utf-8") + "\n" + (root / "src/rechner.js").read_text(encoding="utf-8") + "\n" + (root / "src/scanner.js").read_text(encoding="utf-8") + "\n" + (root / "src/bilder-sp.js").read_text(encoding="utf-8") + "\n" + (root / "src/elio.js").read_text(encoding="utf-8") + "\n" + (root / "src/hochformat.js").read_text(encoding="utf-8"))
+    html = html.replace("/*KUNDE*/", (root / "src/kunde.js").read_text(encoding="utf-8") + "\n" + (root / "src/funktionen.js").read_text(encoding="utf-8") + "\n" + (root / "src/parken.js").read_text(encoding="utf-8") + "\n" + (root / "src/standort.js").read_text(encoding="utf-8") + "\n" + (root / "src/kdimport.js").read_text(encoding="utf-8") + "\n" + (root / "src/ki.js").read_text(encoding="utf-8") + "\n" + (root / "src/handbuch-link.js").read_text(encoding="utf-8") + "\n" + (root / "src/suche.js").read_text(encoding="utf-8") + "\n" + (root / "src/foto-markieren.js").read_text(encoding="utf-8") + "\n" + (root / "src/plausi.js").read_text(encoding="utf-8") + "\n" + (root / "src/rechner.js").read_text(encoding="utf-8") + "\n" + (root / "src/scanner.js").read_text(encoding="utf-8") + "\n" + (root / "src/bilder-sp.js").read_text(encoding="utf-8") + "\n" + _elio_js() + "\n" + (root / "src/hochformat.js").read_text(encoding="utf-8"))
     html = html.replace("/*ECHECKPRUEF*/", (root / "src/lbx-zip.js").read_text(encoding="utf-8") + "\n" + (root / "src/echeck-pruef.js").read_text(encoding="utf-8") + "\n" + (root / "src/wisch.js").read_text(encoding="utf-8") + "\n" + (root / "src/netzplan.js").read_text(encoding="utf-8") + "\n" + (root / "src/netzmessen.js").read_text(encoding="utf-8"))
     html = html.replace("/*LEGENDE*/", (root / "src/legende.js").read_text(encoding="utf-8") + "\n" + _kat_js)
     html = html.replace("<!--ECHECK_PLAKETTE-->", "data:image/jpeg;base64," + b64("brand/echeck-plakette.jpg"))
