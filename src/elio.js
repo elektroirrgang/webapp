@@ -220,7 +220,18 @@
     if(n==="ausgabe_erstellen") return `Erstellt ${ELIO_ART_TXT[i.art]||"Ausgabe"}: „${kurz(i.titel)}“`;
     if(n==="ausgabe_aendern") return Array.isArray(i.zeilen_anhaengen)?`Hängt ${i.zeilen_anhaengen.length} Zeilen an`:"Ändert die Ausgabe";
     return "Arbeitet …"; }
-  function elioSchrittZeig(t){ ELIO._schritt=t; const d=document.getElementById("elio-denke"); if(d) d.textContent=t; elioDotSag(t.length>34?t.slice(0,33)+"…":t); }
+  /* Laufzeile unten im Verlauf wie bei Claude (Max 11.12.2026): Punkte, aktueller Schritt, mitlaufende Zeit, aufklappbar mit
+     allen Schritten. Oben an der Figur bleibt die Pille. */
+  function elioDauerTxt(s){ s=Math.max(0,Math.round(s||0)); return s<60?s+" Sek.":Math.floor(s/60)+" Min. "+(s%60)+" Sek."; }
+  const ELIO_PKT='<span class="elio-lpk"><i></i><i></i><i></i><i></i></span>';
+  function elioLaufListe(L,aus){ let ai=0; const A=aus||[];
+    return `<div class="elio-schl">${L.map(x=>{ const t=typeof x==="string"?x:x.t; let th="";
+      if(/^Erstellt /.test(t)&&A[ai]){ const r=elioAusGet(A[ai++]); if(r){ const n=elioArtNeu(r.art); th=`<button class="elio-schth" data-elio="ausauf" data-id="${esc0(r.id)}" title="Öffnen">${elioKachel(n[1],fi(n[2]))}</button>`; } }
+      return `<div class="elio-schz"><span>${esc0(t)}</span>${th}</div>`; }).join("")}</div>`; }
+  function elioLaufHTML(){ const L=ELIO._lauf||{schritte:[],start:Date.now()}, t=ELIO._schritt||NAME+" denkt nach …";
+    return `<div class="elio-lauf" id="elio-denke"><button class="elio-lkz" data-elio="laufauf"${L.schritte.length?"":" disabled"}>${ELIO_PKT}<span class="elio-lt" id="elio-lauf-t">${esc0(t)}</span><span class="elio-lz" id="elio-lauf-z">${elioDauerTxt((Date.now()-L.start)/1000)}</span>${L.schritte.length?`<span class="elio-lch${L.auf?" auf":""}">›</span>`:""}</button>${L.auf&&L.schritte.length?elioLaufListe(L.schritte):""}</div>`; }
+  function elioLaufNeu(){ const d=document.getElementById("elio-denke"); if(d) d.outerHTML=elioLaufHTML(); }
+  function elioSchrittZeig(t){ ELIO._schritt=t; if(ELIO._lauf) ELIO._lauf.schritte.push(t); elioLaufNeu(); elioDotSag(t.length>34?t.slice(0,33)+"…":t); }
   /* Modell-Anschluss: Elio spricht intern immer dasselbe Format (Inhalt-Blöcke text / tool_use / tool_result);
      je KI gibt es einen Übersetzer. Neue KI (nexilo, lokal) = nur einen Anschluss ergänzen. */
   function elioAnschluss(){ return ELIO.modell==="lokal"?"openai":"claude"; }
@@ -345,7 +356,9 @@
   function elioDotAha(){ clearTimeout(DOT.wartT); elioNeoDo("elio-neo-kopf",n=>{ try{ n.setLamp(true,{durationMs:120}); setTimeout(()=>n.setLamp(false,{durationMs:260}),1100); }catch(e){} }); elioDotCue("aha",640); }
   function elioDotFehler(){ clearTimeout(DOT.wartT); elioDotCue("failed",1100); }
   function elioDotTippt(){ DOT.tippt=true; clearTimeout(DOT.tippT); DOT.tippT=setTimeout(()=>{ DOT.tippt=false; elioDotSetz(); },800); elioDotSetz(); }
-  function elioDenk(an){ document.querySelectorAll("#elio-root .elio-kf").forEach(e=>e.classList.toggle("denkt",an)); if(an) elioDotSag("Denkt nach …"); }
+  function elioDenk(an){ document.querySelectorAll("#elio-root .elio-kf").forEach(e=>e.classList.toggle("denkt",an)); if(an) elioDotSag("Denkt nach …");
+    clearInterval(ELIO._laufT);
+    if(an){ ELIO._lauf={start:Date.now(),schritte:[],auf:false}; ELIO._laufT=setInterval(()=>{ const z=document.getElementById("elio-lauf-z"); if(z&&ELIO._lauf) z.textContent=elioDauerTxt((Date.now()-ELIO._lauf.start)/1000); },1000); } }
   /* Blase unter Dot: was Elio gerade macht (nur PC-Fenster) */
   function elioDotSag(t,dauer){ const b=document.getElementById("elio-dotblase"); if(!b) return; clearTimeout(ELIO._dotT);
     if(!t){ b.classList.remove("an"); return; } b.textContent=t; b.classList.add("an"); if(dauer) ELIO._dotT=setTimeout(()=>b.classList.remove("an"),dauer); }
@@ -369,7 +382,7 @@
     const pill=document.getElementById("elio-pill"); if(pill&&SR) pill.classList.remove("hat");
     ELIO.verlauf.push({von:"ich",text:txt,bilder:bld.length?bld:null,dateien:dat.length?dat:null}); ELIO.denkt=true; elioBody(); elioRunter(); elioDenk(true);
     DOT.tippt=false; clearTimeout(DOT.tippT); elioDotSetz();   /* Dot: nachdenken */
-    const fertig=m=>{ ELIO.denkt=false; elioDenk(false);
+    const fertig=m=>{ if(ELIO._lauf&&!m.fehler) m.dauer=Math.max(1,Math.round((Date.now()-ELIO._lauf.start)/1000)); ELIO.denkt=false; elioDenk(false);
       if(m.fehler) elioDotFehler(); else if(m.aktion||(m.ausgaben&&m.ausgaben.length)) elioDotAha();   /* Aha nur bei echtem Ergebnis (Verteiler angelegt, Ausgabe erstellt) */
       if(m.fehler){ elioDotSag("Hat nicht geklappt",2600); ELIO.verlauf.push(m); elioBody(); elioRunter(); elioSichern(); return; }
       m.streaming=true; m.voll=m.text; m.text=""; ELIO.streamt=true; ELIO.verlauf.push(m); elioBody(); elioRunter(); elioStream(m); elioSichern(); elioDotSetz(); };
@@ -600,7 +613,7 @@
   function elioSichern(){ if(!ELIO.verlauf.length) return;
     const id=ELIO.chatId||("c"+Date.now()); ELIO.chatId=id;
     const erste=ELIO.verlauf.find(m=>m.von==="ich"); const titel=((erste&&erste.text)||"Gespräch").slice(0,48)||"Foto-Frage";
-    const verlauf=ELIO.verlauf.filter(m=>!m.lade).map(m=>({von:m.von,text:(m.von==="elio")?(m.voll||m.text):m.text,quellen:m.quellen||null,aktion:m.aktion||null,ausgaben:m.ausgaben||null,karten:m.karten||null,schritte:m.schritte||null,bilder:m.bilder||null,dateien:m.dateien||null,fehler:!!m.fehler,zustimmung:!!m.zustimmung,vorschau:!!m.vorschau}));
+    const verlauf=ELIO.verlauf.filter(m=>!m.lade).map(m=>({von:m.von,text:(m.von==="elio")?(m.voll||m.text):m.text,quellen:m.quellen||null,aktion:m.aktion||null,ausgaben:m.ausgaben||null,karten:m.karten||null,schritte:m.schritte||null,dauer:m.dauer||null,bilder:m.bilder||null,dateien:m.dateien||null,fehler:!!m.fehler,zustimmung:!!m.zustimmung,vorschau:!!m.vorschau}));
     const alt=ELIO.chats.find(c=>c.id===id), ger=Array.from(new Set([...((alt&&alt.geraete)||[]),elioGeraet()]));
     /* Nur wenn sich wirklich etwas geändert hat, rückt der Chat nach oben (Max 11.12.2026: beim bloßen Wechseln sprang die Liste) */
     const sigV=V=>JSON.stringify((V||[]).map(m=>[m.von,m.text||"",(m.bilder||[]).length,(m.dateien||[]).length,(m.ausgaben||[]).length])), gleich=!!alt&&sigV(alt.verlauf)===sigV(verlauf), bezGleich=!!alt&&JSON.stringify(alt.bezug||null)===JSON.stringify(ELIO.bezug||null);
@@ -619,7 +632,7 @@
     ELIO.reiter=z?z.reiter:[]; ELIO.reiterAkt=z?z.akt:null; ELIO.seite=!!(z&&z.seite&&z.reiter.length); ELIO.seiteVoll=!!(ELIO.seite&&z.voll);
     try{ elioSeiteFill(); }catch(e){} }
   function elioChatOeffnen(id){ elioSichern(); const c=ELIO.chats.find(x=>String(x.id)===String(id)); if(!c) return; const _alt=ELIO.chatId;
-    ELIO.verlauf=(c.verlauf||[]).map(m=>({von:m.von,text:m.text,quellen:m.quellen,aktion:m.aktion,ausgaben:m.ausgaben,karten:m.karten,schritte:m.schritte,bilder:m.bilder,dateien:m.dateien,fehler:m.fehler,zustimmung:m.zustimmung,vorschau:m.vorschau}));
+    ELIO.verlauf=(c.verlauf||[]).map(m=>({von:m.von,text:m.text,quellen:m.quellen,aktion:m.aktion,ausgaben:m.ausgaben,karten:m.karten,schritte:m.schritte,dauer:m.dauer,bilder:m.bilder,dateien:m.dateien,fehler:m.fehler,zustimmung:m.zustimmung,vorschau:m.vorschau}));
     ELIO.chatId=c.id; ELIO.bezug=c.bezug||null; if(POP) elioSeiteWechsel(_alt,c.id); elioBezugChipNeu(); ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
     if(!POP) elioDraw(false); elioPop(null); elioBody(); elioRunter(); elioDrawFill(); elioHistPush(String(c.id)); elioKopfFill(); elioUiSichern(); }
   function elioLeeren(){ elioWegMerk(ELIO.chats.map(c=>String(c.id))); ELIO.chats=[]; try{ localStorage.removeItem("elio_chats"); }catch(e){}
@@ -1316,7 +1329,7 @@
     const akt=m.aktion?`<div class="elio-q"><button class="elio-quelle" data-elio="vtauf" data-g="${esc0(m.aktion.g)}" data-id="${esc0(m.aktion.id)}"><span class="elio-bk">${BOOK}</span><span class="elio-qt"><b>${esc0(m.aktion.t)}</b><small>Zum Öffnen tippen</small></span></button></div>`:"";
     const ausg=(m.ausgaben&&m.ausgaben.length)?`<div class="elio-q elio-ausq">${m.ausgaben.map(id=>elioAusKarte(id)).join("")}</div>`:"";
     const karten=(m.karten&&m.karten.length)?m.karten.map((k,ki)=>{ if(k.typ==="material"){ if(k.status==="offen"){ elioMatVorbelegen(k); if(!ELIO._matOpt) setTimeout(()=>elioMatOptLaden(),0); } return elioMatKarte(k,mi,ki); } if(k.typ!=="termin") return ""; if(k.status==="offen"){ elioTerminVorbelegen(k); if(!ELIO._kalOpt) setTimeout(()=>elioKalOptLaden(),0); } return elioTerminKarte(k,mi,ki); }).join(""):"";
-    const schr=(m.schritte&&m.schritte.length)?`<details class="elio-schr"><summary>${m.schritte.length===1?"1 Schritt":m.schritte.length+" Schritte"}</summary><ol>${m.schritte.map(x=>`<li>${esc0(x)}</li>`).join("")}</ol></details>`:"";
+    const schr=(m.schritte&&m.schritte.length)?`<details class="elio-schr"><summary>${ELIO_PKT}<span class="elio-lt">${m.schritte.length===1?"1 Schritt ausgeführt":m.schritte.length+" Schritte ausgeführt"}</span>${m.dauer?`<span class="elio-lz">${elioDauerTxt(m.dauer)}</span>`:""}<span class="elio-lch">›</span></summary>${elioLaufListe(m.schritte,m.ausgaben)}</details>`:"";
     return `${schr}<div class="elio-b elio ${m.fehler?"fehler":""}">${m.fehler?elioFett(m.text):elioReich(m.text)}${verb}</div>${karten}${ausg}${akt}${quellen}`;
   }
   function elioBody(){ const el=document.getElementById("elio-body"); if(!el) return; elioFussBeob();
@@ -1329,7 +1342,7 @@
     }
     el.classList.remove("leer"); { const _p=document.getElementById("elio-panel"); if(_p) _p.classList.remove("leer"); }
     setTimeout(elioRunterKnopf,0);
-    el.innerHTML=ELIO.verlauf.map(elioBlase).join("")+(ELIO.denkt?`<div class="elio-denke" id="elio-denke">${esc0(ELIO._schritt||NAME+" denkt nach …")}</div>`:"");
+    el.innerHTML=ELIO.verlauf.map(elioBlase).join("")+(ELIO.denkt?elioLaufHTML():"");
   }
   /* Höhe der schwebenden Eingabe merken, damit der Verlauf unten genug Luft hat */
   function elioFussBeob(){ if(!POP||ELIO._fussRO||!window.ResizeObserver) return; const f=document.querySelector("#elio-panel .elio-fuss"), p=document.getElementById("elio-panel"); if(!f||!p) return;
@@ -2396,6 +2409,7 @@
     if(a==="seitevoll"){ ELIO.seiteVoll=!ELIO.seiteVoll; elioSeiteFill(); return; }
     if(a==="reiter"){ if(e.target.closest&&e.target.closest(".elio-rex")) return; ELIO.reiterAkt=t.dataset.id; const r=(ELIO.reiter||[]).find(x=>x.id===t.dataset.id), mr=elioModulReiter(r&&r.typ); if(mr&&mr.reiter.aktiviert) mr.reiter.aktiviert(r); elioSeiteFill(); return; }
     if(a==="reiterzu"){ if(e.stopPropagation) e.stopPropagation(); elioReiterZu(t.dataset.id); return; }
+    if(a==="laufauf"){ if(ELIO._lauf){ ELIO._lauf.auf=!ELIO._lauf.auf; elioLaufNeu(); } return; }
     if(a==="runter"){ const b=document.getElementById("elio-body"); if(b) b.scrollTo({top:b.scrollHeight,behavior:"smooth"}); return; }
     if(a==="bzoom"||a==="bdlm"||a==="bzset"||a==="bkopie"){ const r=(ELIO.reiter||[]).find(x=>x.id===t.dataset.id); if(!r) return;
       if(a==="bzoom"){ elioSlMenu("bzoom",elioBildZoomMenuHTML(r),t); return; }
