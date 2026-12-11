@@ -746,3 +746,6 @@
     .elio-kf.denkt .sp{animation:elioTwink2 1.3s ease-in-out infinite}
     @keyframes elioTwink2{0%{transform:scale(.8) rotate(0);opacity:.8}50%{transform:scale(1.14) rotate(45deg);opacity:1}100%{transform:scale(.8) rotate(90deg);opacity:.8}}
     @media (prefers-reduced-motion:reduce){.elio-spark .sp{animation:none!important}}
+    /* Menüs im Dark Mode heller als der Grund (Max 11.12.2026: „zu dunkel“) – eine Stufe über der Seitenleiste */
+    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .elio-dmenu,:root:not([data-theme="light"]) .elio-msub,:root:not([data-theme="light"]) .elio-cmenu{background:var(--sc-highest,#353537)!important}}
+    :root[data-theme="dark"] .elio-dmenu,:root[data-theme="dark"] .elio-msub,:root[data-theme="dark"] .elio-cmenu{background:var(--sc-highest,#353537)!important}
