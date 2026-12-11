@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.309">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.310">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -10726,6 +10726,14 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-reaktw .elio-reaktb{margin:0}
     .elio-reaktb.vonelio{display:inline-flex;align-items:center;gap:5px;cursor:default;background:color-mix(in srgb,var(--erot,#E11D2F) 10%,var(--sc-high))}
     .elio-reaktb.vonelio small{font-size:11px;font-weight:700;color:var(--erot,#E11D2F)}
+    /* Hautton: Punkt an Emojis mit Varianten, Leiste mit 6 Tönen */
+    .elio-reakte.tf{position:relative}
+    .elio-reakte.tf::after{content:"";position:absolute;right:5px;bottom:5px;width:4px;height:4px;border-radius:50%;background:var(--erot,#E11D2F);opacity:.7}
+    .elio-dmenu:has(.elio-emoton){overflow:visible}
+    .elio-emoton{position:absolute;z-index:3;display:flex;gap:2px;padding:4px;background:var(--surface,#fff);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.22)}
+    .elio-emoton .elio-reakte{width:42px;height:42px;font-size:24px}
+    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .elio-emoton{background:var(--sc-highest,#353537)}}
+    :root[data-theme="dark"] .elio-emoton{background:var(--sc-highest,#353537)}
 
 /* ---- Mobil ---- */
 /* Elio Mobil (Handy und iPad) – Regeln hier treffen nur die mobile Oberfläche – wird vom Build in src/elio.js eingesetzt (tools/elio_css.py). */
@@ -12391,12 +12399,32 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     ["Zeichen","⚠️ ⛔️ 🚸 🚫 📵 🚷 ☢️ 📛 ✔️ ✅️ ☑️ ❌️ ❎️ ✖️ ‼️ ⁉️ ❓️ ❗️ ❔️ ❕️ ➕️ ➖️ ➗️ 🟰 💯 💬 💭 🆗 🆕 🔴 🟠 🟡 🟢 🔵 ⚪ ⚫"]];
   const elioEmoAlle=()=>[...new Set(ELIO_EMO_BIB.flatMap(g=>g[1].split(" ")))];
   function elioEmoZuletzt(){ try{ return JSON.parse(localStorage.getItem("elio_emo_zuletzt")||"[]")||[]; }catch(e){ return []; } }
-  function elioEmoMerken(x){ const L=[x,...elioEmoZuletzt().filter(y=>y!==x)].slice(0,12); elioLSSet("elio_emo_zuletzt",L); }
+  function elioEmoMerken(x){ x=elioEmoTonFaehig(x)?elioEmoBasis(x):x; const L=[x,...elioEmoZuletzt().map(y=>elioEmoTonFaehig(y)?elioEmoBasis(y):y).filter(y=>y!==x)].slice(0,12); elioLSSet("elio_emo_zuletzt",L); }
   function elioEmoVorschlag(){ const L=[...ELIO_EMO_STD], z=elioEmoZuletzt().filter(x=>!L.includes(x)).slice(0,2);
     const A=[...new Set(ELIO_EMO_BIB.slice(0,5).flatMap(g=>g[1].split(" ")))].filter(x=>!L.includes(x)&&!z.includes(x)), neu=A[Math.floor(Math.random()*A.length)];
     L.push(neu); z.forEach(x=>L.push(x)); for(const f of ["😂","🤔","🔥"]) if(L.length<5&&!L.includes(f)) L.push(f); return L.slice(0,5); }
-  function elioEmoLeiste(m){ return `<div class="elio-reakt">${elioEmoVorschlag().map(x=>`<button class="elio-reakte${m.reakt===x?" an":""}" data-elio="reakt" data-e="${x}">${x}</button>`).join("")}<button class="elio-reakte plus" data-elio="emobib" title="Alle Emojis">${sv('<path d="M12 5v14M5 12h14"/>')}</button></div>`; }
-  function elioEmoBibHTML(m){ return `<div class="elio-emobib">${ELIO_EMO_BIB.map(([t,l])=>`<div class="elio-emot">${t}</div><div class="elio-emog">${l.split(" ").map(x=>`<button class="elio-reakte${m.reakt===x?" an":""}" data-elio="reakt" data-e="${x}">${x}</button>`).join("")}</div>`).join("")}</div>`; }
+  /* Hautton (Max 11.12.2026, wie die Samsung-Tastatur): Emojis mit Hautton haben einen kleinen Punkt; lange drücken oder Rechtsklick
+     zeigt die 6 Varianten. Die Wahl merkt sich Elio je Emoji und zeigt es danach in diesem Ton. */
+  const ELIO_TON=["","🏻","🏼","🏽","🏾","🏿"];
+  const ELIO_TON_FAEHIG=new Set("👍 👎 👏 🙏 🤝 💪 🦵 🦶 👋 🤚 ✋ 🖐 👌 🤌 🤏 ✌ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 👇 ☝ 🫵 👊 ✊ 🤛 🤜 🙌 👐 🤲 🫶 🫷 🫸 🫱 🫲 🫳 🫴 ✍ 💅 🤳 👂 👃 🤷 🤦 🙋 🙆 🙅 💁 🙇 🧑 👨 👩 👷 💂 🕵 🧔 👶 🧒 👦 👧".split(" "));
+  const elioEmoBasis=x=>String(x).replace(/[\u{1F3FB}-\u{1F3FF}]/gu,"");
+  const elioEmoErst=x=>[...elioEmoBasis(x)][0].replace(/\uFE0F/g,"");
+  const elioEmoTonFaehig=x=>ELIO_TON_FAEHIG.has(elioEmoErst(x));
+  function elioEmoMitTon(x,t){ const b=elioEmoBasis(x); if(!t) return b; const c=[...b][0]; return c+t+b.slice(c.length).replace(/^\uFE0F/,""); }
+  function elioEmoTonMap(){ try{ return JSON.parse(localStorage.getItem("elio_emo_ton")||"{}")||{}; }catch(e){ return {}; } }
+  function elioEmoAnz(x){ if(!elioEmoTonFaehig(x)) return x; const M=elioEmoTonMap(), b=elioEmoBasis(x); return M[b]!=null?elioEmoMitTon(b,ELIO_TON[M[b]]||""):x; }
+  function elioEmoKnopf(x,m){ const a=elioEmoAnz(x), tf=elioEmoTonFaehig(x); return `<button class="elio-reakte${m&&m.reakt===a?" an":""}${tf?" tf":""}" data-elio="reakt" data-e="${a}"${tf?` data-tb="${elioEmoBasis(x)}"`:""}>${a}</button>`; }
+  function elioEmoLeiste(m){ return `<div class="elio-reakt">${elioEmoVorschlag().map(x=>elioEmoKnopf(x,m)).join("")}<button class="elio-reakte plus" data-elio="emobib" title="Alle Emojis">${sv('<path d="M12 5v14M5 12h14"/>')}</button></div>`; }
+  function elioEmoBibHTML(m){ return `<div class="elio-emobib">${ELIO_EMO_BIB.map(([t,l])=>`<div class="elio-emot">${t}</div><div class="elio-emog">${l.split(" ").map(x=>elioEmoKnopf(x,m)).join("")}</div>`).join("")}</div>`; }
+  function elioEmoTonZeig(btn){ const menu=btn.closest(".elio-dmenu"); if(!menu) return; const alt=menu.querySelector(".elio-emoton"); if(alt) alt.remove();
+    const b=btn.dataset.tb, mr=menu.getBoundingClientRect(), r=btn.getBoundingClientRect(), d=document.createElement("div"); d.className="elio-emoton";
+    d.innerHTML=ELIO_TON.map((t,i)=>`<button class="elio-reakte" data-elio="reaktton" data-b="${b}" data-t="${i}">${elioEmoMitTon(b,t)}</button>`).join(""); menu.appendChild(d);
+    const w=d.offsetWidth; d.style.left=Math.max(4,Math.min(mr.width-w-4,r.left-mr.left+r.width/2-w/2))+"px"; d.style.top=Math.max(4,r.top-mr.top+menu.scrollTop-d.offsetHeight-4)+"px"; }
+  if(!window._elioTonB){ window._elioTonB=1; let T=null;
+    document.addEventListener("pointerdown",e=>{ const b=e.target.closest&&e.target.closest(".elio-reakte.tf"); clearTimeout(T); if(!b||e.button>0) return; T=setTimeout(()=>{ ELIO._lpGetan=1; elioEmoTonZeig(b); },450); },true);
+    ["pointerup","pointercancel","pointerleave"].forEach(n=>document.addEventListener(n,()=>clearTimeout(T),true));
+    document.addEventListener("contextmenu",e=>{ const b=e.target.closest&&e.target.closest(".elio-reakte.tf"); if(!b) return; e.preventDefault(); e.stopPropagation(); elioEmoTonZeig(b); },true);
+    window.addEventListener("click",e=>{ if(ELIO._lpGetan&&e.target.closest&&e.target.closest('.elio-reakte[data-elio="reakt"]')){ ELIO._lpGetan=0; e.stopPropagation(); e.preventDefault(); } else ELIO._lpGetan=0; },true); }
   if(!window._elioReaktB){ window._elioReaktB=1; document.addEventListener("contextmenu",e=>{ const w=e.target.closest&&e.target.closest(".elio-mw[data-mi]"); if(!w||!w.closest("#elio-body")) return;
       if(String(window.getSelection&&getSelection()||"").trim()||e.target.closest("textarea,input,a")) return; e.preventDefault();
       const mi=+w.dataset.mi, m=ELIO.verlauf[mi]; if(!m) return; ELIO._reaktMi=mi; const ziel=w.querySelector(".elio-b")||w;
@@ -13059,7 +13087,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   /* ===== Abgleich (Max 10.12.2026): auf allen Geräten derselbe Stand – Chats, Angepinnte, Einstellungen, Ausgaben.
      Eine Datei „_stand.json“ im SharePoint-Ordner <Datenordner>/elio/<mail>/. Pro Chat gewinnt der neuere (zeit),
      Löschungen werden als Grabstein gemerkt, Einstellungen als Ganzes nach Zeitstempel. Der Claude-Key bleibt auf dem Gerät. */
-  const ELIO_EINST_KEYS=["elio_ruhig","elio_modell","elio_dev","elio_pins","elio_grp","elio_claude_model","elio_plugins","elio_seitenans","elio_abs","elio_archiv","elio_zf","elio_bh_stil","elio_bh_wochen","elio_emo_zuletzt","elio_anrede","elio_ueber","elio_laenge"];
+  const ELIO_EINST_KEYS=["elio_ruhig","elio_modell","elio_dev","elio_pins","elio_grp","elio_claude_model","elio_plugins","elio_seitenans","elio_abs","elio_archiv","elio_zf","elio_bh_stil","elio_bh_wochen","elio_emo_zuletzt","elio_emo_ton","elio_anrede","elio_ueber","elio_laenge"];
   function elioWegAlle(){ try{ return JSON.parse(localStorage.getItem("elio_weg")||"{}")||{}; }catch(e){ return {}; } }
   function elioWegMerk(ids){ const w=elioWegAlle(), z=Date.now(); ids.forEach(i=>{ w[i]=z; }); try{ localStorage.setItem("elio_weg",JSON.stringify(w)); }catch(e){} elioAbgleichBald(); }
   /* Einstellungen je Schlüssel abgleichen (Max 11.12.2026): Anpinnen am Handy und neuer Abschnitt am Laptop dürfen sich nicht gegenseitig überschreiben.
@@ -15553,6 +15581,8 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       ELIO._bewOffen=m.bew==="runter"?mi:null; ELIO._bewDank=m.bew==="hoch"?mi:null; if(m.bew!=="runter"){ m.bewGrund=null; m.bewGruende=null; m.bewText=null; } elioRmSenden(mi); elioBody();
       if(m.bew==="hoch"){ clearTimeout(ELIO._bewT); ELIO._bewT=setTimeout(()=>{ ELIO._bewDank=null; const d=document.querySelector(".elio-bewdank"); if(d) d.remove(); },2600); }
       if(m.bew==="runter"){ const f=document.getElementById("elio-bewtxt"); if(f) f.focus(); } return; }
+    if(a==="reaktton"){ const M=elioEmoTonMap(); M[t.dataset.b]=+t.dataset.t; elioLSSet("elio_emo_ton",M); const x=elioEmoMitTon(t.dataset.b,ELIO_TON[+t.dataset.t]);
+      const m=ELIO.verlauf[+ELIO._reaktMi]; elioDMenuZu(); if(!m) return; m.reakt=x; elioEmoMerken(x); m.geaendert=Date.now(); elioSichern(); elioBody(); return; }
     if(a==="emobib"){ const m=ELIO.verlauf[+ELIO._reaktMi]; if(!m) return; elioDMenuZu(); elioSlMenu("reaktbib",elioEmoBibHTML(m),ELIO._reaktZiel||t); return; }
     if(a==="reakt"){ const m=ELIO.verlauf[+ELIO._reaktMi]; elioDMenuZu(); if(!m) return; m.reakt=m.reakt===t.dataset.e?null:t.dataset.e; if(m.reakt) elioEmoMerken(m.reakt); m.geaendert=Date.now(); elioSichern(); elioBody(); return; }
     if(a==="reaktweg"){ const m=ELIO.verlauf[+t.dataset.mi]; if(!m) return; m.reakt=null; elioSichern(); elioBody(); return; }
@@ -15824,7 +15854,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.309 · 11.12.2026";
+const APP_VERSION="1.97.310 · 11.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
