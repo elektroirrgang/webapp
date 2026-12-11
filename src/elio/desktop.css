@@ -10,6 +10,7 @@
     .elio-popout .elio-draw{width:var(--elio-dw,260px);max-width:none;box-shadow:none;border-right:1px solid var(--outline-variant,rgba(0,0,0,.08));overflow-x:hidden}
     .elio-popout .elio-panel{box-sizing:border-box;transition:padding-left .24s cubic-bezier(.2,.8,.2,1)}
     .elio-popout .elio-panel.drawon{padding-left:var(--elio-dw,260px)}
+    .elio-popout .elio-panel.dzieht{transition:none}   /* beim Ziehen der Seitenleiste wandert die Kopfzeile ohne Verzögerung mit (Max 11.12.2026) */
     /* Seitenleiste im System-Look (wie die App-Navigation): --sc-low-Flaeche, Pillen-Eintraege, aktiv als Tonflaeche */
     .elio-popout .elio-draw{background:var(--sc-low)}
     .elio-popout .elio-such{background:var(--sc)}

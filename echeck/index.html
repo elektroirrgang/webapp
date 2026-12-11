@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.259">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.260">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -10940,6 +10940,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-popout .elio-draw {width:var(--elio-dw,260px);max-width:none;box-shadow:none;border-right:1px solid var(--outline-variant,rgba(0,0,0,.08));overflow-x:hidden}
     .elio-popout .elio-panel {box-sizing:border-box;transition:padding-left .24s cubic-bezier(.2,.8,.2,1)}
     .elio-popout .elio-panel.drawon {padding-left:var(--elio-dw,260px)}
+    .elio-popout .elio-panel.dzieht {transition:none}   /* beim Ziehen der Seitenleiste wandert die Kopfzeile ohne Verzögerung mit (Max 11.12.2026) */
     /* Seitenleiste im System-Look (wie die App-Navigation): --sc-low-Flaeche, Pillen-Eintraege, aktiv als Tonflaeche */
     .elio-popout .elio-draw {background:var(--sc-low)}
     .elio-popout .elio-such {background:var(--sc)}
@@ -13628,8 +13629,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(POP){ const DWK="elio_dw", setz=w=>{ w=Math.max(220,Math.min(480,Math.round(w))); document.documentElement.style.setProperty("--elio-dw",w+"px"); return w; };
     try{ const w=+localStorage.getItem(DWK); if(w) setz(w); }catch(e){}
     document.addEventListener("pointerdown",ev=>{ const h=ev.target.closest&&ev.target.closest("#elio-dzieh"); if(!h) return; ev.preventDefault();
-      const dr=document.getElementById("elio-draw"), x0=dr.getBoundingClientRect().left; let w=0; h.classList.add("zieht"); document.body.style.cursor="col-resize"; document.body.style.userSelect="none";
-      const mv=e=>{ w=setz(e.clientX-x0); }, up=()=>{ removeEventListener("pointermove",mv); removeEventListener("pointerup",up); h.classList.remove("zieht"); document.body.style.cursor=""; document.body.style.userSelect="";
+      const dr=document.getElementById("elio-draw"), pn=document.getElementById("elio-panel"), x0=dr.getBoundingClientRect().left; let w=0; h.classList.add("zieht"); if(pn) pn.classList.add("dzieht"); document.body.style.cursor="col-resize"; document.body.style.userSelect="none";
+      const mv=e=>{ w=setz(e.clientX-x0); }, up=()=>{ removeEventListener("pointermove",mv); removeEventListener("pointerup",up); h.classList.remove("zieht"); if(pn) pn.classList.remove("dzieht"); document.body.style.cursor=""; document.body.style.userSelect="";
         if(w) try{ localStorage.setItem(DWK,String(w)); }catch(e){} };
       addEventListener("pointermove",mv); addEventListener("pointerup",up); });
     document.addEventListener("dblclick",ev=>{ if(ev.target.closest&&ev.target.closest("#elio-dzieh")){ setz(260); try{ localStorage.removeItem(DWK); }catch(e){} } }); }
@@ -13988,7 +13989,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.259 · 11.12.2026";
+const APP_VERSION="1.97.260 · 11.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
