@@ -127,7 +127,11 @@ und eigene Konstanten anlegen. Felder: siehe `LIESMICH.md`.
   Anrede, Rufname, Freitext (hebt keine Regeln auf), Länge. Wer spricht, steht über die Microsoft-Anmeldung fest – keine zweite Prüfung.
   Bei „Sie“ begrüßt Elio mit dem ganzen Rufnamen aus dem Konto („So möchte ich begrüßt werden“, z. B. „Herr Pevec“) und in Sie-Form.
   Offen: mobil gibt es in Elio noch keine Konto-Seite (kommt mit der neuen Mobil-Oberfläche); die übrigen Elio-Texte sind noch in Du-Form.
-- **Ideenliste „Elio fähiger“ (Max 11.12.2026, Reihenfolge abgestimmt):** 1 Über dich ✓ · 2 Schreiben als Skills (Stundenzettel-Text mit den Regeln aus
+- **Schreiben (1.97.308, Max 11.12.2026):** feste Skills in `ELIO_ANL_FEST`: `stundenzettel_text` (Regeln aus `texte.js` – Abkürzungsliste steht
+  im Skill-Text, bei Änderung von `TX_ABK` nachziehen), `kundenmail` (Kunde immer „Sie“, Elio verschickt nichts), `angebotstext` (Dokument, Auftraggeber oben,
+  Inh. Joachim Irrgang, Preise nur aus Vorgabe/Liste, sonst leer), `bericht_schreiben`. Lücken als „[bitte ergänzen: …]“. Im „/“-Menü: Stundenzettel-Text,
+  Kundenmail schreiben, Angebotstext, Bericht schreiben (füllen nur den Anfang der Eingabe vor).
+- **Ideenliste „Elio fähiger“ (Max 11.12.2026, Reihenfolge abgestimmt):** 1 Über dich ✓ · 2 Schreiben als Skills ✓ (1.97.308) (Stundenzettel-Text mit den Regeln aus
   `texte.js`, Kundenmail, Angebotstext ohne erfundene Preise – Preise nur aus Eingabe/Excel bis SCC angebunden ist, Bericht) · 3 Analysieren
   (PDF/Excel/Fotos → Zusammenfassung, Auffälligkeiten, offene Fragen; Plugin „Prüfen“) · 4 Kontextmaterial (Projekte wie bei Claude, „Elio merkt sich“)
   · später mit SCC/nexilo: Angebote mit Artikeln/Preisen, Stundenzettel aus Aufträgen.
