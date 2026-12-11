@@ -284,8 +284,11 @@ function kalWoche(B,E){ const tage=[...Array(7)].map((_,i)=>kalPlus(B.von,i)), j
     const jl=kalGleich(d,jetzt)&&jetzt.getHours()>=von&&jetzt.getHours()<bis?`<i class="kal-jetzt" style="top:${((jetzt.getHours()-von)*60+jetzt.getMinutes())/60*KAL_H}px"></i>`:"";
     return `<div class="kal-wsp${kalGleich(d,jetzt)?" heute":""}" data-act="kalFrei" data-d="${kalIso(d)}" data-von="${von}">${ev}${jl}</div>`; }).join("");
   const ziel=Math.max(0,((kalGleich(kalMo(jetzt),B.von)?jetzt.getHours()-1:7)-von)*KAL_H);
-  setTimeout(()=>{ kalWHoehe(); const sc=document.querySelector(".kal-wscroll"); if(sc&&!sc.dataset.ok){ sc.scrollTop=KAL.wScroll!=null?KAL.wScroll:ziel; sc.dataset.ok="1"; sc.addEventListener("scroll",()=>{ KAL.wScroll=sc.scrollTop; },{passive:true}); } },0);
-  return `<div class="kal-woche">${kopf}${ganzZ}<div class="kal-wscroll"><div class="kal-wr" style="height:${(bis-von)*KAL_H}px">${std}<div class="kal-wsps">${spalten}</div></div></div></div>`; }
+  /* Höhe und Scrollstand VOR dem ersten Zeichnen setzen (Max 11.12.2026: „auf Woche ruckelt es manchmal“ – vorher kam erst das ganze
+     Raster ab 0 Uhr, einen Augenblick später der Sprung auf 7 Uhr und die richtige Höhe) */
+  const setzen=()=>{ const sc=document.querySelector(".kal-wscroll"); if(!sc||sc.dataset.ok) return; kalWHoehe(); sc.scrollTop=KAL.wScroll!=null?KAL.wScroll:ziel; sc.dataset.ok="1"; sc.addEventListener("scroll",()=>{ KAL.wScroll=sc.scrollTop; },{passive:true}); };
+  Promise.resolve().then(setzen); requestAnimationFrame(setzen);
+  return `<div class="kal-woche">${kopf}${ganzZ}<div class="kal-wscroll" style="max-height:${KAL.wMax||560}px"><div class="kal-wr" style="height:${(bis-von)*KAL_H}px">${std}<div class="kal-wsps">${spalten}</div></div></div></div>`; }
 function kalMonat(B,E){ const jetzt=new Date(), mon=B.monat.getMonth();
   const kopf=[...Array(7)].map((_,i)=>`<div class="kal-mk">${esc(kalWT(kalPlus(B.von,i)))}</div>`).join("");
   const zellen=[...Array(42)].map((_,i)=>{ const d=kalPlus(B.von,i), T=E.filter(e=>e.von<kalPlus(d,1)&&e.bis>d), max=istHandy()?2:3;
@@ -454,5 +457,5 @@ document.addEventListener("touchcancel",()=>{ clearTimeout(KZ.timer); KZ.t0=null
 /* Wochenraster genau bis zum Fensterrand: die Seite selbst scrollt nicht, nur die Stunden darin */
 function kalWHoehe(){ const sc=document.querySelector(".kal-wscroll"); if(!sc) return; const nb=document.querySelector(".navbar"), nr=nb&&nb.getBoundingClientRect();
   const unten=nr&&nr.top>window.innerHeight/2&&nr.height?nr.top:window.innerHeight; let h=Math.max(300,Math.floor(unten-sc.getBoundingClientRect().top-12-20)); sc.style.maxHeight=h+"px";
-  const se=document.scrollingElement, ueber=se.scrollHeight-se.clientHeight; if(ueber>0&&h-ueber>=300) sc.style.maxHeight=(h-ueber)+"px"; }
+  const se=document.scrollingElement, ueber=se.scrollHeight-se.clientHeight; if(ueber>0&&h-ueber>=300) sc.style.maxHeight=(h-ueber)+"px"; KAL.wMax=parseInt(sc.style.maxHeight)||KAL.wMax; }
 window.addEventListener("resize",()=>{ clearTimeout(KAL.rz); KAL.rz=setTimeout(kalWHoehe,100); });
