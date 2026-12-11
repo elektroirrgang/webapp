@@ -412,10 +412,10 @@
     .elio-sk b{display:block;font-size:13.5px}.elio-sk small{display:block;font-size:12px;color:var(--on-sv);line-height:1.35;margin-top:2px}
     .elio-bbild img{cursor:zoom-in}
     /* Seitenbereich rechts */
-    .elio-seite{display:none}
+    .elio-panel .elio-seite{display:none}   /* nur der Seitenbereich – html.elio-seite (Handy-Vollbild) darf davon nicht getroffen werden */
     .elio-popout .elio-panel.seiteon{padding-right:var(--elio-sw,460px)}
     .elio-popout .elio-panel.seiteon .elio-seite{display:flex}
-    .elio-seite{position:absolute;top:0;right:0;bottom:0;width:var(--elio-sw,460px);z-index:7;flex-direction:column;background:var(--sc-low,#F5F5F7);box-sizing:border-box}
+    .elio-panel .elio-seite{position:absolute;top:0;right:0;bottom:0;width:var(--elio-sw,460px);z-index:7;flex-direction:column;background:var(--sc-low,#F5F5F7);box-sizing:border-box}
     .elio-sgriff{position:absolute;left:-4px;top:0;bottom:0;width:8px;cursor:col-resize;z-index:2}
     .elio-sgriff::after{content:"";position:absolute;left:3px;top:0;bottom:0;width:2px;background:transparent;transition:background .15s}
     .elio-sgriff:hover::after,.elio-panel.zieht .elio-sgriff::after{background:var(--erot)}
