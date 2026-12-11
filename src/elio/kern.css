@@ -882,3 +882,11 @@
     .elio-reaktw .elio-reaktb{margin:0}
     .elio-reaktb.vonelio{display:inline-flex;align-items:center;gap:5px;cursor:default;background:color-mix(in srgb,var(--erot,#E11D2F) 10%,var(--sc-high))}
     .elio-reaktb.vonelio small{font-size:11px;font-weight:700;color:var(--erot,#E11D2F)}
+    /* Hautton: Punkt an Emojis mit Varianten, Leiste mit 6 Tönen */
+    .elio-reakte.tf{position:relative}
+    .elio-reakte.tf::after{content:"";position:absolute;right:5px;bottom:5px;width:4px;height:4px;border-radius:50%;background:var(--erot,#E11D2F);opacity:.7}
+    .elio-dmenu:has(.elio-emoton){overflow:visible}
+    .elio-emoton{position:absolute;z-index:3;display:flex;gap:2px;padding:4px;background:var(--surface,#fff);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.22)}
+    .elio-emoton .elio-reakte{width:42px;height:42px;font-size:24px}
+    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .elio-emoton{background:var(--sc-highest,#353537)}}
+    :root[data-theme="dark"] .elio-emoton{background:var(--sc-highest,#353537)}
