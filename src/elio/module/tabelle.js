@@ -118,9 +118,9 @@
     for(const [k,p] of [["t","top"],["r","right"],["b","bottom"],["l","left"]]){ const t=f.rd&&f.rd[k]; if(t){ const [st,col]=String(t).split(" "); s+=`border-${p}:${ELIO_RD[st]||"1px solid"} ${col||"#000"};`; } }
     return s.replace(/["<>]/g,""); }
   function elioTbHTML(r){ return elioAusKopf(r,elioAKn("tbcsv","Dieses Blatt als CSV herunterladen",I_DL,"CSV")+elioAKn("tbxlsx","Als Excel-Datei herunterladen",I_DL,"Excel"))+
-      `<div class="elio-tbf"><span class="elio-tbref" id="elio-tbref">A1</span><span class="elio-tbfx">fx</span><input id="elio-tbfx" spellcheck="false" autocomplete="off" placeholder="Wert eingeben, = für eine Formel"></div>
+      `<div class="elio-tbf"><span class="elio-tbref" id="elio-tbref">A1</span><button class="elio-tbfx" id="elio-tbfxb" data-p="fxhilfe" data-v="" title="Formeln: Hilfe und alle Funktionen">fx</button><input id="elio-tbfx" spellcheck="false" autocomplete="off" placeholder="Wert eingeben, = für eine Formel"></div>
       <div class="elio-tbw" id="elio-tbw" tabindex="0"></div><div class="elio-tbbl" id="elio-tbbl">${elioTbReiterHTML(r)}</div>`+
-      elioPille(elioPk("b","","","Fett (Strg+B)","<b>F</b>")+elioPk("i","","","Kursiv (Strg+I)","<i>K</i>")+elioPk("u","","","Unterstrichen (Strg+U)","<u>U</u>")+elioPm("tbal",I_AL,"Ausrichtung")+ELIO_PTR+
+      elioPille(elioPk("b","","","Fett (Strg+B)","<b>F</b>")+elioPk("i","","","Kursiv (Strg+I)","<i>K</i>")+elioPk("u","","","Unterstrichen (Strg+U)","<u>U</u>")+elioPk("s","","","Durchgestrichen (Strg+5)","<s>S</s>")+elioPm("tbal",I_AL,"Ausrichtung")+ELIO_PTR+
         elioPm("tbfg",I_TF,"Textfarbe")+elioPm("tbbg",I_FILL,"Füllfarbe")+ELIO_PTR+elioPk("verb","",I_VERB,"Zellen verbinden / trennen")+elioPk("diag","",I_DIAG,"Diagramm aus der Tabelle")+ELIO_PTR+elioPm("tbn","","Zahlenformat","123")); }
   /* Blatt-Reiter unten links wie in Excel und bei Claude: +, Liste aller Blätter, die Blätter; das offene Blatt hat das Menü */
   function elioTbReiterHTML(r){ const I=elioTbMappe(r), a=elioTbAi(r);
@@ -153,7 +153,7 @@
     elioTbMarke(r); const w=document.getElementById("elio-tbw"), q=erw?ELIO.tbEnd:ELIO.tbSel; const td=w&&w.querySelector(`td[data-r="${q.r}"][data-c="${q.c}"]`); if(td) td.scrollIntoView({block:"nearest",inline:"nearest"}); }
   function elioTbEdit(r,start){ const S=ELIO.tbSel||{r:0,c:0}, w=document.getElementById("elio-tbw"); const td=w&&w.querySelector(`td[data-r="${S.r}"][data-c="${S.c}"]`); if(!td) return;
     const raw=(elioTbZ(r)[S.r]||[])[S.c]||""; const inp=document.createElement("input"); inp.className="elio-tbin"; inp.value=start!=null?start:raw; inp.spellcheck=false;
-    td.textContent=""; td.appendChild(inp); inp.focus(); const n=inp.value.length; inp.setSelectionRange(n,n); let fertig=false;
+    td.textContent=""; td.appendChild(inp); elioFxAn(inp); inp.focus(); const n=inp.value.length; inp.setSelectionRange(n,n); let fertig=false;
     const ende=(ok,dr,dc)=>{ if(fertig) return; fertig=true; if(ok){ const x=elioAusGet(r.id); elioTbSetzen(x,S.r,S.c,inp.value); elioAusSpeichern(x); r=x; }
       const m=elioTbVerbAn(r,S.r,S.c); elioTbZeichnen(r); if(dr!=null) elioTbSel(r,dr>0&&m?m[2]+1:S.r+dr,dc>0&&m?m[3]+1:S.c+dc); const ww=document.getElementById("elio-tbw"); if(ww) ww.focus({preventScroll:true}); };
     inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); ende(true,e.shiftKey?-1:1,0); } else if(e.key==="Tab"){ e.preventDefault(); ende(true,0,e.shiftKey?-1:1); }
@@ -163,7 +163,7 @@
   function elioTbFmtAkt(x){ const S=ELIO.tbSel||{r:0,c:0}; return (elioTbBl(x).fmt||{})[S.r+":"+S.c]||{}; }
   function elioTbFormat(x,k,v){ const b=elioTbBereich(x), bl=elioTbBl(x), F=bl.fmt=bl.fmt||{}, Z=[];
     for(let r=b.r0;r<=b.r1;r++) for(let c=b.c0;c<=b.c1;c++) Z.push(r+":"+c);
-    const an=(k==="b"||k==="i"||k==="u")?!Z.every(q=>F[q]&&F[q][k]):null;
+    const an=(k==="b"||k==="i"||k==="u"||k==="s")?!Z.every(q=>F[q]&&F[q][k]):null;
     Z.forEach(q=>{ const f=Object.assign({},F[q]); if(an!=null) f[k]=an?1:0; else f[k]=v; Object.keys(f).forEach(z=>{ if(!f[z]) delete f[z]; }); if(Object.keys(f).length) F[q]=f; else delete F[q]; });
     elioAusSpeichern(x); elioTbZeichnen(x); }
   function elioTbVerbinden(x){ const b=elioTbBereich(x), V=elioTbVerb(x), i=V.findIndex(m=>m[0]===b.r0&&m[1]===b.c0&&m[2]===b.r1&&m[3]===b.c1);
@@ -190,6 +190,7 @@
       if(e.key==="Enter"||e.key==="F2"){ e.preventDefault(); elioTbEdit(x); return; }
       if(e.key==="Delete"||e.key==="Backspace"){ e.preventDefault(); const b=elioTbBereich(x); for(let i=b.r0;i<=b.r1;i++) for(let c=b.c0;c<=b.c1;c++) elioTbSetzen(x,i,c,""); elioAusSpeichern(x); elioTbZeichnen(x); return; }
       if((e.ctrlKey||e.metaKey)&&(k==="b"||k==="i"||k==="u")){ e.preventDefault(); elioTbFormat(x,k); return; }
+      if((e.ctrlKey||e.metaKey)&&e.key==="5"){ e.preventDefault(); elioTbFormat(x,"s"); return; }
       if((e.ctrlKey||e.metaKey)&&k==="a"){ e.preventDefault(); const Z=elioTbZ(x); ELIO.tbSel={r:0,c:0}; ELIO.tbEnd={r:Math.max(0,Z.length-1),c:Math.max(0,Z.reduce((q,z)=>Math.max(q,z.length),1)-1)}; elioTbMarke(x); return; }
       if((e.ctrlKey||e.metaKey)&&(k==="c"||k==="x")){ e.preventDefault(); elioTbKopieren(x,k==="x"); return; }
       if(e.altKey&&e.key==="ArrowDown"&&elioTbDdAn(x,S.r,S.c)){ e.preventDefault(); elioTbDdMenue(x,w.querySelector(`td[data-r="${S.r}"][data-c="${S.c}"]`)); return; }
@@ -197,7 +198,9 @@
       if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){ e.preventDefault(); ELIO.tbEnd=ELIO.tbSel; elioTbMarke(x); elioTbEdit(x,e.key); } });
     w.addEventListener("paste",e=>{ const t=e.clipboardData&&e.clipboardData.getData("text/plain"); if(t==null) return; e.preventDefault(); const x=akt(), S=ELIO.tbSel;
       const rows=t.replace(/\r/g,"").replace(/\n$/,"").split("\n").map(z=>z.split("\t")); rows.forEach((z,i)=>z.forEach((v,j)=>elioTbSetzen(x,S.r+i,S.c+j,v))); elioAusSpeichern(x); elioTbZeichnen(x); });
-    if(fx){ fx.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key==="Escape"){ e.preventDefault(); const x=akt(), S=ELIO.tbSel; if(e.key==="Enter"){ elioTbSetzen(x,S.r,S.c,fx.value); elioAusSpeichern(x); elioTbZeichnen(x); elioTbSel(x,S.r+1,S.c); } w.focus({preventScroll:true}); } });
+    if(fx){ elioFxAn(fx); fx.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key==="Escape"){ e.preventDefault(); const x=akt(), S=ELIO.tbSel; if(e.key==="Enter"){ elioTbSetzen(x,S.r,S.c,fx.value); elioAusSpeichern(x); elioTbZeichnen(x); elioTbSel(x,S.r+1,S.c); }
+        /* vor dem Verlassen den Inhalt der jetzt markierten Zelle zeigen – sonst schreibt „blur“ die Formel ein zweites Mal in die nächste Zelle */
+        const y=akt(), N=ELIO.tbSel||S; fx.value=(elioTbZ(y)[N.r]||[])[N.c]||""; w.focus({preventScroll:true}); } });
       fx.addEventListener("blur",()=>{ const x=akt(), S=ELIO.tbSel, alt=(elioTbZ(x)[S.r]||[])[S.c]||""; if(fx.value!==alt){ elioTbSetzen(x,S.r,S.c,fx.value); elioAusSpeichern(x); elioTbZeichnen(x); } }); }
     const bl=document.getElementById("elio-tbbl");
     if(bl){ bl.addEventListener("click",e=>{ const b=e.target.closest("[data-tbb]"); if(!b||b.classList.contains("akt")) return; elioTbBlattZu(akt(),+b.dataset.tbb); });
@@ -502,9 +505,10 @@
     /* am PC: gemeinsamer Farbwähler wie bei Claude statt der Farbreihe (src/farbwahl.js) */
     farben:{ tbfg:x=>({p:"fg",wert:elioTbFmtAkt(x).fg||"",leer:"Automatisch"}), tbbg:x=>({p:"bg",wert:elioTbFmtAkt(x).bg||"",leer:"Keine Füllung"}) },
     befehl:(r,p,v)=>{ if(p==="blatt"){ elioTbBlatt(r,v); return; }
+      if(p==="fxhilfe"){ elioFxHilfe(r); return; } if(p==="fxfn"){ elioFxNimm(r,v); return; } if(p==="fxerkl"){ elioFxErklaeren(r); return; }
       if(p==="stat"){ try{ localStorage.setItem("elio_tb_stat",v); }catch(_){} elioTbStatus(r); return; }
       if(p==="ddneu"){ elioTbDdBefehl(r,p,v); return; }
-      if(p==="dd"||p==="ddwahl"||p==="ddentf"||p==="ddfarbe") elioTbDdBefehl(r,p,v==="an"?"":v); else if(p==="kx") elioTbKx(r,v); else if(p==="b"||p==="i"||p==="u") elioTbFormat(r,p); else if(p==="al"||p==="fg"||p==="bg"||p==="n") elioTbFormat(r,p,v); else if(p==="verb") elioTbVerbinden(r); else if(p==="diag") elioTbZuDaten(r);
+      if(p==="dd"||p==="ddwahl"||p==="ddentf"||p==="ddfarbe") elioTbDdBefehl(r,p,v==="an"?"":v); else if(p==="kx") elioTbKx(r,v); else if(p==="b"||p==="i"||p==="u"||p==="s") elioTbFormat(r,p); else if(p==="al"||p==="fg"||p==="bg"||p==="n") elioTbFormat(r,p,v); else if(p==="verb") elioTbVerbinden(r); else if(p==="diag") elioTbZuDaten(r);
       const w=document.getElementById("elio-tbw"); if(w&&ELIO._ausAkt===r.id) w.focus({preventScroll:true}); },
     aktionen:{ tbcsv:elioTbCsv, tbxlsx:elioTbBericht },
     /* angehängte CSV- und Excel-Dateien: Knopf „Bearbeiten“ macht daraus eine Tabelle */

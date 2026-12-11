@@ -61,6 +61,12 @@ und eigene Konstanten anlegen. Felder: siehe `LIESMICH.md`.
   (`dd.farben`, Elio kann sie über `dropdowns[].farben` setzen), Zeichnen (statt Farbauswahl des Systems), Foto markieren und
   Karten-Farben (+). Dark Mode: gespeichert bleibt die echte Farbe (Excel), angezeigt wird sie gespiegelt (`fwDunkel`).
   Offen: Ordnerfarben der Bibliothek (feste, benannte Farben mit eigener Ordnergrafik) haben noch keinen Farbwähler.
+- **Formel-Hilfe + Durchgestrichen (Max 11.12.2026):** Knopf S in der Pille (Strg+5 wie Excel). `src/elio/module/tabelle-formeln.js`:
+  beim Tippen einer Formel (fx-Feld und Zelle) Vorschläge mit kurzer Erklärung (↑↓, Tab/Enter übernimmt), in der Klammer die
+  Schreibweise mit der aktuellen Angabe hervorgehoben + Beispiel. Klick auf „fx“: Hilfe-Fenster (Suche, „So geht's“, Beispiel
+  Preisliste, alle Funktionen aus `ELIO_FX` zum Einfügen, „Formel von Elio erklären lassen“). Alle 28 Funktionen in `ELIO_FX`
+  sind gegen IronCalc (Sprache de) geprüft – neue nur nach Test aufnehmen. Behoben: Enter im fx-Feld schrieb die Formel per
+  „blur“ ein zweites Mal in die Zelle darunter.
 
 ## Modelle, Werkzeuge, Skills, Rechte
 
