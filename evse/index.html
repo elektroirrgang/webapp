@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.298">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.299">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7284,7 +7284,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.298 · 11.12.2026";
+const APP_VERSION="1.97.299 · 11.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -15895,20 +15895,23 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-lz{font-size:13px;opacity:.8;flex:none}
     .elio-lch{flex:none;font-size:15px;line-height:1;transition:transform .15s}
     .elio-lch.auf,.elio-schr[open] .elio-lch{transform:rotate(90deg)}
-    .elio-lpk{display:grid;grid-template-columns:repeat(2,5px);gap:3px;flex:none}
-    .elio-lpk i{width:5px;height:5px;border-radius:50%;background:var(--erot,#E11D2F)}
-    .elio-lauf .elio-lpk i{animation:elioLpk 1.2s ease-in-out infinite}
-    .elio-lauf .elio-lpk i:nth-child(2){animation-delay:.3s}.elio-lauf .elio-lpk i:nth-child(4){animation-delay:.6s}.elio-lauf .elio-lpk i:nth-child(3){animation-delay:.9s}
-    @keyframes elioLpk{0%,100%{opacity:.25}50%{opacity:1}}
     .elio-lauf .elio-lt{animation:elioPuls 1.6s ease-in-out infinite}
     .elio-schr{margin:4px 0 2px}
-    .elio-schr .elio-lpk i{background:var(--on-sv);opacity:.55}
     .elio-schl{margin:6px 0 4px;background:var(--sc-low);border-radius:14px;padding:4px;display:flex;flex-direction:column;gap:2px;max-width:640px}
     .elio-schz{display:flex;align-items:center;gap:10px;min-height:36px;padding:4px 10px;border-radius:10px;font-size:13.5px;color:var(--on-surface)}
     .elio-schz>span{flex:1;min-width:0}
     .elio-schth{border:0;background:transparent;padding:0;cursor:pointer;flex:none;display:flex}
     .elio-schth .elio-fk{width:28px;height:28px;border-radius:8px}
     .elio-schth .elio-fk svg{width:17px;height:17px}
+    .elio-lpk{width:18px;height:18px;flex:none}
+    .elio-lpk circle{fill:none;stroke-width:2.6}
+    .elio-lpk .r0{stroke:color-mix(in srgb,var(--erot,#E11D2F) 18%,transparent)}
+    .elio-lpk .r1{stroke:var(--erot,#E11D2F);stroke-linecap:round;stroke-dasharray:14 60;transform-origin:12px 12px;animation:elioLpkDreh 1s linear infinite}
+    @keyframes elioLpkDreh{to{transform:rotate(360deg)}}
+    .elio-lpk.fertig{color:var(--on-sv)}
+    /* kein Wackeln beim Aufklappen: Platz für den Scrollbalken immer frei halten, lange Listen scrollen in sich */
+    .elio-body{scrollbar-gutter:stable both-edges}
+    .elio-schl{max-height:300px;overflow:auto}
 
 /* ---- Mobil ---- */
 /* Elio Mobil (Handy und iPad) – Regeln hier treffen nur die mobile Oberfläche – wird vom Build in src/elio.js eingesetzt (tools/elio_css.py). */
@@ -16360,7 +16363,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   /* Laufzeile unten im Verlauf wie bei Claude (Max 11.12.2026): Punkte, aktueller Schritt, mitlaufende Zeit, aufklappbar mit
      allen Schritten. Oben an der Figur bleibt die Pille. */
   function elioDauerTxt(s){ s=Math.max(0,Math.round(s||0)); return s<60?s+" Sek.":Math.floor(s/60)+" Min. "+(s%60)+" Sek."; }
-  const ELIO_PKT='<span class="elio-lpk"><i></i><i></i><i></i><i></i></span>';
+  /* läuft: M3-Fortschrittsring in Rot; fertig: Listen-Symbol (Max 11.12.2026: die 4 Punkte gefielen nicht) */
+  const ELIO_PKT='<svg class="elio-lpk" viewBox="0 0 24 24"><circle class="r0" cx="12" cy="12" r="8.5"/><circle class="r1" cx="12" cy="12" r="8.5"/></svg>';
+  const ELIO_PKT_FERTIG='<svg class="elio-lpk fertig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 7h11M9 12h11M9 17h11"/><circle cx="4.5" cy="7" r=".6" fill="currentColor"/><circle cx="4.5" cy="12" r=".6" fill="currentColor"/><circle cx="4.5" cy="17" r=".6" fill="currentColor"/></svg>';
   function elioLaufListe(L,aus){ let ai=0; const A=aus||[];
     return `<div class="elio-schl">${L.map(x=>{ const t=typeof x==="string"?x:x.t; let th="";
       if(/^Erstellt /.test(t)&&A[ai]){ const r=elioAusGet(A[ai++]); if(r){ const n=elioArtNeu(r.art); th=`<button class="elio-schth" data-elio="ausauf" data-id="${esc0(r.id)}" title="Öffnen">${elioKachel(n[1],fi(n[2]))}</button>`; } }
@@ -16416,7 +16421,11 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     const tmW=hat("termin_vorschlagen"); if(tmW) await elioKalOptLaden(); const maW=hat("material_vorschlagen"); if(maW) await elioMatOptLaden();
     const system=sys+elioRegelnSystem()+elioEhrlichSystem(hat("nachschlagen"))+elioSkillSystem()+(hat("verteiler_anlegen")?elioVtSystem():"")+(hat("ausgabe_erstellen")?elioAusSystem():"")+(tmW?elioTerminSystem():"")+(maW?elioMatSystem():"")+bezugTxt; let txtAlle="";
     for(let runde=0;runde<12;runde++){
-      const R=await elioModellRuf(an,{system,messages,tools:TOOLS,max_tokens:werkzeuge?((dateien&&dateien.length)||(bilder&&bilder.length)?16000:8192):2000}), C=R.inhalt||[], data={stop_reason:R.stop};
+      /* Genug Platz für große Ausgaben (Tabelle + Dokument in einem Zug): sonst bricht Elio mitten im Werkzeug ab und alles ist weg (Max 11.12.2026).
+         Reicht es trotzdem nicht, wird dieselbe Runde einmal mit doppeltem Platz wiederholt. */
+      let mt=an!=="claude"?(werkzeuge?((dateien&&dateien.length)||(bilder&&bilder.length)?16000:8192):2000):werkzeuge?32000:4000, R=await elioModellRuf(an,{system,messages,tools:TOOLS,max_tokens:mt});
+      if(R.stop==="max_tokens"&&an==="claude"){ try{ mt*=2; elioSchrittZeig("Braucht mehr Platz für die Antwort – versucht es noch einmal"); R=await elioModellRuf(an,{system,messages,tools:TOOLS,max_tokens:mt}); }catch(e){} }
+      const C=R.inhalt||[], data={stop_reason:R.stop};
       txtAlle+=C.filter(b=>b.type==="text").map(b=>b.text).join("");
       if(data.stop_reason==="max_tokens"){ txtAlle+="\n\n(Die Antwort war zu lang und wurde abgeschnitten – schreib „weiter“, dann macht Elio dort weiter.)"; break; }
       if(data.stop_reason!=="tool_use") break;
@@ -17466,7 +17475,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     const akt=m.aktion?`<div class="elio-q"><button class="elio-quelle" data-elio="vtauf" data-g="${esc0(m.aktion.g)}" data-id="${esc0(m.aktion.id)}"><span class="elio-bk">${BOOK}</span><span class="elio-qt"><b>${esc0(m.aktion.t)}</b><small>Zum Öffnen tippen</small></span></button></div>`:"";
     const ausg=(m.ausgaben&&m.ausgaben.length)?`<div class="elio-q elio-ausq">${m.ausgaben.map(id=>elioAusKarte(id)).join("")}</div>`:"";
     const karten=(m.karten&&m.karten.length)?m.karten.map((k,ki)=>{ if(k.typ==="material"){ if(k.status==="offen"){ elioMatVorbelegen(k); if(!ELIO._matOpt) setTimeout(()=>elioMatOptLaden(),0); } return elioMatKarte(k,mi,ki); } if(k.typ!=="termin") return ""; if(k.status==="offen"){ elioTerminVorbelegen(k); if(!ELIO._kalOpt) setTimeout(()=>elioKalOptLaden(),0); } return elioTerminKarte(k,mi,ki); }).join(""):"";
-    const schr=(m.schritte&&m.schritte.length)?`<details class="elio-schr"><summary>${ELIO_PKT}<span class="elio-lt">${m.schritte.length===1?"1 Schritt ausgeführt":m.schritte.length+" Schritte ausgeführt"}</span>${m.dauer?`<span class="elio-lz">${elioDauerTxt(m.dauer)}</span>`:""}<span class="elio-lch">›</span></summary>${elioLaufListe(m.schritte,m.ausgaben)}</details>`:"";
+    const schr=(m.schritte&&m.schritte.length)?`<details class="elio-schr"><summary>${ELIO_PKT_FERTIG}<span class="elio-lt">${m.schritte.length===1?"1 Schritt ausgeführt":m.schritte.length+" Schritte ausgeführt"}</span>${m.dauer?`<span class="elio-lz">${elioDauerTxt(m.dauer)}</span>`:""}<span class="elio-lch">›</span></summary>${elioLaufListe(m.schritte,m.ausgaben)}</details>`:"";
     return `${schr}<div class="elio-b elio ${m.fehler?"fehler":""}">${m.fehler?elioFett(m.text):elioReich(m.text)}${verb}</div>${karten}${ausg}${akt}${quellen}`;
   }
   function elioBody(){ const el=document.getElementById("elio-body"); if(!el) return; elioFussBeob();

@@ -789,17 +789,20 @@
     .elio-lz{font-size:13px;opacity:.8;flex:none}
     .elio-lch{flex:none;font-size:15px;line-height:1;transition:transform .15s}
     .elio-lch.auf,.elio-schr[open] .elio-lch{transform:rotate(90deg)}
-    .elio-lpk{display:grid;grid-template-columns:repeat(2,5px);gap:3px;flex:none}
-    .elio-lpk i{width:5px;height:5px;border-radius:50%;background:var(--erot,#E11D2F)}
-    .elio-lauf .elio-lpk i{animation:elioLpk 1.2s ease-in-out infinite}
-    .elio-lauf .elio-lpk i:nth-child(2){animation-delay:.3s}.elio-lauf .elio-lpk i:nth-child(4){animation-delay:.6s}.elio-lauf .elio-lpk i:nth-child(3){animation-delay:.9s}
-    @keyframes elioLpk{0%,100%{opacity:.25}50%{opacity:1}}
     .elio-lauf .elio-lt{animation:elioPuls 1.6s ease-in-out infinite}
     .elio-schr{margin:4px 0 2px}
-    .elio-schr .elio-lpk i{background:var(--on-sv);opacity:.55}
     .elio-schl{margin:6px 0 4px;background:var(--sc-low);border-radius:14px;padding:4px;display:flex;flex-direction:column;gap:2px;max-width:640px}
     .elio-schz{display:flex;align-items:center;gap:10px;min-height:36px;padding:4px 10px;border-radius:10px;font-size:13.5px;color:var(--on-surface)}
     .elio-schz>span{flex:1;min-width:0}
     .elio-schth{border:0;background:transparent;padding:0;cursor:pointer;flex:none;display:flex}
     .elio-schth .elio-fk{width:28px;height:28px;border-radius:8px}
     .elio-schth .elio-fk svg{width:17px;height:17px}
+    .elio-lpk{width:18px;height:18px;flex:none}
+    .elio-lpk circle{fill:none;stroke-width:2.6}
+    .elio-lpk .r0{stroke:color-mix(in srgb,var(--erot,#E11D2F) 18%,transparent)}
+    .elio-lpk .r1{stroke:var(--erot,#E11D2F);stroke-linecap:round;stroke-dasharray:14 60;transform-origin:12px 12px;animation:elioLpkDreh 1s linear infinite}
+    @keyframes elioLpkDreh{to{transform:rotate(360deg)}}
+    .elio-lpk.fertig{color:var(--on-sv)}
+    /* kein Wackeln beim Aufklappen: Platz für den Scrollbalken immer frei halten, lange Listen scrollen in sich */
+    .elio-body{scrollbar-gutter:stable both-edges}
+    .elio-schl{max-height:300px;overflow:auto}
