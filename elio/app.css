@@ -1205,6 +1205,44 @@ body.kopf-oben .edk-platz{display:none!important}
 .wg-raster.zieht-r .wg{animation:none!important}
 .wg.zieht{z-index:5;cursor:grabbing!important;box-shadow:0 14px 36px rgba(0,0,0,.35);transition:box-shadow .15s}
 @media (max-width:743px){.wg-b.sp2{grid-template-columns:minmax(0,1fr)}.wg-schnell{margin:0}.wg-wetter{margin:0}.wg-wj .w-ic{width:34px;height:34px}.wg-wj b{font-size:30px}}
+/* Farbwähler für alle Apps (src/farbwahl.js) – wie bei Claude, Flächen und Ring statt Rahmen, passt sich Hell/Dunkel an */
+#fwBg{position:fixed;inset:0;z-index:2147483610}
+.fw{position:fixed;z-index:2147483611;width:282px;box-sizing:border-box;padding:12px 14px 14px;border-radius:20px;background:var(--sc-high,#F1F3F4);color:var(--on-surface,#1B1B1F);
+  box-shadow:0 12px 32px rgba(0,0,0,.24),0 2px 6px rgba(0,0,0,.12);font-size:14px;animation:fwAuf .14s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fw{background:var(--sc-highest,#353537)}}
+:root[data-theme="dark"] .fw{background:var(--sc-highest,#353537)}
+@keyframes fwAuf{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.fw-tabs{display:flex;gap:4px;margin-bottom:12px}
+.fw-tabs button{border:0;background:transparent;color:var(--on-sv,#4A4D55);font:inherit;font-weight:600;font-size:13.5px;height:30px;padding:0 13px;border-radius:15px;cursor:pointer}
+.fw-tabs button[aria-pressed="true"]{background:color-mix(in srgb,var(--on-surface,#1B1B1F) 10%,transparent);color:var(--on-surface,#1B1B1F)}
+.fw-g{display:grid;grid-template-columns:repeat(8,26px);gap:6px}
+.fw-g+.fw-g{margin-top:12px}.fw-st{row-gap:6px}
+.fw-sw{width:26px;height:26px;padding:0;border:0;border-radius:7px;background:var(--c);cursor:pointer;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--on-surface,#1B1B1F) 12%,transparent)}
+@media (hover:hover) and (pointer:fine){:where(html:not(.per-finger)) .fw-sw:hover{transform:scale(1.1)}}
+.fw-sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--sc-high,#F1F3F4),0 0 0 4px var(--on-surface,#1B1B1F)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fw-sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--sc-highest,#353537),0 0 0 4px var(--on-surface,#E3E3E3)}}
+:root[data-theme="dark"] .fw-sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--sc-highest,#353537),0 0 0 4px var(--on-surface,#E3E3E3)}
+.fw-plus{--c:color-mix(in srgb,var(--on-surface,#1B1B1F) 8%,transparent);display:grid;place-items:center;box-shadow:none;color:var(--on-sv,#4A4D55)}
+.fw-plus svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.fw-leer{display:flex;align-items:center;gap:10px;width:100%;height:34px;margin:0 0 10px;padding:0 8px 0 4px;border:0;border-radius:10px;background:transparent;color:inherit;font:inherit;cursor:pointer;text-align:left}
+.fw-leer[aria-pressed="true"]{background:color-mix(in srgb,var(--on-surface,#1B1B1F) 8%,transparent)}@media (hover:hover) and (pointer:fine){:where(html:not(.per-finger)) .fw-leer:hover{background:color-mix(in srgb,var(--on-surface,#1B1B1F) 8%,transparent)}}
+.fw-leer i{flex:none;width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,transparent 46%,#E5484D 46%,#E5484D 54%,transparent 54%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--on-surface,#1B1B1F) 22%,transparent)}
+.fw-t{margin:14px 0 8px;font-size:12.5px;font-weight:700;color:var(--on-sv,#4A4D55)}
+.fw-sv{--h:red;position:relative;height:150px;border-radius:12px;cursor:crosshair;touch-action:none;background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,var(--h))}
+.fw-svk,.fw-huek{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;box-shadow:0 0 0 2.5px #fff,0 1px 4px rgba(0,0,0,.45);pointer-events:none}
+.fw-hue{position:relative;height:14px;margin:14px 0 0;border-radius:7px;cursor:pointer;touch-action:none;background:linear-gradient(to right,#f00,#ff0 17%,#0f0 33%,#0ff 50%,#00f 67%,#f0f 83%,#f00)}
+.fw-huek{top:50%;background:transparent}
+.fw-zeile{display:flex;align-items:center;gap:8px;margin-top:14px}
+.fw-pip{flex:none;width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:10px;background:color-mix(in srgb,var(--on-surface,#1B1B1F) 8%,transparent);color:inherit;cursor:pointer}
+.fw-pip svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fw-vor{flex:none;width:34px;height:34px;border-radius:10px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--on-surface,#1B1B1F) 12%,transparent)}
+.fw-hex{flex:1;min-width:0;height:34px;box-sizing:border-box;padding:0 10px;border:0;border-radius:10px;background:color-mix(in srgb,var(--on-surface,#1B1B1F) 8%,transparent);color:inherit;font:inherit;font-variant-numeric:tabular-nums;text-transform:uppercase;outline:none}
+.fw-hex:focus{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--on-surface,#1B1B1F) 35%,transparent)}
+.fw-kn{display:flex;justify-content:flex-end;gap:6px;margin-top:14px}
+.fw-kn button{height:34px;padding:0 14px;border:0;border-radius:17px;font:inherit;font-weight:600;cursor:pointer}
+.fw-tx{background:transparent;color:var(--on-sv,#4A4D55)}@media (hover:hover) and (pointer:fine){:where(html:not(.per-finger)) .fw-tx:hover{background:color-mix(in srgb,var(--on-surface,#1B1B1F) 8%,transparent)}}
+.fw-ok{background:var(--primary,#C8102E);color:var(--on-primary,#fff)}
+
 /* Oberer Rand: --sat = Statusleiste. iPad als Home-Bildschirm-App (iPadOS 26/27): das System legt eine milchige Fläche über den
    oberen Rand, die man nicht abschalten kann (WebKit-Fehler 301994) – Kopfzeile, Tab-Leiste und alles oben verankerte rücken
    deshalb 16 pt nach unten, und der Streifen hinter der Statusleiste ist auf iPhone und iPad Hintergrundfarbe statt Rot. */
@@ -2838,6 +2876,7 @@ body.fm-offen{overflow:hidden}
 .fm-d i{display:block;width:var(--d);height:var(--d);border-radius:50%;background:currentColor}
 .fm-farbe{width:30px;height:30px;border:0;border-radius:50%;background:var(--f);cursor:pointer;padding:0;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);-webkit-tap-highlight-color:transparent}
 .fm-farbe[aria-pressed="true"]{box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--on-surface)}
+.fm-plus{--f:color-mix(in srgb,var(--on-surface) 10%,transparent);display:grid;place-items:center;box-shadow:none;color:var(--on-sv)}.fm-plus svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .fm-txt{height:44px;padding:0 14px;border:0;border-radius:22px;background:var(--sc-high,#ECEDF1);color:var(--on-surface);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
 .fm-ok{height:44px;padding:0 20px;border:0;border-radius:22px;background:var(--fab,#E11D2F);color:var(--on-fab,#fff);font:inherit;font-size:16px;font-weight:700;cursor:pointer;flex:none}
 .fm-flaeche{position:relative;flex:1;min-height:0;overflow:hidden}
@@ -3285,6 +3324,7 @@ body:has(.gv-aktbar) #app{padding-bottom:190px}
 .ka-farben{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .ka-f{width:36px;height:36px;border-radius:50%;border:0;cursor:pointer;font:600 11px var(--font);color:var(--on-surface);background:var(--sc-high)}
 .ka-f[aria-pressed="true"]{box-shadow:0 0 0 3px var(--surface),0 0 0 5.5px var(--on-surface)}
+.ka-plus{display:grid;place-items:center;color:var(--on-sv)}.ka-plus svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .ka-vorschau{margin-top:16px;padding:16px;border-radius:16px;background:var(--sc-high);display:flex;justify-content:center}.ka-vorschau .kd-poi{position:static}
 .ka-vorschau .kd-poi{--kk:var(--surface)}
 .ka-icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;margin-top:6px;max-height:190px;overflow:auto}

@@ -1970,6 +1970,8 @@
   /* Bausteine für die Klappmenüs der Werkzeugleiste – die Menüs selbst liefern die Module (menues) */
   const elioMenuPunkt=(p,v,t,ic)=>`<button class="elio-mi" data-p="${p}" data-v="${v}">${ic?sv(ic):""}<span>${t}</span></button>`;
   const elioFarbwahl=(p,L,leer)=>`<div class="elio-swr">${L.map(c=>`<button class="elio-swb" data-p="${p}" data-v="${c}" style="--c:${c}" title="${c}"></button>`).join("")}</div>${elioMenuPunkt(p,"",leer)}`;
+  /* Farbmenüs der Module (farben:{menü:r=>({p,wert,leer})}): am PC der gemeinsame Farbwähler wie bei Claude (src/farbwahl.js), mobil die Farbreihe */
+  function elioPFarbe(m,r){ for(const x of ELIO_MODULE){ const f=x.farben&&x.farben[m]; if(f) return f(r); } return null; }
   function elioPMenuHTML(m){ for(const x of ELIO_MODULE){ const f=x.menues&&x.menues[m]; if(f) return f(); } return ""; }
 
   function elioPBefehl(r,p,v){ const m=elioModulVon(r.art); if(m&&m.befehl) m.befehl(r,p,v); }
@@ -2017,7 +2019,9 @@
   document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest("[data-elio],[data-p]"); if(!t) return;
     if(t.dataset.p!=null&&!t.dataset.elio){ if(t.closest(".elio-dmenu")) elioDMenuZu(); const r=elioAusGet(ELIO._ausAkt); if(r) elioPBefehl(r,t.dataset.p,t.dataset.v||""); return; }
     const a=t.dataset.elio; const akt=()=>elioAusGet(ELIO._ausAkt);
-    if(a==="pmenu"){ ELIO._frei={key:"p-"+t.dataset.m,html:elioPMenuHTML(t.dataset.m)}; elioDMenu(ELIO._frei.key,t); return; }
+    if(a==="pmenu"){ const fr=akt(), fw=fr&&typeof farbWahl==="function"&&farbWahlPC()&&elioPFarbe(t.dataset.m,fr);
+      if(fw){ elioDMenuZu(); farbWahl({anker:t,oben:true,wert:fw.wert,leer:fw.leer,ok:v=>{ const r=elioAusGet(ELIO._ausAkt); if(r) elioPBefehl(r,fw.p,v); }}); return; }
+      ELIO._frei={key:"p-"+t.dataset.m,html:elioPMenuHTML(t.dataset.m)}; elioDMenu(ELIO._frei.key,t); return; }
     if(a==="ausfrag"){ const ein=document.getElementById("elio-ein"), r=akt(); if(ein){ if(r) ein.placeholder=`Elio zu „${r.titel}“ fragen …`; ein.focus(); } return; }
     if(a==="ausneu"){ elioDMenuZu(); const r=elioAusNeu(t.dataset.art,"Unbenannt"); if(r&&!POP&&typeof toast==="function") toast("Angelegt – öffnet am PC im Elio-Fenster"); return; }
     if(a==="ausauf"){ elioAusOeffnen(t.dataset.id); return; }
@@ -2425,7 +2429,7 @@
     elioFabPlatz(); if(window.elioSnackPlatz) requestAnimationFrame(window.elioSnackPlatz); }
   window.elioSync=elioSync;
   if(ELIO_APP){
-    const st=document.createElement("style"); st.textContent=`html.elio-app.elio-angemeldet body>*:not(#elio-root):not(#elio-dlg):not(#elio-dscrim):not(iframe):not(#dlg):not(#scrim):not(#menu):not(#toast):not(.pv):not(#zg):not(script):not(style){display:none!important}
+    const st=document.createElement("style"); st.textContent=`html.elio-app.elio-angemeldet body>*:not(#elio-root):not(#elio-dlg):not(#elio-dscrim):not(iframe):not(#dlg):not(#scrim):not(#menu):not(#toast):not(.pv):not(#zg):not(#fwPop):not(#fwBg):not(script):not(style){display:none!important}
       html.elio-app:not(.elio-angemeldet) #elio-root{display:none!important} html.elio-app body{overflow:hidden} html.elio-app{scrollbar-gutter:auto!important}`; document.head.appendChild(st);
     document.title="Elio";
     const anm=()=>{ let ok=false; try{ ok=!!(ME&&ME.mail); }catch(e){} document.documentElement.classList.toggle("elio-angemeldet",ok);

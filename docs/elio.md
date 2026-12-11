@@ -53,6 +53,14 @@ und eigene Konstanten anlegen. Felder: siehe `LIESMICH.md`.
   Rechtsklick: oben Eingabe „Elio zu B2 fragen …“ (Frage geht mit Tabelle, Bereich und Inhalt in den Chat), dann Ausschneiden,
   Kopieren, Einfügen, Zeilen/Spalten einfügen und löschen (über den Rechenkern, `ELIO_RK.umbau` – Formeln ziehen mit),
   Inhalt löschen, Drop-down, Verbinden. Elio: Feld `dropdowns`.
+- **Farbwähler (1.97.274, Max 11.12.2026: „systemweit, erst nur Desktop“):** gemeinsamer Baustein `src/farbwahl.js` + `src/farbwahl.css`
+  für alle Apps, aufgebaut wie bei Claude: Reiter „Farben“ (Keine/Automatisch, Graureihe, 8 Farbtöne × 5 Stufen, eigene Farben mit +)
+  und „Eigene“ (Farbfeld, Farbton, Pipette wo der Browser sie kann, Hex, „Übernehmen“). Eigene Farben je Gerät in `localStorage`
+  `irrgang_farben` (max. 16, Rechtsklick entfernt). Nur am PC (`farbWahlPC()`), Handy/iPad behalten die alten Farbreihen – dafür kommt
+  ein eigenes Konzept. Eingesetzt: Tabelle Text-/Füllfarbe (Module melden `farben:{menü:r=>({p,wert,leer})}`), Farbe je Drop-down-Option
+  (`dd.farben`, Elio kann sie über `dropdowns[].farben` setzen), Zeichnen (statt Farbauswahl des Systems), Foto markieren und
+  Karten-Farben (+). Dark Mode: gespeichert bleibt die echte Farbe (Excel), angezeigt wird sie gespiegelt (`fwDunkel`).
+  Offen: Ordnerfarben der Bibliothek (feste, benannte Farben mit eigener Ordnergrafik) haben noch keinen Farbwähler.
 
 ## Modelle, Werkzeuge, Skills, Rechte
 

@@ -1024,6 +1024,8 @@ function zgFarbeSetzen(c){ c=c.toUpperCase();
   let z=zgFarbZiel(); if(!z){ ZG.cfg.wz="stift"; z="stift"; } ZG.cfg[z].c=c; zgCfgSichern(); zgOptBauen(); zgMalen(); }
 function zgFarbWahlOeffnen(btn,ersetzen){ const i=ZG.ov.querySelector("#zgFarbWahl"); if(!i) return; const r=btn.getBoundingClientRect(), [x,y]=zgRel(r.left+r.width/2,r.bottom);
   i.style.left=x+"px"; i.style.top=y+"px"; i.dataset.ersetzen=ersetzen||""; const akt=ZG.sel.length?ZG.striche[ZG.sel[0]].c:ZG.edit?ZG.edit.s.c:(ZG.cfg[zgFarbZiel()]||{}).c; i.value=/^#[0-9a-f]{6}$/i.test(akt||"")?akt.toLowerCase():"#1f1f22";
+  /* am PC der gemeinsame Farbwähler wie bei Claude (src/farbwahl.js), mobil weiter die Farbauswahl des Geräts */
+  if(typeof farbWahl==="function"&&farbWahlPC()){ farbWahl({anker:btn,wert:ersetzen||akt,leer:null,ok:c=>{ if(c) zgFarbeNeu({target:{value:c,dataset:{ersetzen:ersetzen||""}}}); }}); return; }
   if(i.showPicker) try{ i.showPicker(); return; }catch(e){} i.click(); }
 function zgFarbeNeu(ev){ const c=String(ev.target.value||"").toUpperCase(); if(!/^#[0-9A-F]{6}$/.test(c)||!ZG) return; const alt=(ev.target.dataset.ersetzen||"").toUpperCase();
   if(!ZFARBEN.includes(c)&&!ZMARKER.includes(c)){ const e=zgEigene().filter(x=>x!==c), k=alt?e.indexOf(alt):-1; if(k>=0) e.splice(k,1,c); else e.push(c); zgEigeneSetzen(e); }
