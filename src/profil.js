@@ -527,7 +527,7 @@ function persFarbe(mail){ const m=String(mail||"").toLowerCase(); let T=[]; try{
   let i=L.indexOf(m); if(i<0){ i=0; for(const c of m) i=(i*31+c.charCodeAt(0))>>>0; } return (frei.length?frei:PERS_FARBEN)[i%(frei.length||PERS_FARBEN.length)]; }
 /* Schrift auf der Farbe: überall weiß (einheitlich, so von Max gewünscht) */
 const persSchrift=()=>"#fff";
-const persTeam=mail=>{ const m=String(mail||"").toLowerCase(); try{ return (typeof teamAlle==="function"?teamAlle():team()).find(x=>String(x.mail||"").toLowerCase()===m)||null; }catch(e){ return null; } };
+const persTeam=mail=>{ const m=String(mail||"").toLowerCase(); try{ const L=typeof teamAlle==="function"?teamAlle().map(x=>({...x})):team(); return (typeof teamEindeutig==="function"?teamEindeutig(L):L).find(x=>String(x.mail||"").toLowerCase()===m)||null; }catch(e){ return null; } };
 /* Name für die Blase beim Drüberfahren: nur Spitz-/Rufname bzw. Vorname (so von Max gewünscht) –
    Profil (Rufname, sonst Vorname) → Mitarbeiterliste (Rufname) → E-Mail */
 function persVoll(mail,name){ const p=typeof profilVon==="function"?profilVon(mail):null, ok=p&&!pfKaputt(p), t=mail?persTeam(mail):null;
@@ -543,9 +543,9 @@ const persName=(mail,name)=>`<span class="pn" title="${esc(persVoll(mail,name)||
 function mitListe(t){ if(!t) return []; const T=(()=>{ try{ return typeof team==="function"?team():[]; }catch(e){ return []; } })();
   const namen=String(t.mit||"").split(/\s*,\s*/).filter(Boolean);
   if(Array.isArray(t.mitMails)&&t.mitMails.length){ const L=t.mitMails.map(m=>{ const p=persTeam(m); return {name:p?p.name:m,mail:String(m).toLowerCase()}; }); const da=new Set(L.map(x=>x.name));
-    namen.forEach(n=>{ if(!da.has(n)&&!t.mitMails.some(m=>{ const p=persTeam(m); return p&&p.name===n; })) L.push({name:n,mail:""}); }); return L; }
+    namen.forEach(n=>{ if(!da.has(n)&&!t.mitMails.some(m=>{ const p=persTeam(m); return p&&(p.name===n||p.nameEingetragen===n); })) L.push({name:n,mail:""}); }); return L; }
   return namen.map(n=>{ const M=T.filter(x=>x.name===n); return M.length===1?{name:n,mail:String(M[0].mail).toLowerCase()}:{name:n,mail:"",unklar:M.length>1}; }); }
 const mitHtml=t=>mitListe(t).map(x=>x.mail?persName(x.mail,x.name):`<span class="pn"${x.unklar?` title="Älterer Eintrag – nicht eindeutig, wer gemeint ist"`:""}>${esc(x.name)}</span>`).join(", ");
 /* bin ich bei diesem Termin dabei? */
 function mitIch(t){ const ich=String(ME.mail||"").toLowerCase(); if(!t||!ich) return false; if(Array.isArray(t.mitMails)&&t.mitMails.length) return t.mitMails.map(m=>String(m).toLowerCase()).includes(ich);
-  const n=String(ME.name||"").trim(), me=persTeam(ich), L=String(t.mit||"").split(/\s*,\s*/); return (!!n&&L.includes(n))||(!!me&&L.includes(me.name)); }
+  const n=String(ME.name||"").trim(), me=persTeam(ich), L=String(t.mit||"").split(/\s*,\s*/); return (!!n&&L.includes(n))||(!!me&&(L.includes(me.name)||(!!me.nameEingetragen&&L.includes(me.nameEingetragen)))); }

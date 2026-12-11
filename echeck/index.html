@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.324">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.325">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -17417,7 +17417,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.324 · 11.12.2026";
+const APP_VERSION="1.97.325 · 11.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -35704,7 +35704,7 @@ function persFarbe(mail){ const m=String(mail||"").toLowerCase(); let T=[]; try{
   let i=L.indexOf(m); if(i<0){ i=0; for(const c of m) i=(i*31+c.charCodeAt(0))>>>0; } return (frei.length?frei:PERS_FARBEN)[i%(frei.length||PERS_FARBEN.length)]; }
 /* Schrift auf der Farbe: überall weiß (einheitlich, so von Max gewünscht) */
 const persSchrift=()=>"#fff";
-const persTeam=mail=>{ const m=String(mail||"").toLowerCase(); try{ return (typeof teamAlle==="function"?teamAlle():team()).find(x=>String(x.mail||"").toLowerCase()===m)||null; }catch(e){ return null; } };
+const persTeam=mail=>{ const m=String(mail||"").toLowerCase(); try{ const L=typeof teamAlle==="function"?teamAlle().map(x=>({...x})):team(); return (typeof teamEindeutig==="function"?teamEindeutig(L):L).find(x=>String(x.mail||"").toLowerCase()===m)||null; }catch(e){ return null; } };
 /* Name für die Blase beim Drüberfahren: nur Spitz-/Rufname bzw. Vorname (so von Max gewünscht) –
    Profil (Rufname, sonst Vorname) → Mitarbeiterliste (Rufname) → E-Mail */
 function persVoll(mail,name){ const p=typeof profilVon==="function"?profilVon(mail):null, ok=p&&!pfKaputt(p), t=mail?persTeam(mail):null;
@@ -35720,12 +35720,12 @@ const persName=(mail,name)=>`<span class="pn" title="${esc(persVoll(mail,name)||
 function mitListe(t){ if(!t) return []; const T=(()=>{ try{ return typeof team==="function"?team():[]; }catch(e){ return []; } })();
   const namen=String(t.mit||"").split(/\s*,\s*/).filter(Boolean);
   if(Array.isArray(t.mitMails)&&t.mitMails.length){ const L=t.mitMails.map(m=>{ const p=persTeam(m); return {name:p?p.name:m,mail:String(m).toLowerCase()}; }); const da=new Set(L.map(x=>x.name));
-    namen.forEach(n=>{ if(!da.has(n)&&!t.mitMails.some(m=>{ const p=persTeam(m); return p&&p.name===n; })) L.push({name:n,mail:""}); }); return L; }
+    namen.forEach(n=>{ if(!da.has(n)&&!t.mitMails.some(m=>{ const p=persTeam(m); return p&&(p.name===n||p.nameEingetragen===n); })) L.push({name:n,mail:""}); }); return L; }
   return namen.map(n=>{ const M=T.filter(x=>x.name===n); return M.length===1?{name:n,mail:String(M[0].mail).toLowerCase()}:{name:n,mail:"",unklar:M.length>1}; }); }
 const mitHtml=t=>mitListe(t).map(x=>x.mail?persName(x.mail,x.name):`<span class="pn"${x.unklar?` title="Älterer Eintrag – nicht eindeutig, wer gemeint ist"`:""}>${esc(x.name)}</span>`).join(", ");
 /* bin ich bei diesem Termin dabei? */
 function mitIch(t){ const ich=String(ME.mail||"").toLowerCase(); if(!t||!ich) return false; if(Array.isArray(t.mitMails)&&t.mitMails.length) return t.mitMails.map(m=>String(m).toLowerCase()).includes(ich);
-  const n=String(ME.name||"").trim(), me=persTeam(ich), L=String(t.mit||"").split(/\s*,\s*/); return (!!n&&L.includes(n))||(!!me&&L.includes(me.name)); }
+  const n=String(ME.name||"").trim(), me=persTeam(ich), L=String(t.mit||"").split(/\s*,\s*/); return (!!n&&L.includes(n))||(!!me&&(L.includes(me.name)||(!!me.nameEingetragen&&L.includes(me.nameEingetragen)))); }
 
 /* ===== Wünsche und Feedback (alle Apps) =====
    Jeder sieht alle Einträge mit Namen, kann eigene eintragen und bei fremden „Ich auch“ sagen.
