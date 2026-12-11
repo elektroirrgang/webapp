@@ -58,7 +58,7 @@ rm -rf tools/__pycache__
 git add -A && git commit -m "…"                                 # mit den Attributionszeilen der Sitzung
 git push -u origin claude/<thema>
 # PR anlegen und per Squash mergen (gh api …/pulls, dann …/pulls/<nr>/merge mit merge_method=squash)
-# warten, bis https://webapp.elektro-irrgang.de/VERSION die neue Nummer zeigt – erst dann Max Bescheid geben
+bash tools/test/live.sh                                         # wartet auf die Veröffentlichung (GitHub Pages) – erst dann Max Bescheid geben
 ```
 
 - Ein Zweig, der schon per Squash gemergt wurde, macht beim nächsten PR Konflikte: neuen Zweig von `origin/main`
@@ -66,8 +66,11 @@ git push -u origin claude/<thema>
 
 ## Testen ohne Anmeldung
 
-Playwright (Chromium ist vorinstalliert) und die Dateien direkt aus dem Repo ausliefern (z. B. per `page.route`
-auf `http://localhost:8765/**`). Vor dem Laden setzen:
+**Fertige Werkzeuge in `tools/test/` benutzen (Anleitung `tools/test/LIESMICH.md`), nicht neu bauen:** `hilfe.cjs`
+(App aus dem Repo öffnen, KI nachbilden), `ansichten.cjs` + `bildvergleich.py` + `basis.sh` (vorher/nachher-Vergleich),
+`live.sh` (Veröffentlichung prüfen – die Live-Seite selbst ist aus manchen Umgebungen gesperrt).
+
+Was `hilfe.cjs` dabei setzt (die Dateien werden per `page.route` auf `http://localhost:8765/**` ausgeliefert):
 
 ```js
 window.__EVSE_TEST_AUTH__={token:'x',account:{username:'m.pevec@elektro-irrgang.de',name:'Max Pevec',idTokenClaims:{roles:['Entwickler']}}};
