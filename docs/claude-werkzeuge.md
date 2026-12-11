@@ -6,8 +6,8 @@ Data und Whiteboard bekommt. Folien und Design brauchen wir nicht. Ein Foto-Werk
 **Grundsatz (Max): Wir übernehmen die Funktionen. Aussehen und Bedienung passen wir an Elio und die
 Irrgang-Apps an (`STIL.md`), nicht an Claude.**
 
-Die Menüs und Knöpfe selbst sind hier noch nicht beschrieben. Dafür braucht es Screenshots der offenen Werkzeuge
-(siehe „Offen“ unten).
+Menüs und Knöpfe mit Screenshots stehen in Abschnitt 7. Die Bilder wurden am 11.12.2026 im Dunkelmodus aufgenommen und
+liegen in `docs/claude-werkzeuge/`.
 
 ## 1. Was alle vier gemeinsam haben
 
@@ -174,8 +174,124 @@ Das sind die Muster, die Elio übernehmen sollte. Sie stecken in allen vier Werk
 5. **Data:** mehrere Karten, Kennzahlen mit Quelle, Filter, später Live-Daten aus den Apps.
 6. **Foto:** neues Werkzeug (folgt, sobald Max es zeigt).
 
+## 7. Menüs und Knöpfe (Screenshots 11.12.2026)
+
+### Für alle Werkzeuge gleich
+
+- **Kopfzeile:** Haus-Symbol (zur Startseite), Titel (anklicken = direkt umbenennen) und `⋯` mit diesen Einträgen:
+  - Exportieren, In Desktop-App öffnen
+  - Anpinnen, Details bearbeiten, Duplizieren
+  - Untere Symbolleiste ausblenden (Strg+Alt+H), Kopfzeile ausblenden
+  - Aktualisieren, Details, Feedback
+  - Löschen in Rot, unten
+
+  Rechts in der Kopfzeile: Profilbilder der Anwesenden, Kommentare (mit „Alle Kommentare anzeigen“), Chat mit Claude,
+  Teilen (privat oder freigegeben) und Exportieren. → `alle_optionen_menü.jpg`
+- **Werkzeugleiste als schwebende Pille unten in der Mitte**, wie Elio sie schon hat. Rechts darin steht immer
+  **„Claude fragen“**. Ein Klick schaltet einen **Claude-Zeiger** an: Man zeigt auf eine Stelle und fragt genau dazu.
+  → `tabelle_claude_zeiger.jpg`
+- **Jedes Fachmenü beginnt mit einem Eingabefeld für Claude**, zum Beispiel „Claude um eine Regel bitten“ oder „Claude
+  bitten, ein Diagramm zu erstellen“. Erst darunter kommen die festen Einträge. Das ist das wichtigste Muster für Elio:
+  KI direkt im Menü, nicht nur im Chat.
+- Menüs: dunkle, gefüllte Fläche, Symbol links, Tastenkürzel rechts in Grau, Untermenüs mit `›`, Trennlinien
+  zwischen Gruppen. Das aktive Element trägt ein Häkchen (bei Irrgang stattdessen eine Tonfläche, siehe `STIL.md`).
+- **Zoom** unten rechts (Dokument, Tabelle) bzw. oben rechts (Whiteboard).
+
+### Tabelle
+
+Bilder: `tabelle_start.jpg` und die übrigen `tabelle_*.jpg`.
+
+- **Oben:** Zellbezug (`A1 ˅`), `fx`, Eingabezeile „Wert eingeben, = für eine Formel oder @ zum Einfügen einer
+  Person …“, rechts **Verlauf** (Uhr-Symbol).
+- **Pille unten:**
+  - **F** / **K** / **U**, daneben ˅ für weitere Schriftauszeichnung
+  - Ausrichten ˅
+  - **Textfarbe**, **Füllfarbe**
+  - **Rahmen**, **Bedingte Formatierung**, **Diagramm**
+  - **123 ˅** (Format)
+  - **⋯**
+  - Claude
+- **Ausrichten:** Links, Zentriert, Rechtsbündig, Automatisch (je nach Zellinhalt); Oben, Mittig, Unten;
+  Schriftgröße; Textumbruch (Überlaufen, Umbrechen …).
+- **Füllfarbe:** Reiter „Farben“ und „Eigene“, „Keine“, eine Graureihe und 5 Helligkeitsstufen je 8 Farbtöne.
+- **Rahmen:** Gitternetzlinien an/aus, Farbe ›, Linienstärke ›, 10 Rahmen-Arten als Symbole.
+- **Bedingte Formatierung:** Feld „Claude um eine Regel bitten“, Hervorhebungsregel, Farbskalenregel, Regeln anzeigen.
+- **Diagramm:** Feld „Claude bitten, ein Diagramm zu erstellen“, Balken, Linie, Weitere Typen ›, Schnelldiagramm.
+- **123 (Format):** Suchfeld „Typ oder Format suchen oder beschreiben“, dann:
+  - Zelltypen: **Kontrollkästchen, Drop-down, Person**
+  - Automatisch, Nur Text
+  - Zahl ›, Prozent ›, Währung ›, Datum und Uhrzeit ›
+  - Benutzerdefiniertes Format
+  - Tabelleneinstellungen: Gebietsschema (Deutsch), Zeitzone
+- **⋯:** Zeilen einfügen ›, Spalten einfügen ›, Weitere Aktionen (wie Rechtsklick).
+- **Rechtsklick / Weitere Aktionen:**
+  - Kommentieren (Strg+Alt+M)
+  - Ausschneiden, Kopieren, Einfügen
+  - Zeilen oder Spalten einfügen ›, Entfernen ›, Zeilen oder Spalten löschen ›
+  - Sortieren ›, Filter, Fixieren ›
+  - Zellen schützen
+  - Formatierung ›, Benannte Bereiche ›
+  - Verlauf anzeigen
+- **Unten links:**
+  - `+`: CSV importieren, Leeres Tabellenblatt
+  - Liste aller Blätter
+  - Blatt-Reiter „Sheet1 ˅“: Umbenennen, Duplizieren, Link kopieren, Schützen, Ausblenden, Löschen (rot)
+- **Unten rechts:** Zoom.
+
+### Dokument
+
+Bilder: `dokument_start.jpg` und die übrigen `dokument_*.jpg`.
+
+- **Leere Seite:** großer Platzhalter „Titel“, darunter „Mit dem Schreiben beginnen“.
+- **Oben links:** Gliederungsknopf, daraus wird **„Tab 1 ˅“**, ein Menü mit allen Reitern und „Neuer Tab …“.
+- **Oben rechts:** **„Bearbeiten ˅“** mit zwei Modi: *Bearbeiten* (Text direkt ändern) und *Vorschlagen* (Änderungen
+  werden zu Vorschlägen).
+- **Pille unten:**
+  - Tabelle
+  - Medien ˅: Bild …, Video …
+  - Listen ˅: Aufzählung, Nummeriert, Checkliste, Aufklappbare Liste, je mit Tastenkürzel
+  - `+ ˅` Einfügen: Zitat, Codeblock, Trennlinie, Inhaltsverzeichnis, **Drop-down**, **Datum**, Fußnote
+  - `⋯`: Wörter und Zeichen in diesem Tab, Schriftarten (Serif …)
+  - **Claude fragen**
+- **Unten rechts:** Zoom.
+
+### Whiteboard
+
+Bilder: `whiteboard_start.jpg` und die übrigen `whiteboard_*.jpg`.
+
+- **Leere Tafel:** Beispielzettel und darunter der Tipp „Bitte Claude, Ideen zu sammeln“.
+- **Oben links:** „Page 1 ˅“ mit allen Seiten und „Neue Seite“.
+- **Oben rechts:** Timer (gemeinsamer Countdown) und Zoom ˅. Im Zoom-Menü:
+  - Zoom − / +, Board einpassen, 100 %
+  - Zoom-Kürzel vergrößern alles, Timer-Signalton
+  - Rückgängig, Wiederholen
+  - Suchen, Tastenkombinationen
+- **Pille unten:**
+  - Auswahl, Hand
+  - Text, Klebezettel, Stift
+  - Form ˅ (16 Formen: Rechteck, Kreis, Pille, Raute, Sechseck, Parallelogramm, Datenbank, Dokument, Sprechblase,
+    Wolke, Person, Pfeil, Raster, Tabelle …)
+  - Medien ˅ (Bild, Video)
+  - Sticker
+  - **Claude fragen**
+- **Sticker:** Suchfeld „Sticker suchen/erstellen“, eigenes Gesicht zum Abstimmen, +1, Daumen, Herz, Warnung, Haken,
+  Flagge, Pokal, Uhr …
+- **Rechtsklick auf freie Fläche:**
+  - Kommentieren, Bereich kommentieren …
+  - Einfügen, Alles auswählen
+  - Board einpassen, Ansicht hier zentrieren
+  - Für alle am Raster ausrichten
+  - Cursor anderer Personen anzeigen
+
+### Data (Dashboard)
+
+Bild: `data_start.jpg`
+
+- Leer zeigt es nur „Nothing here yet“ und unten die Pille mit **„Claude fragen“**. Ein Dashboard entsteht
+  ausschließlich über Claude. Eigene Werkzeuge zum Bauen gibt es nicht.
+
 ## Offen
 
-- Screenshots der offenen Werkzeuge (Werkzeugleisten, Menüs, Rechtsklick, leere Ansicht, Kommentar-Leiste) – Max
-  schickt sie oder zeigt sie im Chrome am Firmen-PC. Damit kommt der Abschnitt „Menüs und Knöpfe“ je Werkzeug dazu.
+- Nicht angesehen: das Formatmenü beim Markieren von Text im Dokument, ein gefülltes Dashboard mit Quellen-Leiste,
+  die Kommentar-Leiste mit Fäden.
 - Foto-Werkzeug: was Claude dort kann.
