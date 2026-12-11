@@ -6058,7 +6058,8 @@ body{font-family:Calibri,Arial,sans-serif;font-size:11pt}table{border-collapse:c
       elioAusNeu("tabelle",titel,{zeilen:roh.split("\n").filter(z=>z.length).slice(0,2000).map(z=>z.split(sep).map(c=>c.replace(/^"(.*)"$/,"$1")))}); return; }
     if(d.b64&&(ext==="xlsx"||ext==="xlsm")) elioXlsx(elioB64Blob(d.b64,d.media||"application/octet-stream")).then(sh=>{ const s=(sh||[])[0]; elioAusNeu("tabelle",titel,{zeilen:(s&&s.rows||[]).slice(0,2000).map(z=>z.map(c=>String(c==null?"":c)))}); })
       .catch(()=>{ if(typeof toast==="function") toast("Tabelle konnte nicht gelesen werden"); }); }
-
+  /* Elio-Modul Daten – Diagramme (Balken, Linie, Kreis) aus Werten oder einer Tabelle. Teile: elioDtSvg (Zeichnen), elioDtHTML/elioDtNach, PNG-Export, elioDtZuTabelle.
+     Wird von tools/build.py an seinem Platzhalter in src/elio.js eingesetzt (gleicher Gültigkeitsbereich). Stil: daten.css */
   /* ---------- Daten (Diagramm) ---------- */
   const ELIO_DFARBEN=["#2563EB","#E5484D","#15A34A","#EA580C","#7C3AED","#0891B2","#DB2777","#CA8A04"];
   function elioDtSvg(d,breite,hoehe){ const B=d.beschriftungen||[], R=(d.reihen||[]).filter(x=>x&&Array.isArray(x.werte)), typ=d.typ||"balken", E=d.einheit?` ${d.einheit}`:"";

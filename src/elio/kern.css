@@ -347,52 +347,7 @@
     @container (max-width:520px){ .elio-akn span{display:none} .elio-akn{padding:0 8px} }
     .elio-adel{color:var(--on-sv,#4A4D55)}.elio-adel.sicher{width:auto;padding:0 12px;background:#E5484D;color:#fff;font:700 12px var(--font,system-ui,sans-serif);border-radius:16px}
     .elio-sinhalt{container-type:inline-size}
-    /* Dokument */
-    .elio-dkw{display:flex;align-items:center;gap:2px;padding:4px 10px 8px;flex:none;overflow-x:auto;scrollbar-width:none}
-    .elio-dkb{min-width:32px;height:32px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:var(--on-surface,#1b1b1f);font:600 13px var(--font,system-ui,sans-serif);cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
-    .elio-dkb svg{width:18px;height:18px}.elio-dkb:hover{background:var(--sc-low,#F5F5F7)}
-    .elio-dkt{width:1px;height:18px;background:color-mix(in srgb,var(--on-surface,#1b1b1f) 14%,transparent);margin:0 5px;flex:none}
-    .elio-dks{flex:1;min-height:0;overflow:auto}
-    .elio-dok{max-width:760px;margin:0 auto;padding:18px 32px 80px;min-height:calc(100% - 100px);outline:none;font:15px/1.6 var(--font,system-ui,sans-serif);color:var(--on-surface,#1b1b1f);overflow-wrap:anywhere}
-    .elio-dok:empty::before{content:attr(data-ph);color:var(--on-sv,#4A4D55);opacity:.7;pointer-events:none}
-    .elio-dok h1{font-size:24px;line-height:1.25;margin:18px 0 8px}.elio-dok h2{font-size:19px;margin:16px 0 6px}.elio-dok h3{font-size:16px;margin:14px 0 4px}
-    .elio-dok p{margin:0 0 10px}.elio-dok ul,.elio-dok ol{margin:0 0 10px;padding-left:24px}.elio-dok li{margin:2px 0}
-    .elio-dok table{border-collapse:collapse;margin:8px 0 14px;font-size:14px}.elio-dok th,.elio-dok td{padding:6px 10px;border-bottom:1px solid color-mix(in srgb,var(--on-surface,#1b1b1f) 12%,transparent);text-align:left}
-    .elio-dok th{background:var(--sc-low,#F5F5F7)}
-    /* Tabelle */
-    .elio-tbf{display:flex;align-items:center;gap:8px;padding:0 10px 8px;flex:none}
-    .elio-tbref{min-width:44px;height:30px;padding:0 8px;border-radius:8px;background:var(--sc-low,#F5F5F7);font:700 12px var(--font,system-ui,sans-serif);color:var(--on-sv,#4A4D55);display:flex;align-items:center;justify-content:center}
-    .elio-tbfx{font:italic 600 13px Georgia,serif;color:var(--on-sv,#4A4D55)}
-    #elio-tbfx{flex:1;min-width:0;height:30px;border:0;border-radius:8px;background:var(--sc-low,#F5F5F7);padding:0 10px;font:13px var(--font,system-ui,sans-serif);color:var(--on-surface,#1b1b1f);outline:none}
-    .elio-tbw{flex:1;min-height:0;overflow:auto;outline:none;padding-bottom:64px;border-top:1px solid color-mix(in srgb,var(--on-surface,#1b1b1f) 8%,transparent)}
-    .elio-tb{border-collapse:separate;border-spacing:0;table-layout:fixed;font:13px var(--font,system-ui,sans-serif);color:var(--on-surface,#1b1b1f)}
-    .elio-tb col.elio-tbnr{width:44px}
-    .elio-tb th{position:sticky;top:0;z-index:2;height:26px;background:var(--sc-low,#F5F5F7);color:var(--on-sv,#4A4D55);font-weight:600;font-size:11.5px;border-right:1px solid color-mix(in srgb,var(--on-surface,#1b1b1f) 7%,transparent);border-bottom:1px solid color-mix(in srgb,var(--on-surface,#1b1b1f) 9%,transparent)}
-    .elio-tb tbody th{position:sticky;left:0;z-index:1;text-align:center}
-    .elio-tb .elio-tbecke{left:0;z-index:3}
-    .elio-tb th.akt{background:color-mix(in srgb,#15A34A 16%,var(--sc-low,#F5F5F7));color:var(--on-surface,#1b1b1f)}
-    .elio-tb td{height:26px;padding:0 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-right:1px solid color-mix(in srgb,var(--on-surface,#1b1b1f) 7%,transparent);border-bottom:1px solid color-mix(in srgb,var(--on-surface,#1b1b1f) 7%,transparent);cursor:cell;position:relative;background:var(--surface,#fff)}
-    .elio-tb td.z{text-align:right;font-variant-numeric:tabular-nums}.elio-tb td.f{color:#B4232F}.elio-tb td.kopf{font-weight:700}
-    .elio-tb td.sel{box-shadow:inset 0 0 0 2px #15A34A;background:color-mix(in srgb,#15A34A 6%,var(--surface,#fff))}
-    .elio-tbin{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;border:0;outline:none;padding:0 7px;font:13px var(--font,system-ui,sans-serif);color:var(--on-surface,#1b1b1f);background:var(--surface,#fff);box-shadow:inset 0 0 0 2px #15A34A}
-    .elio-tb td.inr{box-shadow:inset 0 0 0 999px color-mix(in srgb,#15A34A 13%,transparent)}
-    .elio-tb td.vb{vertical-align:middle}
-    .elio-tb td.sel{background-clip:padding-box}
-    .elio-tb td.sel.inr{box-shadow:inset 0 0 0 2px #15A34A}
-    /* Daten */
-    .elio-dtw{flex:1;min-height:0;overflow:auto;padding:4px 16px 24px}
-    .elio-segs{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--sc-low,#F5F5F7);margin-bottom:12px}
-    .elio-seg{height:30px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--on-sv,#4A4D55);font:600 12.5px var(--font,system-ui,sans-serif);cursor:pointer}
-    .elio-seg.akt{background:var(--surface,#fff);color:var(--on-surface,#1b1b1f);box-shadow:0 1px 2px rgba(0,0,0,.08)}
-    .elio-dtc{--dsvg-bg:var(--surface,#fff)}.elio-dsvg{width:100%;height:auto;display:block;max-height:60vh}
-    .elio-dsvg text{font:12px var(--font,system-ui,sans-serif);fill:var(--on-sv,#4A4D55)}.elio-dsvg .lg{fill:var(--on-surface,#1b1b1f);font-weight:600}.elio-dsvg .leer{font-size:14px}
-    .elio-dsvg .gl{stroke:color-mix(in srgb,var(--on-surface,#1b1b1f) 9%,transparent);stroke-width:1}.elio-dsvg .gl.null{stroke:color-mix(in srgb,var(--on-surface,#1b1b1f) 35%,transparent)}
-    .elio-dtw .elio-dtab{margin-top:14px}.elio-dtw td.z{text-align:right;font-variant-numeric:tabular-nums}
-    /* Whiteboard: Zeichnen-Editor eingebettet statt Vollbild */
-    .elio-wbw{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:0 0 12px 12px}
-    .elio-wbw .zg{position:absolute!important;inset:0!important;z-index:1;padding:0!important;translate:none!important}
-    .elio-wbw .zg-links-k,.elio-wbw .zg-ok,.elio-wbw [data-z="bild"]{display:none!important}
-    .elio-wbw .zg-bar{min-height:52px;padding:6px 8px}
+    /*ELIO_MODUL_CSS:dokument,tabelle,daten,whiteboard*/
     /* Werkzeugleiste unten (wie Claude) */
     .elio-pille{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:2px;padding:4px;border-radius:14px;background:var(--surface,#fff);box-shadow:0 6px 22px rgba(0,0,0,.14),0 1px 3px rgba(0,0,0,.08);max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}
     .elio-pk{height:34px;min-width:34px;padding:0 7px;border:0;border-radius:9px;background:transparent;color:var(--on-surface,#1b1b1f);display:flex;align-items:center;justify-content:center;gap:1px;cursor:pointer;flex:none;font:600 13px var(--font,system-ui,sans-serif)}
@@ -405,33 +360,13 @@
     .elio-swr{display:grid;grid-template-columns:repeat(6,28px);gap:8px;padding:6px 10px 8px}
     .elio-swb{width:28px;height:28px;border:0;border-radius:50%;background:var(--c);cursor:pointer;padding:0}.elio-swb:hover{transform:scale(1.12)}
     .elio-mleer{padding:8px 12px;font-size:12.5px;color:var(--on-sv,#4A4D55)}
-    .elio-dks{padding-bottom:64px}
-    .elio-dtw{padding-bottom:80px}
-    .elio-dtleer{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:12vh 24px 0;color:var(--on-surface,#1b1b1f)}
-    .elio-dtleer .elio-fk{width:44px;height:44px;border-radius:12px}.elio-dtleer .elio-fk svg{width:24px;height:24px}
-    .elio-dtleer b{font-size:16px}.elio-dtleer p{margin:0;max-width:420px;font-size:13.5px;line-height:1.45;color:var(--on-sv,#4A4D55)}
-    .elio-dtlk{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;justify-content:center}.elio-dtlk svg{width:16px;height:16px}
-    .elio-dthin{font-size:12.5px;color:var(--on-sv,#4A4D55);margin:10px 0 0}
-    /* Whiteboard: Werkzeuge unten als Pille wie die anderen Werkzeuge */
-    .elio-wbw .zg-bar{position:absolute!important;left:50%;bottom:14px;top:auto;transform:translateX(-50%);z-index:5;min-height:0!important;padding:4px!important;gap:2px;border-radius:14px;background:var(--surface,#fff)!important;box-shadow:0 6px 22px rgba(0,0,0,.14),0 1px 3px rgba(0,0,0,.08)!important;justify-content:center;flex-wrap:nowrap;max-width:calc(100% - 24px)}
-    .elio-wbw .zg-werkz{position:static!important;transform:none!important;gap:2px}
-    .elio-wbw .zg-bar .zg-b{width:36px!important;height:34px!important;border-radius:9px!important}
-    .elio-wbw .zg-rechts{gap:2px}
-    .elio-wbw .zg-opt{top:auto!important;bottom:66px;max-width:calc(100% - 24px)}
-    .elio-wbw .zg-flaeche .zg-karte{top:12px!important;bottom:auto!important;width:150px!important;height:100px!important}
-    .elio-wbw .zg-zoom{bottom:auto!important;top:60px}
     /* Max 10.12.2026: Seitenbereich durchgehend in der Farbe der Seitenleiste – Reiterleiste und Inhalt; aktiver Reiter leicht abgesetzt */
     /* Max 10.12.2026 (3): Reiter 1:1 wie im Verteilerplan – dunklere Reiterleiste (--sc), aktiver Reiter geht nahtlos in die
        hellere Werkzeugzeile (--surface) über, darunter Trennlinie (--outline-v) und der Inhalt; Dunkel-Töne aus plaene.css (.vpw) */
     .elio-seite{--rl:var(--sc);--rb:var(--surface);--rf:var(--sc-high);--rlin:var(--outline-v,rgba(0,0,0,.08))}
     @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .elio-seite{--rl:#18191B;--rb:#202124;--rf:#2A2B2F;--rlin:#323338}}
     :root[data-theme="dark"] .elio-seite{--rl:#18191B;--rb:#202124;--rf:#2A2B2F;--rlin:#323338}
-    .elio-wbw{border-radius:0!important}
-    .elio-wnav{width:32px!important;height:32px!important;border-radius:50%!important}.elio-wnav svg{width:17px!important;height:17px!important}
-    .elio-wnav:disabled{opacity:.35;cursor:default;background:transparent!important}
-    .elio-urlw{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:36px;margin:0 4px 0 6px;padding:0 14px 0 12px;border-radius:18px;background:var(--sc-high);color:var(--on-sv);cursor:text}
-    .elio-urlw>svg{width:16px;height:16px;flex:none}
-    .elio-urlw .elio-url{height:36px;padding:0;background:transparent!important;border-radius:0}
+    /*ELIO_MODUL_CSS:browser*/
     /* Kunde/Projekt-Pille: X sitzt mit in der Farbfläche, Pille etwas schmaler */
     .elio-bezugw.an{background:var(--sec-c);color:var(--on-sec-c);border-radius:13px;padding-right:3px}
     .elio-bezugw.an .elio-bezug{background:transparent;padding:4px 4px 4px 9px}

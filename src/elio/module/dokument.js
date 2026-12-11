@@ -1,0 +1,61 @@
+  /* Elio-Modul Dokument – Texteditor mit Absatzformaten, Tabellen, PDF- und Word-Export. Teile: elioDkHTML (Ansicht), elioDkNach (nach dem Einsetzen), elioDkBefehl (Pille unten), elioDkPdf/elioDkWord (Export).
+     Wird von tools/build.py an seinem Platzhalter in src/elio.js eingesetzt (gleicher Gültigkeitsbereich). Stil: dokument.css */
+  /* ---------- Dokument ---------- */
+  function elioDkHTML(r){
+    return elioAusKopf(r,elioAKn("dkpdf","Als PDF speichern oder drucken",I_PDF,"PDF")+elioAKn("dkword","Als Word-Datei herunterladen",I_DL,"Word"))+
+      `<div class="elio-dks"><div class="elio-dok" id="elio-dk" contenteditable="true" spellcheck="true" data-ph="Mit dem Schreiben beginnen oder Elio bitten, etwas zu schreiben …">${r.inhalt&&r.inhalt.html||""}</div></div>`+
+      elioPille(elioPk("tabelle","",I_TAB,"Tabelle einfügen")+elioPm("dkabs",I_H,"Absatzformat")+ELIO_PTR+elioPk("bold","","","Fett (Strg+B)","<b>F</b>")+elioPk("italic","","","Kursiv (Strg+I)","<i>K</i>")+elioPk("underline","","","Unterstrichen (Strg+U)","<u>U</u>")+ELIO_PTR+elioPm("dkliste",I_UL,"Listen")+elioPm("dkmehr",I_MEHR,"Mehr")); }
+  function elioDkNach(r){ const d=document.getElementById("elio-dk"); if(!d) return;
+    d.addEventListener("input",()=>{ clearTimeout(ELIO._dkT); ELIO._dkT=setTimeout(()=>{ const x=elioAusGet(r.id); if(!x) return; x.inhalt={html:d.innerHTML}; elioAusSpeichern(x); },500); });
+    d.addEventListener("paste",e=>{ const h=e.clipboardData&&e.clipboardData.getData("text/html"); if(!h) return; e.preventDefault();
+      const tmp=document.createElement("div"); tmp.innerHTML=h; tmp.querySelectorAll("script,style,meta,link,iframe,object").forEach(x=>x.remove());
+      tmp.querySelectorAll("*").forEach(x=>{ [...x.attributes].forEach(a=>{ if(a.name!=="href"&&a.name!=="src"&&a.name!=="colspan"&&a.name!=="rowspan") x.removeAttribute(a.name); }); });
+      document.execCommand("insertHTML",false,tmp.innerHTML); });
+    try{ document.execCommand("defaultParagraphSeparator",false,"p"); }catch(e){}
+    if(!d.textContent.trim()) setTimeout(()=>d.focus(),40); }
+  function elioDkBefehl(c,v){ const d=document.getElementById("elio-dk"); if(!d) return; if(document.activeElement!==d&&!d.contains(document.activeElement)) d.focus();
+    if(c==="formatBlock") document.execCommand("formatBlock",false,"<"+v+">");
+    else if(c==="tabelle") document.execCommand("insertHTML",false,`<table><thead><tr><th>Spalte 1</th><th>Spalte 2</th><th>Spalte 3</th></tr></thead><tbody><tr><td><br></td><td><br></td><td><br></td></tr><tr><td><br></td><td><br></td><td><br></td></tr></tbody></table><p><br></p>`);
+    else document.execCommand(c,false,null); d.dispatchEvent(new Event("input")); }
+  /* Markdown (von Elio) → HTML; HTML → Markdown (Kontext für Elio) */
+  function elioMdHtml(md){ const Z=String(md||"").replace(/\r/g,"").split("\n"); let h="", l=null; const inl=s=>esc0(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<i>$2</i>");
+    const zu=()=>{ if(l){ h+=`</${l}>`; l=null; } }; let tab=null;
+    const tabZu=()=>{ if(!tab) return; const kopf=tab[0], rest=tab.slice(1).filter(z=>!/^\s*:?-{2,}/.test(z[0]||"")||z.some(c=>!/^\s*:?-+:?\s*$/.test(c)));
+      h+=`<table><thead><tr>${kopf.map(c=>`<th>${inl(c)}</th>`).join("")}</tr></thead><tbody>${rest.map(z=>`<tr>${z.map(c=>`<td>${inl(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`; tab=null; };
+    for(const z0 of Z){ const z=z0.trimEnd(); let m;
+      if(/^\s*\|.*\|\s*$/.test(z)){ zu(); const zellen=z.trim().slice(1,-1).split("|").map(c=>c.trim()); if(zellen.every(c=>/^:?-+:?$/.test(c))) continue; (tab=tab||[]).push(zellen); continue; } else tabZu();
+      if(!z.trim()){ zu(); continue; }
+      if((m=/^(#{1,3})\s+(.*)$/.exec(z))){ zu(); const n=m[1].length; h+=`<h${n}>${inl(m[2])}</h${n}>`; continue; }
+      if((m=/^\s*[-*•]\s+(.*)$/.exec(z))){ if(l!=="ul"){ zu(); h+="<ul>"; l="ul"; } h+=`<li>${inl(m[1])}</li>`; continue; }
+      if((m=/^\s*\d+[.)]\s+(.*)$/.exec(z))){ if(l!=="ol"){ zu(); h+="<ol>"; l="ol"; } h+=`<li>${inl(m[1])}</li>`; continue; }
+      zu(); h+=`<p>${inl(z)}</p>`; }
+    zu(); tabZu(); return h; }
+  function elioHtmlMd(html){ const d=document.createElement("div"); d.innerHTML=html||""; const out=[];
+    const inl=n=>[...n.childNodes].map(c=>c.nodeType===3?c.textContent:c.nodeType!==1?"":/^(B|STRONG)$/.test(c.tagName)?`**${inl(c)}**`:/^(I|EM)$/.test(c.tagName)?`*${inl(c)}*`:c.tagName==="BR"?"\n":inl(c)).join("");
+    const blk=n=>{ for(const c of n.childNodes){ if(c.nodeType===3){ if(c.textContent.trim()) out.push(c.textContent.trim()); continue; } if(c.nodeType!==1) continue; const t=c.tagName;
+      if(/^H[1-6]$/.test(t)) out.push("#".repeat(Math.min(3,+t[1]))+" "+inl(c).trim());
+      else if(t==="UL"||t==="OL") [...c.children].forEach((li,i)=>out.push((t==="OL"?(i+1)+". ":"- ")+inl(li).trim()));
+      else if(t==="TABLE"){ [...c.querySelectorAll("tr")].forEach((tr,i)=>{ out.push("| "+[...tr.children].map(x=>inl(x).trim()).join(" | ")+" |"); if(i===0) out.push("|"+[...tr.children].map(()=>" --- |").join("")); }); }
+      else if(t==="DIV"&&c.querySelector("p,h1,h2,h3,ul,ol,div,table")) blk(c);
+      else { const s=inl(c).trim(); if(s) out.push(s); } } };
+    blk(d); return out.join("\n\n"); }
+  function elioDkDruckHTML(r){ const H=(r.inhalt&&r.inhalt.html)||"";
+    return `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${esc0(r.titel)}</title><style>
+      @page{size:A4;margin:16mm 16mm 20mm}body{font:11pt/1.5 "Segoe UI",Roboto,Arial,sans-serif;color:#1b1b1f;margin:0}
+      .kopf{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #E11D2F;padding-bottom:8px;margin-bottom:18px}
+      .kopf img{height:30px;display:block}.kopf small{display:block;color:#5D6B7B;font-size:8pt;margin-top:3px}.kopf b{font-size:13pt}
+      h1{font-size:18pt;margin:18px 0 8px}h2{font-size:14pt;margin:16px 0 6px}h3{font-size:12pt}p{margin:0 0 8px}ul,ol{margin:0 0 8px;padding-left:22px}
+      table{border-collapse:collapse;width:100%;margin:6px 0 12px;font-size:10pt}th,td{border:1px solid #D3DAE3;padding:4px 7px;text-align:left}th{background:#EEF1F5}
+      h1,h2,h3{break-after:avoid}tr,img{break-inside:avoid}img{max-width:100%}
+      .fuss{position:fixed;bottom:-12mm;left:0;right:0;font-size:7pt;color:#5D6B7B;border-top:1px solid #D3DAE3;padding-top:3px}</style></head><body>
+      <div class="kopf"><div><img src="${location.origin}/brand/logo-v2-hell.svg" alt="Elektro Irrgang"><small>Inh. Joachim Irrgang</small></div><b>${esc0(r.titel)}</b></div>${H}
+      <div class="fuss">Elektro Irrgang | Inh. Joachim Irrgang | Hahner Weg 2 | 51545 Waldbröl | Tel. 02291 4878 | info@elektro-irrgang.de</div></body></html>`; }
+  function elioDkPdf(r){ const f=document.createElement("iframe"); f.style.cssText="position:fixed;width:0;height:0;border:0;right:0;bottom:0"; document.body.appendChild(f);
+    const doc=f.contentDocument; doc.open(); doc.write(elioDkDruckHTML(r)); doc.close();
+    const los=()=>{ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){} setTimeout(()=>f.remove(),60000); };
+    const im=doc.querySelector("img"); if(im&&!im.complete){ im.onload=im.onerror=()=>setTimeout(los,50); } else setTimeout(los,150); }
+  function elioDkWord(r){ const H=(r.inhalt&&r.inhalt.html)||"";
+    const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc0(r.titel)}</title>
+      <style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt}table{border-collapse:collapse}th,td{border:1px solid #999;padding:3pt 6pt}</style></head><body><h1>${esc0(r.titel)}</h1>${H}</body></html>`;
+    elioDownload(new Blob(["﻿",html],{type:"application/msword"}),elioDateiname(r.titel)+".doc"); }
+

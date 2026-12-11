@@ -2,9 +2,13 @@ import base64, datetime, json, pathlib, shutil, subprocess
 
 root = pathlib.Path(__file__).resolve().parent.parent
 import sys as _sys; _sys.path.insert(0, str(root / "tools")); import elio_css as _elio_css
+import re
 def _elio_js():   # Elio: Stil aus src/elio/{gemeinsam,mobil,desktop}.css einsetzen (Max 11.12.2026: Desktop und Mobil getrennt)
     t = (root / "src/elio.js").read_text(encoding="utf-8")
     assert "/*ELIO_CSS*/" in t
+    # Werkzeuge im Seitenbereich sind Module (Max 11.12.2026): src/elio/module/<name>.js wird an seiner Stelle eingesetzt
+    t = re.sub(r"  /\*ELIO_MODUL:(\w+)\*/", lambda m: (root / f"src/elio/module/{m.group(1)}.js").read_text(encoding="utf-8").rstrip("\n"), t)
+    assert "ELIO_MODUL:" not in t
     return t.replace("/*ELIO_CSS*/", _elio_css.baue(root))
 b64 = lambda p: base64.b64encode((root / p).read_bytes()).decode()
 import hashlib, re

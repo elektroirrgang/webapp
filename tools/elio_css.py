@@ -60,6 +60,9 @@ def prefix(css, cond):
 
 def baue(root):
     k = (root / "src/elio/kern.css").read_text(encoding="utf-8")
+    # Modul-Stil (src/elio/module/<name>.css) sitzt an seiner Stelle im Kern, damit die Reihenfolge gleich bleibt
+    k = re.sub(r"    /\*ELIO_MODUL_CSS:([\w,]+)\*/\n", lambda m: "".join((root / f"src/elio/module/{n}.css").read_text(encoding="utf-8") for n in m.group(1).split(",")), k)
+    assert "ELIO_MODUL_CSS" not in k
     m = (root / "src/elio/mobil.css").read_text(encoding="utf-8")
     d = (root / "src/elio/desktop.css").read_text(encoding="utf-8")
     css = k + "\n/* ---- Mobil ---- */\n" + prefix(m, ":not(.elio-popout)") + "\n/* ---- Desktop ---- */\n" + prefix(d, ".elio-popout")

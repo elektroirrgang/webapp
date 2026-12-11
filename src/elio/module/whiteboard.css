@@ -1,0 +1,15 @@
+    /* Elio-Modul whiteboard – eingesetzt im Kern-Stil an seinem Platzhalter */
+    /* Whiteboard: Zeichnen-Editor eingebettet statt Vollbild */
+    .elio-wbw{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:0 0 12px 12px}
+    .elio-wbw .zg{position:absolute!important;inset:0!important;z-index:1;padding:0!important;translate:none!important}
+    .elio-wbw .zg-links-k,.elio-wbw .zg-ok,.elio-wbw [data-z="bild"]{display:none!important}
+    .elio-wbw .zg-bar{min-height:52px;padding:6px 8px}
+    /* Whiteboard: Werkzeuge unten als Pille wie die anderen Werkzeuge */
+    .elio-wbw .zg-bar{position:absolute!important;left:50%;bottom:14px;top:auto;transform:translateX(-50%);z-index:5;min-height:0!important;padding:4px!important;gap:2px;border-radius:14px;background:var(--surface,#fff)!important;box-shadow:0 6px 22px rgba(0,0,0,.14),0 1px 3px rgba(0,0,0,.08)!important;justify-content:center;flex-wrap:nowrap;max-width:calc(100% - 24px)}
+    .elio-wbw .zg-werkz{position:static!important;transform:none!important;gap:2px}
+    .elio-wbw .zg-bar .zg-b{width:36px!important;height:34px!important;border-radius:9px!important}
+    .elio-wbw .zg-rechts{gap:2px}
+    .elio-wbw .zg-opt{top:auto!important;bottom:66px;max-width:calc(100% - 24px)}
+    .elio-wbw .zg-flaeche .zg-karte{top:12px!important;bottom:auto!important;width:150px!important;height:100px!important}
+    .elio-wbw .zg-zoom{bottom:auto!important;top:60px}
+    .elio-wbw{border-radius:0!important}

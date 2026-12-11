@@ -1,0 +1,14 @@
+    /* Elio-Modul dokument – eingesetzt im Kern-Stil an seinem Platzhalter */
+    /* Dokument */
+    .elio-dkw{display:flex;align-items:center;gap:2px;padding:4px 10px 8px;flex:none;overflow-x:auto;scrollbar-width:none}
+    .elio-dkb{min-width:32px;height:32px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:var(--on-surface,#1b1b1f);font:600 13px var(--font,system-ui,sans-serif);cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
+    .elio-dkb svg{width:18px;height:18px}.elio-dkb:hover{background:var(--sc-low,#F5F5F7)}
+    .elio-dkt{width:1px;height:18px;background:color-mix(in srgb,var(--on-surface,#1b1b1f) 14%,transparent);margin:0 5px;flex:none}
+    .elio-dks{flex:1;min-height:0;overflow:auto}
+    .elio-dok{max-width:760px;margin:0 auto;padding:18px 32px 80px;min-height:calc(100% - 100px);outline:none;font:15px/1.6 var(--font,system-ui,sans-serif);color:var(--on-surface,#1b1b1f);overflow-wrap:anywhere}
+    .elio-dok:empty::before{content:attr(data-ph);color:var(--on-sv,#4A4D55);opacity:.7;pointer-events:none}
+    .elio-dok h1{font-size:24px;line-height:1.25;margin:18px 0 8px}.elio-dok h2{font-size:19px;margin:16px 0 6px}.elio-dok h3{font-size:16px;margin:14px 0 4px}
+    .elio-dok p{margin:0 0 10px}.elio-dok ul,.elio-dok ol{margin:0 0 10px;padding-left:24px}.elio-dok li{margin:2px 0}
+    .elio-dok table{border-collapse:collapse;margin:8px 0 14px;font-size:14px}.elio-dok th,.elio-dok td{padding:6px 10px;border-bottom:1px solid color-mix(in srgb,var(--on-surface,#1b1b1f) 12%,transparent);text-align:left}
+    .elio-dok th{background:var(--sc-low,#F5F5F7)}
+    .elio-dks{padding-bottom:64px}
