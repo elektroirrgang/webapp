@@ -806,3 +806,10 @@
     /* kein Wackeln beim Aufklappen: Platz für den Scrollbalken immer frei halten, lange Listen scrollen in sich */
     .elio-body{scrollbar-gutter:stable both-edges}
     .elio-schl{max-height:300px;overflow:auto}
+    /* Stopp-Knopf statt Senden, solange Elio arbeitet; abgebrochene Antwort */
+    .elio-stopp{display:none;width:34px;height:34px;flex:0 0 auto;border:0;border-radius:50%;background:var(--on-surface,#1b1e24);cursor:pointer;align-items:center;justify-content:center}
+    .elio-stopp i{width:11px;height:11px;border-radius:2.5px;background:var(--surface,#fff)}
+    .elio-stopp:hover{opacity:.85}
+    .elio-pill.arbeitet .elio-stopp{display:flex}
+    .elio-pill.arbeitet .elio-send{display:none!important}
+    .elio-abbr{align-self:flex-start;font-size:13.5px;color:var(--on-sv);padding:2px 0 10px;font-style:italic}
