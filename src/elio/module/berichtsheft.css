@@ -107,3 +107,4 @@
     .elio-bhplak.gr{background:rgba(22,163,74,.16);color:#15803D}
     @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .elio-bhplak.gr{color:#4ADE80} }
     :root[data-theme="dark"] .elio-bhplak.gr{color:#4ADE80}
+    .elio-bhzeile span.elio-bhplak{flex:none;margin-left:0;font-size:11.5px;color:var(--bhtxt)}
