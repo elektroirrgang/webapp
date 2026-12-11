@@ -78,7 +78,7 @@ function kalDemo(){ if(KAL.demo.length) return KAL.demo; const mo=kalMo(new Date
   return KAL.demo; }
 /* Auftragstermine aus den Vorgängen (Schritt „Termin“) */
 /* Wer bin ich in den Auftragsterminen? Dort stehen Namen („M. Pevec, A. Brandl“) */
-function kalIchNamen(){ const n=new Set([String(ME.name||"").trim()]); try{ const t=(typeof team==="function"?team():[]).find(x=>String(x.mail||"").toLowerCase()===String(ME.mail||"").toLowerCase()); if(t&&t.name) n.add(t.name); }catch(e){} n.delete(""); return n; }
+function kalIchNamen(){ const n=new Set([String(ME.name||"").trim()]); try{ const t=(typeof team==="function"?team():[]).find(x=>String(x.mail||"").toLowerCase()===String(ME.mail||"").toLowerCase()); if(t&&t.name) n.add(t.name); if(t&&t.nameEingetragen) n.add(t.nameEingetragen); }catch(e){} n.delete(""); return n; }
 const kalNurMeine=()=>KAL.ebenen.meine===null?!(typeof istBuero==="function"&&istBuero()):!!KAL.ebenen.meine; /* Büro sieht standardmäßig alle, Monteure nur ihre */
 const kalUhr=t=>{ const m=String(t||"").match(/(\d{1,2})(?:[:.](\d\d))?/); return m?[+m[1],+(m[2]||0)]:null; };
 function kalAuftraege(){ if(!KAL.ebenen.auftraege||typeof live!=="function"||!DB.vorgaenge) return []; const ich=kalIchNamen(), nur=kalNurMeine();

@@ -1588,7 +1588,18 @@ const EINST={team:null,mail:null};
 function einstSetzen(all){ EINST.team=null; EINST.mail=null; for(const r of all){ if(!r||r.deleted) continue; if(r.id==="team"&&Array.isArray(r.liste)) EINST.team=r.liste; if(r.id==="mail") EINST.mail=r.protokollAn||null; } }
 async function einstLaden(){ try{ const db=await openStores("irrgang_apps",["einstellungen"],true); const all=await idbReq(db.transaction("einstellungen").objectStore("einstellungen").getAll()); db.close(); einstSetzen(all); }catch(e){} }
 const teamAlle=()=>EINST.team||TEAM_STD;
-const team=()=>EINST.team?EINST.team.filter(m=>m.status!=="weg").map(m=>({...m,fest:true})):[...MITARBEITER.map(m=>({...m,name:(META.teamNamen||{})[m.mail]||m.name,fest:true})),...(META.team||[])];
+const team=()=>teamEindeutig(EINST.team?EINST.team.filter(m=>m.status!=="weg").map(m=>({...m,fest:true})):[...MITARBEITER.map(m=>({...m,name:(META.teamNamen||{})[m.mail]||m.name,fest:true})),...(META.team||[])]);
+/* Gleiche Kurznamen unterscheiden (Max 11.12.2026: Alex und Arne sind beide „A. Irrgang“) → „Al. Irrgang“ und „Ar. Irrgang“.
+   Nur für die Anzeige – in der Mitarbeiterliste (Einstellungen) bleibt der eingetragene Name. Vorname aus Profil, Mitarbeiterliste oder E-Mail. */
+function teamEindeutig(L){ const n=x=>String(x||"").trim(), G={};
+  L.forEach(m=>{ const k=n(m.name).toLowerCase(); if(k) (G[k]=G[k]||[]).push(m); });
+  const vor=m=>{ let p=null; try{ p=typeof profilVon==="function"?profilVon(m.mail):null; }catch(e){} const lok=String(m.mail||"").split("@")[0];
+    return n((p&&(p.ruf||p.vorname))||m.ruf||String(m.voll||"").split(/\s+/)[0]||(/^[a-zäöüß]{2,}$/i.test(lok)?lok:"")).split(/\s+/)[0]; };
+  const kurz=(v,k,nach)=>v.slice(0,1).toUpperCase()+v.slice(1,k).toLowerCase()+". "+nach;
+  Object.values(G).filter(g=>g.length>1).forEach(g=>{ const t=n(g[0].name).match(/^\S+\.\s*(.+)$/); if(!t) return; const nach=t[1];
+    for(let k=2;k<=5;k++){ const neu=g.map(m=>{ const v=vor(m); return v.length>=k?kurz(v,k,nach):null; }); if(neu.every(Boolean)&&new Set(neu).size===neu.length){ g.forEach((m,i)=>{ m.nameEingetragen=m.name; m.name=neu[i]; }); return; } }
+    g.forEach(m=>{ const v=vor(m); if(v.length>=2){ m.nameEingetragen=m.name; m.name=kurz(v,2,nach); } }); });
+  return L; }
 const gesperrt=mail=>!!(EINST.team&&mail&&!team().some(m=>m.mail===String(mail).toLowerCase()));
 const istAdmin=mail=>!!mail&&teamAlle().some(m=>m.mail===String(mail).toLowerCase()&&m.admin&&m.status!=="weg");
 function loginSync(){ if(SYNC_ON) return false; let l=null; try{ l=JSON.parse(localStorage.getItem("irrgang_login")||"null"); }catch(e){} if(!l) return false;
