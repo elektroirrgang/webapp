@@ -93,6 +93,9 @@ und eigene Konstanten anlegen. Felder: siehe `LIESMICH.md`.
   aus einer Tabelle „Name | Wert“ (Excel-Import) – ⋯ „Werte aus Tabelle holen“/„Tabelle lösen“. Standardwerte Stand 11.12.2026 (EEG 7,70/6,66 ct,
   Strompreis 37,97 ct Destatis 1. Hj. 2026, 950 kWh/kWp) – bei EEG-Änderung in `ELIO_RECHNER`/`elioReVerg` nachziehen. Klassen `elio-rz*`
   (`elio-re*` ist im Kern belegt). Offen: Kundenblatt (PDF mit Irrgang-Kopf), echte Ertragsdaten je Standort.
+- **Eigene Diagrammfarben (1.97.295, Max 11.12.2026):** Karte wählen → Pille „Farben“ ˅ → Reihe bzw. Ring-Stück → gemeinsamer Farbwähler.
+  Gespeichert je Karte `farben:{Name:"#RRGGBB"}` (nach Name, nicht nach Reihenfolge), im Dark Mode über `fwDunkel` gespiegelt (`--dkl/--dkd/--dkc` am SVG),
+  gilt auch für Rechner-Diagramme, Bild-Export und Tooltip; „Standardfarben“ setzt zurück. Elio kann `farben` setzen.
 
 ## Modelle, Werkzeuge, Skills, Rechte
 

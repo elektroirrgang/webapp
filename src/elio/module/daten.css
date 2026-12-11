@@ -101,3 +101,8 @@
     .elio-rzweg summary{cursor:pointer;font-weight:650;color:var(--on-surface,#1b1b1f)}
     .elio-rzweg div{display:flex;flex-direction:column;gap:1px;padding:6px 0;border-top:1px solid color-mix(in srgb,var(--on-surface,#1b1b1f) 8%,transparent)}
     .elio-rzweg div span{color:var(--on-sv,#4A4D55)}.elio-rzweg div b{font-weight:600;color:var(--on-surface,#1b1b1f);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+    /* eigene Diagrammfarben je Reihe/Ring-Stück: hell gespeichert, dunkel gespiegelt (fwDunkel) */
+    .elio-dsvg{--dkc0:var(--dkl0);--dkc1:var(--dkl1);--dkc2:var(--dkl2);--dkc3:var(--dkl3);--dkc4:var(--dkl4);--dkc5:var(--dkl5);--dkc6:var(--dkl6);--dkc7:var(--dkl7)}
+    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .elio-dsvg{--dkc0:var(--dkd0);--dkc1:var(--dkd1);--dkc2:var(--dkd2);--dkc3:var(--dkd3);--dkc4:var(--dkd4);--dkc5:var(--dkd5);--dkc6:var(--dkd6);--dkc7:var(--dkd7)}}
+    :root[data-theme="dark"] .elio-dsvg{--dkc0:var(--dkd0);--dkc1:var(--dkd1);--dkc2:var(--dkd2);--dkc3:var(--dkd3);--dkc4:var(--dkd4);--dkc5:var(--dkd5);--dkc6:var(--dkd6);--dkc7:var(--dkd7)}
+    .elio-dfsw{width:16px;height:16px;border-radius:5px;flex:none}
