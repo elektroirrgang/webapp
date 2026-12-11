@@ -131,8 +131,18 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
     dann Fachtext mit Zwischenüberschriften (Funktionsweise, Vorteile …).
   - Elio soll genau so ausgeben: je Tag Absatz + Klammer mit Uhrzeit und Rahmenplan-Positionen, Zusatzbericht mit KW,
     Datum, Titel und Abschnitten.
-- **Woher der Inhalt kommt:** erst mit ERP (SCC) und nexilo – dann sucht Elio im Hintergrund anhand des Azubis und des Datums,
-  wo er war: Auftrag, Stundenzettel-Text usw. **Deshalb wird das Plugin erst freigeschaltet, wenn ERP und nexilo angebunden sind.**
+- **Woher der Inhalt kommt:** Seit 1.97.286 tippt der Azubi je Tag Stichpunkte selbst (Art, Beginn, Stichpunkte). Später, mit
+  ERP (SCC) und nexilo, sucht Elio im Hintergrund anhand des Azubis und des Datums, wo er war (Auftrag, Stundenzettel-Text) und
+  füllt die Stichpunkte vor.
+- **Stand 1.97.286 (Modul `src/elio/module/berichtsheft.js`):**
+  - Ezubis-PDF wird im Browser gelesen (pdf.js). Gespeichert werden die letzten 8 Wochen (Betrieb/Schule je Tag), die letzten
+    5 Zusatzberichte und alle Zusatzbericht-Themen – in `elio_bh_stil`; die Wochen in `elio_bh_wochen` (12 Wochen). Beides wird nur
+    in den eigenen Elio-Ordner des Azubis abgeglichen.
+  - Elio schreibt je Tag einen Absatz im Stil der Beispiele (Rechtschreibung korrigiert, nichts erfinden), Rahmenplan-Positionen
+    nur, wenn eine vergleichbare Tätigkeit in den Beispielen steht, und einen Zusatzbericht zu einem Thema, das noch nicht in der
+    Themenliste steht (oder zum vorgegebenen Thema). Ausgabe je Tag und Zusatzbericht (Titel/Text) mit Kopieren-Knopf.
+  - Annahme: In Ezubis ist jeder Tag ein eigenes Feld und „[Beginn - Positionen]“ entsteht aus Ezubis-Feldern – deshalb kopiert
+    Elio nur den Text und zeigt Beginn und Positionen daneben. Von Max noch zu bestätigen.
 
 ## Offene Punkte (Stand 11.12.2026)
 

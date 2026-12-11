@@ -1,3 +1,47 @@
-    /* Berichtsheft (Platzhalter) */
-    .elio-bhleer svg{width:40px;height:40px;color:#CA8A04}
-    .elio-bhleer p{max-width:360px;margin:4px 0 0}
+    /* Berichtsheft (Azubis) – gefüllte Flächen, Auswahl als Tonfläche, keine Rahmen */
+    .elio-bh{flex:1;min-height:0;overflow:auto;padding:4px 14px 40px;display:flex;flex-direction:column;gap:10px;scrollbar-gutter:stable}
+    .elio-bhk{background:var(--sc-low,#f3f4f7);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+    .elio-bhk p{margin:0}
+    .elio-bhstart b{font-size:15px}
+    .elio-bhstart p{color:var(--on-sv);font-size:13.5px;line-height:1.45}
+    .elio-bhknopf{align-self:flex-start;height:40px;border:0;border-radius:20px;padding:0 18px;font:700 14px var(--font);cursor:pointer;background:#CA8A04;color:#fff}
+    .elio-bhknopf:disabled{opacity:.6;cursor:default}
+    .elio-bhlos{align-self:stretch;height:44px;border-radius:22px;font-size:14.5px}
+    .elio-bhstil{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--on-sv);padding:0 4px}
+    .elio-bhlink{border:0;background:transparent;color:#A16207;font:700 13px var(--font);cursor:pointer;padding:4px 6px;border-radius:8px;margin-left:auto}
+    .elio-bhlink:hover{background:rgba(202,138,4,.12)}
+    .elio-bhwo{display:flex;align-items:center;gap:6px;padding:2px 0}
+    .elio-bhwo>div{flex:1;display:flex;align-items:baseline;justify-content:center;gap:8px}
+    .elio-bhwo b{font-size:16px}
+    .elio-bhwo span{color:var(--on-sv);font-size:13.5px}
+    .elio-bhwo .elio-kb2 svg{width:20px;height:20px}
+    .elio-bhtk{display:flex;align-items:center;gap:8px;min-height:28px}
+    .elio-bhtk b{font-size:14px;letter-spacing:.2px}
+    .elio-bhbeg{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--on-sv)}
+    .elio-bhbeg .elio-bhin{width:58px;height:28px;padding:0 8px;text-align:center}
+    .elio-bhchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+    .elio-bhchips::-webkit-scrollbar{display:none}
+    .elio-bhc{flex:none;height:28px;border:0;border-radius:14px;padding:0 12px;font:600 12.5px var(--font);cursor:pointer;background:var(--sc-high,#e8e9ed);color:var(--on-surface,#1b1e24)}
+    .elio-bhc.an{background:rgba(202,138,4,.22);color:#854D0E}
+    .elio-bhin{border:0;border-radius:12px;background:var(--sc-high,#e8e9ed);color:var(--on-surface,#1b1e24);font:14px/1.45 var(--font);padding:9px 12px;box-sizing:border-box;width:100%;outline:none}
+    .elio-bhin:focus{background:var(--sc-highest,#e2e3e8)}
+    .elio-bhnotiz{resize:vertical;min-height:58px}
+    .elio-bhkt{font-size:14px}
+    .elio-bhfehler{background:rgba(225,29,47,.1);color:#B4232F;border-radius:12px;padding:10px 12px;font-size:13.5px}
+    .elio-bhh{font-weight:700;font-size:15px;margin:8px 4px 0}
+    .elio-bhart{color:var(--on-sv);font-size:12.5px}
+    .elio-bhtext{white-space:pre-wrap;font-size:14px;line-height:1.5;user-select:text}
+    .elio-bhpos{font-size:12.5px;color:var(--on-sv)}
+    .elio-bhzt{display:flex;align-items:center;gap:8px}
+    .elio-bhzt b{flex:1;font-size:15px}
+    .elio-bhfuss{display:flex}
+    .elio-bhkop{display:flex;align-items:center;gap:6px;height:30px;border:0;border-radius:15px;padding:0 12px 0 10px;background:var(--sc-high,#e8e9ed);color:var(--on-surface,#1b1e24);font:600 12.5px var(--font);cursor:pointer;flex:none}
+    .elio-bhkop svg{width:16px;height:16px}
+    .elio-bhkop.an{background:rgba(202,138,4,.22);color:#854D0E}
+    @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .elio-bhc.an, :root:not([data-theme="light"]) .elio-bhkop.an{color:#FCD34D} :root:not([data-theme="light"]) .elio-bhlink{color:#FBBF24} :root:not([data-theme="light"]) .elio-bhfehler{color:#FCA5A5} }
+    :root[data-theme="dark"] .elio-bhc.an, :root[data-theme="dark"] .elio-bhkop.an{color:#FCD34D}
+    :root[data-theme="dark"] .elio-bhlink{color:#FBBF24}
+    :root[data-theme="dark"] .elio-bhfehler{color:#FCA5A5}
+    .elio-bh>*{flex:none}
+    .elio-bhtk .elio-bhkop,.elio-bhfuss .elio-bhkop{margin-left:auto}
+    .elio-bhc{padding:0 11px}
