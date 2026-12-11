@@ -9,3 +9,12 @@
     .elio-hbz span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .elio-hbz small{color:var(--on-sv,#4A4D55);font-size:12px;flex:none}
     .elio-hbleer{color:var(--on-sv,#4A4D55);font-size:13.5px;margin:16px 10px}
+    .elio-hbapp .narrow{max-width:none;padding:0;margin:0}
+    .elio-hbapp .hb-info{margin-top:18px}
+    /* Schaubilder der App richten sich nach der Fensterbreite (ab 900 px nebeneinander) – im Seitenbereich nach dessen Breite */
+    .elio-hbapp{container-type:inline-size}
+    @container (max-width:899px){
+      .elio-hbapp .hb5:not(.druck){display:block}
+      .elio-hbapp .hb5:not(.druck) .hb5-bild{height:auto}
+      .elio-hbapp .hb5:not(.druck) .hb5-bild img{height:auto;max-height:170px}
+      .elio-hbapp .hb5:not(.druck) .hb5-r{grid-template-columns:52% 1fr;grid-template-areas:"t t" "b k" "h h";align-items:center;align-content:normal;hyphens:manual;margin:0 0 8px} }
