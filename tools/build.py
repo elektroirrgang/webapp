@@ -7,8 +7,9 @@ def _elio_js():   # Elio: Stil aus src/elio/{gemeinsam,mobil,desktop}.css einset
     t = (root / "src/elio.js").read_text(encoding="utf-8")
     assert "/*ELIO_CSS*/" in t
     # Werkzeuge im Seitenbereich sind Module (Max 11.12.2026): src/elio/module/<name>.js wird an seiner Stelle eingesetzt
-    t = re.sub(r"  /\*ELIO_MODUL:(\w+)\*/", lambda m: (root / f"src/elio/module/{m.group(1)}.js").read_text(encoding="utf-8").rstrip("\n"), t)
-    assert "ELIO_MODUL:" not in t
+    # alle Dateien in src/elio/module/*.js werden am Platzhalter eingesetzt – neues Werkzeug = neue Datei, sonst nichts
+    assert t.count("  /*ELIO_MODULE*/") == 1
+    t = t.replace("  /*ELIO_MODULE*/", "\n".join(p.read_text(encoding="utf-8").rstrip("\n") for p in sorted((root / "src/elio/module").glob("*.js"))))
     return t.replace("/*ELIO_CSS*/", _elio_css.baue(root))
 b64 = lambda p: base64.b64encode((root / p).read_bytes()).decode()
 import hashlib, re

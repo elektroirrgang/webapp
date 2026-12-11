@@ -1,4 +1,4 @@
-    /* Elio-Modul whiteboard – eingesetzt im Kern-Stil an seinem Platzhalter */
+    /* Elio-Modul whiteboard – automatisch im Kern-Stil eingesetzt */
     /* Whiteboard: Zeichnen-Editor eingebettet statt Vollbild */
     .elio-wbw{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:0 0 12px 12px}
     .elio-wbw .zg{position:absolute!important;inset:0!important;z-index:1;padding:0!important;translate:none!important}

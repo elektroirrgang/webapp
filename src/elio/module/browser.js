@@ -1,5 +1,5 @@
   /* Elio-Modul Browser – Webseite neben dem Chat: echtes Fenster angedockt an den Seitenbereich, Zurück/Vor über eigene Liste. Teile: elioWebFenster, elioWebAndock, elioWebMerk, elioWebGeh.
-     Wird von tools/build.py an seinem Platzhalter in src/elio.js eingesetzt (gleicher Gültigkeitsbereich). Stil: browser.css */
+     Wird von tools/build.py automatisch in src/elio.js eingesetzt (gleicher Gültigkeitsbereich). Stil: browser.css */
   /* Browser im Fenster (Max 10.12.2026): Fremde Seiten verbieten das Einbetten – deshalb ein echtes Chrome-Fenster,
      das genau über dem Seitenbereich sitzt und beim Verschieben der Breite mitwandert */
   function elioWebRect(){ const s=document.getElementById("elio-seite"); if(!s) return null; const r=s.getBoundingClientRect(); const kopf=Math.max(0,window.outerHeight-window.innerHeight);
@@ -33,6 +33,7 @@
         <p class="elio-rhin" style="text-align:center"><button class="elio-lnk" data-elio="webhier">Stattdessen hier anzeigen</button> – klappt nur bei Seiten, die das erlauben.</p></div>`
       :`<div class="elio-sleer">${sv(I_WELT)}<p>Adresse oder Suchbegriff eingeben und Enter drücken.</p></div>`}` },
       nach:akt=>{ const u=document.getElementById("elio-url"); if(u&&!u._an){ u._an=1; u.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); if(r){ r.url=elioUrl(u.value); elioWebMerk(r); r.titel=/google\.com\/search/.test(r.url)?("Suche: "+u.value.trim()).slice(0,40):(r.url.replace(/^https?:\/\/(www\.)?/i,"").split("/")[0])||"Webseite"; if(!r.hier) elioWebFenster(r.url); elioSeiteFill(); } } }); if(akt&&akt.typ==="web"&&!akt.url) setTimeout(()=>u.focus(),30); } },
+      aktiviert:r=>{ if(r.url&&!r.hier&&ELIO._webWin&&!ELIO._webWin.closed){ try{ ELIO._webWin.location.href=r.url; }catch(_){ elioWebFenster(r.url); } elioWebAndock(); } },
       laden:r=>({typ:"web",titel:r.titel||"Webseite",url:r.url||"",hier:!!r.hier}),
       aktionen:{
         webneu:t=>{ elioDMenuZu(); elioSeiteAuf({typ:"web",titel:"Neue Seite",url:""}); },

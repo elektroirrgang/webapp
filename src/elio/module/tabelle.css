@@ -1,4 +1,4 @@
-    /* Elio-Modul tabelle – eingesetzt im Kern-Stil an seinem Platzhalter */
+    /* Elio-Modul tabelle – automatisch im Kern-Stil eingesetzt */
     /* Tabelle */
     .elio-tbf{display:flex;align-items:center;gap:8px;padding:0 10px 8px;flex:none}
     .elio-tbref{min-width:44px;height:30px;padding:0 8px;border-radius:8px;background:var(--sc-low,#F5F5F7);font:700 12px var(--font,system-ui,sans-serif);color:var(--on-sv,#4A4D55);display:flex;align-items:center;justify-content:center}

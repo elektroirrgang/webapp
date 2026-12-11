@@ -1,4 +1,4 @@
-    /* Elio-Modul dokument – eingesetzt im Kern-Stil an seinem Platzhalter */
+    /* Elio-Modul dokument – automatisch im Kern-Stil eingesetzt */
     /* Dokument */
     .elio-dkw{display:flex;align-items:center;gap:2px;padding:4px 10px 8px;flex:none;overflow-x:auto;scrollbar-width:none}
     .elio-dkb{min-width:32px;height:32px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:var(--on-surface,#1b1b1f);font:600 13px var(--font,system-ui,sans-serif);cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}

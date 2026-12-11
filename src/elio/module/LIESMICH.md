@@ -1,8 +1,10 @@
 # Elio-Module (Werkzeuge im Seitenbereich)
 
 Jedes Werkzeug im Seitenbereich ist ein Modul: `<name>.js` für den Code und `<name>.css` für den Stil.
-`tools/build.py` setzt die Dateien an ihrem Platzhalter in `src/elio.js` (`/*ELIO_MODUL:<name>*/`)
-bzw. in `src/elio/kern.css` (`ELIO_MODUL_CSS`) ein. Dadurch laufen sie im selben Gültigkeitsbereich wie der Kern.
+`tools/build.py` setzt alle `*.js` dieses Ordners automatisch am Platzhalter `/*ELIO_MODULE*/` in `src/elio.js` ein
+und alle `*.css` am Platzhalter `ELIO_MODULE_CSS` im Kern-Stil. Dadurch laufen sie im selben Gültigkeitsbereich wie der Kern.
+Die Module werden dort eingesetzt, bevor Elio seine Werkzeugliste baut. Beim Laden selbst darf ein Modul nur `elioModul({…})`
+aufrufen und eigene Konstanten anlegen – alles andere gehört in Funktionen.
 
 Am Ende der Datei meldet sich das Modul mit `elioModul({…})` an. Der Kern fragt dann nur noch die Module, um
 - die Menüs „Etwas Neues erstellen“, „+ › Erstellen“ und „/“ aufzubauen,
@@ -28,6 +30,7 @@ Am Ende der Datei meldet sich das Modul mit `elioModul({…})` an. Der Kern frag
 | `menues` | Klappmenüs der Werkzeugleiste: `{schlüssel:()=>html}`; Bausteine `elioMenuPunkt`, `elioFarbwahl` |
 | `befehl(r,p,v)` | Klick auf einen Knopf mit `data-p`/`data-v` in der Werkzeugleiste |
 | `aktionen` | Knöpfe mit `data-elio="…"` oben im Reiter: `{dkpdf:r=>…}` |
+| `datei` | optional: angehängte Dateien öffnen: `{titel, ic, text, kann:d=>bool, oeffnen:d=>…}` – zeigt im Datei-Reiter den Knopf (Tabelle: CSV/Excel → „Bearbeiten“) |
 | `vorAenderung(x)` | optional: bevor Elio den Inhalt ersetzt |
 | `elio.wofuer` | Satzteil für Elio, wofür die Art gedacht ist |
 | `elio.liste` | Mehrzahl im Systemtext („Tabellen“) |
@@ -40,13 +43,13 @@ Am Ende der Datei meldet sich das Modul mit `elioModul({…})` an. Der Kern frag
 
 ## Felder für einen eigenen Reitertyp (Browser)
 
-`ausgabe: false` und `reiter:{ typ, neu, farbe, plus(), html(r), nach(akt), laden(r), aktionen:{name:t=>…} }`.
+`ausgabe: false` und `reiter:{ typ, neu, farbe, plus(), html(r), nach(akt), aktiviert(r), laden(r), aktionen:{name:t=>…} }`.
+`aktiviert` läuft beim Klick auf den Reiter (Browser: Chrome-Fenster auf die Seite stellen und andocken).
 `neu` ist die `data-elio`-Aktion zum Öffnen, `laden` baut den Reiter nach dem Neuladen wieder auf.
 
 ## Neues Werkzeug anlegen
 
-1. `src/elio/module/<name>.js` und `<name>.css` anlegen und am Ende `elioModul({…})` aufrufen.
-2. In `src/elio.js` den Platzhalter `/*ELIO_MODUL:<name>*/` neben die anderen setzen und in `src/elio/kern.css` den Namen beim Platzhalter `ELIO_MODUL_CSS` ergänzen.
-3. `python3 tools/build.py`.
+1. `src/elio/module/<name>.js` (und bei Bedarf `<name>.css`) anlegen und am Ende `elioModul({…})` aufrufen.
+2. `python3 tools/build.py`.
 
 Fertig. Menüs, Reiter, „/“-Befehle und Elios Werkzeuge kennen das neue Modul dann von selbst.

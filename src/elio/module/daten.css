@@ -1,4 +1,4 @@
-    /* Elio-Modul daten – eingesetzt im Kern-Stil an seinem Platzhalter */
+    /* Elio-Modul daten – automatisch im Kern-Stil eingesetzt */
     /* Daten */
     .elio-dtw{flex:1;min-height:0;overflow:auto;padding:4px 16px 24px}
     .elio-segs{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--sc-low,#F5F5F7);margin-bottom:12px}

@@ -347,7 +347,7 @@
     @container (max-width:520px){ .elio-akn span{display:none} .elio-akn{padding:0 8px} }
     .elio-adel{color:var(--on-sv,#4A4D55)}.elio-adel.sicher{width:auto;padding:0 12px;background:#E5484D;color:#fff;font:700 12px var(--font,system-ui,sans-serif);border-radius:16px}
     .elio-sinhalt{container-type:inline-size}
-    /*ELIO_MODUL_CSS:dokument,tabelle,daten,whiteboard*/
+    /*ELIO_MODULE_CSS*/
     /* Werkzeugleiste unten (wie Claude) */
     .elio-pille{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:2px;padding:4px;border-radius:14px;background:var(--surface,#fff);box-shadow:0 6px 22px rgba(0,0,0,.14),0 1px 3px rgba(0,0,0,.08);max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}
     .elio-pk{height:34px;min-width:34px;padding:0 7px;border:0;border-radius:9px;background:transparent;color:var(--on-surface,#1b1b1f);display:flex;align-items:center;justify-content:center;gap:1px;cursor:pointer;flex:none;font:600 13px var(--font,system-ui,sans-serif)}
@@ -366,7 +366,6 @@
     .elio-seite{--rl:var(--sc);--rb:var(--surface);--rf:var(--sc-high);--rlin:var(--outline-v,rgba(0,0,0,.08))}
     @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .elio-seite{--rl:#18191B;--rb:#202124;--rf:#2A2B2F;--rlin:#323338}}
     :root[data-theme="dark"] .elio-seite{--rl:#18191B;--rb:#202124;--rf:#2A2B2F;--rlin:#323338}
-    /*ELIO_MODUL_CSS:browser*/
     /* Kunde/Projekt-Pille: X sitzt mit in der Farbfläche, Pille etwas schmaler */
     .elio-bezugw.an{background:var(--sec-c);color:var(--on-sec-c);border-radius:13px;padding-right:3px}
     .elio-bezugw.an .elio-bezug{background:transparent;padding:4px 4px 4px 9px}
