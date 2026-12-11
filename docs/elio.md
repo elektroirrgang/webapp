@@ -34,6 +34,19 @@ und eigene Konstanten anlegen. Felder: siehe `LIESMICH.md`.
   (Dokument `ersetzen`, Tabelle `zellen`, Whiteboard `elemente_*`). Anzeige folgt: Mini-Picker „Version 3 ▾“ im Kopf, ältere
   Version mit Hinweis und „Wiederherstellen“ (Max, 11.12.2026). Markieren: Eingabe direkt an der Stelle (Max, Variante B).
 - Vorlage für alle Werkzeuge: `docs/claude-werkzeuge.md` (Funktionen von Claude übernehmen, Aussehen im Irrgang-Stil).
+- **Tabelle = Mappe wie in Excel (1.97.264, Max 11.12.2026):** `inhalt.blaetter` = Blätter mit `zeilen` (Wert oder Formel,
+  deutsch mit `;`), `fmt` je Zelle (Excel-Zahlenformat, Rahmen, Schrift, Farben, Ausrichtung), `verb`, `breiten`, `fix`, `cf`;
+  dazu `namen` und `hinweise`. Alte Tabellen ziehen beim Lesen in „Tabelle1“ um. Welches Blatt offen ist, merkt sich nur das Gerät.
+  - **Rechenkern austauschbar:** Die Tabelle spricht nur über `ELIO_RK` (`src/elio/module/tabelle-kern.js`). Heute IronCalc 0.9.1
+    (MIT/Apache-2.0, kostenlos, `vendor/ironcalc/`, 2,5 MB, lädt erst beim Öffnen einer Tabelle; bis dahin rechnet der kleine
+    eigene Rechner). Geprüft und verworfen: HyperFormula 4 (proprietär, Preis auf Anfrage), 3.5 (GPL), Univer (Excel-Import nur
+    in der Bezahlversion), FortuneSheet (eigene React-Oberfläche, Excel nur über Fremdpaket).
+  - Excel öffnen: alle Blätter, Formeln, Formate, Rahmen, Breiten, verbundene Zellen, Fixieren, bedingte Formatierung, Namen.
+    Was nicht mitkommt (Dropdowns, Diagramme, Bilder, Kommentare, Makros …), steht in `hinweise`.
+  - Excel speichern: über den Kern, danach Schrift Inter → Calibri 11. Vorher die Liste „Was in Excel anders ist“.
+  - Blatt-Reiter unten: `+` (leeres Blatt, Excel/CSV als Blatt), Liste aller Blätter, Menü am offenen Blatt (umbenennen –
+    Bezüge in Formeln ziehen mit –, duplizieren, verschieben, ausblenden, löschen mit Rückfrage).
+  - Elio: `zeilen` (+ `blatt`), `blaetter` für eine ganze Mappe, `zellen` auch als `Blatt!B3`.
 
 ## Modelle, Werkzeuge, Skills, Rechte
 
@@ -70,3 +83,6 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
    Test-Assistent; nexilo-Anschluss in Elio.
 5. Nächste Plugins: Prüfen, Kunden/Aufträge, E-Mails. Verteiler-Werkzeuge in die Übersicht.
 6. Elio-Anmeldeseite / eigene Web-App, Websuche, bessere Suche, Seiten „Projekte“ und „Geplant“.
+7. Tabelle, nächste Stufen (Reihenfolge `docs/claude-werkzeuge.md` §6): Dropdowns (Datenüberprüfung) selbst lesen und
+   schreiben, bedingte Formatierung und fixierte Zeilen auch anzeigen, Statusleiste, Rechtsklick mit „Elio fragen“,
+   Sortieren/Filter, „Fehler beheben“, Rahmen-Menü, Zoom. Danach Versionen-Picker und Markieren (Variante B) in allen Werkzeugen.

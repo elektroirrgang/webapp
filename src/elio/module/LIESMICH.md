@@ -63,3 +63,11 @@ Fertig. Menüs, Reiter, „/“-Befehle und Elios Werkzeuge kennen das neue Modu
   bisher `elioAusSpeichern(x)`.
 - Elio ändert nur Teile: Dokument `ersetzen` (alt → neu, nur die betroffenen Absätze werden neu gebaut),
   Tabelle `zellen`, Whiteboard `elemente_hinzufuegen` / `elemente_aendern` / `elemente_entfernen`.
+
+## Tabelle: Rechenkern austauschbar (1.97.264)
+
+`tabelle.js` rechnet nie selbst mit einer Bibliothek, sondern nur über `ELIO_RK` aus `tabelle-kern.js`:
+`laden()`, `bereit()`, `mappe(inhalt)` → `{text, typ, wert, setzen, rechne, xlsx, frei}` (Blatt, Zeile, Spalte ab 0; nur für
+Zellen mit Eingabe) und `ausXlsx(bytes, titel)` → `{blaetter, namen, gekuerzt}`. Ein anderer Kern (z. B. später auf dem
+Firmenserver) ersetzt nur diese Datei. Solange der Kern lädt oder fehlt, rechnet `elioTbWerte` (kleiner eigener Rechner).
+
