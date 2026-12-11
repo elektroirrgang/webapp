@@ -234,6 +234,18 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
   Chef/Büro (`hbDarf`), Freigabe in der Werkstatt („Warten auf Freigabe“). Ungeprüfte Normen-Entwürfe nutzt Elio nicht als Quelle.
 - Normen: nie Normtext im Wortlaut; unsichere Werte als „?? “ markieren. Handbuch: interne Abläufe nie erfinden, sondern „?? “.
 
+## Zeichen-Engine für Prinzipskizzen (1.97.314, Max 11.12.2026)
+
+- `src/skizze.js` (in der Übersicht mit den Handbuch-Dateien eingebaut), Stil in `src/felder.css` (`.skz`, Farben über Variablen,
+  L/N/PE aus den Normen-Schaubildern `.nrg`). Elio malt nie selbst, er beschreibt die Skizze als JSON; die Engine zeichnet mit festen
+  Symbolen (Messgerät, Kasten, Staberder, Erdungsanlage, Haus, Lampe, Motor, Steckdose, Erde, Punkt, Zange), Leitungen in Aderfarben,
+  Strompfeil, Maßlinien, Nummern-Marken. Stil `bild` (Flächen, Standard) oder `tech` (Linien). Raster 1 Einheit = 20 px.
+- Im Artikeltext eine Zeile `[[skizze {…json…}]]` – hbMd, Baukasten (Baustein „Prinzipskizze“, nur ansehen), Vorschaubild im Buch,
+  Filter „Mit Schaubild“. Elio bekommt beim Nachschlagen nur „[Skizze: Titel]“ statt der Daten.
+- Werkstatt: Baustein „Prinzipskizze (Elio zeichnet)“. Elio liefert zu jeder Skizze **immer zwei Varianten**, die sich sinnvoll
+  unterscheiden (entscheidet selbst: Aufbau, Detailgrad, bild/tech) – im Text als Platzhalter `[[skizze:N]]`, Auswahl „Diese nehmen“.
+  Speichern erst, wenn gewählt ist; dabei wird die gewählte Variante als `[[skizze {…}]]` in den Text geschrieben.
+
 ## Offene Punkte (Stand 11.12.2026)
 
 1. Claudes Menüs für Dashboard, Docs, Sheets und Whiteboard 1:1 ansehen (mit Max am Firmen-PC in Chrome) und

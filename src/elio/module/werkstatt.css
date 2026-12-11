@@ -15,6 +15,19 @@
     .elio-wkck>div{display:flex;align-items:center;gap:8px;font-size:14px}.elio-wkck .elio-gpring{width:18px;height:18px;margin:0;cursor:default}
     .elio-wkfr{display:flex;align-items:center;gap:8px;padding:6px 0}.elio-wkfr>span{flex:1;min-width:0;display:flex;flex-direction:column}
     .elio-wkfr small{font-size:12px;color:var(--on-sv)}
+    /* Skizze: zwei Varianten nebeneinander, Auswahl als Tonfläche */
+    .elio-wkskz{margin:6px 0 16px;background:var(--sc);border-radius:20px;padding:12px}
+    .elio-wkskzk{display:flex;flex-direction:column;gap:2px;margin:0 4px 10px}.elio-wkskzk b{font-size:14px}.elio-wkskzk span{font-size:12.5px;color:var(--on-sv)}
+    .elio-wkskzg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:10px}
+    .elio-wkskzv{border:0;background:var(--surface,#fff);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;cursor:pointer;text-align:left;font-family:inherit;color:var(--on-surface)}
+    .elio-wkskzv:hover{background:color-mix(in srgb,var(--erot,#E11D2F) 7%,var(--surface,#fff))}
+    .elio-wkskzv .skz{margin:0;padding:0;background:transparent}
+    .elio-wkskzn{font-size:13px;font-weight:700}
+    .elio-wkskzb{align-self:flex-start;height:34px;line-height:34px;border-radius:17px;padding:0 14px;font-size:13px;font-weight:700;background:rgba(225,29,47,.12);color:#B4232F}
+    .elio-wkskzm{display:flex;justify-content:flex-end;margin:-10px 0 12px}
+    @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .elio-wkskzv{background:var(--sc-high)} :root:not([data-theme="light"]) .elio-wkskzb{color:#FF8A93} }
+    :root[data-theme="dark"] .elio-wkskzv{background:var(--sc-high)}
+    :root[data-theme="dark"] .elio-wkskzb{color:#FF8A93}
     @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .elio-wkok{color:#4ADE80} :root:not([data-theme="light"]) .elio-wkvor{background:var(--sc-low)} }
     :root[data-theme="dark"] .elio-wkok{color:#4ADE80}
     :root[data-theme="dark"] .elio-wkvor{background:var(--sc-low)}

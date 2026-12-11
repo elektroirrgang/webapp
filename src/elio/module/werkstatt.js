@@ -5,21 +5,29 @@
      - Betriebshandbuch: neuer Beitrag = Entwurf (stand 0), Überarbeitung = Vorschlag am Artikel; Chef/Büro geben in der Übersicht frei.
      - Normen & Vorschriften: Datenart „normen“; Entwürfe und Vorschläge sehen nur Chef/Büro, die geben hier in der Werkstatt frei. ===== */
   const ELIO_WK_FUNKE='<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/>';
-  const ELIO_WK_BS={handbuch:[["schritte","Schritte 1-2-3"],["tabelle","Tabelle"],["hinweis","Hinweis"],["warnung","Warnung"],["checkliste","Checkliste"],["anruf","Anruf-Knopf"],["offen","Offene Fragen markieren"]],
-    normen:[["tabelle","Tabelle mit Grenzwerten"],["schritte","Prüfschritte"],["hinweis","Praxis-Hinweis"],["warnung","Warnung"],["checkliste","Checkliste"],["offen","Unsicheres markieren"]]};
+  const ELIO_WK_BS={handbuch:[["schritte","Schritte 1-2-3"],["tabelle","Tabelle"],["hinweis","Hinweis"],["warnung","Warnung"],["checkliste","Checkliste"],["anruf","Anruf-Knopf"],["skizze","Skizze (Elio zeichnet)"],["offen","Offene Fragen markieren"]],
+    normen:[["tabelle","Tabelle mit Grenzwerten"],["schritte","Prüfschritte"],["hinweis","Praxis-Hinweis"],["warnung","Warnung"],["checkliste","Checkliste"],["skizze","Prinzipskizze (Elio zeichnet)"],["offen","Unsicheres markieren"]]};
   const elioWkDarf=()=>{ try{ return typeof hbDarf==="function"&&hbDarf(); }catch(e){ return false; } };
   const elioWkKap=buch=>{ try{ return buch==="normen"?NR_KAPITEL:HB_KAPITEL; }catch(e){ return []; } };
   const elioWkSchaubilder=()=>{ try{ return HB_SCHAUBILDER||[]; }catch(e){ return []; } };
   function elioWkStart(r,buch,basisId){ const a=basisId?elioWkArt(buch,basisId):null;
     r.werk={buch,basis:a?a.id:"",kapitel:a?a.kapitel:(r.kap||(elioWkKap(buch)[0]||[""])[0]),titel:a?a.titel:"",norm:a?(a.norm||""):"",wunsch:"",bs:[],
-      text:a?String(a.inhalt||""):"",ck:a?(a.checkliste||[]).slice():[],alt:a?String(a.inhalt||""):"",aend:"",roh:false,lauf:"",fehler:"",fertig:""}; elioSeiteFill(); }
+      text:a?String(a.inhalt||""):"",skz:[],ck:a?(a.checkliste||[]).slice():[],alt:a?String(a.inhalt||""):"",aend:"",roh:false,lauf:"",fehler:"",fertig:""}; elioSeiteFill(); }
   function elioWkArt(buch,id){ try{ return (buch==="normen"?nrAlle():hbAlle()).find(a=>String(a.id)===String(id))||null; }catch(e){ return null; } }
   function elioWkVorschau(w){ const a={id:w.basis||"neu",titel:w.titel,inhalt:w.text,kapitel:w.kapitel};
     let t=w.text; try{ if(w.buch!=="normen"&&typeof hbMitSchaubild==="function") t=hbMitSchaubild(a,false); }catch(e){}
-    let h=""; try{ h=typeof hbMd==="function"?hbMd(t):elioMd(t); }catch(e){ h=elioMd(t); }
+    let h=""; try{ h=typeof hbMd==="function"?hbMd(t,{skz:i=>elioWkSkzWahl(w,i)}):elioMd(t); }catch(e){ h=elioMd(t); }
     return `<div class="elio-hbapp"><div class="narrow hb hb-art${w.buch==="normen"?" nr-art":""}"><h2 class="elio-hbt">${esc0(w.titel||"Ohne Titel")}</h2>${w.buch==="normen"&&w.norm?`<div class="nr-norm">${esc0(w.norm)}</div>`:""}<article class="hb-text">${h}</article>
       ${w.ck.length?`<div class="elio-wkck"><b>Checkliste</b>${w.ck.map(c=>`<div><span class="elio-gpring"></span>${esc0(c)}</div>`).join("")}</div>`:""}
       ${w.buch==="normen"?`<p class="hint" style="margin-top:14px">Eigene Zusammenfassung – kein Normtext im Wortlaut. Maßgeblich ist die Original-Norm.</p>`:""}</div></div>`; }
+  /* Skizzen: Elio liefert immer zwei Varianten – man nimmt eine (Max 11.12.2026: „immer 2 Varianten … intelligent entschieden“) */
+  function elioWkSkzWahl(w,i){ const k=(w.skz||[])[i-1]; if(!k||typeof skizze!=="function") return "";
+    if(k.wahl>=0&&k.v[k.wahl]) return `${skizze(k.v[k.wahl])}<div class="elio-wkskzm"><button class="elio-bhlink" data-elio="wkskz" data-i="${i-1}" data-v="-1">Andere Variante wählen</button></div>`;
+    return `<div class="elio-wkskz"><div class="elio-wkskzk"><b>Elio hat zwei Varianten gezeichnet</b><span>Wähl die, die besser erklärt</span></div><div class="elio-wkskzg">${k.v.map((sp,j)=>`<button class="elio-wkskzv" data-elio="wkskz" data-i="${i-1}" data-v="${j}"><span class="elio-wkskzn">${esc0(sp.variante||("Variante "+(j+1)))}</span>${skizze(sp,{ohneText:true})}<span class="elio-wkskzb">Diese nehmen</span></button>`).join("")}</div></div>`; }
+  /* Platzhalter [[skizze:N]] durch die gewählte (oder erste) Variante ersetzen – für Speichern und „Ändern lassen“ */
+  function elioWkSkzEin(w,erste){ let fehlt=false; const t=String(w.text||"").replace(/^\s*\[\[skizze:(\d+)\]\]\s*$/gm,(x,n)=>{ const k=(w.skz||[])[n-1]; if(!k) return "";
+      let sp=k.wahl>=0?k.v[k.wahl]:null; if(!sp){ fehlt=true; if(erste) sp=k.v[0]; } if(!sp) return x; const c=Object.assign({},sp); delete c.variante; return skizzeText(c); });
+    return {t,fehlt}; }
   function elioWkHTML(r){ const w=r.werk, N=w.buch==="normen", K=elioWkKap(w.buch), basis=w.basis?elioWkArt(w.buch,w.basis):null;
     const zur=`<button class="elio-kb2" data-elio="wkzu" title="Zurück">${sv('<path d="M19 12H5M11 6l-6 6 6 6"/>')}</button>`;
     const chips=(name,L,an,mehr)=>`<div class="elio-gpchips">${L.map(([v,t])=>`<button class="elio-gpc${(mehr?an.includes(v):an===v)?" an":""}" data-elio="wkchip" data-n="${name}" data-v="${esc0(v)}">${esc0(t)}</button>`).join("")}</div>`;
@@ -48,6 +56,18 @@
       ${V.map(({r,v})=>`<div class="elio-wkfr"><span><b>${esc0(v.titel||r.titel)}</b><small>Vorschlag · ${esc0(v.von||"")} · ${esc0(v.am||"")}</small></span><button class="elio-bhknopf" data-elio="wkfrei" data-id="${esc0(r.id)}" data-v="${esc0(v.id)}">Übernehmen</button></div>`).join("")}</div>`; }
 
   /* ---------- Elio schreibt ---------- */
+  const ELIO_WK_SKZ=`SKIZZEN (Prinzipskizzen, z. B. Messaufbau, Schaltung, Erdung): Du zeichnest nicht selbst, du beschreibst die Skizze als JSON – unsere Zeichen-Engine malt sie im Irrgang-Stil.
+Liefere zu JEDER Skizze genau ZWEI Varianten, die sich sinnvoll unterscheiden (z. B. anderer Aufbau/Blickwinkel, mehr Detail vs. Überblick, „bild“ vs. „tech“) – entscheide selbst, was für das Thema am meisten hilft. Jede Variante bekommt "variante":"kurzer Name".
+Raster: Einheiten (1 = 20 px). "breite" 20–30, "hoehe" 8–16. x nach rechts, y nach unten. Erdreich: "boden": y der Oberfläche.
+Felder: titel, unterschrift (ein kurzer Satz), stil ("bild" = Flächen, Standard | "tech" = Linien), breite, hoehe, boden, bodenText,
+ teile: [{typ, id, x, y, …}] mit typ: messgeraet (x,y = links oben, b, h, klemmen:["E","S","H"], farben:[Aderfarbe je Klemme], anzeige:"1,8 Ω", text),
+  kasten (x,y links oben, b, h, text, unter, klemmen unten, klemmenOben – z. B. Verteiler, RCD, LS, Gerät), staberder (x, y = Erdoberfläche, tiefe, text, farbe),
+  erdungsanlage (x, y = Oberfläche, b, text), haus (x, y = Boden, b, h), lampe/motor/steckdose (x,y = Mitte), erde (Erdungszeichen, x,y = oben), punkt, zange (Stromzange um eine Leitung, x,y = Mitte).
+ leitungen: [{von, nach, farbe, bahn, text}] – von/nach: "id", "id.Klemme", "id.oben|unten|links|rechts" oder [x,y]; "bahn" = y der waagerechten Strecke; oder "punkte":[[x,y],…] für eigene Wege.
+  farbe: grün-gelb, blau, rot, schwarz, braun, grau, orange (Messleitungen) oder l1, l2, l3, n, pe (Leiter der Anlage).
+ strom: [{von, nach, y, text}] oder [{punkte, text}] – roter Pfeil für den Stromweg. masse: [{von, nach, y, text}] – Maßlinie. marken: [{x,y,n}] – nummerierte Punkte ①②. texte: [{x,y,text,grau}].
+Halte Abstände: eine Beschriftung ist gut 1 Einheit hoch – waagerechte Leitungen mind. 1,5 Einheiten auseinander, Strompfeil und Maßlinien je mind. 1,2 Einheiten Abstand, nichts näher als 1 Einheit am Rand. Kurze Texte; Werte, bei denen du unsicher bist, nicht ins Bild.
+Beispiel: {"variante":"Seitenansicht","titel":"Erdungswiderstand messen","unterschrift":"Sondenmessung: Prüfstrom über den Hilfserder H, Spannung über die Sonde S","breite":30,"hoehe":13.8,"boden":8,"bodenText":"Erdreich","teile":[{"typ":"messgeraet","id":"mg","x":1,"y":1.4,"b":6,"h":3.2,"klemmen":["E","S","H"],"farben":["grün-gelb","blau","rot"],"anzeige":"1,8 Ω","text":"Erdungsmessgerät"},{"typ":"erdungsanlage","id":"E","x":2.5,"y":8,"b":3,"text":"Erder E"},{"typ":"staberder","id":"S","x":15,"y":8,"tiefe":1.5,"text":"Sonde S","farbe":"blau"},{"typ":"staberder","id":"H","x":24,"y":8,"tiefe":1.5,"text":"Hilfserder H","farbe":"rot"}],"leitungen":[{"von":"mg.E","nach":"E","farbe":"grün-gelb"},{"von":"mg.S","nach":"S","farbe":"blau","bahn":6.2,"text":"Spannung"},{"von":"mg.H","nach":"H","farbe":"rot","bahn":4.6,"text":"Prüfstrom"}],"strom":[{"von":2.5,"nach":23.6,"y":10.3,"text":"Prüfstrom fließt durchs Erdreich von E nach H"}],"masse":[{"von":2.5,"nach":15,"y":11.8,"text":"Abstand E–S"},{"von":2.5,"nach":24,"y":13,"text":"Abstand E–H"}]}`;
   function elioWkJson(t){ const s=String(t||""), a=s.indexOf("{"), b=s.lastIndexOf("}"); if(a<0||b<=a) return null; try{ return JSON.parse(s.slice(a,b+1)); }catch(e){ return null; } }
   function elioWkBeispiel(w){ try{ const L=(w.buch==="normen"?nrAlle():hbAlle()).filter(a=>a.inhalt&&a.id!==w.basis&&(w.buch==="normen"||+a.stand>0));
       const a=L.find(x=>x.kapitel===w.kapitel&&String(x.inhalt).length>600)||L.find(x=>String(x.inhalt).length>800); return a?`### Beispiel „${a.titel}“\n${String(a.inhalt).slice(0,3200)}`:""; }catch(e){ return ""; } }
@@ -66,22 +86,28 @@ TEXTFORMAT (nur diese Zeichen benutzen, so wie im Beispiel):
 - „[[name]]“ Schaubild – nur diese Namen: ${elioWkSchaubilder().map(x=>x[0]).join(", ")||"keine"}
 - „[Text](tel:+49…)“ Anruf-Knopf, „[Text](https://…)“ Link
 - „?? “ am Zeilenanfang = offene Frage für Chef/Büro
+- „[[skizze:1]]“ (eigene Zeile) = Prinzipskizze, die du zeichnest – siehe SKIZZEN. Vorhandene Zeilen „[[skizze {…}]]“ unverändert übernehmen; nur wenn die Änderung die Zeichnung betrifft, die Zeile durch „[[skizze:N]]“ ersetzen und neu zeichnen.
+${ELIO_WK_SKZ}
 ${N?`REGELN NORMEN: Eigene Zusammenfassung – NIE Normtext im Wortlaut zitieren. Grenzwerte und Abschnittsnummern nur, wenn du dir sicher bist; sonst als „?? “ markieren. Grundlage (Norm/Vorschrift) ins Feld „norm“.`:`REGELN HANDBUCH: Interne Abläufe von Irrgang (Namen, Telefonnummern, Lagerorte, Zuständigkeiten) nie erfinden – was in den Stichpunkten fehlt, als „?? “ markieren.`}
-Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","checkliste":["…"]} – „checkliste“ nur, wenn eine Checkliste gewünscht ist, sonst [].`;
+Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","checkliste":["…"],"skizzen":[{"varianten":[{…},{…}]}]} – „checkliste“ nur, wenn eine Checkliste gewünscht ist, sonst []. „skizzen“ in der Reihenfolge der Platzhalter [[skizze:1]], [[skizze:2]] …, sonst [].`;
     const bsp=elioWkBeispiel(w);
-    const frage=basis||aenderung?`Hier ist der aktuelle Beitrag „${w.titel}“${N&&w.norm?` (Grundlage: ${w.norm})`:""}:\n\n${w.text}\n\n${w.ck.length?"Checkliste:\n- "+w.ck.join("\n- ")+"\n\n":""}Bitte überarbeite ihn: ${aenderung||w.wunsch}${bsT.length?`\nBausteine, die drin sein sollen: ${bsT.join(", ")}.`:""}\nGib den ganzen Beitrag zurück.`
+    const jetzt=elioWkSkzEin(w,true).t;
+    const frage=basis||aenderung?`Hier ist der aktuelle Beitrag „${w.titel}“${N&&w.norm?` (Grundlage: ${w.norm})`:""}:\n\n${jetzt}\n\n${w.ck.length?"Checkliste:\n- "+w.ck.join("\n- ")+"\n\n":""}Bitte überarbeite ihn: ${aenderung||w.wunsch}${bsT.length?`\nBausteine, die drin sein sollen: ${bsT.join(", ")}.`:""}\nGib den ganzen Beitrag zurück.`
       :`Neuer Beitrag „${w.titel}“ im Kapitel „${kapT}“.${N&&w.norm?` Grundlage: ${w.norm}.`:""}\n${w.wunsch?`Stichpunkte vom Mitarbeiter:\n${w.wunsch}\n`:""}${bsT.length?`Bausteine, die drin sein sollen: ${bsT.join(", ")}.`:""}`;
     w.lauf=aenderung?"Elio ändert …":"Elio schreibt …"; w.fehler=""; w.fertig=""; elioSeiteFill();
     try{ const R=await elioModellRuf(elioAnschluss(),{system:sys+(bsp?"\n\n"+bsp:""),messages:[{role:"user",content:frage}],tools:[],max_tokens:12000});
       const j=elioWkJson((R.inhalt||[]).filter(b=>b.type==="text").map(b=>b.text).join(""));
       if(!j||!j.inhalt) throw {message:"Elio hat nicht im erwarteten Format geantwortet – bitte noch einmal."};
       if(j.titel&&!basis) w.titel=String(j.titel).trim(); if(N&&j.norm&&!basis) w.norm=String(j.norm).trim();
-      w.text=String(j.inhalt).replace(/\r/g,"").trim(); w.ck=Array.isArray(j.checkliste)?j.checkliste.map(String).filter(Boolean):w.ck; w.aend=""; w.roh=false; }
+      w.text=String(j.inhalt).replace(/\r/g,"").trim();
+      w.skz=(Array.isArray(j.skizzen)?j.skizzen:[]).map(k=>({v:(Array.isArray(k&&k.varianten)?k.varianten:[]).filter(x=>x&&typeof x==="object").slice(0,2),wahl:-1})).filter(k=>k.v.length);
+      w.text=w.text.replace(/^\s*\[\[skizze:(\d+)\]\]\s*$/gm,(x,n)=>w.skz[n-1]?x:""); w.ck=Array.isArray(j.checkliste)?j.checkliste.map(String).filter(Boolean):w.ck; w.aend=""; w.roh=false; }
     catch(e){ w.fehler=(e&&e.message)||"Elio konnte den Beitrag nicht schreiben."; }
     w.lauf=""; elioSeiteFill(); }
 
   /* ---------- Speichern (nie direkt freigeben) ---------- */
   function elioWkSpeichern(r){ const w=r.werk; if(!w||!w.text) return; const N=w.buch==="normen", kind=N?"normen":"handbuch";
+    const sk=elioWkSkzEin(w,false); if(sk.fehlt){ w.fehler="Wähl bei der Skizze zuerst eine der beiden Varianten."; elioSeiteFill(); return; } w.text=sk.t; w.skz=[];
     if(typeof saveRec!=="function"||!DB[kind]){ w.fehler="Speichern geht nur in der Übersicht (angemeldet)."; elioSeiteFill(); return; }
     const me=(typeof ME!=="undefined"&&ME)||{}, heute=typeof today==="function"?today():new Date().toISOString().slice(0,10), titel=String(w.titel||"").trim()||"Ohne Titel";
     if(w.basis){ const alt=DB[kind].get(w.basis), rec=alt||{id:w.basis,vorschlaege:[]};
@@ -92,7 +118,7 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
     else { const id=(N?"nr-":"hb-")+(typeof uid==="function"?uid():Date.now().toString(36));
       saveRec(kind,{id,kapitel:w.kapitel,titel,inhalt:w.text,checkliste:w.ck,fotos:[],apps:[],stand:0,vorschlaege:[],...(N?{norm:w.norm}:{}),entwurf:{von:me.name||"",mail:me.mail||"",am:heute,mitElio:true}},true);
       w.basis=""; w.fertig=N?"Als Entwurf gespeichert – sichtbar für Chef und Büro, bis er freigegeben ist.":"Als Entwurf im Handbuch gespeichert – Chef oder Büro geben in der Übersicht frei."; }
-    w.text=""; w.ck=[]; w.wunsch=""; w.bs=[]; w.titel=""; w.norm=""; w.alt=""; elioSeiteFill(); }
+    w.text=""; w.skz=[]; w.ck=[]; w.wunsch=""; w.bs=[]; w.titel=""; w.norm=""; w.alt=""; elioSeiteFill(); }
   function elioWkFreigeben(id,vid){ if(!elioWkDarf()||!DB.normen) return; const rec=DB.normen.get(id); if(!rec) return; const me=(typeof ME!=="undefined"&&ME)||{}, heute=typeof today==="function"?today():"";
     if(vid){ const v=(rec.vorschlaege||[]).find(x=>x.id===vid); if(!v) return; const V=(NR_VORLAGE||[]).find(x=>x.id===id)||{};
       Object.assign(rec,{titel:v.titel||rec.titel||V.titel,kapitel:v.kapitel||rec.kapitel||V.kapitel,inhalt:v.inhalt,checkliste:v.checkliste||[],norm:v.norm!=null?v.norm:(rec.norm||V.norm||"")}); v.erledigt=true; }
@@ -110,6 +136,7 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
       wkchip:t=>{ const r=R(); if(!r) return; const w=r.werk, n=t.dataset.n, v=t.dataset.v; if(n==="kapitel") w.kapitel=v; else w.bs=w.bs.includes(v)?w.bs.filter(x=>x!==v):[...w.bs,v]; elioSeiteFill(); },
       wklos:()=>{ const r=R(); if(r) elioWkSchreiben(r,""); },
       wkaend:()=>{ const r=R(); if(!r) return; const a=String(r.werk.aend||"").trim(); if(!a){ r.werk.fehler="Schreib kurz, was Elio ändern soll."; elioSeiteFill(); return; } elioWkSchreiben(r,a); },
+      wkskz:t=>{ const r=R(); if(!r) return; const k=(r.werk.skz||[])[+t.dataset.i]; if(!k) return; k.wahl=+t.dataset.v; r.werk.fehler=""; elioSeiteFill(); },
       wkroh:()=>{ const r=R(); if(r){ r.werk.roh=!r.werk.roh; elioSeiteFill(); } },
       wkspeich:()=>{ const r=R(); if(r) elioWkSpeichern(r); },
       wkfrei:t=>elioWkFreigeben(t.dataset.id,t.dataset.v||""),

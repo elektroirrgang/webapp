@@ -21,9 +21,10 @@ const hbGrossGenug=()=>{ try{ return Math.min(screen.width,screen.height)>=600||
 /* ---- Text ↔ Bausteine ---- */
 function hbBauLesen(t){ const Z=String(t||"").replace(/\r/g,"").split("\n"), B=[]; let i=0;
   const TEL=/^\[([^\]]+)\]\((tel:[+\d ]+)\)$/, LINK=/^\[([^\]]+)\]\((https?:[^)\s]+)\)$/;
-  const besonders=s=>!s||/^\[\[\w+\]\]$/.test(s)||/^##\s/.test(s)||/^>/.test(s)||/^\?\?/.test(s)||s.startsWith("|")||/^[-•·]\s+/.test(s)||/^\d+\.\s+/.test(s)||TEL.test(s)||LINK.test(s);
+  const besonders=s=>!s||/^\[\[\w+\]\]$/.test(s)||/^\[\[skizze\s/.test(s)||/^##\s/.test(s)||/^>/.test(s)||/^\?\?/.test(s)||s.startsWith("|")||/^[-•·]\s+/.test(s)||/^\d+\.\s+/.test(s)||TEL.test(s)||LINK.test(s);
   while(i<Z.length){ const s=Z[i].trim(); let m;
     if(!s){ i++; continue; }
+    if(/^\[\[skizze\s+\{/.test(s)){ B.push({typ:"skizze",roh:s}); i++; continue; }
     if((m=s.match(/^\[\[(\w+)\]\]$/))){ B.push({typ:"schaubild",name:m[1]}); i++; continue; }
     if((m=s.match(/^##\s+(.+)/))){ B.push({typ:"ueberschrift",text:m[1]}); i++; continue; }
     if((m=s.match(/^>\s*!\s*(.+)/))){ B.push({typ:"warnung",text:m[1]}); i++; continue; }
@@ -49,13 +50,14 @@ function hbBauText(B){ return B.map(b=>{ switch(b.typ){
     case "anruf": return b.nummer&&b.nummer.trim()?`[${hbEinZeile(b.name)||"Anrufen"}](tel:${b.nummer.replace(/[^+\d ]/g,"").trim()})`:"";
     case "link": return /^https?:\/\//.test(b.url||"")?`[${hbEinZeile(b.name)||b.url}](${b.url.trim()})`:"";
     case "schaubild": return b.name?`[[${b.name}]]`:"";
+    case "skizze": return b.roh||"";
     case "tabelle": { const z=r=>"| "+r.map(c=>String(c||"").trim().replace(/\|/g,"/").replace(/\n/g,"<br>")||" ").join(" | ")+" |";
       const K=b.kopf||[], R=(b.zeilen||[]).filter(r=>r.some(c=>String(c||"").trim())); if(!K.length) return "";
       return [z(K),"|"+K.map(()=>"---").join("|")+"|",...R.map(z)].join("\n"); }
     default: return ""; } }).map((t,i,A)=>t).reduce((o,t,i)=>{ if(!t) return o; /* mehrere „Noch offen“ hintereinander bleiben eine Box */
       return o+(o?(t.startsWith("?? ")&&/(^|\n)\?\? [^\n]*$/.test(o)?"\n":"\n\n"):"")+t; },""); }
 /* ---- Anzeige im Editor ---- */
-const hbBauTyp=t=>HB_BAU_TYPEN.find(x=>x[0]===t)||[t,t,"notes"];
+const hbBauTyp=t=>HB_BAU_TYPEN.find(x=>x[0]===t)||(t==="skizze"?["skizze","Prinzipskizze","chart"]:[t,t,"notes"]);
 const hbBF=(i,k,v,o={})=>o.mehr?`<textarea class="hbb-f" data-hbb="${i}" data-k="${k}" rows="${o.rows||2}" placeholder="${esc(o.ph||"")}">${esc(v||"")}</textarea>`
   :`<input class="hbb-f" data-hbb="${i}" data-k="${k}" value="${esc(v||"")}" placeholder="${esc(o.ph||"")}"${o.im?` inputmode="${o.im}"`:""}>`;
 function hbBauKoerper(b,i){ switch(b.typ){
@@ -73,6 +75,7 @@ function hbBauKoerper(b,i){ switch(b.typ){
       <p class="hbb-tipp">Mehrere Zeilen in einer Zelle: einfach Enter drücken. Ist die erste Spalte einer Zeile leer, gehört sie zur Zeile darüber – daraus werden Karten.</p>`; }
   case "schaubild": { const s=HB_SCHAUBILDER.find(x=>x[0]===b.name);
     return `<div class="hbb-sb">${HB_SCHAUBILDER.map(([k,t,d])=>`<button type="button" data-act="hbBSb" data-i="${i}" data-k="${k}" aria-pressed="${k===b.name}"><b>${esc(t)}</b><span>${esc(d)}</span></button>`).join("")}</div>${s?"":`<p class="hbb-tipp">Bitte ein Schaubild wählen.</p>`}`; }
+  case "skizze": return `<div class="hbb-skz">${typeof skizze==="function"?skizze(skizzeZeile(b.roh)):""}</div><p class="hbb-tipp">Von Elio gezeichnet – ändern über Elio › Werkstatt („Ändern lassen“).</p>`;
   default: return ""; } }
 function hbBauPlus(i){ if(HB_BAU_PLUS!==i) return `<button type="button" class="hbb-plus" data-act="hbBPlus" data-i="${i}">${icon("add")}Baustein</button>`;
   return `<div class="hbb-wahl">${HB_BAU_TYPEN.filter(([t])=>t!=="offen"||hbDarf()).map(([t,n,ic])=>`<button type="button" data-act="hbBNeu" data-i="${i}" data-t="${t}">${icon(ic)}<span>${n}</span></button>`).join("")}
