@@ -44,11 +44,23 @@ async function kalG(pfad,opt={},nochmal=2){ const t=await kalToken(); if(!t){ KA
   if((r.status===502||r.status===503||r.status===504||r.status===429)&&nochmal>0&&(!opt.method||opt.method==="GET")){ await new Promise(ok=>setTimeout(ok,(r.headers.get("Retry-After")?+r.headers.get("Retry-After")*1000:1500)*(3-nochmal))); return kalG(pfad,opt,nochmal-1); }
   if(!r.ok){ let m="", code=""; try{ const j=(await r.json()).error; m=j.message||""; code=j.code||""; }catch(e){} KAL.fehlerInfo=`${r.status}${code?" · "+code:""}${m?" · "+m:""} · ${r.headers.get("request-id")||""}`; throw new Error(m&&m.length<90?m:("Fehler "+r.status)); }
   return r.status===204?null:r.json(); }
-const KAL_SEL="subject,start,end,isAllDay,location,bodyPreview,showAs,sensitivity,organizer,attendees,isOrganizer,webLink,isCancelled";
-function kalAusOutlook(e){ return {id:e.id,q:"outlook",t:e.subject||"(ohne Titel)",von:kalLokal(e.start&&e.start.dateTime),bis:kalLokal(e.end&&e.end.dateTime),ganz:!!e.isAllDay,
-  ort:(e.location&&e.location.displayName)||"",notiz:e.bodyPreview||"",privat:e.sensitivity==="private",frei:e.showAs==="free",eigen:e.isOrganizer!==false,link:e.webLink||"",
-  org:e.organizer&&e.organizer.emailAddress?e.organizer.emailAddress.name||e.organizer.emailAddress.address:"",
-  mit:(e.attendees||[]).map(a=>({name:(a.emailAddress||{}).name||"",mail:String((a.emailAddress||{}).address||"").toLowerCase(),antw:(a.status||{}).response||""}))}; }
+const KAL_SEL="subject,start,end,isAllDay,location,bodyPreview,showAs,sensitivity,organizer,attendees,isOrganizer,webLink,isCancelled,isOnlineMeeting,onlineMeetingProvider,onlineMeeting";
+/* Teams-Besprechungen erkennen (Max 11.12.2026): Link, Besprechungs-ID und Passcode aus Outlook; den Teams-Block aus der Notiz nehmen,
+   Strichlinien („________“) weg – die liefen sonst als langer Strich über den Dialog hinaus */
+function kalTeams(e){ const txt=String(e.bodyPreview||""), ort=(e.location&&e.location.displayName)||"";
+  const url=(e.onlineMeeting&&e.onlineMeeting.joinUrl)||e.onlineMeetingUrl||(txt.match(/https:\/\/teams\.microsoft\.com\/[^\s<>"]+/)||[])[0]||"";
+  const ist=e.onlineMeetingProvider==="teamsForBusiness"||/teams\.microsoft\.com/.test(url)||/Microsoft Teams/i.test(ort);
+  if(!ist) return null;
+  return {url,id:((txt.match(/(?:Besprechungs-ID|Meeting ID)\s*:\s*([\d ]{6,}\d)/i)||[])[1]||"").trim(),pc:(txt.match(/(?:Passcode|Kenncode)\s*:\s*(\S+)/i)||[])[1]||""}; }
+function kalNotizSauber(t,teams){ let x=String(t||"").replace(/\r/g,"");
+  if(teams){ const i=x.search(/_{8,}|Microsoft Teams[- ]?(?:Besprechung|meeting)|Teilnehmen:|Join:/i); if(i>=0) x=x.slice(0,i); }
+  return x.split("\n").filter(z=>!/^\s*[_\-–—=]{3,}\s*$/.test(z)&&!/^\s*[—–]\s*$/.test(z)).join("\n").replace(/\n{3,}/g,"\n\n").trim(); }
+/* „Maximilian Pevec | Elektro Irrgang“ → „Maximilian Pevec“ (Firmenzusatz aus Outlook weglassen) */
+const kalName=n=>String(n||"").replace(/\s+[|｜]\s+.*$/,"").trim();
+function kalAusOutlook(e){ const tm=kalTeams(e); return {teams:tm,id:e.id,q:"outlook",t:e.subject||"(ohne Titel)",von:kalLokal(e.start&&e.start.dateTime),bis:kalLokal(e.end&&e.end.dateTime),ganz:!!e.isAllDay,
+  ort:(e.location&&e.location.displayName)||"",notiz:kalNotizSauber(e.bodyPreview,!!tm),privat:e.sensitivity==="private",frei:e.showAs==="free",eigen:e.isOrganizer!==false,link:e.webLink||"",
+  org:e.organizer&&e.organizer.emailAddress?kalName(e.organizer.emailAddress.name)||e.organizer.emailAddress.address:"",
+  mit:(e.attendees||[]).map(a=>({name:kalName((a.emailAddress||{}).name),mail:String((a.emailAddress||{}).address||"").toLowerCase(),antw:(a.status||{}).response||""}))}; }
 /* Beispieltermine für Präsentation/Demo – relativ zur aktuellen Woche */
 function kalDemo(){ if(KAL.demo.length) return KAL.demo; const mo=kalMo(new Date()), z=(tag,h,m,dauer)=>{ const a=kalPlus(mo,tag); a.setHours(h,m||0,0,0); return [a,new Date(a.getTime()+dauer*60e3)]; };
   const mk=(id,t,[von,bis],o={})=>Object.assign({id,q:"outlook",t,von,bis,ganz:false,ort:"",notiz:"",privat:false,frei:false,eigen:true,link:"",org:"",mit:[],demo:true},o);
@@ -60,7 +72,9 @@ function kalDemo(){ if(KAL.demo.length) return KAL.demo; const mo=kalMo(new Date
     mk("demo-t5","Innungsversammlung",z(3,18,0,120),{ort:"Gummersbach"}),
     mk("demo-t6","Urlaub A. Brandl",ganz(4,1),{ganz:true,frei:true}),
     mk("demo-t7","Lieferung Hager-Verteiler",z(0,7,30,30),{ort:"Lager"}),
-    mk("demo-t8","Zweite Wallbox Kessler setzen",z(7,7,30,270),{ort:"Am Sonnenhang 1, 51545 Waldbröl"})];
+    mk("demo-t8","Zweite Wallbox Kessler setzen",z(7,7,30,270),{ort:"Am Sonnenhang 1, 51545 Waldbröl"}),
+    mk("demo-t9","Abstimmung Planung Gewerbehalle",z(4,11,0,30),{ort:"Microsoft Teams-Besprechung",eigen:false,org:"Planungsbüro Hagen",notiz:"Kurzer Abgleich zu Unterverteilung und Kabelwegen.",
+      teams:{url:"https://teams.microsoft.com/l/meetup-join/beispiel",id:"315 835 613 984 471",pc:"Ab3Cd4"},mit:[{name:"Planungsbüro Hagen",mail:""},{name:"M. Pevec",mail:""}]})];
   return KAL.demo; }
 /* Auftragstermine aus den Vorgängen (Schritt „Termin“) */
 /* Wer bin ich in den Auftragsterminen? Dort stehen Namen („M. Pevec, A. Brandl“) */
@@ -166,7 +180,7 @@ async function kalLaden(erzwingen,bereich){ if(typeof demoAn==="function"&&demoA
   /* nur neu zeichnen, wenn sich etwas geändert hat */
   if(JSON.stringify([KAL.fehler,KAL.verbinden,KAL.ev.length,KAL.am])!==vorher&&(nav.v==="kalender"||nav.v==="start")) (typeof softRender==="function"?softRender:render)(); }
 /* --- Darstellung --- */
-const kalFarbe=e=>e.q==="auftrag"?"kal-a":e.q==="firma"?"kal-g":e.q==="eigen"||e.q==="frist"?"kal-c":e.frei?"kal-f":"kal-o";
+const kalFarbe=e=>e.q==="auftrag"?"kal-a":e.q==="firma"?"kal-g":e.q==="eigen"||e.q==="frist"?"kal-c":e.frei?"kal-f":e.teams?"kal-t":"kal-o";
 const kalCV=e=>e&&e.farbe?`--c:${e.farbe};`:"";
 const kalTxtZeit=e=>e.ganz?"ganztägig":`${kalZeit(e.von)}–${kalZeit(e.bis)}`;
 /* Zeitraum als Seitentitel (oben, die einzige Überschrift) */
@@ -305,10 +319,10 @@ function kalDialog(e,vor,bisVor,ganzVor){ const neu=!e; const d=vor||kalTag(KAL.
   /* 13.11.2026: ist Outlook noch nicht verbunden, steht „Mein Outlook“ trotzdem da – Antippen verbindet (vorher fehlte die Auswahl einfach) */
   const wahl=[...(outlookOk?[["outlook",demo?"Beispieltermine":"Mein Outlook","var(--primary)"]]:neu&&KAL.ebenen.outlook?[["outlook-verb",KAL.lade?"Mein Outlook (lädt …)":"Mein Outlook verbinden","var(--primary)"]]:[]),...eigene.map(c=>[c.id,c.name,c.farbe]),...(eigene.length?[]:[["neu-ich","Mein Kalender",(KAL_PAL.find(([f])=>!kalFarbenBelegt("ich").has(f))||KAL_PAL[0])[0]]]),...(buero?[["firma","Firmentermine","#2e9b5b"]]:[])];
   const vor0=e?(e.q==="eigen"?e.kal:e.q):KAL.neuArt, art=wahl.some(w=>w[0]===vor0)?vor0:(e?e.q:(wahl.find(w=>w[0]!=="outlook-verb")||wahl[0])[0]);
-  kalE={id:e&&e.id,ganz,art,mit:new Set((e&&e.mit||[]).map(m=>m.mail).filter(Boolean)),mitAlt:(e&&e.mit||[]).filter(m=>m.mail)};
+  kalE={id:e&&e.id,notiz0:e?e.notiz||"":null,teams:!!(e&&e.teams),ganz,art,mit:new Set((e&&e.mit||[]).map(m=>m.mail).filter(Boolean)),mitAlt:(e&&e.mit||[]).filter(m=>m.mail)};
   const T=(typeof team==="function"?team():[]).filter(m=>m.mail&&String(m.mail).toLowerCase()!==String(ME.mail||"").toLowerCase());
   const artWahl=neu&&wahl.length>1?`<div class="lbl" style="margin:0 4px 6px">Kalender</div><div class="chips kal-wahl">${wahl.map(([k,t,f])=>`<button type="button" class="chip kal-wc" data-act="kalArt" data-v="${esc(k)}" aria-pressed="${k===art}"><i class="kal-wd" style="background:${f}"></i>${esc(t)}</button>`).join("")}</div>`:"";
-  dialog(neu?"Neuer Termin":art==="firma"?"Firmentermin":"Termin",`<div class="fg1 kal-dlg kal-art-${art==="outlook"?"outlook":art==="firma"?"firma":"eigen"}">${artWahl}${tf("kalT","Titel",e?e.t:"",{form:true,ph:"z. B. Kundentermin, Weihnachtsfeier"})}
+  dialog(neu?"Neuer Termin":art==="firma"?"Firmentermin":"Termin",`<div class="fg1 kal-dlg kal-art-${art==="outlook"?"outlook":art==="firma"?"firma":"eigen"}">${artWahl}${kalTeamsKarte(e)}${tf("kalT","Titel",e?e.t:"",{form:true,ph:"z. B. Kundentermin, Weihnachtsfeier"})}
     <div class="kal-segz">${seg("kalGanz",ganz?"1":"0",[["0","Mit Uhrzeit"],["1","Ganztägig"]])}</div>
     <div class="kal-zeiten${ganz?" ganz":""}">${tf("kalD","Beginn",kalIso(start),{form:true,type:"date"})}<span class="kal-uz">${tf("kalVon","Von",kalZeit(start),{form:true,type:"time",ph:"08:00"})}${tf("kalBis","Bis",kalZeit(ende),{form:true,type:"time",ph:"09:00"})}</span><span class="kal-gz">${tf("kalDE","Ende",kalIso(ganzEnde),{form:true,type:"date"})}</span></div>
     ${tf("kalOrt","Ort (optional)",e?e.ort:"",{form:true,list:"kalOrte",ph:"Kunde oder Adresse"})}${datalist("kalOrte",kalOrtListe())}
@@ -317,9 +331,13 @@ function kalDialog(e,vor,bisVor,ganzVor){ const neu=!e; const d=vor||kalTag(KAL.
     ${ta("kalN","Notiz (optional)",e?e.notiz:"",{form:true,ph:"z. B. Schlüssel beim Nachbarn, Unterlagen mitbringen"})}</div>`,
     `${!neu?`<button class="btn-text danger" data-act="kalDel">Löschen</button>`:""}<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="kalOk">Speichern</button>`,{mittel:true}); }
 /* fremde Termine (Einladungen) und Auftragstermine: nur ansehen */
+/* Teams-Karte im Termin: Knopf „In Teams öffnen“, Besprechungs-ID und Passcode zum Kopieren */
+const KAL_TEAMS_IC=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="M15.5 10.5l5-3v9l-5-3"/></svg>`;
+function kalTeamsKarte(e){ const t=e&&e.teams; if(!t) return ""; const w=(l,v)=>v?`<button type="button" class="kal-tw" data-act="kalKop" data-v="${esc(v)}" title="Kopieren"><span>${l}</span><b>${esc(v)}</b></button>`:"";
+  return `<div class="kal-teams"><div class="kal-tk"><span class="kal-ti">${KAL_TEAMS_IC}</span><span class="kal-tn"><b>Microsoft Teams</b><small>Online-Besprechung</small></span>${t.url?`<a class="kal-tb" href="${esc(t.url)}" target="_blank" rel="noopener">In Teams öffnen</a>`:""}</div>${t.id||t.pc?`<div class="kal-twr">${w("Besprechungs-ID",t.id)}${w("Passcode",t.pc)}</div>`:""}</div>`; }
 function kalAnsehen(e){ const z=(ic,t)=>t?`<p class="kal-dz">${icon(ic)}<span>${esc(t)}</span></p>`:"";
   const wann=e.ganz?`${e.von.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})}${(e.bis-e.von)>864e5?` – ${kalPlus(e.bis,-1).toLocaleDateString("de-DE",{day:"numeric",month:"long"})}`:""} · ganztägig`:`${e.von.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})} · ${kalZeit(e.von)}–${kalZeit(e.bis)} Uhr`;
-  dialog(e.privat&&!e.eigen?"Privat":e.t,`${z("kalUhr",wann)}${z("kalOrt",e.ort)}${(e.mit||[]).length?`<p class="kal-dz">${icon("kalLeute")}<span class="kal-dleute">${e.mit.map(m=>m.mail?persName(m.mail,m.name||m.mail):`<span class="pn">${esc(m.name)}</span>`).join("")}</span></p>`:""}${e.org&&!e.eigen?z("person","Eingeladen von "+e.org):""}${e.notiz?`<p class="kal-dn">${esc(e.notiz)}</p>`:""}
+  dialog(e.privat&&!e.eigen?"Privat":e.t,`${z("kalUhr",wann)}${e.teams&&/Microsoft Teams/i.test(e.ort||"")?"":z("kalOrt",e.ort)}${(e.mit||[]).length?`<p class="kal-dz">${icon("kalLeute")}<span class="kal-dleute">${e.mit.map(m=>m.mail?persName(m.mail,m.name||m.mail):`<span class="pn">${esc(m.name)}</span>`).join("")}</span></p>`:""}${e.org&&!e.eigen?z("person","Eingeladen von "+e.org):""}${kalTeamsKarte(e)}${e.notiz?`<p class="kal-dn">${esc(e.notiz)}</p>`:""}
     ${e.q==="auftrag"?`<p class="sup" style="margin:12px 4px 0">Termin aus einem Auftrag – ändern im Auftrag selbst.</p>`:""}`,
     `<span style="flex:1"></span>${e.q==="auftrag"?`<button class="btn-text" data-act="kalZumVg" data-id="${esc(e.vg)}">Auftrag öffnen</button>`:e.link?`<a class="btn-text" href="${esc(e.link)}" target="_blank" rel="noopener">In Outlook öffnen</a>`:""}<button class="btn-text" data-act="cancel">Schließen</button>`); }
 function kalAus(F){ const ganz=kalE.ganz, d=F.kalD||kalIso(new Date());
@@ -330,6 +348,7 @@ async function kalSpeichern(){ const F=formVals(); if(!F.kalT){ toast("Bitte ein
   const z=kalAus(F), T=(typeof team==="function"?team():[]), demo=typeof demoAn==="function"&&demoAn();
   const mit=[...kalE.mit].map(m=>{ const t=T.find(x=>String(x.mail).toLowerCase()===m); return {emailAddress:{address:m,name:t?t.name:m},type:"required"}; });
   const body={subject:F.kalT,start:{dateTime:z.von,timeZone:KAL_TZ},end:{dateTime:z.bis,timeZone:KAL_TZ},isAllDay:z.ganz,location:{displayName:F.kalOrt||""},body:{contentType:"text",content:F.kalN||""},attendees:mit};
+  if(kalE.id&&kalE.notiz0!=null&&(F.kalN||"")===kalE.notiz0) delete body.body;   /* unveränderte Notiz nicht zurückschreiben – Outlook liefert nur eine gekürzte Vorschau */
   if(kalE.art!=="outlook"&&kalE.art!=="firma"){ let kid=kalE.art;
     if(kid==="neu-ich"){ const f=(KAL_PAL.find(([x])=>!kalFarbenBelegt("ich").has(x))||KAL_PAL[0])[0]; kid=kalKalAblegen({name:"Mein Kalender",farbe:f,sicht:"ich",personen:[]},kalPAn()).id; }
     const kal=kalRec(kid), privat=!!(kal&&kal.privat), daten={kal:kid,t:F.kalT,von:z.von.slice(0,16),bis:z.bis.slice(0,16),ganz:z.ganz,ort:F.kalOrt||"",notiz:F.kalN||""};
@@ -372,6 +391,7 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.clo
   else if(a==="kalGanz"){ kalE.ganz=b.dataset.v==="1"; seg1(); document.querySelector("#dlg .kal-zeiten")?.classList.toggle("ganz",kalE.ganz); }
   else if(a==="kalMit"){ const m=b.dataset.v; if(kalE.mit.has(m)) kalE.mit.delete(m); else kalE.mit.add(m); b.setAttribute("aria-pressed",String(kalE.mit.has(m))); }
   else if(a==="kalOk") kalSpeichern();
+  else if(a==="kalKop"){ const v=b.dataset.v||""; (navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast("Kopiert: "+v),()=>toast(v)); }
   else if(a==="kalDel") confirmDlg("Termin löschen?",kalE&&kalE.art==="firma"?"Der Firmentermin verschwindet bei allen aus dem Kalender.":kalE&&kalE.art!=="outlook"?"Der Termin wird aus dem Kalender gelöscht.":"Der Termin wird auch in Outlook gelöscht. Eingeladene bekommen eine Absage.","Löschen","kalDelJa");
   else if(a==="kalArt"&&b.dataset.v==="outlook-verb"){ if(typeof closeOverlays==="function") closeOverlays(); kalVerbinden(); }   /* auch während „lädt …“: Anmeldung direkt bei Microsoft */
   else if(a==="kalArt"){ kalE.art=b.dataset.v; KAL.neuArt=kalE.art; b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); const w=document.querySelector("#dlg .kal-dlg"), k=kalE.art==="outlook"?"outlook":kalE.art==="firma"?"firma":"eigen"; if(w){ ["outlook","firma","eigen"].forEach(x=>w.classList.toggle("kal-art-"+x,x===k)); } const h=document.querySelector("#dlg h2"); if(h) h.textContent=kalE.art==="firma"?"Neuer Firmentermin":"Neuer Termin"; }
