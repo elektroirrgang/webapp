@@ -1371,9 +1371,22 @@
     if(ELIO.dm===key&&m.classList.contains("auf")){ elioDMenuZu(); return; }
     ELIO.dm=key; m.style.maxHeight=""; m.className="elio-dmenu elio-dm-"+key; m.innerHTML=ELIO._frei&&key===ELIO._frei.key?ELIO._frei.html:key==="titel"?elioTitelMenuHTML():key==="akt"?elioAktHTML():key==="konto"?elioKontoMenuHTML():key==="splus"?elioSPlusHTML():key==="eplus"?elioEPlusHTML():key==="emod"?elioEModHTML():key==="eplug"?elioEPlugHTML():elioGeraetMenuHTML();
     bk.classList.add("auf"); m.classList.add("auf");
-    const pr=p.getBoundingClientRect(), r=btn.getBoundingClientRect(), mw=m.offsetWidth||280, mh=m.offsetHeight||200;
-    let left=(key==="slash"||/^p-tb(plus|liste|blatt)$/.test(key)||key==="bezug"||key==="titel"||key==="konto"||key==="splus"||key==="eplus"||key==="emod"||key==="eplug"||key==="geraet"&&r.left-pr.left<300)?r.left-pr.left:r.right-pr.left-mw; left=Math.max(8,Math.min(left,pr.width-mw-8)); m.style.left=left+"px";
-    m.style.top=((key==="slash"||(key==="bezug"&&r.top-pr.top>mh+12))||r.bottom-pr.top+mh+12>pr.height?Math.max(8,r.top-pr.top-mh-6):r.bottom-pr.top+6)+"px"; }
+    elioDMenuPlatz(m,btn,key); }
+  /* Wo ein Menü aufgeht (Max 11.12.2026: immer gleich, nicht mal drüber, mal drunter):
+     – aus der Seitenleiste: rechts daneben, oben bündig mit der angeklickten Zeile
+     – aus dem Eingabefeld oder der Werkzeugleiste unten: immer darüber
+     – sonst: darunter (nur wenn unten kein Platz ist, darüber) */
+  function elioDMenuPlatz(m,btn,key){ const p=document.getElementById("elio-panel"); if(!m||!btn||!p) return;
+    const pr=p.getBoundingClientRect(), r=btn.getBoundingClientRect(), mw=m.offsetWidth||280, mh=m.offsetHeight||200, rand=8;
+    const leiste=POP&&btn.closest&&btn.closest(".elio-draw"), unten=btn.closest&&btn.closest("#elio-pill,.elio-pill,.elio-ein,.elio-eingabe,.elio-tbar,.elio-ptool,.elio-pwz")||key==="slash"||key==="bezug"||/^p-/.test(key);
+    let left, top;
+    if(leiste){ const dr=leiste.getBoundingClientRect(); left=dr.right-pr.left+6; top=r.top-pr.top-5; if(top+mh>pr.height-rand) top=pr.height-rand-mh; }
+    else { const rechts=key==="akt"||/^plm-/.test(key)||(key==="geraet"&&r.left-pr.left>=300);
+      left=rechts?r.right-pr.left-mw:r.left-pr.left;
+      const oben=r.top-pr.top-mh-6, drunter=r.bottom-pr.top+6;
+      top=unten?(oben>=rand?oben:drunter):(drunter+mh<=pr.height-rand?drunter:Math.max(rand,oben)); }
+    left=Math.max(rand,Math.min(left,pr.width-mw-rand)); top=Math.max(rand,top);
+    m.style.left=left+"px"; m.style.top=top+"px"; m.style.maxHeight=(pr.height-top-rand)+"px"; }
   function elioKontoMenuHTML(){ const verb=(typeof kiAn==="function"&&kiAn()), u=elioMe();
     return `<div class="elio-mkopf">${esc0(u.voll||u.ruf||"Konto")}</div>
       <button class="elio-mi" data-elio="einst">${GEAR}<span>Einstellungen</span></button>
