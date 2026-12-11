@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.272">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.273">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -10492,6 +10492,15 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-hbz span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .elio-hbz small{color:var(--on-sv,#4A4D55);font-size:12px;flex:none}
     .elio-hbleer{color:var(--on-sv,#4A4D55);font-size:13.5px;margin:16px 10px}
+    .elio-hbapp .narrow{max-width:none;padding:0;margin:0}
+    .elio-hbapp .hb-info{margin-top:18px}
+    /* Schaubilder der App richten sich nach der Fensterbreite (ab 900 px nebeneinander) – im Seitenbereich nach dessen Breite */
+    .elio-hbapp{container-type:inline-size}
+    @container (max-width:899px){
+      .elio-hbapp .hb5:not(.druck){display:block}
+      .elio-hbapp .hb5:not(.druck) .hb5-bild{height:auto}
+      .elio-hbapp .hb5:not(.druck) .hb5-bild img{height:auto;max-height:170px}
+      .elio-hbapp .hb5:not(.druck) .hb5-r{grid-template-columns:52% 1fr;grid-template-areas:"t t" "b k" "h h";align-items:center;align-content:normal;hyphens:manual;margin:0 0 8px} }
     /* Elio-Modul tabelle – automatisch im Kern-Stil eingesetzt */
     /* Tabelle */
     .elio-tbf{display:flex;align-items:center;gap:8px;padding:0 10px 8px;flex:none}
@@ -13392,15 +13401,22 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     if(!A.length) return `<p class="elio-hbleer">${q?"Nichts gefunden.":"Noch keine Artikel geladen – die kommen mit dem Abgleich der Übersicht."}</p>`;
     return ["handbuch","normen"].map(b=>{ const L=A.filter(a=>a.buch===b).sort((x,y)=>String(x.titel).localeCompare(String(y.titel),"de")); if(!L.length) return "";
       return `<div class="elio-hbsek">${elioHbBuch(b)}</div>`+L.map(a=>`<button class="elio-hbz" data-elio="hbart" data-id="${esc0(a.id)}"><span>${esc0(a.titel)}</span>${a.norm?`<small>${esc0(a.norm)}</small>`:""}</button>`).join(""); }).join(""); }
+  /* Inhalt 1:1 wie in der Übersicht (Max 11.12.2026: „mit den Grafiken, 1:1 übertragen“): deren eigene Darstellung samt Schaubildern.
+     Bearbeiten/Vorschläge bleiben in der App. Fenster ohne Handbuch-Code (aus EVSE usw. geöffnet): einfache Darstellung. */
+  function elioHbInhalt(a){ try{ const f=a.buch==="normen"?(typeof nrArtikel==="function"?nrArtikel:null):(typeof hbArtikel==="function"?hbArtikel:null);
+      if(f) return `<div class="elio-hbapp">${f(a.id)}</div>`; }catch(e){}
+    return (a.norm?`<p class="elio-hbnorm">${esc0(a.norm)}</p>`:"")+(elioMd(a.inhalt)||"<p>Für diesen Artikel ist noch kein Text hinterlegt.</p>"); }
   const elioHbAkt=()=>(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt&&x.typ==="hb");
   elioModul({ art:"handbuch", reihe:70, ausgabe:false, name:"Nachschlagen", farbe:"#B45309", glyph:ELIO_HBGLYPH,
     reiter:{ typ:"hb", neu:"hbneu", farbe:"#B45309",
       html:r=>{ const a=r.aid&&elioArtikel().find(x=>String(x.id)===String(r.aid));
         if(a) return `<div class="elio-rbar"><button class="elio-kb2" data-elio="hbliste" title="Alle Artikel">${sv('<path d="M19 12H5M11 6l-6 6 6 6"/>')}</button><b class="elio-rt">${esc0(elioHbBuch(a.buch))}</b><span class="elio-sp"></span></div>
-          <div class="elio-linh elio-hb"><h2 class="elio-hbt">${esc0(a.titel)}</h2>${a.norm?`<p class="elio-hbnorm">${esc0(a.norm)}</p>`:""}${elioMd(a.inhalt)||"<p>Für diesen Artikel ist noch kein Text hinterlegt.</p>"}</div>`;
+          <div class="elio-linh elio-hb"><h2 class="elio-hbt">${esc0(a.titel)}</h2>${elioHbInhalt(a)}</div>`;
         return `<div class="elio-rbar"><label class="elio-urlw elio-hbsuch">${sv('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>')}<input class="elio-url" id="elio-hbq" value="${esc0(r.q||"")}" placeholder="Handbuch und Normen durchsuchen" autocomplete="off" spellcheck="false"></label></div>
           <div class="elio-linh elio-hb" id="elio-hbl">${r.aid?`<p class="elio-hbleer">Dieser Artikel ist hier nicht mehr vorhanden.</p>`:""}${elioHbListe(r.q)}</div>`; },
-      nach:()=>{ const i=document.getElementById("elio-hbq"); if(i&&!i._an){ i._an=1; i.addEventListener("input",()=>{ const r=elioHbAkt(); if(r) r.q=i.value; const l=document.getElementById("elio-hbl"); if(l) l.innerHTML=elioHbListe(i.value); }); } },
+      nach:()=>{ document.querySelectorAll(".elio-hbapp .hb-fuss,.elio-hbapp .hb-vor,.elio-hbapp .hb-entwurf").forEach(x=>x.remove());
+        document.querySelectorAll(".elio-hbapp").forEach(w=>{ if(w._an) return; w._an=1; w.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest('[data-act="hbCk"],[data-act="hbCkNeu"]')) setTimeout(()=>{ try{ elioSeiteFill(); }catch(_){} },60); }); });
+        const i=document.getElementById("elio-hbq"); if(i&&!i._an){ i._an=1; i.addEventListener("input",()=>{ const r=elioHbAkt(); if(r) r.q=i.value; const l=document.getElementById("elio-hbl"); if(l) l.innerHTML=elioHbListe(i.value); }); } },
       laden:r=>({typ:"hb",titel:r.titel||"Nachschlagen",aid:r.aid||"",key:r.key||""}),
       aktionen:{
         hbneu:()=>{ elioDMenuZu(); elioSeiteAuf({typ:"hb",titel:"Nachschlagen",aid:""}); },
@@ -14713,7 +14729,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.272 · 11.12.2026";
+const APP_VERSION="1.97.273 · 11.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
