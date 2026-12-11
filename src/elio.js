@@ -2385,7 +2385,7 @@
     if(a==="keyback"){ elioKeyBack(); return; }
     if(a==="callend"){ elioCallEnd(); return; }
     if(a==="vtauf"){ elioZu(); if(typeof vtOeffnen==="function") vtOeffnen(t.dataset.g,t.dataset.id); else if(typeof go==="function") go({v:"vt",g:t.dataset.g,id:t.dataset.id}); return; }
-    if(a==="quelle"){ if(t.dataset.buch==="normen"){ elioZu(); if(typeof go==="function") go({v:"nr",id:t.dataset.id}); } else elioLeser(t.dataset.id); return; }
+    if(a==="quelle"){ if(POP&&elioHbOeffnen(t.dataset.id,t.dataset.buch)) return; if(t.dataset.buch==="normen"){ elioZu(); if(typeof go==="function") go({v:"nr",id:t.dataset.id}); } else elioLeser(t.dataset.id); return; }
     if(a==="leserzu"){ elioLeserZu(); return; }
     if(a==="verbinden"||a==="verbinden2"){ elioDMenuZu(); elioPop(null); if(typeof kiVerbinden==="function") kiVerbinden(); return; }
   });

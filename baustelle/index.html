@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.271">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.272">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -9639,6 +9639,17 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-dok table{border-collapse:collapse;margin:8px 0 14px;font-size:14px}.elio-dok th,.elio-dok td{padding:6px 10px;border-bottom:1px solid color-mix(in srgb,var(--on-surface,#1b1b1f) 12%,transparent);text-align:left}
     .elio-dok th{background:var(--sc-low,#F5F5F7)}
     .elio-dks{padding-bottom:64px}
+    /* Nachschlagen im Seitenbereich */
+    .elio-hb{padding:8px 22px 28px}
+    .elio-hbt{font-size:20px;line-height:1.3;font-weight:650;margin:10px 0 6px}
+    .elio-hbnorm{color:var(--on-sv,#4A4D55);font-size:13px;margin:0 0 12px}
+    .elio-hbsuch{flex:1}
+    .elio-hbsek{font-size:12.5px;font-weight:600;color:var(--on-sv,#4A4D55);margin:14px 0 4px;padding:0 10px}
+    .elio-hbz{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;border:0;background:transparent;text-align:left;font:500 14px var(--font,system-ui,sans-serif);color:var(--on-surface,#1b1b1f);padding:9px 10px;border-radius:10px;cursor:pointer}
+    .elio-hbz:hover{background:color-mix(in srgb,var(--on-surface,#1b1b1f) 6%,transparent)}
+    .elio-hbz span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .elio-hbz small{color:var(--on-sv,#4A4D55);font-size:12px;flex:none}
+    .elio-hbleer{color:var(--on-sv,#4A4D55);font-size:13.5px;margin:16px 10px}
     /* Elio-Modul tabelle – automatisch im Kern-Stil eingesetzt */
     /* Tabelle */
     .elio-tbf{display:flex;align-items:center;gap:8px;padding:0 10px 8px;flex:none}
@@ -12530,6 +12541,32 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       hat:inp=>inp.markdown!=null,
       nachtrag:(x,inp)=>{ if(!Array.isArray(inp.ersetzen)) return; const e=elioDkErsetzen((x.inhalt||{}).html,inp.ersetzen); if(e.fehler) return e; x.inhalt={...(x.inhalt||{}),html:e.html}; },
       kurz:x=>{ const t=elioHtmlMd((x.inhalt||{}).html); return t.length>12000?t.slice(0,12000)+"\n[… gekürzt – für Änderungen weiter hinten ersetzen mit eindeutigem Text nutzen]":t; } } });
+  /* Elio-Modul Nachschlagen – Betriebshandbuch und Normen & Vorschriften als Reiter im Seitenbereich (Max 11.12.2026:
+     Quellen unter einer Antwort öffnen sich hier statt im Vollbild; „wie Dokumente, direkt in Elio“).
+     Nur lesen. Ohne Artikel: Liste mit Suche, Klick öffnet den Artikel im selben Reiter. Stil: handbuch.css */
+  const ELIO_HBGLYPH="M5 2h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM7 5v1.5h6V5zM7 8.5V10h6V8.5z";
+  const elioHbBuch=b=>b==="normen"?"Normen und Vorschriften":"Betriebshandbuch";
+  function elioHbListe(q){ q=String(q||"").trim().toLowerCase(); const A=elioArtikel().filter(a=>!q||(a.titel+" "+(a.norm||"")+" "+a.inhalt).toLowerCase().includes(q));
+    if(!A.length) return `<p class="elio-hbleer">${q?"Nichts gefunden.":"Noch keine Artikel geladen – die kommen mit dem Abgleich der Übersicht."}</p>`;
+    return ["handbuch","normen"].map(b=>{ const L=A.filter(a=>a.buch===b).sort((x,y)=>String(x.titel).localeCompare(String(y.titel),"de")); if(!L.length) return "";
+      return `<div class="elio-hbsek">${elioHbBuch(b)}</div>`+L.map(a=>`<button class="elio-hbz" data-elio="hbart" data-id="${esc0(a.id)}"><span>${esc0(a.titel)}</span>${a.norm?`<small>${esc0(a.norm)}</small>`:""}</button>`).join(""); }).join(""); }
+  const elioHbAkt=()=>(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt&&x.typ==="hb");
+  elioModul({ art:"handbuch", reihe:70, ausgabe:false, name:"Nachschlagen", farbe:"#B45309", glyph:ELIO_HBGLYPH,
+    reiter:{ typ:"hb", neu:"hbneu", farbe:"#B45309",
+      html:r=>{ const a=r.aid&&elioArtikel().find(x=>String(x.id)===String(r.aid));
+        if(a) return `<div class="elio-rbar"><button class="elio-kb2" data-elio="hbliste" title="Alle Artikel">${sv('<path d="M19 12H5M11 6l-6 6 6 6"/>')}</button><b class="elio-rt">${esc0(elioHbBuch(a.buch))}</b><span class="elio-sp"></span></div>
+          <div class="elio-linh elio-hb"><h2 class="elio-hbt">${esc0(a.titel)}</h2>${a.norm?`<p class="elio-hbnorm">${esc0(a.norm)}</p>`:""}${elioMd(a.inhalt)||"<p>Für diesen Artikel ist noch kein Text hinterlegt.</p>"}</div>`;
+        return `<div class="elio-rbar"><label class="elio-urlw elio-hbsuch">${sv('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>')}<input class="elio-url" id="elio-hbq" value="${esc0(r.q||"")}" placeholder="Handbuch und Normen durchsuchen" autocomplete="off" spellcheck="false"></label></div>
+          <div class="elio-linh elio-hb" id="elio-hbl">${r.aid?`<p class="elio-hbleer">Dieser Artikel ist hier nicht mehr vorhanden.</p>`:""}${elioHbListe(r.q)}</div>`; },
+      nach:()=>{ const i=document.getElementById("elio-hbq"); if(i&&!i._an){ i._an=1; i.addEventListener("input",()=>{ const r=elioHbAkt(); if(r) r.q=i.value; const l=document.getElementById("elio-hbl"); if(l) l.innerHTML=elioHbListe(i.value); }); } },
+      laden:r=>({typ:"hb",titel:r.titel||"Nachschlagen",aid:r.aid||"",key:r.key||""}),
+      aktionen:{
+        hbneu:()=>{ elioDMenuZu(); elioSeiteAuf({typ:"hb",titel:"Nachschlagen",aid:""}); },
+        hbart:t=>{ const r=elioHbAkt(), a=elioArtikel().find(x=>String(x.id)===String(t.dataset.id)); if(!r||!a) return; r.aid=a.id; r.titel=a.titel; r.key="hb-"+a.id; elioSeiteFill(); },
+        hbliste:()=>{ const r=elioHbAkt(); if(!r) return; r.aid=""; r.titel="Nachschlagen"; r.key=""; elioSeiteFill(); } } } });
+  /* Quelle unter einer Antwort im Seitenbereich öffnen (PC-Fenster); mobil bleibt der Leser */
+  function elioHbOeffnen(id,buch){ const a=elioArtikel().find(x=>String(x.id)===String(id)); if(!a) return false;
+    elioSeiteAuf({typ:"hb",titel:a.titel,aid:a.id,key:"hb-"+a.id}); return true; }
   /* Elio-Modul Tabelle – Rechenkern, austauschbar (Max 11.12.2026). Die Tabelle spricht nur über ELIO_RK mit dem Kern.
      Heute steckt IronCalc 0.9.1 dahinter (MIT oder Apache-2.0, liegt unter /vendor/ironcalc/, 2,5 MB, wird erst geladen,
      wenn eine Tabelle aufgeht). Ein anderer Kern muss nur dasselbe liefern:
@@ -13636,7 +13673,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     if(a==="keyback"){ elioKeyBack(); return; }
     if(a==="callend"){ elioCallEnd(); return; }
     if(a==="vtauf"){ elioZu(); if(typeof vtOeffnen==="function") vtOeffnen(t.dataset.g,t.dataset.id); else if(typeof go==="function") go({v:"vt",g:t.dataset.g,id:t.dataset.id}); return; }
-    if(a==="quelle"){ if(t.dataset.buch==="normen"){ elioZu(); if(typeof go==="function") go({v:"nr",id:t.dataset.id}); } else elioLeser(t.dataset.id); return; }
+    if(a==="quelle"){ if(POP&&elioHbOeffnen(t.dataset.id,t.dataset.buch)) return; if(t.dataset.buch==="normen"){ elioZu(); if(typeof go==="function") go({v:"nr",id:t.dataset.id}); } else elioLeser(t.dataset.id); return; }
     if(a==="leserzu"){ elioLeserZu(); return; }
     if(a==="verbinden"||a==="verbinden2"){ elioDMenuZu(); elioPop(null); if(typeof kiVerbinden==="function") kiVerbinden(); return; }
   });
@@ -13878,7 +13915,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.271 · 11.12.2026";
+const APP_VERSION="1.97.272 · 11.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
