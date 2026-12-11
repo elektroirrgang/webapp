@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.262">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.263">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -12223,7 +12223,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     if(k==="artefakte"){ const A=Object.values(elioAusAlle()).filter(r=>(art==="alle"||r.art===art)&&(!q||String(r.titel||"").toLowerCase().includes(q))).sort((a,b)=>(b.zeit||0)-(a.zeit||0));
       if(!A.length) return q||art!=="alle"?`<p class="meta" style="margin:16px 4px">Nichts gefunden.</p>`:elioLeerHTML("Noch keine Artefakte","Dokumente, Tabellen, Daten und Whiteboards, die Elio für dich erstellt, findest du hier.");
       if(ans==="kacheln") return `<div class="bib-raster">${A.map(r=>{ const n=elioArtNeu(r.art); return `<div class="bib-k" role="button" tabindex="0" data-elio="ausauf" data-id="${esc0(r.id)}"><span class="bib-kb elio-kbart" style="--fk:${n[1]}">${fi(n[2])}</span><span class="bib-kt"><b>${esc0(r.titel)}</b><small>${esc0(elioArtNeu(r.art)[0])} · ${esc0(elioWann(r.zeit||r.erstellt))}</small></span></div>`; }).join("")}</div>`;
-      return `<div class="list">${A.map(r=>{ const n=elioArtNeu(r.art); return `<div class="li" role="button" tabindex="0" data-elio="ausauf" data-id="${esc0(r.id)}"><span class="av elio-avk">${elioKachel(n[1],fi(n[2]))}</span><span class="lt"><span class="h">${esc0(r.titel)}</span><span class="s">${esc0(ELIO_ARTEN[r.art][0])} · ${esc0(elioWann(r.zeit||r.erstellt))}</span></span>${aic("chev")}</div>`; }).join("")}</div>`; }
+      return `<div class="list">${A.map(r=>{ const n=elioArtNeu(r.art); return `<div class="li" role="button" tabindex="0" data-elio="ausauf" data-id="${esc0(r.id)}"><span class="av elio-avk">${elioKachel(n[1],fi(n[2]))}</span><span class="lt"><span class="h">${esc0(r.titel)}</span><span class="s">${esc0(elioArtNeu(r.art)[0])} · ${esc0(elioWann(r.zeit||r.erstellt))}</span></span>${aic("chev")}</div>`; }).join("")}</div>`; }
     if(k==="projekte") return q||art!=="alle"?`<p class="meta" style="margin:16px 4px">Nichts gefunden.</p>`:elioLeerHTML("Noch keine Projekte","Hier kommen später Chats, Dateien und Anweisungen zu einem Thema zusammen.");
     if(k==="plugins"){ const S=elioPlugAlle(); const L=ELIO_PLUGINS.filter(p=>(art==="alle"||p[5]===art)&&(!q||(p[1]+" "+p[2]).toLowerCase().includes(q)));
       if(!L.length) return `<p class="meta" style="margin:16px 4px">Nichts gefunden.</p>`;
@@ -12239,7 +12239,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     /* ohne Suchbegriff: zuletzt Benutztes vorschlagen – Chats und Artefakte gemischt, neueste zuerst */
     if(!q){ const A=Object.values(elioAusAlle()).map(r=>({t:"a",z:r.zeit||r.erstellt||0,r})), C=L.map(c=>({t:"c",z:c.zeit||0,c}));
       const M=[...C,...A].sort((x,y)=>y.z-x.z).slice(0,10);
-      return `<div class="sec-lbl">Zuletzt</div><div class="list">${M.map(x=>{ if(x.t==="a"){ const r=x.r, n=elioArtNeu(r.art); return `<div class="li" role="button" tabindex="0" data-elio="ausauf" data-id="${esc0(r.id)}"><span class="av elio-avk">${elioKachel(n[1],fi(n[2]))}</span><span class="lt"><span class="h">${esc0(r.titel)}</span><span class="s">${esc0(ELIO_ARTEN[r.art][0])} · ${esc0(elioWann(x.z))}</span></span>${aic("chev")}</div>`; }
+      return `<div class="sec-lbl">Zuletzt</div><div class="list">${M.map(x=>{ if(x.t==="a"){ const r=x.r, n=elioArtNeu(r.art); return `<div class="li" role="button" tabindex="0" data-elio="ausauf" data-id="${esc0(r.id)}"><span class="av elio-avk">${elioKachel(n[1],fi(n[2]))}</span><span class="lt"><span class="h">${esc0(r.titel)}</span><span class="s">${esc0(elioArtNeu(r.art)[0])} · ${esc0(elioWann(x.z))}</span></span>${aic("chev")}</div>`; }
         const c=x.c; return `<div class="li" role="button" tabindex="0" data-elio="chat" data-id="${esc0(c.id)}"><span class="av">${sv('<path d="M5 18.5l-1.5 3 4-1.5A8.5 8.5 0 1 0 3.5 12"/>')}</span><span class="lt"><span class="h">${esc0(c.titel||"Gespräch")}</span><span class="s">Chat · ${esc0(elioWann(c.zeit))}</span></span>${aic("chev")}</div>`; }).join("")}</div>`; }
     return `<div class="sec-lbl">Treffer</div><div class="list">${L.map(c=>`<div class="li" role="button" tabindex="0" data-elio="chat" data-id="${esc0(c.id)}"><span class="av">${sv('<path d="M5 18.5l-1.5 3 4-1.5A8.5 8.5 0 1 0 3.5 12"/>')}</span><span class="lt"><span class="h">${esc0(c.titel||"Gespräch")}</span><span class="s">${esc0(elioWann(c.zeit))}</span></span>${aic("chev")}</div>`).join("")}</div>`; }
   function elioSeiteHTML(k){ const T={suche:"Suchen",projekte:"Projekte",artefakte:"Artefakte",geplant:"Geplant",plugins:"Plugins",werkzeuge:"Werkzeuge und Skills"}[k]||"";
@@ -14066,7 +14066,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.262 · 11.12.2026";
+const APP_VERSION="1.97.263 · 11.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
