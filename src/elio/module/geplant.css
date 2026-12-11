@@ -1,0 +1,40 @@
+    /* Geplant: Aufgaben, Routinen, Workflows (Max 11.12.2026) */
+    .elio-gpkopf{display:flex;align-items:center;gap:12px}
+    .elio-gpkopf .seg{flex:none;margin-right:auto}
+    .seg.ans-seg.elio-gpseg button{flex:0 0 auto!important;width:auto!important;padding:0 18px!important;font:600 14px var(--font)!important;white-space:nowrap}
+    .elio-gpkopf{margin:4px 0 14px}
+    .elio-gpneu{display:inline-flex;align-items:center;gap:6px;padding:0 16px 0 12px}
+    .elio-gpneu .ic,.elio-gpneu svg{width:18px;height:18px}
+    .elio-gpli{align-items:center}
+    .elio-gpli .lt{cursor:pointer;min-width:0}
+    .elio-gpli .lt .s{display:block}
+    .elio-gpli.fertig .h{text-decoration:line-through;opacity:.6}
+    .elio-gprot{color:var(--erot,#E11D2F);font-weight:600}
+    .elio-gpring{flex:none;width:24px;height:24px;border-radius:50%;border:0;background:transparent;box-shadow:inset 0 0 0 2px var(--on-sv);cursor:pointer;margin:0 6px 0 2px;padding:0}
+    .elio-gpring.an{box-shadow:inset 0 0 0 7px var(--erot,#E11D2F)}
+    .elio-gpring:hover{box-shadow:inset 0 0 0 2px var(--erot,#E11D2F)}
+    .elio-gpring.an:hover{box-shadow:inset 0 0 0 7px var(--erot,#E11D2F)}
+    .elio-gpsw{flex:none;border:0;background:transparent;padding:4px;cursor:pointer;display:flex}
+    .elio-gplos{flex:none;white-space:nowrap}
+    .elio-gperl summary{cursor:pointer;list-style:none}
+    .elio-gperl summary::-webkit-details-marker{display:none}
+    .elio-gphin{margin:18px 4px 0;font-size:13px}
+    .elio-gpvorl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+    .elio-gpv{position:relative;border:0;text-align:left;background:var(--sc-low);border-radius:16px;padding:14px 44px 14px 16px;cursor:pointer;display:flex;flex-direction:column;gap:3px;color:var(--on-surface);font-family:var(--font)}
+    .elio-gpv:hover{background:var(--sc-high)}
+    .elio-gpv b{font-size:14.5px}.elio-gpv span{font-size:13px;color:var(--on-sv)}
+    .elio-gpv em{position:absolute;right:12px;top:50%;translate:0 -50%;width:28px;height:28px;border-radius:50%;background:var(--sc-highest);display:flex;align-items:center;justify-content:center;font-style:normal}
+    .elio-gpv em svg,.elio-gpv em .ic{width:16px;height:16px}
+    /* Dialog */
+    .elio-gpdlg{display:flex;flex-direction:column;gap:12px;min-width:min(520px,80vw)}
+    .elio-gpzeile{display:flex;gap:10px}.elio-gpzeile .tf{flex:1}
+    .elio-gplbl{font-size:13px;font-weight:700;color:var(--on-sv);margin:4px 2px -4px}
+    .elio-gpchips{display:flex;flex-wrap:wrap;gap:6px}
+    .elio-gpc{height:32px;border:0;border-radius:16px;padding:0 14px;background:var(--sc-high);color:var(--on-surface);font:600 13px var(--font);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+    .elio-gpc small{font-size:11px;font-weight:600;color:var(--on-sv)}
+    .elio-gpc.an{background:color-mix(in srgb,var(--erot,#E11D2F) 15%,transparent);color:var(--erot,#E11D2F)}
+    .elio-gpta textarea{min-height:96px}
+    #elio-dlg .elio-gpdel{margin-right:auto}
+    /* roter Punkt an „Geplant“ in der Seitenleiste, wenn etwas fällig ist */
+    .elio-nv.elio-gppunkt{position:relative}
+    .elio-nv.elio-gppunkt::after{content:"";position:absolute;left:30px;top:9px;width:8px;height:8px;border-radius:50%;background:var(--erot,#E11D2F)}

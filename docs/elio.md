@@ -209,6 +209,16 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - **Modul „Rückmeldungen“** (nur Entwickler): Liste mit Filter Gut/Schlecht und JSON-Export. Claude lernt daraus nicht von selbst –
   die Auswertung fließt von Hand ins Handbuch, die Normen oder Elios Anweisungen.
 
+## Geplant – Aufgaben, Routinen, Workflows (1.97.311, Max 11.12.2026, wie „Modi und Routinen“ bei Samsung)
+
+- Seite „Geplant“ in der Seitenleiste mit drei Reitern. Code: `src/elio/module/geplant.js` (+ `.css`), Daten `elio_geplant` (abgeglichen).
+- **Aufgaben:** Titel, Fälligkeit (Datum/Uhrzeit), Erinnern, „Elio erledigt das“ mit Anweisung; Ring = erledigt.
+- **Routinen:** Name, Wochentage, Uhrzeit, Anweisung, Quellen (Kalender, Aufgaben, Handbuch, Normen; bald: Kunden & Fristen,
+  E-Mails, SCC, nexilo), Ergebnis. Vorlagen: Morgen-Briefing (Mo–Fr 7:00), Berichtsheft-Erinnerung (Fr 13:00, Azubis), Prüffristen der Woche.
+  Fällige Routinen/Aufgaben: roter Punkt an „Geplant“, „Jetzt ausführen“ startet einen Chat im Abschnitt „Geplant“.
+- **Workflows:** Wenn (Ereignis) → Dann (Aktion), mit Vorlagen. Laufen erst mit der Datenbank auf dem Firmenserver.
+- Echte Zeitsteuerung ohne offenes Elio und Mails brauchen Firmenserver bzw. Graph-Mail-Freigabe (IT) – Oberfläche ist dafür vorbereitet.
+
 ## Offene Punkte (Stand 11.12.2026)
 
 1. Claudes Menüs für Dashboard, Docs, Sheets und Whiteboard 1:1 ansehen (mit Max am Firmen-PC in Chrome) und
