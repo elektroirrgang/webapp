@@ -252,6 +252,10 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
   (im Browser gerastert, `elioWkSkzPng`). Neue Zeichnungen dort ergänzen, dann lernt Elio sie mit.
 - Engine-Teile dafür: `schiene` (L1/L2/L3/N/PE, Anschluss `id@x`), `trafo`, `kreuz`, Kasten mit `rahmen` pe/strich, `farbe` pe,
   `textLage`; Messleitung `farbe:"mess"` mit `kurve`; Index mit Unterstrich (`R_LO` → R<sub>LO</sub>).
+- Alle Zeichnungsarten (1.97.316, Max: „Der soll am Ende alles generieren können“): freie `formen` (rechteck, kreis, linie mit
+  glatt/pfeil/strich, bogen), Schaltzeichen (kondensator, widerstand, schalter, sicherung, warnung, blitz, sk1–sk3), `diagramm`
+  (Achsen, Kurven aus Punkten/Sinus/Abklingen, Hilfslinien), `balken`, `schritte`. Alle 28 Normen-Schaubilder stehen jetzt als
+  Vorbild in `skizze-vorbilder.js` (29 mit Erdung). Neue Zeichnungen im Normenbuch: einmal dort nachtragen, dann nutzt Elio sie.
 
 ## Offene Punkte (Stand 11.12.2026)
 
