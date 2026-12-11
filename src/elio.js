@@ -67,10 +67,11 @@
     document.head.appendChild(s); }
 
   /* ---- Betriebshandbuch als Wissen (gestuft, je nach App) ---- */
+  const elioOhneSkizze=t=>String(t||"").replace(/^\s*\[\[skizze\s+\{.*?"titel"\s*:\s*"([^"]*)".*\]\]\s*$/gm,"[Skizze: $1]").replace(/^\s*\[\[skizze\s+\{.*\]\]\s*$/gm,"[Skizze]");
   function elioArtikel(){ let out=[];
-    try{ if(typeof hbAlle==="function"){ out=hbAlle().filter(a=>+a.stand>0||a.vorlage).map(a=>({id:a.id,titel:a.titel,inhalt:a.inhalt||"",buch:"handbuch"})); }
-      else if(typeof live==="function"){ const L=live("handbuch")||[]; out=L.filter(a=>!a.deleted).map(a=>({id:a.id,titel:a.titel||"",inhalt:a.inhalt||"",buch:"handbuch"})); } }catch(e){}
-    try{ if(typeof nrAlle==="function"){ nrAlle().filter(a=>!(a.entwurf&&!(+a.stand>0))).forEach(a=>out.push({id:a.id,titel:a.titel,inhalt:a.inhalt||"",buch:"normen",norm:a.norm||""})); } }catch(e){}
+    try{ if(typeof hbAlle==="function"){ out=hbAlle().filter(a=>+a.stand>0||a.vorlage).map(a=>({id:a.id,titel:a.titel,inhalt:elioOhneSkizze(a.inhalt),buch:"handbuch"})); }
+      else if(typeof live==="function"){ const L=live("handbuch")||[]; out=L.filter(a=>!a.deleted).map(a=>({id:a.id,titel:a.titel||"",inhalt:elioOhneSkizze(a.inhalt),buch:"handbuch"})); } }catch(e){}
+    try{ if(typeof nrAlle==="function"){ nrAlle().filter(a=>!(a.entwurf&&!(+a.stand>0))).forEach(a=>out.push({id:a.id,titel:a.titel,inhalt:elioOhneSkizze(a.inhalt),buch:"normen",norm:a.norm||""})); } }catch(e){}
     return out;
   }
   function elioSuche(frage){ const A=elioArtikel(); if(!A.length) return [];

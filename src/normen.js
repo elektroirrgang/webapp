@@ -25,7 +25,7 @@ function nrUebersicht(kap){ const A=nrAlle(), q=NR_Q.trim().toLowerCase();
   let L=A; if(q) L=L.filter(a=>(typeof suPasst==="function"?suPasst(q,a.titel,a.inhalt,a.norm):((a.titel+" "+a.inhalt+" "+(a.norm||"")).toLowerCase().includes(q))));
   if(NR_F) L=L.filter(a=>nrFam(a).includes(NR_F));
   /* Hervorgehoben: Artikel im neuen Aufbau (mit Schaubild und Quellen) */
-  const o={b:"nr",v:"nr",kapitel:NR_KAPITEL,A:L,auf:"nrAuf",suche:!!q||!!NR_F,status:nrNorm,hervor:{titel:"Mit Schaubild",A:L.filter(a=>Array.isArray(a.quellen)&&/\[\[[a-z]+\]\]/.test(a.inhalt||""))},leer:q?"Nichts gefunden.":"Hier ist gerade nichts."};
+  const o={b:"nr",v:"nr",kapitel:NR_KAPITEL,A:L,auf:"nrAuf",suche:!!q||!!NR_F,status:nrNorm,hervor:{titel:"Mit Schaubild",A:L.filter(a=>Array.isArray(a.quellen)&&/\[\[([a-z]+\]\]|skizze\s)/.test(a.inhalt||""))},leer:q?"Nichts gefunden.":"Hier ist gerade nichts."};
   if(kap) return `<div class="narrow hb nr buch">${buchKapitel(o,kap)}</div>`;
   return `<div class="narrow hb nr buch">
     ${buchSuche("nr","nrQ",NR_Q,"In Normen suchen",true)}

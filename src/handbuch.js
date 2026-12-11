@@ -55,6 +55,7 @@ function hbMd(t,o={}){ const Z=String(t||"").replace(/\r/g,"").split("\n"); let 
     if(s==="[[aderfarben]]"){ zu(); h+=hbAderfarben(o.druck); return; }
     if(s==="[[arbeitstag]]"){ zu(); h+=hbArbeitstag(); return; }
     if(s==="[[sicherheitsregeln]]"){ zu(); h+=hbSicherheitsregeln(o.druck); return; }
+    if(/^\[\[skizze[\s:]/.test(s)&&typeof skizze==="function"){ zu(); const n=s.match(/^\[\[skizze:(\d+)\]\]$/); h+=n?(o.skz?o.skz(+n[1]):""):skizze(skizzeZeile(s),o); return; }
     if((m=s.match(/^\[\[([a-z]+)\]\]$/))&&typeof HB_FANG!=="undefined"){ if(HB_FANG[m[1]]){ zu(); fang=m[1]; return; } if(HB_BILD[m[1]]){ zu(); h+=HB_BILD[m[1]](o); return; } }
     if((m=s.match(/^>\s*!\s*(.+)/))){ zu(); h+=`<div class="hb-hinweis warn">${icon("warn")}<p>${hbInl(m[1])}</p></div>`; return; }
     if((m=s.match(/^>\s*(.+)/))){ zu(); h+=`<div class="hb-hinweis">${icon("info")}<p>${hbInl(m[1])}</p></div>`; return; }

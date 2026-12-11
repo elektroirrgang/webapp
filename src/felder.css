@@ -3087,6 +3087,37 @@ body.vff-an{overflow:hidden}
 .nrg .nrg-strich{stroke-dasharray:5 4}.nrg .nrg-ok{stroke:var(--g-pe);stroke-width:2.6;fill:none}.nrg .nrg-dick{stroke-width:3.2}
 .nrg .nrg-pe-dick{stroke-width:6;stroke-dasharray:26 9 .01 9}.nrg .nrg-warn{fill:#F5B400;stroke:#7A5600;stroke-width:1}.nrg .nrg-ws{fill:#1F1F22;font-size:11px;font-weight:900}
 .nrg .nrg-zaun line{stroke:var(--on-sv);stroke-width:2.2}.nrg .nrg-rohr{stroke:var(--outline);stroke-width:7;fill:none}
+/* Prinzipskizzen aus der Zeichen-Engine (src/skizze.js, Max 11.12.2026) */
+.skz{--s-fg:var(--on-surface);--s-sub:var(--on-sv);--s-geraet:#2B2E35;--s-anz:#BFE3C9;--s-anz-t:#14301E;--s-b1:#E9DCCB;--s-b2:#DCCBB4;--s-korn:#A88B66;--s-gras:#6BAA4A;--s-stab:#8D939B;--s-stabk:#5F6368;--s-mass:#B4232F;--s-mass-bg:#FCE8EA;--s-kasten:var(--sc-high);--s-dach:#B5403A;--s-pa:.14}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .skz{--s-geraet:#3A3B42;--s-b1:#4A3A2C;--s-b2:#3A2E24;--s-korn:#7D6A55;--s-gras:#4F7F38;--s-stab:#C9CDD3;--s-stabk:#8F959D;--s-mass:#FF8A93;--s-mass-bg:#3A2326;--s-dach:#C94A4A;--s-pa:.34}}
+:root[data-theme="dark"] .skz{--s-geraet:#3A3B42;--s-b1:#4A3A2C;--s-b2:#3A2E24;--s-korn:#7D6A55;--s-gras:#4F7F38;--s-stab:#C9CDD3;--s-stabk:#8F959D;--s-mass:#FF8A93;--s-mass-bg:#3A2326;--s-dach:#C94A4A;--s-pa:.34}
+.skz svg{max-width:640px;overflow:hidden;border-radius:14px}
+.skz .skz-t{font:600 12px var(--font);fill:var(--s-fg);text-anchor:middle;dominant-baseline:central}
+.skz .skz-li{text-anchor:start}.skz .skz-re{text-anchor:end}
+.skz .skz-k{font-size:11px;fill:var(--s-sub)}.skz .skz-b{font-size:11px;font-weight:800}.skz .skz-b2{font-size:12.5px;font-weight:800}.skz .skz-gross{font-size:13px;font-weight:700}
+.skz .skz-hell{fill:#fff}.skz .skz-a{fill:var(--g-a);font-weight:700}
+.skz .skz-anzt{font-size:15px;font-weight:800;fill:var(--s-anz-t)}.skz.tech .skz-anzt{fill:var(--s-fg)}
+.skz .skz-lin{stroke:var(--s-fg);stroke-width:2;fill:none}.skz .skz-dick{stroke-width:2.6}.skz .skz-voll{fill:var(--s-fg)}
+.skz .skz-schraff{stroke:var(--s-sub);stroke-width:1}
+.skz .skz-bo1{fill:var(--s-b1)}.skz .skz-bo2{fill:var(--s-b2)}.skz .skz-korn circle{fill:var(--s-korn);opacity:.4}.skz .skz-gras{fill:var(--s-gras)}
+.skz .skz-geraet{fill:var(--s-geraet)}.skz .skz-anz{fill:var(--s-anz)}
+.skz .skz-rahmen{fill:var(--sc);stroke:var(--s-fg);stroke-width:1.6}
+.skz .skz-kasten{fill:var(--s-kasten)}.skz .skz-rand{stroke:var(--s-fg);stroke-width:1.6}
+.skz .skz-kl{fill:var(--sc);stroke:var(--s-fg);stroke-width:1.6}.skz .skz-klf{fill:#9AA0A6}.skz .skz-kln{fill:#1B1E24}
+.skz .skz-stab{fill:var(--s-stab)}.skz .skz-stabk{fill:var(--s-stabk)}
+.skz .skz-dach{fill:none;stroke:var(--s-dach);stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
+.skz .skz-ltg{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.skz .skz-pill rect{fill:var(--c);fill-opacity:var(--s-pa)}.skz .skz-pill.oh rect{fill:var(--s-kasten);fill-opacity:1}
+.skz .skz-pill text{fill:var(--c,var(--s-fg))}.skz .skz-pt{font-size:11.5px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .skz .skz-pill text{fill:var(--s-fg)}}
+:root[data-theme="dark"] .skz .skz-pill text{fill:var(--s-fg)}
+.skz .skz-strom{fill:none;stroke:var(--g-a);stroke-width:2.6;stroke-dasharray:1.5 7;stroke-linecap:round}.skz .skz-strom.tech{stroke-width:1.6;stroke-dasharray:5 4}.skz .skz-af{fill:var(--g-a)}
+.skz .skz-mass path,.skz .skz-mass line{stroke:var(--s-mass);stroke-width:1.4;fill:none}.skz .skz-mp{fill:none;stroke:var(--s-mass);stroke-width:1.8}
+.skz .skz-mass rect{fill:var(--s-mass-bg)}.skz.tech .skz-mass rect{fill:var(--sc)}.skz .skz-mt{font-size:11.5px;font-weight:700;fill:var(--s-mass)}
+.skz.tech .skz-mass path,.skz.tech .skz-mass line,.skz.tech .skz-mp{stroke:var(--s-fg)}.skz.tech .skz-mt{fill:var(--s-fg)}
+.skz .skz-marke circle{fill:var(--g-a)}.skz .skz-marke text{fill:#fff;font-size:10.5px;font-weight:800}
+.skz .skz-zange{fill:none;stroke:var(--s-fg);stroke-width:3.4}
+.skz-fehler{color:var(--on-sv)}
 /* Im Normenbuch nachlesen */
 .nr-stellen{margin:18px 0 4px;padding:14px 16px;border-radius:20px;background:var(--sc-low)}
 .nr-stellen h3{margin:0 0 8px;font-size:15px}

@@ -38,12 +38,14 @@ function buchDaumen(a,kap,text){ const t=String(text==null?a.inhalt||"":text), m
      sind HTML mit Symbolen und würden zerschnitten (Max 09.12.2026: „übelst verbuggt“) */
   if(m&&typeof HB_BILD!=="undefined"&&typeof HB_BILD[m[1]]==="function"){ try{ const h=String(HB_BILD[m[1]]({})||""), n=(h.match(/<svg\b/g)||[]).length;
     if(n===1&&!/<(a|button|input)\b/.test(h)){ const s=h.match(/<svg\b[\s\S]*?<\/svg>/); if(s&&/viewBox="0 0 [3-9]\d\d /.test(s[0])) return `<div class="buch-th ${/class="hbx nrg/.test(h)?"nrg":"hbx"}">${s[0]}</div>`; } }catch(e){} }
+  const sk=typeof skizzeZeile==="function"&&t.split("\n").map(skizzeZeile).find(Boolean);
+  if(sk){ const h=skizze(sk,{ohneText:true}), s=h.match(/<svg\b[\s\S]*?<\/svg>/); if(s) return `<div class="buch-th nrg skz">${s[0]}</div>`; }
   if(Array.isArray(a.fotos)&&a.fotos[0]) return `<div class="buch-th buch-th-foto"><img src="${esc(a.fotos[0])}" alt="" loading="lazy"></div>`;
   return `<div class="buch-th buch-th-leer">${buchIc(kap||a.kapitel,30)}</div>`; }
 /* Kurztext: „Kurz gesagt“ oder der Anfang des Textes ohne Auszeichnung */
 function buchKurz(a){ const t=String(a.inhalt||""), m=t.match(/\*\*Kurz gesagt:\*\*\s*([^\n]+)/);
   let s=m?m[1]:t.split(/\n/).filter(z=>z.trim()&&!/^\s*(#|\||>|\[\[|-\s|\d+\.)/.test(z))[0]||"";
-  s=s.replace(/\*\*/g,"").replace(/\[\[[a-z]+\]\]/g,"").trim(); return s.length>120?s.slice(0,118).replace(/\s\S*$/,"")+" …":s; }
+  s=s.replace(/\*\*/g,"").replace(/\[\[[a-z]+\]\]/g,"").replace(/^\[\[skizze\s.*$/,"").trim(); return s.length>120?s.slice(0,118).replace(/\s\S*$/,"")+" …":s; }
 
 /* Bausteine */
 const buchKarte=(o,a)=>`<div class="buch-karte" role="button" tabindex="0" data-act="${o.auf}" data-id="${esc(a.id)}">${buchDaumen(a,null,o.text?o.text(a):null)}
