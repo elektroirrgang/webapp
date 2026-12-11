@@ -19,6 +19,7 @@
   function elioBhMontag(d){ const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); x.setDate(x.getDate()-((x.getDay()+6)%7)); return x; }
   function elioBhIso(d){ return d.getFullYear()+"-"+elioBhZ(d.getMonth()+1)+"-"+elioBhZ(d.getDate()); }
   function elioBhAusIso(s){ const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(String(s||"")); return m?new Date(+m[1],+m[2]-1,+m[3]):elioBhMontag(new Date()); }
+  function elioBhIsoDe(s){ const m=/^(\d\d)\.(\d\d)\.(\d{4})$/.exec(String(s||"")); return m?elioBhIso(elioBhMontag(new Date(+m[3],+m[2]-1,+m[1]))):""; }
   function elioBhPlus(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x; }
   function elioBhDe(d,jahr){ return elioBhZ(d.getDate())+"."+elioBhZ(d.getMonth()+1)+"."+(jahr===false?"":d.getFullYear()); }
   function elioBhKW(mo){ const t=elioBhPlus(mo,3), j=new Date(t.getFullYear(),0,4); return {kw:1+Math.round(((t-j)/864e5-3+((j.getDay()+6)%7))/7),jahr:t.getFullYear()}; }
@@ -68,7 +69,8 @@
         if(neu<0){ i++; if(Z[i]&&!/^KW \d+$/.test(Z[i])) i--; continue; }
         zu(); const kw=/^KW (\d+)/.exec(Z[i+1]||""), rest=Z[neu].slice(m[1].length+3).trim();
         zb={datum:m[1],kw:kw?+kw[1]:0,titel:rest==="Wochenbericht"?(Z[neu+1]||""):rest,L:[]}; i=rest==="Wochenbericht"?neu+1:neu; continue; }
-      if(/^(KW \d+(-\d{4})? )?SIGNIERT VON/i.test(l)||/^Powered by Zubido$/.test(l)) continue;
+      if(/^(KW \d+(-\d{4})? )?SIGNIERT VON/i.test(l)){ if(w&&!zb) w.sig=true; continue; }
+      if(/^Powered by Zubido$/.test(l)) continue;
       if(w&&!zb&&/^(Betrieb|Schule|Anderes)$/.test(l)&&/^\d+:\d\d$/.test(Z[i+1]||"")){ tz(); block={art:l.toLowerCase(),L:[]}; i++; continue; }
       if(w&&!zb&&!block&&(/^(MO|DI|MI|DO|FR|SA|SO) \d\d\.\d\d\.\d{4}$/.test(l)||/^[A-ZÄÖÜ ,]+$/.test(l))) continue;
       if(zb){ if(!/^KW \d+$/.test(l)) zb.L.push(l); continue; }
@@ -82,7 +84,11 @@
       const stil={name:S.name,beruf:S.beruf,datei:f.name,datum:Date.now(),anzahlWochen:S.wochen.length,anzahlZusatz:S.zusatz.length,
         wochen:W.slice(-8).map(w=>({kw:w.kw,jahr:w.jahr,von:w.von,betrieb:w.betrieb,schule:w.schule,anderes:w.anderes})),
         zusatz:S.zusatz.slice(-5).map(z=>({datum:z.datum,kw:z.kw,titel:z.titel,text:z.text.slice(0,3500)})),
-        themen:[...new Set(S.zusatz.map(z=>z.titel).filter(Boolean))]};
+        themen:[...new Set(S.zusatz.map(z=>z.titel).filter(Boolean))],
+        /* für die Übersicht: alle Wochen, die in Ezubis schon geschrieben sind (Text oder signiert), und alle Zusatzberichte */
+        erledigt:S.wochen.filter(w=>w.sig||w.betrieb.length||w.schule.length||w.anderes.length).map(w=>elioBhIsoDe(w.von)).filter(Boolean),
+        ersteWoche:S.wochen.length?elioBhIsoDe(S.wochen[0].von):"",
+        alleZusatz:S.zusatz.map(z=>({datum:z.datum,kw:z.kw,titel:z.titel}))};
       elioLSSet("elio_bh_stil",stil); ELIO._bhLauf=""; }
     catch(e){ ELIO._bhLauf=""; ELIO._bhFehler=(e&&e.message)||"Die PDF konnte nicht gelesen werden."; }
     elioBhNeu(); }
@@ -125,13 +131,48 @@
   const elioBhSchreibt=a=>/^(betrieb|schule|anderes)$/.test(a);
   function elioBhTagAkt(r,mo){ if(r.tag!=null) return +r.tag; const i=Math.round((elioBhMontag(new Date())-mo)/864e5)===0?(new Date().getDay()+6)%7:0; return i; }
   /* Wochenleiste: Buchstabe der Art, wenn der Tag erledigt ist; offener Tag = gelber Punkt */
-  function elioBhLeiste(w,mo,ti){ const e=w.erg; return w.tage.map((x,i)=>{ const d=elioBhPlus(mo,i), offen=elioBhSchreibt(x.art)&&!String(x.notiz||"").trim()&&!(e&&e.tage.some(y=>y.tag===i));
-      return `<button class="elio-bhd${i===ti?" an":""}${i>4&&x.art==="frei"?" we":""}" data-elio="bhtag" data-t="${i}"><span>${ELIO_BH_TAGE[i]}</span><b>${elioBhZ(d.getDate())}</b><i>${offen?'<em class="elio-bhpkt"></em>':elioBhArtName(x.art).charAt(0)}</i></button>`; }).join(""); }
+  function elioBhLeiste(w,mo,ti,start){ const e=w.erg; return w.tage.map((x,i)=>{ const d=elioBhPlus(mo,i), offen=elioBhSchreibt(x.art)&&!String(x.notiz||"").trim()&&!(e&&e.tage.some(y=>y.tag===i));
+      return `<button class="elio-bhd${i===ti?" an":""}${i>4&&x.art==="frei"?" we":""}" data-elio="bhtag" data-t="${i}"${start?` data-mo="${elioBhIso(mo)}"`:""}><span>${ELIO_BH_TAGE[i]}</span><b>${elioBhZ(d.getDate())}</b><i>${offen?'<em class="elio-bhpkt"></em>':elioBhArtName(x.art).charAt(0)}</i></button>`; }).join(""); }
   function elioBhSumme(w){ const sum={}; w.tage.forEach(x=>{ if(elioBhSchreibt(x.art)) sum[x.art]=(sum[x.art]||0)+elioBhMin(x.dauer); });
     const t=Object.keys(sum).map(a=>`${elioBhArtName(a)} ${elioBhStd(sum[a])}`).join(" · "); return t?"Woche: "+t:""; }
+  function elioBhKopf(t){ return `<div class="elio-rbar"><button class="elio-kb2" data-elio="bhstart" title="Zur Übersicht">${ELIO_BH_PFEIL(-1)}</button><b class="elio-rt">${esc0(t)}</b><span class="elio-sp"></span></div>`; }
+  const elioBhDatei=()=>`<input type="file" id="elio-bhdatei" accept="application/pdf,.pdf" hidden>`;
+  /* ---------- Übersicht (Startseite wie in der Ezubis-App: Profil, Ring mit offen/geschrieben, aktuelle Woche, Zusatzberichte) ---------- */
+  function elioBhStand(){ const st=elioBhStil(), W=elioBhAlle(), heute=elioBhMontag(new Date()), hk=elioBhIso(heute);
+    const fertig=new Set((st&&st.erledigt)||[]); Object.keys(W).forEach(k=>{ if(W[k]&&W[k].erg&&W[k].erg.tage&&W[k].erg.tage.length) fertig.add(k); });
+    let ab=(st&&st.ersteWoche)||Object.keys(W).sort()[0]||hk; if(ab>hk) ab=hk;
+    const offen=[]; let ges=0; for(let d=elioBhAusIso(ab);elioBhIso(d)<=hk;d=elioBhPlus(d,7)){ const k=elioBhIso(d); if(fertig.has(k)) ges++; else offen.push(k); }
+    const zus=((st&&st.alleZusatz)||[]).map(z=>({...z,quelle:"ezubis"}));
+    Object.keys(W).sort().forEach(k=>{ const z=W[k]&&W[k].erg&&W[k].erg.zusatz; if(z&&z.text) zus.push({datum:z.datum,kw:elioBhKW(elioBhAusIso(k)).kw,titel:z.titel,quelle:"elio",mo:k}); });
+    return {st,ges,offen:offen.reverse(),zus}; }
+  function elioBhRing(ges,off){ const n=ges+off, U=2*Math.PI*44, g=n?U*ges/n:0, l=2;
+    return `<svg viewBox="0 0 100 100" class="elio-bhring"><circle cx="50" cy="50" r="44" class="elio-bhr0"/>${n?`<circle cx="50" cy="50" r="44" class="elio-bhrg" stroke-dasharray="${Math.max(0,g-(off?l:0))} ${U}" transform="rotate(-90 50 50)"/>`:""}${off?`<circle cx="50" cy="50" r="44" class="elio-bhro" stroke-dasharray="${Math.max(0,U-g-(ges?l:0))} ${U}" transform="rotate(${-90+360*ges/n} 50 50)"/>`:""}</svg>`; }
+  function elioBhStartHTML(){ const S=elioBhStand(), st=S.st, me=elioMe()||{}, name=(st&&st.name)||[me.vorname,me.nachname].filter(Boolean).join(" ")||me.ruf||"",
+      ini=name.split(/\s+/).filter(Boolean).map(x=>x[0]).slice(0,2).join("").toUpperCase(), mo=elioBhMontag(new Date()), k=elioBhKW(mo), w=elioBhWoche(mo);
+    const zgElio=S.zus.filter(z=>z.quelle==="elio").length;
+    return `<div class="elio-rbar"><b class="elio-rt">Berichtsheft</b><span class="elio-sp"></span></div>
+      <div class="elio-bh">
+        ${st?"":`<div class="elio-bhk elio-bhstart"><b>Damit Elio wie du schreibt</b><p>Exportiere dein Berichtsheft in Ezubis als PDF („Ausbildungsnachweis“) und gib es hier rein. Elio merkt sich deine Beispiele und zählt deine Wochen – nur für dich.</p><button class="elio-bhknopf" data-elio="bhpdf">PDF wählen</button></div>`}
+        <div class="elio-bhk elio-bhprofil"><span class="elio-bhava">${esc0(ini)}</span><div><b>${esc0(name)}</b><span>Azubi${st&&st.beruf?" · "+esc0(st.beruf):""}</span></div></div>
+        <div class="elio-bhk elio-bhstat"><div class="elio-bhringw">${elioBhRing(S.ges,S.offen.length)}<div><b>${S.offen.length}</b><span>${S.offen.length===1?"Woche":"Wochen"} offen</span></div></div>
+          <div class="elio-bhleg"><div><em class="elio-bhpkt"></em><span><b>${S.offen.length} ${S.offen.length===1?"Woche":"Wochen"}</b>offen</span></div>
+            <div><em class="elio-bhpkt gr"></em><span><b>${S.ges} ${S.ges===1?"Woche":"Wochen"}</b>geschrieben</span></div>
+            <div><em class="elio-bhpkt gr"></em><span><b>${S.zus.length} Zusatzberichte</b>geschrieben</span></div></div></div>
+        <div class="elio-bhk elio-bhwoche elio-bhklick"><div class="elio-bhwo"><div class="links"><b>KW ${k.kw}</b><span>${ELIO_BH_MON[elioBhPlus(mo,3).getMonth()]} ${k.jahr}</span></div>${S.offen.includes(elioBhIso(mo))?'<em class="elio-bhpkt"></em>':""}</div>
+          <div class="elio-bhleiste">${elioBhLeiste(w,mo,-1,true)}</div></div>
+        ${S.offen.length?`<div class="elio-bhk elio-bhliste"><b class="elio-bhkt">Offene Wochen</b>${S.offen.slice(0,8).map(x=>{ const kk=elioBhKW(elioBhAusIso(x)); return `<button class="elio-bhzeile" data-elio="bhwoche" data-mo="${x}"><b>KW ${kk.kw}-${kk.jahr}</b><span>${elioBhDe(elioBhAusIso(x),false)} – ${elioBhDe(elioBhPlus(elioBhAusIso(x),6))}</span><em class="elio-bhpkt"></em></button>`; }).join("")}${S.offen.length>8?`<div class="elio-bhsum">und ${S.offen.length-8} weitere</div>`:""}</div>`:""}
+        <button class="elio-bhk elio-bhzeile elio-bhreihe" data-elio="bhzusatz"><b>Zusatzberichte</b><span>${S.zus.length}${zgElio?` · ${zgElio} von Elio`:""}</span>${ELIO_BH_PFEIL(1)}</button>
+        ${st?`<div class="elio-bhstil"><span>Stil gelernt aus ${st.anzahlWochen} Wochen und ${st.anzahlZusatz} Zusatzberichten</span><button class="elio-bhlink" data-elio="bhpdf">Neu einlesen</button></div>`:""}
+        ${ELIO._bhLauf?`<div class="elio-bhsum">${esc0(ELIO._bhLauf)}</div>`:""}${ELIO._bhFehler?`<div class="elio-bhfehler">${esc0(ELIO._bhFehler)}</div>`:""}
+        ${elioBhDatei()}
+      </div>`; }
+  /* Zusatzberichte: Liste nach Monaten wie in Ezubis (Datum, KW, Titel); von Elio geschriebene mit Plakette und zum Öffnen */
+  function elioBhZusatzHTML(){ const S=elioBhStand(), L=S.zus.slice().sort((a,b)=>elioBhIsoDe2(b.datum)-elioBhIsoDe2(a.datum)); let mon="", h="";
+    L.forEach(z=>{ const d=new Date(elioBhIsoDe2(z.datum)), m=ELIO_BH_MON[d.getMonth()]+" "+d.getFullYear(); if(m!==mon){ mon=m; h+=`<div class="elio-bhmon">${esc0(m)}</div>`; }
+      h+=`<${z.quelle==="elio"?`button data-elio="bhwoche" data-mo="${z.mo}"`:"div"} class="elio-bhk elio-bhzk"><div class="elio-bhtk"><span class="elio-bhart">${esc0(z.datum)}</span>${z.quelle==="elio"?'<span class="elio-bhplak">Von Elio</span>':""}</div><b>KW ${z.kw}</b><span>${esc0(z.titel)}</span></${z.quelle==="elio"?"button":"div"}>`; });
+    return `${elioBhKopf("Zusatzberichte")}<div class="elio-bh">${h||`<div class="elio-sleer"><p>Noch keine Zusatzberichte. Lies dein Ezubis-PDF ein oder lass Elio eine Woche schreiben.</p></div>`}${elioBhDatei()}</div>`; }
+  function elioBhIsoDe2(s){ const m=/^(\d\d)\.(\d\d)\.(\d{4})$/.exec(String(s||"")); return m?new Date(+m[3],+m[2]-1,+m[1]).getTime():0; }
   function elioBhHTML(r){ const mo=elioBhMo(r), w=elioBhWoche(mo), st=elioBhStil(), k=elioBhKW(mo), lauf=ELIO._bhLauf||"", fe=ELIO._bhFehler||"", e=w.erg, ti=elioBhTagAkt(r,mo), t=w.tage[ti], ed=e?e.tage.find(x=>x.tag===ti):null;
-    const stilHTML=st?`<div class="elio-bhstil"><span>Stil gelernt aus ${st.anzahlWochen} Wochen und ${st.anzahlZusatz} Zusatzberichten</span><button class="elio-bhlink" data-elio="bhpdf">Neu einlesen</button></div>`
-      :`<div class="elio-bhk elio-bhstart"><b>Damit Elio wie du schreibt</b><p>Exportiere dein Berichtsheft in Ezubis als PDF („Ausbildungsnachweis“) und gib es hier rein. Elio merkt sich deine Beispiele – nur für dich.</p><button class="elio-bhknopf" data-elio="bhpdf">PDF wählen</button></div>`;
     const leiste=elioBhLeiste(w,mo,ti), sumTxt=elioBhSumme(w);
     const tagKarte=elioBhSchreibt(t.art)?`<div class="elio-bhk elio-bheintrag"><div class="elio-bhtk"><b>${elioBhArtName(t.art)}</b><label class="elio-bhbeg">Dauer<input class="elio-bhin" data-bh="dauer" data-t="${ti}" value="${esc0(t.dauer||"")}" inputmode="numeric" maxlength="5" placeholder="8:00"></label></div>
         <textarea class="elio-bhin elio-bhnotiz" data-bh="notiz" data-t="${ti}" rows="2" placeholder="Stichpunkte: Was hast du ${ti===((new Date().getDay()+6)%7)?"heute":"an dem Tag"} gemacht?">${esc0(t.notiz||"")}</textarea>
@@ -142,8 +183,8 @@
         <div class="elio-bhzkopf"><span>${esc0(z?z.datum:zdat)}</span><b>KW ${k.kw}</b>${z?`<div class="elio-bhzt"><strong>${esc0(z.titel)}</strong><button class="elio-bhkop" data-elio="bhkopie" data-k="zt" title="Titel kopieren">${ELIO_BH_KOPIE}<span>Titel</span></button></div>`:""}</div>
         <input class="elio-bhin" data-bh="thema" value="${esc0(w.thema||"")}" placeholder="Thema (leer lassen – Elio sucht eins aus der Woche aus)">
         ${z?`<div class="elio-bhtext">${esc0(z.text)}</div><div class="elio-bhfuss"><button class="elio-bhkop" data-elio="bhkopie" data-k="zx" title="Text kopieren">${ELIO_BH_KOPIE}<span>Kopieren</span></button></div>`:""}</div>`;
-    return `<div class="elio-rbar"><b class="elio-rt">Berichtsheft</b><span class="elio-sp"></span></div>
-      <div class="elio-bh">${stilHTML}
+    return `${elioBhKopf("Berichtsheft")}
+      <div class="elio-bh">
         <div class="elio-bhk elio-bhwoche">
           <div class="elio-bhwo"><button class="elio-kb2" data-elio="bhkw" data-d="-1" title="Woche davor">${ELIO_BH_PFEIL(-1)}</button><div><b>KW ${k.kw}</b><span>${ELIO_BH_MON[elioBhPlus(mo,3).getMonth()]} ${k.jahr}</span></div><button class="elio-kb2" data-elio="bhkw" data-d="1" title="Woche danach">${ELIO_BH_PFEIL(1)}</button></div>
           <div class="elio-bhleiste">${leiste}</div>
@@ -154,7 +195,7 @@
         ${zusatz}
         ${fe?`<div class="elio-bhfehler">${esc0(fe)}</div>`:""}
         <button class="elio-bhknopf elio-bhlos" data-elio="bhschreib"${lauf?" disabled":""}>${lauf?esc0(lauf):e?"Woche neu schreiben":"Woche schreiben"}</button>
-        <input type="file" id="elio-bhdatei" accept="application/pdf,.pdf" hidden>
+        ${elioBhDatei()}
       </div>`; }
   /* Eingaben direkt merken (ohne neu zu zeichnen); Fenster-Ebene, weil die Übersicht Ereignisse im Elio-Bereich abfängt */
   function elioBhBinden(){ if(window._elioBhB) return; window._elioBhB=1;
@@ -169,13 +210,16 @@
 
   elioModul({ art:"berichtsheft", reihe:69, ausgabe:false, name:"Berichtsheft", farbe:ELIO_BH_GELB, glyph:ELIO_BHGLYPH, sichtbar:()=>elioIstAzubi()||elioEntw(),
     reiter:{ typ:"bh", neu:"bhneu", farbe:ELIO_BH_GELB,
-      html:r=>elioBhHTML(r),
+      html:r=>r.ansicht==="woche"?elioBhHTML(r):r.ansicht==="zusatz"?elioBhZusatzHTML():elioBhStartHTML(),
       nach:()=>elioBhBinden(),
-      laden:r=>({typ:"bh",titel:"Berichtsheft",key:"bh",mo:r&&r.mo,tag:r&&r.tag}),
+      laden:r=>({typ:"bh",titel:"Berichtsheft",key:"bh",mo:r&&r.mo,tag:r&&r.tag,ansicht:r&&r.ansicht}),
       aktionen:{
         bhneu:()=>{ elioDMenuZu(); elioSeiteAuf({typ:"bh",titel:"Berichtsheft",key:"bh",mo:elioBhIso(elioBhMontag(new Date()))}); },
         bhpdf:()=>{ const i=document.getElementById("elio-bhdatei"); if(i) i.click(); },
-        bhtag:t=>{ const r=elioBhAkt(); if(!r) return; r.tag=+t.dataset.t; elioBhNeu(); },
+        bhtag:t=>{ const r=elioBhAkt(); if(!r) return; if(t.dataset.mo){ r.mo=t.dataset.mo; r.ansicht="woche"; } r.tag=+t.dataset.t; elioBhNeu(); },
+        bhwoche:t=>{ const r=elioBhAkt(); if(!r) return; r.mo=t.dataset.mo; r.tag=null; r.ansicht="woche"; ELIO._bhFehler=""; elioSeiteFill(); },
+        bhzusatz:()=>{ const r=elioBhAkt(); if(!r) return; r.ansicht="zusatz"; elioSeiteFill(); },
+        bhstart:()=>{ const r=elioBhAkt(); if(!r) return; r.ansicht=""; ELIO._bhFehler=""; elioSeiteFill(); },
         bhkw:t=>{ const r=elioBhAkt(); if(!r) return; r.tag=null; r.mo=elioBhIso(elioBhPlus(elioBhMo(r),7*(+t.dataset.d||0))); ELIO._bhFehler=""; elioSeiteFill(); },
         bhart:t=>{ const r=elioBhAkt(); if(!r) return; const i=+t.dataset.t; elioBhSetze(elioBhMo(r),x=>{ const T=x.tage[i]; if(!T) return; T.art=t.dataset.a; if(elioBhSchreibt(T.art)&&!T.dauer) T.dauer="8:00"; }); elioBhNeu(); },
         bhschreib:()=>elioBhSchreiben(),
