@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.267">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.268">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -12241,8 +12241,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     const sk=document.getElementById("elio-synck"); if(sk) sk.outerHTML=elioSyncKarteHTML();
     const e=document.getElementById("elio-sync"); if(!e) return; const [t,h]=elioSyncText(), x=(ELIO.sync||{}).s||"lokal";
     e.dataset.s=x; const b=e.querySelector("b"), sm=e.querySelector("small"); if(b) b.textContent=t; if(sm) sm.textContent=h; }
-  /* Start, alle 30 s und beim Zurückkommen ins Fenster abgleichen */
-  setTimeout(()=>elioAbgleich(false),2500); setInterval(()=>{ if(!document.hidden) elioAbgleich(false); },30000);
+  /* Start, alle 10 s (Max 11.12.2026) und beim Zurückkommen ins Fenster abgleichen */
+  setTimeout(()=>elioAbgleich(false),2500); setInterval(()=>{ if(!document.hidden) elioAbgleich(false); },10000);
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden) elioAbgleichBald(); });
   function elioAusDefault(art){ return elioModulVon(art).leer(); }
   function elioAusNeu(art,titel,inhalt,offen,von){ if(!elioModulVon(art)) return null; if(!ELIO.chatId) ELIO.chatId="c"+Date.now();
@@ -13692,7 +13692,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.267 · 11.12.2026";
+const APP_VERSION="1.97.268 · 11.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};

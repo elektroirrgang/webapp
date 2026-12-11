@@ -73,6 +73,15 @@ und eigene Konstanten anlegen. Felder: siehe `LIESMICH.md`.
 Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und was davon für Elio fehlt:
 `docs/claude-werkzeuge.md`.
 
+## Abgleich zwischen Geräten
+
+- Heute: eine Datei `_stand.json` im SharePoint (`<Datenordner>/elio/<mail>/`), abgefragt beim Start, alle 10 s,
+  beim Zurückkehren ins Fenster und 4 s nach jeder Änderung. Chats: der neuere gewinnt (`zeit`/`geaendert`),
+  Löschungen als Grabstein. Einstellungen (Angepinnt, Abschnitte, Archiv, Filter …) je Schlüssel mit eigener Zeit.
+- **Feste Anforderung für den Datenbank-Umbau (Max 11.12.2026):** echte Live-Synchronisation. Arbeitet man auf einem
+  Gerät, erscheint es sofort auf den anderen (Laptop, Firmen-PC, Handy). Also Server schickt Änderungen aktiv
+  (WebSocket oder Server-Sent Events), Ziel unter etwa 1 s, kein Abfragen im Takt mehr.
+
 ## Offene Punkte (Stand 11.12.2026)
 
 1. Claudes Menüs für Dashboard, Docs, Sheets und Whiteboard 1:1 ansehen (mit Max am Firmen-PC in Chrome) und
