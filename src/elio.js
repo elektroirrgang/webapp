@@ -1859,7 +1859,7 @@
   /* ===== Abgleich (Max 10.12.2026): auf allen Geräten derselbe Stand – Chats, Angepinnte, Einstellungen, Ausgaben.
      Eine Datei „_stand.json“ im SharePoint-Ordner <Datenordner>/elio/<mail>/. Pro Chat gewinnt der neuere (zeit),
      Löschungen werden als Grabstein gemerkt, Einstellungen als Ganzes nach Zeitstempel. Der Claude-Key bleibt auf dem Gerät. */
-  const ELIO_EINST_KEYS=["elio_ruhig","elio_modell","elio_dev","elio_pins","elio_grp","elio_claude_model","elio_plugins","elio_seitenans","elio_abs","elio_archiv","elio_zf"];
+  const ELIO_EINST_KEYS=["elio_ruhig","elio_modell","elio_dev","elio_pins","elio_grp","elio_claude_model","elio_plugins","elio_seitenans","elio_abs","elio_archiv","elio_zf","elio_bh_stil","elio_bh_wochen"];
   function elioWegAlle(){ try{ return JSON.parse(localStorage.getItem("elio_weg")||"{}")||{}; }catch(e){ return {}; } }
   function elioWegMerk(ids){ const w=elioWegAlle(), z=Date.now(); ids.forEach(i=>{ w[i]=z; }); try{ localStorage.setItem("elio_weg",JSON.stringify(w)); }catch(e){} elioAbgleichBald(); }
   /* Einstellungen je Schlüssel abgleichen (Max 11.12.2026): Anpinnen am Handy und neuer Abschnitt am Laptop dürfen sich nicht gegenseitig überschreiben.
