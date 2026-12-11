@@ -432,7 +432,11 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       if(!e){ m.text=m.voll; m.streaming=false; ELIO.streamt=false; return; }
       if(i>=worte.length){ m.text=m.voll; m.streaming=false; ELIO.streamt=false; elioArbeitet(); elioBody(); elioRunter(); elioDotSag((m.ausgaben&&m.ausgaben.length)?"Fertig – rechts im Seitenbereich":"Fertig",1800); elioDotSetz(); return; }
       const b=document.getElementById("elio-body"), unten=!b||b.scrollHeight-b.scrollTop-b.clientHeight<90;   /* wer hochgescrollt hat, wird nicht runtergerissen */
-      m.text+=worte[i++]; e.innerHTML=`<div class="elio-txt">${elioAbsatz(m.text)}</div>`; if(unten) elioRunter(); else elioRunterKnopf();
+      m.text+=worte[i++];
+      /* in einer Rechenkarte Zeile für Zeile statt Wort für Wort (Max 11.12.2026: „das flackert ganz schnell“) */
+      const inRk=()=>{ const t=m.text, f=t.split("```").length-1; return f%2===1&&/^rechnung/i.test(t.slice(t.lastIndexOf("```")+3)); };
+      if(inRk()) while(i<worte.length&&!/\n/.test(worte[i-1])) m.text+=worte[i++];
+      e.innerHTML=`<div class="elio-txt">${elioAbsatz(m.text)}</div>`; if(unten) elioRunter(); else elioRunterKnopf();
       setTimeout(schritt,22+Math.random()*45); };
     schritt(); }
   /* „Elio fragen“ hängt die gemeinte Stelle als Block „[Tabelle „…“ · …]“ an die Frage. Elio bekommt ihn mit, im Chat steht nur die Frage

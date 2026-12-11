@@ -75,8 +75,9 @@
   const elioRkFmt=v=>{ if(!isFinite(v)) return "–"; let t=Math.abs(v)>=1e-4&&Math.abs(v)<1e12?String(+v.toPrecision(10)):v.toExponential(6).replace(/\.?0+e/,"e");
     const [g,k]=t.split("."); return (k?g+","+k:g).replace(/e\+?(-?\d+)/,(x,e)=>" · 10^"+e); };
   /* Block lesen und als Karte zeichnen */
-  function elioRechnung(text,offen){ const Z=String(text||"").split("\n"), K={titel:"",unter:"",gegeben:[],schritte:[],fazit:null}, V={};
-    let s=null; Z.forEach((z,ix)=>{ const m=z.match(/^\s*([a-zäöü]+)\s*:\s*(.*)$/i); if(!m) return; const k=m[1].toLowerCase(), w=m[2].trim(); if(offen&&ix===Z.length-1&&!/\s$/.test(z)&&k!=="titel") return;
+  function elioRechnung(text,offen){ let roh=String(text||""); if(offen){ const k=roh.lastIndexOf("\n"); roh=k<0?"":roh.slice(0,k); } /* beim Schreiben nur fertige Zeilen – sonst flackert die halbe Zeile */
+    const Z=roh.split("\n"), K={titel:"",unter:"",gegeben:[],schritte:[],fazit:null}, V={};
+    let s=null; Z.forEach((z,ix)=>{ const m=z.match(/^\s*([a-zäöü]+)\s*:\s*(.*)$/i); if(!m) return; const k=m[1].toLowerCase(), w=m[2].trim(); 
       if(k==="titel"){ const [a,b]=w.split("|"); K.titel=(a||"").trim(); K.unter=(b||"").trim(); }
       else if(k==="gegeben"){ w.split(";").map(x=>x.trim()).filter(Boolean).forEach(g=>{ K.gegeben.push(g); const p=g.split("="); if(p.length>=2){ const v=elioRkZahl(p[p.length-1]); if(isFinite(v)) V[elioRkName(p[0])]=v; } }); }
       else if(k==="schritt"){ s={titel:w,z:[]}; K.schritte.push(s); }

@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.318">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.319">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7318,7 +7318,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.318 · 11.12.2026";
+const APP_VERSION="1.97.319 · 11.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -16875,7 +16875,11 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       if(!e){ m.text=m.voll; m.streaming=false; ELIO.streamt=false; return; }
       if(i>=worte.length){ m.text=m.voll; m.streaming=false; ELIO.streamt=false; elioArbeitet(); elioBody(); elioRunter(); elioDotSag((m.ausgaben&&m.ausgaben.length)?"Fertig – rechts im Seitenbereich":"Fertig",1800); elioDotSetz(); return; }
       const b=document.getElementById("elio-body"), unten=!b||b.scrollHeight-b.scrollTop-b.clientHeight<90;   /* wer hochgescrollt hat, wird nicht runtergerissen */
-      m.text+=worte[i++]; e.innerHTML=`<div class="elio-txt">${elioAbsatz(m.text)}</div>`; if(unten) elioRunter(); else elioRunterKnopf();
+      m.text+=worte[i++];
+      /* in einer Rechenkarte Zeile für Zeile statt Wort für Wort (Max 11.12.2026: „das flackert ganz schnell“) */
+      const inRk=()=>{ const t=m.text, f=t.split("```").length-1; return f%2===1&&/^rechnung/i.test(t.slice(t.lastIndexOf("```")+3)); };
+      if(inRk()) while(i<worte.length&&!/\n/.test(worte[i-1])) m.text+=worte[i++];
+      e.innerHTML=`<div class="elio-txt">${elioAbsatz(m.text)}</div>`; if(unten) elioRunter(); else elioRunterKnopf();
       setTimeout(schritt,22+Math.random()*45); };
     schritt(); }
   /* „Elio fragen“ hängt die gemeinte Stelle als Block „[Tabelle „…“ · …]“ an die Frage. Elio bekommt ihn mit, im Chat steht nur die Frage
@@ -20103,8 +20107,9 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   const elioRkFmt=v=>{ if(!isFinite(v)) return "–"; let t=Math.abs(v)>=1e-4&&Math.abs(v)<1e12?String(+v.toPrecision(10)):v.toExponential(6).replace(/\.?0+e/,"e");
     const [g,k]=t.split("."); return (k?g+","+k:g).replace(/e\+?(-?\d+)/,(x,e)=>" · 10^"+e); };
   /* Block lesen und als Karte zeichnen */
-  function elioRechnung(text,offen){ const Z=String(text||"").split("\n"), K={titel:"",unter:"",gegeben:[],schritte:[],fazit:null}, V={};
-    let s=null; Z.forEach((z,ix)=>{ const m=z.match(/^\s*([a-zäöü]+)\s*:\s*(.*)$/i); if(!m) return; const k=m[1].toLowerCase(), w=m[2].trim(); if(offen&&ix===Z.length-1&&!/\s$/.test(z)&&k!=="titel") return;
+  function elioRechnung(text,offen){ let roh=String(text||""); if(offen){ const k=roh.lastIndexOf("\n"); roh=k<0?"":roh.slice(0,k); } /* beim Schreiben nur fertige Zeilen – sonst flackert die halbe Zeile */
+    const Z=roh.split("\n"), K={titel:"",unter:"",gegeben:[],schritte:[],fazit:null}, V={};
+    let s=null; Z.forEach((z,ix)=>{ const m=z.match(/^\s*([a-zäöü]+)\s*:\s*(.*)$/i); if(!m) return; const k=m[1].toLowerCase(), w=m[2].trim(); 
       if(k==="titel"){ const [a,b]=w.split("|"); K.titel=(a||"").trim(); K.unter=(b||"").trim(); }
       else if(k==="gegeben"){ w.split(";").map(x=>x.trim()).filter(Boolean).forEach(g=>{ K.gegeben.push(g); const p=g.split("="); if(p.length>=2){ const v=elioRkZahl(p[p.length-1]); if(isFinite(v)) V[elioRkName(p[0])]=v; } }); }
       else if(k==="schritt"){ s={titel:w,z:[]}; K.schritte.push(s); }
