@@ -4,7 +4,7 @@
   /* Azubi = Stufe „Azubi“ in der Mitarbeiterliste (maStufe aus profil.js); nach Ausbildungsende automatisch nicht mehr */
   function elioIstAzubi(){ try{ const mail=String((elioMe()||{}).mail||"").toLowerCase(); if(!mail||typeof team!=="function"||typeof maStufe!=="function") return false;
       const m=team().find(x=>String(x.mail||"").toLowerCase()===mail); return !!m&&maStufe(m).k==="azubi"; }catch(e){ return false; } }
-  elioModul({ art:"berichtsheft", reihe:72, ausgabe:false, name:"Berichtsheft", farbe:"#CA8A04", glyph:ELIO_BHGLYPH, sichtbar:()=>elioIstAzubi()||elioEntw(),
+  elioModul({ art:"berichtsheft", reihe:69, ausgabe:false, name:"Berichtsheft", farbe:"#CA8A04", glyph:ELIO_BHGLYPH, sichtbar:()=>elioIstAzubi()||elioEntw(),
     reiter:{ typ:"bh", neu:"bhneu", farbe:"#CA8A04",
       html:()=>`<div class="elio-rbar"><b class="elio-rt">Berichtsheft</b><span class="elio-sp"></span></div>
         <div class="elio-sleer elio-bhleer">${fi(ELIO_BHGLYPH)}<b>Berichtsheft kommt bald</b>
