@@ -52,6 +52,9 @@ und eigene Konstanten anlegen. Felder: siehe `LIESMICH.md`.
 - Geplante Architektur: nexilo ruft einen eigenen Werkzeug-Dienst auf dem Firmenserver auf; die Elio-Oberfläche bleibt.
 - Offene Fragen an UPBITS stehen im Dokument „Elio und nexilo – offene Punkte und Fragen an UPBITS“ (Claude-Artefakt).
 
+Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und was davon für Elio fehlt:
+`docs/claude-werkzeuge.md`.
+
 ## Offene Punkte (Stand 11.12.2026)
 
 1. Claudes Menüs für Dashboard, Docs, Sheets und Whiteboard 1:1 ansehen (mit Max am Firmen-PC in Chrome) und
