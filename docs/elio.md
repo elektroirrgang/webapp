@@ -217,6 +217,10 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
   E-Mails, SCC, nexilo), Ergebnis. Vorlagen: Morgen-Briefing (Mo–Fr 7:00), Berichtsheft-Erinnerung (Fr 13:00, Azubis), Prüffristen der Woche.
   Fällige Routinen/Aufgaben: roter Punkt an „Geplant“, „Jetzt ausführen“ startet einen Chat im Abschnitt „Geplant“.
 - **Workflows:** Wenn (Ereignis) → Dann (Aktion), mit Vorlagen. Laufen erst mit der Datenbank auf dem Firmenserver.
+- **Baukasten (1.97.312):** Routinen und Workflows sind eine Kette aus Bausteinen (Puzzlesteine): Auslöser (Zeitplan / Wenn …)
+  → Lesen (E-Mails, Kalender, Aufgaben, Prüffristen, Handbuch) → Elio (Anweisung, Sortieren, Zusammenfassen) → Ausgeben (Chat,
+  Hinweis, Mail senden, Aufgabe anlegen, Berichtsheft). „+“ zwischen zwei Steinen fügt ein, ⋮ verschiebt/entfernt. „Testlauf“ spielt
+  die Kette ohne Folgen durch (Status-Ring je Stein, Ergebnis unten). Nicht angebundene Steine tragen „bald“ und werden übersprungen.
 - Echte Zeitsteuerung ohne offenes Elio und Mails brauchen Firmenserver bzw. Graph-Mail-Freigabe (IT) – Oberfläche ist dafür vorbereitet.
 
 ## Offene Punkte (Stand 11.12.2026)

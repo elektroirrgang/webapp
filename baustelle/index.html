@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.311">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.312">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -10062,6 +10062,62 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     /* roter Punkt an „Geplant“ in der Seitenleiste, wenn etwas fällig ist */
     .elio-nv.elio-gppunkt{position:relative}
     .elio-nv.elio-gppunkt::after{content:"";position:absolute;left:30px;top:9px;width:8px;height:8px;border-radius:50%;background:var(--erot,#E11D2F)}
+    /* Baukasten (Puzzlesteine) */
+    .elio-gped{display:flex;flex-direction:column;gap:14px;padding-bottom:30px}
+    .elio-gpedk{display:flex;align-items:center;gap:8px}
+    .elio-gpname{flex:1;min-width:0;border:0;background:transparent;font:700 22px var(--font);color:var(--on-surface);padding:6px 10px;border-radius:12px;outline:none}
+    .elio-gpname:hover,.elio-gpname:focus{background:var(--sc-high)}
+    .elio-gpkette{display:flex;flex-direction:column;align-items:center;max-width:560px;width:100%;margin:6px auto 0}
+    .elio-gpst{position:relative;width:100%;background:var(--sc-low);border-radius:18px;transition:background .12s}
+    .elio-gpst::before{content:"";position:absolute;left:50%;top:-6px;translate:-50% 0;width:26px;height:12px;border-radius:0 0 13px 13px;background:var(--surface);}
+    .elio-gpst:first-child::before{display:none}
+    .elio-gpst::after{content:"";position:absolute;left:50%;bottom:-6px;translate:-50% 0;width:22px;height:10px;border-radius:0 0 11px 11px;background:inherit;z-index:1}
+    .elio-gpst.auf{background:var(--sc-high)}
+    .elio-gpstk{display:flex;align-items:center;gap:12px;padding:12px 10px 12px 12px;cursor:pointer;border-radius:18px}
+    .elio-gpstk:hover{background:color-mix(in srgb,var(--on-surface) 4%,transparent)}
+    .elio-gpsti{flex:none;width:40px;height:40px;border-radius:12px;background:var(--gpk);color:#fff;display:flex;align-items:center;justify-content:center}
+    .elio-gpsti svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .elio-gpstt{flex:1;min-width:0;display:flex;flex-direction:column}
+    .elio-gpstt small{font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--gpk)}
+    .elio-gpstt b{font-size:14.5px}
+    .elio-gpstt span{font-size:12.5px;color:var(--on-sv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .elio-gpstm{flex:none;width:32px;height:32px;border:0;border-radius:10px;background:transparent;color:var(--on-sv);display:flex;align-items:center;justify-content:center;cursor:pointer}
+    .elio-gpstm:hover{background:var(--sc-highest)}
+    .elio-gpbaldt{flex:none;font-style:normal;font-size:11px;font-weight:700;color:var(--on-sv);background:var(--sc-highest);border-radius:8px;padding:2px 7px}
+    .elio-gpstin{padding:2px 14px 14px 64px;display:flex;flex-direction:column;gap:8px}
+    .elio-gpinz{display:flex;align-items:center;gap:10px}.elio-gpinz label{font-size:13px;color:var(--on-sv)}
+    .elio-gpin{border:0;border-radius:12px;background:var(--surface);color:var(--on-surface);font:14px/1.45 var(--font);padding:9px 12px;outline:none;box-sizing:border-box}
+    .elio-gpinz .elio-gpin{width:80px;text-align:center}
+    .elio-gpta2{width:100%;resize:vertical}
+    .elio-gpbald{margin:0;font-size:12.5px;color:var(--on-sv)}
+    .elio-gpsttest{width:100%;font-size:12.5px;color:var(--on-sv);padding:4px 16px 0 66px;box-sizing:border-box}
+    .elio-gpver{position:relative;height:34px;width:2px;background:var(--sc-highest);display:flex;align-items:center;justify-content:center}
+    .elio-gpplus{position:absolute;width:26px;height:26px;border-radius:50%;border:0;background:var(--sc-highest);color:var(--on-sv);display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:.0;transition:opacity .12s}
+    .elio-gpkette:hover .elio-gpplus,.elio-gpplus:focus{opacity:1}
+    @media (hover:none){ .elio-gpplus{opacity:1} }
+    .elio-gpplus:hover{background:var(--erot,#E11D2F);color:#fff}
+    .elio-gpplus svg{width:15px;height:15px}
+    .elio-gpende{font-size:12px;font-weight:700;color:var(--on-sv);background:var(--sc-low);border-radius:12px;padding:5px 14px;letter-spacing:.3px}
+    .elio-gpring2{flex:none;width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--sc-highest)}
+    .elio-gpring2.lauf{box-shadow:none;border:2.5px solid color-mix(in srgb,var(--erot,#E11D2F) 20%,transparent);border-top-color:var(--erot,#E11D2F);animation:elioLpkDreh .9s linear infinite;box-sizing:border-box}
+    .elio-gpring2.ok{box-shadow:inset 0 0 0 6px #16A34A}
+    .elio-gpring2.leer{box-shadow:inset 0 0 0 6px var(--on-sv)}
+    .elio-gpring2.bald{box-shadow:inset 0 0 0 2px var(--on-sv);opacity:.6}
+    .elio-gptest{max-width:560px;width:100%;margin:0 auto;background:var(--sc-low);border-radius:18px;padding:14px 16px;box-sizing:border-box}
+    .elio-gptk{display:flex;align-items:baseline;gap:10px}.elio-gptk span{font-size:12.5px;color:var(--on-sv)}
+    .elio-gptaus{margin-top:8px;font-size:14px;line-height:1.55}.elio-gptaus p{margin:0 0 .7em}
+    .elio-gpedf{display:flex;align-items:center;gap:8px;max-width:560px;width:100%;margin:4px auto 0}
+    .elio-gpedf .btn-tonal svg,.elio-gpedf .btn-tonal .ic{width:16px;height:16px;margin-right:6px;fill:currentColor;stroke:none}
+    .elio-gpedf .btn-tonal{display:inline-flex;align-items:center}
+    .elio-gpmi{gap:10px!important}.elio-gpmi .elio-gpsti{width:30px;height:30px;border-radius:9px}.elio-gpmi .elio-gpsti svg{width:17px;height:17px}
+    .elio-gpmi small{margin-left:auto;font-size:11px;color:var(--on-sv)}
+    .elio-gpmini{display:flex;gap:4px;margin-top:4px}
+    .elio-gpmini i{width:22px;height:22px;border-radius:7px;background:var(--gpk);color:#fff;display:flex;align-items:center;justify-content:center}
+    .elio-gpmini i svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .elio-dmenu.elio-dm-gpbl{min-width:270px!important}
+    .elio-gpmi>.elio-gpsti{flex:0 0 30px!important;width:30px!important;height:30px!important;padding:0!important}
+    .elio-gpmi>span:not(.elio-gpsti){flex:1;min-width:0}
+    .elio-gpmi small{flex:none}
     /* Nachschlagen im Seitenbereich */
     .elio-hb{padding:8px 22px 28px}
     .elio-hbt{font-size:20px;line-height:1.3;font-weight:650;margin:10px 0 6px}
@@ -14309,7 +14365,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   if(!window._elioGpT){ window._elioGpT=setInterval(()=>{ elioGpPunkt(); if(ELIO.einst==="geplant"){ const r=document.getElementById("elio-sres"); if(r&&!document.getElementById("elio-dlg")) r.innerHTML=elioGpInhalt(); } },60000); setTimeout(elioGpPunkt,800); }
 
   /* ---------- Seite ---------- */
-  function elioGpHTML(){ const tab=(ELIO.sf.geplant||{}).art||"routinen";
+  function elioGpHTML(){ if(ELIO._gpEd) return elioGpEditorHTML(); const tab=(ELIO.sf.geplant||{}).art||"routinen";
     return `<div class="elio-gpkopf"><div class="seg ans-seg elio-ans elio-gpseg" role="group" aria-label="Bereich">${[["aufgaben","Aufgaben"],["routinen","Routinen"],["workflows","Workflows"]].map(([v,t])=>`<button data-elio="sart" data-k="geplant" data-v="${v}" aria-pressed="${v===tab}">${t}</button>`).join("")}</div>
       <button class="btn-tonal sm elio-gpneu" data-elio="gpneu">${aic("add")}Neu</button></div><div id="elio-sres">${elioGpInhalt()}</div>`; }
   function elioGpInhalt(){ const tab=(ELIO.sf.geplant||{}).art||"routinen", G=elioGp();
@@ -14324,14 +14380,14 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(tab==="routinen"){ const R=G.routinen;
       const zeile=r=>{ const f=elioGpFaellig(r), n=elioGpZeit(r,1), q=(r.quellen||[]).map(x=>(ELIO_GP_QUELLEN.find(y=>y[0]===x)||[0,x])[1]);
         return `<div class="li elio-gpli"><span class="av">${aic("pending")}</span><span class="lt" role="button" tabindex="0" data-elio="gpbearb" data-art="routinen" data-id="${r.id}"><span class="h">${esc0(r.name||"Routine")}</span>
-          <span class="s">${esc0(elioGpPlan(r))}${q.length?" · "+esc0(q.join(", ")):""}</span><span class="s">${!r.an?"Pausiert":f?`<span class="elio-gprot">Fällig seit ${elioGpTag(f)}, ${elioGpUhr(f)}</span>`:n?`Nächster Lauf: ${elioGpTag(n)}, ${elioGpUhr(n)}`:""}${r.letzter?` · Zuletzt ${elioGpTag(new Date(r.letzter))}, ${elioGpUhr(new Date(r.letzter))}`:""}</span></span>
+          <span class="s">${esc0(elioGpPlan(r))}</span><span class="elio-gpmini">${elioGpBloecke(r,"routinen").map(b=>ELIO_GP_BL[b.typ]?`<i style="--gpk:${ELIO_GP_KAT[ELIO_GP_BL[b.typ].kat][1]}" title="${esc0(ELIO_GP_BL[b.typ].name)}">${sv(ELIO_GP_BL[b.typ].ic)}</i>`:"").join("")}</span><span class="s">${!r.an?"Pausiert":f?`<span class="elio-gprot">Fällig seit ${elioGpTag(f)}, ${elioGpUhr(f)}</span>`:n?`Nächster Lauf: ${elioGpTag(n)}, ${elioGpUhr(n)}`:""}${r.letzter?` · Zuletzt ${elioGpTag(new Date(r.letzter))}, ${elioGpUhr(new Date(r.letzter))}`:""}</span></span>
           ${f?`<button class="btn-text elio-gplos" data-elio="gplos" data-art="routinen" data-id="${r.id}">Jetzt ausführen</button>`:""}
           <button class="elio-gpsw" role="switch" aria-checked="${!!r.an}" data-elio="gpan" data-art="routinen" data-id="${r.id}" aria-label="An/Aus"><span class="schalter${r.an?" an":""}"><i></i></span></button></div>`; };
       return (R.length?`<div class="list">${R.map(zeile).join("")}</div>`:elioLeerHTML("Noch keine Routinen","Routinen laufen zu festen Zeiten – zum Beispiel jeden Morgen ein Briefing. Nimm eine Vorlage oder leg eine eigene an."))+vorl("routinen")+
         `<p class="meta elio-gphin">Routinen laufen im Moment nur, solange Elio offen ist – was in der Zwischenzeit fällig wurde, zeigt Elio an. Später übernimmt das der Firmenserver, dann laufen sie auch, wenn alles zu ist.</p>`; }
     const W=G.workflows;
     const zeile=w=>`<div class="li elio-gpli"><span class="av">${aic("tune")}</span><span class="lt" role="button" tabindex="0" data-elio="gpbearb" data-art="workflows" data-id="${w.id}"><span class="h">${esc0(w.name||"Workflow")}</span>
-        <span class="s">Wenn: ${esc0((ELIO_GP_WENN.find(x=>x[0]===w.wenn)||[0,"–"])[1])}</span><span class="s">Dann: ${esc0((ELIO_GP_DANN.find(x=>x[0]===w.dann)||[0,"–"])[1])}</span></span>
+        <span class="s">Wenn: ${esc0((ELIO_GP_WENN.find(x=>x[0]===w.wenn)||[0,"–"])[1])}</span><span class="elio-gpmini">${elioGpBloecke(w,"workflows").map(b=>ELIO_GP_BL[b.typ]?`<i style="--gpk:${ELIO_GP_KAT[ELIO_GP_BL[b.typ].kat][1]}" title="${esc0(ELIO_GP_BL[b.typ].name)}">${sv(ELIO_GP_BL[b.typ].ic)}</i>`:"").join("")}</span></span>
         <button class="elio-gpsw" role="switch" aria-checked="${!!w.an}" data-elio="gpan" data-art="workflows" data-id="${w.id}" aria-label="An/Aus"><span class="schalter${w.an?" an":""}"><i></i></span></button></div>`;
     return (W.length?`<div class="list">${W.map(zeile).join("")}</div>`:elioLeerHTML("Noch keine Workflows","Workflows reagieren auf ein Ereignis: Wenn etwas passiert, erledigt Elio den nächsten Schritt."))+vorl("workflows")+
       `<p class="meta elio-gphin">Workflows werden vorbereitet – sie laufen, sobald die Apps an die Datenbank auf dem Firmenserver angebunden sind.</p>`; }
@@ -14363,18 +14419,144 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     x.geaendert=Date.now(); if(neu) L.push(x); elioGpSetz(G); elioDlgZu(); elioSNeu("geplant"); }
   /* Ausführen: neuer Chat im Abschnitt „Geplant“, die Anweisung geht an Elio */
   function elioGpLos(art,id){ const G=elioGp(), x=G[art].find(y=>y.id===id); if(!x) return; if(ELIO.denkt||ELIO.streamt) return;
-    const anw=x.anweisung||x.titel||""; if(art==="routinen") x.letzter=Date.now(); else { x.erledigt=Date.now(); } elioGpSetz(G);
-    const q=(x.quellen||[]).map(v=>(ELIO_GP_QUELLEN.find(y=>y[0]===v)||[0,v,true])).filter(v=>!v[2]).map(v=>v[1]);
+    let anw=x.anweisung||x.titel||""; if(x.bloecke){ const D=x.bloecke.filter(b=>ELIO_GP_BL[b.typ]&&ELIO_GP_BL[b.typ].kat==="lesen").map(elioGpLesen).filter(r=>r.d).map(r=>r.d); anw=elioGpAnweisung(x)+(D.length?"\n\n"+D.join("\n\n"):""); } if(art==="routinen") x.letzter=Date.now(); else { x.erledigt=Date.now(); } elioGpSetz(G);
+    const q=x.bloecke?x.bloecke.filter(b=>ELIO_GP_BL[b.typ]&&ELIO_GP_BL[b.typ].bald).map(b=>ELIO_GP_BL[b.typ].name):(x.quellen||[]).map(v=>(ELIO_GP_QUELLEN.find(y=>y[0]===v)||[0,v,true])).filter(v=>!v[2]).map(v=>v[1]);
     elioEinstZu(); elioNeu();
     const txt=`${art==="routinen"?"Routine":"Aufgabe"} „${x.name||x.titel}“: ${anw}${q.length?`\n(Hinweis: ${q.join(", ")} ${q.length>1?"sind":"ist"} noch nicht angebunden – arbeite mit dem, was du hast, und sag kurz, was fehlt.)`:""}`;
     elioSenden(txt);
     const warte=(n)=>{ if(ELIO.chatId){ let abs=elioAbs(); if(!abs.some(a=>a.id==="geplant")){ abs.push({id:"geplant",name:"Geplant",chats:[]}); elioLSSet("elio_abs",abs); } elioChatInAbs(ELIO.chatId,"geplant"); } else if(n<20) setTimeout(()=>warte(n+1),500); };
     setTimeout(()=>warte(0),600); }
+  /* ===== Baukasten für Routinen und Workflows (Max 11.12.2026, „Puzzlesteine wie n8n, nur einfacher“):
+     eine Kette aus Bausteinen – Auslöser oben, dann Lesen → Elio → Ausgeben. „+“ zwischen zwei Steinen fügt einen neuen ein,
+     antippen klappt ihn zum Einstellen auf, „Testlauf“ spielt die Kette ohne Folgen durch. ===== */
+  const ELIO_GP_KAT={lesen:["Lesen","#2563EB"],elio:["Elio","#E11D2F"],aus:["Ausgeben","#16A34A"],start:["Auslöser","#D97706"]};
+  /* typ: {kat, name, ic (Pfad), bald, f:[[feld, Beschriftung, [[wert,Text]…]]], txt:[feld, Platzhalter], kurz(p)} */
+  const ELIO_GP_BL={
+    mail:{kat:"lesen",name:"E-Mails lesen",ic:'<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/>',bald:true,f:[["seit","Zeitraum",[["feierabend","Seit gestern Feierabend"],["24h","Letzte 24 Stunden"],["woche","Diese Woche"]]]]},
+    kalender:{kat:"lesen",name:"Kalender lesen",ic:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',f:[["wann","Zeitraum",[["heute","Heute"],["morgen","Morgen"],["woche","Diese Woche"]]]]},
+    aufgaben:{kat:"lesen",name:"Aufgaben lesen",ic:'<circle cx="6" cy="7" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="6" cy="17" r="1.6"/><path d="M10 7h10M10 12h10M10 17h10"/>',f:[["welche","Welche",[["faellig","Fällige"],["offen","Alle offenen"]]]]},
+    fristen:{kat:"lesen",name:"Prüffristen lesen",ic:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 13l2 2 4-4"/>',bald:true,f:[["tage","Vorlauf",[["30","30 Tage"],["60","60 Tage"],["90","90 Tage"]]]]},
+    handbuch:{kat:"lesen",name:"Im Handbuch suchen",ic:'<path d="M5 4.5h10a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/>',txt:["begriff","Suchbegriff, z. B. Prüffristen"]},
+    elio:{kat:"elio",name:"Elio soll …",ic:'<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/>',txt:["text","Was soll Elio damit machen?"]},
+    sortieren:{kat:"elio",name:"Nach Wichtigkeit sortieren",ic:'<path d="M7 4v16M4 17l3 3 3-3M14 6h7M14 11h5M14 16h3"/>'},
+    zusammen:{kat:"elio",name:"Zusammenfassen",ic:'<path d="M5 6h14M5 10h14M5 14h9M5 18h6"/>',f:[["laenge","Länge",[["kurz","Kurz"],["normal","Normal"],["lang","Ausführlich"]]]]},
+    chat:{kat:"aus",name:"Als Chat speichern",ic:'<path d="M5 18.5l-1.5 3 4-1.5A8.5 8.5 0 1 0 3.5 12"/>'},
+    hinweis:{kat:"aus",name:"Hinweis an mich",ic:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>'},
+    mailsenden:{kat:"aus",name:"Mail senden",ic:'<path d="M4 12l16-7-6 16-3-7z"/>',bald:true,txt:["an","An, z. B. info@elektro-irrgang.de"]},
+    aufgabe:{kat:"aus",name:"Aufgabe anlegen",ic:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>',txt:["titel","Titel der Aufgabe"]},
+    berichtsheft:{kat:"aus",name:"Berichtsheft öffnen",ic:'<path d="M5.2 2.85H15.75Q17.1 2.85 17.1 4.2V16Q17.1 17.2 15.9 17.2H5.2A2.3 2.3 0 0 1 2.9 14.9V5.15A2.3 2.3 0 0 1 5.2 2.85ZM6.15 3V17" transform="translate(2 2)"/>'}};
+  const elioGpBlWert=(b,f)=>{ const T=ELIO_GP_BL[b.typ]; const F=(T.f||[]).find(x=>x[0]===f); const v=b[f]!=null?b[f]:F&&F[2][0][0]; return F?((F[2].find(x=>x[0]===v)||[0,v])[1]):v; };
+  function elioGpBlKurz(b){ const T=ELIO_GP_BL[b.typ]; if(!T) return ""; const t=[];
+    (T.f||[]).forEach(f=>t.push(elioGpBlWert(b,f[0]))); if(T.txt&&b[T.txt[0]]) t.push("„"+String(b[T.txt[0]]).slice(0,70)+(String(b[T.txt[0]]).length>70?"…":"")+"“"); return t.join(" · "); }
+  function elioGpStartKurz(x,art){ return art==="routinen"?elioGpPlan(x):((ELIO_GP_WENN.find(w=>w[0]===x.wenn)||[0,"Ereignis wählen"])[1]); }
+  /* alte Einträge (Felder statt Bausteine) in Bausteine übersetzen */
+  function elioGpBloecke(x,art){ if(Array.isArray(x.bloecke)) return x.bloecke; const B=[];
+    if(art==="routinen"){ (x.quellen||[]).forEach(q=>{ const m={mail:"mail",kalender:"kalender",aufgaben:"aufgaben",kunden:"fristen",handbuch:"handbuch",normen:"handbuch"}[q]; if(m&&!B.some(b=>b.typ===m)) B.push({typ:m}); });
+      if(x.anweisung) B.push({typ:"elio",text:x.anweisung}); B.push({typ:x.ergebnis==="hinweis"?"hinweis":"chat"}); }
+    else { if(x.text) B.push({typ:"elio",text:x.text}); B.push({typ:{chef:"mailsenden",aufgabe:"aufgabe",zusammen:"zusammen",hinweis:"hinweis",termin:"hinweis"}[x.dann]||"hinweis",...(x.dann==="chef"?{an:"info@elektro-irrgang.de"}:{})}); }
+    return B; }
+  ELIO_GP_VORLAGEN.routinen[0].bloecke=[{typ:"mail",seit:"feierabend"},{typ:"sortieren"},{typ:"kalender",wann:"heute"},{typ:"aufgaben",welche:"faellig"},{typ:"zusammen",laenge:"kurz"},{typ:"chat"}];
+  ELIO_GP_VORLAGEN.routinen[1].bloecke=[{typ:"hinweis"},{typ:"berichtsheft"}];
+  ELIO_GP_VORLAGEN.routinen[2].bloecke=[{typ:"fristen",tage:"30"},{typ:"kalender",wann:"woche"},{typ:"elio",text:"Liste Kunde, Anlage und Datum und schlag vor, wann wir die Prüfungen einplanen."},{typ:"chat"}];
+  ELIO_GP_VORLAGEN.workflows[0].bloecke=[{typ:"zusammen",laenge:"kurz"},{typ:"mailsenden",an:"info@elektro-irrgang.de"}];
+  ELIO_GP_VORLAGEN.workflows[1].bloecke=[{typ:"aufgabe",titel:"Wiederholungsprüfung einplanen"}];
+  ELIO_GP_VORLAGEN.workflows[2].bloecke=[{typ:"zusammen",laenge:"kurz"},{typ:"elio",text:"Schlag eine kurze Antwort vor."},{typ:"hinweis"}];
+
+  /* ---------- Editor ---------- */
+  function elioGpEdAuf(art,x){ const neu=!x||!x.id; x=JSON.parse(JSON.stringify(x||{})); if(neu){ x.id=null; x.an=true; }
+    if(art==="routinen"){ x.tage=x.tage||[0,1,2,3,4]; x.zeit=x.zeit||"07:00"; } else x.wenn=x.wenn||"protokoll";
+    x.bloecke=elioGpBloecke(x,art); if(!x.bloecke.length) x.bloecke=[{typ:"elio",text:""},{typ:"chat"}];
+    ELIO._gpEd={art,x,auf:neu?"start":null,test:null,neu}; elioSNeuGanz(); }
+  function elioSNeuGanz(){ const n=document.querySelector('#elio-einst[data-seite="geplant"] .narrow'); if(n) n.innerHTML=elioGpHTML(); document.querySelectorAll("#elio-einst .seg").forEach(sg=>elioSegInd(sg,true)); }
+  function elioGpStein(kat,ic,titel,kurz,attr,inhalt,auf,status,extra){ const K=ELIO_GP_KAT[kat];
+    return `<div class="elio-gpst${auf?" auf":""}" style="--gpk:${K[1]}"><div class="elio-gpstk" role="button" tabindex="0" ${attr}><span class="elio-gpsti">${sv(ic)}</span>
+      <span class="elio-gpstt"><small>${K[0]}</small><b>${esc0(titel)}</b>${kurz?`<span>${esc0(kurz)}</span>`:""}</span>${status||""}${extra||""}</div>${auf?`<div class="elio-gpstin">${inhalt}</div>`:""}</div>`; }
+  const elioGpPlus=i=>`<div class="elio-gpver"><button class="elio-gpplus" data-elio="gpblplus" data-i="${i}" title="Baustein einfügen">${sv('<path d="M12 6v12M6 12h12"/>')}</button></div>`;
+  function elioGpStatus(i){ const T=ELIO._gpEd.test; if(!T) return ""; const s=T.st[i]; if(!s) return `<span class="elio-gpring2"></span>`;
+    if(s==="lauf") return `<span class="elio-gpring2 lauf"></span>`; return `<span class="elio-gpring2 ${s.s}" title="${esc0(s.t||"")}"></span>`; }
+  function elioGpEditorHTML(){ const E=ELIO._gpEd, x=E.x, art=E.art, rt=art==="routinen";
+    const startIn=rt?`<div class="elio-gpchips">${ELIO_GP_TAGE.map((t,i)=>`<button class="elio-gpc${x.tage.includes(i)?" an":""}" data-elio="gpttag" data-v="${i}">${t}</button>`).join("")}</div>
+        <div class="elio-gpinz"><label>Uhrzeit</label><input class="elio-gpin" data-gpf="zeit" value="${esc0(x.zeit)}" inputmode="numeric" maxlength="5"></div>`
+      :`<div class="elio-gpchips">${ELIO_GP_WENN.map(([v,t])=>`<button class="elio-gpc${x.wenn===v?" an":""}" data-elio="gptwenn" data-v="${v}">${esc0(t)} <small>bald</small></button>`).join("")}</div>`;
+    let h=elioGpStein("start",rt?'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>':'<path d="M13 3L5 13h6l-1 8 8-10h-6z"/>',rt?"Zeitplan":"Wenn …",elioGpStartKurz(x,art),'data-elio="gpblauf" data-i="start"',startIn,E.auf==="start","");
+    x.bloecke.forEach((b,i)=>{ const T=ELIO_GP_BL[b.typ]; if(!T) return; h+=elioGpPlus(i);
+      const st=E.test&&E.test.st[i]&&E.test.st[i].t?`<div class="elio-gpsttest">${esc0(E.test.st[i].t)}</div>`:"";
+      const inh=(T.f||[]).map(([f,l,W])=>`<div class="elio-gplbl">${esc0(l)}</div><div class="elio-gpchips">${W.map(([v,t])=>`<button class="elio-gpc${(b[f]!=null?b[f]:W[0][0])===v?" an":""}" data-elio="gpblchip" data-i="${i}" data-f="${f}" data-v="${v}">${esc0(t)}</button>`).join("")}</div>`).join("")+
+        (T.txt?`<textarea class="elio-gpin elio-gpta2" rows="${T.txt[0]==="text"?3:1}" data-gpbf="${T.txt[0]}" data-i="${i}" placeholder="${esc0(T.txt[1])}">${esc0(b[T.txt[0]]||"")}</textarea>`:"")+
+        (T.bald?`<p class="elio-gpbald">Noch nicht angebunden – im Testlauf wird der Baustein übersprungen.</p>`:"");
+      h+=elioGpStein(T.kat,T.ic,T.name,elioGpBlKurz(b),`data-elio="gpblauf" data-i="${i}"`,inh,E.auf===i,elioGpStatus(i),(T.bald?`<em class="elio-gpbaldt">bald</em>`:"")+`<button class="elio-gpstm" data-elio="gpblmenu" data-i="${i}" title="Mehr">${aic("more")}</button>`)+st; });
+    h+=elioGpPlus(x.bloecke.length)+`<div class="elio-gpende">Ende</div>`;
+    const T=E.test, erg=T&&(T.aus||T.fehler||T.lauf)?`<div class="elio-gptest"><div class="elio-gptk"><b>Testlauf</b><span>${T.lauf?"läuft …":T.fehler?"mit Fehler beendet":"fertig – ohne Folgen, nichts wurde gespeichert oder verschickt"}</span></div>${T.fehler?`<p class="elio-gprot">${esc0(T.fehler)}</p>`:""}${T.aus?`<div class="elio-gptaus">${elioAbsatz(T.aus)}</div>`:""}</div>`:"";
+    return `<div class="elio-gped"><div class="elio-gpedk"><button class="elio-kb2" data-elio="gpedzu" title="Zurück">${sv('<path d="M15 5l-7 7 7 7"/>')}</button>
+        <input class="elio-gpname" data-gpf="name" value="${esc0(x.name||"")}" placeholder="${rt?"Name der Routine":"Name des Workflows"}">
+        <button class="elio-gpsw" role="switch" aria-checked="${!!x.an}" data-elio="gpedan" aria-label="An/Aus"><span class="schalter${x.an?" an":""}"><i></i></span></button></div>
+      <div class="elio-gpkette">${h}</div>${erg}
+      <div class="elio-gpedf">${E.neu?"":`<button class="btn-text danger" data-elio="gpedloesch">Löschen</button>`}<span style="flex:1"></span>
+        <button class="btn-tonal sm" data-elio="gptest"${T&&T.lauf?" disabled":""}>${sv('<path d="M7 5l12 7-12 7z"/>')}Testlauf</button><button class="btn-filled sm" data-elio="gpedspeich">Speichern</button></div></div>`; }
+  function elioGpBibHTML(i){ const g=k=>Object.entries(ELIO_GP_BL).filter(([,T])=>T.kat===k);
+    return Object.keys(ELIO_GP_KAT).filter(k=>k!=="start").map(k=>`<div class="elio-mkopf">${ELIO_GP_KAT[k][0]}</div>`+g(k).map(([id,T])=>`<button class="elio-mi elio-gpmi" data-elio="gpblneu" data-i="${i}" data-t="${id}" style="--gpk:${ELIO_GP_KAT[k][1]}"><span class="elio-gpsti">${sv(T.ic)}</span><span><b>${esc0(T.name)}</b></span>${T.bald?"<small>bald</small>":""}</button>`).join("")).join(""); }
+
+  /* ---------- Daten für Testlauf und Ausführen ---------- */
+  function elioGpLesen(b){ const T=ELIO_GP_BL[b.typ]; if(T.bald) return {s:"bald",t:"Noch nicht angebunden – übersprungen"};
+    if(b.typ==="kalender"){ if(typeof kalAlle!=="function") return {s:"bald",t:"Kalender nur in der Übersicht verfügbar – übersprungen"};
+      const h=new Date(); h.setHours(0,0,0,0); const w=b.wann||"heute", von=new Date(h.getTime()+(w==="morgen"?864e5:0)), bis=new Date(von.getTime()+(w==="woche"?7:1)*864e5);
+      let L=[]; try{ L=(kalAlle(von,bis)||[]).filter(e=>e&&e.von); }catch(e){}
+      const d=L.slice(0,30).map(e=>`- ${new Date(e.von).toLocaleString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}: ${e.t||e.titel||"Termin"}`).join("\n");
+      return {s:"ok",t:L.length?`${L.length} Termin${L.length===1?"":"e"} gefunden`:"Keine Termine",d:`Kalender (${elioGpBlWert(b,"wann")}):\n${d||"keine Termine"}`}; }
+    if(b.typ==="aufgaben"){ const A=elioGp().aufgaben.filter(a=>!a.erledigt&&((b.welche||"faellig")==="offen"||elioGpAufgFaellig(a)));
+      return {s:"ok",t:A.length?`${A.length} Aufgabe${A.length===1?"":"n"}`:"Keine Aufgaben",d:`Aufgaben:\n${A.map(a=>`- ${a.titel}${a.faellig?" (fällig "+new Date(a.faellig).toLocaleDateString("de-DE")+")":""}`).join("\n")||"keine"}`}; }
+    if(b.typ==="handbuch"){ const L=(typeof elioSuche==="function"?elioSuche(b.begriff||""):[])||[];
+      return {s:L.length?"ok":"leer",t:L.length?`${L.length} Artikel: ${L.slice(0,3).map(a=>a.titel).join(", ")}`:"Nichts gefunden",d:L.slice(0,3).map(a=>`### ${a.titel}\n${String(a.inhalt||"").slice(0,1200)}`).join("\n\n")}; }
+    return {s:"ok",t:""}; }
+  function elioGpAnweisung(x){ const B=x.bloecke||[]; const S=[];
+    B.forEach(b=>{ const T=ELIO_GP_BL[b.typ]; if(!T) return;
+      if(b.typ==="elio"&&b.text) S.push(b.text); else if(b.typ==="sortieren") S.push("Sortiere nach Wichtigkeit.");
+      else if(b.typ==="zusammen") S.push(`Fass das ${({kurz:"kurz",normal:"",lang:"ausführlich"})[b.laenge||"kurz"]} zusammen.`.replace("  "," "));
+      else if(b.typ==="mailsenden") S.push(`Bereite eine Mail an ${b.an||"den Empfänger"} vor.`); else if(b.typ==="aufgabe") S.push(`Leg eine Aufgabe „${b.titel||"Aufgabe"}“ an.`);
+      else if(b.typ==="hinweis") S.push("Gib mir einen kurzen Hinweis."); else if(b.typ==="berichtsheft") S.push("Erinnere mich ans Berichtsheft."); });
+    return S.join(" "); }
+  async function elioGpTest(){ const E=ELIO._gpEd; if(!E) return; const x=E.x; E.test={st:[],lauf:true,aus:"",fehler:""}; elioSNeuGanz();
+    const pause=ms=>new Promise(r=>setTimeout(r,ms)), D=[], fehlt=[];
+    for(let i=0;i<x.bloecke.length;i++){ const b=x.bloecke[i], T=ELIO_GP_BL[b.typ]; if(!T) continue; E.test.st[i]="lauf"; elioSNeuGanz(); await pause(350); if(ELIO._gpEd!==E) return;
+      let r; if(T.kat==="lesen") r=elioGpLesen(b);
+      else if(T.kat==="elio") r={s:"ok",t:"Wird an Elio übergeben"};
+      else r=T.bald?{s:"bald",t:"Noch nicht angebunden – würde hier verschickt"}:{s:"ok",t:({chat:"Würde als Chat im Abschnitt „Geplant“ gespeichert",hinweis:"Würde dir einen Hinweis zeigen",aufgabe:`Würde die Aufgabe „${b.titel||"Aufgabe"}“ anlegen`,berichtsheft:"Würde das Berichtsheft öffnen"})[b.typ]||""};
+      if(r.d) D.push(r.d); if(r.s==="bald") fehlt.push(T.name); E.test.st[i]=r; elioSNeuGanz(); }
+    const anw=elioGpAnweisung(x);
+    if(anw){ try{ const an=elioAnschluss(), R=await elioModellRuf(an,{system:`Du bist ${NAME}, der Assistent von Elektro Irrgang. Das ist ein TESTLAUF einer Routine „${x.name||""}“. Arbeite die Anweisung mit den Daten ab, kurz und auf Deutsch.${fehlt.length?` Nicht angebunden (fehlt im Test): ${fehlt.join(", ")} – erwähne das in einem Satz.`:""}`,messages:[{role:"user",content:`${anw}\n\n${D.join("\n\n")||"(keine Daten)"}`}],tools:[],max_tokens:1500});
+        E.test.aus=(R.inhalt||[]).filter(b=>b.type==="text").map(b=>b.text).join("").trim()||"(leere Antwort)"; }
+      catch(e){ E.test.fehler=(e&&e.message)||"Elio war nicht erreichbar."; } }
+    else E.test.aus="Die Kette enthält keinen Elio-Baustein – es gibt nichts zu beantworten.";
+    E.test.lauf=false; if(ELIO._gpEd===E) elioSNeuGanz(); }
+  function elioGpEdSpeichern(){ const E=ELIO._gpEd; if(!E) return; const G=elioGp(), L=G[E.art], x=E.x; x.name=String(x.name||"").trim()||(E.art==="routinen"?"Routine":"Workflow");
+    x.anweisung=elioGpAnweisung(x); x.quellen=x.bloecke.filter(b=>ELIO_GP_BL[b.typ]&&ELIO_GP_BL[b.typ].kat==="lesen").map(b=>({fristen:"kunden"})[b.typ]||b.typ);
+    x.geaendert=Date.now(); if(!x.id){ x.id=elioGpId(E.art.slice(0,2)); x.z=Date.now(); if(E.art==="routinen") x.letzter=Date.now(); L.push(x); } else { const i=L.findIndex(y=>y.id===x.id); if(i>=0) L[i]=x; else L.push(x); }
+    elioGpSetz(G); ELIO._gpEd=null; elioSNeuGanz(); }
+  function elioGpEdAktion(a,t){ const E=ELIO._gpEd; if(!E) return false; const x=E.x, i=t.dataset.i==="start"?"start":+t.dataset.i;
+    if(a==="gpedzu"){ ELIO._gpEd=null; elioSNeuGanz(); return true; }
+    if(a==="gpedspeich"){ elioGpEdSpeichern(); return true; }
+    if(a==="gpedloesch"){ const G=elioGp(); G[E.art]=G[E.art].filter(y=>y.id!==x.id); elioGpSetz(G); ELIO._gpEd=null; elioSNeuGanz(); return true; }
+    if(a==="gpedan"){ x.an=!x.an; elioSNeuGanz(); return true; }
+    if(a==="gptest"){ elioGpTest(); return true; }
+    if(a==="gpblauf"){ if(t.closest(".elio-gpstm")) return true; E.auf=E.auf===i?null:i; elioSNeuGanz(); return true; }
+    if(a==="gpttag"){ const v=+t.dataset.v; x.tage=x.tage.includes(v)?x.tage.filter(z=>z!==v):[...x.tage,v].sort(); elioSNeuGanz(); return true; }
+    if(a==="gptwenn"){ x.wenn=t.dataset.v; elioSNeuGanz(); return true; }
+    if(a==="gpblchip"){ x.bloecke[i][t.dataset.f]=t.dataset.v; elioSNeuGanz(); return true; }
+    if(a==="gpblplus"){ ELIO._gpPlusI=i; elioSlMenu("gpbl",elioGpBibHTML(i),t); return true; }
+    if(a==="gpblneu"){ elioDMenuZu(); const b={typ:t.dataset.t}; x.bloecke.splice(+t.dataset.i,0,b); E.auf=+t.dataset.i; E.test=null; elioSNeuGanz(); return true; }
+    if(a==="gpblmenu"){ ELIO._gpMenuI=i; elioSlMenu("gpblm",`<button class="elio-mi" data-elio="gpblzug" data-d="-1"${i===0?" disabled":""}><span>Nach oben</span></button><button class="elio-mi" data-elio="gpblzug" data-d="1"${i===x.bloecke.length-1?" disabled":""}><span>Nach unten</span></button><div class="elio-mtr"></div><button class="elio-mi rot" data-elio="gpblweg"><span>Entfernen</span></button>`,t); return true; }
+    if(a==="gpblzug"){ elioDMenuZu(); const j=ELIO._gpMenuI, k=j+(+t.dataset.d); if(k<0||k>=x.bloecke.length) return true; [x.bloecke[j],x.bloecke[k]]=[x.bloecke[k],x.bloecke[j]]; E.auf=null; E.test=null; elioSNeuGanz(); return true; }
+    if(a==="gpblweg"){ elioDMenuZu(); x.bloecke.splice(ELIO._gpMenuI,1); E.auf=null; E.test=null; elioSNeuGanz(); return true; }
+    return false; }
+  if(!window._elioGpEdB){ window._elioGpEdB=1; document.addEventListener("input",e=>{ const el=e.target, E=ELIO._gpEd; if(!E||!el||!el.dataset) return;
+      if(el.dataset.gpf){ E.x[el.dataset.gpf]=el.value; }
+      else if(el.dataset.gpbf){ const b=E.x.bloecke[+el.dataset.i]; if(b) b[el.dataset.gpbf]=el.value; } },true); }
   /* Aktionen der Seite – vom Klick-Verteiler in elio.js aufgerufen; true = erledigt */
   function elioGpAktion(a,t){
-    if(a==="gpneu"){ const tab=(ELIO.sf.geplant||{}).art||"routinen"; elioGpDlg(tab,null); return true; }
-    if(a==="gpbearb"){ const x=elioGp()[t.dataset.art].find(y=>y.id===t.dataset.id); if(x) elioGpDlg(t.dataset.art,x); return true; }
-    if(a==="gpvorlage"){ const v=ELIO_GP_VORLAGEN[t.dataset.art].find(y=>y.name===t.dataset.n); if(v) elioGpDlg(t.dataset.art,JSON.parse(JSON.stringify(v))); return true; }
+    if(elioGpEdAktion(a,t)) return true;
+    if(a==="gpneu"){ const tab=(ELIO.sf.geplant||{}).art||"routinen"; if(tab==="aufgaben") elioGpDlg(tab,null); else elioGpEdAuf(tab,null); return true; }
+    if(a==="gpbearb"){ const x=elioGp()[t.dataset.art].find(y=>y.id===t.dataset.id); if(x){ if(t.dataset.art==="aufgaben") elioGpDlg("aufgaben",x); else elioGpEdAuf(t.dataset.art,x); } return true; }
+    if(a==="gpvorlage"){ const v=ELIO_GP_VORLAGEN[t.dataset.art].find(y=>y.name===t.dataset.n); if(v) elioGpEdAuf(t.dataset.art,JSON.parse(JSON.stringify(v))); return true; }
     if(a==="gpchip"){ const c=t.closest(".elio-gpchips"); if(c.dataset.mehr) t.classList.toggle("an"); else c.querySelectorAll(".elio-gpc").forEach(b=>b.classList.toggle("an",b===t)); return true; }
     if(a==="gpspeich"){ elioGpSpeichern(); return true; }
     if(a==="gploesch"){ const E=ELIO._gpEdit; if(!E||!E.id) return true; const G=elioGp(); G[E.art]=G[E.art].filter(y=>y.id!==E.id); elioGpSetz(G); elioDlgZu(); elioSNeu("geplant"); return true; }
@@ -16008,7 +16190,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.311 · 11.12.2026";
+const APP_VERSION="1.97.312 · 11.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
