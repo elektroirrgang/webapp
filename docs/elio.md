@@ -147,6 +147,9 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
   - Übersicht (1.97.288) wie die Ezubis-Startseite: Profil, Ring „offen/geschrieben“, aktuelle Woche, offene Wochen,
     Zusatzberichte (Liste nach Monaten, „Von Elio“ markiert). Geschrieben = in Ezubis mit Text oder signiert (aus dem PDF)
     oder von Elio geschrieben; offen = alle anderen Wochen ab der ersten Ezubis-Woche bis heute. Ohne Stati abgelehnt/eingereicht.
+  - Vergleich mit Ezubis (1.97.289): Beim Einlesen wird das ganze Heft lokal abgelegt (`elio_bh_ezubis`, ca. 300 KB, nur auf
+    diesem Gerät). Wochen und Tage aus Ezubis zeigen ihren Text, Dauer und Positionen; Zusatzberichte aus Ezubis lassen sich öffnen.
+    Ein alter Import ohne Wochenliste zeigt statt falscher Zahlen „Einmal neu einlesen“.
   - Schnittstelle: keine öffentliche Ezubis-API gefunden (Stand 11.12.2026) – Übergabe bleibt Kopieren.
 
 ## Offene Punkte (Stand 11.12.2026)
