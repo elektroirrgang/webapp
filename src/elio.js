@@ -601,9 +601,16 @@
     ELIO.chats=ELIO.chats.filter(c=>c.id!==id); ELIO.chats.unshift(rec); ELIO.chats=ELIO.chats.slice(0,60);
     try{ localStorage.setItem("elio_chats",JSON.stringify(ELIO.chats)); }catch(e){}
     elioDrawFill(); elioKopfFill(); elioAbgleichBald(); }
-  function elioChatOeffnen(id){ elioSichern(); const c=ELIO.chats.find(x=>String(x.id)===String(id)); if(!c) return;
+  /* Seitenbereich gehört zum Chat (Max 11.12.2026: „wie eine Art Explorer“): beim Wechsel die Reiter des alten Chats merken
+     und die des neuen holen – ein Chat ohne eigene Reiter zeigt den Seitenbereich zu. Nur im Speicher dieses Fensters. */
+  function elioSeiteWechsel(alt,neu){ if(String(alt||"")===String(neu||"")&&alt) return; const J=ELIO._seiteJe=ELIO._seiteJe||{};
+    J[alt||"neu"]={reiter:ELIO.reiter||[],akt:ELIO.reiterAkt||null,seite:!!ELIO.seite,voll:!!ELIO.seiteVoll};
+    const z=J[neu||"neu"]; if(!neu) delete J.neu;
+    ELIO.reiter=z?z.reiter:[]; ELIO.reiterAkt=z?z.akt:null; ELIO.seite=!!(z&&z.seite&&z.reiter.length); ELIO.seiteVoll=!!(ELIO.seite&&z.voll);
+    try{ elioSeiteFill(); }catch(e){} }
+  function elioChatOeffnen(id){ elioSichern(); const c=ELIO.chats.find(x=>String(x.id)===String(id)); if(!c) return; const _alt=ELIO.chatId;
     ELIO.verlauf=(c.verlauf||[]).map(m=>({von:m.von,text:m.text,quellen:m.quellen,aktion:m.aktion,ausgaben:m.ausgaben,karten:m.karten,schritte:m.schritte,bilder:m.bilder,dateien:m.dateien,fehler:m.fehler,zustimmung:m.zustimmung,vorschau:m.vorschau}));
-    ELIO.chatId=c.id; ELIO.bezug=c.bezug||null; elioBezugChipNeu(); ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
+    ELIO.chatId=c.id; ELIO.bezug=c.bezug||null; if(POP) elioSeiteWechsel(_alt,c.id); elioBezugChipNeu(); ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
     if(!POP) elioDraw(false); elioPop(null); elioBody(); elioRunter(); elioDrawFill(); elioHistPush(String(c.id)); elioKopfFill(); elioUiSichern(); }
   function elioLeeren(){ elioWegMerk(ELIO.chats.map(c=>String(c.id))); ELIO.chats=[]; try{ localStorage.removeItem("elio_chats"); }catch(e){}
     ELIO.verlauf=[]; ELIO.chatId=null; ELIO.bilder=[]; ELIO.dateien=[]; ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
@@ -2220,7 +2227,7 @@
     ELIO._listening=false; if(ELIO._rec){ try{ELIO._rec.stop();}catch(e){} } elioBandStop(); ELIO.leser=null; ELIO.einst=false; ELIO._cmenu=null; ELIO.draw=false; ELIO.menu=null;
     if(document.documentElement.classList.contains("elio-seite")){ ELIO.offen=false; elioSeiteAn(false); elioMount(); return; }
     if(p)p.classList.remove("auf"); if(b)b.classList.remove("auf"); ELIO.offen=false; elioLock(false); setTimeout(elioMount,230); }
-  function elioNeu(){ elioSichern(); ELIO.verlauf=[]; ELIO.chatId=null; ELIO.bezug=null; elioBezugChipNeu(); ELIO.bilder=[]; ELIO.dateien=[]; ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
+  function elioNeu(){ elioSichern(); if(POP) elioSeiteWechsel(ELIO.chatId,null); ELIO.verlauf=[]; ELIO.chatId=null; ELIO.bezug=null; elioBezugChipNeu(); ELIO.bilder=[]; ELIO.dateien=[]; ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
     if(!POP) elioDraw(false); elioPop(null); elioThumbs(); elioFiles();
     const ein=document.getElementById("elio-ein"); if(ein){ ein.value=""; ein.style.height="auto"; }
     const pill=document.getElementById("elio-pill"); if(pill)pill.classList.toggle("hat",!SR);
