@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.291">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.292">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -10581,13 +10581,13 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-adel{color:var(--on-sv,#4A4D55)}.elio-adel.sicher{width:auto;padding:0 12px;background:#E5484D;color:#fff;font:700 12px var(--font,system-ui,sans-serif);border-radius:16px}
     .elio-sinhalt{container-type:inline-size}
     /* Berichtsheft (Azubis) – Aufbau und Gelb wie die Ezubis-App; gefüllte Flächen, Auswahl als Tonfläche, keine Rahmen */
-    .elio-bh{--bhg:#F4D300;--bhton:rgba(244,211,0,.28);--bhtxt:#4A3F00;flex:1;min-height:0;overflow:auto;padding:4px 14px 40px;display:flex;flex-direction:column;gap:10px;scrollbar-gutter:stable}
+    .elio-bh{--bhg:#F4D300;--bhton:rgba(225,29,47,.12);--bhtxt:#B4232F;flex:1;min-height:0;overflow:auto;padding:4px 14px 40px;display:flex;flex-direction:column;gap:10px;scrollbar-gutter:stable}
     .elio-bh>*{flex:none}
     .elio-bhk{background:var(--sc-low,#f3f4f7);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
     .elio-bhk p{margin:0}
     .elio-bhstart b{font-size:15px}
     .elio-bhstart p{color:var(--on-sv);font-size:13.5px;line-height:1.45}
-    .elio-bhknopf{align-self:flex-start;height:40px;border:0;border-radius:20px;padding:0 18px;font:700 14px var(--font);cursor:pointer;background:var(--bhg);color:#1F1A00}
+    .elio-bhknopf{align-self:flex-start;height:40px;border:0;border-radius:20px;padding:0 18px;font:700 14px var(--font);cursor:pointer;background:var(--erot,#E11D2F);color:#fff}
     .elio-bhknopf:disabled{opacity:.6;cursor:default}
     .elio-bhlos{align-self:stretch;height:44px;border-radius:22px;font-size:14.5px}
     .elio-bhstil{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--on-sv);padding:0 4px}
@@ -10635,8 +10635,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-bhkop svg{width:16px;height:16px}
     .elio-bhkop.an{background:var(--bhton);color:var(--bhtxt)}
     .elio-bhfehler{background:rgba(225,29,47,.1);color:#B4232F;border-radius:12px;padding:10px 12px;font-size:13.5px}
-    @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .elio-bh{--bhton:rgba(244,211,0,.2);--bhtxt:#F4D300} :root:not([data-theme="light"]) .elio-bhtext{background:var(--sc-high)} :root:not([data-theme="light"]) .elio-bhfehler{color:#FCA5A5} }
-    :root[data-theme="dark"] .elio-bh{--bhton:rgba(244,211,0,.2);--bhtxt:#F4D300}
+    @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .elio-bh{--bhton:rgba(255,92,104,.2);--bhtxt:#FF8A93} :root:not([data-theme="light"]) .elio-bhtext{background:var(--sc-high)} :root:not([data-theme="light"]) .elio-bhfehler{color:#FCA5A5} }
+    :root[data-theme="dark"] .elio-bh{--bhton:rgba(255,92,104,.2);--bhtxt:#FF8A93}
     :root[data-theme="dark"] .elio-bhtext{background:var(--sc-high)}
     :root[data-theme="dark"] .elio-bhfehler{color:#FCA5A5}
     .elio-bhsum:empty{display:none}
@@ -10690,6 +10690,17 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .elio-bhplak.gr{color:#4ADE80} }
     :root[data-theme="dark"] .elio-bhplak.gr{color:#4ADE80}
     .elio-bhzeile span.elio-bhplak{flex:none;margin-left:0;font-size:11.5px;color:var(--bhtxt)}
+    .elio-bhlink{color:var(--erot,#E11D2F)}
+    .elio-bhdauer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .elio-bhdauer>span{font-size:13px;color:var(--on-sv);min-width:44px}
+    .elio-bhstep{display:flex;align-items:center;background:var(--sc-high,#e8e9ed);border-radius:16px;height:32px}
+    .elio-bhstep button{width:34px;height:32px;border:0;background:transparent;border-radius:16px;font:600 18px var(--font);color:var(--on-surface,#1b1e24);cursor:pointer}
+    .elio-bhstep button:hover:not(:disabled){background:var(--sc-highest,#e2e3e8)}
+    .elio-bhstep button:disabled{opacity:.35;cursor:default}
+    .elio-bhstep b{min-width:52px;text-align:center;font-size:13.5px}
+    .elio-bhseg{display:flex;background:var(--sc-high,#e8e9ed);border-radius:16px;padding:2px;gap:2px}
+    .elio-bhseg button{height:28px;border:0;background:transparent;border-radius:14px;padding:0 10px;font:600 12.5px var(--font);color:var(--on-surface,#1b1e24);cursor:pointer}
+    .elio-bhseg button.an{background:var(--bhton);color:var(--bhtxt)}
     /* Elio-Modul browser – automatisch im Kern-Stil eingesetzt */
     /* Browser */
     .elio-wnav{width:32px!important;height:32px!important;border-radius:50%!important}.elio-wnav svg{width:17px!important;height:17px!important}
@@ -13780,9 +13791,14 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   function elioBhEzKarte(k){ const ez=elioBhEzWoche(k); if(!ez||!(ez.betrieb.length||ez.schule.length||ez.anderes.length||ez.sig)||elioBhEzTage(ez)) return "";
     const blk=(t,L)=>L.length?`<div class="elio-bhezb"><b>${t}</b>${L.map(x=>`<div class="elio-bhtext">${esc0(x)}</div>`).join("")}</div>`:"";
     return `<div class="elio-bhk elio-bhez"><div class="elio-bhtk"><b>In Ezubis geschrieben</b>${ez.sig?'<span class="elio-bhplak gr">Signiert</span>':""}</div>${blk("Betrieb",ez.betrieb)}${blk("Schule",ez.schule)}${blk("Anderes",ez.anderes)}</div>`; }
+  /* Dauer wie in Ezubis: Stunden (+/−) und Minuten in Viertelstunden; später kommt sie aus dem Stundenzettel (ERP) */
+  function elioBhDauerHTML(t,ti){ const m=elioBhMin(t.dauer), h=Math.floor(m/60), mi=m%60;
+    return `<div class="elio-bhdauer"><span>Dauer</span><div class="elio-bhstep"><button data-elio="bhstd" data-t="${ti}" data-d="-1" title="Eine Stunde weniger"${h<=0?" disabled":""}>−</button><b>${h} Std.</b><button data-elio="bhstd" data-t="${ti}" data-d="1" title="Eine Stunde mehr"${h>=16?" disabled":""}>+</button></div>
+      <div class="elio-bhseg">${[0,15,30,45].map(x=>`<button class="${x===mi?"an":""}" data-elio="bhmin" data-t="${ti}" data-m="${x}">${x} Min.</button>`).join("")}</div></div>`; }
   function elioBhHTML(r){ const mo=elioBhMo(r), w=elioBhWoche(mo), st=elioBhStil(), k=elioBhKW(mo), lauf=ELIO._bhLauf||"", fe=ELIO._bhFehler||"", e=w.erg, ti=elioBhTagAkt(r,mo), t=w.tage[ti], ed=e?e.tage.find(x=>x.tag===ti):null;
     const leiste=elioBhLeiste(w,mo,ti), sumTxt=elioBhSumme(w), ezw=elioBhEzWoche(elioBhIso(mo)), ezT=elioBhEzTage(ezw), ezd=ezT?ezT[ti]:null;
-    const tagKarte=elioBhSchreibt(t.art)?`<div class="elio-bhk elio-bheintrag"><div class="elio-bhtk"><b>${elioBhArtName(t.art)}</b><label class="elio-bhbeg">Dauer<input class="elio-bhin" data-bh="dauer" data-t="${ti}" value="${esc0(t.dauer||"")}" inputmode="numeric" maxlength="5" placeholder="8:00"></label></div>
+    const tagKarte=elioBhSchreibt(t.art)?`<div class="elio-bhk elio-bheintrag"><div class="elio-bhtk"><b>${elioBhArtName(t.art)}</b></div>
+        ${elioBhDauerHTML(t,ti)}
         ${ezd?"":`<textarea class="elio-bhin elio-bhnotiz" data-bh="notiz" data-t="${ti}" rows="2" placeholder="Stichpunkte: Was hast du ${ti===((new Date().getDay()+6)%7)?"heute":"an dem Tag"} gemacht?">${esc0(t.notiz||"")}</textarea>`}
         ${ezd?`<div class="elio-bhezb"><div class="elio-bhtk"><b>In Ezubis geschrieben</b>${ezw.sig?'<span class="elio-bhplak gr">Signiert</span>':""}</div><div class="elio-bhtext">${esc0(ezd.text)}</div>${ezd.pos.length?`<span class="elio-bhpos">Rahmenplan: ${esc0(ezd.pos.join(", "))}</span>`:""}</div>`:""}
         ${ed?`<div class="elio-bhtext">${esc0(ed.text)}</div><div class="elio-bhfuss">${ed.positionen.length?`<span class="elio-bhpos">Rahmenplan: ${esc0(ed.positionen.join(", "))}</span>`:""}<button class="elio-bhkop" data-elio="bhkopie" data-k="t${ti}" title="Text kopieren">${ELIO_BH_KOPIE}<span>Kopieren</span></button></div>`:""}</div>`
@@ -13833,6 +13849,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
         bhstart:()=>{ const r=elioBhAkt(); if(!r) return; r.ansicht=r.ansicht==="ztext"?"zusatz":""; ELIO._bhFehler=""; elioSeiteFill(); },
         bhkw:t=>{ const r=elioBhAkt(); if(!r) return; r.tag=null; r.mo=elioBhIso(elioBhPlus(elioBhMo(r),7*(+t.dataset.d||0))); ELIO._bhFehler=""; elioSeiteFill(); },
         bhart:t=>{ const r=elioBhAkt(); if(!r) return; const i=+t.dataset.t; elioBhSetze(elioBhMo(r),x=>{ const T=x.tage[i]; if(!T) return; T.art=t.dataset.a; if(elioBhSchreibt(T.art)&&!T.dauer) T.dauer="8:00"; }); elioBhNeu(); },
+        bhstd:t=>{ const r=elioBhAkt(); if(!r) return; const i=+t.dataset.t; elioBhSetze(elioBhMo(r),x=>{ const T=x.tage[i]; if(!T) return; const m=elioBhMin(T.dauer); T.dauer=elioBhStd(Math.max(0,Math.min(16*60+45,m+60*(+t.dataset.d)))); }); elioBhNeu(); },
+        bhmin:t=>{ const r=elioBhAkt(); if(!r) return; const i=+t.dataset.t; elioBhSetze(elioBhMo(r),x=>{ const T=x.tage[i]; if(!T) return; const m=elioBhMin(T.dauer); T.dauer=elioBhStd(Math.floor(m/60)*60+(+t.dataset.m)); }); elioBhNeu(); },
         bhschreib:()=>elioBhSchreiben(),
         bhkopie:t=>elioBhKopieren(t) } } });
   /* Elio-Modul Browser – Webseite neben dem Chat: echtes Fenster angedockt an den Seitenbereich, Zurück/Vor über eigene Liste. Teile: elioWebFenster, elioWebAndock, elioWebMerk, elioWebGeh.
@@ -15855,7 +15873,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.291 · 11.12.2026";
+const APP_VERSION="1.97.292 · 11.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};

@@ -196,9 +196,14 @@
   function elioBhEzKarte(k){ const ez=elioBhEzWoche(k); if(!ez||!(ez.betrieb.length||ez.schule.length||ez.anderes.length||ez.sig)||elioBhEzTage(ez)) return "";
     const blk=(t,L)=>L.length?`<div class="elio-bhezb"><b>${t}</b>${L.map(x=>`<div class="elio-bhtext">${esc0(x)}</div>`).join("")}</div>`:"";
     return `<div class="elio-bhk elio-bhez"><div class="elio-bhtk"><b>In Ezubis geschrieben</b>${ez.sig?'<span class="elio-bhplak gr">Signiert</span>':""}</div>${blk("Betrieb",ez.betrieb)}${blk("Schule",ez.schule)}${blk("Anderes",ez.anderes)}</div>`; }
+  /* Dauer wie in Ezubis: Stunden (+/−) und Minuten in Viertelstunden; später kommt sie aus dem Stundenzettel (ERP) */
+  function elioBhDauerHTML(t,ti){ const m=elioBhMin(t.dauer), h=Math.floor(m/60), mi=m%60;
+    return `<div class="elio-bhdauer"><span>Dauer</span><div class="elio-bhstep"><button data-elio="bhstd" data-t="${ti}" data-d="-1" title="Eine Stunde weniger"${h<=0?" disabled":""}>−</button><b>${h} Std.</b><button data-elio="bhstd" data-t="${ti}" data-d="1" title="Eine Stunde mehr"${h>=16?" disabled":""}>+</button></div>
+      <div class="elio-bhseg">${[0,15,30,45].map(x=>`<button class="${x===mi?"an":""}" data-elio="bhmin" data-t="${ti}" data-m="${x}">${x} Min.</button>`).join("")}</div></div>`; }
   function elioBhHTML(r){ const mo=elioBhMo(r), w=elioBhWoche(mo), st=elioBhStil(), k=elioBhKW(mo), lauf=ELIO._bhLauf||"", fe=ELIO._bhFehler||"", e=w.erg, ti=elioBhTagAkt(r,mo), t=w.tage[ti], ed=e?e.tage.find(x=>x.tag===ti):null;
     const leiste=elioBhLeiste(w,mo,ti), sumTxt=elioBhSumme(w), ezw=elioBhEzWoche(elioBhIso(mo)), ezT=elioBhEzTage(ezw), ezd=ezT?ezT[ti]:null;
-    const tagKarte=elioBhSchreibt(t.art)?`<div class="elio-bhk elio-bheintrag"><div class="elio-bhtk"><b>${elioBhArtName(t.art)}</b><label class="elio-bhbeg">Dauer<input class="elio-bhin" data-bh="dauer" data-t="${ti}" value="${esc0(t.dauer||"")}" inputmode="numeric" maxlength="5" placeholder="8:00"></label></div>
+    const tagKarte=elioBhSchreibt(t.art)?`<div class="elio-bhk elio-bheintrag"><div class="elio-bhtk"><b>${elioBhArtName(t.art)}</b></div>
+        ${elioBhDauerHTML(t,ti)}
         ${ezd?"":`<textarea class="elio-bhin elio-bhnotiz" data-bh="notiz" data-t="${ti}" rows="2" placeholder="Stichpunkte: Was hast du ${ti===((new Date().getDay()+6)%7)?"heute":"an dem Tag"} gemacht?">${esc0(t.notiz||"")}</textarea>`}
         ${ezd?`<div class="elio-bhezb"><div class="elio-bhtk"><b>In Ezubis geschrieben</b>${ezw.sig?'<span class="elio-bhplak gr">Signiert</span>':""}</div><div class="elio-bhtext">${esc0(ezd.text)}</div>${ezd.pos.length?`<span class="elio-bhpos">Rahmenplan: ${esc0(ezd.pos.join(", "))}</span>`:""}</div>`:""}
         ${ed?`<div class="elio-bhtext">${esc0(ed.text)}</div><div class="elio-bhfuss">${ed.positionen.length?`<span class="elio-bhpos">Rahmenplan: ${esc0(ed.positionen.join(", "))}</span>`:""}<button class="elio-bhkop" data-elio="bhkopie" data-k="t${ti}" title="Text kopieren">${ELIO_BH_KOPIE}<span>Kopieren</span></button></div>`:""}</div>`
@@ -249,5 +254,7 @@
         bhstart:()=>{ const r=elioBhAkt(); if(!r) return; r.ansicht=r.ansicht==="ztext"?"zusatz":""; ELIO._bhFehler=""; elioSeiteFill(); },
         bhkw:t=>{ const r=elioBhAkt(); if(!r) return; r.tag=null; r.mo=elioBhIso(elioBhPlus(elioBhMo(r),7*(+t.dataset.d||0))); ELIO._bhFehler=""; elioSeiteFill(); },
         bhart:t=>{ const r=elioBhAkt(); if(!r) return; const i=+t.dataset.t; elioBhSetze(elioBhMo(r),x=>{ const T=x.tage[i]; if(!T) return; T.art=t.dataset.a; if(elioBhSchreibt(T.art)&&!T.dauer) T.dauer="8:00"; }); elioBhNeu(); },
+        bhstd:t=>{ const r=elioBhAkt(); if(!r) return; const i=+t.dataset.t; elioBhSetze(elioBhMo(r),x=>{ const T=x.tage[i]; if(!T) return; const m=elioBhMin(T.dauer); T.dauer=elioBhStd(Math.max(0,Math.min(16*60+45,m+60*(+t.dataset.d)))); }); elioBhNeu(); },
+        bhmin:t=>{ const r=elioBhAkt(); if(!r) return; const i=+t.dataset.t; elioBhSetze(elioBhMo(r),x=>{ const T=x.tage[i]; if(!T) return; const m=elioBhMin(T.dauer); T.dauer=elioBhStd(Math.floor(m/60)*60+(+t.dataset.m)); }); elioBhNeu(); },
         bhschreib:()=>elioBhSchreiben(),
         bhkopie:t=>elioBhKopieren(t) } } });
