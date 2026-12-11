@@ -110,6 +110,19 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
   Gerät, erscheint es sofort auf den anderen (Laptop, Firmen-PC, Handy). Also Server schickt Änderungen aktiv
   (WebSocket oder Server-Sent Events), Ziel unter etwa 1 s, kein Abfragen im Takt mehr.
 
+## Plugin „Berichtsheft“ (geplant, Max 11.12.2026)
+
+- **Nur für Azubis.** Erkannt über die Stufe in der Mitarbeiterliste: `maStufe(m).k==="azubi"` (zeigt „Azubi · 3. Lehrjahr“,
+  nach Ausbildungsende automatisch Geselle). Keine neue Rolle nötig.
+- **Stil lernen:** Der Azubi exportiert einmal sein Berichtsheft aus der Ezubis-App als PDF und gibt es Elio. Elio liest daraus
+  Tagesberichte und Zusatzberichte (Wochenberichte), merkt sich die Beispiele **beim jeweiligen Azubi** und schreibt danach in
+  seinem Stil. Nur der Azubi selbst sieht seine Beispiele.
+- **Ausgabe:** als Text mit Kopieren-Knopf (Ezubis hat keine Schnittstelle), sauber getrennt mit Datum, KW und Titel –
+  Aufbau wie in Ezubis (Max schickt noch, wie Ezubis das unterteilt).
+- **Zusatzbericht:** Elio sucht aus den Tagesberichten der Woche ein Thema, das noch nicht behandelt wurde, und arbeitet es aus.
+- **Woher der Inhalt kommt:** erst mit ERP (SCC) und nexilo – dann sucht Elio im Hintergrund anhand des Azubis und des Datums,
+  wo er war: Auftrag, Stundenzettel-Text usw. **Deshalb wird das Plugin erst freigeschaltet, wenn ERP und nexilo angebunden sind.**
+
 ## Offene Punkte (Stand 11.12.2026)
 
 1. Claudes Menüs für Dashboard, Docs, Sheets und Whiteboard 1:1 ansehen (mit Max am Firmen-PC in Chrome) und
