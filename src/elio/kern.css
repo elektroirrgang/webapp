@@ -357,6 +357,7 @@
     .elio-ptr{width:1px;height:20px;background:color-mix(in srgb,var(--on-surface,#1b1b1f) 14%,transparent);margin:0 4px;flex:none}
     .elio-pfrag{height:34px;padding:0 12px;border:0;border-radius:9px;background:var(--sc-low,#F5F5F7);color:var(--on-surface,#1b1b1f);font:600 13px var(--font,system-ui,sans-serif);display:flex;align-items:center;gap:6px;cursor:pointer;flex:none;white-space:nowrap}
     .elio-pfrag svg{width:16px;height:16px}.elio-pfrag:hover{background:var(--sc,#EFF0F3)}
+    .elio-pille.eng .elio-pfrag{width:34px;padding:0;justify-content:center}.elio-pille.eng .elio-pfrag span{display:none}.elio-pille.eng2 .elio-pkc{display:none}.elio-pille.eng2 .elio-pkm{min-width:30px;padding:0 5px}
     .elio-swr{display:grid;grid-template-columns:repeat(6,28px);gap:8px;padding:6px 10px 8px}
     .elio-swb{width:28px;height:28px;border:0;border-radius:50%;background:var(--c);cursor:pointer;padding:0}.elio-swb:hover{transform:scale(1.12)}
     .elio-mleer{padding:8px 12px;font-size:12.5px;color:var(--on-sv,#4A4D55)}
