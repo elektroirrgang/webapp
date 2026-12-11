@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.321">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.322">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -11606,9 +11606,9 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       if(i>=worte.length){ m.text=m.voll; m.streaming=false; ELIO.streamt=false; elioArbeitet(); elioBody(); elioRunter(); elioDotSag((m.ausgaben&&m.ausgaben.length)?"Fertig – rechts im Seitenbereich":"Fertig",1800); elioDotSetz(); return; }
       const b=document.getElementById("elio-body"), unten=!b||b.scrollHeight-b.scrollTop-b.clientHeight<90;   /* wer hochgescrollt hat, wird nicht runtergerissen */
       m.text+=worte[i++];
-      /* in einer Rechenkarte Zeile für Zeile statt Wort für Wort (Max 11.12.2026: „das flackert ganz schnell“) */
+      /* Rechenkarte steht sofort ganz da – nicht mittippen (Max 11.12.2026: „10 Sekunden warten, bis die ganze Zeichnung da ist, macht keinen Sinn“) */
       const inRk=()=>{ const t=m.text, f=t.split("```").length-1; return f%2===1&&/^rechnung/i.test(t.slice(t.lastIndexOf("```")+3)); };
-      if(inRk()) while(i<worte.length&&!/\n/.test(worte[i-1])) m.text+=worte[i++];
+      while(i<worte.length&&inRk()) m.text+=worte[i++];
       let tx=e.firstElementChild; if(!tx||!tx.classList.contains("elio-txt")){ e.innerHTML=`<div class="elio-txt"></div>`; tx=e.firstElementChild; }
       elioAbgleich(tx,elioAbsatz(m.text)); if(unten) elioRunter(); else elioRunterKnopf();
       setTimeout(schritt,22+Math.random()*45); };
@@ -16604,7 +16604,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.321 · 11.12.2026";
+const APP_VERSION="1.97.322 · 11.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
