@@ -254,6 +254,15 @@ Bilder: `dokument_start.jpg` und die übrigen `dokument_*.jpg`.
   - `⋯`: Wörter und Zeichen in diesem Tab, Schriftarten (Serif …)
   - **Claude fragen**
 - **Unten rechts:** Zoom.
+- **Kommentare:**
+  - Markierte Wörter erscheinen gelb hinterlegt, und rechts am Absatz steht ein Zähler (Sprechblase und Anzahl).
+  - In der Kopfzeile öffnet „Alle Kommentare anzeigen“ eine Leiste. Ihr Kopf hat einen Filter, `⋯` mit
+    „Kommentare ausblenden“ (Alt+Umschalt+C) und ein Schließen-X.
+  - Jeder Kommentar zeigt das zitierte Stück Text, Autor, Uhrzeit, Reaktion (Emoji), `⋯` und Erledigt (Haken).
+  - Unter jedem Kommentar steht das Antwortfeld **„Claude um Bearbeitung bitten“**. Eine Antwort im Faden geht also
+    direkt als Auftrag an Claude.
+
+  Bilder: `dokument_kommentar.jpg`, `dokument_kommentare_menü.jpg`.
 
 ### Whiteboard
 
@@ -289,9 +298,19 @@ Bild: `data_start.jpg`
 
 - Leer zeigt es nur „Nothing here yet“ und unten die Pille mit **„Claude fragen“**. Ein Dashboard entsteht
   ausschließlich über Claude. Eigene Werkzeuge zum Bauen gibt es nicht.
+- **Gefüllt** (Testinhalt: zwei Kennzahlen und ein Balkendiagramm, `data_gefüllt.jpg`):
+  - **Leiste über der Seite:** links „Gerade aktualisiert“ (wie frisch die Daten sind), rechts drei Knöpfe:
+    Eigenschaften, Verlauf und Quellen (mit der Anzahl der Quellen).
+  - **Zahlen sind gestrichelt unterstrichen**, wenn die Quellen offen sind. Antippen zeigt die Herkunft.
+  - **Quellen** (unten aufklappend): „Dateien“ mit Stand („jetzt“), „Berechnungen“ mit Ergebnis (Prüfungen gesamt 86).
+    → `data_quellen.jpg`
+  - **Verlauf:** Auto-Veröffentlichen an/aus, Versionen werden automatisch gespeichert. → `data_verlauf.jpg`
+  - **Eigenschaften:** Designsystem (Standard-Look), Stil mit Diagrammfarben, Seitenfarbe und Schriftart.
+    → `data_eigenschaften.jpg`
+  - **Pille unten:** Auswahl, Stift, Claude fragen. Der Stift fragt beim ersten Mal „Claude bitten, dieses Artefakt
+    bearbeitbar zu machen?“. Erst danach kann man selbst etwas ändern. → `data_stift.jpg`
 
 ## Offen
 
-- Nicht angesehen: das Formatmenü beim Markieren von Text im Dokument, ein gefülltes Dashboard mit Quellen-Leiste,
-  die Kommentar-Leiste mit Fäden.
+- Nicht angesehen: das Menü beim Markieren von Text im Dokument. Im Test-Browser ließ sich nicht in den Text klicken.
 - Foto-Werkzeug: was Claude dort kann.
