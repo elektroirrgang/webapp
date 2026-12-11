@@ -67,6 +67,14 @@ und eigene Konstanten anlegen. Felder: siehe `LIESMICH.md`.
   Preisliste, alle Funktionen aus `ELIO_FX` zum Einfügen, „Formel von Elio erklären lassen“). Alle 28 Funktionen in `ELIO_FX`
   sind gegen IronCalc (Sprache de) geprüft – neue nur nach Test aufnehmen. Behoben: Enter im fx-Feld schrieb die Formel per
   „blur“ ein zweites Mal in die Zelle darunter.
+- **Dokument Stufe 1 (1.97.280, Max 11.12.2026):** Pille wie Claude: Absatzformat, F K U S, Textfarbe und Hervorheben (Farbwähler;
+  gespeichert als `--zf`/`--zb` am Text, im Dark Mode gespiegelt, beim Export echte Farbe), Listen ˅ (Aufzählung, Nummeriert, Checkliste
+  `ul.dk-check`/`li[data-ok]`), Einfügen ˅ (Tabelle, Zitat, Codeblock, Trennlinie, Inhaltsverzeichnis `nav.dk-ivz` – aktualisiert sich,
+  Datum- und Status-Chip `[data-dk]`), ⋯ (Wörter/Zeichen, Schriftart Standard/Serif/Schreibmaschine in `inhalt.schrift`, Rückgängig).
+  Text markieren → Leiste „Elio fragen“ → Eingabe direkt an der Stelle (Variante B), geht mit dem Text in den Chat, Elio ändert per
+  `ersetzen`. Markdown kennt jetzt `- [ ]`/`- [x]`, `>`, ```` ``` ````, `---`, `~~…~~`, `[Status: …]`. Pille zu breit (schmaler
+  Seitenbereich): „Elio fragen“ nur als Symbol, dann ohne Menü-Pfeile (`elioPilleEng`, gilt für alle Werkzeuge).
+  Stufe 2 offen: Kommentare (Faden an Elio), Reiter, Vorschlagen-Modus, Suchen, Zoom, `@Elio` in leerer Zeile.
 
 ## Modelle, Werkzeuge, Skills, Rechte
 

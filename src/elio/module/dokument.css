@@ -12,3 +12,35 @@
     .elio-dok table{border-collapse:collapse;margin:8px 0 14px;font-size:14px}.elio-dok th,.elio-dok td{padding:6px 10px;border-bottom:1px solid color-mix(in srgb,var(--on-surface,#1b1b1f) 12%,transparent);text-align:left}
     .elio-dok th{background:var(--sc-low,#F5F5F7)}
     .elio-dks{padding-bottom:64px}
+    /* Stufe 1 wie Claude (Max 11.12.2026): Farben mit Dark Mode, Checkliste, Zitat, Code, Chips, Inhaltsverzeichnis, Schriftarten, Markier-Leiste */
+    .elio-dok [style*="--zf"]{color:var(--zfa,var(--zf))}.elio-dok [style*="--zb"]{background:var(--zba,var(--zb));border-radius:3px}
+    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .elio-dok *{--zfa:var(--zfd);--zba:var(--zbd)}}
+    :root[data-theme="dark"] .elio-dok *{--zfa:var(--zfd);--zba:var(--zbd)}
+    .elio-dok ul.dk-check{list-style:none;padding-left:2px}
+    .elio-dok ul.dk-check>li{position:relative;padding-left:28px}
+    .elio-dok ul.dk-check>li::before{content:"";position:absolute;left:2px;top:.28em;width:16px;height:16px;border-radius:5px;box-sizing:border-box;cursor:pointer;
+      box-shadow:inset 0 0 0 1.8px color-mix(in srgb,var(--on-surface,#1b1b1f) 45%,transparent)}
+    .elio-dok ul.dk-check>li[data-ok="1"]::before{box-shadow:none;background:#2563EB url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/12px no-repeat}
+    .elio-dok ul.dk-check>li[data-ok="1"]{color:var(--on-sv,#4A4D55);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--on-surface,#1b1b1f) 40%,transparent)}
+    .elio-dok blockquote{margin:0 0 10px;padding:2px 14px;border-radius:0 10px 10px 0;background:color-mix(in srgb,var(--on-surface,#1b1b1f) 5%,transparent);color:var(--on-sv,#4A4D55);box-shadow:inset 3px 0 0 color-mix(in srgb,var(--on-surface,#1b1b1f) 22%,transparent)}
+    .elio-dok pre{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--on-surface,#1b1b1f) 6%,transparent);font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap}
+    .elio-dok hr{border:0;height:1px;background:color-mix(in srgb,var(--on-surface,#1b1b1f) 14%,transparent);margin:16px 0}
+    .dk-chip{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:11px;font-size:13px;font-weight:600;line-height:22px;vertical-align:baseline;cursor:pointer;user-select:none;white-space:nowrap}
+    .dk-datum{background:color-mix(in srgb,#2563EB 13%,transparent);color:color-mix(in srgb,#2563EB 80%,var(--on-surface,#1b1b1f))}
+    .dk-status{background:color-mix(in srgb,var(--f,#5F6368) 17%,transparent);color:color-mix(in srgb,var(--f,#5F6368) 78%,var(--on-surface,#1b1b1f))}
+    .elio-dok nav.dk-ivz{display:block;margin:0 0 14px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--on-surface,#1b1b1f) 5%,transparent);cursor:default}
+    .elio-dok nav.dk-ivz b{display:block;font-size:13px;color:var(--on-sv,#4A4D55);margin-bottom:4px}
+    .elio-dok nav.dk-ivz a{display:block;color:inherit;text-decoration:none;padding:1px 0;cursor:pointer}.elio-dok nav.dk-ivz a:hover{text-decoration:underline}
+    .elio-dok nav.dk-ivz .l2{padding-left:14px}.elio-dok nav.dk-ivz .l3{padding-left:28px;font-size:14px}.elio-dok nav.dk-ivz i{color:var(--on-sv,#4A4D55)}
+    .elio-dok.s-serif{font-family:Georgia,"Times New Roman",serif}.elio-dok.s-mono{font-family:"Courier New",ui-monospace,Consolas,monospace}
+    .dk-sf.s-serif{font-family:Georgia,serif}.dk-sf.s-mono{font-family:"Courier New",monospace}
+    .elio-dok mark.dk-frage{background:color-mix(in srgb,#2563EB 22%,transparent);color:inherit;border-radius:3px}
+    .elio-dkml{position:fixed;z-index:2147483500;display:flex;padding:4px;border-radius:12px;background:var(--sc-high,#F1F3F4);box-shadow:0 6px 18px rgba(0,0,0,.2),0 1px 4px rgba(0,0,0,.1)}
+    .elio-dkml button{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 9px;border:0;border-radius:9px;background:transparent;color:var(--on-surface,#1b1b1f);font:600 13.5px var(--font,system-ui,sans-serif);cursor:pointer}
+    .elio-dkml button:hover{background:color-mix(in srgb,var(--on-surface,#1b1b1f) 8%,transparent)}.elio-dkml svg{width:17px;height:17px}
+    .elio-dkmk{position:fixed;z-index:2147483500;width:360px;max-width:calc(100vw - 16px);box-sizing:border-box;padding:10px;border-radius:16px;background:var(--sc-high,#F1F3F4);box-shadow:0 10px 28px rgba(0,0,0,.22),0 2px 6px rgba(0,0,0,.1)}
+    .elio-dkmkz{font-size:12.5px;color:var(--on-sv,#4A4D55);padding:0 4px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .elio-dkmkf{display:flex;gap:6px}.elio-dkmkf input{flex:1;min-width:0;height:38px;box-sizing:border-box;padding:0 12px;border:0;border-radius:11px;background:var(--surface,#fff);color:var(--on-surface,#1b1b1f);font:14px var(--font,system-ui,sans-serif);outline:none}
+    .elio-dkmkf button{flex:none;width:38px;height:38px;border:0;border-radius:50%;background:var(--erot,#C8102E);color:#fff;display:grid;place-items:center;cursor:pointer}.elio-dkmkf svg{width:18px;height:18px}
+    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .elio-dkml,:root:not([data-theme="light"]) .elio-dkmk{background:var(--sc-highest,#353537)}}
+    :root[data-theme="dark"] .elio-dkml,:root[data-theme="dark"] .elio-dkmk{background:var(--sc-highest,#353537)}

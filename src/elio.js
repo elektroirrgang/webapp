@@ -1953,7 +1953,11 @@
   function elioAusInhalt(t){ const r=elioAusGet(t.aid); if(!r) return `<div class="elio-sleer"><p>Diese Ausgabe gibt es nicht mehr.</p></div>`;
     const m=elioModulVon(r.art); return m?m.html(r):`<div class="elio-sleer"><p>Für diese Ausgabe fehlt das Modul.</p></div>`; }
   function elioAusNach(t){ const r=elioAusGet(t.aid); if(!r) return; ELIO._ausAkt=r.id; elioAusStatusZeigen(); if(!(ELIO._ausLetzt||{})[r.id]) elioAusLetztMerken(r);
-    const m=elioModulVon(r.art); if(m&&m.nach) m.nach(r); }
+    const m=elioModulVon(r.art); if(m&&m.nach) m.nach(r); elioPilleEng(); }
+  /* Pille zu breit für den Seitenbereich: „Elio fragen“ nur noch als Symbol, damit es immer sichtbar bleibt (wie Claude: immer rechts in der Pille) */
+  function elioPilleEng(){ const p=document.querySelector("#elio-panel .elio-pille,.elio-seite .elio-pille,.elio-pille"); if(!p) return;
+    const pruef=()=>{ p.classList.remove("eng","eng2"); if(p.scrollWidth>p.clientWidth+1) p.classList.add("eng"); if(p.scrollWidth>p.clientWidth+1) p.classList.add("eng2"); }; pruef();
+    if(window.ResizeObserver&&!p._ro){ p._ro=new ResizeObserver(pruef); p._ro.observe(p.parentElement||p); } }
   function elioAusAbbau(){ ELIO_MODULE.forEach(m=>{ if(m.abbau) m.abbau(); }); ELIO._ausAkt=null; const ein=document.getElementById("elio-ein"); if(ein&&/^Elio zu „/.test(ein.placeholder)) ein.placeholder=ELIO_PH[0]; }
   function elioDownload(blob,name){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),3000); }
   const elioDateiname=s=>String(s||"Elio").replace(/[\\/:*?"<>|#&'%]+/g," ").replace(/\s+/g," ").trim().slice(0,80)||"Elio";
@@ -1970,7 +1974,7 @@
   const elioPk=(p,v,ic,tt,txt,kl)=>`<button class="elio-pk${kl?" "+kl:""}" data-p="${p}" data-v="${v||""}" title="${esc0(tt)}">${ic?sv(ic):`<span class="elio-pkt">${txt}</span>`}</button>`;
   const elioPm=(m,ic,tt,txt)=>`<button class="elio-pk elio-pkm" data-elio="pmenu" data-m="${m}" title="${esc0(tt)}">${ic?sv(ic):`<span class="elio-pkt">${txt}</span>`}<span class="elio-pkc">${sv(I_CHEV)}</span></button>`;
   const ELIO_PTR='<i class="elio-ptr"></i>';
-  function elioPille(inhalt){ return `<div class="elio-pille" role="toolbar">${inhalt}${inhalt?ELIO_PTR:""}<button class="elio-pfrag" data-elio="ausfrag">${sv(I_FRAG)}<span>Elio fragen</span></button></div>`; }
+  function elioPille(inhalt){ return `<div class="elio-pille" role="toolbar">${inhalt}${inhalt?ELIO_PTR:""}<button class="elio-pfrag" data-elio="ausfrag" title="Elio fragen">${sv(I_FRAG)}<span>Elio fragen</span></button></div>`; }
   /* Bausteine für die Klappmenüs der Werkzeugleiste – die Menüs selbst liefern die Module (menues) */
   const elioMenuPunkt=(p,v,t,ic)=>`<button class="elio-mi" data-p="${p}" data-v="${v}">${ic?sv(ic):""}<span>${t}</span></button>`;
   const elioFarbwahl=(p,L,leer)=>`<div class="elio-swr">${L.map(c=>`<button class="elio-swb" data-p="${p}" data-v="${c}" style="--c:${c}" title="${c}"></button>`).join("")}</div>${elioMenuPunkt(p,"",leer)}`;
