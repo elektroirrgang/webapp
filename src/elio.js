@@ -638,7 +638,7 @@
   function elioSichern(){ if(!ELIO.verlauf.length) return;
     const id=ELIO.chatId||("c"+Date.now()); ELIO.chatId=id;
     const erste=ELIO.verlauf.find(m=>m.von==="ich"); const titel=((erste&&elioBezugTeil(erste.text)[0])||"Gespräch").slice(0,48)||"Foto-Frage";
-    const verlauf=ELIO.verlauf.filter(m=>!m.lade).map(m=>({von:m.von,text:(m.von==="elio")?(m.voll||m.text):m.text,quellen:m.quellen||null,aktion:m.aktion||null,ausgaben:m.ausgaben||null,karten:m.karten||null,schritte:m.schritte||null,dauer:m.dauer||null,abgebrochen:!!m.abgebrochen,z:m.z||null,bew:m.bew||null,bilder:m.bilder||null,dateien:m.dateien||null,fehler:!!m.fehler,zustimmung:!!m.zustimmung,vorschau:!!m.vorschau}));
+    const verlauf=ELIO.verlauf.filter(m=>!m.lade).map(m=>({von:m.von,text:(m.von==="elio")?(m.voll||m.text):m.text,quellen:m.quellen||null,aktion:m.aktion||null,ausgaben:m.ausgaben||null,karten:m.karten||null,schritte:m.schritte||null,dauer:m.dauer||null,abgebrochen:!!m.abgebrochen,z:m.z||null,bew:m.bew||null,bewGrund:m.bewGrund||null,bilder:m.bilder||null,dateien:m.dateien||null,fehler:!!m.fehler,zustimmung:!!m.zustimmung,vorschau:!!m.vorschau}));
     const alt=ELIO.chats.find(c=>c.id===id), ger=Array.from(new Set([...((alt&&alt.geraete)||[]),elioGeraet()]));
     /* Nur wenn sich wirklich etwas geändert hat, rückt der Chat nach oben (Max 11.12.2026: beim bloßen Wechseln sprang die Liste) */
     const sigV=V=>JSON.stringify((V||[]).map(m=>[m.von,m.text||"",(m.bilder||[]).length,(m.dateien||[]).length,(m.ausgaben||[]).length])), gleich=!!alt&&sigV(alt.verlauf)===sigV(verlauf), bezGleich=!!alt&&JSON.stringify(alt.bezug||null)===JSON.stringify(ELIO.bezug||null);
@@ -658,7 +658,7 @@
     ELIO.reiter=z?z.reiter:[]; ELIO.reiterAkt=z?z.akt:null; ELIO.seite=!!(z&&z.seite&&z.reiter.length); ELIO.seiteVoll=!!(ELIO.seite&&z.voll);
     try{ elioSeiteFill(); }catch(e){} }
   function elioChatOeffnen(id){ elioSichern(); const c=ELIO.chats.find(x=>String(x.id)===String(id)); if(!c) return; const _alt=ELIO.chatId;
-    ELIO.verlauf=(c.verlauf||[]).map(m=>({von:m.von,text:m.text,quellen:m.quellen,aktion:m.aktion,ausgaben:m.ausgaben,karten:m.karten,schritte:m.schritte,dauer:m.dauer,abgebrochen:m.abgebrochen,z:m.z,bew:m.bew,bilder:m.bilder,dateien:m.dateien,fehler:m.fehler,zustimmung:m.zustimmung,vorschau:m.vorschau}));
+    ELIO.verlauf=(c.verlauf||[]).map(m=>({von:m.von,text:m.text,quellen:m.quellen,aktion:m.aktion,ausgaben:m.ausgaben,karten:m.karten,schritte:m.schritte,dauer:m.dauer,abgebrochen:m.abgebrochen,z:m.z,bew:m.bew,bewGrund:m.bewGrund,bilder:m.bilder,dateien:m.dateien,fehler:m.fehler,zustimmung:m.zustimmung,vorschau:m.vorschau}));
     ELIO.chatId=c.id; ELIO.bezug=c.bezug||null; if(POP) elioSeiteWechsel(_alt,c.id); elioBezugChipNeu(); ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
     if(!POP) elioDraw(false); elioPop(null); elioBody(); elioRunter(); elioDrawFill(); elioHistPush(String(c.id)); elioKopfFill(); elioUiSichern(); }
   function elioLeeren(){ elioWegMerk(ELIO.chats.map(c=>String(c.id))); ELIO.chats=[]; try{ localStorage.removeItem("elio_chats"); }catch(e){}
@@ -1352,10 +1352,13 @@
   function elioAktHTML2(m,mi){ const zt=m.z?`<span class="elio-mzeit" title="${esc0(new Date(m.z).toLocaleString("de-DE"))}">${elioVorZeit(m.z)}</span>`:"";
     const b=(a,ic,t,x)=>`<button class="elio-mak${x||""}" data-elio="${a}" data-mi="${mi}" title="${t}" aria-label="${t}">${ic}</button>`;
     if(m.von==="ich") return `<div class="elio-makt ich">${zt}${b("mkop",sv(I_KOPIE),"Kopieren")}${m.text?b("medit",sv(I_STIFT),"Bearbeiten"):""}</div>`;
-    return `<div class="elio-makt">${b("mkop",sv(I_KOPIE),"Kopieren")}${b("mlies",sv(I_LAUT),"Vorlesen")}${b("mbew",sv(I_DHOCH),"Gute Antwort",m.bew==="hoch"?" an":"").replace('data-elio="mbew"','data-elio="mbew" data-b="hoch"')}${b("mbew",sv(I_DRUNTER),"Schlechte Antwort",m.bew==="runter"?" an":"").replace('data-elio="mbew"','data-elio="mbew" data-b="runter"')}${zt}</div>`; }
+    return `<div class="elio-makt">${b("mkop",sv(I_KOPIE),"Kopieren")}${b("mlies",sv(I_LAUT),"Vorlesen")}${b("mbew",sv(m.bew==="hoch"?I_DHOCH.replace(/<path /g,'<path fill="currentColor" '):I_DHOCH),"Gute Antwort",m.bew==="hoch"?" an":"").replace('data-elio="mbew"','data-elio="mbew" data-b="hoch"')}${b("mbew",sv(m.bew==="runter"?I_DRUNTER.replace(/<path /g,'<path fill="currentColor" '):I_DRUNTER),"Schlechte Antwort",m.bew==="runter"?" an":"").replace('data-elio="mbew"','data-elio="mbew" data-b="runter"')}${zt}</div>`; }
   function elioBlase(m,mi){ const h=elioBlase0(m,mi); if(m.von==="sys"||m.streaming||m.vorschau||!h) return h;
     if(m.von==="ich"&&ELIO._edit===mi) return `<div class="elio-mw ich"><div class="elio-medit"><textarea id="elio-medit" rows="2">${esc0(elioBezugTeil(m.text)[0])}</textarea><div class="elio-meditk"><button class="elio-keyb" data-elio="meditzu">Abbrechen</button><button class="elio-keyb prim" data-elio="meditok" data-mi="${mi}">Senden</button></div></div></div>`;
-    return `<div class="elio-mw ${m.von==="ich"?"ich":"elio"}">${h}${m.abgebrochen&&!m.text?"":elioAktHTML2(m,mi)}</div>`; }
+    const bew=m.von!=="elio"?"":ELIO._bewOffen===mi?`<div class="elio-bew"><b>Was hat nicht gepasst?</b><div class="elio-bewg">${["Fachlich falsch","Frage nicht beantwortet","Zu lang","Zu ungenau","Anderes"].map(x=>`<button class="elio-bewc" data-elio="bewgrund">${x}</button>`).join("")}</div>
+        <textarea id="elio-bewtxt" rows="2" placeholder="Was soll Elio besser machen? (freiwillig)"></textarea><div class="elio-meditk"><button class="elio-keyb" data-elio="bewzu">Abbrechen</button><button class="elio-keyb prim" data-elio="bewok" data-mi="${mi}">An Elio senden</button></div></div>`
+      :ELIO._bewDank===mi?`<div class="elio-bewdank">Danke für die Rückmeldung</div>`:"";
+    return `<div class="elio-mw ${m.von==="ich"?"ich":"elio"}">${h}${m.abgebrochen&&!m.text?"":elioAktHTML2(m,mi)}${bew}</div>`; }
   function elioBlase0(m,mi){
     if(m.von==="sys"){ return `<div class="elio-sys${m.lade?" lade":""}">${m.lade?`<span class="elio-sp3"><i></i><i></i><i></i></span>`:""}${esc0(m.text)}</div>`; }
     if(m.von==="ich"){ const bi=(m.bilder&&m.bilder.length)?`<div class="elio-bbild">${m.bilder.map((u,bi)=>`<img src="${esc0(u)}" alt="" data-elio="msgbild" data-mi="${mi}" data-bi="${bi}">`).join("")}</div>`:"";
@@ -2567,8 +2570,18 @@
     if(a==="mlies"){ const m=ELIO.verlauf[+t.dataset.mi]; if(!m) return; try{ if(window.speechSynthesis&&speechSynthesis.speaking){ speechSynthesis.cancel(); t.classList.remove("an"); return; } }catch(e){}
       const roh=String(m.voll||m.text||"").replace(/```[\s\S]*?```/g," ").replace(/:::box[^\n]*|:::/g," ").replace(/[*#>`|]/g,"").replace(/\[([^\]]+)\]\([^)]*\)/g,"$1");
       if(elioSprich(roh)){ t.classList.add("an"); const w=setInterval(()=>{ try{ if(!speechSynthesis.speaking&&!speechSynthesis.pending){ t.classList.remove("an"); clearInterval(w); } }catch(e){ clearInterval(w); } },400); } return; }
-    if(a==="mbew"){ const m=ELIO.verlauf[+t.dataset.mi]; if(!m) return; const b=t.dataset.b; m.bew=m.bew===b?null:b; m.geaendert=Date.now(); elioSichern(); elioBody();
-      if(m.bew&&typeof toast==="function") toast(m.bew==="hoch"?"Danke für die Rückmeldung":"Danke – sag Elio im Chat gern, was nicht gepasst hat"); return; }
+    /* Daumen (Max 11.12.2026): sichtbar gefüllt; hoch = kurzer Dank direkt darunter; runter = Rückfrage „Was hat nicht gepasst?“,
+       danach antwortet Elio auf die Rückmeldung (verbessert seine Antwort) */
+    if(a==="mbew"){ const mi=+t.dataset.mi, m=ELIO.verlauf[mi]; if(!m) return; const b=t.dataset.b; m.bew=m.bew===b?null:b; m.geaendert=Date.now(); elioSichern();
+      ELIO._bewOffen=m.bew==="runter"?mi:null; ELIO._bewDank=m.bew==="hoch"?mi:null; elioBody();
+      if(m.bew==="hoch"){ clearTimeout(ELIO._bewT); ELIO._bewT=setTimeout(()=>{ ELIO._bewDank=null; const d=document.querySelector(".elio-bewdank"); if(d) d.remove(); },2600); }
+      if(m.bew==="runter"){ const f=document.getElementById("elio-bewtxt"); if(f) f.focus(); } return; }
+    if(a==="bewgrund"){ t.classList.toggle("an"); return; }
+    if(a==="bewzu"){ ELIO._bewOffen=null; elioBody(); return; }
+    if(a==="bewok"){ const mi=+t.dataset.mi, m=ELIO.verlauf[mi]; if(!m||ELIO.denkt||ELIO.streamt) return;
+      const G=[...document.querySelectorAll('.elio-bew [data-elio="bewgrund"].an')].map(x=>x.textContent), f=document.getElementById("elio-bewtxt"), txt=f?f.value.trim():"";
+      m.bewGrund=[...G,txt].filter(Boolean).join(" – ")||"ohne Angabe"; ELIO._bewOffen=null; elioSichern();
+      elioSenden(`Rückmeldung zu deiner letzten Antwort: Die war nicht gut${G.length?" ("+G.join(", ")+")":""}.${txt?" "+txt:""} Bitte geh darauf ein und verbessere die Antwort.`); return; }
     if(a==="medit"){ ELIO._edit=+t.dataset.mi; elioBody(); const f=document.getElementById("elio-medit"); if(f){ f.focus(); f.setSelectionRange(f.value.length,f.value.length); f.style.height=f.scrollHeight+"px"; } return; }
     if(a==="meditzu"){ ELIO._edit=null; elioBody(); return; }
     if(a==="meditok"){ if(ELIO.denkt||ELIO.streamt) return; const mi=+t.dataset.mi, m=ELIO.verlauf[mi], f=document.getElementById("elio-medit"); if(!m||!f) return; const neu=f.value.trim(); if(!neu) return;
