@@ -1,262 +1,9 @@
-/* Elio Desktop (Elio-Fenster am PC) – wird vom Build in src/elio.js eingesetzt (tools/elio_css.py). Regeln hier treffen NUR diese Oberfläche. */
-#elio-root{position:fixed;z-index:9998;font-family:var(--font,inherit);--erot:var(--fab,#E11D2F);--efl:var(--pc,#FFDAD8)}
-    .elio-popout .elio-fab,.elio-popout .elio-back{display:none!important}
+/* Elio Desktop (Elio-Fenster am PC, html.elio-popout) – Regeln hier treffen nur den Desktop – wird vom Build in src/elio.js eingesetzt (tools/elio_css.py). */
+.elio-popout .elio-fab,.elio-popout .elio-back{display:none!important}
     .elio-popout .elio-panel{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;border-radius:0!important;transform:none!important;box-shadow:none!important}
-    /* Elio als System-FAB: bündig rechts wie das „+" (nicht in Prozent), über dem Dock; einheitlich rot/weiß auf allen Geräten */
-    .elio-fab{position:fixed;right:max(16px,calc(env(safe-area-inset-right,0px) + 16px));bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:9998;width:56px;height:56px;border:0;border-radius:18px;background:var(--fab,#E11D2F);color:var(--on-fab,#fff);box-shadow:var(--e3,0 6px 18px rgba(0,0,0,.28));cursor:pointer;display:flex;align-items:center;justify-content:center;white-space:nowrap;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .16s ease,box-shadow .16s ease}
-    /* langer Druck aufs System-„+" darf keinen Text markieren / kein Android-Auswahlmenü auslösen */
-    #fab,.fab{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
-    /* solange das Panel offen ist (auch während der Schließanimation), den Fab nie zeigen – sonst blitzt er über dem „+" auf */
-    #elio-root:has(.elio-panel) .elio-fab{display:none!important}
-    /* breiter „+" (mit Label) ⇒ Elio genauso breit mit ausgeschriebenem „Elio" */
-    .elio-fab.breit{padding:0 20px 0 16px;gap:8px;font:700 15px var(--font,inherit)}
-    .elio-fab.breit .elio-fabt{display:inline}
-    .elio-fab svg{width:26px;height:26px}
-    .elio-fab:active{transform:scale(.95)}
-    .elio-fab.enthuellt{animation:elioPop .2s cubic-bezier(.2,.9,.3,1.3)}
-    @media (hover:hover) and (pointer:fine){.elio-fab:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,0,0,.3)}}
-    /* iPad/PC ohne Dock: gleicher Platz wie der System-FAB (rechts/unten 24) */
-    @media (min-width:744px){ .elio-fab{right:24px;bottom:24px} }
-    @media (min-width:1024px){ .elio-fab{right:24px;bottom:24px;width:auto;height:48px;border-radius:24px;padding:0 18px 0 14px;gap:8px;font:700 14.5px var(--font)} .elio-fab .elio-fabt{display:inline} }
-    .elio-fabt{display:none}
-    .elio-back{position:fixed;inset:0;z-index:9999;background:rgba(10,12,16,.38);opacity:0;transition:opacity .2s}
-    .elio-back.auf{opacity:1}
-    /* Scroll-Sperre: solange Elio in-app offen ist, darf die Seite dahinter nicht (unsichtbar) mitscrollen */
-    html.elio-locked,html.elio-locked body{overflow:hidden!important;overscroll-behavior:none}
-    html.elio-locked body{position:fixed;left:0;right:0;width:100%}
-    .elio-panel{position:fixed;z-index:10000;background:var(--surface,#fff);color:var(--on-surface,#1b1e24);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -8px 40px rgba(0,0,0,.28);transition:transform .24s cubic-bezier(.2,.8,.2,1)}
-    .elio-panel{left:0;right:0;top:0;bottom:0;height:auto;box-sizing:border-box;border-radius:0;transform:translateY(100%)}
-    .elio-panel.auf{transform:translateY(0)}
-    @media (min-width:1024px){ .elio-panel{left:auto;right:18px;bottom:18px;top:18px;width:440px;height:auto;border-radius:20px;transform:translateX(130%);overflow:hidden} .elio-panel.auf{transform:translateX(0)} }
-    /* ===== Seiten-Modus (mobil): Elio ist eine eigenständige Seite, kein schwebendes Popup =====
-       Die gesamte App-Umgebung wird ausgeblendet, nur Elio bleibt als Body-Seite stehen.
-       Zusammen mit viewport interactive-widget=resizes-content sitzt die Eingabe immer sauber
-       über der Tastatur – keine Slide-Animation, kein durchblitzender Hintergrund. */
-    html.elio-seite,html.elio-seite body{overflow:hidden;height:100%;position:static}
-    html.elio-seite body>*:not(#elio-root){display:none!important}
-    html.elio-seite #elio-root{position:static}
-    html.elio-seite .elio-back{display:none!important}
-    html.elio-seite .elio-panel{position:static!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;height:100vh;height:100dvh;max-width:none;width:auto;border-radius:0;box-shadow:none;transition:none;animation:elioSeiteAuf .15s ease-out}
-    /* Kopf – schlicht: Menü links, Anrufen + Schließen rechts */
-    /* 3-Spalten-Grid: gleich breite Seiten, Maskottchen exakt mittig */
-    .elio-kopf{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 8px}
-    .elio-kleft{display:flex;align-items:center;gap:2px;justify-self:start}
-    .elio-kright{display:flex;align-items:center;gap:8px;justify-self:end}
-    .elio-kopf>.neokopf{justify-self:center}
-    .elio-kbtn{width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--on-surface,#1b1e24);cursor:pointer;display:flex;align-items:center;justify-content:center}
-    .elio-kbtn:active{background:rgba(128,128,128,.14)}
-    .elio-kbtn svg{width:23px;height:23px}
-    /* Kopf-Knoepfe unterlegt (wie zuvor); Icons neutral (on-surface), nicht rot */
-    .elio-kopf .elio-kbtn{width:48px;height:48px;background:rgba(127,127,127,.16);box-shadow:0 2px 9px rgba(0,0,0,.14);border:.5px solid rgba(127,127,127,.14)}
-    .elio-kopf .elio-kbtn svg{width:25px;height:25px}
-    .elio-kopf .elio-kbtn:active{background:rgba(127,127,127,.3)}
-    .elio-kopf .elio-kbtn[hidden]{display:none}
-    .elio-panel.callon .elio-kopf{display:none}   /* im Anruf uebernimmt die Pille die Kopfleiste */
-    /* Körper */
-    .elio-body{flex:1;overflow:auto;overscroll-behavior:contain;padding:6px 16px 14px;display:flex;flex-direction:column;gap:2px}
-    .elio-body.leer{padding-bottom:18px}
-    .elio-body.leer .elio-hallo{margin-top:auto;margin-bottom:auto}
-    .elio-hallo{text-align:center;color:var(--on-sv,#6a6f78);padding:10px 8px}
-    .elio-hallo .elio-gross{width:44px;height:44px;color:var(--erot);display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px}
-    .elio-hallo .elio-gross svg{width:44px;height:44px}
-    .elio-hallo b{display:block;font-size:23px;color:var(--on-surface,#1b1e24);font-weight:700;letter-spacing:-.01em}
-    .elio-hallo b .elio-emo{font-weight:400}
-    .elio-hallo p{font-size:15px;margin:8px auto 0;line-height:1.5;max-width:300px}
-    /* eigene Frage = Pill rechts; Antwort = Fließtext ohne Blase */
-    .elio-b{font-size:15px;line-height:1.6;word-wrap:break-word}
-    .elio-b.ich{align-self:flex-end;max-width:84%;background:var(--efl);color:var(--on-pc,var(--on-surface,#1b1e24));border-radius:20px;padding:11px 16px;margin:12px 0 4px;white-space:pre-wrap}
-    .elio-b.elio{align-self:stretch;max-width:100%;color:var(--on-surface,#1b1e24);padding:4px 0 8px}
-    .elio-b.elio b{font-weight:700}
-    .elio-b.elio .elio-txt+.elio-txt{margin-top:8px}
-    .elio-b.fehler{color:#b11722}
-    .elio-denke{align-self:flex-start;color:var(--on-sv,#9aa0a8);font-size:14.5px;padding:8px 0;animation:elioPuls 1.4s ease-in-out infinite}
-    .elio-caret{display:inline-block;width:2px;height:1.05em;background:currentColor;vertical-align:-2px;margin-left:2px;animation:elioBlink 1s steps(2,start) infinite}
-    /* Kontextbox (später für optische/animierte Inhalte) */
-    .elio-kbox{align-self:stretch;max-width:100%;margin:11px 0;border:1px solid var(--outline-variant,rgba(0,0,0,.1));background:var(--sc-low,#f6f7f9);border-radius:16px;overflow:hidden}
-    .elio-kbox .kbh{display:flex;align-items:center;gap:8px;padding:12px 15px 3px;font-weight:700;font-size:13.5px;color:var(--on-surface,#1b1e24)}
-    .elio-kbox .kbh .ki{width:16px;height:16px;color:var(--erot);flex:0 0 auto;display:flex}
-    .elio-kbox .kbb{padding:5px 15px 14px;font-size:14.5px;line-height:1.55}
-    /* Quellen unter der Antwort */
-    .elio-q{display:flex;flex-direction:column;gap:7px;margin:2px 0 14px;align-self:stretch}
-    .elio-quh{font-size:11px;font-weight:700;color:var(--on-sv,#9aa0a8);text-transform:uppercase;letter-spacing:.04em;margin-bottom:1px}
-    .elio-quelle{display:flex;align-items:center;gap:11px;width:100%;box-sizing:border-box;text-align:left;border:0;background:var(--sc,#EFF0F3);border-radius:15px;padding:12px 13px;cursor:pointer;color:var(--on-surface,#1b1e24)}
-    .elio-quelle:active{background:var(--sc-high,#E8E9ED)}
-    .elio-quelle .elio-bk{width:32px;height:32px;border-radius:9px;background:var(--erot);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
-    .elio-quelle .elio-bk svg{width:17px;height:17px}
-    .elio-quelle .elio-qt{min-width:0;line-height:1.3}
-    .elio-quelle .elio-qt b{display:block;font-size:13.5px}
-    .elio-quelle .elio-qt small{display:block;font-size:11.5px;color:var(--on-sv,#9aa0a8)}
-    .elio-verb{margin-left:6px;color:var(--erot);font-weight:700;cursor:pointer;text-decoration:underline}
-    /* Systemzeile (Anruf beendet, Zusammenfassung …) */
-    .elio-sys{align-self:center;color:var(--on-sv,#8a9098);font-size:12.5px;font-weight:600;background:var(--sc,#eef0f3);border-radius:13px;padding:6px 14px;margin:14px auto 4px;display:inline-flex;align-items:center;gap:8px;max-width:90%}
-    .elio-sp3{display:inline-flex;gap:3px}
-    .elio-sp3 i{width:5px;height:5px;border-radius:50%;background:currentColor;animation:elioDot 1s infinite}
-    .elio-sp3 i:nth-child(2){animation-delay:.15s}
-    .elio-sp3 i:nth-child(3){animation-delay:.3s}
-    /* Eingabe – Pill wie ChatGPT */
-    .elio-fuss{padding:6px 12px calc(18px + env(safe-area-inset-bottom,0px))}
-    .elio-pill{display:flex;flex-direction:column;gap:1px;background:var(--sc-low,#f3f4f6);border:1px solid var(--outline-variant,rgba(0,0,0,.08));border-radius:26px;padding:6px 8px}
-    .elio-ein{width:100%;box-sizing:border-box;border:0;background:transparent;color:var(--on-surface,#1b1e24);padding:9px 8px 3px;font:400 15.5px var(--font);resize:none;min-height:26px;max-height:120px;line-height:1.4}
-    .elio-ein:focus{outline:none}
-    .elio-pzeile{display:flex;align-items:center;gap:2px}
-    .elio-pzeile .elio-sp{flex:1}
-    .elio-plusbtn{width:40px;height:40px;flex:0 0 auto;border:0;border-radius:50%;background:transparent;color:var(--on-sv,#6a6f78);cursor:pointer;display:flex;align-items:center;justify-content:center}
-    .elio-plusbtn svg{width:23px;height:23px}
-    .elio-plusbtn:active{background:rgba(128,128,128,.14)}
-    .elio-modsel{display:flex;align-items:center;gap:4px;flex:0 1 auto;min-width:0;border:0;background:transparent;color:var(--on-sv,#6a6f78);cursor:pointer;font:600 13px var(--font);padding:7px 9px;border-radius:13px}
-    .elio-modsel:active{background:rgba(128,128,128,.12)}
-    .elio-modsel .mname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .elio-modsel svg{width:15px;height:15px;flex:0 0 auto}
-    .elio-micbtn{width:44px;height:44px;flex:0 0 auto;border:0;border-radius:50%;background:transparent;color:var(--on-surface,#1b1e24);cursor:pointer;display:flex;align-items:center;justify-content:center}
-    .elio-micbtn svg{width:27px;height:27px}
-    .elio-send{width:40px;height:40px;flex:0 0 auto;border:0;border-radius:50%;background:var(--erot);color:#fff;cursor:pointer;display:none;align-items:center;justify-content:center}
-    .elio-send svg{width:21px;height:21px}
-    .elio-pill.hat .elio-send{display:flex}
-    /* Sprachaufnahme im Eingabefeld */
-    .elio-rec{display:none;width:100%;box-sizing:border-box;align-items:center;gap:8px;min-height:48px;padding:3px 2px}
-    .elio-pill.rec>.elio-pzeile{display:none}
-    .elio-pill.rec>.elio-ein{font-style:italic;color:var(--on-sv,#6a6f78);pointer-events:none}   /* Diktat: erkannter Text läuft live mit (wie Claude) */
-    .elio-pill.rec .elio-rec{display:flex}
-    .elio-rx{width:40px;height:40px;flex:0 0 auto;border:0;border-radius:50%;background:transparent;color:var(--on-sv,#6a6f78);cursor:pointer;display:flex;align-items:center;justify-content:center}
-    .elio-rx svg{width:20px;height:20px}
-    .elio-rstop{width:40px;height:40px;flex:0 0 auto;border:0;border-radius:50%;background:rgba(127,127,127,.2);color:var(--on-surface,#1b1e24);cursor:pointer;display:flex;align-items:center;justify-content:center}
-    .elio-rstop svg{width:22px;height:22px}
-    .elio-rok{width:40px;height:40px;flex:0 0 auto;border:0;border-radius:50%;background:var(--erot);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
-    .elio-rok svg{width:21px;height:21px}
-    .elio-wave{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;height:34px;overflow:hidden;padding:0 4px}
-    .elio-wave i{width:3px;flex:0 0 auto;height:5px;border-radius:3px;background:var(--on-surface,#fff);opacity:.5;transition:height .09s linear,opacity .09s linear}
-    @media (prefers-reduced-motion:reduce){.elio-wave i{transition:none}}
-    /* Anhang-Vorschau: Fotos (Thumbs) + Dateien (Karten) */
-    /* Anhänge: horizontale Kachel-Leiste IN der Eingabebox (wie ChatGPT), nach rechts scrollbar */
-    .elio-anh{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-    .elio-anh::-webkit-scrollbar{display:none}
-    .elio-anh:has(.elio-th),.elio-anh:has(.elio-file){padding:7px 2px 3px}
-    .elio-thumbs,.elio-files{display:contents}
-    .elio-th{position:relative;width:112px;height:112px;flex:0 0 auto;border-radius:16px;overflow:hidden;background:var(--sc,#eee);cursor:zoom-in}
-    .elio-th img{width:100%;height:100%;object-fit:cover;display:block}
-    .elio-th.durch img{object-fit:contain;padding:6px}
-    .elio-th button{position:absolute;top:4px;right:4px;width:22px;height:22px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
-    .elio-th button svg{width:12px;height:12px}
-    .elio-file{position:relative;width:112px;height:112px;flex:0 0 auto;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:6px;background:var(--sc,#eef0f3);border:1px solid color-mix(in srgb,var(--on-surface) 7%,transparent);border-radius:16px;padding:12px 13px;overflow:hidden}
-    .elio-file .fic{width:30px;height:30px;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
-    .elio-file .fic svg{width:30px;height:30px;display:block}
-    .elio-file .fmeta{min-width:0;width:100%;line-height:1.22}
-    .elio-file .fmeta b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;font-weight:600;word-break:break-word}
-    .elio-file .fx{position:absolute;top:5px;right:5px;width:22px;height:22px;border:0;border-radius:50%;background:color-mix(in srgb,var(--on-surface) 20%,transparent);color:var(--on-surface,#1b1e24);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
-    .elio-file .fx svg{width:13px;height:13px}
     .elio-popout .elio-th{width:124px;height:124px}
     .elio-popout .elio-file{width:124px;height:124px}
     .elio-popout #elio-plus [data-elio="foto"][data-cap="1"]{display:none}
-    /* Datei in gesendeter Nachricht: kompakte Zeile */
-    .elio-bfile .fic{width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,currentColor 14%,transparent);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
-    .elio-bfile .fic svg{width:20px;height:20px;display:block}
-    .elio-bfile .fmeta{min-width:0;flex:1;line-height:1.3}
-    .elio-bfile .fmeta b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .elio-bfile .fmeta small{color:var(--on-sv,#9aa0a8);font-size:11.5px}
-    /* Drop-Zone beim Ziehen von Dateien ins Fenster */
-    .elio-drop{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:20px;background:color-mix(in srgb,var(--fab,#E11D2F) 12%,transparent);pointer-events:none}
-    .elio-panel.dragover .elio-drop{display:flex}
-    .elio-drop .elio-dropin{display:flex;flex-direction:column;align-items:center;gap:12px;border:2.5px dashed var(--fab,#E11D2F);border-radius:22px;padding:32px 44px;background:var(--surface,#fff);color:var(--on-surface,#1b1e24);box-shadow:0 18px 44px rgba(0,0,0,.22);font:700 16px var(--font);text-align:center}
-    .elio-drop .elio-dropin svg{width:32px;height:32px;color:var(--fab,#E11D2F)}
-    /* Bild-Lightbox (groessere Vorschau) */
-    .elio-lightbox{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;background:#0a0b0d;opacity:0;transition:opacity .16s ease}
-    .elio-lightbox.auf{opacity:1}
-    .elio-lightbox img{max-width:100%;max-height:100%;border-radius:10px}
-    .elio-lightbox .elio-lbx{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:12px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
-    .elio-lightbox .elio-lbx svg{width:20px;height:20px}
-    /* Datei-Vorschau als saubere Vollbildseite (eigener Viewer je Typ) */
-    .elio-dvoll{position:absolute;inset:0;z-index:42;display:flex;flex-direction:column;background:var(--surface,#fff);opacity:0;transition:opacity .16s ease}
-    .elio-dvoll.auf{opacity:1}
-    /* PDF-Viewer (pdfansicht.js) aus Elio heraus über Elios Panel (z-index 10000) legen – nur wenn Elio ihn öffnet (body.pv-elio), Prüfprotokoll-Viewer bleibt unberührt */
-    body.pv-elio .pv{z-index:10050}
-    body.pv-elio #scrim{z-index:10060}
-    body.pv-elio #menu{z-index:10070}
-    /* Kopf wie Elios App-Kopf: Knöpfe auf gleicher Höhe (Mitte 39px) und 8px Luft darunter, damit sie nicht am unteren Rand kleben */
-    body.pv-elio .pv-kopf{height:calc(71px + var(--sat,0px));padding-top:calc(15px + var(--sat,0px));padding-bottom:8px}
-    /* Nicht-PDF-Dateien im selben Viewer-Rahmen: Inhaltsfläche wie bisher (sc-low, scrollbar), nur mit dem PDF-Kopf darüber */
-    .pv-inhalt .pv-seiten{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:calc(79px + var(--sat,0px)) 6px 0!important;background:var(--sc-low,#f5f5f7);overflow:auto;touch-action:auto}
-    .elio-dvk{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;border-bottom:1px solid var(--outline-variant,rgba(0,0,0,.08));flex:0 0 auto}
-    .elio-dvk b{font-size:15px;font-weight:700;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--on-surface,#1b1e24)}
-    .elio-dvk .fic{flex:0 0 auto;display:flex;align-items:center;width:22px;height:22px}
-    .elio-dvk .fic svg{width:22px;height:22px;display:block}
-    .elio-dvb{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;background:var(--sc-low,#f5f5f7)}
-    .elio-dpre{margin:0;padding:16px;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;color:var(--on-surface,#1b1e24)}
-    .elio-dhtml{display:block;flex:1;width:100%;border:0;background:#fff;min-height:65vh}
-    .elio-dmd{padding:16px;color:var(--on-surface,#1b1e24);font-size:14px;line-height:1.6}
-    .elio-dmd h4{margin:14px 0 6px;font-size:16px;font-weight:700}
-    .elio-dmd ul{margin:6px 0;padding-left:20px} .elio-dmd li{margin:3px 0} .elio-dmd p{margin:8px 0}
-    .elio-dmd a{color:var(--erot)}
-    .elio-dsvgwrap{margin:auto;padding:20px;display:flex;align-items:center;justify-content:center;width:100%}
-    .elio-dsvgwrap img{max-width:100%;max-height:72vh}
-    .elio-pdfwrap{padding:12px;display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;box-sizing:border-box}
-    .elio-pdfpg{max-width:100%;height:auto;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.18)}
-    .elio-dpdf{margin:auto;display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px;text-align:center;color:var(--on-surface,#1b1e24)}
-    .elio-dpdf .fic{width:56px;height:56px;display:flex;align-items:center;justify-content:center}
-    .elio-dpdf .fic svg{width:56px;height:56px}
-    .elio-dpdf small{color:var(--on-sv,#8a9098)}
-    .elio-dleer2{margin:auto;text-align:center;color:var(--on-sv,#8a9098);padding:28px 24px;font-size:14px;line-height:1.7}
-    .elio-dtab{overflow:auto;padding:12px}
-    .elio-dtab table{border-collapse:collapse;width:100%;font-size:13px;background:var(--surface,#fff);border-radius:10px;overflow:hidden}
-    .elio-dtab th,.elio-dtab td{border:1px solid var(--outline-variant,rgba(0,0,0,.1));padding:8px 11px;text-align:left;white-space:nowrap;color:var(--on-surface,#1b1e24)}
-    .elio-dtab th{background:var(--sc,#eef0f3);font-weight:700;position:sticky;top:0}
-    .elio-xsheet+.elio-xsheet{margin-top:6px}
-    .elio-xname{font-size:11px;font-weight:700;color:var(--on-sv,#9aa0a8);text-transform:uppercase;letter-spacing:.04em;padding:14px 14px 2px}
-    /* Claude-Key-Dialog (Testmodus) */
-    .elio-keyov{position:absolute;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,12,16,.55)}
-    .elio-keybox{width:100%;max-width:400px;box-sizing:border-box;background:var(--surface,#fff);border-radius:22px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
-    .elio-keybox h3{margin:0 0 6px;font-size:18px;font-weight:800;color:var(--on-surface,#1b1e24)}
-    .elio-keybox p{margin:0 0 6px;font-size:13px;line-height:1.5;color:var(--on-sv,#8a9098)}
-    .elio-keybox label{display:block;font-size:12px;font-weight:700;color:var(--on-sv,#8a9098);margin:12px 2px 5px}
-    .elio-keybox input{width:100%;box-sizing:border-box;border:0;background:var(--sc,#eef0f3);border-radius:13px;padding:12px 14px;font-size:15px;color:var(--on-surface,#1b1e24);font-family:var(--font)}
-    .elio-keyrow{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
-    .elio-keyb{height:44px;border:0;border-radius:22px;padding:0 20px;font-size:14.5px;font-weight:700;cursor:pointer;background:var(--sc-high,#e8e9ed);color:var(--on-surface,#1b1e24);font-family:var(--font)}
-    .elio-keyb.prim{background:var(--erot);color:#fff}
-    .elio-bbild{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin:12px 0 2px;align-self:flex-end;max-width:84%}
-    .elio-bbild img{width:128px;max-width:46vw;border-radius:16px;display:block}
-    .elio-bfiles{align-self:flex-end;max-width:84%;display:flex;flex-direction:column;gap:6px;margin:10px 0 2px}
-    .elio-bfile{display:flex;align-items:center;gap:10px;background:var(--sc,#EFF0F3);border:0;border-radius:14px;padding:9px 11px;width:100%;box-sizing:border-box;text-align:left;cursor:pointer;color:inherit;font-family:var(--font);-webkit-tap-highlight-color:transparent;transition:background .12s}
-    .elio-bfile:active{background:var(--sc-high,#e2e4e8)}
-    /* Betriebshandbuch-Leser (Vollbild in Elio) */
-    .elio-leser{position:absolute;inset:0;z-index:5;background:var(--surface,#fff);display:flex;flex-direction:column}
-    .elio-lkopf{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 10px}
-    .elio-lkopf b{font-size:16px;line-height:1.25}
-    .elio-linh{flex:1;overflow:auto;padding:12px 18px calc(28px + env(safe-area-inset-bottom,0px));font-size:15px;line-height:1.65}
-    .elio-linh h4{font-size:16px;margin:20px 0 7px;font-weight:700}
-    .elio-linh p{margin:0 0 11px}
-    .elio-linh ul{margin:0 0 12px;padding-left:20px}
-    .elio-linh li{margin:4px 0}
-    .elio-linh .elio-hint2{background:var(--sc-low,rgba(128,128,128,.1));border-radius:10px;padding:10px 13px;margin:0 0 11px}
-    /* Schublade (Menü) links */
-    .elio-drawback{position:absolute;inset:0;z-index:7;background:rgba(10,12,16,.34);opacity:0;pointer-events:none;transition:opacity .22s}
-    .elio-drawback.auf{opacity:1;pointer-events:auto}
-    .elio-draw{position:absolute;top:0;left:0;bottom:0;z-index:8;width:84%;max-width:324px;background:var(--surface,#fff);box-shadow:4px 0 34px rgba(0,0,0,.22);display:flex;flex-direction:column;transform:translateX(-102%);transition:transform .24s cubic-bezier(.2,.8,.2,1)}
-    .elio-draw.auf{transform:translateX(0)}
-    .elio-dk{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 6px}
-    .elio-such{flex:1;display:flex;align-items:center;gap:9px;background:var(--sc-low,#f3f4f6);border-radius:13px;padding:10px 13px;color:var(--on-sv,#8a9098);font-size:14px}
-    .elio-such svg{width:17px;height:17px;flex:0 0 auto}
-    .elio-dtop{padding:4px 8px 2px}
-    .elio-dsec{font-size:11px;font-weight:700;color:var(--on-sv,#9aa0a8);text-transform:uppercase;letter-spacing:.04em;padding:14px 16px 5px}
-    .elio-dlist{flex:1;overflow:auto;overscroll-behavior:contain;padding:0 8px 8px}
-    .elio-dleer{color:var(--on-sv,#9aa0a8);font-size:13px;padding:8px 16px}
-    .elio-dfuss{padding:8px;border-top:1px solid var(--outline-variant,rgba(0,0,0,.08))}
-    .elio-prof{display:flex;align-items:center;gap:11px;padding:9px 12px;margin-top:4px;border-radius:26px;cursor:default}
-    .elio-pav{width:38px;height:38px;border-radius:50%;background:var(--sec-c,#eadbd9);color:var(--on-sec-c,#2c1514);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14.5px;flex:0 0 auto}
-    .elio-pinfo{min-width:0;display:flex;flex-direction:column;line-height:1.22}
-    .elio-pz{display:flex;align-items:center;gap:6px;min-width:0}
-    .elio-pinfo b{font-size:14px;font-weight:700;color:var(--on-surface,#1b1e24);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .elio-pinfo small{font-size:12px;color:var(--on-sv,#8a9098);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    /* Profilbild (aus dem Nutzerkonto) statt Initialen, wenn vorhanden */
-    .elio-pav.mit-bild{background-size:cover;background-position:center;color:transparent;font-size:0}
-    /* Rollen-Badge wie in den übrigen Apps */
-    .elio-prolle{flex:0 0 auto;font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:9px;background:var(--sec-c,#eadbd9);color:var(--on-sec-c,#2c1514);white-space:nowrap}
-    .elio-di{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;border:0;background:transparent;color:var(--on-surface,#1b1e24);padding:11px 14px;font:600 14.5px var(--font);cursor:pointer;text-align:left;border-radius:13px}
-    .elio-di:active{background:rgba(128,128,128,.1)}
-    .elio-di.akt{background:var(--efl)}
-    .elio-di svg{width:19px;height:19px;flex:0 0 auto;color:var(--on-sv,#6a6f78)}
-    .elio-di.akt svg{color:var(--erot)}
-    .elio-di .elio-dt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    /* Desktop: Kopf-Umschalter statt X; Seitenleiste angedockt und ein-/ausklappbar */
-    .elio-nurdesk{display:none!important}
     .elio-popout .elio-nurdesk{display:flex!important}
     .elio-popout .elio-nurmob{display:none!important}
     .elio-popout .elio-drawback{display:none}
@@ -291,86 +38,16 @@
     .elio-popout .elio-kopf .elio-kbtn:disabled{opacity:.32;cursor:default}
     .elio-popout .elio-kopf .elio-kbtn.an{background:transparent;color:inherit}   /* Max 10.12.2026: Seitenbereich-Knopf nicht dauerhaft rot hinterlegen */
     .elio-popout .elio-kopf #elio-kruf{margin-left:4px}
-    .elio-titel{display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:min(460px,100%);height:38px;margin-left:6px;padding:0 10px 0 12px;border:0;border-radius:12px;background:transparent;color:var(--on-surface);font:700 15px var(--font);cursor:pointer}
-    .elio-titel span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .elio-titel svg{width:18px;height:18px;flex:none;color:var(--on-sv)}
-    .elio-titel:hover{background:color-mix(in srgb,var(--on-surface) 7%,transparent)}
-    .elio-badge{position:absolute;top:3px;right:3px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--erot);color:#fff;font:800 10px/16px var(--font);font-style:normal;text-align:center}
-    .elio-kav{display:inline-flex;margin:0 4px}.elio-kav .elio-pav{width:30px;height:30px;font-size:12px}
-    .elio-dmback{position:absolute;inset:0;z-index:30;display:none}.elio-dmback.auf{display:block}
-    .elio-dmenu{position:absolute;z-index:31;width:290px;max-height:min(70vh,560px);overflow:auto;background:var(--surface,#fff);border-radius:18px;padding:8px;box-shadow:0 14px 44px rgba(0,0,0,.22);display:none;transform-origin:top;animation:elioMAuf .14s ease-out}
-    .elio-dmenu.auf{display:block}.elio-dmenu.elio-dm-akt{width:340px}
-    .elio-mi{display:flex;align-items:center;gap:12px;width:100%;min-height:42px;padding:6px 12px;border:0;border-radius:12px;background:transparent;color:var(--on-surface);font:600 13.5px var(--font);text-align:left;cursor:pointer}
-    .elio-mi svg{width:19px;height:19px;flex:none;color:var(--on-sv)}
-    .elio-mi span{flex:1;min-width:0}
-    .elio-mi small{color:var(--on-sv);font-weight:600;font-size:12px;text-align:right;flex:0 1 auto;min-width:0;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .elio-mi:hover:not(:disabled):not(.info){background:color-mix(in srgb,var(--on-surface) 7%,transparent)}
-    .elio-mi:disabled{opacity:.4;cursor:default}
-    .elio-mi.info{cursor:default}
-    .elio-mi.rot,.elio-mi.rot svg{color:var(--erot)}
-    .elio-mtr{height:1px;background:color-mix(in srgb,var(--on-surface) 9%,transparent);margin:6px 8px}
-    .elio-mkopf{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--on-sv);padding:8px 12px 6px}
-    .elio-mleer{margin:2px 12px 8px;font-size:12.5px;line-height:1.45;color:var(--on-sv)}
-    .elio-mein{padding:2px 6px 8px}.elio-mein input{width:100%;box-sizing:border-box;height:42px;border:0;border-radius:12px;background:var(--sc,#EFF0F3);padding:0 14px;font:600 14px var(--font);color:var(--on-surface);outline:none}
-    .elio-mbtns{display:flex;justify-content:flex-end;gap:6px;padding:0 6px 4px}
-    .elio-mb{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:0;border-radius:18px;background:var(--sc,#EFF0F3);color:var(--on-surface);font:700 13px var(--font);cursor:pointer}
-    .elio-mb.voll{background:var(--erot);color:#fff}.elio-mb svg{width:17px;height:17px}
-    .elio-ag{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--on-sv);padding:10px 12px 6px}
-    .elio-ak{background:var(--sc-low,#F5F5F7);border-radius:14px;padding:10px 12px;margin:0 4px 6px}
-    .elio-akk{display:flex;align-items:center;gap:8px}.elio-akk b{flex:1;font-size:13px}
-    .elio-ak small{display:block;margin-top:3px;font-size:12px;color:var(--on-sv)}
-    .elio-tag{font-size:11px;font-weight:800;padding:2px 8px;border-radius:9px;background:var(--sc);color:var(--on-sv)}
-    .elio-tag.laeuft{background:var(--pc,#FFDAD8);color:#7a0d18}.elio-tag.warten{background:#FFF0C2;color:#6b5000}.elio-tag.fertig{background:#D9F2E3;color:#1E7A46}
     /* Seitenleiste: Gruppen ein-/ausklappbar, kein X und kein „Elio schließen“ im Fenster */
     .elio-popout .elio-dk [data-elio="drawzu"],.elio-popout .elio-dfuss [data-elio="zu"]{display:none!important}
-    .elio-dgrp{display:flex;align-items:center;gap:4px;width:100%;border:0;background:transparent;cursor:pointer;text-align:left;font-family:var(--font)}
-    .elio-dgrp svg{width:15px;height:15px;transition:transform .15s}.elio-dgrp.zu svg{transform:rotate(-90deg)}
-    /* Start: Begrüßung, Eingabe und Fähigkeiten mittig */
-    .elio-hmask{display:block;width:64px;height:64px;margin:0 auto 12px}
-    .elio-start{display:none}
     .elio-popout .elio-panel.leer .elio-body{flex:0 0 auto;margin-top:auto;overflow:visible}
     .elio-popout .elio-panel.leer .elio-body .elio-hallo{margin:0}
     .elio-popout .elio-panel.leer .elio-hallo b{font-size:28px}
     .elio-popout .elio-panel.leer .elio-start{display:block;margin-bottom:auto;padding:4px max(24px,calc((100% - 784px)/2)) 32px}
-    .elio-popout .elio-panel.leer.seiteon .elio-start,.elio-popout .elio-panel.leer.drawon .elio-start{padding-left:max(24px,calc((100% - 784px)/2));padding-right:max(24px,calc((100% - 784px)/2))}
-    .elio-slbl{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--on-sv);margin:18px 4px 8px}
-    .elio-skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
-    .elio-sk{display:flex;gap:12px;align-items:flex-start;text-align:left;border:0;background:var(--sc-low,#F5F5F7);border-radius:18px;padding:12px 14px;cursor:pointer;color:var(--on-surface);font-family:var(--font)}
-    .elio-sk:hover{background:color-mix(in srgb,var(--on-surface) 6%,var(--sc-low,#F5F5F7))}
-    .elio-ski{width:36px;height:36px;border-radius:12px;background:var(--pc,#FFDAD8);color:var(--on-pc,#7a0d18);display:flex;align-items:center;justify-content:center;flex:none}.elio-ski svg{width:19px;height:19px}
-    .elio-sk b{display:block;font-size:13.5px}.elio-sk small{display:block;font-size:12px;color:var(--on-sv);line-height:1.35;margin-top:2px}
-    .elio-bbild img{cursor:zoom-in}
-    /* Seitenbereich rechts */
-    .elio-panel .elio-seite{display:none}   /* nur der Seitenbereich – html.elio-seite (Handy-Vollbild) darf davon nicht getroffen werden */
+    .elio-popout .elio-panel.leer.seiteon .elio-start,.elio-popout .elio-panel.leer.drawon .elio-start{padding-left:max(24px,calc((100% - 784px)/2));padding-right:max(24px,calc((100% - 784px)/2))}   /* nur der Seitenbereich – html.elio-seite (Handy-Vollbild) darf davon nicht getroffen werden */
     .elio-popout .elio-panel.seiteon{padding-right:var(--elio-sw,460px)}
     .elio-popout .elio-panel.seiteon .elio-seite{display:flex}
-    .elio-panel .elio-seite{position:absolute;top:0;right:0;bottom:0;width:var(--elio-sw,460px);z-index:7;flex-direction:column;background:var(--sc-low,#F5F5F7);box-sizing:border-box}
-    .elio-sgriff{position:absolute;left:-4px;top:0;bottom:0;width:8px;cursor:col-resize;z-index:2}
-    .elio-sgriff::after{content:"";position:absolute;left:3px;top:0;bottom:0;width:2px;background:transparent;transition:background .15s}
-    .elio-sgriff:hover::after,.elio-panel.zieht .elio-sgriff::after{background:var(--erot)}
-    .elio-panel.zieht,.elio-panel.zieht *{user-select:none;cursor:col-resize}.elio-panel.zieht iframe{pointer-events:none}
-    .elio-sreiter{display:flex;align-items:center;gap:4px;padding:8px 8px 0;min-height:44px;overflow-x:auto;scrollbar-width:none}
-    .elio-re{display:flex;align-items:center;gap:7px;height:36px;max-width:190px;padding:0 6px 0 12px;border-radius:12px 12px 0 0;font-size:12.5px;font-weight:700;color:var(--on-sv);cursor:pointer;flex:none}
-    .elio-re>svg{width:16px;height:16px;flex:none}.elio-ret{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .elio-re.akt{background:var(--surface,#fff);color:var(--on-surface)}
-    .elio-rex{width:22px;height:22px;border:0;border-radius:6px;background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:.55;flex:none}.elio-rex svg{width:13px;height:13px}.elio-rex:hover{opacity:1;background:var(--sc)}
-    .elio-kb2{width:34px;height:34px;border:0;border-radius:10px;background:transparent;color:var(--on-sv);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;text-decoration:none}
-    .elio-kb2 svg{width:18px;height:18px}.elio-kb2:hover{background:color-mix(in srgb,var(--on-surface) 7%,transparent);color:var(--on-surface)}
-    .elio-sinhalt{flex:1;min-height:0;margin:0 8px 8px;background:var(--surface,#fff);border-radius:0 16px 16px 16px;display:flex;flex-direction:column;overflow:hidden}
-    .elio-sreiter:empty+.elio-sinhalt{border-radius:16px}
-    .elio-rbar{display:flex;align-items:center;gap:8px;padding:8px 10px;flex:none}
-    .elio-rt{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.elio-rbar small{color:var(--on-sv);font-size:12px;white-space:nowrap}
-    .elio-url{flex:1;min-width:0;height:34px;border:0;border-radius:17px;background:var(--sc-low,#F5F5F7);padding:0 14px;font:600 13px var(--font);color:var(--on-surface);outline:none}
-    .elio-rweb{flex:1;width:100%;border:0;background:#fff}
-    .elio-rhin{margin:0;padding:6px 12px 8px;font-size:11.5px;color:var(--on-sv);flex:none}
-    .elio-rbild{flex:1;min-height:0;margin:0 10px 10px;border-radius:12px;background:#1d1f24;display:flex;align-items:center;justify-content:center;overflow:hidden}
-    .elio-rbild img{max-width:100%;max-height:100%;object-fit:contain}
-    .elio-rdat{flex:1;min-height:0;overflow:auto;padding:0 12px 12px}
-    .elio-sleer{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:24px;color:var(--on-sv)}
-    .elio-sleer>svg{width:34px;height:34px;opacity:.6}.elio-sleer b{color:var(--on-surface);font-size:15px}.elio-sleer p{margin:0 0 6px;font-size:13px;line-height:1.45;max-width:280px}
-    .elio-popout .elio-panel.seiteon .elio-body{padding-left:max(24px,calc((100% - 760px)/2));padding-right:max(24px,calc((100% - 760px)/2))}
-    /* ===== Etappe 2 (Max 10.12.2026): kompakter wie Claude Desktop, Seitenbereich abgesetzt, Konto + Gerät unten links ===== */
-    #elio-kruf{display:none!important}   /* Sprachmodus über die Wellen-Taste im Eingabefeld – auf allen Geräten gleich (Max 10.12.2026) */
+    .elio-popout .elio-panel.seiteon .elio-body{padding-left:max(24px,calc((100% - 760px)/2));padding-right:max(24px,calc((100% - 760px)/2))}   /* Sprachmodus über die Wellen-Taste im Eingabefeld – auf allen Geräten gleich (Max 10.12.2026) */
     .elio-popout .elio-kopf{min-height:48px;padding:6px 10px 4px}
     .elio-popout .elio-kopf .elio-kbtn{width:34px;height:34px;border-radius:10px}.elio-popout .elio-kopf .elio-kbtn svg{width:19px;height:19px}
     .elio-popout .elio-titel{height:34px;font-size:14px;margin-left:4px}
@@ -381,19 +58,6 @@
     .elio-popout .elio-dsec{padding:12px 10px 4px;font-size:11.5px;text-transform:none;letter-spacing:0;font-weight:600}
     .elio-popout .elio-dfuss{border-top:0;padding:6px 8px 10px}
     .elio-popout .elio-dfuss [data-elio="verbinden2"],.elio-popout .elio-dfuss [data-elio="leeren"]{display:none!important}
-    .elio-pfz{display:flex;align-items:center;gap:4px}
-    .elio-pfz .elio-prof{flex:1;min-width:0;margin:0;padding:6px 8px;border:0;background:transparent;border-radius:10px;cursor:pointer;text-align:left;font-family:var(--font);color:var(--on-surface)}
-    .elio-pfz .elio-prof:hover,.elio-gbtn:hover{background:color-mix(in srgb,var(--on-surface) 7%,transparent)}
-    .elio-pfz .elio-pav{width:30px;height:30px;font-size:12px}
-    .elio-pfz .elio-pinfo b{font-size:13px}.elio-pfz .elio-pinfo small{font-size:11.5px}
-    .elio-pfz .elio-prof>svg{width:15px;height:15px;color:var(--on-sv);margin-left:auto;flex:none}
-    .elio-gbtn{position:relative;width:34px;height:34px;border:0;border-radius:10px;background:transparent;color:var(--on-sv);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
-    .elio-gbtn svg{width:19px;height:19px}
-    .elio-gdot{position:absolute;right:5px;bottom:7px;width:8px;height:8px;border-radius:50%;background:#1E9E55;box-shadow:0 0 0 2px var(--sc-low,#F5F5F7)}
-    .elio-gdot.off{background:#E8A400}
-    .elio-gdot.inl{position:static;display:inline-block;margin-right:6px;box-shadow:none;vertical-align:1px}
-    .elio-mthumb{width:24px;height:24px;border-radius:6px;object-fit:cover;flex:none}
-    .elio-dmenu{width:270px;border-radius:14px;padding:6px}.elio-mi{min-height:36px;font-size:13px;border-radius:9px;padding:5px 10px;gap:10px}.elio-mi svg{width:18px;height:18px}
     /* Chat und Eingabe kompakter */
     .elio-popout .elio-b{font-size:14.5px;line-height:1.55}
     .elio-popout .elio-b.ich{padding:9px 14px;border-radius:18px}
@@ -404,7 +68,6 @@
     .elio-popout .elio-fuss{padding-bottom:16px}
     .elio-popout .elio-panel.leer .elio-hallo b{font-size:24px}
     .elio-popout .elio-hmask{width:52px;height:52px;margin-bottom:10px}
-    .elio-hneo{display:block;width:120px;margin:0 auto 6px}.elio-hneo helm-neo{display:block;width:120px}
     .elio-popout .elio-sk{padding:10px 12px;border-radius:14px}.elio-popout .elio-ski{width:32px;height:32px;border-radius:10px}.elio-popout .elio-ski svg{width:17px;height:17px}
     .elio-popout .elio-sk b{font-size:13px}.elio-popout .elio-sk small{font-size:11.5px}
     .elio-popout .elio-skills{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
@@ -420,8 +83,6 @@
     .elio-popout .elio-panel.seitevoll .elio-seite{width:auto;left:8px}
     .elio-popout .elio-panel.seitevoll.drawon .elio-seite{left:268px}
     .elio-popout .elio-panel.seitevoll .elio-sgriff{display:none}
-    .elio-chatzeig{height:30px;padding:0 12px;font-size:12.5px}.elio-chatzeig svg{width:15px;height:15px}
-    .elio-sreiter .elio-sp,.elio-rbar .elio-sp{flex:1}
     /* Reiterleiste wie Google Chrome (Max 10.12.2026): Leiste dunkler, aktiver Reiter verschmilzt mit dem Inhalt (Rundung nach außen),
        Trennstriche zwischen inaktiven Reitern, Hover als Pille, X je Reiter, „+“ direkt dahinter */
     .elio-popout .elio-seite{background:var(--sc,#EFF0F3)}
@@ -448,91 +109,6 @@
     .elio-popout .elio-sinhalt{border-radius:0 12px 12px 12px}
     .elio-popout .elio-seite.erstakt .elio-sinhalt{border-top-left-radius:0}
     .elio-popout .elio-seite:not(.erstakt) .elio-sinhalt{border-top-left-radius:12px}
-    /* ===== Werkzeuge im Seitenbereich (Dokument, Tabelle, Daten, Whiteboard) ===== */
-    .elio-sinhalt.aus{position:relative}
-    .elio-abar{gap:6px;padding:8px 8px 8px 12px}
-    .elio-atitel{flex:0 1 auto;min-width:8ch;width:24ch;field-sizing:content;max-width:50%;height:32px;border:0;border-radius:8px;background:transparent;padding:0 8px;margin-left:-8px;font:700 14px var(--font,system-ui,sans-serif);color:var(--on-surface,#1b1b1f);outline:none;text-overflow:ellipsis}
-    .elio-atitel:hover{background:var(--sc-low,#F5F5F7)}.elio-atitel:focus{background:var(--sc-low,#F5F5F7)}
-    .elio-ast{font-size:11.5px;color:var(--on-sv,#4A4D55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
-    .elio-ast[data-s="fehler"],.elio-ast[data-s="voll"]{color:#B4232F}
-    .elio-akn{display:flex;align-items:center;gap:6px;height:32px;padding:0 11px;border:0;border-radius:16px;background:var(--sc-low,#F5F5F7);color:var(--on-surface,#1b1b1f);font:600 12.5px var(--font,system-ui,sans-serif);cursor:pointer;flex:none;white-space:nowrap}
-    .elio-akn svg{width:16px;height:16px}.elio-akn:hover{background:color-mix(in srgb,var(--on-surface,#1b1b1f) 9%,var(--sc-low,#F5F5F7))}
-    .elio-adel{color:var(--on-sv,#4A4D55)}.elio-adel.sicher{width:auto;padding:0 12px;background:#E5484D;color:#fff;font:700 12px var(--font,system-ui,sans-serif);border-radius:16px}
-    @container (max-width:520px){ .elio-akn span{display:none} .elio-akn{padding:0 8px} }
-    .elio-sinhalt{container-type:inline-size}
-    /* Dokument */
-    .elio-dkw{display:flex;align-items:center;gap:2px;padding:4px 10px 8px;flex:none;overflow-x:auto;scrollbar-width:none}
-    .elio-dkb{min-width:32px;height:32px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:var(--on-surface,#1b1b1f);font:600 13px var(--font,system-ui,sans-serif);cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
-    .elio-dkb svg{width:18px;height:18px}.elio-dkb:hover{background:var(--sc-low,#F5F5F7)}
-    .elio-dkt{width:1px;height:18px;background:color-mix(in srgb,var(--on-surface,#1b1b1f) 14%,transparent);margin:0 5px;flex:none}
-    .elio-dks{flex:1;min-height:0;overflow:auto}
-    .elio-dok{max-width:760px;margin:0 auto;padding:18px 32px 80px;min-height:calc(100% - 100px);outline:none;font:15px/1.6 var(--font,system-ui,sans-serif);color:var(--on-surface,#1b1b1f);overflow-wrap:anywhere}
-    .elio-dok:empty::before{content:attr(data-ph);color:var(--on-sv,#4A4D55);opacity:.7;pointer-events:none}
-    .elio-dok h1{font-size:24px;line-height:1.25;margin:18px 0 8px}.elio-dok h2{font-size:19px;margin:16px 0 6px}.elio-dok h3{font-size:16px;margin:14px 0 4px}
-    .elio-dok p{margin:0 0 10px}.elio-dok ul,.elio-dok ol{margin:0 0 10px;padding-left:24px}.elio-dok li{margin:2px 0}
-    .elio-dok table{border-collapse:collapse;margin:8px 0 14px;font-size:14px}.elio-dok th,.elio-dok td{padding:6px 10px;border-bottom:1px solid color-mix(in srgb,var(--on-surface,#1b1b1f) 12%,transparent);text-align:left}
-    .elio-dok th{background:var(--sc-low,#F5F5F7)}
-    /* Tabelle */
-    .elio-tbf{display:flex;align-items:center;gap:8px;padding:0 10px 8px;flex:none}
-    .elio-tbref{min-width:44px;height:30px;padding:0 8px;border-radius:8px;background:var(--sc-low,#F5F5F7);font:700 12px var(--font,system-ui,sans-serif);color:var(--on-sv,#4A4D55);display:flex;align-items:center;justify-content:center}
-    .elio-tbfx{font:italic 600 13px Georgia,serif;color:var(--on-sv,#4A4D55)}
-    #elio-tbfx{flex:1;min-width:0;height:30px;border:0;border-radius:8px;background:var(--sc-low,#F5F5F7);padding:0 10px;font:13px var(--font,system-ui,sans-serif);color:var(--on-surface,#1b1b1f);outline:none}
-    .elio-tbw{flex:1;min-height:0;overflow:auto;outline:none;padding-bottom:64px;border-top:1px solid color-mix(in srgb,var(--on-surface,#1b1b1f) 8%,transparent)}
-    .elio-tb{border-collapse:separate;border-spacing:0;table-layout:fixed;font:13px var(--font,system-ui,sans-serif);color:var(--on-surface,#1b1b1f)}
-    .elio-tb col.elio-tbnr{width:44px}
-    .elio-tb th{position:sticky;top:0;z-index:2;height:26px;background:var(--sc-low,#F5F5F7);color:var(--on-sv,#4A4D55);font-weight:600;font-size:11.5px;border-right:1px solid color-mix(in srgb,var(--on-surface,#1b1b1f) 7%,transparent);border-bottom:1px solid color-mix(in srgb,var(--on-surface,#1b1b1f) 9%,transparent)}
-    .elio-tb tbody th{position:sticky;left:0;z-index:1;text-align:center}
-    .elio-tb .elio-tbecke{left:0;z-index:3}
-    .elio-tb th.akt{background:color-mix(in srgb,#15A34A 16%,var(--sc-low,#F5F5F7));color:var(--on-surface,#1b1b1f)}
-    .elio-tb td{height:26px;padding:0 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-right:1px solid color-mix(in srgb,var(--on-surface,#1b1b1f) 7%,transparent);border-bottom:1px solid color-mix(in srgb,var(--on-surface,#1b1b1f) 7%,transparent);cursor:cell;position:relative;background:var(--surface,#fff)}
-    .elio-tb td.z{text-align:right;font-variant-numeric:tabular-nums}.elio-tb td.f{color:#B4232F}.elio-tb td.kopf{font-weight:700}
-    .elio-tb td.sel{box-shadow:inset 0 0 0 2px #15A34A;background:color-mix(in srgb,#15A34A 6%,var(--surface,#fff))}
-    .elio-tbin{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;border:0;outline:none;padding:0 7px;font:13px var(--font,system-ui,sans-serif);color:var(--on-surface,#1b1b1f);background:var(--surface,#fff);box-shadow:inset 0 0 0 2px #15A34A}
-    .elio-tb td.inr{box-shadow:inset 0 0 0 999px color-mix(in srgb,#15A34A 13%,transparent)}
-    .elio-tb td.vb{vertical-align:middle}
-    .elio-tb td.sel{background-clip:padding-box}
-    .elio-tb td.sel.inr{box-shadow:inset 0 0 0 2px #15A34A}
-    /* Daten */
-    .elio-dtw{flex:1;min-height:0;overflow:auto;padding:4px 16px 24px}
-    .elio-segs{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--sc-low,#F5F5F7);margin-bottom:12px}
-    .elio-seg{height:30px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--on-sv,#4A4D55);font:600 12.5px var(--font,system-ui,sans-serif);cursor:pointer}
-    .elio-seg.akt{background:var(--surface,#fff);color:var(--on-surface,#1b1b1f);box-shadow:0 1px 2px rgba(0,0,0,.08)}
-    .elio-dtc{--dsvg-bg:var(--surface,#fff)}.elio-dsvg{width:100%;height:auto;display:block;max-height:60vh}
-    .elio-dsvg text{font:12px var(--font,system-ui,sans-serif);fill:var(--on-sv,#4A4D55)}.elio-dsvg .lg{fill:var(--on-surface,#1b1b1f);font-weight:600}.elio-dsvg .leer{font-size:14px}
-    .elio-dsvg .gl{stroke:color-mix(in srgb,var(--on-surface,#1b1b1f) 9%,transparent);stroke-width:1}.elio-dsvg .gl.null{stroke:color-mix(in srgb,var(--on-surface,#1b1b1f) 35%,transparent)}
-    .elio-dtw .elio-dtab{margin-top:14px}.elio-dtw td.z{text-align:right;font-variant-numeric:tabular-nums}
-    /* Whiteboard: Zeichnen-Editor eingebettet statt Vollbild */
-    .elio-wbw{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:0 0 12px 12px}
-    .elio-wbw .zg{position:absolute!important;inset:0!important;z-index:1;padding:0!important;translate:none!important}
-    .elio-wbw .zg-links-k,.elio-wbw .zg-ok,.elio-wbw [data-z="bild"]{display:none!important}
-    .elio-wbw .zg-bar{min-height:52px;padding:6px 8px}
-    /* Werkzeugleiste unten (wie Claude) */
-    .elio-pille{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:2px;padding:4px;border-radius:14px;background:var(--surface,#fff);box-shadow:0 6px 22px rgba(0,0,0,.14),0 1px 3px rgba(0,0,0,.08);max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}
-    .elio-pk{height:34px;min-width:34px;padding:0 7px;border:0;border-radius:9px;background:transparent;color:var(--on-surface,#1b1b1f);display:flex;align-items:center;justify-content:center;gap:1px;cursor:pointer;flex:none;font:600 13px var(--font,system-ui,sans-serif)}
-    .elio-pk svg{width:18px;height:18px}.elio-pk:hover{background:var(--sc-low,#F5F5F7)}.elio-pk.akt{background:var(--sc,#EFF0F3)}
-    .elio-pkm{padding:0 4px 0 7px}.elio-pkc{display:flex}.elio-pkc svg{width:12px;height:12px;opacity:.55}
-    .elio-pkt{font-size:13.5px;padding:0 3px}
-    .elio-ptr{width:1px;height:20px;background:color-mix(in srgb,var(--on-surface,#1b1b1f) 14%,transparent);margin:0 4px;flex:none}
-    .elio-pfrag{height:34px;padding:0 12px;border:0;border-radius:9px;background:var(--sc-low,#F5F5F7);color:var(--on-surface,#1b1b1f);font:600 13px var(--font,system-ui,sans-serif);display:flex;align-items:center;gap:6px;cursor:pointer;flex:none;white-space:nowrap}
-    .elio-pfrag svg{width:16px;height:16px}.elio-pfrag:hover{background:var(--sc,#EFF0F3)}
-    .elio-swr{display:grid;grid-template-columns:repeat(6,28px);gap:8px;padding:6px 10px 8px}
-    .elio-swb{width:28px;height:28px;border:0;border-radius:50%;background:var(--c);cursor:pointer;padding:0}.elio-swb:hover{transform:scale(1.12)}
-    .elio-mleer{padding:8px 12px;font-size:12.5px;color:var(--on-sv,#4A4D55)}
-    .elio-dks{padding-bottom:64px}
-    .elio-dtw{padding-bottom:80px}
-    .elio-dtleer{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:12vh 24px 0;color:var(--on-surface,#1b1b1f)}
-    .elio-dtleer .elio-fk{width:44px;height:44px;border-radius:12px}.elio-dtleer .elio-fk svg{width:24px;height:24px}
-    .elio-dtleer b{font-size:16px}.elio-dtleer p{margin:0;max-width:420px;font-size:13.5px;line-height:1.45;color:var(--on-sv,#4A4D55)}
-    .elio-dtlk{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;justify-content:center}.elio-dtlk svg{width:16px;height:16px}
-    .elio-dthin{font-size:12.5px;color:var(--on-sv,#4A4D55);margin:10px 0 0}
-    /* Whiteboard: Werkzeuge unten als Pille wie die anderen Werkzeuge */
-    .elio-wbw .zg-bar{position:absolute!important;left:50%;bottom:14px;top:auto;transform:translateX(-50%);z-index:5;min-height:0!important;padding:4px!important;gap:2px;border-radius:14px;background:var(--surface,#fff)!important;box-shadow:0 6px 22px rgba(0,0,0,.14),0 1px 3px rgba(0,0,0,.08)!important;justify-content:center;flex-wrap:nowrap;max-width:calc(100% - 24px)}
-    .elio-wbw .zg-werkz{position:static!important;transform:none!important;gap:2px}
-    .elio-wbw .zg-bar .zg-b{width:36px!important;height:34px!important;border-radius:9px!important}
-    .elio-wbw .zg-rechts{gap:2px}
-    .elio-wbw .zg-opt{top:auto!important;bottom:66px;max-width:calc(100% - 24px)}
-    .elio-wbw .zg-flaeche .zg-karte{top:12px!important;bottom:auto!important;width:150px!important;height:100px!important}
-    .elio-wbw .zg-zoom{bottom:auto!important;top:60px}
     /* Seitenbereich bündig über die volle Höhe wie die Seitenleiste links (Max 10.12.2026) – keine abgerundete Karte mehr */
     .elio-popout .elio-seite{top:0!important;right:0!important;bottom:0!important;width:var(--elio-sw,460px)!important;border-radius:0!important;box-shadow:none!important;border-left:1px solid var(--outline-variant,rgba(0,0,0,.08))}
     .elio-popout .elio-sinhalt,.elio-popout .elio-seite.erstakt .elio-sinhalt,.elio-popout .elio-seite:not(.erstakt) .elio-sinhalt{margin:0!important;border-radius:0!important}
@@ -541,12 +117,6 @@
     .elio-popout .elio-sgriff::after{left:3px!important;width:3px!important;border-radius:0!important}
     .elio-popout .elio-panel.seitevoll .elio-seite{left:0!important;width:auto!important;border-left:0}
     .elio-popout .elio-panel.seitevoll.drawon .elio-seite{left:260px!important}
-    /* Max 10.12.2026: Seitenbereich durchgehend in der Farbe der Seitenleiste – Reiterleiste und Inhalt; aktiver Reiter leicht abgesetzt */
-    /* Max 10.12.2026 (3): Reiter 1:1 wie im Verteilerplan – dunklere Reiterleiste (--sc), aktiver Reiter geht nahtlos in die
-       hellere Werkzeugzeile (--surface) über, darunter Trennlinie (--outline-v) und der Inhalt; Dunkel-Töne aus plaene.css (.vpw) */
-    .elio-seite{--rl:var(--sc);--rb:var(--surface);--rf:var(--sc-high);--rlin:var(--outline-v,rgba(0,0,0,.08))}
-    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .elio-seite{--rl:#18191B;--rb:#202124;--rf:#2A2B2F;--rlin:#323338}}
-    :root[data-theme="dark"] .elio-seite{--rl:#18191B;--rb:#202124;--rf:#2A2B2F;--rlin:#323338}
     .elio-popout .elio-seite{background:var(--rl)!important}
     .elio-popout .elio-sinhalt{background:var(--surface)!important}
     .elio-popout .elio-re.akt{background:var(--rb)!important}
@@ -555,24 +125,13 @@
     .elio-popout .elio-sinhalt>.elio-rbar{background:var(--rb);border-bottom:1px solid var(--rlin)}
     .elio-popout .elio-sinhalt>.elio-rbar{margin-bottom:10px}   /* Luft zwischen Werkzeugzeile und Inhalt, z. B. Formelzeile (Max 10.12.2026) */
     .elio-popout .elio-urlw{background:var(--rf)}
-    .elio-wbw{border-radius:0!important}
     /* Browser-Reiter Variante A (Max 10.12.2026): Adressfeld als sichtbare Pille mit Weltkugel, davor Zurück/Vor/Neu laden; aktiver Reiter im selben Ton */
     .elio-popout .elio-wbar{gap:2px;padding:8px 10px 8px 6px}
-    .elio-wnav{width:32px!important;height:32px!important;border-radius:50%!important}.elio-wnav svg{width:17px!important;height:17px!important}
-    .elio-wnav:disabled{opacity:.35;cursor:default;background:transparent!important}
-    .elio-urlw{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:36px;margin:0 4px 0 6px;padding:0 14px 0 12px;border-radius:18px;background:var(--sc-high);color:var(--on-sv);cursor:text}
-    .elio-urlw>svg{width:16px;height:16px;flex:none}
-    .elio-urlw .elio-url{height:36px;padding:0;background:transparent!important;border-radius:0}
     /* Werkzeugleisten unten (Tabelle, Daten, Dokument, Whiteboard) heben sich deutlich vom Inhalt ab */
     .elio-popout .elio-pille,.elio-popout .elio-wbw .zg-bar{background:var(--sc-high)!important;box-shadow:0 8px 28px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.14)!important}
     /* Titel läuft vor dem Dot aus, nie dahinter (Max 10.12.2026) */
     .elio-popout .elio-kleft{flex:0 1 auto;max-width:calc(50% - 34px)}
     .elio-popout .elio-kright{margin-left:auto}
-    /* Kunde/Projekt-Pille: X sitzt mit in der Farbfläche, Pille etwas schmaler */
-    .elio-bezugw.an{background:var(--sec-c);color:var(--on-sec-c);border-radius:13px;padding-right:3px}
-    .elio-bezugw.an .elio-bezug{background:transparent;padding:4px 4px 4px 9px}
-    .elio-bezugw.an .elio-bezugx{width:22px;height:22px;margin-left:0;color:inherit}
-    .elio-bezugw.an .elio-bezugx:hover{background:color-mix(in srgb,currentColor 14%,transparent)}
     /* Reiterleiste: „+“ und Vergrößern auf derselben Mittellinie wie die Reiter (Reiter 34px, Knöpfe 28px → 3px Abstand unten) */
     .elio-popout .elio-sreiter>.elio-kb2,.elio-popout .elio-sreiter>.elio-mb{align-self:flex-end!important;margin:0 0 3px 2px!important;width:28px;height:28px;border-radius:50%}
     .elio-popout .elio-sreiter>.elio-mb{width:auto;border-radius:14px;padding:0 10px}
@@ -605,76 +164,33 @@
     .elio-popout .elio-dmenu .elio-mkopf{font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;padding:7px 10px 3px}
     .elio-popout .elio-dmenu .elio-mtr{margin:4px 6px}
     .elio-popout .elio-dmenu .elio-mleer{font-size:12px;line-height:1.4;padding:2px 10px 8px;margin:0;white-space:normal;max-width:300px;color:var(--on-sv,#4A4D55)}
-    .elio-minfo{display:flex;align-items:center;gap:10px;padding:5px 10px;font-size:12px;color:var(--on-sv,#4A4D55);white-space:nowrap}
-    .elio-minfo svg{width:15px;height:15px;flex:none}.elio-minfo span{overflow:hidden;text-overflow:ellipsis}
-    .elio-mi2 span{display:flex;flex-direction:column;line-height:1.25}.elio-mi2 b{font-weight:600}.elio-mi2 em{font-style:normal;font-size:12px;color:var(--on-sv,#4A4D55)}
     .elio-popout .elio-dmenu .elio-mi2{min-height:44px}
     /* Untermenüs (Erstellen ›, Vorlagen ›) */
     .elio-popout .elio-dmenu.elio-dm-eplus{overflow:visible;max-height:none}
-    .elio-msubw{position:relative}
-    .elio-mch{display:flex;margin-left:auto;opacity:.55}.elio-mch svg{width:14px!important;height:14px!important}
-    .elio-msub{display:none;position:absolute;left:calc(100% + 2px);top:-5px;min-width:230px;max-width:320px;background:var(--surface,#fff);border-radius:12px;padding:5px;box-shadow:0 10px 32px rgba(0,0,0,.16),0 1px 3px rgba(0,0,0,.08);z-index:2}
-    .elio-msubw:hover>.elio-msub,.elio-msubw:focus-within>.elio-msub{display:block}
-    .elio-msubw.hoch>.elio-msub{top:auto;bottom:-5px}
-    .elio-msubw:hover>.elio-mi{background:color-mix(in srgb,var(--on-surface,#1b1b1f) 7%,transparent)}
-    .elio-msub .elio-fk{width:22px;height:22px;border-radius:6px}.elio-msub .elio-fk svg{width:14px!important;height:14px!important}
     .elio-popout .elio-dmenu .elio-mi.akt{background:color-mix(in srgb,var(--erot,#E11D2F) 11%,transparent)}
     /* Schrägstrich-Menü wie bei Claude: schmal, einzeilig, markierte Zeile als Tonfläche, Erklärung rechts daneben */
     .elio-popout .elio-dmenu.elio-dm-slash{width:250px!important;min-width:0;max-height:min(60vh,520px);padding:5px;background:var(--surface);box-shadow:0 10px 32px rgba(0,0,0,.18),0 1px 3px rgba(0,0,0,.08)}
-    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .elio-dmenu.elio-dm-slash{background:var(--sc-high)}}
-    :root[data-theme="dark"] .elio-dmenu.elio-dm-slash{background:var(--sc-high)}
     .elio-popout .elio-dm-slash .elio-mi{min-height:32px;padding:4px 9px;gap:10px;font-weight:600}
     .elio-popout .elio-dm-slash .elio-mi>svg,.elio-popout .elio-dm-slash .elio-mi>.ic{width:17px;height:17px;flex:none;color:var(--on-sv)}
     .elio-popout .elio-dm-slash .elio-mi .elio-fk{width:20px;height:20px;border-radius:6px}.elio-popout .elio-dm-slash .elio-mi .elio-fk svg{width:14px;height:14px}
     .elio-popout .elio-dm-slash .elio-mi.akt{background:var(--sec-c)!important;color:var(--on-sec-c)}
     .elio-popout .elio-dm-slash .elio-mi.akt>svg,.elio-popout .elio-dm-slash .elio-mi.akt>.ic{color:inherit}
     .elio-popout .elio-dm-slash .elio-mtr{margin:4px 6px}
-    .elio-sltip{position:absolute;z-index:32;max-width:240px;padding:8px 11px;border-radius:10px;background:var(--surface);color:var(--on-surface);font:500 12.5px/1.4 var(--font,system-ui,sans-serif);box-shadow:0 8px 24px rgba(0,0,0,.18),0 1px 3px rgba(0,0,0,.08);opacity:0;pointer-events:none;transition:opacity .12s,top .1s}
-    .elio-sltip.an{opacity:1}
-    .elio-schr{margin:2px 0 6px;font-size:12.5px;color:var(--on-sv)}.elio-schr summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:12px;background:var(--sc-low);font-weight:600}
-    .elio-schr summary::-webkit-details-marker{display:none}.elio-schr summary::after{content:"›";transition:transform .15s}.elio-schr[open] summary::after{transform:rotate(90deg)}
-    .elio-schr ol{margin:6px 0 4px;padding-left:22px;line-height:1.55}
-    .elio-denke{transition:opacity .15s}
-    .elio-wzseg button{white-space:nowrap;padding:0 18px!important}
-    .elio-seitepop .btn-tonal{display:inline-flex;align-items:center;gap:6px}.elio-seitepop .btn-tonal .ic{width:18px;height:18px}.elio-sltip small{display:block;margin-top:4px;font-size:11.5px;color:var(--on-sv)}
-    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .elio-sltip{background:var(--sc-high)}}
-    :root[data-theme="dark"] .elio-sltip{background:var(--sc-high)}
     .elio-popout .elio-dmenu .elio-mi.akt b{color:var(--erot,#E11D2F)}
     /* Diktat im PC-Fenster ruhiger wie bei Claude: kurze Welle rechts, kleine X- und Übernehmen-Knöpfe, kein roter Senden-Knopf (Max 10.12.2026) */
-    .elio-popout .elio-reck{min-height:36px;gap:6px;padding:2px 0}.elio-reck .elio-sp{flex:1}
+    .elio-popout .elio-reck{min-height:36px;gap:6px;padding:2px 0}
     .elio-popout .elio-reck .elio-wave{flex:0 0 112px;height:26px;padding:0}
     .elio-popout .elio-reck .elio-wave i{width:2px}
-    .elio-rq{width:30px;height:30px;flex:none;border:0;border-radius:8px;background:color-mix(in srgb,var(--on-surface,#1b1b1f) 8%,transparent);color:var(--on-surface,#1b1b1f);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
-    .elio-rq svg{width:16px;height:16px}.elio-rq:hover{background:color-mix(in srgb,var(--on-surface,#1b1b1f) 12%,var(--sc,#EFF0F3))}
     /* Dot oben in der Mitte (wie ChatGPT), darunter eine Blase, die sagt, was Elio gerade macht (Max 10.12.2026) */
     .elio-popout .elio-kopf{position:relative}
     .elio-popout .elio-kopf>.neokopf{display:block!important;position:absolute;left:50%;top:5px;width:42px;margin-left:-21px;z-index:6;transform-origin:50% 10%}
     .elio-popout .elio-kopf>.neokopf helm-neo{--helm-neo-width:42px!important;width:42px}
     .elio-popout .elio-kopf>.neokopf.gross{transform:scale(2.4)}
     .elio-popout .elio-panel.leer .elio-kopf>.neokopf{display:none!important}
-    .elio-dotblase{position:absolute;left:50%;top:54px;transform:translate(-50%,-4px);z-index:7;max-width:320px;padding:6px 14px;border-radius:999px;background:color-mix(in srgb,var(--on-surface,#1b1b1f) 68%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--surface,#fff);font:600 12.5px var(--font,system-ui,sans-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease,top .32s cubic-bezier(.2,.8,.2,1);box-shadow:0 4px 14px rgba(0,0,0,.10)}
-    .elio-dotblase.an{opacity:1;transform:translate(-50%,0)}
-    .elio-popout .elio-kopf:has(>.neokopf.gross)>.elio-dotblase{top:122px}   /* wächst Dot beim Klick, rutscht die Blase mit */
-    .elio-panel.leer .elio-dotblase{display:none}
-    /* Sprachmodus im PC-Fenster: kleine Karte statt Vollbild */
-    .elio-callkarte{position:absolute;top:8px;left:50%;z-index:30;width:300px;box-sizing:border-box;padding:12px;border-radius:18px;background:var(--surface,#fff);color:var(--on-surface,#1b1b1f);box-shadow:0 12px 36px rgba(0,0,0,.2),0 1px 3px rgba(0,0,0,.08);transform:translate(-50%,-14px);opacity:0;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .18s ease}
-    .elio-callkarte.auf{transform:translate(-50%,0);opacity:1}
-    .eck-z{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-    .elio-callkarte .elio-neo-wrap.eck-dot{width:40px;flex:none}
-    .elio-callkarte .eck-dot helm-neo{--helm-neo-width:40px!important;width:40px!important}.elio-callkarte .eck-dot .elio-ph{width:40px;height:auto}
-    .eck-t{display:flex;flex-direction:column;line-height:1.25;min-width:0}.eck-t b{font-size:14.5px}.eck-t span{font-size:12.5px;color:var(--on-sv,#4A4D55);font-variant-numeric:tabular-nums}
-    .eck-k{display:flex;gap:8px}
-    .eck-b{flex:1;height:40px;border:0;border-radius:20px;background:var(--sc,#EFF0F3);color:var(--on-surface,#1b1b1f);display:flex;align-items:center;justify-content:center;cursor:pointer}
-    .eck-b svg{width:20px;height:20px}.eck-b:hover{background:color-mix(in srgb,var(--on-surface,#1b1b1f) 12%,var(--sc,#EFF0F3))}
-    .eck-b.an{background:var(--on-surface,#1b1b1f);color:var(--surface,#fff)}
-    .eck-b.end{flex:1.6;background:#E5484D;color:#fff}.eck-b.end:hover{background:#D63B40}
+    .elio-popout .elio-kopf:has(>.neokopf.gross)>.elio-dotblase{top:122px}
     .elio-popout .elio-panel.callpop .elio-kopf>.neokopf,.elio-popout .elio-panel.callpop .elio-dotblase{visibility:hidden}
     /* Linke Seitenleiste wie in den Irrgang-Apps (Max 10.12.2026): Logo oben, große Pillen-Einträge, aktiver Eintrag als Tonfläche, unten Einstellungen + Profil */
     .elio-popout .elio-draw{background:var(--sc,#EFF0F3)}
-    .elio-dlogo{display:flex;align-items:center;height:56px;padding:8px 24px 4px;flex:none}
-    .elio-dlogo img{height:26px;width:auto;display:block}.elio-dlogo .l-dunkel{display:none}
-    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .elio-dlogo .l-hell{display:none}:root:not([data-theme="light"]) .elio-dlogo .l-dunkel{display:block}}
-    :root[data-theme="dark"] .elio-dlogo .l-hell{display:none}:root[data-theme="dark"] .elio-dlogo .l-dunkel{display:block}
     .elio-popout .elio-draw .elio-dk{padding:8px 12px 4px}
     .elio-popout .elio-draw .elio-suchfeld{height:44px;border-radius:22px;background:var(--surface,#fff);padding:0 16px;gap:12px;font-size:14px}
     .elio-popout .elio-draw .elio-di{box-sizing:border-box;width:calc(100% - 24px);margin:0 12px;height:48px;padding:0 16px;gap:12px;border-radius:24px;font:600 14.5px var(--font,system-ui,sans-serif);color:var(--on-sv,#4A4D55)}
@@ -695,149 +211,20 @@
     .elio-popout .elio-dlist{overflow-x:hidden}
     /* Einstellungen im Fenster: rechts neben der Seitenleiste, Aufbau wie in der Übersicht */
     .elio-popout .elio-panel.drawon .elio-einstpop{left:var(--elio-dw,260px)}
-    .elio-einstpop{background:var(--surface,#fff)}
-    .elio-epkopf{box-sizing:border-box;height:var(--elio-kopfh,56px);display:flex;align-items:center;padding:0 48px;flex:none}
-    .elio-epkopf b{font:700 20px var(--font,system-ui,sans-serif);letter-spacing:-.005em;color:var(--on-surface,#1b1b1f)}
-    .elio-epinh{flex:1;overflow:auto;padding:12px 48px 40px;scrollbar-width:thin}
-    .elio-esek{font:500 16px var(--font,system-ui,sans-serif);color:var(--erot,#e11d2f);margin:22px 2px 10px}
-    .elio-egr{display:flex;flex-direction:column;gap:4px;border-radius:22px;overflow:hidden}
-    .elio-ez{display:flex;align-items:center;gap:16px;width:100%;box-sizing:border-box;min-height:72px;padding:12px 20px 12px 16px;border:0;background:var(--sc,#EFF0F3);color:var(--on-surface,#1b1b1f);text-align:left;font:inherit;cursor:default}
-    button.elio-ez{cursor:pointer}button.elio-ez:hover{background:color-mix(in srgb,var(--on-surface,#1b1b1f) 8%,var(--sc,#EFF0F3))}
-    .elio-ezi{width:44px;height:44px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:var(--sec-c,#F9DEDC);color:var(--on-sec-c,#410E0B)}
-    .elio-ezi svg{width:22px;height:22px}
-    .elio-ezapp{background:var(--surface,#fff);border-radius:12px;overflow:hidden}.elio-ezapp img{width:36px;height:36px;object-fit:contain}
-    .elio-ezt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-    .elio-ezt b{font:500 16px var(--font,system-ui,sans-serif)}
-    .elio-ezt small{font-size:13.5px;color:var(--on-sv,#4A4D55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .elio-ezp{display:flex;color:var(--on-sv,#4A4D55)}.elio-ezp svg{width:20px;height:20px}
-    .elio-ezprof{min-height:84px}.elio-ezprof .elio-eav{width:52px;height:52px;font-size:18px;flex:none}
-    .elio-ezprof .elio-ezt b{font-size:18px}
-    .elio-einstpop .elio-etog{width:52px;height:32px;border-radius:16px}
-    .elio-egsync{margin-bottom:16px}
-    /* Terminkarte im Chat: Karte im App-Stil mit Feldern, Kalender-Chips, Einladungen */
-    .elio-tk{margin:8px 0 4px;padding:16px;border-radius:24px;background:var(--sc,#EFF0F3);color:var(--on-surface);display:flex;flex-direction:column;gap:10px;max-width:640px}
-    .elio-tk-kopf{display:flex;align-items:center;gap:12px}.elio-tk-kopf .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--sec-c);color:var(--on-sec-c);flex:none}.elio-tk-kopf .av .ic{width:22px;height:22px;fill:currentColor}
-    .elio-tk-kopf .lt{flex:1;min-width:0;display:flex;flex-direction:column}.elio-tk-kopf .h{font-weight:700;font-size:15.5px}.elio-tk-kopf .s{font-size:13px;color:var(--on-sv)}
-    .elio-tk .tf{margin:0}.elio-tk-zeit{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.elio-tk-zeit .tf{flex:1;min-width:120px}
-    .elio-tk .lbl{font-size:13px;font-weight:600;color:var(--on-sv);margin:4px 4px -2px}.elio-tk .sup{margin:-2px 4px 0;font-size:12.5px;color:var(--on-sv)}
-    .elio-bezugw{display:inline-flex;align-items:center;min-width:0}
-    .elio-bezug .ic{width:18px;height:18px;flex:none;margin-right:2px}.elio-bezug.an{background:var(--sec-c);color:var(--on-sec-c)}.elio-bezug .mname{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .elio-bezugx{width:26px;height:26px;border:0;border-radius:13px;background:transparent;color:var(--on-sv);display:grid;place-items:center;cursor:pointer;margin-left:-2px}.elio-bezugx svg{width:14px;height:14px}
-    .elio-bzs{display:flex;align-items:center;gap:8px;margin:4px 6px 6px;padding:0 12px;height:40px;border-radius:20px;background:var(--sc-high,#E8E9ED)}.elio-bzs .ic{width:20px;height:20px;flex:none;color:var(--on-sv)}
-    .elio-bzs input{flex:1;min-width:0;border:0;background:transparent;outline:none;font:14.5px var(--font);color:var(--on-surface)}
-    .elio-dm-bezug{width:320px!important;max-height:420px;overflow:auto}.elio-dm-slash{width:300px!important}
-    .elio-ein.phwechsel::placeholder{opacity:0}.elio-ein::placeholder{transition:opacity .18s}
-    .elio-emo{display:inline-block}   /* nicht mehr animiert – der Dot oben reicht (Max 11.12.2026) */
-    /* Bewegung reduzieren (Einstellungen › Darstellung): keine Animationen und Übergänge in Elio, Dot steht still */
-    html.elio-ruhig #elio-root *,html.elio-ruhig #elio-root *::before,html.elio-ruhig #elio-root *::after,html.elio-ruhig #elio-dlg,html.elio-ruhig #elio-dlg *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-    .elio-mk-z{display:grid;grid-template-columns:90px 110px 1fr 40px;gap:8px;align-items:center}
-    .elio-mk-plus{align-self:flex-start;display:inline-flex;align-items:center;gap:6px}.elio-mk-plus .ic{width:20px;height:20px}
-    .elio-mk-such{margin:0!important;height:48px!important}.elio-mk-such input{flex:1;min-width:0;border:0;background:transparent;outline:none;font:15px var(--font);color:var(--on-surface)}
-    .elio-tk-dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
-    .elio-tk-fuss{display:flex;align-items:center;gap:8px;margin-top:4px}
-    .elio-tk-warn{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0}
-    .elio-tk.fertig{gap:6px}.elio-tk-info{margin:0 4px;font-size:13.5px;color:var(--on-sv)}
-    .elio-tk-st{flex:none;padding:3px 10px;border-radius:10px;font:600 12.5px var(--font)}.elio-tk-st.angelegt{background:var(--ok-c,#D3F0DD);color:var(--on-ok-c,#0B3A1E)}.elio-tk-st.verworfen{background:var(--sc-highest);color:var(--on-sv)}
     /* Navigation oben wie bei Claude: schlichte Zeilen, 18-px-Strichsymbole, Hover/aktiv grau hinterlegt */
     /* Navigation oben: Zeilen genau wie „Einstellungen“ unten (Pille 48 px, aktiv als Tonfläche), mit Luft dazwischen und zur Chatliste */
     .elio-popout .elio-dtop{padding:8px 0 18px}
-    .elio-nav{display:flex;flex-direction:column;gap:4px}
     .elio-popout .elio-nav .elio-di .ic{width:22px;height:22px;flex:none}
     .elio-popout .elio-draw .elio-nv.akt{background:var(--sec-c);color:var(--on-sec-c)}
     .elio-popout .elio-draw .elio-dsec{margin-top:10px}
     .elio-popout .elio-dk{display:none}
-    .elio-seitepop .search input{flex:1;min-width:0;border:0;background:transparent;outline:none;font:16px var(--font,system-ui,sans-serif);color:var(--on-surface)}
-    .elio-schips{margin:0 0 16px}
-    .elio-ans .seg-ind{position:absolute;left:0;width:0;z-index:0;pointer-events:none;opacity:0;transition:translate .32s cubic-bezier(.32,.72,0,1),width .32s cubic-bezier(.32,.72,0,1)}
-    .elio-kbart{background:color-mix(in srgb,var(--fk) 12%,var(--sc))!important;color:var(--fk)!important}.elio-kbart svg{width:44px;height:44px}
-    .elio-plk{cursor:default!important}.elio-plkopf{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 0}
-    .elio-plk .av,.elio-plz .av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--sec-c);color:var(--on-sec-c)}.elio-plk .av .ic{width:22px;height:22px}
-    .elio-plk .bib-kt small{white-space:normal}
-    .elio-plb{height:36px!important;padding:0 16px!important;flex:none}
-    /* Plugins wie bei Claude: Deine Plugins als Liste, Verfügbare zweispaltig; Art-Umschalter als Segment */
-    .seg.ans-seg.elio-plseg button{flex:0 0 auto!important;width:auto!important;padding:0 18px!important;font:600 14px var(--font)!important;white-space:nowrap}
-    .elio-plgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:8px 12px}
-    .elio-plgrid>.li{border:0!important;border-radius:18px!important;background:var(--sc);align-items:flex-start;padding-top:14px;padding-bottom:14px}
-    .elio-plgrid>.li:hover{background:color-mix(in srgb,var(--on-surface) 6%,var(--sc))}
-    .elio-plbe{color:var(--on-surface)!important;white-space:normal!important}
-    .elio-plst{flex:none;padding:3px 10px;border-radius:10px;background:var(--wip-c,#FFEDB8);color:var(--on-wip-c,#4A3400);font:600 12.5px var(--font);margin-right:4px}
-    .elio-plmehr{flex:none;width:40px;height:40px;border:0;border-radius:20px;background:transparent;color:var(--on-sv);display:grid;place-items:center;cursor:pointer}
-    .elio-plmehr:hover{background:color-mix(in srgb,var(--on-surface) 8%,transparent)}.elio-plmehr .ic{width:22px;height:22px}
-    .elio-pldet{display:flex;align-items:center;gap:12px;margin:0 0 14px}.elio-pldet .av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--sec-c);color:var(--on-sec-c)}.elio-pldet .av .ic{width:22px;height:22px}
-    .elio-avk{background:transparent!important}
-    .elio-seitepop .li .av>svg:not(.ic){width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-    .elio-sleer2{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:72px 20px;color:var(--on-sv)}
-    .elio-sleer2 b{font:700 18px var(--font,system-ui,sans-serif);color:var(--on-surface)}.elio-sleer2 p{margin:0;font-size:14.5px;max-width:420px}
-    /* Dialog im Fenster: Schriftfarbe wie im <body> der App (dort erbt h2 von body) – sonst im Dark Mode dunkle Titel */
-    #elio-dlg{color:var(--on-surface);font-family:var(--font)}
-    /* Seite wie <main> der Übersicht: Titel und Inhalt in einer Flucht, 64 px Rand */
-    .elio-einstpop .elio-epkopf{padding:0 64px}
-    .elio-einstpop .elio-epinh{padding:8px 64px 40px}
-    .elio-einstpop .elio-epinh>.narrow{margin:0;max-width:none}
     .elio-popout .elio-draw{background:var(--sc-low)!important}
-    /* Dialog 1:1 nach start.html (.scrim.dim/.dlg/.radio/.chip/.btn-text) + felder.css (--dlg-bg, --schweben-dlg, --feld-dlg) */
-    .elio-dscrim{position:fixed;inset:0;z-index:2147483600;background:var(--scrim,rgba(0,0,0,.32))}
-    .elio-dlg{position:fixed;z-index:2147483601;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(680px,calc(100% - 64px));max-height:calc(100dvh - 48px);overflow:auto;overscroll-behavior:contain;
-      background:var(--dlg-bg,#fff);border-radius:24px;padding:24px;box-shadow:var(--schweben-dlg,0 22px 56px rgba(0,0,0,.24),0 4px 12px rgba(0,0,0,.12));color:var(--on-surface,#1F1F22);font:16px/24px var(--font,system-ui,sans-serif)}
-    .elio-dlg h2{margin:0 0 16px;font-size:24px;font-weight:700;line-height:1.3}
-    .elio-dlg .db{color:var(--on-sv,#4A4D55);font-size:15px;line-height:1.5}
-    .elio-dlg .da{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 8px;margin-top:24px}
-    .elio-radio{display:flex;align-items:center;gap:16px;width:100%;height:48px;border:0;background:transparent;font:16px/24px var(--font,system-ui,sans-serif);color:var(--on-surface,#1F1F22);padding:0 4px;text-align:left;cursor:pointer}
-    .elio-radio .rb{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--on-sv,#4A4D55);flex:none}
-    .elio-radio[aria-checked="true"] .rb{box-shadow:inset 0 0 0 2px var(--primary,#C8102E),inset 0 0 0 5px var(--sc-high,#E8E9ED),inset 0 0 0 10px var(--primary,#C8102E)}
-    .elio-dmeta{margin:0 0 12px;color:var(--on-sv,#4A4D55);font-size:14px;line-height:1.5}
-    .elio-chips{display:flex;flex-wrap:wrap;gap:8px}
-    .elio-chip{min-height:36px;border:0;border-radius:12px;padding:4px 16px;font:600 14px/1.25 var(--font,system-ui,sans-serif);background:var(--feld-dlg,#DFE2E8);color:var(--on-surface,#1F1F22);display:inline-flex;align-items:center;cursor:pointer}
-    .elio-chip[aria-pressed="true"]{background:var(--sec-c,#F3DDDC);color:var(--on-sec-c,#2C1514)}
-    .elio-btxt{height:40px;padding:0 12px;border:0;border-radius:20px;background:transparent;color:var(--primary,#C8102E);font:700 14px var(--font,system-ui,sans-serif);cursor:pointer}
-    .elio-btxt:hover{background:color-mix(in srgb,var(--primary,#C8102E) 8%,transparent)}
-    /* Abgleich-Punkt am Profilbild (wie in den Apps): grün abgeglichen, pulsiert beim Abgleich, rot Fehler, grau nur lokal */
-    .elio-pfz .elio-pav{position:relative;overflow:visible}
-    /* gleich wie das Profilbild in der Übersicht (felder.css .avatar): Punkt grün, beim Abgleich dreht ein Ring und der Punkt pulsiert,
-       danach ploppt er einmal auf; Fehler rot mit Warnwelle, ohne Verbindung grau */
-    .elio-sdot{position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;box-sizing:content-box;border-radius:50%;border:2px solid var(--surface,#FCFCFD);background:var(--ok,#1B7F45)}
-    .elio-sdot[data-s="sync"]{animation:elioAvPuls 1.1s ease-in-out infinite}
-    .elio-sdot[data-s="fehler"]{background:var(--err,var(--erot,#e11d2f));animation:elioAvWarn 2.4s ease-in-out infinite}
-    .elio-sdot[data-s="lokal"]{background:var(--outline,#9AA0A6)}
-    .elio-sdot.fertig{animation:elioAvPop .7s cubic-bezier(.3,1.6,.5,1)}
-    .elio-pfz .elio-pav::before{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid transparent;border-top-color:var(--ok,#1B7F45);border-right-color:color-mix(in srgb,var(--ok,#1B7F45) 35%,transparent);opacity:0;transition:opacity .35s;pointer-events:none}
-    .elio-pfz .elio-pav[data-s="sync"]::before{opacity:1;animation:elioAvDreh .9s linear infinite}
     .elio-popout .elio-pfz .elio-prof.akt{background:var(--sec-c,#F9DEDC);color:var(--on-sec-c,#410E0B)}
     /* Zeile 1:1 wie .sf-z.sf-ich der App-Leiste (felder.css): 52 px, Bild 32 px, Name 15 px/650 */
     .elio-popout .elio-pfz .elio-prof{height:52px!important;border-radius:26px!important;padding:0 12px 0 10px!important;gap:10px!important}
     .elio-popout .elio-pfz .elio-pav{width:32px!important;height:32px!important;font-size:12px!important;font-weight:800}
     .elio-popout .elio-pfz .elio-pinfo b{font-size:15px!important;font-weight:650!important;color:var(--on-sv,#4A4D55)}
     .elio-popout .elio-pfz .elio-prof.akt .elio-pinfo b{color:var(--on-sec-c,#410E0B)}
-    .elio-mtext{margin:2px 14px 8px;font-size:13px;line-height:1.4;color:var(--on-sv,#4A4D55);max-width:260px}
-    /* Konto-Seite */
-    .elio-kkarte{display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 20px 22px;border-radius:28px;background:var(--sc,#EFF0F3);text-align:center}
-    .elio-kbild{position:relative;width:104px;height:104px;border-radius:50%;border:0;background:var(--sec-c,#F9DEDC) center/cover;color:var(--on-sec-c,#410E0B);font:700 34px var(--font,system-ui,sans-serif);cursor:pointer;margin-bottom:6px}
-    .elio-kbild:disabled{cursor:default}.elio-kbild:disabled .elio-kcam{display:none}
-    .elio-kcam{position:absolute;right:-2px;bottom:2px;width:32px;height:32px;border-radius:50%;background:var(--erot,#E11D2F);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px var(--sc,#EFF0F3)}
-    .elio-kcam svg{width:17px;height:17px}
-    .elio-kname{font:600 20px var(--font,system-ui,sans-serif);color:var(--on-surface,#1b1b1f)}
-    .elio-kmail{font-size:14px;color:var(--on-sv,#4A4D55)}
-    .elio-krolle{margin-top:4px;padding:3px 10px;border-radius:10px;background:var(--sec-c,#F9DEDC);color:var(--on-sec-c,#410E0B);font:600 13px var(--font,system-ui,sans-serif)}
-    .elio-krtext{font-size:13px;color:var(--on-sv,#4A4D55)}
-    .elio-ktxt{border:0;background:none;color:var(--erot,#E11D2F);font:600 14.5px var(--font,system-ui,sans-serif);padding:8px 10px;border-radius:18px;cursor:pointer}
-    .elio-ktxt:hover{background:color-mix(in srgb,var(--erot,#E11D2F) 8%,transparent)}.elio-ktxt:disabled{opacity:.4;cursor:default}
-    .elio-kzeile{display:grid;grid-template-columns:1fr 1.5fr;gap:12px;margin-bottom:12px}
-    .elio-kf{display:flex;flex-direction:column;gap:2px;padding:9px 16px 8px;border-radius:14px;background:var(--sc,#EFF0F3)}
-    .elio-kf small{font-size:12px;color:var(--on-sv,#4A4D55)}
-    .elio-kf input{border:0;background:transparent;padding:0;font:16px var(--font,system-ui,sans-serif);color:var(--on-surface,#1b1b1f);outline:none}
-    .elio-kf:focus-within{background:color-mix(in srgb,var(--on-surface,#1b1b1f) 9%,var(--sc,#EFF0F3))}
-    .elio-khin{margin:10px 4px 0;font-size:13.5px;color:var(--on-sv,#4A4D55)}
-    .elio-kfuss{display:flex;align-items:center;margin-top:22px}
-    .elio-kspeichern{height:44px;padding:0 24px;border:0;border-radius:22px;background:var(--erot,#E11D2F);color:#fff;font:600 15px var(--font,system-ui,sans-serif);cursor:pointer}
-    .elio-kspeichern:disabled{opacity:.4;cursor:default}
-    .elio-ezsync .elio-ezwolke{background:color-mix(in srgb,#1E8E3E 16%,transparent);color:#1E8E3E}
-    .elio-ezsync[data-s="lokal"] .elio-ezwolke{background:color-mix(in srgb,var(--on-sv,#4A4D55) 14%,transparent);color:var(--on-sv,#4A4D55)}
-    .elio-ezsync[data-s="fehler"] .elio-ezwolke{background:var(--sec-c,#F9DEDC);color:var(--erot,#e11d2f)}
-    .elio-ezsync[data-s="sync"] .elio-ezwolke svg{animation:elio-puls 1s ease-in-out infinite alternate}
-    .elio-ezbtn{flex:none;height:36px;padding:0 16px;border:0;border-radius:18px;background:var(--sec-c,#F9DEDC);color:var(--on-sec-c,#410E0B);font:600 14px var(--font,system-ui,sans-serif);cursor:pointer}
-    .elio-ezbtn:hover{filter:brightness(.96)}
-    .elio-einstpop .elio-etog::after{top:4px;left:4px;width:24px;height:24px}
-    .elio-einstpop .elio-etog.an::after{transform:translateX(20px)}
     /* Logo in einer Flucht: links mit den Symbolen der Einträge, Höhe mittig zur Kopfzeile (Max 10.12.2026) */
     .elio-popout .elio-dlogo{box-sizing:border-box;height:var(--elio-kopfh,56px);padding:0 0 0 28px}
     .elio-popout .elio-pfz{align-items:center}
@@ -848,199 +235,8 @@
     /* Titel laufen hinten weich aus statt „…“ (wie bei Claude); Leiste breiter ziehen zeigt mehr */
     .elio-popout .elio-dlist .elio-dt{flex:1;text-overflow:clip;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
     .elio-popout .elio-dlist .elio-di:not(:hover):not(.akt) .elio-chatmenu{width:0;margin:0;overflow:hidden}
-    .elio-dzieh{position:absolute;top:0;bottom:0;right:0;width:8px;cursor:col-resize;z-index:3;display:none}
     .elio-popout .elio-dzieh{display:block}
-    .elio-dzieh::after{content:"";position:absolute;top:0;bottom:0;left:3px;width:2px;background:transparent;transition:background .15s}
-    .elio-dzieh:hover::after,.elio-dzieh.zieht::after{background:color-mix(in srgb,var(--on-surface,#1b1b1f) 22%,transparent)}
     .elio-popout .elio-draw .elio-dlist{padding:0 0 8px}
     .elio-popout .elio-dlist .elio-chatmenu{width:30px;height:30px;margin-right:-8px;opacity:0;transition:opacity .12s}
     .elio-popout .elio-dlist .elio-di:hover .elio-chatmenu,.elio-popout .elio-dlist .elio-di.akt .elio-chatmenu,.elio-popout .elio-dlist .elio-chatmenu:focus-visible{opacity:1}
-    /* Karte im Chat */
-    .elio-auskarte .elio-fk{width:30px;height:30px;border-radius:8px}.elio-auskarte .elio-fk svg{width:18px;height:18px}
-    .elio-fk{width:26px;height:26px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--fk);background:color-mix(in srgb,var(--fk) 14%,transparent)}
-    .elio-fk svg{width:16px;height:16px}
-    .elio-mi .elio-fk{flex:none}
-    .elio-fk svg,.elio-mi .elio-fk svg{color:var(--fk)!important}   /* sonst färbt .elio-mi svg die Symbole grau */
-    /* Startansicht im Seitenbereich etwas größer – wie Claude Desktop (Max 10.12.2026) */
-    .elio-sstart{padding:24px max(20px,calc((100% - 440px)/2))}
-    .elio-sstart .elio-sslbl{font-size:13.5px;padding:18px 10px 8px}
-    .elio-sstart .elio-mi{min-height:46px;font-size:15.5px;gap:14px;padding:6px 10px}
-    .elio-sstart .elio-mi small{font-size:12.5px}
-    .elio-sstart .elio-fk{width:32px;height:32px;border-radius:9px}.elio-sstart .elio-fk svg{width:19px;height:19px}
-    .elio-sstart .elio-mthumb{width:32px;height:32px;border-radius:9px}
-    .elio-sstart .elio-neuraster{gap:4px 10px}
-    .elio-sstart .elio-sshin{font-size:14px;margin-top:22px}
-    .elio-sstart{flex:1;overflow:auto;display:flex;flex-direction:column;justify-content:center;padding:20px max(16px,calc((100% - 380px)/2))}
-    .elio-sslbl{font-size:12px;font-weight:700;color:var(--on-sv);padding:14px 10px 6px}
-    .elio-sstart .elio-mi{min-height:38px}
-    .elio-neuraster{display:grid;grid-template-columns:1fr 1fr;gap:2px 6px}
-    .elio-sshin{margin:18px 10px 0;font-size:12.5px;line-height:1.45;color:var(--on-sv)}
-    .elio-lnk{border:0;background:none;padding:0;color:var(--erot);font:700 inherit/inherit var(--font);font-size:inherit;cursor:pointer;text-decoration:underline}
-
-
-    /* ===== Handy-Seitenleiste im M3-Look (wie Desktop/App) ===== */
-    .elio-draw{background:var(--sc-low,#f3f4f6);border-radius:0 24px 24px 0;box-shadow:6px 0 44px rgba(0,0,0,.3)}
     .elio-popout .elio-draw{border-radius:0;box-shadow:none}
-    .elio-dk{padding:calc(14px + env(safe-area-inset-top,0px)) 14px 8px}
-    .elio-dmarke{flex:1;font-size:22px;font-weight:800;color:var(--on-surface,#1b1e24);padding-left:4px;letter-spacing:-.01em}
-    .elio-dx{width:40px;height:40px;border:0;border-radius:50%;background:var(--sc,#e9eaee);color:var(--on-surface,#1b1e24);display:flex;align-items:center;justify-content:center;flex:0 0 auto;cursor:pointer;transition:background .12s}
-    .elio-dx:active{background:rgba(128,128,128,.25)}
-    .elio-dx svg{width:20px;height:20px}
-    /* „Neuer Chat" als großer M3-Filled-Button */
-    .elio-dtop{padding:4px 14px 6px}
-    .elio-dneu{width:100%;height:50px;border:0;border-radius:25px;background:var(--fab,var(--sec-c,#eadbd9));color:var(--on-fab,var(--on-sec-c,#2c1514));font:700 15px var(--font);display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;box-shadow:var(--e1,0 2px 6px rgba(0,0,0,.18));transition:filter .12s}
-    .elio-dneu:active{filter:brightness(.93)}
-    .elio-dneu svg{width:21px;height:21px}
-    /* Abschnitts-Überschrift */
-    .elio-dsec{padding:12px 20px 5px}
-    /* Listen-Pillen (wie Desktop) + Drei-Punkte-Menü am Ende */
-    .elio-dlist{padding:0 10px 8px}
-    .elio-di{height:50px;border-radius:25px;padding:0 6px 0 16px;gap:12px;font:600 14.5px var(--font)}
-    .elio-di.akt{background:var(--sec-c,#eadbd9);color:var(--on-sec-c,#2c1514)}
-    .elio-di.akt svg{color:var(--on-sec-c,#2c1514)}
-    .elio-di svg{width:21px;height:21px}
-    .elio-chatmenu{margin-left:auto;width:34px;height:34px;border-radius:50%;background:transparent;color:var(--on-sv,#8a9098);display:flex;align-items:center;justify-content:center;flex:0 0 auto;cursor:pointer;transition:background .12s}
-    .elio-chatmenu:active{background:rgba(128,128,128,.22)}
-    .elio-chatmenu svg{width:18px;height:18px}
-    .elio-di.akt .elio-chatmenu{color:var(--on-sec-c,#2c1514)}
-    /* Fuß mobil: eine Zeile – Avatar · Suche · Zahnrad */
-    .elio-dfussm{padding:6px 12px calc(10px + env(safe-area-inset-bottom,0px))}
-    .elio-dbar{display:flex;align-items:center;gap:10px}
-    .elio-dbar .elio-such{flex:1;border:0;font:inherit;background:var(--sc,#e9eaee);border-radius:22px;height:44px;padding:0 16px;color:var(--on-sv,#8a9098)}
-    .elio-such .elio-suchic{display:flex;flex:0 0 auto}
-    .elio-such input.elio-suchein{flex:1;min-width:0;width:100%;border:0;background:transparent;outline:none;font:inherit;color:var(--on-surface,#1b1e24);padding:0}
-    .elio-such input.elio-suchein::placeholder{color:var(--on-sv,#8a9098)}
-    .elio-avbtn{width:44px;height:44px;border:0;border-radius:50%;background:var(--sec-c,#eadbd9);color:var(--on-sec-c,#2c1514);padding:0;flex:0 0 auto;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;overflow:hidden}
-    .elio-avbtn.mit-bild{background-size:cover;background-position:center;color:transparent;font-size:0}
-    .elio-dbbtn{width:44px;height:44px;border-radius:50%;background:var(--sc,#e9eaee);color:var(--on-surface,#1b1e24);border:0;display:flex;align-items:center;justify-content:center;flex:0 0 auto;cursor:pointer;transition:background .12s}
-    .elio-dbbtn:active{background:rgba(128,128,128,.25)}
-    .elio-dbbtn svg{width:22px;height:22px}
-    /* Chat-Kontextmenü (M3) */
-    .elio-cmback{position:absolute;inset:0;z-index:13;display:none}
-    .elio-cmback.auf{display:block}
-    .elio-cmenu{position:absolute;z-index:14;min-width:186px;background:var(--sc-high,#fff);border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.16);padding:6px;display:none;flex-direction:column;animation:elioPop .14s cubic-bezier(.2,.8,.2,1)}
-    .elio-cmenu.auf{display:flex}
-    .elio-cmi{display:flex;align-items:center;gap:12px;border:0;background:transparent;color:var(--on-surface,#1b1e24);font:600 14px var(--font);text-align:left;padding:11px 14px;border-radius:12px;cursor:pointer}
-    .elio-cmi:active{background:rgba(128,128,128,.14)}
-    .elio-cmi svg{width:19px;height:19px;color:var(--on-sv,#6a6f78);flex:0 0 auto}
-    .elio-cmi.rot,.elio-cmi.rot svg{color:var(--erot,#e11d2f)}
-    /* ===== Einstellungen-Overlay ===== */
-    .elio-einst{position:absolute;inset:0;z-index:12;background:var(--surface,#fff);display:flex;flex-direction:column}
-    .elio-ekopf{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 10px}
-    .elio-ekopf b{font-size:17px}
-    .elio-einh{flex:1;overflow:auto;overscroll-behavior:contain;padding:4px 10px calc(28px + env(safe-area-inset-bottom,0px))}
-    .elio-eprof{display:flex;align-items:center;gap:13px;padding:10px 12px 14px}
-    .elio-eav{width:54px;height:54px;border-radius:50%;background:var(--sec-c,#eadbd9);color:var(--on-sec-c,#2c1514);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;flex:0 0 auto}
-    .elio-eav.mit-bild{background-size:cover;background-position:center;color:transparent;font-size:0}
-    .elio-epinfo{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
-    .elio-epinfo b{font-size:17px;font-weight:800;color:var(--on-surface,#1b1e24)}
-    .elio-epinfo small{font-size:13px;color:var(--on-sv,#8a9098);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .elio-esec{font-size:11px;font-weight:700;color:var(--on-sv,#9aa0a8);text-transform:uppercase;letter-spacing:.04em;padding:14px 12px 4px}
-    .elio-ever{font-size:13px;color:var(--on-sv,#8a9098);padding:4px 14px 10px}
-    .elio-etog{margin-left:auto;width:42px;height:25px;border-radius:13px;background:rgba(128,128,128,.32);position:relative;flex:0 0 auto;transition:background .15s}
-    .elio-etog::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:transform .15s}
-    .elio-etog.an{background:var(--erot,#e11d2f)}
-    .elio-etog.an::after{transform:translateX(17px)}
-    .elio-di-rot svg,.elio-di-rot .elio-dt{color:var(--erot,#e11d2f)}
-    /* Popover-Menüs (Anhang / Modell / Plugins) */
-    .elio-popback{position:absolute;inset:0;z-index:11;display:none}
-    .elio-popback.auf{display:block}
-    .elio-pop{position:absolute;z-index:12;background:var(--surface,#fff);border:1px solid var(--outline-variant,rgba(0,0,0,.08));border-radius:17px;box-shadow:0 14px 40px rgba(0,0,0,.5),0 0 0 1px rgba(127,127,127,.2);padding:6px;min-width:212px;display:none;flex-direction:column;animation:elioPop .14s ease}
-    .elio-pop.auf{display:flex}
-    .elio-pop-plus{left:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform-origin:bottom left}
-    .elio-pop-mod{left:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform-origin:bottom left;min-width:236px}
-    .elio-pop-plug{left:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform-origin:bottom left;min-width:236px}
-    @media (min-width:1024px){ .elio-pop-plus,.elio-pop-mod,.elio-pop-plug{bottom:84px} }
-    .elio-pi{display:flex;align-items:center;gap:12px;border:0;background:transparent;color:var(--on-surface,#1b1e24);padding:11px 13px;border-radius:12px;font:600 14.5px var(--font);cursor:pointer;text-align:left;white-space:nowrap}
-    .elio-pi:active{background:rgba(128,128,128,.1)}
-    .elio-pi.akt{background:var(--efl)}
-    .elio-pi svg{width:19px;height:19px;flex:0 0 auto;color:var(--on-sv,#6a6f78)}
-    .elio-pi.akt svg{color:var(--erot)}
-    .elio-pi.rot,.elio-pi.rot svg{color:var(--erot)}
-    .elio-pi .elio-pim{display:flex;flex-direction:column;gap:1px;min-width:0}
-    .elio-pi .elio-pim b{font-size:14px;font-weight:700}
-    .elio-pi .elio-pim small{font-size:11.5px;color:var(--on-sv,#9aa0a8)}
-    .elio-pi.akt .elio-mi small{color:var(--on-pc,inherit);opacity:.75}
-    .elio-plugh{display:flex;align-items:center;gap:8px;padding:9px 13px 7px;font-size:11px;font-weight:700;color:var(--on-sv,#9aa0a8);text-transform:uppercase;letter-spacing:.04em}
-    .elio-plugh span{font-size:10px;color:#fff;background:var(--erot);border-radius:7px;padding:2px 7px;letter-spacing:0}
-    /* Telefonmodus – Vorschau (ruhige Irrgang-Oberfläche, kein ChatGPT-Blau) */
-    /* minimiert = schwebende Pille oben (wie ChatGPT) */
-    .elio-callbar{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:12px;right:12px;z-index:21;display:none;align-items:center;gap:12px;padding:11px 12px 11px 14px;background:var(--sc-high,#2a2a2c);border-radius:40px;box-shadow:0 18px 44px rgba(0,0,0,.34);cursor:pointer}
-    .elio-callbar.auf{display:flex}
-    .elio-callbar .cbface{width:54px;height:58px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 2px 5px rgba(0,0,0,.3))}
-    .elio-callbar .cbmid{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.16;gap:1px}
-    .elio-callbar .cbt{font-weight:800;font-size:18px;color:var(--on-surface,#1b1e24);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .elio-callbar .cbtime{font-variant-numeric:tabular-nums;font-weight:600;font-size:15px;color:var(--on-sv,#8a9098)}
-    .elio-callbar .cbbtn{width:52px;height:52px;border:0;border-radius:50%;background:var(--on-surface,#1b1e24);color:var(--surface,#fff);display:flex;align-items:center;justify-content:center;flex:0 0 auto;cursor:pointer;transition:transform .12s ease}
-    .elio-callbar .cbbtn:active{transform:scale(.93)}
-    .elio-callbar .cbbtn svg{width:23px;height:23px}
-    .elio-callbar .cbend{width:52px;height:52px;border:0;border-radius:50%;background:var(--erot);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto;cursor:pointer;transition:transform .12s ease}
-    .elio-callbar .cbend:active{transform:scale(.93)}
-    .elio-callbar .cbend svg{width:23px;height:23px}
-    .elio-neo-wrap{position:relative;display:inline-block;line-height:0}
-    .elio-neo-wrap .elio-ph{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .25s ease;pointer-events:none}
-    .elio-neo-wrap.bereit .elio-ph{opacity:0}
-    .elio-neo-wrap helm-neo{position:relative;display:block}
-    .elio-neo-wrap.neokopf{width:50px;flex:0 0 auto;align-self:center;cursor:pointer;z-index:4;transition:transform .32s cubic-bezier(.2,.8,.2,1);transform-origin:50% 6%}
-    .elio-neo-wrap.neokopf .elio-ph,.elio-neo-wrap.neokopf helm-neo{pointer-events:none}
-    .elio-neo-wrap.neokopf.gross{transform:scale(2.7);z-index:6}
-    .elio-neo-wrap.neocall{width:164px}
-    .elio-neo{display:block;width:164px;height:auto}
-    .elio-neo-kopf{width:50px;height:auto;display:block}
-    .elio-call{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;background:var(--surface,#fff);color:var(--on-surface,#1b1e24);transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
-    /* Warmer Schein von UNTEN hochlaufend; oben läuft es sauber in den normalen Hintergrund (keine schwarze Kante) */
-    .elio-call::before{content:"";position:absolute;inset:0;background:radial-gradient(130% 70% at 50% 108%, rgba(225,29,47,.26), rgba(225,29,47,.08) 42%, transparent 72%);pointer-events:none}
-    .elio-call.auf{transform:translateY(0)}
-    .elio-call.min{transform:translateY(-100%);pointer-events:none}
-    .elio-call.min::before{display:none} /* kein roter Schein-Rest oben, wenn eingeklappt */
-    .elio-callkopf{position:relative;z-index:3;width:100%;display:flex;align-items:center;justify-content:flex-start;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 2px}
-    /* Einklappen: kleiner runder Knopf oben LINKS in der Ecke (Chevron nach unten) */
-    .elio-callmin{width:40px;height:40px;border:0;border-radius:50%;background:rgba(127,127,127,.16);color:var(--on-surface,#e9edf2);cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,background .12s}
-    .elio-callmin:active{transform:scale(.92);background:rgba(127,127,127,.28)}
-    .elio-callmin svg{width:24px;height:24px}
-    /* Maskottchen oben verankert (wie Samsung) – wandert beim Aufklappen des Tastenfeldes nicht mehr */
-    .elio-callmid{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:14px 24px 0;overflow:visible}
-    /* cleaner „Dot" (ohne Funke), weich leuchtend */
-    .elio-orb{position:relative;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 42% 34%, #ff7580, var(--erot) 70%);box-shadow:0 16px 46px rgba(225,29,47,.38),inset 0 -8px 18px rgba(150,0,16,.32),inset 0 7px 16px rgba(255,255,255,.28);animation:elioOrb 4s ease-in-out infinite}
-    .elio-orb::after{content:"";position:absolute;inset:-16px;border-radius:50%;background:radial-gradient(circle, rgba(225,29,47,.2), transparent 70%);z-index:-1;animation:elioGlow 4s ease-in-out infinite}
-    .elio-call.spricht .elio-orb{animation:elioOrbT 1.2s ease-in-out infinite}
-    @media (prefers-reduced-motion:reduce){.elio-orb,.elio-orb::after,.elio-call.spricht .elio-orb{animation:none}}
-    .elio-callname{font-size:24px;font-weight:700;margin-top:28px}
-    .elio-callstat{font-size:15px;color:var(--on-sv,#8a9098);margin-top:5px;font-variant-numeric:tabular-nums}
-    .elio-callhint{font-size:12px;color:var(--on-sv,#9aa0a8);margin-top:14px;opacity:.85}
-    .elio-callunten{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;flex-direction:column;align-items:center;gap:16px;padding:0 16px calc(40px + env(safe-area-inset-bottom,0px))}
-    .elio-cbtn{width:62px;height:62px;border:0;border-radius:50%;background:rgba(127,127,127,.16);color:var(--on-surface,#1b1e24);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .12s ease}
-    .elio-cbtn:active{transform:scale(.93)}
-    .elio-cbtn svg{width:26px;height:26px}
-    .elio-cbtn.an{background:var(--on-surface,#1b1e24);color:var(--surface,#fff)}
-    .elio-cbtn.end{background:var(--erot);color:#fff;width:70px;height:70px;box-shadow:0 10px 26px rgba(225,29,47,.4)}
-    .elio-cbtn.end svg{width:30px;height:30px}
-    /* Tastenfeld als OVERLAY über den fest verankerten Buttons – ändert deren Position nie, nichts ruckelt */
-    .elio-keypad{position:absolute;left:0;right:0;bottom:calc(228px + env(safe-area-inset-bottom,0px));z-index:3;display:none;flex-direction:column;align-items:center;gap:10px;padding:0 16px}
-    .elio-call.keys .elio-keypad{display:flex}
-    .elio-call.min .elio-keypad{display:none}
-    .elio-callrow{display:flex;align-items:flex-start;justify-content:center;gap:26px}
-    .elio-cwrap{display:flex;flex-direction:column;align-items:center;gap:7px;width:78px}
-    .elio-clab{font-size:12px;color:var(--on-sv,#9aa0a8);white-space:nowrap}
-    /* Tastenfeld offen: Name weg, Zeit rückt nach oben, Code als eigene Zeile darunter – keine Überlappung */
-    .elio-call.keys .elio-callname{display:none}
-    .elio-call.keys .elio-callhint{display:none}
-    .elio-call.keys .elio-callstat{margin-top:24px}
-    /* Code-Anzeige: eigene Zeile unter der Zeit, feste Höhe + einzeilig → wächst beim Tippen NICHT */
-    .elio-keysdisp{display:none;align-items:center;justify-content:center;height:40px;margin-top:6px;max-width:86vw;font-size:30px;font-weight:600;letter-spacing:4px;color:var(--on-surface,#e9edf2);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
-    .elio-call.keys .elio-keysdisp{display:flex}
-    /* Karte im Samsung-Look: durchscheinend/verwischt mit warmem Verlauf; Tasten ohne Kreise, Zahl + Buchstaben */
-    .elio-keys{max-width:300px;width:100%;margin:0 auto;border-radius:26px;padding:14px 16px 8px;background:linear-gradient(158deg,rgba(56,58,68,.52),rgba(44,28,34,.5) 58%,rgba(84,30,40,.5));-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:.5px solid rgba(255,255,255,.08)}
-    .elio-keysgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 4px}
-    .elio-keyk{height:52px;border:0;border-radius:16px;background:transparent;color:var(--on-surface,#e9edf2);cursor:pointer;font-family:var(--font);-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:background .1s}
-    .elio-keyk b{font-size:29px;font-weight:400;line-height:1}
-    .elio-keyk small{font-size:9.5px;font-weight:700;letter-spacing:1.5px;color:var(--on-sv,#aab0ba);margin-top:2px}
-    .elio-keyk:active{background:rgba(255,255,255,.12)}
-    .elio-keysfuss{display:flex;justify-content:flex-end;margin-top:0}
-    .elio-keysback{width:56px;height:44px;border:0;border-radius:20px;background:transparent;color:var(--on-surface,#e9edf2);cursor:pointer;display:flex;align-items:center;justify-content:center}
-    .elio-keysback svg{width:26px;height:26px}
-    .elio-keysback:active{background:rgba(255,255,255,.1)}
-    /* Funke-Animation */
-    .elio-spark .sp{transform-box:fill-box;transform-origin:center;animation:elioTwinkle 3.4s ease-in-out infinite}
-    .elio-kf.denkt .sp{animation:elioTwink2 1.3s ease-in-out infinite}
-    @media (prefers-reduced-motion:reduce){.elio-spark .sp{animation:none!important}}

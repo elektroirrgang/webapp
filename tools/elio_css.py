@@ -1,9 +1,9 @@
 """Elio-Stil: Desktop und Mobil sind getrennte Oberflächen (Max 11.12.2026).
-src/elio/gemeinsam.css  – nur @keyframes/@font-face (für beide)
-src/elio/mobil.css      – Oberfläche Handy und iPad (alles, was NICHT im Elio-Fenster gilt)
-src/elio/desktop.css    – Oberfläche Elio-Fenster am PC (html.elio-popout)
-Der Build setzt vor jede Regel einen Bereich ohne Spezifität (:where), damit eine Regel aus mobil.css
-den Desktop nie trifft und umgekehrt. Die Dateien selbst bleiben normal lesbar."""
+src/elio/kern.css     – Grundregeln für BEIDE Oberflächen (Farben, Chat, Karten, Menüs, Animationen …)
+src/elio/mobil.css    – nur Handy und iPad (Build setzt :where(html:not(.elio-popout)) davor)
+src/elio/desktop.css  – nur Elio-Fenster am PC (Regeln beginnen mit .elio-popout, das am html sitzt)
+Reihenfolge: Kern, dann Mobil, dann Desktop – die Oberflächen-Dateien überschreiben den Kern.
+:where hat keine Spezifität, die Regeln wirken also genau so stark wie geschrieben."""
 import re
 
 def _split_top(sel):
@@ -59,8 +59,8 @@ def prefix(css, cond):
     return "".join(res)
 
 def baue(root):
-    g = (root / "src/elio/gemeinsam.css").read_text(encoding="utf-8")
+    k = (root / "src/elio/kern.css").read_text(encoding="utf-8")
     m = (root / "src/elio/mobil.css").read_text(encoding="utf-8")
     d = (root / "src/elio/desktop.css").read_text(encoding="utf-8")
-    css = g + "\n/* ---- Mobil ---- */\n" + prefix(m, ":not(.elio-popout)") + "\n/* ---- Desktop ---- */\n" + prefix(d, ".elio-popout")
+    css = k + "\n/* ---- Mobil ---- */\n" + prefix(m, ":not(.elio-popout)") + "\n/* ---- Desktop ---- */\n" + prefix(d, ".elio-popout")
     return css.replace("\\", "\\\\").replace("`", "\\`").replace("${", "\\${")
