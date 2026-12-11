@@ -388,9 +388,6 @@
     :root[data-theme="dark"] .elio-dmenu.elio-dm-slash{background:var(--sc-high)}
     .elio-sltip{position:absolute;z-index:32;max-width:240px;padding:8px 11px;border-radius:10px;background:var(--surface);color:var(--on-surface);font:500 12.5px/1.4 var(--font,system-ui,sans-serif);box-shadow:0 8px 24px rgba(0,0,0,.18),0 1px 3px rgba(0,0,0,.08);opacity:0;pointer-events:none;transition:opacity .12s,top .1s}
     .elio-sltip.an{opacity:1}
-    .elio-schr{margin:2px 0 6px;font-size:12.5px;color:var(--on-sv)}.elio-schr summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:12px;background:var(--sc-low);font-weight:600}
-    .elio-schr summary::-webkit-details-marker{display:none}.elio-schr summary::after{content:"›";transition:transform .15s}.elio-schr[open] summary::after{transform:rotate(90deg)}
-    .elio-schr ol{margin:6px 0 4px;padding-left:22px;line-height:1.55}
     .elio-denke{transition:opacity .15s}
     .elio-wzseg button{white-space:nowrap;padding:0 18px!important}
     .elio-seitepop .btn-tonal{display:inline-flex;align-items:center;gap:6px}.elio-seitepop .btn-tonal .ic{width:18px;height:18px}.elio-sltip small{display:block;margin-top:4px;font-size:11.5px;color:var(--on-sv)}
@@ -782,3 +779,27 @@
     .elio-runter svg{width:18px;height:18px}
     .elio-runter.an{opacity:1;transform:translate(-50%,0);pointer-events:auto}
     .elio-runter:hover{background:var(--sc-high,#e8e9ed)}
+    /* Laufzeile und Schritte wie bei Claude (Max 11.12.2026) */
+    .elio-lauf{align-self:stretch;margin:6px 0 4px}
+    .elio-lkz,.elio-schr summary{display:inline-flex;align-items:center;gap:10px;border:0;background:transparent;padding:6px 10px 6px 4px;border-radius:10px;font:500 14px var(--font);color:var(--on-sv);cursor:pointer;list-style:none;max-width:100%}
+    .elio-lkz:disabled{cursor:default}
+    .elio-lkz:hover:not(:disabled),.elio-schr summary:hover{background:var(--sc-high)}
+    .elio-schr summary::-webkit-details-marker{display:none}
+    .elio-lt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+    .elio-lz{font-size:13px;opacity:.8;flex:none}
+    .elio-lch{flex:none;font-size:15px;line-height:1;transition:transform .15s}
+    .elio-lch.auf,.elio-schr[open] .elio-lch{transform:rotate(90deg)}
+    .elio-lpk{display:grid;grid-template-columns:repeat(2,5px);gap:3px;flex:none}
+    .elio-lpk i{width:5px;height:5px;border-radius:50%;background:var(--erot,#E11D2F)}
+    .elio-lauf .elio-lpk i{animation:elioLpk 1.2s ease-in-out infinite}
+    .elio-lauf .elio-lpk i:nth-child(2){animation-delay:.3s}.elio-lauf .elio-lpk i:nth-child(4){animation-delay:.6s}.elio-lauf .elio-lpk i:nth-child(3){animation-delay:.9s}
+    @keyframes elioLpk{0%,100%{opacity:.25}50%{opacity:1}}
+    .elio-lauf .elio-lt{animation:elioPuls 1.6s ease-in-out infinite}
+    .elio-schr{margin:4px 0 2px}
+    .elio-schr .elio-lpk i{background:var(--on-sv);opacity:.55}
+    .elio-schl{margin:6px 0 4px;background:var(--sc-low);border-radius:14px;padding:4px;display:flex;flex-direction:column;gap:2px;max-width:640px}
+    .elio-schz{display:flex;align-items:center;gap:10px;min-height:36px;padding:4px 10px;border-radius:10px;font-size:13.5px;color:var(--on-surface)}
+    .elio-schz>span{flex:1;min-width:0}
+    .elio-schth{border:0;background:transparent;padding:0;cursor:pointer;flex:none;display:flex}
+    .elio-schth .elio-fk{width:28px;height:28px;border-radius:8px}
+    .elio-schth .elio-fk svg{width:17px;height:17px}
