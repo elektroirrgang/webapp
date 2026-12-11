@@ -29,7 +29,7 @@
           /* Übersicht 1:1 aus der App (Kacheln, Kapitel, Suche, Filter) – Max 11.12.2026: „auch diese Kacheln“ */
           const f=buch==="normen"?(typeof nrUebersicht==="function"?nrUebersicht:null):(typeof hbUebersicht==="function"?hbUebersicht:null);
           if(f){ let h=""; try{ h=f(r.kap||undefined); }catch(e){ h=""; }
-            if(h) return (r.kap?`<div class="elio-rbar">${zur}<b class="elio-rt">${esc0(elioHbKapT(buch,r.kap))}</b><span class="elio-sp"></span></div>`:"")
+            if(h) return (r.kap?`<div class="elio-rbar">${zur}<b class="elio-rt">${esc0(elioHbKapT(buch,r.kap))}</b><span class="elio-sp"></span></div>`:elioHbKopf(buch))
               +`<div class="elio-linh elio-hb elio-hbapp elio-hbbuch" data-buch="${buch}">${h}</div>`; }
           return `<div class="elio-rbar"><label class="elio-urlw elio-hbsuch">${sv('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>')}<input class="elio-url" id="elio-hbq" value="${esc0(r.q||"")}" placeholder="${esc0(name)} durchsuchen" autocomplete="off" spellcheck="false"></label></div>
             <div class="elio-linh elio-hb" id="elio-hbl">${r.aid?`<p class="elio-hbleer">Dieser Artikel ist hier nicht mehr vorhanden.</p>`:""}${elioHbListe(r.q,buch)}</div>`; },
@@ -41,13 +41,18 @@
           buch==="handbuch"?{
             hbart:t=>{ const r=elioHbAkt(), a=elioArtikel().find(x=>String(x.id)===String(t.dataset.id)); if(!r||!a) return; r.aid=a.id; r.titel=a.titel; r.key=elioHbTyp(a.buch)+"-"+a.id; elioSeiteFill(); },
             hbliste:()=>{ const r=elioHbAkt(); if(!r) return; if(r.aid) r.aid=""; else r.kap=""; r.titel=elioHbBuch(r.typ==="nr"?"normen":"handbuch"); r.key=""; elioSeiteFill(); } }:{}) } }); }
+  /* Kopf im Stil der Module (Max 11.12.2026: Suche und Umschalter der App sind im Seitenbereich „zu fett“) – Inhalt bleibt wie in der Übersicht */
+  function elioHbKopf(buch){ const b=buch==="normen"?"nr":"hb", id=b+"Q"; let q="", v="reihen"; try{ q=buch==="normen"?NR_Q:HB_Q; }catch(e){} try{ v=localStorage.getItem("irrgang_buchansicht|"+b)||"reihen"; }catch(e){}
+    const ic=k=>typeof buchIc==="function"?buchIc(k,18):"";
+    return `<div class="elio-rbar elio-hbkopf"><label class="elio-urlw elio-hbsuch">${sv('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>')}<input class="elio-url" id="${id}" value="${esc0(q)}" placeholder="${buch==="normen"?"In Normen suchen":"Im Handbuch suchen"}" autocomplete="off" spellcheck="false"></label>
+      <button class="elio-kb2${v!=="inhalt"?" an":""}" data-act="buchAnsicht" data-b="${b}" data-v="reihen" title="Kacheln" aria-pressed="${v!=="inhalt"}">${ic("reihen")}</button><button class="elio-kb2${v==="inhalt"?" an":""}" data-act="buchAnsicht" data-b="${b}" data-v="inhalt" title="Inhaltsverzeichnis" aria-pressed="${v==="inhalt"}">${ic("inhalt")}</button></div>`; }
   const elioHbKapT=(buch,k)=>{ try{ const K=buch==="normen"?NR_KAPITEL:HB_KAPITEL; return (K.find(([x])=>x===k)||[,""])[1]||"Kapitel"; }catch(e){ return "Kapitel"; } };
   /* Klicks in der App-Ansicht selbst erledigen (Max 11.12.2026): Die Übersicht lässt Klicks im Elio-Bereich nicht bis zu ihren
      eigenen Handlern durch – deshalb fängt Elio sie ganz vorne (window, Capture) ab: Artikel und Kapitel öffnen sich im Reiter,
      Filter, Ansicht und Inhaltsverzeichnis setzt Elio im Zustand der App und zeichnet neu. Suche schreibt direkt in HB_Q/NR_Q. */
-  function elioHbNeu(w){ const sc=w?w.scrollTop:0; elioSeiteFill(); const n=document.querySelector(".elio-hbbuch"); if(n) n.scrollTop=sc; }
+  function elioHbNeu(w){ const b0=document.querySelector(".elio-hbbuch"), sc=b0?b0.scrollTop:0; elioSeiteFill(); const n=document.querySelector(".elio-hbbuch"); if(n) n.scrollTop=sc; }
   function elioHbBuchBinden(){ if(ELIO._hbWin) return; ELIO._hbWin=1;
-    addEventListener("click",e=>{ const w=e.target.closest&&e.target.closest(".elio-hbbuch"); if(!w) return; const el=e.target.closest("[data-act]"); if(!el||!w.contains(el)) return;
+    addEventListener("click",e=>{ const w=e.target.closest&&e.target.closest(".elio-hbbuch,.elio-hbkopf"); if(!w) return; const el=e.target.closest("[data-act]"); if(!el||!w.contains(el)) return;
       const act=el.dataset.act, r=elioHbAkt(); if(!r) return; e.stopPropagation(); e.preventDefault();
       try{
         if(act==="hbAuf"||act==="nrAuf"){ const a=elioHbFind(el.dataset.id,act==="nrAuf"?"normen":"handbuch"); if(!a) return; r.aid=a.id; r.titel=a.titel; r.key=elioHbTyp(a.buch)+"-"+a.id; elioSeiteFill(); return; }
@@ -56,15 +61,15 @@
         else if(act==="nrFam") NR_F=el.dataset.k||"";
         else if(act==="buchAnsicht"){ try{ localStorage.setItem("irrgang_buchansicht|"+el.dataset.b,el.dataset.v); }catch(_){} }
         else if(act==="buchToc"){ const b=el.dataset.b,k=el.dataset.k; BUCH_AUF[b]=BUCH_AUF[b]===k?null:k; }
-        else if(act==="buchSprung"){ const x=w.querySelector("#buchsec-"+el.dataset.k); if(x) x.scrollIntoView({block:"start",behavior:"smooth"}); return; }
+        else if(act==="buchSprung"){ const x=document.querySelector(".elio-hbbuch #buchsec-"+el.dataset.k); if(x) x.scrollIntoView({block:"start",behavior:"smooth"}); return; }
         else return;
       }catch(_){ return; }
       elioHbNeu(w); },true);
-    addEventListener("input",e=>{ const i=e.target; if(!i||(i.id!=="hbQ"&&i.id!=="nrQ")||!i.closest||!i.closest(".elio-hbbuch")) return; e.stopPropagation();
+    addEventListener("input",e=>{ const i=e.target; if(!i||(i.id!=="hbQ"&&i.id!=="nrQ")||!i.closest||!i.closest(".elio-hbbuch,.elio-hbkopf")) return; e.stopPropagation();
       try{ if(i.id==="hbQ") HB_Q=i.value; else NR_Q=i.value; }catch(_){}
-      const pos=i.selectionStart; elioSeiteFill(); const n=document.querySelector(".elio-hbbuch #"+i.id); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(_){} } },true);
+      const pos=i.selectionStart; elioSeiteFill(); const n=document.querySelector(".elio-hbkopf #"+i.id); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(_){} } },true);
     addEventListener("keydown",e=>{ if(e.key!=="Enter"||!e.target.closest) return; const el=e.target.closest('.elio-hbbuch [data-act="hbAuf"],.elio-hbbuch [data-act="nrAuf"]'); if(el){ e.preventDefault(); e.stopPropagation(); el.click(); } },true); }
-  elioHbBuchModul("handbuch",70,"#B45309",ELIO_HBGLYPH);
+  elioHbBuchModul("handbuch",70,"#E11D2F",ELIO_HBGLYPH);
   elioHbBuchModul("normen",71,"#1D4ED8","M10 2l7 3v5c0 4.2-2.9 7.3-7 8-4.1-.7-7-3.8-7-8V5zM7 8.5V10h6V8.5zM7 11.5V13h4v-1.5z");
   /* Quelle unter einer Antwort im Seitenbereich öffnen (PC-Fenster); mobil bleibt der Leser */
   function elioHbOeffnen(id,buch){ const a=elioArtikel().find(x=>String(x.id)===String(id)); if(!a) return false;
