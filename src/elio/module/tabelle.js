@@ -201,9 +201,15 @@
       oeffnen:elioDateiZuTabelle },
     elio:{ wofuer:"tabelle (Materialliste, Messwerte, Stromkreisliste, Berechnung mit Formeln)", liste:"Tabellen",
       felder:{ zeilen:{type:"array",items:{type:"array",items:{type:"string"}},description:"nur tabelle: alle Zeilen, erste Zeile = Spaltenköpfe. Zahlen mit Komma (0,82). Formeln wie in Excel mit ; als Trenner, z. B. =SUMME(C2:C9), =B2*C2, =MITTELWERT(D2:D8), =WENN(D2<=0,4;\"i.O.\";\"zu hoch\")"} },
-      felderAendern:{ zeilen_anhaengen:{type:"array",items:{type:"array",items:{type:"string"}},description:"nur tabelle: diese Zeilen hinten anhängen (ohne Spaltenköpfe) – für große Tabellen aus PDFs in Teilen"} },
-      aus:(inp,alt)=>({zeilen:(Array.isArray(inp.zeilen)?inp.zeilen:[]).slice(0,2000).map(z=>(Array.isArray(z)?z:[z]).map(c=>String(c==null?"":c))),breiten:alt&&alt.breiten}),
+      felderAendern:{ zeilen_anhaengen:{type:"array",items:{type:"array",items:{type:"string"}},description:"nur tabelle: diese Zeilen hinten anhängen (ohne Spaltenköpfe) – für große Tabellen aus PDFs in Teilen"},
+        zellen:{type:"array",description:"nur tabelle: Teiländerung – einzelne Zellen setzen, z. B. {zelle:\"C4\",wert:\"12,5\"} oder eine Formel {zelle:\"D10\",wert:\"=SUMME(D2:D9)\"}; leerer wert leert die Zelle. Alles andere bleibt, wie es ist.",items:{type:"object",properties:{zelle:{type:"string"},wert:{type:"string"}},required:["zelle","wert"]}} },
+      teil:"Tabelle mit zellen (einzelne Zellen) oder zeilen_anhaengen",
+      /* ganze Tabelle neu: Formatierung, verbundene Zellen und Spaltenbreiten des Mitarbeiters bleiben stehen */
+      aus:(inp,alt)=>({...(alt||{}),zeilen:(Array.isArray(inp.zeilen)?inp.zeilen:[]).slice(0,2000).map(z=>(Array.isArray(z)?z:[z]).map(c=>String(c==null?"":c)))}),
       hat:inp=>Array.isArray(inp.zeilen),
-      nachtrag:(x,inp)=>{ if(!Array.isArray(inp.zeilen_anhaengen)) return; const alt=(x.inhalt&&x.inhalt.zeilen)||[];
-        x.inhalt={...(x.inhalt||{}),zeilen:[...alt,...inp.zeilen_anhaengen.map(z=>(Array.isArray(z)?z:[z]).map(c=>String(c==null?"":c)))].slice(0,5000)}; },
+      nachtrag:(x,inp)=>{ x.inhalt=x.inhalt||{};
+        if(Array.isArray(inp.zellen)) for(const z of inp.zellen){ const m=/^\s*\$?([A-Z]{1,2})\$?(\d{1,4})\s*$/i.exec(String(z&&z.zelle||"")); if(!m) return {fehler:"zellen: „"+(z&&z.zelle)+"“ ist keine Zelle wie B3"};
+          elioTbSetzen(x,+m[2]-1,elioSpalteNr(m[1].toUpperCase()),String(z.wert==null?"":z.wert)); }
+        if(Array.isArray(inp.zeilen_anhaengen)){ const alt=x.inhalt.zeilen||[];
+          x.inhalt.zeilen=[...alt,...inp.zeilen_anhaengen.map(z=>(Array.isArray(z)?z:[z]).map(c=>String(c==null?"":c)))].slice(0,5000); } },
       kurz:x=>((x.inhalt||{}).zeilen||[]).slice(0,120).map((z,r)=>`${r+1}: `+z.map((c,k)=>c===""?"":`${elioSpalte(k)}=${c}`).filter(Boolean).join(" | ")).join("\n") } });

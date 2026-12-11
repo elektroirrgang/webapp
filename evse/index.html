@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.261">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.262">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7241,7 +7241,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.261 · 11.12.2026";
+const APP_VERSION="1.97.262 · 11.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -17023,7 +17023,28 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   function elioAusGet(id){ return elioAusAlle()[id]||null; }
   function elioAusLokal(){ try{ localStorage.setItem(ELIO_AUS_KEY,JSON.stringify(ELIO.aus||{})); return true; }catch(e){ return false; } }
   function elioAusNeuId(){ return "a"+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
-  function elioAusSpeichern(rec){ rec.zeit=Date.now(); rec._dirty=1; elioAusAlle()[rec.id]=rec; if(!elioAusLokal()) ELIO.ausStatus="voll"; elioAusSyncBald(); elioAusStatusZeigen(); elioAusKartenNeu(rec); }
+  /* Versionen (wie Claude „Version 2 von 3“): rec.ver = frühere Stände {z,von,titel,inhalt}, rec.inhalt ist der aktuelle.
+     Neue Version: vor jeder Änderung durch Elio; bei Änderungen von Hand, wenn der Stand vorher nicht von Hand war oder seit 15 min läuft.
+     ELIO._ausLetzt hält den zuletzt gespeicherten Stand je Ausgabe, weil die Module ihre Daten vor dem Speichern direkt ändern. */
+  const ELIO_VER_MAX=20, ELIO_VER_HAND=15*60000, ELIO_VER_BYTES=1500000;
+  const elioAusStandJson=rec=>JSON.stringify({titel:rec.titel,inhalt:rec.inhalt});
+  function elioAusLetztMerken(rec){ (ELIO._ausLetzt=ELIO._ausLetzt||{})[rec.id]=elioAusStandJson(rec); }
+  function elioAusVerMerken(rec,standJson,von,z){ let st; try{ st=JSON.parse(standJson); }catch(e){ return; }
+    const m=elioModulVon(rec.art); if(m&&JSON.stringify(st.inhalt)===JSON.stringify(m.leer())) return;   /* leere Ausgabe ist keine Version */
+    const V=rec.ver=rec.ver||[]; V.push({z:z||Date.now(),von:von||"hand",titel:st.titel,inhalt:st.inhalt});
+    while(V.length>ELIO_VER_MAX) V.shift(); while(V.length>1&&JSON.stringify(V).length>ELIO_VER_BYTES) V.shift(); }
+  const elioAusVersionen=rec=>[...(rec.ver||[]),{z:rec.standZeit||rec.erstellt||rec.zeit,von:rec.von||"hand",titel:rec.titel,inhalt:rec.inhalt,akt:true}];
+  function elioAusVerHolen(id,i){ const rec=elioAusGet(id); if(!rec) return null; const V=rec.ver||[]; if(!V[i]) return null;
+    const m=elioModulVon(rec.art); if(m&&m.vorAenderung) m.vorAenderung(rec);
+    elioAusVerMerken(rec,elioAusStandJson(rec),rec.von,rec.standZeit); const alt=JSON.parse(JSON.stringify(V[i]));
+    rec.titel=alt.titel||rec.titel; rec.inhalt=alt.inhalt; elioAusSpeichern(rec,"wieder"); return rec; }
+  function elioAusSpeichern(rec,von){ const jetzt=Date.now(), L=ELIO._ausLetzt=ELIO._ausLetzt||{}, alt=L[rec.id];
+    if(von){ rec.von=von; rec.standZeit=jetzt; }
+    else if(alt&&alt!==elioAusStandJson(rec)&&(rec.von&&rec.von!=="hand"||jetzt-(rec.standZeit||rec.erstellt||0)>ELIO_VER_HAND)){
+      elioAusVerMerken(rec,alt,rec.von,rec.standZeit||rec.erstellt); rec.von="hand"; rec.standZeit=jetzt; }
+    else if(!rec.von){ rec.von="hand"; rec.standZeit=rec.standZeit||rec.erstellt||jetzt; }
+    L[rec.id]=elioAusStandJson(rec);
+    rec.zeit=jetzt; rec._dirty=1; elioAusAlle()[rec.id]=rec; if(!elioAusLokal()) ELIO.ausStatus="voll"; elioAusSyncBald(); elioAusStatusZeigen(); elioAusKartenNeu(rec); }
   /* App-Seite: SharePoint-Ablage (nur hier sind Anmeldung und Graph-Helfer vorhanden) */
   if(!POP||ELIO_APP){ try{ window.__elioAblage={
     async ordner(){ if(typeof syncRoot!=="function"||typeof folderId!=="function"||typeof CONFIG==="undefined"||!CONFIG||!CONFIG.shareUrl) throw new Error("keine Ablage eingerichtet");
@@ -17355,9 +17376,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   setTimeout(()=>elioAbgleich(false),2500); setInterval(()=>{ if(!document.hidden) elioAbgleich(false); },60000);
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden) elioAbgleichBald(); });
   function elioAusDefault(art){ return elioModulVon(art).leer(); }
-  function elioAusNeu(art,titel,inhalt,offen){ if(!elioModulVon(art)) return null; if(!ELIO.chatId) ELIO.chatId="c"+Date.now();
+  function elioAusNeu(art,titel,inhalt,offen,von){ if(!elioModulVon(art)) return null; if(!ELIO.chatId) ELIO.chatId="c"+Date.now();
     const rec={id:elioAusNeuId(),art,titel:String(titel||"").trim()||"Unbenannt",chatId:ELIO.chatId,erstellt:Date.now(),inhalt:inhalt||elioAusDefault(art)};
-    elioAusSpeichern(rec); if(offen!==false&&POP) elioAusOeffnen(rec.id); return rec; }
+    elioAusSpeichern(rec,von||"hand"); if(offen!==false&&POP) elioAusOeffnen(rec.id); return rec; }
   function elioAusOeffnen(id){ const r=elioAusGet(id); if(!r) return; if(!POP){ if(typeof toast==="function") toast("Öffnet am PC im Elio-Fenster"); return; }
     elioSeiteAuf({typ:"aus",aid:id,titel:r.titel,art:r.art,key:"aus-"+id}); }
   function elioAusLoeschen(id){ const r=elioAusGet(id); if(!r) return; delete elioAusAlle()[id]; elioAusLokal(); (ELIO._ausWeg=ELIO._ausWeg||[]).push(id); elioAusSyncBald();
@@ -17376,7 +17397,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   const elioAKn=(a,titel,ic,txt)=>`<button class="elio-akn" data-elio="${a}" title="${esc0(titel)}">${ic?sv(ic):""}${txt?`<span>${esc0(txt)}</span>`:""}</button>`;
   function elioAusInhalt(t){ const r=elioAusGet(t.aid); if(!r) return `<div class="elio-sleer"><p>Diese Ausgabe gibt es nicht mehr.</p></div>`;
     const m=elioModulVon(r.art); return m?m.html(r):`<div class="elio-sleer"><p>Für diese Ausgabe fehlt das Modul.</p></div>`; }
-  function elioAusNach(t){ const r=elioAusGet(t.aid); if(!r) return; ELIO._ausAkt=r.id; elioAusStatusZeigen();
+  function elioAusNach(t){ const r=elioAusGet(t.aid); if(!r) return; ELIO._ausAkt=r.id; elioAusStatusZeigen(); if(!(ELIO._ausLetzt||{})[r.id]) elioAusLetztMerken(r);
     const m=elioModulVon(r.art); if(m&&m.nach) m.nach(r); }
   function elioAusAbbau(){ ELIO_MODULE.forEach(m=>{ if(m.abbau) m.abbau(); }); ELIO._ausAkt=null; const ein=document.getElementById("elio-ein"); if(ein&&/^Elio zu „/.test(ein.placeholder)) ein.placeholder=ELIO_PH[0]; }
   function elioDownload(blob,name){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),3000); }
@@ -17547,11 +17568,26 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     const inl=n=>[...n.childNodes].map(c=>c.nodeType===3?c.textContent:c.nodeType!==1?"":/^(B|STRONG)$/.test(c.tagName)?`**${inl(c)}**`:/^(I|EM)$/.test(c.tagName)?`*${inl(c)}*`:c.tagName==="BR"?"\n":inl(c)).join("");
     const blk=n=>{ for(const c of n.childNodes){ if(c.nodeType===3){ if(c.textContent.trim()) out.push(c.textContent.trim()); continue; } if(c.nodeType!==1) continue; const t=c.tagName;
       if(/^H[1-6]$/.test(t)) out.push("#".repeat(Math.min(3,+t[1]))+" "+inl(c).trim());
-      else if(t==="UL"||t==="OL") [...c.children].forEach((li,i)=>out.push((t==="OL"?(i+1)+". ":"- ")+inl(li).trim()));
-      else if(t==="TABLE"){ [...c.querySelectorAll("tr")].forEach((tr,i)=>{ out.push("| "+[...tr.children].map(x=>inl(x).trim()).join(" | ")+" |"); if(i===0) out.push("|"+[...tr.children].map(()=>" --- |").join("")); }); }
+      else if(t==="UL"||t==="OL") out.push([...c.children].map((li,i)=>(t==="OL"?(i+1)+". ":"- ")+inl(li).trim().replace(/\n/g," ")).join("\n"));
+      else if(t==="TABLE"){ const z=[]; [...c.querySelectorAll("tr")].forEach((tr,i)=>{ z.push("| "+[...tr.children].map(x=>inl(x).trim().replace(/\n/g," ").replace(/\|/g,"/")).join(" | ")+" |"); if(i===0) z.push("|"+[...tr.children].map(()=>" --- |").join("")); }); out.push(z.join("\n")); }
       else if(t==="DIV"&&c.querySelector("p,h1,h2,h3,ul,ol,div,table")) blk(c);
       else { const s=inl(c).trim(); if(s) out.push(s); } } };
     blk(d); return out.join("\n\n"); }
+  /* Teiländerung durch Elio (wie Claudes „alt → neu“): ersetzt genau eine Textstelle im Markdown-Stand.
+     Nur die Absätze, die die Stelle berührt, werden neu aus Markdown gebaut – alle anderen behalten ihr HTML (Farben, Unterstreichung …). */
+  function elioDkBloecke(html){ const d=document.createElement("div"); d.innerHTML=html||"";
+    const B=[]; d.childNodes.forEach(n=>{ if(n.nodeType===3&&!n.textContent.trim()) return; const h=n.nodeType===1?n.outerHTML:esc0(n.textContent); B.push({h,md:elioHtmlMd(h)}); });
+    return B.filter(b=>b.md!==""||/<(hr|table|img)/i.test(b.h)); }
+  function elioDkErsetzen(html,liste){ let B=elioDkBloecke(html);
+    for(const e of liste){ const alt=String(e&&e.alt||""), neu=String(e&&e.neu!=null?e.neu:"");
+      if(!alt) return {fehler:"ersetzen: „alt“ fehlt"};
+      let md="", pos=[]; B.forEach((b,i)=>{ if(i) md+="\n\n"; pos.push([md.length,md.length+b.md.length]); md+=b.md; });
+      const i=md.indexOf(alt); if(i<0) return {fehler:"ersetzen: Text nicht gefunden: „"+alt.slice(0,80)+"“ – genau so schreiben, wie er im aktuellen Stand steht"};
+      if(md.indexOf(alt,i+1)>=0) return {fehler:"ersetzen: „"+alt.slice(0,80)+"“ kommt mehrfach vor – mehr Text drumherum mitschicken"};
+      let a=pos.findIndex(p=>p[1]>=i), z=pos.length-1; for(let k=a;k<pos.length;k++){ if(pos[k][0]<=i+alt.length) z=k; else break; } if(a<0) a=pos.length-1;
+      const von=pos[a][0], bis=pos[z][1], stueck=md.slice(von,bis), neuMd=stueck.slice(0,i-von)+neu+stueck.slice(i-von+alt.length);
+      const neuB=elioDkBloecke(elioMdHtml(neuMd)); B=[...B.slice(0,a),...neuB,...B.slice(z+1)]; }
+    return {html:B.map(b=>b.h).join("")}; }
   function elioDkDruckHTML(r){ const H=(r.inhalt&&r.inhalt.html)||"";
     return `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${esc0(r.titel)}</title><style>
       @page{size:A4;margin:16mm 16mm 20mm}body{font:11pt/1.5 "Segoe UI",Roboto,Arial,sans-serif;color:#1b1b1f;margin:0}
@@ -17585,9 +17621,12 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     aktionen:{ dkpdf:elioDkPdf, dkword:elioDkWord },
     elio:{ wofuer:"dokument (Bericht, Mängelbericht, Kundenmail, Angebotstext, Anleitung)", liste:"Dokumente",
       felder:{ markdown:{type:"string",description:"nur dokument: kompletter Inhalt als Markdown (# Überschrift, ## Unterüberschrift, - Aufzählung, 1. Liste, **fett**, Tabellen mit | Spalte | Spalte |)"} },
+      felderAendern:{ ersetzen:{type:"array",description:"nur dokument: Teiländerung – jede Stelle „alt“ (genau so, wie sie im aktuellen Markdown-Stand steht, eindeutig, gern mit etwas Text drumherum) wird durch „neu“ ersetzt. Zum Einfügen: einen vorhandenen Absatz als alt nehmen und in neu den Absatz plus das Neue schicken. Leeres neu löscht.",items:{type:"object",properties:{alt:{type:"string"},neu:{type:"string"}},required:["alt","neu"]}} },
+      teil:"Dokument mit ersetzen (alt → neu)",
       aus:(inp,alt)=>({html:elioMdHtml(inp.markdown||"")}),
       hat:inp=>inp.markdown!=null,
-      kurz:x=>elioHtmlMd((x.inhalt||{}).html).slice(0,6000) } });
+      nachtrag:(x,inp)=>{ if(!Array.isArray(inp.ersetzen)) return; const e=elioDkErsetzen((x.inhalt||{}).html,inp.ersetzen); if(e.fehler) return e; x.inhalt={...(x.inhalt||{}),html:e.html}; },
+      kurz:x=>{ const t=elioHtmlMd((x.inhalt||{}).html); return t.length>12000?t.slice(0,12000)+"\n[… gekürzt – für Änderungen weiter hinten ersetzen mit eindeutigem Text nutzen]":t; } } });
   /* Elio-Modul Tabelle – Excel-artig mit Formeln (deutsch/englisch), Formatierung, xlsx-Import/-Export, PDF→Tabelle. Teile: elioTbHTML, elioTbNach, elioTbWerte (Formeln), elioTbFormat, elioDateiZuTabelle.
      Wird von tools/build.py automatisch in src/elio.js eingesetzt (gleicher Gültigkeitsbereich). Stil: tabelle.css */
   /* ---------- Tabelle ---------- */
@@ -17791,11 +17830,17 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       oeffnen:elioDateiZuTabelle },
     elio:{ wofuer:"tabelle (Materialliste, Messwerte, Stromkreisliste, Berechnung mit Formeln)", liste:"Tabellen",
       felder:{ zeilen:{type:"array",items:{type:"array",items:{type:"string"}},description:"nur tabelle: alle Zeilen, erste Zeile = Spaltenköpfe. Zahlen mit Komma (0,82). Formeln wie in Excel mit ; als Trenner, z. B. =SUMME(C2:C9), =B2*C2, =MITTELWERT(D2:D8), =WENN(D2<=0,4;\"i.O.\";\"zu hoch\")"} },
-      felderAendern:{ zeilen_anhaengen:{type:"array",items:{type:"array",items:{type:"string"}},description:"nur tabelle: diese Zeilen hinten anhängen (ohne Spaltenköpfe) – für große Tabellen aus PDFs in Teilen"} },
-      aus:(inp,alt)=>({zeilen:(Array.isArray(inp.zeilen)?inp.zeilen:[]).slice(0,2000).map(z=>(Array.isArray(z)?z:[z]).map(c=>String(c==null?"":c))),breiten:alt&&alt.breiten}),
+      felderAendern:{ zeilen_anhaengen:{type:"array",items:{type:"array",items:{type:"string"}},description:"nur tabelle: diese Zeilen hinten anhängen (ohne Spaltenköpfe) – für große Tabellen aus PDFs in Teilen"},
+        zellen:{type:"array",description:"nur tabelle: Teiländerung – einzelne Zellen setzen, z. B. {zelle:\"C4\",wert:\"12,5\"} oder eine Formel {zelle:\"D10\",wert:\"=SUMME(D2:D9)\"}; leerer wert leert die Zelle. Alles andere bleibt, wie es ist.",items:{type:"object",properties:{zelle:{type:"string"},wert:{type:"string"}},required:["zelle","wert"]}} },
+      teil:"Tabelle mit zellen (einzelne Zellen) oder zeilen_anhaengen",
+      /* ganze Tabelle neu: Formatierung, verbundene Zellen und Spaltenbreiten des Mitarbeiters bleiben stehen */
+      aus:(inp,alt)=>({...(alt||{}),zeilen:(Array.isArray(inp.zeilen)?inp.zeilen:[]).slice(0,2000).map(z=>(Array.isArray(z)?z:[z]).map(c=>String(c==null?"":c)))}),
       hat:inp=>Array.isArray(inp.zeilen),
-      nachtrag:(x,inp)=>{ if(!Array.isArray(inp.zeilen_anhaengen)) return; const alt=(x.inhalt&&x.inhalt.zeilen)||[];
-        x.inhalt={...(x.inhalt||{}),zeilen:[...alt,...inp.zeilen_anhaengen.map(z=>(Array.isArray(z)?z:[z]).map(c=>String(c==null?"":c)))].slice(0,5000)}; },
+      nachtrag:(x,inp)=>{ x.inhalt=x.inhalt||{};
+        if(Array.isArray(inp.zellen)) for(const z of inp.zellen){ const m=/^\s*\$?([A-Z]{1,2})\$?(\d{1,4})\s*$/i.exec(String(z&&z.zelle||"")); if(!m) return {fehler:"zellen: „"+(z&&z.zelle)+"“ ist keine Zelle wie B3"};
+          elioTbSetzen(x,+m[2]-1,elioSpalteNr(m[1].toUpperCase()),String(z.wert==null?"":z.wert)); }
+        if(Array.isArray(inp.zeilen_anhaengen)){ const alt=x.inhalt.zeilen||[];
+          x.inhalt.zeilen=[...alt,...inp.zeilen_anhaengen.map(z=>(Array.isArray(z)?z:[z]).map(c=>String(c==null?"":c)))].slice(0,5000); } },
       kurz:x=>((x.inhalt||{}).zeilen||[]).slice(0,120).map((z,r)=>`${r+1}: `+z.map((c,k)=>c===""?"":`${elioSpalte(k)}=${c}`).filter(Boolean).join(" | ")).join("\n") } });
   /* Elio-Modul Whiteboard – Zeichnen-Editor der Baustellen-Notizen im Seitenbereich, Elio legt Zettel/Text/Pfeile an. Teile: elioWbHTML, elioWbNach, elioWbAusElementen, elioWbElemente.
      Wird von tools/build.py automatisch in src/elio.js eingesetzt (gleicher Gültigkeitsbereich). Stil: whiteboard.css */
@@ -17812,7 +17857,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     try{ zgLayout(); const Z=window.__zg, V=b.view; if(Z&&Z.sk0){ if(Array.isArray(V)&&V.length===3&&V.every(n=>isFinite(n))) zgAnsicht(V[0],V[1],Math.max(.1,Math.min(4,V[2]||1)));
       else { let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity; Z.striche.forEach(s=>{ const q=zgBox(s); x0=Math.min(x0,q[0]); y0=Math.min(y0,q[1]); x1=Math.max(x1,q[2]); y1=Math.max(y1,q[3]); });
         if(isFinite(x0)) zgAnsicht((x0+x1)/2,(y0+y1)/2,Math.max(.1,Math.min(1,(Z.vw-80)/((x1-x0||1)*Z.sk0),(Z.vh-Z.top-80)/((y1-y0||1)*Z.sk0)))); } } }catch(e){} }
-  function elioWbSichern(){ const W=ELIO._wb; if(!W) return; const x=elioAusGet(W.id); if(!x) return; const b=W.b;
+  function elioWbSichern(){ const W=ELIO._wb; if(!W) return; const x=elioAusGet(W.id); if(!x) return; const b=W.b; elioWbIds(b.striche||[]);
     x.inhalt={striche:b.striche||[],raster:b.raster,papier:b.papier,view:b.view}; elioAusSpeichern(x); }
   function elioWbZu(){ const W=ELIO._wb; if(!W) return; try{ if(window.__zg) zgZu(true); }catch(e){} ELIO._wb=null; }
   if(POP){ window.notizSpeichernStill=()=>elioWbSichern(); window.boardZu=()=>elioWbSichern(); window.nAuto=window.nAuto||(()=>{}); window.nRender=window.nRender||(()=>{}); }   /* nur im Elio-Fenster – in der Baustellen-App gehören die Namen den Notizen */
@@ -17825,6 +17870,28 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     (E||[]).forEach(e=>{ if(!e||e.typ!=="pfeil") return; const a=ids[String(e.von)], b=ids[String(e.nach)]; if(!a||!b||a===b) return;
       S.push({t:"verb",art:"pfeil",von:a,nach:b,c:"#1F1F22",w:3,p:[...mitte[a],...mitte[b]]}); });
     return S; }
+  /* Ids für Zettel und Texte, die der Mitarbeiter von Hand gemacht hat – damit Elio sie gezielt ändern kann */
+  function elioWbIds(S){ let n=0; const hat=new Set(S.map(s=>s.id).filter(Boolean));
+    S.forEach(s=>{ if((s.t==="zettel"||s.t==="text")&&!s.id){ do{ n++; }while(hat.has("h"+n)); s.id="h"+n; hat.add(s.id); } }); }
+  const elioWbMitte=s=>s.t==="zettel"?[(s.p[0]+s.p[2])/2,(s.p[1]+s.p[3])/2]:[s.p[0]+100,s.p[1]+(s.fs||36)/2];
+  /* Teiländerung durch Elio: hinzufügen, ändern, entfernen – alles andere (auch Stift-Striche) bleibt */
+  function elioWbTeil(x,inp){ const S=x.inhalt.striche=x.inhalt.striche||[]; elioWbIds(S);
+    const el=id=>S.find(s=>(s.t==="zettel"||s.t==="text")&&String(s.id)===String(id)), fehlt=id=>({fehler:"Element „"+id+"“ gibt es auf dem Whiteboard nicht"});
+    for(const id of inp.elemente_entfernen||[]) if(!el(id)) return fehlt(id);
+    for(const a of inp.elemente_aendern||[]) if(!a||!el(a.id)) return fehlt(a&&a.id);
+    const weg=new Set((inp.elemente_entfernen||[]).map(String)), pw=(inp.pfeile_entfernen||[]).map(q=>String(q.von)+">"+String(q.nach));
+    x.inhalt.striche=S.filter(s=>!((s.t==="zettel"||s.t==="text")&&weg.has(String(s.id)))&&!(s.t==="verb"&&(weg.has(String(s.von))||weg.has(String(s.nach))||pw.includes(String(s.von)+">"+String(s.nach)))));
+    const T=x.inhalt.striche;
+    for(const a of inp.elemente_aendern||[]){ const s=el(a.id); if(a.text!=null) s.s=String(a.text);
+      if(s.t==="zettel"){ const b=a.breite!=null?Math.max(80,+a.breite):s.p[2]-s.p[0], h=a.hoehe!=null?Math.max(60,+a.hoehe):s.p[3]-s.p[1], x0=a.x!=null?+a.x:s.p[0], y0=a.y!=null?+a.y:s.p[1];
+        s.p=[x0,y0,x0+b,y0+h]; if(a.farbe&&ELIO_WBF[a.farbe]) s.c=ELIO_WBF[a.farbe]; }
+      else { if(a.x!=null) s.p=[+a.x,s.p[1]]; if(a.y!=null) s.p=[s.p[0],+a.y]; if(a.groesse) s.fs=+a.groesse; } }
+    if(Array.isArray(inp.elemente_hinzufuegen)){ const neu=elioWbAusElementen(inp.elemente_hinzufuegen.map(e=>({...e,id:e&&e.id!=null&&!el(e.id)?e.id:"n"+Math.random().toString(36).slice(2,6)})),[]);
+      /* Pfeile zu vorhandenen Elementen: die baut elioWbAusElementen nicht, weil es nur die neuen kennt */
+      const A=[...T,...neu]; inp.elemente_hinzufuegen.forEach(e=>{ if(e&&e.typ==="pfeil"){ const a=A.find(q=>String(q.id)===String(e.von)||String(q.id)==="e"+String(e.von).replace(/\W/g,"")), b=A.find(q=>String(q.id)===String(e.nach)||String(q.id)==="e"+String(e.nach).replace(/\W/g,""));
+        if(a&&b&&a!==b) neu.push({t:"verb",art:"pfeil",von:a.id,nach:b.id,c:"#1F1F22",w:3,p:[...elioWbMitte(a),...elioWbMitte(b)]}); } });
+      const pf=new Set(T.filter(q=>q.t==="verb").map(q=>q.von+">"+q.nach)); T.push(...neu.filter(n=>{ if(n.t!=="verb") return true; const k=n.von+">"+n.nach; if(pf.has(k)) return false; pf.add(k); return true; })); }
+    T.forEach(v=>{ if(v.t!=="verb") return; const a=T.find(q=>q.id===v.von), b=T.find(q=>q.id===v.nach); if(a&&b&&(a.t==="zettel"||a.t==="text")&&(b.t==="zettel"||b.t==="text")) v.p=[...elioWbMitte(a),...elioWbMitte(b)]; }); }
   function elioWbElemente(striche){ return (striche||[]).filter(s=>s.t==="zettel"||s.t==="text"||s.t==="verb").map(s=>s.t==="verb"?{typ:"pfeil",von:s.von,nach:s.nach}
     :{id:s.id||"",typ:s.t,text:s.s||"",x:Math.round(s.p[0]),y:Math.round(s.p[1]),...(s.t==="zettel"?{breite:Math.round(s.p[2]-s.p[0]),hoehe:Math.round(s.p[3]-s.p[1]),farbe:(Object.entries(ELIO_WBF).find(([,c])=>c===String(s.c).toUpperCase())||["gelb"])[0]}:{})}); }
   /* ---- Anmeldung im Baukasten ---- */
@@ -17838,27 +17905,37 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     elio:{ wofuer:"whiteboard (Zettel und Pfeile: Ablauf, Planung, Brainstorming)", liste:"Whiteboards",
       felder:{ elemente:{type:"array",description:"nur whiteboard: Zettel, Texte und Pfeile. Koordinaten in Punkten (Fläche etwa 0–1600 breit, 0–1000 hoch), Zettel etwa 220×150 mit 40 Abstand. Pfeile verbinden zwei Elemente über deren id.",
       items:{type:"object",properties:{id:{type:"string"},typ:{type:"string",enum:["zettel","text","pfeil"]},text:{type:"string"},x:{type:"number"},y:{type:"number"},breite:{type:"number"},hoehe:{type:"number"},farbe:{type:"string",enum:["gelb","rosa","blau","gruen","orange","lila","weiss"]},von:{type:"string"},nach:{type:"string"}},required:["typ"]}} },
+      felderAendern:{ elemente_hinzufuegen:{type:"array",description:"nur whiteboard: Teiländerung – diese Zettel, Texte und Pfeile dazulegen (Felder wie bei elemente; Pfeile dürfen auch vorhandene ids verbinden)",items:{type:"object"}},
+        elemente_aendern:{type:"array",description:"nur whiteboard: vorhandene Elemente über ihre id ändern – nur die Felder schicken, die sich ändern (text, x, y, breite, hoehe, farbe, groesse)",items:{type:"object",properties:{id:{type:"string"}},required:["id"]}},
+        elemente_entfernen:{type:"array",items:{type:"string"},description:"nur whiteboard: ids der Zettel/Texte, die weg sollen (ihre Pfeile gehen mit)"},
+        pfeile_entfernen:{type:"array",items:{type:"object",properties:{von:{type:"string"},nach:{type:"string"}}},description:"nur whiteboard: einzelne Pfeile entfernen"} },
+      teil:"Whiteboard mit elemente_hinzufuegen, elemente_aendern, elemente_entfernen",
       aus:(inp,alt)=>({striche:elioWbAusElementen(inp.elemente,alt&&alt.striche),raster:(alt&&alt.raster)||"punkte",papier:alt&&alt.papier}),
       hat:inp=>Array.isArray(inp.elemente),
-      kurz:x=>JSON.stringify(elioWbElemente((x.inhalt||{}).striche)).slice(0,5000) } });
+      nachtrag:(x,inp)=>{ if(!["elemente_hinzufuegen","elemente_aendern","elemente_entfernen","pfeile_entfernen"].some(k=>Array.isArray(inp[k]))) return; x.inhalt=x.inhalt||{}; return elioWbTeil(x,inp); },
+      kurz:x=>{ const S=(x.inhalt||{}).striche||[]; elioWbIds(S); return JSON.stringify(elioWbElemente(S)).slice(0,8000); } } });
   /* ---------- Elio (Claude) erstellt und ändert Ausgaben ---------- */
   const elioUndListe=(L,und)=>L.length>1?L.slice(0,-1).join(", ")+und+L[L.length-1]:L.join("");
   const ELIO_AUS_FELDER=Object.assign({},...elioAusgabeModule().map(m=>m.elio.felder));
   const ELIO_AUS_TOOLS=[
     {name:"ausgabe_erstellen",description:"Erstellt eine Ausgabe, die rechts im Seitenbereich als eigener Reiter aufgeht und die der Mitarbeiter selbst weiterbearbeiten, exportieren und behalten kann: "+elioUndListe(elioAusgabeModule().map(m=>m.elio.wofuer)," oder ")+". Nur nutzen, wenn der Mitarbeiter so etwas haben will oder es klar besser ist als eine Chat-Antwort. Danach im Chat nur kurz sagen, was drin ist – den Inhalt nicht wiederholen.",
       input_schema:{type:"object",properties:{art:{type:"string",enum:elioAusgabeModule().map(m=>m.art)},titel:{type:"string",description:"kurz, ohne Schlusspunkt"},...ELIO_AUS_FELDER},required:["art","titel"]}},
-    {name:"ausgabe_aendern",description:"Ändert eine bestehende Ausgabe aus diesem Chat. Immer den kompletten neuen Stand des passenden Felds schicken (nicht nur die Änderung) – Ausnahme: zeilen_anhaengen hängt bei großen Tabellen weitere Zeilen hinten an. Für Änderungswünsche an einer vorhandenen Ausgabe IMMER dies statt ausgabe_erstellen nutzen.",
+    {name:"ausgabe_aendern",description:"Ändert eine bestehende Ausgabe aus diesem Chat. Ändere NUR, was der Mitarbeiter verlangt – alles andere (auch seine eigenen Änderungen und Formatierungen) bleibt, wie es ist. Dafür die Teil-Felder nutzen: "+elioUndListe(elioAusgabeModule().filter(m=>m.elio.teil).map(m=>m.elio.teil)," und ")+". Den kompletten Inhalt nur schicken, wenn sich fast alles ändert. Jede Änderung wird als neue Version gemerkt, der Mitarbeiter kann zurückblättern. Für Änderungswünsche an einer vorhandenen Ausgabe IMMER dies statt ausgabe_erstellen nutzen.",
       input_schema:{type:"object",properties:{id:{type:"string"},titel:{type:"string"},...ELIO_AUS_FELDER,...Object.assign({},...elioAusgabeModule().map(m=>m.elio.felderAendern||{}))},required:["id"]}}];
   function elioAusInhaltAus(art,inp,alt){ return elioModulVon(art).elio.aus(inp,alt); }
   function elioAusWerkzeug(name,inp,erg){ erg.ausgaben=erg.ausgaben||[];
-    if(name==="ausgabe_erstellen"){ if(!elioModulVon(inp.art)) return {fehler:"Unbekannte Art"}; const rec=elioAusNeu(inp.art,inp.titel,elioAusInhaltAus(inp.art,inp,null),true);
+    if(name==="ausgabe_erstellen"){ if(!elioModulVon(inp.art)) return {fehler:"Unbekannte Art"}; const rec=elioAusNeu(inp.art,inp.titel,elioAusInhaltAus(inp.art,inp,null),true,"elio");
       if(!rec) return {fehler:"Konnte nicht erstellt werden"}; if(!erg.ausgaben.includes(rec.id)) erg.ausgaben.push(rec.id); return {ok:true,id:rec.id}; }
     if(name==="ausgabe_aendern"){ const x=elioAusGet(inp.id); if(!x) return {fehler:"Ausgabe "+inp.id+" gibt es nicht"};
-      if(inp.titel) x.titel=String(inp.titel).trim()||x.titel;
       const m=elioModulVon(x.art); if(!m) return {fehler:"Für diese Ausgabe fehlt das Modul"};
-      if(m.elio.hat(inp)){ if(m.vorAenderung) m.vorAenderung(x); x.inhalt=elioAusInhaltAus(x.art,inp,x.inhalt); }
-      else if(m.elio.nachtrag) m.elio.nachtrag(x,inp);
-      elioAusSpeichern(x); if(!erg.ausgaben.includes(x.id)) erg.ausgaben.push(x.id);
+      if(m.vorAenderung) m.vorAenderung(x);   /* offenen Editor zuerst sichern, damit nichts vom Mitarbeiter verloren geht */
+      const vorher=elioAusStandJson(x); let neu=x.inhalt;
+      if(m.elio.hat(inp)) neu=elioAusInhaltAus(x.art,inp,x.inhalt);
+      else if(m.elio.nachtrag){ const y={...x,inhalt:JSON.parse(JSON.stringify(x.inhalt||{}))}; const f=m.elio.nachtrag(y,inp); if(f&&f.fehler) return {fehler:f.fehler}; neu=y.inhalt; }
+      const titel=inp.titel?String(inp.titel).trim()||x.titel:x.titel;
+      if(JSON.stringify({titel,inhalt:neu})===vorher) return {ok:true,id:x.id,hinweis:"Nichts geändert – prüfe die Felder"};
+      elioAusVerMerken(x,vorher,x.von,x.standZeit||x.erstellt); x.titel=titel; x.inhalt=neu;
+      elioAusSpeichern(x,"elio"); if(!erg.ausgaben.includes(x.id)) erg.ausgaben.push(x.id);
       if(POP){ const s=document.querySelector("#elio-seite .elio-sinhalt"); if(s&&ELIO._ausAkt===x.id) s.dataset.mount=""; elioAusOeffnen(x.id); }
       return {ok:true,id:x.id}; }
     return {fehler:"Unbekanntes Werkzeug"}; }

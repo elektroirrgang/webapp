@@ -38,7 +38,8 @@ Am Ende der Datei meldet sich das Modul mit `elioModul({…})` an. Der Kern frag
 | `elio.felderAendern` | optional: Felder nur für `ausgabe_aendern` (z. B. `zeilen_anhaengen`) |
 | `elio.aus(inp, alt)` | macht aus Elios Eingabe den gespeicherten Inhalt |
 | `elio.hat(inp)` | hat Elio einen neuen Inhalt für diese Art geschickt? |
-| `elio.nachtrag(x, inp)` | optional: Teiländerung, wenn `hat` nein sagt |
+| `elio.nachtrag(x, inp)` | optional: Teiländerung, wenn `hat` nein sagt. Bekommt eine Kopie, darf sie ändern; `{fehler:"…"}` zurückgeben, wenn etwas nicht passt (geht an Elio, nichts wird gespeichert) |
+| `elio.teil` | optional: Satzteil für Elio, welche Teil-Felder es gibt (z. B. „Tabelle mit zellen …“) – steht in der Beschreibung von `ausgabe_aendern` |
 | `elio.kurz(x)` | aktueller Stand als Text für Elios Systemtext |
 
 ## Felder für einen eigenen Reitertyp (Browser)
@@ -53,3 +54,12 @@ Am Ende der Datei meldet sich das Modul mit `elioModul({…})` an. Der Kern frag
 2. `python3 tools/build.py`.
 
 Fertig. Menüs, Reiter, „/“-Befehle und Elios Werkzeuge kennen das neue Modul dann von selbst.
+
+## Versionen und Teiländerungen (seit 1.97.262)
+
+- Jede Ausgabe hat `ver` (frühere Stände `{z, von, titel, inhalt}`, höchstens 20 bzw. 1,5 MB) und `von` („elio“, „hand“,
+  „wieder“) für den aktuellen Stand. Eine neue Version entsteht vor jeder Änderung durch Elio und bei Änderungen von Hand,
+  wenn der Stand vorher nicht von Hand war oder seit 15 Minuten läuft. Module müssen dafür nichts tun – sie rufen wie
+  bisher `elioAusSpeichern(x)`.
+- Elio ändert nur Teile: Dokument `ersetzen` (alt → neu, nur die betroffenen Absätze werden neu gebaut),
+  Tabelle `zellen`, Whiteboard `elemente_hinzufuegen` / `elemente_aendern` / `elemente_entfernen`.
