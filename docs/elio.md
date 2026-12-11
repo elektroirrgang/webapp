@@ -245,6 +245,13 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - Werkstatt: Baustein „Prinzipskizze (Elio zeichnet)“. Elio liefert zu jeder Skizze **immer zwei Varianten**, die sich sinnvoll
   unterscheiden (entscheidet selbst: Aufbau, Detailgrad, bild/tech) – im Text als Platzhalter `[[skizze:N]]`, Auswahl „Diese nehmen“.
   Speichern erst, wenn gewählt ist; dabei wird die gewählte Variante als `[[skizze {…}]]` in den Text geschrieben.
+- Vorbilder (1.97.315, Max: „die aktuellen Zeichnungen dort reinmachen, dann soll sich das daran orientieren“):
+  `src/skizze-vorbilder.js` – die bestehenden Mess-Schaubilder des Normenbuchs (Niederohm, Isolation, Fehlerschleife, Maschine PE/Iso/
+  Zange/Schleife) plus Erdung in der Engine-Sprache nachgebaut. Die Originale in `normen-grafik.js` bleiben unverändert. Beim Zeichnen
+  bekommt Elio die 3 passendsten als Beispiel-JSON (Stichwort-Treffer, `skzVorbilder`) und die 2 passendsten Originale als Bild
+  (im Browser gerastert, `elioWkSkzPng`). Neue Zeichnungen dort ergänzen, dann lernt Elio sie mit.
+- Engine-Teile dafür: `schiene` (L1/L2/L3/N/PE, Anschluss `id@x`), `trafo`, `kreuz`, Kasten mit `rahmen` pe/strich, `farbe` pe,
+  `textLage`; Messleitung `farbe:"mess"` mit `kurve`; Index mit Unterstrich (`R_LO` → R<sub>LO</sub>).
 
 ## Offene Punkte (Stand 11.12.2026)
 
