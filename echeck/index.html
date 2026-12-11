@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.314">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.315">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -4182,6 +4182,9 @@ body.vff-an{overflow:hidden}
 .skz .skz-marke circle{fill:var(--g-a)}.skz .skz-marke text{fill:#fff;font-size:10.5px;font-weight:800}
 .skz .skz-zange{fill:none;stroke:var(--s-fg);stroke-width:3.4}
 .skz-fehler{color:var(--on-sv)}
+.skz .skz-sub{font-size:.75em}.skz .skz-innen{fill:var(--surface)}.skz .skz-pet{fill:var(--g-pe);font-weight:700}
+.skz .skz-strich{stroke-dasharray:5 4}.skz .skz-geh{fill:none;stroke:var(--g-pe);stroke-width:2;opacity:.7}.skz .skz-pef{fill:var(--g-pe)}
+.skz .skz-mess{stroke:var(--s-sub);stroke-width:1.8;stroke-dasharray:6 4}.skz .skz-kreuz{stroke:var(--g-a);stroke-width:2.6;fill:none;stroke-linecap:round}
 /* Im Normenbuch nachlesen */
 .nr-stellen{margin:18px 0 4px;padding:14px 16px;border-radius:20px;background:var(--sc-low)}
 .nr-stellen h3{margin:0 0 8px;font-size:15px}
@@ -16384,22 +16387,45 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   /* ---------- Elio schreibt ---------- */
   const ELIO_WK_SKZ=`SKIZZEN (Prinzipskizzen, z. B. Messaufbau, Schaltung, Erdung): Du zeichnest nicht selbst, du beschreibst die Skizze als JSON – unsere Zeichen-Engine malt sie im Irrgang-Stil.
 Liefere zu JEDER Skizze genau ZWEI Varianten, die sich sinnvoll unterscheiden (z. B. anderer Aufbau/Blickwinkel, mehr Detail vs. Überblick, „bild“ vs. „tech“) – entscheide selbst, was für das Thema am meisten hilft. Jede Variante bekommt "variante":"kurzer Name".
-Raster: Einheiten (1 = 20 px). "breite" 20–30, "hoehe" 8–16. x nach rechts, y nach unten. Erdreich: "boden": y der Oberfläche.
+Raster: Einheiten (1 = 20 px). "breite" 18–30, "hoehe" 8–16. x nach rechts, y nach unten. Erdreich: "boden": y der Oberfläche.
 Felder: titel, unterschrift (ein kurzer Satz), stil ("bild" = Flächen, Standard | "tech" = Linien), breite, hoehe, boden, bodenText,
  teile: [{typ, id, x, y, …}] mit typ: messgeraet (x,y = links oben, b, h, klemmen:["E","S","H"], farben:[Aderfarbe je Klemme], anzeige:"1,8 Ω", text),
-  kasten (x,y links oben, b, h, text, unter, klemmen unten, klemmenOben – z. B. Verteiler, RCD, LS, Gerät), staberder (x, y = Erdoberfläche, tiefe, text, farbe),
+  kasten (x,y links oben, b, h, text, unter, textLage "mitte"|"oben"|"rechts", rahmen "pe" = Gehäuse/Maschine grün umrandet | "strich" = gestrichelt (abgeklemmt, Verbraucher), farbe "pe" = Erdungsschiene, klemmen unten, klemmenOben – z. B. Verteilung, LS, RCD, Messgerät mit text+unter; ein Kasten im Kasten wird automatisch heller),
+  schiene (Leiter der Anlage als waagerechte Linie: x, y, bis, leiter "l1"|"l2"|"l3"|"n"|"pe", text, textX, beschriftung "unten"; Anschluss daran mit "id@x"), trafo (x,y = Mitte), kreuz (rotes X = getrennt, text), staberder (x, y = Erdoberfläche, tiefe, text, farbe),
   erdungsanlage (x, y = Oberfläche, b, text), haus (x, y = Boden, b, h), lampe/motor/steckdose (x,y = Mitte), erde (Erdungszeichen, x,y = oben), punkt, zange (Stromzange um eine Leitung, x,y = Mitte).
  leitungen: [{von, nach, farbe, bahn, text}] – von/nach: "id", "id.Klemme", "id.oben|unten|links|rechts" oder [x,y]; "bahn" = y der waagerechten Strecke; oder "punkte":[[x,y],…] für eigene Wege.
-  farbe: grün-gelb, blau, rot, schwarz, braun, grau, orange (Messleitungen) oder l1, l2, l3, n, pe (Leiter der Anlage).
+  farbe: grün-gelb, blau, rot, schwarz, braun, grau, orange (Messleitungen am Erdungsmessgerät), "mess" (gestrichelte Messleitung, mit "kurve":true geschwungen) oder l1, l2, l3, n, pe (Leiter der Anlage).
+ Index tiefgestellt mit Unterstrich: "R_LO", "Z_S", "R_ISO", "I_Δ", "U_0".
  strom: [{von, nach, y, text}] oder [{punkte, text}] – roter Pfeil für den Stromweg. masse: [{von, nach, y, text}] – Maßlinie. marken: [{x,y,n}] – nummerierte Punkte ①②. texte: [{x,y,text,grau}].
-Halte Abstände: eine Beschriftung ist gut 1 Einheit hoch – waagerechte Leitungen mind. 1,5 Einheiten auseinander, Strompfeil und Maßlinien je mind. 1,2 Einheiten Abstand, nichts näher als 1 Einheit am Rand. Kurze Texte; Werte, bei denen du unsicher bist, nicht ins Bild.
-Beispiel: {"variante":"Seitenansicht","titel":"Erdungswiderstand messen","unterschrift":"Sondenmessung: Prüfstrom über den Hilfserder H, Spannung über die Sonde S","breite":30,"hoehe":13.8,"boden":8,"bodenText":"Erdreich","teile":[{"typ":"messgeraet","id":"mg","x":1,"y":1.4,"b":6,"h":3.2,"klemmen":["E","S","H"],"farben":["grün-gelb","blau","rot"],"anzeige":"1,8 Ω","text":"Erdungsmessgerät"},{"typ":"erdungsanlage","id":"E","x":2.5,"y":8,"b":3,"text":"Erder E"},{"typ":"staberder","id":"S","x":15,"y":8,"tiefe":1.5,"text":"Sonde S","farbe":"blau"},{"typ":"staberder","id":"H","x":24,"y":8,"tiefe":1.5,"text":"Hilfserder H","farbe":"rot"}],"leitungen":[{"von":"mg.E","nach":"E","farbe":"grün-gelb"},{"von":"mg.S","nach":"S","farbe":"blau","bahn":6.2,"text":"Spannung"},{"von":"mg.H","nach":"H","farbe":"rot","bahn":4.6,"text":"Prüfstrom"}],"strom":[{"von":2.5,"nach":23.6,"y":10.3,"text":"Prüfstrom fließt durchs Erdreich von E nach H"}],"masse":[{"von":2.5,"nach":15,"y":11.8,"text":"Abstand E–S"},{"von":2.5,"nach":24,"y":13,"text":"Abstand E–H"}]}`;
+Halte Abstände: eine Beschriftung ist gut 1 Einheit hoch – waagerechte Leitungen mind. 1,5 Einheiten auseinander, Strompfeil und Maßlinien je mind. 1,2 Einheiten Abstand, nichts näher als 1 Einheit am Rand. Kurze Texte; Werte, bei denen du unsicher bist, nicht ins Bild.`;
+  /* Vorbilder (src/skizze-vorbilder.js): die passendsten bestehenden Zeichnungen als Beispiel in der Engine-Sprache … */
+  const elioWkThema=w=>[w.titel,w.wunsch,w.aend,(elioWkKap(w.buch).find(([k])=>k===w.kapitel)||[,""])[1]].join(" ");
+  function elioWkSkzBsp(w,mit){ let V=[]; try{ V=typeof skzVorbilder==="function"?skzVorbilder(elioWkThema(w),mit?3:1):[]; }catch(e){}
+    if(!V.length) return "";
+    return `BEISPIELE – so sind unsere bestehenden Zeichnungen in der Engine-Sprache aufgebaut. Orientiere dich an Aufbau, Beschriftung, Leiterfarben, Messgerät-Kasten unten, Messleitungen ("farbe":"mess","kurve":true) und Abständen:\n`
+      +V.map(v=>`„${v.titel}“: ${JSON.stringify(v.spec)}`).join("\n"); }
+  /* … und die Originale als Bild (nur Zeichnungen, die es im Buch schon gibt) */
+  async function elioWkSkzBilder(w){ let V=[]; try{ V=typeof skzVorbilder==="function"?skzVorbilder(elioWkThema(w),3).filter(v=>v.name).slice(0,2):[]; }catch(e){}
+    const out=[]; for(const v of V){ const png=await elioWkSkzPng(v.name); if(png) out.push({titel:v.titel,png}); } return out; }
+  async function elioWkSkzPng(name){ let box=null;
+    try{ const f=typeof HB_BILD!=="undefined"&&HB_BILD[name]; if(typeof f!=="function") return null;
+      box=document.createElement("div"); box.className="elio-hbapp"; box.style.cssText="position:fixed;left:-10000px;top:0;width:600px;pointer-events:none"; box.innerHTML=f({}); document.body.appendChild(box);
+      const fig=box.querySelector("figure"), svg=box.querySelector("svg"); if(!svg) return null; const kl=svg.cloneNode(true);
+      const E=["fill","fill-opacity","stroke","stroke-width","stroke-dasharray","stroke-linecap","stroke-linejoin","opacity","font-size","font-weight","font-family","text-anchor","dominant-baseline"];
+      const A=svg.querySelectorAll("*"), K=kl.querySelectorAll("*"); A.forEach((el,i)=>{ const cs=getComputedStyle(el); K[i].setAttribute("style",E.map(p=>p+":"+cs.getPropertyValue(p)).join(";")); });
+      const vb=svg.viewBox.baseVal, z=2, Wd=Math.round(vb.width*z), Hd=Math.round(vb.height*z); kl.setAttribute("width",Wd); kl.setAttribute("height",Hd); kl.setAttribute("xmlns","http://www.w3.org/2000/svg");
+      const bg=getComputedStyle(fig||svg).backgroundColor||"#fff";
+      const img=new Image(); await new Promise((ok,no)=>{ img.onload=ok; img.onerror=no; img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(kl)); });
+      const c=document.createElement("canvas"); c.width=Wd+40; c.height=Hd+40; const g=c.getContext("2d"); g.fillStyle=bg; g.fillRect(0,0,c.width,c.height); g.drawImage(img,20,20,Wd,Hd);
+      return c.toDataURL("image/png").split(",")[1]; }
+    catch(e){ return null; } finally{ if(box) box.remove(); } }
   function elioWkJson(t){ const s=String(t||""), a=s.indexOf("{"), b=s.lastIndexOf("}"); if(a<0||b<=a) return null; try{ return JSON.parse(s.slice(a,b+1)); }catch(e){ return null; } }
   function elioWkBeispiel(w){ try{ const L=(w.buch==="normen"?nrAlle():hbAlle()).filter(a=>a.inhalt&&a.id!==w.basis&&(w.buch==="normen"||+a.stand>0));
       const a=L.find(x=>x.kapitel===w.kapitel&&String(x.inhalt).length>600)||L.find(x=>String(x.inhalt).length>800); return a?`### Beispiel „${a.titel}“\n${String(a.inhalt).slice(0,3200)}`:""; }catch(e){ return ""; } }
   async function elioWkSchreiben(r,aenderung){ const w=r.werk; if(!w||w.lauf) return; const N=w.buch==="normen", basis=w.basis;
     if(!aenderung&&!basis&&!String(w.titel||"").trim()){ w.fehler="Gib zuerst einen Titel ein."; elioSeiteFill(); return; }
     if(basis&&!aenderung&&!String(w.wunsch||"").trim()){ w.fehler="Schreib kurz, was Elio ändern soll."; elioSeiteFill(); return; }
+    const skzMit=w.bs.includes("skizze")||/\[\[skizze/.test(w.text||"")||/skizze|zeichn|bild|schaubild/i.test(aenderung||w.wunsch||"");
     const kapT=(elioWkKap(w.buch).find(([k])=>k===w.kapitel)||[,""])[1], bsT=w.bs.map(v=>v.startsWith("sb:")?"Schaubild [["+v.slice(3)+"]]":(ELIO_WK_BS[w.buch].find(x=>x[0]===v)||[,v])[1]);
     const sys=`Du schreibst Beiträge für ${N?"das Nachschlagewerk „Normen & Vorschriften“":"das Betriebshandbuch"} von Elektro Irrgang (Elektrohandwerk, Inh. Joachim Irrgang) – Leser sind Monteure, Gesellen und Azubis.
 Schreib im Stil des Beispiels: kurze Absätze, klar, praxisnah, Du-Form wie im Beispiel, keine Füllsätze.
@@ -16414,6 +16440,7 @@ TEXTFORMAT (nur diese Zeichen benutzen, so wie im Beispiel):
 - „?? “ am Zeilenanfang = offene Frage für Chef/Büro
 - „[[skizze:1]]“ (eigene Zeile) = Prinzipskizze, die du zeichnest – siehe SKIZZEN. Vorhandene Zeilen „[[skizze {…}]]“ unverändert übernehmen; nur wenn die Änderung die Zeichnung betrifft, die Zeile durch „[[skizze:N]]“ ersetzen und neu zeichnen.
 ${ELIO_WK_SKZ}
+${elioWkSkzBsp(w,skzMit)}
 ${N?`REGELN NORMEN: Eigene Zusammenfassung – NIE Normtext im Wortlaut zitieren. Grenzwerte und Abschnittsnummern nur, wenn du dir sicher bist; sonst als „?? “ markieren. Grundlage (Norm/Vorschrift) ins Feld „norm“.`:`REGELN HANDBUCH: Interne Abläufe von Irrgang (Namen, Telefonnummern, Lagerorte, Zuständigkeiten) nie erfinden – was in den Stichpunkten fehlt, als „?? “ markieren.`}
 Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","checkliste":["…"],"skizzen":[{"varianten":[{…},{…}]}]} – „checkliste“ nur, wenn eine Checkliste gewünscht ist, sonst []. „skizzen“ in der Reihenfolge der Platzhalter [[skizze:1]], [[skizze:2]] …, sonst [].`;
     const bsp=elioWkBeispiel(w);
@@ -16421,7 +16448,8 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
     const frage=basis||aenderung?`Hier ist der aktuelle Beitrag „${w.titel}“${N&&w.norm?` (Grundlage: ${w.norm})`:""}:\n\n${jetzt}\n\n${w.ck.length?"Checkliste:\n- "+w.ck.join("\n- ")+"\n\n":""}Bitte überarbeite ihn: ${aenderung||w.wunsch}${bsT.length?`\nBausteine, die drin sein sollen: ${bsT.join(", ")}.`:""}\nGib den ganzen Beitrag zurück.`
       :`Neuer Beitrag „${w.titel}“ im Kapitel „${kapT}“.${N&&w.norm?` Grundlage: ${w.norm}.`:""}\n${w.wunsch?`Stichpunkte vom Mitarbeiter:\n${w.wunsch}\n`:""}${bsT.length?`Bausteine, die drin sein sollen: ${bsT.join(", ")}.`:""}`;
     w.lauf=aenderung?"Elio ändert …":"Elio schreibt …"; w.fehler=""; w.fertig=""; elioSeiteFill();
-    try{ const R=await elioModellRuf(elioAnschluss(),{system:sys+(bsp?"\n\n"+bsp:""),messages:[{role:"user",content:frage}],tools:[],max_tokens:12000});
+    let inhalt=frage; if(skzMit){ const B=await elioWkSkzBilder(w); if(B.length) inhalt=[{type:"text",text:frage+"\n\nAngehängt: "+B.map(b=>"„"+b.titel+"“").join(", ")+" – so sehen unsere bestehenden Zeichnungen im Normenbuch aus. Neue Skizzen sollen genauso aufgebaut sein."},...B.map(b=>({type:"image",source:{type:"base64",media_type:"image/png",data:b.png}}))]; }
+    try{ const R=await elioModellRuf(elioAnschluss(),{system:sys+(bsp?"\n\n"+bsp:""),messages:[{role:"user",content:inhalt}],tools:[],max_tokens:16000});
       const j=elioWkJson((R.inhalt||[]).filter(b=>b.type==="text").map(b=>b.text).join(""));
       if(!j||!j.inhalt) throw {message:"Elio hat nicht im erwarteten Format geantwortet – bitte noch einmal."};
       if(j.titel&&!basis) w.titel=String(j.titel).trim(); if(N&&j.norm&&!basis) w.norm=String(j.norm).trim();
@@ -17197,7 +17225,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.314 · 11.12.2026";
+const APP_VERSION="1.97.315 · 11.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};

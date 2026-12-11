@@ -7,10 +7,13 @@
    Dazu: leitungen (von/nach „id“, „id.klemme“ oder [x,y], sonst punkte), strom (Pfeil), masse (Maßlinie), marken (①②), texte. */
 const SKZ_U=20;
 const SKZ_FARBE={"grün-gelb":"gg",gnge:"gg",pe:"pe",n:"n",l:"l1",l1:"l1",l2:"l2",l3:"l3",blau:"#2F74D0",braun:"#7A4A24",schwarz:"#1C1C1E",grau:"#9B9EA4",
-  rot:"#E11D2F",orange:"#F08A24",gelb:"#E8B90F",violett:"#7C4DCC",grün:"#2F8A2F",weiß:"#C9CDD3"};
+  rot:"#E11D2F",orange:"#F08A24",mess:"mess",messleitung:"mess",gelb:"#E8B90F",violett:"#7C4DCC",grün:"#2F8A2F",weiß:"#C9CDD3"};
 const SKZ_LEITER={pe:["var(--g-pe)","16 5 .01 5"],n:["var(--g-n)","13 5 3 5"],l1:["var(--g-l)",""],l2:["var(--g-l2)",""],l3:["var(--g-l3)",""]};
 let SKZ_NR=0;
 const skzE=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+/* „R_LO“, „Z_S“, „U_0“ → Index tiefgestellt (SVG bzw. HTML) */
+const skzTief=s=>skzE(s).replace(/([A-Za-zΩ])_([A-Za-z0-9Δ]{1,4})/g,'$1<tspan class="skz-sub" dy="3">$2</tspan><tspan dy="-3">\u200a</tspan>');
+const skzTiefH=s=>skzE(s).replace(/([A-Za-zΩ])_([A-Za-z0-9Δ]{1,4})/g,"$1<sub>$2</sub>");
 /* Farbe für Beschriftungen (Leiter-Variablen bzw. feste Farbe) */
 const skzTon=f=>{ const k=SKZ_FARBE[String(f||"").toLowerCase()]||f; if(!k) return ""; if(k==="gg") return "var(--g-pe)"; if(SKZ_LEITER[k]) return SKZ_LEITER[k][0]; return /^#[0-9a-f]{3,8}$/i.test(k)?k:""; };
 /* Eine Skizze als <figure> – stil „bild“ (Flächen, Standard) oder „tech“ (Linien) */
@@ -19,12 +22,12 @@ function skizzeSVG(spec,o={}){ const s=spec&&typeof spec==="object"?spec:{}, U=S
   const n=(v,d)=>{ v=+v; return isFinite(v)?v:d; }, px=v=>n(v,0)*U;
   const W=Math.min(Math.max(px(s.breite||24),200),760), H=Math.min(Math.max(px(s.hoehe||12),120),600);
   const o2=[]; let defs="";
-  const txt=(x,y,t,k="",st="")=>`<text x="${x}" y="${y}" class="skz-t${k?" "+k:""}"${st?` style="${st}"`:""}>${skzE(t)}</text>`;
+  const txt=(x,y,t,k="",st="")=>`<text x="${x}" y="${y}" class="skz-t${k?" "+k:""}"${st?` style="${st}"`:""}>${skzTief(t)}</text>`;
   const BOX=[], frei=(x,y,w)=>x>=2&&x+w<=W-2&&!BOX.some(b=>x<b[0]+b[2]+4&&x+w+4>b[0]&&Math.abs(y-b[1])<24);
   const pill=(x,y,t,f,links)=>{ const w=String(t).length*6.7+18; if(links) x+=w/2; BOX.push([x-w/2,y,w]); const c=skzTon(f);
     if(S) return txt(x,y,t,"skz-pt",c?`fill:${c}`:"");
     return `<g class="skz-pill${c?"":" oh"}"${c?` style="--c:${c}"`:""}><rect x="${x-w/2}" y="${y-11}" width="${w}" height="22" rx="11"/>${txt(x,y,t)}</g>`; };
-  const P={}, setz=(id,a)=>{ if(id) P[id]=a; };
+  const P={}, SCH={}, KA=[], setz=(id,a)=>{ if(id) P[id]=a; };
   /* Boden */
   const by=s.boden!=null?px(s.boden):null;
   if(by!=null){
@@ -47,9 +50,14 @@ function skizzeSVG(spec,o={}){ const s=spec&&typeof spec==="object"?spec:{}, U=S
         o2.push(txt(x+w/2,y+9+h*.17,t.anzeige||"Ω","skz-anzt"));
         kl(t.klemmen,y+h,false); if(t.text) o2.push(txt(x+w/2,y-10,t.text,"skz-gross"));
         setz(id,[x+w/2,y+h]); setz(id+".oben",[x+w/2,y]); setz(id+".links",[x,y+h/2]); setz(id+".rechts",[x+w,y+h/2]); break; }
-      case "kasten": { const w=px(t.b||5), h=px(t.h||2.4);
-        o2.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${S?4:10}" class="${S?"skz-rahmen":"skz-kasten"}"/>`);
-        if(t.text) o2.push(txt(x+w/2,y+h/2-(t.unter?7:0),t.text,"skz-b2")); if(t.unter) o2.push(txt(x+w/2,y+h/2+9,t.unter,"skz-k"));
+      case "kasten": { const w=px(t.b||5), h=px(t.h||2.4), ra=t.rahmen==="strich"?" skz-strich":t.rahmen==="pe"?" skz-geh":"";
+        const innen=KA.some(k=>x>=k[0]&&y>=k[1]&&x+w<=k[0]+k[2]&&y+h<=k[1]+k[3]); if(!ra&&t.farbe!=="pe") KA.push([x,y,w,h]); /* Kasten im Kasten: hellere Fläche */
+        o2.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${S?4:10}" class="${t.farbe==="pe"?"skz-pef":S||ra?"skz-rahmen"+ra:innen?"skz-kasten skz-innen":"skz-kasten"}"/>`);
+        const lage=t.textLage||(t.rahmen==="pe"?"rechts":"mitte");
+        if(t.text&&lage==="oben") o2.push(txt(x+w/2,y+14,t.text,"skz-k"));
+        else if(t.text&&lage==="rechts") o2.push(txt(x+w-8,y+14,t.text,"skz-k skz-re skz-pet"));
+        else if(t.text) o2.push(txt(x+w/2,y+h/2-(t.unter?7:0),t.text,"skz-b2"));
+        if(t.unter) o2.push(txt(x+w/2,lage==="mitte"?y+h/2+9:y+30,t.unter,lage==="rechts"?"skz-k skz-re skz-pet":"skz-k"));
         kl(t.klemmen,y+h,false); kl(t.klemmenOben,y,true);
         setz(id,[x+w/2,y+h]); setz(id+".unten",[x+w/2,y+h]); setz(id+".oben",[x+w/2,y]); setz(id+".links",[x,y+h/2]); setz(id+".rechts",[x+w,y+h/2]); break; }
       case "staberder": { const tief=px(t.tiefe||2), d=S?3:6;
@@ -73,20 +81,29 @@ function skizzeSVG(spec,o={}){ const s=spec&&typeof spec==="object"?spec:{}, U=S
         if(t.text) o2.push(txt(x,y+r+12,t.text,"skz-k")); setz(id,[x,y-r]); setz(id+".oben",[x,y-r]); setz(id+".unten",[x,y+r]); setz(id+".links",[x-r,y]); setz(id+".rechts",[x+r,y]); break; }
       case "erde": { o2.push(`<path d="M${x} ${y}V${y+10}M${x-10} ${y+10}H${x+10}M${x-6} ${y+14}H${x+6}M${x-2.5} ${y+18}H${x+2.5}" class="skz-lin"/>`);
         if(t.text) o2.push(txt(x,y+30,t.text,"skz-k")); setz(id,[x,y]); break; }
+      /* Leiter der Anlage als waagerechte Linie mit Namen links – Anschluss mit "id@x" */
+      case "schiene": { const k=String(t.leiter||"l1").toLowerCase(), L=SKZ_LEITER[k]||SKZ_LEITER.l1, x2=px(t.bis!=null?t.bis:t.x+10);
+        o2.push(`<path d="M${x} ${y}H${x2}" class="skz-ltg" style="stroke:${L[0]};stroke-width:${S?2.6:3.6}${L[1]?";stroke-dasharray:"+L[1]:""}"/>`);
+        o2.push(txt(x+4+(t.textX!=null?px(t.textX):0),t.beschriftung==="unten"?y+13:y-11,t.text||k.toUpperCase().replace(/^L1$/,"L"),"skz-b skz-li",`fill:${k==="l1"||k==="l2"||k==="l3"?"var(--s-fg)":L[0]}`)); SCH[id]=y; setz(id,[x,y]); setz(id+".ende",[x2,y]); break; }
+      case "trafo": { const r=U*.75; o2.push(`<circle cx="${x}" cy="${y-r*.55}" r="${r}" class="skz-rahmen"/><circle cx="${x}" cy="${y+r*.55}" r="${r}" class="skz-rahmen" style="fill:none"/>`);
+        if(t.text) o2.push(txt(x,y-r*1.55-10,t.text,"skz-k")); setz(id,[x,y+r*1.55]); setz(id+".unten",[x,y+r*1.55]); setz(id+".rechts",[x+r,y]); setz(id+".oben",[x,y-r*1.55]); break; }
+      case "kreuz": { const r=7; o2.push(`<path d="M${x-r} ${y-r}L${x+r} ${y+r}M${x+r} ${y-r}L${x-r} ${y+r}" class="skz-kreuz"/>`); if(t.text) o2.push(txt(x,y-r-10,t.text,"skz-k skz-a")); setz(id,[x,y]); break; }
       case "punkt": { o2.push(`<circle cx="${x}" cy="${y}" r="3.5" class="skz-voll"/>`); if(t.text) o2.push(txt(x+8,y-9,t.text,"skz-k skz-li")); setz(id,[x,y]); break; }
-      case "zange": { o2.push(`<ellipse cx="${x}" cy="${y}" rx="${U*.55}" ry="${U*.8}" class="skz-zange"/>`); if(t.text) o2.push(pill(x+U*.8,y,t.text,t.farbe,1)); setz(id,[x,y-U*.8]); break; }
+      case "zange": { const ry=px(t.h||1.6)/2; o2.push(`<ellipse cx="${x}" cy="${y}" rx="${Math.max(U*.55,ry*.45)}" ry="${ry}" class="skz-zange"/>`); if(t.text) o2.push(txt(x,y-ry-12,t.text,"skz-b2")); setz(id,[x,y-ry]); break; }
     } });
   /* Leitungen */
-  const pkt=v=>Array.isArray(v)?[px(v[0]),px(v[1])]:P[String(v||"")];
+  const pkt=v=>{ if(Array.isArray(v)) return [px(v[0]),px(v[1])]; const z=String(v||""), m=z.match(/^(.+)@(-?[\d.]+)$/); return m&&SCH[m[1]]!=null?[px(m[2]),SCH[m[1]]]:P[z]; };
   (Array.isArray(s.leitungen)?s.leitungen:[]).slice(0,30).forEach(l=>{ if(!l) return; let d="", mitte=null;
     if(Array.isArray(l.punkte)&&l.punkte.length>1){ const Q=l.punkte.map(pkt).filter(Boolean); if(Q.length<2) return; d="M"+Q.map(q=>q.join(" ")).join("L"); const i=Math.floor((Q.length-1)/2); mitte=[(Q[i][0]+Q[i+1][0])/2,(Q[i][1]+Q[i+1][1])/2]; }
     else { const a=pkt(l.von), b=pkt(l.nach); if(!a||!b) return; const bahn=l.bahn!=null?px(l.bahn):(a[1]+b[1])/2;
-      d=a[0]===b[0]||a[1]===b[1]?`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`:`M${a[0]} ${a[1]}V${bahn}H${b[0]}V${b[1]}`; mitte=[(a[0]+b[0])/2,a[0]===b[0]?(a[1]+b[1])/2:bahn]; }
+      if(l.kurve){ const dy=(b[1]-a[1])*.6; d=`M${a[0]} ${a[1]}C${a[0]} ${a[1]+dy} ${b[0]} ${b[1]-dy} ${b[0]} ${b[1]}`; mitte=[(a[0]+b[0])/2,(a[1]+b[1])/2]; }
+      else { d=a[0]===b[0]||a[1]===b[1]?`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`:`M${a[0]} ${a[1]}V${bahn}H${b[0]}V${b[1]}`; mitte=[(a[0]+b[0])/2,a[0]===b[0]?(a[1]+b[1])/2:bahn]; } }
     const k=SKZ_FARBE[String(l.farbe||"").toLowerCase()]||l.farbe||"", sw=S?2.2:(l.dick?6:4.5);
-    if(k==="gg") o2.push(`<path d="${d}" class="skz-ltg" style="stroke:#3D9A3D;stroke-width:${sw}"/><path d="${d}" class="skz-ltg" style="stroke:#E8C51A;stroke-width:${sw};stroke-dasharray:9 9;stroke-linecap:butt"/>`);
+    if(k==="mess") o2.push(`<path d="${d}" class="skz-ltg skz-mess"/>`);
+    else if(k==="gg") o2.push(`<path d="${d}" class="skz-ltg" style="stroke:#3D9A3D;stroke-width:${sw}"/><path d="${d}" class="skz-ltg" style="stroke:#E8C51A;stroke-width:${sw};stroke-dasharray:9 9;stroke-linecap:butt"/>`);
     else if(SKZ_LEITER[k]) o2.push(`<path d="${d}" class="skz-ltg" style="stroke:${SKZ_LEITER[k][0]};stroke-width:${S?2.6:3.6}${SKZ_LEITER[k][1]?";stroke-dasharray:"+SKZ_LEITER[k][1]:""}"/>`);
     else o2.push(`<path d="${d}" class="skz-ltg" style="stroke:${/^#[0-9a-f]{3,8}$/i.test(k)?k:"var(--s-fg)"};stroke-width:${sw}"/>`);
-    if(l.text&&mitte) o2.push(pill(mitte[0],mitte[1]-14,l.text,S?"":(k==="gg"?"grün":l.farbe))); });
+    if(l.text&&mitte) o2.push(pill(mitte[0],mitte[1]-14,l.text,S||k==="mess"?"":(k==="gg"?"grün":l.farbe))); });
   /* Stromfluss (rot gestrichelt mit Pfeil) */
   if((s.strom||[]).length) defs+=`<marker id="${nr}s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="${S?7:5}" markerHeight="${S?7:5}" orient="auto"><path d="M0 0L10 5L0 10z" class="skz-af"/></marker>`;
   (Array.isArray(s.strom)?s.strom:[]).slice(0,10).forEach(st=>{ if(!st) return; let Q;
@@ -102,7 +119,7 @@ function skizzeSVG(spec,o={}){ const s=spec&&typeof spec==="object"?spec:{}, U=S
   (Array.isArray(s.marken)?s.marken:[]).slice(0,12).forEach(m=>{ if(m) o2.push(`<g class="skz-marke"><circle cx="${px(m.x)}" cy="${px(m.y)}" r="9"/>${txt(px(m.x),px(m.y),m.n!=null?m.n:"")}</g>`); });
   (Array.isArray(s.texte)?s.texte:[]).slice(0,16).forEach(t=>{ if(t&&t.text) o2.push(txt(px(t.x),px(t.y),t.text,`${t.grau?"skz-k":"skz-b2"}${t.anc==="start"?" skz-li":t.anc==="end"?" skz-re":""}`)); });
   const titel=String(s.titel||"Prinzipskizze"), unter=s.unterschrift!=null?String(s.unterschrift):titel;
-  return `<figure class="hbx nrg skz${S?" tech":""}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${skzE(titel)}"><defs>${defs}</defs>${o2.join("")}</svg>${unter&&!o.ohneText?`<figcaption>${skzE(unter)}</figcaption>`:""}</figure>`; }
+  return `<figure class="hbx nrg skz${S?" tech":""}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${skzE(titel)}"><defs>${defs}</defs>${o2.join("")}</svg>${unter&&!o.ohneText?`<figcaption>${skzTiefH(unter)}</figcaption>`:""}</figure>`; }
 /* Eine Zeile „[[skizze {…}]]“ lesen (null, wenn es keine ist) */
 function skizzeZeile(z){ const m=String(z||"").trim().match(/^\[\[skizze\s+(\{.*\})\s*\]\]$/); if(!m) return null; try{ return JSON.parse(m[1]); }catch(e){ return {}; } }
 const skizzeText=spec=>"[[skizze "+JSON.stringify(spec)+"]]";
