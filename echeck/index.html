@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.255">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.256">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -11169,7 +11169,17 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-popout .elio-draw .elio-dlist {padding:0 0 8px}
     .elio-popout .elio-dlist .elio-chatmenu {width:30px;height:30px;margin-right:-8px;opacity:0;transition:opacity .12s}
     .elio-popout .elio-dlist .elio-di:hover .elio-chatmenu,.elio-popout .elio-dlist .elio-di.akt .elio-chatmenu,.elio-popout .elio-dlist .elio-chatmenu:focus-visible {opacity:1}
-    .elio-popout .elio-draw {border-radius:0;box-shadow:none}`;
+    .elio-popout .elio-draw {border-radius:0;box-shadow:none}
+    /* Max 11.12.2026: erster Reiter mit Abstand zur runden Ecke und Auslauf links wie rechts (wie Chrome) */
+    .elio-popout .elio-sreiter {padding-left:16px!important}
+    .elio-popout .elio-re.akt:first-child::before {display:block}
+    /* Max 11.12.2026: Ziehbalken nicht mehr als rote gerade Linie – beim Drüberfahren/Ziehen färbt sich die Kante des Seitenbereichs grau und läuft mit um die Rundung */
+    .elio-popout .elio-sgriff:hover::after,.elio-popout .elio-panel.zieht .elio-sgriff::after {background:transparent!important}
+    .elio-popout .elio-seite::before {content:"";position:absolute;inset:0;border-radius:inherit;border-left:3px solid color-mix(in srgb,var(--on-surface) 30%,transparent);pointer-events:none;z-index:6;opacity:0;transition:opacity .15s}
+    .elio-popout .elio-panel:has(.elio-sgriff:hover) .elio-seite::before,.elio-popout .elio-panel.zieht .elio-seite::before {opacity:1}
+    /* Max 11.12.2026: feine Linie am Seitenbereich im Dunkelmodus heller, damit er sich vom Chat absetzt */
+    @media (prefers-color-scheme:dark){html.elio-popout:not([data-theme="light"]) .elio-seite {border-left-color:color-mix(in srgb,var(--on-surface) 16%,transparent)}}
+    html.elio-popout[data-theme="dark"] .elio-seite {border-left-color:color-mix(in srgb,var(--on-surface) 16%,transparent)}`;
     document.head.appendChild(s); }
 
   /* ---- Betriebshandbuch als Wissen (gestuft, je nach App) ---- */
@@ -13966,7 +13976,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.255 · 11.12.2026";
+const APP_VERSION="1.97.256 · 11.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};

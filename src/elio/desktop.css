@@ -240,3 +240,13 @@
     .elio-popout .elio-dlist .elio-chatmenu{width:30px;height:30px;margin-right:-8px;opacity:0;transition:opacity .12s}
     .elio-popout .elio-dlist .elio-di:hover .elio-chatmenu,.elio-popout .elio-dlist .elio-di.akt .elio-chatmenu,.elio-popout .elio-dlist .elio-chatmenu:focus-visible{opacity:1}
     .elio-popout .elio-draw{border-radius:0;box-shadow:none}
+    /* Max 11.12.2026: erster Reiter mit Abstand zur runden Ecke und Auslauf links wie rechts (wie Chrome) */
+    .elio-popout .elio-sreiter{padding-left:16px!important}
+    .elio-popout .elio-re.akt:first-child::before{display:block}
+    /* Max 11.12.2026: Ziehbalken nicht mehr als rote gerade Linie – beim Drüberfahren/Ziehen färbt sich die Kante des Seitenbereichs grau und läuft mit um die Rundung */
+    .elio-popout .elio-sgriff:hover::after,.elio-popout .elio-panel.zieht .elio-sgriff::after{background:transparent!important}
+    .elio-popout .elio-seite::before{content:"";position:absolute;inset:0;border-radius:inherit;border-left:3px solid color-mix(in srgb,var(--on-surface) 30%,transparent);pointer-events:none;z-index:6;opacity:0;transition:opacity .15s}
+    .elio-popout .elio-panel:has(.elio-sgriff:hover) .elio-seite::before,.elio-popout .elio-panel.zieht .elio-seite::before{opacity:1}
+    /* Max 11.12.2026: feine Linie am Seitenbereich im Dunkelmodus heller, damit er sich vom Chat absetzt */
+    @media (prefers-color-scheme:dark){html.elio-popout:not([data-theme="light"]) .elio-seite{border-left-color:color-mix(in srgb,var(--on-surface) 16%,transparent)}}
+    html.elio-popout[data-theme="dark"] .elio-seite{border-left-color:color-mix(in srgb,var(--on-surface) 16%,transparent)}
