@@ -1,11 +1,11 @@
     /* Berichtsheft (Azubis) – Aufbau und Gelb wie die Ezubis-App; gefüllte Flächen, Auswahl als Tonfläche, keine Rahmen */
-    .elio-bh{--bhg:#F4D300;--bhton:rgba(244,211,0,.28);--bhtxt:#4A3F00;flex:1;min-height:0;overflow:auto;padding:4px 14px 40px;display:flex;flex-direction:column;gap:10px;scrollbar-gutter:stable}
+    .elio-bh{--bhg:#F4D300;--bhton:rgba(225,29,47,.12);--bhtxt:#B4232F;flex:1;min-height:0;overflow:auto;padding:4px 14px 40px;display:flex;flex-direction:column;gap:10px;scrollbar-gutter:stable}
     .elio-bh>*{flex:none}
     .elio-bhk{background:var(--sc-low,#f3f4f7);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
     .elio-bhk p{margin:0}
     .elio-bhstart b{font-size:15px}
     .elio-bhstart p{color:var(--on-sv);font-size:13.5px;line-height:1.45}
-    .elio-bhknopf{align-self:flex-start;height:40px;border:0;border-radius:20px;padding:0 18px;font:700 14px var(--font);cursor:pointer;background:var(--bhg);color:#1F1A00}
+    .elio-bhknopf{align-self:flex-start;height:40px;border:0;border-radius:20px;padding:0 18px;font:700 14px var(--font);cursor:pointer;background:var(--erot,#E11D2F);color:#fff}
     .elio-bhknopf:disabled{opacity:.6;cursor:default}
     .elio-bhlos{align-self:stretch;height:44px;border-radius:22px;font-size:14.5px}
     .elio-bhstil{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--on-sv);padding:0 4px}
@@ -53,8 +53,8 @@
     .elio-bhkop svg{width:16px;height:16px}
     .elio-bhkop.an{background:var(--bhton);color:var(--bhtxt)}
     .elio-bhfehler{background:rgba(225,29,47,.1);color:#B4232F;border-radius:12px;padding:10px 12px;font-size:13.5px}
-    @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .elio-bh{--bhton:rgba(244,211,0,.2);--bhtxt:#F4D300} :root:not([data-theme="light"]) .elio-bhtext{background:var(--sc-high)} :root:not([data-theme="light"]) .elio-bhfehler{color:#FCA5A5} }
-    :root[data-theme="dark"] .elio-bh{--bhton:rgba(244,211,0,.2);--bhtxt:#F4D300}
+    @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .elio-bh{--bhton:rgba(255,92,104,.2);--bhtxt:#FF8A93} :root:not([data-theme="light"]) .elio-bhtext{background:var(--sc-high)} :root:not([data-theme="light"]) .elio-bhfehler{color:#FCA5A5} }
+    :root[data-theme="dark"] .elio-bh{--bhton:rgba(255,92,104,.2);--bhtxt:#FF8A93}
     :root[data-theme="dark"] .elio-bhtext{background:var(--sc-high)}
     :root[data-theme="dark"] .elio-bhfehler{color:#FCA5A5}
     .elio-bhsum:empty{display:none}
@@ -108,3 +108,14 @@
     @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .elio-bhplak.gr{color:#4ADE80} }
     :root[data-theme="dark"] .elio-bhplak.gr{color:#4ADE80}
     .elio-bhzeile span.elio-bhplak{flex:none;margin-left:0;font-size:11.5px;color:var(--bhtxt)}
+    .elio-bhlink{color:var(--erot,#E11D2F)}
+    .elio-bhdauer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .elio-bhdauer>span{font-size:13px;color:var(--on-sv);min-width:44px}
+    .elio-bhstep{display:flex;align-items:center;background:var(--sc-high,#e8e9ed);border-radius:16px;height:32px}
+    .elio-bhstep button{width:34px;height:32px;border:0;background:transparent;border-radius:16px;font:600 18px var(--font);color:var(--on-surface,#1b1e24);cursor:pointer}
+    .elio-bhstep button:hover:not(:disabled){background:var(--sc-highest,#e2e3e8)}
+    .elio-bhstep button:disabled{opacity:.35;cursor:default}
+    .elio-bhstep b{min-width:52px;text-align:center;font-size:13.5px}
+    .elio-bhseg{display:flex;background:var(--sc-high,#e8e9ed);border-radius:16px;padding:2px;gap:2px}
+    .elio-bhseg button{height:28px;border:0;background:transparent;border-radius:14px;padding:0 10px;font:600 12.5px var(--font);color:var(--on-surface,#1b1e24);cursor:pointer}
+    .elio-bhseg button.an{background:var(--bhton);color:var(--bhtxt)}
