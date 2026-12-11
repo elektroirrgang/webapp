@@ -353,7 +353,8 @@
     const schritt=()=>{ const e=document.getElementById("elio-stream");
       if(!e){ m.text=m.voll; m.streaming=false; ELIO.streamt=false; return; }
       if(i>=worte.length){ m.text=m.voll; m.streaming=false; ELIO.streamt=false; elioBody(); elioRunter(); elioDotSag((m.ausgaben&&m.ausgaben.length)?"Fertig – rechts im Seitenbereich":"Fertig",1800); elioDotSetz(); return; }
-      m.text+=worte[i++]; e.innerHTML=elioFett(m.text)+'<span class="elio-caret"></span>'; elioRunter();
+      const b=document.getElementById("elio-body"), unten=!b||b.scrollHeight-b.scrollTop-b.clientHeight<90;   /* wer hochgescrollt hat, wird nicht runtergerissen */
+      m.text+=worte[i++]; e.innerHTML=`<div class="elio-txt">${elioAbsatz(m.text)}</div><span class="elio-caret"></span>`; if(unten) elioRunter(); else elioRunterKnopf();
       setTimeout(schritt,22+Math.random()*45); };
     schritt(); }
   function elioSenden(txt,frei){ txt=String(txt||"").trim(); const bld=ELIO.bilder.slice(), dat=ELIO.dateien.slice();
@@ -1272,13 +1273,34 @@
     if(h>=17&&h<23) return {g:"Schönen guten Abend",e:"🌙",sub:"Noch was offen für heute? Ich bin da."};
     return {g:"Hallo",e:"🌙",sub:"Noch spät dran – womit kann ich helfen?"}; }
   function elioFett(t){ return esc0(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>"); }
+  /* Antworttext wie bei Claude setzen (Max 11.12.2026): Absätze als <p>, Listen als <ol>/<ul> (eingerückt = Unterliste),
+     Überschriften fett. Abstände kommen aus dem Stil – keine leeren Zeilen, die beim Markieren mitmarkiert werden. */
+  function elioAbsatz(t){ const inl=x=>esc0(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>");
+    const Z=String(t||"").replace(/\r/g,"").split("\n"); let h="", p=[]; const L=[];   /* L: offene Listen [{typ,ein}] */
+    const pzu=()=>{ if(p.length){ h+=`<p>${p.map(inl).join("<br>")}</p>`; p=[]; } };
+    const lzu=bis=>{ while(L.length>bis){ h+=`</li></${L.pop().typ}>`; } };
+    Z.forEach(z=>{ const m=/^(\s*)([-*•]|\d+[.)])\s+(.*)$/.exec(z);
+      if(m){ pzu(); const ein=m[1].replace(/\t/g,"  ").length, typ=/\d/.test(m[2])?"ol":"ul";
+        while(L.length&&ein<L[L.length-1].ein) lzu(L.length-1);
+        const top=L[L.length-1];
+        if(!top||ein>top.ein){ h+=`<${typ}${typ==="ol"&&parseInt(m[2])!==1?` start="${parseInt(m[2])}"`:""}><li>`; L.push({typ,ein}); }
+        else if(top.typ!==typ){ lzu(L.length-1); h+=`<${typ}><li>`; L.push({typ,ein}); }
+        else h+=`</li><li>`;
+        h+=inl(m[3]); return; }
+      const s=z.trim();
+      if(!s){ pzu(); lzu(0); return; }
+      if(L.length&&/^\s{2,}/.test(z)){ h+="<br>"+inl(s); return; }
+      lzu(0);
+      const hm=/^#{1,4}\s+(.*)$/.exec(s); if(hm){ pzu(); h+=`<p class="elio-h">${inl(hm[1])}</p>`; return; }
+      p.push(s); });
+    pzu(); lzu(0); return h; }
   /* Fließtext + optionale Kontextboxen (:::box Titel … :::) */
   function elioReich(t){ const src=String(t==null?"":t);
     const re=/:::box[ \t]*([^\n]*)\n([\s\S]*?)\n?:::/g; let out="",last=0,m;
-    const txt=s=>{ const v=s.replace(/^\n+|\n+$/g,""); return v?`<div class="elio-txt">${elioFett(v)}</div>`:""; };
+    const txt=s=>{ const v=s.replace(/^\n+|\n+$/g,""); return v?`<div class="elio-txt">${elioAbsatz(v)}</div>`:""; };
     while((m=re.exec(src))){ if(m.index>last) out+=txt(src.slice(last,m.index));
       const titel=(m[1]||"").trim(), body=m[2]||"";
-      out+=`<div class="elio-kbox">${titel?`<div class="kbh"><span class="ki">${MARK}</span>${esc0(titel)}</div>`:""}<div class="kbb">${elioFett(body)}</div></div>`;
+      out+=`<div class="elio-kbox">${titel?`<div class="kbh"><span class="ki">${MARK}</span>${esc0(titel)}</div>`:""}<div class="kbb">${elioAbsatz(body)}</div></div>`;
       last=re.lastIndex; }
     out+=txt(src.slice(last));
     return out||`<div class="elio-txt">${elioFett(src)}</div>`; }
@@ -1288,7 +1310,7 @@
       const df=(m.dateien&&m.dateien.length)?`<div class="elio-bfiles">${m.dateien.map((d,fi)=>{const t=elioDateiTyp(d.name);return `<button class="elio-bfile" data-elio="msgdatei" data-mi="${mi}" data-fi="${fi}"><span class="fic" style="color:${t.farbe}">${t.svg}</span><span class="fmeta"><b>${esc0(d.name)}</b><small>${elioGroesse(d.size)}</small></span></button>`;}).join("")}</div>`:"";
       const t=esc0(m.text);
       return bi+df+(t?`<div class="elio-b ich">${t}</div>`:""); }
-    if(m.streaming) return `<div class="elio-b elio" id="elio-stream">${elioFett(m.text)}<span class="elio-caret"></span></div>`;
+    if(m.streaming) return `<div class="elio-b elio" id="elio-stream"><div class="elio-txt">${elioAbsatz(m.text)}</div><span class="elio-caret"></span></div>`;
     const quellen=(m.quellen&&m.quellen.length)?`<div class="elio-q"><span class="elio-quh">Zum Nachlesen</span>${m.quellen.map(q=>`<button class="elio-quelle" data-elio="quelle" data-id="${esc0(q.id)}" data-buch="${esc0(q.buch||"handbuch")}"><span class="elio-bk">${BOOK}</span><span class="elio-qt"><b>${esc0(q.titel)}</b><small>${q.buch==="normen"?"Normen & Vorschriften":"Betriebshandbuch"} · zum Öffnen tippen</small></span></button>`).join("")}</div>`:"";
     const verb=m.zustimmung&&typeof kiVerbinden==="function"?`<span class="elio-verb" data-elio="verbinden">KI verbinden</span>`:"";
     const akt=m.aktion?`<div class="elio-q"><button class="elio-quelle" data-elio="vtauf" data-g="${esc0(m.aktion.g)}" data-id="${esc0(m.aktion.id)}"><span class="elio-bk">${BOOK}</span><span class="elio-qt"><b>${esc0(m.aktion.t)}</b><small>Zum Öffnen tippen</small></span></button></div>`:"";
@@ -1306,11 +1328,16 @@
       return;
     }
     el.classList.remove("leer"); { const _p=document.getElementById("elio-panel"); if(_p) _p.classList.remove("leer"); }
+    setTimeout(elioRunterKnopf,0);
     el.innerHTML=ELIO.verlauf.map(elioBlase).join("")+(ELIO.denkt?`<div class="elio-denke" id="elio-denke">${esc0(ELIO._schritt||NAME+" denkt nach …")}</div>`:"");
   }
   /* Höhe der schwebenden Eingabe merken, damit der Verlauf unten genug Luft hat */
   function elioFussBeob(){ if(!POP||ELIO._fussRO||!window.ResizeObserver) return; const f=document.querySelector("#elio-panel .elio-fuss"), p=document.getElementById("elio-panel"); if(!f||!p) return;
     ELIO._fussRO=new ResizeObserver(()=>{ const b=document.getElementById("elio-body"), unten=b&&b.scrollHeight-b.scrollTop-b.clientHeight<40; p.style.setProperty("--elio-fh",Math.round(f.offsetHeight)+"px"); if(unten) b.scrollTop=b.scrollHeight; }); ELIO._fussRO.observe(f); }
+  /* Pfeil über der Eingabe, sobald man im Verlauf hochgescrollt hat (Max 11.12.2026, wie bei Claude) */
+  function elioRunterKnopf(){ const b=document.getElementById("elio-body"), k=document.getElementById("elio-runter"); if(!b||!k) return;
+    k.classList.toggle("an",!b.classList.contains("leer")&&b.scrollHeight-b.scrollTop-b.clientHeight>120); }
+  if(!window._elioRunterB){ window._elioRunterB=1; document.addEventListener("scroll",e=>{ if(e.target&&e.target.id==="elio-body") elioRunterKnopf(); },true); }
   function elioRunter(){ elioFussBeob(); const el=document.getElementById("elio-body"); if(el) requestAnimationFrame(()=>{el.scrollTop=el.scrollHeight;}); }
   function elioVP(){ const p=document.getElementById("elio-panel"); if(!p) return;
     /* Seiten-Modus (mobil): die Tastatur wird über interactive-widget=resizes-content geregelt,
@@ -2112,6 +2139,7 @@
       </div>
       <div class="elio-body" id="elio-body"></div>
       <div class="elio-fuss">
+        <button class="elio-runter" id="elio-runter" data-elio="runter" aria-label="Nach unten" title="Nach unten">${sv('<path d="M12 5v14M6 13l6 6 6-6"/>')}</button>
         <div class="elio-pill${SR?"":" hat"}" id="elio-pill">
         <div class="elio-anh" id="elio-anh"><div class="elio-thumbs" id="elio-thumbs"></div><div class="elio-files" id="elio-files"></div></div>
         <textarea class="elio-ein" id="elio-ein" rows="1" placeholder="${NAME} fragen" enterkeyhint="send"></textarea>
@@ -2368,6 +2396,7 @@
     if(a==="seitevoll"){ ELIO.seiteVoll=!ELIO.seiteVoll; elioSeiteFill(); return; }
     if(a==="reiter"){ if(e.target.closest&&e.target.closest(".elio-rex")) return; ELIO.reiterAkt=t.dataset.id; const r=(ELIO.reiter||[]).find(x=>x.id===t.dataset.id), mr=elioModulReiter(r&&r.typ); if(mr&&mr.reiter.aktiviert) mr.reiter.aktiviert(r); elioSeiteFill(); return; }
     if(a==="reiterzu"){ if(e.stopPropagation) e.stopPropagation(); elioReiterZu(t.dataset.id); return; }
+    if(a==="runter"){ const b=document.getElementById("elio-body"); if(b) b.scrollTo({top:b.scrollHeight,behavior:"smooth"}); return; }
     if(a==="bzoom"||a==="bdlm"||a==="bzset"||a==="bkopie"){ const r=(ELIO.reiter||[]).find(x=>x.id===t.dataset.id); if(!r) return;
       if(a==="bzoom"){ elioSlMenu("bzoom",elioBildZoomMenuHTML(r),t); return; }
       if(a==="bdlm"){ elioSlMenu("bdlm",`<button class="elio-mi" data-elio="bkopie" data-id="${r.id}">${sv(I_BILD)}<span>Als Bild kopieren</span></button>`,t); return; }
