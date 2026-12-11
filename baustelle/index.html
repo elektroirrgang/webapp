@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.252">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.253">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -9602,6 +9602,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     @container (max-width:520px){ .elio-akn span{display:none} .elio-akn{padding:0 8px} }
     .elio-adel{color:var(--on-sv,#4A4D55)}.elio-adel.sicher{width:auto;padding:0 12px;background:#E5484D;color:#fff;font:700 12px var(--font,system-ui,sans-serif);border-radius:16px}
     .elio-sinhalt{container-type:inline-size}
+    /* Elio-Modul dokument – eingesetzt im Kern-Stil an seinem Platzhalter */
     /* Dokument */
     .elio-dkw{display:flex;align-items:center;gap:2px;padding:4px 10px 8px;flex:none;overflow-x:auto;scrollbar-width:none}
     .elio-dkb{min-width:32px;height:32px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:var(--on-surface,#1b1b1f);font:600 13px var(--font,system-ui,sans-serif);cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
@@ -9614,6 +9615,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-dok p{margin:0 0 10px}.elio-dok ul,.elio-dok ol{margin:0 0 10px;padding-left:24px}.elio-dok li{margin:2px 0}
     .elio-dok table{border-collapse:collapse;margin:8px 0 14px;font-size:14px}.elio-dok th,.elio-dok td{padding:6px 10px;border-bottom:1px solid color-mix(in srgb,var(--on-surface,#1b1b1f) 12%,transparent);text-align:left}
     .elio-dok th{background:var(--sc-low,#F5F5F7)}
+    .elio-dks{padding-bottom:64px}
+    /* Elio-Modul tabelle – eingesetzt im Kern-Stil an seinem Platzhalter */
     /* Tabelle */
     .elio-tbf{display:flex;align-items:center;gap:8px;padding:0 10px 8px;flex:none}
     .elio-tbref{min-width:44px;height:30px;padding:0 8px;border-radius:8px;background:var(--sc-low,#F5F5F7);font:700 12px var(--font,system-ui,sans-serif);color:var(--on-sv,#4A4D55);display:flex;align-items:center;justify-content:center}
@@ -9634,6 +9637,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-tb td.vb{vertical-align:middle}
     .elio-tb td.sel{background-clip:padding-box}
     .elio-tb td.sel.inr{box-shadow:inset 0 0 0 2px #15A34A}
+    /* Elio-Modul daten – eingesetzt im Kern-Stil an seinem Platzhalter */
     /* Daten */
     .elio-dtw{flex:1;min-height:0;overflow:auto;padding:4px 16px 24px}
     .elio-segs{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--sc-low,#F5F5F7);margin-bottom:12px}
@@ -9643,11 +9647,27 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-dsvg text{font:12px var(--font,system-ui,sans-serif);fill:var(--on-sv,#4A4D55)}.elio-dsvg .lg{fill:var(--on-surface,#1b1b1f);font-weight:600}.elio-dsvg .leer{font-size:14px}
     .elio-dsvg .gl{stroke:color-mix(in srgb,var(--on-surface,#1b1b1f) 9%,transparent);stroke-width:1}.elio-dsvg .gl.null{stroke:color-mix(in srgb,var(--on-surface,#1b1b1f) 35%,transparent)}
     .elio-dtw .elio-dtab{margin-top:14px}.elio-dtw td.z{text-align:right;font-variant-numeric:tabular-nums}
+    .elio-dtw{padding-bottom:80px}
+    .elio-dtleer{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:12vh 24px 0;color:var(--on-surface,#1b1b1f)}
+    .elio-dtleer .elio-fk{width:44px;height:44px;border-radius:12px}.elio-dtleer .elio-fk svg{width:24px;height:24px}
+    .elio-dtleer b{font-size:16px}.elio-dtleer p{margin:0;max-width:420px;font-size:13.5px;line-height:1.45;color:var(--on-sv,#4A4D55)}
+    .elio-dtlk{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;justify-content:center}.elio-dtlk svg{width:16px;height:16px}
+    .elio-dthin{font-size:12.5px;color:var(--on-sv,#4A4D55);margin:10px 0 0}
+    /* Elio-Modul whiteboard – eingesetzt im Kern-Stil an seinem Platzhalter */
     /* Whiteboard: Zeichnen-Editor eingebettet statt Vollbild */
     .elio-wbw{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:0 0 12px 12px}
     .elio-wbw .zg{position:absolute!important;inset:0!important;z-index:1;padding:0!important;translate:none!important}
     .elio-wbw .zg-links-k,.elio-wbw .zg-ok,.elio-wbw [data-z="bild"]{display:none!important}
     .elio-wbw .zg-bar{min-height:52px;padding:6px 8px}
+    /* Whiteboard: Werkzeuge unten als Pille wie die anderen Werkzeuge */
+    .elio-wbw .zg-bar{position:absolute!important;left:50%;bottom:14px;top:auto;transform:translateX(-50%);z-index:5;min-height:0!important;padding:4px!important;gap:2px;border-radius:14px;background:var(--surface,#fff)!important;box-shadow:0 6px 22px rgba(0,0,0,.14),0 1px 3px rgba(0,0,0,.08)!important;justify-content:center;flex-wrap:nowrap;max-width:calc(100% - 24px)}
+    .elio-wbw .zg-werkz{position:static!important;transform:none!important;gap:2px}
+    .elio-wbw .zg-bar .zg-b{width:36px!important;height:34px!important;border-radius:9px!important}
+    .elio-wbw .zg-rechts{gap:2px}
+    .elio-wbw .zg-opt{top:auto!important;bottom:66px;max-width:calc(100% - 24px)}
+    .elio-wbw .zg-flaeche .zg-karte{top:12px!important;bottom:auto!important;width:150px!important;height:100px!important}
+    .elio-wbw .zg-zoom{bottom:auto!important;top:60px}
+    .elio-wbw{border-radius:0!important}
     /* Werkzeugleiste unten (wie Claude) */
     .elio-pille{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:2px;padding:4px;border-radius:14px;background:var(--surface,#fff);box-shadow:0 6px 22px rgba(0,0,0,.14),0 1px 3px rgba(0,0,0,.08);max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}
     .elio-pk{height:34px;min-width:34px;padding:0 7px;border:0;border-radius:9px;background:transparent;color:var(--on-surface,#1b1b1f);display:flex;align-items:center;justify-content:center;gap:1px;cursor:pointer;flex:none;font:600 13px var(--font,system-ui,sans-serif)}
@@ -9660,28 +9680,14 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-swr{display:grid;grid-template-columns:repeat(6,28px);gap:8px;padding:6px 10px 8px}
     .elio-swb{width:28px;height:28px;border:0;border-radius:50%;background:var(--c);cursor:pointer;padding:0}.elio-swb:hover{transform:scale(1.12)}
     .elio-mleer{padding:8px 12px;font-size:12.5px;color:var(--on-sv,#4A4D55)}
-    .elio-dks{padding-bottom:64px}
-    .elio-dtw{padding-bottom:80px}
-    .elio-dtleer{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:12vh 24px 0;color:var(--on-surface,#1b1b1f)}
-    .elio-dtleer .elio-fk{width:44px;height:44px;border-radius:12px}.elio-dtleer .elio-fk svg{width:24px;height:24px}
-    .elio-dtleer b{font-size:16px}.elio-dtleer p{margin:0;max-width:420px;font-size:13.5px;line-height:1.45;color:var(--on-sv,#4A4D55)}
-    .elio-dtlk{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;justify-content:center}.elio-dtlk svg{width:16px;height:16px}
-    .elio-dthin{font-size:12.5px;color:var(--on-sv,#4A4D55);margin:10px 0 0}
-    /* Whiteboard: Werkzeuge unten als Pille wie die anderen Werkzeuge */
-    .elio-wbw .zg-bar{position:absolute!important;left:50%;bottom:14px;top:auto;transform:translateX(-50%);z-index:5;min-height:0!important;padding:4px!important;gap:2px;border-radius:14px;background:var(--surface,#fff)!important;box-shadow:0 6px 22px rgba(0,0,0,.14),0 1px 3px rgba(0,0,0,.08)!important;justify-content:center;flex-wrap:nowrap;max-width:calc(100% - 24px)}
-    .elio-wbw .zg-werkz{position:static!important;transform:none!important;gap:2px}
-    .elio-wbw .zg-bar .zg-b{width:36px!important;height:34px!important;border-radius:9px!important}
-    .elio-wbw .zg-rechts{gap:2px}
-    .elio-wbw .zg-opt{top:auto!important;bottom:66px;max-width:calc(100% - 24px)}
-    .elio-wbw .zg-flaeche .zg-karte{top:12px!important;bottom:auto!important;width:150px!important;height:100px!important}
-    .elio-wbw .zg-zoom{bottom:auto!important;top:60px}
     /* Max 10.12.2026: Seitenbereich durchgehend in der Farbe der Seitenleiste – Reiterleiste und Inhalt; aktiver Reiter leicht abgesetzt */
     /* Max 10.12.2026 (3): Reiter 1:1 wie im Verteilerplan – dunklere Reiterleiste (--sc), aktiver Reiter geht nahtlos in die
        hellere Werkzeugzeile (--surface) über, darunter Trennlinie (--outline-v) und der Inhalt; Dunkel-Töne aus plaene.css (.vpw) */
     .elio-seite{--rl:var(--sc);--rb:var(--surface);--rf:var(--sc-high);--rlin:var(--outline-v,rgba(0,0,0,.08))}
     @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .elio-seite{--rl:#18191B;--rb:#202124;--rf:#2A2B2F;--rlin:#323338}}
     :root[data-theme="dark"] .elio-seite{--rl:#18191B;--rb:#202124;--rf:#2A2B2F;--rlin:#323338}
-    .elio-wbw{border-radius:0!important}
+    /* Elio-Modul browser – eingesetzt im Kern-Stil an seinem Platzhalter */
+    /* Browser */
     .elio-wnav{width:32px!important;height:32px!important;border-radius:50%!important}.elio-wnav svg{width:17px!important;height:17px!important}
     .elio-wnav:disabled{opacity:.35;cursor:default;background:transparent!important}
     .elio-urlw{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:36px;margin:0 4px 0 6px;padding:0 14px 0 12px;border-radius:18px;background:var(--sc-high);color:var(--on-sv);cursor:text}
@@ -11624,6 +11630,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   function elioUrl(u){ u=String(u||"").trim(); if(!u) return ""; if(/^https?:\/\//i.test(u)) return u;
     if(/\s/.test(u)||!/\.[a-z]{2,}(\/|$|:|\?)/i.test(u)) return "https://www.google.com/search?q="+encodeURIComponent(u);
     return "https://"+u.replace(/^\/+/,""); }
+  /* Elio-Modul Browser – Webseite neben dem Chat: echtes Fenster angedockt an den Seitenbereich, Zurück/Vor über eigene Liste. Teile: elioWebFenster, elioWebAndock, elioWebMerk, elioWebGeh.
+     Wird von tools/build.py an seinem Platzhalter in src/elio.js eingesetzt (gleicher Gültigkeitsbereich). Stil: browser.css */
   /* Browser im Fenster (Max 10.12.2026): Fremde Seiten verbieten das Einbetten – deshalb ein echtes Chrome-Fenster,
      das genau über dem Seitenbereich sitzt und beim Verschieben der Breite mitwandert */
   function elioWebRect(){ const s=document.getElementById("elio-seite"); if(!s) return null; const r=s.getBoundingClientRect(); const kopf=Math.max(0,window.outerHeight-window.innerHeight);
@@ -12124,6 +12132,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
         +`<div class="elio-mtr"></div>`+mi("dtwerte","","Neue Tabelle für die Werte",PLUS.replace(/<svg[^>]*>|<\/svg>/g,"")); }
     return ""; }
 
+  /* Elio-Modul Dokument – Texteditor mit Absatzformaten, Tabellen, PDF- und Word-Export. Teile: elioDkHTML (Ansicht), elioDkNach (nach dem Einsetzen), elioDkBefehl (Pille unten), elioDkPdf/elioDkWord (Export).
+     Wird von tools/build.py an seinem Platzhalter in src/elio.js eingesetzt (gleicher Gültigkeitsbereich). Stil: dokument.css */
   /* ---------- Dokument ---------- */
   function elioDkHTML(r){
     return elioAusKopf(r,elioAKn("dkpdf","Als PDF speichern oder drucken",I_PDF,"PDF")+elioAKn("dkword","Als Word-Datei herunterladen",I_DL,"Word"))+
@@ -12182,7 +12192,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc0(r.titel)}</title>
       <style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt}table{border-collapse:collapse}th,td{border:1px solid #999;padding:3pt 6pt}</style></head><body><h1>${esc0(r.titel)}</h1>${H}</body></html>`;
     elioDownload(new Blob(["﻿",html],{type:"application/msword"}),elioDateiname(r.titel)+".doc"); }
-
+  /* Elio-Modul Tabelle – Excel-artig mit Formeln (deutsch/englisch), Formatierung, xlsx-Import/-Export, PDF→Tabelle. Teile: elioTbHTML, elioTbNach, elioTbWerte (Formeln), elioTbFormat, elioDateiZuTabelle.
+     Wird von tools/build.py an seinem Platzhalter in src/elio.js eingesetzt (gleicher Gültigkeitsbereich). Stil: tabelle.css */
   /* ---------- Tabelle ---------- */
   const elioSpalte=i=>{ let s=""; i++; while(i>0){ const m=(i-1)%26; s=String.fromCharCode(65+m)+s; i=Math.floor((i-1)/26); } return s; };
   const elioSpalteNr=s=>{ let n=0; for(const c of s) n=n*26+(c.charCodeAt(0)-64); return n-1; };
@@ -12362,7 +12373,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       elioAusNeu("tabelle",titel,{zeilen:roh.split("\n").filter(z=>z.length).slice(0,2000).map(z=>z.split(sep).map(c=>c.replace(/^"(.*)"$/,"$1")))}); return; }
     if(d.b64&&(ext==="xlsx"||ext==="xlsm")) elioXlsx(elioB64Blob(d.b64,d.media||"application/octet-stream")).then(sh=>{ const s=(sh||[])[0]; elioAusNeu("tabelle",titel,{zeilen:(s&&s.rows||[]).slice(0,2000).map(z=>z.map(c=>String(c==null?"":c)))}); })
       .catch(()=>{ if(typeof toast==="function") toast("Tabelle konnte nicht gelesen werden"); }); }
-
+  /* Elio-Modul Daten – Diagramme (Balken, Linie, Kreis) aus Werten oder einer Tabelle. Teile: elioDtSvg (Zeichnen), elioDtHTML/elioDtNach, PNG-Export, elioDtZuTabelle.
+     Wird von tools/build.py an seinem Platzhalter in src/elio.js eingesetzt (gleicher Gültigkeitsbereich). Stil: daten.css */
   /* ---------- Daten (Diagramm) ---------- */
   const ELIO_DFARBEN=["#2563EB","#E5484D","#15A34A","#EA580C","#7C3AED","#0891B2","#DB2777","#CA8A04"];
   function elioDtSvg(d,breite,hoehe){ const B=d.beschriftungen||[], R=(d.reihen||[]).filter(x=>x&&Array.isArray(x.werte)), typ=d.typ||"balken", E=d.einheit?` ${d.einheit}`:"";
@@ -12412,6 +12424,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       const w=document.getElementById("elio-tbw"); if(w&&ELIO._ausAkt===r.id) w.focus({preventScroll:true}); return; }
     if(r.art==="daten"){ if(p==="typ"||p==="quelle"){ r.inhalt=Object.assign({},r.inhalt,{[p]:v}); elioAusSpeichern(r); elioAusNeuZeichnen(r.id); }
       else if(p==="dtwerte"){ const t=elioAusNeu("tabelle",r.titel==="Unbenannt"?"Werte":r.titel.replace(/^Diagramm: /,"")+" – Werte",{zeilen:[["Bezeichnung","Wert"]]},false); r.inhalt=Object.assign({},r.inhalt,{quelle:t.id}); elioAusSpeichern(r); elioAusOeffnen(t.id); } } }
+  /* Elio-Modul Whiteboard – Zeichnen-Editor der Baustellen-Notizen im Seitenbereich, Elio legt Zettel/Text/Pfeile an. Teile: elioWbHTML, elioWbNach, elioWbAusElementen, elioWbElemente.
+     Wird von tools/build.py an seinem Platzhalter in src/elio.js eingesetzt (gleicher Gültigkeitsbereich). Stil: whiteboard.css */
   /* ---------- Whiteboard: Zeichnen-Editor der Baustellen-Notizen im Seitenbereich ---------- */
   const ELIO_WBF={gelb:"#FFE58A",rosa:"#FFC2D6",blau:"#BDE3FF",gruen:"#C6EFC0",orange:"#FFD2A6",lila:"#E2D4FF",weiss:"#FFFFFF"};
   function elioWbHTML(r){ return elioAusKopf(r,"")+(typeof zeichnenOeffnen==="function"?`<div class="elio-wbw" id="elio-wbw"></div>`:`<div class="elio-sleer"><p>Das Whiteboard läuft im Elio-Fenster am PC.</p></div>`); }
@@ -12440,7 +12454,6 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     return S; }
   function elioWbElemente(striche){ return (striche||[]).filter(s=>s.t==="zettel"||s.t==="text"||s.t==="verb").map(s=>s.t==="verb"?{typ:"pfeil",von:s.von,nach:s.nach}
     :{id:s.id||"",typ:s.t,text:s.s||"",x:Math.round(s.p[0]),y:Math.round(s.p[1]),...(s.t==="zettel"?{breite:Math.round(s.p[2]-s.p[0]),hoehe:Math.round(s.p[3]-s.p[1]),farbe:(Object.entries(ELIO_WBF).find(([,c])=>c===String(s.c).toUpperCase())||["gelb"])[0]}:{})}); }
-
   /* ---------- Elio (Claude) erstellt und ändert Ausgaben ---------- */
   const ELIO_AUS_FELDER={
     markdown:{type:"string",description:"nur dokument: kompletter Inhalt als Markdown (# Überschrift, ## Unterüberschrift, - Aufzählung, 1. Liste, **fett**, Tabellen mit | Spalte | Spalte |)"},
@@ -13094,7 +13107,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.252 · 11.12.2026";
+const APP_VERSION="1.97.253 · 11.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};

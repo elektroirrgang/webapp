@@ -1,0 +1,21 @@
+    /* Elio-Modul tabelle – eingesetzt im Kern-Stil an seinem Platzhalter */
+    /* Tabelle */
+    .elio-tbf{display:flex;align-items:center;gap:8px;padding:0 10px 8px;flex:none}
+    .elio-tbref{min-width:44px;height:30px;padding:0 8px;border-radius:8px;background:var(--sc-low,#F5F5F7);font:700 12px var(--font,system-ui,sans-serif);color:var(--on-sv,#4A4D55);display:flex;align-items:center;justify-content:center}
+    .elio-tbfx{font:italic 600 13px Georgia,serif;color:var(--on-sv,#4A4D55)}
+    #elio-tbfx{flex:1;min-width:0;height:30px;border:0;border-radius:8px;background:var(--sc-low,#F5F5F7);padding:0 10px;font:13px var(--font,system-ui,sans-serif);color:var(--on-surface,#1b1b1f);outline:none}
+    .elio-tbw{flex:1;min-height:0;overflow:auto;outline:none;padding-bottom:64px;border-top:1px solid color-mix(in srgb,var(--on-surface,#1b1b1f) 8%,transparent)}
+    .elio-tb{border-collapse:separate;border-spacing:0;table-layout:fixed;font:13px var(--font,system-ui,sans-serif);color:var(--on-surface,#1b1b1f)}
+    .elio-tb col.elio-tbnr{width:44px}
+    .elio-tb th{position:sticky;top:0;z-index:2;height:26px;background:var(--sc-low,#F5F5F7);color:var(--on-sv,#4A4D55);font-weight:600;font-size:11.5px;border-right:1px solid color-mix(in srgb,var(--on-surface,#1b1b1f) 7%,transparent);border-bottom:1px solid color-mix(in srgb,var(--on-surface,#1b1b1f) 9%,transparent)}
+    .elio-tb tbody th{position:sticky;left:0;z-index:1;text-align:center}
+    .elio-tb .elio-tbecke{left:0;z-index:3}
+    .elio-tb th.akt{background:color-mix(in srgb,#15A34A 16%,var(--sc-low,#F5F5F7));color:var(--on-surface,#1b1b1f)}
+    .elio-tb td{height:26px;padding:0 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-right:1px solid color-mix(in srgb,var(--on-surface,#1b1b1f) 7%,transparent);border-bottom:1px solid color-mix(in srgb,var(--on-surface,#1b1b1f) 7%,transparent);cursor:cell;position:relative;background:var(--surface,#fff)}
+    .elio-tb td.z{text-align:right;font-variant-numeric:tabular-nums}.elio-tb td.f{color:#B4232F}.elio-tb td.kopf{font-weight:700}
+    .elio-tb td.sel{box-shadow:inset 0 0 0 2px #15A34A;background:color-mix(in srgb,#15A34A 6%,var(--surface,#fff))}
+    .elio-tbin{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;border:0;outline:none;padding:0 7px;font:13px var(--font,system-ui,sans-serif);color:var(--on-surface,#1b1b1f);background:var(--surface,#fff);box-shadow:inset 0 0 0 2px #15A34A}
+    .elio-tb td.inr{box-shadow:inset 0 0 0 999px color-mix(in srgb,#15A34A 13%,transparent)}
+    .elio-tb td.vb{vertical-align:middle}
+    .elio-tb td.sel{background-clip:padding-box}
+    .elio-tb td.sel.inr{box-shadow:inset 0 0 0 2px #15A34A}

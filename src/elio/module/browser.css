@@ -1,0 +1,7 @@
+    /* Elio-Modul browser – eingesetzt im Kern-Stil an seinem Platzhalter */
+    /* Browser */
+    .elio-wnav{width:32px!important;height:32px!important;border-radius:50%!important}.elio-wnav svg{width:17px!important;height:17px!important}
+    .elio-wnav:disabled{opacity:.35;cursor:default;background:transparent!important}
+    .elio-urlw{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:36px;margin:0 4px 0 6px;padding:0 14px 0 12px;border-radius:18px;background:var(--sc-high);color:var(--on-sv);cursor:text}
+    .elio-urlw>svg{width:16px;height:16px;flex:none}
+    .elio-urlw .elio-url{height:36px;padding:0;background:transparent!important;border-radius:0}
