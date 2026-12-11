@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.294">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.295">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -10811,6 +10811,11 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-rzweg summary{cursor:pointer;font-weight:650;color:var(--on-surface,#1b1b1f)}
     .elio-rzweg div{display:flex;flex-direction:column;gap:1px;padding:6px 0;border-top:1px solid color-mix(in srgb,var(--on-surface,#1b1b1f) 8%,transparent)}
     .elio-rzweg div span{color:var(--on-sv,#4A4D55)}.elio-rzweg div b{font-weight:600;color:var(--on-surface,#1b1b1f);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+    /* eigene Diagrammfarben je Reihe/Ring-Stück: hell gespeichert, dunkel gespiegelt (fwDunkel) */
+    .elio-dsvg{--dkc0:var(--dkl0);--dkc1:var(--dkl1);--dkc2:var(--dkl2);--dkc3:var(--dkl3);--dkc4:var(--dkl4);--dkc5:var(--dkl5);--dkc6:var(--dkl6);--dkc7:var(--dkl7)}
+    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .elio-dsvg{--dkc0:var(--dkd0);--dkc1:var(--dkd1);--dkc2:var(--dkd2);--dkc3:var(--dkd3);--dkc4:var(--dkd4);--dkc5:var(--dkd5);--dkc6:var(--dkd6);--dkc7:var(--dkd7)}}
+    :root[data-theme="dark"] .elio-dsvg{--dkc0:var(--dkd0);--dkc1:var(--dkd1);--dkc2:var(--dkd2);--dkc3:var(--dkd3);--dkc4:var(--dkd4);--dkc5:var(--dkd5);--dkc6:var(--dkd6);--dkc7:var(--dkd7)}
+    .elio-dfsw{width:16px;height:16px;border-radius:5px;flex:none}
     /* Elio-Modul dokument – automatisch im Kern-Stil eingesetzt */
     /* Dokument */
     .elio-dkw{display:flex;align-items:center;gap:2px;padding:4px 10px 8px;flex:none;overflow-x:auto;scrollbar-width:none}
@@ -14140,7 +14145,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   function elioDtFreieId(K){ let n=K.reduce((m,k)=>Math.max(m,+(/^k(\d+)$/.exec(k.id)||[0,0])[1]),0)+1; const s=new Set(K.map(k=>k.id)); while(s.has("k"+n)) n++; return "k"+n; }
   /* eine Karte bereinigen (von Elio oder aus alten Ständen) – nur bekannte Felder, richtige Typen */
   function elioDtKNorm(a,K){ a=a||{}; const art=["zahl","diagramm","tabelle","text","rechner"].includes(a.art)?a.art:"diagramm", id=a.id&&!K.some(k=>k.id===a.id)?String(a.id):elioDtFreieId(K);
-    const k={id,art,titel:elioDtTxt(a.titel).slice(0,120)}; if(a.breit) k.breit=true; if(a.quelle) k.quelle=elioDtTxt(a.quelle).slice(0,200); if(a.tabelle) k.tabelle=elioDtTxt(a.tabelle);
+    const k={id,art,titel:elioDtTxt(a.titel).slice(0,120)}; if(a.breit) k.breit=true;
+    if(a.farben&&typeof a.farben==='object'){ const f={}; Object.entries(a.farben).slice(0,40).forEach(([n,c])=>{ if(/^#[0-9a-f]{6}$/i.test(String(c))) f[String(n)]=String(c); }); if(Object.keys(f).length) k.farben=f; } if(a.quelle) k.quelle=elioDtTxt(a.quelle).slice(0,200); if(a.tabelle) k.tabelle=elioDtTxt(a.tabelle);
     if(art==="zahl"){ const z=elioDtZahl(a.wert); k.wert=z==null?elioDtTxt(a.wert):z; k.einheit=elioDtTxt(a.einheit); if(a.vergleich) k.vergleich=elioDtTxt(a.vergleich).slice(0,80);
       if(["hoch","runter"].includes(a.trend)) k.trend=a.trend; if(a.gut==="niedrig") k.gut="niedrig"; if(Array.isArray(a.verlauf)) k.verlauf=a.verlauf.map(v=>+v||0).slice(0,60);
       if(a.rechnung) k.rechnung=elioDtTxt(a.rechnung).slice(0,200); if(a.spalte) k.spalte=elioDtTxt(a.spalte); if(ELIO_DFN[a.funktion]) k.funktion=a.funktion; }
@@ -14177,26 +14183,26 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   function elioDtQBalken(x,y,w,h,r,neg){ r=Math.max(0,Math.min(r,h/2,w)); return !neg?`M${x} ${y}H${x+w-r}Q${x+w} ${y} ${x+w} ${y+r}V${y+h-r}Q${x+w} ${y+h} ${x+w-r} ${y+h}H${x}Z`:`M${x+w} ${y}H${x+r}Q${x} ${y} ${x} ${y+r}V${y+h-r}Q${x} ${y+h} ${x+r} ${y+h}H${x+w}Z`; }
   /* Legende oben (ab 2 Reihen), bricht um; liefert [svg, Höhe] */
   function elioDtLegende(R,W,F){ let x=0, y=0, s=""; R.forEach((r,k)=>{ const t=r.name||`Reihe ${k+1}`, b=22+Math.min(t.length,24)*6.6; if(x&&x+b>W){ x=0; y+=20; }
-      s+=`<rect x="${x}" y="${y+3}" width="10" height="10" rx="3" style="fill:${F(k)}"/>`+elioDtTx(x+15,y+12,elioDtKuerzen(t,160),'class="lg"'); x+=b+12; }); return [s,y+24]; }
+      s+=`<rect x="${x}" y="${y+3}" width="10" height="10" rx="3" style="fill:${F(k,r.name)}"/>`+elioDtTx(x+15,y+12,elioDtKuerzen(t,160),'class="lg"'); x+=b+12; }); return [s,y+24]; }
   /* Höhe je Diagramm: quer wächst mit der Zahl der Zeilen, sonst nach Breite */
   function elioDtHoehe(d,W){ const n=Math.max((d.beschriftungen||[]).length,...(d.reihen||[]).map(x=>(x.werte||[]).length),1), R=Math.max(1,(d.reihen||[]).length);
     if(d.typ==="quer") return Math.min(900,24+(R>1?24:0)+n*(R*14+12)); if(d.typ==="ring") return Math.max(170,Math.min(260,W*0.5)); return Math.round(Math.max(190,Math.min(300,W*0.52))); }
-  function elioDtSvg(d,W,H,o){ o=o||{}; W=W||640; H=H||elioDtHoehe(d,W); const F=o.farbe||(i=>`var(--dv${i%8+1})`), typ=d.typ==="kreis"?"ring":(d.typ||"balken"), E=d.einheit||"", fl=o.filter;
-    const B=(d.beschriftungen||[]).map(x=>x==null?"":String(x)), R=(d.reihen||[]).filter(x=>x&&Array.isArray(x.werte)).slice(0,8), svg=s=>`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="elio-dsvg">${s}</svg>`;
+  function elioDtSvg(d,W,H,o){ o=o||{}; W=W||640; H=H||elioDtHoehe(d,W); const cust={}, F0=o.farbe||(i=>`var(--dv${i%8+1})`), FB=o.farben||{}, F=(i,nm)=>{ const c=nm!=null&&FB[nm]; if(c){ if(o.farbe) return c; cust[i%8]=c; return `var(--dkc${i%8})`; } return F0(i); }, typ=d.typ==="kreis"?"ring":(d.typ||"balken"), E=d.einheit||"", fl=o.filter;
+    const B=(d.beschriftungen||[]).map(x=>x==null?"":String(x)), R=(d.reihen||[]).filter(x=>x&&Array.isArray(x.werte)).slice(0,8), svg=s=>`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="elio-dsvg"${Object.keys(cust).length?` style="${Object.entries(cust).map(([i,c])=>`--dkl${i}:${c};--dkd${i}:${typeof fwDunkel==="function"&&fwDunkel(c,"flaeche")||c}`).join(";")}"`:""}>${s}</svg>`;
     if(!R.length||!R.some(x=>x.werte.length)) return svg(`<text x="${W/2}" y="${H/2}" text-anchor="middle" class="leer">Noch keine Zahlen</text>`);
     const n=Math.max(B.length,...R.map(x=>x.werte.length)), lab=i=>B[i]!=null&&B[i]!==""?B[i]:String(i+1), fAkt=fl!=null&&fl!==""&&B.includes(fl), aus=i=>fAkt&&lab(i)!==fl?" aus":fAkt?" an":"";
-    const tt=i=>elioDtTT(lab(i),R.map((r,k)=>[k,r.name||(R.length>1?`Reihe ${k+1}`:""),r.werte[i]==null?"–":elioDtWert(r.werte[i],E)]));
+    const tt=i=>elioDtTT(lab(i),R.map((r,k)=>[F(k,r.name),r.name||(R.length>1?`Reihe ${k+1}`:""),r.werte[i]==null?"–":elioDtWert(r.werte[i],E)]));
     if(typ==="ring"){ let v=R[0].werte.map((x,i)=>({i,l:lab(i),v:Math.max(0,+x||0)})).filter(x=>x.v>0);
       if(v.length>8){ const rest=v.slice(7); v=v.slice(0,7).concat({i:-1,l:"Sonstige",v:rest.reduce((a,b)=>a+b.v,0),teile:rest.length}); }
       const sum=v.reduce((a,b)=>a+b.v,0)||1, ra=Math.max(40,Math.min(H/2-8,W*0.24)), ri=ra*0.62, cx=ra+6, cy=H/2, P=(r,a)=>`${cx+r*Math.cos(a)} ${cy+r*Math.sin(a)}`;
       const bogen=(a0,a1)=>{ const g=a1-a0>Math.PI?1:0; return `M${P(ra,a0)}A${ra} ${ra} 0 ${g} 1 ${P(ra,a1)}L${P(ri,a1)}A${ri} ${ri} 0 ${g} 0 ${P(ri,a0)}Z`; };
-      let a=-Math.PI/2, s=""; v.forEach((x,j)=>{ const w=x.v/sum*Math.PI*2, z=elioDtTT(x.l,[[j,"",`${elioDtWert(x.v,E)} · ${elioZahlText(Math.round(x.v/sum*1000)/10)} %`]]), kl=fAkt&&x.l!==fl?" aus":"";
+      let a=-Math.PI/2, s=""; v.forEach((x,j)=>{ const w=x.v/sum*Math.PI*2, z=elioDtTT(x.l,[[F(j,x.l),"",`${elioDtWert(x.v,E)} · ${elioZahlText(Math.round(x.v/sum*1000)/10)} %`]]), kl=fAkt&&x.l!==fl?" aus":"";
         const dd=w>=Math.PI*2-1e-6?bogen(a,a+Math.PI)+bogen(a+Math.PI,a+Math.PI*2-1e-4):bogen(a,a+w);
-        s+=`<path d="${dd}" class="seg${kl}" style="fill:${F(j)}"${x.i>=0?` data-p="dtfilter" data-v="${esc0(x.l)}"`:""}${z}/>`; a+=w; });
+        s+=`<path d="${dd}" class="seg${kl}" style="fill:${F(j,x.l)}"${x.i>=0?` data-p="dtfilter" data-v="${esc0(x.l)}"`:""}${z}/>`; a+=w; });
       s+=elioDtTx(cx,cy+2,elioDtKurzZahl(sum),'text-anchor="middle" class="rs"')+elioDtTx(cx,cy+18,E?`${E} gesamt`:"gesamt",'text-anchor="middle" class="ax"');
       const lx=cx+ra+20, lw=W-lx, zh=Math.min(24,(H-8)/Math.max(1,v.length)), y0=cy-zh*v.length/2;
       v.forEach((x,j)=>{ const y=y0+j*zh+zh/2, pz=`${elioZahlText(Math.round(x.v/sum*1000)/10)} %`, kl=fAkt&&x.l!==fl?" aus":"";
-        s+=`<g class="lz${kl}"${x.i>=0?` data-p="dtfilter" data-v="${esc0(x.l)}"`:""}${elioDtTT(x.l,[[j,"",`${elioDtWert(x.v,E)} · ${pz}`]])}><rect x="${lx}" y="${y-zh/2}" width="${Math.max(0,lw)}" height="${zh}" class="hit"/><rect x="${lx}" y="${y-5}" width="10" height="10" rx="3" style="fill:${F(j)}"/>`+
+        s+=`<g class="lz${kl}"${x.i>=0?` data-p="dtfilter" data-v="${esc0(x.l)}"`:""}${elioDtTT(x.l,[[F(j,x.l),"",`${elioDtWert(x.v,E)} · ${pz}`]])}><rect x="${lx}" y="${y-zh/2}" width="${Math.max(0,lw)}" height="${zh}" class="hit"/><rect x="${lx}" y="${y-5}" width="10" height="10" rx="3" style="fill:${F(j,x.l)}"/>`+
           elioDtTx(lx+16,y+4,elioDtKuerzen(x.l,lw-70),'class="lg"')+elioDtTx(W-2,y+4,pz,'text-anchor="end" class="ax"')+`</g>`; });
       return svg(s); }
     const alle=R.flatMap(x=>x.werte.map(v=>+v||0)); const S=elioDtSkala(Math.min(0,...alle),Math.max(0,...alle),typ==="quer"?4:5);
@@ -14206,7 +14212,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       const bh=Math.min(22,(zh-8)/R.length);
       for(let i=0;i<n;i++){ const y0=T+i*zh; let g=`<rect x="0" y="${y0}" width="${W}" height="${zh}" class="hit"/>`+elioDtTx(L-8,y0+zh/2+4,elioDtKuerzen(lab(i),L-12),'text-anchor="end" class="ax lb"');
         R.forEach((r,k)=>{ const v=+r.werte[i]||0, a=xx(Math.min(0,v)), b=xx(Math.max(0,v)), y=y0+(zh-bh*R.length)/2+k*bh;
-          g+=`<path d="${elioDtQBalken(a,y+1,Math.max(0.5,b-a),Math.max(1,bh-2),4,v<0)}" class="mk" style="fill:${F(k)}"/>`;
+          g+=`<path d="${elioDtQBalken(a,y+1,Math.max(0.5,b-a),Math.max(1,bh-2),4,v<0)}" class="mk" style="fill:${F(k,r.name)}"/>`;
           if(R.length===1) g+=elioDtTx(b+6,y+bh/2+4,elioDtKurzZahl(v),'class="wl"'); });
         s+=`<g class="sp${aus(i)}" data-p="dtfilter" data-v="${esc0(lab(i))}"${tt(i)}>${g}</g>`; }
       return svg(s); }
@@ -14216,17 +14222,17 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     for(let i=0;i<n;i+=jede) s+=elioDtTx(L+sx*i+sx/2,T+ph+17,elioDtKuerzen(lab(i),Math.max(40,sx*jede-6)),'text-anchor="middle" class="ax"');
     const px=i=>L+sx*i+sx/2;
     if(typ==="linie"||typ==="flaeche"){ R.forEach((r,k)=>{ const P=r.werte.map((v,i)=>[px(i),yy(+v||0)]); if(!P.length) return; const pts=P.map(q=>q.map(z=>Math.round(z*10)/10).join(",")).join(" ");
-        if(typ==="flaeche") s+=`<path d="M${P[0][0]} ${yy(Math.max(S.mn,0))}L${pts.replace(/ /g,"L")}L${P[P.length-1][0]} ${yy(Math.max(S.mn,0))}Z" class="fl" style="fill:${F(k)}"/>`;
-        s+=`<polyline points="${pts}" class="ln" style="stroke:${F(k)}"/>`; });
+        if(typ==="flaeche") s+=`<path d="M${P[0][0]} ${yy(Math.max(S.mn,0))}L${pts.replace(/ /g,"L")}L${P[P.length-1][0]} ${yy(Math.max(S.mn,0))}Z" class="fl" style="fill:${F(k,r.name)}"/>`;
+        s+=`<polyline points="${pts}" class="ln" style="stroke:${F(k,r.name)}"/>`; });
       const immer=n<=24;
       for(let i=0;i<n;i++){ let g=`<rect x="${L+sx*i}" y="${T}" width="${sx}" height="${ph}" class="hit"/><line x1="${px(i)}" x2="${px(i)}" y1="${T}" y2="${T+ph}" class="gd"/>`;
-        R.forEach((r,k)=>{ if(r.werte[i]!=null) g+=`<circle cx="${px(i)}" cy="${yy(+r.werte[i]||0)}" r="4" class="mk pt${immer?"":" nur"}" style="fill:${F(k)}"/>`; });
+        R.forEach((r,k)=>{ if(r.werte[i]!=null) g+=`<circle cx="${px(i)}" cy="${yy(+r.werte[i]||0)}" r="4" class="mk pt${immer?"":" nur"}" style="fill:${F(k,r.name)}"/>`; });
         s+=`<g class="sp${aus(i)}" data-p="dtfilter" data-v="${esc0(lab(i))}"${tt(i)}>${g}</g>`; }
       return svg(s); }
     const gw=Math.min(sx*0.74,R.length*48), bw=gw/R.length;
     for(let i=0;i<n;i++){ let g=`<rect x="${L+sx*i}" y="${T}" width="${sx}" height="${ph}" class="hit"/>`;
       R.forEach((r,k)=>{ const v=+r.werte[i]||0, x0=L+sx*i+(sx-gw)/2+k*bw, a=yy(Math.max(0,v)), b=yy(Math.min(0,v));
-        g+=`<path d="${elioDtBalken(x0+1,a,Math.max(1,bw-2),Math.max(0.5,b-a),4,v<0)}" class="mk" style="fill:${F(k)}"/>`; });
+        g+=`<path d="${elioDtBalken(x0+1,a,Math.max(1,bw-2),Math.max(0.5,b-a),4,v<0)}" class="mk" style="fill:${F(k,r.name)}"/>`; });
       s+=`<g class="sp${aus(i)}" data-p="dtfilter" data-v="${esc0(lab(i))}"${tt(i)}>${g}</g>`; }
     return svg(s); }
   /* kleiner Verlauf in der Kennzahl-Kachel */
@@ -14270,16 +14276,16 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     let pille;
     if(sel){ const typ=sel.art==="diagramm"?ELIO_DTYP.map(t=>elioPk("dttyp",t[0],t[2],t[1],"",sel.typ===t[0]?"akt":"")).join("")+ELIO_PTR:"";
       const re=sel.art==="zahl"&&elioDtTab(sel)?elioPm("dtrech","",`Rechnung: ${ELIO_DFN[sel.funktion||"summe"]}`,ELIO_DFN[sel.funktion||"summe"].split(" ")[0])+ELIO_PTR:"";
-      pille=typ+re+(sel.art!=="zahl"?elioPk("dtbreit","",I_DTBREIT,sel.breit?"Halbe Breite":"Ganze Breite","",sel.breit?"akt":""):"")+elioPm("dtkm",I_MEHR,"Mehr zu dieser Karte"); }
+      pille=typ+re+(sel.art==="diagramm"||sel.art==="rechner"?elioPm("dtfarben",I_FILL,"Farben"):"")+(sel.art!=="zahl"&&sel.art!=="rechner"?elioPk("dtbreit","",I_DTBREIT,sel.breit?"Halbe Breite":"Ganze Breite","",sel.breit?"akt":""):"")+elioPm("dtkm",I_MEHR,"Mehr zu dieser Karte"); }
     else pille=elioPm("dtplus",PLUS.replace(/<svg[^>]*>|<\/svg>/g,""),"Karte hinzufügen")+(K.length?elioPm("dtq",I_TAB,"Daten aus Tabelle"):"");
     return elioAusKopf(r,K.length?elioAKn("dtcsv","Alle Werte als CSV herunterladen (Excel)",I_DL,"CSV"):"")+`<div class="elio-dtw" id="elio-dtw">${inh}<div class="elio-dttip" id="elio-dttip"></div></div>`+elioPille(pille); }
 
   /* nach dem Einsetzen: Diagramme in echter Breite zeichnen, bei Größenänderung neu; Tooltip; Titel/Text direkt bearbeiten */
   function elioDtZeichnen(r){ const fl=elioDtFilter(r), K=elioDtNorm(r.inhalt).karten;
     document.querySelectorAll("#elio-dash .elio-dchart[data-k]").forEach(el=>{ const k=K.find(x=>x.id===el.dataset.k); if(!k) return; const W=Math.floor(el.clientWidth); if(!W||el._w===W&&el._f===fl) return;
-      el._w=W; el._f=fl; const d=elioDtKDaten(k); el.innerHTML=elioDtSvg(d,W,elioDtHoehe(d,W),{filter:fl}); });
+      el._w=W; el._f=fl; const d=elioDtKDaten(k); el.innerHTML=elioDtSvg(d,W,elioDtHoehe(d,W),{filter:fl,farben:k.farben}); });
     const C={}; document.querySelectorAll("#elio-dash .elio-dchart[data-rk]").forEach(el=>{ const k=K.find(x=>x.id===el.dataset.rk); if(!k) return; const W=Math.floor(el.clientWidth); if(!W||el._w===W&&el._f===fl) return;
-      el._w=W; el._f=fl; const E=C[k.id]||(C[k.id]=elioReRechne(k)), d=E&&E.charts[+el.dataset.ri]; if(d) el.innerHTML=elioDtSvg(d,W,elioDtHoehe(d,W),{filter:fl}); }); }
+      el._w=W; el._f=fl; const E=C[k.id]||(C[k.id]=elioReRechne(k)), d=E&&E.charts[+el.dataset.ri]; if(d) el.innerHTML=elioDtSvg(d,W,elioDtHoehe(d,W),{filter:fl,farben:k.farben}); }); }
   function elioDtNach(r){ const w=document.getElementById("elio-dtw"); if(!w) return;
     if(ELIO._dtScroll&&ELIO._dtScroll.r===r.id){ w.scrollTop=ELIO._dtScroll.y; ELIO._dtScroll=null; }
     elioDtZeichnen(r); const da=document.getElementById("elio-dash");
@@ -14287,7 +14293,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     const tip=document.getElementById("elio-dttip");
     w.addEventListener("mousemove",e=>{ const t=e.target.closest&&e.target.closest("[data-tt]"); if(!t||!tip){ if(tip) tip.classList.remove("an"); return; }
       if(tip._q!==t){ tip._q=t; let o; try{ o=JSON.parse(t.getAttribute("data-tt")); }catch(_){ return; }
-        tip.innerHTML=`<b>${esc0(o.t)}</b>`+(o.z||[]).map(z=>`<div class="tz">${z[0]>=0?`<i style="background:var(--dv${z[0]%8+1})"></i>`:""}${z[1]?`<span>${esc0(z[1])}</span>`:""}<em>${esc0(z[2])}</em></div>`).join(""); }
+        tip.innerHTML=`<b>${esc0(o.t)}</b>`+(o.z||[]).map(z=>`<div class="tz">${z[0]!==-1?`<i style="background:${esc0(elioDtTipFarbe(z[0],t))}"></i>`:""}${z[1]?`<span>${esc0(z[1])}</span>`:""}<em>${esc0(z[2])}</em></div>`).join(""); }
       const b=w.getBoundingClientRect(), tw=tip.offsetWidth, th=tip.offsetHeight; let x=e.clientX-b.left+14, y=e.clientY-b.top+w.scrollTop+14;
       if(x+tw>w.clientWidth-6) x=e.clientX-b.left-tw-14; if(e.clientY+14+th>b.bottom-70) y=e.clientY-b.top+w.scrollTop-th-12;
       tip.style.left=Math.max(4,x)+"px"; tip.style.top=y+"px"; tip.classList.add("an"); });
@@ -14300,6 +14306,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     w.addEventListener("input",e=>{ const t=e.target; if(!t.dataset||!t.dataset.rk) return; const x=elioAusGet(r.id); if(x) elioReEingabe(x,t); });
     if(!ELIO._dtEsc){ ELIO._dtEsc=1; document.addEventListener("keydown",e=>{ if(e.key!=="Escape"||ELIO.dm||!document.getElementById("elio-dash")) return; const x=elioAusGet(ELIO._ausAkt); if(!x||x.art!=="daten") return;
       if(e.target.isContentEditable){ e.target.blur(); return; } if(elioDtSel(x)) elioPBefehl(x,"dtsel",""); else if(elioDtFilter(x)) elioPBefehl(x,"dtfilter",""); }); } }
+  /* Farbe für das Tooltip-Kästchen: eigene Farben (--dkc…) aus dem Diagramm auflösen */
+  function elioDtTipFarbe(c,t){ if(typeof c==="number") return `var(--dv${c%8+1})`; const m=/var\((--dkc\d)\)/.exec(c||""), sv=t&&t.closest&&t.closest("svg"); return m&&sv?getComputedStyle(sv).getPropertyValue(m[1]).trim()||c:c; }
   function elioDtNeu(r){ const w=document.getElementById("elio-dtw"); ELIO._dtScroll={r:r.id,y:w?w.scrollTop:0}; elioAusNeuZeichnen(r.id); }
   function elioAusNeuZeichnen(id){ const s=document.querySelector("#elio-seite .elio-sinhalt"); if(s&&ELIO._ausAkt===id){ s.dataset.mount=""; elioSeiteFill(); } }
   /* Änderung an einer Karte speichern (alte Einzel-Diagramme werden dabei ins Dashboard-Format überführt) */
@@ -14307,7 +14315,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 
   /* ---------- Export ---------- */
   function elioDtPng(r,k){ k=k||elioDtNorm(r.inhalt).karten.find(x=>x.art==="diagramm"); if(!k) return; const d=elioDtKDaten(k), W=1280, Hc=600, Q=elioDtQuelle(k);
-    let svg=elioDtSvg(d,(W-96)/2,(Hc-40)/2,{farbe:i=>ELIO_DV[i%8][0]}).replace(/<svg[^>]*>|<\/svg>/g,"");
+    let svg=elioDtSvg(d,(W-96)/2,(Hc-40)/2,{farbe:i=>ELIO_DV[i%8][0],farben:k.farben}).replace(/<svg[^>]*>|<\/svg>/g,"");
     svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="720" viewBox="0 0 ${W} 720"><style>text{font:11.5px Arial,sans-serif;fill:#666}.lg{fill:#191919}.rs{font:bold 20px Arial,sans-serif;fill:#191919}.wl{fill:#191919}.gl{stroke:#e7e7e7}.gl.null{stroke:#c2c2c2}.hit,.gd{fill:none;stroke:none}.ln{fill:none;stroke-width:2.5;stroke-linejoin:round}.fl{opacity:.16}.seg{stroke:#fff;stroke-width:2}.nur{display:none}.t{font:bold 30px Arial,sans-serif;fill:#191919}.q{font:20px Arial,sans-serif}</style><rect width="${W}" height="720" fill="#fff"/>`+
       elioDtTx(48,56,k.titel||r.titel,'class="t"')+`<g transform="translate(48,84) scale(2)">${svg}</g>`+(Q?elioDtTx(48,700,"Quelle: "+Q.txt,'class="q"'):"")+`</svg>`;
     const im=new Image(); im.onload=()=>{ const c=document.createElement("canvas"); c.width=W; c.height=720; c.getContext("2d").drawImage(im,0,0); c.toBlob(b=>b&&elioDownload(b,elioDateiname(k.titel||r.titel)+".png"),"image/png"); };
@@ -14343,6 +14351,11 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   /* ---- Anmeldung im Baukasten ---- */
   const elioDtTabListe=(p,art)=>{ const T=Object.values(elioAusAlle()).filter(x=>x.art==="tabelle").sort((a,b)=>(b.chatId===ELIO.chatId)-(a.chatId===ELIO.chatId)||(b.zeit||0)-(a.zeit||0)).slice(0,6), n=elioArtNeu("tabelle");
     return T.length?T.map(x=>`<button class="elio-mi" data-p="${p}" data-v="${esc0(art+"|"+x.id)}">${elioKachel(n[1],fi(n[2]))}<span>${esc0(x.titel)}</span></button>`).join(""):`<div class="elio-mleer">Noch keine Tabelle vorhanden</div>`; };
+  /* Was eine Farbe hat: Reihen (Säulen, Linien) bzw. die Stücke eines Rings; bei Rechnern alle Diagramme */
+  function elioDtFarbNamen(k){ const L=[]; const nimm=d=>{ if(!d) return; if((d.typ==="ring"||d.typ==="kreis")){ const R=(d.reihen||[])[0]; (d.beschriftungen||[]).forEach((b,i)=>{ if(R&&+R.werte[i]>0) L.push(String(b)); }); } else (d.reihen||[]).forEach((r,i)=>L.push(r.name||`Reihe ${i+1}`)); };
+    if(k.art==="rechner"){ const E=elioReRechne(k); (E?E.charts:[]).forEach(nimm); } else if(k.art==="diagramm") nimm(elioDtKDaten(k)); return [...new Set(L)].slice(0,16); }
+  function elioDtStdFarbe(k,n){ let j=-1; const such=d=>{ if(j>=0||!d) return; if(d.typ==="ring"||d.typ==="kreis"){ const R=(d.reihen||[])[0]; let x=0; (d.beschriftungen||[]).forEach((b,i)=>{ if(R&&+R.werte[i]>0){ if(String(b)===n&&j<0) j=x; x++; } }); } else (d.reihen||[]).forEach((r,i)=>{ if(j<0&&(r.name||`Reihe ${i+1}`)===n) j=i; }); };
+    if(k.art==="rechner"){ const E=elioReRechne(k); (E?E.charts:[]).forEach(such); } else such(elioDtKDaten(k)); return ELIO_DV[Math.max(0,j)%8][0]; }
   const elioDtSpalten=q=>((elioTbDiagrammDaten(q)||{reihen:[]}).reihen).map(x=>x.name);
   elioModul({ art:"daten", reihe:30, ausgabe:true, name:"Daten", mehrzahl:"Daten", farbe:"#E5484D",
     glyph:"M8.42 3.00L11.25 2.93L11.75 3.07L12.02 3.25L12.75 4.12L12.90 4.50L12.90 5.25L13.00 5.55L13.25 5.77L13.62 5.89L15.50 5.92L16.12 6.16L16.90 7.00L17.14 7.62L17.12 15.50L16.98 15.88L16.37 16.62L16.00 16.92L15.50 17.08L4.50 17.08L3.88 16.84L3.10 16.00L2.86 15.38L2.88 10.50L3.02 10.12L3.63 9.38L4.00 9.09L4.62 8.90L6.38 8.87L6.75 8.72L6.96 8.50L7.07 8.12L7.08 4.62L7.26 4.12L8.00 3.23L8.38 3.01ZM9.50 4.23L9.12 4.42L8.92 4.62L8.79 5.00L8.69 15.12L8.78 15.38L8.88 15.50L9.25 15.70L10.00 15.82L10.62 15.74L11.00 15.58L11.22 15.38L11.31 15.12L11.22 5.00L11.08 4.62L10.75 4.34L10.25 4.18L9.62 4.20ZM13.62 7.23L13.25 7.41L13.09 7.62L13.02 8.00L13.01 15.12L13.08 15.38L13.29 15.62L13.62 15.77L14.38 15.79L15.12 15.60L15.42 15.38L15.52 15.12L15.52 7.88L15.38 7.57L15.00 7.35L14.12 7.19L13.75 7.20ZM5.38 10.25L4.88 10.40L4.58 10.62L4.48 10.88L4.48 15.12L4.62 15.43L5.00 15.65L5.88 15.81L6.50 15.73L6.75 15.59L6.92 15.37L6.99 15.00L6.97 10.88L6.84 10.50L6.62 10.32L6.25 10.20L5.50 10.23Z",
@@ -14361,6 +14374,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
           (k.art==="zahl"&&q?`<div class="elio-mkopf">Spalte</div>`+elioDtSpalten(q).map(s=>`<button class="elio-mi${s===k.spalte?" akt":""}" data-p="dtspalte" data-v="${esc0(s)}"><span>${esc0(s)}</span></button>`).join(""):"")+
           `<div class="elio-mtr"></div>`+elioMenuPunkt("dtschieb","-1","Nach vorne",'<path d="M12 19V5M6 11l6-6 6 6"/>')+elioMenuPunkt("dtschieb","1","Nach hinten",'<path d="M12 5v14M6 13l6 6 6-6"/>')+
           `<div class="elio-mtr"></div>`+elioMenuPunkt("dtweg","","Karte entfernen",'<path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13"/>'); },
+      dtfarben:()=>{ const r=elioAusGet(ELIO._ausAkt), k=r&&elioDtNorm(r.inhalt).karten.find(x=>x.id===elioDtSel(r)); if(!k) return ""; const F=k.farben||{};
+        return `<div class="elio-mkopf">Farben</div>`+elioDtFarbNamen(k).map(n=>`<button class="elio-mi" data-p="dtfarbe" data-v="${esc0(n)}"><i class="elio-dfsw" style="background:${esc0(F[n]||elioDtStdFarbe(k,n))}"></i><span>${esc0(n)}</span></button>`).join("")+
+          (Object.keys(F).length?`<div class="elio-mtr"></div>`+elioMenuPunkt("dtfarbenweg","","Standardfarben",I_UNDO):""); },
       dtrech:()=>`<div class="elio-mkopf">So rechnen</div>`+Object.entries(ELIO_DFN).map(([f,t])=>elioMenuPunkt("dtfn",f,t,"")).join(""),
       dtquellen:()=>{ const r=elioAusGet(ELIO._ausAkt); if(!r) return ""; const K=elioDtNorm(r.inhalt).karten, M=new Map(), ohne=[];
         K.forEach(k=>{ if(k.art==="text"||k.art==="rechner"&&!elioDtTab(k)) return; const q=elioDtQuelle(k); if(!q){ ohne.push(k.titel||"Ohne Titel"); return; } const e=M.get(q.txt)||{q,karten:[]}; e.karten.push(k.titel||"Ohne Titel"); M.set(q.txt,e); });
@@ -14380,6 +14396,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       if(p==="dtwerteneu"){ const t=elioAusNeu("tabelle",r.titel==="Unbenannt"?"Werte":r.titel+" – Werte",{zeilen:[["Bezeichnung","Wert"]]},false);
         const D=elioDtNorm(r.inhalt); D.karten.push(elioDtKNorm({art:"diagramm",titel:"",tabelle:t.id,breit:true},D.karten)); r.inhalt=D; elioAusSpeichern(r); elioAusOeffnen(t.id); return; }
       const sk=elioDtSel(r); if(!sk) return;
+      if(p==="dtfarbe"){ const k0=elioDtNorm(r.inhalt).karten.find(x=>x.id===sk); if(!k0||typeof farbWahl!=="function") return; const an=document.querySelector('.elio-pille [data-m="dtfarben"]');
+        farbWahl({anker:an,oben:true,wert:(k0.farben||{})[v]||elioDtStdFarbe(k0,v),leer:false,ok:c=>{ const x=elioAusGet(r.id); if(!x||!/^#[0-9a-f]{6}$/i.test(c||"")) return; elioDtAendern(x,D=>{ const k=D.karten.find(q=>q.id===sk); if(!k) return false; k.farben=Object.assign({},k.farben,{[v]:c}); }); }}); return; }
       if(p==="dtpng"){ const k=elioDtNorm(r.inhalt).karten.find(x=>x.id===sk); if(k) elioDtPng(r,k); return; }
       if(p==="dttabk"){ elioDtZuTabelle(r); return; }
       if(p==="dtretab"){ const D=elioDtNorm(r.inhalt), k=D.karten.find(x=>x.id===sk); if(!k) return; const t=elioReZuTabelle(r,k); k.tabelle=t.id; r.inhalt=D; elioAusSpeichern(r); elioAusOeffnen(t.id); return; }
@@ -14387,12 +14405,14 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
         if(p==="dttyp") k.typ=v; else if(p==="dtbreit") k.breit=!k.breit; else if(p==="dtfn") k.funktion=v; else if(p==="dtspalte"){ const alt=`${ELIO_DFN[k.funktion||"summe"].split(" ")[0]} ${k.spalte||""}`.trim(); if(!k.titel||k.titel===alt||k.titel===`Summe ${k.spalte}`) k.titel=`${ELIO_DFN[k.funktion||"summe"].split(" ")[0]} ${v}`; k.spalte=v; }
         else if(p==="dtschieb"){ const j=i+(+v); if(j<0||j>=D.karten.length) return false; D.karten.splice(i,1); D.karten.splice(j,0,k); }
         else if(p==="dtweg"){ D.karten.splice(i,1); ELIO._dtSel=null; }
+        else if(p==="dtfarbenweg") delete k.farben;
         else if(p==="dtrereset") k.werte={}; else if(p==="dtrelos"){ k.werte=Object.assign({},k.werte,elioReWerte(k).w); delete k.tabelle; } else if(p==="dtretabw") k.tabelle=v.split("|")[1]; else return false; }); },
     aktionen:{ dtcsv:elioDtCsv, dtsvg:r=>elioDtPng(r), dttab:elioDtZuTabelle },
     elio:{ wofuer:"daten (Dashboard: Kennzahlen, Diagramme, Tabellen – jede Zahl mit Quelle)", liste:"Dashboards und Diagramme (daten)",
       felder:{ dashboard:{type:"object",description:"nur daten: Dashboard wie bei Claude – Karten nebeneinander. Für PV- oder Wallbox-Berechnungen eine Karte art rechner nehmen (rechnet selbst, nichts selbst ausrechnen). Oben 2–4 Kennzahlen (art zahl), darunter Diagramme, ggf. eine Tabelle und ein kurzer Text mit der wichtigsten Erkenntnis. JEDE Karte mit Zahlen braucht quelle (woher, z. B. „vom Mitarbeiter genannt“, „Rechnung aus Tabelle X“, Datei-Name). Keine Zahlen erfinden. Sind die Zahlen in einer Tabelle dieses Chats: tabelle=id angeben – dann bleiben sie live (Diagramm: Werte kommen aus der Tabelle; Kennzahl: zusätzlich spalte + funktion). Gleiche Beschriftungen (z. B. Monate „Jan“, „Feb“) in allen Karten, damit Klick-Filter überall greift. Titel sagen, was die Karte zeigt.",
         properties:{stand:{type:"string",description:"z. B. „Stand 11.12.2026“ oder Zeitraum"},karten:{type:"array",items:{type:"object",properties:{
           art:{type:"string",enum:["zahl","diagramm","tabelle","text","rechner"]},titel:{type:"string"},
+          farben:{type:"object",description:"diagramm/rechner, nur wenn der Mitarbeiter Farben will: Name der Reihe (bzw. des Ring-Stücks) → Farbe #RRGGBB",additionalProperties:{type:"string"}},
           rechner:{type:"string",enum:["pv","wallbox"],description:"rechner: Energieberechnung, rechnet selbst (Ergebnisse, Diagramme, Rechenweg). pv = PV mit Speicher/Wärmepumpe/E-Auto (Ertrag, Autarkie, Ersparnis, Amortisation); wallbox = Ladeleistung, Absicherung, Ladezeit, Spannungsfall, Kosten"},
           werte:{type:"object",description:"rechner: nur bekannte Eingaben, fehlende = Standardwert. pv: kwp, ertrag (kWh/kWp, Süd), ausrichtung (1 Süd, 0.95 SO/SW, 0.8 Ost-West), speicher (kWh), haushalt, wp (kWh/Jahr), ekm (km/Jahr), everb (kWh/100 km), zuhause (% Tage Auto tagsüber zu Hause), strompreis (ct/kWh), verguetung (ct/kWh, leer = EEG), kosten_pv (€/kWp), kosten_sp (€/kWh), steigerung (%/Jahr), betrieb (€/Jahr). wallbox: leistung (3.7/7.4/11/22 kW), akku (kWh), von, bis (%), verlust (%), km, verbrauch (kWh/100 km), strompreis, pvanteil (%), verguetung, benzin (l/100 km), benzinpreis (€/l), laenge (m), quer (mm²), hak (A), last (kW)"},quelle:{type:"string"},breit:{type:"boolean",description:"ganze Breite (sonst halbe; Kennzahlen stehen immer als Kacheln in einer Reihe)"},
           wert:{type:"number",description:"zahl: die Kennzahl"},einheit:{type:"string"},vergleich:{type:"string",description:"zahl: z. B. „+12 % zum Vorjahr“"},trend:{type:"string",enum:["hoch","runter"]},gut:{type:"string",enum:["hoch","niedrig"],description:"zahl: ist ein steigender Wert gut (hoch) oder schlecht (niedrig, z. B. Mängel)"},
@@ -16110,7 +16130,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.294 · 11.12.2026";
+const APP_VERSION="1.97.295 · 11.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
