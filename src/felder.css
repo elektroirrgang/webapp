@@ -1012,7 +1012,22 @@ body.tour-an .snackbar{display:none}
 .kal-zeiten.ganz .kal-uz{display:none}.kal-zeiten.ganz .kal-gz{display:block}
 .kal-mit{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
 .kal-dz{display:flex;gap:12px;align-items:flex-start;margin:0 0 10px;font-size:15px}.kal-dz .ic{width:20px;height:20px;flex:none;color:var(--on-sv);margin-top:1px}
-.kal-dn{white-space:pre-wrap;background:var(--sc);border-radius:14px;padding:12px 14px;margin:6px 0 0;font-size:14px}
+.kal-dn{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sc);border-radius:14px;padding:12px 14px;margin:6px 0 0;font-size:14px}
+/* Teams-Besprechungen (Max 11.12.2026): eigene Farbe im Kalender, Karte mit „In Teams öffnen“ */
+.kal-seite,.wg,#dlg,.kal-pop{--kal-tf:#5B5FC7;--kal-t:color-mix(in srgb,#5B5FC7 24%,var(--surface));--kal-on-t:var(--on-surface)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.kal-seite,.wg,#dlg,.kal-pop){--kal-tf:#9EA2FF;--kal-t:color-mix(in srgb,#7B80E8 44%,var(--surface))}}
+:root[data-theme="dark"] :is(.kal-seite,.wg,#dlg,.kal-pop){--kal-tf:#9EA2FF;--kal-t:color-mix(in srgb,#7B80E8 44%,var(--surface))}
+.kal-li.kal-t,.kal-ev.kal-t,.kal-mev.kal-t{background:var(--kal-t);color:var(--kal-on-t)}
+.kal-punkt.kal-t,.kal-fd.kal-t,.kal-lbar.kal-t,.kp-n .kp-q.kal-t{background:#5B5FC7}
+.kal-teams{background:color-mix(in srgb,var(--kal-tf,#5B5FC7) 13%,var(--sc));border-radius:16px;padding:12px;margin:10px 0 4px;display:flex;flex-direction:column;gap:10px}
+.kal-tk{display:flex;align-items:center;gap:12px}.kal-ti{width:40px;height:40px;border-radius:12px;background:#5B5FC7;color:#fff;display:grid;place-items:center;flex:none}.kal-ti svg{width:22px;height:22px}
+.kal-tn{flex:1;min-width:0;display:flex;flex-direction:column}.kal-tn b{font-size:15px}.kal-tn small{font-size:12.5px;color:var(--on-sv)}
+.kal-tb{flex:none;height:40px;line-height:40px;padding:0 18px;border-radius:20px;background:#5B5FC7;color:#fff!important;font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
+@media (hover:hover){.kal-tb:hover{filter:brightness(1.08)}.kal-tw:hover{filter:brightness(.97)}}
+.kal-twr{display:flex;flex-wrap:wrap;gap:8px}
+.kal-tw{border:0;background:var(--surface);border-radius:12px;padding:7px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;cursor:pointer;font:inherit;color:var(--on-surface);text-align:left}
+.kal-tw span{font-size:11.5px;color:var(--on-sv)}.kal-tw b{font-size:14px;font-weight:600;letter-spacing:.2px}
+@media (max-width:520px){.kal-tk{flex-wrap:wrap}.kal-tb{width:100%;text-align:center}}
 .vg-zeiten{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 
 /* Kalender-Kopf (ruhig): links Zurück/Heute/Weiter als eine Gruppe, rechts Filter + Ansicht – alles 48 px hoch, rechts bündig mit dem Raster */
