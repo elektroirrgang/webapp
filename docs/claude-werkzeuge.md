@@ -1,7 +1,7 @@
 # Wie Claudes Werkzeuge aufgebaut sind – Vorlage für Elio
 
 Stand 11.12.2026. Zusammengefasst aus den Anleitungen, die Claude selbst für seine Artefakt-Typen Docs, Sheets,
-Data und Whiteboard bekommt. Folien und Design brauchen wir nicht. Ein Foto-Werkzeug fehlt in Elio noch und folgt.
+Data und Whiteboard bekommt. Folien und Design brauchen wir nicht. Dazu kommt die Bildansicht (Abschnitt 7).
 
 **Grundsatz (Max): Wir übernehmen die Funktionen. Aussehen und Bedienung passen wir an Elio und die
 Irrgang-Apps an (`STIL.md`), nicht an Claude.**
@@ -221,12 +221,17 @@ Das sind die Muster, die Elio übernehmen sollte. Sie stecken in allen vier Werk
 
    Das ist der Kern von „mitten drin ändern“ und „Kommentare an Elio“ (offene Punkte 1 und 2 in `docs/elio.md`).
    Ins Modul-Schema passt das als neue Felder je Modul, z. B. `auswahl()`, `elio.aendern(x, ops)`, `elio.lesen(x, seit)`.
-2. **Tabelle**, weil sie im Betrieb am meisten gebraucht wird: Dropdowns (Status), mehrere Blätter, Fixieren,
+2. **Tabelle – für Max am wichtigsten.** Sie muss wirklich funktionieren und auf Excel aufbauen (Abschnitt
+   „Excel-Verträglichkeit“): Datenmodell wie Excel, Import und Export mit allem, Bericht „Was in Excel anders ist“,
+   mehr Funktionen. Danach Drop-down-Pillen (Status), Statusleiste, Rechtsklick mit „Elio fragen“, Fixieren,
    Sortieren und Filtern, bedingte Formatierung, Karte „Fehler beheben“.
-3. **Dokument:** Chips (Datum, Status, Person), Aufgabenlisten, Reiter, `@Elio` in der Zeile.
-4. **Whiteboard:** Formen, Abschnitte, Arbeitsrahmen, Aufräumen.
-5. **Data:** mehrere Karten, Kennzahlen mit Quelle, Filter, später Live-Daten aus den Apps.
-6. **Foto:** neues Werkzeug (folgt, sobald Max es zeigt).
+3. **Dokument:** Markier-Leiste („Elio fragen“, Kommentar, Reaktion), Chips (Datum, Status, Person),
+   Aufgabenlisten, Reiter, `@Elio` in der Zeile.
+4. **Data:** zuerst die Form **Dashboard** (mehrere Karten, Kennzahlen mit Quelle, Filter), dann **Visuelle
+   Analyse**. Scrollytelling und Kurzfilm erst, wenn jemand sie braucht. Welche Formen, bespricht Max noch.
+5. **Bildansicht:** Format, Zoom-Menü, „Als Bild kopieren“, Herunterladen im echten Format (Abschnitt 7).
+6. **Whiteboard – später.** Max will das Notiz-Werkzeug vom iPad und das Whiteboard zu einem zusammenführen und die
+   Bedienung auf Handy und iPad extra ansehen. Bis dahin nichts umbauen.
 
 ## 7. Menüs und Knöpfe (Screenshots 11.12.2026)
 
@@ -401,6 +406,29 @@ Bilder: `whiteboard_start.jpg` und die übrigen `whiteboard_*.jpg`.
   - Für alle am Raster ausrichten
   - Cursor anderer Personen anzeigen
 
+### Bildansicht (Bild als Reiter im Seitenbereich)
+
+Bilder: `bild_start.jpg`, `bild_zoom.jpg`, `bild_kopieren.jpg`, `bild_200.jpg`, `bild_plus.jpg`.
+Getestet mit einem PNG, das Claude in den Chat geschickt hat; angetippt öffnet es sich als Reiter.
+
+- **Reiter oben:** Bildsymbol und Dateiname („Bildtest.png“), X zum Schließen, daneben `+` und rechts der Knopf zum
+  Ein-/Ausklappen des Seitenbereichs.
+- **Leiste unter den Reitern:**
+  - **links das Format** in Grau: „PNG“ (bei Fotos entsprechend „JPG“)
+  - **rechts der Zoom** „100 % ˅“. Menü: Vergrößern (Strg++), Verkleinern (Strg+−, ausgegraut, wenn kleiner nicht
+    geht), Trennlinie, **An Ansicht anpassen** (Strg+0, Standard), 150 %, 200 %, 400 %, 800 %.
+  - **„In Drive öffnen“** als Google-Drive-Symbol
+  - **geteilter Knopf „Als PNG herunterladen | ˅“**: links lädt herunter, der Pfeil öffnet **„Als Bild kopieren“**
+    (in die Zwischenablage).
+- **Bildfläche:** dunkler Grund, Bild mittig mit Rand, passt sich ein. Ab 200 % wird vergrößert und man scrollt in
+  beide Richtungen (Bildlaufleisten), Ziehen mit der Maus verschiebt nicht.
+- **`+` neben dem Reiter:** Menü mit drei Gruppen: „Verwandte Artefakte“ (die im Chat benutzten Dokumente, Tabellen,
+  Daten), „Ausgaben“ (alle Bilder und Dateien aus dem Chat) und „Neu“ (Dokumente, Folien, Design, Tabelle, Daten,
+  Whiteboard), jeweils mit farbigem Symbol.
+- **Elio heute:** Ein Bild im Seitenbereich hat nur Titel und einen Herunterladen-Knopf (immer als `.jpg`), groß
+  ansehen geht über ein eigenes Vollbild (`elioBildVoll`). Es fehlen: Formatanzeige, Zoom-Menü mit Tastenkürzeln,
+  „Als Bild kopieren“, Herunterladen im echten Format, das `+`-Menü mit verwandten Ausgaben.
+
 ### Data (Dashboard)
 
 Bild: `data_start.jpg`
@@ -424,4 +452,3 @@ Bild: `data_start.jpg`
 - Das Menü beim Markieren von Text im Dokument ist nur aus dem Quellcode beschrieben, nicht als Bild.
 - Data: mit Max besprechen, welche der vier Formen Elio braucht.
 - Whiteboard: Bedienung auf Handy und iPad später extra ansehen.
-- Foto-Werkzeug: was Claude dort kann.
