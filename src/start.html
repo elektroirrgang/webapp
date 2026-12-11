@@ -1537,7 +1537,9 @@ const IC={close:"M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 1
   book:"M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z",
   person:"M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z",
 };
-const icon=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
+/* Eigene Symbole als ganzes SVG (Max 11.12.2026: Betriebshandbuch, Normen & Vorschriften – Strichsymbole 20×20) */
+const IC_SVG={hbuch:'<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path fill="none" stroke-width="1.55" d="M5.2 2.85H15.75Q17.1 2.85 17.1 4.2V16Q17.1 17.2 15.9 17.2H5.2A2.3 2.3 0 0 1 2.9 14.9V5.15A2.3 2.3 0 0 1 5.2 2.85ZM6.15 3V17"/><path fill="currentColor" stroke-width=".58" d="M14.39 7.72A2.05 2.05 0 0 1 11.55 10.1L9.31 12.63A.89.89 0 0 1 8 11.42L10.51 9.02A2.05 2.05 0 0 1 12.55 6.29L11.6 7.53L12.85 8.67Z"/></g></svg>',normen:'<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path fill="none" stroke-width="1.55" d="M9.3 2.8Q10 2.35 10.7 2.8C12.2 3.8 13.95 4.35 15.75 4.55Q16.70 4.65 16.70 5.65V9.05C16.70 12.7 14.45 15.35 10.62 17.28Q10 17.62 9.38 17.28C5.55 15.35 3.30 12.7 3.30 9.05V5.65Q3.30 4.65 4.25 4.55C6.05 4.35 7.8 3.8 9.3 2.8Z"/><path fill="currentColor" stroke-width=".58" d="M10.45 6.05L7.18 10.22H9.55L9.14 13.69L12.83 8.96H10.4Z"/></g></svg>'};
+const icon=n=>IC_SVG[n]||`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
 /*FILTER*/
 const initials=n=>(n||"?").split(/[\s.@]+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join("")||"?";
 function tf(path,label,val,o={}){
@@ -1707,7 +1709,7 @@ const ENTWICKLUNG=[
   {t:"Betriebshandbuch",st:"wip",s:"Im Test",d:"Wie wir arbeiten – in Kapiteln, mit Schaubildern. Artikel gelten erst nach Freigabe durch den Chef, Kollegen können Änderungen vorschlagen."},
   {t:"Anbindung an SCC-CONTROL",st:"open",s:"In Planung",d:"Ziel: Kunden und Aufträge aus SCC übernehmen, statt sie doppelt zu pflegen. Wird mit dem Chef und einem IT-Dienstleister besprochen."}];
 const ENTW_STAND="28.11.2026";
-const TOPDEST_ALLE=[["start","Start","home"],["auftraege","Aufträge","board"],["kalender","Kalender","kal"],["uebersicht","Statistik","chart"],["kunden","Kunden","firma"],["geraete","Messgeräte","geraet"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"],["hb","Handbuch","book"],["nr","Normen & Vorschriften","book"]];
+const TOPDEST_ALLE=[["start","Start","home"],["auftraege","Aufträge","board"],["kalender","Kalender","kal"],["uebersicht","Statistik","chart"],["kunden","Kunden","firma"],["geraete","Messgeräte","geraet"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"],["hb","Handbuch","hbuch"],["nr","Normen & Vorschriften","normen"]];
 /* Handy (schmaler als iPad): nur vier Tabs – Statistik und Messgeräte sind dort Karten auf der Startseite */
 const HANDY_WEG=["uebersicht","geraete","kalender"], istHandy=()=>!WIDE.matches;
 /* Betriebshandbuch nur am PC in der Leiste (Platz genug); auf Handy/iPad über die Startseite */
