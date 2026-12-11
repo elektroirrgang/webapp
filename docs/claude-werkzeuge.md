@@ -99,6 +99,41 @@ Das sind die Muster, die Elio übernehmen sollte. Sie stecken in allen vier Werk
   - Es fehlen: mehrere Blätter, Dropdowns, Kontrollkästchen, Fixieren, Sortieren und Filtern, bedingte
     Formatierung, Rundgang, die Karten für Elio, gezielte Zelländerungen statt der ganzen Tabelle.
 
+### Excel-Verträglichkeit (Max: „Tabelle muss wie Excel funktionieren, auf Excel basieren, nach Excel gehen“)
+
+**Wie Claude das löst** (aus den Programmdateien von Claude Sheets gelesen):
+- Rechnet mit einem eigenen Rechenkern (WebAssembly, ca. 11 MB), der sich an Excels Formeln hält.
+- **„Aus Excel importieren“:** eine .xlsx kommt mit Formeln, Formaten und Spaltenbreiten herein. Zu lange Formeln
+  werden abgelehnt („Es wurde nichts importiert, weil eine der Formeln … zu lang ist“). Dazu „CSV importieren“
+  (.csv/.tsv), „Aus Google Tabellen importieren“ und „Import rückgängig machen“.
+- **Herunterladen als „Bearbeitbare .xlsx-Tabelle“**, dazu ein Bericht **„Was in Excel anders ist“**
+  („3 Punkte sind in Excel anders“) und eine Meldung, wenn Formeln nur als Werte mitgehen
+  („Einige Formeln werden als ihre Werte gespeichert“). Gleiches für Google Tabellen.
+- Beim Senden an andere Apps gehen nur Werte, keine Formeln.
+
+**Was Elios Tabelle heute kann** (Stand 1.97.261, `src/elio/module/tabelle.js`, `elioXlsx` in `src/elio.js`):
+- Export .xlsx: **ein Blatt**, Formeln bleiben Formeln (ca. 12 deutsche Namen werden übersetzt, z. B. SUMME→SUM,
+  WENN→IF), Spaltenbreiten, nur **Fett**. Farben, Ausrichtung, Zahlenformate, verbundene Zellen gehen verloren.
+- Export CSV mit Semikolon (wie Excel in Deutschland).
+- Import .xlsx: liest bis 12 Blätter, übernimmt aber **nur das erste** und **nur die Werte** (Formeln, Formate,
+  Breiten fehlen), höchstens 2000 Zeilen.
+- Rechenkern: rund 20 Funktionen (SUMME, MITTELWERT, ANZAHL, ANZAHL2, MIN, MAX, RUNDEN, AUFRUNDEN, ABRUNDEN, WENN,
+  UND, ODER, WURZEL, ABS, POTENZ, PRODUKT). Es fehlen u. a. SVERWEIS/XVERWEIS, SUMMEWENN, ZÄHLENWENN, TEXT, DATUM,
+  HEUTE, VERKETTEN, INDEX/VERGLEICH.
+
+**Vorschlag, was „Excel-basiert“ für Elio heißt** (Max entscheidet):
+1. **Ein Datenmodell wie Excel:** Mappe → Blätter → Zellen mit Wert, Formel und Format. Damit geht alles 1:1 hin und
+   zurück.
+2. **Import mit Formeln, Formaten, Breiten und allen Blättern.**
+3. **Export mit allem:** Farben, Ausrichtung, Zahlenformate (€, %, Datum), verbundene Zellen, fixierte Zeilen, mehrere
+   Blätter, Drop-downs als Excel-Datenüberprüfung, bedingte Formatierung.
+4. **Bericht „Was in Excel anders ist“** vor dem Herunterladen, wie bei Claude.
+5. **Mehr Funktionen**, zuerst die im Betrieb üblichen: SVERWEIS, XVERWEIS, SUMMEWENN(S), ZÄHLENWENN(S), WENNFEHLER,
+   TEXT, DATUM, HEUTE, VERKETTEN/TEXTVERKETTEN, INDEX, VERGLEICH.
+6. **Rechenkern:** statt alles selbst zu schreiben, eine fertige Bibliothek prüfen (z. B. HyperFormula, kann ca. 400
+   Excel-Funktionen; Lizenz vorher prüfen, für Firmen ist sie kostenpflichtig). Unsicher, ob das ins
+   Ein-Datei-Bauen passt – müsste getestet werden.
+
 ## 4. Data (Dashboard)
 
 - **Aufbau:** eine Seite aus Kennzahlen, Diagrammen und Tabellen. **Jede Zahl zeigt, woher sie kommt.**
@@ -108,6 +143,25 @@ Das sind die Muster, die Elio übernehmen sollte. Sie stecken in allen vier Werk
   - Hochgeladene Datei (CSV, JSON)
   - Zeilen, die Leute auf der Seite eintragen (Häkchen, Notizen, Ziele), entweder nur für sich oder für alle
   - Berechnete Werte (Anteil, Summe), nachvollziehbar mit der Rechnung dahinter
+- **Vier Formen** (Auswahl mit Bildchen, bevor Claude anfängt; aus den Programmdateien gelesen):
+  1. **Dashboard** (Standard): Kacheln mit Kennzahlen, Diagrammen und Tabellen, alles gleichzeitig sichtbar, mit Filtern.
+     Zum Nachschauen, immer aktuell. *Irrgang:* offene Aufträge, Prüfungen diesen Monat, Mängelquote je Kunde.
+  2. **Visuelle Analyse** („Tiefer Einblick“): **eine Erkenntnis**, von oben nach unten zu lesen. Ein Satz um eine
+     Zahl, darunter Diagramme, jedes mit einer Überschrift, die sagt, was es zeigt.
+     *Irrgang:* „Warum dauern Wallbox-Prüfungen in Gummersbach länger?“
+  3. **Scrollytelling** („Bericht zum Teilen“): eine Erkenntnis als Geschichte beim **Scrollen**. Links kurze Kapitel
+     Text, rechts **ein Diagramm, das stehen bleibt und sich mit jedem Kapitel ändert**. Für PDF wird jedes Kapitel
+     eine eigene Seite. *Irrgang:* Jahresrückblick für den Chef oder Bericht an einen Großkunden.
+  4. **Visueller Kurzfilm** („Kurzes Video“): ein Dashboard, **das abläuft** wie ein Film. 1–2 Minuten, mehrere Kapitel
+     auf einer Bühne. Jedes Kapitel ist eine Zeichnung, die sich aufbaut, während eine Untertitel-Zeile sagt, was sie
+     zeigt (wahlweise mit Vorlesestimme). Startet nur auf „Abspielen“. Erstes Kapitel = Titel, letztes = was jetzt
+     zu tun ist. Beim PDF wird jedes Kapitel ein Standbild. *Irrgang:* kurzer Film für die Betriebsversammlung oder
+     die Webseite.
+- **Zwei weitere Formen**, die Claude ohne Bildchen kennt: **Brief** (ein Update in Sätzen, jede Zahl im Satz, keine
+  Kacheln) und **Werkzeug** (Tracker, Checkliste, Rechner zum Eintragen).
+- **Fertige Looks:** Standard, Clay (warm, Papier), Ocean (Blau), Meadow (Grün) – oder ein eigenes Designsystem.
+- **Zahlen in Texten** kommen immer aus den Daten (auch Wörter wie „mehr“/„weniger“), damit sie nicht veralten.
+- **Export:** PDF über den Druckdialog, CSV je Quelle.
 - **Filter:** Auswahlfelder auf der Seite. Klick auf einen Balken oder eine Zeile filtert alles. Jeder Filter hat
   eine feste Regel, was erlaubt ist.
 - **Zuverlässigkeit:** Die Seite prüft sich selbst. Sie meldet zum Beispiel eine Zahl, die nicht zu ihrer Quelle
@@ -292,6 +346,16 @@ Bilder: `dokument_start.jpg` und die übrigen `dokument_*.jpg`.
   - `⋯`: Wörter und Zeichen in diesem Tab, Schriftarten (Serif …)
   - **Claude fragen**
 - **Unten rechts:** Zoom.
+- **Menü beim Markieren von Text** (aus dem Quellcode gelesen, im Test-Browser nicht klickbar):
+  - **Mit Maus (PC/Laptop):** eine kleine schwebende Leiste über der Markierung, in dieser Reihenfolge:
+    **„Claude fragen“** (als Text), dann Symbole **Kommentar** und **Reaktion (Smiley+)**. Die Symbole zeigen ihren Namen
+    als Tooltip. Pfeiltasten wandern durch die Knöpfe, Escape schließt.
+  - Ist die Markierung eine Zahl aus Daten, steht vorne zusätzlich **„Daten ansehen“** (Tabellensymbol).
+  - **Mit Finger (iPad/Handy):** statt der Leiste ein kleines Menü unter der Markierung mit denselben Punkten
+    untereinander.
+  - **Fett, Kursiv, Link usw. sind nicht darin** – Formatieren läuft über die Pille unten und Tastenkürzel.
+    Die Leiste ist also nur für „etwas mit diesem Stück tun“: fragen, kommentieren, reagieren.
+  - „Claude fragen“ öffnet die Inline-Karte (siehe unten) mit dem markierten Text als Bezug.
 - **Inline-Frage an Claude** (aus dem Quellcode des Dokuments gelesen, nicht gesehen):
   - Wo der Cursor steht, öffnet sich eine kleine Karte mit dem Feld „Sag Claude, was es schreiben oder ändern soll“,
     in einer leeren Zeile „… was es hier schreiben soll“.
@@ -357,5 +421,7 @@ Bild: `data_start.jpg`
 
 ## Offen
 
-- Nicht angesehen: das Menü beim Markieren von Text im Dokument. Im Test-Browser ließ sich nicht in den Text klicken.
+- Das Menü beim Markieren von Text im Dokument ist nur aus dem Quellcode beschrieben, nicht als Bild.
+- Data: mit Max besprechen, welche der vier Formen Elio braucht.
+- Whiteboard: Bedienung auf Handy und iPad später extra ansehen.
 - Foto-Werkzeug: was Claude dort kann.
