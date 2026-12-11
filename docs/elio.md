@@ -121,6 +121,16 @@ und eigene Konstanten anlegen. Felder: siehe `LIESMICH.md`.
   IBAN und Kartennummern erst nach Rückfrage.
 - Recherche-Werkzeuge `nachschlagen` und `artikel_lesen`; sichtbare Arbeitsschritte im Chat (`m.schritte`).
 - Einstellung „Bewegung reduzieren“ (`elio_ruhig`) gilt pro Nutzer auf allen Geräten (wird abgeglichen).
+- **Über dich (1.97.307, Max 11.12.2026: auf der Konto-Seite, Klick auf den Avatar unten – nicht in den Einstellungen):** Abschnitt „Elio“ mit
+  Anrede Du/Sie (`elio_anrede`), Freitext „Was Elio über dich wissen soll“ (`elio_ueber`, max. 1.500 Zeichen) und Antwortlänge Kurz/Normal/Ausführlich
+  (`elio_laenge`). Gilt sofort, wird je Person abgeglichen. Geht als Block „GESPRÄCHSPARTNER“ (`elioPersonSystem`) in jede Anfrage: Name, Mail,
+  Anrede, Rufname, Freitext (hebt keine Regeln auf), Länge. Wer spricht, steht über die Microsoft-Anmeldung fest – keine zweite Prüfung.
+  Bei „Sie“ begrüßt Elio mit dem ganzen Rufnamen aus dem Konto („So möchte ich begrüßt werden“, z. B. „Herr Pevec“) und in Sie-Form.
+  Offen: mobil gibt es in Elio noch keine Konto-Seite (kommt mit der neuen Mobil-Oberfläche); die übrigen Elio-Texte sind noch in Du-Form.
+- **Ideenliste „Elio fähiger“ (Max 11.12.2026, Reihenfolge abgestimmt):** 1 Über dich ✓ · 2 Schreiben als Skills (Stundenzettel-Text mit den Regeln aus
+  `texte.js`, Kundenmail, Angebotstext ohne erfundene Preise – Preise nur aus Eingabe/Excel bis SCC angebunden ist, Bericht) · 3 Analysieren
+  (PDF/Excel/Fotos → Zusammenfassung, Auffälligkeiten, offene Fragen; Plugin „Prüfen“) · 4 Kontextmaterial (Projekte wie bei Claude, „Elio merkt sich“)
+  · später mit SCC/nexilo: Angebote mit Artikeln/Preisen, Stundenzettel aus Aufträgen.
 
 ## nexilo
 
