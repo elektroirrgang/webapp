@@ -254,3 +254,5 @@
     .elio-popout .elio-dzieh:hover::after,.elio-popout .elio-dzieh.zieht::after{background:transparent!important}
     .elio-popout .elio-draw::before{content:"";position:absolute;inset:0;border-radius:inherit;border-right:3px solid color-mix(in srgb,var(--on-surface) 30%,transparent);pointer-events:none;z-index:4;opacity:0;transition:opacity .15s}
     .elio-popout .elio-draw:has(.elio-dzieh:hover)::before,.elio-popout .elio-draw:has(.elio-dzieh.zieht)::before{opacity:1}
+    /* Max 11.12.2026: Hover auf einem anderen Reiter darf die Ausläufe des gewählten Reiters nicht ausblenden (Trennstrich-Regel traf auch das ::before des aktiven Reiters) */
+    .elio-popout .elio-re.akt::before,.elio-popout .elio-re.akt::after{opacity:1!important}
