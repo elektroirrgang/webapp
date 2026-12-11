@@ -1,0 +1,97 @@
+# Irrgang-Web-Apps – Anleitung für Claude
+
+Dieses Repo enthält die internen Web-Apps von Elektro Irrgang (Waldbröl, Inh. Joachim Irrgang), live unter
+https://webapp.elektro-irrgang.de. Entwickelt von Max (Maximillian Pevec, Azubi Elektroniker). Lies diese Datei
+vor jeder Arbeit. Für Elio zusätzlich `docs/elio.md`, für die Gestaltung `STIL.md`.
+
+## So arbeitest du mit Max
+
+- **Immer Deutsch.** Umlaute nie ersetzen (ä/ö/ü/ß bleiben – auch in Dateinamen, Exporten, Code-Texten).
+- **Nur genau das ändern, was Max nennt.** Nicht nebenbei den Rest umbauen.
+- **Selbst mergen und live stellen** – nie fragen, ob gemergt werden darf. Danach **genau EINE Meldung, wenn es wirklich
+  live ist** (Version nennen). Keine Zwischenmeldungen wie „läuft“. Erst „fertig“ sagen, wenn es live ist.
+- **Gestaltungsfragen mit Bildern:** Vorschläge als Screenshot zeigen (IST und Varianten nebeneinander), Max entscheidet.
+  Bewertungen als Vorschlag formulieren, nicht als Urteil.
+- **„Wie in der Übersicht“ heißt 1:1 aus dem vorhandenen Übersicht-Code übernehmen** – nicht nachbauen, keine eigene Variante.
+- Ehrlich und konkret, Annahmen nennen, bei Unklarheit fragen statt raten. Wenn Max selbst etwas tun muss: immer nur
+  EINEN Schritt geben und auf sein Okay warten.
+- Rechenwege (Elektrotechnik) mit ungerundeten Zwischenergebnissen.
+- Versionen bleiben unter 2.0.0 (1.97.x …) – 2.0.0 nur mit Max' ausdrücklicher Freigabe.
+
+## Gestaltung (Kurzfassung, Details in STIL.md)
+
+- Google M3 mit Apple-Bedienlogik. Gefüllte Flächen statt feiner Rahmen/Outlines.
+- Keine Häkchen als Deko (auch nicht im aktiven Chip/Umschalter), keine nativen `<select>` – immer das App-eigene Menü.
+- Auswahl als gefüllte Tonfläche, **nie** rote Unter-/Oberstriche. Status als Punkt oder Ring, nicht als farbige Seitenkante.
+- Knöpfe und Symbole in einer Flucht. Unterschiedlich breite Plaketten untereinander: linksbündig.
+- „mobil“ = iPad UND Handy, „Desktop“ = PC. Handy im Hochformat gesperrt (Ausnahme: Unterschrift EVSE).
+- Wischbare Kartenreihen: erste Karte nie an der Kante. Titel/Namen ohne Schlusspunkt.
+- Protokolle/Dokumente: Auftraggeber ganz oben, „Inh. Joachim Irrgang“ oben und in der Fußzeile, keine Seite nur mit Unterschrift.
+
+## Aufbau
+
+| App | Quelltext | Gebaut nach |
+|---|---|---|
+| Übersicht (Startseite, Kunden, Kalender, Handbuch, Elio …) | `src/start.html` | `uebersicht/index.html` |
+| EVSE (Wallbox-Prüfprotokolle) | `src/app.html` | `evse/index.html` |
+| Baustelle | `src/baustelle.html` | `baustelle/index.html` |
+| Gebäudetechnik (früher E-Check) | `src/echeck.html` | `echeck/index.html` |
+
+- Gemeinsame Bausteine liegen als einzelne Dateien in `src/` (z. B. `kunde.js`, `profil.js`, `felder.css`, `elio.js`)
+  und werden von `tools/build.py` in die `index.html` der Apps eingesetzt.
+- **Die gebauten Dateien (`uebersicht/`, `evse/`, `baustelle/`, `echeck/`, `elio/app.css`) werden mit eingecheckt.**
+  Veröffentlicht wird über GitHub Pages direkt aus `main`.
+- Daten liegen auf den Geräten und (mit Microsoft-Anmeldung) im Firmen-SharePoint, nicht auf dem Server.
+- Rollen: Chef/Admin, Büro, Mitarbeiter, Entwickler (Max). Alle dürfen bearbeiten; wichtig ist,
+  festzuhalten, wer etwas angelegt hat.
+
+## Ausliefern (jede Änderung)
+
+```bash
+git fetch -q && git checkout -q -B claude/<thema> origin/main   # immer frisch von main
+# … Dateien in src/ ändern (nie die gebauten index.html von Hand) …
+echo 1.97.<n+1> > VERSION                                       # Patch hochzählen
+python3 tools/build.py                                          # baut alle Apps
+node --check src/elio.js                                        # wenn Elio geändert
+node tools/syntaxcheck.cjs                                      # muss „alle inline-skripte ok“ melden
+rm -rf tools/__pycache__
+git add -A && git commit -m "…"                                 # mit den Attributionszeilen der Sitzung
+git push -u origin claude/<thema>
+# PR anlegen und per Squash mergen (gh api …/pulls, dann …/pulls/<nr>/merge mit merge_method=squash)
+# warten, bis https://webapp.elektro-irrgang.de/VERSION die neue Nummer zeigt – erst dann Max Bescheid geben
+```
+
+- Ein Zweig, der schon per Squash gemergt wurde, macht beim nächsten PR Konflikte: neuen Zweig von `origin/main`
+  anlegen, Änderungen per cherry-pick übernehmen, alten PR schließen.
+
+## Testen ohne Anmeldung
+
+Playwright (Chromium ist vorinstalliert) und die Dateien direkt aus dem Repo ausliefern (z. B. per `page.route`
+auf `http://localhost:8765/**`). Vor dem Laden setzen:
+
+```js
+window.__EVSE_TEST_AUTH__={token:'x',account:{username:'m.pevec@elektro-irrgang.de',name:'Max Pevec',idTokenClaims:{roles:['Entwickler']}}};
+window.__EVSE_CONFIG__={sync:false};
+```
+
+- Elio als eigene App: `/uebersicht/?elio=1`. Claude-API im Test per Route auf `https://api.anthropic.com/**` nachbilden;
+  `localStorage`: `elio_modell='claude'`, `elio_claude_key='x'`, `elio_ruhig='1'` (keine Animationen), `evse_theme`.
+- Bei Umbauten ohne sichtbare Änderung: vorher/nachher Screenshots (hell, dunkel, PC, iPhone, iPad) pixelgenau vergleichen.
+
+## Feste Fakten (nicht vergessen)
+
+- **nexilo** (Firma UPBITS, Ansprechpartner Marcel, technisch auch Falk) wird **lokal auf dem Server in der Firma
+  installiert**. Nur die KI-Anfragen gehen raus – nach Frankfurt bzw. München, **nie außerhalb Deutschlands**.
+- Geplanter Umbau: Web-App-Daten in eine eigene SQL-Datenbank auf dem Firmenserver, Anbindung an SCC (Ziemer) und nexilo,
+  eigener MCP-Server. Die Oberfläche der Apps bleibt dabei gleich.
+- Elio-Claude-Schlüssel nur im `localStorage`, nie abgleichen. Keine Normtexte (DIN/VDE) im Wortlaut.
+- Keine nativen Apps – es bleiben Web-Apps.
+
+## Offene Aufgabenbereiche (Stand 11.12.2026)
+
+- **Elio:** siehe `docs/elio.md` (Claude-Menüs 1:1, „mitten drin ändern“, Kommentare an Elio, Mobil-UI neu,
+  nexilo-Anbindung, nächste Plugins, Elio-Anmeldeseite).
+- **Pläne** (Verteilerplan, Gebäudepläne, KNX, Lichtplanung): Verteilerplan 1:1 wie hagerCAD, hagerCAD-PDF-Import.
+- **Gebäudetechnik:** Zählerschrank-Konfigurator (Einbaugeräte aus dem Gerätekatalog), Legenden, Netzwerk.
+- **Produkte:** gemeinsame Produktdatenbank für alle Apps.
+- Weitere Ideen: `IDEEN.md`.

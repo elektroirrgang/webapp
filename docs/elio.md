@@ -1,0 +1,64 @@
+# Elio – der KI-Assistent der Irrgang-Apps
+
+Elio ist der eigene KI-Assistent von Elektro Irrgang. Maskottchen „Dot“: rotes Plüsch-Männchen mit Bauhelm und
+Grubenlampe (`uebersicht/elio/helm-neo.js`). Grundsatz: **Elio erfindet nichts** – lieber länger recherchieren und
+sagen, was nachkontrolliert werden muss.
+
+## Wo was liegt
+
+| Teil | Datei |
+|---|---|
+| Kern (Chat, Modelle, Werkzeuge, Rechte, Abgleich …) | `src/elio.js` |
+| Stil für beide Oberflächen | `src/elio/kern.css` |
+| nur Handy und iPad | `src/elio/mobil.css` (Build setzt `:where(html:not(.elio-popout))` davor) |
+| nur PC-Fenster | `src/elio/desktop.css` (Regeln beginnen mit `.elio-popout`, die Klasse sitzt am `html`) |
+| Werkzeuge im Seitenbereich | `src/elio/module/*.js` + `*.css`, Anleitung `src/elio/module/LIESMICH.md` |
+| Zusammenbau | `tools/build.py` (`_elio_js`) und `tools/elio_css.py` |
+
+- Desktop und Mobil sind **zwei getrennte Oberflächen mit denselben Funktionen**. Grundregeln gehören in den Kern.
+  iPad und iPhone gelten als mobil (`elioIstDesktop()`).
+- Desktop: eigenes Fenster bzw. als App unter `/uebersicht/?elio=1` (Claude-Desktop-Vorbild: Seitenleiste,
+  Seitenbereich rechts mit Reitern, Slash-Menü, Plugins, Einstellungen wie in der Übersicht).
+- Mobil: eigene Vollbildseite in der Übersicht (`html.elio-seite`). Die mobile Oberfläche soll noch überarbeitet werden.
+- Achtung CSS: `.elio-popout` sitzt am `html` selbst. Selektoren wie `:root[data-theme] .elio-popout …` greifen
+  deshalb nicht – `html.elio-popout[data-theme="dark"] …` schreiben.
+
+## Baukasten der Werkzeuge (Dokument, Tabelle, Daten, Whiteboard, Browser)
+
+Jedes Werkzeug meldet sich mit `elioModul({…})` an. Menüs „Neu“, „+“, „/“, Reiter, Werkzeugleiste, Export,
+Datei-Öffnen und Elios Werkzeuge `ausgabe_erstellen` / `ausgabe_aendern` kommen aus den Modulen.
+**Neues Werkzeug = neue Datei in `src/elio/module/`**, sonst nichts. Beim Laden darf ein Modul nur sich anmelden
+und eigene Konstanten anlegen. Felder: siehe `LIESMICH.md`.
+
+## Modelle, Werkzeuge, Skills, Rechte
+
+- Modell-Anschluss: `elioAnschluss()` → `claude` oder `openai` (OpenAI-kompatibel, für eine lokale/eigene KI;
+  `localStorage` `elio_oai_url`, `elio_oai_key`, `elio_oai_model`). Später soll nexilo der Motor sein.
+- Werkzeug-Liste: `elioWzListe()` mit `{d, plugin, bereich, aktiv, run}`; `elioWzBereit(w)` prüft Plugin, aktiv und Rechte.
+- Skills: fest eingebaut `ELIO_ANL_FEST` (z. B. `pdf_in_tabelle`), eigene als Datensatz `typ:"elio_skill"`;
+  nachgeladen über das Werkzeug `anleitung_lesen`. Entwickler-Seite: Einstellungen › Für Entwickler › „Werkzeuge und Skills“.
+- Rechte je Rolle (`elioRolle()` → chef / buero / mitarbeiter, `ELIO_RECHTE`, `ELIO_WERKZEUG_RECHT`).
+- Vorprüfung `elioVorpruef` (muss unmerklich schnell bleiben): Passwörter/API-Schlüssel werden blockiert,
+  IBAN und Kartennummern erst nach Rückfrage.
+- Recherche-Werkzeuge `nachschlagen` und `artikel_lesen`; sichtbare Arbeitsschritte im Chat (`m.schritte`).
+- Einstellung „Bewegung reduzieren“ (`elio_ruhig`) gilt pro Nutzer auf allen Geräten (wird abgeglichen).
+
+## nexilo
+
+- nexilo (UPBITS) läuft **lokal auf dem Firmenserver**; nur KI-Anfragen gehen nach Frankfurt bzw. München,
+  nie außerhalb Deutschlands.
+- Erkenntnisse (Dez. 2026): Assistenten mit Werkzeugen, Workflows, Wissensbasis; API-Workflows = HTTPS-Endpunkte,
+  deren Parameter die KI füllt; öffentliche API mit `assistant_id`, SSE-Stream, Header `X-Api-Key` + `X-Workspace-Id`.
+- Geplante Architektur: nexilo ruft einen eigenen Werkzeug-Dienst auf dem Firmenserver auf; die Elio-Oberfläche bleibt.
+- Offene Fragen an UPBITS stehen im Dokument „Elio und nexilo – offene Punkte und Fragen an UPBITS“ (Claude-Artefakt).
+
+## Offene Punkte (Stand 11.12.2026)
+
+1. Claudes Menüs für Dashboard, Docs, Sheets und Whiteboard 1:1 ansehen (mit Max am Firmen-PC in Chrome) und
+   für die Werkzeuge übernehmen.
+2. „Mitten drin ändern“: Elio liest den aktuellen Stand und ändert nur Teile; „Kommentare an Elio“ an einer Stelle.
+3. Mobile Oberfläche neu gestalten (Max liefert Screenshots).
+4. Antworten von UPBITS abwarten; Werkzeug-Dienst neben nexilo, Test-Werkzeug (z. B. `nachschlagen`) mit
+   Test-Assistent; nexilo-Anschluss in Elio.
+5. Nächste Plugins: Prüfen, Kunden/Aufträge, E-Mails. Verteiler-Werkzeuge in die Übersicht.
+6. Elio-Anmeldeseite / eigene Web-App, Websuche, bessere Suche, Seiten „Projekte“ und „Geplant“.
