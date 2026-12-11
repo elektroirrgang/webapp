@@ -2062,8 +2062,8 @@
   if(POP){ const DWK="elio_dw", setz=w=>{ w=Math.max(220,Math.min(480,Math.round(w))); document.documentElement.style.setProperty("--elio-dw",w+"px"); return w; };
     try{ const w=+localStorage.getItem(DWK); if(w) setz(w); }catch(e){}
     document.addEventListener("pointerdown",ev=>{ const h=ev.target.closest&&ev.target.closest("#elio-dzieh"); if(!h) return; ev.preventDefault();
-      const dr=document.getElementById("elio-draw"), x0=dr.getBoundingClientRect().left; let w=0; h.classList.add("zieht"); document.body.style.cursor="col-resize"; document.body.style.userSelect="none";
-      const mv=e=>{ w=setz(e.clientX-x0); }, up=()=>{ removeEventListener("pointermove",mv); removeEventListener("pointerup",up); h.classList.remove("zieht"); document.body.style.cursor=""; document.body.style.userSelect="";
+      const dr=document.getElementById("elio-draw"), pn=document.getElementById("elio-panel"), x0=dr.getBoundingClientRect().left; let w=0; h.classList.add("zieht"); if(pn) pn.classList.add("dzieht"); document.body.style.cursor="col-resize"; document.body.style.userSelect="none";
+      const mv=e=>{ w=setz(e.clientX-x0); }, up=()=>{ removeEventListener("pointermove",mv); removeEventListener("pointerup",up); h.classList.remove("zieht"); if(pn) pn.classList.remove("dzieht"); document.body.style.cursor=""; document.body.style.userSelect="";
         if(w) try{ localStorage.setItem(DWK,String(w)); }catch(e){} };
       addEventListener("pointermove",mv); addEventListener("pointerup",up); });
     document.addEventListener("dblclick",ev=>{ if(ev.target.closest&&ev.target.closest("#elio-dzieh")){ setz(260); try{ localStorage.removeItem(DWK); }catch(e){} } }); }
