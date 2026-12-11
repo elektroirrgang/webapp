@@ -4333,9 +4333,9 @@ body.vff-an{overflow:hidden}
 .nrg .nrg-pe-dick{stroke-width:6;stroke-dasharray:26 9 .01 9}.nrg .nrg-warn{fill:#F5B400;stroke:#7A5600;stroke-width:1}.nrg .nrg-ws{fill:#1F1F22;font-size:11px;font-weight:900}
 .nrg .nrg-zaun line{stroke:var(--on-sv);stroke-width:2.2}.nrg .nrg-rohr{stroke:var(--outline);stroke-width:7;fill:none}
 /* Prinzipskizzen aus der Zeichen-Engine (src/skizze.js, Max 11.12.2026) */
-.skz{--s-fg:var(--on-surface);--s-sub:var(--on-sv);--s-geraet:#2B2E35;--s-anz:#BFE3C9;--s-anz-t:#14301E;--s-b1:#E9DCCB;--s-b2:#DCCBB4;--s-korn:#A88B66;--s-gras:#6BAA4A;--s-stab:#8D939B;--s-stabk:#5F6368;--s-mass:#B4232F;--s-mass-bg:#FCE8EA;--s-kasten:var(--sc-high);--s-dach:#B5403A;--s-pa:.14}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .skz{--s-geraet:#3A3B42;--s-b1:#4A3A2C;--s-b2:#3A2E24;--s-korn:#7D6A55;--s-gras:#4F7F38;--s-stab:#C9CDD3;--s-stabk:#8F959D;--s-mass:#FF8A93;--s-mass-bg:#3A2326;--s-dach:#C94A4A;--s-pa:.34}}
-:root[data-theme="dark"] .skz{--s-geraet:#3A3B42;--s-b1:#4A3A2C;--s-b2:#3A2E24;--s-korn:#7D6A55;--s-gras:#4F7F38;--s-stab:#C9CDD3;--s-stabk:#8F959D;--s-mass:#FF8A93;--s-mass-bg:#3A2326;--s-dach:#C94A4A;--s-pa:.34}
+.skz{--s-fg:var(--on-surface);--s-sub:var(--on-sv);--s-geraet:#2B2E35;--s-anz:#BFE3C9;--s-anz-t:#14301E;--s-b1:#E9DCCB;--s-b2:#DCCBB4;--s-korn:#A88B66;--s-gras:#6BAA4A;--s-stab:#8D939B;--s-stabk:#5F6368;--s-mass:#B4232F;--s-mass-bg:#FCE8EA;--s-kasten:var(--sc-high);--s-dach:#B5403A;--s-pa:.14;--s-rotf:#F8D7DA;--s-gruenf:#DDF2DF}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .skz{--s-geraet:#3A3B42;--s-b1:#4A3A2C;--s-b2:#3A2E24;--s-korn:#7D6A55;--s-gras:#4F7F38;--s-stab:#C9CDD3;--s-stabk:#8F959D;--s-mass:#FF8A93;--s-mass-bg:#3A2326;--s-dach:#C94A4A;--s-pa:.34;--s-rotf:#4A1418;--s-gruenf:#1B3B1E}}
+:root[data-theme="dark"] .skz{--s-geraet:#3A3B42;--s-b1:#4A3A2C;--s-b2:#3A2E24;--s-korn:#7D6A55;--s-gras:#4F7F38;--s-stab:#C9CDD3;--s-stabk:#8F959D;--s-mass:#FF8A93;--s-mass-bg:#3A2326;--s-dach:#C94A4A;--s-pa:.34;--s-rotf:#4A1418;--s-gruenf:#1B3B1E}
 .skz svg{max-width:640px;overflow:hidden;border-radius:14px}
 .skz .skz-t{font:600 12px var(--font);fill:var(--s-fg);text-anchor:middle;dominant-baseline:central}
 .skz .skz-li{text-anchor:start}.skz .skz-re{text-anchor:end}

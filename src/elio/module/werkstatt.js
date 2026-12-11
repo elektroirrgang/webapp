@@ -56,18 +56,24 @@
       ${V.map(({r,v})=>`<div class="elio-wkfr"><span><b>${esc0(v.titel||r.titel)}</b><small>Vorschlag · ${esc0(v.von||"")} · ${esc0(v.am||"")}</small></span><button class="elio-bhknopf" data-elio="wkfrei" data-id="${esc0(r.id)}" data-v="${esc0(v.id)}">Übernehmen</button></div>`).join("")}</div>`; }
 
   /* ---------- Elio schreibt ---------- */
-  const ELIO_WK_SKZ=`SKIZZEN (Prinzipskizzen, z. B. Messaufbau, Schaltung, Erdung): Du zeichnest nicht selbst, du beschreibst die Skizze als JSON – unsere Zeichen-Engine malt sie im Irrgang-Stil.
+  const ELIO_WK_SKZ=`SKIZZEN (Schaubilder aller Art: Messaufbau, Schaltung, Netzform, Ablauf/Schritte, Kurven-Diagramm, Balken, Zeiger, Symbole, Vergleich nebeneinander …): Du zeichnest nicht selbst, du beschreibst die Skizze als JSON – unsere Zeichen-Engine malt sie im Irrgang-Stil.
 Liefere zu JEDER Skizze genau ZWEI Varianten, die sich sinnvoll unterscheiden (z. B. anderer Aufbau/Blickwinkel, mehr Detail vs. Überblick, „bild“ vs. „tech“) – entscheide selbst, was für das Thema am meisten hilft. Jede Variante bekommt "variante":"kurzer Name".
 Raster: Einheiten (1 = 20 px). "breite" 18–30, "hoehe" 8–16. x nach rechts, y nach unten. Erdreich: "boden": y der Oberfläche.
 Felder: titel, unterschrift (ein kurzer Satz), stil ("bild" = Flächen, Standard | "tech" = Linien), breite, hoehe, boden, bodenText,
  teile: [{typ, id, x, y, …}] mit typ: messgeraet (x,y = links oben, b, h, klemmen:["E","S","H"], farben:[Aderfarbe je Klemme], anzeige:"1,8 Ω", text),
   kasten (x,y links oben, b, h, text, unter, textLage "mitte"|"oben"|"rechts", rahmen "pe" = Gehäuse/Maschine grün umrandet | "strich" = gestrichelt (abgeklemmt, Verbraucher), farbe "pe" = Erdungsschiene, klemmen unten, klemmenOben – z. B. Verteilung, LS, RCD, Messgerät mit text+unter; ein Kasten im Kasten wird automatisch heller),
+  kondensator/widerstand/schalter/sicherung (x,y = Mitte, dreh 90 = waagerecht, Anschlüsse .oben/.unten/.links/.rechts), warnung (gelbes Dreieck), blitz, sk1/sk2/sk3 (Schutzklassen-Symbole),
+  diagramm (x,y,b,h, xVon,xBis,xSchritt,xText, yVon,yBis,ySchritt,yText, kurven:[{punkte:[[x,y],…] in Datenwerten | sinus:{amp,phase,periode} | abfall:{start,ende,tau}, farbe, text, textPos:[x,y], stufen, strich, marken:[[x,y,"Text","links|unten"]]}], hlinien/vlinien:[{wert,text,farbe}]),
+  balken (x,y,b, links = Platz für Beschriftung, zeile, max, achse:["0","1",…], zeilen:[{text,wert,label,farbe}]),
+  schritte (x,y,b,h,abstand,spalten,fuell, punkte:[{n,titel,unter,strich}] – nummerierte Schritt-Kästen, strich = nur manchmal),
   schiene (Leiter der Anlage als waagerechte Linie: x, y, bis, leiter "l1"|"l2"|"l3"|"n"|"pe", text, textX, beschriftung "unten"; Anschluss daran mit "id@x"), trafo (x,y = Mitte), kreuz (rotes X = getrennt, text), staberder (x, y = Erdoberfläche, tiefe, text, farbe),
   erdungsanlage (x, y = Oberfläche, b, text), haus (x, y = Boden, b, h), lampe/motor/steckdose (x,y = Mitte), erde (Erdungszeichen, x,y = oben), punkt, zange (Stromzange um eine Leitung, x,y = Mitte).
  leitungen: [{von, nach, farbe, bahn, text}] – von/nach: "id", "id.Klemme", "id.oben|unten|links|rechts" oder [x,y]; "bahn" = y der waagerechten Strecke; oder "punkte":[[x,y],…] für eigene Wege.
   farbe: grün-gelb, blau, rot, schwarz, braun, grau, orange (Messleitungen am Erdungsmessgerät), "mess" (gestrichelte Messleitung, mit "kurve":true geschwungen) oder l1, l2, l3, n, pe (Leiter der Anlage).
  Index tiefgestellt mit Unterstrich: "R_LO", "Z_S", "R_ISO", "I_Δ", "U_0".
- strom: [{von, nach, y, text}] oder [{punkte, text}] – roter Pfeil für den Stromweg. masse: [{von, nach, y, text}] – Maßlinie. marken: [{x,y,n}] – nummerierte Punkte ①②. texte: [{x,y,text,grau}].
+ formen: [{typ:"rechteck" (x,y,b,h,fuell,rand,strich,rund,text,unter,textFarbe) | "kreis" (x,y,r,fuell,rand,text) | "linie" (punkte, farbe, strich "strich|punkt|pe|n|fein", glatt, pfeil "ende|anfang|beide", dick, fein) | "bogen" (x,y,r,von,bis in Grad, pfeil), oben:true = über den Teilen}] – für alles, wofür es kein fertiges Teil gibt.
+  Farben: rot, grün, blau, braun, schwarz, grau, text, hell, fläche, innen, dunkel, rotfläche, grünfläche, gelb, orange (passen sich hell/dunkel an; #hex nur wenn nötig).
+ strom: [{von, nach, y, text}] oder [{punkte, text}] – roter Pfeil für den Stromweg. masse: [{von, nach, y, text}] – Maßlinie. marken: [{x,y,n}] – nummerierte Punkte ①②. texte: [{x,y,text,grau,normal,farbe,gr,anc "start|end",dreh}].
 Halte Abstände: eine Beschriftung ist gut 1 Einheit hoch – waagerechte Leitungen mind. 1,5 Einheiten auseinander, Strompfeil und Maßlinien je mind. 1,2 Einheiten Abstand, nichts näher als 1 Einheit am Rand. Kurze Texte; Werte, bei denen du unsicher bist, nicht ins Bild.`;
   /* Vorbilder (src/skizze-vorbilder.js): die passendsten bestehenden Zeichnungen als Beispiel in der Engine-Sprache … */
   const elioWkThema=w=>[w.titel,w.wunsch,w.aend,(elioWkKap(w.buch).find(([k])=>k===w.kapitel)||[,""])[1]].join(" ");
