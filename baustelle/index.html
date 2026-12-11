@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.292">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.293">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -9940,6 +9940,35 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-dtleer .elio-fk{width:44px;height:44px;border-radius:12px}.elio-dtleer .elio-fk svg{width:24px;height:24px}
     .elio-dtleer b{font-size:16px}.elio-dtleer p{margin:0;max-width:440px;font-size:13.5px;line-height:1.45;color:var(--on-sv,#4A4D55)}
     .elio-dtlk{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;justify-content:center}.elio-dtlk svg{width:16px;height:16px}
+    /* Rechner-Karten (PV, Wallbox): links Eingaben, rechts Ergebnisse; schmal untereinander */
+    .elio-rzbadge{font-size:11px;font-weight:650;color:var(--on-sv,#4A4D55);background:var(--sc-high,#E8E9ED);border-radius:8px;padding:3px 8px;white-space:nowrap}
+    .elio-rzw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+    @container (min-width:640px){.elio-rzw{grid-template-columns:minmax(250px,300px) minmax(0,1fr)}}
+    .elio-rzf{display:flex;flex-direction:column;gap:10px}
+    .elio-rzg{background:var(--surface,#fff);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+    .elio-rzgt{font-size:11.5px;font-weight:700;color:var(--on-sv,#4A4D55);text-transform:uppercase;letter-spacing:.04em;margin:2px 0 4px}
+    .elio-rzi{display:flex;align-items:center;gap:8px;min-height:32px;font-size:12.5px;color:var(--on-surface,#1b1b1f);cursor:default}
+    .elio-rzi>span{flex:1;min-width:0}.elio-rzi>span small{color:var(--on-sv,#4A4D55)}
+    .elio-rzi input{width:78px;height:28px;border:0;border-radius:8px;background:var(--sc-low,#F5F5F7);color:var(--on-surface,#1b1b1f);font:600 12.5px var(--font,system-ui,sans-serif);text-align:right;padding:0 8px;outline:0;font-variant-numeric:tabular-nums}
+    .elio-rzi input:focus{background:var(--sc-high,#E8E9ED)}.elio-rzi input::placeholder{color:var(--on-sv,#4A4D55);opacity:.65;font-weight:500}.elio-rzi input:disabled{opacity:.7}
+    .elio-rzi em{font-style:normal;width:62px;font-size:11.5px;color:var(--on-sv,#4A4D55)}
+    .elio-rzwahl{display:flex;gap:2px;padding:2px;border-radius:9px;background:var(--sc-low,#F5F5F7)}
+    .elio-rzwahl button{height:26px;padding:0 8px;border:0;border-radius:7px;background:transparent;color:var(--on-sv,#4A4D55);font:600 12px var(--font,system-ui,sans-serif);cursor:pointer}
+    .elio-rzwahl button.akt{background:var(--sc-highest,#E2E3E8);color:var(--on-surface,#1b1b1f)}.elio-rzwahl button:disabled{cursor:default}
+    .elio-rzr{min-width:0;display:flex;flex-direction:column;gap:12px}
+    .elio-rzkp{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+    .elio-rzk{background:var(--surface,#fff);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:1px;min-width:0}
+    .elio-rzk small{font-size:11.5px;color:var(--on-sv,#4A4D55);font-weight:600}
+    .elio-rzk b{font-size:20px;font-weight:700;color:var(--on-surface,#1b1b1f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.elio-rzk b i{font-style:normal;font-size:12px;font-weight:600;margin-left:3px;color:var(--on-sv,#4A4D55)}
+    .elio-rzk em{font-style:normal;font-size:11px;color:var(--on-sv,#4A4D55)}.elio-rzk.warn em{color:var(--dschl);font-weight:650}
+    .elio-rzch{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+    @container (min-width:760px){.elio-rzch{grid-template-columns:repeat(2,minmax(0,1fr))}.elio-rzc.breit{grid-column:1/-1}}
+    .elio-rzc{background:var(--surface,#fff);border-radius:12px;padding:8px 10px;min-width:0;--dqbg:var(--surface,#fff)}.elio-rzt{font-size:12.5px;font-weight:650;margin-bottom:4px;color:var(--on-surface,#1b1b1f)}
+    .elio-rzhin{margin:0;padding:0 0 0 16px;font-size:12px;line-height:1.45;color:var(--on-sv,#4A4D55)}
+    .elio-rzweg{background:var(--surface,#fff);border-radius:12px;padding:8px 10px;font-size:12px}
+    .elio-rzweg summary{cursor:pointer;font-weight:650;color:var(--on-surface,#1b1b1f)}
+    .elio-rzweg div{display:flex;flex-direction:column;gap:1px;padding:6px 0;border-top:1px solid color-mix(in srgb,var(--on-surface,#1b1b1f) 8%,transparent)}
+    .elio-rzweg div span{color:var(--on-sv,#4A4D55)}.elio-rzweg div b{font-weight:600;color:var(--on-surface,#1b1b1f);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
     /* Elio-Modul dokument – automatisch im Kern-Stil eingesetzt */
     /* Dokument */
     .elio-dkw{display:flex;align-items:center;gap:2px;padding:4px 10px 8px;flex:none;overflow-x:auto;scrollbar-width:none}
@@ -13057,6 +13086,142 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
         webneu2:t=>{ const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); if(r&&r.url){ if(r.hier){ const f=document.querySelector("#elio-seite .elio-rweb"); if(f) f.src=r.url; } else elioWebFenster(r.url); } },
         webhier:t=>{ const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); if(r){ r.hier=true; elioSeiteFill(); } },
         webext:t=>{ const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); const u=document.getElementById("elio-url"); const url=elioUrl((u&&u.value)||(r&&r.url)||""); if(url) try{ window.open(url,"_blank","noopener"); }catch(_){} } } } });
+  /* Elio-Modul Daten – Rechner-Karten (art "rechner"): Energieberechnungen für Kunden-Vorbereitung.
+     „pv“: PV-Anlage mit Speicher, Wärmepumpe und E-Auto – Stundensimulation über ein Jahr (8.760 h) mit typischem Haushalts-Lastprofil
+     und Wetterwechsel (sonnige/trübe Tage); daraus Eigenverbrauch, Autarkie, Einspeisung, Ersparnis und Amortisation über 25 Jahre.
+     „wallbox“: Ladeleistung, Strom je Phase, Absicherung, Ladezeit, Spannungsfall, Hausanschluss-Reserve, Kosten pro Jahr und Vergleich Verbrenner.
+     Werte: Eingabe in der Karte, von Elio (werte) oder aus einer verknüpften Tabelle (Zeilen „Name | Wert“, auch aus Excel).
+     Rechenweg immer mit ungerundeten Zwischenergebnissen. Wird von daten.js genutzt (gleicher Gültigkeitsbereich). Stil: daten.css */
+  /* Standardwerte Stand 11.12.2026: Einspeisevergütung Teileinspeisung (Inbetriebnahme 01.08.–31.12.2026) bis 10 kWp 7,70 ct, 10–40 kWp 6,66 ct;
+     Haushaltsstrompreis Durchschnitt 1. Halbjahr 2026 37,97 ct/kWh (Destatis); spezifischer Ertrag NRW-Faustwert 950 kWh/kWp (gutes Jahr bis ca. 1.035) */
+  const ELIO_RE_STAND="Standardwerte Stand 11.12.2026";
+  const ELIO_RECHNER={
+    pv:{name:"PV-Anlage mit Speicher",kurz:"PV-Rechner",felder:[
+      ["Anlage","kwp","Anlagengröße","kWp",10],["Anlage","ertrag","Ertrag je kWp (Süd)","kWh",950],["Anlage","ausrichtung","Ausrichtung","",1,[[1,"Süd"],[0.95,"SO/SW"],[0.8,"Ost-West"]]],
+      ["Anlage","speicher","Speicher (nutzbar)","kWh",10],
+      ["Verbrauch","haushalt","Haushalt","kWh/Jahr",4500],["Verbrauch","wp","Wärmepumpe","kWh/Jahr",0],["Verbrauch","ekm","E-Auto Fahrleistung","km/Jahr",0],
+      ["Verbrauch","everb","E-Auto Verbrauch","kWh/100 km",18],["Verbrauch","zuhause","Auto tagsüber zu Hause","%",30],
+      ["Preise","strompreis","Strompreis","ct/kWh",37.97],["Preise","verguetung","Einspeisevergütung (leer = EEG)","ct/kWh",""],["Preise","kosten_pv","Kosten PV","€/kWp",1300],
+      ["Preise","kosten_sp","Kosten Speicher","€/kWh",600],["Preise","steigerung","Strompreis-Steigerung","%/Jahr",2],["Preise","betrieb","Betriebskosten","€/Jahr",150]]},
+    wallbox:{name:"Wallbox und E-Auto",kurz:"Wallbox-Rechner",felder:[
+      ["Laden","leistung","Ladeleistung","kW",11,[[3.7,"3,7"],[7.4,"7,4"],[11,"11"],[22,"22"]]],["Laden","akku","Akku","kWh",60],["Laden","von","Laden von","%",20],["Laden","bis","Laden bis","%",80],
+      ["Laden","verlust","Ladeverluste","%",10],
+      ["Fahren","km","Fahrleistung","km/Jahr",15000],["Fahren","verbrauch","Verbrauch","kWh/100 km",18],["Fahren","strompreis","Strompreis","ct/kWh",37.97],
+      ["Fahren","pvanteil","Anteil Solarstrom","%",0],["Fahren","verguetung","Einspeisevergütung (entgeht)","ct/kWh",7.7],["Fahren","benzin","Verbrenner","l/100 km",7],["Fahren","benzinpreis","Kraftstoffpreis","€/l",1.75],
+      ["Anschluss","laenge","Leitungslänge","m",15],["Anschluss","quer","Querschnitt","mm²",6],["Anschluss","hak","Hausanschluss-Sicherung","A",63],["Anschluss","last","Gleichzeitige Last ohne Wallbox","kW",15]]}};
+  /* Zahl ungerundet für den Rechenweg */
+  const elioReU=v=>typeof v==="number"&&isFinite(v)?v.toLocaleString("de-DE",{maximumFractionDigits:6}):String(v);
+  const elioReR=(v,n)=>(Math.round(v*Math.pow(10,n||0))/Math.pow(10,n||0)).toLocaleString("de-DE",{maximumFractionDigits:n||0});
+  /* Eingaben: Standard < Karte (Eingabe/Elio) < verknüpfte Tabelle (Zeilen Name | Wert) */
+  function elioReWerte(k){ const R=ELIO_RECHNER[k.rechner]; if(!R) return {w:{},aus:{}}; const w={}, aus={}, e=k.werte||{};
+    R.felder.forEach(f=>{ const v=e[f[1]]; w[f[1]]=v!=null&&v!==""&&isFinite(+v)?+v:f[4]; });
+    const q=elioDtTab(k); if(q){ const T=elioDtTbZeilen(q), norm=s=>String(s||"").toLowerCase().replace(/\(.*?\)|[^a-zäöüß0-9]/g,"");
+      [T.spalten,...T.zeilen].forEach(z=>{ if(!z||z.length<2) return; const n=norm(z[0]); const f=R.felder.find(f=>norm(f[1])===n||norm(f[2])===n); const v=elioDtZahl(z[1]); if(f&&v!=null){ w[f[1]]=v; aus[f[1]]=q.titel; } }); }
+    return {w,aus}; }
+  /* ---------- PV: Stundensimulation ---------- */
+  const ELIO_RE_MON=[2.6,4.6,8.0,11.2,12.6,12.7,13.0,11.6,9.0,6.2,3.0,2.1],   /* Anteil am Jahresertrag je Monat (Süd, ca. 30°, Mitteleuropa) */
+    ELIO_RE_TAG=[8.3,9.8,11.8,13.8,15.6,16.5,16.1,14.6,12.6,10.6,8.8,7.9],      /* Tageslänge in h (51° N) */
+    ELIO_RE_SAIS=[1.15,1.1,1.05,0.97,0.93,0.88,0.88,0.9,0.95,1.02,1.08,1.12],  /* Haushalt: Winter mehr */
+    ELIO_RE_WP=[16,14,12,8,4,2,2,2,3,8,13,16],                                  /* Wärmepumpe: Anteil je Monat in % */
+    ELIO_RE_H0=[0.53,0.42,0.38,0.36,0.36,0.42,0.6,0.85,0.95,0.95,0.97,1.05,1.15,1.05,0.95,0.9,0.95,1.15,1.45,1.6,1.55,1.4,1.15,0.8], /* Haushalt-Tagesgang */
+    ELIO_RE_MT=[31,28,31,30,31,30,31,31,30,31,30,31];
+  function elioReSim(p,cap){ const pvJahr=p.kwp*p.ertrag*p.ausrichtung, ms=ELIO_RE_MON.reduce((a,b)=>a+b,0), h0=ELIO_RE_H0.reduce((a,b)=>a+b,0);
+    const saisSum=ELIO_RE_SAIS.reduce((a,b,m)=>a+b*ELIO_RE_MT[m],0), wps=ELIO_RE_WP.reduce((a,b)=>a+b,0), autoJahr=p.ekm*p.everb/100/0.9, autoTag=autoJahr/365;
+    const pmax=Math.max(cap*0.5,cap?2.5:0), eta=0.92; let soc=0, d=0;
+    const S={pv:pvJahr,haus:p.haushalt,wp:p.wp,auto:autoJahr,direkt:0,speicher:0,lade:0,ein:0,netz:0,erz:Array(12).fill(0),verb:Array(12).fill(0),eigen:Array(12).fill(0)};
+    for(let m=0;m<12;m++){ const pvM=pvJahr*ELIO_RE_MON[m]/ms, dl=ELIO_RE_TAG[m], hausTag=p.haushalt*ELIO_RE_SAIS[m]/saisSum, wpTag=p.wp*ELIO_RE_WP[m]/wps/ELIO_RE_MT[m];
+      const form=Array.from({length:24},(_,h)=>{ const t=h+0.5-(13-dl/2); return t>0&&t<dl?Math.sin(Math.PI*t/dl):0; }), fs=form.reduce((a,b)=>a+b,0)||1;
+      for(let i=0;i<ELIO_RE_MT[m];i++,d++){ const sonnig=(d*7919)%100<40, pvTag=pvM/ELIO_RE_MT[m]*(sonnig?1:0.3)/0.58, daheim=(d*104729)%100<p.zuhause; let autoRest=autoTag, abend=autoTag;
+        for(let h=0;h<24;h++){ const pv=pvTag*form[h]/fs; let last=hausTag*ELIO_RE_H0[h]/h0+wpTag/24;
+          if(h>=18&&h<22){ last+=(daheim?abend:autoTag)/4; }
+          let ueb=pv-last;
+          if(ueb>0&&daheim&&h>=9&&h<17&&autoRest>0){ const c=Math.min(ueb,autoRest,11); autoRest-=c; ueb-=c; last+=c; }
+          if(h===17) abend=autoRest;
+          let eigen;
+          if(ueb>=0){ const ch=Math.min(ueb,pmax,cap-soc); soc+=ch; S.lade+=ch; S.ein+=ueb-ch; eigen=last; S.direkt+=last; }
+          else { const bedarf=-ueb, dis=Math.min(bedarf,pmax,soc*eta); soc-=dis/eta; S.speicher+=dis; S.netz+=bedarf-dis; S.direkt+=pv; eigen=pv+dis; }
+          S.erz[m]+=pv; S.verb[m]+=last; S.eigen[m]+=eigen; } } }
+    S.gesamt=S.verb.reduce((a,b)=>a+b,0); S.eigenGes=S.direkt+S.speicher; return S; }
+  const elioReVerg=kwp=>kwp<=10?7.70:(10*7.70+(Math.min(kwp,40)-10)*6.66)/Math.min(kwp,40);
+  function elioRePV(p){ const S=elioReSim(p,p.speicher), S0=p.speicher?elioReSim(p,0):S, verg=p.verguetung===""||p.verguetung==null||!isFinite(+p.verguetung)?elioReVerg(p.kwp):+p.verguetung;
+    const autark=S.gesamt?S.eigenGes/S.gesamt:0, evq=S.pv?(S.direkt+S.lade)/S.pv:0, autark0=S0.gesamt?S0.eigenGes/S0.gesamt:0, invest=p.kwp*p.kosten_pv+p.speicher*p.kosten_sp;
+    const jahr=y=>{ const deg=Math.pow(0.995,y-1), preis=p.strompreis*Math.pow(1+p.steigerung/100,y-1); return S.eigenGes*deg*preis/100+(y<=20?S.ein*deg*verg/100:0)-p.betrieb; };
+    const erst=jahr(1); let kum=-invest, amort=null; const K=[Math.round(kum)];
+    for(let y=1;y<=25;y++){ const v=jahr(y), alt=kum; kum+=v; K.push(Math.round(kum)); if(amort==null&&kum>=0) amort=y-1+(-alt)/v; }
+    const M=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+    const weg=[
+      ["Jahresertrag = kWp × Ertrag je kWp × Ausrichtung",`${elioReU(p.kwp)} × ${elioReU(p.ertrag)} × ${elioReU(p.ausrichtung)} = ${elioReU(S.pv)} kWh`],
+      ["E-Auto = km × kWh/100 km ÷ 100 ÷ 0,9 (Ladeverlust)",`${elioReU(p.ekm)} × ${elioReU(p.everb)} ÷ 100 ÷ 0,9 = ${elioReU(S.auto)} kWh`],
+      ["Verbrauch = Haushalt + Wärmepumpe + E-Auto",`${elioReU(p.haushalt)} + ${elioReU(p.wp)} + ${elioReU(S.auto)} = ${elioReU(S.gesamt)} kWh`],
+      ["Simulation 8.760 Stunden: direkt genutzt",`${elioReU(S.direkt)} kWh`],["… in den Speicher geladen",`${elioReU(S.lade)} kWh`],["… aus dem Speicher genutzt (nach Verlusten, Wirkungsgrad 0,92)",`${elioReU(S.speicher)} kWh`],["… eingespeist",`${elioReU(S.ein)} kWh`],["… aus dem Netz",`${elioReU(S.netz)} kWh`],
+      ["Autarkie = Eigenverbrauch ÷ Verbrauch",`${elioReU(S.eigenGes)} ÷ ${elioReU(S.gesamt)} = ${elioReU(autark)}`],
+      ["Eigenverbrauchsquote = (direkt + in den Speicher) ÷ Ertrag",`(${elioReU(S.direkt)} + ${elioReU(S.lade)}) ÷ ${elioReU(S.pv)} = ${elioReU(evq)}`],
+      ["Einspeisevergütung"+(p.verguetung===""||p.verguetung==null?" (EEG, Teileinspeisung)":""),`${elioReU(verg)} ct/kWh`],
+      ["Ersparnis Jahr 1 = Eigenverbrauch × Strompreis + Einspeisung × Vergütung − Betrieb",`${elioReU(S.eigenGes)} × ${elioReU(p.strompreis/100)} + ${elioReU(S.ein)} × ${elioReU(verg/100)} − ${elioReU(p.betrieb)} = ${elioReU(erst)} €`],
+      ["Investition = kWp × €/kWp + Speicher × €/kWh",`${elioReU(p.kwp)} × ${elioReU(p.kosten_pv)} + ${elioReU(p.speicher)} × ${elioReU(p.kosten_sp)} = ${elioReU(invest)} €`],
+      ["Amortisation (Strompreis +"+elioReU(p.steigerung)+" %/Jahr, Modul-Alterung 0,5 %/Jahr)",amort==null?"nicht innerhalb von 25 Jahren":`${elioReU(amort)} Jahre`]];
+    return {kpis:[["Jahresertrag",elioReR(S.pv),"kWh",""],["Autarkie",elioReR(autark*100),"%",p.speicher?`ohne Speicher ${elioReR(autark0*100)} %`:""],["Eigenverbrauch",elioReR(evq*100),"%","vom Solarstrom"],
+        ["Ersparnis 1. Jahr",elioReR(erst),"€",""],["Amortisation",amort==null?"> 25":elioReR(amort,1),"Jahre",""],["Investition",elioReR(invest),"€","grob geschätzt"]],
+      charts:[{titel:"Erzeugung und Verbrauch je Monat",typ:"balken",beschriftungen:M,reihen:[{name:"Solarstrom",werte:S.erz.map(v=>Math.round(v))},{name:"Verbrauch",werte:S.verb.map(v=>Math.round(v))}],einheit:"kWh",breit:true},
+        {titel:"Wohin der Solarstrom geht",typ:"ring",beschriftungen:["Direkt genutzt","In den Speicher","Eingespeist"],reihen:[{name:"kWh",werte:[Math.round(S.direkt),Math.round(S.lade),Math.round(S.ein)]}],einheit:"kWh"},
+        {titel:"Ersparnis über 25 Jahre (abzüglich Investition)",typ:"flaeche",beschriftungen:K.map((_,i)=>String(i)),reihen:[{name:"Stand",werte:K}],einheit:"€"}],
+      weg,hinweise:["Näherung mit typischem Haushalts-Lastprofil und Wetterwechsel – ersetzt keine Auslegung mit echten Lastgängen.",
+        "Einspeisevergütung nach EEG für Inbetriebnahme bis 31.12.2026"+(p.kwp>40?"; über 40 kWp nicht hinterlegt – bitte selbst eintragen":"")+"; ab Jahr 21 ohne Vergütung gerechnet.",
+        "Ohne Steuern, Förderung und Finanzierung. Preise sind Annahmen und gehören ins Angebot."]}; }
+  /* ---------- Wallbox ---------- */
+  function elioReWB(p){ const P=p.leistung, drei=P>7.4, I=drei?P*1000/(Math.sqrt(3)*400):P*1000/230, ls=[16,20,25,32,40,50,63].find(x=>x>=I-1e-9)||63;
+    const netto=P*(1-p.verlust/100), energieLad=p.akku*(p.bis-p.von)/100, zeit=netto?energieLad/netto:0;
+    const jahr=p.km*p.verbrauch/100/(1-p.verlust/100), pv=Math.min(100,Math.max(0,p.pvanteil))/100, kosten=jahr*((1-pv)*p.strompreis+pv*p.verguetung)/100;
+    const verbr=p.km*p.benzin/100*p.benzinpreis, kappa=56, du=drei?Math.sqrt(3)*I*p.laenge/(kappa*p.quer):2*I*p.laenge/(kappa*p.quer), duP=du/(drei?400:230)*100;
+    const pha=Math.sqrt(3)*400*p.hak/1000, reserve=pha-p.last-P, faust=I<=16?2.5:I<=25?4:I<=32?6:10;
+    const weg=[[`Strom je Phase = P ÷ ${drei?"(√3 × 400 V)":"230 V"}`,`${elioReU(P*1000)} ÷ ${drei?elioReU(Math.sqrt(3)*400):"230"} = ${elioReU(I)} A`],
+      ["Ladezeit = Akku × (bis − von) ÷ (Ladeleistung × (1 − Verluste))",`${elioReU(p.akku)} × ${elioReU((p.bis-p.von)/100)} ÷ (${elioReU(P)} × ${elioReU(1-p.verlust/100)}) = ${elioReU(zeit)} h`],
+      ["Strom pro Jahr = km × kWh/100 km ÷ 100 ÷ (1 − Verluste)",`${elioReU(p.km)} × ${elioReU(p.verbrauch)} ÷ 100 ÷ ${elioReU(1-p.verlust/100)} = ${elioReU(jahr)} kWh`],
+      ["Kosten pro Jahr = kWh × (Netzanteil × Strompreis + Solaranteil × Vergütung)",`${elioReU(jahr)} × (${elioReU(1-pv)} × ${elioReU(p.strompreis/100)} + ${elioReU(pv)} × ${elioReU(p.verguetung/100)}) = ${elioReU(kosten)} €`],
+      ["Verbrenner = km × l/100 km ÷ 100 × €/l",`${elioReU(p.km)} × ${elioReU(p.benzin)} ÷ 100 × ${elioReU(p.benzinpreis)} = ${elioReU(verbr)} €`],
+      [`Spannungsfall = ${drei?"√3":"2"} × I × L ÷ (κ × A), κ Kupfer = 56`,`${drei?elioReU(Math.sqrt(3)):"2"} × ${elioReU(I)} × ${elioReU(p.laenge)} ÷ (56 × ${elioReU(p.quer)}) = ${elioReU(du)} V = ${elioReU(duP)} %`],
+      ["Hausanschluss = √3 × 400 V × Sicherung",`${elioReU(Math.sqrt(3)*400)} × ${elioReU(p.hak)} = ${elioReU(pha*1000)} W`],
+      ["Reserve = Hausanschluss − gleichzeitige Last − Wallbox",`${elioReU(pha)} − ${elioReU(p.last)} − ${elioReU(P)} = ${elioReU(reserve)} kW`]];
+    const hin=[`${drei?"Dreiphasig":"Einphasig"}, Leitungsschutz ${ls} A. Fehlerstromschutz Typ A mit DC-Fehlerstromerkennung (6 mA) oder Typ B – sinngemäß nach VDE 0100-722, bitte am Gerät prüfen.`,
+      P>12?"Über 12 kVA: Die Wallbox braucht vorher die Zustimmung des Netzbetreibers.":"Bis 12 kVA: Die Wallbox muss beim Netzbetreiber angemeldet werden.",
+      P>4.2?"Über 4,2 kW gilt sie als steuerbare Verbrauchseinrichtung (§ 14a EnWG): Netzbetreiber darf drosseln, dafür reduzierte Netzentgelte möglich.":"",
+      p.quer<faust?`Achtung: ${elioReU(p.quer)} mm² ist für ${elioReR(I,1)} A wahrscheinlich zu klein (Faustwert ${elioZahlText(faust)} mm²) – Strombelastbarkeit nach Verlegeart und Häufung prüfen.`:`Querschnitt: Faustwert ${elioZahlText(faust)} mm² für ${elioReR(I,1)} A – Strombelastbarkeit nach Verlegeart und Häufung trotzdem prüfen.`,
+      duP>3?`Spannungsfall ${elioReR(duP,2)} % liegt über der üblichen Empfehlung von 3 % – größeren Querschnitt wählen.`:"",reserve<0?"Hausanschluss reicht bei gleichzeitiger Last nicht – Lastmanagement oder kleinere Ladeleistung vorsehen.":""].filter(Boolean);
+    return {kpis:[["Strom je Phase",elioReR(I,1),"A",`Absicherung ${ls} A`],["Ladezeit",elioReR(zeit,1),"h",`${elioReU(p.von)} → ${elioReU(p.bis)} %`],["Strom pro Jahr",elioReR(jahr),"kWh",""],
+        ["Kosten pro Jahr",elioReR(kosten),"€",`${elioReR(p.km?kosten/p.km*100:0,2)} € je 100 km`],["Ersparnis zum Verbrenner",elioReR(verbr-kosten),"€","pro Jahr"],["Spannungsfall",elioReR(duP,2),"%",duP>3?"über 3 %":"in Ordnung",duP>3],["Reserve Hausanschluss",elioReR(reserve,1),"kW",reserve<0?"reicht nicht":"",reserve<0]],
+      charts:[{titel:"Kosten pro Jahr",typ:"quer",beschriftungen:["E-Auto","Verbrenner"],reihen:[{name:"€",werte:[Math.round(kosten),Math.round(verbr)]}],einheit:"€"},
+        {titel:"Ladezeit je Ladeleistung",typ:"quer",beschriftungen:["3,7 kW","7,4 kW","11 kW","22 kW"],reihen:[{name:"h",werte:[3.7,7.4,11,22].map(x=>Math.round(energieLad/(x*(1-p.verlust/100))*10)/10)}],einheit:"h"}],
+      weg,hinweise:hin}; }
+  function elioReRechne(k){ const R=ELIO_RECHNER[k.rechner]; if(!R) return null; const {w}=elioReWerte(k); return k.rechner==="pv"?elioRePV(w):elioReWB(w); }
+  /* ---------- Karte ---------- */
+  function elioReErgebnisHTML(k){ const E=elioReRechne(k); if(!E) return "";
+    return `<div class="elio-rzkp">${E.kpis.map(x=>`<div class="elio-rzk${x[4]?" warn":""}"><small>${esc0(x[0])}</small><b>${esc0(x[1])}<i>${esc0(x[2])}</i></b>${x[3]?`<em>${esc0(x[3])}</em>`:""}</div>`).join("")}</div>`+
+      `<div class="elio-rzch">${E.charts.map((c,i)=>`<div class="elio-rzc${c.breit?" breit":""}"><div class="elio-rzt">${esc0(c.titel)}</div><div class="elio-dchart" data-rk="${esc0(k.id)}" data-ri="${i}"></div></div>`).join("")}</div>`+
+      `<ul class="elio-rzhin">${E.hinweise.map(h=>`<li>${esc0(h)}</li>`).join("")}</ul>`+
+      `<details class="elio-rzweg" data-p=""><summary>Rechenweg (ungerundet)</summary>${E.weg.map(w=>`<div><span>${esc0(w[0])}</span><b>${esc0(w[1])}</b></div>`).join("")}</details>`; }
+  function elioReKarteHTML(r,k,sel){ const R=ELIO_RECHNER[k.rechner]; if(!R) return ""; const {w,aus}=elioReWerte(k); let g="", h="";
+    R.felder.forEach(f=>{ if(f[0]!==g){ if(g) h+=`</div>`; g=f[0]; h+=`<div class="elio-rzg"><div class="elio-rzgt">${esc0(g)}</div>`; }
+      const v=(k.werte||{})[f[1]], tab=aus[f[1]];
+      if(f[5]) h+=`<div class="elio-rzi"><span>${esc0(f[2])}${f[3]?` <small>${esc0(f[3])}</small>`:""}</span><div class="elio-rzwahl" data-p="">${f[5].map(o=>`<button class="${w[f[1]]===o[0]?"akt":""}" data-p="dtrewahl" data-v="${esc0(k.id+"|"+f[1]+"|"+o[0])}"${tab?" disabled":""}>${esc0(o[1])}</button>`).join("")}</div></div>`;
+      else h+=`<label class="elio-rzi" data-p=""><span>${esc0(f[2])}</span><input type="text" inputmode="decimal" autocomplete="off" data-rk="${esc0(k.id)}" data-rf="${esc0(f[1])}" value="${esc0(tab?elioZahlText(w[f[1]]):v==null||v===""?"":elioZahlText(+v))}" placeholder="${esc0(f[4]===""?"auto":elioZahlText(f[4]))}"${tab?` disabled title="aus Tabelle „${esc0(tab)}“"`:""}><em>${esc0(f[3])}</em></label>`; });
+    h+=`</div>`;
+    return `<div class="elio-dq elio-dqre breit${sel}" data-p="dtsel" data-v="${esc0(k.id)}"><div class="elio-dqk">${elioDtTitel(k,R.name)}<span class="elio-rzbadge">${esc0(R.kurz)}</span></div>
+      <div class="elio-rzw"><div class="elio-rzf">${h}<p class="elio-dthin">${esc0(ELIO_RE_STAND)} – leere Felder nutzen den grauen Standardwert.</p></div><div class="elio-rzr" id="elio-rzr-${esc0(k.id)}">${elioReErgebnisHTML(k)}</div></div>
+      <div class="elio-dqf">${elioDtQuelleHTML(k,false)||`<span class="elio-dqq">${sv(I_DTQ)}<span>Eingaben in dieser Karte</span></span>`}</div></div>`; }
+  /* Eingabe tippen: nur das Ergebnis neu, Fokus bleibt im Feld */
+  function elioReEingabe(r,t){ const D=elioDtNorm(r.inhalt), k=D.karten.find(x=>x.id===t.dataset.rk); if(!k) return; const v=t.value.trim();
+    k.werte=Object.assign({},k.werte); if(v==="") delete k.werte[t.dataset.rf]; else { const z=elioDtZahl(v); if(z==null) return; k.werte[t.dataset.rf]=z; }
+    r.inhalt=D; const el=document.getElementById("elio-rzr-"+k.id); if(el){ el.innerHTML=elioReErgebnisHTML(k); elioDtZeichnen(r); }
+    clearTimeout(ELIO._reT); ELIO._reT=setTimeout(()=>{ const x=elioAusGet(r.id); if(x) elioAusSpeichern(x); },500); }
+  /* Rechner-Werte als Tabelle (zum Bearbeiten oder für Excel); die Karte holt die Werte danach live von dort */
+  function elioReZuTabelle(r,k){ const R=ELIO_RECHNER[k.rechner], {w}=elioReWerte(k);
+    const t=elioAusNeu("tabelle",(k.titel||R.name)+" – Werte",{zeilen:[["Name","Wert","Einheit"],...R.felder.map(f=>[f[2],w[f[1]]===""?"":elioZahlText(w[f[1]]),f[3]])]},false);
+    return t; }
+  function elioReNorm(a,k){ k.rechner=ELIO_RECHNER[a.rechner]?a.rechner:"pv"; const R=ELIO_RECHNER[k.rechner], w={}; k.breit=true;
+    R.felder.forEach(f=>{ const v=(a.werte||{})[f[1]]; if(v!=null&&v!==""){ const z=elioDtZahl(v); if(z!=null) w[f[1]]=z; } }); k.werte=w; return k; }
+  const elioReKurz=k=>{ const E=elioReRechne(k), {w}=elioReWerte(k); return E?{eingaben:w,ergebnis:E.kpis.map(x=>`${x[0]}: ${x[1]} ${x[2]}${x[3]?` (${x[3]})`:""}`),hinweise:E.hinweise}:{}; };
+  const elioReCsv=k=>{ const E=elioReRechne(k), {w}=elioReWerte(k), R=ELIO_RECHNER[k.rechner]; if(!E) return [];
+    return [[k.titel||R.name],["Eingabe","Wert","Einheit"],...R.felder.map(f=>[f[2],w[f[1]]===""?"automatisch":String(w[f[1]]).replace(".",","),f[3]]),[],["Ergebnis","Wert","Einheit","Hinweis"],...E.kpis.map(x=>[x[0],x[1],x[2],x[3]||""]),[],["Rechenweg"],...E.weg]; };
   /* Elio-Modul Daten – Dashboard wie bei Claude: Karten mit Kennzahlen, Diagrammen (Balken, quer, Linie, Fläche, Ring), Tabellen und Text.
      Jede Zahl zeigt ihre Quelle, Klick auf einen Balken/ein Stück filtert alle Karten, Tooltip überall, schmal (ca. 400 px) und breit.
      Alte Ausgaben (ein einzelnes Diagramm: typ/beschriftungen/reihen/quelle) werden beim Anzeigen als Dashboard mit einer Karte gelesen.
@@ -13081,7 +13246,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     return {stand:"",karten:hat?[{id:"k1",art:"diagramm",titel:"",typ:inh.typ==="kreis"?"ring":(inh.typ||"balken"),beschriftungen:inh.beschriftungen||[],reihen:inh.reihen||[],einheit:inh.einheit||"",tabelle:inh.quelle||"",breit:true}]:[]}; }
   function elioDtFreieId(K){ let n=K.reduce((m,k)=>Math.max(m,+(/^k(\d+)$/.exec(k.id)||[0,0])[1]),0)+1; const s=new Set(K.map(k=>k.id)); while(s.has("k"+n)) n++; return "k"+n; }
   /* eine Karte bereinigen (von Elio oder aus alten Ständen) – nur bekannte Felder, richtige Typen */
-  function elioDtKNorm(a,K){ a=a||{}; const art=["zahl","diagramm","tabelle","text"].includes(a.art)?a.art:"diagramm", id=a.id&&!K.some(k=>k.id===a.id)?String(a.id):elioDtFreieId(K);
+  function elioDtKNorm(a,K){ a=a||{}; const art=["zahl","diagramm","tabelle","text","rechner"].includes(a.art)?a.art:"diagramm", id=a.id&&!K.some(k=>k.id===a.id)?String(a.id):elioDtFreieId(K);
     const k={id,art,titel:elioDtTxt(a.titel).slice(0,120)}; if(a.breit) k.breit=true; if(a.quelle) k.quelle=elioDtTxt(a.quelle).slice(0,200); if(a.tabelle) k.tabelle=elioDtTxt(a.tabelle);
     if(art==="zahl"){ const z=elioDtZahl(a.wert); k.wert=z==null?elioDtTxt(a.wert):z; k.einheit=elioDtTxt(a.einheit); if(a.vergleich) k.vergleich=elioDtTxt(a.vergleich).slice(0,80);
       if(["hoch","runter"].includes(a.trend)) k.trend=a.trend; if(a.gut==="niedrig") k.gut="niedrig"; if(Array.isArray(a.verlauf)) k.verlauf=a.verlauf.map(v=>+v||0).slice(0,60);
@@ -13089,6 +13254,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     else if(art==="diagramm"){ const t=a.typ==="kreis"?"ring":a.typ; k.typ=ELIO_DTYP.some(x=>x[0]===t)?t:"balken"; k.beschriftungen=(a.beschriftungen||[]).map(elioDtTxt);
       k.reihen=(a.reihen||[]).filter(x=>x&&Array.isArray(x.werte)).map(x=>({name:elioDtTxt(x.name),werte:x.werte.map(v=>{ const z=elioDtZahl(v); return z==null?0:z; })})); k.einheit=elioDtTxt(a.einheit); }
     else if(art==="tabelle"){ k.spalten=(a.spalten||[]).map(elioDtTxt); k.zeilen=(a.zeilen||[]).filter(Array.isArray).map(z=>z.map(elioDtTxt)).slice(0,500); if(a.breit!==false) k.breit=true; }
+    else if(art==="rechner") elioReNorm(a,k);
     else k.text=elioDtTxt(a.text).slice(0,4000);
     return k; }
   const elioDtTab=k=>{ const q=k&&k.tabelle&&elioAusGet(k.tabelle); return q&&q.art==="tabelle"?q:null; };
@@ -13142,7 +13308,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       return svg(s); }
     const alle=R.flatMap(x=>x.werte.map(v=>+v||0)); const S=elioDtSkala(Math.min(0,...alle),Math.max(0,...alle),typ==="quer"?4:5);
     const [lg,lh]=R.length>1?elioDtLegende(R,W,F):["",0]; let s=lg?`<g class="leg">${lg}</g>`:"";
-    if(typ==="quer"){ const lbw=Math.min(W*0.36,Math.max(...Array.from({length:n},(_,i)=>lab(i).length))*6.6+10), L=lbw, T=lh+4, U=22, pw=W-L-48, ph=H-T-U, zh=ph/n, xx=v=>L+(v-S.mn)/(S.mx-S.mn)*pw;
+    if(typ==="quer"){ const lbw=Math.min(W*0.36,Math.max(...Array.from({length:n},(_,i)=>lab(i).length))*6.6+18), L=lbw, T=lh+4, U=22, pw=W-L-48, ph=H-T-U, zh=ph/n, xx=v=>L+(v-S.mn)/(S.mx-S.mn)*pw;
       for(let v=S.mn;v<=S.mx+S.st/2;v+=S.st){ const x=xx(v); s+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${T+ph}" class="gl${Math.abs(v)<S.st/1e6?" null":""}"/>`+elioDtTx(x,H-6,elioDtKurzZahl(v),'text-anchor="middle" class="ax"'); }
       const bh=Math.min(22,(zh-8)/R.length);
       for(let i=0;i<n;i++){ const y0=T+i*zh; let g=`<rect x="0" y="${y0}" width="${W}" height="${zh}" class="hit"/>`+elioDtTx(L-8,y0+zh/2+4,elioDtKuerzen(lab(i),L-12),'text-anchor="end" class="ax lb"');
@@ -13188,6 +13354,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       return `<div class="elio-dq elio-dqz${sel}" data-p="dtsel" data-v="${esc0(k.id)}">${kopf("Kennzahl")}<div class="elio-dqw${W.fehlt?" fehlt":""}">${esc0(wt)}${k.einheit?`<small>${esc0(k.einheit)}</small>`:""}</div>`+
         (k.vergleich||k.trend?`<div class="elio-dqv">${k.trend?`<span class="elio-dtr ${gut?"gut":"schlecht"}" title="${gut?"Entwicklung gut":"Entwicklung schlecht"}">${sv(k.trend==="hoch"?I_DTHOCH:I_DTRUNTER)}</span>`:""}<span>${esc0(k.vergleich||"")}</span></div>`:"")+
         elioDtSpark(k.verlauf,120,28)+`<div class="elio-dqf">${elioDtQuelleHTML(k,true)}${W.rechnung?`<span class="elio-dqr" title="So gerechnet"${elioDtTT("So gerechnet",[[-1,"",W.rechnung]])}>=</span>`:""}</div></div>`; }
+    if(k.art==="rechner") return elioReKarteHTML(r,k,sel);
     if(k.art==="text") return `<div class="elio-dq elio-dqx${k.breit?" breit":""}${sel}" data-p="dtsel" data-v="${esc0(k.id)}">${kopf("Überschrift")}<div class="elio-dqtx" contenteditable="plaintext-only" spellcheck="true" data-p="" data-dtx="${esc0(k.id)}" data-ph="Text schreiben …">${esc0(k.text||"")}</div></div>`;
     if(k.art==="tabelle"){ const q=elioDtTab(k), T=q?elioDtTbZeilen(q):{spalten:k.spalten||[],zeilen:k.zeilen||[]};
       return `<div class="elio-dq elio-dqt2${k.breit?" breit":""}${sel}" data-p="dtsel" data-v="${esc0(k.id)}">${kopf("Tabelle")}${T.zeilen.length||T.spalten.length?elioDtTabelleHTML(T.spalten,T.zeilen,fl,""):`<p class="elio-dthin">Noch keine Zeilen</p>`}<div class="elio-dqf">${elioDtQuelleHTML(k,true)}</div></div>`; }
@@ -13217,7 +13384,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   /* nach dem Einsetzen: Diagramme in echter Breite zeichnen, bei Größenänderung neu; Tooltip; Titel/Text direkt bearbeiten */
   function elioDtZeichnen(r){ const fl=elioDtFilter(r), K=elioDtNorm(r.inhalt).karten;
     document.querySelectorAll("#elio-dash .elio-dchart[data-k]").forEach(el=>{ const k=K.find(x=>x.id===el.dataset.k); if(!k) return; const W=Math.floor(el.clientWidth); if(!W||el._w===W&&el._f===fl) return;
-      el._w=W; el._f=fl; const d=elioDtKDaten(k); el.innerHTML=elioDtSvg(d,W,elioDtHoehe(d,W),{filter:fl}); }); }
+      el._w=W; el._f=fl; const d=elioDtKDaten(k); el.innerHTML=elioDtSvg(d,W,elioDtHoehe(d,W),{filter:fl}); });
+    const C={}; document.querySelectorAll("#elio-dash .elio-dchart[data-rk]").forEach(el=>{ const k=K.find(x=>x.id===el.dataset.rk); if(!k) return; const W=Math.floor(el.clientWidth); if(!W||el._w===W&&el._f===fl) return;
+      el._w=W; el._f=fl; const E=C[k.id]||(C[k.id]=elioReRechne(k)), d=E&&E.charts[+el.dataset.ri]; if(d) el.innerHTML=elioDtSvg(d,W,elioDtHoehe(d,W),{filter:fl}); }); }
   function elioDtNach(r){ const w=document.getElementById("elio-dtw"); if(!w) return;
     if(ELIO._dtScroll&&ELIO._dtScroll.r===r.id){ w.scrollTop=ELIO._dtScroll.y; ELIO._dtScroll=null; }
     elioDtZeichnen(r); const da=document.getElementById("elio-dash");
@@ -13234,7 +13403,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       const D=elioDtNorm(x.inhalt), k=D.karten.find(q=>q.id===(t.dataset.dtk||t.dataset.dtx)); if(!k) return; const v=t.innerText.replace(/ /g," ").trim();
       if(t.dataset.dtk){ if(v===(k.titel||"")) return; k.titel=v.slice(0,120); } else { if(v===(k.text||"")) return; k.text=v.slice(0,4000); }
       x.inhalt=D; elioAusSpeichern(x); });
-    w.addEventListener("keydown",e=>{ if(e.target.dataset&&e.target.dataset.dtk&&e.key==="Enter"){ e.preventDefault(); e.target.blur(); } });
+    w.addEventListener("keydown",e=>{ if(e.target.dataset&&(e.target.dataset.dtk||e.target.dataset.rk)&&e.key==="Enter"){ e.preventDefault(); e.target.blur(); } });
+    w.addEventListener("input",e=>{ const t=e.target; if(!t.dataset||!t.dataset.rk) return; const x=elioAusGet(r.id); if(x) elioReEingabe(x,t); });
     if(!ELIO._dtEsc){ ELIO._dtEsc=1; document.addEventListener("keydown",e=>{ if(e.key!=="Escape"||ELIO.dm||!document.getElementById("elio-dash")) return; const x=elioAusGet(ELIO._ausAkt); if(!x||x.art!=="daten") return;
       if(e.target.isContentEditable){ e.target.blur(); return; } if(elioDtSel(x)) elioPBefehl(x,"dtsel",""); else if(elioDtFilter(x)) elioPBefehl(x,"dtfilter",""); }); } }
   function elioDtNeu(r){ const w=document.getElementById("elio-dtw"); ELIO._dtScroll={r:r.id,y:w?w.scrollTop:0}; elioAusNeuZeichnen(r.id); }
@@ -13255,6 +13425,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       if(k.art==="diagramm"){ const d=elioDtKDaten(k), B=d.beschriftungen||[], R=d.reihen||[], n=Math.max(B.length,...R.map(x=>x.werte.length),0); if(!n) return;
         z.push([k.titel||"Diagramm",...(d.einheit?["in "+d.einheit]:[])]); z.push(["",...R.map((x,i)=>x.name||`Reihe ${i+1}`)]); for(let i=0;i<n;i++) z.push([B[i]==null?"":B[i],...R.map(x=>x.werte[i]==null?"":zahl(+x.werte[i]))]); }
       else if(k.art==="tabelle"){ const q=elioDtTab(k), T=q?elioDtTbZeilen(q):{spalten:k.spalten||[],zeilen:k.zeilen||[]}; z.push([k.titel||"Tabelle"]); z.push(T.spalten); T.zeilen.forEach(x=>z.push(x)); }
+      else if(k.art==="rechner") elioReCsv(k).forEach(x=>z.push(x));
       else return; if(Q) z.push(["Quelle: "+Q.txt]); z.push([]); });
     elioDownload(new Blob(["﻿"+z.map(x=>x.map(c).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"}),elioDateiname(r.titel)+".csv"); }
   function elioDtZuTabelle(r){ const D=elioDtNorm(r.inhalt), k=D.karten.find(x=>x.id===elioDtSel(r))||D.karten.find(x=>x.art==="diagramm"); if(!k) return;
@@ -13287,16 +13458,19 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     html:elioDtHTML, nach:elioDtNach,
     menues:{
       dtplus:()=>`<div class="elio-mkopf">Diagramm aus Tabelle</div>`+elioDtTabListe("dtneu","diagramm")+`<div class="elio-mtr"></div><div class="elio-mkopf">Kennzahl aus Tabelle</div>`+elioDtTabListe("dtneu","zahl")+
-        `<div class="elio-mtr"></div>`+elioMenuPunkt("dtwerteneu","","Diagramm mit neuer Wertetabelle",PLUS.replace(/<svg[^>]*>|<\/svg>/g,""))+elioMenuPunkt("dtneu","text|","Textkarte",I_AL),
+        `<div class="elio-mtr"></div>`+elioMenuPunkt("dtwerteneu","","Diagramm mit neuer Wertetabelle",PLUS.replace(/<svg[^>]*>|<\/svg>/g,""))+elioMenuPunkt("dtneu","text|","Textkarte",I_AL)+
+        `<div class="elio-mtr"></div><div class="elio-mkopf">Rechner</div>`+elioMenuPunkt("dtneu","rechner|pv","PV-Anlage mit Speicher",'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>')+
+        elioMenuPunkt("dtneu","rechner|wallbox","Wallbox und E-Auto",'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'),
       dtq:()=>`<div class="elio-mkopf">Tabelle als ganze Karte zeigen</div>`+elioDtTabListe("dtneu","tabelle"),
       dtkm:()=>{ const r=elioAusGet(ELIO._ausAkt), k=r&&elioDtNorm(r.inhalt).karten.find(x=>x.id===elioDtSel(r)); if(!k) return ""; const q=elioDtTab(k);
         return `<div class="elio-mkopf">${esc0(k.titel||"Karte")}</div>`+(k.art==="diagramm"?elioMenuPunkt("dtpng","","Als Bild herunterladen",I_DL)+(q?elioMenuPunkt("dtqauf",q.id,`Tabelle „${esc0(q.titel)}“ öffnen`,I_TAB):elioMenuPunkt("dttabk","","Werte als Tabelle bearbeiten",I_TAB)):"")+
+          (k.art==="rechner"?(q?elioMenuPunkt("dtqauf",q.id,`Werte-Tabelle „${esc0(q.titel)}“ öffnen`,I_TAB)+elioMenuPunkt("dtrelos","","Tabelle lösen (Werte bleiben in der Karte)",I_DTQ):elioMenuPunkt("dtretab","","Werte als Tabelle (auch für Excel)",I_TAB)+`<div class="elio-mkopf">Werte aus Tabelle holen</div>`+elioDtTabListe("dtretabw","t"))+elioMenuPunkt("dtrereset","","Auf Standardwerte zurücksetzen",I_UNDO):"")+
           (k.art==="zahl"&&q?`<div class="elio-mkopf">Spalte</div>`+elioDtSpalten(q).map(s=>`<button class="elio-mi${s===k.spalte?" akt":""}" data-p="dtspalte" data-v="${esc0(s)}"><span>${esc0(s)}</span></button>`).join(""):"")+
           `<div class="elio-mtr"></div>`+elioMenuPunkt("dtschieb","-1","Nach vorne",'<path d="M12 19V5M6 11l6-6 6 6"/>')+elioMenuPunkt("dtschieb","1","Nach hinten",'<path d="M12 5v14M6 13l6 6 6-6"/>')+
           `<div class="elio-mtr"></div>`+elioMenuPunkt("dtweg","","Karte entfernen",'<path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13"/>'); },
       dtrech:()=>`<div class="elio-mkopf">So rechnen</div>`+Object.entries(ELIO_DFN).map(([f,t])=>elioMenuPunkt("dtfn",f,t,"")).join(""),
       dtquellen:()=>{ const r=elioAusGet(ELIO._ausAkt); if(!r) return ""; const K=elioDtNorm(r.inhalt).karten, M=new Map(), ohne=[];
-        K.forEach(k=>{ if(k.art==="text") return; const q=elioDtQuelle(k); if(!q){ ohne.push(k.titel||"Ohne Titel"); return; } const e=M.get(q.txt)||{q,karten:[]}; e.karten.push(k.titel||"Ohne Titel"); M.set(q.txt,e); });
+        K.forEach(k=>{ if(k.art==="text"||k.art==="rechner"&&!elioDtTab(k)) return; const q=elioDtQuelle(k); if(!q){ ohne.push(k.titel||"Ohne Titel"); return; } const e=M.get(q.txt)||{q,karten:[]}; e.karten.push(k.titel||"Ohne Titel"); M.set(q.txt,e); });
         return `<div class="elio-mkopf">Woher die Zahlen kommen</div>`+[...M.values()].map(e=>`<button class="elio-mi elio-dqmi"${e.q.id?` data-p="dtqauf" data-v="${esc0(e.q.id)}"`:""}>${sv(e.q.id?I_TAB:I_DTQ)}<span><b>${esc0(e.q.txt)}</b><small>${esc0(e.karten.join(", "))}</small></span></button>`).join("")+
           (ohne.length?`<div class="elio-mi elio-dqmi ohne">${sv('<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/>')}<span><b>Ohne Quelle</b><small>${esc0(ohne.join(", "))}</small></span></div>`:"")+(!M.size&&!ohne.length?`<div class="elio-mleer">Noch keine Zahlen</div>`:""); } },
     befehl:(r,p,v)=>{
@@ -13305,6 +13479,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       if(p==="dtqauf"){ if(elioAusGet(v)) elioAusOeffnen(v); return; }
       if(p==="dtwerte"){ const s=r.id+"/"+v; ELIO._dtWerte=ELIO._dtWerte||{}; ELIO._dtWerte[s]=!ELIO._dtWerte[s]; elioDtNeu(r); return; }
       if(p==="dtbeispiel"){ elioDtAendern(r,D=>{ Object.assign(D,elioDtBeispiel()); }); if(r.titel==="Unbenannt"){ r.titel="Beispiel-Dashboard"; elioAusSpeichern(r); elioAusKartenNeu(r); elioDtNeu(r); } return; }
+      if(p==="dtrewahl"){ const [kid,f,val]=v.split("|"); elioDtAendern(r,D=>{ const k=D.karten.find(x=>x.id===kid); if(!k) return false; k.werte=Object.assign({},k.werte,{[f]:+val}); }); return; }
+      if(p==="dtneu"&&v.startsWith("rechner|")){ elioDtAendern(r,D=>{ const k=elioDtKNorm({art:"rechner",rechner:v.split("|")[1],titel:""},D.karten); D.karten.push(k); ELIO._dtSel={r:r.id,k:k.id}; }); return; }
       if(p==="dtneu"){ const [art,id]=v.split("|"); elioDtAendern(r,D=>{ const q=id&&elioAusGet(id), k=elioDtKNorm({art,titel:art==="text"?"Notiz":q?(art==="zahl"?"":q.titel):"",tabelle:id||"",breit:art!=="zahl"},D.karten);
           if(art==="zahl"&&q){ const S=elioDtSpalten(q); k.spalte=S[0]||""; k.funktion="summe"; k.titel=S[0]?`Summe ${S[0]}`:"Kennzahl"; }
           D.karten.push(k); ELIO._dtSel={r:r.id,k:k.id}; }); return; }
@@ -13313,15 +13489,19 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       const sk=elioDtSel(r); if(!sk) return;
       if(p==="dtpng"){ const k=elioDtNorm(r.inhalt).karten.find(x=>x.id===sk); if(k) elioDtPng(r,k); return; }
       if(p==="dttabk"){ elioDtZuTabelle(r); return; }
+      if(p==="dtretab"){ const D=elioDtNorm(r.inhalt), k=D.karten.find(x=>x.id===sk); if(!k) return; const t=elioReZuTabelle(r,k); k.tabelle=t.id; r.inhalt=D; elioAusSpeichern(r); elioAusOeffnen(t.id); return; }
       elioDtAendern(r,D=>{ const i=D.karten.findIndex(x=>x.id===sk), k=D.karten[i]; if(!k) return false;
         if(p==="dttyp") k.typ=v; else if(p==="dtbreit") k.breit=!k.breit; else if(p==="dtfn") k.funktion=v; else if(p==="dtspalte"){ const alt=`${ELIO_DFN[k.funktion||"summe"].split(" ")[0]} ${k.spalte||""}`.trim(); if(!k.titel||k.titel===alt||k.titel===`Summe ${k.spalte}`) k.titel=`${ELIO_DFN[k.funktion||"summe"].split(" ")[0]} ${v}`; k.spalte=v; }
         else if(p==="dtschieb"){ const j=i+(+v); if(j<0||j>=D.karten.length) return false; D.karten.splice(i,1); D.karten.splice(j,0,k); }
-        else if(p==="dtweg"){ D.karten.splice(i,1); ELIO._dtSel=null; } else return false; }); },
+        else if(p==="dtweg"){ D.karten.splice(i,1); ELIO._dtSel=null; }
+        else if(p==="dtrereset") k.werte={}; else if(p==="dtrelos"){ k.werte=Object.assign({},k.werte,elioReWerte(k).w); delete k.tabelle; } else if(p==="dtretabw") k.tabelle=v.split("|")[1]; else return false; }); },
     aktionen:{ dtcsv:elioDtCsv, dtsvg:r=>elioDtPng(r), dttab:elioDtZuTabelle },
     elio:{ wofuer:"daten (Dashboard: Kennzahlen, Diagramme, Tabellen – jede Zahl mit Quelle)", liste:"Dashboards und Diagramme (daten)",
-      felder:{ dashboard:{type:"object",description:"nur daten: Dashboard wie bei Claude – Karten nebeneinander. Oben 2–4 Kennzahlen (art zahl), darunter Diagramme, ggf. eine Tabelle und ein kurzer Text mit der wichtigsten Erkenntnis. JEDE Karte mit Zahlen braucht quelle (woher, z. B. „vom Mitarbeiter genannt“, „Rechnung aus Tabelle X“, Datei-Name). Keine Zahlen erfinden. Sind die Zahlen in einer Tabelle dieses Chats: tabelle=id angeben – dann bleiben sie live (Diagramm: Werte kommen aus der Tabelle; Kennzahl: zusätzlich spalte + funktion). Gleiche Beschriftungen (z. B. Monate „Jan“, „Feb“) in allen Karten, damit Klick-Filter überall greift. Titel sagen, was die Karte zeigt.",
+      felder:{ dashboard:{type:"object",description:"nur daten: Dashboard wie bei Claude – Karten nebeneinander. Für PV- oder Wallbox-Berechnungen eine Karte art rechner nehmen (rechnet selbst, nichts selbst ausrechnen). Oben 2–4 Kennzahlen (art zahl), darunter Diagramme, ggf. eine Tabelle und ein kurzer Text mit der wichtigsten Erkenntnis. JEDE Karte mit Zahlen braucht quelle (woher, z. B. „vom Mitarbeiter genannt“, „Rechnung aus Tabelle X“, Datei-Name). Keine Zahlen erfinden. Sind die Zahlen in einer Tabelle dieses Chats: tabelle=id angeben – dann bleiben sie live (Diagramm: Werte kommen aus der Tabelle; Kennzahl: zusätzlich spalte + funktion). Gleiche Beschriftungen (z. B. Monate „Jan“, „Feb“) in allen Karten, damit Klick-Filter überall greift. Titel sagen, was die Karte zeigt.",
         properties:{stand:{type:"string",description:"z. B. „Stand 11.12.2026“ oder Zeitraum"},karten:{type:"array",items:{type:"object",properties:{
-          art:{type:"string",enum:["zahl","diagramm","tabelle","text"]},titel:{type:"string"},quelle:{type:"string"},breit:{type:"boolean",description:"ganze Breite (sonst halbe; Kennzahlen stehen immer als Kacheln in einer Reihe)"},
+          art:{type:"string",enum:["zahl","diagramm","tabelle","text","rechner"]},titel:{type:"string"},
+          rechner:{type:"string",enum:["pv","wallbox"],description:"rechner: Energieberechnung, rechnet selbst (Ergebnisse, Diagramme, Rechenweg). pv = PV mit Speicher/Wärmepumpe/E-Auto (Ertrag, Autarkie, Ersparnis, Amortisation); wallbox = Ladeleistung, Absicherung, Ladezeit, Spannungsfall, Kosten"},
+          werte:{type:"object",description:"rechner: nur bekannte Eingaben, fehlende = Standardwert. pv: kwp, ertrag (kWh/kWp, Süd), ausrichtung (1 Süd, 0.95 SO/SW, 0.8 Ost-West), speicher (kWh), haushalt, wp (kWh/Jahr), ekm (km/Jahr), everb (kWh/100 km), zuhause (% Tage Auto tagsüber zu Hause), strompreis (ct/kWh), verguetung (ct/kWh, leer = EEG), kosten_pv (€/kWp), kosten_sp (€/kWh), steigerung (%/Jahr), betrieb (€/Jahr). wallbox: leistung (3.7/7.4/11/22 kW), akku (kWh), von, bis (%), verlust (%), km, verbrauch (kWh/100 km), strompreis, pvanteil (%), verguetung, benzin (l/100 km), benzinpreis (€/l), laenge (m), quer (mm²), hak (A), last (kW)"},quelle:{type:"string"},breit:{type:"boolean",description:"ganze Breite (sonst halbe; Kennzahlen stehen immer als Kacheln in einer Reihe)"},
           wert:{type:"number",description:"zahl: die Kennzahl"},einheit:{type:"string"},vergleich:{type:"string",description:"zahl: z. B. „+12 % zum Vorjahr“"},trend:{type:"string",enum:["hoch","runter"]},gut:{type:"string",enum:["hoch","niedrig"],description:"zahl: ist ein steigender Wert gut (hoch) oder schlecht (niedrig, z. B. Mängel)"},
           verlauf:{type:"array",items:{type:"number"},description:"zahl: kleiner Verlauf (z. B. Monate)"},rechnung:{type:"string",description:"zahl: wie gerechnet, z. B. „Summe Jan–Dez“"},
           typ:{type:"string",enum:["balken","quer","linie","flaeche","ring"],description:"diagramm: balken=Säulen (Vergleich, Monate), quer=Balken quer (lange Namen, Rangliste), linie/flaeche=Verlauf über Zeit, ring=Anteile (eine Reihe, max. 8 Teile)"},
@@ -13344,6 +13524,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       kurz:x=>{ const D=elioDtNorm(x.inhalt), sel=elioDtSel(x);
         return (D.stand?`Stand: ${D.stand}\n`:"")+D.karten.map(k=>{ const o={...k}; if(k.art==="diagramm"&&elioDtTab(k)){ const d=elioDtKDaten(k); o.beschriftungen=d.beschriftungen; o.reihen=d.reihen; o.hinweis="Werte live aus Tabelle – dort ändern"; }
           if(k.art==="zahl"&&elioDtTab(k)){ const W=elioDtKWert(k); o.wert=W.wert; o.rechnung=W.rechnung; }
+          if(k.art==="rechner") Object.assign(o,elioReKurz(k));
           return (k.id===sel?"[VOM MITARBEITER AUSGEWÄHLT] ":"")+JSON.stringify(o); }).join("\n").slice(0,6000); } } });
   /* Elio-Modul Dokument – Texteditor mit Absatzformaten, Tabellen, PDF- und Word-Export. Teile: elioDkHTML (Ansicht), elioDkNach (nach dem Einsetzen), elioDkBefehl (Pille unten), elioDkPdf/elioDkWord (Export).
      Wird von tools/build.py automatisch in src/elio.js eingesetzt (gleicher Gültigkeitsbereich). Stil: dokument.css */
@@ -15075,7 +15256,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.292 · 11.12.2026";
+const APP_VERSION="1.97.293 · 11.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};

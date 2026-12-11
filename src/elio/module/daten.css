@@ -72,3 +72,32 @@
     .elio-dtleer .elio-fk{width:44px;height:44px;border-radius:12px}.elio-dtleer .elio-fk svg{width:24px;height:24px}
     .elio-dtleer b{font-size:16px}.elio-dtleer p{margin:0;max-width:440px;font-size:13.5px;line-height:1.45;color:var(--on-sv,#4A4D55)}
     .elio-dtlk{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;justify-content:center}.elio-dtlk svg{width:16px;height:16px}
+    /* Rechner-Karten (PV, Wallbox): links Eingaben, rechts Ergebnisse; schmal untereinander */
+    .elio-rzbadge{font-size:11px;font-weight:650;color:var(--on-sv,#4A4D55);background:var(--sc-high,#E8E9ED);border-radius:8px;padding:3px 8px;white-space:nowrap}
+    .elio-rzw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+    @container (min-width:640px){.elio-rzw{grid-template-columns:minmax(250px,300px) minmax(0,1fr)}}
+    .elio-rzf{display:flex;flex-direction:column;gap:10px}
+    .elio-rzg{background:var(--surface,#fff);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+    .elio-rzgt{font-size:11.5px;font-weight:700;color:var(--on-sv,#4A4D55);text-transform:uppercase;letter-spacing:.04em;margin:2px 0 4px}
+    .elio-rzi{display:flex;align-items:center;gap:8px;min-height:32px;font-size:12.5px;color:var(--on-surface,#1b1b1f);cursor:default}
+    .elio-rzi>span{flex:1;min-width:0}.elio-rzi>span small{color:var(--on-sv,#4A4D55)}
+    .elio-rzi input{width:78px;height:28px;border:0;border-radius:8px;background:var(--sc-low,#F5F5F7);color:var(--on-surface,#1b1b1f);font:600 12.5px var(--font,system-ui,sans-serif);text-align:right;padding:0 8px;outline:0;font-variant-numeric:tabular-nums}
+    .elio-rzi input:focus{background:var(--sc-high,#E8E9ED)}.elio-rzi input::placeholder{color:var(--on-sv,#4A4D55);opacity:.65;font-weight:500}.elio-rzi input:disabled{opacity:.7}
+    .elio-rzi em{font-style:normal;width:62px;font-size:11.5px;color:var(--on-sv,#4A4D55)}
+    .elio-rzwahl{display:flex;gap:2px;padding:2px;border-radius:9px;background:var(--sc-low,#F5F5F7)}
+    .elio-rzwahl button{height:26px;padding:0 8px;border:0;border-radius:7px;background:transparent;color:var(--on-sv,#4A4D55);font:600 12px var(--font,system-ui,sans-serif);cursor:pointer}
+    .elio-rzwahl button.akt{background:var(--sc-highest,#E2E3E8);color:var(--on-surface,#1b1b1f)}.elio-rzwahl button:disabled{cursor:default}
+    .elio-rzr{min-width:0;display:flex;flex-direction:column;gap:12px}
+    .elio-rzkp{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+    .elio-rzk{background:var(--surface,#fff);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:1px;min-width:0}
+    .elio-rzk small{font-size:11.5px;color:var(--on-sv,#4A4D55);font-weight:600}
+    .elio-rzk b{font-size:20px;font-weight:700;color:var(--on-surface,#1b1b1f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.elio-rzk b i{font-style:normal;font-size:12px;font-weight:600;margin-left:3px;color:var(--on-sv,#4A4D55)}
+    .elio-rzk em{font-style:normal;font-size:11px;color:var(--on-sv,#4A4D55)}.elio-rzk.warn em{color:var(--dschl);font-weight:650}
+    .elio-rzch{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+    @container (min-width:760px){.elio-rzch{grid-template-columns:repeat(2,minmax(0,1fr))}.elio-rzc.breit{grid-column:1/-1}}
+    .elio-rzc{background:var(--surface,#fff);border-radius:12px;padding:8px 10px;min-width:0;--dqbg:var(--surface,#fff)}.elio-rzt{font-size:12.5px;font-weight:650;margin-bottom:4px;color:var(--on-surface,#1b1b1f)}
+    .elio-rzhin{margin:0;padding:0 0 0 16px;font-size:12px;line-height:1.45;color:var(--on-sv,#4A4D55)}
+    .elio-rzweg{background:var(--surface,#fff);border-radius:12px;padding:8px 10px;font-size:12px}
+    .elio-rzweg summary{cursor:pointer;font-weight:650;color:var(--on-surface,#1b1b1f)}
+    .elio-rzweg div{display:flex;flex-direction:column;gap:1px;padding:6px 0;border-top:1px solid color-mix(in srgb,var(--on-surface,#1b1b1f) 8%,transparent)}
+    .elio-rzweg div span{color:var(--on-sv,#4A4D55)}.elio-rzweg div b{font-weight:600;color:var(--on-surface,#1b1b1f);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
