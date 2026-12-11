@@ -1397,7 +1397,7 @@
     const leiste=POP&&btn.closest&&btn.closest(".elio-draw"), unten=btn.closest&&btn.closest("#elio-pill,.elio-pill,.elio-ein,.elio-eingabe,.elio-tbar,.elio-ptool,.elio-pwz")||key==="slash"||key==="bezug"||/^p-/.test(key);
     let left, top;
     if(leiste){ const dr=leiste.getBoundingClientRect(); left=dr.right-pr.left+6; top=r.top-pr.top-5; if(top+mh>pr.height-rand) top=pr.height-rand-mh; }
-    else { const rechts=key==="akt"||/^plm-/.test(key)||(key==="geraet"&&r.left-pr.left>=300);
+    else { const rechts=key==="akt"||key==="bdlm"||/^plm-/.test(key)||(key==="geraet"&&r.left-pr.left>=300);
       left=rechts?r.right-pr.left-mw:r.left-pr.left;
       const oben=r.top-pr.top-mh-6, drunter=r.bottom-pr.top+6;
       top=unten?(oben>=rand?oben:drunter):(drunter+mh<=pr.height-rand?drunter:Math.max(rand,oben)); }
@@ -1493,11 +1493,46 @@
       else b=`<pre class="elio-dpre">${esc0(d.text)}</pre>`;
       return `<div class="elio-rdat">${b}</div>`; }
     return `<div class="elio-sleer"><b>${esc0(d.name)}</b><p>Für dieses Format gibt es noch keine Vorschau.</p></div>`; }
+  /* ---------- Bildansicht (Max 11.12.2026, Vorbild Claude, docs/claude-werkzeuge.md §7): Format links, Zoom-Menü,
+     Herunterladen im echten Format, „Als Bild kopieren“ – Bild ohne Rahmen/Hintergrundkasten ---------- */
+  const ELIO_BZ_STUFEN=[10,25,33,50,67,75,90,100,110,125,150,175,200,250,300,400,500];
+  function elioBildInfo(r){ const d=r.d||{}, url=r.typ==="bild"?r.url:(r.blob=r.blob||elioB64Url(d.b64,d.media));
+    let mime=d.media||""; const m=/^data:([^;,]+)/.exec(String(url||"")); if(!mime&&m) mime=m[1];
+    const ext=(String(d.name||"").split(".").pop()||"").toLowerCase(), sub=(mime.split("/")[1]||ext||"png").toLowerCase();
+    const fmt=({jpeg:"JPG",jpg:"JPG","svg+xml":"SVG",svg:"SVG",png:"PNG",webp:"WEBP",gif:"GIF",heic:"HEIC",bmp:"BMP"})[sub]||sub.toUpperCase();
+    const endung=fmt==="JPG"?"jpg":fmt.toLowerCase(), basis=String(d.name||r.titel||"Bild").replace(/\.[a-z0-9]+$/i,"");
+    return {url,mime:mime||"image/"+sub,fmt,datei:basis+"."+endung}; }
+  function elioBildHTML(r,extra){ const b=elioBildInfo(r), z=r.zoom||0;
+    return `<div class="elio-rbar elio-bbar"><span class="elio-bfmt">${esc0(b.fmt)}</span><span class="elio-sp"></span>
+      <button class="elio-bzoom" data-elio="bzoom" data-id="${r.id}" title="Zoom"><span id="elio-bzw">${z?z+" %":"100 %"}</span>${sv(I_CHEV)}</button>
+      <div class="elio-bdl"><a class="elio-bdl1" href="${esc0(b.url)}" download="${esc0(b.datei)}" title="Herunterladen">${sv(I_DL)}<span>Als ${esc0(b.fmt)} herunterladen</span></a><button class="elio-bdl2" data-elio="bdlm" data-id="${r.id}" title="Weitere Optionen">${sv(I_CHEV)}</button></div>${extra||""}</div>
+      <div class="elio-bild${z?" zoom":""}" id="elio-bild"><img src="${esc0(b.url)}" alt="" draggable="false"${z?` style="width:auto;height:auto"`:""}></div>`; }
+  /* nach dem Einsetzen: echte Größe für den Zoom setzen und bei „An Ansicht anpassen“ den tatsächlichen Wert anzeigen */
+  function elioBildNach(r){ const w=document.getElementById("elio-bild"), img=w&&w.querySelector("img"); if(!img) return;
+    const los=()=>{ const nw=img.naturalWidth||1, nh=img.naturalHeight||1;
+      if(r.zoom){ img.style.width=Math.round(nw*r.zoom/100)+"px"; img.style.height=Math.round(nh*r.zoom/100)+"px"; }
+      else { const f=Math.min(1,w.clientWidth/nw,w.clientHeight/nh); r._fit=Math.max(1,Math.round(f*100)); const l=document.getElementById("elio-bzw"); if(l) l.textContent=r._fit+" %"; } };
+    if(img.complete&&img.naturalWidth) los(); else img.addEventListener("load",los,{once:true}); }
+  function elioBildZoom(r,z){ r.zoom=z?Math.max(10,Math.min(500,z)):0; elioDMenuZu(); elioSeiteFill(); }
+  function elioBildZoomMenuHTML(r){ const akt=r.zoom||r._fit||100, Z=ELIO_BZ_STUFEN;
+    const mehr=Z.find(x=>x>akt), weniger=[...Z].reverse().find(x=>x<akt);
+    return `<button class="elio-mi" data-elio="bzset" data-id="${r.id}" data-z="${mehr||""}"${mehr?"":" disabled"}><span>Vergrößern</span></button>
+      <button class="elio-mi" data-elio="bzset" data-id="${r.id}" data-z="${weniger||""}"${weniger?"":" disabled"}><span>Verkleinern</span></button><div class="elio-mtr"></div>
+      <button class="elio-mi${r.zoom?"":" akt"}" data-elio="bzset" data-id="${r.id}" data-z="0"><span>An Ansicht anpassen</span></button>
+      ${[50,75,100,150,200].map(x=>`<button class="elio-mi${r.zoom===x?" akt":""}" data-elio="bzset" data-id="${r.id}" data-z="${x}"><span>${x} %</span></button>`).join("")}`; }
+  async function elioBildKopieren(r){ const b=elioBildInfo(r); elioDMenuZu();
+    try{ let blob=await (await fetch(b.url)).blob();
+      if(blob.type!=="image/png"){ const bm=await createImageBitmap(blob), c=document.createElement("canvas"); c.width=bm.width; c.height=bm.height; c.getContext("2d").drawImage(bm,0,0);
+        blob=await new Promise(res=>c.toBlob(res,"image/png")); }
+      await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]); if(typeof toast==="function") toast("Bild kopiert"); }
+    catch(e){ if(typeof toast==="function") toast("Kopieren ging nicht – der Browser hat es nicht erlaubt"); } }
   function elioReiterInhalt(r){
     if(r.typ==="aus") return elioAusInhalt(r);
     { const m=elioModulReiter(r.typ); if(m) return m.reiter.html(r); }
-    if(r.typ==="bild") return `<div class="elio-rbar"><b class="elio-rt">${esc0(r.titel)}</b><span class="elio-sp"></span><a class="elio-kb2" href="${esc0(r.url)}" download="${esc0(r.titel)}.jpg" title="Herunterladen">${sv(I_DL)}</a></div><div class="elio-rbild"><img src="${esc0(r.url)}" alt=""></div>`;
-    const d=r.d||{}; const inh=elioDateiHTML(d,r);
+    if(r.typ==="bild") return elioBildHTML(r);
+    const d=r.d||{};
+    if(d.b64&&/^image\//.test(d.media||"")&&!/svg/.test(d.media||"")) return elioBildHTML(r,`<button class="elio-kb2" data-elio="dgross" data-id="${r.id}" title="Groß öffnen">${sv(I_GROSS)}</button>`);
+    const inh=elioDateiHTML(d,r);
     const _dm=ELIO_MODULE.find(m=>m.datei&&m.datei.kann(d));
     return `<div class="elio-rbar"><b class="elio-rt">${esc0(d.name||r.titel)}</b><small>${esc0(elioGroesse(d.size))}</small><span class="elio-sp"></span>${_dm?`<button class="elio-akn" data-elio="dmodul" data-art="${_dm.art}" data-id="${r.id}" title="${esc0(_dm.datei.titel)}">${sv(_dm.datei.ic)}<span>${esc0(_dm.datei.text)}</span></button>`:""}<button class="elio-kb2" data-elio="dgross" data-id="${r.id}" title="Groß öffnen">${sv(I_GROSS)}</button></div>${inh}`; }
   function elioReiterNach(r){ const d=r.d||{}, ext=(String(d.name).split(".").pop()||"").toLowerCase(); if(!(d.b64&&(ext==="xlsx"||ext==="xlsm"))) return;
@@ -1520,6 +1555,7 @@
     const SI=s.querySelector(".elio-sinhalt");
     if(!(akt&&akt.typ==="aus"&&SI.dataset.mount===akt.id&&SI.firstChild)){ elioAusAbbau(); SI.innerHTML=akt?elioReiterInhalt(akt):elioSeiteLeerHTML(); SI.dataset.mount=akt?akt.id:""; SI.classList.toggle("aus",!!(akt&&akt.typ==="aus")); if(akt&&akt.typ==="aus") elioAusNach(akt); }
     if(akt&&akt.typ==="datei") elioReiterNach(akt);
+    if(akt&&(akt.typ==="bild"||(akt.typ==="datei"&&akt.d&&akt.d.b64&&/^image\//.test(akt.d.media||"")))) elioBildNach(akt);
     ELIO_MODULE.forEach(m=>{ if(m.reiter&&m.reiter.nach) m.reiter.nach(akt); });
     elioGriff(); elioKopfFill(); elioUiSichern(); }
   /* Seitenbereich-Breite: gemerkte Breite, aber nie so breit, dass der Chat unter 440px fällt (Max 10.12.2026: Chat muss sichtbar bleiben) */
@@ -2332,6 +2368,11 @@
     if(a==="seitevoll"){ ELIO.seiteVoll=!ELIO.seiteVoll; elioSeiteFill(); return; }
     if(a==="reiter"){ if(e.target.closest&&e.target.closest(".elio-rex")) return; ELIO.reiterAkt=t.dataset.id; const r=(ELIO.reiter||[]).find(x=>x.id===t.dataset.id), mr=elioModulReiter(r&&r.typ); if(mr&&mr.reiter.aktiviert) mr.reiter.aktiviert(r); elioSeiteFill(); return; }
     if(a==="reiterzu"){ if(e.stopPropagation) e.stopPropagation(); elioReiterZu(t.dataset.id); return; }
+    if(a==="bzoom"||a==="bdlm"||a==="bzset"||a==="bkopie"){ const r=(ELIO.reiter||[]).find(x=>x.id===t.dataset.id); if(!r) return;
+      if(a==="bzoom"){ elioSlMenu("bzoom",elioBildZoomMenuHTML(r),t); return; }
+      if(a==="bdlm"){ elioSlMenu("bdlm",`<button class="elio-mi" data-elio="bkopie" data-id="${r.id}">${sv(I_BILD)}<span>Als Bild kopieren</span></button>`,t); return; }
+      if(a==="bzset"){ if(t.disabled) return; elioBildZoom(r,+t.dataset.z||0); return; }
+      if(a==="bkopie"){ elioBildKopieren(r); return; } }
     if(a==="dgross"){ const r=(ELIO.reiter||[]).find(x=>x.id===t.dataset.id); if(r&&r.d) elioOeffneDatei(r.d); return; }
     if(a==="msgbild"){ elioDMenuZu(); const m=ELIO.verlauf[+t.dataset.mi], u=m&&m.bilder&&m.bilder[+t.dataset.bi]; if(!u) return; if(POP) elioSeiteAuf({typ:"bild",titel:"Foto "+(+t.dataset.bi+1),url:u,key:"b"+t.dataset.mi+"-"+t.dataset.bi}); return; }
     if(a==="grp"){ ELIO.grpZu=ELIO.grpZu||{}; ELIO.grpZu[t.dataset.k]=!ELIO.grpZu[t.dataset.k]; try{ localStorage.setItem("elio_grp",JSON.stringify(ELIO.grpZu)); }catch(_){} elioEinstGeaendert(); elioDrawFill(); return; }
