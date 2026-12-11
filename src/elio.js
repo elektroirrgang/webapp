@@ -1911,8 +1911,8 @@
     const sk=document.getElementById("elio-synck"); if(sk) sk.outerHTML=elioSyncKarteHTML();
     const e=document.getElementById("elio-sync"); if(!e) return; const [t,h]=elioSyncText(), x=(ELIO.sync||{}).s||"lokal";
     e.dataset.s=x; const b=e.querySelector("b"), sm=e.querySelector("small"); if(b) b.textContent=t; if(sm) sm.textContent=h; }
-  /* Start, alle 30 s und beim Zurückkommen ins Fenster abgleichen */
-  setTimeout(()=>elioAbgleich(false),2500); setInterval(()=>{ if(!document.hidden) elioAbgleich(false); },30000);
+  /* Start, alle 10 s (Max 11.12.2026) und beim Zurückkommen ins Fenster abgleichen */
+  setTimeout(()=>elioAbgleich(false),2500); setInterval(()=>{ if(!document.hidden) elioAbgleich(false); },10000);
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden) elioAbgleichBald(); });
   function elioAusDefault(art){ return elioModulVon(art).leer(); }
   function elioAusNeu(art,titel,inhalt,offen,von){ if(!elioModulVon(art)) return null; if(!ELIO.chatId) ELIO.chatId="c"+Date.now();
