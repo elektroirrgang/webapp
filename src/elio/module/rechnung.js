@@ -27,7 +27,7 @@
       if(n==="left"||n==="right"||n==="big"||n==="Big"||n==="displaystyle") return "";
       if(n==="quad"||n==="qquad") return " ";
       if(ELIO_RK_FN.includes(n)) return `<span class="rk-fn">${n}</span> `;
-      if(ELIO_GR[n]) return ELIO_GR[n];
+      if(ELIO_GR[n]){ if(/\p{L}/u.test(ELIO_GR[n])&&s[i]===" "&&/\p{L}/u.test(s[i+1]||"")) i++; return ELIO_GR[n]; } /* „\Delta U“ → „ΔU“ wie in LaTeX */
       return esc0(n); }
     function folge(ende){ let h=""; while(i<s.length){ const c=s[i];
         if(ende&&c===ende){ i++; return h; }
@@ -52,7 +52,10 @@
   const elioRkName=t=>String(t||"").replace(/\\([A-Za-z]+)/g,(x,n)=>ELIO_GR[n]&&/[^\x00-\x7f]/.test(ELIO_GR[n])?ELIO_GR[n]:n).replace(/[{}\s\\]/g,"");
   const elioRkZahl=t=>{ const m=String(t||"").replace(/ | /g,"").match(/-?\d[\d.]*(?:,\d+)?(?:e-?\d+)?|-?,\d+/i); if(!m) return NaN; let z=m[0]; if(z.includes(",")) z=z.replace(/\./g,"").replace(",","."); return parseFloat(z); };
   /* Ausdruck exakt rechnen – Zahlen mit Punkt, + − * / ^, Klammern, Funktionen (Winkel in Grad), Namen aus „gegeben“ und früheren Ergebnissen */
-  function elioRkRechne(ausdr,V){ const s=String(ausdr||"").replace(/[·×]/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/√/g,"sqrt").replace(/²/g,"^2").replace(/³/g,"^3"); let i=0;
+  function elioRkRechne(ausdr,V){ let s=String(ausdr||"").replace(/[·×]/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/√/g,"sqrt").replace(/²/g,"^2").replace(/³/g,"^3"); let i=0;
+    /* Namen mit Komma oder Leerzeichen (I_A,Δ · Z_S,max) vorher durch Platzhalter ersetzen – längste zuerst */
+    const W={}; if(V) Object.keys(V).filter(k=>/[^\p{L}\p{N}_]/u.test(k)).sort((a,b)=>b.length-a.length).forEach((k,n)=>{ const e=k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+      s=s.replace(new RegExp(`(?<![\\p{L}\\p{N}_])${e}(?![\\p{L}\\p{N}_])`,"gu"),()=>{ W["ꞏn"+n]=V[k]; return "ꞏn"+n; }); }); V=Object.assign({},V,W);
     const G=Math.PI/180, F={sqrt:Math.sqrt,wurzel:Math.sqrt,cbrt:Math.cbrt,sin:x=>Math.sin(x*G),cos:x=>Math.cos(x*G),tan:x=>Math.tan(x*G),asin:x=>Math.asin(x)/G,acos:x=>Math.acos(x)/G,atan:x=>Math.atan(x)/G,
       arcsin:x=>Math.asin(x)/G,arccos:x=>Math.acos(x)/G,arctan:x=>Math.atan(x)/G,ln:Math.log,log:Math.log10,lg:Math.log10,exp:Math.exp,abs:Math.abs,min:Math.min,max:Math.max};
     const sp=()=>{ while(s[i]===" ") i++; };
@@ -60,7 +63,7 @@
       if(c==="("){ i++; const v=sum(); sp(); if(s[i]===")") i++; return v; }
       if(c==="-"){ i++; return -pot(); } if(c==="+"){ i++; return pot(); }
       const z=s.slice(i).match(/^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/i); if(z){ i+=z[0].length; return parseFloat(z[0]); }
-      const n=s.slice(i).match(/^[\p{L}_][\p{L}\p{N}_]*/u); if(n){ i+=n[0].length; const k=n[0]; sp();
+      const n=s.slice(i).match(/^[\p{L}_ꞏ][\p{L}\p{N}_ꞏ]*/u); if(n){ i+=n[0].length; const k=n[0]; sp();
         if(s[i]==="("&&F[k.toLowerCase()]){ i++; const A=[sum()]; sp(); while(s[i]===","||s[i]===";"){ i++; A.push(sum()); sp(); } if(s[i]===")") i++; return F[k.toLowerCase()](...A); }
         if(k==="pi"||k==="π") return Math.PI; if(V&&V[k]!=null) return V[k]; throw new Error("Unbekannt: "+k); }
       throw new Error("Zeichen „"+(c||"Ende")+"“"); };
@@ -87,9 +90,9 @@
       return `<div class="rk-e${note&&wert!=null?" rk-korr":""}">${name?elioFormel(name)+" = ":""}${wert!=null?elioRkFmt(wert)+(einh?" "+elioFormel(einh):""):elioFormel(rest)}</div>${note?`<div class="rk-note">${note}</div>`:""}`; };
     const st=K.schritte.map((x,n)=>{ let h="", ausdr="";
       x.z.forEach(([k,w])=>{ if(k==="formel"||k==="einsetzen") h+=`<div class="rk-f">${elioFormel(w)}</div>`; else if(k==="rechne") ausdr=w; else if(k==="ergebnis"){ h+=ergebnis(w,ausdr); ausdr=""; } else if(k==="hinweis") h+=`<div class="rk-hw">${elioFormel(w)}</div>`; });
-      return `<div class="rk-s"><div class="rk-n">${n+1}</div><div class="rk-i">${x.titel?`<div class="rk-t">${esc0(x.titel)}</div>`:""}${h}</div></div>`; }).join("");
+      return `<div class="rk-s"><div class="rk-n">${n+1}</div><div class="rk-i">${x.titel?`<div class="rk-t">${elioFormel(x.titel)}</div>`:""}${h}</div></div>`; }).join("");
     const fz=K.fazit?`<div class="rk-erg rk-${K.fazit.st}"><span class="rk-dot"></span><div><b>${elioFormel(K.fazit.text)}</b>${K.fazit.unter?`<small>${elioFormel(K.fazit.unter)}</small>`:""}</div></div>`:"";
-    return `<div class="rk">${K.titel?`<div class="rk-kopf"><b>${esc0(K.titel)}</b>${K.unter?`<span>${esc0(K.unter)}</span>`:""}</div>`:""}${K.gegeben.length?`<div class="rk-geg">${K.gegeben.map(g=>`<span>${elioFormel(g)}</span>`).join("")}</div>`:""}${st}${fz}${offen&&!fz?`<div class="rk-bau">Rechnung wird aufgebaut …</div>`:""}</div>`; }
+    return `<div class="rk">${K.titel?`<div class="rk-kopf"><b>${elioFormel(K.titel)}</b>${K.unter?`<span>${elioFormel(K.unter)}</span>`:""}</div>`:""}${K.gegeben.length?`<div class="rk-geg">${K.gegeben.map(g=>`<span>${elioFormel(g)}</span>`).join("")}</div>`:""}${st}${fz}${offen&&!fz?`<div class="rk-bau">Rechnung wird aufgebaut …</div>`:""}</div>`; }
   const ELIO_RK_REGEL=`\n\nRECHNEN: Rechnest du etwas (Elektrotechnik, Leistung, Spannungsfall, Widerstände, Kosten …), zeig es als Rechenkarte – ein Block, Zeile für Zeile „schlüssel: wert“:
 \`\`\`rechnung
 titel: Spannungsfall | Wechselstrom, Kupfer
