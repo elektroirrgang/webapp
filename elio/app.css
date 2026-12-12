@@ -1667,8 +1667,6 @@ button.vg-z{cursor:pointer;-webkit-tap-highlight-color:transparent} button.vg-z:
   .vt.tr .vs{min-height:0}
   .vt.tr .vs-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;align-items:start}
   .vt.tr .vs-leer{margin:2px 6px 6px}
-  .pt-w{grid-template-columns:1fr}
-  .pt-o{position:static}
 }
 @container (max-width:760px){ .pt-g{overflow-x:auto} }
 @media (max-width:1023.98px){.vp{width:auto;left:0;border-radius:0;z-index:45}}
@@ -4589,6 +4587,31 @@ body.vff-an{overflow:hidden}
 .vp-elio-b{display:flex;flex-wrap:wrap;gap:6px}
 .vp-elio-b button{border:0;border-radius:14px;padding:7px 12px;background:var(--surface);color:var(--on-surface);font:inherit;font-size:12.5px;font-weight:650;cursor:pointer}
 @media (hover:hover) and (pointer:fine){:where(html:not(.per-finger)) .vp-elio-b button:hover{background:var(--sc-highest)}}
+
+/* Plantafel 2 (Max 12.12.2026): Suche schmaler, Woche in der Kopfzeile, Spalten passen sich der Breite an (nichts läuft seitlich raus),
+   bei wenig Platz liegt „Noch einzuplanen“ als Leiste über der Tafel */
+@media (min-width:1024px){.narrow.vg .bib-kopf>.search{flex:0 1 520px}.narrow.vg .bib-kopf .ans-seg{margin-left:auto}}
+.bib-kopf .pt-kopf{display:flex;align-items:center;gap:6px;flex:none}
+.pt-kw{display:flex;flex-direction:column;align-items:center;line-height:1.15;min-width:92px}
+.pt-kw b{font-size:15px}.pt-kw span{font-size:12px;color:var(--on-sv)}
+.pt-heute{border:0;height:40px;padding:0 14px;border-radius:20px;background:var(--sc-high);color:var(--on-surface);font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+.pt .pt-w{grid-template-columns:minmax(0,1fr) 250px}
+.pt .pt-g{grid-template-columns:minmax(120px,160px) repeat(5,minmax(0,1fr))}
+
+.pt .pt-p b{font-size:13.5px}
+.pt .pt-z{min-height:84px;min-width:0}
+.pt .pt-c{min-width:0}
+.pt-hier{justify-content:center;flex:1;opacity:.6!important} .pt-hier .ic{width:20px!important;height:20px!important}
+.pt-ok{flex-wrap:wrap}.pt-ok small{flex-basis:100%;font-size:12px;color:var(--on-sv)}
+.pt-ol{display:flex;flex-direction:column;gap:8px}
+@container (max-width:1180px){
+  .pt .pt-w{grid-template-columns:minmax(0,1fr)}
+  .pt .pt-o{order:-1;position:static;flex-direction:row;align-items:stretch;gap:10px}
+  .pt .pt-ok{flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:4px;flex:none;width:130px;padding:6px}
+  .pt .pt-ok>*{flex:none!important}
+  .pt .pt-ol{flex-direction:row;overflow-x:auto;flex:1;padding-bottom:2px}
+  .pt .pt-oc{flex:0 0 230px}
+}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
