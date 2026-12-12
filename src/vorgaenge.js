@@ -263,14 +263,15 @@ function vgDialog(v){ vgE=v?JSON.parse(JSON.stringify(v)):{id:null,kundeName:"",
 /* ===== Aus Stichpunkten einen sauberen Vorgang machen – ohne KI, mit festen Regeln (Max 12.12.2026) ===== */
 const VG_FACH=[[/\b(fi|fi-schalter|fehlerstrom\w*|rcd)\b.*\b(fliegt|fällt|springt|löst|raus|aus)\b|\b(fliegt|springt)\b.*\b(fi|rcd)\b/i,"RCD (FI) löst aus"],
   [/\b(sicherung|automat|ls)\b.*\b(fliegt|fällt|springt|raus|löst)\b/i,"Leitungsschutzschalter löst aus"],
-  [/\bkein(en)? strom\b|\bstrom (ist )?weg\b|\bstromausfall\b/i,"Stromausfall"],
+  [/\bkein(en)? strom\b|\bstrom (ist )?weg\b|\bstromausfall\b/i,m=>`Stromausfall${vgOrt(m)}`],
+  [/\b(baustelle|vor ort|beim kunden)\b.*\b(angucken|anschauen|ansehen|besichtig\w*)\b|\bbesichtigung\b/i,m=>`Besichtigung vor Ort${/mit (dem )?kunden?/i.test(m.input)?" mit dem Kunden":""}`],
   [/\b(steckdose\w*)\b.*\b(geht nicht|kaputt|defekt|ohne strom|tot|funktioniert nicht)\b/i,m=>`${vgGross(m[1])}${vgOrt(m)} ohne Funktion`],
   [/\b(licht|lampe\w*|leuchte\w*)\b.*\bflacker\w*/i,m=>`Beleuchtung${vgOrt(m)} flackert`],
   [/\b(licht|lampe\w*|leuchte\w*)\b.*\b(geht nicht|kaputt|defekt|aus|funktioniert nicht)\b/i,m=>`Beleuchtung${vgOrt(m)} ohne Funktion`],
   [/\b(riecht|schmor\w*|verbrannt|kokel\w*)\b/i,"Brandgeruch / Schmorstelle – sofort prüfen"],
   [/\b(?:will|möchte|braucht|hätte gerne?|wünscht)\b.*\b(?:angebot|kostenvoranschlag)\b(?:\s+(?:für|über)\s+(?:eine?n?\s+|die\s+|das\s+|den\s+)?(.+))?/i,m=>m[1]?`Angebot gewünscht: ${vgNomen(m[1])}`:"Angebot gewünscht"]];
 /* häufige Hauptwörter groß schreiben, damit Stichpunkte sauber aussehen */
-const VG_NOMEN="steckdose steckdosen herd küche bad wallbox garage keller garten wohnzimmer schlafzimmer flur licht lampe lampen leuchte leuchten sicherung zählerschrank verteiler unterverteilung haus wohnung dach terrasse außensteckdose außenlicht bewegungsmelder rauchmelder klingel sprechanlage heizung wärmepumpe durchlauferhitzer boiler waschmaschine trockner kühlschrank backofen spülmaschine fernseher netzwerk router kamera solaranlage speicher strom spannung kabel leitung schalter dimmer jalousie rollladen markise auto ladestation".split(" ");
+const VG_NOMEN="zähler zählerplatz praxis neubau altbau raum räume zimmer prüfung geräte gerät kunde kunden anlage süden norden osten westen nachbarn nachbar präsenzmelder baustelle heizungsbauer woche tag montag dienstag mittwoch donnerstag freitag samstag märz april mai juni juli august september oktober november dezember januar februar termin angebot rechnung auftrag fi sicherungskasten treppenhaus halle werkstatt büro gäste wc carport einfahrt laden verkaufsraum steckdose steckdosen herd küche bad wallbox garage keller garten wohnzimmer schlafzimmer flur licht lampe lampen leuchte leuchten sicherung zählerschrank verteiler unterverteilung haus wohnung dach terrasse außensteckdose außenlicht bewegungsmelder rauchmelder klingel sprechanlage heizung wärmepumpe durchlauferhitzer boiler waschmaschine trockner kühlschrank backofen spülmaschine fernseher netzwerk router kamera solaranlage speicher strom spannung kabel leitung schalter dimmer jalousie rollladen markise auto ladestation".split(" ");
 function vgNomen(t){ return String(t).replace(/[\wäöüß]+/gi,w=>VG_NOMEN.includes(w.toLowerCase())?vgGross(w.toLowerCase()):w); }
 const VG_ETIK_REGEL={knx:/\bknx\b|\bbus\b|präsenz|tastsensor|smart ?home|aktor/i,wallbox:/wallbox|ladestation|lades[äa]ule|e-?auto|elektroauto|laden des autos/i,
   echeck:/e-?check|dguv|v3\b|prüfung|prüfen|wiederholungsprüfung|messung/i,pv:/\bpv\b|photovoltaik|solar|wechselrichter|speicher|balkonkraftwerk|modul/i,
@@ -278,9 +279,12 @@ const VG_ETIK_REGEL={knx:/\bknx\b|\bbus\b|präsenz|tastsensor|smart ?home|aktor/
   angebot:/angebot|kostenvoranschlag|was kostet|preis|kalkul/i};
 const VG_DRINGEND=/\bdringend\b|\bsofort\b|\bnotfall\b|kein strom|stromausfall|riecht|schmor|verbrannt|funken|heute noch/i;
 const vgGross=t=>t?t.charAt(0).toUpperCase()+t.slice(1):t;
-function vgOrt(m){ const o=String(m.input||m).match(/\b(?:in der|im|in|am|an der)\s+([A-ZÄÖÜ][\wäöüß-]+(?:\s+[A-ZÄÖÜ][\wäöüß-]+)?)/); return o?` ${o[0].replace(/^in der /i,"in der ").replace(/^im /i,"im ")}`:""; }
+const VG_RAUM="flur bad küche keller garage garten wohnzimmer schlafzimmer kinderzimmer büro dach dachboden terrasse treppenhaus halle werkstatt gäste-wc wc esszimmer hauswirtschaftsraum hwr carport einfahrt laden verkaufsraum praxis".split(" ");
+function vgOrt(m){ const t=String(m.input||m), g=t.match(/\bim ganzen haus\b/i); if(g) return " im ganzen Haus";
+  const o=t.match(/\b(in der|im|in|am|an der|auf der|auf dem)\s+([a-zäöüß-]+)/i); return o&&VG_RAUM.includes(o[2].toLowerCase())?` ${o[1].toLowerCase()} ${vgGross(o[2].toLowerCase())}`:""; }
 function vgPunktSauber(z){ let t=String(z||"").replace(/^\s*([-–•*·]|\d+[.)])\s*/,"").replace(/\s+/g," ").trim(); if(!t) return "";
   for(const [re,neu] of VG_FACH){ const m=t.match(re); if(m){ const r=typeof neu==="function"?neu(Object.assign(m,{input:t})):neu; return vgGross(r); } }
+  t=t.replace(/\b(\d+(?:[.,]\d+)?)\s*kwh\b/gi,"$1 kWh").replace(/\b(\d+(?:[.,]\d+)?)\s*kw\b/gi,"$1 kW").replace(/\be-?auto\b/gi,"E-Auto").replace(/\be-?check\b/gi,"E-Check").replace(/\bdguv\s*v\s*3\b/gi,"DGUV V3").replace(/\bpv[- ]anlage\b/gi,"PV-Anlage").replace(/\bapz\b/gi,"APZ").replace(/\bhak\b/gi,"HAK");
   return vgGross(vgNomen(t).replace(/\bfi\b/gi,"FI").replace(/\bls\b/gi,"LS").replace(/\bpv\b/gi,"PV").replace(/\bknx\b/gi,"KNX").replace(/\buv\b/gi,"UV")); }
 function vgPunkte(txt){ return String(txt||"").split(/\n|;|(?:\s+-\s+)/).map(x=>x.trim()).filter(Boolean); }
 function vgdAuswerten(){ const ta=document.getElementById("f_vgAnliegen"), aus=document.getElementById("vgdAus"); if(!ta||!aus||!vgE) return;
