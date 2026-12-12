@@ -2694,7 +2694,7 @@ function maEntwurfMerken(){ if(nav.v!=="ma"||!teamForm) return; const f={}; docu
 document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest(".ma-seite [data-act]")) setTimeout(maEntwurfMerken,0); });
 /* Mitarbeiter als eigene Seite (Chef/Entwickler): Profil (Vorname, Nachname, Rufname) + Firma (Kürzel, Mail, Aufgabe, Status, Rechte, Prüfer) */
 function maView(m){
-  if(!teamForm||teamForm.alt!==(m?m.mail:null)) teamForm={alt:m?m.mail:null,admin:!!(m&&m.admin),entw:maEntw(m),status:m?m.status||"aktiv":"aktiv",pruefer:!!(m&&m.pruefer),stufe:m?(m.stufe||maStufe(m).k||(m.azubiBis?"azubi":"")):"",schule:m&&Array.isArray(m.schule)?m.schule.slice():[]};
+  if(!teamForm||teamForm.alt!==(m?m.mail:null)) teamForm={alt:m?m.mail:null,admin:!!(m&&m.admin),entw:maEntw(m),status:m?m.status||"aktiv":"aktiv",pruefer:!!(m&&m.pruefer),stufe:m?(m.stufe||maStufe(m).k||(m.azubiBis?"azubi":"")):"",schule:m&&Array.isArray(m.schule)?m.schule.slice():[],plan:m&&typeof m.plan==="boolean"?m.plan:null};
   /* Zwischenstand: Eingaben liegen laufend auf dem Gerät und kommen nach Neuladen/Update zurück, bis gespeichert oder verworfen wird */
   if(!teamForm.basis){ const {alt,...T0}=teamForm; teamForm.basis=JSON.stringify(T0); const E=maEntwurf(); if(E&&E.k===(m?m.mail:"")){ Object.assign(teamForm,E.T); teamForm.ef=E.f; teamForm.wieder=true; } }
   const fv=(k,d)=>teamForm.ef&&teamForm.ef[k]!=null?teamForm.ef[k]:d;
@@ -2721,6 +2721,8 @@ function maView(m){
     <p class="sup" style="margin:8px 4px 0">Admins sehen die Statistik, verwalten Mitarbeiter und dürfen alle Einträge bearbeiten. Entwickler dürfen dasselbe und sehen zusätzlich die Testwerkzeuge.${ich?" Dich selbst kannst du nicht herabstufen oder austragen.":""}</p>
     <div class="lbl" style="margin:16px 4px 8px">Prüfer</div>${seg("teamPruefer",teamForm.pruefer?"1":"0",[["0","Nein"],["1","Ja, darf Prüfungen leiten"]])}
     <p class="sup" style="margin:8px 4px 0">Prüfer erscheinen in EVSE und Gebäudetechnik zur Auswahl und stehen im Protokoll. Prüfen darf nur eine Elektrofachkraft.</p>
+    <div class="lbl" style="margin:16px 4px 8px">Plantafel</div>${seg("teamPlan",(teamForm.plan===null||teamForm.plan===undefined?teamForm.stufe!=="buero":teamForm.plan)?"1":"0",[["1","Immer zeigen"],["0","Nur wenn eingeplant"]])}
+    <p class="sup" style="margin:8px 4px 0">„Nur wenn eingeplant“: Die Person erscheint in der Plantafel nur in Wochen, in denen sie einen Termin hat – z. B. das Büro, wenn es einen Kleinauftrag übernimmt. Ohne Einstellung: alle außer Büro immer.</p>
     <div class="pf-fuss">${m&&!ich?`<button class="btn-text danger" data-act="teamDelAsk">Entfernen</button>`:""}<span style="flex:1"></span><button class="btn-filled" data-act="teamSave">${m?"Speichern":"Hinzufügen"}</button></div></div>`; }
 function teamDialog(m){
   teamForm={alt:m?m.mail:null,admin:!!(m&&m.admin),status:m?m.status||"aktiv":"aktiv",pruefer:!!(m&&m.pruefer)};
@@ -2909,6 +2911,7 @@ document.addEventListener("click",async ev=>{
   case "teamStatus": if(teamForm){ if(teamForm.alt===ME.mail&&b.dataset.v==="weg"){ toast("Dich selbst kannst du nicht austragen"); return; } teamForm.status=b.dataset.v; b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); } return;
   case "teamSchule": if(teamForm){ const d=+b.dataset.v, S=teamForm.schule||(teamForm.schule=[]); const i=S.indexOf(d); if(i<0) S.push(d); else S.splice(i,1); S.sort(); b.setAttribute("aria-pressed",String(i<0)); } return;
   case "teamStufe": if(teamForm){ teamForm.stufe=teamForm.stufe===b.dataset.v?"":b.dataset.v; b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.v===teamForm.stufe))); const z=document.getElementById("maAzubi"); if(z) z.hidden=teamForm.stufe!=="azubi"; } return;
+  case "teamPlan": if(teamForm){ teamForm.plan=b.dataset.v==="1"; b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); if(typeof segInd==="function") segInd(); } return;
   case "teamPruefer": if(teamForm){ teamForm.pruefer=b.dataset.v==="1"; b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); } return;
   case "teamAdmin": if(teamForm){ if(teamForm.alt===ME.mail&&b.dataset.v==="0"){ toast("Dich selbst kannst du nicht herabstufen"); return; } teamForm.admin=b.dataset.v!=="0"; teamForm.entw=b.dataset.v==="2"; b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); } return;
   case "teamSave": { const F=nav.v==="ma"?(()=>{ const o={}; document.querySelectorAll(".ma-seite [data-f]").forEach(e=>o[e.dataset.f]=e.value.trim()); return o; })():formVals(), T=teamForm, mail=(F.mail||"").trim().toLowerCase();
@@ -2917,6 +2920,7 @@ document.addEventListener("click",async ev=>{
     const L=teamAlle().map(m=>({...m}));
     if(L.some(m=>m.mail===mail&&m.mail!==T.alt)){ toast("Diese Adresse ist schon eingetragen"); return; }
     const neu={name:F.name.trim(),mail,rolle:(F.rolle||"").trim()||undefined,admin:T.admin,entwickler:T.entw||undefined,status:T.status,pruefer:T.pruefer||undefined};
+    { const alt=teamAlle().find(x=>x.mail===T.alt); if(typeof T.plan==="boolean") neu.plan=T.plan; else if(alt&&typeof alt.plan==="boolean") neu.plan=alt.plan; }
     if(nav.v==="ma"){ if(T.stufe) neu.stufe=T.stufe; if(T.stufe==="azubi"){ if(F.azubiVon) neu.azubiVon=F.azubiVon; if(F.azubiBis) neu.azubiBis=F.azubiBis; if(T.schule&&T.schule.length) neu.schule=T.schule.slice();
       const alt=teamAlle().find(x=>x.mail===T.alt), lj=parseInt(F.lj,10);
       if(lj>=1&&lj<=4){ const bisher=alt&&alt.lj?maLehrjahr(Object.assign({},alt,{azubiVon:neu.azubiVon})):0; if(bisher===lj&&alt.ljAm){ neu.lj=alt.lj; neu.ljAm=alt.ljAm; } else { neu.lj=lj; neu.ljAm=new Date().toISOString().slice(0,10); } } } }

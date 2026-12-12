@@ -711,24 +711,25 @@ function ptPlanen(id,datum,mail){ const v=DB.vorgaenge.get(id); if(!v) return; P
   const st=vgStufe(v); if(!(istBuero()||(st===3&&vgZustIch(v)))&&!(st===2&&vgDarfNach(v,3))){ toast("Einplanen macht das Büro"); render(); return; }
   const m=mail&&team().find(x=>String(x.mail).toLowerCase()===String(mail).toLowerCase());
   PT_VOR={id,datum,mail:m?String(m.mail).toLowerCase():"",name:m?m.name:""}; vgKlick("vgTermin",id); }
-function ptChip(v,i){ const t=v.s.termin, st=vgStufe(v), E=vgEtiketten(v)[0];
-  return `<div class="pt-c${vgZu(v)?" fertig":""}${VG_SEL===v.id?" an":""}" draggable="${vgZu(v)?"false":"true"}" data-act="vgSel" data-id="${esc(v.id)}" role="button" tabindex="0" title="${esc(vgKunde(v)+" – "+(v.anliegen||""))}">
+function ptChip(v,von){ const t=v.s.termin, st=vgStufe(v), E=vgEtiketten(v)[0];
+  return `<div class="pt-c${vgZu(v)?" fertig":""}${VG_SEL===v.id?" an":""}" draggable="${vgZu(v)?"false":"true"}" data-act="vgSel" data-id="${esc(v.id)}" data-von="${esc(von||"")}" role="button" tabindex="0" title="${esc(vgKunde(v)+" – "+(v.anliegen||""))}">
     ${E?`<i class="pt-e" style="background:${E[2]}"></i>`:""}<b>${esc(vgKunde(v))}</b><span>${esc([t.zeit?(t.zeit+(t.bis?"–"+t.bis:"")):"",v.anliegen||""].filter(Boolean).join(" · "))}</span></div>`; }
 function ptAnsicht(){ const T=ptTage(), iso=T.map(ptIso), heute=today(), q=String(query||"").trim().toLowerCase();
   const L=live("vorgaenge").filter(v=>v.typ!=="meldung"&&!v.abgelehnt&&v.s&&v.s.termin&&iso.includes(v.s.termin.datum)&&(!q||suPasst(q,vgKunde(v),v.anliegen)));
-  const leute=team().filter(m=>m.mail&&m.status!=="weg"), lk=m=>String(m.mail).toLowerCase();
+  const lk=m=>String(m.mail).toLowerCase(), hatT=m=>L.some(v=>mitListe(v.s.termin).some(p=>p.mail===lk(m)));
+  const leute=team().filter(m=>m.mail&&m.status!=="weg"&&(ptZeigen(m)||hatT(m)));
   const offen=vgGefiltert(live("vorgaenge").filter(v=>v.typ!=="meldung"&&!v.abgelehnt&&!vgZu(v)&&!v.rahmen&&vgStufe(v)===2));
   const zelle=(m,d)=>{ const tag=ptIso(d), C=L.filter(v=>v.s.termin.datum===tag&&(m?mitListe(v.s.termin).some(p=>p.mail===lk(m)):!mitListe(v.s.termin).some(p=>p.mail&&leute.some(x=>lk(x)===p.mail))));
     const ab=m&&(typeof abwAm==="function"?abwAm(m.mail,tag):null), sch=m&&typeof schuleAm==="function"&&schuleAm(m,d);
     const zu=ab?(typeof ABW_ART!=="undefined"&&(typeof stGrund!=="function"||stGrund(m.mail))?ABW_ART[ab.art]||"Abwesend":"Nicht da"):sch?"Berufsschule":"";
-    return `<div class="pt-z${tag===heute?" heute":""}${zu?" weg":""}${PT_SEL&&!zu?" ziel":""}" data-act="vgPtZelle" data-d="${tag}" data-mail="${m?esc(m.mail):""}">${zu?`<span class="pt-weg">${esc(zu)}</span>`:""}${C.map(ptChip).join("")}${PT_SEL&&!zu&&!C.length?`<span class="pt-hier">${icon("add")}Hier einplanen</span>`:""}</div>`; };
+    return `<div class="pt-z${tag===heute?" heute":""}${zu?" weg":""}${PT_SEL&&!zu?" ziel":""}" data-act="vgPtZelle" data-d="${tag}" data-mail="${m?esc(m.mail):""}">${zu?`<span class="pt-weg">${esc(zu)}</span>`:""}${C.map(v=>ptChip(v,m?lk(m):"")).join("")}${PT_SEL&&!zu&&!C.length?`<span class="pt-hier">${icon("add")}Hier einplanen</span>`:""}</div>`; };
   const ohne=T.some(d=>L.some(v=>v.s.termin.datum===ptIso(d)&&!mitListe(v.s.termin).some(p=>p.mail&&leute.some(x=>lk(x)===p.mail))));
   const zeile=(m)=>`<div class="pt-p">${m?`${persAv(m.mail,m.name)}<span><b>${esc(m.ruf||m.name)}</b><small>${esc(m.stufe==="azubi"?"Azubi":m.rolle||"")}</small></span>`:`<span class="pt-ohne">${icon("leute")}</span><span><b>Ohne Person</b><small>niemand eingeteilt</small></span>`}</div>${T.map(d=>zelle(m,d)).join("")}`;
   const von=T[0], bis=T[4], f=d=>d.toLocaleDateString("de-DE",{day:"numeric",month:"numeric"});
   return `<div class="pt">
     <div class="pt-kopf"><button class="pt-nav" data-act="vgPtWoche" data-v="-1" aria-label="Vorige Woche">${icon("chevL")}</button><button class="pt-nav" data-act="vgPtWoche" data-v="1" aria-label="Nächste Woche">${icon("chev")}</button>
       <b>KW ${ptKw(von)}</b><span>${f(von)}–${bis.toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"})}</span>${META.ptWoche?`<button class="btn-text" data-act="vgPtWoche" data-v="0">Diese Woche</button>`:""}
-      <span style="flex:1"></span><span class="pt-hin">${PT_SEL?"Jetzt Person und Tag antippen":"Vorgang auf eine Person und einen Tag ziehen"}</span></div>
+      <span style="flex:1"></span><span class="pt-hin">${PT_SEL?"Jetzt Person und Tag antippen":"Karten auf eine Person und einen Tag ziehen"}</span></div>
     <div class="pt-w"><div class="pt-g" style="grid-template-columns:190px repeat(5,minmax(120px,1fr))">
       <div class="pt-h"></div>${T.map(d=>`<div class="pt-h${ptIso(d)===heute?" heute":""}"><b>${d.toLocaleDateString("de-DE",{weekday:"short"})}</b><span>${f(d)}</span></div>`).join("")}
       ${leute.map(zeile).join("")}${ohne?zeile(null):""}
@@ -738,7 +739,21 @@ function ptAnsicht(){ const T=ptTage(), iso=T.map(ptIso), heute=today(), q=Strin
         :`<p class="pt-leer">Alle beauftragten Vorgänge haben einen Termin.</p>`}
     </aside></div></div>`; }
 /* Ziehen mit der Maus (PC): Karte aus „Noch einzuplanen“ oder ein Termin auf ein Kästchen */
-document.addEventListener("dragstart",e=>{ const c=e.target.closest&&e.target.closest(".pt .pt-oc[data-id],.pt .pt-c[data-id]"); if(!c) return; e.dataTransfer.setData("text/plain",c.dataset.id); e.dataTransfer.effectAllowed="move"; c.classList.add("zieht"); });
+document.addEventListener("dragstart",e=>{ const c=e.target.closest&&e.target.closest(".pt .pt-oc[data-id],.pt .pt-c[data-id]"); if(!c) return; e.dataTransfer.setData("text/plain",[c.dataset.id,c.classList.contains("pt-c")?"1":"",c.dataset.von||""].join("|")); e.dataTransfer.effectAllowed="move"; c.classList.add("zieht"); });
 document.addEventListener("dragend",e=>{ document.querySelectorAll(".pt .zieht,.pt .drueber").forEach(x=>x.classList.remove("zieht","drueber")); });
 document.addEventListener("dragover",e=>{ const z=e.target.closest&&e.target.closest(".pt .pt-z:not(.weg)"); if(!z) return; e.preventDefault(); document.querySelectorAll(".pt .drueber").forEach(x=>x!==z&&x.classList.remove("drueber")); z.classList.add("drueber"); });
-document.addEventListener("drop",e=>{ const z=e.target.closest&&e.target.closest(".pt .pt-z:not(.weg)"); if(!z) return; e.preventDefault(); const id=e.dataTransfer.getData("text/plain"); z.classList.remove("drueber"); if(id) ptPlanen(id,z.dataset.d,z.dataset.mail); });
+document.addEventListener("drop",e=>{ const z=e.target.closest&&e.target.closest(".pt .pt-z:not(.weg)"); if(!z) return; e.preventDefault(); const [id,geplant,von]=String(e.dataTransfer.getData("text/plain")).split("|"); z.classList.remove("drueber"); if(!id) return; if(geplant) ptVerschieben(id,von,z.dataset.d,z.dataset.mail); else ptPlanen(id,z.dataset.d,z.dataset.mail); });
+/* Wer steht in der Plantafel? Schalter am Mitarbeiter (plan), sonst alle außer Büro. Wer aus ist, erscheint trotzdem in Wochen mit Termin. */
+function ptZeigen(m){ return typeof m.plan==="boolean"?m.plan:m.stufe!=="buero"; }
+/* Termin verschieben (Tag und/oder Person) – direkt, ohne Dialog, mit „Rückgängig“ */
+function ptVerschieben(id,von,datum,nach){ const v=DB.vorgaenge.get(id); if(!v||!v.s||!v.s.termin) return;
+  if(!istBuero()&&!vgZustIch(v)){ toast("Verschieben macht das Büro"); return; }
+  const alt=JSON.parse(JSON.stringify(v.s.termin)), lk=x=>String(x||"").toLowerCase();
+  let mails=(Array.isArray(alt.mitMails)&&alt.mitMails.length?alt.mitMails:mitListe(alt).map(p=>p.mail).filter(Boolean)).map(lk);
+  if(alt.datum===datum&&lk(von)===lk(nach)) return;
+  if(lk(von)!==lk(nach)){ mails=mails.filter(m=>m!==lk(von)); if(nach&&!mails.includes(lk(nach))) mails.push(lk(nach)); }
+  const namen=mails.map(m=>{ const p=team().find(x=>lk(x.mail)===m); return p?p.name:m; });
+  const neu=Object.assign({},alt,{datum,mitMails:mails,mit:namen.join(", "),wer:who(),at:Date.now()});
+  const setze=T=>{ v.s.termin=T; saveRec("vorgaenge",v); const b=vgBau(v); if(b){ b.termin={datum:T.datum,zeit:T.zeit||"",bis:T.bis||"",mit:T.mit||"",mitMails:T.mitMails||[]}; saveRec("baustellen",b); } render(); };
+  setze(neu);
+  toast(`${vgKunde(v)}: ${new Date(datum+"T12:00").toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"})}${namen.length?" · "+namen.join(", "):" · ohne Person"}`,"Rückgängig",()=>setze(alt)); }
