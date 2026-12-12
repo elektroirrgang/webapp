@@ -247,6 +247,34 @@ body .search,body .ec-seg,body .kb-seg{background:var(--bedien)}
 .vt{display:grid;grid-template-columns:repeat(5,minmax(196px,1fr));gap:12px;align-items:start;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity}
 .vs{background:var(--sc-low);border-radius:24px;padding:10px;min-height:180px;display:flex;flex-direction:column;gap:8px;scroll-snap-align:start;transition:background .15s,box-shadow .15s}
 .vs-k{display:flex;align-items:center;gap:8px;padding:4px 6px 2px}
+/* Tafel wie Trello (12.12.2026) */
+.vs-d{width:10px;height:10px;border-radius:50%;flex:none;background:var(--on-sv)} .vs-d.s0{background:var(--vg-anruf-d)} .vs-d.s1{background:var(--vg-anfrage-d)} .vs-d.s2{background:var(--vg-auftrag-d)} .vs-d.s3{background:var(--vg-termin-d)} .vs-d.s4{background:var(--ok)}
+.vt.tr .vk.tr{gap:7px;padding:10px 12px 10px;border-radius:16px;overflow:hidden}
+.vk-cover{display:block;margin:-10px -12px 1px;height:118px;background:var(--sc-high);overflow:hidden}
+.vk-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.vk-et{display:flex;flex-wrap:wrap;gap:4px}
+.vk-et span{font-size:11px;font-weight:700;line-height:1;padding:4px 8px;border-radius:7px;color:#fff}
+.vk-tit{font-size:14px;font-weight:650;line-height:1.32;color:var(--on-surface);overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.vk-kd{font-size:12.5px;color:var(--on-sv);margin-top:-3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vk-pz{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.vk-faell{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:8px;white-space:nowrap}
+.vk-faell .ic{width:13px;height:13px}
+.vk-faell.ok{background:var(--ok-c);color:var(--on-ok-c)} .vk-faell.heute{background:var(--wip-c);color:var(--on-wip-c)} .vk-faell.weg{background:var(--err-c);color:var(--on-err-c)}
+.vk-ns{font-size:12.5px;color:var(--on-sv)}
+.vk-zf{display:flex;align-items:center;gap:8px;min-height:26px}
+.vk-zz{flex:1;display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:12px;font-weight:600;color:var(--on-sv)}
+.vk-zz>span,.vk-zz>a{display:inline-flex;align-items:center;gap:3px;color:inherit;text-decoration:none}
+.vk-zz .ic{width:15px;height:15px}
+.vk-olk{width:26px;height:26px;margin:-4px -4px;justify-content:center;border-radius:8px}
+.vk-olk:hover{background:var(--sc-high)}
+.vk-ol{width:16px;height:16px;display:block}
+.vk-scc{font-weight:700}
+.vk-ml{color:var(--err);font-weight:700}
+.vt.tr .vk.tr.geist{background:color-mix(in srgb,var(--err) 10%,var(--surface))}
+.vs-neu{display:flex;align-items:center;gap:6px;margin-top:2px;padding:9px 10px;border:0;border-radius:14px;background:transparent;color:var(--on-sv);font:inherit;font-size:13.5px;font-weight:650;cursor:pointer;text-align:left}
+.vs-neu:hover{background:var(--sc-high);color:var(--on-surface)} .vs-neu .ic{width:18px;height:18px}
+.vp-ol{width:18px;height:18px;display:block}
+.chip.vg-et i{width:10px;height:10px;border-radius:3px;background:var(--et);display:inline-block;margin-right:6px}
 .vs-k b{flex:1;font-size:14px;font-weight:700}
 .vs-k span{min-width:24px;height:24px;padding:0 8px;border-radius:12px;background:var(--sc-high);font-size:12px;font-weight:700;display:grid;place-items:center;box-sizing:border-box;color:var(--on-sv)}
 .vs-l{display:flex;flex-direction:column;gap:8px}
