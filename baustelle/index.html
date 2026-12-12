@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.340">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.341">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -16850,7 +16850,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.340 · 12.12.2026";
+const APP_VERSION="1.97.341 · 12.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -23794,9 +23794,9 @@ function baustellenListe(){
 function startView(){
   if(!live("baustellen").length) return `<div class="empty">${icon("baustelle")}<h2>Noch keine Baustellen</h2><p>Lege mit „Baustelle“ die erste an. Danach schreibt jeder am Ende des Tages kurz rein, was der Stand ist – der Nächste ist sofort im Bild.</p></div>`;
   const n=s=>live("baustellen").filter(b=>(b.status||"aktiv")===s).length;
-  return `<div class="narrow">${vgMeineKarte()}${searchBar("Baustelle, Kunde, Ort")}
+  return `<div class="narrow">${searchBar("Baustelle, Kunde, Ort")}
     <div class="chips filt"><button class="chip" data-act="filter" data-v="alle" aria-pressed="${META.filter==="alle"}">Alle (${live("baustellen").length})</button><button class="chip" data-act="filter" data-v="kunden" aria-pressed="${META.filter==="kunden"}">${icon("firma")}Kunden</button>${STATUS.map(([v,t])=>`<button class="chip" data-act="filter" data-v="${v}" aria-pressed="${META.filter===v}"><i class="bs-dot ${v}"></i>${t} (${n(v)})</button>`).join("")}</div>
-    <div id="res">${baustellenListe()}</div></div>`;
+    ${vgMeineKarte()}<div id="res">${baustellenListe()}</div></div>`;
 }
 /* Personen einer Übergabe als überlappende Profilbilder (wie in Microsoft 365): wer geschrieben hat zuerst, dann wer dabei war */
 function ekLeute(e){ const L=[], add=(p,rolle)=>{ if(!p||!p.name) return; const m=String(p.mail||"").toLowerCase(); if(L.some(x=>(m&&x.mail===m)||(!m&&x.name===p.name))) return; L.push({name:p.name,mail:m,rolle}); };
