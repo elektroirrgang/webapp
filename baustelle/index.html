@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.338">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.339">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -4918,6 +4918,12 @@ body.vff-an{overflow:hidden}
 .vgd-p{padding:0 14px 0 4px;gap:8px} .vgd-p .pa,.vgd-p .av{width:28px!important;height:28px!important;font-size:11px}
 .vgd-p[aria-pressed="true"]{background:var(--sec-c);color:var(--on-sec-c)}
 .vp-pk{margin:2px 0 4px;padding-left:20px;font-size:14px;color:var(--on-surface)} .vp-pk li{margin:2px 0}
+
+/* Zuständige auf den Karten mit Profilbild bzw. persönlicher Farbe (Max 12.12.2026) */
+.vk-pw{display:inline-flex;border-radius:50%}
+.vk-ps .pav.vk-p,.vk-ps .pav{width:26px;height:26px;font-size:10.5px}
+.vk-ps>.vk-pw+.vk-pw,.vk-ps>.vk-pw+.vk-p{margin-left:-4px}
+.vk-ps>.vk-pw .pav{box-shadow:0 0 0 2px var(--surface)}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
@@ -16844,7 +16850,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.338 · 12.12.2026";
+const APP_VERSION="1.97.339 · 12.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -21758,7 +21764,7 @@ const vgZustIch=v=>vgZustL(v).some(p=>vgIstIch(p));
 const vgZustHat=(v,mail)=>vgZustL(v).some(p=>String(p.mail||"").toLowerCase()===String(mail||"").toLowerCase());
 function vgZustSchreiben(v,L){ v.zustAlle=L; v.zust=L[0]||null; saveRec("vorgaenge",v); }
 const vgZustNamen=v=>vgZustL(v).map(p=>p.name||"").filter(Boolean);
-const vgZustAv=(v,kl)=>{ const L=vgZustL(v); return L.length?`<span class="vk-ps">${L.slice(0,3).map(z=>`<span class="${kl||"vk-p"}${vgIstIch(z)?" ich":""}" title="Zuständig: ${esc(z.name||"")}">${esc(initials(z.name||"?"))}</span>`).join("")}${L.length>3?`<span class="${kl||"vk-p"} mehr">+${L.length-3}</span>`:""}</span>`:""; };
+const vgZustAv=(v,kl)=>{ const L=vgZustL(v); return L.length?`<span class="vk-ps">${L.slice(0,3).map(z=>`<span class="vk-pw" title="Zuständig: ${esc(z.name||"")}">${persAv(z.mail,z.name||"?",kl||"vk-p")}</span>`).join("")}${L.length>3?`<span class="${kl||"vk-p"} mehr">+${L.length-3}</span>`:""}</span>`:""; };
 const vgDarfZust=v=>istBuero()||!vgZustL(v).length||vgZustIch(v);
 const vgIstIch=p=>!!p&&!!ME.mail&&String(p.mail||"").toLowerCase()===String(ME.mail).toLowerCase();
 /* darf ich den Auftrag in Spalte ti schieben? (nur ein Schritt vor; zurück nur Büro/Chef) */
@@ -21820,7 +21826,10 @@ function vgTKarte(v){ const a=vgAlter(v), st=Math.max(0,vgStufe(v)), t=v.s&&v.s.
     ${E.length?`<div class="vk-et">${E.map(e=>`<span style="background:${e[2]}">${esc(e[1])}</span>`).join("")}</div>`:""}
     <div class="vk-tit">${esc(v.anliegen||"Ohne Beschreibung")}</div><div class="vk-kd">${esc(vgKunde(v))}${t&&t.datum&&st!==3?` · ${esc(new Date(t.datum+"T12:00").toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"}))}`:""}</div>
     ${pille?`<div class="vk-pz">${pille}</div>`:""}
-    ${zeichen||vgZustL(v).length?`<div class="vk-zf"><span class="vk-zz">${zeichen}</span>${vgZustAv(v)}</div>`:""}</div>`; }
+    ${zeichen||vgZustL(v).length||vgMitAv(v)?`<div class="vk-zf"><span class="vk-zz">${zeichen}</span>${vgZustL(v).length?vgZustAv(v):vgMitAv(v)}</div>`:""}</div>`; }
+/* Niemand zuständig, aber ein Termin mit Leuten: dann die zeigen, die hinfahren */
+function vgMitAv(v){ const t=v.s&&v.s.termin; if(!t||vgZu(v)) return ""; const L=mitListe(t).filter(p=>p.mail||p.name); if(!L.length) return "";
+  return `<span class="vk-ps">${L.slice(0,3).map(z=>`<span class="vk-pw" title="Fährt hin: ${esc(z.name||z.mail||"")}">${persAv(z.mail,z.name||"?","vk-p")}</span>`).join("")}${L.length>3?`<span class="vk-p mehr">+${L.length-3}</span>`:""}</span>`; }
 function vgTafel(L){
   const grenze=Date.now()-14*864e5;
   return `<div class="vt tr">${VG_T.map((t,i)=>{ let C=L.filter(v=>!v.abgelehnt&&Math.max(0,vgStufe(v))===i);
