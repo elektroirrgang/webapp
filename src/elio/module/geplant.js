@@ -19,8 +19,14 @@
     workflows:[{name:"Protokoll an den Chef",wenn:"protokoll",dann:"chef",text:"Schick das fertige Prüfprotokoll mit kurzer Zusammenfassung an info@elektro-irrgang.de."},
       {name:"Prüffrist vormerken",wenn:"frist",dann:"aufgabe",text:"Leg eine Aufgabe „Wiederholungsprüfung einplanen“ mit Kunde und Anlage an."},
       {name:"Kundenmail zusammenfassen",wenn:"mail",dann:"zusammen",text:"Fass die Mail in zwei Sätzen zusammen und schlag eine Antwort vor."}]};
-  function elioGp(){ const d=elioLS("elio_geplant",null)||{}; return {aufgaben:d.aufgaben||[],routinen:d.routinen||[],workflows:d.workflows||[]}; }
-  function elioGpSetz(G){ elioLSSet("elio_geplant",G); elioGpPunkt(); }
+  function elioGp(){ const d=elioLS("elio_geplant",null)||{}, G={aufgaben:(d.aufgaben||[]).filter(x=>!x.demo),routinen:(d.routinen||[]).filter(x=>!x.demo),workflows:(d.workflows||[]).filter(x=>!x.demo)};
+    /* Beispielmodus: Beispiele dazu (Änderungen daran bleiben nur auf diesem Gerät, elio_geplant_demo) */
+    if(typeof elioDemoAn==="function"&&elioDemoAn()){ const B=elioDemoGeplant(), E=elioLS("elio_geplant_demo",null)||{};
+      ["aufgaben","routinen","workflows"].forEach(k=>{ const geaendert=(E[k]||[]); B[k].forEach(x=>{ if((E.weg||[]).includes(x.id)) return; G[k].push(geaendert.find(y=>y.id===x.id)||x); }); }); }
+    return G; }
+  function elioGpSetz(G){ const echt={}, demo={weg:[]}; ["aufgaben","routinen","workflows"].forEach(k=>{ echt[k]=(G[k]||[]).filter(x=>!x.demo); demo[k]=(G[k]||[]).filter(x=>x.demo); });
+    if(typeof elioDemoAn==="function"&&elioDemoAn()){ const alle=elioDemoGeplant(); ["aufgaben","routinen","workflows"].forEach(k=>alle[k].forEach(x=>{ if(!demo[k].some(y=>y.id===x.id)) demo.weg.push(x.id); })); try{ localStorage.setItem("elio_geplant_demo",JSON.stringify(demo)); }catch(e){} }
+    elioLSSet("elio_geplant",echt); elioGpPunkt(); }
   const elioGpId=p=>p+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const elioGpUhr=d=>d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
   function elioGpTag(d){ const h=new Date(); h.setHours(0,0,0,0); const x=new Date(d); x.setHours(0,0,0,0); const n=Math.round((x-h)/864e5);
