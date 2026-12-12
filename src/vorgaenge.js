@@ -207,7 +207,7 @@ function vgVerlauf(v){ const E=[];
   return E.sort((a,b)=>a.at-b.at).map(e=>e.html).join(""); }
 function vgPanel(v){ const st=vgStufe(v), id=esc(v.id), k=v.kundeId&&kundeOf(v.kundeId), tel=v.tel&&v.tel.replace(/[^\d+]/g,""), F=vgFotos(v);
   const T=team().filter(m=>m.mail), zust=v.zust, next=!vgZu(v)&&st<4&&!(v.rahmen&&st>=2)?(vgDarfNach(v,st+1)?{act:"vgWeiter",t:VG_NEXT_T[st]}:{warte:st===1?"Wartet aufs Büro":"Weiter macht das Büro"}):null;
-  return `<aside class="vp" role="dialog" aria-label="Auftrag ${esc(vgKunde(v))}">
+  return `<aside class="vp" role="dialog" aria-label="Auftrag ${esc(vgKunde(v))}"><div class="vp-griff" title="Breite ändern"></div>
     <div class="vp-kopf"><div class="vp-t"><b>${esc(vgKunde(v))}</b><small>${esc(v.rahmen&&st>=2?["Rahmenauftrag",v.s.auftrag&&v.s.auftrag.nr?`SCC ${v.s.auftrag.nr}`:""].filter(Boolean).join(" · "):v.abgelehnt?"Abgelehnt":VG_T[Math.max(0,st)])}${v.dringend?" · dringend":""}</small></div>
       <button class="vp-zu" data-act="vgSelZu" aria-label="Schließen" title="Schließen">${icon("close")}</button></div>
     <div class="vp-in">
@@ -757,3 +757,15 @@ function ptVerschieben(id,von,datum,nach){ const v=DB.vorgaenge.get(id); if(!v||
   const setze=T=>{ v.s.termin=T; saveRec("vorgaenge",v); const b=vgBau(v); if(b){ b.termin={datum:T.datum,zeit:T.zeit||"",bis:T.bis||"",mit:T.mit||"",mitMails:T.mitMails||[]}; saveRec("baustellen",b); } render(); };
   setze(neu);
   toast(`${vgKunde(v)}: ${new Date(datum+"T12:00").toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"})}${namen.length?" · "+namen.join(", "):" · ohne Person"}`,"Rückgängig",()=>setze(alt)); }
+
+/* Seitenbereich rechts in der Breite ziehbar – wie der Seitenbereich bei Elio (Max 12.12.2026): Griff an der linken Kante,
+   beim Drüberfahren/Ziehen färbt sich die Kante grau und läuft mit um die Rundung; Breite bleibt je Gerät gemerkt. */
+const VP_W0=440;
+function vpBreite(w){ const frei=innerWidth-(document.querySelector("#app > .narrow")?300:0)-480; w=Math.max(360,Math.min(w,Math.max(360,frei),1100)); document.documentElement.style.setProperty("--vp-w",w+"px"); return w; }
+(()=>{ let w=VP_W0; try{ w=+localStorage.getItem("vg_vpw")||VP_W0; }catch(e){} vpBreite(w); })();
+addEventListener("resize",()=>{ let w=VP_W0; try{ w=+localStorage.getItem("vg_vpw")||VP_W0; }catch(e){} vpBreite(w); });
+document.addEventListener("pointerdown",e=>{ const g=e.target.closest&&e.target.closest(".vp-griff"); if(!g||!VG_PC.matches) return; e.preventDefault(); const p=g.closest(".vp"); if(!p) return;
+  try{ g.setPointerCapture(e.pointerId); }catch(_){} p.classList.add("zieht"); document.documentElement.classList.add("vp-zieht"); let w0=0;
+  const mv=ev=>{ w0=vpBreite(Math.round(innerWidth-ev.clientX)); };
+  const up=()=>{ g.removeEventListener("pointermove",mv); g.removeEventListener("pointerup",up); g.removeEventListener("pointercancel",up); p.classList.remove("zieht"); document.documentElement.classList.remove("vp-zieht"); if(w0) try{ localStorage.setItem("vg_vpw",w0); }catch(_){} };
+  g.addEventListener("pointermove",mv); g.addEventListener("pointerup",up); g.addEventListener("pointercancel",up); });
