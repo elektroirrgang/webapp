@@ -31,10 +31,13 @@ function demoDaten(){
     r({id:"demo-e4",baustelleId:"demo-b2",datum:tag(-6),stand:"UV-H0-04 gesetzt, Einspeisung NYY-J 4×120 SM von der NSHV (Q 14) angeschlossen.",offen:"",mat:[],fotos:[],dabei:["M. Seipp","A. Irrgang"]},P.ms,vor(6)),
     r({id:"demo-e5",baustelleId:"demo-b3",datum:tag(-418),stand:"Vier Ladepunkte in Betrieb genommen, Lastmanagement eingerichtet und an die Haustechnik übergeben.",offen:"",mat:[],fotos:[],dabei:["M. Pevec","M. Seipp"]},P.mp,vor(418))];
   const vorgaenge=[
-    r({id:"demo-v6",kundeId:"demo-k6",anliegen:"Zweite Wallbox in der Garage",tel:"0171 0000016",s:{anruf:{wer:P.bu,at:vor(9)},anfrage:{wer:P.bu,at:vor(9)},auftrag:{wer:P.bu,at:vor(7),nr:"A-26127"},termin:{wer:P.bu,at:vor(5),datum:tag(2),zeit:"7:30",bis:"12:00",mit:"A. Brandl, M. Pevec"}},zust:{mail:P.ab.mail,name:P.ab.name,at:vor(5),von:P.bu},
+    r({id:"demo-v6",kundeId:"demo-k6",anliegen:"Zweite Wallbox in der Garage",etiketten:["wallbox"],tel:"0171 0000016",s:{anruf:{wer:P.bu,at:vor(9)},anfrage:{wer:P.bu,at:vor(9)},auftrag:{wer:P.bu,at:vor(7),nr:"A-26127"},termin:{wer:P.bu,at:vor(5),datum:tag(2),zeit:"7:30",bis:"12:00",mit:"A. Brandl, M. Pevec"}},zust:{mail:P.ab.mail,name:P.ab.name,at:vor(5),von:P.bu},
       notizen:[{id:"demo-n1",wer:P.bu,at:vor(5),text:"Lastmanagement mit der vorhandenen KEBA, PV-Überschussladen über KNX. Schlüsselsafe an der Garage, Code im Büro."}]},P.bu,vor(9)),
-    r({id:"demo-v2",kundeId:"demo-k6",anliegen:"Gartenbeleuchtung mit Bewegungsmeldern, über KNX schaltbar",s:{anruf:{wer:P.bu,at:vor(1)},anfrage:{wer:P.bu,at:vor(1)}}},P.bu,vor(1)),
-    r({id:"demo-v3",kundeId:"demo-k7",standortId:"demo-s7",anliegen:"Hallenbeleuchtung Halle 2 auf LED umrüsten",s:{anruf:{wer:P.bu,at:vor(6)},anfrage:{wer:P.bu,at:vor(6)},auftrag:{wer:P.bu,at:vor(4),nr:"26-0115"}}},P.bu,vor(6)),
+    r({id:"demo-v2",kundeId:"demo-k6",anliegen:"Gartenbeleuchtung mit Bewegungsmeldern, über KNX schaltbar",etiketten:["knx","licht","angebot"],s:{anruf:{wer:P.bu,at:vor(1)},anfrage:{wer:P.bu,at:vor(1)}}},P.bu,vor(1)),
+    r({id:"demo-v3",kundeId:"demo-k7",standortId:"demo-s7",anliegen:"Hallenbeleuchtung Halle 2 auf LED umrüsten",etiketten:["licht"],s:{anruf:{wer:P.bu,at:vor(6)},anfrage:{wer:P.bu,at:vor(6)},auftrag:{wer:P.bu,at:vor(4),nr:"26-0115"}}},P.bu,vor(6)),
+    /* Tafel wie Trello (12.12.2026): ein „Geistertermin“ (hängt seit Tagen in „Neu“) und eine frische dringende Störung */
+    r({id:"demo-v7",kundeName:"Fam. Becker",tel:"02291 000017",anliegen:"Herd in der neuen Küche anschließen",etiketten:["neukunde"],s:{anruf:{wer:P.bu,at:vor(6)}}},P.bu,vor(6)),
+    r({id:"demo-v8",kundeName:"Bäckerei Wurm",tel:"02291 000018",anliegen:"Licht im Verkaufsraum flackert",dringend:true,etiketten:["stoerung"],s:{anruf:{wer:P.bu,at:vor(0,2)}}},P.bu,vor(0,2)),
     r({id:"demo-v5",kundeId:"demo-k7",standortId:"demo-s7",anliegen:"Prüfung ortsveränderlicher Geräte Verwaltung (DGUV V3)",s:{anruf:{wer:P.bu,at:vor(14)},anfrage:{wer:P.bu,at:vor(14)},auftrag:{wer:P.bu,at:vor(12),nr:"26-0102"},termin:{wer:P.bu,at:vor(10),datum:tag(-4),zeit:"7:00",mit:"M. Seipp"},ausgefuehrt:{wer:P.ms,at:vor(4)}},zust:{mail:P.ms.mail,name:P.ms.name,at:vor(12),von:P.bu}},P.bu,vor(14))];
   /* Rahmenauftrag des Werks mit Meldungen (Haustechnik, Schichtleitung, Gebäudeservice) */
   const rid="demo-v-rahmen";
