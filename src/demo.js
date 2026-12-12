@@ -23,6 +23,13 @@ function demoDaten(){
   const baustellen=[
     r({id:"demo-b1",kundeId:"demo-k6",standortId:"",name:"Ausbau Dachgeschoss",auftragsnr:"A-26117",status:"aktiv",notiz:"DG wird zu Studio, Gästezimmer und Duschbad ausgebaut. Neue Kreise in der UV OG/DG, KNX-Linie 1.2 wird erweitert. Schlüsselsafe an der Garage, Code im Büro."},P.ai,vor(16)),
     r({id:"demo-b2",kundeId:"demo-k7",standortId:"demo-s7",name:"Halle 4 – Anschluss zwei Spritzgießmaschinen",auftragsnr:"26-0108",status:"aktiv",notiz:"Neue UV-H0-04 ab NSHV Q 14, zwei Arburg Allrounder 720 A. Anmeldung beim Pförtner, Unterweisung durch die Haustechnik."},P.ai,vor(12)),
+    /* Besichtigung wie die OneNote-Seiten des Chefs (12.12.2026): Fotos mit roter Markierung + Anweisung, oben Zu tun und Material – noch ohne Auftrag */
+    r({id:"demo-b4",kundeId:"demo-k6",standortId:"",name:"Zählerplatz und Erdung erneuern",status:"besichtigung",notiz:"Kunde will den alten Zählerplatz im Keller loswerden, Küche bekommt eine neue Zuleitung.",
+      bes:{am:tag(-3),von:"J. Irrgang",vonMail:"info@elektro-irrgang.de",
+        punkte:[["Zählerleitung tauschen 5 × 16, 8 m",1],["Muffen, Schrumpfschlauch",1],["Pressverbinder 16 mm²",0],["Neue Zuleitung Küche 3 × 2,5",0],["Kanal 15 × 15",0],["FI/LS vorhanden",0],["Alle Erdungen mit Aderendhülsen",0],["Erder neu – Stäbe mitnehmen",0]].map(([t,ok],i)=>({id:"demo-bp"+i,t,ok:!!ok,okVon:ok?"M. Pevec":undefined})),
+        stellen:[["Zählerschrank","Flexible Adern mit Aderendhülsen versehen",1],["Keller, Wand zum HAK","Vorhandene Zählerleitung fachgerecht mit Muffe bis zum Schrank verlängern, Kabelkanal gegen 110 × 60 austauschen",1],["Unterverteilung","FI/LS ist noch frei – dort die neue Küchenleitung auflegen",0],
+          ["Keller","Kraftsteckdose fachgerecht befestigen – hier war der alte Zählerschrank",0],["Keller, Potentialausgleich","Erdungsleitung austauschen gegen NYY 1 × 16 mm²",0],["EG Flur","In der Abzweigdose sind Leinendrähte – im EG tauschen",0],["Küche","Abzweigdose in der Küche öffnen und Zustand prüfen",0]]
+          .map(([ort,txt,ok],i)=>({id:"demo-bs"+(i+1),foto:"demo-bes-"+(i+1),ort,txt,von:"J. Irrgang",vonMail:"info@elektro-irrgang.de",am:tag(-3),ok:!!ok,okVon:ok?"M. Pevec":undefined,nach:[]}))}},P.ai,vor(3)),
     r({id:"demo-b3",kundeId:"demo-k7",standortId:"demo-s7",name:"Ladepark Mitarbeiterparkplatz",auftragsnr:"25-0311",status:"fertig"},P.ai,vor(420))];
   const eintraege=[
     r({id:"demo-e1",baustelleId:"demo-b1",datum:tag(0),stand:"Leerrohre im DG verlegt, Dosen in Studio und Gästezimmer gesetzt. KNX-Busleitung bis in den Flur DG gezogen.",offen:"Duschbad: Zuleitung Durchlauferhitzer NYM-J 5×6 ziehen, UV OG/DG F 4.0.5 belegen",mat:[],fotos:[],dabei:["A. Brandl","M. Pevec"]},P.ab,vor(0,3)),
