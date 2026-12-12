@@ -110,7 +110,7 @@ const vgZustIch=v=>vgZustL(v).some(p=>vgIstIch(p));
 const vgZustHat=(v,mail)=>vgZustL(v).some(p=>String(p.mail||"").toLowerCase()===String(mail||"").toLowerCase());
 function vgZustSchreiben(v,L){ v.zustAlle=L; v.zust=L[0]||null; saveRec("vorgaenge",v); }
 const vgZustNamen=v=>vgZustL(v).map(p=>p.name||"").filter(Boolean);
-const vgZustAv=(v,kl)=>{ const L=vgZustL(v); return L.length?`<span class="vk-ps">${L.slice(0,3).map(z=>`<span class="${kl||"vk-p"}${vgIstIch(z)?" ich":""}" title="Zuständig: ${esc(z.name||"")}">${esc(initials(z.name||"?"))}</span>`).join("")}${L.length>3?`<span class="${kl||"vk-p"} mehr">+${L.length-3}</span>`:""}</span>`:""; };
+const vgZustAv=(v,kl)=>{ const L=vgZustL(v); return L.length?`<span class="vk-ps">${L.slice(0,3).map(z=>`<span class="vk-pw" title="Zuständig: ${esc(z.name||"")}">${persAv(z.mail,z.name||"?",kl||"vk-p")}</span>`).join("")}${L.length>3?`<span class="${kl||"vk-p"} mehr">+${L.length-3}</span>`:""}</span>`:""; };
 const vgDarfZust=v=>istBuero()||!vgZustL(v).length||vgZustIch(v);
 const vgIstIch=p=>!!p&&!!ME.mail&&String(p.mail||"").toLowerCase()===String(ME.mail).toLowerCase();
 /* darf ich den Auftrag in Spalte ti schieben? (nur ein Schritt vor; zurück nur Büro/Chef) */
@@ -172,7 +172,10 @@ function vgTKarte(v){ const a=vgAlter(v), st=Math.max(0,vgStufe(v)), t=v.s&&v.s.
     ${E.length?`<div class="vk-et">${E.map(e=>`<span style="background:${e[2]}">${esc(e[1])}</span>`).join("")}</div>`:""}
     <div class="vk-tit">${esc(v.anliegen||"Ohne Beschreibung")}</div><div class="vk-kd">${esc(vgKunde(v))}${t&&t.datum&&st!==3?` · ${esc(new Date(t.datum+"T12:00").toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"}))}`:""}</div>
     ${pille?`<div class="vk-pz">${pille}</div>`:""}
-    ${zeichen||vgZustL(v).length?`<div class="vk-zf"><span class="vk-zz">${zeichen}</span>${vgZustAv(v)}</div>`:""}</div>`; }
+    ${zeichen||vgZustL(v).length||vgMitAv(v)?`<div class="vk-zf"><span class="vk-zz">${zeichen}</span>${vgZustL(v).length?vgZustAv(v):vgMitAv(v)}</div>`:""}</div>`; }
+/* Niemand zuständig, aber ein Termin mit Leuten: dann die zeigen, die hinfahren */
+function vgMitAv(v){ const t=v.s&&v.s.termin; if(!t||vgZu(v)) return ""; const L=mitListe(t).filter(p=>p.mail||p.name); if(!L.length) return "";
+  return `<span class="vk-ps">${L.slice(0,3).map(z=>`<span class="vk-pw" title="Fährt hin: ${esc(z.name||z.mail||"")}">${persAv(z.mail,z.name||"?","vk-p")}</span>`).join("")}${L.length>3?`<span class="vk-p mehr">+${L.length-3}</span>`:""}</span>`; }
 function vgTafel(L){
   const grenze=Date.now()-14*864e5;
   return `<div class="vt tr">${VG_T.map((t,i)=>{ let C=L.filter(v=>!v.abgelehnt&&Math.max(0,vgStufe(v))===i);

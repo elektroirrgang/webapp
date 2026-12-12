@@ -3397,3 +3397,9 @@ body.vff-an{overflow:hidden}
 .vgd-p{padding:0 14px 0 4px;gap:8px} .vgd-p .pa,.vgd-p .av{width:28px!important;height:28px!important;font-size:11px}
 .vgd-p[aria-pressed="true"]{background:var(--sec-c);color:var(--on-sec-c)}
 .vp-pk{margin:2px 0 4px;padding-left:20px;font-size:14px;color:var(--on-surface)} .vp-pk li{margin:2px 0}
+
+/* Zuständige auf den Karten mit Profilbild bzw. persönlicher Farbe (Max 12.12.2026) */
+.vk-pw{display:inline-flex;border-radius:50%}
+.vk-ps .pav.vk-p,.vk-ps .pav{width:26px;height:26px;font-size:10.5px}
+.vk-ps>.vk-pw+.vk-pw,.vk-ps>.vk-pw+.vk-p{margin-left:-4px}
+.vk-ps>.vk-pw .pav{box-shadow:0 0 0 2px var(--surface)}
