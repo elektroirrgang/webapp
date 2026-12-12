@@ -408,10 +408,12 @@ button.vg-z{cursor:pointer;-webkit-tap-highlight-color:transparent} button.vg-z:
   html.vp-zieht .vp{animation:none}}
 @media (max-width:1023.98px){.vp-griff{display:none}}
 /* Scrollbalken in Mitte und Seitenbereich genau wie bei Elio: schmal, Farbe on-surface 24 %, mit den kleinen Pfeilen (Max 12.12.2026) */
-@media (min-width:1024px){html:has(body .vp) body,.vp,.vp *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--on-surface,#1b1b1f) 24%,transparent) transparent}}
+@media (min-width:1024px){.narrow.vg.mit-panel #res,.vp,.vp *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--on-surface,#1b1b1f) 24%,transparent) transparent}}
 /* Seitenbereich offen (PC): die Seite scrollt in der Mitte – Scrollbalken an der Kante zum Seitenbereich wie bei Elio, nicht am Fensterrand */
-@media (min-width:1024px){html:has(body .vp){overflow:hidden} html:has(body .vp) body{height:100vh;overflow-y:auto;margin-right:var(--vp-w,440px)}
-  #app > .narrow.vg.mit-panel{margin-right:auto!important}}
+/* Wie beim Kalender: die Seite selbst scrollt nicht, nur der Bereich unter Suche und Filtern – sein Scrollbalken beginnt unter dem Kopf */
+@media (min-width:1024px){html:has(body .vp){overflow:hidden;scrollbar-gutter:auto}
+  #app > .narrow.vg.mit-panel{margin-right:calc(var(--vp-w,440px) - 32px)!important}
+  .narrow.vg.mit-panel #res{overflow-y:auto;overscroll-behavior:contain;padding:0 8px 96px 0;box-sizing:border-box}}
 /* Zu wenig Platz für fünf Spalten (z. B. Seitenbereich offen): Tafel stellt auf Abschnitte untereinander um – nichts verschwindet seitlich (Max 12.12.2026) */
 .vg #res{container-type:inline-size}
 @container (max-width:1080px){
@@ -3332,3 +3334,13 @@ body.vff-an{overflow:hidden}
 .pt-oc.an{background:color-mix(in srgb,var(--primary) 16%,var(--surface))}
 .pt .zieht{opacity:.45}
 .pt-leer{margin:4px 6px 8px;font-size:13px;color:var(--on-sv)}
+
+/* Elio im Auftrag (Test, Max 12.12.2026) */
+.vp-elio{border-radius:20px;padding:12px 14px;background:color-mix(in srgb,var(--erot,#E11D2F) 7%,var(--sc-high));display:flex;flex-direction:column;gap:8px}
+.vp-elio-k{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.vp-elio-k svg{width:18px;height:18px;color:var(--erot,#E11D2F)}
+.vp-elio-k small{font-weight:600;color:var(--on-sv);font-size:12px}
+.vp-elio p{margin:0;font-size:13.5px;line-height:1.4}
+.vp-elio-b{display:flex;flex-wrap:wrap;gap:6px}
+.vp-elio-b button{border:0;border-radius:14px;padding:7px 12px;background:var(--surface);color:var(--on-surface);font:inherit;font-size:12.5px;font-weight:650;cursor:pointer}
+.vp-elio-b button:hover{background:var(--sc-highest)}

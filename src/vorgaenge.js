@@ -187,9 +187,10 @@ function vgListe(){ const tafel=vgAnsicht()==="tafel"; if(vgAnsicht()==="plan") 
   if(!L.length) return fInfo("vg",0,"Auftrag","Aufträge")+`<p class="meta" style="margin:16px 4px">${query?`Nichts gefunden für „${esc(query)}“.`:"Keine Aufträge in dieser Auswahl."}</p>`;
   return fInfo("vg",L.length,"Auftrag","Aufträge")+`<div class="vg-l">${L.map(v=>vgKarte(v,true)).join("")}</div>`; }
 function vorgaengeView(){ vgAbgleich();
-  /* PC: Ist der Seitenbereich offen, scrollt die Mitte (body) statt des Fensters – Scrollstand beim Öffnen/Schließen mitnehmen */
-  if(VG_PC.matches){ const vor=!!document.querySelector(".vp"), y=vor?document.body.scrollTop:scrollY;
-    requestAnimationFrame(()=>{ const jetzt=!!document.querySelector(".vp"); if(jetzt===vor) return; if(jetzt) document.body.scrollTop=y; else scrollTo(0,y); }); }
+  /* PC mit Seitenbereich: nur #res scrollt (Höhe bis zum Fensterrand). Scrollstand bei Neuaufbau, Öffnen und Schließen mitnehmen */
+  if(VG_PC.matches){ const vor=!!document.querySelector(".vp"), r0=document.getElementById("res"), y=vor?(r0?r0.scrollTop:0):scrollY;
+    Promise.resolve().then(()=>{ const jetzt=!!document.querySelector(".vp"), r=document.getElementById("res");
+      if(jetzt&&r){ if(!vor) scrollTo(0,0); vgResHoehe(); r.scrollTop=y; } else { vgResHoehe(); if(vor&&!jetzt) scrollTo(0,y); } }); }
   if(nav.sel){ VG_SEL=nav.sel; delete nav.sel; }
   const ans=vgAnsicht(), tafel=ans!=="liste", f=META.vgF||"offen", n=x=>vgFilter(x).length, w=fW("vg","wer"), kAkt=vgKAkt();
   const chips=tafel?`<div class="chips vg-chips"><button class="chip" data-act="vgWer" data-v="alle" aria-pressed="${w==="alle"}">Alle</button><button class="chip" data-act="vgWer" data-v="mein" aria-pressed="${w==="mein"}">Meine</button><button class="chip" data-act="vgWer" data-v="zust" aria-pressed="${w==="zust"}">Mir zugewiesen</button><button class="chip" data-act="vgDr" aria-pressed="${fW("vg","dr")==="ja"}">Nur dringende</button>${ans==="tabelle"?`<span class="vg-chsp"></span><button class="chip" data-act="vgK" data-v="erledigt" aria-pressed="${kAkt==="erledigt"}">Erledigt</button><button class="chip" data-act="vgK" data-v="abgelehnt" aria-pressed="${kAkt==="abgelehnt"}">Abgelehnt</button>`:""}</div>`
@@ -218,6 +219,7 @@ function vgPanel(v){ const st=vgStufe(v), id=esc(v.id), k=v.kundeId&&kundeOf(v.k
       ${v.anliegen?`<p class="vp-an">${esc(v.anliegen)}</p>`:""}
       <div class="vp-qa">${tel?`<a class="vp-q" href="tel:${esc(tel)}">${icon("phone")}<span>${esc(v.tel)}</span></a>`:""}${vgKdMail(v)?`<a class="vp-q" href="${esc(vgOlLink(vgKdMail(v)))}" target="_blank" rel="noopener">${vgOlSym("vp-ol")}<span>In Outlook schreiben</span></a>`:""}${k?`<button class="vp-q" data-act="nav" data-v="kunde" data-id="${esc(k.id)}">${icon(kdIc(k))}<span>Kunde öffnen</span></button>`:""}${vgBau(v)?vgBauLink(vgBau(v),`${icon("baustelle")}<span>Baustelle</span>`,"vp-q"):""}${vgVonBau(v)&&vgVonBau(v)!==vgBau(v)?vgBauLink(vgVonBau(v),`${icon("baustelle")}<span>Gemeldet auf ${esc(vgKurz(vgVonBau(v).name,28))}</span>`,"vp-q"):""}</div>
       ${v.rahmen?mlAbschnitt(v):""}
+      ${vgElioFlaeche(v)}
       <div class="vp-ab"><div class="vp-l">Zuständig${vgZustL(v).length>1?` · ${vgZustL(v).length} Personen`:""}</div><div class="vp-zust">${T.map(m=>`<button class="vp-pc" data-act="vgZust" data-id="${id}" data-mail="${esc(m.mail)}" aria-pressed="${vgZustHat(v,m.mail)}" title="${esc(persVoll(m.mail,m.name))}" ${vgDarfZust(v)?"":"disabled"}>${persAv(m.mail,m.name)}${esc(m.name)}</button>`).join("")}</div></div>
       <div class="vp-ab"><div class="sec-row" style="margin:0"><div class="vp-l">Fotos und Dateien</div><span class="ab-btns"><button class="ab-ic" data-act="ablageFoto" data-kind="vorgaenge" data-id="${id}" title="Foto aufnehmen">${icon("cam")}</button><button class="ab-ic" data-act="ablageDatei" data-kind="vorgaenge" data-id="${id}" title="Datei anhängen">${icon("attach")}</button></span></div>
         ${F.length?`<div class="vp-fotos">${F.map(d=>/^image\//.test(d.typ||"")?`<button class="ab-k" data-act="dateiOeffnen" data-id="${esc(d.id)}" aria-label="${esc(d.name)}"><img data-datei="${esc(d.id)}" alt=""></button>`:`<button class="vp-datei" data-act="dateiOeffnen" data-id="${esc(d.id)}">${icon("doc")}<span>${esc(d.name)}</span></button>`).join("")}</div>`:""}</div>
@@ -772,3 +774,30 @@ document.addEventListener("pointerdown",e=>{ const g=e.target.closest&&e.target.
   const mv=ev=>{ w0=vpBreite(Math.round(innerWidth-ev.clientX)); };
   const up=()=>{ g.removeEventListener("pointermove",mv); g.removeEventListener("pointerup",up); g.removeEventListener("pointercancel",up); p.classList.remove("zieht"); document.documentElement.classList.remove("vp-zieht"); if(w0) try{ localStorage.setItem("vg_vpw",w0); }catch(_){} };
   g.addEventListener("pointermove",mv); g.addEventListener("pointerup",up); g.addEventListener("pointercancel",up); });
+
+function vgResHoehe(){ const r=document.getElementById("res"); if(!r) return; if(!(VG_PC.matches&&document.querySelector(".vp"))){ r.style.maxHeight=""; return; }
+  r.style.maxHeight=Math.max(200,Math.round(innerHeight-r.getBoundingClientRect().top))+"px"; }
+addEventListener("resize",()=>vgResHoehe());
+/* ===== Elio im Auftrag (Test, Max 12.12.2026): kleine Fläche im Seitenbereich – Stand in einem Satz und Knöpfe, die Elio mit dem
+   Vorgang als Hintergrund fragen. Nur mit dem persönlichen Schalter „Elio in Aufträgen“ (Funktionen › Nur für mich). ===== */
+const VG_ELIO_SYM='<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M24 2.5C25.2 16 32 22.8 45.5 24 32 25.2 25.2 32 24 45.5 22.8 32 16 25.2 2.5 24 16 22.8 22.8 16 24 2.5z"/></svg>';
+function vgElioKontext(v){ const st=Math.max(0,vgStufe(v)), t=v.s&&v.s.termin, a=vgAlter(v);
+  return [`Vorgang (Aufträge, Elektro Irrgang): ${vgKunde(v)} – ${v.anliegen||"ohne Beschreibung"}`,`Stand: ${v.abgelehnt?"Abgelehnt":VG_T[st]}${a?` (${a.txt})`:""}`,
+    v.s&&v.s.auftrag&&v.s.auftrag.nr?`SCC-Nr.: ${v.s.auftrag.nr}`:"",t&&t.datum?`Termin: ${t.datum}${t.zeit?" "+t.zeit:""}${t.mit?" mit "+t.mit:""}`:"",
+    vgZustNamen(v).length?`Zuständig: ${vgZustNamen(v).join(", ")}`:"",v.tel?`Telefon: ${v.tel}`:"",
+    (v.notizen||[]).length?"Notizen:\n"+(v.notizen||[]).map(n=>`- ${n.text}`).join("\n"):""].filter(Boolean).join("\n"); }
+function vgElioSatz(v){ const st=Math.max(0,vgStufe(v)), a=vgAlter(v), nf=vgFotos(v).length, nk=(v.notizen||[]).length, ml=v.rahmen?mlOffen(v.id).length:0;
+  if(vgZu(v)) return v.abgelehnt?"Der Vorgang wurde abgelehnt.":"Erledigt. Wenn noch etwas offen ist, kann ich eine kurze Zusammenfassung für die Rechnung schreiben.";
+  const teile=[];
+  if(v.rahmen) teile.push(ml?`${ml} Meldung${ml===1?"":"en"} offen.`:"Keine Meldung offen.");
+  else teile.push(`Als Nächstes: ${VG_NEXT_T[st]||"–"}${a?` – hängt ${a.txt.replace(/^seit /,"seit ")}`:""}.`);
+  if(nf||nk) teile.push(`${nf?`${nf} Foto${nf===1?"":"s"}/Datei${nf===1?"":"en"}`:""}${nf&&nk?" und ":""}${nk?`${nk} Notiz${nk===1?"":"en"}`:""} liegen vor.`);
+  if(!vgZustL(v).length) teile.push("Noch niemand zuständig.");
+  return teile.join(" "); }
+function vgElioFlaeche(v){ if(typeof fnTestAn!=="function"||!fnTestAn("vgElio")) return ""; const id=esc(v.id);
+  return `<div class="vp-elio"><div class="vp-elio-k">${VG_ELIO_SYM}Elio<small>Vorschlag</small></div><p>${esc(vgElioSatz(v))}</p>
+    <div class="vp-elio-b"><button data-act="vgElio" data-id="${id}" data-v="zus">Zusammenfassen</button><button data-act="vgElio" data-id="${id}" data-v="mail">Mail an den Kunden</button>${!vgZu(v)&&vgStufe(v)>=2&&!v.rahmen?`<button data-act="vgElio" data-id="${id}" data-v="termin">Termin vorschlagen</button>`:""}<button data-act="vgElio" data-id="${id}" data-v="frei">Elio fragen</button></div></div>`; }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="vgElio"]'); if(!b) return; e.stopPropagation(); const v=DB.vorgaenge.get(b.dataset.id); if(!v) return;
+  const F={zus:"Fass mir diesen Vorgang kurz zusammen: Was ist los, was ist erledigt, was fehlt noch?",mail:"Entwirf eine kurze, freundliche Mail an den Kunden zum aktuellen Stand.",termin:"Schlag mir einen passenden Termin vor und sag, wer mitfahren sollte.",frei:""}[b.dataset.v]||"";
+  const txt=vgElioKontext(v)+"\n\n"+F;
+  if(typeof window.elioFragen==="function") window.elioFragen(txt,!F); else toast("Elio ist hier nicht verfügbar"); },true);

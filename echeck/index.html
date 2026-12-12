@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.334">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.335">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -1472,10 +1472,12 @@ button.vg-z{cursor:pointer;-webkit-tap-highlight-color:transparent} button.vg-z:
   html.vp-zieht .vp{animation:none}}
 @media (max-width:1023.98px){.vp-griff{display:none}}
 /* Scrollbalken in Mitte und Seitenbereich genau wie bei Elio: schmal, Farbe on-surface 24 %, mit den kleinen Pfeilen (Max 12.12.2026) */
-@media (min-width:1024px){html:has(body .vp) body,.vp,.vp *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--on-surface,#1b1b1f) 24%,transparent) transparent}}
+@media (min-width:1024px){.narrow.vg.mit-panel #res,.vp,.vp *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--on-surface,#1b1b1f) 24%,transparent) transparent}}
 /* Seitenbereich offen (PC): die Seite scrollt in der Mitte – Scrollbalken an der Kante zum Seitenbereich wie bei Elio, nicht am Fensterrand */
-@media (min-width:1024px){html:has(body .vp){overflow:hidden} html:has(body .vp) body{height:100vh;overflow-y:auto;margin-right:var(--vp-w,440px)}
-  #app > .narrow.vg.mit-panel{margin-right:auto!important}}
+/* Wie beim Kalender: die Seite selbst scrollt nicht, nur der Bereich unter Suche und Filtern – sein Scrollbalken beginnt unter dem Kopf */
+@media (min-width:1024px){html:has(body .vp){overflow:hidden;scrollbar-gutter:auto}
+  #app > .narrow.vg.mit-panel{margin-right:calc(var(--vp-w,440px) - 32px)!important}
+  .narrow.vg.mit-panel #res{overflow-y:auto;overscroll-behavior:contain;padding:0 8px 96px 0;box-sizing:border-box}}
 /* Zu wenig Platz für fünf Spalten (z. B. Seitenbereich offen): Tafel stellt auf Abschnitte untereinander um – nichts verschwindet seitlich (Max 12.12.2026) */
 .vg #res{container-type:inline-size}
 @container (max-width:1080px){
@@ -4396,6 +4398,16 @@ body.vff-an{overflow:hidden}
 .pt-oc.an{background:color-mix(in srgb,var(--primary) 16%,var(--surface))}
 .pt .zieht{opacity:.45}
 .pt-leer{margin:4px 6px 8px;font-size:13px;color:var(--on-sv)}
+
+/* Elio im Auftrag (Test, Max 12.12.2026) */
+.vp-elio{border-radius:20px;padding:12px 14px;background:color-mix(in srgb,var(--erot,#E11D2F) 7%,var(--sc-high));display:flex;flex-direction:column;gap:8px}
+.vp-elio-k{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.vp-elio-k svg{width:18px;height:18px;color:var(--erot,#E11D2F)}
+.vp-elio-k small{font-weight:600;color:var(--on-sv);font-size:12px}
+.vp-elio p{margin:0;font-size:13.5px;line-height:1.4}
+.vp-elio-b{display:flex;flex-wrap:wrap;gap:6px}
+.vp-elio-b button{border:0;border-radius:14px;padding:7px 12px;background:var(--surface);color:var(--on-surface);font:inherit;font-size:12.5px;font-weight:650;cursor:pointer}
+@media (hover:hover) and (pointer:fine){:where(html:not(.per-finger)) .vp-elio-b button:hover{background:var(--sc-highest)}}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
@@ -9069,10 +9081,18 @@ function fnSetzen(k,an){ if(!DB.einstellungen) return; const neu=!DB.einstellung
   r.aus=Object.assign({},r.aus); if(an) delete r.aus[k]; else r.aus[k]=true; r.deleted=false; r.geaendertVon=who(); saveRec("einstellungen",r,neu); }
 function fnZeile(){ if(!DB.einstellungen) return ""; const aus=FN_LISTE.filter(([k])=>!fnAn(k));
   return `<div class="li" role="button" tabindex="0" data-act="fnAuf"><span class="av">${icon("fnSchalter")}</span><span class="lt"><span class="h">Funktionen für alle</span><span class="s">${esc(aus.length?`Ausgeschaltet: ${aus.map(x=>x[1]).join(", ")}`:"Alles eingeschaltet – hier zentral für alle Mitarbeiter ein- und ausschalten")}</span></span>${icon("chev")}</div>`; }
+/* Nur für mich (Test): persönliche Schalter auf diesem Gerät – z. B. neue Elio-Flächen, bevor alle sie sehen (Max 12.12.2026) */
+const FN_TEST=[["vgElio","Elio in Aufträgen","Kleine Elio-Fläche im Seitenbereich eines Auftrags – Stand in einem Satz, Zusammenfassen, Mail, Termin"]];
+function fnTestAn(k){ try{ return localStorage.getItem("fn_test_"+k)==="1"; }catch(e){ return false; } }
+function fnTestHtml(){ return FN_TEST.map(([k,t,s])=>{ const an=fnTestAn(k);
+  return `<div class="li" role="switch" tabindex="0" aria-checked="${an}" data-act="fnTestUm" data-k="${k}"><span class="lt"><span class="h">${esc(t)}</span><span class="s">${esc(s)}</span></span><span class="schalter${an?" an":""}" aria-hidden="true"><i></i></span></div>`; }).join(""); }
 function fnListeHtml(){ return FN_LISTE.map(([k,t,s])=>{ const an=fnAn(k);
   return `<div class="li" role="switch" tabindex="0" aria-checked="${an}" data-act="fnUm" data-k="${k}"><span class="lt"><span class="h">${esc(t)}</span><span class="s">${esc(s)}</span></span><span class="schalter${an?" an":""}" aria-hidden="true"><i></i></span></div>`; }).join(""); }
-function fnDlg(){ dialog("Funktionen für alle",`<p class="sup" style="margin:0 0 12px">Gilt sofort für alle Mitarbeiter – in Übersicht, EVSE, Gebäudetechnik und Baustelle. Ausschalten löscht nichts: Vorhandenes bleibt gespeichert und ist nach dem Einschalten wieder da.</p><div class="list" id="fnL">${fnListeHtml()}</div>`,
+function fnDlg(){ dialog("Funktionen für alle",`<p class="sup" style="margin:0 0 12px">Gilt sofort für alle Mitarbeiter – in Übersicht, EVSE, Gebäudetechnik und Baustelle. Ausschalten löscht nichts: Vorhandenes bleibt gespeichert und ist nach dem Einschalten wieder da.</p><div class="list" id="fnL">${fnListeHtml()}</div><div class="sec-lbl" style="margin-top:16px">Nur für mich (Test, nur auf diesem Gerät)</div><div class="list" id="fnT">${fnTestHtml()}</div>`,
   `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Fertig</button>`); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="fnTestUm"]'); if(!b) return; e.preventDefault(); e.stopPropagation();
+  const k=b.dataset.k, an=!fnTestAn(k); try{ localStorage.setItem("fn_test_"+k,an?"1":"0"); }catch(x){} const L=document.getElementById("fnT"); if(L) L.innerHTML=fnTestHtml();
+  toast(`${(FN_TEST.find(x=>x[0]===k)||[,k])[1]} ${an?"eingeschaltet":"ausgeschaltet"} – nur auf diesem Gerät`); try{ render(); }catch(x){} },true);
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="fnAuf"],[data-act="fnUm"]'); if(!b) return; e.preventDefault(); e.stopPropagation();
   if(typeof istEntwickler==="function"&&!istEntwickler()) return;
   if(b.dataset.act==="fnAuf"){ fnDlg(); return; }
@@ -17401,6 +17421,15 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
     if(an&&!root){ elioMount(); } else if(root){ root.style.display=an?"":"none"; }
     elioFabPlatz(); if(window.elioSnackPlatz) requestAnimationFrame(window.elioSnackPlatz); }
   window.elioSync=elioSync;
+  /* Aus anderen Bereichen Elio mit Hintergrund fragen (z. B. Aufträge, Max 12.12.2026). PC: übers Elio-Fenster (localStorage-Übergabe),
+     mobil: im selben Fenster. nurVorlegen = Text ins Eingabefeld, sonst gleich senden. */
+  function elioVorlageHolen(){ let j=null; try{ const t=localStorage.getItem("elio_vorlage"); localStorage.removeItem("elio_vorlage"); j=t?JSON.parse(t):null; }catch(e){}
+    if(!j||!j.txt||Date.now()-(j.z||0)>60000) return; elioNeu();
+    setTimeout(()=>{ if(j.senden) elioSenden(j.txt); else { const i=document.getElementById("elio-ein"); if(i){ i.value=j.txt+"\n\n"; i.dispatchEvent(new Event("input",{bubbles:true})); i.focus(); try{ i.setSelectionRange(i.value.length,i.value.length); }catch(e){} } } },120); }
+  window.elioFragen=function(txt,nurVorlegen){ try{ localStorage.setItem("elio_vorlage",JSON.stringify({txt,senden:!nurVorlegen,z:Date.now()})); }catch(e){}
+    if(!POP&&elioIstDesktop()){ elioFenster(); } else { elioAuf(); setTimeout(elioVorlageHolen,150); } };
+  addEventListener("storage",e=>{ if(POP&&e.key==="elio_vorlage"&&e.newValue) elioVorlageHolen(); });
+  if(POP) setTimeout(elioVorlageHolen,800);
   if(ELIO_APP){
     const st=document.createElement("style"); st.textContent=`html.elio-app.elio-angemeldet body>*:not(#elio-root):not(#elio-dlg):not(#elio-dscrim):not(iframe):not(#dlg):not(#scrim):not(#menu):not(#toast):not(.pv):not(#zg):not(#fwPop):not(#fwBg):not(script):not(style){display:none!important}
       html.elio-app:not(.elio-angemeldet) #elio-root{display:none!important} html.elio-app body{overflow:hidden} html.elio-app{scrollbar-gutter:auto!important}`; document.head.appendChild(st);
@@ -17560,7 +17589,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.334 · 12.12.2026";
+const APP_VERSION="1.97.335 · 12.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};

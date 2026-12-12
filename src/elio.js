@@ -2816,6 +2816,15 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(an&&!root){ elioMount(); } else if(root){ root.style.display=an?"":"none"; }
     elioFabPlatz(); if(window.elioSnackPlatz) requestAnimationFrame(window.elioSnackPlatz); }
   window.elioSync=elioSync;
+  /* Aus anderen Bereichen Elio mit Hintergrund fragen (z. B. Aufträge, Max 12.12.2026). PC: übers Elio-Fenster (localStorage-Übergabe),
+     mobil: im selben Fenster. nurVorlegen = Text ins Eingabefeld, sonst gleich senden. */
+  function elioVorlageHolen(){ let j=null; try{ const t=localStorage.getItem("elio_vorlage"); localStorage.removeItem("elio_vorlage"); j=t?JSON.parse(t):null; }catch(e){}
+    if(!j||!j.txt||Date.now()-(j.z||0)>60000) return; elioNeu();
+    setTimeout(()=>{ if(j.senden) elioSenden(j.txt); else { const i=document.getElementById("elio-ein"); if(i){ i.value=j.txt+"\n\n"; i.dispatchEvent(new Event("input",{bubbles:true})); i.focus(); try{ i.setSelectionRange(i.value.length,i.value.length); }catch(e){} } } },120); }
+  window.elioFragen=function(txt,nurVorlegen){ try{ localStorage.setItem("elio_vorlage",JSON.stringify({txt,senden:!nurVorlegen,z:Date.now()})); }catch(e){}
+    if(!POP&&elioIstDesktop()){ elioFenster(); } else { elioAuf(); setTimeout(elioVorlageHolen,150); } };
+  addEventListener("storage",e=>{ if(POP&&e.key==="elio_vorlage"&&e.newValue) elioVorlageHolen(); });
+  if(POP) setTimeout(elioVorlageHolen,800);
   if(ELIO_APP){
     const st=document.createElement("style"); st.textContent=`html.elio-app.elio-angemeldet body>*:not(#elio-root):not(#elio-dlg):not(#elio-dscrim):not(iframe):not(#dlg):not(#scrim):not(#menu):not(#toast):not(.pv):not(#zg):not(#fwPop):not(#fwBg):not(script):not(style){display:none!important}
       html.elio-app:not(.elio-angemeldet) #elio-root{display:none!important} html.elio-app body{overflow:hidden} html.elio-app{scrollbar-gutter:auto!important}`; document.head.appendChild(st);

@@ -1592,7 +1592,7 @@ const team=()=>teamEindeutig(EINST.team?EINST.team.filter(m=>m.status!=="weg").m
 /* Gleiche Kurznamen unterscheiden (Max 11.12.2026: Alex und Arne sind beide „A. Irrgang“) → „Al. Irrgang“ und „Ar. Irrgang“.
    Nur für die Anzeige – in der Mitarbeiterliste (Einstellungen) bleibt der eingetragene Name. Vorname aus Profil, Mitarbeiterliste oder E-Mail. */
 function teamEindeutig(L){ const n=x=>String(x||"").trim(), G={};
-  L.forEach(m=>{ const k=n(m.name).toLowerCase(); if(k) (G[k]=G[k]||[]).push(m); });
+  L.forEach(m=>{ const k=n(m.name).toLowerCase().replace(/\s+/g,""); if(k) (G[k]=G[k]||[]).push(m); });   /* „A.Irrgang“ = „A. Irrgang“ (Max 12.12.2026) */
   const vor=m=>{ let p=null; try{ p=typeof profilVon==="function"?profilVon(m.mail):null; }catch(e){} const lok=String(m.mail||"").split("@")[0];
     return n((p&&(p.ruf||p.vorname))||m.ruf||String(m.voll||"").split(/\s+/)[0]||(/^[a-zäöüß]{2,}$/i.test(lok)?lok:"")).split(/\s+/)[0]; };
   const kurz=(v,k,nach)=>v.slice(0,1).toUpperCase()+v.slice(1,k).toLowerCase()+". "+nach;
