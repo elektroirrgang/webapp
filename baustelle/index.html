@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.336">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.337">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -4888,6 +4888,36 @@ body.vff-an{overflow:hidden}
   .pt .pt-ol{flex-direction:row;overflow-x:auto;flex:1;padding-bottom:2px}
   .pt .pt-oc{flex:0 0 230px}
 }
+
+/* Neuer Vorgang (Max 12.12.2026): Suchliste wie das App-Auswahlmenü, Stichpunkte mit „Daraus wird“, kleine Schalter, Etiketten und Zuständige als Chips */
+.vgk-w{position:relative}
+.vgd .vgk{display:block;height:auto;flex:none;position:absolute;left:0;right:0;width:100%;box-sizing:border-box;top:64px;z-index:5;margin:0;gap:0;padding:6px;border-radius:16px;background:var(--sc-high);box-shadow:0 12px 32px rgba(0,0,0,.24),0 2px 6px rgba(0,0,0,.12);max-height:min(320px,42vh);animation:menuAuf .16s cubic-bezier(.2,.8,.2,1);transform-origin:top center}
+.vgd .vgk .pick-i{display:block;width:100%;min-height:42px;border:0;border-radius:10px;background:transparent;color:var(--on-surface);text-align:left;padding:8px 12px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.vgd .vgk .pick-i b{color:var(--primary)}
+.vgd .vgk .pick-i.hl{background:color-mix(in srgb,var(--on-surface) 8%,transparent)}@media (hover:hover) and (pointer:fine){:where(html:not(.per-finger)) .vgd .vgk .pick-i:hover{background:color-mix(in srgb,var(--on-surface) 8%,transparent)}}
+.vgd .vgk .pick-i small{display:block;font-size:12.5px;font-weight:500;color:var(--on-sv);line-height:1.3;margin-top:1px}
+.vgd .vgk .pick-g{font-size:12px;font-weight:700;color:var(--primary);padding:8px 12px 4px}
+.vgd-k{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:10px 4px 2px}
+.vgd-k b{font-size:14px} .vgd-k small{font-size:12.5px;color:var(--on-sv)}
+.vgd-aus{border-radius:16px;background:color-mix(in srgb,var(--primary) 8%,var(--feld-dlg));padding:10px 14px}
+.vgd-aus[hidden]{display:none}
+.vgd-ak{font-size:11.5px;font-weight:700;color:var(--primary);letter-spacing:.02em;text-transform:uppercase}
+.vgd-at{font-size:15px;font-weight:700;margin-top:2px}
+.vgd-aus ul{margin:4px 0 0;padding-left:18px;font-size:13.5px;color:var(--on-surface)} .vgd-aus li{margin:2px 0}
+.vgd-sw{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px}
+.vgd-t,.vgd-c,.vgd-p{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border:0;border-radius:18px;background:var(--feld-dlg);color:var(--on-surface);font:inherit;font-size:13.5px;font-weight:650;cursor:pointer}
+.vgd-t i{width:10px;height:10px;border-radius:50%;background:var(--on-sv);opacity:.5}
+.vgd-t[aria-pressed="true"]{background:var(--sec-c);color:var(--on-sec-c)} .vgd-t[aria-pressed="true"] i{opacity:1;background:var(--primary)}
+.vgd-t.dr[aria-pressed="true"]{background:var(--err-c);color:var(--on-err-c)} .vgd-t.dr[aria-pressed="true"] i{background:var(--err)}
+.vgd-hin{font-size:12.5px;color:var(--on-sv)}
+.vgd-ra{margin:0 4px;font-size:12.5px;color:var(--on-sv)} .vgd-ra[hidden]{display:none}
+.vgd-et,.vgd-zu{display:flex;flex-wrap:wrap;gap:6px}
+.vgd-c i{width:10px;height:10px;border-radius:3px;background:var(--et)}
+.vgd-c[aria-pressed="true"]{background:color-mix(in srgb,var(--et) 26%,var(--feld-dlg))}
+.vgd-c.auto::after{content:"Vorschlag";font-size:10.5px;font-weight:700;color:var(--on-sv);margin-left:2px}
+.vgd-p{padding:0 14px 0 4px;gap:8px} .vgd-p .pa,.vgd-p .av{width:28px!important;height:28px!important;font-size:11px}
+.vgd-p[aria-pressed="true"]{background:var(--sec-c);color:var(--on-sec-c)}
+.vp-pk{margin:2px 0 4px;padding-left:20px;font-size:14px;color:var(--on-surface)} .vp-pk li{margin:2px 0}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
@@ -16814,7 +16844,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.336 · 12.12.2026";
+const APP_VERSION="1.97.337 · 12.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -21834,7 +21864,7 @@ function vgPanel(v){ const st=vgStufe(v), id=esc(v.id), k=v.kundeId&&kundeOf(v.k
       <button class="vp-zu" data-act="vgSelZu" aria-label="Schließen" title="Schließen">${icon("close")}</button></div>
     <div class="vp-in">
       <div class="vp-schritte"${v.rahmen&&st>=2?" hidden":""}>${VG_T.map((t,i)=>`<span class="${i<=st?"da":""}${i===st?" jetzt":""}"><i></i>${t}</span>`).join("")}</div>
-      ${v.anliegen?`<p class="vp-an">${esc(v.anliegen)}</p>`:""}
+      ${v.anliegen?`<p class="vp-an">${esc(v.anliegen)}</p>`:""}${Array.isArray(v.punkte)&&v.punkte.length>1?`<ul class="vp-pk">${v.punkte.slice(1).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
       <div class="vp-qa">${tel?`<a class="vp-q" href="tel:${esc(tel)}">${icon("phone")}<span>${esc(v.tel)}</span></a>`:""}${vgKdMail(v)?`<a class="vp-q" href="${esc(vgOlLink(vgKdMail(v)))}" target="_blank" rel="noopener">${vgOlSym("vp-ol")}<span>In Outlook schreiben</span></a>`:""}${k?`<button class="vp-q" data-act="nav" data-v="kunde" data-id="${esc(k.id)}">${icon(kdIc(k))}<span>Kunde öffnen</span></button>`:""}${vgBau(v)?vgBauLink(vgBau(v),`${icon("baustelle")}<span>Baustelle</span>`,"vp-q"):""}${vgVonBau(v)&&vgVonBau(v)!==vgBau(v)?vgBauLink(vgVonBau(v),`${icon("baustelle")}<span>Gemeldet auf ${esc(vgKurz(vgVonBau(v).name,28))}</span>`,"vp-q"):""}</div>
       ${v.rahmen?mlAbschnitt(v):""}
       ${vgElioFlaeche(v)}
@@ -21857,20 +21887,68 @@ function vgOpen(v){ VG_SEL=v.id; if(nav.v!=="auftraege") go({v:"auftraege"}); el
 /* Erfassen / Bearbeiten */
 let vgE=null;
 function vgDialog(v){ vgE=v?JSON.parse(JSON.stringify(v)):{id:null,kundeName:"",tel:"",anliegen:"",dringend:false}; vgE.zustSel=v?vgZustL(v).map(p=>String(p.mail||"").toLowerCase()):[];
-  dialog(v?"Vorgang bearbeiten":"Neuer Vorgang",`<div class="fg1">
-    <div class="vgk-w">${tf("vgKunde","Kunde",v?vgKunde(v):"",{form:true,ph:"Name oder Firma"})}<div class="vgk" id="vgkVl" role="listbox" hidden></div><p class="vgk-hin" id="vgkHin"></p></div>
-    ${tf("vgTel","Telefon (Rückruf)",vgE.tel||"",{form:true,im:"tel",ph:"z. B. 0171 …"})}
-    ${ta("vgAnliegen","Was möchte der Kunde?",vgE.anliegen||"",{form:true,ph:"z. B. Steckdose im Bad ohne Funktion"})}
-    <div class="vg-drw"><span>Dringend</span>${seg("vgDring",vgE.dringend?"ja":"nein",[["nein","Nein"],["ja","Ja"]])}</div>
-    <div class="vg-drw"><span>Art</span>${seg("vgRahmen",vgE.rahmen?"ja":"nein",[["nein","Einzelauftrag"],["ja","Rahmenauftrag"]])}</div>
-    <p class="sup" style="margin:-4px 4px 8px">Rahmenauftrag: läuft über das Jahr (z. B. Wartung bei einem Großkunden), darunter beliebig viele kleine Meldungen mit Melder, Ort und Ergebnis.</p>
-    <div class="lbl" style="margin:8px 4px 6px">Etiketten (optional)</div><div class="chips vg-zw">${VG_ETIK.map(([k,t,f])=>`<button type="button" class="chip vg-et" style="--et:${f}" data-act="vgEtik" data-v="${k}" aria-pressed="${(vgE.etiketten||[]).includes(k)}"><i></i>${esc(t)}</button>`).join("")}</div>
-    <div class="lbl" style="margin:8px 4px 6px">Zuständig (optional, mehrere möglich)</div><div class="chips vg-zw">${team().filter(m=>m.mail).map(m=>`<button type="button" class="chip" data-act="vgZustDlg" data-mail="${esc(m.mail)}" aria-pressed="${vgE.zustSel.includes(String(m.mail).toLowerCase())}">${esc(m.name)}</button>`).join("")}</div></div>`,
-    `${v&&(istBuero()||(v.createdBy&&v.createdBy.mail===ME.mail))?`<button class="btn-text danger" data-act="vgDel" data-id="${esc(v.id)}">Löschen</button><span style="flex:1"></span>`:""}<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="vgSpeichern">${v?"Speichern":"Anlegen"}</button>`); }
+  /* Neu aufgebaut (Max 12.12.2026): Kunde mit Suchliste wie im App-Auswahlmenü, Anliegen in Stichpunkten („Daraus wird …“),
+     Etiketten und Dringend werden aus den Stichpunkten vorgeschlagen, kleine Schalter statt großer Umschalter, Zuständig mit Profilbild */
+  vgE.etikMan={}; vgE.drMan=!!v; vgE.etiketten=vgE.etiketten||[]; vgE.etikStart=[...vgE.etiketten];
+  const roh=v?(Array.isArray(v.punkteRoh)&&v.punkteRoh.length?v.punkteRoh.join("\n"):Array.isArray(v.punkte)&&v.punkte.length?v.punkte.join("\n"):v.anliegen||""):"";
+  dialog(v?"Vorgang bearbeiten":"Neuer Vorgang",`<div class="fg1 vgd">
+    <div class="vgk-w">${tf("vgKunde","Kunde",v?vgKunde(v):"",{form:true,ph:"Name oder Firma suchen …"})}<div class="vgk" id="vgkVl" role="listbox" hidden></div><p class="vgk-hin" id="vgkHin"></p></div>
+    ${tf("vgTel","Telefon für Rückruf",vgE.tel||"",{form:true,im:"tel",ph:"z. B. 0171 …"})}
+    <div class="vgd-k"><b>Was möchte der Kunde?</b><small>Stichpunkte reichen – eine Zeile pro Punkt</small></div>
+    ${ta("vgAnliegen","Stichpunkte",roh,{form:true,ph:"z. B.\nSteckdose in der Küche geht nicht\nFI fliegt raus\nwill Angebot für Wallbox"})}
+    <div class="vgd-aus" id="vgdAus"></div>
+    <div class="vgd-sw">
+      <button type="button" class="vgd-t dr" data-act="vgDrT" aria-pressed="${!!vgE.dringend}"><i></i>Dringend</button>
+      <button type="button" class="vgd-t" data-act="vgRaT" aria-pressed="${!!vgE.rahmen}"><i></i>Rahmenauftrag</button>
+      <span class="vgd-hin" id="vgdDrHin"></span></div>
+    <p class="vgd-ra" id="vgdRaHin"${vgE.rahmen?"":" hidden"}>Läuft über das Jahr (z. B. Wartung bei einem Großkunden) – darunter beliebig viele kleine Meldungen mit Melder, Ort und Ergebnis.</p>
+    <div class="vgd-k"><b>Etiketten</b><small>werden aus den Stichpunkten vorgeschlagen – antippen zum Ändern</small></div>
+    <div class="vgd-et" id="vgdEt">${VG_ETIK.map(([k,t,f])=>`<button type="button" class="vgd-c vg-et" style="--et:${f}" data-act="vgEtik" data-v="${k}" aria-pressed="${vgE.etiketten.includes(k)}"><i></i>${esc(t)}</button>`).join("")}</div>
+    <div class="vgd-k"><b>Zuständig</b><small>optional, mehrere möglich</small></div>
+    <div class="vgd-zu">${team().filter(m=>m.mail&&m.status!=="weg").map(m=>`<button type="button" class="vgd-p" data-act="vgZustDlg" data-mail="${esc(m.mail)}" aria-pressed="${vgE.zustSel.includes(String(m.mail).toLowerCase())}">${persAv(m.mail,m.name)}<span>${esc(m.name)}</span></button>`).join("")}</div></div>`,
+    `${v&&(istBuero()||(v.createdBy&&v.createdBy.mail===ME.mail))?`<button class="btn-text danger" data-act="vgDel" data-id="${esc(v.id)}">Löschen</button><span style="flex:1"></span>`:""}<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="vgSpeichern">${v?"Speichern":"Anlegen"}</button>`);
+  vgdAuswerten(); }
+/* ===== Aus Stichpunkten einen sauberen Vorgang machen – ohne KI, mit festen Regeln (Max 12.12.2026) ===== */
+const VG_FACH=[[/\b(fi|fi-schalter|fehlerstrom\w*|rcd)\b.*\b(fliegt|fällt|springt|löst|raus|aus)\b|\b(fliegt|springt)\b.*\b(fi|rcd)\b/i,"RCD (FI) löst aus"],
+  [/\b(sicherung|automat|ls)\b.*\b(fliegt|fällt|springt|raus|löst)\b/i,"Leitungsschutzschalter löst aus"],
+  [/\bkein(en)? strom\b|\bstrom (ist )?weg\b|\bstromausfall\b/i,"Stromausfall"],
+  [/\b(steckdose\w*)\b.*\b(geht nicht|kaputt|defekt|ohne strom|tot|funktioniert nicht)\b/i,m=>`${vgGross(m[1])}${vgOrt(m)} ohne Funktion`],
+  [/\b(licht|lampe\w*|leuchte\w*)\b.*\bflacker\w*/i,m=>`Beleuchtung${vgOrt(m)} flackert`],
+  [/\b(licht|lampe\w*|leuchte\w*)\b.*\b(geht nicht|kaputt|defekt|aus|funktioniert nicht)\b/i,m=>`Beleuchtung${vgOrt(m)} ohne Funktion`],
+  [/\b(riecht|schmor\w*|verbrannt|kokel\w*)\b/i,"Brandgeruch / Schmorstelle – sofort prüfen"],
+  [/\b(?:will|möchte|braucht|hätte gerne?|wünscht)\b.*\b(?:angebot|kostenvoranschlag)\b(?:\s+(?:für|über)\s+(?:eine?n?\s+|die\s+|das\s+|den\s+)?(.+))?/i,m=>m[1]?`Angebot gewünscht: ${vgNomen(m[1])}`:"Angebot gewünscht"]];
+/* häufige Hauptwörter groß schreiben, damit Stichpunkte sauber aussehen */
+const VG_NOMEN="steckdose steckdosen herd küche bad wallbox garage keller garten wohnzimmer schlafzimmer flur licht lampe lampen leuchte leuchten sicherung zählerschrank verteiler unterverteilung haus wohnung dach terrasse außensteckdose außenlicht bewegungsmelder rauchmelder klingel sprechanlage heizung wärmepumpe durchlauferhitzer boiler waschmaschine trockner kühlschrank backofen spülmaschine fernseher netzwerk router kamera solaranlage speicher strom spannung kabel leitung schalter dimmer jalousie rollladen markise auto ladestation".split(" ");
+function vgNomen(t){ return String(t).replace(/[\wäöüß]+/gi,w=>VG_NOMEN.includes(w.toLowerCase())?vgGross(w.toLowerCase()):w); }
+const VG_ETIK_REGEL={knx:/\bknx\b|\bbus\b|präsenz|tastsensor|smart ?home|aktor/i,wallbox:/wallbox|ladestation|lades[äa]ule|e-?auto|elektroauto|laden des autos/i,
+  echeck:/e-?check|dguv|v3\b|prüfung|prüfen|wiederholungsprüfung|messung/i,pv:/\bpv\b|photovoltaik|solar|wechselrichter|speicher|balkonkraftwerk|modul/i,
+  licht:/licht|lampe|leuchte|\bled\b|beleuchtung|strahler|spots?\b/i,stoerung:/geht nicht|kaputt|defekt|fliegt|springt|fällt aus|ausgefallen|flacker|störung|kein strom|funktioniert nicht|riecht|schmor/i,
+  angebot:/angebot|kostenvoranschlag|was kostet|preis|kalkul/i};
+const VG_DRINGEND=/\bdringend\b|\bsofort\b|\bnotfall\b|kein strom|stromausfall|riecht|schmor|verbrannt|funken|heute noch/i;
+const vgGross=t=>t?t.charAt(0).toUpperCase()+t.slice(1):t;
+function vgOrt(m){ const o=String(m.input||m).match(/\b(?:in der|im|in|am|an der)\s+([A-ZÄÖÜ][\wäöüß-]+(?:\s+[A-ZÄÖÜ][\wäöüß-]+)?)/); return o?` ${o[0].replace(/^in der /i,"in der ").replace(/^im /i,"im ")}`:""; }
+function vgPunktSauber(z){ let t=String(z||"").replace(/^\s*([-–•*·]|\d+[.)])\s*/,"").replace(/\s+/g," ").trim(); if(!t) return "";
+  for(const [re,neu] of VG_FACH){ const m=t.match(re); if(m){ const r=typeof neu==="function"?neu(Object.assign(m,{input:t})):neu; return vgGross(r); } }
+  return vgGross(vgNomen(t).replace(/\bfi\b/gi,"FI").replace(/\bls\b/gi,"LS").replace(/\bpv\b/gi,"PV").replace(/\bknx\b/gi,"KNX").replace(/\buv\b/gi,"UV")); }
+function vgPunkte(txt){ return String(txt||"").split(/\n|;|(?:\s+-\s+)/).map(x=>x.trim()).filter(Boolean); }
+function vgdAuswerten(){ const ta=document.getElementById("f_vgAnliegen"), aus=document.getElementById("vgdAus"); if(!ta||!aus||!vgE) return;
+  const roh=vgPunkte(ta.value), P=roh.map(vgPunktSauber).filter(Boolean), txt=roh.join(" \n "), ki=document.getElementById("f_vgKunde"), bekannt=ki&&vgkExakt(ki.value.trim());
+  /* Etiketten: Vorschlag aus dem Text, Neukunde wenn der Kunde nicht im Bestand ist; von Hand Geändertes bleibt */
+  const auto=Object.keys(VG_ETIK_REGEL).filter(k=>VG_ETIK_REGEL[k].test(txt)); if(ki&&ki.value.trim()&&!bekannt) auto.push("neukunde");
+  VG_ETIK.forEach(([k])=>{ const an=k in vgE.etikMan?vgE.etikMan[k]:(auto.includes(k)||vgE.etikStart.includes(k)); const b=document.querySelector(`#vgdEt [data-v="${k}"]`); if(b){ b.setAttribute("aria-pressed",String(!!an)); b.classList.toggle("auto",!(k in vgE.etikMan)&&auto.includes(k)&&!vgE.etikStart.includes(k)); } });
+  vgE.etiketten=VG_ETIK.map(e=>e[0]).filter(k=>{ const b=document.querySelector(`#vgdEt [data-v="${k}"]`); return b&&b.getAttribute("aria-pressed")==="true"; });
+  /* Dringend: nur vorschlagen, solange niemand den Schalter angefasst hat */
+  const dr=txt.match(VG_DRINGEND), h=document.getElementById("vgdDrHin");
+  if(!vgE.drMan){ vgE.dringend=!!dr; const b=document.querySelector('[data-act="vgDrT"]'); if(b) b.setAttribute("aria-pressed",String(vgE.dringend)); }
+  if(h) h.textContent=!vgE.drMan&&dr?`erkannt: „${dr[0]}“`:"";
+  aus.hidden=!P.length;
+  aus.innerHTML=P.length?`<div class="vgd-ak">Daraus wird</div><div class="vgd-at">${esc(P[0])}</div>${P.length>1?`<ul>${P.slice(1).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}`:""; }
+document.addEventListener("input",e=>{ if(e.target&&(e.target.id==="f_vgAnliegen"&&document.getElementById("vgdAus")||e.target.id==="f_vgKunde")) vgdAuswerten(); });
 function vgSpeichern(){ const F=formVals(); if(!F.vgKunde&&!F.vgAnliegen){ toast("Bitte Kunde oder Anliegen eintragen"); return; }
+  const roh=vgPunkte(F.vgAnliegen), P=roh.map(vgPunktSauber).filter(Boolean); F.vgAnliegen=P[0]||String(F.vgAnliegen||"").trim();
   const k=live("kunden").find(x=>x.name.toLowerCase()===String(F.vgKunde||"").toLowerCase());
   const neu=!vgE.id, v=neu?{id:uid(),s:{anruf:{wer:who(),at:Date.now()}}}:DB.vorgaenge.get(vgE.id);
-  Object.assign(v,{kundeId:k?k.id:"",kundeName:k?"":F.vgKunde,tel:F.vgTel,anliegen:F.vgAnliegen,dringend:!!vgE.dringend}); if((vgE.etiketten||[]).length) v.etiketten=[...vgE.etiketten]; else delete v.etiketten; if(vgE.rahmen) v.rahmen=true; else delete v.rahmen;
+  Object.assign(v,{kundeId:k?k.id:"",kundeName:k?"":F.vgKunde,tel:F.vgTel,anliegen:F.vgAnliegen,dringend:!!vgE.dringend}); if(P.length>1){ v.punkte=P; v.punkteRoh=roh; } else { delete v.punkte; delete v.punkteRoh; } if((vgE.etiketten||[]).length) v.etiketten=[...vgE.etiketten]; else delete v.etiketten; if(vgE.rahmen) v.rahmen=true; else delete v.rahmen;
   { const alt=vgZustL(v), sel=vgE.zustSel||[], gleich=alt.length===sel.length&&alt.every(p=>sel.includes(String(p.mail||"").toLowerCase()));
     if(!gleich&&(neu||vgDarfZust(v))) vgZustSchreiben(v,sel.map(mail=>alt.find(p=>String(p.mail||"").toLowerCase()===mail)||(m=>m&&{mail:m.mail,name:m.name,at:Date.now(),von:who()})(team().find(x=>String(x.mail).toLowerCase()===mail))).filter(Boolean)); }
   if(neu&&k&&k.demo) v.demo=true; if(!F.vgTel&&k&&k.tel&&neu) v.tel=k.tel;
@@ -21878,8 +21956,10 @@ function vgSpeichern(){ const F=formVals(); if(!F.vgKunde&&!F.vgAnliegen){ toast
 function vgSchritt(id,k,extra={}){ const v=DB.vorgaenge.get(id); if(!v) return; v.s=v.s||{}; v.s[k]=Object.assign({wer:who(),at:Date.now()},extra); saveRec("vorgaenge",v); closeOverlays(); render();
   toast(k==="anfrage"?"Anfrage ans Büro gestellt":k==="auftrag"?"Auftrag erteilt":k==="termin"?"Termin eingetragen":"Gespeichert"); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="vg"]'); if(!b) return; const a=b.dataset.act, id=b.dataset.id, v=id&&DB.vorgaenge.get(id);
-  if(a==="vgEtik"){ e.stopPropagation(); if(!vgE) return; const k=b.dataset.v, L=vgE.etiketten||[]; vgE.etiketten=L.includes(k)?L.filter(x=>x!==k):[...L,k]; b.setAttribute("aria-pressed",String(vgE.etiketten.includes(k))); return; }
+  if(a==="vgEtik"){ e.stopPropagation(); if(!vgE) return; const k=b.dataset.v, L=vgE.etiketten||[], an=!L.includes(k); vgE.etiketten=an?[...L,k]:L.filter(x=>x!==k); if(vgE.etikMan) vgE.etikMan[k]=an; b.setAttribute("aria-pressed",String(an)); b.classList.remove("auto"); return; }
   if(a==="vgZustDlg"){ e.stopPropagation(); if(!vgE) return; const m=String(b.dataset.mail).toLowerCase(); vgE.zustSel=vgE.zustSel.includes(m)?vgE.zustSel.filter(x=>x!==m):[...vgE.zustSel,m]; b.setAttribute("aria-pressed",String(vgE.zustSel.includes(m))); return; }
+  if(a==="vgDrT"){ e.stopPropagation(); if(!vgE) return; vgE.drMan=true; vgE.dringend=!vgE.dringend; b.setAttribute("aria-pressed",String(vgE.dringend)); const h=document.getElementById("vgdDrHin"); if(h) h.textContent=""; return; }
+  if(a==="vgRaT"){ e.stopPropagation(); if(!vgE) return; vgE.rahmen=!vgE.rahmen; b.setAttribute("aria-pressed",String(vgE.rahmen)); const h=document.getElementById("vgdRaHin"); if(h) h.hidden=!vgE.rahmen; return; }
   if(a==="vgRahmen"){ e.stopPropagation(); if(vgE) vgE.rahmen=b.dataset.v==="ja"; b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); if(typeof segInd==="function") segInd(); return; }
   if(a==="vgDring"){ e.stopPropagation(); if(vgE) vgE.dringend=b.dataset.v==="ja"; b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); if(typeof segInd==="function") segInd(); return; }
   e.stopPropagation(); e.preventDefault();
@@ -21997,11 +22077,11 @@ function vgkMalen(offen){ const i=document.getElementById("f_vgKunde"), w=docume
   const q=i.value.trim(), ex=vgkExakt(q), L=offen&&!ex?vgkTreffer(q):[];
   const mark=t=>{ const p=q?t.toLowerCase().indexOf(q.toLowerCase()):-1; return p<0?esc(t):esc(t.slice(0,p))+"<b>"+esc(t.slice(p,p+q.length))+"</b>"+esc(t.slice(p+q.length)); };
   w.hidden=!L.length; vgkHl=-1;
-  w.innerHTML=(q?"":`<div class="vgk-g">Zuletzt</div>`)+L.map(k=>`<button type="button" class="vgk-i" role="option" data-vgk="${esc(k.id)}"><span class="vgk-av">${icon(kdIc(k))}</span><span class="vgk-t"><span class="vgk-n">${mark(k.name)}</span><small>${esc([k.ort,k.tel].filter(Boolean).join(" · ")||"ohne Adresse")}</small></span></button>`).join("");
+  w.innerHTML=(q?"":`<div class="pick-g">Zuletzt</div>`)+L.map(k=>`<button type="button" class="pick-i vgk-i" role="option" data-vgk="${esc(k.id)}">${mark(k.name)}<small>${esc([k.ort,k.tel].filter(Boolean).join(" · ")||"ohne Adresse")}</small></button>`).join("");
   if(h) h.innerHTML=ex?`${icon("firma")}<span>Bestandskunde${ex.ort?` · ${esc(ex.ort)}`:""}</span>`:q&&!L.length?`${icon("add")}<span>Neuer Kunde – wird mit dem Termin angelegt</span>`:"";
   if(h) h.classList.toggle("neu",!ex); }
 function vgkNimm(id){ const k=DB.kunden.get(id), i=document.getElementById("f_vgKunde"); if(!k||!i) return; i.value=k.name; vgTelVorschlag(); vgkMalen(false);
-  const n=document.getElementById("f_vgTel"); if(n&&!n.value) n.focus(); else { const a=document.getElementById("f_vgAnliegen"); if(a) a.focus(); } }
+  const n=document.getElementById("f_vgTel"); if(n&&!n.value) n.focus(); else { const a=document.getElementById("f_vgAnliegen"); if(a) a.focus(); } vgdAuswerten(); }
 document.addEventListener("focusin",e=>{ if(e.target&&e.target.id==="f_vgKunde") vgkMalen(true); });
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="f_vgKunde") vgkMalen(true); });
 document.addEventListener("focusout",e=>{ if(e.target&&e.target.id==="f_vgKunde") setTimeout(()=>{ if(document.activeElement!==e.target) vgkMalen(false); },120); });
@@ -22397,7 +22477,7 @@ addEventListener("resize",()=>vgResHoehe());
    Vorgang als Hintergrund fragen. Nur mit dem persönlichen Schalter „Elio in Aufträgen“ (Funktionen › Nur für mich). ===== */
 const VG_ELIO_SYM='<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M24 2.5C25.2 16 32 22.8 45.5 24 32 25.2 25.2 32 24 45.5 22.8 32 16 25.2 2.5 24 16 22.8 22.8 16 24 2.5z"/></svg>';
 function vgElioKontext(v){ const st=Math.max(0,vgStufe(v)), t=v.s&&v.s.termin, a=vgAlter(v);
-  return [`Vorgang (Aufträge, Elektro Irrgang): ${vgKunde(v)} – ${v.anliegen||"ohne Beschreibung"}`,`Stand: ${v.abgelehnt?"Abgelehnt":VG_T[st]}${a?` (${a.txt})`:""}`,
+  return [`Vorgang (Aufträge, Elektro Irrgang): ${vgKunde(v)} – ${v.anliegen||"ohne Beschreibung"}`,Array.isArray(v.punkte)&&v.punkte.length>1?"Punkte:\n"+v.punkte.map(x=>"- "+x).join("\n"):"",`Stand: ${v.abgelehnt?"Abgelehnt":VG_T[st]}${a?` (${a.txt})`:""}`,
     v.s&&v.s.auftrag&&v.s.auftrag.nr?`SCC-Nr.: ${v.s.auftrag.nr}`:"",t&&t.datum?`Termin: ${t.datum}${t.zeit?" "+t.zeit:""}${t.mit?" mit "+t.mit:""}`:"",
     vgZustNamen(v).length?`Zuständig: ${vgZustNamen(v).join(", ")}`:"",v.tel?`Telefon: ${v.tel}`:"",
     (v.notizen||[]).length?"Notizen:\n"+(v.notizen||[]).map(n=>`- ${n.text}`).join("\n"):""].filter(Boolean).join("\n"); }
