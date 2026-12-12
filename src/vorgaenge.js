@@ -103,7 +103,7 @@ const VG_NEXT_T=["Ans Büro geben","Auftrag erteilen","Termin eintragen","Erledi
 let VG_SEL=null;
 const VG_PC=matchMedia("(min-width:1024px)"), vgWide=()=>typeof WIDE!=="undefined"&&WIDE.matches;
 /* Tabelle nur ab Laptop-Breite – darunter fällt sie auf Tafel (iPad) bzw. Liste (Handy) zurück */
-const vgAnsicht=()=>{ let a=META.vgAnsicht||(VG_PC.matches?"tabelle":vgWide()?"tafel":"liste"); if(a==="tabelle"&&!VG_PC.matches) a=vgWide()?"tafel":"liste"; return a; };
+const vgAnsicht=()=>{ let a=META.vgAnsicht||(VG_PC.matches?"tabelle":vgWide()?"tafel":"liste"); if((a==="tabelle"||a==="plan")&&!VG_PC.matches) a=vgWide()?"tafel":"liste"; return a; };
 /* Zuständig: mehrere Personen möglich (v.zustAlle); v.zust bleibt die erste – für ältere App-Stände auf anderen Geräten */
 const vgZustL=v=>Array.isArray(v.zustAlle)?v.zustAlle.filter(Boolean):(v.zust?[v.zust]:[]);
 const vgZustIch=v=>vgZustL(v).some(p=>vgIstIch(p));
@@ -180,7 +180,7 @@ function vgTafel(L){
     return `<section class="vs" data-i="${i}"><div class="vs-k"><i class="vs-d s${i}"></i><b>${t}</b><span>${C.length}</span></div><div class="vs-l">${C.map(vgTKarte).join("")||`<p class="vs-leer">${i===0?"Neue Anrufe landen hier":"Leer"}</p>`}</div>
       ${i===0?`<button class="vs-neu" data-act="vgNeu">${icon("add")}Vorgang hinzufügen</button>`:""}
       ${i===4?`<button class="btn-text vs-mehr" data-act="vgZurListe" data-v="erledigt">Alle erledigten${icon("chev")}</button>`:""}</section>`; }).join("")}</div>`; }
-function vgListe(){ const tafel=vgAnsicht()==="tafel";
+function vgListe(){ const tafel=vgAnsicht()==="tafel"; if(vgAnsicht()==="plan") return ptAnsicht();
   if(vgAnsicht()==="tabelle"){ const L=vgGefiltert(vgKListe(vgKAkt())); return fInfo("vg",L.length,"Auftrag","Aufträge")+vgTabelle(L); }
   if(tafel){ const L=vgGefiltert(vgAlle()); return fInfo("vg",L.length,"Auftrag","Aufträge")+vgTafel(L); }
   const f=META.vgF||"offen", L=vgGefiltert(vgFilter(f));
@@ -191,13 +191,13 @@ function vorgaengeView(){ vgAbgleich();
   const ans=vgAnsicht(), tafel=ans!=="liste", f=META.vgF||"offen", n=x=>vgFilter(x).length, w=fW("vg","wer"), kAkt=vgKAkt();
   const chips=tafel?`<div class="chips vg-chips"><button class="chip" data-act="vgWer" data-v="alle" aria-pressed="${w==="alle"}">Alle</button><button class="chip" data-act="vgWer" data-v="mein" aria-pressed="${w==="mein"}">Meine</button><button class="chip" data-act="vgWer" data-v="zust" aria-pressed="${w==="zust"}">Mir zugewiesen</button><button class="chip" data-act="vgDr" aria-pressed="${fW("vg","dr")==="ja"}">Nur dringende</button>${ans==="tabelle"?`<span class="vg-chsp"></span><button class="chip" data-act="vgK" data-v="erledigt" aria-pressed="${kAkt==="erledigt"}">Erledigt</button><button class="chip" data-act="vgK" data-v="abgelehnt" aria-pressed="${kAkt==="abgelehnt"}">Abgelehnt</button>`:""}</div>`
     :`<div class="chips vg-chips">${VG_F.map(([k,t])=>`<button class="chip" data-act="vgFilter" data-v="${k}" aria-pressed="${f===k}">${esc(t)}${k==="erledigt"||k==="abgelehnt"?"":`<span class="chip-n">${n(k)}</span>`}</button>`).join("")}</div>`;
-  const kopf=`<div class="bib-kopf">${searchBar(typeof WIDE!=="undefined"&&!WIDE.matches?"Kunde, Anliegen":"Kunde, Anliegen, SCC-Nr., Person",fKnopf("vg")).replace(/<\/div>$/,`<button type="button" class="such-f such-ans" data-act="ansMenue" aria-label="Ansicht wechseln" title="Ansicht">${icon(ans==="tafel"?"vgTafel":ans==="tabelle"?"vgTabelle":"vgListe")}</button></div>`)}<div class="seg ans-seg" role="group" aria-label="Ansicht">${VG_PC.matches?`<button data-act="vgAnsicht" data-v="tabelle" aria-pressed="${ans==="tabelle"}" title="Tabelle">${icon("vgTabelle")}</button>`:""}<button data-act="vgAnsicht" data-v="tafel" aria-pressed="${ans==="tafel"}" title="Tafel">${icon("vgTafel")}</button><button data-act="vgAnsicht" data-v="liste" aria-pressed="${ans==="liste"}" title="Liste">${icon("vgListe")}</button></div></div>`;
+  const kopf=`<div class="bib-kopf">${searchBar(typeof WIDE!=="undefined"&&!WIDE.matches?"Kunde, Anliegen":"Kunde, Anliegen, SCC-Nr., Person",fKnopf("vg")).replace(/<\/div>$/,`<button type="button" class="such-f such-ans" data-act="ansMenue" aria-label="Ansicht wechseln" title="Ansicht">${icon(ans==="tafel"?"vgTafel":ans==="tabelle"?"vgTabelle":ans==="plan"?"vgPlan":"vgListe")}</button></div>`)}<div class="seg ans-seg" role="group" aria-label="Ansicht">${VG_PC.matches?`<button data-act="vgAnsicht" data-v="tabelle" aria-pressed="${ans==="tabelle"}" title="Tabelle">${icon("vgTabelle")}</button>`:""}<button data-act="vgAnsicht" data-v="tafel" aria-pressed="${ans==="tafel"}" title="Tafel">${icon("vgTafel")}</button><button data-act="vgAnsicht" data-v="liste" aria-pressed="${ans==="liste"}" title="Liste">${icon("vgListe")}</button>${VG_PC.matches?`<button data-act="vgAnsicht" data-v="plan" aria-pressed="${ans==="plan"}" title="Plantafel">${icon("vgPlan")}</button>`:""}</div></div>`;
   const mlN=vgAlle().some(x=>x.rahmen)?mlAlleOffen().length:-1;
   const mlChip=mlN>=0?`<button class="chip ml-chip" data-act="vgMlZuSeite">Meldungen<span class="chip-n">${mlN}</span></button>`:"";
   const v=VG_SEL&&DB.vorgaenge.get(VG_SEL); if(VG_SEL&&(!v||v.deleted)) VG_SEL=null;
   if(!vgAlle().length) return `<div class="narrow vg">${kopf}<div class="empty bib-leer">${icon("vgTafel")}<h2>Noch keine Aufträge</h2><p>Kommt ein Anruf rein: ${typeof WIDE!=="undefined"&&!WIDE.matches?"auf „+ Vorgang“ tippen":"„N“ drücken oder auf „+ Vorgang“"} – Kunde und Anliegen eintragen, fertig. Danach wandert die Karte von links nach rechts: Neu, beim Büro, beauftragt, geplant, erledigt.</p></div></div>`;
   if(ans==="tabelle") vgMarkAufraeumen();
-  return `<div class="narrow vg${VG_SEL?" mit-panel":""}${ans==="tafel"?" ist-tafel":""}${ans==="tabelle"?" ist-tabelle":""}">${kopf}${mlChip?chips.replace(/<\/div>$/,mlChip+"</div>"):chips}<div id="res">${vgListe()}</div></div>${VG_SEL&&v?vgPanel(v):""}${ans==="tabelle"?vgLeiste():""}`; }
+  return `<div class="narrow vg${VG_SEL?" mit-panel":""}${ans==="tafel"?" ist-tafel":""}${ans==="tabelle"?" ist-tabelle":""}${ans==="plan"?" ist-plan":""}">${kopf}${ans==="plan"?"":mlChip?chips.replace(/<\/div>$/,mlChip+"</div>"):chips}<div id="res">${vgListe()}</div></div>${VG_SEL&&v?vgPanel(v):""}${ans==="tabelle"?vgLeiste():""}`; }
 /* ===== Seitenleiste: alles zu einem Auftrag ===== */
 function vgVerlauf(v){ const E=[];
   VG_S.forEach(([k,t],i)=>{ const s=v.s&&v.s[k]; if(s) E.push({at:s.at||0,html:`<div class="vv-e schritt"><i class="vv-p s${i}"></i><div><b>${esc(k==="anruf"&&s.vorOrt?"Vor Ort gemeldet":VG_T[i])}</b><span>${esc((s.wer&&s.wer.name)||"–")} · ${esc(vgZeit(s.at))}${k==="auftrag"&&s.nr?` · SCC ${esc(s.nr)}`:""}${k==="termin"&&s.datum?` · ${esc(deDate(s.datum))}${s.zeit?` ${esc(s.zeit)} Uhr`:""}${s.mit?` · ${esc(s.mit)}`:""}`:""}</span></div>${istBuero()&&k!=="anruf"?`<button class="vv-z" data-act="vgZurueck" data-id="${esc(v.id)}" data-k="${k}" title="Zurücknehmen">${icon("back")}</button>`:""}</div>`}); });
@@ -265,6 +265,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   else if(a==="vgSel"&&v){ if(Date.now()-vgLpZeit<500) return; if(nav.v!=="auftraege"){ vgOpen(v); return; } VG_SEL=VG_SEL===v.id?null:v.id; render(); }
   else if(a==="vgSelZu"){ VG_SEL=null; render(); }
   else if(a==="vgWeiter"&&v) vgWeiter(v);
+  else if(a==="vgPtWoche"){ const d=+b.dataset.v; META.ptWoche=d?(META.ptWoche||0)+d:0; metaSave(); render(); }
+  else if(a==="vgPtOffen"){ PT_SEL=PT_SEL===b.dataset.id?null:b.dataset.id; render(); }
+  else if(a==="vgPtZelle"){ if(PT_SEL) ptPlanen(PT_SEL,b.dataset.d,b.dataset.mail); else if(b.dataset.id){ VG_SEL=b.dataset.id; render(); } }
   else if(a==="vgAnsicht"){ if(vgAnsicht()!==b.dataset.v){ META.vgAnsicht=b.dataset.v; metaSave(); render(); } }
   else if(a==="vgWer"){ fSet("vg","wer",b.dataset.v); render(); }
   else if(a==="vgDr"){ fSet("vg","dr",fW("vg","dr")==="ja"?"alle":"ja"); render(); }
@@ -312,7 +315,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     dialog("Auftrag erteilen",`<p class="sup" style="margin:0 0 12px">${esc(vgKunde(v))} – ${esc(v.anliegen||"")}</p><div class="fg1">${tf("vgNr","Auftragsnummer aus SCC (optional)","",{form:true,ph:"z. B. 2610-150"})}</div>`,
       `<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="vgAuftragOk" data-id="${esc(id)}">Auftrag erteilen</button>`); }
   else if(a==="vgAuftragOk"&&v){ vgSchritt(id,"auftrag",{nr:formVals().vgNr||""}); }
-  else if(a==="vgTermin"&&v){ const t=v.s.termin||{}, bau=vgBau(v), SS=v.kundeId?standorteVon(v.kundeId):[], kd=v.kundeId&&kundeOf(v.kundeId);
+  else if(a==="vgTermin"&&v){ const t=PT_VOR&&PT_VOR.id===v.id?Object.assign({},v.s.termin||{},{datum:PT_VOR.datum},PT_VOR.mail?{mitMails:[PT_VOR.mail],mit:PT_VOR.name}:{}):v.s.termin||{}; PT_VOR=null; const bau=vgBau(v), SS=v.kundeId?standorteVon(v.kundeId):[], kd=v.kundeId&&kundeOf(v.kundeId);
     const ortVor=kd?[kd.strasse,[kd.plz,kd.ort].filter(Boolean).join(" ")].filter(Boolean).join(", "):"";
     const ort=bau?"":SS.length?`${sf("vgOrt","Wo? (Standort der Baustelle)",SS.length===1?SS[0].id:(vgVonBau(v)&&SS.some(x=>x.id===vgVonBau(v).standortId)?vgVonBau(v).standortId:""),[...(SS.length>1?[["","Bitte wählen"]]:[]),...SS.map(x=>[x.id,x.name]),["__neu","Anderer Ort …"]],{form:true})}<div id="vgOrtNeuW" hidden>${tf("vgOrtNeu","Anderer Ort (Adresse)","",{form:true,ph:"Straße, Ort"})}</div>`
       :tf("vgOrtNeu","Wo? (Adresse der Baustelle)",ortVor,{form:true,ph:"Straße, Ort"});
@@ -693,3 +696,49 @@ function mlFilter(f){ const L=live("vorgaenge").filter(m=>m.typ==="meldung"&&DB.
     .sort((a,b)=>(!!b.dringend-!!a.dringend)||(f==="fertig"?((b.fertig&&b.fertig.at)||0)-((a.fertig&&a.fertig.at)||0):(a.gemeldet||a.created||0)-(b.gemeldet||b.created||0))); }
 /* frühere eigene Seite „mldg“ – leitet jetzt auf Benachrichtigungen › Meldungen um */
 function mlUebersicht(){ META.mlKat="meldung"; setTimeout(()=>{ ML_VON={v:"auftraege"}; go({v:"meldungen"}); },0); return ""; }
+
+
+/* ===== Plantafel (Max 12.12.2026, Wunsch vom Chef): wer ist wann wo. Links die Leute, oben die Tage der Woche,
+   rechts „Noch einzuplanen“ (beauftragt, ohne Termin). Ziehen (oder antippen und dann ins Kästchen tippen) öffnet den
+   vorhandenen Termin-Dialog mit Datum und Person vorbelegt – gespeichert wird wie bisher am Vorgang (s.termin). ===== */
+Object.assign(IC,{chevL:"M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z",vgPlan:"M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V9h14v10zM7 11h4v3H7zm6 0h4v3h-4zm-6 4h4v3H7z"});
+let PT_SEL=null, PT_VOR=null;
+const ptIso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+function ptTage(){ const h=new Date(); h.setHours(12,0,0,0); const we=h.getDay()===6||h.getDay()===0; /* Wochenende: gleich die kommende Woche */ const mo=new Date(h); mo.setDate(h.getDate()-((h.getDay()+6)%7)+7*((META.ptWoche||0)+(we?1:0)));
+  return [0,1,2,3,4].map(i=>{ const d=new Date(mo); d.setDate(mo.getDate()+i); return d; }); }
+const ptKw=d=>{ const x=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())), t=x.getUTCDay()||7; x.setUTCDate(x.getUTCDate()+4-t); const j=new Date(Date.UTC(x.getUTCFullYear(),0,1)); return Math.ceil(((x-j)/864e5+1)/7); };
+function ptPlanen(id,datum,mail){ const v=DB.vorgaenge.get(id); if(!v) return; PT_SEL=null;
+  const st=vgStufe(v); if(!(istBuero()||(st===3&&vgZustIch(v)))&&!(st===2&&vgDarfNach(v,3))){ toast("Einplanen macht das Büro"); render(); return; }
+  const m=mail&&team().find(x=>String(x.mail).toLowerCase()===String(mail).toLowerCase());
+  PT_VOR={id,datum,mail:m?String(m.mail).toLowerCase():"",name:m?m.name:""}; vgKlick("vgTermin",id); }
+function ptChip(v,i){ const t=v.s.termin, st=vgStufe(v), E=vgEtiketten(v)[0];
+  return `<div class="pt-c${vgZu(v)?" fertig":""}${VG_SEL===v.id?" an":""}" draggable="${vgZu(v)?"false":"true"}" data-act="vgSel" data-id="${esc(v.id)}" role="button" tabindex="0" title="${esc(vgKunde(v)+" – "+(v.anliegen||""))}">
+    ${E?`<i class="pt-e" style="background:${E[2]}"></i>`:""}<b>${esc(vgKunde(v))}</b><span>${esc([t.zeit?(t.zeit+(t.bis?"–"+t.bis:"")):"",v.anliegen||""].filter(Boolean).join(" · "))}</span></div>`; }
+function ptAnsicht(){ const T=ptTage(), iso=T.map(ptIso), heute=today(), q=String(query||"").trim().toLowerCase();
+  const L=live("vorgaenge").filter(v=>v.typ!=="meldung"&&!v.abgelehnt&&v.s&&v.s.termin&&iso.includes(v.s.termin.datum)&&(!q||suPasst(q,vgKunde(v),v.anliegen)));
+  const leute=team().filter(m=>m.mail&&m.status!=="weg"), lk=m=>String(m.mail).toLowerCase();
+  const offen=vgGefiltert(live("vorgaenge").filter(v=>v.typ!=="meldung"&&!v.abgelehnt&&!vgZu(v)&&!v.rahmen&&vgStufe(v)===2));
+  const zelle=(m,d)=>{ const tag=ptIso(d), C=L.filter(v=>v.s.termin.datum===tag&&(m?mitListe(v.s.termin).some(p=>p.mail===lk(m)):!mitListe(v.s.termin).some(p=>p.mail&&leute.some(x=>lk(x)===p.mail))));
+    const ab=m&&(typeof abwAm==="function"?abwAm(m.mail,tag):null), sch=m&&typeof schuleAm==="function"&&schuleAm(m,d);
+    const zu=ab?(typeof ABW_ART!=="undefined"&&(typeof stGrund!=="function"||stGrund(m.mail))?ABW_ART[ab.art]||"Abwesend":"Nicht da"):sch?"Berufsschule":"";
+    return `<div class="pt-z${tag===heute?" heute":""}${zu?" weg":""}${PT_SEL&&!zu?" ziel":""}" data-act="vgPtZelle" data-d="${tag}" data-mail="${m?esc(m.mail):""}">${zu?`<span class="pt-weg">${esc(zu)}</span>`:""}${C.map(ptChip).join("")}${PT_SEL&&!zu&&!C.length?`<span class="pt-hier">${icon("add")}Hier einplanen</span>`:""}</div>`; };
+  const ohne=T.some(d=>L.some(v=>v.s.termin.datum===ptIso(d)&&!mitListe(v.s.termin).some(p=>p.mail&&leute.some(x=>lk(x)===p.mail))));
+  const zeile=(m)=>`<div class="pt-p">${m?`${persAv(m.mail,m.name)}<span><b>${esc(m.ruf||m.name)}</b><small>${esc(m.stufe==="azubi"?"Azubi":m.rolle||"")}</small></span>`:`<span class="pt-ohne">${icon("leute")}</span><span><b>Ohne Person</b><small>niemand eingeteilt</small></span>`}</div>${T.map(d=>zelle(m,d)).join("")}`;
+  const von=T[0], bis=T[4], f=d=>d.toLocaleDateString("de-DE",{day:"numeric",month:"numeric"});
+  return `<div class="pt">
+    <div class="pt-kopf"><button class="pt-nav" data-act="vgPtWoche" data-v="-1" aria-label="Vorige Woche">${icon("chevL")}</button><button class="pt-nav" data-act="vgPtWoche" data-v="1" aria-label="Nächste Woche">${icon("chev")}</button>
+      <b>KW ${ptKw(von)}</b><span>${f(von)}–${bis.toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"})}</span>${META.ptWoche?`<button class="btn-text" data-act="vgPtWoche" data-v="0">Diese Woche</button>`:""}
+      <span style="flex:1"></span><span class="pt-hin">${PT_SEL?"Jetzt Person und Tag antippen":"Vorgang auf eine Person und einen Tag ziehen"}</span></div>
+    <div class="pt-w"><div class="pt-g" style="grid-template-columns:190px repeat(5,minmax(120px,1fr))">
+      <div class="pt-h"></div>${T.map(d=>`<div class="pt-h${ptIso(d)===heute?" heute":""}"><b>${d.toLocaleDateString("de-DE",{weekday:"short"})}</b><span>${f(d)}</span></div>`).join("")}
+      ${leute.map(zeile).join("")}${ohne?zeile(null):""}
+    </div>
+    <aside class="pt-o"><div class="pt-ok"><b>Noch einzuplanen</b><span>${offen.length}</span></div>
+      ${offen.length?offen.map(v=>{ const E=vgEtiketten(v); return `<div class="pt-oc${PT_SEL===v.id?" an":""}" draggable="true" data-act="vgPtOffen" data-id="${esc(v.id)}" role="button" tabindex="0">${E.length?`<div class="vk-et">${E.map(e=>`<span style="background:${e[2]}">${esc(e[1])}</span>`).join("")}</div>`:""}<b>${esc(v.anliegen||"Ohne Beschreibung")}</b><small>${esc(vgKunde(v))}${v.s.auftrag&&v.s.auftrag.nr?` · SCC ${esc(v.s.auftrag.nr)}`:""}</small></div>`; }).join("")
+        :`<p class="pt-leer">Alle beauftragten Vorgänge haben einen Termin.</p>`}
+    </aside></div></div>`; }
+/* Ziehen mit der Maus (PC): Karte aus „Noch einzuplanen“ oder ein Termin auf ein Kästchen */
+document.addEventListener("dragstart",e=>{ const c=e.target.closest&&e.target.closest(".pt .pt-oc[data-id],.pt .pt-c[data-id]"); if(!c) return; e.dataTransfer.setData("text/plain",c.dataset.id); e.dataTransfer.effectAllowed="move"; c.classList.add("zieht"); });
+document.addEventListener("dragend",e=>{ document.querySelectorAll(".pt .zieht,.pt .drueber").forEach(x=>x.classList.remove("zieht","drueber")); });
+document.addEventListener("dragover",e=>{ const z=e.target.closest&&e.target.closest(".pt .pt-z:not(.weg)"); if(!z) return; e.preventDefault(); document.querySelectorAll(".pt .drueber").forEach(x=>x!==z&&x.classList.remove("drueber")); z.classList.add("drueber"); });
+document.addEventListener("drop",e=>{ const z=e.target.closest&&e.target.closest(".pt .pt-z:not(.weg)"); if(!z) return; e.preventDefault(); const id=e.dataTransfer.getData("text/plain"); z.classList.remove("drueber"); if(id) ptPlanen(id,z.dataset.d,z.dataset.mail); });

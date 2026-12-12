@@ -38,6 +38,11 @@ function demoDaten(){
     /* Tafel wie Trello (12.12.2026): ein „Geistertermin“ (hängt seit Tagen in „Neu“) und eine frische dringende Störung */
     r({id:"demo-v7",kundeName:"Fam. Becker",tel:"02291 000017",anliegen:"Herd in der neuen Küche anschließen",etiketten:["neukunde"],s:{anruf:{wer:P.bu,at:vor(6)}}},P.bu,vor(6)),
     r({id:"demo-v8",kundeName:"Bäckerei Wurm",tel:"02291 000018",anliegen:"Licht im Verkaufsraum flackert",dringend:true,etiketten:["stoerung"],s:{anruf:{wer:P.bu,at:vor(0,2)}}},P.bu,vor(0,2)),
+    /* Plantafel (12.12.2026): Termine in den nächsten Tagen, einer ohne Person, einer noch einzuplanen */
+    r({id:"demo-v9",kundeName:"Fam. Schmidt",anliegen:"Zählerschrank erneuern, neuer APZ",etiketten:["angebot"],s:{anruf:{wer:P.bu,at:vor(12)},anfrage:{wer:P.bu,at:vor(12)},auftrag:{wer:P.bu,at:vor(8),nr:"26-0131"},termin:{wer:P.bu,at:vor(3),datum:tag(3),zeit:"7:00",bis:"15:30",mit:"A. Irrgang, M. Pevec",mitMails:[P.ai.mail,P.mp.mail]}}},P.bu,vor(12)),
+    r({id:"demo-v10",kundeName:"Praxis Dr. Hahn",anliegen:"E-Check Praxisräume",etiketten:["echeck"],s:{anruf:{wer:P.bu,at:vor(10)},anfrage:{wer:P.bu,at:vor(10)},auftrag:{wer:P.bu,at:vor(7),nr:"26-0127"},termin:{wer:P.bu,at:vor(2),datum:tag(5),zeit:"8:00",bis:"12:00",mit:"M. Seipp",mitMails:[P.ms.mail]}}},P.bu,vor(10)),
+    r({id:"demo-v11",kundeName:"Hausverwaltung Kraus",anliegen:"Zeitschaltuhr Treppenhaus tauschen",etiketten:["stoerung"],s:{anruf:{wer:P.bu,at:vor(4)},anfrage:{wer:P.bu,at:vor(4)},auftrag:{wer:P.bu,at:vor(3),nr:"26-0140"},termin:{wer:P.bu,at:vor(1),datum:tag(6),zeit:"13:00"}}},P.bu,vor(4)),
+    r({id:"demo-v12",kundeName:"Autohaus Ley",anliegen:"6 Wallboxen Kundenparkplatz",etiketten:["wallbox"],s:{anruf:{wer:P.bu,at:vor(20)},anfrage:{wer:P.bu,at:vor(20)},auftrag:{wer:P.bu,at:vor(2),nr:"26-0144"}}},P.bu,vor(20)),
     r({id:"demo-v5",kundeId:"demo-k7",standortId:"demo-s7",anliegen:"Prüfung ortsveränderlicher Geräte Verwaltung (DGUV V3)",s:{anruf:{wer:P.bu,at:vor(14)},anfrage:{wer:P.bu,at:vor(14)},auftrag:{wer:P.bu,at:vor(12),nr:"26-0102"},termin:{wer:P.bu,at:vor(10),datum:tag(-4),zeit:"7:00",mit:"M. Seipp"},ausgefuehrt:{wer:P.ms,at:vor(4)}},zust:{mail:P.ms.mail,name:P.ms.name,at:vor(12),von:P.bu}},P.bu,vor(14))];
   /* Rahmenauftrag des Werks mit Meldungen (Haustechnik, Schichtleitung, Gebäudeservice) */
   const rid="demo-v-rahmen";
