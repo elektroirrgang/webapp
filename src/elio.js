@@ -713,7 +713,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(ELIO.hist&&ELIO.histI!=null&&ELIO.hist[ELIO.histI]==null) ELIO.hist[ELIO.histI]=id;
     const bewGleich=!!alt&&JSON.stringify((alt.verlauf||[]).map(m=>[m.bew||null,m.reakt||null]))===JSON.stringify(verlauf.map(m=>[m.bew||null,m.reakt||null]));   /* Daumen speichern, ohne dass der Chat nach oben rückt */
     if(gleich&&bezGleich&&bewGleich) return;
-    const rec={id,titel:alt&&alt.eigen?alt.titel:titel,eigen:!!(alt&&alt.eigen),geraete:ger,zeit:gleich?(alt.zeit||Date.now()):Date.now(),geaendert:Date.now(),verlauf,bezug:ELIO.bezug||null};
+    const rec={id,...(alt&&alt.demo?{demo:true}:{}),titel:alt&&alt.eigen?alt.titel:titel,eigen:!!(alt&&alt.eigen),geraete:ger,zeit:gleich?(alt.zeit||Date.now()):Date.now(),geaendert:Date.now(),verlauf,bezug:ELIO.bezug||null};
     if(gleich){ ELIO.chats=ELIO.chats.map(c=>c.id===id?rec:c); }
     else { ELIO.chats=ELIO.chats.filter(c=>c.id!==id); ELIO.chats.unshift(rec); } ELIO.chats=ELIO.chats.slice(0,60);
     try{ localStorage.setItem("elio_chats",JSON.stringify(ELIO.chats)); }catch(e){}
@@ -746,7 +746,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     grp:["Gruppieren nach",[["keine","Keine"],["datum","Datum"],["kunde","Kunde oder Projekt"]]],
     sort:["Sortieren nach",[["aktiv","Letzte Aktivität"],["erstellt","Erstellt"],["name","Name"]]]};
   const ELIO_FILTER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>';
-  function elioDrawFill(){ const el=document.getElementById("elio-dlist"); if(!el) return;
+  function elioDrawFill(){ if(typeof elioDemoChats==="function") elioDemoChats(); const el=document.getElementById("elio-dlist"); if(!el) return;
     const abs=elioAbs();
     if(!ELIO.chats.length&&!abs.length){ el.innerHTML=POP?"":`<p class="elio-dleer">Noch keine Gespräche.</p>`; return; }
     const q=(ELIO._such||"").trim().toLowerCase(), arch=elioArchiv(), zf=elioZf(), zu=ELIO.grpZu||{}, menus=POP&&!q;
@@ -2166,7 +2166,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   function elioEinstGeaendert(){ elioEinstMerken(); elioAbgleichBald(); }
   function elioEinstLokal(){ const Z=elioEinstMerken(), o={}; ELIO_EINST_KEYS.forEach(k=>{ try{ const v=localStorage.getItem(k); if(v!=null) o[k]=v; }catch(e){} });
     let z=0; try{ z=+localStorage.getItem("elio_einst_zeit")||0; }catch(e){} return {werte:o,zeit:z,zeiten:Z}; }
-  function elioStandLokal(){ return {v:1,chats:ELIO.chats||[],weg:elioWegAlle(),einst:elioEinstLokal()}; }
+  function elioStandLokal(){ return {v:1,chats:(ELIO.chats||[]).filter(c=>!c.demo),weg:elioWegAlle(),einst:elioEinstLokal()}; }
   const elioChatZeit=c=>Math.max(c&&c.zeit||0,c&&c.geaendert||0);
   function elioStandMisch(fern){ const lok=elioStandLokal(); if(!fern||typeof fern!=="object") return {stand:lok,lokalNeu:false,fernNeu:true};
     const weg=Object.assign({},fern.weg||{}); Object.entries(lok.weg).forEach(([k,v])=>{ if(!(weg[k]>=v)) weg[k]=v; });
