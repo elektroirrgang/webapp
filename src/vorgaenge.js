@@ -223,7 +223,7 @@ function vgPanel(v){ const st=vgStufe(v), id=esc(v.id), k=v.kundeId&&kundeOf(v.k
         ${F.length?`<div class="vp-fotos">${F.map(d=>/^image\//.test(d.typ||"")?`<button class="ab-k" data-act="dateiOeffnen" data-id="${esc(d.id)}" aria-label="${esc(d.name)}"><img data-datei="${esc(d.id)}" alt=""></button>`:`<button class="vp-datei" data-act="dateiOeffnen" data-id="${esc(d.id)}">${icon("doc")}<span>${esc(d.name)}</span></button>`).join("")}</div>`:""}</div>
       <div class="vp-ab"><div class="vp-l">Verlauf</div><div class="vv">${vgVerlauf(v)}</div></div>
     </div>
-    <div class="vp-notiz">${tf("vgNotiz","Notiz schreiben …","",{form:true})}<button class="vp-senden" data-act="vgNotizOk" data-id="${id}" aria-label="Notiz senden" title="Senden (Enter)">${icon("send")}</button></div>
+    <div class="vp-notiz">${tf("vgNotiz","Notiz schreiben …","",{form:true,ph:"Notiz zum Vorgang schreiben – landet im Verlauf"})}<button class="vp-senden" data-act="vgNotizOk" data-id="${id}" aria-label="Notiz senden" title="Senden (Enter)">${icon("send")}</button></div>
     <div class="vp-fuss">${vgDarfLoeschen(v)?`<button class="btn-text danger" data-act="vgDelFrage" data-id="${id}">Löschen</button>`:""}<button class="btn-text" data-act="vgEdit" data-id="${id}">Bearbeiten</button><span style="flex:1"></span>
       ${!vgZu(v)&&istBuero()&&st===1?`<button class="btn-text danger" data-act="vgAblehnen" data-id="${id}">Ablehnen</button>`:""}
       ${next&&next.act?`<button class="vp-weiter" data-act="vgWeiter" data-id="${id}">${esc(next.t)}</button>`:next&&next.warte?`<span class="vp-warte">${esc(next.warte)}</span>`:vgZu(v)&&!v.abgelehnt&&(istBuero()||vgIstIch(v.zust))?`<button class="btn-text" data-act="vgWiederAuf" data-id="${id}">Wieder öffnen</button>`:""}</div>

@@ -1652,6 +1652,8 @@ button.vg-z{cursor:pointer;-webkit-tap-highlight-color:transparent} button.vg-z:
   html.vp-zieht,html.vp-zieht *{cursor:col-resize!important;user-select:none}
   html.vp-zieht .vp{animation:none}}
 @media (max-width:1023.98px){.vp-griff{display:none}}
+/* Scrollbalken in Mitte und Seitenbereich genau wie bei Elio: schmal, Farbe on-surface 24 %, mit den kleinen Pfeilen (Max 12.12.2026) */
+@media (min-width:1024px){html:has(body .vp) body,.vp,.vp *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--on-surface,#1b1b1f) 24%,transparent) transparent}}
 /* Seitenbereich offen (PC): die Seite scrollt in der Mitte – Scrollbalken an der Kante zum Seitenbereich wie bei Elio, nicht am Fensterrand */
 @media (min-width:1024px){html:has(body .vp){overflow:hidden} html:has(body .vp) body{height:100vh;overflow-y:auto;margin-right:var(--vp-w,440px)}
   #app > .narrow.vg.mit-panel{margin-right:auto!important}}
