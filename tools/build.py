@@ -166,7 +166,7 @@ def baue(quelle, ziel, icon):
     html = html.replace("/*KALENDER*/", (root / "src/kalender.js").read_text(encoding="utf-8"))
     html = html.replace("/*MATERIAL*/", (root / "src/material-daten.js").read_text(encoding="utf-8") + "\n" + (root / "src/material.js").read_text(encoding="utf-8"))
     html = html.replace("/*ZEICHNEN*/", (root / "src/zeichnen.js").read_text(encoding="utf-8"))
-    html = html.replace("/*AUFNAHME*/", (root / "src/aufnahme.js").read_text(encoding="utf-8") + "\n" + (root / "src/abnahme.js").read_text(encoding="utf-8") + "\n" + (root / "src/schreiben.js").read_text(encoding="utf-8") + "\n" + (root / "src/texte.js").read_text(encoding="utf-8"))
+    html = html.replace("/*AUFNAHME*/", (root / "src/aufnahme.js").read_text(encoding="utf-8") + "\n" + (root / "src/besichtigung.js").read_text(encoding="utf-8") + "\n" + (root / "src/abnahme.js").read_text(encoding="utf-8") + "\n" + (root / "src/schreiben.js").read_text(encoding="utf-8") + "\n" + (root / "src/texte.js").read_text(encoding="utf-8"))
     html = html.replace('href="manifest.webmanifest"', f'href="manifest.webmanifest?v={n}"')
     html = html.replace("<!--VF_MEDIEN-->", "<script>" + (root / "src/vf-medien.js").read_text(encoding="utf-8") + "</script>")  # Tafel-Ansicht: Gerät je Rahmen
     html = html.replace("<!--ICON_FAV-->", "data:image/png;base64," + b64(icon.split("/")[0] + "/icon-rund-64.png"))  # abgerundet für den Browser-Tab

@@ -1961,7 +1961,7 @@ async function fotoFetch(ids){
   try{ await syncRoot(); const fid=await folderId(`${CONFIG.dataFolder}/fotos`,BIB.fotos);
     for(const id of ids){ try{ let meta; try{ meta=await gj(`/drives/${fid}:/${id}.jpg`); }catch(x){ if(x.auth) throw x; meta=await gj(`/drives/${await nFid("app","fotos")}:/${id}.jpg`); } const d=await blobToDataUrl(await (await readItem(meta)).blob()); await fotoPut(id,d); got++; }catch(e){} }
   }catch(e){} finally{ ids.forEach(id=>SY.fotoBusy.delete(id)); }
-  if(got&&["baustelle","notizen","notiz"].includes(nav.v)) softRender();
+  if(got&&["baustelle","besichtigung","notizen","notiz"].includes(nav.v)) softRender();
 }
 function idbOpen(){ return new Promise((res,rej)=>{ if(!window.indexedDB) return rej(0); const r=indexedDB.open("baustelle_fotos",1); r.onupgradeneeded=()=>r.result.createObjectStore("f"); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
 /* Fotos, die vor der Microsoft-Anmeldung entstanden sind, standen nie in der Warteschlange – einmal alle nachreichen. */
@@ -1970,7 +1970,7 @@ function fotoNachholen(){ if(!fotoBereit||META.sync.fotoAlle===CONFIG.shareUrl) 
   META.sync.fotoQueue=[...new Set([...(META.sync.fotoQueue||[]),...fotoCache.keys()])].filter(id=>!String(id).startsWith("demo-")); META.sync.fotoAlle=CONFIG.shareUrl; metaSave(); }
 async function fotoInit(){
   try{ fotoDB=await idbOpen(); const all=await idbAll(fotoDB);
-    const used=new Set([...live("eintraege").flatMap(e=>e.fotos||[]),...live("baustellen").flatMap(b=>afFotoIds(b)),...live("baustellen").flatMap(b=>(b.schreiben||[]).flatMap(s=>s.fotos||[])),...(entw?entw.fotos:[]),...notizFotos(),...(META.sync.fotoQueue||[])]);
+    const used=new Set([...live("eintraege").flatMap(e=>e.fotos||[]),...live("baustellen").flatMap(b=>afFotoIds(b)),...live("baustellen").flatMap(b=>typeof besFotoIds==="function"?besFotoIds(b):[]),...live("baustellen").flatMap(b=>(b.schreiben||[]).flatMap(s=>s.fotos||[])),...(entw?entw.fotos:[]),...notizFotos(),...(META.sync.fotoQueue||[])]);
     const orphan=[]; for(const [k,v] of all){ if(used.has(k)) fotoCache.set(k,v); else orphan.push(k); } fotoDel(orphan);
   }catch(e){ fotoDB=null; }
   fotoBereit=true; if(SYNC_ON&&ME.signedIn&&META.sync.fotoAlle!==CONFIG.shareUrl) syncSoon();
@@ -2007,6 +2007,7 @@ function pfadTeile(){
   if(nav.v==="produkt") return [["Produkte",{v:"produkte"}]];
   if(nav.v==="notiz"){ const b=nEntw&&nEntw.baustelleId&&DB.baustellen.get(nEntw.baustelleId), z=nZurueck; const zb=z&&z.v==="baustelle"&&DB.baustellen.get(z.id); return [[zb?zb.name:z&&z.v==="start"?"Baustellen":"Notizen",null]]; }
   if(nav.v==="eintrag"){ const b=entw&&DB.baustellen.get(entw.baustelleId); return [[b?b.name:"Baustelle",null]]; }
+  if(nav.v==="besichtigung"){ const b=DB.baustellen.get(nav.id); return [[b?b.name:"Baustelle",{v:"baustelle",id:nav.id,von:nav.von&&nav.von.von}]]; }
   if(nav.v==="baustelle"){ const v=nav.von; if(v&&v.v==="kunde") return kette(v.id); if(v&&v.v==="standort"){ const s=standortOf(v.id); return kette(s&&s.kundeId,v.id); } if(v&&v.v==="kunden") return [["Kunden",{v:"kunden"}]]; if(v&&v.v==="notizen") return [["Notizen",{v:"notizen"}]]; if(v&&v.v==="bibliothek") return [["Bibliothek",{v:"bibliothek"}]]; return [["Baustellen",{v:"start"}]]; }
   if(nav.v==="standort"){ const s=standortOf(nav.id); return kette(s&&s.kundeId); }
   if(nav.v==="kunde") return kette();
@@ -2269,7 +2270,8 @@ function render(){ profilAnwenden();
   else if(nav.v==="about"){ title="Über die App"; body=aboutView(); }
   else if(nav.v==="baustelle"){ const b=DB.baustellen.get(nav.id); if(!b||b.deleted){ nav={v:"start"}; return render(); }
     if(!nav.tab) nav.tab=b.status==="besichtigung"?"aufnahme":"uebergaben";
-    title=b.name; sub=[b.auftragsnr&&`Auftrag ${b.auftragsnr}`,b.termin&&b.termin.datum&&`Termin ${deDate(b.termin.datum)}${b.termin.zeit?` · ${b.termin.zeit} Uhr`:""}${b.termin.mit?` · ${b.termin.mit}`:""}`].filter(Boolean).join(" · "); body=baustelleView(b); fab=null; fotoFetch([...eintraegeVon(b.id).flatMap(e=>e.fotos||[]),...afFotoIds(b)]); }
+    title=b.name; sub=[b.auftragsnr&&`Auftrag ${b.auftragsnr}`,b.termin&&b.termin.datum&&`Termin ${deDate(b.termin.datum)}${b.termin.zeit?` · ${b.termin.zeit} Uhr`:""}${b.termin.mit?` · ${b.termin.mit}`:""}`].filter(Boolean).join(" · "); body=baustelleView(b); fab=null; fotoFetch([...eintraegeVon(b.id).flatMap(e=>e.fotos||[]),...afFotoIds(b),...besFotoIds(b)]); }
+  else if(nav.v==="besichtigung"){ const b=DB.baustellen.get(nav.id); if(!b||b.deleted){ nav={v:"start"}; return render(); } title="Besichtigung"; sub=b.name; body=besView(b); fab=canEdit(b)&&!WIDE.matches?["besNeu","Stelle","cam"]:null; fotoFetch(besFotoIds(b)); }
   else if(nav.v==="eintrag"){ const b=DB.baustellen.get(entw.baustelleId); title=entw._neu||!entw.id?"Neue Übergabe":"Übergabe"; sub=b?b.name:""; body=eintragView(); fab=["edFertig","Fertig","check"]; }
   else if(VIEW_KIND[nav.v]){ const kind=VIEW_KIND[nav.v], r=DB[kind].get(nav.id); if(!r||r.deleted){ nav={v:"kunden"}; return render(); }
     title=r.name; sub=kind==="kunden"?"Kunde":(kundeOf(r.kundeId)||{}).name||""; body=kind==="kunden"?kundeView(r):standortView(r);
@@ -2383,6 +2385,7 @@ function baustelleView(b){
   if(kdB||s) h+=`<button class="bk-karte" data-act="bKunde" data-id="${esc((kdB||{}).id||"")}" data-s="${esc((s||{}).id||"")}"><span class="bkk-ic">${icon(kdB?kdIc(kdB):"firma")}</span>
     <span class="bkk-t"><b>${esc(kdB?kdB.name:s.name)}</b><small>${esc([s&&kdB?s.name:"",adr].filter(Boolean).join(" · ")||"Kunde öffnen")}</small></span>${icon("chev")}</button>`;
   const [an,am]=afGesamt(b);
+  if(typeof besKarte==="function") h+=besKarte(b);
   h+=`<div class="b-zeile"><div class="b-tabs">${seg("bTab",nav.tab||"uebergaben",[["aufnahme",`Aufnahme${an?` · ${Math.round(an/am*100)} %`:""}`],["uebergaben",`Übergaben${E.length?` · ${E.length}`:""}`],["abnahme","Abnahme"]])}</div>
     ${canEdit(b)?bStatusKnopf(b):`<span class="spick bs-pick nur"><i class="bs-dot ${b.status||"aktiv"}"></i><span class="spick-t">${STATUS_TXT[b.status||"aktiv"]}</span></span>`}${canEdit(b)?`<button class="b-stift" data-act="bEdit" aria-label="Baustelle bearbeiten" title="Baustelle bearbeiten">${icon("edit")}</button>`:""}</div>
     ${b.notiz?`<p class="bk-notiz">${esc(b.notiz)}</p>`:""}`;
@@ -2952,6 +2955,7 @@ function zurueck(){
   if(nav.v==="notiz"){ notizVerlassen(); return; }
   if(nav.v==="eintrag"){ entwFertig(); return; }
   if(nav.v==="baustelle"){ go(nav.von||{v:"start"}); return; }
+  if(nav.v==="besichtigung"){ go(nav.von&&nav.von.v==="baustelle"?nav.von:{v:"baustelle",id:nav.id}); return; }
   if(nav.v==="standort"){ const s=standortOf(nav.id); go(s?{v:"kunde",id:s.kundeId}:{v:"kunden"}); return; }
   if(nav.v==="kunde"){ go(nav.von||{v:"kunden"}); return; }
   if(MEHR_SUB[nav.v]){ go({v:"mehr"}); return; }
