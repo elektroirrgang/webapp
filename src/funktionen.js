@@ -11,10 +11,18 @@ function fnSetzen(k,an){ if(!DB.einstellungen) return; const neu=!DB.einstellung
   r.aus=Object.assign({},r.aus); if(an) delete r.aus[k]; else r.aus[k]=true; r.deleted=false; r.geaendertVon=who(); saveRec("einstellungen",r,neu); }
 function fnZeile(){ if(!DB.einstellungen) return ""; const aus=FN_LISTE.filter(([k])=>!fnAn(k));
   return `<div class="li" role="button" tabindex="0" data-act="fnAuf"><span class="av">${icon("fnSchalter")}</span><span class="lt"><span class="h">Funktionen für alle</span><span class="s">${esc(aus.length?`Ausgeschaltet: ${aus.map(x=>x[1]).join(", ")}`:"Alles eingeschaltet – hier zentral für alle Mitarbeiter ein- und ausschalten")}</span></span>${icon("chev")}</div>`; }
+/* Nur für mich (Test): persönliche Schalter auf diesem Gerät – z. B. neue Elio-Flächen, bevor alle sie sehen (Max 12.12.2026) */
+const FN_TEST=[["vgElio","Elio in Aufträgen","Kleine Elio-Fläche im Seitenbereich eines Auftrags – Stand in einem Satz, Zusammenfassen, Mail, Termin"]];
+function fnTestAn(k){ try{ return localStorage.getItem("fn_test_"+k)==="1"; }catch(e){ return false; } }
+function fnTestHtml(){ return FN_TEST.map(([k,t,s])=>{ const an=fnTestAn(k);
+  return `<div class="li" role="switch" tabindex="0" aria-checked="${an}" data-act="fnTestUm" data-k="${k}"><span class="lt"><span class="h">${esc(t)}</span><span class="s">${esc(s)}</span></span><span class="schalter${an?" an":""}" aria-hidden="true"><i></i></span></div>`; }).join(""); }
 function fnListeHtml(){ return FN_LISTE.map(([k,t,s])=>{ const an=fnAn(k);
   return `<div class="li" role="switch" tabindex="0" aria-checked="${an}" data-act="fnUm" data-k="${k}"><span class="lt"><span class="h">${esc(t)}</span><span class="s">${esc(s)}</span></span><span class="schalter${an?" an":""}" aria-hidden="true"><i></i></span></div>`; }).join(""); }
-function fnDlg(){ dialog("Funktionen für alle",`<p class="sup" style="margin:0 0 12px">Gilt sofort für alle Mitarbeiter – in Übersicht, EVSE, Gebäudetechnik und Baustelle. Ausschalten löscht nichts: Vorhandenes bleibt gespeichert und ist nach dem Einschalten wieder da.</p><div class="list" id="fnL">${fnListeHtml()}</div>`,
+function fnDlg(){ dialog("Funktionen für alle",`<p class="sup" style="margin:0 0 12px">Gilt sofort für alle Mitarbeiter – in Übersicht, EVSE, Gebäudetechnik und Baustelle. Ausschalten löscht nichts: Vorhandenes bleibt gespeichert und ist nach dem Einschalten wieder da.</p><div class="list" id="fnL">${fnListeHtml()}</div><div class="sec-lbl" style="margin-top:16px">Nur für mich (Test, nur auf diesem Gerät)</div><div class="list" id="fnT">${fnTestHtml()}</div>`,
   `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Fertig</button>`); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="fnTestUm"]'); if(!b) return; e.preventDefault(); e.stopPropagation();
+  const k=b.dataset.k, an=!fnTestAn(k); try{ localStorage.setItem("fn_test_"+k,an?"1":"0"); }catch(x){} const L=document.getElementById("fnT"); if(L) L.innerHTML=fnTestHtml();
+  toast(`${(FN_TEST.find(x=>x[0]===k)||[,k])[1]} ${an?"eingeschaltet":"ausgeschaltet"} – nur auf diesem Gerät`); try{ render(); }catch(x){} },true);
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="fnAuf"],[data-act="fnUm"]'); if(!b) return; e.preventDefault(); e.stopPropagation();
   if(typeof istEntwickler==="function"&&!istEntwickler()) return;
   if(b.dataset.act==="fnAuf"){ fnDlg(); return; }
