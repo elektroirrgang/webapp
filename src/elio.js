@@ -703,7 +703,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     let blob=null; try{ if(d.text!=null) blob=new Blob([d.text],{type:d.media||"text/plain;charset=utf-8"}); else if(d.b64) blob=elioB64Blob(d.b64,d.media||"application/octet-stream"); }catch(e){}
     pvOeffnenInhalt({titel:basis,name:basis,dateiname:d.name,untertitel:unter,blob},body); }
   /* Chat-Verlauf speichern/öffnen (localStorage, appübergreifend) */
-  function elioSichern(){ if(!ELIO.verlauf.length) return;
+  function elioSichern(){ if(!ELIO.verlauf.length) return; if(ELIO.chatId&&elioWegAlle()[String(ELIO.chatId)]) return;   /* gelöschte Chats nie wieder anlegen */
     const id=ELIO.chatId||("c"+Date.now()); ELIO.chatId=id;
     const erste=ELIO.verlauf.find(m=>m.von==="ich"); const titel=((erste&&elioBezugTeil(erste.text)[0])||"Gespräch").slice(0,48)||"Foto-Frage";
     const verlauf=ELIO.verlauf.filter(m=>!m.lade).map(m=>({von:m.von,text:(m.von==="elio")?(m.voll||m.text):m.text,quellen:m.quellen||null,aktion:m.aktion||null,ausgaben:m.ausgaben||null,karten:m.karten||null,schritte:m.schritte||null,dauer:m.dauer||null,abgebrochen:!!m.abgebrochen,z:m.z||null,bew:m.bew||null,bewGrund:m.bewGrund||null,rmId:m.rmId||null,reakt:m.reakt||null,reaktElio:m.reaktElio||null,bilder:m.bilder||null,dateien:m.dateien||null,fehler:!!m.fehler,zustimmung:!!m.zustimmung,vorschau:!!m.vorschau}));
@@ -822,7 +822,9 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   function elioPinsSave(){ try{ localStorage.setItem("elio_pins",JSON.stringify(ELIO.pins||[])); }catch(e){} elioEinstGeaendert(); }
   function elioChatPin(id){ id=String(id); ELIO.pins=ELIO.pins||[]; const i=ELIO.pins.indexOf(id); if(i>=0) ELIO.pins.splice(i,1); else ELIO.pins.unshift(id); elioPinsSave(); elioDrawFill(); }
   function elioChatDel(id){ id=String(id); elioWegMerk([id]); ELIO.chats=ELIO.chats.filter(c=>String(c.id)!==id); const i=(ELIO.pins||[]).indexOf(id); if(i>=0) ELIO.pins.splice(i,1);
-    try{ localStorage.setItem("elio_chats",JSON.stringify(ELIO.chats)); }catch(e){} elioPinsSave(); if(String(ELIO.chatId)===id) ELIO.chatId=null;
+    try{ localStorage.setItem("elio_chats",JSON.stringify(ELIO.chats)); }catch(e){} elioPinsSave(); const _offen=String(ELIO.chatId)===id;
+    /* Max 12.12.2026: gelöschter offener Chat blieb stehen und wurde beim nächsten Wechsel als neuer Chat wieder gespeichert – jetzt wie bei Claude gleich ein neuer, leerer Chat */
+    if(_offen){ ELIO.verlauf=[]; ELIO.chatId=null; elioNeu(); }
     const _abs=elioAbs(); if(_abs.some(x=>x.chats.includes(id))){ _abs.forEach(x=>{ x.chats=x.chats.filter(i=>i!==id); }); elioLSSet("elio_abs",_abs); } const _ar=elioArchiv(); if(_ar.includes(id)) elioLSSet("elio_archiv",_ar.filter(i=>i!==id)); elioDrawFill(); if(typeof toast==="function") toast("Gespräch gelöscht"); }
   function elioCMenuAuf(id,btn){ const m=document.getElementById("elio-cmenu"),bk=document.getElementById("elio-cmback"); if(!m||!bk) return; ELIO._cmenu=String(id);
     const pinned=(ELIO.pins||[]).indexOf(String(id))>=0;
@@ -2610,7 +2612,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(a==="dmok"){ elioDMenuOk(); return; }
     if(a==="tumben"){ const c=elioChatAkt(); if(c) elioDMenuEingabe("Chat umbenennen",c.titel,"Name des Chats",elioUmbenennen); return; }
     if(a==="tpin"){ const c=elioChatAkt(); elioDMenuZu(); if(c) elioChatPin(c.id); return; }
-    if(a==="tdel"){ const c=elioChatAkt(); elioDMenuZu(); if(c){ elioChatDel(c.id); ELIO.verlauf=[]; ELIO.chatId=null; elioNeu(); } return; }
+    if(a==="tdel"){ const c=elioChatAkt(); elioDMenuZu(); if(c) elioChatDel(c.id); return; }
     if(a==="tbald"){ elioDMenuZu(); if(typeof toast==="function") toast(t.dataset.t+" kommt mit der Anbindung an die Firmen-Daten."); return; }
     if(a==="gname"){ elioDMenuEingabe("Name für dieses Gerät",(()=>{ try{ return localStorage.getItem("elio_geraet")||""; }catch(e){ return ""; } })(),elioGeraetAuto().os,v=>{ try{ if(v) localStorage.setItem("elio_geraet",v.slice(0,40)); else localStorage.removeItem("elio_geraet"); }catch(e){} if(typeof toast==="function") toast("Gerät heißt jetzt „"+elioGeraet()+"“"); if(POP&&ELIO.einst) elioEinstAuf(); }); return; }
     if(a==="seite"){ if(ELIO.seite) { ELIO.seite=false; ELIO.seiteVoll=false; elioSeiteFill(); } else elioSeiteAuf(null); return; }
