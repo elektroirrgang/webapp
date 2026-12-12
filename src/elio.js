@@ -1509,8 +1509,11 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     const bew=m.von!=="elio"?"":ELIO._bewOffen===mi?`<div class="elio-bew"><b>Was hat nicht gepasst?</b><div class="elio-bewg">${["Fachlich falsch","Frage nicht beantwortet","Zu lang","Zu ungenau","Anderes"].map(x=>`<button class="elio-bewc" data-elio="bewgrund">${x}</button>`).join("")}</div>
         <textarea id="elio-bewtxt" rows="2" placeholder="Was soll Elio besser machen? (freiwillig)"></textarea><div class="elio-meditk"><button class="elio-keyb" data-elio="bewzu">Abbrechen</button><button class="elio-keyb prim" data-elio="bewok" data-mi="${mi}">Rückmeldung senden</button></div></div>`
       :ELIO._bewDank===mi?`<div class="elio-bewdank">Danke für die Rückmeldung</div>`:"";
-    const rk=(m.reakt||m.reaktElio)?`<div class="elio-reaktw">${m.reaktElio?`<span class="elio-reaktb vonelio" title="Reaktion von Elio">${m.reaktElio}<small>Elio</small></span>`:""}${m.reakt?`<button class="elio-reaktb" data-elio="reaktweg" data-mi="${mi}" title="Deine Reaktion – zum Entfernen klicken">${m.reakt}</button>`:""}</div>`:"";
-    return `<div class="elio-mw ${m.von==="ich"?"ich":"elio"}" data-mi="${mi}">${h}${rk}${m.abgebrochen&&!m.text?"":elioAktHTML2(m,mi)}${bew}</div>`; }
+    /* Reaktionen an der Ecke (Max 12.12.2026): Elios Reaktion unten links an meiner Blase, grau; meine Reaktion unten rechts an Elios Antwort */
+    let hh=h, elioRk=m.reaktElio?`<span class="elio-reaktb vonelio" title="Reaktion von Elio">${m.reaktElio}<small>Elio</small></span>`:"";
+    if(elioRk&&m.von==="ich"&&/<div class="elio-b ich">/.test(hh)){ hh=hh.replace(/<div class="elio-b ich">([\s\S]*?)<\/div>/,(x,inn)=>`<div class="elio-b ich mit-rk">${inn}${elioRk.replace('class="elio-reaktb vonelio"','class="elio-reaktb vonelio ecke"')}</div>`); elioRk=""; }
+    const rk=(m.reakt||elioRk)?`<div class="elio-reaktw">${elioRk}${m.reakt?`<button class="elio-reaktb" data-elio="reaktweg" data-mi="${mi}" title="Deine Reaktion – zum Entfernen klicken">${m.reakt}</button>`:""}</div>`:"";
+    return `<div class="elio-mw ${m.von==="ich"?"ich":"elio"}" data-mi="${mi}">${hh}${rk}${m.abgebrochen&&!m.text?"":elioAktHTML2(m,mi)}${bew}</div>`; }
   function elioBlase0(m,mi){
     if(m.von==="sys"){ return `<div class="elio-sys${m.lade?" lade":""}">${m.lade?`<span class="elio-sp3"><i></i><i></i><i></i></span>`:""}${esc0(m.text)}</div>`; }
     if(m.von==="ich"){ const bi=(m.bilder&&m.bilder.length)?`<div class="elio-bbild">${m.bilder.map((u,bi)=>`<img src="${esc0(u)}" alt="" data-elio="msgbild" data-mi="${mi}" data-bi="${bi}">`).join("")}</div>`:"";

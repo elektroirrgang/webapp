@@ -880,8 +880,12 @@
     .elio-reaktw{display:flex;gap:6px;align-self:flex-start;margin:-2px 0 4px}
     .elio-mw.ich .elio-reaktw{align-self:flex-end;margin:-6px 6px 2px 0}
     .elio-reaktw .elio-reaktb{margin:0}
-    .elio-reaktb.vonelio{display:inline-flex;align-items:center;gap:5px;cursor:default;background:color-mix(in srgb,var(--erot,#E11D2F) 10%,var(--sc-high))}
-    .elio-reaktb.vonelio small{font-size:11px;font-weight:700;color:var(--erot,#E11D2F)}
+    .elio-reaktb.vonelio{display:inline-flex;align-items:center;gap:5px;cursor:default;background:var(--sc-high)}
+    .elio-reaktb.vonelio small{font-size:11px;font-weight:700;color:var(--on-sv)}
+    /* Ecke: Elios Reaktion hängt unten links an meiner Blase, meine Reaktion unten rechts unter Elios Antwort */
+    .elio-b.ich.mit-rk{position:relative;margin-bottom:20px}
+    .elio-reaktb.ecke{position:absolute;left:-6px;bottom:-17px;margin:0;height:28px;white-space:nowrap;font-size:15px;box-shadow:0 0 0 2px var(--surface,#fff)}
+    .elio-mw.elio .elio-reaktw{align-self:flex-end;margin:-2px 4px 4px 0}
     /* Hautton: Punkt an Emojis mit Varianten, Leiste mit 6 Tönen */
     .elio-reakte.tf{position:relative}
     .elio-reakte.tf::after{content:"";position:absolute;right:5px;bottom:5px;width:4px;height:4px;border-radius:50%;background:var(--erot,#E11D2F);opacity:.7}
