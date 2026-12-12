@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.325">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.326">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -10931,8 +10931,12 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-reaktw{display:flex;gap:6px;align-self:flex-start;margin:-2px 0 4px}
     .elio-mw.ich .elio-reaktw{align-self:flex-end;margin:-6px 6px 2px 0}
     .elio-reaktw .elio-reaktb{margin:0}
-    .elio-reaktb.vonelio{display:inline-flex;align-items:center;gap:5px;cursor:default;background:color-mix(in srgb,var(--erot,#E11D2F) 10%,var(--sc-high))}
-    .elio-reaktb.vonelio small{font-size:11px;font-weight:700;color:var(--erot,#E11D2F)}
+    .elio-reaktb.vonelio{display:inline-flex;align-items:center;gap:5px;cursor:default;background:var(--sc-high)}
+    .elio-reaktb.vonelio small{font-size:11px;font-weight:700;color:var(--on-sv)}
+    /* Ecke: Elios Reaktion hängt unten links an meiner Blase, meine Reaktion unten rechts unter Elios Antwort */
+    .elio-b.ich.mit-rk{position:relative;margin-bottom:20px}
+    .elio-reaktb.ecke{position:absolute;left:-6px;bottom:-17px;margin:0;height:28px;white-space:nowrap;font-size:15px;box-shadow:0 0 0 2px var(--surface,#fff)}
+    .elio-mw.elio .elio-reaktw{align-self:flex-end;margin:-2px 4px 4px 0}
     /* Hautton: Punkt an Emojis mit Varianten, Leiste mit 6 Tönen */
     .elio-reakte.tf{position:relative}
     .elio-reakte.tf::after{content:"";position:absolute;right:5px;bottom:5px;width:4px;height:4px;border-radius:50%;background:var(--erot,#E11D2F);opacity:.7}
@@ -12684,8 +12688,11 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     const bew=m.von!=="elio"?"":ELIO._bewOffen===mi?`<div class="elio-bew"><b>Was hat nicht gepasst?</b><div class="elio-bewg">${["Fachlich falsch","Frage nicht beantwortet","Zu lang","Zu ungenau","Anderes"].map(x=>`<button class="elio-bewc" data-elio="bewgrund">${x}</button>`).join("")}</div>
         <textarea id="elio-bewtxt" rows="2" placeholder="Was soll Elio besser machen? (freiwillig)"></textarea><div class="elio-meditk"><button class="elio-keyb" data-elio="bewzu">Abbrechen</button><button class="elio-keyb prim" data-elio="bewok" data-mi="${mi}">Rückmeldung senden</button></div></div>`
       :ELIO._bewDank===mi?`<div class="elio-bewdank">Danke für die Rückmeldung</div>`:"";
-    const rk=(m.reakt||m.reaktElio)?`<div class="elio-reaktw">${m.reaktElio?`<span class="elio-reaktb vonelio" title="Reaktion von Elio">${m.reaktElio}<small>Elio</small></span>`:""}${m.reakt?`<button class="elio-reaktb" data-elio="reaktweg" data-mi="${mi}" title="Deine Reaktion – zum Entfernen klicken">${m.reakt}</button>`:""}</div>`:"";
-    return `<div class="elio-mw ${m.von==="ich"?"ich":"elio"}" data-mi="${mi}">${h}${rk}${m.abgebrochen&&!m.text?"":elioAktHTML2(m,mi)}${bew}</div>`; }
+    /* Reaktionen an der Ecke (Max 12.12.2026): Elios Reaktion unten links an meiner Blase, grau; meine Reaktion unten rechts an Elios Antwort */
+    let hh=h, elioRk=m.reaktElio?`<span class="elio-reaktb vonelio" title="Reaktion von Elio">${m.reaktElio}<small>Elio</small></span>`:"";
+    if(elioRk&&m.von==="ich"&&/<div class="elio-b ich">/.test(hh)){ hh=hh.replace(/<div class="elio-b ich">([\s\S]*?)<\/div>/,(x,inn)=>`<div class="elio-b ich mit-rk">${inn}${elioRk.replace('class="elio-reaktb vonelio"','class="elio-reaktb vonelio ecke"')}</div>`); elioRk=""; }
+    const rk=(m.reakt||elioRk)?`<div class="elio-reaktw">${elioRk}${m.reakt?`<button class="elio-reaktb" data-elio="reaktweg" data-mi="${mi}" title="Deine Reaktion – zum Entfernen klicken">${m.reakt}</button>`:""}</div>`:"";
+    return `<div class="elio-mw ${m.von==="ich"?"ich":"elio"}" data-mi="${mi}">${hh}${rk}${m.abgebrochen&&!m.text?"":elioAktHTML2(m,mi)}${bew}</div>`; }
   function elioBlase0(m,mi){
     if(m.von==="sys"){ return `<div class="elio-sys${m.lade?" lade":""}">${m.lade?`<span class="elio-sp3"><i></i><i></i><i></i></span>`:""}${esc0(m.text)}</div>`; }
     if(m.von==="ich"){ const bi=(m.bilder&&m.bilder.length)?`<div class="elio-bbild">${m.bilder.map((u,bi)=>`<img src="${esc0(u)}" alt="" data-elio="msgbild" data-mi="${mi}" data-bi="${bi}">`).join("")}</div>`:"";
@@ -16619,7 +16626,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.325 · 11.12.2026";
+const APP_VERSION="1.97.326 · 12.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
