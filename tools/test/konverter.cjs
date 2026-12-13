@@ -73,6 +73,7 @@ const claude=(a,nr)=>{ const sys=JSON.stringify(a.system||''), letzte=(a.message
     if(j<0) return 'fehlt'; await page.click(`#elio-kv [data-elio="kvauf"][data-i="${j}"]`); await page.waitForTimeout(900); return page.evaluate(sel=>{ const e=document.querySelector(sel); return e?e.innerText||e.tagName:null; },sel); };
   const at=await ans('text.txt','#elio-seite .elio-dpre'); pruef(theme+': Ansehen: Text direkt im Seitenbereich',String(at).includes('Isolationswiderstand'),at);
   const aj=await ans('foto.jpg','#elio-seite .elio-rbild img, #elio-seite img'); pruef(theme+': Ansehen: JPG als Bild',aj==='IMG',aj);
+  const ap=await ans('foto.pdf','#elio-seite .elio-rpdf canvas.pv-seite'); pruef(theme+': Ansehen: PDF in unserem Viewer, nicht im Browser-Viewer',ap==='CANVAS'&&await page.evaluate(()=>!document.querySelector('#elio-seite iframe[src^="blob:"]')),ap);
   const aw=await ans('seite.doc','#elio-seite iframe'); pruef(theme+': Ansehen: Word-Datei als Ansicht',aw==='IFRAME',aw);
   await klick('konvneu'); await page.waitForTimeout(300);
   /* Kopfzeile: alle als ZIP, Liste leeren */

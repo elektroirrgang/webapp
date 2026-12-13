@@ -760,6 +760,23 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       wrap.appendChild(cv); await page.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise; }
   }catch(e){ if(document.body.contains(wrap)){ const t=elioDateiTyp(d.name), url=elioB64Url(b64,"application/pdf"), ov=document.getElementById("elio-dvoll"); if(ov) ov.setAttribute("data-blob",url);
     wrap.innerHTML=`<div class="elio-dpdf"><span class="fic" style="color:${t.farbe}">${t.svg}</span><b>${esc0(d.name)}</b><small>${elioGroesse(d.size)}</small><button class="elio-keyb prim" data-elio="dopen" data-url="${url}">PDF öffnen</button></div>`; } } }
+  /* PDF im Seitenbereich und in ZIP-Vorschauen (Max 14.12.2026): unser Viewer statt dem des Browsers – Seiten wie im
+     Prüfprotokoll-Viewer (pv-seiten/pv-seite aus felder.css), mit pdf.js gezeichnet, passt sich der Breite des Seitenbereichs an.
+     Jedes .elio-rpdf mit data-src (Blob-Adresse) wird von selbst gezeichnet, egal wer es einsetzt. */
+  const elioPdfDiv=(url,name)=>`<div class="pv-seiten elio-rpdf" data-src="${esc0(url)}" role="document" aria-label="${esc0(name||"PDF")}"><p class="pv-lade">PDF wird geladen …</p></div>`;
+  async function elioPdfZeichnen(el){ el.dataset.an="1";
+    try{ const lib=await elioPdfLib(), buf=await (await fetch(el.dataset.src)).arrayBuffer(); el._doc=await lib.getDocument({data:new Uint8Array(buf)}).promise; if(!el.isConnected) return; await elioPdfSeiten(el);
+      let w=el.clientWidth; const ro=new ResizeObserver(()=>{ if(!el.isConnected){ ro.disconnect(); return; } if(Math.abs(el.clientWidth-w)>24){ w=el.clientWidth; clearTimeout(el._rt); el._rt=setTimeout(()=>elioPdfSeiten(el),250); } }); ro.observe(el); }
+    catch(e){ if(el.isConnected) el.innerHTML=`<p class="pv-lade">Vorschau nicht möglich.</p>`; } }
+  async function elioPdfSeiten(el){ const doc=el._doc; if(!doc) return; const tok=el._tok=(el._tok||0)+1, dpr=Math.min(window.devicePixelRatio||1,2.5), breite=Math.max(120,Math.min(el.clientWidth-24,1200));
+    const L=el.querySelector(".pv-lade"); if(L) L.remove();
+    for(let i=1;i<=doc.numPages;i++){ if(el._tok!==tok||!el.isConnected) return; const pg=await doc.getPage(i), v1=pg.getViewport({scale:1}), hoehe=breite*v1.height/v1.width;
+      let bl=el.querySelector(`.pv-blatt[data-s="${i}"]`); if(!bl){ bl=document.createElement("div"); bl.className="pv-blatt"; bl.dataset.s=i; bl.innerHTML=`<canvas class="pv-seite"></canvas>`; el.appendChild(bl); }
+      const c=bl.firstChild; c.style.width=Math.floor(breite)+"px"; c.style.height=Math.floor(hoehe)+"px";
+      const vp=pg.getViewport({scale:breite/v1.width*dpr}), off=document.createElement("canvas"); off.width=Math.floor(vp.width); off.height=Math.floor(vp.height);
+      await pg.render({canvasContext:off.getContext("2d"),viewport:vp}).promise; if(el._tok!==tok) return; c.width=off.width; c.height=off.height; c.getContext("2d").drawImage(off,0,0); } }
+  (()=>{ let f=0; const mo=new MutationObserver(()=>{ if(f) return; f=requestAnimationFrame(()=>{ f=0; document.querySelectorAll(".elio-rpdf:not([data-an])").forEach(elioPdfZeichnen); }); });
+    const los=()=>mo.observe(document.body,{childList:true,subtree:true}); if(document.body) los(); else document.addEventListener("DOMContentLoaded",los); })();
   /* Datei-Vorschau: ein Rahmen für alles – PDF über den Prüfprotokoll-Viewer, alle anderen Formate über denselben Rahmen (gleicher Kopf). */
   function elioDateiVoll(i){ elioOeffneDatei(ELIO.dateien[+i]); }
   function elioMsgDatei(mi,fi){ const m=ELIO.verlauf[+mi]; if(!m||!m.dateien) return; elioOeffneDatei(m.dateien[+fi]); }
@@ -1868,7 +1885,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   function elioReiterZu(id){ const R=ELIO.reiter||[], i=R.findIndex(r=>r.id===id); if(i<0) return; const r=R[i]; if(r.blob){ try{ URL.revokeObjectURL(r.blob); }catch(e){} }
     R.splice(i,1); if(ELIO.reiterAkt===id) ELIO.reiterAkt=(R[i]||R[i-1]||{}).id||null; elioSeiteFill(); }
   function elioDateiHTML(d,r){ const ext=(String(d.name).split(".").pop()||"").toLowerCase();
-    if(d.b64&&d.media==="application/pdf"){ r.blob=r.blob||elioB64Url(d.b64,"application/pdf"); return `<iframe class="elio-rweb" src="${esc0(r.blob)}" title="${esc0(d.name)}"></iframe>`; }
+    if(d.b64&&d.media==="application/pdf"){ r.blob=r.blob||elioB64Url(d.b64,"application/pdf"); return elioPdfDiv(r.blob,d.name); }
     if(d.b64&&(ext==="xlsx"||ext==="xlsm")) return `<div class="elio-rdat" id="elio-rx"><div class="elio-dleer2">Tabelle wird geladen …</div></div>`;
     if(d.b64&&/^image\//.test(d.media||"")){ r.blob=r.blob||elioB64Url(d.b64,d.media); return `<div class="elio-rbild"><img src="${esc0(r.blob)}" alt=""></div>`; }
     if(d.text!=null){ let b;
