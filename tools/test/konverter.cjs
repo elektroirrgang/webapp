@@ -21,7 +21,7 @@ const claude=(a,nr)=>{ const sys=JSON.stringify(a.system||''), letzte=(a.message
   await page.fill('#elio-ein',''); await page.keyboard.press('Escape');
   await klick('konvneu'); await page.waitForTimeout(500);
   pruef(theme+': Reiter Konverter offen',await page.evaluate(()=>!!document.querySelector('#elio-kv .elio-kvdrop')));
-  pruef(theme+': Kopfzeile ohne doppeltes „Konverter“',await page.evaluate(()=>{ const k=document.querySelector('#elio-seite .elio-kvkopf'); return !!k&&k.innerText.trim()===''&&k.getBoundingClientRect().height>=48; }));
+  pruef(theme+': Kopfzeile: nur Knöpfe, kein doppeltes „Konverter“',await page.evaluate(()=>{ const k=document.querySelector('#elio-seite .elio-kvkopf'); return !!k&&!k.innerText.includes('Konverter')&&!!k.querySelector('[data-elio="kvwahl"]')&&!!k.querySelector('[data-elio="kvalle"]')&&!!k.querySelector('[data-elio="kvleer"]'); }));
   if(theme==='light') await page.screenshot({path:BILD+'/leer.png'});
   const wahl=async(name,buffer,mimeType)=>{ const [fc]=await Promise.all([page.waitForEvent('filechooser'),page.click('#elio-kv [data-elio="kvwahl"]')]); await fc.setFiles({name,mimeType,buffer}); await page.waitForTimeout(300); };
   const um=async(z,warten=4000)=>{ await page.click(`#elio-kv [data-z="${z}"]`); await page.click('#elio-seite [data-elio="kvlos"]');
@@ -75,6 +75,13 @@ const claude=(a,nr)=>{ const sys=JSON.stringify(a.system||''), letzte=(a.message
   const aj=await ans('foto.jpg','#elio-seite .elio-rbild img, #elio-seite img'); pruef(theme+': Ansehen: JPG als Bild',aj==='IMG',aj);
   const aw=await ans('seite.doc','#elio-seite iframe'); pruef(theme+': Ansehen: Word-Datei als Ansicht',aw==='IFRAME',aw);
   await klick('konvneu'); await page.waitForTimeout(300);
+  /* Kopfzeile: alle als ZIP, Liste leeren */
+  { const n=await page.$$eval('#elio-kv .elio-kve',x=>x.length); pruef(theme+': Kopfzeile zählt die fertigen Dateien',await page.$eval('#elio-seite .elio-kvkopf small',e=>e.textContent)===n+' fertig');
+    const [dl]=await Promise.all([page.waitForEvent('download',{timeout:15000}),page.click('#elio-seite [data-elio="kvalle"]')]); const zb=fs.readFileSync(await dl.path());
+    pruef(theme+': Alle herunterladen gibt eine ZIP',dl.suggestedFilename()==='Konverter.zip'&&zb[0]===0x50&&zb.includes('text.xlsx')&&zb.includes('foto.jpg'),{name:dl.suggestedFilename(),len:zb.length});
+    await page.screenshot({path:BILD+`/kopf-${theme}.png`});
+    await page.click('#elio-seite [data-elio="kvleer"]'); await page.waitForTimeout(300); await page.click('[data-elio="kvleerja"]'); await page.waitForTimeout(300);
+    pruef(theme+': Liste leeren',await page.$$eval('#elio-kv .elio-kve',x=>x.length)===0); }
   await page.evaluate(()=>{ const s=document.querySelector('#elio-kv'); if(s) s.scrollTop=0; });
   await page.screenshot({path:BILD+`/konverter-${theme}.png`});
   pruef(theme+': keine Seitenfehler',fehler.length===0,fehler);
