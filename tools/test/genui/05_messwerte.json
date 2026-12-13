@@ -1,0 +1,84 @@
+{
+ "schemaVersion": "1.0",
+ "messageId": "demo-measurements",
+ "parts": [
+  {
+   "type": "text",
+   "id": "intro",
+   "text": "Fiktive Messwerte zur Anzeige; keine Bewertung ohne konkreten Prüffall."
+  },
+  {
+   "type": "ui",
+   "id": "ui-measurements",
+   "blockId": "measurements",
+   "initialState": {},
+   "derived": {},
+   "root": {
+    "id": "card",
+    "type": "Card",
+    "props": {
+     "title": "Messwertübersicht"
+    },
+    "children": [
+     {
+      "id": "table",
+      "type": "Table",
+      "props": {
+       "columns": [
+        {
+         "key": "circuit",
+         "label": "Stromkreis"
+        },
+        {
+         "key": "measurement",
+         "label": "Messgröße"
+        },
+        {
+         "key": "value",
+         "label": "Messwert"
+        },
+        {
+         "key": "unit",
+         "label": "Einheit"
+        },
+        {
+         "key": "source",
+         "label": "Quelle"
+        },
+        {
+         "key": "status",
+         "label": "Bewertung"
+        }
+       ],
+       "rows": [
+        {
+         "circuit": "F1",
+         "measurement": "Isolationswiderstand",
+         "value": 120,
+         "unit": "MΩ",
+         "source": "Demo",
+         "status": "Nicht bewertet"
+        },
+        {
+         "circuit": "F2",
+         "measurement": "Isolationswiderstand",
+         "value": 85,
+         "unit": "MΩ",
+         "source": "Demo",
+         "status": "Nicht bewertet"
+        }
+       ]
+      }
+     },
+     {
+      "id": "note",
+      "type": "Text",
+      "props": {
+       "value": "Messverfahren, Prüfspannung, Gerät, Datum und Grenzwertregel sind für die reale fachliche Bewertung nachzutragen."
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

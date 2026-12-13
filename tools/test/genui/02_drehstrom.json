@@ -1,0 +1,135 @@
+{
+ "schemaVersion": "1.0",
+ "messageId": "demo-current",
+ "parts": [
+  {
+   "type": "text",
+   "id": "intro",
+   "text": "Stromaufnahme einer symmetrischen Drehstromlast."
+  },
+  {
+   "type": "ui",
+   "id": "ui-current",
+   "blockId": "current",
+   "initialState": {
+    "powerKw": 11,
+    "voltageV": 400,
+    "powerFactor": 0.95
+   },
+   "derived": {
+    "currentA": {
+     "function": "electrical.threePhaseCurrent.v1",
+     "args": {
+      "powerKw": {
+       "state": "powerKw"
+      },
+      "voltageV": {
+       "state": "voltageV"
+      },
+      "powerFactor": {
+       "state": "powerFactor"
+      }
+     }
+    }
+   },
+   "root": {
+    "id": "card",
+    "type": "Card",
+    "props": {
+     "title": "Drehstromrechner"
+    },
+    "children": [
+     {
+      "id": "power",
+      "type": "NumberInput",
+      "props": {
+       "label": "Elektrische Wirkleistung",
+       "stateKey": "powerKw",
+       "min": 0,
+       "max": 1000,
+       "step": 0.1,
+       "unit": "kW"
+      }
+     },
+     {
+      "id": "voltage",
+      "type": "Select",
+      "props": {
+       "label": "Leiter-Leiter-Spannung",
+       "stateKey": "voltageV",
+       "options": [
+        {
+         "label": "230 V",
+         "value": 230
+        },
+        {
+         "label": "400 V",
+         "value": 400
+        },
+        {
+         "label": "690 V",
+         "value": 690
+        }
+       ]
+      }
+     },
+     {
+      "id": "cos",
+      "type": "Slider",
+      "props": {
+       "label": "Leistungsfaktor cos φ",
+       "stateKey": "powerFactor",
+       "min": 0.1,
+       "max": 1,
+       "step": 0.01,
+       "unit": ""
+      }
+     },
+     {
+      "id": "result",
+      "type": "Metric",
+      "props": {
+       "label": "Leiterstrom",
+       "value": {
+        "derived": "currentA"
+       },
+       "unit": "A",
+       "decimals": 2
+      }
+     },
+     {
+      "id": "formula",
+      "type": "Text",
+      "props": {
+       "value": "I = P × 1000 / (√3 × U × cos φ). Keine Leitungs- oder Schutzorganauslegung."
+      }
+     },
+     {
+      "id": "copy",
+      "type": "Button",
+      "props": {
+       "label": "Ergebnis kopieren",
+       "action": {
+        "type": "copy",
+        "values": {
+         "powerKw": {
+          "state": "powerKw"
+         },
+         "voltageV": {
+          "state": "voltageV"
+         },
+         "powerFactor": {
+          "state": "powerFactor"
+         },
+         "currentA": {
+          "derived": "currentA"
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

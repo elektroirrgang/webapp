@@ -20,6 +20,7 @@ sagen, was nachkontrolliert werden muss.
 - Desktop: eigenes Fenster bzw. als App unter `/uebersicht/?elio=1` (Claude-Desktop-Vorbild: Seitenleiste,
   Seitenbereich rechts mit Reitern, Slash-Menü, Plugins, Einstellungen wie in der Übersicht).
 - Mobil: eigene Vollbildseite in der Übersicht (`html.elio-seite`). Die mobile Oberfläche soll noch überarbeitet werden.
+  Seit 1.97.352 (13.12.2026): GenUI – Elio kann bedienbare Ansichten (Lichtszenen, Rechner, Checklisten) als Block ```elio-ui in die Antwort setzen. Alles dazu: `docs/elio-genui.md`.
   Seit 1.97.342 (13.12.2026): Seitenleiste mobil 1:1 wie am PC (Logo, Neu/Suchen/Projekte/Artefakte/Geplant/Plugins, Abschnitte mit Menüs,
   Einstellungen und Profil unten). Die Seiten (Einstellungen, Konto, Geplant …) sind mobil Vollbild mit Zurück-Knopf (`elioEpZur`).
   Die PC-Regeln dafür sind in `src/elio/mobil.css` übernommen – bei Änderungen an der Seitenleiste am PC dort mitziehen.

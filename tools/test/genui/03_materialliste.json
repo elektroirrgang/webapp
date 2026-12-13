@@ -1,0 +1,90 @@
+{
+ "schemaVersion": "1.0",
+ "messageId": "demo-material",
+ "parts": [
+  {
+   "type": "text",
+   "id": "intro",
+   "text": "Fiktive Materialliste – keine Bestellung und keine verbindliche Auslegung."
+  },
+  {
+   "type": "ui",
+   "id": "ui-material",
+   "blockId": "material",
+   "initialState": {
+    "draftRef": "demo-draft-001"
+   },
+   "derived": {},
+   "root": {
+    "id": "card",
+    "type": "Card",
+    "props": {
+     "title": "Materialentwurf"
+    },
+    "children": [
+     {
+      "id": "table",
+      "type": "Table",
+      "props": {
+       "columns": [
+        {
+         "key": "item",
+         "label": "Artikel"
+        },
+        {
+         "key": "qty",
+         "label": "Menge"
+        },
+        {
+         "key": "unit",
+         "label": "Einheit"
+        }
+       ],
+       "rows": [
+        {
+         "item": "Installationsrohr",
+         "qty": 20,
+         "unit": "m"
+        },
+        {
+         "item": "Gerätedose",
+         "qty": 8,
+         "unit": "Stück"
+        },
+        {
+         "item": "Beschriftungssatz",
+         "qty": 1,
+         "unit": "Satz"
+        }
+       ]
+      }
+     },
+     {
+      "id": "note",
+      "type": "Text",
+      "props": {
+       "value": "Beispiel für einen optionalen Backendhandler. Ohne echte Integration deaktivieren."
+      }
+     },
+     {
+      "id": "draft",
+      "type": "Button",
+      "props": {
+       "label": "Bestellentwurf speichern",
+       "action": {
+        "type": "server",
+        "handler": "material.saveDraft.v1",
+        "requiresConfirmation": true,
+        "input": {
+         "draftRef": {
+          "state": "draftRef"
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,194 @@
+{
+ "blockId": "licht",
+ "initialState": {
+  "hell": 80,
+  "kelvin": 3500,
+  "spot1": true,
+  "spot2": true,
+  "spot3": true,
+  "spot4": true
+ },
+ "derived": {},
+ "root": {
+  "id": "karte",
+  "type": "Card",
+  "props": {
+   "title": "Wohnzimmer – Lichtszenen"
+  },
+  "children": [
+   {
+    "id": "szenen",
+    "type": "Row",
+    "props": {},
+    "children": [
+     {
+      "id": "alltag",
+      "type": "Button",
+      "props": {
+       "label": "Alltag",
+       "action": {
+        "type": "setState",
+        "values": {
+         "hell": 80,
+         "kelvin": 3500,
+         "spot1": true,
+         "spot2": true,
+         "spot3": true,
+         "spot4": true
+        }
+       }
+      }
+     },
+     {
+      "id": "tv",
+      "type": "Button",
+      "props": {
+       "label": "Fernsehen",
+       "action": {
+        "type": "setState",
+        "values": {
+         "hell": 20,
+         "kelvin": 2700,
+         "spot1": true,
+         "spot2": false,
+         "spot3": false,
+         "spot4": true
+        }
+       }
+      }
+     },
+     {
+      "id": "nacht",
+      "type": "Button",
+      "props": {
+       "label": "Nacht",
+       "action": {
+        "type": "setState",
+        "values": {
+         "hell": 5,
+         "kelvin": 2200,
+         "spot1": true,
+         "spot2": false,
+         "spot3": false,
+         "spot4": false
+        }
+       }
+      }
+     },
+     {
+      "id": "putzen",
+      "type": "Button",
+      "props": {
+       "label": "Reinigung",
+       "action": {
+        "type": "setState",
+        "values": {
+         "hell": 100,
+         "kelvin": 5000,
+         "spot1": true,
+         "spot2": true,
+         "spot3": true,
+         "spot4": true
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "spots",
+    "type": "Row",
+    "props": {},
+    "children": [
+     {
+      "id": "spot1",
+      "type": "Lamp",
+      "props": {
+       "label": "Spot 1",
+       "stateKey": "spot1",
+       "brightness": {
+        "state": "hell"
+       },
+       "temperature": {
+        "state": "kelvin"
+       }
+      }
+     },
+     {
+      "id": "spot2",
+      "type": "Lamp",
+      "props": {
+       "label": "Spot 2",
+       "stateKey": "spot2",
+       "brightness": {
+        "state": "hell"
+       },
+       "temperature": {
+        "state": "kelvin"
+       }
+      }
+     },
+     {
+      "id": "spot3",
+      "type": "Lamp",
+      "props": {
+       "label": "Spot 3",
+       "stateKey": "spot3",
+       "brightness": {
+        "state": "hell"
+       },
+       "temperature": {
+        "state": "kelvin"
+       }
+      }
+     },
+     {
+      "id": "spot4",
+      "type": "Lamp",
+      "props": {
+       "label": "Spot 4",
+       "stateKey": "spot4",
+       "brightness": {
+        "state": "hell"
+       },
+       "temperature": {
+        "state": "kelvin"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "r1",
+    "type": "Slider",
+    "props": {
+     "label": "Helligkeit",
+     "stateKey": "hell",
+     "min": 1,
+     "max": 100,
+     "step": 1,
+     "unit": "%"
+    }
+   },
+   {
+    "id": "r2",
+    "type": "Slider",
+    "props": {
+     "label": "Farbtemperatur",
+     "stateKey": "kelvin",
+     "min": 2200,
+     "max": 6500,
+     "step": 100,
+     "unit": "K"
+    }
+   },
+   {
+    "id": "hinweis",
+    "type": "Text",
+    "props": {
+     "value": "Lokale Simulation – es wird nichts geschaltet."
+    }
+   }
+  ]
+ }
+}

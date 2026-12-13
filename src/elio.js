@@ -336,7 +336,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     let bezugTxt=""; if(ELIO.bezug&&ELIO.bezug.typ==="kunde"){ try{ const B=await elioKundenBruecke(); const d=B?await B.details(ELIO.bezug.id):null; bezugTxt=`\n\nBEZUG: Dieser Chat gehört zum Kunden „${ELIO.bezug.name}“. Beziehe Fragen ohne anderen Bezug auf diesen Kunden. Daten aus der App:\n${d||"(nicht erreichbar)"}`; }catch(e){} }
     const WZ=elioWzListe().filter(elioWzBereit), TOOLS=WZ.map(w=>w.d), hat=n=>TOOLS.some(t=>t.name===n), werkzeuge=TOOLS.length>0, messages=[{role:"user",content}], ergebnis={aktion:null,schritte:[]};
     const tmW=hat("termin_vorschlagen"); if(tmW) await elioKalOptLaden(); const maW=hat("material_vorschlagen"); if(maW) await elioMatOptLaden();
-    const system=sys+`\n\nREAKTION: Du darfst – selten, nur wenn es wirklich passt (Dank, Lob, ein Witz, gute Nachricht) – auf die Nachricht des Mitarbeiters mit genau einem Emoji reagieren. Schreib dafür ganz an den Anfang deiner Antwort [[reaktion:EMOJI]], z. B. [[reaktion:😂]]. Bei normalen Fachfragen keine Reaktion.`+(typeof ELIO_RK_REGEL==="string"?ELIO_RK_REGEL:"")+elioRegelnSystem()+elioPersonSystem()+elioEhrlichSystem(hat("nachschlagen"))+elioSkillSystem()+(hat("verteiler_anlegen")?elioVtSystem():"")+(hat("ausgabe_erstellen")?elioAusSystem():"")+(tmW?elioTerminSystem():"")+(maW?elioMatSystem():"")+bezugTxt+((ELIO.bezug&&ELIO.bezug.typ==="kunde")||hat("kunden_suchen")?ELIO_KD_REGEL:""); let txtAlle="";
+    const system=sys+`\n\nREAKTION: Du darfst – selten, nur wenn es wirklich passt (Dank, Lob, ein Witz, gute Nachricht) – auf die Nachricht des Mitarbeiters mit genau einem Emoji reagieren. Schreib dafür ganz an den Anfang deiner Antwort [[reaktion:EMOJI]], z. B. [[reaktion:😂]]. Bei normalen Fachfragen keine Reaktion.`+(typeof ELIO_RK_REGEL==="string"?ELIO_RK_REGEL:"")+(typeof ELIO_GU_REGEL==="string"?ELIO_GU_REGEL:"")+elioRegelnSystem()+elioPersonSystem()+elioEhrlichSystem(hat("nachschlagen"))+elioSkillSystem()+(hat("verteiler_anlegen")?elioVtSystem():"")+(hat("ausgabe_erstellen")?elioAusSystem():"")+(tmW?elioTerminSystem():"")+(maW?elioMatSystem():"")+bezugTxt+((ELIO.bezug&&ELIO.bezug.typ==="kunde")||hat("kunden_suchen")?ELIO_KD_REGEL:""); let txtAlle="";
     for(let runde=0;runde<12;runde++){ if(ELIO._abbr&&ELIO._abbr.signal.aborted) throw {abbruch:true,message:"Abgebrochen"};
       /* Genug Platz für große Ausgaben (Tabelle + Dokument in einem Zug): sonst bricht Elio mitten im Werkzeug ab und alles ist weg (Max 11.12.2026).
          Reicht es trotzdem nicht, wird dieselbe Runde einmal mit doppeltem Platz wiederholt. */
@@ -433,6 +433,8 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     B.forEach((n,i)=>{ const o=A[i];
       if(!o){ a.appendChild(n); return; }
       if(o.nodeType===3&&n.nodeType===3){ if(o.nodeValue!==n.nodeValue) o.nodeValue=n.nodeValue; return; }
+      /* Interaktive Ansicht (GenUI) behält ihr Element samt Zustand, solange es derselbe Block ist */
+      if(o.nodeType===1&&n.nodeType===1&&o.dataset&&o.dataset.gu&&o.dataset.gu===(n.dataset&&n.dataset.gu)) return;
       if(o.nodeType===1&&n.nodeType===1&&o.tagName===n.tagName&&o.getAttribute("class")===n.getAttribute("class")&&o.tagName!=="svg"){
         if(o.outerHTML===n.outerHTML) return; if([...o.attributes].map(x=>x.name+"="+x.value).join()!==[...n.attributes].map(x=>x.name+"="+x.value).join()){ a.replaceChild(n,o); return; }
         elioAbgleichK(o,n); return; }
@@ -447,7 +449,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       const b=document.getElementById("elio-body"), unten=!b||b.scrollHeight-b.scrollTop-b.clientHeight<90;   /* wer hochgescrollt hat, wird nicht runtergerissen */
       m.text+=worte[i++];
       /* Rechenkarte steht sofort ganz da – nicht mittippen (Max 11.12.2026: „10 Sekunden warten, bis die ganze Zeichnung da ist, macht keinen Sinn“) */
-      const inRk=()=>{ const t=m.text, f=t.split("```").length-1; return f%2===1&&/^rechnung/i.test(t.slice(t.lastIndexOf("```")+3)); };
+      const inRk=()=>{ const t=m.text, f=t.split("```").length-1; return f%2===1&&/^(rechnung|elio-ui)/i.test(t.slice(t.lastIndexOf("```")+3)); };
       while(i<worte.length&&inRk()) m.text+=worte[i++];
       let tx=e.firstElementChild; if(!tx||!tx.classList.contains("elio-txt")){ e.innerHTML=`<div class="elio-txt"></div>`; tx=e.firstElementChild; }
       elioAbgleich(tx,elioAbsatz(m.text)); if(unten) elioRunter(); else elioRunterKnopf();
@@ -707,12 +709,12 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   function elioSichern(){ if(!ELIO.verlauf.length) return; if(ELIO.chatId&&elioWegAlle()[String(ELIO.chatId)]) return;   /* gelöschte Chats nie wieder anlegen */
     const id=ELIO.chatId||("c"+Date.now()); ELIO.chatId=id;
     const erste=ELIO.verlauf.find(m=>m.von==="ich"); const titel=((erste&&elioBezugTeil(erste.text)[0])||"Gespräch").slice(0,48)||"Foto-Frage";
-    const verlauf=ELIO.verlauf.filter(m=>!m.lade).map(m=>({von:m.von,text:(m.von==="elio")?(m.voll||m.text):m.text,quellen:m.quellen||null,aktion:m.aktion||null,ausgaben:m.ausgaben||null,karten:m.karten||null,schritte:m.schritte||null,dauer:m.dauer||null,abgebrochen:!!m.abgebrochen,z:m.z||null,bew:m.bew||null,bewGrund:m.bewGrund||null,rmId:m.rmId||null,reakt:m.reakt||null,reaktElio:m.reaktElio||null,bilder:m.bilder||null,dateien:m.dateien||null,fehler:!!m.fehler,zustimmung:!!m.zustimmung,vorschau:!!m.vorschau}));
+    const verlauf=ELIO.verlauf.filter(m=>!m.lade).map(m=>({von:m.von,text:(m.von==="elio")?(m.voll||m.text):m.text,quellen:m.quellen||null,aktion:m.aktion||null,ausgaben:m.ausgaben||null,karten:m.karten||null,schritte:m.schritte||null,dauer:m.dauer||null,abgebrochen:!!m.abgebrochen,z:m.z||null,bew:m.bew||null,bewGrund:m.bewGrund||null,rmId:m.rmId||null,reakt:m.reakt||null,reaktElio:m.reaktElio||null,bilder:m.bilder||null,dateien:m.dateien||null,fehler:!!m.fehler,zustimmung:!!m.zustimmung,vorschau:!!m.vorschau,gu:m.gu||null}));
     const alt=ELIO.chats.find(c=>c.id===id), ger=Array.from(new Set([...((alt&&alt.geraete)||[]),elioGeraet()]));
     /* Nur wenn sich wirklich etwas geändert hat, rückt der Chat nach oben (Max 11.12.2026: beim bloßen Wechseln sprang die Liste) */
     const sigV=V=>JSON.stringify((V||[]).map(m=>[m.von,m.text||"",(m.bilder||[]).length,(m.dateien||[]).length,(m.ausgaben||[]).length])), gleich=!!alt&&sigV(alt.verlauf)===sigV(verlauf), bezGleich=!!alt&&JSON.stringify(alt.bezug||null)===JSON.stringify(ELIO.bezug||null);
     if(ELIO.hist&&ELIO.histI!=null&&ELIO.hist[ELIO.histI]==null) ELIO.hist[ELIO.histI]=id;
-    const bewGleich=!!alt&&JSON.stringify((alt.verlauf||[]).map(m=>[m.bew||null,m.reakt||null]))===JSON.stringify(verlauf.map(m=>[m.bew||null,m.reakt||null]));   /* Daumen speichern, ohne dass der Chat nach oben rückt */
+    const bewGleich=!!alt&&JSON.stringify((alt.verlauf||[]).map(m=>[m.bew||null,m.reakt||null,m.gu||null]))===JSON.stringify(verlauf.map(m=>[m.bew||null,m.reakt||null,m.gu||null]));   /* Daumen speichern, ohne dass der Chat nach oben rückt */
     if(gleich&&bezGleich&&bewGleich) return;
     const rec={id,...(alt&&alt.demo?{demo:true}:{}),titel:alt&&alt.eigen?alt.titel:titel,eigen:!!(alt&&alt.eigen),geraete:ger,zeit:gleich?(alt.zeit||Date.now()):Date.now(),geaendert:Date.now(),verlauf,bezug:ELIO.bezug||null};
     if(gleich){ ELIO.chats=ELIO.chats.map(c=>c.id===id?rec:c); }
@@ -727,7 +729,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     ELIO.reiter=z?z.reiter:[]; ELIO.reiterAkt=z?z.akt:null; ELIO.seite=!!(z&&z.seite&&z.reiter.length); ELIO.seiteVoll=!!(ELIO.seite&&z.voll);
     try{ elioSeiteFill(); }catch(e){} }
   function elioChatOeffnen(id){ elioSichern(); const c=ELIO.chats.find(x=>String(x.id)===String(id)); if(!c) return; const _alt=ELIO.chatId;
-    ELIO.verlauf=(c.verlauf||[]).map(m=>({von:m.von,text:m.text,quellen:m.quellen,aktion:m.aktion,ausgaben:m.ausgaben,karten:m.karten,schritte:m.schritte,dauer:m.dauer,abgebrochen:m.abgebrochen,z:m.z,bew:m.bew,bewGrund:m.bewGrund,rmId:m.rmId,reakt:m.reakt,reaktElio:m.reaktElio,bilder:m.bilder,dateien:m.dateien,fehler:m.fehler,zustimmung:m.zustimmung,vorschau:m.vorschau}));
+    ELIO.verlauf=(c.verlauf||[]).map(m=>({von:m.von,text:m.text,quellen:m.quellen,aktion:m.aktion,ausgaben:m.ausgaben,karten:m.karten,schritte:m.schritte,dauer:m.dauer,abgebrochen:m.abgebrochen,z:m.z,bew:m.bew,bewGrund:m.bewGrund,rmId:m.rmId,reakt:m.reakt,reaktElio:m.reaktElio,bilder:m.bilder,dateien:m.dateien,fehler:m.fehler,zustimmung:m.zustimmung,vorschau:m.vorschau,gu:m.gu||null}));
     ELIO.chatId=c.id; ELIO.bezug=c.bezug||null; ELIO._bzZeigen=false; if(POP) elioSeiteWechsel(_alt,c.id); elioBezugChipNeu(); ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
     if(!POP) elioDraw(false); elioPop(null); elioBody(); elioRunter(); elioDrawFill(); elioHistPush(String(c.id)); elioKopfFill(); elioUiSichern(); }
   function elioLeeren(){ elioWegMerk(ELIO.chats.map(c=>String(c.id))); ELIO.chats=[]; try{ localStorage.removeItem("elio_chats"); }catch(e){}
@@ -1405,7 +1407,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     /* Teile: Text, Sprache, Code, Rest der Schlusszeile, Text … – ```rechnung wird zur Rechenkarte (src/elio/module/rechnung.js) */
     const T=src.split(/```([^\n]*)\n?/); let h=""; for(let i=0;i<T.length;i+=4){ h+=elioAbsatz0(T[i]); if(i+2>=T.length) break;
       const spr=String(T[i+1]||"").trim().toLowerCase(), code=T[i+2], offen=i+3>=T.length;
-      h+=spr==="kunde"?elioKundeKarte(code,offen):spr==="rechnung"&&typeof elioRechnung==="function"?elioRechnung(code,offen):`<div class="elio-code"><button class="elio-codekop" data-elio="codekop" title="Kopieren">${sv(I_KOPIE)}</button><pre>${esc0(code.replace(/\n$/,""))}</pre></div>`; }
+      h+=spr==="elio-ui"&&typeof elioGenUI==="function"?elioGenUI(code,offen):spr==="kunde"?elioKundeKarte(code,offen):spr==="rechnung"&&typeof elioRechnung==="function"?elioRechnung(code,offen):`<div class="elio-code"><button class="elio-codekop" data-elio="codekop" title="Kopieren">${sv(I_KOPIE)}</button><pre>${esc0(code.replace(/\n$/,""))}</pre></div>`; }
     return h; }
   /* ===== Kundenkarte im Chat (Max 13.12.2026): wie in der Kundenansicht – kleine Karte mit Pin, darunter Eckdaten mit Anrufen, E-Mail, Route ===== */
   function elioKundeKarte(code,offen){ const id=(String(code||"").match(/id:\s*(\S+)/)||[])[1]; if(!id) return offen?"":"";
@@ -2790,7 +2792,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(a==="thumbweg"){ const i=+t.dataset.i; if(i>=0){ ELIO.bilder.splice(i,1); elioThumbs(); } return; }
     if(a==="dateiweg"){ const i=+t.dataset.i; if(i>=0){ ELIO.dateien.splice(i,1); elioFiles(); } return; }
     if(a==="stopp"){ elioStopp(); return; }
-    if(a==="mkop"||a==="codekop"){ const m=ELIO.verlauf[+t.dataset.mi]; const txt=a==="codekop"?((t.parentElement.querySelector("pre")||{}).textContent||""):m?(m.von==="ich"?elioBezugTeil(m.text)[0]:(m.voll||m.text||"")):"";
+    if(a==="mkop"||a==="codekop"){ const m=ELIO.verlauf[+t.dataset.mi]; const txt=a==="codekop"?((t.parentElement.querySelector("pre")||{}).textContent||""):m?(m.von==="ich"?elioBezugTeil(m.text)[0]:String(m.voll||m.text||"").replace(/\n?```elio-ui\n[\s\S]*?```\n?/g,"\n")):"";
       const ok=()=>{ t.classList.add("kopiert"); setTimeout(()=>t.classList.remove("kopiert"),1400); if(typeof toast==="function") toast("Kopiert"); };
       try{ navigator.clipboard.writeText(txt).then(ok,()=>{}); }catch(e){} return; }
     if(a==="mlies"){ const m=ELIO.verlauf[+t.dataset.mi]; if(!m) return; try{ if(window.speechSynthesis&&speechSynthesis.speaking){ speechSynthesis.cancel(); t.classList.remove("an"); return; } }catch(e){}
