@@ -1439,7 +1439,10 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   /* Aktionen unter Nachrichten wie bei Claude (Max 11.12.2026): eigene Nachricht – Zeit, Kopieren, Bearbeiten (schickt neu);
      Antwort – Kopieren, Vorlesen, Daumen hoch/runter, Zeit. Am PC beim Drüberfahren, die letzte Antwort immer. */
   function elioVorZeit(z){ if(!z) return ""; const s=Math.round((Date.now()-z)/1000), m=Math.floor(s/60), h=Math.floor(m/60), d=new Date(z);
-    if(s<60) return "gerade eben"; if(m<60) return m===1?"vor 1 Minute":`vor ${m} Minuten`; if(h<24) return h===1?"vor 1 Stunde":`vor ${h} Stunden`;
+    /* Max 13.12.2026: von gestern steht „gestern 19:44“, älter mit Datum */
+    const uhr=d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}), h0=new Date(); h0.setHours(0,0,0,0);
+    if(s<60) return "gerade eben"; if(m<60) return m===1?"vor 1 Minute":`vor ${m} Minuten`;
+    if(z>=h0.getTime()) return h===1?"vor 1 Stunde":`vor ${h} Stunden`; if(z>=h0.getTime()-86400000) return "gestern "+uhr;
     return d.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"})+", "+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}); }
   /* Emoji-Reaktion per Rechtsklick (Max 11.12.2026): zeigt Elio die Stimmung – geht beim nächsten Mal als Kontext mit.
      Markierter Text behält das normale Rechtsklick-Menü (Kopieren). */
@@ -2361,6 +2364,11 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   document.addEventListener("mousedown",e=>{ if(e.target.closest&&e.target.closest(".elio-pille,.elio-dmenu [data-p]")) e.preventDefault(); });
   document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest(".elio-dm-eplus [data-elio],.elio-dm-emod [data-elio],.elio-dm-eplug [data-elio]"); if(t&&t.dataset.elio!=="plug2") setTimeout(elioDMenuZu,0); });
   /* Untermenü nach oben aufklappen, wenn unten kein Platz ist (Eingabefeld unten im Chat) */
+  /* mobil: Zeit unter den Nachrichten nach ein paar Sekunden ausblenden, Tippen auf die Nachricht zeigt sie wieder (Max 13.12.2026) */
+  if(!POP){ const zPlan=el=>{ clearTimeout(el._zt); el.classList.remove("weg"); el._zt=setTimeout(()=>el.classList.add("weg"),4000); };
+    new MutationObserver(ms=>{ for(const mu of ms) for(const n of mu.addedNodes){ if(n.nodeType!==1) continue; if(n.classList.contains("elio-mzeit")) zPlan(n); else for(const x of n.getElementsByClassName("elio-mzeit")) zPlan(x); } })
+      .observe(document.body,{childList:true,subtree:true});
+    document.addEventListener("click",e=>{ const w=e.target.closest&&e.target.closest(".elio-mw"); if(w) for(const x of w.getElementsByClassName("elio-mzeit")) zPlan(x); }); }
   /* mobil: Chat in der Seitenleiste lange drücken öffnet sein Menü (wie in der Claude-App, statt dauerhaftem ⋮) – Max 13.12.2026 */
   if(!POP){ let T=0, x0=0, y0=0, lp=0;
     document.addEventListener("touchstart",e=>{ const r=e.target.closest&&e.target.closest('.elio-dlist .elio-di[data-elio="chat"]'); clearTimeout(T); if(!r||e.touches.length!==1) return; x0=e.touches[0].clientX; y0=e.touches[0].clientY;
