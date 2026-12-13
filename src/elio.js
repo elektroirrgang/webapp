@@ -1873,7 +1873,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(d.b64&&/^image\//.test(d.media||"")){ r.blob=r.blob||elioB64Url(d.b64,d.media); return `<div class="elio-rbild"><img src="${esc0(r.blob)}" alt=""></div>`; }
     if(d.text!=null){ let b;
       if(ext==="csv"||ext==="tsv") b=elioCsvHTML(d.text,ext);
-      else if(ext==="html"||ext==="htm") return elioHtmlAnsicht(d.text,d.name,"elio-rweb");
+      else if(ext==="html"||ext==="htm"||(ext==="doc"&&/^\uFEFF?\s*<html/i.test(d.text))) return elioHtmlAnsicht(d.text,d.name,"elio-rweb");   /* .doc aus Elio/Konverter ist Word-HTML */
       else if(ext==="svg") b=`<div class="elio-dsvgwrap"><img src="data:image/svg+xml;utf8,${encodeURIComponent(d.text)}" alt=""></div>`;
       else if(ext==="md"||ext==="markdown") b=`<div class="elio-dmd">${elioMd(d.text)}</div>`;
       else if(ext==="json") b=`<pre class="elio-dpre">${esc0(elioJsonPretty(d.text))}</pre>`;

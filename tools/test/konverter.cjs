@@ -21,6 +21,7 @@ const claude=(a,nr)=>{ const sys=JSON.stringify(a.system||''), letzte=(a.message
   await page.fill('#elio-ein',''); await page.keyboard.press('Escape');
   await klick('konvneu'); await page.waitForTimeout(500);
   pruef(theme+': Reiter Konverter offen',await page.evaluate(()=>!!document.querySelector('#elio-kv .elio-kvdrop')));
+  pruef(theme+': Kopfzeile ohne doppeltes „Konverter“',await page.evaluate(()=>{ const k=document.querySelector('#elio-seite .elio-kvkopf'); return !!k&&k.innerText.trim()===''&&k.getBoundingClientRect().height>=48; }));
   if(theme==='light') await page.screenshot({path:BILD+'/leer.png'});
   const wahl=async(name,buffer,mimeType)=>{ const [fc]=await Promise.all([page.waitForEvent('filechooser'),page.click('#elio-kv [data-elio="kvwahl"]')]); await fc.setFiles({name,mimeType,buffer}); await page.waitForTimeout(300); };
   const um=async(z,warten=4000)=>{ await page.click(`#elio-kv [data-z="${z}"]`); await page.click('#elio-seite [data-elio="kvlos"]');
@@ -67,6 +68,13 @@ const claude=(a,nr)=>{ const sys=JSON.stringify(a.system||''), letzte=(a.message
   const i2=await page.evaluate(()=>[...document.querySelectorAll('#elio-kv .elio-kve')].findIndex(k=>k.innerText.includes('text.txt')));
   await page.click(`#elio-kv [data-elio="kvchat"][data-i="${i2}"]`); await page.waitForTimeout(800);
   pruef(theme+': Datei hängt im Eingabefeld',await page.evaluate(()=>[...document.querySelectorAll('#elio-files .elio-file')].some(f=>f.innerText.includes('text.txt'))));
+  /* Ansehen ohne Herunterladen: Text im Datei-Reiter, JPG im Bild-Reiter, Word als Ansicht */
+  const ans=async(n,sel)=>{ await klick('konvneu'); await page.waitForTimeout(300); const j=await page.evaluate(n=>[...document.querySelectorAll('#elio-kv .elio-kve')].findIndex(k=>k.querySelector('b').textContent===n),n);
+    if(j<0) return 'fehlt'; await page.click(`#elio-kv [data-elio="kvauf"][data-i="${j}"]`); await page.waitForTimeout(900); return page.evaluate(sel=>{ const e=document.querySelector(sel); return e?e.innerText||e.tagName:null; },sel); };
+  const at=await ans('text.txt','#elio-seite .elio-dpre'); pruef(theme+': Ansehen: Text direkt im Seitenbereich',String(at).includes('Isolationswiderstand'),at);
+  const aj=await ans('foto.jpg','#elio-seite .elio-rbild img, #elio-seite img'); pruef(theme+': Ansehen: JPG als Bild',aj==='IMG',aj);
+  const aw=await ans('seite.doc','#elio-seite iframe'); pruef(theme+': Ansehen: Word-Datei als Ansicht',aw==='IFRAME',aw);
+  await klick('konvneu'); await page.waitForTimeout(300);
   await page.evaluate(()=>{ const s=document.querySelector('#elio-kv'); if(s) s.scrollTop=0; });
   await page.screenshot({path:BILD+`/konverter-${theme}.png`});
   pruef(theme+': keine Seitenfehler',fehler.length===0,fehler);
