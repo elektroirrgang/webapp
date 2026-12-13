@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.375">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.376">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7492,7 +7492,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.375 · 13.12.2026";
+const APP_VERSION="1.97.376 · 13.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -16657,9 +16657,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-zkopf .elio-sp{flex:1}
     /* HTML-Ansicht mit Umschalter Ansicht/Code */
     .elio-hv{display:flex;flex-direction:column;flex:1;min-height:0;width:100%}
-    .elio-hvk{display:flex;gap:4px;align-self:flex-start;margin:10px 12px 8px;padding:3px;border-radius:18px;background:var(--sc,#EFF0F3)}
-    .elio-hvk button{border:0;border-radius:15px;background:transparent;color:var(--on-sv,#5f6368);font:600 13px var(--font);padding:6px 14px;cursor:pointer}
-    .elio-hvk button[aria-pressed="true"]{background:var(--surface,#fff);color:var(--on-surface,#1b1e24)}
+    .elio-hvk{display:inline-flex;gap:2px;align-items:center}
+    .elio-hvk .elio-kb2[aria-pressed="true"]{background:color-mix(in srgb,var(--on-surface,#1b1e24) 12%,transparent);color:var(--on-surface,#1b1e24)}
+    .elio-hv.ecke{position:relative}.elio-hv.ecke>.elio-hvk{position:absolute;top:8px;right:10px;z-index:2;background:var(--sc-low,#F5F5F7);border-radius:20px;padding:2px}
     .elio-hv .elio-hvf{flex:1;min-height:60vh}.elio-hv .elio-hvf[hidden],.elio-hv .elio-hvc[hidden]{display:none}
     .elio-hv .elio-hvc{flex:1;min-height:0;overflow:auto;margin:0}
     .elio-zhtml{width:100%;height:65vh;border:0;background:#fff;display:block}
@@ -17792,7 +17792,9 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   const ELIO_ESCA=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/"/g,"&quot;");
   /* HTML-Ansicht (Max 13.12.2026): oben umschalten zwischen „Ansicht“ (gerendert, ohne Skripte) und „Code“ (farbig hervorgehoben) */
   function elioHtmlCode(t){ return esc0(t).replace(/(&lt;!--[\s\S]*?--&gt;)/g,'<span class="hv-k">$1</span>').replace(/(&lt;\/?)([a-zA-Z][\w:-]*)/g,'$1<span class="hv-t">$2</span>').replace(/([\w:-]+)=(&quot;[^&]*?&quot;)/g,'<span class="hv-a">$1</span>=<span class="hv-s">$2</span>'); }
-  function elioHtmlAnsicht(text,name,cls){ return `<div class="elio-hv"><div class="elio-hvk"><button data-elio="hvwahl" data-v="ansicht" aria-pressed="true">Ansicht</button><button data-elio="hvwahl" data-v="code" aria-pressed="false">Code</button></div><iframe class="${cls||"elio-rweb"} elio-hvf" sandbox="allow-same-origin" srcdoc="${ELIO_ESCA(text)}" title="${esc0(name)}"></iframe><pre class="elio-dpre elio-hvc" hidden>${elioHtmlCode(text)}</pre></div>`; }
+  /* Umschalter als zwei Symbole (Auge = Ansicht, </> = Code) – sitzt oben in der Kopfzeile, nimmt unten keinen Platz weg (Max 13.12.2026) */
+  function elioHtmlUmschalter(){ return `<span class="elio-hvk"><button class="elio-kb2" data-elio="hvwahl" data-v="ansicht" aria-pressed="true" title="Ansicht">${sv('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')}</button><button class="elio-kb2" data-elio="hvwahl" data-v="code" aria-pressed="false" title="Code">${sv('<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>')}</button></span>`; }
+  function elioHtmlAnsicht(text,name,cls,ecke){ return `<div class="elio-hv${ecke?" ecke":""}">${ecke?elioHtmlUmschalter():""}<iframe class="${cls||"elio-rweb"} elio-hvf" sandbox="allow-same-origin" srcdoc="${ELIO_ESCA(text)}" title="${esc0(name)}"></iframe><pre class="elio-dpre elio-hvc" hidden>${elioHtmlCode(text)}</pre></div>`; }
   function elioJsonPretty(s){ try{ return JSON.stringify(JSON.parse(s),null,2); }catch(e){ return s; } }
   /* XLSX = ZIP mit XML. zip.js (/vendor) bei Bedarf laden und die Blätter als Tabellen lesen – keine extra Bibliothek nötig. */
   let _elioZipP=null;
@@ -17881,7 +17883,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     let body;
     if(d.text){
       if(ext==="csv"||ext==="tsv") body=elioCsvHTML(d.text,ext);
-      else if(ext==="html"||ext==="htm") body=elioHtmlAnsicht(d.text,d.name,"elio-dhtml");
+      else if(ext==="html"||ext==="htm") body=elioHtmlAnsicht(d.text,d.name,"elio-dhtml",true);
       else if(ext==="svg") body=`<div class="elio-dsvgwrap"><img src="data:image/svg+xml;utf8,${encodeURIComponent(d.text)}" alt=""></div>`;
       else if(ext==="md"||ext==="markdown") body=`<div class="elio-dmd">${elioMd(d.text)}</div>`;
       else if(ext==="json") body=`<pre class="elio-dpre">${esc0(elioJsonPretty(d.text))}</pre>`;
@@ -19015,7 +19017,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(d.b64&&/^image\//.test(d.media||"")&&!/svg/.test(d.media||"")) return elioBildHTML(r,`<button class="elio-kb2" data-elio="dgross" data-id="${r.id}" title="Groß öffnen">${sv(I_GROSS)}</button>`);
     const inh=elioDateiHTML(d,r);
     const _dm=ELIO_MODULE.find(m=>m.datei&&m.datei.kann(d));
-    return `<div class="elio-rbar"><b class="elio-rt">${esc0(d.name||r.titel)}</b><small>${esc0(elioGroesse(d.size))}</small><span class="elio-sp"></span>${_dm?`<button class="elio-akn" data-elio="dmodul" data-art="${_dm.art}" data-id="${r.id}" title="${esc0(_dm.datei.titel)}">${sv(_dm.datei.ic)}<span>${esc0(_dm.datei.text)}</span></button>`:""}<button class="elio-kb2" data-elio="dgross" data-id="${r.id}" title="Groß öffnen">${sv(I_GROSS)}</button></div>${inh}`; }
+    return `<div class="elio-rbar"><b class="elio-rt">${esc0(d.name||r.titel)}</b><small>${esc0(elioGroesse(d.size))}</small><span class="elio-sp"></span>${_dm?`<button class="elio-akn" data-elio="dmodul" data-art="${_dm.art}" data-id="${r.id}" title="${esc0(_dm.datei.titel)}">${sv(_dm.datei.ic)}<span>${esc0(_dm.datei.text)}</span></button>`:""}${d.text!=null&&/\.html?$/i.test(String(d.name||""))?elioHtmlUmschalter():""}<button class="elio-kb2" data-elio="dgross" data-id="${r.id}" title="Groß öffnen">${sv(I_GROSS)}</button></div>${inh}`; }
   function elioReiterNach(r){ const d=r.d||{}, ext=(String(d.name).split(".").pop()||"").toLowerCase(); if(!(d.b64&&(ext==="xlsx"||ext==="xlsm"))) return;
     const blob=elioB64Blob(d.b64,d.media||"application/octet-stream");
     elioXlsx(blob).then(sh=>{ const b=document.getElementById("elio-rx"); if(b) b.innerHTML=elioXlsxHTML(sh); }).catch(()=>{ const b=document.getElementById("elio-rx"); if(b) b.innerHTML=`<div class="elio-dleer2">Tabelle konnte nicht gelesen werden.</div>`; }); }
@@ -20123,7 +20125,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       else if(a==="bild"){ b=`<div class="elio-rbild"><img src="${esc0(d.bilder[BN.indexOf(datei)])}" alt=""></div>`; }
       else b=`<div class="elio-dleer2">Dieses Archiv wurde vor dem Update angehängt. Häng es einmal neu an, dann lassen sich alle Dateien darin öffnen.<br><small>${esc0(datei.split("/").pop())}${e.g?" · "+esc0(e.g):""}</small></div>`;
       const laden=d.zid?`<button class="elio-zzur" data-elio="zipladen" data-zid="${esc0(d.zid)}" data-p="${esc0(datei)}" aria-label="Herunterladen" title="Herunterladen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>`:"";
-      return `<div class="elio-zip">${krumen(ord)}<div class="elio-zkopf"><button class="elio-zzur" data-elio="zipdir" data-p="${esc0(ord)}" aria-label="Zurück">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>'}</button><b>${esc0(datei.split("/").pop())}</b><small>${esc0(e.g)}</small><span class="elio-sp"></span>${laden}</div><div class="elio-zinh">${b}</div></div>`; }
+      return `<div class="elio-zip">${krumen(ord)}<div class="elio-zkopf"><button class="elio-zzur" data-elio="zipdir" data-p="${esc0(ord)}" aria-label="Zurück">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>'}</button><b>${esc0(datei.split("/").pop())}</b><small>${esc0(e.g)}</small><span class="elio-sp"></span>${a==="text"&&/^html?$/.test(ext)?elioHtmlUmschalter():""}${laden}</div><div class="elio-zinh">${b}</div></div>`; }
     /* Ordneransicht: Unterordner zuerst, dann Dateien */
     const ord=new Map(), dat=[]; E.forEach(x=>{ if(!x.p.startsWith(pfad)) return; const rest=x.p.slice(pfad.length), i=rest.indexOf("/");
       if(i>=0){ const o=rest.slice(0,i); ord.set(o,(ord.get(o)||0)+1); } else dat.push(x); });
@@ -23227,7 +23229,8 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
     if(a==="datei"){ elioDatei(); return; }
     if(a==="bildvoll"){ elioBildVoll(t.dataset.i); return; }
     /* ZIP-Verzeichnis: Ordner wechseln / Datei öffnen – im Seitenbereich (Reiter) oder in der Vorschau (Handy, iPad) */
-    if(a==="hvwahl"){ const w=t.closest(".elio-hv"); if(!w) return; const code=t.dataset.v==="code"; w.querySelector(".elio-hvf").hidden=code; w.querySelector(".elio-hvc").hidden=!code; w.querySelectorAll(".elio-hvk button").forEach(b=>b.setAttribute("aria-pressed",String(b===t))); return; }
+    if(a==="hvwahl"){ let c=t.parentElement; while(c&&!c.querySelector(".elio-hv")) c=c.parentElement; const w=c&&c.querySelector(".elio-hv"); if(!w) return; const code=t.dataset.v==="code";
+      w.querySelector(".elio-hvf").hidden=code; w.querySelector(".elio-hvc").hidden=!code; t.parentElement.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===t))); return; }
     if(a==="zipladen"){ elioZipLaden(t.dataset.zid,t.dataset.p).then(b=>{ if(b) elioDownload(b,String(t.dataset.p).split("/").pop()); else if(typeof toast==="function") toast("Datei nicht verfügbar"); }); return; }
     if(a==="zipdir"||a==="zipdatei"){ const p=t.dataset.p||"", pv=t.closest("#elio-pvzip");
       const neu=a==="zipdir"?{p,d:null}:{p:p.includes("/")?p.slice(0,p.lastIndexOf("/")+1):"",d:p};

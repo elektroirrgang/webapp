@@ -953,9 +953,9 @@
     .elio-zkopf .elio-sp{flex:1}
     /* HTML-Ansicht mit Umschalter Ansicht/Code */
     .elio-hv{display:flex;flex-direction:column;flex:1;min-height:0;width:100%}
-    .elio-hvk{display:flex;gap:4px;align-self:flex-start;margin:10px 12px 8px;padding:3px;border-radius:18px;background:var(--sc,#EFF0F3)}
-    .elio-hvk button{border:0;border-radius:15px;background:transparent;color:var(--on-sv,#5f6368);font:600 13px var(--font);padding:6px 14px;cursor:pointer}
-    .elio-hvk button[aria-pressed="true"]{background:var(--surface,#fff);color:var(--on-surface,#1b1e24)}
+    .elio-hvk{display:inline-flex;gap:2px;align-items:center}
+    .elio-hvk .elio-kb2[aria-pressed="true"]{background:color-mix(in srgb,var(--on-surface,#1b1e24) 12%,transparent);color:var(--on-surface,#1b1e24)}
+    .elio-hv.ecke{position:relative}.elio-hv.ecke>.elio-hvk{position:absolute;top:8px;right:10px;z-index:2;background:var(--sc-low,#F5F5F7);border-radius:20px;padding:2px}
     .elio-hv .elio-hvf{flex:1;min-height:60vh}.elio-hv .elio-hvf[hidden],.elio-hv .elio-hvc[hidden]{display:none}
     .elio-hv .elio-hvc{flex:1;min-height:0;overflow:auto;margin:0}
     .elio-zhtml{width:100%;height:65vh;border:0;background:#fff;display:block}
