@@ -34,7 +34,7 @@ const DSY_GRUPPEN=[
   ["video","Video","Baustelle",["mp4","mov","avi","webm"]]];
 const DSY_WERTE=[["hs","hellSymbol","Hell · Symbol"],["hk","hellKachel","Hell · Kachel"],["ds","dunkelSymbol","Dunkel · Symbol"],["dk","dunkelKachel","Dunkel · Kachel"]];
 const DSY_ZIEL=4.5;
-let DSY=null, DSY_SEL=null, DSY_Q="", DSY_F="alle", DSY_T=0;   /* DSY_SEL = Endung im Seitenbereich (null = zu) */
+let DSY=null, DSY_AUSW=[], DSY_ANKER=null, DSY_MEHR=false, DSY_Q="", DSY_F="alle", DSY_T=0;   /* DSY_AUSW = gewählte Endungen (leer = Seitenbereich zu) */
 
 /* ---- Bestand aus Elio (nur lesen) ---- */
 function dsyB(){ try{ return typeof ElioDateiBestand==="function"?ElioDateiBestand():null; }catch(e){ return null; } }
@@ -134,7 +134,7 @@ function dsyHochladen(){ const inp=document.createElement("input"); inp.type="fi
       if(Object.keys(DSY.eigene).length>=DSY_EIG_MAX){ fehl.push(`${f.name}: schon ${DSY_EIG_MAX} eigene Symbole`); continue; }
       const m=dsySvgReinigen(await f.text()); if(m.fehler){ fehl.push(`${f.name}: ${m.fehler}`); continue; }
       const id=dsyEigenId(), {hintergrund,...mm}=m; if(hintergrund) hgWeg++; DSY.eigene[id]={name:dsyEigenName(f.name),...mm}; neu.push(id); }
-    if(neu.length===1&&DSY_SEL) dsyZielObj(true).icon=neu[0];   /* ein Symbol: gleich für die geöffnete Endung übernehmen */
+    if(neu.length===1) DSY_AUSW.forEach(e=>{ dsyObj(e).icon=neu[0]; });   /* ein Symbol: gleich für die gewählten Endungen übernehmen */
     dsySpeichern(); closeOverlays(); dsyNeu();
     if(fehl.length) dialog("SVG hochladen",`${neu.length?`<p class="meta" style="margin:0 0 8px">${neu.length} ${neu.length===1?"Symbol":"Symbole"} übernommen.</p>`:""}<p class="meta" style="margin:0 0 4px">Nicht übernommen:</p><ul class="dsy-fehl">${fehl.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`,`<button class="btn-text" data-act="dsyVorlage">Vorlage laden</button><span style="flex:1"></span><button class="btn-text" data-act="cancel">Schließen</button>`);
     else if(neu.length>1) toast(`${neu.length} Symbole übernommen`); else toast(hgWeg?"Symbol übernommen – Hintergrundkachel entfernt":"Symbol übernommen"); };
@@ -204,92 +204,97 @@ const dsyDunkel=()=>{ const t=document.documentElement.dataset.theme; return t==
 const dsyKomma=x=>x.toFixed(1).replace(".",",");
 const DSY_X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
-/* ---- Seite: Liste über die ganze Breite, Bearbeiten im Seitenbereich rechts ---- */
+/* ---- Seite: Suche oben, Liste darunter (scrollt für sich), Knöpfe ganz unten; Bearbeiten im Seitenbereich rechts ----
+   Auswahl wie im Datei-Explorer (Max 13.12.2026): Klick = einer, Strg/⌘ + Klick = dazu/weg, Umschalt + Klick = Bereich,
+   „Alle auswählen“ an der Gruppe, am Handy „Mehrere auswählen“. Alles im Seitenbereich gilt für die ganze Auswahl. */
+const dsySel=()=>DSY_AUSW[0]||null;
 function dsyView(){
   if(typeof istEntwickler!=="function"||!istEntwickler()) return `<div class="narrow"><div class="empty">${icon("labor")}<h2>Nur für Entwickler</h2></div></div>`;
   if(!dsyB()) return `<div class="narrow"><div class="empty">${icon("labor")}<h2>Elio ist in dieser App nicht eingebaut</h2></div></div>`;
-  dsyBest().stil(); dsyLaden(); if(DSY_SEL&&!dsyAlleExt().includes(DSY_SEL)) DSY_SEL=null;
-  const uhr=DSY_T?new Date(DSY_T).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
-  return `<div class="narrow dsy${DSY_SEL?" mit-panel":""}">
-    <p class="meta dsy-hw">Nur Entwurf auf diesem Gerät – Elio zeigt im Chat weiter den Bestand. Dateityp antippen zum Bearbeiten.${uhr?` Zuletzt gespeichert ${esc(uhr)}.`:""}</p>
-    <div class="dsy-knoepfe"><button type="button" class="btn-tonal" data-act="dsyAlleZip">Alle aus dem ZIP übernehmen</button><button type="button" class="btn-tonal" data-act="dsyExport">JSON exportieren</button><button type="button" class="btn-tonal" data-act="dsyImport">JSON importieren</button><button type="button" class="btn-tonal" data-act="dsyAllesBestand">Alles auf Bestand</button></div>
-    ${dsyListe()}</div>${DSY_SEL?dsySeitenbereich(DSY_SEL):""}`; }
+  dsyBest().stil(); dsyLaden(); const alle=dsyAlleExt(); DSY_AUSW=DSY_AUSW.filter(e=>alle.includes(e));
+  return `<div class="narrow dsy${DSY_AUSW.length?" mit-panel":""}">${dsyListe()}</div>${DSY_AUSW.length?dsySeitenbereich(DSY_AUSW):""}`; }
 
 function dsyListe(){ const mo=dsyDunkel()?"d":"h";
   const zeile=e=>{ const f=dsyEff(e), b=f.b, st=dsyStatus(e), F=dsyFarben(f,mo);
-    return `<button type="button" class="dsy-z${DSY_SEL===e?" an":""}" data-act="dsyWahl" data-id="${esc(e)}" data-st="${st}" data-g="${dsyGeaendert(e)?1:0}" data-such="${esc((e+" "+dsyBeispiel(e)).toLowerCase())}">
+    return `<button type="button" class="dsy-z${DSY_AUSW.includes(e)?" an":""}" data-act="dsyWahl" data-id="${esc(e)}" data-st="${st}" data-g="${dsyGeaendert(e)?1:0}" data-such="${esc((e+" "+dsyBeispiel(e)).toLowerCase())}">
       <span class="dsy-end"><b>.${esc(e)}</b><small class="dsy-st ${st}">${DSY_STATUS[st]}</small></span>
       <span class="dsy-bsp">${esc(dsyBeispiel(e))}</span>
       <span class="dsy-sp" title="Aktuell in Elio">${dsyKzB(b.icon,b.farbe)}</span>
       <span class="dsy-sp" title="Aus dem ZIP">${f.z?dsyKzB(f.z.icon,f.z.farbe):`<span class="dsy-kz leer">–</span>`}</span>
       <span class="dsy-sp dsy-aw">${dsyKz(dsySvg(f.icon),F.s,F.k)}<small>${f.quelle}</small></span></button>`; };
-  const gr=dsyGruppenListe().map(([id,name,,L])=>`<div class="dsy-gr" data-gr="${esc(id)}"><div class="sec-lbl dsy-gt">${esc(name)}</div><div class="list dsy-l">${L.map(zeile).join("")}</div></div>`).join("");
-  const B=dsyBest().standard;
+  const gr=dsyGruppenListe().map(([id,name,,L])=>`<div class="dsy-gr" data-gr="${esc(id)}"><div class="dsy-gk"><span class="sec-lbl dsy-gt">${esc(name)}</span>${L.length>1?`<button type="button" class="btn-text dsy-ga" data-act="dsyGruppeWahl" data-id="${esc(id)}">Alle auswählen</button>`:""}</div><div class="list dsy-l">${L.map(zeile).join("")}</div></div>`).join("");
+  const B=dsyBest().standard, uhr=DSY_T?new Date(DSY_T).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
   return `<div class="search dsy-such">${icon("search")}<input id="dsyQ" type="search" placeholder="Endung oder Datei suchen" value="${esc(DSY_Q)}" autocomplete="off" aria-label="Suchen"></div>
-    <div class="chips dsy-chips">${[["alle","Alle"],["liest","Liest Inhalt"],["symbol","Nur Symbol"],["bild","Als Bild"],["geaendert","Geändert"]].map(([k,t])=>`<button type="button" class="chip" data-act="dsyFilter" data-v="${k}" aria-pressed="${DSY_F===k}">${esc(t)}</button>`).join("")}</div>
+    <div class="chips dsy-chips">${[["alle","Alle"],["liest","Liest Inhalt"],["symbol","Nur Symbol"],["bild","Als Bild"],["geaendert","Geändert"]].map(([k,t])=>`<button type="button" class="chip" data-act="dsyFilter" data-v="${k}" aria-pressed="${DSY_F===k}">${esc(t)}</button>`).join("")}<button type="button" class="chip dsy-mehr-chip" data-act="dsyMehrfach" aria-pressed="${DSY_MEHR}">Mehrere auswählen</button></div>
     <div class="dsy-sk"><span>Dateityp</span><span>Beispieldatei</span><span>Aktuell</span><span>ZIP</span><span>Entwurf</span></div>
-    <div id="res" class="dsy-res"><div id="dsyGruppen">${gr}</div>
+    <div id="dsyRes" class="dsy-res"><div id="dsyGruppen">${gr}</div>
     <p class="meta dsy-leer" id="dsyLeer" hidden>Keine Endung gefunden.</p>
     <div class="sec-lbl">Unbekannte Endungen</div>
     <div class="list dsy-l"><div class="dsy-z ruhig"><span class="dsy-end"><b>.xyz</b><small class="dsy-st symbol">Nur Symbol</small></span><span class="dsy-bsp">Alle anderen Endungen</span><span class="dsy-sp">${dsyKzB("bestand-"+B.glyph,B.farbe)}</span><span class="dsy-sp"></span><span class="dsy-sp dsy-aw"><small>bleibt das neutrale Blatt</small></span></div></div>
-    <p class="hint">„Liest Inhalt“: Elio wertet den Inhalt aus. „Nur Symbol“: Elio bekommt nur den Namen. „Als Bild“: Elio sieht es, wenn es als Bild angehängt wird.</p></div>`; }
+    <p class="meta dsy-unten">„Liest Inhalt“: Elio wertet den Inhalt aus. „Nur Symbol“: Elio bekommt nur den Namen. „Als Bild“: Elio sieht es, wenn es als Bild angehängt wird. Mehrere wählen: Strg/⌘ + Klick, Bereich mit Umschalt + Klick.</p>
+    <p class="meta dsy-unten">Nur Entwurf auf diesem Gerät – Elio zeigt im Chat weiter den Bestand.${uhr?` Zuletzt gespeichert ${esc(uhr)}.`:""}</p>
+    <div class="dsy-knoepfe"><button type="button" class="btn-tonal" data-act="dsyAlleZip">Alle Symbole aus dem ZIP</button><button type="button" class="btn-tonal" data-act="dsyExport">JSON exportieren</button><button type="button" class="btn-tonal" data-act="dsyImport">JSON importieren</button><button type="button" class="btn-tonal" data-act="dsyAllesBestand">Alles auf Bestand</button></div></div>`; }
 
-const dsyZielObj=anlegen=>{ if(!DSY_SEL) return null; if(!DSY.endungen[DSY_SEL]&&anlegen) DSY.endungen[DSY_SEL]={}; return DSY.endungen[DSY_SEL]||null; };
-/* Seitenbereich für EINEN Dateityp: Vorschau, Vorlage (Bestand/ZIP), Symbol, Farbe */
-function dsySeitenbereich(e){ const f=dsyEff(e), fb=f.farbe!=="bestand"?f.farbe:null, svg=dsySvg(f.icon), name=dsyBeispiel(e), g=dsyGruppe(dsyGruppeVon(e)), mo=dsyDunkel()?"d":"h", F=dsyFarben(f,mo);
-  const pc=typeof farbWahlPC==="function"&&farbWahlPC(), andere=g?g[3].filter(x=>x!==e):[];
+/* Eintrag einer Endung holen (anlegen) */
+const dsyObj=e=>DSY.endungen[e]||(DSY.endungen[e]={});
+/* Seitenbereich für die Auswahl (eine oder mehrere Endungen): Vorschau, Symbol, Farbe – Symbol und Farbe getrennt übernehmbar */
+function dsySeitenbereich(A){ const e=A[0], n=A.length, f=dsyEff(e), fb=f.farbe!=="bestand"?f.farbe:null, svg=dsySvg(f.icon), name=dsyBeispiel(e), g=dsyGruppe(dsyGruppeVon(e)), mo=dsyDunkel()?"d":"h", F=dsyFarben(f,mo);
+  const pc=typeof farbWahlPC==="function"&&farbWahlPC(), andere=n===1&&g?g[3].filter(x=>x!==e):[], E=A.map(dsyEff), mitZip=E.filter(x=>x.z);
   const panel=m=>{ const P=dsyFarben(f,m), k=P.best?null:dsyKontrast(P.s,P.k);
     return `<div class="dsy-m ${m==="d"?"dunkel":"hell"}"><div class="dsy-mt">${m==="d"?"Dunkel":"Hell"}</div>
       <div class="dsy-mz"><div class="elio-file dsy-ef"><span class="fic" style="color:${P.s}">${svg}</span><span class="fx" aria-hidden="true">${DSY_X}</span><span class="fmeta"><b>${esc(name)}</b></span></div>
         <span class="dsy-gross" style="color:${P.s};background:${P.k}">${svg}</span></div>
       <div class="elio-bfiles dsy-bf"><div class="elio-bfile"><span class="fic" style="color:${P.s};background:${P.k}">${svg}</span><span class="fmeta"><b>${esc(name)}</b><small>248 KB</small></span></div></div>
       <div class="dsy-kon">${k==null?`<span>Bestand: Kachel = 14 % der Symbolfarbe</span>`:`<i class="dsy-p ${k>=DSY_ZIEL?"ok":"warn"}"></i><span>Kontrast ${dsyKomma(k)}:1</span>`}</div></div>`; };
-  /* Vorlagen: ein Antippen setzt Symbol UND Farbe */
-  const vorlage=(act,id,farbe,t,s,an,aus)=>`<button type="button" class="dsy-vl" data-act="${act}" aria-pressed="${an}"${aus?" disabled":""}>${aus?`<span class="dsy-kz leer">–</span>`:dsyKzB(id,farbe)}<span><b>${t}</b><small>${s}</small></span></button>`;
-  const vl=`<div class="dsy-vls">${vorlage("dsyBestand",f.b.icon,f.b.farbe,"Bestand","wie Elio jetzt",f.quelle==="Bestand")}${f.z?vorlage("dsyZip",f.z.icon,f.z.farbe,"Aus dem ZIP",esc(DSY_ZIP_NAME[f.z.icon]||f.z.icon)+" · "+f.z.farbe,f.quelle==="ZIP"):vorlage("",null,null,"Aus dem ZIP","kein Symbol im ZIP",false,true)}</div>`;
+  /* Übernehmen: Symbol und Farbe getrennt */
+  const karte=(act,inhalt,t,s,an,aus)=>`<button type="button" class="dsy-vl" data-act="${act}" aria-pressed="${!!an}"${aus?" disabled":""}>${inhalt}<span><b>${t}</b><small>${s}</small></span></button>`;
+  const leer=`<span class="dsy-kz leer">–</span>`, zipS=n>1?`${mitZip.length} von ${n} im ZIP`:"";
+  const symVl=`<div class="dsy-vls">${karte("dsyZip",mitZip.length?dsyKzB(mitZip[0].z.icon,F.s):leer,"Symbol aus dem ZIP",mitZip.length?(zipS||esc(DSY_ZIP_NAME[f.z.icon]||f.z.icon)):"kein Symbol im ZIP",mitZip.length&&E.every(x=>!x.z||x.icon===x.z.icon),!mitZip.length)}${karte("dsyBestSymbol",dsyKzB(f.b.icon,F.s),"Symbol wie Bestand",n>1?"für alle gewählten":"wie Elio jetzt",E.every(x=>x.icon===x.b.icon))}</div>`;
+  const farbVl=`<div class="dsy-vls dsy-fvl">${karte("dsyZipFarbe",mitZip.length?`<span class="dsy-fp" style="background:${mitZip[0].z.farbe}"></span>`:leer,"Farbe aus dem ZIP",mitZip.length?(zipS||f.z.farbe):"keine im ZIP",mitZip.length&&E.every(x=>!x.z||(x.farbe!=="bestand"&&x.farbe.basis===x.z.farbe)),!mitZip.length)}${karte("dsyBestFarbe",`<span class="dsy-fp" style="background:${f.b.farbe}"></span>`,"Farbe wie Bestand",n>1?"für alle gewählten":f.b.farbe,E.every(x=>x.farbe==="bestand"))}</div>`;
   /* Motive direkt im Raster */
-  const M=dsyMotive(), kachel=m=>`<button type="button" class="dsy-mk" data-act="dsyMotiv" data-id="${esc(m.id)}" aria-pressed="${m.id===f.icon}" title="${esc(m.name)}">${dsyKz(dsySvg(m.id),F.s,F.k)}<small>${esc(m.name)}</small></button>`;
+  const M=dsyMotive(), kachel=m=>`<button type="button" class="dsy-mk" data-act="dsyMotiv" data-id="${esc(m.id)}" aria-pressed="${E.every(x=>x.icon===m.id)}" title="${esc(m.name)}">${dsyKz(dsySvg(m.id),F.s,F.k)}<small>${esc(m.name)}</small></button>`;
   const up=`<button type="button" class="dsy-mk dsy-mk-neu" data-act="dsyHochladen"><span class="dsy-kz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5 M7 10l5-5 5 5 M5 19h14"/></svg></span><small>SVG hochladen</small></button><button type="button" class="dsy-mk dsy-mk-neu" data-act="dsyVorlage"><span class="dsy-kz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v11 M7 11l5 5 5-5 M5 19h14"/></svg></span><small>Vorlage laden</small></button>`;
   const block=(q,t)=>{ const L=M.filter(m=>m.quelle===q); return `<div class="dsy-ul">${t}</div><div class="dsy-mot">${L.map(m=>m.geladen?`<div class="dsy-mkw">${kachel(m)}<button type="button" class="dsy-mkx" data-act="dsyEigenWeg" data-id="${esc(m.id)}" aria-label="${esc(m.name)} entfernen" title="Entfernen">${DSY_X}</button></div>`:kachel(m)).join("")}${q==="eigen"?up:""}</div>`; };
-  /* Farbe */
+  /* Farbe (Werte der ersten gewählten Endung; Änderungen gelten für alle gewählten) */
   const hinweise=[]; if(fb) [["h","Hell"],["d","Dunkel"]].forEach(([m,t])=>{ const k=dsyKontrast(fb.w[m+"s"],fb.w[m+"k"]); if(k<DSY_ZIEL) hinweise.push(fb.m[m+"s"]||fb.m[m+"k"]?`${t}: Kontrast ${dsyKomma(k)}:1 liegt unter 4,5:1 – Symbol auf der Kachel schlecht lesbar.`:`${t}: Die Automatik erreicht mit dieser Grundfarbe nur ${dsyKomma(k)}:1.`); });
   const sw=(k,wert,lbl)=>`<button type="button" class="dsy-sw" data-act="dsyFarbe" data-k="${k}" style="background:${wert}" aria-label="${esc(lbl)} wählen"></button>`;
   const hexF=(k,wert,lbl)=>`<input class="dsy-hex" data-k="${k}" value="${esc(wert)}" maxlength="7" spellcheck="false" autocomplete="off" aria-label="${esc(lbl)} als HEX">`;
   const wert=([k,,lbl])=>{ const v=fb?fb.w[k]:(k[1]==="s"?f.b.farbe:""), hand=fb&&fb.m[k];
     return `<div class="dsy-w"><span class="lbl">${esc(lbl)}${hand?` <em>von Hand</em>`:""}</span><div class="dsy-wz">${v?sw(k,v,lbl):`<button type="button" class="dsy-sw" data-act="dsyFarbe" data-k="${k}" style="background:color-mix(in srgb,${f.b.farbe} 14%,var(--sc-low))" aria-label="${esc(lbl)} wählen"></button>`}${hexF(k,v||"",lbl)}</div></div>`; };
-  const basis=fb?fb.basis:f.b.farbe, auto=fb&&DSY_WERTE.some(([k])=>fb.m[k]);
+  const basis=fb?fb.basis:f.b.farbe, auto=E.some(x=>x.farbe!=="bestand"&&DSY_WERTE.some(([k])=>x.farbe.m[k]));
+  const titel=n===1?"."+e:`${n} Dateitypen`, unter=n===1?`${g?g[1]:""} · ${DSY_STATUS[dsyStatus(e)]} · ${f.quelle}`:A.map(x=>"."+x).join(" ");
   /* Seitenbereich 1:1 wie bei Aufträgen/Elio (.vp aus vorgaenge.js/felder.css): rechts angedockt, Breite am linken Rand ziehbar */
-  return `<aside class="vp dsy-vp${document.querySelector(".vp")?"":" ein"}" role="dialog" aria-label="Dateityp .${esc(e)} bearbeiten"><div class="vp-griff" title="Breite ändern"></div>
-    <div class="vp-kopf"><div class="vp-t"><b>.${esc(e)}</b><small>${esc(g?g[1]:"")} · ${DSY_STATUS[dsyStatus(e)]} · ${f.quelle}</small></div>
+  return `<aside class="vp dsy-vp${document.querySelector(".vp")?"":" ein"}" role="dialog" aria-label="${esc(titel)} bearbeiten"><div class="vp-griff" title="Breite ändern"></div>
+    <div class="vp-kopf"><div class="vp-t"><b>${esc(titel)}</b><small>${esc(unter)}</small></div>
       <button class="vp-zu" data-act="dsyZu" aria-label="Schließen" title="Schließen">${icon("close")}</button></div>
     <div class="vp-in dsy-in" id="dsySbIn">
-      <div class="dsy-vor">${panel("h")}${panel("d")}</div>
-      <div class="dsy-abs">Übernehmen</div>${vl}
-      <div class="dsy-abs">Symbol</div>${block("zip","Aus dem ZIP")}${block("eigen","Eigene")}${block("bestand","Bestand in Elio")}
+      <div class="dsy-vor">${panel("h")}${panel("d")}</div>${n>1?`<p class="meta dsy-mob2">Vorschau mit .${esc(e)}. Was du hier änderst, gilt für alle ${n} gewählten Dateitypen.</p>`:""}
+      <div class="dsy-abs">Symbol</div>${symVl}${block("zip","Aus dem ZIP")}${block("eigen","Eigene")}${block("bestand","Bestand in Elio")}
       <p class="meta dsy-eighw">Eigene SVG: 24 × 24, Linie 1,7, Farbe egal – die Seite färbt das Symbol selbst. Nur Formen werden übernommen; Text, Bilder, Skripte und eine Hintergrundkachel über die ganze Fläche fallen weg.</p>
-      <div class="dsy-abs">Farbe${auto?`<button type="button" class="btn-text dsy-abk" data-act="dsyAuto">Automatik wiederherstellen</button>`:""}</div>
-      <div class="dsy-vls dsy-fvl">${f.z?`<button type="button" class="dsy-vl" data-act="dsyZipFarbe" aria-pressed="${!!(fb&&fb.basis===f.z.farbe)}"><span class="dsy-fp" style="background:${f.z.farbe}"></span><span><b>Farbe aus dem ZIP</b><small>${f.z.farbe}</small></span></button>`:`<button type="button" class="dsy-vl" disabled><span class="dsy-kz leer">–</span><span><b>Farbe aus dem ZIP</b><small>keine im ZIP</small></span></button>`}<button type="button" class="dsy-vl" data-act="dsyBestFarbe" aria-pressed="${!fb}"><span class="dsy-fp" style="background:${f.b.farbe}"></span><span><b>Farbe wie Bestand</b><small>${f.b.farbe}</small></span></button></div>
+      <div class="dsy-abs">Farbe${auto?`<button type="button" class="btn-text dsy-abk" data-act="dsyAuto">Automatik wiederherstellen</button>`:""}</div>${farbVl}
       <div class="lbl">Grundfarbe</div>
       <div class="dsy-wz">${sw("basis",basis,"Grundfarbe")}${hexF("basis",basis,"Grundfarbe")}${pc?"":`<span class="meta dsy-mob">HEX eingeben, Farbwähler gibt es am PC</span>`}</div>
       <p class="meta dsy-mob2">Daraus schlägt die Seite vier Werte vor (mindestens 4,5:1). Einzelne Werte kannst du von Hand ändern.</p>
       <div class="dsy-werte">${DSY_WERTE.map(wert).join("")}</div>
       ${hinweise.map(h=>`<p class="dsy-hinw"><i class="dsy-p warn"></i>${esc(h)}</p>`).join("")}
     </div>
-    <div class="vp-fuss dsy-fuss">${dsyGeaendert(e)?`<button type="button" class="btn-text" data-act="dsyBestand">Auf Bestand</button>`:""}<span style="flex:1"></span>${andere.length?`<button type="button" class="vp-weiter" data-act="dsyAndere" title="${esc(andere.map(x=>"."+x).join(", "))}">${andere.length===1?"Auch für ."+esc(andere[0]):`Für alle in „${esc(g[1])}“`}</button>`:""}</div></aside>`; }
+    <div class="vp-fuss dsy-fuss">${A.some(dsyGeaendert)?`<button type="button" class="btn-text" data-act="dsyBestand">Auf Bestand</button>`:""}<span style="flex:1"></span>${andere.length?`<button type="button" class="vp-weiter" data-act="dsyAndere" title="${esc(andere.map(x=>"."+x).join(", "))}">${andere.length===1?"Auch für ."+esc(andere[0]):`Für alle in „${esc(g[1])}“`}</button>`:""}</div></aside>`; }
 
-/* ---- Ändern ---- */
-function dsyFarbeHier(){ const o=dsyZielObj(true); if(!o.farbe) o.farbe=dsyFarbeNeu(dsyBestand(DSY_SEL).farbe); return o.farbe; }
-function dsyFarbeSetzen(k,hex){ hex=typeof fwHex==="function"?fwHex(hex):hex; if(!dsyHexOk(hex)||!DSY_SEL) return false; const f=dsyFarbeHier();
-  if(k==="basis"){ f.basis=hex; dsyNeuRechnen(f); } else { f.w[k]=hex; f.m[k]=true; }
+/* ---- Ändern (gilt für alle gewählten Endungen) ---- */
+function dsyFarbeVon(e){ const o=dsyObj(e); if(!o.farbe) o.farbe=dsyFarbeNeu(dsyBestand(e).farbe); return o.farbe; }
+function dsyFarbeSetzen(k,hex){ hex=typeof fwHex==="function"?fwHex(hex):hex; if(!dsyHexOk(hex)||!DSY_AUSW.length) return false;
+  DSY_AUSW.forEach(e=>{ const f=dsyFarbeVon(e); if(k==="basis"){ f.basis=hex; dsyNeuRechnen(f); } else { f.w[k]=hex; f.m[k]=true; } });
   dsyAufraeumen(); dsySpeichern(); dsyNeu(); return true; }
 /* Einträge, die dem Bestand entsprechen, fallen weg */
 function dsyAufraeumen(){ Object.keys(DSY.endungen).forEach(e=>{ const o=DSY.endungen[e]; if(o&&o.icon===dsyBestand(e).icon) delete o.icon; if(!o||(!o.icon&&!o.farbe)) delete DSY.endungen[e]; }); }
-/* Neu zeichnen: Scrollstand der Liste (#res scrollt bei offenem Seitenbereich, sonst die Seite) und des Seitenbereichs mitnehmen */
-function dsyNeu(){ const y=scrollY, r=document.getElementById("res"), ry=r?r.scrollTop:0, sb=document.getElementById("dsySbIn"), st=sb?sb.scrollTop:0;
-  render(); scrollTo(0,y); dsyHoehe(); const r2=document.getElementById("res"); if(r2) r2.scrollTop=ry; const n=document.getElementById("dsySbIn"); if(n) n.scrollTop=st; }
-function dsyHoehe(){ if(typeof vgResHoehe==="function") vgResHoehe(); }
+/* Neu zeichnen: Scrollstand der Liste und des Seitenbereichs mitnehmen */
+function dsyNeu(){ const r=document.getElementById("dsyRes"), ry=r?r.scrollTop:0, sb=document.getElementById("dsySbIn"), st=sb?sb.scrollTop:0;
+  render(); dsyHoehe(); dsyFiltern(); const r2=document.getElementById("dsyRes"); if(r2) r2.scrollTop=ry; const n=document.getElementById("dsySbIn"); if(n) n.scrollTop=st; }
+/* Suche bleibt oben: nur die Liste scrollt (bis zum Fensterrand) */
+function dsyHoehe(){ const r=document.getElementById("dsyRes"); if(!r) return; r.style.maxHeight=Math.max(200,Math.round(innerHeight-r.getBoundingClientRect().top))+"px"; }
+addEventListener("resize",()=>dsyHoehe());
 const dsyKopie=o=>JSON.parse(JSON.stringify(o));
-function dsyZipSetzen(e){ const z=dsyZip(e); if(!z) return false; DSY.endungen[e]={icon:z.icon,farbe:dsyFarbeNeu(z.farbe)}; return true; }
+const dsyAendern=fn=>{ DSY_AUSW.forEach(fn); dsyAufraeumen(); dsySpeichern(); dsyNeu(); };
 
 /* ---- Export / Import ---- */
 const dsyFarbeAus=f=>({basis:f.basis,...Object.fromEntries(DSY_WERTE.map(([k,l])=>[l,f.w[k]])),vonHand:DSY_WERTE.filter(([k])=>f.m[k]).map(([,l])=>l)});
@@ -320,32 +325,42 @@ document.addEventListener("input",e=>{ if(e.target&&e.target.id==="dsyQ"){ DSY_Q
 document.addEventListener("change",e=>{ const t=e.target; if(!t||!t.classList||!t.classList.contains("dsy-hex")) return;
   const h=typeof fwHex==="function"?fwHex(t.value):""; if(!h){ t.classList.add("fehler"); toast("Bitte als HEX eingeben, z. B. #84CC16"); return; } t.classList.remove("fehler"); dsyFarbeSetzen(t.dataset.k,h); });
 document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target&&e.target.classList&&e.target.classList.contains("dsy-hex")){ e.preventDefault(); e.target.blur(); }
-  if(e.key==="Escape"&&DSY_SEL&&typeof nav!=="undefined"&&nav.v==="dsym"&&$("#dlg").hidden&&!document.querySelector(".fw")){ DSY_SEL=null; dsyNeu(); } });
+  if(e.key==="Escape"&&DSY_AUSW.length&&typeof nav!=="undefined"&&nav.v==="dsym"&&$("#dlg").hidden&&!document.querySelector(".fw")){ DSY_AUSW=[]; dsyNeu(); } });
+/* sichtbare Endungen in Listenreihenfolge (für Umschalt + Klick) */
+const dsySichtbar=()=>[...document.querySelectorAll(".dsy-z[data-such]")].filter(z=>!z.hidden&&!z.closest(".dsy-gr[hidden]")).map(z=>z.dataset.id);
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="dsy"]'); if(!b) return; const a=b.dataset.act; e.stopImmediatePropagation();
-  if(a==="dsyWahl"){ DSY_SEL=b.dataset.id; dsyNeu(); const n=document.getElementById("dsySbIn"); if(n) n.scrollTop=0; return; }
-  if(a==="dsyZu"){ DSY_SEL=null; dsyNeu(); return; }
-  if(a==="dsyFilter"){ DSY_F=b.dataset.v; document.querySelectorAll('.dsy-chips .chip').forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.v===DSY_F))); dsyFiltern(); return; }
-  if(a==="dsyMotiv"){ const id=b.dataset.id; if(!dsyMotivBekannt(id)||!DSY_SEL) return; dsyZielObj(true).icon=id; dsyAufraeumen(); dsySpeichern(); dsyNeu(); return; }
+  if(a==="dsyWahl"){ const id=b.dataset.id, neuOffen=!DSY_AUSW.length;
+    if(e.shiftKey&&DSY_ANKER){ const S=dsySichtbar(), i=S.indexOf(DSY_ANKER), j=S.indexOf(id); if(i>=0&&j>=0){ const B=S.slice(Math.min(i,j),Math.max(i,j)+1); DSY_AUSW=[...new Set([...(e.ctrlKey||e.metaKey?DSY_AUSW:[]),...B])]; } }
+    else if(e.ctrlKey||e.metaKey||DSY_MEHR){ DSY_AUSW=DSY_AUSW.includes(id)?DSY_AUSW.filter(x=>x!==id):[...DSY_AUSW,id]; DSY_ANKER=id; }
+    else { DSY_AUSW=[id]; DSY_ANKER=id; }
+    dsyNeu(); if(neuOffen){ const n=document.getElementById("dsySbIn"); if(n) n.scrollTop=0; } return; }
+  if(a==="dsyGruppeWahl"){ const g=dsyGruppe(b.dataset.id); if(!g) return; const S=dsySichtbar(), L=g[3].filter(x=>S.includes(x));
+    DSY_AUSW=e.ctrlKey||e.metaKey||DSY_MEHR?[...new Set([...DSY_AUSW,...L])]:L; DSY_ANKER=L[0]||null; dsyNeu(); return; }
+  if(a==="dsyMehrfach"){ DSY_MEHR=!DSY_MEHR; b.setAttribute("aria-pressed",String(DSY_MEHR)); return; }
+  if(a==="dsyZu"){ DSY_AUSW=[]; dsyNeu(); return; }
+  if(a==="dsyFilter"){ DSY_F=b.dataset.v; document.querySelectorAll('.dsy-chips .chip[data-act="dsyFilter"]').forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.v===DSY_F))); dsyFiltern(); dsyHoehe(); return; }
+  if(a==="dsyMotiv"){ const id=b.dataset.id; if(!dsyMotivBekannt(id)) return; dsyAendern(x=>{ dsyObj(x).icon=id; }); return; }
   if(a==="dsyHochladen"){ dsyHochladen(); return; }
   if(a==="dsyVorlage"){ saveFile(new Blob([DSY_VORLAGE],{type:"image/svg+xml"}),"Elio-Symbol-Vorlage.svg"); return; }
   if(a==="dsyEigenWeg"){ const id=b.dataset.id; if(!DSY.eigene||!DSY.eigene[id]) return; delete DSY.eigene[id];
     Object.values(DSY.endungen).forEach(o=>{ if(o&&o.icon===id) delete o.icon; }); dsyAufraeumen(); dsySpeichern(); dsyNeu(); toast("Eigenes Symbol entfernt"); return; }
-  if(a==="dsyFarbe"){ const k=b.dataset.k, inp=b.parentNode&&b.parentNode.querySelector(".dsy-hex"); if(!DSY_SEL) return;
-    if(typeof farbWahlPC==="function"&&farbWahlPC()&&typeof farbWahl==="function"){ const f=dsyEff(DSY_SEL), fb=f.farbe!=="bestand"?f.farbe:null, wert=k==="basis"?(fb?fb.basis:f.b.farbe):(fb?fb.w[k]:f.b.farbe);
+  if(a==="dsyFarbe"){ const k=b.dataset.k, inp=b.parentNode&&b.parentNode.querySelector(".dsy-hex"); if(!DSY_AUSW.length) return;
+    if(typeof farbWahlPC==="function"&&farbWahlPC()&&typeof farbWahl==="function"){ const f=dsyEff(dsySel()), fb=f.farbe!=="bestand"?f.farbe:null, wert=k==="basis"?(fb?fb.basis:f.b.farbe):(fb?fb.w[k]:f.b.farbe);
       farbWahl({anker:b,wert,leer:null,ok:hex=>{ if(hex) dsyFarbeSetzen(k,hex); }}); }
     else if(inp){ inp.focus(); inp.select(); } return; }
-  if(a==="dsyAuto"){ const f=dsyFarbeHier(); f.m={}; f.w=dsyVorschlag(f.basis); dsySpeichern(); dsyNeu(); return; }
-  if(a==="dsyBestand"){ if(DSY_SEL){ delete DSY.endungen[DSY_SEL]; dsySpeichern(); dsyNeu(); } return; }
-  /* nur die Farbe: aus dem ZIP (Grundfarbe, vier Werte automatisch) oder zurück auf den Bestand – das Symbol bleibt */
-  if(a==="dsyZipFarbe"){ const z=DSY_SEL&&dsyZip(DSY_SEL); if(!z) return; dsyZielObj(true).farbe=dsyFarbeNeu(z.farbe); dsyAufraeumen(); dsySpeichern(); dsyNeu(); return; }
-  if(a==="dsyBestFarbe"){ const o=dsyZielObj(false); if(o) delete o.farbe; dsyAufraeumen(); dsySpeichern(); dsyNeu(); return; }
-  if(a==="dsyZip"){ if(DSY_SEL&&dsyZipSetzen(DSY_SEL)){ dsySpeichern(); dsyNeu(); } return; }
-  if(a==="dsyAndere"){ const e=DSY_SEL, g=dsyGruppe(dsyGruppeVon(e)); if(!g) return; const vorher=dsyKopie(DSY.endungen), A=g[3].filter(x=>x!==e), E=DSY.endungen[e];
+  if(a==="dsyAuto"){ dsyAendern(x=>{ const o=DSY.endungen[x]; if(o&&o.farbe){ o.farbe.m={}; o.farbe.w=dsyVorschlag(o.farbe.basis); } }); return; }
+  if(a==="dsyBestand"){ dsyAendern(x=>{ delete DSY.endungen[x]; }); return; }
+  /* Symbol und Farbe getrennt: aus dem ZIP oder wie Bestand */
+  if(a==="dsyZip"){ dsyAendern(x=>{ const z=dsyZip(x); if(z) dsyObj(x).icon=z.icon; }); return; }
+  if(a==="dsyBestSymbol"){ dsyAendern(x=>{ const o=DSY.endungen[x]; if(o) delete o.icon; }); return; }
+  if(a==="dsyZipFarbe"){ dsyAendern(x=>{ const z=dsyZip(x); if(z) dsyObj(x).farbe=dsyFarbeNeu(z.farbe); }); return; }
+  if(a==="dsyBestFarbe"){ dsyAendern(x=>{ const o=DSY.endungen[x]; if(o) delete o.farbe; }); return; }
+  if(a==="dsyAndere"){ const e=dsySel(), g=dsyGruppe(dsyGruppeVon(e)); if(!g) return; const vorher=dsyKopie(DSY.endungen), A=g[3].filter(x=>x!==e), E=DSY.endungen[e];
     A.forEach(x=>{ if(E) DSY.endungen[x]=dsyKopie(E); else delete DSY.endungen[x]; }); dsyAufraeumen(); dsySpeichern(); dsyNeu();
     toast(`Für ${A.length} ${A.length===1?"weiteren Dateityp":"weitere Dateitypen"} übernommen`,"Rückgängig",()=>{ DSY.endungen=vorher; dsySpeichern(); dsyNeu(); }); return; }
-  if(a==="dsyAlleZip"){ confirmDlg("Alle aus dem ZIP übernehmen","Alle Dateitypen, für die das ZIP ein Symbol hat, bekommen Motiv und Farbe aus dem ZIP. Andere bleiben, wie sie sind.","Übernehmen","dsyAlleZipOk"); return; }
-  if(a==="dsyAlleZipOk"){ const vorher=dsyKopie(DSY.endungen); let n=0; dsyAlleExt().forEach(x=>{ if(dsyZipSetzen(x)) n++; }); dsySpeichern(); closeOverlays(); dsyNeu();
-    toast(`${n} Dateitypen aus dem ZIP übernommen`,"Rückgängig",()=>{ DSY.endungen=vorher; dsySpeichern(); dsyNeu(); }); return; }
+  if(a==="dsyAlleZip"){ confirmDlg("Alle Symbole aus dem ZIP","Alle Dateitypen, für die das ZIP ein Symbol hat, bekommen das Symbol aus dem ZIP. Die Farben bleiben, wie sie sind.","Übernehmen","dsyAlleZipOk"); return; }
+  if(a==="dsyAlleZipOk"){ const vorher=dsyKopie(DSY.endungen); let n=0; dsyAlleExt().forEach(x=>{ const z=dsyZip(x); if(z){ dsyObj(x).icon=z.icon; n++; } }); dsyAufraeumen(); dsySpeichern(); closeOverlays(); dsyNeu();
+    toast(`${n} Symbole aus dem ZIP übernommen`,"Rückgängig",()=>{ DSY.endungen=vorher; dsySpeichern(); dsyNeu(); }); return; }
   if(a==="dsyAllesBestand"){ confirmDlg("Alles auf Bestand","Alle Symbole und Farben im Entwurf werden auf den Bestand in Elio zurückgesetzt. Hochgeladene Symbole bleiben in der Auswahl. Exportiere vorher, wenn du den Entwurf behalten willst.","Zurücksetzen","dsyAllesBestandOk"); return; }
   if(a==="dsyAllesBestandOk"){ DSY.endungen={}; dsySpeichern(); closeOverlays(); dsyNeu(); toast("Alles auf Bestand gesetzt"); return; }
   if(a==="dsyExport"){ dsyExport(); return; }

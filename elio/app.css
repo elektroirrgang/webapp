@@ -6285,11 +6285,12 @@ body.vpt-spzieht,body.vpt-spzieht *{user-select:none;cursor:grabbing!important}
 
 /* ===== Datei-Symbole (Entwicklerseite im Labor, src/dateisymbole.js) =====
    Liste über die ganze Breite; ein Dateityp wird im Seitenbereich rechts bearbeitet (Max 13.12.2026). */
-.dsy-hw{margin:0 4px 12px}
-.dsy-knoepfe{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.dsy-knoepfe{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.dsy-unten{margin:12px 4px 0;font-size:13px}
 /* Liste */
 .dsy-such{margin-top:0}.dsy-chips{margin:4px 0 6px}
-.dsy-gr[hidden]{display:none}.dsy-gt{margin-top:20px}
+.dsy-gr[hidden]{display:none}
+.dsy-gk{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:20px 0 8px}.dsy-gk .dsy-gt{margin:0 4px}.dsy-ga{height:32px;margin-right:4px}
 .dsy-z,.dsy-sk{display:grid;grid-template-columns:minmax(104px,1fr) minmax(130px,1.4fr) 52px 52px 110px;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:8px 16px}
 .dsy-sk{font-size:12px;font-weight:600;color:var(--on-sv);padding-top:14px;padding-bottom:0}
 .dsy-z{min-height:56px;border:0;border-top:1px solid var(--outline-v);background:transparent;color:var(--on-surface);text-align:left;font:inherit;cursor:pointer}
@@ -6346,9 +6347,10 @@ body.vpt-spzieht,body.vpt-spzieht *{user-select:none;cursor:grabbing!important}
   .dsy-vor{gap:8px}.dsy-m{padding:10px}.dsy-gross{width:64px;height:64px;border-radius:18px}.dsy-gross svg{width:36px;height:36px}
   .dsy-vls,.dsy-werte{grid-template-columns:1fr}}
 /* Seitenbereich: Hülle .vp wie bei Aufträgen (felder.css); hier nur Platz für die Liste und Inhalt */
-@media (min-width:1024px){
-  #app > .narrow.dsy.mit-panel{margin-right:calc(var(--vp-w,440px) - 32px)!important}
-  .narrow.dsy.mit-panel #res{overflow-y:auto;overscroll-behavior:contain;padding:0 8px 96px 0;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--on-surface,#1b1b1f) 24%,transparent) transparent}}
+/* Suche bleibt oben: die Seite scrollt nicht, nur die Liste (#dsyRes, Höhe per JS bis zum Fensterrand) */
+html:has(#app > .narrow.dsy){overflow:hidden}
+.dsy-res{overflow-y:auto;overscroll-behavior:contain;padding:0 8px 96px 0;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--on-surface,#1b1b1f) 24%,transparent) transparent}
+@media (min-width:1024px){#app > .narrow.dsy.mit-panel{margin-right:calc(var(--vp-w,440px) - 32px)!important}}
 .dsy-vp .vp-kopf .dsy-kz.gr{width:44px;height:44px;border-radius:13px}.dsy-vp .vp-kopf .dsy-kz.gr svg{width:26px;height:26px}
 .dsy-vp .vp-t b{font-size:20px;line-height:1.25}.dsy-vp .vp-t small{color:var(--on-sv);font-size:12.5px;margin-top:2px}
 .dsy-in{gap:0}.dsy-in>.dsy-abs:first-of-type{margin-top:20px}

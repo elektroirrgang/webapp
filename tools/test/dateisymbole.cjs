@@ -50,11 +50,24 @@ const entwurf=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('dsym_entw
   await page.click('.vp [data-act="dsyAndere"]'); await page.waitForTimeout(300); d=await entwurf(page); pr(d.endungen.x84&&d.endungen.x84.icon==='table'&&d.endungen.p86&&d.endungen.p86.icon==='table','„Für alle in GAEB“ überträgt auf die anderen');
   await page.click('#toast button'); await page.waitForTimeout(300); d=await entwurf(page); pr(!d.endungen.x84&&d.endungen.x83,'Rückgängig');
   await page.click('.dsy-z[data-id="xlsx"]'); await page.waitForTimeout(300); await page.click('.vp [data-act="dsyZip"]'); await page.waitForTimeout(300); d=await entwurf(page);
-  pr(d.endungen.xlsx&&d.endungen.xlsx.icon==='file-spreadsheet'&&d.endungen.xlsx.farbe.basis==='#218653'&&await page.locator('.dsy-z[data-id="xlsx"] .dsy-aw small').innerText()==='ZIP','Aus dem ZIP übernommen (Motiv und Farbe)');
+  pr(d.endungen.xlsx&&d.endungen.xlsx.icon==='file-spreadsheet'&&!d.endungen.xlsx.farbe,'Nur das Symbol aus dem ZIP, Farbe bleibt');
+  await page.click('.vp [data-act="dsyZipFarbe"]'); await page.waitForTimeout(300); d=await entwurf(page);
+  pr(d.endungen.xlsx.farbe&&d.endungen.xlsx.farbe.basis==='#218653'&&await page.locator('.dsy-z[data-id="xlsx"] .dsy-aw small').innerText()==='ZIP','Farbe dazu aus dem ZIP – Entwurf „ZIP“');
+  await page.click('.vp [data-act="dsyBestSymbol"]'); await page.waitForTimeout(300); d=await entwurf(page); pr(!d.endungen.xlsx.icon&&d.endungen.xlsx.farbe,'Symbol wie Bestand, Farbe bleibt');
   await page.click('.vp [data-act="dsyBestand"]'); await page.waitForTimeout(300); d=await entwurf(page); pr(!d.endungen.xlsx,'Excel wieder Bestand');
   await page.click('.vp [data-act="dsyZipFarbe"]'); await page.waitForTimeout(300); d=await entwurf(page);
   pr(d.endungen.xlsx&&!d.endungen.xlsx.icon&&d.endungen.xlsx.farbe.basis==='#218653','Nur die Farbe aus dem ZIP übernommen, Symbol bleibt');
   await page.click('.vp [data-act="dsyBestFarbe"]'); await page.waitForTimeout(300); d=await entwurf(page); pr(!d.endungen.xlsx,'Farbe wieder wie Bestand');
+  // Mehrfachauswahl wie im Datei-Explorer
+  await page.click('.dsy-gr[data-gr="mail"] [data-act="dsyGruppeWahl"]'); await page.click('.dsy-z[data-id="vcf"]',{modifiers:['Control']}); await page.waitForTimeout(300);
+  pr(await page.locator('.dsy-z.an').count()===3&&/3 Dateitypen/.test(await page.locator('.vp .vp-t b').innerText()),'Gruppe auswählen + Strg-Klick: 3 Dateitypen im Seitenbereich');
+  const hx=page.locator('.vp .dsy-hex[data-k="basis"]'); await hx.fill('#7C3AED'); await hx.press('Enter'); await page.waitForTimeout(300); d=await entwurf(page);
+  pr(['eml','msg','vcf'].every(x=>d.endungen[x]&&d.endungen[x].farbe.basis==='#7C3AED')&&!d.endungen.ics,'Farbe für alle drei gesetzt, .ics unberührt');
+  await page.click('.vp .dsy-mk[data-id="mail"]'); await page.waitForTimeout(300); d=await entwurf(page); pr(['eml','msg','vcf'].every(x=>d.endungen[x].icon==='mail'),'Symbol für alle drei gesetzt');
+  await page.click('.dsy-z[data-id="ics"]',{modifiers:['Shift']}); await page.waitForTimeout(300); pr(await page.locator('.dsy-z.an').count()>=2,'Umschalt-Klick wählt Bereich');
+  await page.click('.dsy-gr[data-gr="mail"] [data-act="dsyGruppeWahl"]'); await page.click('.dsy-z[data-id="vcf"]',{modifiers:['Control']}); await page.waitForTimeout(300);
+  await page.click('.vp [data-act="dsyBestand"]'); await page.waitForTimeout(300); d=await entwurf(page); pr(!d.endungen.eml&&!d.endungen.msg&&!d.endungen.vcf,'Auswahl auf Bestand');
+  pr(await page.evaluate(()=>{ const s=document.querySelector('.dsy-such').getBoundingClientRect().top; document.getElementById('dsyRes').scrollTop=99999; return Math.abs(document.querySelector('.dsy-such').getBoundingClientRect().top-s)<1&&!!document.querySelector('#dsyRes [data-act="dsyExport"]'); }),'Suche bleibt oben, Knöpfe ganz unten');
   await page.click('.dsy-z[data-id="x83"]'); await page.waitForTimeout(300);
   await page.click('.vp [data-act="dsyBestand"]'); await page.waitForTimeout(300); d=await entwurf(page); pr(!d.endungen.x83,'.x83 wieder Bestand');
   // Breite ziehen
