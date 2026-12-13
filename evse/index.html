@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.376">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.377">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7492,7 +7492,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.376 · 13.12.2026";
+const APP_VERSION="1.97.377 · 13.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -18902,6 +18902,10 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   const elioModulReiter=typ=>(typ&&ELIO_MODULE.find(m=>m.reiter&&m.reiter.typ===typ))||null;
   const elioArtNeu=art=>{ const m=elioModulVon(art)||elioAusgabeModule()[0]; return [m.name,m.farbe,m.glyph]; };
   const elioKachel=(farbe,svg)=>`<span class="elio-fk" style="--fk:${farbe}">${svg}</span>`;
+  /* Konverter (Max 13.12.2026): ein Symbol für alles, was eine Datei in ein anderes Format bringt – ob Elio dabei rechnet,
+     liest oder nur umwandelt, entscheidet Elio selbst. Blatt mit Pfeilen hin und her, Farbe Indigo. */
+  const ELIO_KONV_FARBE="#4F46E5", ELIO_KONV_GLYPH='<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 12.5h7l-2-2M15.5 16.5h-7l2 2"/>';
+  const elioKonvKachel=()=>elioKachel(ELIO_KONV_FARBE,sv(ELIO_KONV_GLYPH));
   function elioAusgaben(){ const A=[]; ELIO.verlauf.forEach((m,mi)=>{ (m.bilder||[]).forEach((u,bi)=>A.push({h:`<button class="elio-mi" data-elio="msgbild" data-mi="${mi}" data-bi="${bi}"><img class="elio-mthumb" src="${esc0(u)}" alt=""><span>Foto ${bi+1}</span></button>`}));
       (m.dateien||[]).forEach((d,fi)=>{ const t=elioDateiTyp(d.name); A.push({h:`<button class="elio-mi" data-elio="msgdatei" data-mi="${mi}" data-fi="${fi}">${elioKachel(t.farbe,t.svg)}<span>${esc0(d.name)}</span><small>${esc0(elioGroesse(d.size))}</small></button>`}); }); });
     elioAusChat(ELIO.chatId).forEach(x=>{ const n=elioArtNeu(x.art); A.push({h:`<button class="elio-mi" data-elio="ausauf" data-id="${esc0(x.id)}">${elioKachel(n[1],fi(n[2]))}<span>${esc0(x.titel)}</span><small>${esc0(elioArtNeu(x.art)[0])}</small></button>`}); });
@@ -19312,6 +19316,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   /* [Befehl, Name, Beschreibung, Symbol(fn), Aktion: {text}|{elio,art,i}, Suchwörter, Kürzel] – Gruppen durch null getrennt */
   const ELIO_SLASH=[
     ["datei","Dateien hinzufügen","Fotos, PDFs, Tabellen oder Pläne an die Nachricht hängen",()=>sv(I_KLAMMER),{elio:"datei"},"anhang hochladen upload","Strg+U"],
+    ["umwandeln","Datei umwandeln","Datei anhängen und sagen, was daraus werden soll – Elio liefert die fertige Datei",()=>elioKonvKachel(),{elio:"datei",text:"Wandle die Datei um in: "},"konverter konvertieren umwandeln pdf excel word csv bild png jpg format"],
     ["foto","Fotos hinzufügen","Ein Foto aufnehmen oder aus der Galerie wählen",()=>sv(I_BILD),{elio:"foto"},"bild kamera"],
     ["kunde","Kunde oder Projekt","Elio weiß dann, um welchen Kunden oder welche Baustelle es geht",()=>aic("person"),{elio:"bezug"},"projekt baustelle bezug"],
     null,
@@ -22489,7 +22494,7 @@ Ein Schritt darf mehrere Zeilen formel/einsetzen/rechne/ergebnis hintereinander 
   elioModul({ art:"tabelle", reihe:20, ausgabe:true, name:"Tabelle", mehrzahl:"Tabellen", farbe:"#15A34A",
     ziel:elioTbZiel,
     glyph:"M7.25 2.38L15.25 2.41L16.62 3.04L16.88 3.25L17.67 4.50L17.74 15.25L17.61 15.62L16.98 16.62L16.75 16.88L15.50 17.52L4.75 17.59L3.38 16.96L3.12 16.75L2.33 15.50L2.26 4.75L2.39 4.38L3.02 3.38L3.25 3.12L4.50 2.48L7.12 2.38ZM4.62 4.12L4.37 4.25L4.23 4.38L4.10 4.62L4.03 5.62L3.91 6.25L3.95 6.50L4.02 6.62L4.25 6.83L4.62 6.95L6.25 6.87L6.62 6.72L6.80 6.50L6.85 6.12L6.80 5.38L6.84 4.75L6.79 4.50L6.60 4.25L6.37 4.12L4.88 4.07L4.75 4.09ZM9.12 4.12L8.75 4.29L8.57 4.50L8.50 4.88L8.57 5.50L8.50 6.27L8.57 6.50L8.75 6.69L9.25 6.88L15.38 6.95L15.75 6.83L16.00 6.59L16.08 6.38L15.90 4.62L15.75 4.35L15.50 4.17L9.38 4.06L9.25 4.09ZM4.50 8.61L4.25 8.76L4.08 9.00L3.92 9.88L4.00 10.76L4.16 11.12L4.38 11.33L4.62 11.42L6.25 11.40L6.50 11.32L6.62 11.23L6.78 11.00L6.94 10.12L6.86 9.25L6.71 8.88L6.50 8.68L6.25 8.60L4.62 8.58ZM9.38 8.62L9.00 8.75L8.83 8.88L8.67 9.12L8.54 10.12L8.62 10.76L8.75 11.03L8.88 11.17L9.12 11.31L15.25 11.44L15.62 11.33L15.91 11.00L16.08 10.12L16.00 9.25L15.84 8.88L15.62 8.67L15.38 8.57L9.50 8.61ZM4.38 13.11L4.12 13.25L3.95 13.50L3.91 13.75L4.06 14.75L4.07 15.25L4.14 15.50L4.25 15.65L4.50 15.83L6.12 15.96L6.54 15.88L6.75 15.73L6.91 15.50L6.96 15.12L6.92 14.38L6.96 13.75L6.84 13.38L6.62 13.19L6.25 13.09L4.62 13.05L4.50 13.07ZM9.25 13.12L8.85 13.25L8.57 13.50L8.50 13.75L8.57 14.62L8.50 15.25L8.57 15.50L8.88 15.78L9.50 15.95L15.12 15.93L15.50 15.83L15.77 15.63L15.90 15.38L15.97 14.38L16.09 13.75L16.05 13.50L15.98 13.38L15.75 13.17L15.38 13.05L9.38 13.10Z",
-    slash:[{reihe:20,eintrag:()=>["tabelle","Tabelle","Neue Tabelle mit Formeln, als CSV oder Excel herunterladbar",()=>elioKachel(elioArtNeu("tabelle")[1],fi(elioArtNeu("tabelle")[2])),{elio:"ausneu",art:"tabelle"},"excel liste"]},{reihe:50,eintrag:()=>["pdf","PDF in Tabelle","PDF anhängen – Elio macht daraus eine Excel-Tabelle und zeigt sie rechts im Seitenbereich",()=>elioKachel(elioArtNeu("tabelle")[1],fi(elioArtNeu("tabelle")[2])),{elio:"datei",text:"Mach aus der PDF eine Excel-Tabelle"},"excel umwandeln konvertieren tabelle"]}],
+    slash:[{reihe:20,eintrag:()=>["tabelle","Tabelle","Neue Tabelle mit Formeln, als CSV oder Excel herunterladbar",()=>elioKachel(elioArtNeu("tabelle")[1],fi(elioArtNeu("tabelle")[2])),{elio:"ausneu",art:"tabelle"},"excel liste"]},{reihe:50,eintrag:()=>["pdf","PDF in Tabelle","PDF anhängen – Elio macht daraus eine Excel-Tabelle und zeigt sie rechts im Seitenbereich",()=>elioKonvKachel(),{elio:"datei",text:"Mach aus der PDF eine Excel-Tabelle"},"excel umwandeln konvertieren tabelle"]}],
     leer:()=>({blaetter:[{name:"Tabelle1",zeilen:[]}]}),
     html:elioTbHTML, nach:elioTbNach,
     menues:{

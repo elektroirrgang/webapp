@@ -1804,6 +1804,10 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   const elioModulReiter=typ=>(typ&&ELIO_MODULE.find(m=>m.reiter&&m.reiter.typ===typ))||null;
   const elioArtNeu=art=>{ const m=elioModulVon(art)||elioAusgabeModule()[0]; return [m.name,m.farbe,m.glyph]; };
   const elioKachel=(farbe,svg)=>`<span class="elio-fk" style="--fk:${farbe}">${svg}</span>`;
+  /* Konverter (Max 13.12.2026): ein Symbol für alles, was eine Datei in ein anderes Format bringt – ob Elio dabei rechnet,
+     liest oder nur umwandelt, entscheidet Elio selbst. Blatt mit Pfeilen hin und her, Farbe Indigo. */
+  const ELIO_KONV_FARBE="#4F46E5", ELIO_KONV_GLYPH='<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 12.5h7l-2-2M15.5 16.5h-7l2 2"/>';
+  const elioKonvKachel=()=>elioKachel(ELIO_KONV_FARBE,sv(ELIO_KONV_GLYPH));
   function elioAusgaben(){ const A=[]; ELIO.verlauf.forEach((m,mi)=>{ (m.bilder||[]).forEach((u,bi)=>A.push({h:`<button class="elio-mi" data-elio="msgbild" data-mi="${mi}" data-bi="${bi}"><img class="elio-mthumb" src="${esc0(u)}" alt=""><span>Foto ${bi+1}</span></button>`}));
       (m.dateien||[]).forEach((d,fi)=>{ const t=elioDateiTyp(d.name); A.push({h:`<button class="elio-mi" data-elio="msgdatei" data-mi="${mi}" data-fi="${fi}">${elioKachel(t.farbe,t.svg)}<span>${esc0(d.name)}</span><small>${esc0(elioGroesse(d.size))}</small></button>`}); }); });
     elioAusChat(ELIO.chatId).forEach(x=>{ const n=elioArtNeu(x.art); A.push({h:`<button class="elio-mi" data-elio="ausauf" data-id="${esc0(x.id)}">${elioKachel(n[1],fi(n[2]))}<span>${esc0(x.titel)}</span><small>${esc0(elioArtNeu(x.art)[0])}</small></button>`}); });
@@ -2214,6 +2218,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   /* [Befehl, Name, Beschreibung, Symbol(fn), Aktion: {text}|{elio,art,i}, Suchwörter, Kürzel] – Gruppen durch null getrennt */
   const ELIO_SLASH=[
     ["datei","Dateien hinzufügen","Fotos, PDFs, Tabellen oder Pläne an die Nachricht hängen",()=>sv(I_KLAMMER),{elio:"datei"},"anhang hochladen upload","Strg+U"],
+    ["umwandeln","Datei umwandeln","Datei anhängen und sagen, was daraus werden soll – Elio liefert die fertige Datei",()=>elioKonvKachel(),{elio:"datei",text:"Wandle die Datei um in: "},"konverter konvertieren umwandeln pdf excel word csv bild png jpg format"],
     ["foto","Fotos hinzufügen","Ein Foto aufnehmen oder aus der Galerie wählen",()=>sv(I_BILD),{elio:"foto"},"bild kamera"],
     ["kunde","Kunde oder Projekt","Elio weiß dann, um welchen Kunden oder welche Baustelle es geht",()=>aic("person"),{elio:"bezug"},"projekt baustelle bezug"],
     null,
