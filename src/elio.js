@@ -692,6 +692,9 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     const head=rows[0], body=rows.slice(1);
     return `<div class="elio-dtab"><table><thead><tr>${head.map(c=>`<th>${esc0(c)}</th>`).join("")}</tr></thead><tbody>${body.map(r=>`<tr>${r.map(c=>`<td>${esc0(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; }
   const ELIO_ESCA=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/"/g,"&quot;");
+  /* HTML-Ansicht (Max 13.12.2026): oben umschalten zwischen „Ansicht“ (gerendert, ohne Skripte) und „Code“ (farbig hervorgehoben) */
+  function elioHtmlCode(t){ return esc0(t).replace(/(&lt;!--[\s\S]*?--&gt;)/g,'<span class="hv-k">$1</span>').replace(/(&lt;\/?)([a-zA-Z][\w:-]*)/g,'$1<span class="hv-t">$2</span>').replace(/([\w:-]+)=(&quot;[^&]*?&quot;)/g,'<span class="hv-a">$1</span>=<span class="hv-s">$2</span>'); }
+  function elioHtmlAnsicht(text,name,cls){ return `<div class="elio-hv"><div class="elio-hvk"><button data-elio="hvwahl" data-v="ansicht" aria-pressed="true">Ansicht</button><button data-elio="hvwahl" data-v="code" aria-pressed="false">Code</button></div><iframe class="${cls||"elio-rweb"} elio-hvf" sandbox="allow-same-origin" srcdoc="${ELIO_ESCA(text)}" title="${esc0(name)}"></iframe><pre class="elio-dpre elio-hvc" hidden>${elioHtmlCode(text)}</pre></div>`; }
   function elioJsonPretty(s){ try{ return JSON.stringify(JSON.parse(s),null,2); }catch(e){ return s; } }
   /* XLSX = ZIP mit XML. zip.js (/vendor) bei Bedarf laden und die Blätter als Tabellen lesen – keine extra Bibliothek nötig. */
   let _elioZipP=null;
@@ -780,7 +783,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     let body;
     if(d.text){
       if(ext==="csv"||ext==="tsv") body=elioCsvHTML(d.text,ext);
-      else if(ext==="html"||ext==="htm") body=`<iframe class="elio-dhtml" sandbox="allow-same-origin" srcdoc="${ELIO_ESCA(d.text)}" title="${esc0(d.name)}"></iframe>`;
+      else if(ext==="html"||ext==="htm") body=elioHtmlAnsicht(d.text,d.name,"elio-dhtml");
       else if(ext==="svg") body=`<div class="elio-dsvgwrap"><img src="data:image/svg+xml;utf8,${encodeURIComponent(d.text)}" alt=""></div>`;
       else if(ext==="md"||ext==="markdown") body=`<div class="elio-dmd">${elioMd(d.text)}</div>`;
       else if(ext==="json") body=`<pre class="elio-dpre">${esc0(elioJsonPretty(d.text))}</pre>`;
@@ -1864,7 +1867,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(d.b64&&/^image\//.test(d.media||"")){ r.blob=r.blob||elioB64Url(d.b64,d.media); return `<div class="elio-rbild"><img src="${esc0(r.blob)}" alt=""></div>`; }
     if(d.text!=null){ let b;
       if(ext==="csv"||ext==="tsv") b=elioCsvHTML(d.text,ext);
-      else if(ext==="html"||ext==="htm") return `<iframe class="elio-rweb" sandbox="allow-same-origin" srcdoc="${ELIO_ESCA(d.text)}" title="${esc0(d.name)}"></iframe>`;
+      else if(ext==="html"||ext==="htm") return elioHtmlAnsicht(d.text,d.name,"elio-rweb");
       else if(ext==="svg") b=`<div class="elio-dsvgwrap"><img src="data:image/svg+xml;utf8,${encodeURIComponent(d.text)}" alt=""></div>`;
       else if(ext==="md"||ext==="markdown") b=`<div class="elio-dmd">${elioMd(d.text)}</div>`;
       else if(ext==="json") b=`<pre class="elio-dpre">${esc0(elioJsonPretty(d.text))}</pre>`;
@@ -2887,6 +2890,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(a==="datei"){ elioDatei(); return; }
     if(a==="bildvoll"){ elioBildVoll(t.dataset.i); return; }
     /* ZIP-Verzeichnis: Ordner wechseln / Datei öffnen – im Seitenbereich (Reiter) oder in der Vorschau (Handy, iPad) */
+    if(a==="hvwahl"){ const w=t.closest(".elio-hv"); if(!w) return; const code=t.dataset.v==="code"; w.querySelector(".elio-hvf").hidden=code; w.querySelector(".elio-hvc").hidden=!code; w.querySelectorAll(".elio-hvk button").forEach(b=>b.setAttribute("aria-pressed",String(b===t))); return; }
     if(a==="zipladen"){ elioZipLaden(t.dataset.zid,t.dataset.p).then(b=>{ if(b) elioDownload(b,String(t.dataset.p).split("/").pop()); else if(typeof toast==="function") toast("Datei nicht verfügbar"); }); return; }
     if(a==="zipdir"||a==="zipdatei"){ const p=t.dataset.p||"", pv=t.closest("#elio-pvzip");
       const neu=a==="zipdir"?{p,d:null}:{p:p.includes("/")?p.slice(0,p.lastIndexOf("/")+1):"",d:p};

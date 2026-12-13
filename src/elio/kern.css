@@ -951,3 +951,14 @@
     .elio-zpdf{width:100%;height:70vh;border:0;display:block}
     .elio-zvid{width:100%;max-height:70vh;display:block;background:#000}.elio-zton{padding:24px 14px}.elio-zton audio{width:100%}
     .elio-zkopf .elio-sp{flex:1}
+    /* HTML-Ansicht mit Umschalter Ansicht/Code */
+    .elio-hv{display:flex;flex-direction:column;flex:1;min-height:0;width:100%}
+    .elio-hvk{display:flex;gap:4px;align-self:flex-start;margin:10px 12px 8px;padding:3px;border-radius:18px;background:var(--sc,#EFF0F3)}
+    .elio-hvk button{border:0;border-radius:15px;background:transparent;color:var(--on-sv,#5f6368);font:600 13px var(--font);padding:6px 14px;cursor:pointer}
+    .elio-hvk button[aria-pressed="true"]{background:var(--surface,#fff);color:var(--on-surface,#1b1e24)}
+    .elio-hv .elio-hvf{flex:1;min-height:60vh}.elio-hv .elio-hvf[hidden],.elio-hv .elio-hvc[hidden]{display:none}
+    .elio-hv .elio-hvc{flex:1;min-height:0;overflow:auto;margin:0}
+    .elio-zhtml{width:100%;height:65vh;border:0;background:#fff;display:block}
+    .hv-t{color:#C8102E}.hv-a{color:#B45309}.hv-s{color:#15803D}.hv-k{color:#8A8F98}
+    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hv-t{color:#FF8A80}:root:not([data-theme="light"]) .hv-a{color:#F6C15B}:root:not([data-theme="light"]) .hv-s{color:#7FD79E}}
+    :root[data-theme="dark"] .hv-t{color:#FF8A80}:root[data-theme="dark"] .hv-a{color:#F6C15B}:root[data-theme="dark"] .hv-s{color:#7FD79E}
