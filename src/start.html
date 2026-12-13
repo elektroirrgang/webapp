@@ -1750,6 +1750,7 @@ function pfadTeile(){
   if(nav.v==="kunde") return kette();
   if(nav.v==="ma") return [["Einstellungen",{v:"mehr"}],["Mitarbeiter",{v:"team"}]];
   if(nav.v==="karteEinst") return [["Einstellungen",{v:"mehr"}],["Labor",{v:"labor"}]];
+  if(nav.v==="dsym") return [["Einstellungen",{v:"mehr"}],["Labor",{v:"labor"}]];   /* Datei-Symbole liegen im Labor */
   if(nav.v==="mldg") return [["Aufträge",{v:"auftraege"}]];
   if(nav.v==="anl"||nav.v==="masch"){ const ortId=nav.v==="anl"?nav.id:((DB.anlagen.get(nav.id)||{}).ortId||""), o=anOrtInfo(ortId), K=[["Kunden",{v:"kunden"}]];
     if(o.k) K.push([o.k.name,{v:"kunde",id:o.k.id}]); if(o.s) K.push([o.s.name||"Standort",{v:"standort",id:o.s.id}]); if(nav.v==="masch") K.push(["Anlagen",{v:"anl",id:ortId}]); return K; }
@@ -2811,6 +2812,7 @@ function zurueck(){
   if(nav.v==="masch"){ const m=DB.anlagen.get(nav.id); go(m?{v:"anl",id:m.ortId}:{v:"kunden"}); return; }
   if(nav.v==="ma"){ teamForm=null; go({v:"team"}); return; }
   if(nav.v==="karteEinst"){ go({v:"labor"}); return; }
+  if(nav.v==="dsym"){ go({v:"labor"}); return; }
   if(MEHR_SUB[nav.v]){ go({v:"mehr"}); return; }
   go({v:"start"});
 }

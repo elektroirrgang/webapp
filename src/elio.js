@@ -626,6 +626,10 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     eml:[G_DOC,"#0891B2"], msg:[G_DOC,"#0891B2"], vcf:[G_DOC,"#7C3AED"],
     x80:[G_SHEET,"#B45309"], x81:[G_SHEET,"#B45309"], x82:[G_SHEET,"#B45309"], x83:[G_SHEET,"#B45309"], x84:[G_SHEET,"#B45309"], x85:[G_SHEET,"#B45309"], x86:[G_SHEET,"#B45309"], d83:[G_SHEET,"#B45309"], d84:[G_SHEET,"#B45309"], p83:[G_SHEET,"#B45309"] };
   function elioDateiTyp(name){ const e=(String(name||"").split(".").pop()||"").toLowerCase(); const m=ELIO_FMAP[e]||[G_FILE,"#64748B"]; return {svg:m[0],farbe:m[1]}; }
+  /* Für die Entwicklerseite „Datei-Symbole“ im Labor (src/dateisymbole.js): den Bestand nur LESEN – Kopien, Elio selbst bleibt unverändert */
+  window.ElioDateiBestand=()=>{ const G={doc:G_DOC,sheet:G_SHEET,web:G_WEB,code:G_CODE,zip:G_ZIP,file:G_FILE}, id=s=>Object.keys(G).find(k=>G[k]===s)||"file";
+    return {glyphen:{...G}, fmap:Object.fromEntries(Object.entries(ELIO_FMAP).map(([e,[s,f]])=>[e,{glyph:id(s),farbe:f}])), standard:{glyph:"file",farbe:"#64748B"},
+      lesbar:e=>e==="pdf"||e==="xlsx"||e==="xlsm"||ELIO_TEXT.test(e)||(typeof elioDfKann==="function"&&elioDfKann(e)), stil:elioStil}; };
   function elioFiles(){ const el=document.getElementById("elio-files"); if(!el) return;
     el.innerHTML=ELIO.dateien.map((d,i)=>{ const t=elioDateiTyp(d.name);
       return `<div class="elio-file" data-elio="dateivoll" data-i="${i}" role="button" title="Vorschau"><span class="fic" style="color:${t.farbe}">${t.svg}</span><button class="fx" data-elio="dateiweg" data-i="${i}" aria-label="Entfernen">${XMINI}</button><span class="fmeta"><b>${esc0(d.name)}</b>${d.gesperrt?`<small class="elio-fgesp">Passwort nötig</small>`:""}</span></div>`; }).join(""); elioHat(); }
