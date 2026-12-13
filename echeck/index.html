@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.346">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.347">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -12132,6 +12132,24 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     :where(html:not(.elio-popout)) .elio-bzchip .elio-bezugx {width:26px;height:26px;display:grid;place-items:center;border:0;border-radius:13px;background:transparent;color:var(--on-sv)}
     :where(html:not(.elio-popout)) .elio-bzchip .elio-bezugx svg {width:14px;height:14px}
     :where(html:not(.elio-popout)) .elio-pzeile .elio-bezugw,:where(html:not(.elio-popout)) .elio-pzeile .elio-bezugw.an {background:transparent!important;padding:0!important}
+    /* Kunde oder Projekt als Blatt von unten (Max 13.12.2026: Fenster war am Handy verbuggt und zu klein) */
+    :where(html:not(.elio-popout)) .elio-dmback.auf:has(+.elio-dmenu.elio-dm-blatt.auf) {background:rgba(0,0,0,.45)}
+    :where(html:not(.elio-popout)) .elio-dmenu.elio-dm-blatt {position:fixed;left:0!important;right:0;top:auto!important;bottom:0;width:auto!important;max-width:none;max-height:78vh!important;display:none;flex-direction:column;overflow:hidden;
+      border-radius:28px 28px 0 0;padding:0 0 calc(10px + env(safe-area-inset-bottom,0px));background:var(--sc-high,#2b2b2e)!important;box-shadow:0 -8px 32px rgba(0,0,0,.35);animation:elioBlattAuf .22s cubic-bezier(.2,.8,.2,1)}
+    :where(html:not(.elio-popout)) .elio-dmenu.elio-dm-blatt.auf {display:flex}
+    @keyframes elioBlattAuf{from{transform:translateY(100%)}to{transform:none}}
+    :where(html:not(.elio-popout)) .elio-dm-blatt .elio-blgriff {flex:none;width:36px;height:4px;border-radius:2px;margin:10px auto 6px;background:color-mix(in srgb,var(--on-surface) 30%,transparent)}
+    :where(html:not(.elio-popout)) .elio-dm-blatt .elio-bltitel {flex:none;padding:6px 24px 12px;font:600 20px var(--font,system-ui,sans-serif);color:var(--on-surface)}
+    :where(html:not(.elio-popout)) .elio-dm-blatt .elio-bzs {flex:none;height:52px;margin:0 16px 8px;padding:0 18px;gap:12px;border-radius:26px;background:color-mix(in srgb,var(--on-surface) 9%,transparent)}
+    :where(html:not(.elio-popout)) .elio-dm-blatt .elio-bzs svg,:where(html:not(.elio-popout)) .elio-dm-blatt .elio-bzs .ic {width:22px;height:22px;flex:none;color:var(--on-sv)}
+    :where(html:not(.elio-popout)) .elio-dm-blatt .elio-bzs input {font-size:16px}
+    :where(html:not(.elio-popout)) .elio-dm-blatt #elio-bzl {flex:1;min-height:0;overflow-y:auto;padding:0 8px 8px;overscroll-behavior:contain}
+    :where(html:not(.elio-popout)) .elio-dm-blatt .elio-mkopf {padding:12px 16px 4px;font-size:14px;font-weight:600;color:var(--on-sv)}
+    :where(html:not(.elio-popout)) .elio-dm-blatt .elio-mi2 {min-height:60px!important;padding:8px 16px;border-radius:16px}
+    :where(html:not(.elio-popout)) .elio-dm-blatt .elio-mi2 b {font-size:16.5px;font-weight:500}
+    :where(html:not(.elio-popout)) .elio-dm-blatt .elio-mi2 em {font-size:13.5px;margin-top:2px}
+    :where(html:not(.elio-popout)) .elio-dm-blatt .elio-mtext {max-width:none;margin:4px 16px 10px;font-size:14.5px}
+    :where(html:not(.elio-popout)) .elio-dm-blatt .elio-mtr {margin:6px 16px}
 /* ---- Desktop ---- */
 /* Elio Desktop (Elio-Fenster am PC, html.elio-popout) – Regeln hier treffen nur den Desktop – wird vom Build in src/elio.js eingesetzt (tools/elio_css.py). */
 .elio-popout .elio-fab,.elio-popout .elio-back {display:none!important}
@@ -13990,6 +14008,8 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(ELIO.dm===key&&m.classList.contains("auf")){ elioDMenuZu(); return; }
     ELIO.dm=key; m.style.maxHeight=""; m.className="elio-dmenu elio-dm-"+key; m.innerHTML=ELIO._frei&&key===ELIO._frei.key?ELIO._frei.html:key==="titel"?elioTitelMenuHTML():key==="akt"?elioAktHTML():key==="konto"?elioKontoMenuHTML():key==="splus"?elioSPlusHTML():key==="eplus"?elioEPlusHTML():key==="emod"?elioEModHTML():key==="eplug"?elioEPlugHTML():elioGeraetMenuHTML();
     bk.classList.add("auf"); m.classList.add("auf");
+    /* Handy (Max 13.12.2026): Kunde oder Projekt als Blatt von unten über die ganze Breite */
+    if(!POP&&key==="bezug"){ m.classList.add("elio-dm-blatt"); m.style.left=m.style.top=m.style.maxHeight=""; return; }
     elioDMenuPlatz(m,btn,key); }
   /* Wo ein Menü aufgeht (Max 11.12.2026: immer gleich, nicht mal drüber, mal drunter):
      – aus der Seitenleiste: rechts daneben, oben bündig mit der angeklickten Zeile
@@ -14417,8 +14437,8 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     return (ELIO._kunden?`<div class="elio-mkopf">Kunden</div>`+(!ELIO._kunden.length?`<p class="elio-mtext">${ELIO_APP?"Noch keine Kunden – sie kommen mit dem Abgleich. Gleich nochmal öffnen.":"Die offene App hat noch keine Kunden geladen. Öffne die Übersicht und warte kurz, bis sie abgeglichen ist."}</p>`:K.length?K.map(k=>`<button class="elio-mi elio-mi2" data-elio="bezugwahl" data-id="${esc0(k.id)}" data-name="${esc0(k.name)}"><span><b>${esc0(k.name)}</b>${k.ort?`<em>${esc0(k.ort)}</em>`:""}</span></button>`).join(""):`<p class="elio-mtext">Kein Kunde gefunden.</p>`)
       :`<p class="elio-mtext">${ELIO._kundenL?"Kunden werden geladen …":"Kunden gibt es nur, wenn eine Irrgang-App offen und angemeldet ist."}</p>`)
       +`<div class="elio-mtr"></div><div class="elio-mkopf">Projekte</div><p class="elio-mtext">Noch keine Projekte.</p>`; }
-  async function elioBezugAuf(t){ ELIO._frei={key:"bezug",html:`<div class="elio-bzs">${(window.__appIcon||(()=>""))("search")}<input id="elio-bzq" type="search" placeholder="Kunden durchsuchen" autocomplete="off"></div><div id="elio-bzl">${elioBezugListe("")}</div>`}; elioDMenu("bezug",t);
-    setTimeout(()=>{ const i=document.getElementById("elio-bzq"); if(i) i.focus(); },30);
+  async function elioBezugAuf(t){ ELIO._frei={key:"bezug",html:`${POP?"":`<div class="elio-blgriff"></div><div class="elio-bltitel">Kunde oder Projekt</div>`}<div class="elio-bzs">${window.__appIcon?window.__appIcon("search"):sv('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>')}<input id="elio-bzq" type="search" placeholder="Kunden durchsuchen" autocomplete="off"></div><div id="elio-bzl">${elioBezugListe("")}</div>`}; elioDMenu("bezug",t);
+    if(POP) setTimeout(()=>{ const i=document.getElementById("elio-bzq"); if(i) i.focus(); },30);   /* am Handy nicht: die Tastatur verdeckt sonst die Liste (Max 13.12.2026) */
     if((!ELIO._kunden||!ELIO._kunden.length||Date.now()-(ELIO._kundenZ||0)>60000)&&!ELIO._kundenL){ ELIO._kundenL=1; try{ const B=await elioKundenBruecke(); ELIO._kunden=B?(B._l||JSON.parse(await B.liste())):null; }catch(e){ ELIO._kunden=null; } ELIO._kundenL=0; ELIO._kundenZ=Date.now();
       const l=document.getElementById("elio-bzl"), i=document.getElementById("elio-bzq"); if(l) l.innerHTML=elioBezugListe(i&&i.value); } }
   document.addEventListener("input",e=>{ if(e.target&&e.target.id==="elio-bzq"){ const l=document.getElementById("elio-bzl"); if(l) l.innerHTML=elioBezugListe(e.target.value); } });
@@ -17833,7 +17853,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.346 · 13.12.2026";
+const APP_VERSION="1.97.347 · 13.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};

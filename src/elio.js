@@ -1636,6 +1636,8 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(ELIO.dm===key&&m.classList.contains("auf")){ elioDMenuZu(); return; }
     ELIO.dm=key; m.style.maxHeight=""; m.className="elio-dmenu elio-dm-"+key; m.innerHTML=ELIO._frei&&key===ELIO._frei.key?ELIO._frei.html:key==="titel"?elioTitelMenuHTML():key==="akt"?elioAktHTML():key==="konto"?elioKontoMenuHTML():key==="splus"?elioSPlusHTML():key==="eplus"?elioEPlusHTML():key==="emod"?elioEModHTML():key==="eplug"?elioEPlugHTML():elioGeraetMenuHTML();
     bk.classList.add("auf"); m.classList.add("auf");
+    /* Handy (Max 13.12.2026): Kunde oder Projekt als Blatt von unten über die ganze Breite */
+    if(!POP&&key==="bezug"){ m.classList.add("elio-dm-blatt"); m.style.left=m.style.top=m.style.maxHeight=""; return; }
     elioDMenuPlatz(m,btn,key); }
   /* Wo ein Menü aufgeht (Max 11.12.2026: immer gleich, nicht mal drüber, mal drunter):
      – aus der Seitenleiste: rechts daneben, oben bündig mit der angeklickten Zeile
@@ -2063,8 +2065,8 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     return (ELIO._kunden?`<div class="elio-mkopf">Kunden</div>`+(!ELIO._kunden.length?`<p class="elio-mtext">${ELIO_APP?"Noch keine Kunden – sie kommen mit dem Abgleich. Gleich nochmal öffnen.":"Die offene App hat noch keine Kunden geladen. Öffne die Übersicht und warte kurz, bis sie abgeglichen ist."}</p>`:K.length?K.map(k=>`<button class="elio-mi elio-mi2" data-elio="bezugwahl" data-id="${esc0(k.id)}" data-name="${esc0(k.name)}"><span><b>${esc0(k.name)}</b>${k.ort?`<em>${esc0(k.ort)}</em>`:""}</span></button>`).join(""):`<p class="elio-mtext">Kein Kunde gefunden.</p>`)
       :`<p class="elio-mtext">${ELIO._kundenL?"Kunden werden geladen …":"Kunden gibt es nur, wenn eine Irrgang-App offen und angemeldet ist."}</p>`)
       +`<div class="elio-mtr"></div><div class="elio-mkopf">Projekte</div><p class="elio-mtext">Noch keine Projekte.</p>`; }
-  async function elioBezugAuf(t){ ELIO._frei={key:"bezug",html:`<div class="elio-bzs">${(window.__appIcon||(()=>""))("search")}<input id="elio-bzq" type="search" placeholder="Kunden durchsuchen" autocomplete="off"></div><div id="elio-bzl">${elioBezugListe("")}</div>`}; elioDMenu("bezug",t);
-    setTimeout(()=>{ const i=document.getElementById("elio-bzq"); if(i) i.focus(); },30);
+  async function elioBezugAuf(t){ ELIO._frei={key:"bezug",html:`${POP?"":`<div class="elio-blgriff"></div><div class="elio-bltitel">Kunde oder Projekt</div>`}<div class="elio-bzs">${window.__appIcon?window.__appIcon("search"):sv('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>')}<input id="elio-bzq" type="search" placeholder="Kunden durchsuchen" autocomplete="off"></div><div id="elio-bzl">${elioBezugListe("")}</div>`}; elioDMenu("bezug",t);
+    if(POP) setTimeout(()=>{ const i=document.getElementById("elio-bzq"); if(i) i.focus(); },30);   /* am Handy nicht: die Tastatur verdeckt sonst die Liste (Max 13.12.2026) */
     if((!ELIO._kunden||!ELIO._kunden.length||Date.now()-(ELIO._kundenZ||0)>60000)&&!ELIO._kundenL){ ELIO._kundenL=1; try{ const B=await elioKundenBruecke(); ELIO._kunden=B?(B._l||JSON.parse(await B.liste())):null; }catch(e){ ELIO._kunden=null; } ELIO._kundenL=0; ELIO._kundenZ=Date.now();
       const l=document.getElementById("elio-bzl"), i=document.getElementById("elio-bzq"); if(l) l.innerHTML=elioBezugListe(i&&i.value); } }
   document.addEventListener("input",e=>{ if(e.target&&e.target.id==="elio-bzq"){ const l=document.getElementById("elio-bzl"); if(l) l.innerHTML=elioBezugListe(e.target.value); } });
