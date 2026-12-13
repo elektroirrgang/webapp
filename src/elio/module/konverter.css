@@ -1,7 +1,9 @@
     /* Konverter (Max 13.12.2026): Datei rein, Zielformat wählen, fertige Datei raus */
-    .elio-kv{--kv:#4F46E5;flex:1;min-height:0;overflow:auto;padding:6px 16px 40px;display:flex;flex-direction:column;gap:8px;scrollbar-gutter:stable}
-    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .elio-kv{--kv:#A5B4FC}}
-    :root[data-theme="dark"] .elio-kv{--kv:#A5B4FC}
+    /* Farbe aus Max' Symbol (Datei-Converter-Wechselpfeile.svg): hell #4338A8, dunkel #C0BAFF – für Kachel, Reiter und Konverter */
+    :root{--elio-kvf:#4338A8}
+    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--elio-kvf:#C0BAFF}}
+    :root[data-theme="dark"]{--elio-kvf:#C0BAFF}
+    .elio-kv{--kv:var(--elio-kvf);flex:1;min-height:0;overflow:auto;padding:6px 16px 40px;display:flex;flex-direction:column;gap:8px;scrollbar-gutter:stable}
     .elio-kv>*{flex:none}
     .elio-kvh{font:700 11.5px var(--font);color:var(--on-sv);text-transform:uppercase;letter-spacing:.4px;margin:10px 4px 0}
     .elio-kvdrop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;border:0;border-radius:18px;background:var(--rf,var(--sc-high));color:var(--on-surface);font:600 14px var(--font);cursor:pointer;padding:20px}

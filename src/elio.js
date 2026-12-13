@@ -1805,8 +1805,8 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   const elioArtNeu=art=>{ const m=elioModulVon(art)||elioAusgabeModule()[0]; return [m.name,m.farbe,m.glyph]; };
   const elioKachel=(farbe,svg)=>`<span class="elio-fk" style="--fk:${farbe}">${svg}</span>`;
   /* Konverter (Max 13.12.2026): ein Symbol für alles, was eine Datei in ein anderes Format bringt – ob Elio dabei rechnet,
-     liest oder nur umwandelt, entscheidet Elio selbst. Blatt mit Pfeilen hin und her, Farbe Indigo. */
-  const ELIO_KONV_FARBE="#4F46E5", ELIO_KONV_GLYPH='<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 12.5h7l-2-2M15.5 16.5h-7l2 2"/>';
+     liest oder nur umwandelt, entscheidet Elio selbst. */
+  const ELIO_KONV_FARBE="var(--elio-kvf,#4338A8)", ELIO_KONV_GLYPH='<path d="M4.5 8h15m-4-4 4 4-4 4M19.5 16h-15m4-4-4 4 4 4" stroke-width="1.8"/>';   /* Wechselpfeile von Max (Datei-Converter-Wechselpfeile.svg, 13.12.2026) */
   const elioKonvKachel=()=>elioKachel(ELIO_KONV_FARBE,sv(ELIO_KONV_GLYPH));
   function elioAusgaben(){ const A=[]; ELIO.verlauf.forEach((m,mi)=>{ (m.bilder||[]).forEach((u,bi)=>A.push({h:`<button class="elio-mi" data-elio="msgbild" data-mi="${mi}" data-bi="${bi}"><img class="elio-mthumb" src="${esc0(u)}" alt=""><span>Foto ${bi+1}</span></button>`}));
       (m.dateien||[]).forEach((d,fi)=>{ const t=elioDateiTyp(d.name); A.push({h:`<button class="elio-mi" data-elio="msgdatei" data-mi="${mi}" data-fi="${fi}">${elioKachel(t.farbe,t.svg)}<span>${esc0(d.name)}</span><small>${esc0(elioGroesse(d.size))}</small></button>`}); }); });
