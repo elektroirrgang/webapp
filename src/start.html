@@ -1955,7 +1955,7 @@ document.addEventListener("click",e=>{
   const grund=el=>{ for(let e=el;e&&e.nodeType===1;e=e.parentElement){ const c=rgba(getComputedStyle(e).backgroundColor); if(c&&c[3]>=.95) return c; } return rgba(getComputedStyle(document.body).backgroundColor)||[252,252,253,1]; };
   const mische=(u,o)=>[0,1,2].map(i=>o[i]*o[3]+u[i]*(1-o[3]));
   function setzen(){ plan=0; try{
-    const x=Math.round(innerWidth/2), stapel=document.elementsFromPoint(x,1).filter(e=>e!==document.documentElement&&!(e.closest&&e.closest(".elio-draw,.elio-drawback")));   /* Elio-Seitenleiste färbt die Statusleiste nicht um (Max 13.12.2026) */
+    const x=Math.round(innerWidth/2), stapel=document.elementsFromPoint(x,1).filter(e=>e!==document.documentElement&&!(e.closest&&e.closest(".elio-draw,.elio-drawback,.elio-body")));   /* Elio-Chat läuft unter dem Kopf durch – Nachrichten färben die Statusleiste nicht (Max 13.12.2026) */   /* Elio-Seitenleiste färbt die Statusleiste nicht um (Max 13.12.2026) */
     let farbe=null, ueber=[];
     for(const e of stapel){ const c=rgba(getComputedStyle(e).backgroundColor); if(!c||c[3]===0) continue; if(c[3]>=.95){ farbe=c; break; } ueber.push(c); }
     if(!farbe) farbe=grund(stapel[stapel.length-1]||document.body);
