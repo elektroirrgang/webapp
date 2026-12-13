@@ -377,9 +377,10 @@
     .elio-lauf .elio-lt.neu{animation:elioGlanz 2s linear infinite,elioLtNeu .3s ease-out}
     @keyframes elioGlanz{0%{background-position:100% 0}100%{background-position:0 0}}
     @keyframes elioLtNeu{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
-    .elio-ssym{flex:none;width:20px;height:20px;border-radius:6px;background:var(--sc-high);display:grid;place-items:center;color:var(--on-sv)}.elio-ssym svg{width:13px;height:13px}
+    /* Symbole frei wie bei Claude, ohne hinterlegte Fläche (Max 13.12.2026) */
+    .elio-ssym{flex:none;width:18px;height:18px;display:grid;place-items:center;color:var(--on-sv)}.elio-ssym svg{width:16px;height:16px}
     .elio-lkz .elio-lz{margin-left:2px}
-    .elio-schz .elio-ssym{background:var(--sc)}.elio-schz>.elio-ssym{flex:none}
+.elio-schz>.elio-ssym{flex:none}
     html.elio-ruhig .elio-lauf .elio-lt.glanz{color:var(--on-sv);background:none}
     /*ELIO_MODULE_CSS*/
     /* Werkzeugleiste unten (wie Claude) */

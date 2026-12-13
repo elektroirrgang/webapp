@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.361">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.362">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -10826,9 +10826,10 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-lauf .elio-lt.neu{animation:elioGlanz 2s linear infinite,elioLtNeu .3s ease-out}
     @keyframes elioGlanz{0%{background-position:100% 0}100%{background-position:0 0}}
     @keyframes elioLtNeu{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
-    .elio-ssym{flex:none;width:20px;height:20px;border-radius:6px;background:var(--sc-high);display:grid;place-items:center;color:var(--on-sv)}.elio-ssym svg{width:13px;height:13px}
+    /* Symbole frei wie bei Claude, ohne hinterlegte Fläche (Max 13.12.2026) */
+    .elio-ssym{flex:none;width:18px;height:18px;display:grid;place-items:center;color:var(--on-sv)}.elio-ssym svg{width:16px;height:16px}
     .elio-lkz .elio-lz{margin-left:2px}
-    .elio-schz .elio-ssym{background:var(--sc)}.elio-schz>.elio-ssym{flex:none}
+.elio-schz>.elio-ssym{flex:none}
     html.elio-ruhig .elio-lauf .elio-lt.glanz{color:var(--on-sv);background:none}
     /* Berichtsheft (Azubis) – Aufbau und Gelb wie die Ezubis-App; gefüllte Flächen, Auswahl als Tonfläche, keine Rahmen */
     .elio-bh{--bhg:#F4D300;--bhton:rgba(225,29,47,.12);--bhtxt:#B4232F;flex:1;min-height:0;overflow:auto;padding:4px 14px 40px;display:flex;flex-direction:column;gap:10px;scrollbar-gutter:stable}
@@ -18682,7 +18683,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.361 · 13.12.2026";
+const APP_VERSION="1.97.362 · 13.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
