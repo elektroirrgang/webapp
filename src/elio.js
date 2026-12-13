@@ -2469,7 +2469,6 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
           <button class="elio-kbtn" id="elio-kruf" data-elio="call" aria-label="${NAME} anrufen" title="Anrufen">${PHONE}</button>
           <button class="elio-kbtn elio-nurmob" data-elio="zu" aria-label="Elio schließen" title="Schließen">${XICON}</button>
         </div>
-        ${POP?"":`<button class="elio-modsel elio-modoben" data-elio="modsel" aria-label="Modell wählen" title="Modell wählen"><span class="mname">${esc0(mod.name)}</span>${CHEVDN}</button>`}
       </div>
       <div class="elio-body" id="elio-body"></div>
       <div class="elio-fuss">
@@ -2603,7 +2602,13 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     else { h.classList.remove("elio-seite"); elioVPMeta(false); } }
   function elioAuf(){ if(ELIO.offen) return; ELIO.offen=true; ELIO.enthuellt=false;
     if(elioMobil()) elioSeiteAn(true); else elioLock(true);
-    elioMount(); setTimeout(()=>{const e=document.getElementById("elio-ein"); if(e&&window.matchMedia("(min-width:1024px)").matches)e.focus();},260); }
+    elioMount(); setTimeout(()=>{const e=document.getElementById("elio-ein"); if(e&&window.matchMedia("(min-width:1024px)").matches)e.focus();},260); if(!POP) setTimeout(elioSchweben,0); }
+  /* mobil (Max 13.12.2026): Kopf und Eingabe schweben über dem Chat – der Chat läuft dahinter bis an den Rand.
+     Ihre Höhen kommen als --elio-kh / --elio-fh an das Panel (Eingabe wächst beim Schreiben, Tastatur, Anhänge …). */
+  let _elioRo=null;
+  function elioSchweben(){ const p=document.getElementById("elio-panel"); if(!p||!window.ResizeObserver) return; const k=p.querySelector(".elio-kopf"), f=p.querySelector(".elio-fuss");
+    const setz=()=>{ p.style.setProperty("--elio-kh",(k?k.offsetHeight:0)+"px"); p.style.setProperty("--elio-fh",(f?f.offsetHeight:0)+"px"); };
+    if(_elioRo) _elioRo.disconnect(); _elioRo=new ResizeObserver(setz); if(k) _elioRo.observe(k); if(f) _elioRo.observe(f); setz(); p.classList.add("schwebt"); }
   /* Desktop: Elio als eigenes Pop-out-Fenster oeffnen (Handy/iPad bleiben in-app) */
   let _elioWin=null;
   /* Seitenleiste im Fenster: Breite ziehbar 220–480 px, gemerkt (Max 10.12.2026) */
