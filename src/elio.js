@@ -272,7 +272,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   /* sichtbare Schritte im Chat (wie bei Claude): was Elio gerade tut */
   const ELIO_ART_TXT={dokument:"Dokument",tabelle:"Tabelle",daten:"Diagramm",whiteboard:"Whiteboard"};
   function elioSchrittText(n,i){ i=i||{}; const kurz=t=>String(t||"").slice(0,60);
-    if(n==="nachschlagen") return `Sucht in Handbuch und Normen: „${kurz(i.suchbegriffe)}“`;
+    if(n==="nachschlagen") return `Sucht „${kurz(i.suchbegriffe)}“ in Handbuch und Normen`;
     if(n==="artikel_lesen"){ const a=elioArtikel().find(x=>x.id===i.id); return `Liest „${kurz(a?a.titel:"Artikel")}“`; }
     if(n==="anleitung_lesen"){ const x=elioSkillsAlle().find(k=>k.id===i.id); return `Liest Anleitung „${kurz(x?x.titel:i.id)}“`; }
     if(n==="verteiler_entwurf_speichern") return "Liest den Verteiler von den Fotos ab";
@@ -290,12 +290,26 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   /* läuft: M3-Fortschrittsring in Rot; fertig: Listen-Symbol (Max 11.12.2026: die 4 Punkte gefielen nicht) */
   const ELIO_PKT='<svg class="elio-lpk" viewBox="0 0 24 24"><circle class="r0" cx="12" cy="12" r="8.5"/><circle class="r1" cx="12" cy="12" r="8.5"/></svg>';
   const ELIO_PKT_FERTIG='<svg class="elio-lpk fertig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 7h11M9 12h11M9 17h11"/><circle cx="4.5" cy="7" r=".6" fill="currentColor"/><circle cx="4.5" cy="12" r=".6" fill="currentColor"/><circle cx="4.5" cy="17" r=".6" fill="currentColor"/></svg>';
+  /* Symbol je Schritt (Max 13.12.2026: „wie Aufgaben, die er tut“ – Suche, Lesen, Kunde, Termin …) */
+  function elioSchrittSym(t){ t=String(t||"");
+    const P=/^Sucht/.test(t)?(/Kunden/.test(t)?'<circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/>':'<circle cx="11" cy="11" r="6"/><path d="m20 20-4.3-4.3"/>')
+      :/^Liest/.test(t)?'<path d="M12 6.5C10.4 5 8 4.5 4 4.5v13c4 0 6.4.5 8 2 1.6-1.5 4-2 8-2v-13c-4 0-6.4.5-8 2z"/><path d="M12 6.5v13"/>'
+      :/Kunden an/.test(t)?'<circle cx="10" cy="8" r="3.6"/><path d="M3 20a7 7 0 0 1 11.5-5.4M18 14v6M15 17h6"/>'
+      :/Termin/.test(t)?'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'
+      :/Material/.test(t)?'<path d="M3.5 7.5 12 3.5l8.5 4-8.5 4z"/><path d="M3.5 7.5v9l8.5 4 8.5-4v-9M12 11.5v9"/>'
+      :/Verteiler/.test(t)?'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/>'
+      :/^Erstellt|^Hängt|^Ändert/.test(t)?'<path d="M6.5 3h7.5l4.5 4.5V21h-12z"/><path d="M14 3v4.5h4.5"/>'
+      :'<path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2.1 2.1M15.9 15.9 18 18M6 18l2.1-2.1M15.9 8.1 18 6"/>';
+    return `<span class="elio-ssym">${sv(P)}</span>`; }
   function elioLaufListe(L,aus){ let ai=0; const A=aus||[];
     return `<div class="elio-schl">${L.map(x=>{ const t=typeof x==="string"?x:x.t; let th="";
       if(/^Erstellt /.test(t)&&A[ai]){ const r=elioAusGet(A[ai++]); if(r){ const n=elioArtNeu(r.art); th=`<button class="elio-schth" data-elio="ausauf" data-id="${esc0(r.id)}" title="Öffnen">${elioKachel(n[1],fi(n[2]))}</button>`; } }
-      return `<div class="elio-schz"><span>${esc0(t)}</span>${th}</div>`; }).join("")}</div>`; }
-  function elioLaufHTML(){ const L=ELIO._lauf||{schritte:[],start:Date.now()}, t=ELIO._schritt||NAME+" denkt nach …";
-    return `<div class="elio-lauf" id="elio-denke"><button class="elio-lkz" data-elio="laufauf"${L.schritte.length?"":" disabled"}>${ELIO_PKT}<span class="elio-lt" id="elio-lauf-t">${esc0(t)}</span><span class="elio-lz" id="elio-lauf-z">${elioDauerTxt((Date.now()-L.start)/1000)}</span>${L.schritte.length?`<span class="elio-lch${L.auf?" auf":""}">›</span>`:""}</button>${L.auf&&L.schritte.length?elioLaufListe(L.schritte):""}</div>`; }
+      return `<div class="elio-schz">${elioSchrittSym(t)}<span>${esc0(t)}</span>${th}</div>`; }).join("")}</div>`; }
+  /* Laufzeile wie bei Claude (Max 13.12.2026, Video der Claude-App): bewegtes Elio-Zeichen, was er gerade tut, kleines Symbol zur Art
+     (Suche, Lesen, Kunde …), Pfeil zum Aufklappen aller Schritte. Text mit leichtem Schimmer, damit man sieht: es läuft. */
+  const ELIO_FUNKE='<svg class="elio-funke" viewBox="0 0 24 24" aria-hidden="true"><g><circle cx="7" cy="7" r="2.6"/><circle cx="17" cy="7" r="2.6"/><circle cx="17" cy="17" r="2.6"/><circle cx="7" cy="17" r="2.6"/></g></svg>';
+  function elioLaufHTML(){ const L=ELIO._lauf||{schritte:[],start:Date.now()}, t=ELIO._schritt||"Denkt nach …", S=L.schritte||[], sym=/^(Sucht|Liest|Legt|Bereitet|Erstellt|Hängt|Ändert)/.test(t)?elioSchrittSym(t):"";
+    return `<div class="elio-lauf" id="elio-denke"><button class="elio-lkz" data-elio="laufauf"${S.length?"":" disabled"}>${ELIO_FUNKE}<span class="elio-lt glanz" id="elio-lauf-t">${esc0(t)}</span>${sym}${S.length?`<span class="elio-lch${L.auf?" auf":""}">›</span>`:""}<span class="elio-lz" id="elio-lauf-z">${elioDauerTxt((Date.now()-L.start)/1000)}</span></button>${L.auf&&S.length?elioLaufListe(S):""}</div>`; }
   function elioLaufNeu(){ const d=document.getElementById("elio-denke"); if(d) d.outerHTML=elioLaufHTML(); }
   /* Stopp (Max 11.12.2026, wie bei Claude): während Elio arbeitet, wird aus „Senden“ ein Stopp-Knopf. Tippen geht weiter, Abschicken erst danach. */
   function elioStopp(){
@@ -307,9 +321,9 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   function elioArbeitet(){ const p=document.getElementById("elio-pill"); if(p) p.classList.toggle("arbeitet",!!(ELIO.denkt||ELIO.streamt)); }
   /* Während die KI rechnet, nicht 10 Sekunden denselben Satz zeigen (Max 13.12.2026: „das muss mehr rotieren“):
      nach einem Werkzeug-Schritt und bei langen Antworten wechselt die Anzeige alle paar Sekunden – ohne Eintrag in der Schrittliste */
-  async function elioStatusWechsel(runde,ruf){ const S=runde>0?["Wertet die Ergebnisse aus …","Überlegt die Antwort …","Stellt die Antwort zusammen …","Formuliert die Antwort …"]:["Überlegt …","Stellt die Antwort zusammen …","Formuliert die Antwort …"];
-    let k=0; const setz=t=>{ ELIO._schritt=t; const el=document.getElementById("elio-lauf-t"); if(el) el.textContent=t; elioDotSag(t); };
-    if(runde>0) setz(S[k++]); const iv=setInterval(()=>{ if(k<S.length) setz(S[k++]); },runde>0?3500:5000);
+  async function elioStatusWechsel(runde,ruf){ const S=runde>0?["Wertet die Ergebnisse aus …","Überlegt die Antwort …","Stellt die Antwort zusammen …","Formuliert die Antwort …"]:["Erkundet die Frage …","Plant die Antwort …","Formuliert die Antwort …"];
+    let k=0; const setz=t=>{ ELIO._schritt=t; elioLaufNeu(); const el=document.getElementById("elio-lauf-t"); if(el) el.classList.add("neu"); elioDotSag(t); };
+    if(runde===0) setz("Denkt nach …"); const iv=setInterval(()=>{ if(k<S.length) setz(S[k++]); },runde>0?2600:3800);
     try{ return await ruf(); } finally{ clearInterval(iv); } }
   function elioSchrittZeig(t){ ELIO._schritt=t; if(ELIO._lauf) ELIO._lauf.schritte.push(t); elioLaufNeu(); elioDotSag(t.length>34?t.slice(0,33)+"…":t); }
   /* Modell-Anschluss: Elio spricht intern immer dasselbe Format (Inhalt-Blöcke text / tool_use / tool_result);
@@ -368,7 +382,9 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       if(data.stop_reason==="max_tokens"){ txtAlle+="\n\n(Die Antwort war zu lang und wurde abgeschnitten – schreib „weiter“, dann macht Elio dort weiter.)"; break; }
       if(data.stop_reason!=="tool_use") break;
       messages.push({role:"assistant",content:C});
-      messages.push({role:"user",content:C.filter(b=>b.type==="tool_use").map(b=>{ let out; try{ if(!elioWerkzeugErlaubt(b.name)||!TOOLS.some(w=>w.name===b.name)){ elioSperreMerken("Werkzeug "+b.name); out={fehler:"Keine Berechtigung: Dieses Werkzeug ist für die Rolle „"+ELIO_ROLLE_TXT[elioRolle()]+"“ nicht freigegeben. Sag dem Nutzer kurz, dass du das nicht darfst, und biete an, was er selbst tun kann."}; } else { const w=WZ.find(x=>x.d.name===b.name), st=elioSchrittText(b.name,b.input); ergebnis.schritte.push(st); elioSchrittZeig(st); out=w.run(b.name,b.input||{},ergebnis); } }catch(e){ out={fehler:String(e&&e.message||e)}; }
+      messages.push({role:"user",content:C.filter(b=>b.type==="tool_use").map(b=>{ let out; try{ if(!elioWerkzeugErlaubt(b.name)||!TOOLS.some(w=>w.name===b.name)){ elioSperreMerken("Werkzeug "+b.name); out={fehler:"Keine Berechtigung: Dieses Werkzeug ist für die Rolle „"+ELIO_ROLLE_TXT[elioRolle()]+"“ nicht freigegeben. Sag dem Nutzer kurz, dass du das nicht darfst, und biete an, was er selbst tun kann."}; } else { const w=WZ.find(x=>x.d.name===b.name), st=elioSchrittText(b.name,b.input); ergebnis.schritte.push(st); elioSchrittZeig(st); out=w.run(b.name,b.input||{},ergebnis);
+          /* Ergebnis am Schritt zeigen (z. B. „· 3 Treffer“) – wirkt nachvollziehbar statt Blackbox */
+          if(out&&Array.isArray(out.treffer)){ const z=out.treffer.length?` · ${out.treffer.length} ${out.treffer.length===1?"Treffer":"Treffer"}`:" · nichts gefunden", n=ergebnis.schritte.length-1; ergebnis.schritte[n]+=z; if(ELIO._lauf&&ELIO._lauf.schritte.length) ELIO._lauf.schritte[ELIO._lauf.schritte.length-1]+=z; ELIO._schritt=(ELIO._schritt||"")+z; elioLaufNeu(); } } }catch(e){ out={fehler:String(e&&e.message||e)}; }
         return {type:"tool_result",tool_use_id:b.id,content:JSON.stringify(out)}; })});
       if(txtAlle&&!/\n$/.test(txtAlle)) txtAlle+="\n\n"; }
     let reaktion=null; txtAlle=txtAlle.replace(/\[\[reaktion:\s*([^\]\s]{1,8})\s*\]\]\s*/g,(x,e)=>{ if(!reaktion) reaktion=e; return ""; });
