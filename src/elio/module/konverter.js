@@ -227,6 +227,14 @@
   /* Datei als Blob holen (für „Zum Chat hinzufügen“): Herunterladen abfangen */
   function elioKvHolBlob(e){ if(e.blob) return Promise.resolve(e.blob); const r=e.aktion?e:e.aid?elioKvAusDatei(e):null; if(!r||e.druck) return Promise.resolve(null); if(r.blob) return Promise.resolve(r.blob);
     return new Promise(res=>{ const t=setTimeout(()=>{ ELIO._dlFang=null; res(null); },15000); ELIO._dlFang=b=>{ clearTimeout(t); res(b); }; try{ r.aktion(); }catch(_){ clearTimeout(t); ELIO._dlFang=null; res(null); } }); }
+  /* Ansehen (Max 14.12.2026): jede fertige Datei direkt rechts im Seitenbereich öffnen, ohne Herunterladen und wieder Hinzufügen.
+     Elios Ergebnis als Tabelle/Dokument, alles andere im Datei- bzw. Bild-Reiter wie ein Anhang. */
+  async function elioKvAnsehen(e){ if(e.aid){ elioAusOeffnen(e.aid); return; }
+    const b=await elioKvHolBlob(e); if(!b){ if(typeof toast==="function") toast("Für diese Datei gibt es keine Vorschau."); return; }
+    const key="kv-"+(e.z||0)+"-"+e.name, typ=b.type||"";
+    if(/^image\//.test(typ)){ const url=await new Promise(r=>{ const f=new FileReader(); f.onload=()=>r(f.result); f.onerror=()=>r(null); f.readAsDataURL(b); }); if(url) elioSeiteAuf({typ:"bild",titel:e.name,url,key}); return; }
+    const d=await elioDateiAufnehmen(new File([b],e.name,{type:typ})); if(d.text==null&&/\.doc$/i.test(e.name)) d.text=await b.text();
+    elioSeiteAuf({typ:"datei",titel:e.name,d,key}); }
   /* „Zum Chat hinzufügen“: Elios Ausgabe als Karte in den offenen Chat, sonst die Datei als Anhang ins Eingabefeld */
   async function elioKvZumChat(e){
     if(e.aid){ const x=elioAusGet(e.aid); if(!x) return; if(!ELIO.chatId) ELIO.chatId="c"+Date.now(); x.chatId=ELIO.chatId; elioAusSpeichern(x,"hand");
@@ -243,13 +251,13 @@
   function elioKvErgHTML(e,i){ const druck=e.druck&&!e.aid;
     return `<div class="elio-kve"><div class="elio-kvek">${elioKvSym(e.name)}<span class="elio-kvn"><b>${esc0(e.name)}</b><small>${esc0([e.blob?elioGroesse(e.blob.size):"",e.info||""].filter(Boolean).join(" · "))}</small></span>
         <button class="elio-mb" data-elio="kvladen" data-i="${i}">${sv(I_DL)}${e.druck?"Als PDF speichern":"Herunterladen"}</button></div>
-      <div class="elio-kvea">${e.aid?elioKvPille("kvauf",i,ELIO_KV_I.auge,"Ansehen"):""}${e.aid?elioKvPille("kvfrag",i,ELIO_KV_I.frag,"Elio fragen",e.frag):""}
+      <div class="elio-kvea">${druck?"":elioKvPille("kvauf",i,ELIO_KV_I.auge,"Ansehen")}${e.aid?elioKvPille("kvfrag",i,ELIO_KV_I.frag,"Elio fragen",e.frag):""}
         ${druck||e.chat?"":elioKvPille("kvchat",i,ELIO_KV_I.chat,"Zum Chat hinzufügen")}${e.chat?`<span class="elio-kvim">Im Chat</span>`:""}
         <button class="elio-akn" data-elio="kvweg" data-i="${i}" title="Aus der Liste nehmen">${XMINI}</button></div>
       ${e.frag?`<div class="elio-kvf"><input class="elio-kvfi" id="elio-kvfi" data-i="${i}" placeholder="Was soll Elio an der Datei ändern?" autocomplete="off"${e.flauf?" disabled":""}><button class="elio-kvfs" data-elio="kvfragsend" data-i="${i}" title="Senden"${e.flauf?" disabled":""}>${sv(ELIO_KV_I.senden)}</button></div>`:""}
       ${e.flauf?`<span class="elio-kvst"><i class="elio-kvdreh"></i>Elio ändert die Datei …</span>`:e.fmeld?`<span class="elio-kvst${e.ffehl?" fehler":""}">${esc0(e.fmeld)}</span>`:""}</div>`; }
   function elioKvHTML(){ const K=ELIO_KV, f=K.f, ext=f?elioKvExt(f.name):"", Z=f?elioKvZiele(ext):[], lauf=K.lauf;
-    return `<div class="elio-rbar"><b class="elio-rt">Konverter</b><span class="elio-sp"></span></div>
+    return `<div class="elio-rbar elio-kvkopf"></div>
     <div class="elio-kvw"><div class="elio-kv" id="elio-kv">
       <div class="elio-kvh">Datei</div>
       ${f?`<div class="elio-kvd">${elioKvSym(f.name)}<span class="elio-kvn"><b>${esc0(f.name)}</b><small>${esc0(elioGroesse(f.size))}</small></span>
@@ -288,7 +296,7 @@
         kvziel:t=>{ if(ELIO_KV.lauf) return; ELIO_KV.ziel=t.dataset.z||""; if(ELIO_KV.st&&ELIO_KV.st.art==="fehler") ELIO_KV.st=null; elioKvZeig(); },
         kvlos:t=>{ elioKvLos(); },
         kvladen:t=>{ const e=ELIO_KV.erg[+t.dataset.i]; if(e) elioKvLaden(e); },
-        kvauf:t=>{ const e=ELIO_KV.erg[+t.dataset.i]; if(e&&e.aid) elioAusOeffnen(e.aid); },
+        kvauf:t=>{ const e=ELIO_KV.erg[+t.dataset.i]; if(e) elioKvAnsehen(e); },
         kvfrag:t=>{ const e=ELIO_KV.erg[+t.dataset.i]; if(!e) return; ELIO_KV.erg.forEach(x=>{ if(x!==e&&!x.flauf) x.frag=0; }); e.frag=e.frag?0:1; e.fmeld=""; ELIO_KV._fokus=e.frag; elioKvZeig(); },
         kvfragsend:t=>{ elioKvFragSenden(+t.dataset.i); },
         kvchat:t=>{ const e=ELIO_KV.erg[+t.dataset.i]; if(e) elioKvZumChat(e); },

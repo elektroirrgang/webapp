@@ -3,6 +3,7 @@
     :root{--elio-kvf:#4338A8}
     @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--elio-kvf:#C0BAFF}}
     :root[data-theme="dark"]{--elio-kvf:#C0BAFF}
+    .elio-kvkopf{min-height:49px}
     .elio-kvw{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
     .elio-kv{--kv:var(--elio-kvf);flex:1;min-height:0;overflow:auto;padding:6px 16px 96px;display:flex;flex-direction:column;gap:8px;scrollbar-gutter:stable}
     .elio-kv>*{flex:none}
