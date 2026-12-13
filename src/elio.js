@@ -599,12 +599,12 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       r.readAsDataURL(f); return; }
     /* Word, alte Office-Formate, OpenOffice, E-Mail, Kontakt, GAEB, ETS-Projekt, ZIP (src/elio/module/dateiformate.js) */
     if(typeof elioDfKann==="function"&&elioDfKann(ext)){ if(size>50*1024*1024){ e.hinweis="Datei zu groß zum Lesen (über 50 MB)."; res(e); return; }
-      elioDfLesen(f,ext).then(x=>{ if(x){ e.lesen=x.lesen||""; e.art=x.art||""; if(x.hinweis) e.hinweis=x.hinweis; if(x.pdfs&&x.pdfs.length) e.pdfs=x.pdfs; if(x.bilder&&x.bilder.length) e.bilder=x.bilder; } res(e); }); return; }
+      elioDfLesen(f,ext).then(x=>{ if(x){ if(x.gesperrt){ e.gesperrt=true; e._f=f; e.art=x.art||""; e.hinweis=x.hinweis||""; res(e); return; } e.lesen=x.lesen||""; e.art=x.art||""; if(x.hinweis) e.hinweis=x.hinweis; if(x.pdfs&&x.pdfs.length) e.pdfs=x.pdfs; if(x.bilder&&x.bilder.length) e.bilder=x.bilder; } res(e); }); return; }
     res(e); /* sonstige: nur Name (noch nicht auslesbar) */
   }); }
   function elioDatei(){ elioPop(null);
     const inp=document.createElement("input"); inp.type="file"; inp.multiple=true;
-    inp.onchange=()=>{ Array.from(inp.files||[]).forEach(f=>{ elioDateiAufnehmen(f).then(e=>{ ELIO.dateien.push(e); elioFiles(); elioRunter(); }); }); };
+    inp.onchange=()=>{ Array.from(inp.files||[]).forEach(f=>{ elioDateiAufnehmen(f).then(e=>{ ELIO.dateien.push(e); elioFiles(); elioRunter(); if(e.gesperrt&&typeof elioDfPwAuf==="function") elioDfPwAuf(ELIO.dateien.length-1); }); }); };
     inp.click(); }
   /* Dateityp -> Kürzel + Farbe fürs Icon-Kästchen */
   /* Typ-Symbole (farbige Glyphen wie bei ChatGPT) */
@@ -628,12 +628,12 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   function elioDateiTyp(name){ const e=(String(name||"").split(".").pop()||"").toLowerCase(); const m=ELIO_FMAP[e]||[G_FILE,"#64748B"]; return {svg:m[0],farbe:m[1]}; }
   function elioFiles(){ const el=document.getElementById("elio-files"); if(!el) return;
     el.innerHTML=ELIO.dateien.map((d,i)=>{ const t=elioDateiTyp(d.name);
-      return `<div class="elio-file" data-elio="dateivoll" data-i="${i}" role="button" title="Vorschau"><span class="fic" style="color:${t.farbe}">${t.svg}</span><button class="fx" data-elio="dateiweg" data-i="${i}" aria-label="Entfernen">${XMINI}</button><span class="fmeta"><b>${esc0(d.name)}</b></span></div>`; }).join(""); elioHat(); }
+      return `<div class="elio-file" data-elio="dateivoll" data-i="${i}" role="button" title="Vorschau"><span class="fic" style="color:${t.farbe}">${t.svg}</span><button class="fx" data-elio="dateiweg" data-i="${i}" aria-label="Entfernen">${XMINI}</button><span class="fmeta"><b>${esc0(d.name)}</b>${d.gesperrt?`<small class="elio-fgesp">Passwort nötig</small>`:""}</span></div>`; }).join(""); elioHat(); }
   /* Dateien anhaengen (von Drag&Drop); Bilder -> Vorschau, Rest -> Datei-Karte */
   function elioAnhaengen(list){ const fs=Array.from(list||[]); if(!fs.length) return;
     fs.forEach(f=>{ const t=(f&&f.type)||"";
       if(t.indexOf("image/")===0){ elioBildAufnehmen(f).then(url=>{ if(url){ ELIO.bilder.push(url); elioThumbs(); elioRunter(); } }); }
-      else { elioDateiAufnehmen(f).then(e=>{ ELIO.dateien.push(e); elioFiles(); elioRunter(); }); }
+      else { elioDateiAufnehmen(f).then(e=>{ ELIO.dateien.push(e); elioFiles(); elioRunter(); if(e.gesperrt&&typeof elioDfPwAuf==="function") elioDfPwAuf(ELIO.dateien.length-1); }); }
     }); }
   /* Drag&Drop: Dateien ins Fenster ziehen (v. a. Desktop) */
   function elioDnD(){ const p=document.getElementById("elio-panel"); if(!p||p._dnd) return; p._dnd=1; let tief=0;
@@ -768,7 +768,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   function elioSichern(){ if(!ELIO.verlauf.length) return; if(ELIO.chatId&&elioWegAlle()[String(ELIO.chatId)]) return;   /* gelöschte Chats nie wieder anlegen */
     const id=ELIO.chatId||("c"+Date.now()); ELIO.chatId=id;
     const erste=ELIO.verlauf.find(m=>m.von==="ich"); const titel=((erste&&elioBezugTeil(erste.text)[0])||"Gespräch").slice(0,48)||"Foto-Frage";
-    const verlauf=ELIO.verlauf.filter(m=>!m.lade).map(m=>({von:m.von,text:(m.von==="elio")?(m.voll||m.text):m.text,quellen:m.quellen||null,aktion:m.aktion||null,ausgaben:m.ausgaben||null,karten:m.karten||null,schritte:m.schritte||null,dauer:m.dauer||null,abgebrochen:!!m.abgebrochen,z:m.z||null,bew:m.bew||null,bewGrund:m.bewGrund||null,rmId:m.rmId||null,reakt:m.reakt||null,reaktElio:m.reaktElio||null,bilder:m.bilder||null,dateien:m.dateien?m.dateien.map(d=>{ const {pdfs,bilder,...r}=d||{}; return r; }):null,fehler:!!m.fehler,zustimmung:!!m.zustimmung,vorschau:!!m.vorschau,gu:m.gu||null}));
+    const verlauf=ELIO.verlauf.filter(m=>!m.lade).map(m=>({von:m.von,text:(m.von==="elio")?(m.voll||m.text):m.text,quellen:m.quellen||null,aktion:m.aktion||null,ausgaben:m.ausgaben||null,karten:m.karten||null,schritte:m.schritte||null,dauer:m.dauer||null,abgebrochen:!!m.abgebrochen,z:m.z||null,bew:m.bew||null,bewGrund:m.bewGrund||null,rmId:m.rmId||null,reakt:m.reakt||null,reaktElio:m.reaktElio||null,bilder:m.bilder||null,dateien:m.dateien?m.dateien.map(d=>{ const {pdfs,bilder,_f,...r}=d||{}; return r; }):null,fehler:!!m.fehler,zustimmung:!!m.zustimmung,vorschau:!!m.vorschau,gu:m.gu||null}));
     const alt=ELIO.chats.find(c=>c.id===id), ger=Array.from(new Set([...((alt&&alt.geraete)||[]),elioGeraet()]));
     /* Nur wenn sich wirklich etwas geändert hat, rückt der Chat nach oben (Max 11.12.2026: beim bloßen Wechseln sprang die Liste) */
     const sigV=V=>JSON.stringify((V||[]).map(m=>[m.von,m.text||"",(m.bilder||[]).length,(m.dateien||[]).length,(m.ausgaben||[]).length])), gleich=!!alt&&sigV(alt.verlauf)===sigV(verlauf), bezGleich=!!alt&&JSON.stringify(alt.bezug||null)===JSON.stringify(ELIO.bezug||null);
@@ -2852,7 +2852,8 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(a==="foto"){ elioFoto(t.dataset.cap); return; }
     if(a==="datei"){ elioDatei(); return; }
     if(a==="bildvoll"){ elioBildVoll(t.dataset.i); return; }
-    if(a==="dateivoll"){ elioDateiVoll(t.dataset.i); return; }
+    if(a==="dateivoll"){ const d=ELIO.dateien[+t.dataset.i]; if(d&&d.gesperrt&&typeof elioDfPwAuf==="function"){ elioDfPwAuf(t.dataset.i); return; } elioDateiVoll(t.dataset.i); return; }
+    if(a==="dfpwok"){ elioDfPwOk(t.dataset.i); return; }
     if(a==="msgdatei"){ elioDMenuZu(); if(POP){ const m=ELIO.verlauf[+t.dataset.mi], d=m&&m.dateien&&m.dateien[+t.dataset.fi]; if(d){ elioSeiteAuf({typ:"datei",titel:d.name,d,key:"d"+t.dataset.mi+"-"+t.dataset.fi}); return; } } elioMsgDatei(t.dataset.mi,t.dataset.fi); return; }
     if(a==="dvollzu"){ elioDVollZu(); return; }
     if(a==="dopen"){ try{ window.open(t.dataset.url,"_blank","noopener"); }catch(e){} return; }

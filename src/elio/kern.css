@@ -387,6 +387,9 @@
     .elio-dfh{display:flex;gap:8px;align-items:flex-start;background:#FDF0D5;color:#5C3B00;border-radius:12px;padding:10px 12px;font-size:13px}
     @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .elio-dfh{background:#3D2E10;color:#F6D58E} }
     :root[data-theme="dark"] .elio-dfh{background:#3D2E10;color:#F6D58E}
+    .elio-fgesp{display:flex;align-items:center;gap:6px;font-size:12px;color:#9A5B00}.elio-fgesp::before{content:"";width:7px;height:7px;border-radius:4px;background:#F59E0B;flex:none}
+    .elio-df-pwf{color:#B4232F!important;margin:10px 0 0!important}
+    @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .elio-fgesp{color:#F6C15B} }
     /*ELIO_MODULE_CSS*/
     /* Werkzeugleiste unten (wie Claude) */
     .elio-pille{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:2px;padding:4px;border-radius:14px;background:var(--surface,#fff);box-shadow:0 6px 22px rgba(0,0,0,.14),0 1px 3px rgba(0,0,0,.08);max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}

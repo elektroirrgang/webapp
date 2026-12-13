@@ -25,7 +25,7 @@
     if(!_elioDfXlsP) _elioDfXlsP=new Promise((ok,no)=>{ const s=document.createElement("script"); s.src=new URL("../vendor/xlsx-core-0.18.5.min.js",document.baseURI).href;
       s.onload=()=>ok(window.XLSX); s.onerror=()=>{ _elioDfXlsP=null; no(new Error("xlsx")); }; document.head.appendChild(s); });
     return _elioDfXlsP; }
-  async function elioDfZip(bytes){ const Z=await elioZipLib(), rd=new Z.ZipReader(new Z.Uint8ArrayReader(bytes)), E=await rd.getEntries(); const by={};
+  async function elioDfZip(bytes,opt){ const Z=await elioZipLib(), rd=new Z.ZipReader(new Z.Uint8ArrayReader(bytes),opt||{}), E=await rd.getEntries(); const by={};
     E.forEach(e=>{ by[e.filename.replace(/^\//,"")]=e; });
     return {Z,rd,E,by,txt:async n=>by[n]&&!by[n].directory?await by[n].getData(new Z.TextWriter()):"",bin:async e=>await e.getData(new Z.Uint8ArrayWriter())}; }
   const elioDfB64=u=>{ let s=""; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(s); };
@@ -107,12 +107,26 @@
     const lang=elioDfTags(doc,"Item").slice(0,60).map(it=>{ const d=txt(elioDfTags(it,"DetailTxt")[0])||txt(elioDfTags(it,"CompleteText")[0]); return d&&d.length>160?`- **${oz(it)}:** ${d.slice(0,900)}`:""; }).filter(Boolean);
     return {lesen:elioDfKurz((kopf?`**Projekt:** ${kopf}\n\n`:"")+`**${R.length} Positionen**\n\n`+elioDfTabelle([["OZ","Menge","Einheit","Kurztext"],...R],500,4)+(lang.length?"\n\n## Langtexte (Auszug)\n\n"+lang.join("\n"):"")),art:"GAEB-Leistungsverzeichnis"}; }
   /* ---- ETS-Projekt (knxproj): Gruppenadressen, Geräte, Gebäude ---- */
-  async function elioDfKnx(bytes){ const A=await elioDfZip(bytes); let pz=null, P=null, hinweis="";
+  /* ETS-Passwort → ZIP-Passwort: ab ETS6 (Schema 21) PBKDF2-HMAC-SHA256 über das Passwort in UTF-16LE, Salz „21.project.ets.knx.org“,
+     65536 Runden, 32 Byte, Base64 (wie die Bibliothek xknxproject); ältere ETS nehmen das Passwort direkt. Bleibt nur im Speicher. */
+  async function elioDfKnxZipPw(pw,schema){ if(!(schema>=21)) return pw;
+    const enc=new Uint8Array(pw.length*2); for(let i=0;i<pw.length;i++){ const c=pw.charCodeAt(i); enc[2*i]=c&255; enc[2*i+1]=c>>8; }
+    const key=await crypto.subtle.importKey("raw",enc,"PBKDF2",false,["deriveBits"]);
+    const bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:new TextEncoder().encode("21.project.ets.knx.org"),iterations:65536},key,256);
+    return btoa(String.fromCharCode(...new Uint8Array(bits))); }
+  async function elioDfKnx(bytes,passwort){ const A=await elioDfZip(bytes); let pz=null, P=null, hinweis="";
     const proj=A.E.find(e=>/^P-[0-9A-F]+\/0\.xml$/i.test(e.filename));
     if(proj){ P={txt:A.txt, pfad:proj.filename.replace(/0\.xml$/,"")}; }
     else { const inner=A.E.find(e=>/^P-[0-9A-F]+\.zip$/i.test(e.filename));
-      if(inner){ if(inner.encrypted){ hinweis="Das ETS-Projekt ist mit einem Passwort geschützt – Elio kann es so nicht lesen. In der ETS ohne Passwort exportieren oder die Gruppenadressen als CSV/XML exportieren."; }
-        else { pz=await elioDfZip(await A.bin(inner)); const f=pz.E.find(e=>/(^|\/)0\.xml$/.test(e.filename)); if(f) P={txt:pz.txt,pfad:f.filename.replace(/0\.xml$/,"")}; } } }
+      if(inner){ const innen=await A.bin(inner);
+        let probe=await elioDfZip(innen); const geschuetzt=probe.E.some(e=>e.encrypted); await probe.rd.close();
+        if(geschuetzt&&!passwort){ await A.rd.close(); return {lesen:"",art:"ETS-Projekt",gesperrt:true,hinweis:"Mit Passwort geschützt – zum Entsperren die Datei antippen."}; }
+        if(geschuetzt){ const m=/project\/(\d+)/.exec(await A.txt("knx_master.xml")), schema=m?+m[1]:21;
+          pz=await elioDfZip(innen,{password:await elioDfKnxZipPw(passwort,schema)});
+          const f0=pz.E.find(e=>/(^|\/)0\.xml$/.test(e.filename));
+          try{ if(f0) await pz.txt(f0.filename); }catch(e){ await pz.rd.close(); await A.rd.close(); return {lesen:"",art:"ETS-Projekt",gesperrt:true,falsch:true,hinweis:"Das Passwort stimmt nicht."}; } }
+        else pz=await elioDfZip(innen);
+        const f=pz.E.find(e=>/(^|\/)0\.xml$/.test(e.filename)); if(f) P={txt:pz.txt,pfad:f.filename.replace(/0\.xml$/,"")}; } }
     if(!P){ await A.rd.close(); return {lesen:"_(Projekt nicht lesbar)_",art:"ETS-Projekt",hinweis:hinweis||"Im ETS-Projekt wurden keine Projektdaten gefunden."}; }
     const doc=elioDfXml(await P.txt(P.pfad+"0.xml")), info=elioDfXml(await P.txt(P.pfad+"project.xml"));
     const pname=((elioDfTags(info,"ProjectInformation")[0]||{getAttribute:()=>""}).getAttribute("Name"))||"";
@@ -163,11 +177,22 @@
     if(ext==="eml") return elioDfEml(bytes);
     if(ext==="vcf") return elioDfVcf(bytes);
     if(ELIO_DF_GAEB.test(ext)) return elioDfGaeb(bytes,ext);
-    if(ext==="knxproj") return elioDfKnx(bytes);
+    if(ext==="knxproj") return elioDfKnx(bytes,arguments[2]);
     if(ext==="zip") return elioDfZipArchiv(bytes);
     return null; }
   async function elioDfLesen(f,ext){ try{ const bytes=new Uint8Array(await f.arrayBuffer()); return await elioDfLesenBytes(bytes,ext); }catch(e){ console.warn("Datei lesen",ext,e); return {lesen:"",art:ext.toUpperCase(),hinweis:"Die Datei konnte nicht gelesen werden ("+(e&&e.message||e)+")."}; } }
   /* Vorschau im Chat/Seitenbereich: derselbe Satz wie Elios Antworten (Überschriften, Listen, Tabellen) */
   function elioDfVorschau(d){ return `<div class="elio-txt elio-dfv">${d.hinweis?`<p class="elio-dfh">${esc0(d.hinweis)}</p>`:""}${elioAbsatz0(d.lesen||"")}</div>`; }
   /* Für die automatischen Tests */
-  window.ElioDateiLesen=async(name,bytes)=>{ const ext=(String(name).split(".").pop()||"").toLowerCase(); const r=await elioDfLesenBytes(new Uint8Array(bytes),ext); return r&&{lesen:r.lesen,art:r.art,hinweis:r.hinweis||"",pdfs:(r.pdfs||[]).length,bilder:(r.bilder||[]).length}; };
+  window.ElioDateiLesen=async(name,bytes,pw)=>{ const ext=(String(name).split(".").pop()||"").toLowerCase(); const r=await elioDfLesenBytes(new Uint8Array(bytes),ext,pw); return r&&{lesen:r.lesen,art:r.art,hinweis:r.hinweis||"",gesperrt:!!r.gesperrt,falsch:!!r.falsch,pdfs:(r.pdfs||[]).length,bilder:(r.bilder||[]).length}; };
+  /* Passwort-Dialog für geschützte ETS-Projekte (im Stil der App-Dialoge). Das Passwort wird nicht gespeichert und nie an die KI geschickt. */
+  function elioDfPwAuf(i){ const d=ELIO.dateien[+i]; if(!d) return;
+    elioAppDlg("ETS-Projekt entsperren",`<p class="meta" style="margin:0 0 14px">„${esc0(d.name)}“ ist mit einem Projektpasswort geschützt. Das Passwort bleibt auf diesem Gerät und wird nicht gespeichert.</p>
+      <div class="tf fl"><input id="elio-df-pw" type="password" autocomplete="off" placeholder=" " data-i="${+i}"><label for="elio-df-pw">Projektpasswort</label></div><p class="meta elio-df-pwf" id="elio-df-pwf" hidden></p>`,
+      `<button class="btn-text" data-elio="dlgzu">Abbrechen</button><button class="btn-text" data-elio="dfpwok" data-i="${+i}">Entsperren</button>`);
+    const inp=document.getElementById("elio-df-pw"); if(inp) inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); elioDfPwOk(i); } }); }
+  async function elioDfPwOk(i){ const d=ELIO.dateien[+i], inp=document.getElementById("elio-df-pw"), fe=document.getElementById("elio-df-pwf"), k=document.querySelector('#elio-dlg [data-elio="dfpwok"]'); if(!d||!inp||!d._f) return;
+    const pw=inp.value; if(!pw){ inp.focus(); return; } if(k){ k.disabled=true; k.textContent="Entsperrt …"; }
+    let r=null; try{ r=await elioDfLesenBytes(new Uint8Array(await d._f.arrayBuffer()),"knxproj",pw); }catch(e){ r={gesperrt:true,falsch:true}; }
+    if(!r||r.gesperrt){ if(k){ k.disabled=false; k.textContent="Entsperren"; } if(fe){ fe.hidden=false; fe.textContent=r&&r.falsch?"Das Passwort stimmt nicht.":"Das Projekt konnte nicht geöffnet werden."; } inp.select(); return; }
+    d.lesen=r.lesen; d.art=r.art; d.hinweis=r.hinweis||""; d.gesperrt=false; delete d._f; elioDlgZu(); elioFiles(); }
