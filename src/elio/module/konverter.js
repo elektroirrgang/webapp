@@ -188,7 +188,7 @@
   elioModul({ art:"konverter", reihe:45, ausgabe:false, name:"Konverter", farbe:ELIO_KONV_FARBE, glyph:sv(ELIO_KONV_GLYPH),
     slash:[{reihe:45,eintrag:()=>["konverter","Konverter","Datei rein, Zielformat wählen, fertige Datei raus",()=>elioKonvKachel(),{elio:"konvneu"},"umwandeln konvertieren format pdf excel word csv bild png jpg text"]}],
     reiter:{ typ:"konv", neu:"konvneu", farbe:ELIO_KONV_FARBE,
-      plus:()=>`<button class="elio-mi" data-elio="konvneu">${elioKonvKachel()}<span>Konverter</span></button>`,
+      plus:()=>`<button class="elio-mi" data-elio="konvneu">${sv(ELIO_KONV_GLYPH)}<span>Konverter</span></button>`,
       html:r=>elioKvHTML(),
       nach:akt=>elioKvNach(),
       laden:r=>{ if(r.erg&&!ELIO_KV.erg.length) ELIO_KV.erg=r.erg.filter(e=>e&&e.aid).slice(0,30); return {typ:"konv",titel:"Konverter",key:"konv",erg:ELIO_KV.erg.filter(e=>e.aid)}; },

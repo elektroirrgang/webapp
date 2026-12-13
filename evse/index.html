@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.378">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.379">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7492,7 +7492,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.378 · 13.12.2026";
+const APP_VERSION="1.97.379 · 13.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -15894,9 +15894,11 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-hbbuch .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.elio-hbbuch .chips::-webkit-scrollbar{display:none}
     .elio-hbbuch .chips .chip{flex:none}
     /* Konverter (Max 13.12.2026): Datei rein, Zielformat wählen, fertige Datei raus */
-    .elio-kv{--kv:#4F46E5;flex:1;min-height:0;overflow:auto;padding:6px 16px 40px;display:flex;flex-direction:column;gap:8px;scrollbar-gutter:stable}
-    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .elio-kv{--kv:#A5B4FC}}
-    :root[data-theme="dark"] .elio-kv{--kv:#A5B4FC}
+    /* Farbe aus Max' Symbol (Datei-Converter-Wechselpfeile.svg): hell #4338A8, dunkel #C0BAFF – für Kachel, Reiter und Konverter */
+    :root{--elio-kvf:#4338A8}
+    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--elio-kvf:#C0BAFF}}
+    :root[data-theme="dark"]{--elio-kvf:#C0BAFF}
+    .elio-kv{--kv:var(--elio-kvf);flex:1;min-height:0;overflow:auto;padding:6px 16px 40px;display:flex;flex-direction:column;gap:8px;scrollbar-gutter:stable}
     .elio-kv>*{flex:none}
     .elio-kvh{font:700 11.5px var(--font);color:var(--on-sv);text-transform:uppercase;letter-spacing:.4px;margin:10px 4px 0}
     .elio-kvdrop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;border:0;border-radius:18px;background:var(--rf,var(--sc-high));color:var(--on-surface);font:600 14px var(--font);cursor:pointer;padding:20px}
@@ -18940,8 +18942,8 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   const elioArtNeu=art=>{ const m=elioModulVon(art)||elioAusgabeModule()[0]; return [m.name,m.farbe,m.glyph]; };
   const elioKachel=(farbe,svg)=>`<span class="elio-fk" style="--fk:${farbe}">${svg}</span>`;
   /* Konverter (Max 13.12.2026): ein Symbol für alles, was eine Datei in ein anderes Format bringt – ob Elio dabei rechnet,
-     liest oder nur umwandelt, entscheidet Elio selbst. Blatt mit Pfeilen hin und her, Farbe Indigo. */
-  const ELIO_KONV_FARBE="#4F46E5", ELIO_KONV_GLYPH='<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 12.5h7l-2-2M15.5 16.5h-7l2 2"/>';
+     liest oder nur umwandelt, entscheidet Elio selbst. */
+  const ELIO_KONV_FARBE="var(--elio-kvf,#4338A8)", ELIO_KONV_GLYPH='<path d="M4.5 8h15m-4-4 4 4-4 4M19.5 16h-15m4-4-4 4 4 4" stroke-width="1.8"/>';   /* Wechselpfeile von Max (Datei-Converter-Wechselpfeile.svg, 13.12.2026) */
   const elioKonvKachel=()=>elioKachel(ELIO_KONV_FARBE,sv(ELIO_KONV_GLYPH));
   function elioAusgaben(){ const A=[]; ELIO.verlauf.forEach((m,mi)=>{ (m.bilder||[]).forEach((u,bi)=>A.push({h:`<button class="elio-mi" data-elio="msgbild" data-mi="${mi}" data-bi="${bi}"><img class="elio-mthumb" src="${esc0(u)}" alt=""><span>Foto ${bi+1}</span></button>`}));
       (m.dateien||[]).forEach((d,fi)=>{ const t=elioDateiTyp(d.name); A.push({h:`<button class="elio-mi" data-elio="msgdatei" data-mi="${mi}" data-fi="${fi}">${elioKachel(t.farbe,t.svg)}<span>${esc0(d.name)}</span><small>${esc0(elioGroesse(d.size))}</small></button>`}); }); });
@@ -21893,7 +21895,7 @@ Andere Funktionen gibt es nicht – rechne nichts in Texte hinein; Formeln nur a
   elioModul({ art:"konverter", reihe:45, ausgabe:false, name:"Konverter", farbe:ELIO_KONV_FARBE, glyph:sv(ELIO_KONV_GLYPH),
     slash:[{reihe:45,eintrag:()=>["konverter","Konverter","Datei rein, Zielformat wählen, fertige Datei raus",()=>elioKonvKachel(),{elio:"konvneu"},"umwandeln konvertieren format pdf excel word csv bild png jpg text"]}],
     reiter:{ typ:"konv", neu:"konvneu", farbe:ELIO_KONV_FARBE,
-      plus:()=>`<button class="elio-mi" data-elio="konvneu">${elioKonvKachel()}<span>Konverter</span></button>`,
+      plus:()=>`<button class="elio-mi" data-elio="konvneu">${sv(ELIO_KONV_GLYPH)}<span>Konverter</span></button>`,
       html:r=>elioKvHTML(),
       nach:akt=>elioKvNach(),
       laden:r=>{ if(r.erg&&!ELIO_KV.erg.length) ELIO_KV.erg=r.erg.filter(e=>e&&e.aid).slice(0,30); return {typ:"konv",titel:"Konverter",key:"konv",erg:ELIO_KV.erg.filter(e=>e.aid)}; },
