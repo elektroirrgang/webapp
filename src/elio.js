@@ -599,7 +599,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       r.readAsDataURL(f); return; }
     /* Word, alte Office-Formate, OpenOffice, E-Mail, Kontakt, GAEB, ETS-Projekt, ZIP (src/elio/module/dateiformate.js) */
     if(typeof elioDfKann==="function"&&elioDfKann(ext)){ if(size>50*1024*1024){ e.hinweis="Datei zu groß zum Lesen (über 50 MB)."; res(e); return; }
-      elioDfLesen(f,ext).then(x=>{ if(x){ if(x.gesperrt){ e.gesperrt=true; e._f=f; e.art=x.art||""; e.hinweis=x.hinweis||""; res(e); return; } e.lesen=x.lesen||""; e.art=x.art||""; if(x.hinweis) e.hinweis=x.hinweis; if(x.pdfs&&x.pdfs.length) e.pdfs=x.pdfs; if(x.bilder&&x.bilder.length) e.bilder=x.bilder; if(x.bildNamen&&x.bildNamen.length) e.bildNamen=x.bildNamen; } res(e); }); return; }
+      elioDfLesen(f,ext).then(x=>{ if(x){ if(x.gesperrt){ e.gesperrt=true; e._f=f; e.art=x.art||""; e.hinweis=x.hinweis||""; res(e); return; } e.lesen=x.lesen||""; e.art=x.art||""; if(x.hinweis) e.hinweis=x.hinweis; if(x.pdfs&&x.pdfs.length) e.pdfs=x.pdfs; if(x.bilder&&x.bilder.length) e.bilder=x.bilder; if(x.bildNamen&&x.bildNamen.length) e.bildNamen=x.bildNamen; if(ext==="zip"&&typeof elioZipMerken==="function"){ e.zid="z"+Date.now().toString(36)+Math.random().toString(36).slice(2,7); elioZipMerken(e.zid,f); } } res(e); }); return; }
     res(e); /* sonstige: nur Name (noch nicht auslesbar) */
   }); }
   function elioDatei(){ elioPop(null);
@@ -1937,7 +1937,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     const stand=akt&&akt.typ==="datei"?akt.id+"|"+JSON.stringify(akt.zip||null)+"|"+(akt.zoom||0):null, gleich=!!(stand&&SI.dataset.mount===akt.id&&SI.dataset.stand===stand&&SI.firstChild);
     if(gleich){ /* unverändert – nichts anfassen */ }
     else if(!(akt&&akt.typ==="aus"&&SI.dataset.mount===akt.id&&SI.firstChild)){ SI.dataset.stand=stand||""; elioAusAbbau(); SI.innerHTML=akt?elioReiterInhalt(akt):elioSeiteLeerHTML(); SI.dataset.mount=akt?akt.id:""; SI.classList.toggle("aus",!!(akt&&akt.typ==="aus")); if(akt&&akt.typ==="aus") elioAusNach(akt); }
-    if(akt&&akt.typ==="datei"&&!gleich) elioReiterNach(akt);
+    if(akt&&akt.typ==="datei"&&!gleich){ elioReiterNach(akt); if(typeof elioZipNach==="function") elioZipNach(SI); }
     if(akt&&(akt.typ==="bild"||(akt.typ==="datei"&&akt.d&&akt.d.b64&&/^image\//.test(akt.d.media||"")))) elioBildNach(akt);
     ELIO_MODULE.forEach(m=>{ if(m.reiter&&m.reiter.nach) m.reiter.nach(akt); });
     elioGriff(); elioKopfFill(); elioUiSichern(); }
@@ -2887,9 +2887,10 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(a==="datei"){ elioDatei(); return; }
     if(a==="bildvoll"){ elioBildVoll(t.dataset.i); return; }
     /* ZIP-Verzeichnis: Ordner wechseln / Datei öffnen – im Seitenbereich (Reiter) oder in der Vorschau (Handy, iPad) */
+    if(a==="zipladen"){ elioZipLaden(t.dataset.zid,t.dataset.p).then(b=>{ if(b) elioDownload(b,String(t.dataset.p).split("/").pop()); else if(typeof toast==="function") toast("Datei nicht verfügbar"); }); return; }
     if(a==="zipdir"||a==="zipdatei"){ const p=t.dataset.p||"", pv=t.closest("#elio-pvzip");
       const neu=a==="zipdir"?{p,d:null}:{p:p.includes("/")?p.slice(0,p.lastIndexOf("/")+1):"",d:p};
-      if(pv&&ELIO._pvZip){ Object.assign(ELIO._pvZip,{p:neu.p,datei:neu.d}); pv.innerHTML=elioZipHTML(ELIO._pvZip.d,neu.p,neu.d); const sc=pv.closest("#pvSeiten")||pv.parentElement; if(sc) sc.scrollTop=0; return; }
+      if(pv&&ELIO._pvZip){ Object.assign(ELIO._pvZip,{p:neu.p,datei:neu.d}); pv.innerHTML=elioZipHTML(ELIO._pvZip.d,neu.p,neu.d); elioZipNach(pv); const sc=pv.closest("#pvSeiten")||pv.parentElement; if(sc) sc.scrollTop=0; return; }
       const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); if(r&&r.typ==="datei"){ r.zip=neu; elioSeiteFill(); const b=document.querySelector("#elio-seite .elio-rzip"); if(b) b.scrollTop=0; } return; }
     if(a==="dateivoll"){ const d=ELIO.dateien[+t.dataset.i]; if(d&&d.gesperrt&&typeof elioDfPwAuf==="function"){ elioDfPwAuf(t.dataset.i); return; } elioDateiVoll(t.dataset.i); return; }
     if(a==="dfpwok"){ elioDfPwOk(t.dataset.i); return; }
