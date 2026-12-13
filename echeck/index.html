@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.343">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.344">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -12087,6 +12087,29 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     :where(html:not(.elio-popout)) .elio-draw .elio-dk {display:none}
     /* Max 13.12.2026: eingeklappte Seitenleiste warf ihren Schatten links in die Seite */
     :where(html:not(.elio-popout)) .elio-draw:not(.auf) {box-shadow:none}
+    /* Max 13.12.2026 (Vergleich mit der Claude-App am Samsung): Seitenleiste größer – Logo, Einträge, Symbole, Schrift;
+       kein dauerhaftes ⋮ an Chats – das Menü kommt durch langes Drücken auf den Chat. Filter bleibt sichtbar. */
+    :where(html:not(.elio-popout)) .elio-dlogo {height:64px;padding-left:24px}
+    :where(html:not(.elio-popout)) .elio-dlogo img {height:30px}
+    :where(html:not(.elio-popout)) .elio-draw .elio-di {height:54px;width:calc(100% - 20px);margin:0 10px;padding:0 16px;gap:16px;border-radius:27px;font:500 17px var(--font,system-ui,sans-serif)}
+    :where(html:not(.elio-popout)) .elio-draw .elio-di>svg,:where(html:not(.elio-popout)) .elio-nav .elio-di .ic {width:26px!important;height:26px!important}
+    :where(html:not(.elio-popout)) .elio-dlist .elio-di {height:50px;font-weight:400;font-size:16.5px}
+    :where(html:not(.elio-popout)) .elio-dlist .elio-di>svg {width:22px!important;height:22px!important}
+    :where(html:not(.elio-popout)) .elio-dlist .elio-chatmenu {display:none!important}
+    :where(html:not(.elio-popout)) .elio-dlist .elio-di {-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+    :where(html:not(.elio-popout)) .elio-dlist .elio-di.gedrueckt {background:color-mix(in srgb,var(--on-surface) 14%,transparent)}
+    :where(html:not(.elio-popout)) .elio-draw .elio-dkopf {height:40px;margin:8px 10px 2px;padding:0 6px 0 16px;border-radius:20px;font-size:15px}
+    :where(html:not(.elio-popout)) .elio-dkm {width:36px;height:36px;border-radius:18px}:where(html:not(.elio-popout)) .elio-dkm svg {width:22px;height:22px}
+    :where(html:not(.elio-popout)) .elio-draw .elio-dsub {font-size:13px;margin:10px 10px 2px}
+    :where(html:not(.elio-popout)) .elio-pfz {margin:0 10px}
+    :where(html:not(.elio-popout)) .elio-pfz .elio-prof {height:60px!important;gap:14px!important}
+    :where(html:not(.elio-popout)) .elio-pfz .elio-pav {width:40px!important;height:40px!important;font-size:14px!important}
+    :where(html:not(.elio-popout)) .elio-pfz .elio-pinfo b {font-size:17px!important}
+    :where(html:not(.elio-popout)) .elio-pfz .elio-gbtn {width:56px;height:56px;border-radius:28px}:where(html:not(.elio-popout)) .elio-pfz .elio-gbtn svg {width:26px;height:26px}
+    :where(html:not(.elio-popout)) .elio-dmenu {border-radius:22px;padding:8px}
+    :where(html:not(.elio-popout)) .elio-dmenu .elio-mi {min-height:52px!important;padding:8px 16px;gap:16px;border-radius:14px;font:500 16px var(--font,system-ui,sans-serif)}
+    :where(html:not(.elio-popout)) .elio-dmenu .elio-mi svg {width:22px;height:22px}
+    :where(html:not(.elio-popout)) .elio-dmenu .elio-mtr {margin:6px 12px}
 /* ---- Desktop ---- */
 /* Elio Desktop (Elio-Fenster am PC, html.elio-popout) – Regeln hier treffen nur den Desktop – wird vom Build in src/elio.js eingesetzt (tools/elio_css.py). */
 .elio-popout .elio-fab,.elio-popout .elio-back {display:none!important}
@@ -14010,7 +14033,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(d) d.classList.toggle("off",!on); if(b) b.title=`${elioGeraet()} · ${on?"verbunden":"gerade nicht erreichbar"}`; }
   addEventListener("resize",()=>{ if(POP&&ELIO.seite&&ELIO._webWin&&!ELIO._webWin.closed){ clearTimeout(ELIO._dockT); ELIO._dockT=setTimeout(elioWebAndock,250); } });
   addEventListener("online",()=>elioGeraetStatus()); addEventListener("offline",()=>elioGeraetStatus());
-  function elioDMenuZu(){ const m=document.getElementById("elio-dmenu"), bk=document.getElementById("elio-dmback"); if(m) m.classList.remove("auf"); if(bk) bk.classList.remove("auf"); ELIO.dm=null; const st=document.getElementById("elio-sltip"); if(st) st.classList.remove("an"); }
+  function elioDMenuZu(){ document.querySelectorAll(".elio-dlist .elio-di.gedrueckt").forEach(x=>x.classList.remove("gedrueckt")); const m=document.getElementById("elio-dmenu"), bk=document.getElementById("elio-dmback"); if(m) m.classList.remove("auf"); if(bk) bk.classList.remove("auf"); ELIO.dm=null; const st=document.getElementById("elio-sltip"); if(st) st.classList.remove("an"); }
   /* kleines Eingabefeld im selben Menü (Umbenennen, Gerätename) – kein System-Dialog */
   function elioDMenuEingabe(titel,wert,ph,ok){ const m=document.getElementById("elio-dmenu"); if(!m) return;
     m.innerHTML=`<div class="elio-mkopf">${esc0(titel)}</div><div class="elio-mein"><input id="elio-dmein" type="text" value="${esc0(wert||"")}" placeholder="${esc0(ph||"")}" autocomplete="off"></div>
@@ -17146,6 +17169,15 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
   document.addEventListener("mousedown",e=>{ if(e.target.closest&&e.target.closest(".elio-pille,.elio-dmenu [data-p]")) e.preventDefault(); });
   document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest(".elio-dm-eplus [data-elio],.elio-dm-emod [data-elio],.elio-dm-eplug [data-elio]"); if(t&&t.dataset.elio!=="plug2") setTimeout(elioDMenuZu,0); });
   /* Untermenü nach oben aufklappen, wenn unten kein Platz ist (Eingabefeld unten im Chat) */
+  /* mobil: Chat in der Seitenleiste lange drücken öffnet sein Menü (wie in der Claude-App, statt dauerhaftem ⋮) – Max 13.12.2026 */
+  if(!POP){ let T=0, x0=0, y0=0, lp=0;
+    document.addEventListener("touchstart",e=>{ const r=e.target.closest&&e.target.closest('.elio-dlist .elio-di[data-elio="chat"]'); clearTimeout(T); if(!r||e.touches.length!==1) return; x0=e.touches[0].clientX; y0=e.touches[0].clientY;
+      T=setTimeout(()=>{ lp=Date.now(); r.classList.add("gedrueckt"); try{ navigator.vibrate&&navigator.vibrate(8); }catch(_){}
+        const w=(r.querySelector(".elio-chatmenu")||{}).dataset||{}; ELIO._cm={id:r.dataset.id,wo:w.wo||"rest"}; elioSlMenu("cm",elioChatMenuHTML(r.dataset.id,w.wo||"rest"),r); },480); },{passive:true});
+    document.addEventListener("touchmove",e=>{ if(!T) return; const t=e.touches[0]; if(Math.abs(t.clientX-x0)>10||Math.abs(t.clientY-y0)>10){ clearTimeout(T); T=0; } },{passive:true});
+    document.addEventListener("touchend",()=>{ clearTimeout(T); T=0; },{passive:true});
+    document.addEventListener("contextmenu",e=>{ if(e.target.closest&&e.target.closest(".elio-dlist .elio-di")) e.preventDefault(); });
+    window.addEventListener("click",e=>{ if(lp&&Date.now()-lp<700){ lp=0; e.stopPropagation(); e.preventDefault(); } },true); }
   /* mobil: Untermenüs per Tippen nach unten aufklappen (kein Drüberfahren am Handy) – Max 13.12.2026 */
   document.addEventListener("click",e=>{ if(POP) return; const b=e.target.closest&&e.target.closest(".elio-msubw>.elio-mi"); if(!b) return; const w=b.parentElement, an=!w.classList.contains("auf");
     w.parentElement.querySelectorAll(":scope>.elio-msubw.auf").forEach(x=>x.classList.remove("auf")); w.classList.toggle("auf",an); });
@@ -17763,7 +17795,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.343 · 13.12.2026";
+const APP_VERSION="1.97.344 · 13.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
