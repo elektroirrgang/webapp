@@ -99,6 +99,12 @@ const entwurf=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('dsym_entw
   d=await entwurf(page); const t2=JSON.stringify(d.eigene);
   pr(d.eigene[eid]&&!/script|onmouseover|alert|onerror/.test(t2)&&!d.eigene['eigen-boese1']&&d.gruppen.knx.icon===eid,'Import prüft eigene SVG neu, Schadcode fällt weg');
   await page.click('#dlg [data-act="cancel"]').catch(()=>{});
+  // SVG mit eigener Hintergrundkachel (wie aus dem Symbol-ZIP): Kachel fällt weg, Motiv bleibt sichtbar
+  await page.click('.dsy-gk[data-id="knx"]'); await page.click('[data-act="dsySymbol"]');
+  const [fk]=await Promise.all([page.waitForEvent('filechooser'),page.click('#dlg [data-act="dsyHochladen"]')]); await fk.setFiles(path.join(__dirname,'dateien','knx-projektstapel.svg')); await page.waitForTimeout(600);
+  d=await entwurf(page); const kid=d.gruppen.knx.icon, km=d.eigene[kid]||{};
+  pr(kid!==eid&&km.inner&&!km.inner.includes('<rect')&&(km.inner.match(/<path/g)||[]).length===3&&/Hintergrundkachel entfernt/.test(await page.locator('#toast').innerText()),'Hintergrundkachel im SVG entfernt, drei Pfade bleiben');
+  await page.click('[data-act="dsySymbol"]'); await page.click(`#dlg [data-act="dsyEigenWeg"][data-id="${kid}"]`); await page.waitForTimeout(300); await page.click('#dlg [data-act="cancel"]').catch(()=>{});
   // Entfernen
   await page.click('.dsy-gk[data-id="knx"]'); await page.click('[data-act="dsySymbol"]'); await page.click(`#dlg [data-act="dsyEigenWeg"][data-id="${eid}"]`); await page.waitForTimeout(400);
   d=await entwurf(page); pr(!d.eigene[eid]&&!(d.gruppen.knx&&d.gruppen.knx.icon===eid),'Eigenes Symbol entfernt, KNX fällt zurück');

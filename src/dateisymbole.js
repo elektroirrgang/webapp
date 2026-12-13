@@ -90,13 +90,18 @@ function dsySvgReinigen(text){ if(typeof text!=="string"||!text.trim()) return {
   if(!vb) return {fehler:"Kein viewBox – bitte die Vorlage (24 × 24) nehmen"};
   let n=0; const attrs=el=>{ const o={}; [...el.attributes].forEach(a=>{ if(a.namespaceURI) return; const w=dsyAttrWert(a.localName,a.value); if(w!=null) o[a.localName]=w; });
     String(el.getAttribute("style")||"").split(";").forEach(x=>{ const i=x.indexOf(":"); if(i<0) return; const k=x.slice(0,i).trim(), w=dsyAttrWert(k,x.slice(i+1)); if(w!=null) o[k]=w; }); return o; };
-  const bau=el=>[...el.children].map(c=>{ if(c.namespaceURI!==DSY_SVGNS||!DSY_EL.has(c.localName)) return ""; if(++n>300) return ""; const o=attrs(c);
-    if(c.localName==="g"){ DSY_GEOM.forEach(k=>delete o[k]); const inn=bau(c); return inn?`<g${dsyAttrAus(o)}>${inn}</g>`:""; }
+  /* Hintergrundkachel (Rechteck über die ganze Fläche, z. B. aus dem Symbol-ZIP) fällt weg – die Kachel malt die Seite selbst.
+     Sonst wird sie zur Symbolfarbe und deckt das Motiv zu (Max 13.12.2026: „übernommen, aber man sieht nichts“). */
+  let hg=0; const istHg=(c,o,oben)=>{ if(!oben||c.localName!=="rect"||o.transform||o.fill==="none") return false; const z=k=>+(o[k]||0), tol=Math.max(vb[2],vb[3])*0.02;
+    return z("x")<=vb[0]+tol&&z("y")<=vb[1]+tol&&z("x")+z("width")>=vb[0]+vb[2]-tol&&z("y")+z("height")>=vb[1]+vb[3]-tol; };
+  const bau=(el,oben)=>[...el.children].map(c=>{ if(c.namespaceURI!==DSY_SVGNS||!DSY_EL.has(c.localName)) return ""; if(++n>300) return ""; const o=attrs(c);
+    if(istHg(c,o,oben)){ hg++; return ""; }
+    if(c.localName==="g"){ DSY_GEOM.forEach(k=>delete o[k]); const inn=bau(c,oben&&!o.transform); return inn?`<g${dsyAttrAus(o)}>${inn}</g>`:""; }
     return `<${c.localName}${dsyAttrAus(o)}/>`; }).join("");
-  const inner=bau(root); if(n>300) return {fehler:"Zu viele Formen (höchstens 300)"};
+  const inner=bau(root,true); if(n>300) return {fehler:"Zu viele Formen (höchstens 300)"};
   if(!/<(path|rect|circle|ellipse|line|polyline|polygon)\b/.test(inner)) return {fehler:"Keine Formen gefunden (erlaubt sind path, rect, circle, ellipse, line, polyline, polygon und g)"};
   const wurzel=attrs(root); DSY_GEOM.concat(["transform","opacity"]).forEach(k=>delete wurzel[k]);
-  return {vb:vb.map(x=>+(+x).toFixed(3)).join(" "),wurzel,inner}; }
+  return {vb:vb.map(x=>+(+x).toFixed(3)).join(" "),wurzel,inner,...(hg?{hintergrund:hg}:{})}; }
 /* ohne Angabe ist SVG schwarz gefüllt – hier wird daraus die Symbolfarbe */
 const dsyEigenSvg=m=>`<svg viewBox="${m.vb}"${dsyAttrAus({fill:"currentColor",...m.wurzel})} aria-hidden="true">${m.inner}</svg>`;
 const dsyEigenName=s=>String(s||"").replace(/\.svg$/i,"").replace(/[\u0000-\u001f\u007f<>]/g,"").replace(/\s+/g," ").trim().slice(0,40)||"Eigenes Symbol";
@@ -107,7 +112,7 @@ function dsyEigenePruefen(roh,fehl){ const r={}; Object.entries(roh&&typeof roh=
     if(Object.keys(r).length>=DSY_EIG_MAX){ fehl.push(`Mehr als ${DSY_EIG_MAX} eigene Symbole – „${dsyEigenName(x.name)}“ weggelassen`); return; }
     const svg=typeof x.svg==="string"?x.svg:(typeof x.vb==="string"&&typeof x.inner==="string"?dsyEigenSvg({vb:x.vb,wurzel:x.wurzel&&typeof x.wurzel==="object"?x.wurzel:{},inner:x.inner}).replace("<svg ",`<svg xmlns="${DSY_SVGNS}" `):"");
     const m=dsySvgReinigen(svg); if(m.fehler){ fehl.push(`Eigenes Symbol „${dsyEigenName(x.name)}“: ${m.fehler}`); return; }
-    r[id]={name:dsyEigenName(x.name),...m}; }); return r; }
+    delete m.hintergrund; r[id]={name:dsyEigenName(x.name),...m}; }); return r; }
 const DSY_VORLAGE=`<?xml version="1.0" encoding="UTF-8"?>
 <!-- Vorlage für eigene Elio-Dateisymbole (Elektro Irrgang)
      Raster: 24 x 24 (viewBox="0 0 24 24"), Motiv zwischen 2 und 22 halten (2 px Rand)
@@ -116,6 +121,7 @@ const DSY_VORLAGE=`<?xml version="1.0" encoding="UTF-8"?>
      Gefüllte Flächen gehen auch: dort fill="currentColor" statt fill="none"
      Erlaubt: path, rect, circle, ellipse, line, polyline, polygon, g
      Fällt weg: Text, Bilder, Verläufe, Masken, Muster, style-Blöcke und class, Skripte, Links
+     Keine Hintergrundkachel zeichnen: ein Rechteck über die ganze Fläche wird entfernt, die Kachel malt die App
      Text in Schriften vorher in Pfade umwandeln (Illustrator/Inkscape: "In Pfade umwandeln") -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#1F1F22" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
   <path d="M5 2h9l5 5v15H5a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1Z M14 2v6h5"/>
@@ -123,15 +129,15 @@ const DSY_VORLAGE=`<?xml version="1.0" encoding="UTF-8"?>
 </svg>
 `;
 function dsyHochladen(){ const inp=document.createElement("input"); inp.type="file"; inp.accept=".svg,image/svg+xml"; inp.multiple=true;
-  inp.onchange=async()=>{ const F=[...(inp.files||[])]; if(!F.length) return; const fehl=[], neu=[]; DSY.eigene=DSY.eigene||{};
+  inp.onchange=async()=>{ const F=[...(inp.files||[])]; if(!F.length) return; const fehl=[], neu=[]; let hgWeg=0; DSY.eigene=DSY.eigene||{};
     for(const f of F){ if(f.size>200000){ fehl.push(`${f.name}: zu groß (höchstens 200 KB)`); continue; }
       if(Object.keys(DSY.eigene).length>=DSY_EIG_MAX){ fehl.push(`${f.name}: schon ${DSY_EIG_MAX} eigene Symbole`); continue; }
       const m=dsySvgReinigen(await f.text()); if(m.fehler){ fehl.push(`${f.name}: ${m.fehler}`); continue; }
-      const id=dsyEigenId(); DSY.eigene[id]={name:dsyEigenName(f.name),...m}; neu.push(id); }
+      const id=dsyEigenId(), {hintergrund,...mm}=m; if(hintergrund) hgWeg++; DSY.eigene[id]={name:dsyEigenName(f.name),...mm}; neu.push(id); }
     if(neu.length===1) dsyZielObj(true).icon=neu[0];   /* ein Symbol: gleich für die Auswahl übernehmen */
     dsySpeichern(); closeOverlays(); dsyNeu();
     if(fehl.length) dialog("SVG hochladen",`${neu.length?`<p class="meta" style="margin:0 0 8px">${neu.length} ${neu.length===1?"Symbol":"Symbole"} übernommen.</p>`:""}<p class="meta" style="margin:0 0 4px">Nicht übernommen:</p><ul class="dsy-fehl">${fehl.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`,`<button class="btn-text" data-act="dsyVorlage">Vorlage laden</button><span style="flex:1"></span><button class="btn-text" data-act="cancel">Schließen</button>`);
-    else if(neu.length>1){ toast(`${neu.length} Symbole übernommen`); dsySymbolDlg(); } else toast("Symbol übernommen"); };
+    else if(neu.length>1){ toast(`${neu.length} Symbole übernommen`); dsySymbolDlg(); } else toast(hgWeg?"Symbol übernommen – Hintergrundkachel entfernt":"Symbol übernommen"); };
   inp.click(); }
 
 /* ---- Farben: OKLCH (Farbton bleibt), Kontrast nach WCAG ---- */
@@ -275,7 +281,7 @@ function dsySymbolDlg(){ const S=dsyEdStand(), M=dsyMotive(), I=dsySelInfo(), mo
   const z=DSY_ZIP_EXT[I.ext], vorschlag=z&&z[0];
   const kachel=m=>`<button type="button" class="dsy-mk" data-act="dsyMotiv" data-id="${esc(m.id)}" aria-pressed="${m.id===S.icon}">${dsyKz(dsySvg(m.id),F.s,F.k)}<small>${esc(m.name)}${m.id===vorschlag?" · ZIP-Vorschlag":""}</small></button>`;
   const extra=q=>q!=="eigen"?"":`<button type="button" class="dsy-mk dsy-mk-neu" data-act="dsyHochladen"><span class="dsy-kz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5 M7 10l5-5 5 5 M5 19h14"/></svg></span><small>SVG hochladen</small></button><button type="button" class="dsy-mk dsy-mk-neu" data-act="dsyVorlage"><span class="dsy-kz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v11 M7 11l5 5 5-5 M5 19h14"/></svg></span><small>Vorlage laden</small></button>`;
-  const block=(q,t)=>{ const L=M.filter(m=>m.quelle===q); return L.length||q==="eigen"?`<div class="sec-lbl">${t}</div><div class="dsy-mot">${L.map(m=>m.geladen?`<div class="dsy-mkw">${kachel(m)}<button type="button" class="dsy-mkx" data-act="dsyEigenWeg" data-id="${esc(m.id)}" aria-label="${esc(m.name)} entfernen" title="Entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`:kachel(m)).join("")}${extra(q)}</div>${q==="eigen"?`<p class="meta dsy-eighw">Eigene SVG: 24 × 24, Linie 1,7, Farbe egal – die Seite färbt das Symbol selbst. Erlaubt sind nur Formen (Pfade, Rechtecke, Kreise …); Text, Bilder und Skripte fallen weg.</p>`:""}`:""; };
+  const block=(q,t)=>{ const L=M.filter(m=>m.quelle===q); return L.length||q==="eigen"?`<div class="sec-lbl">${t}</div><div class="dsy-mot">${L.map(m=>m.geladen?`<div class="dsy-mkw">${kachel(m)}<button type="button" class="dsy-mkx" data-act="dsyEigenWeg" data-id="${esc(m.id)}" aria-label="${esc(m.name)} entfernen" title="Entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`:kachel(m)).join("")}${extra(q)}</div>${q==="eigen"?`<p class="meta dsy-eighw">Eigene SVG: 24 × 24, Linie 1,7, Farbe egal – die Seite färbt das Symbol selbst. Erlaubt sind nur Formen (Pfade, Rechtecke, Kreise …); Text, Bilder, Skripte und eine Hintergrundkachel über die ganze Fläche fallen weg.</p>`:""}`:""; };
   const zurueck=DSY_SEL.a==="e"?(DSY.endungen[DSY_SEL.id]&&DSY.endungen[DSY_SEL.id].icon?`<button class="btn-text" data-act="dsyMotivWeg">Wie die Gruppe</button>`:""):(DSY.gruppen[DSY_SEL.id]&&DSY.gruppen[DSY_SEL.id].icon?`<button class="btn-text" data-act="dsyMotivWeg">Symbol auf Bestand</button>`:"");
   dialog(`Symbol für ${I.titel}`,block("zip","Aus dem ZIP")+block("eigen","Eigene Motive")+block("bestand","Bestand in Elio"),`${zurueck}<span style="flex:1"></span><button class="btn-text" data-act="cancel">Schließen</button>`,{breit:true}); }
 
