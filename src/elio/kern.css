@@ -349,6 +349,17 @@
     @container (max-width:520px){ .elio-akn span{display:none} .elio-akn{padding:0 8px} }
     .elio-adel{color:var(--on-sv,#4A4D55)}.elio-adel.sicher{width:auto;padding:0 12px;background:#E5484D;color:#fff;font:700 12px var(--font,system-ui,sans-serif);border-radius:16px}
     .elio-sinhalt{container-type:inline-size}
+    /* Kundenkarte im Chat (Max 13.12.2026): wie in der Kundenansicht – Kopf, kleine Karte, Eckdaten mit Schnellknöpfen */
+    .elio-kdk{margin:10px 0 6px;padding:12px;border-radius:22px;background:var(--sc-low,#f3f4f6);max-width:560px}
+    .elio-kdk-kopf{display:flex;align-items:center;gap:12px;margin:2px 4px 12px}
+    .elio-kdk-kopf b{font:600 17px var(--font,system-ui,sans-serif);color:var(--on-surface)}
+    .elio-kdk-av{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;flex:none;background:var(--sec-c,#F9DEDC);color:var(--on-sec-c,#410E0B);font:700 14px var(--font,system-ui,sans-serif)}
+    .elio-kdk .elio-kdk-map{min-height:0;height:170px;border-radius:16px;margin:0 0 12px}
+    .elio-kdk .elio-kdk-map .kd-slot,.elio-kdk .elio-kdk-map .kd-map{position:absolute;inset:0}
+    .elio-kdk .elio-kdk-map .kd-lade{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px}
+    .elio-kdk .elio-kdk-map .kd-lade[hidden]{display:none}
+    .elio-kdk .infok2{margin:0}
+    .elio-kdk-leer{color:var(--on-sv);font-size:14px}
     /*ELIO_MODULE_CSS*/
     /* Werkzeugleiste unten (wie Claude) */
     .elio-pille{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:2px;padding:4px;border-radius:14px;background:var(--surface,#fff);box-shadow:0 6px 22px rgba(0,0,0,.14),0 1px 3px rgba(0,0,0,.08);max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}

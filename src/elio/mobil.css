@@ -192,3 +192,8 @@
     .elio-dm-blatt .elio-mi2 em{font-size:13.5px;margin-top:2px}
     .elio-dm-blatt .elio-mtext{max-width:none;margin:4px 16px 10px;font-size:14.5px}
     .elio-dm-blatt .elio-mtr{margin:6px 16px}
+    /* Max 13.12.2026: Kunde oder Projekt nicht mehr als rotes Symbol in der Leiste, sondern im Plus-Menü */
+    .elio-pzeile .elio-bezugw{display:none!important}
+    .elio-pibz small{margin-left:auto;padding-left:12px;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--on-sv)}
+    .elio-pibz small:empty{display:none}
+    .elio-bzweg b{color:var(--erot,#E11D2F)}
