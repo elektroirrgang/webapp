@@ -748,8 +748,8 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   const ELIO_FILTER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>';
   function elioDrawFill(){ if(typeof elioDemoChats==="function") elioDemoChats(); const el=document.getElementById("elio-dlist"); if(!el) return;
     const abs=elioAbs();
-    if(!ELIO.chats.length&&!abs.length){ el.innerHTML=POP?"":`<p class="elio-dleer">Noch keine Gespräche.</p>`; return; }
-    const q=(ELIO._such||"").trim().toLowerCase(), arch=elioArchiv(), zf=elioZf(), zu=ELIO.grpZu||{}, menus=POP&&!q;
+    if(!ELIO.chats.length&&!abs.length){ el.innerHTML=""; return; }
+    const q=(ELIO._such||"").trim().toLowerCase(), arch=elioArchiv(), zf=elioZf(), zu=ELIO.grpZu||{}, menus=!q;
     const byId=new Map(ELIO.chats.map(c=>[String(c.id),c])), pins=(ELIO.pins||[]).map(String).filter(i=>byId.has(i)&&!arch.includes(i));
     const inAbs=new Set(); abs.forEach(x=>x.chats.forEach(i=>inAbs.add(i)));
     const m=c=>!q||String(c.titel||"").toLowerCase().includes(q);
@@ -1071,7 +1071,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       :`<span class="elio-eav"${u.farbe?` style="background:${esc0(u.farbe)};color:${esc0(u.schrift||"#fff")}"`:""}>${esc0(u.ini)}</span>`;
     const z=(a,ic,t,sub,rechts)=>`<button class="elio-ez" data-elio="${a}"><span class="elio-ezi">${ic}</span><span class="elio-ezt"><b>${esc0(t)}</b>${sub?`<small>${esc0(sub)}</small>`:""}</span>${rechts==null?`<span class="elio-ezp">${CHEV}</span>`:rechts}</button>`;
     const [st,sh]=elioSyncText();
-    return `<div class="elio-einst elio-einstpop" id="elio-einst"><div class="elio-epkopf"><b>Einstellungen</b></div><div class="elio-epinh">
+    return `<div class="elio-einst elio-einstpop" id="elio-einst"><div class="elio-epkopf">${elioEpZur()}<b>Einstellungen</b></div><div class="elio-epinh">
       <div class="elio-egr elio-egsync"><div class="elio-ez elio-ezsync" id="elio-sync" data-s="${esc0((ELIO.sync||{}).s||"lokal")}"><span class="elio-ezi elio-ezwolke"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg></span><span class="elio-ezt"><b>${esc0(st)}</b><small>${esc0(sh)}</small></span><button class="elio-ezbtn" data-elio="abgleich">Abgleichen</button></div></div>
       <div class="elio-esek">Darstellung</div><div class="elio-egr">
         ${z("wahlauf\" data-k=\"theme",sv(I_THEME),"Darstellung",ELIO_THEMES.find(x=>x[0]===elioThemeGet())[1])}
@@ -1145,7 +1145,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     const u=elioMe(); if(!k) k={mail:u.mail,name:u.voll||u.ruf,vorname:"",nachname:"",ruf:u.ruf!=="Konto"?u.ruf:"",bild:u.bild,rolle:u.rolle,rtext:"",ok:false};
     if(ELIO._kBild===undefined) ELIO._kBild=k.bild||""; const b=ELIO._kBild, ini=((k.vorname||k.name||"?")[0]+((k.nachname||"")[0]||"")).toUpperCase();
     const f=(id,l,v,ph)=>`<label class="elio-kf"><small>${l}</small><input id="elio-k-${id}" value="${esc0(v||"")}" placeholder="${esc0(ph||"")}" ${k.ok?"":"disabled"} autocomplete="off" spellcheck="false"></label>`;
-    return `<div class="elio-einst elio-einstpop elio-kontopop" id="elio-einst"><div class="elio-epkopf"><b>Konto</b></div><div class="elio-epinh">
+    return `<div class="elio-einst elio-einstpop elio-kontopop" id="elio-einst"><div class="elio-epkopf">${elioEpZur()}<b>Konto</b></div><div class="elio-epinh">
       <section class="elio-kkarte"><button class="elio-kbild${b?" mit-bild":""}" data-elio="kbild" ${k.ok?"":"disabled"} style="${b?`background-image:url('${esc0(b)}')`:u.farbe?`background:${esc0(u.farbe)};color:${esc0(u.schrift||"#fff")}`:""}" aria-label="Profilbild ändern">${b?"":esc0(ini)}<span class="elio-kcam">${sv(I_CAM)}</span></button>
         <b class="elio-kname">${esc0([k.vorname,k.nachname].filter(Boolean).join(" ")||k.name||"Konto")}</b><span class="elio-kmail">${esc0(k.mail||"")}</span>
         ${k.rolle?`<span class="elio-krolle">${esc0(k.rolle)}</span>`:""}${k.rtext?`<small class="elio-krtext">${esc0(k.rtext)}</small>`:""}
@@ -1168,7 +1168,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     const g=t&&t.closest(".chips"); if(g) g.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.v===v))); }
   document.addEventListener("input",e=>{ if(e.target&&e.target.id==="elio-k-ueber"){ try{ localStorage.setItem("elio_ueber",String(e.target.value||"").slice(0,1500)); }catch(_){} clearTimeout(ELIO._ueT); ELIO._ueT=setTimeout(()=>elioEinstGeaendert(),800); } });
   const I_CAM='<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>';
-  function elioKontoAuf(){ ELIO._kBild=undefined; elioEinstZu(); ELIO.einst="konto"; const panel=document.getElementById("elio-panel"); if(!panel) return;
+  function elioKontoAuf(){ ELIO._kBild=undefined; elioEinstZu(); if(!POP) elioDraw(false); ELIO.einst="konto"; const panel=document.getElementById("elio-panel"); if(!panel) return;
     panel.insertAdjacentHTML("beforeend",elioKontoAppHTML()); document.querySelectorAll(".elio-pfz .elio-prof").forEach(b=>b.classList.add("akt")); }
   function elioKontoNeu(){ const alt=document.getElementById("elio-einst"); if(alt) alt.remove(); const panel=document.getElementById("elio-panel"); if(panel) panel.insertAdjacentHTML("beforeend",elioKontoAppHTML()); }
   /* Bild wählen: mittig quadratisch zuschneiden, 256 px JPEG – wie in der App */
@@ -1203,7 +1203,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       <span class="sync-t"><b>${K[0]}</b><small>${esc0(K[2])}</small></span>${z==="läuft"?"":`<span class="sync-los" data-elio="abgleich" role="button">Abgleichen</span>`}</button>`; }
   function elioEinstAppHTML(){ const mod=elioModell(), ver=(typeof APP_VERSION!=="undefined")?APP_VERSION:"";
     const sek=(t,z)=>`<div class="sec-lbl">${t}</div><div class="list">${z}</div>`;
-    return `<div class="elio-einst elio-einstpop" id="elio-einst"><div class="elio-epkopf"><b>Einstellungen</b></div><div class="elio-epinh"><div class="narrow konto-s">
+    return `<div class="elio-einst elio-einstpop" id="elio-einst"><div class="elio-epkopf">${elioEpZur()}<b>Einstellungen</b></div><div class="elio-epinh"><div class="narrow konto-s">
       ${elioSyncKarteHTML()}
       ${sek("Darstellung",aZ("wahlauf",  "theme","Darstellung",ELIO_THEMES.find(x=>x[0]===elioThemeGet())[1],' data-k="theme"')+aZ("wahlauf","einTxt","Textgröße",ELIO_TXT.find(x=>x[0]===elioTxtGet())[1]+" · für alle Apps auf diesem Gerät",' data-k="text"')+`<div class="li" role="switch" tabindex="0" aria-checked="${elioRuhig()}" data-elio="ruhigum"><span class="av">${aic("tune")}</span><span class="lt"><span class="h">Bewegung reduzieren</span><span class="s">Keine Animationen, der Dot steht still</span></span><span class="schalter${elioRuhig()?" an":""}" aria-hidden="true"><i></i></span></div>`)}
       ${sek("Elio",aZ("wahlauf","tune","KI-Modell",mod.name+" · "+mod.sub,' data-k="modell"')+aZ("sprechfrage","lautsp","Sprachausgabe testen","Elio sagt einen kurzen Satz über den Lautsprecher")+aZ("leerenfrage","del","Verlauf löschen","Alle Chats – auf allen Geräten"))}
@@ -1220,7 +1220,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   function elioKontoAppHTML(){ const B=elioKontoBruecke(); let k=null; try{ k=B&&JSON.parse(B.lesen()); }catch(e){}
     const u=elioMe(); if(!k) k={mail:u.mail,name:u.voll||u.ruf,vorname:"",nachname:"",ruf:u.ruf!=="Konto"?u.ruf:"",bild:u.bild,rolle:u.rolle,rtext:"",ok:false};
     if(ELIO._kBild===undefined) ELIO._kBild=k.bild||""; const b=ELIO._kBild, ini=((k.vorname||k.name||"?")[0]+((k.nachname||"")[0]||"")).toUpperCase();
-    return `<div class="elio-einst elio-einstpop elio-kontopop" id="elio-einst"><div class="elio-epkopf"><b>Konto</b></div><div class="elio-epinh"><div class="narrow pf-seite">
+    return `<div class="elio-einst elio-einstpop elio-kontopop" id="elio-einst"><div class="elio-epkopf">${elioEpZur()}<b>Konto</b></div><div class="elio-epinh"><div class="narrow pf-seite">
       <section class="pf-karte"><button type="button" class="pf-bild gross" data-elio="kbild" ${k.ok?"":"disabled"} aria-label="Profilbild ändern" style="${b?`background-image:url('${esc0(b)}')`:""}">${b?"":esc0(ini)}<span class="pf-cam">${aic("cam")}</span></button>
         <b class="pf-name">${esc0([k.vorname,k.nachname].filter(Boolean).join(" ")||k.name||"Konto")}</b><span class="pf-mail">${esc0(k.mail||"")}</span>${k.rolle?`<span class="pf-rolle">${esc0(k.rolle)}</span>`:""}${k.rtext?`<small class="pf-rtext">${esc0(k.rtext)}</small>`:""}
         ${b&&k.ok?`<button type="button" class="btn-text pf-weg" data-elio="kbildweg">Bild entfernen</button>`:""}</section>
@@ -1232,6 +1232,8 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       <input type="file" id="elio-kdatei" accept="image/*" hidden></div></div></div>`; }
   /* ===== Navigation oben in der Seitenleiste wie bei Claude (Max 10.12.2026): Neu, Suchen, Projekte, Artefakte, Geplant, Plugins.
      Neu startet einen Chat, alles andere öffnet seine Seite in der großen Fläche rechts (wie Einstellungen). ===== */
+  /* Zurück-Knopf der Seiten (Einstellungen, Konto, Projekte, Geplant …) – nur mobil sichtbar, dort sind die Seiten Vollbild (Max 13.12.2026) */
+  const elioEpZur=()=>`<button class="elio-kbtn elio-epzur elio-nurmob" data-elio="einstzu" aria-label="Zurück" title="Zurück">${sv('<path d="M15 5l-7 7 7 7"/>')}</button>`;
   const ELIO_NAV=[["neu","Neu",'<path d="M12 5v14M5 12h14"/>',"add"],["suche","Suchen",'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',"search"],
     ["projekte","Projekte",'<path d="M4 8.5h16v10.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M6 5.5h12M8 3h8"/>',"folder"],
     ["artefakte","Artefakte",'<rect x="3.5" y="7.5" width="10" height="13" rx="2"/><path d="M8 7.5V5a1.5 1.5 0 0 1 1.5-1.5h9A1.5 1.5 0 0 1 20 5v10a1.5 1.5 0 0 1-1.5 1.5h-5"/>',"doc"],
@@ -1254,7 +1256,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       `<button class="btn-text" data-elio="dlgzu">Schließen</button><button class="btn-text${an?" danger":""}" data-elio="plug" data-id="${id}">${an?"Deaktivieren":"Aktivieren"}</button>`); }
   function elioPlugSetz(id,an){ const o=elioPlugAlle(); o[id]=an; try{ localStorage.setItem("elio_plugins",JSON.stringify(o)); }catch(e){} elioEinstGeaendert(); }
   ELIO.sf=ELIO.sf||{};   /* Seitenfilter: {q, art, ans} je Seite */
-  function elioNavSeite(k){ elioEinstZu(); ELIO.einst=k; const panel=document.getElementById("elio-panel"); if(!panel) return;
+  function elioNavSeite(k){ elioEinstZu(); if(!POP) elioDraw(false); ELIO.einst=k; const panel=document.getElementById("elio-panel"); if(!panel) return;
     panel.insertAdjacentHTML("beforeend",elioSeiteHTML(k)); document.querySelectorAll(`.elio-nv[data-k="${k}"]`).forEach(b=>b.classList.add("akt"));
     document.querySelectorAll("#elio-einst .seg").forEach(sg=>elioSegInd(sg,true));
     if(k==="suche"){ const i=document.querySelector(".elio-sq"); if(i) setTimeout(()=>i.focus(),30); } }
@@ -1339,7 +1341,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       inh=`<div class="bib-kopf"><div class="search">${aic("search")}<input class="elio-sq" data-k="plugins" type="search" placeholder="Suchen" value="${esc0((ELIO.sf.plugins||{}).q||"")}" autocomplete="off" aria-label="Suchen"></div>
         <div class="seg ans-seg elio-ans elio-plseg" role="group" aria-label="Art">${[["alle","Alle"],["wissen","Wissen"],["werkzeug","Werkzeuge"]].map(([v,t])=>`<button data-elio="sart" data-k="plugins" data-v="${v}" aria-pressed="${v===an}">${t}</button>`).join("")}</div></div>
         <div id="elio-sres">${elioSInhalt("plugins")}</div>`; }
-    return `<div class="elio-einst elio-einstpop elio-seitepop" id="elio-einst" data-seite="${k}"><div class="elio-epkopf"><b>${T}</b></div><div class="elio-epinh"><div class="narrow">${inh}</div></div></div>`; }
+    return `<div class="elio-einst elio-einstpop elio-seitepop" id="elio-einst" data-seite="${k}"><div class="elio-epkopf">${elioEpZur()}<b>${T}</b></div><div class="elio-epinh"><div class="narrow">${inh}</div></div></div>`; }
   document.addEventListener("input",e=>{ const t=e.target; if(t&&t.classList&&t.classList.contains("elio-sq")){ const k=t.dataset.k; ELIO.sf[k]=Object.assign({},ELIO.sf[k],{q:t.value}); const r=document.getElementById("elio-sres"); if(r) r.innerHTML=elioSInhalt(k); } });
   /* gleitende Pille wie segInd() der Übersicht: .seg-ind wandert zum gedrückten Knopf */
   function elioSegInd(sg,sofort){ if(!sg) return; let ind=sg.querySelector(".seg-ind"); if(!ind){ ind=document.createElement("span"); ind.className="seg-ind"; sg.prepend(ind); sg.classList.add("hat-ind"); sofort=true; }
@@ -1348,7 +1350,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(sofort){ ind.offsetWidth; ind.style.transition=""; } }
   function elioSNeu(k){ const r=document.getElementById("elio-sres"); if(r) r.innerHTML=k==="geplant"?elioGpInhalt():elioSInhalt(k); }
   function elioEinstHTML(){
-    if(POP) return elioEinstAppHTML();
+    return elioEinstAppHTML();
     const u=elioMe();
     const pav=u.bild
       ? `<span class="elio-eav mit-bild" style="background-image:url('${esc0(u.bild)}')"></span>`
@@ -1375,7 +1377,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
         <button class="elio-di elio-di-rot" data-elio="zu">${XICON}<span class="elio-dt">Elio schließen</span></button>
       </div></div>`;
   }
-  function elioEinstAuf(){ ELIO.einst=true; const panel=document.getElementById("elio-panel"); if(!panel) return;
+  function elioEinstAuf(){ ELIO.einst=true; if(!POP) elioDraw(false); const panel=document.getElementById("elio-panel"); if(!panel) return;
     document.querySelectorAll(".elio-pfz .elio-prof").forEach(b=>b.classList.remove("akt")); document.querySelectorAll(".elio-deinst").forEach(b=>b.classList.add("akt"));
     if(POP&&!ELIO._ver&&typeof APP_VERSION==="undefined") fetch("/VERSION",{cache:"no-store"}).then(r=>r.text()).then(t=>{ ELIO._ver=t.trim(); const e=document.getElementById("elio-ever"); if(e) e.textContent="Version "+ELIO._ver; }).catch(()=>{});
     const alt=document.getElementById("elio-einst"); if(alt)alt.remove(); panel.insertAdjacentHTML("beforeend",elioEinstHTML()); }
@@ -2359,6 +2361,9 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   document.addEventListener("mousedown",e=>{ if(e.target.closest&&e.target.closest(".elio-pille,.elio-dmenu [data-p]")) e.preventDefault(); });
   document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest(".elio-dm-eplus [data-elio],.elio-dm-emod [data-elio],.elio-dm-eplug [data-elio]"); if(t&&t.dataset.elio!=="plug2") setTimeout(elioDMenuZu,0); });
   /* Untermenü nach oben aufklappen, wenn unten kein Platz ist (Eingabefeld unten im Chat) */
+  /* mobil: Untermenüs per Tippen nach unten aufklappen (kein Drüberfahren am Handy) – Max 13.12.2026 */
+  document.addEventListener("click",e=>{ if(POP) return; const b=e.target.closest&&e.target.closest(".elio-msubw>.elio-mi"); if(!b) return; const w=b.parentElement, an=!w.classList.contains("auf");
+    w.parentElement.querySelectorAll(":scope>.elio-msubw.auf").forEach(x=>x.classList.remove("auf")); w.classList.toggle("auf",an); });
   document.addEventListener("mouseover",e=>{ const w=e.target.closest&&e.target.closest(".elio-msubw"); if(!w||w._chk===1) return; const sm=w.querySelector(".elio-msub"); if(!sm) return;
     sm.style.visibility="hidden"; sm.style.display="block"; const h=sm.offsetHeight, r=w.getBoundingClientRect(); sm.style.display=""; sm.style.visibility="";
     w.classList.toggle("hoch",r.top-5+h>innerHeight-8); });
@@ -2438,34 +2443,23 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       <div class="elio-drawback" id="elio-drawback" data-elio="drawzu"></div>
       <aside class="elio-draw" id="elio-draw" aria-label="Menü">
         ${POP?`<div class="elio-dzieh" id="elio-dzieh" title="Breite ändern"></div>`:""}
-        ${POP?`<div class="elio-dlogo"><img class="l-hell" src="/brand/logo-v2-hell.svg" alt="Elektro Irrgang"><img class="l-dunkel" src="/brand/logo-v2-dunkel.svg" alt="Elektro Irrgang"></div>`:""}
+        ${`<div class="elio-dlogo"><img class="l-hell" src="/brand/logo-v2-hell.svg" alt="Elektro Irrgang"><img class="l-dunkel" src="/brand/logo-v2-dunkel.svg" alt="Elektro Irrgang"></div>`}
         <div class="elio-dk">
-          <span class="elio-dmarke elio-nurmob">${NAME}</span>
-          <button class="elio-dx elio-nurmob" data-elio="drawzu" aria-label="Schließen">${XICON}</button>
           <button class="elio-kbtn elio-nurdesk" data-elio="drawzu" aria-label="Menü schließen">${XICON}</button>
         </div>
         <div class="elio-dtop">
-          <button class="elio-dneu elio-nurmob" data-elio="neu">${COMPOSE}<span>Neuer Chat</span></button>
-          ${POP?(setTimeout(()=>typeof elioGpPunkt==="function"&&elioGpPunkt(),0),"")+`<nav class="elio-nav">${ELIO_NAV.map(([k,t,,ai])=>`<button class="elio-di elio-nv" data-elio="${k==="neu"?"neu":"nav"}" data-k="${k}">${aic(ai)}<span class="elio-dt">${t}</span></button>`).join("")}</nav>`:""}
+          ${(setTimeout(()=>typeof elioGpPunkt==="function"&&elioGpPunkt(),0),"")+`<nav class="elio-nav">${ELIO_NAV.map(([k,t,,ai])=>`<button class="elio-di elio-nv" data-elio="${k==="neu"?"neu":"nav"}" data-k="${k}">${aic(ai)}<span class="elio-dt">${t}</span></button>`).join("")}</nav>`}
         </div>
         <div class="elio-dlist" id="elio-dlist"></div>
-        <div class="elio-dfuss elio-nurdesk">
-          ${verbunden?"":`<button class="elio-di" data-elio="verbinden2">${PLUG}<span class="elio-dt">KI verbinden</span></button>`}
-          <button class="elio-di" data-elio="leeren">${TRASH}<span class="elio-dt">Verlauf löschen</span></button>
-          <button class="elio-di" data-elio="zu">${XICON}<span class="elio-dt">Elio schließen</span></button>
-          ${POP?`<button class="elio-di elio-deinst" data-elio="einst">${elioSfSvg("einst")||GEAR}<span class="elio-dt">Einstellungen</span></button><div class="elio-pfz"><button class="elio-prof" data-elio="konto" title="${_psub}">${_pav.replace(/<\/span>$/,`<i class="elio-sdot" id="elio-sdot" data-s="${esc0((ELIO.sync||{}).s||"lokal")}"></i></span>`)}<span class="elio-pinfo"><span class="elio-pz"><b>${_pname}</b>${_prolle}</span><small>${_psub}</small></span></button><button class="elio-gbtn" data-elio="geraet" id="elio-gbtn" title="Dieses Gerät">${sv(I_PC)}</button></div>`
+        <div class="elio-dfuss${POP?" elio-nurdesk":""}">
+          ${POP?"":`<span class="elio-nurdesk">${verbunden?"":`<button class="elio-di" data-elio="verbinden2">${PLUG}<span class="elio-dt">KI verbinden</span></button>`}
+          <button class="elio-di" data-elio="leeren">${TRASH}<span class="elio-dt">Verlauf löschen</span></button></span>`}
+          ${true?`<button class="elio-di elio-deinst" data-elio="einst">${elioSfSvg("einst")||GEAR}<span class="elio-dt">Einstellungen</span></button><div class="elio-pfz"><button class="elio-prof" data-elio="konto" title="${_psub}">${_pav.replace(/<\/span>$/,`<i class="elio-sdot" id="elio-sdot" data-s="${esc0((ELIO.sync||{}).s||"lokal")}"></i></span>`)}<span class="elio-pinfo"><span class="elio-pz"><b>${_pname}</b>${_prolle}</span><small>${_psub}</small></span></button><button class="elio-gbtn" data-elio="geraet" id="elio-gbtn" title="Dieses Gerät">${sv(I_PC)}</button></div>`
             :`<div class="elio-prof" title="${_psub}">${_pav}<span class="elio-pinfo"><span class="elio-pz"><b>${_pname}</b>${_prolle}</span><small>${_psub}</small></span></div>`}
-        </div>
-        <div class="elio-dfussm elio-nurmob">
-          <div class="elio-dbar">
-            ${_avbtn}
-            <label class="elio-such elio-suchfeld"><span class="elio-suchic">${SEARCH}</span><input class="elio-suchein" type="text" placeholder="Suchen" aria-label="Chats durchsuchen" autocomplete="off" enterkeyhint="search"></label>
-            <button class="elio-dbbtn" data-elio="einst" aria-label="Einstellungen" title="Einstellungen">${GEAR}</button>
-          </div>
         </div>
       </aside>
       <div class="elio-cmback" id="elio-cmback" data-elio="cmzu"></div>
-      ${POP?`<div class="elio-dmback" id="elio-dmback" data-elio="dmzu"></div><div class="elio-dmenu" id="elio-dmenu" role="menu"></div>`:""}
+      <div class="elio-dmback" id="elio-dmback" data-elio="dmzu"></div><div class="elio-dmenu" id="elio-dmenu" role="menu"></div>
       <div class="elio-cmenu" id="elio-cmenu" role="menu"></div>
       <div class="elio-popback" id="elio-popback" data-elio="popzu"></div>
       <div class="elio-pop elio-pop-plus" id="elio-plus" role="menu">
@@ -2599,7 +2593,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(a==="auf"){ if(!POP && elioIstDesktop()){ if(!elioFenster()) elioAuf(); } else { elioAuf(); } return; }
     if(a==="zu"){ elioZu(); return; }
     if(a==="neogross"){ const w=t.closest(".elio-neo-wrap"); if(w){ const gr=w.classList.toggle("gross"); { const hn=w.querySelector("helm-neo"); if(hn){ if(gr) hn.setAttribute("zoom","2.7"); else hn.removeAttribute("zoom"); } } elioNeoDo("elio-neo-kopf",n=>{ try{ if(gr) n.play("waving"); else { DOT.ist=null; elioDotSetz(); }; }catch(e){} }); } return; }
-    if(POP&&ELIO.einst&&(a==="neu"||a==="chat"||a==="such"||a==="ausauf")) elioEinstZu();
+    if(ELIO.einst&&(a==="neu"||a==="chat"||a==="such"||a==="ausauf")) elioEinstZu();
     if(a==="neu"){ elioNeu(); return; }
     if(a==="draw"){ elioDraw(true); return; }
     if(a==="sidebar"){ elioDraw(!ELIO.draw); return; }
@@ -2618,7 +2612,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(a==="seite"){ if(ELIO.seite) { ELIO.seite=false; ELIO.seiteVoll=false; elioSeiteFill(); } else elioSeiteAuf(null); return; }
     { const f=ELIO_MODULE.map(m=>m.reiter&&m.reiter.aktionen&&m.reiter.aktionen[a]).find(Boolean); if(f){ f(t); return; } }
     if(a==="splus"){ elioDMenu("splus",t); return; }
-    if(a==="konto"){ if(POP){ elioDMenuZu(); elioKontoAuf(); return; } elioDMenu("konto",t); return; }
+    if(a==="konto"){ elioDMenuZu(); elioKontoAuf(); return; }
     if(a==="ruhigum"){ const an=!elioRuhig(); try{ localStorage.setItem("elio_ruhig",an?"1":"0"); }catch(e){} elioRuhigAnwenden(); t.setAttribute("aria-checked",String(an)); const sw=t.querySelector(".schalter"); if(sw) sw.classList.toggle("an",an); if(typeof elioEinstGeaendert==="function") elioEinstGeaendert(); return; }
     if(a==="wzseite"){ elioNavSeite("werkzeuge"); return; }
     if(a==="wzauf"){ elioWzDetail(t.dataset.n); return; }
@@ -2705,7 +2699,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(a==="popzu"){ elioPop(null); return; }
     if(a==="leeren"){ elioDMenuZu(); elioLeeren(); return; }
     if(a==="chat"){ elioChatOeffnen(t.dataset.id); return; }
-    if(a==="chatmenu"){ if(e.stopPropagation) e.stopPropagation(); if(!POP){ elioCMenuAuf(t.dataset.id,t); return; } ELIO._cm={id:t.dataset.id,wo:t.dataset.wo||"rest"}; elioSlMenu("cm",elioChatMenuHTML(t.dataset.id,t.dataset.wo||"rest"),t); return; }
+    if(a==="chatmenu"){ if(e.stopPropagation) e.stopPropagation(); ELIO._cm={id:t.dataset.id,wo:t.dataset.wo||"rest"}; elioSlMenu("cm",elioChatMenuHTML(t.dataset.id,t.dataset.wo||"rest"),t); return; }
     if(a==="absmenu"){ if(e.stopPropagation) e.stopPropagation(); ELIO._am=t.dataset.k; elioSlMenu("am",elioAbsMenuHTML(t.dataset.k),t); return; }
     if(a==="zfmenu"){ if(e.stopPropagation) e.stopPropagation(); ELIO._am="rest"; elioSlMenu("zf",elioZfMenuHTML(),t); return; }
     if(/^cm/.test(a)&&a!=="cmzu"&&ELIO._cm&&a!=="cmumb"&&a!=="cmabsneu"){ const {id,wo}=ELIO._cm; elioDMenuZu();
