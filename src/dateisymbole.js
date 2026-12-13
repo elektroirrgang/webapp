@@ -268,6 +268,7 @@ function dsySeitenbereich(e){ const f=dsyEff(e), fb=f.farbe!=="bestand"?f.farbe:
       <div class="dsy-abs">Symbol</div>${block("zip","Aus dem ZIP")}${block("eigen","Eigene")}${block("bestand","Bestand in Elio")}
       <p class="meta dsy-eighw">Eigene SVG: 24 × 24, Linie 1,7, Farbe egal – die Seite färbt das Symbol selbst. Nur Formen werden übernommen; Text, Bilder, Skripte und eine Hintergrundkachel über die ganze Fläche fallen weg.</p>
       <div class="dsy-abs">Farbe${auto?`<button type="button" class="btn-text dsy-abk" data-act="dsyAuto">Automatik wiederherstellen</button>`:""}</div>
+      <div class="dsy-vls dsy-fvl">${f.z?`<button type="button" class="dsy-vl" data-act="dsyZipFarbe" aria-pressed="${!!(fb&&fb.basis===f.z.farbe)}"><span class="dsy-fp" style="background:${f.z.farbe}"></span><span><b>Farbe aus dem ZIP</b><small>${f.z.farbe}</small></span></button>`:`<button type="button" class="dsy-vl" disabled><span class="dsy-kz leer">–</span><span><b>Farbe aus dem ZIP</b><small>keine im ZIP</small></span></button>`}<button type="button" class="dsy-vl" data-act="dsyBestFarbe" aria-pressed="${!fb}"><span class="dsy-fp" style="background:${f.b.farbe}"></span><span><b>Farbe wie Bestand</b><small>${f.b.farbe}</small></span></button></div>
       <div class="lbl">Grundfarbe</div>
       <div class="dsy-wz">${sw("basis",basis,"Grundfarbe")}${hexF("basis",basis,"Grundfarbe")}${pc?"":`<span class="meta dsy-mob">HEX eingeben, Farbwähler gibt es am PC</span>`}</div>
       <p class="meta dsy-mob2">Daraus schlägt die Seite vier Werte vor (mindestens 4,5:1). Einzelne Werte kannst du von Hand ändern.</p>
@@ -335,6 +336,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     else if(inp){ inp.focus(); inp.select(); } return; }
   if(a==="dsyAuto"){ const f=dsyFarbeHier(); f.m={}; f.w=dsyVorschlag(f.basis); dsySpeichern(); dsyNeu(); return; }
   if(a==="dsyBestand"){ if(DSY_SEL){ delete DSY.endungen[DSY_SEL]; dsySpeichern(); dsyNeu(); } return; }
+  /* nur die Farbe: aus dem ZIP (Grundfarbe, vier Werte automatisch) oder zurück auf den Bestand – das Symbol bleibt */
+  if(a==="dsyZipFarbe"){ const z=DSY_SEL&&dsyZip(DSY_SEL); if(!z) return; dsyZielObj(true).farbe=dsyFarbeNeu(z.farbe); dsyAufraeumen(); dsySpeichern(); dsyNeu(); return; }
+  if(a==="dsyBestFarbe"){ const o=dsyZielObj(false); if(o) delete o.farbe; dsyAufraeumen(); dsySpeichern(); dsyNeu(); return; }
   if(a==="dsyZip"){ if(DSY_SEL&&dsyZipSetzen(DSY_SEL)){ dsySpeichern(); dsyNeu(); } return; }
   if(a==="dsyAndere"){ const e=DSY_SEL, g=dsyGruppe(dsyGruppeVon(e)); if(!g) return; const vorher=dsyKopie(DSY.endungen), A=g[3].filter(x=>x!==e), E=DSY.endungen[e];
     A.forEach(x=>{ if(E) DSY.endungen[x]=dsyKopie(E); else delete DSY.endungen[x]; }); dsyAufraeumen(); dsySpeichern(); dsyNeu();
