@@ -1,0 +1,9 @@
+BEGIN:VCARD
+VERSION:3.0
+FN:Petra Kessler
+N:Kessler;Petra;;;
+ORG:Kessler GmbH
+TEL;TYPE=CELL:+49 170 1234567
+EMAIL:p.kessler@example.de
+ADR;TYPE=WORK:;;Hauptstraße 5;Waldbröl;;51545;Deutschland
+END:VCARD
