@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.358">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.359">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -11913,7 +11913,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     return null; }
   /* ===== Ehrlich und gründlich (Max 10.12.2026): nichts erfinden, lieber länger nachschlagen, Unsicheres kennzeichnen ===== */
   const ELIO_RECHERCHE_TOOLS=[
-    {name:"nachschlagen",description:"Durchsucht das Irrgang-Betriebshandbuch und das Nachschlagewerk „Normen & Vorschriften“. Liefert passende Artikel mit Auszug. Vor jeder fachlichen Antwort nutzen, ruhig mehrmals mit anderen Begriffen (Fachwort, Synonym, Gerätename).",
+    {name:"nachschlagen",description:"Durchsucht das Irrgang-Betriebshandbuch und das Nachschlagewerk „Normen & Vorschriften“. Liefert passende Artikel mit Auszug. Nutzen bei Normen, Grenzwerten, Prüffristen, Prüf- und Messabläufen, Schutzmaßnahmen und Regeln/Abläufen im Betrieb – dann ruhig mehrmals mit anderen Begriffen (Fachwort, Synonym, Gerätename). Nicht nutzen für Planung, Ideen, Formulierungen, reine Rechnungen oder Grundlagen-Erklärungen.",
       input_schema:{type:"object",properties:{suchbegriffe:{type:"string",description:"Stichwörter, z. B. „Isolationswiderstand Grenzwert“ oder „RCD Prüffrist“"}},required:["suchbegriffe"]}},
     {name:"artikel_lesen",description:"Liest einen Artikel aus nachschlagen vollständig, wenn der Auszug nicht reicht.",input_schema:{type:"object",properties:{id:{type:"string"}},required:["id"]}}];
   /* „Zum Nachlesen“ nur mit Artikeln, die Elio in der Antwort wirklich nennt (Max 11.12.2026: bei „5 Sicherheitsregeln“ stand „Zeiterfassung“ da).
@@ -11933,10 +11933,25 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     if(name==="artikel_lesen"){ const a=A.find(x=>x.id===inp.id); if(!a) return {fehler:"Artikel nicht gefunden"}; erg.gelesen.add(a.id);
       return {id:a.id,titel:a.titel,quelle:a.buch==="normen"?"Normen & Vorschriften":"Betriebshandbuch",text:String(a.inhalt||"").slice(0,12000)}; }
     return {fehler:"Unbekanntes Werkzeug"}; }
-  function elioEhrlichSystem(recherche){ return `\n\nEHRLICH UND GRÜNDLICH – wichtiger als schnell:`+
+  /* Wo nachschauen? (Max 13.12.2026: „Elio soll clever entscheiden, je nach Fragestellung, wo er nachguckt“ – bei Lichtszenen
+     hat er erst 10 s im Handbuch gesucht). Wegweiser nach Art der Frage; Werkzeuge, die es gerade nicht gibt, fehlen in der Liste. */
+  function elioEhrlichSystem(recherche,hat){ const h=n=>typeof hat==="function"&&hat(n);
+    const weg=[
+      recherche?`Normen, Grenzwerte, Prüffristen, Prüfen/Messen, Schutzmaßnahmen, Vorschriften → nachschlagen (Normen & Vorschriften), bei Bedarf mehrmals und artikel_lesen`:"",
+      recherche?`Regeln und Abläufe im Betrieb (Zeiterfassung, Urlaub, Fahrzeuge, Werkzeug, Protokolle, wer macht was) → nachschlagen (Betriebshandbuch)`:"",
+      h("kunden_suchen")?`Kunden, Adressen, Ansprechpartner, Telefonnummern → kunden_suchen (nicht im Handbuch suchen)`:"",
+      h("termin_vorschlagen")?`Termine und Kalender → termin_vorschlagen`:"",
+      h("material_vorschlagen")?`Material, Bestellungen, Mengen für eine Baustelle → material_vorschlagen`:"",
+      h("verteiler_anlegen")?`Verteiler aus Foto/Beschreibung → verteiler_anlegen`:"",
+      `Rechnen (Ohm, Leistung, Strom, Spannungsfall, Kosten) → direkt rechnen (Rechenkarte bzw. Ansicht); nur nachschlagen, wenn ein normativer Grenzwert zum Vergleich gebraucht wird`,
+      `Planung, Ideen, Gestaltung (Lichtszenen, Raumideen, Stromkreis-Aufteilung als Vorschlag), Texte und E-Mails formulieren, Grundlagen erklären (wie funktioniert ein RCD), Bedienung der App, Smalltalk → direkt antworten, NICHT nachschlagen`
+    ].filter(Boolean);
+    return `\n\nWO NACHSCHAUEN – entscheide nach der Art der Frage, bevor du ein Werkzeug nutzt:\n- `+weg.join("\n- ")+
+    `\nPasst eine Frage in mehrere Bereiche, nimm nur die nötigen. Unklar, ob es dazu eine Betriebsregel gibt → höchstens eine kurze Suche. Erwähne nicht, wo du NICHT gesucht hast oder dass im Handbuch nichts steht, wenn die Frage das gar nicht brauchte.`+
+    `\n\nEHRLICH UND GRÜNDLICH – wichtiger als schnell:`+
     `\n(1) Erfinde nichts. Keine Grenzwerte, Normnummern, Abschnitte, Fristen, Artikelnummern, Preise, Mengen, Kunden, Termine oder Namen, die nicht aus den Auszügen, einem Werkzeugergebnis oder vom Nutzer stammen.`+
-    (recherche?`\n(2) Recherchiere vor fachlichen Antworten mit nachschlagen – ruhig mehrmals mit anderen Begriffen – und lies mit artikel_lesen nach, wenn der Auszug nicht reicht. Lieber eine Runde länger suchen als raten.`:`\n(2) Stütze dich auf die Auszüge unten.`)+
-    `\n(3) Sag bei jeder fachlichen Aussage, woher sie kommt: „laut Betriebshandbuch „Titel““, „laut Normen & Vorschriften „Titel““ oder „aus allgemeinem Fachwissen – bitte nachprüfen“.`+
+    (recherche?`\n(2) Bei Normen, Grenzwerten, Fristen und Betriebsregeln: vorher nachschlagen – lieber eine Runde länger suchen als raten. Bei allem anderen gilt der Wegweiser oben.`:`\n(2) Stütze dich auf die Auszüge unten.`)+
+    `\n(3) Bei Grenzwerten, Normaussagen, Fristen und Betriebsregeln sag, woher sie kommen: „laut Betriebshandbuch „Titel““, „laut Normen & Vorschriften „Titel““ oder „aus allgemeinem Fachwissen – bitte nachprüfen“. Bei Vorschlägen, Ideen und Erklärungen reicht höchstens ein kurzer Hinweis, dass es Richtwerte sind.`+
     `\n(4) Bist du unsicher oder findest nichts, sag das klar („Dazu habe ich nichts Sicheres gefunden“) statt eine plausible Antwort zu bauen. Fehlt eine Angabe, frag nach statt anzunehmen; nötige Annahmen nenne offen.`+
     `\n(5) Bei sicherheitsrelevanten Werten (Abschaltbedingung, Schleifenimpedanz, Isolationswiderstand, RCD, Querschnitt, Absicherung, Prüffristen) schließe mit einem kurzen Satz, dass der Wert vor dem Einsatz anhand Norm, Herstellerangaben oder mit dem Meister zu kontrollieren ist.`+
     `\n(6) Rechnungen Schritt für Schritt, Zwischenergebnisse ungerundet, erst das Endergebnis sinnvoll runden.`; }
@@ -12089,7 +12104,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     let bezugTxt=""; if(ELIO.bezug&&ELIO.bezug.typ==="kunde"){ try{ const B=await elioKundenBruecke(); const d=B?await B.details(ELIO.bezug.id):null; bezugTxt=`\n\nBEZUG: Dieser Chat gehört zum Kunden „${ELIO.bezug.name}“. Beziehe Fragen ohne anderen Bezug auf diesen Kunden. Daten aus der App:\n${d||"(nicht erreichbar)"}`; }catch(e){} }
     const WZ=elioWzListe().filter(elioWzBereit), TOOLS=WZ.map(w=>w.d), hat=n=>TOOLS.some(t=>t.name===n), werkzeuge=TOOLS.length>0, messages=[{role:"user",content}], ergebnis={aktion:null,schritte:[]};
     const tmW=hat("termin_vorschlagen"); if(tmW) await elioKalOptLaden(); const maW=hat("material_vorschlagen"); if(maW) await elioMatOptLaden();
-    const system=sys+`\n\nREAKTION: Du darfst – selten, nur wenn es wirklich passt (Dank, Lob, ein Witz, gute Nachricht) – auf die Nachricht des Mitarbeiters mit genau einem Emoji reagieren. Schreib dafür ganz an den Anfang deiner Antwort [[reaktion:EMOJI]], z. B. [[reaktion:😂]]. Bei normalen Fachfragen keine Reaktion.`+(typeof ELIO_RK_REGEL==="string"?ELIO_RK_REGEL:"")+(typeof ELIO_GU_REGEL==="string"?ELIO_GU_REGEL:"")+elioRegelnSystem()+elioPersonSystem()+elioEhrlichSystem(hat("nachschlagen"))+elioSkillSystem()+(hat("verteiler_anlegen")?elioVtSystem():"")+(hat("ausgabe_erstellen")?elioAusSystem():"")+(tmW?elioTerminSystem():"")+(maW?elioMatSystem():"")+bezugTxt+((ELIO.bezug&&ELIO.bezug.typ==="kunde")||hat("kunden_suchen")?ELIO_KD_REGEL:""); let txtAlle="";
+    const system=sys+`\n\nREAKTION: Du darfst – selten, nur wenn es wirklich passt (Dank, Lob, ein Witz, gute Nachricht) – auf die Nachricht des Mitarbeiters mit genau einem Emoji reagieren. Schreib dafür ganz an den Anfang deiner Antwort [[reaktion:EMOJI]], z. B. [[reaktion:😂]]. Bei normalen Fachfragen keine Reaktion.`+(typeof ELIO_RK_REGEL==="string"?ELIO_RK_REGEL:"")+(typeof ELIO_GU_REGEL==="string"?ELIO_GU_REGEL:"")+elioRegelnSystem()+elioPersonSystem()+elioEhrlichSystem(hat("nachschlagen"),hat)+elioSkillSystem()+(hat("verteiler_anlegen")?elioVtSystem():"")+(hat("ausgabe_erstellen")?elioAusSystem():"")+(tmW?elioTerminSystem():"")+(maW?elioMatSystem():"")+bezugTxt+((ELIO.bezug&&ELIO.bezug.typ==="kunde")||hat("kunden_suchen")?ELIO_KD_REGEL:""); let txtAlle="";
     for(let runde=0;runde<12;runde++){ if(ELIO._abbr&&ELIO._abbr.signal.aborted) throw {abbruch:true,message:"Abgebrochen"};
       /* Genug Platz für große Ausgaben (Tabelle + Dokument in einem Zug): sonst bricht Elio mitten im Werkzeug ab und alles ist weg (Max 11.12.2026).
          Reicht es trotzdem nicht, wird dieselbe Runde einmal mit doppeltem Platz wiederholt. */
@@ -17830,7 +17845,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.358 · 13.12.2026";
+const APP_VERSION="1.97.359 · 13.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
