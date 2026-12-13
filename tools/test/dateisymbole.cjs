@@ -75,6 +75,35 @@ const entwurf=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('dsym_entw
   await page.click('#dlg [data-act="cancel"]').catch(()=>{});
   // wieder den guten Stand
   const [fc3]=await Promise.all([page.waitForEvent('filechooser'),page.click('[data-act="dsyImport"]')]); await fc3.setFiles(datei); await page.waitForTimeout(600); await page.click('#dlg [data-act="cancel"]').catch(()=>{});
+  // Eigenes SVG hochladen: nur Formen, alles andere fällt weg
+  const svgDatei=path.join(os.tmpdir(),'Mein KNX.svg');
+  fs.writeFileSync(svgDatei,`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24" onload="alert(1)" fill="#ff0000"><style>path{fill:red}</style><script>alert(2)</script><text x="2" y="10">KNX</text><foreignObject><div>x</div></foreignObject><image href="https://boese.example/x.png"/><a href="javascript:alert(3)"><path d="M1 1h5"/></a><g transform="translate(1 1)" class="x"><path d="M4 4h16v16H4z" style="fill:#00ff00;stroke:blue" onclick="alert(4)"/><circle cx="12" cy="12" r="3" fill="none" stroke="#000" stroke-width="1.7"/></g><path d="M2 2 L 3 3 url(javascript:x)"/></svg>`);
+  await page.click('.dsy-gk[data-id="knx"]'); await page.click('[data-act="dsySymbol"]'); await page.waitForTimeout(300); await bild(page,'10_eigene_leer');
+  const [fu]=await Promise.all([page.waitForEvent('filechooser'),page.click('#dlg [data-act="dsyHochladen"]')]); await fu.setFiles(svgDatei); await page.waitForTimeout(600);
+  d=await entwurf(page); const eid=Object.keys(d.eigene||{})[0], em=eid&&d.eigene[eid], ein=em?JSON.stringify(em):'';
+  pr(eid&&d.gruppen.knx.icon===eid&&em.name==='Mein KNX','SVG hochgeladen und für KNX übernommen');
+  pr(!/script|onload|onclick|alert|text|foreign|image|href|style|class|ff0000|00ff00|blue/i.test(ein)&&/<g transform="translate\(1 1\)"><path d="M4 4h16v16H4z" fill="currentColor" stroke="currentColor"\/><circle/.test(em.inner)&&!em.inner.includes('M2 2'),'Nur geprüfte Formen übernommen, Farben werden Symbolfarbe');
+  pr(await page.locator(`.dsy-z[data-id="knxproj"] .dsy-aw svg circle`).count()===1,'Eigenes Symbol in der Liste');
+  await page.click('[data-act="dsySymbol"]'); await page.waitForTimeout(300); await bild(page,'11_eigene'); await page.click('#dlg [data-act="cancel"]');
+  const [vl]=await Promise.all([page.waitForEvent('download'),(async()=>{ await page.click('[data-act="dsySymbol"]'); await page.click('#dlg [data-act="dsyVorlage"]'); })()]);
+  const vd=path.join(os.tmpdir(),'vorlage.svg'); await vl.saveAs(vd); pr(vl.suggestedFilename()==='Elio-Symbol-Vorlage.svg'&&fs.readFileSync(vd,'utf8').includes('viewBox="0 0 24 24"'),'Vorlage herunterladbar');
+  await page.click('#dlg [data-act="cancel"]').catch(()=>{});
+  await page.reload(); await page.waitForTimeout(3500); await nav(page,'dsym'); d=await entwurf(page); pr(d.eigene&&d.eigene[eid]&&d.gruppen.knx.icon===eid,'Eigenes Symbol nach Neuladen da');
+  const [dl2]=await Promise.all([page.waitForEvent('download'),page.click('[data-act="dsyExport"]')]); const d2=path.join(os.tmpdir(),'dsym_export2.json'); await dl2.saveAs(d2); const ex2=JSON.parse(fs.readFileSync(d2,'utf8'));
+  pr(ex2.eigene&&ex2.eigene[eid]&&ex2.eigene[eid].svg.startsWith('<svg')&&ex2.zuordnung.knxproj.icon===eid,'Export enthält das eigene Symbol als SVG');
+  ex2.eigene[eid].svg=ex2.eigene[eid].svg.replace('</svg>','<script>alert(5)</script><path d="M1 1" onmouseover="x()"/></svg>'); ex2.eigene['eigen-boese1']={name:'<img src=x onerror=alert(1)>',svg:'<html><script>alert(6)</script></html>'};
+  fs.writeFileSync(d2,JSON.stringify(ex2));
+  await page.click('[data-act="dsyAllesBestand"]'); await page.click('#dlg [data-act="dsyAllesBestandOk"]'); await page.waitForTimeout(300);
+  await page.evaluate(()=>{ const s=JSON.parse(localStorage.getItem('dsym_entwurf')); s.eigene={}; localStorage.setItem('dsym_entwurf',JSON.stringify(s)); }); await page.reload(); await page.waitForTimeout(3500); await nav(page,'dsym');
+  const [fc4]=await Promise.all([page.waitForEvent('filechooser'),page.click('[data-act="dsyImport"]')]); await fc4.setFiles(d2); await page.waitForTimeout(600);
+  d=await entwurf(page); const t2=JSON.stringify(d.eigene);
+  pr(d.eigene[eid]&&!/script|onmouseover|alert|onerror/.test(t2)&&!d.eigene['eigen-boese1']&&d.gruppen.knx.icon===eid,'Import prüft eigene SVG neu, Schadcode fällt weg');
+  await page.click('#dlg [data-act="cancel"]').catch(()=>{});
+  // Entfernen
+  await page.click('.dsy-gk[data-id="knx"]'); await page.click('[data-act="dsySymbol"]'); await page.click(`#dlg [data-act="dsyEigenWeg"][data-id="${eid}"]`); await page.waitForTimeout(400);
+  d=await entwurf(page); pr(!d.eigene[eid]&&!(d.gruppen.knx&&d.gruppen.knx.icon===eid),'Eigenes Symbol entfernt, KNX fällt zurück');
+  await page.click('#dlg [data-act="cancel"]').catch(()=>{});
+  const [fc5]=await Promise.all([page.waitForEvent('filechooser'),page.click('[data-act="dsyImport"]')]); await fc5.setFiles(datei); await page.waitForTimeout(600); await page.click('#dlg [data-act="cancel"]').catch(()=>{});
   // Dunkel
   const dun=await T.oeffne({pfad:'/uebersicht/',theme:'dark',browser});
   await dun.page.evaluate(s=>localStorage.setItem('dsym_entwurf',s),JSON.stringify(await entwurf(page))); await nav(dun.page,'dsym'); await dun.page.click('.dsy-gk[data-id="knx"]');
