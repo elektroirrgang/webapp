@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.347">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.348">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -9956,6 +9956,17 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     @container (max-width:520px){ .elio-akn span{display:none} .elio-akn{padding:0 8px} }
     .elio-adel{color:var(--on-sv,#4A4D55)}.elio-adel.sicher{width:auto;padding:0 12px;background:#E5484D;color:#fff;font:700 12px var(--font,system-ui,sans-serif);border-radius:16px}
     .elio-sinhalt{container-type:inline-size}
+    /* Kundenkarte im Chat (Max 13.12.2026): wie in der Kundenansicht – Kopf, kleine Karte, Eckdaten mit Schnellknöpfen */
+    .elio-kdk{margin:10px 0 6px;padding:12px;border-radius:22px;background:var(--sc-low,#f3f4f6);max-width:560px}
+    .elio-kdk-kopf{display:flex;align-items:center;gap:12px;margin:2px 4px 12px}
+    .elio-kdk-kopf b{font:600 17px var(--font,system-ui,sans-serif);color:var(--on-surface)}
+    .elio-kdk-av{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;flex:none;background:var(--sec-c,#F9DEDC);color:var(--on-sec-c,#410E0B);font:700 14px var(--font,system-ui,sans-serif)}
+    .elio-kdk .elio-kdk-map{min-height:0;height:170px;border-radius:16px;margin:0 0 12px}
+    .elio-kdk .elio-kdk-map .kd-slot,.elio-kdk .elio-kdk-map .kd-map{position:absolute;inset:0}
+    .elio-kdk .elio-kdk-map .kd-lade{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px}
+    .elio-kdk .elio-kdk-map .kd-lade[hidden]{display:none}
+    .elio-kdk .infok2{margin:0}
+    .elio-kdk-leer{color:var(--on-sv);font-size:14px}
     /* Berichtsheft (Azubis) – Aufbau und Gelb wie die Ezubis-App; gefüllte Flächen, Auswahl als Tonfläche, keine Rahmen */
     .elio-bh{--bhg:#F4D300;--bhton:rgba(225,29,47,.12);--bhtxt:#B4232F;flex:1;min-height:0;overflow:auto;padding:4px 14px 40px;display:flex;flex-direction:column;gap:10px;scrollbar-gutter:stable}
     .elio-bh>*{flex:none}
@@ -11308,6 +11319,11 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     :where(html:not(.elio-popout)) .elio-dm-blatt .elio-mi2 em {font-size:13.5px;margin-top:2px}
     :where(html:not(.elio-popout)) .elio-dm-blatt .elio-mtext {max-width:none;margin:4px 16px 10px;font-size:14.5px}
     :where(html:not(.elio-popout)) .elio-dm-blatt .elio-mtr {margin:6px 16px}
+    /* Max 13.12.2026: Kunde oder Projekt nicht mehr als rotes Symbol in der Leiste, sondern im Plus-Menü */
+    :where(html:not(.elio-popout)) .elio-pzeile .elio-bezugw {display:none!important}
+    :where(html:not(.elio-popout)) .elio-pibz small {margin-left:auto;padding-left:12px;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--on-sv)}
+    :where(html:not(.elio-popout)) .elio-pibz small:empty {display:none}
+    :where(html:not(.elio-popout)) .elio-bzweg b {color:var(--erot,#E11D2F)}
 /* ---- Desktop ---- */
 /* Elio Desktop (Elio-Fenster am PC, html.elio-popout) – Regeln hier treffen nur den Desktop – wird vom Build in src/elio.js eingesetzt (tools/elio_css.py). */
 .elio-popout .elio-fab,.elio-popout .elio-back {display:none!important}
@@ -11866,7 +11882,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     let bezugTxt=""; if(ELIO.bezug&&ELIO.bezug.typ==="kunde"){ try{ const B=await elioKundenBruecke(); const d=B?await B.details(ELIO.bezug.id):null; bezugTxt=`\n\nBEZUG: Dieser Chat gehört zum Kunden „${ELIO.bezug.name}“. Beziehe Fragen ohne anderen Bezug auf diesen Kunden. Daten aus der App:\n${d||"(nicht erreichbar)"}`; }catch(e){} }
     const WZ=elioWzListe().filter(elioWzBereit), TOOLS=WZ.map(w=>w.d), hat=n=>TOOLS.some(t=>t.name===n), werkzeuge=TOOLS.length>0, messages=[{role:"user",content}], ergebnis={aktion:null,schritte:[]};
     const tmW=hat("termin_vorschlagen"); if(tmW) await elioKalOptLaden(); const maW=hat("material_vorschlagen"); if(maW) await elioMatOptLaden();
-    const system=sys+`\n\nREAKTION: Du darfst – selten, nur wenn es wirklich passt (Dank, Lob, ein Witz, gute Nachricht) – auf die Nachricht des Mitarbeiters mit genau einem Emoji reagieren. Schreib dafür ganz an den Anfang deiner Antwort [[reaktion:EMOJI]], z. B. [[reaktion:😂]]. Bei normalen Fachfragen keine Reaktion.`+(typeof ELIO_RK_REGEL==="string"?ELIO_RK_REGEL:"")+elioRegelnSystem()+elioPersonSystem()+elioEhrlichSystem(hat("nachschlagen"))+elioSkillSystem()+(hat("verteiler_anlegen")?elioVtSystem():"")+(hat("ausgabe_erstellen")?elioAusSystem():"")+(tmW?elioTerminSystem():"")+(maW?elioMatSystem():"")+bezugTxt; let txtAlle="";
+    const system=sys+`\n\nREAKTION: Du darfst – selten, nur wenn es wirklich passt (Dank, Lob, ein Witz, gute Nachricht) – auf die Nachricht des Mitarbeiters mit genau einem Emoji reagieren. Schreib dafür ganz an den Anfang deiner Antwort [[reaktion:EMOJI]], z. B. [[reaktion:😂]]. Bei normalen Fachfragen keine Reaktion.`+(typeof ELIO_RK_REGEL==="string"?ELIO_RK_REGEL:"")+elioRegelnSystem()+elioPersonSystem()+elioEhrlichSystem(hat("nachschlagen"))+elioSkillSystem()+(hat("verteiler_anlegen")?elioVtSystem():"")+(hat("ausgabe_erstellen")?elioAusSystem():"")+(tmW?elioTerminSystem():"")+(maW?elioMatSystem():"")+bezugTxt+((ELIO.bezug&&ELIO.bezug.typ==="kunde")||hat("kunden_suchen")?ELIO_KD_REGEL:""); let txtAlle="";
     for(let runde=0;runde<12;runde++){ if(ELIO._abbr&&ELIO._abbr.signal.aborted) throw {abbruch:true,message:"Abgebrochen"};
       /* Genug Platz für große Ausgaben (Tabelle + Dokument in einem Zug): sonst bricht Elio mitten im Werkzeug ab und alles ist weg (Max 11.12.2026).
          Reicht es trotzdem nicht, wird dieselbe Runde einmal mit doppeltem Platz wiederholt. */
@@ -11994,6 +12010,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     return [t.slice(0,m.index),{art:m[1],l}]; }
   function elioSenden(txt,frei){ txt=String(txt||"").trim(); const bld=ELIO.bilder.slice(), dat=ELIO.dateien.slice();
     if((!txt&&!bld.length&&!dat.length)||ELIO.denkt||ELIO.streamt) return;
+    if(ELIO._bzZeigen){ ELIO._bzZeigen=false; const o=document.getElementById("elio-bzoben"); if(o) o.innerHTML=""; }
     const vp=frei?null:elioVorpruef(txt+"\n"+dat.map(d=>d&&d.text?String(d.text).slice(0,20000):"").join("\n"));
     if(vp){ const ein=document.getElementById("elio-ein"); if(ein){ ein.value=txt; ein.dispatchEvent(new Event("input")); } elioSperreMerken("Vorprüfung: "+vp.was); ELIO._vpText=txt;
       if(vp.hart) elioAppDlg("Nicht gesendet",esc0(`Die Nachricht enthält offenbar ${vp.was}. So etwas gehört nicht in den Chat – Elio schickt es nicht weiter. Entferne es und sende dann erneut.`),`<button class="btn-text" data-elio="dlgzu">OK</button>`);
@@ -12257,7 +12274,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     try{ elioSeiteFill(); }catch(e){} }
   function elioChatOeffnen(id){ elioSichern(); const c=ELIO.chats.find(x=>String(x.id)===String(id)); if(!c) return; const _alt=ELIO.chatId;
     ELIO.verlauf=(c.verlauf||[]).map(m=>({von:m.von,text:m.text,quellen:m.quellen,aktion:m.aktion,ausgaben:m.ausgaben,karten:m.karten,schritte:m.schritte,dauer:m.dauer,abgebrochen:m.abgebrochen,z:m.z,bew:m.bew,bewGrund:m.bewGrund,rmId:m.rmId,reakt:m.reakt,reaktElio:m.reaktElio,bilder:m.bilder,dateien:m.dateien,fehler:m.fehler,zustimmung:m.zustimmung,vorschau:m.vorschau}));
-    ELIO.chatId=c.id; ELIO.bezug=c.bezug||null; if(POP) elioSeiteWechsel(_alt,c.id); elioBezugChipNeu(); ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
+    ELIO.chatId=c.id; ELIO.bezug=c.bezug||null; ELIO._bzZeigen=false; if(POP) elioSeiteWechsel(_alt,c.id); elioBezugChipNeu(); ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
     if(!POP) elioDraw(false); elioPop(null); elioBody(); elioRunter(); elioDrawFill(); elioHistPush(String(c.id)); elioKopfFill(); elioUiSichern(); }
   function elioLeeren(){ elioWegMerk(ELIO.chats.map(c=>String(c.id))); ELIO.chats=[]; try{ localStorage.removeItem("elio_chats"); }catch(e){}
     ELIO.verlauf=[]; ELIO.chatId=null; ELIO.bilder=[]; ELIO.dateien=[]; ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
@@ -12764,6 +12781,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
      Neu startet einen Chat, alles andere öffnet seine Seite in der großen Fläche rechts (wie Einstellungen). ===== */
   /* Zurück-Knopf der Seiten (Einstellungen, Konto, Projekte, Geplant …) – nur mobil sichtbar, dort sind die Seiten Vollbild (Max 13.12.2026) */
   const elioEpZur=()=>`<button class="elio-kbtn elio-epzur elio-nurmob" data-elio="einstzu" aria-label="Zurück" title="Zurück">${sv('<path d="M15 5l-7 7 7 7"/>')}</button>`;
+  const ELIO_KD_REGEL=`\n\nKUNDENKARTE: Nennst du Adresse oder Kontaktdaten eines Kunden aus den App-Daten, setz danach einen Block \`\`\`kunde mit genau einer Zeile „id: <kunde_id>“ (die id aus den App-Daten, nie erfinden). Die App zeigt daraus eine Karte mit Lageplan und den Knöpfen Anrufen, E-Mail und Route – Telefon und Mail dann nicht noch einmal als Liste aufzählen. Ohne bekannte id keinen Block.`;
   const ELIO_NAV=[["neu","Neu",'<path d="M12 5v14M5 12h14"/>',"add"],["suche","Suchen",'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',"search"],
     ["projekte","Projekte",'<path d="M4 8.5h16v10.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M6 5.5h12M8 3h8"/>',"folder"],
     ["artefakte","Artefakte",'<rect x="3.5" y="7.5" width="10" height="13" rx="2"/><path d="M8 7.5V5a1.5 1.5 0 0 1 1.5-1.5h9A1.5 1.5 0 0 1 20 5v10a1.5 1.5 0 0 1-1.5 1.5h-5"/>',"doc"],
@@ -12933,8 +12951,35 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     /* Teile: Text, Sprache, Code, Rest der Schlusszeile, Text … – ```rechnung wird zur Rechenkarte (src/elio/module/rechnung.js) */
     const T=src.split(/```([^\n]*)\n?/); let h=""; for(let i=0;i<T.length;i+=4){ h+=elioAbsatz0(T[i]); if(i+2>=T.length) break;
       const spr=String(T[i+1]||"").trim().toLowerCase(), code=T[i+2], offen=i+3>=T.length;
-      h+=spr==="rechnung"&&typeof elioRechnung==="function"?elioRechnung(code,offen):`<div class="elio-code"><button class="elio-codekop" data-elio="codekop" title="Kopieren">${sv(I_KOPIE)}</button><pre>${esc0(code.replace(/\n$/,""))}</pre></div>`; }
+      h+=spr==="kunde"?elioKundeKarte(code,offen):spr==="rechnung"&&typeof elioRechnung==="function"?elioRechnung(code,offen):`<div class="elio-code"><button class="elio-codekop" data-elio="codekop" title="Kopieren">${sv(I_KOPIE)}</button><pre>${esc0(code.replace(/\n$/,""))}</pre></div>`; }
     return h; }
+  /* ===== Kundenkarte im Chat (Max 13.12.2026): wie in der Kundenansicht – kleine Karte mit Pin, darunter Eckdaten mit Anrufen, E-Mail, Route ===== */
+  function elioKundeKarte(code,offen){ const id=(String(code||"").match(/id:\s*(\S+)/)||[])[1]; if(!id) return offen?"":"";
+    const r=typeof DB!=="undefined"&&DB.kunden&&DB.kunden.get(id);
+    if(!r||r.deleted||typeof infoKarte!=="function") return `<div class="elio-kdk elio-kdk-leer" data-kid="${esc0(id)}"><span class="elio-kdk-lade">Kunde wird geladen …</span></div>`;
+    const a=typeof adrText==="function"?adrText(r):"", ic=typeof icon==="function"?icon("ort"):"";
+    return `<div class="elio-kdk" data-kid="${esc0(id)}"><div class="elio-kdk-kopf"><span class="elio-kdk-av">${esc0(typeof initials==="function"?initials(r.name||"?"):String(r.name||"?").slice(0,2))}</span><b>${esc0(r.name||"Kunde")}</b></div>
+      ${a?`<div class="kd-karte elio-kdk-map" data-a="${esc0(a)}"><div class="kd-slot"></div><span class="kd-lade">${ic}</span></div>`:""}${elioKdkInfo(r)}</div>`; }
+  /* Eckdaten wie in der Kundenansicht, im Chat ohne Notiz, Webseite und Parken (zu lang, Parken öffnet Dialoge der App) */
+  function elioKdkInfo(r){ const t=document.createElement("template"); t.innerHTML=infoKarte(r,"kunden");
+    t.content.querySelectorAll(".dz-park,[data-act]").forEach(x=>x.remove());
+    t.content.querySelectorAll(".dz").forEach(x=>{ const s=x.querySelector("small"); if(s&&/^(Notiz|Webseite)/.test(s.textContent.trim())) x.remove(); }); return t.innerHTML; }
+  const ELIO_KDK=new Map();
+  async function elioKdkKarte(el){ el.dataset.ok="1"; const a=el.dataset.a, slot=el.querySelector(".kd-slot"), lade=el.querySelector(".kd-lade");
+    const fehl=t=>{ if(lade){ lade.hidden=false; lade.insertAdjacentHTML("beforeend",`<span>${esc0(t)}</span>`); } };
+    try{ const alt=ELIO_KDK.get(a); if(alt&&alt.map){ slot.appendChild(alt.el); alt.map.resize(); if(lade) lade.hidden=true; return; }
+      if(typeof karteGeo!=="function"||typeof karteLib!=="function") return fehl("Karte nicht verfügbar");
+      const g=await karteGeo(a); if(!g||g.nix) return fehl("Adresse auf der Karte nicht gefunden");
+      await karteLib(); if(!el.isConnected) return; const c=[g.lon,g.lat], div=document.createElement("div"); div.className="kd-map"; slot.appendChild(div);
+      const map=new maplibregl.Map({container:div,style:karteStil(kDunkel()?"satellit":"liberty"),center:c,zoom:15.6,interactive:false,attributionControl:false,fadeDuration:0});
+      map.addControl(new maplibregl.AttributionControl({compact:true}),"bottom-right");
+      /* Quellenangabe eingeklappt lassen (nur das ⓘ) – wie in der Kundenansicht */
+      { const at=div.querySelector(".maplibregl-ctrl-attrib"), t0=Date.now(); if(at){ const zu=()=>{ if(Date.now()-t0<6000){ if(at.classList.contains("maplibregl-compact-show")) at.classList.remove("maplibregl-compact-show"); if(at.hasAttribute("open")) at.removeAttribute("open"); } }; new MutationObserver(zu).observe(at,{attributes:true,attributeFilter:["class","open"]}); zu(); } }
+      const pin=document.createElement("div"); pin.className="kd-pin"; new maplibregl.Marker({element:pin,anchor:"bottom"}).setLngLat(c).addTo(map);
+      ELIO_KDK.set(a,{el:div,map}); if(lade) lade.hidden=true; }catch(e){ fehl("Karte gerade nicht erreichbar"); } }
+  /* Karten erst aufbauen, wenn die Antwort fertig ist (nicht bei jedem Streaming-Schritt) */
+  (()=>{ let plan=0; const los=()=>{ plan=0; document.querySelectorAll(".elio-kdk-map:not([data-ok])").forEach(el=>{ if(!ELIO.streamt) elioKdkKarte(el); }); };
+    new MutationObserver(()=>{ if(!plan) plan=requestAnimationFrame(los); }).observe(document.documentElement,{childList:true,subtree:true}); })();
   /* Formelzeichen im Fließtext: „I_N“, „U_B“, „Z_{S,max}“ → Index tiefgestellt (nicht in Code) */
   const elioIndex=h=>h.split(/(<code>[\s\S]*?<\/code>)/).map((x,i)=>i%2?x:x.replace(/(^|[^\p{L}\p{N}_])([A-ZΔΦΨΩηφκρ])_(?:\{([^}]{1,12})\}|([A-Za-z0-9Δ]{1,5}(?:,[A-Za-zΔ]{1,4})?))(?![\p{L}\p{N}_])/gu,(m,a,b,c,d)=>`${a}${b}<sub>${c||d}</sub>`)).join("");
   function elioAbsatz0(t){ const inl=x=>elioIndex(esc0(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>"));
@@ -13573,7 +13618,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     async liste(){ return JSON.stringify(live("kunden").filter(k=>!k.demo||true).map(k=>({id:k.id,name:k.name||"",ort:k.ort||"",kdnr:k.kdnr||""})).sort((a,b)=>String(a.name).localeCompare(String(b.name),"de"))); },
     async details(id){ const k=DB.kunden.get(id); if(!k) return ""; const adr=x=>[x.strasse,[x.plz,x.ort].filter(Boolean).join(" ")].filter(Boolean).join(", ");
       const ss=typeof standorteVon==="function"?standorteVon(k.id):[], V=DB.vorgaenge?[...DB.vorgaenge.values()].filter(v=>!v.deleted&&v.kundeId===k.id):[];
-      const o={name:k.name,art:k.art||"",kundennummer:k.kdnr||"",adresse:adr(k),telefon:k.tel||"",mail:k.mail||"",ansprechpartner:k.ansprech||k.kontakt||"",notiz:k.notiz||"",
+      const o={id:k.id,name:k.name,art:k.art||"",kundennummer:k.kdnr||"",adresse:adr(k),telefon:k.tel||"",mail:k.mail||"",ansprechpartner:k.ansprech||k.kontakt||"",notiz:k.notiz||"",
         standorte:ss.map(x=>({name:x.name,adresse:adr(x)})),auftraege:V.slice(-15).map(v=>({titel:v.titel||v.t||v.name||"",status:v.status||v.schritt||"",datum:v.datum||v.termin||""}))};
       return JSON.stringify(o).slice(0,6000); } }; }catch(e){} }
   async function elioKundenBruecke(){ try{ if(window.__elioKunden) return window.__elioKunden; }catch(e){}
@@ -13587,12 +13632,12 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     ELIO_BC.postMessage({typ:"req",id,fn:"ping",args:[],ziel:null,obj}); setTimeout(()=>{ ELIO_BC.removeEventListener("message",h); ok(L); },ms||900); }); }
   function elioBezugChipHTML(){ const b=ELIO.bezug, I=window.__appIcon;
     return `<span class="elio-bezugw${b?" an":""}" id="elio-bezugw"><button class="elio-modsel elio-bezug${b?" an":""}" data-elio="bezug" title="Kunde oder Projekt">${I?I(b&&b.typ==="projekt"?"folder":"person"):POP?"":sv(b&&b.typ==="projekt"?I_ORDNER:I_KUNDE)}<span class="mname">${esc0(b?b.name:"Kunde oder Projekt")}</span>${b?"":CHEVDN}</button>${b?`<button class="elio-bezugx" data-elio="bezugweg" aria-label="Bezug entfernen">${XMINI}</button>`:""}</span>`; }
-  function elioBezugChipNeu(){ const w=document.getElementById("elio-bezugw"); if(w) w.outerHTML=elioBezugChipHTML(); const o=document.getElementById("elio-bzoben"); if(o) o.innerHTML=elioBezugObenHTML(); }
+  function elioBezugChipNeu(){ const w=document.getElementById("elio-bezugw"); if(w) w.outerHTML=elioBezugChipHTML(); const o=document.getElementById("elio-bzoben"); if(o) o.innerHTML=elioBezugObenHTML(); const pz=document.getElementById("elio-plusbz"); if(pz) pz.textContent=ELIO.bezug?ELIO.bezug.name:""; }
   /* mobil (Max 13.12.2026, Variante B): gewählter Kunde/Projekt als Chip über dem Textfeld, unten nur das Symbol */
-  function elioBezugObenHTML(){ const b=ELIO.bezug, I=window.__appIcon; if(!b) return "";
+  function elioBezugObenHTML(){ const b=ELIO.bezug, I=window.__appIcon; if(!b||!ELIO._bzZeigen) return "";
     return `<span class="elio-bzchip"><button class="elio-bzchipt" data-elio="bezug" title="Kunde oder Projekt ändern">${I?I(b.typ==="projekt"?"folder":"person"):sv(b.typ==="projekt"?I_ORDNER:I_KUNDE)}<span>${esc0(b.name)}</span></button><button class="elio-bezugx" data-elio="bezugweg" aria-label="Bezug entfernen">${XMINI}</button></span>`; }
   function elioBezugListe(q){ q=String(q||"").toLowerCase().trim(); const K=(ELIO._kunden||[]).filter(k=>!q||(k.name+" "+k.ort+" "+k.kdnr).toLowerCase().includes(q)).slice(0,30);
-    return (ELIO._kunden?`<div class="elio-mkopf">Kunden</div>`+(!ELIO._kunden.length?`<p class="elio-mtext">${ELIO_APP?"Noch keine Kunden – sie kommen mit dem Abgleich. Gleich nochmal öffnen.":"Die offene App hat noch keine Kunden geladen. Öffne die Übersicht und warte kurz, bis sie abgeglichen ist."}</p>`:K.length?K.map(k=>`<button class="elio-mi elio-mi2" data-elio="bezugwahl" data-id="${esc0(k.id)}" data-name="${esc0(k.name)}"><span><b>${esc0(k.name)}</b>${k.ort?`<em>${esc0(k.ort)}</em>`:""}</span></button>`).join(""):`<p class="elio-mtext">Kein Kunde gefunden.</p>`)
+    return (!POP&&ELIO.bezug&&!q?`<button class="elio-mi elio-mi2 elio-bzweg" data-elio="bezugweg"><span><b>Ohne Kunde oder Projekt</b><em>Gerade gewählt: ${esc0(ELIO.bezug.name)}</em></span></button><div class="elio-mtr"></div>`:"")+(ELIO._kunden?`<div class="elio-mkopf">Kunden</div>`+(!ELIO._kunden.length?`<p class="elio-mtext">${ELIO_APP?"Noch keine Kunden – sie kommen mit dem Abgleich. Gleich nochmal öffnen.":"Die offene App hat noch keine Kunden geladen. Öffne die Übersicht und warte kurz, bis sie abgeglichen ist."}</p>`:K.length?K.map(k=>`<button class="elio-mi elio-mi2" data-elio="bezugwahl" data-id="${esc0(k.id)}" data-name="${esc0(k.name)}"><span><b>${esc0(k.name)}</b>${k.ort?`<em>${esc0(k.ort)}</em>`:""}</span></button>`).join(""):`<p class="elio-mtext">Kein Kunde gefunden.</p>`)
       :`<p class="elio-mtext">${ELIO._kundenL?"Kunden werden geladen …":"Kunden gibt es nur, wenn eine Irrgang-App offen und angemeldet ist."}</p>`)
       +`<div class="elio-mtr"></div><div class="elio-mkopf">Projekte</div><p class="elio-mtext">Noch keine Projekte.</p>`; }
   async function elioBezugAuf(t){ ELIO._frei={key:"bezug",html:`${POP?"":`<div class="elio-blgriff"></div><div class="elio-bltitel">Kunde oder Projekt</div>`}<div class="elio-bzs">${window.__appIcon?window.__appIcon("search"):sv('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>')}<input id="elio-bzq" type="search" placeholder="Kunden durchsuchen" autocomplete="off"></div><div id="elio-bzl">${elioBezugListe("")}</div>`}; elioDMenu("bezug",t);
@@ -16496,6 +16541,7 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
         <button class="elio-pi" data-elio="foto" data-cap="1">${CAM}<span>Kamera</span></button>
         <button class="elio-pi" data-elio="foto">${PHOTO}<span>Fotos</span></button>
         <button class="elio-pi" data-elio="datei">${FILE}<span>Dateien</span></button>
+        ${POP?"":`<button class="elio-pi elio-pibz" data-elio="bezug">${sv(I_KUNDE)}<span>Kunde oder Projekt</span><small id="elio-plusbz">${esc0(ELIO.bezug?ELIO.bezug.name:"")}</small></button>`}
         <button class="elio-pi" data-elio="plug2">${PLUG}<span>Plugins</span></button>
       </div>
       <div class="elio-pop elio-pop-mod" id="elio-mod" role="menu">
@@ -16657,9 +16703,9 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
     if(a==="wahl"){ elioWahlSetz(t.dataset.k,t.dataset.v); return; }
     if(a==="dlgzu"){ elioDlgZu(); return; }
     if(a==="nav"){ elioNavSeite(t.dataset.k); return; }
-    if(a==="bezug"){ elioBezugAuf(t); return; }
-    if(a==="bezugweg"){ ELIO.bezug=null; elioBezugChipNeu(); elioSichern(); return; }
-    if(a==="bezugwahl"){ ELIO.bezug={typ:"kunde",id:t.dataset.id,name:t.dataset.name}; elioDMenuZu(); elioBezugChipNeu(); if(ELIO.verlauf.length) elioSichern(); const e=document.getElementById("elio-ein"); if(e) e.focus(); return; }
+    if(a==="bezug"){ if(ELIO.menu) elioPop(null); elioBezugAuf(t); return; }
+    if(a==="bezugweg"){ ELIO.bezug=null; elioDMenuZu(); elioBezugChipNeu(); elioSichern(); return; }
+    if(a==="bezugwahl"){ ELIO.bezug={typ:"kunde",id:t.dataset.id,name:t.dataset.name}; ELIO._bzZeigen=true; elioDMenuZu(); elioBezugChipNeu(); if(ELIO.verlauf.length) elioSichern(); const e=document.getElementById("elio-ein"); if(e) e.focus(); return; }
     if(a==="slashcmd"){ elioSlashAus(t.dataset.k); return; }
     if(/^mk/.test(a)){ const x=elioMkFinde(t); if(!x) return;
       if(a==="mkbs"){ x.k.d.bs=t.dataset.v; elioMkNeu(x); return; }
@@ -17055,7 +17101,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.347 · 13.12.2026";
+const APP_VERSION="1.97.348 · 13.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
