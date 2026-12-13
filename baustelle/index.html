@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.364">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.365">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -12399,6 +12399,10 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     eml:[G_DOC,"#0891B2"], msg:[G_DOC,"#0891B2"], vcf:[G_DOC,"#7C3AED"],
     x80:[G_SHEET,"#B45309"], x81:[G_SHEET,"#B45309"], x82:[G_SHEET,"#B45309"], x83:[G_SHEET,"#B45309"], x84:[G_SHEET,"#B45309"], x85:[G_SHEET,"#B45309"], x86:[G_SHEET,"#B45309"], d83:[G_SHEET,"#B45309"], d84:[G_SHEET,"#B45309"], p83:[G_SHEET,"#B45309"] };
   function elioDateiTyp(name){ const e=(String(name||"").split(".").pop()||"").toLowerCase(); const m=ELIO_FMAP[e]||[G_FILE,"#64748B"]; return {svg:m[0],farbe:m[1]}; }
+  /* Für die Entwicklerseite „Datei-Symbole“ im Labor (src/dateisymbole.js): den Bestand nur LESEN – Kopien, Elio selbst bleibt unverändert */
+  window.ElioDateiBestand=()=>{ const G={doc:G_DOC,sheet:G_SHEET,web:G_WEB,code:G_CODE,zip:G_ZIP,file:G_FILE}, id=s=>Object.keys(G).find(k=>G[k]===s)||"file";
+    return {glyphen:{...G}, fmap:Object.fromEntries(Object.entries(ELIO_FMAP).map(([e,[s,f]])=>[e,{glyph:id(s),farbe:f}])), standard:{glyph:"file",farbe:"#64748B"},
+      lesbar:e=>e==="pdf"||e==="xlsx"||e==="xlsm"||ELIO_TEXT.test(e)||(typeof elioDfKann==="function"&&elioDfKann(e)), stil:elioStil}; };
   function elioFiles(){ const el=document.getElementById("elio-files"); if(!el) return;
     el.innerHTML=ELIO.dateien.map((d,i)=>{ const t=elioDateiTyp(d.name);
       return `<div class="elio-file" data-elio="dateivoll" data-i="${i}" role="button" title="Vorschau"><span class="fic" style="color:${t.farbe}">${t.svg}</span><button class="fx" data-elio="dateiweg" data-i="${i}" aria-label="Entfernen">${XMINI}</button><span class="fmeta"><b>${esc0(d.name)}</b>${d.gesperrt?`<small class="elio-fgesp">Passwort nötig</small>`:""}</span></div>`; }).join(""); elioHat(); }
@@ -18107,7 +18111,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.364 · 13.12.2026";
+const APP_VERSION="1.97.365 · 13.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -22330,7 +22334,7 @@ function labKategorien(){ const G=labGeraetText(), angemeldet=!!(ME&&ME.mail);
     ["daten","Daten",labF(typeof taZeile==="function"&&taZeile)+labF(typeof kdImportZeile==="function"&&kdImportZeile)+labF(typeof etsZeile==="function"&&etsZeile)
       +labF(typeof gkUploadZeile==="function"&&gkUploadZeile)+labZ("syncNeu","sync","Alles neu abgleichen","Lädt alle Einträge neu von SharePoint – hilft, wenn auf diesem Gerät etwas fehlt"),""],
     ["vorfuehren","Vorführen",labF(typeof tourZeilen==="function"&&tourZeilen),`<p class="lab-hw">Präsentation: die Kapitel auf diesem Gerät zeigen. Tafel-Ansicht: am Fernseher PC, Handy und iPad nebeneinander. Fernbedienung: die Tafel von diesem Gerät aus steuern. Beispieldaten: Familie Kessler und Kunststoffwerk Nordhang – nur auf diesem Gerät.</p>`],
-    ["ansicht","Ansicht",labF(typeof ansichtZeile==="function"&&ansichtZeile,false),""],
+    ["ansicht","Ansicht",labF(typeof ansichtZeile==="function"&&ansichtZeile,false)+labF(typeof dsyLaborZeile==="function"&&dsyLaborZeile),""],
     ["alle-ma","Für alle Mitarbeiter",labF(typeof fnZeile==="function"&&fnZeile)+(typeof MEHR_SUB!=="undefined"&&MEHR_SUB.karteEinst?labZ("nav:karteEinst","ort","Karte beim Kunden","Farben, Umkreis und Anzahl der Anhaltspunkte"):"")+labF(typeof bspZeile==="function"&&typeof MEHR_SUB!=="undefined"&&MEHR_SUB.karteEinst&&bspZeile)+(angemeldet?labF(typeof wuEntwZeile==="function"&&wuEntwZeile):""),""],
     ["diag","Diagnose",labZ("labFehler","labFehler","Fehlerprotokoll",(n=>n?`${n} ${n===1?"Eintrag":"Einträge"} auf diesem Gerät – antippen zeigt Meldung, Stelle und App`:"Keine Fehler aufgezeichnet")(labListe(LAB_FEHLER).length))
       +labZ("labKopie","copy","Gerätebericht kopieren","Version, Gerät, Abgleich, Speicher und letzte Fehler als Text – für Fehlersuche oder Chat")
