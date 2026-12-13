@@ -156,11 +156,6 @@
     .elio-mzeit{transition:opacity .4s}
     .elio-mzeit.weg{opacity:0}
     /* Max 13.12.2026, Variante B: Modell als Pille unter dem Dot, unten nur noch + und Kunde/Projekt als Symbol, gewählter Kunde als Chip über dem Text */
-    .elio-modoben{grid-column:1/-1;justify-self:center;display:inline-flex;align-items:center;gap:4px;height:32px;margin-top:2px;padding:0 10px 0 14px;border-radius:16px;background:var(--sc-high);color:var(--on-surface);font:600 13.5px var(--font,system-ui,sans-serif);max-width:70vw}
-    .elio-modoben .mname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .elio-modoben svg{width:16px;height:16px;flex:none}
-    .elio-panel.leer .elio-modoben{margin-top:0}
-    .elio-pzeile>.elio-modsel{display:none}
     .elio-pzeile .elio-bezug{width:40px;height:40px;padding:0!important;justify-content:center;border-radius:20px;background:transparent!important;color:var(--on-sv)}
     .elio-pzeile .elio-bezug .mname,.elio-pzeile .elio-bezug>svg:not(:first-child),.elio-pzeile .elio-bezugw .elio-bezugx{display:none}
     .elio-pzeile .elio-bezug svg,.elio-pzeile .elio-bezug .ic{width:24px;height:24px}
@@ -197,3 +192,13 @@
     .elio-pibz small{margin-left:auto;padding-left:12px;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--on-sv)}
     .elio-pibz small:empty{display:none}
     .elio-bzweg b{color:var(--erot,#E11D2F)}
+    /* Max 13.12.2026: Kopf und Eingabe schweben, der Chat läuft dahinter bis an den Rand – oben nur ein weicher Auslauf statt fester Balken */
+    .elio-panel.schwebt .elio-kopf{position:relative;z-index:6;background:linear-gradient(var(--surface,#131314) 40%,color-mix(in srgb,var(--surface,#131314) 70%,transparent) 70%,transparent);pointer-events:none}
+    .elio-panel.schwebt .elio-kopf>*{pointer-events:auto}
+    .elio-panel.schwebt .elio-body{margin-top:calc(-1 * var(--elio-kh,64px));padding-top:calc(var(--elio-kh,64px) + 4px);margin-bottom:calc(-1 * var(--elio-fh,110px));padding-bottom:calc(var(--elio-fh,110px) + 16px);scroll-padding-top:var(--elio-kh,64px)}
+    .elio-panel.schwebt .elio-fuss{position:relative;z-index:6;background:transparent;pointer-events:none}
+    .elio-panel.schwebt .elio-fuss>*{pointer-events:auto}
+    .elio-panel.schwebt .elio-pill{box-shadow:0 6px 24px rgba(0,0,0,.28),0 1px 3px rgba(0,0,0,.12)}
+    /* Modell wieder unten in der Leiste – jetzt mit Platz, weil Kunde/Projekt im Plus-Menü steckt */
+    .elio-pzeile>.elio-modsel{font-size:14.5px;padding:8px 10px;max-width:60%}
+    .elio-pzeile>.elio-modsel .mname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

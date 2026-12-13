@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.348">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.349">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -11283,11 +11283,6 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     :where(html:not(.elio-popout)) .elio-mzeit {transition:opacity .4s}
     :where(html:not(.elio-popout)) .elio-mzeit.weg {opacity:0}
     /* Max 13.12.2026, Variante B: Modell als Pille unter dem Dot, unten nur noch + und Kunde/Projekt als Symbol, gewählter Kunde als Chip über dem Text */
-    :where(html:not(.elio-popout)) .elio-modoben {grid-column:1/-1;justify-self:center;display:inline-flex;align-items:center;gap:4px;height:32px;margin-top:2px;padding:0 10px 0 14px;border-radius:16px;background:var(--sc-high);color:var(--on-surface);font:600 13.5px var(--font,system-ui,sans-serif);max-width:70vw}
-    :where(html:not(.elio-popout)) .elio-modoben .mname {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    :where(html:not(.elio-popout)) .elio-modoben svg {width:16px;height:16px;flex:none}
-    :where(html:not(.elio-popout)) .elio-panel.leer .elio-modoben {margin-top:0}
-    :where(html:not(.elio-popout)) .elio-pzeile>.elio-modsel {display:none}
     :where(html:not(.elio-popout)) .elio-pzeile .elio-bezug {width:40px;height:40px;padding:0!important;justify-content:center;border-radius:20px;background:transparent!important;color:var(--on-sv)}
     :where(html:not(.elio-popout)) .elio-pzeile .elio-bezug .mname,:where(html:not(.elio-popout)) .elio-pzeile .elio-bezug>svg:not(:first-child),:where(html:not(.elio-popout)) .elio-pzeile .elio-bezugw .elio-bezugx {display:none}
     :where(html:not(.elio-popout)) .elio-pzeile .elio-bezug svg,:where(html:not(.elio-popout)) .elio-pzeile .elio-bezug .ic {width:24px;height:24px}
@@ -11324,6 +11319,16 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     :where(html:not(.elio-popout)) .elio-pibz small {margin-left:auto;padding-left:12px;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--on-sv)}
     :where(html:not(.elio-popout)) .elio-pibz small:empty {display:none}
     :where(html:not(.elio-popout)) .elio-bzweg b {color:var(--erot,#E11D2F)}
+    /* Max 13.12.2026: Kopf und Eingabe schweben, der Chat läuft dahinter bis an den Rand – oben nur ein weicher Auslauf statt fester Balken */
+    :where(html:not(.elio-popout)) .elio-panel.schwebt .elio-kopf {position:relative;z-index:6;background:linear-gradient(var(--surface,#131314) 40%,color-mix(in srgb,var(--surface,#131314) 70%,transparent) 70%,transparent);pointer-events:none}
+    :where(html:not(.elio-popout)) .elio-panel.schwebt .elio-kopf>* {pointer-events:auto}
+    :where(html:not(.elio-popout)) .elio-panel.schwebt .elio-body {margin-top:calc(-1 * var(--elio-kh,64px));padding-top:calc(var(--elio-kh,64px) + 4px);margin-bottom:calc(-1 * var(--elio-fh,110px));padding-bottom:calc(var(--elio-fh,110px) + 16px);scroll-padding-top:var(--elio-kh,64px)}
+    :where(html:not(.elio-popout)) .elio-panel.schwebt .elio-fuss {position:relative;z-index:6;background:transparent;pointer-events:none}
+    :where(html:not(.elio-popout)) .elio-panel.schwebt .elio-fuss>* {pointer-events:auto}
+    :where(html:not(.elio-popout)) .elio-panel.schwebt .elio-pill {box-shadow:0 6px 24px rgba(0,0,0,.28),0 1px 3px rgba(0,0,0,.12)}
+    /* Modell wieder unten in der Leiste – jetzt mit Platz, weil Kunde/Projekt im Plus-Menü steckt */
+    :where(html:not(.elio-popout)) .elio-pzeile>.elio-modsel {font-size:14.5px;padding:8px 10px;max-width:60%}
+    :where(html:not(.elio-popout)) .elio-pzeile>.elio-modsel .mname {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* ---- Desktop ---- */
 /* Elio Desktop (Elio-Fenster am PC, html.elio-popout) – Regeln hier treffen nur den Desktop – wird vom Build in src/elio.js eingesetzt (tools/elio_css.py). */
 .elio-popout .elio-fab,.elio-popout .elio-back {display:none!important}
@@ -16491,7 +16496,6 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
           <button class="elio-kbtn" id="elio-kruf" data-elio="call" aria-label="${NAME} anrufen" title="Anrufen">${PHONE}</button>
           <button class="elio-kbtn elio-nurmob" data-elio="zu" aria-label="Elio schließen" title="Schließen">${XICON}</button>
         </div>
-        ${POP?"":`<button class="elio-modsel elio-modoben" data-elio="modsel" aria-label="Modell wählen" title="Modell wählen"><span class="mname">${esc0(mod.name)}</span>${CHEVDN}</button>`}
       </div>
       <div class="elio-body" id="elio-body"></div>
       <div class="elio-fuss">
@@ -16625,7 +16629,13 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
     else { h.classList.remove("elio-seite"); elioVPMeta(false); } }
   function elioAuf(){ if(ELIO.offen) return; ELIO.offen=true; ELIO.enthuellt=false;
     if(elioMobil()) elioSeiteAn(true); else elioLock(true);
-    elioMount(); setTimeout(()=>{const e=document.getElementById("elio-ein"); if(e&&window.matchMedia("(min-width:1024px)").matches)e.focus();},260); }
+    elioMount(); setTimeout(()=>{const e=document.getElementById("elio-ein"); if(e&&window.matchMedia("(min-width:1024px)").matches)e.focus();},260); if(!POP) setTimeout(elioSchweben,0); }
+  /* mobil (Max 13.12.2026): Kopf und Eingabe schweben über dem Chat – der Chat läuft dahinter bis an den Rand.
+     Ihre Höhen kommen als --elio-kh / --elio-fh an das Panel (Eingabe wächst beim Schreiben, Tastatur, Anhänge …). */
+  let _elioRo=null;
+  function elioSchweben(){ const p=document.getElementById("elio-panel"); if(!p||!window.ResizeObserver) return; const k=p.querySelector(".elio-kopf"), f=p.querySelector(".elio-fuss");
+    const setz=()=>{ p.style.setProperty("--elio-kh",(k?k.offsetHeight:0)+"px"); p.style.setProperty("--elio-fh",(f?f.offsetHeight:0)+"px"); };
+    if(_elioRo) _elioRo.disconnect(); _elioRo=new ResizeObserver(setz); if(k) _elioRo.observe(k); if(f) _elioRo.observe(f); setz(); p.classList.add("schwebt"); }
   /* Desktop: Elio als eigenes Pop-out-Fenster oeffnen (Handy/iPad bleiben in-app) */
   let _elioWin=null;
   /* Seitenleiste im Fenster: Breite ziehbar 220–480 px, gemerkt (Max 10.12.2026) */
@@ -17101,7 +17111,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.348 · 13.12.2026";
+const APP_VERSION="1.97.349 · 13.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
