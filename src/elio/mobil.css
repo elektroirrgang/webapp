@@ -127,3 +127,5 @@
     .elio-gpkopf .seg button{padding-left:10px;padding-right:10px;flex:1}
     .elio-gpneu{font-size:0!important;gap:0!important;width:40px;height:40px;padding:0!important;justify-content:center;border-radius:20px;flex:none}
     .elio-draw .elio-dk{display:none}
+    /* Max 13.12.2026: eingeklappte Seitenleiste warf ihren Schatten links in die Seite */
+    .elio-draw:not(.auf){box-shadow:none}
