@@ -155,3 +155,22 @@
     /* Zeit unter Nachrichten blendet nach ein paar Sekunden aus (Max 13.12.2026) */
     .elio-mzeit{transition:opacity .4s}
     .elio-mzeit.weg{opacity:0}
+    /* Max 13.12.2026, Variante B: Modell als Pille unter dem Dot, unten nur noch + und Kunde/Projekt als Symbol, gewählter Kunde als Chip über dem Text */
+    .elio-modoben{grid-column:1/-1;justify-self:center;display:inline-flex;align-items:center;gap:4px;height:32px;margin-top:2px;padding:0 10px 0 14px;border-radius:16px;background:var(--sc-high);color:var(--on-surface);font:600 13.5px var(--font,system-ui,sans-serif);max-width:70vw}
+    .elio-modoben .mname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .elio-modoben svg{width:16px;height:16px;flex:none}
+    .elio-panel.leer .elio-modoben{margin-top:0}
+    .elio-pzeile>.elio-modsel{display:none}
+    .elio-pzeile .elio-bezug{width:40px;height:40px;padding:0!important;justify-content:center;border-radius:20px;background:transparent!important;color:var(--on-sv)}
+    .elio-pzeile .elio-bezug .mname,.elio-pzeile .elio-bezug>svg:not(:first-child),.elio-pzeile .elio-bezugw .elio-bezugx{display:none}
+    .elio-pzeile .elio-bezug svg,.elio-pzeile .elio-bezug .ic{width:24px;height:24px}
+    .elio-pzeile .elio-bezug.an{color:var(--erot,#E11D2F)}
+    .elio-bzoben:empty{display:none}
+    .elio-bzoben{padding:2px 0 4px}
+    .elio-bzchip{display:inline-flex;align-items:center;gap:2px;height:32px;padding:0 4px 0 0;border-radius:16px;background:var(--sc-high);max-width:100%}
+    .elio-bzchipt{display:inline-flex;align-items:center;gap:6px;min-width:0;height:32px;padding:0 4px 0 12px;border:0;background:transparent;color:var(--on-surface);font:600 13.5px var(--font,system-ui,sans-serif)}
+    .elio-bzchipt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .elio-bzchipt svg,.elio-bzchipt .ic{width:18px;height:18px;flex:none}
+    .elio-bzchip .elio-bezugx{width:26px;height:26px;display:grid;place-items:center;border:0;border-radius:13px;background:transparent;color:var(--on-sv)}
+    .elio-bzchip .elio-bezugx svg{width:14px;height:14px}
+    .elio-pzeile .elio-bezugw,.elio-pzeile .elio-bezugw.an{background:transparent!important;padding:0!important}
