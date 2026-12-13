@@ -60,3 +60,6 @@
 .dsy-mk small{font-size:11.5px;line-height:1.25;text-align:center}
 .dsy-mk[aria-pressed="true"]{background:var(--pc);color:var(--on-pc)}
 .dsy-fehl{margin:0;padding-left:18px;font-size:13px;color:var(--on-sv)}
+.dsy-mkw{position:relative;display:grid}.dsy-mkx{position:absolute;top:4px;right:4px;width:22px;height:22px;border:0;border-radius:50%;padding:0;display:grid;place-items:center;cursor:pointer;background:color-mix(in srgb,var(--on-surface) 16%,transparent);color:var(--on-surface)}.dsy-mkx svg{width:12px;height:12px}
+.dsy-mk-neu{color:var(--primary)}.dsy-mk-neu .dsy-kz{background:color-mix(in srgb,var(--primary) 12%,transparent);color:var(--primary)}
+.dsy-eighw{margin:8px 4px 0;font-size:12.5px}

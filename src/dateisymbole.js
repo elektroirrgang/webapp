@@ -55,13 +55,84 @@ const DSY_STATUS={liest:"Liest Inhalt",bild:"Als Bild",symbol:"Nur Symbol"};
 function dsyMotive(){ const B=dsyBest(), L=[];
   Object.keys(DSY_ZIP_MOT).forEach(k=>L.push({id:k,name:DSY_ZIP_NAME[k]||k,quelle:"zip"}));
   Object.keys(DSY_EIGEN_MOT).forEach(k=>L.push({id:k,name:DSY_EIGEN_MOT[k][0],quelle:"eigen"}));
+  Object.entries((DSY&&DSY.eigene)||{}).forEach(([k,m])=>L.push({id:k,name:m.name,quelle:"eigen",geladen:true}));
   Object.keys(B.glyphen).forEach(k=>L.push({id:"bestand-"+k,name:DSY_BEST_NAME[k]||k,quelle:"bestand"}));
   return L; }
-const dsyMotivBekannt=id=>typeof id==="string"&&(!!DSY_ZIP_MOT[id]||!!DSY_EIGEN_MOT[id]||(id.indexOf("bestand-")===0&&!!dsyBest().glyphen[id.slice(8)]));
+const dsyMotivBekannt=(id,E)=>typeof id==="string"&&(!!DSY_ZIP_MOT[id]||!!DSY_EIGEN_MOT[id]||!!(E||(DSY&&DSY.eigene)||{})[id]||(id.indexOf("bestand-")===0&&!!dsyBest().glyphen[id.slice(8)]));
 const dsyMotivName=id=>(dsyMotive().find(m=>m.id===id)||{name:id}).name;
 const DSY_SVG=i=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${i}</svg>`;
-function dsySvg(id){ if(DSY_ZIP_MOT[id]) return DSY_SVG(DSY_ZIP_MOT[id]); if(DSY_EIGEN_MOT[id]) return DSY_SVG(DSY_EIGEN_MOT[id][1]);
+function dsySvg(id){ if(DSY_ZIP_MOT[id]) return DSY_SVG(DSY_ZIP_MOT[id]); if(DSY_EIGEN_MOT[id]) return DSY_SVG(DSY_EIGEN_MOT[id][1]); if(DSY&&DSY.eigene&&DSY.eigene[id]) return dsyEigenSvg(DSY.eigene[id]);
   const B=dsyBest(), g=String(id||"").indexOf("bestand-")===0&&B.glyphen[id.slice(8)]; return g||B.glyphen.file||DSY_SVG(DSY_ZIP_MOT.file); }
+
+/* ---- Eigene SVG-Symbole (Max 13.12.2026: „eigene Symbole hochladen“) ----
+   Sicherheit: Aus der Datei werden nur Formen mit geprüften Zahlen-/Pfadwerten gelesen und das Markup NEU aufgebaut –
+   Text, Bilder, Links, <style>, class, Skripte, Verläufe usw. fallen weg. Jede Farbe wird zur Symbolfarbe (currentColor).
+   Gleiche Prüfung beim Laden aus dem Gerät und beim JSON-Import. */
+const DSY_EIG_MAX=40, DSY_EL=new Set(["g","path","rect","circle","ellipse","line","polyline","polygon"]), DSY_SVGNS="http://www.w3.org/2000/svg";
+const DSY_NUM=/^-?(\d+\.?\d*|\.\d+)(e-?\d+)?(px)?$/i, DSY_D=/^[MmLlHhVvCcSsQqTtAaZz0-9eE.,\s+-]{1,20000}$/, DSY_PTS=/^[-0-9.eE,\s]{1,20000}$/, DSY_TR=/^(\s*(matrix|translate|scale|rotate|skewX|skewY)\(\s*[-0-9.eE,\s]+\)\s*,?)+$/;
+const DSY_ATTR={d:"d",points:"pts",transform:"tr",x:"n",y:"n",width:"n",height:"n",rx:"n",ry:"n",cx:"n",cy:"n",r:"n",x1:"n",y1:"n",x2:"n",y2:"n","stroke-width":"n",opacity:"n","fill-opacity":"n","stroke-opacity":"n",fill:"farbe",stroke:"farbe","fill-rule":"regel","clip-rule":"regel","stroke-linecap":"cap","stroke-linejoin":"join"};
+const DSY_GEOM=["d","points","x","y","width","height","rx","ry","cx","cy","r","x1","y1","x2","y2"];
+function dsyAttrWert(n,v){ v=String(v==null?"":v).trim(); const a=DSY_ATTR[n]; if(!a||!v) return null;
+  if(a==="d") return DSY_D.test(v)?v.replace(/\s+/g," "):null;
+  if(a==="pts") return DSY_PTS.test(v)?v.replace(/\s+/g," "):null;
+  if(a==="tr") return DSY_TR.test(v)?v.replace(/\s+/g," "):null;
+  if(a==="n") return DSY_NUM.test(v)&&isFinite(parseFloat(v))?String(parseFloat(v)):null;
+  if(a==="farbe") return /^(none|transparent)$/i.test(v)?"none":"currentColor";
+  if(a==="regel") return /^(evenodd|nonzero)$/.test(v)?v:null;
+  if(a==="cap") return /^(butt|round|square)$/.test(v)?v:null;
+  if(a==="join") return /^(miter|round|bevel)$/.test(v)?v:null; return null; }
+const dsyAttrAus=o=>Object.entries(o).map(([k,v])=>` ${k}="${v}"`).join("");
+function dsySvgReinigen(text){ if(typeof text!=="string"||!text.trim()) return {fehler:"Leere Datei"}; if(text.length>200000) return {fehler:"Datei zu groß (höchstens 200 KB)"};
+  let doc=null; try{ doc=new DOMParser().parseFromString(text,"image/svg+xml"); }catch(e){}
+  const root=doc&&doc.documentElement; if(!root||root.localName!=="svg"||doc.getElementsByTagName("parsererror").length) return {fehler:"Keine gültige SVG-Datei"};
+  let vb=String(root.getAttribute("viewBox")||"").trim().split(/[\s,]+/).map(Number);
+  if(vb.length!==4||vb.some(x=>!isFinite(x))||vb[2]<=0||vb[3]<=0){ const w=parseFloat(root.getAttribute("width")), h=parseFloat(root.getAttribute("height")); vb=w>0&&h>0?[0,0,w,h]:null; }
+  if(!vb) return {fehler:"Kein viewBox – bitte die Vorlage (24 × 24) nehmen"};
+  let n=0; const attrs=el=>{ const o={}; [...el.attributes].forEach(a=>{ if(a.namespaceURI) return; const w=dsyAttrWert(a.localName,a.value); if(w!=null) o[a.localName]=w; });
+    String(el.getAttribute("style")||"").split(";").forEach(x=>{ const i=x.indexOf(":"); if(i<0) return; const k=x.slice(0,i).trim(), w=dsyAttrWert(k,x.slice(i+1)); if(w!=null) o[k]=w; }); return o; };
+  const bau=el=>[...el.children].map(c=>{ if(c.namespaceURI!==DSY_SVGNS||!DSY_EL.has(c.localName)) return ""; if(++n>300) return ""; const o=attrs(c);
+    if(c.localName==="g"){ DSY_GEOM.forEach(k=>delete o[k]); const inn=bau(c); return inn?`<g${dsyAttrAus(o)}>${inn}</g>`:""; }
+    return `<${c.localName}${dsyAttrAus(o)}/>`; }).join("");
+  const inner=bau(root); if(n>300) return {fehler:"Zu viele Formen (höchstens 300)"};
+  if(!/<(path|rect|circle|ellipse|line|polyline|polygon)\b/.test(inner)) return {fehler:"Keine Formen gefunden (erlaubt sind path, rect, circle, ellipse, line, polyline, polygon und g)"};
+  const wurzel=attrs(root); DSY_GEOM.concat(["transform","opacity"]).forEach(k=>delete wurzel[k]);
+  return {vb:vb.map(x=>+(+x).toFixed(3)).join(" "),wurzel,inner}; }
+/* ohne Angabe ist SVG schwarz gefüllt – hier wird daraus die Symbolfarbe */
+const dsyEigenSvg=m=>`<svg viewBox="${m.vb}"${dsyAttrAus({fill:"currentColor",...m.wurzel})} aria-hidden="true">${m.inner}</svg>`;
+const dsyEigenName=s=>String(s||"").replace(/\.svg$/i,"").replace(/[\u0000-\u001f\u007f<>]/g,"").replace(/\s+/g," ").trim().slice(0,40)||"Eigenes Symbol";
+const dsyEigenId=()=>"eigen-"+Math.random().toString(36).slice(2,10);
+/* geprüfte eigene Symbole aus gespeichertem oder importiertem Stand */
+function dsyEigenePruefen(roh,fehl){ const r={}; Object.entries(roh&&typeof roh==="object"?roh:{}).forEach(([id,x])=>{
+    if(!/^eigen-[a-z0-9]{4,12}$/.test(id)||!x||typeof x!=="object"){ fehl.push(`Eigenes Symbol „${String(id).slice(0,30)}“ ungültig`); return; }
+    if(Object.keys(r).length>=DSY_EIG_MAX){ fehl.push(`Mehr als ${DSY_EIG_MAX} eigene Symbole – „${dsyEigenName(x.name)}“ weggelassen`); return; }
+    const svg=typeof x.svg==="string"?x.svg:(typeof x.vb==="string"&&typeof x.inner==="string"?dsyEigenSvg({vb:x.vb,wurzel:x.wurzel&&typeof x.wurzel==="object"?x.wurzel:{},inner:x.inner}).replace("<svg ",`<svg xmlns="${DSY_SVGNS}" `):"");
+    const m=dsySvgReinigen(svg); if(m.fehler){ fehl.push(`Eigenes Symbol „${dsyEigenName(x.name)}“: ${m.fehler}`); return; }
+    r[id]={name:dsyEigenName(x.name),...m}; }); return r; }
+const DSY_VORLAGE=`<?xml version="1.0" encoding="UTF-8"?>
+<!-- Vorlage für eigene Elio-Dateisymbole (Elektro Irrgang)
+     Raster: 24 x 24 (viewBox="0 0 24 24"), Motiv zwischen 2 und 22 halten (2 px Rand)
+     Linie: stroke-width 1.7, runde Enden und Ecken, keine Füllung - wie die übrigen Symbole
+     Farbe ist egal: Die Seite färbt das Symbol selbst (Symbol- und Kachelfarbe)
+     Gefüllte Flächen gehen auch: dort fill="currentColor" statt fill="none"
+     Erlaubt: path, rect, circle, ellipse, line, polyline, polygon, g
+     Fällt weg: Text, Bilder, Verläufe, Masken, Muster, style-Blöcke und class, Skripte, Links
+     Text in Schriften vorher in Pfade umwandeln (Illustrator/Inkscape: "In Pfade umwandeln") -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#1F1F22" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 2h9l5 5v15H5a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1Z M14 2v6h5"/>
+  <path d="M8 13h8 M8 17h5"/>
+</svg>
+`;
+function dsyHochladen(){ const inp=document.createElement("input"); inp.type="file"; inp.accept=".svg,image/svg+xml"; inp.multiple=true;
+  inp.onchange=async()=>{ const F=[...(inp.files||[])]; if(!F.length) return; const fehl=[], neu=[]; DSY.eigene=DSY.eigene||{};
+    for(const f of F){ if(f.size>200000){ fehl.push(`${f.name}: zu groß (höchstens 200 KB)`); continue; }
+      if(Object.keys(DSY.eigene).length>=DSY_EIG_MAX){ fehl.push(`${f.name}: schon ${DSY_EIG_MAX} eigene Symbole`); continue; }
+      const m=dsySvgReinigen(await f.text()); if(m.fehler){ fehl.push(`${f.name}: ${m.fehler}`); continue; }
+      const id=dsyEigenId(); DSY.eigene[id]={name:dsyEigenName(f.name),...m}; neu.push(id); }
+    if(neu.length===1) dsyZielObj(true).icon=neu[0];   /* ein Symbol: gleich für die Auswahl übernehmen */
+    dsySpeichern(); closeOverlays(); dsyNeu();
+    if(fehl.length) dialog("SVG hochladen",`${neu.length?`<p class="meta" style="margin:0 0 8px">${neu.length} ${neu.length===1?"Symbol":"Symbole"} übernommen.</p>`:""}<p class="meta" style="margin:0 0 4px">Nicht übernommen:</p><ul class="dsy-fehl">${fehl.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`,`<button class="btn-text" data-act="dsyVorlage">Vorlage laden</button><span style="flex:1"></span><button class="btn-text" data-act="cancel">Schließen</button>`);
+    else if(neu.length>1){ toast(`${neu.length} Symbole übernommen`); dsySymbolDlg(); } else toast("Symbol übernommen"); };
+  inp.click(); }
 
 /* ---- Farben: OKLCH (Farbton bleibt), Kontrast nach WCAG ---- */
 const dsyHexOk=h=>/^#[0-9A-F]{6}$/.test(h);
@@ -88,7 +159,7 @@ const dsyFarbeNeu=basis=>({basis,w:dsyVorschlag(basis),m:{}});
 function dsyNeuRechnen(f){ const v=dsyVorschlag(f.basis); DSY_WERTE.forEach(([k])=>{ if(!f.m[k]) f.w[k]=v[k]; }); return f; }
 
 /* ---- Entwurf: laden, prüfen, speichern ---- */
-const dsyStart=()=>({v:1,gruppen:{knx:{icon:"knx-bus",farbe:dsyFarbeNeu("#84CC16")}},endungen:{}});   /* Startbeispiel: KNX eigener Bus in Limettengrün */
+const dsyStart=()=>({v:1,gruppen:{knx:{icon:"knx-bus",farbe:dsyFarbeNeu("#84CC16")}},endungen:{},eigene:{}});   /* Startbeispiel: KNX eigener Bus in Limettengrün */
 function dsyFarbePruefen(f,fehl,wo){ if(f==="bestand") return "bestand"; if(!f||typeof f!=="object"){ fehl.push(wo+": Farbe ungültig"); return null; }
   const hex=x=>typeof fwHex==="function"?fwHex(x):(/^#[0-9a-f]{6}$/i.test(String(x||""))?String(x).toUpperCase():"");
   const basis=hex(f.basis); if(!basis){ fehl.push(wo+": Grundfarbe ungültig"); return null; }
@@ -97,13 +168,14 @@ function dsyFarbePruefen(f,fehl,wo){ if(f==="bestand") return "bestand"; if(!f||
     r.w[k]=h; if(M.includes(k)||M.includes(lang)) r.m[k]=true; });
   const V=dsyVorschlag(basis); DSY_WERTE.forEach(([k])=>{ if(!r.m[k]) r.w[k]=V[k]; });   /* nicht von Hand = Automatik */
   return r; }
-function dsyEintragPruefen(x,fehl,wo,istEndung){ if(!x||typeof x!=="object") return null; const r={};
-  if(x.icon!=null){ if(dsyMotivBekannt(x.icon)) r.icon=x.icon; else fehl.push(`${wo}: Symbol „${String(x.icon).slice(0,40)}“ unbekannt`); }
+function dsyEintragPruefen(x,fehl,wo,istEndung,E){ if(!x||typeof x!=="object") return null; const r={};
+  if(x.icon!=null){ if(dsyMotivBekannt(x.icon,E)) r.icon=x.icon; else fehl.push(`${wo}: Symbol „${String(x.icon).slice(0,40)}“ unbekannt`); }
   if(x.farbe!=null){ if(x.farbe==="bestand"&&!istEndung){} else { const f=dsyFarbePruefen(x.farbe,fehl,wo); if(f) r.farbe=f; } }
   return Object.keys(r).length?r:null; }
-function dsyPruefen(j){ const fehl=[], d={v:1,gruppen:{},endungen:{}}, G=new Set(dsyGruppenListe().map(g=>g[0])), E=new Set(dsyAlleExt());
-  Object.entries((j&&j.gruppen)||{}).forEach(([k,x])=>{ if(!G.has(k)){ fehl.push(`Gruppe „${String(k).slice(0,30)}“ unbekannt`); return; } const r=dsyEintragPruefen(x,fehl,k,false); if(r) d.gruppen[k]=r; });
-  Object.entries((j&&j.endungen)||{}).forEach(([k,x])=>{ k=String(k).toLowerCase(); if(!E.has(k)){ fehl.push(`Endung „${k.slice(0,20)}“ unbekannt`); return; } const r=dsyEintragPruefen(x,fehl,"."+k,true); if(r) d.endungen[k]=r; });
+function dsyPruefen(j){ const fehl=[], d={v:1,gruppen:{},endungen:{},eigene:{}}, G=new Set(dsyGruppenListe().map(g=>g[0])), E=new Set(dsyAlleExt());
+  d.eigene=dsyEigenePruefen(j&&j.eigene,fehl);
+  Object.entries((j&&j.gruppen)||{}).forEach(([k,x])=>{ if(!G.has(k)){ fehl.push(`Gruppe „${String(k).slice(0,30)}“ unbekannt`); return; } const r=dsyEintragPruefen(x,fehl,k,false,d.eigene); if(r) d.gruppen[k]=r; });
+  Object.entries((j&&j.endungen)||{}).forEach(([k,x])=>{ k=String(k).toLowerCase(); if(!E.has(k)){ fehl.push(`Endung „${k.slice(0,20)}“ unbekannt`); return; } const r=dsyEintragPruefen(x,fehl,"."+k,true,d.eigene); if(r) d.endungen[k]=r; });
   return {d,fehl}; }
 function dsyLaden(){ if(DSY) return; try{ const j=JSON.parse(localStorage.getItem(DSY_KEY)||"null"); if(j&&j.v===1){ DSY=dsyPruefen(j).d; DSY_T=+j.t||0; return; } }catch(e){}
   DSY=dsyStart(); dsySpeichern(); }
@@ -201,7 +273,9 @@ function dsyAufraeumen(){ ["gruppen","endungen"].forEach(t=>Object.keys(DSY[t]).
 function dsyNeu(){ const y=scrollY; render(); scrollTo(0,y); }
 function dsySymbolDlg(){ const S=dsyEdStand(), M=dsyMotive(), I=dsySelInfo(), mo=dsyDunkel()?"d":"h", F=dsyFarben(S,mo);
   const z=DSY_ZIP_EXT[I.ext], vorschlag=z&&z[0];
-  const block=(q,t)=>{ const L=M.filter(m=>m.quelle===q); return L.length?`<div class="sec-lbl">${t}</div><div class="dsy-mot">${L.map(m=>`<button type="button" class="dsy-mk" data-act="dsyMotiv" data-id="${esc(m.id)}" aria-pressed="${m.id===S.icon}">${dsyKz(dsySvg(m.id),F.s,F.k)}<small>${esc(m.name)}${m.id===vorschlag?" · ZIP-Vorschlag":""}</small></button>`).join("")}</div>`:""; };
+  const kachel=m=>`<button type="button" class="dsy-mk" data-act="dsyMotiv" data-id="${esc(m.id)}" aria-pressed="${m.id===S.icon}">${dsyKz(dsySvg(m.id),F.s,F.k)}<small>${esc(m.name)}${m.id===vorschlag?" · ZIP-Vorschlag":""}</small></button>`;
+  const extra=q=>q!=="eigen"?"":`<button type="button" class="dsy-mk dsy-mk-neu" data-act="dsyHochladen"><span class="dsy-kz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5 M7 10l5-5 5 5 M5 19h14"/></svg></span><small>SVG hochladen</small></button><button type="button" class="dsy-mk dsy-mk-neu" data-act="dsyVorlage"><span class="dsy-kz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v11 M7 11l5 5 5-5 M5 19h14"/></svg></span><small>Vorlage laden</small></button>`;
+  const block=(q,t)=>{ const L=M.filter(m=>m.quelle===q); return L.length||q==="eigen"?`<div class="sec-lbl">${t}</div><div class="dsy-mot">${L.map(m=>m.geladen?`<div class="dsy-mkw">${kachel(m)}<button type="button" class="dsy-mkx" data-act="dsyEigenWeg" data-id="${esc(m.id)}" aria-label="${esc(m.name)} entfernen" title="Entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`:kachel(m)).join("")}${extra(q)}</div>${q==="eigen"?`<p class="meta dsy-eighw">Eigene SVG: 24 × 24, Linie 1,7, Farbe egal – die Seite färbt das Symbol selbst. Erlaubt sind nur Formen (Pfade, Rechtecke, Kreise …); Text, Bilder und Skripte fallen weg.</p>`:""}`:""; };
   const zurueck=DSY_SEL.a==="e"?(DSY.endungen[DSY_SEL.id]&&DSY.endungen[DSY_SEL.id].icon?`<button class="btn-text" data-act="dsyMotivWeg">Wie die Gruppe</button>`:""):(DSY.gruppen[DSY_SEL.id]&&DSY.gruppen[DSY_SEL.id].icon?`<button class="btn-text" data-act="dsyMotivWeg">Symbol auf Bestand</button>`:"");
   dialog(`Symbol für ${I.titel}`,block("zip","Aus dem ZIP")+block("eigen","Eigene Motive")+block("bestand","Bestand in Elio"),`${zurueck}<span style="flex:1"></span><button class="btn-text" data-act="cancel">Schließen</button>`,{breit:true}); }
 
@@ -210,13 +284,15 @@ const dsyFarbeAus=f=>f==="bestand"?"bestand":{basis:f.basis,...Object.fromEntrie
 const dsyEintragAus=o=>({...(o.icon?{icon:o.icon}:{}),...(o.farbe?{farbe:dsyFarbeAus(o.farbe)}:{})});
 function dsyExportDaten(){ const z={};
   dsyAlleExt().forEach(e=>{ const f=dsyEff(e); z[e]={gruppe:dsyGruppeVon(e),icon:f.icon,quelle:{symbol:f.qI,farbe:f.qF},...(f.farbe==="bestand"?{farbe:"bestand",bestandFarbe:f.b.farbe}:{farbe:dsyFarbeAus(f.farbe)})}; });
-  return {format:"elio-dateisymbole",version:1,exportiert:new Date().toISOString(),hinweis:"Entwurf der Entwicklerseite „Datei-Symbole“. Import liest nur „gruppen“ und „endungen“; „zuordnung“ ist die daraus berechnete Gesamtliste.",
+  return {format:"elio-dateisymbole",version:1,exportiert:new Date().toISOString(),hinweis:"Entwurf der Entwicklerseite „Datei-Symbole“. Import liest nur „eigene“ (geprüfte Formen), „gruppen“ und „endungen“; „zuordnung“ ist die daraus berechnete Gesamtliste.",
+    eigene:Object.fromEntries(Object.entries(DSY.eigene||{}).map(([k,m])=>[k,{name:m.name,svg:dsyEigenSvg(m).replace("<svg ",`<svg xmlns="${DSY_SVGNS}" `)}])),
     gruppen:Object.fromEntries(Object.entries(DSY.gruppen).map(([k,o])=>[k,dsyEintragAus(o)])),endungen:Object.fromEntries(Object.entries(DSY.endungen).map(([k,o])=>[k,dsyEintragAus(o)])),zuordnung:z}; }
 function dsyExport(){ const t=JSON.stringify(dsyExportDaten(),null,2); saveFile(new Blob([t],{type:"application/json"}),"Elio-Dateisymbole-Entwurf.json"); }
 function dsyImport(){ const inp=document.createElement("input"); inp.type="file"; inp.accept=".json,application/json";
   inp.onchange=()=>{ const f=inp.files&&inp.files[0]; if(!f) return; if(f.size>1048576){ dialog("Import",`<p class="meta" style="margin:0">Die Datei ist zu groß (über 1 MB).</p>`,`<button class="btn-text" data-act="cancel">Schließen</button>`); return; }
     f.text().then(t=>{ let j=null; try{ j=JSON.parse(t); }catch(e){}
       if(!j||j.format!=="elio-dateisymbole"||j.version!==1){ dialog("Import",`<p class="meta" style="margin:0">Das ist keine Export-Datei der Datei-Symbole.</p>`,`<button class="btn-text" data-act="cancel">Schließen</button>`); return; }
+      j.eigene={...(DSY.eigene||{}),...(j.eigene&&typeof j.eigene==="object"?j.eigene:{})};   /* hochgeladene Symbole auf diesem Gerät bleiben */
       const r=dsyPruefen(j); DSY=r.d; dsySpeichern(); dsyNeu();
       const n=Object.keys(r.d.gruppen).length, m=Object.keys(r.d.endungen).length;
       dialog("Import",`<p class="meta" style="margin:0 0 8px">${n} ${n===1?"Gruppe":"Gruppen"} und ${m} ${m===1?"Endung":"Endungen"} übernommen.</p>${r.fehl.length?`<p class="meta" style="margin:0 0 4px">Nicht übernommen:</p><ul class="dsy-fehl">${r.fehl.slice(0,20).map(x=>`<li>${esc(x)}</li>`).join("")}${r.fehl.length>20?`<li>… ${r.fehl.length-20} weitere</li>`:""}</ul>`:""}`,`<span style="flex:1"></span><button class="btn-text" data-act="cancel">Schließen</button>`); }); };
@@ -237,6 +313,10 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(a==="dsyFilter"){ DSY_F=b.dataset.v; document.querySelectorAll('.dsy-chips .chip').forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.v===DSY_F))); dsyFiltern(); return; }
   if(a==="dsySymbol"){ dsySymbolDlg(); return; }
   if(a==="dsyMotiv"){ const id=b.dataset.id; if(!dsyMotivBekannt(id)) return; dsyZielObj(true).icon=id; dsyAufraeumen(); dsySpeichern(); closeOverlays(); dsyNeu(); return; }
+  if(a==="dsyHochladen"){ dsyHochladen(); return; }
+  if(a==="dsyVorlage"){ saveFile(new Blob([DSY_VORLAGE],{type:"image/svg+xml"}),"Elio-Symbol-Vorlage.svg"); return; }
+  if(a==="dsyEigenWeg"){ const id=b.dataset.id; if(!DSY.eigene||!DSY.eigene[id]) return; delete DSY.eigene[id];
+    ["gruppen","endungen"].forEach(t=>Object.values(DSY[t]).forEach(o=>{ if(o&&o.icon===id) delete o.icon; })); dsyAufraeumen(); dsySpeichern(); dsyNeu(); dsySymbolDlg(); toast("Eigenes Symbol entfernt"); return; }
   if(a==="dsyMotivWeg"){ const o=dsyZielObj(false); if(o) delete o.icon; dsyAufraeumen(); dsySpeichern(); closeOverlays(); dsyNeu(); return; }
   if(a==="dsyFarbe"){ const k=b.dataset.k, inp=b.parentNode&&b.parentNode.querySelector(".dsy-hex");
     if(typeof farbWahlPC==="function"&&farbWahlPC()&&typeof farbWahl==="function"){ const S=dsyEdStand(), f=S.farbe!=="bestand"?S.farbe:null, wert=k==="basis"?(f?f.basis:S.b.farbe):(f?f.w[k]:S.b.farbe);
@@ -248,7 +328,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     delete DSY.endungen[e]; dsyAufraeumen(); dsySpeichern(); DSY_SEL={a:"g",id:g}; dsyNeu(); toast("Für die ganze Gruppe übernommen"); return; }
   if(a==="dsyWieGruppe"){ delete DSY.endungen[DSY_SEL.id]; dsySpeichern(); dsyNeu(); return; }
   if(a==="dsyBestand"){ if(DSY_SEL.a==="g") delete DSY.gruppen[DSY_SEL.id]; else DSY.endungen[DSY_SEL.id]={icon:dsyBestand(DSY_SEL.id).icon,farbe:"bestand"}; dsySpeichern(); dsyNeu(); return; }
-  if(a==="dsyAllesBestand"){ confirmDlg("Alles auf Bestand","Alle Symbole und Farben im Entwurf werden auf den Bestand in Elio zurückgesetzt. Exportiere vorher, wenn du den Entwurf behalten willst.","Zurücksetzen","dsyAllesBestandOk"); return; }
+  if(a==="dsyAllesBestand"){ confirmDlg("Alles auf Bestand","Alle Symbole und Farben im Entwurf werden auf den Bestand in Elio zurückgesetzt. Hochgeladene Symbole bleiben in der Auswahl. Exportiere vorher, wenn du den Entwurf behalten willst.","Zurücksetzen","dsyAllesBestandOk"); return; }
   if(a==="dsyAllesBestandOk"){ DSY.gruppen={}; DSY.endungen={}; dsySpeichern(); closeOverlays(); dsyNeu(); toast("Alles auf Bestand gesetzt"); return; }
   if(a==="dsyExport"){ dsyExport(); return; }
   if(a==="dsyImport"){ dsyImport(); return; }
