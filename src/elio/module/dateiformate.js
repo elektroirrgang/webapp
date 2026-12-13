@@ -148,14 +148,14 @@
   }
   /* ---- ZIP: Inhaltsliste + lesbare Dateien darin ---- */
   async function elioDfZipArchiv(bytes){ const A=await elioDfZip(bytes);
-    const F=A.E.filter(e=>!e.directory&&!/(^|\/)(__MACOSX|\.)/.test(e.filename)), teile=[], pdfs=[], bilder=[], nicht=[]; let summe=0, n=0;
+    const F=A.E.filter(e=>!e.directory&&!/(^|\/)(__MACOSX|\.)/.test(e.filename)), teile=[], pdfs=[], bilder=[], bildNamen=[], nicht=[]; let summe=0, n=0;
     const liste=F.map(e=>`- ${e.filename} · ${elioGroesse(e.uncompressedSize)}`).slice(0,300);
     for(const e of F){ const name=e.filename.split("/").pop(), ext=(name.split(".").pop()||"").toLowerCase();
       if(e.encrypted){ nicht.push(e.filename+" (Passwort)"); continue; }
       if(n>=25||summe>ELIO_DF_MAX){ nicht.push(e.filename); continue; }
       try{
         if(ext==="pdf"){ if(pdfs.length<3&&e.uncompressedSize<10e6){ pdfs.push({name:e.filename,b64:elioDfB64(await A.bin(e))}); n++; } else nicht.push(e.filename); continue; }
-        if(/^(jpe?g|png|webp|gif)$/.test(ext)){ if(bilder.length<4){ const u=await elioDfBild(await A.bin(e),"image/"+(ext==="jpg"?"jpeg":ext),name); if(u){ bilder.push(u); n++; continue; } } nicht.push(e.filename); continue; }
+        if(/^(jpe?g|png|webp|gif)$/.test(ext)){ if(bilder.length<4){ const u=await elioDfBild(await A.bin(e),"image/"+(ext==="jpg"?"jpeg":ext),name); if(u){ bilder.push(u); bildNamen.push(e.filename); n++; continue; } } nicht.push(e.filename); continue; }
         let t=null;
         if(typeof ELIO_TEXT!=="undefined"&&ELIO_TEXT.test(ext)) t=await e.getData(new A.Z.TextWriter());
         else if(ext==="xlsx"||ext==="xlsm") t=(await elioDfXlsx(await A.bin(e))).lesen;
@@ -165,7 +165,7 @@
       }catch(x){ nicht.push(e.filename); } }
     await A.rd.close();
     const lesen=`**${F.length} Dateien im Archiv**\n\n${liste.join("\n")}${F.length>300?`\n- … ${F.length-300} weitere`:""}`+(teile.length?"\n\n## Inhalt\n\n"+teile.join("\n\n"):"")+(pdfs.length?`\n\n_(${pdfs.length} PDF als Dokument angehängt: ${pdfs.map(p=>p.name).join(", ")})_`:"")+(bilder.length?`\n\n_(${bilder.length} Bild(er) angehängt)_`:"");
-    return {lesen:elioDfKurz(lesen),art:"ZIP-Archiv",pdfs,bilder,hinweis:nicht.length?`Nicht gelesen (Format, Größe oder Grenze von 25 Dateien): ${nicht.slice(0,30).join(", ")}${nicht.length>30?" …":""}`:""}; }
+    return {lesen:elioDfKurz(lesen),art:"ZIP-Archiv",pdfs,bilder,bildNamen,hinweis:nicht.length?`Nicht gelesen (Format, Größe oder Grenze von 25 Dateien): ${nicht.slice(0,30).join(", ")}${nicht.length>30?" …":""}`:""}; }
   /* ---- Verteiler ---- */
   async function elioDfLesenBytes(bytes,ext){
     if(ext==="docx"||ext==="docm"||ext==="dotx") return elioDfDocx(bytes);
@@ -183,6 +183,37 @@
   async function elioDfLesen(f,ext){ try{ const bytes=new Uint8Array(await f.arrayBuffer()); return await elioDfLesenBytes(bytes,ext); }catch(e){ console.warn("Datei lesen",ext,e); return {lesen:"",art:ext.toUpperCase(),hinweis:"Die Datei konnte nicht gelesen werden ("+(e&&e.message||e)+")."}; } }
   /* Vorschau im Chat/Seitenbereich: derselbe Satz wie Elios Antworten (Überschriften, Listen, Tabellen) */
   function elioDfVorschau(d){ return `<div class="elio-txt elio-dfv">${d.hinweis?`<p class="elio-dfh">${esc0(d.hinweis)}</p>`:""}${elioAbsatz0(d.lesen||"")}</div>`; }
+  /* ===== ZIP als Verzeichnis (Max 13.12.2026): Ordner und Dateien zum Antippen statt eines langen Textes =====
+     Grundlage ist d.lesen (Liste „- Pfad · Größe“ und Abschnitte „### Pfad“) – klappt damit auch in gespeicherten Chats.
+     PDFs und Fotos aus dem Archiv gibt es nur in dieser Sitzung (werden nicht mitgespeichert). */
+  const ELIO_ORDNER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h7.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>';
+  const elioIstZip=d=>!!d&&(d.art==="ZIP-Archiv"||/\.zip$/i.test(String(d.name||"")))&&d.lesen!=null&&/^\*\*\d+ Dateien im Archiv\*\*/.test(String(d.lesen));
+  function elioZipDaten(d){ if(d._zip) return d._zip; const L=String(d.lesen||""), k=L.indexOf("\n## Inhalt\n"), kopf=k>=0?L.slice(0,k):L, E=[];
+    kopf.split("\n").forEach(z=>{ const x=/^- (.+) · ([^·]+)$/.exec(z); if(x) E.push({p:x[1],g:x[2].trim()}); });
+    const P=new Set(E.map(e=>e.p)), T={}; let akt=null, buf=[];
+    const ende=()=>{ if(akt!=null) T[akt]=buf.join("\n").replace(/(\n+_\(\d+ (PDF als Dokument angehängt|Bild\(er\) angehängt)[^\n]*\)_)+\s*$/,"").trim(); };
+    if(k>=0) L.slice(k+11).split("\n").forEach(z=>{ const h=/^### (.+)$/.exec(z); if(h&&P.has(h[1])){ ende(); akt=h[1]; buf=[]; } else if(akt!=null) buf.push(z); });
+    ende(); Object.defineProperty(d,"_zip",{value:{E,T},enumerable:false,configurable:true}); return d._zip; }
+  /* pfad = aktueller Ordner („“ = oben, sonst „Ordner/Unterordner/“), datei = geöffnete Datei oder null */
+  function elioZipHTML(d,pfad,datei){ const {E,T}=elioZipDaten(d), PD=(d.pdfs||[]), BN=(d.bildNamen||[]);
+    const art=p=>T[p]!=null?"text":PD.some(x=>x.name===p)?"pdf":BN.indexOf(p)>=0?"bild":"nicht";
+    const krumen=(p)=>{ const teile=p?p.replace(/\/$/,"").split("/"):[]; let acc=""; return `<div class="elio-zk"><button class="elio-zkb" data-elio="zipdir" data-p="">${esc0(d.name||"Archiv")}</button>${teile.map(x=>{ acc+=x+"/"; return `<span class="elio-zks">/</span><button class="elio-zkb" data-elio="zipdir" data-p="${esc0(acc)}">${esc0(x)}</button>`; }).join("")}</div>`; };
+    if(datei){ const ext=(datei.split(".").pop()||"").toLowerCase(), a=art(datei), ord=datei.includes("/")?datei.slice(0,datei.lastIndexOf("/")+1):"", e=E.find(x=>x.p===datei)||{g:""}; let b;
+      if(a==="text"){ const x=T[datei];
+        if(ext==="csv"||ext==="tsv") b=elioCsvHTML(x,ext); else if(ext==="md"||ext==="markdown") b=`<div class="elio-dmd">${elioMd(x)}</div>`;
+        else if(typeof ELIO_TEXT!=="undefined"&&ELIO_TEXT.test(ext)) b=`<pre class="elio-dpre">${esc0(ext==="json"?elioJsonPretty(x):x)}</pre>`;
+        else b=`<div class="elio-txt elio-dfv">${elioAbsatz0(x)}</div>`; }
+      else if(a==="pdf"){ const p=PD.find(x=>x.name===datei); b=`<iframe class="elio-rweb elio-zpdf" src="${esc0(elioB64Url(p.b64,"application/pdf"))}" title="${esc0(datei)}"></iframe>`; }
+      else if(a==="bild"){ b=`<div class="elio-rbild"><img src="${esc0(d.bilder[BN.indexOf(datei)])}" alt=""></div>`; }
+      else b=`<div class="elio-dleer2">${/\.pdf$|\.(jpe?g|png|webp|gif)$/i.test(datei)?"Diese Datei gibt es nur in der Sitzung, in der das Archiv angehängt wurde.":"Für diese Datei gibt es keine Vorschau – Elio hat sie nicht gelesen."}<br><small>${esc0(datei.split("/").pop())}${e.g?" · "+esc0(e.g):""}</small></div>`;
+      return `<div class="elio-zip">${krumen(ord)}<div class="elio-zkopf"><button class="elio-zzur" data-elio="zipdir" data-p="${esc0(ord)}" aria-label="Zurück">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>'}</button><b>${esc0(datei.split("/").pop())}</b><small>${esc0(e.g)}</small></div><div class="elio-zinh">${b}</div></div>`; }
+    /* Ordneransicht: Unterordner zuerst, dann Dateien */
+    const ord=new Map(), dat=[]; E.forEach(x=>{ if(!x.p.startsWith(pfad)) return; const rest=x.p.slice(pfad.length), i=rest.indexOf("/");
+      if(i>=0){ const o=rest.slice(0,i); ord.set(o,(ord.get(o)||0)+1); } else dat.push(x); });
+    const zeile=(act,p,ic,farbe,name,unter)=>`<button class="elio-zz" data-elio="${act}" data-p="${esc0(p)}"><span class="fic" style="color:${farbe}">${ic}</span><span class="fmeta"><b>${esc0(name)}</b><small>${esc0(unter)}</small></span></button>`;
+    const L=[...[...ord.entries()].sort((a,b)=>a[0].localeCompare(b[0],"de")).map(([o,n])=>zeile("zipdir",pfad+o+"/",ELIO_ORDNER,"#B48A39",o,`${n} ${n===1?"Datei":"Dateien"}`)),
+      ...dat.sort((a,b)=>a.p.localeCompare(b.p,"de")).map(x=>{ const t=elioDateiTyp(x.p), a=art(x.p); return zeile("zipdatei",x.p,t.svg,t.farbe,x.p.slice(pfad.length),`${x.g} · ${a==="nicht"?"nicht gelesen":a==="text"?"gelesen":a==="pdf"?"PDF":"Foto"}`); })];
+    return `<div class="elio-zip">${krumen(pfad)}${!pfad&&d.hinweis?`<p class="elio-dfh">${esc0(d.hinweis)}</p>`:""}<div class="elio-zl">${L.join("")||`<div class="elio-dleer2">Leerer Ordner</div>`}</div></div>`; }
   /* Für die automatischen Tests */
   window.ElioDateiLesen=async(name,bytes,pw)=>{ const ext=(String(name).split(".").pop()||"").toLowerCase(); const r=await elioDfLesenBytes(new Uint8Array(bytes),ext,pw); return r&&{lesen:r.lesen,art:r.art,hinweis:r.hinweis||"",gesperrt:!!r.gesperrt,falsch:!!r.falsch,pdfs:(r.pdfs||[]).length,bilder:(r.bilder||[]).length}; };
   /* Passwort-Dialog für geschützte ETS-Projekte (im Stil der App-Dialoge). Das Passwort wird nicht gespeichert und nie an die KI geschickt. */

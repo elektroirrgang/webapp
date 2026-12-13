@@ -935,3 +935,17 @@
     .elio-emoton .elio-reakte{width:42px;height:42px;font-size:24px}
     @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .elio-emoton{background:var(--sc-highest,#353537)}}
     :root[data-theme="dark"] .elio-emoton{background:var(--sc-highest,#353537)}
+    /* ZIP als Verzeichnis (Max 13.12.2026): Pfadleiste, Ordner und Dateien als Zeilen, geöffnete Datei mit Zurück */
+    .elio-zip{display:flex;flex-direction:column;gap:6px;padding:4px 0 12px}
+    .elio-zk{display:flex;flex-wrap:wrap;align-items:center;gap:2px;font-size:13px;padding:4px 2px 6px}
+    .elio-zkb{border:0;background:transparent;color:var(--on-sv,#5f6368);font:600 13px var(--font);padding:4px 8px;border-radius:10px;cursor:pointer}.elio-zkb:hover{background:var(--sc,#EFF0F3);color:var(--on-surface)}
+    .elio-zk .elio-zkb:last-child{color:var(--on-surface,#1b1e24)}.elio-zks{color:var(--on-sv,#9aa0a8)}
+    .elio-zl{display:flex;flex-direction:column;gap:4px}
+    .elio-zz{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;border:0;border-radius:14px;background:var(--sc,#EFF0F3);padding:9px 12px;text-align:left;cursor:pointer;color:var(--on-surface,#1b1e24);font-family:var(--font)}
+    .elio-zz:hover{background:color-mix(in srgb,var(--on-surface,#1b1b1f) 8%,var(--sc,#EFF0F3))}
+    .elio-zz .fic{width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,currentColor 14%,transparent);display:flex;align-items:center;justify-content:center;flex:0 0 auto}.elio-zz .fic svg{width:20px;height:20px;display:block}
+    .elio-zz .fmeta{min-width:0;flex:1;line-height:1.3}.elio-zz .fmeta b{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.elio-zz .fmeta small{color:var(--on-sv,#9aa0a8);font-size:12px}
+    .elio-zkopf{display:flex;align-items:center;gap:8px;padding:0 2px}.elio-zkopf b{font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.elio-zkopf small{color:var(--on-sv,#9aa0a8);font-size:12px;white-space:nowrap}
+    .elio-zzur{width:36px;height:36px;border:0;border-radius:50%;background:var(--sc,#EFF0F3);color:var(--on-surface);display:grid;place-items:center;cursor:pointer;flex:none;padding:0}.elio-zzur svg{width:20px;height:20px}
+    .elio-zinh{border-radius:14px;background:var(--sc-low,#F5F5F7);min-height:120px;overflow:hidden}.elio-zinh .elio-dpre,.elio-zinh .elio-dfv,.elio-zinh .elio-dmd{padding:14px}
+    .elio-zpdf{width:100%;height:70vh;border:0;display:block}

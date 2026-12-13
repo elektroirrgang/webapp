@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.372">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.373">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7492,7 +7492,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.372 · 13.12.2026";
+const APP_VERSION="1.97.373 · 13.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -16639,6 +16639,20 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-emoton .elio-reakte{width:42px;height:42px;font-size:24px}
     @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .elio-emoton{background:var(--sc-highest,#353537)}}
     :root[data-theme="dark"] .elio-emoton{background:var(--sc-highest,#353537)}
+    /* ZIP als Verzeichnis (Max 13.12.2026): Pfadleiste, Ordner und Dateien als Zeilen, geöffnete Datei mit Zurück */
+    .elio-zip{display:flex;flex-direction:column;gap:6px;padding:4px 0 12px}
+    .elio-zk{display:flex;flex-wrap:wrap;align-items:center;gap:2px;font-size:13px;padding:4px 2px 6px}
+    .elio-zkb{border:0;background:transparent;color:var(--on-sv,#5f6368);font:600 13px var(--font);padding:4px 8px;border-radius:10px;cursor:pointer}.elio-zkb:hover{background:var(--sc,#EFF0F3);color:var(--on-surface)}
+    .elio-zk .elio-zkb:last-child{color:var(--on-surface,#1b1e24)}.elio-zks{color:var(--on-sv,#9aa0a8)}
+    .elio-zl{display:flex;flex-direction:column;gap:4px}
+    .elio-zz{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;border:0;border-radius:14px;background:var(--sc,#EFF0F3);padding:9px 12px;text-align:left;cursor:pointer;color:var(--on-surface,#1b1e24);font-family:var(--font)}
+    .elio-zz:hover{background:color-mix(in srgb,var(--on-surface,#1b1b1f) 8%,var(--sc,#EFF0F3))}
+    .elio-zz .fic{width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,currentColor 14%,transparent);display:flex;align-items:center;justify-content:center;flex:0 0 auto}.elio-zz .fic svg{width:20px;height:20px;display:block}
+    .elio-zz .fmeta{min-width:0;flex:1;line-height:1.3}.elio-zz .fmeta b{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.elio-zz .fmeta small{color:var(--on-sv,#9aa0a8);font-size:12px}
+    .elio-zkopf{display:flex;align-items:center;gap:8px;padding:0 2px}.elio-zkopf b{font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.elio-zkopf small{color:var(--on-sv,#9aa0a8);font-size:12px;white-space:nowrap}
+    .elio-zzur{width:36px;height:36px;border:0;border-radius:50%;background:var(--sc,#EFF0F3);color:var(--on-surface);display:grid;place-items:center;cursor:pointer;flex:none;padding:0}.elio-zzur svg{width:20px;height:20px}
+    .elio-zinh{border-radius:14px;background:var(--sc-low,#F5F5F7);min-height:120px;overflow:hidden}.elio-zinh .elio-dpre,.elio-zinh .elio-dfv,.elio-zinh .elio-dmd{padding:14px}
+    .elio-zpdf{width:100%;height:70vh;border:0;display:block}
 
 /* ---- Mobil ---- */
 /* Elio Mobil (Handy und iPad) – Regeln hier treffen nur die mobile Oberfläche – wird vom Build in src/elio.js eingesetzt (tools/elio_css.py). */
@@ -17670,7 +17684,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       r.readAsDataURL(f); return; }
     /* Word, alte Office-Formate, OpenOffice, E-Mail, Kontakt, GAEB, ETS-Projekt, ZIP (src/elio/module/dateiformate.js) */
     if(typeof elioDfKann==="function"&&elioDfKann(ext)){ if(size>50*1024*1024){ e.hinweis="Datei zu groß zum Lesen (über 50 MB)."; res(e); return; }
-      elioDfLesen(f,ext).then(x=>{ if(x){ if(x.gesperrt){ e.gesperrt=true; e._f=f; e.art=x.art||""; e.hinweis=x.hinweis||""; res(e); return; } e.lesen=x.lesen||""; e.art=x.art||""; if(x.hinweis) e.hinweis=x.hinweis; if(x.pdfs&&x.pdfs.length) e.pdfs=x.pdfs; if(x.bilder&&x.bilder.length) e.bilder=x.bilder; } res(e); }); return; }
+      elioDfLesen(f,ext).then(x=>{ if(x){ if(x.gesperrt){ e.gesperrt=true; e._f=f; e.art=x.art||""; e.hinweis=x.hinweis||""; res(e); return; } e.lesen=x.lesen||""; e.art=x.art||""; if(x.hinweis) e.hinweis=x.hinweis; if(x.pdfs&&x.pdfs.length) e.pdfs=x.pdfs; if(x.bilder&&x.bilder.length) e.bilder=x.bilder; if(x.bildNamen&&x.bildNamen.length) e.bildNamen=x.bildNamen; } res(e); }); return; }
     res(e); /* sonstige: nur Name (noch nicht auslesbar) */
   }); }
   function elioDatei(){ elioPop(null);
@@ -17856,6 +17870,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       else if(ext==="md"||ext==="markdown") body=`<div class="elio-dmd">${elioMd(d.text)}</div>`;
       else if(ext==="json") body=`<pre class="elio-dpre">${esc0(elioJsonPretty(d.text))}</pre>`;
       else body=`<pre class="elio-dpre">${esc0(d.text)}</pre>`;
+    } else if(typeof elioIstZip==="function"&&elioIstZip(d)){ ELIO._pvZip={d,p:"",datei:null}; body=`<div id="elio-pvzip">${elioZipHTML(d,"",null)}</div>`;
     } else if(d.lesen!=null&&typeof elioDfVorschau==="function"){ body=elioDfVorschau(d);
     } else if((ext==="xlsx"||ext==="xlsm")&&!d.b64){
       body=`<div class="elio-dleer2">Diese Tabelle wurde vor dem letzten Update angehängt – bitte einmal neu anhängen, dann wird sie als Tabelle angezeigt.<br><small>${esc0(d.name)} · ${elioGroesse(d.size)}</small></div>`;
@@ -18940,6 +18955,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       else if(ext==="json") b=`<pre class="elio-dpre">${esc0(elioJsonPretty(d.text))}</pre>`;
       else b=`<pre class="elio-dpre">${esc0(d.text)}</pre>`;
       return `<div class="elio-rdat">${b}</div>`; }
+    if(typeof elioIstZip==="function"&&elioIstZip(d)){ const z=r.zip||{p:"",d:null}; return `<div class="elio-rdat elio-rzip">${elioZipHTML(d,z.p,z.d)}</div>`; }
     if(d.lesen!=null&&typeof elioDfVorschau==="function") return `<div class="elio-rdat">${elioDfVorschau(d)}</div>`;
     return `<div class="elio-sleer"><b>${esc0(d.name)}</b><p>Für dieses Format gibt es noch keine Vorschau.</p></div>`; }
   /* ---------- Bildansicht (Max 11.12.2026, Vorbild Claude, docs/claude-werkzeuge.md §7): Format links, Zoom-Menü,
@@ -19002,8 +19018,11 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     s.classList.toggle("erstakt",!!(akt&&R[0]&&R[0].id===akt.id));
     /* Werkzeug-Reiter nicht bei jedem Auffrischen neu aufbauen – sonst gehen Cursor, Auswahl und Zeichnung verloren */
     const SI=s.querySelector(".elio-sinhalt");
-    if(!(akt&&akt.typ==="aus"&&SI.dataset.mount===akt.id&&SI.firstChild)){ elioAusAbbau(); SI.innerHTML=akt?elioReiterInhalt(akt):elioSeiteLeerHTML(); SI.dataset.mount=akt?akt.id:""; SI.classList.toggle("aus",!!(akt&&akt.typ==="aus")); if(akt&&akt.typ==="aus") elioAusNach(akt); }
-    if(akt&&akt.typ==="datei") elioReiterNach(akt);
+    /* Datei-Reiter ebenso: nur neu aufbauen, wenn ein anderer Reiter dran ist oder sich die Ansicht ändert (Max 13.12.2026: langer ZIP-Text sprang beim Scrollen nach oben) */
+    const stand=akt&&akt.typ==="datei"?akt.id+"|"+JSON.stringify(akt.zip||null)+"|"+(akt.zoom||0):null, gleich=!!(stand&&SI.dataset.mount===akt.id&&SI.dataset.stand===stand&&SI.firstChild);
+    if(gleich){ /* unverändert – nichts anfassen */ }
+    else if(!(akt&&akt.typ==="aus"&&SI.dataset.mount===akt.id&&SI.firstChild)){ SI.dataset.stand=stand||""; elioAusAbbau(); SI.innerHTML=akt?elioReiterInhalt(akt):elioSeiteLeerHTML(); SI.dataset.mount=akt?akt.id:""; SI.classList.toggle("aus",!!(akt&&akt.typ==="aus")); if(akt&&akt.typ==="aus") elioAusNach(akt); }
+    if(akt&&akt.typ==="datei"&&!gleich) elioReiterNach(akt);
     if(akt&&(akt.typ==="bild"||(akt.typ==="datei"&&akt.d&&akt.d.b64&&/^image\//.test(akt.d.media||"")))) elioBildNach(akt);
     ELIO_MODULE.forEach(m=>{ if(m.reiter&&m.reiter.nach) m.reiter.nach(akt); });
     elioGriff(); elioKopfFill(); elioUiSichern(); }
@@ -20027,14 +20046,14 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   }
   /* ---- ZIP: Inhaltsliste + lesbare Dateien darin ---- */
   async function elioDfZipArchiv(bytes){ const A=await elioDfZip(bytes);
-    const F=A.E.filter(e=>!e.directory&&!/(^|\/)(__MACOSX|\.)/.test(e.filename)), teile=[], pdfs=[], bilder=[], nicht=[]; let summe=0, n=0;
+    const F=A.E.filter(e=>!e.directory&&!/(^|\/)(__MACOSX|\.)/.test(e.filename)), teile=[], pdfs=[], bilder=[], bildNamen=[], nicht=[]; let summe=0, n=0;
     const liste=F.map(e=>`- ${e.filename} · ${elioGroesse(e.uncompressedSize)}`).slice(0,300);
     for(const e of F){ const name=e.filename.split("/").pop(), ext=(name.split(".").pop()||"").toLowerCase();
       if(e.encrypted){ nicht.push(e.filename+" (Passwort)"); continue; }
       if(n>=25||summe>ELIO_DF_MAX){ nicht.push(e.filename); continue; }
       try{
         if(ext==="pdf"){ if(pdfs.length<3&&e.uncompressedSize<10e6){ pdfs.push({name:e.filename,b64:elioDfB64(await A.bin(e))}); n++; } else nicht.push(e.filename); continue; }
-        if(/^(jpe?g|png|webp|gif)$/.test(ext)){ if(bilder.length<4){ const u=await elioDfBild(await A.bin(e),"image/"+(ext==="jpg"?"jpeg":ext),name); if(u){ bilder.push(u); n++; continue; } } nicht.push(e.filename); continue; }
+        if(/^(jpe?g|png|webp|gif)$/.test(ext)){ if(bilder.length<4){ const u=await elioDfBild(await A.bin(e),"image/"+(ext==="jpg"?"jpeg":ext),name); if(u){ bilder.push(u); bildNamen.push(e.filename); n++; continue; } } nicht.push(e.filename); continue; }
         let t=null;
         if(typeof ELIO_TEXT!=="undefined"&&ELIO_TEXT.test(ext)) t=await e.getData(new A.Z.TextWriter());
         else if(ext==="xlsx"||ext==="xlsm") t=(await elioDfXlsx(await A.bin(e))).lesen;
@@ -20044,7 +20063,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       }catch(x){ nicht.push(e.filename); } }
     await A.rd.close();
     const lesen=`**${F.length} Dateien im Archiv**\n\n${liste.join("\n")}${F.length>300?`\n- … ${F.length-300} weitere`:""}`+(teile.length?"\n\n## Inhalt\n\n"+teile.join("\n\n"):"")+(pdfs.length?`\n\n_(${pdfs.length} PDF als Dokument angehängt: ${pdfs.map(p=>p.name).join(", ")})_`:"")+(bilder.length?`\n\n_(${bilder.length} Bild(er) angehängt)_`:"");
-    return {lesen:elioDfKurz(lesen),art:"ZIP-Archiv",pdfs,bilder,hinweis:nicht.length?`Nicht gelesen (Format, Größe oder Grenze von 25 Dateien): ${nicht.slice(0,30).join(", ")}${nicht.length>30?" …":""}`:""}; }
+    return {lesen:elioDfKurz(lesen),art:"ZIP-Archiv",pdfs,bilder,bildNamen,hinweis:nicht.length?`Nicht gelesen (Format, Größe oder Grenze von 25 Dateien): ${nicht.slice(0,30).join(", ")}${nicht.length>30?" …":""}`:""}; }
   /* ---- Verteiler ---- */
   async function elioDfLesenBytes(bytes,ext){
     if(ext==="docx"||ext==="docm"||ext==="dotx") return elioDfDocx(bytes);
@@ -20062,6 +20081,37 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   async function elioDfLesen(f,ext){ try{ const bytes=new Uint8Array(await f.arrayBuffer()); return await elioDfLesenBytes(bytes,ext); }catch(e){ console.warn("Datei lesen",ext,e); return {lesen:"",art:ext.toUpperCase(),hinweis:"Die Datei konnte nicht gelesen werden ("+(e&&e.message||e)+")."}; } }
   /* Vorschau im Chat/Seitenbereich: derselbe Satz wie Elios Antworten (Überschriften, Listen, Tabellen) */
   function elioDfVorschau(d){ return `<div class="elio-txt elio-dfv">${d.hinweis?`<p class="elio-dfh">${esc0(d.hinweis)}</p>`:""}${elioAbsatz0(d.lesen||"")}</div>`; }
+  /* ===== ZIP als Verzeichnis (Max 13.12.2026): Ordner und Dateien zum Antippen statt eines langen Textes =====
+     Grundlage ist d.lesen (Liste „- Pfad · Größe“ und Abschnitte „### Pfad“) – klappt damit auch in gespeicherten Chats.
+     PDFs und Fotos aus dem Archiv gibt es nur in dieser Sitzung (werden nicht mitgespeichert). */
+  const ELIO_ORDNER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h7.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>';
+  const elioIstZip=d=>!!d&&(d.art==="ZIP-Archiv"||/\.zip$/i.test(String(d.name||"")))&&d.lesen!=null&&/^\*\*\d+ Dateien im Archiv\*\*/.test(String(d.lesen));
+  function elioZipDaten(d){ if(d._zip) return d._zip; const L=String(d.lesen||""), k=L.indexOf("\n## Inhalt\n"), kopf=k>=0?L.slice(0,k):L, E=[];
+    kopf.split("\n").forEach(z=>{ const x=/^- (.+) · ([^·]+)$/.exec(z); if(x) E.push({p:x[1],g:x[2].trim()}); });
+    const P=new Set(E.map(e=>e.p)), T={}; let akt=null, buf=[];
+    const ende=()=>{ if(akt!=null) T[akt]=buf.join("\n").replace(/(\n+_\(\d+ (PDF als Dokument angehängt|Bild\(er\) angehängt)[^\n]*\)_)+\s*$/,"").trim(); };
+    if(k>=0) L.slice(k+11).split("\n").forEach(z=>{ const h=/^### (.+)$/.exec(z); if(h&&P.has(h[1])){ ende(); akt=h[1]; buf=[]; } else if(akt!=null) buf.push(z); });
+    ende(); Object.defineProperty(d,"_zip",{value:{E,T},enumerable:false,configurable:true}); return d._zip; }
+  /* pfad = aktueller Ordner („“ = oben, sonst „Ordner/Unterordner/“), datei = geöffnete Datei oder null */
+  function elioZipHTML(d,pfad,datei){ const {E,T}=elioZipDaten(d), PD=(d.pdfs||[]), BN=(d.bildNamen||[]);
+    const art=p=>T[p]!=null?"text":PD.some(x=>x.name===p)?"pdf":BN.indexOf(p)>=0?"bild":"nicht";
+    const krumen=(p)=>{ const teile=p?p.replace(/\/$/,"").split("/"):[]; let acc=""; return `<div class="elio-zk"><button class="elio-zkb" data-elio="zipdir" data-p="">${esc0(d.name||"Archiv")}</button>${teile.map(x=>{ acc+=x+"/"; return `<span class="elio-zks">/</span><button class="elio-zkb" data-elio="zipdir" data-p="${esc0(acc)}">${esc0(x)}</button>`; }).join("")}</div>`; };
+    if(datei){ const ext=(datei.split(".").pop()||"").toLowerCase(), a=art(datei), ord=datei.includes("/")?datei.slice(0,datei.lastIndexOf("/")+1):"", e=E.find(x=>x.p===datei)||{g:""}; let b;
+      if(a==="text"){ const x=T[datei];
+        if(ext==="csv"||ext==="tsv") b=elioCsvHTML(x,ext); else if(ext==="md"||ext==="markdown") b=`<div class="elio-dmd">${elioMd(x)}</div>`;
+        else if(typeof ELIO_TEXT!=="undefined"&&ELIO_TEXT.test(ext)) b=`<pre class="elio-dpre">${esc0(ext==="json"?elioJsonPretty(x):x)}</pre>`;
+        else b=`<div class="elio-txt elio-dfv">${elioAbsatz0(x)}</div>`; }
+      else if(a==="pdf"){ const p=PD.find(x=>x.name===datei); b=`<iframe class="elio-rweb elio-zpdf" src="${esc0(elioB64Url(p.b64,"application/pdf"))}" title="${esc0(datei)}"></iframe>`; }
+      else if(a==="bild"){ b=`<div class="elio-rbild"><img src="${esc0(d.bilder[BN.indexOf(datei)])}" alt=""></div>`; }
+      else b=`<div class="elio-dleer2">${/\.pdf$|\.(jpe?g|png|webp|gif)$/i.test(datei)?"Diese Datei gibt es nur in der Sitzung, in der das Archiv angehängt wurde.":"Für diese Datei gibt es keine Vorschau – Elio hat sie nicht gelesen."}<br><small>${esc0(datei.split("/").pop())}${e.g?" · "+esc0(e.g):""}</small></div>`;
+      return `<div class="elio-zip">${krumen(ord)}<div class="elio-zkopf"><button class="elio-zzur" data-elio="zipdir" data-p="${esc0(ord)}" aria-label="Zurück">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>'}</button><b>${esc0(datei.split("/").pop())}</b><small>${esc0(e.g)}</small></div><div class="elio-zinh">${b}</div></div>`; }
+    /* Ordneransicht: Unterordner zuerst, dann Dateien */
+    const ord=new Map(), dat=[]; E.forEach(x=>{ if(!x.p.startsWith(pfad)) return; const rest=x.p.slice(pfad.length), i=rest.indexOf("/");
+      if(i>=0){ const o=rest.slice(0,i); ord.set(o,(ord.get(o)||0)+1); } else dat.push(x); });
+    const zeile=(act,p,ic,farbe,name,unter)=>`<button class="elio-zz" data-elio="${act}" data-p="${esc0(p)}"><span class="fic" style="color:${farbe}">${ic}</span><span class="fmeta"><b>${esc0(name)}</b><small>${esc0(unter)}</small></span></button>`;
+    const L=[...[...ord.entries()].sort((a,b)=>a[0].localeCompare(b[0],"de")).map(([o,n])=>zeile("zipdir",pfad+o+"/",ELIO_ORDNER,"#B48A39",o,`${n} ${n===1?"Datei":"Dateien"}`)),
+      ...dat.sort((a,b)=>a.p.localeCompare(b.p,"de")).map(x=>{ const t=elioDateiTyp(x.p), a=art(x.p); return zeile("zipdatei",x.p,t.svg,t.farbe,x.p.slice(pfad.length),`${x.g} · ${a==="nicht"?"nicht gelesen":a==="text"?"gelesen":a==="pdf"?"PDF":"Foto"}`); })];
+    return `<div class="elio-zip">${krumen(pfad)}${!pfad&&d.hinweis?`<p class="elio-dfh">${esc0(d.hinweis)}</p>`:""}<div class="elio-zl">${L.join("")||`<div class="elio-dleer2">Leerer Ordner</div>`}</div></div>`; }
   /* Für die automatischen Tests */
   window.ElioDateiLesen=async(name,bytes,pw)=>{ const ext=(String(name).split(".").pop()||"").toLowerCase(); const r=await elioDfLesenBytes(new Uint8Array(bytes),ext,pw); return r&&{lesen:r.lesen,art:r.art,hinweis:r.hinweis||"",gesperrt:!!r.gesperrt,falsch:!!r.falsch,pdfs:(r.pdfs||[]).length,bilder:(r.bilder||[]).length}; };
   /* Passwort-Dialog für geschützte ETS-Projekte (im Stil der App-Dialoge). Das Passwort wird nicht gespeichert und nie an die KI geschickt. */
@@ -23132,6 +23182,11 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
     if(a==="foto"){ elioFoto(t.dataset.cap); return; }
     if(a==="datei"){ elioDatei(); return; }
     if(a==="bildvoll"){ elioBildVoll(t.dataset.i); return; }
+    /* ZIP-Verzeichnis: Ordner wechseln / Datei öffnen – im Seitenbereich (Reiter) oder in der Vorschau (Handy, iPad) */
+    if(a==="zipdir"||a==="zipdatei"){ const p=t.dataset.p||"", pv=t.closest("#elio-pvzip");
+      const neu=a==="zipdir"?{p,d:null}:{p:p.includes("/")?p.slice(0,p.lastIndexOf("/")+1):"",d:p};
+      if(pv&&ELIO._pvZip){ Object.assign(ELIO._pvZip,{p:neu.p,datei:neu.d}); pv.innerHTML=elioZipHTML(ELIO._pvZip.d,neu.p,neu.d); const sc=pv.closest("#pvSeiten")||pv.parentElement; if(sc) sc.scrollTop=0; return; }
+      const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); if(r&&r.typ==="datei"){ r.zip=neu; elioSeiteFill(); const b=document.querySelector("#elio-seite .elio-rzip"); if(b) b.scrollTop=0; } return; }
     if(a==="dateivoll"){ const d=ELIO.dateien[+t.dataset.i]; if(d&&d.gesperrt&&typeof elioDfPwAuf==="function"){ elioDfPwAuf(t.dataset.i); return; } elioDateiVoll(t.dataset.i); return; }
     if(a==="dfpwok"){ elioDfPwOk(t.dataset.i); return; }
     if(a==="msgdatei"){ elioDMenuZu(); if(POP){ const m=ELIO.verlauf[+t.dataset.mi], d=m&&m.dateien&&m.dateien[+t.dataset.fi]; if(d){ elioSeiteAuf({typ:"datei",titel:d.name,d,key:"d"+t.dataset.mi+"-"+t.dataset.fi}); return; } } elioMsgDatei(t.dataset.mi,t.dataset.fi); return; }

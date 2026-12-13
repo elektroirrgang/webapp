@@ -599,7 +599,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       r.readAsDataURL(f); return; }
     /* Word, alte Office-Formate, OpenOffice, E-Mail, Kontakt, GAEB, ETS-Projekt, ZIP (src/elio/module/dateiformate.js) */
     if(typeof elioDfKann==="function"&&elioDfKann(ext)){ if(size>50*1024*1024){ e.hinweis="Datei zu groß zum Lesen (über 50 MB)."; res(e); return; }
-      elioDfLesen(f,ext).then(x=>{ if(x){ if(x.gesperrt){ e.gesperrt=true; e._f=f; e.art=x.art||""; e.hinweis=x.hinweis||""; res(e); return; } e.lesen=x.lesen||""; e.art=x.art||""; if(x.hinweis) e.hinweis=x.hinweis; if(x.pdfs&&x.pdfs.length) e.pdfs=x.pdfs; if(x.bilder&&x.bilder.length) e.bilder=x.bilder; } res(e); }); return; }
+      elioDfLesen(f,ext).then(x=>{ if(x){ if(x.gesperrt){ e.gesperrt=true; e._f=f; e.art=x.art||""; e.hinweis=x.hinweis||""; res(e); return; } e.lesen=x.lesen||""; e.art=x.art||""; if(x.hinweis) e.hinweis=x.hinweis; if(x.pdfs&&x.pdfs.length) e.pdfs=x.pdfs; if(x.bilder&&x.bilder.length) e.bilder=x.bilder; if(x.bildNamen&&x.bildNamen.length) e.bildNamen=x.bildNamen; } res(e); }); return; }
     res(e); /* sonstige: nur Name (noch nicht auslesbar) */
   }); }
   function elioDatei(){ elioPop(null);
@@ -785,6 +785,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       else if(ext==="md"||ext==="markdown") body=`<div class="elio-dmd">${elioMd(d.text)}</div>`;
       else if(ext==="json") body=`<pre class="elio-dpre">${esc0(elioJsonPretty(d.text))}</pre>`;
       else body=`<pre class="elio-dpre">${esc0(d.text)}</pre>`;
+    } else if(typeof elioIstZip==="function"&&elioIstZip(d)){ ELIO._pvZip={d,p:"",datei:null}; body=`<div id="elio-pvzip">${elioZipHTML(d,"",null)}</div>`;
     } else if(d.lesen!=null&&typeof elioDfVorschau==="function"){ body=elioDfVorschau(d);
     } else if((ext==="xlsx"||ext==="xlsm")&&!d.b64){
       body=`<div class="elio-dleer2">Diese Tabelle wurde vor dem letzten Update angehängt – bitte einmal neu anhängen, dann wird sie als Tabelle angezeigt.<br><small>${esc0(d.name)} · ${elioGroesse(d.size)}</small></div>`;
@@ -1869,6 +1870,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       else if(ext==="json") b=`<pre class="elio-dpre">${esc0(elioJsonPretty(d.text))}</pre>`;
       else b=`<pre class="elio-dpre">${esc0(d.text)}</pre>`;
       return `<div class="elio-rdat">${b}</div>`; }
+    if(typeof elioIstZip==="function"&&elioIstZip(d)){ const z=r.zip||{p:"",d:null}; return `<div class="elio-rdat elio-rzip">${elioZipHTML(d,z.p,z.d)}</div>`; }
     if(d.lesen!=null&&typeof elioDfVorschau==="function") return `<div class="elio-rdat">${elioDfVorschau(d)}</div>`;
     return `<div class="elio-sleer"><b>${esc0(d.name)}</b><p>Für dieses Format gibt es noch keine Vorschau.</p></div>`; }
   /* ---------- Bildansicht (Max 11.12.2026, Vorbild Claude, docs/claude-werkzeuge.md §7): Format links, Zoom-Menü,
@@ -1931,8 +1933,11 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     s.classList.toggle("erstakt",!!(akt&&R[0]&&R[0].id===akt.id));
     /* Werkzeug-Reiter nicht bei jedem Auffrischen neu aufbauen – sonst gehen Cursor, Auswahl und Zeichnung verloren */
     const SI=s.querySelector(".elio-sinhalt");
-    if(!(akt&&akt.typ==="aus"&&SI.dataset.mount===akt.id&&SI.firstChild)){ elioAusAbbau(); SI.innerHTML=akt?elioReiterInhalt(akt):elioSeiteLeerHTML(); SI.dataset.mount=akt?akt.id:""; SI.classList.toggle("aus",!!(akt&&akt.typ==="aus")); if(akt&&akt.typ==="aus") elioAusNach(akt); }
-    if(akt&&akt.typ==="datei") elioReiterNach(akt);
+    /* Datei-Reiter ebenso: nur neu aufbauen, wenn ein anderer Reiter dran ist oder sich die Ansicht ändert (Max 13.12.2026: langer ZIP-Text sprang beim Scrollen nach oben) */
+    const stand=akt&&akt.typ==="datei"?akt.id+"|"+JSON.stringify(akt.zip||null)+"|"+(akt.zoom||0):null, gleich=!!(stand&&SI.dataset.mount===akt.id&&SI.dataset.stand===stand&&SI.firstChild);
+    if(gleich){ /* unverändert – nichts anfassen */ }
+    else if(!(akt&&akt.typ==="aus"&&SI.dataset.mount===akt.id&&SI.firstChild)){ SI.dataset.stand=stand||""; elioAusAbbau(); SI.innerHTML=akt?elioReiterInhalt(akt):elioSeiteLeerHTML(); SI.dataset.mount=akt?akt.id:""; SI.classList.toggle("aus",!!(akt&&akt.typ==="aus")); if(akt&&akt.typ==="aus") elioAusNach(akt); }
+    if(akt&&akt.typ==="datei"&&!gleich) elioReiterNach(akt);
     if(akt&&(akt.typ==="bild"||(akt.typ==="datei"&&akt.d&&akt.d.b64&&/^image\//.test(akt.d.media||"")))) elioBildNach(akt);
     ELIO_MODULE.forEach(m=>{ if(m.reiter&&m.reiter.nach) m.reiter.nach(akt); });
     elioGriff(); elioKopfFill(); elioUiSichern(); }
@@ -2881,6 +2886,11 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(a==="foto"){ elioFoto(t.dataset.cap); return; }
     if(a==="datei"){ elioDatei(); return; }
     if(a==="bildvoll"){ elioBildVoll(t.dataset.i); return; }
+    /* ZIP-Verzeichnis: Ordner wechseln / Datei öffnen – im Seitenbereich (Reiter) oder in der Vorschau (Handy, iPad) */
+    if(a==="zipdir"||a==="zipdatei"){ const p=t.dataset.p||"", pv=t.closest("#elio-pvzip");
+      const neu=a==="zipdir"?{p,d:null}:{p:p.includes("/")?p.slice(0,p.lastIndexOf("/")+1):"",d:p};
+      if(pv&&ELIO._pvZip){ Object.assign(ELIO._pvZip,{p:neu.p,datei:neu.d}); pv.innerHTML=elioZipHTML(ELIO._pvZip.d,neu.p,neu.d); const sc=pv.closest("#pvSeiten")||pv.parentElement; if(sc) sc.scrollTop=0; return; }
+      const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); if(r&&r.typ==="datei"){ r.zip=neu; elioSeiteFill(); const b=document.querySelector("#elio-seite .elio-rzip"); if(b) b.scrollTop=0; } return; }
     if(a==="dateivoll"){ const d=ELIO.dateien[+t.dataset.i]; if(d&&d.gesperrt&&typeof elioDfPwAuf==="function"){ elioDfPwAuf(t.dataset.i); return; } elioDateiVoll(t.dataset.i); return; }
     if(a==="dfpwok"){ elioDfPwOk(t.dataset.i); return; }
     if(a==="msgdatei"){ elioDMenuZu(); if(POP){ const m=ELIO.verlauf[+t.dataset.mi], d=m&&m.dateien&&m.dateien[+t.dataset.fi]; if(d){ elioSeiteAuf({typ:"datei",titel:d.name,d,key:"d"+t.dataset.mi+"-"+t.dataset.fi}); return; } } elioMsgDatei(t.dataset.mi,t.dataset.fi); return; }
