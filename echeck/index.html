@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.353">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.354">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -11199,9 +11199,10 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .gu-ls-spots{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:8px}
     .gu-ls-spot{--lr:255;--lg:180;--lb:107;--a1:0;--a2:0;border:0;background:var(--sc-high);color:var(--on-surface);border-radius:16px;padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:var(--font,inherit);min-width:0}
     button.gu-ls-spot{cursor:pointer}
-    .gu-ls-glow{width:64px;height:64px;display:grid;place-items:center;margin-bottom:10px}
+    .gu-ls-glow{width:72px;height:72px;max-width:100%;display:grid;place-items:center;margin-bottom:6px}
     .gu-ls-glow i{width:11px;height:11px;border-radius:50%;background:color-mix(in srgb,var(--on-surface) 38%,transparent);transition:all .2s}
-    .gu-ls-spot.an .gu-ls-glow i{width:16px;height:16px;background:rgb(calc(var(--lr)*var(--mr,1)) calc(var(--lg)*var(--mg,1)) calc(var(--lb)*var(--mb,1)));box-shadow:0 0 0 9px rgb(calc(var(--lr)*var(--mr,1)) calc(var(--lg)*var(--mg,1)) calc(var(--lb)*var(--mb,1)) / var(--a1)),0 0 0 22px rgb(calc(var(--lr)*var(--mr,1)) calc(var(--lg)*var(--mg,1)) calc(var(--lb)*var(--mb,1)) / var(--a2))}
+    /* 6 Ringe: je heller, desto mehr Ringe leuchten – feinere Abstufung der Helligkeit */
+    .gu-ls-spot.an .gu-ls-glow i{width:13px;height:13px;background:rgb(calc(var(--lr)*var(--mr,1)) calc(var(--lg)*var(--mg,1)) calc(var(--lb)*var(--mb,1)));box-shadow:0 0 0 4.5px rgb(calc(var(--lr)*var(--mr,1)) calc(var(--lg)*var(--mg,1)) calc(var(--lb)*var(--mb,1)) / var(--r1,0)),0 0 0 9px rgb(calc(var(--lr)*var(--mr,1)) calc(var(--lg)*var(--mg,1)) calc(var(--lb)*var(--mb,1)) / var(--r2,0)),0 0 0 13.5px rgb(calc(var(--lr)*var(--mr,1)) calc(var(--lg)*var(--mg,1)) calc(var(--lb)*var(--mb,1)) / var(--r3,0)),0 0 0 18px rgb(calc(var(--lr)*var(--mr,1)) calc(var(--lg)*var(--mg,1)) calc(var(--lb)*var(--mb,1)) / var(--r4,0)),0 0 0 22.5px rgb(calc(var(--lr)*var(--mr,1)) calc(var(--lg)*var(--mg,1)) calc(var(--lb)*var(--mb,1)) / var(--r5,0)),0 0 0 27px rgb(calc(var(--lr)*var(--mr,1)) calc(var(--lg)*var(--mg,1)) calc(var(--lb)*var(--mb,1)) / var(--r6,0))}
     .gu-ls-spot b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
     .gu-ls-spot small{font-size:13px;color:var(--on-sv);margin-top:6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
     .gu-ls-liste{display:flex;flex-direction:column}
@@ -16134,7 +16135,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     x.querySelector(".gu-ls-titel").textContent=sc.label+" – "+p.room;
     p.lights.forEach(l=>{ const lv=+st[guLSKey(node.id,sc.id,l.id,"l")]||0, kv=+st[guLSKey(node.id,sc.id,l.id,"k")]||3000, an=lv>0, c=guKelvin(kv).slice(4,-1), h=Math.pow(lv/100,0.7);
       const sel='[data-li="'+(window.CSS&&CSS.escape?CSS.escape(l.id):l.id)+'"]', sp=x.querySelector(".gu-ls-spot"+sel), z=x.querySelector(".gu-ls-zeile"+sel);
-      for(const y of [sp,z]){ if(!y) continue; y.classList.toggle("an",an); { const [r,g,b]=c.split(","); y.style.setProperty("--lr",r); y.style.setProperty("--lg",g); y.style.setProperty("--lb",b); } y.style.setProperty("--a1",(0.12+0.43*h).toFixed(3)); y.style.setProperty("--a2",(0.06+0.22*h).toFixed(3)); y.style.setProperty("--lv",lv+"%"); }
+      for(const y of [sp,z]){ if(!y) continue; y.classList.toggle("an",an); { const [r,g,b]=c.split(","); y.style.setProperty("--lr",r); y.style.setProperty("--lg",g); y.style.setProperty("--lb",b); } for(let r=1;r<=6;r++) y.style.setProperty("--r"+r,(0.15*Math.max(0,Math.min(1,lv/100*6-(r-1)))).toFixed(3)); y.style.setProperty("--lv",lv+"%"); }
       if(sp) sp.querySelector("b").textContent=an?guZahl(Math.round(lv))+" %":"Aus";
       if(z){ z.querySelector(".gu-ls-nm small").textContent=an?guZahl(kv)+" K":"Aus"; z.querySelector(".gu-ls-pz").textContent=guZahl(Math.round(lv))+" %";
         z.querySelectorAll("input[data-teil]").forEach(i=>{ const v=i.dataset.teil==="l"?lv:kv; if(String(i.value)!==String(v)) i.value=v; i.style.setProperty("--p",((v-i.min)/(i.max-i.min)*100)+"%"); });
@@ -18357,7 +18358,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.353 · 13.12.2026";
+const APP_VERSION="1.97.354 · 13.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};

@@ -232,7 +232,7 @@
     x.querySelector(".gu-ls-titel").textContent=sc.label+" – "+p.room;
     p.lights.forEach(l=>{ const lv=+st[guLSKey(node.id,sc.id,l.id,"l")]||0, kv=+st[guLSKey(node.id,sc.id,l.id,"k")]||3000, an=lv>0, c=guKelvin(kv).slice(4,-1), h=Math.pow(lv/100,0.7);
       const sel='[data-li="'+(window.CSS&&CSS.escape?CSS.escape(l.id):l.id)+'"]', sp=x.querySelector(".gu-ls-spot"+sel), z=x.querySelector(".gu-ls-zeile"+sel);
-      for(const y of [sp,z]){ if(!y) continue; y.classList.toggle("an",an); { const [r,g,b]=c.split(","); y.style.setProperty("--lr",r); y.style.setProperty("--lg",g); y.style.setProperty("--lb",b); } y.style.setProperty("--a1",(0.12+0.43*h).toFixed(3)); y.style.setProperty("--a2",(0.06+0.22*h).toFixed(3)); y.style.setProperty("--lv",lv+"%"); }
+      for(const y of [sp,z]){ if(!y) continue; y.classList.toggle("an",an); { const [r,g,b]=c.split(","); y.style.setProperty("--lr",r); y.style.setProperty("--lg",g); y.style.setProperty("--lb",b); } for(let r=1;r<=6;r++) y.style.setProperty("--r"+r,(0.15*Math.max(0,Math.min(1,lv/100*6-(r-1)))).toFixed(3)); y.style.setProperty("--lv",lv+"%"); }
       if(sp) sp.querySelector("b").textContent=an?guZahl(Math.round(lv))+" %":"Aus";
       if(z){ z.querySelector(".gu-ls-nm small").textContent=an?guZahl(kv)+" K":"Aus"; z.querySelector(".gu-ls-pz").textContent=guZahl(Math.round(lv))+" %";
         z.querySelectorAll("input[data-teil]").forEach(i=>{ const v=i.dataset.teil==="l"?lv:kv; if(String(i.value)!==String(v)) i.value=v; i.style.setProperty("--p",((v-i.min)/(i.max-i.min)*100)+"%"); });
