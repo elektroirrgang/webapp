@@ -290,6 +290,12 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       elioBody(); elioRunter(); elioSichern(); elioArbeitet(); return; }
     if(ELIO.streamt){ const m=ELIO.verlauf.find(x=>x.streaming); if(m){ m.voll=m.text; m.abgebrochen=true; } ELIO._streamStopp=true; } }
   function elioArbeitet(){ const p=document.getElementById("elio-pill"); if(p) p.classList.toggle("arbeitet",!!(ELIO.denkt||ELIO.streamt)); }
+  /* Während die KI rechnet, nicht 10 Sekunden denselben Satz zeigen (Max 13.12.2026: „das muss mehr rotieren“):
+     nach einem Werkzeug-Schritt und bei langen Antworten wechselt die Anzeige alle paar Sekunden – ohne Eintrag in der Schrittliste */
+  async function elioStatusWechsel(runde,ruf){ const S=runde>0?["Wertet die Ergebnisse aus …","Überlegt die Antwort …","Stellt die Antwort zusammen …","Formuliert die Antwort …"]:["Überlegt …","Stellt die Antwort zusammen …","Formuliert die Antwort …"];
+    let k=0; const setz=t=>{ ELIO._schritt=t; const el=document.getElementById("elio-lauf-t"); if(el) el.textContent=t; elioDotSag(t); };
+    if(runde>0) setz(S[k++]); const iv=setInterval(()=>{ if(k<S.length) setz(S[k++]); },runde>0?3500:5000);
+    try{ return await ruf(); } finally{ clearInterval(iv); } }
   function elioSchrittZeig(t){ ELIO._schritt=t; if(ELIO._lauf) ELIO._lauf.schritte.push(t); elioLaufNeu(); elioDotSag(t.length>34?t.slice(0,33)+"…":t); }
   /* Modell-Anschluss: Elio spricht intern immer dasselbe Format (Inhalt-Blöcke text / tool_use / tool_result);
      je KI gibt es einen Übersetzer. Neue KI (nexilo, lokal) = nur einen Anschluss ergänzen. */
@@ -340,7 +346,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     for(let runde=0;runde<12;runde++){ if(ELIO._abbr&&ELIO._abbr.signal.aborted) throw {abbruch:true,message:"Abgebrochen"};
       /* Genug Platz für große Ausgaben (Tabelle + Dokument in einem Zug): sonst bricht Elio mitten im Werkzeug ab und alles ist weg (Max 11.12.2026).
          Reicht es trotzdem nicht, wird dieselbe Runde einmal mit doppeltem Platz wiederholt. */
-      let mt=an!=="claude"?(werkzeuge?((dateien&&dateien.length)||(bilder&&bilder.length)?16000:8192):2000):werkzeuge?32000:4000, R=await elioModellRuf(an,{system,messages,tools:TOOLS,max_tokens:mt});
+      let mt=an!=="claude"?(werkzeuge?((dateien&&dateien.length)||(bilder&&bilder.length)?16000:8192):2000):werkzeuge?32000:4000, R=await elioStatusWechsel(runde,()=>elioModellRuf(an,{system,messages,tools:TOOLS,max_tokens:mt}));
       if(R.stop==="max_tokens"&&an==="claude"){ try{ mt*=2; elioSchrittZeig("Braucht mehr Platz für die Antwort – versucht es noch einmal"); R=await elioModellRuf(an,{system,messages,tools:TOOLS,max_tokens:mt}); }catch(e){} }
       const C=R.inhalt||[], data={stop_reason:R.stop};
       txtAlle+=C.filter(b=>b.type==="text").map(b=>b.text).join("");
@@ -428,7 +434,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(!t){ b.classList.remove("an"); return; } b.textContent=t; b.classList.add("an"); if(dauer) ELIO._dotT=setTimeout(()=>b.classList.remove("an"),dauer); }
   /* Beim Schreiben nur ändern, was sich wirklich ändert (Max 11.12.2026: Rechenkarte „flackert ganz extrem“) – fertige Absätze,
      Schritte und Formeln bleiben dieselben Elemente und werden nicht 20-mal pro Sekunde neu gezeichnet */
-  function elioAbgleich(ziel,html){ const t=document.createElement("div"); t.innerHTML=html; elioAbgleichK(ziel,t); }
+  function elioAbgleichDom(ziel,html){ const t=document.createElement("div"); t.innerHTML=html; elioAbgleichK(ziel,t); }
   function elioAbgleichK(a,b){ const A=[...a.childNodes], B=[...b.childNodes];
     B.forEach((n,i)=>{ const o=A[i];
       if(!o){ a.appendChild(n); return; }
@@ -454,7 +460,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       const inRk=()=>{ const t=m.text, f=t.split("```").length-1; return f%2===1&&/^(rechnung|elio-ui)/i.test(t.slice(t.lastIndexOf("```")+3)); };
       while(i<worte.length&&inRk()) m.text+=worte[i++];
       let tx=e.firstElementChild; if(!tx||!tx.classList.contains("elio-txt")){ e.innerHTML=`<div class="elio-txt"></div>`; tx=e.firstElementChild; }
-      elioAbgleich(tx,elioAbsatz(m.text)); if(unten) elioRunter(); else elioRunterKnopf();
+      elioAbgleichDom(tx,elioAbsatz(m.text)); if(unten) elioRunter(); else elioRunterKnopf();
       setTimeout(schritt,22+Math.random()*45); };
     schritt(); }
   /* „Elio fragen“ hängt die gemeinte Stelle als Block „[Tabelle „…“ · …]“ an die Frage. Elio bekommt ihn mit, im Chat steht nur die Frage
