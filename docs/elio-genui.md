@@ -113,7 +113,7 @@ Grundlage: Paket „Elio_GenUI_30_Praxisbeispiele“ (Referenz-YAML + Offline-De
 
 Funktionen haben jetzt typisierte Argumente (Zahl, Text, ja/nein, Zahlenliste) und können mehrere Ergebnisse liefern (`output`).
 Schaubilder zeichnet nur die App aus festen Vorlagen (SVG), Werte werden eingesetzt und maskiert; das Modell liefert kein SVG/HTML.
-Handy: Schaubilder haben eine Mindestbreite (540) und lassen sich seitlich wischen, damit die Beschriftung lesbar bleibt.
+Handy: Schaubilder passen immer in die Kartenbreite und werden dafür verkleinert (Max 13.12.2026, wie bei ChatGPT) – kein seitliches Wischen; die Schrift ist dann kleiner.
 
 Abnahme: `node tools/test/genui_praxis.cjs [bilder] [pc|samsung] [light|dark]` – alle 30 als Elio-Antwort, gültig, Sollwerte der Rechner
 (± 0,006), Bedienen (Schritt, Entscheidung, Menge, Filter, Abhaken, Impuls), Szenen ohne Regler, keine Modellanfrage durchs Bedienen, keine Seitenfehler (62 Prüfungen).
