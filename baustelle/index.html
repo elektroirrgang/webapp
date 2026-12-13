@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.352">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.353">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -10346,6 +10346,41 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .gu-fehler details{margin-top:6px;color:var(--on-sv)}.gu-fehler summary{cursor:pointer;font-size:12.5px}.gu-fehler ul{margin:6px 0 0;padding-left:18px;font-size:12.5px}
     @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .gu-metric b{color:#FF8A93} :root:not([data-theme="light"]) .gu-metric{background:rgba(255,138,147,.14)} :root:not([data-theme="light"]) .gu-metric.leer{background:var(--sc-high)} :root:not([data-theme="light"]) .gu-metric.leer b{color:var(--on-sv)} :root:not([data-theme="light"]) .gu-mf,:root:not([data-theme="light"]) .gu-zfehl,:root:not([data-theme="light"]) .gu-hinw{color:#F6C15B} :root:not([data-theme="light"]) .gu-knopf.an,:root:not([data-theme="light"]) .gu-segb.an.x,:root:not([data-theme="light"]) .gu-wahl.tabs .gu-segb.an,:root:not([data-theme="light"]) .gu-mi.an{color:#FF8A93;background:rgba(255,138,147,.14)} }
     :root[data-theme="dark"] .gu-metric b{color:#FF8A93} :root[data-theme="dark"] .gu-metric{background:rgba(255,138,147,.14)} :root[data-theme="dark"] .gu-metric.leer{background:var(--sc-high)} :root[data-theme="dark"] .gu-metric.leer b{color:var(--on-sv)} :root[data-theme="dark"] .gu-mf,:root[data-theme="dark"] .gu-zfehl,:root[data-theme="dark"] .gu-hinw{color:#F6C15B} :root[data-theme="dark"] .gu-knopf.an,:root[data-theme="dark"] .gu-segb.an.x,:root[data-theme="dark"] .gu-wahl.tabs .gu-segb.an,:root[data-theme="dark"] .gu-mi.an{color:#FF8A93;background:rgba(255,138,147,.14)}
+    /* Lichtszenen (Vorbild ChatGPT, Max 13.12.2026): Chips gefüllt, Auswahl invertiert; Spot-Kacheln mit Lichtringen; Liste mit Balken */
+    .gu-ls{background:var(--sc);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+    .gu-card .gu-ls{background:transparent;padding:0;border-radius:0}
+    .gu-ls-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+    .gu-ls-chips::-webkit-scrollbar{display:none}
+    .gu-ls-chip{flex:none;border:0;background:var(--sc-high);color:var(--on-surface);font:500 15px var(--font,inherit);border-radius:20px;height:38px;padding:0 18px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+    .gu-ls-chip.an{background:var(--on-surface);color:var(--surface);font-weight:600}
+    .gu-ls-titel{font-size:21px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
+    .gu-ls-spots{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:8px}
+    .gu-ls-spot{--lr:255;--lg:180;--lb:107;--a1:0;--a2:0;border:0;background:var(--sc-high);color:var(--on-surface);border-radius:16px;padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:var(--font,inherit);min-width:0}
+    button.gu-ls-spot{cursor:pointer}
+    .gu-ls-glow{width:64px;height:64px;display:grid;place-items:center;margin-bottom:10px}
+    .gu-ls-glow i{width:11px;height:11px;border-radius:50%;background:color-mix(in srgb,var(--on-surface) 38%,transparent);transition:all .2s}
+    .gu-ls-spot.an .gu-ls-glow i{width:16px;height:16px;background:rgb(calc(var(--lr)*var(--mr,1)) calc(var(--lg)*var(--mg,1)) calc(var(--lb)*var(--mb,1)));box-shadow:0 0 0 9px rgb(calc(var(--lr)*var(--mr,1)) calc(var(--lg)*var(--mg,1)) calc(var(--lb)*var(--mb,1)) / var(--a1)),0 0 0 22px rgb(calc(var(--lr)*var(--mr,1)) calc(var(--lg)*var(--mg,1)) calc(var(--lb)*var(--mb,1)) / var(--a2))}
+    .gu-ls-spot b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .gu-ls-spot small{font-size:13px;color:var(--on-sv);margin-top:6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
+    .gu-ls-liste{display:flex;flex-direction:column}
+    .gu-ls-kopf{width:100%;border:0;background:transparent;color:var(--on-surface);font-family:var(--font,inherit);display:flex;align-items:center;gap:14px;padding:9px 0;text-align:left;border-radius:12px}
+    button.gu-ls-kopf{cursor:pointer}
+    .gu-ls.frei .gu-ls-kopf:hover{background:color-mix(in srgb,var(--on-surface) 5%,transparent)}
+    .gu-ls-ic{flex:none;width:26px;height:26px;color:var(--on-sv);display:grid;place-items:center}.gu-ls-ic svg{width:24px;height:24px}
+    .gu-ls-zeile.an .gu-ls-ic{color:rgb(calc(var(--lr)*var(--mr,1)) calc(var(--lg)*var(--mg,1)) calc(var(--lb)*var(--mb,1)))}
+    .gu-ls-nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+    .gu-ls-nm b{font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .gu-ls-nm small{font-size:13.5px;color:var(--on-sv);font-variant-numeric:tabular-nums}
+    .gu-ls-bar{flex:none;width:64px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--on-surface) 12%,transparent);overflow:hidden}
+    .gu-ls-bar i{display:block;height:100%;width:var(--lv,0%);border-radius:3px;background:rgb(calc(var(--lr)*var(--mr,1)) calc(var(--lg)*var(--mg,1)) calc(var(--lb)*var(--mb,1)));transition:width .2s}
+    .gu-ls-pz{flex:none;width:52px;text-align:right;font-size:16px;font-variant-numeric:tabular-nums}
+    .gu-ls-regler{display:flex;flex-direction:column;gap:6px;padding:4px 0 12px 40px}
+    .gu-ls-zeile.offen .gu-ls-kopf{background:color-mix(in srgb,var(--on-surface) 5%,transparent)}
+    .gu-ls-note{font-size:13px;color:var(--on-sv)}
+    @media (min-width:600px){ .gu-ls-bar{width:110px} }
+    /* hell: sehr helles Licht (5000 K) wäre auf heller Fläche unsichtbar – dort dieselbe Lichtfarbe etwas dunkler und wärmer */
+    @media (prefers-color-scheme:light){ :root:not([data-theme="dark"]) .gu-ls{--mr:.86;--mg:.78;--mb:.68} }
+    :root[data-theme="light"] .gu-ls{--mr:.86;--mg:.78;--mb:.68}
     /* Geplant: Aufgaben, Routinen, Workflows (Max 11.12.2026) */
     .elio-gpkopf{display:flex;align-items:center;gap:12px}
     .elio-gpkopf .seg{flex:none;margin-right:auto}
@@ -15053,6 +15088,8 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     Tabs:{p:{label:["txt",1],stateKey:["key",1],options:["opts",1]}},
     Toggle:{p:{label:["txt",1],stateKey:["key",1]}},
     Lamp:{p:{label:["txt",1],stateKey:["key",1],brightness:["bind",0],temperature:["bind",0]}},
+    /* Lichtszenen (Max 13.12.2026, Vorbild ChatGPT): Szenen-Chips, Spot-Kacheln mit Lichtringen, Liste mit Balken. editable → je Leuchte Regler */
+    LightScenes:{p:{room:["txt",1],stateKey:["key",1],lights:["ls",1],scenes:["ls",1],editable:["bool",0],note:["txt",0]}},
     Button:{p:{label:["txt",1],action:["akt",1]}},
     Table:{p:{columns:["cols",1],rows:["rows",1]}},
     Checklist:{p:{items:["items",1]}}
@@ -15100,10 +15137,10 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
         else if(guObj(v)){ if(Object.keys(v).length!==1||!("state" in v)) F.push("derived „"+k+"“: Argument nur als Zahl oder {state}"); else if(!(v.state in st)) F.push("derived „"+k+"“: Zustand „"+v.state+"“ fehlt"); else if(typeof st[v.state]!=="number") F.push("derived „"+k+"“: „"+v.state+"“ ist keine Zahl"); }
         else if(typeof v!=="number"||!isFinite(v)) F.push("derived „"+k+"“: Argument „"+a+"“ ist keine Zahl"); }); });
     /* Bausteinbaum */
-    const ids=new Set(), grenzen={}, optionen={}, typen={}; let n=0;
+    const ids=new Set(), grenzen={}, optionen={}, typen={}, intern={}; let n=0;
     const bind=(b,wo)=>{ if(guSkalar(b)) return; if(!guObj(b)||Object.keys(b).length!==1) return F.push(wo+": ungültige Bindung");
       if("state" in b){ if(!(b.state in st)) F.push(wo+": Zustand „"+b.state+"“ gibt es nicht"); } else if("derived" in b){ if(!(b.derived in dv)) F.push(wo+": abgeleiteter Wert „"+b.derived+"“ gibt es nicht"); } else F.push(wo+": ungültige Bindung"); };
-    const zust=(k,art,wo)=>{ if(!GU_KEY.test(String(k||""))||!(k in st)) return F.push(wo+": stateKey „"+k+"“ gibt es nicht"); if(art&&typeof st[k]!==art) F.push(wo+": „"+k+"“ muss "+(art==="number"?"eine Zahl":"ja/nein")+" sein"); typen[k]=art||typen[k]; };
+    const zust=(k,art,wo)=>{ if(!GU_KEY.test(String(k||""))||!(k in st)) return F.push(wo+": stateKey „"+k+"“ gibt es nicht"); if(art&&typeof st[k]!==art) F.push(wo+": „"+k+"“ muss "+(art==="number"?"eine Zahl":art==="string"?"ein Text":"ja/nein")+" sein"); typen[k]=art||typen[k]; };
     const knoten=(x,tiefe)=>{ if(++n>GU_MAX.knoten){ if(n===GU_MAX.knoten+1) F.push("zu viele Bausteine (höchstens 100)"); return; }
       if(tiefe>GU_MAX.tiefe) return F.push("zu tief verschachtelt (höchstens 12 Ebenen)");
       if(!guObj(x)) return F.push("Baustein ist kein Objekt");
@@ -15129,6 +15166,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
           else v.forEach(r=>{ if(!guObj(r)||Object.keys(r).length>20||Object.entries(r).some(([a,b])=>!GU_KEY.test(a)||!guSkalar(b))) F.push(w+": ungültige Zeile"); }); }
         else if(art==="items"){ if(!Array.isArray(v)||!v.length||v.length>50) F.push(w+": 1 bis 50 Punkte");
           else v.forEach(it=>{ if(!guObj(it)||typeof it.label!=="string"||!it.label.length||Object.keys(it).length!==2) F.push(w+": Punkt braucht label und stateKey"); else zust(it.stateKey,"boolean",w); }); }
+        else if(art==="bool"){ if(typeof v!=="boolean") F.push(w+": true oder false"); }
         else if(art==="akt") guPruefAkt(v,w,st,dv,F,bind); });
       /* Bezüge der Eingaben + Grenzen für spätere Änderungen */
       if(x.type==="Slider"||x.type==="NumberInput"){ zust(p.stateKey,"number",wo);
@@ -15137,14 +15175,32 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       if(x.type==="Select"||x.type==="Tabs"){ zust(p.stateKey,null,wo); if(Array.isArray(p.options)){ const L=p.options.map(o=>o&&o.value);
         optionen[p.stateKey]=optionen[p.stateKey]?optionen[p.stateKey].filter(v=>L.some(w=>guGleich(v,w))):L; } }
       if(x.type==="Toggle"||x.type==="Lamp") zust(p.stateKey,"boolean",wo);
+      if(x.type==="LightScenes") guPruefLS(x,wo,st,F,zust,grenzen,optionen,intern);
       if(T.k){ if(!Array.isArray(x.children)||!x.children.length||x.children.length>100) F.push(wo+": children 1 bis 100"); else x.children.forEach(c=>knoten(c,tiefe+1)); } };
     knoten(t.root,1);
-    const spec={blockId:t.blockId,initialState:st,derived:dv,root:t.root,grenzen,optionen};
+    /* Werte je Szene und Leuchte (LightScenes) sind eigene Zustandswerte – geprüft, gespeichert und begrenzt wie alle anderen */
+    const spec={blockId:t.blockId,initialState:Object.assign({},st,intern),derived:dv,root:t.root,grenzen,optionen};
     /* Anfangszustand muss selbst gültig sein */
     if(!F.length){ const e=guWertFehler(spec,st); if(e) F.push("initialState: "+e); }
     /* setState-Werte prüfen (nach dem Baum, weil erst dann die Grenzen bekannt sind) */
     if(!F.length){ const geh=y=>{ if(!guObj(y)) return; const a=y.props&&y.props.action; if(y.type==="Button"&&a&&a.type==="setState"){ const e=guWertFehler(spec,Object.assign({},st,a.values),a.values); if(e) F.push("Button „"+y.id+"“: "+e); } (y.children||[]).forEach(geh); }; geh(t.root); }
     return F.length?null:spec; }
+  const guLSKey=(nid,sid,lid,w)=>nid+"."+sid+"."+lid+"."+w;
+  function guPruefLS(x,wo,st,F,zust,grenzen,optionen,intern){ const p=x.props;
+    zust(p.stateKey,"string",wo);
+    const L=p.lights, S=p.scenes;
+    if(!Array.isArray(L)||!L.length||L.length>12) return F.push(wo+": lights 1 bis 12");
+    if(!Array.isArray(S)||!S.length||S.length>6) return F.push(wo+": scenes 1 bis 6");
+    const lids=new Set(); L.forEach(l=>{ if(!guObj(l)||!GU_KEY.test(String(l.id||""))||typeof l.name!=="string"||!l.name.length||l.name.length>80||(l.short!==undefined&&(typeof l.short!=="string"||!l.short.length||l.short.length>12))||Object.keys(l).some(k=>!["id","name","short"].includes(k))) F.push(wo+": Leuchte braucht id, name (short optional)"); else if(lids.has(l.id)) F.push(wo+": Leuchte „"+l.id+"“ doppelt"); else lids.add(l.id); });
+    const sids=new Set(); S.forEach(s=>{ if(!guObj(s)||!GU_KEY.test(String(s.id||""))||typeof s.label!=="string"||!s.label.length||s.label.length>40||!guObj(s.lights)||Object.keys(s).some(k=>!["id","label","lights"].includes(k))) return F.push(wo+": Szene braucht id, label, lights");
+      if(sids.has(s.id)) return F.push(wo+": Szene „"+s.id+"“ doppelt"); sids.add(s.id);
+      Object.entries(s.lights).forEach(([lid,v])=>{ if(!lids.has(lid)) F.push(wo+": Szene „"+s.id+"“ nennt unbekannte Leuchte „"+lid+"“");
+        else if(!guObj(v)||Object.keys(v).some(k=>k!=="level"&&k!=="kelvin")||typeof v.level!=="number"||v.level<0||v.level>100||(v.kelvin!==undefined&&(typeof v.kelvin!=="number"||v.kelvin<2000||v.kelvin>6500))) F.push(wo+": Szene „"+s.id+"“, „"+lid+"“: level 0–100, kelvin 2000–6500"); });
+      L.forEach(l=>{ if(!guObj(l)||!GU_KEY.test(String(l.id||""))) return; const v=s.lights[l.id]||{level:0}, kl=guLSKey(x.id,s.id,l.id,"l"), kk=guLSKey(x.id,s.id,l.id,"k");
+        if(!GU_KEY.test(kl)) return F.push(wo+": Namen zu lang");
+        intern[kl]=typeof v.level==="number"?v.level:0; intern[kk]=typeof v.kelvin==="number"?v.kelvin:3000; grenzen[kl]={min:0,max:100}; grenzen[kk]={min:2000,max:6500}; }); });
+    if(S.length*L.length>48) F.push(wo+": höchstens 48 Kombinationen aus Szenen und Leuchten");
+    optionen[p.stateKey]=[...sids]; }
   function guPruefAkt(a,w,st,dv,F,bind){ if(!guObj(a)) return F.push(w+": Aktion fehlt");
     if(a.type==="setState"){ if(Object.keys(a).some(k=>k!=="type"&&k!=="values")||!guObj(a.values)) return F.push(w+": setState braucht values");
       const k=Object.keys(a.values); if(k.length>GU_MAX.werte) F.push(w+": zu viele Werte");
@@ -15197,6 +15253,14 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
           return `<div class="gu-wahl" data-n="${id}"><span class="gu-lz"><span>${e(p.label)}</span></span><button type="button" class="gu-mknopf" data-k="${e(p.stateKey)}" aria-haspopup="menu"><span>${e(akt?akt.label:guFmt(v))}</span>${sv('<path d="m7 10 5 5 5-5"/>')}</button></div>`; }
         case "Toggle": { const v=!!st[p.stateKey]; return `<button type="button" class="gu-toggle${v?" an":""}" data-n="${id}" data-k="${e(p.stateKey)}" role="switch" aria-checked="${v}"><span>${e(p.label)}</span><i></i></button>`; }
         case "Lamp": return `<button type="button" class="gu-lampe" data-n="${id}" data-k="${e(p.stateKey)}" role="switch" aria-label="${e(p.label)}"><span class="gu-glas">${sv(GU_BIRNE)}</span><b>${e(p.label)}</b><small></small></button>`;
+        case "LightScenes": { const ed=!!p.editable;
+          return `<div class="gu-ls${ed?" frei":""}" data-n="${id}"><div class="gu-ls-chips" role="tablist">${p.scenes.map((s,i)=>`<button type="button" role="tab" class="gu-ls-chip" data-i="${i}">${e(s.label)}</button>`).join("")}</div>
+            <div class="gu-ls-titel"></div>
+            <div class="gu-ls-spots" style="--n:${Math.min(4,p.lights.length)}">${p.lights.map(l=>`<${ed?'button type="button"':"div"} class="gu-ls-spot" data-li="${e(l.id)}"${ed?` aria-label="${e(l.name)} an/aus"`:""}><span class="gu-ls-glow"><i></i></span><b></b><small>${e(l.short||l.name)}</small></${ed?"button":"div"}>`).join("")}</div>
+            <div class="gu-ls-liste">${p.lights.map(l=>`<div class="gu-ls-zeile" data-li="${e(l.id)}"><${ed?'button type="button"':"div"} class="gu-ls-kopf"><span class="gu-ls-ic">${sv(GU_BIRNE)}</span><span class="gu-ls-nm"><b>${e(l.name)}</b><small></small></span><span class="gu-ls-bar"><i></i></span><span class="gu-ls-pz"></span></${ed?"button":"div"}>${ed?`<div class="gu-ls-regler" hidden>
+              <label class="gu-slider"><span class="gu-lz"><span>Helligkeit</span><b data-rw="l"></b></span><input type="range" data-teil="l" min="0" max="100" step="1" aria-label="Helligkeit ${e(l.name)}"></label>
+              <label class="gu-slider"><span class="gu-lz"><span>Farbtemperatur</span><b data-rw="k"></b></span><input type="range" data-teil="k" min="2000" max="6500" step="100" aria-label="Farbtemperatur ${e(l.name)}"></label></div>`:""}</div>`).join("")}</div>
+            ${p.note?`<div class="gu-ls-note">${e(p.note)}</div>`:""}</div>`; }
         case "Button": { const a=p.action;
           if(a.type==="server") return `<button type="button" class="gu-knopf gesperrt" data-n="${id}" disabled title="Speichern auf dem Server gibt es in den Apps noch nicht">${e(p.label)}<small>noch nicht verfügbar</small></button>`;
           if(a.type==="copy") return `<button type="button" class="gu-knopf kopie" data-n="${id}" data-akt="copy">${sv(I_KOPIE)}<span>${e(p.label)}</span></button>`;
@@ -15220,7 +15284,19 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       const h=p.brightness!==undefined?guWert(p.brightness,st,D):100, k=p.temperature!==undefined?guWert(p.temperature,st,D):3000;
       x.classList.toggle("an",an); x.setAttribute("aria-checked",an); x.style.setProperty("--licht",guKelvin(k)); x.style.setProperty("--hell",an?Math.max(.12,Math.min(1,(+h||0)/100)):0);
       x.querySelector("small").textContent=an?(typeof h==="number"?guZahl(Math.round(h))+" %":"An"):"Aus"; });
+    el.querySelectorAll(".gu-ls[data-n]").forEach(x=>guLSSync(x,knot[x.dataset.n],st));
     el.querySelectorAll('.gu-knopf[data-akt="set"]').forEach(x=>{ const v=knot[x.dataset.n].props.action.values; x.classList.toggle("an",Object.keys(v).every(k=>guGleich(st[k],v[k]))); }); }
+  function guLSSzene(node,st){ const p=node.props; return p.scenes.find(s=>s.id===st[p.stateKey])||p.scenes[0]; }
+  function guLSSync(x,node,st){ const p=node.props, sc=guLSSzene(node,st);
+    x.querySelectorAll(".gu-ls-chip").forEach(c=>{ const an=p.scenes[+c.dataset.i]===sc; c.classList.toggle("an",an); c.setAttribute("aria-selected",an); });
+    x.querySelector(".gu-ls-titel").textContent=sc.label+" – "+p.room;
+    p.lights.forEach(l=>{ const lv=+st[guLSKey(node.id,sc.id,l.id,"l")]||0, kv=+st[guLSKey(node.id,sc.id,l.id,"k")]||3000, an=lv>0, c=guKelvin(kv).slice(4,-1), h=Math.pow(lv/100,0.7);
+      const sel='[data-li="'+(window.CSS&&CSS.escape?CSS.escape(l.id):l.id)+'"]', sp=x.querySelector(".gu-ls-spot"+sel), z=x.querySelector(".gu-ls-zeile"+sel);
+      for(const y of [sp,z]){ if(!y) continue; y.classList.toggle("an",an); { const [r,g,b]=c.split(","); y.style.setProperty("--lr",r); y.style.setProperty("--lg",g); y.style.setProperty("--lb",b); } y.style.setProperty("--a1",(0.12+0.43*h).toFixed(3)); y.style.setProperty("--a2",(0.06+0.22*h).toFixed(3)); y.style.setProperty("--lv",lv+"%"); }
+      if(sp) sp.querySelector("b").textContent=an?guZahl(Math.round(lv))+" %":"Aus";
+      if(z){ z.querySelector(".gu-ls-nm small").textContent=an?guZahl(kv)+" K":"Aus"; z.querySelector(".gu-ls-pz").textContent=guZahl(Math.round(lv))+" %";
+        z.querySelectorAll("input[data-teil]").forEach(i=>{ const v=i.dataset.teil==="l"?lv:kv; if(String(i.value)!==String(v)) i.value=v; i.style.setProperty("--p",((v-i.min)/(i.max-i.min)*100)+"%"); });
+        z.querySelectorAll("b[data-rw]").forEach(b=>{ b.textContent=b.dataset.rw==="l"?guZahl(Math.round(lv))+" %":guZahl(kv)+" K"; }); } }); }
   function guKnoten(spec){ if(spec._kn) return spec._kn; const K={}; const geh=x=>{ K[x.id]=x; (x.children||[]).forEach(geh); }; geh(spec.root); return spec._kn=K; }
   /* ---- Zustand ändern: atomar prüfen, sonst alter Zustand bleibt ---- */
   function guSetze(el,werte){ const G=el._gu; if(!G) return false; const neu=Object.assign({},G.st,werte), f=guWertFehler(G.spec,neu,werte);
@@ -15253,6 +15329,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     const block=t=>{ const el=t&&t.closest&&t.closest(".gu[data-gu]"); if(el&&!el._gu) guBinden(el); return el&&el._gu?el:null; };
     document.addEventListener("input",ev=>{ const x=ev.target, el=block(x); if(!el) return;
       if(x.type==="range"&&x.dataset.k) guSetze(el,{[x.dataset.k]:+x.value});
+      else if(x.type==="range"&&x.dataset.teil){ const ls=x.closest(".gu-ls"), node=guKnoten(el._gu.spec)[ls.dataset.n], sc=guLSSzene(node,el._gu.st); guSetze(el,{[guLSKey(node.id,sc.id,x.closest(".gu-ls-zeile").dataset.li,x.dataset.teil)]:+x.value}); }
       else if(x.closest(".gu-zin")){ const v=Number(String(x.value).replace(/\s/g,"").replace(",",".")), ok=x.value.trim()!==""&&isFinite(v)&&v>=+x.dataset.min&&v<=+x.dataset.max;
         x.closest(".gu-zahl").classList.toggle("falsch",!ok); if(ok){ el._gu.st[x.dataset.k]!==v&&guSetze(el,{[x.dataset.k]:v}); } } });
     document.addEventListener("focusout",ev=>{ const x=ev.target; if(x.closest&&x.closest(".gu-zin")){ const el=block(x); if(el) setTimeout(()=>guSync(el),0); } });
@@ -15264,6 +15341,10 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       const seg=t.closest(".gu-segb"); if(seg){ const o=knot[seg.closest("[data-n]").dataset.n].props.options[+seg.dataset.i]; guSetze(el,{[seg.dataset.k]:o.value}); return; }
       const mk=t.closest(".gu-mknopf"); if(mk){ guMenuAuf(el,mk); return; }
       const mi=t.closest(".gu-mi"); if(mi){ const o=knot[mi.dataset.n].props.options[+mi.dataset.i]; guMenuZu(); guSetze(el,{[mi.dataset.k]:o.value}); return; }
+      const ch=t.closest(".gu-ls-chip"); if(ch){ const node=knot[ch.closest(".gu-ls").dataset.n]; guSetze(el,{[node.props.stateKey]:node.props.scenes[+ch.dataset.i].id}); return; }
+      const lk=t.closest(".gu-ls.frei .gu-ls-kopf"); if(lk){ const r=lk.parentNode.querySelector(".gu-ls-regler"); if(r){ r.hidden=!r.hidden; lk.parentNode.classList.toggle("offen",!r.hidden); } return; }
+      const lsp=t.closest(".gu-ls.frei .gu-ls-spot"); if(lsp){ const node=knot[lsp.closest(".gu-ls").dataset.n], sc=guLSSzene(node,G.st), k=guLSKey(node.id,sc.id,lsp.dataset.li,"l"), v=G.st[k];
+        if(v>0) lsp.dataset.vorher=v; guSetze(el,{[k]:v>0?0:(+lsp.dataset.vorher||50)}); return; }
       const sw=t.closest(".gu-toggle,.gu-punkt,.gu-lampe"); if(sw){ guSetze(el,{[sw.dataset.k]:!G.st[sw.dataset.k]}); return; }
       const kn=t.closest(".gu-knopf"); if(kn&&!kn.disabled){ const a=knot[kn.dataset.n].props.action;
         if(a.type==="setState") guSetze(el,a.values);
@@ -15278,16 +15359,17 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   function guMenuZu(){ document.querySelectorAll(".gu-menu").forEach(m=>m.remove()); }
   /* Für die automatischen Tests (tools/test/genui.cjs): nur Prüfen und Rechnen, nichts Schreibendes */
   window.ElioGenUI=Object.freeze({pruefen:x=>{ const r=guPruefen(x); return {ok:r.ok,fehler:r.fehler||[]}; },rechne:(name,args)=>{ const f=GU_FN[name]; if(!f) return {fehler:"nicht registriert"}; const r=f.f(args); return (typeof r==="number"&&isFinite(r))?{wert:r}:{wert:null}; },funktionen:()=>Object.keys(GU_FN),bausteine:()=>Object.keys(GU_TYP)});
-  const ELIO_GU_REGEL=`\n\nINTERAKTIVE ANSICHT: Wünscht der Mitarbeiter etwas zum Ausprobieren oder Bedienen (Lichtszenen durchspielen, Rechner mit veränderbaren Werten, Checkliste zum Abhaken, Vergleich mit Reglern), dann bau nach einem kurzen Satz Text eine Oberfläche als Block \`\`\`elio-ui mit genau einem JSON-Objekt (gültiges JSON, kein Code, keine Kommentare):
-{"blockId":"licht","initialState":{"szene":"Alltag","hell":80,"kelvin":3000,"spot1":true,"spot2":true},"derived":{},"root":{"id":"karte","type":"Card","props":{"title":"Wohnzimmer – Lichtszenen"},"children":[
- {"id":"szenen","type":"Tabs","props":{"label":"Szene","stateKey":"szene","options":[{"label":"Alltag","value":"Alltag"},{"label":"Fernsehen","value":"Fernsehen"}]}},
- {"id":"spots","type":"Row","props":{},"children":[{"id":"s1","type":"Lamp","props":{"label":"Spot 1","stateKey":"spot1","brightness":{"state":"hell"},"temperature":{"state":"kelvin"}}},{"id":"s2","type":"Lamp","props":{"label":"Spot 2","stateKey":"spot2","brightness":{"state":"hell"},"temperature":{"state":"kelvin"}}}]},
- {"id":"r1","type":"Slider","props":{"label":"Helligkeit","stateKey":"hell","min":1,"max":100,"step":1,"unit":"%"}},
- {"id":"b1","type":"Button","props":{"label":"Fernsehen","action":{"type":"setState","values":{"szene":"Fernsehen","hell":20,"kelvin":2700}}}}]}}
-Bausteine (props genau so, alle genannten Pflicht außer „opt.“): Card {title} + children · Row {} + children (nebeneinander) · Column {} + children · Text {value} · Metric {label, value, unit, decimals 0–6} · NumberInput {label, stateKey, min, max, step, unit} · Slider {label, stateKey, min, max, step, unit} · Select {label, stateKey, options:[{label,value}]} · Tabs {label, stateKey, options} (Reiter oben, z. B. Szenen) · Toggle {label, stateKey ja/nein} · Lamp {label, stateKey ja/nein, brightness opt., temperature opt.} (Leuchte mit Schein, Kelvin) · Button {label, action} · Table {columns:[{key,label}], rows:[{…}]} · Checklist {items:[{label, stateKey ja/nein}]}.
-Jeder Baustein: {"id","type","props"} (+ "children" bei Card/Row/Column), ids eindeutig. value/brightness/temperature: fester Wert oder {"state":"name"} oder {"derived":"name"}. Jeder stateKey muss in initialState stehen (Zahl für Slider/NumberInput, true/false für Toggle/Lamp/Checklist, Startwert innerhalb min–max bzw. eine der options).
-Aktionen: {"type":"setState","values":{…}} (nur vorhandene Namen, gültige Werte) · {"type":"copy","values":{"name":{"state":"…"}}} (kopiert die Werte). Andere Aktionen gibt es nicht – Speichern oder Geräte schalten kann die Ansicht nicht, sie ist eine lokale Simulation; sag das, wenn es um echte Geräte geht.
-Rechenwerte nur über registrierte Funktionen in "derived": {"name":{"function":"…","args":{…}}}, Argumente {"state":"…"} oder Zahl: electrical.threePhaseCurrent.v1 (powerKw, voltageV, powerFactor → Leiterstrom in A), electrical.singlePhaseCurrent.v1 (powerKw, voltageV, powerFactor → A), electrical.voltageDropPercent.v1 (powerKw, voltageV, powerFactor, lengthM, crossSectionMm2, phases 1|3, conductivity z. B. 56 → Spannungsfall in %, ohne Blindanteil). Andere Funktionen gibt es nicht – rechne nichts in Texte hinein. Höchstens 100 Bausteine, 64 Zustandswerte. Eine einzelne Rechnung bleibt eine Rechenkarte; die Ansicht nur, wenn Bedienen wirklich hilft. Keine Bewertung oder Freigabe von Messwerten aus der Ansicht.`;
+  const ELIO_GU_REGEL=`\n\nINTERAKTIVE ANSICHT: Du kannst nach einem kurzen Satz Text eine Ansicht als Block \`\`\`elio-ui mit genau einem JSON-Objekt setzen (gültiges JSON, kein Code, keine Kommentare). Entscheide nach der Absicht des Mitarbeiters:
+- Vorschlag oder Festlegung („leg fest“, „was schlägst du vor“, „plan mir“, „mach mir Szenen“): zeig das Ergebnis zum Ansehen – KEINE Regler, keine Eingabefelder, keine Schalter. Zwischen Varianten umschalten (z. B. Szenen-Chips) ist in Ordnung. Lichtszenen: LightScenes ohne editable. Kennwerte als Metric oder Table.
+- Selbst ausprobieren („ich will selbst einstellen“, „zum Rumprobieren“, „Rechner“, „was wäre, wenn“): dann Regler und Eingaben; Lichtszenen: LightScenes mit "editable":true (je Leuchte Helligkeit und Farbtemperatur einstellbar).
+- Unklar: Vorschlag ohne Regler; biete im Text in einem Satz an, ihn zum Ausprobieren zu öffnen.
+- Einfache Frage, Erklärung oder eine einzelne Rechnung: keine Ansicht (Text bzw. Rechenkarte).
+Lichtszenen immer so (Leuchten mit echtem Namen; short = kurze Beschriftung der Kachel; level 0 = aus; kelvin 2000–6500):
+{"blockId":"sz-licht","initialState":{"szene":"alltag"},"derived":{},"root":{"id":"szenen","type":"LightScenes","props":{"room":"Schlafzimmer","stateKey":"szene","lights":[{"id":"f1","name":"SZ – Fenster 1.1","short":"1.1"},{"id":"e1","name":"SZ – Ecke 1","short":"Ecke 1"}],"scenes":[{"id":"alltag","label":"Alltag","lights":{"f1":{"level":50,"kelvin":3000},"e1":{"level":60,"kelvin":3000}}},{"id":"nacht","label":"Nacht","lights":{"f1":{"level":0},"e1":{"level":3,"kelvin":2700}}}],"note":"Vorschlag – zum Vergleichen die Szenen antippen."}}}
+Weitere Bausteine (props genau so, alle genannten Pflicht außer „opt.“): Card {title} + children · Row {} + children (nebeneinander) · Column {} + children · Text {value} · Metric {label, value, unit, decimals 0–6} · Table {columns:[{key,label}], rows:[{…}]} · Checklist {items:[{label, stateKey ja/nein}]} · Button {label, action} · und nur zum Ausprobieren: NumberInput {label, stateKey, min, max, step, unit} · Slider {label, stateKey, min, max, step, unit} · Select {label, stateKey, options:[{label,value}]} · Tabs {label, stateKey, options} · Toggle {label, stateKey ja/nein}. LightScenes {room, stateKey, lights, scenes, editable opt., note opt.} steht allein oder in einer Card.
+Jeder Baustein: {"id","type","props"} (+ "children" bei Card/Row/Column), ids eindeutig. value: fester Wert oder {"state":"name"} oder {"derived":"name"}. Jeder stateKey muss in initialState stehen (Zahl für Slider/NumberInput, true/false für Toggle/Checklist, Text für LightScenes = id einer Szene; Startwert innerhalb min–max bzw. eine der options).
+Aktionen: {"type":"setState","values":{…}} (nur vorhandene Namen, gültige Werte) · {"type":"copy","values":{"name":{"state":"…"}}}. Andere Aktionen gibt es nicht – die Ansicht speichert und schaltet nichts, sie ist eine Vorschau; sag das, wenn es um echte Geräte geht.
+Rechenwerte nur über registrierte Funktionen in "derived": {"name":{"function":"…","args":{…}}}, Argumente {"state":"…"} oder Zahl: electrical.threePhaseCurrent.v1 (powerKw, voltageV, powerFactor → A), electrical.singlePhaseCurrent.v1 (powerKw, voltageV, powerFactor → A), electrical.voltageDropPercent.v1 (powerKw, voltageV, powerFactor, lengthM, crossSectionMm2, phases 1|3, conductivity z. B. 56 → %, ohne Blindanteil). Andere Funktionen gibt es nicht. Höchstens 100 Bausteine, 64 Zustandswerte. Keine Bewertung oder Freigabe von Messwerten aus der Ansicht.`;
   /* ===== Geplant (Max 11.12.2026, wie „Modi und Routinen“ bei Samsung): Aufgaben, Routinen, Workflows.
      Erst einmal Oberfläche und Datenmodell – laufen lassen geht heute nur, solange Elio offen ist (fällige Routinen zeigt
      Elio an und führt sie auf Knopfdruck aus). Später übernimmt das der Firmenserver mit nexilo. Speicher: elio_geplant (abgeglichen). */
@@ -17477,7 +17559,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.352 · 13.12.2026";
+const APP_VERSION="1.97.353 · 13.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};

@@ -9,11 +9,12 @@ async function senden(page,txt){ await page.fill('#elio-ein',txt); await page.cl
   await page.waitForFunction(()=>!document.getElementById('elio-stream')&&!document.querySelector('.elio-lauf'),null,{timeout:20000}).catch(()=>{}); await page.waitForTimeout(400); }
 const st=(page,i=0)=>page.evaluate(i=>{ const el=document.querySelectorAll('.gu[data-gu]')[i]; return el&&el._gu?Object.assign({},el._gu.st):null; },i);
 (async()=>{
-  const bel=FX('01_beleuchtung'), dreh=FX('02_drehstrom'), mat=FX('03_materialliste'), chk=FX('04_pruefcheckliste'), mess=FX('05_messwerte'), licht=FX('06_lichtszenen');
+  const bel=FX('01_beleuchtung'), dreh=FX('02_drehstrom'), mat=FX('03_materialliste'), chk=FX('04_pruefcheckliste'), mess=FX('05_messwerte'), licht=FX('06_lichtszenen'), lichtF=FX('07_lichtszenen_frei');
   const antworten=[
     'Hier zum Ausprobieren:\n'+block(dreh)+'\nWerte gelten für eine symmetrische Last.',           // 0 Drehstrom (ganze Nachricht)
     'Zwei Szenen nebeneinander:\n'+block(bel)+'\n'+block(bel),                                      // 1 zweimal dieselbe UI
-    'Lichtszenen:\n'+block(licht),                                                                   // 2 Kurzform + Erweiterung
+    'Lichtszenen:\n'+block(licht),                                                                   // 2 LightScenes Vorschlag
+    'Zum Ausprobieren:\n'+block(lichtF),                                                             // 2b LightScenes frei
     'Liste:\n'+block(mat)+'\n'+block(chk)+'\n'+block(mess),                                          // 3 Tabelle, Server, Checkliste
     'Kaputt:\n'+block({blockId:'x',initialState:{a:1},derived:{},root:{id:'c',type:'Card',props:{title:'T'},children:[{id:'s',type:'Script',props:{}}]}}), // 4
     '## Überschrift\n\nEin **fetter** Satz.\n\n- Punkt 1\n- Punkt 2',                               // 5 Text ohne UI
@@ -36,8 +37,8 @@ const st=(page,i=0)=>page.evaluate(i=>{ const el=document.querySelectorAll('.gu[
     r.i22=window.ElioGenUI.rechne('electrical.threePhaseCurrent.v1',{powerKw:22,voltageV:400,powerFactor:0.95});
     r.u0=window.ElioGenUI.rechne('electrical.threePhaseCurrent.v1',{powerKw:11,voltageV:0,powerFactor:0.95});
     r.c0=window.ElioGenUI.rechne('electrical.threePhaseCurrent.v1',{powerKw:11,voltageV:400,powerFactor:0});
-    return r; },[[bel,dreh,mat,chk,mess,licht],dreh,bel]);
-  pruef('render-fixtures: alle 6 Beispiele gültig',V.fixtures.every(Boolean),V.fixtures);
+    return r; },[[bel,dreh,mat,chk,mess,licht,lichtF],dreh,bel]);
+  pruef('render-fixtures: alle 7 Beispiele gültig',V.fixtures.every(Boolean),V.fixtures);
   pruef('unknown-component abgelehnt',!V.unbekannt.ok,V.unbekannt.fehler);
   pruef('dangling-binding abgelehnt',!V.dangling.ok,V.dangling.fehler);
   pruef('duplicate-node abgelehnt',!V.doppelt.ok,V.doppelt.fehler);
@@ -72,13 +73,26 @@ const st=(page,i=0)=>page.evaluate(i=>{ const el=document.querySelectorAll('.gu[
   const s1=await st(page,i0-2), s2=await st(page,i0-1);
   pruef('local-scene Nacht',s1.scene==='Nacht'&&s1.brightness===5&&s1.temperature===2200&&s1.active===true,s1);
   pruef('isolated-state zweite Instanz unverändert',s2.scene==='Alltag'&&s2.brightness===65,s2);
-  /* --- 2: Lichtszenen --- */
+  /* --- 2: Lichtszenen (Vorschlag ohne Regler) und 2b (zum Ausprobieren) --- */
   await senden(page,'Lichtszenen'); const L=await page.evaluate(()=>document.querySelectorAll('.gu[data-gu]').length-1);
-  await page.locator('.gu[data-gu]').nth(L).locator('.gu-knopf:has-text("Fernsehen")').click(); await page.waitForTimeout(150);
-  pruef('Szene Fernsehen: Spots 2+3 aus',await page.evaluate(L=>{ const el=document.querySelectorAll('.gu[data-gu]')[L]; return [...el.querySelectorAll('.gu-lampe')].map(x=>x.classList.contains('an')).join(); },L)==='true,false,false,true');
-  await page.locator('.gu[data-gu]').nth(L).locator('.gu-lampe').nth(1).click(); await page.waitForTimeout(100);
-  pruef('Spot 2 antippen schaltet an',(await st(page,L)).spot2===true);
-  if(BILD){ await page.locator('.gu[data-gu]').nth(L).locator('.gu-knopf:has-text("Alltag")').click(); await page.waitForTimeout(200); await page.locator('.gu[data-gu]').nth(L).scrollIntoViewIfNeeded(); await T.bild(page,path.join(BILD,'pc-hell-licht.png')); }
+  const ls=page.locator('.gu[data-gu]').nth(L);
+  pruef('Vorschlag: Titel Alltag – Schlafzimmer, keine Regler',(await ls.locator('.gu-ls-titel').textContent())==='Alltag – Schlafzimmer'&&(await ls.locator('input').count())===0);
+  await ls.locator('.gu-ls-chip:has-text("Fernsehen")').click(); await page.waitForTimeout(150);
+  const kach=async()=>(await ls.locator('.gu-ls-spot b').allTextContents()).join(',');
+  pruef('Szene Fernsehen: Aus,Aus,Aus,15 %',(await kach())==='Aus,Aus,Aus,15 %',await kach());
+  pruef('Liste zeigt 2700 K bei Ecke 1',(await ls.locator('.gu-ls-zeile').nth(3).locator('small').textContent())==='2700 K');
+  await ls.locator('.gu-ls-spot').nth(0).click({force:true}); await page.waitForTimeout(100);
+  pruef('Vorschlag: Kachel antippen ändert nichts',(await kach())==='Aus,Aus,Aus,15 %');
+  if(BILD){ await ls.locator('.gu-ls-chip:has-text("Alltag")').click(); await page.waitForTimeout(200); await ls.scrollIntoViewIfNeeded(); await T.bild(page,path.join(BILD,'pc-hell-licht.png')); await ls.locator('.gu-ls-chip:has-text("Fernsehen")').click(); }
+  await senden(page,'Lichtszenen frei'); const L2=L+1, lf=page.locator('.gu[data-gu]').nth(L2);
+  await lf.locator('.gu-ls-zeile').nth(1).locator('.gu-ls-kopf').click(); await page.waitForTimeout(100);
+  pruef('Ausprobieren: Zeile antippen öffnet Regler',await lf.locator('.gu-ls-zeile').nth(1).locator('.gu-ls-regler').isVisible());
+  await lf.locator('.gu-ls-zeile').nth(1).locator('input[data-teil="l"]').fill('20'); await page.waitForTimeout(100);
+  pruef('Ausprobieren: Regler 20 % übernommen',(await lf.locator('.gu-ls-spot b').nth(1).textContent())==='20 %'&&(await st(page,L2))['szenen.alltag.f2.l']===20);
+  await lf.locator('.gu-ls-spot').nth(0).click(); await page.waitForTimeout(100);
+  pruef('Ausprobieren: Kachel schaltet aus',(await lf.locator('.gu-ls-spot b').nth(0).textContent())==='Aus');
+  await lf.locator('.gu-ls-chip:has-text("Nacht")').click(); await lf.locator('.gu-ls-chip:has-text("Alltag")').click(); await page.waitForTimeout(100);
+  pruef('Ausprobieren: Änderung bleibt je Szene erhalten',(await lf.locator('.gu-ls-spot b').allTextContents()).join(',')==='Aus,20 %,50 %,60 %');
   /* --- 3: Tabelle, Serveraktion gesperrt, Checkliste --- */
   await senden(page,'Material'); const netz=[]; page.on('request',r=>{ if(!/localhost:8765|api\.anthropic|graph\.microsoft|login\.microsoft/.test(r.url())) netz.push(r.url()); }); const nA=anfragen.length;
   pruef('Serverknopf sichtbar gesperrt',await page.$eval('.gu-knopf.gesperrt',e=>e.disabled));
@@ -102,6 +116,7 @@ const st=(page,i=0)=>page.evaluate(i=>{ const el=document.querySelectorAll('.gu[
   await page.evaluate(()=>{ const c=document.querySelector('[data-elio="chat"]'); if(c) c.click(); }); await page.waitForTimeout(800);
   pruef('reload: Drehstrom 230 V / 22 kW wieder da',(await st(page,0))&&(await st(page,0)).powerKw===22&&(await st(page,0)).voltageV===230,await st(page,0));
   pruef('reload: Nacht-Szene wieder da, zweite Instanz unverändert',(await st(page,1)).scene==='Nacht'&&(await st(page,2)).scene==='Alltag');
+  pruef('reload: Lichtszene Fernsehen und eigene Werte wieder da',(await st(page,3)).szene==='tv'&&(await st(page,4))['szenen.alltag.f2.l']===20&&(await st(page,4))['szenen.alltag.f1.l']===0,[await st(page,3),await st(page,4)]);
   pruef('reload: keine Anfrage erneut ausgeführt',anfragen.length===vorher);
   if(BILD){ await page.evaluate(()=>{ const b=document.getElementById('elio-body'); b.scrollTop=0; }); }
   pruef('keine Seitenfehler',fehler.length===0,fehler);

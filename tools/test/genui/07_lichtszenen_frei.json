@@ -1,0 +1,105 @@
+{
+ "blockId": "sz-licht",
+ "initialState": {
+  "szene": "alltag"
+ },
+ "derived": {},
+ "root": {
+  "id": "szenen",
+  "type": "LightScenes",
+  "props": {
+   "room": "Schlafzimmer",
+   "stateKey": "szene",
+   "lights": [
+    {
+     "id": "f1",
+     "name": "SZ – Fenster 1.1",
+     "short": "1.1"
+    },
+    {
+     "id": "f2",
+     "name": "SZ – Fenster 1.2",
+     "short": "1.2"
+    },
+    {
+     "id": "f3",
+     "name": "SZ – Fenster 1.3",
+     "short": "1.3"
+    },
+    {
+     "id": "e1",
+     "name": "SZ – Ecke 1",
+     "short": "Ecke 1"
+    }
+   ],
+   "scenes": [
+    {
+     "id": "alltag",
+     "label": "Alltag",
+     "lights": {
+      "f1": {
+       "level": 50,
+       "kelvin": 3000
+      },
+      "f2": {
+       "level": 50,
+       "kelvin": 3000
+      },
+      "f3": {
+       "level": 50,
+       "kelvin": 3000
+      },
+      "e1": {
+       "level": 60,
+       "kelvin": 3000
+      }
+     }
+    },
+    {
+     "id": "tv",
+     "label": "Fernsehen",
+     "lights": {
+      "e1": {
+       "level": 15,
+       "kelvin": 2700
+      }
+     }
+    },
+    {
+     "id": "nacht",
+     "label": "Nacht",
+     "lights": {
+      "e1": {
+       "level": 3,
+       "kelvin": 2700
+      }
+     }
+    },
+    {
+     "id": "putzen",
+     "label": "Reinigung",
+     "lights": {
+      "f1": {
+       "level": 100,
+       "kelvin": 5000
+      },
+      "f2": {
+       "level": 100,
+       "kelvin": 5000
+      },
+      "f3": {
+       "level": 100,
+       "kelvin": 5000
+      },
+      "e1": {
+       "level": 100,
+       "kelvin": 5000
+      }
+     }
+    }
+   ],
+   "note": "Zum Ausprobieren – Leuchte antippen zum Einstellen.",
+   "editable": true
+  }
+ }
+}
