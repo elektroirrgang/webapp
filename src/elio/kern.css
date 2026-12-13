@@ -962,3 +962,5 @@
     .hv-t{color:#C8102E}.hv-a{color:#B45309}.hv-s{color:#15803D}.hv-k{color:#8A8F98}
     @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hv-t{color:#FF8A80}:root:not([data-theme="light"]) .hv-a{color:#F6C15B}:root:not([data-theme="light"]) .hv-s{color:#7FD79E}}
     :root[data-theme="dark"] .hv-t{color:#FF8A80}:root[data-theme="dark"] .hv-a{color:#F6C15B}:root[data-theme="dark"] .hv-s{color:#7FD79E}
+    /* PDF im Seitenbereich (Max 14.12.2026): unser Viewer, ohne den Abstand für den Kopf des Vollbild-Viewers */
+    .elio-rpdf.pv-seiten{padding-top:12px!important;min-height:0}

@@ -205,7 +205,7 @@
         else if(typeof ELIO_TEXT!=="undefined"&&ELIO_TEXT.test(ext)) b=`<pre class="elio-dpre">${esc0(ext==="json"?elioJsonPretty(x):x)}</pre>`;
         else b=`<div class="elio-txt elio-dfv">${elioAbsatz0(x)}</div>`; }
       else if(d.zid) b=`<div class="elio-zlade" data-zid="${esc0(d.zid)}" data-p="${esc0(datei)}"><div class="elio-dleer2">Wird geöffnet …</div></div>`;
-      else if(a==="pdf"){ const p=PD.find(x=>x.name===datei); b=`<iframe class="elio-rweb elio-zpdf" src="${esc0(elioB64Url(p.b64,"application/pdf"))}" title="${esc0(datei)}"></iframe>`; }
+      else if(a==="pdf"){ const p=PD.find(x=>x.name===datei); b=elioPdfDiv(elioB64Url(p.b64,"application/pdf"),datei); }
       else if(a==="bild"){ b=`<div class="elio-rbild"><img src="${esc0(d.bilder[BN.indexOf(datei)])}" alt=""></div>`; }
       else b=`<div class="elio-dleer2">Dieses Archiv wurde vor dem Update angehängt. Häng es einmal neu an, dann lassen sich alle Dateien darin öffnen.<br><small>${esc0(datei.split("/").pop())}${e.g?" · "+esc0(e.g):""}</small></div>`;
       const laden=d.zid?`<button class="elio-zzur" data-elio="zipladen" data-zid="${esc0(d.zid)}" data-p="${esc0(datei)}" aria-label="Herunterladen" title="Herunterladen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>`:"";
@@ -237,7 +237,7 @@
       if(!b){ el.innerHTML=`<div class="elio-dleer2">Das Archiv liegt nur auf dem Gerät, auf dem es angehängt wurde.<br><small>${esc0(p.split("/").pop())}</small></div>`; return; }
       _elioZipUrls.splice(0).forEach(u=>{ try{ URL.revokeObjectURL(u); }catch(x){} }); const url=URL.createObjectURL(b); _elioZipUrls.push(url);
       if(/^image\//.test(b.type)) el.innerHTML=`<div class="elio-rbild"><img src="${esc0(url)}" alt=""></div>`;
-      else if(b.type==="application/pdf") el.innerHTML=`<iframe class="elio-rweb elio-zpdf" src="${esc0(url)}" title="${esc0(p)}"></iframe>`;
+      else if(b.type==="application/pdf") el.innerHTML=elioPdfDiv(url,p);
       else if(/^video\//.test(b.type)) el.innerHTML=`<video class="elio-zvid" src="${esc0(url)}" controls></video>`;
       else if(/^audio\//.test(b.type)) el.innerHTML=`<div class="elio-zton"><audio src="${esc0(url)}" controls></audio></div>`;
       else if(typeof ELIO_TEXT!=="undefined"&&ELIO_TEXT.test(ext)&&b.size<2e6) el.innerHTML=`<pre class="elio-dpre">${esc0(await b.text())}</pre>`;
