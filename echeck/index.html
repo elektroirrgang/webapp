@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.350">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.351">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -12171,6 +12171,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     /* Modell wieder unten in der Leiste – jetzt mit Platz, weil Kunde/Projekt im Plus-Menü steckt */
     :where(html:not(.elio-popout)) .elio-pzeile>.elio-modsel {font-size:14.5px;padding:8px 10px;max-width:60%}
     :where(html:not(.elio-popout)) .elio-pzeile>.elio-modsel .mname {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    /* Max 13.12.2026: Knöpfe oben nicht durchsichtig („glasig“) – gleiche Farbe wie vorher, aber deckend, auch wenn der Chat darunter durchläuft */
+    :where(html:not(.elio-popout)) .elio-kopf .elio-kbtn {background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314))}
 /* ---- Desktop ---- */
 /* Elio Desktop (Elio-Fenster am PC, html.elio-popout) – Regeln hier treffen nur den Desktop – wird vom Build in src/elio.js eingesetzt (tools/elio_css.py). */
 .elio-popout .elio-fab,.elio-popout .elio-back {display:none!important}
@@ -17909,7 +17911,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.350 · 13.12.2026";
+const APP_VERSION="1.97.351 · 13.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};

@@ -202,3 +202,5 @@
     /* Modell wieder unten in der Leiste – jetzt mit Platz, weil Kunde/Projekt im Plus-Menü steckt */
     .elio-pzeile>.elio-modsel{font-size:14.5px;padding:8px 10px;max-width:60%}
     .elio-pzeile>.elio-modsel .mname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    /* Max 13.12.2026: Knöpfe oben nicht durchsichtig („glasig“) – gleiche Farbe wie vorher, aber deckend, auch wenn der Chat darunter durchläuft */
+    .elio-kopf .elio-kbtn{background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314))}
