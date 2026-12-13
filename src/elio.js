@@ -377,7 +377,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     let bezugTxt=""; if(ELIO.bezug&&ELIO.bezug.typ==="kunde"){ try{ const B=await elioKundenBruecke(); const d=B?await B.details(ELIO.bezug.id):null; bezugTxt=`\n\nBEZUG: Dieser Chat gehört zum Kunden „${ELIO.bezug.name}“. Beziehe Fragen ohne anderen Bezug auf diesen Kunden. Daten aus der App:\n${d||"(nicht erreichbar)"}`; }catch(e){} }
     const WZ=elioWzListe().filter(elioWzBereit), TOOLS=WZ.map(w=>w.d), hat=n=>TOOLS.some(t=>t.name===n), werkzeuge=TOOLS.length>0, messages=[{role:"user",content}], ergebnis={aktion:null,schritte:[]};
     const tmW=hat("termin_vorschlagen"); if(tmW) await elioKalOptLaden(); const maW=hat("material_vorschlagen"); if(maW) await elioMatOptLaden();
-    const system=sys+`\n\nREAKTION: Du darfst – selten, nur wenn es wirklich passt (Dank, Lob, ein Witz, gute Nachricht) – auf die Nachricht des Mitarbeiters mit genau einem Emoji reagieren. Schreib dafür ganz an den Anfang deiner Antwort [[reaktion:EMOJI]], z. B. [[reaktion:😂]]. Bei normalen Fachfragen keine Reaktion.`+(typeof ELIO_RK_REGEL==="string"?ELIO_RK_REGEL:"")+(typeof ELIO_GU_REGEL==="string"?ELIO_GU_REGEL:"")+elioRegelnSystem()+elioPersonSystem()+elioEhrlichSystem(hat("nachschlagen"),hat)+elioSkillSystem()+(hat("verteiler_anlegen")?elioVtSystem():"")+(hat("ausgabe_erstellen")?elioAusSystem():"")+(tmW?elioTerminSystem():"")+(maW?elioMatSystem():"")+bezugTxt+((ELIO.bezug&&ELIO.bezug.typ==="kunde")||hat("kunden_suchen")?ELIO_KD_REGEL:""); let txtAlle="";
+    const system=sys+`\n\nREAKTION: Du darfst – selten, nur wenn es wirklich passt (Dank, Lob, ein Witz, gute Nachricht) – auf die Nachricht des Mitarbeiters mit genau einem Emoji reagieren. Schreib dafür ganz an den Anfang deiner Antwort [[reaktion:EMOJI]], z. B. [[reaktion:😂]]. Bei normalen Fachfragen keine Reaktion.`+(typeof ELIO_RK_REGEL==="string"?ELIO_RK_REGEL:"")+(typeof ELIO_GU_REGEL==="string"?ELIO_GU_REGEL:"")+elioRegelnSystem()+elioPersonSystem()+elioEhrlichSystem(hat("nachschlagen"),hat)+elioSkillSystem()+(hat("verteiler_anlegen")?elioVtSystem():"")+(hat("ausgabe_erstellen")?elioAusSystem():"")+(typeof elioKonvSystem==="function"?elioKonvSystem():"")+(tmW?elioTerminSystem():"")+(maW?elioMatSystem():"")+bezugTxt+((ELIO.bezug&&ELIO.bezug.typ==="kunde")||hat("kunden_suchen")?ELIO_KD_REGEL:""); let txtAlle="";
     for(let runde=0;runde<12;runde++){ if(ELIO._abbr&&ELIO._abbr.signal.aborted) throw {abbruch:true,message:"Abgebrochen"};
       /* Genug Platz für große Ausgaben (Tabelle + Dokument in einem Zug): sonst bricht Elio mitten im Werkzeug ab und alles ist weg (Max 11.12.2026).
          Reicht es trotzdem nicht, wird dieselbe Runde einmal mit doppeltem Platz wiederholt. */
@@ -527,7 +527,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     ELIO.verlauf.push({von:"ich",text:txt,bilder:bld.length?bld:null,dateien:dat.length?dat:null,z:Date.now()}); ELIO.denkt=true; elioBody(); elioRunter(); elioDenk(true);
     DOT.tippt=false; clearTimeout(DOT.tippT); elioDotSetz();   /* Dot: nachdenken */
     const lauf=ELIO._laufNr=(ELIO._laufNr||0)+1; try{ ELIO._abbr=new AbortController(); }catch(e){ ELIO._abbr=null; }
-    const fertig=m=>{ if(lauf!==ELIO._laufNr||ELIO._gestoppt===lauf) return; m.z=Date.now(); if(ELIO._lauf&&!m.fehler) m.dauer=Math.max(1,Math.round((Date.now()-ELIO._lauf.start)/1000)); ELIO.denkt=false; elioDenk(false);
+    const fertig=m=>{ if(lauf!==ELIO._laufNr||ELIO._gestoppt===lauf) return; if(typeof elioKonvEnde==="function") elioKonvEnde(m); m.z=Date.now(); if(ELIO._lauf&&!m.fehler) m.dauer=Math.max(1,Math.round((Date.now()-ELIO._lauf.start)/1000)); ELIO.denkt=false; elioDenk(false);
       if(m.fehler) elioDotFehler(); else if(m.aktion||(m.ausgaben&&m.ausgaben.length)) elioDotAha();   /* Aha nur bei echtem Ergebnis (Verteiler angelegt, Ausgabe erstellt) */
       if(m.fehler){ elioDotSag("Hat nicht geklappt",2600); ELIO.verlauf.push(m); elioBody(); elioRunter(); elioSichern(); return; }
       m.streaming=true; m.voll=m.text; m.text=""; ELIO.streamt=true; ELIO.verlauf.push(m); elioBody(); elioRunter(); elioStream(m); elioSichern(); elioDotSetz(); };
@@ -2218,7 +2218,6 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   /* [Befehl, Name, Beschreibung, Symbol(fn), Aktion: {text}|{elio,art,i}, Suchwörter, Kürzel] – Gruppen durch null getrennt */
   const ELIO_SLASH=[
     ["datei","Dateien hinzufügen","Fotos, PDFs, Tabellen oder Pläne an die Nachricht hängen",()=>sv(I_KLAMMER),{elio:"datei"},"anhang hochladen upload","Strg+U"],
-    ["umwandeln","Datei umwandeln","Datei anhängen und sagen, was daraus werden soll – Elio liefert die fertige Datei",()=>elioKonvKachel(),{elio:"datei",text:"Wandle die Datei um in: "},"konverter konvertieren umwandeln pdf excel word csv bild png jpg format"],
     ["foto","Fotos hinzufügen","Ein Foto aufnehmen oder aus der Galerie wählen",()=>sv(I_BILD),{elio:"foto"},"bild kamera"],
     ["kunde","Kunde oder Projekt","Elio weiß dann, um welchen Kunden oder welche Baustelle es geht",()=>aic("person"),{elio:"bezug"},"projekt baustelle bezug"],
     null,
@@ -2486,7 +2485,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       input_schema:{type:"object",properties:{id:{type:"string"},titel:{type:"string"},...ELIO_AUS_FELDER,...Object.assign({},...elioAusgabeModule().map(m=>m.elio.felderAendern||{}))},required:["id"]}}];
   function elioAusInhaltAus(art,inp,alt){ return elioModulVon(art).elio.aus(inp,alt); }
   function elioAusWerkzeug(name,inp,erg){ erg.ausgaben=erg.ausgaben||[];
-    if(name==="ausgabe_erstellen"){ if(!elioModulVon(inp.art)) return {fehler:"Unbekannte Art"}; const rec=elioAusNeu(inp.art,inp.titel,elioAusInhaltAus(inp.art,inp,null),true,"elio");
+    if(name==="ausgabe_erstellen"){ if(!elioModulVon(inp.art)) return {fehler:"Unbekannte Art"}; const kv=typeof elioKonvNimmt==="function"&&elioKonvNimmt(); const rec=elioAusNeu(inp.art,inp.titel,elioAusInhaltAus(inp.art,inp,null),!kv,"elio"); if(kv&&rec) elioKonvErgebnis(rec);   /* Konverter: nicht öffnen, die Datei kommt in den Konverter */
       if(!rec) return {fehler:"Konnte nicht erstellt werden"}; if(!erg.ausgaben.includes(rec.id)) erg.ausgaben.push(rec.id); return {ok:true,id:rec.id}; }
     if(name==="ausgabe_aendern"){ const x=elioAusGet(inp.id); if(!x) return {fehler:"Ausgabe "+inp.id+" gibt es nicht"};
       const m=elioModulVon(x.art); if(!m) return {fehler:"Für diese Ausgabe fehlt das Modul"};

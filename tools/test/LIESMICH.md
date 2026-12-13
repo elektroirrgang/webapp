@@ -36,3 +36,4 @@ Rolle Mitarbeiter testen: `rolle:'Mitarbeiter', nutzer:'test.monteur@elektro-irr
 GenUI (interaktive Ansichten im Chat): `node tools/test/genui.cjs [bilder-ordner]` – Abnahmetests, Beispiele in `tools/test/genui/`, Doku `docs/elio-genui.md`.
 
 Datei-Symbole (Entwicklerseite im Labor): `node tools/test/dateisymbole.cjs [bilder-ordner]` – Abnahmetest (KNX ändern, Hell/Dunkel, Neuladen, Export/Import, Elio bleibt Bestand).
+Konverter (Elio): `node tools/test/konverter.cjs [bilder-ordner]` – Umwandlungen im Browser, Skripte aus HTML laufen nicht, PDF → Excel über Elio (nachgebildet), Hell/Dunkel.
