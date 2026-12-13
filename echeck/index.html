@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.373">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.374">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -12197,6 +12197,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-zzur{width:36px;height:36px;border:0;border-radius:50%;background:var(--sc,#EFF0F3);color:var(--on-surface);display:grid;place-items:center;cursor:pointer;flex:none;padding:0}.elio-zzur svg{width:20px;height:20px}
     .elio-zinh{border-radius:14px;background:var(--sc-low,#F5F5F7);min-height:120px;overflow:hidden}.elio-zinh .elio-dpre,.elio-zinh .elio-dfv,.elio-zinh .elio-dmd{padding:14px}
     .elio-zpdf{width:100%;height:70vh;border:0;display:block}
+    .elio-zvid{width:100%;max-height:70vh;display:block;background:#000}.elio-zton{padding:24px 14px}.elio-zton audio{width:100%}
+    .elio-zkopf .elio-sp{flex:1}
 
 /* ---- Mobil ---- */
 /* Elio Mobil (Handy und iPad) – Regeln hier treffen nur die mobile Oberfläche – wird vom Build in src/elio.js eingesetzt (tools/elio_css.py). */
@@ -13228,7 +13230,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       r.readAsDataURL(f); return; }
     /* Word, alte Office-Formate, OpenOffice, E-Mail, Kontakt, GAEB, ETS-Projekt, ZIP (src/elio/module/dateiformate.js) */
     if(typeof elioDfKann==="function"&&elioDfKann(ext)){ if(size>50*1024*1024){ e.hinweis="Datei zu groß zum Lesen (über 50 MB)."; res(e); return; }
-      elioDfLesen(f,ext).then(x=>{ if(x){ if(x.gesperrt){ e.gesperrt=true; e._f=f; e.art=x.art||""; e.hinweis=x.hinweis||""; res(e); return; } e.lesen=x.lesen||""; e.art=x.art||""; if(x.hinweis) e.hinweis=x.hinweis; if(x.pdfs&&x.pdfs.length) e.pdfs=x.pdfs; if(x.bilder&&x.bilder.length) e.bilder=x.bilder; if(x.bildNamen&&x.bildNamen.length) e.bildNamen=x.bildNamen; } res(e); }); return; }
+      elioDfLesen(f,ext).then(x=>{ if(x){ if(x.gesperrt){ e.gesperrt=true; e._f=f; e.art=x.art||""; e.hinweis=x.hinweis||""; res(e); return; } e.lesen=x.lesen||""; e.art=x.art||""; if(x.hinweis) e.hinweis=x.hinweis; if(x.pdfs&&x.pdfs.length) e.pdfs=x.pdfs; if(x.bilder&&x.bilder.length) e.bilder=x.bilder; if(x.bildNamen&&x.bildNamen.length) e.bildNamen=x.bildNamen; if(ext==="zip"&&typeof elioZipMerken==="function"){ e.zid="z"+Date.now().toString(36)+Math.random().toString(36).slice(2,7); elioZipMerken(e.zid,f); } } res(e); }); return; }
     res(e); /* sonstige: nur Name (noch nicht auslesbar) */
   }); }
   function elioDatei(){ elioPop(null);
@@ -14566,7 +14568,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     const stand=akt&&akt.typ==="datei"?akt.id+"|"+JSON.stringify(akt.zip||null)+"|"+(akt.zoom||0):null, gleich=!!(stand&&SI.dataset.mount===akt.id&&SI.dataset.stand===stand&&SI.firstChild);
     if(gleich){ /* unverändert – nichts anfassen */ }
     else if(!(akt&&akt.typ==="aus"&&SI.dataset.mount===akt.id&&SI.firstChild)){ SI.dataset.stand=stand||""; elioAusAbbau(); SI.innerHTML=akt?elioReiterInhalt(akt):elioSeiteLeerHTML(); SI.dataset.mount=akt?akt.id:""; SI.classList.toggle("aus",!!(akt&&akt.typ==="aus")); if(akt&&akt.typ==="aus") elioAusNach(akt); }
-    if(akt&&akt.typ==="datei"&&!gleich) elioReiterNach(akt);
+    if(akt&&akt.typ==="datei"&&!gleich){ elioReiterNach(akt); if(typeof elioZipNach==="function") elioZipNach(SI); }
     if(akt&&(akt.typ==="bild"||(akt.typ==="datei"&&akt.d&&akt.d.b64&&/^image\//.test(akt.d.media||"")))) elioBildNach(akt);
     ELIO_MODULE.forEach(m=>{ if(m.reiter&&m.reiter.nach) m.reiter.nach(akt); });
     elioGriff(); elioKopfFill(); elioUiSichern(); }
@@ -15639,23 +15641,51 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   /* pfad = aktueller Ordner („“ = oben, sonst „Ordner/Unterordner/“), datei = geöffnete Datei oder null */
   function elioZipHTML(d,pfad,datei){ const {E,T}=elioZipDaten(d), PD=(d.pdfs||[]), BN=(d.bildNamen||[]);
     const art=p=>T[p]!=null?"text":PD.some(x=>x.name===p)?"pdf":BN.indexOf(p)>=0?"bild":"nicht";
-    const krumen=(p)=>{ const teile=p?p.replace(/\/$/,"").split("/"):[]; let acc=""; return `<div class="elio-zk"><button class="elio-zkb" data-elio="zipdir" data-p="">${esc0(d.name||"Archiv")}</button>${teile.map(x=>{ acc+=x+"/"; return `<span class="elio-zks">/</span><button class="elio-zkb" data-elio="zipdir" data-p="${esc0(acc)}">${esc0(x)}</button>`; }).join("")}</div>`; };
+    /* Pfadleiste erst in Unterordnern – oben steht der Archivname schon im Kopf des Reiters */
+    const krumen=(p)=>{ const teile=p?p.replace(/\/$/,"").split("/"):[]; let acc=""; if(!teile.length) return ""; return `<div class="elio-zk"><button class="elio-zkb" data-elio="zipdir" data-p="">Alle Dateien</button>${teile.map(x=>{ acc+=x+"/"; return `<span class="elio-zks">/</span><button class="elio-zkb" data-elio="zipdir" data-p="${esc0(acc)}">${esc0(x)}</button>`; }).join("")}</div>`; };
     if(datei){ const ext=(datei.split(".").pop()||"").toLowerCase(), a=art(datei), ord=datei.includes("/")?datei.slice(0,datei.lastIndexOf("/")+1):"", e=E.find(x=>x.p===datei)||{g:""}; let b;
       if(a==="text"){ const x=T[datei];
         if(ext==="csv"||ext==="tsv") b=elioCsvHTML(x,ext); else if(ext==="md"||ext==="markdown") b=`<div class="elio-dmd">${elioMd(x)}</div>`;
         else if(typeof ELIO_TEXT!=="undefined"&&ELIO_TEXT.test(ext)) b=`<pre class="elio-dpre">${esc0(ext==="json"?elioJsonPretty(x):x)}</pre>`;
         else b=`<div class="elio-txt elio-dfv">${elioAbsatz0(x)}</div>`; }
+      else if(d.zid) b=`<div class="elio-zlade" data-zid="${esc0(d.zid)}" data-p="${esc0(datei)}"><div class="elio-dleer2">Wird geöffnet …</div></div>`;
       else if(a==="pdf"){ const p=PD.find(x=>x.name===datei); b=`<iframe class="elio-rweb elio-zpdf" src="${esc0(elioB64Url(p.b64,"application/pdf"))}" title="${esc0(datei)}"></iframe>`; }
       else if(a==="bild"){ b=`<div class="elio-rbild"><img src="${esc0(d.bilder[BN.indexOf(datei)])}" alt=""></div>`; }
-      else b=`<div class="elio-dleer2">${/\.pdf$|\.(jpe?g|png|webp|gif)$/i.test(datei)?"Diese Datei gibt es nur in der Sitzung, in der das Archiv angehängt wurde.":"Für diese Datei gibt es keine Vorschau – Elio hat sie nicht gelesen."}<br><small>${esc0(datei.split("/").pop())}${e.g?" · "+esc0(e.g):""}</small></div>`;
-      return `<div class="elio-zip">${krumen(ord)}<div class="elio-zkopf"><button class="elio-zzur" data-elio="zipdir" data-p="${esc0(ord)}" aria-label="Zurück">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>'}</button><b>${esc0(datei.split("/").pop())}</b><small>${esc0(e.g)}</small></div><div class="elio-zinh">${b}</div></div>`; }
+      else b=`<div class="elio-dleer2">Dieses Archiv wurde vor dem Update angehängt. Häng es einmal neu an, dann lassen sich alle Dateien darin öffnen.<br><small>${esc0(datei.split("/").pop())}${e.g?" · "+esc0(e.g):""}</small></div>`;
+      const laden=d.zid?`<button class="elio-zzur" data-elio="zipladen" data-zid="${esc0(d.zid)}" data-p="${esc0(datei)}" aria-label="Herunterladen" title="Herunterladen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>`:"";
+      return `<div class="elio-zip">${krumen(ord)}<div class="elio-zkopf"><button class="elio-zzur" data-elio="zipdir" data-p="${esc0(ord)}" aria-label="Zurück">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>'}</button><b>${esc0(datei.split("/").pop())}</b><small>${esc0(e.g)}</small><span class="elio-sp"></span>${laden}</div><div class="elio-zinh">${b}</div></div>`; }
     /* Ordneransicht: Unterordner zuerst, dann Dateien */
     const ord=new Map(), dat=[]; E.forEach(x=>{ if(!x.p.startsWith(pfad)) return; const rest=x.p.slice(pfad.length), i=rest.indexOf("/");
       if(i>=0){ const o=rest.slice(0,i); ord.set(o,(ord.get(o)||0)+1); } else dat.push(x); });
     const zeile=(act,p,ic,farbe,name,unter)=>`<button class="elio-zz" data-elio="${act}" data-p="${esc0(p)}"><span class="fic" style="color:${farbe}">${ic}</span><span class="fmeta"><b>${esc0(name)}</b><small>${esc0(unter)}</small></span></button>`;
     const L=[...[...ord.entries()].sort((a,b)=>a[0].localeCompare(b[0],"de")).map(([o,n])=>zeile("zipdir",pfad+o+"/",ELIO_ORDNER,"#B48A39",o,`${n} ${n===1?"Datei":"Dateien"}`)),
-      ...dat.sort((a,b)=>a.p.localeCompare(b.p,"de")).map(x=>{ const t=elioDateiTyp(x.p), a=art(x.p); return zeile("zipdatei",x.p,t.svg,t.farbe,x.p.slice(pfad.length),`${x.g} · ${a==="nicht"?"nicht gelesen":a==="text"?"gelesen":a==="pdf"?"PDF":"Foto"}`); })];
+      ...dat.sort((a,b)=>a.p.localeCompare(b.p,"de")).map(x=>{ const t=elioDateiTyp(x.p), a=art(x.p); return zeile("zipdatei",x.p,t.svg,t.farbe,x.p.slice(pfad.length),`${x.g} · ${a==="text"?"von Elio gelesen":a==="pdf"?"PDF – Elio hat es bekommen":a==="bild"?"Foto – Elio hat es bekommen":"zum Ansehen"}`); })];
     return `<div class="elio-zip">${krumen(pfad)}${!pfad&&d.hinweis?`<p class="elio-dfh">${esc0(d.hinweis)}</p>`:""}<div class="elio-zl">${L.join("")||`<div class="elio-dleer2">Leerer Ordner</div>`}</div></div>`; }
+  /* Original-ZIP merken (Max 13.12.2026: Fotos, PDFs und alle anderen Dateien im Archiv öffnen können): in dieser Sitzung im Speicher,
+     dazu auf diesem Gerät in IndexedDB (elio_anhaenge, höchstens 30 Archive). Geht nicht an die KI und nicht in den Abgleich. */
+  const ELIO_ZIPS={};
+  function elioIdb(){ return new Promise((ok,no)=>{ try{ const r=indexedDB.open("elio_anhaenge",1); r.onupgradeneeded=()=>{ r.result.createObjectStore("zip"); }; r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); }catch(e){ no(e); } }); }
+  async function elioZipMerken(id,blob){ ELIO_ZIPS[id]=blob;
+    try{ const db=await elioIdb(), st=db.transaction("zip","readwrite").objectStore("zip"); st.put({t:Date.now(),b:blob},id);
+      const alle=[]; st.openCursor().onsuccess=ev=>{ const c=ev.target.result; if(c){ alle.push([c.key,(c.value||{}).t||0]); c.continue(); } else alle.sort((a,b)=>b[1]-a[1]).slice(30).forEach(([k])=>st.delete(k)); }; }catch(e){} }
+  async function elioZipBlob(id){ if(ELIO_ZIPS[id]) return ELIO_ZIPS[id];
+    try{ const db=await elioIdb(); return await new Promise(ok=>{ const q=db.transaction("zip").objectStore("zip").get(id); q.onsuccess=()=>{ const v=q.result; if(v&&v.b) ELIO_ZIPS[id]=v.b; ok(v&&v.b||null); }; q.onerror=()=>ok(null); }); }catch(e){ return null; } }
+  async function elioZipLaden(id,pfad){ const b=await elioZipBlob(id); if(!b) return null; const A=await elioDfZip(new Uint8Array(await b.arrayBuffer())), e=A.by[pfad]; if(!e||e.directory){ await A.rd.close(); return null; }
+    const u=await A.bin(e); await A.rd.close(); const ext=(pfad.split(".").pop()||"").toLowerCase();
+    const typ={png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",webp:"image/webp",gif:"image/gif",bmp:"image/bmp",svg:"image/svg+xml",pdf:"application/pdf",mp4:"video/mp4",mov:"video/quicktime",webm:"video/webm",mp3:"audio/mpeg",m4a:"audio/mp4",wav:"audio/wav"}[ext]||"application/octet-stream";
+    return new Blob([u],{type:typ}); }
+  let _elioZipUrls=[];
+  /* Platzhalter „Wird geöffnet …“ füllen: Foto, PDF, Video, Ton, Text – sonst Herunterladen */
+  function elioZipNach(box){ if(!box) return; box.querySelectorAll(".elio-zlade").forEach(async el=>{ const p=el.dataset.p, ext=(p.split(".").pop()||"").toLowerCase(), b=await elioZipLaden(el.dataset.zid,p).catch(()=>null);
+      if(!el.isConnected) return;
+      if(!b){ el.innerHTML=`<div class="elio-dleer2">Das Archiv liegt nur auf dem Gerät, auf dem es angehängt wurde.<br><small>${esc0(p.split("/").pop())}</small></div>`; return; }
+      _elioZipUrls.splice(0).forEach(u=>{ try{ URL.revokeObjectURL(u); }catch(x){} }); const url=URL.createObjectURL(b); _elioZipUrls.push(url);
+      if(/^image\//.test(b.type)) el.innerHTML=`<div class="elio-rbild"><img src="${esc0(url)}" alt=""></div>`;
+      else if(b.type==="application/pdf") el.innerHTML=`<iframe class="elio-rweb elio-zpdf" src="${esc0(url)}" title="${esc0(p)}"></iframe>`;
+      else if(/^video\//.test(b.type)) el.innerHTML=`<video class="elio-zvid" src="${esc0(url)}" controls></video>`;
+      else if(/^audio\//.test(b.type)) el.innerHTML=`<div class="elio-zton"><audio src="${esc0(url)}" controls></audio></div>`;
+      else if(typeof ELIO_TEXT!=="undefined"&&ELIO_TEXT.test(ext)&&b.size<2e6) el.innerHTML=`<pre class="elio-dpre">${esc0(await b.text())}</pre>`;
+      else el.innerHTML=`<div class="elio-dleer2">Für dieses Format gibt es keine Vorschau.<br><small>Oben rechts kannst du die Datei herunterladen.</small></div>`; }); }
   /* Für die automatischen Tests */
   window.ElioDateiLesen=async(name,bytes,pw)=>{ const ext=(String(name).split(".").pop()||"").toLowerCase(); const r=await elioDfLesenBytes(new Uint8Array(bytes),ext,pw); return r&&{lesen:r.lesen,art:r.art,hinweis:r.hinweis||"",gesperrt:!!r.gesperrt,falsch:!!r.falsch,pdfs:(r.pdfs||[]).length,bilder:(r.bilder||[]).length}; };
   /* Passwort-Dialog für geschützte ETS-Projekte (im Stil der App-Dialoge). Das Passwort wird nicht gespeichert und nie an die KI geschickt. */
@@ -18727,9 +18757,10 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
     if(a==="datei"){ elioDatei(); return; }
     if(a==="bildvoll"){ elioBildVoll(t.dataset.i); return; }
     /* ZIP-Verzeichnis: Ordner wechseln / Datei öffnen – im Seitenbereich (Reiter) oder in der Vorschau (Handy, iPad) */
+    if(a==="zipladen"){ elioZipLaden(t.dataset.zid,t.dataset.p).then(b=>{ if(b) elioDownload(b,String(t.dataset.p).split("/").pop()); else if(typeof toast==="function") toast("Datei nicht verfügbar"); }); return; }
     if(a==="zipdir"||a==="zipdatei"){ const p=t.dataset.p||"", pv=t.closest("#elio-pvzip");
       const neu=a==="zipdir"?{p,d:null}:{p:p.includes("/")?p.slice(0,p.lastIndexOf("/")+1):"",d:p};
-      if(pv&&ELIO._pvZip){ Object.assign(ELIO._pvZip,{p:neu.p,datei:neu.d}); pv.innerHTML=elioZipHTML(ELIO._pvZip.d,neu.p,neu.d); const sc=pv.closest("#pvSeiten")||pv.parentElement; if(sc) sc.scrollTop=0; return; }
+      if(pv&&ELIO._pvZip){ Object.assign(ELIO._pvZip,{p:neu.p,datei:neu.d}); pv.innerHTML=elioZipHTML(ELIO._pvZip.d,neu.p,neu.d); elioZipNach(pv); const sc=pv.closest("#pvSeiten")||pv.parentElement; if(sc) sc.scrollTop=0; return; }
       const r=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); if(r&&r.typ==="datei"){ r.zip=neu; elioSeiteFill(); const b=document.querySelector("#elio-seite .elio-rzip"); if(b) b.scrollTop=0; } return; }
     if(a==="dateivoll"){ const d=ELIO.dateien[+t.dataset.i]; if(d&&d.gesperrt&&typeof elioDfPwAuf==="function"){ elioDfPwAuf(t.dataset.i); return; } elioDateiVoll(t.dataset.i); return; }
     if(a==="dfpwok"){ elioDfPwOk(t.dataset.i); return; }
@@ -18989,7 +19020,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.373 · 13.12.2026";
+const APP_VERSION="1.97.374 · 13.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
