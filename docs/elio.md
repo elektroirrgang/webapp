@@ -20,6 +20,7 @@ sagen, was nachkontrolliert werden muss.
 - Desktop: eigenes Fenster bzw. als App unter `/uebersicht/?elio=1` (Claude-Desktop-Vorbild: Seitenleiste,
   Seitenbereich rechts mit Reitern, Slash-Menü, Plugins, Einstellungen wie in der Übersicht).
 - Mobil: eigene Vollbildseite in der Übersicht (`html.elio-seite`). Die mobile Oberfläche soll noch überarbeitet werden.
+  Seit 1.97.363 (13.12.2026): Dateiformate – `src/elio/module/dateiformate.js` liest Word (DOCX, grob DOC), Excel (XLSX, XLS), OpenOffice (ODT, ODS, ODP), E-Mail (EML, PDFs/Bilder im Anhang gehen mit), Kontakt (VCF), GAEB (X8x als Positionsliste, D8x/P8x als Text), ETS-Projekt (knxproj ohne Passwort: Gruppenadressen, Geräte, Räume) und ZIP (Inhaltsliste + bis 25 lesbare Dateien, 3 PDFs, 4 Bilder). Vorschau im Satz wie Elios Antworten. Test: `node tools/test/dateiformate.cjs`. Offen: Outlook MSG, DATANORM/UGL, Sprachmemo, Video, CAD.
   Seit 1.97.352 (13.12.2026): GenUI – Elio kann bedienbare Ansichten (Lichtszenen, Rechner, Checklisten) als Block ```elio-ui in die Antwort setzen. Alles dazu: `docs/elio-genui.md`.
   Seit 1.97.342 (13.12.2026): Seitenleiste mobil 1:1 wie am PC (Logo, Neu/Suchen/Projekte/Artefakte/Geplant/Plugins, Abschnitte mit Menüs,
   Einstellungen und Profil unten). Die Seiten (Einstellungen, Konto, Geplant …) sind mobil Vollbild mit Zurück-Knopf (`elioEpZur`).

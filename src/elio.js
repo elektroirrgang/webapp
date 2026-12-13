@@ -368,8 +368,10 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     const content=[];
     (bilder||[]).forEach(u=>{ const mm=/^data:(.*?);base64,(.*)$/.exec(String(u||"")); if(mm) content.push({type:"image",source:{type:"base64",media_type:mm[1],data:mm[2]}}); });
     (dateien||[]).forEach(d=>{ if(d&&d.b64&&d.media==="application/pdf") content.push({type:"document",source:{type:"base64",media_type:"application/pdf",data:d.b64}}); });
-    const dtexte=(dateien||[]).filter(d=>d&&d.text).map(d=>`\n\n--- Datei: ${d.name} ---\n${d.text}`).join("");
-    const dnur=(dateien||[]).filter(d=>d&&!d.text&&!d.b64).map(d=>d.name);
+    { let np=0, nb=0; (dateien||[]).forEach(d=>{ (d&&d.pdfs||[]).forEach(p=>{ if(np++<5) content.push({type:"document",source:{type:"base64",media_type:"application/pdf",data:p.b64},title:p.name}); });
+      (d&&d.bilder||[]).forEach(u=>{ const mm=/^data:(.*?);base64,(.*)$/.exec(String(u||"")); if(mm&&nb++<6) content.push({type:"image",source:{type:"base64",media_type:mm[1],data:mm[2]}}); }); }); }
+    const dtexte=(dateien||[]).filter(d=>d&&(d.text||d.lesen)).map(d=>`\n\n--- Datei: ${d.name}${d.art?" ("+d.art+")":""} ---\n${d.text||d.lesen}${d.hinweis?"\n(Hinweis: "+d.hinweis+")":""}`).join("");
+    const dnur=(dateien||[]).filter(d=>d&&!d.text&&!d.lesen&&!(d.b64&&d.media==="application/pdf")).map(d=>d.name+(d.hinweis?" – "+d.hinweis:""));
     content.push({type:"text",text:(hist?hist+"\n\n":"")+"Mitarbeiter: "+frage+dtexte+(dnur.length?`\n\n(Angehängt, aber noch nicht auslesbar: ${dnur.join(", ")})`:"")});
     /* Werkzeuge: Verteiler per Foto aufnehmen (nur in der App, die Verteiler kennt) */
     let bezugTxt=""; if(ELIO.bezug&&ELIO.bezug.typ==="kunde"){ try{ const B=await elioKundenBruecke(); const d=B?await B.details(ELIO.bezug.id):null; bezugTxt=`\n\nBEZUG: Dieser Chat gehört zum Kunden „${ELIO.bezug.name}“. Beziehe Fragen ohne anderen Bezug auf diesen Kunden. Daten aus der App:\n${d||"(nicht erreichbar)"}`; }catch(e){} }
@@ -590,9 +592,15 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       r.readAsText(f); return; }
     if(ext==="xlsx"||ext==="xlsm"){ if(size>10*1024*1024){ res(e); return; }   /* Excel: Bytes merken, Tabelle wird beim Öffnen gelesen */
       const r=new FileReader(); r.onerror=()=>res(e);
-      r.onload=()=>{ const s=String(r.result||""), k=s.indexOf(","); e.b64=k>=0?s.slice(k+1):""; e.media=typ||"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"; res(e); };
+      r.onload=async()=>{ const s=String(r.result||""), k=s.indexOf(","); e.b64=k>=0?s.slice(k+1):""; e.media=typ||"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+        /* Excel-Fehler (Max 13.12.2026): Elio bekam weder Inhalt noch Namen – jetzt liest er die Blätter als Tabelle mit */
+        if(typeof elioDfLesen==="function"){ const x=await elioDfLesen(f,ext); if(x&&x.lesen){ e.lesen=x.lesen; e.art=x.art; } }
+        res(e); };
       r.readAsDataURL(f); return; }
-    res(e); /* Word / knxproj / sonstige: vorerst nur Name (noch nicht auslesbar) */
+    /* Word, alte Office-Formate, OpenOffice, E-Mail, Kontakt, GAEB, ETS-Projekt, ZIP (src/elio/module/dateiformate.js) */
+    if(typeof elioDfKann==="function"&&elioDfKann(ext)){ if(size>50*1024*1024){ e.hinweis="Datei zu groß zum Lesen (über 50 MB)."; res(e); return; }
+      elioDfLesen(f,ext).then(x=>{ if(x){ e.lesen=x.lesen||""; e.art=x.art||""; if(x.hinweis) e.hinweis=x.hinweis; if(x.pdfs&&x.pdfs.length) e.pdfs=x.pdfs; if(x.bilder&&x.bilder.length) e.bilder=x.bilder; } res(e); }); return; }
+    res(e); /* sonstige: nur Name (noch nicht auslesbar) */
   }); }
   function elioDatei(){ elioPop(null);
     const inp=document.createElement("input"); inp.type="file"; inp.multiple=true;
@@ -613,7 +621,10 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     html:[G_WEB,"#7C3AED"], htm:[G_WEB,"#7C3AED"], xml:[G_WEB,"#7C3AED"], svg:[G_WEB,"#7C3AED"],
     json:[G_CODE,"#0891B2"], yaml:[G_CODE,"#0891B2"], yml:[G_CODE,"#0891B2"], ini:[G_CODE,"#0891B2"], cfg:[G_CODE,"#0891B2"], conf:[G_CODE,"#0891B2"], js:[G_CODE,"#0891B2"], ts:[G_CODE,"#0891B2"],
     zip:[G_ZIP,"#CA8A04"], rar:[G_ZIP,"#CA8A04"], "7z":[G_ZIP,"#CA8A04"],
-    dwg:[G_SHEET,"#0E9488"], dxf:[G_SHEET,"#0E9488"], knxproj:[G_SHEET,"#0E9488"] };
+    dwg:[G_SHEET,"#0E9488"], dxf:[G_SHEET,"#0E9488"], knxproj:[G_SHEET,"#0E9488"],
+    docm:[G_DOC,"#2563EB"], dotx:[G_DOC,"#2563EB"], ott:[G_DOC,"#2563EB"], odp:[G_DOC,"#EA580C"], xlsm:[G_SHEET,"#15A34A"],
+    eml:[G_DOC,"#0891B2"], msg:[G_DOC,"#0891B2"], vcf:[G_DOC,"#7C3AED"],
+    x80:[G_SHEET,"#B45309"], x81:[G_SHEET,"#B45309"], x82:[G_SHEET,"#B45309"], x83:[G_SHEET,"#B45309"], x84:[G_SHEET,"#B45309"], x85:[G_SHEET,"#B45309"], x86:[G_SHEET,"#B45309"], d83:[G_SHEET,"#B45309"], d84:[G_SHEET,"#B45309"], p83:[G_SHEET,"#B45309"] };
   function elioDateiTyp(name){ const e=(String(name||"").split(".").pop()||"").toLowerCase(); const m=ELIO_FMAP[e]||[G_FILE,"#64748B"]; return {svg:m[0],farbe:m[1]}; }
   function elioFiles(){ const el=document.getElementById("elio-files"); if(!el) return;
     el.innerHTML=ELIO.dateien.map((d,i)=>{ const t=elioDateiTyp(d.name);
@@ -745,6 +756,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       else if(ext==="md"||ext==="markdown") body=`<div class="elio-dmd">${elioMd(d.text)}</div>`;
       else if(ext==="json") body=`<pre class="elio-dpre">${esc0(elioJsonPretty(d.text))}</pre>`;
       else body=`<pre class="elio-dpre">${esc0(d.text)}</pre>`;
+    } else if(d.lesen!=null&&typeof elioDfVorschau==="function"){ body=elioDfVorschau(d);
     } else if((ext==="xlsx"||ext==="xlsm")&&!d.b64){
       body=`<div class="elio-dleer2">Diese Tabelle wurde vor dem letzten Update angehängt – bitte einmal neu anhängen, dann wird sie als Tabelle angezeigt.<br><small>${esc0(d.name)} · ${elioGroesse(d.size)}</small></div>`;
     } else {
@@ -756,7 +768,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   function elioSichern(){ if(!ELIO.verlauf.length) return; if(ELIO.chatId&&elioWegAlle()[String(ELIO.chatId)]) return;   /* gelöschte Chats nie wieder anlegen */
     const id=ELIO.chatId||("c"+Date.now()); ELIO.chatId=id;
     const erste=ELIO.verlauf.find(m=>m.von==="ich"); const titel=((erste&&elioBezugTeil(erste.text)[0])||"Gespräch").slice(0,48)||"Foto-Frage";
-    const verlauf=ELIO.verlauf.filter(m=>!m.lade).map(m=>({von:m.von,text:(m.von==="elio")?(m.voll||m.text):m.text,quellen:m.quellen||null,aktion:m.aktion||null,ausgaben:m.ausgaben||null,karten:m.karten||null,schritte:m.schritte||null,dauer:m.dauer||null,abgebrochen:!!m.abgebrochen,z:m.z||null,bew:m.bew||null,bewGrund:m.bewGrund||null,rmId:m.rmId||null,reakt:m.reakt||null,reaktElio:m.reaktElio||null,bilder:m.bilder||null,dateien:m.dateien||null,fehler:!!m.fehler,zustimmung:!!m.zustimmung,vorschau:!!m.vorschau,gu:m.gu||null}));
+    const verlauf=ELIO.verlauf.filter(m=>!m.lade).map(m=>({von:m.von,text:(m.von==="elio")?(m.voll||m.text):m.text,quellen:m.quellen||null,aktion:m.aktion||null,ausgaben:m.ausgaben||null,karten:m.karten||null,schritte:m.schritte||null,dauer:m.dauer||null,abgebrochen:!!m.abgebrochen,z:m.z||null,bew:m.bew||null,bewGrund:m.bewGrund||null,rmId:m.rmId||null,reakt:m.reakt||null,reaktElio:m.reaktElio||null,bilder:m.bilder||null,dateien:m.dateien?m.dateien.map(d=>{ const {pdfs,bilder,...r}=d||{}; return r; }):null,fehler:!!m.fehler,zustimmung:!!m.zustimmung,vorschau:!!m.vorschau,gu:m.gu||null}));
     const alt=ELIO.chats.find(c=>c.id===id), ger=Array.from(new Set([...((alt&&alt.geraete)||[]),elioGeraet()]));
     /* Nur wenn sich wirklich etwas geändert hat, rückt der Chat nach oben (Max 11.12.2026: beim bloßen Wechseln sprang die Liste) */
     const sigV=V=>JSON.stringify((V||[]).map(m=>[m.von,m.text||"",(m.bilder||[]).length,(m.dateien||[]).length,(m.ausgaben||[]).length])), gleich=!!alt&&sigV(alt.verlauf)===sigV(verlauf), bezGleich=!!alt&&JSON.stringify(alt.bezug||null)===JSON.stringify(ELIO.bezug||null);
@@ -1828,6 +1840,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       else if(ext==="json") b=`<pre class="elio-dpre">${esc0(elioJsonPretty(d.text))}</pre>`;
       else b=`<pre class="elio-dpre">${esc0(d.text)}</pre>`;
       return `<div class="elio-rdat">${b}</div>`; }
+    if(d.lesen!=null&&typeof elioDfVorschau==="function") return `<div class="elio-rdat">${elioDfVorschau(d)}</div>`;
     return `<div class="elio-sleer"><b>${esc0(d.name)}</b><p>Für dieses Format gibt es noch keine Vorschau.</p></div>`; }
   /* ---------- Bildansicht (Max 11.12.2026, Vorbild Claude, docs/claude-werkzeuge.md §7): Format links, Zoom-Menü,
      Herunterladen im echten Format, „Als Bild kopieren“ – Bild ohne Rahmen/Hintergrundkasten ---------- */

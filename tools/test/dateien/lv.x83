@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?><GAEB xmlns="http://www.gaeb.de/GAEB_DA_XML/DA83/3.2"><PrjInfo><NamePrj>Neubau Kita Waldbröl</NamePrj></PrjInfo><Award><BoQ><BoQBody><BoQCtgy RNoPart="01"><LblTx>Elektro</LblTx><BoQBody><Itemlist>
+<Item RNoPart="0010"><Qty>24.000</Qty><QU>St</QU><Description><CompleteText><OutlineText><OutlTxt><TextOutlTxt><p><span>Schuko-Steckdose UP, reinweiß</span></p></TextOutlTxt></OutlTxt></OutlineText></CompleteText></Description></Item>
+<Item RNoPart="0020"><Qty>150.000</Qty><QU>m</QU><Description><CompleteText><OutlineText><OutlTxt><TextOutlTxt><p><span>NYM-J 3x1,5 mm² verlegen</span></p></TextOutlTxt></OutlTxt></OutlineText></CompleteText></Description></Item>
+</Itemlist></BoQBody></BoQCtgy></BoQBody></BoQ></Award></GAEB>
