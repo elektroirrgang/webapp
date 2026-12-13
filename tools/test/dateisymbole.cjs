@@ -100,7 +100,7 @@ const entwurf=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('dsym_entw
   const datei=path.join(os.tmpdir(),'dsym_export.json'); await dl.saveAs(datei); const ex=JSON.parse(fs.readFileSync(datei,'utf8'));
   pr(dl.suggestedFilename()==='Elio-Dateisymbole-Entwurf.json'&&ex.format==='elio-dateisymbole','Export als JSON');
   const zk=ex.zuordnung.knxproj; pr(zk.icon==='database'&&zk.farbe.basis==='#4D7C0F'&&['hellSymbol','hellKachel','dunkelSymbol','dunkelKachel'].every(k=>/^#[0-9A-F]{6}$/.test(zk.farbe[k])),'Export: Zuordnung, Symbol-ID und vier Farbwerte');
-  pr(ex.zuordnung.xlsx.farbe==='bestand'&&ex.zuordnung.xlsx.icon==='bestand-sheet','Export: Excel ist Bestand');
+  pr(ex.zuordnung.xlsx.farbe==='bestand'&&ex.zuordnung.xlsx.icon==='bestand-z_file_spreadsheet','Export: Excel ist Bestand');
   // Alles auf Bestand, dann Import
   await page.click('[data-act="dsyAllesBestand"]'); await page.click('#dlg [data-act="dsyAllesBestandOk"]'); await page.waitForTimeout(300);
   d=await entwurf(page); pr(!Object.keys(d.endungen).length,'Alles auf Bestand');
@@ -160,9 +160,9 @@ const entwurf=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('dsym_entw
   const karten=await elio.page.evaluate(async()=>{ const dt=new DataTransfer(); dt.items.add(new File(['x'],'Projekt.knxproj')); dt.items.add(new File(['x'],'Messwerte.xlsx'));
     document.getElementById('elio-panel').dispatchEvent(new DragEvent('drop',{dataTransfer:dt,bubbles:true,cancelable:true}));
     await new Promise(r=>setTimeout(r,2500)); document.querySelectorAll('#elio-dlg,#elio-dscrim').forEach(x=>x.remove());
-    const B=ElioDateiBestand(), tmp=document.createElement('span'); tmp.innerHTML=B.glyphen.sheet; return {fmap:{knx:B.fmap.knxproj,xlsx:B.fmap.xlsx},karten:[...document.querySelectorAll('.elio-file')].map(k=>({n:k.textContent.trim(),c:getComputedStyle(k.querySelector('.fic')).color,svg:k.querySelector('.fic').innerHTML===tmp.innerHTML}))}; });
-  pr(karten.fmap.knx.glyph==='sheet'&&karten.fmap.knx.farbe==='#0E9488'&&karten.fmap.xlsx.farbe==='#15A34A','Elio-Zuordnung unverändert (KNX petrol-Tabelle, Excel grün)');
-  pr(karten.karten.length===2&&karten.karten.every(k=>k.svg)&&karten.karten.some(k=>k.c==='rgb(14, 148, 136)')&&karten.karten.some(k=>k.c==='rgb(21, 163, 74)'),'Chat-Karten zeigen weiter den Bestand');
+    const B=ElioDateiBestand(), g=s=>{ const x=document.createElement('span'); x.innerHTML=s; return x.innerHTML; }; return {fmap:{knx:B.fmap.knxproj,xlsx:B.fmap.xlsx},karten:[...document.querySelectorAll('.elio-file')].map(k=>({n:k.textContent.trim(),c:getComputedStyle(k.querySelector('.fic')).color,svg:k.querySelector('.fic').innerHTML===g(B.glyphen[/knxproj/.test(k.textContent)?'e_knx_projektstapel':'z_file_spreadsheet'])}))}; });
+  pr(karten.fmap.knx.glyph==='e_knx_projektstapel'&&karten.fmap.knx.farbe==='#16A34A'&&karten.fmap.xlsx.glyph==='z_file_spreadsheet'&&karten.fmap.xlsx.farbe==='#218653','Elio-Zuordnung = übernommener Stand (KNX-Projektstapel grün, Excel ZIP-Tabellenseite), Entwurf ändert sie nicht');
+  pr(karten.karten.length===2&&karten.karten.every(k=>k.svg)&&karten.karten.some(k=>k.c==='rgb(22, 163, 74)')&&karten.karten.some(k=>k.c==='rgb(33, 134, 83)'),'Chat-Karten zeigen den übernommenen Stand');
   // Handy
   const hdy=await T.oeffne({pfad:'/uebersicht/',theme:'light',geraet:'iphone',browser,localStorage:{dsym_entwurf:JSON.stringify(await entwurf(page))}});
   await nav(hdy.page,'dsym'); await bild(hdy.page,'09_iphone'); const breit=await hdy.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1); pr(breit,'Handy: kein seitliches Scrollen');
