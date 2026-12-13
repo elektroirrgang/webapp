@@ -1,0 +1,80 @@
+{
+ "schemaVersion": "1.0",
+ "messageId": "demo-checklist",
+ "parts": [
+  {
+   "type": "text",
+   "id": "intro",
+   "text": "Organisatorische Checkliste als Entwurf, kein vollständiger normativer Prüfablauf."
+  },
+  {
+   "type": "ui",
+   "id": "ui-check",
+   "blockId": "checklist",
+   "initialState": {
+    "documents": false,
+    "device": false,
+    "records": false,
+    "review": false
+   },
+   "derived": {},
+   "root": {
+    "id": "card",
+    "type": "Card",
+    "props": {
+     "title": "Prüfung vorbereiten"
+    },
+    "children": [
+     {
+      "id": "checks",
+      "type": "Checklist",
+      "props": {
+       "items": [
+        {
+         "label": "Anlagenunterlagen zusammenstellen",
+         "stateKey": "documents"
+        },
+        {
+         "label": "Geeignetes Messgerät und Zubehör prüfen",
+         "stateKey": "device"
+        },
+        {
+         "label": "Messdaten und Prüfkontext erfassen",
+         "stateKey": "records"
+        },
+        {
+         "label": "Fachliche Prüfung und Freigabe veranlassen",
+         "stateKey": "review"
+        }
+       ]
+      }
+     },
+     {
+      "id": "copy",
+      "type": "Button",
+      "props": {
+       "label": "Checklistenstatus kopieren",
+       "action": {
+        "type": "copy",
+        "values": {
+         "documents": {
+          "state": "documents"
+         },
+         "device": {
+          "state": "device"
+         },
+         "records": {
+          "state": "records"
+         },
+         "review": {
+          "state": "review"
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

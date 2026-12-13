@@ -1,0 +1,178 @@
+{
+ "schemaVersion": "1.0",
+ "messageId": "demo-light",
+ "parts": [
+  {
+   "type": "text",
+   "id": "intro",
+   "text": "Beleuchtungsszenen für drei Spots – lokale Simulation."
+  },
+  {
+   "type": "ui",
+   "id": "ui-light",
+   "blockId": "light",
+   "initialState": {
+    "brightness": 65,
+    "temperature": 2700,
+    "scene": "Alltag",
+    "active": true
+   },
+   "derived": {},
+   "root": {
+    "id": "card",
+    "type": "Card",
+    "props": {
+     "title": "Wohnzimmer – Beleuchtung"
+    },
+    "children": [
+     {
+      "id": "scene",
+      "type": "Text",
+      "props": {
+       "value": {
+        "state": "scene"
+       }
+      }
+     },
+     {
+      "id": "onoff",
+      "type": "Select",
+      "props": {
+       "label": "Beleuchtung",
+       "stateKey": "active",
+       "options": [
+        {
+         "label": "An",
+         "value": true
+        },
+        {
+         "label": "Aus",
+         "value": false
+        }
+       ]
+      }
+     },
+     {
+      "id": "brightness",
+      "type": "Slider",
+      "props": {
+       "label": "Helligkeit",
+       "stateKey": "brightness",
+       "min": 1,
+       "max": 100,
+       "step": 1,
+       "unit": "%"
+      }
+     },
+     {
+      "id": "temperature",
+      "type": "Slider",
+      "props": {
+       "label": "Farbtemperatur",
+       "stateKey": "temperature",
+       "min": 2200,
+       "max": 6500,
+       "step": 100,
+       "unit": "K"
+      }
+     },
+     {
+      "id": "buttons",
+      "type": "Row",
+      "props": {},
+      "children": [
+       {
+        "id": "daily",
+        "type": "Button",
+        "props": {
+         "label": "Alltag",
+         "action": {
+          "type": "setState",
+          "values": {
+           "scene": "Alltag",
+           "brightness": 100,
+           "temperature": 4000,
+           "active": true
+          }
+         }
+        }
+       },
+       {
+        "id": "tv",
+        "type": "Button",
+        "props": {
+         "label": "Fernsehen",
+         "action": {
+          "type": "setState",
+          "values": {
+           "scene": "Fernsehen",
+           "brightness": 20,
+           "temperature": 2700,
+           "active": true
+          }
+         }
+        }
+       },
+       {
+        "id": "evening",
+        "type": "Button",
+        "props": {
+         "label": "Abend",
+         "action": {
+          "type": "setState",
+          "values": {
+           "scene": "Abend",
+           "brightness": 45,
+           "temperature": 2700,
+           "active": true
+          }
+         }
+        }
+       },
+       {
+        "id": "night",
+        "type": "Button",
+        "props": {
+         "label": "Nacht",
+         "action": {
+          "type": "setState",
+          "values": {
+           "scene": "Nacht",
+           "brightness": 5,
+           "temperature": 2200,
+           "active": true
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "copy",
+      "type": "Button",
+      "props": {
+       "label": "Konfiguration kopieren",
+       "action": {
+        "type": "copy",
+        "values": {
+         "brightness": {
+          "state": "brightness"
+         },
+         "temperature": {
+          "state": "temperature"
+         },
+         "scene": {
+          "state": "scene"
+         },
+         "active": {
+          "state": "active"
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

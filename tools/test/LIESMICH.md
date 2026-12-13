@@ -32,3 +32,5 @@ await browser.close();
 ```
 
 Rolle Mitarbeiter testen: `rolle:'Mitarbeiter', nutzer:'test.monteur@elektro-irrgang.de'`. Mobil: `geraet:'iphone'`, Pfad `/uebersicht/`, dann `[data-elio="auf"]` anklicken.
+
+GenUI (interaktive Ansichten im Chat): `node tools/test/genui.cjs [bilder-ordner]` – Abnahmetests, Beispiele in `tools/test/genui/`, Doku `docs/elio-genui.md`.

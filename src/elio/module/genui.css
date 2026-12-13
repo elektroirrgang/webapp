@@ -1,0 +1,97 @@
+    /* GenUI im Chat (genui.js): Karten als Tonflächen, Auswahl gefüllt, keine Rahmen, Status als Punkt */
+    .gu{display:flex;flex-direction:column;gap:10px;margin:10px 0;max-width:100%;position:relative}
+    .gu-card{background:var(--sc);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+    .gu-card.innen{background:var(--surface);border-radius:14px;padding:12px}
+    .gu-titel{font-size:16px;font-weight:700;line-height:1.3}
+    .gu-row{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+    .gu-row>*{flex:1 1 auto;min-width:0}
+    .gu-col{display:flex;flex-direction:column;gap:10px;min-width:0}
+    .gu-text{font-size:14.5px;line-height:1.5;color:var(--on-surface);white-space:pre-wrap;overflow-wrap:anywhere}
+    .gu-lz{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:var(--on-sv);font-weight:600}
+    .gu-lz b{color:var(--on-surface);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+    /* Kennzahl */
+    .gu-metric{background:rgba(225,29,47,.10);border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:2px;align-self:flex-start;min-width:150px}
+    .gu-metric small{font-size:12.5px;color:var(--on-sv);font-weight:600}
+    .gu-metric b{font-size:24px;font-weight:800;color:#B4232F;font-variant-numeric:tabular-nums;line-height:1.25}
+    .gu-metric .gu-me{font-size:16px;font-weight:700}
+    .gu-mf{display:none;font-size:12px;color:#9A5B00;align-items:center;gap:6px}.gu-mf::before{content:"";width:8px;height:8px;border-radius:4px;background:#F59E0B;flex:none}
+    .gu-metric.leer{background:var(--sc-high)}.gu-metric.leer b{color:var(--on-sv)}.gu-metric.leer .gu-mf{display:flex}
+    /* Schieberegler: gefüllte Spur */
+    .gu-slider{display:flex;flex-direction:column;gap:6px;cursor:default}
+    .gu-slider input{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;cursor:pointer;touch-action:pan-y}
+    .gu-slider input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(to right,var(--erot) var(--p,50%),var(--sc-highest,#DDD) var(--p,50%))}
+    .gu-slider input::-moz-range-track{height:8px;border-radius:4px;background:var(--sc-highest,#DDD)}
+    .gu-slider input::-moz-range-progress{height:8px;border-radius:4px;background:var(--erot)}
+    .gu-slider input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:11px;background:var(--erot);margin-top:-7px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+    .gu-slider input::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:11px;background:var(--erot);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+    .gu-slider input:focus-visible{outline:none}.gu-slider input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px rgba(225,29,47,.25)}
+    /* Zahl mit − / + */
+    .gu-zahl{display:flex;flex-direction:column;gap:6px}
+    .gu-zf{display:flex;align-items:center;gap:8px}
+    .gu-zb{flex:none;width:40px;height:40px;border-radius:20px;border:0;background:var(--sc-high);color:var(--on-surface);font:600 20px/1 var(--font,inherit);cursor:pointer}
+    .gu-zin{flex:1;display:flex;align-items:center;gap:6px;background:var(--sc-high);border-radius:12px;padding:0 12px;height:44px;min-width:0}
+    .gu-zin input{flex:1;min-width:0;border:0;background:transparent;color:var(--on-surface);font:700 16px var(--font,inherit);font-variant-numeric:tabular-nums;outline:none}
+    .gu-zin i{font-style:normal;color:var(--on-sv);font-size:14px;font-weight:600}
+    .gu-zin:focus-within{box-shadow:inset 0 0 0 2px var(--erot)}
+    .gu-zfehl{display:none;font-size:12px;color:#9A5B00;align-items:center;gap:6px}.gu-zfehl::before{content:"";width:8px;height:8px;border-radius:4px;background:#F59E0B;flex:none}
+    .gu-zahl.falsch .gu-zfehl{display:flex}.gu-zahl.falsch .gu-zin{box-shadow:inset 0 0 0 2px #F59E0B}
+    /* Auswahl: Segmente als gefüllte Tonfläche, ohne Häkchen */
+    .gu-wahl{display:flex;flex-direction:column;gap:6px;position:relative;min-width:0}
+    .gu-seg{display:flex;gap:4px;background:var(--sc-high);border-radius:14px;padding:4px;overflow-x:auto;scrollbar-width:none}
+    .gu-seg::-webkit-scrollbar{display:none}
+    .gu-segb{flex:1 0 auto;border:0;background:transparent;color:var(--on-sv);font:600 14px var(--font,inherit);border-radius:10px;padding:9px 14px;cursor:pointer;white-space:nowrap}
+    .gu-segb.an{background:var(--surface);color:var(--on-surface);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+    .gu-wahl.tabs .gu-segb.an{background:rgba(225,29,47,.12);color:var(--erot);box-shadow:none}
+    .gu-mknopf{display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;background:var(--sc-high);color:var(--on-surface);font:600 15px var(--font,inherit);border-radius:12px;height:44px;padding:0 10px 0 14px;cursor:pointer;text-align:left}
+    .gu-mknopf svg{width:20px;height:20px;flex:none;color:var(--on-sv)}
+    .gu-menu{position:absolute;left:0;top:100%;margin-top:4px;z-index:5;min-width:200px;max-width:100%;max-height:280px;overflow:auto;background:var(--sc-high);border-radius:14px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.22);display:flex;flex-direction:column}
+    .gu-mi{border:0;background:transparent;color:var(--on-surface);font:500 15px var(--font,inherit);text-align:left;padding:10px 12px;border-radius:10px;cursor:pointer}
+    .gu-mi:hover{background:color-mix(in srgb,var(--on-surface) 8%,transparent)}.gu-mi.an{background:rgba(225,29,47,.12);color:var(--erot);font-weight:700}
+    /* Schalter */
+    .gu-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;border:0;background:var(--sc-high);color:var(--on-surface);font:600 15px var(--font,inherit);border-radius:14px;padding:10px 12px 10px 14px;cursor:pointer;text-align:left}
+    .gu-toggle i{flex:none;width:46px;height:28px;border-radius:14px;background:var(--sc-highest,#CCC);position:relative;transition:background .15s}
+    .gu-toggle i::after{content:"";position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:10px;background:var(--surface);transition:transform .15s}
+    .gu-toggle.an i{background:var(--erot)}.gu-toggle.an i::after{transform:translateX(18px);background:#fff}
+    /* Leuchte: Kachel mit Schein in der Lichtfarbe, Stärke nach Helligkeit */
+    /* Leuchten als Raster (Handy 2 je Reihe), Szenen-Knöpfe in einer Reihe – zu schmal: wischen statt umbrechen */
+    .gu-row:has(>.gu-lampe){display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+    .gu-row:has(>.gu-knopf[data-akt="set"]):not(:has(>:not(.gu-knopf))){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}
+    .gu-row:has(>.gu-knopf[data-akt="set"]):not(:has(>:not(.gu-knopf)))::-webkit-scrollbar{display:none}
+    .gu-row>.gu-knopf[data-akt="set"]{flex:1 0 auto;white-space:nowrap}
+    .gu-lampe{--hell:0;--licht:rgb(255,196,135);border:0;background:var(--surface);color:var(--on-surface);border-radius:16px;padding:14px 12px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;cursor:pointer;text-align:left;font-family:var(--font,inherit);position:relative;overflow:hidden;min-height:112px;transition:background .2s}
+    .gu-card.innen .gu-lampe{background:var(--sc)}
+    .gu-lampe::before{content:"";position:absolute;left:-30%;top:-55%;width:120%;height:140%;background:radial-gradient(circle at 35% 40%,var(--licht) 0,transparent 62%);opacity:calc(var(--hell)*.55);transition:opacity .2s;pointer-events:none}
+    .gu-glas{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;background:var(--sc-high);color:var(--on-sv);position:relative;margin-bottom:8px;transition:background .2s,box-shadow .2s}
+    .gu-glas svg{width:22px;height:22px}
+    .gu-lampe.an .gu-glas{background:var(--licht);color:#3A2A10;box-shadow:0 0 calc(8px + 22px*var(--hell)) calc(2px*var(--hell)) var(--licht)}
+    .gu-lampe b{font-size:14.5px;position:relative}.gu-lampe small{font-size:12.5px;color:var(--on-sv);position:relative;font-variant-numeric:tabular-nums}
+    /* Knöpfe */
+    .gu-knopf{border:0;background:var(--sc-high);color:var(--on-surface);font:600 14.5px var(--font,inherit);border-radius:20px;min-height:40px;padding:8px 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+    .gu-knopf.an{background:rgba(225,29,47,.12);color:var(--erot)}
+    .gu-knopf.kopie{align-self:flex-start;flex:0 0 auto}.gu-knopf svg{width:18px;height:18px}
+    .gu-knopf.gesperrt{opacity:.55;cursor:not-allowed;flex-direction:column;gap:0;border-radius:16px}.gu-knopf.gesperrt small{font-size:11.5px;font-weight:500;color:var(--on-sv)}
+    /* Tabelle: Kopf als Tonfläche, Zeilen abwechselnd statt Linien */
+    .gu-tabw{overflow-x:auto;border-radius:12px;max-width:100%}
+    .gu-tab{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+    .gu-tab th{background:var(--sc-high);text-align:left;font-weight:700;padding:8px 12px;white-space:nowrap}
+    .gu-tab td{padding:8px 12px;background:var(--surface)}.gu-tab tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--on-surface) 4%,var(--surface))}
+    /* Checkliste: Ring, erledigt = gefüllter Ring mit Punkt */
+    .gu-liste{display:flex;flex-direction:column;gap:4px}
+    .gu-punkt{display:flex;align-items:center;gap:12px;border:0;background:transparent;color:var(--on-surface);font:500 15px var(--font,inherit);text-align:left;padding:9px 8px;border-radius:12px;cursor:pointer}
+    .gu-punkt:hover{background:color-mix(in srgb,var(--on-surface) 6%,transparent)}
+    .gu-punkt i{flex:none;width:22px;height:22px;border-radius:11px;box-shadow:inset 0 0 0 2px var(--on-sv);position:relative}
+    .gu-punkt.an i{box-shadow:inset 0 0 0 2px #16A34A;background:rgba(22,163,74,.14)}.gu-punkt.an i::after{content:"";position:absolute;inset:6px;border-radius:5px;background:#16A34A}
+    .gu-punkt.an span{color:var(--on-sv)}
+    /* Fokus sichtbar (Tastatur) */
+    .gu button:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(225,29,47,.35)}
+    /* Hinweise */
+    .gu-hinw{font-size:12.5px;color:#9A5B00;display:flex;align-items:center;gap:6px}.gu-hinw[hidden]{display:none}.gu-hinw::before{content:"";width:8px;height:8px;border-radius:4px;background:#F59E0B;flex:none}
+    .gu-bau{display:flex;align-items:center;gap:10px;background:var(--sc);border-radius:20px;padding:16px;margin:10px 0;font-size:13.5px;color:var(--on-sv)}
+    .gu-sp{width:16px;height:16px;border-radius:8px;border:2px solid var(--sc-highest,#CCC);border-top-color:var(--erot);animation:gu-dreh 0.8s linear infinite;flex:none}
+    @keyframes gu-dreh{to{transform:rotate(360deg)}}
+    .gu-fehler{display:flex;gap:10px;background:var(--sc);border-radius:16px;padding:12px 14px;margin:10px 0;font-size:13.5px}
+    .gu-fdot{width:10px;height:10px;border-radius:5px;background:#F59E0B;flex:none;margin-top:5px}
+    .gu-fehler b{display:block}.gu-fehler small{display:block;color:var(--on-sv);margin-top:2px}
+    .gu-fehler details{margin-top:6px;color:var(--on-sv)}.gu-fehler summary{cursor:pointer;font-size:12.5px}.gu-fehler ul{margin:6px 0 0;padding-left:18px;font-size:12.5px}
+    @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .gu-metric b{color:#FF8A93} :root:not([data-theme="light"]) .gu-metric{background:rgba(255,138,147,.14)} :root:not([data-theme="light"]) .gu-metric.leer{background:var(--sc-high)} :root:not([data-theme="light"]) .gu-metric.leer b{color:var(--on-sv)} :root:not([data-theme="light"]) .gu-mf,:root:not([data-theme="light"]) .gu-zfehl,:root:not([data-theme="light"]) .gu-hinw{color:#F6C15B} :root:not([data-theme="light"]) .gu-knopf.an,:root:not([data-theme="light"]) .gu-segb.an.x,:root:not([data-theme="light"]) .gu-wahl.tabs .gu-segb.an,:root:not([data-theme="light"]) .gu-mi.an{color:#FF8A93;background:rgba(255,138,147,.14)} }
+    :root[data-theme="dark"] .gu-metric b{color:#FF8A93} :root[data-theme="dark"] .gu-metric{background:rgba(255,138,147,.14)} :root[data-theme="dark"] .gu-metric.leer{background:var(--sc-high)} :root[data-theme="dark"] .gu-metric.leer b{color:var(--on-sv)} :root[data-theme="dark"] .gu-mf,:root[data-theme="dark"] .gu-zfehl,:root[data-theme="dark"] .gu-hinw{color:#F6C15B} :root[data-theme="dark"] .gu-knopf.an,:root[data-theme="dark"] .gu-segb.an.x,:root[data-theme="dark"] .gu-wahl.tabs .gu-segb.an,:root[data-theme="dark"] .gu-mi.an{color:#FF8A93;background:rgba(255,138,147,.14)}
