@@ -1,0 +1,152 @@
+{
+ "titel": "Spots konfigurieren",
+ "frage": "Plane drei GU10-Spots im Wohnzimmer mit Reglern.",
+ "expected": null,
+ "block": {
+  "blockId": "b01",
+  "initialState": {
+   "brightness": 65,
+   "kelvin": 2700,
+   "count": 3,
+   "on": true
+  },
+  "derived": {
+   "pegel": {
+    "function": "logic.select.v1",
+    "args": {
+     "condition": {
+      "state": "on"
+     },
+     "ifTrue": {
+      "state": "brightness"
+     },
+     "ifFalse": 0
+    }
+   }
+  },
+  "root": {
+   "id": "karte",
+   "type": "Card",
+   "props": {
+    "title": "Spots konfigurieren"
+   },
+   "children": [
+    {
+     "id": "vorschau",
+     "type": "LightPreview",
+     "props": {
+      "groups": [
+       {
+        "count": {
+         "state": "count"
+        },
+        "level": {
+         "derived": "pegel"
+        },
+        "kelvin": {
+         "state": "kelvin"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "c-brightness",
+     "type": "Slider",
+     "props": {
+      "label": "Helligkeit",
+      "stateKey": "brightness",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+     }
+    },
+    {
+     "id": "c-kelvin",
+     "type": "Slider",
+     "props": {
+      "label": "Farbtemperatur",
+      "stateKey": "kelvin",
+      "min": 2200,
+      "max": 6500,
+      "step": 100,
+      "unit": "K"
+     }
+    },
+    {
+     "id": "c-count",
+     "type": "Slider",
+     "props": {
+      "label": "Spots",
+      "stateKey": "count",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "unit": ""
+     }
+    },
+    {
+     "id": "c-on",
+     "type": "Toggle",
+     "props": {
+      "label": "Beleuchtung aktiv",
+      "stateKey": "on"
+     }
+    },
+    {
+     "id": "presets",
+     "type": "Row",
+     "props": {},
+     "children": [
+      {
+       "id": "p0",
+       "type": "Button",
+       "props": {
+        "label": "Alltag",
+        "action": {
+         "type": "setState",
+         "values": {
+          "brightness": 100,
+          "kelvin": 4000,
+          "on": true
+         }
+        }
+       }
+      },
+      {
+       "id": "p1",
+       "type": "Button",
+       "props": {
+        "label": "Fernsehen",
+        "action": {
+         "type": "setState",
+         "values": {
+          "brightness": 20,
+          "kelvin": 2700,
+          "on": true
+         }
+        }
+       }
+      },
+      {
+       "id": "p2",
+       "type": "Button",
+       "props": {
+        "label": "Nacht",
+        "action": {
+         "type": "setState",
+         "values": {
+          "brightness": 5,
+          "kelvin": 2200,
+          "on": true
+         }
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

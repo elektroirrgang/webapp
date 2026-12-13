@@ -1,0 +1,135 @@
+{
+ "titel": "KNX: Telegramm vom Taster zum Aktor",
+ "frage": "Erkläre einen KNX-Schaltvorgang in Schritten.",
+ "expected": null,
+ "block": {
+  "blockId": "b09",
+  "initialState": {
+   "schritt": 0
+  },
+  "derived": {},
+  "root": {
+   "id": "karte",
+   "type": "Card",
+   "props": {
+    "title": "KNX: Telegramm vom Taster zum Aktor"
+   },
+   "children": [
+    {
+     "id": "ablauf",
+     "type": "Steps",
+     "props": {
+      "stateKey": "schritt",
+      "graph": {
+       "nodes": [
+        {
+         "id": "t",
+         "label": "KNX-Taster",
+         "x": 70,
+         "y": 90
+        },
+        {
+         "id": "b",
+         "label": "KNX-Bus",
+         "x": 230,
+         "y": 90
+        },
+        {
+         "id": "a",
+         "label": "Schaltaktor",
+         "x": 400,
+         "y": 90
+        },
+        {
+         "id": "l",
+         "label": "Leuchte",
+         "x": 550,
+         "y": 90
+        },
+        {
+         "id": "p",
+         "label": "Busversorgung",
+         "x": 230,
+         "y": 230
+        }
+       ],
+       "edges": [
+        {
+         "source": "t",
+         "target": "b",
+         "label": "Telegramm"
+        },
+        {
+         "source": "b",
+         "target": "a",
+         "label": "GA 1/0/1"
+        },
+        {
+         "source": "a",
+         "target": "l",
+         "label": "Lastkreis"
+        },
+        {
+         "source": "p",
+         "target": "b",
+         "label": "Busenergie"
+        }
+       ]
+      },
+      "steps": [
+       {
+        "title": "Bereit",
+        "description": "Busversorgung vorhanden, Aktor im Ausgangszustand.",
+        "metrics": {
+         "GA": "1/0/1",
+         "Licht": "Aus"
+        },
+        "active": [
+         "p",
+         "b"
+        ]
+       },
+       {
+        "title": "Taster betätigt",
+        "description": "Taster sendet ein Gruppentelegramm mit Schaltwert 1.",
+        "metrics": {
+         "Wert": "1"
+        },
+        "active": [
+         "p",
+         "t",
+         "b"
+        ]
+       },
+       {
+        "title": "Aktor verarbeitet",
+        "description": "Verknüpftes Kommunikationsobjekt empfängt den Wert.",
+        "metrics": {
+         "Wert": "1"
+        },
+        "active": [
+         "p",
+         "b",
+         "a"
+        ]
+       },
+       {
+        "title": "Licht an",
+        "description": "Aktor schaltet die Last; Statusrückmeldung wäre separat konfigurierbar.",
+        "metrics": {
+         "Licht": "An"
+        },
+        "active": [
+         "p",
+         "b",
+         "a",
+         "l"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

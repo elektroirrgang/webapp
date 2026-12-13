@@ -1,0 +1,112 @@
+{
+ "titel": "Drehstrom: Leiterstrom",
+ "frage": "Berechne den Strom eines symmetrischen Drehstromverbrauchers.",
+ "expected": {
+  "current": 16.7127709502
+ },
+ "block": {
+  "blockId": "b15",
+  "initialState": {
+   "power": 11,
+   "voltage": 400,
+   "pf": 0.95
+  },
+  "derived": {
+   "wert": {
+    "function": "electrical.threePhaseCurrent.v1",
+    "args": {
+     "powerKw": {
+      "state": "power"
+     },
+     "voltageV": {
+      "state": "voltage"
+     },
+     "powerFactor": {
+      "state": "pf"
+     }
+    }
+   }
+  },
+  "root": {
+   "id": "karte",
+   "type": "Card",
+   "props": {
+    "title": "Drehstrom: Leiterstrom"
+   },
+   "children": [
+    {
+     "id": "c-power",
+     "type": "Slider",
+     "props": {
+      "label": "Elektrische Wirkleistung",
+      "stateKey": "power",
+      "min": 0,
+      "max": 30,
+      "step": 0.5,
+      "unit": "kW"
+     }
+    },
+    {
+     "id": "c-voltage",
+     "type": "Select",
+     "props": {
+      "label": "Leiterspannung (V)",
+      "stateKey": "voltage",
+      "options": [
+       {
+        "label": "230",
+        "value": 230
+       },
+       {
+        "label": "400",
+        "value": 400
+       },
+       {
+        "label": "690",
+        "value": 690
+       }
+      ]
+     }
+    },
+    {
+     "id": "c-pf",
+     "type": "Slider",
+     "props": {
+      "label": "cos φ",
+      "stateKey": "pf",
+      "min": 0.5,
+      "max": 1,
+      "step": 0.01,
+      "unit": ""
+     }
+    },
+    {
+     "id": "formel",
+     "type": "Text",
+     "props": {
+      "value": "I = P · 1000 / (√3 · U · cos φ)"
+     }
+    },
+    {
+     "id": "werte",
+     "type": "Row",
+     "props": {},
+     "children": [
+      {
+       "id": "m-wert",
+       "type": "Metric",
+       "props": {
+        "label": "Leiterstrom",
+        "value": {
+         "derived": "wert"
+        },
+        "unit": "A",
+        "decimals": 2
+       }
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

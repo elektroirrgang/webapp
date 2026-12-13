@@ -1,0 +1,304 @@
+{
+ "titel": "Tageslastprofil und Energie",
+ "frage": "Visualisiere einen Tagesverbrauch und lass mich einen Zusatzverbraucher einschalten.",
+ "expected": null,
+ "block": {
+  "blockId": "b29",
+  "initialState": {
+   "extra": true,
+   "start": 17,
+   "duration": 2
+  },
+  "derived": {
+   "values": {
+    "function": "energy.loadProfile.v1",
+    "args": {
+     "base": [
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.3,
+      0.5,
+      1.3,
+      1.1,
+      0.65,
+      0.6,
+      0.65,
+      0.7,
+      0.9,
+      0.8,
+      0.65,
+      0.7,
+      0.9,
+      1.4,
+      1.8,
+      1.5,
+      1.1,
+      0.8,
+      0.5,
+      0.3
+     ],
+     "extraOn": {
+      "state": "extra"
+     },
+     "extraKw": 2,
+     "startHour": {
+      "state": "start"
+     },
+     "durationH": {
+      "state": "duration"
+     }
+    },
+    "output": "values"
+   },
+   "energy": {
+    "function": "energy.loadProfile.v1",
+    "args": {
+     "base": [
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.3,
+      0.5,
+      1.3,
+      1.1,
+      0.65,
+      0.6,
+      0.65,
+      0.7,
+      0.9,
+      0.8,
+      0.65,
+      0.7,
+      0.9,
+      1.4,
+      1.8,
+      1.5,
+      1.1,
+      0.8,
+      0.5,
+      0.3
+     ],
+     "extraOn": {
+      "state": "extra"
+     },
+     "extraKw": 2,
+     "startHour": {
+      "state": "start"
+     },
+     "durationH": {
+      "state": "duration"
+     }
+    },
+    "output": "energy"
+   },
+   "peak": {
+    "function": "energy.loadProfile.v1",
+    "args": {
+     "base": [
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.3,
+      0.5,
+      1.3,
+      1.1,
+      0.65,
+      0.6,
+      0.65,
+      0.7,
+      0.9,
+      0.8,
+      0.65,
+      0.7,
+      0.9,
+      1.4,
+      1.8,
+      1.5,
+      1.1,
+      0.8,
+      0.5,
+      0.3
+     ],
+     "extraOn": {
+      "state": "extra"
+     },
+     "extraKw": 2,
+     "startHour": {
+      "state": "start"
+     },
+     "durationH": {
+      "state": "duration"
+     }
+    },
+    "output": "peak"
+   },
+   "extraEnergy": {
+    "function": "energy.loadProfile.v1",
+    "args": {
+     "base": [
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.3,
+      0.5,
+      1.3,
+      1.1,
+      0.65,
+      0.6,
+      0.65,
+      0.7,
+      0.9,
+      0.8,
+      0.65,
+      0.7,
+      0.9,
+      1.4,
+      1.8,
+      1.5,
+      1.1,
+      0.8,
+      0.5,
+      0.3
+     ],
+     "extraOn": {
+      "state": "extra"
+     },
+     "extraKw": 2,
+     "startHour": {
+      "state": "start"
+     },
+     "durationH": {
+      "state": "duration"
+     }
+    },
+    "output": "extraEnergy"
+   }
+  },
+  "root": {
+   "id": "karte",
+   "type": "Card",
+   "props": {
+    "title": "Tageslastprofil und Energie"
+   },
+   "children": [
+    {
+     "id": "diagramm",
+     "type": "BarChart",
+     "props": {
+      "label": "Last je Stunde",
+      "values": {
+       "derived": "values"
+      },
+      "base": [
+       0.25,
+       0.25,
+       0.25,
+       0.25,
+       0.3,
+       0.5,
+       1.3,
+       1.1,
+       0.65,
+       0.6,
+       0.65,
+       0.7,
+       0.9,
+       0.8,
+       0.65,
+       0.7,
+       0.9,
+       1.4,
+       1.8,
+       1.5,
+       1.1,
+       0.8,
+       0.5,
+       0.3
+      ],
+      "unit": "kW"
+     }
+    },
+    {
+     "id": "w",
+     "type": "Row",
+     "props": {},
+     "children": [
+      {
+       "id": "m-e",
+       "type": "Metric",
+       "props": {
+        "label": "Tagesenergie",
+        "value": {
+         "derived": "energy"
+        },
+        "unit": "kWh",
+        "decimals": 2
+       }
+      },
+      {
+       "id": "m-p",
+       "type": "Metric",
+       "props": {
+        "label": "Spitzenlast",
+        "value": {
+         "derived": "peak"
+        },
+        "unit": "kW",
+        "decimals": 2
+       }
+      },
+      {
+       "id": "m-z",
+       "type": "Metric",
+       "props": {
+        "label": "Zusatzenergie",
+        "value": {
+         "derived": "extraEnergy"
+        },
+        "unit": "kWh",
+        "decimals": 2
+       }
+      }
+     ]
+    },
+    {
+     "id": "c-extra",
+     "type": "Toggle",
+     "props": {
+      "label": "Zusatzverbraucher",
+      "stateKey": "extra"
+     }
+    },
+    {
+     "id": "c-start",
+     "type": "Slider",
+     "props": {
+      "label": "Startstunde",
+      "stateKey": "start",
+      "min": 0,
+      "max": 23,
+      "step": 1,
+      "unit": "Uhr"
+     }
+    },
+    {
+     "id": "c-duration",
+     "type": "Slider",
+     "props": {
+      "label": "Dauer",
+      "stateKey": "duration",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "unit": "h"
+     }
+    }
+   ]
+  }
+ }
+}

@@ -92,3 +92,32 @@ invalid-stream: Elio bekommt die Antwort vollständig und tippt sie nur nach; ei
 - Elio sieht den eingestellten Zustand nicht automatisch, wenn danach weiter gefragt wird.
 - Nur lokale Simulation; echte Geräte (KNX, Home Assistant) bräuchten eine registrierte, freigegebene Aktion.
 - Qualität der Oberflächen hängt vom Modell ab; ungültige Beschreibungen zeigen den Hinweis statt einer Ansicht.
+
+## 30 Praxisbeispiele (1.97.355)
+
+Grundlage: Paket „Elio_GenUI_30_Praxisbeispiele“ (Referenz-YAML + Offline-Demo). Umgesetzt als **wiederverwendbare Bausteine**, nicht als 30 Seiten:
+
+| Beispiele | Bausteine / Funktionen |
+|---|---|
+| 01, 10, 24 | `LightPreview` (Lichtkegel), `logic.select.v1`, `automation.presence.v1` |
+| 02 | `LightScenes` ohne `editable` (feste Werte, nur umschalten) |
+| 03, 05, 06, 09 | `Steps` mit `graph` (Knoten/Kanten, aktive Knoten je Schritt, Kennwerte) |
+| 04, 12–18, 20–22 | Regler/Auswahl + registrierte Funktionen (`electrical.voltageDrop.v1`, `.ohm`, `.powerTriangle`, `.motor`, `.resistors`, `.wireResistance`, `energy.heatPump`, `.cost`, `.battery`, `lighting.illuminance`) + `Metric`, `Schematic` |
+| 07, 08, 25 | `Schematic` (twoWay, impulse, shutter), Aktion `update` (toggle/add), `logic.twoWay.v1` |
+| 11, 19, 29 | `Schematic` energyFlow, `Bars`, `BarChart`, `energy.flow.v1`, `electrical.phaseBalance.v1`, `energy.loadProfile.v1` |
+| 23 | `Schematic` roomGrid, `lighting.grid.v1` |
+| 26 | `QuantityTable` (Mengen änderbar, Summen von der App gerechnet) |
+| 27 | `Checklist` mit Fortschritt |
+| 28 | `Table` mit `filter` (Chips) |
+| 30 | `DecisionTree` (Weg als Zustand „start>scope>single“, Zurück/Neu starten) |
+
+Funktionen haben jetzt typisierte Argumente (Zahl, Text, ja/nein, Zahlenliste) und können mehrere Ergebnisse liefern (`output`).
+Schaubilder zeichnet nur die App aus festen Vorlagen (SVG), Werte werden eingesetzt und maskiert; das Modell liefert kein SVG/HTML.
+Handy: Schaubilder haben eine Mindestbreite (540) und lassen sich seitlich wischen, damit die Beschriftung lesbar bleibt.
+
+Abnahme: `node tools/test/genui_praxis.cjs [bilder] [pc|samsung] [light|dark]` – alle 30 als Elio-Antwort, gültig, Sollwerte der Rechner
+(± 0,006), Bedienen (Schritt, Entscheidung, Menge, Filter, Abhaken, Impuls), Szenen ohne Regler, keine Modellanfrage durchs Bedienen, keine Seitenfehler (62 Prüfungen).
+Umwandlung der Referenz-YAML: `python3 tools/test/genui/praxis_umwandeln.py <examples-ordner>` → `tools/test/genui/praxis/NN.json`.
+
+Offen: Kanten-Beschriftungen in Schaubildern können sich bei dichten Graphen überlappen; Desktop-Ansicht „Groß öffnen“ im Seitenbereich (Entscheidung Max);
+fachliche Abnahme der Formeln/Annahmen durch eine Elektrofachkraft; neue, freie Prompts mit echtem Claude noch nicht getestet.

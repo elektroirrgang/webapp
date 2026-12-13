@@ -1,0 +1,191 @@
+{
+ "titel": "Präsenzmelder: Lichtautomatik",
+ "frage": "Simuliere Präsenz, Tageslicht und Nachlaufzeit.",
+ "expected": null,
+ "block": {
+  "blockId": "b24",
+  "initialState": {
+   "occupied": true,
+   "lux": 100,
+   "threshold": 300,
+   "delay": 5,
+   "elapsed": 0
+  },
+  "derived": {
+   "on": {
+    "function": "automation.presence.v1",
+    "args": {
+     "occupied": {
+      "state": "occupied"
+     },
+     "lux": {
+      "state": "lux"
+     },
+     "threshold": {
+      "state": "threshold"
+     },
+     "delayMin": {
+      "state": "delay"
+     },
+     "elapsedMin": {
+      "state": "elapsed"
+     }
+    },
+    "output": "on"
+   },
+   "level": {
+    "function": "automation.presence.v1",
+    "args": {
+     "occupied": {
+      "state": "occupied"
+     },
+     "lux": {
+      "state": "lux"
+     },
+     "threshold": {
+      "state": "threshold"
+     },
+     "delayMin": {
+      "state": "delay"
+     },
+     "elapsedMin": {
+      "state": "elapsed"
+     }
+    },
+    "output": "level"
+   },
+   "remaining": {
+    "function": "automation.presence.v1",
+    "args": {
+     "occupied": {
+      "state": "occupied"
+     },
+     "lux": {
+      "state": "lux"
+     },
+     "threshold": {
+      "state": "threshold"
+     },
+     "delayMin": {
+      "state": "delay"
+     },
+     "elapsedMin": {
+      "state": "elapsed"
+     }
+    },
+    "output": "remaining"
+   }
+  },
+  "root": {
+   "id": "karte",
+   "type": "Card",
+   "props": {
+    "title": "Präsenzmelder: Lichtautomatik"
+   },
+   "children": [
+    {
+     "id": "vorschau",
+     "type": "LightPreview",
+     "props": {
+      "groups": [
+       {
+        "count": 1,
+        "level": {
+         "derived": "level"
+        },
+        "kelvin": 3500
+       }
+      ]
+     }
+    },
+    {
+     "id": "w",
+     "type": "Row",
+     "props": {},
+     "children": [
+      {
+       "id": "m-an",
+       "type": "Metric",
+       "props": {
+        "label": "Licht an",
+        "value": {
+         "derived": "on"
+        },
+        "unit": "",
+        "decimals": 0
+       }
+      },
+      {
+       "id": "m-rest",
+       "type": "Metric",
+       "props": {
+        "label": "Nachlauf übrig",
+        "value": {
+         "derived": "remaining"
+        },
+        "unit": "min",
+        "decimals": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "c-occupied",
+     "type": "Toggle",
+     "props": {
+      "label": "Präsenz erkannt",
+      "stateKey": "occupied"
+     }
+    },
+    {
+     "id": "c-lux",
+     "type": "Slider",
+     "props": {
+      "label": "Umgebungshelligkeit",
+      "stateKey": "lux",
+      "min": 0,
+      "max": 1000,
+      "step": 10,
+      "unit": "lx"
+     }
+    },
+    {
+     "id": "c-threshold",
+     "type": "Slider",
+     "props": {
+      "label": "Einschaltschwelle",
+      "stateKey": "threshold",
+      "min": 50,
+      "max": 800,
+      "step": 10,
+      "unit": "lx"
+     }
+    },
+    {
+     "id": "c-delay",
+     "type": "Slider",
+     "props": {
+      "label": "Nachlaufzeit",
+      "stateKey": "delay",
+      "min": 1,
+      "max": 15,
+      "step": 1,
+      "unit": "min"
+     }
+    },
+    {
+     "id": "c-elapsed",
+     "type": "Slider",
+     "props": {
+      "label": "Minuten seit letzter Präsenz",
+      "stateKey": "elapsed",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "min"
+     }
+    }
+   ]
+  }
+ }
+}

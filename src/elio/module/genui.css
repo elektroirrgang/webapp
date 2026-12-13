@@ -131,3 +131,39 @@
     /* hell: sehr helles Licht (5000 K) wäre auf heller Fläche unsichtbar – dort dieselbe Lichtfarbe etwas dunkler und wärmer */
     @media (prefers-color-scheme:light){ :root:not([data-theme="dark"]) .gu-ls{--mr:.86;--mg:.78;--mb:.68} }
     :root[data-theme="light"] .gu-ls{--mr:.86;--mg:.78;--mb:.68}
+    /* Praxisbausteine: Schaubilder (SVG der App), Balken, Diagramm, Schritte, Mengenliste, Entscheidungsbaum */
+    .gu-vis{display:flex;flex-direction:column;gap:12px;min-width:0}
+    .gu-svg{width:100%;height:auto;display:block;background:var(--sc-high);border-radius:16px}
+    .gu-card.innen .gu-svg{background:var(--sc)}
+    .gu-st{font:600 13px var(--font,inherit);fill:var(--on-surface)}.gu-st.k{font-weight:500;fill:var(--on-sv)}.gu-st.an{fill:var(--erot)}
+    .gu-sl{stroke:color-mix(in srgb,var(--on-surface) 28%,transparent);stroke-width:3;stroke-linecap:round}.gu-sl.an{stroke:var(--erot)}
+    .gu-sb{fill:var(--surface)}.gu-sb.an{fill:rgba(225,29,47,.13)}
+    .gu-sf{fill:rgba(225,29,47,.08)}
+    .gu-sp{fill:none;stroke:color-mix(in srgb,var(--on-surface) 35%,transparent);stroke-width:2}.gu-sp.an{stroke:var(--erot)}.gu-sp.lampe{fill:#FFC36B;stroke:#E39A2D}
+    .gu-sglas{fill:color-mix(in srgb,#7FB2E5 30%,var(--surface))}
+    .gu-bc{fill:color-mix(in srgb,var(--on-surface) 30%,transparent)}.gu-bc.an{fill:var(--erot)}
+    .gu-bar{display:flex;flex-direction:column;gap:6px}.gu-bar>span:first-child{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+    .gu-bar b{font-variant-numeric:tabular-nums}.gu-bar .gu-ls-bar{width:100%;height:10px;border-radius:5px}.gu-bar .gu-ls-bar i{background:var(--erot);border-radius:5px}
+    .gu-fort{display:flex;align-items:center;gap:10px;margin-bottom:4px}.gu-fort .gu-ls-bar{flex:1;width:auto;height:8px;border-radius:4px}.gu-fort .gu-ls-bar i{background:#16A34A;width:0}.gu-fort small{font-size:12.5px;color:var(--on-sv);white-space:nowrap}
+    .gu-kz{display:flex;flex-wrap:wrap;gap:8px}.gu-kz span{background:var(--sc-high);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:1px;min-width:90px}
+    .gu-kz small{font-size:12px;color:var(--on-sv)}.gu-kz b{font-size:15px;font-variant-numeric:tabular-nums}
+    .gu-weiter{display:flex;gap:8px}.gu-weiter .gu-knopf:disabled{opacity:.4;cursor:default}
+    .gu-antw{display:flex;flex-wrap:wrap;gap:8px}
+    .gu-erg{display:flex;gap:10px;align-items:flex-start;background:#FDF0D5;color:#5C3B00;border-radius:14px;padding:12px 14px}.gu-erg .gu-fdot{margin-top:5px}
+    .gu-anz{font-size:12.5px;color:var(--on-sv)}
+    .gu-filt{margin:0}
+    .gu-tab .r{text-align:right}
+    .gu-qin{display:inline-flex;align-items:center;gap:4px;background:var(--sc-high);border-radius:8px;padding:0 8px;height:32px}
+    .gu-qin input{width:56px;border:0;background:transparent;color:var(--on-surface);font:600 14px var(--font,inherit);text-align:right;outline:none;font-variant-numeric:tabular-nums}
+    .gu-qin i{font-style:normal;color:var(--on-sv);font-size:12.5px}.gu-qin:focus-within{box-shadow:inset 0 0 0 2px var(--erot)}.gu-qin.falsch{box-shadow:inset 0 0 0 2px #F59E0B}
+    .gu-qtsum{display:flex;justify-content:space-between;align-items:baseline;background:rgba(225,29,47,.10);border-radius:12px;padding:10px 14px;margin-top:8px}.gu-qtsum b{font-size:18px;color:#B4232F;font-variant-numeric:tabular-nums}
+    @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .gu-erg{background:#3D2E10;color:#F6D58E} :root:not([data-theme="light"]) .gu-qtsum b{color:#FF8A93} :root:not([data-theme="light"]) .gu-sb.an{fill:rgba(255,138,147,.18)} }
+    :root[data-theme="dark"] .gu-erg{background:#3D2E10;color:#F6D58E} :root[data-theme="dark"] .gu-qtsum b{color:#FF8A93} :root[data-theme="dark"] .gu-sb.an{fill:rgba(255,138,147,.18)}
+    /* Schaubilder auf dem Handy nicht unlesbar klein: Mindestbreite, dann seitlich wischen */
+    .gu-svgw{overflow-x:auto;border-radius:16px;scrollbar-width:none}.gu-svgw::-webkit-scrollbar{display:none}
+    .gu-svgw .gu-svg{min-width:540px}
+    .gu-row>.gu-metric{flex:1 1 130px;min-width:0}
+    @media (max-width:560px){ .gu-qt .ez{display:none} .gu-qin input{width:44px} }
+    @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .gu-st.an{fill:#FFB4BA} }
+    :root[data-theme="dark"] .gu-st.an{fill:#FFB4BA}
+    .gu-tab td.r,.gu-tab th.r{white-space:nowrap}

@@ -1,0 +1,140 @@
+{
+ "titel": "Leitungsschutzschalter: Überlast und Kurzschluss",
+ "frage": "Visualisiere thermische und magnetische Auslösung eines LS.",
+ "expected": null,
+ "block": {
+  "blockId": "b06",
+  "initialState": {
+   "schritt": 0
+  },
+  "derived": {},
+  "root": {
+   "id": "karte",
+   "type": "Card",
+   "props": {
+    "title": "Leitungsschutzschalter: Überlast und Kurzschluss"
+   },
+   "children": [
+    {
+     "id": "ablauf",
+     "type": "Steps",
+     "props": {
+      "stateKey": "schritt",
+      "graph": {
+       "nodes": [
+        {
+         "id": "s",
+         "label": "Einspeisung",
+         "x": 70,
+         "y": 140
+        },
+        {
+         "id": "b",
+         "label": "Bimetall",
+         "x": 225,
+         "y": 70
+        },
+        {
+         "id": "m",
+         "label": "Magnetauslöser",
+         "x": 225,
+         "y": 220
+        },
+        {
+         "id": "k",
+         "label": "Schaltkontakt",
+         "x": 410,
+         "y": 140
+        },
+        {
+         "id": "l",
+         "label": "Last",
+         "x": 550,
+         "y": 140
+        }
+       ],
+       "edges": [
+        {
+         "source": "s",
+         "target": "b",
+         "label": "thermisch"
+        },
+        {
+         "source": "s",
+         "target": "m",
+         "label": "magnetisch"
+        },
+        {
+         "source": "b",
+         "target": "k",
+         "label": "Auslösung"
+        },
+        {
+         "source": "m",
+         "target": "k",
+         "label": "Auslösung"
+        },
+        {
+         "source": "k",
+         "target": "l",
+         "label": "Lastpfad"
+        }
+       ]
+      },
+      "steps": [
+       {
+        "title": "Normalbetrieb",
+        "description": "Kontakt geschlossen; beide Auslöser überwachen den Strom.",
+        "metrics": {
+         "Kontakt": "Geschlossen"
+        },
+        "active": [
+         "s",
+         "b",
+         "m",
+         "k",
+         "l"
+        ]
+       },
+       {
+        "title": "Überlast",
+        "description": "Erhöhter Strom erwärmt das Bimetall; Auslösung abhängig von Strom und Dauer.",
+        "metrics": {
+         "Mechanismus": "Thermisch"
+        },
+        "active": [
+         "s",
+         "b",
+         "k",
+         "l"
+        ]
+       },
+       {
+        "title": "Kurzschluss",
+        "description": "Sehr hoher Strom kann den magnetischen Auslöser ansprechen lassen.",
+        "metrics": {
+         "Mechanismus": "Magnetisch"
+        },
+        "active": [
+         "s",
+         "m",
+         "k"
+        ]
+       },
+       {
+        "title": "Ausgelöst",
+        "description": "Kontakt geöffnet, Lastpfad im idealisierten Modell stromlos.",
+        "metrics": {
+         "Kontakt": "Offen"
+        },
+        "active": [
+         "k"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

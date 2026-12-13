@@ -1,0 +1,59 @@
+{
+ "titel": "Materialliste mit Mengen und Kosten",
+ "frage": "Erstelle einen interaktiven Materialentwurf für einen Raum.",
+ "expected": null,
+ "block": {
+  "blockId": "b26",
+  "initialState": {},
+  "derived": {},
+  "root": {
+   "id": "karte",
+   "type": "Card",
+   "props": {
+    "title": "Materialliste mit Mengen und Kosten"
+   },
+   "children": [
+    {
+     "id": "liste",
+     "type": "QuantityTable",
+     "props": {
+      "items": [
+       {
+        "name": "Schuko-Steckdoseneinsatz",
+        "price": 8.5,
+        "quantity": 6
+       },
+       {
+        "name": "Abdeckrahmen",
+        "price": 3.2,
+        "quantity": 6
+       },
+       {
+        "name": "Gerätedose",
+        "price": 1.2,
+        "quantity": 6
+       },
+       {
+        "name": "Installationsleitung (m)",
+        "price": 1.4,
+        "quantity": 30
+       },
+       {
+        "name": "LED-Spot",
+        "price": 18.9,
+        "quantity": 4
+       }
+      ]
+     }
+    },
+    {
+     "id": "hinweis",
+     "type": "Text",
+     "props": {
+      "value": "Fiktive Preise, netto – keine Bestellung."
+     }
+    }
+   ]
+  }
+ }
+}

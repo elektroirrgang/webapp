@@ -1,0 +1,94 @@
+{
+ "titel": "Messwerttabelle und Filter",
+ "frage": "Zeige Messwerte nach Stromkreis und Messart filterbar an.",
+ "expected": null,
+ "block": {
+  "blockId": "b28",
+  "initialState": {
+   "filter": "Alle"
+  },
+  "derived": {},
+  "root": {
+   "id": "karte",
+   "type": "Card",
+   "props": {
+    "title": "Messwerttabelle und Filter"
+   },
+   "children": [
+    {
+     "id": "tabelle",
+     "type": "Table",
+     "props": {
+      "columns": [
+       {
+        "key": "circuit",
+        "label": "Stromkreis"
+       },
+       {
+        "key": "kind",
+        "label": "Messart"
+       },
+       {
+        "key": "value",
+        "label": "Wert"
+       },
+       {
+        "key": "note",
+        "label": "Hinweis"
+       }
+      ],
+      "rows": [
+       {
+        "circuit": "Licht EG",
+        "kind": "Isolationswiderstand",
+        "value": "> 200 MΩ",
+        "note": "Beispieldaten"
+       },
+       {
+        "circuit": "Steckdosen EG",
+        "kind": "Schleifenimpedanz",
+        "value": "0,62 Ω",
+        "note": "Beispieldaten"
+       },
+       {
+        "circuit": "Licht OG",
+        "kind": "Schutzleiterwiderstand",
+        "value": "0,24 Ω",
+        "note": "Beispieldaten"
+       },
+       {
+        "circuit": "Steckdosen OG",
+        "kind": "Isolationswiderstand",
+        "value": "> 200 MΩ",
+        "note": "Beispieldaten"
+       },
+       {
+        "circuit": "Bad",
+        "kind": "RCD-Auslösezeit",
+        "value": "24 ms",
+        "note": "Beispieldaten; Messparameter fehlen"
+       },
+       {
+        "circuit": "Garage",
+        "kind": "Schleifenimpedanz",
+        "value": "0,81 Ω",
+        "note": "Beispieldaten"
+       }
+      ],
+      "filter": {
+       "column": "kind",
+       "stateKey": "filter"
+      }
+     }
+    },
+    {
+     "id": "hinweis",
+     "type": "Text",
+     "props": {
+      "value": "Beispieldaten – keine Bewertung oder Freigabe."
+     }
+    }
+   ]
+  }
+ }
+}

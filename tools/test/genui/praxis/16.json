@@ -1,0 +1,160 @@
+{
+ "titel": "Motor: Wirkungsgrad und Strom",
+ "frage": "Berechne aus Motor-Abgabeleistung, Wirkungsgrad und cos φ den Leiterstrom.",
+ "expected": {
+  "input": 8.3333333333,
+  "current": 14.150741891
+ },
+ "block": {
+  "blockId": "b16",
+  "initialState": {
+   "output": 7.5,
+   "eff": 0.9,
+   "pf": 0.85,
+   "voltage": 400
+  },
+  "derived": {
+   "input": {
+    "function": "electrical.motor.v1",
+    "args": {
+     "outputKw": {
+      "state": "output"
+     },
+     "efficiency": {
+      "state": "eff"
+     },
+     "powerFactor": {
+      "state": "pf"
+     },
+     "voltageV": {
+      "state": "voltage"
+     }
+    },
+    "output": "input"
+   },
+   "current": {
+    "function": "electrical.motor.v1",
+    "args": {
+     "outputKw": {
+      "state": "output"
+     },
+     "efficiency": {
+      "state": "eff"
+     },
+     "powerFactor": {
+      "state": "pf"
+     },
+     "voltageV": {
+      "state": "voltage"
+     }
+    },
+    "output": "current"
+   }
+  },
+  "root": {
+   "id": "karte",
+   "type": "Card",
+   "props": {
+    "title": "Motor: Wirkungsgrad und Strom"
+   },
+   "children": [
+    {
+     "id": "c-output",
+     "type": "Slider",
+     "props": {
+      "label": "Mechanische Leistung",
+      "stateKey": "output",
+      "min": 0.5,
+      "max": 22,
+      "step": 0.5,
+      "unit": "kW"
+     }
+    },
+    {
+     "id": "c-eff",
+     "type": "Slider",
+     "props": {
+      "label": "Wirkungsgrad",
+      "stateKey": "eff",
+      "min": 0.5,
+      "max": 1,
+      "step": 0.01,
+      "unit": ""
+     }
+    },
+    {
+     "id": "c-pf",
+     "type": "Slider",
+     "props": {
+      "label": "cos φ",
+      "stateKey": "pf",
+      "min": 0.5,
+      "max": 1,
+      "step": 0.01,
+      "unit": ""
+     }
+    },
+    {
+     "id": "c-voltage",
+     "type": "Select",
+     "props": {
+      "label": "Leiterspannung (V)",
+      "stateKey": "voltage",
+      "options": [
+       {
+        "label": "230",
+        "value": 230
+       },
+       {
+        "label": "400",
+        "value": 400
+       },
+       {
+        "label": "690",
+        "value": 690
+       }
+      ]
+     }
+    },
+    {
+     "id": "formel",
+     "type": "Text",
+     "props": {
+      "value": "P_el = P_mech / η; I = 1000 · P_el / (√3 · U · cos φ)"
+     }
+    },
+    {
+     "id": "werte",
+     "type": "Row",
+     "props": {},
+     "children": [
+      {
+       "id": "m-input",
+       "type": "Metric",
+       "props": {
+        "label": "Elektrische Leistung",
+        "value": {
+         "derived": "input"
+        },
+        "unit": "kW",
+        "decimals": 2
+       }
+      },
+      {
+       "id": "m-current",
+       "type": "Metric",
+       "props": {
+        "label": "Strom",
+        "value": {
+         "derived": "current"
+        },
+        "unit": "A",
+        "decimals": 2
+       }
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

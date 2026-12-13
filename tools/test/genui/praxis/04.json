@@ -1,0 +1,293 @@
+{
+ "titel": "Spannungsfall auf der Leitung",
+ "frage": "Zeige mir, wie sich Leitungslänge, Querschnitt und Strom auf den Spannungsfall auswirken.",
+ "expected": {
+  "drop": 6.72,
+  "percent": 2.9217391304
+ },
+ "block": {
+  "blockId": "b04",
+  "initialState": {
+   "length": 30,
+   "area": 2.5,
+   "current": 16,
+   "voltage": 230
+  },
+  "derived": {
+   "resistance": {
+    "function": "electrical.voltageDrop.v1",
+    "args": {
+     "lengthM": {
+      "state": "length"
+     },
+     "crossSectionMm2": {
+      "state": "area"
+     },
+     "currentA": {
+      "state": "current"
+     },
+     "voltageV": {
+      "state": "voltage"
+     }
+    },
+    "output": "resistance"
+   },
+   "drop": {
+    "function": "electrical.voltageDrop.v1",
+    "args": {
+     "lengthM": {
+      "state": "length"
+     },
+     "crossSectionMm2": {
+      "state": "area"
+     },
+     "currentA": {
+      "state": "current"
+     },
+     "voltageV": {
+      "state": "voltage"
+     }
+    },
+    "output": "drop"
+   },
+   "percent": {
+    "function": "electrical.voltageDrop.v1",
+    "args": {
+     "lengthM": {
+      "state": "length"
+     },
+     "crossSectionMm2": {
+      "state": "area"
+     },
+     "currentA": {
+      "state": "current"
+     },
+     "voltageV": {
+      "state": "voltage"
+     }
+    },
+    "output": "percent"
+   },
+   "end": {
+    "function": "electrical.voltageDrop.v1",
+    "args": {
+     "lengthM": {
+      "state": "length"
+     },
+     "crossSectionMm2": {
+      "state": "area"
+     },
+     "currentA": {
+      "state": "current"
+     },
+     "voltageV": {
+      "state": "voltage"
+     }
+    },
+    "output": "end"
+   },
+   "loss": {
+    "function": "electrical.voltageDrop.v1",
+    "args": {
+     "lengthM": {
+      "state": "length"
+     },
+     "crossSectionMm2": {
+      "state": "area"
+     },
+     "currentA": {
+      "state": "current"
+     },
+     "voltageV": {
+      "state": "voltage"
+     }
+    },
+    "output": "loss"
+   }
+  },
+  "root": {
+   "id": "karte",
+   "type": "Card",
+   "props": {
+    "title": "Spannungsfall auf der Leitung"
+   },
+   "children": [
+    {
+     "id": "c-length",
+     "type": "Slider",
+     "props": {
+      "label": "Einfache Leitungslänge",
+      "stateKey": "length",
+      "min": 1,
+      "max": 100,
+      "step": 1,
+      "unit": "m"
+     }
+    },
+    {
+     "id": "c-area",
+     "type": "Select",
+     "props": {
+      "label": "Querschnitt (mm²)",
+      "stateKey": "area",
+      "options": [
+       {
+        "label": "1,5",
+        "value": 1.5
+       },
+       {
+        "label": "2,5",
+        "value": 2.5
+       },
+       {
+        "label": "4",
+        "value": 4
+       },
+       {
+        "label": "6",
+        "value": 6
+       },
+       {
+        "label": "10",
+        "value": 10
+       },
+       {
+        "label": "16",
+        "value": 16
+       }
+      ]
+     }
+    },
+    {
+     "id": "c-current",
+     "type": "Slider",
+     "props": {
+      "label": "Strom",
+      "stateKey": "current",
+      "min": 0,
+      "max": 32,
+      "step": 0.5,
+      "unit": "A"
+     }
+    },
+    {
+     "id": "c-voltage",
+     "type": "Select",
+     "props": {
+      "label": "Speisespannung (V)",
+      "stateKey": "voltage",
+      "options": [
+       {
+        "label": "12",
+        "value": 12
+       },
+       {
+        "label": "24",
+        "value": 24
+       },
+       {
+        "label": "230",
+        "value": 230
+       }
+      ]
+     }
+    },
+    {
+     "id": "formel",
+     "type": "Text",
+     "props": {
+      "value": "R = 2 · ρ · l / A; ΔU = I · R; ΔU% = 100 · ΔU / U"
+     }
+    },
+    {
+     "id": "werte",
+     "type": "Row",
+     "props": {},
+     "children": [
+      {
+       "id": "m-resistance",
+       "type": "Metric",
+       "props": {
+        "label": "Leiterwiderstand",
+        "value": {
+         "derived": "resistance"
+        },
+        "unit": "Ω",
+        "decimals": 2
+       }
+      },
+      {
+       "id": "m-drop",
+       "type": "Metric",
+       "props": {
+        "label": "Spannungsfall",
+        "value": {
+         "derived": "drop"
+        },
+        "unit": "V",
+        "decimals": 2
+       }
+      },
+      {
+       "id": "m-percent",
+       "type": "Metric",
+       "props": {
+        "label": "Relativer Spannungsfall",
+        "value": {
+         "derived": "percent"
+        },
+        "unit": "%",
+        "decimals": 2
+       }
+      },
+      {
+       "id": "m-end",
+       "type": "Metric",
+       "props": {
+        "label": "Spannung an Last",
+        "value": {
+         "derived": "end"
+        },
+        "unit": "V",
+        "decimals": 2
+       }
+      },
+      {
+       "id": "m-loss",
+       "type": "Metric",
+       "props": {
+        "label": "Leitungsverlust",
+        "value": {
+         "derived": "loss"
+        },
+        "unit": "W",
+        "decimals": 2
+       }
+      }
+     ]
+    },
+    {
+     "id": "bild",
+     "type": "Schematic",
+     "props": {
+      "kind": "voltageDrop",
+      "values": {
+       "sourceV": {
+        "state": "voltage"
+       },
+       "endV": {
+        "derived": "end"
+       },
+       "lengthM": {
+        "state": "length"
+       },
+       "dropV": {
+        "derived": "drop"
+       }
+      }
+     }
+    }
+   ]
+  }
+ }
+}

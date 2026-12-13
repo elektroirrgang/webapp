@@ -1,0 +1,135 @@
+{
+ "titel": "Beleuchtungsstärke: grobe Abschätzung",
+ "frage": "Schätze die mittlere Beleuchtungsstärke eines Raums.",
+ "expected": {
+  "lux": 86.4
+ },
+ "block": {
+  "blockId": "b22",
+  "initialState": {
+   "count": 6,
+   "lumens": 600,
+   "area": 20,
+   "util": 0.6,
+   "maintenance": 0.8
+  },
+  "derived": {
+   "lux": {
+    "function": "lighting.illuminance.v1",
+    "args": {
+     "count": {
+      "state": "count"
+     },
+     "lumens": {
+      "state": "lumens"
+     },
+     "areaM2": {
+      "state": "area"
+     },
+     "utilization": {
+      "state": "util"
+     },
+     "maintenance": {
+      "state": "maintenance"
+     }
+    },
+    "output": "lux"
+   }
+  },
+  "root": {
+   "id": "karte",
+   "type": "Card",
+   "props": {
+    "title": "Beleuchtungsstärke: grobe Abschätzung"
+   },
+   "children": [
+    {
+     "id": "c-count",
+     "type": "Slider",
+     "props": {
+      "label": "Leuchten",
+      "stateKey": "count",
+      "min": 1,
+      "max": 20,
+      "step": 1,
+      "unit": ""
+     }
+    },
+    {
+     "id": "c-lumens",
+     "type": "Slider",
+     "props": {
+      "label": "Lichtstrom je Leuchte",
+      "stateKey": "lumens",
+      "min": 100,
+      "max": 3000,
+      "step": 50,
+      "unit": "lm"
+     }
+    },
+    {
+     "id": "c-area",
+     "type": "Slider",
+     "props": {
+      "label": "Raumfläche",
+      "stateKey": "area",
+      "min": 4,
+      "max": 80,
+      "step": 1,
+      "unit": "m²"
+     }
+    },
+    {
+     "id": "c-util",
+     "type": "Slider",
+     "props": {
+      "label": "Nutzungsfaktor",
+      "stateKey": "util",
+      "min": 0.1,
+      "max": 1,
+      "step": 0.05,
+      "unit": ""
+     }
+    },
+    {
+     "id": "c-maintenance",
+     "type": "Slider",
+     "props": {
+      "label": "Wartungsfaktor",
+      "stateKey": "maintenance",
+      "min": 0.1,
+      "max": 1,
+      "step": 0.05,
+      "unit": ""
+     }
+    },
+    {
+     "id": "formel",
+     "type": "Text",
+     "props": {
+      "value": "E_mittel ≈ n · Φ · UF · MF / A"
+     }
+    },
+    {
+     "id": "werte",
+     "type": "Row",
+     "props": {},
+     "children": [
+      {
+       "id": "m-lux",
+       "type": "Metric",
+       "props": {
+        "label": "Mittlere Beleuchtungsstärke",
+        "value": {
+         "derived": "lux"
+        },
+        "unit": "lx",
+        "decimals": 2
+       }
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

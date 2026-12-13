@@ -1,0 +1,146 @@
+{
+ "titel": "Stern-Dreieck-Anlauf",
+ "frage": "Zeige Stern-Dreieck mit umschaltbaren Betriebsphasen.",
+ "expected": null,
+ "block": {
+  "blockId": "b05",
+  "initialState": {
+   "schritt": 0
+  },
+  "derived": {},
+  "root": {
+   "id": "karte",
+   "type": "Card",
+   "props": {
+    "title": "Stern-Dreieck-Anlauf"
+   },
+   "children": [
+    {
+     "id": "ablauf",
+     "type": "Steps",
+     "props": {
+      "stateKey": "schritt",
+      "graph": {
+       "nodes": [
+        {
+         "id": "s",
+         "label": "Drehstromnetz",
+         "x": 70,
+         "y": 145
+        },
+        {
+         "id": "m",
+         "label": "Hauptschütz",
+         "x": 210,
+         "y": 145
+        },
+        {
+         "id": "y",
+         "label": "Sternschütz Y",
+         "x": 370,
+         "y": 65
+        },
+        {
+         "id": "d",
+         "label": "Dreieckschütz Δ",
+         "x": 370,
+         "y": 225
+        },
+        {
+         "id": "w",
+         "label": "Motorwicklungen",
+         "x": 550,
+         "y": 145
+        }
+       ],
+       "edges": [
+        {
+         "source": "s",
+         "target": "m",
+         "label": "Netz"
+        },
+        {
+         "source": "m",
+         "target": "y",
+         "label": "Sternpfad"
+        },
+        {
+         "source": "m",
+         "target": "d",
+         "label": "Dreieckpfad"
+        },
+        {
+         "source": "y",
+         "target": "w",
+         "label": "Y"
+        },
+        {
+         "source": "d",
+         "target": "w",
+         "label": "Δ"
+        }
+       ]
+      },
+      "steps": [
+       {
+        "title": "Stillstand",
+        "description": "Alle Schütze offen. Keine Versorgung der Wicklungen.",
+        "metrics": {
+         "Haupt": "Aus",
+         "Stern": "Aus",
+         "Dreieck": "Aus"
+        },
+        "active": []
+       },
+       {
+        "title": "Sternanlauf",
+        "description": "Wicklungsspannung bei 400 V Leiterspannung: rund 231 V. Idealisierter Anlaufstrom und Anlaufmoment etwa ein Drittel des direkten Dreieckanlaufs.",
+        "metrics": {
+         "Haupt": "Ein",
+         "Stern": "Ein",
+         "Dreieck": "Aus",
+         "Wicklung": "231 V"
+        },
+        "active": [
+         "s",
+         "m",
+         "y",
+         "w"
+        ]
+       },
+       {
+        "title": "Umschaltpause",
+        "description": "Stern geöffnet, Dreieck noch geöffnet. Hauptschütz bleibt im Modell angezogen.",
+        "metrics": {
+         "Haupt": "Ein",
+         "Stern": "Aus",
+         "Dreieck": "Aus"
+        },
+        "active": [
+         "s",
+         "m"
+        ]
+       },
+       {
+        "title": "Dreieckbetrieb",
+        "description": "Wicklungsspannung entspricht der Leiterspannung. Stern- und Dreieckschütz dürfen nie gleichzeitig schließen.",
+        "metrics": {
+         "Haupt": "Ein",
+         "Stern": "Aus",
+         "Dreieck": "Ein",
+         "Wicklung": "400 V"
+        },
+        "active": [
+         "s",
+         "m",
+         "d",
+         "w"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

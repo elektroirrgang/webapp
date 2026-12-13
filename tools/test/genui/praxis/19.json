@@ -1,0 +1,245 @@
+{
+ "titel": "Lasten auf L1, L2, L3 verteilen",
+ "frage": "Verteile Beispielverbraucher auf die drei Phasen und zeige die Ströme.",
+ "expected": null,
+ "block": {
+  "blockId": "b19",
+  "initialState": {
+   "a": "L1",
+   "b": "L1",
+   "c": "L2",
+   "d": "L3"
+  },
+  "derived": {
+   "L1": {
+    "function": "electrical.phaseBalance.v1",
+    "args": {
+     "w1": 2000,
+     "ph1": {
+      "state": "a"
+     },
+     "w2": 1500,
+     "ph2": {
+      "state": "b"
+     },
+     "w3": 1200,
+     "ph3": {
+      "state": "c"
+     },
+     "w4": 400,
+     "ph4": {
+      "state": "d"
+     }
+    },
+    "output": "L1"
+   },
+   "L2": {
+    "function": "electrical.phaseBalance.v1",
+    "args": {
+     "w1": 2000,
+     "ph1": {
+      "state": "a"
+     },
+     "w2": 1500,
+     "ph2": {
+      "state": "b"
+     },
+     "w3": 1200,
+     "ph3": {
+      "state": "c"
+     },
+     "w4": 400,
+     "ph4": {
+      "state": "d"
+     }
+    },
+    "output": "L2"
+   },
+   "L3": {
+    "function": "electrical.phaseBalance.v1",
+    "args": {
+     "w1": 2000,
+     "ph1": {
+      "state": "a"
+     },
+     "w2": 1500,
+     "ph2": {
+      "state": "b"
+     },
+     "w3": 1200,
+     "ph3": {
+      "state": "c"
+     },
+     "w4": 400,
+     "ph4": {
+      "state": "d"
+     }
+    },
+    "output": "L3"
+   },
+   "diff": {
+    "function": "electrical.phaseBalance.v1",
+    "args": {
+     "w1": 2000,
+     "ph1": {
+      "state": "a"
+     },
+     "w2": 1500,
+     "ph2": {
+      "state": "b"
+     },
+     "w3": 1200,
+     "ph3": {
+      "state": "c"
+     },
+     "w4": 400,
+     "ph4": {
+      "state": "d"
+     }
+    },
+    "output": "diff"
+   }
+  },
+  "root": {
+   "id": "karte",
+   "type": "Card",
+   "props": {
+    "title": "Lasten auf L1, L2, L3 verteilen"
+   },
+   "children": [
+    {
+     "id": "c-a",
+     "type": "Select",
+     "props": {
+      "label": "Wasserkocher (2000 W)",
+      "stateKey": "a",
+      "options": [
+       {
+        "label": "L1",
+        "value": "L1"
+       },
+       {
+        "label": "L2",
+        "value": "L2"
+       },
+       {
+        "label": "L3",
+        "value": "L3"
+       }
+      ]
+     }
+    },
+    {
+     "id": "c-b",
+     "type": "Select",
+     "props": {
+      "label": "Heizgerät (1500 W)",
+      "stateKey": "b",
+      "options": [
+       {
+        "label": "L1",
+        "value": "L1"
+       },
+       {
+        "label": "L2",
+        "value": "L2"
+       },
+       {
+        "label": "L3",
+        "value": "L3"
+       }
+      ]
+     }
+    },
+    {
+     "id": "c-c",
+     "type": "Select",
+     "props": {
+      "label": "Kaffeemaschine (1200 W)",
+      "stateKey": "c",
+      "options": [
+       {
+        "label": "L1",
+        "value": "L1"
+       },
+       {
+        "label": "L2",
+        "value": "L2"
+       },
+       {
+        "label": "L3",
+        "value": "L3"
+       }
+      ]
+     }
+    },
+    {
+     "id": "c-d",
+     "type": "Select",
+     "props": {
+      "label": "Licht (400 W)",
+      "stateKey": "d",
+      "options": [
+       {
+        "label": "L1",
+        "value": "L1"
+       },
+       {
+        "label": "L2",
+        "value": "L2"
+       },
+       {
+        "label": "L3",
+        "value": "L3"
+       }
+      ]
+     }
+    },
+    {
+     "id": "balken",
+     "type": "Bars",
+     "props": {
+      "items": [
+       {
+        "label": "L1",
+        "value": {
+         "derived": "L1"
+        },
+        "max": 16,
+        "unit": "A"
+       },
+       {
+        "label": "L2",
+        "value": {
+         "derived": "L2"
+        },
+        "max": 16,
+        "unit": "A"
+       },
+       {
+        "label": "L3",
+        "value": {
+         "derived": "L3"
+        },
+        "max": 16,
+        "unit": "A"
+       }
+      ]
+     }
+    },
+    {
+     "id": "m-diff",
+     "type": "Metric",
+     "props": {
+      "label": "Größte Differenz",
+      "value": {
+       "derived": "diff"
+      },
+      "unit": "A",
+      "decimals": 2
+     }
+    }
+   ]
+  }
+ }
+}
