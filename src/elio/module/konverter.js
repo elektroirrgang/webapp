@@ -1,10 +1,10 @@
   /* Elio-Modul Konverter (Max 13.12.2026) – Datei rein, Zielformat wählen, fertige Datei raus.
      Ob das eine reine Umwandlung ist (läuft hier im Browser) oder Arbeit für Elio (PDF → Excel, Foto → Text …),
-     entscheidet der Konverter selbst: Was hier nicht geht, schickt er mit der Datei an Elio. Elio legt das Ergebnis
-     als Tabelle oder Dokument an (ohne es zu öffnen), der Konverter macht daraus die Datei im Zielformat.
-     Teile: elioKvLos (Start), elioKvLokal (Umwandlungen im Browser), elioKvElio (an Elio), elioKonvNimmt/elioKonvErgebnis/
-     elioKonvEnde/elioKonvSystem (Haken im Kern). Stil: konverter.css */
-  const ELIO_KV={ f:null, ziel:"", erg:[], st:null, job:null };
+     entscheidet der Konverter selbst. Elio arbeitet dabei im Hintergrund – NICHT im Chat (Max 13.12.2026): eigene Anfrage,
+     Ergebnis als normale Tabelle/Dokument ohne Chat (steht unter „Artefakte“), „Zum Chat hinzufügen“ hängt es an den offenen Chat.
+     Animation beim Umwandeln: Variante C2b (Balken liest, beim letzten Hochfahren taucht das Ziel auf, Datei hebt sich an).
+     Teile: elioKvLos (Start), elioKvLokal (im Browser), elioKvKi (Elio im Hintergrund), elioKvAnim* (Animation). Stil: konverter.css */
+  const ELIO_KV={ f:null, ziel:"", erg:[], st:null, anim:null, lauf:false, anh:{} };
   const ELIO_KV_Z={ xlsx:["Excel","xlsx"], csv:["CSV","csv"], doc:["Word","doc"], pdf:["PDF","pdf"], txt:["Text","txt"], md:["Markdown","md"],
     html:["HTML","html"], json:["JSON","json"], png:["PNG","png"], jpg:["JPG","jpg"], webp:["WebP","webp"] };
   const ELIO_KV_BILD=/^(png|jpe?g|webp|gif|bmp|avif|svg)$/, ELIO_KV_TAB=/^(csv|tsv|xlsx|xlsm)$/, ELIO_KV_TXT=/^(txt|text|md|markdown|html?|log)$/;
@@ -117,73 +117,163 @@
     if(a==="txt"&&!/^(xlsx|csv|json)$/.test(z)){ if(f.size>15*1024*1024) return null; const t=await f.text();
       return elioKvAusHtml(/^html?$/.test(ext)?elioKvRein(t):/^(md|markdown)$/.test(ext)?elioKvMdHtml(t):elioKvTxtHtml(t),z,basis); }
     return null; }
-  /* ---- Ablauf ---- */
-  function elioKvZeig(){ const r=(ELIO.reiter||[]).find(x=>x.typ==="konv"); if(r) r.erg=ELIO_KV.erg.filter(e=>e.aid).map(({name,aid,ziel,info,druck,z})=>({name,aid,ziel,info,druck,z}));
-    const a=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); if(a&&a.typ==="konv") elioSeiteFill(); }
-  function elioKvDatei(f){ if(!f) return; ELIO_KV.f=f; ELIO_KV.st=null; if(!elioKvZiele(elioKvExt(f.name)).includes(ELIO_KV.ziel)) ELIO_KV.ziel=""; elioKvZeig(); }
-  async function elioKvLos(){ const K=ELIO_KV; if(!K.f||!K.ziel||K.job||(K.st&&K.st.art==="lauf")) return;
-    const f=K.f, z=K.ziel, ext=elioKvExt(f.name), basis=String(f.name).replace(/\.[^.]+$/,"")||"Datei";
-    K.st={art:"lauf",text:"Wird umgewandelt …"}; elioKvZeig();
-    let r=null; try{ r=await elioKvLokal(f,ext,z,basis); }catch(e){ console.warn("Konverter",e); r=null; }
-    if(r){ [].concat(r).reverse().forEach(e=>K.erg.unshift({...e,ziel:z,z:Date.now()})); K.st=null; elioKvZeig(); return; }
-    elioKvElio(f,ext,z,basis); }
-  async function elioKvElio(f,ext,z,basis){ const K=ELIO_KV, fehler=t=>{ K.st={art:"fehler",text:t}; elioKvZeig(); };
-    if(/^(png|jpg|webp)$/.test(z)) return fehler("Diese Umwandlung geht leider nicht.");
-    if(ELIO.denkt||ELIO.streamt) return fehler("Elio antwortet gerade noch – gleich noch einmal auf „Umwandeln“ tippen.");
+  /* ---- Elio im Hintergrund (nicht im Chat): eigene Anfrage, eigenes Ergebnis ---- */
+  function elioKvInhalt(anh,bild,text){ const c=[], b64=u=>/^data:(.*?);base64,(.*)$/.exec(String(u||""));
+    if(anh&&bild){ const m=b64(anh); if(m) c.push({type:"image",source:{type:"base64",media_type:m[1],data:m[2]}}); }
+    else if(anh){ if(anh.b64&&anh.media==="application/pdf") c.push({type:"document",source:{type:"base64",media_type:"application/pdf",data:anh.b64}});
+      (anh.pdfs||[]).slice(0,5).forEach(p=>c.push({type:"document",source:{type:"base64",media_type:"application/pdf",data:p.b64},title:p.name}));
+      (anh.bilder||[]).slice(0,6).forEach(u=>{ const m=b64(u); if(m) c.push({type:"image",source:{type:"base64",media_type:m[1],data:m[2]}}); }); }
+    const dt=anh&&!bild&&(anh.text||anh.lesen)?`\n\n--- Datei: ${anh.name}${anh.art?" ("+anh.art+")":""} ---\n${anh.text||anh.lesen}`:"";
+    c.push({type:"text",text:text+dt}); return c; }
+  /* Werkzeuge im Konverter: Anleitungen lesen, genau EINE Ausgabe anlegen (ohne Chat, nicht geöffnet) und nur diese ändern */
+  function elioKvWerkzeug(n,inp,job){
+    if(n==="anleitung_lesen") return elioSkillLesen(inp);
+    if(n==="ausgabe_erstellen"){ if(job.aid) return {fehler:"Ist schon angelegt – ändere sie mit ausgabe_aendern, id "+job.aid};
+      if(!elioModulVon(inp.art)) return {fehler:"Unbekannte Art"};
+      const rec={id:elioAusNeuId(),art:inp.art,titel:String(inp.titel||"").trim()||job.basis,chatId:null,erstellt:Date.now(),inhalt:elioAusInhaltAus(inp.art,inp,null)};
+      elioAusSpeichern(rec,"elio"); job.aid=rec.id; return {ok:true,id:rec.id}; }
+    if(n==="ausgabe_aendern"){ if(!job.aid||inp.id!==job.aid) return {fehler:"Hier darf nur die Ausgabe "+(job.aid||"")+" geändert werden"};
+      /* wie ausgabe_aendern im Kern, aber ohne den Reiter zu öffnen – der Konverter bleibt vorne */
+      const x=elioAusGet(inp.id), m=x&&elioModulVon(x.art); if(!x||!m) return {fehler:"Diese Ausgabe gibt es nicht mehr"};
+      if(m.vorAenderung) m.vorAenderung(x); const vorher=elioAusStandJson(x); let neu=x.inhalt;
+      if(m.elio.hat(inp)) neu=elioAusInhaltAus(x.art,inp,x.inhalt);
+      else if(m.elio.nachtrag){ const y={...x,inhalt:JSON.parse(JSON.stringify(x.inhalt||{}))}; const f=m.elio.nachtrag(y,inp); if(f&&f.fehler) return {fehler:f.fehler}; neu=y.inhalt; }
+      const titel=inp.titel?String(inp.titel).trim()||x.titel:x.titel;
+      if(JSON.stringify({titel,inhalt:neu})===vorher) return {ok:true,id:x.id,hinweis:"Nichts geändert – prüfe die Felder"};
+      elioAusVerMerken(x,vorher,x.von,x.standZeit||x.erstellt); x.titel=titel; x.inhalt=neu; elioAusSpeichern(x,"elio");
+      const s=document.querySelector("#elio-seite .elio-sinhalt"); if(s&&ELIO._ausAkt===x.id){ s.dataset.mount=""; elioSeiteFill(); }
+      return {ok:true,id:x.id}; }
+    return {fehler:"Dieses Werkzeug gibt es im Konverter nicht"}; }
+  async function elioKvKi(job,content,auftrag){
+    if(ELIO.modell!=="claude"&&ELIO.modell!=="lokal") throw {message:"Für diese Umwandlung braucht Elio Claude als Modell (Modell-Menü unten im Chat)."};
+    const an=elioAnschluss(); if(an==="claude"&&!elioClaudeKey()) throw {message:"Für diese Umwandlung braucht Elio einen Claude-Key (Modell-Menü › „Claude-Key …“)."};
+    if(ELIO._abbr&&ELIO._abbr.signal.aborted&&!ELIO.denkt) ELIO._abbr=null;   /* ein früheres „Stopp“ im Chat soll den Konverter nicht blockieren */
+    const sk=elioSkillsAktiv().length>0, tools=[...(sk?[ELIO_SKILL_TOOL]:[]),...ELIO_AUS_TOOLS];
+    const system=`Du bist ${NAME}, der interne Assistent von Elektro Irrgang. Du arbeitest im Konverter: Der Mitarbeiter bekommt nur die fertige Datei, deine Textantwort sieht er höchstens als kurze Zeile. Antworte auf Deutsch.`+auftrag+(sk?elioSkillSystem():"");
+    const messages=[{role:"user",content}]; let text="";
+    for(let runde=0;runde<8;runde++){ let R=await elioModellRuf(an,{system,messages,tools,max_tokens:an==="claude"?32000:16000});
+      if(R.stop==="max_tokens"&&an==="claude"){ try{ R=await elioModellRuf(an,{system,messages,tools,max_tokens:64000}); }catch(e){} }
+      const C=R.inhalt||[]; text+=C.filter(b=>b.type==="text").map(b=>b.text).join("");
+      if(R.stop!=="tool_use") break;
+      messages.push({role:"assistant",content:C});
+      messages.push({role:"user",content:C.filter(b=>b.type==="tool_use").map(b=>{ let out; try{ out=elioKvWerkzeug(b.name,b.input||{},job); }catch(e){ out={fehler:String(e&&e.message||e)}; }
+        return {type:"tool_result",tool_use_id:b.id,content:JSON.stringify(out)}; })}); }
+    return text.replace(/\[\[reaktion:[^\]]*\]\]\s*/g,"").trim(); }
+  const elioKvRegeln=" Übernimm den Inhalt vollständig und originalgetreu (alle Zeilen, Spalten und Texte, Zahlen genau so), lass nichts weg und erfinde nichts; Unleserliches markierst du mit [?]. Normen nur sinngemäß, nie wörtlich.";
+  async function elioKvElio(f,ext,z,basis){ const K=ELIO_KV;
+    if(/^(png|jpg|webp)$/.test(z)) throw {message:"Diese Umwandlung geht leider nicht."};
     const bild=ELIO_KV_BILD.test(ext)&&ext!=="svg"; let anh=null;
     try{ anh=bild?await elioBildAufnehmen(f):await elioDateiAufnehmen(f); }catch(e){ anh=null; }
-    if(!anh) return fehler("Die Datei konnte nicht gelesen werden.");
-    if(!bild&&anh.gesperrt) return fehler("Die Datei ist mit einem Passwort geschützt. Häng sie im Chat an, dort kannst du das Passwort eingeben.");
-    if(!bild&&!anh.b64&&anh.text==null&&!anh.lesen&&!(anh.bilder&&anh.bilder.length)) return fehler(anh.hinweis||"Diese Datei kann Elio (noch) nicht lesen.");
-    const art=/^(xlsx|csv|json)$/.test(z)?"tabelle":"dokument", aB=ELIO.bilder, aD=ELIO.dateien;
-    ELIO.bilder=bild?[anh]:[]; ELIO.dateien=bild?[]:[anh];
-    K.job={name:f.name,ziel:z,art,basis}; K.st={art:"lauf",text:"Elio arbeitet daran – im Chat siehst du, was er macht."};
-    elioSenden(`„${f.name}“ umwandeln in ${ELIO_KV_Z[z][0]} (.${ELIO_KV_Z[z][1]})`);
-    const gesendet=ELIO.denkt||ELIO.streamt; ELIO.bilder=aB; ELIO.dateien=aD; elioThumbs(); elioFiles();
-    if(!gesendet&&K.job){ K.job=null; K.st={art:"fehler",text:"Nicht gesendet – schau bitte in den Chat."}; }
-    elioKvZeig(); }
-  /* Haken im Kern: ausgabe_erstellen (elioAusWerkzeug), Antwort fertig (elioSenden), Systemtext (elioClaudeAntwort) */
-  const elioKonvNimmt=()=>!!(ELIO_KV.job&&!ELIO_KV.job.fertig);
-  function elioKonvErgebnis(rec){ const j=ELIO_KV.job; if(!j||!rec) return; j.fertig=true;
-    ELIO_KV.erg.unshift({name:(String(rec.titel||"").trim()||j.basis)+"."+ELIO_KV_Z[j.ziel][1],aid:rec.id,ziel:j.ziel,druck:j.ziel==="pdf",info:"Von Elio erstellt"+(j.ziel==="pdf"?" · über „Drucken“ als PDF speichern":""),z:Date.now()});
-    ELIO_KV.st=null; elioKvZeig(); }
-  function elioKonvEnde(m){ const j=ELIO_KV.job; if(!j) return; ELIO_KV.job=null;
-    if(!j.fertig) ELIO_KV.st={art:"fehler",text:m&&m.fehler?"Hat nicht geklappt – die Meldung steht im Chat.":"Elio hat keine Datei erstellt – seine Antwort steht im Chat."};
-    elioKvZeig(); }
-  function elioKonvSystem(){ const j=ELIO_KV.job; if(!j||j.fertig) return "";
-    return `\n\nKONVERTER: Der Mitarbeiter hat im Konverter die angehängte Datei „${j.name}“ in ${ELIO_KV_Z[j.ziel][0]} (.${ELIO_KV_Z[j.ziel][1]}) umwandeln lassen. Lege das Ergebnis genau einmal mit ausgabe_erstellen als ${j.art} an – der Konverter macht daraus die Datei. Titel: „${j.basis}“. Übernimm den Inhalt vollständig und originalgetreu (alle Zeilen, Spalten und Texte, Zahlen genau so), lass nichts weg und erfinde nichts; Unleserliches markierst du mit [?].${j.art==="tabelle"?" Spaltenköpfe in die erste Zeile.":" Überschriften, Listen und Tabellen wie im Original."} Danach im Chat nur ein kurzer Satz, was drin ist.`; }
+    if(!anh) throw {message:"Die Datei konnte nicht gelesen werden."};
+    if(!bild&&anh.gesperrt) throw {message:"Die Datei ist mit einem Passwort geschützt. Häng sie im Chat an, dort kannst du das Passwort eingeben."};
+    if(!bild&&!anh.b64&&anh.text==null&&!anh.lesen&&!(anh.bilder&&anh.bilder.length)) throw {message:anh.hinweis||"Diese Datei kann Elio (noch) nicht lesen."};
+    const art=/^(xlsx|csv|json)$/.test(z)?"tabelle":"dokument", job={name:f.name,basis,aid:null};
+    const auftrag=`\n\nAUFTRAG: Wandle die angehängte Datei „${f.name}“ in ${ELIO_KV_Z[z][0]} (.${ELIO_KV_Z[z][1]}) um. Lege das Ergebnis genau einmal mit ausgabe_erstellen als ${art} an, Titel „${basis}“ – der Konverter macht daraus die Datei.`+elioKvRegeln+(art==="tabelle"?" Spaltenköpfe in die erste Zeile.":" Überschriften, Listen und Tabellen wie im Original.")+" Danach nur ein kurzer Satz, was drin ist.";
+    await elioKvKi(job,elioKvInhalt(anh,bild,`Bitte „${f.name}“ in ${ELIO_KV_Z[z][0]} umwandeln.`),auftrag);
+    if(!job.aid) throw {message:"Elio hat keine Datei erstellt – bitte noch einmal versuchen."};
+    K.anh[job.aid]={anh,bild,name:f.name}; const x=elioAusGet(job.aid);
+    return {name:((x&&x.titel)||basis)+"."+ELIO_KV_Z[z][1],aid:job.aid,druck:z==="pdf",info:"Von Elio erstellt"+(z==="pdf"?" · über „Drucken“ als PDF speichern":"")}; }
+  /* „Elio fragen“ am Ergebnis: Elio ändert genau diese Datei, im Hintergrund */
+  async function elioKvFragen(e,frage){ const x=elioAusGet(e.aid); if(!x) throw {message:"Diese Datei gibt es nicht mehr."};
+    const m=elioModulVon(x.art), A=ELIO_KV.anh[e.aid], job={name:A?A.name:e.name,basis:x.titel,aid:x.id};
+    const auftrag=`\n\nAUFTRAG: Im Konverter liegt die Ausgabe ${x.id} („${x.titel}“, ${m?m.name:x.art})${A?`, umgewandelt aus der angehängten Datei „${A.name}“`:""}. Ändere sie mit ausgabe_aendern (id ${x.id}) genau so, wie der Mitarbeiter es verlangt – sonst nichts.`+elioKvRegeln+` Danach nur ein kurzer Satz, was du geändert hast.\n\nAktueller Stand:\n${m?m.elio.kurz(x):""}`;
+    return elioKvKi(job,elioKvInhalt(A?A.anh:null,A?A.bild:false,frage),auftrag); }
+  /* ---- Ablauf ---- */
+  function elioKvZeig(){ const r=(ELIO.reiter||[]).find(x=>x.typ==="konv"); if(r) r.erg=ELIO_KV.erg.filter(e=>e.aid).map(({name,aid,ziel,info,druck,z,chat})=>({name,aid,ziel,info,druck,z,chat}));
+    const a=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); if(a&&a.typ==="konv"){ const s=document.getElementById("elio-kv"), y=s?s.scrollTop:0; elioSeiteFill(); const n=document.getElementById("elio-kv"); if(n) n.scrollTop=y; } }
+  function elioKvDatei(f){ if(!f||ELIO_KV.lauf) return; ELIO_KV.f=f; ELIO_KV.st=null; if(!elioKvZiele(elioKvExt(f.name)).includes(ELIO_KV.ziel)) ELIO_KV.ziel=""; elioKvZeig(); }
+  async function elioKvLos(){ const K=ELIO_KV; if(!K.f||!K.ziel||K.lauf) return;
+    const f=K.f, z=K.ziel, ext=elioKvExt(f.name), basis=String(f.name).replace(/\.[^.]+$/,"")||"Datei";
+    K.lauf=true; K.st=null; elioKvAnimStart(f.name,"x."+ELIO_KV_Z[z][1]); elioKvZeig();
+    let r=null, fehler=null; try{ r=await elioKvLokal(f,ext,z,basis); }catch(e){ console.warn("Konverter",e); r=null; }
+    if(!r){ if(K.anim) K.anim.text="Elio liest die Datei …"; try{ r=await elioKvElio(f,ext,z,basis); }catch(e){ fehler=(e&&e.message)||"Hat nicht geklappt."; } }
+    if(fehler){ K.lauf=false; K.anim=null; K.st={art:"fehler",text:fehler}; elioKvZeig(); return; }
+    elioKvAnimFertig([].concat(r).map(e=>({...e,ziel:z,z:Date.now()}))); }
+  function elioKvAbschluss(E){ const K=ELIO_KV; E.slice().reverse().forEach(e=>K.erg.unshift(e)); K.lauf=false; K.anim=null; elioKvZeig(); }
+  /* ---- Animation C2b (Max 13.12.2026): Balken liest (runter langsam, hoch zügig), beim letzten Hochfahren taucht das Ziel
+     unter dem Balken auf, dann hebt sich die neue Datei kurz an und der Name erscheint. Läuft per requestAnimationFrame über den
+     Zustand in ELIO_KV.anim – überlebt so auch ein Neuzeichnen des Seitenbereichs. „Animationen reduzieren“: nur der schlichte Fortschritt. */
+  const ELIO_KV_A={H:84,OBEN:6,UNTEN:78,RUNTER:1700,HOCH:900,ZEIGEN:1600,HEBEN:550,AB:600,HALT:1500};
+  const elioKvWeich=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  function elioKvAnimStart(von,nach){ ELIO_KV.anim={von,nach,t0:performance.now(),phase:"lesen",text:"Wird umgewandelt …"}; if(!elioRuhig()) requestAnimationFrame(elioKvTick); }
+  function elioKvAnimFertig(E){ const A=ELIO_KV.anim; if(!A||elioRuhig()){ elioKvAbschluss(E); return; }
+    const a=ELIO_KV_A, T=a.RUNTER+a.HOCH, jetzt=performance.now(), e=(jetzt-A.t0)%T, n=Math.floor((jetzt-A.t0)/T);
+    A.erg=E; A.umschalt=A.t0+(e<a.RUNTER?n:n+1)*T+a.RUNTER; }   /* erst, wenn der Balken das nächste Mal unten ist */
+  function elioKvTick(now){ const A=ELIO_KV.anim; if(!A) return; const a=ELIO_KV_A; let y, enthuell=null, kl="";
+    if(A.phase==="lesen"&&A.umschalt&&now>=A.umschalt){ A.phase="zeigen"; A.tz=A.umschalt; }
+    if(A.phase==="lesen"){ const e=(now-A.t0)%(a.RUNTER+a.HOCH); y=e<a.RUNTER?a.OBEN+(a.UNTEN-a.OBEN)*elioKvWeich(e/a.RUNTER):a.UNTEN-(a.UNTEN-a.OBEN)*elioKvWeich((e-a.RUNTER)/a.HOCH); }
+    else if(A.phase==="zeigen"){ const d=Math.min(1,(now-A.tz)/a.ZEIGEN); y=a.UNTEN-(a.UNTEN-a.OBEN+4)*elioKvWeich(d); enthuell=y; if(d>=1){ A.phase="heben"; A.th=now; } }
+    if(A.phase==="heben"){ const d=now-A.th; enthuell=-1; kl=d<a.HEBEN?"an":"an ab"; if(d>=a.HEBEN+a.AB+a.HALT){ elioKvAbschluss(A.erg); return; } }
+    const el=document.getElementById("elio-kvanim");
+    if(el){ const l=el.querySelector(".elio-kvalin"), p=el.querySelector(".elio-kvaq"), x=el.querySelector(".elio-kvaz"), s=el.querySelector(".elio-kvast");
+      el.classList.toggle("an",/an/.test(kl)); el.classList.toggle("ab",/ab/.test(kl));
+      if(l){ l.style.opacity=enthuell===-1?0:1; if(y!=null) l.style.top=y+"px"; }
+      if(enthuell==null){ p.style.clipPath="inset(0 0 0 0)"; x.style.clipPath="inset(100% 0 0 0)"; }
+      else if(enthuell===-1){ p.style.clipPath="inset(0 0 100% 0)"; x.style.clipPath="inset(0 0 0 0)"; }
+      else { p.style.clipPath=`inset(0 0 ${Math.max(0,a.H-enthuell)}px 0)`; x.style.clipPath=`inset(${Math.max(0,enthuell)}px 0 0 0)`; }
+      if(s){ const t=A.phase==="lesen"?A.text:A.phase==="heben"&&kl==="an ab"?(A.erg&&A.erg[0]&&A.erg[0].name)||"":""; if(s.textContent!==t){ s.textContent=t; s.classList.toggle("name",A.phase==="heben"); } } }
+    requestAnimationFrame(elioKvTick); }
+  function elioKvAnimHTML(){ const A=ELIO_KV.anim; if(!A) return "";
+    if(elioRuhig()) return `<div class="elio-kvanim ruhig" id="elio-kvanim"><span class="elio-kvst"><i class="elio-kvdreh"></i>${esc0(A.text)}</span></div>`;
+    const q=elioDateiTyp(A.von), z=elioDateiTyp(A.nach);
+    return `<div class="elio-kvanim" id="elio-kvanim"><span class="elio-kvasch"></span><span class="elio-kvadoc"><span class="elio-kvaq" style="color:${q.farbe}">${q.svg}</span><span class="elio-kvaz" style="color:${z.farbe};clip-path:inset(100% 0 0 0)">${z.svg}</span><i class="elio-kvalin"></i></span><span class="elio-kvast">${esc0(A.text)}</span></div>`; }
   /* Ergebnis von Elio im Zielformat herunterladen */
-  function elioKvAusLaden(e){ const x=elioAusGet(e.aid); if(!x){ if(typeof toast==="function") toast("Diese Datei gibt es nicht mehr."); return; }
-    let r=null; if(x.art==="tabelle"){ if(e.ziel==="xlsx"){ elioTbXlsxLaden(x); return; } if(e.ziel==="csv"){ elioTbCsv(x); return; }
-      r=elioKvAusTabellen(elioTbMappe(x).blaetter.map(b=>({name:b.name,zeilen:b.zeilen||[]})),e.ziel,x.titel); }
-    else r=elioKvAusHtml((x.inhalt&&x.inhalt.html)||"",e.ziel,x.titel);
-    r=[].concat(r||[])[0]; if(!r){ if(typeof toast==="function") toast("In diesem Format geht es leider nicht."); return; } if(r.blob) elioDownload(r.blob,r.name); else if(r.aktion) r.aktion(); }
+  function elioKvAusDatei(e){ const x=elioAusGet(e.aid); if(!x){ if(typeof toast==="function") toast("Diese Datei gibt es nicht mehr."); return null; }
+    if(x.art==="tabelle"){ if(e.ziel==="xlsx") return {aktion:()=>elioTbXlsxLaden(x)}; if(e.ziel==="csv") return {aktion:()=>elioTbCsv(x)};
+      return [].concat(elioKvAusTabellen(elioTbMappe(x).blaetter.map(b=>({name:b.name,zeilen:b.zeilen||[]})),e.ziel,x.titel)||[])[0]||null; }
+    return [].concat(elioKvAusHtml((x.inhalt&&x.inhalt.html)||"",e.ziel,x.titel)||[])[0]||null; }
+  function elioKvLaden(e){ const r=e.blob||e.aktion?e:e.aid?elioKvAusDatei(e):null; if(!r){ if(e.aid&&typeof toast==="function") toast("In diesem Format geht es leider nicht."); return; }
+    if(r.blob) elioDownload(r.blob,e.name); else if(r.aktion) r.aktion(); }
+  /* Datei als Blob holen (für „Zum Chat hinzufügen“): Herunterladen abfangen */
+  function elioKvHolBlob(e){ if(e.blob) return Promise.resolve(e.blob); const r=e.aktion?e:e.aid?elioKvAusDatei(e):null; if(!r||e.druck) return Promise.resolve(null); if(r.blob) return Promise.resolve(r.blob);
+    return new Promise(res=>{ const t=setTimeout(()=>{ ELIO._dlFang=null; res(null); },15000); ELIO._dlFang=b=>{ clearTimeout(t); res(b); }; try{ r.aktion(); }catch(_){ clearTimeout(t); ELIO._dlFang=null; res(null); } }); }
+  /* „Zum Chat hinzufügen“: Elios Ausgabe als Karte in den offenen Chat, sonst die Datei als Anhang ins Eingabefeld */
+  async function elioKvZumChat(e){
+    if(e.aid){ const x=elioAusGet(e.aid); if(!x) return; if(!ELIO.chatId) ELIO.chatId="c"+Date.now(); x.chatId=ELIO.chatId; elioAusSpeichern(x,"hand");
+      ELIO.verlauf.push({von:"elio",text:`Aus dem Konverter: „${e.name}“`,ausgaben:[x.id],z:Date.now()}); elioBody(); elioRunter(); elioSichern(); e.chat=1; elioKvZeig(); return; }
+    const b=await elioKvHolBlob(e); if(!b){ if(typeof toast==="function") toast("Diese Datei lässt sich nicht anhängen."); return; }
+    elioAnhaengen([new File([b],e.name,{type:b.type||""})]); e.chat=1; elioKvZeig(); }
   /* ---- Ansicht ---- */
   const ELIO_KV_HOCH='<path d="M12 16V4M7 9l5-5 5 5"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/>';
+  const ELIO_KV_I={auge:'<path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/>',
+    frag:'<path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L4 19.5l1.4-4.6A7.5 7.5 0 1 1 20 11.5Z"/>',chat:'<path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L4 19.5l1.4-4.6A7.5 7.5 0 1 1 20 11.5Z"/><path d="M12 8.5v6M9 11.5h6"/>',
+    senden:'<path d="M12 19V5M6 11l6-6 6 6"/>'};
   const elioKvSym=n=>{ const t=elioDateiTyp(n); return `<span class="elio-kvi" style="color:${t.farbe}">${t.svg}</span>`; };
-  function elioKvHTML(){ const K=ELIO_KV, f=K.f, ext=f?elioKvExt(f.name):"", Z=f?elioKvZiele(ext):[], lauf=!!(K.job||(K.st&&K.st.art==="lauf"));
-    return `<div class="elio-kv" id="elio-kv">
+  const elioKvPille=(a,i,ic,txt,an)=>`<button class="elio-akn${an?" an":""}" data-elio="${a}" data-i="${i}">${sv(ic)}<span>${txt}</span></button>`;
+  function elioKvErgHTML(e,i){ const druck=e.druck&&!e.aid;
+    return `<div class="elio-kve"><div class="elio-kvek">${elioKvSym(e.name)}<span class="elio-kvn"><b>${esc0(e.name)}</b><small>${esc0([e.blob?elioGroesse(e.blob.size):"",e.info||""].filter(Boolean).join(" · "))}</small></span>
+        <button class="elio-mb" data-elio="kvladen" data-i="${i}">${sv(I_DL)}${e.druck?"Als PDF speichern":"Herunterladen"}</button></div>
+      <div class="elio-kvea">${e.aid?elioKvPille("kvauf",i,ELIO_KV_I.auge,"Ansehen"):""}${e.aid?elioKvPille("kvfrag",i,ELIO_KV_I.frag,"Elio fragen",e.frag):""}
+        ${druck||e.chat?"":elioKvPille("kvchat",i,ELIO_KV_I.chat,"Zum Chat hinzufügen")}${e.chat?`<span class="elio-kvim">Im Chat</span>`:""}
+        <button class="elio-akn" data-elio="kvweg" data-i="${i}" title="Aus der Liste nehmen">${XMINI}</button></div>
+      ${e.frag?`<div class="elio-kvf"><input class="elio-kvfi" id="elio-kvfi" data-i="${i}" placeholder="Was soll Elio an der Datei ändern?" autocomplete="off"${e.flauf?" disabled":""}><button class="elio-kvfs" data-elio="kvfragsend" data-i="${i}" title="Senden"${e.flauf?" disabled":""}>${sv(ELIO_KV_I.senden)}</button></div>`:""}
+      ${e.flauf?`<span class="elio-kvst"><i class="elio-kvdreh"></i>Elio ändert die Datei …</span>`:e.fmeld?`<span class="elio-kvst${e.ffehl?" fehler":""}">${esc0(e.fmeld)}</span>`:""}</div>`; }
+  function elioKvHTML(){ const K=ELIO_KV, f=K.f, ext=f?elioKvExt(f.name):"", Z=f?elioKvZiele(ext):[], lauf=K.lauf;
+    return `<div class="elio-rbar"><b class="elio-rt">Konverter</b><span class="elio-sp"></span></div>
+    <div class="elio-kvw"><div class="elio-kv" id="elio-kv">
       <div class="elio-kvh">Datei</div>
       ${f?`<div class="elio-kvd">${elioKvSym(f.name)}<span class="elio-kvn"><b>${esc0(f.name)}</b><small>${esc0(elioGroesse(f.size))}</small></span>
           <button class="elio-mb" data-elio="kvwahl"${lauf?" disabled":""}>Andere Datei</button></div>`
         :`<button class="elio-kvdrop" data-elio="kvwahl">${sv(ELIO_KV_HOCH)}<b>Datei auswählen</b><small>oder hierher ziehen</small></button>`}
       ${f?`<div class="elio-kvh">Umwandeln in</div>
-        <div class="elio-kvz">${Z.map(z=>`<button class="elio-kvzb${K.ziel===z?" an":""}" data-elio="kvziel" data-z="${z}"${lauf?" disabled":""}>${elioKvSym("x."+ELIO_KV_Z[z][1])}<b>${ELIO_KV_Z[z][0]}</b><small>.${ELIO_KV_Z[z][1]}</small></button>`).join("")}</div>
-        <div class="elio-kvlosz">${K.st?`<span class="elio-kvst${K.st.art==="fehler"?" fehler":""}">${K.st.art==="lauf"?'<i class="elio-kvdreh"></i>':""}${esc0(K.st.text)}</span>`:"<span></span>"}
-          <button class="elio-mb voll" data-elio="kvlos"${!K.ziel||lauf?" disabled":""}>${sv(ELIO_KONV_GLYPH)}Umwandeln</button></div>`:""}
-      ${K.erg.length?`<div class="elio-kvh">Fertig</div>${K.erg.map((e,i)=>`<div class="elio-kve">${elioKvSym(e.name)}<span class="elio-kvn"><b>${esc0(e.name)}</b><small>${esc0([e.blob?elioGroesse(e.blob.size):"",e.info||""].filter(Boolean).join(" · "))}</small></span>
-          ${e.aid?`<button class="elio-kb2" data-elio="kvauf" data-i="${i}" title="Ansehen und bearbeiten">${sv(I_AUGE2)}</button>`:""}<button class="elio-kb2" data-elio="kvweg" data-i="${i}" title="Aus der Liste nehmen">${XMINI}</button>
-          <button class="elio-mb" data-elio="kvladen" data-i="${i}">${sv(I_DL)}${e.druck?"Als PDF speichern":"Herunterladen"}</button></div>`).join("")}`:""}
-    </div>`; }
-  const I_AUGE2='<path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/>';
-  /* Datei hineinziehen: nur in den Konverter, nicht in den Chat */
+        <div class="elio-kvz">${Z.map(z=>`<button class="elio-kvzb${K.ziel===z?" an":""}" data-elio="kvziel" data-z="${z}"${lauf?" disabled":""}>${elioKvSym("x."+ELIO_KV_Z[z][1])}<b>${ELIO_KV_Z[z][0]}</b><small>.${ELIO_KV_Z[z][1]}</small></button>`).join("")}</div>`:""}
+      ${elioKvAnimHTML()}${K.st?`<span class="elio-kvst${K.st.art==="fehler"?" fehler":""}">${esc0(K.st.text)}</span>`:""}
+      ${K.erg.length?`<div class="elio-kvh">Fertig</div>${K.erg.map(elioKvErgHTML).join("")}`:""}
+    </div>${f?`<button class="elio-mb voll elio-kvfab" data-elio="kvlos"${!K.ziel||lauf?" disabled":""}>${sv(ELIO_KONV_GLYPH)}Umwandeln</button>`:""}</div>`; }
+  /* Datei hineinziehen: nur in den Konverter, nicht in den Chat; Enter im Feld „Elio fragen“ sendet */
   function elioKvNach(){ const el=document.getElementById("elio-kv"); if(!el||el._dnd) return; el._dnd=1;
     const hat=e=>{ try{ return Array.from((e.dataTransfer&&e.dataTransfer.types)||[]).includes("Files"); }catch(_){ return false; } };
     const panelZu=()=>{ const p=document.getElementById("elio-panel"); if(p) p.classList.remove("dragover"); };
     ["dragenter","dragover"].forEach(n=>el.addEventListener(n,e=>{ if(!hat(e)) return; e.preventDefault(); e.stopPropagation(); panelZu(); el.classList.add("zieh"); if(e.dataTransfer) e.dataTransfer.dropEffect="copy"; }));
     el.addEventListener("dragleave",e=>{ if(!el.contains(e.relatedTarget)) el.classList.remove("zieh"); });
-    el.addEventListener("drop",e=>{ e.preventDefault(); e.stopPropagation(); el.classList.remove("zieh"); panelZu(); const fs=e.dataTransfer&&e.dataTransfer.files;
-      if(fs&&fs.length&&!ELIO_KV.job&&!(ELIO_KV.st&&ELIO_KV.st.art==="lauf")) elioKvDatei(fs[0]); }); }
+    el.addEventListener("drop",e=>{ e.preventDefault(); e.stopPropagation(); el.classList.remove("zieh"); panelZu(); const fs=e.dataTransfer&&e.dataTransfer.files; if(fs&&fs.length) elioKvDatei(fs[0]); });
+    el.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("elio-kvfi")){ e.preventDefault(); elioKvFragSenden(+e.target.dataset.i); } });
+    const fi=document.getElementById("elio-kvfi"); if(fi&&!fi.disabled&&ELIO_KV._fokus){ ELIO_KV._fokus=0; fi.focus(); } }
+  async function elioKvFragSenden(i){ const e=ELIO_KV.erg[i], inp=document.getElementById("elio-kvfi"), q=inp?inp.value.trim():""; if(!e||!q||e.flauf) return;
+    e.flauf=1; e.fmeld=""; e.ffehl=0; elioKvZeig();
+    try{ const t=await elioKvFragen(e,q); e.fmeld=t?t.split("\n")[0].slice(0,160):"Geändert."; e.frag=0; e.info="Von Elio geändert"+(e.druck?" · über „Drucken“ als PDF speichern":""); }
+    catch(x){ e.fmeld=(x&&x.message)||"Hat nicht geklappt."; e.ffehl=1; }
+    e.flauf=0; elioKvZeig(); }
   /* ---- Anmeldung im Baukasten ---- */
   elioModul({ art:"konverter", reihe:45, ausgabe:false, name:"Konverter", farbe:ELIO_KONV_FARBE, glyph:sv(ELIO_KONV_GLYPH),
     slash:[{reihe:45,eintrag:()=>["konverter","Konverter","Datei rein, Zielformat wählen, fertige Datei raus",()=>elioKonvKachel(),{elio:"konvneu"},"umwandeln konvertieren format pdf excel word csv bild png jpg text"]}],
@@ -194,9 +284,12 @@
       laden:r=>{ if(r.erg&&!ELIO_KV.erg.length) ELIO_KV.erg=r.erg.filter(e=>e&&e.aid).slice(0,30); return {typ:"konv",titel:"Konverter",key:"konv",erg:ELIO_KV.erg.filter(e=>e.aid)}; },
       aktionen:{
         konvneu:t=>{ elioDMenuZu(); elioSeiteAuf({typ:"konv",titel:"Konverter",key:"konv"}); },
-        kvwahl:t=>{ const i=document.createElement("input"); i.type="file"; i.onchange=()=>elioKvDatei((i.files||[])[0]); i.click(); },
-        kvziel:t=>{ ELIO_KV.ziel=t.dataset.z||""; if(ELIO_KV.st&&ELIO_KV.st.art==="fehler") ELIO_KV.st=null; elioKvZeig(); },
+        kvwahl:t=>{ if(ELIO_KV.lauf) return; const i=document.createElement("input"); i.type="file"; i.onchange=()=>elioKvDatei((i.files||[])[0]); i.click(); },
+        kvziel:t=>{ if(ELIO_KV.lauf) return; ELIO_KV.ziel=t.dataset.z||""; if(ELIO_KV.st&&ELIO_KV.st.art==="fehler") ELIO_KV.st=null; elioKvZeig(); },
         kvlos:t=>{ elioKvLos(); },
-        kvladen:t=>{ const e=ELIO_KV.erg[+t.dataset.i]; if(!e) return; if(e.blob) elioDownload(e.blob,e.name); else if(e.aktion) e.aktion(); else if(e.aid) elioKvAusLaden(e); },
+        kvladen:t=>{ const e=ELIO_KV.erg[+t.dataset.i]; if(e) elioKvLaden(e); },
         kvauf:t=>{ const e=ELIO_KV.erg[+t.dataset.i]; if(e&&e.aid) elioAusOeffnen(e.aid); },
+        kvfrag:t=>{ const e=ELIO_KV.erg[+t.dataset.i]; if(!e) return; ELIO_KV.erg.forEach(x=>{ if(x!==e&&!x.flauf) x.frag=0; }); e.frag=e.frag?0:1; e.fmeld=""; ELIO_KV._fokus=e.frag; elioKvZeig(); },
+        kvfragsend:t=>{ elioKvFragSenden(+t.dataset.i); },
+        kvchat:t=>{ const e=ELIO_KV.erg[+t.dataset.i]; if(e) elioKvZumChat(e); },
         kvweg:t=>{ ELIO_KV.erg.splice(+t.dataset.i,1); elioKvZeig(); } } } });

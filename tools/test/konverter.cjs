@@ -5,7 +5,9 @@ let ok=0, nein=0; const pruef=(n,w,i)=>{ if(w){ ok++; console.log('ok   ',n); } 
 /* nachgebildete Claude-API: beim Konverter-Auftrag legt Elio eine Tabelle an */
 const claude=(a,nr)=>{ const sys=JSON.stringify(a.system||''), letzte=(a.messages||[]).slice(-1)[0]||{};
   const hatErg=JSON.stringify(letzte.content||'').includes('tool_result');
-  if(sys.includes('KONVERTER:')&&!hatErg) return {stop_reason:'tool_use',content:[{type:'tool_use',id:'t'+nr,name:'ausgabe_erstellen',input:{art:'tabelle',titel:'text',zeilen:[['Stromkreis','Riso'],['Licht EG','250']]}}]};
+  const id=(sys.match(/ausgabe_aendern \(id ([a-z0-9]+)\)/)||[])[1];
+  if(sys.includes('im Konverter')&&id&&!hatErg) return {stop_reason:'tool_use',content:[{type:'tool_use',id:'t'+nr,name:'ausgabe_aendern',input:{id,zeilen:[['Stromkreis','Riso','Ergebnis'],['Licht EG','250','i. O.']]}}]};
+  if(sys.includes('im Konverter')&&!hatErg) return {stop_reason:'tool_use',content:[{type:'tool_use',id:'t'+nr,name:'ausgabe_erstellen',input:{art:'tabelle',titel:'text',zeilen:[['Stromkreis','Riso'],['Licht EG','250']]}}]};
   return {stop_reason:'end_turn',content:[{type:'text',text:'Fertig: Tabelle mit 1 Stromkreis.'}]}; };
 (async()=>{ for(const theme of ['light','dark']){
   const {browser,page,anfragen,fehler}=await T.oeffne({pfad:'/uebersicht/?elio=1',theme,claude,localStorage:{irrgang_demo:'1'}});
@@ -21,7 +23,7 @@ const claude=(a,nr)=>{ const sys=JSON.stringify(a.system||''), letzte=(a.message
   pruef(theme+': Reiter Konverter offen',await page.evaluate(()=>!!document.querySelector('#elio-kv .elio-kvdrop')));
   if(theme==='light') await page.screenshot({path:BILD+'/leer.png'});
   const wahl=async(name,buffer,mimeType)=>{ const [fc]=await Promise.all([page.waitForEvent('filechooser'),page.click('#elio-kv [data-elio="kvwahl"]')]); await fc.setFiles({name,mimeType,buffer}); await page.waitForTimeout(300); };
-  const um=async(z,warten=4000)=>{ await page.click(`#elio-kv [data-z="${z}"]`); await page.click('#elio-kv [data-elio="kvlos"]');
+  const um=async(z,warten=4000)=>{ await page.click(`#elio-kv [data-z="${z}"]`); await page.click('#elio-seite [data-elio="kvlos"]');
     await page.waitForFunction(()=>!document.querySelector('#elio-kv .elio-kvdreh'),null,{timeout:warten}).catch(()=>{}); await page.waitForTimeout(200); };
   const laden=async(i=0)=>{ const [d]=await Promise.all([page.waitForEvent('download',{timeout:8000}),page.click(`#elio-kv [data-elio="kvladen"][data-i="${i}"]`)]); const p=await d.path(); return {name:d.suggestedFilename(),b:fs.readFileSync(p)}; };
   /* Bild: PNG → JPG, PNG → PDF (im Browser) */
@@ -46,14 +48,25 @@ const claude=(a,nr)=>{ const sys=JSON.stringify(a.system||''), letzte=(a.message
   /* PDF → Text (im Browser) */
   await wahl('text.pdf',fs.readFileSync(path.join(DIR,'text.pdf')),'application/pdf');
   await um('txt',8000); d=await laden(0); pruef(theme+': PDF → Text',d.name==='text.txt'&&d.b.toString().includes('Isolationswiderstand Licht EG'),d.b.toString().slice(0,200));
-  /* PDF → Excel: geht an Elio, Ergebnis kommt in den Konverter (nicht als offener Reiter) */
-  const vorher=anfragen.length; await um('xlsx',8000); await page.waitForTimeout(800);
-  const a=anfragen[vorher]||{}, u=(a.messages||[]).slice(-1)[0]||{};
-  pruef(theme+': PDF → Excel geht mit der Datei an Elio',JSON.stringify(a.system||'').includes('KONVERTER:')&&(u.content||[]).some(c=>c.type==='document'),{sys:!!a.system});
-  const st=await page.evaluate(()=>({erste:(document.querySelector('#elio-kv .elio-kve b')||{}).textContent,reiter:(ELIO_TEST=>[...document.querySelectorAll('.elio-re')].map(r=>r.innerText.trim()))()}));
+  /* PDF → Excel: geht im Hintergrund an Elio – nichts im Chat, Ergebnis im Konverter */
+  const vorher=anfragen.length, chatVorher=await page.$$eval('.elio-mw',x=>x.length); await um('xlsx',8000); await page.waitForTimeout(800);
+  const a=anfragen[vorher]||{}, u=(a.messages||[])[0]||{};
+  pruef(theme+': PDF → Excel geht mit der Datei an Elio',JSON.stringify(a.system||'').includes('im Konverter')&&(u.content||[]).some(c=>c.type==='document'),{sys:String(a.system||'').slice(0,200)});
+  pruef(theme+': nichts im Chat',await page.$$eval('.elio-mw',x=>x.length)===chatVorher);
+  const st=await page.evaluate(()=>({erste:(document.querySelector('#elio-kv .elio-kve b')||{}).textContent}));
   pruef(theme+': Elios Tabelle steht als text.xlsx im Konverter, Konverter bleibt vorne',st.erste==='text.xlsx'&&await page.evaluate(()=>!!document.getElementById('elio-kv')),st);
   d=await laden(0); pruef(theme+': Elios Ergebnis lädt als Excel',d.name==='text.xlsx'&&d.b[0]===0x50,{name:d.name});
-  pruef(theme+': kein Systemtext ohne Auftrag',await (async()=>{ const n=anfragen.length; await page.fill('#elio-ein','Hallo'); await page.click('[data-elio="senden"]'); await page.waitForTimeout(1500); return !JSON.stringify((anfragen[n]||{}).system||'').includes('KONVERTER:'); })());
+  /* Elio fragen: ändert genau diese Datei */
+  await page.click('#elio-kv [data-elio="kvfrag"][data-i="0"]'); await page.fill('#elio-kvfi','Spalte Ergebnis dazu'); await page.keyboard.press('Enter'); await page.waitForTimeout(1500);
+  d=await laden(0);
+  pruef(theme+': Elio fragen ändert die Datei',await page.evaluate(()=>(document.querySelector('#elio-kv .elio-kve small')||{}).textContent||'').then(t=>t.includes('geändert')),await page.evaluate(()=>document.querySelector('#elio-kv .elio-kve').innerText));
+  /* Zum Chat hinzufügen: Karte im Chat */
+  await page.click('#elio-kv [data-elio="kvchat"][data-i="0"]'); await page.waitForTimeout(600);
+  pruef(theme+': Zum Chat hinzufügen zeigt die Karte im Chat',await page.evaluate(()=>[...document.querySelectorAll('.elio-auskarte')].some(k=>k.innerText.includes('text'))));
+  /* Datei aus dem Browser (Text) als Anhang in den Chat */
+  const i2=await page.evaluate(()=>[...document.querySelectorAll('#elio-kv .elio-kve')].findIndex(k=>k.innerText.includes('text.txt')));
+  await page.click(`#elio-kv [data-elio="kvchat"][data-i="${i2}"]`); await page.waitForTimeout(800);
+  pruef(theme+': Datei hängt im Eingabefeld',await page.evaluate(()=>[...document.querySelectorAll('#elio-files .elio-file')].some(f=>f.innerText.includes('text.txt'))));
   await page.evaluate(()=>{ const s=document.querySelector('#elio-kv'); if(s) s.scrollTop=0; });
   await page.screenshot({path:BILD+`/konverter-${theme}.png`});
   pruef(theme+': keine Seitenfehler',fehler.length===0,fehler);

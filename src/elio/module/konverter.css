@@ -3,7 +3,8 @@
     :root{--elio-kvf:#4338A8}
     @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--elio-kvf:#C0BAFF}}
     :root[data-theme="dark"]{--elio-kvf:#C0BAFF}
-    .elio-kv{--kv:var(--elio-kvf);flex:1;min-height:0;overflow:auto;padding:6px 16px 40px;display:flex;flex-direction:column;gap:8px;scrollbar-gutter:stable}
+    .elio-kvw{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+    .elio-kv{--kv:var(--elio-kvf);flex:1;min-height:0;overflow:auto;padding:6px 16px 96px;display:flex;flex-direction:column;gap:8px;scrollbar-gutter:stable}
     .elio-kv>*{flex:none}
     .elio-kvh{font:700 11.5px var(--font);color:var(--on-sv);text-transform:uppercase;letter-spacing:.4px;margin:10px 4px 0}
     .elio-kvdrop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;border:0;border-radius:18px;background:var(--rf,var(--sc-high));color:var(--on-surface);font:600 14px var(--font);cursor:pointer;padding:20px}
@@ -11,14 +12,15 @@
     .elio-kvdrop small{font-weight:500;font-size:12.5px;color:var(--on-sv)}
     .elio-kvdrop:hover,.elio-kv.zieh .elio-kvdrop{background:color-mix(in srgb,var(--kv) 14%,var(--rf,var(--sc-high)))}
     .elio-kv.zieh .elio-kvd{background:color-mix(in srgb,var(--kv) 14%,var(--rf,var(--sc-high)))}
-    .elio-kvd,.elio-kve{display:flex;align-items:center;gap:10px;background:var(--rf,var(--sc-high));border-radius:16px;padding:8px 8px 8px 12px;min-height:52px}
+    .elio-kvd,.elio-kvek{display:flex;align-items:center;gap:10px}
+    .elio-kvd,.elio-kve{background:var(--rf,var(--sc-high));border-radius:16px;padding:8px 8px 8px 12px;min-height:52px}
+    .elio-kve{display:flex;flex-direction:column;gap:6px;padding-bottom:10px}
     .elio-kvi{width:30px;height:30px;flex:none;display:flex;align-items:center;justify-content:center}
     .elio-kvi svg{width:30px;height:30px;display:block}
     .elio-kvn{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
     .elio-kvn b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .elio-kvn small{font-size:12px;color:var(--on-sv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .elio-kvd .elio-mb,.elio-kve .elio-mb{background:var(--rb,var(--surface));flex:none}
-    .elio-kve .elio-kb2{width:32px;height:32px}
+    .elio-kvd .elio-mb,.elio-kvek .elio-mb{background:var(--rb,var(--surface));flex:none}
     .elio-kvz{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
     .elio-kvzb{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 6px 10px;border:0;border-radius:14px;background:var(--rf,var(--sc-high));color:var(--on-surface);font:600 13px var(--font);cursor:pointer}
     .elio-kvzb .elio-kvi{margin-bottom:3px}
@@ -27,10 +29,36 @@
     .elio-kvzb.an,.elio-kvzb.an:hover{background:color-mix(in srgb,var(--kv) 16%,var(--rb,var(--surface)));color:var(--kv)}
     .elio-kvzb.an small{color:inherit}
     .elio-kvzb:disabled{cursor:default}.elio-kvzb:disabled:not(.an){opacity:.55}
-    .elio-kvlosz{display:flex;align-items:center;gap:10px;margin-top:4px}
-    .elio-kvlosz>span:first-child{flex:1;min-width:0}
-    .elio-kvlosz .elio-mb{flex:none}
-    .elio-kvlosz .elio-mb:disabled{opacity:.45;cursor:default}
+    /* Umwandeln: schwebend unten rechts */
+    .elio-kvfab{position:absolute;right:16px;bottom:16px;height:48px;padding:0 20px;border-radius:24px;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.22);z-index:2}
+    .elio-kvfab svg{width:19px;height:19px}
+    .elio-kvfab:disabled{opacity:1;background:var(--rf,var(--sc-high));color:var(--on-sv);box-shadow:none;cursor:default}
+    /* Ergebnis: Aktionen als Pillen in einer Flucht mit dem Namen */
+    .elio-kvea{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-left:40px}
+    .elio-kvea .elio-akn{background:var(--rb,var(--surface));height:30px}
+    .elio-kvea .elio-akn span{display:inline!important}
+    .elio-kvea .elio-akn.an{background:color-mix(in srgb,var(--kv) 16%,var(--rb,var(--surface)));color:var(--kv)}
+    .elio-kvea .elio-akn svg{width:15px;height:15px}
+    .elio-kvim{font-size:12px;color:var(--on-sv);padding:0 6px}
+    .elio-kvf{display:flex;align-items:center;gap:6px;margin-left:40px;background:var(--rb,var(--surface));border-radius:20px;padding:4px 4px 4px 14px}
+    .elio-kvfi{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--on-surface);font:14px var(--font);height:32px}
+    .elio-kvfs{width:32px;height:32px;flex:none;border:0;border-radius:50%;background:var(--erot,#E11D2F);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+    .elio-kvfs svg{width:17px;height:17px}.elio-kvfs:disabled{opacity:.45;cursor:default}
+    .elio-kve>.elio-kvst{padding-left:44px}
+    /* Animation C2b */
+    .elio-kvanim{position:relative;height:190px;margin-top:10px;border-radius:18px;background:var(--rf,var(--sc-high));display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .elio-kvanim.ruhig{height:auto;padding:14px;justify-content:flex-start}
+    .elio-kvadoc{position:relative;width:84px;height:84px;margin-bottom:24px;transition:transform .5s cubic-bezier(.3,.7,.2,1.3)}
+    .elio-kvaq,.elio-kvaz{position:absolute;inset:0;display:flex}.elio-kvaq svg,.elio-kvaz svg{width:84px;height:84px;display:block}
+    .elio-kvalin{position:absolute;left:-14px;right:-14px;top:6px;height:3px;border-radius:2px;background:var(--kv);box-shadow:0 0 12px var(--kv),0 0 3px var(--kv);transition:opacity .25s}
+    .elio-kvasch{position:absolute;left:50%;top:50%;width:70px;height:10px;margin:22px 0 0 -35px;border-radius:50%;background:rgba(0,0,0,.18);filter:blur(4px);transition:transform .5s,opacity .5s}
+    .elio-kvanim.an .elio-kvadoc{transform:translateY(-12px) scale(1.14)}
+    .elio-kvanim.an .elio-kvasch{transform:scale(.7);opacity:.55}
+    .elio-kvanim.an.ab .elio-kvadoc{transform:none}
+    .elio-kvanim.an.ab .elio-kvasch{transform:none;opacity:1}
+    .elio-kvast{position:absolute;left:12px;right:12px;bottom:14px;text-align:center;font-size:13px;color:var(--on-sv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .elio-kvast.name{color:var(--on-surface);font-weight:600;animation:elio-kvname .45s ease-out}
+    @keyframes elio-kvname{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
     .elio-kvst{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.35;color:var(--on-sv);padding:0 4px}
     .elio-kvst.fehler{color:#B4232F}
     @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .elio-kvst.fehler{color:#FF8A8F}}
