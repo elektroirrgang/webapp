@@ -56,7 +56,7 @@ function dsyMotive(){ const B=dsyBest(), L=[];
   Object.keys(DSY_ZIP_MOT).forEach(k=>L.push({id:k,name:DSY_ZIP_NAME[k]||k,quelle:"zip"}));
   Object.keys(DSY_EIGEN_MOT).forEach(k=>L.push({id:k,name:DSY_EIGEN_MOT[k][0],quelle:"eigen"}));
   Object.entries((DSY&&DSY.eigene)||{}).forEach(([k,m])=>L.push({id:k,name:m.name,quelle:"eigen",geladen:true}));
-  Object.keys(B.glyphen).forEach(k=>L.push({id:"bestand-"+k,name:DSY_BEST_NAME[k]||k,quelle:"bestand"}));
+  Object.keys(B.glyphen).filter(k=>DSY_BEST_NAME[k]).forEach(k=>L.push({id:"bestand-"+k,name:DSY_BEST_NAME[k],quelle:"bestand"}));   /* übernommene Motive stehen schon unter ZIP/Eigene */
   return L; }
 const dsyMotivBekannt=(id,E)=>typeof id==="string"&&(!!DSY_ZIP_MOT[id]||!!DSY_EIGEN_MOT[id]||!!(E||(DSY&&DSY.eigene)||{})[id]||(id.indexOf("bestand-")===0&&!!dsyBest().glyphen[id.slice(8)]));
 const dsyMotivName=id=>(dsyMotive().find(m=>m.id===id)||{name:id}).name;
