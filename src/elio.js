@@ -441,12 +441,14 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       if(o.nodeType===1&&n.nodeType===1&&o.outerHTML===n.outerHTML) return;
       a.replaceChild(n,o); });
     for(let i=B.length;i<A.length;i++) A[i].remove(); }
+  /* Eigene Scrollbewegung merken (Finger, Mausrad): solange darf das Schreiben den Chat nicht nach unten ziehen */
+  ["touchstart","touchmove","wheel"].forEach(ev=>document.addEventListener(ev,e=>{ if(e.target&&e.target.closest&&e.target.closest("#elio-body")) ELIO._handT=Date.now(); },{passive:true,capture:true}));
   function elioStream(m){ const worte=String(m.voll).split(/(\s+)/); let i=0; elioDotSag("Schreibt …");
     ELIO._streamStopp=false; setTimeout(elioArbeitet,0);
     const schritt=()=>{ const e=document.getElementById("elio-stream"); if(ELIO._streamStopp){ ELIO._streamStopp=false; i=worte.length; }
       if(!e){ m.text=m.voll; m.streaming=false; ELIO.streamt=false; return; }
       if(i>=worte.length){ m.text=m.voll; m.streaming=false; ELIO.streamt=false; elioArbeitet(); elioBody(); elioRunter(); elioDotSag((m.ausgaben&&m.ausgaben.length)?"Fertig – rechts im Seitenbereich":"Fertig",1800); elioDotSetz(); return; }
-      const b=document.getElementById("elio-body"), unten=!b||b.scrollHeight-b.scrollTop-b.clientHeight<90;   /* wer hochgescrollt hat, wird nicht runtergerissen */
+      const b=document.getElementById("elio-body"), selbst=Date.now()-(ELIO._handT||0)<1500, unten=!selbst&&(!b||b.scrollHeight-b.scrollTop-b.clientHeight<90);   /* wer hochgescrollt hat oder gerade selbst scrollt, wird nicht runtergerissen (Max 13.12.2026: Chat „zittert“ beim Scrollen während Elio schreibt) */
       m.text+=worte[i++];
       /* Rechenkarte steht sofort ganz da – nicht mittippen (Max 11.12.2026: „10 Sekunden warten, bis die ganze Zeichnung da ist, macht keinen Sinn“) */
       const inRk=()=>{ const t=m.text, f=t.split("```").length-1; return f%2===1&&/^(rechnung|elio-ui)/i.test(t.slice(t.lastIndexOf("```")+3)); };

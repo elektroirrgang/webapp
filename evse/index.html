@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.356">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.357">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7492,7 +7492,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.356 · 13.12.2026";
+const APP_VERSION="1.97.357 · 13.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -15721,6 +15721,26 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .gu-st.an{fill:#FFB4BA} }
     :root[data-theme="dark"] .gu-st.an{fill:#FFB4BA}
     .gu-tab td.r,.gu-tab th.r{white-space:nowrap}
+    /* Lichtszenen im Verhältnis zum Chattext (15 px) wie bei ChatGPT (Max 13.12.2026: „Proportion viel zu groß“, Szenen-Chips passen in die Breite) */
+    .gu-ls{padding:14px;gap:10px;border-radius:18px}
+    .gu-ls-chips{gap:6px;margin:0 -14px;padding:0 14px}
+    .gu-ls-chip{font-size:12.5px;height:28px;padding:0 11px;border-radius:14px}
+    .gu-ls-titel{font-size:16.5px}
+    .gu-ls-spots{gap:6px}
+    .gu-ls-spot{border-radius:14px;padding:9px 2px 8px;gap:0}
+    .gu-ls-glow{width:54px;height:54px;margin-bottom:6px}
+    .gu-ls-glow i{width:7px;height:7px}
+    .gu-ls-spot.an .gu-ls-glow i{width:10px;height:10px;box-shadow:0 0 0 3.5px rgb(calc(var(--lr)*var(--mr,1)) calc(var(--lg)*var(--mg,1)) calc(var(--lb)*var(--mb,1)) / var(--r1,0)),0 0 0 7px rgb(calc(var(--lr)*var(--mr,1)) calc(var(--lg)*var(--mg,1)) calc(var(--lb)*var(--mb,1)) / var(--r2,0)),0 0 0 10.5px rgb(calc(var(--lr)*var(--mr,1)) calc(var(--lg)*var(--mg,1)) calc(var(--lb)*var(--mb,1)) / var(--r3,0)),0 0 0 14px rgb(calc(var(--lr)*var(--mr,1)) calc(var(--lg)*var(--mg,1)) calc(var(--lb)*var(--mb,1)) / var(--r4,0)),0 0 0 17.5px rgb(calc(var(--lr)*var(--mr,1)) calc(var(--lg)*var(--mg,1)) calc(var(--lb)*var(--mb,1)) / var(--r5,0)),0 0 0 21px rgb(calc(var(--lr)*var(--mr,1)) calc(var(--lg)*var(--mg,1)) calc(var(--lb)*var(--mb,1)) / var(--r6,0))}
+    .gu-ls-spot b{font-size:13.5px}
+    .gu-ls-spot small{font-size:11px;margin-top:3px}
+    .gu-ls-kopf{gap:11px;padding:5px 0}
+    .gu-ls-ic{width:22px;height:22px}.gu-ls-ic svg{width:19px;height:19px}
+    .gu-ls-nm{gap:1px}.gu-ls-nm b{font-size:13.5px}
+    .gu-ls-nm small{font-size:11.5px}
+    .gu-ls-bar{width:56px;height:5px}
+    .gu-ls-pz{width:42px;font-size:13.5px}
+    .gu-ls-regler{padding:2px 0 10px 33px}
+    .gu-ls-note{font-size:11.5px}
     /* Geplant: Aufgaben, Routinen, Workflows (Max 11.12.2026) */
     .elio-gpkopf{display:flex;align-items:center;gap:12px}
     .elio-gpkopf .seg{flex:none;margin-right:auto}
@@ -17466,12 +17486,14 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       if(o.nodeType===1&&n.nodeType===1&&o.outerHTML===n.outerHTML) return;
       a.replaceChild(n,o); });
     for(let i=B.length;i<A.length;i++) A[i].remove(); }
+  /* Eigene Scrollbewegung merken (Finger, Mausrad): solange darf das Schreiben den Chat nicht nach unten ziehen */
+  ["touchstart","touchmove","wheel"].forEach(ev=>document.addEventListener(ev,e=>{ if(e.target&&e.target.closest&&e.target.closest("#elio-body")) ELIO._handT=Date.now(); },{passive:true,capture:true}));
   function elioStream(m){ const worte=String(m.voll).split(/(\s+)/); let i=0; elioDotSag("Schreibt …");
     ELIO._streamStopp=false; setTimeout(elioArbeitet,0);
     const schritt=()=>{ const e=document.getElementById("elio-stream"); if(ELIO._streamStopp){ ELIO._streamStopp=false; i=worte.length; }
       if(!e){ m.text=m.voll; m.streaming=false; ELIO.streamt=false; return; }
       if(i>=worte.length){ m.text=m.voll; m.streaming=false; ELIO.streamt=false; elioArbeitet(); elioBody(); elioRunter(); elioDotSag((m.ausgaben&&m.ausgaben.length)?"Fertig – rechts im Seitenbereich":"Fertig",1800); elioDotSetz(); return; }
-      const b=document.getElementById("elio-body"), unten=!b||b.scrollHeight-b.scrollTop-b.clientHeight<90;   /* wer hochgescrollt hat, wird nicht runtergerissen */
+      const b=document.getElementById("elio-body"), selbst=Date.now()-(ELIO._handT||0)<1500, unten=!selbst&&(!b||b.scrollHeight-b.scrollTop-b.clientHeight<90);   /* wer hochgescrollt hat oder gerade selbst scrollt, wird nicht runtergerissen (Max 13.12.2026: Chat „zittert“ beim Scrollen während Elio schreibt) */
       m.text+=worte[i++];
       /* Rechenkarte steht sofort ganz da – nicht mittippen (Max 11.12.2026: „10 Sekunden warten, bis die ganze Zeichnung da ist, macht keinen Sinn“) */
       const inRk=()=>{ const t=m.text, f=t.split("```").length-1; return f%2===1&&/^(rechnung|elio-ui)/i.test(t.slice(t.lastIndexOf("```")+3)); };
