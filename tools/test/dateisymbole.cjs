@@ -52,6 +52,9 @@ const entwurf=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('dsym_entw
   await page.click('.dsy-z[data-id="xlsx"]'); await page.waitForTimeout(300); await page.click('.vp [data-act="dsyZip"]'); await page.waitForTimeout(300); d=await entwurf(page);
   pr(d.endungen.xlsx&&d.endungen.xlsx.icon==='file-spreadsheet'&&d.endungen.xlsx.farbe.basis==='#218653'&&await page.locator('.dsy-z[data-id="xlsx"] .dsy-aw small').innerText()==='ZIP','Aus dem ZIP übernommen (Motiv und Farbe)');
   await page.click('.vp [data-act="dsyBestand"]'); await page.waitForTimeout(300); d=await entwurf(page); pr(!d.endungen.xlsx,'Excel wieder Bestand');
+  await page.click('.vp [data-act="dsyZipFarbe"]'); await page.waitForTimeout(300); d=await entwurf(page);
+  pr(d.endungen.xlsx&&!d.endungen.xlsx.icon&&d.endungen.xlsx.farbe.basis==='#218653','Nur die Farbe aus dem ZIP übernommen, Symbol bleibt');
+  await page.click('.vp [data-act="dsyBestFarbe"]'); await page.waitForTimeout(300); d=await entwurf(page); pr(!d.endungen.xlsx,'Farbe wieder wie Bestand');
   await page.click('.dsy-z[data-id="x83"]'); await page.waitForTimeout(300);
   await page.click('.vp [data-act="dsyBestand"]'); await page.waitForTimeout(300); d=await entwurf(page); pr(!d.endungen.x83,'.x83 wieder Bestand');
   // Breite ziehen
