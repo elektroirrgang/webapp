@@ -1,6 +1,6 @@
 # Elio GenUI – interaktive Ansichten im Chat
 
-Stand 13.12.2026, Version 1.97.352. Grundlage: Entwicklungspaket „Elio GenUI“ (CLAUDE_AUFTRAG.md, Schema 1.0, Beispiele 01–05, Abnahmefälle).
+Stand 13.12.2026, Version 1.97.353. Grundlage: Entwicklungspaket „Elio GenUI“ (CLAUDE_AUFTRAG.md, Schema 1.0, Beispiele 01–05, Abnahmefälle).
 
 ## Was es macht
 
@@ -27,8 +27,8 @@ und fragt beim Bedienen die KI nicht erneut.
 | `src/elio/module/genui.js` | Prüfung, Bausteine, Fachfunktionen, Zustand, Darstellung, Regel für den Systemtext (`ELIO_GU_REGEL`) |
 | `src/elio/module/genui.css` | Stil (Tonflächen, keine Rahmen, Status als Punkt, hell/dunkel) |
 | `src/elio.js` | 6 kleine Haken: Block ` ```elio-ui ` in `elioAbsatz`, Regel im Systemtext, Block beim Schreiben am Stück, Element beim Abgleich behalten, `gu` in Chat speichern/laden, Kopieren ohne JSON |
-| `tools/test/genui.cjs` | automatische Abnahmetests (36 Prüfungen) |
-| `tools/test/genui/*.json` | Beispiele 01–05 aus dem Paket als JSON, 06 Lichtszenen |
+| `tools/test/genui.cjs` | automatische Abnahmetests (43 Prüfungen) |
+| `tools/test/genui/*.json` | Beispiele 01–05 aus dem Paket als JSON, 06 Lichtszenen (Vorschlag), 07 Lichtszenen (zum Ausprobieren) |
 
 Ablauf: `elioAbsatz` → `elioGenUI(code, offen)` → `guPruefen` (Aufbau, Grenzen, Bezüge) → `guHTML` mit Anfangszustand →
 beim Einsetzen holt `guBinden` den gespeicherten Zustand aus der Nachricht (`m.gu[blockId]`) → Bedienen ändert über `guSetze`
@@ -40,6 +40,13 @@ Ganze Nachricht nach Schema 1.0 (`{schemaVersion:"1.0", messageId, parts:[…]}`
 `{blockId, initialState, derived, root}` (type/id werden ergänzt). Bausteine: Card, Row, Column, Text, Metric, NumberInput, Slider,
 Select, Button, Table, Checklist – Eigenschaften genau wie im Schema. **Irrgang-Erweiterung:** `Tabs` (wie Select, als Reiter),
 `Toggle` (Schalter, ja/nein), `Lamp` (Leuchte mit Schein; `stateKey` ja/nein, `brightness` und `temperature` als Bindung, optional).
+Seit 1.97.353 außerdem `LightScenes` (Vorbild ChatGPT): `{room, stateKey, lights:[{id,name,short?}], scenes:[{id,label,lights:{<id>:{level 0–100, kelvin 2000–6500}}}], editable?, note?}`
+– Szenen-Chips, Titel „Szene – Raum“, Spot-Kacheln mit Lichtringen (Stärke nach Helligkeit, Farbe nach Kelvin), Liste mit Balken.
+Ohne `editable` nur ansehen und Szenen umschalten; mit `editable:true` öffnet ein Tipp auf die Zeile Regler für Helligkeit und Farbtemperatur,
+ein Tipp auf die Kachel schaltet aus/an. Die Werte je Szene und Leuchte sind eigene Zustandswerte (`<nodeId>.<szene>.<leuchte>.l|k`), höchstens 6 Szenen, 12 Leuchten, 48 Kombinationen.
+
+**Vorschlag oder Ausprobieren:** Elio entscheidet nach der Absicht. „Leg fest“, „was schlägst du vor“ → Ergebnis ohne Regler.
+„Ich will selbst einstellen“, „Rechner“, „was wäre, wenn“ → mit Reglern. Unklar → Vorschlag, im Text Angebot zum Ausprobieren. Einfache Fragen → keine Ansicht.
 
 Zustand je Block: Schlüssel = `blockId` (bei gleicher blockId in einer Nachricht `blockId#1` …), gespeichert in der Nachricht (`gu`),
 also mit dem Chat lokal und im SharePoint-Abgleich. Neu laden stellt den Zustand her, Aktionen werden dabei nicht erneut ausgeführt.

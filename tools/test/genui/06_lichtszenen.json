@@ -1,194 +1,104 @@
 {
- "blockId": "licht",
+ "blockId": "sz-licht",
  "initialState": {
-  "hell": 80,
-  "kelvin": 3500,
-  "spot1": true,
-  "spot2": true,
-  "spot3": true,
-  "spot4": true
+  "szene": "alltag"
  },
  "derived": {},
  "root": {
-  "id": "karte",
-  "type": "Card",
+  "id": "szenen",
+  "type": "LightScenes",
   "props": {
-   "title": "Wohnzimmer – Lichtszenen"
-  },
-  "children": [
-   {
-    "id": "szenen",
-    "type": "Row",
-    "props": {},
-    "children": [
-     {
-      "id": "alltag",
-      "type": "Button",
-      "props": {
-       "label": "Alltag",
-       "action": {
-        "type": "setState",
-        "values": {
-         "hell": 80,
-         "kelvin": 3500,
-         "spot1": true,
-         "spot2": true,
-         "spot3": true,
-         "spot4": true
-        }
-       }
-      }
-     },
-     {
-      "id": "tv",
-      "type": "Button",
-      "props": {
-       "label": "Fernsehen",
-       "action": {
-        "type": "setState",
-        "values": {
-         "hell": 20,
-         "kelvin": 2700,
-         "spot1": true,
-         "spot2": false,
-         "spot3": false,
-         "spot4": true
-        }
-       }
-      }
-     },
-     {
-      "id": "nacht",
-      "type": "Button",
-      "props": {
-       "label": "Nacht",
-       "action": {
-        "type": "setState",
-        "values": {
-         "hell": 5,
-         "kelvin": 2200,
-         "spot1": true,
-         "spot2": false,
-         "spot3": false,
-         "spot4": false
-        }
-       }
-      }
-     },
-     {
-      "id": "putzen",
-      "type": "Button",
-      "props": {
-       "label": "Reinigung",
-       "action": {
-        "type": "setState",
-        "values": {
-         "hell": 100,
-         "kelvin": 5000,
-         "spot1": true,
-         "spot2": true,
-         "spot3": true,
-         "spot4": true
-        }
-       }
+   "room": "Schlafzimmer",
+   "stateKey": "szene",
+   "lights": [
+    {
+     "id": "f1",
+     "name": "SZ – Fenster 1.1",
+     "short": "1.1"
+    },
+    {
+     "id": "f2",
+     "name": "SZ – Fenster 1.2",
+     "short": "1.2"
+    },
+    {
+     "id": "f3",
+     "name": "SZ – Fenster 1.3",
+     "short": "1.3"
+    },
+    {
+     "id": "e1",
+     "name": "SZ – Ecke 1",
+     "short": "Ecke 1"
+    }
+   ],
+   "scenes": [
+    {
+     "id": "alltag",
+     "label": "Alltag",
+     "lights": {
+      "f1": {
+       "level": 50,
+       "kelvin": 3000
+      },
+      "f2": {
+       "level": 50,
+       "kelvin": 3000
+      },
+      "f3": {
+       "level": 50,
+       "kelvin": 3000
+      },
+      "e1": {
+       "level": 60,
+       "kelvin": 3000
       }
      }
-    ]
-   },
-   {
-    "id": "spots",
-    "type": "Row",
-    "props": {},
-    "children": [
-     {
-      "id": "spot1",
-      "type": "Lamp",
-      "props": {
-       "label": "Spot 1",
-       "stateKey": "spot1",
-       "brightness": {
-        "state": "hell"
-       },
-       "temperature": {
-        "state": "kelvin"
-       }
-      }
-     },
-     {
-      "id": "spot2",
-      "type": "Lamp",
-      "props": {
-       "label": "Spot 2",
-       "stateKey": "spot2",
-       "brightness": {
-        "state": "hell"
-       },
-       "temperature": {
-        "state": "kelvin"
-       }
-      }
-     },
-     {
-      "id": "spot3",
-      "type": "Lamp",
-      "props": {
-       "label": "Spot 3",
-       "stateKey": "spot3",
-       "brightness": {
-        "state": "hell"
-       },
-       "temperature": {
-        "state": "kelvin"
-       }
-      }
-     },
-     {
-      "id": "spot4",
-      "type": "Lamp",
-      "props": {
-       "label": "Spot 4",
-       "stateKey": "spot4",
-       "brightness": {
-        "state": "hell"
-       },
-       "temperature": {
-        "state": "kelvin"
-       }
+    },
+    {
+     "id": "tv",
+     "label": "Fernsehen",
+     "lights": {
+      "e1": {
+       "level": 15,
+       "kelvin": 2700
       }
      }
-    ]
-   },
-   {
-    "id": "r1",
-    "type": "Slider",
-    "props": {
-     "label": "Helligkeit",
-     "stateKey": "hell",
-     "min": 1,
-     "max": 100,
-     "step": 1,
-     "unit": "%"
+    },
+    {
+     "id": "nacht",
+     "label": "Nacht",
+     "lights": {
+      "e1": {
+       "level": 3,
+       "kelvin": 2700
+      }
+     }
+    },
+    {
+     "id": "putzen",
+     "label": "Reinigung",
+     "lights": {
+      "f1": {
+       "level": 100,
+       "kelvin": 5000
+      },
+      "f2": {
+       "level": 100,
+       "kelvin": 5000
+      },
+      "f3": {
+       "level": 100,
+       "kelvin": 5000
+      },
+      "e1": {
+       "level": 100,
+       "kelvin": 5000
+      }
+     }
     }
-   },
-   {
-    "id": "r2",
-    "type": "Slider",
-    "props": {
-     "label": "Farbtemperatur",
-     "stateKey": "kelvin",
-     "min": 2200,
-     "max": 6500,
-     "step": 100,
-     "unit": "K"
-    }
-   },
-   {
-    "id": "hinweis",
-    "type": "Text",
-    "props": {
-     "value": "Lokale Simulation – es wird nichts geschaltet."
-    }
-   }
-  ]
+   ],
+   "note": "Vorschlag – zum Vergleichen die Szenen antippen."
+  }
  }
 }
