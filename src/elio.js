@@ -1701,7 +1701,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(d) d.classList.toggle("off",!on); if(b) b.title=`${elioGeraet()} · ${on?"verbunden":"gerade nicht erreichbar"}`; }
   addEventListener("resize",()=>{ if(POP&&ELIO.seite&&ELIO._webWin&&!ELIO._webWin.closed){ clearTimeout(ELIO._dockT); ELIO._dockT=setTimeout(elioWebAndock,250); } });
   addEventListener("online",()=>elioGeraetStatus()); addEventListener("offline",()=>elioGeraetStatus());
-  function elioDMenuZu(){ const m=document.getElementById("elio-dmenu"), bk=document.getElementById("elio-dmback"); if(m) m.classList.remove("auf"); if(bk) bk.classList.remove("auf"); ELIO.dm=null; const st=document.getElementById("elio-sltip"); if(st) st.classList.remove("an"); }
+  function elioDMenuZu(){ document.querySelectorAll(".elio-dlist .elio-di.gedrueckt").forEach(x=>x.classList.remove("gedrueckt")); const m=document.getElementById("elio-dmenu"), bk=document.getElementById("elio-dmback"); if(m) m.classList.remove("auf"); if(bk) bk.classList.remove("auf"); ELIO.dm=null; const st=document.getElementById("elio-sltip"); if(st) st.classList.remove("an"); }
   /* kleines Eingabefeld im selben Menü (Umbenennen, Gerätename) – kein System-Dialog */
   function elioDMenuEingabe(titel,wert,ph,ok){ const m=document.getElementById("elio-dmenu"); if(!m) return;
     m.innerHTML=`<div class="elio-mkopf">${esc0(titel)}</div><div class="elio-mein"><input id="elio-dmein" type="text" value="${esc0(wert||"")}" placeholder="${esc0(ph||"")}" autocomplete="off"></div>
@@ -2361,6 +2361,15 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   document.addEventListener("mousedown",e=>{ if(e.target.closest&&e.target.closest(".elio-pille,.elio-dmenu [data-p]")) e.preventDefault(); });
   document.addEventListener("click",e=>{ const t=e.target.closest&&e.target.closest(".elio-dm-eplus [data-elio],.elio-dm-emod [data-elio],.elio-dm-eplug [data-elio]"); if(t&&t.dataset.elio!=="plug2") setTimeout(elioDMenuZu,0); });
   /* Untermenü nach oben aufklappen, wenn unten kein Platz ist (Eingabefeld unten im Chat) */
+  /* mobil: Chat in der Seitenleiste lange drücken öffnet sein Menü (wie in der Claude-App, statt dauerhaftem ⋮) – Max 13.12.2026 */
+  if(!POP){ let T=0, x0=0, y0=0, lp=0;
+    document.addEventListener("touchstart",e=>{ const r=e.target.closest&&e.target.closest('.elio-dlist .elio-di[data-elio="chat"]'); clearTimeout(T); if(!r||e.touches.length!==1) return; x0=e.touches[0].clientX; y0=e.touches[0].clientY;
+      T=setTimeout(()=>{ lp=Date.now(); r.classList.add("gedrueckt"); try{ navigator.vibrate&&navigator.vibrate(8); }catch(_){}
+        const w=(r.querySelector(".elio-chatmenu")||{}).dataset||{}; ELIO._cm={id:r.dataset.id,wo:w.wo||"rest"}; elioSlMenu("cm",elioChatMenuHTML(r.dataset.id,w.wo||"rest"),r); },480); },{passive:true});
+    document.addEventListener("touchmove",e=>{ if(!T) return; const t=e.touches[0]; if(Math.abs(t.clientX-x0)>10||Math.abs(t.clientY-y0)>10){ clearTimeout(T); T=0; } },{passive:true});
+    document.addEventListener("touchend",()=>{ clearTimeout(T); T=0; },{passive:true});
+    document.addEventListener("contextmenu",e=>{ if(e.target.closest&&e.target.closest(".elio-dlist .elio-di")) e.preventDefault(); });
+    window.addEventListener("click",e=>{ if(lp&&Date.now()-lp<700){ lp=0; e.stopPropagation(); e.preventDefault(); } },true); }
   /* mobil: Untermenüs per Tippen nach unten aufklappen (kein Drüberfahren am Handy) – Max 13.12.2026 */
   document.addEventListener("click",e=>{ if(POP) return; const b=e.target.closest&&e.target.closest(".elio-msubw>.elio-mi"); if(!b) return; const w=b.parentElement, an=!w.classList.contains("auf");
     w.parentElement.querySelectorAll(":scope>.elio-msubw.auf").forEach(x=>x.classList.remove("auf")); w.classList.toggle("auf",an); });
