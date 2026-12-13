@@ -58,6 +58,22 @@ const entwurf=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('dsym_entw
   await page.click('.vp [data-act="dsyZipFarbe"]'); await page.waitForTimeout(300); d=await entwurf(page);
   pr(d.endungen.xlsx&&!d.endungen.xlsx.icon&&d.endungen.xlsx.farbe.basis==='#218653','Nur die Farbe aus dem ZIP übernommen, Symbol bleibt');
   await page.click('.vp [data-act="dsyBestFarbe"]'); await page.waitForTimeout(300); d=await entwurf(page); pr(!d.endungen.xlsx,'Farbe wieder wie Bestand');
+  // Farbe 1:1 / Automatik, Feinschliff, Paket für ChatGPT (Max 13.12.2026)
+  await page.click('.dsy-z[data-id="html"]'); await page.waitForTimeout(300); await page.click('.vp [data-act="dsyZipFarbe"]'); await page.waitForTimeout(300);
+  await page.click('.vp [data-act="dsyModus"][data-v="1zu1"]'); await page.waitForTimeout(300); d=await entwurf(page);
+  pr(d.endungen.html.farbe.modus==='1zu1'&&d.endungen.html.farbe.w.hs==='#E46B30'&&d.endungen.html.farbe.w.ds==='#E46B30'&&await page.locator('.vp .dsy-hinw').count()>=1,'1:1 übernimmt die ZIP-Farbe unverändert, Hinweis auf Kontrast');
+  await page.click('.vp [data-act="dsyModus"][data-v="auto"]'); await page.waitForTimeout(300); d=await entwurf(page);
+  pr(d.endungen.html.farbe.modus==='auto'&&d.endungen.html.farbe.w.hs!=='#E46B30'&&kon(d.endungen.html.farbe.w.hs,d.endungen.html.farbe.w.hk)>=4.5,'Automatik macht es lesbar');
+  await page.click('.vp [data-act="dsyEcke"][data-v="2"]'); await page.click('.vp [data-act="dsyLinie"][data-v="1.9"]'); await page.waitForTimeout(300);
+  pr(await page.evaluate(()=>{ const s=document.querySelector('.vp .dsy-mk[data-id="file-text"] svg'); return s.getAttribute('stroke-width')==='1.9'&&s.innerHTML.includes('a2 2 0 0 1 -2 2'); }),'Feinschliff: Ecken und Linienstärke wirken auf die ZIP-Symbole');
+  const [zp]=await Promise.all([page.waitForEvent('download'),page.click('[data-act="dsyChatGpt"]')]); const zd=path.join(os.tmpdir(),'dsym_chatgpt.zip'); await zp.saveAs(zd);
+  const zl=require('child_process').execFileSync('python3',['-c','import zipfile,sys; z=zipfile.ZipFile(sys.argv[1]); print(z.testzip() is None, len([n for n in z.namelist() if n.endswith(".svg")]), "Auftrag für ChatGPT.txt" in z.namelist(), "stroke-width=\\"1.9\\"" in z.read("symbole/Textseite.svg").decode())',zd]).toString().trim();
+  pr(zp.suggestedFilename()==='Elio-Symbole ChatGPT.zip'&&/^True 2\d True True$/.test(zl),`Paket für ChatGPT: gültiges ZIP mit SVGs und Auftrag (${zl})`);
+  const [fz]=await Promise.all([page.waitForEvent('filechooser'),page.click('.vp [data-act="dsyHochladen"]')]); await fz.setFiles(zd); await page.waitForTimeout(800); d=await entwurf(page);
+  const n1=Object.keys(d.eigene).length; const [fz2]=await Promise.all([page.waitForEvent('filechooser'),page.click('.vp [data-act="dsyHochladen"]')]); await fz2.setFiles(zd); await page.waitForTimeout(800); d=await entwurf(page);
+  pr(n1>=20&&Object.keys(d.eigene).length===n1&&Object.values(d.eigene).some(m=>m.name==='Textseite'),`ZIP zurück hochladen: ${n1} Symbole, zweites Mal ersetzt statt verdoppelt`);
+  await page.evaluate(()=>{ const s=JSON.parse(localStorage.getItem('dsym_entwurf')); s.eigene={}; s.stil={}; delete s.endungen.html; localStorage.setItem('dsym_entwurf',JSON.stringify(s)); }); await page.reload(); await page.waitForTimeout(3500); await nav(page,'dsym');
+  await page.click('#dlg [data-act="cancel"]').catch(()=>{});
   // Mehrfachauswahl wie im Datei-Explorer
   await page.click('.dsy-gr[data-gr="mail"] [data-act="dsyGruppeWahl"]'); await page.click('.dsy-z[data-id="vcf"]',{modifiers:['Control']}); await page.waitForTimeout(300);
   pr(await page.locator('.dsy-z.an').count()===3&&/3 Dateitypen/.test(await page.locator('.vp .vp-t b').innerText()),'Gruppe auswählen + Strg-Klick: 3 Dateitypen im Seitenbereich');
