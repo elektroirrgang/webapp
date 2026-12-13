@@ -1,0 +1,191 @@
+{
+ "titel": "Spot-Raster im Raum",
+ "frage": "Plane ein gleichmäßiges Spot-Raster in einem rechteckigen Raum.",
+ "expected": null,
+ "block": {
+  "blockId": "b23",
+  "initialState": {
+   "width": 4,
+   "length": 5,
+   "cols": 3,
+   "rows": 2
+  },
+  "derived": {
+   "count": {
+    "function": "lighting.grid.v1",
+    "args": {
+     "widthM": {
+      "state": "width"
+     },
+     "lengthM": {
+      "state": "length"
+     },
+     "cols": {
+      "state": "cols"
+     },
+     "rows": {
+      "state": "rows"
+     }
+    },
+    "output": "count"
+   },
+   "spacingX": {
+    "function": "lighting.grid.v1",
+    "args": {
+     "widthM": {
+      "state": "width"
+     },
+     "lengthM": {
+      "state": "length"
+     },
+     "cols": {
+      "state": "cols"
+     },
+     "rows": {
+      "state": "rows"
+     }
+    },
+    "output": "spacingX"
+   },
+   "spacingY": {
+    "function": "lighting.grid.v1",
+    "args": {
+     "widthM": {
+      "state": "width"
+     },
+     "lengthM": {
+      "state": "length"
+     },
+     "cols": {
+      "state": "cols"
+     },
+     "rows": {
+      "state": "rows"
+     }
+    },
+    "output": "spacingY"
+   }
+  },
+  "root": {
+   "id": "karte",
+   "type": "Card",
+   "props": {
+    "title": "Spot-Raster im Raum"
+   },
+   "children": [
+    {
+     "id": "bild",
+     "type": "Schematic",
+     "props": {
+      "kind": "roomGrid",
+      "values": {
+       "widthM": {
+        "state": "width"
+       },
+       "lengthM": {
+        "state": "length"
+       },
+       "cols": {
+        "state": "cols"
+       },
+       "rows": {
+        "state": "rows"
+       }
+      }
+     }
+    },
+    {
+     "id": "c-width",
+     "type": "Slider",
+     "props": {
+      "label": "Raumbreite",
+      "stateKey": "width",
+      "min": 2,
+      "max": 10,
+      "step": 0.1,
+      "unit": "m"
+     }
+    },
+    {
+     "id": "c-length",
+     "type": "Slider",
+     "props": {
+      "label": "Raumlänge",
+      "stateKey": "length",
+      "min": 2,
+      "max": 12,
+      "step": 0.1,
+      "unit": "m"
+     }
+    },
+    {
+     "id": "c-cols",
+     "type": "Slider",
+     "props": {
+      "label": "Spalten",
+      "stateKey": "cols",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "unit": ""
+     }
+    },
+    {
+     "id": "c-rows",
+     "type": "Slider",
+     "props": {
+      "label": "Reihen",
+      "stateKey": "rows",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "unit": ""
+     }
+    },
+    {
+     "id": "w",
+     "type": "Row",
+     "props": {},
+     "children": [
+      {
+       "id": "m-n",
+       "type": "Metric",
+       "props": {
+        "label": "Spots",
+        "value": {
+         "derived": "count"
+        },
+        "unit": "",
+        "decimals": 0
+       }
+      },
+      {
+       "id": "m-x",
+       "type": "Metric",
+       "props": {
+        "label": "Raster quer",
+        "value": {
+         "derived": "spacingX"
+        },
+        "unit": "m",
+        "decimals": 2
+       }
+      },
+      {
+       "id": "m-y",
+       "type": "Metric",
+       "props": {
+        "label": "Raster längs",
+        "value": {
+         "derived": "spacingY"
+        },
+        "unit": "m",
+        "decimals": 2
+       }
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

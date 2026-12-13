@@ -1,0 +1,150 @@
+{
+ "titel": "Batterie und Überbrückungszeit",
+ "frage": "Wie lange könnte ein Speicher eine konstante Last versorgen?",
+ "expected": {
+  "energy": 3.6,
+  "runtime": 6
+ },
+ "block": {
+  "blockId": "b21",
+  "initialState": {
+   "capacity": 5,
+   "usable": 80,
+   "eff": 0.9,
+   "load": 0.6
+  },
+  "derived": {
+   "energy": {
+    "function": "energy.battery.v1",
+    "args": {
+     "capacityKwh": {
+      "state": "capacity"
+     },
+     "usablePercent": {
+      "state": "usable"
+     },
+     "efficiency": {
+      "state": "eff"
+     },
+     "loadKw": {
+      "state": "load"
+     }
+    },
+    "output": "energy"
+   },
+   "runtime": {
+    "function": "energy.battery.v1",
+    "args": {
+     "capacityKwh": {
+      "state": "capacity"
+     },
+     "usablePercent": {
+      "state": "usable"
+     },
+     "efficiency": {
+      "state": "eff"
+     },
+     "loadKw": {
+      "state": "load"
+     }
+    },
+    "output": "runtime"
+   }
+  },
+  "root": {
+   "id": "karte",
+   "type": "Card",
+   "props": {
+    "title": "Batterie und Überbrückungszeit"
+   },
+   "children": [
+    {
+     "id": "c-capacity",
+     "type": "Slider",
+     "props": {
+      "label": "Nennkapazität",
+      "stateKey": "capacity",
+      "min": 0.5,
+      "max": 20,
+      "step": 0.5,
+      "unit": "kWh"
+     }
+    },
+    {
+     "id": "c-usable",
+     "type": "Slider",
+     "props": {
+      "label": "Nutzbarer Anteil",
+      "stateKey": "usable",
+      "min": 10,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+     }
+    },
+    {
+     "id": "c-eff",
+     "type": "Slider",
+     "props": {
+      "label": "Umwandlungswirkungsgrad",
+      "stateKey": "eff",
+      "min": 0.5,
+      "max": 1,
+      "step": 0.01,
+      "unit": ""
+     }
+    },
+    {
+     "id": "c-load",
+     "type": "Slider",
+     "props": {
+      "label": "Konstante Last",
+      "stateKey": "load",
+      "min": 0.1,
+      "max": 5,
+      "step": 0.1,
+      "unit": "kW"
+     }
+    },
+    {
+     "id": "formel",
+     "type": "Text",
+     "props": {
+      "value": "E_nutz = E_nenn · Anteil · η; t = E_nutz / P"
+     }
+    },
+    {
+     "id": "werte",
+     "type": "Row",
+     "props": {},
+     "children": [
+      {
+       "id": "m-energy",
+       "type": "Metric",
+       "props": {
+        "label": "Energie",
+        "value": {
+         "derived": "energy"
+        },
+        "unit": "kWh",
+        "decimals": 2
+       }
+      },
+      {
+       "id": "m-runtime",
+       "type": "Metric",
+       "props": {
+        "label": "Laufzeit",
+        "value": {
+         "derived": "runtime"
+        },
+        "unit": "h",
+        "decimals": 2
+       }
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

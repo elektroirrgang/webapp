@@ -1,0 +1,99 @@
+{
+ "titel": "Störungsaufnahme: Licht bleibt aus",
+ "frage": "Führe mich interaktiv durch eine strukturierte Störungsaufnahme, ohne gefährliche Arbeiten anzuleiten.",
+ "expected": null,
+ "block": {
+  "blockId": "b30",
+  "initialState": {
+   "weg": "start"
+  },
+  "derived": {},
+  "root": {
+   "id": "karte",
+   "type": "Card",
+   "props": {
+    "title": "Störungsaufnahme: Licht bleibt aus"
+   },
+   "children": [
+    {
+     "id": "baum",
+     "type": "DecisionTree",
+     "props": {
+      "stateKey": "weg",
+      "start": "start",
+      "tree": {
+       "start": {
+        "question": "Sind Rauch, Brandgeruch, ungewöhnliche Wärme oder sichtbare Schäden vorhanden?",
+        "answers": [
+         {
+          "label": "Ja",
+          "target": "danger"
+         },
+         {
+          "label": "Nein",
+          "target": "scope"
+         }
+        ]
+       },
+       "danger": {
+        "result": "Nicht weiter bedienen. Abstand halten, verantwortliche Elektrofachkraft verständigen; bei akuter Brandgefahr Notruf."
+       },
+       "scope": {
+        "question": "Sind mehrere Räume oder nur eine Leuchte betroffen?",
+        "answers": [
+         {
+          "label": "Mehrere Räume",
+          "target": "multi"
+         },
+         {
+          "label": "Eine Leuchte",
+          "target": "single"
+         },
+         {
+          "label": "Unklar",
+          "target": "document"
+         }
+        ]
+       },
+       "multi": {
+        "question": "Ist eine ausgelöste Schutzeinrichtung äußerlich erkennbar, ohne etwas zu öffnen?",
+        "answers": [
+         {
+          "label": "Ja",
+          "target": "protection"
+         },
+         {
+          "label": "Nein / unklar",
+          "target": "document"
+         }
+        ]
+       },
+       "single": {
+        "question": "Ist das Problem auch bei normaler Bedienung reproduzierbar?",
+        "answers": [
+         {
+          "label": "Ja",
+          "target": "document"
+         },
+         {
+          "label": "Nein",
+          "target": "intermittent"
+         }
+        ]
+       },
+       "protection": {
+        "result": "Auslösezustand dokumentieren. Nicht wiederholt einschalten. Fachgerechte Fehlerklärung beauftragen."
+       },
+       "document": {
+        "result": "Betroffene Bereiche, Zeitpunkt, sichtbare Zustände und Änderungen dokumentieren. Fachkraft entscheidet über die weitere Diagnose."
+       },
+       "intermittent": {
+        "result": "Zeitpunkt, Bedienhandlung und Begleitumstände notieren. Wiederkehrende Störung fachlich untersuchen lassen."
+       }
+      }
+     }
+    }
+   ]
+  }
+ }
+}

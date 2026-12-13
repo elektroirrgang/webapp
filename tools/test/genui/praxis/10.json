@@ -1,0 +1,104 @@
+{
+ "titel": "DALI: Gruppen dimmen",
+ "frage": "Simuliere sechs DALI-Leuchten in zwei Gruppen.",
+ "expected": null,
+ "block": {
+  "blockId": "b10",
+  "initialState": {
+   "g1": 70,
+   "g2": 30,
+   "off": false
+  },
+  "derived": {
+   "pg1": {
+    "function": "logic.select.v1",
+    "args": {
+     "condition": {
+      "state": "off"
+     },
+     "ifTrue": 0,
+     "ifFalse": {
+      "state": "g1"
+     }
+    }
+   },
+   "pg2": {
+    "function": "logic.select.v1",
+    "args": {
+     "condition": {
+      "state": "off"
+     },
+     "ifTrue": 0,
+     "ifFalse": {
+      "state": "g2"
+     }
+    }
+   }
+  },
+  "root": {
+   "id": "karte",
+   "type": "Card",
+   "props": {
+    "title": "DALI: Gruppen dimmen"
+   },
+   "children": [
+    {
+     "id": "vorschau",
+     "type": "LightPreview",
+     "props": {
+      "groups": [
+       {
+        "label": "Gruppe 1",
+        "count": 3,
+        "level": {
+         "derived": "pg1"
+        },
+        "kelvin": 3500
+       },
+       {
+        "label": "Gruppe 2",
+        "count": 3,
+        "level": {
+         "derived": "pg2"
+        },
+        "kelvin": 3500
+       }
+      ]
+     }
+    },
+    {
+     "id": "c-g1",
+     "type": "Slider",
+     "props": {
+      "label": "Gruppe 1",
+      "stateKey": "g1",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+     }
+    },
+    {
+     "id": "c-g2",
+     "type": "Slider",
+     "props": {
+      "label": "Gruppe 2",
+      "stateKey": "g2",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+     }
+    },
+    {
+     "id": "c-off",
+     "type": "Toggle",
+     "props": {
+      "label": "Zentral aus",
+      "stateKey": "off"
+     }
+    }
+   ]
+  }
+ }
+}

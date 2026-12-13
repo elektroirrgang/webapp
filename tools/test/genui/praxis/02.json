@@ -1,0 +1,129 @@
+{
+ "titel": "Lichtszenen durchblättern",
+ "frage": "Schlage mir Szenen fürs Schlafzimmer und Bad vor, ohne dass ich sie ändern kann.",
+ "expected": null,
+ "block": {
+  "blockId": "b02",
+  "initialState": {
+   "szene": "s0"
+  },
+  "derived": {},
+  "root": {
+   "id": "karte",
+   "type": "Card",
+   "props": {
+    "title": "Lichtszenen durchblättern"
+   },
+   "children": [
+    {
+     "id": "szenen",
+     "type": "LightScenes",
+     "props": {
+      "stateKey": "szene",
+      "lights": [
+       {
+        "id": "l0",
+        "name": "TV-Spots"
+       },
+       {
+        "id": "l1",
+        "name": "Eckleuchte"
+       },
+       {
+        "id": "l2",
+        "name": "Schrank"
+       },
+       {
+        "id": "l3",
+        "name": "WC-Spot"
+       },
+       {
+        "id": "l4",
+        "name": "Spiegel"
+       },
+       {
+        "id": "l5",
+        "name": "Decke"
+       }
+      ],
+      "scenes": [
+       {
+        "id": "s0",
+        "label": "Schlafzimmer · Alltag",
+        "lights": {
+         "l0": {
+          "level": 75,
+          "kelvin": 4000
+         },
+         "l1": {
+          "level": 45,
+          "kelvin": 3000
+         },
+         "l2": {
+          "level": 70,
+          "kelvin": 4000
+         }
+        }
+       },
+       {
+        "id": "s1",
+        "label": "Schlafzimmer · Fernsehen",
+        "lights": {
+         "l0": {
+          "level": 15,
+          "kelvin": 2700
+         },
+         "l1": {
+          "level": 30,
+          "kelvin": 2700
+         },
+         "l2": {
+          "level": 0,
+          "kelvin": 2700
+         }
+        }
+       },
+       {
+        "id": "s2",
+        "label": "Schlafzimmer · Nacht",
+        "lights": {
+         "l0": {
+          "level": 0,
+          "kelvin": 2200
+         },
+         "l1": {
+          "level": 5,
+          "kelvin": 2200
+         },
+         "l2": {
+          "level": 0,
+          "kelvin": 2200
+         }
+        }
+       },
+       {
+        "id": "s3",
+        "label": "Bad · Nacht",
+        "lights": {
+         "l3": {
+          "level": 8,
+          "kelvin": 2200
+         },
+         "l4": {
+          "level": 0,
+          "kelvin": 3000
+         },
+         "l5": {
+          "level": 0,
+          "kelvin": 3000
+         }
+        }
+       }
+      ],
+      "note": "Vorschlag – feste Werte, zum Vergleichen die Szenen antippen."
+     }
+    }
+   ]
+  }
+ }
+}

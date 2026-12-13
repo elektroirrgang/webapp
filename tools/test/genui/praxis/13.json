@@ -1,0 +1,136 @@
+{
+ "titel": "Ohmsches Gesetz",
+ "frage": "Baue mir einen interaktiven U-I-R-Rechner.",
+ "expected": {
+  "current": 2,
+  "power": 48
+ },
+ "block": {
+  "blockId": "b13",
+  "initialState": {
+   "voltage": 24,
+   "resistance": 12
+  },
+  "derived": {
+   "current": {
+    "function": "electrical.ohm.v1",
+    "args": {
+     "voltageV": {
+      "state": "voltage"
+     },
+     "resistanceOhm": {
+      "state": "resistance"
+     }
+    },
+    "output": "current"
+   },
+   "power": {
+    "function": "electrical.ohm.v1",
+    "args": {
+     "voltageV": {
+      "state": "voltage"
+     },
+     "resistanceOhm": {
+      "state": "resistance"
+     }
+    },
+    "output": "power"
+   }
+  },
+  "root": {
+   "id": "karte",
+   "type": "Card",
+   "props": {
+    "title": "Ohmsches Gesetz"
+   },
+   "children": [
+    {
+     "id": "c-voltage",
+     "type": "Slider",
+     "props": {
+      "label": "Spannung",
+      "stateKey": "voltage",
+      "min": 0,
+      "max": 48,
+      "step": 1,
+      "unit": "V"
+     }
+    },
+    {
+     "id": "c-resistance",
+     "type": "Slider",
+     "props": {
+      "label": "Widerstand",
+      "stateKey": "resistance",
+      "min": 1,
+      "max": 100,
+      "step": 1,
+      "unit": "Ω"
+     }
+    },
+    {
+     "id": "formel",
+     "type": "Text",
+     "props": {
+      "value": "I = U / R; P = U · I"
+     }
+    },
+    {
+     "id": "werte",
+     "type": "Row",
+     "props": {},
+     "children": [
+      {
+       "id": "m-current",
+       "type": "Metric",
+       "props": {
+        "label": "Strom",
+        "value": {
+         "derived": "current"
+        },
+        "unit": "A",
+        "decimals": 2
+       }
+      },
+      {
+       "id": "m-power",
+       "type": "Metric",
+       "props": {
+        "label": "Leistung",
+        "value": {
+         "derived": "power"
+        },
+        "unit": "W",
+        "decimals": 2
+       }
+      }
+     ]
+    },
+    {
+     "id": "bild",
+     "type": "Bars",
+     "props": {
+      "items": [
+       {
+        "label": "Spannung",
+        "value": {
+         "state": "voltage"
+        },
+        "max": 48,
+        "unit": "V"
+       },
+       {
+        "label": "Widerstand",
+        "value": {
+         "state": "resistance"
+        },
+        "max": 100,
+        "unit": "Ω"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

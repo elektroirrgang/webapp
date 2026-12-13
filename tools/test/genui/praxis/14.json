@@ -1,0 +1,207 @@
+{
+ "titel": "Wechselstrom: P, Q und S",
+ "frage": "Zeige mir Wirkleistung, Blindleistung und Scheinleistung als Leistungsdreieck.",
+ "expected": {
+  "apparent": 2300,
+  "active": 1840,
+  "reactive": 1380
+ },
+ "block": {
+  "blockId": "b14",
+  "initialState": {
+   "voltage": 230,
+   "current": 10,
+   "pf": 0.8
+  },
+  "derived": {
+   "apparent": {
+    "function": "electrical.powerTriangle.v1",
+    "args": {
+     "voltageV": {
+      "state": "voltage"
+     },
+     "currentA": {
+      "state": "current"
+     },
+     "powerFactor": {
+      "state": "pf"
+     }
+    },
+    "output": "apparent"
+   },
+   "active": {
+    "function": "electrical.powerTriangle.v1",
+    "args": {
+     "voltageV": {
+      "state": "voltage"
+     },
+     "currentA": {
+      "state": "current"
+     },
+     "powerFactor": {
+      "state": "pf"
+     }
+    },
+    "output": "active"
+   },
+   "reactive": {
+    "function": "electrical.powerTriangle.v1",
+    "args": {
+     "voltageV": {
+      "state": "voltage"
+     },
+     "currentA": {
+      "state": "current"
+     },
+     "powerFactor": {
+      "state": "pf"
+     }
+    },
+    "output": "reactive"
+   },
+   "angle": {
+    "function": "electrical.powerTriangle.v1",
+    "args": {
+     "voltageV": {
+      "state": "voltage"
+     },
+     "currentA": {
+      "state": "current"
+     },
+     "powerFactor": {
+      "state": "pf"
+     }
+    },
+    "output": "angle"
+   }
+  },
+  "root": {
+   "id": "karte",
+   "type": "Card",
+   "props": {
+    "title": "Wechselstrom: P, Q und S"
+   },
+   "children": [
+    {
+     "id": "c-voltage",
+     "type": "Slider",
+     "props": {
+      "label": "Effektivspannung",
+      "stateKey": "voltage",
+      "min": 0,
+      "max": 250,
+      "step": 1,
+      "unit": "V"
+     }
+    },
+    {
+     "id": "c-current",
+     "type": "Slider",
+     "props": {
+      "label": "Effektivstrom",
+      "stateKey": "current",
+      "min": 0,
+      "max": 32,
+      "step": 0.5,
+      "unit": "A"
+     }
+    },
+    {
+     "id": "c-pf",
+     "type": "Slider",
+     "props": {
+      "label": "cos φ",
+      "stateKey": "pf",
+      "min": 0.1,
+      "max": 1,
+      "step": 0.01,
+      "unit": ""
+     }
+    },
+    {
+     "id": "formel",
+     "type": "Text",
+     "props": {
+      "value": "S = U · I; P = S · cos φ; Q = √(S² − P²)"
+     }
+    },
+    {
+     "id": "werte",
+     "type": "Row",
+     "props": {},
+     "children": [
+      {
+       "id": "m-apparent",
+       "type": "Metric",
+       "props": {
+        "label": "Scheinleistung S",
+        "value": {
+         "derived": "apparent"
+        },
+        "unit": "VA",
+        "decimals": 2
+       }
+      },
+      {
+       "id": "m-active",
+       "type": "Metric",
+       "props": {
+        "label": "Wirkleistung P",
+        "value": {
+         "derived": "active"
+        },
+        "unit": "W",
+        "decimals": 2
+       }
+      },
+      {
+       "id": "m-reactive",
+       "type": "Metric",
+       "props": {
+        "label": "Blindleistung Q",
+        "value": {
+         "derived": "reactive"
+        },
+        "unit": "var",
+        "decimals": 2
+       }
+      },
+      {
+       "id": "m-angle",
+       "type": "Metric",
+       "props": {
+        "label": "Phasenwinkel",
+        "value": {
+         "derived": "angle"
+        },
+        "unit": "°",
+        "decimals": 2
+       }
+      }
+     ]
+    },
+    {
+     "id": "bild",
+     "type": "Schematic",
+     "props": {
+      "kind": "powerTriangle",
+      "values": {
+       "active": {
+        "derived": "active"
+       },
+       "reactive": {
+        "derived": "reactive"
+       },
+       "apparent": {
+        "derived": "apparent"
+       },
+       "angle": {
+        "derived": "angle"
+       }
+      }
+     }
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,147 @@
+{
+ "titel": "RCD: Fehlerstrom und Auslösung",
+ "frage": "Erkläre einen RCD interaktiv in mehreren Zuständen.",
+ "expected": null,
+ "block": {
+  "blockId": "b03",
+  "initialState": {
+   "schritt": 0
+  },
+  "derived": {},
+  "root": {
+   "id": "karte",
+   "type": "Card",
+   "props": {
+    "title": "RCD: Fehlerstrom und Auslösung"
+   },
+   "children": [
+    {
+     "id": "ablauf",
+     "type": "Steps",
+     "props": {
+      "stateKey": "schritt",
+      "graph": {
+       "nodes": [
+        {
+         "id": "s",
+         "label": "Quelle",
+         "x": 70,
+         "y": 80
+        },
+        {
+         "id": "r",
+         "label": "RCD / Wandler",
+         "x": 240,
+         "y": 80
+        },
+        {
+         "id": "l",
+         "label": "Verbraucher",
+         "x": 440,
+         "y": 80
+        },
+        {
+         "id": "e",
+         "label": "Fehlerpfad / Erde",
+         "x": 440,
+         "y": 230
+        },
+        {
+         "id": "n",
+         "label": "Rückstrom N",
+         "x": 240,
+         "y": 230
+        }
+       ],
+       "edges": [
+        {
+         "source": "s",
+         "target": "r",
+         "label": "L"
+        },
+        {
+         "source": "r",
+         "target": "l",
+         "label": "L"
+        },
+        {
+         "source": "l",
+         "target": "n",
+         "label": "N"
+        },
+        {
+         "source": "n",
+         "target": "s",
+         "label": "N über Wandler (logisch)"
+        },
+        {
+         "source": "l",
+         "target": "e",
+         "label": "Fehlerstrom"
+        }
+       ]
+      },
+      "steps": [
+       {
+        "title": "Normalbetrieb",
+        "description": "Hin- und Rückstrom sind gleich groß; die Differenz ist null.",
+        "metrics": {
+         "Hin": "5,000 A",
+         "Rück": "5,000 A",
+         "Differenz": "0 mA"
+        },
+        "active": [
+         "s",
+         "r",
+         "l",
+         "n"
+        ]
+       },
+       {
+        "title": "Isolationsfehler",
+        "description": "Ein Teil des Stroms fließt über einen Fehlerpfad statt über N zurück. Beispiel oberhalb des Bemessungsdifferenzstroms eines 30-mA-RCD.",
+        "metrics": {
+         "Hin": "5,000 A",
+         "Rück": "4,960 A",
+         "Differenz": "40 mA"
+        },
+        "active": [
+         "s",
+         "r",
+         "l",
+         "n",
+         "e"
+        ]
+       },
+       {
+        "title": "Abschaltung",
+        "description": "Der Auslösemechanismus trennt die aktiven Leiter. Nur idealisierte Darstellung nach Auslösung.",
+        "metrics": {
+         "Laststrom": "0 A",
+         "Zustand": "Ausgelöst"
+        },
+        "active": [
+         "r"
+        ]
+       },
+       {
+        "title": "Fehler beseitigt",
+        "description": "Erst nach fachgerechter Fehlerklärung und Freigabe wieder in Betrieb nehmen.",
+        "metrics": {
+         "Differenz": "0 mA",
+         "Zustand": "Modellbetrieb"
+        },
+        "active": [
+         "s",
+         "r",
+         "l",
+         "n"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

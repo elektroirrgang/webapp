@@ -1,0 +1,150 @@
+{
+ "titel": "Stromverbrauch und Kosten",
+ "frage": "Was kostet eine Leuchte oder ein Gerät bei täglicher Nutzung?",
+ "expected": {
+  "energy": 15,
+  "cost": 4.8
+ },
+ "block": {
+  "blockId": "b17",
+  "initialState": {
+   "power": 100,
+   "hours": 5,
+   "days": 30,
+   "price": 0.32
+  },
+  "derived": {
+   "energy": {
+    "function": "energy.cost.v1",
+    "args": {
+     "powerW": {
+      "state": "power"
+     },
+     "hoursPerDay": {
+      "state": "hours"
+     },
+     "days": {
+      "state": "days"
+     },
+     "priceEurKwh": {
+      "state": "price"
+     }
+    },
+    "output": "energy"
+   },
+   "cost": {
+    "function": "energy.cost.v1",
+    "args": {
+     "powerW": {
+      "state": "power"
+     },
+     "hoursPerDay": {
+      "state": "hours"
+     },
+     "days": {
+      "state": "days"
+     },
+     "priceEurKwh": {
+      "state": "price"
+     }
+    },
+    "output": "cost"
+   }
+  },
+  "root": {
+   "id": "karte",
+   "type": "Card",
+   "props": {
+    "title": "Stromverbrauch und Kosten"
+   },
+   "children": [
+    {
+     "id": "c-power",
+     "type": "Slider",
+     "props": {
+      "label": "Leistung",
+      "stateKey": "power",
+      "min": 0,
+      "max": 3000,
+      "step": 10,
+      "unit": "W"
+     }
+    },
+    {
+     "id": "c-hours",
+     "type": "Slider",
+     "props": {
+      "label": "Betriebszeit pro Tag",
+      "stateKey": "hours",
+      "min": 0,
+      "max": 24,
+      "step": 0.5,
+      "unit": "h"
+     }
+    },
+    {
+     "id": "c-days",
+     "type": "Slider",
+     "props": {
+      "label": "Zeitraum",
+      "stateKey": "days",
+      "min": 1,
+      "max": 365,
+      "step": 1,
+      "unit": "Tage"
+     }
+    },
+    {
+     "id": "c-price",
+     "type": "Slider",
+     "props": {
+      "label": "Arbeitspreis",
+      "stateKey": "price",
+      "min": 0.1,
+      "max": 0.6,
+      "step": 0.01,
+      "unit": "€/kWh"
+     }
+    },
+    {
+     "id": "formel",
+     "type": "Text",
+     "props": {
+      "value": "E = P / 1000 · t · Tage; Kosten = E · Preis"
+     }
+    },
+    {
+     "id": "werte",
+     "type": "Row",
+     "props": {},
+     "children": [
+      {
+       "id": "m-energy",
+       "type": "Metric",
+       "props": {
+        "label": "Energie",
+        "value": {
+         "derived": "energy"
+        },
+        "unit": "kWh",
+        "decimals": 2
+       }
+      },
+      {
+       "id": "m-cost",
+       "type": "Metric",
+       "props": {
+        "label": "Kosten",
+        "value": {
+         "derived": "cost"
+        },
+        "unit": "€",
+        "decimals": 2
+       }
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

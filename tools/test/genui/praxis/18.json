@@ -1,0 +1,297 @@
+{
+ "titel": "Reihen- und Parallelschaltung",
+ "frage": "Zeige zwei Widerstände, deren Schaltungsart ich ändern kann.",
+ "expected": {
+  "totalR": 6.6666666667,
+  "totalI": 1.8
+ },
+ "block": {
+  "blockId": "b18",
+  "initialState": {
+   "mode": "Parallel",
+   "r1": 10,
+   "r2": 20,
+   "voltage": 12
+  },
+  "derived": {
+   "totalR": {
+    "function": "electrical.resistors.v1",
+    "args": {
+     "mode": {
+      "state": "mode"
+     },
+     "r1": {
+      "state": "r1"
+     },
+     "r2": {
+      "state": "r2"
+     },
+     "voltageV": {
+      "state": "voltage"
+     }
+    },
+    "output": "totalR"
+   },
+   "totalI": {
+    "function": "electrical.resistors.v1",
+    "args": {
+     "mode": {
+      "state": "mode"
+     },
+     "r1": {
+      "state": "r1"
+     },
+     "r2": {
+      "state": "r2"
+     },
+     "voltageV": {
+      "state": "voltage"
+     }
+    },
+    "output": "totalI"
+   },
+   "u1": {
+    "function": "electrical.resistors.v1",
+    "args": {
+     "mode": {
+      "state": "mode"
+     },
+     "r1": {
+      "state": "r1"
+     },
+     "r2": {
+      "state": "r2"
+     },
+     "voltageV": {
+      "state": "voltage"
+     }
+    },
+    "output": "u1"
+   },
+   "u2": {
+    "function": "electrical.resistors.v1",
+    "args": {
+     "mode": {
+      "state": "mode"
+     },
+     "r1": {
+      "state": "r1"
+     },
+     "r2": {
+      "state": "r2"
+     },
+     "voltageV": {
+      "state": "voltage"
+     }
+    },
+    "output": "u2"
+   },
+   "i1": {
+    "function": "electrical.resistors.v1",
+    "args": {
+     "mode": {
+      "state": "mode"
+     },
+     "r1": {
+      "state": "r1"
+     },
+     "r2": {
+      "state": "r2"
+     },
+     "voltageV": {
+      "state": "voltage"
+     }
+    },
+    "output": "i1"
+   },
+   "i2": {
+    "function": "electrical.resistors.v1",
+    "args": {
+     "mode": {
+      "state": "mode"
+     },
+     "r1": {
+      "state": "r1"
+     },
+     "r2": {
+      "state": "r2"
+     },
+     "voltageV": {
+      "state": "voltage"
+     }
+    },
+    "output": "i2"
+   }
+  },
+  "root": {
+   "id": "karte",
+   "type": "Card",
+   "props": {
+    "title": "Reihen- und Parallelschaltung"
+   },
+   "children": [
+    {
+     "id": "c-mode",
+     "type": "Select",
+     "props": {
+      "label": "Schaltung",
+      "stateKey": "mode",
+      "options": [
+       {
+        "label": "Reihe",
+        "value": "Reihe"
+       },
+       {
+        "label": "Parallel",
+        "value": "Parallel"
+       }
+      ]
+     }
+    },
+    {
+     "id": "c-r1",
+     "type": "Slider",
+     "props": {
+      "label": "R1",
+      "stateKey": "r1",
+      "min": 1,
+      "max": 100,
+      "step": 1,
+      "unit": "Ω"
+     }
+    },
+    {
+     "id": "c-r2",
+     "type": "Slider",
+     "props": {
+      "label": "R2",
+      "stateKey": "r2",
+      "min": 1,
+      "max": 100,
+      "step": 1,
+      "unit": "Ω"
+     }
+    },
+    {
+     "id": "c-voltage",
+     "type": "Slider",
+     "props": {
+      "label": "Spannung",
+      "stateKey": "voltage",
+      "min": 0,
+      "max": 48,
+      "step": 1,
+      "unit": "V"
+     }
+    },
+    {
+     "id": "formel",
+     "type": "Text",
+     "props": {
+      "value": "Reihe: Rges = R1 + R2; Parallel: Rges = R1 · R2 / (R1 + R2); I = U / Rges"
+     }
+    },
+    {
+     "id": "werte",
+     "type": "Row",
+     "props": {},
+     "children": [
+      {
+       "id": "m-totalR",
+       "type": "Metric",
+       "props": {
+        "label": "Gesamtwiderstand",
+        "value": {
+         "derived": "totalR"
+        },
+        "unit": "Ω",
+        "decimals": 2
+       }
+      },
+      {
+       "id": "m-totalI",
+       "type": "Metric",
+       "props": {
+        "label": "Gesamtstrom",
+        "value": {
+         "derived": "totalI"
+        },
+        "unit": "A",
+        "decimals": 2
+       }
+      },
+      {
+       "id": "m-u1",
+       "type": "Metric",
+       "props": {
+        "label": "U1",
+        "value": {
+         "derived": "u1"
+        },
+        "unit": "V",
+        "decimals": 2
+       }
+      },
+      {
+       "id": "m-u2",
+       "type": "Metric",
+       "props": {
+        "label": "U2",
+        "value": {
+         "derived": "u2"
+        },
+        "unit": "V",
+        "decimals": 2
+       }
+      },
+      {
+       "id": "m-i1",
+       "type": "Metric",
+       "props": {
+        "label": "I1",
+        "value": {
+         "derived": "i1"
+        },
+        "unit": "A",
+        "decimals": 2
+       }
+      },
+      {
+       "id": "m-i2",
+       "type": "Metric",
+       "props": {
+        "label": "I2",
+        "value": {
+         "derived": "i2"
+        },
+        "unit": "A",
+        "decimals": 2
+       }
+      }
+     ]
+    },
+    {
+     "id": "bild",
+     "type": "Schematic",
+     "props": {
+      "kind": "resistors",
+      "values": {
+       "mode": {
+        "state": "mode"
+       },
+       "r1": {
+        "state": "r1"
+       },
+       "r2": {
+        "state": "r2"
+       },
+       "voltageV": {
+        "state": "voltage"
+       }
+      }
+     }
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "titel": "Stromstoßschalter",
+ "frage": "Zeige, was bei wiederholtem Tasterdruck passiert.",
+ "expected": null,
+ "block": {
+  "blockId": "b08",
+  "initialState": {
+   "an": false,
+   "impulse": 0
+  },
+  "derived": {},
+  "root": {
+   "id": "karte",
+   "type": "Card",
+   "props": {
+    "title": "Stromstoßschalter"
+   },
+   "children": [
+    {
+     "id": "bild",
+     "type": "Schematic",
+     "props": {
+      "kind": "impulse",
+      "values": {
+       "on": {
+        "state": "an"
+       }
+      }
+     }
+    },
+    {
+     "id": "w",
+     "type": "Row",
+     "props": {},
+     "children": [
+      {
+       "id": "m-imp",
+       "type": "Metric",
+       "props": {
+        "label": "Impulse",
+        "value": {
+         "state": "impulse"
+        },
+        "unit": "",
+        "decimals": 0
+       }
+      },
+      {
+       "id": "m-zust",
+       "type": "Metric",
+       "props": {
+        "label": "Licht an",
+        "value": {
+         "state": "an"
+        },
+        "unit": "",
+        "decimals": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "taster",
+     "type": "Button",
+     "props": {
+      "label": "Tasterimpuls auslösen",
+      "action": {
+       "type": "update",
+       "toggle": [
+        "an"
+       ],
+       "add": {
+        "impulse": 1
+       }
+      }
+     }
+    }
+   ]
+  }
+ }
+}

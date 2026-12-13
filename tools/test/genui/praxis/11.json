@@ -1,0 +1,157 @@
+{
+ "titel": "PV, Hausverbrauch und Netzbezug",
+ "frage": "Zeige, wie PV, Verbrauch und Batterie den Netzbezug verändern.",
+ "expected": null,
+ "block": {
+  "blockId": "b11",
+  "initialState": {
+   "pv": 4.2,
+   "load": 3.2,
+   "battery": -0.5
+  },
+  "derived": {
+   "grid": {
+    "function": "energy.flow.v1",
+    "args": {
+     "pvKw": {
+      "state": "pv"
+     },
+     "loadKw": {
+      "state": "load"
+     },
+     "batteryKw": {
+      "state": "battery"
+     }
+    },
+    "output": "grid"
+   },
+   "import": {
+    "function": "energy.flow.v1",
+    "args": {
+     "pvKw": {
+      "state": "pv"
+     },
+     "loadKw": {
+      "state": "load"
+     },
+     "batteryKw": {
+      "state": "battery"
+     }
+    },
+    "output": "import"
+   },
+   "export": {
+    "function": "energy.flow.v1",
+    "args": {
+     "pvKw": {
+      "state": "pv"
+     },
+     "loadKw": {
+      "state": "load"
+     },
+     "batteryKw": {
+      "state": "battery"
+     }
+    },
+    "output": "export"
+   }
+  },
+  "root": {
+   "id": "karte",
+   "type": "Card",
+   "props": {
+    "title": "PV, Hausverbrauch und Netzbezug"
+   },
+   "children": [
+    {
+     "id": "c-pv",
+     "type": "Slider",
+     "props": {
+      "label": "PV-Leistung",
+      "stateKey": "pv",
+      "min": 0,
+      "max": 10,
+      "step": 0.1,
+      "unit": "kW"
+     }
+    },
+    {
+     "id": "c-load",
+     "type": "Slider",
+     "props": {
+      "label": "Hausverbrauch",
+      "stateKey": "load",
+      "min": 0,
+      "max": 12,
+      "step": 0.1,
+      "unit": "kW"
+     }
+    },
+    {
+     "id": "c-battery",
+     "type": "Slider",
+     "props": {
+      "label": "Batterieleistung",
+      "stateKey": "battery",
+      "min": -3,
+      "max": 3,
+      "step": 0.1,
+      "unit": "kW"
+     }
+    },
+    {
+     "id": "bild",
+     "type": "Schematic",
+     "props": {
+      "kind": "energyFlow",
+      "values": {
+       "pvKw": {
+        "state": "pv"
+       },
+       "batteryKw": {
+        "state": "battery"
+       },
+       "loadKw": {
+        "state": "load"
+       },
+       "gridKw": {
+        "derived": "grid"
+       }
+      }
+     }
+    },
+    {
+     "id": "w",
+     "type": "Row",
+     "props": {},
+     "children": [
+      {
+       "id": "m-imp",
+       "type": "Metric",
+       "props": {
+        "label": "Netzbezug",
+        "value": {
+         "derived": "import"
+        },
+        "unit": "kW",
+        "decimals": 2
+       }
+      },
+      {
+       "id": "m-exp",
+       "type": "Metric",
+       "props": {
+        "label": "Einspeisung",
+        "value": {
+         "derived": "export"
+        },
+        "unit": "kW",
+        "decimals": 2
+       }
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

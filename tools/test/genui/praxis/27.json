@@ -1,0 +1,70 @@
+{
+ "titel": "Arbeits- und Prüfcheckliste",
+ "frage": "Erstelle eine abhakbare Checkliste für die Übergabe eines Stromkreises.",
+ "expected": null,
+ "block": {
+  "blockId": "b27",
+  "initialState": {
+   "p0": false,
+   "p1": false,
+   "p2": false,
+   "p3": false,
+   "p4": false,
+   "p5": false,
+   "p6": false
+  },
+  "derived": {},
+  "root": {
+   "id": "karte",
+   "type": "Card",
+   "props": {
+    "title": "Arbeits- und Prüfcheckliste"
+   },
+   "children": [
+    {
+     "id": "liste",
+     "type": "Checklist",
+     "props": {
+      "items": [
+       {
+        "label": "Auftrag und betroffene Anlage eindeutig zugeordnet",
+        "stateKey": "p0"
+       },
+       {
+        "label": "Prüfumfang fachlich festgelegt",
+        "stateKey": "p1"
+       },
+       {
+        "label": "Sichtprüfung dokumentiert",
+        "stateKey": "p2"
+       },
+       {
+        "label": "Erforderliche Messungen durch Fachkraft dokumentiert",
+        "stateKey": "p3"
+       },
+       {
+        "label": "Funktionsprüfung dokumentiert",
+        "stateKey": "p4"
+       },
+       {
+        "label": "Abweichungen erfasst und bearbeitet",
+        "stateKey": "p5"
+       },
+       {
+        "label": "Unterlagen und Freigabestatus übergeben",
+        "stateKey": "p6"
+       }
+      ]
+     }
+    },
+    {
+     "id": "hinweis",
+     "type": "Text",
+     "props": {
+      "value": "Abgehakt heißt dokumentiert – keine Freigabe."
+     }
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "titel": "Rollladen: Position und Sonnenschutz",
+ "frage": "Zeige einen Rollladen mit Position und Fahrbefehlen.",
+ "expected": null,
+ "block": {
+  "blockId": "b25",
+  "initialState": {
+   "position": 40
+  },
+  "derived": {},
+  "root": {
+   "id": "karte",
+   "type": "Card",
+   "props": {
+    "title": "Rollladen: Position und Sonnenschutz"
+   },
+   "children": [
+    {
+     "id": "bild",
+     "type": "Schematic",
+     "props": {
+      "kind": "shutter",
+      "values": {
+       "position": {
+        "state": "position"
+       }
+      }
+     }
+    },
+    {
+     "id": "c-position",
+     "type": "Slider",
+     "props": {
+      "label": "Geschlossen-Anteil",
+      "stateKey": "position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+     }
+    },
+    {
+     "id": "presets",
+     "type": "Row",
+     "props": {},
+     "children": [
+      {
+       "id": "p0",
+       "type": "Button",
+       "props": {
+        "label": "Auf",
+        "action": {
+         "type": "setState",
+         "values": {
+          "position": 0
+         }
+        }
+       }
+      },
+      {
+       "id": "p1",
+       "type": "Button",
+       "props": {
+        "label": "Sonnenschutz",
+        "action": {
+         "type": "setState",
+         "values": {
+          "position": 65
+         }
+        }
+       }
+      },
+      {
+       "id": "p2",
+       "type": "Button",
+       "props": {
+        "label": "Zu",
+        "action": {
+         "type": "setState",
+         "values": {
+          "position": 100
+         }
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

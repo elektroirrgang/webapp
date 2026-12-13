@@ -1,0 +1,101 @@
+{
+ "titel": "Wechselschaltung: Schaltlogik",
+ "frage": "Lass mich zwei Schalter umlegen und die Lampe beobachten.",
+ "expected": null,
+ "block": {
+  "blockId": "b07",
+  "initialState": {
+   "a": "Pfad 1",
+   "b": "Pfad 2"
+  },
+  "derived": {
+   "an": {
+    "function": "logic.twoWay.v1",
+    "args": {
+     "a": {
+      "state": "a"
+     },
+     "b": {
+      "state": "b"
+     }
+    },
+    "output": "on"
+   }
+  },
+  "root": {
+   "id": "karte",
+   "type": "Card",
+   "props": {
+    "title": "Wechselschaltung: Schaltlogik"
+   },
+   "children": [
+    {
+     "id": "c-a",
+     "type": "Select",
+     "props": {
+      "label": "Schalter A",
+      "stateKey": "a",
+      "options": [
+       {
+        "label": "Pfad 1",
+        "value": "Pfad 1"
+       },
+       {
+        "label": "Pfad 2",
+        "value": "Pfad 2"
+       }
+      ]
+     }
+    },
+    {
+     "id": "c-b",
+     "type": "Select",
+     "props": {
+      "label": "Schalter B",
+      "stateKey": "b",
+      "options": [
+       {
+        "label": "Pfad 1",
+        "value": "Pfad 1"
+       },
+       {
+        "label": "Pfad 2",
+        "value": "Pfad 2"
+       }
+      ]
+     }
+    },
+    {
+     "id": "bild",
+     "type": "Schematic",
+     "props": {
+      "kind": "twoWay",
+      "values": {
+       "a": {
+        "state": "a"
+       },
+       "b": {
+        "state": "b"
+       },
+       "on": {
+        "derived": "an"
+       }
+      }
+     }
+    },
+    {
+     "id": "m-licht",
+     "type": "Metric",
+     "props": {
+      "label": "Licht an",
+      "value": {
+       "derived": "an"
+      },
+      "unit": "",
+      "decimals": 0
+     }
+    }
+   ]
+  }
+ }
+}
