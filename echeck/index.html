@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.363">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.364">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -10836,6 +10836,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-dfh{display:flex;gap:8px;align-items:flex-start;background:#FDF0D5;color:#5C3B00;border-radius:12px;padding:10px 12px;font-size:13px}
     @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .elio-dfh{background:#3D2E10;color:#F6D58E} }
     :root[data-theme="dark"] .elio-dfh{background:#3D2E10;color:#F6D58E}
+    .elio-fgesp{display:flex;align-items:center;gap:6px;font-size:12px;color:#9A5B00}.elio-fgesp::before{content:"";width:7px;height:7px;border-radius:4px;background:#F59E0B;flex:none}
+    .elio-df-pwf{color:#B4232F!important;margin:10px 0 0!important}
+    @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .elio-fgesp{color:#F6C15B} }
     /* Berichtsheft (Azubis) – Aufbau und Gelb wie die Ezubis-App; gefüllte Flächen, Auswahl als Tonfläche, keine Rahmen */
     .elio-bh{--bhg:#F4D300;--bhton:rgba(225,29,47,.12);--bhtxt:#B4232F;flex:1;min-height:0;overflow:auto;padding:4px 14px 40px;display:flex;flex-direction:column;gap:10px;scrollbar-gutter:stable}
     .elio-bh>*{flex:none}
@@ -12189,7 +12192,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
        über der Tastatur – keine Slide-Animation, kein durchblitzender Hintergrund. */
     html:where(:not(.elio-popout)).elio-seite,html:where(:not(.elio-popout)).elio-seite body {overflow:hidden;height:100%;position:static}
     /* Vorschau angehängter Dateien (#pv, mit Menü/Scrim) darf nicht mit ausgeblendet werden (Max 13.12.2026: Tippen auf eine Datei tat mobil nichts) */
-    html:where(:not(.elio-popout)).elio-seite body>*:not(#elio-root):not(#fwPop):not(#fwBg):not(#pv) {display:none!important}
+    html:where(:not(.elio-popout)).elio-seite body>*:not(#elio-root):not(#fwPop):not(#fwBg):not(#pv):not(#elio-dlg):not(#elio-dscrim) {display:none!important}
     html:where(:not(.elio-popout)).elio-seite body.pv-elio>#scrim,html:where(:not(.elio-popout)).elio-seite body.pv-elio>#menu {display:revert!important}
     html:where(:not(.elio-popout)).elio-seite #elio-root {position:static}
     html:where(:not(.elio-popout)).elio-seite .elio-back {display:none!important}
@@ -13211,12 +13214,12 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       r.readAsDataURL(f); return; }
     /* Word, alte Office-Formate, OpenOffice, E-Mail, Kontakt, GAEB, ETS-Projekt, ZIP (src/elio/module/dateiformate.js) */
     if(typeof elioDfKann==="function"&&elioDfKann(ext)){ if(size>50*1024*1024){ e.hinweis="Datei zu groß zum Lesen (über 50 MB)."; res(e); return; }
-      elioDfLesen(f,ext).then(x=>{ if(x){ e.lesen=x.lesen||""; e.art=x.art||""; if(x.hinweis) e.hinweis=x.hinweis; if(x.pdfs&&x.pdfs.length) e.pdfs=x.pdfs; if(x.bilder&&x.bilder.length) e.bilder=x.bilder; } res(e); }); return; }
+      elioDfLesen(f,ext).then(x=>{ if(x){ if(x.gesperrt){ e.gesperrt=true; e._f=f; e.art=x.art||""; e.hinweis=x.hinweis||""; res(e); return; } e.lesen=x.lesen||""; e.art=x.art||""; if(x.hinweis) e.hinweis=x.hinweis; if(x.pdfs&&x.pdfs.length) e.pdfs=x.pdfs; if(x.bilder&&x.bilder.length) e.bilder=x.bilder; } res(e); }); return; }
     res(e); /* sonstige: nur Name (noch nicht auslesbar) */
   }); }
   function elioDatei(){ elioPop(null);
     const inp=document.createElement("input"); inp.type="file"; inp.multiple=true;
-    inp.onchange=()=>{ Array.from(inp.files||[]).forEach(f=>{ elioDateiAufnehmen(f).then(e=>{ ELIO.dateien.push(e); elioFiles(); elioRunter(); }); }); };
+    inp.onchange=()=>{ Array.from(inp.files||[]).forEach(f=>{ elioDateiAufnehmen(f).then(e=>{ ELIO.dateien.push(e); elioFiles(); elioRunter(); if(e.gesperrt&&typeof elioDfPwAuf==="function") elioDfPwAuf(ELIO.dateien.length-1); }); }); };
     inp.click(); }
   /* Dateityp -> Kürzel + Farbe fürs Icon-Kästchen */
   /* Typ-Symbole (farbige Glyphen wie bei ChatGPT) */
@@ -13240,12 +13243,12 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   function elioDateiTyp(name){ const e=(String(name||"").split(".").pop()||"").toLowerCase(); const m=ELIO_FMAP[e]||[G_FILE,"#64748B"]; return {svg:m[0],farbe:m[1]}; }
   function elioFiles(){ const el=document.getElementById("elio-files"); if(!el) return;
     el.innerHTML=ELIO.dateien.map((d,i)=>{ const t=elioDateiTyp(d.name);
-      return `<div class="elio-file" data-elio="dateivoll" data-i="${i}" role="button" title="Vorschau"><span class="fic" style="color:${t.farbe}">${t.svg}</span><button class="fx" data-elio="dateiweg" data-i="${i}" aria-label="Entfernen">${XMINI}</button><span class="fmeta"><b>${esc0(d.name)}</b></span></div>`; }).join(""); elioHat(); }
+      return `<div class="elio-file" data-elio="dateivoll" data-i="${i}" role="button" title="Vorschau"><span class="fic" style="color:${t.farbe}">${t.svg}</span><button class="fx" data-elio="dateiweg" data-i="${i}" aria-label="Entfernen">${XMINI}</button><span class="fmeta"><b>${esc0(d.name)}</b>${d.gesperrt?`<small class="elio-fgesp">Passwort nötig</small>`:""}</span></div>`; }).join(""); elioHat(); }
   /* Dateien anhaengen (von Drag&Drop); Bilder -> Vorschau, Rest -> Datei-Karte */
   function elioAnhaengen(list){ const fs=Array.from(list||[]); if(!fs.length) return;
     fs.forEach(f=>{ const t=(f&&f.type)||"";
       if(t.indexOf("image/")===0){ elioBildAufnehmen(f).then(url=>{ if(url){ ELIO.bilder.push(url); elioThumbs(); elioRunter(); } }); }
-      else { elioDateiAufnehmen(f).then(e=>{ ELIO.dateien.push(e); elioFiles(); elioRunter(); }); }
+      else { elioDateiAufnehmen(f).then(e=>{ ELIO.dateien.push(e); elioFiles(); elioRunter(); if(e.gesperrt&&typeof elioDfPwAuf==="function") elioDfPwAuf(ELIO.dateien.length-1); }); }
     }); }
   /* Drag&Drop: Dateien ins Fenster ziehen (v. a. Desktop) */
   function elioDnD(){ const p=document.getElementById("elio-panel"); if(!p||p._dnd) return; p._dnd=1; let tief=0;
@@ -13380,7 +13383,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   function elioSichern(){ if(!ELIO.verlauf.length) return; if(ELIO.chatId&&elioWegAlle()[String(ELIO.chatId)]) return;   /* gelöschte Chats nie wieder anlegen */
     const id=ELIO.chatId||("c"+Date.now()); ELIO.chatId=id;
     const erste=ELIO.verlauf.find(m=>m.von==="ich"); const titel=((erste&&elioBezugTeil(erste.text)[0])||"Gespräch").slice(0,48)||"Foto-Frage";
-    const verlauf=ELIO.verlauf.filter(m=>!m.lade).map(m=>({von:m.von,text:(m.von==="elio")?(m.voll||m.text):m.text,quellen:m.quellen||null,aktion:m.aktion||null,ausgaben:m.ausgaben||null,karten:m.karten||null,schritte:m.schritte||null,dauer:m.dauer||null,abgebrochen:!!m.abgebrochen,z:m.z||null,bew:m.bew||null,bewGrund:m.bewGrund||null,rmId:m.rmId||null,reakt:m.reakt||null,reaktElio:m.reaktElio||null,bilder:m.bilder||null,dateien:m.dateien?m.dateien.map(d=>{ const {pdfs,bilder,...r}=d||{}; return r; }):null,fehler:!!m.fehler,zustimmung:!!m.zustimmung,vorschau:!!m.vorschau,gu:m.gu||null}));
+    const verlauf=ELIO.verlauf.filter(m=>!m.lade).map(m=>({von:m.von,text:(m.von==="elio")?(m.voll||m.text):m.text,quellen:m.quellen||null,aktion:m.aktion||null,ausgaben:m.ausgaben||null,karten:m.karten||null,schritte:m.schritte||null,dauer:m.dauer||null,abgebrochen:!!m.abgebrochen,z:m.z||null,bew:m.bew||null,bewGrund:m.bewGrund||null,rmId:m.rmId||null,reakt:m.reakt||null,reaktElio:m.reaktElio||null,bilder:m.bilder||null,dateien:m.dateien?m.dateien.map(d=>{ const {pdfs,bilder,_f,...r}=d||{}; return r; }):null,fehler:!!m.fehler,zustimmung:!!m.zustimmung,vorschau:!!m.vorschau,gu:m.gu||null}));
     const alt=ELIO.chats.find(c=>c.id===id), ger=Array.from(new Set([...((alt&&alt.geraete)||[]),elioGeraet()]));
     /* Nur wenn sich wirklich etwas geändert hat, rückt der Chat nach oben (Max 11.12.2026: beim bloßen Wechseln sprang die Liste) */
     const sigV=V=>JSON.stringify((V||[]).map(m=>[m.von,m.text||"",(m.bilder||[]).length,(m.dateien||[]).length,(m.ausgaben||[]).length])), gleich=!!alt&&sigV(alt.verlauf)===sigV(verlauf), bezGleich=!!alt&&JSON.stringify(alt.bezug||null)===JSON.stringify(ELIO.bezug||null);
@@ -15416,7 +15419,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(!_elioDfXlsP) _elioDfXlsP=new Promise((ok,no)=>{ const s=document.createElement("script"); s.src=new URL("../vendor/xlsx-core-0.18.5.min.js",document.baseURI).href;
       s.onload=()=>ok(window.XLSX); s.onerror=()=>{ _elioDfXlsP=null; no(new Error("xlsx")); }; document.head.appendChild(s); });
     return _elioDfXlsP; }
-  async function elioDfZip(bytes){ const Z=await elioZipLib(), rd=new Z.ZipReader(new Z.Uint8ArrayReader(bytes)), E=await rd.getEntries(); const by={};
+  async function elioDfZip(bytes,opt){ const Z=await elioZipLib(), rd=new Z.ZipReader(new Z.Uint8ArrayReader(bytes),opt||{}), E=await rd.getEntries(); const by={};
     E.forEach(e=>{ by[e.filename.replace(/^\//,"")]=e; });
     return {Z,rd,E,by,txt:async n=>by[n]&&!by[n].directory?await by[n].getData(new Z.TextWriter()):"",bin:async e=>await e.getData(new Z.Uint8ArrayWriter())}; }
   const elioDfB64=u=>{ let s=""; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(s); };
@@ -15498,12 +15501,26 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     const lang=elioDfTags(doc,"Item").slice(0,60).map(it=>{ const d=txt(elioDfTags(it,"DetailTxt")[0])||txt(elioDfTags(it,"CompleteText")[0]); return d&&d.length>160?`- **${oz(it)}:** ${d.slice(0,900)}`:""; }).filter(Boolean);
     return {lesen:elioDfKurz((kopf?`**Projekt:** ${kopf}\n\n`:"")+`**${R.length} Positionen**\n\n`+elioDfTabelle([["OZ","Menge","Einheit","Kurztext"],...R],500,4)+(lang.length?"\n\n## Langtexte (Auszug)\n\n"+lang.join("\n"):"")),art:"GAEB-Leistungsverzeichnis"}; }
   /* ---- ETS-Projekt (knxproj): Gruppenadressen, Geräte, Gebäude ---- */
-  async function elioDfKnx(bytes){ const A=await elioDfZip(bytes); let pz=null, P=null, hinweis="";
+  /* ETS-Passwort → ZIP-Passwort: ab ETS6 (Schema 21) PBKDF2-HMAC-SHA256 über das Passwort in UTF-16LE, Salz „21.project.ets.knx.org“,
+     65536 Runden, 32 Byte, Base64 (wie die Bibliothek xknxproject); ältere ETS nehmen das Passwort direkt. Bleibt nur im Speicher. */
+  async function elioDfKnxZipPw(pw,schema){ if(!(schema>=21)) return pw;
+    const enc=new Uint8Array(pw.length*2); for(let i=0;i<pw.length;i++){ const c=pw.charCodeAt(i); enc[2*i]=c&255; enc[2*i+1]=c>>8; }
+    const key=await crypto.subtle.importKey("raw",enc,"PBKDF2",false,["deriveBits"]);
+    const bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:new TextEncoder().encode("21.project.ets.knx.org"),iterations:65536},key,256);
+    return btoa(String.fromCharCode(...new Uint8Array(bits))); }
+  async function elioDfKnx(bytes,passwort){ const A=await elioDfZip(bytes); let pz=null, P=null, hinweis="";
     const proj=A.E.find(e=>/^P-[0-9A-F]+\/0\.xml$/i.test(e.filename));
     if(proj){ P={txt:A.txt, pfad:proj.filename.replace(/0\.xml$/,"")}; }
     else { const inner=A.E.find(e=>/^P-[0-9A-F]+\.zip$/i.test(e.filename));
-      if(inner){ if(inner.encrypted){ hinweis="Das ETS-Projekt ist mit einem Passwort geschützt – Elio kann es so nicht lesen. In der ETS ohne Passwort exportieren oder die Gruppenadressen als CSV/XML exportieren."; }
-        else { pz=await elioDfZip(await A.bin(inner)); const f=pz.E.find(e=>/(^|\/)0\.xml$/.test(e.filename)); if(f) P={txt:pz.txt,pfad:f.filename.replace(/0\.xml$/,"")}; } } }
+      if(inner){ const innen=await A.bin(inner);
+        let probe=await elioDfZip(innen); const geschuetzt=probe.E.some(e=>e.encrypted); await probe.rd.close();
+        if(geschuetzt&&!passwort){ await A.rd.close(); return {lesen:"",art:"ETS-Projekt",gesperrt:true,hinweis:"Mit Passwort geschützt – zum Entsperren die Datei antippen."}; }
+        if(geschuetzt){ const m=/project\/(\d+)/.exec(await A.txt("knx_master.xml")), schema=m?+m[1]:21;
+          pz=await elioDfZip(innen,{password:await elioDfKnxZipPw(passwort,schema)});
+          const f0=pz.E.find(e=>/(^|\/)0\.xml$/.test(e.filename));
+          try{ if(f0) await pz.txt(f0.filename); }catch(e){ await pz.rd.close(); await A.rd.close(); return {lesen:"",art:"ETS-Projekt",gesperrt:true,falsch:true,hinweis:"Das Passwort stimmt nicht."}; } }
+        else pz=await elioDfZip(innen);
+        const f=pz.E.find(e=>/(^|\/)0\.xml$/.test(e.filename)); if(f) P={txt:pz.txt,pfad:f.filename.replace(/0\.xml$/,"")}; } }
     if(!P){ await A.rd.close(); return {lesen:"_(Projekt nicht lesbar)_",art:"ETS-Projekt",hinweis:hinweis||"Im ETS-Projekt wurden keine Projektdaten gefunden."}; }
     const doc=elioDfXml(await P.txt(P.pfad+"0.xml")), info=elioDfXml(await P.txt(P.pfad+"project.xml"));
     const pname=((elioDfTags(info,"ProjectInformation")[0]||{getAttribute:()=>""}).getAttribute("Name"))||"";
@@ -15554,14 +15571,25 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(ext==="eml") return elioDfEml(bytes);
     if(ext==="vcf") return elioDfVcf(bytes);
     if(ELIO_DF_GAEB.test(ext)) return elioDfGaeb(bytes,ext);
-    if(ext==="knxproj") return elioDfKnx(bytes);
+    if(ext==="knxproj") return elioDfKnx(bytes,arguments[2]);
     if(ext==="zip") return elioDfZipArchiv(bytes);
     return null; }
   async function elioDfLesen(f,ext){ try{ const bytes=new Uint8Array(await f.arrayBuffer()); return await elioDfLesenBytes(bytes,ext); }catch(e){ console.warn("Datei lesen",ext,e); return {lesen:"",art:ext.toUpperCase(),hinweis:"Die Datei konnte nicht gelesen werden ("+(e&&e.message||e)+")."}; } }
   /* Vorschau im Chat/Seitenbereich: derselbe Satz wie Elios Antworten (Überschriften, Listen, Tabellen) */
   function elioDfVorschau(d){ return `<div class="elio-txt elio-dfv">${d.hinweis?`<p class="elio-dfh">${esc0(d.hinweis)}</p>`:""}${elioAbsatz0(d.lesen||"")}</div>`; }
   /* Für die automatischen Tests */
-  window.ElioDateiLesen=async(name,bytes)=>{ const ext=(String(name).split(".").pop()||"").toLowerCase(); const r=await elioDfLesenBytes(new Uint8Array(bytes),ext); return r&&{lesen:r.lesen,art:r.art,hinweis:r.hinweis||"",pdfs:(r.pdfs||[]).length,bilder:(r.bilder||[]).length}; };
+  window.ElioDateiLesen=async(name,bytes,pw)=>{ const ext=(String(name).split(".").pop()||"").toLowerCase(); const r=await elioDfLesenBytes(new Uint8Array(bytes),ext,pw); return r&&{lesen:r.lesen,art:r.art,hinweis:r.hinweis||"",gesperrt:!!r.gesperrt,falsch:!!r.falsch,pdfs:(r.pdfs||[]).length,bilder:(r.bilder||[]).length}; };
+  /* Passwort-Dialog für geschützte ETS-Projekte (im Stil der App-Dialoge). Das Passwort wird nicht gespeichert und nie an die KI geschickt. */
+  function elioDfPwAuf(i){ const d=ELIO.dateien[+i]; if(!d) return;
+    elioAppDlg("ETS-Projekt entsperren",`<p class="meta" style="margin:0 0 14px">„${esc0(d.name)}“ ist mit einem Projektpasswort geschützt. Das Passwort bleibt auf diesem Gerät und wird nicht gespeichert.</p>
+      <div class="tf fl"><input id="elio-df-pw" type="password" autocomplete="off" placeholder=" " data-i="${+i}"><label for="elio-df-pw">Projektpasswort</label></div><p class="meta elio-df-pwf" id="elio-df-pwf" hidden></p>`,
+      `<button class="btn-text" data-elio="dlgzu">Abbrechen</button><button class="btn-text" data-elio="dfpwok" data-i="${+i}">Entsperren</button>`);
+    const inp=document.getElementById("elio-df-pw"); if(inp) inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); elioDfPwOk(i); } }); }
+  async function elioDfPwOk(i){ const d=ELIO.dateien[+i], inp=document.getElementById("elio-df-pw"), fe=document.getElementById("elio-df-pwf"), k=document.querySelector('#elio-dlg [data-elio="dfpwok"]'); if(!d||!inp||!d._f) return;
+    const pw=inp.value; if(!pw){ inp.focus(); return; } if(k){ k.disabled=true; k.textContent="Entsperrt …"; }
+    let r=null; try{ r=await elioDfLesenBytes(new Uint8Array(await d._f.arrayBuffer()),"knxproj",pw); }catch(e){ r={gesperrt:true,falsch:true}; }
+    if(!r||r.gesperrt){ if(k){ k.disabled=false; k.textContent="Entsperren"; } if(fe){ fe.hidden=false; fe.textContent=r&&r.falsch?"Das Passwort stimmt nicht.":"Das Projekt konnte nicht geöffnet werden."; } inp.select(); return; }
+    d.lesen=r.lesen; d.art=r.art; d.hinweis=r.hinweis||""; d.gesperrt=false; delete d._f; elioDlgZu(); elioFiles(); }
   /* Elio-Modul Daten – Rechner-Karten (art "rechner"): Energieberechnungen für Kunden-Vorbereitung.
      „pv“: PV-Anlage mit Speicher, Wärmepumpe und E-Auto – Stundensimulation über ein Jahr (8.760 h) mit typischem Haushalts-Lastprofil
      und Wetterwechsel (sonnige/trübe Tage); daraus Eigenverbrauch, Autarkie, Einspeisung, Ersparnis und Amortisation über 25 Jahre.
@@ -18619,7 +18647,8 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
     if(a==="foto"){ elioFoto(t.dataset.cap); return; }
     if(a==="datei"){ elioDatei(); return; }
     if(a==="bildvoll"){ elioBildVoll(t.dataset.i); return; }
-    if(a==="dateivoll"){ elioDateiVoll(t.dataset.i); return; }
+    if(a==="dateivoll"){ const d=ELIO.dateien[+t.dataset.i]; if(d&&d.gesperrt&&typeof elioDfPwAuf==="function"){ elioDfPwAuf(t.dataset.i); return; } elioDateiVoll(t.dataset.i); return; }
+    if(a==="dfpwok"){ elioDfPwOk(t.dataset.i); return; }
     if(a==="msgdatei"){ elioDMenuZu(); if(POP){ const m=ELIO.verlauf[+t.dataset.mi], d=m&&m.dateien&&m.dateien[+t.dataset.fi]; if(d){ elioSeiteAuf({typ:"datei",titel:d.name,d,key:"d"+t.dataset.mi+"-"+t.dataset.fi}); return; } } elioMsgDatei(t.dataset.mi,t.dataset.fi); return; }
     if(a==="dvollzu"){ elioDVollZu(); return; }
     if(a==="dopen"){ try{ window.open(t.dataset.url,"_blank","noopener"); }catch(e){} return; }
@@ -18876,7 +18905,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.363 · 13.12.2026";
+const APP_VERSION="1.97.364 · 13.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};

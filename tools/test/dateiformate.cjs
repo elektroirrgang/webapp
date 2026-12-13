@@ -13,6 +13,11 @@ const ERW={'angebot.docx':['Angebot Elektroinstallation','Herdanschluss','| 2 | 
     const fehlt=soll.filter(s=>!(r&&r.lesen||'').includes(s)); pruef(f+' ('+(r&&r.art)+')',!fehlt.length,{fehlt,lesen:(r&&r.lesen||r&&r.fehler||'').slice(0,500)});
     if(f==='anfrage.eml') pruef('E-Mail: PDF-Anhang geht als Dokument mit',r.pdfs===1);
     if(f==='paket.zip') pruef('ZIP: PDF mit, __MACOSX ausgelassen, Unlesbares genannt',r.pdfs===1&&!r.lesen.includes('__MACOSX')&&r.hinweis.includes('foto.bin'),r); }
+  /* ETS-Projekt mit Passwort (ETS6, AES) */
+  { const b=[...fs.readFileSync(path.join(DIR,'projekt_passwort.knxproj'))];
+    const r0=await page.evaluate(([b])=>window.ElioDateiLesen('p.knxproj',b),[b]); pruef('ETS mit Passwort: erkannt als gesperrt',r0.gesperrt===true,r0);
+    const r1=await page.evaluate(([b])=>window.ElioDateiLesen('p.knxproj',b,'falsch123'),[b]); pruef('ETS falsches Passwort abgelehnt',r1.gesperrt&&r1.falsch,r1);
+    const r2=await page.evaluate(([b])=>window.ElioDateiLesen('p.knxproj',b,'Irrgang2026'),[b]); pruef('ETS richtiges Passwort: Gruppenadressen gelesen',!r2.gesperrt&&r2.lesen.includes('1/0/1')&&r2.lesen.includes('MDT AKS-0816.03'),r2); }
   /* Ende-zu-Ende: Excel + ZIP anhängen, senden → Inhalt und Name kommen bei der KI an, Vorschau zeigt Inhalt */
   const inp=await page.evaluateHandle(()=>{ const i=document.createElement('input'); i.type='file'; i.multiple=true; i.id='testdatei'; document.body.appendChild(i); return i; });
   await page.setInputFiles('#testdatei',[path.join(DIR,'messung.xlsx'),path.join(DIR,'paket.zip')]);
