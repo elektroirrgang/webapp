@@ -235,6 +235,13 @@
     if(/^image\//.test(typ)){ const url=await new Promise(r=>{ const f=new FileReader(); f.onload=()=>r(f.result); f.onerror=()=>r(null); f.readAsDataURL(b); }); if(url) elioSeiteAuf({typ:"bild",titel:e.name,url,key}); return; }
     const d=await elioDateiAufnehmen(new File([b],e.name,{type:typ})); if(d.text==null&&/\.doc$/i.test(e.name)) d.text=await b.text();
     elioSeiteAuf({typ:"datei",titel:e.name,d,key}); }
+  /* Alle fertigen Dateien als eine ZIP herunterladen (PDF über „Drucken“ bleibt außen vor) */
+  async function elioKvAlle(){ const D=[], N={}; let aus=0;
+    for(const e of ELIO_KV.erg){ const b=await elioKvHolBlob(e); if(!b){ aus++; continue; } let n=e.name; if(N[n]){ const k=n.lastIndexOf("."); n=(k>0?n.slice(0,k):n)+" ("+(++N[e.name])+")"+(k>0?n.slice(k):""); } else N[n]=1;
+      D.push([n,new Uint8Array(await b.arrayBuffer())]); }
+    if(!D.length){ if(typeof toast==="function") toast("Keine Datei zum Herunterladen."); return; }
+    elioDownload(new Blob([elioZip(D)],{type:"application/zip"}),"Konverter.zip");
+    if(aus&&typeof toast==="function") toast(aus===1?"Eine PDF aus „Drucken“ ist nicht dabei.":aus+" PDFs aus „Drucken“ sind nicht dabei."); }
   /* „Zum Chat hinzufügen“: Elios Ausgabe als Karte in den offenen Chat, sonst die Datei als Anhang ins Eingabefeld */
   async function elioKvZumChat(e){
     if(e.aid){ const x=elioAusGet(e.aid); if(!x) return; if(!ELIO.chatId) ELIO.chatId="c"+Date.now(); x.chatId=ELIO.chatId; elioAusSpeichern(x,"hand");
@@ -257,7 +264,12 @@
       ${e.frag?`<div class="elio-kvf"><input class="elio-kvfi" id="elio-kvfi" data-i="${i}" placeholder="Was soll Elio an der Datei ändern?" autocomplete="off"${e.flauf?" disabled":""}><button class="elio-kvfs" data-elio="kvfragsend" data-i="${i}" title="Senden"${e.flauf?" disabled":""}>${sv(ELIO_KV_I.senden)}</button></div>`:""}
       ${e.flauf?`<span class="elio-kvst"><i class="elio-kvdreh"></i>Elio ändert die Datei …</span>`:e.fmeld?`<span class="elio-kvst${e.ffehl?" fehler":""}">${esc0(e.fmeld)}</span>`:""}</div>`; }
   function elioKvHTML(){ const K=ELIO_KV, f=K.f, ext=f?elioKvExt(f.name):"", Z=f?elioKvZiele(ext):[], lauf=K.lauf;
-    return `<div class="elio-rbar elio-kvkopf"></div>
+    const n=K.erg.length, I_WEG='<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>';
+    /* Kopfzeile (Max 14.12.2026, Variante C): nur Knöpfe wie bei Tabelle und Dokument – links, wie viel fertig ist */
+    return `<div class="elio-rbar elio-kvkopf">${n?`<small>${n} fertig</small>`:""}<span class="elio-sp"></span>
+      <button class="elio-akn" data-elio="kvwahl" title="Neue Datei"${lauf?" disabled":""}>${sv(ELIO_KV_HOCH)}<span>Neue Datei</span></button>
+      <button class="elio-akn" data-elio="kvalle" title="Alle fertigen Dateien als ZIP herunterladen"${n?"":" disabled"}>${sv(I_DL)}<span>Alle herunterladen</span></button>
+      <button class="elio-kb2" data-elio="kvleer" title="Liste „Fertig“ leeren"${n?"":" disabled"}>${sv(I_WEG)}</button></div>
     <div class="elio-kvw"><div class="elio-kv" id="elio-kv">
       <div class="elio-kvh">Datei</div>
       ${f?`<div class="elio-kvd">${elioKvSym(f.name)}<span class="elio-kvn"><b>${esc0(f.name)}</b><small>${esc0(elioGroesse(f.size))}</small></span>
@@ -300,4 +312,7 @@
         kvfrag:t=>{ const e=ELIO_KV.erg[+t.dataset.i]; if(!e) return; ELIO_KV.erg.forEach(x=>{ if(x!==e&&!x.flauf) x.frag=0; }); e.frag=e.frag?0:1; e.fmeld=""; ELIO_KV._fokus=e.frag; elioKvZeig(); },
         kvfragsend:t=>{ elioKvFragSenden(+t.dataset.i); },
         kvchat:t=>{ const e=ELIO_KV.erg[+t.dataset.i]; if(e) elioKvZumChat(e); },
+        kvalle:t=>{ elioKvAlle(); },
+        kvleer:t=>{ if(!ELIO_KV.erg.length) return; elioAppDlg("Liste leeren?",esc0("Die fertigen Dateien verschwinden aus dem Konverter. Was Elio erstellt hat, bleibt unter „Artefakte“."),`<button class="btn-text" data-elio="dlgzu">Abbrechen</button><button class="btn-text" data-elio="kvleerja">Leeren</button>`); },
+        kvleerja:t=>{ elioDlgZu(); ELIO_KV.erg=ELIO_KV.erg.filter(e=>e.flauf); elioKvZeig(); },
         kvweg:t=>{ ELIO_KV.erg.splice(+t.dataset.i,1); elioKvZeig(); } } } });
