@@ -360,6 +360,12 @@
     .elio-kdk .elio-kdk-map .kd-lade[hidden]{display:none}
     .elio-kdk .infok2{margin:0}
     .elio-kdk-leer{color:var(--on-sv);font-size:14px}
+    /* Markdown-Tabellen in Antworten: Tonflächen statt Linien */
+    .elio-mdtab{padding:0;margin:8px 0;border-radius:12px}
+    .elio-mdtab table{background:transparent;border-radius:12px;font-size:14px}
+    .elio-mdtab th,.elio-mdtab td{border:0;white-space:normal;vertical-align:top;padding:8px 12px;min-width:70px}
+    .elio-mdtab th{background:var(--sc-high,#e6e8eb);position:static}
+    .elio-mdtab td{background:var(--sc,#eef0f3)}.elio-mdtab tbody tr:nth-child(even) td{background:var(--sc-low,#f4f5f7)}
     /*ELIO_MODULE_CSS*/
     /* Werkzeugleiste unten (wie Claude) */
     .elio-pille{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:2px;padding:4px;border-radius:14px;background:var(--surface,#fff);box-shadow:0 6px 22px rgba(0,0,0,.14),0 1px 3px rgba(0,0,0,.08);max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}

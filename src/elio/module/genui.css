@@ -159,9 +159,8 @@
     .gu-qtsum{display:flex;justify-content:space-between;align-items:baseline;background:rgba(225,29,47,.10);border-radius:12px;padding:10px 14px;margin-top:8px}.gu-qtsum b{font-size:18px;color:#B4232F;font-variant-numeric:tabular-nums}
     @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .gu-erg{background:#3D2E10;color:#F6D58E} :root:not([data-theme="light"]) .gu-qtsum b{color:#FF8A93} :root:not([data-theme="light"]) .gu-sb.an{fill:rgba(255,138,147,.18)} }
     :root[data-theme="dark"] .gu-erg{background:#3D2E10;color:#F6D58E} :root[data-theme="dark"] .gu-qtsum b{color:#FF8A93} :root[data-theme="dark"] .gu-sb.an{fill:rgba(255,138,147,.18)}
-    /* Schaubilder auf dem Handy nicht unlesbar klein: Mindestbreite, dann seitlich wischen */
-    .gu-svgw{overflow-x:auto;border-radius:16px;scrollbar-width:none}.gu-svgw::-webkit-scrollbar{display:none}
-    .gu-svgw .gu-svg{min-width:540px}
+    /* Schaubilder passen immer in die Kartenbreite – auf dem Handy verkleinert (Max 13.12.2026), kein seitliches Wischen */
+    .gu-svgw{border-radius:16px}
     .gu-row>.gu-metric{flex:1 1 130px;min-width:0}
     @media (max-width:560px){ .gu-qt .ez{display:none} .gu-qin input{width:44px} }
     @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .gu-st.an{fill:#FFB4BA} }

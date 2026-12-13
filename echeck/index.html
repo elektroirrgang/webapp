@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.355">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.356">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -10809,6 +10809,12 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-kdk .elio-kdk-map .kd-lade[hidden]{display:none}
     .elio-kdk .infok2{margin:0}
     .elio-kdk-leer{color:var(--on-sv);font-size:14px}
+    /* Markdown-Tabellen in Antworten: Tonflächen statt Linien */
+    .elio-mdtab{padding:0;margin:8px 0;border-radius:12px}
+    .elio-mdtab table{background:transparent;border-radius:12px;font-size:14px}
+    .elio-mdtab th,.elio-mdtab td{border:0;white-space:normal;vertical-align:top;padding:8px 12px;min-width:70px}
+    .elio-mdtab th{background:var(--sc-high,#e6e8eb);position:static}
+    .elio-mdtab td{background:var(--sc,#eef0f3)}.elio-mdtab tbody tr:nth-child(even) td{background:var(--sc-low,#f4f5f7)}
     /* Berichtsheft (Azubis) – Aufbau und Gelb wie die Ezubis-App; gefüllte Flächen, Auswahl als Tonfläche, keine Rahmen */
     .elio-bh{--bhg:#F4D300;--bhton:rgba(225,29,47,.12);--bhtxt:#B4232F;flex:1;min-height:0;overflow:auto;padding:4px 14px 40px;display:flex;flex-direction:column;gap:10px;scrollbar-gutter:stable}
     .elio-bh>*{flex:none}
@@ -11252,9 +11258,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .gu-qtsum{display:flex;justify-content:space-between;align-items:baseline;background:rgba(225,29,47,.10);border-radius:12px;padding:10px 14px;margin-top:8px}.gu-qtsum b{font-size:18px;color:#B4232F;font-variant-numeric:tabular-nums}
     @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .gu-erg{background:#3D2E10;color:#F6D58E} :root:not([data-theme="light"]) .gu-qtsum b{color:#FF8A93} :root:not([data-theme="light"]) .gu-sb.an{fill:rgba(255,138,147,.18)} }
     :root[data-theme="dark"] .gu-erg{background:#3D2E10;color:#F6D58E} :root[data-theme="dark"] .gu-qtsum b{color:#FF8A93} :root[data-theme="dark"] .gu-sb.an{fill:rgba(255,138,147,.18)}
-    /* Schaubilder auf dem Handy nicht unlesbar klein: Mindestbreite, dann seitlich wischen */
-    .gu-svgw{overflow-x:auto;border-radius:16px;scrollbar-width:none}.gu-svgw::-webkit-scrollbar{display:none}
-    .gu-svgw .gu-svg{min-width:540px}
+    /* Schaubilder passen immer in die Kartenbreite – auf dem Handy verkleinert (Max 13.12.2026), kein seitliches Wischen */
+    .gu-svgw{border-radius:16px}
     .gu-row>.gu-metric{flex:1 1 130px;min-width:0}
     @media (max-width:560px){ .gu-qt .ez{display:none} .gu-qin input{width:44px} }
     @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .gu-st.an{fill:#FFB4BA} }
@@ -14006,7 +14011,14 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     const Z=String(t||"").replace(/\r/g,"").split("\n"); let h="", p=[]; const L=[];   /* L: offene Listen [{typ,ein}] */
     const pzu=()=>{ if(p.length){ h+=`<p>${p.map(inl).join("<br>")}</p>`; p=[]; } };
     const lzu=bis=>{ while(L.length>bis){ h+=`</li></${L.pop().typ}>`; } };
-    Z.forEach(z=>{ const m=/^(\s*)([-*•]|\d+[.)])\s+(.*)$/.exec(z);
+    /* Markdown-Tabellen (| a | b | + Trennzeile) als echte Tabelle (Max 13.12.2026: kamen als rohe Striche an) */
+    const zelle=z=>z.trim().replace(/^\|/,"").replace(/\|$/,"").split("|").map(c=>c.trim()), trenn=z=>/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(z);
+    for(let i=0;i<Z.length;i++){ if(/^\s*\|.*\|\s*$/.test(Z[i])&&i+1<Z.length&&trenn(Z[i+1])){ let j=i+2; while(j<Z.length&&/^\s*\|.*\|\s*$/.test(Z[j])) j++;
+        const kopf=zelle(Z[i]), zeilen=Z.slice(i+2,j).map(zelle);
+        Z.splice(i,j-i,"\u0000T"+JSON.stringify([kopf,zeilen])); } }
+    Z.forEach(z=>{ if(z.startsWith("\u0000T")){ pzu(); lzu(0); const [kopf,zeilen]=JSON.parse(z.slice(2));
+        h+=`<div class="elio-dtab elio-mdtab"><table><thead><tr>${kopf.map(c=>`<th>${inl(c)}</th>`).join("")}</tr></thead><tbody>${zeilen.map(r=>`<tr>${kopf.map((x,k)=>`<td>${inl(r[k]||"")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; return; }
+      const m=/^(\s*)([-*•]|\d+[.)])\s+(.*)$/.exec(z);
       if(m){ pzu(); const ein=m[1].replace(/\t/g,"  ").length, typ=/\d/.test(m[2])?"ol":"ul";
         while(L.length&&ein<L[L.length-1].ein) lzu(L.length-1);
         const top=L[L.length-1];
@@ -16266,11 +16278,14 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       v.forEach((z,i)=>{ const hh=Math.max(0,z)/mx*170, mehr=p.base&&p.base[i]!==undefined&&z>p.base[i]+1e-9; h+=`<rect x="${10+i*bw+bw*.15}" y="${200-hh}" width="${bw*.7}" height="${hh}" rx="2" class="gu-bc${mehr?" an":""}"/>`+(n<=24&&i%3===0?S0(10+i*bw+bw/2,222,String(i)):""); });
       return (p.label?`<div class="gu-lz"><span>${esc0(p.label)}</span><b>max. ${esc0(guZahl(Math.round(mx*100)/100))} ${esc0(p.unit)}</b></div>`:"")+guS.svg(h,"0 0 620 230",p.label||"Diagramm"); },
     Steps:(x,st)=>{ const p=x.props, i=Math.max(0,Math.min(p.steps.length-1,+st[p.stateKey]||0)), s=p.steps[i], akt=new Set(s.active||[]); let g="";
-      if(p.graph){ const N={}; p.graph.nodes.forEach(nd=>{ N[nd.id]=nd; });
-        p.graph.edges.forEach(ed=>{ const a=N[ed.source], b=N[ed.target], an=akt.has(a.id)&&akt.has(b.id), dx=b.x-a.x, dy=b.y-a.y, L=Math.hypot(dx,dy)||1, ux=dx/L, uy=dy/L, tr=Math.min(64,Math.max(20,L/2-6));
-          g+=guS.l(a.x+ux*tr,a.y+uy*tr*.45,b.x-ux*tr,b.y-uy*tr*.45,an)+(ed.label?`<text x="${(a.x+b.x)/2}" y="${(a.y+b.y)/2-8}" class="gu-st k" text-anchor="middle">${esc0(ed.label)}</text>`:""); });
-        p.graph.nodes.forEach(nd=>{ g+=guS.b(nd.x-60,nd.y-21,120,42,nd.label,akt.has(nd.id)); });
-        g=guS.svg(g,"0 0 620 280",s.title); }
+      if(p.graph){ /* passt immer in die Kartenbreite (Max 13.12.2026: verkleinern statt wischen); Linien enden am Kastenrand */
+        const zeichne=(pos,vb,bw)=>{ const N={}; p.graph.nodes.forEach(nd=>{ N[nd.id]=Object.assign({},nd,pos(nd)); }); let h=""; const hw=bw/2, hh=21;
+          const rand=(ux,uy)=>Math.min(Math.abs(ux)>1e-6?hw/Math.abs(ux):1e9,Math.abs(uy)>1e-6?hh/Math.abs(uy):1e9)+4;
+          p.graph.edges.forEach(ed=>{ const a=N[ed.source], b=N[ed.target], an=akt.has(a.id)&&akt.has(b.id), dx=b.x-a.x, dy=b.y-a.y, L=Math.hypot(dx,dy)||1, ux=dx/L, uy=dy/L, r=rand(ux,uy);
+            if(L>2*r) h+=guS.l(a.x+ux*r,a.y+uy*r,b.x-ux*r,b.y-uy*r,an);
+            if(ed.label) h+=`<text x="${(a.x+b.x)/2+(Math.abs(uy)>Math.abs(ux)?8:0)}" y="${(a.y+b.y)/2-(Math.abs(uy)>Math.abs(ux)?0:8)}" class="gu-st k" text-anchor="${Math.abs(uy)>Math.abs(ux)?"start":"middle"}">${esc0(ed.label)}</text>`; });
+          p.graph.nodes.forEach(nd=>{ const q=N[nd.id]; h+=guS.b(q.x-hw,q.y-hh,bw,42,nd.label,akt.has(nd.id)); }); return guS.svg(h,vb,s.title); };
+        g=zeichne(n=>({x:n.x,y:n.y}),"0 0 620 280",120); }
       return `<div class="gu-ls-chips">${p.steps.map((z,j)=>`<button type="button" class="gu-ls-chip${j===i?" an":""}" data-schritt-i="${j}">${j+1}. ${esc0(z.title)}</button>`).join("")}</div>
         <div class="gu-ls-titel">${esc0(s.title)}</div>${s.description?`<div class="gu-text">${esc0(s.description)}</div>`:""}${g}
         ${s.metrics?`<div class="gu-kz">${Object.entries(s.metrics).map(([k,v])=>`<span><small>${esc0(k)}</small><b>${esc0(typeof v==="number"?guZahl(v):v)}</b></span>`).join("")}</div>`:""}
@@ -16431,6 +16446,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
 - Selbst ausprobieren („ich will selbst einstellen“, „zum Rumprobieren“, „Rechner“, „was wäre, wenn“): dann Regler und Eingaben; Lichtszenen: LightScenes mit "editable":true (je Leuchte Helligkeit und Farbtemperatur einstellbar).
 - Unklar: Vorschlag ohne Regler; biete im Text in einem Satz an, ihn zum Ausprobieren zu öffnen.
 - Einfache Frage, Erklärung oder eine einzelne Rechnung: keine Ansicht (Text bzw. Rechenkarte).
+- PFLICHT: Schlägst du Lichtszenen, Dimmwerte oder Lichtstimmungen vor (auch nach einer Rückfrage), zeig sie IMMER als LightScenes-Ansicht – nie als Markdown-Tabelle. Unbekannte Leuchten-Namen: „Spot 1“, „Spot 2“ … verwenden. Zeitliche Abläufe (z. B. Aufstehen: 30 % → 80 % in 10 min) als Endwert in der Szene und den Ablauf kurz in note oder im Text. Ebenso: Werte zum Vergleichen, Mengen mit Preisen, Messwerte → passende Ansicht statt Tabelle.
 Lichtszenen immer so (Leuchten mit echtem Namen; short = kurze Beschriftung der Kachel; level 0 = aus; kelvin 2000–6500):
 {"blockId":"sz-licht","initialState":{"szene":"alltag"},"derived":{},"root":{"id":"szenen","type":"LightScenes","props":{"room":"Schlafzimmer","stateKey":"szene","lights":[{"id":"f1","name":"SZ – Fenster 1.1","short":"1.1"},{"id":"e1","name":"SZ – Ecke 1","short":"Ecke 1"}],"scenes":[{"id":"alltag","label":"Alltag","lights":{"f1":{"level":50,"kelvin":3000},"e1":{"level":60,"kelvin":3000}}},{"id":"nacht","label":"Nacht","lights":{"f1":{"level":0},"e1":{"level":3,"kelvin":2700}}}],"note":"Vorschlag – zum Vergleichen die Szenen antippen."}}}
 Weitere Bausteine (props genau so, alle genannten Pflicht außer „opt.“): Card {title} + children · Row {} + children (nebeneinander) · Column {} + children · Text {value} · Metric {label, value, unit, decimals 0–6} · Table {columns:[{key,label}], rows:[{…}], filter opt. {column, stateKey}} (Filter-Chips; stateKey Text, Start "Alle") · Checklist {items:[{label, stateKey ja/nein}]} (mit Fortschritt) · Button {label, action} · LightPreview {groups:[{label opt., count, level 0–100, kelvin}]} (Lichtkegel) · Schematic {kind, values} (Schaubild der App; kind und values: voltageDrop {sourceV,endV,lengthM,dropV} · powerTriangle {active,reactive,apparent,angle} · resistors {mode "Reihe"|"Parallel",r1,r2,voltageV} · energyFlow {pvKw,batteryKw,loadKw,gridKw} · twoWay {a,b,on} (a/b "Pfad 1"|"Pfad 2") · impulse {on} · shutter {position %} · roomGrid {widthM,lengthM,cols,rows}) · Bars {items:[{label, value, max opt., unit opt.}]} · BarChart {label opt., values (Zahlenliste oder {derived}), base opt. (Zahlenliste; höhere Werte rot), unit} · Steps {stateKey (Zahl, Start 0), steps:[{title, description opt., metrics opt. {Name: Wert}, active opt. [Knoten-ids]}], graph opt. {nodes:[{id,label,x 0–620,y 0–280}], edges:[{source,target,label opt.}]}} (Funktionsprinzip Schritt für Schritt) · QuantityTable {items:[{name, price, quantity, unit opt.}], currency opt.} (Mengen änderbar, Summen) · DecisionTree {stateKey (Text, Start = start), start, tree:{id:{question, answers:[{label,target}]} oder {result}}} (Störungsaufnahme Frage für Frage; nie gefährliche Arbeiten anleiten) · und nur zum Ausprobieren: NumberInput {label, stateKey, min, max, step, unit} · Slider {label, stateKey, min, max, step, unit} · Select {label, stateKey, options:[{label,value}]} · Tabs {label, stateKey, options} · Toggle {label, stateKey ja/nein}. LightScenes {room opt., stateKey, lights, scenes, editable opt., note opt.}.
@@ -18584,7 +18600,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.355 · 13.12.2026";
+const APP_VERSION="1.97.356 · 13.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};

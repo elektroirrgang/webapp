@@ -1442,7 +1442,14 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     const Z=String(t||"").replace(/\r/g,"").split("\n"); let h="", p=[]; const L=[];   /* L: offene Listen [{typ,ein}] */
     const pzu=()=>{ if(p.length){ h+=`<p>${p.map(inl).join("<br>")}</p>`; p=[]; } };
     const lzu=bis=>{ while(L.length>bis){ h+=`</li></${L.pop().typ}>`; } };
-    Z.forEach(z=>{ const m=/^(\s*)([-*•]|\d+[.)])\s+(.*)$/.exec(z);
+    /* Markdown-Tabellen (| a | b | + Trennzeile) als echte Tabelle (Max 13.12.2026: kamen als rohe Striche an) */
+    const zelle=z=>z.trim().replace(/^\|/,"").replace(/\|$/,"").split("|").map(c=>c.trim()), trenn=z=>/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(z);
+    for(let i=0;i<Z.length;i++){ if(/^\s*\|.*\|\s*$/.test(Z[i])&&i+1<Z.length&&trenn(Z[i+1])){ let j=i+2; while(j<Z.length&&/^\s*\|.*\|\s*$/.test(Z[j])) j++;
+        const kopf=zelle(Z[i]), zeilen=Z.slice(i+2,j).map(zelle);
+        Z.splice(i,j-i,"\u0000T"+JSON.stringify([kopf,zeilen])); } }
+    Z.forEach(z=>{ if(z.startsWith("\u0000T")){ pzu(); lzu(0); const [kopf,zeilen]=JSON.parse(z.slice(2));
+        h+=`<div class="elio-dtab elio-mdtab"><table><thead><tr>${kopf.map(c=>`<th>${inl(c)}</th>`).join("")}</tr></thead><tbody>${zeilen.map(r=>`<tr>${kopf.map((x,k)=>`<td>${inl(r[k]||"")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; return; }
+      const m=/^(\s*)([-*•]|\d+[.)])\s+(.*)$/.exec(z);
       if(m){ pzu(); const ein=m[1].replace(/\t/g,"  ").length, typ=/\d/.test(m[2])?"ol":"ul";
         while(L.length&&ein<L[L.length-1].ein) lzu(L.length-1);
         const top=L[L.length-1];
