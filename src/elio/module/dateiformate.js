@@ -201,7 +201,7 @@
     const krumen=(p)=>{ const teile=p?p.replace(/\/$/,"").split("/"):[]; let acc=""; if(!teile.length) return ""; return `<div class="elio-zk"><button class="elio-zkb" data-elio="zipdir" data-p="">Alle Dateien</button>${teile.map(x=>{ acc+=x+"/"; return `<span class="elio-zks">/</span><button class="elio-zkb" data-elio="zipdir" data-p="${esc0(acc)}">${esc0(x)}</button>`; }).join("")}</div>`; };
     if(datei){ const ext=(datei.split(".").pop()||"").toLowerCase(), a=art(datei), ord=datei.includes("/")?datei.slice(0,datei.lastIndexOf("/")+1):"", e=E.find(x=>x.p===datei)||{g:""}; let b;
       if(a==="text"){ const x=T[datei];
-        if(ext==="csv"||ext==="tsv") b=elioCsvHTML(x,ext); else if(ext==="md"||ext==="markdown") b=`<div class="elio-dmd">${elioMd(x)}</div>`;
+        if(ext==="csv"||ext==="tsv") b=elioCsvHTML(x,ext); else if(ext==="html"||ext==="htm") b=elioHtmlAnsicht(x,datei,"elio-zhtml"); else if(ext==="md"||ext==="markdown") b=`<div class="elio-dmd">${elioMd(x)}</div>`;
         else if(typeof ELIO_TEXT!=="undefined"&&ELIO_TEXT.test(ext)) b=`<pre class="elio-dpre">${esc0(ext==="json"?elioJsonPretty(x):x)}</pre>`;
         else b=`<div class="elio-txt elio-dfv">${elioAbsatz0(x)}</div>`; }
       else if(d.zid) b=`<div class="elio-zlade" data-zid="${esc0(d.zid)}" data-p="${esc0(datei)}"><div class="elio-dleer2">Wird geöffnet …</div></div>`;
