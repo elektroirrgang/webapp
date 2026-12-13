@@ -28,7 +28,7 @@ const ERW={'angebot.docx':['Angebot Elektroinstallation','Herdanschluss','| 2 | 
   pruef('Excel-Inhalt und Name gehen an die KI',txt.includes('Datei: messung.xlsx (Excel)')&&txt.includes('0,48 Ω'),txt.slice(0,300));
   pruef('ZIP-Inhalt und PDF darin gehen an die KI',txt.includes('Datei: paket.zip (ZIP-Archiv)')&&txt.includes('Zählerschrank tauschen')&&docs===1,{docs});
   await page.locator('.elio-mw.ich .elio-bfile').nth(1).click(); await page.waitForTimeout(800);
-  pruef('Vorschau zeigt ZIP-Inhalt',await page.evaluate(()=>document.body.innerText.includes('Dateien im Archiv')));
+  pruef('Vorschau zeigt ZIP als Verzeichnis',await page.evaluate(()=>[...document.querySelectorAll('.elio-zz')].some(z=>z.innerText.includes('Unterlagen'))));
   pruef('keine Seitenfehler',fehler.length===0,fehler);
   await page.screenshot({path:'/tmp/claude-0/df/vorschau.png'});
   await browser.close(); console.log(`\n${ok} ok, ${nein} Fehler`); process.exit(nein?1:0); })();
