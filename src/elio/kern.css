@@ -366,6 +366,21 @@
     .elio-mdtab th,.elio-mdtab td{border:0;white-space:normal;vertical-align:top;padding:8px 12px;min-width:70px}
     .elio-mdtab th{background:var(--sc-high,#e6e8eb);position:static}
     .elio-mdtab td{background:var(--sc,#eef0f3)}.elio-mdtab tbody tr:nth-child(even) td{background:var(--sc-low,#f4f5f7)}
+    /* Laufzeile wie bei Claude (Max 13.12.2026): bewegtes Elio-Zeichen (4 Punkte, rot), schimmernder Text, kleines Symbol zur Art */
+    .elio-funke{width:18px;height:18px;flex:none;fill:var(--erot,#E11D2F)}
+    .elio-funke g{transform-origin:12px 12px;animation:elioFunkeDreh 2.4s cubic-bezier(.65,0,.35,1) infinite}
+    .elio-funke circle{transform-box:fill-box;transform-origin:center;animation:elioFunkePuls 1.2s ease-in-out infinite}
+    .elio-funke circle:nth-child(2){animation-delay:.15s}.elio-funke circle:nth-child(3){animation-delay:.3s}.elio-funke circle:nth-child(4){animation-delay:.45s}
+    @keyframes elioFunkeDreh{0%{transform:rotate(0) scale(1)}25%{transform:rotate(90deg) scale(.78)}50%{transform:rotate(180deg) scale(1)}75%{transform:rotate(270deg) scale(.78)}100%{transform:rotate(360deg) scale(1)}}
+    @keyframes elioFunkePuls{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.55);opacity:.55}}
+    .elio-lauf .elio-lt.glanz{animation:none;background:linear-gradient(90deg,var(--on-sv) 0%,var(--on-sv) 38%,var(--on-surface) 50%,var(--on-sv) 62%,var(--on-sv) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:elioGlanz 2s linear infinite}
+    .elio-lauf .elio-lt.neu{animation:elioGlanz 2s linear infinite,elioLtNeu .3s ease-out}
+    @keyframes elioGlanz{0%{background-position:100% 0}100%{background-position:0 0}}
+    @keyframes elioLtNeu{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+    .elio-ssym{flex:none;width:20px;height:20px;border-radius:6px;background:var(--sc-high);display:grid;place-items:center;color:var(--on-sv)}.elio-ssym svg{width:13px;height:13px}
+    .elio-lkz .elio-lz{margin-left:2px}
+    .elio-schz .elio-ssym{background:var(--sc)}.elio-schz>.elio-ssym{flex:none}
+    html.elio-ruhig .elio-lauf .elio-lt.glanz{color:var(--on-sv);background:none}
     /*ELIO_MODULE_CSS*/
     /* Werkzeugleiste unten (wie Claude) */
     .elio-pille{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:2px;padding:4px;border-radius:14px;background:var(--surface,#fff);box-shadow:0 6px 22px rgba(0,0,0,.14),0 1px 3px rgba(0,0,0,.08);max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}
