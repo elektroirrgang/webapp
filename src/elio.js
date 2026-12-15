@@ -932,7 +932,11 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     elioDrawFill(); if(typeof toast==="function") toast(ist?"Gespräch wiederhergestellt":"Gespräch archiviert"); }
   function elioChatFenster(id){ try{ const url=new URL("/elio/?chat="+encodeURIComponent(id),location.origin).href;
       const w=Math.min(((window.screen&&screen.availWidth)||1280)-80,1320), h=Math.min(((window.screen&&screen.availHeight)||900)-60,900);
+      if(elioAusInstApp()){ window.open(url,"_blank"); return; }
       window.open(url,"elio-chat-"+id,"popup=yes,width="+w+",height="+h); }catch(e){} }
+  /* Max 15.12.2026: aus der installierten Übersicht ordnet Chrome/Edge ein Pop-up immer der Übersicht zu (Titel „Übersicht“, Übersicht-Symbol).
+     Ein normales neues Fenster ohne Pop-up-Angaben verlässt die Übersicht-App – ist Elio installiert, öffnet es dort als eigene App. */
+  function elioAusInstApp(){ try{ return !!(window.matchMedia&&(matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: window-controls-overlay)").matches)); }catch(e){ return false; } }
   function elioPinsSave(){ try{ localStorage.setItem("elio_pins",JSON.stringify(ELIO.pins||[])); }catch(e){} elioEinstGeaendert(); }
   function elioChatPin(id){ id=String(id); ELIO.pins=ELIO.pins||[]; const i=ELIO.pins.indexOf(id); if(i>=0) ELIO.pins.splice(i,1); else ELIO.pins.unshift(id); elioPinsSave(); elioDrawFill(); }
   function elioChatDel(id){ id=String(id); elioWegMerk([id]); ELIO.chats=ELIO.chats.filter(c=>String(c.id)!==id); const i=(ELIO.pins||[]).indexOf(id); if(i>=0) ELIO.pins.splice(i,1);
@@ -2770,7 +2774,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     const sw=(window.screen&&screen.availWidth)||1280, sh=(window.screen&&screen.availHeight)||900;
     const w=Math.min(sw-80,1320), h=Math.min(sh-60,Math.max(760,Math.round(sh*0.86)));   /* Max 10.12.2026: nicht Vollbild, sondern ein angenehm großes Fenster mittig */
     const l=Math.max(0,Math.round(((window.screen&&screen.availLeft)||0)+(sw-w)/2)), tp=Math.max(0,Math.round(((window.screen&&screen.availTop)||0)+(sh-h)/2));
-    _elioWin=window.open(url,"elio-fenster","popup=yes,width="+w+",height="+h+",left="+l+",top="+tp);
+    _elioWin=elioAusInstApp()?window.open(url,"_blank"):window.open(url,"elio-fenster","popup=yes,width="+w+",height="+h+",left="+l+",top="+tp);
     if(_elioWin){ try{ _elioWin.focus(); }catch(e){} } return _elioWin; }catch(e){ return null; } }
   function elioZu(){ if(POP){ try{ window.close(); }catch(e){} return; } if(!ELIO.offen) return; elioSichern(); const b=document.getElementById("elio-back"),p=document.getElementById("elio-panel");
     if(ELIO.call){ try{ clearTimeout(ELIO.call.conT); clearInterval(ELIO.call.timer); clearInterval(ELIO.call.sprT); }catch(e){} ELIO.call=null; }
