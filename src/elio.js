@@ -549,6 +549,12 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       /* Rechenkarte steht sofort ganz da – nicht mittippen (Max 11.12.2026: „10 Sekunden warten, bis die ganze Zeichnung da ist, macht keinen Sinn“) */
       const inRk=()=>{ const t=m.text, f=t.split("```").length-1; return f%2===1&&/^(rechnung|elio-ui)/i.test(t.slice(t.lastIndexOf("```")+3)); };
       while(i<worte.length&&inRk()) m.text+=worte[i++];
+      /* Tabellen erscheinen auf einmal (Max 15.12.2026: „die flackert wie verrückt“) – sonst steht jede halbe Zeile kurz als Text da
+         und die Spalten springen bei jeder neuen Zeile. Beginnt die aktuelle Zeile mit „|“, kommt die ganze Tabelle in einem Schritt. */
+      { const t=m.text, ls=t.lastIndexOf("\n")+1;
+        if(/^\s*\|/.test(t.slice(ls))&&m.voll.startsWith(t)){ const Z=m.voll.slice(ls).split("\n"); let end=ls, k=0;
+          for(;k<Z.length;k++){ if(k>0&&!/^\s*\|/.test(Z[k])) break; end+=Z[k].length+(k<Z.length-1?1:0); }
+          let acc=t.length; while(i<worte.length&&acc<end){ acc+=worte[i].length; m.text+=worte[i++]; } } }
       let tx=e.firstElementChild; if(!tx||!tx.classList.contains("elio-txt")){ e.innerHTML=`<div class="elio-txt"></div>`; tx=e.firstElementChild; }
       elioAbgleichDom(tx,elioAbsatz(m.text)); if(unten) elioRunter(); else elioRunterKnopf();
       setTimeout(schritt,22+Math.random()*45); };
