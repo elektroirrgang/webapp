@@ -184,7 +184,8 @@
     .elio-popout .elio-reck .elio-wave i{width:2px}
     /* Dot oben in der Mitte (wie ChatGPT), darunter eine Blase, die sagt, was Elio gerade macht (Max 10.12.2026) */
     .elio-popout .elio-kopf{position:relative}
-    .elio-popout .elio-kopf>.neokopf{display:block!important;position:absolute;left:50%;top:5px;width:42px;margin-left:-21px;z-index:6;transform-origin:50% 10%}
+    .elio-popout .elio-kopf>.neokopf{display:block!important;position:absolute;left:50%;top:1px;   /* einen Ticken höher, mehr Luft nach unten (Max 15.12.2026) */
+      width:42px;margin-left:-21px;z-index:6;transform-origin:50% 10%}
     .elio-popout .elio-kopf>.neokopf helm-neo{--helm-neo-width:42px!important;width:42px}
     .elio-popout .elio-kopf>.neokopf.gross{transform:scale(2.4)}
     .elio-popout .elio-panel.leer .elio-kopf>.neokopf{display:none!important}
