@@ -1233,7 +1233,9 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     elioDlgLage(); }
   /* wie in der App: mittig über dem Inhalt rechts der Seitenleiste, nicht über dem ganzen Fenster */
   function elioDlgLage(){ const d=document.getElementById("elio-dlg"); if(!d) return; const dr=document.getElementById("elio-draw"), pan=document.getElementById("elio-panel");
-    const links=(POP&&pan&&pan.classList.contains("drawon")&&dr)?dr.getBoundingClientRect().right:0; d.style.left=Math.round(links+(innerWidth-links)/2)+"px"; }
+    const links=(POP&&pan&&pan.classList.contains("drawon")&&dr)?dr.getBoundingClientRect().right:0, w=d.offsetWidth||0;
+    /* Max 15.12.2026: auf dem iPad ragte das Fenster rechts aus dem Bild (mittig im Chatbereich, aber breiter als er) – im Bildschirm halten */
+    d.style.left=Math.round(Math.min(Math.max(links+(innerWidth-links)/2,w/2+16),innerWidth-w/2-16))+"px"; }
   function elioDlgZu(){ ["elio-dlg","elio-dscrim"].forEach(id=>{ const e=document.getElementById(id); if(e) e.remove(); }); }
   addEventListener("keydown",e=>{ if(e.key==="Escape"&&document.getElementById("elio-dlg")){ e.stopPropagation(); elioDlgZu(); }
     if(e.key==="Enter"&&e.target&&e.target.id==="elio-k-gname"){ e.preventDefault(); const b=document.querySelector('[data-elio="gnameok"]'); if(b) b.click(); } },true);
@@ -1660,11 +1662,15 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     const b=(a,ic,t,x)=>`<button class="elio-mak${x||""}" data-elio="${a}" data-mi="${mi}" title="${t}" aria-label="${t}">${ic}</button>`;
     if(m.von==="ich") return `<div class="elio-makt ich">${zt}${b("mkop",sv(I_KOPIE),"Kopieren")}${m.text?b("medit",sv(I_STIFT),"Bearbeiten"):""}</div>`;
     return `<div class="elio-makt">${b("mkop",sv(I_KOPIE),"Kopieren")}${b("mlies",sv(I_LAUT),"Vorlesen")}${b("mbew",sv(m.bew==="hoch"?I_DHOCH.replace(/<path /g,'<path fill="currentColor" '):I_DHOCH),"Gute Antwort",m.bew==="hoch"?" an":"").replace('data-elio="mbew"','data-elio="mbew" data-b="hoch"')}${b("mbew",sv(m.bew==="runter"?I_DRUNTER.replace(/<path /g,'<path fill="currentColor" '):I_DRUNTER),"Schlechte Antwort",m.bew==="runter"?" an":"").replace('data-elio="mbew"','data-elio="mbew" data-b="runter"')}${zt}</div>`; }
+  /* Rückmeldung als Fenster (Max 15.12.2026): vorher stand das Formular unter der Antwort – man musste scrollen, und der Abgleich
+     zeichnete den Chat neu, während man tippte (Text weg, „bricht ab“). Das Fenster liegt außerhalb des Chats. */
+  function elioBewDlg(mi){ elioAppDlg("Was hat nicht gepasst?",`<div class="elio-bewdlg"><div class="chips">${["Fachlich falsch","Frage nicht beantwortet","Zu lang","Zu ungenau","Anderes"].map(x=>`<button type="button" class="chip" data-elio="bewgrund" aria-pressed="false">${x}</button>`).join("")}</div>
+      <textarea id="elio-bewtxt" rows="3" placeholder="Was soll Elio besser machen? (freiwillig)"></textarea></div>`,
+      `<button class="btn-text" data-elio="bewzu">Abbrechen</button><button class="btn-text" data-elio="bewok" data-mi="${mi}">Rückmeldung senden</button>`);
+    setTimeout(()=>{ const f=document.getElementById("elio-bewtxt"); if(f) f.focus(); },60); }
   function elioBlase(m,mi){ const h=elioBlase0(m,mi); if(m.von==="sys"||m.streaming||m.vorschau||!h) return h;
     if(m.von==="ich"&&ELIO._edit===mi) return `<div class="elio-mw ich"><div class="elio-medit"><textarea id="elio-medit" rows="2">${esc0(elioBezugTeil(m.text)[0])}</textarea><div class="elio-meditk"><button class="elio-keyb" data-elio="meditzu">Abbrechen</button><button class="elio-keyb prim" data-elio="meditok" data-mi="${mi}">Senden</button></div></div></div>`;
-    const bew=m.von!=="elio"?"":ELIO._bewOffen===mi?`<div class="elio-bew"><b>Was hat nicht gepasst?</b><div class="elio-bewg">${["Fachlich falsch","Frage nicht beantwortet","Zu lang","Zu ungenau","Anderes"].map(x=>`<button class="elio-bewc" data-elio="bewgrund">${x}</button>`).join("")}</div>
-        <textarea id="elio-bewtxt" rows="2" placeholder="Was soll Elio besser machen? (freiwillig)"></textarea><div class="elio-meditk"><button class="elio-keyb" data-elio="bewzu">Abbrechen</button><button class="elio-keyb prim" data-elio="bewok" data-mi="${mi}">Rückmeldung senden</button></div></div>`
-      :ELIO._bewDank===mi?`<div class="elio-bewdank">Danke für die Rückmeldung</div>`:"";
+    const bew=m.von!=="elio"?"":ELIO._bewDank===mi?`<div class="elio-bewdank">Danke für die Rückmeldung</div>`:"";
     /* Reaktionen an der Ecke (Max 12.12.2026): Elios Reaktion unten links an meiner Blase, grau; meine Reaktion unten rechts an Elios Antwort */
     let hh=h, elioRk=m.reaktElio?`<span class="elio-reaktb vonelio" title="Reaktion von Elio">${m.reaktElio}<small>Elio</small></span>`:"";
     if(elioRk&&m.von==="ich"&&/<div class="elio-b ich">/.test(hh)){ hh=hh.replace(/<div class="elio-b ich">([\s\S]*?)<\/div>/,(x,inn)=>`<div class="elio-b ich mit-rk">${inn}${elioRk.replace('class="elio-reaktb vonelio"','class="elio-reaktb vonelio ecke"')}</div>`); elioRk=""; }
@@ -2819,7 +2825,8 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(a==="bezugweg"){ ELIO.bezug=null; elioDMenuZu(); elioBezugChipNeu(); elioSichern(); return; }
     if(a==="bezugwahl"){ ELIO.bezug={typ:"kunde",id:t.dataset.id,name:t.dataset.name}; ELIO._bzZeigen=true; elioDMenuZu(); elioBezugChipNeu(); if(ELIO.verlauf.length) elioSichern(); const e=document.getElementById("elio-ein"); if(e) e.focus(); return; }
     if(a==="slashcmd"){ elioSlashAus(t.dataset.k); return; }
-    if(/^mk/.test(a)){ const x=elioMkFinde(t); if(!x) return;
+    /* Max 15.12.2026: „Kopieren“ unter Nachrichten ging nicht – „mkop“ fing mit „mk“ an und landete hier bei der Materialkarte */
+    if(/^mk(bs|plus|weg|verw|neu|ok)$/.test(a)){ const x=elioMkFinde(t); if(!x) return;
       if(a==="mkbs"){ x.k.d.bs=t.dataset.v; elioMkNeu(x); return; }
       if(a==="mkplus"){ x.k.d.pos.push({q:"1",u:"Stück",t:""}); elioMkNeu(x,`input[data-mk="t"][data-i="${x.k.d.pos.length-1}"]`); return; }
       if(a==="mkweg"){ x.k.d.pos.splice(+t.dataset.i,1); if(!x.k.d.pos.length) x.k.d.pos.push({q:"1",u:"Stück",t:""}); elioMkNeu(x); return; }
@@ -2937,19 +2944,19 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     /* Daumen (Max 11.12.2026): sichtbar gefüllt; hoch = kurzer Dank direkt darunter; runter = Rückfrage „Was hat nicht gepasst?“,
        danach antwortet Elio auf die Rückmeldung (verbessert seine Antwort) */
     if(a==="mbew"){ const mi=+t.dataset.mi, m=ELIO.verlauf[mi]; if(!m) return; const b=t.dataset.b; m.bew=m.bew===b?null:b; m.geaendert=Date.now(); elioSichern();
-      ELIO._bewOffen=m.bew==="runter"?mi:null; ELIO._bewDank=m.bew==="hoch"?mi:null; if(m.bew!=="runter"){ m.bewGrund=null; m.bewGruende=null; m.bewText=null; } elioRmSenden(mi); elioBody();
+      ELIO._bewOffen=null; ELIO._bewDank=m.bew==="hoch"?mi:null; if(m.bew!=="runter"){ m.bewGrund=null; m.bewGruende=null; m.bewText=null; } elioRmSenden(mi); elioBody();
       if(m.bew==="hoch"){ clearTimeout(ELIO._bewT); ELIO._bewT=setTimeout(()=>{ ELIO._bewDank=null; const d=document.querySelector(".elio-bewdank"); if(d) d.remove(); },2600); }
-      if(m.bew==="runter"){ const f=document.getElementById("elio-bewtxt"); if(f) f.focus(); } return; }
+      if(m.bew==="runter") elioBewDlg(mi); return; }
     if(a==="reaktton"){ const M=elioEmoTonMap(); M[t.dataset.b]=+t.dataset.t; elioLSSet("elio_emo_ton",M); const x=elioEmoMitTon(t.dataset.b,ELIO_TON[+t.dataset.t]);
       const m=ELIO.verlauf[+ELIO._reaktMi]; elioDMenuZu(); if(!m) return; m.reakt=x; elioEmoMerken(x); m.geaendert=Date.now(); elioSichern(); elioBody(); return; }
     if(a==="emobib"){ const m=ELIO.verlauf[+ELIO._reaktMi]; if(!m) return; elioDMenuZu(); elioSlMenu("reaktbib",elioEmoBibHTML(m),ELIO._reaktZiel||t); return; }
     if(a==="reakt"){ const m=ELIO.verlauf[+ELIO._reaktMi]; elioDMenuZu(); if(!m) return; m.reakt=m.reakt===t.dataset.e?null:t.dataset.e; if(m.reakt) elioEmoMerken(m.reakt); m.geaendert=Date.now(); elioSichern(); elioBody(); return; }
     if(a==="reaktweg"){ const m=ELIO.verlauf[+t.dataset.mi]; if(!m) return; m.reakt=null; elioSichern(); elioBody(); return; }
-    if(a==="bewgrund"){ t.classList.toggle("an"); return; }
-    if(a==="bewzu"){ ELIO._bewOffen=null; elioBody(); return; }
-    if(a==="bewok"){ const mi=+t.dataset.mi, m=ELIO.verlauf[mi]; if(!m||ELIO.denkt||ELIO.streamt) return;
-      const G=[...document.querySelectorAll('.elio-bew [data-elio="bewgrund"].an')].map(x=>x.textContent), f=document.getElementById("elio-bewtxt"), txt=f?f.value.trim():"";
-      m.bewGrund=[...G,txt].filter(Boolean).join(" – ")||"ohne Angabe"; m.bewGruende=G; m.bewText=txt; ELIO._bewOffen=null; ELIO._bewDank=mi; elioSichern(); elioRmSenden(mi); elioBody();
+    if(a==="bewgrund"){ t.setAttribute("aria-pressed",String(t.getAttribute("aria-pressed")!=="true")); return; }
+    if(a==="bewzu"){ elioDlgZu(); return; }
+    if(a==="bewok"){ const mi=+t.dataset.mi, m=ELIO.verlauf[mi]; if(!m){ elioDlgZu(); return; }
+      const G=[...document.querySelectorAll('#elio-dlg [data-elio="bewgrund"][aria-pressed="true"]')].map(x=>x.textContent), f=document.getElementById("elio-bewtxt"), txt=f?f.value.trim():"";
+      elioDlgZu(); m.bewGrund=[...G,txt].filter(Boolean).join(" – ")||"ohne Angabe"; m.bewGruende=G; m.bewText=txt; m.geaendert=Date.now(); ELIO._bewOffen=null; ELIO._bewDank=mi; elioSichern(); elioRmSenden(mi); elioBody();
       clearTimeout(ELIO._bewT); ELIO._bewT=setTimeout(()=>{ ELIO._bewDank=null; const d=document.querySelector(".elio-bewdank"); if(d) d.remove(); },2600); return; }
     if(a==="medit"){ ELIO._edit=+t.dataset.mi; elioBody(); const f=document.getElementById("elio-medit"); if(f){ f.focus(); f.setSelectionRange(f.value.length,f.value.length); f.style.height=f.scrollHeight+"px"; } return; }
     if(a==="meditzu"){ ELIO._edit=null; elioBody(); return; }
