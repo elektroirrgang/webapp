@@ -1613,6 +1613,12 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     new MutationObserver(()=>{ if(!plan) plan=requestAnimationFrame(los); }).observe(document.documentElement,{childList:true,subtree:true}); })();
   /* Formelzeichen im Fließtext: „I_N“, „U_B“, „Z_{S,max}“ → Index tiefgestellt (nicht in Code) */
   const elioIndex=h=>h.split(/(<code>[\s\S]*?<\/code>)/).map((x,i)=>i%2?x:x.replace(/(^|[^\p{L}\p{N}_])([A-ZΔΦΨΩηφκρ])_(?:\{([^}]{1,12})\}|([A-Za-z0-9Δ]{1,5}(?:,[A-Za-zΔ]{1,4})?))(?![\p{L}\p{N}_])/gu,(m,a,b,c,d)=>`${a}${b}<sub>${c||d}</sub>`)).join("");
+  /* Status in Tabellen als Plättchen wie in der App (Max 15.12.2026: „kleine Plättchen mit fertig, in Arbeit … in den Farben“) –
+     gleiche Klassen wie pill() der Apps: ok grün, wip gelb, bad rot, open grau. Nur wenn die ganze Zelle ein Status ist. */
+  const ELIO_STATUS=[["ok",/^(fertig|abgeschlossen|bestanden|erledigt|ohne mängel|ok)$/i],["wip",/^(in arbeit|noch nicht fertig|nicht fertig|läuft|in bearbeitung)$/i],
+    ["bad",/^(mängel|mit mängeln|defekt|nicht bestanden|überfällig|fehlt)$/i],["open",/^(offen|geplant|neu)$/i]];
+  function elioStatusPill(c){ const t=String(c||"").replace(/\*\*/g,"").trim(); if(!t||t.length>24) return ""; const s=ELIO_STATUS.find(x=>x[1].test(t));
+    return s?`<span class="pill ${s[0]}">${esc0(t)}</span>`:""; }
   function elioAbsatz0(t){ const inl=x=>elioIndex(esc0(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>"));
     const Z=String(t||"").replace(/\r/g,"").split("\n"); let h="", p=[]; const L=[];   /* L: offene Listen [{typ,ein}] */
     const pzu=()=>{ if(p.length){ h+=`<p>${p.map(inl).join("<br>")}</p>`; p=[]; } };
@@ -1623,7 +1629,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
         const kopf=zelle(Z[i]), zeilen=Z.slice(i+2,j).map(zelle);
         Z.splice(i,j-i,"\u0000T"+JSON.stringify([kopf,zeilen])); } }
     Z.forEach(z=>{ if(z.startsWith("\u0000T")){ pzu(); lzu(0); const [kopf,zeilen]=JSON.parse(z.slice(2));
-        h+=`<div class="elio-dtab elio-mdtab"><table><thead><tr>${kopf.map(c=>`<th>${inl(c)}</th>`).join("")}</tr></thead><tbody>${zeilen.map(r=>`<tr>${kopf.map((x,k)=>`<td>${inl(r[k]||"")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; return; }
+        h+=`<div class="elio-dtab elio-mdtab"><table><thead><tr>${kopf.map(c=>`<th>${inl(c)}</th>`).join("")}</tr></thead><tbody>${zeilen.map(r=>`<tr>${kopf.map((x,k)=>`<td>${elioStatusPill(r[k]||"")||inl(r[k]||"")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; return; }
       const m=/^(\s*)([-*•]|\d+[.)])\s+(.*)$/.exec(z);
       if(m){ pzu(); const ein=m[1].replace(/\t/g,"  ").length, typ=/\d/.test(m[2])?"ol":"ul";
         while(L.length&&ein<L[L.length-1].ein) lzu(L.length-1);
