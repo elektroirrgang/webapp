@@ -51,9 +51,10 @@
 
   /* Auswählbare KI-Modelle (Anzeige – greift erst mit der nexilo-Anbindung) */
   const MODELLE=[
-    {id:"nexilo",name:"nexilo AI",sub:"Standard · Deutschland"},
-    {id:"curve", name:"Curve",   sub:"schnell & sparsam"},
-    {id:"bold",  name:"Bold",    sub:"für kniffligere Fragen"},
+    /* Namen und Kurztexte wie im nexilo-Chat (Max 15.12.2026) */
+    {id:"nexilo",name:"nexilo AI",      sub:"Allrounder für Alltag, Texte und Fragen"},
+    {id:"curve", name:"nexilo AI Curve",sub:"Schnell, für kurze Antworten"},
+    {id:"bold",  name:"nexilo AI Bold", sub:"Für komplexe Analysen und lange Dokumente"},
     {id:"claude",name:"Claude",sub:""}   /* Schlüssel über das Symbol rechts in der Zeile (Max 15.12.2026); Test-KI entfällt */
   ];
   /* Modell-Anschluss „Eigene KI“ (OpenAI-kompatibel: Ollama, vLLM, LM Studio, ggf. nexilo) – erscheint nur, wenn eine Adresse hinterlegt ist */
