@@ -9,10 +9,26 @@
     .elio-kv{--kv:var(--elio-kvf);flex:1;min-height:0;overflow:auto;padding:6px 16px 96px;display:flex;flex-direction:column;gap:8px;scrollbar-gutter:stable}
     .elio-kv>*{flex:none}
     .elio-kvh{font:700 11.5px var(--font);color:var(--on-sv);text-transform:uppercase;letter-spacing:.4px;margin:10px 4px 0}
-    .elio-kvdrop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;border:0;border-radius:18px;background:var(--rf,var(--sc-high));color:var(--on-surface);font:600 14px var(--font);cursor:pointer;padding:20px}
-    .elio-kvdrop svg{width:28px;height:28px;color:var(--kv)}
-    .elio-kvdrop small{font-weight:500;font-size:12.5px;color:var(--on-sv)}
-    .elio-kvdrop:hover,.elio-kv.zieh .elio-kvdrop{background:color-mix(in srgb,var(--kv) 14%,var(--rf,var(--sc-high)))}
+    /* Startseite Variante A (Max 15.12.2026): Symbol, „Datei hierher ziehen“, ein Satz, roter Knopf, darunter die Formate, die der Konverter wirklich liest */
+    .elio-kvdrop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:18px;background:var(--rf,var(--sc-high));color:var(--on-surface);padding:28px 20px;text-align:center;cursor:pointer}
+    .elio-kvdrop:hover,.elio-kv.zieh .elio-kvdrop{background:color-mix(in srgb,var(--kv) 8%,var(--rf,var(--sc-high)))}
+    .elio-kvdic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--elio-kvf) 16%,transparent);color:var(--elio-kvf)}
+    .elio-kvdic svg{width:28px;height:28px}
+    .elio-kvdrop>b{font:600 16px var(--font)}
+    .elio-kvdrop>p{margin:0;font-size:13px;color:var(--on-sv);max-width:320px;line-height:1.45}
+    .elio-kvdbtn{margin-top:6px;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px;border:0;border-radius:20px;background:var(--erot,#E11D2F);color:#fff;font:600 14px var(--font);cursor:pointer}
+    .elio-kvdbtn svg{width:17px;height:17px}
+    .elio-kvchips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:6px}
+    .elio-kvchip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;background:var(--surface);font:600 12px var(--font);color:var(--on-sv)}
+    .elio-kvchip .elio-kvi,.elio-kvchip .elio-kvi svg{width:16px;height:16px}
+    /* Mehrere Dateien → eine PDF */
+    .elio-kvliste{display:flex;flex-direction:column;gap:4px}
+    .elio-kvliste .elio-kvd,.elio-kvliste .elio-kvd:hover{cursor:default;background:var(--rf,var(--sc-high))}
+    .elio-kvx{flex:none;width:32px;height:32px;border:0;border-radius:50%;background:none;color:var(--on-sv);display:grid;place-items:center;cursor:pointer}
+    .elio-kvx:hover{background:color-mix(in srgb,var(--on-surface) 8%,transparent)}.elio-kvx svg{width:18px;height:18px}
+    .elio-kvplus{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 8px;margin-top:-2px;border:0;border-radius:16px;background:none;color:var(--on-sv);font:600 13px var(--font);cursor:pointer}
+    .elio-kvzeile{display:flex;gap:4px;flex-wrap:wrap}.elio-kvzeile .elio-kvplus{align-self:auto}
+    .elio-kvplus:hover:not(:disabled){background:color-mix(in srgb,var(--on-surface) 6%,transparent)}.elio-kvplus svg{width:18px;height:18px}.elio-kvplus:disabled{opacity:.4;cursor:default}
     .elio-kv.zieh .elio-kvd{background:color-mix(in srgb,var(--kv) 14%,var(--rf,var(--sc-high)))}
     .elio-kvd,.elio-kvek{display:flex;align-items:center;gap:10px}
     .elio-kvd,.elio-kve{background:var(--rf,var(--sc-high));border-radius:16px;padding:8px 8px 8px 12px;min-height:52px}

@@ -6,19 +6,25 @@
      Teile: elioKvLos (Start), elioKvLokal (im Browser), elioKvKi (Elio im Hintergrund), elioKvAnim* (Animation). Stil: konverter.css */
   /* Mehrere Konverter gleichzeitig (Max 15.12.2026): jeder Konverter-Reiter hat seinen eigenen Zustand (Datei, Ziel, Fertig-Liste).
      ELIO_KV zeigt auf den Konverter, der gerade im Seitenbereich steht; laufende Umwandlungen halten ihren eigenen Zustand K fest. */
-  const elioKvNeuSt=key=>({ key, f:null, ziel:"", erg:[], st:null, anim:null, lauf:false, schr:null, abbr:null });
+  const elioKvNeuSt=key=>({ key, f:null, fs:[], ziel:"", erg:[], st:null, anim:null, lauf:false, schr:null, abbr:null });
   const ELIO_KVS={}, ELIO_KV_ANH={};
   const elioKvFuer=key=>ELIO_KVS[key]||(ELIO_KVS[key]=elioKvNeuSt(key));
   let ELIO_KV=elioKvFuer("konv");
-  const ELIO_KV_Z={ xlsx:["Excel","xlsx"], csv:["CSV","csv"], doc:["Word","doc"], pdf:["PDF","pdf"], txt:["Text","txt"], md:["Markdown","md"],
-    html:["HTML","html"], json:["JSON","json"], png:["PNG","png"], jpg:["JPG","jpg"], webp:["WebP","webp"] };
-  const ELIO_KV_BILD=/^(png|jpe?g|webp|gif|bmp|avif|svg)$/, ELIO_KV_TAB=/^(csv|tsv|xlsx|xlsm)$/, ELIO_KV_TXT=/^(txt|text|md|markdown|html?|log)$/;
-  const elioKvExt=n=>(String(n||"").split(".").pop()||"").toLowerCase();
-  const elioKvArt=e=>ELIO_KV_BILD.test(e)?"bild":e==="pdf"?"pdf":ELIO_KV_TAB.test(e)?"tab":e==="json"?"json":ELIO_KV_TXT.test(e)?"txt":"sonst";
+  const ELIO_KV_Z={ xlsx:["Excel","xlsx"], csv:["CSV","csv"], doc:["Word","docx"], pdf:["PDF","pdf"], txt:["Text","txt"], md:["Markdown","md"],
+    html:["HTML","html"], json:["JSON","json"], png:["PNG","png"], jpg:["JPG","jpg"], webp:["WebP","webp"], seiten:["Einzelseiten","pdf"] };
+  const ELIO_KV_BILD=/^(png|jpe?g|webp|gif|bmp|avif|svg)$/, ELIO_KV_TAB=/^(csv|tsv|xlsx|xlsm|xls|ods)$/, ELIO_KV_TXT=/^(txt|text|md|markdown|html?|log)$/;
+  /* DATANORM heißt meist DATANORM.001 / DATPREIS.001 – die Endung ist dann nur eine Nummer */
+  const elioKvExt=n=>{ n=String(n||""); const e=(n.split(".").pop()||"").toLowerCase(); return /^(datanorm|datpreis)\.\d{3}$/i.test(n)||(/^\d{3}$/.test(e)&&/^(datanorm|datpreis|dn)/i.test(n))?"datanorm":e; };
+  const elioKvArt=e=>ELIO_KV_BILD.test(e)?"bild":e==="heic"||e==="heif"?"heic":e==="pdf"?"pdf":ELIO_KV_TAB.test(e)?"tab":e==="json"?"json":ELIO_KV_TXT.test(e)?"txt"
+    :/^(docx|docm|dotx|odt|ott|doc)$/.test(e)?"wort":/^(eml|vcf)$/.test(e)?"post":/^x8\d$/.test(e)?"gaeb":e==="datanorm"?"datanorm":"sonst";
+  /* Mehrere Dateien auf einmal (Max 15.12.2026): nur PDFs und Bilder – die werden zu einer PDF zusammengefügt */
+  const elioKvMischbar=n=>/^(pdf|bild|heic)$/.test(elioKvArt(elioKvExt(n)))&&elioKvExt(n)!=="svg";
   /* Welche Ziele zur Datei passen – das gleiche Format fällt weg */
-  function elioKvZiele(ext){ const L={ bild:["png","jpg","webp","pdf","txt","doc","xlsx","csv"], pdf:["xlsx","csv","doc","txt","md","png","jpg"],
-      tab:["xlsx","csv","json","pdf","doc","html","md"], json:["xlsx","csv"], txt:["doc","pdf","txt","md","html","xlsx","csv"], sonst:["pdf","doc","txt","md","xlsx","csv"] }[elioKvArt(ext)];
-    const gleich={jpeg:"jpg",markdown:"md",htm:"html",text:"txt",xlsm:"xlsx"}[ext]||ext; return L.filter(z=>z!==gleich||(ext==="xlsm"&&z==="xlsx")); }
+  function elioKvZiele(ext){ const L={ bild:["png","jpg","webp","pdf","txt","doc","xlsx","csv"], heic:["jpg","png","pdf","webp","txt","doc","xlsx","csv"],
+      pdf:["xlsx","csv","doc","txt","md","png","jpg","seiten"], tab:["xlsx","csv","json","pdf","doc","html","md"], json:["xlsx","csv"],
+      txt:["doc","pdf","txt","md","html","xlsx","csv"], wort:["pdf","doc","txt","md","html","xlsx","csv"], post:["pdf","doc","txt","md","html"],
+      gaeb:["xlsx","csv","pdf","doc","html","json"], datanorm:["xlsx","csv","json"], sonst:["pdf","doc","txt","md","xlsx","csv"] }[elioKvArt(ext)];
+    const gleich={jpeg:"jpg",markdown:"md",htm:"html",text:"txt"}[ext]||ext; return L.filter(z=>z==="seiten"||ELIO_KV_Z[z][1]!==gleich); }
   /* ---- Bausteine: sauberes HTML, Markdown, Tabellen ---- */
   /* Fremdes HTML (aus einer Datei) nie roh einsetzen: keine Skripte, keine Ereignisse, keine fremden Einbettungen */
   function elioKvRein(html){ const d=new DOMParser().parseFromString(String(html||""),"text/html");
@@ -74,7 +80,7 @@
     return elioKvAusHtml(elioKvTabHtml(B),z,basis); }
   /* Ergebnis aus HTML (Text, Markdown, Dokument von Elio) */
   function elioKvAusHtml(html,z,basis){ const rec={id:"kv",titel:basis,inhalt:{html}};
-    if(z==="doc") return {name:basis+".doc",aktion:()=>elioDkWord(rec),info:"Word"};
+    if(z==="doc") return {name:basis+".docx",blob:elioKvDocxBlob(html,basis),info:"Word"};
     if(z==="pdf") return {name:basis+".pdf",aktion:()=>elioDkPdf(rec),druck:true,info:"PDF · über „Drucken“ als PDF speichern"};
     if(z==="html") return {name:basis+".html",blob:elioKvBlob(`<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${esc0(basis)}</title><style>body{font:16px/1.55 system-ui,sans-serif;max-width:860px;margin:32px auto;padding:0 20px;color:#1b1b1f}table{border-collapse:collapse}th,td{border:1px solid #ccd;padding:4px 8px;text-align:left}th{background:#eef1f5}</style></head><body>${html}</body></html>`,"text/html;charset=utf-8"),info:"HTML"};
     if(z==="md") return {name:basis+".md",blob:elioKvBlob(elioKvMd(html),"text/markdown;charset=utf-8"),info:"Markdown"};
@@ -111,11 +117,23 @@
     const t=T.join("\n\n"); if(t.replace(/\s/g,"").length<20) return null;
     return {name:basis+".txt",blob:elioKvBlob("﻿"+t,"text/plain;charset=utf-8"),info:`Text · ${pdf.numPages} ${pdf.numPages===1?"Seite":"Seiten"}`}; }
   async function elioKvTabLesen(f,ext){ if(ext==="csv"||ext==="tsv") return [{name:"Tabelle1",zeilen:elioTbCsvZeilen(await f.text(),ext)}];
+    if(ext==="xls"||ext==="ods"){ let X; try{ X=await elioDfXlsLib(); }catch(e){ throw elioKvLokalFehler("Der Tabellen-Leser konnte nicht geladen werden – Internet prüfen."); }
+      const wb=X.read(new Uint8Array(await f.arrayBuffer()),{type:"array",cellDates:true}), d=c=>c instanceof Date?c.toLocaleDateString("de-DE"):c;
+      return wb.SheetNames.map(n=>({name:n,zeilen:X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:""}).map(z=>z.map(d))})); }
     return ((await elioXlsx(f))||[]).map(s=>({name:s.name||"Tabelle",zeilen:(s.rows||[]).map(z=>z.map(c=>c==null?"":c))})); }
   /* Was der Browser selbst kann – sonst null (dann macht es Elio) */
-  async function elioKvLokal(f,ext,z,basis){ const a=elioKvArt(ext);
+  async function elioKvLokal(f,ext,z,basis){ const a=elioKvArt(ext), tab=/^(xlsx|csv|json)$/.test(z);
     if(a==="bild"&&/^(png|jpg|webp|pdf)$/.test(z)) return elioKvBild(f,z,basis);
     if(a==="pdf"&&(z==="png"||z==="jpg")) return elioKvPdfBilder(f,z,basis);
+    if(a==="pdf"&&z==="seiten") return elioKvPdfTeilen(f,basis);
+    /* Word → PDF mit dem Layout aus Word (Ränder, Schriften, Kopf-/Fußzeile, Bilder) – kein Adobe, keine KI */
+    if(a==="wort"&&z==="pdf"&&/^(docx|docm|dotx)$/.test(ext)){ await elioKvWordLibs();
+      return {name:basis+".pdf",aktion:()=>elioKvWordDruck(f,basis).catch(e=>{ if(typeof toast==="function") toast((e&&e.message)||"Hat nicht geklappt."); }),druck:true,info:"PDF · wie in Word · über „Drucken“ als PDF speichern"}; }
+    /* Was Elio ohnehin lesen kann (Word, OpenOffice, E-Mail, Kontakt): direkt umwandeln. Tabellen nur, wenn wirklich welche drin sind – sonst macht es Elio */
+    if(a==="wort"||a==="post"){ const x=await elioDfLesen(f,ext); if(!x||x.gesperrt||!x.lesen||/^_\(kein Text/.test(x.lesen)) return null;
+      const html=elioKvMdHtml(x.lesen); if(tab&&!/<table/i.test(html)) return null; return elioKvAusHtml(html,z,basis); }
+    if(a==="gaeb"){ const B=elioKvGaebBlaetter(new Uint8Array(await f.arrayBuffer())); if(!B) throw elioKvLokalFehler("In dieser GAEB-Datei stehen keine Positionen."); return elioKvAusTabellen(B,z,basis); }
+    if(a==="datanorm"){ const B=elioKvDatanormBlaetter(new Uint8Array(await f.arrayBuffer())); if(!B) throw elioKvLokalFehler("In der Datei stehen keine Artikel (A-Sätze) – ist das eine DATANORM-Datei?"); return elioKvAusTabellen(B,z,basis); }
     if(a==="pdf"&&z==="txt") return elioKvPdfText(f,basis);
     if(a==="tab") return elioKvAusTabellen(await elioKvTabLesen(f,ext),z,basis);
     if(a==="json"){ const B=elioKvJsonTab(await f.text()); return B?elioKvAusTabellen(B,z,basis):null; }
@@ -166,7 +184,7 @@
     return text.replace(/\[\[reaktion:[^\]]*\]\]\s*/g,"").trim(); }
   const elioKvRegeln=" Übernimm den Inhalt vollständig und originalgetreu (alle Zeilen, Spalten und Texte, Zahlen genau so), lass nichts weg und erfinde nichts; Unleserliches markierst du mit [?]. Normen nur sinngemäß, nie wörtlich.";
   async function elioKvElio(K,f,ext,z,basis){
-    if(/^(png|jpg|webp)$/.test(z)) throw {message:"Diese Umwandlung geht leider nicht."};
+    if(/^(png|jpg|webp|seiten)$/.test(z)) throw {message:"Diese Umwandlung geht leider nicht."};
     const bild=ELIO_KV_BILD.test(ext)&&ext!=="svg"; let anh=null;
     try{ anh=bild?await elioBildAufnehmen(f):await elioDateiAufnehmen(f); }catch(e){ anh=null; }
     if(!anh) throw {message:"Die Datei konnte nicht gelesen werden."};
@@ -187,7 +205,15 @@
   /* ---- Ablauf ---- */
   function elioKvZeig(K){ K=K||ELIO_KV; const r=(ELIO.reiter||[]).find(x=>x.typ==="konv"&&(x.key||"konv")===K.key); if(r) r.erg=K.erg.filter(e=>e.aid).map(({name,aid,ziel,info,druck,z,chat})=>({name,aid,ziel,info,druck,z,chat}));
     const a=(ELIO.reiter||[]).find(x=>x.id===ELIO.reiterAkt); if(a&&a.typ==="konv"&&(a.key||"konv")===K.key){ const s=document.getElementById("elio-kv"), y=s?s.scrollTop:0; elioSeiteFill(); const n=document.getElementById("elio-kv"); if(n) n.scrollTop=y; } }
-  function elioKvDatei(f){ const K=ELIO_KV; if(!f||K.lauf) return; K.f=f; K.st=null; if(!elioKvZiele(elioKvExt(f.name)).includes(K.ziel)) K.ziel=""; elioKvZeig(K); }
+  const elioKvZieleK=K=>!K.f?[]:K.fs.length>1?["pdf"]:elioKvZiele(elioKvExt(K.f.name));
+  /* Datei(en) übernehmen. dazu = an die Liste anhängen („Weitere Datei“). Mehrere gehen nur mit PDFs und Bildern → eine PDF */
+  function elioKvDatei(list,dazu){ const K=ELIO_KV; list=Array.from(list||[]).filter(Boolean); if(!list.length||K.lauf) return; K.st=null;
+    let fs=dazu&&K.f?K.fs.concat(list):list;
+    if(fs.length>1&&!fs.every(f=>elioKvMischbar(f.name))){
+      if(dazu){ K.st={art:"fehler",text:"Zusammenfügen geht nur mit PDFs und Bildern."}; elioKvZeig(K); return; }
+      fs=[fs[0]]; K.st={art:"info",text:"Mehrere Dateien auf einmal gehen nur mit PDFs und Bildern – die werden zu einer PDF. Genommen wurde die erste Datei."}; }
+    K.fs=fs.slice(0,60); K.f=K.fs[0]; const Z=elioKvZieleK(K); if(!Z.includes(K.ziel)) K.ziel=K.fs.length>1?"pdf":""; elioKvZeig(K); }
+  function elioKvDateiWeg(i){ const K=ELIO_KV; if(K.lauf) return; K.fs.splice(i,1); K.f=K.fs[0]||null; K.st=null; if(!K.f) K.ziel=""; else if(!elioKvZieleK(K).includes(K.ziel)) K.ziel=""; elioKvZeig(K); }
   /* Schritte beim Umwandeln mit Elio (Max 15.12.2026): was wirklich passiert, mit mitlaufender Zeit – statt einer Minute „Elio liest die Datei …“ */
   function elioKvSchrittListe(z){ const t=/^(xlsx|csv|json)$/.test(z)?"die Tabelle":"das Dokument", F=ELIO_KV_Z[z][0];
     return [{t:"Datei wird gelesen",f:"Datei gelesen"},{t:"Elio baut "+t,f:"Elio hat "+t+" gebaut"},{t:F+"-Datei wird erstellt",f:F+"-Datei erstellt"}]; }
@@ -197,12 +223,15 @@
   function elioKvSchrHTML(K){ const S=K.schr; if(!S) return "";
     return `<ul class="elio-kvschr">${S.map((x,i)=>{ const st=x.e?"ok":x.s?"akt":"zu"; return `<li class="${st}"><i class="elio-kvp"></i><span>${esc0(x.e?x.f:x.t)}</span><small data-kvs="${i}">${x.s?elioKvDauer(x):""}</small></li>`; }).join("")}</ul>`; }
   async function elioKvLos(){ const K=ELIO_KV; if(!K.f||!K.ziel||K.lauf) return;
-    const f=K.f, z=K.ziel, ext=elioKvExt(f.name), basis=String(f.name).replace(/\.[^.]+$/,"")||"Datei";
+    const F=K.fs.length>1?K.fs.slice():null, z=K.ziel; let f=K.f, ext=elioKvExt(f.name); const basis=(String(f.name).replace(/\.[^.]+$/,"")||"Datei")+(F?" – zusammengefügt":"");
     K.lauf=true; K.st=null; K.abgebrochen=false; K.schr=null; try{ K.abbr=new AbortController(); }catch(e){ K.abbr=null; }
     elioKvAnimStart(K,f.name,"x."+ELIO_KV_Z[z][1]); elioDotSag("Konverter"); elioKvZeig(K);
     clearInterval(K.uhr); K.uhr=setInterval(()=>elioKvUhr(K),1000);
-    let r=null, fehler=null; try{ r=await elioKvLokal(f,ext,z,basis); }catch(e){ console.warn("Konverter",e); r=null; }
-    if(!r&&!K.abgebrochen){ K.schr=elioKvSchrittListe(z); K.schr[0].s=K.anim?K.anim.t0:performance.now(); if(K.anim) K.anim.text=""; elioKvZeig(K);
+    let r=null, fehler=null;
+    try{ if(F) r=await elioKvPdfZusammen(F,basis);
+      else { if(ext==="heic"||ext==="heif"){ f=await elioKvHeicDatei(f); ext="jpg"; } r=await elioKvLokal(f,ext,z,basis); } }
+    catch(e){ if(e&&e.lokal) fehler=e.message; else { console.warn("Konverter",e); r=null; if(F) fehler="Zusammenfügen hat nicht geklappt."; } }
+    if(!r&&!fehler&&!K.abgebrochen){ K.schr=elioKvSchrittListe(z); K.schr[0].s=K.anim?K.anim.t0:performance.now(); if(K.anim) K.anim.text=""; elioKvZeig(K);
       try{ r=await elioKvElio(K,f,ext,z,basis); }catch(e){ fehler=(e&&e.message)||"Hat nicht geklappt."; } }
     if(K.abgebrochen){ clearInterval(K.uhr); K.lauf=false; K.anim=null; K.schr=null; K.st={art:"info",text:"Abgebrochen."}; elioDotSag("Abgebrochen",1600); elioKvZeig(K); return; }
     if(fehler){ clearInterval(K.uhr); K.lauf=false; K.anim=null; K.schr=null; K.st={art:"fehler",text:fehler}; elioDotSag("Hat nicht geklappt",2600); elioKvZeig(K); return; }
@@ -287,15 +316,21 @@
       +`<div class="elio-mtr"></div>`+b("kvweg",'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',"Aus der Liste nehmen"," rot"); }
   /* Aufbau (Max 15.12.2026, Variante A): Datei → Umwandeln in → Knopf direkt darunter → Fortschritt → Fertig. Keine Kopfzeile mehr:
      „Andere Datei“ steckt in der Datei-Karte, „Alle herunterladen“ steht unter der Liste, sobald dort mehr als eine Datei liegt. */
-  function elioKvHTML(){ const K=ELIO_KV, f=K.f, ext=f?elioKvExt(f.name):"", Z=f?elioKvZiele(ext):[], lauf=K.lauf, n=K.erg.length;
+  /* Formate, die der Konverter wirklich liest (Max 15.12.2026) – nur die gängigen als Plakette, gelesen wird mehr (siehe elioKvArt) */
+  const ELIO_KV_CHIPS=[["x.pdf","PDF"],["x.docx","Word"],["x.xlsx","Excel"],["x.csv","CSV"],["x.txt","Text"],["x.jpg","JPG"],["x.png","PNG"],["x.heic","iPhone-Foto"],["x.x83","GAEB"],["x.dat","DATANORM"]];
+  const elioKvKnopf=(K,z)=>K.fs.length>1?"Zu einer PDF zusammenfügen":z==="seiten"?"In einzelne Seiten aufteilen":"In "+ELIO_KV_Z[z][0]+" umwandeln";
+  function elioKvHTML(){ const K=ELIO_KV, f=K.f, ext=f?elioKvExt(f.name):"", Z=elioKvZieleK(K), lauf=K.lauf, n=K.erg.length, viele=K.fs.length>1;
+    const unter=g=>esc0(elioGroesse(g.size)+(elioKvExt(g.name)?" · "+elioKvExt(g.name).toUpperCase():""));
+    const plus=`<button class="elio-kvplus" data-elio="kvdazu"${lauf?" disabled":""}>${sv('<path d="M12 5v14M5 12h14"/>')}Weitere Datei</button>`;
     return `<div class="elio-kvw"><div class="elio-kv" id="elio-kv">
-      <div class="elio-kvh">Datei</div>
-      ${f?`<button class="elio-kvd" data-elio="kvwahl"${lauf?" disabled":""}>${elioKvSym(f.name)}<span class="elio-kvn"><b>${esc0(f.name)}</b><small>${esc0(elioGroesse(f.size)+(ext?" · "+ext.toUpperCase():""))}</small></span><span class="elio-kvdt">Andere Datei</span></button>`
-        :`<button class="elio-kvdrop" data-elio="kvwahl">${sv(ELIO_KV_HOCH)}<b>Datei auswählen</b><small>oder hierher ziehen</small></button>`}
-      ${f?`<div class="elio-kvh">Umwandeln in</div>
+      <div class="elio-kvh">${viele?K.fs.length+" Dateien":"Datei"}</div>
+      ${viele?`<div class="elio-kvliste">${K.fs.map((g,i)=>`<div class="elio-kvd">${elioKvSym(g.name)}<span class="elio-kvn"><b>${esc0(g.name)}</b><small>${unter(g)}</small></span><button class="elio-kvx" data-elio="kvfweg" data-i="${i}" title="Entfernen"${lauf?" disabled":""}>${aic("close")}</button></div>`).join("")}</div><div class="elio-kvzeile">${plus}<button class="elio-kvplus" data-elio="kvwahl"${lauf?" disabled":""}>${sv('<path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7"/>')}Andere Dateien</button></div>`
+        :f?`<button class="elio-kvd" data-elio="kvwahl"${lauf?" disabled":""}>${elioKvSym(f.name)}<span class="elio-kvn"><b>${esc0(f.name)}</b><small>${unter(f)}</small></span><span class="elio-kvdt">Andere Datei</span></button>${elioKvMischbar(f.name)?plus:""}`
+        :`<div class="elio-kvdrop" data-elio="kvwahl"><span class="elio-kvdic">${sv(ELIO_KONV_GLYPH)}</span><b>Datei hierher ziehen</b><p>Elio wandelt sie ins gewünschte Format um – einfache Fälle sofort, PDF-Tabellen und Fotos mit KI.</p><button class="elio-kvdbtn" data-elio="kvwahl">${sv(ELIO_KV_HOCH)}Datei auswählen</button><div class="elio-kvchips">${ELIO_KV_CHIPS.map(([d,t])=>`<span class="elio-kvchip">${elioKvSym(d)}${t}</span>`).join("")}</div></div>`}
+      ${f?`<div class="elio-kvh">${viele?"Zusammenfügen zu":"Umwandeln in"}</div>
         <div class="elio-kvz">${Z.map(z=>`<button class="elio-kvzb${K.ziel===z?" an":""}" data-elio="kvziel" data-z="${z}"${lauf?" disabled":""}>${elioKvSym("x."+ELIO_KV_Z[z][1])}<b>${ELIO_KV_Z[z][0]}</b><small>.${ELIO_KV_Z[z][1]}</small></button>`).join("")}</div>`:""}
       ${f&&K.ziel?(lauf?elioKvAnimHTML(K)+`<button class="elio-kvgo ton" data-elio="kvabbr"${K.abgebrochen?" disabled":""}>${K.abgebrochen?"Wird abgebrochen …":"Abbrechen"}</button>`
-          :`<button class="elio-kvgo" data-elio="kvlos">${sv(ELIO_KONV_GLYPH)}In ${ELIO_KV_Z[K.ziel][0]} umwandeln</button>`):""}
+          :`<button class="elio-kvgo" data-elio="kvlos">${sv(ELIO_KONV_GLYPH)}${elioKvKnopf(K,K.ziel)}</button>`):""}
       ${K.st?`<span class="elio-kvst${K.st.art==="fehler"?" fehler":""}">${esc0(K.st.text)}</span>`:""}
       ${n?`<div class="elio-kvh">Fertig</div>${K.erg.map(elioKvErgHTML).join("")}${n>1?`<button class="elio-kvalle" data-elio="kvalle">${sv(I_DL)}Alle herunterladen</button>`:""}`:""}
     </div></div>`; }
@@ -305,7 +340,7 @@
     const panelZu=()=>{ const p=document.getElementById("elio-panel"); if(p) p.classList.remove("dragover"); };
     ["dragenter","dragover"].forEach(n=>el.addEventListener(n,e=>{ if(!hat(e)) return; e.preventDefault(); e.stopPropagation(); panelZu(); el.classList.add("zieh"); if(e.dataTransfer) e.dataTransfer.dropEffect="copy"; }));
     el.addEventListener("dragleave",e=>{ if(!el.contains(e.relatedTarget)) el.classList.remove("zieh"); });
-    el.addEventListener("drop",e=>{ e.preventDefault(); e.stopPropagation(); el.classList.remove("zieh"); panelZu(); const fs=e.dataTransfer&&e.dataTransfer.files; if(fs&&fs.length) elioKvDatei(fs[0]); });
+    el.addEventListener("drop",e=>{ e.preventDefault(); e.stopPropagation(); el.classList.remove("zieh"); panelZu(); const fs=e.dataTransfer&&e.dataTransfer.files; if(fs&&fs.length) elioKvDatei(fs); });
     el.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("elio-kvfi")){ e.preventDefault(); elioKvFragSenden(+e.target.dataset.i); } });
     const fi=document.getElementById("elio-kvfi"); if(fi&&!fi.disabled&&ELIO_KV._fokus){ ELIO_KV._fokus=0; fi.focus(); } }
   async function elioKvFragSenden(i){ const e=ELIO_KV.erg[i], inp=document.getElementById("elio-kvfi"), q=inp?inp.value.trim():""; if(!e||!q||e.flauf) return;
@@ -330,8 +365,10 @@
           elioSeiteAuf({typ:"konv",titel:R.length?"Konverter "+nr:"Konverter",key}); },
         kvabbr:t=>{ elioKvAbbrechen(); },
         kvmenu:t=>{ const i=+t.dataset.i; ELIO._frei={key:"plm-kv",html:elioKvMenuHTML(i)}; elioDMenu("plm-kv",t); },
-        kvwahl:t=>{ if(ELIO_KV.lauf) return; const i=document.createElement("input"); i.type="file"; i.onchange=()=>elioKvDatei((i.files||[])[0]); i.click(); },
-        kvziel:t=>{ if(ELIO_KV.lauf) return; ELIO_KV.ziel=t.dataset.z||""; if(ELIO_KV.st&&ELIO_KV.st.art==="fehler") ELIO_KV.st=null; elioKvZeig(); },
+        kvwahl:t=>{ if(ELIO_KV.lauf) return; const i=document.createElement("input"); i.type="file"; i.multiple=true; i.onchange=()=>elioKvDatei(i.files); i.click(); },
+        kvdazu:t=>{ if(ELIO_KV.lauf) return; const i=document.createElement("input"); i.type="file"; i.multiple=true; i.accept=".pdf,image/*,.heic,.heif"; i.onchange=()=>elioKvDatei(i.files,true); i.click(); },
+        kvfweg:t=>{ elioKvDateiWeg(+t.dataset.i); },
+        kvziel:t=>{ if(ELIO_KV.lauf||ELIO_KV.fs.length>1) return; ELIO_KV.ziel=t.dataset.z||""; if(ELIO_KV.st&&ELIO_KV.st.art==="fehler") ELIO_KV.st=null; elioKvZeig(); },
         kvlos:t=>{ elioKvLos(); },
         kvladen:t=>{ const e=ELIO_KV.erg[+t.dataset.i]; if(e) elioKvLaden(e); },
         kvauf:t=>{ elioDMenuZu(); const e=ELIO_KV.erg[+t.dataset.i]; if(e) elioKvAnsehen(e); },

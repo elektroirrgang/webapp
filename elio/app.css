@@ -6425,4 +6425,8 @@ text{font:11.5px Arial,sans-serif;fill:#666}.lg{fill:#191919}.rs{font:bold 20px 
       pre{font:9.5pt Consolas,monospace;background:#F3F4F6;padding:8px 10px;border-radius:6px;white-space:pre-wrap}nav.dk-ivz a{display:block;color:#1b1b1f;text-decoration:none}nav.dk-ivz .l2{padding-left:14px}nav.dk-ivz .l3{padding-left:28px}
       .fuss{position:fixed;bottom:-12mm;left:0;right:0;font-size:7pt;color:#5D6B7B;border-top:1px solid #D3DAE3;padding-top:3px}
 body{font-family:Calibri,Arial,sans-serif;font-size:11pt}table{border-collapse:collapse}th,td{border:1px solid #999;padding:3pt 6pt}
+html,body{margin:0;background:#fff}
+      .docx-wrapper{background:none!important;padding:0!important;display:block!important}
+      .docx-wrapper>section.docx{box-shadow:none!important;margin:0!important;break-after:page;page-break-after:always}
+      .docx-wrapper>section.docx:last-child{break-after:auto;page-break-after:auto}
 body{font:16px/1.55 system-ui,sans-serif;max-width:860px;margin:32px auto;padding:0 20px;color:#1b1b1f}table{border-collapse:collapse}th,td{border:1px solid #ccd;padding:4px 8px;text-align:left}th{background:#eef1f5}
