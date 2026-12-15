@@ -967,3 +967,10 @@
     :root[data-theme="dark"] .hv-t{color:#FF8A80}:root[data-theme="dark"] .hv-a{color:#F6C15B}:root[data-theme="dark"] .hv-s{color:#7FD79E}
     /* PDF im Seitenbereich (Max 14.12.2026): unser Viewer, ohne den Abstand für den Kopf des Vollbild-Viewers */
     .elio-rpdf.pv-seiten{padding-top:12px!important;min-height:0}
+    /* Modell-Menü: Schlüsselsymbol rechts in der Claude-Zeile (Max 15.12.2026) */
+    .elio-kzleer{height:32px;display:flex;align-items:center;padding:0 10px;color:var(--on-sv);font-size:14px}
+    .elio-modz{position:relative}
+    .elio-modz.mitkey>.elio-mi,.elio-modz.mitkey>.elio-pi{padding-right:46px}
+    .elio-modkey2{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--on-sv);display:grid;place-items:center;cursor:pointer}
+    .elio-modkey2 svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .elio-modkey2:hover{background:color-mix(in srgb,var(--on-surface) 9%,transparent);color:var(--on-surface)}
