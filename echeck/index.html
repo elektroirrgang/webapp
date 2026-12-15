@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.388">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.389">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -19482,8 +19482,8 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.388 · 15.12.2026";
-const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
+const APP_VERSION="1.97.389 · 15.12.2026";
+const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort"};
@@ -19514,11 +19514,11 @@ function pfadTeile(){
   if(nav.v==="ohnekunde") return [["Kunden",{v:"kunden"}]];
   if(nav.v==="vt"){ const L=vtL(nav.g,nav.id); return L&&kundeOf(L.kundeId)?kette(L.kundeId,L.standortId):[["Installation",{v:"anlagen"}]]; }
   if(nav.v==="geb"){ const o=ecOrt(nav.ort)||{}; return o.kunde?kette(o.kunde.id,o.standort&&o.standort.id):[["Kunden",{v:"kunden"}]]; }   /* Gebäude, Etage, Raum: Zurück-Pfeil im Seitenkopf (PC/iPad) */
-  if(nav.v==="kx") return [["Planung",{v:"plaene"}],["KNX-Planung",{v:"knx"}]];
-  if(nav.v==="knx") return [["Planung",{v:"plaene"}]];
-  if(nav.v==="kxk") return [["Planung",{v:"plaene"}],["KNX-Planung",{v:"knx"}],...(nav.id?[["Gerätekatalog",{v:"kxk"}]]:[])];
-  if(nav.v==="plan"){ const p=pnVon(nav.id), el=p&&p.eltern&&pnVon(p.eltern.planId); return el?[["Planung",{v:"plaene"}],[el.titel||"Plan",{v:"plan",id:el.id}]]:[["Planung",{v:"plaene"}]]; }
-  if(nav.v==="pw"||nav.v==="vplan") return [["Planung",{v:"plaene"}]];
+  if(nav.v==="kx") return [["Werkzeuge",{v:"plaene"}],["KNX-Planung",{v:"knx"}]];
+  if(nav.v==="knx") return [["Werkzeuge",{v:"plaene"}]];
+  if(nav.v==="kxk") return [["Werkzeuge",{v:"plaene"}],["KNX-Planung",{v:"knx"}],...(nav.id?[["Gerätekatalog",{v:"kxk"}]]:[])];
+  if(nav.v==="plan"){ const p=pnVon(nav.id), el=p&&p.eltern&&pnVon(p.eltern.planId); return el?[["Werkzeuge",{v:"plaene"}],[el.titel||"Plan",{v:"plan",id:el.id}]]:[["Werkzeuge",{v:"plaene"}]]; }
+  if(nav.v==="pw"||nav.v==="vplan") return [["Werkzeuge",{v:"plaene"}]];
   return [];
 }
 let NAV_IND_ALT=null;
@@ -31827,10 +31827,10 @@ const pwVoll=()=>nav&&((nav.v==="pw"&&!pwHandy())||nav.v==="plan"||nav.v==="vpla
 /* Erkennung über den Fensternamen – die Adresse kann beim Anmelden verloren gehen (Max 29.11.2026) */
 /* Jeder Bereich ist ein eigenes Programm mit eigenem Fenster: irrgang-plaene-vt | -geb | -infra (Max 29.11.2026) */
 const PW_VF=/^vf-/.test(window.name||"");
-const PW_PROG_K=(()=>{ const m=/^irrgang-plaene-(vt|geb|infra|knx)$/.exec(window.name||"")||/[#&]programm=plaene-(vt|geb|infra|knx)/.exec(location.hash||""); return m?(m[1]==="infra"?"geb":m[1]):""; })();
+const PW_PROG_K=(()=>{ const m=/^irrgang-plaene-(vt|geb|infra|knx|licht)$/.exec(window.name||"")||/[#&]programm=plaene-(vt|geb|infra|knx|licht)/.exec(location.hash||""); return m?(m[1]==="infra"?"geb":m[1]):""; })();
 const PW_PROG=!!PW_PROG_K;
 if(PW_PROG){ if(!PW_VF) window.name="irrgang-plaene-"+PW_PROG_K; window.PW_PROG_AKTIV=true; }
-const pwZielKat=z=>z&&(z.v==="kx"||z.v==="knx")?"knx":z&&z.v==="pw"?pwKatVon(z.k||"vt"):z&&z.v==="vplan"?"vt":z&&z.v==="plan"&&typeof pnVon==="function"&&pnVon(z.id)?"geb":"vt";
+const pwZielKat=z=>z&&z.v==="licht"?"licht":z&&(z.v==="kx"||z.v==="knx")?"knx":z&&z.v==="pw"?pwKatVon(z.k||"vt"):z&&z.v==="vplan"?"vt":z&&z.v==="plan"&&typeof pnVon==="function"&&pnVon(z.id)?"geb":"vt";
 const PW_BC=typeof BroadcastChannel==="function"?new BroadcastChannel("irrgang-plaene"):null;
 /* Tafel-Ansicht (Rahmen „vf-…“): nie ein eigenes Fenster – das ginge über die Bühne. Das Programm läuft dann im selben Rahmen
    (Rahmen lädt sich mit #programm=… neu), „Zur App“ lädt ihn wieder als App. So sieht man an der Tafel das echte Programm. */
@@ -31852,10 +31852,10 @@ if(PW_BC) PW_BC.onmessage=e=>{ const d=e.data||{};
 window.VP_ZIEL_SETZEN=VP_ZIEL_SETZEN;
 /* Ziel beim Start: aus der Adresse oder dem gespeicherten Ziel, sonst Verteilerpläne */
 let PW_START=null;
-function pwZielFallback(){ if(PW_START) return PW_START; let z={v:"pw",k:PW_PROG_K||"vt"};
+function pwZielFallback(){ if(PW_START) return PW_START; let z=PW_PROG_K==="licht"?{v:"licht"}:{v:"pw",k:PW_PROG_K||"vt"};
   try{ const m=/[#&]ziel=([^&]+)/.exec(location.hash||""); if(m) z=JSON.parse(decodeURIComponent(m[1]));
     else { const g=JSON.parse(localStorage.getItem("irrgang_plaene_ziel_"+PW_PROG_K)||"null"); if(g&&g.ziel&&Date.now()-g.at<120000) z=g.ziel; } }catch(e){}
-  if(z.v==="pw") z.k=PW_PROG_K; PW_START={v:"pw",k:PW_PROG_K}; return z; }
+  if(z.v==="pw") z.k=PW_PROG_K; PW_START=PW_PROG_K==="licht"?{v:"licht"}:{v:"pw",k:PW_PROG_K}; return z; }
 function VP_ZIEL_SETZEN(z){ if(!z||!z.v) return; if(typeof VP!=="undefined"){ VP.sel=null; VP.selP=null; VP.werk="hand"; } go(z); }
 /* Start im Programmfenster: nach der Anmeldung das Ziel öffnen; andere Bereiche der App gibt es hier nicht */
 function pwProgStart(n){ if(!PW_PROG) return; if(typeof nav==="undefined"||nav.v==="login"||!DB.gebaeude){ if((n||0)<80) setTimeout(()=>pwProgStart((n||0)+1),300); return; }
@@ -31900,7 +31900,7 @@ function pwView(){ if(PW_PROG) return pwProgView(); if(pwHandy()) return pwHandy
   const seite=`<aside class="pw-kd"><label class="pw-such">${icon("search")}<input id="pwQ" type="search" placeholder="Suchen …" value="${esc(PW_Q)}" autocomplete="off"></label>
     <div class="pw-kdl"><button type="button" class="pw-kdi" data-act="pwKunde" data-id="" ${!nav.kunde?'aria-current="true"':""}><span>Alle Kunden</span><small>${alle}</small></button>
     ${KD.map(x=>`<button type="button" class="pw-kdi" data-act="pwKunde" data-id="${esc(x.id)}" ${nav.kunde===x.id?'aria-current="true"':""}><span>${esc(x.name)}</span><small>${x.n}</small></button>`).join("")}</div></aside>`;
-  return pwHuelle(pwKopf({titel:K[1],sub:"Planung",mitte:tabs,rechts:neu}),`${seite}<section class="pw-haupt"><p class="meta pw-info">${esc(K[3])}</p><div id="pwRes">${pwListe()}</div></section>`,"pw-bereich"); }
+  return pwHuelle(pwKopf({titel:K[1],sub:"Werkzeuge",mitte:tabs,rechts:neu}),`${seite}<section class="pw-haupt"><p class="meta pw-info">${esc(K[3])}</p><div id="pwRes">${pwListe()}</div></section>`,"pw-bereich"); }
 /* Übersicht im Pläne-Programm: Kopfzeile mit Titel in der Mitte und Suche, links Neu/Bereiche/Kunden, rechts die Pläne, unten Statusleiste */
 function pwProgView(){ if(PW_PROG_K==="knx"&&typeof kxoView==="function") return kxoView(); if(PW_PROG_K==="vt"&&typeof vpoView==="function") return vpoView(); if(PW_PROG_K==="geb"&&typeof ipoView==="function") return ipoView(); const k=PW_PROG_K, K=PW_KAT.find(x=>x[0]===k), KD=pwKunden(k), alle=pwZahl(k); nav.k=k;
   if(nav.kunde&&!KD.some(x=>x.id===nav.kunde)) nav.kunde="";
@@ -31934,8 +31934,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   } },true);
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="pwQ"){ PW_Q=e.target.value; const r=document.getElementById("pwRes"); if(r) r.innerHTML=pwListe(); } });
 /* Im Pläne-Programm führt Zurück/Esc aus einem Plan zur Übersicht; in der Übersicht schließt es das Fenster */
-function pwSchliessen(){ if(PW_PROG){ if(nav.v==="kx"){ if(nav.raum){ nav.raum=null; render(); return; } go({v:"pw",k:"knx"}); return; } if(nav.v==="pw"&&nav.k==="vt"&&nav.s&&nav.s!=="start"){ nav.s="start"; render(); return; } if(nav.v==="pw"){ window.close(); return; } go(nav.zur&&nav.zur.v==="pw"?nav.zur:{v:"pw",k:nav.v==="vplan"?"vt":(typeof pnVon==="function"&&pnVon(nav.id)?pwKatVon(pnKat(pnVon(nav.id))):"geb")}); return; } zurueck(); }
-addEventListener("keydown",e=>{ if(e.key==="Escape"&&nav.v!=="vplan"&&!(nav.v==="plan"&&typeof ipAn==="function"&&ipAn())&&!(typeof VP!=="undefined"&&VP.menu)&&pwVoll()&&$("#dlg").hidden&&$("#menu").hidden&&!document.activeElement?.matches?.("input,textarea")) pwSchliessen(); });
+function pwSchliessen(){ if(PW_PROG){ if(PW_PROG_K==="licht"){ window.close(); return; } if(nav.v==="kx"){ if(nav.raum){ nav.raum=null; render(); return; } go({v:"pw",k:"knx"}); return; } if(nav.v==="pw"&&nav.k==="vt"&&nav.s&&nav.s!=="start"){ nav.s="start"; render(); return; } if(nav.v==="pw"){ window.close(); return; } go(nav.zur&&nav.zur.v==="pw"?nav.zur:{v:"pw",k:nav.v==="vplan"?"vt":(typeof pnVon==="function"&&pnVon(nav.id)?pwKatVon(pnKat(pnVon(nav.id))):"geb")}); return; } zurueck(); }
+addEventListener("keydown",e=>{ if(e.key==="Escape"&&nav.v!=="vplan"&&PW_PROG_K!=="licht"&&!(nav.v==="plan"&&typeof ipAn==="function"&&ipAn())&&!(typeof VP!=="undefined"&&VP.menu)&&pwVoll()&&$("#dlg").hidden&&$("#menu").hidden&&!document.activeElement?.matches?.("input,textarea")) pwSchliessen(); });
 
 /* ===== Steuerungen im Verteilerplan (Max 29.11.2026) =====
    Wie in HagerCAD/EPLAN: Man beschreibt die Logik – Geräte und Strompfade –, die App leitet daraus ab:
@@ -36804,11 +36804,11 @@ function lichtKelvinRGB(k){ k/=100; let r,g,b;
 function lichtSwatch(o){ const [r,g,b]=lichtKelvinRGB(o.kelvin); return `rgb(${r*255|0},${g*255|0},${b*255|0})`; }
 
 /* ---- Ansicht: Office-Editor-Hülle 1:1 wie Verteilerplan (vpw-*) ---- */
-function lichtView(){
+function lichtView(){ if(typeof PW_PROG_K!=="undefined"&&PW_PROG_K==="licht") document.title="Lichtplanung · Elektro Irrgang";
   const T=LICHT.tab, HI=LICHT._hist, avatar=typeof vpAvatar==="function"?vpAvatar():"";
   /* Kopf: Zurück · Rückgängig/Wiederholen · Titel · Avatar */
   const kopf=`<header class="vpo-kopf vpw-kopf">
-    <div class="vpo-li"><button type="button" class="vpo-q" data-act="lichtZu" title="Zur Planung-Übersicht">${icon("back")}</button>
+    <div class="vpo-li"><button type="button" class="vpo-q" data-act="lichtZu" title="Zu den Werkzeugen">${icon("back")}</button>
       <span class="vpw-tr"></span>
       <button type="button" class="vpo-q" data-act="lichtUndo" title="Rückgängig" data-kurz="Strg+Z" ${HI.z.length?"":"disabled"}>${icon("undo")}</button>
       <button type="button" class="vpo-q" data-act="lichtRedo" title="Wiederholen" data-kurz="Strg+Y" ${HI.v.length?"":"disabled"}>${icon("vpwRedo")}</button></div>
@@ -36819,7 +36819,7 @@ function lichtView(){
       <button type="button" role="menuitem" data-act="lichtFit"><span class="vpa-di">${lichtIco("fit")}</span><span class="vpa-dt">Ansicht zurücksetzen</span></button>
       <button type="button" role="menuitem" data-act="lichtTop"><span class="vpa-di">${lichtIco("top")}</span><span class="vpa-dt">Draufsicht</span></button>
       <hr>
-      <button type="button" role="menuitem" data-act="lichtZu"><span class="vpa-di">${icon("back")}</span><span class="vpa-dt">Zur Planung-Übersicht</span></button>
+      <button type="button" role="menuitem" data-act="lichtZu"><span class="vpa-di">${icon("back")}</span><span class="vpa-dt">Zu den Werkzeugen</span></button>
     </div>`:"";
   const REG=[["datei","Datei"],["start","Start"],["ansicht","Ansicht"]];
   const reg=`<nav class="vpo-reg vpw-reg" role="tablist">${REG.map(([k,t])=>{
@@ -37108,8 +37108,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   /* Datei-Menü schließen, wenn woanders geklickt wird */
   if(typeof nav!=="undefined"&&nav.v==="licht"&&LICHT.menu&&a!=="lichtDatei"){ LICHT.menu=null; render(); if(!b)return; }
   if(!b)return;
-  if(a==="lichtAuf"){ go({v:"licht"}); return; }
-  if(a==="lichtZu"){ LICHT.menu=null; go({v:"plaene"}); return; }
+  /* Max 15.12.2026: Lichtplanung läuft am PC wie die anderen Werkzeuge im eigenen Fenster */
+  if(a==="lichtAuf"){ if(typeof PW_PROG!=="undefined"&&!PW_PROG&&typeof pwProgrammGewuenscht==="function"&&pwProgrammGewuenscht()&&pwProgrammAuf({v:"licht"})) return; go({v:"licht"}); return; }
+  if(a==="lichtZu"){ LICHT.menu=null; if(typeof PW_PROG_K!=="undefined"&&PW_PROG_K==="licht"){ window.close(); return; } go({v:"plaene"}); return; }
   if(typeof nav==="undefined"||nav.v!=="licht") return;
   if(a==="lichtDatei"){ LICHT.menu=LICHT.menu==="datei"?null:"datei"; render(); return; }
   if(a==="lichtReg"){ LICHT.tab=b.dataset.v; LICHT.menu=null; render(); return; }
@@ -38232,7 +38233,8 @@ document.addEventListener("touchmove",e=>{ if(e.touches&&e.touches.length>1&&e.c
 
 function render(){ profilAnwenden(); if(nav.v==="start") nav={v:"anlagen"};
   /* Im Pläne-Programm gibt es nur die Pläne – alles andere (z. B. eine gemerkte Ansicht der App) führt zur Übersicht */
-  if(typeof PW_PROG!=="undefined"&&PW_PROG&&(!["pw","plan","vplan","login",...(PW_PROG_K==="knx"?["kx"]:[])].includes(nav.v)||(nav.v==="pw"&&nav.k!==PW_PROG_K))) nav={v:"pw",k:PW_PROG_K};
+  if(typeof PW_PROG!=="undefined"&&PW_PROG&&PW_PROG_K==="licht"){ if(nav.v!=="login") nav={v:"licht"}; }   /* Lichtplanung im eigenen Fenster (Max 15.12.2026): nur die Lichtplanung */
+  else if(typeof PW_PROG!=="undefined"&&PW_PROG&&(!["pw","plan","vplan","login",...(PW_PROG_K==="knx"?["kx"]:[])].includes(nav.v)||(nav.v==="pw"&&nav.k!==PW_PROG_K))) nav={v:"pw",k:PW_PROG_K};
   if(nav.v==="pw"&&nav.k==="knx"&&!(typeof PW_PROG!=="undefined"&&PW_PROG)) nav={v:"knx"};   /* KNX-Planung in der App: die Projektliste (Handy, iPad) */
   document.body.classList.toggle("rk-offen",nav.v==="ec"&&!!nav.schr&&nav.tab==="infra");
   const app=$("#app");
@@ -38265,8 +38267,8 @@ function render(){ profilAnwenden(); if(nav.v==="start") nav={v:"anlagen"};
   else if(nav.v==="netzkatalog"){ title="Netzwerk-Katalog"; body=ecKatalogView(); }
   else if(nav.v==="knx"){ title="KNX-Planung"; body=knxView(); fab=kxNurSehen()?null:["kxNeu","Projekt","add"]; }
   else if(nav.v==="kxk"){ const e=nav.id&&!kxPC()&&kxkVon(nav.id); title=e?e.name||e.nr:"KNX-Gerätekatalog"; sub=e?`${e.h} · ${e.nr}`:""; body=kxkView(); fab=kxPC()&&kxkDarf()?["kxkNeu","Gerät","add"]:null; }
-  else if(nav.v==="plaene"){ title="Planung"; body=plaeneStartView(); }
-  else if(nav.v==="pw"){ const K=PW_KAT.find(x=>x[0]===nav.k); title=pwHandy()&&K?K[1]:"Planung"; body=pwView(); if(pwHandy()&&(nav.k==="geb"||nav.k==="infra")) fab=["pnNeu","Plan","add"]; if(pwHandy()&&nav.k==="vt") fab=["vpiNeu","HagerCAD-PDF","pdf"]; }   /* Handy/iPad: Import über den Knopf unten (PC: oben in der Leiste) */
+  else if(nav.v==="plaene"){ title="Werkzeuge"; body=plaeneStartView(); }
+  else if(nav.v==="pw"){ const K=PW_KAT.find(x=>x[0]===nav.k); title=pwHandy()&&K?K[1]:"Werkzeuge"; body=pwView(); if(pwHandy()&&(nav.k==="geb"||nav.k==="infra")) fab=["pnNeu","Plan","add"]; if(pwHandy()&&nav.k==="vt") fab=["vpiNeu","HagerCAD-PDF","pdf"]; }   /* Handy/iPad: Import über den Knopf unten (PC: oben in der Leiste) */
   else if(nav.v==="vplan"){ title="Verteilerplan"; body=vpView(); }
   else if(nav.v==="licht"){ title="Lichtplanung"; body=lichtView(); }
   else if(nav.v==="plan"){ const p=pnVon(nav.id); if(!p){ nav={v:"plaene"}; return render(); } title=p.titel||"Plan"; sub=ecOrt(p.ortId).titel; body=pwPlanView(p); }
