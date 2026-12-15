@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.401">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.402">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7551,7 +7551,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.401 · 15.12.2026";
+const APP_VERSION="1.97.402 · 15.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -19197,9 +19197,14 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   function elioNeuHTML(raster){ return (raster?`<div class="elio-neuraster">`:"")+elioAusgabeModule().map(m=>`<button class="elio-mi" data-elio="ausneu" data-art="${m.art}">${elioKachel(m.farbe,fi(m.glyph))}<span>${m.name}</span></button>`).join("")+(raster?`</div>`:"")
       +ELIO_MODULE.filter(m=>m.reiter&&(!m.sichtbar||m.sichtbar())).map(m=>`<button class="elio-mi" data-elio="${m.reiter.neu}">${elioKachel(m.farbe,fi(m.glyph))}<span>${m.name}</span></button>`).join(""); }   /* Tastenkürzel hier weg (Max 11.12.2026), später als Hinweis beim Drüberfahren */
   /* Seitenbereich ohne Auswahl – wie Claude Desktop: Ausgaben aus diesem Chat, Etwas Neues erstellen, Hinweis */
-  function elioSeiteLeerHTML(){ const A=elioAusgaben();
+  function elioSeiteLeerHTML(){ const A=elioAusgaben(); setTimeout(elioSbNachziehen,0);
     return `<div class="elio-sstart">${A.length?`<div class="elio-sslbl">Ausgaben</div>${A.slice(0,8).join("")}`:""}
-      ${elioSeiteGruppenHTML()}</div>`; }
+      <div id="elio-ssgr">${ELIO._sbH=elioSeiteGruppenHTML()}</div></div>`; }
+  /* Berichtsheft und Rückmeldungen hängen an der Rolle, die erst nach der Anmeldung feststeht – bis dahin jede Sekunde nachsehen und
+     nur bei Änderung neu zeichnen (sonst fehlten sie, wenn der Seitenbereich vor der Anmeldung aufgebaut wurde) */
+  function elioSbNachziehen(){ clearInterval(ELIO._sbT); let n=0;
+    ELIO._sbT=setInterval(()=>{ const e=document.getElementById("elio-ssgr"); if(!e||++n>60){ clearInterval(ELIO._sbT); return; }
+      const h=elioSeiteGruppenHTML(); if(h!==ELIO._sbH){ ELIO._sbH=h; e.innerHTML=h; } },1000); }
   /* Seitenbereich nach Zweck gruppiert (Max 15.12.2026, Variante B): Erstellen, Nachschlagen, Für dich – alles im Raster nebeneinander.
      Rückmeldungen sind Max' Entwickler-Werkzeug und stehen abgesetzt ganz unten. */
   const ELIO_SB_GRUPPE={konverter:"erstellen",normen:"nachschlagen",handbuch:"nachschlagen",browser:"nachschlagen",berichtsheft:"fuerdich",rueckmeldungen:"entwickler"};
