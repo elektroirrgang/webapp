@@ -483,7 +483,7 @@
     .elio-bezugw{display:inline-flex;align-items:center;min-width:0}
     .elio-bezug .ic{width:18px;height:18px;flex:none;margin-right:2px}.elio-bezug.an{background:var(--sec-c);color:var(--on-sec-c)}.elio-bezug .mname{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .elio-bezugx{width:26px;height:26px;border:0;border-radius:13px;background:transparent;color:var(--on-sv);display:grid;place-items:center;cursor:pointer;margin-left:-2px}.elio-bezugx svg{width:14px;height:14px}
-    .elio-bzs{display:flex;align-items:center;gap:8px;margin:4px 6px 6px;padding:0 12px;height:40px;border-radius:20px;background:var(--sc-high,#E8E9ED)}.elio-bzs .ic{width:20px;height:20px;flex:none;color:var(--on-sv)}
+    .elio-bzs{display:flex;align-items:center;gap:8px;margin:4px 6px 6px;padding:0 12px;height:40px;border-radius:20px;background:var(--sc-high,#E8E9ED)}.elio-bzs svg,.elio-bzs .ic{width:20px;height:20px;flex:none;color:var(--on-sv)}
     .elio-bzs input{flex:1;min-width:0;border:0;background:transparent;outline:none;font:14.5px var(--font);color:var(--on-surface)}
     .elio-dm-bezug{width:320px!important;max-height:420px;overflow:auto}.elio-dm-slash{width:300px!important}
     .elio-ein.phwechsel::placeholder{opacity:0}.elio-ein::placeholder{transition:opacity .18s}
