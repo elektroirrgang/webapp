@@ -446,7 +446,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     {name:"verteiler_lesen",description:"Liest einen oder alle Verteiler eines Kunden mit Einspeisung, FI-Schaltern und allen Stromkreisen (Kennzeichen, Schutzorgan, Bezeichnung, Leitung, Länge, KNX-Kanal, Stellen in den Räumen). Für Fragen zu Verteiler, Stromkreisen, Sicherungen, Leitungen.",
       input_schema:{type:"object",properties:{kunde_id:{type:"string"},verteiler_id:{type:"string",description:"leer = alle Verteiler des Kunden"}},required:["kunde_id"]}}];
   const elioKdAdr=x=>[x.strasse,[x.plz,x.ort].filter(Boolean).join(" ")].filter(Boolean).join(", ");
-  const elioKdOrte=kid=>{ const ss=typeof standorteVon==="function"?standorteVon(kid):[]; return [{ortId:"k:"+kid,name:"Adresse des Kunden"},...ss.map(s=>({ortId:s.id,name:s.name||"Standort"}))]; };
+  const elioKdOrte=kid=>{ const ss=typeof standorteVon==="function"?standorteVon(kid):[]; return [{ortId:"k:"+kid,name:ss.length?"Hauptadresse":""},...ss.map(s=>({ortId:s.id,name:s.name||"Standort"}))]; };
   const elioKdLive=k=>{ try{ return DB[k]?[...DB[k].values()].filter(r=>r&&!r.deleted):[]; }catch(e){ return []; } };
   function elioKdGebaeude(kid){ const O=elioKdOrte(kid), ids=new Set(O.map(o=>o.ortId)); return elioKdLive("gebaeude").filter(g=>ids.has(g.ortId)).map(g=>({g,ort:(O.find(o=>o.ortId===g.ortId)||{}).name||""})); }
   function elioKdVerteiler(kid){ const out=[]; elioKdGebaeude(kid).forEach(({g,ort})=>(g.verteiler||[]).forEach(v=>out.push({g,v,ort}))); return out; }
@@ -461,7 +461,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     const G=elioKdGebaeude(kid).map(({g,ort})=>({ort,raeume:(g.etagen||[]).reduce((n,e)=>n+(e.raeume||[]).length,0),knx:!!g.knx,hydraulischer_abgleich:!!(g.ha&&!g.ha.weg)})).filter(x=>x.raeume||x.knx||x.hydraulischer_abgleich);
     return {kunde_id:kid,name:k.name||"",art:k.art||"",kundennummer:k.kdnr||"",adresse:elioKdAdr(k),telefon:k.tel||"",mail:k.mail||"",ansprechpartner:k.ansprech||k.kontakt||"",notiz:String(k.notiz||"").slice(0,600),
       standorte:ss.map(x=>({standort_id:x.id,name:x.name||"",adresse:elioKdAdr(x)})),
-      verteiler:V.map(({g,v,ort})=>({verteiler_id:v.id,name:v.name||"Verteiler",ort,fi:(g.rcds||[]).filter(r=>r.vId===v.id).length,stromkreise:(g.stromkreise||[]).filter(x=>x.vId===v.id).length,stand:v.stand||"",fertig:!!v.fertig})),
+      verteiler:V.map(({g,v,ort})=>({verteiler_id:v.id,name:v.name||"Verteiler",...(ort?{ort}:{}),fi:(g.rcds||[]).filter(r=>r.vId===v.id).length,stromkreise:(g.stromkreise||[]).filter(x=>x.vId===v.id).length,stand:v.stand||"",fertig:!!v.fertig})),
       pruefungen:[...P,...E].sort((a,b)=>String(b.datum).localeCompare(String(a.datum))).slice(0,10),auftraege:A,baustellen:B,anlagen:M,gebaeude:G,
       hinweis:V.length?"":"Zu diesem Kunden ist kein Verteiler in der App angelegt."}; }
   /* Verteiler als kurze Liste – so kann das Modell ihn lesen wie eine Legende */
@@ -472,7 +472,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       return " · Stellen: "+Object.entries(Z).map(([k,n])=>n>1?`${k} ×${n}`:k).join(", "); };
     const zeile=sk=>`  ${sk.nr||"–"}  ${sk.schutz||"–"}  ${sk.bez||"ohne Bezeichnung"}${sk.leitung?"  "+sk.leitung:""}${sk.laenge?" "+sk.laenge+" m":""}${sk.vp&&sk.vp.ak&&akt[sk.vp.ak.a]?`  (KNX ${akt[sk.vp.ak.a]} Kanal ${sk.vp.ak.k})`:""}${st(sk)}`;
     const e=v.vplan&&v.vplan.esp, esp=e?`Einspeisung: ${[e.vor,e.leitung,e.m?e.m+" m":"",e.in?"In "+e.in+" A":""].filter(Boolean).join(", ")}`:"";
-    let t=`${v.name||"Verteiler"} – ${ort}${v.netz?" – "+v.netz:""}${v.stand?" – Stand "+v.stand:""}${v.fertig?" – abgeschlossen":""}\n${esp?esp+"\n":""}${(v.aktoren||[]).length?"KNX-Aktoren: "+v.aktoren.map(a=>`${a.bmk||""} ${a.typ||a.bez||""}`.trim()).join("; ")+"\n":""}`;
+    let t=`${v.name||"Verteiler"}${ort?" – "+ort:""}${v.netz?" – "+v.netz:""}${v.stand?" – Stand "+v.stand:""}${v.fertig?" – abgeschlossen":""}\n${esp?esp+"\n":""}${(v.aktoren||[]).length?"KNX-Aktoren: "+v.aktoren.map(a=>`${a.bmk||""} ${a.typ||a.bez||""}`.trim()).join("; ")+"\n":""}`;
     R.forEach(r=>{ t+=`FI ${r.nr||""} ${r.in?r.in+" A":""} ${r.idn?r.idn+" mA":""} Typ ${r.typ||"?"}\n`; S.filter(x=>x.rcdId===r.id).forEach(x=>t+=zeile(x)+"\n"); });
     const ohne=S.filter(x=>!x.rcdId||!R.some(r=>r.id===x.rcdId)); if(ohne.length){ t+="Ohne FI:\n"; ohne.forEach(x=>t+=zeile(x)+"\n"); }
     if(!S.length&&!R.length) t+="(noch keine Stromkreise eingetragen)\n"; return t; }
@@ -481,7 +481,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(!V.length) return {kunde:k.name,verteiler:[],hinweis:inp.verteiler_id?"Diesen Verteiler gibt es beim Kunden nicht.":"Zu diesem Kunden ist kein Verteiler in der App angelegt."};
     const txt=V.map(({g,v,ort})=>elioKdVtText(g,v,ort)).join("\n"); return {kunde:k.name,anzahl:V.length,verteiler:txt.length>14000?txt.slice(0,14000)+"\n… (gekürzt – einzelnen Verteiler mit verteiler_id lesen)":txt}; }
   function elioKdWerkzeug(name,inp){ return name==="kunde_lesen"?elioKdLesen(inp):name==="verteiler_lesen"?elioKdVtLesen(inp):{fehler:"Unbekanntes Werkzeug"}; }
-  const ELIO_KD_LESEN_REGEL=`\n\nKUNDENDATEN: Geht es um einen bestimmten Kunden (Verteiler, Stromkreise, Sicherungen, Prüfungen, Aufträge, Standorte, Baustellen), hol die Daten mit kunde_lesen bzw. verteiler_lesen, bevor du antwortest – nicht raten und nicht aus dem Gedächtnis. Hat der Kunde mehrere Verteiler und ist unklar welcher, nenn sie kurz und frag nach. Steht etwas nicht in der App, sag in einem Satz genau das und frag gezielt nach – keine allgemeinen Norm- oder Fachaufzählungen als Ersatz für fehlende Daten.`;
+  const ELIO_KD_LESEN_REGEL=`\n\nKUNDENDATEN: Geht es um einen bestimmten Kunden (Verteiler, Stromkreise, Sicherungen, Prüfungen, Aufträge, Standorte, Baustellen), hol die Daten mit kunde_lesen bzw. verteiler_lesen, bevor du antwortest – nicht raten und nicht aus dem Gedächtnis. Hat der Kunde mehrere Verteiler und ist unklar welcher, nenn sie kurz und frag nach. Steht etwas nicht in der App, sag in einem Satz genau das und frag gezielt nach – keine allgemeinen Norm- oder Fachaufzählungen als Ersatz für fehlende Daten. Antworte nur auf das, was gefragt ist: Aus den gelesenen Daten nur das nennen, was zur Frage gehört – keine Adresse, Baustellen, Aufträge oder Kontaktdaten nebenbei, wenn nicht danach gefragt wurde.`;
   function elioKeyWeg(){ const o=document.getElementById("elio-keyov"); if(o) o.remove(); }
   function elioKeyDialog(){ const p=document.getElementById("elio-panel"); if(!p) return; elioKeyWeg();
     const ov=document.createElement("div"); ov.className="elio-keyov"; ov.id="elio-keyov";
@@ -1406,7 +1406,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
      Neu startet einen Chat, alles andere öffnet seine Seite in der großen Fläche rechts (wie Einstellungen). ===== */
   /* Zurück-Knopf der Seiten (Einstellungen, Konto, Projekte, Geplant …) – nur mobil sichtbar, dort sind die Seiten Vollbild (Max 13.12.2026) */
   const elioEpZur=()=>`<button class="elio-kbtn elio-epzur elio-nurmob" data-elio="einstzu" aria-label="Zurück" title="Zurück">${sv('<path d="M15 5l-7 7 7 7"/>')}</button>`;
-  const ELIO_KD_REGEL=`\n\nKUNDENKARTE: Nennst du Adresse oder Kontaktdaten eines Kunden aus den App-Daten, setz danach einen Block \`\`\`kunde mit genau einer Zeile „id: <kunde_id>“ (die id aus den App-Daten, nie erfinden). Die App zeigt daraus eine Karte mit Lageplan und den Knöpfen Anrufen, E-Mail und Route – Telefon und Mail dann nicht noch einmal als Liste aufzählen. Ohne bekannte id keinen Block.`;
+  const ELIO_KD_REGEL=`\n\nKUNDENKARTE: Nur wenn der Mitarbeiter ausdrücklich nach Adresse, Telefon, Mail oder Anfahrt eines Kunden fragt, setz nach deiner Antwort einen Block \`\`\`kunde mit genau einer Zeile „id: <kunde_id>“ (die id aus den App-Daten, nie erfinden). Die App zeigt daraus eine Karte mit Lageplan und den Knöpfen Anrufen, E-Mail und Route – Telefon und Mail dann nicht noch einmal als Liste aufzählen. Ohne bekannte id keinen Block. Bei allen anderen Fragen (Verteiler, Prüfungen, Aufträge …) keine Kundenkarte und keine Adresse nennen.`;
   const ELIO_NAV=[["neu","Neu",'<path d="M12 5v14M5 12h14"/>',"add"],["suche","Suchen",'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',"search"],
     ["projekte","Projekte",'<path d="M4 8.5h16v10.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M6 5.5h12M8 3h8"/>',"folder"],
     ["artefakte","Artefakte",'<rect x="3.5" y="7.5" width="10" height="13" rx="2"/><path d="M8 7.5V5a1.5 1.5 0 0 1 1.5-1.5h9A1.5 1.5 0 0 1 20 5v10a1.5 1.5 0 0 1-1.5 1.5h-5"/>',"doc"],
@@ -2359,7 +2359,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     const offen=Object.values(alle).filter(r=>r._dirty);
     if(!A){ ELIO.ausStatus=offen.length?"lokal":(ELIO.ausStatus||"lokal"); elioAusStatusZeigen(); return; }
     ELIO._ausSyncL=1; ELIO.ausStatus="sync"; elioAusStatusZeigen();
-    try{ for(const r of offen){ const {_dirty,...rein}=r; await A.speichern(JSON.stringify(rein)); if(r.zeit===rein.zeit) delete r._dirty; }
+    try{ for(const r of offen){ const {_dirty,_fern,...rein}=r; await A.speichern(JSON.stringify(rein)); if(r.zeit===rein.zeit) delete r._dirty; }
       for(const id of (ELIO._ausWeg||[]).splice(0)){ try{ await A.loeschen(id); }catch(e){} }
       elioAusLokal(); ELIO.ausStatus="ok"; }
     catch(e){ ELIO.ausStatus="fehler"; ELIO.ausFehler=String(e&&e.message||e); }
@@ -2367,9 +2367,16 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   /* Beim Start: was im SharePoint neuer ist, herunterholen (anderes Gerät) */
   async function elioAusHolen(){ const A=elioAblage()||await elioBcFinden(); if(!A) { ELIO.ausStatus="lokal"; return; }
     try{ const L=JSON.parse(await A.liste()), alle=elioAusAlle(); let neu=0;
-      for(const x of L){ const l=alle[x.id]; if(l&&(l._dirty||(l.zeit||0)>=x.zeit-2000)) continue; if(!x.url) continue;
-        try{ const r=JSON.parse(await A.laden(x.url)); if(r&&r.id){ alle[r.id]=r; neu++; } }catch(e){} }
-      if(neu){ elioAusLokal(); elioSeiteFill(); elioBody(); }
+      /* Max 15.12.2026 („es flackert wieder“): SharePoint stempelt beim Hochladen seine eigene Zeit – die lag oft mehr als 2 s nach der
+         lokalen. Dann wurde dieselbe Ausgabe alle 10 s neu geholt und Chat und Seitenbereich neu gezeichnet. Jetzt: Server-Zeit merken
+         und nur neu zeichnen, wenn sich der Inhalt wirklich geändert hat. */
+      const ohne_=o=>JSON.stringify(Object.keys(o||{}).filter(k=>k[0]!=="_").sort().map(k=>[k,o[k]]));
+      let merk=false;
+      for(const x of L){ const l=alle[x.id]; if(l&&(l._dirty||(l._fern&&l._fern>=x.zeit)||(l.zeit||0)>=x.zeit-2000)) continue; if(!x.url) continue;
+        try{ const r=JSON.parse(await A.laden(x.url)); if(!r||!r.id) continue;
+          if(l&&ohne_(l)===ohne_(r)){ l._fern=x.zeit; merk=true; continue; }
+          r._fern=x.zeit; alle[r.id]=r; neu++; }catch(e){} }
+      if(neu){ elioAusLokal(); elioSeiteFill(); elioBody(); } else if(merk) elioAusLokal();
       ELIO.ausStatus="ok"; if(Object.values(alle).some(r=>r._dirty)) elioAusSync(); }
     catch(e){ ELIO.ausStatus="fehler"; ELIO.ausFehler=String(e&&e.message||e); }
     elioAusStatusZeigen(); }
