@@ -283,3 +283,20 @@
     .elio-popout .elio-ueber .elio-uz{display:flex;align-items:center;gap:16px;margin:0 4px 16px}
     .elio-popout .elio-ueber .elio-ul{min-width:112px;font-size:14px;color:var(--on-sv)}
     .elio-popout .elio-ueber .chips{margin:0}
+    /* Kundenauswahl und Modell-Menü wie bei Claude (Max 15.12.2026): Liste oben, Suche unten am Knopf, einzeilig, Ort/Beschreibung grau rechts */
+    .elio-popout .elio-dmenu.elio-dm-bezug{width:338px!important;max-width:none;padding:6px;display:none;overflow:hidden}
+    .elio-popout .elio-dmenu.elio-dm-bezug.auf{display:flex;flex-direction:column}
+    .elio-popout .elio-dm-bezug .elio-bzl{overflow:auto;max-height:300px;min-height:0;flex:0 1 auto}
+    .elio-popout .elio-dm-bezug .elio-bzs{margin:6px 0 0;height:38px;border-radius:19px;flex:none}
+    .elio-popout .elio-dm-bezug .elio-bzs svg,.elio-popout .elio-dm-bezug .elio-bzs .ic{width:17px;height:17px}
+    .elio-popout .elio-dm-bezug .elio-bzs input{font-size:14px}
+    .elio-popout .elio-dmenu .elio-kz{min-height:32px;padding:4px 10px;font-weight:500;font-size:14px}
+    .elio-popout .elio-dmenu .elio-kz>svg,.elio-popout .elio-dmenu .elio-kz>.ic{width:16px;height:16px;flex:none;color:var(--on-sv)}
+    .elio-popout .elio-dmenu .elio-kz .kn{flex:1;min-width:0}
+    .elio-popout .elio-dmenu .elio-kz small{margin-left:12px;color:var(--on-sv)}
+    .elio-popout .elio-dmenu .elio-kz.fok:not(.akt){background:color-mix(in srgb,var(--on-surface) 8%,transparent)}
+    .elio-popout .elio-dmenu .elio-kz.akt{background:var(--pc)!important;color:var(--on-pc)}
+    .elio-popout .elio-dmenu .elio-kz.akt .kn,.elio-popout .elio-dmenu .elio-kz.akt b,.elio-popout .elio-dmenu .elio-kz.akt small,.elio-popout .elio-dmenu .elio-kz.akt>svg,.elio-popout .elio-dmenu .elio-kz.akt>.ic{color:inherit}
+    .elio-popout .elio-modz.mitkey .elio-kz.akt+.elio-modkey2{color:var(--on-pc)}
+    .elio-popout .elio-dm-bezug .elio-mleer{padding:8px 10px}
+    .elio-popout .elio-dmenu.elio-dm-emod{width:300px!important}
