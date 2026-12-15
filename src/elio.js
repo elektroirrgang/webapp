@@ -338,13 +338,13 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
      je KI gibt es einen Übersetzer. Neue KI (nexilo, lokal) = nur einen Anschluss ergänzen. */
   function elioAnschluss(){ return ELIO.modell==="lokal"?"openai":"claude"; }
   async function elioModellRuf(an,o){ return an==="openai"?elioOaiRuf(o):elioClaudeRuf(o); }
-  async function elioClaudeRuf({system,messages,tools,max_tokens}){ const key=elioClaudeKey(); if(!key) throw {message:"Kein Claude-Key hinterlegt."};
-    let res; try{ res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal:ELIO._abbr&&ELIO._abbr.signal,headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+  async function elioClaudeRuf({system,messages,tools,max_tokens,signal}){ const key=elioClaudeKey(); if(!key) throw {message:"Kein Claude-Key hinterlegt."};
+    let res; try{ res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal:signal||(ELIO._abbr&&ELIO._abbr.signal),headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
         body:JSON.stringify({model:elioClaudeModel(),max_tokens,system,messages,...(tools.length?{tools}:{})})}); }
     catch(e){ if(e&&e.name==="AbortError") throw {abbruch:true,message:"Abgebrochen"}; throw {message:"Netzwerkfehler zur Claude-API (Key/Verbindung prüfen)."}; }
     if(!res.ok){ let t=""; try{ const j=await res.json(); t=(j&&j.error&&j.error.message)||""; }catch(e){} throw {message:"Claude-API "+res.status+(t?": "+t:"")+(res.status===401?" – Key prüfen":res.status===404?" – Modellname prüfen":"")}; }
     const data=await res.json(); return {inhalt:(data&&data.content)||[],stop:data.stop_reason}; }
-  async function elioOaiRuf({system,messages,tools,max_tokens}){ let url="",key="",model=""; try{ url=localStorage.getItem("elio_oai_url")||""; key=localStorage.getItem("elio_oai_key")||""; model=localStorage.getItem("elio_oai_model")||""; }catch(e){}
+  async function elioOaiRuf({system,messages,tools,max_tokens,signal}){ let url="",key="",model=""; try{ url=localStorage.getItem("elio_oai_url")||""; key=localStorage.getItem("elio_oai_key")||""; model=localStorage.getItem("elio_oai_model")||""; }catch(e){}
     if(!url) throw {message:"Für „Eigene KI“ ist keine Adresse hinterlegt."};
     const M=[{role:"system",content:system}];
     messages.forEach(m=>{ const B=typeof m.content==="string"?[{type:"text",text:m.content}]:(m.content||[]);
@@ -354,7 +354,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       const T=[]; B.forEach(b=>{ if(b.type==="text") T.push({type:"text",text:b.text}); else if(b.type==="image") T.push({type:"image_url",image_url:{url:`data:${b.source.media_type};base64,${b.source.data}`}});
         else if(b.type==="document") T.push({type:"text",text:"(Eine PDF ist angehängt – dieses Modell kann PDFs nicht direkt lesen.)"}); });
       if(T.length) M.push({role:"user",content:T}); });
-    let res; try{ res=await fetch(url,{method:"POST",signal:ELIO._abbr&&ELIO._abbr.signal,headers:{"content-type":"application/json",...(key?{authorization:"Bearer "+key}:{})},
+    let res; try{ res=await fetch(url,{method:"POST",signal:signal||(ELIO._abbr&&ELIO._abbr.signal),headers:{"content-type":"application/json",...(key?{authorization:"Bearer "+key}:{})},
         body:JSON.stringify({model,messages:M,max_tokens,...(tools.length?{tools:tools.map(t=>({type:"function",function:{name:t.name,description:t.description,parameters:t.input_schema}}))}:{})})}); }
     catch(e){ if(e&&e.name==="AbortError") throw {abbruch:true,message:"Abgebrochen"}; throw {message:"Eigene KI nicht erreichbar ("+url+")."}; }
     if(!res.ok){ let t=""; try{ t=(await res.text()).slice(0,200); }catch(e){} throw {message:"Eigene KI "+res.status+(t?": "+t:"")}; }
