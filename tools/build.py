@@ -198,6 +198,22 @@ _alle = sorted(str(p.relative_to(root / "bilder")) for p in (root / "bilder").rg
 if _alle: (root / "bilder" / "alle.json").write_text(json.dumps(_alle + [n for n in sorted(_IM_SP) if n not in set(_alle)], ensure_ascii=False), encoding="utf-8")
 baue("src/start.html", "uebersicht/index.html", "uebersicht/icon-180.png")
 baue("src/app.html", "evse/index.html", "evse/icon-180.png")
+
+# Elio am PC als eigene App (Max 15.12.2026): /elio/ ist die Übersicht im Elio-Modus mit eigenem Manifest und Symbol – bewusst außerhalb
+# von /uebersicht/, damit Chrome/Edge das Fenster nicht der installierten Übersicht zuordnen.
+# <base> lässt alle relativen Adressen (sw.js, pdfjs, ../evse/ …) weiter auf /uebersicht/ zeigen; Anmeldung läuft über /uebersicht/.
+def baue_elio():
+    html = (root / "uebersicht/index.html").read_text(encoding="utf-8")
+    html = html.replace('<meta charset="utf-8">\n', '<meta charset="utf-8">\n<base href="/uebersicht/">\n<script>/* Sprungmarken (#…) im Elio-Fenster nicht über <base> zur Übersicht schicken */\ndocument.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(\'a[href^="#"]\');if(!a)return;e.preventDefault();var el=document.getElementById(a.getAttribute("href").slice(1));if(el)el.scrollIntoView({behavior:"smooth"});},true);</script>\n', 1)
+    assert '<base href="/uebersicht/">' in html
+    html = re.sub(r'<link rel="manifest" id="mfLink" href="manifest\.webmanifest[^"]*">', f'<link rel="manifest" id="mfLink" href="/elio/manifest.webmanifest?v={V}">', html, count=1)
+    html = re.sub(r'<link rel="apple-touch-icon" href="[^"]*">', '<link rel="apple-touch-icon" href="data:image/png;base64,' + b64("elio/icon-180.png") + '">', html, count=1)
+    html = re.sub(r'<link rel="icon" type="image/png" sizes="64x64" href="[^"]*">', '<link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,' + b64("elio/icon-rund-64.png") + '">', html, count=1)
+    html = html.replace('<meta name="apple-mobile-web-app-title" content="Übersicht">', '<meta name="apple-mobile-web-app-title" content="Elio">', 1)
+    html = html.replace("<title>Übersicht</title>", "<title>Elio</title>", 1)
+    (root / "elio/index.html").write_text(html, encoding="utf-8")
+    print(f"elio/index.html: {len(html)} Zeichen")
+baue_elio()
 baue("src/baustelle.html", "baustelle/index.html", "baustelle/icon-180.png")
 baue("src/echeck.html", "echeck/index.html", "echeck/icon-180.png")
 

@@ -930,7 +930,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     else { ar.push(id); elioLSSet("elio_archiv",ar); const pi=(ELIO.pins||[]).map(String).indexOf(id); if(pi>=0){ ELIO.pins.splice(pi,1); elioPinsSave(); }
       const abs=elioAbs(); if(abs.some(x=>x.chats.includes(id))){ abs.forEach(x=>{ x.chats=x.chats.filter(i=>i!==id); }); elioLSSet("elio_abs",abs); } }
     elioDrawFill(); if(typeof toast==="function") toast(ist?"Gespräch wiederhergestellt":"Gespräch archiviert"); }
-  function elioChatFenster(id){ try{ const url=new URL("/uebersicht/?elio=1&chat="+encodeURIComponent(id),location.origin).href;
+  function elioChatFenster(id){ try{ const url=new URL("/elio/?chat="+encodeURIComponent(id),location.origin).href;
       const w=Math.min(((window.screen&&screen.availWidth)||1280)-80,1320), h=Math.min(((window.screen&&screen.availHeight)||900)-60,900);
       window.open(url,"elio-chat-"+id,"popup=yes,width="+w+",height="+h); }catch(e){} }
   function elioPinsSave(){ try{ localStorage.setItem("elio_pins",JSON.stringify(ELIO.pins||[])); }catch(e){} elioEinstGeaendert(); }
@@ -2766,7 +2766,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     /* Ist das Pop-out schon offen: nur nach vorn holen, NICHT neu laden (Chat bliebe sonst weg) */
     if(_elioWin && !_elioWin.closed){ try{ _elioWin.focus(); }catch(e){} return _elioWin; }
     /* Kurze Adresse /elio/ (Max 10.12.2026); Fenster so breit, dass Seitenleiste (260) und Chat (~820) ganz drauf passen */
-    const url=new URL("/uebersicht/?elio=1",location.origin).href;
+    const url=new URL("/elio/",location.origin).href;
     const sw=(window.screen&&screen.availWidth)||1280, sh=(window.screen&&screen.availHeight)||900;
     const w=Math.min(sw-80,1320), h=Math.min(sh-60,Math.max(760,Math.round(sh*0.86)));   /* Max 10.12.2026: nicht Vollbild, sondern ein angenehm großes Fenster mittig */
     const l=Math.max(0,Math.round(((window.screen&&screen.availLeft)||0)+(sw-w)/2)), tp=Math.max(0,Math.round(((window.screen&&screen.availTop)||0)+(sh-h)/2));
