@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.398">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.399">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7551,7 +7551,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.398 · 15.12.2026";
+const APP_VERSION="1.97.399 · 15.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -14968,9 +14968,10 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 
   /* Auswählbare KI-Modelle (Anzeige – greift erst mit der nexilo-Anbindung) */
   const MODELLE=[
-    {id:"nexilo",name:"nexilo AI",sub:"Standard · Deutschland"},
-    {id:"curve", name:"Curve",   sub:"schnell & sparsam"},
-    {id:"bold",  name:"Bold",    sub:"für kniffligere Fragen"},
+    /* Namen und Kurztexte wie im nexilo-Chat (Max 15.12.2026) */
+    {id:"nexilo",name:"nexilo AI",      sub:"Allrounder für Alltag, Texte und Fragen"},
+    {id:"curve", name:"nexilo AI Curve",sub:"Schnell, für kurze Antworten"},
+    {id:"bold",  name:"nexilo AI Bold", sub:"Für komplexe Analysen und lange Dokumente"},
     {id:"claude",name:"Claude",sub:""}   /* Schlüssel über das Symbol rechts in der Zeile (Max 15.12.2026); Test-KI entfällt */
   ];
   /* Modell-Anschluss „Eigene KI“ (OpenAI-kompatibel: Ollama, vLLM, LM Studio, ggf. nexilo) – erscheint nur, wenn eine Adresse hinterlegt ist */
@@ -17329,7 +17330,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-popout .elio-dmenu .elio-kz small {margin-left:12px;color:var(--on-sv)}
     .elio-popout .elio-dmenu .elio-kz.fok:not(.akt) {background:color-mix(in srgb,var(--on-surface) 8%,transparent)}
     .elio-popout .elio-dm-bezug .elio-mleer {padding:8px 10px}
-    .elio-popout .elio-dmenu.elio-dm-emod {width:300px!important}
+    .elio-popout .elio-dmenu.elio-dm-emod {width:420px!important;max-width:calc(100vw - 16px)}
+    .elio-popout .elio-dm-emod .elio-kz .kn {flex:0 0 auto}
+    .elio-popout .elio-dm-emod .elio-kz small {flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:right}
     .elio-popout .elio-dm-bezug .elio-kzhin {font-size:13px}
     .elio-popout .elio-dm-bezug .elio-mkopf {padding:6px 10px 3px}`;
     document.head.appendChild(s); }
