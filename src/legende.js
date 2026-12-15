@@ -87,8 +87,10 @@ function legItem(L,mitOrt){ const n=legSkZahl(L), o=mitOrt&&L.standortId&&stando
 /* Eintrag in der Liste unter Installation (zwischen den Prüfungen) */
 const legListenAlle=()=>[...legAlle().map(legListenEintrag),...(typeof vtListenEintraege==="function"?vtListenEintraege():[])];
 const legListenEintrag=L=>({leg:L,id:L.id,kundeId:kundeOf(L.kundeId)?L.kundeId:"",status:L.fertig?"fertig":"",datum:L.stand||"",updated:L.updated,titel:kundeOf(L.kundeId)?ecOrt(L.ortId||"k:"+L.kundeId).titel:(L.kunde||"Ohne Kunde"),pruefer:L.ersteller||"",createdBy:L.createdBy});
+/* Max 15.12.2026: Verteiler ohne Kunde liegen als Legenden-Datensatz – über den Assistenten angelegte (mit „art“) heißen beim Löschen „Verteiler“ */
+const legIstVt=L=>!!(L&&(L._geb||L.art));
 function legListenItem(L){ const e=legListenEintrag(L), n=legSkZahl(L);
-  return `<div class="li" role="button" tabindex="0" data-act="legAuf" data-id="${esc(L.id)}"><span class="av">${icon("notes")}</span>
+  return `<div class="li" role="button" tabindex="0" data-act="legAuf" data-id="${esc(L.id)}"${darfLoeschen(L)?' data-wisch="leg"':""}><span class="av">${icon("notes")}</span>
     <span class="lt"><span class="h">${esc(e.titel)}</span><span class="s">${esc(["Verteilerlegende",L.titel,`${n} Stromkreis${n===1?"":"e"}`,L.stand&&ecDatum(L.stand),L.ersteller].filter(Boolean).join(" · "))}</span>
     <span class="st">${L.fertig?pill("ok","abgeschlossen"):pill("wip","in Arbeit")}${kundeOf(L.kundeId)?"":pill("open","ohne Kunde")}</span></span>${icon("chev")}</div>`; }
 /* Abschnitt in der Kunden-/Standortansicht */
@@ -160,7 +162,7 @@ function legView(L){ if(typeof gkMigrieren==="function"&&!L.fertig) gkMigrieren(
     </div></section>
     ${L._geb&&typeof qrKarte==="function"?qrKarte(L):""}
     ${legEtiKarte(L)}
-    ${darfLoeschen(L)?`<section class="card leg-weg-k"><h3>${L._geb?"Verteiler löschen":"Legende löschen"}</h3><p class="meta">Löscht ${L._geb?"den Verteiler mit allen RCDs und Stromkreisen":"die Legende mit allen Zeilen"}. Schon erstellte PDFs bleiben in der Bibliothek.</p><button type="button" class="leg-weg-b" data-act="legDelAsk">${icon("del")}<span>${L._geb?"Verteiler löschen":"Legende löschen"}</span></button></section>`:""}
+    ${darfLoeschen(L)?`<section class="card leg-weg-k"><h3>${legIstVt(L)?"Verteiler löschen":"Legende löschen"}</h3><p class="meta">Löscht ${L._geb?"den Verteiler mit allen RCDs und Stromkreisen":legIstVt(L)?"den Verteiler mit Geräten, Stromkreisen und Legende":"die Legende mit allen Zeilen"}. Schon erstellte PDFs bleiben in der Bibliothek.</p><button type="button" class="leg-weg-b" data-act="legDelAsk">${icon("del")}<span>${legIstVt(L)?"Verteiler löschen":"Legende löschen"}</span></button></section>`:""}
   </div>`; }
 /* Abschluss-Karte (27.11.2026): oben klar, was noch fehlt und was „Abschließen“ tut – statt zweier Knöpfe ohne Erklärung */
 function legPdfLetzte(L){ const id=L._v||L.id; return DB.protokolle?[...DB.protokolle.values()].filter(r=>!r.deleted&&r.app==="legende"&&r.vtId===id&&!r.archiv).sort((a,b)=>(b.created||0)-(a.created||0))[0]:null; }
@@ -711,9 +713,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     if(b.dataset.v==="1"&&L._geb&&typeof qrPflicht==="function"){ const g=vtGeb(L._geb), v=g&&g.verteiler.find(x=>x.id===L._v); if(v&&!v.qr){ qrPflicht([{g,x:v,art:"vt"}],"der Verteiler nicht abgeschlossen werden"); return; } }
     L.fertig=b.dataset.v==="1"; legSave(L); render(); toast(L.fertig?"Abgeschlossen":"Wieder in Arbeit"); return; }
   case "legTab": nav.tab=b.dataset.v; closeOverlays(); render(); scrollTo(0,0); return;
-  case "legDelAsk": confirmDlg(L&&L._geb?"Verteiler löschen?":"Legende löschen?",L&&L._geb?`„${L.titel}“ mit allen RCDs und Stromkreisen löschen? Messwerte früherer Prüfungen zu diesen Stromkreisen werden dann nicht mehr zugeordnet.`:`„${L&&L.titel||"Verteiler"}“ mit allen Zeilen löschen?`,"Löschen","legDelOk"); return;
+  case "legDelAsk": confirmDlg(L&&legIstVt(L)?"Verteiler löschen?":"Legende löschen?",L&&L._geb?`„${L.titel}“ mit allen RCDs und Stromkreisen löschen? Messwerte früherer Prüfungen zu diesen Stromkreisen werden dann nicht mehr zugeordnet.`:`„${L&&L.titel||"Verteiler"}“ mit allen Zeilen löschen?`,"Löschen","legDelOk"); return;
   case "legDelOk": { if(!L) return; if(L._geb){ const g=vtGeb(L._geb); if(g){ L.eintraege=[]; vtSchreiben(L); const g2=vtGeb(L._geb); g2.verteiler=g2.verteiler.filter(v=>v.id!==L._v); ecGebSpeichern(g2); } go(vtZuruck(L._geb)); toast("Verteiler gelöscht"); return; }
-      L.deleted=true; saveRec("legenden",L); go(legZuruck(L)); toast("Legende gelöscht"); return; }
+      L.deleted=true; saveRec("legenden",L); go(legZuruck(L)); toast(legIstVt(L)?"Verteiler gelöscht":"Legende gelöscht"); return; }
   } },true);
 document.addEventListener("change",e=>{ const el=e.target; if(el.id==="f_legZuK"){ const f=document.getElementById("legOrtFeld"); if(f) f.innerHTML=ecOrtFeld(el.value); return; }
   if(!el.dataset||!el.dataset.leg) return; const L=legAkt(); if(!L) return;

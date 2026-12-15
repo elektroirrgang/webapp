@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.383">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.384">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -2114,14 +2114,14 @@ body.tour-an .snackbar{display:none}
 .erl{opacity:.55}
 /* Woche */
 .kal-woche{background:var(--sc-low,var(--sc));border-radius:22px;padding:8px 8px 12px;overflow:hidden}
-.kal-wk,.kal-wg{display:grid;grid-template-columns:48px repeat(7,1fr);gap:0}
+.kal-wk,.kal-wg{display:grid;grid-template-columns:48px repeat(7,minmax(0,1fr));gap:0}   /* minmax(0,…): lange ganztägige Termine dürfen die Spalte nicht breiter drücken (Max 15.12.2026) */
 .kal-wkt{display:flex;flex-direction:column;align-items:center;padding:4px 0 8px}
 .kal-wkt small{font-size:12px;font-weight:600;color:var(--on-sv)}.kal-wkt b{font-size:20px;font-weight:700;width:36px;height:36px;display:grid;place-items:center;border-radius:50%}
 .kal-wkt.heute b{background:var(--primary);color:var(--on-primary)}.kal-wkt.heute small{color:var(--primary)}
 .kal-wg{margin-bottom:6px}.kal-wgl{font-size:11px;color:var(--on-sv);align-self:center}
-.kal-wgt{display:flex;flex-direction:column;gap:3px;padding:0 2px}
+.kal-wgt{display:flex;flex-direction:column;gap:3px;padding:0 2px;min-width:0}
 .kal-wr{position:relative;margin-left:48px}
-.kal-wsps{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr)}
+.kal-wsps{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .kal-wsp{position:relative;cursor:default}.kal-wsp.heute{background:color-mix(in srgb,var(--primary) 5%,transparent)}
 .kal-wsp+.kal-wsp{box-shadow:-1px 0 0 color-mix(in srgb,var(--on-surface) 6%,transparent)}
 .kal-ev{position:absolute;box-sizing:border-box;border-radius:10px;padding:4px 7px;background:var(--kal-o);color:var(--kal-on-o);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;gap:1px;z-index:1}
@@ -6653,7 +6653,7 @@ const GROUPS = [
     "MFT auf RCD, Mode „current“ (Rampe), RCD-Typ einstellen. Eine Messung zeigt Auslösestrom IΔ, Berührungsspannung UB und Auslösezeit t. Bei RCD Typ B-EV am MFT als RCD-Typ „EVSE“ wählen.",
     "6 mA DC: nur bei DC-Erkennung in der Wallbox bzw. RCD Typ A-EV – die Ladung muss abbrechen.",
     "Die Einzelmessungen bei ½ × und 5 × IΔn sind optional (z. B. AUTO-Modus des MFT).",
-    "Schaltet die Wallbox bei der RCD-Rampe selbst ab (rote LED), misst das MFT die Wallbox und nicht den RCD im Verteiler. Dann oben „Nein“ wählen und die angezeigten Werte (mA, ms) optional als Abschaltung der Wallbox eintragen. Die 6-mA-DC-Prüfung bleibt."], rows:[
+    "Schaltet die Wallbox bei der RCD-Rampe selbst ab (rote LED), misst das MFT die Wallbox und nicht den RCD im Verteiler. Dann oben „Gar nicht“ wählen und die angezeigten Werte (mA, ms) optional als Abschaltung der Wallbox eintragen. Die 6-mA-DC-Prüfung bleibt."], rows:[
     {k:"ria", l:"Auslösestrom IΔ", d:"Rampe", u:"mA", ria:true, rcd:true},
     {k:"ub", l:"Berührungsspannung UB", u:"V", soll:"≤ 50 V", t:v=>v<=50, rcd:true},
     {k:"r1", l:"Auslösezeit t", d:"bei der Rampe mit angezeigt", u:"ms", soll:"≤ 300 ms", t:v=>v<=300, rcd:true},
@@ -6932,7 +6932,9 @@ const ISO_K=["riso12","riso13","riso23","riso1n","riso2n","riso3n","riso1pe","ri
 const isoAlt=s=>(s.lp||[]).some(lp=>lp&&lp.v&&lp.v.riso!=null&&lp.v.riso!==""&&!ISO_K.some(k=>lp.v[k]!=null&&lp.v[k]!==""));
 /* 6 mA DC: bis 16.10.2026 in Sekunden, seitdem in ms (das MFT zeigt ms). Alte Prüfungen behalten ihre Zeile. */
 const dcAlt=s=>(s.lp||[]).some(lp=>lp&&lp.v&&lp.v.dc6!=null&&lp.v.dc6!==""&&(lp.v.dc6ms==null||lp.v.dc6ms===""));
-function rowVisible(r,s){ if(r.dcAlt&&!dcAlt(s)) return false; if(r.dcNeu&&dcAlt(s)) return false; if(r.rcdw) return !!s.rcdIntern; if(r.rcd&&s.rcdIntern) return false; if(r.isoAlt) return isoAlt(s); if(r.iso&&isoAlt(s)) return false; if(r.isoN&&!s.isoN) return false; if(r.isoLL&&s.isoOhneLN) return false; if(r.isoLL&&s.isoN&&!(s.lp||[]).some(lp=>lp&&lp.v&&lp.v[r.k]!=null&&lp.v[r.k]!=="")) return false; if(r.p3&&s.phasen===1) return false; if(r.dc){ const i=rcdInfo(s); if(!i.dc&&i.t!=="A-EV") return false; } return true; }
+/* 6 mA DC abschaltbar (Max 15.12.2026: Ladesäulen ließen sich sonst nicht abschließen) – nur anzeigen, wenn die DC-Zeile überhaupt gilt */
+const dcPflicht=s=>{ const i=rcdInfo(s); return i.dc||i.t==="A-EV"; };
+function rowVisible(r,s){ if(r.dcAlt&&!dcAlt(s)) return false; if(r.dcNeu&&dcAlt(s)) return false; if(r.rcdw) return !!s.rcdIntern; if(r.rcd&&s.rcdIntern) return false; if(r.isoAlt) return isoAlt(s); if(r.iso&&isoAlt(s)) return false; if(r.isoN&&!s.isoN) return false; if(r.isoLL&&s.isoOhneLN) return false; if(r.isoLL&&s.isoN&&!(s.lp||[]).some(lp=>lp&&lp.v&&lp.v[r.k]!=null&&lp.v[r.k]!=="")) return false; if(r.p3&&s.phasen===1) return false; if(r.dc){ if(s.dcAus) return false; const i=rcdInfo(s); if(!i.dc&&i.t!=="A-EV") return false; } return true; }
 /* Kurzschlussstrom aus der Schleifenimpedanz: Ik = U0 / Zs mit U0 = 230 V (Max 12.11.2026) */
 const IK_U0=230;
 const drehText=v=>String(v||"").startsWith("links")?"Linkes Drehfeld – kein Mangel, nur zur Info. Rechts ist der Normalfall.":"";
@@ -7492,7 +7494,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.383 · 14.12.2026";
+const APP_VERSION="1.97.384 · 15.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -11355,7 +11357,7 @@ function render(){ profilAnwenden(); try{ stSnapSetzen(); }catch(e){}
 }
 function applyRO(){
   $("#app").querySelectorAll("input,select,textarea").forEach(e=>e.disabled=true);
-  $("#app").querySelectorAll('[data-act="pdfIn"],[data-act="katPick"],[data-act="sigOpen"],[data-act="frist"],[data-act="kAbw"],[data-act="pick"],[data-act="leistung"],[data-act="abs"],[data-act="bauf"],[data-act="rcdIntern"],[data-act="rcdTyp"],[data-act="rdc"],[data-act="freigabe"],[data-act="chk"],[data-act="lps"],[data-act="phasen"],[data-act="bauart"],[data-act="norm"],[data-act="fotoAdd"],[data-act="sigclear"],[data-act="move"]').forEach(e=>e.disabled=true);
+  $("#app").querySelectorAll('[data-act="pdfIn"],[data-act="katPick"],[data-act="sigOpen"],[data-act="frist"],[data-act="kAbw"],[data-act="pick"],[data-act="leistung"],[data-act="abs"],[data-act="bauf"],[data-act="rcdIntern"],[data-act="dcAus"],[data-act="rcdTyp"],[data-act="rdc"],[data-act="freigabe"],[data-act="chk"],[data-act="lps"],[data-act="phasen"],[data-act="bauart"],[data-act="norm"],[data-act="fotoAdd"],[data-act="sigclear"],[data-act="move"]').forEach(e=>e.disabled=true);
 }
 
 function tf(path,label,val,o={}){
@@ -13370,11 +13372,12 @@ function hsTauschAusfuehren(sid,name){ const s=DB.standorte.get(sid), k=s&&DB.ku
   hsTauschLauf(); return n; }
 /* Umzugsaufträge für die Daten dieser App umsetzen */
 function hsTauschLauf(){ if(typeof DB==="undefined"||!DB.einstellungen||typeof KINDS==="undefined") return 0;
-  const T=live("einstellungen").filter(r=>(r.typ==="hsTausch"&&r.kundeId&&r.alt&&r.neu)||(r.typ==="ortMerge"&&r.kundeId&&r.von&&r.nach)||(r.typ==="kdMerge"&&r.kundeId&&r.von&&r.hq)||(r.typ==="kdLoeschen"&&r.kundeId)).sort((a,b)=>(a.ts||0)-(b.ts||0)); if(!T.length) return 0; let n=0;
+  const T=live("einstellungen").filter(r=>(r.typ==="hsTausch"&&r.kundeId&&r.alt&&r.neu)||(r.typ==="ortMerge"&&r.kundeId&&r.von&&r.nach)||(r.typ==="kdMerge"&&r.kundeId&&r.von&&r.hq)||(r.typ==="kdLoeschen"&&r.kundeId)||(r.typ==="ortLoeschen"&&r.orte)).sort((a,b)=>(a.ts||0)-(b.ts||0)); if(!T.length) return 0; let n=0;
   for(const t of T){ const HQ="k:"+t.kundeId;
     if(t.typ==="ortMerge"){ n+=ortMergeEin(t); continue; }
     if(t.typ==="kdMerge"){ n+=kdMergeEin(t); continue; }
     if(t.typ==="kdLoeschen"){ n+=kdLoeschenEin(t); continue; }
+    if(t.typ==="ortLoeschen"){ n+=kdLoeschenEin({orte:t.orte,kundeId:"\u0000"}); continue; }   /* Standort mit allem löschen: nur über die Orte, nie über die Kunden-ID */
     /* Gebäude/Verteiler: feste ID je Ort („g-<ortId>“) – Datensätze tauschen statt nur ortId ändern */
     if(DB.gebaeude){ const gid=o=>"g-"+String(o).replace(/[^A-Za-z0-9_-]/g,"_"), gHQ=DB.gebaeude.get(gid(HQ)), gS=DB.gebaeude.get(gid(t.alt));
       const offen=g=>g&&!g.deleted&&!(g.hsT||[]).includes(t.id)&&((g.created||0)<t.ts||g.ortId===t.alt);
@@ -13570,6 +13573,23 @@ function taAusfuehren(){ const W=TA_WAHL; TA_WAHL=null; if(!W||!W.size) return; 
     saveRec("einstellungen",{id:"kdl-"+uid(),typ:"kdLoeschen",kundeId:id,orte:["k:"+id,...S],ts:Date.now()},true);
     S.forEach(sid=>{ const s=DB.standorte.get(sid); s.deleted=true; saveRec("standorte",s,false); }); k.deleted=true; saveRec("kunden",k,false); n++; }
   n+=hsTauschLauf(); closeOverlays(); toast(`Aufgeräumt – ${n} Einträge gelöscht`); if(typeof go==="function") go({v:typeof einTop==="function"&&einTop()[0]?einTop()[0][0]:"start"}); else render(); }
+/* ===== Kunde/Standort mit allem löschen (Max 15.12.2026: „Kunden löschen geht nicht“ – vorher blockiert, sobald etwas daran hing) =====
+   Gleicher Weg wie „Testdaten aufräumen“: Lösch-Auftrag in „einstellungen“, jede App löscht ihre Daten dazu. Beispieldaten bleiben. */
+function kdLoeschUmfang(kind,id){ const S=kind==="kunden"?live("standorte").filter(x=>x.kundeId===id):[], O=new Set(kind==="kunden"?["k:"+id,...S.map(x=>x.id)]:[id]);
+  const gid=o=>"g-"+String(o).replace(/[^A-Za-z0-9_-]/g,"_"), G=new Set([...O].map(gid)); let n=0;
+  for(const k of KINDS){ if(["kunden","standorte","einstellungen"].includes(k)||!DB[k]) continue;
+    for(const r of live(k)) if(!r.demo&&((kind==="kunden"&&r.kundeId===id)||O.has(r.standortId)||O.has(r.ortId)||(k==="gebaeude"&&G.has(r.id))||(k==="dateien"&&O.has(r.bezugKind==="kunden"?"k:"+r.bezugId:r.bezugId)))) n++; }
+  return {S,n}; }
+function kdLoeschFragen(kind,id){ const r=DB[kind]&&DB[kind].get(id); if(!r) return;
+  if(!ME.admin){ toast(`${kind==="kunden"?"Kunden":"Standorte"} löschen darf nur ein Admin`); return; }
+  const {S,n}=kdLoeschUmfang(kind,id), teile=[S.length&&`${S.length} Standort${S.length>1?"en":""}`,n&&`${n} ${n>1?"Einträgen":"Eintrag"} (Prüfungen, Verteiler, Dateien …)`].filter(Boolean);
+  confirmDlg(`${kind==="kunden"?"Kunde":"Standort"} löschen?`,`„${r.name}“${teile.length?" mit "+teile.join(" und "):""} wird in allen Apps gelöscht. Bereits abgelegte PDFs in der Share bleiben erhalten.`,teile.length?"Mit allem löschen":"Löschen","locDel"); }
+function kdLoeschenAus(kind,id){ const r=DB[kind]&&DB[kind].get(id); if(!r||!ME.admin) return 0;
+  if(kind==="kunden"){ const S=live("standorte").filter(x=>x.kundeId===id).map(x=>x.id);
+    saveRec("einstellungen",{id:"kdl-"+uid(),typ:"kdLoeschen",kundeId:id,orte:["k:"+id,...S],ts:Date.now()},true);
+    S.forEach(sid=>{ const x=DB.standorte.get(sid); if(x){ x.deleted=true; saveRec("standorte",x,false); } }); }
+  else saveRec("einstellungen",{id:"orl-"+uid(),typ:"ortLoeschen",standortId:id,orte:[id],ts:Date.now()},true);
+  r.deleted=true; saveRec(kind,r); return hsTauschLauf(); }
 /* Lösch-Auftrag in dieser App umsetzen */
 function kdLoeschenEin(t){ const O=new Set(t.orte||[]), gid=o=>"g-"+String(o).replace(/[^A-Za-z0-9_-]/g,"_"), G=new Set([...O].map(gid)); let n=0;
   for(const kind of KINDS){ if(["einstellungen","kunden","standorte"].includes(kind)||!DB[kind]) continue;
@@ -24051,7 +24071,9 @@ function saeuleView(){
     if(g.id==="spann"&&bEV) h+=`<p class="warnline">${icon("warn")}RCD Typ B-EV: Bei Zs am MFT den RCD-Typ auf „EVSE“ stellen – sonst löst der RCD aus.</p>`;
     if(g.id==="rcd"&&bEV) h+=`<p class="warnline">${icon("warn")}RCD Typ B-EV: Am MFT als RCD-Typ „EVSE“ wählen.</p>`;
     if(g.how) h+=`<details class="how"><summary>So wird gemessen</summary>${anschlussHtml(bEV?g.bilder.map(x=>x==="spann-zs"?"spann-zs-ev":x==="rcd"?"rcd-ev":x):g.bilder)}<ol>${g.how.map(x=>`<li>${x}</li>`).join("")}</ol></details>`;
-    if(g.id==="rcd") h+=`<div class="rcdi"><div class="lbl">RCD im Verteiler über den FEV300 messbar?</div>${seg("rcdIntern",s.rcdIntern?"1":"0",[["0","Ja"],["1","Nein, nicht messbar"]])}${s.rcdIntern?`<p class="sup">Auslösestrom, Berührungsspannung und Auslösezeit des RCD entfallen. Was das MFT dabei angezeigt hat, kannst du unten als Abschaltung der Wallbox eintragen (optional).</p>`:""}</div>`;
+    if(g.id==="rcd"&&dcPflicht(s)) h+=`<div class="rcdi"><div class="lbl">6 mA DC prüfen?</div>${seg("dcAus",s.dcAus?"1":"0",[["0","Ja"],["1","Nein, nicht geprüft"]])}${s.dcAus?`<p class="sup">Die 6-mA-DC-Messung entfällt. Im Protokoll steht „6 mA DC nicht geprüft“.</p>`:""}</div>`;
+    /* Max 15.12.2026: statt „messbar? Ja/Nein“ die Frage nach dem Messort (Variante B). „Gar nicht“ = bisheriges rcdIntern */
+    if(g.id==="rcd") h+=`<div class="rcdi"><div class="lbl">Wo misst du den RCD?</div>${seg("rcdIntern",s.rcdIntern?"aus":s.rcdAmVt?"vt":"fev",[["fev","Über FEV300"],["vt","Im Verteiler"],["aus","Gar nicht"]])}${s.rcdAmVt&&!s.rcdIntern?`<p class="sup">Die Werte bleiben dieselben. Im Protokoll steht „RCD direkt im Verteiler gemessen“.</p>`:""}${s.rcdIntern?`<p class="sup">Auslösestrom, Berührungsspannung und Auslösezeit des RCD entfallen. Was das MFT dabei angezeigt hat, kannst du unten als Abschaltung der Wallbox eintragen (optional).</p>`:""}</div>`;
     let optOpen=false; h+=`<div class="mgrid">`;
     for(const r of rows){
       if(r.opt&&!optOpen){ optOpen=true; const hasVal=rows.some(x=>x.opt&&lp.v[x.k]); h+=`</div><details class="optrows"${hasVal?" open":""}><summary>Zusätzliche Messungen (optional)</summary><div class="mgrid">`; }
@@ -24404,7 +24426,7 @@ let nachName=null;
 function nameFehlt(weiter){ if(SYNC_ON||META.profil.name) return false; nachName=weiter;
   dialog("Wer prüft?",`<div class="list wahl">${team().map(m=>`<div class="li" role="button" tabindex="0" data-act="ichBin" data-mail="${esc(m.mail)}"><span class="av">${icon("person")}</span><span class="lt"><span class="h">${esc(m.name)}</span><span class="s">${esc(m.mail)}</span></span></div>`).join("")}</div>
     <div class="fg1" style="margin-top:12px">${tf("name","Oder Name eingeben",``,{form:true})}</div><p class="sup" style="margin:12px 0 0">Einmalig pro Gerät. Ändern und weitere Mitarbeiter: Mehr → Mitarbeiter und Mail.</p>`,`<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="saveName">Weiter</button>`); return true; }
-const ST_TECHNIK=["verteiler","rcbo","rcdIntern","absTyp","absIn","absInAnders","zsMan","lsIcn","lsTyp","rcd","rcdTyp","rdc","idn","rcdIn","rcdHT","inenn","inennAnders","leitung"];
+const ST_TECHNIK=["verteiler","rcbo","rcdIntern","rcdAmVt","dcAus","absTyp","absIn","absInAnders","zsMan","lsIcn","lsTyp","rcd","rcdTyp","rdc","idn","rcdIn","rcdHT","inenn","inennAnders","leitung"];
 const ST_GERAET=["bauart","katId","typ","fw","freigabe","lps","phasen"];
 let stDlg=null;
 /* Max 12.11.2026: Werte der ersten Station gehen automatisch auf die anderen Stationen derselben Gruppe (zusammen angelegt) über,
@@ -25249,7 +25271,8 @@ document.addEventListener("click",ev=>{
     if(f==="absIn"&&v==="x"){ s.absInAnders=true; } else { s[f]=String(s[f])===v&&f!=="absIn"&&f!=="idn"?"":v; if(f==="absIn") delete s.absInAnders; }
     scheduleSave(); const y=scrollY; render(); scrollTo(0,y); return; }
   case "leistung": { const s=cur.s[nav.si], v=b.dataset.v; if(v==="x"){ s.inennAnders=true; } else { s.inenn=v; delete s.inennAnders; if(!s.absIn) s.absIn=v; } scheduleSave(); const y=scrollY; render(); scrollTo(0,y); return; }
-  case "rcdIntern": { const s=cur.s[nav.si]; if(b.dataset.v==="1") s.rcdIntern=true; else delete s.rcdIntern; scheduleSave(); const y=scrollY; render(); scrollTo(0,y); return; }
+  case "rcdIntern": { const s=cur.s[nav.si], v=b.dataset.v; if(v==="aus"||v==="1") s.rcdIntern=true; else delete s.rcdIntern; if(v==="vt") s.rcdAmVt=true; else delete s.rcdAmVt; scheduleSave(); const y=scrollY; render(); scrollTo(0,y); return; }
+  case "dcAus": { const s=cur.s[nav.si]; if(b.dataset.v==="1") s.dcAus=true; else delete s.dcAus; scheduleSave(); const y=scrollY; render(); scrollTo(0,y); return; }
   case "bauf": { const s=cur.s[nav.si]; s.rcbo=b.dataset.v==="rcbo"; if(!s.rcbo) delete s.rcbo; else if(s.absTyp==="manuell") s.absTyp="LS B"; scheduleSave(); const y=scrollY; render(); scrollTo(0,y); return; }
   case "abs": { const s=cur.s[nav.si]; s.absTyp=b.dataset.v; scheduleSave(); const y=scrollY; render(); scrollTo(0,y); return; }
   case "rcdTyp": case "rdc": { const s=cur.s[nav.si], i=rcdInfo(s); if(a==="rcdTyp") setRcd(s,b.dataset.v,i.dc); else setRcd(s,i.t,b.dataset.v==="1"); scheduleSave(); const y=scrollY; render(); scrollTo(0,y); return; }
@@ -25273,7 +25296,7 @@ document.addEventListener("click",ev=>{
   case "norm": { const n=b.dataset.n, L=cur.p.normen, i=L.indexOf(n); if(i>=0) L.splice(i,1); else L.push(n); b.setAttribute("aria-pressed",i<0); scheduleSave(); return; }
   case "addS": stDialog({mode:"add",bauart:BAUART(cur.s[cur.s.length-1]||{})}); return;
   case "addS_": { const prev=cur.s[cur.s.length-1], s=newSaeule(cur.s.length+1);
-    if(prev) ["bauart","typ","rcbo","rcdIntern","absTyp","absIn","zsMan","lsIcn","lsTyp","rcd","rcdTyp","rdc","idn","rcdIn","rcdHT","inenn","freigabe","phasen","lps","leitung","verteiler"].forEach(k=>s[k]=prev[k]);
+    if(prev) ["bauart","typ","rcbo","rcdIntern","rcdAmVt","dcAus","absTyp","absIn","zsMan","lsIcn","lsTyp","rcd","rcdTyp","rdc","idn","rcdIn","rcdHT","inenn","freigabe","phasen","lps","leitung","verteiler"].forEach(k=>s[k]=prev[k]);
     s.name=""; cur.s.push(s); nummeriere(); commit(); go({v:"saeule",si:cur.s.length-1,st:"geraet"}); toast(`${s.name} angelegt`); return; }
   case "dupAsk": { const src=cur.s[nav.si];
     dialog("Ladestation vervielfältigen",`<div class="fg1">${tf("n","Anzahl Kopien",String(1),{form:true,im:"numeric",sfx:"Stück"})}</div>
@@ -25635,7 +25658,7 @@ function buildPDF(P){
         d.setFont("helvetica","normal"); d.setTextColor(30); d.text(fitTxt(pt(r.l),cw-22),x+2,y);
         d.setFont("helvetica","bold"); d.setTextColor(...(v==="ok"?OKC:v==="nok"?BADC:GR)); d.text(v==="ok"?"i.O.":v==="nok"?"n.i.O.":"-",x+cw-4,y,{align:"right"}); }
         d.setDrawColor(...LINE); d.line(M,y+1.8,M+CW,y+1.8); y+=5.2; } y+=4; }
-    const groups=GROUPS.map(g=>({g,rows:g.rows.filter(r=>rowVisible(r,s)&&!(r.opt&&s.lp.slice(0,s.lps).every(lp=>!lp.v[r.k])))})).filter(x=>x.rows.length);
+    const groups=GROUPS.map(g=>({g,rows:[...g.rows.filter(r=>rowVisible(r,s)&&!(r.opt&&s.lp.slice(0,s.lps).every(lp=>!lp.v[r.k]))),...(g.id==="rcd"&&s.dcAus&&dcPflicht(s)?[{k:"_dcAus",l:"6 mA DC (EVSE)",psoll:"-",nichtGeprueft:true}]:[])]})).filter(x=>x.rows.length);
     const nR=groups.reduce((n,x)=>n+x.rows.length,0);
     d.setFontSize(8.5); let resH=12;
     for(let li=0;li<s.lps;li++){ if(s.lp[li].bem) resH+=d.splitTextToSize(pt(`Bemerkung Ladepunkt ${li+1}: `+s.lp[li].bem),CW-4).length*4.2+1.5; }
@@ -25644,12 +25667,12 @@ function buildPDF(P){
     d.setFillColor(...NAVY); d.rect(M,y-4.6,CW,8,"F"); d.setTextColor(255); d.setFont("helvetica","bold"); d.setFontSize(8.5);
     d.text("Prüfung",cP,y+0.6); d.text("Sollwert",cS,y+0.6); d.text(s.lps===2?"Ladepunkt 1 (links)":"Ladepunkt 1",c1,y+0.6); if(s.lps===2) d.text("Ladepunkt 2 (rechts)",c2,y+0.6); y+=8;
     for(const {g,rows} of groups){
-      d.setFillColor(...SUNK); d.rect(M,y-off,CW,gh,"F"); d.setTextColor(...NAVY); d.setFont("helvetica","bold"); d.setFontSize(fs-0.5); d.text(pt(g.id==="rcd"&&s.rcdIntern?`${g.t} (RCD nicht über den Prüfadapter messbar)`:`${g.t} (${g.ps||g.sub})`),cP,y+(gh-rh)/2); y+=gh;
+      d.setFillColor(...SUNK); d.rect(M,y-off,CW,gh,"F"); d.setTextColor(...NAVY); d.setFont("helvetica","bold"); d.setFontSize(fs-0.5); d.text(pt(g.id==="rcd"&&s.rcdIntern?`${g.t} (RCD nicht über den Prüfadapter messbar)`:g.id==="rcd"&&s.rcdAmVt?`${g.t} (RCD direkt im Verteiler gemessen)`:`${g.t} (${g.ps||g.sub})`),cP,y+(gh-rh)/2); y+=gh;
       rows.forEach((r,ri)=>{
         if(ri%2){ d.setFillColor(250,251,252); d.rect(M,y-off,CW,rh,"F"); }
         d.setFont("helvetica","normal"); d.setFontSize(fs); d.setTextColor(20); d.text(pt(r.l),cP,y); d.setTextColor(...GR); d.text(fitTxt(pt(r.psoll||sollOf(r,s,true)),c1-cS-3),cS,y);
         for(let li=0;li<s.lps;li++){ const x=li?c2:c1, val=s.lp[li].v[r.k]??"", e=evalRow(r,val,s);
-          const t=r.type==="chk"?(val==="ok"?"i.O.":val==="nok"?"n.i.O.":"-"):(val===""?"-":`${val}${r.u?" "+r.u:""}${r.zs&&ikText(val)?` · ${ikText(val)}`:""}`);
+          const t=r.nichtGeprueft?"nicht geprüft":r.type==="chk"?(val==="ok"?"i.O.":val==="nok"?"n.i.O.":"-"):(val===""?"-":`${val}${r.u?" "+r.u:""}${r.zs&&ikText(val)?` · ${ikText(val)}`:""}`);
           d.setTextColor(...(e==="ok"?OKC:e==="bad"?BADC:GR)); d.setFont("helvetica",e==="open"?"normal":"bold"); d.text(pt(t),x,y); }
         y+=rh;
       });
