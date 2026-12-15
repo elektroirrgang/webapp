@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.387">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.388">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7494,7 +7494,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.387 · 15.12.2026";
+const APP_VERSION="1.97.388 · 15.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -18123,7 +18123,11 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     elioDrawFill(); if(typeof toast==="function") toast(ist?"Gespräch wiederhergestellt":"Gespräch archiviert"); }
   function elioChatFenster(id){ try{ const url=new URL("/elio/?chat="+encodeURIComponent(id),location.origin).href;
       const w=Math.min(((window.screen&&screen.availWidth)||1280)-80,1320), h=Math.min(((window.screen&&screen.availHeight)||900)-60,900);
+      if(elioAusInstApp()){ window.open(url,"_blank"); return; }
       window.open(url,"elio-chat-"+id,"popup=yes,width="+w+",height="+h); }catch(e){} }
+  /* Max 15.12.2026: aus der installierten Übersicht ordnet Chrome/Edge ein Pop-up immer der Übersicht zu (Titel „Übersicht“, Übersicht-Symbol).
+     Ein normales neues Fenster ohne Pop-up-Angaben verlässt die Übersicht-App – ist Elio installiert, öffnet es dort als eigene App. */
+  function elioAusInstApp(){ try{ return !!(window.matchMedia&&(matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: window-controls-overlay)").matches)); }catch(e){ return false; } }
   function elioPinsSave(){ try{ localStorage.setItem("elio_pins",JSON.stringify(ELIO.pins||[])); }catch(e){} elioEinstGeaendert(); }
   function elioChatPin(id){ id=String(id); ELIO.pins=ELIO.pins||[]; const i=ELIO.pins.indexOf(id); if(i>=0) ELIO.pins.splice(i,1); else ELIO.pins.unshift(id); elioPinsSave(); elioDrawFill(); }
   function elioChatDel(id){ id=String(id); elioWegMerk([id]); ELIO.chats=ELIO.chats.filter(c=>String(c.id)!==id); const i=(ELIO.pins||[]).indexOf(id); if(i>=0) ELIO.pins.splice(i,1);
@@ -23518,7 +23522,7 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
     const sw=(window.screen&&screen.availWidth)||1280, sh=(window.screen&&screen.availHeight)||900;
     const w=Math.min(sw-80,1320), h=Math.min(sh-60,Math.max(760,Math.round(sh*0.86)));   /* Max 10.12.2026: nicht Vollbild, sondern ein angenehm großes Fenster mittig */
     const l=Math.max(0,Math.round(((window.screen&&screen.availLeft)||0)+(sw-w)/2)), tp=Math.max(0,Math.round(((window.screen&&screen.availTop)||0)+(sh-h)/2));
-    _elioWin=window.open(url,"elio-fenster","popup=yes,width="+w+",height="+h+",left="+l+",top="+tp);
+    _elioWin=elioAusInstApp()?window.open(url,"_blank"):window.open(url,"elio-fenster","popup=yes,width="+w+",height="+h+",left="+l+",top="+tp);
     if(_elioWin){ try{ _elioWin.focus(); }catch(e){} } return _elioWin; }catch(e){ return null; } }
   function elioZu(){ if(POP){ try{ window.close(); }catch(e){} return; } if(!ELIO.offen) return; elioSichern(); const b=document.getElementById("elio-back"),p=document.getElementById("elio-panel");
     if(ELIO.call){ try{ clearTimeout(ELIO.call.conT); clearInterval(ELIO.call.timer); clearInterval(ELIO.call.sprT); }catch(e){} ELIO.call=null; }
