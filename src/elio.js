@@ -1921,8 +1921,18 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   /* Seitenbereich ohne Auswahl – wie Claude Desktop: Ausgaben aus diesem Chat, Etwas Neues erstellen, Hinweis */
   function elioSeiteLeerHTML(){ const A=elioAusgaben();
     return `<div class="elio-sstart">${A.length?`<div class="elio-sslbl">Ausgaben</div>${A.slice(0,8).join("")}`:""}
-      <div class="elio-sslbl">Etwas Neues erstellen</div>${elioNeuHTML(true)}
-      <p class="elio-sshin">Öffne eine Datei, ein Foto oder eine Seite, um sie hier zu sehen.</p></div>`; }
+      ${elioSeiteGruppenHTML()}</div>`; }
+  /* Seitenbereich nach Zweck gruppiert (Max 15.12.2026, Variante B): Erstellen, Nachschlagen, Für dich – alles im Raster nebeneinander.
+     Rückmeldungen sind Max' Entwickler-Werkzeug und stehen abgesetzt ganz unten. */
+  const ELIO_SB_GRUPPE={konverter:"erstellen",normen:"nachschlagen",handbuch:"nachschlagen",browser:"nachschlagen",berichtsheft:"fuerdich",rueckmeldungen:"entwickler"};
+  function elioSeiteGruppenHTML(){ const knopf=m=>m.ausgabe?`<button class="elio-mi" data-elio="ausneu" data-art="${m.art}">${elioKachel(m.farbe,fi(m.glyph))}<span>${m.name}</span></button>`
+        :`<button class="elio-mi" data-elio="${m.reiter.neu}">${elioKachel(m.farbe,fi(m.glyph))}<span>${m.name}</span></button>`;
+    const M=ELIO_MODULE.filter(m=>m.ausgabe||(m.reiter&&(!m.sichtbar||m.sichtbar()))), G={erstellen:[],nachschlagen:[],fuerdich:[],entwickler:[]};
+    M.forEach(m=>G[m.ausgabe?"erstellen":(ELIO_SB_GRUPPE[m.art]||"erstellen")].push(m));
+    const abschnitt=(t,L)=>L.length?`<div class="elio-sslbl">${t}</div><div class="elio-neuraster">${L.map(knopf).join("")}</div>`:"";
+    return abschnitt("Erstellen",G.erstellen)+abschnitt("Nachschlagen",G.nachschlagen)+abschnitt("Für dich",G.fuerdich)
+      +`<p class="elio-sshin">Öffne eine Datei, ein Foto oder eine Seite, um sie hier zu sehen.</p>`
+      +(G.entwickler.length?`<div class="elio-ssdev">${abschnitt("Entwickler",G.entwickler)}</div>`:""); }
   /* „+“ im Eingabefeld (PC-Fenster): Menü wie bei Claude – Hochladen, Erstellen ›, Vorlagen ›, Browser, Plugins, Nachschlagen */
   function elioEPlusHTML(){ const CH=sv('<path d="M9 6l6 6-6 6"/>'), sub=(ic,t,inner)=>`<div class="elio-msubw"><button class="elio-mi" type="button">${sv(ic)}<span>${t}</span><i class="elio-mch">${CH}</i></button><div class="elio-msub">${inner}</div></div>`;
     return `<button class="elio-mi" data-elio="datei">${sv('<path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l8-8"/>')}<span>Dateien hochladen oder hinzufügen</span><small>Strg+U</small></button>
