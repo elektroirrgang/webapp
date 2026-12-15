@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.399">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.400">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -11826,8 +11826,13 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     :root[data-theme="dark"] .elio-sltip{background:var(--sc-high)}.elio-reck .elio-sp{flex:1}
     .elio-rq{width:30px;height:30px;flex:none;border:0;border-radius:8px;background:color-mix(in srgb,var(--on-surface,#1b1b1f) 8%,transparent);color:var(--on-surface,#1b1b1f);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
     .elio-rq svg{width:16px;height:16px}.elio-rq:hover{background:color-mix(in srgb,var(--on-surface,#1b1b1f) 12%,var(--sc,#EFF0F3))}
-    .elio-dotblase{position:absolute;left:50%;top:54px;transform:translate(-50%,-4px);z-index:7;max-width:320px;padding:6px 14px;border-radius:999px;background:color-mix(in srgb,var(--on-surface,#1b1b1f) 68%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--surface,#fff);font:600 12.5px var(--font,system-ui,sans-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease,top .32s cubic-bezier(.2,.8,.2,1);box-shadow:0 4px 14px rgba(0,0,0,.10)}
-    .elio-dotblase.an{opacity:1;transform:translate(-50%,0)}   /* wächst Dot beim Klick, rutscht die Blase mit */
+    .elio-dotblase{position:absolute;left:50%;top:50px;transform:translate(-50%,-4px);z-index:7;max-width:320px;padding:6px 14px;border-radius:999px;background:color-mix(in srgb,var(--on-surface,#1b1b1f) 68%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--surface,#fff);font:600 12.5px var(--font,system-ui,sans-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease,top .32s cubic-bezier(.2,.8,.2,1);box-shadow:0 4px 14px rgba(0,0,0,.10)}
+    .elio-dotblase.an{opacity:1;transform:translate(-50%,0)}
+    /* Drei Punkte, die nacheinander aufleuchten und hüpfen, solange Elio arbeitet (Max 15.12.2026) */
+    .elio-dotblase.punkte{display:flex;gap:5px;align-items:center;padding:0 12px;height:24px}
+    .elio-dotblase.punkte i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.35;animation:elioDotPkt 1.05s ease-in-out infinite}
+    .elio-dotblase.punkte i:nth-child(2){animation-delay:.15s}.elio-dotblase.punkte i:nth-child(3){animation-delay:.3s}
+    @keyframes elioDotPkt{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}   /* wächst Dot beim Klick, rutscht die Blase mit */
     .elio-panel.leer .elio-dotblase{display:none}
     /* Sprachmodus im PC-Fenster: kleine Karte statt Vollbild */
     .elio-callkarte{position:absolute;top:8px;left:50%;z-index:30;width:300px;box-sizing:border-box;padding:12px;border-radius:18px;background:var(--surface,#fff);color:var(--on-surface,#1b1b1f);box-shadow:0 12px 36px rgba(0,0,0,.2),0 1px 3px rgba(0,0,0,.08);transform:translate(-50%,-14px);opacity:0;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .18s ease}
@@ -12757,7 +12762,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-popout .elio-reck .elio-wave i {width:2px}
     /* Dot oben in der Mitte (wie ChatGPT), darunter eine Blase, die sagt, was Elio gerade macht (Max 10.12.2026) */
     .elio-popout .elio-kopf {position:relative}
-    .elio-popout .elio-kopf>.neokopf {display:block!important;position:absolute;left:50%;top:5px;width:42px;margin-left:-21px;z-index:6;transform-origin:50% 10%}
+    .elio-popout .elio-kopf>.neokopf {display:block!important;position:absolute;left:50%;top:1px;   /* einen Ticken höher, mehr Luft nach unten (Max 15.12.2026) */
+      width:42px;margin-left:-21px;z-index:6;transform-origin:50% 10%}
     .elio-popout .elio-kopf>.neokopf helm-neo {--helm-neo-width:42px!important;width:42px}
     .elio-popout .elio-kopf>.neokopf.gross {transform:scale(2.4)}
     .elio-popout .elio-panel.leer .elio-kopf>.neokopf {display:none!important}
@@ -13330,8 +13336,14 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     clearInterval(ELIO._laufT);
     if(an){ ELIO._lauf={start:Date.now(),schritte:[],auf:false}; ELIO._letzteSuche=""; ELIO._laufT=setInterval(()=>{ const z=document.getElementById("elio-lauf-z"); if(z&&ELIO._lauf) z.textContent=elioDauerTxt((Date.now()-ELIO._lauf.start)/1000); },1000); } }
   /* Blase unter Dot: was Elio gerade macht (nur PC-Fenster) */
+  /* Max 15.12.2026: Was Elio gerade tut (nachdenken, Schritte, schreiben), steht schon im Chat – oben unter Dot dann nur drei
+     animierte Punkte. Als Text bleibt oben nur, was der Chat nicht zeigt: „Liest mit …“, „Hört zu …“ und das Ergebnis am Ende. */
+  const ELIO_DOT_TEXT=/^(Liest mit|Hört zu|Fertig|Hat nicht geklappt|Abgebrochen)/;
   function elioDotSag(t,dauer){ const b=document.getElementById("elio-dotblase"); if(!b) return; clearTimeout(ELIO._dotT);
-    if(!t){ b.classList.remove("an"); return; } b.textContent=t; b.classList.add("an"); if(dauer) ELIO._dotT=setTimeout(()=>b.classList.remove("an"),dauer); }
+    if(!t){ b.classList.remove("an"); return; }
+    if(ELIO_DOT_TEXT.test(t)){ b.classList.remove("punkte"); b.textContent=t; }
+    else if(!b.classList.contains("punkte")){ b.classList.add("punkte"); b.innerHTML='<i></i><i></i><i></i>'; }   /* läuft schon: nicht neu starten */
+    b.classList.add("an"); if(dauer) ELIO._dotT=setTimeout(()=>b.classList.remove("an"),dauer); }
   /* Beim Schreiben nur ändern, was sich wirklich ändert (Max 11.12.2026: Rechenkarte „flackert ganz extrem“) – fertige Absätze,
      Schritte und Formeln bleiben dieselben Elemente und werden nicht 20-mal pro Sekunde neu gezeichnet */
   function elioAbgleichDom(ziel,html){ const t=document.createElement("div"); t.innerHTML=html; elioAbgleichK(ziel,t); }
@@ -19662,7 +19674,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.399 · 15.12.2026";
+const APP_VERSION="1.97.400 · 15.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};

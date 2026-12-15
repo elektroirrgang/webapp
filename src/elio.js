@@ -520,8 +520,14 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     clearInterval(ELIO._laufT);
     if(an){ ELIO._lauf={start:Date.now(),schritte:[],auf:false}; ELIO._letzteSuche=""; ELIO._laufT=setInterval(()=>{ const z=document.getElementById("elio-lauf-z"); if(z&&ELIO._lauf) z.textContent=elioDauerTxt((Date.now()-ELIO._lauf.start)/1000); },1000); } }
   /* Blase unter Dot: was Elio gerade macht (nur PC-Fenster) */
+  /* Max 15.12.2026: Was Elio gerade tut (nachdenken, Schritte, schreiben), steht schon im Chat – oben unter Dot dann nur drei
+     animierte Punkte. Als Text bleibt oben nur, was der Chat nicht zeigt: „Liest mit …“, „Hört zu …“ und das Ergebnis am Ende. */
+  const ELIO_DOT_TEXT=/^(Liest mit|Hört zu|Fertig|Hat nicht geklappt|Abgebrochen)/;
   function elioDotSag(t,dauer){ const b=document.getElementById("elio-dotblase"); if(!b) return; clearTimeout(ELIO._dotT);
-    if(!t){ b.classList.remove("an"); return; } b.textContent=t; b.classList.add("an"); if(dauer) ELIO._dotT=setTimeout(()=>b.classList.remove("an"),dauer); }
+    if(!t){ b.classList.remove("an"); return; }
+    if(ELIO_DOT_TEXT.test(t)){ b.classList.remove("punkte"); b.textContent=t; }
+    else if(!b.classList.contains("punkte")){ b.classList.add("punkte"); b.innerHTML='<i></i><i></i><i></i>'; }   /* läuft schon: nicht neu starten */
+    b.classList.add("an"); if(dauer) ELIO._dotT=setTimeout(()=>b.classList.remove("an"),dauer); }
   /* Beim Schreiben nur ändern, was sich wirklich ändert (Max 11.12.2026: Rechenkarte „flackert ganz extrem“) – fertige Absätze,
      Schritte und Formeln bleiben dieselben Elemente und werden nicht 20-mal pro Sekunde neu gezeichnet */
   function elioAbgleichDom(ziel,html){ const t=document.createElement("div"); t.innerHTML=html; elioAbgleichK(ziel,t); }
