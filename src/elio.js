@@ -981,7 +981,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     rec.lang="de-DE"; rec.interimResults=true; try{ rec.continuous=false; }catch(e){}
     const ein=document.getElementById("elio-ein");
     rec.onresult=e=>{ let t=""; for(let i=0;i<e.results.length;i++) t+=e.results[i][0].transcript; ELIO._laufend=t; elioLaut(true);
-      if(ein){ ein.value=(ELIO._basis?ELIO._basis+" ":"")+t; ein.style.height="auto"; ein.style.height=Math.min(120,ein.scrollHeight)+"px"; } };
+      if(ein){ ein.value=(ELIO._basis?ELIO._basis+" ":"")+t; elioEinHoehe(ein); } };
     rec.onspeechstart=()=>elioLaut(true); rec.onsoundstart=()=>elioLaut(true);
     rec.onspeechend=()=>elioLaut(false); rec.onsoundend=()=>elioLaut(false); rec.onaudioend=()=>elioLaut(false);
     rec.onerror=ev=>{ const er=ev&&ev.error; if(er==="not-allowed"||er==="service-not-allowed"||er==="audio-capture"){ ELIO._listening=false; } };
@@ -994,7 +994,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     const p=document.getElementById("elio-pill"); if(p)p.classList.remove("rec");
     const el=document.getElementById("elio-ein");
     if(el){ el.value=ELIO._ab?(ELIO._basis0||""):(ELIO._basis||el.value);
-      el.style.height="auto"; el.style.height=Math.min(120,el.scrollHeight)+"px";
+      elioEinHoehe(el);
       const pp=document.getElementById("elio-pill"); if(pp&&SR)pp.classList.toggle("hat",!!el.value.trim()); }
     if(!ELIO._ab&&ELIO._send&&el&&el.value.trim()){ const v=el.value; el.value=""; el.style.height="auto"; elioSenden(v); }
     else if(el) el.focus();
@@ -1236,6 +1236,9 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     const links=(POP&&pan&&pan.classList.contains("drawon")&&dr)?dr.getBoundingClientRect().right:0, w=d.offsetWidth||0;
     /* Max 15.12.2026: auf dem iPad ragte das Fenster rechts aus dem Bild (mittig im Chatbereich, aber breiter als er) – im Bildschirm halten */
     d.style.left=Math.round(Math.min(Math.max(links+(innerWidth-links)/2,w/2+16),innerWidth-w/2-16))+"px"; }
+  /* Eingabefeld wächst mit; die Scrollleiste nur, wenn der Text wirklich über 120 px geht (Max 15.12.2026: bei kurzer oder leerer Eingabe
+     stand eine Scrollleiste drin – bei Windows-Skalierung 125/150 % war scrollHeight wegen Rundung 1 px größer) */
+  function elioEinHoehe(el){ if(!el) return; el.style.height="auto"; const h=el.scrollHeight; el.style.height=Math.min(120,h)+"px"; el.style.overflowY=h>122?"auto":""; }
   function elioDlgZu(){ ["elio-dlg","elio-dscrim"].forEach(id=>{ const e=document.getElementById(id); if(e) e.remove(); }); }
   addEventListener("keydown",e=>{ if(e.key==="Escape"&&document.getElementById("elio-dlg")){ e.stopPropagation(); elioDlgZu(); }
     if(e.key==="Enter"&&e.target&&e.target.id==="elio-k-gname"){ e.preventDefault(); const b=document.querySelector('[data-elio="gnameok"]'); if(b) b.click(); } },true);
@@ -2678,7 +2681,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(ELIO.offen){ elioBody(); elioThumbs(); elioFiles(); elioVP(); elioNeoLaden(); elioNeoDo("elio-neo-kopf",n=>{ try{ n.closest(".elio-neo-wrap").classList.add("bereit"); }catch(e){} DOT.ist=null; elioDotSetz(); }); requestAnimationFrame(()=>{ const b=document.getElementById("elio-back"),p=document.getElementById("elio-panel"); if(b)b.classList.add("auf"); if(p)p.classList.add("auf"); elioVP(); elioRunter(); });
       const ein=document.getElementById("elio-ein"), pill=document.getElementById("elio-pill");
       if(ein){ ein.addEventListener("input",()=>{ if(ein.value.trim()){ if(POP&&!ELIO.denkt&&!ELIO.streamt&&!ELIO.hoert) elioDotSag("Liest mit …",1400); elioDotTippt(); }
-        ein.style.height="auto"; ein.style.height=Math.min(120,ein.scrollHeight)+"px"; elioHat(); if(POP){ clearTimeout(ELIO._entT); ELIO._entT=setTimeout(elioUiSichern,400); } });
+        elioEinHoehe(ein); elioHat(); if(POP){ clearTimeout(ELIO._entT); ELIO._entT=setTimeout(elioUiSichern,400); } });
         ein.addEventListener("keydown",e=>{ if(ELIO.dm==="slash"&&(e.key==="ArrowDown"||e.key==="ArrowUp")){ e.preventDefault(); elioSlashWahl(e.key==="ArrowDown"?1:-1); return; }
           if(ELIO.dm==="slash"&&(e.key==="Enter"||e.key==="Tab")){ e.preventDefault(); const b=document.querySelector('#elio-dmenu .elio-mi.akt[data-elio="slashcmd"]')||document.querySelector('#elio-dmenu [data-elio="slashcmd"]'); if(b) b.click(); return; }
           if(ELIO.dm==="slash"&&e.key==="Escape"){ elioDMenuZu(); return; }
