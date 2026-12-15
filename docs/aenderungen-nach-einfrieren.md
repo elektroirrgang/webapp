@@ -24,3 +24,9 @@ Neue Datenfelder: `dcAus`, `rcdAmVt` (EVSE-Ladestation), Lösch-Auftrag `typ:"or
 | 6 | „Kopieren“ unter Nachrichten tat nichts | Die Aktion `mkop` wurde vom Materialkarten-Zweig (`/^mk/`) abgefangen. Jetzt nur noch die echten Materialkarten-Aktionen | `src/elio.js` |
 | 7 | Rückmeldung (Daumen runter) brach ab bzw. ging nicht, wenn man tippte | Rückmeldung ist jetzt ein Fenster (`elioBewDlg`) statt eines Formulars unter der Antwort – der Abgleich zeichnet den Chat nicht mehr darunter weg. Senden geht auch, während Elio schreibt | `src/elio.js`, `src/elio/kern.css` |
 | 8 | Elio-Fenster ragten auf dem iPad rechts aus dem Bild | `elioDlgLage` hält das Fenster im Bildschirm | `src/elio.js` |
+
+## 1.97.386 (15.12.2026) – Elio
+
+| # | Fehler | Behebung | Dateien |
+|---|---|---|---|
+| 9 | Scrollleiste im Eingabefeld bei kurzer oder leerer Eingabe | Feld ohne Scrollleiste (`overflow-y:hidden`), sie kommt nur, wenn der Text über die Höchsthöhe von 120 px geht (`elioEinHoehe`) | `src/elio.js`, `src/elio/kern.css` |
