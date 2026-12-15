@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.397">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.398">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7551,7 +7551,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.397 · 15.12.2026";
+const APP_VERSION="1.97.398 · 15.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -16541,14 +16541,12 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     @media (min-width:1024px){ .elio-pop-plus,.elio-pop-mod,.elio-pop-plug{bottom:84px} }
     .elio-pi{display:flex;align-items:center;gap:12px;border:0;background:transparent;color:var(--on-surface,#1b1e24);padding:11px 13px;border-radius:12px;font:600 14.5px var(--font);cursor:pointer;text-align:left;white-space:nowrap}
     .elio-pi:active{background:rgba(128,128,128,.1)}
-    .elio-pi.akt{background:var(--efl)}
+    .elio-pi.akt{background:color-mix(in srgb,var(--on-surface) 10%,transparent)}   /* grau statt rot (Max 15.12.2026) */
     .elio-pi svg{width:19px;height:19px;flex:0 0 auto;color:var(--on-sv,#6a6f78)}
-    .elio-pi.akt svg{color:var(--erot)}
     .elio-pi.rot,.elio-pi.rot svg{color:var(--erot)}
     .elio-pi .elio-pim{display:flex;flex-direction:column;gap:1px;min-width:0}
     .elio-pi .elio-pim b{font-size:14px;font-weight:700}
     .elio-pi .elio-pim small{font-size:11.5px;color:var(--on-sv,#9aa0a8)}
-    .elio-pi.akt .elio-mi small{color:var(--on-pc,inherit);opacity:.75}
     .elio-plugh{display:flex;align-items:center;gap:8px;padding:9px 13px 7px;font-size:11px;font-weight:700;color:var(--on-sv,#9aa0a8);text-transform:uppercase;letter-spacing:.04em}
     .elio-plugh span{font-size:10px;color:#fff;background:var(--erot);border-radius:7px;padding:2px 7px;letter-spacing:0}
     /* Telefonmodus – Vorschau (ruhige Irrgang-Oberfläche, kein ChatGPT-Blau) */
@@ -16870,15 +16868,14 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     :where(html:not(.elio-popout)) .elio-dmenu .elio-mleer {font-size:12px;line-height:1.4;padding:2px 10px 8px;margin:0;white-space:normal;max-width:300px;color:var(--on-sv,#4A4D55)}
     :where(html:not(.elio-popout)) .elio-dmenu .elio-mi2 {min-height:44px}
     :where(html:not(.elio-popout)) .elio-dmenu.elio-dm-eplus {overflow:visible;max-height:none}
-    :where(html:not(.elio-popout)) .elio-dmenu .elio-mi.akt {background:color-mix(in srgb,var(--erot,#E11D2F) 11%,transparent)}
+    :where(html:not(.elio-popout)) .elio-dmenu .elio-mi.akt {background:color-mix(in srgb,var(--on-surface) 10%,transparent)}   /* grau statt rot (Max 15.12.2026) */
     :where(html:not(.elio-popout)) .elio-dmenu.elio-dm-slash {width:250px!important;min-width:0;max-height:min(60vh,520px);padding:5px;background:var(--surface);box-shadow:0 10px 32px rgba(0,0,0,.18),0 1px 3px rgba(0,0,0,.08)}
     :where(html:not(.elio-popout)) .elio-dm-slash .elio-mi {min-height:32px;padding:4px 9px;gap:10px;font-weight:600}
     :where(html:not(.elio-popout)) .elio-dm-slash .elio-mi>svg,:where(html:not(.elio-popout)) .elio-dm-slash .elio-mi>.ic {width:17px;height:17px;flex:none;color:var(--on-sv)}
     :where(html:not(.elio-popout)) .elio-dm-slash .elio-mi .elio-fk {width:20px;height:20px;border-radius:6px}:where(html:not(.elio-popout)) .elio-dm-slash .elio-mi .elio-fk svg {width:14px;height:14px}
-    :where(html:not(.elio-popout)) .elio-dm-slash .elio-mi.akt {background:var(--sec-c)!important;color:var(--on-sec-c)}
-    :where(html:not(.elio-popout)) .elio-dm-slash .elio-mi.akt>svg,:where(html:not(.elio-popout)) .elio-dm-slash .elio-mi.akt>.ic {color:inherit}
+    :where(html:not(.elio-popout)) .elio-dm-slash .elio-mi.akt {background:color-mix(in srgb,var(--on-surface) 10%,transparent)!important;color:var(--on-surface)}
+    :where(html:not(.elio-popout)) .elio-dm-slash .elio-mi.akt>svg,:where(html:not(.elio-popout)) .elio-dm-slash .elio-mi.akt>.ic {color:var(--on-sv)}
     :where(html:not(.elio-popout)) .elio-dm-slash .elio-mtr {margin:4px 6px}
-    :where(html:not(.elio-popout)) .elio-dmenu .elio-mi.akt b {color:var(--erot,#E11D2F)}
     :where(html:not(.elio-popout)) .elio-draw .elio-dk {padding:8px 12px 4px}
     :where(html:not(.elio-popout)) .elio-draw .elio-suchfeld {height:44px;border-radius:22px;background:var(--surface,#fff);padding:0 16px;gap:12px;font-size:14px}
     :where(html:not(.elio-popout)) .elio-draw .elio-di {box-sizing:border-box;width:calc(100% - 24px);margin:0 12px;height:48px;padding:0 16px;gap:12px;border-radius:24px;font:600 14.5px var(--font,system-ui,sans-serif);color:var(--on-sv,#4A4D55)}
@@ -17204,16 +17201,16 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-popout .elio-dmenu .elio-mi2 {min-height:44px}
     /* Untermenüs (Erstellen ›, Vorlagen ›) */
     .elio-popout .elio-dmenu.elio-dm-eplus {overflow:visible;max-height:none}
-    .elio-popout .elio-dmenu .elio-mi.akt {background:color-mix(in srgb,var(--erot,#E11D2F) 11%,transparent)}
+    /* Gewählter Eintrag in Menüs grau wie beim Drüberfahren, nicht rot – Rot gehört in den Chat (Max 15.12.2026) */
+    .elio-popout .elio-dmenu .elio-mi.akt {background:color-mix(in srgb,var(--on-surface) 10%,transparent)}
     /* Schrägstrich-Menü wie bei Claude: schmal, einzeilig, markierte Zeile als Tonfläche, Erklärung rechts daneben */
     .elio-popout .elio-dmenu.elio-dm-slash {width:250px!important;min-width:0;max-height:min(60vh,520px);padding:5px;background:var(--surface);box-shadow:0 10px 32px rgba(0,0,0,.18),0 1px 3px rgba(0,0,0,.08)}
     .elio-popout .elio-dm-slash .elio-mi {min-height:32px;padding:4px 9px;gap:10px;font-weight:600}
     .elio-popout .elio-dm-slash .elio-mi>svg,.elio-popout .elio-dm-slash .elio-mi>.ic {width:17px;height:17px;flex:none;color:var(--on-sv)}
     .elio-popout .elio-dm-slash .elio-mi .elio-fk {width:20px;height:20px;border-radius:6px}.elio-popout .elio-dm-slash .elio-mi .elio-fk svg {width:14px;height:14px}
-    .elio-popout .elio-dm-slash .elio-mi.akt {background:var(--sec-c)!important;color:var(--on-sec-c)}
-    .elio-popout .elio-dm-slash .elio-mi.akt>svg,.elio-popout .elio-dm-slash .elio-mi.akt>.ic {color:inherit}
+    .elio-popout .elio-dm-slash .elio-mi.akt {background:color-mix(in srgb,var(--on-surface) 10%,transparent)!important;color:var(--on-surface)}
+    .elio-popout .elio-dm-slash .elio-mi.akt>svg,.elio-popout .elio-dm-slash .elio-mi.akt>.ic {color:var(--on-sv)}
     .elio-popout .elio-dm-slash .elio-mtr {margin:4px 6px}
-    .elio-popout .elio-dmenu .elio-mi.akt b {color:var(--erot,#E11D2F)}
     /* Diktat im PC-Fenster ruhiger wie bei Claude: kurze Welle rechts, kleine X- und Übernehmen-Knöpfe, kein roter Senden-Knopf (Max 10.12.2026) */
     .elio-popout .elio-reck {min-height:36px;gap:6px;padding:2px 0}
     .elio-popout .elio-reck .elio-wave {flex:0 0 112px;height:26px;padding:0}
@@ -17331,11 +17328,10 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-popout .elio-dmenu .elio-kz .kn {flex:1;min-width:0}
     .elio-popout .elio-dmenu .elio-kz small {margin-left:12px;color:var(--on-sv)}
     .elio-popout .elio-dmenu .elio-kz.fok:not(.akt) {background:color-mix(in srgb,var(--on-surface) 8%,transparent)}
-    .elio-popout .elio-dmenu .elio-kz.akt {background:var(--pc)!important;color:var(--on-pc)}
-    .elio-popout .elio-dmenu .elio-kz.akt .kn,.elio-popout .elio-dmenu .elio-kz.akt b,.elio-popout .elio-dmenu .elio-kz.akt small,.elio-popout .elio-dmenu .elio-kz.akt>svg,.elio-popout .elio-dmenu .elio-kz.akt>.ic {color:inherit}
-    .elio-popout .elio-modz.mitkey .elio-kz.akt+.elio-modkey2 {color:var(--on-pc)}
     .elio-popout .elio-dm-bezug .elio-mleer {padding:8px 10px}
-    .elio-popout .elio-dmenu.elio-dm-emod {width:300px!important}`;
+    .elio-popout .elio-dmenu.elio-dm-emod {width:300px!important}
+    .elio-popout .elio-dm-bezug .elio-kzhin {font-size:13px}
+    .elio-popout .elio-dm-bezug .elio-mkopf {padding:6px 10px 3px}`;
     document.head.appendChild(s); }
 
   /* ---- Betriebshandbuch als Wissen (gestuft, je nach App) ---- */
@@ -19585,11 +19581,18 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   function elioBezugListe(q){ if(!POP) return elioBezugListe0(q); q=String(q||"").toLowerCase().trim();
     if(!ELIO._kunden) return `<p class="elio-mleer">${ELIO._kundenL?"Kunden werden geladen …":"Kunden gibt es nur, wenn eine Irrgang-App offen und angemeldet ist."}</p>`;
     if(!ELIO._kunden.length) return `<p class="elio-mleer">${ELIO_APP?"Noch keine Kunden – sie kommen mit dem Abgleich. Gleich nochmal öffnen.":"Die offene App hat noch keine Kunden geladen. Öffne die Übersicht und warte kurz, bis sie abgeglichen ist."}</p>`;
-    const Z=elioBzZuletzt(), rang=k=>{ const i=Z.indexOf(k.id); return i<0?999:i; };
-    const K=ELIO._kunden.filter(k=>!q||(k.name+" "+k.ort+" "+k.kdnr).toLowerCase().includes(q)).sort((a,b)=>rang(a)-rang(b)||String(a.name).localeCompare(String(b.name),"de")).slice(0,60);
-    if(!K.length) return `<div class="elio-kzleer">Keine Treffer</div>`;
-    const I=window.__appIcon, ic=I?I("person"):sv(I_KUNDE), gw=ELIO.bezug&&ELIO.bezug.id;
-    return K.map((k,i)=>`<button class="elio-mi elio-kz${k.id===gw?" akt":""}${q&&i===0?" fok":""}" data-elio="bezugwahl" data-id="${esc0(k.id)}" data-name="${esc0(k.name)}">${ic}<span class="kn">${esc0(k.name)}</span>${k.ort?`<small>${esc0(k.ort)}</small>`:""}</button>`).join(""); }
+    /* Für ~1000 Kunden (Max 15.12.2026): ohne Suchbegriff nur die zuletzt gewählten, sonst die besten Treffer zuerst –
+       Name beginnt mit dem Begriff, dann ein Wort im Namen, dann Name enthält ihn, dann Ort oder Kundennummer */
+    const Z=elioBzZuletzt(), I=window.__appIcon, ic=I?I("person"):sv(I_KUNDE), gw=ELIO.bezug&&ELIO.bezug.id, N=ELIO._kunden.length, MAX=20;
+    const zeile=(k,i)=>`<button class="elio-mi elio-kz${k.id===gw?" akt":""}${q&&i===0?" fok":""}" data-elio="bezugwahl" data-id="${esc0(k.id)}" data-name="${esc0(k.name)}">${ic}<span class="kn">${esc0(k.name)}</span>${k.ort?`<small>${esc0(k.ort)}</small>`:""}</button>`;
+    const hinweis=t=>`<div class="elio-kzleer elio-kzhin">${t}</div>`;
+    if(!q){ const L=Z.map(id=>ELIO._kunden.find(k=>k.id===id)).filter(Boolean).slice(0,8);
+      return (L.length?`<div class="elio-mkopf">Zuletzt</div>`+L.map((k,i)=>zeile(k,i)).join(""):"")+hinweis(`Tippen, um ${N===1?"den Kunden":`alle ${N.toLocaleString("de-DE")} Kunden`} zu durchsuchen`); }
+    const rang=k=>{ const n=String(k.name||"").toLowerCase(); if(n.startsWith(q)) return 0; if(n.split(/[\s\-\/.,]+/).some(w=>w.startsWith(q))) return 1; if(n.includes(q)) return 2;
+      return (String(k.ort||"")+" "+String(k.kdnr||"")).toLowerCase().includes(q)?3:9; };
+    const T=ELIO._kunden.map(k=>[rang(k),k]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||(Z.indexOf(a[1].id)<0?99:Z.indexOf(a[1].id))-(Z.indexOf(b[1].id)<0?99:Z.indexOf(b[1].id))||String(a[1].name).localeCompare(String(b[1].name),"de")).map(x=>x[1]);
+    if(!T.length) return hinweis("Keine Treffer");
+    return T.slice(0,MAX).map(zeile).join("")+(T.length>MAX?hinweis(`${T.length} Treffer – weitertippen, um einzugrenzen`):""); }
   async function elioBezugAuf(t){ const SU=`<div class="elio-bzs">${window.__appIcon?window.__appIcon("search"):sv('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>')}<input id="elio-bzq" type="search" placeholder="Kunden durchsuchen" autocomplete="off"></div>`;
     ELIO._frei=POP?{key:"bezug",html:`<div id="elio-bzl" class="elio-bzl">${elioBezugListe("")}</div>${SU}`}:{key:"bezug",html:`${POP?"":`<div class="elio-blgriff"></div><div class="elio-bltitel">Kunde oder Projekt</div>`}<div class="elio-bzs">${window.__appIcon?window.__appIcon("search"):sv('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>')}<input id="elio-bzq" type="search" placeholder="Kunden durchsuchen" autocomplete="off"></div><div id="elio-bzl">${elioBezugListe("")}</div>`}; elioDMenu("bezug",t);
     if(POP) setTimeout(()=>{ const i=document.getElementById("elio-bzq"); if(i) i.focus(); },30);   /* am Handy nicht: die Tastatur verdeckt sonst die Liste (Max 13.12.2026) */

@@ -2312,11 +2312,18 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   function elioBezugListe(q){ if(!POP) return elioBezugListe0(q); q=String(q||"").toLowerCase().trim();
     if(!ELIO._kunden) return `<p class="elio-mleer">${ELIO._kundenL?"Kunden werden geladen …":"Kunden gibt es nur, wenn eine Irrgang-App offen und angemeldet ist."}</p>`;
     if(!ELIO._kunden.length) return `<p class="elio-mleer">${ELIO_APP?"Noch keine Kunden – sie kommen mit dem Abgleich. Gleich nochmal öffnen.":"Die offene App hat noch keine Kunden geladen. Öffne die Übersicht und warte kurz, bis sie abgeglichen ist."}</p>`;
-    const Z=elioBzZuletzt(), rang=k=>{ const i=Z.indexOf(k.id); return i<0?999:i; };
-    const K=ELIO._kunden.filter(k=>!q||(k.name+" "+k.ort+" "+k.kdnr).toLowerCase().includes(q)).sort((a,b)=>rang(a)-rang(b)||String(a.name).localeCompare(String(b.name),"de")).slice(0,60);
-    if(!K.length) return `<div class="elio-kzleer">Keine Treffer</div>`;
-    const I=window.__appIcon, ic=I?I("person"):sv(I_KUNDE), gw=ELIO.bezug&&ELIO.bezug.id;
-    return K.map((k,i)=>`<button class="elio-mi elio-kz${k.id===gw?" akt":""}${q&&i===0?" fok":""}" data-elio="bezugwahl" data-id="${esc0(k.id)}" data-name="${esc0(k.name)}">${ic}<span class="kn">${esc0(k.name)}</span>${k.ort?`<small>${esc0(k.ort)}</small>`:""}</button>`).join(""); }
+    /* Für ~1000 Kunden (Max 15.12.2026): ohne Suchbegriff nur die zuletzt gewählten, sonst die besten Treffer zuerst –
+       Name beginnt mit dem Begriff, dann ein Wort im Namen, dann Name enthält ihn, dann Ort oder Kundennummer */
+    const Z=elioBzZuletzt(), I=window.__appIcon, ic=I?I("person"):sv(I_KUNDE), gw=ELIO.bezug&&ELIO.bezug.id, N=ELIO._kunden.length, MAX=20;
+    const zeile=(k,i)=>`<button class="elio-mi elio-kz${k.id===gw?" akt":""}${q&&i===0?" fok":""}" data-elio="bezugwahl" data-id="${esc0(k.id)}" data-name="${esc0(k.name)}">${ic}<span class="kn">${esc0(k.name)}</span>${k.ort?`<small>${esc0(k.ort)}</small>`:""}</button>`;
+    const hinweis=t=>`<div class="elio-kzleer elio-kzhin">${t}</div>`;
+    if(!q){ const L=Z.map(id=>ELIO._kunden.find(k=>k.id===id)).filter(Boolean).slice(0,8);
+      return (L.length?`<div class="elio-mkopf">Zuletzt</div>`+L.map((k,i)=>zeile(k,i)).join(""):"")+hinweis(`Tippen, um ${N===1?"den Kunden":`alle ${N.toLocaleString("de-DE")} Kunden`} zu durchsuchen`); }
+    const rang=k=>{ const n=String(k.name||"").toLowerCase(); if(n.startsWith(q)) return 0; if(n.split(/[\s\-\/.,]+/).some(w=>w.startsWith(q))) return 1; if(n.includes(q)) return 2;
+      return (String(k.ort||"")+" "+String(k.kdnr||"")).toLowerCase().includes(q)?3:9; };
+    const T=ELIO._kunden.map(k=>[rang(k),k]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||(Z.indexOf(a[1].id)<0?99:Z.indexOf(a[1].id))-(Z.indexOf(b[1].id)<0?99:Z.indexOf(b[1].id))||String(a[1].name).localeCompare(String(b[1].name),"de")).map(x=>x[1]);
+    if(!T.length) return hinweis("Keine Treffer");
+    return T.slice(0,MAX).map(zeile).join("")+(T.length>MAX?hinweis(`${T.length} Treffer – weitertippen, um einzugrenzen`):""); }
   async function elioBezugAuf(t){ const SU=`<div class="elio-bzs">${window.__appIcon?window.__appIcon("search"):sv('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>')}<input id="elio-bzq" type="search" placeholder="Kunden durchsuchen" autocomplete="off"></div>`;
     ELIO._frei=POP?{key:"bezug",html:`<div id="elio-bzl" class="elio-bzl">${elioBezugListe("")}</div>${SU}`}:{key:"bezug",html:`${POP?"":`<div class="elio-blgriff"></div><div class="elio-bltitel">Kunde oder Projekt</div>`}<div class="elio-bzs">${window.__appIcon?window.__appIcon("search"):sv('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>')}<input id="elio-bzq" type="search" placeholder="Kunden durchsuchen" autocomplete="off"></div><div id="elio-bzl">${elioBezugListe("")}</div>`}; elioDMenu("bezug",t);
     if(POP) setTimeout(()=>{ const i=document.getElementById("elio-bzq"); if(i) i.focus(); },30);   /* am Handy nicht: die Tastatur verdeckt sonst die Liste (Max 13.12.2026) */

@@ -168,16 +168,16 @@
     .elio-popout .elio-dmenu .elio-mi2{min-height:44px}
     /* Untermenüs (Erstellen ›, Vorlagen ›) */
     .elio-popout .elio-dmenu.elio-dm-eplus{overflow:visible;max-height:none}
-    .elio-popout .elio-dmenu .elio-mi.akt{background:color-mix(in srgb,var(--erot,#E11D2F) 11%,transparent)}
+    /* Gewählter Eintrag in Menüs grau wie beim Drüberfahren, nicht rot – Rot gehört in den Chat (Max 15.12.2026) */
+    .elio-popout .elio-dmenu .elio-mi.akt{background:color-mix(in srgb,var(--on-surface) 10%,transparent)}
     /* Schrägstrich-Menü wie bei Claude: schmal, einzeilig, markierte Zeile als Tonfläche, Erklärung rechts daneben */
     .elio-popout .elio-dmenu.elio-dm-slash{width:250px!important;min-width:0;max-height:min(60vh,520px);padding:5px;background:var(--surface);box-shadow:0 10px 32px rgba(0,0,0,.18),0 1px 3px rgba(0,0,0,.08)}
     .elio-popout .elio-dm-slash .elio-mi{min-height:32px;padding:4px 9px;gap:10px;font-weight:600}
     .elio-popout .elio-dm-slash .elio-mi>svg,.elio-popout .elio-dm-slash .elio-mi>.ic{width:17px;height:17px;flex:none;color:var(--on-sv)}
     .elio-popout .elio-dm-slash .elio-mi .elio-fk{width:20px;height:20px;border-radius:6px}.elio-popout .elio-dm-slash .elio-mi .elio-fk svg{width:14px;height:14px}
-    .elio-popout .elio-dm-slash .elio-mi.akt{background:var(--sec-c)!important;color:var(--on-sec-c)}
-    .elio-popout .elio-dm-slash .elio-mi.akt>svg,.elio-popout .elio-dm-slash .elio-mi.akt>.ic{color:inherit}
+    .elio-popout .elio-dm-slash .elio-mi.akt{background:color-mix(in srgb,var(--on-surface) 10%,transparent)!important;color:var(--on-surface)}
+    .elio-popout .elio-dm-slash .elio-mi.akt>svg,.elio-popout .elio-dm-slash .elio-mi.akt>.ic{color:var(--on-sv)}
     .elio-popout .elio-dm-slash .elio-mtr{margin:4px 6px}
-    .elio-popout .elio-dmenu .elio-mi.akt b{color:var(--erot,#E11D2F)}
     /* Diktat im PC-Fenster ruhiger wie bei Claude: kurze Welle rechts, kleine X- und Übernehmen-Knöpfe, kein roter Senden-Knopf (Max 10.12.2026) */
     .elio-popout .elio-reck{min-height:36px;gap:6px;padding:2px 0}
     .elio-popout .elio-reck .elio-wave{flex:0 0 112px;height:26px;padding:0}
@@ -295,8 +295,7 @@
     .elio-popout .elio-dmenu .elio-kz .kn{flex:1;min-width:0}
     .elio-popout .elio-dmenu .elio-kz small{margin-left:12px;color:var(--on-sv)}
     .elio-popout .elio-dmenu .elio-kz.fok:not(.akt){background:color-mix(in srgb,var(--on-surface) 8%,transparent)}
-    .elio-popout .elio-dmenu .elio-kz.akt{background:var(--pc)!important;color:var(--on-pc)}
-    .elio-popout .elio-dmenu .elio-kz.akt .kn,.elio-popout .elio-dmenu .elio-kz.akt b,.elio-popout .elio-dmenu .elio-kz.akt small,.elio-popout .elio-dmenu .elio-kz.akt>svg,.elio-popout .elio-dmenu .elio-kz.akt>.ic{color:inherit}
-    .elio-popout .elio-modz.mitkey .elio-kz.akt+.elio-modkey2{color:var(--on-pc)}
     .elio-popout .elio-dm-bezug .elio-mleer{padding:8px 10px}
     .elio-popout .elio-dmenu.elio-dm-emod{width:300px!important}
+    .elio-popout .elio-dm-bezug .elio-kzhin{font-size:13px}
+    .elio-popout .elio-dm-bezug .elio-mkopf{padding:6px 10px 3px}
