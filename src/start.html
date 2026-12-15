@@ -1630,7 +1630,10 @@ function impressumView(){
     <p class="note-doc">Diese App ist ein internes Werkzeug von ${F.name} als Startseite für Kunden, Aufträge und Ablage.</p>
     <p class="note-doc">Angaben übernommen aus dem Impressum von elektro-irrgang.de.</p>`);
 }
-const pill=(r,t)=>`<span class="pill ${r}">${esc(t??RES_TXT[r])}</span>`;
+/* Plaketten mit großem Anfangsbuchstaben (Max 15.12.2026: „wieso wird das klein geschrieben?“) – „Fertig“, „In Arbeit“;
+   Abkürzungen und Einheiten (i.O., kW, eID) bleiben, wie sie sind */
+const plGross=s=>{ s=String(s??""); return /^[a-zäöü](?![.A-Z])/.test(s)?s.charAt(0).toUpperCase()+s.slice(1):s; };
+const pill=(r,t)=>`<span class="pill ${r}">${esc(plGross(t??RES_TXT[r]))}</span>`;
 
 const TH_KEY="evse_theme";
 const RES_TXT={ok:"fertig",bad:"Mängel",open:"offen",wip:"in Arbeit"};
