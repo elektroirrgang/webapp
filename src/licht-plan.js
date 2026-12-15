@@ -32,11 +32,11 @@ function lichtKelvinRGB(k){ k/=100; let r,g,b;
 function lichtSwatch(o){ const [r,g,b]=lichtKelvinRGB(o.kelvin); return `rgb(${r*255|0},${g*255|0},${b*255|0})`; }
 
 /* ---- Ansicht: Office-Editor-Hülle 1:1 wie Verteilerplan (vpw-*) ---- */
-function lichtView(){
+function lichtView(){ if(typeof PW_PROG_K!=="undefined"&&PW_PROG_K==="licht") document.title="Lichtplanung · Elektro Irrgang";
   const T=LICHT.tab, HI=LICHT._hist, avatar=typeof vpAvatar==="function"?vpAvatar():"";
   /* Kopf: Zurück · Rückgängig/Wiederholen · Titel · Avatar */
   const kopf=`<header class="vpo-kopf vpw-kopf">
-    <div class="vpo-li"><button type="button" class="vpo-q" data-act="lichtZu" title="Zur Planung-Übersicht">${icon("back")}</button>
+    <div class="vpo-li"><button type="button" class="vpo-q" data-act="lichtZu" title="Zu den Werkzeugen">${icon("back")}</button>
       <span class="vpw-tr"></span>
       <button type="button" class="vpo-q" data-act="lichtUndo" title="Rückgängig" data-kurz="Strg+Z" ${HI.z.length?"":"disabled"}>${icon("undo")}</button>
       <button type="button" class="vpo-q" data-act="lichtRedo" title="Wiederholen" data-kurz="Strg+Y" ${HI.v.length?"":"disabled"}>${icon("vpwRedo")}</button></div>
@@ -47,7 +47,7 @@ function lichtView(){
       <button type="button" role="menuitem" data-act="lichtFit"><span class="vpa-di">${lichtIco("fit")}</span><span class="vpa-dt">Ansicht zurücksetzen</span></button>
       <button type="button" role="menuitem" data-act="lichtTop"><span class="vpa-di">${lichtIco("top")}</span><span class="vpa-dt">Draufsicht</span></button>
       <hr>
-      <button type="button" role="menuitem" data-act="lichtZu"><span class="vpa-di">${icon("back")}</span><span class="vpa-dt">Zur Planung-Übersicht</span></button>
+      <button type="button" role="menuitem" data-act="lichtZu"><span class="vpa-di">${icon("back")}</span><span class="vpa-dt">Zu den Werkzeugen</span></button>
     </div>`:"";
   const REG=[["datei","Datei"],["start","Start"],["ansicht","Ansicht"]];
   const reg=`<nav class="vpo-reg vpw-reg" role="tablist">${REG.map(([k,t])=>{
@@ -336,8 +336,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   /* Datei-Menü schließen, wenn woanders geklickt wird */
   if(typeof nav!=="undefined"&&nav.v==="licht"&&LICHT.menu&&a!=="lichtDatei"){ LICHT.menu=null; render(); if(!b)return; }
   if(!b)return;
-  if(a==="lichtAuf"){ go({v:"licht"}); return; }
-  if(a==="lichtZu"){ LICHT.menu=null; go({v:"plaene"}); return; }
+  /* Max 15.12.2026: Lichtplanung läuft am PC wie die anderen Werkzeuge im eigenen Fenster */
+  if(a==="lichtAuf"){ if(typeof PW_PROG!=="undefined"&&!PW_PROG&&typeof pwProgrammGewuenscht==="function"&&pwProgrammGewuenscht()&&pwProgrammAuf({v:"licht"})) return; go({v:"licht"}); return; }
+  if(a==="lichtZu"){ LICHT.menu=null; if(typeof PW_PROG_K!=="undefined"&&PW_PROG_K==="licht"){ window.close(); return; } go({v:"plaene"}); return; }
   if(typeof nav==="undefined"||nav.v!=="licht") return;
   if(a==="lichtDatei"){ LICHT.menu=LICHT.menu==="datei"?null:"datei"; render(); return; }
   if(a==="lichtReg"){ LICHT.tab=b.dataset.v; LICHT.menu=null; render(); return; }
