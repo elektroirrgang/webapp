@@ -60,7 +60,7 @@ const VPG=(()=>{
     const anl=String(D.anl||"").replace(/^=/,"").trim(), xk=XKZ+1.8;
     s+=T(xk,y+4.8,"Index",{s:2.6,f:GR})+T(405-1.8,y+4.8,String(D.index||"0"),{s:3.4,w:700,a:"end"})+L(XKZ,y+6.5,405,y+6.5,.2);
     if(anl) s+=T(xk,y+11.6,"Anlage",{s:2.6,f:GR})+T(405-1.8,y+11.6,String(anl).length>12?String(anl).slice(0,11)+"…":anl,{s:3,w:700,a:"end"});   /* lange Namen liefen über „Anlage“ */
-    s+=T(xk,anl?y+18.2:y+12.4,"Verteiler",{s:2.6,f:GR})+T(xk,anl?y+22.2:y+18.4,(t=>t.length>19?t.slice(0,18)+"…":t)(String(D.titel||"")),{s:String(D.titel||"").length>14?3:3.6,w:700});   /* lange Namen kleiner statt abgeschnitten */
+    s+=T(xk,anl?y+18.2:y+12.4,D.kzLbl||"Verteiler",{s:2.6,f:GR})+T(xk,anl?y+22.2:y+18.4,(t=>t.length>19?t.slice(0,18)+"…":t)(String(D.titel||"")),{s:String(D.titel||"").length>14?3:3.6,w:700});   /* lange Namen kleiner statt abgeschnitten */
     s+=L(XKZ,y+24,405,y+24,.2)+T(xk,y+28.8,"Blatt",{s:2.6,f:GR})+T(405-1.8,y+28.8,`${nr} / ${NBL}`,{s:3.6,a:"end",w:700});
     /* 02.12.2026 (Max: „wieso nicht die ganze Breite?“): wie hagerCAD bis 5 mm an den Papierrand – der Rahmen wird auf die volle Seite gezogen.
        Gezeichnet wird weiter im alten Raster (20…410 × 10…287), die Gruppe skaliert es auf 5…415 × 5…292. */
@@ -928,7 +928,9 @@ const VPG=(()=>{
     const alle=[...vorne,...B]; NBL=alle.length;
     alle[0].svg=deckblatt(o,alle); alle[1].svg=inhalt(alle,o);
     return alle; }
-  return {satz,verbraucher,dU:(k)=>{ if(k.m==null||!k.A||!k.In) return ""; const v=k.p3?Math.sqrt(3)*k.m*k.In/(56*k.A*400)*100:2*k.m*k.In/(56*k.A*230)*100; return v.toFixed(2).replace(".",","); }};
+  /* Rahmen und Schriftfeld für andere Werkzeuge (Hydraulischer Abgleich, Max 15.12.2026) – D und Blattzahl nur für diesen Aufruf */
+  const rahmenFremd=(nr,n,key,titel,unter,inhalt,dd)=>{ const aD=D, aN=NBL; D=dd||{}; NBL=n; try{ return rahmen(nr,key,titel,unter,inhalt); } finally{ D=aD; NBL=aN; } };
+  return {satz,rahmen:rahmenFremd,verbraucher,dU:(k)=>{ if(k.m==null||!k.A||!k.In) return ""; const v=k.p3?Math.sqrt(3)*k.m*k.In/(56*k.A*400)*100:2*k.m*k.In/(56*k.A*230)*100; return v.toFixed(2).replace(".",","); }};
 })();
 
 /* ---- Modell aus dem Verteiler ---- */
