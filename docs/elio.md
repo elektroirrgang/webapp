@@ -146,6 +146,15 @@ und eigene Konstanten anlegen. Felder: siehe `LIESMICH.md`.
   (PDF/Excel/Fotos → Zusammenfassung, Auffälligkeiten, offene Fragen; Plugin „Prüfen“) · 4 Kontextmaterial (Projekte wie bei Claude, „Elio merkt sich“)
   · später mit SCC/nexilo: Angebote mit Artikeln/Preisen, Stundenzettel aus Aufträgen.
 
+## Plugin „Kunden und Aufträge“ (1.97.391, Max 15.12.2026)
+
+- Werkzeuge `kunde_lesen` (Kontakt, Standorte, Verteiler mit Anzahl FI/Stromkreise, Prüfungen EVSE und Gebäudetechnik, Aufträge, Baustellen,
+  Anlagen, Gebäude mit KNX/hydraulischem Abgleich) und `verteiler_lesen` (Verteiler als kurze Liste: Einspeisung, FI, Stromkreise mit
+  Schutzorgan, Leitung, Länge, KNX-Kanal und Stellen je Raum). In Apps ohne Verteiler-Aufnahme gibt es dazu `kunden_suchen` aus diesem Plugin.
+- Daten kommen direkt aus `DB` (`elioKdAn()`), Rechte `kunden_lesen`. Regel `ELIO_KD_LESEN_REGEL`: erst lesen, nicht raten; fehlt etwas,
+  in einem Satz sagen und gezielt nachfragen – keine allgemeinen Normaufzählungen als Ersatz.
+- Anlass: Elio fand den Verteiler beim CVJM Hermesdorf nicht – es gab kein Werkzeug, das Verteiler lesen konnte.
+
 ## nexilo
 
 - nexilo (UPBITS) läuft **lokal auf dem Firmenserver**; nur KI-Anfragen gehen nach Frankfurt bzw. München,

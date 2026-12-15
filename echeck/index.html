@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.390">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.391">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -12919,7 +12919,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     verteiler:["chef","buero","mitarbeiter"],         /* Verteiler aufnehmen und anlegen */
     auswertung:["chef","buero"]                       /* firmenweite Zusammenstellungen – für spätere Chef-Werkzeuge */
   };
-  const ELIO_WERKZEUG_RECHT={nachschlagen:"nachschlagen",artikel_lesen:"nachschlagen",anleitung_lesen:"nachschlagen",verteiler_entwurf_speichern:"verteiler",verteiler_anlegen:"verteiler",kunden_suchen:"kunden_lesen",kunde_anlegen:"kunde_anlegen",
+  const ELIO_WERKZEUG_RECHT={nachschlagen:"nachschlagen",artikel_lesen:"nachschlagen",anleitung_lesen:"nachschlagen",verteiler_entwurf_speichern:"verteiler",verteiler_anlegen:"verteiler",kunden_suchen:"kunden_lesen",kunde_lesen:"kunden_lesen",verteiler_lesen:"kunden_lesen",kunde_anlegen:"kunde_anlegen",
     termin_vorschlagen:"termin",material_vorschlagen:"material",ausgabe_erstellen:"ausgaben",ausgabe_aendern:"ausgaben"};
   const elioDarf=f=>!!(ELIO_RECHTE[f]&&ELIO_RECHTE[f].includes(elioRolle()));
   const elioWerkzeugErlaubt=n=>!!ELIO_WERKZEUG_RECHT[n]&&elioDarf(ELIO_WERKZEUG_RECHT[n]);
@@ -13051,6 +13051,8 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     add(ELIO_RECHERCHE_TOOLS,{plugin:["handbuch","normen"],bereich:"Wissen",aktiv:()=>elioArtikel().length>0,run:(n,i,e)=>elioRechercheWerkzeug(n,i,e)});
     add([ELIO_SKILL_TOOL],{plugin:null,bereich:"Skills",aktiv:()=>elioSkillsAktiv().length>0,run:(n,i)=>elioSkillLesen(i)});
     add(ELIO_VT_TOOLS,{plugin:null,bereich:"Verteiler",aktiv:()=>elioVtWerkzeugeAn(),run:(n,i,e)=>elioVtWerkzeug(n,i,e)});
+    add(ELIO_KD_TOOLS,{plugin:["kunden"],bereich:"Kunden und Aufträge",aktiv:()=>elioKdAn(),run:(n,i)=>elioKdWerkzeug(n,i)});
+    add(ELIO_VT_TOOLS.filter(d=>d.name==="kunden_suchen"),{plugin:["kunden"],bereich:"Kunden und Aufträge",aktiv:()=>elioKdAn()&&!elioVtWerkzeugeAn(),run:(n,i,e)=>elioVtWerkzeug(n,i,e)});   /* in Apps ohne Verteiler-Aufnahme trotzdem Kunden finden */
     add(ELIO_AUS_TOOLS,{plugin:["dokumente"],bereich:"Dokumente und Tabellen",aktiv:()=>POP,run:(n,i,e)=>elioAusWerkzeug(n,i,e)});
     add(ELIO_TERMIN_TOOLS,{plugin:["termine"],bereich:"Termine",aktiv:()=>true,run:(n,i,e)=>elioTerminWerkzeug(i,e)});
     add(ELIO_MAT_TOOLS,{plugin:["material"],bereich:"Material",aktiv:()=>true,run:(n,i,e)=>elioMatWerkzeug(i,e)});
@@ -13065,6 +13067,8 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(n==="verteiler_entwurf_speichern") return "Liest den Verteiler von den Fotos ab";
     if(n==="kunden_suchen") return `Sucht Kunden: „${kurz(i.suchtext)}“`;
     if(n==="kunde_anlegen") return `Legt Kunden an: ${kurz(i.name)}`;
+    if(n==="kunde_lesen"){ let t="Kunde"; try{ const k=DB.kunden.get(i.kunde_id); if(k) t=k.name; }catch(e){} return `Liest Kundendaten: ${kurz(t)}`; }
+    if(n==="verteiler_lesen"){ let t=""; try{ const k=DB.kunden.get(i.kunde_id); if(k) t=" bei "+k.name; }catch(e){} return `Liest Verteiler${kurz(t)}`; }
     if(n==="verteiler_anlegen") return "Legt den Verteiler an";
     if(n==="termin_vorschlagen") return "Bereitet einen Termin vor";
     if(n==="material_vorschlagen") return "Bereitet die Materialanforderung vor";
@@ -13161,10 +13165,10 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     const dnur=(dateien||[]).filter(d=>d&&!d.text&&!d.lesen&&!(d.b64&&d.media==="application/pdf")).map(d=>d.name+(d.hinweis?" – "+d.hinweis:""));
     content.push({type:"text",text:(hist?hist+"\n\n":"")+"Mitarbeiter: "+frage+dtexte+(dnur.length?`\n\n(Angehängt, aber noch nicht auslesbar: ${dnur.join(", ")})`:"")});
     /* Werkzeuge: Verteiler per Foto aufnehmen (nur in der App, die Verteiler kennt) */
-    let bezugTxt=""; if(ELIO.bezug&&ELIO.bezug.typ==="kunde"){ try{ const B=await elioKundenBruecke(); const d=B?await B.details(ELIO.bezug.id):null; bezugTxt=`\n\nBEZUG: Dieser Chat gehört zum Kunden „${ELIO.bezug.name}“. Beziehe Fragen ohne anderen Bezug auf diesen Kunden. Daten aus der App:\n${d||"(nicht erreichbar)"}`; }catch(e){} }
+    let bezugTxt=""; if(ELIO.bezug&&ELIO.bezug.typ==="kunde"){ try{ const B=await elioKundenBruecke(); const d=B?await B.details(ELIO.bezug.id):null; bezugTxt=`\n\nBEZUG: Dieser Chat gehört zum Kunden „${ELIO.bezug.name}“ (kunde_id: ${ELIO.bezug.id}). Beziehe Fragen ohne anderen Bezug auf diesen Kunden. Daten aus der App:\n${d||"(nicht erreichbar)"}`; }catch(e){} }
     const WZ=elioWzListe().filter(elioWzBereit), TOOLS=WZ.map(w=>w.d), hat=n=>TOOLS.some(t=>t.name===n), werkzeuge=TOOLS.length>0, messages=[{role:"user",content}], ergebnis={aktion:null,schritte:[]};
     const tmW=hat("termin_vorschlagen"); if(tmW) await elioKalOptLaden(); const maW=hat("material_vorschlagen"); if(maW) await elioMatOptLaden();
-    const system=sys+`\n\nREAKTION: Du darfst – selten, nur wenn es wirklich passt (Dank, Lob, ein Witz, gute Nachricht) – auf die Nachricht des Mitarbeiters mit genau einem Emoji reagieren. Schreib dafür ganz an den Anfang deiner Antwort [[reaktion:EMOJI]], z. B. [[reaktion:😂]]. Bei normalen Fachfragen keine Reaktion.`+(typeof ELIO_RK_REGEL==="string"?ELIO_RK_REGEL:"")+(typeof ELIO_GU_REGEL==="string"?ELIO_GU_REGEL:"")+elioRegelnSystem()+elioPersonSystem()+elioEhrlichSystem(hat("nachschlagen"),hat)+elioSkillSystem()+(hat("verteiler_anlegen")?elioVtSystem():"")+(hat("ausgabe_erstellen")?elioAusSystem():"")+(tmW?elioTerminSystem():"")+(maW?elioMatSystem():"")+bezugTxt+((ELIO.bezug&&ELIO.bezug.typ==="kunde")||hat("kunden_suchen")?ELIO_KD_REGEL:""); let txtAlle="";
+    const system=sys+`\n\nREAKTION: Du darfst – selten, nur wenn es wirklich passt (Dank, Lob, ein Witz, gute Nachricht) – auf die Nachricht des Mitarbeiters mit genau einem Emoji reagieren. Schreib dafür ganz an den Anfang deiner Antwort [[reaktion:EMOJI]], z. B. [[reaktion:😂]]. Bei normalen Fachfragen keine Reaktion.`+(typeof ELIO_RK_REGEL==="string"?ELIO_RK_REGEL:"")+(typeof ELIO_GU_REGEL==="string"?ELIO_GU_REGEL:"")+elioRegelnSystem()+elioPersonSystem()+elioEhrlichSystem(hat("nachschlagen"),hat)+elioSkillSystem()+(hat("verteiler_anlegen")?elioVtSystem():"")+(hat("ausgabe_erstellen")?elioAusSystem():"")+(tmW?elioTerminSystem():"")+(maW?elioMatSystem():"")+bezugTxt+((ELIO.bezug&&ELIO.bezug.typ==="kunde")||hat("kunden_suchen")?ELIO_KD_REGEL:"")+(hat("kunde_lesen")?ELIO_KD_LESEN_REGEL:""); let txtAlle="";
     for(let runde=0;runde<12;runde++){ if(ELIO._abbr&&ELIO._abbr.signal.aborted) throw {abbruch:true,message:"Abgebrochen"};
       /* Genug Platz für große Ausgaben (Tabelle + Dokument in einem Zug): sonst bricht Elio mitten im Werkzeug ab und alles ist weg (Max 11.12.2026).
          Reicht es trotzdem nicht, wird dieselbe Runde einmal mit doppeltem Platz wiederholt. */
@@ -13211,7 +13215,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       const adr=k=>[k.strasse,[k.plz,k.ort].filter(Boolean).join(" ")].filter(Boolean).join(", ");
       const T=live("kunden").map(k=>{ const ss=typeof standorteVon==="function"?standorteVon(k.id):[], h=[k.name,k.kdnr,k.strasse,k.ort,...ss.map(s=>[s.name,s.strasse,s.ort].join(" "))].join(" ").toLowerCase();
         return {k,ss,p:q.filter(w=>h.includes(w)).length}; }).filter(x=>x.p>0).sort((a,b)=>b.p-a.p).slice(0,8);
-      return {treffer:T.map(({k,ss})=>({kunde_id:k.id,name:k.name,adresse:adr(k),standorte:ss.map(s=>({standort_id:s.id,name:s.name,adresse:adr(s)}))}))}; }
+      return {treffer:T.map(({k,ss})=>({kunde_id:k.id,name:k.name,adresse:adr(k),standorte:ss.map(s=>({standort_id:s.id,name:s.name,adresse:adr(s)})),...(elioKdAn()?{verteiler:elioKdVerteiler(k.id).map(x=>x.v.name||"Verteiler")}:{})}))}; }
     if(name==="kunde_anlegen"){ const n=String(inp.name||"").trim(); if(!n) return {fehler:"Name fehlt"};
       const r={id:uid(),name:n,art:inp.art==="gewerbe"?"gewerbe":"privat",via:"Elio"}; ["strasse","plz","ort","tel"].forEach(f=>{ if(inp[f]) r[f]=String(inp[f]).trim(); });
       saveRec("kunden",r,true); return {ok:true,kunde_id:r.id,name:r.name}; }
@@ -13220,6 +13224,51 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       ELIO.vtEntwurf=null; erg.aktion={t:"Verteiler öffnen",g:x.gid,id:x.vId}; try{ if(typeof render==="function") render(); }catch(e){}
       return {ok:true,kunde:x.titel,stromkreise:x.sk,fi:x.rcd}; }
     return {fehler:"Unbekanntes Werkzeug"}; }
+  /* ---- Plugin „Kunden und Aufträge“ (Max 15.12.2026): Elio liest, was in der App zu einem Kunden steht –
+     Standorte, Verteiler mit FI und Stromkreisen, Prüfungen, Aufträge, Baustellen. Vorher kannte er nur Name und Adresse. */
+  const elioKdAn=()=>{ try{ return typeof live==="function"&&typeof DB!=="undefined"&&!!DB.kunden&&!!DB.gebaeude; }catch(e){ return false; } };
+  const ELIO_KD_TOOLS=[
+    {name:"kunde_lesen",description:"Liest alles, was in der App zu einem Kunden steht: Kontakt, Standorte, Verteiler (Name, Ort, Anzahl FI/Stromkreise), Prüfungen, Aufträge, Baustellen, Anlagen. Aufrufen, sobald es um einen bestimmten Kunden geht. kunde_id aus kunden_suchen oder dem BEZUG.",
+      input_schema:{type:"object",properties:{kunde_id:{type:"string"}},required:["kunde_id"]}},
+    {name:"verteiler_lesen",description:"Liest einen oder alle Verteiler eines Kunden mit Einspeisung, FI-Schaltern und allen Stromkreisen (Kennzeichen, Schutzorgan, Bezeichnung, Leitung, Länge, KNX-Kanal, Stellen in den Räumen). Für Fragen zu Verteiler, Stromkreisen, Sicherungen, Leitungen.",
+      input_schema:{type:"object",properties:{kunde_id:{type:"string"},verteiler_id:{type:"string",description:"leer = alle Verteiler des Kunden"}},required:["kunde_id"]}}];
+  const elioKdAdr=x=>[x.strasse,[x.plz,x.ort].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+  const elioKdOrte=kid=>{ const ss=typeof standorteVon==="function"?standorteVon(kid):[]; return [{ortId:"k:"+kid,name:"Adresse des Kunden"},...ss.map(s=>({ortId:s.id,name:s.name||"Standort"}))]; };
+  const elioKdLive=k=>{ try{ return DB[k]?[...DB[k].values()].filter(r=>r&&!r.deleted):[]; }catch(e){ return []; } };
+  function elioKdGebaeude(kid){ const O=elioKdOrte(kid), ids=new Set(O.map(o=>o.ortId)); return elioKdLive("gebaeude").filter(g=>ids.has(g.ortId)).map(g=>({g,ort:(O.find(o=>o.ortId===g.ortId)||{}).name||""})); }
+  function elioKdVerteiler(kid){ const out=[]; elioKdGebaeude(kid).forEach(({g,ort})=>(g.verteiler||[]).forEach(v=>out.push({g,v,ort}))); return out; }
+  const elioKdStatus=v=>{ const s=v.s||{}, K=Object.keys(s); return v.status||K[K.length-1]||""; };
+  function elioKdLesen(inp){ const k=DB.kunden.get(String(inp.kunde_id||"")); if(!k||k.deleted) return {fehler:"Kunde nicht gefunden – erst kunden_suchen aufrufen"};
+    const kid=k.id, ss=typeof standorteVon==="function"?standorteVon(kid):[], V=elioKdVerteiler(kid);
+    const P=elioKdLive("pruefungen").filter(p=>p.kundeId===kid).map(p=>({app:"EVSE (Wallbox)",datum:(p.p||{}).datum||"",art:(p.p||{}).art||"",pruefer:(p.p||{}).pruefer||"",naechste:(p.a||{}).naechste||""}));
+    const E=elioKdLive("echecks").filter(p=>p.kundeId===kid).map(p=>({app:"Gebäudetechnik",datum:p.datum||"",art:p.pruefart||p.art||"",pruefer:p.pruefer||"",status:p.status||""}));
+    const A=elioKdLive("vorgaenge").filter(v=>v.kundeId===kid).sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,12).map(v=>({anliegen:v.anliegen||v.titel||"",stand:elioKdStatus(v),auftragsnr:((v.s||{}).auftrag||{}).nr||""}));
+    const B=elioKdLive("baustellen").filter(b=>b.kundeId===kid).map(b=>({name:b.name||"",status:b.status||"",auftragsnr:b.auftragsnr||"",notiz:String(b.notiz||"").slice(0,300)}));
+    const M=elioKdLive("anlagen").filter(a=>a.kundeId===kid).slice(0,20).map(a=>[a.nr,a.bez].filter(Boolean).join(" · ")||a.name||"Anlage");
+    const G=elioKdGebaeude(kid).map(({g,ort})=>({ort,raeume:(g.etagen||[]).reduce((n,e)=>n+(e.raeume||[]).length,0),knx:!!g.knx,hydraulischer_abgleich:!!(g.ha&&!g.ha.weg)})).filter(x=>x.raeume||x.knx||x.hydraulischer_abgleich);
+    return {kunde_id:kid,name:k.name||"",art:k.art||"",kundennummer:k.kdnr||"",adresse:elioKdAdr(k),telefon:k.tel||"",mail:k.mail||"",ansprechpartner:k.ansprech||k.kontakt||"",notiz:String(k.notiz||"").slice(0,600),
+      standorte:ss.map(x=>({standort_id:x.id,name:x.name||"",adresse:elioKdAdr(x)})),
+      verteiler:V.map(({g,v,ort})=>({verteiler_id:v.id,name:v.name||"Verteiler",ort,fi:(g.rcds||[]).filter(r=>r.vId===v.id).length,stromkreise:(g.stromkreise||[]).filter(x=>x.vId===v.id).length,stand:v.stand||"",fertig:!!v.fertig})),
+      pruefungen:[...P,...E].sort((a,b)=>String(b.datum).localeCompare(String(a.datum))).slice(0,10),auftraege:A,baustellen:B,anlagen:M,gebaeude:G,
+      hinweis:V.length?"":"Zu diesem Kunden ist kein Verteiler in der App angelegt."}; }
+  /* Verteiler als kurze Liste – so kann das Modell ihn lesen wie eine Legende */
+  function elioKdVtText(g,v,ort){ const R=(g.rcds||[]).filter(r=>r.vId===v.id).sort((a,b)=>(a.pos||0)-(b.pos||0)), S=(g.stromkreise||[]).filter(x=>x.vId===v.id).sort((a,b)=>(a.pos||0)-(b.pos||0));
+    const raum={}; (g.etagen||[]).forEach(e=>(e.raeume||[]).forEach(r=>raum[r.id]=`${r.name}${e.name?" ("+e.name+")":""}`));
+    const akt={}; (v.aktoren||[]).forEach(a=>akt[a.id]=a.bmk||a.bez||"Aktor");
+    const st=sk=>{ const L=(g.stellen||[]).filter(x=>x.skId===sk.id); if(!L.length) return ""; const Z={}; L.forEach(x=>{ const k=(raum[x.raumId]||"?")+" "+({sd:"Steckdose",licht:"Licht",herd:"Herd",fest:"fester Anschluss"}[x.art]||x.art||""); Z[k]=(Z[k]||0)+(+x.fach||1); });
+      return " · Stellen: "+Object.entries(Z).map(([k,n])=>n>1?`${k} ×${n}`:k).join(", "); };
+    const zeile=sk=>`  ${sk.nr||"–"}  ${sk.schutz||"–"}  ${sk.bez||"ohne Bezeichnung"}${sk.leitung?"  "+sk.leitung:""}${sk.laenge?" "+sk.laenge+" m":""}${sk.vp&&sk.vp.ak&&akt[sk.vp.ak.a]?`  (KNX ${akt[sk.vp.ak.a]} Kanal ${sk.vp.ak.k})`:""}${st(sk)}`;
+    const e=v.vplan&&v.vplan.esp, esp=e?`Einspeisung: ${[e.vor,e.leitung,e.m?e.m+" m":"",e.in?"In "+e.in+" A":""].filter(Boolean).join(", ")}`:"";
+    let t=`${v.name||"Verteiler"} – ${ort}${v.netz?" – "+v.netz:""}${v.stand?" – Stand "+v.stand:""}${v.fertig?" – abgeschlossen":""}\n${esp?esp+"\n":""}${(v.aktoren||[]).length?"KNX-Aktoren: "+v.aktoren.map(a=>`${a.bmk||""} ${a.typ||a.bez||""}`.trim()).join("; ")+"\n":""}`;
+    R.forEach(r=>{ t+=`FI ${r.nr||""} ${r.in?r.in+" A":""} ${r.idn?r.idn+" mA":""} Typ ${r.typ||"?"}\n`; S.filter(x=>x.rcdId===r.id).forEach(x=>t+=zeile(x)+"\n"); });
+    const ohne=S.filter(x=>!x.rcdId||!R.some(r=>r.id===x.rcdId)); if(ohne.length){ t+="Ohne FI:\n"; ohne.forEach(x=>t+=zeile(x)+"\n"); }
+    if(!S.length&&!R.length) t+="(noch keine Stromkreise eingetragen)\n"; return t; }
+  function elioKdVtLesen(inp){ const k=DB.kunden.get(String(inp.kunde_id||"")); if(!k||k.deleted) return {fehler:"Kunde nicht gefunden – erst kunden_suchen aufrufen"};
+    let V=elioKdVerteiler(k.id); if(inp.verteiler_id) V=V.filter(x=>x.v.id===inp.verteiler_id);
+    if(!V.length) return {kunde:k.name,verteiler:[],hinweis:inp.verteiler_id?"Diesen Verteiler gibt es beim Kunden nicht.":"Zu diesem Kunden ist kein Verteiler in der App angelegt."};
+    const txt=V.map(({g,v,ort})=>elioKdVtText(g,v,ort)).join("\n"); return {kunde:k.name,anzahl:V.length,verteiler:txt.length>14000?txt.slice(0,14000)+"\n… (gekürzt – einzelnen Verteiler mit verteiler_id lesen)":txt}; }
+  function elioKdWerkzeug(name,inp){ return name==="kunde_lesen"?elioKdLesen(inp):name==="verteiler_lesen"?elioKdVtLesen(inp):{fehler:"Unbekanntes Werkzeug"}; }
+  const ELIO_KD_LESEN_REGEL=`\n\nKUNDENDATEN: Geht es um einen bestimmten Kunden (Verteiler, Stromkreise, Sicherungen, Prüfungen, Aufträge, Standorte, Baustellen), hol die Daten mit kunde_lesen bzw. verteiler_lesen, bevor du antwortest – nicht raten und nicht aus dem Gedächtnis. Hat der Kunde mehrere Verteiler und ist unklar welcher, nenn sie kurz und frag nach. Steht etwas nicht in der App, sag in einem Satz genau das und frag gezielt nach – keine allgemeinen Norm- oder Fachaufzählungen als Ersatz für fehlende Daten.`;
   function elioKeyWeg(){ const o=document.getElementById("elio-keyov"); if(o) o.remove(); }
   function elioKeyDialog(){ const p=document.getElementById("elio-panel"); if(!p) return; elioKeyWeg();
     const ov=document.createElement("div"); ov.className="elio-keyov"; ov.id="elio-keyov";
@@ -14158,7 +14207,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     ["termine","Termine","Bereitet Termine als Karte im Chat vor – du wählst Kalender und Eingeladene und legst sie an.","pending",false,"werkzeug",true],
     ["material","Material anfordern","Bereitet Materialanforderungen als Karte im Chat vor – du prüfst, wählst die Baustelle und forderst an.","lager",false,"werkzeug",true],
     ["pruefen","Prüfen und kontrollieren","Prüft Messwerte gegen Grenzwerte und meldet Auffälligkeiten.","done",false,"werkzeug",false],
-    ["kunden","Kunden und Aufträge","Findet Kunden, Standorte und Aufträge und fasst sie zusammen.","person",false,"wissen",false],
+    ["kunden","Kunden und Aufträge","Liest, was in der App zu einem Kunden steht: Standorte, Verteiler mit Stromkreisen, Prüfungen, Aufträge und Baustellen.","person",true,"wissen",true],
     ["mail","E-Mails","Entwirft Kundenmails, z. B. zum Prüfprotokoll oder Angebot.","mail",false,"werkzeug",false]];
   const elioPlugArt=p=>p[5]==="wissen"?"Wissen":"Werkzeug";
   function elioPlugAlle(){ let o={}; try{ o=JSON.parse(localStorage.getItem("elio_plugins")||"{}")||{}; }catch(e){} const r={}; ELIO_PLUGINS.forEach(p=>r[p[0]]=o[p[0]]!=null?!!o[p[0]]:p[4]); return r; }
@@ -15002,7 +15051,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     async details(id){ const k=DB.kunden.get(id); if(!k) return ""; const adr=x=>[x.strasse,[x.plz,x.ort].filter(Boolean).join(" ")].filter(Boolean).join(", ");
       const ss=typeof standorteVon==="function"?standorteVon(k.id):[], V=DB.vorgaenge?[...DB.vorgaenge.values()].filter(v=>!v.deleted&&v.kundeId===k.id):[];
       const o={id:k.id,name:k.name,art:k.art||"",kundennummer:k.kdnr||"",adresse:adr(k),telefon:k.tel||"",mail:k.mail||"",ansprechpartner:k.ansprech||k.kontakt||"",notiz:k.notiz||"",
-        standorte:ss.map(x=>({name:x.name,adresse:adr(x)})),auftraege:V.slice(-15).map(v=>({titel:v.titel||v.t||v.name||"",status:v.status||v.schritt||"",datum:v.datum||v.termin||""}))};
+        standorte:ss.map(x=>({name:x.name,adresse:adr(x)})),verteiler:(typeof elioKdVerteiler==="function"?elioKdVerteiler(k.id):[]).map(({g,v,ort})=>({verteiler_id:v.id,name:v.name||"Verteiler",ort,stromkreise:(g.stromkreise||[]).filter(x=>x.vId===v.id).length})),auftraege:V.slice(-15).map(v=>({titel:v.titel||v.t||v.name||"",status:v.status||v.schritt||"",datum:v.datum||v.termin||""}))};
       return JSON.stringify(o).slice(0,6000); } }; }catch(e){} }
   async function elioKundenBruecke(){ try{ if(window.__elioKunden) return window.__elioKunden; }catch(e){}
     /* Fenster: alle offenen Apps fragen (opener + Kanal) und die mit den meisten Kunden nehmen – eine frisch geöffnete App hat evtl. noch nichts geladen */
@@ -19536,7 +19585,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.390 · 15.12.2026";
+const APP_VERSION="1.97.391 · 15.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
