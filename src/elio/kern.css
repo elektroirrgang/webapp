@@ -365,6 +365,7 @@
     .elio-mdtab table{background:transparent;border-radius:12px;font-size:14px}
     .elio-mdtab th,.elio-mdtab td{border:0;white-space:normal;vertical-align:top;padding:8px 12px;min-width:70px}
     .elio-mdtab th{background:var(--sc-high,#e6e8eb);position:static}
+    .elio-mdtab td>.pill{vertical-align:top;margin:-1px 0}   /* Status-Plättchen mittig zur Zeile, Zeile wird nicht höher */
     .elio-mdtab td{background:var(--sc,#eef0f3)}.elio-mdtab tbody tr:nth-child(even) td{background:var(--sc-low,#f4f5f7)}
     /* Laufzeile wie bei Claude (Max 13.12.2026): bewegtes Elio-Zeichen (4 Punkte, rot), schimmernder Text, kleines Symbol zur Art */
     .elio-funke{width:18px;height:18px;flex:none;fill:var(--erot,#E11D2F)}

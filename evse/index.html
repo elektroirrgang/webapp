@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.395">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.396">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7542,13 +7542,16 @@ const IC={filt:"M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z",
   person:"M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z",
 };
 const icon=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
-const pill=(r,t)=>`<span class="pill ${r}">${esc(t??RES_TXT[r])}</span>`;
+/* Plaketten mit großem Anfangsbuchstaben (Max 15.12.2026: „wieso wird das klein geschrieben?“) – „Fertig“, „In Arbeit“;
+   Abkürzungen und Einheiten (i.O., kW, eID) bleiben, wie sie sind */
+const plGross=s=>{ s=String(s??""); return /^[a-zäöü](?![.A-Z])/.test(s)?s.charAt(0).toUpperCase()+s.slice(1):s; };
+const pill=(r,t)=>`<span class="pill ${r}">${esc(plGross(t??RES_TXT[r]))}</span>`;
 const DEST=[["projekt","Auftrag","project"],["saeulen","Ladestationen","ev"],["abschluss","Abschluss","done"]];
 const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:1024px) and (hover:hover) and (pointer:fine)"); DESK.addEventListener?.("change",()=>{ if(typeof render==="function"&&typeof nav!=="undefined"&&nav) render(); }); WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.395 · 15.12.2026";
+const APP_VERSION="1.97.396 · 15.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -15344,6 +15347,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-mdtab table{background:transparent;border-radius:12px;font-size:14px}
     .elio-mdtab th,.elio-mdtab td{border:0;white-space:normal;vertical-align:top;padding:8px 12px;min-width:70px}
     .elio-mdtab th{background:var(--sc-high,#e6e8eb);position:static}
+    .elio-mdtab td>.pill{vertical-align:top;margin:-1px 0}   /* Status-Plättchen mittig zur Zeile, Zeile wird nicht höher */
     .elio-mdtab td{background:var(--sc,#eef0f3)}.elio-mdtab tbody tr:nth-child(even) td{background:var(--sc-low,#f4f5f7)}
     /* Laufzeile wie bei Claude (Max 13.12.2026): bewegtes Elio-Zeichen (4 Punkte, rot), schimmernder Text, kleines Symbol zur Art */
     .elio-funke{width:18px;height:18px;flex:none;fill:var(--erot,#E11D2F)}
@@ -18858,6 +18862,12 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     new MutationObserver(()=>{ if(!plan) plan=requestAnimationFrame(los); }).observe(document.documentElement,{childList:true,subtree:true}); })();
   /* Formelzeichen im Fließtext: „I_N“, „U_B“, „Z_{S,max}“ → Index tiefgestellt (nicht in Code) */
   const elioIndex=h=>h.split(/(<code>[\s\S]*?<\/code>)/).map((x,i)=>i%2?x:x.replace(/(^|[^\p{L}\p{N}_])([A-ZΔΦΨΩηφκρ])_(?:\{([^}]{1,12})\}|([A-Za-z0-9Δ]{1,5}(?:,[A-Za-zΔ]{1,4})?))(?![\p{L}\p{N}_])/gu,(m,a,b,c,d)=>`${a}${b}<sub>${c||d}</sub>`)).join("");
+  /* Status in Tabellen als Plättchen wie in der App (Max 15.12.2026: „kleine Plättchen mit fertig, in Arbeit … in den Farben“) –
+     gleiche Klassen wie pill() der Apps: ok grün, wip gelb, bad rot, open grau. Nur wenn die ganze Zelle ein Status ist. */
+  const ELIO_STATUS=[["ok",/^(fertig|abgeschlossen|bestanden|erledigt|ohne mängel|ok)$/i],["wip",/^(in arbeit|noch nicht fertig|nicht fertig|läuft|in bearbeitung)$/i],
+    ["bad",/^(mängel|mit mängeln|defekt|nicht bestanden|überfällig|fehlt)$/i],["open",/^(offen|geplant|neu)$/i]];
+  function elioStatusPill(c){ const t=String(c||"").replace(/\*\*/g,"").trim(); if(!t||t.length>24) return ""; const s=ELIO_STATUS.find(x=>x[1].test(t));
+    return s?`<span class="pill ${s[0]}">${esc0(t.charAt(0).toUpperCase()+t.slice(1))}</span>`:""; }
   function elioAbsatz0(t){ const inl=x=>elioIndex(esc0(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>"));
     const Z=String(t||"").replace(/\r/g,"").split("\n"); let h="", p=[]; const L=[];   /* L: offene Listen [{typ,ein}] */
     const pzu=()=>{ if(p.length){ h+=`<p>${p.map(inl).join("<br>")}</p>`; p=[]; } };
@@ -18868,7 +18878,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
         const kopf=zelle(Z[i]), zeilen=Z.slice(i+2,j).map(zelle);
         Z.splice(i,j-i,"\u0000T"+JSON.stringify([kopf,zeilen])); } }
     Z.forEach(z=>{ if(z.startsWith("\u0000T")){ pzu(); lzu(0); const [kopf,zeilen]=JSON.parse(z.slice(2));
-        h+=`<div class="elio-dtab elio-mdtab"><table><thead><tr>${kopf.map(c=>`<th>${inl(c)}</th>`).join("")}</tr></thead><tbody>${zeilen.map(r=>`<tr>${kopf.map((x,k)=>`<td>${inl(r[k]||"")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; return; }
+        h+=`<div class="elio-dtab elio-mdtab"><table><thead><tr>${kopf.map(c=>`<th>${inl(c)}</th>`).join("")}</tr></thead><tbody>${zeilen.map(r=>`<tr>${kopf.map((x,k)=>`<td>${elioStatusPill(r[k]||"")||inl(r[k]||"")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; return; }
       const m=/^(\s*)([-*•]|\d+[.)])\s+(.*)$/.exec(z);
       if(m){ pzu(); const ein=m[1].replace(/\t/g,"  ").length, typ=/\d/.test(m[2])?"ol":"ul";
         while(L.length&&ein<L[L.length-1].ein) lzu(L.length-1);
@@ -19080,7 +19090,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     const i=L.findIndex(y=>y.id===x.id); if(i>=0) L[i]=Object.assign(L[i],x); else L.unshift(x); localStorage.setItem("elio_akt",JSON.stringify(L.slice(0,60))); }catch(_){} };
   function elioAktHTML(){ const L=elioAktListe(), heute=new Date().toDateString();
     const uhr=z=>{ const d=new Date(z); return d.toDateString()===heute?d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"}); };
-    const k=a=>`<div class="elio-ak"><div class="elio-akk"><b>${esc0(a.t)}</b><span class="elio-tag ${esc0(a.status)}">${a.status==="laeuft"?esc0(a.schritt||"läuft"):a.status==="warten"?"wartet":"fertig"}</span></div><small>${esc0([a.sub,uhr(a.zeit),a.geraet].filter(Boolean).join(" · "))}</small></div>`;
+    const k=a=>`<div class="elio-ak"><div class="elio-akk"><b>${esc0(a.t)}</b><span class="elio-tag ${esc0(a.status)}">${a.status==="laeuft"?esc0(a.schritt||"Läuft"):a.status==="warten"?"Wartet":"Fertig"}</span></div><small>${esc0([a.sub,uhr(a.zeit),a.geraet].filter(Boolean).join(" · "))}</small></div>`;
     const sec=(t,arr)=>arr.length?`<div class="elio-ag">${t}</div>`+arr.map(k).join(""):"";
     const inh=sec("Läuft gerade",L.filter(a=>a.status==="laeuft"))+sec("Wartet auf dich",L.filter(a=>a.status==="warten"))+sec("Erledigt",L.filter(a=>a.status==="fertig").slice(0,12));
     return `<div class="elio-mkopf">Aktivität</div>`+(inh||`<p class="elio-mleer">Noch nichts. Wenn Elio etwas für dich erledigt – zum Beispiel einen Verteiler aufnimmt –, steht es hier mit Gerät und Uhrzeit.</p>`); }
