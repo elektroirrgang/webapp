@@ -37,6 +37,18 @@ WISCH_AKT.ec={
   rechts(id){ const p=DB.echecks.get(id); if(!p) return; const war=!!p.archiv; if(war) delete p.archiv; else p.archiv=true; saveRec("echecks",p); render();
     toast(war?"Zurückgeholt":"Archiviert – steht beim Kunden unter „Archiviert“","Rückgängig",()=>{ if(war) p.archiv=true; else delete p.archiv; saveRec("echecks",p); render(); }); } };
 
+/* ---- Installation: Verteiler und Legenden wischen (Max 15.12.2026: Verteiler ohne Kunde ließen sich in der Liste nicht löschen) ---- */
+WISCH_AKT.leg={ links(id){ const L=DB.legenden&&DB.legenden.get(id); if(!L) return; if(SYNC_ON&&!darfLoeschen(L)&&!L.demo){ toast("Nur der Ersteller oder ein Admin darf löschen"); render(); return; }
+  L.deleted=true; saveRec("legenden",L); render();
+  toast(`„${L.titel||"Verteiler"}“ gelöscht`,"Rückgängig",()=>{ L.deleted=false; saveRec("legenden",L); render(); }); } };
+WISCH_AKT.vt={ links(id,z){ const g=vtGeb(z.dataset.g); if(!g) return; const v=(g.verteiler||[]).find(x=>x.id===id); if(!v) return;
+  if(SYNC_ON&&!darfLoeschen(DB.gebaeude.get(g.id))&&!g.demo){ toast("Nur der Ersteller oder ein Admin darf löschen"); render(); return; }
+  const F=["verteiler","stromkreise","rcds","vtTeile","stellen"], vor=JSON.parse(JSON.stringify(Object.fromEntries(F.map(k=>[k,g[k]||[]])))), sk=new Set((g.stromkreise||[]).filter(s=>s.vId===id).map(s=>s.id));
+  (g.stellen||[]).forEach(st=>{ if(sk.has(st.skId)) st.skId=""; });
+  g.stromkreise=(g.stromkreise||[]).filter(s=>s.vId!==id); g.rcds=(g.rcds||[]).filter(r=>r.vId!==id); g.vtTeile=(g.vtTeile||[]).filter(t=>t.vId!==id); g.verteiler=g.verteiler.filter(x=>x.id!==id);
+  ecGebSpeichern(g); render();
+  toast(`„${v.name||"Verteiler"}“ gelöscht`,"Rückgängig",()=>{ const g2=vtGeb(g.id); if(!g2) return; Object.assign(g2,JSON.parse(JSON.stringify(vor))); ecGebSpeichern(g2); render(); }); } };
+
 /* ---- Netzwerkschränke beim Kunden (wie die Verteiler) ---- */
 function schrBeiKunde(kind,r){ const S=[]; vtOrte(kind,r).forEach(o=>{ const g=vtGeb(ecGebId(o)); if(g) (g.schraenke||[]).forEach(s=>S.push({g,s,o})); });
   const P=live("echecks").filter(p=>p.art==="netz"&&!p.archiv);

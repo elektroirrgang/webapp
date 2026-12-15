@@ -78,7 +78,7 @@ function vtListenEintraege(){ const L=[]; for(const g0 of live("gebaeude")){ if(
         such:[v.name,o.titel,v.ersteller,"Verteiler"].join(" "),n}); }); }
   return L; }
 function vtListenItem({g,v}){ const o=ecOrt(g.ortId), n=g.stromkreise.filter(s=>s.vId===v.id).length;
-  return `<div class="li" role="button" tabindex="0" data-act="vtAuf" data-g="${esc(g.id)}" data-id="${esc(v.id)}"><span class="av">${icon("vtKasten")}</span>
+  return `<div class="li" role="button" tabindex="0" data-act="vtAuf" data-g="${esc(g.id)}" data-id="${esc(v.id)}" data-wisch="vt"><span class="av">${icon("vtKasten")}</span>
     <span class="lt"><span class="h">${esc(o.titel)}</span><span class="s">${esc(["Verteiler",v.name,`${n} Stromkreis${n===1?"":"e"}`,v.stand&&ecDatum(v.stand),v.ersteller].filter(Boolean).join(" · "))}</span>
     <span class="st">${v.fertig?pill("ok","abgeschlossen"):pill("wip","in Arbeit")}</span></span>${icon("chev")}</div>`; }
 /* Öffnen mit Rückfallebene (Max 09.12.2026: Geselle konnte vom Chef angelegte Verteiler nicht öffnen – Tipp tat „nichts“):

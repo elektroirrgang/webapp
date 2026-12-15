@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.383">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.384">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -2101,14 +2101,14 @@ body.tour-an .snackbar{display:none}
 .erl{opacity:.55}
 /* Woche */
 .kal-woche{background:var(--sc-low,var(--sc));border-radius:22px;padding:8px 8px 12px;overflow:hidden}
-.kal-wk,.kal-wg{display:grid;grid-template-columns:48px repeat(7,1fr);gap:0}
+.kal-wk,.kal-wg{display:grid;grid-template-columns:48px repeat(7,minmax(0,1fr));gap:0}   /* minmax(0,…): lange ganztägige Termine dürfen die Spalte nicht breiter drücken (Max 15.12.2026) */
 .kal-wkt{display:flex;flex-direction:column;align-items:center;padding:4px 0 8px}
 .kal-wkt small{font-size:12px;font-weight:600;color:var(--on-sv)}.kal-wkt b{font-size:20px;font-weight:700;width:36px;height:36px;display:grid;place-items:center;border-radius:50%}
 .kal-wkt.heute b{background:var(--primary);color:var(--on-primary)}.kal-wkt.heute small{color:var(--primary)}
 .kal-wg{margin-bottom:6px}.kal-wgl{font-size:11px;color:var(--on-sv);align-self:center}
-.kal-wgt{display:flex;flex-direction:column;gap:3px;padding:0 2px}
+.kal-wgt{display:flex;flex-direction:column;gap:3px;padding:0 2px;min-width:0}
 .kal-wr{position:relative;margin-left:48px}
-.kal-wsps{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr)}
+.kal-wsps{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .kal-wsp{position:relative;cursor:default}.kal-wsp.heute{background:color-mix(in srgb,var(--primary) 5%,transparent)}
 .kal-wsp+.kal-wsp{box-shadow:-1px 0 0 color-mix(in srgb,var(--on-surface) 6%,transparent)}
 .kal-ev{position:absolute;box-sizing:border-box;border-radius:10px;padding:4px 7px;background:var(--kal-o);color:var(--kal-on-o);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;gap:1px;z-index:1}
@@ -8914,11 +8914,12 @@ function hsTauschAusfuehren(sid,name){ const s=DB.standorte.get(sid), k=s&&DB.ku
   hsTauschLauf(); return n; }
 /* Umzugsaufträge für die Daten dieser App umsetzen */
 function hsTauschLauf(){ if(typeof DB==="undefined"||!DB.einstellungen||typeof KINDS==="undefined") return 0;
-  const T=live("einstellungen").filter(r=>(r.typ==="hsTausch"&&r.kundeId&&r.alt&&r.neu)||(r.typ==="ortMerge"&&r.kundeId&&r.von&&r.nach)||(r.typ==="kdMerge"&&r.kundeId&&r.von&&r.hq)||(r.typ==="kdLoeschen"&&r.kundeId)).sort((a,b)=>(a.ts||0)-(b.ts||0)); if(!T.length) return 0; let n=0;
+  const T=live("einstellungen").filter(r=>(r.typ==="hsTausch"&&r.kundeId&&r.alt&&r.neu)||(r.typ==="ortMerge"&&r.kundeId&&r.von&&r.nach)||(r.typ==="kdMerge"&&r.kundeId&&r.von&&r.hq)||(r.typ==="kdLoeschen"&&r.kundeId)||(r.typ==="ortLoeschen"&&r.orte)).sort((a,b)=>(a.ts||0)-(b.ts||0)); if(!T.length) return 0; let n=0;
   for(const t of T){ const HQ="k:"+t.kundeId;
     if(t.typ==="ortMerge"){ n+=ortMergeEin(t); continue; }
     if(t.typ==="kdMerge"){ n+=kdMergeEin(t); continue; }
     if(t.typ==="kdLoeschen"){ n+=kdLoeschenEin(t); continue; }
+    if(t.typ==="ortLoeschen"){ n+=kdLoeschenEin({orte:t.orte,kundeId:"\u0000"}); continue; }   /* Standort mit allem löschen: nur über die Orte, nie über die Kunden-ID */
     /* Gebäude/Verteiler: feste ID je Ort („g-<ortId>“) – Datensätze tauschen statt nur ortId ändern */
     if(DB.gebaeude){ const gid=o=>"g-"+String(o).replace(/[^A-Za-z0-9_-]/g,"_"), gHQ=DB.gebaeude.get(gid(HQ)), gS=DB.gebaeude.get(gid(t.alt));
       const offen=g=>g&&!g.deleted&&!(g.hsT||[]).includes(t.id)&&((g.created||0)<t.ts||g.ortId===t.alt);
@@ -9114,6 +9115,23 @@ function taAusfuehren(){ const W=TA_WAHL; TA_WAHL=null; if(!W||!W.size) return; 
     saveRec("einstellungen",{id:"kdl-"+uid(),typ:"kdLoeschen",kundeId:id,orte:["k:"+id,...S],ts:Date.now()},true);
     S.forEach(sid=>{ const s=DB.standorte.get(sid); s.deleted=true; saveRec("standorte",s,false); }); k.deleted=true; saveRec("kunden",k,false); n++; }
   n+=hsTauschLauf(); closeOverlays(); toast(`Aufgeräumt – ${n} Einträge gelöscht`); if(typeof go==="function") go({v:typeof einTop==="function"&&einTop()[0]?einTop()[0][0]:"start"}); else render(); }
+/* ===== Kunde/Standort mit allem löschen (Max 15.12.2026: „Kunden löschen geht nicht“ – vorher blockiert, sobald etwas daran hing) =====
+   Gleicher Weg wie „Testdaten aufräumen“: Lösch-Auftrag in „einstellungen“, jede App löscht ihre Daten dazu. Beispieldaten bleiben. */
+function kdLoeschUmfang(kind,id){ const S=kind==="kunden"?live("standorte").filter(x=>x.kundeId===id):[], O=new Set(kind==="kunden"?["k:"+id,...S.map(x=>x.id)]:[id]);
+  const gid=o=>"g-"+String(o).replace(/[^A-Za-z0-9_-]/g,"_"), G=new Set([...O].map(gid)); let n=0;
+  for(const k of KINDS){ if(["kunden","standorte","einstellungen"].includes(k)||!DB[k]) continue;
+    for(const r of live(k)) if(!r.demo&&((kind==="kunden"&&r.kundeId===id)||O.has(r.standortId)||O.has(r.ortId)||(k==="gebaeude"&&G.has(r.id))||(k==="dateien"&&O.has(r.bezugKind==="kunden"?"k:"+r.bezugId:r.bezugId)))) n++; }
+  return {S,n}; }
+function kdLoeschFragen(kind,id){ const r=DB[kind]&&DB[kind].get(id); if(!r) return;
+  if(!ME.admin){ toast(`${kind==="kunden"?"Kunden":"Standorte"} löschen darf nur ein Admin`); return; }
+  const {S,n}=kdLoeschUmfang(kind,id), teile=[S.length&&`${S.length} Standort${S.length>1?"en":""}`,n&&`${n} ${n>1?"Einträgen":"Eintrag"} (Prüfungen, Verteiler, Dateien …)`].filter(Boolean);
+  confirmDlg(`${kind==="kunden"?"Kunde":"Standort"} löschen?`,`„${r.name}“${teile.length?" mit "+teile.join(" und "):""} wird in allen Apps gelöscht. Bereits abgelegte PDFs in der Share bleiben erhalten.`,teile.length?"Mit allem löschen":"Löschen","locDel"); }
+function kdLoeschenAus(kind,id){ const r=DB[kind]&&DB[kind].get(id); if(!r||!ME.admin) return 0;
+  if(kind==="kunden"){ const S=live("standorte").filter(x=>x.kundeId===id).map(x=>x.id);
+    saveRec("einstellungen",{id:"kdl-"+uid(),typ:"kdLoeschen",kundeId:id,orte:["k:"+id,...S],ts:Date.now()},true);
+    S.forEach(sid=>{ const x=DB.standorte.get(sid); if(x){ x.deleted=true; saveRec("standorte",x,false); } }); }
+  else saveRec("einstellungen",{id:"orl-"+uid(),typ:"ortLoeschen",standortId:id,orte:[id],ts:Date.now()},true);
+  r.deleted=true; saveRec(kind,r); return hsTauschLauf(); }
 /* Lösch-Auftrag in dieser App umsetzen */
 function kdLoeschenEin(t){ const O=new Set(t.orte||[]), gid=o=>"g-"+String(o).replace(/[^A-Za-z0-9_-]/g,"_"), G=new Set([...O].map(gid)); let n=0;
   for(const kind of KINDS){ if(["einstellungen","kunden","standorte"].includes(kind)||!DB[kind]) continue;
@@ -19448,7 +19466,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.383 · 14.12.2026";
+const APP_VERSION="1.97.384 · 15.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -24194,6 +24212,18 @@ WISCH_AKT.ec={
   rechts(id){ const p=DB.echecks.get(id); if(!p) return; const war=!!p.archiv; if(war) delete p.archiv; else p.archiv=true; saveRec("echecks",p); render();
     toast(war?"Zurückgeholt":"Archiviert – steht beim Kunden unter „Archiviert“","Rückgängig",()=>{ if(war) p.archiv=true; else delete p.archiv; saveRec("echecks",p); render(); }); } };
 
+/* ---- Installation: Verteiler und Legenden wischen (Max 15.12.2026: Verteiler ohne Kunde ließen sich in der Liste nicht löschen) ---- */
+WISCH_AKT.leg={ links(id){ const L=DB.legenden&&DB.legenden.get(id); if(!L) return; if(SYNC_ON&&!darfLoeschen(L)&&!L.demo){ toast("Nur der Ersteller oder ein Admin darf löschen"); render(); return; }
+  L.deleted=true; saveRec("legenden",L); render();
+  toast(`„${L.titel||"Verteiler"}“ gelöscht`,"Rückgängig",()=>{ L.deleted=false; saveRec("legenden",L); render(); }); } };
+WISCH_AKT.vt={ links(id,z){ const g=vtGeb(z.dataset.g); if(!g) return; const v=(g.verteiler||[]).find(x=>x.id===id); if(!v) return;
+  if(SYNC_ON&&!darfLoeschen(DB.gebaeude.get(g.id))&&!g.demo){ toast("Nur der Ersteller oder ein Admin darf löschen"); render(); return; }
+  const F=["verteiler","stromkreise","rcds","vtTeile","stellen"], vor=JSON.parse(JSON.stringify(Object.fromEntries(F.map(k=>[k,g[k]||[]])))), sk=new Set((g.stromkreise||[]).filter(s=>s.vId===id).map(s=>s.id));
+  (g.stellen||[]).forEach(st=>{ if(sk.has(st.skId)) st.skId=""; });
+  g.stromkreise=(g.stromkreise||[]).filter(s=>s.vId!==id); g.rcds=(g.rcds||[]).filter(r=>r.vId!==id); g.vtTeile=(g.vtTeile||[]).filter(t=>t.vId!==id); g.verteiler=g.verteiler.filter(x=>x.id!==id);
+  ecGebSpeichern(g); render();
+  toast(`„${v.name||"Verteiler"}“ gelöscht`,"Rückgängig",()=>{ const g2=vtGeb(g.id); if(!g2) return; Object.assign(g2,JSON.parse(JSON.stringify(vor))); ecGebSpeichern(g2); render(); }); } };
+
 /* ---- Netzwerkschränke beim Kunden (wie die Verteiler) ---- */
 function schrBeiKunde(kind,r){ const S=[]; vtOrte(kind,r).forEach(o=>{ const g=vtGeb(ecGebId(o)); if(g) (g.schraenke||[]).forEach(s=>S.push({g,s,o})); });
   const P=live("echecks").filter(p=>p.art==="netz"&&!p.archiv);
@@ -24420,8 +24450,10 @@ function legItem(L,mitOrt){ const n=legSkZahl(L), o=mitOrt&&L.standortId&&stando
 /* Eintrag in der Liste unter Installation (zwischen den Prüfungen) */
 const legListenAlle=()=>[...legAlle().map(legListenEintrag),...(typeof vtListenEintraege==="function"?vtListenEintraege():[])];
 const legListenEintrag=L=>({leg:L,id:L.id,kundeId:kundeOf(L.kundeId)?L.kundeId:"",status:L.fertig?"fertig":"",datum:L.stand||"",updated:L.updated,titel:kundeOf(L.kundeId)?ecOrt(L.ortId||"k:"+L.kundeId).titel:(L.kunde||"Ohne Kunde"),pruefer:L.ersteller||"",createdBy:L.createdBy});
+/* Max 15.12.2026: Verteiler ohne Kunde liegen als Legenden-Datensatz – über den Assistenten angelegte (mit „art“) heißen beim Löschen „Verteiler“ */
+const legIstVt=L=>!!(L&&(L._geb||L.art));
 function legListenItem(L){ const e=legListenEintrag(L), n=legSkZahl(L);
-  return `<div class="li" role="button" tabindex="0" data-act="legAuf" data-id="${esc(L.id)}"><span class="av">${icon("notes")}</span>
+  return `<div class="li" role="button" tabindex="0" data-act="legAuf" data-id="${esc(L.id)}"${darfLoeschen(L)?' data-wisch="leg"':""}><span class="av">${icon("notes")}</span>
     <span class="lt"><span class="h">${esc(e.titel)}</span><span class="s">${esc(["Verteilerlegende",L.titel,`${n} Stromkreis${n===1?"":"e"}`,L.stand&&ecDatum(L.stand),L.ersteller].filter(Boolean).join(" · "))}</span>
     <span class="st">${L.fertig?pill("ok","abgeschlossen"):pill("wip","in Arbeit")}${kundeOf(L.kundeId)?"":pill("open","ohne Kunde")}</span></span>${icon("chev")}</div>`; }
 /* Abschnitt in der Kunden-/Standortansicht */
@@ -24493,7 +24525,7 @@ function legView(L){ if(typeof gkMigrieren==="function"&&!L.fertig) gkMigrieren(
     </div></section>
     ${L._geb&&typeof qrKarte==="function"?qrKarte(L):""}
     ${legEtiKarte(L)}
-    ${darfLoeschen(L)?`<section class="card leg-weg-k"><h3>${L._geb?"Verteiler löschen":"Legende löschen"}</h3><p class="meta">Löscht ${L._geb?"den Verteiler mit allen RCDs und Stromkreisen":"die Legende mit allen Zeilen"}. Schon erstellte PDFs bleiben in der Bibliothek.</p><button type="button" class="leg-weg-b" data-act="legDelAsk">${icon("del")}<span>${L._geb?"Verteiler löschen":"Legende löschen"}</span></button></section>`:""}
+    ${darfLoeschen(L)?`<section class="card leg-weg-k"><h3>${legIstVt(L)?"Verteiler löschen":"Legende löschen"}</h3><p class="meta">Löscht ${L._geb?"den Verteiler mit allen RCDs und Stromkreisen":legIstVt(L)?"den Verteiler mit Geräten, Stromkreisen und Legende":"die Legende mit allen Zeilen"}. Schon erstellte PDFs bleiben in der Bibliothek.</p><button type="button" class="leg-weg-b" data-act="legDelAsk">${icon("del")}<span>${legIstVt(L)?"Verteiler löschen":"Legende löschen"}</span></button></section>`:""}
   </div>`; }
 /* Abschluss-Karte (27.11.2026): oben klar, was noch fehlt und was „Abschließen“ tut – statt zweier Knöpfe ohne Erklärung */
 function legPdfLetzte(L){ const id=L._v||L.id; return DB.protokolle?[...DB.protokolle.values()].filter(r=>!r.deleted&&r.app==="legende"&&r.vtId===id&&!r.archiv).sort((a,b)=>(b.created||0)-(a.created||0))[0]:null; }
@@ -25044,9 +25076,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     if(b.dataset.v==="1"&&L._geb&&typeof qrPflicht==="function"){ const g=vtGeb(L._geb), v=g&&g.verteiler.find(x=>x.id===L._v); if(v&&!v.qr){ qrPflicht([{g,x:v,art:"vt"}],"der Verteiler nicht abgeschlossen werden"); return; } }
     L.fertig=b.dataset.v==="1"; legSave(L); render(); toast(L.fertig?"Abgeschlossen":"Wieder in Arbeit"); return; }
   case "legTab": nav.tab=b.dataset.v; closeOverlays(); render(); scrollTo(0,0); return;
-  case "legDelAsk": confirmDlg(L&&L._geb?"Verteiler löschen?":"Legende löschen?",L&&L._geb?`„${L.titel}“ mit allen RCDs und Stromkreisen löschen? Messwerte früherer Prüfungen zu diesen Stromkreisen werden dann nicht mehr zugeordnet.`:`„${L&&L.titel||"Verteiler"}“ mit allen Zeilen löschen?`,"Löschen","legDelOk"); return;
+  case "legDelAsk": confirmDlg(L&&legIstVt(L)?"Verteiler löschen?":"Legende löschen?",L&&L._geb?`„${L.titel}“ mit allen RCDs und Stromkreisen löschen? Messwerte früherer Prüfungen zu diesen Stromkreisen werden dann nicht mehr zugeordnet.`:`„${L&&L.titel||"Verteiler"}“ mit allen Zeilen löschen?`,"Löschen","legDelOk"); return;
   case "legDelOk": { if(!L) return; if(L._geb){ const g=vtGeb(L._geb); if(g){ L.eintraege=[]; vtSchreiben(L); const g2=vtGeb(L._geb); g2.verteiler=g2.verteiler.filter(v=>v.id!==L._v); ecGebSpeichern(g2); } go(vtZuruck(L._geb)); toast("Verteiler gelöscht"); return; }
-      L.deleted=true; saveRec("legenden",L); go(legZuruck(L)); toast("Legende gelöscht"); return; }
+      L.deleted=true; saveRec("legenden",L); go(legZuruck(L)); toast(legIstVt(L)?"Verteiler gelöscht":"Legende gelöscht"); return; }
   } },true);
 document.addEventListener("change",e=>{ const el=e.target; if(el.id==="f_legZuK"){ const f=document.getElementById("legOrtFeld"); if(f) f.innerHTML=ecOrtFeld(el.value); return; }
   if(!el.dataset||!el.dataset.leg) return; const L=legAkt(); if(!L) return;
@@ -25976,7 +26008,7 @@ function vtListenEintraege(){ const L=[]; for(const g0 of live("gebaeude")){ if(
         such:[v.name,o.titel,v.ersteller,"Verteiler"].join(" "),n}); }); }
   return L; }
 function vtListenItem({g,v}){ const o=ecOrt(g.ortId), n=g.stromkreise.filter(s=>s.vId===v.id).length;
-  return `<div class="li" role="button" tabindex="0" data-act="vtAuf" data-g="${esc(g.id)}" data-id="${esc(v.id)}"><span class="av">${icon("vtKasten")}</span>
+  return `<div class="li" role="button" tabindex="0" data-act="vtAuf" data-g="${esc(g.id)}" data-id="${esc(v.id)}" data-wisch="vt"><span class="av">${icon("vtKasten")}</span>
     <span class="lt"><span class="h">${esc(o.titel)}</span><span class="s">${esc(["Verteiler",v.name,`${n} Stromkreis${n===1?"":"e"}`,v.stand&&ecDatum(v.stand),v.ersteller].filter(Boolean).join(" · "))}</span>
     <span class="st">${v.fertig?pill("ok","abgeschlossen"):pill("wip","in Arbeit")}</span></span>${icon("chev")}</div>`; }
 /* Öffnen mit Rückfallebene (Max 09.12.2026: Geselle konnte vom Chef angelegte Verteiler nicht öffnen – Tipp tat „nichts“):
@@ -38460,10 +38492,8 @@ document.addEventListener("click",ev=>{
     locForm=null; closeOverlays(); if(!L.id) go({v:L.kind==="kunden"?"kunde":"standort",id:r.id}); else render(); return; }
   case "fPop": filterPop(b,b.dataset.n); return;
   case "fWeg": fWeg(b.dataset.n,false); return;
-  case "locDelAsk": { const kind=VIEW_KIND[nav.v], r=DB[kind].get(nav.id), n=bezugZahl(kind,r.id);
-    if(n){ dialog(`${KIND_NAME[kind]} löschen`,esc(`„${r.name}“ hängt noch an ${n} Eintrag/Einträgen (Standorte, Prüfungen, Geräte oder Dateien). Erst diese löschen oder umhängen – sonst gehen Verknüpfungen verloren.`),`<button class="btn-text" data-act="cancel">Verstanden</button>`); return; }
-    confirmDlg(`${KIND_NAME[kind]} löschen?`,`„${r.name}“ wird in allen Apps entfernt.`,"Löschen","locDel"); return; }
-  case "locDel": { const kind=VIEW_KIND[nav.v], r=DB[kind].get(nav.id); closeOverlays(); if(!r||!ME.admin) return; r.deleted=true; saveRec(kind,r); go(kind==="standorte"?{v:"kunde",id:r.kundeId}:{v:"kunden"}); toast(`${KIND_NAME[kind]} gelöscht`); return; }
+  case "locDelAsk": { closeOverlays(); kdLoeschFragen(VIEW_KIND[nav.v],nav.id); return; }
+  case "locDel": { const kind=VIEW_KIND[nav.v], r=DB[kind].get(nav.id); closeOverlays(); if(!r) return; if(!ME.admin){ toast("Löschen darf nur ein Admin"); return; } kdLoeschenAus(kind,r.id); go(kind==="standorte"?{v:"kunde",id:r.kundeId}:{v:"kunden"}); toast(`${KIND_NAME[kind]} gelöscht`); return; }
   case "kzGruppe": { const g=kDoppelt()[+b.dataset.i]; if(g&&ME.admin) kzDialog(g); return; }
   case "kzWahl": { if(!kzSatz) return; kzSatz.behalten=b.dataset.id; $("#dlg").querySelectorAll("[data-act=kzWahl]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.id===kzSatz.behalten))); return; }
   case "kzManuell": { const k=DB.kunden.get(nav.id); if(!k||!ME.admin) return;

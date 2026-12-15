@@ -500,11 +500,12 @@ function hsTauschAusfuehren(sid,name){ const s=DB.standorte.get(sid), k=s&&DB.ku
   hsTauschLauf(); return n; }
 /* Umzugsaufträge für die Daten dieser App umsetzen */
 function hsTauschLauf(){ if(typeof DB==="undefined"||!DB.einstellungen||typeof KINDS==="undefined") return 0;
-  const T=live("einstellungen").filter(r=>(r.typ==="hsTausch"&&r.kundeId&&r.alt&&r.neu)||(r.typ==="ortMerge"&&r.kundeId&&r.von&&r.nach)||(r.typ==="kdMerge"&&r.kundeId&&r.von&&r.hq)||(r.typ==="kdLoeschen"&&r.kundeId)).sort((a,b)=>(a.ts||0)-(b.ts||0)); if(!T.length) return 0; let n=0;
+  const T=live("einstellungen").filter(r=>(r.typ==="hsTausch"&&r.kundeId&&r.alt&&r.neu)||(r.typ==="ortMerge"&&r.kundeId&&r.von&&r.nach)||(r.typ==="kdMerge"&&r.kundeId&&r.von&&r.hq)||(r.typ==="kdLoeschen"&&r.kundeId)||(r.typ==="ortLoeschen"&&r.orte)).sort((a,b)=>(a.ts||0)-(b.ts||0)); if(!T.length) return 0; let n=0;
   for(const t of T){ const HQ="k:"+t.kundeId;
     if(t.typ==="ortMerge"){ n+=ortMergeEin(t); continue; }
     if(t.typ==="kdMerge"){ n+=kdMergeEin(t); continue; }
     if(t.typ==="kdLoeschen"){ n+=kdLoeschenEin(t); continue; }
+    if(t.typ==="ortLoeschen"){ n+=kdLoeschenEin({orte:t.orte,kundeId:"\u0000"}); continue; }   /* Standort mit allem löschen: nur über die Orte, nie über die Kunden-ID */
     /* Gebäude/Verteiler: feste ID je Ort („g-<ortId>“) – Datensätze tauschen statt nur ortId ändern */
     if(DB.gebaeude){ const gid=o=>"g-"+String(o).replace(/[^A-Za-z0-9_-]/g,"_"), gHQ=DB.gebaeude.get(gid(HQ)), gS=DB.gebaeude.get(gid(t.alt));
       const offen=g=>g&&!g.deleted&&!(g.hsT||[]).includes(t.id)&&((g.created||0)<t.ts||g.ortId===t.alt);
@@ -700,6 +701,23 @@ function taAusfuehren(){ const W=TA_WAHL; TA_WAHL=null; if(!W||!W.size) return; 
     saveRec("einstellungen",{id:"kdl-"+uid(),typ:"kdLoeschen",kundeId:id,orte:["k:"+id,...S],ts:Date.now()},true);
     S.forEach(sid=>{ const s=DB.standorte.get(sid); s.deleted=true; saveRec("standorte",s,false); }); k.deleted=true; saveRec("kunden",k,false); n++; }
   n+=hsTauschLauf(); closeOverlays(); toast(`Aufgeräumt – ${n} Einträge gelöscht`); if(typeof go==="function") go({v:typeof einTop==="function"&&einTop()[0]?einTop()[0][0]:"start"}); else render(); }
+/* ===== Kunde/Standort mit allem löschen (Max 15.12.2026: „Kunden löschen geht nicht“ – vorher blockiert, sobald etwas daran hing) =====
+   Gleicher Weg wie „Testdaten aufräumen“: Lösch-Auftrag in „einstellungen“, jede App löscht ihre Daten dazu. Beispieldaten bleiben. */
+function kdLoeschUmfang(kind,id){ const S=kind==="kunden"?live("standorte").filter(x=>x.kundeId===id):[], O=new Set(kind==="kunden"?["k:"+id,...S.map(x=>x.id)]:[id]);
+  const gid=o=>"g-"+String(o).replace(/[^A-Za-z0-9_-]/g,"_"), G=new Set([...O].map(gid)); let n=0;
+  for(const k of KINDS){ if(["kunden","standorte","einstellungen"].includes(k)||!DB[k]) continue;
+    for(const r of live(k)) if(!r.demo&&((kind==="kunden"&&r.kundeId===id)||O.has(r.standortId)||O.has(r.ortId)||(k==="gebaeude"&&G.has(r.id))||(k==="dateien"&&O.has(r.bezugKind==="kunden"?"k:"+r.bezugId:r.bezugId)))) n++; }
+  return {S,n}; }
+function kdLoeschFragen(kind,id){ const r=DB[kind]&&DB[kind].get(id); if(!r) return;
+  if(!ME.admin){ toast(`${kind==="kunden"?"Kunden":"Standorte"} löschen darf nur ein Admin`); return; }
+  const {S,n}=kdLoeschUmfang(kind,id), teile=[S.length&&`${S.length} Standort${S.length>1?"en":""}`,n&&`${n} ${n>1?"Einträgen":"Eintrag"} (Prüfungen, Verteiler, Dateien …)`].filter(Boolean);
+  confirmDlg(`${kind==="kunden"?"Kunde":"Standort"} löschen?`,`„${r.name}“${teile.length?" mit "+teile.join(" und "):""} wird in allen Apps gelöscht. Bereits abgelegte PDFs in der Share bleiben erhalten.`,teile.length?"Mit allem löschen":"Löschen","locDel"); }
+function kdLoeschenAus(kind,id){ const r=DB[kind]&&DB[kind].get(id); if(!r||!ME.admin) return 0;
+  if(kind==="kunden"){ const S=live("standorte").filter(x=>x.kundeId===id).map(x=>x.id);
+    saveRec("einstellungen",{id:"kdl-"+uid(),typ:"kdLoeschen",kundeId:id,orte:["k:"+id,...S],ts:Date.now()},true);
+    S.forEach(sid=>{ const x=DB.standorte.get(sid); if(x){ x.deleted=true; saveRec("standorte",x,false); } }); }
+  else saveRec("einstellungen",{id:"orl-"+uid(),typ:"ortLoeschen",standortId:id,orte:[id],ts:Date.now()},true);
+  r.deleted=true; saveRec(kind,r); return hsTauschLauf(); }
 /* Lösch-Auftrag in dieser App umsetzen */
 function kdLoeschenEin(t){ const O=new Set(t.orte||[]), gid=o=>"g-"+String(o).replace(/[^A-Za-z0-9_-]/g,"_"), G=new Set([...O].map(gid)); let n=0;
   for(const kind of KINDS){ if(["einstellungen","kunden","standorte"].includes(kind)||!DB[kind]) continue;

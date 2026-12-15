@@ -2282,14 +2282,14 @@ body.tour-an .snackbar{display:none}
 .erl{opacity:.55}
 /* Woche */
 .kal-woche{background:var(--sc-low,var(--sc));border-radius:22px;padding:8px 8px 12px;overflow:hidden}
-.kal-wk,.kal-wg{display:grid;grid-template-columns:48px repeat(7,1fr);gap:0}
+.kal-wk,.kal-wg{display:grid;grid-template-columns:48px repeat(7,minmax(0,1fr));gap:0}   /* minmax(0,…): lange ganztägige Termine dürfen die Spalte nicht breiter drücken (Max 15.12.2026) */
 .kal-wkt{display:flex;flex-direction:column;align-items:center;padding:4px 0 8px}
 .kal-wkt small{font-size:12px;font-weight:600;color:var(--on-sv)}.kal-wkt b{font-size:20px;font-weight:700;width:36px;height:36px;display:grid;place-items:center;border-radius:50%}
 .kal-wkt.heute b{background:var(--primary);color:var(--on-primary)}.kal-wkt.heute small{color:var(--primary)}
 .kal-wg{margin-bottom:6px}.kal-wgl{font-size:11px;color:var(--on-sv);align-self:center}
-.kal-wgt{display:flex;flex-direction:column;gap:3px;padding:0 2px}
+.kal-wgt{display:flex;flex-direction:column;gap:3px;padding:0 2px;min-width:0}
 .kal-wr{position:relative;margin-left:48px}
-.kal-wsps{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr)}
+.kal-wsps{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .kal-wsp{position:relative;cursor:default}.kal-wsp.heute{background:color-mix(in srgb,var(--primary) 5%,transparent)}
 .kal-wsp+.kal-wsp{box-shadow:-1px 0 0 color-mix(in srgb,var(--on-surface) 6%,transparent)}
 .kal-ev{position:absolute;box-sizing:border-box;border-radius:10px;padding:4px 7px;background:var(--kal-o);color:var(--kal-on-o);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;gap:1px;z-index:1}
