@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.386">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.387">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -13663,7 +13663,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     else { ar.push(id); elioLSSet("elio_archiv",ar); const pi=(ELIO.pins||[]).map(String).indexOf(id); if(pi>=0){ ELIO.pins.splice(pi,1); elioPinsSave(); }
       const abs=elioAbs(); if(abs.some(x=>x.chats.includes(id))){ abs.forEach(x=>{ x.chats=x.chats.filter(i=>i!==id); }); elioLSSet("elio_abs",abs); } }
     elioDrawFill(); if(typeof toast==="function") toast(ist?"Gespräch wiederhergestellt":"Gespräch archiviert"); }
-  function elioChatFenster(id){ try{ const url=new URL("/uebersicht/?elio=1&chat="+encodeURIComponent(id),location.origin).href;
+  function elioChatFenster(id){ try{ const url=new URL("/elio/?chat="+encodeURIComponent(id),location.origin).href;
       const w=Math.min(((window.screen&&screen.availWidth)||1280)-80,1320), h=Math.min(((window.screen&&screen.availHeight)||900)-60,900);
       window.open(url,"elio-chat-"+id,"popup=yes,width="+w+",height="+h); }catch(e){} }
   function elioPinsSave(){ try{ localStorage.setItem("elio_pins",JSON.stringify(ELIO.pins||[])); }catch(e){} elioEinstGeaendert(); }
@@ -19056,7 +19056,7 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
     /* Ist das Pop-out schon offen: nur nach vorn holen, NICHT neu laden (Chat bliebe sonst weg) */
     if(_elioWin && !_elioWin.closed){ try{ _elioWin.focus(); }catch(e){} return _elioWin; }
     /* Kurze Adresse /elio/ (Max 10.12.2026); Fenster so breit, dass Seitenleiste (260) und Chat (~820) ganz drauf passen */
-    const url=new URL("/uebersicht/?elio=1",location.origin).href;
+    const url=new URL("/elio/",location.origin).href;
     const sw=(window.screen&&screen.availWidth)||1280, sh=(window.screen&&screen.availHeight)||900;
     const w=Math.min(sw-80,1320), h=Math.min(sh-60,Math.max(760,Math.round(sh*0.86)));   /* Max 10.12.2026: nicht Vollbild, sondern ein angenehm großes Fenster mittig */
     const l=Math.max(0,Math.round(((window.screen&&screen.availLeft)||0)+(sw-w)/2)), tp=Math.max(0,Math.round(((window.screen&&screen.availTop)||0)+(sh-h)/2));
@@ -19478,7 +19478,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.386 · 15.12.2026";
+const APP_VERSION="1.97.387 · 15.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Planung","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};

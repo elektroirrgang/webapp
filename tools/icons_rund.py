@@ -7,7 +7,7 @@ from pathlib import Path
 root = Path(__file__).resolve().parent.parent
 RAND, RADIUS, SS = 0.035, 0.225, 4   # Abstand zum Rand, Eckenradius (Anteil der Kachel), Kantenglättung
 INHALT = {32: 0.94, 64: 0.88, 192: 0.84, 512: 0.84}   # Symbol innerhalb der Kachel kleiner, damit es nicht an die runden Ecken stößt
-for app in ["uebersicht", "evse", "baustelle", "echeck"]:
+for app in ["uebersicht", "evse", "baustelle", "echeck", "elio"]:
     src = Image.open(root / app / "icon-512.png").convert("RGBA")
     for g in [32, 64, 192, 512]:
         G = g * SS; m = round(G * RAND); w = G - 2 * m
