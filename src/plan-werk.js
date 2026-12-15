@@ -19,17 +19,17 @@ const pwKatVon=k=>k==="infra"?"geb":k;
 /* Max 03.12.2026: auch auf dem iPad laufen die Pläne-Übersichten im normalen App-Rahmen (Leiste oben, Suche, Zeilen, „+“) wie überall sonst –
    die eigene Vollbild-Oberfläche mit Seitenleiste bleibt dem PC vorbehalten. Plan-Editoren bleiben überall Vollbild. */
 const pwHandy=()=>!PW_PROG&&(typeof DESK!=="undefined"?!DESK.matches:typeof WIDE!=="undefined"&&!WIDE.matches);
-const pwVoll=()=>nav&&((nav.v==="pw"&&!pwHandy())||nav.v==="plan"||nav.v==="vplan"||nav.v==="licht"||(PW_PROG_K==="knx"&&nav.v==="kx"));
+const pwVoll=()=>nav&&((nav.v==="pw"&&!pwHandy())||nav.v==="plan"||nav.v==="vplan"||nav.v==="licht"||(PW_PROG_K==="knx"&&nav.v==="kx")||(typeof haVoll==="function"&&haVoll()));
 /* ---- Pläne-Programm (Max 29.11.2026): Am PC öffnet ein Klick auf Verteiler-, Gebäude- oder Infrastrukturpläne ein eigenes Fenster.
    Darin liegt die Übersicht; jeder Plan öffnet im selben Fenster. Ist das Fenster schon offen, wird es nur nach vorn geholt und umgeschaltet.
    Adresse: …#programm=plaene&ziel=<JSON von nav> · Abgleich über BroadcastChannel „irrgang-plaene“ */
 /* Erkennung über den Fensternamen – die Adresse kann beim Anmelden verloren gehen (Max 29.11.2026) */
 /* Jeder Bereich ist ein eigenes Programm mit eigenem Fenster: irrgang-plaene-vt | -geb | -infra (Max 29.11.2026) */
 const PW_VF=/^vf-/.test(window.name||"");
-const PW_PROG_K=(()=>{ const m=/^irrgang-plaene-(vt|geb|infra|knx|licht)$/.exec(window.name||"")||/[#&]programm=plaene-(vt|geb|infra|knx|licht)/.exec(location.hash||""); return m?(m[1]==="infra"?"geb":m[1]):""; })();
+const PW_PROG_K=(()=>{ const m=/^irrgang-plaene-(vt|geb|infra|knx|licht|ha)$/.exec(window.name||"")||/[#&]programm=plaene-(vt|geb|infra|knx|licht|ha)/.exec(location.hash||""); return m?(m[1]==="infra"?"geb":m[1]):""; })();
 const PW_PROG=!!PW_PROG_K;
 if(PW_PROG){ if(!PW_VF) window.name="irrgang-plaene-"+PW_PROG_K; window.PW_PROG_AKTIV=true; }
-const pwZielKat=z=>z&&z.v==="licht"?"licht":z&&(z.v==="kx"||z.v==="knx")?"knx":z&&z.v==="pw"?pwKatVon(z.k||"vt"):z&&z.v==="vplan"?"vt":z&&z.v==="plan"&&typeof pnVon==="function"&&pnVon(z.id)?"geb":"vt";
+const pwZielKat=z=>z&&z.v==="ha"?"ha":z&&z.v==="licht"?"licht":z&&(z.v==="kx"||z.v==="knx")?"knx":z&&z.v==="pw"?pwKatVon(z.k||"vt"):z&&z.v==="vplan"?"vt":z&&z.v==="plan"&&typeof pnVon==="function"&&pnVon(z.id)?"geb":"vt";
 const PW_BC=typeof BroadcastChannel==="function"?new BroadcastChannel("irrgang-plaene"):null;
 /* Tafel-Ansicht (Rahmen „vf-…“): nie ein eigenes Fenster – das ginge über die Bühne. Das Programm läuft dann im selben Rahmen
    (Rahmen lädt sich mit #programm=… neu), „Zur App“ lädt ihn wieder als App. So sieht man an der Tafel das echte Programm. */
@@ -51,10 +51,10 @@ if(PW_BC) PW_BC.onmessage=e=>{ const d=e.data||{};
 window.VP_ZIEL_SETZEN=VP_ZIEL_SETZEN;
 /* Ziel beim Start: aus der Adresse oder dem gespeicherten Ziel, sonst Verteilerpläne */
 let PW_START=null;
-function pwZielFallback(){ if(PW_START) return PW_START; let z=PW_PROG_K==="licht"?{v:"licht"}:{v:"pw",k:PW_PROG_K||"vt"};
+function pwZielFallback(){ if(PW_START) return PW_START; let z=PW_PROG_K==="ha"?{v:"ha"}:PW_PROG_K==="licht"?{v:"licht"}:{v:"pw",k:PW_PROG_K||"vt"};
   try{ const m=/[#&]ziel=([^&]+)/.exec(location.hash||""); if(m) z=JSON.parse(decodeURIComponent(m[1]));
     else { const g=JSON.parse(localStorage.getItem("irrgang_plaene_ziel_"+PW_PROG_K)||"null"); if(g&&g.ziel&&Date.now()-g.at<120000) z=g.ziel; } }catch(e){}
-  if(z.v==="pw") z.k=PW_PROG_K; PW_START=PW_PROG_K==="licht"?{v:"licht"}:{v:"pw",k:PW_PROG_K}; return z; }
+  if(z.v==="pw") z.k=PW_PROG_K; PW_START=PW_PROG_K==="ha"?{v:"ha"}:PW_PROG_K==="licht"?{v:"licht"}:{v:"pw",k:PW_PROG_K}; return z; }
 function VP_ZIEL_SETZEN(z){ if(!z||!z.v) return; if(typeof VP!=="undefined"){ VP.sel=null; VP.selP=null; VP.werk="hand"; } go(z); }
 /* Start im Programmfenster: nach der Anmeldung das Ziel öffnen; andere Bereiche der App gibt es hier nicht */
 function pwProgStart(n){ if(!PW_PROG) return; if(typeof nav==="undefined"||nav.v==="login"||!DB.gebaeude){ if((n||0)<80) setTimeout(()=>pwProgStart((n||0)+1),300); return; }
@@ -74,7 +74,7 @@ const pwZahl=k=>k==="vt"?pwVtAlle().length:k==="knx"?(typeof kxProjekte==="funct
 /* ---- Start: drei Bereiche ---- */
 function plaeneStartView(){
   return `<div class="pw-start">${PW_KAT.map(([k,t,i,b])=>{ const n=pwZahl(k);
-    return `<button type="button" class="pw-kachel" data-act="pwAuf" data-v="${k}"><span class="pw-ki">${icon(i)}</span><span class="pw-kt"><b>${t}</b><small>${esc(b)}</small></span><span class="pw-kn"><b>${n}</b><small>${k==="knx"?(n===1?"Projekt":"Projekte"):n===1?"Plan":"Pläne"}</small></span>${icon("chev")}</button>`; }).join("")}${typeof lichtKachel==="function"?lichtKachel():""}</div>
+    return `<button type="button" class="pw-kachel" data-act="pwAuf" data-v="${k}"><span class="pw-ki">${icon(i)}</span><span class="pw-kt"><b>${t}</b><small>${esc(b)}</small></span><span class="pw-kn"><b>${n}</b><small>${k==="knx"?(n===1?"Projekt":"Projekte"):n===1?"Plan":"Pläne"}</small></span>${icon("chev")}</button>`; }).join("")}${typeof lichtKachel==="function"?lichtKachel():""}${typeof haKachel==="function"?haKachel():""}</div>
     <p class="meta pw-fuss">Jeder Bereich öffnet eine eigene Arbeitsfläche. Verteilerpläne brauchen nichts Neues – sie entstehen aus der Legende des Verteilers und werden dort ergänzt (Leitung, Länge, Klemmen).</p>`; }
 
 /* ---- Rahmen der eigenen Oberfläche ---- */
@@ -133,5 +133,5 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   } },true);
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="pwQ"){ PW_Q=e.target.value; const r=document.getElementById("pwRes"); if(r) r.innerHTML=pwListe(); } });
 /* Im Pläne-Programm führt Zurück/Esc aus einem Plan zur Übersicht; in der Übersicht schließt es das Fenster */
-function pwSchliessen(){ if(PW_PROG){ if(PW_PROG_K==="licht"){ window.close(); return; } if(nav.v==="kx"){ if(nav.raum){ nav.raum=null; render(); return; } go({v:"pw",k:"knx"}); return; } if(nav.v==="pw"&&nav.k==="vt"&&nav.s&&nav.s!=="start"){ nav.s="start"; render(); return; } if(nav.v==="pw"){ window.close(); return; } go(nav.zur&&nav.zur.v==="pw"?nav.zur:{v:"pw",k:nav.v==="vplan"?"vt":(typeof pnVon==="function"&&pnVon(nav.id)?pwKatVon(pnKat(pnVon(nav.id))):"geb")}); return; } zurueck(); }
+function pwSchliessen(){ if(nav.v==="ha"&&typeof haZur==="function"){ haZur(); return; } if(PW_PROG){ if(PW_PROG_K==="licht"){ window.close(); return; } if(nav.v==="kx"){ if(nav.raum){ nav.raum=null; render(); return; } go({v:"pw",k:"knx"}); return; } if(nav.v==="pw"&&nav.k==="vt"&&nav.s&&nav.s!=="start"){ nav.s="start"; render(); return; } if(nav.v==="pw"){ window.close(); return; } go(nav.zur&&nav.zur.v==="pw"?nav.zur:{v:"pw",k:nav.v==="vplan"?"vt":(typeof pnVon==="function"&&pnVon(nav.id)?pwKatVon(pnKat(pnVon(nav.id))):"geb")}); return; } zurueck(); }
 addEventListener("keydown",e=>{ if(e.key==="Escape"&&nav.v!=="vplan"&&PW_PROG_K!=="licht"&&!(nav.v==="plan"&&typeof ipAn==="function"&&ipAn())&&!(typeof VP!=="undefined"&&VP.menu)&&pwVoll()&&$("#dlg").hidden&&$("#menu").hidden&&!document.activeElement?.matches?.("input,textarea")) pwSchliessen(); });
