@@ -1062,7 +1062,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     const d=document.getElementById("elio-draw"),b=document.getElementById("elio-drawback"),p=document.getElementById("elio-panel");
     if(d)d.classList.toggle("auf",!!open); if(b)b.classList.toggle("auf",!!open); if(p)p.classList.toggle("drawon",!!open);
     if(POP){ try{ localStorage.setItem("elio_side",open?"1":"0"); }catch(e){} if(ELIO.seite) elioSwAnwenden(); } }
-  function elioPop(which){ ELIO.menu=which||null; { const mm=document.getElementById("elio-mod"); if(mm&&which!=="mod") mm.classList.remove("unter"); }
+  function elioPop(which){ ELIO.menu=which||null; if(typeof elioBlattReset==="function") elioBlattReset(); { const mm=document.getElementById("elio-mod"); if(mm&&which!=="mod") mm.classList.remove("unter"); }
     const pb=document.getElementById("elio-popback");
     ["plus","mod","plug"].forEach(k=>{ const el=document.getElementById("elio-"+k); if(el) el.classList.toggle("auf",which===k); });
     if(pb)pb.classList.toggle("auf",!!which);
@@ -2047,7 +2047,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(d) d.classList.toggle("off",!on); if(b) b.title=`${elioGeraet()} · ${on?"verbunden":"gerade nicht erreichbar"}`; }
   addEventListener("resize",()=>{ if(POP&&ELIO.seite&&ELIO._webWin&&!ELIO._webWin.closed){ clearTimeout(ELIO._dockT); ELIO._dockT=setTimeout(elioWebAndock,250); } });
   addEventListener("online",()=>elioGeraetStatus()); addEventListener("offline",()=>elioGeraetStatus());
-  function elioDMenuZu(){ document.querySelectorAll(".elio-dlist .elio-di.gedrueckt").forEach(x=>x.classList.remove("gedrueckt")); const m=document.getElementById("elio-dmenu"), bk=document.getElementById("elio-dmback"); if(m) m.classList.remove("auf"); if(bk) bk.classList.remove("auf"); ELIO.dm=null; const st=document.getElementById("elio-sltip"); if(st) st.classList.remove("an"); }
+  function elioDMenuZu(){ if(typeof elioBlattReset==="function") elioBlattReset(document.getElementById("elio-dmenu")); document.querySelectorAll(".elio-dlist .elio-di.gedrueckt").forEach(x=>x.classList.remove("gedrueckt")); const m=document.getElementById("elio-dmenu"), bk=document.getElementById("elio-dmback"); if(m) m.classList.remove("auf"); if(bk) bk.classList.remove("auf"); ELIO.dm=null; const st=document.getElementById("elio-sltip"); if(st) st.classList.remove("an"); }
   /* kleines Eingabefeld im selben Menü (Umbenennen, Gerätename) – kein System-Dialog */
   function elioDMenuEingabe(titel,wert,ph,ok){ const m=document.getElementById("elio-dmenu"); if(!m) return;
     m.innerHTML=`<div class="elio-mkopf">${esc0(titel)}</div><div class="elio-mein"><input id="elio-dmein" type="text" value="${esc0(wert||"")}" placeholder="${esc0(ph||"")}" autocomplete="off"></div>
@@ -3221,6 +3221,42 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       if(n.tagName==="TEXTAREA"&&n.scrollHeight>n.clientHeight+1) return true; } return false; };
   document.addEventListener("touchmove",e=>{ if(!document.documentElement.classList.contains("elio-seite")||!e.cancelable) return;
     if(e.touches&&e.touches.length>1) return; if(!elioKannScrollen(e.target)) e.preventDefault(); },{passive:false});
+  /* ===== iPhone-Blätter ziehen wie in der Claude-App (Max 16.12.2026) =====
+     – am Kopf (Griff, Titel) nach oben ziehen: Blatt wird groß (fast ganzer Bildschirm); nach unten: wieder normal bzw. zu
+     – im Inhalt nach oben scrollen: Blatt wird von selbst groß; ganz oben im Inhalt nach unten ziehen: Blatt folgt dem Finger
+     – schnell oder weit nach unten: Blatt schließt */
+  const BZ={};
+  function elioBlatt(el){ if(!document.documentElement.classList.contains("elio-iphone")||!el||!el.closest) return null; return el.closest("#elio-panel .elio-pop.auf,#elio-dmenu.elio-dm-blatt.auf"); }
+  function elioBlattScroller(S){ return S.classList.contains("elio-pop")?S:(S.querySelector("#elio-bzl")||S); }
+  function elioBlattZiel(S){ const P=S.classList.contains("elio-pop")?(document.getElementById("elio-panel")||document.body):null, H=P?P.clientHeight:innerHeight;
+    const sat=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat"))||0; return Math.round(H-sat-10); }
+  function elioBlattReset(S){ (S?[S]:document.querySelectorAll("#elio-panel .elio-pop,#elio-dmenu")).forEach(x=>{ x.classList.remove("gross"); x.style.removeProperty("height"); x.style.removeProperty("max-height"); x.style.removeProperty("transform"); x.style.removeProperty("transition"); }); }
+  function elioBlattHoehe(S,h,anim){ S.style.setProperty("max-height","none","important"); S.style.setProperty("transition",anim?"height .32s cubic-bezier(.2,.8,.2,1)":"none","important"); S.style.setProperty("height",h+"px","important"); }
+  function elioBlattGross(S){ if(S.classList.contains("gross")) return; const h0=S.getBoundingClientRect().height; S.classList.add("gross"); elioBlattHoehe(S,h0,false); void S.offsetHeight; elioBlattHoehe(S,elioBlattZiel(S),true); }
+  function elioBlattNormal(S){ const h0=S.getBoundingClientRect().height; elioBlattReset(S); const hn=S.getBoundingClientRect().height; elioBlattHoehe(S,h0,false); void S.offsetHeight; elioBlattHoehe(S,hn,true);
+    setTimeout(()=>{ if(!S.classList.contains("gross")) elioBlattReset(S); },360); }
+  function elioBlattZu(S){ const h=S.getBoundingClientRect().height; S.style.setProperty("transition","transform .24s cubic-bezier(.3,.6,.4,1)","important"); S.style.setProperty("transform",`translateY(${h}px)`,"important");
+    setTimeout(()=>{ if(S.id==="elio-dmenu") elioDMenuZu(); else elioPop(null); elioBlattReset(S); },230); }
+  document.addEventListener("touchstart",e=>{ BZ.S=null; const S=elioBlatt(e.target); if(!S||(e.touches&&e.touches.length>1)) return; const t=e.touches[0];
+    BZ.S=S; BZ.y0=t.clientY; BZ.x0=t.clientX; BZ.kopf=!!e.target.closest(".elio-blkopf"); BZ.sc=elioBlattScroller(S); BZ.zieht=false; BZ.h0=S.getBoundingClientRect().height; BZ.v=[[t.clientY,performance.now()]]; },{passive:true,capture:true});
+  document.addEventListener("touchmove",e=>{ const S=BZ.S; if(!S) return; const t=e.touches[0], dy=t.clientY-BZ.y0;
+    BZ.v.push([t.clientY,performance.now()]); if(BZ.v.length>6) BZ.v.shift();
+    if(!BZ.zieht){ if(Math.abs(dy)<6||Math.abs(t.clientX-BZ.x0)>Math.abs(dy)) return;
+      const oben=(BZ.sc.scrollTop||0)<=0;
+      if(BZ.kopf||(dy>0&&oben)) BZ.zieht=true;
+      else { if(dy<0&&!S.classList.contains("gross")&&BZ.sc.scrollHeight>BZ.sc.clientHeight+2) elioBlattGross(S); BZ.S=null; return; }
+      BZ.y0=t.clientY; BZ.h0=S.getBoundingClientRect().height; }
+    if(e.cancelable) e.preventDefault(); const d=t.clientY-BZ.y0;
+    if(d>=0){ S.style.setProperty("transition","none","important"); S.style.setProperty("transform",`translateY(${d}px)`,"important"); }
+    else { S.style.removeProperty("transform"); elioBlattHoehe(S,Math.min(elioBlattZiel(S),BZ.h0-d),false); } },{passive:false,capture:true});
+  document.addEventListener("touchend",()=>{ const S=BZ.S; BZ.S=null; if(!S||!BZ.zieht) return;
+    const a=BZ.v[0], b=BZ.v[BZ.v.length-1], v=(b[0]-a[0])/Math.max(1,b[1]-a[1]), d=b[0]-BZ.y0;   /* v in px/ms, positiv = nach unten */
+    if(d>0){ if(v>0.6||d>BZ.h0*0.35){ elioBlattZu(S); return; }
+      S.style.setProperty("transition","transform .26s cubic-bezier(.2,.8,.2,1)","important"); S.style.setProperty("transform","translateY(0)","important");
+      if(S.classList.contains("gross")&&(d>70||v>0.3)) setTimeout(()=>elioBlattNormal(S),10); return; }
+    if(d<-40||v<-0.4) { S.classList.add("gross"); elioBlattHoehe(S,elioBlattZiel(S),true); }
+    else if(S.classList.contains("gross")) elioBlattHoehe(S,elioBlattZiel(S),true); else elioBlattNormal(S); },{passive:true,capture:true});
+  document.addEventListener("touchcancel",()=>{ const S=BZ.S; BZ.S=null; if(S&&BZ.zieht){ S.style.setProperty("transform","translateY(0)","important"); } },{passive:true,capture:true});
   /* Tastatur ohne Ruckeln (Max 16.12.2026): Das iPhone verschiebt die Ansicht nur, wenn das Eingabefeld beim Antippen von der Tastatur verdeckt würde.
      Deshalb schon beim Finger-Aufsetzen (vor dem Fokus) den Platz der Tastatur unten freimachen – das Feld steht dann sofort an der Endstelle, das iPhone
      muss nichts verschieben, und oben bewegt sich nichts. Damit das Feld nicht springt, gleitet ein Abbild von der alten zur neuen Stelle. */
