@@ -4528,6 +4528,11 @@ body.vff-an{overflow:hidden}
 .vk-ps>.vk-pw+.vk-pw,.vk-ps>.vk-pw+.vk-p{margin-left:-4px}
 .vk-ps>.vk-pw .pav{box-shadow:0 0 0 2px var(--surface)}
 
+/* Statusleisten-Streifen als echtes Element (kopf.js) – ersetzt html::after */
+#sbleiste{position:fixed;top:0;left:0;right:0;height:var(--sat,0px);background:var(--sb);z-index:2147483000;pointer-events:none}
+html.hat-sbleiste::after{display:none!important}
+@media (min-width:744px){#sbleiste{translate:0 var(--vvt,0px)}}
+
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
 /* Seite „Gerätekatalog-Bilder“ im Labor */
@@ -11442,6 +11447,12 @@ document.addEventListener("touchmove",e=>{ if(e.touches&&e.touches.length>1&&e.c
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",setz); else setz();
   setTimeout(setz,500); setTimeout(setz,2000); })();
 
+/* Streifen hinter der Statusleiste als echtes Element statt html::after (Max 16.12.2026, iPhone vom Chef, iOS 27):
+   iOS legt sonst seinen weichen Verwisch-Übergang über Logo und Avatar. Ein festes, volle Breite, oben anliegendes Element
+   nimmt Safari als Kante und färbt den Rand damit ein, statt zu verwischen. */
+(function(){ const leg=()=>{ if(document.getElementById("sbleiste")||!document.body) return; const d=document.createElement("div"); d.id="sbleiste"; d.setAttribute("aria-hidden","true"); document.body.prepend(d); document.documentElement.classList.add("hat-sbleiste"); };
+  if(document.body) leg(); else document.addEventListener("DOMContentLoaded",leg); })();
+
 function render(){ profilAnwenden(); try{ stSnapSetzen(); }catch(e){}
   const app=$("#app"), ed=EDITOR.includes(nav.v);
   if(((SYNC_ON&&!ME.signedIn)||testGesperrt())&&nav.v!=="login") nav={v:"login"};
@@ -17099,7 +17110,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     /* Nicht anfassen: html.standalone (felder.css) muss bildschirmhoch + Statusleiste bleiben – ohne das rechnet iOS „unten“ 48 pt zu hoch
        (1.97.407 ausprobiert: Elio endete dann wieder 48 pt über dem Rand) */
     /* Vorschau angehängter Dateien (#pv, mit Menü/Scrim) darf nicht mit ausgeblendet werden (Max 13.12.2026: Tippen auf eine Datei tat mobil nichts) */
-    html:where(:not(.elio-popout)).elio-seite body>*:not(#elio-root):not(#fwPop):not(#fwBg):not(#pv):not(#elio-dlg):not(#elio-dscrim) {display:none!important}
+    html:where(:not(.elio-popout)).elio-seite body>*:not(#elio-root):not(#fwPop):not(#fwBg):not(#pv):not(#elio-dlg):not(#elio-dscrim):not(#sbleiste) {display:none!important}
     html:where(:not(.elio-popout)).elio-seite body.pv-elio>#scrim,html:where(:not(.elio-popout)).elio-seite body.pv-elio>#menu {display:revert!important}
     /* Max 16.12.2026: das ⋯-Menü der Vorschau war unsichtbar – die Ausblend-Regel oben hat mehr #ids; hier noch mehr */
     html:where(:not(.elio-popout)).elio-seite body.pv-elio>#scrim:not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not([hidden]),html:where(:not(.elio-popout)).elio-seite body.pv-elio>#menu:not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not([hidden]) {display:revert!important}
@@ -17268,7 +17279,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
        kein dauerhaftes ⋮ an Chats – das Menü kommt durch langes Drücken auf den Chat. Filter bleibt sichtbar. */
     :where(html:not(.elio-popout)) .elio-dlogo {height:calc(64px + env(safe-area-inset-top,0px));padding-left:24px}
     /* Seitenleiste offen: der Statusleisten-Streifen der App (html::after) lag über Logo und Leiste – dann ausblenden (Max 16.12.2026) */
-    html:where(:not(.elio-popout)).elio-seite:has(#elio-draw.auf)::after {opacity:0!important}
+    html:where(:not(.elio-popout)).elio-seite:has(#elio-draw.auf)::after,html:where(:not(.elio-popout)).elio-seite:has(#elio-draw.auf) #sbleiste {opacity:0!important}
     :where(html:not(.elio-popout)) .elio-dlogo img {height:30px}
     :where(html:not(.elio-popout)) .elio-draw .elio-di {height:54px;width:calc(100% - 20px);margin:0 10px;padding:0 16px;gap:16px;border-radius:27px;font:500 17px var(--font,system-ui,sans-serif)}
     :where(html:not(.elio-popout)) .elio-draw .elio-di>svg,:where(html:not(.elio-popout)) .elio-nav .elio-di .ic {width:26px!important;height:26px!important}
@@ -17356,7 +17367,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-pop.auf {animation:elioBlattAuf .28s cubic-bezier(.2,.8,.2,1)}
     html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-popback.auf {background:rgba(0,0,0,.5);z-index:39}
     /* Blatt offen: Abdunkelung geht bis ganz oben durch – Statusleisten-Streifen der App (html::after) dann ausblenden (Max 16.12.2026) */
-    html:where(:not(.elio-popout)).elio-iphone.elio-seite:has(#elio-popback.auf)::after {opacity:0!important}
+    html:where(:not(.elio-popout)).elio-iphone.elio-seite:has(#elio-popback.auf)::after,html:where(:not(.elio-popout)).elio-iphone.elio-seite:has(#elio-popback.auf) #sbleiste {opacity:0!important}
     html:where(:not(.elio-popout)).elio-iphone #elio-panel :is(.elio-pop,.elio-dm-blatt) .elio-blkopf {display:grid;grid-template-columns:48px 1fr 72px;align-items:center;position:relative;padding:22px 0 6px}
     html:where(:not(.elio-popout)).elio-iphone #elio-panel :is(.elio-pop,.elio-dm-blatt) .elio-blkopf .elio-blgriff {position:absolute;top:8px;left:50%;width:36px;height:5px;margin:0 0 0 -18px;border-radius:3px;background:color-mix(in srgb,var(--on-surface) 28%,transparent)}
     html:where(:not(.elio-popout)).elio-iphone #elio-panel :is(.elio-pop,.elio-dm-blatt) .elio-blkopf b {grid-column:2;text-align:center;font:600 17px var(--font,system-ui,sans-serif);color:var(--on-surface);white-space:nowrap}
@@ -17411,7 +17422,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-dm-blatt .elio-bzgr .elio-mi2+.elio-mi2::before {content:"";position:absolute;left:18px;right:18px;top:0;border-top:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
     html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-dm-blatt .elio-bzgr .elio-mi2.akt {background:color-mix(in srgb,var(--on-surface) 8%,transparent)}
     html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-dm-blatt .elio-bzgr .elio-mi2.akt+.elio-mi2::before {display:none}
-    html:where(:not(.elio-popout)).elio-iphone.elio-seite:has(#elio-dmenu.elio-dm-blatt.auf)::after {opacity:0!important}
+    html:where(:not(.elio-popout)).elio-iphone.elio-seite:has(#elio-dmenu.elio-dm-blatt.auf)::after,html:where(:not(.elio-popout)).elio-iphone.elio-seite:has(#elio-dmenu.elio-dm-blatt.auf) #sbleiste {opacity:0!important}
     :where(html:not(.elio-popout)) #elio-panel .elio-bzgr {display:contents}
     /* Vorschau von Nicht-PDF-Dateien: nicht seitlich wischbar (Max 16.12.2026), breite Tabellen scrollen in sich */
     :where(html:not(.elio-popout)) #pv.pv-inhalt #pvSeiten {overflow-x:hidden;overscroll-behavior-x:none}:where(html:not(.elio-popout)) #pv.pv-inhalt #pvSeiten table {display:block;max-width:100%;overflow-x:auto}:where(html:not(.elio-popout)) #pv.pv-inhalt #pvSeiten img {max-width:100%;height:auto}

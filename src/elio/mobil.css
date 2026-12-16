@@ -7,7 +7,7 @@
     /* Nicht anfassen: html.standalone (felder.css) muss bildschirmhoch + Statusleiste bleiben – ohne das rechnet iOS „unten“ 48 pt zu hoch
        (1.97.407 ausprobiert: Elio endete dann wieder 48 pt über dem Rand) */
     /* Vorschau angehängter Dateien (#pv, mit Menü/Scrim) darf nicht mit ausgeblendet werden (Max 13.12.2026: Tippen auf eine Datei tat mobil nichts) */
-    html.elio-seite body>*:not(#elio-root):not(#fwPop):not(#fwBg):not(#pv):not(#elio-dlg):not(#elio-dscrim){display:none!important}
+    html.elio-seite body>*:not(#elio-root):not(#fwPop):not(#fwBg):not(#pv):not(#elio-dlg):not(#elio-dscrim):not(#sbleiste){display:none!important}
     html.elio-seite body.pv-elio>#scrim,html.elio-seite body.pv-elio>#menu{display:revert!important}
     /* Max 16.12.2026: das ⋯-Menü der Vorschau war unsichtbar – die Ausblend-Regel oben hat mehr #ids; hier noch mehr */
     html.elio-seite body.pv-elio>#scrim:not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not([hidden]),html.elio-seite body.pv-elio>#menu:not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not([hidden]){display:revert!important}
@@ -176,7 +176,7 @@
        kein dauerhaftes ⋮ an Chats – das Menü kommt durch langes Drücken auf den Chat. Filter bleibt sichtbar. */
     .elio-dlogo{height:calc(64px + env(safe-area-inset-top,0px));padding-left:24px}
     /* Seitenleiste offen: der Statusleisten-Streifen der App (html::after) lag über Logo und Leiste – dann ausblenden (Max 16.12.2026) */
-    html.elio-seite:has(#elio-draw.auf)::after{opacity:0!important}
+    html.elio-seite:has(#elio-draw.auf)::after,html.elio-seite:has(#elio-draw.auf) #sbleiste{opacity:0!important}
     .elio-dlogo img{height:30px}
     .elio-draw .elio-di{height:54px;width:calc(100% - 20px);margin:0 10px;padding:0 16px;gap:16px;border-radius:27px;font:500 17px var(--font,system-ui,sans-serif)}
     .elio-draw .elio-di>svg,.elio-nav .elio-di .ic{width:26px!important;height:26px!important}
@@ -264,7 +264,7 @@
     html.elio-iphone #elio-panel .elio-pop.auf{animation:elioBlattAuf .28s cubic-bezier(.2,.8,.2,1)}
     html.elio-iphone #elio-panel .elio-popback.auf{background:rgba(0,0,0,.5);z-index:39}
     /* Blatt offen: Abdunkelung geht bis ganz oben durch – Statusleisten-Streifen der App (html::after) dann ausblenden (Max 16.12.2026) */
-    html.elio-iphone.elio-seite:has(#elio-popback.auf)::after{opacity:0!important}
+    html.elio-iphone.elio-seite:has(#elio-popback.auf)::after,html.elio-iphone.elio-seite:has(#elio-popback.auf) #sbleiste{opacity:0!important}
     html.elio-iphone #elio-panel :is(.elio-pop,.elio-dm-blatt) .elio-blkopf{display:grid;grid-template-columns:48px 1fr 72px;align-items:center;position:relative;padding:22px 0 6px}
     html.elio-iphone #elio-panel :is(.elio-pop,.elio-dm-blatt) .elio-blkopf .elio-blgriff{position:absolute;top:8px;left:50%;width:36px;height:5px;margin:0 0 0 -18px;border-radius:3px;background:color-mix(in srgb,var(--on-surface) 28%,transparent)}
     html.elio-iphone #elio-panel :is(.elio-pop,.elio-dm-blatt) .elio-blkopf b{grid-column:2;text-align:center;font:600 17px var(--font,system-ui,sans-serif);color:var(--on-surface);white-space:nowrap}
@@ -319,7 +319,7 @@
     html.elio-iphone #elio-panel .elio-dm-blatt .elio-bzgr .elio-mi2+.elio-mi2::before{content:"";position:absolute;left:18px;right:18px;top:0;border-top:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
     html.elio-iphone #elio-panel .elio-dm-blatt .elio-bzgr .elio-mi2.akt{background:color-mix(in srgb,var(--on-surface) 8%,transparent)}
     html.elio-iphone #elio-panel .elio-dm-blatt .elio-bzgr .elio-mi2.akt+.elio-mi2::before{display:none}
-    html.elio-iphone.elio-seite:has(#elio-dmenu.elio-dm-blatt.auf)::after{opacity:0!important}
+    html.elio-iphone.elio-seite:has(#elio-dmenu.elio-dm-blatt.auf)::after,html.elio-iphone.elio-seite:has(#elio-dmenu.elio-dm-blatt.auf) #sbleiste{opacity:0!important}
     #elio-panel .elio-bzgr{display:contents}
     /* Vorschau von Nicht-PDF-Dateien: nicht seitlich wischbar (Max 16.12.2026), breite Tabellen scrollen in sich */
     #pv.pv-inhalt #pvSeiten{overflow-x:hidden;overscroll-behavior-x:none}#pv.pv-inhalt #pvSeiten table{display:block;max-width:100%;overflow-x:auto}#pv.pv-inhalt #pvSeiten img{max-width:100%;height:auto}
