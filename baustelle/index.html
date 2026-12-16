@@ -60,7 +60,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.491">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.492">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -19852,7 +19852,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.491 · 16.12.2026";
+const APP_VERSION="1.97.492 · 16.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -24886,7 +24886,7 @@ const VG_T=["Neu","Angebot","Beauftragt","Geplant","Erledigt","Abgerechnet"];
 const VG_NEXT_T=["Auftrag erteilen","Auftrag erteilen","Termin eintragen","Erledigt melden","Abgerechnet"];
 /* nächste Stufe: von Neu direkt zum Auftrag (Angebot ist ein Nebenweg), nach Erledigt kommt Abgerechnet (nur Büro) */
 const vgNextI=v=>{ const st=Math.max(0,vgStufe(v)); return v.abgelehnt||st>=5?null:st<=1?2:st+1; };
-let VG_SEL=null, VG_BEARB=null;
+let VG_SEL=null, VG_BEARB=null, VG_NEU=false;
 const VG_PC=matchMedia("(min-width:1024px)"), vgWide=()=>typeof WIDE!=="undefined"&&WIDE.matches;
 /* Tabelle nur ab Laptop-Breite – darunter fällt sie auf Tafel (iPad) bzw. Liste (Handy) zurück */
 /* PC (16.12.2026, Max): Liste gibt es am großen Bildschirm nicht; Standard fürs Büro die Tafel, für Mitarbeiter die Plantafel */
@@ -25000,7 +25000,7 @@ function vorgaengeView(){ vgAbgleich();
   const v=VG_SEL&&DB.vorgaenge.get(VG_SEL); if(VG_SEL&&(!v||v.deleted)) VG_SEL=null;
   if(!vgAlle().length) return `<div class="narrow vg">${kopf}<div class="empty bib-leer">${icon("vgTafel")}<h2>Noch keine Aufträge</h2><p>Kommt ein Anruf rein: ${typeof WIDE!=="undefined"&&!WIDE.matches?"auf „+ Vorgang“ tippen":"„N“ drücken oder auf „+ Vorgang“"} – Kunde und Anliegen eintragen, fertig. Danach wandert die Karte von links nach rechts: Neu, beim Büro, beauftragt, geplant, erledigt.</p></div></div>`;
   if(ans==="tabelle") vgMarkAufraeumen();
-  return `<div class="narrow vg${VG_SEL?" mit-panel":""}${ans==="tafel"?" ist-tafel":""}${ans==="tabelle"?" ist-tabelle":""}${ans==="plan"?" ist-plan":""}${ans==="meine"?" ist-meine":""}">${kopf}${wo?"":mlChip?chips.replace(/<\/div>$/,mlChip+"</div>"):chips}<div id="res">${vgListe()}</div></div>${VG_SEL&&v?vgPanel(v):""}${ans==="tabelle"?vgLeiste():""}`; }
+  return `<div class="narrow vg${VG_SEL||VG_NEU?" mit-panel":""}${ans==="tafel"?" ist-tafel":""}${ans==="tabelle"?" ist-tabelle":""}${ans==="plan"?" ist-plan":""}${ans==="meine"?" ist-meine":""}">${kopf}${wo?"":mlChip?chips.replace(/<\/div>$/,mlChip+"</div>"):chips}<div id="res">${vgListe()}</div></div>${VG_NEU&&vgDesk()?vgPanelBearb(null):VG_SEL&&v?vgPanel(v):""}${ans==="tabelle"?vgLeiste():""}`; }
 /* ===== Seitenleiste: alles zu einem Auftrag ===== */
 function vgVerlauf(v){ const E=[];
   VG_S.forEach(([k,t],i)=>{ const s=v.s&&v.s[k]; if(s&&k==="anruf"&&s.vorOrt) E.push({at:s.at||0,html:`<div class="vv-e schritt"><i class="vv-p s${i}"></i><div><b>${esc(k==="anruf"&&s.vorOrt?"Vor Ort gemeldet":VG_T[i])}</b><span>${esc((s.wer&&s.wer.name)||"–")} · ${esc(vgZeit(s.at))}${k==="auftrag"&&s.nr?` · SCC ${esc(s.nr)}`:""}${k==="termin"&&s.datum?` · ${esc(deDate(s.datum))}${s.zeit?` ${esc(s.zeit)} Uhr`:""}${s.mit?` · ${esc(s.mit)}`:""}`:""}</span></div>${istBuero()&&k!=="anruf"?`<button class="vv-z" data-act="vgZurueck" data-id="${esc(v.id)}" data-k="${k}" title="Zurücknehmen">${icon("back")}</button>`:""}</div>`}); });
@@ -25008,15 +25008,15 @@ function vgVerlauf(v){ const E=[];
   vgZustL(v).filter(z=>z.at).forEach(z=>E.push({at:z.at,html:`<div class="vv-e info"><i class="vv-p"></i><div><span>${esc((z.von&&z.von.name)||"")} hat ${esc(z.name||"")} zugewiesen · ${esc(vgZeit(z.at))}</span></div></div>`}));
   (v.notizen||[]).forEach(n=>E.push({at:n.at||0,html:`<div class="vv-e notiz${vgIstIch(n.wer)?" ich":""}"><span class="vv-av">${esc(initials((n.wer&&n.wer.name)||"?"))}</span><div class="vv-blase"><b>${esc((n.wer&&n.wer.name)||"–")}<small>${esc(vgZeit(n.at))}</small></b><p>${esc(n.text)}</p></div></div>`}));
   return E.sort((a,b)=>a.at-b.at).map(e=>e.html).join(""); }
-function vgPanelBearb(v){ const id=esc(v.id), wert=x=>{ const e=document.getElementById(x); return e?e.value:null; };
+function vgPanelBearb(v){ const id=v?esc(v.id):"", wert=x=>{ const e=document.getElementById(x); return e?e.value:null; };
   const W={kunde:wert("f_vgKunde"),tel:wert("f_vgTel"),roh:wert("f_vgAnliegen")}, roh=vgE.roh;
   setTimeout(vgdAuswerten,0);
-  return `<aside class="vp vp-bearb" role="dialog" aria-label="Auftrag ${esc(vgKunde(v))} bearbeiten"><div class="vp-griff" title="Breite ändern"></div>
-    <div class="vp-kopf"><div class="vp-t"><b>${esc(vgKunde(v))}</b><small>Bearbeiten</small></div>
+  return `<aside class="vp vp-bearb${!v&&!document.querySelector(".vp")?" ein":""}" role="dialog" aria-label="${v?`Auftrag ${esc(vgKunde(v))} bearbeiten`:"Neuer Vorgang"}"><div class="vp-griff" title="Breite ändern"></div>
+    <div class="vp-kopf"><div class="vp-t"><b>${v?esc(vgKunde(v)):"Neuer Vorgang"}</b>${v?"<small>Bearbeiten</small>":""}</div>
       <button class="vp-zu" data-act="vgBearbZu" aria-label="Abbrechen" title="Abbrechen">${icon("close")}</button></div>
     <div class="vp-in">${vgdForm(v,roh,W)}</div>
-    <div class="vp-fuss">${vgDarfLoeschen(v)?`<button class="vp-zu" data-act="vgDelFrage" data-id="${id}" aria-label="Löschen" title="Löschen">${icon("del")}</button>`:""}<span style="flex:1"></span>
-      <button class="btn-text" data-act="vgBearbZu">Abbrechen</button><button class="vp-weiter" data-act="vgSpeichern">Speichern</button></div>
+    <div class="vp-fuss">${v&&vgDarfLoeschen(v)?`<button class="vp-zu" data-act="vgDelFrage" data-id="${id}" aria-label="Löschen" title="Löschen">${icon("del")}</button>`:""}<span style="flex:1"></span>
+      <button class="btn-text" data-act="vgBearbZu">Abbrechen</button><button class="vp-weiter" data-act="vgSpeichern">${v?"Speichern":"Anlegen"}</button></div>
   </aside>`; }
 function vgPanel(v){ if(VG_BEARB===v.id&&vgE&&vgE.id===v.id) return vgPanelBearb(v); else VG_BEARB=null; const st=vgStufe(v), id=esc(v.id), k=v.kundeId&&kundeOf(v.kundeId), tel=v.tel&&v.tel.replace(/[^\d+]/g,""), F=vgFotos(v);
   const ni=vgNextI(v), T=team().filter(m=>m.mail), zust=v.zust, next=ni!=null&&(!vgZu(v)||ni===5)&&!(v.rahmen&&st>=2)?(vgDarfNach(v,ni)?{act:"vgWeiter",t:VG_NEXT_T[Math.max(0,st)]}:ni===5?null:{warte:st<=1?"Wartet aufs Büro":"Weiter macht das Büro"}):null;
@@ -25067,6 +25067,8 @@ function vgdForm(v,roh,W={}){ return `<div class="fg1 vgd">
     <div class="vgd-zu">${team().filter(m=>m.mail&&m.status!=="weg").map(m=>`<button type="button" class="vgd-p" data-act="vgZustDlg" data-mail="${esc(m.mail)}" aria-pressed="${vgE.zustSel.includes(String(m.mail).toLowerCase())}">${persAv(m.mail,m.name)}<span>${esc(m.name)}</span></button>`).join("")}</div></div>`; }
 function vgDialog(v){ const roh=vgdStart(v); vgE.roh=roh;
   if(v&&vgDesk()&&nav.v==="auftraege"&&VG_SEL===v.id){ VG_BEARB=v.id; render(); return; }
+  if(!v&&vgDesk()){ VG_NEU=true; VG_SEL=null; VG_BEARB=null; if(nav.v!=="auftraege") go({v:"auftraege"}); else render();   /* Anlegen am PC im Seitenbereich (Max 16.12.2026) */
+    setTimeout(()=>{ const k=document.getElementById("f_vgKunde"); if(k) k.focus(); },60); return; }
   if(VG_BEARB){ VG_BEARB=null; render(); }
   dialog(v?"Vorgang bearbeiten":"Neuer Vorgang",vgdForm(v,roh),
     `${v&&(istBuero()||(v.createdBy&&v.createdBy.mail===ME.mail))?`<button class="btn-text danger" data-act="vgDel" data-id="${esc(v.id)}">Löschen</button><span style="flex:1"></span>`:""}<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="vgSpeichern">${v?"Speichern":"Anlegen"}</button>`);
@@ -25123,7 +25125,7 @@ function vgdAuswerten(){ const ta=document.getElementById("f_vgAnliegen"), aus=d
   aus.hidden=!P.length;
   aus.innerHTML=P.length?`<div class="vgd-ak">Daraus wird</div><div class="vgd-at">${esc(P[0])}</div>${P.length>1?`<ul>${P.slice(1).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}`:""; }
 document.addEventListener("input",e=>{ if(e.target&&(e.target.id==="f_vgAnliegen"&&document.getElementById("vgdAus")||e.target.id==="f_vgKunde")) vgdAuswerten(); });
-function vgSpeichern(){ const F=VG_BEARB?(o=>{ document.querySelectorAll(".vp-bearb [data-f]").forEach(e=>o[e.dataset.f]=e.value.trim()); return o; })({}):formVals(); if(!F.vgKunde&&!F.vgAnliegen){ toast("Bitte Kunde oder Anliegen eintragen"); return; }
+function vgSpeichern(){ const F=VG_BEARB||VG_NEU?(o=>{ document.querySelectorAll(".vp-bearb [data-f]").forEach(e=>o[e.dataset.f]=e.value.trim()); return o; })({}):formVals(); if(!F.vgKunde&&!F.vgAnliegen){ toast("Bitte Kunde oder Anliegen eintragen"); return; }
   const roh=vgPunkte(F.vgAnliegen), P=roh.map(vgPunktSauber).filter(Boolean); F.vgAnliegen=P[0]||String(F.vgAnliegen||"").trim();
   const k=live("kunden").find(x=>x.name.toLowerCase()===String(F.vgKunde||"").toLowerCase());
   const neu=!vgE.id, v=neu?{id:uid(),s:{anruf:{wer:who(),at:Date.now()}}}:DB.vorgaenge.get(vgE.id);
@@ -25132,7 +25134,7 @@ function vgSpeichern(){ const F=VG_BEARB?(o=>{ document.querySelectorAll(".vp-be
     if(!gleich&&(neu||vgDarfZust(v))) vgZustSchreiben(v,sel.map(mail=>alt.find(p=>String(p.mail||"").toLowerCase()===mail)||(m=>m&&{mail:m.mail,name:m.name,at:Date.now(),von:who()})(team().find(x=>String(x.mail).toLowerCase()===mail))).filter(Boolean)); }
   if(neu&&k&&k.demo) v.demo=true; if(!F.vgTel&&k&&k.tel&&neu) v.tel=k.tel;
   if(neu&&!istBuero()){ v.s=v.s||{}; v.s.anfrage={wer:who(),at:Date.now()}; v.vonBau=(who()&&who().name)||ME.name||"Monteur"; }   /* Monteur legt an ⇒ Büro bekommt Bescheid (Stufe bleibt „Neu“) */
-  saveRec("vorgaenge",v,neu); VG_BEARB=null; closeOverlays(); render(); toast(neu?(istBuero()?"Vorgang angelegt":"Vorgang angelegt – das Büro entscheidet"):"Gespeichert"); }
+  saveRec("vorgaenge",v,neu); if(VG_NEU){ VG_NEU=false; VG_SEL=v.id; } VG_BEARB=null; closeOverlays(); render(); toast(neu?(istBuero()?"Vorgang angelegt":"Vorgang angelegt – das Büro entscheidet"):"Gespeichert"); }
 function vgSchritt(id,k,extra={}){ const v=DB.vorgaenge.get(id); if(!v) return; v.s=v.s||{}; v.s[k]=Object.assign({wer:who(),at:Date.now()},extra); saveRec("vorgaenge",v); closeOverlays(); render();
   toast(k==="anfrage"?"Anfrage ans Büro gestellt":k==="angebot"?"Angebot raus – wartet auf den Kunden":k==="auftrag"?"Auftrag erteilt":k==="termin"?"Termin eingetragen":"Gespeichert"); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="vg"]'); if(!b) return; const a=b.dataset.act, id=b.dataset.id, v=id&&DB.vorgaenge.get(id);
@@ -25146,9 +25148,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   e.stopPropagation(); e.preventDefault();
   if(b.closest("#menu")) closeOverlays();
   if(a==="vgNeu") vgDialog(null);
-  else if(a==="vgSel"&&v){ if(Date.now()-vgLpZeit<500) return; if(nav.v!=="auftraege"){ vgOpen(v); return; } VG_SEL=VG_SEL===v.id?null:v.id; VG_BEARB=null; render(); }
-  else if(a==="vgSelZu"){ VG_SEL=null; VG_BEARB=null; render(); }
-  else if(a==="vgBearbZu"){ VG_BEARB=null; render(); }
+  else if(a==="vgSel"&&v){ if(Date.now()-vgLpZeit<500) return; if(nav.v!=="auftraege"){ vgOpen(v); return; } VG_SEL=VG_SEL===v.id?null:v.id; VG_BEARB=null; VG_NEU=false; render(); }
+  else if(a==="vgSelZu"){ VG_SEL=null; VG_BEARB=null; VG_NEU=false; render(); }
+  else if(a==="vgBearbZu"){ VG_BEARB=null; VG_NEU=false; render(); }
   else if(a==="vgFussMenu"&&v){ const r=b.getBoundingClientRect(), st=vgStufe(v);   /* Detailfenster unten: seltene Schritte im ⋮-Menü (Max 16.12.2026, Variante B) */
     kontextMenu(r.left,r.top,[...(st<=0?[{t:"Angebot schicken",ic:"doc",fn:()=>vgKlick("vgAngebot",v.id)}]:[]),{t:st===1?"Kunde sagt ab":"Absagen – machen wir nicht",ic:"close",fn:()=>vgKlick("vgAblehnen",v.id)}]); }
   else if(a==="vgKd"&&v&&v.kundeId){ go({v:"kunde",id:v.kundeId,von:{v:"auftraege"}}); }   /* zurück landet wieder im Auftrag (Max 16.12.2026) */
@@ -25336,7 +25338,7 @@ document.addEventListener("pointerup",e=>{ if(vgZ&&e.pointerId===vgZ.pid) vgZieh
 document.addEventListener("pointercancel",()=>vgZiehEnde(true));
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&vgZ) vgZiehEnde(true);
   else if(e.key==="Escape"&&VG_MARK.size&&!VG_SEL&&nav.v==="auftraege"&&document.getElementById("dlg").hidden&&document.getElementById("menu").hidden){ VG_MARK.clear(); render(); }
-  else if(e.key==="Escape"&&VG_SEL&&nav.v==="auftraege"&&document.getElementById("dlg").hidden&&document.getElementById("menu").hidden){ if(VG_BEARB) VG_BEARB=null; else VG_SEL=null; render(); }
+  else if(e.key==="Escape"&&(VG_SEL||VG_NEU)&&nav.v==="auftraege"&&document.getElementById("dlg").hidden&&document.getElementById("menu").hidden){ if(VG_NEU) VG_NEU=false; else if(VG_BEARB) VG_BEARB=null; else VG_SEL=null; render(); }
   else if(e.key==="Enter"&&e.target&&e.target.id==="f_vgNotiz"){ e.preventDefault(); vgKlick("vgNotizOk",VG_SEL); } });
 /* Finger: Tafel soll beim Ziehen nicht scrollen */
 document.addEventListener("touchmove",e=>{ if(vgZ&&vgZ.an) e.preventDefault(); },{passive:false});
