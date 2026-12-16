@@ -209,3 +209,15 @@ function loginSeite(app,inhalt){
 /* Android (u. a. Samsung Internet): Zwei-Finger-Bewegung der Seite selbst abbrechen. Die eigenen Zooms (Plan, PDF, Foto)
    bekommen die touch-Events trotzdem und zoomen weiter – hier wird nur das Zoomen durch den Browser verhindert. */
 document.addEventListener("touchmove",e=>{ if(e.touches&&e.touches.length>1&&e.cancelable) e.preventDefault(); },{passive:false});
+
+/* Knöpfe über dem Dock („+“, Elio) stehen mittig über dem letzten sichtbaren Dock-Eintrag (Max 16.12.2026: „muss mittig über Produkte“).
+   Gemessen an der echten Position – je nach App und Rolle hat das Dock 4 oder 5 Einträge. CSS: --dock-mitte-r = Abstand zur rechten Kante. */
+(function(){ let nbBeob=null;
+  const setz=()=>{ const nb=document.getElementById("navbar"); if(!nb) return;
+    if(!nbBeob&&window.ResizeObserver){ nbBeob=new ResizeObserver(setz); nbBeob.observe(nb); try{ new MutationObserver(setz).observe(nb,{subtree:true,attributes:true,attributeFilter:["hidden","style","class"],childList:true}); }catch(e){} }
+    const its=[...nb.querySelectorAll(".nav-item")].filter(x=>x.offsetWidth), l=its[its.length-1]; if(!l) return;
+    const r=(l.querySelector(".ic,svg")||l).getBoundingClientRect(), v=(Math.round((window.innerWidth-(r.left+r.width/2))*10)/10)+"px";
+    if(document.documentElement.style.getPropertyValue("--dock-mitte-r")!==v) document.documentElement.style.setProperty("--dock-mitte-r",v); };
+  addEventListener("resize",setz); addEventListener("orientationchange",setz); addEventListener("load",setz);
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",setz); else setz();
+  setTimeout(setz,500); setTimeout(setz,2000); })();

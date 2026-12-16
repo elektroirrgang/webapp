@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.405">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.406">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -3788,13 +3788,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     html body nav.navbar.zieht .nav-item.nav-ziel{color:var(--on-sec-c)}
     /* Max 03.12.2026 (nach Versuchen mit „+“ neben dem Dock und 4 Bereichen): wieder 5 Bereiche über die volle Breite,
        das „+“ schwebt rechts darüber – klein und ruhig: rund, in Dockfarbe, nur das Plus in Irrgang-Rot. Beim Scrollen wird das Dock flacher, das „+“ rutscht mit. */
-    html body.has-nav .fab,html body .fab{bottom:calc(var(--dock-u) + 64px + 12px)!important;right:max(16px,calc(env(safe-area-inset-right,0px) + 16px))!important;left:auto!important;
-      width:52px!important;height:52px;padding:0!important;gap:0;border-radius:26px;justify-content:center;font-size:16px;
-      background:var(--dock)!important;color:var(--brand,#E11D2F)!important;box-shadow:0 6px 18px rgba(0,0,0,.2),0 1px 3px rgba(0,0,0,.12);
-      outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;
+    /* Max 16.12.2026 (Variante B): „+“ und Elio-Knopf gleich – rot gefüllt, weißes Symbol, 56 pt, und genau mittig über dem
+       letzten Dock-Eintrag (--dock-mitte-r misst kopf.js an der echten Position, Rückfall: rechts 16 pt) */
+    html body.has-nav .fab,html body .fab{bottom:calc(var(--dock-u) + 64px + 12px)!important;right:calc(var(--dock-mitte-r,44px) - 28px)!important;left:auto!important;
+      width:56px!important;height:56px;padding:0!important;gap:0;border-radius:18px;justify-content:center;font-size:16px;
+      background:var(--fab,#E11D2F)!important;color:var(--on-fab,#fff)!important;box-shadow:var(--e3,0 6px 18px rgba(0,0,0,.28))!important;outline:0;
       transition:bottom .38s cubic-bezier(.32,.72,0,1),opacity .22s,scale .38s cubic-bezier(.32,.72,0,1)!important}
-    /* Elio-Knopf über dem Dock: genau an der Stelle vom „+“ (Max 16.12.2026: stand 33 pt höher) */
-    html body .elio-fab{bottom:calc(var(--dock-u) + 64px + 12px)!important;right:max(16px,calc(env(safe-area-inset-right,0px) + 16px))!important}
+    /* Elio-Knopf über dem Dock: genau an der Stelle vom „+“ */
+    html body .elio-fab{bottom:calc(var(--dock-u) + 64px + 12px)!important;right:calc(var(--dock-mitte-r,44px) - 28px)!important}
     html body .fab>span{display:none}
     html body .fab .ic{width:26px;height:26px}
     /* „+“ verschwindet/erscheint weich statt hart */
@@ -3807,7 +3808,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     @media (max-width:389px){
       html body nav.navbar{left:max(10px,calc(env(safe-area-inset-left,0px) + 10px))!important;right:max(10px,calc(env(safe-area-inset-right,0px) + 10px))!important}
       html body nav.navbar .nav-item{padding:0;letter-spacing:-.02em}
-      html body.has-nav .fab,html body .fab,html body .elio-fab{right:max(10px,calc(env(safe-area-inset-right,0px) + 10px))!important}
+      html body.has-nav .fab,html body .fab,html body .elio-fab{right:calc(var(--dock-mitte-r,38px) - 28px)!important}
     }
   }
 }
@@ -19151,7 +19152,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.405 · 16.12.2026";
+const APP_VERSION="1.97.406 · 16.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -22886,6 +22887,18 @@ function loginSeite(app,inhalt){
 /* Android (u. a. Samsung Internet): Zwei-Finger-Bewegung der Seite selbst abbrechen. Die eigenen Zooms (Plan, PDF, Foto)
    bekommen die touch-Events trotzdem und zoomen weiter – hier wird nur das Zoomen durch den Browser verhindert. */
 document.addEventListener("touchmove",e=>{ if(e.touches&&e.touches.length>1&&e.cancelable) e.preventDefault(); },{passive:false});
+
+/* Knöpfe über dem Dock („+“, Elio) stehen mittig über dem letzten sichtbaren Dock-Eintrag (Max 16.12.2026: „muss mittig über Produkte“).
+   Gemessen an der echten Position – je nach App und Rolle hat das Dock 4 oder 5 Einträge. CSS: --dock-mitte-r = Abstand zur rechten Kante. */
+(function(){ let nbBeob=null;
+  const setz=()=>{ const nb=document.getElementById("navbar"); if(!nb) return;
+    if(!nbBeob&&window.ResizeObserver){ nbBeob=new ResizeObserver(setz); nbBeob.observe(nb); try{ new MutationObserver(setz).observe(nb,{subtree:true,attributes:true,attributeFilter:["hidden","style","class"],childList:true}); }catch(e){} }
+    const its=[...nb.querySelectorAll(".nav-item")].filter(x=>x.offsetWidth), l=its[its.length-1]; if(!l) return;
+    const r=(l.querySelector(".ic,svg")||l).getBoundingClientRect(), v=(Math.round((window.innerWidth-(r.left+r.width/2))*10)/10)+"px";
+    if(document.documentElement.style.getPropertyValue("--dock-mitte-r")!==v) document.documentElement.style.setProperty("--dock-mitte-r",v); };
+  addEventListener("resize",setz); addEventListener("orientationchange",setz); addEventListener("load",setz);
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",setz); else setz();
+  setTimeout(setz,500); setTimeout(setz,2000); })();
 
 /* Materialanforderungen + Meldungen – gemeinsam für Übersicht und Baustelle (von tools/build.py eingesetzt).
    Präfix „anf“, weil „af…“ schon das Aufnahmeprotokoll (aufnahme.js) belegt.
