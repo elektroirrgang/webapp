@@ -595,12 +595,9 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
         `panel ${R(p)} · pad ${p&&p.style.paddingBottom||"0"}`,
         `seitenleiste ${R(document.getElementById("elio-draw"))} · fuß ${R(document.querySelector("#elio-panel .elio-fuss"))}`,
         `body ${getComputedStyle(document.body).position} top ${document.body.style.top||"0"} · html ${Math.round(document.documentElement.getBoundingClientRect().top)}/${document.documentElement.scrollHeight} · tast ${document.documentElement.classList.contains("elio-tast")?"ja":"nein"}`,
-        `fokus ${(document.activeElement&&document.activeElement.id)||(document.activeElement&&document.activeElement.tagName)||"–"} · kopf ${R(document.querySelector("#elio-panel .elio-kopf"))} · voll ${Math.round(ELIO._vvVoll||0)} · Art ${(()=>{ try{ return localStorage.getItem("elio_tmodus")||"2"; }catch(e){ return "2"; } })()}`].join("\n"); };
+        `fokus ${(document.activeElement&&document.activeElement.id)||(document.activeElement&&document.activeElement.tagName)||"–"} · kopf ${R(document.querySelector("#elio-panel .elio-kopf"))} · voll ${Math.round(ELIO._vvVoll||0)}`].join("\n"); };
     tick(); h._t=setInterval(tick,400); }
   function elioSenden(txt,frei){ txt=String(txt||"").trim(); const bld=ELIO.bilder.slice(), dat=ELIO.dateien.slice();
-    { const m=/^\/tastatur\s*([123])$/i.exec(txt); if(m&&!bld.length&&!dat.length){ try{ localStorage.setItem("elio_tmodus",m[1]); }catch(e){}
-      const e=document.getElementById("elio-ein"); if(e){ e.value=""; e.dispatchEvent(new Event("input",{bubbles:true})); }
-      if(typeof toast==="function") toast("Tastatur-Art "+m[1]+" an"); elioVP(); return; } }
     if(/^\/ansicht$/i.test(txt)&&!bld.length&&!dat.length){ elioMessAnzeige(); const e=document.getElementById("elio-ein"); if(e){ e.value=""; e.dispatchEvent(new Event("input",{bubbles:true})); } return; }
     if((!txt&&!bld.length&&!dat.length)||ELIO.denkt||ELIO.streamt) return;
     if(ELIO._bzZeigen){ ELIO._bzZeigen=false; const o=document.getElementById("elio-bzoben"); if(o) o.innerHTML=""; }
@@ -1827,15 +1824,10 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       const ae=document.activeElement, tippt=!!ae&&(ae.tagName==="TEXTAREA"||ae.tagName==="INPUT"||ae.isContentEditable);
       if(vv&&(!tippt||!ELIO._vvVoll)) ELIO._vvVoll=Math.max(vv.height,window.innerHeight);
       const voll=Math.max(ELIO._vvVoll||0,vv?vv.height:0), auf=!!vv&&tippt&&vv.height<voll-120;
-      /* Tastatur auf dem iPhone (Max 16.12.2026): drei Arten, umschaltbar mit „/tastatur 1|2|3“, damit am echten iPhone die ruhigste gewählt werden kann.
-         1 = nichts korrigieren (iPhone schiebt selbst, Kopfzeile kann oben raus) · 2 = Abstand oben, so viel wie das iPhone hochgeschoben hat
-         3 = Panel auf den sichtbaren Bereich setzen (Stand 1.97.410) */
-      let modus="2"; try{ modus=localStorage.getItem("elio_tmodus")||"2"; }catch(e){}
-      document.documentElement.classList.toggle("elio-tast",auf); p.style.paddingBottom="";
-      const ob=auf?Math.max(0,Math.round(vv.offsetTop||0)):0;
-      if(modus==="3"&&auf){ p.style.setProperty("top",ob+"px","important"); p.style.setProperty("bottom","auto","important"); p.style.setProperty("height",Math.round(vv.height)+"px","important"); }
+      /* Tastatur auf dem iPhone (Max 16.12.2026, am iPhone ausprobiert: Art 3 am besten): Panel auf den sichtbaren Bereich setzen */
+      document.documentElement.classList.toggle("elio-tast",auf); p.style.paddingBottom=""; p.style.removeProperty("padding-top");
+      if(auf){ p.style.setProperty("top",Math.max(0,Math.round(vv.offsetTop||0))+"px","important"); p.style.setProperty("bottom","auto","important"); p.style.setProperty("height",Math.round(vv.height)+"px","important"); }
       else { p.style.removeProperty("top"); p.style.removeProperty("bottom"); p.style.removeProperty("height"); }
-      if(modus==="2"&&ob) p.style.setProperty("padding-top",ob+"px","important"); else p.style.removeProperty("padding-top");
       return; }
     if(window.matchMedia&&window.matchMedia("(min-width:1024px)").matches){ p.style.height=""; p.style.paddingBottom=""; return; }
     /* Panel bleibt voll bis zum unteren Rand (sein eigener Hintergrund deckt alles ab – auch beim
@@ -3167,6 +3159,12 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if((t.clientX-_elioTx)>55 && Math.abs(t.clientY-_elioTy)<45){ _elioSw=false; elioDraw(true); } },{passive:true});
   document.addEventListener("touchend",()=>{ _elioSw=false; },{passive:true});
   if(window.visualViewport){ window.visualViewport.addEventListener("resize",()=>{ if(ELIO.offen) elioVP(); }); window.visualViewport.addEventListener("scroll",()=>{ if(ELIO.offen) elioVP(); }); }
+  /* Während die Tastatur fährt jedes Bild nachziehen (nur lesen und setzen, nichts vorwegnehmen) – das iPhone meldet Größe und Verschiebung sonst teils erst am Ende */
+  let _elioVPLauf=0;
+  function elioVPZiehen(){ const bis=performance.now()+900; cancelAnimationFrame(_elioVPLauf); const f=()=>{ if(!ELIO.offen){ _elioVPLauf=0; return; } elioVP(); _elioVPLauf=performance.now()<bis?requestAnimationFrame(f):0; }; f(); }
+  const elioTippFeld=e=>{ const t=e.target; return !!t&&!!t.closest&&!!t.closest("#elio-panel")&&(t.tagName==="TEXTAREA"||t.tagName==="INPUT"||t.isContentEditable); };
+  document.addEventListener("focusin",e=>{ if(document.documentElement.classList.contains("elio-seite")&&elioTippFeld(e)) elioVPZiehen(); });
+  document.addEventListener("focusout",e=>{ if(document.documentElement.classList.contains("elio-seite")&&elioTippFeld(e)) setTimeout(elioVPZiehen,0); });
   /* ---- Sichtbarkeit: dauerhaft nur auf der Übersicht-Startseite; sonst nur eingeblendet per langem Druck aufs „+" ---- */
   const elioSysFab=()=>document.querySelector("#fab, .fab");
   function elioDauernd(){ if(POP) return true; try{
