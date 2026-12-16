@@ -178,7 +178,14 @@ const vgEtikRegel=k=>{ const e=vgEtik().find(x=>x[0]===k), w=e&&String(e[3]||"")
 const vgEtiketten=v=>[...(v.dringend?[["dr","Notdienst","#C62828"]]:[]),...(vgVonBaustelle(v)?[["bau","Von der Baustelle","#6D4C41"]]:[]),...vgEtik().filter(e=>(v.etiketten||[]).includes(e[0]))];
 const vgOlSym=(kl)=>`<img class="${kl||"vk-ol"}" src="${VG_OL}" alt="">`;
 const vgKdMail=v=>{ const k=v.kundeId&&kundeOf(v.kundeId); if(!k) return ""; return k.mail||((k.kontakte||[]).find(c=>c&&c.mail)||{}).mail||""; };
-const vgOlLink=m=>`https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(m)}${typeof ME!=="undefined"&&/@elektro-irrgang\.de$/i.test(ME.mail||"")?`&login_hint=${encodeURIComponent(ME.mail)}`:""}`;   /* Firmenkonto vorschlagen statt Kontoauswahl (Max 16.12.2026) */
+/* Anrede wie beim Anschreiben in Fristen (frMailText) */
+function vgAnrede(k){ if(!k) return "Sehr geehrte Damen und Herren,"; const priv=typeof kdArt==="function"?kdArt(k)==="privat":true, an=typeof kdAnrede==="function"?kdAnrede(k):"";
+  return priv&&an&&k.nachname?(an==="Eheleute"?`Sehr geehrte Eheleute ${k.nachname2&&k.nachname2!==k.nachname?`${k.nachname} und ${k.nachname2}`:k.nachname},`:`Sehr geehrte${an==="Herr"?"r":""} ${an} ${k.nachname},`):"Sehr geehrte Damen und Herren,"; }
+/* Neue Mail in Outlook: Firmenkonto vorschlagen, Betreff = Anliegen, Text beginnt mit der Anrede (Max 16.12.2026) */
+const vgOlLink=(m,v)=>{ const k=v&&v.kundeId&&kundeOf(v.kundeId), q=[`to=${encodeURIComponent(m)}`];
+  if(v){ q.push(`subject=${encodeURIComponent(`Ihr Auftrag bei Elektro Irrgang${v.anliegen?` – ${v.anliegen}`:""}`)}`); q.push(`body=${encodeURIComponent(`${vgAnrede(k)}\n\n`)}`); }
+  if(typeof ME!=="undefined"&&/@elektro-irrgang\.de$/i.test(ME.mail||"")) q.push(`login_hint=${encodeURIComponent(ME.mail)}`);
+  return `https://outlook.office.com/mail/deeplink/compose?${q.join("&")}`; };
 function vgTKarte(v){ const a=vgAlter(v), st=Math.max(0,vgStufe(v)), t=v.s&&v.s.termin, nr=v.s&&v.s.auftrag&&v.s.auftrag.nr, nk=(v.notizen||[]).length, F=vgFotos(v), bild=F.find(d=>/^image\//.test(d.typ||"")), mail=vgKdMail(v), id=esc(v.id);
   const geist=!!(a&&a.kl==="bad"), E=vgEtiketten(v);
   let pille="";
@@ -186,7 +193,7 @@ function vgTKarte(v){ const a=vgAlter(v), st=Math.max(0,vgStufe(v)), t=v.s&&v.s.
   else if(st===3&&t&&t.datum&&!vgZu(v)){ const h=today(), kl=t.datum<h?"weg":t.datum===h?"heute":"ok"; pille=`<span class="vk-faell ${kl}">${icon("uhr")}${esc(new Date(t.datum+"T12:00").toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"}))}${t.zeit?`, ${esc(t.zeit)}`:""}</span><span class="vk-ns">Ausführung</span>`; }
   else if(!vgZu(v)&&st<4&&!(v.rahmen&&st>=2)) pille=`<span class="vk-ns">Als Nächstes: ${esc(VG_NEXT_T[st])}</span>`;
   const zeichen=[nk?`<span title="${nk} Notiz${nk>1?"en":""}">${icon("notes")}${nk}</span>`:"",F.length?`<span title="${F.length} Foto/Datei">${icon("attach")}${F.length}</span>`:"",
-    mail?`<a class="vk-olk" href="${esc(vgOlLink(mail))}" target="_blank" rel="noopener" title="Mail an ${esc(mail)} in Outlook schreiben">${vgOlSym()}</a>`:"",v.tel?`<a class="vk-olk" href="tel:${esc(String(v.tel).replace(/[^\d+]/g,""))}" title="${esc(v.tel)} anrufen">${icon("phone")}</a>`:"",
+    mail?`<a class="vk-olk" href="${esc(vgOlLink(mail,v))}" target="_blank" rel="noopener" title="Mail an ${esc(mail)} in Outlook schreiben">${vgOlSym()}</a>`:"",v.tel?`<a class="vk-olk" href="tel:${esc(String(v.tel).replace(/[^\d+]/g,""))}" title="${esc(v.tel)} anrufen">${icon("phone")}</a>`:"",
     nr?`<span class="vk-scc">SCC ${esc(nr)}</span>`:"",v.rahmen?(()=>{ const o=mlOffen(v.id).length; return o?`<span class="vk-ml">${o} Meldung${o===1?"":"en"} offen</span>`:""; })():""].join("");
   return `<div class="vk tr${geist?" geist":""}${VG_SEL===v.id?" an":""}" data-act="vgSel" data-id="${id}" role="button" tabindex="0">
     ${bild?`<span class="vk-cover"><img data-datei="${esc(bild.id)}" alt=""></span>`:""}
@@ -252,7 +259,7 @@ function vgPanel(v){ if(VG_BEARB===v.id&&vgE&&vgE.id===v.id) return vgPanelBearb
     <div class="vp-in">
       <div class="vp-schritte"${v.rahmen&&st>=2?" hidden":""}>${VG_T.map((t,i)=>{ const k=VG_S[i][0], x=v.s&&v.s[k]; if(i===1&&!x&&st>=2) return ""; return `<button type="button" class="${i<=st&&(x||i===0||i>1)?"da":""}${i===Math.max(0,st)?" jetzt":""}" data-act="vgStep" data-id="${id}" data-k="${k}" title="${esc(x?`${t}: ${(x.wer&&x.wer.name)||"–"} · ${vgZeit(x.at)}`:t)}"><i></i>${t}</button>`; }).join("")}</div>
       ${v.anliegen?`<p class="vp-an">${esc(v.anliegen)}</p>`:""}${Array.isArray(v.punkte)&&v.punkte.length>1?`<ul class="vp-pk">${v.punkte.slice(1).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
-      <div class="vp-qa">${tel?`<a class="vp-q" href="tel:${esc(tel)}">${icon("phone")}<span>${esc(v.tel)}</span></a>`:""}${vgKdMail(v)?`<a class="vp-q" href="${esc(vgOlLink(vgKdMail(v)))}" target="_blank" rel="noopener">${vgOlSym("vp-ol")}<span>In Outlook schreiben</span></a>`:""}${k?`<button class="vp-q" data-act="vgKd" data-id="${id}">${icon(kdIc(k))}<span>Kunde öffnen</span></button>`:""}${vgBau(v)?vgBauLink(vgBau(v),`${icon("baustelle")}<span>Baustelle</span>`,"vp-q"):""}${vgVonBau(v)&&vgVonBau(v)!==vgBau(v)?vgBauLink(vgVonBau(v),`${icon("baustelle")}<span>Gemeldet auf ${esc(vgKurz(vgVonBau(v).name,28))}</span>`,"vp-q"):""}</div>
+      <div class="vp-qa">${tel?`<a class="vp-q" href="tel:${esc(tel)}">${icon("phone")}<span>${esc(v.tel)}</span></a>`:""}${vgKdMail(v)?`<a class="vp-q" href="${esc(vgOlLink(vgKdMail(v),v))}" target="_blank" rel="noopener">${vgOlSym("vp-ol")}<span>In Outlook schreiben</span></a>`:""}${k?`<button class="vp-q" data-act="vgKd" data-id="${id}">${icon(kdIc(k))}<span>Kunde öffnen</span></button>`:""}${vgBau(v)?vgBauLink(vgBau(v),`${icon("baustelle")}<span>Baustelle</span>`,"vp-q"):""}${vgVonBau(v)&&vgVonBau(v)!==vgBau(v)?vgBauLink(vgVonBau(v),`${icon("baustelle")}<span>Gemeldet auf ${esc(vgKurz(vgVonBau(v).name,28))}</span>`,"vp-q"):""}</div>
       ${v.rahmen?mlAbschnitt(v):""}
       ${vgElioFlaeche(v)}
       <div class="vp-ab"><div class="vp-l">Zuständig${vgZustL(v).length>1?` · ${vgZustL(v).length} Personen`:""}</div><div class="vp-zust">${T.map(m=>`<button class="vp-pc" data-act="vgZust" data-id="${id}" data-mail="${esc(m.mail)}" aria-pressed="${vgZustHat(v,m.mail)}" title="${esc(persVoll(m.mail,m.name))}" ${vgDarfZust(v)?"":"disabled"}>${persAv(m.mail,m.name)}${esc(m.name)}</button>`).join("")}</div></div>
@@ -926,7 +933,7 @@ function vgElioSatz(v){ const st=Math.max(0,vgStufe(v)), a=vgAlter(v), nf=vgFoto
   const teile=[];
   if(v.rahmen) teile.push(ml?`${ml} Meldung${ml===1?"":"en"} offen.`:"Keine Meldung offen.");
   else teile.push(`Als Nächstes: ${VG_NEXT_T[st]||"–"}${a?` – hängt ${a.txt.replace(/^seit /,"seit ")}`:""}.`);
-  if(nf||nk) teile.push(`${nf?`${nf} Foto${nf===1?"":"s"}/Datei${nf===1?"":"en"}`:""}${nf&&nk?" und ":""}${nk?`${nk} Notiz${nk===1?"":"en"}`:""} liegen vor.`);
+  if(nf||nk) teile.push(`${nf?`${nf} Foto${nf===1?"":"s"}/Datei${nf===1?"":"en"}`:""}${nf&&nk?" und ":""}${nk?`${nk} Notiz${nk===1?"":"en"}`:""} ${(nf+nk)===1?"liegt":"liegen"} vor.`);
   if(!vgZustL(v).length) teile.push("Noch niemand zuständig.");
   return teile.join(" "); }
 function vgElioFlaeche(v){ if(typeof fnTestAn!=="function"||!fnTestAn("vgElio")) return ""; const id=esc(v.id);
