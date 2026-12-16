@@ -1220,6 +1220,13 @@ body.kopf-oben .edk-platz{display:none!important}
 .gruss-fertig{height:40px;margin-top:6px;padding:0 20px;border:0;border-radius:20px;background:var(--primary);color:var(--on-primary);font:inherit;font-size:14px;font-weight:700;cursor:pointer;flex:none}
 /* ===== Startseite Handy (16.12.2026) ===== */
 body.start-h .topbar .logo{display:none!important}
+/* Variante A (Max 16.12.2026): Logo oben, Begrüßung kleiner darunter. Zurück zur alten Begrüßung im Kopf: SH_KOPF_LOGO=false */
+body.start-h.start-logo .topbar .logo.l-hell{display:block!important;height:24px;margin-left:16px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body.start-h.start-logo .topbar .logo.l-hell{display:none!important}:root:not([data-theme="light"]) body.start-h.start-logo .topbar .logo.l-dunkel{display:block!important;height:24px;margin-left:16px}}
+:root[data-theme="dark"] body.start-h.start-logo .topbar .logo.l-hell{display:none!important}:root[data-theme="dark"] body.start-h.start-logo .topbar .logo.l-dunkel{display:block!important;height:24px;margin-left:16px}
+body.start-h.start-logo .tb-title{display:none!important}
+.sh-gruss{margin:0 4px 2px;font-size:22px;font-weight:750;letter-spacing:-.2px;line-height:1.2}
+.sh-zeile{margin-top:0!important}.sh-zeile .w-kopf{display:inline-flex!important;width:auto!important;margin:0 0 0 -2px!important;padding:0 2px!important}
 body.start-h .tb-title{visibility:visible!important;margin-left:16px!important;font-size:26px!important;font-weight:800;letter-spacing:-.3px}
 /* Kopf selbst deckend (Statusleiste am Android nimmt die Farbe oben – vorher schien der Inhalt durch und färbte sie z. B. grün); der weiche Auslauf hängt darunter */
 body.start-h .topbar,body.start-h .topbar.scrolled{background:var(--surface);box-shadow:none!important}
@@ -2080,7 +2087,7 @@ function render(){ profilAnwenden(); setTimeout(()=>{ if(typeof kalPaneKlasse===
     if(!maWieder&&ME.signedIn&&ME.admin&&nav.v!=="login"){ maWieder=true; const o=sessionStorage.getItem("irrgang_ma_offen"); if(o!==null&&nav.v==="start"&&performance.now()<30000){ teamForm=null; nav={v:"ma",id:o}; } } }catch(e){}
   const TD=topdest(), TOP=TD.map(x=>x[0]), top=TOP.includes(nav.v)&&!((nav.v==="hb"||nav.v==="nr")&&(nav.id||nav.kap))&&!(nav.v==="produkte"&&(nav.g||nav.ber)), login=nav.v==="login";
   document.body.classList.toggle("is-list",nav.v==="start"||login);
-  document.body.classList.toggle("start-h",nav.v==="start"&&!login&&istHandy());
+  document.body.classList.toggle("start-h",nav.v==="start"&&!login&&istHandy()); document.body.classList.toggle("start-logo",SH_KOPF_LOGO);
   document.body.classList.toggle("is-login",login); try{window.__elioStart=(nav.v==="start"&&!login);window.elioSync&&window.elioSync();}catch(e){}
   document.body.classList.toggle("has-nav",!login); document.body.classList.toggle("ohne-dock",!login&&!TOP.includes(nav.v)&&(["mehr","konto","meldungen","speicher","abgleich","wuensche","datenschutz"].includes(nav.v)||(typeof MEHR_SUB!=="undefined"&&!!MEHR_SUB[nav.v])));   /* Profil, Einstellungen, Benachrichtigungen: ohne Dock (iPhone) */
   $("#backBtn").hidden=top||login; $("#navbar").hidden=login; $("#tabs").hidden=true; $("#avBtn").hidden=login; $("#avBtn").classList.toggle("aktiv",nav.v==="mehr"||!!MEHR_SUB[nav.v]);
@@ -2143,7 +2150,7 @@ function startView(){
   const g=WIDE.matches?"":`<div class="gruss-z"><div class="gruss-t"><h2 class="gruss">${esc(startTitel())}</h2><p class="gruss-sub">${esc(startUnter())}</p></div>${anpK}</div>`;
   /* 13.11.2026: auch Mitarbeiter bekommen die Kachel-Startseite (vorher nur „Team heute“ + Apps) – eigene Grundausstattung, selbst anpassbar */
   /* Handy: neue Startseite (16.12.2026) – Begrüßung steht oben im Kopf statt des Logos */
-  if(istHandy()) return `<div class="narrow"><p class="gruss-sub sh-sub">${esc(startUnter())}${wKopfHTML()}</p>${typeof bfStartZeile==="function"?bfStartZeile():""}${shView()}</div>`;
+  if(istHandy()) return `<div class="narrow">${SH_KOPF_LOGO?`<h2 class="sh-gruss">${esc(startTitel())}</h2><p class="gruss-sub sh-sub sh-zeile">${esc(startUnter())}${wKopfHTML()?" · "+wKopfHTML():""}</p>`:`<p class="gruss-sub sh-sub">${esc(startUnter())}${wKopfHTML()}</p>`}${typeof bfStartZeile==="function"?bfStartZeile():""}${shView()}</div>`;
   return `<div class="narrow">${g}${typeof bfStartZeile==="function"?bfStartZeile():""}${anfVerw()?"":pinStart()+vgStartKarte()}${dashboard(kacheln)}</div>`;
   const gerZ=!DESK.matches?(()=>{ const G=live("geraete").filter(x=>!x.aus), f=G.map(gerKal).filter(k=>k&&k.s!=="ok").length;
     return `<div class="sec-lbl">Betrieb</div>${listOf([`<div class="li" role="button" tabindex="0" data-act="nav" data-v="geraete"><span class="av">${icon("geraet")}</span><span class="lt"><span class="h">Messgeräte</span><span class="s">${G.length} ${G.length===1?"Gerät":"Geräte"}${f?` · ${f} ${f===1?"braucht":"brauchen"} Kalibrierung`:""}</span></span>${icon("chev")}</div>`])}`; })():"";
@@ -2151,6 +2158,7 @@ function startView(){
   return h+`<p class="hint app-weiter">Jede App lässt sich einzeln auf den Home-Bildschirm legen: App öffnen, dann „Teilen“ → „Zum Home-Bildschirm“.</p></div>`;
 }
 const startTitel=()=>`${gruss()}${ME.ruf||ME.name?`, ${ME.ruf||ME.name}`:""}`;
+const SH_KOPF_LOGO=true;   /* Handy-Startseite: true = Logo im Kopf, Begrüßung darunter (Variante A); false = „Guten Tag, Max“ groß im Kopf (alter Stand) */
 const startUnter=()=>new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"});
 /* Kopf rechts: auf der Startseite „Anpassen“ für Chef und Büro */
 function skRechts(){
