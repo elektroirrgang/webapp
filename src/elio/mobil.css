@@ -16,11 +16,14 @@
     /* Tastatur offen: das iPhone hat die Ansicht hochgeschoben – oben Abstand (elioVP), Kopfzeile und Chat gleiten in den sichtbaren Bereich */
     html.elio-seite .elio-panel{box-sizing:border-box}
     /* Lage und Höhe gleiten im Takt der iPhone-Tastatur (gemessen: auf ~0,2 s, zu ~0,3 s, abbremsend) – siehe elioVP */
-    html.elio-seite .elio-panel{transition:top .26s cubic-bezier(.25,.75,.35,1),height .26s cubic-bezier(.25,.75,.35,1)!important}
+    /* Kurven aus Max' Aufnahme gemessen (30 Bilder/s): Tastatur auf ≈ 0,22 s fast gleichmäßig, zu ≈ 0,36 s schnell beginnend, lang auslaufend */
+    html.elio-seite .elio-panel{transition:top .36s cubic-bezier(.25,.9,.3,1),height .36s cubic-bezier(.25,.9,.3,1)!important}
+    html.elio-seite.elio-tast .elio-panel{transition:top .22s cubic-bezier(.5,.5,.5,1),height .22s cubic-bezier(.5,.5,.5,1)!important}
     html.elio-ruhig.elio-seite .elio-panel{transition:none!important}
     /* Tastatur offen: Eingabefeld so nah an der Tastatur-Leiste (Pfeile/Haken) wie diese an der Tastatur – gemessen 10,5 pt; der sichtbare Bereich
        endet schon ~10 pt über der Leiste, darum unten 0 (Max 16.12.2026: „näher an die Tastatur, oben mehr Platz“) */
-    html.elio-seite .elio-panel .elio-fuss{transition:padding-bottom .26s cubic-bezier(.25,.75,.35,1)}
+    html.elio-seite .elio-panel .elio-fuss{transition:padding-bottom .36s cubic-bezier(.25,.9,.3,1)}
+    html.elio-seite.elio-tast .elio-panel .elio-fuss{transition:padding-bottom .22s cubic-bezier(.5,.5,.5,1)}
     html.elio-seite.elio-tast .elio-panel .elio-fuss{padding-bottom:0}
     html.elio-seite .elio-back{display:none!important}
     /* fest über den ganzen Bildschirm statt 100dvh: im Home-Bildschirm-Modus rechnet iOS 100dvh um die Statusleiste (48 pt) zu kurz (Max 16.12.2026).
