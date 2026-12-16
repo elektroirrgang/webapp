@@ -228,3 +228,9 @@ document.addEventListener("touchmove",e=>{ if(e.touches&&e.touches.length>1&&e.c
   addEventListener("resize",setz); addEventListener("orientationchange",setz); addEventListener("load",setz);
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",setz); else setz();
   setTimeout(setz,500); setTimeout(setz,2000); })();
+
+/* Streifen hinter der Statusleiste als echtes Element statt html::after (Max 16.12.2026, iPhone vom Chef, iOS 27):
+   iOS legt sonst seinen weichen Verwisch-Übergang über Logo und Avatar. Ein festes, volle Breite, oben anliegendes Element
+   nimmt Safari als Kante und färbt den Rand damit ein, statt zu verwischen. */
+(function(){ const leg=()=>{ if(document.getElementById("sbleiste")||!document.body) return; const d=document.createElement("div"); d.id="sbleiste"; d.setAttribute("aria-hidden","true"); document.body.prepend(d); document.documentElement.classList.add("hat-sbleiste"); };
+  if(document.body) leg(); else document.addEventListener("DOMContentLoaded",leg); })();

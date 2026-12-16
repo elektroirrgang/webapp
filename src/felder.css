@@ -3407,3 +3407,8 @@ body.vff-an{overflow:hidden}
 .vk-ps .pav.vk-p,.vk-ps .pav{width:26px;height:26px;font-size:10.5px}
 .vk-ps>.vk-pw+.vk-pw,.vk-ps>.vk-pw+.vk-p{margin-left:-4px}
 .vk-ps>.vk-pw .pav{box-shadow:0 0 0 2px var(--surface)}
+
+/* Statusleisten-Streifen als echtes Element (kopf.js) – ersetzt html::after */
+#sbleiste{position:fixed;top:0;left:0;right:0;height:var(--sat,0px);background:var(--sb);z-index:2147483000;pointer-events:none}
+html.hat-sbleiste::after{display:none!important}
+@media (min-width:744px){#sbleiste{translate:0 var(--vvt,0px)}}
