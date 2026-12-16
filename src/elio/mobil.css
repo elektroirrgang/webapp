@@ -334,9 +334,14 @@
     html.elio-iphone .elio-keyk b{font-size:calc(var(--kk) * .44)}
     html.elio-iphone .elio-keyk small{font-size:9px}
     html.elio-iphone .elio-keyk:active{background:color-mix(in srgb,var(--on-surface) 18%,var(--surface))}
-    html.elio-iphone .elio-keysfuss{justify-content:flex-end;margin-top:4px}
-    html.elio-iphone .elio-keysback{height:40px}
-    html.elio-iphone .elio-keypad{bottom:calc(226px + env(safe-area-inset-bottom,0px))}
+    .elio-keystern,.elio-keyloe{display:none!important}
+    /* iPhone: unterste Reihe * (gedrückt halten #) · 0 · Löschen – das Löschen sitzt rechts statt einzeln darunter */
+    html.elio-iphone .elio-keyk[data-k="*"]:not(.elio-keystern),html.elio-iphone .elio-keyk[data-k="#"],html.elio-iphone .elio-keysfuss{display:none!important}
+    html.elio-iphone .elio-keystern,html.elio-iphone .elio-keyloe{display:flex!important}
+    html.elio-iphone .elio-keystern{order:1}html.elio-iphone .elio-keyk[data-k="0"]{order:2}html.elio-iphone .elio-keyloe{order:3;background:none!important;outline:0!important;color:var(--on-surface)}
+    html.elio-iphone .elio-keyloe svg{width:calc(var(--kk) * .38);height:calc(var(--kk) * .38)}
+    html.elio-iphone .elio-keystern small{font-size:14px;letter-spacing:0;margin-top:0}
+    html.elio-iphone .elio-keypad{bottom:calc(252px + env(safe-area-inset-bottom,0px))}
     .elio-slk{display:none}
     html.elio-iphone #elio-panel .elio-dm-slash .elio-sln{display:none}html.elio-iphone #elio-panel .elio-dm-slash .elio-slk{display:inline}
     /* Anruf-Pille (iPhone, Max 16.12.2026): klein mittig zwischen Seitenleiste und X, mit Kontur; erst angetippt wird sie zur großen Leiste */

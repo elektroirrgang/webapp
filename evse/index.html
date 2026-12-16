@@ -17261,9 +17261,14 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     html:where(:not(.elio-popout)).elio-iphone .elio-keyk b {font-size:calc(var(--kk) * .44)}
     html:where(:not(.elio-popout)).elio-iphone .elio-keyk small {font-size:9px}
     html:where(:not(.elio-popout)).elio-iphone .elio-keyk:active {background:color-mix(in srgb,var(--on-surface) 18%,var(--surface))}
-    html:where(:not(.elio-popout)).elio-iphone .elio-keysfuss {justify-content:flex-end;margin-top:4px}
-    html:where(:not(.elio-popout)).elio-iphone .elio-keysback {height:40px}
-    html:where(:not(.elio-popout)).elio-iphone .elio-keypad {bottom:calc(226px + env(safe-area-inset-bottom,0px))}
+    :where(html:not(.elio-popout)) .elio-keystern,:where(html:not(.elio-popout)) .elio-keyloe {display:none!important}
+    /* iPhone: unterste Reihe * (gedrückt halten #) · 0 · Löschen – das Löschen sitzt rechts statt einzeln darunter */
+    html:where(:not(.elio-popout)).elio-iphone .elio-keyk[data-k="*"]:not(.elio-keystern),html:where(:not(.elio-popout)).elio-iphone .elio-keyk[data-k="#"],html:where(:not(.elio-popout)).elio-iphone .elio-keysfuss {display:none!important}
+    html:where(:not(.elio-popout)).elio-iphone .elio-keystern,html:where(:not(.elio-popout)).elio-iphone .elio-keyloe {display:flex!important}
+    html:where(:not(.elio-popout)).elio-iphone .elio-keystern {order:1}html:where(:not(.elio-popout)).elio-iphone .elio-keyk[data-k="0"] {order:2}html:where(:not(.elio-popout)).elio-iphone .elio-keyloe {order:3;background:none!important;outline:0!important;color:var(--on-surface)}
+    html:where(:not(.elio-popout)).elio-iphone .elio-keyloe svg {width:calc(var(--kk) * .38);height:calc(var(--kk) * .38)}
+    html:where(:not(.elio-popout)).elio-iphone .elio-keystern small {font-size:14px;letter-spacing:0;margin-top:0}
+    html:where(:not(.elio-popout)).elio-iphone .elio-keypad {bottom:calc(252px + env(safe-area-inset-bottom,0px))}
     :where(html:not(.elio-popout)) .elio-slk {display:none}
     html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-dm-slash .elio-sln {display:none}html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-dm-slash .elio-slk {display:inline}
     /* Anruf-Pille (iPhone, Max 16.12.2026): klein mittig zwischen Seitenleiste und X, mit Kontur; erst angetippt wird sie zur großen Leiste */
@@ -18681,7 +18686,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       </div>
       <div class="elio-keypad">
         <div class="elio-keys" id="elio-keys">
-          <div class="elio-keysgrid">${[["1",""],["2","ABC"],["3","DEF"],["4","GHI"],["5","JKL"],["6","MNO"],["7","PQRS"],["8","TUV"],["9","WXYZ"],["*",""],["0","+"],["#",""]].map(([k,l])=>`<button class="elio-keyk" data-elio="keyk" data-k="${k}"><b>${k}</b>${l?`<small>${l}</small>`:""}</button>`).join("")}</div>
+          <div class="elio-keysgrid">${[["1",""],["2","ABC"],["3","DEF"],["4","GHI"],["5","JKL"],["6","MNO"],["7","PQRS"],["8","TUV"],["9","WXYZ"],["*",""],["0","+"],["#",""]].map(([k,l])=>`<button class="elio-keyk" data-elio="keyk" data-k="${k}"><b>${k}</b>${l?`<small>${l}</small>`:""}</button>`).join("")}<button class="elio-keyk elio-keystern" data-elio="keyk" data-k="*" data-lang="#" aria-label="Stern, gedrückt halten für Raute"><b>*</b><small>#</small></button><button class="elio-keyk elio-keyloe" data-elio="keyback" aria-label="Löschen">${BACK}</button></div>
           <div class="elio-keysfuss"><button class="elio-keysback" data-elio="keyback" aria-label="Löschen">${BACK}</button></div>
         </div>
       </div>
@@ -18734,6 +18739,10 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   function elioKeyDisp(){ const d=document.getElementById("elio-keysdisp"); if(d) d.textContent=ELIO.call.code||""; }
   function elioKey(k){ if(!ELIO.call||!k) return; ELIO.call.code=((ELIO.call.code||"")+k).slice(-20); elioKeyDisp();
     const fn=ELIO_CODES[ELIO.call.code]; if(typeof fn==="function"){ try{ fn(); }catch(e){} ELIO.call.code=""; elioKeyDisp(); } }
+  /* iPhone (Max 16.12.2026): * und # in einer Taste – tippen = *, gedrückt halten = # */
+  document.addEventListener("pointerdown",e=>{ const t=e.target.closest&&e.target.closest(".elio-keyk[data-lang]"); if(!t) return; clearTimeout(t._lt); t._lang=0;
+    t._lt=setTimeout(()=>{ t._lang=1; elioKey(t.dataset.lang); try{ navigator.vibrate&&navigator.vibrate(10); }catch(x){} },450);
+    const weg=()=>{ clearTimeout(t._lt); removeEventListener("pointerup",weg,true); removeEventListener("pointercancel",weg,true); }; addEventListener("pointerup",weg,true); addEventListener("pointercancel",weg,true); },true);
   function elioKeyBack(){ if(!ELIO.call) return; ELIO.call.code=(ELIO.call.code||"").slice(0,-1); elioKeyDisp(); }
   function elioDevUm(){ let on=false; try{ on=localStorage.getItem("elio_dev")!=="1"; localStorage.setItem("elio_dev",on?"1":"0"); }catch(e){} elioEinstGeaendert(); return on; }
   /* Sprachausgabe (Browser-TTS) – Test, ob Elio auf dem Gerät sprechen kann. Später ggf. über Nexilo-Stimme ersetzen. */
@@ -24473,7 +24482,7 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
     if(a==="callmute"){ elioCallMute(); return; }
     if(a==="callspk"){ elioCallSpk(); return; }
     if(a==="callkeys"){ elioCallKeys(); return; }
-    if(a==="keyk"){ elioKey(t.dataset.k); return; }
+    if(a==="keyk"){ if(t._lang){ t._lang=0; return; } elioKey(t.dataset.k); return; }
     if(a==="keyback"){ elioKeyBack(); return; }
     if(a==="callend"){ elioCallEnd(); return; }
     if(a==="vtauf"){ elioZu(); if(typeof vtOeffnen==="function") vtOeffnen(t.dataset.g,t.dataset.id); else if(typeof go==="function") go({v:"vt",g:t.dataset.g,id:t.dataset.id}); return; }
