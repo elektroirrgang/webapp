@@ -3130,9 +3130,9 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(a==="plugsoon"){ elioPlugBald(); return; }
     if(a==="popzu"){ elioPop(null); return; }
     if(a==="fin") return;
-    if(a==="aufwandauf"){ const m=document.getElementById("elio-mod"); if(m){ m.classList.add("unter"); m.scrollTop=0; } return; }
-    if(a==="aufwandzu"){ const m=document.getElementById("elio-mod"); if(m) m.classList.remove("unter"); return; }
-    if(a==="aufwand"){ try{ localStorage.setItem("elio_aufwand",t.dataset.w); }catch(e){} elioModMehrNeu(); const m=document.getElementById("elio-mod"); if(m) setTimeout(()=>m.classList.remove("unter"),160); return; }
+    if(a==="aufwandauf"){ const m=document.getElementById("elio-mod"); if(m){ elioBlattWechsel(m,()=>m.classList.add("unter")); m.scrollTop=0; } return; }
+    if(a==="aufwandzu"){ const m=document.getElementById("elio-mod"); if(m) elioBlattWechsel(m,()=>m.classList.remove("unter")); return; }
+    if(a==="aufwand"){ try{ localStorage.setItem("elio_aufwand",t.dataset.w); }catch(e){} elioModMehrNeu(); const m=document.getElementById("elio-mod"); if(m) setTimeout(()=>elioBlattWechsel(m,()=>m.classList.remove("unter")),160); return; }
     if(a==="leeren"){ elioDMenuZu(); elioLeeren(); return; }
     if(a==="chat"){ elioChatOeffnen(t.dataset.id); return; }
     if(a==="chatmenu"){ if(e.stopPropagation) e.stopPropagation(); ELIO._cm={id:t.dataset.id,wo:t.dataset.wo||"rest"}; elioSlMenu("cm",elioChatMenuHTML(t.dataset.id,t.dataset.wo||"rest"),t); return; }
@@ -3257,6 +3257,9 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   function elioBlattGross(S){ if(S.classList.contains("gross")) return; const h0=S.getBoundingClientRect().height; S.classList.add("gross"); elioBlattHoehe(S,h0,false); void S.offsetHeight; elioBlattHoehe(S,elioBlattZiel(S),true); }
   function elioBlattNormal(S){ const h0=S.getBoundingClientRect().height; elioBlattReset(S); const hn=S.getBoundingClientRect().height; elioBlattHoehe(S,h0,false); void S.offsetHeight; elioBlattHoehe(S,hn,true);
     setTimeout(()=>{ if(!S.classList.contains("gross")) elioBlattReset(S); },360); }
+  /* Ansicht im Blatt wechseln (Modell ↔ Aufwand): Höhe gleitet statt zu springen (Max 16.12.2026) */
+  function elioBlattWechsel(S,fn){ if(S.classList.contains("gross")||elioRuhig()){ fn(); return; } const h0=S.getBoundingClientRect().height; fn(); const h1=S.getBoundingClientRect().height;
+    if(Math.abs(h1-h0)<2) return; elioBlattHoehe(S,h0,false); void S.offsetHeight; elioBlattHoehe(S,h1,true); clearTimeout(S._wT); S._wT=setTimeout(()=>{ if(!S.classList.contains("gross")) elioBlattReset(S); },360); }
   function elioBlattZu(S){ const h=S.getBoundingClientRect().height; S.style.setProperty("transition","transform .24s cubic-bezier(.3,.6,.4,1)","important"); S.style.setProperty("transform",`translateY(${h}px)`,"important");
     setTimeout(()=>{ if(S.id==="elio-dmenu") elioDMenuZu(); else elioPop(null); elioBlattReset(S); },230); }
   document.addEventListener("touchstart",e=>{ BZ.S=null; const S=elioBlatt(e.target); if(!S||(e.touches&&e.touches.length>1)) return; const t=e.touches[0];
