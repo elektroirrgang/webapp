@@ -106,7 +106,7 @@ const VG_PC=matchMedia("(min-width:1024px)"), vgWide=()=>typeof WIDE!=="undefine
 /* PC (16.12.2026, Max): Liste gibt es am großen Bildschirm nicht; Standard fürs Büro die Tafel, für Mitarbeiter die Plantafel */
 const vgDesk=()=>typeof DESK!=="undefined"&&DESK.matches&&VG_PC.matches;
 /* Trennung (Max 16.12.2026): Uhrzeiten-Raster gibt es nur im Kalender – Aufträge haben Tafel, Tabelle, Plantafel (Büro) und „Meine Aufträge“ (Mitarbeiter, Standard für sie auf allen Geräten) */
-const vgAnsicht=()=>{ let a=META.vgAnsicht||(!anfVerw()?"meine":vgDesk()?"tafel":VG_PC.matches?"tabelle":vgWide()?"tafel":"liste"); if(a==="woche"||a==="stunden") a="meine"; if(a==="liste"&&vgDesk()) a=anfVerw()?"tafel":"meine"; if(["tabelle","plan"].includes(a)&&!VG_PC.matches) a=vgWide()?"tafel":"liste"; return a; };
+const vgAnsicht=()=>{ let a=META.vgAnsicht||(anfVerw()?"tafel":"meine");   /* Standard (Max 16.12.2026): Chef/Büro Tafel, Mitarbeiter „Meine Aufträge“ – auf allen Geräten */ if(a==="woche"||a==="stunden") a="meine"; if(a==="liste"&&vgDesk()) a=anfVerw()?"tafel":"meine"; if(["tabelle","plan"].includes(a)&&!VG_PC.matches) a=vgWide()?"tafel":"liste"; return a; };
 /* Zuständig: mehrere Personen möglich (v.zustAlle); v.zust bleibt die erste – für ältere App-Stände auf anderen Geräten */
 const vgZustL=v=>Array.isArray(v.zustAlle)?v.zustAlle.filter(Boolean):(v.zust?[v.zust]:[]);
 const vgZustIch=v=>vgZustL(v).some(p=>vgIstIch(p));
