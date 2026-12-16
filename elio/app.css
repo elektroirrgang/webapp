@@ -3512,13 +3512,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     html body nav.navbar.zieht .nav-item.nav-ziel{color:var(--on-sec-c)}
     /* Max 03.12.2026 (nach Versuchen mit „+“ neben dem Dock und 4 Bereichen): wieder 5 Bereiche über die volle Breite,
        das „+“ schwebt rechts darüber – klein und ruhig: rund, in Dockfarbe, nur das Plus in Irrgang-Rot. Beim Scrollen wird das Dock flacher, das „+“ rutscht mit. */
-    html body.has-nav .fab,html body .fab{bottom:calc(var(--dock-u) + 64px + 12px)!important;right:max(16px,calc(env(safe-area-inset-right,0px) + 16px))!important;left:auto!important;
-      width:52px!important;height:52px;padding:0!important;gap:0;border-radius:26px;justify-content:center;font-size:16px;
-      background:var(--dock)!important;color:var(--brand,#E11D2F)!important;box-shadow:0 6px 18px rgba(0,0,0,.2),0 1px 3px rgba(0,0,0,.12);
-      outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;
+    /* Max 16.12.2026 (Variante B): „+“ und Elio-Knopf gleich – rot gefüllt, weißes Symbol, 56 pt, und genau mittig über dem
+       letzten Dock-Eintrag (--dock-mitte-r misst kopf.js an der echten Position, Rückfall: rechts 16 pt) */
+    html body.has-nav .fab,html body .fab{bottom:calc(var(--dock-u) + 64px + 12px)!important;right:calc(var(--dock-mitte-r,44px) - 28px)!important;left:auto!important;
+      width:56px!important;height:56px;padding:0!important;gap:0;border-radius:18px;justify-content:center;font-size:16px;
+      background:var(--fab,#E11D2F)!important;color:var(--on-fab,#fff)!important;box-shadow:var(--e3,0 6px 18px rgba(0,0,0,.28))!important;outline:0;
       transition:bottom .38s cubic-bezier(.32,.72,0,1),opacity .22s,scale .38s cubic-bezier(.32,.72,0,1)!important}
-    /* Elio-Knopf über dem Dock: genau an der Stelle vom „+“ (Max 16.12.2026: stand 33 pt höher) */
-    html body .elio-fab{bottom:calc(var(--dock-u) + 64px + 12px)!important;right:max(16px,calc(env(safe-area-inset-right,0px) + 16px))!important}
+    /* Elio-Knopf über dem Dock: genau an der Stelle vom „+“ */
+    html body .elio-fab{bottom:calc(var(--dock-u) + 64px + 12px)!important;right:calc(var(--dock-mitte-r,44px) - 28px)!important}
     html body .fab>span{display:none}
     html body .fab .ic{width:26px;height:26px}
     /* „+“ verschwindet/erscheint weich statt hart */
@@ -3531,7 +3532,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     @media (max-width:389px){
       html body nav.navbar{left:max(10px,calc(env(safe-area-inset-left,0px) + 10px))!important;right:max(10px,calc(env(safe-area-inset-right,0px) + 10px))!important}
       html body nav.navbar .nav-item{padding:0;letter-spacing:-.02em}
-      html body.has-nav .fab,html body .fab,html body .elio-fab{right:max(10px,calc(env(safe-area-inset-right,0px) + 10px))!important}
+      html body.has-nav .fab,html body .fab,html body .elio-fab{right:calc(var(--dock-mitte-r,38px) - 28px)!important}
     }
   }
 }
