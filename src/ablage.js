@@ -98,14 +98,16 @@ async function kdUnter(kid,segs,pruefen){
   if(META.sync.root){ META.sync.root.folders=SY.folders; metaSave(); }
   return {drive:o.drive,item:p}; }
 /* Hochladen in den Kundenordner; rest = [...Ordner, Dateiname]. konflikt: "replace" (Protokolle) oder "rename" (Dateien). Gibt das SharePoint-Element zurück */
-async function kdHoch(kid,rest,blob,konflikt){
-  const segs=rest.slice(0,-1), name=rest[rest.length-1];
-  const los=async o=>{ const base=`/drives/${o.drive}/items/${o.item}:/${encodeURIComponent(name)}:`;
+/* Datei in einen SharePoint-Ordner {drive,item} hochladen (auch große Dateien in Stücken) – auch für eigene Ordner der Bibliothek */
+async function spHochIn(o,name,blob,konflikt){ const base=`/drives/${o.drive}/items/${o.item}:/${encodeURIComponent(name)}:`;
     if(blob.size<3.5*1048576) return g(`${base}/content?@microsoft.graph.conflictBehavior=${konflikt}`,{method:"PUT",headers:{"Content-Type":blob.type||"application/octet-stream"},body:blob});
     const s=await g(`${base}/createUploadSession`,{method:"POST",headers:KD_JSON,body:JSON.stringify({item:{"@microsoft.graph.conflictBehavior":konflikt}})}); if(!s.ok) return s;
     const url=(await s.json()).uploadUrl, CH=320*1024*10; let r=null;
     for(let i=0;i<blob.size;i+=CH){ const part=blob.slice(i,Math.min(i+CH,blob.size)); r=await fetch(url,{method:"PUT",headers:{"Content-Range":`bytes ${i}-${i+part.size-1}/${blob.size}`},body:part}); if(!r.ok&&r.status!==202) return r; }
-    return r; };
+    return r; }
+async function kdHoch(kid,rest,blob,konflikt){
+  const segs=rest.slice(0,-1), name=rest[rest.length-1];
+  const los=o=>spHochIn(o,name,blob,konflikt);
   let o=await kdUnter(kid,segs); if(!o) return null; let r=await los(o);
   if(r.status===404){ Object.keys(SY.folders).forEach(k=>{ if(k.startsWith("kd:")) delete SY.folders[k]; }); o=await kdUnter(kid,segs,true); r=await los(o); } /* Ordner in SharePoint gelöscht */
   if(!r.ok) throw kdFehler(r); return r.json(); }
