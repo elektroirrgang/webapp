@@ -3208,6 +3208,11 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     const b=e.changedTouches&&e.changedTouches[0], ein=document.getElementById("elio-ein"); if(!ein||!b) return;
     if(Math.abs(b.clientX-s.x)>14||Math.abs(b.clientY-s.y)>14||Date.now()-s.t>650) return;
     if(e.cancelable) e.preventDefault(); try{ ein.focus({preventScroll:true}); }catch(x){ ein.focus(); } },{passive:false,capture:true});
+  /* Tastatur bleibt offen, wenn man bei offenem Eingabefeld auf „+“, Modell, Mikrofon oder einen Menüeintrag tippt (Max 16.12.2026) –
+     das iPhone nimmt sonst beim Tippen auf einen Knopf den Fokus aus dem Feld. Der Klick selbst läuft normal weiter. */
+  document.addEventListener("mousedown",e=>{ if(!document.documentElement.classList.contains("elio-seite")) return; const a=document.activeElement, t=e.target;
+    if(!a||a.id!=="elio-ein"||!t||!t.closest||t===a) return; if(t.closest("input,textarea,select,[contenteditable]")) return;
+    if(t.closest("#elio-panel .elio-fuss,#elio-panel .elio-pop,#elio-panel .elio-popback,#elio-panel .elio-dmenu")) e.preventDefault(); },true);
   const elioTippFeld=e=>{ const t=e.target; return !!t&&!!t.closest&&!!t.closest("#elio-panel")&&(t.tagName==="TEXTAREA"||t.tagName==="INPUT"||t.isContentEditable); };
   document.addEventListener("focusin",e=>{ if(document.documentElement.classList.contains("elio-seite")&&elioTippFeld(e)) elioVPZiehen(); });
   document.addEventListener("focusout",e=>{ if(document.documentElement.classList.contains("elio-seite")&&elioTippFeld(e)) setTimeout(elioVPZiehen,0); });
