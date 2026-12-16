@@ -474,7 +474,7 @@ button.vg-z{cursor:pointer;-webkit-tap-highlight-color:transparent} button.vg-z:
 .vp-notiz .tf{flex:1}
 .vp-notiz .tf input{height:48px!important;padding:12px 16px!important;border-radius:24px!important}
 .vp-notiz .tf label{display:none}
-.vp-senden{width:44px;height:44px;border:0;border-radius:50%;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.vp-senden{width:44px;height:44px;border:0;border-radius:50%;background:var(--sc-highest);color:var(--on-surface);display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
 .vp-senden .ic{width:20px;height:20px}
 .vp-fuss{display:flex;align-items:center;gap:8px;padding:8px 16px 16px 22px;flex:none}   /* Symbole links in einer Flucht mit dem Inhalt (Max 16.12.2026) */
 .vp-fuss .btn-text{padding-left:10px;padding-right:10px;white-space:nowrap}
