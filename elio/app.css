@@ -1800,6 +1800,7 @@ button.vg-z{cursor:pointer;-webkit-tap-highlight-color:transparent} button.vg-z:
 @media (max-width:1023.98px){body:has(#dlg:not([hidden])) .vp{z-index:40}}
 .vp-kopf{display:flex;align-items:center;gap:10px;padding:18px 14px 10px 22px;flex:none}
 .vp-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.vp-kopf:has(.vp-zurueck){padding-left:12px}   /* Zurück-Pfeil im Bearbeiten (Max 16.12.2026) */
 .vp-t b{font-size:20px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vp-t small{font-size:13px;color:var(--on-sv)}
 .vp-zu{width:40px;height:40px;border:0;border-radius:50%;background:var(--feld);color:var(--on-surface);display:grid;place-items:center;cursor:pointer;flex:none;padding:0}

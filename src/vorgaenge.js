@@ -238,8 +238,8 @@ function vgPanelBearb(v){ const id=v?esc(v.id):"", wert=x=>{ const e=document.ge
   const W={kunde:wert("f_vgKunde"),tel:wert("f_vgTel"),roh:wert("f_vgAnliegen")}, roh=vgE.roh;
   setTimeout(vgdAuswerten,0);
   return `<aside class="vp vp-bearb${!v&&!document.querySelector(".vp")?" ein":""}" role="dialog" aria-label="${v?`Auftrag ${esc(vgKunde(v))} bearbeiten`:"Neuer Vorgang"}"><div class="vp-griff" title="Breite ändern"></div>
-    <div class="vp-kopf"><div class="vp-t"><b>${v?esc(vgKunde(v)):"Neuer Vorgang"}</b>${v?"<small>Bearbeiten</small>":""}</div>
-      <button class="vp-zu" data-act="vgBearbZu" aria-label="Abbrechen" title="Abbrechen">${icon("close")}</button></div>
+    <div class="vp-kopf">${v?`<button class="vp-zu vp-zurueck" data-act="vgBearbZu" aria-label="Zurück zum Auftrag" title="Zurück zum Auftrag (ohne Speichern)">${icon("back")}</button>`:""}<div class="vp-t"><b>${v?esc(vgKunde(v)):"Neuer Vorgang"}</b>${v?"<small>Bearbeiten</small>":""}</div>
+      <button class="vp-zu" data-act="vgSelZu" aria-label="Schließen" title="Schließen">${icon("close")}</button></div>
     <div class="vp-in">${vgdForm(v,roh,W)}</div>
     <div class="vp-fuss">${v&&vgDarfLoeschen(v)?`<button class="vp-zu" data-act="vgDelFrage" data-id="${id}" aria-label="Löschen" title="Löschen">${icon("del")}</button>`:""}<span style="flex:1"></span>
       <button class="btn-text" data-act="vgBearbZu">Abbrechen</button><button class="vp-weiter" data-act="vgSpeichern">${v?"Speichern":"Anlegen"}</button></div>
