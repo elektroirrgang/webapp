@@ -60,7 +60,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.500">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.501">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -1704,7 +1704,7 @@ body .search,body .ec-seg,body .kb-seg{background:var(--bedien)}
 .bb-ez{display:flex;flex-direction:column} .bb-ez small{font-size:12px;color:var(--on-sv)} .bb-ez span{font-size:15px;color:var(--on-surface);overflow-wrap:anywhere}
 @media (max-width:480px){.bb-eig{flex-direction:column;align-items:center}.bb-el{width:100%}}
 .bb-mk{border:0;background:none;padding:4px;cursor:pointer;width:100%;max-width:156px;border-radius:18px;-webkit-tap-highlight-color:transparent}
-.bb-fneu .bb-mk{position:relative}.bb-fneu .bb-mappe{opacity:.55}.bb-fplus{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:var(--sc-highest);display:grid;place-items:center;color:var(--on-surface)}.bb-fplus .ic{width:22px;height:22px}   /* „Neuer Ordner“ im Bereich Firma (Max 16.12.2026) */
+
 .bb-mk:active .bb-mappe{opacity:.85}
 @media (hover:hover) and (pointer:fine){:where(html:not(.per-finger)) .bb-mk:hover .bb-mappe{opacity:.94}}
 .bb-mappe{display:block;width:100%;height:auto} /* kein CSS-Filter: Safari ließ damit beim Seitenwechsel Reste stehen – Schatten ist im Bild gezeichnet */
@@ -19875,7 +19875,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.500 · 16.12.2026";
+const APP_VERSION="1.97.501 · 16.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -22022,9 +22022,8 @@ function bbFAlle(){ return DB.einstellungen?[...DB.einstellungen.values()].filte
 const bbFRec=k=>DB.einstellungen&&String(k||"").startsWith("f:")?DB.einstellungen.get(String(k).slice(2)):null;
 const bbFSub=r=>[r.sicht==="ich"?"Nur ich":r.sicht==="personen"?`${(r.personen||[]).length} ${(r.personen||[]).length===1?"Person":"Personen"}`:"Alle",r.geschuetzt?"geschützt":""].filter(Boolean).join(" · ");
 /* Abschnitt „Firma“ oben in der Ordner-Ansicht */
-function bbFAbschnitt(mappe){ const F=bbFAlle();
-  const neu=`<div class="bb-m bb-fneu"><button class="bb-mk" data-act="bbFNeu" aria-label="Neuer Ordner">${bbOrdnerBild("papier","")}<span class="bb-fplus">${bbIc("bbOrdNeu")}</span></button><div class="bb-mn"><button class="bb-mt" data-act="bbFNeu">Neuer Ordner</button></div></div>`;
-  return `<div class="sec-lbl">Firma</div><div class="bb-oraster">${F.map(r=>mappe(`data-k="f:${esc(r.id)}"`,r.name,bbFSub(r),(c=>c?c.dateien.length+c.ordner.length:null)(BB_SP.get(bbSpKey("f:"+r.id,[]))),0,{farbe:(r.ordner&&r.ordner.farbe)||"papier",sym:r.ordner&&r.ordner.sym&&r.ordner.sym!=="ohne"?r.ordner.sym:r.geschuetzt?"bbSchloss":""},true)).join("")}${neu}</div><div class="sec-lbl">Kunden</div>`; }
+function bbFAbschnitt(mappe){ const F=bbFAlle();   /* „Neuer Ordner“ als Abschnitts-Plus wie überall in der App (Max 16.12.2026, Variante A) */
+  return `<div class="sec-row"><div class="sec-lbl">Firma</div><span class="ab-btns"><button class="ab-ic" data-act="bbFNeu" aria-label="Neuer Ordner" title="Neuer Ordner">${icon("add")}</button></span></div>${F.length?`<div class="bb-oraster">${F.map(r=>mappe(`data-k="f:${esc(r.id)}"`,r.name,bbFSub(r),(c=>c?c.dateien.length+c.ordner.length:null)(BB_SP.get(bbSpKey("f:"+r.id,[]))),0,{farbe:(r.ordner&&r.ordner.farbe)||"papier",sym:r.ordner&&r.ordner.sym&&r.ordner.sym!=="ohne"?r.ordner.sym:r.geschuetzt?"bbSchloss":""},true)).join("")}</div>`:`<p class="meta">Noch keine eigenen Ordner – über das Plus rechts anlegen, z. B. Mitarbeiter, Vorlagen oder Fahrzeuge.</p>`}<div class="sec-lbl">Kunden</div>`; }
 /* Inhalt eines eigenen Ordners */
 function bbFOrdner(r,zeile){ const key=bbSpKey("f:"+r.id,[]), c=BB_SP.get(key), an=typeof kdAn==="function"&&kdAn();
   if(an&&r.item&&(!c||Date.now()-c.t>60000)) bbFLaden(r);
