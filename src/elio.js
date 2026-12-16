@@ -1427,7 +1427,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     const t=x.zeit?new Date(x.zeit):null, zeit=t?(new Date().toDateString()===t.toDateString()?`heute ${t.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}`:t.toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})):"noch nie";
     const z={ok:"ok",sync:"läuft",fehler:"fehler",lokal:"offline"}[x.s]||"offline";
     const K={ok:["Abgeglichen","cloud",`Zuletzt ${zeit} · alles hochgeladen`],"läuft":["Wird abgeglichen …","sync","Neue Daten werden geholt"],
-      offline:["Nicht verbunden","aus","Zum Abgleichen eine App (z. B. die Übersicht) offen und angemeldet lassen"],fehler:["Abgleich fehlgeschlagen","warn",`${x.f||"Unbekannter Fehler"} · tippen zum Wiederholen`]}[z];
+      offline:["Nicht verbunden","aus","Zum Abgleichen eine App (z. B. die Übersicht) offen und angemeldet lassen"],fehler:["Abgleich fehlgeschlagen","warn",`${typeof syncFehlerText==="function"?syncFehlerText(x.f):(x.f||"Unbekannter Fehler")} · tippen zum Wiederholen`]}[z];
     return `<button type="button" class="sync-k" id="elio-synck" data-z="${z}" data-elio="abgleich" aria-live="polite"><span class="sync-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[K[1]]||""}"/></svg></span>
       <span class="sync-t"><b>${K[0]}</b><small>${esc0(K[2])}</small></span>${z==="läuft"?"":`<span class="sync-los" data-elio="abgleich" role="button">Abgleichen</span>`}</button>`; }
   function elioEinstAppHTML(){ const mod=elioModell(), ver=(typeof APP_VERSION!=="undefined")?APP_VERSION:"";

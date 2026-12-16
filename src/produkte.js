@@ -447,10 +447,10 @@ let PD_ED=null;
 function pdBearbDlg(id){ const p=id?pdAlle({mitAus:true}).find(x=>x.id===id):null, voll=pdDarf();
   if(p&&!pdDarfP(p)){ toast("Zum Ändern bitte anmelden"); return; }
   PD_ED={id:p?p.id:null,ber:voll?[...((p&&p.ber)||[])]:["material"]}; const v=k=>p&&p[k]!=null?String(p[k]).replace(/^(\d+)\.(\d+)$/,"$1,$2"):"", nr=b=>{ const n=p&&(p.nrn||[]).find(x=>x.bei===b); return n?n.nr:""; };
-  dialog(p?"Bauteil bearbeiten":"Neues Bauteil",`<div class="fg1 pd-ed">
+  dialog(p?"Produkt bearbeiten":"Neues Produkt",`<div class="fg1 pd-ed">
     <div class="pd-2">${tf("pdH","Hersteller",v("h"),{form:true,ph:"z. B. Hager"})}${tf("pdNr","Artikelnummer",v("nr"),{form:true,ph:"z. B. MBN116"})}</div>
     ${tf("pdName","Bezeichnung",v("name"),{form:true,ph:"z. B. LS-Schalter B16 1-polig"})}${tf("pdKat","Kategorie",v("kat"),{form:true,ph:"z. B. Leitungsschutzschalter"})}
-    <div class="lbl">Bereiche – wo das Bauteil erscheint</div><div class="kxk-f pd-ber">${PD_BER.filter(([b])=>voll||b==="material").map(([b,t])=>`<button type="button" class="kxk-c chip" data-act="pdBer" data-v="${b}" aria-pressed="${PD_ED.ber.includes(b)}">${t}</button>`).join("")}</div>
+    <div class="lbl">Bereiche – wo das Produkt erscheint</div><div class="kxk-f pd-ber">${PD_BER.filter(([b])=>voll||b==="material").map(([b,t])=>`<button type="button" class="kxk-c chip" data-act="pdBer" data-v="${b}" aria-pressed="${PD_ED.ber.includes(b)}">${t}</button>`).join("")}</div>
     <div class="pd-3">${tf("pdTe","Breite (TE)",v("te"),{form:true,im:"decimal"})}${tf("pdKan","Kanäle",v("kan"),{form:true,im:"numeric"})}${tf("pdMa","Busstrom (mA)",v("ma"),{form:true,im:"decimal"})}</div>
     <div class="pd-3">${tf("pdKw","Leistung (kW)",v("kw"),{form:true,im:"decimal"})}${tf("pdEinheit","Einheit",v("einheit"),{form:true,ph:"Stück"})}${tf("pdSon","Sonepar-Nr.",nr("Sonepar"),{form:true})}</div>
     <div class="pd-2">${tf("pdEfg","EFG-Nr.",nr("EFG"),{form:true})}${tf("pdGae","Gäfgen-Nr.",nr("Gäfgen"),{form:true})}</div>
@@ -475,9 +475,9 @@ function pdOk(){ const F=formVals(), z=k=>String(F[k]||"").trim(), num=k=>{ cons
   if(!name){ toast("Bitte eine Bezeichnung eingeben"); return; } if(!pdDarf()) PD_ED.ber=["material"]; if(!PD_ED.ber.length){ toast("Bitte mindestens einen Bereich wählen"); return; }
   const nrn=[["Sonepar","pdSon"],["EFG","pdEfg"],["Gäfgen","pdGae"]].map(([bei,k])=>({bei,nr:z(k)})).filter(n=>n.nr);
   const w={h,nr,name,kat:z("pdKat"),ber:PD_ED.ber,te:num("pdTe"),kan:num("pdKan"),ma:num("pdMa"),kw:num("pdKw"),einheit:z("pdEinheit"),bild:z("pdBild"),notiz:z("pdNotiz"),nrn};
-  if(!p){ const id=h&&nr?`${h}:${nr}`:`eigen:${uid()}`; if(pdAlle({mitAus:true}).some(x=>x.id===id||(h&&nr&&x.h===h&&pdKeyNr(x.nr)===pdKeyNr(nr)))){ toast("Dieses Bauteil gibt es schon – bitte dort bearbeiten"); return; }
+  if(!p){ const id=h&&nr?`${h}:${nr}`:`eigen:${uid()}`; if(pdAlle({mitAus:true}).some(x=>x.id===id||(h&&nr&&x.h===h&&pdKeyNr(x.nr)===pdKeyNr(nr)))){ toast("Dieses Produkt gibt es schon – bitte dort bearbeiten"); return; }
     pdSpeichern(id,r=>{ r.neu=true; r.p={...w}; Object.keys(r.p).forEach(k=>{ if(r.p[k]===""||(Array.isArray(r.p[k])&&!r.p[k].length)) delete r.p[k]; }); });
-    closeOverlays(); toast("Bauteil angelegt – gilt in allen Apps"); go({v:"produkt",id}); return; }
+    closeOverlays(); toast("Produkt angelegt – gilt in allen Apps"); go({v:"produkt",id}); return; }
   if(p.eigenNeu){ pdSpeichern(p.id,r=>{ r.p={...(r.p||{}),...w}; if(r.p.mat) r.p.mat={...r.p.mat,name:w.name}; }); }
   else { const b=PD_ROH.find(x=>x.id===p.id)||{}, d={}; Object.keys(w).forEach(k=>{ const alt=k==="bild"?(p.eigen&&p.eigen.bild)||"":b[k]==null?"":b[k], neuW=w[k]; if(JSON.stringify(alt)!==JSON.stringify(neuW)&&!(neuW===""&&alt==="")) d[k]=neuW; });
     if(JSON.stringify(b.nrn||[])===JSON.stringify(nrn)) delete d.nrn; pdSpeichern(p.id,r=>{ r.d=d; }); }
@@ -517,6 +517,6 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.clo
   if(a==="pdOk"&&PD_ED){ pdOk(); return; }
   if(a==="pdAus"&&PD_ED){ const p=pdAlle({mitAus:true}).find(x=>x.id===PD_ED.id); if(!p) return; pdSpeichern(p.id,r=>{ r.aus=!p.aus; }); closeOverlays(); toast(p.aus?"Wieder eingeblendet":"Ausgeblendet – erscheint in keinem Bereich mehr"); render(); return; }
   if((a==="pdZurueck"||a==="pdWeg")&&PD_ED){ pdSpeichern(PD_ED.id,r=>{ r.weg=true; }); closeOverlays();
-    if(a==="pdWeg"){ toast("Bauteil gelöscht"); go({v:"produkte"}); } else { toast("Wieder wie in den Grunddaten"); render(); } return; }
+    if(a==="pdWeg"){ toast("Produkt gelöscht"); go({v:"produkte"}); } else { toast("Wieder wie in den Grunddaten"); render(); } return; }
   if(a==="pdWahlW"&&PD_WAHL){ const p=pdVon(b.dataset.id), fn=PD_WAHL.fn; if(!PD_WAHL.zurueck) closeOverlays(); PD_WAHL=null; if(p&&fn) fn(p); return; }
   if(a==="pdWahlZur"&&PD_WAHL){ const z=PD_WAHL.zurueck; PD_WAHL=null; z(); return; } },true);

@@ -37,7 +37,7 @@ function nrArtikel(id){ const a=nrArt(id); if(!a) return `<div class="narrow"><p
   const kap=nrKapT(a.kapitel);
   return `<div class="narrow hb hb-art nr-art">${a.entwurf&&!(+a.stand>0)?`<div class="hb-entwurf">${icon("warn")}<span><b>Entwurf – noch nicht freigegeben.</b> Mit Elio geschrieben von ${esc((a.entwurf&&a.entwurf.von)||"")}; bitte prüfen und in Elio freigeben.</span></div>`:""}
     <article class="hb-text">${typeof hbMd==="function"?hbMd(a.inhalt):`<p>${esc(a.inhalt)}</p>`}</article>
-    ${Array.isArray(a.quellen)&&a.quellen.length?"":`<div class="hb-info">${icon("info")}<span>${esc([kap,a.norm?"Grundlage: "+a.norm:""].filter(Boolean).join(" · "))}</span></div>`}
+    ${Array.isArray(a.quellen)&&a.quellen.length?"":`<div class="hb-info">${icon("info")}<span>${esc([kap,a.norm&&!String(a.inhalt||"").includes("Grundlage: "+a.norm)?"Grundlage: "+a.norm:""].filter(Boolean).join(" · "))}</span></div>`}
     ${nrStellen(a)}
     <p class="hint" style="margin-top:14px">Eigene Zusammenfassung – kein Normtext im Wortlaut. Maßgeblich ist die Original-Norm.</p></div>`; }
 

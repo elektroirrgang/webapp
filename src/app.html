@@ -1554,7 +1554,7 @@ async function syncNow(manual){
     if(konflikte.length) toast(`Änderung von ${konflikte[0]} übernommen – sie war neuer als deine`);
     if(c1||c2) softRender();
   }catch(e){
-    if(e.auth){ setSync("anmelden"); softRender(); if(Auth.autoNeu) Auth.autoNeu(); } else { SY.err=e.message||String(e); setSync(navigator.onLine?"fehler":"offline"); if(manual) toast("Abgleich fehlgeschlagen: "+SY.err); }
+    if(e.auth){ setSync("anmelden"); softRender(); if(Auth.autoNeu) Auth.autoNeu(); } else { SY.err=e.message||String(e); setSync(navigator.onLine?"fehler":"offline"); if(manual) toast("Abgleich fehlgeschlagen: "+(typeof syncFehlerText==="function"?syncFehlerText(SY.err):SY.err)); }
   }finally{ SY.running=false; if(SY.again){ SY.again=false; syncSoon(); } }
 }
 let syncT=null; function syncSoon(){ if(!SYNC_ON||!ME.signedIn) return; clearTimeout(syncT); syncT=setTimeout(()=>syncNow(),2500); }
@@ -3523,8 +3523,8 @@ document.addEventListener("click",ev=>{
   case "logout": confirmDlg("Abmelden?","Nicht abgeglichene Änderungen bleiben auf dem Gerät und werden nach der nächsten Anmeldung hochgeladen.","Abmelden","logoutOk"); return;
   case "logoutOk": Auth.logout(); return;
   case "railToggle": railOpen=!railOpen; $("#railBtn").innerHTML=icon(railOpen?"menuOpen":"menu"); try{localStorage.setItem("evse_rail",railOpen?"1":"0");}catch(e){} document.body.classList.toggle("rail-open",railOpen); render(); return;
-  case "theme": dialog("Darstellung",THEMES.map(t=>`<button class="radio" role="radio" data-act="setTheme" data-v="${t}" aria-checked="${t===theme}"><span class="rb"></span>${TH_LABEL[t]}</button>`).join(""),`<button class="btn-text" data-act="cancel">Schließen</button>`); return;
-  case "setTheme": theme=b.dataset.v; applyTheme(theme); closeOverlays(); render(); return;
+  case "theme": dialog("Darstellung",`<p class="meta" style="margin:0 0 12px">Gilt für alle Apps auf diesem Gerät.</p>${einChips("setTheme",THEMES.map(t=>[t,TH_LABEL[t]]),theme)}`,`<span style="flex:1"></span><button class="btn-text" data-act="cancel">Fertig</button>`); return; /* wie „Start mit“ und „Textgröße“ (Bugtest U21) */
+  case "setTheme": theme=b.dataset.v; applyTheme(theme); b.parentElement.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c===b))); render(); return;
   case "export": exportBackup(); return;
   case "import": $("#importFile").click(); return;
   case "demoHide": closeOverlays(); saveNow(); demoSchalten(false); return;

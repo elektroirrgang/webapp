@@ -95,6 +95,8 @@ function meldungenRoh(){
   if(!ME.mail) return [];
   const ab=Date.now()-ML_TAGE*864e5, L=[], v=anfVerw(), alle=k=>DB[k]?[...DB[k].values()].filter(r=>!r.deleted&&(typeof nurDemo==="function"&&nurDemo()?r.demo:(!r.demo||r.sim))):[]; /* Simulation: nur auf diesem Gerät, wird nie abgeglichen */
   const P=(id,t,von,h,s,go)=>L.push({id,t,von,h,s,go});
+  /* langer Text: am Wortende kürzen und „…“ anhängen (Bugtest U6, vorher „bis in de“) */
+  const mlKurz=(t,n)=>{ t=String(t).replace(/\s+/g," ").trim(); if(t.length<=n) return t; const c=t.slice(0,n), i=c.lastIndexOf(" "); return (i>n*0.6?c.slice(0,i):c).replace(/[\s,.;:–-]+$/,"")+" …"; };
   if(v){
     /* Abwesenheiten (Status): „Krank“ steht nicht in den Daten – nur „abwesend“ */
     alle("einstellungen").filter(r=>r.typ==="abw"&&r.mail&&(r.created||0)>=ab&&!mlIch(r.createdBy)).forEach(r=>{ const T=typeof team==="function"?team():[], k=String(r.mail).toLowerCase(), m=T.find(x=>String(x.mail).toLowerCase()===k), selbst=r.createdBy&&String(r.createdBy.mail||"").toLowerCase()===k;
@@ -102,7 +104,7 @@ function meldungenRoh(){
       P("abw:"+r.id,r.created,r.createdBy,selbst?"meldet sich ab":`Abwesenheit für ${m?m.name:r.mail}`,`${({urlaub:"Urlaub",schulung:"Schulung"})[r.art]||"Abwesend"}: ${d(r.von)}${r.bis&&r.bis!==r.von?" bis "+d(r.bis):""}`,{v:"start"}); });
     anfAlle().filter(a=>(a.created||0)>=ab&&!mlIch(a.createdBy)).forEach(a=>P("anf:"+a.id,a.created,a.createdBy,"fordert Material an",`${anfOrt(a)}: ${anfPosText(a)}`,{v:"materialanf"}));
     alle("eintraege").filter(e=>(e.created||0)>=ab&&!mlIch(e.createdBy)).forEach(e=>{ const b=DB.baustellen&&DB.baustellen.get(e.baustelleId);
-      P("ue:"+e.id,e.created,e.createdBy,`Übergabe: ${b?b.name:"Baustelle"}`,e.stand?String(e.stand).slice(0,90):"",{v:"baustelle",id:e.baustelleId}); });
+      P("ue:"+e.id,e.created,e.createdBy,`Übergabe: ${b?b.name:"Baustelle"}`,e.stand?mlKurz(e.stand,90):"",{v:"baustelle",id:e.baustelleId}); });
     alle("pruefungen").filter(p=>p.pdfAblage&&(p.updated||0)>=ab&&!mlIch(p.updatedBy)).forEach(p=>{ const k=DB.kunden&&DB.kunden.get(p.kundeId);
       P("pr:"+p.id+":"+p.pdfAblage,p.updated,p.updatedBy,`Prüfprotokoll fertig: ${k?k.name:"Prüfung"}`,p.p&&p.p.art||"",p.standortId?{v:"standort",id:p.standortId}:null); });
     /* Systemhinweise */

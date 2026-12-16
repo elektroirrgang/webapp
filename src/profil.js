@@ -149,6 +149,13 @@ const SYNC_P={cloud:"M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8
   sync:"M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z",
   aus:"M19.35 10.04C18.67 6.59 15.64 4 12 4c-1.48 0-2.85.43-4.01 1.17l1.46 1.46C10.21 6.23 11.08 6 12 6c3.04 0 5.5 2.46 5.5 5.5v.5H19c1.66 0 3 1.34 3 3 0 1.13-.64 2.11-1.56 2.62l1.45 1.45C23.16 18.16 24 16.68 24 15c0-2.64-2.05-4.78-4.65-4.96zM3 5.27l2.75 2.74C2.56 8.15 0 10.77 0 14c0 3.31 2.69 6 6 6h11.73l2 2L21 20.73 4.27 4 3 5.27zM7.73 10l8 8H6c-2.21 0-4-1.79-4-4s1.79-4 4-4h1.73z",
   warn:"M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"};
+/* Fehlertexte des Browsers (englisch, technisch) für die Abgleich-Karte und Meldungen übersetzen (Bugtest 16.12.2026, U1) */
+function syncFehlerText(m){ m=String(m||"").trim(); if(!m) return "Unbekannter Fehler";
+  if(/failed to fetch|networkerror|load failed|network request failed|err_|fetch failed/i.test(m)) return "Server nicht erreichbar";
+  if(/abort|timeout|timed out/i.test(m)) return "Zeitüberschreitung – der Server hat nicht geantwortet";
+  if(/quota|storage/i.test(m)&&/exceed|full|voll/i.test(m)) return "Speicher auf diesem Gerät ist voll";
+  if(/^[\x00-\x7F]*$/.test(m)&&/\b(the|is|not|failed|error|unexpected|invalid)\b/i.test(m)) return "Technischer Fehler ("+m.slice(0,60)+")";
+  return m; }
 function syncKarte(){
   if(typeof SYNC_ON==="undefined"||!SYNC_ON) return "";
   const s=SY.state||"ok", n=syncOffen(), t=META.sync.last?new Date(META.sync.last):null;
@@ -157,7 +164,7 @@ function syncKarte(){
   const K={ok:["Abgeglichen","cloud",`Zuletzt ${zeit}${n?` · ${aend(n)} warten`:" · alles hochgeladen"}`],
     "läuft":["Wird abgeglichen …","sync",n?`${aend(n)} werden hochgeladen`:"Neue Daten werden geholt"],
     offline:["Offline","aus",`Zuletzt ${zeit}${n?` · ${aend(n)} warten auf Internet`:""}`],
-    fehler:["Abgleich fehlgeschlagen","warn",`${SY.err||"Unbekannter Fehler"} · tippen zum Wiederholen`],
+    fehler:["Abgleich fehlgeschlagen","warn",`${syncFehlerText(SY.err)} · tippen zum Wiederholen`],
     anmelden:["Anmeldung abgelaufen","warn","Tippen, um dich neu anzumelden – bis dahin bleibt alles auf dem Gerät"]}[s]||["Abgleich","cloud",""];
   return `<button type="button" class="sync-k" id="syncKarte" data-z="${s}" data-act="syncKarte" aria-live="polite">
     <span class="sync-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SYNC_P[K[1]]}"/></svg>${n&&s!=="läuft"?`<span class="sync-n">${n>99?"99+":n}</span>`:""}</span>
@@ -338,7 +345,7 @@ const einChips=(act,L,an)=>`<div class="chips ein-chips">${L.map(([v,t])=>`<butt
 async function einIdb(name,store){ return new Promise(res=>{ try{ const r=indexedDB.open(name); r.onsuccess=()=>{ const d=r.result; if(!d.objectStoreNames.contains(store)){ d.close(); return res(null); } res(d); }; r.onerror=()=>res(null); }catch(e){ res(null); } }); }
 async function einBlobs(name,store){ const d=await einIdb(name,store); if(!d) return []; const out=[];
   await new Promise(ok=>{ const c=d.transaction(store).objectStore(store).openCursor(); c.onsuccess=()=>{ const x=c.result; if(!x){ ok(); return; } out.push([x.key,(x.value&&x.value.size)||0]); x.continue(); }; c.onerror=()=>ok(); }); d.close(); return out; }
-const mb=n=>n>=1048576?`${(n/1048576).toFixed(1).replace(".",",")} MB`:`${Math.max(0,Math.round(n/1024))} kB`;
+const mb=n=>n>=1073741824?`${(n/1073741824).toFixed(1).replace(".",",").replace(",0","")} GB`:n>=1048576?`${(n/1048576).toFixed(1).replace(".",",")} MB`:`${Math.max(0,Math.round(n/1024))} kB`; /* ab 1 GB in GB (Bugtest U26: „10240,4 MB“) */
 const EIN_TAGE=60;
 async function einAufraeumbar(){
   const P=await einBlobs("evse_protokolle","blob"), D=await einBlobs("irrgang_dateien","d"), grenze=Date.now()-EIN_TAGE*864e5, q=META.sync||{};
@@ -406,11 +413,11 @@ function kdoView(){
   const K=[...DB.kunden.values()].filter(k=>!k.deleted&&!k.demo), ohne=K.filter(k=>!kdoRec(k.id));
   const P=[...DB.protokolle.values()].filter(r=>!r.deleted&&!r.demo&&bbKunde(r.kundeId)), pOk=P.filter(r=>r.bib==="kd"&&r.item).length;
   const D=DB.dateien?[...DB.dateien.values()].filter(d=>!d.deleted&&!d.demo&&kdDateiKunde(d)&&bbKunde(kdDateiKunde(d))):[], dOk=D.filter(d=>d.item).length;
-  const bar=(t,a,b)=>{ const pz=b?Math.round(a/b*100):100; return `<div class="kdo-z"><div class="kdo-t"><b>${esc(t)}</b><span>${a} von ${b}</span></div><div class="kdo-b"><i style="width:${pz}%"></i></div></div>`; };
+  const bar=(t,a,b)=>{ const pz=b?Math.round(a/b*100):0; return `<div class="kdo-z"><div class="kdo-t"><b>${esc(t)}</b><span>${b?`${a} von ${b}`:"keine vorhanden"}</span></div><div class="kdo-b"><i style="width:${pz}%"></i></div></div>`; };
   const name=x=>{ const id=x.slice(1); if(x[0]==="k") return (bbKunde(id)||{}).name||"Kunde"; if(x[0]==="p"){ const r=DB.protokolle.get(id); return r?`PDF „${r.name||r.titel||id}“`:"PDF"; } const d=DB.dateien&&DB.dateien.get(id); return d?`Datei „${d.name}“`:"Datei"; };
   return `<div class="narrow"><p class="meta" style="margin:0 4px 12px">Kundendaten › ${KD_WURZEL} › Kundennummer und Name, darin die sieben Ordner. Neues landet direkt dort, Älteres zieht beim Abgleich nach und nach um.</p>
     <section class="card kdo-k">${bar("Kundenordner angelegt",K.length-ohne.length,K.length)}${bar("Protokolle und Berichte umgezogen",pOk,P.length)}${bar("Dokumente und Fotos umgezogen",dOk,D.length)}</section>
-    <div class="kdo-knoepfe"><button class="btn-tonal" data-act="kdoWeb">${icon("folder")}In SharePoint öffnen</button><button class="btn-filled" data-act="kdoWeiter">${icon("sync")}Weitermachen</button></div>
+    <div class="kdo-knoepfe"><button class="btn-tonal" data-act="kdoWeb">${icon("folder")}In SharePoint öffnen</button>${!ohne.length&&pOk>=P.length&&dOk>=D.length&&!KD_FEHLT.size?`<span class="meta" style="align-self:center;margin-left:4px">Alles umgezogen – nichts zu tun</span>`:`<button class="btn-filled" data-act="kdoWeiter">${icon("sync")}Weitermachen</button>`}</div>
     ${KD_FEHLT.size?`<div class="sec-lbl">Hinweise</div><p class="meta" style="margin:0 4px 8px">Diese Einträge gingen in dieser Sitzung nicht – meist fehlt die Datei schon an der alten Stelle. „Weitermachen“ versucht es erneut.</p><div class="list">${[...KD_FEHLT].slice(0,30).map(x=>`<div class="li"><span class="lt"><span class="h">${esc(name(x))}</span></span></div>`).join("")}</div>`:""}
     ${ohne.length&&ohne.length<=30?`<div class="sec-lbl">Noch ohne Ordner</div><div class="list">${ohne.map(k=>`<div class="li"><span class="lt"><span class="h">${esc(k.name)}</span>${k.kdnr?`<span class="s">${esc(k.kdnr)}</span>`:""}</span></div>`).join("")}</div>`:""}</div>`; }
 function speicherView(){
@@ -433,11 +440,11 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   else { META.entwZu=!META.entwZu; metaSave(); const y=scrollY; render(); scrollTo(0,y); } },true);
 
 /* ===== Datenschutzhinweise – gemeinsam für alle Apps (früher nur EVSE). Gelb markierte Stellen legt der Betrieb fest. ===== */
-const DS_STAND="November 2026";
+const DS_STAND="Dezember 2026";
 function datenschutzView(){
   const F=FIRMA, ph=t=>`<span class="ph">${t}</span>`, h=(n,t)=>`<h4>${n}. ${t}</h4>`, app=document.title.split(" · ")[0];
   return rechtsSeite(`<h3>Datenschutzhinweise zu den Apps von ${F.name}</h3>
-    <p class="note-doc">Gilt für Übersicht, EVSE, Baustelle und Gebäudetechnik (Sie sind gerade in „${esc(app)}“). Stand: ${DS_STAND}. Gelb markiert ist, was vor einer Veröffentlichung noch geprüft wird.</p>
+    <p class="note-doc">Gilt für Übersicht, EVSE, Baustelle, Gebäudetechnik und den KI-Assistenten Elio (Sie sind gerade in „${esc(app)}“). Stand: ${DS_STAND}. Gelb markiert ist, was vor einer Veröffentlichung noch geprüft wird.</p>
     ${h(1,"Verantwortlicher")}
     <p>${F.name}, Inhaber ${F.inhaber}<br>${F.strasse}, ${F.ort}<br>Telefon ${F.tel} · <a href="mailto:${F.mail}">${F.mail}</a></p>
     <p><b>Datenschutzbeauftragter:</b> nicht benannt – dazu besteht keine Pflicht (§ 38 BDSG).</p>
@@ -467,10 +474,12 @@ function datenschutzView(){
       <li><b>Umgebung beim Kunden</b> (Karte auf der Kundenseite: Feuerwehr, Krankenhaus, Tankstellen …): Photon (komoot GmbH) und Overpass-Server der OpenStreetMap-Gemeinschaft (overpass-api.de, overpass.kumi.systems, overpass.private.coffee) – übertragen werden nur die Koordinaten des Standorts, kein Kundenname.</li>
       <li><b>Wetter</b> (Übersicht): Bright Sky (Daten des Deutschen Wetterdienstes) – übertragen wird der ungefähre Ort des Betriebs bzw. der Baustelle.</li>
       <li><b>Spracheingabe</b> (Mikrofon-Knopf): Es arbeitet die Spracherkennung des Browsers bzw. Betriebssystems. Je nach Gerät verarbeitet Google (Chrome, Android) oder Apple (iPad, iPhone) die Aufnahme, teils auf deren Servern. Deshalb keine Gesundheits- oder Bankdaten von Kunden diktieren.</li>
+      <li><b>3D-Ansicht der Lichtplanung</b> (Gebäudetechnik): Das 3D-Programm (three.js) wird von cdnjs (Cloudflare) geladen.</li>
       <li><b>Wünsche zusammenführen</b> (nur am PC, nur auf Knopfdruck): Das Sprachmodell wird einmalig von jsDelivr und Hugging Face geladen und läuft danach auf dem Gerät; die Texte der Wünsche verlassen das Gerät nicht.</li>
 </ul>
     <p>Rechtsgrundlage ist jeweils Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an funktionierenden Karten, Adressen und Wetterangaben). Die Info-Seiten hinter den QR-Aufklebern sind öffentlich und haben eigene Hinweise (webapp.elektro-irrgang.de/recht/); nur dort gibt es eine Geschwindigkeitsmessung über Cloudflare.</p>
-    <p><b>KI über Microsoft</b> (Azure OpenAI) ist vorbereitet, aber ausgeschaltet. Vor dem Einschalten werden diese Hinweise ergänzt.</p>
+    <p><b>KI-Assistent Elio:</b> Elio schickt die Frage, angehängte Dateien und Fotos sowie – wenn Plugins wie „Kunden und Aufträge“ eingeschaltet sind – die dafür nötigen Daten aus den Apps (z. B. Kundenname, Anschrift, Aufträge, Verteiler) an das KI-Modell Claude von Anthropic PBC (USA). Die Anfrage geht direkt vom Gerät an api.anthropic.com; der Zugangsschlüssel liegt nur auf dem jeweiligen Gerät und wird nicht abgeglichen. Seiten, die im Browser von Elio geöffnet werden, werden direkt von der jeweiligen Website geladen. ${ph("Vor Veröffentlichung prüfen: Vertrag zur Auftragsverarbeitung mit Anthropic, Grundlage der Übermittlung in die USA (Data Privacy Framework bzw. Standardvertragsklauseln) und ob Kundendaten an Elio gehen dürfen")} Geplant ist, dass künftig nexilo der Motor von Elio wird: Es läuft auf dem Server in der Firma, nur die KI-Anfragen gehen an Rechenzentren in Deutschland.</p>
+    <p><b>KI über Microsoft</b> (Azure OpenAI, für Foto ablesen und Diktat in den Apps) ist vorbereitet, aber ausgeschaltet. Vor dem Einschalten werden diese Hinweise ergänzt.</p>
     <p><b>Produktbilder</b> in den Katalogen und Zeichnungen liegen im SharePoint von ${F.name} und sind nur nach der Anmeldung sichtbar; sie werden nicht von Herstellerseiten geladen. Nur ein Bild, das ein Mitarbeiter selbst als Internetadresse einträgt, kommt direkt von der jeweiligen Seite.</p>
     ${h(8,"Keine Cookies, kein Tracking")}
     <p>Die Apps setzen keine Cookies und nutzen keine Analyse- oder Werbedienste. Für die Anmeldung wird die Microsoft-Anmeldeseite aufgerufen. Benachrichtigungen erzeugt die App selbst auf dem Gerät; es wird kein Push-Dienst eines Dritten verwendet.</p>
