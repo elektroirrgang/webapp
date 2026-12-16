@@ -54,7 +54,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.470">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.471">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7620,7 +7620,7 @@ const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen
 /* V3: „Fällig“ steht nicht in der Leiste (über die Start-Kacheln) – deshalb auch nicht in „Reihenfolge der Leiste“ / „Start mit“ */
 const topdest=()=>TOPDEST.filter(d=>d[0]!=="faellig"&&((d[0]!=="katalog"&&d[0]!=="produkte")||DESK.matches));
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.470 · 16.12.2026";
+const APP_VERSION="1.97.471 · 16.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -9149,25 +9149,55 @@ async function vffVerbinden(code){ code=String(code||"").replace(/\D/g,"").slice
   vffTrennen(true); VFF.code=code; VFF.n=0; VFF.liste=[]; vffStatus("Suche die Tafel …");
   const b=document.getElementById("vffInhalt"); if(b){ vffChrome(false); b.innerHTML=`<div class="vff-koppeln"><h2>Verbinde mit der Tafel …</h2><p>Code ${esc(code)}</p></div>`; }
   try{ const o=await vfD().lesen(`vf-${code}.json`); if(!o||!o.offer||Date.now()-(o.at||0)>30*60e3){ vffKoppeln("Zu diesem Code wartet keine Tafel. Code an der Tafel prüfen."); return; }
-    const pc=new RTCPeerConnection({iceServers:[]}); VFF.pc=pc;
-    pc.ondatachannel=e=>{ const dc=e.channel; VFF.dc=dc; dc.onopen=()=>vffVerbunden("direkt"); dc.onmessage=m=>{ try{ vffStand(JSON.parse(m.data)); }catch(x){} }; dc.onclose=()=>{ if(VFF.weg==="direkt") vffGetrennt(); }; };
-    await pc.setRemoteDescription(o.offer); await pc.setLocalDescription(await pc.createAnswer()); await vfIceFertig(pc);
-    await vfD().schreiben(`vf-${code}-a.json`,{v:1,answer:pc.localDescription,at:Date.now(),wer:(ME&&(ME.ruf||ME.name))||"",geraet:vfGeraet()});
+    VFF.offerAt=o.at||0; await vffAntworten(code,o);
     vffStatus("Warte auf die Tafel …");
     /* keine direkte Verbindung nach 12 s ⇒ Ersatzweg über die Firmen-Cloud */
     clearTimeout(VFF.ersatzT); VFF.ersatzT=setTimeout(()=>{ if(!VFF.weg&&VFF.code===code) vffErsatz(); },12000);
   }catch(e){ vffKoppeln(e&&e.message?e.message:"Verbinden hat nicht geklappt."); } }
-function vffErsatz(){ VFF.weg="datei"; vffVerbunden("datei"); clearInterval(VFF.pollT);
+/* Max 16.12.2026: Kopplung bleibt bis zu 30 Minuten, auch wenn das iPad zwischendurch schläft, die App im Hintergrund war oder neu
+   geladen wurde. Bildschirm bleibt während der Kopplung an (Wake Lock). Reißt der direkte Weg ab, geht es über die Firmen-Cloud weiter
+   und der direkte Weg wird neu aufgebaut („neu“ an die Tafel, die ein neues Angebot schreibt). Nur „Trennen“, „Vorführung beenden“,
+   Schließen oder neues Koppeln an der Tafel lösen die Kopplung. */
+const VFF_HALTEN=30*60e3, VFF_LS="irrgang_vff";
+async function vffAntworten(code,o){ try{ VFF.pc&&VFF.pc.close(); }catch(e){}
+  const pc=new RTCPeerConnection({iceServers:[]}); VFF.pc=pc;
+  pc.ondatachannel=e=>{ const dc=e.channel; VFF.dc=dc;
+    dc.onopen=()=>{ if(VFF.pc!==pc) return; if(VFF.weg){ VFF.weg="direkt"; clearInterval(VFF.pollT); vffStatus("Verbunden · direkt"); vffSende({c:"hallo",geraet:vfGeraet()}); } else vffVerbunden("direkt"); };
+    dc.onmessage=m=>{ try{ vffStand(JSON.parse(m.data)); }catch(x){} };
+    dc.onclose=()=>{ if(VFF.pc===pc&&VFF.weg==="direkt") vffWackelt(); }; };
+  await pc.setRemoteDescription(o.offer); await pc.setLocalDescription(await pc.createAnswer()); await vfIceFertig(pc);
+  await vfD().schreiben(`vf-${code}-a.json`,{v:1,answer:pc.localDescription,at:Date.now(),wer:(ME&&(ME.ruf||ME.name))||"",geraet:vfGeraet()}); }
+function vffMerken(){ try{ if(VFF.code&&VFF.weg) localStorage.setItem(VFF_LS,JSON.stringify({code:VFF.code,at:Date.now(),direkt:!!VFF.warDirekt})); }catch(e){} }
+function vffVergessen(){ try{ localStorage.removeItem(VFF_LS); }catch(e){} }
+/* direkter Weg weg ⇒ über die Cloud weiter und neu aufbauen */
+function vffWackelt(){ const alt=VFF.pc; VFF.pc=null; VFF.dc=null; try{ alt&&alt.close(); }catch(e){} vffErsatz(true); vffNeu(); }
+async function vffNeu(){ if(VFF.neuLauf||VFF.weg!=="datei"||!VFF.warDirekt) return; VFF.neuLauf=true; const code=VFF.code;
+  try{ try{ const o0=await vfD().lesen(`vf-${code}.json`); VFF.offerAt=Math.max(VFF.offerAt||0,(o0&&o0.at)||0); }catch(e){}
+    vffSende({c:"neu"});
+    for(let i=0;i<25&&VFF.code===code&&VFF.weg==="datei";i++){ await new Promise(r=>setTimeout(r,1200)); let o=null; try{ o=await vfD().lesen(`vf-${code}.json`); }catch(e){}
+      if(o&&o.offer&&(o.at||0)>(VFF.offerAt||0)){ VFF.offerAt=o.at; await vffAntworten(code,o); break; } }
+  }catch(e){} VFF.neuLauf=false; }
+let VFF_WL=null;
+function vffWach(an){ try{ if(!an){ VFF_WL&&VFF_WL.release(); VFF_WL=null; return; } if(navigator.wakeLock&&!VFF_WL) navigator.wakeLock.request("screen").then(w=>{ VFF_WL=w; w.addEventListener("release",()=>{ VFF_WL=null; }); }).catch(()=>{}); }catch(e){} }
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState!=="visible"||!VFF.weg) return; vffWach(true);
+  if(VFF.weg==="direkt"&&(!VFF.dc||VFF.dc.readyState!=="open")) vffWackelt(); else if(VFF.weg==="datei") vffNeu(); });
+/* nach Neuladen der App: gespeicherte Kopplung (jünger als 30 Minuten) wieder aufnehmen, sobald die App angemeldet ist */
+async function vffFortsetzen(){ let m=null; try{ m=JSON.parse(localStorage.getItem(VFF_LS)||"null"); }catch(e){} if(!m||!m.code||Date.now()-(m.at||0)>VFF_HALTEN||VFF.weg) return;
+  for(let i=0;i<30;i++){ try{ if(window.VF&&VF.datei&&VF.datei.angemeldet()) break; }catch(e){} await new Promise(r=>setTimeout(r,2000)); }
+  try{ if(!VF.datei.angemeldet()) return; }catch(e){ return; }
+  if(VFF.weg) return; vfFernOeffnen(); VFF.code=m.code; VFF.n=Date.now(); VFF.warDirekt=m.direkt!==false; VFF.offerAt=0; vffErsatz(); vffNeu(); }
+addEventListener("load",()=>setTimeout(vffFortsetzen,1500));
+function vffErsatz(still){ VFF.weg="datei"; if(still) vffStatus("Verbunden · über die Firmen-Cloud (1–2 s verzögert)"); else vffVerbunden("datei"); clearInterval(VFF.pollT);
   VFF.pollT=setInterval(async()=>{ if(VFF.weg!=="datei") return; try{ const z=await vfD().lesen(`vf-${VFF.code}-z.json`); if(z&&(!VFF.z||z.at!==VFF.z.at)) vffStand(z); }catch(e){} },1200); }
-/* Lebenszeichen alle 3 s (nur direkt) – die Tafel merkt so, wenn das iPad weg ist; beim Verlassen der Seite sauber abmelden */
-setInterval(()=>{ if(VFF.weg==="direkt") vffSende({c:"ping"}); },3000);
-addEventListener("pagehide",()=>{ if(VFF.weg) vffTrennen(); });
-function vffVerbunden(weg){ VFF.weg=weg; clearTimeout(VFF.ersatzT); vffStatus(weg==="direkt"?"Verbunden · direkt":"Verbunden · über die Firmen-Cloud (1–2 s verzögert)"); vffMalen(); vffSende({c:"hallo",geraet:vfGeraet()}); }
-function vffGetrennt(){ const c=VFF.code; vffTrennen(true); vffKoppeln("Die Verbindung zur Tafel ist weg."+(c?` Code war ${c}.`:"")); }
+/* Lebenszeichen: direkt alle 3 s, über die Cloud jede Minute. Beim Verlassen der Seite NICHT abmelden (Max: bleibt 30 Minuten). */
+let VFF_PINGD=0;
+setInterval(()=>{ if(VFF.weg==="direkt"){ vffSende({c:"ping"}); vffMerken(); } else if(VFF.weg==="datei"&&Date.now()-VFF_PINGD>60e3){ VFF_PINGD=Date.now(); vffSende({c:"ping"}); vffMerken(); } },3000);
+function vffVerbunden(weg){ VFF.weg=weg; if(weg==="direkt") VFF.warDirekt=true; vffWach(true); vffMerken(); clearTimeout(VFF.ersatzT); vffStatus(weg==="direkt"?"Verbunden · direkt":"Verbunden · über die Firmen-Cloud (1–2 s verzögert)"); vffMalen(); vffSende({c:"hallo",geraet:vfGeraet()}); }
+function vffGetrennt(){ const c=VFF.code; vffTrennen(true); vffVergessen(); vffKoppeln("Die Verbindung zur Tafel ist weg."+(c?` Code war ${c}.`:"")); }
 function vffTrennen(still){ clearInterval(VFF.pollT); clearTimeout(VFF.ersatzT); try{ if(VFF.dc&&!still) VFF.dc.send(JSON.stringify({c:"tschuess"})); }catch(e){} try{ VFF.pc&&VFF.pc.close(); }catch(e){}
-  if(!still&&VFF.weg==="datei") vffSende({c:"tschuess"}); VFF.pc=null; VFF.dc=null; VFF.weg=""; VFF.z=null; }
+  if(!still&&VFF.weg==="datei") vffSende({c:"tschuess"}); if(!still) vffVergessen(); vffWach(false); VFF.pc=null; VFF.dc=null; VFF.weg=""; VFF.z=null; VFF.warDirekt=false; }
 function vffSende(cmd){ if(VFF.weg==="direkt"&&VFF.dc&&VFF.dc.readyState==="open"){ try{ VFF.dc.send(JSON.stringify(cmd)); }catch(e){} return; }
-  if(VFF.weg==="datei"&&VFF.code){ VFF.n++; VFF.liste=[...VFF.liste,{...cmd,n:VFF.n}].slice(-20); vfD().schreiben(`vf-${VFF.code}-b.json`,{at:Date.now(),liste:VFF.liste}).catch(()=>{}); } }
+  if(VFF.weg==="datei"&&VFF.code){ VFF.n=Math.max(VFF.n+1,Date.now()); VFF.liste=[...VFF.liste,{...cmd,n:VFF.n}].slice(-20); vfD().schreiben(`vf-${VFF.code}-b.json`,{at:Date.now(),liste:VFF.liste}).catch(()=>{}); } }
 function vffStand(z){ if(!z) return; if(z.c==="tschuess"){ vffGetrennt(); return; } VFF.z=z; vffZeitStand(z); vffMalen(); }
 /* Notizzettel (Max 02.12.2026): je Schritt eigene Notizen plus ein allgemeiner Zettel. Liegt im Einstellungs-Datensatz „vorfuehrung“
    und wird abgeglichen – am PC vorbereiten, am iPad während der Vorführung lesen und ergänzen. Schlüssel je Schritt: Kapitel|Titel. */
@@ -9242,7 +9272,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(a==="los"){ vffVerbinden(document.getElementById("vffCode")?.value); return; }
   if(a==="scan"){ if(typeof scOeffnen==="function") scOeffnen(); return; }
   if(a==="trennen"){ vffTrennen(); vffKoppeln(); return; }
-  if(a==="ende"){ vffSende({c:"ende"}); setTimeout(()=>{ vffTrennen(true); vffKoppeln("Vorführung beendet – die Tafel räumt die Beispieldaten weg."); },400); return; }
+  if(a==="ende"){ vffSende({c:"ende"}); setTimeout(()=>{ vffTrennen(true); vffVergessen(); vffKoppeln("Vorführung beendet – die Tafel räumt die Beispieldaten weg."); },400); return; }
   const z=VFF.z||(VFF.z={});
   /* sofort anzeigen, die Tafel bestätigt mit dem nächsten Stand */
   if(a==="weiter"||a==="zurueck") vffSende({c:a}); else if(a==="pause"){ z.pause=!z.pause; vffSende({c:"pause",an:z.pause}); }
