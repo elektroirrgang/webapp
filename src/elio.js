@@ -3409,6 +3409,11 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     setTimeout(()=>{ if(j.senden) elioSenden(j.txt); else { const i=document.getElementById("elio-ein"); if(i){ i.value=j.txt+"\n\n"; i.dispatchEvent(new Event("input",{bubbles:true})); i.focus(); try{ i.setSelectionRange(i.value.length,i.value.length); }catch(e){} } } },120); }
   window.elioFragen=function(txt,nurVorlegen){ try{ localStorage.setItem("elio_vorlage",JSON.stringify({txt,senden:!nurVorlegen,z:Date.now()})); }catch(e){}
     if(!POP&&elioIstDesktop()){ elioFenster(); } else { elioAuf(); setTimeout(elioVorlageHolen,150); } };
+  /* Elio im Hintergrund – ohne Chatfenster, z. B. Mail-Entwurf direkt in Aufträgen (Max 16.12.2026). Gibt nur den Text zurück. */
+  window.elioHintergrund=async function({anleitung,aufgabe,text,max_tokens}){ const sk=ELIO_ANL_FEST.find(a=>a.id===anleitung);
+    const system="Du bist Elio, der Assistent von Elektro Irrgang (Waldbröl, Inh. Joachim Irrgang). Antworte auf Deutsch mit echten Umlauten (ä, ö, ü, ß). Keine Normtexte im Wortlaut."+elioPersonSystem()+(sk?`\n\nANLEITUNG „${sk.titel}“:\n${sk.text}`:"")+(aufgabe?`\n\n${aufgabe}`:"");
+    const r=await elioModellRuf(elioAnschluss(),{system,messages:[{role:"user",content:[{type:"text",text:String(text||"")}]}],tools:[],max_tokens:max_tokens||1200,signal:new AbortController().signal});
+    return (r.inhalt||[]).filter(b=>b&&b.type==="text").map(b=>b.text).join("").trim(); };
   addEventListener("storage",e=>{ if(POP&&e.key==="elio_vorlage"&&e.newValue) elioVorlageHolen(); });
   if(POP) setTimeout(elioVorlageHolen,800);
   if(ELIO_APP){
