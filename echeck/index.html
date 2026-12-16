@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.404">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.405">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -3336,6 +3336,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       background:var(--dock)!important;color:var(--brand,#E11D2F)!important;box-shadow:0 6px 18px rgba(0,0,0,.2),0 1px 3px rgba(0,0,0,.12);
       outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;
       transition:bottom .38s cubic-bezier(.32,.72,0,1),opacity .22s,scale .38s cubic-bezier(.32,.72,0,1)!important}
+    /* Elio-Knopf über dem Dock: genau an der Stelle vom „+“ (Max 16.12.2026: stand 33 pt höher) */
+    html body .elio-fab{bottom:calc(var(--dock-u) + 64px + 12px)!important;right:max(16px,calc(env(safe-area-inset-right,0px) + 16px))!important}
     html body .fab>span{display:none}
     html body .fab .ic{width:26px;height:26px}
     /* „+“ verschwindet/erscheint weich statt hart */
@@ -3348,7 +3350,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     @media (max-width:389px){
       html body nav.navbar{left:max(10px,calc(env(safe-area-inset-left,0px) + 10px))!important;right:max(10px,calc(env(safe-area-inset-right,0px) + 10px))!important}
       html body nav.navbar .nav-item{padding:0;letter-spacing:-.02em}
-      html body.has-nav .fab,html body .fab{right:max(10px,calc(env(safe-area-inset-right,0px) + 10px))!important}
+      html body.has-nav .fab,html body .fab,html body .elio-fab{right:max(10px,calc(env(safe-area-inset-right,0px) + 10px))!important}
     }
   }
 }
@@ -12428,8 +12430,14 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     html:where(:not(.elio-popout)).elio-seite body>*:not(#elio-root):not(#fwPop):not(#fwBg):not(#pv):not(#elio-dlg):not(#elio-dscrim) {display:none!important}
     html:where(:not(.elio-popout)).elio-seite body.pv-elio>#scrim,html:where(:not(.elio-popout)).elio-seite body.pv-elio>#menu {display:revert!important}
     html:where(:not(.elio-popout)).elio-seite #elio-root {position:static}
+    /* Tastatur offen: unten kein Abstand für den Home-Balken, der ist dann unter der Tastatur */
+    /* Eingabe unten auf derselben Linie wie das Dock der App (22 pt über dem Rand statt 52 – Max 16.12.2026: „zu weit hoch, Luft dazwischen“) */
+    html:where(:not(.elio-popout)).elio-seite .elio-panel .elio-fuss {padding-bottom:max(12px,calc(env(safe-area-inset-bottom,0px) - 12px))}
+    html:where(:not(.elio-popout)).elio-seite.elio-tast .elio-panel .elio-fuss {padding-bottom:8px}
     html:where(:not(.elio-popout)).elio-seite .elio-back {display:none!important}
-    html:where(:not(.elio-popout)).elio-seite .elio-panel {position:static!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;height:100vh;height:100dvh;max-width:none;width:auto;border-radius:0;box-shadow:none;transition:none;animation:elioSeiteAuf .15s ease-out}
+    /* fest über den ganzen Bildschirm statt 100dvh: im Home-Bildschirm-Modus rechnet iOS 100dvh um die Statusleiste (48 pt) zu kurz (Max 16.12.2026).
+       Bei offener Tastatur setzt elioVP() oben/Höhe auf den sichtbaren Bereich. */
+    html:where(:not(.elio-popout)).elio-seite .elio-panel {position:fixed!important;left:0!important;right:0!important;top:0!important;bottom:0!important;transform:none!important;height:auto;max-width:none;width:auto;border-radius:0;box-shadow:none;transition:none;animation:elioSeiteAuf .15s ease-out}
 
     /* ===== Seitenleiste 1:1 wie am PC (Max 13.12.2026) =====
        Übernommen aus desktop.css (Seitenleiste, Abschnitte, Menüs). Bei Änderungen am PC hier mitziehen.
@@ -13440,7 +13448,28 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     else if(m[1]==="Daten"){ const p=k.match(/Diagrammpunkt „([^“]{1,40})“/), c=k.match(/Karte „([^“]{1,50})“/); l=c?c[1]+(p?" · "+p[1]:""):"Daten"; }
     else { const z=k.match(/stelle: (Zettel|Text|Pfeil\/Verbindung|Zeichnung|Bild)\b/); l=/leere Stelle/.test(k)?"Stelle auf dem Board":z?z[1]:"Whiteboard"; }
     return [t.slice(0,m.index),{art:m[1],l}]; }
+  /* Messanzeige für iPhone-Ansichten (Max 16.12.2026: Elio-Inhalte 48 pt zu hoch) – „/ansicht“ schaltet sie an und aus.
+     Zeigt live, wie groß das iPhone den Bildschirm rechnet und wo Panel, Seitenleiste und Eingabe liegen. Schickt nichts weg. */
+  function elioMessAnzeige(){ let h=document.getElementById("elio-mess"); if(h){ clearInterval(h._t); (h._weg||[]).forEach(e=>e.remove()); h.remove(); return; }
+    const wurzel=document.getElementById("elio-root")||document.body;
+    const neu=css=>{ const d=document.createElement("div"); d.style.cssText="position:fixed;left:0;top:0;width:1px;visibility:hidden;pointer-events:none;"+css; wurzel.appendChild(d); return d; };
+    const probe=neu("padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)"), fix=neu("right:0;bottom:0;width:auto"),
+      U=["vh","dvh","svh","lvh"].map(x=>[x,neu("height:100"+x)]);
+    h=document.createElement("div"); h.id="elio-mess"; h.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 4px);z-index:2147483647;pointer-events:none;background:rgba(0,0,0,.84);color:#8CF5A6;font:600 11px/1.4 ui-monospace,Menlo,monospace;padding:6px 9px;border-radius:10px;white-space:pre-wrap";
+    wurzel.appendChild(h); h._weg=[probe,fix,...U.map(x=>x[1])];
+    const R=el=>{ if(!el) return "–"; const r=el.getBoundingClientRect(); return Math.round(r.top)+"–"+Math.round(r.bottom); };
+    const tick=()=>{ const vv=window.visualViewport||{}, cs=getComputedStyle(probe), p=document.getElementById("elio-panel");
+      h.textContent=[`Bildschirm ${screen.width}×${screen.height} · Home-Bildschirm ${navigator.standalone?"ja":"nein"} · ${typeof APP_VERSION!=="undefined"?APP_VERSION:""}`,
+        `inner ${innerWidth}×${innerHeight} · client ${document.documentElement.clientHeight}`,
+        `vv Höhe ${Math.round(vv.height||0)} · oben ${Math.round(vv.offsetTop||0)} · page ${Math.round(vv.pageTop||0)} · scrollY ${Math.round(scrollY)}`,
+        `safe oben ${cs.paddingTop} · unten ${cs.paddingBottom}`,
+        U.map(([x,d])=>x+" "+Math.round(d.getBoundingClientRect().height)).join(" · ")+" · fixed "+R(fix),
+        `panel ${R(p)} · pad ${p&&p.style.paddingBottom||"0"}`,
+        `seitenleiste ${R(document.getElementById("elio-draw"))} · fuß ${R(document.querySelector("#elio-panel .elio-fuss"))}`,
+        `body ${getComputedStyle(document.body).position} top ${document.body.style.top||"0"} · gesperrt ${document.documentElement.classList.contains("elio-locked")?"ja":"nein"}`].join("\n"); };
+    tick(); h._t=setInterval(tick,400); }
   function elioSenden(txt,frei){ txt=String(txt||"").trim(); const bld=ELIO.bilder.slice(), dat=ELIO.dateien.slice();
+    if(/^\/ansicht$/i.test(txt)&&!bld.length&&!dat.length){ elioMessAnzeige(); const e=document.getElementById("elio-ein"); if(e){ e.value=""; e.dispatchEvent(new Event("input",{bubbles:true})); } return; }
     if((!txt&&!bld.length&&!dat.length)||ELIO.denkt||ELIO.streamt) return;
     if(ELIO._bzZeigen){ ELIO._bzZeigen=false; const o=document.getElementById("elio-bzoben"); if(o) o.innerHTML=""; }
     const vp=frei?null:elioVorpruef(txt+"\n"+dat.map(d=>d&&d.text?String(d.text).slice(0,20000):"").join("\n"));
@@ -14658,7 +14687,14 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   function elioVP(){ const p=document.getElementById("elio-panel"); if(!p) return;
     /* Seiten-Modus (mobil): die Tastatur wird über interactive-widget=resizes-content geregelt,
        der Viewport schrumpft selbst – kein padding-Trick, kein durchblitzender Streifen. */
-    if(document.documentElement.classList.contains("elio-seite")){ p.style.height=""; p.style.paddingBottom=""; return; }
+    /* Seiten-Modus (mobil): Panel liegt fest über dem ganzen Bildschirm (wie das Dock der App). iOS verkleinert bei offener Tastatur nur
+       den sichtbaren Bereich – dann Panel genau auf diesen Bereich setzen, damit die Eingabe direkt über der Tastatur sitzt (Max 16.12.2026:
+       Eingabe schwebte in der Mitte, Seitenleiste/Anruf hörten 48 pt über dem Rand auf – 100dvh rechnet im Home-Bildschirm-Modus zu kurz) */
+    if(document.documentElement.classList.contains("elio-seite")){ const vv=window.visualViewport, kb=vv?Math.round(window.innerHeight-vv.height):0, auf=!!vv&&kb>100;
+      document.documentElement.classList.toggle("elio-tast",auf); p.style.paddingBottom="";
+      if(auf){ p.style.setProperty("top",Math.round(vv.offsetTop||0)+"px","important"); p.style.setProperty("bottom","auto","important"); p.style.setProperty("height",Math.round(vv.height)+"px","important"); }
+      else { p.style.removeProperty("top"); p.style.removeProperty("bottom"); p.style.removeProperty("height"); }
+      return; }
     if(window.matchMedia&&window.matchMedia("(min-width:1024px)").matches){ p.style.height=""; p.style.paddingBottom=""; return; }
     /* Panel bleibt voll bis zum unteren Rand (sein eigener Hintergrund deckt alles ab – auch beim
        Tastatur-Öffnen, kein durchblitzender PWA-Hintergrund). Nur die Eingabe wird per padding-bottom
@@ -19913,7 +19949,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.404 · 15.12.2026";
+const APP_VERSION="1.97.405 · 16.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};

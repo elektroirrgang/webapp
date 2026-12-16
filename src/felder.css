@@ -2272,6 +2272,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       background:var(--dock)!important;color:var(--brand,#E11D2F)!important;box-shadow:0 6px 18px rgba(0,0,0,.2),0 1px 3px rgba(0,0,0,.12);
       outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;
       transition:bottom .38s cubic-bezier(.32,.72,0,1),opacity .22s,scale .38s cubic-bezier(.32,.72,0,1)!important}
+    /* Elio-Knopf über dem Dock: genau an der Stelle vom „+“ (Max 16.12.2026: stand 33 pt höher) */
+    html body .elio-fab{bottom:calc(var(--dock-u) + 64px + 12px)!important;right:max(16px,calc(env(safe-area-inset-right,0px) + 16px))!important}
     html body .fab>span{display:none}
     html body .fab .ic{width:26px;height:26px}
     /* „+“ verschwindet/erscheint weich statt hart */
@@ -2284,7 +2286,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     @media (max-width:389px){
       html body nav.navbar{left:max(10px,calc(env(safe-area-inset-left,0px) + 10px))!important;right:max(10px,calc(env(safe-area-inset-right,0px) + 10px))!important}
       html body nav.navbar .nav-item{padding:0;letter-spacing:-.02em}
-      html body.has-nav .fab,html body .fab{right:max(10px,calc(env(safe-area-inset-right,0px) + 10px))!important}
+      html body.has-nav .fab,html body .fab,html body .elio-fab{right:max(10px,calc(env(safe-area-inset-right,0px) + 10px))!important}
     }
   }
 }
