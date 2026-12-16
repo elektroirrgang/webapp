@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.462">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.463">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -9876,7 +9876,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     @keyframes elioSeiteAuf{from{opacity:0}to{opacity:1}}
     /* Kopf – schlicht: Menü links, Anrufen + Schließen rechts */
     /* 3-Spalten-Grid: gleich breite Seiten, Maskottchen exakt mittig */
-    .elio-kopf{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 8px}
+    .elio-kopf{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding:calc(12px + var(--sat,env(safe-area-inset-top,0px))) 12px 8px}
     .elio-kleft{display:flex;align-items:center;gap:2px;justify-self:start}
     .elio-kright{display:flex;align-items:center;gap:8px;justify-self:end}
     .elio-kopf>.neokopf{justify-self:center}
@@ -9999,7 +9999,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-lightbox{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;background:#0a0b0d;opacity:0;transition:opacity .16s ease}
     .elio-lightbox.auf{opacity:1}
     .elio-lightbox img{max-width:100%;max-height:100%;border-radius:10px}
-    .elio-lightbox .elio-lbx{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:12px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+    .elio-lightbox .elio-lbx{position:absolute;top:calc(12px + var(--sat,env(safe-area-inset-top,0px)));left:12px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
     .elio-lightbox .elio-lbx svg{width:20px;height:20px}
     /* Datei-Vorschau als saubere Vollbildseite (eigener Viewer je Typ) */
     .elio-dvoll{position:absolute;inset:0;z-index:42;display:flex;flex-direction:column;background:var(--surface,#fff);opacity:0;transition:opacity .16s ease}
@@ -10012,7 +10012,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     body.pv-elio .pv-kopf{height:calc(71px + var(--sat,0px));padding-top:calc(15px + var(--sat,0px));padding-bottom:8px}
     /* Nicht-PDF-Dateien im selben Viewer-Rahmen: Inhaltsfläche wie bisher (sc-low, scrollbar), nur mit dem PDF-Kopf darüber */
     .pv-inhalt .pv-seiten{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:calc(79px + var(--sat,0px)) 6px 0!important;background:var(--sc-low,#f5f5f7);overflow:auto;touch-action:auto}
-    .elio-dvk{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;border-bottom:1px solid var(--outline-variant,rgba(0,0,0,.08));flex:0 0 auto}
+    .elio-dvk{display:flex;align-items:center;gap:10px;padding:calc(10px + var(--sat,env(safe-area-inset-top,0px))) 12px 10px;border-bottom:1px solid var(--outline-variant,rgba(0,0,0,.08));flex:0 0 auto}
     .elio-dvk b{font-size:15px;font-weight:700;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--on-surface,#1b1e24)}
     .elio-dvk .fic{flex:0 0 auto;display:flex;align-items:center;width:22px;height:22px}
     .elio-dvk .fic svg{width:22px;height:22px;display:block}
@@ -10055,7 +10055,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-bfile:active{background:var(--sc-high,#e2e4e8)}
     /* Betriebshandbuch-Leser (Vollbild in Elio) */
     .elio-leser{position:absolute;inset:0;z-index:5;background:var(--surface,#fff);display:flex;flex-direction:column}
-    .elio-lkopf{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 10px}
+    .elio-lkopf{display:flex;align-items:center;gap:8px;padding:calc(10px + var(--sat,env(safe-area-inset-top,0px))) 10px 10px}
     .elio-lkopf b{font-size:16px;line-height:1.25}
     .elio-linh{flex:1;overflow:auto;padding:12px 18px calc(28px + env(safe-area-inset-bottom,0px));font-size:15px;line-height:1.65}
     .elio-linh h4{font-size:16px;margin:20px 0 7px;font-weight:700}
@@ -10068,7 +10068,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-drawback.auf{opacity:1;pointer-events:auto}
     .elio-draw{position:absolute;top:0;left:0;bottom:0;z-index:8;width:84%;max-width:324px;background:var(--surface,#fff);box-shadow:4px 0 34px rgba(0,0,0,.22);display:flex;flex-direction:column;transform:translateX(-102%);transition:transform .24s cubic-bezier(.2,.8,.2,1)}
     .elio-draw.auf{transform:translateX(0)}
-    .elio-dk{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 6px}
+    .elio-dk{display:flex;align-items:center;gap:8px;padding:calc(10px + var(--sat,env(safe-area-inset-top,0px))) 10px 6px}
     .elio-such{flex:1;display:flex;align-items:center;gap:9px;background:var(--sc-low,#f3f4f6);border-radius:13px;padding:10px 13px;color:var(--on-sv,#8a9098);font-size:14px}
     .elio-such svg{width:17px;height:17px;flex:0 0 auto}
     .elio-dtop{padding:4px 8px 2px}
@@ -11393,7 +11393,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 
     /* ===== Handy-Seitenleiste im M3-Look (wie Desktop/App) ===== */
     .elio-draw{background:var(--sc-low,#f3f4f6);border-radius:0 24px 24px 0;box-shadow:6px 0 44px rgba(0,0,0,.3)}
-    .elio-dk{padding:calc(14px + env(safe-area-inset-top,0px)) 14px 8px}
+    .elio-dk{padding:calc(14px + var(--sat,env(safe-area-inset-top,0px))) 14px 8px}
     .elio-dmarke{flex:1;font-size:22px;font-weight:800;color:var(--on-surface,#1b1e24);padding-left:4px;letter-spacing:-.01em}
     .elio-dx{width:40px;height:40px;border:0;border-radius:50%;background:var(--sc,#e9eaee);color:var(--on-surface,#1b1e24);display:flex;align-items:center;justify-content:center;flex:0 0 auto;cursor:pointer;transition:background .12s}
     .elio-dx:active{background:rgba(128,128,128,.25)}
@@ -11438,7 +11438,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-cmi.rot,.elio-cmi.rot svg{color:var(--erot,#e11d2f)}
     /* ===== Einstellungen-Overlay ===== */
     .elio-einst{position:absolute;inset:0;z-index:12;background:var(--surface,#fff);display:flex;flex-direction:column}
-    .elio-ekopf{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 10px}
+    .elio-ekopf{display:flex;align-items:center;gap:8px;padding:calc(10px + var(--sat,env(safe-area-inset-top,0px))) 10px 10px}
     .elio-ekopf b{font-size:17px}
     .elio-einh{flex:1;overflow:auto;overscroll-behavior:contain;padding:4px 10px calc(28px + env(safe-area-inset-bottom,0px))}
     .elio-eprof{display:flex;align-items:center;gap:13px;padding:10px 12px 14px}
@@ -11476,7 +11476,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-plugh span{font-size:10px;color:#fff;background:var(--erot);border-radius:7px;padding:2px 7px;letter-spacing:0}
     /* Telefonmodus – Vorschau (ruhige Irrgang-Oberfläche, kein ChatGPT-Blau) */
     /* minimiert = schwebende Pille oben (wie ChatGPT) */
-    .elio-callbar{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:12px;right:12px;z-index:21;display:none;align-items:center;gap:12px;padding:11px 12px 11px 14px;background:var(--sc-high,#2a2a2c);border-radius:40px;box-shadow:0 18px 44px rgba(0,0,0,.34);cursor:pointer}
+    .elio-callbar{position:absolute;top:calc(12px + var(--sat,env(safe-area-inset-top,0px)));left:12px;right:12px;z-index:21;display:none;align-items:center;gap:12px;padding:11px 12px 11px 14px;background:var(--sc-high,#2a2a2c);border-radius:40px;box-shadow:0 18px 44px rgba(0,0,0,.34);cursor:pointer}
     .elio-callbar.auf{display:flex}
     .elio-callbar .cbface{width:54px;height:58px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 2px 5px rgba(0,0,0,.3))}
     .elio-callbar .cbmid{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.16;gap:1px}
@@ -11504,7 +11504,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-call.auf{transform:translateY(0)}
     .elio-call.min{transform:translateY(-100%);pointer-events:none}
     .elio-call.min::before{display:none} /* kein roter Schein-Rest oben, wenn eingeklappt */
-    .elio-callkopf{position:relative;z-index:3;width:100%;display:flex;align-items:center;justify-content:flex-start;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 2px}
+    .elio-callkopf{position:relative;z-index:3;width:100%;display:flex;align-items:center;justify-content:flex-start;padding:calc(10px + var(--sat,env(safe-area-inset-top,0px))) 12px 2px}
     /* Einklappen: kleiner runder Knopf oben LINKS in der Ecke (Chevron nach unten) */
     .elio-callmin{width:40px;height:40px;border:0;border-radius:50%;background:rgba(127,127,127,.16);color:var(--on-surface,#e9edf2);cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,background .12s}
     .elio-callmin:active{transform:scale(.92);background:rgba(127,127,127,.28)}
@@ -11896,7 +11896,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     :where(html:not(.elio-popout)) .elio-dlist .elio-chatmenu {opacity:.7}
     :where(html:not(.elio-popout)) .elio-dkm {opacity:1}
     /* Höhe inkl. Statusleiste – sonst saß das Logo in der Statusleiste (Max 16.12.2026: „Seitenleiste oben abgeschnitten“) */
-    :where(html:not(.elio-popout)) .elio-dlogo {display:flex;align-items:center;box-sizing:border-box;height:calc(56px + env(safe-area-inset-top,0px));padding:calc(env(safe-area-inset-top,0px)) 0 0 28px;flex:none}
+    :where(html:not(.elio-popout)) .elio-dlogo {display:flex;align-items:center;box-sizing:border-box;height:calc(56px + var(--sat,env(safe-area-inset-top,0px)));padding:calc(var(--sat,env(safe-area-inset-top,0px))) 0 0 28px;flex:none}
     :where(html:not(.elio-popout)) .elio-dlogo img {height:22px}
     :where(html:not(.elio-popout)) .elio-dtop {padding:4px 0 14px}
     :where(html:not(.elio-popout)) .elio-dfuss {display:flex;flex-direction:column;align-items:stretch;margin-top:auto;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
@@ -11910,7 +11910,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     :where(html:not(.elio-popout)) .elio-msubw.auf>.elio-mi .elio-mch {transform:rotate(90deg)}
     /* Seiten (Einstellungen, Konto, Projekte, Geplant …) als Vollbild mit Zurück-Knopf */
     :where(html:not(.elio-popout)) .elio-einstpop {position:fixed;inset:0;z-index:30}
-    :where(html:not(.elio-popout)) .elio-einstpop .elio-epkopf {display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px 6px;min-height:56px;box-sizing:border-box}
+    :where(html:not(.elio-popout)) .elio-einstpop .elio-epkopf {display:flex;align-items:center;gap:6px;padding:calc(8px + var(--sat,env(safe-area-inset-top,0px))) 12px 8px 6px;min-height:56px;box-sizing:border-box}
     :where(html:not(.elio-popout)) .elio-einstpop .elio-epkopf b {font-size:20px}
     :where(html:not(.elio-popout)) .elio-einstpop .elio-epzur {display:flex!important}
     :where(html:not(.elio-popout)) .elio-einstpop .elio-epinh {padding:4px 16px calc(32px + env(safe-area-inset-bottom,0px));overflow-y:auto;flex:1}
@@ -11924,7 +11924,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     :where(html:not(.elio-popout)) .elio-draw:not(.auf) {box-shadow:none}
     /* Max 13.12.2026 (Vergleich mit der Claude-App am Samsung): Seitenleiste größer – Logo, Einträge, Symbole, Schrift;
        kein dauerhaftes ⋮ an Chats – das Menü kommt durch langes Drücken auf den Chat. Filter bleibt sichtbar. */
-    :where(html:not(.elio-popout)) .elio-dlogo {height:calc(64px + env(safe-area-inset-top,0px));padding-left:24px}
+    :where(html:not(.elio-popout)) .elio-dlogo {height:calc(64px + var(--sat,env(safe-area-inset-top,0px)));padding-left:24px}
     /* Seitenleiste offen: der Statusleisten-Streifen der App (html::after) lag über Logo und Leiste – dann ausblenden (Max 16.12.2026) */
     html:where(:not(.elio-popout)).elio-seite:has(#elio-draw.auf)::after,html:where(:not(.elio-popout)).elio-seite:has(#elio-draw.auf) #sbleiste {opacity:0!important}
     :where(html:not(.elio-popout)) .elio-dlogo img {height:30px}
@@ -12075,7 +12075,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     :where(html:not(.elio-popout)) #pv.pv-inhalt #pvSeiten {overflow-x:hidden;overscroll-behavior-x:none}:where(html:not(.elio-popout)) #pv.pv-inhalt #pvSeiten table {display:block;max-width:100%;overflow-x:auto}:where(html:not(.elio-popout)) #pv.pv-inhalt #pvSeiten img {max-width:100%;height:auto}
     /* Handbuch-/Normen-Artikel am Handy: über allem (lag hinter den Knöpfen oben), Kopf wie die Unterseiten */
     :where(html:not(.elio-popout)) #elio-panel .elio-leser {position:fixed;z-index:45}
-    html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-lkopf {display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:6px;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 12px}
+    html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-lkopf {display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:6px;padding:calc(12px + var(--sat,env(safe-area-inset-top,0px))) 12px 12px}
     html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-lkopf .elio-kbtn {width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314));outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
     html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-lkopf b {text-align:center;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     :where(html:not(.elio-popout)) #elio-panel .elio-linh .narrow {padding:0;max-width:none}
@@ -12097,12 +12097,12 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     html:where(:not(.elio-popout)).elio-iphone #pv .pv-rund {background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314));border:0;box-shadow:none;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
     /* Unterseiten der Seitenleiste auf dem iPhone (Max 16.12.2026): Kopf wie im Chat (runder Zurück-Knopf mit Kontur, Titel mittig, Luft zur Suche),
        Suche und Listen mit Kontur wie das Dock; Listen als eine Gruppe mit feinen Trennlinien; Chats ohne Symbol */
-    html:where(:not(.elio-popout)).elio-iphone .elio-einstpop .elio-epkopf {display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:6px;height:auto;min-height:0;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 14px}
+    html:where(:not(.elio-popout)).elio-iphone .elio-einstpop .elio-epkopf {display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:6px;height:auto;min-height:0;padding:calc(12px + var(--sat,env(safe-area-inset-top,0px))) 12px 14px}
     html:where(:not(.elio-popout)).elio-iphone .elio-einstpop .elio-epkopf .elio-epzur {grid-column:1;width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314));outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;align-items:center;justify-content:center}
     /* Kopf schwebt über dem Inhalt mit weichem Auslauf wie im Chat – kein fester Balken beim Hochscrollen (Max 16.12.2026) */
     html:where(:not(.elio-popout)).elio-iphone .elio-seitepop .elio-epkopf {position:absolute;top:0;left:0;right:0;z-index:5;padding-bottom:22px;background:linear-gradient(var(--surface,#131314) 55%,color-mix(in srgb,var(--surface,#131314) 75%,transparent) 78%,transparent);pointer-events:none}
     html:where(:not(.elio-popout)).elio-iphone .elio-seitepop .elio-epkopf>* {pointer-events:auto}
-    html:where(:not(.elio-popout)).elio-iphone .elio-seitepop .elio-epinh {padding-top:calc(env(safe-area-inset-top,0px) + 76px)}
+    html:where(:not(.elio-popout)).elio-iphone .elio-seitepop .elio-epinh {padding-top:calc(var(--sat,env(safe-area-inset-top,0px)) + 76px)}
     /* Seitenleiste: Chatliste läuft unten weich aus statt hart an der Linie abgeschnitten */
     html:where(:not(.elio-popout)).elio-iphone .elio-draw .elio-dlist {-webkit-mask-image:linear-gradient(#000 calc(100% - 32px),transparent);mask-image:linear-gradient(#000 calc(100% - 32px),transparent);padding-bottom:24px}
     html:where(:not(.elio-popout)).elio-iphone .elio-einstpop .elio-epkopf b {grid-column:2;text-align:center;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -12154,7 +12154,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     :where(html:not(.elio-popout)) .elio-slk {display:none}
     html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-dm-slash .elio-sln {display:none}html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-dm-slash .elio-slk {display:inline}
     /* Anruf-Pille (iPhone, Max 16.12.2026): klein mittig zwischen Seitenleiste und X, mit Kontur; erst angetippt wird sie zur großen Leiste */
-    html:where(:not(.elio-popout)).elio-iphone .elio-callbar.auf:not(.gross) {left:50%;right:auto;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top,0px));height:48px;box-sizing:border-box;padding:0 16px 0 8px;gap:8px;
+    html:where(:not(.elio-popout)).elio-iphone .elio-callbar.auf:not(.gross) {left:50%;right:auto;transform:translateX(-50%);top:calc(12px + var(--sat,env(safe-area-inset-top,0px)));height:48px;box-sizing:border-box;padding:0 16px 0 8px;gap:8px;
       background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314));box-shadow:none}
     html:where(:not(.elio-popout)).elio-iphone .elio-callbar.auf:not(.gross) .cbface {width:32px;height:34px;filter:none}
     html:where(:not(.elio-popout)).elio-iphone .elio-callbar.auf:not(.gross) .cbt,html:where(:not(.elio-popout)).elio-iphone .elio-callbar.auf:not(.gross) .cbbtn,html:where(:not(.elio-popout)).elio-iphone .elio-callbar.auf:not(.gross) .cbend {display:none}
@@ -19769,7 +19769,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.462 · 16.12.2026";
+const APP_VERSION="1.97.463 · 16.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};

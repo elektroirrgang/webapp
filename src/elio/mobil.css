@@ -146,7 +146,7 @@
     .elio-dlist .elio-chatmenu{opacity:.7}
     .elio-dkm{opacity:1}
     /* Höhe inkl. Statusleiste – sonst saß das Logo in der Statusleiste (Max 16.12.2026: „Seitenleiste oben abgeschnitten“) */
-    .elio-dlogo{display:flex;align-items:center;box-sizing:border-box;height:calc(56px + env(safe-area-inset-top,0px));padding:calc(env(safe-area-inset-top,0px)) 0 0 28px;flex:none}
+    .elio-dlogo{display:flex;align-items:center;box-sizing:border-box;height:calc(56px + var(--sat,env(safe-area-inset-top,0px)));padding:calc(var(--sat,env(safe-area-inset-top,0px))) 0 0 28px;flex:none}
     .elio-dlogo img{height:22px}
     .elio-dtop{padding:4px 0 14px}
     .elio-dfuss{display:flex;flex-direction:column;align-items:stretch;margin-top:auto;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
@@ -160,7 +160,7 @@
     .elio-msubw.auf>.elio-mi .elio-mch{transform:rotate(90deg)}
     /* Seiten (Einstellungen, Konto, Projekte, Geplant …) als Vollbild mit Zurück-Knopf */
     .elio-einstpop{position:fixed;inset:0;z-index:30}
-    .elio-einstpop .elio-epkopf{display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px 6px;min-height:56px;box-sizing:border-box}
+    .elio-einstpop .elio-epkopf{display:flex;align-items:center;gap:6px;padding:calc(8px + var(--sat,env(safe-area-inset-top,0px))) 12px 8px 6px;min-height:56px;box-sizing:border-box}
     .elio-einstpop .elio-epkopf b{font-size:20px}
     .elio-einstpop .elio-epzur{display:flex!important}
     .elio-einstpop .elio-epinh{padding:4px 16px calc(32px + env(safe-area-inset-bottom,0px));overflow-y:auto;flex:1}
@@ -174,7 +174,7 @@
     .elio-draw:not(.auf){box-shadow:none}
     /* Max 13.12.2026 (Vergleich mit der Claude-App am Samsung): Seitenleiste größer – Logo, Einträge, Symbole, Schrift;
        kein dauerhaftes ⋮ an Chats – das Menü kommt durch langes Drücken auf den Chat. Filter bleibt sichtbar. */
-    .elio-dlogo{height:calc(64px + env(safe-area-inset-top,0px));padding-left:24px}
+    .elio-dlogo{height:calc(64px + var(--sat,env(safe-area-inset-top,0px)));padding-left:24px}
     /* Seitenleiste offen: der Statusleisten-Streifen der App (html::after) lag über Logo und Leiste – dann ausblenden (Max 16.12.2026) */
     html.elio-seite:has(#elio-draw.auf)::after,html.elio-seite:has(#elio-draw.auf) #sbleiste{opacity:0!important}
     .elio-dlogo img{height:30px}
@@ -325,7 +325,7 @@
     #pv.pv-inhalt #pvSeiten{overflow-x:hidden;overscroll-behavior-x:none}#pv.pv-inhalt #pvSeiten table{display:block;max-width:100%;overflow-x:auto}#pv.pv-inhalt #pvSeiten img{max-width:100%;height:auto}
     /* Handbuch-/Normen-Artikel am Handy: über allem (lag hinter den Knöpfen oben), Kopf wie die Unterseiten */
     #elio-panel .elio-leser{position:fixed;z-index:45}
-    html.elio-iphone #elio-panel .elio-lkopf{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:6px;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 12px}
+    html.elio-iphone #elio-panel .elio-lkopf{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:6px;padding:calc(12px + var(--sat,env(safe-area-inset-top,0px))) 12px 12px}
     html.elio-iphone #elio-panel .elio-lkopf .elio-kbtn{width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314));outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
     html.elio-iphone #elio-panel .elio-lkopf b{text-align:center;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     #elio-panel .elio-linh .narrow{padding:0;max-width:none}
@@ -347,12 +347,12 @@
     html.elio-iphone #pv .pv-rund{background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314));border:0;box-shadow:none;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
     /* Unterseiten der Seitenleiste auf dem iPhone (Max 16.12.2026): Kopf wie im Chat (runder Zurück-Knopf mit Kontur, Titel mittig, Luft zur Suche),
        Suche und Listen mit Kontur wie das Dock; Listen als eine Gruppe mit feinen Trennlinien; Chats ohne Symbol */
-    html.elio-iphone .elio-einstpop .elio-epkopf{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:6px;height:auto;min-height:0;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 14px}
+    html.elio-iphone .elio-einstpop .elio-epkopf{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:6px;height:auto;min-height:0;padding:calc(12px + var(--sat,env(safe-area-inset-top,0px))) 12px 14px}
     html.elio-iphone .elio-einstpop .elio-epkopf .elio-epzur{grid-column:1;width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314));outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;align-items:center;justify-content:center}
     /* Kopf schwebt über dem Inhalt mit weichem Auslauf wie im Chat – kein fester Balken beim Hochscrollen (Max 16.12.2026) */
     html.elio-iphone .elio-seitepop .elio-epkopf{position:absolute;top:0;left:0;right:0;z-index:5;padding-bottom:22px;background:linear-gradient(var(--surface,#131314) 55%,color-mix(in srgb,var(--surface,#131314) 75%,transparent) 78%,transparent);pointer-events:none}
     html.elio-iphone .elio-seitepop .elio-epkopf>*{pointer-events:auto}
-    html.elio-iphone .elio-seitepop .elio-epinh{padding-top:calc(env(safe-area-inset-top,0px) + 76px)}
+    html.elio-iphone .elio-seitepop .elio-epinh{padding-top:calc(var(--sat,env(safe-area-inset-top,0px)) + 76px)}
     /* Seitenleiste: Chatliste läuft unten weich aus statt hart an der Linie abgeschnitten */
     html.elio-iphone .elio-draw .elio-dlist{-webkit-mask-image:linear-gradient(#000 calc(100% - 32px),transparent);mask-image:linear-gradient(#000 calc(100% - 32px),transparent);padding-bottom:24px}
     html.elio-iphone .elio-einstpop .elio-epkopf b{grid-column:2;text-align:center;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -404,7 +404,7 @@
     .elio-slk{display:none}
     html.elio-iphone #elio-panel .elio-dm-slash .elio-sln{display:none}html.elio-iphone #elio-panel .elio-dm-slash .elio-slk{display:inline}
     /* Anruf-Pille (iPhone, Max 16.12.2026): klein mittig zwischen Seitenleiste und X, mit Kontur; erst angetippt wird sie zur großen Leiste */
-    html.elio-iphone .elio-callbar.auf:not(.gross){left:50%;right:auto;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top,0px));height:48px;box-sizing:border-box;padding:0 16px 0 8px;gap:8px;
+    html.elio-iphone .elio-callbar.auf:not(.gross){left:50%;right:auto;transform:translateX(-50%);top:calc(12px + var(--sat,env(safe-area-inset-top,0px)));height:48px;box-sizing:border-box;padding:0 16px 0 8px;gap:8px;
       background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314));box-shadow:none}
     html.elio-iphone .elio-callbar.auf:not(.gross) .cbface{width:32px;height:34px;filter:none}
     html.elio-iphone .elio-callbar.auf:not(.gross) .cbt,html.elio-iphone .elio-callbar.auf:not(.gross) .cbbtn,html.elio-iphone .elio-callbar.auf:not(.gross) .cbend{display:none}
