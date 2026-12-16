@@ -1226,7 +1226,7 @@ body.start-h.start-logo .topbar .logo.l-hell{display:block!important;height:24px
 :root[data-theme="dark"] body.start-h.start-logo .topbar .logo.l-hell{display:none!important}:root[data-theme="dark"] body.start-h.start-logo .topbar .logo.l-dunkel{display:block!important;height:24px;margin-left:16px}
 body.start-h.start-logo .tb-title{visibility:hidden!important;font-size:0!important}   /* bleibt als Platzhalter stehen, damit QR, Glocke und Avatar rechts bleiben */
 .sh-gruss{margin:0 4px 2px;font-size:22px;font-weight:750;letter-spacing:-.2px;line-height:1.2}
-.sh-zeile{margin-top:0!important}.sh-zeile .w-kopf{display:inline-flex!important;width:auto!important;margin:0 0 0 -2px!important;padding:0 2px!important}
+.sh-zeile{margin-top:0!important;display:flex;align-items:center;flex-wrap:wrap;gap:0 6px;line-height:20px}.sh-zeile .w-kopf{display:inline-flex!important;align-items:center;width:auto!important;margin:0!important;padding:0 2px!important;line-height:20px;font-size:inherit}   /* Datum und Wetter auf einer Höhe */
 body.start-h .tb-title{visibility:visible!important;margin-left:16px!important;font-size:26px!important;font-weight:800;letter-spacing:-.3px}
 /* Kopf selbst deckend (Statusleiste am Android nimmt die Farbe oben – vorher schien der Inhalt durch und färbte sie z. B. grün); der weiche Auslauf hängt darunter */
 body.start-h .topbar,body.start-h .topbar.scrolled{background:var(--surface);box-shadow:none!important}
@@ -2150,7 +2150,7 @@ function startView(){
   const g=WIDE.matches?"":`<div class="gruss-z"><div class="gruss-t"><h2 class="gruss">${esc(startTitel())}</h2><p class="gruss-sub">${esc(startUnter())}</p></div>${anpK}</div>`;
   /* 13.11.2026: auch Mitarbeiter bekommen die Kachel-Startseite (vorher nur „Team heute“ + Apps) – eigene Grundausstattung, selbst anpassbar */
   /* Handy: neue Startseite (16.12.2026) – Begrüßung steht oben im Kopf statt des Logos */
-  if(istHandy()) return `<div class="narrow">${SH_KOPF_LOGO?`<h2 class="sh-gruss">${esc(startTitel())}</h2><p class="gruss-sub sh-sub sh-zeile">${esc(startUnter())}${wKopfHTML()?" · "+wKopfHTML():""}</p>`:`<p class="gruss-sub sh-sub">${esc(startUnter())}${wKopfHTML()}</p>`}${typeof bfStartZeile==="function"?bfStartZeile():""}${shView()}</div>`;
+  if(istHandy()) return `<div class="narrow">${SH_KOPF_LOGO?`<h2 class="sh-gruss">${esc(startTitel())}</h2><p class="gruss-sub sh-sub sh-zeile"><span>${esc(startUnter())}</span>${wKopfHTML()?"<span>·</span>"+wKopfHTML():""}</p>`:`<p class="gruss-sub sh-sub">${esc(startUnter())}${wKopfHTML()}</p>`}${typeof bfStartZeile==="function"?bfStartZeile():""}${shView()}</div>`;
   return `<div class="narrow">${g}${typeof bfStartZeile==="function"?bfStartZeile():""}${anfVerw()?"":pinStart()+vgStartKarte()}${dashboard(kacheln)}</div>`;
   const gerZ=!DESK.matches?(()=>{ const G=live("geraete").filter(x=>!x.aus), f=G.map(gerKal).filter(k=>k&&k.s!=="ok").length;
     return `<div class="sec-lbl">Betrieb</div>${listOf([`<div class="li" role="button" tabindex="0" data-act="nav" data-v="geraete"><span class="av">${icon("geraet")}</span><span class="lt"><span class="h">Messgeräte</span><span class="s">${G.length} ${G.length===1?"Gerät":"Geräte"}${f?` · ${f} ${f===1?"braucht":"brauchen"} Kalibrierung`:""}</span></span>${icon("chev")}</div>`])}`; })():"";
@@ -2563,9 +2563,13 @@ function shFuerDich(){ const t=today(), R=[], verw=anfVerw(), kunde=v=>typeof vg
   if(fnAn("materialanf")){ const A=anfOffen().filter(a=>verw||stIch((a.createdBy||{}).mail)), an=A.filter(a=>a.status==="angefordert").length;
     if(A.length) R.push(shZ({t:verw?"Material":"Dein Material",s:`${an} angefordert · ${A.length-an} bestellt`,n:A.length,attr:`data-act="nav" data-v="materialanf"`})); }
   return shKopfH("Für dich")+(R.length?`<div class="sh-gr">${R.join("")}</div>`:`<div class="sh-gr"><p class="sh-leer">Aktuell nichts offen</p></div>`); }
+/* Mehrtägige Termine (Betriebsferien, Urlaub) als Zeitspanne statt nur Starttag (Max 16.12.2026) */
+function shSpanne(e,j){ const ende=new Date(e.bis-(e.ganz?1:0)); if(kalGleich(kalTag(ende),kalTag(e.von))) return "";
+  const f=d=>d.toLocaleDateString("de-DE",{weekday:"short",day:"numeric",month:"numeric"})+(e.ganz?"":" "+kalZeit(d));
+  return e.von<=j?`bis ${f(ende)}`:`${f(e.von)} – ${f(ende)}`; }
 function shWoche(ohne){ if(typeof kalStreifen!=="function") return ""; const h=kalTag(new Date()), j=new Date(), E=kalAlle(h,kalPlus(h,7)).filter(e=>e.bis>j).sort((a,b)=>a.von-b.von||(b.ganz-a.ganz));
   const L=E.filter(e=>!ohne.includes(e.id)).slice(0,2);
-  return shKopfH("Diese Woche",`<button type="button" class="sh-mehr" data-act="nav" data-v="kalender">Kalender${icon("chev")}</button>`)+`<div class="sh-gr sh-woche">${kalStreifen(h,E)}${L.map(e=>shZ({t:shTitel(e),s:[e.ganz?shTag(e.von):`${shTag(e.von)} ${kalZeit(e.von)}`,e.ort].filter(Boolean).join(" · "),attr:shAufAttr(e)})).join("")}</div>`; }
+  return shKopfH("Diese Woche",`<button type="button" class="sh-mehr" data-act="nav" data-v="kalender">Kalender${icon("chev")}</button>`)+`<div class="sh-gr sh-woche">${kalStreifen(h,E)}${L.map(e=>shZ({t:shTitel(e),s:[shSpanne(e,j)||(e.ganz?shTag(e.von):`${shTag(e.von)} ${kalZeit(e.von)}`),e.ort].filter(Boolean).join(" · "),attr:shAufAttr(e)})).join("")}</div>`; }
 function shBaustellen(){ const aktiv=echt("baustellen").filter(b=>(b.status||"aktiv")==="aktiv"); if(!aktiv.length) return "";
   const E=echt("eintraege"), letzt=b=>E.filter(e=>e.baustelleId===b.id).sort((x,y)=>(y.created||0)-(x.created||0))[0];
   const L=aktiv.map(b=>({b,e:letzt(b)})).sort((x,y)=>((y.e&&y.e.created)||0)-((x.e&&x.e.created)||0)).slice(0,3);
