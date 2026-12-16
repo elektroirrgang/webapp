@@ -1833,7 +1833,10 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       const ob=auf?Math.max(0,Math.round(vv.offsetTop||0)):0;
       if(p.style.paddingTop!==(ob?ob+"px":"")){ if(ob) p.style.setProperty("padding-top",ob+"px","important"); else p.style.removeProperty("padding-top");
         /* iPhone malt den Cursor nach dem Verschieben teils an der alten Stelle – Auswahl neu setzen zeichnet ihn neu */
-        const e=document.getElementById("elio-ein"); if(e&&document.activeElement===e&&e.setSelectionRange){ requestAnimationFrame(()=>{ try{ const s=e.selectionStart, en=e.selectionEnd; e.setSelectionRange(s,en); }catch(x){} }); } }
+        /* erst nach dem Hochgleiten (.22 s) – Inhalt kurz neu setzen zwingt das iPhone, Text und Cursor neu zu legen */
+        const e=document.getElementById("elio-ein"); clearTimeout(ELIO._cursorT);
+        if(e&&document.activeElement===e) ELIO._cursorT=setTimeout(()=>{ if(document.activeElement!==e) return; try{ const s=e.selectionStart, en=e.selectionEnd, v=e.value;
+          e.value=v+" "; e.value=v; e.setSelectionRange(s,en); e.style.transform="translateZ(0)"; requestAnimationFrame(()=>{ e.style.transform=""; }); }catch(x){} },300); }
       return; }
     if(window.matchMedia&&window.matchMedia("(min-width:1024px)").matches){ p.style.height=""; p.style.paddingBottom=""; return; }
     /* Panel bleibt voll bis zum unteren Rand (sein eigener Hintergrund deckt alles ab – auch beim
