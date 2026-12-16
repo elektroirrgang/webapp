@@ -54,7 +54,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.475">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.476">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -4487,7 +4487,8 @@ body.vff-an{overflow:hidden}
 .pt-kw{display:flex;flex-direction:column;align-items:center;line-height:1.15;min-width:92px}
 .pt-kw b{font-size:15px}.pt-kw span{font-size:12px;color:var(--on-sv)}
 /* Plantafel: Wochenwahl unter der Suchleiste (Max 16.12.2026), nicht daneben */
-.pt-zeile{display:flex;align-items:center;margin:12px 0 14px}.pt-zeile .pt-kopf{gap:6px}
+/* Plantafel am PC größer: Zeilen füllen die Höhe des Fensters (Max 16.12.2026) */
+@media (min-width:1024px){.pt .pt-g .pt-z{min-height:clamp(84px,calc((100dvh - 330px) / var(--pt-n,5)),170px)}.ist-plan .bib-kopf .search{flex:0 1 460px}}
 .pt-heute{border:0;height:40px;padding:0 14px;border-radius:20px;background:var(--sc-high);color:var(--on-surface);font:inherit;font-size:13px;font-weight:650;cursor:pointer}
 .pt .pt-w{grid-template-columns:minmax(0,1fr) 250px}
 .pt .pt-g{grid-template-columns:minmax(120px,160px) repeat(5,minmax(0,1fr))}
@@ -7622,7 +7623,7 @@ const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen
 /* V3: „Fällig“ steht nicht in der Leiste (über die Start-Kacheln) – deshalb auch nicht in „Reihenfolge der Leiste“ / „Start mit“ */
 const topdest=()=>TOPDEST.filter(d=>d[0]!=="faellig"&&((d[0]!=="katalog"&&d[0]!=="produkte")||DESK.matches));
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.475 · 16.12.2026";
+const APP_VERSION="1.97.476 · 16.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
