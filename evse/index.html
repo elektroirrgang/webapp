@@ -60,7 +60,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.496">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.497">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7284,6 +7284,10 @@ function pfadText(p,sep=" › "){ const {k,s,l}=pfad(p); return [k&&k.name,s?s.n
 const byDate=(a,b)=>(b.p.datum||"").localeCompare(a.p.datum||"")||(b.updated||0)-(a.updated||0);
 const pruefAt=(sid,lid)=>live("pruefungen").filter(p=>p.standortId===sid&&(p.ladeparkId||null)===(lid||null)).sort(byDate);
 const pruefUnter=(kind,id)=>live("pruefungen").filter(p=>kind==="kunden"?p.kundeId===id:kind==="standorte"?p.standortId===id:p.ladeparkId===id).sort(byDate);
+/* Gesamtstand eines Kunden/Standorts: je Ort und Ladepark die letzte Prüfung, schlechtester Stand zählt –
+   2 von 5 Ladeparks nicht bestanden ⇒ Standort „Nicht bestanden“ (Max 16.12.2026) */
+function letzteJeOrt(L){ const ges=new Set(); return L.filter(p=>{ const o=p.standortId+"|"+(p.ladeparkId||""); if(ges.has(o)) return false; ges.add(o); return true; }); }
+function gesamtStand(L){ const J=letzteJeOrt(L); return J.length?stateOf(J.map(protoState)):null; }
 const standorteVon=kid=>live("standorte").filter(s=>s.kundeId===kid).sort((a,b)=>a.name.localeCompare(b.name,"de"));
 const ladeparksVon=sid=>live("ladeparks").filter(l=>l.standortId===sid).sort((a,b)=>a.name.localeCompare(b.name,"de"));
 function adrText(r){ if(!r) return ""; const z=[r.strasse,[r.plz,r.ort].filter(Boolean).join(" ")].filter(Boolean).join(", "); return z||r.adresse||""; }
@@ -7703,7 +7707,7 @@ const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen
 /* V3: „Fällig“ steht nicht in der Leiste (über die Start-Kacheln) – deshalb auch nicht in „Reihenfolge der Leiste“ / „Start mit“ */
 const topdest=()=>TOPDEST.filter(d=>d[0]!=="faellig"&&((d[0]!=="katalog"&&d[0]!=="produkte")||DESK.matches));
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.496 · 16.12.2026";
+const APP_VERSION="1.97.497 · 16.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -11712,10 +11716,10 @@ function locItem(kind,r){
   if(kind==="kunden"){ const n=standorteVon(r.id).length; sub=[r.kdnr&&`Kd.-Nr. ${r.kdnr}`,r.ort,n&&`${n} Standort${n===1?"":"e"}`].filter(Boolean).join(" · "); }
   else if(kind==="standorte"){ sub=r.ort||adrText(r)||(kundeOf(r.kundeId)||{}).name||""; }
   else sub=nav.v==="standort"||nav.v==="hauptsitz"?(r.notiz||""):ortName(r.standortId);
-  const last=pruefUnter(kind,r.id)[0];
+  const alle=pruefUnter(kind,r.id), last=alle[0], stand=last&&(kind==="ladeparks"?protoState(last):gesamtStand(alle));
   return `<div class="sw" data-id="${esc(r.id)}" data-kind="${kind}"><div class="sw-bg"><span class="l">${icon(pins?"pinOff":"pin")}${pins?"Lösen":"Anpinnen"}</span><span class="r">Löschen${icon("del")}</span></div>
     <div class="li" role="button" tabindex="0" data-act="nav" data-v="${view}" data-id="${esc(r.id)}"><span class="av">${icon(kind==="kunden"?kdIc(r):KIND_ICON[kind])}</span>
-    <span class="lt"><span class="h">${esc(r.name)}</span><span class="s">${esc([sub,last&&`zuletzt ${deDate(last.p.datum)}`].filter(Boolean).join(" · ")||"noch keine Prüfung")}</span>${last?`<span class="st">${pill(protoState(last))}</span>`:""}</span>
+    <span class="lt"><span class="h">${esc(r.name)}</span><span class="s">${esc([sub,last&&`zuletzt ${deDate(last.p.datum)}`].filter(Boolean).join(" · ")||"noch keine Prüfung")}</span>${last?`<span class="st">${pill(stand)}</span>`:""}</span>
     <button class="pin" data-act="pinLoc" data-kind="${kind}" data-id="${esc(r.id)}" aria-pressed="${pins}" aria-label="${pins?"Nicht mehr anpinnen":"Anpinnen"}">${icon(pins?"pin":"pinOff")}</button></div></div>`;
 }
 const searchBar=(ph,f)=>{ if(typeof suQView==="function") suQView(); return `<div class="search${f?" mit-f":""}">${icon("search")}<input id="q" type="search" placeholder="${esc(ph)}" value="${esc(query)}" autocomplete="off" aria-label="Suchen">${f?`<button type="button" class="such-f${f.aktiv?" an":""}" data-act="${f.act}" data-n="${f.n||""}" aria-label="Filtern und sortieren">${icon("filt")}</button>`:""}</div>` };
@@ -11787,7 +11791,7 @@ function kundenListe(){
   const q=query.toLowerCase(), H=v=>suPasst(q,v), so=fW("kunden","sort"), st=fW("kunden","status");
   let ks=live("kunden").filter(k=>!q||suPasst(q,k.name,k.kdnr,k.ort,k.plz,k.strasse,k.ansprech,k.tel,standorteVon(k.id).map(s=>[s.name,s.ort,s.strasse])));
   const last=new Map(ks.map(k=>[k.id,pruefUnter("kunden",k.id)[0]]));
-  if(st!=="alle") ks=ks.filter(k=>{ const l=last.get(k.id); return st==="ohne"?!l:st==="faellig"?kundeFaellig(k):!!l&&protoState(l)===st; });
+  if(st!=="alle") ks=ks.filter(k=>{ const l=last.get(k.id); return st==="ohne"?!l:st==="faellig"?kundeFaellig(k):!!l&&gesamtStand(pruefUnter("kunden",k.id))===st; });
   const nm=(a,b)=>a.name.localeCompare(b.name,"de");
   if(so==="az") ks.sort(nm); else if(so==="za") ks.sort((a,b)=>nm(b,a));
   else if(so==="kdnr") ks.sort((a,b)=>String(a.kdnr||"~").localeCompare(String(b.kdnr||"~"),"de",{numeric:true})||nm(a,b));
@@ -25160,7 +25164,7 @@ function hauptsitzView(k){ const sid="k:"+k.id, lps=ladeparksVon(sid), ps=pruefA
 /* Zeile „Hauptsitz“ oben in der Standortliste des Kunden (kunde.js ruft sie, wenn vorhanden) */
 function hsZeile(k){ if(!hsZeigen(k)) return ""; const sid="k:"+k.id, last=pruefAt(sid,null)[0]||live("pruefungen").filter(p=>p.standortId===sid).sort(byDate)[0], nl=ladeparksVon(sid).length;
   const sub=[adrText(k)||"Adresse des Kunden",nl&&`${nl} Ladepark${nl===1?"":"s"}`,last&&`zuletzt ${deDate(last.p.datum)}`].filter(Boolean).join(" · ");
-  return `<div class="li" role="button" tabindex="0" data-act="nav" data-v="hauptsitz" data-id="${esc(k.id)}"><span class="av">${icon(k.art==="privat"?"home":"firma")}</span><span class="lt"><span class="h">${hsW(k)}</span><span class="s">${esc(sub)}</span>${last?`<span class="st">${pill(protoState(last))}</span>`:""}</span>${icon("chev")}</div>`; }
+  return `<div class="li" role="button" tabindex="0" data-act="nav" data-v="hauptsitz" data-id="${esc(k.id)}"><span class="av">${icon(k.art==="privat"?"home":"firma")}</span><span class="lt"><span class="h">${hsW(k)}</span><span class="s">${esc(sub)}</span>${last?`<span class="st">${pill(gesamtStand(live("pruefungen").filter(p=>p.standortId===sid)))}</span>`:""}</span>${icon("chev")}</div>`; }
 function standortView(s){
   const _ak=geraeteSektion(s.id,null), _fz=verlaufKopf(s.id,null);
   const lps=ladeparksVon(s.id), ps=pruefAt(s.id,null);
