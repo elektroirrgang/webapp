@@ -3162,6 +3162,13 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   /* Während die Tastatur fährt jedes Bild nachziehen (nur lesen und setzen, nichts vorwegnehmen) – das iPhone meldet Größe und Verschiebung sonst teils erst am Ende */
   let _elioVPLauf=0;
   function elioVPZiehen(){ const bis=performance.now()+900; cancelAnimationFrame(_elioVPLauf); const f=()=>{ if(!ELIO.offen){ _elioVPLauf=0; return; } elioVP(); _elioVPLauf=performance.now()<bis?requestAnimationFrame(f):0; }; f(); }
+  /* Leerer Chat darf sich nicht schieben lassen (Max 16.12.2026: „gar kein Inhalt im Chat und trotzdem scrollbar“). Die Seite unter Elio ist absichtlich
+     48 pt höher (sonst rechnet iOS „unten“ falsch) – deshalb hier den Wisch selbst abfangen, wenn unter dem Finger nichts liegt, was wirklich scrollen kann. */
+  const elioKannScrollen=el=>{ for(let n=el;n&&n!==document.body&&n!==document.documentElement;n=n.parentElement){ if(n.nodeType!==1) continue; const s=getComputedStyle(n);
+      if((/(auto|scroll)/.test(s.overflowY)&&n.scrollHeight>n.clientHeight+1)||(/(auto|scroll)/.test(s.overflowX)&&n.scrollWidth>n.clientWidth+1)) return true;
+      if(n.tagName==="TEXTAREA"&&n.scrollHeight>n.clientHeight+1) return true; } return false; };
+  document.addEventListener("touchmove",e=>{ if(!document.documentElement.classList.contains("elio-seite")||!e.cancelable) return;
+    if(e.touches&&e.touches.length>1) return; if(!elioKannScrollen(e.target)) e.preventDefault(); },{passive:false});
   const elioTippFeld=e=>{ const t=e.target; return !!t&&!!t.closest&&!!t.closest("#elio-panel")&&(t.tagName==="TEXTAREA"||t.tagName==="INPUT"||t.isContentEditable); };
   document.addEventListener("focusin",e=>{ if(document.documentElement.classList.contains("elio-seite")&&elioTippFeld(e)) elioVPZiehen(); });
   document.addEventListener("focusout",e=>{ if(document.documentElement.classList.contains("elio-seite")&&elioTippFeld(e)) setTimeout(elioVPZiehen,0); });
