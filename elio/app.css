@@ -1293,6 +1293,8 @@ html.dw-pc input[type="date"],html.dw-pc input[type="time"],html.dw-pc input[typ
 @supports (-webkit-touch-callout:none){
   html:root{--sb:var(--surface)}
   @media (min-width:744px){ html.standalone{--sat:calc(env(safe-area-inset-top,0px) + 16px)} }
+  /* iPhone genauso (Max 16.12.2026, iPhone vom Chef, iOS 27): derselbe Verwisch-Streifen lag über Logo und Avatar – auch hier 16 pt tiefer */
+  @media (max-width:743px){ html.standalone{--sat:calc(env(safe-area-inset-top,0px) + 16px)} }
 }
 /* Gemeinsam für alle Apps (tools/build.py setzt es ans Ende der Styles):
    Eingabefelder sind immer deutlich unterlegt – etwas dunkler als die Fläche darunter (hell) bzw. heller (dunkel).
@@ -3534,6 +3536,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   /* Statusleiste ist durchsichtig: bei kurzen Seiten rechnet iOS die Bildschirmhöhe ohne Statusleiste –
      Dock und Knöpfe unten schweben dann um die Statusleistenhöhe zu hoch. Seite deshalb immer mindestens bildschirmhoch. */
   html.standalone{min-height:calc(100% + var(--sat))}
+  @media (max-width:743px){ html.standalone{min-height:calc(100% + env(safe-area-inset-top,0px))} }   /* iPhone: echte Statusleistenhöhe – nicht die +16 pt aus --sat (sonst rutscht unten alles) */
   /* iPhone: schwebendes Dock wie im App Store (iOS 26) – Kapsel mit Abstand zum Rand, gefüllt statt Glas,
      ganzer Eintrag als Pille markiert. --dock-u = Abstand unten (über dem Home-Balken) */
   @media (max-width:743px){
