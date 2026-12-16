@@ -54,7 +54,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.475">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.476">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -4928,7 +4928,8 @@ body.vff-an{overflow:hidden}
 .pt-kw{display:flex;flex-direction:column;align-items:center;line-height:1.15;min-width:92px}
 .pt-kw b{font-size:15px}.pt-kw span{font-size:12px;color:var(--on-sv)}
 /* Plantafel: Wochenwahl unter der Suchleiste (Max 16.12.2026), nicht daneben */
-.pt-zeile{display:flex;align-items:center;margin:12px 0 14px}.pt-zeile .pt-kopf{gap:6px}
+/* Plantafel am PC größer: Zeilen füllen die Höhe des Fensters (Max 16.12.2026) */
+@media (min-width:1024px){.pt .pt-g .pt-z{min-height:clamp(84px,calc((100dvh - 330px) / var(--pt-n,5)),170px)}.ist-plan .bib-kopf .search{flex:0 1 460px}}
 .pt-heute{border:0;height:40px;padding:0 14px;border-radius:20px;background:var(--sc-high);color:var(--on-surface);font:inherit;font-size:13px;font-weight:650;cursor:pointer}
 .pt .pt-w{grid-template-columns:minmax(0,1fr) 250px}
 .pt .pt-g{grid-template-columns:minmax(120px,160px) repeat(5,minmax(0,1fr))}
@@ -19783,7 +19784,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.475 · 16.12.2026";
+const APP_VERSION="1.97.476 · 16.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -24873,13 +24874,13 @@ function vorgaengeView(){ vgAbgleich();
   const ans=vgAnsicht(), tafel=ans!=="liste", f=META.vgF||"offen", n=x=>vgFilter(x).length, w=fW("vg","wer"), kAkt=vgKAkt();
   const chips=tafel?`<div class="chips vg-chips"><button class="chip" data-act="vgWer" data-v="alle" aria-pressed="${w==="alle"}">Alle</button><button class="chip" data-act="vgWer" data-v="mein" aria-pressed="${w==="mein"}">Meine</button><button class="chip" data-act="vgWer" data-v="zust" aria-pressed="${w==="zust"}">Mir zugewiesen</button><button class="chip" data-act="vgDr" aria-pressed="${fW("vg","dr")==="ja"}">Nur dringende</button>${ans==="tabelle"?`<span class="vg-chsp"></span><button class="chip" data-act="vgK" data-v="erledigt" aria-pressed="${kAkt==="erledigt"}">Erledigt</button><button class="chip" data-act="vgK" data-v="abgelehnt" aria-pressed="${kAkt==="abgelehnt"}">Abgelehnt</button>`:""}</div>`
     :`<div class="chips vg-chips">${VG_F.map(([k,t])=>`<button class="chip" data-act="vgFilter" data-v="${k}" aria-pressed="${f===k}">${esc(t)}${k==="erledigt"||k==="abgelehnt"?"":`<span class="chip-n">${n(k)}</span>`}</button>`).join("")}</div>`;
-  const kopf=`<div class="bib-kopf">${searchBar(typeof WIDE!=="undefined"&&!WIDE.matches?"Kunde, Anliegen":"Kunde, Anliegen, SCC-Nr., Person",fKnopf("vg")).replace(/<\/div>$/,`<button type="button" class="such-f such-ans" data-act="ansMenue" aria-label="Ansicht wechseln" title="Ansicht">${icon(ans==="tafel"?"vgTafel":ans==="tabelle"?"vgTabelle":ans==="plan"?"vgPlan":"vgListe")}</button></div>`)}<div class="seg ans-seg" role="group" aria-label="Ansicht">${VG_PC.matches?`<button data-act="vgAnsicht" data-v="tabelle" aria-pressed="${ans==="tabelle"}" title="Tabelle">${icon("vgTabelle")}</button>`:""}<button data-act="vgAnsicht" data-v="tafel" aria-pressed="${ans==="tafel"}" title="Tafel">${icon("vgTafel")}</button>${vgDesk()?"":`<button data-act="vgAnsicht" data-v="liste" aria-pressed="${ans==="liste"}" title="Liste">${icon("vgListe")}</button>`}${VG_PC.matches?`<button data-act="vgAnsicht" data-v="plan" aria-pressed="${ans==="plan"}" title="Plantafel">${icon("vgPlan")}</button>`:""}</div></div>`;
+  const kopf=`<div class="bib-kopf">${ans==="plan"?ptNav():""}${searchBar(typeof WIDE!=="undefined"&&!WIDE.matches?"Kunde, Anliegen":"Kunde, Anliegen, SCC-Nr., Person",fKnopf("vg")).replace(/<\/div>$/,`<button type="button" class="such-f such-ans" data-act="ansMenue" aria-label="Ansicht wechseln" title="Ansicht">${icon(ans==="tafel"?"vgTafel":ans==="tabelle"?"vgTabelle":ans==="plan"?"vgPlan":"vgListe")}</button></div>`)}<div class="seg ans-seg" role="group" aria-label="Ansicht">${VG_PC.matches?`<button data-act="vgAnsicht" data-v="tabelle" aria-pressed="${ans==="tabelle"}" title="Tabelle">${icon("vgTabelle")}</button>`:""}<button data-act="vgAnsicht" data-v="tafel" aria-pressed="${ans==="tafel"}" title="Tafel">${icon("vgTafel")}</button>${vgDesk()?"":`<button data-act="vgAnsicht" data-v="liste" aria-pressed="${ans==="liste"}" title="Liste">${icon("vgListe")}</button>`}${VG_PC.matches?`<button data-act="vgAnsicht" data-v="plan" aria-pressed="${ans==="plan"}" title="Plantafel">${icon("vgPlan")}</button>`:""}</div></div>`;
   const mlN=vgAlle().some(x=>x.rahmen)?mlAlleOffen().length:-1;
   const mlChip=mlN>=0?`<button class="chip ml-chip" data-act="vgMlZuSeite">Meldungen<span class="chip-n">${mlN}</span></button>`:"";
   const v=VG_SEL&&DB.vorgaenge.get(VG_SEL); if(VG_SEL&&(!v||v.deleted)) VG_SEL=null;
   if(!vgAlle().length) return `<div class="narrow vg">${kopf}<div class="empty bib-leer">${icon("vgTafel")}<h2>Noch keine Aufträge</h2><p>Kommt ein Anruf rein: ${typeof WIDE!=="undefined"&&!WIDE.matches?"auf „+ Vorgang“ tippen":"„N“ drücken oder auf „+ Vorgang“"} – Kunde und Anliegen eintragen, fertig. Danach wandert die Karte von links nach rechts: Neu, beim Büro, beauftragt, geplant, erledigt.</p></div></div>`;
   if(ans==="tabelle") vgMarkAufraeumen();
-  return `<div class="narrow vg${VG_SEL?" mit-panel":""}${ans==="tafel"?" ist-tafel":""}${ans==="tabelle"?" ist-tabelle":""}${ans==="plan"?" ist-plan":""}">${kopf}${ans==="plan"?`<div class="pt-zeile">${ptNav()}</div>`:mlChip?chips.replace(/<\/div>$/,mlChip+"</div>"):chips}<div id="res">${vgListe()}</div></div>${VG_SEL&&v?vgPanel(v):""}${ans==="tabelle"?vgLeiste():""}`; }
+  return `<div class="narrow vg${VG_SEL?" mit-panel":""}${ans==="tafel"?" ist-tafel":""}${ans==="tabelle"?" ist-tabelle":""}${ans==="plan"?" ist-plan":""}">${kopf}${ans==="plan"?"":mlChip?chips.replace(/<\/div>$/,mlChip+"</div>"):chips}<div id="res">${vgListe()}</div></div>${VG_SEL&&v?vgPanel(v):""}${ans==="tabelle"?vgLeiste():""}`; }
 /* ===== Seitenleiste: alles zu einem Auftrag ===== */
 function vgVerlauf(v){ const E=[];
   VG_S.forEach(([k,t],i)=>{ const s=v.s&&v.s[k]; if(s) E.push({at:s.at||0,html:`<div class="vv-e schritt"><i class="vv-p s${i}"></i><div><b>${esc(k==="anruf"&&s.vorOrt?"Vor Ort gemeldet":VG_T[i])}</b><span>${esc((s.wer&&s.wer.name)||"–")} · ${esc(vgZeit(s.at))}${k==="auftrag"&&s.nr?` · SCC ${esc(s.nr)}`:""}${k==="termin"&&s.datum?` · ${esc(deDate(s.datum))}${s.zeit?` ${esc(s.zeit)} Uhr`:""}${s.mit?` · ${esc(s.mit)}`:""}`:""}</span></div>${istBuero()&&k!=="anruf"?`<button class="vv-z" data-act="vgZurueck" data-id="${esc(v.id)}" data-k="${k}" title="Zurücknehmen">${icon("back")}</button>`:""}</div>`}); });
@@ -25464,7 +25465,7 @@ function ptAnsicht(){ const T=ptTage(), iso=T.map(ptIso), heute=today(), q=Strin
   const zeile=(m)=>`<div class="pt-p">${m?`${persAv(m.mail,m.name)}<span><b>${esc(m.ruf||m.name)}</b><small>${esc(m.stufe==="azubi"?"Azubi":m.rolle||"")}</small></span>`:`<span class="pt-ohne">${icon("leute")}</span><span><b>Ohne Person</b><small>niemand eingeteilt</small></span>`}</div>${T.map(d=>zelle(m,d)).join("")}`;
   const von=T[0], bis=T[4], f=d=>d.toLocaleDateString("de-DE",{day:"numeric",month:"numeric"});
   return `<div class="pt">
-    <div class="pt-w"><div class="pt-g">
+    <div class="pt-w"><div class="pt-g" style="--pt-n:${leute.length+(ohne?1:0)}">
       <div class="pt-h"></div>${T.map(d=>`<div class="pt-h${ptIso(d)===heute?" heute":""}"><b>${d.toLocaleDateString("de-DE",{weekday:"short"})}</b><span>${f(d)}</span></div>`).join("")}
       ${leute.map(zeile).join("")}${ohne?zeile(null):""}
     </div>
@@ -25532,8 +25533,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(typeof window.elioFragen==="function") window.elioFragen(txt,!F); else toast("Elio ist hier nicht verfügbar"); },true);
 
 /* Woche wählen – sitzt in der Kopfzeile neben der Suche (Max 12.12.2026) */
+/* Woche wählen – wie im Kalender: Pille „‹ KW 51 ›“ links in der Kopfzeile, Suche rechts daneben (Max 16.12.2026). Mitte = zurück zur aktuellen Woche */
 function ptNav(){ const T=ptTage(), von=T[0], bis=T[4], f=d=>d.toLocaleDateString("de-DE",{day:"numeric",month:"numeric"});
-  return `<div class="pt-kopf"><button class="pt-nav" data-act="vgPtWoche" data-v="-1" aria-label="Vorige Woche" title="Vorige Woche">${icon("chevL")}</button><span class="pt-kw"><b>KW ${ptKw(von)}</b><span>${f(von)}–${f(bis)}</span></span><button class="pt-nav" data-act="vgPtWoche" data-v="1" aria-label="Nächste Woche" title="Nächste Woche">${icon("chev")}</button>${META.ptWoche?`<button class="pt-heute" data-act="vgPtWoche" data-v="0">Diese Woche</button>`:""}</div>`; }
+  return `<div class="kal-nav pt-kn"><button class="kal-np zur" data-act="vgPtWoche" data-v="-1" aria-label="Vorige Woche" title="Vorige Woche">${icon("chev")}</button><button class="kal-np heute" data-act="vgPtWoche" data-v="0" title="${esc(`${f(von)}–${f(bis)}`)}${META.ptWoche?" · zurück zur aktuellen Woche":""}">KW ${ptKw(von)}</button><button class="kal-np vor" data-act="vgPtWoche" data-v="1" aria-label="Nächste Woche" title="Nächste Woche">${icon("chev")}</button></div>`; }
 
 /* Aufnahmeprotokoll (Ortstermin / Bestandsaufnahme) – Unterreiter einer Baustelle in der Baustellen-App.
    Daten liegen in der Baustelle unter b.aufnahme = {v:{…Werte}, fotos:{key:[ids]}, sig, sigName, sigDatum, pdf:[…]}.
