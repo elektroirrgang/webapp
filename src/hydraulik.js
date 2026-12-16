@@ -278,7 +278,7 @@ function haStart(){ const s=HA_SEITEN.some(x=>x[0]===nav.s)?nav.s:"start"; nav.s
     <button type="button" class="vpo-nb" data-act="haNeu">${icon("add")}<span>Neues Projekt</span></button>
     ${HA_SEITEN.map(([k,t,i])=>`<button type="button" class="vpo-ni" data-act="haSeite" data-v="${k}" ${k===s?'aria-current="page"':""} aria-label="${esc(t)}"><span class="vpo-ind">${icon(i)}</span><span>${esc(t)}</span></button>`).join("")}
     <span class="vpo-rlue"></span><button type="button" class="vpo-ni" data-act="haZurApp"><span class="vpo-ind">${icon("vpoApp")}</span><span>${typeof PW_PROG!=="undefined"&&PW_PROG?"Zur App":"Zu den Werkzeugen"}</span></button></nav>`;
-  const kopf=`<header class="vpo-kopf vpo-pk"><div class="vpo-li"></div><div class="vpo-mi"><b>Hydraulischer Abgleich</b><span> — ${n} ${n===1?"Projekt":"Projekte"}</span></div>
+  const kopf=`<header class="vpo-kopf vpo-pk"><div class="vpo-li"></div><div class="vpo-mi"><b>Hydraulischer Abgleich</b><span> · ${n} ${n===1?"Projekt":"Projekte"}</span></div>
     <div class="vpo-re"><label class="vpo-such">${icon("vpSuche")}<input id="haQ" type="search" placeholder="Projekte und Kunden suchen" value="${esc(HA.q)}" autocomplete="off"></label>${vpAvatar()}</div></header>`;
   const inh=s==="projekte"?haSeiteProjekte():s==="anleitung"?haSeiteAnleitung():haSeiteStart();
   return `<div class="pw pw-bereich vpo pw-prog vpo-prog ha-prog">${rail}<div class="vpo-rechts">${kopf}<div class="vpo-seite${s==="anleitung"?" anl":""}" id="haSeite" role="main">${inh}</div></div></div>`; }
@@ -329,7 +329,7 @@ function haEditor(g){ const C=haC(g), B=haBlaetter(g,C); HA.blatt=Math.max(0,Mat
   const kopf=`<header class="vpo-kopf vpw-kopf"><div class="vpo-li"><button type="button" class="vpo-q" data-act="haZur" title="${prog?"Zur Übersicht":"Zurück"}">${icon("back")}</button><span class="vpw-tr"></span>
       <button type="button" class="vpo-q" data-act="haDruck" title="Drucken (A3)" data-kurz="Strg+P">${icon("druck")}</button>
       <span class="vpw-gesp">${A.fertig?"abgeschlossen":"in Arbeit"}</span></div>
-    <div class="vpo-mi"><b>${esc(k.s?k.s.name:k.name)}</b><span> · Hydraulischer Abgleich${k.s?` — ${esc(k.name)}`:""}</span></div><div class="vpo-re">${vpAvatar()}</div></header>`;
+    <div class="vpo-mi"><b>${esc(k.s?k.s.name:k.name)}</b><span> · Hydraulischer Abgleich${k.s?` · ${esc(k.name)}`:""}</span></div><div class="vpo-re">${vpAvatar()}</div></header>`;
   const dd=HA.menu==="datei"?`<div class="vpa-dd" role="menu">
       <button type="button" role="menuitem" data-act="haGang"><span class="vpa-di">${icon("haGang")}</span><span class="vpa-dt">Raumgang</span></button>
       <button type="button" role="menuitem" data-act="haDruck"><span class="vpa-di">${icon("druck")}</span><span class="vpa-dt">Blätter drucken (A3)</span></button>
