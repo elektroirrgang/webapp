@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.451">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.452">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -12899,6 +12899,14 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-dm-blatt .elio-bzgr .elio-mi2.akt+.elio-mi2::before {display:none}
     html:where(:not(.elio-popout)).elio-iphone.elio-seite:has(#elio-dmenu.elio-dm-blatt.auf)::after {opacity:0!important}
     :where(html:not(.elio-popout)) #elio-panel .elio-bzgr {display:contents}
+    /* Seitenleiste (Max 16.12.2026): Chats ohne Sprechblasen-Symbol (alle Geräte), lange Titel enden mit „…“ */
+    :where(html:not(.elio-popout)) .elio-dlist .elio-di[data-elio="chat"] .elio-dt {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+    :where(html:not(.elio-popout)) .elio-gbtn2 {display:none!important}
+    :where(html:not(.elio-popout)) .elio-pfz .elio-pav[data-s="sync"]::before {transition-delay:.8s}   /* Abgleich-Ring erst, wenn der Abgleich länger dauert – sonst blitzt er dauernd auf */
+    /* iPhone: unten rechts Zahnrad statt Computer, Zeile „Einstellungen“ entfällt, feine Linie über dem Konto */
+    html:where(:not(.elio-popout)).elio-iphone .elio-dfuss .elio-deinst,html:where(:not(.elio-popout)).elio-iphone .elio-dfuss .elio-gbtn:not(.elio-gbtn2) {display:none!important}
+    html:where(:not(.elio-popout)).elio-iphone .elio-dfuss .elio-gbtn2 {display:flex!important}
+    html:where(:not(.elio-popout)).elio-iphone .elio-dfuss {border-top:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
     /* Tastenfeld im Sprachmodus (iPhone, Max 16.12.2026: „man muss sehen, wo der Text eingegeben wird“): wie die Telefon-App –
        Elio oben klein, darunter groß die getippten Ziffern, runde gefüllte Tasten mit Kontur, keine Fläche dahinter */
     /* Max' Screenshot 10:04: Ziffern lagen auf der obersten Tastenreihe – jetzt wie in der Telefon-App: Elio weg, oben Zeit und groß die Ziffern,
@@ -14167,7 +14175,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     const byId=new Map(ELIO.chats.map(c=>[String(c.id),c])), pins=(ELIO.pins||[]).map(String).filter(i=>byId.has(i)&&!arch.includes(i));
     const inAbs=new Set(); abs.forEach(x=>x.chats.forEach(i=>inAbs.add(i)));
     const m=c=>!q||String(c.titel||"").toLowerCase().includes(q);
-    const row=(c,wo)=>`<button class="elio-di ${c.id===ELIO.chatId?"akt":""}" data-elio="chat" data-id="${esc0(c.id)}">${CHATI}<span class="elio-dt">${esc0(c.titel||"Gespräch")}</span><span class="elio-chatmenu" data-elio="chatmenu" data-id="${esc0(c.id)}" data-wo="${esc0(wo)}" role="button" aria-label="Weitere Optionen für ${esc0(c.titel||"Gespräch")}" tabindex="0">${DOTS}</span></button>`;
+    const row=(c,wo)=>`<button class="elio-di ${c.id===ELIO.chatId?"akt":""}" data-elio="chat" data-id="${esc0(c.id)}"><span class="elio-dt">${esc0(c.titel||"Gespräch")}</span><span class="elio-chatmenu" data-elio="chatmenu" data-id="${esc0(c.id)}" data-wo="${esc0(wo)}" role="button" aria-label="Weitere Optionen für ${esc0(c.titel||"Gespräch")}" tabindex="0">${DOTS}</span></button>`;
     const kopf=(k,t,menu,an)=>menus?`<div class="elio-dsec elio-dkopf${zu[k]?" zu":""}"><button class="elio-dgrp${zu[k]?" zu":""}" data-elio="grp" data-k="${esc0(k)}">${esc0(t)}${CHEVDN}</button><span class="elio-dkm${an?" an":""}" data-elio="${menu}" data-k="${esc0(k)}" role="button" tabindex="0" aria-label="${menu==="zfmenu"?"Zuletzt filtern und gruppieren":"Weitere Optionen für "+esc0(t)}">${menu==="zfmenu"?ELIO_FILTER:DOTS}</span></div>`:`<div class="elio-dsec">${esc0(t)}</div>`;
     const offen=k=>!(menus&&zu[k]);
     let h=""; const ang=pins.map(i=>byId.get(i)).filter(m);
@@ -19814,7 +19822,7 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
         <div class="elio-dfuss${POP?" elio-nurdesk":""}">
           ${POP?"":`<span class="elio-nurdesk">${verbunden?"":`<button class="elio-di" data-elio="verbinden2">${PLUG}<span class="elio-dt">KI verbinden</span></button>`}
           <button class="elio-di" data-elio="leeren">${TRASH}<span class="elio-dt">Verlauf löschen</span></button></span>`}
-          ${true?`<button class="elio-di elio-deinst" data-elio="einst">${elioSfSvg("einst")||GEAR}<span class="elio-dt">Einstellungen</span></button><div class="elio-pfz"><button class="elio-prof" data-elio="konto" title="${_psub}">${_pav.replace(/<\/span>$/,`<i class="elio-sdot" id="elio-sdot" data-s="${esc0((ELIO.sync||{}).s||"lokal")}"></i></span>`)}<span class="elio-pinfo"><span class="elio-pz"><b>${_pname}</b>${_prolle}</span><small>${_psub}</small></span></button><button class="elio-gbtn" data-elio="geraet" id="elio-gbtn" title="Dieses Gerät">${sv(I_PC)}</button></div>`
+          ${true?`<button class="elio-di elio-deinst" data-elio="einst">${elioSfSvg("einst")||GEAR}<span class="elio-dt">Einstellungen</span></button><div class="elio-pfz"><button class="elio-prof" data-elio="konto" title="${_psub}">${_pav.replace(/<\/span>$/,`<i class="elio-sdot" id="elio-sdot" data-s="${esc0((ELIO.sync||{}).s||"lokal")}"></i></span>`)}<span class="elio-pinfo"><span class="elio-pz"><b>${_pname}</b>${_prolle}</span><small>${_psub}</small></span></button><button class="elio-gbtn" data-elio="geraet" id="elio-gbtn" title="Dieses Gerät">${sv(I_PC)}</button><button class="elio-gbtn elio-gbtn2" data-elio="einst" title="Einstellungen" aria-label="Einstellungen">${elioSfSvg("einst")||GEAR}</button></div>`
             :`<div class="elio-prof" title="${_psub}">${_pav}<span class="elio-pinfo"><span class="elio-pz"><b>${_pname}</b>${_prolle}</span><small>${_psub}</small></span></div>`}
         </div>
       </aside>
@@ -20477,7 +20485,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.451 · 16.12.2026";
+const APP_VERSION="1.97.452 · 16.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
