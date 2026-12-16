@@ -122,9 +122,12 @@ body.has-nav main{padding-bottom:calc(184px + env(safe-area-inset-bottom,0px))}
 .cols>*,.fg>*,.fg1>*{min-width:0}
 @media (min-width:1000px){
   .fg{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+  .card{padding:20px 24px}
+}
+/* V9: Prüfzeilen erst ab 1280 px zweispaltig – darunter wären die Texte 4–5 Zeilen lang */
+@media (min-width:1280px){
   .mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}
   .mgrid > .mrow:nth-child(2){border-top:0}
-  .card{padding:20px 24px}
 }
 .card{background:var(--sc-low);border-radius:20px;padding:16px;min-width:0;--fbg:var(--sc-low)}
 .card h3{font-size:16px;font-weight:700;margin:0 0 16px}
@@ -207,7 +210,7 @@ body.has-nav main{padding-bottom:calc(184px + env(safe-area-inset-bottom,0px))}
 .mrow{display:flex;align-items:center;gap:12px;min-height:72px;padding:8px 0;border-top:1px solid var(--outline-v)}
 .gh + .mrow,.mgrid > .mrow:first-child,details.how + .mgrid > .mrow:first-child{border-top:0}
 .mrow .txt{flex:1;min-width:0}
-.mrow .l{font-size:15px;font-weight:600;line-height:1.3}
+.mrow .l{font-size:15px;font-weight:600;line-height:1.3;overflow-wrap:break-word;hyphens:auto}
 .mrow .s{font-size:13px;color:var(--on-sv);margin-top:2px;font-variant-numeric:tabular-nums}
 .mrow .ctl{flex:none;width:132px}
 .mrow .ctl.wide{width:168px}
@@ -339,8 +342,8 @@ body.ro .seg button:disabled,body.ro .chip:disabled{opacity:.7}
 details.how{margin:6px 0 4px;font-size:14px;color:var(--on-sv)}
 details.how summary,details.optrows summary{cursor:pointer;color:var(--primary);font-weight:700;font-size:14px;padding:6px 0;list-style:none}
 details.how summary::-webkit-details-marker,details.optrows summary::-webkit-details-marker{display:none}
-details.how summary::before,details.optrows summary::before{content:"▸ ";display:inline-block;transition:transform .15s}
-details[open].how summary::before,details[open].optrows summary::before{transform:rotate(90deg)}
+details.how summary::before,details.optrows summary::before{content:"";display:inline-block;width:6px;height:6px;margin:0 9px 2px 2px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+details[open].how summary::before,details[open].optrows summary::before{transform:rotate(45deg)}
 details.how ol{margin:4px 0 8px;padding-left:20px;line-height:1.45}
 details.how li{margin:4px 0}
 .ab-w{margin:6px 0 12px}.ab-seg{margin:0 0 10px}
@@ -1633,6 +1636,7 @@ applyTheme(theme);
 const FDEF={};
 const IC={filt:"M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z",
   baustelle:"M2 18h20v2.5H2zM4 16.5c0-3.9 2.6-7.1 6-8.1V5.6c0-.6.4-1.1 1-1.1h2c.6 0 1 .5 1 1.1v2.8c3.4 1 6 4.2 6 8.1z",
+  send:"M2.01 21L23 12 2.01 3 2 10l15 2-15 2z",
   back:"M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z",
   folder:"M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z",share:"M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z",swapV:"M16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3 5 6.99h3V14h2V6.99h3L9 3z",swapH:"M6.99 11 3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z",close:"M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z",moreH:"M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z",more:"M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z",
   add:"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z",
@@ -1692,6 +1696,8 @@ const DEST=[["projekt","Auftrag","project"],["saeulen","Ladestationen","ev"],["a
 const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:1024px) and (hover:hover) and (pointer:fine)"); DESK.addEventListener?.("change",()=>{ if(typeof render==="function"&&typeof nav!=="undefined"&&nav) render(); }); WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
+/* V3: „Fällig“ steht nicht in der Leiste (über die Start-Kacheln) – deshalb auch nicht in „Reihenfolge der Leiste“ / „Start mit“ */
+const topdest=()=>TOPDEST.filter(d=>d[0]!=="faellig"&&((d[0]!=="katalog"&&d[0]!=="produkte")||DESK.matches));
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
 const APP_VERSION="<!--VERSION-->";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
@@ -1882,6 +1888,7 @@ function segInd(){ const zahl={};
     ind.style.opacity=1; ind.style.translate=pos[0]+"px 0"; ind.style.width=pos[1]+"px"; ind.dataset.v=b.dataset.v||""; SEG_ALT.set(k,[pos[0],pos[1],b.dataset.v]); });
 }
 document.addEventListener("click",()=>setTimeout(segInd,0));
+addEventListener("resize",()=>segInd()); /* V8: Markierung nach Fenstergröße nachziehen */
 (()=>{ let z=null, sperre=0;
   document.addEventListener("pointerdown",e=>{ if(e.button>0) return; const sg=e.target.closest("#app .seg.hat-ind"); if(!sg||sg.querySelector("button:disabled")) return; z={sg,x0:e.clientX,id:e.pointerId,an:false,ziel:null}; });
   document.addEventListener("pointermove",e=>{ if(!z||e.pointerId!==z.id) return; if(!z.an){ if(Math.abs(e.clientX-z.x0)<8) return; z.an=true; z.sg.classList.add("zieht"); }
@@ -1913,7 +1920,7 @@ document.addEventListener("click",e=>{
 function sichtPill(){ if(!cur||nav.v!=="saeule") return; const s=cur.s[nav.si], e=document.querySelector(`[data-sicht="${nav.si}"]`); if(!e||!s) return; const r=sichtState(s); e.className=`pill ${r}`; e.textContent=RES_SHORT[r]; }
 function weiterKnopf(s,st){ const li=st==="geraet"?-1:+st.slice(2), k=(v,t)=>`<div class="weiter"><button class="btn-filled" data-act="weiterS" data-v="${v}">${t}${icon("chev")}</button></div>`;
   if(li<s.lps-1) return k(`lp${li+1}`,s.lps>1?`Weiter zu Ladepunkt ${li+2}`:"Weiter zum Ladepunkt");
-  return k("liste","Zurück zu den Ladestationen"); }
+  return `<div class="weiter"><button class="btn-filled" data-act="weiterS" data-v="liste">${icon("back")}Zurück zu den Ladestationen</button></div>`; }
 /* 02.12.2026 (Max): Auswahllisten mit Suche – bei Kunden immer, sonst ab 11 Einträgen. Tippen filtert sofort
    (Anfang vor Wortanfang vor irgendwo, Umlaute egal, mehrere Wörter in beliebiger Reihenfolge), Pfeile + Enter wählen.
    Kunden ohne Suche alphabetisch mit Buchstaben-Überschriften, Adresse als zweite Zeile. */
@@ -2019,12 +2026,12 @@ function render(){ profilAnwenden(); try{ stSnapSetzen(); }catch(e){}
   document.body.classList.toggle("ro",E&&!canEdit(cur));
   $("#backBtn").hidden=(top&&!(nav.v==="katalog"&&!DESK.matches))||login; $("#navbar").hidden=login; $("#tabs").hidden=nav.v!=="saeule"||WIDE.matches; $("#avBtn").hidden=login; $("#avBtn").classList.toggle("aktiv",nav.v==="mehr"||!!MEHR_SUB[nav.v]); $("#menuBtn").hidden=true; /* kein ⋮-Menü mehr (wie in den anderen Apps): Aktionen stehen auf der Seite */   /* ⋮ nur, wo man arbeitet (Prüfung, Katalogmodell) – sonst Kopf wie in allen Apps: Glocke/Profil */
   const wide=WIDE.matches, katV=nav.v==="katalog"||nav.v==="katmodell";
-  const dests=E?DEST:(L=>typeof leisteOrdnen==="function"?leisteOrdnen(L):L)(TOPDEST.filter(d=>d[0]!=="faellig"&&((d[0]!=="katalog"&&d[0]!=="produkte")||DESK.matches))), active=E?(nav.v==="saeule"?"saeulen":nav.v):(nav.v==="produkte"||nav.v==="produkt")?(DESK.matches?"produkte":"bibliothek"):katV?(DESK.matches?"katalog":"mehr"):(top?nav.v:(MEHR_SUB[nav.v]||nav.v==="mehr")?"mehr":"kunden");
+  const dests=E?DEST:(L=>typeof leisteOrdnen==="function"?leisteOrdnen(L):L)(topdest()), active=E?(nav.v==="saeule"?"saeulen":nav.v):(nav.v==="produkte"||nav.v==="produkt")?(DESK.matches?"produkte":"bibliothek"):katV?(DESK.matches?"katalog":"mehr"):(top?nav.v:(MEHR_SUB[nav.v]||nav.v==="mehr")?"mehr":"kunden");
   const lh=$(".logo.l-hell").src, ld=$(".logo.l-dunkel").src;
   NAVB.innerHTML=`<div class="nav-head"><button class="icon-btn nav-tog" data-act="railToggle" aria-label="${railOpen?"Seitenleiste einklappen":"Seitenleiste ausklappen"}" aria-expanded="${railOpen}">${icon(railOpen?"menuOpen":"menu")}</button><img class="nav-logo l-hell" src="${lh}" alt="Elektro Irrgang"><img class="nav-logo l-dunkel" src="${ld}" alt=""></div>`+dests.map(([k,t,i])=>`<button class="nav-item${!E&&k==="mehr"?" nav-end":""}" ${E?`data-go="${k}"`:`data-act="nav" data-v="${k}"`} ${k===active?'aria-current="page"':""}${E&&k==="abschluss"&&cur&&umfangS(cur).some(x=>!fertigS(x))?' aria-disabled="true"':""}><span class="ind">${icon(i)}</span><span>${t}</span></button>`).join("");
   let title="", sub="", fab=null, body="";
   if(login){ body=loginSeite("EVSE",loginView()); }
-  else if(nav.v==="start"){ title="Start"; body=startView(); fab=["fabMenu","","add"]; }
+  else if(nav.v==="start"){ title="Start"; body=startView(); fab=["fabMenu","Neu","add"]; }
   else if(nav.v==="kunden"){ title="Kunden"; body=kundenView(); fab=["newKunde","Kunde","add"]; }
   else if(nav.v==="pruefungen"){ title="Prüfungen"; body=pruefungenView(); fab=["newAny","Neue Prüfung","add"]; }
   else if(nav.v==="faellig"){ title="Fällig"; body=faelligView(); }
@@ -2050,7 +2057,7 @@ function render(){ profilAnwenden(); try{ stSnapSetzen(); }catch(e){}
     title=r.name; sub=kind==="kunden"?"Kunde":kind==="standorte"?(kundeOf(r.kundeId)||{}).name:[ (kundeOf(ortKunde(r.standortId))||{}).name,ortName(r.standortId) ].filter(Boolean).join(" › ");
     body=nav.v==="kunde"?kundeView(r):nav.v==="standort"?standortView(r):ladeparkView(r);
     fab=nav.v==="kunde"?null:["newHere","Neue Prüfung","add"]; }
-  else { const {s,l}=pfad(cur); title=nav.v==="saeule"?sName(cur.s[nav.si],nav.si):(l?l.name:s?s.name:"Prüfung"); sub=nav.v==="saeule"?pfadText(cur):[deDate(cur.p.datum),cur.p.art].filter(Boolean).join(" · ");
+  else { const {s,l}=pfad(cur); title=nav.v==="saeule"?sName(cur.s[nav.si],nav.si):(l?l.name:s?s.name:(kundeOf(cur.kundeId)||{}).name||"Prüfung"); sub=nav.v==="saeule"?pfadText(cur):[deDate(cur.p.datum),cur.p.art].filter(Boolean).join(" · ");
     if(nav.v==="projekt") body=projektView()+evAktionen()+(typeof hbLink==="function"?`<div class="narrow">${hbLink("hb-evse","Ladeeinrichtungen prüfen")}</div>`:"");
     else if(nav.v==="saeulen"){ body=saeulenView(); }
     else if(nav.v==="saeule"){ $("#tabs").innerHTML=saeuleTabs(cur.s[nav.si]); body=saeuleView()+(canEdit(cur)&&cur.s.length>1?`<div class="narrow ev-akt"><button class="btn-tonal" data-act="uebertragAsk">${icon("copy")}Auf andere Stationen übertragen</button></div>`:""); }
@@ -2149,7 +2156,7 @@ function startListen(){
   if(wipShow.length) h+=`<div class="sec-lbl">Weitermachen</div>${listOf(wipShow.map(p=>pItem(p,true)))}`;
   h+=`<div class="sec-row"><div class="sec-lbl">Zuletzt bearbeitet</div>${SYNC_ON?`<div class="chips">${[["alle","Alle"],["meine","Meine"]].map(([v,txt])=>`<button class="chip" data-act="filter" data-v="${v}" aria-pressed="${META.filter===v}">${txt}</button>`).join("")}</div>`:""}</div>`;
   h+=rec.length?listOf(rec.map(p=>pItem(p,true))):`<p class="meta">Keine weiteren Prüfungen.</p>`;
-  return h+`<p class="hint">Lange drücken: Wiederholungsprüfung anlegen · nach rechts wischen: archivieren · nach links: löschen</p>`;
+  return h+`<p class="hint">${evMaus()?"Rechtsklick: Wiederholungsprüfung anlegen, archivieren oder löschen":"Lange drücken: Wiederholungsprüfung anlegen · nach rechts wischen: archivieren · nach links: löschen"}</p>`;
 }
 /* Filter/Sortieren-Fenster an der Suchleiste (gleich für alle Listen) */
 const fW=(n,k)=>{ const v=(META.f||{})[n+"."+k]; return v==null?FDEF[n].std[k]:v; };
@@ -2192,7 +2199,7 @@ function kundenListe(){
 FDEF.kunden={std:{sort:"az",status:"alle"},sort:[["az","Name A–Z"],["za","Name Z–A"],["zuletzt","Zuletzt geprüft"],["kdnr","Kundennummer"]],gruppen:[{k:"status",t:"Status",opts:K_STATUS}],liste:()=>kundenListe()};
 function kundenView(){
   if(!live("kunden").length) return `<div class="empty">${icon("firma")}<h2>Noch keine Kunden</h2><p>Lege mit „Kunde“ den ersten an, zum Beispiel eine Firma mit mehreren Standorten.</p></div>`;
-  return `<div class="narrow">${searchBar("Kunde, Nr., Ort",fKnopf("kunden"))}<div id="res">${kundenListe()}</div></div><p class="hint">Nach rechts wischen: anpinnen · nach links: löschen</p>`;
+  return `<div class="narrow">${searchBar("Kunde, Nr., Ort",fKnopf("kunden"))}<div id="res">${kundenListe()}</div></div><p class="hint">${evMaus()?"Rechtsklick: anpinnen oder löschen":"Nach rechts wischen: anpinnen · nach links: löschen"}</p>`;
 }
 const FREEMAIL=/^(gmail|googlemail|web|gmx|t-online|outlook|hotmail|live|icloud|me|mac|yahoo|aol|freenet|arcor|posteo|mailbox|online|vodafone|1und1|ionos)\./i;
 const webHref=w=>!w?"":/^https?:\/\//i.test(w)?w:"https://"+w;
@@ -2239,8 +2246,8 @@ function ladeparkView(l){
 }
 function archivView(){
   const L=live("pruefungen").filter(p=>META.archiv.includes(p.id)).sort((a,b)=>(b.updated||0)-(a.updated||0));
-  if(!L.length) return `<div class="empty">${icon("archive")}<h2>Archiv ist leer</h2><p>Prüfungen auf der Startseite nach rechts wischen, um sie hierher zu legen. Sie bleiben beim Kunden sichtbar.</p></div>`;
-  return `<div class="narrow">${listOf(L.map(p=>pItem(p,true)))}<p class="hint">Nach rechts wischen: zurückholen · nach links: löschen</p></div>`;
+  if(!L.length) return `<div class="empty">${icon("archive")}<h2>Archiv ist leer</h2><p>${evMaus()?"Auf der Startseite eine Prüfung mit Rechtsklick › Archivieren hierher legen.":"Prüfungen auf der Startseite nach rechts wischen, um sie hierher zu legen."} Sie bleiben beim Kunden sichtbar.</p></div>`;
+  return `<div class="narrow">${listOf(L.map(p=>pItem(p,true)))}<p class="hint">${evMaus()?"Rechtsklick: zurückholen oder löschen":"Nach rechts wischen: zurückholen · nach links: löschen"}</p></div>`;
 }
 const PFILTER=[["alle","Alle"],["wip","In Arbeit"],["bad","Mit Mängeln"],["ok","Fertig"]];
 const P_ART=[["alle","Alle"],...PRUEFARTEN.map(x=>[x,x==="Wiederholungsprüfung"?"Wiederholung":x])];
@@ -2618,7 +2625,7 @@ function katModellView(r){
   h+=`<div class="infok kat-kopf"><div class="kat-bild">${bsrc?`<button class="foto" data-act="katBildShow" aria-label="Produktbild ansehen">${katImg(r)}</button>`
       :`<button class="foto leer" data-act="katBildAdd">${icon("cam")}<span class="fl">Produktbild</span><span class="fh">Foto vom Typschild oder Gerät</span></button>`}
       ${r.bildUrl&&!(r.bild&&fotoCache.get(r.bild))?`<span class="kat-bild-q">Bild: Hersteller</span>`:""}</div>
-    <div class="kat-daten">${stb||`<span class="meta">Noch keine Angaben.</span>`}<div class="by">${r.quelle?`Quelle: ${esc(r.quelle)} · `:""}zuletzt geändert${r.updatedBy&&r.updatedBy.name?` von ${esc(r.updatedBy.name)}`:""} am ${new Date(r.updated||Date.now()).toLocaleDateString("de-DE")}</div></div></div>`;
+    <div class="kat-daten">${stb||`<span class="meta">Noch keine Angaben.</span>`}<div class="by">${r.quelle?`Quelle: ${esc(r.quelle)} · `:""}${r.updated>1?`zuletzt geändert${r.updatedBy&&r.updatedBy.name?` von ${esc(r.updatedBy.name)}`:""} am ${new Date(r.updated).toLocaleDateString("de-DE")}`:"Mitgelieferte Angaben"}</div></div></div>`;
   const an=r.anhaenge||[];
   if(KAT_DATEIEN){ h+=`<div class="sec-row"><div class="sec-lbl">Anleitungen und Datenblätter</div><button class="btn-text" data-act="katDateiAdd">${icon("add")}Anhang</button></div>`;
   h+=an.length?listOf(an.map(d=>`<div class="li" role="button" tabindex="0" data-act="katDateiOpen" data-d="${d.id}"><span class="av">${icon("doc")}</span>
@@ -3200,7 +3207,7 @@ function neuePruefung(kundeId,standortId,ladeparkId,st,vorlage){
 }
 function oeffne(id){ const p=DB.pruefungen.get(id); if(!p||p.deleted) return; cur=JSON.parse(JSON.stringify(p)); dirtyCur=false;
   if(canEdit(cur)&&!hatPdf(cur)&&cur.s.some(s=>!s.isoN)){ cur.s.forEach(s=>s.isoN=true); dirtyCur=true; }
-  if(canEdit(cur)&&!hatPdf(cur)&&cur.s.some(s=>!s.fotoPflicht)){ cur.s.forEach(s=>s.fotoPflicht=true); dirtyCur=true; }
+  if(canEdit(cur)&&!cur.demo&&!hatPdf(cur)&&cur.s.some(s=>!s.fotoPflicht)){ cur.s.forEach(s=>s.fotoPflicht=true); dirtyCur=true; }
   if(canEdit(cur)&&!hatPdf(cur)&&cur.s.some(s=>!s.isoOhneLN)){ cur.s.forEach(s=>s.isoOhneLN=true); dirtyCur=true; }   /* 13.11.2026: L–L und L–N auch in laufenden Prüfungen weg, Werte bleiben gespeichert */   /* laufende Prüfungen bekommen L–N und N–PE (12.11.2026) */
   if(canEdit(cur)&&!hatPdf(cur)&&abgleich(cur)){ nummeriere(); dirtyCur=true; saveNow(); } setSub(SYNC_ON?"Abgeglichen":"Gespeichert auf diesem Gerät");
   fotoFetch(cur.s.flatMap(fotoIds)); go({v:"projekt"}); }
@@ -3363,7 +3370,7 @@ function geraeteSektion(sid,lid){ const G=geraeteOrt(sid,lid), A0=G.filter(g=>!g
   return bkZeile(sid,lid,ed)+`<div class="sec-row"><div class="sec-lbl">Geräte${A.length?` · ${A.length}`:""}</div>${opt.length?`<span class="sec-akt"><button class="btn-text" id="gerOptBtn" data-act="gerOpt" aria-haspopup="menu" aria-expanded="false" data-sid="${esc(sid)}" data-lid="${esc(lid||"")}">${icon("more")}Optionen</button></span>`:""}</div>`
     +(A.length?(gview==="tabelle"?geraeteTabelle(A,sid,lid):`<div class="list">${A.map((g,i)=>geraetOrtItem(g,i,sid,lid)).join("")}</div>`):`<p class="meta">Noch keine Geräte – über „Gerät“ anlegen.</p>`)
     +(X.length?`<details class="aus-g"><summary class="sec-lbl">Außer Betrieb · ${X.length}</summary><div class="list">${X.map((g,i)=>geraetOrtItem(g,i,sid,lid)).join("")}</div></details>`:"")
-    +(A.length&&ed?`<p class="hint">Gerät antippen: bearbeiten, duplizieren oder außer Betrieb nehmen · nach links wischen: löschen</p>`:"")+qrWbOrtZeile(sid,lid); }
+    +(A.length&&ed?`<p class="hint">${evMaus()?"Gerät anklicken: bearbeiten · Rechtsklick: duplizieren, außer Betrieb nehmen oder löschen":"Gerät antippen: bearbeiten, duplizieren oder außer Betrieb nehmen · nach links wischen: löschen"}</p>`:"")+qrWbOrtZeile(sid,lid); }
 function verlaufKopf(standortId,ladeparkId){ const p=pruefAt(standortId,ladeparkId)[0]; if(!p||!p.a||!p.a.naechste) return "";
   const t=today(), kl=p.a.naechste<t?"bad":p.a.naechste<=new Date(Date.now()+90*864e5).toISOString().slice(0,10)?"wip":"geplant";
   return `<p class="faellig-zeile">${icon("pending")}Nächste Prüfung fällig: <b>${esc(deDate(p.a.naechste))}</b> ${pill(kl,kl==="bad"?"überfällig":kl==="wip"?"bald":"geplant")}</p>`; }
@@ -3404,6 +3411,8 @@ document.addEventListener("contextmenu",e=>{ const sw=e.target.closest&&e.target
     kontextMenu(e.clientX,e.clientY,[auf,{t:"Duplizieren",ic:"copy",fn:()=>gtDupDlg(sw.dataset.sid,sw.dataset.lid||null,sw.dataset.gid)},{t:g&&g.aus?"Wieder in Betrieb":"Außer Betrieb",ic:"wallbox",fn:()=>geraetAusSetzen(sw.dataset.sid,sw.dataset.lid||null,sw.dataset.gid,!(g&&g.aus))},"-",{t:"Löschen",ic:"del",gefahr:true,fn:()=>gtDelAsk(sw.dataset.sid,sw.dataset.lid||null,sw.dataset.gid)}]); return; }
   if(sw.dataset.si!==undefined&&canEdit(cur)){ e.preventDefault(); kontextMenu(e.clientX,e.clientY,[auf,"-",{t:"Ladestation entfernen",ic:"del",gefahr:true,fn:()=>saeuleEntfernen(+sw.dataset.si)}]); return; }
 });
+/* PC mit Maus: Hinweise nennen Rechtsklick statt Wischen/lange drücken (Bugtest V1/V17) */
+function evMaus(){ try{ return matchMedia("(hover:hover) and (pointer:fine)").matches; }catch(e){ return false; } }
 function pMenu(id){
   const p=DB.pruefungen.get(id); if(!p) return; const ok=canEdit(p), arch=META.archiv.includes(id), sns=p.s.filter(s=>snNorm(s.sn));
   const z=(act,ic,t,s,cls="")=>`<div class="li ${cls}" role="button" tabindex="0" data-act="${act}" data-id="${esc(id)}"><span class="av">${icon(ic)}</span><span class="lt"><span class="h">${t}</span>${s?`<span class="s">${s}</span>`:""}</span></div>`;

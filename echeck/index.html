@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.453">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.454">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -10227,7 +10227,7 @@ function rcErgebnis(){ const ph=+RC.ph, U=ph===3?400:230, U0=230, cos=rcN(RC.cos
       if(pr>3) zeile("Über 3 % – DIN 18015-1 empfiehlt höchstens 3 % ab Zähler. Größeren Querschnitt nehmen.","","bad");
       const lmax=0.03*U*RC_K*A/((ph===3?Math.sqrt(3):2)*I*cos); zeile(`Längste Leitung für 3 %: ${rcF(lmax,1)} m`,""); }
     const RL=2*L/(RC_K*A); zeile(`Leitungswiderstand Hin + Rück (L + PE) = 2 × ${rcF(L)} m ÷ (56 × ${rcF(A)} mm²) = ${rcF(RL,3)} Ω`,"");
-    if(isFinite(In)&&RC_IZ[A]){ const iz=RC_IZ[A][ph===3?1:0]; zeile(`Belastbarkeit ${rcF(A)} mm²: Iz = ${rcF(iz,1)} A (Verlegeart C, 30 °C, ohne Häufung) ${In<=iz?"≥":"<"} I n = ${rcF(In)} A`,In<=iz?"passt":"zu klein",In<=iz?"ok":"bad"); }
+    if(isFinite(In)&&RC_IZ[A]){ const iz=RC_IZ[A][ph===3?1:0]; zeile(`Belastbarkeit ${rcF(A)} mm²: I<sub>z</sub> = ${rcF(iz,1)} A (Verlegeart C, 30 °C, ohne Häufung) ${In<=iz?"≥":"<"} I<sub>n</sub> = ${rcF(In)} A`,In<=iz?"passt":"zu klein",In<=iz?"ok":"bad"); }
     if(isFinite(In)){ const Ia=f*In, zmax=U0/Ia, zul=zmax*2/3; zeile(`Abschaltung: I a = ${f} × ${rcF(In)} A = ${rcF(Ia)} A → Zs max = 230 V ÷ ${rcF(Ia)} A = ${rcF(zmax,3)} Ω, mit Reserve × 2/3 = ${rcF(zul,3)} Ω`,"");
       if(isFinite(zsv)){ const ze=zsv+RL, st=ze<=zul?"ok":ze<=zmax?"warn":"bad"; zeile(`Erwartetes Zs am Ende = ${rcF(zsv,3)} Ω + ${rcF(RL,3)} Ω = ${rcF(ze,3)} Ω`,st==="ok"?"erfüllt":st==="warn"?"knapp":"zu hoch",st);
         const lz=(zul-zsv)*RC_K*A/2; zeile(lz>0?`Längste Leitung für die Abschaltbedingung: (${rcF(zul,3)} Ω − ${rcF(zsv,3)} Ω) × 56 × ${rcF(A)} mm² ÷ 2 = ${rcF(lz,1)} m`:"Schon am Verteiler ist Zs zu hoch – Abschaltbedingung nicht erreichbar.",""+"",lz>0?"":"bad");
@@ -20497,7 +20497,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.453 · 16.12.2026";
+const APP_VERSION="1.97.454 · 16.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -20846,7 +20846,7 @@ function demoDaten(){
     r({id:"demo-a3",baustelleId:"",eintragId:"",pos:[{t:"Isolierband schwarz",q:10,u:"Stück"}],notiz:"Fürs Lager",status:"angefordert",statusAm:vor(2),statusVon:P.mp},P.mp,vor(2))];
   /* EVSE: Wallbox Kessler (fertig), Ladepark Mitarbeiterparkplatz Nordhang – Erstprüfung mit Mangel vor einem Jahr, jetzt überfällig;
      neuer Besucherparkplatz mit zwei Ladepunkten – Erstprüfung läuft heute */
-  const pr=(id,k,s,lp,art,datum,naechste,pdf,wer,t)=>r({id,kundeId:k,standortId:s,ladeparkId:lp,p:{datum,art,auftragsnr:"",pruefer:wer.name},a:{naechste,sigP:pdf?"x":""},s:[{lps:2}],pdfAblage:pdf?"demo.pdf":"",zst:pdf?"ok":"wip"},wer,t);
+  const pr=(id,k,s,lp,art,datum,naechste,pdf,wer,t)=>r({id,kundeId:k,standortId:s,ladeparkId:lp,p:{datum,art,auftragsnr:"",pruefer:wer.name},a:{naechste,sigP:pdf?"x":""},demoV:2,s:(DEMO_WB[id]||[0]).map(()=>({lps:1})),pdfAblage:pdf?"demo.pdf":"",zst:pdf?"ok":"wip"},wer,t);
   const pruefungen=[
     pr("demo-p6","demo-k6","","","Erstprüfung",tag(-20),tag(1440),true,P.mp,vor(20)),
     pr("demo-p7","demo-k7","demo-s7","demo-lp1","Erstprüfung",tag(-370),tag(-5),true,P.ms,vor(370)),
@@ -21218,14 +21218,14 @@ function demoUnterschrift(n){ try{ const c=document.createElement("canvas"); c.w
   g.beginPath(); g.moveTo(40,92); g.quadraticCurveTo(180,80,330,88); g.stroke(); return c.toDataURL("image/png"); }catch(e){ return ""; } }
 function demoEvseVoll(x){ const p=newProto(), fertig=!!x.pdfAblage, wb=DEMO_WB[x.id]||[["Wallbox 1","Wallbox 11 kW","SN-"+x.id.slice(-2),""]];
   p.id=x.id; p.kundeId=x.kundeId; p.standortId=x.standortId||null; p.ladeparkId=x.ladeparkId||null;
-  Object.assign(p.p,{datum:x.p.datum,art:x.p.art,pruefer:x.p.pruefer,auftragsnr:x.id==="demo-p6"?"A-24109":x.p.auftragsnr||"",geraetSn:"MFT-104422",kal:"03/2027"});
+  Object.assign(p.p,{datum:x.p.datum,art:x.p.art,pruefer:x.p.pruefer,auftragsnr:x.id==="demo-p6"?"A-24109":x.p.auftragsnr||"",geraetSn:"S260400105",kal:"03/2027"});
   p.s=wb.map((w,i)=>{ const s=newSaeule(i+1,"Wallbox"); const gr=/22 kW/.test(w[1]); Object.assign(s,{name:w[0],typ:w[1],sn:w[2],ort:w[3],fw:"1.4.2",absTyp:gr?"LS C":"LS B",absIn:gr?"32":"16",inenn:gr?"32":"16",phasen:3,lps:1,freigabe:gr?"22 kW":"11 kW",fotoPflicht:false}); /* Demo ohne Fotos – sonst bliebe „Fotos fehlen“ offen */
     SICHT.forEach(r=>s.sicht[r.k]=fertig||i===0?"ok":"");
     const ks=Object.keys(DEMO_WERTE), bis=fertig?ks.length:i===0?ks.indexOf("zs1"):1; /* in Arbeit: bis vor die Schleifenimpedanz */
     ks.slice(0,bis).forEach(k=>s.lp[0].v[k]=DEMO_WERTE[k]);
     if(x.id==="demo-p7"&&i===1) s.lp[0].v.rpe="1,84"; /* Mangel wie im PDF: Schutzleiter Ladepunkt 2 */ return s; });
   p.a=Object.assign(p.a,{naechste:x.a&&x.a.naechste||"",sigP:fertig?demoUnterschrift(1):"",sigPName:fertig?x.p.pruefer:"",sigK:fertig?demoUnterschrift(2):"",sigKName:fertig?(x.id==="demo-p6"?"Jonas Kessler":"Herr Albers"):""});
-  return Object.assign(p,{demo:true,pdfAblage:x.pdfAblage||"",createdBy:x.createdBy,created:x.created,updated:x.updated,updatedBy:x.updatedBy}); }
+  return Object.assign(p,{demo:true,demoV:x.demoV,pdfAblage:x.pdfAblage||"",createdBy:x.createdBy,created:x.created,updated:x.updated,updatedBy:x.updatedBy}); }
 function demoIdb(rq){ return new Promise((res,rej)=>{ rq.onsuccess=()=>res(rq.result); rq.onerror=()=>rej(rq.error); }); }
 function demoTx(tx){ return new Promise(res=>{ tx.oncomplete=tx.onerror=tx.onabort=()=>res(); }); }
 /* Alles mit demo:true von diesem Gerät entfernen (auch Beispieldaten, die beim Ausprobieren geändert und dabei gespeichert wurden) */
