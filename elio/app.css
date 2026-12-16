@@ -2386,7 +2386,7 @@ body.tour-an .snackbar{display:none}
 .wu-q{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;background:var(--sc-high);color:var(--on-sv);margin-bottom:6px}.wu-q.ki{background:var(--pc);color:var(--on-pc)}
 .wu-ki{height:36px}
 /* ===== Kalender ===== */
-.kal-seite,.wg,#dlg{--kal-o:var(--pc);--kal-on-o:var(--on-pc);--kal-a:color-mix(in srgb,#3b6fd8 24%,var(--surface));--kal-on-a:var(--on-surface);--kal-g:color-mix(in srgb,#2e9b5b 26%,var(--surface));--kal-on-g:var(--on-surface)}
+.kal-seite,.ist-woche,.wg,#dlg{--kal-o:var(--pc);--kal-on-o:var(--on-pc);--kal-a:color-mix(in srgb,#3b6fd8 24%,var(--surface));--kal-on-a:var(--on-surface);--kal-g:color-mix(in srgb,#2e9b5b 26%,var(--surface));--kal-on-g:var(--on-surface)}
 .kal-li.kal-g,.kal-ev.kal-g,.kal-mev.kal-g{background:var(--kal-g);color:var(--kal-on-g)}
 .kal-firma-h{display:none;margin:4px 4px 0}.kal-art-firma .kal-firma-h{display:block}.kal-art-firma .kal-mit-w{display:none}
 .kal-seite.kal-s-woche,.kal-seite.kal-s-monat{max-width:none}
@@ -2440,9 +2440,9 @@ body.tour-an .snackbar{display:none}
 .kal-dz{display:flex;gap:12px;align-items:flex-start;margin:0 0 10px;font-size:15px}.kal-dz .ic{width:20px;height:20px;flex:none;color:var(--on-sv);margin-top:1px}
 .kal-dn{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sc);border-radius:14px;padding:12px 14px;margin:6px 0 0;font-size:14px}
 /* Teams-Besprechungen (Max 11.12.2026): eigene Farbe im Kalender, Karte mit „In Teams öffnen“ */
-.kal-seite,.wg,#dlg,.kal-pop{--kal-tf:#5B5FC7;--kal-t:color-mix(in srgb,#5B5FC7 24%,var(--surface));--kal-on-t:var(--on-surface)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.kal-seite,.wg,#dlg,.kal-pop){--kal-tf:#9EA2FF;--kal-t:color-mix(in srgb,#7B80E8 44%,var(--surface))}}
-:root[data-theme="dark"] :is(.kal-seite,.wg,#dlg,.kal-pop){--kal-tf:#9EA2FF;--kal-t:color-mix(in srgb,#7B80E8 44%,var(--surface))}
+.kal-seite,.ist-woche,.wg,#dlg,.kal-pop{--kal-tf:#5B5FC7;--kal-t:color-mix(in srgb,#5B5FC7 24%,var(--surface));--kal-on-t:var(--on-surface)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.kal-seite,.ist-woche,.wg,#dlg,.kal-pop){--kal-tf:#9EA2FF;--kal-t:color-mix(in srgb,#7B80E8 44%,var(--surface))}}
+:root[data-theme="dark"] :is(.kal-seite,.ist-woche,.wg,#dlg,.kal-pop){--kal-tf:#9EA2FF;--kal-t:color-mix(in srgb,#7B80E8 44%,var(--surface))}
 .kal-li.kal-t,.kal-ev.kal-t,.kal-mev.kal-t{background:var(--kal-t);color:var(--kal-on-t)}
 .kal-punkt.kal-t,.kal-fd.kal-t,.kal-lbar.kal-t,.kp-n .kp-q.kal-t{background:#5B5FC7}
 .kal-teams{background:color-mix(in srgb,var(--kal-tf,#5B5FC7) 13%,var(--sc));border-radius:16px;padding:12px;margin:10px 0 4px;display:flex;flex-direction:column;gap:10px}
@@ -4792,7 +4792,7 @@ html.hat-sbleiste::after{display:none!important}
 .vg-sicht .chip{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 4px}
 .vg-sicht .chip .pav,.vg-sicht .chip .av{width:28px;height:28px;font-size:11px}
 .vg-sicht .chip[aria-pressed="true"]{background:var(--sec-c)!important;color:var(--on-sec-c)}
-.pt-p.ich{background:color-mix(in srgb,var(--primary) 8%,var(--sc-low));border-radius:14px}
+
 .mw{display:flex;flex-direction:column;gap:18px;max-width:980px}
 .mw-th{display:flex;align-items:baseline;gap:10px;margin:0 4px 8px}.mw-th b{font-size:17px}.mw-th span{color:var(--on-sv);font-size:14px}
 .mw-th i{font-style:normal;font-size:12px;font-weight:700;padding:2px 10px;border-radius:10px;background:var(--pc);color:var(--on-pc)}
