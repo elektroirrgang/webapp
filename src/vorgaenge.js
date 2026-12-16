@@ -255,11 +255,9 @@ function vgDialog(v){ vgE=v?JSON.parse(JSON.stringify(v)):{id:null,kundeName:"",
     <div class="vgd-k"><b>Was möchte der Kunde?</b><small>Stichpunkte reichen – eine Zeile pro Punkt</small></div>
     ${ta("vgAnliegen","Stichpunkte",roh,{form:true,ph:"z. B.\nSteckdose in der Küche geht nicht\nFI fliegt raus\nwill Angebot für Wallbox"})}
     <div class="vgd-aus" id="vgdAus"></div>
-    <div class="vgd-sw">
-      <button type="button" class="vgd-t dr" data-act="vgDrT" aria-pressed="${!!vgE.dringend}"><i></i>Notdienst</button>
-      <button type="button" class="vgd-t" data-act="vgRaT" aria-pressed="${!!vgE.rahmen}"><i></i>Rahmenauftrag</button>
+    <div class="vgd-k"><b>Art</b><small>Notdienst kostet mehr und wird umgeplant – nur bewusst wählen</small></div>
+    <div class="vgd-sw">${seg("vgArt",vgE.dringend?"not":"auftrag",[["auftrag","Auftrag"],["not","Notdienst"]],"vgd-art")}
       <span class="vgd-hin" id="vgdDrHin"></span></div>
-    <p class="vgd-ra" id="vgdRaHin"${vgE.rahmen?"":" hidden"}>Läuft über das Jahr (z. B. Wartung bei einem Großkunden) – darunter beliebig viele kleine Meldungen mit Melder, Ort und Ergebnis.</p>
     <div class="vgd-k"><b>Etiketten</b><small>werden aus den Stichpunkten vorgeschlagen – antippen zum Ändern</small></div>
     <div class="vgd-et" id="vgdEt">${VG_ETIK.map(([k,t,f])=>`<button type="button" class="vgd-c vg-et" style="--et:${f}" data-act="vgEtik" data-v="${k}" aria-pressed="${vgE.etiketten.includes(k)}"><i></i>${esc(t)}</button>`).join("")}</div>
     <div class="vgd-k"><b>Zuständig</b><small>optional, mehrere möglich</small></div>
@@ -320,6 +318,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(a==="vgEtik"){ e.stopPropagation(); if(!vgE) return; const k=b.dataset.v, L=vgE.etiketten||[], an=!L.includes(k); vgE.etiketten=an?[...L,k]:L.filter(x=>x!==k); if(vgE.etikMan) vgE.etikMan[k]=an; b.setAttribute("aria-pressed",String(an)); b.classList.remove("auto"); return; }
   if(a==="vgZustDlg"){ e.stopPropagation(); if(!vgE) return; const m=String(b.dataset.mail).toLowerCase(); vgE.zustSel=vgE.zustSel.includes(m)?vgE.zustSel.filter(x=>x!==m):[...vgE.zustSel,m]; b.setAttribute("aria-pressed",String(vgE.zustSel.includes(m))); return; }
   if(a==="vgDrT"){ e.stopPropagation(); if(!vgE) return; vgE.drMan=true; vgE.dringend=!vgE.dringend; b.setAttribute("aria-pressed",String(vgE.dringend)); const h=document.getElementById("vgdDrHin"); if(h) h.textContent=""; return; }
+  if(a==="vgArt"){ e.stopPropagation(); if(!vgE) return; vgE.drMan=true; vgE.dringend=b.dataset.v==="not"; b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); if(typeof segInd==="function") segInd(); const h=document.getElementById("vgdDrHin"); if(h) h.textContent=""; return; }
   if(a==="vgRaT"){ e.stopPropagation(); if(!vgE) return; vgE.rahmen=!vgE.rahmen; b.setAttribute("aria-pressed",String(vgE.rahmen)); const h=document.getElementById("vgdRaHin"); if(h) h.hidden=!vgE.rahmen; return; }
   if(a==="vgRahmen"){ e.stopPropagation(); if(vgE) vgE.rahmen=b.dataset.v==="ja"; b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); if(typeof segInd==="function") segInd(); return; }
   if(a==="vgDring"){ e.stopPropagation(); if(vgE) vgE.dringend=b.dataset.v==="ja"; b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); if(typeof segInd==="function") segInd(); return; }
