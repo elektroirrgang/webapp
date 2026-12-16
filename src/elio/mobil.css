@@ -323,6 +323,12 @@
        Suche und Listen mit Kontur wie das Dock; Listen als eine Gruppe mit feinen Trennlinien; Chats ohne Symbol */
     html.elio-iphone .elio-einstpop .elio-epkopf{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:6px;height:auto;min-height:0;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 14px}
     html.elio-iphone .elio-einstpop .elio-epkopf .elio-epzur{grid-column:1;width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314));outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;align-items:center;justify-content:center}
+    /* Kopf schwebt über dem Inhalt mit weichem Auslauf wie im Chat – kein fester Balken beim Hochscrollen (Max 16.12.2026) */
+    html.elio-iphone .elio-seitepop .elio-epkopf{position:absolute;top:0;left:0;right:0;z-index:5;padding-bottom:22px;background:linear-gradient(var(--surface,#131314) 55%,color-mix(in srgb,var(--surface,#131314) 75%,transparent) 78%,transparent);pointer-events:none}
+    html.elio-iphone .elio-seitepop .elio-epkopf>*{pointer-events:auto}
+    html.elio-iphone .elio-seitepop .elio-epinh{padding-top:calc(env(safe-area-inset-top,0px) + 76px)}
+    /* Seitenleiste: Chatliste läuft unten weich aus statt hart an der Linie abgeschnitten */
+    html.elio-iphone .elio-draw .elio-dlist{-webkit-mask-image:linear-gradient(#000 calc(100% - 32px),transparent);mask-image:linear-gradient(#000 calc(100% - 32px),transparent);padding-bottom:24px}
     html.elio-iphone .elio-einstpop .elio-epkopf b{grid-column:2;text-align:center;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     html.elio-iphone .elio-seitepop .bib-kopf .search{background:var(--dock,#2A2A2D);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;min-height:48px}
     html.elio-iphone .elio-seitepop .list{display:block;background:var(--dock,#2A2A2D);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px!important;overflow:hidden;gap:0}
