@@ -178,7 +178,7 @@ const vgEtikRegel=k=>{ const e=vgEtik().find(x=>x[0]===k), w=e&&String(e[3]||"")
 const vgEtiketten=v=>[...(v.dringend?[["dr","Notdienst","#C62828"]]:[]),...(vgVonBaustelle(v)?[["bau","Von der Baustelle","#6D4C41"]]:[]),...vgEtik().filter(e=>(v.etiketten||[]).includes(e[0]))];
 const vgOlSym=(kl)=>`<img class="${kl||"vk-ol"}" src="${VG_OL}" alt="">`;
 const vgKdMail=v=>{ const k=v.kundeId&&kundeOf(v.kundeId); if(!k) return ""; return k.mail||((k.kontakte||[]).find(c=>c&&c.mail)||{}).mail||""; };
-const vgOlLink=m=>`https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(m)}`;
+const vgOlLink=m=>`https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(m)}${typeof ME!=="undefined"&&/@elektro-irrgang\.de$/i.test(ME.mail||"")?`&login_hint=${encodeURIComponent(ME.mail)}`:""}`;   /* Firmenkonto vorschlagen statt Kontoauswahl (Max 16.12.2026) */
 function vgTKarte(v){ const a=vgAlter(v), st=Math.max(0,vgStufe(v)), t=v.s&&v.s.termin, nr=v.s&&v.s.auftrag&&v.s.auftrag.nr, nk=(v.notizen||[]).length, F=vgFotos(v), bild=F.find(d=>/^image\//.test(d.typ||"")), mail=vgKdMail(v), id=esc(v.id);
   const geist=!!(a&&a.kl==="bad"), E=vgEtiketten(v);
   let pille="";
@@ -242,7 +242,7 @@ function vgPanel(v){ const st=vgStufe(v), id=esc(v.id), k=v.kundeId&&kundeOf(v.k
     <div class="vp-in">
       <div class="vp-schritte"${v.rahmen&&st>=2?" hidden":""}>${VG_T.map((t,i)=>{ const k=VG_S[i][0], x=v.s&&v.s[k]; if(i===1&&!x&&st>=2) return ""; return `<button type="button" class="${i<=st&&(x||i===0||i>1)?"da":""}${i===Math.max(0,st)?" jetzt":""}" data-act="vgStep" data-id="${id}" data-k="${k}" title="${esc(x?`${t}: ${(x.wer&&x.wer.name)||"–"} · ${vgZeit(x.at)}`:t)}"><i></i>${t}</button>`; }).join("")}</div>
       ${v.anliegen?`<p class="vp-an">${esc(v.anliegen)}</p>`:""}${Array.isArray(v.punkte)&&v.punkte.length>1?`<ul class="vp-pk">${v.punkte.slice(1).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
-      <div class="vp-qa">${tel?`<a class="vp-q" href="tel:${esc(tel)}">${icon("phone")}<span>${esc(v.tel)}</span></a>`:""}${vgKdMail(v)?`<a class="vp-q" href="${esc(vgOlLink(vgKdMail(v)))}" target="_blank" rel="noopener">${vgOlSym("vp-ol")}<span>In Outlook schreiben</span></a>`:""}${k?`<button class="vp-q" data-act="nav" data-v="kunde" data-id="${esc(k.id)}">${icon(kdIc(k))}<span>Kunde öffnen</span></button>`:""}${vgBau(v)?vgBauLink(vgBau(v),`${icon("baustelle")}<span>Baustelle</span>`,"vp-q"):""}${vgVonBau(v)&&vgVonBau(v)!==vgBau(v)?vgBauLink(vgVonBau(v),`${icon("baustelle")}<span>Gemeldet auf ${esc(vgKurz(vgVonBau(v).name,28))}</span>`,"vp-q"):""}</div>
+      <div class="vp-qa">${tel?`<a class="vp-q" href="tel:${esc(tel)}">${icon("phone")}<span>${esc(v.tel)}</span></a>`:""}${vgKdMail(v)?`<a class="vp-q" href="${esc(vgOlLink(vgKdMail(v)))}" target="_blank" rel="noopener">${vgOlSym("vp-ol")}<span>In Outlook schreiben</span></a>`:""}${k?`<button class="vp-q" data-act="vgKd" data-id="${id}">${icon(kdIc(k))}<span>Kunde öffnen</span></button>`:""}${vgBau(v)?vgBauLink(vgBau(v),`${icon("baustelle")}<span>Baustelle</span>`,"vp-q"):""}${vgVonBau(v)&&vgVonBau(v)!==vgBau(v)?vgBauLink(vgVonBau(v),`${icon("baustelle")}<span>Gemeldet auf ${esc(vgKurz(vgVonBau(v).name,28))}</span>`,"vp-q"):""}</div>
       ${v.rahmen?mlAbschnitt(v):""}
       ${vgElioFlaeche(v)}
       <div class="vp-ab"><div class="vp-l">Zuständig${vgZustL(v).length>1?` · ${vgZustL(v).length} Personen`:""}</div><div class="vp-zust">${T.map(m=>`<button class="vp-pc" data-act="vgZust" data-id="${id}" data-mail="${esc(m.mail)}" aria-pressed="${vgZustHat(v,m.mail)}" title="${esc(persVoll(m.mail,m.name))}" ${vgDarfZust(v)?"":"disabled"}>${persAv(m.mail,m.name)}${esc(m.name)}</button>`).join("")}</div></div>
@@ -360,6 +360,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(a==="vgNeu") vgDialog(null);
   else if(a==="vgSel"&&v){ if(Date.now()-vgLpZeit<500) return; if(nav.v!=="auftraege"){ vgOpen(v); return; } VG_SEL=VG_SEL===v.id?null:v.id; render(); }
   else if(a==="vgSelZu"){ VG_SEL=null; render(); }
+  else if(a==="vgKd"&&v&&v.kundeId){ go({v:"kunde",id:v.kundeId,von:{v:"auftraege"}}); }   /* zurück landet wieder im Auftrag (Max 16.12.2026) */
   else if(a==="vgWeiter"&&v) vgWeiter(v);
   else if(a==="vgPtWoche"){ const d=+b.dataset.v; META.ptWoche=d?(META.ptWoche||0)+d:0; metaSave(); render(); }
   else if(a==="vgPtOffen"){ PT_SEL=PT_SEL===b.dataset.id?null:b.dataset.id; render(); }
