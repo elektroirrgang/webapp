@@ -9,6 +9,8 @@
     /* Vorschau angehängter Dateien (#pv, mit Menü/Scrim) darf nicht mit ausgeblendet werden (Max 13.12.2026: Tippen auf eine Datei tat mobil nichts) */
     html.elio-seite body>*:not(#elio-root):not(#fwPop):not(#fwBg):not(#pv):not(#elio-dlg):not(#elio-dscrim){display:none!important}
     html.elio-seite body.pv-elio>#scrim,html.elio-seite body.pv-elio>#menu{display:revert!important}
+    /* Max 16.12.2026: das ⋯-Menü der Vorschau war unsichtbar – die Ausblend-Regel oben hat mehr #ids; hier noch mehr */
+    html.elio-seite body.pv-elio>#scrim:not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not([hidden]),html.elio-seite body.pv-elio>#menu:not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not([hidden]){display:revert!important}
     html.elio-seite #elio-root{position:static}
     /* stilles Update: bis Elio wieder offen ist, bleibt die App darunter unsichtbar (kein Aufblitzen der Startseite) */
     html.elio-wieder body>*:not(#elio-root){visibility:hidden!important}html.elio-wieder,html.elio-wieder body{background:var(--surface)!important}
@@ -319,6 +321,23 @@
     html.elio-iphone #elio-panel .elio-dm-blatt .elio-bzgr .elio-mi2.akt+.elio-mi2::before{display:none}
     html.elio-iphone.elio-seite:has(#elio-dmenu.elio-dm-blatt.auf)::after{opacity:0!important}
     #elio-panel .elio-bzgr{display:contents}
+    /* Vorschau von Nicht-PDF-Dateien: nicht seitlich wischbar (Max 16.12.2026), breite Tabellen scrollen in sich */
+    #pv.pv-inhalt #pvSeiten{overflow-x:hidden;overscroll-behavior-x:none}#pv.pv-inhalt #pvSeiten table{display:block;max-width:100%;overflow-x:auto}#pv.pv-inhalt #pvSeiten img{max-width:100%;height:auto}
+    /* Handbuch-/Normen-Artikel am Handy: über allem (lag hinter den Knöpfen oben), Kopf wie die Unterseiten */
+    #elio-panel .elio-leser{position:fixed;z-index:45}
+    html.elio-iphone #elio-panel .elio-lkopf{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:6px;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 12px}
+    html.elio-iphone #elio-panel .elio-lkopf .elio-kbtn{width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314));outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
+    html.elio-iphone #elio-panel .elio-lkopf b{text-align:center;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #elio-panel .elio-linh .narrow{padding:0;max-width:none}
+    /* Kontaktkarte (vcf) in der Vorschau */
+    .elio-vcard{max-width:520px;margin:12px auto;padding:0 4px}.elio-vkopf{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0 18px;text-align:center}
+    .elio-vav{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--sec-c,#F3DDDC);color:var(--on-sec-c,#2C1514);font:700 26px var(--font,system-ui,sans-serif);margin-bottom:6px}
+    .elio-vkopf b{font-size:22px}.elio-vkopf span{color:var(--on-sv)}
+    .elio-vgr{background:var(--dock,var(--sc-low,#f3f4f6));border-radius:22px;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;overflow:hidden}
+    .elio-vz{display:flex;flex-direction:column;gap:2px;padding:12px 18px;position:relative}.elio-vz+.elio-vz::before{content:"";position:absolute;left:18px;right:18px;top:0;border-top:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
+    .elio-vz small{font-size:13px;color:var(--on-sv)}.elio-vz a,.elio-vz span{font-size:16px;color:var(--on-surface);text-decoration:none}
+    /* Vorschau-Kopf auf dem iPhone wie in Elio: runde Knöpfe mit feiner Kontur statt Rahmen und Schatten */
+    html.elio-iphone #pv .pv-rund{background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314));border:0;box-shadow:none;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
     /* Unterseiten der Seitenleiste auf dem iPhone (Max 16.12.2026): Kopf wie im Chat (runder Zurück-Knopf mit Kontur, Titel mittig, Luft zur Suche),
        Suche und Listen mit Kontur wie das Dock; Listen als eine Gruppe mit feinen Trennlinien; Chats ohne Symbol */
     html.elio-iphone .elio-einstpop .elio-epkopf{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:6px;height:auto;min-height:0;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 14px}

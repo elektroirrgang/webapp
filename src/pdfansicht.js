@@ -32,7 +32,8 @@ function pvOeffnenInhalt(meta, bodyHTML){
   closeOverlays(); $("#pv")?.remove();
   const x=Object.assign({id:"__inhalt__",titel:"Datei",name:"datei",dateiname:"",datum:"",art:""},meta||{});
   const unter=x.untertitel!=null?x.untertitel:[x.datum?deDate(x.datum):"",x.art].filter(Boolean).join(" · ");
-  const akt=x.blob?`<button class="pv-rund" data-act="pvTeilen" aria-label="Teilen">${icon("share")}</button><button class="pv-rund" data-act="pvMenu" aria-label="Weitere Aktionen" aria-haspopup="menu">${icon("moreH")}</button>`:"";
+  /* Max 16.12.2026: Teilen und ⋯ (Drucken, Mail, Speichern) bei jeder Datei – ohne Originaldatei wird der angezeigte Inhalt als Text geteilt */
+  const akt=`<button class="pv-rund" data-act="pvTeilen" aria-label="Teilen">${icon("share")}</button><button class="pv-rund" data-act="pvMenu" aria-label="Weitere Aktionen" aria-haspopup="menu">${icon("moreH")}</button>`;
   document.body.insertAdjacentHTML("beforeend",`<div class="pv pv-inhalt" id="pv" role="dialog" aria-modal="true" aria-label="Vorschau"><div class="pv-kopf"><div class="pv-l"><button class="pv-rund" data-act="pvZu" aria-label="Schließen">${icon("close")}</button></div><div class="pv-t" data-act="pvKopfAuf"><b>${esc(x.titel)}</b>${unter?`<span>${esc(unter)}</span>`:""}</div><div class="pv-r">${akt}</div></div><div class="pv-seiten" id="pvSeiten">${bodyHTML||""}</div></div>`);
   document.body.classList.add("pv-offen","pv-elio"); PV={id:x.id,z:1,doc:null,x,blob:x.blob||null,inhalt:true,blobEntry:true};
 }
@@ -84,7 +85,7 @@ function pvScharf(){ if(!PV) return; clearTimeout(PV.zt); PV.zt=setTimeout(pvZei
 function pvZu(){ PV=null; pvDruckWeg(); $("#pv")?.remove(); document.body.classList.remove("pv-offen","pv-elio"); closeOverlays(); }
 function pvMenu(){ const x=PV&&(PV.x||PROT.find(y=>y.id===PV.id)); if(!x) return;
   let it;
-  if(PV.inhalt){ if(!x.blob) return; it=[["pvMail","Per Mail senden","mail"],["pvSpeichern","Auf dem Gerät speichern","pdf"]]; }
+  if(PV.inhalt){ it=[["pvDrucken","Drucken","druck"],"-",["pvMail","Per Mail senden","mail"],["pvSpeichern","Auf dem Gerät speichern","pdf"]]; }
   else it=[["pvDrucken","Drucken","druck"],"-",PV_MODUS==="seiten"?["pvModus","Durchgehend scrollen","swapV"]:["pvModus","Seitenweise blättern","swapH"],"-",["pvMail","Per Mail senden","mail"],["pvSpeichern","Auf dem Gerät speichern","pdf"]].concat(!PV.blobEntry&&typeof PV_EXTRA==="function"?PV_EXTRA(x):[]); if(!PV.inhalt&&!PV.blobEntry&&typeof bbPvExtra==="function") it.push(...bbPvExtra(x,it));
   $("#menu").innerHTML=it.map(m=>m==="-"?"<hr>":`<button class="mi ${m[3]||""}" role="menuitem" data-act="${m[0]}">${icon(m[2])}<span>${m[1]}</span></button>`).join("");
   $("#menu").hidden=false; $("#scrim").hidden=false; }
@@ -94,7 +95,15 @@ IC.druck=IC.druck||"M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-
 /* Android: window.print() kehrt sofort zurück und meldet „afterprint“, bevor die Vorschau gebaut ist – deshalb bleibt der Druckbereich
    stehen, bis die Vorschau geschlossen wird (am Bildschirm ist er unsichtbar). Seitengröße fest in mm, nicht 100vh. */
 function pvDruckWeg(){ const b=document.getElementById("pvDruck"); if(b){ (b._urls||[]).forEach(u=>URL.revokeObjectURL(u)); b.remove(); } document.getElementById("pvDruckSeite")?.remove(); document.body.classList.remove("pv-druckt"); }
-async function pvDrucken(){ const P=PV; if(!P||!P.doc){ toast("PDF lädt noch …"); return; } if(P.druckt) return; P.druckt=true;
+/* Nicht-PDF-Inhalt drucken: die angezeigte Ansicht als A4 mit Rand in den Druckbereich legen */
+async function pvDruckenInhalt(){ const P=PV, src=$("#pvSeiten"); if(!P||!src) return; pvDruckWeg();
+  const box=document.createElement("div"); box.id="pvDruck"; box.className="pv-druckinhalt"; box.innerHTML=src.innerHTML; box._urls=[];
+  const st=document.createElement("style"); st.id="pvDruckSeite";
+  st.textContent=`@page{size:A4 portrait;margin:14mm}@media print{html,body{height:auto!important;min-height:0!important;overflow:visible!important;background:#fff!important}body.pv-druckt>*:not(#pvDruck){display:none!important}body.pv-druckt #pvDruck{display:block!important;color:#000;font:11pt/1.45 var(--font,system-ui,sans-serif)}#pvDruck *{max-height:none!important;overflow:visible!important}#pvDruck table{border-collapse:collapse;width:100%}#pvDruck th,#pvDruck td{border:1px solid #ccc;padding:3pt 5pt}}`;
+  document.head.appendChild(st); document.body.appendChild(box); document.body.classList.add("pv-druckt");
+  await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok))); window.print();
+  const weg=()=>{ removeEventListener("afterprint",weg); setTimeout(pvDruckWeg,300); }; addEventListener("afterprint",weg); }
+async function pvDrucken(){ const P=PV; if(P&&P.inhalt){ return pvDruckenInhalt(); } if(!P||!P.doc){ toast("PDF lädt noch …"); return; } if(P.druckt) return; P.druckt=true;
   try{ let box=document.getElementById("pvDruck");
     if(!box||box.dataset.id!==String(P.id)){ pvDruckWeg(); const n0=P.doc.numPages; if(n0>2) toast("Druck wird vorbereitet …");
       box=document.createElement("div"); box.id="pvDruck"; box.dataset.id=String(P.id); box._urls=[]; let quer=false;
@@ -110,8 +119,9 @@ async function pvDrucken(){ const P=PV; if(!P||!P.doc){ toast("PDF lädt noch �
     await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok))); window.print();
   }catch(e){ console.error(e); pvDruckWeg(); toast("Drucken ging nicht – bitte über „Teilen“ drucken"); }
   finally{ P.druckt=false; } }
-async function pvAktion(a){ const x=PV&&(PV.x||PROT.find(y=>y.id===PV.id)); if(!x) return; const blob=PV.blob||await protBlob(x.id); if(!blob){ toast("Datei nicht gefunden"); return; }
-  const adhoc=PV.inhalt||PV.blobEntry, nameExt=adhoc?(x.dateiname||x.name):(x.name+".pdf"), typ=adhoc?((blob&&blob.type)||"application/octet-stream"):"application/pdf";
+async function pvAktion(a){ const x=PV&&(PV.x||PROT.find(y=>y.id===PV.id)); if(!x) return;
+  const alsText=PV.inhalt&&!PV.blob, blob=PV.blob||(alsText?new Blob([($("#pvSeiten")||{}).innerText||""],{type:"text/plain;charset=utf-8"}):await protBlob(x.id)); if(!blob){ toast("Datei nicht gefunden"); return; }
+  const adhoc=PV.inhalt||PV.blobEntry, nameExt=alsText?((x.name||"Datei")+".txt"):adhoc?(x.dateiname||x.name):(x.name+".pdf"), typ=adhoc?((blob&&blob.type)||"application/octet-stream"):"application/pdf";
   const f=new File([blob],nameExt,{type:typ});
   if(a==="pvSpeichern"){ saveFile(blob,nameExt); return; }
   if(a==="pvTeilen"){ if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f],title:x.titel||nameExt}); }catch(e){} } else saveFile(blob,nameExt); return; }
