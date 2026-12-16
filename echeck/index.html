@@ -60,7 +60,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.489">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.490">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -1594,7 +1594,7 @@ button.vg-z{cursor:pointer;-webkit-tap-highlight-color:transparent} button.vg-z:
 .vp-notiz .tf{flex:1}
 .vp-notiz .tf input{height:48px!important;padding:12px 16px!important;border-radius:24px!important}
 .vp-notiz .tf label{display:none}
-.vp-senden{width:44px;height:44px;border:0;border-radius:50%;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.vp-senden{width:44px;height:44px;border:0;border-radius:50%;background:var(--sc-highest);color:var(--on-surface);display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
 .vp-senden .ic{width:20px;height:20px}
 .vp-fuss{display:flex;align-items:center;gap:8px;padding:8px 16px 16px 22px;flex:none}   /* Symbole links in einer Flucht mit dem Inhalt (Max 16.12.2026) */
 .vp-fuss .btn-text{padding-left:10px;padding-right:10px;white-space:nowrap}
@@ -20653,7 +20653,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.489 · 16.12.2026";
+const APP_VERSION="1.97.490 · 16.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
