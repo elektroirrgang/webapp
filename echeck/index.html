@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.458">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.459">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -12589,6 +12589,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     /* Vorschau angehängter Dateien (#pv, mit Menü/Scrim) darf nicht mit ausgeblendet werden (Max 13.12.2026: Tippen auf eine Datei tat mobil nichts) */
     html:where(:not(.elio-popout)).elio-seite body>*:not(#elio-root):not(#fwPop):not(#fwBg):not(#pv):not(#elio-dlg):not(#elio-dscrim) {display:none!important}
     html:where(:not(.elio-popout)).elio-seite body.pv-elio>#scrim,html:where(:not(.elio-popout)).elio-seite body.pv-elio>#menu {display:revert!important}
+    /* Max 16.12.2026: das ⋯-Menü der Vorschau war unsichtbar – die Ausblend-Regel oben hat mehr #ids; hier noch mehr */
+    html:where(:not(.elio-popout)).elio-seite body.pv-elio>#scrim:not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not([hidden]),html:where(:not(.elio-popout)).elio-seite body.pv-elio>#menu:not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not([hidden]) {display:revert!important}
     html:where(:not(.elio-popout)).elio-seite #elio-root {position:static}
     /* stilles Update: bis Elio wieder offen ist, bleibt die App darunter unsichtbar (kein Aufblitzen der Startseite) */
     html:where(:not(.elio-popout)).elio-wieder body>*:not(#elio-root) {visibility:hidden!important}html:where(:not(.elio-popout)).elio-wieder,html:where(:not(.elio-popout)).elio-wieder body {background:var(--surface)!important}
@@ -12899,6 +12901,23 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-dm-blatt .elio-bzgr .elio-mi2.akt+.elio-mi2::before {display:none}
     html:where(:not(.elio-popout)).elio-iphone.elio-seite:has(#elio-dmenu.elio-dm-blatt.auf)::after {opacity:0!important}
     :where(html:not(.elio-popout)) #elio-panel .elio-bzgr {display:contents}
+    /* Vorschau von Nicht-PDF-Dateien: nicht seitlich wischbar (Max 16.12.2026), breite Tabellen scrollen in sich */
+    :where(html:not(.elio-popout)) #pv.pv-inhalt #pvSeiten {overflow-x:hidden;overscroll-behavior-x:none}:where(html:not(.elio-popout)) #pv.pv-inhalt #pvSeiten table {display:block;max-width:100%;overflow-x:auto}:where(html:not(.elio-popout)) #pv.pv-inhalt #pvSeiten img {max-width:100%;height:auto}
+    /* Handbuch-/Normen-Artikel am Handy: über allem (lag hinter den Knöpfen oben), Kopf wie die Unterseiten */
+    :where(html:not(.elio-popout)) #elio-panel .elio-leser {position:fixed;z-index:45}
+    html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-lkopf {display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:6px;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 12px}
+    html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-lkopf .elio-kbtn {width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314));outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
+    html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-lkopf b {text-align:center;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    :where(html:not(.elio-popout)) #elio-panel .elio-linh .narrow {padding:0;max-width:none}
+    /* Kontaktkarte (vcf) in der Vorschau */
+    :where(html:not(.elio-popout)) .elio-vcard {max-width:520px;margin:12px auto;padding:0 4px}:where(html:not(.elio-popout)) .elio-vkopf {display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0 18px;text-align:center}
+    :where(html:not(.elio-popout)) .elio-vav {width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--sec-c,#F3DDDC);color:var(--on-sec-c,#2C1514);font:700 26px var(--font,system-ui,sans-serif);margin-bottom:6px}
+    :where(html:not(.elio-popout)) .elio-vkopf b {font-size:22px}:where(html:not(.elio-popout)) .elio-vkopf span {color:var(--on-sv)}
+    :where(html:not(.elio-popout)) .elio-vgr {background:var(--dock,var(--sc-low,#f3f4f6));border-radius:22px;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;overflow:hidden}
+    :where(html:not(.elio-popout)) .elio-vz {display:flex;flex-direction:column;gap:2px;padding:12px 18px;position:relative}:where(html:not(.elio-popout)) .elio-vz+.elio-vz::before {content:"";position:absolute;left:18px;right:18px;top:0;border-top:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
+    :where(html:not(.elio-popout)) .elio-vz small {font-size:13px;color:var(--on-sv)}:where(html:not(.elio-popout)) .elio-vz a,:where(html:not(.elio-popout)) .elio-vz span {font-size:16px;color:var(--on-surface);text-decoration:none}
+    /* Vorschau-Kopf auf dem iPhone wie in Elio: runde Knöpfe mit feiner Kontur statt Rahmen und Schatten */
+    html:where(:not(.elio-popout)).elio-iphone #pv .pv-rund {background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314));border:0;box-shadow:none;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
     /* Unterseiten der Seitenleiste auf dem iPhone (Max 16.12.2026): Kopf wie im Chat (runder Zurück-Knopf mit Kontur, Titel mittig, Luft zur Suche),
        Suche und Listen mit Kontur wie das Dock; Listen als eine Gruppe mit feinen Trennlinien; Chats ohne Symbol */
     html:where(:not(.elio-popout)).elio-iphone .elio-einstpop .elio-epkopf {display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:6px;height:auto;min-height:0;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 14px}
@@ -13910,6 +13929,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   const ELIO_TEXT=/^(txt|text|csv|tsv|md|markdown|yaml|yml|html?|xml|json|log|ini|cfg|conf|svg|ics|css|js|ts)$/;
   function elioDateiAufnehmen(f){ return new Promise(res=>{
     const name=f.name||"Datei", size=f.size||0, typ=f.type||"", ext=(name.split(".").pop()||"").toLowerCase(), e={name,size,typ};
+    try{ Object.defineProperty(e,"_o",{value:f,enumerable:false,writable:true}); }catch(x){}   /* Originaldatei für Teilen/Drucken in dieser Sitzung (wird nicht gespeichert) */
     if(ext==="pdf"||typ==="application/pdf"){ if(size>20*1024*1024){ res(e); return; }   /* base64 muss unter dem 32-MB-Request-Limit bleiben */
       const r=new FileReader(); r.onerror=()=>res(e);
       r.onload=()=>{ const s=String(r.result||""), k=s.indexOf(","); e.b64=k>=0?s.slice(k+1):""; e.media="application/pdf"; res(e); };
@@ -14112,6 +14132,12 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   /* Datei-Vorschau: ein Rahmen für alles – PDF über den Prüfprotokoll-Viewer, alle anderen Formate über denselben Rahmen (gleicher Kopf). */
   function elioDateiVoll(i){ elioOeffneDatei(ELIO.dateien[+i]); }
   function elioMsgDatei(mi,fi){ const m=ELIO.verlauf[+mi]; if(!m||!m.dateien) return; elioOeffneDatei(m.dateien[+fi]); }
+  /* Kontakt (vcf) als Karte statt Rohtext (Max 16.12.2026) */
+  function elioVcfHTML(t){ const L=String(t).replace(/\r?\n[ \t]/g,"").split(/\r?\n/), g=k=>L.filter(l=>new RegExp("^"+k+"[;:]","i").test(l)).map(l=>l.slice(l.indexOf(":")+1).trim()).filter(Boolean);
+    const n=(g("FN")[0]||g("N")[0]||"Kontakt").replace(/;+/g," ").trim(), org=(g("ORG")[0]||"").replace(/;+/g," ").trim(), tel=g("TEL"), mail=g("EMAIL"), adr=g("ADR").map(a=>a.split(";").filter(Boolean).join(", "));
+    const z=(lab,v,href)=>`<div class="elio-vz"><small>${lab}</small>${href?`<a href="${esc0(href)}">${esc0(v)}</a>`:`<span>${esc0(v)}</span>`}</div>`;
+    return `<div class="elio-vcard"><div class="elio-vkopf"><span class="elio-vav">${esc0((n.match(/\b\p{L}/gu)||["?"]).slice(0,2).join("").toUpperCase())}</span><b>${esc0(n)}</b>${org?`<span>${esc0(org)}</span>`:""}</div>
+      <div class="elio-vgr">${tel.map(v=>z("Telefon",v,"tel:"+v.replace(/[^\d+]/g,""))).join("")}${mail.map(v=>z("E-Mail",v,"mailto:"+v)).join("")}${adr.map(v=>z("Adresse",v,"https://maps.apple.com/?q="+encodeURIComponent(v))).join("")}</div></div>`; }
   function elioOeffneDatei(d){ if(!d) return;
     if(typeof pvOeffnenBlob!=="function"&&typeof pvOeffnenInhalt!=="function") return;
     elioDVollZu();
@@ -14132,7 +14158,8 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     }
     /* andere Formate: Inhalt je Typ, gleicher Rahmen */
     let body;
-    if(d.text){
+    if(d.text&&ext==="vcf"){ body=elioVcfHTML(d.text); }
+    else if(d.text){
       if(ext==="csv"||ext==="tsv") body=elioCsvHTML(d.text,ext);
       else if(ext==="html"||ext==="htm") body=elioHtmlAnsicht(d.text,d.name,"elio-dhtml",true);
       else if(ext==="svg") body=`<div class="elio-dsvgwrap"><img src="data:image/svg+xml;utf8,${encodeURIComponent(d.text)}" alt=""></div>`;
@@ -14141,12 +14168,14 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       else body=`<pre class="elio-dpre">${esc0(d.text)}</pre>`;
     } else if(typeof elioIstZip==="function"&&elioIstZip(d)){ ELIO._pvZip={d,p:"",datei:null}; body=`<div id="elio-pvzip">${elioZipHTML(d,"",null)}</div>`;
     } else if(d.lesen!=null&&typeof elioDfVorschau==="function"){ body=elioDfVorschau(d);
+    } else if((ext==="heic"||ext==="heif")&&d._o){ body=`<div class="elio-dsvgwrap"><img src="${URL.createObjectURL(d._o)}" alt="" style="max-width:100%;height:auto" onerror="this.parentNode.innerHTML='Dieses Foto kann der Browser nicht anzeigen.'"></div>`;
+    } else if(ext==="vcf"&&d.text){ body=elioVcfHTML(d.text);
     } else if((ext==="xlsx"||ext==="xlsm")&&!d.b64){
       body=`<div class="elio-dleer2">Diese Tabelle wurde vor dem letzten Update angehängt – bitte einmal neu anhängen, dann wird sie als Tabelle angezeigt.<br><small>${esc0(d.name)} · ${elioGroesse(d.size)}</small></div>`;
     } else {
       body=`<div class="elio-dleer2">Für dieses Format gibt es noch keine Vorschau.<br><small>${esc0(d.name)} · ${elioGroesse(d.size)}</small></div>`;
     }
-    let blob=null; try{ if(d.text!=null) blob=new Blob([d.text],{type:d.media||"text/plain;charset=utf-8"}); else if(d.b64) blob=elioB64Blob(d.b64,d.media||"application/octet-stream"); }catch(e){}
+    let blob=d._o||null; try{ if(blob){} else if(d.text!=null) blob=new Blob([d.text],{type:d.media||"text/plain;charset=utf-8"}); else if(d.b64) blob=elioB64Blob(d.b64,d.media||"application/octet-stream"); }catch(e){}
     pvOeffnenInhalt({titel:basis,name:basis,dateiname:d.name,untertitel:unter,blob},body); }
   /* Chat-Verlauf speichern/öffnen (localStorage, appübergreifend) */
   function elioChatTitelAus(V){ for(const m of (V||[])){ const t=String((m.von==="elio"?(m.voll||m.text):m.text)||"").replace(/[#*_`>\[\]]/g,"").replace(/\s+/g," ").trim(); if(t) return t.split(/(?<=[.!?:])\s/)[0].slice(0,48); } return ""; }
@@ -14526,8 +14555,11 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     zul(); return h; }
   function elioLeserHTML(a){ return `<div class="elio-leser" id="elio-leser">
       <div class="elio-lkopf"><button class="elio-kbtn" data-elio="leserzu" aria-label="Zurück">${typeof icon==="function"?icon("back"):"‹"}</button><b>${esc0(a.titel)}</b></div>
-      <div class="elio-linh">${elioMd(a.inhalt)||"<p>Für diesen Artikel ist noch kein Text hinterlegt.</p>"}</div></div>`; }
-  function elioLeser(id){ const a=elioArtikel().find(x=>String(x.id)===String(id)); if(!a) return; ELIO.leser=a;
+      <div class="elio-linh">${elioLeserInhalt(a)}</div></div>`; }
+  /* Artikel so zeigen wie in der App (Handbuch/Normen) – sonst fehlte am Handy oft der Text (Max 16.12.2026) */
+  function elioLeserInhalt(a){ try{ if(a.buch==="normen"&&typeof nrArtikel==="function") return nrArtikel(a.id); if(a.buch!=="normen"&&typeof hbArtikel==="function") return hbArtikel(a.id); }catch(e){}
+    return elioMd(a.inhalt)||"<p>Für diesen Artikel ist noch kein Text hinterlegt.</p>"; }
+  function elioLeser(id,buch){ const a=elioArtikel().find(x=>String(x.id)===String(id)&&(!buch||x.buch===buch))||elioArtikel().find(x=>String(x.id)===String(id)); if(!a) return; ELIO.leser=a;
     const panel=document.getElementById("elio-panel"); if(!panel) return;
     const alt=document.getElementById("elio-leser"); if(alt)alt.remove();
     panel.insertAdjacentHTML("beforeend",elioLeserHTML(a)); }
@@ -20197,7 +20229,7 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
     if(a==="keyback"){ elioKeyBack(); return; }
     if(a==="callend"){ elioCallEnd(); return; }
     if(a==="vtauf"){ elioZu(); if(typeof vtOeffnen==="function") vtOeffnen(t.dataset.g,t.dataset.id); else if(typeof go==="function") go({v:"vt",g:t.dataset.g,id:t.dataset.id}); return; }
-    if(a==="quelle"){ if(POP&&elioHbOeffnen(t.dataset.id,t.dataset.buch)) return; if(t.dataset.buch==="normen"){ elioZu(); if(typeof go==="function") go({v:"nr",id:t.dataset.id}); } else elioLeser(t.dataset.id); return; }
+    if(a==="quelle"){ if(POP&&elioHbOeffnen(t.dataset.id,t.dataset.buch)) return; elioLeser(t.dataset.id,t.dataset.buch); return; }   /* Normen jetzt auch in Elio lesen – Elio bleibt offen (Max 16.12.2026) */
     if(a==="leserzu"){ elioLeserZu(); return; }
     if(a==="verbinden"||a==="verbinden2"){ elioDMenuZu(); elioPop(null); if(typeof kiVerbinden==="function") kiVerbinden(); return; }
   });
@@ -20513,7 +20545,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.458 · 16.12.2026";
+const APP_VERSION="1.97.459 · 16.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -38796,7 +38828,8 @@ function pvOeffnenInhalt(meta, bodyHTML){
   closeOverlays(); $("#pv")?.remove();
   const x=Object.assign({id:"__inhalt__",titel:"Datei",name:"datei",dateiname:"",datum:"",art:""},meta||{});
   const unter=x.untertitel!=null?x.untertitel:[x.datum?deDate(x.datum):"",x.art].filter(Boolean).join(" · ");
-  const akt=x.blob?`<button class="pv-rund" data-act="pvTeilen" aria-label="Teilen">${icon("share")}</button><button class="pv-rund" data-act="pvMenu" aria-label="Weitere Aktionen" aria-haspopup="menu">${icon("moreH")}</button>`:"";
+  /* Max 16.12.2026: Teilen und ⋯ (Drucken, Mail, Speichern) bei jeder Datei – ohne Originaldatei wird der angezeigte Inhalt als Text geteilt */
+  const akt=`<button class="pv-rund" data-act="pvTeilen" aria-label="Teilen">${icon("share")}</button><button class="pv-rund" data-act="pvMenu" aria-label="Weitere Aktionen" aria-haspopup="menu">${icon("moreH")}</button>`;
   document.body.insertAdjacentHTML("beforeend",`<div class="pv pv-inhalt" id="pv" role="dialog" aria-modal="true" aria-label="Vorschau"><div class="pv-kopf"><div class="pv-l"><button class="pv-rund" data-act="pvZu" aria-label="Schließen">${icon("close")}</button></div><div class="pv-t" data-act="pvKopfAuf"><b>${esc(x.titel)}</b>${unter?`<span>${esc(unter)}</span>`:""}</div><div class="pv-r">${akt}</div></div><div class="pv-seiten" id="pvSeiten">${bodyHTML||""}</div></div>`);
   document.body.classList.add("pv-offen","pv-elio"); PV={id:x.id,z:1,doc:null,x,blob:x.blob||null,inhalt:true,blobEntry:true};
 }
@@ -38848,7 +38881,7 @@ function pvScharf(){ if(!PV) return; clearTimeout(PV.zt); PV.zt=setTimeout(pvZei
 function pvZu(){ PV=null; pvDruckWeg(); $("#pv")?.remove(); document.body.classList.remove("pv-offen","pv-elio"); closeOverlays(); }
 function pvMenu(){ const x=PV&&(PV.x||PROT.find(y=>y.id===PV.id)); if(!x) return;
   let it;
-  if(PV.inhalt){ if(!x.blob) return; it=[["pvMail","Per Mail senden","mail"],["pvSpeichern","Auf dem Gerät speichern","pdf"]]; }
+  if(PV.inhalt){ it=[["pvDrucken","Drucken","druck"],"-",["pvMail","Per Mail senden","mail"],["pvSpeichern","Auf dem Gerät speichern","pdf"]]; }
   else it=[["pvDrucken","Drucken","druck"],"-",PV_MODUS==="seiten"?["pvModus","Durchgehend scrollen","swapV"]:["pvModus","Seitenweise blättern","swapH"],"-",["pvMail","Per Mail senden","mail"],["pvSpeichern","Auf dem Gerät speichern","pdf"]].concat(!PV.blobEntry&&typeof PV_EXTRA==="function"?PV_EXTRA(x):[]); if(!PV.inhalt&&!PV.blobEntry&&typeof bbPvExtra==="function") it.push(...bbPvExtra(x,it));
   $("#menu").innerHTML=it.map(m=>m==="-"?"<hr>":`<button class="mi ${m[3]||""}" role="menuitem" data-act="${m[0]}">${icon(m[2])}<span>${m[1]}</span></button>`).join("");
   $("#menu").hidden=false; $("#scrim").hidden=false; }
@@ -38858,7 +38891,15 @@ IC.druck=IC.druck||"M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-
 /* Android: window.print() kehrt sofort zurück und meldet „afterprint“, bevor die Vorschau gebaut ist – deshalb bleibt der Druckbereich
    stehen, bis die Vorschau geschlossen wird (am Bildschirm ist er unsichtbar). Seitengröße fest in mm, nicht 100vh. */
 function pvDruckWeg(){ const b=document.getElementById("pvDruck"); if(b){ (b._urls||[]).forEach(u=>URL.revokeObjectURL(u)); b.remove(); } document.getElementById("pvDruckSeite")?.remove(); document.body.classList.remove("pv-druckt"); }
-async function pvDrucken(){ const P=PV; if(!P||!P.doc){ toast("PDF lädt noch …"); return; } if(P.druckt) return; P.druckt=true;
+/* Nicht-PDF-Inhalt drucken: die angezeigte Ansicht als A4 mit Rand in den Druckbereich legen */
+async function pvDruckenInhalt(){ const P=PV, src=$("#pvSeiten"); if(!P||!src) return; pvDruckWeg();
+  const box=document.createElement("div"); box.id="pvDruck"; box.className="pv-druckinhalt"; box.innerHTML=src.innerHTML; box._urls=[];
+  const st=document.createElement("style"); st.id="pvDruckSeite";
+  st.textContent=`@page{size:A4 portrait;margin:14mm}@media print{html,body{height:auto!important;min-height:0!important;overflow:visible!important;background:#fff!important}body.pv-druckt>*:not(#pvDruck){display:none!important}body.pv-druckt #pvDruck{display:block!important;color:#000;font:11pt/1.45 var(--font,system-ui,sans-serif)}#pvDruck *{max-height:none!important;overflow:visible!important}#pvDruck table{border-collapse:collapse;width:100%}#pvDruck th,#pvDruck td{border:1px solid #ccc;padding:3pt 5pt}}`;
+  document.head.appendChild(st); document.body.appendChild(box); document.body.classList.add("pv-druckt");
+  await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok))); window.print();
+  const weg=()=>{ removeEventListener("afterprint",weg); setTimeout(pvDruckWeg,300); }; addEventListener("afterprint",weg); }
+async function pvDrucken(){ const P=PV; if(P&&P.inhalt){ return pvDruckenInhalt(); } if(!P||!P.doc){ toast("PDF lädt noch …"); return; } if(P.druckt) return; P.druckt=true;
   try{ let box=document.getElementById("pvDruck");
     if(!box||box.dataset.id!==String(P.id)){ pvDruckWeg(); const n0=P.doc.numPages; if(n0>2) toast("Druck wird vorbereitet …");
       box=document.createElement("div"); box.id="pvDruck"; box.dataset.id=String(P.id); box._urls=[]; let quer=false;
@@ -38874,8 +38915,9 @@ async function pvDrucken(){ const P=PV; if(!P||!P.doc){ toast("PDF lädt noch �
     await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok))); window.print();
   }catch(e){ console.error(e); pvDruckWeg(); toast("Drucken ging nicht – bitte über „Teilen“ drucken"); }
   finally{ P.druckt=false; } }
-async function pvAktion(a){ const x=PV&&(PV.x||PROT.find(y=>y.id===PV.id)); if(!x) return; const blob=PV.blob||await protBlob(x.id); if(!blob){ toast("Datei nicht gefunden"); return; }
-  const adhoc=PV.inhalt||PV.blobEntry, nameExt=adhoc?(x.dateiname||x.name):(x.name+".pdf"), typ=adhoc?((blob&&blob.type)||"application/octet-stream"):"application/pdf";
+async function pvAktion(a){ const x=PV&&(PV.x||PROT.find(y=>y.id===PV.id)); if(!x) return;
+  const alsText=PV.inhalt&&!PV.blob, blob=PV.blob||(alsText?new Blob([($("#pvSeiten")||{}).innerText||""],{type:"text/plain;charset=utf-8"}):await protBlob(x.id)); if(!blob){ toast("Datei nicht gefunden"); return; }
+  const adhoc=PV.inhalt||PV.blobEntry, nameExt=alsText?((x.name||"Datei")+".txt"):adhoc?(x.dateiname||x.name):(x.name+".pdf"), typ=adhoc?((blob&&blob.type)||"application/octet-stream"):"application/pdf";
   const f=new File([blob],nameExt,{type:typ});
   if(a==="pvSpeichern"){ saveFile(blob,nameExt); return; }
   if(a==="pvTeilen"){ if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f],title:x.titel||nameExt}); }catch(e){} } else saveFile(blob,nameExt); return; }
