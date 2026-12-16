@@ -1221,7 +1221,10 @@ body.kopf-oben .edk-platz{display:none!important}
 /* ===== Startseite Handy (16.12.2026) ===== */
 body.start-h .topbar .logo{display:none!important}
 body.start-h .tb-title{visibility:visible!important;margin-left:16px!important;font-size:26px!important;font-weight:800;letter-spacing:-.3px}
-body.start-h .topbar,body.start-h .topbar.scrolled{background:linear-gradient(var(--surface) 55%,color-mix(in srgb,var(--surface) 75%,transparent) 78%,transparent);box-shadow:none!important;padding-bottom:22px;margin-bottom:-22px}
+/* Kopf selbst deckend (Statusleiste am Android nimmt die Farbe oben – vorher schien der Inhalt durch und färbte sie z. B. grün); der weiche Auslauf hängt darunter */
+body.start-h .topbar,body.start-h .topbar.scrolled{background:var(--surface);box-shadow:none!important}
+body.start-h .topbar::after{content:"";position:absolute;left:0;right:0;top:100%;height:20px;background:linear-gradient(var(--surface),color-mix(in srgb,var(--surface) 70%,transparent) 40%,transparent);pointer-events:none}
+body.start-h #app>.narrow{padding-top:20px}
 .sh-sub{margin:0 4px;position:relative}
 .sh{display:flex;flex-direction:column;padding-bottom:8px}
 .sh-h{display:flex;align-items:center;gap:8px;min-height:40px;margin:20px 4px 6px}
