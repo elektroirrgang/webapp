@@ -2506,10 +2506,11 @@ function dashboard(kacheln){
    Für dich, Diese Woche, Baustellen, Pinnwand und Weitere Bereiche. „Startseite anpassen“ steht ganz unten.
    Eingestellt wird im eigenen Profil (startN) – gilt auf allen Handys. iPad und PC behalten vorerst die Kacheln. */
 const SH_B={naechst:"Als Nächstes",schnell:"Schnell anlegen",fuerdich:"Für dich",woche:"Diese Woche",baustellen:"Baustellen",pinn:"Pinnwand",weitere:"Weitere Bereiche"};
-const SH_STD=["naechst","schnell","fuerdich","woche","baustellen","pinn","weitere"];
+const SH_STD=["naechst","woche","fuerdich","schnell","baustellen","pinn","weitere"];   /* „Diese Woche“ weiter oben (Max 16.12.2026) */
+const SH_STD_ALT=["naechst","schnell","fuerdich","woche","baustellen","pinn","weitere"];
 const SH_PFLICHT=["weitere"];   /* am Handy der einzige Weg zu Kalender, Messgeräten und Statistik */
 const SH_ART=[["a","Uhrzeit groß"],["b","Kompakt"],["c","Tagesleiste"]];
-function shLayout(){ const p=profilVon(ME.mail)||{}, L=p.startN||{}, o=(L.o||[]).filter(k=>SH_B[k]); SH_STD.forEach(k=>{ if(!o.includes(k)) o.push(k); });
+function shLayout(){ const p=profilVon(ME.mail)||{}, L=p.startN||{}, o=(L.o||[]).join()===SH_STD_ALT.join()?[]:(L.o||[]).filter(k=>SH_B[k]);   /* alte Standard-Reihenfolge gespeichert ⇒ neue nehmen */ SH_STD.forEach(k=>{ if(!o.includes(k)) o.push(k); });
   return {o,aus:(L.aus||[]).filter(k=>SH_B[k]&&!SH_PFLICHT.includes(k)),art:SH_ART.some(x=>x[0]===L.art)?L.art:"b"}; }
 function shSpeichern(L){ const id=String(ME.mail||"").toLowerCase(); if(!id) return; const alt=DB.profile.get(id), r=alt||{id};
   r.startN={o:L.o,aus:L.aus,art:L.art}; saveRec("profile",r,!alt); }
@@ -2537,18 +2538,22 @@ function shKn(e,rund){ const tel=shTel(e), ort=shOrtOk(e)?e.ort:"", kd=shKunde(e
   const K=kd?`<button type="button" class="${k}" data-act="shKd" data-id="${esc(kd.id)}" aria-label="Kunde öffnen" title="Kunde öffnen">${icon("firma")}${rund?"":"<span>Kunde</span>"}</button>`:"";
   /* rund: Route zuerst – das CSS ordnet von rechts an (Kompakt: Würfel-Vier, Route oben rechts, Kunde darunter) */
   return rund?W+T+K:W+T+K; }
+/* „Als Nächstes“ = nächster Einsatz: ein Auftrag mit Termin, der mir zugeteilt ist (Max 16.12.2026: ein Auftrag ist kein Termin –
+   Meetings, Urlaub usw. stehen nur unter „Diese Woche“) */
+function shEinsaetze(j){ if(typeof kalAlle!=="function") return []; const h=kalTag(j);
+  return kalAlle(h,kalPlus(h,15)).filter(e=>{ if(e.q!=="auftrag"||e.erledigt||e.bis<=j) return false; const v=DB.vorgaenge&&DB.vorgaenge.get(e.vg); if(!v) return false;
+    return (typeof mitIch==="function"&&mitIch(v.s&&v.s.termin))||(typeof vgZustIch==="function"&&vgZustIch(v)); }).sort((a,b)=>a.von-b.von); }
 function shNaechst(art){ if(typeof kalAlle!=="function") return "";
-  const demo=typeof demoAn==="function"&&demoAn(); if(!demo&&KAL.ebenen.outlook&&!KAL.verbinden) setTimeout(()=>kalLadenStart(),0);
-  const j=new Date(), h=kalTag(j), E=kalAlle(h,kalPlus(h,8)).filter(e=>!e.ganz&&!e.frei&&e.bis>j).sort((a,b)=>a.von-b.von), n=E[0];
-  if(!n) return `<section class="sh-karte sh-nleer"><span class="sh-lab">Als Nächstes</span><b>${!demo&&KAL.verbinden?"Outlook noch nicht verbunden":"Keine Termine in den nächsten 7 Tagen"}</b><button type="button" class="sh-kn" data-act="kalNeu">${icon("add")}<span>Termin anlegen</span></button></section>`;
-  const auf=`${shAufAttr(n)} role="button" tabindex="0"`, zeit=n.von<=j?`bis ${kalZeit(n.bis)}`:kalZeit(n.von), tag=n.von<=j?"Jetzt":shTag(n.von), inn=shIn(n);
+  const j=new Date(), h=kalTag(j), E=shEinsaetze(j), n=E[0];
+  if(!n) return `<section class="sh-karte sh-nleer"><span class="sh-lab">Als Nächstes</span><b>Kein Einsatz geplant</b><button type="button" class="sh-kn" data-act="nav" data-v="auftraege">${icon("board")}<span>Zu den Aufträgen</span></button></section>`;
+  const auf=`${shAufAttr(n)} role="button" tabindex="0"`, zeit=n.ganz?"ganztägig":n.von<=j?`bis ${kalZeit(n.bis)}`:kalZeit(n.von), tag=n.von<=j?"Jetzt":shTag(n.von), inn=shIn(n);
   if(art==="a") return `<section class="sh-karte sh-na"><div class="sh-auf" ${auf}><span class="sh-zeit"><small>${esc(tag)}</small><b>${esc(zeit)}</b></span><span class="sh-m"><span class="sh-lab">Als Nächstes${inn&&inn!=="läuft"?` · ${esc(inn)}`:""}</span><b class="sh-ti">${esc(shTitel(n))}</b>${n.ort?`<span class="sh-ad">${esc(n.ort)}</span>`:""}</span></div>${shKn(n)?`<div class="sh-kns">${shKn(n)}</div>`:""}</section>`;
-  if(art==="c"){ const vor=kalAlle(h,kalPlus(h,1)).filter(e=>!e.ganz&&!e.frei&&e.bis<=j).sort((a,b)=>b.bis-a.bis)[0], Z=[...(vor?[vor]:[]),...E.slice(0,vor?3:4)];
+  if(art==="c"){ const vor=kalAlle(h,kalPlus(h,1)).filter(e=>e.q==="auftrag"&&!e.ganz&&e.bis<=j).sort((a,b)=>b.bis-a.bis)[0], Z=[...(vor?[vor]:[]),...E.slice(0,vor?3:4)];
     return `<section class="sh-karte sh-nc">${Z.map(e=>{ const ist=e===n, alt=e.bis<=j, an=!kalGleich(e.von,h);
       return `<div class="sh-cz${ist?" n":""}${alt?" alt":""}"><div class="sh-auf" ${shAufAttr(e)} role="button" tabindex="0"><span class="sh-cu">${an?`<small>${esc(e.von.toLocaleDateString("de-DE",{weekday:"short"}).replace(".",""))}</small>`:""}${esc(kalZeit(e.von))}</span><i class="sh-cp"></i><span class="sh-m"><b>${esc(shTitel(e))}</b><small>${esc(alt?"vorbei":e.ort?String(e.ort).split(",").slice(-1)[0].trim():kalTxtZeit(e))}</small></span></div>${ist?`<span class="sh-rks">${shKn(e,true)}</span>`:""}</div>`; }).join("")}</section>`; }
   const dann=E[1];
   return `<section class="sh-karte sh-nb"><div class="sh-nb-o"><div class="sh-auf" ${auf}><span class="sh-lab">${esc(tag)} · ${esc(zeit)}${inn&&inn!=="läuft"?` · ${esc(inn)}`:""}</span><b class="sh-ti">${esc(shTitel(n))}</b>${n.ort?`<span class="sh-ad">${esc(n.ort)}</span>`:""}</div><span class="sh-rks">${shKn(n,true)}</span></div>
-    ${dann?`<div class="sh-dann" ${shAufAttr(dann)} role="button" tabindex="0"><span>Danach</span><i></i><span>${kalGleich(dann.von,n.von)?"":esc(shTag(dann.von))+" "}${esc(kalZeit(dann.von))} ${esc(shTitel(dann))}</span></div>`:""}</section>`; }
+    ${dann?`<div class="sh-dann" ${shAufAttr(dann)} role="button" tabindex="0"><span>Danach</span><i></i><span>${kalGleich(dann.von,n.von)?"":esc(shTag(dann.von))+" "}${esc(dann.ganz?"":kalZeit(dann.von))} ${esc(shTitel(dann))}</span></div>`:""}</section>`; }
 function shSchnell(){ const S=[["vgNeu","board","Vorgang"],...(fnAn("materialanf")?[["afNeu","lager","Material"]]:[]),["kalNeu","kal","Termin"],...(ME.admin?[["newKunde","firma","Kunde"]]:[])];
   return `<div class="sh-schnell">${S.map(([a,ic,t])=>`<button type="button" data-act="${a}"><i>${icon(ic)}</i><span>${t}</span></button>`).join("")}</div>`; }
 const shZ=(o)=>`<${o.href?`a href="${esc(o.href)}"`:`div role="button" tabindex="0" ${o.attr}`} class="sh-z"><span class="sh-zt"><b>${esc(o.t)}</b>${o.s?`<small>${esc(o.s)}</small>`:""}</span>${o.n!=null?`<span class="sh-n${o.warn?" warn":""}">${o.n}</span>`:""}${icon("chev")}</${o.href?"a":"div"}>`;
@@ -2561,7 +2566,7 @@ function shFuerDich(){ const t=today(), R=[], verw=anfVerw(), kunde=v=>typeof vg
     const G=live("geraete").filter(g=>!g.aus).map(g=>({g,k:gerKal(g)})).filter(x=>x.k&&(x.k.s==="ab"||x.k.s==="bald"));
     if(G.length) R.push(shZ({t:"Messgeräte kalibrieren",s:G.slice(0,2).map(x=>gerLabel(x.g)).join(", "),n:G.length,warn:G.some(x=>x.k.s==="ab"),attr:`data-act="nav" data-v="geraete"`})); }
   if(fnAn("materialanf")){ const A=anfOffen().filter(a=>verw||stIch((a.createdBy||{}).mail)), an=A.filter(a=>a.status==="angefordert").length;
-    if(A.length) R.push(shZ({t:verw?"Material":"Dein Material",s:`${an} angefordert · ${A.length-an} bestellt`,n:A.length,attr:`data-act="nav" data-v="materialanf"`})); }
+    if(A.length) R.push(shZ({t:verw?"Material":"Dein Material",s:[an&&`${an} ${an===1?"Anforderung wartet":"Anforderungen warten"} aufs Bestellen`,(A.length-an)&&`${A.length-an} bestellt, noch nicht da`].filter(Boolean).join(" · "),n:A.length,attr:`data-act="nav" data-v="materialanf"`})); }
   return shKopfH("Für dich")+(R.length?`<div class="sh-gr">${R.join("")}</div>`:`<div class="sh-gr"><p class="sh-leer">Aktuell nichts offen</p></div>`); }
 /* Mehrtägige Termine (Betriebsferien, Urlaub) als Zeitspanne statt nur Starttag (Max 16.12.2026) */
 function shSpanne(e,j){ const ende=new Date(e.bis-(e.ganz?1:0)); if(kalGleich(kalTag(ende),kalTag(e.von))) return "";
@@ -2582,7 +2587,7 @@ function shWeitere(){ const K=[["kal","Kalender",`data-act="nav" data-v="kalende
   const A=APPS.filter(a=>!a.geplant);
   return shKopfH("Weitere Bereiche")+`<div class="sh-weit">${K.map(([ic,t,at])=>`<button type="button" ${at}>${icon(ic)}<span>${esc(t)}</span></button>`).join("")}${A.map(a=>`<a href="${a.href}"><img src="${a.ic}" alt=""><span>${esc(a.name)}</span></a>`).join("")}</div>`; }
 function shView(){ wetterHolen(); const L=shLayout(); let o=L.o.filter(k=>!L.aus.includes(k));
-  let ohne=[]; if(o.includes("naechst")&&typeof kalAlle==="function"){ const j=new Date(), h=kalTag(j); ohne=kalAlle(h,kalPlus(h,8)).filter(e=>!e.ganz&&!e.frei&&e.bis>j).sort((a,b)=>a.von-b.von).slice(0,L.art==="c"?4:L.art==="b"?2:1).map(e=>e.id); }
+  let ohne=[]; if(o.includes("naechst")&&typeof kalAlle==="function"){ const j=new Date(); ohne=shEinsaetze(j).slice(0,L.art==="c"?4:L.art==="b"?2:1).map(e=>e.id); }
   const B={naechst:()=>shNaechst(L.art),schnell:shSchnell,fuerdich:shFuerDich,woche:()=>shWoche(ohne),baustellen:shBaustellen,pinn:shPinn,weitere:shWeitere};
   return `<div class="sh">${o.map(k=>B[k]()).join("")}${ME.mail?`<button type="button" class="sh-anp" data-act="shAnp">${icon("edit")}Startseite anpassen</button>`:""}</div>`; }
 /* Anpassen: Darstellung „Als Nächstes“, Reihenfolge nach Status, Bereiche ein/aus und verschieben */
