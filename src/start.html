@@ -1838,7 +1838,7 @@ function pfadTeile(){
   if(nav.v==="hb"&&(nav.id||nav.kap)) return [["Betriebshandbuch",{v:"hb"}],...(nav.id&&nav.von&&nav.von.kap?[[(HB_KAPITEL.find(([k])=>k===nav.von.kap)||[,""])[1],nav.von]]:[])];
   if(nav.v==="nr"&&(nav.id||nav.kap)) return [["Normen & Vorschriften",{v:"nr"}],...(nav.id&&nav.von&&nav.von.kap?[[(NR_KAPITEL.find(([k])=>k===nav.von.kap)||[,""])[1],nav.von]]:[])];
   if(nav.v==="standort"){ const s=standortOf(nav.id); return kette(s&&s.kundeId); }
-  if(nav.v==="kunde") return kette();
+  if(nav.v==="kunde") return nav.von&&nav.von.v==="auftraege"?[["Aufträge",nav.von]]:kette();
   if(nav.v==="ma") return [["Einstellungen",{v:"mehr"}],["Mitarbeiter",{v:"team"}]];
   if(nav.v==="karteEinst") return [["Einstellungen",{v:"mehr"}],["Labor",{v:"labor"}]];
   if(nav.v==="dsym") return [["Einstellungen",{v:"mehr"}],["Labor",{v:"labor"}]];
@@ -3000,7 +3000,7 @@ function zurueck(){
   if(nav.v==="produkt"){ go(nav.von||{v:"produkte"}); return; }
   if(nav.v==="produkte"&&(nav.g||nav.ber)){ go(nav.g?{v:"produkte",ber:nav.ber}:{v:"produkte"}); return; }
   if(nav.v==="standort"){ const s=standortOf(nav.id); go(s?{v:"kunde",id:s.kundeId}:{v:"kunden"}); return; }
-  if(nav.v==="kunde"){ go({v:"kunden"}); return; }
+  if(nav.v==="kunde"){ go(nav.von||{v:"kunden"}); return; }   /* aus einem Auftrag geöffnet → zurück in den Auftrag */
   if(nav.v==="fristen"){ go({v:"start"}); return; }
   if(nav.v==="hb"||nav.v==="nr"){ go(nav.id&&nav.von?nav.von:(nav.id||nav.kap)?{v:nav.v}:{v:"start"}); return; }
   if(nav.v==="mldg"){ go({v:"auftraege"}); return; }
