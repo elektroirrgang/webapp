@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.439">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.440">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7555,7 +7555,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.439 · 16.12.2026";
+const APP_VERSION="1.97.440 · 16.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -16939,18 +16939,18 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     html:where(:not(.elio-popout)).elio-seite .elio-panel {box-sizing:border-box}
     /* Lage und Höhe gleiten im Takt der iPhone-Tastatur (gemessen: auf ~0,2 s, zu ~0,3 s, abbremsend) – siehe elioVP */
     /* Kurven aus Max' Aufnahme gemessen (30 Bilder/s): Tastatur auf ≈ 0,22 s fast gleichmäßig, zu ≈ 0,36 s schnell beginnend, lang auslaufend */
-    html:where(:not(.elio-popout)).elio-seite .elio-panel {will-change:transform;transition:transform .36s cubic-bezier(.25,.9,.3,1),height .36s cubic-bezier(.25,.9,.3,1)!important}
-    html:where(:not(.elio-popout)).elio-seite.elio-tast .elio-panel {transition:transform .22s cubic-bezier(.5,.5,.5,1),height .22s cubic-bezier(.5,.5,.5,1)!important}
+    html:where(:not(.elio-popout)).elio-seite .elio-panel {will-change:transform;transition:transform .13s cubic-bezier(.2,0,.5,.8),height .13s cubic-bezier(.2,0,.5,.8)!important}   /* zu: Tastatur schließt in ~0,13 s (Max' Aufnahmen 07:36 und 09:13 gemessen) */
+    html:where(:not(.elio-popout)).elio-seite.elio-tast .elio-panel {transition:transform .3s cubic-bezier(.25,.7,.3,1),height .3s cubic-bezier(.25,.7,.3,1)!important}   /* auf: 0,30 s gemessen */
     html:where(:not(.elio-popout)).elio-ruhig.elio-seite .elio-panel {transition:none!important}
     /* Vorab-Platz für die Tastatur: ohne Übergang setzen (das Abbild des Eingabefelds gleitet stattdessen) */
     html:where(:not(.elio-popout)).elio-seite.elio-vorab.elio-vorab.elio-vorab .elio-panel,html:where(:not(.elio-popout)).elio-seite.elio-vorab.elio-vorab.elio-vorab .elio-panel .elio-fuss {transition:none!important}
     /* Tastatur offen: Eingabefeld so nah an der Tastatur-Leiste (Pfeile/Haken) wie diese an der Tastatur – gemessen 10,5 pt; der sichtbare Bereich
        endet schon ~10 pt über der Leiste, darum unten 0 (Max 16.12.2026: „näher an die Tastatur, oben mehr Platz“) */
-    html:where(:not(.elio-popout)).elio-seite .elio-panel .elio-fuss {transition:padding-bottom .36s cubic-bezier(.25,.9,.3,1)}
-    html:where(:not(.elio-popout)).elio-seite.elio-tast .elio-panel .elio-fuss {transition:padding-bottom .22s cubic-bezier(.5,.5,.5,1)}
+    html:where(:not(.elio-popout)).elio-seite .elio-panel .elio-fuss {transition:padding-bottom .13s cubic-bezier(.2,0,.5,.8)}
+    html:where(:not(.elio-popout)).elio-seite.elio-tast .elio-panel .elio-fuss {transition:padding-bottom .3s cubic-bezier(.25,.7,.3,1)}
     html:where(:not(.elio-popout)).elio-seite.elio-tast .elio-panel .elio-fuss {padding-bottom:0}
     /* Tastatur offen: Eingabefeld genau so breit wie die Leiste mit Pfeilen/Haken darunter (gemessen 20 pt Rand statt 12) – Max 16.12.2026 */
-    html:where(:not(.elio-popout)).elio-iphone.elio-seite .elio-panel .elio-fuss {transition:padding .22s cubic-bezier(.5,.5,.5,1)}
+    html:where(:not(.elio-popout)).elio-iphone.elio-seite .elio-panel .elio-fuss {transition:padding .13s cubic-bezier(.2,0,.5,.8)}html:where(:not(.elio-popout)).elio-iphone.elio-seite.elio-tast .elio-panel .elio-fuss {transition:padding .3s cubic-bezier(.25,.7,.3,1)}
     /* Max 16.12.2026: bei offener Tastatur so breit wie die Tastatur (vorher 20 pt Rand – zu wenig Platz) */
     html:where(:not(.elio-popout)).elio-iphone.elio-seite.elio-tast .elio-panel .elio-fuss {padding-left:6px;padding-right:6px}
     /* Hinweis-Zeile statt Platzhalter (iPhone): gleitet beim Wechsel weich; weg, sobald im Feld etwas steht */
@@ -16961,9 +16961,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     html:where(:not(.elio-popout)).elio-iphone.elio-seite #elio-panel {overflow:visible}   /* dauerhaft – ein Umschalten genau beim Tastatur-Öffnen kostet ein Bild */
     html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-pill {position:relative}
     :where(html:not(.elio-popout)) #elio-panel .elio-phw {position:absolute;height:1.4em;overflow:hidden;pointer-events:none;color:var(--on-sv);transition:opacity .15s}
-    :where(html:not(.elio-popout)) #elio-panel .elio-phw>span {position:absolute;left:0;right:0;top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .32s ease}
-    :where(html:not(.elio-popout)) #elio-panel .elio-phw>span.rein {transform:translateY(70%);opacity:0;transition:none}
-    :where(html:not(.elio-popout)) #elio-panel .elio-phw>span.raus {transform:translateY(-70%);opacity:0}
+    :where(html:not(.elio-popout)) #elio-panel .elio-phw>span {position:absolute;left:0;right:0;top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:transform .7s cubic-bezier(.25,.8,.25,1),opacity .6s ease}
+    :where(html:not(.elio-popout)) #elio-panel .elio-phw>span.rein {transform:translateY(35%);opacity:0;transition:none}
+    :where(html:not(.elio-popout)) #elio-panel .elio-phw>span.raus {transform:translateY(-35%);opacity:0}
     :where(html:not(.elio-popout)) #elio-ein:not(:placeholder-shown)+.elio-phw,:where(html:not(.elio-popout)) .elio-pill.rec>.elio-phw {opacity:0}
     html:where(:not(.elio-popout)).elio-seite .elio-back {display:none!important}
     /* fest über den ganzen Bildschirm statt 100dvh: im Home-Bildschirm-Modus rechnet iOS 100dvh um die Statusleiste (48 pt) zu kurz (Max 16.12.2026).
@@ -18037,7 +18037,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     ELIO._streamStopp=false; ELIO._folgt=true; setTimeout(elioArbeitet,0);
     const schritt=()=>{ const e=document.getElementById("elio-stream"); if(ELIO._streamStopp){ ELIO._streamStopp=false; i=worte.length; }
       if(!e){ m.text=m.voll; m.streaming=false; ELIO.streamt=false; return; }
-      if(i>=worte.length){ m.text=m.voll; m.streaming=false; ELIO.streamt=false; elioArbeitet();
+      if(i>=worte.length){ m.text=m.voll; m.streaming=false; ELIO.streamt=false; elioArbeitet(); setTimeout(elioPhNeu,400);
         /* fertig: Stelle halten und die paar Punkte für die Knopfzeile nachgleiten statt ans Ende zu springen */
         { const b0=document.getElementById("elio-body"), mit=!!ELIO._folgt, st=b0?b0.scrollTop:0; elioBody(); const b1=document.getElementById("elio-body");
           if(mit&&b1){ b1.scrollTop=st; elioFolge(900); elioFussBeob(); } else if(!mit) elioRunterKnopf(); }
@@ -18101,7 +18101,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     ELIO.bilder=[]; ELIO.dateien=[]; elioThumbs(); elioFiles(); elioPop(null);
     if(!ELIO.chatId) ELIO.chatId="c"+Date.now();
     const pill=document.getElementById("elio-pill"); if(pill&&SR) pill.classList.remove("hat");
-    ELIO.verlauf.push({von:"ich",text:txt,bilder:bld.length?bld:null,dateien:dat.length?dat:null,z:Date.now()}); ELIO.denkt=true; elioBody(); elioRunter(); elioDenk(true);
+    ELIO.verlauf.push({von:"ich",text:txt,bilder:bld.length?bld:null,dateien:dat.length?dat:null,z:Date.now()}); ELIO.denkt=true; setTimeout(elioPhNeu,0); elioBody(); elioRunter(); elioDenk(true);
     DOT.tippt=false; clearTimeout(DOT.tippT); elioDotSetz();   /* Dot: nachdenken */
     const lauf=ELIO._laufNr=(ELIO._laufNr||0)+1; try{ ELIO._abbr=new AbortController(); }catch(e){ ELIO._abbr=null; }
     const fertig=m=>{ if(lauf!==ELIO._laufNr||ELIO._gestoppt===lauf) return; m.z=Date.now(); if(ELIO._lauf&&!m.fehler) m.dauer=Math.max(1,Math.round((Date.now()-ELIO._lauf.start)/1000)); ELIO.denkt=false; elioDenk(false); setTimeout(elioPhNeu,60);
@@ -19977,7 +19977,8 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   /* Hinweise im leeren Feld (Max 16.12.2026): abwechslungsreicher, ohne Schlusspunkt. Läuft schon ein Chat, kommen stattdessen
      die Anschlussfragen, die Elio zur letzten Antwort mitgeschickt hat ([[weiter: …]]) */
   const ELIO_PH=["Womit kann ich dir helfen?","Tippe / für Befehle","Was steht heute an?","Frag nach Normen, Fristen oder Grenzwerten","Termin anlegen? Sag einfach wann","Material fehlt? Schreib, was du brauchst","Foto vom Verteiler? Ich les ihn aus","Leitungsquerschnitt ausrechnen lassen","Kunde gesucht? Der Name reicht","Prüfwerte unklar? Frag einfach"];
-  function elioPhListe(){ for(let i=ELIO.verlauf.length-1;i>=0;i--){ const m=ELIO.verlauf[i]; if(m.von==="elio"&&!m.lade){ return m.weiter&&m.weiter.length?m.weiter:ELIO_PH; } } return ELIO_PH; }
+  function elioPhListe(){ if(ELIO.denkt||ELIO.streamt) return ["Antworten"];   /* während Elio schreibt: ruhig, nur „Antworten“ (Max 16.12.2026) */
+    for(let i=ELIO.verlauf.length-1;i>=0;i--){ const m=ELIO.verlauf[i]; if(m.von==="elio"&&!m.lade){ return m.weiter&&m.weiter.length?m.weiter:ELIO_PH; } } return ELIO_PH; }
   function elioPhNeu(){ const e=document.getElementById("elio-ein"); if(!e||ELIO._ausAkt||ELIO.hoert) return; const L=elioPhListe(); ELIO._phI=0; if(e.placeholder!==L[0]) e.placeholder=L[0]; }
   function elioRuhig(){ try{ return localStorage.getItem("elio_ruhig")==="1"; }catch(e){ return false; } }
   function elioRuhigAnwenden(){ document.documentElement.classList.toggle("elio-ruhig",elioRuhig()); }
@@ -19991,11 +19992,11 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     const zeig=(t,weich)=>{ const alt=[...w.children], n=document.createElement("span"); n.textContent=t; w.appendChild(n);
       if(!weich||elioRuhig()){ alt.forEach(x=>x.remove()); return; }
       n.classList.add("rein"); requestAnimationFrame(()=>requestAnimationFrame(()=>n.classList.remove("rein")));
-      alt.forEach(x=>{ x.classList.add("raus"); setTimeout(()=>x.remove(),420); }); };
+      alt.forEach(x=>{ x.classList.add("raus"); setTimeout(()=>x.remove(),720); }); };
     lage(); zeig(ein.placeholder,false); new MutationObserver(()=>{ lage(); zeig(ein.placeholder,true); }).observe(ein,{attributes:true,attributeFilter:["placeholder"]});
     addEventListener("orientationchange",lage); }   /* links/rechts fest – folgt der Breite ohne Rechnen pro Bild (kein Ruckeln beim Tastatur-Öffnen) */
   function elioPlatzhalterStart(ein){ ein.placeholder=ELIO_PH[0]; ELIO._phI=0; clearInterval(ELIO._phT); elioPhZeile(ein);
-    ELIO._phT=setInterval(()=>{ const e=document.getElementById("elio-ein"); if(!e){ clearInterval(ELIO._phT); return; } if(e.value||ELIO._ausAkt||ELIO.hoert) return; const L=elioPhListe(); ELIO._phI=(ELIO._phI+1)%L.length; if(e._phz){ e.placeholder=L[ELIO._phI]; return; } e.classList.add("phwechsel"); setTimeout(()=>{ e.placeholder=L[ELIO._phI]||L[0]; e.classList.remove("phwechsel"); },180); },4500); }
+    ELIO._phT=setInterval(()=>{ const e=document.getElementById("elio-ein"); if(!e){ clearInterval(ELIO._phT); return; } if(e.value||ELIO._ausAkt||ELIO.hoert) return; const L=elioPhListe(); ELIO._phI=(ELIO._phI+1)%L.length; if(e._phz){ e.placeholder=L[ELIO._phI]; return; } e.classList.add("phwechsel"); setTimeout(()=>{ e.placeholder=L[ELIO._phI]||L[0]; e.classList.remove("phwechsel"); },180); },8000); }
   function elioAusSyncBald(){ clearTimeout(ELIO._ausSyncT); ELIO._ausSyncT=setTimeout(elioAusSync,1800); }
   async function elioAusSync(){ if(ELIO._ausSyncL) { elioAusSyncBald(); return; } const A=elioAblage(); const alle=elioAusAlle();
     const offen=Object.values(alle).filter(r=>r._dirty);
@@ -24495,18 +24496,22 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
   function elioTastVorab(){ const p=document.getElementById("elio-panel"), f=p&&p.querySelector(".elio-fuss"); if(!p||!f) return;
     if(ELIO._kbH==null){ let g=0; try{ g=+localStorage.getItem("elio_kbh")||0; }catch(e){} ELIO._kbH=g; }
     if(!(ELIO._kbH>120)||document.documentElement.classList.contains("elio-tast")||ELIO._vorab) return;
-    /* Max' Aufnahme 16.12.2026, 09:13: das Abbild war auf dem iPhone unsichtbar – Feld ~0,45 s weg. Jetzt gleitet das echte Feld selbst:
-       an der neuen Stelle sofort um den Abstand zurückversetzt, dann per transform hin (Rand 12 → 6 pt gleitet mit) */
-    const H=document.documentElement, r0=f.getBoundingClientRect(), K="cubic-bezier(.4,.6,.4,1)";
-    f.style.setProperty("transition","padding-left .24s "+K+",padding-right .24s "+K,"important");
+    /* Platz sofort reservieren (sonst schiebt das iPhone die Ansicht), das Feld bleibt aber sichtbar an seiner Stelle unter dem Finger.
+       Erst beim Loslassen – wenn das iPhone die Tastatur losfahren lässt – gleitet es mit (Max 16.12.2026, 09:40: „immer schneller als die Tastatur“).
+       Kurve aus Max' Aufnahme 09:13 gemessen: Tastatur öffnet in 0,30 s, cubic-bezier(.25,.7,.3,1) */
+    const H=document.documentElement, r0=f.getBoundingClientRect(), cs0=getComputedStyle(f);
+    f.style.setProperty("transition","none","important"); f.style.setProperty("padding-left",cs0.paddingLeft,"important"); f.style.setProperty("padding-right",cs0.paddingRight,"important");
     ELIO._vorab=Date.now(); H.classList.add("elio-vorab","elio-tast"); p.style.setProperty("padding-bottom",ELIO._kbH+"px","important");
-    const r1=f.getBoundingClientRect(); f.style.setProperty("transform","translate3d(0,"+(r0.top-r1.top)+"px,0)","important");
-    void f.offsetHeight;
-    requestAnimationFrame(()=>{ f.style.setProperty("transition","transform .24s "+K+",padding-left .24s "+K+",padding-right .24s "+K,"important"); f.style.setProperty("transform","translate3d(0,0,0)","important"); });
-    setTimeout(()=>{ f.style.removeProperty("transition"); f.style.removeProperty("transform"); },300);
+    const r1=f.getBoundingClientRect(); f.style.setProperty("transform","translate3d(0,"+(r0.top-r1.top)+"px,0)","important"); ELIO._vorabF=f;
     /* doch nicht getippt (Finger weggezogen): wieder zurück */
-    setTimeout(()=>{ if(ELIO._vorab&&!elioTippt()){ ELIO._vorab=0; H.classList.remove("elio-vorab"); elioVP(); } },700);
+    setTimeout(()=>{ if(ELIO._vorab&&!elioTippt()){ ELIO._vorab=0; elioVorabLos(true); H.classList.remove("elio-vorab"); elioVP(); } },700);
     setTimeout(()=>{ if(ELIO._vorab){ ELIO._vorab=0; H.classList.remove("elio-vorab"); elioVP(); } },2600); }
+  /* Feld losgleiten lassen (beim Fokus) – oder ohne Gleiten zurücksetzen */
+  function elioVorabLos(sofort){ const f=ELIO._vorabF; if(!f) return; ELIO._vorabF=null; const K="cubic-bezier(.25,.7,.3,1)";
+    if(sofort){ ["transition","transform","padding-left","padding-right"].forEach(x=>f.style.removeProperty(x)); return; }
+    void f.offsetHeight; f.style.setProperty("transition","transform .3s "+K+",padding-left .3s "+K+",padding-right .3s "+K,"important"); f.style.setProperty("transform","translate3d(0,0,0)","important");
+    f.style.removeProperty("padding-left"); f.style.removeProperty("padding-right");
+    setTimeout(()=>{ f.style.removeProperty("transition"); f.style.removeProperty("transform"); },340); }
   const elioTippt=()=>{ const a=document.activeElement; return !!a&&(a.tagName==="TEXTAREA"||a.tagName==="INPUT"||a.isContentEditable); };
   document.addEventListener("touchstart",e=>{ if(!document.documentElement.classList.contains("elio-seite")) return; const t=e.target;
     if(t&&t.id==="elio-ein"&&document.activeElement!==t){ const b=e.touches&&e.touches[0]; ELIO._vorabTipp=b?{x:b.clientX,y:b.clientY,t:Date.now()}:null; elioTastVorab(); } },{passive:true,capture:true});
@@ -24516,6 +24521,7 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
     const b=e.changedTouches&&e.changedTouches[0], ein=document.getElementById("elio-ein"); if(!ein||!b) return;
     if(Math.abs(b.clientX-s.x)>14||Math.abs(b.clientY-s.y)>14||Date.now()-s.t>650) return;
     if(e.cancelable) e.preventDefault(); try{ ein.focus({preventScroll:true}); }catch(x){ ein.focus(); } },{passive:false,capture:true});
+  document.addEventListener("focusin",e=>{ if(e.target&&e.target.id==="elio-ein"&&ELIO._vorabF) elioVorabLos(false); },true);
   /* Tastatur bleibt offen, wenn man bei offenem Eingabefeld auf „+“, Modell, Mikrofon oder einen Menüeintrag tippt (Max 16.12.2026) –
      das iPhone nimmt sonst beim Tippen auf einen Knopf den Fokus aus dem Feld. Der Klick selbst läuft normal weiter. */
   document.addEventListener("mousedown",e=>{ if(!document.documentElement.classList.contains("elio-seite")) return; const a=document.activeElement, t=e.target;
