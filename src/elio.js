@@ -645,7 +645,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     } else {
       const tr=elioSuche(txt);
       setTimeout(()=>fertig({von:"elio",hinweis:true,quellen:tr.map(a=>({id:a.id,titel:a.titel,buch:a.buch})),
-        text:"Ich bin noch nicht mit der KI verbunden – das kommt mit der nexilo-Anbindung. Sobald sie unter **Übersicht › Einstellungen › KI** eingerichtet ist, beantworte ich dir das richtig."}),380);
+        text:"Ich bin noch nicht mit der KI verbunden. Unter Einstellungen › „KI verbinden“ kannst du einen Zugang hinterlegen, dann beantworte ich dir das richtig."}),380);
     }
   }
   /* Foto/Bild anhängen (Kamera oder Galerie) */

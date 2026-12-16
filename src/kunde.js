@@ -293,8 +293,12 @@ function kdOrteBlock(k,ss){ return kdKopf(kdOrteTitel(k),kdDarf(k)&&"newStandort
   +((typeof hsZeile==="function"?hsZeile(k):"")||ss.length?`<div class="list">${typeof hsZeile==="function"?hsZeile(k):""}${ss.map(s=>locItem("standorte",s)).join("")}</div>`:`<p class="meta">${esc(kdKeinOrt(k)||"Nur nötig, wenn der Kunde mehrere Adressen hat (z. B. Werk und Lager).")}</p>`); }
 function kdSeite(r,kind,block){ const ss=kind==="kunden"?standorteVon(r.id):[];
   return `<div class="narrow kd-seite">${kdOben(r,kind,ss)}${kontakteView(kind,r)}${block||""}${kind==="kunden"?kdOrteBlock(r,ss):""}${ablageView(kind,r)}</div>`; }
-const KD_ANREDE=[["herr","Herr"],["frau","Frau"],["","Ohne"]];
-const kdAnrede=k=>({herr:"Herr",frau:"Frau"})[k&&k.anrede]||"";
+/* Eheleute (Max 16.12.2026): beide Vornamen, zweiter Nachname nur, wenn er anders ist (vorname2, nachname2) */
+const KD_ANREDE=[["herr","Herr"],["frau","Frau"],["eheleute","Eheleute"],["","Ohne"]];
+const kdAnrede=k=>({herr:"Herr",frau:"Frau",eheleute:"Eheleute"})[k&&k.anrede]||"";
+const kdEheName=(v,n,v2,n2)=>{ v=(v||"").trim(); n=(n||"").trim(); v2=(v2||"").trim(); n2=(n2||"").trim();
+  if(!v2&&!n2) return [v,n].filter(Boolean).join(" ");
+  return n2&&n2!==n?`${[v,n].filter(Boolean).join(" ")} und ${[v2,n2].filter(Boolean).join(" ")}`:`${[v,v2].filter(Boolean).join(" und ")} ${n}`.trim(); };
 /* Bearbeiten-Fenster (in allen Apps) nach dem Öffnen ergänzen: Kundenart, Privat-Felder, Bauteile/Ebenen */
 function kdDlgErweitern(kind,rec){ const d=document.getElementById("dlg"), fg=d&&d.querySelector(".fg1"); if(!fg||!["kunden","standorte"].includes(kind)) return; const r=rec||{};
   const hid=(f,v)=>`<input type="hidden" data-f="${f}" value="${esc(v||"")}">`;
@@ -303,7 +307,8 @@ function kdDlgErweitern(kind,rec){ const d=document.getElementById("dlg"), fg=d&
   if(kind==="kunden"){ const art=rec?kdArt(r):"privat", t=nameTeile(r.name||"");
     fg.insertAdjacentHTML("afterbegin",`<div class="kd-artw">${hid("art",art)}<div class="lbl" style="margin:0 4px 6px">Kundenart</div>${seg("kdArtW",art,KD_ARTEN)}</div>
       <div class="kd-priv"${art==="privat"?"":" hidden"}>${hid("anrede",r.anrede||"")}<div class="lbl" style="margin:8px 4px 6px">Anrede</div>${seg("kdAnrW",r.anrede||"",KD_ANREDE)}
-        <div class="row2" style="margin-top:12px">${tf("vorname","Vorname",r.vorname||(r.art?"":t.vor)||"",{form:true})}${tf("nachname","Nachname",r.nachname||(r.art?"":t.nach)||"",{form:true})}</div></div>`);
+        <div class="row2" style="margin-top:12px">${tf("vorname","Vorname",r.vorname||(r.art?"":t.vor)||"",{form:true})}${tf("nachname","Nachname",r.nachname||(r.art?"":t.nach)||"",{form:true})}</div>
+        <div class="row2 kd-ehe" style="margin-top:12px"${r.anrede==="eheleute"?"":" hidden"}>${tf("vorname2","Vorname Ehepartner",r.vorname2||"",{form:true})}${tf("nachname2","Nachname Ehepartner",r.nachname2||"",{form:true,ph:"nur, wenn anders"})}</div></div>`);
     kdArtAnwenden(art); }
   /* Gebäude, Ebenen, Verteiler und Maschinen pflegt jetzt die Seite „Anlagen“ (Übersicht) – ein Modell für alle Apps */
   if(kind==="kunden") telFelder(d,r);
@@ -322,12 +327,14 @@ function kdArtAnwenden(art){ const d=document.getElementById("dlg"); if(!d) retu
   const st=d.querySelector(".kd-strukt"); if(st&&art==="industrie") st.hidden=false;
   if(priv) kdNameAusTeilen(); }
 function kdNameAusTeilen(){ const d=document.getElementById("dlg"); if(!d) return; const v=d.querySelector('[data-f="vorname"]'), n=d.querySelector('[data-f="nachname"]'), nf=d.querySelector('[data-f="name"]');
-  if(v&&n&&nf&&(v.value.trim()||n.value.trim())) nf.value=[v.value.trim(),n.value.trim()].filter(Boolean).join(" "); }
+  const an=d.querySelector('input[type=hidden][data-f="anrede"]'), ehe=an&&an.value==="eheleute", v2=d.querySelector('[data-f="vorname2"]'), n2=d.querySelector('[data-f="nachname2"]');
+  if(v&&n&&nf&&(v.value.trim()||n.value.trim())) nf.value=ehe?kdEheName(v.value,n.value,v2&&v2.value,n2&&n2.value):[v.value.trim(),n.value.trim()].filter(Boolean).join(" "); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="kdArtW"],[data-act="kdAnrW"]'); if(!b) return; e.stopImmediatePropagation(); e.preventDefault();
   b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); if(typeof segInd==="function") segInd();
   const d=document.getElementById("dlg"), f=b.dataset.act==="kdArtW"?"art":"anrede", h=d&&d.querySelector(`input[type=hidden][data-f="${f}"]`); if(h) h.value=b.dataset.v;
-  if(f==="art") kdArtAnwenden(b.dataset.v); },true);
-document.addEventListener("input",e=>{ const f=e.target&&e.target.dataset&&e.target.dataset.f; if((f==="vorname"||f==="nachname")&&e.target.closest("#dlg")) kdNameAusTeilen(); });
+  if(f==="art") kdArtAnwenden(b.dataset.v);
+  if(f==="anrede"){ const eh=d&&d.querySelector(".kd-ehe"); if(eh){ eh.hidden=b.dataset.v!=="eheleute"; if(eh.hidden) eh.querySelectorAll("input").forEach(x=>x.value=""); } kdNameAusTeilen(); } },true);
+document.addEventListener("input",e=>{ const f=e.target&&e.target.dataset&&e.target.dataset.f; if(["vorname","nachname","vorname2","nachname2"].includes(f)&&e.target.closest("#dlg")) kdNameAusTeilen(); });
 
 /* ===== Mehrere Telefonnummern je Kunde =====
    r.telefone=[{art,nr}] – als JSON-Text gespeichert, weil die Apps das Bearbeiten-Fenster flach speichern (formVals → Object.assign).
@@ -627,7 +634,7 @@ function kdMergeAusfuehren(zid,wid){ const z=DB.kunden.get(zid), w=DB.kunden.get
     ["strasse","plz","ort","adresse","geraete","park","bauteile","ebenen","lat","lon","geo"].forEach(f=>{ if(w[f]!==undefined&&w[f]!=="") n[f]=JSON.parse(JSON.stringify(w[f])); });
     const wk=(w.kontakte||[]).filter(x=>x&&(x.name||x.tel||x.mail)); if(wk.length) n.kontakte=wk.map(x=>Object.assign({},x,{id:uid()}));
     saveRec("standorte",n,true); hq=n.id; }
-  ["kdnr","ansprech","mail","web","art","anrede","vorname","nachname"].forEach(f=>{ if(!kdiS0(z[f])&&kdiS0(w[f])) z[f]=w[f]; });
+  ["kdnr","ansprech","mail","web","art","anrede","vorname","nachname","vorname2","nachname2"].forEach(f=>{ if(!kdiS0(z[f])&&kdiS0(w[f])) z[f]=w[f]; });
   const T=[...telefoneVon(z)], nr=x=>String(x).replace(/[^\d+]/g,"");
   telefoneVon(w).forEach(t=>{ if(!T.some(x=>nr(x.nr)===nr(t.nr))) T.push(t); }); if(T.length){ z.telefone=JSON.stringify(T); z.tel=T[0].nr; }
   if(gleich){ const L=[...(z.kontakte||[])], kn=x=>kdNorm(x.name)||nr(x.tel)||String(x.mail||"").toLowerCase();

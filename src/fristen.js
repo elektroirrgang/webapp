@@ -65,7 +65,7 @@ function frKarte([kid,X]){ const k=kundeOf(kid), tel=(typeof telefoneVon==="func
         ${k.mail?`<button type="button" class="fr-b haupt" data-act="frMail" data-id="${esc(kid)}">${icon("mail")}<span>${fk&&fk.datum?"Erneut anschreiben":"Anschreiben"}</span></button>`:`<button type="button" class="fr-b aus" data-act="nav" data-v="kunde" data-id="${esc(kid)}">${icon("mail")}<span>Keine E-Mail</span></button>`}</div></section>`; }
 /* Anschreiben: förmlich, je nach Kundenart mit oder ohne Hinweis auf Betreiberpflichten */
 function frMailText(k,X){ const priv=typeof kdArt==="function"?kdArt(k)==="privat":true, an=typeof kdAnrede==="function"?kdAnrede(k):"";
-  const anrede=priv&&an&&k.nachname?`Sehr geehrte${an==="Herr"?"r":""} ${an} ${k.nachname},`:"Sehr geehrte Damen und Herren,";
+  const anrede=priv&&an&&k.nachname?(an==="Eheleute"?`Sehr geehrte Eheleute ${k.nachname2&&k.nachname2!==k.nachname?`${k.nachname} und ${k.nachname2}`:k.nachname},`:`Sehr geehrte${an==="Herr"?"r":""} ${an} ${k.nachname},`):"Sehr geehrte Damen und Herren,";
   const FR_MAIL={evse:"Prüfung der Ladeeinrichtung",anlage:"Prüfung der Elektroinstallation",geraete:"Prüfung der ortsveränderlichen Geräte (DGUV Vorschrift 3)",masch:"Prüfung der Maschine"}, adr=adrText(k)||"";
   const zeile=x=>{ const a=FR_MAIL[x.art]||"Prüfung", t=today(); x={...x,ort:x.ort&&x.ort!==adr?x.ort:""}; const wann=x.nie||!x.faellig?"bisher nicht geprüft":x.faellig<t?`fällig seit ${frMonat(x.faellig)}`:`fällig im ${frMonat(x.faellig)}`;
     return `- ${a}${x.ort?` – ${x.ort}`:""}: ${x.zuletzt?`zuletzt geprüft am ${deDate(x.zuletzt)}, `:""}${wann}`; };

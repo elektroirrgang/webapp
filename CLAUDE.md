@@ -106,3 +106,6 @@ window.__EVSE_CONFIG__={sync:false};
 - **Neue Bereiche oder Dienste → mitziehen:** Liste „Entwicklung der Apps“ (`ENTWICKLUNG` + `ENTW_STAND` in `src/start.html`)
   und die Datenschutzseite (`datenschutzView` in `src/profil.js`, jeder fremde Server gehört dort hinein).
 - Fehlertexte des Browsers („Failed to fetch“ …) nie roh zeigen: `syncFehlerText()` in `src/profil.js`.
+- Entscheidungen Max 16.12.2026: Feldbeschriftungen stehen immer klein oben (`.tf label`, alle Apps). KI-Seite (Azure) ist raus
+  (`ki.js` bleibt als Grundlage). Kunden-Anrede „Eheleute“ mit `vorname2`/`nachname2` (`kdEheName` in `src/kunde.js`).
+  Aufträge-Tafel (U2/U11) und Verteilerbau-Einteilung (U15) bleiben vorerst so. Eigener Datumswähler im Stil von `farbWahl()` folgt.

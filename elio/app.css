@@ -121,7 +121,7 @@ body.has-nav main{padding-bottom:calc(184px + env(safe-area-inset-bottom,0px))}
 .tf select{padding-right:44px}
 .tf input:focus,.tf select:focus,.tf textarea:focus{outline:none;box-shadow:inset 0 0 0 2px var(--primary)}
 .tf label{position:absolute;left:12px;top:16px;padding:0 4px;color:var(--on-sv);background:var(--fbg,var(--surface));pointer-events:none;font-size:16px;line-height:24px;transition:top .15s,font-size .15s,color .15s;max-width:calc(100% - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tf :focus + label,.tf input:not(:placeholder-shown) + label,.tf textarea:not(:placeholder-shown) + label,.tf.fl label{top:-9px;font-size:12px;line-height:16px}
+.tf :focus + label,.tf input:not(:placeholder-shown) + label,.tf textarea:not(:placeholder-shown) + label,.tf.fl label,.tf label{top:-9px;font-size:12px;line-height:16px}
 .tf :focus + label{color:var(--primary)}
 .tf .sfx{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--on-sv);font-size:15px;pointer-events:none}
 .tf.has-sfx input{padding-right:46px}
@@ -769,7 +769,7 @@ html,body{overscroll-behavior-y:none}
   .tf textarea{padding-top:26px}
   .tf input:focus,.tf select:focus,.tf textarea:focus{box-shadow:inset 0 0 0 2px var(--primary)!important}
   .tf label{background:transparent!important;left:14px;top:16px}
-  .tf :focus + label,.tf input:not(:placeholder-shown) + label,.tf textarea:not(:placeholder-shown) + label,.tf.fl label{top:6px!important;font-size:12px;line-height:16px}
+  .tf :focus + label,.tf input:not(:placeholder-shown) + label,.tf textarea:not(:placeholder-shown) + label,.tf.fl label,.tf label{top:6px!important;font-size:12px;line-height:16px}
   .tf input::placeholder,.tf textarea::placeholder{opacity:.75}
   .mrow .tf input,.mrow .tf select{padding:12px!important;padding-right:42px!important;height:48px}
   .mrow .tf select{padding-right:36px!important}
