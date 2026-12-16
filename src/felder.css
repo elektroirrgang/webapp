@@ -372,7 +372,7 @@ button.vg-z{cursor:pointer;-webkit-tap-highlight-color:transparent} button.vg-z:
 .vg-drw{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600}
 .vk{position:relative;display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:18px;background:var(--surface);cursor:pointer;transition:box-shadow .15s,background .15s;touch-action:pan-x pan-y;-webkit-touch-callout:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
 @media (hover:hover){.vk:hover{box-shadow:0 3px 10px rgba(0,0,0,.10)}}
-.vk.an{box-shadow:inset 0 0 0 2px var(--primary)!important}
+.vk.an{box-shadow:none!important;background:var(--sc-highest)!important}   /* ausgewählt: graue Tonfläche statt rotem Rahmen (Max 16.12.2026) */
 .vk.dr::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:0 4px 4px 0;background:var(--err)}
 .vk.haengt{background:color-mix(in srgb,#E0A100 13%,var(--surface))}
 .vk.abgl{opacity:.7}
@@ -401,7 +401,7 @@ button.vg-z{cursor:pointer;-webkit-tap-highlight-color:transparent} button.vg-z:
 @keyframes vpEin{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
 @media (min-width:1024px){
   /* Seitenbereich wie bei Elio ohne Schatten, Rundung bleibt (Max 12.12.2026) */
-  .vp{width:var(--vp-w,440px);box-shadow:none}
+  .vp{width:var(--vp-w,440px);box-shadow:none;background:var(--sc-low)}   /* gleiche Fläche wie die Seitenleiste links (Max 16.12.2026) */
   /* Griff wie bei Elio: unsichtbar, beim Drüberfahren/Ziehen graue Kante, die um die Rundung läuft */
   .vp-griff{position:absolute;left:-5px;top:0;bottom:0;width:9px;cursor:col-resize;z-index:7}
   .vp::before{content:"";position:absolute;inset:0;border-radius:inherit;border-left:3px solid color-mix(in srgb,var(--on-surface) 30%,transparent);pointer-events:none;z-index:6;opacity:0;transition:opacity .15s}
@@ -575,7 +575,7 @@ button.vr-h{cursor:pointer} button.vr-h:hover{background:color-mix(in srgb,var(-
 .vr{position:relative;align-items:stretch;padding:8px;min-height:64px;border-radius:18px;background:var(--sc-low);cursor:pointer;transition:background .12s,box-shadow .12s;-webkit-touch-callout:none}
 .vr:hover{background:color-mix(in srgb,var(--on-surface) 4%,var(--sc-low))}
 .vr:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--primary)}
-.vr.an{box-shadow:inset 0 0 0 2px var(--primary)}
+.vr.an{box-shadow:none;background:var(--sc-highest)!important}
 .vr.mark{background:color-mix(in srgb,var(--primary) 8%,var(--sc-low))}
 .vr.dr::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--err)}
 .vr.abgl{opacity:.75}
