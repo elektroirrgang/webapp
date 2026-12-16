@@ -1826,8 +1826,12 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       const voll=Math.max(ELIO._vvVoll||0,vv?vv.height:0), auf=!!vv&&tippt&&vv.height<voll-120;
       /* Tastatur auf dem iPhone (Max 16.12.2026, am iPhone ausprobiert: Art 3 am besten): Panel auf den sichtbaren Bereich setzen */
       document.documentElement.classList.toggle("elio-tast",auf); p.style.paddingBottom=""; p.style.removeProperty("padding-top");
-      if(auf){ p.style.setProperty("top",Math.max(0,Math.round(vv.offsetTop||0))+"px","important"); p.style.setProperty("bottom","auto","important"); p.style.setProperty("height",Math.round(vv.height)+"px","important"); }
-      else { p.style.removeProperty("top"); p.style.removeProperty("bottom"); p.style.removeProperty("height"); }
+      /* Aus Max' Aufnahme (16.12.2026, 30 Bilder/s ausgemessen): das iPhone meldet beim Öffnen/Schließen SOFORT die Endwerte (oben 365, Höhe 483),
+         schiebt die Ansicht aber erst danach in ~0,2–0,3 s sichtbar hoch bzw. runter. Wer sofort umsetzt, sieht Elio erst ~380 pt runterfallen und dann
+         hochfliegen („Känguru“). Deshalb Lage und Höhe IMMER in px setzen und per CSS-Übergang im selben Takt wie das iPhone gleiten lassen (mobil.css):
+         Lage − Verschiebung bleibt ≈ 0 (Kopfzeile steht), die Höhe schrumpft mit der Tastatur (Eingabefeld gleitet mit). */
+      const oben=auf?Math.max(0,Math.round(vv.offsetTop||0)):0, hoch=auf?Math.round(vv.height):Math.round(voll);
+      p.style.setProperty("top",oben+"px","important"); p.style.setProperty("bottom","auto","important"); p.style.setProperty("height",hoch+"px","important");
       return; }
     if(window.matchMedia&&window.matchMedia("(min-width:1024px)").matches){ p.style.height=""; p.style.paddingBottom=""; return; }
     /* Panel bleibt voll bis zum unteren Rand (sein eigener Hintergrund deckt alles ab – auch beim
