@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.455">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.456">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7601,7 +7601,7 @@ const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen
 /* V3: „Fällig“ steht nicht in der Leiste (über die Start-Kacheln) – deshalb auch nicht in „Reihenfolge der Leiste“ / „Start mit“ */
 const topdest=()=>TOPDEST.filter(d=>d[0]!=="faellig"&&((d[0]!=="katalog"&&d[0]!=="produkte")||DESK.matches));
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.455 · 16.12.2026";
+const APP_VERSION="1.97.456 · 16.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -17422,8 +17422,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     html:where(:not(.elio-popout)).elio-iphone .elio-dfuss .elio-gbtn2 {display:flex!important}
     html:where(:not(.elio-popout)).elio-iphone .elio-dfuss {border-top:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
     /* Max 16.12.2026: Konto tiefer (unten nur so viel Luft wie der Home-Balken braucht), Seitenleiste etwas breiter */
-    html:where(:not(.elio-popout)).elio-iphone .elio-dfuss {padding-top:6px!important;padding-bottom:max(6px,calc(env(safe-area-inset-bottom,0px) - 16px))!important}
-    html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-draw {width:88%;max-width:360px}
+    html:where(:not(.elio-popout)).elio-iphone .elio-dfuss {padding-top:4px!important;padding-bottom:max(4px,calc(env(safe-area-inset-bottom,0px) - 28px))!important}
+    html:where(:not(.elio-popout)).elio-iphone .elio-pfz .elio-prof {height:48px!important}html:where(:not(.elio-popout)).elio-iphone .elio-pfz .elio-gbtn {width:48px;height:48px}
     /* Tastenfeld im Sprachmodus (iPhone, Max 16.12.2026: „man muss sehen, wo der Text eingegeben wird“): wie die Telefon-App –
        Elio oben klein, darunter groß die getippten Ziffern, runde gefüllte Tasten mit Kontur, keine Fläche dahinter */
     /* Max' Screenshot 10:04: Ziffern lagen auf der obersten Tastenreihe – jetzt wie in der Telefon-App: Elio weg, oben Zeit und groß die Ziffern,
