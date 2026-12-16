@@ -1831,7 +1831,12 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
          hochfliegen („Känguru“). Deshalb Lage und Höhe IMMER in px setzen und per CSS-Übergang im selben Takt wie das iPhone gleiten lassen (mobil.css):
          Lage − Verschiebung bleibt ≈ 0 (Kopfzeile steht), die Höhe schrumpft mit der Tastatur (Eingabefeld gleitet mit). */
       const oben=auf?Math.max(0,Math.round(vv.offsetTop||0)):0, hoch=auf?Math.round(vv.height):Math.round(voll);
-      p.style.setProperty("top",oben+"px","important"); p.style.setProperty("bottom","auto","important"); p.style.setProperty("height",hoch+"px","important");
+      /* Lage per transform statt top (Max' Aufnahme mit 60 Bildern/s: Kopfzeile sprang JEDES Bild zwischen zwei Lagen – top wird im Hauptprozess
+         gerechnet, die iPhone-Verschiebung im Grafikprozess, die beiden liefen um ein Bild versetzt; transform läuft wie die Verschiebung im Grafikprozess) */
+      p.style.setProperty("top","0px","important"); p.style.setProperty("bottom","auto","important"); p.style.setProperty("height",hoch+"px","important");
+      if(oben) p.style.setProperty("transform","translate3d(0,"+oben+"px,0)","important"); else p.style.setProperty("transform","translate3d(0,0,0)","important");
+      /* ohne Tastatur nach dem Zurückgleiten wieder ganz ohne transform (sonst hängen „fixed“-Menüs in Elio am Panel statt am Bildschirm) */
+      clearTimeout(ELIO._trT); if(!oben) ELIO._trT=setTimeout(()=>{ if(!document.documentElement.classList.contains("elio-tast")) p.style.removeProperty("transform"); },450);
       return; }
     if(window.matchMedia&&window.matchMedia("(min-width:1024px)").matches){ p.style.height=""; p.style.paddingBottom=""; return; }
     /* Panel bleibt voll bis zum unteren Rand (sein eigener Hintergrund deckt alles ab – auch beim

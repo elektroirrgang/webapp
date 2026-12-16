@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.422">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.423">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -11598,8 +11598,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     html:where(:not(.elio-popout)).elio-seite .elio-panel {box-sizing:border-box}
     /* Lage und Höhe gleiten im Takt der iPhone-Tastatur (gemessen: auf ~0,2 s, zu ~0,3 s, abbremsend) – siehe elioVP */
     /* Kurven aus Max' Aufnahme gemessen (30 Bilder/s): Tastatur auf ≈ 0,22 s fast gleichmäßig, zu ≈ 0,36 s schnell beginnend, lang auslaufend */
-    html:where(:not(.elio-popout)).elio-seite .elio-panel {transition:top .36s cubic-bezier(.25,.9,.3,1),height .36s cubic-bezier(.25,.9,.3,1)!important}
-    html:where(:not(.elio-popout)).elio-seite.elio-tast .elio-panel {transition:top .22s cubic-bezier(.5,.5,.5,1),height .22s cubic-bezier(.5,.5,.5,1)!important}
+    html:where(:not(.elio-popout)).elio-seite .elio-panel {will-change:transform;transition:transform .36s cubic-bezier(.25,.9,.3,1),height .36s cubic-bezier(.25,.9,.3,1)!important}
+    html:where(:not(.elio-popout)).elio-seite.elio-tast .elio-panel {transition:transform .22s cubic-bezier(.5,.5,.5,1),height .22s cubic-bezier(.5,.5,.5,1)!important}
     html:where(:not(.elio-popout)).elio-ruhig.elio-seite .elio-panel {transition:none!important}
     /* Tastatur offen: Eingabefeld so nah an der Tastatur-Leiste (Pfeile/Haken) wie diese an der Tastatur – gemessen 10,5 pt; der sichtbare Bereich
        endet schon ~10 pt über der Leiste, darum unten 0 (Max 16.12.2026: „näher an die Tastatur, oben mehr Platz“) */
@@ -13880,7 +13880,12 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
          hochfliegen („Känguru“). Deshalb Lage und Höhe IMMER in px setzen und per CSS-Übergang im selben Takt wie das iPhone gleiten lassen (mobil.css):
          Lage − Verschiebung bleibt ≈ 0 (Kopfzeile steht), die Höhe schrumpft mit der Tastatur (Eingabefeld gleitet mit). */
       const oben=auf?Math.max(0,Math.round(vv.offsetTop||0)):0, hoch=auf?Math.round(vv.height):Math.round(voll);
-      p.style.setProperty("top",oben+"px","important"); p.style.setProperty("bottom","auto","important"); p.style.setProperty("height",hoch+"px","important");
+      /* Lage per transform statt top (Max' Aufnahme mit 60 Bildern/s: Kopfzeile sprang JEDES Bild zwischen zwei Lagen – top wird im Hauptprozess
+         gerechnet, die iPhone-Verschiebung im Grafikprozess, die beiden liefen um ein Bild versetzt; transform läuft wie die Verschiebung im Grafikprozess) */
+      p.style.setProperty("top","0px","important"); p.style.setProperty("bottom","auto","important"); p.style.setProperty("height",hoch+"px","important");
+      if(oben) p.style.setProperty("transform","translate3d(0,"+oben+"px,0)","important"); else p.style.setProperty("transform","translate3d(0,0,0)","important");
+      /* ohne Tastatur nach dem Zurückgleiten wieder ganz ohne transform (sonst hängen „fixed“-Menüs in Elio am Panel statt am Bildschirm) */
+      clearTimeout(ELIO._trT); if(!oben) ELIO._trT=setTimeout(()=>{ if(!document.documentElement.classList.contains("elio-tast")) p.style.removeProperty("transform"); },450);
       return; }
     if(window.matchMedia&&window.matchMedia("(min-width:1024px)").matches){ p.style.height=""; p.style.paddingBottom=""; return; }
     /* Panel bleibt voll bis zum unteren Rand (sein eigener Hintergrund deckt alles ab – auch beim
@@ -19192,7 +19197,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.422 · 16.12.2026";
+const APP_VERSION="1.97.423 · 16.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
