@@ -60,7 +60,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.485">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.486">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -19847,7 +19847,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.485 · 16.12.2026";
+const APP_VERSION="1.97.486 · 16.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -24928,9 +24928,10 @@ const VG_OL="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvM
 const VG_ETIK_STD=[["knx","KNX","#2E7D6B"],["wallbox","Wallbox","#1565C0"],["echeck","E-Check","#6A4FB3"],["pv","PV","#B7791F"],["licht","Licht","#AD6A00"],["stoerung","Störung","#B23A48"],["angebot","Angebot","#546E7A"],["neukunde","Neukunde","#00838F"]];
 /* Etiketten (Max 16.12.2026): im Labor bearbeitbar (Name, Farbe, Stichwörter) – gespeichert in einstellungen „vg-etiketten“, gilt für alle */
 function vgEtik(){ const r=typeof DB!=="undefined"&&DB.einstellungen&&DB.einstellungen.get("vg-etiketten"); const L=r&&!r.deleted&&Array.isArray(r.liste)&&r.liste.length?r.liste:null;
-  return L?L.map(x=>[x.k,x.t,x.f,x.w||""]):VG_ETIK_STD.map(x=>[...x,""]); }
+  /* doppelte Schlüssel (bis 1.97.485 beim schnellen Anlegen möglich) eindeutig machen – fest nach Position */
+  const da=new Set(); return L?L.map((x,i)=>{ let k=x.k; if(da.has(k)) k=k+"-"+i; da.add(k); return [k,x.t,x.f,x.w||""]; }):VG_ETIK_STD.map(x=>[...x,""]); }
 const vgEtikRegel=k=>{ const e=vgEtik().find(x=>x[0]===k), w=e&&String(e[3]||"").split(",").map(x=>x.trim()).filter(Boolean);
-  if(w&&w.length) return new RegExp(w.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"),"i"); return VG_ETIK_REGEL[k]||null; };
+  if(w&&w.length) return new RegExp(w.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"),"i"); return VG_ETIK_REGEL[k]||(e&&VG_ETIK_REGEL[vgEtikName(e[1])])||null; };
 const vgEtiketten=v=>[...(v.dringend?[["dr","Notdienst","#C62828"]]:[]),...vgEtik().filter(e=>(v.etiketten||[]).includes(e[0]))];
 const vgOlSym=(kl)=>`<img class="${kl||"vk-ol"}" src="${VG_OL}" alt="">`;
 const vgKdMail=v=>{ const k=v.kundeId&&kundeOf(v.kundeId); if(!k) return ""; return k.mail||((k.kontakte||[]).find(c=>c&&c.mail)||{}).mail||""; };
@@ -25054,7 +25055,18 @@ function vgNomen(t){ return String(t).replace(/[\wäöüß]+/gi,w=>VG_NOMEN.incl
 const VG_ETIK_REGEL={knx:/\bknx\b|\bbus\b|präsenz|tastsensor|smart ?home|aktor/i,wallbox:/wallbox|ladestation|lades[äa]ule|e-?auto|elektroauto|laden des autos/i,
   echeck:/e-?check|dguv|v3\b|prüfung|prüfen|wiederholungsprüfung|messung/i,pv:/\bpv\b|photovoltaik|solar|wechselrichter|speicher|balkonkraftwerk|modul/i,
   licht:/licht|lampe|leuchte|\bled\b|beleuchtung|strahler|spots?\b/i,stoerung:/geht nicht|kaputt|defekt|fliegt|springt|fällt aus|ausgefallen|flacker|störung|kein strom|funktioniert nicht|riecht|schmor/i,
-  angebot:/angebot|kostenvoranschlag|was kostet|preis|kalkul/i};
+  angebot:/angebot|kostenvoranschlag|was kostet|preis|kalkul/i,
+  /* eingebaute Erkennung auch für selbst angelegte Etiketten – greift über den Namen (Max 16.12.2026) */
+  reklamation:/reklamation|reklamier|gewährleistung|garantie|nachbesser|wieder kaputt|schon wieder|seit eurem|nach eurer|von euch eingebaut|mangel/i,
+  kulanz:/kulanz|kostenlos|ohne berechnung|nicht berechnen|auf unsere kosten|entgegenkommen|umsonst/i,
+  netzwerk:/netzwerk|\blan\b|w-?lan|wifi|glasfaser|router|fritz|switch|access ?point|netzwerkdose|datendose|patch|cat ?[5-7]|internet/i,
+  waermepumpe:/wärmepumpe|waermepumpe|\bwp\b|heizstab|heizung|außeneinheit|inneneinheit|hydraulisch|abgleich|vaillant|viessmann|bosch compress/i,
+  zaehlerschrank:/zählerschrank|zaehlerschrank|zählerplatz|zähler\b|\bapz\b|\brfz\b|\bhak\b|hausanschluss|netzbetreiber|smart ?meter|zählerwechsel/i,
+  hausgeraet:/herd|backofen|kochfeld|ceran|induktion|durchlauferhitzer|spülmaschine|geschirrspüler|waschmaschine|trockner/i,
+  maschine:/maschine|motor|drehstrom|\bcee\b|starkstrom|kompressor|anlage anschließen/i,
+  sicherheit:/rauchmelder|alarm|einbruch|kamera|video|sprechanlage|klingel|türöffner/i};
+/* Name → eingebaute Erkennung (für Etiketten, die im Labor angelegt wurden: „Wärmepumpe“ findet waermepumpe usw.) */
+const vgEtikName=t=>String(t||"").toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[^a-z]/g,"");
 const VG_DRINGEND=/\bdringend\b|\bsofort\b|\bnotfall\b|kein strom|stromausfall|riecht|schmor|verbrannt|funken|heute noch/i;
 const vgGross=t=>t?t.charAt(0).toUpperCase()+t.slice(1):t;
 const VG_RAUM="flur bad küche keller garage garten wohnzimmer schlafzimmer kinderzimmer büro dach dachboden terrasse treppenhaus halle werkstatt gäste-wc wc esszimmer hauswirtschaftsraum hwr carport einfahrt laden verkaufsraum praxis".split(" ");
@@ -25668,7 +25680,7 @@ function vgEtikView(){ if(typeof istEntwickler!=="function"||!istEntwickler()) r
   return `<div class="narrow vgetk">${L.map(([k,t,f,w],i)=>`<div class="vgetk-z" data-k="${esc(k)}">
       <button type="button" class="vgetk-f" data-act="vgEtkFarbe" data-k="${esc(k)}" style="background:${esc(f)}" aria-label="Farbe wählen" title="Farbe wählen"></button>
       <span class="vg-et-vor" style="--et:${esc(f)}">${esc(t||"Etikett")}</span>
-      <div class="vgetk-in">${tf("etkT_"+i,"Name",t,{form:true})}${tf("etkW_"+i,"Stichwörter für den Vorschlag (mit Komma)",w,{form:true,ph:k==="neukunde"?"leer = automatisch, wenn der Kunde neu ist":VG_ETIK_REGEL[k]?"leer = eingebaute Erkennung":"z. B. sat, satellit, antenne"})}</div>
+      <div class="vgetk-in">${tf("etkT_"+i,"Name",t,{form:true})}${tf("etkW_"+i,"Stichwörter für den Vorschlag (mit Komma)",w,{form:true,ph:k==="neukunde"?"leer = automatisch, wenn der Kunde neu ist":VG_ETIK_REGEL[k]||VG_ETIK_REGEL[vgEtikName(t)]?"leer = eingebaute Erkennung":"z. B. sat, satellit, antenne"})}</div>
       <small class="vgetk-n">${n(k)} ${n(k)===1?"Vorgang":"Vorgänge"}</small>
       <button type="button" class="vgetk-weg" data-act="vgEtkWeg" data-k="${esc(k)}" aria-label="Löschen" title="Löschen">${icon("del")}</button></div>`).join("")}
     <div class="vgetk-kn"><button type="button" class="btn-tonal" data-act="vgEtkNeu">${icon("add")}Etikett hinzufügen</button><span style="flex:1"></span><button type="button" class="btn-text" data-act="vgEtkStd">Zurücksetzen</button><button type="button" class="btn-filled" data-act="vgEtkOk">Speichern</button></div>
@@ -25676,7 +25688,7 @@ function vgEtikView(){ if(typeof istEntwickler!=="function"||!istEntwickler()) r
 function vgEtkLesen(){ return vgEtik().map(([k,t,f,w],i)=>{ const T=document.getElementById("f_etkT_"+i), W=document.getElementById("f_etkW_"+i); return [k,(T?T.value:t).trim()||t,f,(W?W.value:w).trim()]; }); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="vgEtk"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); const a=b.dataset.act;
   if(a==="vgEtkFarbe"){ const L=vgEtkLesen(), x=L.find(y=>y[0]===b.dataset.k); if(!x||typeof farbWahl!=="function") return; farbWahl({anker:b,wert:x[2],leer:null,ok:hex=>{ if(!hex) return; x[2]=hex; vgEtikSpeichern(L); render(); }}); return; }
-  if(a==="vgEtkNeu"){ const L=vgEtkLesen(); L.push(["e"+uid().slice(0,6),"Neues Etikett","#546E7A",""]); vgEtikSpeichern(L); render(); return; }
+  if(a==="vgEtkNeu"){ const L=vgEtkLesen(); L.push(["e"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),"Neues Etikett","#546E7A",""]); vgEtikSpeichern(L); render(); return; }
   if(a==="vgEtkWeg"){ const L=vgEtkLesen().filter(y=>y[0]!==b.dataset.k); vgEtikSpeichern(L); render(); toast("Etikett gelöscht"); return; }
   if(a==="vgEtkStd"){ vgEtikSpeichern(VG_ETIK_STD.map(x=>[...x,""])); render(); toast("Etiketten zurückgesetzt"); return; }
   if(a==="vgEtkOk"){ vgEtikSpeichern(vgEtkLesen()); render(); toast("Etiketten gespeichert"); return; } },true);
