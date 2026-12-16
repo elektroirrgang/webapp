@@ -1153,7 +1153,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       </div>
       <div class="elio-keypad">
         <div class="elio-keys" id="elio-keys">
-          <div class="elio-keysgrid">${[["1",""],["2","ABC"],["3","DEF"],["4","GHI"],["5","JKL"],["6","MNO"],["7","PQRS"],["8","TUV"],["9","WXYZ"],["*",""],["0","+"],["#",""]].map(([k,l])=>`<button class="elio-keyk" data-elio="keyk" data-k="${k}"><b>${k}</b>${l?`<small>${l}</small>`:""}</button>`).join("")}</div>
+          <div class="elio-keysgrid">${[["1",""],["2","ABC"],["3","DEF"],["4","GHI"],["5","JKL"],["6","MNO"],["7","PQRS"],["8","TUV"],["9","WXYZ"],["*",""],["0","+"],["#",""]].map(([k,l])=>`<button class="elio-keyk" data-elio="keyk" data-k="${k}"><b>${k}</b>${l?`<small>${l}</small>`:""}</button>`).join("")}<button class="elio-keyk elio-keystern" data-elio="keyk" data-k="*" data-lang="#" aria-label="Stern, gedrückt halten für Raute"><b>*</b><small>#</small></button><button class="elio-keyk elio-keyloe" data-elio="keyback" aria-label="Löschen">${BACK}</button></div>
           <div class="elio-keysfuss"><button class="elio-keysback" data-elio="keyback" aria-label="Löschen">${BACK}</button></div>
         </div>
       </div>
@@ -1206,6 +1206,10 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   function elioKeyDisp(){ const d=document.getElementById("elio-keysdisp"); if(d) d.textContent=ELIO.call.code||""; }
   function elioKey(k){ if(!ELIO.call||!k) return; ELIO.call.code=((ELIO.call.code||"")+k).slice(-20); elioKeyDisp();
     const fn=ELIO_CODES[ELIO.call.code]; if(typeof fn==="function"){ try{ fn(); }catch(e){} ELIO.call.code=""; elioKeyDisp(); } }
+  /* iPhone (Max 16.12.2026): * und # in einer Taste – tippen = *, gedrückt halten = # */
+  document.addEventListener("pointerdown",e=>{ const t=e.target.closest&&e.target.closest(".elio-keyk[data-lang]"); if(!t) return; clearTimeout(t._lt); t._lang=0;
+    t._lt=setTimeout(()=>{ t._lang=1; elioKey(t.dataset.lang); try{ navigator.vibrate&&navigator.vibrate(10); }catch(x){} },450);
+    const weg=()=>{ clearTimeout(t._lt); removeEventListener("pointerup",weg,true); removeEventListener("pointercancel",weg,true); }; addEventListener("pointerup",weg,true); addEventListener("pointercancel",weg,true); },true);
   function elioKeyBack(){ if(!ELIO.call) return; ELIO.call.code=(ELIO.call.code||"").slice(0,-1); elioKeyDisp(); }
   function elioDevUm(){ let on=false; try{ on=localStorage.getItem("elio_dev")!=="1"; localStorage.setItem("elio_dev",on?"1":"0"); }catch(e){} elioEinstGeaendert(); return on; }
   /* Sprachausgabe (Browser-TTS) – Test, ob Elio auf dem Gerät sprechen kann. Später ggf. über Nexilo-Stimme ersetzen. */
@@ -3214,7 +3218,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(a==="callmute"){ elioCallMute(); return; }
     if(a==="callspk"){ elioCallSpk(); return; }
     if(a==="callkeys"){ elioCallKeys(); return; }
-    if(a==="keyk"){ elioKey(t.dataset.k); return; }
+    if(a==="keyk"){ if(t._lang){ t._lang=0; return; } elioKey(t.dataset.k); return; }
     if(a==="keyback"){ elioKeyBack(); return; }
     if(a==="callend"){ elioCallEnd(); return; }
     if(a==="vtauf"){ elioZu(); if(typeof vtOeffnen==="function") vtOeffnen(t.dataset.g,t.dataset.id); else if(typeof go==="function") go({v:"vt",g:t.dataset.g,id:t.dataset.id}); return; }
