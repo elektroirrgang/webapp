@@ -1153,7 +1153,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       </div>
       <div class="elio-keypad">
         <div class="elio-keys" id="elio-keys">
-          <div class="elio-keysgrid">${[["1",""],["2","ABC"],["3","DEF"],["4","GHI"],["5","JKL"],["6","MNO"],["7","PQRS"],["8","TUV"],["9","WXYZ"],["*",""],["0","+"],["#",""]].map(([k,l])=>`<button class="elio-keyk" data-elio="keyk" data-k="${k}"${k==="0"?' data-lang="+"':""}><b>${k}</b>${l?`<small>${l}</small>`:""}</button>`).join("")}<button class="elio-keyk elio-keystern" data-elio="keyk" data-k="*" data-lang="#" aria-label="Stern, gedrückt halten für Raute"><b>*</b><small>#</small></button><button class="elio-keyk elio-keyloe" data-elio="keyback" aria-label="Löschen">${BACK}</button></div>
+          <div class="elio-keysgrid">${[["1",""],["2","ABC"],["3","DEF"],["4","GHI"],["5","JKL"],["6","MNO"],["7","PQRS"],["8","TUV"],["9","WXYZ"],["*",""],["0","+"],["#",""]].map(([k,l])=>`<button class="elio-keyk" data-elio="keyk" data-k="${k}"${k==="0"?' data-lang="+"':""}${/^[A-Z]+$/.test(l)?` data-buch="${l}"`:""}><b>${k}</b>${l?`<small>${l}</small>`:""}</button>`).join("")}<button class="elio-keyk elio-keystern" data-elio="keyk" data-k="*" data-lang="#" aria-label="Stern, gedrückt halten für Raute"><b>*</b><small>#</small></button><button class="elio-keyk elio-keyloe" data-elio="keyback" aria-label="Löschen">${BACK}</button></div>
           <div class="elio-keysfuss"><button class="elio-keysback" data-elio="keyback" aria-label="Löschen">${BACK}</button></div>
         </div>
       </div>
@@ -1206,6 +1206,20 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   function elioKeyDisp(){ const d=document.getElementById("elio-keysdisp"); if(d) d.textContent=ELIO.call.code||""; }
   function elioKey(k){ if(!ELIO.call||!k) return; ELIO.call.code=((ELIO.call.code||"")+k).slice(-20); elioKeyDisp();
     const fn=ELIO_CODES[ELIO.call.code]; if(typeof fn==="function"){ try{ fn(); }catch(e){} ELIO.call.code=""; elioKeyDisp(); } }
+  /* Buchstaben (Max 16.12.2026): Taste gedrückt halten → darüber klappt eine Leiste mit den Buchstaben auf, Finger hinziehen und loslassen setzt ihn
+     (wie die Umlaute auf der iPhone-Tastatur). Kurz tippen bleibt die Ziffer. */
+  document.addEventListener("pointerdown",e=>{ const t=e.target.closest&&e.target.closest(".elio-keyk[data-buch]"); if(!t) return; clearTimeout(t._lt); t._lang=0;
+    let pop=null, wahl=0; const L=[...t.dataset.buch];
+    const zeig=()=>{ const c=document.getElementById("elio-call")||document.body, r=t.getBoundingClientRect(), cr=c.getBoundingClientRect();
+      pop=document.createElement("div"); pop.className="elio-keypop"; pop.innerHTML=L.map((b,i)=>`<span class="${i===0?"an":""}">${b}</span>`).join(""); c.appendChild(pop);
+      const w=pop.offsetWidth; pop.style.left=Math.max(8,Math.min(cr.width-w-8,r.left-cr.left+r.width/2-w/2))+"px"; pop.style.top=(r.top-cr.top-pop.offsetHeight-10)+"px";
+      t._lang=1; try{ navigator.vibrate&&navigator.vibrate(10); }catch(x){} };
+    t._lt=setTimeout(zeig,420);
+    const zieh=ev=>{ if(!pop) return; const S=[...pop.children]; let best=0,d=1e9; S.forEach((sp,i)=>{ const q=sp.getBoundingClientRect(), m=Math.abs(ev.clientX-(q.left+q.width/2)); if(m<d){ d=m; best=i; } });
+      if(best!==wahl){ S[wahl].classList.remove("an"); S[best].classList.add("an"); wahl=best; } };
+    const los=ev=>{ clearTimeout(t._lt); removeEventListener("pointermove",zieh,true); removeEventListener("pointerup",los,true); removeEventListener("pointercancel",los,true);
+      if(pop){ if(ev.type==="pointerup") elioKey(L[wahl]); pop.remove(); } };
+    addEventListener("pointermove",zieh,true); addEventListener("pointerup",los,true); addEventListener("pointercancel",los,true); },true);
   /* iPhone (Max 16.12.2026): * und # in einer Taste – tippen = *, gedrückt halten = # */
   document.addEventListener("pointerdown",e=>{ const t=e.target.closest&&e.target.closest(".elio-keyk[data-lang]"); if(!t) return; clearTimeout(t._lt); t._lang=0;
     t._lt=setTimeout(()=>{ t._lang=1; elioKey(t.dataset.lang); try{ navigator.vibrate&&navigator.vibrate(10); }catch(x){} },450);
