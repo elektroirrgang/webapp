@@ -3201,7 +3201,13 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     setTimeout(()=>{ if(ELIO._vorab){ ELIO._vorab=0; H.classList.remove("elio-vorab"); elioVP(); } },2600); }
   const elioTippt=()=>{ const a=document.activeElement; return !!a&&(a.tagName==="TEXTAREA"||a.tagName==="INPUT"||a.isContentEditable); };
   document.addEventListener("touchstart",e=>{ if(!document.documentElement.classList.contains("elio-seite")) return; const t=e.target;
-    if(t&&t.id==="elio-ein"&&document.activeElement!==t) elioTastVorab(); },{passive:true,capture:true});
+    if(t&&t.id==="elio-ein"&&document.activeElement!==t){ const b=e.touches&&e.touches[0]; ELIO._vorabTipp=b?{x:b.clientX,y:b.clientY,t:Date.now()}:null; elioTastVorab(); } },{passive:true,capture:true});
+  /* Das Feld ist beim Vorab-Platz unter dem Finger weggerückt – das iPhone würde beim Loslassen daneben tippen und die Tastatur käme nicht
+     (Max' Aufnahme 16.12.2026, 07:32). Deshalb beim Loslassen selbst den Fokus setzen (zählt als Tippen, Tastatur öffnet). */
+  document.addEventListener("touchend",e=>{ const s=ELIO._vorabTipp; ELIO._vorabTipp=null; if(!s||!ELIO._vorab) return;
+    const b=e.changedTouches&&e.changedTouches[0], ein=document.getElementById("elio-ein"); if(!ein||!b) return;
+    if(Math.abs(b.clientX-s.x)>14||Math.abs(b.clientY-s.y)>14||Date.now()-s.t>650) return;
+    if(e.cancelable) e.preventDefault(); try{ ein.focus({preventScroll:true}); }catch(x){ ein.focus(); } },{passive:false,capture:true});
   const elioTippFeld=e=>{ const t=e.target; return !!t&&!!t.closest&&!!t.closest("#elio-panel")&&(t.tagName==="TEXTAREA"||t.tagName==="INPUT"||t.isContentEditable); };
   document.addEventListener("focusin",e=>{ if(document.documentElement.classList.contains("elio-seite")&&elioTippFeld(e)) elioVPZiehen(); });
   document.addEventListener("focusout",e=>{ if(document.documentElement.classList.contains("elio-seite")&&elioTippFeld(e)) setTimeout(elioVPZiehen,0); });
