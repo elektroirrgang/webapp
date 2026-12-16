@@ -1824,9 +1824,11 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       const ae=document.activeElement, tippt=!!ae&&(ae.tagName==="TEXTAREA"||ae.tagName==="INPUT"||ae.isContentEditable);
       if(vv&&(!tippt||!ELIO._vvVoll)) ELIO._vvVoll=Math.max(vv.height,window.innerHeight);
       const voll=Math.max(ELIO._vvVoll||0,vv?vv.height:0), auf=!!vv&&tippt&&vv.height<voll-120;
+      /* Max 16.12.2026: Elio NICHT mehr selbst verkleinern/verschieben – das iPhone schiebt die Ansicht beim Tippen selbst flüssig mit der Tastatur hoch,
+         jedes Nachkorrigieren per Skript kam zu spät und ließ alles springen. Nur die Kopfzeile wird nach dem Hochschieben wieder oben eingeblendet. */
       document.documentElement.classList.toggle("elio-tast",auf); p.style.paddingBottom="";
-      if(auf){ p.style.setProperty("top",Math.round(vv.offsetTop||0)+"px","important"); p.style.setProperty("bottom","auto","important"); p.style.setProperty("height",Math.round(vv.height)+"px","important"); }
-      else { p.style.removeProperty("top"); p.style.removeProperty("bottom"); p.style.removeProperty("height"); }
+      p.style.removeProperty("top"); p.style.removeProperty("bottom"); p.style.removeProperty("height");
+      p.style.setProperty("--elio-vvoben",(auf?Math.max(0,Math.round(vv.offsetTop||0)):0)+"px");
       return; }
     if(window.matchMedia&&window.matchMedia("(min-width:1024px)").matches){ p.style.height=""; p.style.paddingBottom=""; return; }
     /* Panel bleibt voll bis zum unteren Rand (sein eigener Hintergrund deckt alles ab – auch beim
