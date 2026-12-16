@@ -1830,9 +1830,10 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       if(ELIO._kbH==null){ let g=0; try{ g=+localStorage.getItem("elio_kbh")||0; }catch(e){} ELIO._kbH=g; }
       const vorab=!auf&&tippt&&ELIO._kbH>120&&ELIO._kbSeit&&Date.now()-ELIO._kbSeit<900;
       document.documentElement.classList.toggle("elio-tast",auf||vorab); p.style.paddingBottom="";
-      if(auf){ p.style.setProperty("top",Math.round(vv.offsetTop||0)+"px","important"); p.style.setProperty("bottom","auto","important"); p.style.setProperty("height",Math.round(vv.height)+"px","important"); }
-      else if(vorab){ p.style.setProperty("top","0px","important"); p.style.setProperty("bottom","auto","important"); p.style.setProperty("height",Math.round(voll-ELIO._kbH)+"px","important"); }
-      else { p.style.removeProperty("top"); p.style.removeProperty("bottom"); p.style.removeProperty("height"); }
+      /* Höhe immer in px (auch ohne Tastatur), damit sie mit der Tastatur mitgleiten kann (CSS-Übergang in mobil.css) – „auto“ lässt sich nicht animieren.
+         Oben nur verschieben, wenn das iPhone die Ansicht wirklich verschoben hat. */
+      const h=auf?vv.height:vorab?voll-ELIO._kbH:voll, oben=auf?Math.max(0,Math.round(vv.offsetTop||0)):0;
+      p.style.setProperty("top",oben+"px","important"); p.style.setProperty("bottom","auto","important"); p.style.setProperty("height",Math.round(h)+"px","important");
       return; }
     if(window.matchMedia&&window.matchMedia("(min-width:1024px)").matches){ p.style.height=""; p.style.paddingBottom=""; return; }
     /* Panel bleibt voll bis zum unteren Rand (sein eigener Hintergrund deckt alles ab – auch beim

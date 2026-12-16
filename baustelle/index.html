@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.411">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.412">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -11595,6 +11595,10 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     /* Eingabe unten auf derselben Linie wie das Dock der App (22 pt über dem Rand statt 52 – Max 16.12.2026: „zu weit hoch, Luft dazwischen“) */
     html:where(:not(.elio-popout)).elio-seite .elio-panel .elio-fuss {padding-bottom:max(12px,calc(env(safe-area-inset-bottom,0px) - 12px))}
     html:where(:not(.elio-popout)).elio-seite.elio-tast .elio-panel .elio-fuss {padding-bottom:8px}
+    /* Elio gleitet mit der Tastatur hoch und runter statt zu springen (Max 16.12.2026: „springt weiter als ein Känguru“) */
+    html:where(:not(.elio-popout)).elio-seite .elio-panel {transition:height .34s cubic-bezier(.32,.72,0,1)!important}
+    html:where(:not(.elio-popout)).elio-seite .elio-panel .elio-fuss {transition:padding-bottom .34s cubic-bezier(.32,.72,0,1)}
+    html:where(:not(.elio-popout)).elio-ruhig.elio-seite .elio-panel {transition:none!important}
     html:where(:not(.elio-popout)).elio-seite .elio-back {display:none!important}
     /* fest über den ganzen Bildschirm statt 100dvh: im Home-Bildschirm-Modus rechnet iOS 100dvh um die Statusleiste (48 pt) zu kurz (Max 16.12.2026).
        Bei offener Tastatur setzt elioVP() oben/Höhe auf den sichtbaren Bereich. */
@@ -13868,9 +13872,10 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       if(ELIO._kbH==null){ let g=0; try{ g=+localStorage.getItem("elio_kbh")||0; }catch(e){} ELIO._kbH=g; }
       const vorab=!auf&&tippt&&ELIO._kbH>120&&ELIO._kbSeit&&Date.now()-ELIO._kbSeit<900;
       document.documentElement.classList.toggle("elio-tast",auf||vorab); p.style.paddingBottom="";
-      if(auf){ p.style.setProperty("top",Math.round(vv.offsetTop||0)+"px","important"); p.style.setProperty("bottom","auto","important"); p.style.setProperty("height",Math.round(vv.height)+"px","important"); }
-      else if(vorab){ p.style.setProperty("top","0px","important"); p.style.setProperty("bottom","auto","important"); p.style.setProperty("height",Math.round(voll-ELIO._kbH)+"px","important"); }
-      else { p.style.removeProperty("top"); p.style.removeProperty("bottom"); p.style.removeProperty("height"); }
+      /* Höhe immer in px (auch ohne Tastatur), damit sie mit der Tastatur mitgleiten kann (CSS-Übergang in mobil.css) – „auto“ lässt sich nicht animieren.
+         Oben nur verschieben, wenn das iPhone die Ansicht wirklich verschoben hat. */
+      const h=auf?vv.height:vorab?voll-ELIO._kbH:voll, oben=auf?Math.max(0,Math.round(vv.offsetTop||0)):0;
+      p.style.setProperty("top",oben+"px","important"); p.style.setProperty("bottom","auto","important"); p.style.setProperty("height",Math.round(h)+"px","important");
       return; }
     if(window.matchMedia&&window.matchMedia("(min-width:1024px)").matches){ p.style.height=""; p.style.paddingBottom=""; return; }
     /* Panel bleibt voll bis zum unteren Rand (sein eigener Hintergrund deckt alles ab – auch beim
@@ -19177,7 +19182,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.411 · 16.12.2026";
+const APP_VERSION="1.97.412 · 16.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
