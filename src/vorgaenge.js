@@ -182,8 +182,8 @@ const vgKdMail=v=>{ const k=v.kundeId&&kundeOf(v.kundeId); if(!k) return ""; ret
 function vgAnrede(k){ if(!k) return "Sehr geehrte Damen und Herren,"; const priv=typeof kdArt==="function"?kdArt(k)==="privat":true, an=typeof kdAnrede==="function"?kdAnrede(k):"";
   return priv&&an&&k.nachname?(an==="Eheleute"?`Sehr geehrte Eheleute ${k.nachname2&&k.nachname2!==k.nachname?`${k.nachname} und ${k.nachname2}`:k.nachname},`:`Sehr geehrte${an==="Herr"?"r":""} ${an} ${k.nachname},`):"Sehr geehrte Damen und Herren,"; }
 /* Neue Mail in Outlook: Firmenkonto vorschlagen, Betreff = Anliegen, Text beginnt mit der Anrede (Max 16.12.2026) */
-const vgOlLink=(m,v)=>{ const k=v&&v.kundeId&&kundeOf(v.kundeId), q=[`to=${encodeURIComponent(m)}`];
-  if(v){ q.push(`subject=${encodeURIComponent(`Ihr Auftrag bei Elektro Irrgang${v.anliegen?` – ${v.anliegen}`:""}`)}`); q.push(`body=${encodeURIComponent(`${vgAnrede(k)}\n\n`)}`); }
+const vgOlLink=(m,v,x)=>{ const k=v&&v.kundeId&&kundeOf(v.kundeId), q=[`to=${encodeURIComponent(m)}`];
+  if(v){ q.push(`subject=${encodeURIComponent(x&&x.betreff||`Ihr Auftrag bei Elektro Irrgang${v.anliegen?` – ${v.anliegen}`:""}`)}`); q.push(`body=${encodeURIComponent(x&&x.text||`${vgAnrede(k)}\n\n`)}`); }
   if(typeof ME!=="undefined"&&/@elektro-irrgang\.de$/i.test(ME.mail||"")) q.push(`login_hint=${encodeURIComponent(ME.mail)}`);
   return `https://outlook.office.com/mail/deeplink/compose?${q.join("&")}`; };
 function vgTKarte(v){ const a=vgAlter(v), st=Math.max(0,vgStufe(v)), t=v.s&&v.s.termin, nr=v.s&&v.s.auftrag&&v.s.auftrag.nr, nk=(v.notizen||[]).length, F=vgFotos(v), bild=F.find(d=>/^image\//.test(d.typ||"")), mail=vgKdMail(v), id=esc(v.id);
@@ -936,10 +936,34 @@ function vgElioSatz(v){ const st=Math.max(0,vgStufe(v)), a=vgAlter(v), nf=vgFoto
   if(nf||nk) teile.push(`${nf?`${nf} Foto${nf===1?"":"s"}/Datei${nf===1?"":"en"}`:""}${nf&&nk?" und ":""}${nk?`${nk} Notiz${nk===1?"":"en"}`:""} ${(nf+nk)===1?"liegt":"liegen"} vor.`);
   if(!vgZustL(v).length) teile.push("Noch niemand zuständig.");
   return teile.join(" "); }
+const VG_EM={};   /* Mail-Entwurf von Elio je Vorgang: {lauf} | {betreff,text} | {fehler} */
+function vgEmHtml(v){ const e=VG_EM[v.id], id=esc(v.id), mail=vgKdMail(v);
+  if(!e) return "";
+  if(e.lauf) return `<div class="vp-em lauf"><span class="vp-em-p"></span>Elio schreibt die Mail …</div>`;
+  if(e.fehler) return `<div class="vp-em"><p class="vp-em-f">${esc(e.fehler)}</p><div class="vp-elio-b"><button data-act="vgElio" data-id="${id}" data-v="mail">Nochmal versuchen</button><button data-act="vgEmWeg" data-id="${id}">Schließen</button></div></div>`;
+  return `<div class="vp-em"><div class="vp-l">Mail an den Kunden</div>${tf("vgEmBetreff","Betreff",e.betreff,{form:true})}${ta("vgEmText","Text",e.text,{form:true})}
+    <div class="vp-elio-b">${mail?`<a class="vp-em-ol" href="${esc(vgOlLink(mail,v,e))}" target="_blank" rel="noopener">${vgOlSym("vp-ol")}In Outlook öffnen</a>`:`<span class="vp-em-f">Beim Kunden ist keine E-Mail-Adresse hinterlegt</span>`}<button data-act="vgElio" data-id="${id}" data-v="mail">Neu schreiben</button><button data-act="vgEmWeg" data-id="${id}">Verwerfen</button></div></div>`; }
+function vgEmMalen(v){ const w=document.querySelector(`.vp-elio[data-id="${CSS.escape(v.id)}"] .vp-em-w`); if(w){ w.innerHTML=vgEmHtml(v); const t=w.querySelector("textarea"); if(t) vgdHoehe(t); } }
+async function vgEmSchreiben(v){ VG_EM[v.id]={lauf:true}; vgEmMalen(v);
+  const k=v.kundeId&&kundeOf(v.kundeId);
+  try{ if(typeof window.elioHintergrund!=="function") throw {message:"Elio ist hier nicht verfügbar"};
+    const t=await window.elioHintergrund({anleitung:"kundenmail",max_tokens:1200,
+      aufgabe:`AUSGABE: Nur die Mail, sonst nichts – erste Zeile „Betreff: …“, dann eine Leerzeile, dann der Text. Beginne den Text genau mit der Anrede „${vgAnrede(k)}“. Schließe mit „Mit freundlichen Grüßen“ und dem Namen des Mitarbeiters; die Firmensignatur hängt Outlook selbst an, also keine Firmenzeile. Kein Satz davor oder danach, kein Markdown.`,
+      text:vgElioKontext(v)+"\n\nSchreib eine kurze, freundliche Mail an den Kunden zum aktuellen Stand dieses Auftrags."});
+    const m=String(t||"").replace(/^\s*```\w*\n?|```\s*$/g,"").trim(), b=m.match(/^\s*\**Betreff:?\**\s*(.+)\n+/i);
+    if(!m) throw {message:"Elio hat nichts zurückgegeben"};
+    VG_EM[v.id]={betreff:b?b[1].trim():`Ihr Auftrag bei Elektro Irrgang${v.anliegen?` – ${v.anliegen}`:""}`,text:(b?m.slice(b[0].length):m).trim()+"\n"}; }
+  catch(e){ const t=String(e&&e.message||""); VG_EM[v.id]={fehler:/^(Kein Claude-Key|Claude-API|Netzwerkfehler|Elio)/.test(t)?t:"Elio konnte die Mail gerade nicht schreiben – bitte nochmal versuchen."}; }   /* keine rohen Browser-Fehlertexte */
+  vgEmMalen(v); }
+document.addEventListener("input",e=>{ const f=e.target&&e.target.closest&&e.target.closest(".vp-em"); if(!f) return; const w=f.closest(".vp-elio"), v=w&&DB.vorgaenge.get(w.dataset.id), x=v&&VG_EM[v.id]; if(!x||x.lauf) return;
+  if(e.target.id==="f_vgEmBetreff") x.betreff=e.target.value; if(e.target.id==="f_vgEmText"){ x.text=e.target.value; vgdHoehe(e.target); }
+  const a=f.querySelector(".vp-em-ol"); if(a) a.href=vgOlLink(vgKdMail(v),v,x); });
 function vgElioFlaeche(v){ if(typeof fnTestAn!=="function"||!fnTestAn("vgElio")) return ""; const id=esc(v.id);
-  return `<div class="vp-elio"><div class="vp-elio-k">${VG_ELIO_SYM}Elio<small>Vorschlag</small></div><p>${esc(vgElioSatz(v))}</p>
-    <div class="vp-elio-b"><button data-act="vgElio" data-id="${id}" data-v="zus">Zusammenfassen</button><button data-act="vgElio" data-id="${id}" data-v="mail">Mail an den Kunden</button>${!vgZu(v)&&vgStufe(v)>=2&&!v.rahmen?`<button data-act="vgElio" data-id="${id}" data-v="termin">Termin vorschlagen</button>`:""}<button data-act="vgElio" data-id="${id}" data-v="frei">Elio fragen</button></div></div>`; }
+  return `<div class="vp-elio" data-id="${id}"><div class="vp-elio-k">${VG_ELIO_SYM}Elio<small>Vorschlag</small></div><p>${esc(vgElioSatz(v))}</p>
+    <div class="vp-elio-b"><button data-act="vgElio" data-id="${id}" data-v="zus">Zusammenfassen</button><button data-act="vgElio" data-id="${id}" data-v="mail">Mail an den Kunden</button>${!vgZu(v)&&vgStufe(v)>=2&&!v.rahmen?`<button data-act="vgElio" data-id="${id}" data-v="termin">Termin vorschlagen</button>`:""}<button data-act="vgElio" data-id="${id}" data-v="frei">Elio fragen</button></div><div class="vp-em-w">${vgEmHtml(v)}</div></div>`; }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="vgEmWeg"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); delete VG_EM[b.dataset.id]; const v=DB.vorgaenge.get(b.dataset.id); if(v) vgEmMalen(v); },true);
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="vgElio"]'); if(!b) return; e.stopPropagation(); const v=DB.vorgaenge.get(b.dataset.id); if(!v) return;
+  if(b.dataset.v==="mail"){ e.preventDefault(); vgEmSchreiben(v); return; }   /* Mail schreibt Elio im Hintergrund, kein Chatfenster (Max 16.12.2026) */
   const F={zus:"Fass mir diesen Vorgang kurz zusammen: Was ist los, was ist erledigt, was fehlt noch?",mail:"Entwirf eine kurze, freundliche Mail an den Kunden zum aktuellen Stand.",termin:"Schlag mir einen passenden Termin vor und sag, wer mitfahren sollte.",frei:""}[b.dataset.v]||"";
   const txt=vgElioKontext(v)+"\n\n"+F;
   if(typeof window.elioFragen==="function") window.elioFragen(txt,!F); else toast("Elio ist hier nicht verfügbar"); },true);
