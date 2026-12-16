@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.416">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.417">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -12437,8 +12437,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     /* Eingabe unten auf derselben Linie wie das Dock der App (22 pt über dem Rand statt 52 – Max 16.12.2026: „zu weit hoch, Luft dazwischen“) */
     html:where(:not(.elio-popout)).elio-seite .elio-panel .elio-fuss {padding-bottom:max(12px,calc(env(safe-area-inset-bottom,0px) - 12px))}
     /* Tastatur offen: das iPhone hat die Ansicht hochgeschoben – oben Abstand (elioVP), Kopfzeile und Chat gleiten in den sichtbaren Bereich */
-    html:where(:not(.elio-popout)).elio-seite .elio-panel {box-sizing:border-box;transition:padding-top .22s cubic-bezier(.2,.8,.2,1)!important}
-    html:where(:not(.elio-popout)).elio-ruhig.elio-seite .elio-panel {transition:none!important}
+    html:where(:not(.elio-popout)).elio-seite .elio-panel {box-sizing:border-box}
     html:where(:not(.elio-popout)).elio-seite .elio-back {display:none!important}
     /* fest über den ganzen Bildschirm statt 100dvh: im Home-Bildschirm-Modus rechnet iOS 100dvh um die Statusleiste (48 pt) zu kurz (Max 16.12.2026).
        Bei offener Tastatur setzt elioVP() oben/Höhe auf den sichtbaren Bereich. */
@@ -13477,9 +13476,12 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
         `panel ${R(p)} · pad ${p&&p.style.paddingBottom||"0"}`,
         `seitenleiste ${R(document.getElementById("elio-draw"))} · fuß ${R(document.querySelector("#elio-panel .elio-fuss"))}`,
         `body ${getComputedStyle(document.body).position} top ${document.body.style.top||"0"} · html ${Math.round(document.documentElement.getBoundingClientRect().top)}/${document.documentElement.scrollHeight} · tast ${document.documentElement.classList.contains("elio-tast")?"ja":"nein"}`,
-        `fokus ${(document.activeElement&&document.activeElement.id)||(document.activeElement&&document.activeElement.tagName)||"–"} · kopf ${R(document.querySelector("#elio-panel .elio-kopf"))} · voll ${Math.round(ELIO._vvVoll||0)}`].join("\n"); };
+        `fokus ${(document.activeElement&&document.activeElement.id)||(document.activeElement&&document.activeElement.tagName)||"–"} · kopf ${R(document.querySelector("#elio-panel .elio-kopf"))} · voll ${Math.round(ELIO._vvVoll||0)} · Art ${(()=>{ try{ return localStorage.getItem("elio_tmodus")||"2"; }catch(e){ return "2"; } })()}`].join("\n"); };
     tick(); h._t=setInterval(tick,400); }
   function elioSenden(txt,frei){ txt=String(txt||"").trim(); const bld=ELIO.bilder.slice(), dat=ELIO.dateien.slice();
+    { const m=/^\/tastatur\s*([123])$/i.exec(txt); if(m&&!bld.length&&!dat.length){ try{ localStorage.setItem("elio_tmodus",m[1]); }catch(e){}
+      const e=document.getElementById("elio-ein"); if(e){ e.value=""; e.dispatchEvent(new Event("input",{bubbles:true})); }
+      if(typeof toast==="function") toast("Tastatur-Art "+m[1]+" an"); elioVP(); return; } }
     if(/^\/ansicht$/i.test(txt)&&!bld.length&&!dat.length){ elioMessAnzeige(); const e=document.getElementById("elio-ein"); if(e){ e.value=""; e.dispatchEvent(new Event("input",{bubbles:true})); } return; }
     if((!txt&&!bld.length&&!dat.length)||ELIO.denkt||ELIO.streamt) return;
     if(ELIO._bzZeigen){ ELIO._bzZeigen=false; const o=document.getElementById("elio-bzoben"); if(o) o.innerHTML=""; }
@@ -14706,19 +14708,15 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       const ae=document.activeElement, tippt=!!ae&&(ae.tagName==="TEXTAREA"||ae.tagName==="INPUT"||ae.isContentEditable);
       if(vv&&(!tippt||!ELIO._vvVoll)) ELIO._vvVoll=Math.max(vv.height,window.innerHeight);
       const voll=Math.max(ELIO._vvVoll||0,vv?vv.height:0), auf=!!vv&&tippt&&vv.height<voll-120;
-      /* Max 16.12.2026: Elio NICHT mehr selbst verkleinern/verschieben – das iPhone schiebt die Ansicht beim Tippen selbst flüssig mit der Tastatur hoch,
-         jedes Nachkorrigieren per Skript kam zu spät und ließ alles springen. Nur die Kopfzeile wird nach dem Hochschieben wieder oben eingeblendet. */
+      /* Tastatur auf dem iPhone (Max 16.12.2026): drei Arten, umschaltbar mit „/tastatur 1|2|3“, damit am echten iPhone die ruhigste gewählt werden kann.
+         1 = nichts korrigieren (iPhone schiebt selbst, Kopfzeile kann oben raus) · 2 = Abstand oben, so viel wie das iPhone hochgeschoben hat
+         3 = Panel auf den sichtbaren Bereich setzen (Stand 1.97.410) */
+      let modus="2"; try{ modus=localStorage.getItem("elio_tmodus")||"2"; }catch(e){}
       document.documentElement.classList.toggle("elio-tast",auf); p.style.paddingBottom="";
-      p.style.removeProperty("top"); p.style.removeProperty("bottom"); p.style.removeProperty("height");
-      /* Was das iPhone oben rausgeschoben hat, als Abstand oben ins Panel: Kopfzeile und Chat rücken in den sichtbaren Bereich,
-         das Eingabefeld unten bleibt dabei stehen, wo das iPhone es hingeschoben hat (Max 16.12.2026) */
       const ob=auf?Math.max(0,Math.round(vv.offsetTop||0)):0;
-      if(p.style.paddingTop!==(ob?ob+"px":"")){ if(ob) p.style.setProperty("padding-top",ob+"px","important"); else p.style.removeProperty("padding-top");
-        /* iPhone malt den Cursor nach dem Verschieben teils an der alten Stelle – Auswahl neu setzen zeichnet ihn neu */
-        /* erst nach dem Hochgleiten (.22 s) – Inhalt kurz neu setzen zwingt das iPhone, Text und Cursor neu zu legen */
-        const e=document.getElementById("elio-ein"); clearTimeout(ELIO._cursorT);
-        if(e&&document.activeElement===e) ELIO._cursorT=setTimeout(()=>{ if(document.activeElement!==e) return; try{ const s=e.selectionStart, en=e.selectionEnd, v=e.value;
-          e.value=v+" "; e.value=v; e.setSelectionRange(s,en); e.style.transform="translateZ(0)"; requestAnimationFrame(()=>{ e.style.transform=""; }); }catch(x){} },300); }
+      if(modus==="3"&&auf){ p.style.setProperty("top",ob+"px","important"); p.style.setProperty("bottom","auto","important"); p.style.setProperty("height",Math.round(vv.height)+"px","important"); }
+      else { p.style.removeProperty("top"); p.style.removeProperty("bottom"); p.style.removeProperty("height"); }
+      if(modus==="2"&&ob) p.style.setProperty("padding-top",ob+"px","important"); else p.style.removeProperty("padding-top");
       return; }
     if(window.matchMedia&&window.matchMedia("(min-width:1024px)").matches){ p.style.height=""; p.style.paddingBottom=""; return; }
     /* Panel bleibt voll bis zum unteren Rand (sein eigener Hintergrund deckt alles ab – auch beim
@@ -19973,7 +19971,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.416 · 16.12.2026";
+const APP_VERSION="1.97.417 · 16.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
