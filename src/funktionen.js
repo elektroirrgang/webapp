@@ -13,7 +13,8 @@ function fnZeile(){ if(!DB.einstellungen) return ""; const aus=FN_LISTE.filter((
   return `<div class="li" role="button" tabindex="0" data-act="fnAuf"><span class="av">${icon("fnSchalter")}</span><span class="lt"><span class="h">Funktionen für alle</span><span class="s">${esc(aus.length?`Ausgeschaltet: ${aus.map(x=>x[1]).join(", ")}`:"Alles eingeschaltet – hier zentral für alle Mitarbeiter ein- und ausschalten")}</span></span>${icon("chev")}</div>`; }
 /* Nur für mich (Test): persönliche Schalter auf diesem Gerät – z. B. neue Elio-Flächen, bevor alle sie sehen (Max 12.12.2026) */
 const FN_TEST=[["vgElio","Elio in Aufträgen","Kleine Elio-Fläche im Seitenbereich eines Auftrags – Stand in einem Satz, Zusammenfassen, Mail, Termin"]];
-function fnTestAn(k){ try{ return localStorage.getItem("fn_test_"+k)==="1"; }catch(e){ return false; } }
+const FN_TEST_STD=["vgElio"];   /* standardmäßig an (Max 16.12.2026) – Ausschalten bleibt auf dem Gerät gespeichert */
+function fnTestAn(k){ try{ const x=localStorage.getItem("fn_test_"+k); return x===null?FN_TEST_STD.includes(k):x==="1"; }catch(e){ return FN_TEST_STD.includes(k); } }
 function fnTestHtml(){ return FN_TEST.map(([k,t,s])=>{ const an=fnTestAn(k);
   return `<div class="li" role="switch" tabindex="0" aria-checked="${an}" data-act="fnTestUm" data-k="${k}"><span class="lt"><span class="h">${esc(t)}</span><span class="s">${esc(s)}</span></span><span class="schalter${an?" an":""}" aria-hidden="true"><i></i></span></div>`; }).join(""); }
 function fnListeHtml(){ return FN_LISTE.map(([k,t,s])=>{ const an=fnAn(k);
