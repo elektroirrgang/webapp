@@ -60,7 +60,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.492">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.493">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -1551,6 +1551,7 @@ button.vg-z{cursor:pointer;-webkit-tap-highlight-color:transparent} button.vg-z:
 @media (max-width:1023.98px){body:has(#dlg:not([hidden])) .vp{z-index:40}}
 .vp-kopf{display:flex;align-items:center;gap:10px;padding:18px 14px 10px 22px;flex:none}
 .vp-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.vp-kopf:has(.vp-zurueck){padding-left:12px}   /* Zurück-Pfeil im Bearbeiten (Max 16.12.2026) */
 .vp-t b{font-size:20px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vp-t small{font-size:13px;color:var(--on-sv)}
 .vp-zu{width:40px;height:40px;border:0;border-radius:50%;background:var(--feld);color:var(--on-surface);display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
@@ -20653,7 +20654,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.492 · 16.12.2026";
+const APP_VERSION="1.97.493 · 16.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
