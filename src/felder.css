@@ -3462,3 +3462,6 @@ html.hat-sbleiste::after{display:none!important}
 /* Meine Aufträge am Handy/iPad hochkant: Knöpfe unter den Inhalt, Uhrzeit über den Kunden */
 @media (max-width:743px){.mw-k{flex-direction:column;align-items:stretch;padding:4px 4px 12px}.mw-auf{flex-direction:column;gap:4px;padding:12px}.mw-zeit{width:auto;font-size:14px;color:var(--primary)}.mw-kn{padding:0 12px;flex-wrap:wrap}.mw-b{flex:1;justify-content:center}.mw-b.rot{flex-basis:100%}}
 @media (max-width:743px){.ist-meine .bib-kopf{flex-wrap:wrap}.ist-meine .bib-kopf .search{flex:1 1 100%}.ist-meine .bib-kopf .pt-kn{order:2}}
+
+/* Vorgang-Fenster: Art Auftrag | Notdienst (Max 16.12.2026) */
+.vgd-art{width:auto;flex:none}.vgd-art button{padding:0 18px;flex:0 0 auto!important;width:auto!important;white-space:nowrap;display:inline-flex!important;align-items:center;justify-content:center;overflow-wrap:normal;word-break:normal}.vgd-art .ic{display:none}.vgd-art button[data-v="not"][aria-pressed="true"]{background:var(--err-c)!important;color:var(--on-err-c)!important}
