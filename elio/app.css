@@ -1206,7 +1206,7 @@ body.start-h.start-logo .topbar .logo.l-hell{display:block!important;height:24px
 :root[data-theme="dark"] body.start-h.start-logo .topbar .logo.l-hell{display:none!important}:root[data-theme="dark"] body.start-h.start-logo .topbar .logo.l-dunkel{display:block!important;height:24px;margin-left:16px}
 body.start-h.start-logo .tb-title{visibility:hidden!important;font-size:0!important}   /* bleibt als Platzhalter stehen, damit QR, Glocke und Avatar rechts bleiben */
 .sh-gruss{margin:0 4px 2px;font-size:22px;font-weight:750;letter-spacing:-.2px;line-height:1.2}
-.sh-zeile{margin-top:0!important}.sh-zeile .w-kopf{display:inline-flex!important;width:auto!important;margin:0 0 0 -2px!important;padding:0 2px!important}
+.sh-zeile{margin-top:0!important;display:flex;align-items:center;flex-wrap:wrap;gap:0 6px;line-height:20px}.sh-zeile .w-kopf{display:inline-flex!important;align-items:center;width:auto!important;margin:0!important;padding:0 2px!important;line-height:20px;font-size:inherit}   /* Datum und Wetter auf einer Höhe */
 body.start-h .tb-title{visibility:visible!important;margin-left:16px!important;font-size:26px!important;font-weight:800;letter-spacing:-.3px}
 /* Kopf selbst deckend (Statusleiste am Android nimmt die Farbe oben – vorher schien der Inhalt durch und färbte sie z. B. grün); der weiche Auslauf hängt darunter */
 body.start-h .topbar,body.start-h .topbar.scrolled{background:var(--surface);box-shadow:none!important}
