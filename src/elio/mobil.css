@@ -38,7 +38,7 @@
     /* Light Mode (Max 16.12.2026): unter dem Elio-Fenster schimmerte bei offener Tastatur die App-Farbe durch, und der Schatten des Eingabefelds
        wurde am unteren Rand hart abgeschnitten – Hintergrund in Elio-Farbe, bei offener Tastatur darf der Schatten über den Rand */
     html.elio-iphone.elio-seite,html.elio-iphone.elio-seite body{background:var(--surface)!important}
-    html.elio-iphone.elio-seite.elio-tast #elio-panel{overflow:visible}
+    html.elio-iphone.elio-seite #elio-panel{overflow:visible}   /* dauerhaft – ein Umschalten genau beim Tastatur-Öffnen kostet ein Bild */
     html.elio-iphone #elio-panel .elio-pill{position:relative}
     #elio-panel .elio-phw{position:absolute;height:1.4em;overflow:hidden;pointer-events:none;color:var(--on-sv);transition:opacity .15s}
     #elio-panel .elio-phw>span{position:absolute;left:0;right:0;top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .32s ease}

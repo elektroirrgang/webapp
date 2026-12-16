@@ -2511,13 +2511,13 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   function elioPhZeile(ein){ if(!document.documentElement.classList.contains("elio-iphone")||ein._phz) return; const pill=ein.parentElement; if(!pill) return;
     const w=document.createElement("div"); w.className="elio-phw"; w.setAttribute("aria-hidden","true"); ein.insertAdjacentElement("afterend",w); ein._phz=w;
     const lage=()=>{ const cs=getComputedStyle(ein); w.style.left=(ein.offsetLeft+parseFloat(cs.paddingLeft))+"px"; w.style.top=(ein.offsetTop+parseFloat(cs.paddingTop))+"px";
-      w.style.width=Math.max(0,ein.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight))+"px"; w.style.font=cs.font; w.style.lineHeight=cs.lineHeight; };
+      w.style.right=Math.max(0,pill.clientWidth-ein.offsetLeft-ein.offsetWidth+parseFloat(cs.paddingRight))+"px"; w.style.font=cs.font; w.style.lineHeight=cs.lineHeight; };
     const zeig=(t,weich)=>{ const alt=[...w.children], n=document.createElement("span"); n.textContent=t; w.appendChild(n);
       if(!weich||elioRuhig()){ alt.forEach(x=>x.remove()); return; }
       n.classList.add("rein"); requestAnimationFrame(()=>requestAnimationFrame(()=>n.classList.remove("rein")));
       alt.forEach(x=>{ x.classList.add("raus"); setTimeout(()=>x.remove(),420); }); };
     lage(); zeig(ein.placeholder,false); new MutationObserver(()=>{ lage(); zeig(ein.placeholder,true); }).observe(ein,{attributes:true,attributeFilter:["placeholder"]});
-    addEventListener("resize",lage); try{ new ResizeObserver(lage).observe(pill); }catch(e){} }
+    addEventListener("orientationchange",lage); }   /* links/rechts fest – folgt der Breite ohne Rechnen pro Bild (kein Ruckeln beim Tastatur-Öffnen) */
   function elioPlatzhalterStart(ein){ ein.placeholder=ELIO_PH[0]; ELIO._phI=0; clearInterval(ELIO._phT); elioPhZeile(ein);
     ELIO._phT=setInterval(()=>{ const e=document.getElementById("elio-ein"); if(!e){ clearInterval(ELIO._phT); return; } if(e.value||ELIO._ausAkt||ELIO.hoert) return; const L=elioPhListe(); ELIO._phI=(ELIO._phI+1)%L.length; if(e._phz){ e.placeholder=L[ELIO._phI]; return; } e.classList.add("phwechsel"); setTimeout(()=>{ e.placeholder=L[ELIO._phI]||L[0]; e.classList.remove("phwechsel"); },180); },4500); }
   function elioAusSyncBald(){ clearTimeout(ELIO._ausSyncT); ELIO._ausSyncT=setTimeout(elioAusSync,1800); }
@@ -3115,6 +3115,11 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(a==="devum"){ const on=elioDevUm(); const tg=document.getElementById("elio-devtog"); if(tg) tg.classList.toggle("an",on); if(typeof toast==="function") toast("Entwicklermodus "+(on?"an":"aus")); return; }
     if(a==="sprechtest"){ elioDlgZu(); if(typeof toast==="function") toast("Sprachausgabe-Test läuft …"); elioSprich("Hallo Max, hier spricht Elio. Wenn du mich hörst, funktioniert die Sprachausgabe."); return; }
     if(a==="suche"){ if(typeof toast==="function") toast("Suche kommt bald …"); return; }
+    /* iPhone (Max 16.12.2026, wie bei Claude): Tastatur offen und „+“ oder Modell angetippt – erst geht die Tastatur zu, dann kommt das Blatt */
+    if((a==="plus"||a==="modsel")&&!POP&&!ELIO.menu&&!t._nachTast&&document.documentElement.classList.contains("elio-iphone")&&document.activeElement&&document.activeElement.id==="elio-ein"){
+      document.activeElement.blur(); const t0=Date.now(), H=document.documentElement;
+      const warte=()=>{ if(H.classList.contains("elio-tast")&&Date.now()-t0<700){ setTimeout(warte,30); return; } setTimeout(()=>{ t._nachTast=1; t.click(); t._nachTast=0; },Date.now()-t0<700?380:0); };
+      setTimeout(warte,30); return; }
     if(a==="plus"){ if(POP){ elioPop(null); elioDMenu("eplus",t); return; } elioPop(ELIO.menu==="plus"?null:"plus"); return; }
     if(a==="modsel"){ if(POP){ elioPop(null); elioDMenu("emod",t); return; } const auf=ELIO.menu==="mod"?null:"mod"; elioPop(auf);
       const mm=document.getElementById("elio-mod"); if(mm&&auf){ if(t.classList.contains("elio-modoben")){ const pr=document.getElementById("elio-panel").getBoundingClientRect(), r=t.getBoundingClientRect(), w=mm.offsetWidth||236;
