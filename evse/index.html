@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.452">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.453">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7595,7 +7595,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.452 · 16.12.2026";
+const APP_VERSION="1.97.453 · 16.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -17388,6 +17388,18 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-dm-blatt .elio-bzgr .elio-mi2.akt+.elio-mi2::before {display:none}
     html:where(:not(.elio-popout)).elio-iphone.elio-seite:has(#elio-dmenu.elio-dm-blatt.auf)::after {opacity:0!important}
     :where(html:not(.elio-popout)) #elio-panel .elio-bzgr {display:contents}
+    /* Unterseiten der Seitenleiste auf dem iPhone (Max 16.12.2026): Kopf wie im Chat (runder Zurück-Knopf mit Kontur, Titel mittig, Luft zur Suche),
+       Suche und Listen mit Kontur wie das Dock; Listen als eine Gruppe mit feinen Trennlinien; Chats ohne Symbol */
+    html:where(:not(.elio-popout)).elio-iphone .elio-einstpop .elio-epkopf {display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:6px;height:auto;min-height:0;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 14px}
+    html:where(:not(.elio-popout)).elio-iphone .elio-einstpop .elio-epkopf .elio-epzur {grid-column:1;width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314));outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;align-items:center;justify-content:center}
+    html:where(:not(.elio-popout)).elio-iphone .elio-einstpop .elio-epkopf b {grid-column:2;text-align:center;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    html:where(:not(.elio-popout)).elio-iphone .elio-seitepop .bib-kopf .search {background:var(--dock,#2A2A2D);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;min-height:48px}
+    html:where(:not(.elio-popout)).elio-iphone .elio-seitepop .list {display:block;background:var(--dock,#2A2A2D);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px!important;overflow:hidden;gap:0}
+    html:where(:not(.elio-popout)).elio-iphone .elio-seitepop .list>.li {position:relative;background:none!important;border-radius:0!important;margin:0!important}
+    html:where(:not(.elio-popout)).elio-iphone .elio-seitepop .list>.li+.li::before {content:"";position:absolute;left:18px;right:18px;top:0;border-top:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
+    html:where(:not(.elio-popout)).elio-iphone .elio-seitepop .list>.li:active {background:color-mix(in srgb,var(--on-surface) 8%,transparent)!important}
+    html:where(:not(.elio-popout)).elio-iphone .elio-seitepop .list>.li[data-elio="chat"]>.av {display:none}
+    html:where(:not(.elio-popout)).elio-iphone .elio-seitepop .elio-plgrid>.li {outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;background:var(--dock,#2A2A2D)!important}
     /* Seitenleiste (Max 16.12.2026): Chats ohne Sprechblasen-Symbol (alle Geräte), lange Titel enden mit „…“ */
     :where(html:not(.elio-popout)) .elio-dlist .elio-di[data-elio="chat"] .elio-dt {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
     :where(html:not(.elio-popout)) .elio-gbtn2 {display:none!important}
