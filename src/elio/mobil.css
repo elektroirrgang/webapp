@@ -354,6 +354,7 @@
     html.elio-iphone .elio-callbar.auf:not(.gross) .cbtime{font-size:15px;color:var(--on-surface)}
     html.elio-iphone #elio-panel.callon:has(#elio-callbar.auf) .elio-kopf{display:grid!important}html.elio-iphone #elio-panel.callon:has(#elio-callbar.auf) .neokopf{visibility:hidden}html.elio-iphone #elio-panel.callon:has(#elio-callbar.gross) .elio-kopf{visibility:hidden}
     html.elio-iphone .elio-callbar.auf{outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
+    html.elio-iphone .elio-callbar{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}html.elio-iphone .elio-callbar img{pointer-events:none}
     html.elio-iphone .elio-callbar.auf{box-shadow:0 2px 10px rgba(0,0,0,.08)}   /* große Leiste: nur leichter Schatten, sonst Kante zur Statusleiste (Max 16.12.2026) */
     html.elio-iphone .elio-callbar.auf.gross{animation:elioPilleAuf .2s cubic-bezier(.2,.8,.2,1)}
     @keyframes elioPilleAuf{from{transform:scale(.9);opacity:.4}to{transform:none;opacity:1}}
