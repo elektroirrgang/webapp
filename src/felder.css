@@ -3465,3 +3465,13 @@ html.hat-sbleiste::after{display:none!important}
 
 /* Vorgang-Fenster: Art Auftrag | Notdienst (Max 16.12.2026) */
 .vgd-art{width:auto;flex:none}.vgd-art button{padding:0 18px;flex:0 0 auto!important;width:auto!important;white-space:nowrap;display:inline-flex!important;align-items:center;justify-content:center;overflow-wrap:normal;word-break:normal}.vgd-art .ic{display:none}.vgd-art button[data-v="not"][aria-pressed="true"]{background:var(--err-c)!important;color:var(--on-err-c)!important}
+/* Labor › Etiketten (16.12.2026) */
+.vgetk-z{display:grid;grid-template-columns:44px 150px minmax(0,1fr) 110px 44px;align-items:center;gap:12px;padding:10px 12px;border-radius:20px;background:var(--sc-low);margin-bottom:8px}
+.vgetk-f{width:36px;height:36px;border:0;border-radius:50%;cursor:pointer}
+.vg-et-vor{justify-self:start;font-size:12px;font-weight:700;color:#fff;background:var(--et);padding:3px 8px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.vgetk-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px}.vgetk-in .tf{margin:0}
+.vgetk-n{font-size:12px;color:var(--on-sv)}
+.vgetk-weg{width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--on-sv);display:grid;place-items:center;cursor:pointer}.vgetk-weg:hover{background:var(--sc-high)}
+.vgetk-kn{display:flex;align-items:center;gap:8px;margin:14px 0 6px}
+@media (max-width:743px){.vgetk-z{grid-template-columns:40px minmax(0,1fr) 40px}.vg-et-vor,.vgetk-n{display:none}.vgetk-in{grid-template-columns:1fr}}
+.vgetk-kn .btn-tonal{display:inline-flex;align-items:center;gap:6px;flex-direction:row}.vgetk-kn .btn-tonal .ic{width:20px;height:20px}
