@@ -700,7 +700,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   case "legOrd": { if(!L||!legDlg) return; const E=legE(L), i=E.findIndex(x=>x.id===legDlg.id), j=i+(+b.dataset.d); if(i<0||j<0||j>=E.length) return;
       [E[i],E[j]]=[E[j],E[i]]; legSpeichern(L); render(); legSkDlg(legDlg.id); return; }
   case "legPdf": legPdfMachen(); return;
-  case "legEti": legEtiDlg(); return;
+  case "legEti": LEG_ETI_AUS=new Set(); legEtiDlg(); return;
+  case "legEtiReihe": { const n=+b.dataset.v; if(LEG_ETI_AUS.has(n)) LEG_ETI_AUS.delete(n); else LEG_ETI_AUS.add(n); legEtiDlg(); return; }
+  case "legEtiAlle": { if(b.dataset.v==="1") LEG_ETI_AUS=new Set(); else { const L0=legAkt(); LEG_ETI_AUS=new Set(L0?legEtiStreifen(L0).map(st=>st.nr):[]); } legEtiDlg(); return; }
   case "legRech": if(legDlg&&legDlg.id) legRechDlg(legDlg.id); return;
   case "legRechQs": { if(!LR) return; LR.qs=+b.dataset.v; b.parentElement.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b)); legRechZeigen(); return; }
   case "legRechOk": legRechOk(); return;
@@ -891,16 +893,20 @@ function legEtiKarte(L){ if(typeof ecLbxs!=="function"||!legE(L).some(e=>e.art!=
     ${legEtiWahl()}
     <p class="meta">${ST.length===1?"Ein Streifen":`${ST.length} Streifen, je Reihe einer`} für den Brother P-touch · jedes Feld so breit wie das Gerät darunter. Gilt für diese Anlage.${legVoltaNr(L)?" Die Nummern stehen schon auf der volta-Abdeckung – Streifen mit Bezeichnung ins freie Feld unter der Reihe kleben.":""}</p>
     <button type="button" class="leg-eti-b" data-act="legEti">${icon("tag")}<span>Streifen drucken</span></button></section>`; }
-function legEtiDlg(){ const L=legAkt(); if(!L) return; const ST=legEtiStreifen(L);
+/* Auswahl beim Drucken (Max 16.12.2026): je Reihe an-/abwählen, damit nicht immer alle Streifen kommen. Gilt nur für den offenen Dialog. */
+let LEG_ETI_AUS=new Set();
+const legEtiGewaehlt=ST=>ST.filter(st=>!LEG_ETI_AUS.has(st.nr));
+function legEtiDlg(){ const L=legAkt(); if(!L) return; const ST=legEtiStreifen(L), nW=legEtiGewaehlt(ST).length;
   dialog("Beschriftungsstreifen",`<p class="ec-sub">Für die <b>Brother Pro Label Tool</b>-App (P-touch, z. B. PT-E560BT), Vorlage „Verteiler“.</p>
     ${legEtiWahl()}
-    <div class="lbl" style="margin-top:14px">Vorschau · ${ST.length} Streifen</div>
-    <div class="ec-baender leg-eti-l">${ST.map(st=>`<div class="ec-bd"><div class="ec-bd-k">Reihe ${st.nr} · ${st.te} TE · ${ecEtiMm(st.p,st.mm)} × ${st.p.band} mm</div><div class="leg-eti-v">${legEtiVorschau(st)}</div></div>`).join("")}</div>
+    <div class="leg-eti-wk"><span class="lbl">Drucken · ${nW} von ${ST.length} Streifen</span>${ST.length>1?`<button type="button" class="btn-text" data-act="legEtiAlle" data-v="${nW===ST.length?0:1}">${nW===ST.length?"Keine":"Alle"}</button>`:""}</div>
+    <div class="chips leg-eti-rw">${ST.map(st=>`<button type="button" class="chip" data-act="legEtiReihe" data-v="${st.nr}" aria-pressed="${!LEG_ETI_AUS.has(st.nr)}">Reihe ${st.nr}</button>`).join("")}</div>
+    <div class="ec-baender leg-eti-l">${ST.map(st=>`<div class="ec-bd leg-eti-r${LEG_ETI_AUS.has(st.nr)?" aus":""}" data-act="legEtiReihe" data-v="${st.nr}" role="button" tabindex="0" aria-pressed="${!LEG_ETI_AUS.has(st.nr)}"><div class="ec-bd-k">Reihe ${st.nr} · ${st.te} TE · ${ecEtiMm(st.p,st.mm)} × ${st.p.band} mm${LEG_ETI_AUS.has(st.nr)?" · wird nicht gedruckt":""}</div><div class="leg-eti-v">${legEtiVorschau(st)}</div></div>`).join("")}</div>
     ${ST.some(st=>st.klein)?`<p class="ec-hinweis">${icon("warn")}<span>Die Schrift wird sehr klein, weil ein Text auch zweizeilig kaum ins Feld passt. Bezeichnung kürzen, breiteres Band oder „Nur Symbol“ wählen.</span></p>`:""}
     <p class="meta" style="margin:8px 4px 0">Alle Felder einer Reihe in derselben Schriftgröße, lange Bezeichnungen zweizeilig. Je Reihe kommt eine Datei.</p>
     <details class="ec-eti-hilfe"><summary>So druckst du in der App</summary><ol><li>„Teilen“ tippen und „Pro Label Tool“ wählen – oder herunterladen und in der App unter „Öffnen“ laden.</li><li>Blöcke, Breiten und Texte sind schon eingestellt, nur noch drucken.</li><li>Streifen am Anfang der Reihe ansetzen – freie Plätze am Ende bleiben leer.</li></ol></details>`,
     `${/android/i.test(navigator.userAgent)?`<button class="btn-text" data-act="ecEtiApp">App öffnen</button>`:""}<span style="flex:1"></span><button class="btn-text" data-act="cancel">Schließen</button><button class="btn-text" data-act="legEtiLaden">Herunterladen</button><button class="btn-text" data-act="legEtiTeilen">Teilen</button>`,{breit:true}); }
-async function legEtiAusgeben(L,teilen){ const ST=legEtiStreifen(L); if(!ST.length){ toast("Nichts zu beschriften"); return; }
+async function legEtiAusgeben(L,teilen){ const alle=legEtiStreifen(L), ST=document.querySelector("#dlg:not([hidden]) .leg-eti-l")?legEtiGewaehlt(alle):alle; if(!ST.length){ toast(alle.length?"Keine Reihe ausgewählt":"Nichts zu beschriften"); return; }
   const F=await Promise.all(ST.map(async st=>{ const name=bbFs(`${L.titel||"Verteiler"} Reihe ${st.nr}`); return new File([ecLbxs(name,st.p,st.T,await legEtiBilder(st))],name+".lbxs",{type:"application/octet-stream"}); }));
   if(teilen&&navigator.canShare&&navigator.canShare({files:F})){ try{ await navigator.share({files:F,title:F.length===1?F[0].name:`Beschriftung ${L.titel||""}`.trim()}); return; }catch(e){ if(e&&e.name==="AbortError") return; } }
   F.forEach((f,i)=>setTimeout(()=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); },i*400));

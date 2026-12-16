@@ -104,7 +104,7 @@ window.__EVSE_CONFIG__={sync:false};
 
 ## Bugtest 16.12.2026
 
-- Bericht mit allen Funden (IDs U/V/B/G/E/D) liegt im Projektordner `bugtest/bericht.md`. Übersicht-Funde ab 1.97.439 behoben. EVSE-Funde ab 1.97.454 behoben (V5 nur Testumgebung; V10: „Mode std. RCD“ ist die Einstellung am Messgerät, Text seit 1.97.455 „am Messgerät Modus „std. RCD“ wählen“). Baustelle, Gebäudetechnik, Elio und Dunkelmodus ab 1.97.461 behoben (G7 und E3 kein Fehler; offen als Vorschlag an Max: B3, G6 Schriftgröße, G11). three.js liegt jetzt unter `vendor/` (kein cdnjs mehr).
+- Bericht mit allen Funden (IDs U/V/B/G/E/D) liegt im Projektordner `bugtest/bericht.md`. Übersicht-Funde ab 1.97.439 behoben. EVSE-Funde ab 1.97.454 behoben (V5 nur Testumgebung; V10: „Mode std. RCD“ ist die Einstellung am Messgerät, Text seit 1.97.455 „am Messgerät Modus „std. RCD“ wählen“). Baustelle, Gebäudetechnik, Elio und Dunkelmodus ab 1.97.461 behoben (G7 und E3 kein Fehler; Max 16.12.: B3 bleibt, G11 nur „·“ statt „—“ im Titel, G6 war vermutlich ein Test-Effekt – Gerätebilder kommen erst mit Anmeldung aus dem SharePoint). Beschriftungsstreifen: Reihen beim Drucken an-/abwählbar (1.97.464). three.js liegt jetzt unter `vendor/` (kein cdnjs mehr).
 - **Neue Bereiche oder Dienste → mitziehen:** Liste „Entwicklung der Apps“ (`ENTWICKLUNG` + `ENTW_STAND` in `src/start.html`)
   und die Datenschutzseite (`datenschutzView` in `src/profil.js`, jeder fremde Server gehört dort hinein).
 - Fehlertexte des Browsers („Failed to fetch“ …) nie roh zeigen: `syncFehlerText()` in `src/profil.js`.
