@@ -31,7 +31,16 @@
     html.elio-seite.elio-tast .elio-panel .elio-fuss{padding-bottom:0}
     /* Tastatur offen: Eingabefeld genau so breit wie die Leiste mit Pfeilen/Haken darunter (gemessen 20 pt Rand statt 12) – Max 16.12.2026 */
     html.elio-iphone.elio-seite .elio-panel .elio-fuss{transition:padding .22s cubic-bezier(.5,.5,.5,1)}
-    html.elio-iphone.elio-seite.elio-tast .elio-panel .elio-fuss{padding-left:20px;padding-right:20px}
+    /* Max 16.12.2026: bei offener Tastatur so breit wie die Tastatur (vorher 20 pt Rand – zu wenig Platz) */
+    html.elio-iphone.elio-seite.elio-tast .elio-panel .elio-fuss{padding-left:6px;padding-right:6px}
+    /* Hinweis-Zeile statt Platzhalter (iPhone): gleitet beim Wechsel weich; weg, sobald im Feld etwas steht */
+    html.elio-iphone #elio-ein::placeholder{color:transparent}
+    html.elio-iphone #elio-panel .elio-pill{position:relative}
+    #elio-panel .elio-phw{position:absolute;height:1.4em;overflow:hidden;pointer-events:none;color:var(--on-sv);transition:opacity .15s}
+    #elio-panel .elio-phw>span{position:absolute;left:0;right:0;top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .32s ease}
+    #elio-panel .elio-phw>span.rein{transform:translateY(70%);opacity:0;transition:none}
+    #elio-panel .elio-phw>span.raus{transform:translateY(-70%);opacity:0}
+    #elio-ein:not(:placeholder-shown)+.elio-phw,.elio-pill.rec>.elio-phw{opacity:0}
     html.elio-seite .elio-back{display:none!important}
     /* fest über den ganzen Bildschirm statt 100dvh: im Home-Bildschirm-Modus rechnet iOS 100dvh um die Statusleiste (48 pt) zu kurz (Max 16.12.2026).
        Bei offener Tastatur setzt elioVP() oben/Höhe auf den sichtbaren Bereich. */
