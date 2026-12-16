@@ -1202,7 +1202,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     const c=document.getElementById("elio-call"); if(c) c.classList.toggle("keys",ELIO.call.keys);
     const btn=document.getElementById("elio-callkeysbtn"), lab=document.getElementById("elio-callkeyslab");
     if(btn) btn.classList.toggle("an",ELIO.call.keys); if(lab) lab.textContent=ELIO.call.keys?"Ausblenden":"Tasten";
-    ELIO.call.code=""; elioKeyDisp(); }
+    elioKeyDisp(); }   /* Getipptes bleibt beim Aus- und Einblenden erhalten (Max 16.12.2026) */
   function elioKeyDisp(){ const d=document.getElementById("elio-keysdisp"); if(d) d.textContent=ELIO.call.code||""; }
   function elioKey(k){ if(!ELIO.call||!k) return; ELIO.call.code=((ELIO.call.code||"")+k).slice(-20); elioKeyDisp();
     const fn=ELIO_CODES[ELIO.call.code]; if(typeof fn==="function"){ try{ fn(); }catch(e){} ELIO.call.code=""; elioKeyDisp(); } }
