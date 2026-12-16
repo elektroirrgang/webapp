@@ -178,7 +178,7 @@ async function kalLaden(erzwingen,bereich){ if(typeof demoAn==="function"&&demoA
   }catch(e){ if(e.verbinden){ try{ localStorage.setItem(KAL_NEIN,String(Date.now())); }catch(_){} } else KAL.fehler=navigator.onLine?(e.message||"Kalender nicht erreichbar"):"Offline – zuletzt geladener Stand"; }
   KAL.lade=false;
   /* nur neu zeichnen, wenn sich etwas geändert hat */
-  if(JSON.stringify([KAL.fehler,KAL.verbinden,KAL.ev.length,KAL.am])!==vorher&&(nav.v==="kalender"||nav.v==="start"||nav.v==="auftraege")) (typeof softRender==="function"?softRender:render)(); }
+  if(JSON.stringify([KAL.fehler,KAL.verbinden,KAL.ev.length,KAL.am])!==vorher&&(nav.v==="kalender"||nav.v==="start")) (typeof softRender==="function"?softRender:render)(); }
 /* --- Darstellung --- */
 const kalFarbe=e=>e.q==="auftrag"?"kal-a":e.q==="firma"?"kal-g":e.q==="eigen"||e.q==="frist"?"kal-c":e.frei?"kal-f":e.teams?"kal-t":"kal-o";
 const kalCV=e=>e&&e.farbe?`--c:${e.farbe};`:"";

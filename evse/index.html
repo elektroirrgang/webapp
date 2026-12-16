@@ -54,7 +54,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.478">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.479">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -2147,7 +2147,7 @@ body.tour-an .snackbar{display:none}
 .wu-q{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;background:var(--sc-high);color:var(--on-sv);margin-bottom:6px}.wu-q.ki{background:var(--pc);color:var(--on-pc)}
 .wu-ki{height:36px}
 /* ===== Kalender ===== */
-.kal-seite,.ist-woche,.wg,#dlg{--kal-o:var(--pc);--kal-on-o:var(--on-pc);--kal-a:color-mix(in srgb,#3b6fd8 24%,var(--surface));--kal-on-a:var(--on-surface);--kal-g:color-mix(in srgb,#2e9b5b 26%,var(--surface));--kal-on-g:var(--on-surface)}
+.kal-seite,.wg,#dlg{--kal-o:var(--pc);--kal-on-o:var(--on-pc);--kal-a:color-mix(in srgb,#3b6fd8 24%,var(--surface));--kal-on-a:var(--on-surface);--kal-g:color-mix(in srgb,#2e9b5b 26%,var(--surface));--kal-on-g:var(--on-surface)}
 .kal-li.kal-g,.kal-ev.kal-g,.kal-mev.kal-g{background:var(--kal-g);color:var(--kal-on-g)}
 .kal-firma-h{display:none;margin:4px 4px 0}.kal-art-firma .kal-firma-h{display:block}.kal-art-firma .kal-mit-w{display:none}
 .kal-seite.kal-s-woche,.kal-seite.kal-s-monat{max-width:none}
@@ -2201,9 +2201,9 @@ body.tour-an .snackbar{display:none}
 .kal-dz{display:flex;gap:12px;align-items:flex-start;margin:0 0 10px;font-size:15px}.kal-dz .ic{width:20px;height:20px;flex:none;color:var(--on-sv);margin-top:1px}
 .kal-dn{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sc);border-radius:14px;padding:12px 14px;margin:6px 0 0;font-size:14px}
 /* Teams-Besprechungen (Max 11.12.2026): eigene Farbe im Kalender, Karte mit „In Teams öffnen“ */
-.kal-seite,.ist-woche,.wg,#dlg,.kal-pop{--kal-tf:#5B5FC7;--kal-t:color-mix(in srgb,#5B5FC7 24%,var(--surface));--kal-on-t:var(--on-surface)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.kal-seite,.ist-woche,.wg,#dlg,.kal-pop){--kal-tf:#9EA2FF;--kal-t:color-mix(in srgb,#7B80E8 44%,var(--surface))}}
-:root[data-theme="dark"] :is(.kal-seite,.ist-woche,.wg,#dlg,.kal-pop){--kal-tf:#9EA2FF;--kal-t:color-mix(in srgb,#7B80E8 44%,var(--surface))}
+.kal-seite,.wg,#dlg,.kal-pop{--kal-tf:#5B5FC7;--kal-t:color-mix(in srgb,#5B5FC7 24%,var(--surface));--kal-on-t:var(--on-surface)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.kal-seite,.wg,#dlg,.kal-pop){--kal-tf:#9EA2FF;--kal-t:color-mix(in srgb,#7B80E8 44%,var(--surface))}}
+:root[data-theme="dark"] :is(.kal-seite,.wg,#dlg,.kal-pop){--kal-tf:#9EA2FF;--kal-t:color-mix(in srgb,#7B80E8 44%,var(--surface))}
 .kal-li.kal-t,.kal-ev.kal-t,.kal-mev.kal-t{background:var(--kal-t);color:var(--kal-on-t)}
 .kal-punkt.kal-t,.kal-fd.kal-t,.kal-lbar.kal-t,.kp-n .kp-q.kal-t{background:#5B5FC7}
 .kal-teams{background:color-mix(in srgb,var(--kal-tf,#5B5FC7) 13%,var(--sc));border-radius:16px;padding:12px;margin:10px 0 4px;display:flex;flex-direction:column;gap:10px}
@@ -4554,7 +4554,7 @@ html.hat-sbleiste::after{display:none!important}
 .vg-sicht .chip .pav,.vg-sicht .chip .av{width:28px;height:28px;font-size:11px}
 .vg-sicht .chip[aria-pressed="true"]{background:var(--sec-c)!important;color:var(--on-sec-c)}
 
-.mw{display:flex;flex-direction:column;gap:18px;max-width:980px}
+.mw{display:flex;flex-direction:column;gap:18px}
 .mw-th{display:flex;align-items:baseline;gap:10px;margin:0 4px 8px}.mw-th b{font-size:17px}.mw-th span{color:var(--on-sv);font-size:14px}
 .mw-th i{font-style:normal;font-size:12px;font-weight:700;padding:2px 10px;border-radius:10px;background:var(--pc);color:var(--on-pc)}
 .mw-leer{margin:0;padding:14px 18px;border-radius:20px;background:var(--sc-low);color:var(--on-sv);font-size:14px}
@@ -4583,6 +4583,9 @@ html.hat-sbleiste::after{display:none!important}
 .ms-uhr .ms-f{background:none}.ms-uhr span{position:absolute;right:6px;transform:translateY(-1px);font-size:11px;color:var(--on-sv)}
 .ms-b{position:absolute;left:4px;right:4px;border-radius:10px;padding:5px 8px;background:var(--vg-termin);color:var(--vg-termin-t);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;gap:1px;font-size:12px}
 .ms-b b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ms-b span{opacity:.85;overflow:hidden}.ms-b.zu{opacity:.55}
+/* Meine Aufträge am Handy/iPad hochkant: Knöpfe unter den Inhalt, Uhrzeit über den Kunden */
+@media (max-width:743px){.mw-k{flex-direction:column;align-items:stretch;padding:4px 4px 12px}.mw-auf{flex-direction:column;gap:4px;padding:12px}.mw-zeit{width:auto;font-size:14px;color:var(--primary)}.mw-kn{padding:0 12px;flex-wrap:wrap}.mw-b{flex:1;justify-content:center}.mw-b.rot{flex-basis:100%}}
+@media (max-width:743px){.ist-meine .bib-kopf{flex-wrap:wrap}.ist-meine .bib-kopf .search{flex:1 1 100%}.ist-meine .bib-kopf .pt-kn{order:2}}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
@@ -7658,7 +7661,7 @@ const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen
 /* V3: „Fällig“ steht nicht in der Leiste (über die Start-Kacheln) – deshalb auch nicht in „Reihenfolge der Leiste“ / „Start mit“ */
 const topdest=()=>TOPDEST.filter(d=>d[0]!=="faellig"&&((d[0]!=="katalog"&&d[0]!=="produkte")||DESK.matches));
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.478 · 16.12.2026";
+const APP_VERSION="1.97.479 · 16.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
