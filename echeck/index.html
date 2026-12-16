@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.426">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.427">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -13438,12 +13438,22 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     for(let i=B.length;i<A.length;i++) A[i].remove(); }
   /* Eigene Scrollbewegung merken (Finger, Mausrad): solange darf das Schreiben den Chat nicht nach unten ziehen */
   ["touchstart","touchmove","wheel"].forEach(ev=>document.addEventListener(ev,e=>{ if(e.target&&e.target.closest&&e.target.closest("#elio-body")) ELIO._handT=Date.now(); },{passive:true,capture:true}));
+  /* Mitlesen beim Schreiben (Max 16.12.2026: „soll ganz easy nachsliden, ohne zu hüpfen“): statt bei jedem Wort hart ans Ende zu springen,
+     gleitet der Chat in jedem Bild ein Stück zum Ende. Wer selbst hochscrollt, wird losgelassen; wieder unten angekommen, läuft es weiter mit. */
+  function elioFolge(ms){ ELIO._folgt=true; ELIO._folgBis=Date.now()+(ms||400); if(ELIO._folgRAF) return;
+    const f=()=>{ const b=document.getElementById("elio-body"); if(!b||!ELIO._folgt||(!ELIO.streamt&&Date.now()>ELIO._folgBis)){ ELIO._folgRAF=0; return; }
+      const d=b.scrollHeight-b.clientHeight-b.scrollTop; if(d>0.5) b.scrollTop+=Math.min(d,Math.max(1,d*0.16)); ELIO._folgRAF=requestAnimationFrame(f); };
+    ELIO._folgRAF=requestAnimationFrame(f); }
   function elioStream(m){ const worte=String(m.voll).split(/(\s+)/); let i=0; elioDotSag("Schreibt …");
-    ELIO._streamStopp=false; setTimeout(elioArbeitet,0);
+    ELIO._streamStopp=false; ELIO._folgt=true; setTimeout(elioArbeitet,0);
     const schritt=()=>{ const e=document.getElementById("elio-stream"); if(ELIO._streamStopp){ ELIO._streamStopp=false; i=worte.length; }
       if(!e){ m.text=m.voll; m.streaming=false; ELIO.streamt=false; return; }
-      if(i>=worte.length){ m.text=m.voll; m.streaming=false; ELIO.streamt=false; elioArbeitet(); elioBody(); elioRunter(); elioDotSag((m.ausgaben&&m.ausgaben.length)?"Fertig – rechts im Seitenbereich":"Fertig",1800); elioDotSetz(); return; }
-      const b=document.getElementById("elio-body"), selbst=Date.now()-(ELIO._handT||0)<1500, unten=!selbst&&(!b||b.scrollHeight-b.scrollTop-b.clientHeight<90);   /* wer hochgescrollt hat oder gerade selbst scrollt, wird nicht runtergerissen (Max 13.12.2026: Chat „zittert“ beim Scrollen während Elio schreibt) */
+      if(i>=worte.length){ m.text=m.voll; m.streaming=false; ELIO.streamt=false; elioArbeitet();
+        /* fertig: Stelle halten und die paar Punkte für die Knopfzeile nachgleiten statt ans Ende zu springen */
+        { const b0=document.getElementById("elio-body"), mit=!!ELIO._folgt, st=b0?b0.scrollTop:0; elioBody(); const b1=document.getElementById("elio-body");
+          if(mit&&b1){ b1.scrollTop=st; elioFolge(900); elioFussBeob(); } else if(!mit) elioRunterKnopf(); }
+        elioDotSag((m.ausgaben&&m.ausgaben.length)?"Fertig – rechts im Seitenbereich":"Fertig",1800); elioDotSetz(); return; }
+      const b=document.getElementById("elio-body"), selbst=Date.now()-(ELIO._handT||0)<1500, nah=!b||b.scrollHeight-b.scrollTop-b.clientHeight<90, unten=selbst?false:(nah||!!ELIO._folgt); if(selbst&&!nah) ELIO._folgt=false;   /* wer hochgescrollt hat oder gerade selbst scrollt, wird nicht runtergerissen (Max 13.12.2026: Chat „zittert“ beim Scrollen während Elio schreibt) */
       m.text+=worte[i++];
       /* Rechenkarte steht sofort ganz da – nicht mittippen (Max 11.12.2026: „10 Sekunden warten, bis die ganze Zeichnung da ist, macht keinen Sinn“) */
       const inRk=()=>{ const t=m.text, f=t.split("```").length-1; return f%2===1&&/^(rechnung|elio-ui)/i.test(t.slice(t.lastIndexOf("```")+3)); };
@@ -13455,7 +13465,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
           for(;k<Z.length;k++){ if(k>0&&!/^\s*\|/.test(Z[k])) break; end+=Z[k].length+(k<Z.length-1?1:0); }
           let acc=t.length; while(i<worte.length&&acc<end){ acc+=worte[i].length; m.text+=worte[i++]; } } }
       let tx=e.firstElementChild; if(!tx||!tx.classList.contains("elio-txt")){ e.innerHTML=`<div class="elio-txt"></div>`; tx=e.firstElementChild; }
-      elioAbgleichDom(tx,elioAbsatz(m.text)); if(unten) elioRunter(); else elioRunterKnopf();
+      elioAbgleichDom(tx,elioAbsatz(m.text)); if(unten) elioFolge(); else elioRunterKnopf();
       setTimeout(schritt,22+Math.random()*45); };
     schritt(); }
   /* „Elio fragen“ hängt die gemeinte Stelle als Block „[Tabelle „…“ · …]“ an die Frage. Elio bekommt ihn mit, im Chat steht nur die Frage
@@ -20032,7 +20042,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.426 · 16.12.2026";
+const APP_VERSION="1.97.427 · 16.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
