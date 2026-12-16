@@ -54,7 +54,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.477">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.478">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -2588,7 +2588,7 @@ body.tour-an .snackbar{display:none}
 .wu-q{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;background:var(--sc-high);color:var(--on-sv);margin-bottom:6px}.wu-q.ki{background:var(--pc);color:var(--on-pc)}
 .wu-ki{height:36px}
 /* ===== Kalender ===== */
-.kal-seite,.wg,#dlg{--kal-o:var(--pc);--kal-on-o:var(--on-pc);--kal-a:color-mix(in srgb,#3b6fd8 24%,var(--surface));--kal-on-a:var(--on-surface);--kal-g:color-mix(in srgb,#2e9b5b 26%,var(--surface));--kal-on-g:var(--on-surface)}
+.kal-seite,.ist-woche,.wg,#dlg{--kal-o:var(--pc);--kal-on-o:var(--on-pc);--kal-a:color-mix(in srgb,#3b6fd8 24%,var(--surface));--kal-on-a:var(--on-surface);--kal-g:color-mix(in srgb,#2e9b5b 26%,var(--surface));--kal-on-g:var(--on-surface)}
 .kal-li.kal-g,.kal-ev.kal-g,.kal-mev.kal-g{background:var(--kal-g);color:var(--kal-on-g)}
 .kal-firma-h{display:none;margin:4px 4px 0}.kal-art-firma .kal-firma-h{display:block}.kal-art-firma .kal-mit-w{display:none}
 .kal-seite.kal-s-woche,.kal-seite.kal-s-monat{max-width:none}
@@ -2642,9 +2642,9 @@ body.tour-an .snackbar{display:none}
 .kal-dz{display:flex;gap:12px;align-items:flex-start;margin:0 0 10px;font-size:15px}.kal-dz .ic{width:20px;height:20px;flex:none;color:var(--on-sv);margin-top:1px}
 .kal-dn{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sc);border-radius:14px;padding:12px 14px;margin:6px 0 0;font-size:14px}
 /* Teams-Besprechungen (Max 11.12.2026): eigene Farbe im Kalender, Karte mit „In Teams öffnen“ */
-.kal-seite,.wg,#dlg,.kal-pop{--kal-tf:#5B5FC7;--kal-t:color-mix(in srgb,#5B5FC7 24%,var(--surface));--kal-on-t:var(--on-surface)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.kal-seite,.wg,#dlg,.kal-pop){--kal-tf:#9EA2FF;--kal-t:color-mix(in srgb,#7B80E8 44%,var(--surface))}}
-:root[data-theme="dark"] :is(.kal-seite,.wg,#dlg,.kal-pop){--kal-tf:#9EA2FF;--kal-t:color-mix(in srgb,#7B80E8 44%,var(--surface))}
+.kal-seite,.ist-woche,.wg,#dlg,.kal-pop{--kal-tf:#5B5FC7;--kal-t:color-mix(in srgb,#5B5FC7 24%,var(--surface));--kal-on-t:var(--on-surface)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.kal-seite,.ist-woche,.wg,#dlg,.kal-pop){--kal-tf:#9EA2FF;--kal-t:color-mix(in srgb,#7B80E8 44%,var(--surface))}}
+:root[data-theme="dark"] :is(.kal-seite,.ist-woche,.wg,#dlg,.kal-pop){--kal-tf:#9EA2FF;--kal-t:color-mix(in srgb,#7B80E8 44%,var(--surface))}
 .kal-li.kal-t,.kal-ev.kal-t,.kal-mev.kal-t{background:var(--kal-t);color:var(--kal-on-t)}
 .kal-punkt.kal-t,.kal-fd.kal-t,.kal-lbar.kal-t,.kp-n .kp-q.kal-t{background:#5B5FC7}
 .kal-teams{background:color-mix(in srgb,var(--kal-tf,#5B5FC7) 13%,var(--sc));border-radius:16px;padding:12px;margin:10px 0 4px;display:flex;flex-direction:column;gap:10px}
@@ -4994,7 +4994,7 @@ html.hat-sbleiste::after{display:none!important}
 .vg-sicht .chip{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 4px}
 .vg-sicht .chip .pav,.vg-sicht .chip .av{width:28px;height:28px;font-size:11px}
 .vg-sicht .chip[aria-pressed="true"]{background:var(--sec-c)!important;color:var(--on-sec-c)}
-.pt-p.ich{background:color-mix(in srgb,var(--primary) 8%,var(--sc-low));border-radius:14px}
+
 .mw{display:flex;flex-direction:column;gap:18px;max-width:980px}
 .mw-th{display:flex;align-items:baseline;gap:10px;margin:0 4px 8px}.mw-th b{font-size:17px}.mw-th span{color:var(--on-sv);font-size:14px}
 .mw-th i{font-style:normal;font-size:12px;font-weight:700;padding:2px 10px;border-radius:10px;background:var(--pc);color:var(--on-pc)}
@@ -19819,7 +19819,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.477 · 16.12.2026";
+const APP_VERSION="1.97.478 · 16.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -24814,7 +24814,7 @@ const VG_PC=matchMedia("(min-width:1024px)"), vgWide=()=>typeof WIDE!=="undefine
 /* Tabelle nur ab Laptop-Breite – darunter fällt sie auf Tafel (iPad) bzw. Liste (Handy) zurück */
 /* PC (16.12.2026, Max): Liste gibt es am großen Bildschirm nicht; Standard fürs Büro die Tafel, für Mitarbeiter die Plantafel */
 const vgDesk=()=>typeof DESK!=="undefined"&&DESK.matches&&VG_PC.matches;
-const vgAnsicht=()=>{ let a=META.vgAnsicht||(vgDesk()?(anfVerw()?"tafel":"plan"):VG_PC.matches?"tabelle":vgWide()?"tafel":"liste"); if(a==="liste"&&vgDesk()) a=anfVerw()?"tafel":"plan"; if(["tabelle","plan","woche","stunden"].includes(a)&&!VG_PC.matches) a=vgWide()?"tafel":"liste"; return a; };
+const vgAnsicht=()=>{ let a=META.vgAnsicht||(vgDesk()?(anfVerw()?"tafel":"plan"):VG_PC.matches?"tabelle":vgWide()?"tafel":"liste"); if(a==="liste"&&vgDesk()) a=anfVerw()?"tafel":"plan"; if(a==="stunden") a="woche"; if(["tabelle","plan","woche"].includes(a)&&!VG_PC.matches) a=vgWide()?"tafel":"liste"; return a; };
 /* Zuständig: mehrere Personen möglich (v.zustAlle); v.zust bleibt die erste – für ältere App-Stände auf anderen Geräten */
 const vgZustL=v=>Array.isArray(v.zustAlle)?v.zustAlle.filter(Boolean):(v.zust?[v.zust]:[]);
 const vgZustIch=v=>vgZustL(v).some(p=>vgIstIch(p));
@@ -24894,7 +24894,7 @@ function vgTafel(L){
     return `<section class="vs" data-i="${i}"><div class="vs-k"><i class="vs-d s${i}"></i><b>${t}</b><span>${C.length}</span></div><div class="vs-l">${C.map(vgTKarte).join("")||`<p class="vs-leer">${i===0?"Neue Anrufe landen hier":"Leer"}</p>`}</div>
       ${i===0?`<button class="vs-neu" data-act="vgNeu">${icon("add")}Vorgang hinzufügen</button>`:""}
       ${i===4?`<button class="btn-text vs-mehr" data-act="vgZurListe" data-v="erledigt">Alle erledigten${icon("chev")}</button>`:""}</section>`; }).join("")}</div>`; }
-function vgListe(){ const tafel=vgAnsicht()==="tafel"; if(vgAnsicht()==="plan") return ptAnsicht(); if(vgAnsicht()==="woche") return vgMwWoche(); if(vgAnsicht()==="stunden") return vgMwStunden();
+function vgListe(){ const tafel=vgAnsicht()==="tafel"; if(vgAnsicht()==="plan") return ptAnsicht(); if(vgAnsicht()==="woche") return vgKalWoche();
   if(vgAnsicht()==="tabelle"){ const L=vgGefiltert(vgKListe(vgKAkt())); return fInfo("vg",L.length,"Auftrag","Aufträge")+vgTabelle(L); }
   if(tafel){ const L=vgGefiltert(vgAlle()); return fInfo("vg",L.length,"Auftrag","Aufträge")+vgTafel(L); }
   const f=META.vgF||"offen", L=vgGefiltert(vgFilter(f));
@@ -24909,13 +24909,13 @@ function vorgaengeView(){ vgAbgleich();
   const ans=vgAnsicht(), tafel=ans!=="liste", f=META.vgF||"offen", n=x=>vgFilter(x).length, w=fW("vg","wer"), kAkt=vgKAkt();
   const chips=tafel?`<div class="chips vg-chips"><button class="chip" data-act="vgWer" data-v="alle" aria-pressed="${w==="alle"}">Alle</button><button class="chip" data-act="vgWer" data-v="mein" aria-pressed="${w==="mein"}">Meine</button><button class="chip" data-act="vgWer" data-v="zust" aria-pressed="${w==="zust"}">Mir zugewiesen</button><button class="chip" data-act="vgDr" aria-pressed="${fW("vg","dr")==="ja"}">Nur dringende</button>${ans==="tabelle"?`<span class="vg-chsp"></span><button class="chip" data-act="vgK" data-v="erledigt" aria-pressed="${kAkt==="erledigt"}">Erledigt</button><button class="chip" data-act="vgK" data-v="abgelehnt" aria-pressed="${kAkt==="abgelehnt"}">Abgelehnt</button>`:""}</div>`
     :`<div class="chips vg-chips">${VG_F.map(([k,t])=>`<button class="chip" data-act="vgFilter" data-v="${k}" aria-pressed="${f===k}">${esc(t)}${k==="erledigt"||k==="abgelehnt"?"":`<span class="chip-n">${n(k)}</span>`}</button>`).join("")}</div>`;
-  const wo=["plan","woche","stunden"].includes(ans), kopf=`<div class="bib-kopf">${wo?ptNav():""}${searchBar(typeof WIDE!=="undefined"&&!WIDE.matches?"Kunde, Anliegen":"Kunde, Anliegen, SCC-Nr., Person",fKnopf("vg")).replace(/<\/div>$/,`<button type="button" class="such-f such-ans" data-act="ansMenue" aria-label="Ansicht wechseln" title="Ansicht">${icon(ans==="tafel"?"vgTafel":ans==="tabelle"?"vgTabelle":ans==="plan"?"vgPlan":"vgListe")}</button></div>`)}<div class="seg ans-seg" role="group" aria-label="Ansicht">${VG_PC.matches?`<button data-act="vgAnsicht" data-v="tabelle" aria-pressed="${ans==="tabelle"}" title="Tabelle">${icon("vgTabelle")}</button>`:""}<button data-act="vgAnsicht" data-v="tafel" aria-pressed="${ans==="tafel"}" title="Tafel">${icon("vgTafel")}</button>${vgDesk()?"":`<button data-act="vgAnsicht" data-v="liste" aria-pressed="${ans==="liste"}" title="Liste">${icon("vgListe")}</button>`}${VG_PC.matches?`<button data-act="vgAnsicht" data-v="plan" aria-pressed="${ans==="plan"}" title="Plantafel">${icon("vgPlan")}</button><button data-act="vgAnsicht" data-v="woche" aria-pressed="${ans==="woche"}" title="Meine Woche (Mitarbeiter)">${icon("vgListe")}</button><button data-act="vgAnsicht" data-v="stunden" aria-pressed="${ans==="stunden"}" title="Stunden (Mitarbeiter)">${icon("kalWoche")}</button>`:""}</div></div>`;
+  const wo=["plan","woche"].includes(ans), kopf=`<div class="bib-kopf">${wo?ptNav():""}${searchBar(typeof WIDE!=="undefined"&&!WIDE.matches?"Kunde, Anliegen":"Kunde, Anliegen, SCC-Nr., Person",fKnopf("vg")).replace(/<\/div>$/,`<button type="button" class="such-f such-ans" data-act="ansMenue" aria-label="Ansicht wechseln" title="Ansicht">${icon(ans==="tafel"?"vgTafel":ans==="tabelle"?"vgTabelle":ans==="plan"?"vgPlan":"vgListe")}</button></div>`)}<div class="seg ans-seg" role="group" aria-label="Ansicht">${VG_PC.matches?`<button data-act="vgAnsicht" data-v="tabelle" aria-pressed="${ans==="tabelle"}" title="Tabelle">${icon("vgTabelle")}</button>`:""}<button data-act="vgAnsicht" data-v="tafel" aria-pressed="${ans==="tafel"}" title="Tafel">${icon("vgTafel")}</button>${vgDesk()?"":`<button data-act="vgAnsicht" data-v="liste" aria-pressed="${ans==="liste"}" title="Liste">${icon("vgListe")}</button>`}${VG_PC.matches?`<button data-act="vgAnsicht" data-v="plan" aria-pressed="${ans==="plan"}" title="Plantafel">${icon("vgPlan")}</button><button data-act="vgAnsicht" data-v="woche" aria-pressed="${ans==="woche"}" title="Woche">${icon("kalWoche")}</button>`:""}</div></div>`;
   const mlN=vgAlle().some(x=>x.rahmen)?mlAlleOffen().length:-1;
   const mlChip=mlN>=0?`<button class="chip ml-chip" data-act="vgMlZuSeite">Meldungen<span class="chip-n">${mlN}</span></button>`:"";
   const v=VG_SEL&&DB.vorgaenge.get(VG_SEL); if(VG_SEL&&(!v||v.deleted)) VG_SEL=null;
   if(!vgAlle().length) return `<div class="narrow vg">${kopf}<div class="empty bib-leer">${icon("vgTafel")}<h2>Noch keine Aufträge</h2><p>Kommt ein Anruf rein: ${typeof WIDE!=="undefined"&&!WIDE.matches?"auf „+ Vorgang“ tippen":"„N“ drücken oder auf „+ Vorgang“"} – Kunde und Anliegen eintragen, fertig. Danach wandert die Karte von links nach rechts: Neu, beim Büro, beauftragt, geplant, erledigt.</p></div></div>`;
   if(ans==="tabelle") vgMarkAufraeumen();
-  return `<div class="narrow vg${VG_SEL?" mit-panel":""}${ans==="tafel"?" ist-tafel":""}${ans==="tabelle"?" ist-tabelle":""}${ans==="plan"?" ist-plan":""}${ans==="woche"||ans==="stunden"?" ist-mw":""}">${kopf}${wo?vgSichtChips():mlChip?chips.replace(/<\/div>$/,mlChip+"</div>"):chips}<div id="res">${vgListe()}</div></div>${VG_SEL&&v?vgPanel(v):""}${ans==="tabelle"?vgLeiste():""}`; }
+  return `<div class="narrow vg${VG_SEL?" mit-panel":""}${ans==="tafel"?" ist-tafel":""}${ans==="tabelle"?" ist-tabelle":""}${ans==="plan"?" ist-plan":""}${ans==="woche"?" ist-woche":""}">${kopf}${ans==="plan"?"":ans==="woche"?chips.replace(/<button class="chip" data-act="vgWer" data-v="zust"[^>]*>Mir zugewiesen<\/button>/,""):mlChip?chips.replace(/<\/div>$/,mlChip+"</div>"):chips}<div id="res">${vgListe()}</div></div>${VG_SEL&&v?vgPanel(v):""}${ans==="tabelle"?vgLeiste():""}`; }
 /* ===== Seitenleiste: alles zu einem Auftrag ===== */
 function vgVerlauf(v){ const E=[];
   VG_S.forEach(([k,t],i)=>{ const s=v.s&&v.s[k]; if(s) E.push({at:s.at||0,html:`<div class="vv-e schritt"><i class="vv-p s${i}"></i><div><b>${esc(k==="anruf"&&s.vorOrt?"Vor Ort gemeldet":VG_T[i])}</b><span>${esc((s.wer&&s.wer.name)||"–")} · ${esc(vgZeit(s.at))}${k==="auftrag"&&s.nr?` · SCC ${esc(s.nr)}`:""}${k==="termin"&&s.datum?` · ${esc(deDate(s.datum))}${s.zeit?` ${esc(s.zeit)} Uhr`:""}${s.mit?` · ${esc(s.mit)}`:""}`:""}</span></div>${istBuero()&&k!=="anruf"?`<button class="vv-z" data-act="vgZurueck" data-id="${esc(v.id)}" data-k="${k}" title="Zurücknehmen">${icon("back")}</button>`:""}</div>`}); });
@@ -25041,7 +25041,6 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   else if(a==="vgPtWoche"){ const d=+b.dataset.v; META.ptWoche=d?(META.ptWoche||0)+d:0; metaSave(); render(); }
   else if(a==="vgPtOffen"){ PT_SEL=PT_SEL===b.dataset.id?null:b.dataset.id; render(); }
   else if(a==="vgPtZelle"){ if(PT_SEL) ptPlanen(PT_SEL,b.dataset.d,b.dataset.mail); else if(b.dataset.id){ VG_SEL=b.dataset.id; render(); } }
-  else if(a==="vgSicht"){ META.vgSicht=b.dataset.v; metaSave(); render(); }
   else if(a==="vgAnsicht"){ if(vgAnsicht()!==b.dataset.v){ META.vgAnsicht=b.dataset.v; metaSave(); render(); } }
   else if(a==="vgWer"){ fSet("vg","wer",b.dataset.v); render(); }
   else if(a==="vgDr"){ fSet("vg","dr",fW("vg","dr")==="ja"?"alle":"ja"); render(); }
@@ -25491,14 +25490,14 @@ function ptChip(v,von){ const t=v.s.termin, st=vgStufe(v), E=vgEtiketten(v)[0];
 function ptAnsicht(){ const T=ptTage(), iso=T.map(ptIso), heute=today(), q=String(query||"").trim().toLowerCase();
   const L=live("vorgaenge").filter(v=>v.typ!=="meldung"&&!v.abgelehnt&&v.s&&v.s.termin&&iso.includes(v.s.termin.datum)&&(!q||suPasst(q,vgKunde(v),v.anliegen)));
   const lk=m=>String(m.mail).toLowerCase(), hatT=m=>L.some(v=>mitListe(v.s.termin).some(p=>p.mail===lk(m)));
-  const sicht=vgSichtMail(), leute=team().filter(m=>m.mail&&m.status!=="weg"&&(ptZeigen(m)||hatT(m))).sort((a,b)=>(lk(b)===sicht)-(lk(a)===sicht));
+  const leute=team().filter(m=>m.mail&&m.status!=="weg"&&(ptZeigen(m)||hatT(m)));
   const offen=vgGefiltert(live("vorgaenge").filter(v=>v.typ!=="meldung"&&!v.abgelehnt&&!vgZu(v)&&!v.rahmen&&vgStufe(v)===2));
   const zelle=(m,d)=>{ const tag=ptIso(d), C=L.filter(v=>v.s.termin.datum===tag&&(m?mitListe(v.s.termin).some(p=>p.mail===lk(m)):!mitListe(v.s.termin).some(p=>p.mail&&leute.some(x=>lk(x)===p.mail))));
     const ab=m&&(typeof abwAm==="function"?abwAm(m.mail,tag):null), sch=m&&typeof schuleAm==="function"&&schuleAm(m,d);
     const zu=ab?(typeof ABW_ART!=="undefined"&&(typeof stGrund!=="function"||stGrund(m.mail))?ABW_ART[ab.art]||"Abwesend":"Nicht da"):sch?"Berufsschule":"";
     return `<div class="pt-z${tag===heute?" heute":""}${zu?" weg":""}${PT_SEL&&!zu?" ziel":""}" data-act="vgPtZelle" data-d="${tag}" data-mail="${m?esc(m.mail):""}">${zu?`<span class="pt-weg">${esc(zu)}</span>`:""}${C.map(v=>ptChip(v,m?lk(m):"")).join("")}${PT_SEL&&!zu&&!C.length?`<span class="pt-hier" title="Hier einplanen">${icon("add")}</span>`:""}</div>`; };
   const ohne=T.some(d=>L.some(v=>v.s.termin.datum===ptIso(d)&&!mitListe(v.s.termin).some(p=>p.mail&&leute.some(x=>lk(x)===p.mail))));
-  const zeile=(m)=>`<div class="pt-p${m&&lk(m)===sicht?" ich":""}">${m?`${persAv(m.mail,m.name)}<span><b>${esc(m.ruf||m.name)}</b><small>${esc(m.stufe==="azubi"?"Azubi":m.rolle||"")}</small></span>`:`<span class="pt-ohne">${icon("leute")}</span><span><b>Ohne Person</b><small>niemand eingeteilt</small></span>`}</div>${T.map(d=>zelle(m,d)).join("")}`;
+  const zeile=(m)=>`<div class="pt-p">${m?`${persAv(m.mail,m.name)}<span><b>${esc(m.ruf||m.name)}</b><small>${esc(m.stufe==="azubi"?"Azubi":m.rolle||"")}</small></span>`:`<span class="pt-ohne">${icon("leute")}</span><span><b>Ohne Person</b><small>niemand eingeteilt</small></span>`}</div>${T.map(d=>zelle(m,d)).join("")}`;
   const von=T[0], bis=T[4], f=d=>d.toLocaleDateString("de-DE",{day:"numeric",month:"numeric"});
   return `<div class="pt">
     <div class="pt-w"><div class="pt-g" style="--pt-n:${leute.length+(ohne?1:0)}">
@@ -25513,11 +25512,8 @@ function ptAnsicht(){ const T=ptTage(), iso=T.map(ptIso), heute=today(), q=Strin
    „Meine Woche“ (Liste Tag für Tag) und „Stunden“ (Woche als Stundenraster 7–17 Uhr) – je eigener Schalter.
    Chef, Büro und Entwickler wählen oben, wessen Sicht sie sehen („Sicht von“); Mitarbeiter sehen immer ihre eigene.
    In der Plantafel steht die gewählte Person oben und ist hervorgehoben. */
-const vgSichtMail=()=>{ const ich=String(ME.mail||"").toLowerCase(); if(!anfVerw()) return ich; const m=String(META.vgSicht||"").toLowerCase(); return m&&team().some(x=>String(x.mail||"").toLowerCase()===m)?m:ich; };
-function vgSichtChips(){ if(!anfVerw()) return ""; const s=vgSichtMail(), ich=String(ME.mail||"").toLowerCase(), T=team().filter(m=>m.mail&&m.status!=="weg"&&ptZeigen(m));
-  const L=[...T.filter(m=>String(m.mail).toLowerCase()===ich),...T.filter(m=>String(m.mail).toLowerCase()!==ich)];
-  if(!L.some(m=>String(m.mail).toLowerCase()===ich)) L.unshift({mail:ich,name:ME.name||"Ich"});
-  return `<div class="chips vg-chips vg-sicht"><span class="vg-sicht-l">Sicht von</span>${L.map(m=>{ const k=String(m.mail).toLowerCase(); return `<button class="chip" data-act="vgSicht" data-v="${esc(k)}" aria-pressed="${k===s}">${persAv(m.mail,m.name)}${esc(k===ich?"Ich":(m.ruf||m.name||k))}</button>`; }).join("")}</div>`; }
+/* „Sicht von“ entfernt (Max 16.12.2026) – Filter wie in der Tafel. Die Liste „Meine Woche“ bleibt für Handy/iPad (kommt später). */
+const vgSichtMail=()=>String(ME.mail||"").toLowerCase();
 function vgMwTermine(){ const T=ptTage(), iso=T.map(ptIso), s=vgSichtMail(), q=String(query||"").trim().toLowerCase();
   return live("vorgaenge").filter(v=>v.typ!=="meldung"&&!v.abgelehnt&&v.s&&v.s.termin&&iso.includes(v.s.termin.datum)&&mitListe(v.s.termin).some(p=>String(p.mail||"").toLowerCase()===s)&&(!q||suPasst(q,vgKunde(v),v.anliegen)))
     .sort((a,b)=>String(a.s.termin.datum+(a.s.termin.zeit||"00:00")).localeCompare(b.s.termin.datum+(b.s.termin.zeit||"00:00"))); }
@@ -25534,14 +25530,14 @@ function vgMwWoche(){ const T=ptTage(), heute=today(), L=vgMwTermine();
       <div class="mw-kn">${zu?`<span class="mw-fertig">Erledigt</span>`:`${I.adr?`<a class="mw-b" href="${esc(vgMwRoute(I.adr))}" target="_blank" rel="noopener" title="Route">${icon("route")}<span>Route</span></a>`:""}${I.tel?`<a class="mw-b" href="tel:${esc(I.tel)}" title="Anrufen">${icon("phone")}<span>Anrufen</span></a>`:""}${vgStufe(v)>=3?`<button class="mw-b rot" data-act="vgAusgef" data-id="${id}">Erledigt melden</button>`:""}`}</div></div>`; };
   return `<div class="mw">${T.map(d=>{ const tag=ptIso(d), C=L.filter(v=>v.s.termin.datum===tag);
     return `<section class="mw-tag${tag===heute?" heute":""}"><div class="mw-th"><b>${esc(d.toLocaleDateString("de-DE",{weekday:"long"}))}</b><span>${esc(d.toLocaleDateString("de-DE",{day:"numeric",month:"long"}))}</span>${tag===heute?`<i>Heute</i>`:""}</div>${C.length?C.map(karte).join(""):`<p class="mw-leer">Nichts eingeplant</p>`}</section>`; }).join("")}</div>`; }
-function vgMwStunden(){ const T=ptTage(), heute=today(), L=vgMwTermine(), A=7, B=17, h=60;
-  const min=z=>{ const m=String(z||"").match(/(\d{1,2}):(\d{2})/); return m?(+m[1])*60+(+m[2]):null; };
-  const spalte=d=>{ const tag=ptIso(d), C=L.filter(v=>v.s.termin.datum===tag), ganz=C.filter(v=>min(v.s.termin.zeit)==null), zeit=C.filter(v=>min(v.s.termin.zeit)!=null);
-    const bl=zeit.map(v=>{ const a=Math.max(A*60,min(v.s.termin.zeit)), e=Math.min(B*60,min(v.s.termin.bis)||a+120), top=(a-A*60)/60*h, hh=Math.max(36,(e-a)/60*h-4), I=vgMwInfo(v);
-      return `<div class="ms-b${vgZu(v)?" zu":""}" style="top:${top}px;height:${hh}px" data-act="vgSel" data-id="${esc(v.id)}" role="button" tabindex="0" title="${esc(vgKunde(v)+" – "+(v.anliegen||""))}"><small>${esc(I.zeit)}</small><b>${esc(vgKunde(v))}</b><span>${esc(v.anliegen||"")}</span></div>`; }).join("");
-    return `<div class="ms-sp${tag===heute?" heute":""}"><div class="ms-ganz">${ganz.map(v=>`<div class="ms-gb" data-act="vgSel" data-id="${esc(v.id)}" role="button" tabindex="0">${esc(vgKunde(v))}</div>`).join("")}</div><div class="ms-f" style="height:${(B-A)*h}px">${bl}</div></div>`; };
-  return `<div class="ms"><div class="ms-k"><span></span>${T.map(d=>`<span class="${ptIso(d)===heute?"heute":""}"><b>${esc(d.toLocaleDateString("de-DE",{weekday:"short"}))}</b>${esc(d.toLocaleDateString("de-DE",{day:"numeric",month:"numeric"}))}</span>`).join("")}</div>
-    <div class="ms-r"><div class="ms-uhr"><div class="ms-ganz"></div><div class="ms-f" style="height:${(B-A)*h}px">${Array.from({length:B-A},(_,i)=>`<span style="top:${i*h}px">${A+i}:00</span>`).join("")}</div></div>${T.map(spalte).join("")}</div></div>`; }
+/* Woche (PC): die Wochenansicht des Kalenders 1:1 (kalWoche aus kalender.js) – Aufträge aller bzw. nach Filter „Alle / Meine / Nur dringende“,
+   dazu die übrigen Termine wie im Kalender. Aufziehen von–bis öffnet das Termin-Fenster des Kalenders; ein Auftrag öffnet rechts im Seitenbereich. */
+function vgKalWoche(){ if(typeof kalWoche!=="function") return ""; const T=ptTage(), von=kalMo(T[0]), B={von,bis:kalPlus(von,7)}, demo=typeof demoAn==="function"&&demoAn();
+  if(!demo&&KAL.ebenen.outlook) setTimeout(()=>kalLaden(false,{von:B.von,bis:B.bis}),0);
+  const alt=[KAL.ebenen.meine,KAL.ebenen.auftraege]; KAL.ebenen.meine=false; KAL.ebenen.auftraege=true; let E=[];
+  try{ E=kalAlle(B.von,B.bis); } finally{ KAL.ebenen.meine=alt[0]; KAL.ebenen.auftraege=alt[1]; }
+  const ok=new Set(vgGefiltert(live("vorgaenge")).map(v=>v.id)); E=E.filter(e=>e.q!=="auftrag"||ok.has(e.vg));
+  return kalWoche(B,E).replace(/data-act="kalAuf" data-id="vg-([^"]+)"/g,'data-act="vgSel" data-id="$1"'); }
 /* Ziehen mit der Maus (PC): Karte aus „Noch einzuplanen“ oder ein Termin auf ein Kästchen */
 document.addEventListener("dragstart",e=>{ const c=e.target.closest&&e.target.closest(".pt .pt-oc[data-id],.pt .pt-c[data-id]"); if(!c) return; e.dataTransfer.setData("text/plain",[c.dataset.id,c.classList.contains("pt-c")?"1":"",c.dataset.von||""].join("|")); e.dataTransfer.effectAllowed="move"; c.classList.add("zieht"); });
 document.addEventListener("dragend",e=>{ document.querySelectorAll(".pt .zieht,.pt .drueber").forEach(x=>x.classList.remove("zieht","drueber")); });
