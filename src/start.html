@@ -2430,7 +2430,7 @@ function dashboard(kacheln){
   const aktiv=echt("baustellen").filter(b=>(b.status||"aktiv")==="aktiv"), E=echt("eintraege").sort((a,b)=>(b.created||0)-(a.created||0));
   const FR=frListe(), ueber=FR.filter(x=>x.nie||!x.faellig||x.faellig<t), fb=FR.filter(x=>!x.nie&&x.faellig>=t&&x.faellig<=bald), neu=echt("pruefungen").filter(p=>p.pdfAblage&&(p.updated||0)>=woche);
   const G=live("geraete").filter(g=>!g.aus).map(g=>({g,k:gerKal(g)})).filter(x=>x.k&&(x.k.s==="ab"||x.k.s==="bald"));
-  const V=typeof vgFilter==="function"?vgFilter("offen"):[], vb=V.filter(v=>vgStufe(v)===1).length;
+  const V=typeof vgFilter==="function"?vgFilter("offen"):[], vb=V.filter(v=>vgStufe(v)<=0).length;
   const MO=live("vorgaenge").filter(m=>m.typ==="meldung"&&(m.status||"offen")==="offen"&&!m.deleted).length;
   const inArbeit=echt("pruefungen").filter(p=>["wip","open"].includes(pStand(p))).length;
   /* Inhalt je Kachel: s = nur die wichtigste Zahl, m/l = Liste (2 bzw. 5 Einträge) */
@@ -2446,8 +2446,8 @@ function dashboard(kacheln){
     material:{ic:"lager",v:"materialanf",sub:A.length?`${an} angefordert · ${A.length-an} bestellt`:"Nichts offen",plus:["afNeu","Material anfordern"],
       s:()=>gross(an,"angefordert"),
       m:g=>A.length?A.slice(0,anz(g)).map(a=>zeile(anfPosText(a),`${anfOrt(a)} · ${a.status==="angefordert"?"angefordert":"bestellt"}`)).join(""):leer("Nichts offen.",true)},
-    auftraege:{ic:"board",v:"auftraege",sub:V.length?`${V.length} offen${vb?` · ${vb} beim Büro`:""}${MO?` · ${MO} Meldung${MO===1?"":"en"}`:""}`:"Keine offenen Vorgänge",plus:["vgNeu","Vorgang anlegen"],
-      s:()=>gross(V.length,vb?`offen · ${vb} beim Büro`:"offen"),
+    auftraege:{ic:"board",v:"auftraege",sub:V.length?`${V.length} offen${vb?` · ${vb} neu`:""}${MO?` · ${MO} Meldung${MO===1?"":"en"}`:""}`:"Keine offenen Vorgänge",plus:["vgNeu","Vorgang anlegen"],
+      s:()=>gross(V.length,vb?`offen · ${vb} neu`:"offen"),
       m:g=>V.length?V.slice(0,anz(g)).map(v=>zeile(vgKunde(v)+(v.rahmen?" · Rahmenauftrag":""),v.rahmen&&typeof mlOffen==="function"?`${mlOffen(v.id).length} Meldung${mlOffen(v.id).length===1?"":"en"} offen`:vgKurz(v.anliegen||"",60))).join(""):leer("Keine offenen Vorgänge.",true)},
     pruefungen:{ic:"doc",v:"fristen",sub:(ueber.length?`${ueber.length} überfällig`:fb.length?`${fb.length} fällig in 3 Monaten`:"Keine Fristen offen")+(BZ.ueber?` · Betrieb ${BZ.ueber} überfällig`:""),warn:ueber.length>0||BZ.ueber>0||G.some(x=>x.k.s==="ab"),
       s:()=>gross(ueber.length,"überfällig",ueber.length>0),
@@ -2546,8 +2546,8 @@ function shSchnell(){ const S=[["vgNeu","board","Vorgang"],...(fnAn("materialanf
 const shZ=(o)=>`<${o.href?`a href="${esc(o.href)}"`:`div role="button" tabindex="0" ${o.attr}`} class="sh-z"><span class="sh-zt"><b>${esc(o.t)}</b>${o.s?`<small>${esc(o.s)}</small>`:""}</span>${o.n!=null?`<span class="sh-n${o.warn?" warn":""}">${o.n}</span>`:""}${icon("chev")}</${o.href?"a":"div"}>`;
 function shFuerDich(){ const t=today(), R=[], verw=anfVerw(), kunde=v=>typeof vgKunde==="function"?vgKunde(v):"Vorgang";
   const M=typeof vgMeine==="function"?vgMeine():[]; if(M.length) R.push(shZ({t:"Deine Aufträge",s:M.slice(0,2).map(v=>kunde(v)+(v.anliegen?" · "+vgKurz(v.anliegen,40):"")).join(", "),n:M.length,attr:`data-act="nav" data-v="auftraege"`}));
-  if(verw){ const V=typeof vgFilter==="function"?vgFilter("offen"):[], vb=V.filter(v=>vgStufe(v)===1).length, MO=live("vorgaenge").filter(m=>m.typ==="meldung"&&(m.status||"offen")==="offen"&&!m.deleted).length;
-    if(V.length) R.push(shZ({t:"Offene Vorgänge",s:[vb&&`${vb} beim Büro`,MO&&`${MO} Meldung${MO===1?"":"en"}`].filter(Boolean).join(" · ")||V.slice(0,2).map(kunde).join(", "),n:V.length,attr:`data-act="nav" data-v="auftraege"`}));
+  if(verw){ const V=typeof vgFilter==="function"?vgFilter("offen"):[], vb=V.filter(v=>vgStufe(v)<=0).length, MO=live("vorgaenge").filter(m=>m.typ==="meldung"&&(m.status||"offen")==="offen"&&!m.deleted).length;
+    if(V.length) R.push(shZ({t:"Offene Vorgänge",s:[vb&&`${vb} neu`,MO&&`${MO} Meldung${MO===1?"":"en"}`].filter(Boolean).join(" · ")||V.slice(0,2).map(kunde).join(", "),n:V.length,attr:`data-act="nav" data-v="auftraege"`}));
     const FR=frListe(), ueber=FR.filter(x=>x.nie||!x.faellig||x.faellig<t);
     if(ueber.length) R.push(shZ({t:"Prüfungen überfällig",s:[...new Set(ueber.map(x=>(kundeOf(x.kundeId)||{}).name).filter(Boolean))].slice(0,3).join(", "),n:ueber.length,warn:true,attr:`data-act="nav" data-v="fristen"`}));
     const G=live("geraete").filter(g=>!g.aus).map(g=>({g,k:gerKal(g)})).filter(x=>x.k&&(x.k.s==="ab"||x.k.s==="bald"));
@@ -2607,10 +2607,10 @@ function stAuftraege(){ const V=echt("vorgaenge").filter(v=>v.typ!=="meldung"), 
   const erl=v=>v.s&&v.s.ausgefuehrt&&!v.abgelehnt?v.s.ausgefuehrt.at:0;
   const ein=M.map(m=>V.filter(v=>stMon(vgAt(v))===m.k).length), fertig=M.map(m=>V.filter(v=>stMon(erl(v))===m.k).length);
   /* Dauer je Schritt: nur Übergänge der letzten 90 Tage */
-  const D=[0,1,2,3].map(i=>{ const a=VG_S[i][0], b=VG_S[i+1][0], L=V.map(v=>v.s&&v.s[a]&&v.s[b]&&v.s[b].at>=seit?v.s[b].at-v.s[a].at:null).filter(x=>x!=null&&x>=0); return {t:`${VG_T[i]} → ${VG_T[i+1]}`,n:L.length,ms:L.length?L.reduce((x,y)=>x+y,0)/L.length:0}; });
+  const D=[[0,2],[2,3],[3,4],[4,5]].map(([i,j])=>{ const a=VG_S[i][0], b=VG_S[j][0], L=V.map(v=>v.s&&v.s[a]&&v.s[b]&&v.s[b].at>=seit?v.s[b].at-v.s[a].at:null).filter(x=>x!=null&&x>=0); return {t:`${VG_T[i]} → ${VG_T[j]}`,n:L.length,ms:L.length?L.reduce((x,y)=>x+y,0)/L.length:0}; });
   const ges=V.filter(v=>erl(v)>=seit&&v.s.anruf).map(v=>erl(v)-v.s.anruf.at), dmax=Math.max(1,...D.map(d=>d.ms));
   return `<section class="st-ab">${stKopf("vgTafel","Aufträge",`<button class="btn-text" data-act="nav" data-v="auftraege">Zur Tabelle${icon("chev")}</button>`)}
-    <div class="st-kacheln">${stK(offen.length,"offen",{act:"vgK",v:"offen"})}${stK(offen.filter(v=>vgStufe(v)===1).length,"beim Büro",{act:"vgK",v:"buero"})}${stK(offen.filter(v=>vgAlter(v)).length,"stocken",{act:"vgK",v:"haengt",warn:offen.some(v=>vgAlter(v))})}${stK(V.filter(v=>stMon(erl(v))===monat).length,`erledigt im ${t0.toLocaleDateString("de-DE",{month:"long"})}`)}</div>
+    <div class="st-kacheln">${stK(offen.length,"offen",{act:"vgK",v:"offen"})}${stK(offen.filter(v=>vgStufe(v)<=0).length,"neu",{act:"vgK",v:"buero"})}${stK(offen.filter(v=>vgAlter(v)).length,"stocken",{act:"vgK",v:"haengt",warn:offen.some(v=>vgAlter(v))})}${stK(V.filter(v=>stMon(erl(v))===monat).length,`erledigt im ${t0.toLocaleDateString("de-DE",{month:"long"})}`)}</div>
     <div class="st-zwei"><div class="st-fl"><div class="st-t">Aufträge der letzten 12 Monate</div>${stSaeulen(M,[{n:"Eingegangen",kl:"ein",w:ein},{n:"Erledigt",kl:"erl",w:fertig}],i=>`${ein[i]} eingegangen · ${fertig[i]} erledigt`)}</div>
       <div class="st-fl"><div class="st-t">Dauer je Schritt <small>Durchschnitt, letzte 90 Tage</small></div>
         ${D.some(d=>d.n)?`<div class="st-dl">${D.map(d=>`<div class="st-dz"><span class="st-dl-l">${esc(d.t)}</span><span class="st-dl-b"><i style="width:${d.n?Math.max(2,Math.round(d.ms/dmax*100)):0}%"></i></span><b>${d.n?stDauer(d.ms):"–"}</b></div>`).join("")}</div>
