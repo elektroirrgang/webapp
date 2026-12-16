@@ -2501,8 +2501,20 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   function elioRuhig(){ try{ return localStorage.getItem("elio_ruhig")==="1"; }catch(e){ return false; } }
   function elioRuhigAnwenden(){ document.documentElement.classList.toggle("elio-ruhig",elioRuhig()); }
   elioRuhigAnwenden();
-  function elioPlatzhalterStart(ein){ ein.placeholder=ELIO_PH[0]; ELIO._phI=0; clearInterval(ELIO._phT);
-    ELIO._phT=setInterval(()=>{ const e=document.getElementById("elio-ein"); if(!e){ clearInterval(ELIO._phT); return; } if(e.value||ELIO._ausAkt||ELIO.hoert) return; ELIO._phI=(ELIO._phI+1)%ELIO_PH.length; e.classList.add("phwechsel"); setTimeout(()=>{ e.placeholder=ELIO_PH[ELIO._phI]; e.classList.remove("phwechsel"); },180); },4500); }
+  /* iPhone (Max 16.12.2026): Safari blendet den Platzhalter nicht weich über – er blinkte nur. Dort steht der Hinweis als eigene Zeile über
+     dem Feld (folgt dem echten Platzhalter) und gleitet beim Wechsel weich: alter Text nach oben raus, neuer von unten rein. */
+  function elioPhZeile(ein){ if(!document.documentElement.classList.contains("elio-iphone")||ein._phz) return; const pill=ein.parentElement; if(!pill) return;
+    const w=document.createElement("div"); w.className="elio-phw"; w.setAttribute("aria-hidden","true"); ein.insertAdjacentElement("afterend",w); ein._phz=w;
+    const lage=()=>{ const cs=getComputedStyle(ein); w.style.left=(ein.offsetLeft+parseFloat(cs.paddingLeft))+"px"; w.style.top=(ein.offsetTop+parseFloat(cs.paddingTop))+"px";
+      w.style.width=Math.max(0,ein.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight))+"px"; w.style.font=cs.font; w.style.lineHeight=cs.lineHeight; };
+    const zeig=(t,weich)=>{ const alt=[...w.children], n=document.createElement("span"); n.textContent=t; w.appendChild(n);
+      if(!weich||elioRuhig()){ alt.forEach(x=>x.remove()); return; }
+      n.classList.add("rein"); requestAnimationFrame(()=>requestAnimationFrame(()=>n.classList.remove("rein")));
+      alt.forEach(x=>{ x.classList.add("raus"); setTimeout(()=>x.remove(),420); }); };
+    lage(); zeig(ein.placeholder,false); new MutationObserver(()=>{ lage(); zeig(ein.placeholder,true); }).observe(ein,{attributes:true,attributeFilter:["placeholder"]});
+    addEventListener("resize",lage); try{ new ResizeObserver(lage).observe(pill); }catch(e){} }
+  function elioPlatzhalterStart(ein){ ein.placeholder=ELIO_PH[0]; ELIO._phI=0; clearInterval(ELIO._phT); elioPhZeile(ein);
+    ELIO._phT=setInterval(()=>{ const e=document.getElementById("elio-ein"); if(!e){ clearInterval(ELIO._phT); return; } if(e.value||ELIO._ausAkt||ELIO.hoert) return; ELIO._phI=(ELIO._phI+1)%ELIO_PH.length; if(e._phz){ e.placeholder=ELIO_PH[ELIO._phI]; return; } e.classList.add("phwechsel"); setTimeout(()=>{ e.placeholder=ELIO_PH[ELIO._phI]; e.classList.remove("phwechsel"); },180); },4500); }
   function elioAusSyncBald(){ clearTimeout(ELIO._ausSyncT); ELIO._ausSyncT=setTimeout(elioAusSync,1800); }
   async function elioAusSync(){ if(ELIO._ausSyncL) { elioAusSyncBald(); return; } const A=elioAblage(); const alle=elioAusAlle();
     const offen=Object.values(alle).filter(r=>r._dirty);
@@ -3268,7 +3280,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     bild.style.cssText="position:absolute;left:0;right:0;top:"+(r0.top-pr.top)+"px;margin:0;z-index:60;pointer-events:none;will-change:transform";
     ELIO._vorab=Date.now(); H.classList.add("elio-vorab","elio-tast"); p.style.setProperty("padding-bottom",ELIO._kbH+"px","important");
     const r1=f.getBoundingClientRect(); f.style.opacity="0"; p.appendChild(bild);
-    requestAnimationFrame(()=>{ bild.style.transition="transform .24s cubic-bezier(.4,.6,.4,1),padding .24s cubic-bezier(.4,.6,.4,1)"; bild.style.transform="translate3d(0,"+(r1.top-r0.top)+"px,0)"; bild.style.paddingLeft=bild.style.paddingRight="20px"; });
+    requestAnimationFrame(()=>{ bild.style.transition="transform .24s cubic-bezier(.4,.6,.4,1),padding .24s cubic-bezier(.4,.6,.4,1)"; bild.style.transform="translate3d(0,"+(r1.top-r0.top)+"px,0)"; bild.style.paddingLeft=bild.style.paddingRight="6px"; });
     setTimeout(()=>{ bild.remove(); f.style.opacity=""; },270);
     /* doch nicht getippt (Finger weggezogen): wieder zurück */
     setTimeout(()=>{ if(ELIO._vorab&&!elioTippt()){ ELIO._vorab=0; H.classList.remove("elio-vorab"); elioVP(); } },700);

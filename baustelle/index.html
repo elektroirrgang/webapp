@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.433">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.434">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -11614,7 +11614,16 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     html:where(:not(.elio-popout)).elio-seite.elio-tast .elio-panel .elio-fuss {padding-bottom:0}
     /* Tastatur offen: Eingabefeld genau so breit wie die Leiste mit Pfeilen/Haken darunter (gemessen 20 pt Rand statt 12) – Max 16.12.2026 */
     html:where(:not(.elio-popout)).elio-iphone.elio-seite .elio-panel .elio-fuss {transition:padding .22s cubic-bezier(.5,.5,.5,1)}
-    html:where(:not(.elio-popout)).elio-iphone.elio-seite.elio-tast .elio-panel .elio-fuss {padding-left:20px;padding-right:20px}
+    /* Max 16.12.2026: bei offener Tastatur so breit wie die Tastatur (vorher 20 pt Rand – zu wenig Platz) */
+    html:where(:not(.elio-popout)).elio-iphone.elio-seite.elio-tast .elio-panel .elio-fuss {padding-left:6px;padding-right:6px}
+    /* Hinweis-Zeile statt Platzhalter (iPhone): gleitet beim Wechsel weich; weg, sobald im Feld etwas steht */
+    html:where(:not(.elio-popout)).elio-iphone #elio-ein::placeholder {color:transparent}
+    html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-pill {position:relative}
+    :where(html:not(.elio-popout)) #elio-panel .elio-phw {position:absolute;height:1.4em;overflow:hidden;pointer-events:none;color:var(--on-sv);transition:opacity .15s}
+    :where(html:not(.elio-popout)) #elio-panel .elio-phw>span {position:absolute;left:0;right:0;top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .32s ease}
+    :where(html:not(.elio-popout)) #elio-panel .elio-phw>span.rein {transform:translateY(70%);opacity:0;transition:none}
+    :where(html:not(.elio-popout)) #elio-panel .elio-phw>span.raus {transform:translateY(-70%);opacity:0}
+    :where(html:not(.elio-popout)) #elio-ein:not(:placeholder-shown)+.elio-phw,:where(html:not(.elio-popout)) .elio-pill.rec>.elio-phw {opacity:0}
     html:where(:not(.elio-popout)).elio-seite .elio-back {display:none!important}
     /* fest über den ganzen Bildschirm statt 100dvh: im Home-Bildschirm-Modus rechnet iOS 100dvh um die Statusleiste (48 pt) zu kurz (Max 16.12.2026).
        Bei offener Tastatur setzt elioVP() oben/Höhe auf den sichtbaren Bereich. */
@@ -14626,8 +14635,20 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   function elioRuhig(){ try{ return localStorage.getItem("elio_ruhig")==="1"; }catch(e){ return false; } }
   function elioRuhigAnwenden(){ document.documentElement.classList.toggle("elio-ruhig",elioRuhig()); }
   elioRuhigAnwenden();
-  function elioPlatzhalterStart(ein){ ein.placeholder=ELIO_PH[0]; ELIO._phI=0; clearInterval(ELIO._phT);
-    ELIO._phT=setInterval(()=>{ const e=document.getElementById("elio-ein"); if(!e){ clearInterval(ELIO._phT); return; } if(e.value||ELIO._ausAkt||ELIO.hoert) return; ELIO._phI=(ELIO._phI+1)%ELIO_PH.length; e.classList.add("phwechsel"); setTimeout(()=>{ e.placeholder=ELIO_PH[ELIO._phI]; e.classList.remove("phwechsel"); },180); },4500); }
+  /* iPhone (Max 16.12.2026): Safari blendet den Platzhalter nicht weich über – er blinkte nur. Dort steht der Hinweis als eigene Zeile über
+     dem Feld (folgt dem echten Platzhalter) und gleitet beim Wechsel weich: alter Text nach oben raus, neuer von unten rein. */
+  function elioPhZeile(ein){ if(!document.documentElement.classList.contains("elio-iphone")||ein._phz) return; const pill=ein.parentElement; if(!pill) return;
+    const w=document.createElement("div"); w.className="elio-phw"; w.setAttribute("aria-hidden","true"); ein.insertAdjacentElement("afterend",w); ein._phz=w;
+    const lage=()=>{ const cs=getComputedStyle(ein); w.style.left=(ein.offsetLeft+parseFloat(cs.paddingLeft))+"px"; w.style.top=(ein.offsetTop+parseFloat(cs.paddingTop))+"px";
+      w.style.width=Math.max(0,ein.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight))+"px"; w.style.font=cs.font; w.style.lineHeight=cs.lineHeight; };
+    const zeig=(t,weich)=>{ const alt=[...w.children], n=document.createElement("span"); n.textContent=t; w.appendChild(n);
+      if(!weich||elioRuhig()){ alt.forEach(x=>x.remove()); return; }
+      n.classList.add("rein"); requestAnimationFrame(()=>requestAnimationFrame(()=>n.classList.remove("rein")));
+      alt.forEach(x=>{ x.classList.add("raus"); setTimeout(()=>x.remove(),420); }); };
+    lage(); zeig(ein.placeholder,false); new MutationObserver(()=>{ lage(); zeig(ein.placeholder,true); }).observe(ein,{attributes:true,attributeFilter:["placeholder"]});
+    addEventListener("resize",lage); try{ new ResizeObserver(lage).observe(pill); }catch(e){} }
+  function elioPlatzhalterStart(ein){ ein.placeholder=ELIO_PH[0]; ELIO._phI=0; clearInterval(ELIO._phT); elioPhZeile(ein);
+    ELIO._phT=setInterval(()=>{ const e=document.getElementById("elio-ein"); if(!e){ clearInterval(ELIO._phT); return; } if(e.value||ELIO._ausAkt||ELIO.hoert) return; ELIO._phI=(ELIO._phI+1)%ELIO_PH.length; if(e._phz){ e.placeholder=ELIO_PH[ELIO._phI]; return; } e.classList.add("phwechsel"); setTimeout(()=>{ e.placeholder=ELIO_PH[ELIO._phI]; e.classList.remove("phwechsel"); },180); },4500); }
   function elioAusSyncBald(){ clearTimeout(ELIO._ausSyncT); ELIO._ausSyncT=setTimeout(elioAusSync,1800); }
   async function elioAusSync(){ if(ELIO._ausSyncL) { elioAusSyncBald(); return; } const A=elioAblage(); const alle=elioAusAlle();
     const offen=Object.values(alle).filter(r=>r._dirty);
@@ -19124,7 +19145,7 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
     bild.style.cssText="position:absolute;left:0;right:0;top:"+(r0.top-pr.top)+"px;margin:0;z-index:60;pointer-events:none;will-change:transform";
     ELIO._vorab=Date.now(); H.classList.add("elio-vorab","elio-tast"); p.style.setProperty("padding-bottom",ELIO._kbH+"px","important");
     const r1=f.getBoundingClientRect(); f.style.opacity="0"; p.appendChild(bild);
-    requestAnimationFrame(()=>{ bild.style.transition="transform .24s cubic-bezier(.4,.6,.4,1),padding .24s cubic-bezier(.4,.6,.4,1)"; bild.style.transform="translate3d(0,"+(r1.top-r0.top)+"px,0)"; bild.style.paddingLeft=bild.style.paddingRight="20px"; });
+    requestAnimationFrame(()=>{ bild.style.transition="transform .24s cubic-bezier(.4,.6,.4,1),padding .24s cubic-bezier(.4,.6,.4,1)"; bild.style.transform="translate3d(0,"+(r1.top-r0.top)+"px,0)"; bild.style.paddingLeft=bild.style.paddingRight="6px"; });
     setTimeout(()=>{ bild.remove(); f.style.opacity=""; },270);
     /* doch nicht getippt (Finger weggezogen): wieder zurück */
     setTimeout(()=>{ if(ELIO._vorab&&!elioTippt()){ ELIO._vorab=0; H.classList.remove("elio-vorab"); elioVP(); } },700);
@@ -19395,7 +19416,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.433 · 16.12.2026";
+const APP_VERSION="1.97.434 · 16.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
