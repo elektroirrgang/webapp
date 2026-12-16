@@ -319,6 +319,14 @@
     html.elio-iphone #elio-panel .elio-dm-blatt .elio-bzgr .elio-mi2.akt+.elio-mi2::before{display:none}
     html.elio-iphone.elio-seite:has(#elio-dmenu.elio-dm-blatt.auf)::after{opacity:0!important}
     #elio-panel .elio-bzgr{display:contents}
+    /* Seitenleiste (Max 16.12.2026): Chats ohne Sprechblasen-Symbol (alle Geräte), lange Titel enden mit „…“ */
+    .elio-dlist .elio-di[data-elio="chat"] .elio-dt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+    .elio-gbtn2{display:none!important}
+    .elio-pfz .elio-pav[data-s="sync"]::before{transition-delay:.8s}   /* Abgleich-Ring erst, wenn der Abgleich länger dauert – sonst blitzt er dauernd auf */
+    /* iPhone: unten rechts Zahnrad statt Computer, Zeile „Einstellungen“ entfällt, feine Linie über dem Konto */
+    html.elio-iphone .elio-dfuss .elio-deinst,html.elio-iphone .elio-dfuss .elio-gbtn:not(.elio-gbtn2){display:none!important}
+    html.elio-iphone .elio-dfuss .elio-gbtn2{display:flex!important}
+    html.elio-iphone .elio-dfuss{border-top:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
     /* Tastenfeld im Sprachmodus (iPhone, Max 16.12.2026: „man muss sehen, wo der Text eingegeben wird“): wie die Telefon-App –
        Elio oben klein, darunter groß die getippten Ziffern, runde gefüllte Tasten mit Kontur, keine Fläche dahinter */
     /* Max' Screenshot 10:04: Ziffern lagen auf der obersten Tastenreihe – jetzt wie in der Telefon-App: Elio weg, oben Zeit und groß die Ziffern,
