@@ -2541,7 +2541,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       n.classList.add("rein"); requestAnimationFrame(()=>requestAnimationFrame(()=>n.classList.remove("rein")));
       alt.forEach(x=>{ x.classList.add("raus"); setTimeout(()=>x.remove(),720); }); };
     lage(); zeig(ein.placeholder,false); new MutationObserver(()=>{ lage(); zeig(ein.placeholder,true); }).observe(ein,{attributes:true,attributeFilter:["placeholder"]});
-    addEventListener("orientationchange",lage); }   /* links/rechts fest – folgt der Breite ohne Rechnen pro Bild (kein Ruckeln beim Tastatur-Öffnen) */
+    addEventListener("orientationchange",lage); { const anh=document.getElementById("elio-anh"); if(anh) try{ new ResizeObserver(()=>requestAnimationFrame(lage)).observe(anh); }catch(e){} }   /* Anhänge über dem Feld: Hinweis rückt mit (Max 16.12.2026) */ }   /* links/rechts fest – folgt der Breite ohne Rechnen pro Bild (kein Ruckeln beim Tastatur-Öffnen) */
   function elioPlatzhalterStart(ein){ ein.placeholder=ELIO_PH[0]; ELIO._phI=0; clearInterval(ELIO._phT); elioPhZeile(ein);
     ELIO._phT=setInterval(()=>{ const e=document.getElementById("elio-ein"); if(!e){ clearInterval(ELIO._phT); return; } if(e.value||ELIO._ausAkt||ELIO.hoert) return; const L=elioPhListe(); ELIO._phI=(ELIO._phI+1)%L.length; if(e._phz){ e.placeholder=L[ELIO._phI]; return; } e.classList.add("phwechsel"); setTimeout(()=>{ e.placeholder=L[ELIO._phI]||L[0]; e.classList.remove("phwechsel"); },180); },8000); }
   function elioAusSyncBald(){ clearTimeout(ELIO._ausSyncT); ELIO._ausSyncT=setTimeout(elioAusSync,1800); }
