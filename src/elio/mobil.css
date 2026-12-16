@@ -344,6 +344,8 @@
     /* iPhone: unten rechts Zahnrad statt Computer, Zeile „Einstellungen“ entfällt, feine Linie über dem Konto */
     html.elio-iphone .elio-dfuss .elio-deinst,html.elio-iphone .elio-dfuss .elio-gbtn:not(.elio-gbtn2){display:none!important}
     html.elio-iphone .elio-dfuss .elio-gbtn2{display:flex!important}
+    /* Gedrückthalten in der Seitenleiste und im Menü markiert nichts (Max 16.12.2026) */
+    html.elio-iphone .elio-draw,html.elio-iphone .elio-dmenu,html.elio-iphone .elio-dmback{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
     html.elio-iphone .elio-dfuss{border-top:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
     /* Max 16.12.2026: Konto tiefer (unten nur so viel Luft wie der Home-Balken braucht), Seitenleiste etwas breiter */
     html.elio-iphone .elio-dfuss{padding-top:4px!important;padding-bottom:max(4px,calc(env(safe-area-inset-bottom,0px) - 28px))!important}
