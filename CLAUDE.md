@@ -113,7 +113,7 @@ window.__EVSE_CONFIG__={sync:false};
   Aufträge-Tafel (U2/U11) und Verteilerbau-Einteilung (U15) bleiben vorerst so. Abgelehnt: U9 Filter Messgeräte (zu wenige), U14 Handbuch-Knöpfe nach oben.
   **Für später:** U10 Produkte-Kachel „Wallboxen“ bekommt ein Bild (Katalogbild). Eigener Datumswähler seit 1.97.447.
 
-## Präsentation: Geräte-Simulation (16.12.2026, 1.97.467)
+## Präsentation: Geräte-Simulation (16.12.2026, ab 1.97.467)
 
 - Tafel-Ansicht `/vorfuehren/` (`src/vorfuehren.html`): Handy = **iPhone 17 Pro (iOS 27)** oder **Samsung Galaxy S26 (One UI 9)** – Max: „wir haben alle Samsung“, kein Pixel. iPad = iPad Air 11" (iPadOS 27).
   Intern heißt Samsung weiter `android` (Fenstername `vf-geraet:android`).
