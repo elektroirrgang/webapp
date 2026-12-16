@@ -1200,6 +1200,13 @@ body.kopf-oben .edk-platz{display:none!important}
 .gruss-fertig{height:40px;margin-top:6px;padding:0 20px;border:0;border-radius:20px;background:var(--primary);color:var(--on-primary);font:inherit;font-size:14px;font-weight:700;cursor:pointer;flex:none}
 /* ===== Startseite Handy (16.12.2026) ===== */
 body.start-h .topbar .logo{display:none!important}
+/* Variante A (Max 16.12.2026): Logo oben, Begrüßung kleiner darunter. Zurück zur alten Begrüßung im Kopf: SH_KOPF_LOGO=false */
+body.start-h.start-logo .topbar .logo.l-hell{display:block!important;height:24px;margin-left:16px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body.start-h.start-logo .topbar .logo.l-hell{display:none!important}:root:not([data-theme="light"]) body.start-h.start-logo .topbar .logo.l-dunkel{display:block!important;height:24px;margin-left:16px}}
+:root[data-theme="dark"] body.start-h.start-logo .topbar .logo.l-hell{display:none!important}:root[data-theme="dark"] body.start-h.start-logo .topbar .logo.l-dunkel{display:block!important;height:24px;margin-left:16px}
+body.start-h.start-logo .tb-title{display:none!important}
+.sh-gruss{margin:0 4px 2px;font-size:22px;font-weight:750;letter-spacing:-.2px;line-height:1.2}
+.sh-zeile{margin-top:0!important}.sh-zeile .w-kopf{display:inline-flex!important;width:auto!important;margin:0 0 0 -2px!important;padding:0 2px!important}
 body.start-h .tb-title{visibility:visible!important;margin-left:16px!important;font-size:26px!important;font-weight:800;letter-spacing:-.3px}
 /* Kopf selbst deckend (Statusleiste am Android nimmt die Farbe oben – vorher schien der Inhalt durch und färbte sie z. B. grün); der weiche Auslauf hängt darunter */
 body.start-h .topbar,body.start-h .topbar.scrolled{background:var(--surface);box-shadow:none!important}
