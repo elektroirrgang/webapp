@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.423">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.424">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -11601,6 +11601,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     html:where(:not(.elio-popout)).elio-seite .elio-panel {will-change:transform;transition:transform .36s cubic-bezier(.25,.9,.3,1),height .36s cubic-bezier(.25,.9,.3,1)!important}
     html:where(:not(.elio-popout)).elio-seite.elio-tast .elio-panel {transition:transform .22s cubic-bezier(.5,.5,.5,1),height .22s cubic-bezier(.5,.5,.5,1)!important}
     html:where(:not(.elio-popout)).elio-ruhig.elio-seite .elio-panel {transition:none!important}
+    /* Vorab-Platz für die Tastatur: ohne Übergang setzen (das Abbild des Eingabefelds gleitet stattdessen) */
+    html:where(:not(.elio-popout)).elio-seite.elio-vorab.elio-vorab.elio-vorab .elio-panel,html:where(:not(.elio-popout)).elio-seite.elio-vorab.elio-vorab.elio-vorab .elio-panel .elio-fuss {transition:none!important}
     /* Tastatur offen: Eingabefeld so nah an der Tastatur-Leiste (Pfeile/Haken) wie diese an der Tastatur – gemessen 10,5 pt; der sichtbare Bereich
        endet schon ~10 pt über der Leiste, darum unten 0 (Max 16.12.2026: „näher an die Tastatur, oben mehr Platz“) */
     html:where(:not(.elio-popout)).elio-seite .elio-panel .elio-fuss {transition:padding-bottom .36s cubic-bezier(.25,.9,.3,1)}
@@ -13874,7 +13876,12 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       if(vv&&(!tippt||!ELIO._vvVoll)) ELIO._vvVoll=Math.max(vv.height,window.innerHeight);
       const voll=Math.max(ELIO._vvVoll||0,vv?vv.height:0), auf=!!vv&&tippt&&vv.height<voll-120;
       /* Tastatur auf dem iPhone (Max 16.12.2026, am iPhone ausprobiert: Art 3 am besten): Panel auf den sichtbaren Bereich setzen */
-      document.documentElement.classList.toggle("elio-tast",auf); p.style.paddingBottom=""; p.style.removeProperty("padding-top");
+      /* Vorab-Platz (elioTastVorab) steht schon: nichts anfassen, bis das iPhone die Tastatur wirklich meldet */
+      const vorab=!!ELIO._vorab&&Date.now()-ELIO._vorab<2500;
+      if(auf){ ELIO._kbH=Math.round(voll-vv.height); try{ localStorage.setItem("elio_kbh",String(ELIO._kbH)); }catch(e){} }
+      if(vorab&&!auf) return;
+      if(vorab&&auf){ ELIO._vorab=0; setTimeout(()=>document.documentElement.classList.remove("elio-vorab"),120); }
+      document.documentElement.classList.toggle("elio-tast",auf); p.style.removeProperty("padding-bottom"); p.style.removeProperty("padding-top");
       /* Aus Max' Aufnahme (16.12.2026, 30 Bilder/s ausgemessen): das iPhone meldet beim Öffnen/Schließen SOFORT die Endwerte (oben 365, Höhe 483),
          schiebt die Ansicht aber erst danach in ~0,2–0,3 s sichtbar hoch bzw. runter. Wer sofort umsetzt, sieht Elio erst ~380 pt runterfallen und dann
          hochfliegen („Känguru“). Deshalb Lage und Höhe IMMER in px setzen und per CSS-Übergang im selben Takt wie das iPhone gleiten lassen (mobil.css):
@@ -18958,6 +18965,25 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
       if(n.tagName==="TEXTAREA"&&n.scrollHeight>n.clientHeight+1) return true; } return false; };
   document.addEventListener("touchmove",e=>{ if(!document.documentElement.classList.contains("elio-seite")||!e.cancelable) return;
     if(e.touches&&e.touches.length>1) return; if(!elioKannScrollen(e.target)) e.preventDefault(); },{passive:false});
+  /* Tastatur ohne Ruckeln (Max 16.12.2026): Das iPhone verschiebt die Ansicht nur, wenn das Eingabefeld beim Antippen von der Tastatur verdeckt würde.
+     Deshalb schon beim Finger-Aufsetzen (vor dem Fokus) den Platz der Tastatur unten freimachen – das Feld steht dann sofort an der Endstelle, das iPhone
+     muss nichts verschieben, und oben bewegt sich nichts. Damit das Feld nicht springt, gleitet ein Abbild von der alten zur neuen Stelle. */
+  function elioTastVorab(){ const p=document.getElementById("elio-panel"), f=p&&p.querySelector(".elio-fuss"); if(!p||!f) return;
+    if(ELIO._kbH==null){ let g=0; try{ g=+localStorage.getItem("elio_kbh")||0; }catch(e){} ELIO._kbH=g; }
+    if(!(ELIO._kbH>120)||document.documentElement.classList.contains("elio-tast")||ELIO._vorab) return;
+    const H=document.documentElement, pr=p.getBoundingClientRect(), r0=f.getBoundingClientRect(), bild=f.cloneNode(true);
+    bild.removeAttribute("id"); bild.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id")); bild.setAttribute("aria-hidden","true");
+    bild.style.cssText="position:absolute;left:0;right:0;top:"+(r0.top-pr.top)+"px;margin:0;z-index:60;pointer-events:none;will-change:transform";
+    ELIO._vorab=Date.now(); H.classList.add("elio-vorab","elio-tast"); p.style.setProperty("padding-bottom",ELIO._kbH+"px","important");
+    const r1=f.getBoundingClientRect(); f.style.opacity="0"; p.appendChild(bild);
+    requestAnimationFrame(()=>{ bild.style.transition="transform .24s cubic-bezier(.4,.6,.4,1)"; bild.style.transform="translate3d(0,"+(r1.top-r0.top)+"px,0)"; });
+    setTimeout(()=>{ bild.remove(); f.style.opacity=""; },270);
+    /* doch nicht getippt (Finger weggezogen): wieder zurück */
+    setTimeout(()=>{ if(ELIO._vorab&&!elioTippt()){ ELIO._vorab=0; H.classList.remove("elio-vorab"); elioVP(); } },700);
+    setTimeout(()=>{ if(ELIO._vorab){ ELIO._vorab=0; H.classList.remove("elio-vorab"); elioVP(); } },2600); }
+  const elioTippt=()=>{ const a=document.activeElement; return !!a&&(a.tagName==="TEXTAREA"||a.tagName==="INPUT"||a.isContentEditable); };
+  document.addEventListener("touchstart",e=>{ if(!document.documentElement.classList.contains("elio-seite")) return; const t=e.target;
+    if(t&&t.id==="elio-ein"&&document.activeElement!==t) elioTastVorab(); },{passive:true,capture:true});
   const elioTippFeld=e=>{ const t=e.target; return !!t&&!!t.closest&&!!t.closest("#elio-panel")&&(t.tagName==="TEXTAREA"||t.tagName==="INPUT"||t.isContentEditable); };
   document.addEventListener("focusin",e=>{ if(document.documentElement.classList.contains("elio-seite")&&elioTippFeld(e)) elioVPZiehen(); });
   document.addEventListener("focusout",e=>{ if(document.documentElement.classList.contains("elio-seite")&&elioTippFeld(e)) setTimeout(elioVPZiehen,0); });
@@ -19197,7 +19223,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.423 · 16.12.2026";
+const APP_VERSION="1.97.424 · 16.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};

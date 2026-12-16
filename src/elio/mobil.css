@@ -20,6 +20,8 @@
     html.elio-seite .elio-panel{will-change:transform;transition:transform .36s cubic-bezier(.25,.9,.3,1),height .36s cubic-bezier(.25,.9,.3,1)!important}
     html.elio-seite.elio-tast .elio-panel{transition:transform .22s cubic-bezier(.5,.5,.5,1),height .22s cubic-bezier(.5,.5,.5,1)!important}
     html.elio-ruhig.elio-seite .elio-panel{transition:none!important}
+    /* Vorab-Platz für die Tastatur: ohne Übergang setzen (das Abbild des Eingabefelds gleitet stattdessen) */
+    html.elio-seite.elio-vorab.elio-vorab.elio-vorab .elio-panel,html.elio-seite.elio-vorab.elio-vorab.elio-vorab .elio-panel .elio-fuss{transition:none!important}
     /* Tastatur offen: Eingabefeld so nah an der Tastatur-Leiste (Pfeile/Haken) wie diese an der Tastatur – gemessen 10,5 pt; der sichtbare Bereich
        endet schon ~10 pt über der Leiste, darum unten 0 (Max 16.12.2026: „näher an die Tastatur, oben mehr Platz“) */
     html.elio-seite .elio-panel .elio-fuss{transition:padding-bottom .36s cubic-bezier(.25,.9,.3,1)}
