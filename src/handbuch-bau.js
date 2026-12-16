@@ -105,7 +105,7 @@ Normaler Satz (mit **fett** für Wichtiges)
 [Linktext](https://…)
 Schaubilder, nur wenn sie wirklich passen, als eigene Zeile: [[aderfarben]] (Aderfarben nach Baujahr), [[sicherheitsregeln]] (5 Sicherheitsregeln), [[arbeitstag]] (Arbeitszeit/Pausen-Rechnung), [[ladung]] (Ladungssicherung), [[datendose]] (Datendose T568B), [[organigramm]] (Organigramm aus dem Team).
 Erfinde keine Fakten, Zahlen, Namen oder Telefonnummern. Was im Text fehlt oder unklar ist, als eigene Zeile mit „?? “ am Anfang notieren.`;
-async function hbBauKi(){ if(typeof kiAn!=="function"||!kiAn()){ toast("KI ist noch nicht eingerichtet – Einstellungen › KI"); return; }
+async function hbBauKi(){ if(typeof kiAn!=="function"||!kiAn()){ toast("KI ist noch nicht eingerichtet"); return; }
   const t=hbBauText(HB_BL); if(t.length<15){ toast("Erst ein paar Stichpunkte als Text-Baustein schreiben"); return; }
   const titel=($("#dlg").querySelector('[data-f="hbTitel"]')||{}).value||"";
   toast("KI bereitet den Artikel auf …");
