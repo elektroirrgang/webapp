@@ -316,3 +316,7 @@
     html.elio-iphone #elio-panel .elio-dm-blatt .elio-bzgr .elio-mi2.akt+.elio-mi2::before{display:none}
     html.elio-iphone.elio-seite:has(#elio-dmenu.elio-dm-blatt.auf)::after{opacity:0!important}
     #elio-panel .elio-bzgr{display:contents}
+    /* iPhone (Max 16.12.2026, Aufnahme 09:13): beim Mitlesen lief der Text sichtbar hinter Elio und den Knöpfen oben durch – Kopf jetzt deckend,
+       darunter ein kurzer weicher Auslauf, in dem der Text verschwindet */
+    html.elio-iphone #elio-panel.schwebt .elio-kopf{background:var(--surface,#131314)}
+    html.elio-iphone #elio-panel.schwebt .elio-kopf::after{content:"";position:absolute;left:0;right:0;top:100%;height:28px;background:linear-gradient(var(--surface,#131314),color-mix(in srgb,var(--surface,#131314) 0%,transparent));pointer-events:none}
