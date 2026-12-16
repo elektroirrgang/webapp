@@ -1071,7 +1071,7 @@ const GROUPS = [
     {k:"u3", l:"Spannung L3 – N", u:"V", soll:"207 – 253 V", t:v=>v>=207&&v<=253, p3:true},
     {k:"unpe", l:"Spannung N – PE", u:"V", soll:"≈ 0 V (Richtwert < 10 V)", t:v=>v<10},
     {k:"dreh", l:"Drehfeld", type:"sel", opts:["rechts (123)","links (321)"], soll:"rechts empfohlen, links zulässig", psoll:"rechts empf., links zulässig", p3:true},   /* Max 03.12.2026: links ist kein Mangel, nur ein Hinweis */
-    {k:"zs1", l:"Zs L1 – PE", d:"Mode std. RCD", u:"Ω", zs:true},
+    {k:"zs1", l:"Zs L1 – PE", d:"am Messgerät Modus „std. RCD“ wählen", u:"Ω", zs:true},
     {k:"zs2", l:"Zs L2 – PE", u:"Ω", zs:true, p3:true},
     {k:"zs3", l:"Zs L3 – PE", u:"Ω", zs:true, p3:true},
   ]},
