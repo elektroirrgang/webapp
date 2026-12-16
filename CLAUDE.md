@@ -110,4 +110,5 @@ window.__EVSE_CONFIG__={sync:false};
 - Fehlertexte des Browsers („Failed to fetch“ …) nie roh zeigen: `syncFehlerText()` in `src/profil.js`.
 - Entscheidungen Max 16.12.2026: Feldbeschriftungen stehen immer klein oben (`.tf label`, alle Apps). KI-Seite (Azure) ist raus
   (`ki.js` bleibt als Grundlage). Kunden-Anrede „Eheleute“ mit `vorname2`/`nachname2` (`kdEheName` in `src/kunde.js`).
-  Aufträge-Tafel (U2/U11) und Verteilerbau-Einteilung (U15) bleiben vorerst so. Eigener Datumswähler seit 1.97.447.
+  Aufträge-Tafel (U2/U11) und Verteilerbau-Einteilung (U15) bleiben vorerst so. Abgelehnt: U9 Filter Messgeräte (zu wenige), U14 Handbuch-Knöpfe nach oben.
+  **Für später:** U10 Produkte-Kachel „Wallboxen“ bekommt ein Bild (Katalogbild). Eigener Datumswähler seit 1.97.447.
