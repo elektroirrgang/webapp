@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.430">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.431">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -11826,6 +11826,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
       outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;box-shadow:0 -10px 36px rgba(0,0,0,.4)!important;transform:none!important;z-index:40;overflow:auto;overscroll-behavior:contain}
     html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-pop.auf {animation:elioBlattAuf .28s cubic-bezier(.2,.8,.2,1)}
     html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-popback.auf {background:rgba(0,0,0,.5);z-index:39}
+    /* Blatt offen: Abdunkelung geht bis ganz oben durch – Statusleisten-Streifen der App (html::after) dann ausblenden (Max 16.12.2026) */
+    html:where(:not(.elio-popout)).elio-iphone.elio-seite:has(#elio-popback.auf)::after {opacity:0!important}
     html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-pop .elio-blkopf {display:grid;grid-template-columns:48px 1fr 72px;align-items:center;position:relative;padding:22px 0 6px}
     html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-pop .elio-blgriff {position:absolute;top:8px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:color-mix(in srgb,var(--on-surface) 28%,transparent)}
     html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-pop .elio-blkopf b {grid-column:2;text-align:center;font:600 17px var(--font,system-ui,sans-serif);color:var(--on-surface);white-space:nowrap}
@@ -19290,7 +19292,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.430 · 16.12.2026";
+const APP_VERSION="1.97.431 · 16.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
