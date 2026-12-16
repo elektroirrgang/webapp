@@ -11450,13 +11450,13 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
        Elio oben klein, darunter groß die getippten Ziffern, runde gefüllte Tasten mit Kontur, keine Fläche dahinter */
     /* Max' Screenshot 10:04: Ziffern lagen auf der obersten Tastenreihe – jetzt wie in der Telefon-App: Elio weg, oben Zeit und groß die Ziffern,
        Tastengröße richtet sich nach der Bildschirmhöhe (nie Überlappung) */
-    html:where(:not(.elio-popout)).elio-iphone .elio-call {--kk:clamp(48px,calc((100svh - 500px) / 4.3),78px)}
+    html:where(:not(.elio-popout)).elio-iphone .elio-call {--kk:clamp(48px,calc((100svh - 500px) / 4.3),62px)}
     html:where(:not(.elio-popout)).elio-iphone .elio-call.keys .neocall {display:none!important}
     html:where(:not(.elio-popout)).elio-iphone .elio-call.keys .elio-callmid {padding-top:6px}
     html:where(:not(.elio-popout)).elio-iphone .elio-call.keys .elio-callstat {margin-top:0;font-size:15px}
     html:where(:not(.elio-popout)).elio-iphone .elio-call.keys .elio-keysdisp {height:52px;font-size:38px;font-weight:400;letter-spacing:2px;margin-top:6px}
     html:where(:not(.elio-popout)).elio-iphone .elio-keys {max-width:none;width:auto;padding:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;border-radius:0}
-    html:where(:not(.elio-popout)).elio-iphone .elio-keysgrid {grid-template-columns:repeat(3,var(--kk));gap:calc(var(--kk) * .2) calc(var(--kk) * .4);justify-content:center}
+    html:where(:not(.elio-popout)).elio-iphone .elio-keysgrid {grid-template-columns:repeat(3,var(--kk));gap:calc(var(--kk) * .2) max(calc(var(--kk) * .4),32px);justify-content:center}
     html:where(:not(.elio-popout)).elio-iphone .elio-keyk {width:var(--kk);height:var(--kk);border-radius:50%;background:color-mix(in srgb,var(--on-surface) 7%,var(--surface));outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
     html:where(:not(.elio-popout)).elio-iphone .elio-keyk b {font-size:calc(var(--kk) * .44)}
     html:where(:not(.elio-popout)).elio-iphone .elio-keyk small {font-size:9px}
@@ -11465,9 +11465,11 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     /* iPhone: unterste Reihe * (gedrückt halten #) · 0 · Löschen – das Löschen sitzt rechts statt einzeln darunter */
     html:where(:not(.elio-popout)).elio-iphone .elio-keyk[data-k="*"]:not(.elio-keystern),html:where(:not(.elio-popout)).elio-iphone .elio-keyk[data-k="#"],html:where(:not(.elio-popout)).elio-iphone .elio-keysfuss {display:none!important}
     html:where(:not(.elio-popout)).elio-iphone .elio-keystern,html:where(:not(.elio-popout)).elio-iphone .elio-keyloe {display:flex!important}
-    html:where(:not(.elio-popout)).elio-iphone .elio-keystern {order:1}html:where(:not(.elio-popout)).elio-iphone .elio-keyk[data-k="0"] {order:2}html:where(:not(.elio-popout)).elio-iphone .elio-keyloe {order:3;background:none!important;outline:0!important;color:var(--on-surface)}
+    html:where(:not(.elio-popout)).elio-iphone .elio-keyloe {order:1}html:where(:not(.elio-popout)).elio-iphone .elio-keyk[data-k="0"] {order:2}html:where(:not(.elio-popout)).elio-iphone .elio-keystern {order:3}   /* Löschen links (Max 16.12.2026), gefüllt wie die übrigen Tasten */
     html:where(:not(.elio-popout)).elio-iphone .elio-keyloe svg {width:calc(var(--kk) * .38);height:calc(var(--kk) * .38)}
-    html:where(:not(.elio-popout)).elio-iphone .elio-keystern small {font-size:14px;letter-spacing:0;margin-top:0}
+    html:where(:not(.elio-popout)).elio-iphone .elio-keystern small {letter-spacing:0}   /* # klein wie das + unter der 0 */
+    html:where(:not(.elio-popout)).elio-iphone .elio-call .elio-cbtn:not(.end) {width:var(--kk);height:var(--kk)}   /* Knöpfe unten so groß wie die Tasten */
+    html:where(:not(.elio-popout)).elio-iphone .elio-call .elio-cwrap {width:var(--kk)}html:where(:not(.elio-popout)).elio-iphone .elio-call .elio-callrow {gap:max(calc(var(--kk) * .4),32px)}   /* Spalten fluchten mit den Tasten */
     html:where(:not(.elio-popout)).elio-iphone .elio-keypad {bottom:calc(252px + env(safe-area-inset-bottom,0px))}
     :where(html:not(.elio-popout)) .elio-slk {display:none}
     html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-dm-slash .elio-sln {display:none}html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-dm-slash .elio-slk {display:inline}
@@ -12886,7 +12888,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       </div>
       <div class="elio-keypad">
         <div class="elio-keys" id="elio-keys">
-          <div class="elio-keysgrid">${[["1",""],["2","ABC"],["3","DEF"],["4","GHI"],["5","JKL"],["6","MNO"],["7","PQRS"],["8","TUV"],["9","WXYZ"],["*",""],["0","+"],["#",""]].map(([k,l])=>`<button class="elio-keyk" data-elio="keyk" data-k="${k}"><b>${k}</b>${l?`<small>${l}</small>`:""}</button>`).join("")}<button class="elio-keyk elio-keystern" data-elio="keyk" data-k="*" data-lang="#" aria-label="Stern, gedrückt halten für Raute"><b>*</b><small>#</small></button><button class="elio-keyk elio-keyloe" data-elio="keyback" aria-label="Löschen">${BACK}</button></div>
+          <div class="elio-keysgrid">${[["1",""],["2","ABC"],["3","DEF"],["4","GHI"],["5","JKL"],["6","MNO"],["7","PQRS"],["8","TUV"],["9","WXYZ"],["*",""],["0","+"],["#",""]].map(([k,l])=>`<button class="elio-keyk" data-elio="keyk" data-k="${k}"${k==="0"?' data-lang="+"':""}><b>${k}</b>${l?`<small>${l}</small>`:""}</button>`).join("")}<button class="elio-keyk elio-keystern" data-elio="keyk" data-k="*" data-lang="#" aria-label="Stern, gedrückt halten für Raute"><b>*</b><small>#</small></button><button class="elio-keyk elio-keyloe" data-elio="keyback" aria-label="Löschen">${BACK}</button></div>
           <div class="elio-keysfuss"><button class="elio-keysback" data-elio="keyback" aria-label="Löschen">${BACK}</button></div>
         </div>
       </div>
