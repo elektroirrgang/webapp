@@ -1166,7 +1166,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
         <button class="elio-cbtn end" data-elio="callend" aria-label="Anruf beenden" title="Beenden">${ENDC}</button>
       </div>
     </div>`; }
-  function elioCallStart(){ if(ELIO.call) return; const panel=document.getElementById("elio-panel"); if(!panel) return;
+  function elioCallStart(){ if(ELIO.call){ if(ELIO.call.min) elioCallMin(false); return; }   /* läuft schon: Live-Knopf führt zurück in den Anruf (Max 16.12.2026) */ const panel=document.getElementById("elio-panel"); if(!panel) return;
     elioPop(null); elioDraw(false);
     /* PC-Fenster: Sprachmodus als kleine Karte oben in der Mitte (wie ChatGPT), Chat bleibt sichtbar (Max 10.12.2026) */
     if(POP){ panel.classList.add("callpop"); const kopf=panel.querySelector(".elio-kopf")||panel; if(!document.getElementById("elio-call")) kopf.insertAdjacentHTML("beforeend",`<div class="elio-callkarte" id="elio-call" role="dialog" aria-label="Sprachmodus">
@@ -3214,7 +3214,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(a==="call"){ elioCallStart(); return; }
     if(a==="callmin"){ elioCallMin(true); return; }
     /* iPhone (Max 16.12.2026): Anruf-Pille klein in der Kopfzeile – erst beim Antippen groß, dann zurück zum Anruf */
-    if(a==="callrestore"){ const b=document.getElementById("elio-callbar"); if(b&&document.documentElement.classList.contains("elio-iphone")&&!b.classList.contains("gross")){ b.classList.add("gross"); return; } if(b) b.classList.remove("gross"); elioCallMin(false); return; }
+    if(a==="callrestore"){ const b=document.getElementById("elio-callbar"); if(b&&b._lang){ b._lang=0; return; } if(b) b.classList.remove("gross"); elioCallMin(false); return; }
     if(a==="callmute"){ elioCallMute(); return; }
     if(a==="callspk"){ elioCallSpk(); return; }
     if(a==="callkeys"){ elioCallKeys(); return; }
@@ -3266,6 +3266,10 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   /* Ansicht im Blatt wechseln (Modell ↔ Aufwand): Höhe gleitet statt zu springen (Max 16.12.2026) */
   function elioBlattWechsel(S,fn){ if(S.classList.contains("gross")||elioRuhig()){ fn(); return; } const h0=S.getBoundingClientRect().height; fn(); const h1=S.getBoundingClientRect().height;
     if(Math.abs(h1-h0)<2) return; elioBlattHoehe(S,h0,false); void S.offsetHeight; elioBlattHoehe(S,h1,true); clearTimeout(S._wT); S._wT=setTimeout(()=>{ if(!S.classList.contains("gross")) elioBlattReset(S); },360); }
+  /* Anruf-Pille (Max 16.12.2026): Tippen führt direkt in den Anruf, gedrückt halten zeigt die große Leiste mit Lautsprecher und Auflegen */
+  document.addEventListener("pointerdown",e=>{ const b=e.target.closest&&e.target.closest("#elio-callbar.auf:not(.gross)"); if(!b||!document.documentElement.classList.contains("elio-iphone")) return; clearTimeout(b._lt); b._lang=0;
+    b._lt=setTimeout(()=>{ b._lang=1; b.classList.add("gross"); try{ navigator.vibrate&&navigator.vibrate(10); }catch(x){} },420);
+    const weg=()=>{ clearTimeout(b._lt); removeEventListener("pointerup",weg,true); removeEventListener("pointercancel",weg,true); }; addEventListener("pointerup",weg,true); addEventListener("pointercancel",weg,true); },true);
   document.addEventListener("click",e=>{ const b=document.getElementById("elio-callbar"); if(b&&b.classList.contains("gross")&&!(e.target.closest&&e.target.closest("#elio-callbar"))) b.classList.remove("gross"); },true);
   function elioBlattZu(S){ const h=S.getBoundingClientRect().height; S.style.setProperty("transition","transform .24s cubic-bezier(.3,.6,.4,1)","important"); S.style.setProperty("transform",`translateY(${h}px)`,"important");
     setTimeout(()=>{ if(S.id==="elio-dmenu") elioDMenuZu(); else elioPop(null); elioBlattReset(S); },230); }

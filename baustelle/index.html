@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.447">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.448">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -12069,6 +12069,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     html:where(:not(.elio-popout)).elio-iphone .elio-callbar.auf:not(.gross) .cbtime {font-size:15px;color:var(--on-surface)}
     html:where(:not(.elio-popout)).elio-iphone #elio-panel.callon:has(#elio-callbar.auf) .elio-kopf {display:grid!important}html:where(:not(.elio-popout)).elio-iphone #elio-panel.callon:has(#elio-callbar.auf) .neokopf {visibility:hidden}html:where(:not(.elio-popout)).elio-iphone #elio-panel.callon:has(#elio-callbar.gross) .elio-kopf {visibility:hidden}
     html:where(:not(.elio-popout)).elio-iphone .elio-callbar.auf {outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
+    html:where(:not(.elio-popout)).elio-iphone .elio-callbar {-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}html:where(:not(.elio-popout)).elio-iphone .elio-callbar img {pointer-events:none}
     html:where(:not(.elio-popout)).elio-iphone .elio-callbar.auf {box-shadow:0 2px 10px rgba(0,0,0,.08)}   /* große Leiste: nur leichter Schatten, sonst Kante zur Statusleiste (Max 16.12.2026) */
     html:where(:not(.elio-popout)).elio-iphone .elio-callbar.auf.gross {animation:elioPilleAuf .2s cubic-bezier(.2,.8,.2,1)}
     @keyframes elioPilleAuf{from{transform:scale(.9);opacity:.4}to{transform:none;opacity:1}}
@@ -13489,7 +13490,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
         <button class="elio-cbtn end" data-elio="callend" aria-label="Anruf beenden" title="Beenden">${ENDC}</button>
       </div>
     </div>`; }
-  function elioCallStart(){ if(ELIO.call) return; const panel=document.getElementById("elio-panel"); if(!panel) return;
+  function elioCallStart(){ if(ELIO.call){ if(ELIO.call.min) elioCallMin(false); return; }   /* läuft schon: Live-Knopf führt zurück in den Anruf (Max 16.12.2026) */ const panel=document.getElementById("elio-panel"); if(!panel) return;
     elioPop(null); elioDraw(false);
     /* PC-Fenster: Sprachmodus als kleine Karte oben in der Mitte (wie ChatGPT), Chat bleibt sichtbar (Max 10.12.2026) */
     if(POP){ panel.classList.add("callpop"); const kopf=panel.querySelector(".elio-kopf")||panel; if(!document.getElementById("elio-call")) kopf.insertAdjacentHTML("beforeend",`<div class="elio-callkarte" id="elio-call" role="dialog" aria-label="Sprachmodus">
@@ -19268,7 +19269,7 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
     if(a==="call"){ elioCallStart(); return; }
     if(a==="callmin"){ elioCallMin(true); return; }
     /* iPhone (Max 16.12.2026): Anruf-Pille klein in der Kopfzeile – erst beim Antippen groß, dann zurück zum Anruf */
-    if(a==="callrestore"){ const b=document.getElementById("elio-callbar"); if(b&&document.documentElement.classList.contains("elio-iphone")&&!b.classList.contains("gross")){ b.classList.add("gross"); return; } if(b) b.classList.remove("gross"); elioCallMin(false); return; }
+    if(a==="callrestore"){ const b=document.getElementById("elio-callbar"); if(b&&b._lang){ b._lang=0; return; } if(b) b.classList.remove("gross"); elioCallMin(false); return; }
     if(a==="callmute"){ elioCallMute(); return; }
     if(a==="callspk"){ elioCallSpk(); return; }
     if(a==="callkeys"){ elioCallKeys(); return; }
@@ -19320,6 +19321,10 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
   /* Ansicht im Blatt wechseln (Modell ↔ Aufwand): Höhe gleitet statt zu springen (Max 16.12.2026) */
   function elioBlattWechsel(S,fn){ if(S.classList.contains("gross")||elioRuhig()){ fn(); return; } const h0=S.getBoundingClientRect().height; fn(); const h1=S.getBoundingClientRect().height;
     if(Math.abs(h1-h0)<2) return; elioBlattHoehe(S,h0,false); void S.offsetHeight; elioBlattHoehe(S,h1,true); clearTimeout(S._wT); S._wT=setTimeout(()=>{ if(!S.classList.contains("gross")) elioBlattReset(S); },360); }
+  /* Anruf-Pille (Max 16.12.2026): Tippen führt direkt in den Anruf, gedrückt halten zeigt die große Leiste mit Lautsprecher und Auflegen */
+  document.addEventListener("pointerdown",e=>{ const b=e.target.closest&&e.target.closest("#elio-callbar.auf:not(.gross)"); if(!b||!document.documentElement.classList.contains("elio-iphone")) return; clearTimeout(b._lt); b._lang=0;
+    b._lt=setTimeout(()=>{ b._lang=1; b.classList.add("gross"); try{ navigator.vibrate&&navigator.vibrate(10); }catch(x){} },420);
+    const weg=()=>{ clearTimeout(b._lt); removeEventListener("pointerup",weg,true); removeEventListener("pointercancel",weg,true); }; addEventListener("pointerup",weg,true); addEventListener("pointercancel",weg,true); },true);
   document.addEventListener("click",e=>{ const b=document.getElementById("elio-callbar"); if(b&&b.classList.contains("gross")&&!(e.target.closest&&e.target.closest("#elio-callbar"))) b.classList.remove("gross"); },true);
   function elioBlattZu(S){ const h=S.getBoundingClientRect().height; S.style.setProperty("transition","transform .24s cubic-bezier(.3,.6,.4,1)","important"); S.style.setProperty("transform",`translateY(${h}px)`,"important");
     setTimeout(()=>{ if(S.id==="elio-dmenu") elioDMenuZu(); else elioPop(null); elioBlattReset(S); },230); }
@@ -19632,7 +19637,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.447 · 16.12.2026";
+const APP_VERSION="1.97.448 · 16.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
