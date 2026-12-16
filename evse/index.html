@@ -60,7 +60,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.497">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.498">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7707,7 +7707,7 @@ const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen
 /* V3: „Fällig“ steht nicht in der Leiste (über die Start-Kacheln) – deshalb auch nicht in „Reihenfolge der Leiste“ / „Start mit“ */
 const topdest=()=>TOPDEST.filter(d=>d[0]!=="faellig"&&((d[0]!=="katalog"&&d[0]!=="produkte")||DESK.matches));
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.497 · 16.12.2026";
+const APP_VERSION="1.97.498 · 16.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -9425,8 +9425,9 @@ const BB_ART=[["alle","Alle"],["prot","Prüfprotokolle"],["plan","Pläne"],["ber
 const BB_IC={prot:"ev",plan:"bbPlan",bericht:"baustelle",dok:"doc",foto:"cam"};
 IC.bbPlan=IC.bbPlan||"M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z";
 const bbPlanApp=a=>a==="legende"||a==="anlagenpass";
-const BB_SORT=[["neu","Neueste zuerst"],["alt","Älteste zuerst"],["name","Name A–Z"],["kunde","Kunde A–Z"]];
+const BB_SORT=[["name","Name A–Z"],["kunde","Kunde A–Z"],["neu","Neueste zuerst"],["alt","Älteste zuerst"]];   /* Standard A–Z (Chef, 16.12.2026) */
 const BB_P={liste:"M19 13H5c-1.1 0-2 .9-2 2v4c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-4c0-1.1-.9-2-2-2zm0 6H5v-4h14v4zm0-16H5c-1.1 0-2 .9-2 2v4c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 6H5V5h14v4z",
+  bbOrdNeu:"M20 6h-8l-2-2H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-1 8h-3v3h-2v-3h-3v-2h3V9h2v3h3v2z",
   ordner:"M9.17 6l2 2H20v10H4V6h5.17M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z",
   kacheln:"M3 3v8h8V3H3zm6 6H5V5h4v4zm-6 4v8h8v-8H3zm6 6H5v-4h4v4zm4-16v8h8V3h-8zm6 6h-4V5h4v4zm-6 4v8h8v-8h-8zm6 6h-4v-4h4v4z",filt:"M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z"};
 const bbIc=k=>BB_P[k]?`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${BB_P[k]}"/></svg>`:icon(k);
@@ -9504,9 +9505,9 @@ async function bbLaden(){
     BB_PROT=d.objectStoreNames.contains("meta")?await new Promise(res=>{ const q=d.transaction("meta").objectStore("meta").getAll(); q.onsuccess=()=>res(q.result||[]); q.onerror=()=>res([]); }):[]; d.close(); }catch(e){ BB_PROT=[]; }
   bbGeladen=true; if(nav.v==="aufbewahrung") render(); else if(nav.v==="bibliothek"){ const r=document.getElementById("res"); if(r) r.innerHTML=bibListe(); else render(); }
 }
-const bbW=k=>{ const s=(META.bb||{})[k]; return s||{sort:"neu",art:"alle",kunde:"alle"}[k]; };
+const bbW=k=>{ const s=(META.bb||{})[k]; return s||{sort:"name",art:"alle",kunde:"alle"}[k]; };
 const bbSet=(k,v)=>{ META.bb=Object.assign({},META.bb||{},{[k]:v}); metaSave(); const r=document.getElementById("res"); if(r) r.innerHTML=bibListe(); const f=document.querySelector(".bb-f"); if(f) f.classList.toggle("an",bbAktiv()); };
-const bbAktiv=()=>bbW("sort")!=="neu"||bbW("kunde")!=="alle";
+const bbAktiv=()=>bbW("sort")!=="name"||bbW("kunde")!=="alle";
 const bbAnsicht=()=>["kacheln","ordner"].includes(META.bibAnsicht)?META.bibAnsicht:"liste";
 const bbKunde=id=>{ const k=id&&typeof kundeOf==="function"?kundeOf(id):(id&&DB.kunden?DB.kunden.get(id):null); return k&&!k.deleted?k:null; };
 const bbDatum=d=>d?String(d).split("-").reverse().join("."):"";
@@ -9718,7 +9719,7 @@ function bbOrdner(L,zeile,nur){   /* nur: Kunden-IDs aus der Suche → nur deren
   const kat=kdKatVon(p[0]), hier=!ohne&&p.length<=1&&(!p.length||KD_DOK.includes(kat)||kat==="fotos");
   const pfad=`<nav class="bb-pfad" aria-label="Ordnerpfad"><button class="bb-zur" data-act="bbOrdner" ${zur} aria-label="Zurück" title="Zurück">${icon("chev")}</button>
     <button class="bb-pt" data-act="bbOrdner" data-k="">Alle Kunden</button>${kette.map(([n,pp],i)=>`<span class="bb-ps">›</span>`+(i===kette.length-1?`<b>${esc(n)}</b>`:`<button class="bb-pt" data-act="bbOrdner" data-k="${esc(k)}" data-p="${bbPEnc(pp)}">${esc(n)}</button>`)).join("")}
-    ${hier?`<span class="bb-pl"></span><button class="ab-ic" data-act="bbHier" data-k="${esc(k)}" data-v="${kat==="fotos"?"fotos":kat}" aria-label="Hier ablegen" title="${kat==="fotos"?"Foto hier ablegen":"Datei hier ablegen"}">${icon(kat==="fotos"?"cam":"add")}</button>`:""}</nav>`;
+    ${!ohne&&typeof kdAn==="function"&&kdAn()?`<span class="bb-pl"></span><button class="ab-ic" data-act="bbOrdNeu" data-k="${esc(k)}" data-p="${bbPEnc(p)}" aria-label="Neuer Ordner" title="Neuer Ordner">${bbIc("bbOrdNeu")}</button>`:""}${hier?`${!ohne&&typeof kdAn==="function"&&kdAn()?"":`<span class="bb-pl"></span>`}<button class="ab-ic" data-act="bbHier" data-k="${esc(k)}" data-v="${kat==="fotos"?"fotos":kat}" aria-label="Hier ablegen" title="${kat==="fotos"?"Foto hier ablegen":"Datei hier ablegen"}">${icon(kat==="fotos"?"cam":"add")}</button>`:""}</nav>`;
   const spZeile=f=>`<div class="li" role="button" tabindex="0" data-act="bbSp" data-id="${esc(f.id)}"><span class="av">${icon(/^image\//.test(f.mime)?"cam":"doc")}</span>
     <span class="lt"><span class="h">${esc(f.name)}</span><span class="s">${esc(["In SharePoint abgelegt",f.von,f.t&&tag(f.t)].filter(Boolean).join(" · "))}</span></span>${icon("chev")}</div>`;
   const raster=O.length?`<div class="bb-kw"><div class="bb-oraster${!p.length&&!ohne?" kat":""}">${O.map(([n,o])=>mappe(`data-k="${esc(k)}" data-p="${bbPEnc([...p,n])}"`,n,"",o.n,o.t,{farbe:stil.farbe,sym:bbOrdSym(p,n)},true)).join("")}</div></div>`:"";
@@ -9858,13 +9859,21 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(a==="bbArt") bbSet("art",b.dataset.v);
   else if(a==="bbAnsicht"){ if(bbAnsicht()!==b.dataset.v){ META.bibAnsicht=b.dataset.v; metaSave(); render(); } }
   else if(a==="bbFilter") bbFilterFenster(b);
-  else if(a==="bbReset"){ bbSet("sort","neu"); bbSet("kunde","alle"); }
+  else if(a==="bbReset"){ bbSet("sort","name"); bbSet("kunde","alle"); }
   else if(a==="bbKdOrdner"){ query=""; META.bibAnsicht="ordner"; metaSave(); BB_ORT={k:b.dataset.k,p:[]}; render(); scrollTo(0,0); }
   else if(a==="bbOrdner"&&String(query||"").trim()){ query=""; BB_ORT={k:b.dataset.k||null,p:bbPDec(b.dataset.p)}; render(); scrollTo(0,0); }
   else if(a==="bbOrdner"){ BB_ORT={k:b.dataset.k||null,p:bbPDec(b.dataset.p)}; const r=document.getElementById("res"); if(r) r.innerHTML=bibListe(); scrollTo(0,0); }
   else if(a==="bbSp") bbSpOeffnen(b.dataset.id);
   else if(a==="bbAuf") bbAufOeffnen(b.dataset.k,b.dataset.id);
   else if(a==="bbWeb"){ if(b.dataset.u) window.open(b.dataset.u,"_blank","noopener"); }
+  else if(a==="bbOrdNeu"){ dialog("Neuer Ordner",`<div class="fg1">${tf("bbOrdName","Name","",{form:true,ph:"z. B. Angebote"})}<p class="meta" style="margin:0">Wird im Kundenordner in SharePoint angelegt – für alle sichtbar.</p></div>`,
+      `<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="bbOrdNeuOk" data-k="${esc(b.dataset.k)}" data-p="${esc(b.dataset.p||"")}">Anlegen</button>`); setTimeout(()=>{ const i=document.getElementById("f_bbOrdName"); if(i) i.focus(); },60); }
+  else if(a==="bbOrdNeuOk"){ const k=b.dataset.k, p=bbPDec(b.dataset.p), roh=String(formVals().bbOrdName||"").trim(), name=bbFs(roh);
+    if(!name){ toast("Bitte einen Namen eintragen"); return; }
+    const c=BB_SP.get(bbSpKey(k,p)); if(c&&c.ordner.some(o=>o.name.toLowerCase()===name.toLowerCase())){ toast("Diesen Ordner gibt es hier schon"); return; }
+    closeOverlays(); toast("Ordner wird angelegt …");
+    kdUnter(k,[...p,name]).then(()=>{ BB_SP.delete(bbSpKey(k,p)); bbSpLaden(k,p); toast(`Ordner „${name}“ angelegt`); })
+      .catch(e=>toast(typeof syncFehlerText==="function"?syncFehlerText(e):"Ordner konnte nicht angelegt werden")); }   /* eigener Ordner (Max 16.12.2026) */
   else if(a==="bbHier"){ if(typeof ablageStart==="function") ablageStart("kunden",b.dataset.k,b.dataset.v==="fotos",b.dataset.v==="fotos"?null:b.dataset.v||""); }
   else if(a==="bbStil") bbStilFenster(b,b.dataset.k);
   else if(a==="bbMenue"){ const m=b.closest(".bb-m"), r=b.getBoundingClientRect(); if(m) bbOrdnerMenue(m,r.left,r.bottom); }
