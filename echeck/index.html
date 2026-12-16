@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.449">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.450">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -12934,6 +12934,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     html:where(:not(.elio-popout)).elio-iphone .elio-callbar.auf:not(.gross) .cbtime {font-size:15px;color:var(--on-surface)}
     html:where(:not(.elio-popout)).elio-iphone #elio-panel.callon:has(#elio-callbar.auf) .elio-kopf {display:grid!important}html:where(:not(.elio-popout)).elio-iphone #elio-panel.callon:has(#elio-callbar.auf) .neokopf {visibility:hidden}html:where(:not(.elio-popout)).elio-iphone #elio-panel.callon:has(#elio-callbar.gross) .elio-kopf {visibility:hidden}
     html:where(:not(.elio-popout)).elio-iphone .elio-callbar.auf {outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
+    html:where(:not(.elio-popout)).elio-iphone .elio-call {-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}   /* Gedrückthalten markiert nichts (Max 16.12.2026) */
     html:where(:not(.elio-popout)).elio-iphone .elio-callbar {-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}html:where(:not(.elio-popout)).elio-iphone .elio-callbar img {pointer-events:none}
     html:where(:not(.elio-popout)).elio-iphone .elio-callbar.auf {box-shadow:0 2px 10px rgba(0,0,0,.08)}   /* große Leiste: nur leichter Schatten, sonst Kante zur Statusleiste (Max 16.12.2026) */
     html:where(:not(.elio-popout)).elio-iphone .elio-callbar.auf.gross {animation:elioPilleAuf .2s cubic-bezier(.2,.8,.2,1)}
@@ -20458,7 +20459,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.449 · 16.12.2026";
+const APP_VERSION="1.97.450 · 16.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
