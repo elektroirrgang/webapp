@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.444">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.445">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -12752,17 +12752,22 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     :where(html:not(.elio-popout)) #elio-panel .elio-bzgr {display:contents}
     /* Tastenfeld im Sprachmodus (iPhone, Max 16.12.2026: „man muss sehen, wo der Text eingegeben wird“): wie die Telefon-App –
        Elio oben klein, darunter groß die getippten Ziffern, runde gefüllte Tasten mit Kontur, keine Fläche dahinter */
-    html:where(:not(.elio-popout)).elio-iphone .elio-call.keys .neocall {width:72px!important;--helm-neo-width:72px}
-    html:where(:not(.elio-popout)).elio-iphone .elio-call.keys .neocall .elio-neo,html:where(:not(.elio-popout)).elio-iphone .elio-call.keys .neocall .elio-ph {width:72px!important;height:auto!important}
-    html:where(:not(.elio-popout)).elio-iphone .elio-call.keys .elio-callstat {margin-top:6px}
-    html:where(:not(.elio-popout)).elio-iphone .elio-call.keys .elio-keysdisp {height:48px;font-size:34px;font-weight:500;margin-top:8px}
-    html:where(:not(.elio-popout)).elio-iphone .elio-keys {max-width:288px;padding:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;border-radius:0}
-    html:where(:not(.elio-popout)).elio-iphone .elio-keysgrid {gap:14px 26px;justify-items:center}
-    html:where(:not(.elio-popout)).elio-iphone .elio-keyk {width:72px;height:72px;border-radius:50%;background:rgba(127,127,127,.16);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
-    html:where(:not(.elio-popout)).elio-iphone .elio-keyk b {font-size:30px}
-    html:where(:not(.elio-popout)).elio-iphone .elio-keyk:active {background:rgba(127,127,127,.32)}
-    html:where(:not(.elio-popout)).elio-iphone .elio-keysfuss {justify-content:center;margin-top:6px}
-    html:where(:not(.elio-popout)).elio-iphone .elio-keypad {bottom:calc(222px + env(safe-area-inset-bottom,0px))}
+    /* Max' Screenshot 10:04: Ziffern lagen auf der obersten Tastenreihe – jetzt wie in der Telefon-App: Elio weg, oben Zeit und groß die Ziffern,
+       Tastengröße richtet sich nach der Bildschirmhöhe (nie Überlappung) */
+    html:where(:not(.elio-popout)).elio-iphone .elio-call {--kk:clamp(48px,calc((100svh - 500px) / 4.3),78px)}
+    html:where(:not(.elio-popout)).elio-iphone .elio-call.keys .neocall {display:none!important}
+    html:where(:not(.elio-popout)).elio-iphone .elio-call.keys .elio-callmid {padding-top:6px}
+    html:where(:not(.elio-popout)).elio-iphone .elio-call.keys .elio-callstat {margin-top:0;font-size:15px}
+    html:where(:not(.elio-popout)).elio-iphone .elio-call.keys .elio-keysdisp {height:52px;font-size:38px;font-weight:400;letter-spacing:2px;margin-top:6px}
+    html:where(:not(.elio-popout)).elio-iphone .elio-keys {max-width:none;width:auto;padding:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;border-radius:0}
+    html:where(:not(.elio-popout)).elio-iphone .elio-keysgrid {grid-template-columns:repeat(3,var(--kk));gap:calc(var(--kk) * .2) calc(var(--kk) * .4);justify-content:center}
+    html:where(:not(.elio-popout)).elio-iphone .elio-keyk {width:var(--kk);height:var(--kk);border-radius:50%;background:color-mix(in srgb,var(--on-surface) 7%,var(--surface));outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
+    html:where(:not(.elio-popout)).elio-iphone .elio-keyk b {font-size:calc(var(--kk) * .44)}
+    html:where(:not(.elio-popout)).elio-iphone .elio-keyk small {font-size:9px}
+    html:where(:not(.elio-popout)).elio-iphone .elio-keyk:active {background:color-mix(in srgb,var(--on-surface) 18%,var(--surface))}
+    html:where(:not(.elio-popout)).elio-iphone .elio-keysfuss {justify-content:flex-end;margin-top:4px}
+    html:where(:not(.elio-popout)).elio-iphone .elio-keysback {height:40px}
+    html:where(:not(.elio-popout)).elio-iphone .elio-keypad {bottom:calc(226px + env(safe-area-inset-bottom,0px))}
     :where(html:not(.elio-popout)) .elio-slk {display:none}
     html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-dm-slash .elio-sln {display:none}html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-dm-slash .elio-slk {display:inline}
     /* Anruf-Pille (iPhone, Max 16.12.2026): klein mittig zwischen Seitenleiste und X, mit Kontur; erst angetippt wird sie zur großen Leiste */
@@ -14229,7 +14234,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     const c=document.getElementById("elio-call"); if(c) c.classList.toggle("keys",ELIO.call.keys);
     const btn=document.getElementById("elio-callkeysbtn"), lab=document.getElementById("elio-callkeyslab");
     if(btn) btn.classList.toggle("an",ELIO.call.keys); if(lab) lab.textContent=ELIO.call.keys?"Ausblenden":"Tasten";
-    ELIO.call.code=""; elioKeyDisp(); }
+    elioKeyDisp(); }   /* Getipptes bleibt beim Aus- und Einblenden erhalten (Max 16.12.2026) */
   function elioKeyDisp(){ const d=document.getElementById("elio-keysdisp"); if(d) d.textContent=ELIO.call.code||""; }
   function elioKey(k){ if(!ELIO.call||!k) return; ELIO.call.code=((ELIO.call.code||"")+k).slice(-20); elioKeyDisp();
     const fn=ELIO_CODES[ELIO.call.code]; if(typeof fn==="function"){ try{ fn(); }catch(e){} ELIO.call.code=""; elioKeyDisp(); } }
@@ -20288,7 +20293,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.444 · 16.12.2026";
+const APP_VERSION="1.97.445 · 16.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
