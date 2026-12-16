@@ -23,6 +23,8 @@ vor jeder Arbeit. Für Elio zusätzlich `docs/elio.md`, für die Gestaltung `STI
 - Google M3 mit Apple-Bedienlogik. Gefüllte Flächen statt feiner Rahmen/Outlines.
 - Keine Häkchen als Deko (auch nicht im aktiven Chip/Umschalter), keine nativen `<select>` – immer das App-eigene Menü.
 - Farbauswahl am PC immer über den gemeinsamen Farbwähler `farbWahl()` (`src/farbwahl.js`, wie bei Claude), nie `<input type="color">`.
+- Datum/Uhrzeit/Monat am PC öffnet automatisch der eigene Datumswähler (`src/datumwahl.js`, Stil wie der Farbwähler) für jedes
+  `<input type="date|time|datetime-local|month">` – Klick übernimmt. iPhone/iPad behalten das System-Rad. Kein eigenes Pop-up bauen.
 - Auswahl als gefüllte Tonfläche, **nie** rote Unter-/Oberstriche. Status als Punkt oder Ring, nicht als farbige Seitenkante.
 - Knöpfe und Symbole in einer Flucht. Unterschiedlich breite Plaketten untereinander: linksbündig.
 - „mobil“ = iPad UND Handy, „Desktop“ = PC. Handy im Hochformat gesperrt (Ausnahme: Unterschrift EVSE).
@@ -108,4 +110,4 @@ window.__EVSE_CONFIG__={sync:false};
 - Fehlertexte des Browsers („Failed to fetch“ …) nie roh zeigen: `syncFehlerText()` in `src/profil.js`.
 - Entscheidungen Max 16.12.2026: Feldbeschriftungen stehen immer klein oben (`.tf label`, alle Apps). KI-Seite (Azure) ist raus
   (`ki.js` bleibt als Grundlage). Kunden-Anrede „Eheleute“ mit `vorname2`/`nachname2` (`kdEheName` in `src/kunde.js`).
-  Aufträge-Tafel (U2/U11) und Verteilerbau-Einteilung (U15) bleiben vorerst so. Eigener Datumswähler im Stil von `farbWahl()` folgt.
+  Aufträge-Tafel (U2/U11) und Verteilerbau-Einteilung (U15) bleiben vorerst so. Eigener Datumswähler seit 1.97.447.

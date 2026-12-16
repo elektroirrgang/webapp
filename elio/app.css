@@ -1246,6 +1246,42 @@ body.kopf-oben .edk-platz{display:none!important}
 .fw-tx{background:transparent;color:var(--on-sv,#4A4D55)}@media (hover:hover) and (pointer:fine){:where(html:not(.per-finger)) .fw-tx:hover{background:color-mix(in srgb,var(--on-surface,#1B1B1F) 8%,transparent)}}
 .fw-ok{background:var(--primary,#C8102E);color:var(--on-primary,#fff)}
 
+/* Datumswähler für alle Apps (src/datumwahl.js) – gleicher Stil wie der Farbwähler: gefüllte Flächen, Ring statt Rahmen */
+#dwBg{position:fixed;inset:0;z-index:2147483610}
+.dw{position:fixed;z-index:2147483611;width:300px;box-sizing:border-box;padding:12px 14px 14px;border-radius:20px;background:var(--sc-high,#F1F3F4);color:var(--on-surface,#1B1B1F);
+  box-shadow:0 12px 32px rgba(0,0,0,.24),0 2px 6px rgba(0,0,0,.12);font-size:14px;animation:fwAuf .14s cubic-bezier(.2,.8,.2,1)}
+.dw.breit{width:min(560px,calc(100vw - 16px))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dw{background:var(--sc-highest,#353537)}}
+:root[data-theme="dark"] .dw{background:var(--sc-highest,#353537)}
+.dw-zwei{display:grid;grid-template-columns:272px 1fr;gap:16px}
+.dw-kopf{display:flex;align-items:center;gap:2px;margin:0 0 6px}
+.dw-kopf b{flex:1;font-size:15px;padding-left:6px}
+.dw-pf{width:32px;height:32px;border:0;border-radius:16px;background:transparent;color:var(--on-sv,#4A4D55);display:grid;place-items:center;cursor:pointer;padding:0}
+.dw-pf svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (hover:hover) and (pointer:fine){:where(html:not(.per-finger)) .dw-pf:hover{background:color-mix(in srgb,var(--on-surface,#1B1B1F) 8%,transparent)}}
+.dw-g{display:grid;grid-template-columns:repeat(7,34px);gap:4px;justify-content:space-between}
+.dw-mg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.dw-mg .dw-t{width:auto;height:40px}
+.dw-wt{font-size:11.5px;font-weight:700;color:var(--on-sv,#4A4D55);text-align:center;height:22px;line-height:22px}
+.dw-t{width:34px;height:34px;padding:0;border:0;border-radius:10px;background:transparent;color:var(--on-surface,#1B1B1F);font:inherit;font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}
+@media (hover:hover) and (pointer:fine){:where(html:not(.per-finger)) .dw-t:hover{background:color-mix(in srgb,var(--on-surface,#1B1B1F) 8%,transparent)}}
+.dw-t.we{color:var(--on-sv,#4A4D55)} .dw-t.fremd{opacity:.45} .dw-t:disabled{opacity:.25;cursor:default;background:transparent}
+.dw-t.heute{box-shadow:inset 0 0 0 1.5px var(--on-surface,#1B1B1F)}
+.dw-t.an{background:var(--primary,#C8102E);color:var(--on-primary,#fff);box-shadow:none;opacity:1}
+.dw-chips{display:flex;gap:6px;margin:12px 0 0;flex-wrap:wrap}
+.dw-chips button{height:30px;padding:0 12px;border:0;border-radius:15px;background:color-mix(in srgb,var(--on-surface,#1B1B1F) 8%,transparent);color:var(--on-surface,#1B1B1F);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+@media (hover:hover) and (pointer:fine){:where(html:not(.per-finger)) .dw-chips button:hover{background:color-mix(in srgb,var(--on-surface,#1B1B1F) 14%,transparent)}}
+.dw-in{display:block;width:100%;height:34px;box-sizing:border-box;margin-top:12px;padding:0 10px;border:0;border-radius:10px;background:color-mix(in srgb,var(--on-surface,#1B1B1F) 8%,transparent);color:inherit;font:inherit;font-variant-numeric:tabular-nums;outline:none}
+.dw-in:focus{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--on-surface,#1B1B1F) 35%,transparent)}
+.dw-uhr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dw-lbl{font-size:12.5px;font-weight:700;color:var(--on-sv,#4A4D55);margin:2px 0 6px}
+.dw-sp{height:212px;overflow:auto;display:flex;flex-direction:column;gap:2px;padding:2px;border-radius:12px;background:color-mix(in srgb,var(--on-surface,#1B1B1F) 5%,transparent);scrollbar-width:thin}
+.dw-sp button{flex:none;height:32px;border:0;border-radius:9px;background:transparent;color:var(--on-surface,#1B1B1F);font:inherit;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}
+@media (hover:hover) and (pointer:fine){:where(html:not(.per-finger)) .dw-sp button:hover{background:color-mix(in srgb,var(--on-surface,#1B1B1F) 8%,transparent)}}
+.dw-sp button.an{background:var(--primary,#C8102E);color:var(--on-primary,#fff)}
+/* am PC öffnet der eigene Wähler – das Kalender-/Uhr-Symbol des Browsers wird zum Zeichen ohne eigenes Pop-up */
+html.dw-pc input::-webkit-calendar-picker-indicator{pointer-events:none}
+html.dw-pc input[type="date"],html.dw-pc input[type="time"],html.dw-pc input[type="datetime-local"],html.dw-pc input[type="month"]{cursor:pointer}
+
 /* Oberer Rand: --sat = Statusleiste. iPad als Home-Bildschirm-App (iPadOS 26/27): das System legt eine milchige Fläche über den
    oberen Rand, die man nicht abschalten kann (WebKit-Fehler 301994) – Kopfzeile, Tab-Leiste und alles oben verankerte rücken
    deshalb 16 pt nach unten, und der Streifen hinter der Statusleiste ist auf iPhone und iPad Hintergrundfarbe statt Rot. */
