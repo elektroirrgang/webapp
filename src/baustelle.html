@@ -1949,13 +1949,17 @@ function takeServer(k,rec,it){
   return true;
 }
 async function pushFotos(){
-  const q=META.sync.fotoQueue||[]; if(!q.length) return;
+  const q=META.sync.fotoQueue||[]; if(!q.length&&!(META.sync.kdFotos||[]).length) return;
   const fidS=await folderId(`${CONFIG.dataFolder}/fotos`,BIB.fotos), priv=new Set(live("notizen").filter(n=>istMeine(n)&&n.sicht==="privat").flatMap(nFotoIds));
   for(const id of [...q]){
     const d=fotoCache.get(id), fid=priv.has(id)?await nFid("app","fotos"):fidS;
     if(d){ const r=await g(`/drives/${fid}:/${id}.jpg:/content`,{method:"PUT",headers:{"Content-Type":"image/jpeg"},body:dataUrlToBlob(d)}); if(!r.ok) throw new Error(`Foto hochladen fehlgeschlagen (${r.status})`); }
     META.sync.fotoQueue=(META.sync.fotoQueue||[]).filter(x=>x!==id); metaSave();
   }
+  /* Aufnahmefotos zusätzlich lesbar in den Kundenordner (Fotos › Baustelle) */
+  for(const j of [...(META.sync.kdFotos||[])]){ const d=fotoCache.get(j.id); if(!d||typeof kdHoch!=="function"||!kdAn()) break;
+    await kdHoch(j.kid,[...j.segs,j.name],dataUrlToBlob(d),"rename");
+    META.sync.kdFotos=(META.sync.kdFotos||[]).filter(x=>x.id!==j.id); metaSave(); }
 }
 async function fotoFetch(ids){
   if(!SYNC_ON||!ME.signedIn||!navigator.onLine) return;

@@ -158,6 +158,11 @@ let afFotoZiel=null;
 document.addEventListener("change",async e=>{ if(e.target.id!=="afFotoIn") return; const el=e.target, f=el.files[0]; el.value=""; const b=afB(); if(!f||!b||!afFotoZiel) return;
   let data; try{ data=await fotoVerkleinern(f); }catch(x){ toast("Das Bild konnte nicht gelesen werden"); return; }
   const a=afDaten(b), id=uid(), ok=await fotoPut(id,data); a.fotos[afFotoZiel]=[...(a.fotos[afFotoZiel]||[]),id].slice(0,AF_FOTO_MAX); fotoQueue(id);
+  /* Kopie mit lesbarem Namen in den Kundenordner › Fotos › Baustelle – damit sie in Bibliothek und SharePoint zu finden sind (Max 16.12.2026) */
+  try{ const kd=b.kundeId&&typeof kundeOf==="function"&&kundeOf(b.kundeId); if(kd&&!kd.demo&&!b.demo&&typeof kdKat==="function"&&typeof SYNC_ON!=="undefined"&&SYNC_ON){
+    const fd=(AUFN.find(x=>x.fotos)||{f:[]}).f.find(x=>x.k===afFotoZiel), lbl=String((fd&&fd.l)||"Foto").split(" – ")[0].split(" / ")[0], n=(a.fotos[afFotoZiel]||[]).indexOf(id)+1;
+    const name=bbFs(`Aufnahme ${new Date().toLocaleDateString("de-DE")} – ${lbl}${n>1?" "+n:""}`)+".jpg";
+    META.sync.kdFotos=[...(META.sync.kdFotos||[]),{id,kid:kd.id,segs:[kdKat("fotos"),bbFs(b.name||"Baustelle")],name}]; metaSave(); } }catch(x){}
   const sec=AUFN.find(s=>s.fotos); if(sec&&!a.v[afFotoZiel]) a.v[afFotoZiel]="Ja";
   afSpeichern(b,true); const y=scrollY; render(); scrollTo(0,y); if(!ok){ toast("Foto nur bis zum Schließen der App gespeichert – Speicher nicht verfügbar"); return; }
   const k=afFotoZiel; if(typeof fmOeffnen==="function") toast("Foto gespeichert","Markieren",()=>fmOeffnen(data,async d2=>{ const a2=afDaten(b), L=(a2.fotos[k]||[]).slice(), i=L.indexOf(id); if(i<0) return; L[i]=await fmFotoNeu(d2); a2.fotos[k]=L; fotoDel([id]); afSpeichern(b,true); const y2=scrollY; render(); scrollTo(0,y2); })); });

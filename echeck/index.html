@@ -60,7 +60,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.499">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.500">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -20672,7 +20672,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.499 · 16.12.2026";
+const APP_VERSION="1.97.500 · 16.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -22256,7 +22256,7 @@ async function bbLaden(){
 const bbW=k=>{ const s=(META.bb||{})[k]; return s||{sort:"name",art:"alle",kunde:"alle"}[k]; };
 const bbSet=(k,v)=>{ META.bb=Object.assign({},META.bb||{},{[k]:v}); metaSave(); const r=document.getElementById("res"); if(r) r.innerHTML=bibListe(); const f=document.querySelector(".bb-f"); if(f) f.classList.toggle("an",bbAktiv()); };
 const bbAktiv=()=>bbW("sort")!=="name"||bbW("kunde")!=="alle";
-const bbAnsicht=()=>["kacheln","ordner"].includes(META.bibAnsicht)?META.bibAnsicht:"liste";
+const bbAnsicht=()=>["kacheln","liste"].includes(META.bibAnsicht)?META.bibAnsicht:"ordner";   /* Standard: Ordner (Max 16.12.2026) */
 const bbKunde=id=>{ const k=id&&typeof kundeOf==="function"?kundeOf(id):(id&&DB.kunden?DB.kunden.get(id):null); return k&&!k.deleted?k:null; };
 const bbDatum=d=>d?String(d).split("-").reverse().join("."):"";
 function bbEintraege(){
@@ -22415,19 +22415,19 @@ document.addEventListener("pointermove",e=>{ if(bbLp&&Math.hypot(e.clientX-bbLp.
 addEventListener("scroll",()=>{ if(bbLp){ clearTimeout(bbLp.t); bbLp=null; } },true);
 document.addEventListener("click",e=>{ if(Date.now()-bbLpZeit<700&&!(e.target.closest&&e.target.closest("#menu,#dlg,#fpop"))){ e.stopImmediatePropagation(); e.preventDefault(); } },true);
 document.addEventListener("contextmenu",e=>{ const m=e.target.closest&&e.target.closest(".bb-m[data-k]"); if(!m) return; e.preventDefault(); if(Date.now()-bbLpZeit<1000) return; bbOrdnerMenue(m,e.clientX,e.clientY); });
-function bbStilFenster(btn,kid){
+function bbStilFenster(btn,kid,art){   /* art "f": eigener Ordner (einstellungen/bbord), Standard ohne Symbol */
   document.getElementById("fpop")?.remove(); document.getElementById("fpopBg")?.remove();
-  const k=DB.kunden&&DB.kunden.get(kid); if(!k) return;
+  const fa=art==="f", std=fa?"ohne":"kunde", k=fa?DB.einstellungen&&DB.einstellungen.get(kid):DB.kunden&&DB.kunden.get(kid); if(!k) return;
   const bg=document.createElement("div"); bg.id="fpopBg"; document.body.appendChild(bg); const m=document.createElement("div"); m.id="fpop"; m.className="fpop bb-stil";
   const male=()=>{ const o=k.ordner||{};
     m.innerHTML=`<div class="fp-t">Farbe</div><div class="bb-farben">${BB_FARBEN.map(([v,t,c])=>`<button type="button" class="bb-fa" data-sf="${v}" style="--o:${c}" aria-pressed="${(o.farbe||"papier")===v}" aria-label="${t}" title="${t}"></button>`).join("")}</div>
-      <div class="fp-t">Symbol</div><div class="bb-syms"><button type="button" class="bb-sy ohne" data-ss="ohne" aria-pressed="${o.sym==="ohne"}" title="Ohne Symbol">Ohne</button>${BB_SYM_WAHL.map(v=>`<button type="button" class="bb-sy" data-ss="${v}" aria-pressed="${(o.sym||"kunde")===v}" title="${v}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${BB_SYM[v]}"/></svg></button>`).join("")}</div>`; };
+      <div class="fp-t">Symbol</div><div class="bb-syms"><button type="button" class="bb-sy ohne" data-ss="ohne" aria-pressed="${(o.sym||std)==="ohne"}" title="Ohne Symbol">Ohne</button>${BB_SYM_WAHL.map(v=>`<button type="button" class="bb-sy" data-ss="${v}" aria-pressed="${(o.sym||std)===v}" title="${v}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${BB_SYM[v]}"/></svg></button>`).join("")}</div>`; };
   male(); document.body.appendChild(m);
   const r=btn.getBoundingClientRect(), w=Math.min(340,innerWidth-16); m.style.width=w+"px"; m.style.left=Math.max(8,Math.min(r.left+r.width/2-w/2,innerWidth-w-8))+"px";
   const unten=innerHeight-r.bottom; if(unten>330){ m.style.top=(r.bottom+8)+"px"; } else { m.style.bottom=(innerHeight-r.top+8)+"px"; }
   m.addEventListener("click",e=>{ const f=e.target.closest("[data-sf]"), y=e.target.closest("[data-ss]"); if(!f&&!y) return;
-    const o=Object.assign({},k.ordner||{}); if(f) o.farbe=f.dataset.sf; if(y) o.sym=y.dataset.ss; if(o.farbe==="papier") delete o.farbe; if(!o.sym||o.sym==="kunde") delete o.sym;
-    k.ordner=Object.keys(o).length?o:undefined; if(!k.ordner) delete k.ordner; saveRec("kunden",k); male(); const rs=document.getElementById("res"); if(rs) rs.innerHTML=bibListe(); });
+    const o=Object.assign({},k.ordner||{}); if(f) o.farbe=f.dataset.sf; if(y) o.sym=y.dataset.ss; if(o.farbe==="papier") delete o.farbe; if(!o.sym||o.sym===std) delete o.sym;
+    k.ordner=Object.keys(o).length?o:undefined; if(!k.ordner) delete k.ordner; saveRec(fa?"einstellungen":"kunden",k); male(); const rs=document.getElementById("res"); if(rs) rs.innerHTML=bibListe(); });
   const zu=()=>{ m.remove(); bg.remove(); removeEventListener("resize",zu); }; bg.addEventListener("click",zu); addEventListener("resize",zu);
 }
 const BB_OHNE="_ohne";
@@ -22546,7 +22546,7 @@ function bibListe(){
 function bibliothekView(){
   const an=bbAnsicht(), k=an==="kacheln"; if(bbGeladen) setTimeout(bbLaden,0); /* neu abgelegte PDFs sofort zeigen */
   return `<div class="narrow"><div class="bib-kopf"><div class="search mit-f">${icon("search")}<input id="q" type="search" placeholder="Name, Kunde" value="${esc(query||"")}" autocomplete="off" aria-label="Suchen"><button type="button" class="such-f bb-f${bbAktiv()?" an":""}" data-act="bbFilter" aria-label="Filtern und sortieren" title="Filtern und sortieren">${bbIc("filt")}</button><button type="button" class="such-f such-ans" data-act="ansMenue" aria-label="Ansicht wechseln" title="Ansicht">${bbIc(an==="ordner"?"ordner":k?"kacheln":"liste")}</button></div>
-    <div class="seg ans-seg" role="group" aria-label="Ansicht"><button data-act="bbAnsicht" data-v="ordner" aria-pressed="${an==="ordner"}" title="Ordner nach Kunde">${bbIc("ordner")}</button><button data-act="bbAnsicht" data-v="kacheln" aria-pressed="${k}" title="Kacheln">${bbIc("kacheln")}</button><button data-act="bbAnsicht" data-v="liste" aria-pressed="${an==="liste"}" title="Liste">${bbIc("liste")}</button></div></div>
+    <div class="seg ans-seg" role="group" aria-label="Ansicht"><button data-act="bbAnsicht" data-v="ordner" aria-pressed="${an==="ordner"}" title="Ordner">${bbIc("ordner")}</button><button data-act="bbAnsicht" data-v="kacheln" aria-pressed="${k}" title="Kacheln">${bbIc("kacheln")}</button><button data-act="bbAnsicht" data-v="liste" aria-pressed="${an==="liste"}" title="Liste">${bbIc("liste")}</button></div></div>
     <div id="res">${bibListe()}</div></div>`;
 }
 function bbFilterFenster(btn){
@@ -22670,7 +22670,7 @@ const bbFSub=r=>[r.sicht==="ich"?"Nur ich":r.sicht==="personen"?`${(r.personen||
 /* Abschnitt „Firma“ oben in der Ordner-Ansicht */
 function bbFAbschnitt(mappe){ const F=bbFAlle();
   const neu=`<div class="bb-m bb-fneu"><button class="bb-mk" data-act="bbFNeu" aria-label="Neuer Ordner">${bbOrdnerBild("papier","")}<span class="bb-fplus">${bbIc("bbOrdNeu")}</span></button><div class="bb-mn"><button class="bb-mt" data-act="bbFNeu">Neuer Ordner</button></div></div>`;
-  return `<div class="sec-lbl">Firma</div><div class="bb-oraster">${F.map(r=>mappe(`data-k="f:${esc(r.id)}"`,r.name,bbFSub(r),(c=>c?c.dateien.length+c.ordner.length:null)(BB_SP.get(bbSpKey("f:"+r.id,[]))),0,{farbe:r.farbe||"papier",sym:r.geschuetzt?"bbSchloss":""},true)).join("")}${neu}</div><div class="sec-lbl">Kunden</div>`; }
+  return `<div class="sec-lbl">Firma</div><div class="bb-oraster">${F.map(r=>mappe(`data-k="f:${esc(r.id)}"`,r.name,bbFSub(r),(c=>c?c.dateien.length+c.ordner.length:null)(BB_SP.get(bbSpKey("f:"+r.id,[]))),0,{farbe:(r.ordner&&r.ordner.farbe)||"papier",sym:r.ordner&&r.ordner.sym&&r.ordner.sym!=="ohne"?r.ordner.sym:r.geschuetzt?"bbSchloss":""},true)).join("")}${neu}</div><div class="sec-lbl">Kunden</div>`; }
 /* Inhalt eines eigenen Ordners */
 function bbFOrdner(r,zeile){ const key=bbSpKey("f:"+r.id,[]), c=BB_SP.get(key), an=typeof kdAn==="function"&&kdAn();
   if(an&&r.item&&(!c||Date.now()-c.t>60000)) bbFLaden(r);
@@ -22715,6 +22715,7 @@ function bbFSpeichern(){ const F=formVals(), name=String(F.bbFN||"").trim(); if(
 function bbFMenue(r,x,y){ if(!r) return; const darf=bbFDarf(r);
   kontextMenu(x,y,[{t:"Öffnen",ic:"bbOffen",fn:()=>{ BB_ORT={k:"f:"+r.id,p:[]}; const rs=document.getElementById("res"); if(rs) rs.innerHTML=bibListe(); scrollTo(0,0); }},
     darf&&{t:"Bearbeiten",ic:"edit",fn:()=>bbFDlg(r)},
+    darf&&{t:"Farbe und Symbol",ic:"bbFarbe",fn:()=>bbStilFenster(document.querySelector(`.bb-m[data-k="f:${CSS.escape(r.id)}"] .bb-mm`)||document.querySelector(`[data-act="bbFMenue"][data-k="f:${CSS.escape(r.id)}"]`)||document.body,r.id,"f")},
     r.web&&{t:"In SharePoint öffnen",ic:"bbWeb",fn:()=>window.open(r.web,"_blank","noopener")},
     darf&&"-",darf&&{t:"Löschen",ic:"del",gefahr:true,fn:()=>bbFWegFrage(r)}]); }
 function bbFWegFrage(r){ if(!bbFDarf(r)) return; dialog("Ordner löschen?",`<p><b>${esc(r.name)}</b></p><p>Der Ordner verschwindet für alle. Liegen Dateien darin, wandern sie in SharePoint in den Papierkorb und lassen sich dort wiederherstellen.</p>`,
