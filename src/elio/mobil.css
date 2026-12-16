@@ -4,6 +4,10 @@
        Zusammen mit viewport interactive-widget=resizes-content sitzt die Eingabe immer sauber
        über der Tastatur – keine Slide-Animation, kein durchblitzender Hintergrund. */
     html.elio-seite,html.elio-seite body{overflow:hidden;height:100%;position:static}
+    /* Die Seite darunter darf nicht mitscrollen: die App macht sich im Home-Bildschirm-Modus um die Statusleiste höher (felder.css, html.standalone),
+       dadurch ließ sich der leere Chat schieben und bei offener Tastatur rutschte alles nach oben (Max 16.12.2026) */
+    html.elio-seite{min-height:0!important;overscroll-behavior:none}
+    html.elio-seite body{position:fixed;left:0;right:0;top:0;bottom:0;overscroll-behavior:none}
     /* Vorschau angehängter Dateien (#pv, mit Menü/Scrim) darf nicht mit ausgeblendet werden (Max 13.12.2026: Tippen auf eine Datei tat mobil nichts) */
     html.elio-seite body>*:not(#elio-root):not(#fwPop):not(#fwBg):not(#pv):not(#elio-dlg):not(#elio-dscrim){display:none!important}
     html.elio-seite body.pv-elio>#scrim,html.elio-seite body.pv-elio>#menu{display:revert!important}
@@ -110,7 +114,8 @@
     .elio-dlist .elio-di:not(:hover):not(.akt) .elio-chatmenu{width:30px;margin-right:-8px;overflow:visible}
     .elio-dlist .elio-chatmenu{opacity:.7}
     .elio-dkm{opacity:1}
-    .elio-dlogo{display:flex;align-items:center;height:56px;padding:calc(env(safe-area-inset-top,0px)) 0 0 28px}
+    /* Höhe inkl. Statusleiste – sonst saß das Logo in der Statusleiste (Max 16.12.2026: „Seitenleiste oben abgeschnitten“) */
+    .elio-dlogo{display:flex;align-items:center;box-sizing:border-box;height:calc(56px + env(safe-area-inset-top,0px));padding:calc(env(safe-area-inset-top,0px)) 0 0 28px;flex:none}
     .elio-dlogo img{height:22px}
     .elio-dtop{padding:4px 0 14px}
     .elio-dfuss{display:flex;flex-direction:column;align-items:stretch;margin-top:auto;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
