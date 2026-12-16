@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.454">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.455">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -12081,6 +12081,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     html:where(:not(.elio-popout)).elio-iphone .elio-dfuss .elio-deinst,html:where(:not(.elio-popout)).elio-iphone .elio-dfuss .elio-gbtn:not(.elio-gbtn2) {display:none!important}
     html:where(:not(.elio-popout)).elio-iphone .elio-dfuss .elio-gbtn2 {display:flex!important}
     html:where(:not(.elio-popout)).elio-iphone .elio-dfuss {border-top:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
+    /* Max 16.12.2026: Konto tiefer (unten nur so viel Luft wie der Home-Balken braucht), Seitenleiste etwas breiter */
+    html:where(:not(.elio-popout)).elio-iphone .elio-dfuss {padding-top:6px!important;padding-bottom:max(6px,calc(env(safe-area-inset-bottom,0px) - 16px))!important}
+    html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-draw {width:88%;max-width:360px}
     /* Tastenfeld im Sprachmodus (iPhone, Max 16.12.2026: „man muss sehen, wo der Text eingegeben wird“): wie die Telefon-App –
        Elio oben klein, darunter groß die getippten Ziffern, runde gefüllte Tasten mit Kontur, keine Fläche dahinter */
     /* Max' Screenshot 10:04: Ziffern lagen auf der obersten Tastenreihe – jetzt wie in der Telefon-App: Elio weg, oben Zeit und groß die Ziffern,
@@ -19708,7 +19711,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.454 · 16.12.2026";
+const APP_VERSION="1.97.455 · 16.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};

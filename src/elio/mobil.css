@@ -345,6 +345,9 @@
     html.elio-iphone .elio-dfuss .elio-deinst,html.elio-iphone .elio-dfuss .elio-gbtn:not(.elio-gbtn2){display:none!important}
     html.elio-iphone .elio-dfuss .elio-gbtn2{display:flex!important}
     html.elio-iphone .elio-dfuss{border-top:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
+    /* Max 16.12.2026: Konto tiefer (unten nur so viel Luft wie der Home-Balken braucht), Seitenleiste etwas breiter */
+    html.elio-iphone .elio-dfuss{padding-top:6px!important;padding-bottom:max(6px,calc(env(safe-area-inset-bottom,0px) - 16px))!important}
+    html.elio-iphone #elio-panel .elio-draw{width:88%;max-width:360px}
     /* Tastenfeld im Sprachmodus (iPhone, Max 16.12.2026: „man muss sehen, wo der Text eingegeben wird“): wie die Telefon-App –
        Elio oben klein, darunter groß die getippten Ziffern, runde gefüllte Tasten mit Kontur, keine Fläche dahinter */
     /* Max' Screenshot 10:04: Ziffern lagen auf der obersten Tastenreihe – jetzt wie in der Telefon-App: Elio weg, oben Zeit und groß die Ziffern,
