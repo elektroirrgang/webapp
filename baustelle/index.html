@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.465">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.466">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -9846,6 +9846,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   function elioStil(){ if(document.getElementById("elio-style")) return; const s=document.createElement("style"); s.id="elio-style";
     s.textContent=`/* Elio Kern: Grundregeln für Desktop UND Mobil – wird vom Build in src/elio.js eingesetzt (tools/elio_css.py). */
 #elio-root{position:fixed;z-index:9998;font-family:var(--font,inherit);--erot:var(--fab,#E11D2F);--efl:var(--pc,#FFDAD8)}
+/* 16.12.2026 (Max): der Elio-Knopf ist ein normaler FAB und gehört zur Dock-Ebene – liegt also unter Dialogen, Menüs und Abdunklung (z-index 40+). Nur das offene Elio bleibt ganz oben. */
+#elio-root:has(> .elio-fab:only-child){z-index:25}
     /* Elio als System-FAB: bündig rechts wie das „+" (nicht in Prozent), über dem Dock; einheitlich rot/weiß auf allen Geräten */
     .elio-fab{position:fixed;right:max(16px,calc(env(safe-area-inset-right,0px) + 16px));bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:9998;width:56px;height:56px;border:0;border-radius:18px;background:var(--fab,#E11D2F);color:var(--on-fab,#fff);box-shadow:var(--e3,0 6px 18px rgba(0,0,0,.28));cursor:pointer;display:flex;align-items:center;justify-content:center;white-space:nowrap;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .16s ease,box-shadow .16s ease}
     /* langer Druck aufs System-„+" darf keinen Text markieren / kein Android-Auswahlmenü auslösen */
@@ -19769,7 +19771,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.465 · 16.12.2026";
+const APP_VERSION="1.97.466 · 16.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
