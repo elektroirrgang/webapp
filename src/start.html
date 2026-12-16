@@ -2117,9 +2117,10 @@ function render(){ profilAnwenden(); setTimeout(()=>{ if(typeof kalPaneKlasse===
     title=r.name; sub=kind==="kunden"?"Kunde":(kundeOf(r.kundeId)||{}).name||""; body=kind==="kunden"?kundeView(r):standortView(r);
     fab=null; }
   if(SY.state==="anmelden"&&!login) body=`<div class="robanner warn">${icon("sync")}<span>Du bist abgemeldet. Änderungen bleiben vorerst nur auf diesem Gerät.</span><button class="btn-text" data-act="relogin">Anmelden</button></div>`+body;
-  app.innerHTML=(WIDE.matches&&!login?seitenKopf(title,sub,fab):"")+body; backSetzen(); navIndSetzen(); segInd(); kopfEinhaengen();
+  /* 16.12.2026: Startseite nicht neu einsetzen, wenn sich nichts geändert hat (beim Öffnen kamen bis zu drei gleiche Durchgänge – am Android sichtbares Flackern) */
+  const neuH=(WIDE.matches&&!login?seitenKopf(title,sub,fab):"")+body; if(!(nav.v==="start"&&app.__h===neuH&&app.firstChild)) app.innerHTML=neuH; app.__h=neuH; backSetzen(); navIndSetzen(); segInd(); kopfEinhaengen();
   $("#topTitle").innerHTML=title?`<span>${esc(title)}</span>${sub?`<small>${esc(String(sub).split(/\s*›\s*/).pop())}</small>`:""}`:"";
-  if(nav.v==="start"&&!login&&istHandy()) $("#topTitle").innerHTML=`<span class="tb-gruss">${esc(startTitel())}</span>`;
+  if(nav.v==="start"&&!login&&istHandy()){ const g=`<span class="tb-gruss">${esc(startTitel())}</span>`; if($("#topTitle").innerHTML!==g) $("#topTitle").innerHTML=g; }
   const f=$("#fab"); f.hidden=!fab; document.body.classList.toggle("has-fab",!!fab);
   if(fab){ f.dataset.act=fab[0]; f.setAttribute("aria-label",fab[1]); f.innerHTML=`${icon(fab[2])}<span>${fab[1]}</span>`; }
   profilAnwenden(); $("#avTxt").textContent=initials(ME.name||META.profil.name); syncPunkt(); profilAvatar(); mlGlocke();
@@ -2136,7 +2137,7 @@ function startView(){
   const g=WIDE.matches?"":`<div class="gruss-z"><div class="gruss-t"><h2 class="gruss">${esc(startTitel())}</h2><p class="gruss-sub">${esc(startUnter())}</p></div>${anpK}</div>`;
   /* 13.11.2026: auch Mitarbeiter bekommen die Kachel-Startseite (vorher nur „Team heute“ + Apps) – eigene Grundausstattung, selbst anpassbar */
   /* Handy: neue Startseite (16.12.2026) – Begrüßung steht oben im Kopf statt des Logos */
-  if(istHandy()) return `<div class="narrow"><p class="gruss-sub sh-sub">${esc(startUnter())}</p>${typeof bfStartZeile==="function"?bfStartZeile():""}${shView()}</div>`;
+  if(istHandy()) return `<div class="narrow"><p class="gruss-sub sh-sub">${esc(startUnter())}${wKopfHTML()}${mstKopfHTML()}</p>${typeof bfStartZeile==="function"?bfStartZeile():""}${shView()}</div>`;
   return `<div class="narrow">${g}${typeof bfStartZeile==="function"?bfStartZeile():""}${anfVerw()?"":pinStart()+vgStartKarte()}${dashboard(kacheln)}</div>`;
   const gerZ=!DESK.matches?(()=>{ const G=live("geraete").filter(x=>!x.aus), f=G.map(gerKal).filter(k=>k&&k.s!=="ok").length;
     return `<div class="sec-lbl">Betrieb</div>${listOf([`<div class="li" role="button" tabindex="0" data-act="nav" data-v="geraete"><span class="av">${icon("geraet")}</span><span class="lt"><span class="h">Messgeräte</span><span class="s">${G.length} ${G.length===1?"Gerät":"Geräte"}${f?` · ${f} ${f===1?"braucht":"brauchen"} Kalibrierung`:""}</span></span>${icon("chev")}</div>`])}`; })():"";
@@ -2208,8 +2209,10 @@ async function wetterHolen(){
   }catch(e){ /* offline oder Dienst nicht erreichbar – letzter Stand bleibt */ }
   wLaedt=false;
 }
-function wetterKopf(){ const W=META.wetter, p=document.querySelector("#tbKopf .sk-t p, #app .sk .sk-t p, #app .gruss-sub"); if(!W||!W.jetzt||W.jetzt.temp==null||!p||p.querySelector(".w-kopf")) return;
-  p.insertAdjacentHTML("beforeend",`<button type="button" class="w-kopf" data-act="wetterAuf" title="Wetter für Betrieb und Baustellen">${wIc(W.jetzt.ic)}${W.jetzt.temp} °C · ${esc((W_ART[W.jetzt.ic]||W_ART.cloudy)[1])}</button>`); }
+/* 16.12.2026: als HTML-Baustein, damit die Handy-Startseite Wetter und Status gleich mitzeichnet (vorher kamen sie einen Moment später dazu – die Seite flackerte) */
+function wKopfHTML(){ const W=META.wetter; if(!W||!W.jetzt||W.jetzt.temp==null) return ""; return `<button type="button" class="w-kopf" data-act="wetterAuf" title="Wetter für Betrieb und Baustellen">${wIc(W.jetzt.ic)}${W.jetzt.temp} °C · ${esc((W_ART[W.jetzt.ic]||W_ART.cloudy)[1])}</button>`; }
+function wetterKopf(){ const p=document.querySelector("#tbKopf .sk-t p, #app .sk .sk-t p, #app .gruss-sub"), h=wKopfHTML(); if(!h||!p||p.querySelector(".w-kopf")) return;
+  p.insertAdjacentHTML("beforeend",h); }
 /* ===== Wetter-Vorschau zum Planen (05.11.2026): Betrieb und laufende Baustellen, 7 Tage, Stunden 6–18 Uhr =====
    Daten wie oben (Bright Sky / DWD); Ort der Baustelle aus der Adresse (Standort, sonst Kunde), einmal ermittelt und gemerkt. */
 const WV={ort:0,tag:"",cache:{},orte:[]};
@@ -2362,9 +2365,10 @@ function werwoKachel(zeile,leer,gross){ const D=werwoDaten(), da=D.filter(x=>!["
     s:()=>gross(da,`von ${D.length} verfügbar`),
     m:g=>D.length?`<div class="ww ww-${g}">${D.slice(0,g==="l"?8:g==="b"?4:2).map(stZeile).join("")}</div>`:leer("Mitarbeiter unter Einstellungen → Mitarbeiter anlegen.")}; }
 /* Kopfzeile: eigener Status als kleiner Knopf neben Datum und Wetter (alle, auch Monteure) */
+function mstKopfHTML(){ if(!ME.mail) return ""; const m=team().find(x=>stIch(x.mail))||{mail:ME.mail,name:ME.name}, st=personStatus(m,werwoDaten().find(x=>stIch(x.m.mail)));
+  return `<button type="button" class="mst-kopf st-${st.k}" data-act="stSetzen" title="Meinen Status setzen"><i></i>${esc(st.k==="leer"?"Status setzen":st.k==="auto"?"Status: automatisch":st.t)}</button>`; }
 function mstKopf(){ const p=document.querySelector("#tbKopf .sk-t p, #app .sk .sk-t p, #app .gruss-sub"); if(!p||p.querySelector(".mst-kopf")||!ME.mail) return;
-  const m=team().find(x=>stIch(x.mail))||{mail:ME.mail,name:ME.name}, st=personStatus(m,werwoDaten().find(x=>stIch(x.m.mail)));
-  p.insertAdjacentHTML("beforeend",`<button type="button" class="mst-kopf st-${st.k}" data-act="stSetzen" title="Meinen Status setzen"><i></i>${esc(st.k==="leer"?"Status setzen":st.k==="auto"?"Status: automatisch":st.t)}</button>`); }
+  p.insertAdjacentHTML("beforeend",mstKopfHTML()); }
 /* Monteur-Startseite: Team heute */
 function teamHeuteStart(){ const D=werwoDaten().filter(x=>!stIch(x.m.mail)); if(!D.length) return ""; return `<div class="sec-lbl">Team heute</div><div class="ww ww-start">${D.map(stZeile).join("")}</div>`; }
 /* Dialog: eigener Status */
