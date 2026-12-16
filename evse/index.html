@@ -60,7 +60,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.498">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.499">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -1263,6 +1263,7 @@ body .search,body .ec-seg,body .kb-seg{background:var(--bedien)}
 .bb-ez{display:flex;flex-direction:column} .bb-ez small{font-size:12px;color:var(--on-sv)} .bb-ez span{font-size:15px;color:var(--on-surface);overflow-wrap:anywhere}
 @media (max-width:480px){.bb-eig{flex-direction:column;align-items:center}.bb-el{width:100%}}
 .bb-mk{border:0;background:none;padding:4px;cursor:pointer;width:100%;max-width:156px;border-radius:18px;-webkit-tap-highlight-color:transparent}
+.bb-fneu .bb-mk{position:relative}.bb-fneu .bb-mappe{opacity:.55}.bb-fplus{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:var(--sc-highest);display:grid;place-items:center;color:var(--on-surface)}.bb-fplus .ic{width:22px;height:22px}   /* „Neuer Ordner“ im Bereich Firma (Max 16.12.2026) */
 .bb-mk:active .bb-mappe{opacity:.85}
 @media (hover:hover) and (pointer:fine){:where(html:not(.per-finger)) .bb-mk:hover .bb-mappe{opacity:.94}}
 .bb-mappe{display:block;width:100%;height:auto} /* kein CSS-Filter: Safari ließ damit beim Seitenwechsel Reste stehen – Schatten ist im Bild gezeichnet */
@@ -7707,7 +7708,7 @@ const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen
 /* V3: „Fällig“ steht nicht in der Leiste (über die Start-Kacheln) – deshalb auch nicht in „Reihenfolge der Leiste“ / „Start mit“ */
 const topdest=()=>TOPDEST.filter(d=>d[0]!=="faellig"&&((d[0]!=="katalog"&&d[0]!=="produkte")||DESK.matches));
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.498 · 16.12.2026";
+const APP_VERSION="1.97.499 · 16.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -9544,7 +9545,7 @@ let BB_ORT={k:null,p:[]}; /* k: Kunde, p: Ordnerpfad im Kundenordner (z. B. ["Pr
 const bbPEnc=p=>encodeURIComponent(JSON.stringify(p||[])), bbPDec=v=>{ try{ const p=JSON.parse(decodeURIComponent(v||"")); return Array.isArray(p)?p.map(String):[]; }catch(e){ return []; } };
 /* Ordner wie in der Dateien-App/GoodNotes: Farbe und Symbol je Kunde (steht am Kunden, gilt also für alle Geräte und alle im Team) */
 const BB_FARBEN=[["papier","Papier","#E2C68C"],["rot","Rot","#E06A60"],["orange","Orange","#EE9F4C"],["gelb","Gelb","#E9C64A"],["gruen","Grün","#6DBB7B"],["tuerkis","Türkis","#4DB6AC"],["blau","Blau","#4FA6D8"],["violett","Violett","#9A80D2"],["rosa","Rosa","#E58FB4"],["grau","Grau","#A3A9B1"]];
-const BB_SYM={kunde:"M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z",stern:"M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z",
+const BB_SYM={bbSchloss:"M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1s3.1 1.39 3.1 3.1v2z",kunde:"M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z",stern:"M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z",
   blitz:"M7 2v11h3v9l7-12h-4l4-8z",
   wallbox:"M19.77 7.23l.01-.01-3.72-3.72L15 4.56l2.11 2.11c-.94.36-1.61 1.26-1.61 2.33 0 1.38 1.12 2.5 2.5 2.5.36 0 .69-.08 1-.21v7.21c0 .55-.45 1-1 1s-1-.45-1-1V14c0-1.1-.9-2-2-2h-1V5c0-1.1-.9-2-2-2H6c-1.1 0-2 .9-2 2v16h10v-7.5h1.5v5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V9c0-.69-.28-1.32-.73-1.77zM18 10c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zM8 18v-4.5H6L10 6v5h2l-4 7z",
   haus:"M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z",
@@ -9579,7 +9580,7 @@ IC.bbOffen=IC.bbOffen||"M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h
 IC.bbInfo=IC.bbInfo||"M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z";
 IC.bbWeb=IC.bbWeb||"M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z";
 const bbOrdWeb=(k,p)=>{ if(!p.length){ const r=kdoRec(k); return (r&&r.web)||""; } const c=BB_SP.get(bbSpKey(k,p.slice(0,-1))), f=c&&c.ordner.find(o=>o.name===p[p.length-1]); return (f&&f.web)||""; };
-function bbOrdnerMenue(el,x,y){
+function bbOrdnerMenue(el,x,y){ if(String(el.dataset.k||"").startsWith("f:")){ bbFMenue(bbFRec(el.dataset.k),x,y); return; }
   const k=el.dataset.k, p=bbPDec(el.dataset.p), kd=k&&k!==BB_OHNE?bbKunde(k):null, darf=!!(kd&&(typeof kdDarf==="function"?kdDarf(kd):typeof canEdit==="function"&&canEdit(kd)));
   const oeffnen=()=>{ BB_ORT={k,p}; const r=document.getElementById("res"); if(r) r.innerHTML=bibListe(); scrollTo(0,0); };
   const st=p.length>=2&&kd&&DB.standorte?[...DB.standorte.values()].find(s=>!s.deleted&&s.kundeId===k&&bbFs(s.name)===p[1]):null;
@@ -9687,11 +9688,12 @@ const BB_OHNE="_ohne";
 const BB_TRENN=[["Baustellenberichte","Baustellen\u00ADberichte"],["Prüfprotokolle","Prüf\u00ADprotokolle"],["Datenblätter","Daten\u00ADblätter"],["Handbücher","Hand\u00ADbücher"],["Schriftverkehr","Schrift\u00ADverkehr"]];
 const bbTrenn=n=>BB_TRENN.reduce((a,[x,y])=>a.split(x).join(y),String(n));
 function bbOrdner(L,zeile,nur){   /* nur: Kunden-IDs aus der Suche → nur deren Ordner zeigen */
+  if(!nur&&String(BB_ORT.k||"").startsWith("f:")){ const fr=bbFRec(BB_ORT.k); if(fr&&bbFSieht(fr)) return bbFOrdner(fr,zeile); BB_ORT={k:null,p:[]}; }
   const kn=id=>id===BB_OHNE?"Ohne Kunde":(bbKunde(id)||{}).name||"Unbekannter Kunde", kk=x=>x.kundeId||BB_OHNE;
   const tag=t=>t?new Date(t).toLocaleDateString("de-DE"):"";
   const mappe=(attrs,name,art,n,t,stil,menu)=>`<div class="bb-m" ${attrs}><button class="bb-mk" data-act="bbOrdner" ${attrs} aria-label="${esc(name)} öffnen">${bbOrdnerBild(stil.farbe,stil.sym)}</button>
       <div class="bb-mn"><button class="bb-mt" data-act="bbOrdner" ${attrs}>${esc(bbTrenn(name))}</button>${menu!==false?`<button class="bb-mm" data-act="bbMenue" ${attrs} aria-label="Ordner-Menü" title="Öffnen, SharePoint, Eigenschaften"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></button>`:""}</div>
-      <small>${esc([art,n?`${n} ${n===1?"Eintrag":"Einträge"}`:"Leer",t&&tag(t)].filter(Boolean).join(" · "))}</small></div>`;
+      <small>${esc([art,n==null?"":n?`${n} ${n===1?"Eintrag":"Einträge"}`:"Leer",t&&tag(t)].filter(Boolean).join(" · "))}</small></div>`;
   const kStil=k=>{ const r=k!==BB_OHNE&&bbKunde(k), o=Object.assign({},(r&&r.ordner)||{}); if(r&&!o.sym) o.sym="kunde"; return o; };
   /* gleich heißende Kunden bleiben getrennte Ordner (Schlüssel ist der Kunde selbst); Reihenfolge dann nach Kundennummer */
   const kdnr=id=>String((bbKunde(id)||{}).kdnr||"");
@@ -9702,8 +9704,9 @@ function bbOrdner(L,zeile,nur){   /* nur: Kunden-IDs aus der Suche → nur deren
     const M=new Map(); if(nur) nur.forEach(id=>M.set(id,[])); else if(alle&&DB.kunden) [...DB.kunden.values()].filter(k=>!k.deleted).forEach(k=>M.set(k.id,[]));
     L.forEach(x=>{ const k=kk(x); if(nur&&!M.has(k)) return; if(!M.has(k)) M.set(k,[]); M.get(k).push(x); });
     const O=[...M].map(([k,G])=>[k,G,kn(k)]).sort((a,b)=>(a[0]===BB_OHNE)-(b[0]===BB_OHNE)||nach(a,b));
-    if(!O.length) return nur?"":`<p class="meta">Noch keine Kunden.</p>`;
-    return `<div class="bb-oraster">${O.map(([k,G,n])=>mappe(`data-k="${esc(k)}"`,n,"",G.length,Math.max(0,...G.map(x=>x.t||0)),kStil(k),true)).join("")}</div>`; }
+    const FA=nur?"":bbFAbschnitt(mappe);
+    if(!O.length) return nur?"":FA+`<p class="meta">Noch keine Kunden.</p>`;
+    return FA+`<div class="bb-oraster">${O.map(([k,G,n])=>mappe(`data-k="${esc(k)}"`,n,"",G.length,Math.max(0,...G.map(x=>x.t||0)),kStil(k),true)).join("")}</div>`; }
   const k=BB_ORT.k, ohne=k===BB_OHNE, p=BB_ORT.p, K=L.filter(x=>kk(x)===k), gleich=x=>p.every((s,i)=>x.ort[i]===s);
   const sub=new Map(), add=(n,c,t)=>{ const o=sub.get(n)||{n:0,t:0}; o.n+=c; o.t=Math.max(o.t,t||0); sub.set(n,o); };
   K.filter(x=>x.ort.length>p.length&&gleich(x)).forEach(x=>add(x.ort[p.length],1,x.t));
@@ -9718,7 +9721,7 @@ function bbOrdner(L,zeile,nur){   /* nur: Kunden-IDs aus der Suche → nur deren
   const kette=[[kn(k),[]],...p.map((s,i)=>[s,p.slice(0,i+1)])];
   const kat=kdKatVon(p[0]), hier=!ohne&&p.length<=1&&(!p.length||KD_DOK.includes(kat)||kat==="fotos");
   const pfad=`<nav class="bb-pfad" aria-label="Ordnerpfad"><button class="bb-zur" data-act="bbOrdner" ${zur} aria-label="Zurück" title="Zurück">${icon("chev")}</button>
-    <button class="bb-pt" data-act="bbOrdner" data-k="">Alle Kunden</button>${kette.map(([n,pp],i)=>`<span class="bb-ps">›</span>`+(i===kette.length-1?`<b>${esc(n)}</b>`:`<button class="bb-pt" data-act="bbOrdner" data-k="${esc(k)}" data-p="${bbPEnc(pp)}">${esc(n)}</button>`)).join("")}
+    <button class="bb-pt" data-act="bbOrdner" data-k="">Alle Ordner</button>${kette.map(([n,pp],i)=>`<span class="bb-ps">›</span>`+(i===kette.length-1?`<b>${esc(n)}</b>`:`<button class="bb-pt" data-act="bbOrdner" data-k="${esc(k)}" data-p="${bbPEnc(pp)}">${esc(n)}</button>`)).join("")}
     ${!ohne&&typeof kdAn==="function"&&kdAn()?`<span class="bb-pl"></span><button class="ab-ic" data-act="bbOrdNeu" data-k="${esc(k)}" data-p="${bbPEnc(p)}" aria-label="Neuer Ordner" title="Neuer Ordner">${bbIc("bbOrdNeu")}</button>`:""}${hier?`${!ohne&&typeof kdAn==="function"&&kdAn()?"":`<span class="bb-pl"></span>`}<button class="ab-ic" data-act="bbHier" data-k="${esc(k)}" data-v="${kat==="fotos"?"fotos":kat}" aria-label="Hier ablegen" title="${kat==="fotos"?"Foto hier ablegen":"Datei hier ablegen"}">${icon(kat==="fotos"?"cam":"add")}</button>`:""}</nav>`;
   const spZeile=f=>`<div class="li" role="button" tabindex="0" data-act="bbSp" data-id="${esc(f.id)}"><span class="av">${icon(/^image\//.test(f.mime)?"cam":"doc")}</span>
     <span class="lt"><span class="h">${esc(f.name)}</span><span class="s">${esc(["In SharePoint abgelegt",f.von,f.t&&tag(f.t)].filter(Boolean).join(" · "))}</span></span>${icon("chev")}</div>`;
@@ -9904,6 +9907,93 @@ function bbAufbewahrungView(){ const L=bbAufbewahrung(); if(!L) return `<div cla
     ${J.size?`<div class="sec-lbl">Später</div>${listOf([...J].map(([j,n])=>`<div class="li"><span class="av">${icon("kal")}</span><span class="lt"><span class="h">${j}</span><span class="s">${n} Dokument${n===1?"":"e"}</span></span></div>`))}`:""}
     <p class="hint">Prüfprotokolle, Pläne und Baustellenberichte werden ${BB_AUFB_J} Jahre ab ihrem Datum aufbewahrt. Die App löscht nichts von selbst – was nach Ablauf weg kann, entscheidet der Chef (im Kundenordner in SharePoint löschen).</p></div>`; }
 
+/* ===== Eigene Ordner (Firma): neben den Kundenordnern – Mitarbeiterordner, Vorlagen, Fahrzeuge … (Max 16.12.2026)
+   Ordner = Datensatz in einstellungen (typ "bbord"): name, sicht (alle | personen | ich), personen [mails], geschuetzt (nur wer ihn angelegt hat
+   darf umbenennen und löschen), item (SharePoint-Ordner unter Kundendaten/Firma). Wie beim Kalender: „Ausgewählte“ und „Nur ich“ blendet die App
+   für alle anderen aus – in SharePoint selbst ist der Ordner für Berechtigte der Website weiter sichtbar. */
+const BB_F_SICHT=[["alle","Alle"],["personen","Ausgewählte"],["ich","Nur ich"]];
+const bbIch=()=>String((typeof ME!=="undefined"&&ME.mail)||"").toLowerCase();
+const bbFVon=r=>String((r.createdBy&&r.createdBy.mail)||(r.von&&r.von.mail)||"").toLowerCase();
+const bbFMein=r=>!!r&&bbFVon(r)===bbIch();
+function bbFSieht(r){ if(!r||r.deleted) return false; if(bbFMein(r)||r.sicht==="alle"||!r.sicht) return true; return r.sicht==="personen"&&(r.personen||[]).map(x=>String(x).toLowerCase()).includes(bbIch()); }
+const bbFDarf=r=>!!r&&(!r.geschuetzt||bbFMein(r));
+function bbFAlle(){ return DB.einstellungen?[...DB.einstellungen.values()].filter(r=>r.typ==="bbord"&&bbFSieht(r)).sort((a,b)=>String(a.name).localeCompare(String(b.name),"de",{numeric:true})):[]; }
+const bbFRec=k=>DB.einstellungen&&String(k||"").startsWith("f:")?DB.einstellungen.get(String(k).slice(2)):null;
+const bbFSub=r=>[r.sicht==="ich"?"Nur ich":r.sicht==="personen"?`${(r.personen||[]).length} ${(r.personen||[]).length===1?"Person":"Personen"}`:"Alle",r.geschuetzt?"geschützt":""].filter(Boolean).join(" · ");
+/* Abschnitt „Firma“ oben in der Ordner-Ansicht */
+function bbFAbschnitt(mappe){ const F=bbFAlle();
+  const neu=`<div class="bb-m bb-fneu"><button class="bb-mk" data-act="bbFNeu" aria-label="Neuer Ordner">${bbOrdnerBild("papier","")}<span class="bb-fplus">${bbIc("bbOrdNeu")}</span></button><div class="bb-mn"><button class="bb-mt" data-act="bbFNeu">Neuer Ordner</button></div></div>`;
+  return `<div class="sec-lbl">Firma</div><div class="bb-oraster">${F.map(r=>mappe(`data-k="f:${esc(r.id)}"`,r.name,bbFSub(r),(c=>c?c.dateien.length+c.ordner.length:null)(BB_SP.get(bbSpKey("f:"+r.id,[]))),0,{farbe:r.farbe||"papier",sym:r.geschuetzt?"bbSchloss":""},true)).join("")}${neu}</div><div class="sec-lbl">Kunden</div>`; }
+/* Inhalt eines eigenen Ordners */
+function bbFOrdner(r,zeile){ const key=bbSpKey("f:"+r.id,[]), c=BB_SP.get(key), an=typeof kdAn==="function"&&kdAn();
+  if(an&&r.item&&(!c||Date.now()-c.t>60000)) bbFLaden(r);
+  else if(an&&!r.item&&!c){ BB_SP.set(key,{t:Date.now(),ordner:[],dateien:[]});   /* SharePoint-Ordner fehlt noch (offline angelegt) – einmal nachholen */
+    bbFSp(r).then(()=>bbFLaden(r)).catch(()=>{ BB_SP.set(key,{t:Date.now(),ordner:[],dateien:[],fehler:true}); }); }
+  const pfad=`<nav class="bb-pfad" aria-label="Ordnerpfad"><button class="bb-zur" data-act="bbOrdner" data-k="" aria-label="Zurück" title="Zurück">${icon("chev")}</button>
+    <button class="bb-pt" data-act="bbOrdner" data-k="">Alle Ordner</button><span class="bb-ps">›</span><b>${esc(r.name)}</b>
+    <span class="bb-pl"></span>${an?`<button class="ab-ic" data-act="bbFHoch" data-k="f:${esc(r.id)}" aria-label="Datei hier ablegen" title="Datei hier ablegen">${icon("add")}</button>`:""}<button class="ab-ic" data-act="bbFMenue" data-k="f:${esc(r.id)}" aria-label="Ordner-Menü" title="Ordner-Menü">${icon("more")}</button></nav>`;
+  const info=`<p class="meta">${esc(bbFSub(r))}${r.createdBy&&r.createdBy.name?` · angelegt von ${esc(r.createdBy.name)}`:""}</p>`;
+  if(!an) return pfad+info+`<p class="meta">Dateien liegen in SharePoint – mit dem Firmenkonto anmelden, um sie zu sehen und abzulegen.</p>`;
+  const D=c?c.dateien.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),"de",{numeric:true})):[];
+  const z=f=>`<div class="li" role="button" tabindex="0" data-act="bbSp" data-id="${esc(f.id)}"><span class="av">${icon(/^image\//.test(f.mime)?"cam":"doc")}</span><span class="lt"><span class="h">${esc(f.name)}</span><span class="s">${esc([f.von,f.t&&new Date(f.t).toLocaleDateString("de-DE")].filter(Boolean).join(" · "))}</span></span>${icon("chev")}</div>`;
+  return pfad+info+(D.length?listOf(D.map(z)):`<p class="meta">${c&&c.fehler?"SharePoint ist gerade nicht erreichbar – später nochmal versuchen.":c?"Noch nichts abgelegt. Dateien kommen über das Plus oben rechts oder direkt in SharePoint hier hinein.":"Lädt …"}</p>`); }
+async function bbFLaden(r){ const key=bbSpKey("f:"+r.id,[]); if(BB_SP_LAEUFT.has(key)||!navigator.onLine) return; BB_SP_LAEUFT.add(key);
+  try{ await syncRoot(); const x=await g(`/drives/${kdDrive()}/items/${r.item}/children?$top=200`); let L=[]; if(x.ok) L=(await x.json()).value||[]; else if(x.status!==404) return;
+    BB_SP.set(key,{t:Date.now(),ordner:L.filter(i=>i.folder).map(i=>({id:i.id,name:i.name,n:i.folder.childCount||0,web:i.webUrl||""})),
+      dateien:L.filter(i=>i.file).map(i=>({id:i.id,name:i.name,size:i.size||0,mime:(i.file&&i.file.mimeType)||"",web:i.webUrl||"",t:Date.parse(i.lastModifiedDateTime||"")||0,von:(i.lastModifiedBy&&i.lastModifiedBy.user&&i.lastModifiedBy.user.displayName)||""}))});
+    if(nav.v==="bibliothek"&&BB_ORT.k==="f:"+r.id){ const rs=document.getElementById("res"); if(rs){ const y=scrollY; rs.innerHTML=bibListe(); scrollTo(0,y); } }
+  }catch(e){ BB_SP.set(key,{t:Date.now(),ordner:[],dateien:[],fehler:true}); if(nav.v==="bibliothek"&&BB_ORT.k==="f:"+r.id){ const rs=document.getElementById("res"); if(rs) rs.innerHTML=bibListe(); } } finally{ BB_SP_LAEUFT.delete(key); } }
+/* SharePoint-Ordner unter Kundendaten/Firma anlegen bzw. umbenennen */
+async function bbFSp(r){ if(typeof kdAn!=="function"||!kdAn()) return; await syncRoot(); const d=kdDrive(), w=(await folderId("Firma",BIB.kunden)).split("/items/")[1];
+  if(r.item){ const x=await g(`/drives/${d}/items/${r.item}?@microsoft.graph.conflictBehavior=rename`,{method:"PATCH",headers:KD_JSON,body:JSON.stringify({name:bbFs(r.name)})}); if(x.ok||x.status!==404) return; }
+  const x=await g(`/drives/${d}/items/${w}/children`,{method:"POST",headers:KD_JSON,body:JSON.stringify({name:bbFs(r.name),folder:{},"@microsoft.graph.conflictBehavior":"rename"})});
+  if(!x.ok) throw kdFehler(x); const it=await x.json(); r.item=it.id; r.web=it.webUrl||""; saveRec("einstellungen",r); }
+let BB_FE=null;
+function bbFDlg(r){ const neu=!r; if(r&&!bbFDarf(r)){ toast("Geschützt – nur "+((r.createdBy&&r.createdBy.name)||"wer ihn angelegt hat")+" kann ihn ändern"); return; }
+  BB_FE={id:r&&r.id,sicht:r?r.sicht||"alle":"alle",personen:new Set((r&&r.personen||[]).map(x=>String(x).toLowerCase())),geschuetzt:!!(r&&r.geschuetzt)};
+  const T=(typeof team==="function"?team():[]).filter(m=>m.mail&&String(m.mail).toLowerCase()!==bbIch()&&m.status!=="weg");
+  dialog(neu?"Neuer Ordner":"Ordner bearbeiten",`<div class="fg1">${tf("bbFN","Name",r?r.name:"",{form:true,ph:"z. B. Mitarbeiter, Vorlagen, Fahrzeuge"})}
+    <div class="lbl" style="margin:16px 4px 8px">Wer sieht den Ordner?</div><div class="kal-segz">${seg("bbFS",BB_FE.sicht,BB_F_SICHT)}</div>
+    <div class="bb-fp"${BB_FE.sicht==="personen"?"":" hidden"}><div class="chips kal-mit" style="margin-top:10px">${T.map(m=>`<button type="button" class="chip" data-act="bbFP" data-v="${esc(String(m.mail).toLowerCase())}" aria-pressed="${BB_FE.personen.has(String(m.mail).toLowerCase())}" title="${esc(persVoll(m.mail,m.name))}">${persAv(m.mail,m.name)}${esc(m.name||m.mail)}</button>`).join("")}</div></div>
+    <p class="sup" style="margin:12px 4px 0">„Ausgewählte“ und „Nur ich“ blendet die App für alle anderen aus. Die Dateien liegen auf der Firmen-Website in SharePoint – wer dort direkt schaut, sieht sie.</p>
+    <div class="list" style="margin-top:12px"><div class="li" role="switch" tabindex="0" aria-checked="${BB_FE.geschuetzt}" data-act="bbFSchutz"><span class="lt"><span class="h">Schützen</span><span class="s">Nur du kannst ihn umbenennen, ändern und löschen</span></span><span class="schalter${BB_FE.geschuetzt?" an":""}" aria-hidden="true"><i></i></span></div></div></div>`,
+    `${!neu?`<button class="btn-text danger" data-act="bbFWegFrage" data-k="f:${esc(r.id)}">Löschen</button>`:""}<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="bbFOk">${neu?"Anlegen":"Speichern"}</button>`);
+  setTimeout(()=>{ const i=document.getElementById("f_bbFN"); if(i&&neu) i.focus(); },60); }
+function bbFSpeichern(){ const F=formVals(), name=String(F.bbFN||"").trim(); if(!name){ toast("Bitte einen Namen eintragen"); return; }
+  if(bbFAlle().some(x=>x.id!==BB_FE.id&&x.name.toLowerCase()===name.toLowerCase())){ toast("Diesen Ordner gibt es schon"); return; }
+  const alt=BB_FE.id&&DB.einstellungen.get(BB_FE.id), r=alt||{id:"bbo-"+uid(),typ:"bbord"}, umb=!alt||alt.name!==name;
+  Object.assign(r,{name,sicht:BB_FE.sicht,personen:BB_FE.sicht==="personen"?[...BB_FE.personen]:[],geschuetzt:BB_FE.geschuetzt,deleted:false});
+  saveRec("einstellungen",r,!alt); BB_FE=null; closeOverlays(); const rs=document.getElementById("res"); if(rs) rs.innerHTML=bibListe(); toast(alt?"Gespeichert":`Ordner „${name}“ angelegt`);
+  if(umb) bbFSp(r).then(()=>{ const x=document.getElementById("res"); if(x&&nav.v==="bibliothek") x.innerHTML=bibListe(); }).catch(e=>toast(typeof syncFehlerText==="function"?syncFehlerText(e):"Ordner in SharePoint konnte nicht angelegt werden")); }
+function bbFMenue(r,x,y){ if(!r) return; const darf=bbFDarf(r);
+  kontextMenu(x,y,[{t:"Öffnen",ic:"bbOffen",fn:()=>{ BB_ORT={k:"f:"+r.id,p:[]}; const rs=document.getElementById("res"); if(rs) rs.innerHTML=bibListe(); scrollTo(0,0); }},
+    darf&&{t:"Bearbeiten",ic:"edit",fn:()=>bbFDlg(r)},
+    r.web&&{t:"In SharePoint öffnen",ic:"bbWeb",fn:()=>window.open(r.web,"_blank","noopener")},
+    darf&&"-",darf&&{t:"Löschen",ic:"del",gefahr:true,fn:()=>bbFWegFrage(r)}]); }
+function bbFWegFrage(r){ if(!bbFDarf(r)) return; dialog("Ordner löschen?",`<p><b>${esc(r.name)}</b></p><p>Der Ordner verschwindet für alle. Liegen Dateien darin, wandern sie in SharePoint in den Papierkorb und lassen sich dort wiederherstellen.</p>`,
+  `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text danger" data-act="bbFWeg" data-k="f:${esc(r.id)}">Löschen</button>`); }
+async function bbFWeg(r){ closeOverlays(); if(!bbFDarf(r)) return; const item=r.item; r.deleted=true; saveRec("einstellungen",r); if(BB_ORT.k==="f:"+r.id) BB_ORT={k:null,p:[]};
+  const rs=document.getElementById("res"); if(rs) rs.innerHTML=bibListe(); toast("Ordner gelöscht");
+  if(item&&typeof kdAn==="function"&&kdAn()) try{ await syncRoot(); await g(`/drives/${kdDrive()}/items/${item}`,{method:"DELETE"}); }catch(e){} }
+function bbFHoch(r){ const i=document.createElement("input"); i.type="file"; i.multiple=true;
+  i.onchange=async()=>{ const L=[...i.files]; if(!L.length) return; toast(L.length===1?"Wird abgelegt …":`${L.length} Dateien werden abgelegt …`);
+    try{ await syncRoot(); if(!r.item) await bbFSp(r); for(const f of L){ const x=await spHochIn({drive:kdDrive(),item:r.item},f.name,f,"rename"); if(!x.ok) throw kdFehler(x); }
+      BB_SP.delete(bbSpKey("f:"+r.id,[])); bbFLaden(r); toast(L.length===1?"Abgelegt":`${L.length} Dateien abgelegt`); }
+    catch(e){ toast(typeof syncFehlerText==="function"?syncFehlerText(e):"Ablegen hat nicht geklappt"); } };
+  i.click(); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="bbF"]'); if(!b) return; const a=b.dataset.act, r=bbFRec(b.dataset.k);
+  if(a==="bbFP"){ e.stopPropagation(); const m=b.dataset.v; if(BB_FE.personen.has(m)) BB_FE.personen.delete(m); else BB_FE.personen.add(m); b.setAttribute("aria-pressed",String(BB_FE.personen.has(m))); return; }
+  if(a==="bbFS"){ e.stopPropagation(); BB_FE.sicht=b.dataset.v; b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); if(typeof segInd==="function") segInd(); const p=document.querySelector("#dlg .bb-fp"); if(p) p.hidden=BB_FE.sicht!=="personen"; return; }
+  if(a==="bbFSchutz"){ e.stopPropagation(); BB_FE.geschuetzt=!BB_FE.geschuetzt; b.setAttribute("aria-checked",String(BB_FE.geschuetzt)); const s=b.querySelector(".schalter"); if(s) s.classList.toggle("an",BB_FE.geschuetzt); return; }
+  e.stopPropagation(); e.preventDefault();
+  if(a==="bbFNeu") bbFDlg(null);
+  else if(a==="bbFOk") bbFSpeichern();
+  else if(a==="bbFMenue"&&r){ const q=b.getBoundingClientRect(); bbFMenue(r,q.left,q.bottom); }
+  else if(a==="bbFWegFrage"&&r) bbFWegFrage(r);
+  else if(a==="bbFWeg"&&r) bbFWeg(r);
+  else if(a==="bbFHoch"&&r) bbFHoch(r);
+},true);
+
 /* ===== Kundenordner in SharePoint – gemeinsam für alle Apps (tools/build.py hängt es an die Bibliothek) =====
    Kundendaten › Kunden › <Kd.-Nr. Name> › <Art> › <Standort | Baustelle> › Datei
    Welcher Ordner zu welchem Kunden gehört, steht in einstellungen „kdo-<Kunde>“ (SharePoint-ID des Ordners). So bleibt die
@@ -10004,14 +10094,16 @@ async function kdUnter(kid,segs,pruefen){
   if(META.sync.root){ META.sync.root.folders=SY.folders; metaSave(); }
   return {drive:o.drive,item:p}; }
 /* Hochladen in den Kundenordner; rest = [...Ordner, Dateiname]. konflikt: "replace" (Protokolle) oder "rename" (Dateien). Gibt das SharePoint-Element zurück */
-async function kdHoch(kid,rest,blob,konflikt){
-  const segs=rest.slice(0,-1), name=rest[rest.length-1];
-  const los=async o=>{ const base=`/drives/${o.drive}/items/${o.item}:/${encodeURIComponent(name)}:`;
+/* Datei in einen SharePoint-Ordner {drive,item} hochladen (auch große Dateien in Stücken) – auch für eigene Ordner der Bibliothek */
+async function spHochIn(o,name,blob,konflikt){ const base=`/drives/${o.drive}/items/${o.item}:/${encodeURIComponent(name)}:`;
     if(blob.size<3.5*1048576) return g(`${base}/content?@microsoft.graph.conflictBehavior=${konflikt}`,{method:"PUT",headers:{"Content-Type":blob.type||"application/octet-stream"},body:blob});
     const s=await g(`${base}/createUploadSession`,{method:"POST",headers:KD_JSON,body:JSON.stringify({item:{"@microsoft.graph.conflictBehavior":konflikt}})}); if(!s.ok) return s;
     const url=(await s.json()).uploadUrl, CH=320*1024*10; let r=null;
     for(let i=0;i<blob.size;i+=CH){ const part=blob.slice(i,Math.min(i+CH,blob.size)); r=await fetch(url,{method:"PUT",headers:{"Content-Range":`bytes ${i}-${i+part.size-1}/${blob.size}`},body:part}); if(!r.ok&&r.status!==202) return r; }
-    return r; };
+    return r; }
+async function kdHoch(kid,rest,blob,konflikt){
+  const segs=rest.slice(0,-1), name=rest[rest.length-1];
+  const los=o=>spHochIn(o,name,blob,konflikt);
   let o=await kdUnter(kid,segs); if(!o) return null; let r=await los(o);
   if(r.status===404){ Object.keys(SY.folders).forEach(k=>{ if(k.startsWith("kd:")) delete SY.folders[k]; }); o=await kdUnter(kid,segs,true); r=await los(o); } /* Ordner in SharePoint gelöscht */
   if(!r.ok) throw kdFehler(r); return r.json(); }
