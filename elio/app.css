@@ -1272,12 +1272,16 @@ body.kopf-oben .edk-platz{display:none!important}
 @media (hover:hover) and (pointer:fine){:where(html:not(.per-finger)) .dw-chips button:hover{background:color-mix(in srgb,var(--on-surface,#1B1B1F) 14%,transparent)}}
 .dw-in{display:block;width:100%;height:34px;box-sizing:border-box;margin-top:12px;padding:0 10px;border:0;border-radius:10px;background:color-mix(in srgb,var(--on-surface,#1B1B1F) 8%,transparent);color:inherit;font:inherit;font-variant-numeric:tabular-nums;outline:none}
 .dw-in:focus{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--on-surface,#1B1B1F) 35%,transparent)}
-.dw-uhr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.dw-lbl{font-size:12.5px;font-weight:700;color:var(--on-sv,#4A4D55);margin:2px 0 6px}
-.dw-sp{height:212px;overflow:auto;display:flex;flex-direction:column;gap:2px;padding:2px;border-radius:12px;background:color-mix(in srgb,var(--on-surface,#1B1B1F) 5%,transparent);scrollbar-width:thin}
-.dw-sp button{flex:none;height:32px;border:0;border-radius:9px;background:transparent;color:var(--on-surface,#1B1B1F);font:inherit;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}
-@media (hover:hover) and (pointer:fine){:where(html:not(.per-finger)) .dw-sp button:hover{background:color-mix(in srgb,var(--on-surface,#1B1B1F) 8%,transparent)}}
-.dw-sp button.an{background:var(--primary,#C8102E);color:var(--on-primary,#fff)}
+.dw-big{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 12px}
+.dw-z{width:84px;height:68px;border:0;border-radius:14px;padding:0;background:color-mix(in srgb,var(--on-surface,#1B1B1F) 8%,transparent);color:var(--on-surface,#1B1B1F);font:inherit;font-size:40px;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}
+.dw-z.an{background:var(--pc,#FFDAD6);color:var(--on-pc,#410002)}
+.dw-dp{font-size:36px;font-weight:600}
+.dw-dial{position:relative;width:232px;height:232px;margin:0 auto;border-radius:50%;background:color-mix(in srgb,var(--on-surface,#1B1B1F) 8%,transparent);cursor:pointer;touch-action:none;user-select:none}
+.dw-dial span{position:absolute;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:16px;display:grid;place-items:center;font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;pointer-events:none}
+.dw-dial span.in{font-size:12px;color:var(--on-sv,#4A4D55)}
+.dw-dial span.an{background:var(--primary,#C8102E);color:var(--on-primary,#fff)}
+.dw-dial i{position:absolute;left:50%;top:50%;height:2px;margin-top:-1px;background:var(--primary,#C8102E);transform-origin:0 50%;pointer-events:none}
+.dw-dial b{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:4px;background:var(--primary,#C8102E);pointer-events:none}
 /* am PC öffnet der eigene Wähler – das Kalender-/Uhr-Symbol des Browsers wird zum Zeichen ohne eigenes Pop-up */
 html.dw-pc input::-webkit-calendar-picker-indicator{pointer-events:none}
 html.dw-pc input[type="date"],html.dw-pc input[type="time"],html.dw-pc input[type="datetime-local"],html.dw-pc input[type="month"]{cursor:pointer}

@@ -32,14 +32,32 @@ function dwKalHTML(){ const a=DW.zeige, akt=DW.datum, heute=new Date(), min=dwAu
 function dwMonHTML(){ const j=DW.zeige.getFullYear(), m=/^(\d{4})-(\d{2})$/.exec(DW.feld.value||""), jetzt=new Date();
   return `<div class="dw-kopf"><b>${j}</b><button type="button" class="dw-pf" data-dw="jahr" data-v="-1" aria-label="Voriges Jahr" title="Voriges Jahr"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="dw-pf" data-dw="jahr" data-v="1" aria-label="Nächstes Jahr" title="Nächstes Jahr"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
     <div class="dw-mg">${DW_MON.map((n,i)=>`<button type="button" class="dw-t${m&&+m[1]===j&&+m[2]===i+1?" an":""}${jetzt.getFullYear()===j&&jetzt.getMonth()===i?" heute":""}" data-dw="monat" data-v="${j}-${dwZ(i+1)}">${n.slice(0,3)}</button>`).join("")}</div>`; }
-function dwUhrHTML(){ const [h,mi]=(DW.zeit||"").split(":").map(Number), M=[]; for(let i=0;i<60;i+=5) M.push(i); if(DW.zeit&&!M.includes(mi)) M.push(mi), M.sort((a,b)=>a-b);
-  return `<div class="dw-uhr"><div><div class="dw-lbl">Stunde</div><div class="dw-sp" data-sp="h">${[...Array(24)].map((_,i)=>`<button type="button" data-dw="std" data-v="${i}" class="${DW.zeit&&i===h?"an":""}">${dwZ(i)}</button>`).join("")}</div></div>
-    <div><div class="dw-lbl">Minute</div><div class="dw-sp" data-sp="m">${M.map(i=>`<button type="button" data-dw="min" data-v="${i}" class="${DW.zeit&&i===mi?"an":""}">${dwZ(i)}</button>`).join("")}</div></div></div>
-    <div class="dw-chips"><button type="button" data-dw="zeit" data-v="07:00">07:00</button><button type="button" data-dw="zeit" data-v="07:30">07:30</button><button type="button" data-dw="zeit" data-v="08:00">08:00</button><button type="button" data-dw="jetzt">Jetzt</button></div>
-    <input class="dw-in" data-dw-in="zeit" placeholder="HH:MM" spellcheck="false" autocomplete="off" value="${DW.zeit?DW.zeit+" Uhr":""}" aria-label="Uhrzeit eintippen">`; }
+/* Uhrzeit als Zifferblatt wie bei Google/Android (Max 16.12.2026: Variante B): oben große Stunde : Minute (Klick wechselt),
+   außen 1–12, innen 13–00; Stunde tippen oder ziehen → Minuten (5er-Schritte, beim Ziehen minutengenau) → übernimmt. Eintippen geht weiter. */
+const DW_R=96, DW_RI=62, DW_M=116;
+function dwUhrHTML(){ const [h,m]=(DW.zeit||"08:00").split(":").map(Number), std=DW.modus!=="min";
+  let z=""; const pos=(i,r)=>{ const w=i/12*2*Math.PI-Math.PI/2; return `left:${DW_M+r*Math.cos(w)}px;top:${DW_M+r*Math.sin(w)}px`; };
+  if(std) for(let i=0;i<12;i++){ const a=i||12, b=i?i+12:0; z+=`<span style="${pos(i,DW_R)}" class="${h===a?"an":""}">${a}</span><span style="${pos(i,DW_RI)}" class="in${h===b?" an":""}">${dwZ(b)}</span>`; }
+  else for(let i=0;i<12;i++) z+=`<span style="${pos(i,DW_R)}" class="${m===i*5?"an":""}">${dwZ(i*5)}</span>`;
+  const w=std?(h%12)/12*360:m/60*360, r=std&&(h===0||h>12)?DW_RI:DW_R;
+  return `<div class="dw-big"><button type="button" class="dw-z${std?" an":""}" data-dw="modus" data-v="std" aria-label="Stunde">${dwZ(h)}</button><span class="dw-dp">:</span><button type="button" class="dw-z${std?"":" an"}" data-dw="modus" data-v="min" aria-label="Minute">${dwZ(m)}</button></div>
+    <div class="dw-dial" data-dial="1"><i style="width:${r-16}px;transform:rotate(${w-90}deg)"></i><b></b>${z}</div>
+    <input class="dw-in" data-dw-in="zeit" placeholder="HH:MM eintippen" spellcheck="false" autocomplete="off" value="${DW.zeit?DW.zeit+" Uhr":""}" aria-label="Uhrzeit eintippen">`; }
+/* Stelle auf dem Zifferblatt → Stunde bzw. Minute */
+function dwDialWert(el,ev,fein){ const r=el.getBoundingClientRect(), x=ev.clientX-r.left-DW_M, y=ev.clientY-r.top-DW_M, d=Math.hypot(x,y);
+  let w=Math.atan2(y,x)*180/Math.PI+90; if(w<0) w+=360;
+  if(DW.modus!=="min"){ let i=Math.round(w/30)%12; const innen=d<(DW_R+DW_RI)/2; return innen?(i?i+12:0):(i||12); }
+  return fein?Math.round(w/6)%60:(Math.round(w/30)%12)*5; }
+function dwDialZieh(e){ const el=e.target.closest("[data-dial]"); if(!el||!DW||e.button) return; e.preventDefault();
+  const [h0,m0]=(DW.zeit||"08:00").split(":"), setz=(ev,fein)=>{ const v=dwDialWert((DW.el&&DW.el.querySelector("[data-dial]"))||el,ev,fein), [h,m]=(DW.zeit||`${h0}:${m0}`).split(":");
+    DW.zeit=DW.modus!=="min"?`${dwZ(v)}:${m}`:`${h}:${dwZ(v)}`; dwMalen(); };
+  let bewegt=false; setz(e,false);
+  const mv=ev=>{ bewegt=true; setz(ev,true); }, up=ev=>{ removeEventListener("pointermove",mv); removeEventListener("pointerup",up);
+    if(!DW) return; if(DW.modus!=="min"){ DW.modus="min"; if(DW.art==="datetime-local"&&!DW.datum){ DW.datum=new Date(); DW.datum.setHours(0,0,0,0); } dwSetzen(dwWert(),false); }
+    else { if(DW.art==="datetime-local"&&!DW.datum){ DW.datum=new Date(); DW.datum.setHours(0,0,0,0); } dwSetzen(dwWert(),true); } };
+  addEventListener("pointermove",mv); addEventListener("pointerup",up); }
 function dwMalen(){ const p=DW&&DW.el; if(!p) return; const a=DW.art;
   p.innerHTML=a==="month"?dwMonHTML():a==="time"?dwUhrHTML():a==="datetime-local"?`<div class="dw-zwei"><div>${dwKalHTML()}</div><div>${dwUhrHTML()}</div></div>`:dwKalHTML();
-  p.querySelectorAll(".dw-sp").forEach(s=>{ const b=s.querySelector(".an")||s.querySelector(`[data-v="${s.dataset.sp==="h"?7:0}"]`); if(b) s.scrollTop=b.offsetTop-s.clientHeight/2+b.offsetHeight/2; });
   dwPlatz(); }
 function dwPlatz(){ const p=DW&&DW.el; if(!p) return; const r=DW.feld.isConnected?DW.feld.getBoundingClientRect():DW.r; DW.r=r; const w=p.offsetWidth, h=p.offsetHeight, rand=8;
   const left=Math.min(Math.max(rand,r.left),innerWidth-w-rand); let top=r.bottom+6; if(top+h>innerHeight-rand) top=r.top-h-6; if(top<rand) top=Math.max(rand,innerHeight-h-rand);
@@ -57,7 +75,7 @@ function datumWahl(feld){ datumWahlZu(); const art=feld.type, v=feld.value||"";
   document.body.append(bg,p); DW.el=p; DW.bg=bg;
   bg.addEventListener("pointerdown",e=>e.preventDefault()); bg.addEventListener("click",e=>{ e.stopPropagation(); datumWahlZu(); }); bg.addEventListener("contextmenu",e=>{ e.preventDefault(); datumWahlZu(); });
   p.addEventListener("mousedown",e=>{ if(!e.target.closest("input")) e.preventDefault(); });
-  p.addEventListener("click",dwKlick);
+  p.addEventListener("click",dwKlick); p.addEventListener("pointerdown",dwDialZieh);
   p.addEventListener("keydown",e=>{ if(e.key!=="Enter"||!e.target.dataset.dwIn) return; e.preventDefault(); const t=e.target.value;
     if(e.target.dataset.dwIn==="datum"){ const d=dwTextDatum(t); if(!d){ e.target.select(); return; } DW.datum=d; DW.zeige=new Date(d); if(DW.art==="datetime-local"&&!DW.zeit){ dwMalen(); return; } dwSetzen(dwWert(),true); }
     else { const z=dwTextZeit(t); if(!z){ e.target.select(); return; } DW.zeit=z; if(DW.art==="datetime-local"&&!DW.datum){ dwMalen(); return; } dwSetzen(dwWert(),true); } });
@@ -69,10 +87,9 @@ function dwKlick(e){ e.stopPropagation(); const t=e.target.closest("[data-dw]");
   if(a==="monat"){ dwSetzen(t.dataset.v,true); return; }
   if(a==="tag"){ DW.datum=dwAus(t.dataset.v); DW.zeige=new Date(DW.datum); if(dt){ if(!DW.zeit) DW.zeit="08:00"; dwSetzen(dwWert(),false); } else dwSetzen(dwWert(),true); return; }
   const fertig=()=>{ if(dt&&!DW.datum){ DW.datum=new Date(); DW.datum.setHours(0,0,0,0); } dwSetzen(dwWert(),true); };
-  if(a==="std"){ const mi=(DW.zeit||"00:00").split(":")[1]; DW.zeit=`${dwZ(t.dataset.v)}:${mi}`; if(dt&&!DW.datum){ DW.datum=new Date(); DW.datum.setHours(0,0,0,0); } dwSetzen(dwWert(),false); return; }
-  if(a==="min"){ const h=(DW.zeit||"08:00").split(":")[0]; DW.zeit=`${h}:${dwZ(t.dataset.v)}`; fertig(); return; }
   if(a==="zeit"){ DW.zeit=t.dataset.v; fertig(); return; }
-  if(a==="jetzt"){ const n=new Date(); DW.zeit=`${dwZ(n.getHours())}:${dwZ(Math.floor(n.getMinutes()/5)*5)}`; fertig(); return; } }
+  if(a==="modus"){ DW.modus=t.dataset.v; dwMalen(); return; }
+ }
 /* Browser-Wähler am PC abfangen: Klick ins Feld und Alt+↓/Leertaste öffnen unseren */
 const DW_SEL='input[type="date"],input[type="time"],input[type="datetime-local"],input[type="month"]';
 if(dwPc()) document.documentElement.classList.add("dw-pc");
