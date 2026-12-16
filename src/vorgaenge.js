@@ -7,7 +7,7 @@ Object.assign(IC,{uhr:"M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 1
 /* Stufen (Max 16.12.2026): Neu → Angebot (nur wenn nötig) → Beauftragt → Geplant → Erledigt → Abgerechnet.
    „Beim Büro“ entfällt – Neu heißt: das Büro entscheidet. Alte Einträge mit s.anfrage zählen als Neu (Schlüssel bleibt für Benachrichtigungen). */
 const VG_S=[["anruf","Anruf"],["angebot","Angebot"],["auftrag","Auftrag"],["termin","Termin"],["ausgefuehrt","Ausgeführt","Fertig"],["abgerechnet","Abgerechnet"]];
-const VG_F=[["offen","Offen"],["buero","Neu"],["termin","Ohne Termin"],["erledigt","Ausgeführt"],["abgelehnt","Abgelehnt"]];
+const VG_F=[["offen","Offen"],["buero","Neu"],["termin","Ohne Termin"],["erledigt","Ausgeführt"],["abgelehnt","Abgesagt"]];
 const VG_BUERO=["info@elektro-irrgang.de"];
 const istBuero=()=>VG_BUERO.includes(String(ME.mail||"").toLowerCase())||!!ME.buero||!!ME.admin;
 const vgStufe=v=>{ let n=-1; VG_S.forEach(([k],i)=>{ if(v.s&&v.s[k]) n=i; }); return n; };
@@ -61,12 +61,12 @@ function vgStepDlg(v,k){ const s=(v.s||{})[k], st=vgStufe(v), n=vgNaechster(v), 
       : v.abgelehnt?stat("bad",`Vom Büro abgelehnt${v.abgelehnt.grund?`: ${esc(v.abgelehnt.grund)}`:""}`)
       : stat("warte",`Liegt beim Büro, ${vgSeit(s.at)} – noch nicht bearbeitet`);
     if(!s&&!vgZu(v)) weiter=`<button class="btn-text" data-act="vgAnfrage" data-id="${id}">Jetzt weiterleiten</button>`;
-    else if(st===1&&!vgZu(v)&&istBuero()) weiter=`<button class="btn-text danger" data-act="vgAblehnen" data-id="${id}">Ablehnen</button><button class="btn-text" data-act="vgAuftrag" data-id="${id}">Auftrag erteilen</button>`; }
+    else if(st===1&&!vgZu(v)&&istBuero()) weiter=`<button class="btn-text danger" data-act="vgAblehnen" data-id="${id}">Absagen</button><button class="btn-text" data-act="vgAuftrag" data-id="${id}">Auftrag erteilen</button>`; }
   else if(k==="auftrag"){
     if(s) body=stat("ok","Auftrag erteilt")+z("SCC-Auftragsnummer",esc(s.nr||"–"))+z("Erteilt von",wer(s))+z("Wann",esc(vgZeit(s.at)));
-    else if(v.abgelehnt) body=stat("bad","Vom Büro abgelehnt")+z("Grund",esc(v.abgelehnt.grund||"–"))+z("Von",wer(v.abgelehnt))+z("Wann",esc(vgZeit(v.abgelehnt.at)));
+    else if(v.abgelehnt) body=stat("bad","Vom Büro abgesagt")+z("Grund",esc(v.abgelehnt.grund||"–"))+z("Von",wer(v.abgelehnt))+z("Wann",esc(vgZeit(v.abgelehnt.at)));
     else if(st<=1) body=stat("warte",v.s.angebot?`Angebot ist raus, ${vgSeit(v.s.angebot.at)} – wartet auf den Kunden`:`Neu – das Büro entscheidet`)+(istBuero()?"":`<p class="sup">Den Auftrag erteilt das Büro.</p>`);
-    if(st<=1&&!vgZu(v)&&istBuero()) weiter=`<button class="btn-text danger" data-act="vgAblehnen" data-id="${id}">Ablehnen</button><button class="btn-text" data-act="vgAuftrag" data-id="${id}">Auftrag erteilen</button>`; }
+    if(st<=1&&!vgZu(v)&&istBuero()) weiter=`<button class="btn-text danger" data-act="vgAblehnen" data-id="${id}">Absagen</button><button class="btn-text" data-act="vgAuftrag" data-id="${id}">Auftrag erteilen</button>`; }
   else if(k==="angebot"){
     body=s?stat("ok","Angebot ist raus")+z("Von",wer(s))+z("Wann",esc(vgZeit(s.at)))+(v.s.auftrag?stat("ok","Kunde hat zugesagt – Auftrag erteilt"):stat("warte",`Wartet auf den Kunden, ${vgSeit(s.at)}`))
       :stat("",st>=2?"Ohne Angebot beauftragt":"Noch kein Angebot – nur nötig, wenn der Kunde eins will");
@@ -230,14 +230,14 @@ function vorgaengeView(){ vgAbgleich();
 /* ===== Seitenleiste: alles zu einem Auftrag ===== */
 function vgVerlauf(v){ const E=[];
   VG_S.forEach(([k,t],i)=>{ const s=v.s&&v.s[k]; if(s&&k==="anruf"&&s.vorOrt) E.push({at:s.at||0,html:`<div class="vv-e schritt"><i class="vv-p s${i}"></i><div><b>${esc(k==="anruf"&&s.vorOrt?"Vor Ort gemeldet":VG_T[i])}</b><span>${esc((s.wer&&s.wer.name)||"–")} · ${esc(vgZeit(s.at))}${k==="auftrag"&&s.nr?` · SCC ${esc(s.nr)}`:""}${k==="termin"&&s.datum?` · ${esc(deDate(s.datum))}${s.zeit?` ${esc(s.zeit)} Uhr`:""}${s.mit?` · ${esc(s.mit)}`:""}`:""}</span></div>${istBuero()&&k!=="anruf"?`<button class="vv-z" data-act="vgZurueck" data-id="${esc(v.id)}" data-k="${k}" title="Zurücknehmen">${icon("back")}</button>`:""}</div>`}); });
-  if(v.abgelehnt) E.push({at:v.abgelehnt.at||0,html:`<div class="vv-e schritt"><i class="vv-p bad"></i><div><b>Abgelehnt</b><span>${esc((v.abgelehnt.wer&&v.abgelehnt.wer.name)||"–")} · ${esc(vgZeit(v.abgelehnt.at))}${v.abgelehnt.grund?` · ${esc(v.abgelehnt.grund)}`:""}</span></div>${istBuero()?`<button class="vv-z" data-act="vgAblZurueck" data-id="${esc(v.id)}" title="Ablehnung zurücknehmen">${icon("back")}</button>`:""}</div>`});
+  if(v.abgelehnt) E.push({at:v.abgelehnt.at||0,html:`<div class="vv-e schritt"><i class="vv-p bad"></i><div><b>Abgesagt</b><span>${esc((v.abgelehnt.wer&&v.abgelehnt.wer.name)||"–")} · ${esc(vgZeit(v.abgelehnt.at))}${v.abgelehnt.grund?` · ${esc(v.abgelehnt.grund)}`:""}</span></div>${istBuero()?`<button class="vv-z" data-act="vgAblZurueck" data-id="${esc(v.id)}" title="Absage zurücknehmen">${icon("back")}</button>`:""}</div>`});
   vgZustL(v).filter(z=>z.at).forEach(z=>E.push({at:z.at,html:`<div class="vv-e info"><i class="vv-p"></i><div><span>${esc((z.von&&z.von.name)||"")} hat ${esc(z.name||"")} zugewiesen · ${esc(vgZeit(z.at))}</span></div></div>`}));
   (v.notizen||[]).forEach(n=>E.push({at:n.at||0,html:`<div class="vv-e notiz${vgIstIch(n.wer)?" ich":""}"><span class="vv-av">${esc(initials((n.wer&&n.wer.name)||"?"))}</span><div class="vv-blase"><b>${esc((n.wer&&n.wer.name)||"–")}<small>${esc(vgZeit(n.at))}</small></b><p>${esc(n.text)}</p></div></div>`}));
   return E.sort((a,b)=>a.at-b.at).map(e=>e.html).join(""); }
 function vgPanel(v){ const st=vgStufe(v), id=esc(v.id), k=v.kundeId&&kundeOf(v.kundeId), tel=v.tel&&v.tel.replace(/[^\d+]/g,""), F=vgFotos(v);
   const ni=vgNextI(v), T=team().filter(m=>m.mail), zust=v.zust, next=ni!=null&&(!vgZu(v)||ni===5)&&!(v.rahmen&&st>=2)?(vgDarfNach(v,ni)?{act:"vgWeiter",t:VG_NEXT_T[Math.max(0,st)]}:ni===5?null:{warte:st<=1?"Wartet aufs Büro":"Weiter macht das Büro"}):null;
   return `<aside class="vp${document.querySelector(".vp")?"":" ein"}" role="dialog" aria-label="Auftrag ${esc(vgKunde(v))}"><div class="vp-griff" title="Breite ändern"></div>
-    <div class="vp-kopf"><div class="vp-t"><b>${esc(vgKunde(v))}</b>${v.abgelehnt||v.dringend||vgVonBaustelle(v)?`<small>${esc([v.abgelehnt?"Abgelehnt":"",v.dringend?"Notdienst":"",vgVonBaustelle(v)?"Von der Baustelle · "+vgVonBaustelle(v):""].filter(Boolean).join(" · "))}</small>`:""}</div>
+    <div class="vp-kopf"><div class="vp-t"><b>${esc(vgKunde(v))}</b>${v.abgelehnt||v.dringend||vgVonBaustelle(v)?`<small>${esc([v.abgelehnt?"Abgesagt":"",v.dringend?"Notdienst":"",vgVonBaustelle(v)?"Von der Baustelle · "+vgVonBaustelle(v):""].filter(Boolean).join(" · "))}</small>`:""}</div>
       <button class="vp-zu" data-act="vgSelZu" aria-label="Schließen" title="Schließen">${icon("close")}</button></div>
     <div class="vp-in">
       <div class="vp-schritte"${v.rahmen&&st>=2?" hidden":""}>${VG_T.map((t,i)=>{ const k=VG_S[i][0], x=v.s&&v.s[k]; if(i===1&&!x&&st>=2) return ""; return `<button type="button" class="${i<=st&&(x||i===0||i>1)?"da":""}${i===Math.max(0,st)?" jetzt":""}" data-act="vgStep" data-id="${id}" data-k="${k}" title="${esc(x?`${t}: ${(x.wer&&x.wer.name)||"–"} · ${vgZeit(x.at)}`:t)}"><i></i>${t}</button>`; }).join("")}</div>
@@ -251,8 +251,7 @@ function vgPanel(v){ const st=vgStufe(v), id=esc(v.id), k=v.kundeId&&kundeOf(v.k
       <div class="vp-ab"><div class="vp-l">Verlauf</div><div class="vv">${vgVerlauf(v)}</div></div>
     </div>
     <div class="vp-notiz">${tf("vgNotiz","Notiz schreiben …","",{form:true,ph:"Notiz zum Vorgang schreiben – landet im Verlauf"})}<button class="vp-senden" data-act="vgNotizOk" data-id="${id}" aria-label="Notiz senden" title="Senden (Enter)">${icon("send")}</button></div>
-    <div class="vp-fuss">${vgDarfLoeschen(v)?`<button class="btn-text danger" data-act="vgDelFrage" data-id="${id}">Löschen</button>`:""}<button class="btn-text" data-act="vgEdit" data-id="${id}">Bearbeiten</button><span style="flex:1"></span>
-      ${!vgZu(v)&&istBuero()&&st<=1?`<button class="btn-text danger" data-act="vgAblehnen" data-id="${id}">Ablehnen</button>`:""}${!vgZu(v)&&istBuero()&&st<=0?`<button class="btn-text" data-act="vgAngebot" data-id="${id}">Angebot raus</button>`:""}
+    <div class="vp-fuss">${vgDarfLoeschen(v)?`<button class="vp-zu" data-act="vgDelFrage" data-id="${id}" aria-label="Löschen" title="Löschen">${icon("del")}</button>`:""}<button class="vp-zu" data-act="vgEdit" data-id="${id}" aria-label="Bearbeiten" title="Bearbeiten">${icon("edit")}</button>${!vgZu(v)&&istBuero()&&st<=1?`<button class="vp-zu" data-act="vgFussMenu" data-id="${id}" aria-label="Mehr" title="Mehr">${icon("more")}</button>`:""}<span style="flex:1"></span>
       ${next&&next.act?`<button class="vp-weiter" data-act="vgWeiter" data-id="${id}">${esc(next.t)}</button>`:next&&next.warte?`<span class="vp-warte">${esc(next.warte)}</span>`:vgZu(v)&&!v.abgelehnt&&st<5&&(istBuero()||vgIstIch(v.zust))?`<button class="btn-text" data-act="vgWiederAuf" data-id="${id}">Wieder öffnen</button>`:""}</div>
   </aside>`; }
 /* nächster Schritt – derselbe Weg wie beim Ziehen in die nächste Spalte */
@@ -360,6 +359,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(a==="vgNeu") vgDialog(null);
   else if(a==="vgSel"&&v){ if(Date.now()-vgLpZeit<500) return; if(nav.v!=="auftraege"){ vgOpen(v); return; } VG_SEL=VG_SEL===v.id?null:v.id; render(); }
   else if(a==="vgSelZu"){ VG_SEL=null; render(); }
+  else if(a==="vgFussMenu"&&v){ const r=b.getBoundingClientRect(), st=vgStufe(v);   /* Detailfenster unten: seltene Schritte im ⋮-Menü (Max 16.12.2026, Variante B) */
+    kontextMenu(r.left,r.top,[...(st<=0?[{t:"Angebot schicken",ic:"doc",fn:()=>vgKlick("vgAngebot",v.id)}]:[]),{t:st===1?"Kunde sagt ab":"Absagen – machen wir nicht",ic:"close",fn:()=>vgKlick("vgAblehnen",v.id)}]); }
   else if(a==="vgKd"&&v&&v.kundeId){ go({v:"kunde",id:v.kundeId,von:{v:"auftraege"}}); }   /* zurück landet wieder im Auftrag (Max 16.12.2026) */
   else if(a==="vgWeiter"&&v) vgWeiter(v);
   else if(a==="vgPtWoche"){ const d=+b.dataset.v; META.ptWoche=d?(META.ptWoche||0)+d:0; metaSave(); render(); }
@@ -434,9 +435,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   else if(a==="vgAblZurueck"&&v){ if(!istBuero()) return; const alt=v.abgelehnt; delete v.abgelehnt; saveRec("vorgaenge",v); closeOverlays(); render(); toast("Ablehnung zurückgenommen – wartet wieder aufs Büro","Rückgängig",()=>{ v.abgelehnt=alt; saveRec("vorgaenge",v); render(); }); }
   else if(a==="vgWiederAuf"&&v){ delete v.s.ausgefuehrt; delete v.erledigt; saveRec("vorgaenge",v); const bau=vgBau(v); if(bau&&bau.status==="fertig"){ bau.status="aktiv"; saveRec("baustellen",bau); }
     closeOverlays(); render(); toast(bau?"Wieder offen – Baustelle steht wieder auf „Aktiv“":"Wieder offen"); }
-  else if(a==="vgAblehnen"&&v){ dialog("Anfrage ablehnen",`<div class="fg1">${tf("vgGrund","Grund (optional)","",{form:true,ph:"z. B. machen wir nicht, an Kollegen verwiesen"})}</div>`,
-      `<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text danger" data-act="vgAblehnenOk" data-id="${esc(id)}">Ablehnen</button>`); }
-  else if(a==="vgAblehnenOk"&&v){ v.abgelehnt={wer:who(),at:Date.now(),grund:formVals().vgGrund||""}; saveRec("vorgaenge",v); closeOverlays(); render(); toast("Anfrage abgelehnt"); }
+  else if(a==="vgAblehnen"&&v){ dialog("Absagen – machen wir nicht",`<div class="fg1">${tf("vgGrund","Grund (optional)","",{form:true,ph:"z. B. machen wir nicht, an Kollegen verwiesen"})}</div>`,
+      `<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text danger" data-act="vgAblehnenOk" data-id="${esc(id)}">Absagen</button>`); }
+  else if(a==="vgAblehnenOk"&&v){ v.abgelehnt={wer:who(),at:Date.now(),grund:formVals().vgGrund||""}; saveRec("vorgaenge",v); closeOverlays(); render(); toast("Abgesagt"); }
   else if(a==="vgDel"&&v){ if(!vgDarfLoeschen(v)) return; v.deleted=true; saveRec("vorgaenge",v); closeOverlays(); render(); toast("Vorgang gelöscht","Rückgängig",()=>{ delete v.deleted; saveRec("vorgaenge",v); render(); }); }
 },true);
 /* „Wer fährt hin?“ – Mehrfachauswahl aus dem Team, gespeichert als „A, B“ (so steht es auch an der Baustelle) */
@@ -610,7 +611,7 @@ function vgTZelle(v,i){ const k=VG_S[i][0], s=v.s&&v.s[k], st=vgStufe(v), id=esc
     if(k==="termin"){ const d=s.datum?new Date(s.datum+"T12:00").toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"}):"ohne Datum";
       l1=bu&&!vgZu(v)?`<button class="vt-ed" data-act="vgTerminEd" data-id="${id}" title="Termin ändern">${d}</button>`:d; l2=[s.zeit?esc(s.zeit):"",s.mit?mitHtml(s):""].filter(Boolean).join(" · ")||wer(s); }
     return `<div class="vt-z ok s${i}"><span class="vt-1">${l1}</span><span class="vt-2">${l2}</span></div>`; }
-  if(v.abgelehnt&&i===(st<=1?2:st+1)) return `<div class="vt-z bad"><span class="vt-1">Abgelehnt</span><span class="vt-2">${esc(vgVorn(v.abgelehnt.wer&&v.abgelehnt.wer.name)||"")}${v.abgelehnt.grund?` · ${esc(v.abgelehnt.grund)}`:""}</span></div>`;
+  if(v.abgelehnt&&i===(st<=1?2:st+1)) return `<div class="vt-z bad"><span class="vt-1">Abgesagt</span><span class="vt-2">${esc(vgVorn(v.abgelehnt.wer&&v.abgelehnt.wer.name)||"")}${v.abgelehnt.grund?` · ${esc(v.abgelehnt.grund)}`:""}</span></div>`;
   if(i===1&&st<=0&&!vgZu(v)&&istBuero()) return `<button class="vt-z next" data-act="vgAngebot" data-id="${id}" title="Angebot ist raus – wartet auf den Kunden">${icon("add")}<span>Angebot</span></button>`;
   if(i===vgNextI(v)&&(!vgZu(v)||i===5)) return vgDarfNach(v,i)?`<button class="vt-z next" data-act="vgWeiter" data-id="${id}" title="${esc(VG_NEXT_T[Math.max(0,st)])}">${icon("add")}<span>${esc({2:"Beauftragen",3:"Termin",4:"Erledigt",5:"Abgerechnet"}[i])}</span></button>`
     :i===5?`<div class="vt-z leer"></div>`:`<div class="vt-z warte"><span class="vt-1">${st<=1?"Wartet aufs Büro":st===2?"Plant das Büro":"Beim Büro"}</span></div>`;
