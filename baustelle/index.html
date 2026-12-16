@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.409">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.410">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -11722,7 +11722,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     :where(html:not(.elio-popout)) .elio-draw:not(.auf) {box-shadow:none}
     /* Max 13.12.2026 (Vergleich mit der Claude-App am Samsung): Seitenleiste größer – Logo, Einträge, Symbole, Schrift;
        kein dauerhaftes ⋮ an Chats – das Menü kommt durch langes Drücken auf den Chat. Filter bleibt sichtbar. */
-    :where(html:not(.elio-popout)) .elio-dlogo {height:64px;padding-left:24px}
+    :where(html:not(.elio-popout)) .elio-dlogo {height:calc(64px + env(safe-area-inset-top,0px));padding-left:24px}
+    /* Seitenleiste offen: der Statusleisten-Streifen der App (html::after) lag über Logo und Leiste – dann ausblenden (Max 16.12.2026) */
+    html:where(:not(.elio-popout)).elio-seite:has(#elio-draw.auf)::after {opacity:0!important}
     :where(html:not(.elio-popout)) .elio-dlogo img {height:30px}
     :where(html:not(.elio-popout)) .elio-draw .elio-di {height:54px;width:calc(100% - 20px);margin:0 10px;padding:0 16px;gap:16px;border-radius:27px;font:500 17px var(--font,system-ui,sans-serif)}
     :where(html:not(.elio-popout)) .elio-draw .elio-di>svg,:where(html:not(.elio-popout)) .elio-nav .elio-di .ic {width:26px!important;height:26px!important}
@@ -19162,7 +19164,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.409 · 16.12.2026";
+const APP_VERSION="1.97.410 · 16.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
