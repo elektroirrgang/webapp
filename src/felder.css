@@ -1108,7 +1108,8 @@ body.tour-an .snackbar{display:none}
 .kal-monat{background:var(--sc-low,var(--sc));border-radius:22px;padding:8px}
 .kal-mkopf,.kal-mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .kal-mk{text-align:center;font-size:12px;font-weight:600;color:var(--on-sv);padding:4px 0 6px}
-.kal-mz{min-height:max(84px,calc((100dvh - 300px) / 6));border-radius:14px;background:var(--surface);padding:6px;display:flex;flex-direction:column;gap:3px;cursor:pointer;min-width:0}
+.kal-mgrid{grid-auto-rows:1fr}
+.kal-mz{min-height:max(84px,calc((100dvh - 300px) / var(--kal-w,6)));border-radius:14px;background:var(--surface);padding:6px;display:flex;flex-direction:column;gap:3px;cursor:pointer;min-width:0}
 @media (hover:hover){.kal-mz:hover{background:var(--sc-high)}}
 .kal-mz.fremd{opacity:.45}
 .kal-mn{font-size:13px;font-weight:700;width:26px;height:26px;display:grid;place-items:center;border-radius:50%}

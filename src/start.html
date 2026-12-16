@@ -245,6 +245,8 @@ canvas.pad{width:100%;height:168px;border-radius:12px;background:var(--surface);
 .fabm-it{height:56px;border:0;border-radius:28px;background:var(--pri-c,var(--sec-c));color:var(--on-pri-c,var(--on-sec-c));display:flex;align-items:center;gap:12px;padding:0 20px 0 16px;font-size:15px;font-weight:700;box-shadow:var(--e2,var(--e3))}
 body.has-nav .fab{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 @media (min-width:744px){.fab{right:24px;bottom:24px!important}body.has-fab #app{padding-bottom:104px}}
+/* Elio-Knopf unten rechts: Platz lassen, damit er am Seitenende nichts verdeckt (Bugtest U5) */
+@media (min-width:744px){body:has(.elio-fab) #app{padding-bottom:104px}}
 .scrim{position:fixed;inset:0;z-index:40;background:transparent}
 .scrim.dim{background:var(--scrim)}
 .menu{position:fixed;z-index:41;top:calc(var(--sat) + 56px);right:max(8px,env(safe-area-inset-right,0px));min-width:224px;max-width:300px;background:var(--sc);border-radius:4px;box-shadow:var(--e3);padding:8px 0}
@@ -1101,7 +1103,8 @@ body.kopf-oben .edk-platz{display:none!important}
 @keyframes wgWackel{from{transform:rotate(-.3deg)}to{transform:rotate(.3deg)}}
 @media (prefers-reduced-motion:reduce){.wg-raster.anp .wg{animation:none}}
 .wg-raster.anp .wg-b,.wg-raster.anp .wg-k{opacity:.45;pointer-events:none}
-.wg-weg{position:absolute;top:8px;left:8px;width:26px;height:26px;border:0;border-radius:50%;background:var(--on-surface);color:var(--surface);font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer;z-index:3;padding:0 0 2px}
+.wg-raster.anp .wg{overflow:visible} /* „−“ sitzt außen an der Ecke, nicht auf dem Symbol (Bugtest U27) */
+.wg-weg{position:absolute;top:-8px;left:-8px;width:26px;height:26px;border:0;border-radius:50%;background:var(--on-surface);color:var(--surface);font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer;z-index:3;padding:0 0 2px}
 .wg-anp{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:2px;background:var(--surface);border-radius:20px;padding:3px;box-shadow:0 2px 8px rgba(0,0,0,.15);z-index:3}
 .wg-anp .db-ab .ic{transform:rotate(-90deg)}
 .wg-anp .db-ab{min-width:32px;height:32px;padding:0}
@@ -1455,7 +1458,7 @@ async function syncNow(manual){
     if(konflikte.length) toast(`Änderung von ${konflikte[0]} übernommen – sie war neuer als deine`);
     if(c1||c2) softRender();
   }catch(e){
-    if(e.auth){ setSync("anmelden"); softRender(); if(Auth.autoNeu) Auth.autoNeu(); } else { SY.err=e.message||String(e); setSync(navigator.onLine?"fehler":"offline"); if(manual) toast("Abgleich fehlgeschlagen: "+SY.err); }
+    if(e.auth){ setSync("anmelden"); softRender(); if(Auth.autoNeu) Auth.autoNeu(); } else { SY.err=e.message||String(e); setSync(navigator.onLine?"fehler":"offline"); if(manual) toast("Abgleich fehlgeschlagen: "+(typeof syncFehlerText==="function"?syncFehlerText(SY.err):SY.err)); }
   }finally{ SY.running=false; if(SY.again){ SY.again=false; syncSoon(); } }
 }
 function syncSoon(){ if(!SYNC_ON||!ME.signedIn) return; clearTimeout(syncT); syncT=setTimeout(()=>syncNow(),2500); }
@@ -1722,8 +1725,11 @@ const ENTWICKLUNG=[
   {t:"Aufträge",st:"wip",s:"Im Test",d:"Vom Anruf bis zur Erledigung: Anfrage, Auftrag, Termin, erledigt. Die Anfrage stellt jeder, den Auftrag erteilt das Büro (mit SCC-Auftragsnummer)."},
   {t:"Gebäudetechnik",st:"wip",s:"Im Test",d:"Installation, Verteiler, Geräte, Netzwerk und KNX mit PDF-Protokollen. Offen: Messwerte direkt aus dem Messgerät übernehmen."},
   {t:"Betriebshandbuch",st:"wip",s:"Im Test",d:"Wie wir arbeiten – in Kapiteln, mit Schaubildern. Artikel gelten erst nach Freigabe durch den Chef, Kollegen können Änderungen vorschlagen."},
+  {t:"Elio (KI-Assistent)",st:"wip",s:"Im Test",d:"Eigener KI-Assistent im eigenen Fenster: Chat, Dokumente, Tabellen (Excel), Daten-Dashboards, Whiteboard und Plugins wie „Kunden und Aufträge“. Läuft vorerst mit Claude; später soll nexilo auf dem Firmenserver der Motor sein."},
+  {t:"Pläne",st:"wip",s:"Im Aufbau",d:"In der Gebäudetechnik: Verteilerpläne, Gebäudepläne, KNX-Planung, Lichtplanung und hydraulischer Abgleich. Offen: Verteilerplan wie hagerCAD und PDF-Import aus hagerCAD."},
+  {t:"Produkte",st:"wip",s:"Im Aufbau",d:"Gemeinsame Produktdatenbank für alle Apps: Sortimente mit Herstellern, Datenblättern und Bildern."},
   {t:"Anbindung an SCC-CONTROL",st:"open",s:"In Planung",d:"Ziel: Kunden und Aufträge aus SCC übernehmen, statt sie doppelt zu pflegen. Wird mit dem Chef und einem IT-Dienstleister besprochen."}];
-const ENTW_STAND="28.11.2026";
+const ENTW_STAND="16.12.2026"; /* bei neuen Bereichen ENTWICKLUNG und dieses Datum mitziehen */
 const TOPDEST_ALLE=[["start","Start","home"],["auftraege","Aufträge","board"],["kalender","Kalender","kal"],["uebersicht","Statistik","chart"],["kunden","Kunden","firma"],["geraete","Messgeräte","geraet"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"],["hb","Handbuch","hbuch"],["nr","Normen & Vorschriften","normen"]];
 /* Handy (schmaler als iPad): nur vier Tabs – Statistik und Messgeräte sind dort Karten auf der Startseite */
 const HANDY_WEG=["uebersicht","geraete","kalender"], istHandy=()=>!WIDE.matches;
@@ -1996,7 +2002,7 @@ function render(){ profilAnwenden(); setTimeout(()=>{ if(typeof kalPaneKlasse===
   document.body.classList.toggle("has-nav",!login); document.body.classList.toggle("ohne-dock",!login&&!TOP.includes(nav.v)&&(["mehr","konto","meldungen","speicher","abgleich","wuensche","datenschutz"].includes(nav.v)||(typeof MEHR_SUB!=="undefined"&&!!MEHR_SUB[nav.v])));   /* Profil, Einstellungen, Benachrichtigungen: ohne Dock (iPhone) */
   $("#backBtn").hidden=top||login; $("#navbar").hidden=login; $("#tabs").hidden=true; $("#avBtn").hidden=login; $("#avBtn").classList.toggle("aktiv",nav.v==="mehr"||!!MEHR_SUB[nav.v]);
   $("#menuBtn").hidden=!(VIEW_KIND[nav.v]&&kdDarf()); kdKopfKnopf();
-  const active=nav.v==="meldungen"?"":(nav.v==="produkte"||nav.v==="produkt")?"produkte":top||(nav.v==="hb"&&TOP.includes("hb"))?nav.v:nav.v==="mldg"?"auftraege":["anl","masch"].includes(nav.v)?"kunden":HANDY_WEG.includes(nav.v)||["hb","nr","fristen"].includes(nav.v)?"start":(MEHR_SUB[nav.v]||nav.v==="mehr")?"mehr":"kunden";
+  const active=nav.v==="meldungen"?"":(nav.v==="produkte"||nav.v==="produkt")?"produkte":top||((nav.v==="hb"||nav.v==="nr")&&TOP.includes(nav.v))?nav.v:nav.v==="mldg"?"auftraege":["anl","masch"].includes(nav.v)?"kunden":HANDY_WEG.includes(nav.v)||["hb","nr","fristen"].includes(nav.v)?"start":(MEHR_SUB[nav.v]||nav.v==="mehr")?"mehr":"kunden";
   const lh=$(".logo.l-hell").src, ld=$(".logo.l-dunkel").src;
   NAVB.innerHTML=`<div class="nav-head"><button class="icon-btn nav-tog" data-act="railToggle" aria-label="${railOpen?"Seitenleiste einklappen":"Seitenleiste ausklappen"}" aria-expanded="${railOpen}">${icon(railOpen?"menuOpen":"menu")}</button><img class="nav-logo l-hell" src="${lh}" alt="Elektro Irrgang"><img class="nav-logo l-dunkel" src="${ld}" alt=""></div>`
     +TD.map(([k,t,i])=>`<button class="nav-item${k==="mehr"?" nav-end":""}" data-act="nav" data-v="${k}" ${k===active?'aria-current="page"':""}><span class="ind">${icon(i)}</span><span>${t}</span></button>`).join("");
@@ -2022,7 +2028,7 @@ function render(){ profilAnwenden(); setTimeout(()=>{ if(typeof kalPaneKlasse===
   else if(nav.v==="ma"){ if(!ME.admin){ nav={v:"mehr"}; return render(); } const m=nav.id?teamAlle().find(x=>x.mail===nav.id):null; title=m?m.name:"Mitarbeiter hinzufügen"; body=maView(m); }
   else if(KONTO_SEITEN[nav.v]){ title=KONTO_SEITEN[nav.v][0]; body=KONTO_SEITEN[nav.v][1](); }
   else if(nav.v==="aufbewahrung"){ if(!anfVerw()){ nav={v:"mehr"}; return render(); } title="Aufbewahrung"; body=bbAufbewahrungView(); }
-  else if(nav.v==="ki"){ if(!ME.admin){ nav={v:"mehr"}; return render(); } title="KI"; body=`<div class="narrow">${kiEinstKarte()}</div>`; }
+  else if(nav.v==="ki"){ if(!ME.admin){ nav={v:"mehr"}; return render(); } title="KI über Microsoft"; body=`<div class="narrow">${kiEinstKarte()}</div>`; }
   else if(nav.v==="team"){ title="Mitarbeiter"; body=teamView(); fab=["teamNeu","Mitarbeiter","add"]; }
   else if(nav.v==="backup"){ title="Backup"; body=backupView(); }
   else if(nav.v==="entwicklung"){ title="Entwicklung der Apps"; body=entwicklungView(); }
@@ -2411,7 +2417,7 @@ function stSaeulen(M,reihen,txt){ const max=Math.max(1,...M.flatMap((m,i)=>reihe
   return `<div class="st-dia">${leg}<div class="st-saeulen" style="--st-n:${reihen.length}"><span class="st-max">${max}</span>${M.map((m,i)=>`<div class="st-g" data-tip="${esc(m.lang+": "+txt(i))}" tabindex="0">
     <div class="st-bars">${reihen.map(r=>`<i class="st-f ${r.kl}" style="height:${r.w[i]?Math.max(3,Math.round(r.w[i]/max*100)):0}%"></i>`).join("")}</div><span class="st-l">${m.kurz}</span></div>`).join("")}</div></div>`; }
 const stDauer=ms=>{ const h=ms/36e5; return h<1?"unter 1 Std.":h<24?`${Math.round(h)} Std.`:`${(h/24).toFixed(1).replace(".",",").replace(",0","")} Tage`; };
-function stAuftraege(){ const V=echt("vorgaenge"), offen=V.filter(v=>!vgZu(v)), t0=new Date(), monat=t0.toISOString().slice(0,7), M=stMonate(), seit=Date.now()-90*864e5;
+function stAuftraege(){ const V=echt("vorgaenge").filter(v=>v.typ!=="meldung"), /* Meldungen sind keine Aufträge (Bugtest U4: Statistik 14 offen, Kachel 10) */ offen=V.filter(v=>!vgZu(v)), t0=new Date(), monat=t0.toISOString().slice(0,7), M=stMonate(), seit=Date.now()-90*864e5;
   const erl=v=>v.s&&v.s.ausgefuehrt&&!v.abgelehnt?v.s.ausgefuehrt.at:0;
   const ein=M.map(m=>V.filter(v=>stMon(vgAt(v))===m.k).length), fertig=M.map(m=>V.filter(v=>stMon(erl(v))===m.k).length);
   /* Dauer je Schritt: nur Übergänge der letzten 90 Tage */
@@ -2656,8 +2662,8 @@ function gerDialog(g){
   dialog(g?"Messgerät bearbeiten":"Neues Messgerät",`<div class="fg1">
     <div class="ger-bildzeile"><div class="ger-foto" id="gerFoto">${gerFotoHtml(r)}</div>${tf("bildUrl","Herstellerbild (Internetadresse, optional)",GER_BILD_ALT[r.bildUrl]||r.bildUrl,{form:true,type:"url"})}</div>
     <div class="reihe3">${sf("art","Art",r.art||"mess",GER_ART,{form:true})}${tf("hersteller","Hersteller",r.hersteller,{form:true,ph:"z. B. Wiha"})}${tf("modell","Modell",r.modell,{form:true,ph:"z. B. MFT one"})}</div>
-    <div class="reihe3">${tf("kurz","Kurzname",r.kurz,{form:true,ph:"z. B. MFT 1 oder Bertha"})}${tf("sn","Seriennummer",r.sn,{form:true})}${tf("kal","Kalibrierung gültig bis",r.kal,{form:true,ph:"TT.MM.JJJJ"})}</div>
-    <div class="reihe3">${tf("kalAm","Kalibriert am",r.kalAm,{form:true,ph:"TT.MM.JJJJ"})}${tf("fw","Firmware",r.fw,{form:true,ph:"z. B. V1.312"})}${tf("snR","Seriennr. Gegenstelle",r.snR,{form:true,ph:"Remote-Einheit, falls vorhanden"})}</div>
+    <div class="reihe3">${tf("kurz","Kurzname",r.kurz,{form:true,ph:"z. B. MFT 1 oder Bertha"})}${tf("sn","Seriennummer",r.sn,{form:true})}${tf("snR","Seriennr. Gegenstelle",r.snR,{form:true,ph:"Remote-Einheit, falls vorhanden"})}</div>
+    <div class="reihe3">${tf("kalAm","Kalibriert am",r.kalAm,{form:true,ph:"TT.MM.JJJJ"})}${tf("kal","Kalibrierung gültig bis",r.kal,{form:true,ph:"TT.MM.JJJJ"})}${tf("fw","Firmware",r.fw,{form:true,ph:"z. B. V1.312"})}</div>
     <div class="reihe2">${sf("einsatz","Einsatz",r.einsatz||(/\bPAT\b/i.test(r.modell||"")?"geraete":/signaltek|lantek|navitek|netzwerk|kabeltester|ethernet/i.test(`${r.hersteller||""} ${r.modell||""}`)?"netzwerk":"installation"),[["installation","Installation und EVSE"],["geraete","Geräteprüfung"],["beide","Installation und Geräteprüfung"],["netzwerk","Netzwerk (Datenverkabelung)"]],{form:true})}${sf("bei","Zugeteilt an",r.bei||"",[["","niemand / Firma"],...T.map(m=>[m.mail,m.name])],{form:true})}</div>
     <p class="sup" style="margin:0 4px">Der Kurzname steht in allen Apps vor dem Gerät – damit man gleiche Geräte auseinanderhält.</p>
     <div class="ger-notiz">${ta("notiz","Notiz",r.notiz,{form:true,ph:"z. B. liegt im Sprinter, Kalibrierung bei …"})}</div></div><input type="file" id="gerDatei" accept="image/*" hidden>`,
@@ -2752,7 +2758,7 @@ function mehrView(){
     darstellung:[row("theme","theme","Darstellung",TH_LABEL[theme]),darstellungZeilen()],
     apps:appsSek(),
     geraet:[geraetZeilen(true)],
-    verwaltung:[ME.admin?row("nav:team","person","Mitarbeiter und Rechte",`${team().length} aktiv · Protokolle an ${esc(mailAn())}`):"",row("nav:hb","book","Betriebshandbuch",(n=>n?`${n} Artikel neu oder geändert`:"Wie wir arbeiten")(hbKuerzlich().length)),row("nav:nr","book","Normen & Vorschriften","Arbeitsschutz, Messen & Prüfen, DIN/VDE"),ME.admin?row("nav:ki","bulb","KI",kiAn()?"eingeschaltet":"vorbereitet, noch kein Zugang"):"",anfVerw()?row("nav:aufbewahrung","kal","Aufbewahrung","Prüfprotokolle und Pläne 10 Jahre – was abläuft"):"",bkZeile(),kdoZeile()],
+    verwaltung:[ME.admin?row("nav:team","person","Mitarbeiter und Rechte",`${team().length} aktiv · Protokolle an ${esc(mailAn())}`):"",row("nav:hb","book","Betriebshandbuch",(n=>n?`${n} Artikel neu oder geändert`:"Wie wir arbeiten")(hbKuerzlich().length)),row("nav:nr","book","Normen & Vorschriften","Arbeitsschutz, Messen & Prüfen, DIN/VDE"),ME.admin?row("nav:ki","bulb","KI über Microsoft (Azure)",(kiAn()?"eingeschaltet":"vorbereitet, noch kein Zugang")+" · Elio wird in Elio eingestellt"):"",anfVerw()?row("nav:aufbewahrung","kal","Aufbewahrung","Prüfprotokolle und Pläne 10 Jahre – was abläuft"):"",bkZeile(),kdoZeile()],
     info:[["nav:entwicklung","bulb","Entwicklung der Apps",`Stand ${ENTW_STAND}`],["nav:impressum","paragraph","Impressum",""],["nav:datenschutz","shield","Datenschutz",""]]});
 }
 function entwicklungView(){
@@ -2863,8 +2869,8 @@ document.addEventListener("click",async ev=>{
   case "testLogout": confirmDlg("Abmelden?","Die Daten bleiben auf diesem Gerät.","Abmelden","testLogoutOk"); return;
   case "testLogoutOk": loginMerken(null); delete META.angemeldet; tlSel=null; metaSave(); setMe(); closeOverlays(); go({v:"login"}); return;
   case "demoHide": closeOverlays(); demoSchalten(false); return;
-  case "theme": dialog("Darstellung",THEMES.map(t=>`<button class="radio" role="radio" data-act="setTheme" data-v="${t}" aria-checked="${t===theme}"><span class="rb"></span>${TH_LABEL[t]}</button>`).join(""),`<button class="btn-text" data-act="cancel">Schließen</button>`); return;
-  case "setTheme": theme=b.dataset.v; applyTheme(theme); closeOverlays(); render(); return;
+  case "theme": dialog("Darstellung",`<p class="meta" style="margin:0 0 12px">Gilt für alle Apps auf diesem Gerät.</p>${einChips("setTheme",THEMES.map(t=>[t,TH_LABEL[t]]),theme)}`,`<span style="flex:1"></span><button class="btn-text" data-act="cancel">Fertig</button>`); return; /* wie „Start mit“ und „Textgröße“ (Bugtest U21) */
+  case "setTheme": theme=b.dataset.v; applyTheme(theme); b.parentElement.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c===b))); render(); return;
   case "newKunde": locDialog("kunden"); return;
   case "newStandort": if(kdDarf()) locDialog("standorte",null,nav.id); return;
   case "bauNeu": { if(!canEdit({})) return; if(b.dataset.kind==="standorte"){ const st=standortOf(b.dataset.id); if(st) bauDialog(st.kundeId,st.id); } else bauDialog(b.dataset.id); return; }

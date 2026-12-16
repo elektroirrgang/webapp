@@ -1878,7 +1878,7 @@ async function syncNow(manual){
     if(konflikte.length) toast(`Änderung von ${konflikte[0]} übernommen – sie war neuer als deine`);
     if(c1||c2) softRender();
   }catch(e){
-    if(e.auth){ setSync("anmelden"); softRender(); if(Auth.autoNeu) Auth.autoNeu(); } else { SY.err=e.message||String(e); setSync(navigator.onLine?"fehler":"offline"); if(manual) toast("Abgleich fehlgeschlagen: "+SY.err); }
+    if(e.auth){ setSync("anmelden"); softRender(); if(Auth.autoNeu) Auth.autoNeu(); } else { SY.err=e.message||String(e); setSync(navigator.onLine?"fehler":"offline"); if(manual) toast("Abgleich fehlgeschlagen: "+(typeof syncFehlerText==="function"?syncFehlerText(SY.err):SY.err)); }
   }finally{ SY.running=false; if(SY.again){ SY.again=false; syncSoon(); } }
 }
 function syncSoon(){ if(!SYNC_ON||!ME.signedIn) return; clearTimeout(syncT); syncT=setTimeout(()=>syncNow(),2500); }
@@ -2625,8 +2625,8 @@ document.addEventListener("click",ev=>{
   case "testLogout": confirmDlg("Abmelden?","Die Daten bleiben auf diesem Gerät.","Abmelden","testLogoutOk"); return;
   case "testLogoutOk": loginMerken(null); delete META.angemeldet; tlSel=null; metaSave(); closeOverlays(); go({v:"login"}); return;
   case "demoHide": closeOverlays(); demoSchalten(false); return;
-  case "theme": dialog("Darstellung",THEMES.map(t=>`<button class="radio" role="radio" data-act="setTheme" data-v="${t}" aria-checked="${t===theme}"><span class="rb"></span>${TH_LABEL[t]}</button>`).join(""),`<button class="btn-text" data-act="cancel">Schließen</button>`); return;
-  case "setTheme": theme=b.dataset.v; applyTheme(theme); closeOverlays(); render(); return;
+  case "theme": dialog("Darstellung",`<p class="meta" style="margin:0 0 12px">Gilt für alle Apps auf diesem Gerät.</p>${einChips("setTheme",THEMES.map(t=>[t,TH_LABEL[t]]),theme)}`,`<span style="flex:1"></span><button class="btn-text" data-act="cancel">Fertig</button>`); return; /* wie „Start mit“ und „Textgröße“ (Bugtest U21) */
+  case "setTheme": theme=b.dataset.v; applyTheme(theme); b.parentElement.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c===b))); render(); return;
   case "newKunde": locDialog("kunden"); return;
   case "newStandort": locDialog("standorte",null,nav.id); return;
   case "editLoc": { const kind=VIEW_KIND[nav.v]; locDialog(kind,DB[kind].get(nav.id)); return; }

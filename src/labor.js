@@ -37,7 +37,7 @@ let LAB_SW=null;
 function labSwHolen(){ if(LAB_SW||!navigator.serviceWorker) return; LAB_SW={laedt:true};
   navigator.serviceWorker.getRegistration().then(async r=>{ let cache=""; try{ const k=await caches.keys(); cache=k.filter(x=>/-v\d/.test(x)).join(", "); }catch(e){}
     LAB_SW={da:!!(r&&r.active),warten:!!(r&&r.waiting),cache}; if(nav.v==="labor") render(); }).catch(()=>{ LAB_SW={da:false}; }); }
-const labMb=b=>b>=1e9?`${(b/1e9).toLocaleString("de-DE",{maximumFractionDigits:1})} GB`:`${Math.round(b/1e6)} MB`;
+const labMb=b=>typeof mb==="function"?mb(b):b>=1e9?`${(b/1e9).toLocaleString("de-DE",{maximumFractionDigits:1})} GB`:`${Math.round(b/1e6)} MB`;
 function labGeraetText(){ const u=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&"ontouchend" in document);
   const was=/iPhone/.test(u)?"iPhone":ios?"iPad":/Android/.test(u)?"Android":/Windows/.test(u)?"Windows":/Macintosh/.test(u)?"Mac":"Gerät";
   const app=matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: window-controls-overlay)").matches||navigator.standalone;
