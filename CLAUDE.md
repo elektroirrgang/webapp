@@ -122,5 +122,6 @@ window.__EVSE_CONFIG__={sync:false};
   eigene Bildschirmtastatur (QWERTZ; die Fernseher-Tastatur bleibt per `inputmode="none"` zu). Bedienung über die Glocke neben dem Gerät („System“).
 - Echte Benachrichtigungen der App (`Notification`/`showNotification`) erscheinen im Rahmen als Systemmitteilung (`vf-medien.js`); Präsentationsschritte können
   `mitteilung:{app,t,x,geraet}` mitgeben (`tour.js`).
+- Samsung seit 1.97.470 nach Max' eigenen Galaxy-Screenshots (One UI 9): Sperrbildschirm mit hoher Ziffern-Uhr, Wetter-/Mond-Widget, Now Bar zwischen Telefon und Kamera; Benachrichtigungen als dunkle Glaskarten mit „Benachrichtigungseinst.“/„Löschen“; Schnelleinstellungen mit WLAN-/Bluetooth-Pillen, 4×2-Schalterfeld, Modi/Nachtmodus/Ton, zwei senkrechten Reglern, Musikwiedergabe, „Geräte in der Nähe“/SmartThings; Statusleiste zeigt dort „Telekom.de“. Max' Vorlage-Bilder im Projektordner `praesentation/`.
 - Ehrlich bleiben: das ist eine Nachbildung, die App rendert weiter Chrome (kein Safari). Gehäuseform angelehnt an picturepan2/devices.css (MIT), Systemschrift Inter (OFL, `vendor/fonts`) – SF Pro/SamsungOne nicht einbetten.
 
