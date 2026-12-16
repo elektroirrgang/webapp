@@ -327,7 +327,7 @@
     html.elio-iphone .elio-callbar.auf:not(.gross) .cbface{width:32px;height:34px;filter:none}
     html.elio-iphone .elio-callbar.auf:not(.gross) .cbt,html.elio-iphone .elio-callbar.auf:not(.gross) .cbbtn,html.elio-iphone .elio-callbar.auf:not(.gross) .cbend{display:none}
     html.elio-iphone .elio-callbar.auf:not(.gross) .cbtime{font-size:15px;color:var(--on-surface)}
-    html.elio-iphone #elio-panel.callon:has(#elio-callbar.auf) .elio-kopf{display:grid!important}html.elio-iphone #elio-panel.callon:has(#elio-callbar.auf) .neokopf{visibility:hidden}
+    html.elio-iphone #elio-panel.callon:has(#elio-callbar.auf) .elio-kopf{display:grid!important}html.elio-iphone #elio-panel.callon:has(#elio-callbar.auf) .neokopf{visibility:hidden}html.elio-iphone #elio-panel.callon:has(#elio-callbar.gross) .elio-kopf{visibility:hidden}
     html.elio-iphone .elio-callbar.auf{outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
     html.elio-iphone .elio-callbar.auf.gross{animation:elioPilleAuf .2s cubic-bezier(.2,.8,.2,1)}
     @keyframes elioPilleAuf{from{transform:scale(.9);opacity:.4}to{transform:none;opacity:1}}
