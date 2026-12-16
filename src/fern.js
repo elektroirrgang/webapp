@@ -26,7 +26,7 @@ const VFF_IC={zur:"M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z",vor:"M10 6 8.5
 const vffSvg=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${VFF_IC[k]}"/></svg>`;
 const VFF_APPS=[["uebersicht","Übersicht"],["baustelle","Baustelle"],["evse","EVSE"],["echeck","Gebäudetechnik"]];
 function vfFernOeffnen(code){ document.getElementById("vfFern")?.remove(); if(typeof closeOverlays==="function") closeOverlays();
-  document.body.insertAdjacentHTML("beforeend",`<div id="vfFern" class="vff" role="dialog" aria-label="Fernbedienung"><div class="vff-kopf"><div class="vff-titel"><b>Fernbedienung</b><span id="vffStatus">Nicht verbunden</span></div><span class="vff-zeit" id="vffZeit" hidden><b id="vffZeitT">0:00</b><small>gezeigt</small></span><button type="button" class="vff-zu" data-vff="zu" aria-label="Schließen">${vffSvg("zu")}</button></div><div class="vff-tabs" id="vffTabs" hidden><button type="button" data-vff="tab" data-v="schritt">Schritt</button><button type="button" data-vff="tab" data-v="tafel">Tafel</button></div><div class="vff-inhalt" id="vffInhalt"></div><div class="vff-steuer" id="vffSteuer" hidden></div></div>`);
+  document.body.insertAdjacentHTML("beforeend",`<div id="vfFern" class="vff" role="dialog" aria-label="Fernbedienung"><div class="vff-kopf"><div class="vff-titel"><b>Fernbedienung</b><span id="vffStatus">Nicht verbunden</span></div><span class="vff-zeit" id="vffZeit" hidden><b id="vffZeitT">0:00</b><small>gezeigt</small></span><button type="button" class="vff-zu" data-vff="zu" aria-label="Schließen">${vffSvg("zu")}</button></div><div class="vff-tabs" id="vffTabs" hidden><button type="button" data-vff="tab" data-v="schritt">Schritt</button><button type="button" data-vff="tab" data-v="tafel">Kapitel</button><button type="button" data-vff="tab" data-v="ansicht">Ansicht</button></div><div class="vff-inhalt" id="vffInhalt"></div><div class="vff-steuer" id="vffSteuer" hidden></div></div>`);
   document.body.classList.add("vff-an");
   if(code) vffVerbinden(code); else vffKoppeln(); }
 function vffStatus(t){ const s=document.getElementById("vffStatus"); if(s) s.textContent=t; }
@@ -124,8 +124,8 @@ function vffSteuerHtml(z){ return `<button type="button" class="vff-t" data-vff=
 /* Mini-Vorschau: zeichnet maßstäblich aus dem Stand, was gerade an der Tafel steht (Ansicht, Geräte, Größe, Apps) */
 function vffVorschau(z){ const A=z.ans||"i", G=z.geraete||{}, verh=Math.max(.4,Math.min(1.3,z.verh||.7)), ZEIG={a:["pc"],h:["pc","handy"],i:["pc","ipad"],hi:["handy","ipad"],ho:["handy"],io:["ipad"]}, APP={uebersicht:"Übersicht",baustelle:"Baustelle",evse:"EVSE",echeck:"Gebäude"}, H=66, shown=ZEIG[A]||ZEIG.i;
   const box=k=>{ let w,h,lab;
-    if(k==="pc"){ const s=A==="a"?1.5:1; h=H*s; w=h*1280/800; lab="PC"+((G.pc&&APP[G.pc.app])?" · "+APP[G.pc.app]:""); }
-    else if(k==="handy"){ const t=(G.handy&&G.handy.typ)||"iphone", dh=t==="android"?915:852, aw=t==="android"?412:393; h=H*dh*verh/800; w=h*aw/dh; lab=(t==="android"?"Android":"iPhone")+((G.handy&&APP[G.handy.app])?" · "+APP[G.handy.app]:""); }
+    if(k==="pc"){ const s=A==="a"?1.5:1; h=H*s; w=h*1280/800; lab="Desktop"+((G.pc&&APP[G.pc.app])?" · "+APP[G.pc.app]:""); }
+    else if(k==="handy"){ const t=(G.handy&&G.handy.typ)||"iphone", dh=t==="android"?915:852, aw=t==="android"?412:393; h=H*dh*verh/800; w=h*aw/dh; lab=(t==="android"?"Samsung":"iPhone")+((G.handy&&APP[G.handy.app])?" · "+APP[G.handy.app]:""); }
     else { const quer=!!(G.ipad&&G.ipad.quer), dh=quer?820:1180, aw=quer?1180:820; h=H*dh*verh/800; w=h*aw/dh; lab="iPad"+((G.ipad&&APP[G.ipad.app])?" · "+APP[G.ipad.app]:""); }
     return `<div class="vff-vg"><div class="vff-vrahmen" style="width:${Math.round(w)}px;height:${Math.round(h)}px"></div><span class="vff-vlabel">${esc(lab)}</span></div>`; };
   return `<div class="vff-vb">${shown.map(box).join("")}</div>`; }
@@ -135,7 +135,7 @@ function vffMalen(){ const b=document.getElementById("vffInhalt"); if(!b||!VFF.w
   document.querySelectorAll("#vffTabs button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.v===VFF_TAB)));
   const seg=(v,t)=>`<button type="button" data-vff="ans" data-v="${v}" aria-pressed="${A===v}">${t}</button>`;
   const ger=(k,n)=>{ const x=G[k]||{}; return `<div class="vff-ger"><b>${n}</b><div class="vff-apps">${VFF_APPS.map(([a,t])=>`<button type="button" data-vff="app" data-g="${k}" data-v="${a}" aria-pressed="${x.app===a}">${t}</button>`).join("")}</div>
-    <div class="vff-reihe"><button type="button" class="vff-sch" data-vff="mit" data-g="${k}" aria-pressed="${!!x.mit}"><span class="schalter${x.mit?" an":""}" aria-hidden="true"><i></i></span>Mitlaufen</button>${k==="handy"?`<span class="vff-typ" role="group" aria-label="Handy"><button type="button" data-vff="typ" data-v="iphone" aria-pressed="${(x.typ||"iphone")==="iphone"}">iPhone</button><button type="button" data-vff="typ" data-v="android" aria-pressed="${x.typ==="android"}">Android</button></span>`:""}${k==="ipad"?`<button type="button" class="vff-klein" data-vff="dreh" data-g="ipad">${vffSvg("dreh")}${x.quer?"Quer":"Hochkant"}</button>`:""}</div></div>`; };
+    <div class="vff-reihe"><button type="button" class="vff-sch" data-vff="mit" data-g="${k}" aria-pressed="${!!x.mit}"><span class="schalter${x.mit?" an":""}" aria-hidden="true"><i></i></span>Mitlaufen</button>${k==="handy"?`<span class="vff-typ" role="group" aria-label="Handy"><button type="button" data-vff="typ" data-v="iphone" aria-pressed="${(x.typ||"iphone")==="iphone"}">iPhone</button><button type="button" data-vff="typ" data-v="android" aria-pressed="${x.typ==="android"}">Samsung</button></span>`:""}${k==="ipad"?`<button type="button" class="vff-klein" data-vff="dreh" data-g="ipad">${vffSvg("dreh")}${x.quer?"Quer":"Hochkant"}</button>`:""}</div></div>`; };
   const KURS=z.kurse||[];
   const kapBtn=x=>`<button type="button" data-vff="kap" data-v="${esc(x.k)}" aria-pressed="${z.kap===x.k}"><span class="vff-nr">${K.indexOf(x)+1}</span><span>${esc(x.t)}${x.geraet?`<small class="vff-ger-m">${x.geraet==="ipad"?"iPad":"Handy"}</small>`:""}</span></button>`;
   const kapListe=KURS.length?KURS.map(c=>{ const KK=K.filter(x=>x.kurs===c.k); return KK.length?`<div class="vff-kursgr"><div class="vff-kurskopf"><b>${esc(c.t)}</b><button type="button" class="vff-kursstart" data-vff="kurs" data-v="${esc(c.k)}">Ganzer Kurs</button></div><div class="vff-kaps">${KK.map(kapBtn).join("")}</div></div>`:""; }).join(""):`<div class="vff-kaps">${K.map(kapBtn).join("")}</div>`;
@@ -144,16 +144,19 @@ function vffMalen(){ const b=document.getElementById("vffInhalt"); if(!b||!VFF.w
   b.innerHTML=`${VFF_SUGGEST?`<div class="vff-tipp" role="status"><span>Guter Moment für eine Pause – ${vffZeitFmt(vffZeitJetzt())} gezeigt.</span><div class="vff-tipp-f"><button type="button" class="vff-tipp-x" data-vff="spaeter">Später</button><button type="button" class="vff-tipp-j" data-vff="pause">Einfrieren</button></div></div>`:""}${z.pause?`<div class="vff-frost" role="status"><b>Eingefroren</b><span>Zeig frei an der Tafel – „Weiterzeigen“ bringt dich zum Schritt zurück.</span></div>`:""}<div class="vff-blatt" data-tab="schritt"${VFF_TAB==="schritt"?"":" hidden"}>
       <section class="vff-karte vff-schritt">${z.laeuft?`<div class="vff-kap"><span class="vff-nr">${z.kapNr||"–"}</span><span>${esc(s.kapT||"")}</span><span class="vff-z">${s.rolle==="handy"?"Handy · ":s.rolle==="ipad"?"iPad · ":""}${s.j?`${s.j} / ${s.n}`:""}</span></div>
         <h2>${esc(s.t||"")}</h2>${s.x?`<p>${esc(s.x)}</p>`:""}${(s.d||[]).length?`<ul>${s.d.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}`
-        :`<h2>Keine Präsentation</h2><p>Unter „Tafel“ ein Kapitel wählen – die Tafel startet dort.</p>`}</section>
+        :`<h2>Keine Präsentation</h2><p>Unter „Kapitel“ eines wählen – die Tafel startet dort.</p>`}</section>
       <div id="vffNotizPlatz"></div></div>
     <div class="vff-blatt" data-tab="tafel"${VFF_TAB==="tafel"?"":" hidden"}>
+      <section class="vff-karte"><h3>Kapitel</h3>${kapListe}</section></div>
+    <div class="vff-blatt" data-tab="ansicht"${VFF_TAB==="ansicht"?"":" hidden"}>
       <section class="vff-karte vff-vorschau"><h3>Tafel – Vorschau</h3><div id="vffVorschauBox">${vffVorschau(z)}</div></section>
-      <section class="vff-karte"><h3>Kapitel</h3>${kapListe}</section>
-      <section class="vff-karte"><h3>Ansicht & Größe</h3><div class="vff-seg">${seg("i","App + iPad")}${seg("h","App + Handy")}${seg("hi","Handy + iPad")}${seg("a","Nur App")}${seg("ho","Nur Handy")}${seg("io","Nur iPad")}</div>
-        <div class="vff-slider"><span>App-Größe</span><input type="range" min="50" max="200" step="5" value="${appz}" data-vff-slider="appz" aria-label="App-Größe"><b id="vffAppzT">${appz} %</b></div>
-        <div class="vff-slider"><span>Handy/iPad neben PC</span><input type="range" min="40" max="130" step="5" value="${verh}" data-vff-slider="verh" aria-label="Handy/iPad-Größe"><b id="vffVerhT">${verh} %</b></div>
+      <section class="vff-karte"><h3>Ansicht</h3><div class="vff-seg">${seg("i","Desktop + iPad")}${seg("h","Desktop + Handy")}${seg("hi","Handy + iPad")}${seg("a","Nur Desktop")}${seg("ho","Nur Handy")}${seg("io","Nur iPad")}</div></section>
+      <section class="vff-karte"><h3>Größe</h3>
+        <div class="vff-slider"><span>Handy/iPad neben dem Desktop</span><input type="range" min="40" max="130" step="5" value="${verh}" data-vff-slider="verh" aria-label="Größe von Handy und iPad neben dem Desktop"><b id="vffVerhT">${verh} %</b></div>
+        <div class="vff-slider"><span>App-Größe (Inhalt des Desktops)</span><input type="range" min="50" max="160" step="5" value="${appz}" data-vff-slider="appz" aria-label="Inhalt des Desktops größer oder kleiner"><b id="vffAppzT">${appz} %</b></div>
         <div class="vff-reihe"><button type="button" class="vff-sch" data-vff="sperre" aria-pressed="${!!z.sperre}"><span class="schalter${z.sperre?" an":""}" aria-hidden="true"><i></i></span>Tafel sperren – Tippen bewirkt nichts</button></div>
-        ${ger("ipad","iPad")}${ger("handy","Handy")}</section>
+</section>
+      <section class="vff-karte"><h3>Geräte</h3>${ger("handy","Handy")}${ger("ipad","iPad")}</section>
       <div class="vff-unten"><button type="button" class="btn-text" data-vff="trennen">Trennen</button><button type="button" class="btn-text danger" data-vff="ende">Vorführung beenden</button></div></div>`;
   const platz=document.getElementById("vffNotizPlatz"); if(platz){ if(schreibt&&altBox.dataset.key===nKey){ platz.replaceWith(altBox); altBox.querySelector("textarea").focus(); } else platz.outerHTML=vffNotizHtml(z); } }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-vff]"); if(!b) return; e.preventDefault(); e.stopPropagation(); const a=b.dataset.vff, v=b.dataset.v, gk=b.dataset.g;
@@ -173,7 +176,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   else if(a==="mit"){ const x=(z.geraete=z.geraete||{})[gk]={...(z.geraete[gk]||{})}; x.mit=!x.mit; vffSende({c:"mit",g:gk,an:x.mit}); }
   else if(a==="typ"){ (z.geraete=z.geraete||{}).handy={...(z.geraete.handy||{}),typ:v}; vffSende({c:"typ",typ:v}); }
   else if(a==="ntab"){ VFF_NTAB=v; }
-  else if(a==="appz"){ z.appz=Math.max(.5,Math.min(2,Math.round(((z.appz||1)+(+v)*.1)*10)/10)); vffSende({c:"appz",v:z.appz}); }
+  else if(a==="appz"){ z.appz=Math.max(.5,Math.min(1.6,Math.round(((z.appz||1)+(+v)*.1)*10)/10)); vffSende({c:"appz",v:z.appz}); }
   else if(a==="sperre"){ z.sperre=!z.sperre; vffSende({c:"sperre",an:z.sperre}); }
   else if(a==="dreh"){ const x=(z.geraete=z.geraete||{}).ipad={...(z.geraete.ipad||{})}; x.quer=!x.quer; vffSende({c:"dreh",quer:x.quer}); }
   vffMalen(); },true);
