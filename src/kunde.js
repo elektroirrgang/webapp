@@ -737,3 +737,30 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(a==="taWahl"){ const id=b.dataset.id; TA_WAHL.has(id)?TA_WAHL.delete(id):TA_WAHL.add(id); taDialog(); return; }
   taAusfuehren(); },true);
 function taZeile(){ return `<div class="li" role="button" tabindex="0" data-act="taDlg"><span class="av">${icon("del")}</span><span class="lt"><span class="h">Testdaten aufräumen</span><span class="s">Testkunden und verwaiste Daten finden und mit allem Zubehör löschen – vorher siehst du die Liste</span></span>${icon("chev")}</div>`; }
+
+/* ===== Kundenliste: Rechtsklick (PC) bzw. lange drücken (iPad/Handy) – Öffnen, Anrufen, E-Mail, Route, Bearbeiten, Löschen (Max 16.12.2026) ===== */
+let KD_LDEL=null;
+function kdListeMenue(id,x,y){ const r=DB.kunden&&DB.kunden.get(id); if(!r||r.deleted) return;
+  const T=typeof telefoneVon==="function"?telefoneVon(r):[], tel=T.length&&String(T[0].nr||"").replace(/[^\d+]/g,""), adr=typeof adrText==="function"?adrText(r):"";
+  const route=r.park_lat&&typeof parkRouteHref==="function"?parkRouteHref(r):adr&&typeof mapsHref==="function"?mapsHref(adr):"";
+  const darf=typeof canEdit==="function"&&canEdit(r);
+  kontextMenu(x,y,[{t:"Öffnen",ic:"chev",kurz:"Enter",fn:()=>go({v:"kunde",id})},
+    tel&&{t:"Anrufen",ic:"phone",fn:()=>{ location.href="tel:"+tel; }},
+    r.mail&&{t:"E-Mail",ic:"mail",fn:()=>{ location.href="mailto:"+r.mail; }},
+    route&&{t:"Route",ic:"route",fn:()=>window.open(route,"_blank","noopener")},
+    darf&&typeof locDialog==="function"&&{t:"Bearbeiten",ic:"edit",fn:()=>locDialog("kunden",r)},
+    ...(ME.admin&&!r.demo?["-",{t:"Löschen",ic:"del",gefahr:true,fn:()=>kdListeLoeschFragen(id)}]:[])]); }
+function kdListeLoeschFragen(id){ const r=DB.kunden.get(id); if(!r) return; KD_LDEL=id;
+  const {S,n}=kdLoeschUmfang("kunden",id), teile=[S.length&&`${S.length} Standort${S.length>1?"en":""}`,n&&`${n} ${n>1?"Einträgen":"Eintrag"} (Prüfungen, Verteiler, Dateien …)`].filter(Boolean);
+  confirmDlg("Kunde löschen?",`„${r.name}“${teile.length?" mit "+teile.join(" und "):""} wird in allen Apps gelöscht. Bereits abgelegte PDFs in der Share bleiben erhalten.`,teile.length?"Mit allem löschen":"Löschen","kdListeDel"); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="kdListeDel"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
+  const id=KD_LDEL, r=id&&DB.kunden.get(id); KD_LDEL=null; closeOverlays(); if(!r) return; if(!ME.admin){ toast("Löschen darf nur ein Admin"); return; }
+  const name=r.name; kdLoeschenAus("kunden",id); render(); toast(`„${name}“ gelöscht`); },true);
+const KD_LSEL='#res .li[data-act="nav"][data-v="kunde"][data-id]';
+let kdLp=null, kdLpZeit=0;
+document.addEventListener("contextmenu",e=>{ if(typeof nav==="undefined"||nav.v!=="kunden") return; const z=e.target.closest&&e.target.closest(KD_LSEL); if(!z) return; e.preventDefault(); if(Date.now()-kdLpZeit<1000) return; kdListeMenue(z.dataset.id,e.clientX,e.clientY); });
+document.addEventListener("pointerdown",e=>{ if(e.pointerType==="mouse"||typeof nav==="undefined"||nav.v!=="kunden") return; const z=e.target.closest&&e.target.closest(KD_LSEL); if(!z) return;
+  const x=e.clientX, y=e.clientY; clearTimeout(kdLp&&kdLp.t); kdLp={x,y,t:setTimeout(()=>{ kdLp=null; kdLpZeit=Date.now(); if(navigator.vibrate) try{ navigator.vibrate(10); }catch(_){} kdListeMenue(z.dataset.id,x,y); },480)}; });
+document.addEventListener("pointermove",e=>{ if(kdLp&&Math.hypot(e.clientX-kdLp.x,e.clientY-kdLp.y)>10){ clearTimeout(kdLp.t); kdLp=null; } });
+["pointerup","pointercancel"].forEach(t=>document.addEventListener(t,()=>{ if(kdLp){ clearTimeout(kdLp.t); kdLp=null; } }));
+document.addEventListener("click",e=>{ if(Date.now()-kdLpZeit<500&&e.target.closest&&e.target.closest(KD_LSEL)){ e.stopPropagation(); e.preventDefault(); } },true);
