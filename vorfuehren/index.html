@@ -808,8 +808,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if(!D.angemeldet()){ koppelSt("Die App an der Tafel ist nicht angemeldet. Einmal die Übersicht normal öffnen und anmelden, dann hierher zurück.","fehler"); return; }
     var alt=ls("irrgang_vf_code"); if(alt) ["","-a","-b","-z"].forEach(function(x){ D.loeschen("vf-"+alt+x+".json"); });
     var code=String(1000+Math.floor(Math.random()*9000)); FERN.code=code; FERN.n=0; ls("irrgang_vf_code",code);
-    try{ var pc=new RTCPeerConnection({iceServers:[]}), dc=pc.createDataChannel("vf",{ordered:true}); FERN.pc=pc; FERN.dc=dc;
-      dc.onopen=function(){ if(FERN.code===code) fernAn("direkt"); }; dc.onmessage=function(m){ try{ befehl(JSON.parse(m.data)); }catch(x){} }; dc.onclose=function(){ if(FERN.weg==="direkt"&&FERN.code===code) fernWeg(); };
+    try{ var pc=kanal(code);
       await pc.setLocalDescription(await pc.createOffer()); await iceFertig(pc);
       var at=Date.now(); await D.schreiben("vf-"+code+".json",{v:1,offer:pc.localDescription,at:at});
       $("koppelCode").textContent=code; $("koppelQr").innerHTML=qr(location.origin+"/uebersicht/#vf="+code); koppelSt("Warte auf das iPad …");
@@ -818,12 +817,35 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if(a&&a.answer&&a.at>=at){ FERN.offen=true; koppelSt((a.wer?a.wer+" · ":"")+(a.geraet||"iPad")+" verbindet …"); await pc.setRemoteDescription(a.answer);
           clearTimeout(FERN.ersatzT); FERN.ersatzT=setTimeout(function(){ if(FERN.code===code&&!FERN.weg) fernErsatz(); },12000); } }
     }catch(e){ koppelSt("Verbinden hat nicht geklappt: "+(e&&e.message||e),"fehler"); } }
-  function fernErsatz(){ fernAn("datei"); var code=FERN.code; clearInterval(FERN.pollT);
+  /* Max 16.12.2026: die Kopplung bleibt bis zu 30 Minuten ohne Lebenszeichen bestehen – nur „Trennen“ an der Fernbedienung, neues Koppeln
+     oder „Vorführung beenden“ lösen sie vorher. Reißt der direkte Weg ab (Bildschirm des iPads aus, App im Hintergrund, WLAN-Wechsel),
+     läuft es über die Firmen-Cloud weiter, und sobald sich die Fernbedienung meldet („neu“), wird der direkte Weg neu aufgebaut. */
+  var FERN_HALTEN=30*60e3;
+  function kanal(code){ var pc=new RTCPeerConnection({iceServers:[]}), dc=pc.createDataChannel("vf",{ordered:true}); FERN.pc=pc; FERN.dc=dc;
+    dc.onopen=function(){ if(FERN.code!==code||FERN.dc!==dc) return; if(FERN.weg) wiederDirekt(); else fernAn("direkt"); };
+    dc.onmessage=function(m){ try{ befehl(JSON.parse(m.data)); }catch(x){} };
+    dc.onclose=function(){ if(FERN.dc===dc&&FERN.weg==="direkt"&&FERN.code===code) direktWeg(); };
+    pc.onconnectionstatechange=function(){ if(FERN.pc===pc&&FERN.weg==="direkt"&&(pc.connectionState==="failed"||pc.connectionState==="closed")) direktWeg(); };
+    return pc; }
+  function wiederDirekt(){ FERN.weg="direkt"; FERN.letzt=Date.now(); FERN.neu=false; clearInterval(FERN.pollT); hinweis("Fernbedienung wieder direkt verbunden"); fernStand(true); }
+  function direktWeg(){ var alt=FERN.pc; FERN.pc=null; FERN.dc=null; try{ alt&&alt.close(); }catch(e){} fernErsatz(true); hinweis("Fernbedienung kurz weg – bleibt 30 Minuten gekoppelt"); }
+  async function direktNeu(){ if(FERN.neu||FERN.weg!=="datei") return; var code=FERN.code, D=datei(); if(!D||!code) return; FERN.neu=true;
+    try{ var alt=FERN.pc; try{ alt&&alt.close(); }catch(e){} var pc=kanal(code); await pc.setLocalDescription(await pc.createOffer()); await iceFertig(pc);
+      var a0=null; try{ a0=await D.lesen("vf-"+code+"-a.json"); }catch(x){} var a0at=a0&&a0.at||0;
+      var at=Date.now(); await D.schreiben("vf-"+code+".json",{v:1,offer:pc.localDescription,at:at,neu:1});
+      for(var i=0;i<40&&FERN.pc===pc&&FERN.weg==="datei";i++){ await warte(1000); var a=null; try{ a=await D.lesen("vf-"+code+"-a.json"); }catch(x){}
+        if(a&&a.answer&&a.at!==a0at){ await pc.setRemoteDescription(a.answer); await warte(8000); break; } }
+    }catch(e){} FERN.neu=false; }
+  function fernErsatz(still){ if(still) FERN.weg="datei"; else fernAn("datei"); var code=FERN.code; clearInterval(FERN.pollT);
     FERN.pollT=setInterval(async function(){ if(FERN.weg!=="datei"||FERN.code!==code) return; try{ var D=datei(), b=D&&await D.lesen("vf-"+code+"-b.json"); if(b&&b.liste) b.liste.forEach(function(c){ if(c.n>FERN.n){ FERN.n=c.n; befehl(c); } }); }catch(x){} },1000); }
-  function fernAn(weg){ FERN.weg=weg; FERN.letzt=Date.now(); $("koppel").classList.remove("an"); document.body.classList.add("fern"); try{ var w=hw(); if(w&&w.VF) w.VF.fern(true); }catch(e){}
+  function wach(){ try{ if(navigator.wakeLock&&!FERN.wl) navigator.wakeLock.request("screen").then(function(w){ FERN.wl=w; w.addEventListener("release",function(){ FERN.wl=null; }); }).catch(function(){}); }catch(e){} }
+  document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible"&&FERN.weg) wach(); });
+  function fernAn(weg){ FERN.weg=weg; FERN.letzt=Date.now(); wach(); $("koppel").classList.remove("an"); document.body.classList.add("fern"); try{ var w=hw(); if(w&&w.VF) w.VF.fern(true); }catch(e){}
     blatt(false); aufteilen(); hinweis(weg==="direkt"?"Fernbedienung verbunden":"Fernbedienung verbunden – über die Firmen-Cloud, etwas verzögert"); fernStand(true); }
+  function tschuess(){ var z={c:"tschuess",at:Date.now()}; try{ if(FERN.dc&&FERN.dc.readyState==="open") FERN.dc.send(JSON.stringify(z)); }catch(e){}
+    try{ var D=datei(); if(D&&FERN.code) D.schreiben("vf-"+FERN.code+"-z.json",z).catch(function(){}); }catch(e){} }
   function fernWeg(){ fernAus(); hinweis("Fernbedienung getrennt – Knöpfe sind wieder da"); }
-  function fernAus(still){ clearInterval(FERN.pollT); clearTimeout(FERN.ersatzT); try{ FERN.pc&&FERN.pc.close(); }catch(e){} FERN.pc=null; FERN.dc=null; FERN.weg=""; FERN.offen=false; if(!still) FERN.code="";
+  function fernAus(still){ if(FERN.weg) tschuess(); clearInterval(FERN.pollT); clearTimeout(FERN.ersatzT); try{ FERN.pc&&FERN.pc.close(); }catch(e){} FERN.pc=null; FERN.dc=null; FERN.weg=""; FERN.offen=false; if(!still) FERN.code="";
     document.body.classList.remove("fern"); try{ var w=hw(); if(w&&w.VF) w.VF.fern(false); }catch(e){} aufteilen(); }
   /* Stand an die Fernbedienung: Schritt, Kapitel, Ansicht, Größe, Geräte */
   function fernStand(sofort){ if(!FERN.weg) return; clearTimeout(FERN.zT); FERN.zT=setTimeout(function(){ var m=LETZT, laeuft=false; try{ laeuft=!!(TOURW&&TOURW.VF&&TOURW.VF.laeuft()); }catch(e){}
@@ -831,10 +853,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       geraete:{pc:{app:GER.pc.app},handy:{app:GER.handy.app,mit:GER.handy.mit,typ:GER.handy.typ},ipad:{app:GER.ipad.app,mit:GER.ipad.mit,quer:!!GER.ipad.quer}}};
     if(FERN.weg==="direkt"&&FERN.dc&&FERN.dc.readyState==="open"){ try{ FERN.dc.send(JSON.stringify(z)); }catch(e){} }
     else if(FERN.weg==="datei"){ var D=datei(); if(D) D.schreiben("vf-"+FERN.code+"-z.json",z).catch(function(){}); } },sofort?0:FERN.weg==="datei"?700:120); }
-  /* Lebenszeichen: direkt kommt alle 3 s ein „ping“ – 10 s Stille ⇒ getrennt, Knöpfe wieder da */
-  setInterval(function(){ if(FERN.weg==="direkt"&&Date.now()-(FERN.letzt||0)>10000) fernWeg(); },2000);
+  /* Lebenszeichen: direkt kommt alle 3 s ein „ping“, über die Cloud jede Minute. 10 s Stille direkt ⇒ weiter über die Cloud;
+     30 Minuten ganz ohne Lebenszeichen ⇒ getrennt, Knöpfe wieder da */
+  setInterval(function(){ if(!FERN.weg) return; var still=Date.now()-(FERN.letzt||0);
+    if(FERN.weg==="direkt"&&still>10000) direktWeg(); else if(still>FERN_HALTEN) fernWeg(); },2000);
   function befehl(c){ if(!c||!c.c) return; var V=null; try{ V=TOURW&&TOURW.VF&&TOURW.VF.laeuft()?TOURW.VF:(hw()&&hw().VF); }catch(e){} FERN.letzt=Date.now(); if(c.c==="ping") return;
-    if(c.c==="hallo"){ fernStand(true); return; } if(c.c==="tschuess"){ fernWeg(); return; }
+    if(c.c==="hallo"){ fernStand(true); return; } if(c.c==="tschuess"){ FERN.weg=""; fernWeg(); return; } if(c.c==="neu"){ fernStand(true); direktNeu(); return; }
     if(c.c==="weiter"||c.c==="zurueck"){ if(V&&V.laeuft()) V.schritt(c.c==="weiter"?1:-1); else if(c.c==="weiter") kapStarten(AKT||(KAP[0]&&KAP[0].k)||"einstieg"); }
     else if(c.c==="pause"){ if(V) V.pause(!!c.an); }
     else if(c.c==="kap") kapStarten(c.k);
