@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.440">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.441">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -11837,6 +11837,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     /* Nur iPhone/iPad (Max 16.12.2026, Variante A): Knöpfe oben und Eingabefeld mit derselben feinen Kontur wie das Dock – Flächen bleiben deckend */
     html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-pill {border:0;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
     html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-kopf .elio-kbtn {outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
+    /* Sprachmodus (Max 16.12.2026): runde Knöpfe mit derselben feinen Kontur wie die Knöpfe oben */
+    html:where(:not(.elio-popout)).elio-iphone .elio-cbtn:not(.end),html:where(:not(.elio-popout)).elio-iphone .elio-callmin,html:where(:not(.elio-popout)).elio-iphone .elio-callbar .cbbtn:not(.end) {outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
     html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-runter {outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}   /* Pfeil nach unten: gleiche Kontur wie die Knöpfe oben (Max 16.12.2026) */
     /* iPhone (Max 16.12.2026): „+“ und Modell als Blatt von unten wie in der Claude-App – Griff, X wie oben im Chat, Titel mittig, „Fotos“ rechts,
        Einträge als Gruppen mit Kontur wie das Dock; Plugins abgetrennt (dort kommt später mehr dazu). Andere Geräte: unverändert */
@@ -11904,6 +11906,18 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-dm-blatt .elio-bzgr .elio-mi2.akt+.elio-mi2::before {display:none}
     html:where(:not(.elio-popout)).elio-iphone.elio-seite:has(#elio-dmenu.elio-dm-blatt.auf)::after {opacity:0!important}
     :where(html:not(.elio-popout)) #elio-panel .elio-bzgr {display:contents}
+    /* Befehle mit „/“ auf dem iPhone (Max 16.12.2026, Vorbild Claude-App): Karte so breit wie das Eingabefeld direkt darüber, etwa drei Einträge
+       sichtbar (Rest scrollt), je Titel und zwei Zeilen Erklärung – ohne Symbole, ohne Trennlinien, ohne Kästchen daneben */
+    :where(html:not(.elio-popout)) .elio-slw {display:contents}:where(html:not(.elio-popout)) .elio-sld {display:none}
+    html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-dmenu.elio-dm-slash {left:12px!important;right:12px!important;width:auto!important;max-height:min(268px,42vh)!important;padding:8px 0!important;border-radius:28px!important;
+      background:var(--dock,#2A2A2D)!important;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;box-shadow:0 10px 30px rgba(0,0,0,.25)!important;overflow-y:auto;overscroll-behavior:contain}
+    html:where(:not(.elio-popout)).elio-iphone.elio-tast #elio-panel .elio-dmenu.elio-dm-slash {left:6px!important;right:6px!important}
+    html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-dm-slash .elio-mi {display:block!important;min-height:0!important;padding:12px 22px!important;border-radius:0!important;background:none!important;text-align:left;white-space:normal}
+    html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-dm-slash .elio-mi:active {background:color-mix(in srgb,var(--on-surface) 8%,transparent)!important}
+    html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-dm-slash .elio-mi>svg,html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-dm-slash .elio-mi>.ic,html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-dm-slash .elio-mi>.elio-fk,html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-dm-slash .elio-mtr,html:where(:not(.elio-popout)).elio-iphone .elio-sltip {display:none!important}
+    html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-dm-slash .elio-slw {display:block}
+    html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-dm-slash .elio-slt {display:block;font:500 17px var(--font,system-ui,sans-serif);color:var(--on-surface)}
+    html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-dm-slash .elio-sld {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:3px 0 0!important;padding:0!important;text-align:left;white-space:normal!important;max-width:none!important;font:400 14px/1.4 var(--font,system-ui,sans-serif);color:var(--on-sv)}
 /* ---- Desktop ---- */
 /* Elio Desktop (Elio-Fenster am PC, html.elio-popout) – Regeln hier treffen nur den Desktop – wird vom Build in src/elio.js eingesetzt (tools/elio_css.py). */
 .elio-popout .elio-fab,.elio-popout .elio-back {display:none!important}
@@ -14614,7 +14628,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     return elioSlashListe().filter(c=>c&&(c[0].startsWith(q)||c[1].toLowerCase().split(/\s+/).some(w=>w.startsWith(q))||String(c[5]||"").split(" ").some(w=>w.startsWith(q))||(q.length>2&&c[1].toLowerCase().includes(q)))); }
   function elioSlashPruef(ein){ const v=ein.value, m=/^\/(\S*)$/.exec(v); if(!m){ if(ELIO.dm==="slash") elioDMenuZu(); return; }
     const L=elioSlashTreffer(m[1]); if(!L.some(Boolean)){ if(ELIO.dm==="slash") elioDMenuZu(); return; }
-    let erst=true; ELIO._frei={key:"slash",html:L.map(c=>{ if(!c) return `<div class="elio-mtr"></div>`; const h=`<button class="elio-mi${erst?" akt":""}" data-elio="slashcmd" data-k="${c[0]}">${c[3]()}<span>${esc0(c[1])}</span></button>`; erst=false; return h; }).join("")};
+    let erst=true; ELIO._frei={key:"slash",html:L.map(c=>{ if(!c) return `<div class="elio-mtr"></div>`; const h=`<button class="elio-mi${erst?" akt":""}" data-elio="slashcmd" data-k="${c[0]}">${c[3]()}<span class="elio-slw"><span class="elio-slt">${esc0(c[1])}</span><small class="elio-sld">${esc0(c[2]||"")}</small></span></button>`; erst=false; return h; }).join("")};
     const dmn=document.getElementById("elio-dmenu"), pill=document.getElementById("elio-pill")||ein;
     if(ELIO.dm==="slash"&&dmn&&dmn.classList.contains("auf")){ dmn.innerHTML=ELIO._frei.html; dmn.scrollTop=0; }
     else elioDMenu("slash",pill);
@@ -19446,7 +19460,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.440 · 16.12.2026";
+const APP_VERSION="1.97.441 · 16.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
