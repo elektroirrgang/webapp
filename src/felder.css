@@ -3108,6 +3108,12 @@ body.vff-an{overflow:hidden}
 .vff-slider input[type=range]{flex:1;min-width:0;height:40px;accent-color:var(--primary);cursor:pointer}
 .vff-slider>b{flex:none;min-width:58px;text-align:right;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
 @media (max-width:560px){.vff-slider>span{width:120px}.vff-steuer{grid-template-columns:72px 1fr 1.4fr}}
+/* Fernbedienung am Handy (Max 16.12.2026): Regler-Beschriftung über dem Regler, Apps zweispaltig, nichts läuft rechts raus */
+.vff-ger:first-of-type{margin-top:0}
+@media (max-width:600px){.vff-tabs{padding:0 12px 8px}.vff-tabs button{font-size:15px}.vff-inhalt{padding:4px 12px 20px}.vff-karte{padding:16px;border-radius:22px}
+  .vff-slider{flex-wrap:wrap;gap:4px 12px;margin:10px 0 6px}.vff-slider>span{width:100%;flex:1 1 100%}
+  .vff-apps{grid-template-columns:repeat(2,1fr)}.vff-reihe{flex-wrap:wrap}.vff-sch{height:auto;min-height:48px;text-align:left;padding:6px 14px 6px 8px}
+  .vff-seg button{font-size:14px}.vff-kaps{grid-template-columns:1fr}}
 .vff-kursgr{margin:0 0 14px}.vff-kursgr:last-child{margin-bottom:0}
 .vff-kurskopf{display:flex;align-items:center;gap:10px;margin:0 0 8px}
 .vff-kurskopf b{flex:1;min-width:0;font-size:16px;font-weight:800}

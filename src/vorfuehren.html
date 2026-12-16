@@ -391,7 +391,7 @@ body.fern .ext-f{display:none}
   <div class="marke"><img src="<!--ICON_START-->" alt=""><div><b>Vorführung</b><small>Elektro Irrgang</small></div></div>
   <button class="kap-akt" id="kapAkt" aria-label="Kapitel wählen"><i id="kapNr">–</i><span id="kapT">Kapitel wählen</span></button>
   <span class="luecke"></span>
-  <button class="knopf" id="ansKnopf" aria-label="Ansicht und Größe"><svg viewBox="0 0 24 24"><path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z"/></svg><span id="ansT">App + iPad</span></button>
+  <button class="knopf" id="ansKnopf" aria-label="Ansicht und Größe"><svg viewBox="0 0 24 24"><path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z"/></svg><span id="ansT">Desktop + iPad</span></button>
   <button class="knopf rund" id="sperrKnopf" aria-label="Tafel sperren" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9V6zm9 14H6V10h12v10zm-6-3a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg></button>
   <button class="knopf" id="koppeln"><svg viewBox="0 0 24 24"><path d="M18.5 0h-14C3.12 0 2 1.12 2 2.5v19C2 22.88 3.12 24 4.5 24h14c1.38 0 2.5-1.12 2.5-2.5v-19C21 1.12 19.88 0 18.5 0zM19 20H4V4h15v16z"/></svg>iPad verbinden</button>
   <button class="knopf rund" id="vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></button>
@@ -404,15 +404,15 @@ body.fern .ext-f{display:none}
   <div class="blatt-in ans-in">
     <h2>Ansicht</h2>
     <div class="ans-raster" id="ansicht">
-      <button data-a="i"><b>App + iPad</b><span>PC und iPad nebeneinander</span></button>
-      <button data-a="h"><b>App + Handy</b><span>PC und Handy nebeneinander</span></button>
+      <button data-a="i"><b>Desktop + iPad</b><span>PC und iPad nebeneinander</span></button>
+      <button data-a="h"><b>Desktop + Handy</b><span>PC und Handy nebeneinander</span></button>
       <button data-a="hi"><b>Handy + iPad</b><span>Beide Geräte groß</span></button>
-      <button data-a="a"><b>Nur App</b><span>Nur der PC, groß</span></button>
+      <button data-a="a"><b>Nur Desktop</b><span>Nur der PC, groß</span></button>
       <button data-a="ho"><b>Nur Handy</b><span>Für Handy-Kapitel – Erklärung daneben</span></button>
       <button data-a="io"><b>Nur iPad</b><span>Für iPad-Kapitel – Erklärung daneben</span></button>
     </div>
-    <div class="ans-z"><span><b>App-Größe</b><small>Inhalt des PCs größer oder kleiner</small></span><button data-appz="-1" aria-label="kleiner">−</button><b id="appzT">100 %</b><button data-appz="1" aria-label="größer">+</button></div>
-    <div class="ans-z"><span><b>Handy/iPad neben dem PC</b><small>Größe im Verhältnis zum PC</small></span><button data-verh="-1" aria-label="kleiner">−</button><b id="verhT">70 %</b><button data-verh="1" aria-label="größer">+</button></div>
+    <div class="ans-z"><span><b>App-Größe</b><small>Inhalt des Desktops größer oder kleiner (bis 160 %)</small></span><button data-appz="-1" aria-label="kleiner">−</button><b id="appzT">100 %</b><button data-appz="1" aria-label="größer">+</button></div>
+    <div class="ans-z"><span><b>Handy/iPad neben dem Desktop</b><small>Größe im Verhältnis zum Desktop</small></span><button data-verh="-1" aria-label="kleiner">−</button><b id="verhT">70 %</b><button data-verh="1" aria-label="größer">+</button></div>
     <div class="blatt-f"><button class="knopf haupt" id="ansZu">Fertig</button></div>
   </div>
 </div>
@@ -455,8 +455,9 @@ body.fern .ext-f{display:none}
   ls("irrgang_demo","1"); ls("irrgang_nur_demo","1"); ls("irrgang_demo_tour",null);
   var ANS=ls("irrgang_vf_ansicht")||"i", VERH=+(ls("irrgang_vf_verh")||.7)||.7;   /* Größe von Handy/iPad im Verhältnis zum PC */
   /* APPZ: Inhalt des PCs größer/kleiner (100 % = Laptop 1280 × 800 bzw. bei „Nur App“ 1440 px breit) · SPERRE: Tippen bewirkt nichts */
-  var APPZ=+(ls("irrgang_vf_appz")||1)||1, SPERRE=false, VOR_ANS="i", TOURW=null;
-  var ANS_NAME={i:"App + iPad",h:"App + Handy",hi:"Handy + iPad",a:"Nur App",ho:"Nur Handy",io:"Nur iPad"};
+  /* App-Größe höchstens 160 %: darüber ist der PC schmaler als 800 px bzw. niedriger als 500 px und die Desktop-Ansicht passt nicht mehr (Max 16.12.2026: links bleibt immer Desktop) */
+  var APPZ=Math.max(.5,Math.min(1.6,+(ls("irrgang_vf_appz")||1)||1)), SPERRE=false, VOR_ANS="i", TOURW=null;
+  var ANS_NAME={i:"Desktop + iPad",h:"Desktop + Handy",hi:"Handy + iPad",a:"Nur Desktop",ho:"Nur Handy",io:"Nur iPad"};
   var ZEIG={a:["pc"],h:["pc","handy"],i:["pc","ipad"],hi:["handy","ipad"],ho:["handy"],io:["ipad"]};
   if(!ZEIG[ANS]) ANS="i";
   var gem={}; try{ gem=JSON.parse(ls("irrgang_vf_geraete2")||"{}")||{}; }catch(e){}
@@ -863,7 +864,7 @@ body.fern .ext-f{display:none}
     else if(c.c==="kap") kapStarten(c.k);
     else if(c.c==="kurs") kursStarten(c.k);
     else if(c.c==="ans"&&ZEIG[c.a]) ansSetz(c.a);
-    else if(c.c==="appz"){ APPZ=Math.max(.5,Math.min(2,+c.v||1)); ls("irrgang_vf_appz",String(APPZ)); aufteilen(); }
+    else if(c.c==="appz"){ APPZ=Math.max(.5,Math.min(1.6,+c.v||1)); ls("irrgang_vf_appz",String(APPZ)); aufteilen(); }
     else if(c.c==="sperre") sperren(c.an);
     else if(c.c==="verh"){ VERH=Math.max(.4,Math.min(1.3,+c.v||.7)); ls("irrgang_vf_verh",String(VERH)); aufteilen(); }
     else if(c.c==="app"&&GER[c.g]&&APPS[c.app]) laden(c.g,c.app);
@@ -886,7 +887,7 @@ body.fern .ext-f{display:none}
     if(b.dataset.typ){ typUm(GER.handy.typ==="iphone"?"android":"iphone"); return; }
     if(b.dataset.dreh){ var G3=GER[b.dataset.g]; ipadDrehen(!G3.quer); return; }
     if(b.dataset.a){ ansSetz(b.dataset.a); return; }
-    if(b.dataset.appz){ APPZ=Math.max(.5,Math.min(2,Math.round((APPZ+(+b.dataset.appz)*.1)*10)/10)); ls("irrgang_vf_appz",String(APPZ)); aufteilen(); return; }
+    if(b.dataset.appz){ APPZ=Math.max(.5,Math.min(1.6,Math.round((APPZ+(+b.dataset.appz)*.1)*10)/10)); ls("irrgang_vf_appz",String(APPZ)); aufteilen(); return; }
     if(b.id==="ansKnopf"){ $("ansBlatt").classList.add("an"); return; }
     if(b.id==="ansZu"){ $("ansBlatt").classList.remove("an"); return; }
     if(b.id==="sperrKnopf"){ sperren(!SPERRE); hinweis(SPERRE?"Tafel gesperrt – Tippen bewirkt nichts":"Tafel entsperrt"); return; }

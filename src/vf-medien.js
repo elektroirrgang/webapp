@@ -14,7 +14,11 @@
   var WAHR="(min-width: 0px)", FALSCH="(max-width: 0px)", typ=n.split(":")[1]||"", ios=typ==="iphone"||typ==="ipad";
   /* Handy/iPad laufen bei uns als App vom Home-Bildschirm (standalone) – im Rahmen genauso */
   function um(q){ q=String(q); if(!pc) q=q.replace(/\(\s*display-mode\s*:\s*standalone\s*\)/gi,WAHR); return q.replace(/\(\s*(?:any-)?(hover|pointer)\s*:\s*(hover|none|fine|coarse)\s*\)/gi,function(m,f,v){ f=f.toLowerCase(); v=v.toLowerCase();
-    var ja=pc?(v==="hover"||v==="fine"):(f==="hover"?v==="none":v==="coarse"); return ja?WAHR:FALSCH; }); }
+    var ja=pc?(v==="hover"||v==="fine"):(f==="hover"?v==="none":v==="coarse"); return ja?WAHR:FALSCH; }).replace(pc?/\(\s*(min|max)-width\s*:\s*([\d.]+)px\s*\)/gi:/$^/,function(m,a,w){
+      /* PC bleibt Desktop (Max 16.12.2026): bei großer App-Größe ist der Rahmen schmaler als 1024 px – Breiten-Abfragen bis 1024 px gelten trotzdem als Desktop */
+      w=+w; if(w>1024) return m; return a.toLowerCase()==="min"?WAHR:(w<1024?FALSCH:m); }); }
+  /* dasselbe für Abfragen im Code (innerWidth < 744 …): der PC meldet mindestens 1024 px */
+  if(pc) try{ var iwD=Object.getOwnPropertyDescriptor(window,"innerWidth"); if(iwD&&iwD.get) Object.defineProperty(window,"innerWidth",{get:function(){ return Math.max(1024,iwD.get.call(window)); },configurable:true}); }catch(e){}
   try{ var mm=window.matchMedia.bind(window); window.matchMedia=function(q){ return mm(um(q)); }; }catch(e){}
   if(!pc) try{ Object.defineProperty(navigator,"standalone",{get:function(){ return ios; },configurable:true}); }catch(e){}
   /* iOS-Regeln der Apps stehen in @supports (-webkit-touch-callout:none) – das kennt nur Safari. Im iPhone/iPad-Rahmen werden sie
@@ -36,6 +40,8 @@
       if(n){ if(typeof n.onclick==="function") n.onclick({target:n}); return; } if(typeof mlOeffnenId==="function") mlOeffnenId(ml); });
   }catch(e){}
   document.documentElement.classList.add(pc?"vf-pc":"vf-touch");
+  /* Handy/iPad: Scrollleisten wie am Gerät unsichtbar – sonst springt die Leiste unten, wenn eine Seite scrollt und die nächste nicht (Max 16.12.2026) */
+  if(!pc) try{ var sbSt=document.createElement("style"); sbSt.textContent="*{scrollbar-width:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}"; (document.head||document.documentElement).appendChild(sbSt); }catch(e){}
   document.addEventListener("DOMContentLoaded",function(){
     /* iPhone: der Abstand des Docks über dem Home-Balken kommt am Gerät aus safe-area-inset-bottom (34 pt) – im Rahmen gibt es den nicht */
     if(typ==="iphone"){ var st=document.createElement("style"); st.textContent="html{--dock-u:22px!important}"; document.head.appendChild(st); }
