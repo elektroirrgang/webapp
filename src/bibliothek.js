@@ -501,9 +501,8 @@ function bbFAlle(){ return DB.einstellungen?[...DB.einstellungen.values()].filte
 const bbFRec=k=>DB.einstellungen&&String(k||"").startsWith("f:")?DB.einstellungen.get(String(k).slice(2)):null;
 const bbFSub=r=>[r.sicht==="ich"?"Nur ich":r.sicht==="personen"?`${(r.personen||[]).length} ${(r.personen||[]).length===1?"Person":"Personen"}`:"Alle",r.geschuetzt?"geschützt":""].filter(Boolean).join(" · ");
 /* Abschnitt „Firma“ oben in der Ordner-Ansicht */
-function bbFAbschnitt(mappe){ const F=bbFAlle();
-  const neu=`<div class="bb-m bb-fneu"><button class="bb-mk" data-act="bbFNeu" aria-label="Neuer Ordner">${bbOrdnerBild("papier","")}<span class="bb-fplus">${bbIc("bbOrdNeu")}</span></button><div class="bb-mn"><button class="bb-mt" data-act="bbFNeu">Neuer Ordner</button></div></div>`;
-  return `<div class="sec-lbl">Firma</div><div class="bb-oraster">${F.map(r=>mappe(`data-k="f:${esc(r.id)}"`,r.name,bbFSub(r),(c=>c?c.dateien.length+c.ordner.length:null)(BB_SP.get(bbSpKey("f:"+r.id,[]))),0,{farbe:(r.ordner&&r.ordner.farbe)||"papier",sym:r.ordner&&r.ordner.sym&&r.ordner.sym!=="ohne"?r.ordner.sym:r.geschuetzt?"bbSchloss":""},true)).join("")}${neu}</div><div class="sec-lbl">Kunden</div>`; }
+function bbFAbschnitt(mappe){ const F=bbFAlle();   /* „Neuer Ordner“ als Abschnitts-Plus wie überall in der App (Max 16.12.2026, Variante A) */
+  return `<div class="sec-row"><div class="sec-lbl">Firma</div><span class="ab-btns"><button class="ab-ic" data-act="bbFNeu" aria-label="Neuer Ordner" title="Neuer Ordner">${icon("add")}</button></span></div>${F.length?`<div class="bb-oraster">${F.map(r=>mappe(`data-k="f:${esc(r.id)}"`,r.name,bbFSub(r),(c=>c?c.dateien.length+c.ordner.length:null)(BB_SP.get(bbSpKey("f:"+r.id,[]))),0,{farbe:(r.ordner&&r.ordner.farbe)||"papier",sym:r.ordner&&r.ordner.sym&&r.ordner.sym!=="ohne"?r.ordner.sym:r.geschuetzt?"bbSchloss":""},true)).join("")}</div>`:`<p class="meta">Noch keine eigenen Ordner – über das Plus rechts anlegen, z. B. Mitarbeiter, Vorlagen oder Fahrzeuge.</p>`}<div class="sec-lbl">Kunden</div>`; }
 /* Inhalt eines eigenen Ordners */
 function bbFOrdner(r,zeile){ const key=bbSpKey("f:"+r.id,[]), c=BB_SP.get(key), an=typeof kdAn==="function"&&kdAn();
   if(an&&r.item&&(!c||Date.now()-c.t>60000)) bbFLaden(r);
