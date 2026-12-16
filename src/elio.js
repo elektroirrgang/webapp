@@ -1828,7 +1828,12 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
          jedes Nachkorrigieren per Skript kam zu spät und ließ alles springen. Nur die Kopfzeile wird nach dem Hochschieben wieder oben eingeblendet. */
       document.documentElement.classList.toggle("elio-tast",auf); p.style.paddingBottom="";
       p.style.removeProperty("top"); p.style.removeProperty("bottom"); p.style.removeProperty("height");
-      p.style.setProperty("--elio-vvoben",(auf?Math.max(0,Math.round(vv.offsetTop||0)):0)+"px");
+      /* Was das iPhone oben rausgeschoben hat, als Abstand oben ins Panel: Kopfzeile und Chat rücken in den sichtbaren Bereich,
+         das Eingabefeld unten bleibt dabei stehen, wo das iPhone es hingeschoben hat (Max 16.12.2026) */
+      const ob=auf?Math.max(0,Math.round(vv.offsetTop||0)):0;
+      if(p.style.paddingTop!==(ob?ob+"px":"")){ if(ob) p.style.setProperty("padding-top",ob+"px","important"); else p.style.removeProperty("padding-top");
+        /* iPhone malt den Cursor nach dem Verschieben teils an der alten Stelle – Auswahl neu setzen zeichnet ihn neu */
+        const e=document.getElementById("elio-ein"); if(e&&document.activeElement===e&&e.setSelectionRange){ requestAnimationFrame(()=>{ try{ const s=e.selectionStart, en=e.selectionEnd; e.setSelectionRange(s,en); }catch(x){} }); } }
       return; }
     if(window.matchMedia&&window.matchMedia("(min-width:1024px)").matches){ p.style.height=""; p.style.paddingBottom=""; return; }
     /* Panel bleibt voll bis zum unteren Rand (sein eigener Hintergrund deckt alles ab – auch beim
