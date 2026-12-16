@@ -2471,7 +2471,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     return elioSlashListe().filter(c=>c&&(c[0].startsWith(q)||c[1].toLowerCase().split(/\s+/).some(w=>w.startsWith(q))||String(c[5]||"").split(" ").some(w=>w.startsWith(q))||(q.length>2&&c[1].toLowerCase().includes(q)))); }
   function elioSlashPruef(ein){ const v=ein.value, m=/^\/(\S*)$/.exec(v); if(!m){ if(ELIO.dm==="slash") elioDMenuZu(); return; }
     const L=elioSlashTreffer(m[1]); if(!L.some(Boolean)){ if(ELIO.dm==="slash") elioDMenuZu(); return; }
-    let erst=true; ELIO._frei={key:"slash",html:L.map(c=>{ if(!c) return `<div class="elio-mtr"></div>`; const h=`<button class="elio-mi${erst?" akt":""}" data-elio="slashcmd" data-k="${c[0]}">${c[3]()}<span>${esc0(c[1])}</span></button>`; erst=false; return h; }).join("")};
+    let erst=true; ELIO._frei={key:"slash",html:L.map(c=>{ if(!c) return `<div class="elio-mtr"></div>`; const h=`<button class="elio-mi${erst?" akt":""}" data-elio="slashcmd" data-k="${c[0]}">${c[3]()}<span class="elio-slw"><span class="elio-slt">${esc0(c[1])}</span><small class="elio-sld">${esc0(c[2]||"")}</small></span></button>`; erst=false; return h; }).join("")};
     const dmn=document.getElementById("elio-dmenu"), pill=document.getElementById("elio-pill")||ein;
     if(ELIO.dm==="slash"&&dmn&&dmn.classList.contains("auf")){ dmn.innerHTML=ELIO._frei.html; dmn.scrollTop=0; }
     else elioDMenu("slash",pill);
