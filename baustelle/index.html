@@ -60,7 +60,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.493">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.494">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -19853,7 +19853,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.493 · 16.12.2026";
+const APP_VERSION="1.97.494 · 16.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -25138,7 +25138,8 @@ function vgSpeichern(){ const F=VG_BEARB||VG_NEU?(o=>{ document.querySelectorAll
   saveRec("vorgaenge",v,neu); if(VG_NEU){ VG_NEU=false; VG_SEL=v.id; } VG_BEARB=null; closeOverlays(); render(); toast(neu?(istBuero()?"Vorgang angelegt":"Vorgang angelegt – das Büro entscheidet"):"Gespeichert"); }
 function vgSchritt(id,k,extra={}){ const v=DB.vorgaenge.get(id); if(!v) return; v.s=v.s||{}; v.s[k]=Object.assign({wer:who(),at:Date.now()},extra); saveRec("vorgaenge",v); closeOverlays(); render();
   toast(k==="anfrage"?"Anfrage ans Büro gestellt":k==="angebot"?"Angebot raus – wartet auf den Kunden":k==="auftrag"?"Auftrag erteilt":k==="termin"?"Termin eingetragen":"Gespeichert"); }
-document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="vg"]'); if(!b) return; const a=b.dataset.act, id=b.dataset.id, v=id&&DB.vorgaenge.get(id);
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="vg"]'); if(!b) return;
+  { const l=e.target.closest("a[href]"); if(l&&b.contains(l)&&!l.dataset.act) return; }   /* Outlook/Telefon auf der Karte = Schnellzugriff, öffnet nicht den Seitenbereich (Max 16.12.2026) */ const a=b.dataset.act, id=b.dataset.id, v=id&&DB.vorgaenge.get(id);
   if(a==="vgEtik"){ e.stopPropagation(); if(!vgE) return; const k=b.dataset.v, L=vgE.etiketten||[], an=!L.includes(k); vgE.etiketten=an?[...L,k]:L.filter(x=>x!==k); if(vgE.etikMan) vgE.etikMan[k]=an; b.setAttribute("aria-pressed",String(an)); b.classList.remove("auto"); return; }
   if(a==="vgZustDlg"){ e.stopPropagation(); if(!vgE) return; const m=String(b.dataset.mail).toLowerCase(); vgE.zustSel=vgE.zustSel.includes(m)?vgE.zustSel.filter(x=>x!==m):[...vgE.zustSel,m]; b.setAttribute("aria-pressed",String(vgE.zustSel.includes(m))); return; }
   if(a==="vgDrT"){ e.stopPropagation(); if(!vgE) return; vgE.drMan=true; vgE.dringend=!vgE.dringend; b.setAttribute("aria-pressed",String(vgE.dringend)); const h=document.getElementById("vgdDrHin"); if(h) h.textContent=""; return; }
