@@ -24,7 +24,7 @@ vor jeder Arbeit. Für Elio zusätzlich `docs/elio.md`, für die Gestaltung `STI
 - Keine Häkchen als Deko (auch nicht im aktiven Chip/Umschalter), keine nativen `<select>` – immer das App-eigene Menü.
 - Farbauswahl am PC immer über den gemeinsamen Farbwähler `farbWahl()` (`src/farbwahl.js`, wie bei Claude), nie `<input type="color">`.
 - Datum/Uhrzeit/Monat am PC öffnet automatisch der eigene Datumswähler (`src/datumwahl.js`, Stil wie der Farbwähler) für jedes
-  `<input type="date|time|datetime-local|month">` – Klick übernimmt. iPhone/iPad behalten das System-Rad. Kein eigenes Pop-up bauen.
+  `<input type="date|time|datetime-local|month">` – Klick übernimmt, Uhrzeit als Zifferblatt (Max: Variante B). iPhone/iPad behalten das System-Rad. Kein eigenes Pop-up bauen.
 - Auswahl als gefüllte Tonfläche, **nie** rote Unter-/Oberstriche. Status als Punkt oder Ring, nicht als farbige Seitenkante.
 - Knöpfe und Symbole in einer Flucht. Unterschiedlich breite Plaketten untereinander: linksbündig.
 - „mobil“ = iPad UND Handy, „Desktop“ = PC. Handy im Hochformat gesperrt (Ausnahme: Unterschrift EVSE).
