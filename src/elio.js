@@ -581,10 +581,12 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     const neu=css=>{ const d=document.createElement("div"); d.style.cssText="position:fixed;left:0;top:0;width:1px;visibility:hidden;pointer-events:none;"+css; wurzel.appendChild(d); return d; };
     const probe=neu("padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)"), fix=neu("right:0;bottom:0;width:auto"),
       U=["vh","dvh","svh","lvh"].map(x=>[x,neu("height:100"+x)]);
-    h=document.createElement("div"); h.id="elio-mess"; h.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 4px);z-index:2147483647;pointer-events:none;background:rgba(0,0,0,.84);color:#8CF5A6;font:600 11px/1.4 ui-monospace,Menlo,monospace;padding:6px 9px;border-radius:10px;white-space:pre-wrap";
+    h=document.createElement("div"); h.id="elio-mess"; h.style.cssText="position:fixed;left:8px;right:8px;top:4px;z-index:2147483647;pointer-events:none;background:rgba(0,0,0,.84);color:#8CF5A6;font:600 11px/1.4 ui-monospace,Menlo,monospace;padding:6px 9px;border-radius:10px;white-space:pre-wrap";
     wurzel.appendChild(h); h._weg=[probe,fix,...U.map(x=>x[1])];
     const R=el=>{ if(!el) return "–"; const r=el.getBoundingClientRect(); return Math.round(r.top)+"–"+Math.round(r.bottom); };
     const tick=()=>{ const vv=window.visualViewport||{}, cs=getComputedStyle(probe), p=document.getElementById("elio-panel");
+      /* Anzeige bleibt im sichtbaren Bereich, auch wenn das iPhone bei offener Tastatur die Ansicht verschiebt */
+      h.style.top=Math.round((vv.offsetTop||0)+(parseFloat(cs.paddingTop)||0)+4)+"px";
       h.textContent=[`Bildschirm ${screen.width}×${screen.height} · Home-Bildschirm ${navigator.standalone?"ja":"nein"} · ${typeof APP_VERSION!=="undefined"?APP_VERSION:""}`,
         `inner ${innerWidth}×${innerHeight} · client ${document.documentElement.clientHeight}`,
         `vv Höhe ${Math.round(vv.height||0)} · oben ${Math.round(vv.offsetTop||0)} · page ${Math.round(vv.pageTop||0)} · scrollY ${Math.round(scrollY)}`,
@@ -593,7 +595,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
         `panel ${R(p)} · pad ${p&&p.style.paddingBottom||"0"}`,
         `seitenleiste ${R(document.getElementById("elio-draw"))} · fuß ${R(document.querySelector("#elio-panel .elio-fuss"))}`,
         `body ${getComputedStyle(document.body).position} top ${document.body.style.top||"0"} · html ${Math.round(document.documentElement.getBoundingClientRect().top)}/${document.documentElement.scrollHeight} · tast ${document.documentElement.classList.contains("elio-tast")?"ja":"nein"}`,
-        `fokus ${(document.activeElement&&document.activeElement.id)||(document.activeElement&&document.activeElement.tagName)||"–"} · kopf ${R(document.querySelector("#elio-panel .elio-kopf"))}`].join("\n"); };
+        `fokus ${(document.activeElement&&document.activeElement.id)||(document.activeElement&&document.activeElement.tagName)||"–"} · kopf ${R(document.querySelector("#elio-panel .elio-kopf"))} · voll ${Math.round(ELIO._vvVoll||0)}`].join("\n"); };
     tick(); h._t=setInterval(tick,400); }
   function elioSenden(txt,frei){ txt=String(txt||"").trim(); const bld=ELIO.bilder.slice(), dat=ELIO.dateien.slice();
     if(/^\/ansicht$/i.test(txt)&&!bld.length&&!dat.length){ elioMessAnzeige(); const e=document.getElementById("elio-ein"); if(e){ e.value=""; e.dispatchEvent(new Event("input",{bubbles:true})); } return; }
@@ -1817,7 +1819,11 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     /* Seiten-Modus (mobil): Panel liegt fest über dem ganzen Bildschirm (wie das Dock der App). iOS verkleinert bei offener Tastatur nur
        den sichtbaren Bereich – dann Panel genau auf diesen Bereich setzen, damit die Eingabe direkt über der Tastatur sitzt (Max 16.12.2026:
        Eingabe schwebte in der Mitte, Seitenleiste/Anruf hörten 48 pt über dem Rand auf – 100dvh rechnet im Home-Bildschirm-Modus zu kurz) */
-    if(document.documentElement.classList.contains("elio-seite")){ const vv=window.visualViewport, kb=vv?Math.round(window.innerHeight-vv.height):0, auf=!!vv&&kb>100;
+    if(document.documentElement.classList.contains("elio-seite")){ const vv=window.visualViewport;
+      /* „voll“ = größte sichtbare Höhe ohne Tastatur. Nicht innerHeight: das schrumpft auf dem iPhone teils mit der Tastatur mit (Max 16.12.2026) */
+      const ae=document.activeElement, tippt=!!ae&&(ae.tagName==="TEXTAREA"||ae.tagName==="INPUT"||ae.isContentEditable);
+      if(vv&&(!tippt||!ELIO._vvVoll)) ELIO._vvVoll=Math.max(vv.height,window.innerHeight);
+      const voll=Math.max(ELIO._vvVoll||0,vv?vv.height:0), auf=!!vv&&tippt&&vv.height<voll-120;
       document.documentElement.classList.toggle("elio-tast",auf); p.style.paddingBottom="";
       if(auf){ p.style.setProperty("top",Math.round(vv.offsetTop||0)+"px","important"); p.style.setProperty("bottom","auto","important"); p.style.setProperty("height",Math.round(vv.height)+"px","important"); }
       else { p.style.removeProperty("top"); p.style.removeProperty("bottom"); p.style.removeProperty("height"); }
