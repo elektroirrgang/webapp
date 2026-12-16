@@ -319,6 +319,18 @@
     html.elio-iphone #elio-panel .elio-dm-blatt .elio-bzgr .elio-mi2.akt+.elio-mi2::before{display:none}
     html.elio-iphone.elio-seite:has(#elio-dmenu.elio-dm-blatt.auf)::after{opacity:0!important}
     #elio-panel .elio-bzgr{display:contents}
+    .elio-slk{display:none}
+    html.elio-iphone #elio-panel .elio-dm-slash .elio-sln{display:none}html.elio-iphone #elio-panel .elio-dm-slash .elio-slk{display:inline}
+    /* Anruf-Pille (iPhone, Max 16.12.2026): klein mittig zwischen Seitenleiste und X, mit Kontur; erst angetippt wird sie zur großen Leiste */
+    html.elio-iphone .elio-callbar.auf:not(.gross){left:50%;right:auto;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top,0px));height:48px;box-sizing:border-box;padding:0 16px 0 8px;gap:8px;
+      background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314));box-shadow:none}
+    html.elio-iphone .elio-callbar.auf:not(.gross) .cbface{width:32px;height:34px;filter:none}
+    html.elio-iphone .elio-callbar.auf:not(.gross) .cbt,html.elio-iphone .elio-callbar.auf:not(.gross) .cbbtn,html.elio-iphone .elio-callbar.auf:not(.gross) .cbend{display:none}
+    html.elio-iphone .elio-callbar.auf:not(.gross) .cbtime{font-size:15px;color:var(--on-surface)}
+    html.elio-iphone #elio-panel.callon:has(#elio-callbar.auf) .elio-kopf{display:grid!important}html.elio-iphone #elio-panel.callon:has(#elio-callbar.auf) .neokopf{visibility:hidden}
+    html.elio-iphone .elio-callbar.auf{outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
+    html.elio-iphone .elio-callbar.auf.gross{animation:elioPilleAuf .2s cubic-bezier(.2,.8,.2,1)}
+    @keyframes elioPilleAuf{from{transform:scale(.9);opacity:.4}to{transform:none;opacity:1}}
     /* Befehle mit „/“ auf dem iPhone (Max 16.12.2026, Vorbild Claude-App): Karte so breit wie das Eingabefeld direkt darüber, etwa drei Einträge
        sichtbar (Rest scrollt), je Titel und zwei Zeilen Erklärung – ohne Symbole, ohne Trennlinien, ohne Kästchen daneben */
     .elio-slw{display:contents}.elio-sld{display:none}

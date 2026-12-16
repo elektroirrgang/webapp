@@ -2471,7 +2471,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     return elioSlashListe().filter(c=>c&&(c[0].startsWith(q)||c[1].toLowerCase().split(/\s+/).some(w=>w.startsWith(q))||String(c[5]||"").split(" ").some(w=>w.startsWith(q))||(q.length>2&&c[1].toLowerCase().includes(q)))); }
   function elioSlashPruef(ein){ const v=ein.value, m=/^\/(\S*)$/.exec(v); if(!m){ if(ELIO.dm==="slash") elioDMenuZu(); return; }
     const L=elioSlashTreffer(m[1]); if(!L.some(Boolean)){ if(ELIO.dm==="slash") elioDMenuZu(); return; }
-    let erst=true; ELIO._frei={key:"slash",html:L.map(c=>{ if(!c) return `<div class="elio-mtr"></div>`; const h=`<button class="elio-mi${erst?" akt":""}" data-elio="slashcmd" data-k="${c[0]}">${c[3]()}<span class="elio-slw"><span class="elio-slt">${esc0(c[1])}</span><small class="elio-sld">${esc0(c[2]||"")}</small></span></button>`; erst=false; return h; }).join("")};
+    let erst=true; ELIO._frei={key:"slash",html:L.map(c=>{ if(!c) return `<div class="elio-mtr"></div>`; const h=`<button class="elio-mi${erst?" akt":""}" data-elio="slashcmd" data-k="${c[0]}">${c[3]()}<span class="elio-slw"><span class="elio-slt"><span class="elio-sln">${esc0(c[1])}</span><span class="elio-slk">/${esc0(c[0])}</span></span><small class="elio-sld">${esc0(c[2]||"")}</small></span></button>`; erst=false; return h; }).join("")};
     const dmn=document.getElementById("elio-dmenu"), pill=document.getElementById("elio-pill")||ein;
     if(ELIO.dm==="slash"&&dmn&&dmn.classList.contains("auf")){ dmn.innerHTML=ELIO._frei.html; dmn.scrollTop=0; }
     else elioDMenu("slash",pill);
@@ -3209,7 +3209,8 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(a==="micok"){ elioMicStop(false,true); return; }
     if(a==="call"){ elioCallStart(); return; }
     if(a==="callmin"){ elioCallMin(true); return; }
-    if(a==="callrestore"){ elioCallMin(false); return; }
+    /* iPhone (Max 16.12.2026): Anruf-Pille klein in der Kopfzeile – erst beim Antippen groß, dann zurück zum Anruf */
+    if(a==="callrestore"){ const b=document.getElementById("elio-callbar"); if(b&&document.documentElement.classList.contains("elio-iphone")&&!b.classList.contains("gross")){ b.classList.add("gross"); return; } if(b) b.classList.remove("gross"); elioCallMin(false); return; }
     if(a==="callmute"){ elioCallMute(); return; }
     if(a==="callspk"){ elioCallSpk(); return; }
     if(a==="callkeys"){ elioCallKeys(); return; }
@@ -3261,6 +3262,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   /* Ansicht im Blatt wechseln (Modell ↔ Aufwand): Höhe gleitet statt zu springen (Max 16.12.2026) */
   function elioBlattWechsel(S,fn){ if(S.classList.contains("gross")||elioRuhig()){ fn(); return; } const h0=S.getBoundingClientRect().height; fn(); const h1=S.getBoundingClientRect().height;
     if(Math.abs(h1-h0)<2) return; elioBlattHoehe(S,h0,false); void S.offsetHeight; elioBlattHoehe(S,h1,true); clearTimeout(S._wT); S._wT=setTimeout(()=>{ if(!S.classList.contains("gross")) elioBlattReset(S); },360); }
+  document.addEventListener("click",e=>{ const b=document.getElementById("elio-callbar"); if(b&&b.classList.contains("gross")&&!(e.target.closest&&e.target.closest("#elio-callbar"))) b.classList.remove("gross"); },true);
   function elioBlattZu(S){ const h=S.getBoundingClientRect().height; S.style.setProperty("transition","transform .24s cubic-bezier(.3,.6,.4,1)","important"); S.style.setProperty("transform",`translateY(${h}px)`,"important");
     setTimeout(()=>{ if(S.id==="elio-dmenu") elioDMenuZu(); else elioPop(null); elioBlattReset(S); },230); }
   document.addEventListener("touchstart",e=>{ BZ.S=null; const S=elioBlatt(e.target); if(!S||(e.touches&&e.touches.length>1)) return; const t=e.touches[0];
