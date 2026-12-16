@@ -112,3 +112,15 @@ window.__EVSE_CONFIG__={sync:false};
   (`ki.js` bleibt als Grundlage). Kunden-Anrede „Eheleute“ mit `vorname2`/`nachname2` (`kdEheName` in `src/kunde.js`).
   Aufträge-Tafel (U2/U11) und Verteilerbau-Einteilung (U15) bleiben vorerst so. Abgelehnt: U9 Filter Messgeräte (zu wenige), U14 Handbuch-Knöpfe nach oben.
   **Für später:** U10 Produkte-Kachel „Wallboxen“ bekommt ein Bild (Katalogbild). Eigener Datumswähler seit 1.97.447.
+
+## Präsentation: Geräte-Simulation (16.12.2026, 1.97.467)
+
+- Tafel-Ansicht `/vorfuehren/` (`src/vorfuehren.html`): Handy = **iPhone 17 Pro (iOS 27)** oder **Samsung Galaxy S26 (One UI 9)** – Max: „wir haben alle Samsung“, kein Pixel. iPad = iPad Air 11" (iPadOS 27).
+  Intern heißt Samsung weiter `android` (Fenstername `vf-geraet:android`).
+- Gehäuse nach echten Maßen mit anklickbaren Tasten (Seitentaste = sperren/wecken, Lautstärke), Statusleiste je System, Mitteilungen, Sperrbildschirm,
+  Mitteilungszentrale (iOS) bzw. Benachrichtigungen/Schnelleinstellungen (Samsung, links/rechts oben nach unten wischen), Dynamic Island/Live-Benachrichtigung/Now Bar,
+  eigene Bildschirmtastatur (QWERTZ; die Fernseher-Tastatur bleibt per `inputmode="none"` zu). Bedienung über die Glocke neben dem Gerät („System“).
+- Echte Benachrichtigungen der App (`Notification`/`showNotification`) erscheinen im Rahmen als Systemmitteilung (`vf-medien.js`); Präsentationsschritte können
+  `mitteilung:{app,t,x,geraet}` mitgeben (`tour.js`).
+- Ehrlich bleiben: das ist eine Nachbildung, die App rendert weiter Chrome (kein Safari). Gehäuseform angelehnt an picturepan2/devices.css (MIT), Systemschrift Inter (OFL, `vendor/fonts`) – SF Pro/SamsungOne nicht einbetten.
+

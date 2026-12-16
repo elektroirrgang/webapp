@@ -256,6 +256,8 @@ async function tourZeig2(){ if(!TOUR) return; const L=TOURS[TOUR.app], s=L[TOUR.
   let z=s.vor?s.vor():null; if(!z&&s.v) z={v:s.v,...(s.id?{id:s.id}:{}),...(s.tab?{tab:s.tab}:{})};
   if(z&&typeof go==="function"){ const DET=["kunde","baustelle","anl","masch"]; if(DET.includes(z.v)&&!z.id){ const k=(typeof live==="function"?live("kunden"):[])[0]; if(z.v==="kunde"&&k) z.id=k.id; }
     if(!DET.includes(z.v)||z.id){ if(Object.keys(z).some(k=>nav[k]!==z[k])){ go(z); scrollTo(0,0); } else if(s.tun) go(z); } }
+  /* Tafel-Ansicht: Schritt mit mitteilung:{app,t,x,geraet} ⇒ Systemmitteilung am nachgebildeten Handy/iPad (Max 16.12.2026) */
+  if(s.mitteilung&&TOUR_ROLLE){ try{ parent.postMessage({irrSys:{mitteilung:s.mitteilung}},location.origin); }catch(e){} }
   if(s.tun){ try{ s.tun(); }catch(e){ console.warn("Präsentation:",e); } await new Promise(r=>setTimeout(r,450)); if(typeof render==="function"&&s.v==="anl") render(); }
   let el=null; for(let n=0;n<15&&s.ziel&&!s.kap&&!(el=tourZiel(s.ziel));n++) await new Promise(r=>setTimeout(r,100));
   if(!TOUR||TOURS[TOUR.app][TOUR.i]!==s)return;

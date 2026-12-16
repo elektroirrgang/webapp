@@ -258,6 +258,8 @@ def baue_vf():
         html = html.replace(f"<!--ICON_{k}-->", "data:image/png;base64," + b64(f"{f}/icon-180.png"))
     for w in (400, 700, 800):
         html = html.replace(f"<!--F{w}-->", b64(f"vendor/fonts/manrope-latin-{w}-normal.woff2"))
+    for w in (400, 500, 600, 700):   # Systemschrift der Geräte-Simulation (Inter, SIL OFL)
+        html = html.replace(f"<!--I{w}-->", b64(f"vendor/fonts/inter-latin-{w}-normal.woff2"))
     (root / "vorfuehren").mkdir(exist_ok=True)
     (root / "vorfuehren" / "index.html").write_text(html, encoding="utf-8")
     print(f"vorfuehren/index.html: {len(html)} Zeichen")

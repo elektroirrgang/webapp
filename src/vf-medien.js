@@ -8,7 +8,7 @@
 (function(){ var n=window.name||"", pc=n==="vf-pc"; if(n.indexOf("vf-geraet")!==0&&!pc) return;
   var UA={iphone:["Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1","iPhone",5],
     ipad:["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15","MacIntel",5],
-    android:["Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36","Linux armv8l",5]}[n.split(":")[1]];
+    android:["Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36","Linux armv8l",5]}[n.split(":")[1]];
   if(UA) try{ Object.defineProperty(navigator,"userAgent",{get:function(){ return UA[0]; },configurable:true}); Object.defineProperty(navigator,"platform",{get:function(){ return UA[1]; },configurable:true});
     Object.defineProperty(navigator,"maxTouchPoints",{get:function(){ return UA[2]; },configurable:true}); }catch(e){}
   var WAHR="(min-width: 0px)", FALSCH="(max-width: 0px)", typ=n.split(":")[1]||"", ios=typ==="iphone"||typ==="ipad";
@@ -25,6 +25,16 @@
     try{ if(ios&&typeof CSSSupportsRule!=="undefined"&&r instanceof CSSSupportsRule&&IOS_Q.test(r.conditionText)&&eltern){ var txt=r.cssText.replace(/^@supports[^{]*\{/,"@media all {"); eltern.deleteRule(i); eltern.insertRule(txt,i); r=L[i]; }
       if(r.media&&r.media.mediaText!==undefined&&r.cssRules){ var t=r.media.mediaText, u=um(t); if(u!==t) r.media.mediaText=u; } if(r.cssRules) regeln(r.cssRules,r); }catch(e){} } }
   function alle(){ var S=document.styleSheets; for(var i=0;i<S.length;i++){ try{ if(!S[i]._vf){ S[i]._vf=1; regeln(S[i].cssRules,S[i]); } }catch(e){} } }
+  /* Benachrichtigungen der App im Handy-/iPad-Rahmen nicht an den Fernseher, sondern als Systemmitteilung ins nachgebildete Gerät (Max 16.12.2026).
+     Antippen dort öffnet den Eintrag wie am echten Gerät (Service-Worker-Weg über mlOeffnenId, direkter Weg über onclick). */
+  if(!pc) try{ var NL={}, NN=0, schick=function(t,o){ o=o||{}; var id=++NN; try{ parent.postMessage({irrSys:{mitteilung:{t:t,x:o.body||"",ml:o.data&&o.data.ml!=null?o.data.ml:"n"+id}}},location.origin); }catch(e){} return id; };
+    var VN=function(t,o){ this.title=t; this.body=o&&o.body||""; this.onclick=null; this.close=function(){}; NL["n"+schick(t,o)]=this; };
+    VN.permission="granted"; VN.requestPermission=function(cb){ if(typeof cb==="function") cb("granted"); return Promise.resolve("granted"); };
+    window.Notification=VN;
+    if(window.ServiceWorkerRegistration) ServiceWorkerRegistration.prototype.showNotification=function(t,o){ schick(t,o); return Promise.resolve(); };
+    addEventListener("message",function(e){ if(e.origin!==location.origin||!e.data||!e.data.irrSysKlick) return; var ml=e.data.irrSysKlick.ml, n=NL[ml];
+      if(n){ if(typeof n.onclick==="function") n.onclick({target:n}); return; } if(typeof mlOeffnenId==="function") mlOeffnenId(ml); });
+  }catch(e){}
   document.documentElement.classList.add(pc?"vf-pc":"vf-touch");
   document.addEventListener("DOMContentLoaded",function(){
     /* iPhone: der Abstand des Docks über dem Home-Balken kommt am Gerät aus safe-area-inset-bottom (34 pt) – im Rahmen gibt es den nicht */
