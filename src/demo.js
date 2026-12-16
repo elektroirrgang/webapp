@@ -66,7 +66,7 @@ function demoDaten(){
     r({id:"demo-a3",baustelleId:"",eintragId:"",pos:[{t:"Isolierband schwarz",q:10,u:"Stück"}],notiz:"Fürs Lager",status:"angefordert",statusAm:vor(2),statusVon:P.mp},P.mp,vor(2))];
   /* EVSE: Wallbox Kessler (fertig), Ladepark Mitarbeiterparkplatz Nordhang – Erstprüfung mit Mangel vor einem Jahr, jetzt überfällig;
      neuer Besucherparkplatz mit zwei Ladepunkten – Erstprüfung läuft heute */
-  const pr=(id,k,s,lp,art,datum,naechste,pdf,wer,t)=>r({id,kundeId:k,standortId:s,ladeparkId:lp,p:{datum,art,auftragsnr:"",pruefer:wer.name},a:{naechste,sigP:pdf?"x":""},s:[{lps:2}],pdfAblage:pdf?"demo.pdf":"",zst:pdf?"ok":"wip"},wer,t);
+  const pr=(id,k,s,lp,art,datum,naechste,pdf,wer,t)=>r({id,kundeId:k,standortId:s,ladeparkId:lp,p:{datum,art,auftragsnr:"",pruefer:wer.name},a:{naechste,sigP:pdf?"x":""},demoV:2,s:(DEMO_WB[id]||[0]).map(()=>({lps:1})),pdfAblage:pdf?"demo.pdf":"",zst:pdf?"ok":"wip"},wer,t);
   const pruefungen=[
     pr("demo-p6","demo-k6","","","Erstprüfung",tag(-20),tag(1440),true,P.mp,vor(20)),
     pr("demo-p7","demo-k7","demo-s7","demo-lp1","Erstprüfung",tag(-370),tag(-5),true,P.ms,vor(370)),
@@ -438,14 +438,14 @@ function demoUnterschrift(n){ try{ const c=document.createElement("canvas"); c.w
   g.beginPath(); g.moveTo(40,92); g.quadraticCurveTo(180,80,330,88); g.stroke(); return c.toDataURL("image/png"); }catch(e){ return ""; } }
 function demoEvseVoll(x){ const p=newProto(), fertig=!!x.pdfAblage, wb=DEMO_WB[x.id]||[["Wallbox 1","Wallbox 11 kW","SN-"+x.id.slice(-2),""]];
   p.id=x.id; p.kundeId=x.kundeId; p.standortId=x.standortId||null; p.ladeparkId=x.ladeparkId||null;
-  Object.assign(p.p,{datum:x.p.datum,art:x.p.art,pruefer:x.p.pruefer,auftragsnr:x.id==="demo-p6"?"A-24109":x.p.auftragsnr||"",geraetSn:"MFT-104422",kal:"03/2027"});
+  Object.assign(p.p,{datum:x.p.datum,art:x.p.art,pruefer:x.p.pruefer,auftragsnr:x.id==="demo-p6"?"A-24109":x.p.auftragsnr||"",geraetSn:"S260400105",kal:"03/2027"});
   p.s=wb.map((w,i)=>{ const s=newSaeule(i+1,"Wallbox"); const gr=/22 kW/.test(w[1]); Object.assign(s,{name:w[0],typ:w[1],sn:w[2],ort:w[3],fw:"1.4.2",absTyp:gr?"LS C":"LS B",absIn:gr?"32":"16",inenn:gr?"32":"16",phasen:3,lps:1,freigabe:gr?"22 kW":"11 kW",fotoPflicht:false}); /* Demo ohne Fotos – sonst bliebe „Fotos fehlen“ offen */
     SICHT.forEach(r=>s.sicht[r.k]=fertig||i===0?"ok":"");
     const ks=Object.keys(DEMO_WERTE), bis=fertig?ks.length:i===0?ks.indexOf("zs1"):1; /* in Arbeit: bis vor die Schleifenimpedanz */
     ks.slice(0,bis).forEach(k=>s.lp[0].v[k]=DEMO_WERTE[k]);
     if(x.id==="demo-p7"&&i===1) s.lp[0].v.rpe="1,84"; /* Mangel wie im PDF: Schutzleiter Ladepunkt 2 */ return s; });
   p.a=Object.assign(p.a,{naechste:x.a&&x.a.naechste||"",sigP:fertig?demoUnterschrift(1):"",sigPName:fertig?x.p.pruefer:"",sigK:fertig?demoUnterschrift(2):"",sigKName:fertig?(x.id==="demo-p6"?"Jonas Kessler":"Herr Albers"):""});
-  return Object.assign(p,{demo:true,pdfAblage:x.pdfAblage||"",createdBy:x.createdBy,created:x.created,updated:x.updated,updatedBy:x.updatedBy}); }
+  return Object.assign(p,{demo:true,demoV:x.demoV,pdfAblage:x.pdfAblage||"",createdBy:x.createdBy,created:x.created,updated:x.updated,updatedBy:x.updatedBy}); }
 function demoIdb(rq){ return new Promise((res,rej)=>{ rq.onsuccess=()=>res(rq.result); rq.onerror=()=>rej(rq.error); }); }
 function demoTx(tx){ return new Promise(res=>{ tx.oncomplete=tx.onerror=tx.onabort=()=>res(); }); }
 /* Alles mit demo:true von diesem Gerät entfernen (auch Beispieldaten, die beim Ausprobieren geändert und dabei gespeichert wurden) */

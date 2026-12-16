@@ -31,7 +31,7 @@ function rcErgebnis(){ const ph=+RC.ph, U=ph===3?400:230, U0=230, cos=rcN(RC.cos
       if(pr>3) zeile("Über 3 % – DIN 18015-1 empfiehlt höchstens 3 % ab Zähler. Größeren Querschnitt nehmen.","","bad");
       const lmax=0.03*U*RC_K*A/((ph===3?Math.sqrt(3):2)*I*cos); zeile(`Längste Leitung für 3 %: ${rcF(lmax,1)} m`,""); }
     const RL=2*L/(RC_K*A); zeile(`Leitungswiderstand Hin + Rück (L + PE) = 2 × ${rcF(L)} m ÷ (56 × ${rcF(A)} mm²) = ${rcF(RL,3)} Ω`,"");
-    if(isFinite(In)&&RC_IZ[A]){ const iz=RC_IZ[A][ph===3?1:0]; zeile(`Belastbarkeit ${rcF(A)} mm²: Iz = ${rcF(iz,1)} A (Verlegeart C, 30 °C, ohne Häufung) ${In<=iz?"≥":"<"} I n = ${rcF(In)} A`,In<=iz?"passt":"zu klein",In<=iz?"ok":"bad"); }
+    if(isFinite(In)&&RC_IZ[A]){ const iz=RC_IZ[A][ph===3?1:0]; zeile(`Belastbarkeit ${rcF(A)} mm²: I<sub>z</sub> = ${rcF(iz,1)} A (Verlegeart C, 30 °C, ohne Häufung) ${In<=iz?"≥":"<"} I<sub>n</sub> = ${rcF(In)} A`,In<=iz?"passt":"zu klein",In<=iz?"ok":"bad"); }
     if(isFinite(In)){ const Ia=f*In, zmax=U0/Ia, zul=zmax*2/3; zeile(`Abschaltung: I a = ${f} × ${rcF(In)} A = ${rcF(Ia)} A → Zs max = 230 V ÷ ${rcF(Ia)} A = ${rcF(zmax,3)} Ω, mit Reserve × 2/3 = ${rcF(zul,3)} Ω`,"");
       if(isFinite(zsv)){ const ze=zsv+RL, st=ze<=zul?"ok":ze<=zmax?"warn":"bad"; zeile(`Erwartetes Zs am Ende = ${rcF(zsv,3)} Ω + ${rcF(RL,3)} Ω = ${rcF(ze,3)} Ω`,st==="ok"?"erfüllt":st==="warn"?"knapp":"zu hoch",st);
         const lz=(zul-zsv)*RC_K*A/2; zeile(lz>0?`Längste Leitung für die Abschaltbedingung: (${rcF(zul,3)} Ω − ${rcF(zsv,3)} Ω) × 56 × ${rcF(A)} mm² ÷ 2 = ${rcF(lz,1)} m`:"Schon am Verteiler ist Zs zu hoch – Abschaltbedingung nicht erreichbar.",""+"",lz>0?"":"bad");

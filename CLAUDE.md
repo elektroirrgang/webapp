@@ -104,7 +104,7 @@ window.__EVSE_CONFIG__={sync:false};
 
 ## Bugtest 16.12.2026
 
-- Bericht mit allen Funden (IDs U/V/B/G/E/D) liegt im Projektordner `bugtest/bericht.md`. Übersicht-Funde ab 1.97.439 behoben.
+- Bericht mit allen Funden (IDs U/V/B/G/E/D) liegt im Projektordner `bugtest/bericht.md`. Übersicht-Funde ab 1.97.439 behoben. EVSE-Funde ab 1.97.454 behoben (V5 nur Testumgebung, V10 „Mode std. RCD“ offen – Max fragen, was gemeint ist).
 - **Neue Bereiche oder Dienste → mitziehen:** Liste „Entwicklung der Apps“ (`ENTWICKLUNG` + `ENTW_STAND` in `src/start.html`)
   und die Datenschutzseite (`datenschutzView` in `src/profil.js`, jeder fremde Server gehört dort hinein).
 - Fehlertexte des Browsers („Failed to fetch“ …) nie roh zeigen: `syncFehlerText()` in `src/profil.js`.
