@@ -60,7 +60,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.482">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.483">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -1492,7 +1492,7 @@ button.vg-z{cursor:pointer;-webkit-tap-highlight-color:transparent} button.vg-z:
 .vg-drw{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600}
 .vk{position:relative;display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:18px;background:var(--surface);cursor:pointer;transition:box-shadow .15s,background .15s;touch-action:pan-x pan-y;-webkit-touch-callout:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
 @media (hover:hover) and (pointer:fine){:where(html:not(.per-finger)) .vk:hover{box-shadow:0 3px 10px rgba(0,0,0,.10)}}
-.vk.an{box-shadow:inset 0 0 0 2px var(--primary)!important}
+.vk.an{box-shadow:none!important;background:var(--sc-highest)!important}   /* ausgewählt: graue Tonfläche statt rotem Rahmen (Max 16.12.2026) */
 .vk.dr::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:0 4px 4px 0;background:var(--err)}
 .vk.haengt{background:color-mix(in srgb,#E0A100 13%,var(--surface))}
 .vk.abgl{opacity:.7}
@@ -1521,7 +1521,7 @@ button.vg-z{cursor:pointer;-webkit-tap-highlight-color:transparent} button.vg-z:
 @keyframes vpEin{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
 @media (min-width:1024px){
   /* Seitenbereich wie bei Elio ohne Schatten, Rundung bleibt (Max 12.12.2026) */
-  .vp{width:var(--vp-w,440px);box-shadow:none}
+  .vp{width:var(--vp-w,440px);box-shadow:none;background:var(--sc-low)}   /* gleiche Fläche wie die Seitenleiste links (Max 16.12.2026) */
   /* Griff wie bei Elio: unsichtbar, beim Drüberfahren/Ziehen graue Kante, die um die Rundung läuft */
   .vp-griff{position:absolute;left:-5px;top:0;bottom:0;width:9px;cursor:col-resize;z-index:7}
   .vp::before{content:"";position:absolute;inset:0;border-radius:inherit;border-left:3px solid color-mix(in srgb,var(--on-surface) 30%,transparent);pointer-events:none;z-index:6;opacity:0;transition:opacity .15s}
@@ -1695,7 +1695,7 @@ button.vr-h{cursor:pointer} @media (hover:hover) and (pointer:fine){:where(html:
 .vr{position:relative;align-items:stretch;padding:8px;min-height:64px;border-radius:18px;background:var(--sc-low);cursor:pointer;transition:background .12s,box-shadow .12s;-webkit-touch-callout:none}
 @media (hover:hover) and (pointer:fine){:where(html:not(.per-finger)) .vr:hover{background:color-mix(in srgb,var(--on-surface) 4%,var(--sc-low))}}
 .vr:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--primary)}
-.vr.an{box-shadow:inset 0 0 0 2px var(--primary)}
+.vr.an{box-shadow:none;background:var(--sc-highest)!important}
 .vr.mark{background:color-mix(in srgb,var(--primary) 8%,var(--sc-low))}
 .vr.dr::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--err)}
 .vr.abgl{opacity:.75}
@@ -20635,7 +20635,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.482 · 16.12.2026";
+const APP_VERSION="1.97.483 · 16.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -20982,7 +20982,7 @@ function demoDaten(){
     r({id:"demo-v11",kundeId:"demo-k10",standortId:"demo-s10a",demoV:2,tel:"0171 0000102",anliegen:"Zeitschaltuhr Treppenhaus tauschen",etiketten:["stoerung"],s:{anruf:{wer:P.bu,at:vor(4)},anfrage:{wer:P.bu,at:vor(4)},auftrag:{wer:P.bu,at:vor(3),nr:"26-0140"},termin:{wer:P.bu,at:vor(1),datum:tag(6),zeit:"13:00"}}},P.bu,vor(4)),
     r({id:"demo-v12",kundeName:"Autohaus Ley",anliegen:"6 Wallboxen Kundenparkplatz",etiketten:["wallbox"],s:{anruf:{wer:P.bu,at:vor(20)},anfrage:{wer:P.bu,at:vor(20)},auftrag:{wer:P.bu,at:vor(2),nr:"26-0144"}}},P.bu,vor(20)),
     /* Notdienst (16.12.2026): nachts erledigt, Rechnung mit Notdienstpauschale steht aus */
-    r({id:"demo-v14",kundeId:"demo-k9",tel:"0171 0000091",anliegen:"Notdienst: FI Backstube löst aus – Teigmaschine ohne Strom",dringend:true,etiketten:["notdienst","stoerung"],s:{anruf:{wer:P.mp,at:vor(3,-2)},anfrage:{wer:P.mp,at:vor(3,-2)},auftrag:{wer:P.mp,at:vor(3,-2),nr:"N-26-019"},termin:{wer:P.mp,at:vor(3,-2),datum:tag(-3),zeit:"3:15",bis:"5:00",mit:"M. Pevec",mitMails:[P.mp.mail]},ausgefuehrt:{wer:P.mp,at:vor(3,-5)}},zust:{mail:P.mp.mail,name:P.mp.name,at:vor(3,-2),von:P.mp},
+    r({id:"demo-v14",kundeId:"demo-k9",tel:"0171 0000091",anliegen:"Notdienst: FI Backstube löst aus – Teigmaschine ohne Strom",dringend:true,etiketten:["stoerung"],s:{anruf:{wer:P.mp,at:vor(3,-2)},anfrage:{wer:P.mp,at:vor(3,-2)},auftrag:{wer:P.mp,at:vor(3,-2),nr:"N-26-019"},termin:{wer:P.mp,at:vor(3,-2),datum:tag(-3),zeit:"3:15",bis:"5:00",mit:"M. Pevec",mitMails:[P.mp.mail]},ausgefuehrt:{wer:P.mp,at:vor(3,-5)}},zust:{mail:P.mp.mail,name:P.mp.name,at:vor(3,-2),von:P.mp},
       notizen:[{id:"demo-n14a",wer:P.mp,at:vor(3,-3),text:"Anruf Herr Wurm 2:50 Uhr übers Notdienst-Handy. FI 40 A/30 mA der Backstube fällt sofort wieder."},{id:"demo-n14b",wer:P.mp,at:vor(3,-5),text:"Ursache: Feuchtigkeit in der Aufputz-Steckdose der Teigmaschine (Spritzwasser vom Spülbecken). Steckdose gegen IP44 mit Klappdeckel getauscht, Isolation gemessen, FI ausgelöst bei 18 ms. Backstube lief um 4:40 wieder. Notdienstpauschale + 1,5 Std. abrechnen."}]},P.mp,vor(3,-2)),
     r({id:"demo-v13",kundeId:"demo-k8",anliegen:"PV-Anlage 10 kWp mit Speicher und Wallbox-Vorbereitung",etiketten:["pv","angebot"],s:{anruf:{wer:P.bu,at:vor(2)},anfrage:{wer:P.bu,at:vor(2)}},notizen:[{id:"demo-n13",wer:P.bu,at:vor(2),text:"Dach Süd-West, ca. 55 m². Erst nach dem neuen Zählerschrank – dort gleich Platz für den PV-Zähler und den Speicher vorsehen."}]},P.bu,vor(2)),
     r({id:"demo-v15",kundeId:"demo-k10",standortId:"demo-s10b",anliegen:"E-Check Gemeinschaftsanlage (Treppenhaus, Keller, Außenbeleuchtung)",etiketten:["echeck"],s:{anruf:{wer:P.bu,at:vor(5)},anfrage:{wer:P.bu,at:vor(5)},auftrag:{wer:P.bu,at:vor(1),nr:"26-0149"}}},P.bu,vor(5)),
