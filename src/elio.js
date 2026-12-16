@@ -2010,7 +2010,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   /* Modell- und Plugin-Menü im PC-Fenster im selben Stil wie die übrigen Menüs */
   /* Modell-Menü wie die Kundenauswahl (Max 15.12.2026): einzeilig, Beschreibung grau rechts, gewähltes Modell als Tonfläche,
      beim Claude-Eintrag rechts ein Schlüsselsymbol statt eigener Zeile „Claude-Key …“ */
-  const I_SCHL='<circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M17 6l3 3M15 8l2 2"/>';
+  const I_SCHL='<path d="M2.6 17.4A2 2 0 0 0 2 18.8V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.2a2 2 0 0 0 1.4-.6l.8-.8a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".6" fill="currentColor"/>';
   function elioEModHTML(){ return MODELLE.map(mo=>{ const k=mo.id==="claude";
       return `<div class="elio-modz${k?" mitkey":""}"><button class="elio-mi elio-kz${mo.id===ELIO.modell?" akt":""}" data-elio="modpick" data-id="${mo.id}"><span class="kn">${esc0(mo.name)}</span>${mo.sub?`<small>${esc0(mo.sub)}</small>`:""}</button>${k?`<button class="elio-modkey2${elioClaudeKey()?" hat":""}" data-elio="claudekey" title="Claude-Key – nur in diesem Browser" aria-label="Claude-Key">${sv(I_SCHL)}</button>`:""}</div>`; }).join(""); }
   function elioEPlugHTML(){ const z=(ic,t)=>`<button class="elio-mi bald" data-elio="plugsoon">${sv(ic)}<span>${t}</span><small>bald</small></button>`;
@@ -2838,16 +2838,17 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       <div class="elio-dmback" id="elio-dmback" data-elio="dmzu"></div><div class="elio-dmenu" id="elio-dmenu" role="menu"></div>
       <div class="elio-cmenu" id="elio-cmenu" role="menu"></div>
       <div class="elio-popback" id="elio-popback" data-elio="popzu"></div>
-      <div class="elio-pop elio-pop-plus" id="elio-plus" role="menu">
+      <div class="elio-pop elio-pop-plus" id="elio-plus" role="menu">${POP?"":`<div class="elio-blkopf"><span class="elio-blgriff"></span><button class="elio-kbtn elio-blx" data-elio="popzu" aria-label="Schließen">${XICON}</button><b>Zum Chat hinzufügen</b><button class="elio-blre" data-elio="foto">Fotos</button></div>`}<div class="elio-blgr">
         <button class="elio-pi" data-elio="foto" data-cap="1">${CAM}<span>Kamera</span></button>
-        <button class="elio-pi" data-elio="foto">${PHOTO}<span>Fotos</span></button>
-        <button class="elio-pi" data-elio="datei">${FILE}<span>Dateien</span></button>
+        <button class="elio-pi elio-pi-fotos" data-elio="foto">${PHOTO}<span>Fotos</span></button>
+        <button class="elio-pi" data-elio="datei">${FILE}<span>Dateien hinzufügen</span></button>
         ${POP?"":`<button class="elio-pi elio-pibz" data-elio="bezug">${sv(I_KUNDE)}<span>Kunde oder Projekt</span><small id="elio-plusbz">${esc0(ELIO.bezug?ELIO.bezug.name:"")}</small></button>`}
+      </div><div class="elio-blgr">
         <button class="elio-pi" data-elio="plug2">${PLUG}<span>Plugins</span></button>
-      </div>
-      <div class="elio-pop elio-pop-mod" id="elio-mod" role="menu">
+      </div></div>
+      <div class="elio-pop elio-pop-mod" id="elio-mod" role="menu">${POP?"":`<div class="elio-blkopf"><span class="elio-blgriff"></span><button class="elio-kbtn elio-blx" data-elio="popzu" aria-label="Schließen">${XICON}</button><b>Modell wählen</b></div>`}<div class="elio-blgr">
         ${MODELLE.map(mo=>`<div class="elio-modz${mo.id==="claude"?" mitkey":""}"><button class="elio-pi ${mo.id===ELIO.modell?"akt":""}" data-elio="modpick" data-id="${mo.id}"><span class="elio-pim"><b>${esc0(mo.name)}</b>${mo.sub?`<small>${esc0(mo.sub)}</small>`:""}</span></button>${mo.id==="claude"?`<button class="elio-modkey2" data-elio="claudekey" title="Claude-Key – nur in diesem Browser" aria-label="Claude-Key">${sv('<circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M17 6l3 3M15 8l2 2"/>')}</button>`:""}</div>`).join("")}
-      </div>
+      </div></div>
       <div class="elio-pop elio-pop-plug" id="elio-plug" role="menu">
         <div class="elio-plugh">Plugins <span>bald</span></div>
         <button class="elio-pi" data-elio="plugsoon">${BOOK}<span>Betriebshandbuch</span></button>
@@ -3204,7 +3205,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     bild.style.cssText="position:absolute;left:0;right:0;top:"+(r0.top-pr.top)+"px;margin:0;z-index:60;pointer-events:none;will-change:transform";
     ELIO._vorab=Date.now(); H.classList.add("elio-vorab","elio-tast"); p.style.setProperty("padding-bottom",ELIO._kbH+"px","important");
     const r1=f.getBoundingClientRect(); f.style.opacity="0"; p.appendChild(bild);
-    requestAnimationFrame(()=>{ bild.style.transition="transform .24s cubic-bezier(.4,.6,.4,1)"; bild.style.transform="translate3d(0,"+(r1.top-r0.top)+"px,0)"; });
+    requestAnimationFrame(()=>{ bild.style.transition="transform .24s cubic-bezier(.4,.6,.4,1),padding .24s cubic-bezier(.4,.6,.4,1)"; bild.style.transform="translate3d(0,"+(r1.top-r0.top)+"px,0)"; bild.style.paddingLeft=bild.style.paddingRight="20px"; });
     setTimeout(()=>{ bild.remove(); f.style.opacity=""; },270);
     /* doch nicht getippt (Finger weggezogen): wieder zurück */
     setTimeout(()=>{ if(ELIO._vorab&&!elioTippt()){ ELIO._vorab=0; H.classList.remove("elio-vorab"); elioVP(); } },700);
@@ -3247,6 +3248,8 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(an&&!root){ elioMount(); } else if(root){ root.style.display=an?"":"none"; }
     elioFabPlatz(); if(window.elioSnackPlatz) requestAnimationFrame(window.elioSnackPlatz); }
   window.elioSync=elioSync;
+  /* Geräte werden einzeln angepasst (Max 16.12.2026: „erstmal nur iPhone“) – iPhone-Regeln in mobil.css hängen an html.elio-iphone */
+  if(/iPhone/.test(navigator.userAgent||"")) document.documentElement.classList.add("elio-iphone");
   /* Stilles Update (kopf.js updElio): Elio meldet, ob gerade neu geladen werden darf, und merkt sich den offenen Chat für danach */
   if(!POP){ window.__elioUpd={ offen:()=>!!ELIO.offen&&document.documentElement.classList.contains("elio-seite"),
       frei:()=>{ const e=document.getElementById("elio-ein"); return !ELIO.denkt&&!ELIO.streamt&&!ELIO.call&&!ELIO._listening&&!ELIO.bilder.length&&!ELIO.dateien.length&&!(e&&e.value.trim())&&document.activeElement!==e&&!ELIO.menu&&!ELIO.draw&&!document.querySelector("#elio-panel .elio-dmenu.auf,#elio-dlg"); },
