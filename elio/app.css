@@ -4725,6 +4725,8 @@ body.vff-an{overflow:hidden}
 .bib-kopf .pt-kopf{display:flex;align-items:center;gap:6px;flex:none}
 .pt-kw{display:flex;flex-direction:column;align-items:center;line-height:1.15;min-width:92px}
 .pt-kw b{font-size:15px}.pt-kw span{font-size:12px;color:var(--on-sv)}
+/* Plantafel: Wochenwahl unter der Suchleiste (Max 16.12.2026), nicht daneben */
+.pt-zeile{display:flex;align-items:center;margin:12px 0 14px}.pt-zeile .pt-kopf{gap:6px}
 .pt-heute{border:0;height:40px;padding:0 14px;border-radius:20px;background:var(--sc-high);color:var(--on-surface);font:inherit;font-size:13px;font-weight:650;cursor:pointer}
 .pt .pt-w{grid-template-columns:minmax(0,1fr) 250px}
 .pt .pt-g{grid-template-columns:minmax(120px,160px) repeat(5,minmax(0,1fr))}
