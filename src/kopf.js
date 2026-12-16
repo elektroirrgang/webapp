@@ -178,7 +178,14 @@ function updAnbieten(){ const el=document.getElementById("toast"); if(!el) retur
   el.classList.add("snack-upd"); el.innerHTML='<span>Update verfügbar</span><button type="button">Aktualisieren</button>'; el.hidden=false;
   try{ clearTimeout(toast._t); }catch(e){}
   const b=el.querySelector("button"); if(b) b.onclick=()=>{ try{ if(typeof saveNow==="function") saveNow(); }catch(e){} try{ sessionStorage.setItem("irrgang_upd","1"); }catch(e){} location.reload(); }; }
-function updNeu(){ if(updWartet) return; updWartet=true; updAnbieten(); }
+/* Elio auf dem Handy/iPad (Max 16.12.2026): dort sieht man das „Update verfügbar“ nicht (Elio ist eine eigene Seite) – deshalb von selbst
+   neu laden, sobald gerade nichts läuft (keine Antwort, kein Text im Feld, kein Anruf), und Elio im selben Chat wieder öffnen. */
+function updElio(){ if(!updWartet) return true; const E=window.__elioUpd; if(!E||!E.offen()) return false;
+  if(E.frei()){ try{ if(typeof saveNow==="function") saveNow(); }catch(e){} E.merken(); location.reload(); return true; }
+  setTimeout(()=>{ if(!updElio()) updAnbieten(); },1500); return true; }
+function updNeu(){ if(updWartet) return; updWartet=true; if(!updElio()) updAnbieten(); }
+/* Update kam, während Elio zu war, und Elio wird danach geöffnet: beim nächsten ruhigen Moment ebenfalls von selbst */
+setInterval(()=>{ if(updWartet&&window.__elioUpd&&window.__elioUpd.offen()&&window.__elioUpd.frei()) updElio(); },3000);
 document.addEventListener("visibilitychange",()=>{ if(updWartet&&document.visibilityState==="visible") updAnbieten(); });
 addEventListener("load",()=>{ try{ if(sessionStorage.getItem("irrgang_upd")){ sessionStorage.removeItem("irrgang_upd"); const v=typeof APP_VERSION!=="undefined"?String(APP_VERSION).split(" ")[0]:""; setTimeout(()=>toast(`Auf Version ${v} aktualisiert`),900); } }catch(e){} });
 window.__updTest=updNeu; /* nur für automatische Tests */

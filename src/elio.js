@@ -3247,6 +3247,17 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(an&&!root){ elioMount(); } else if(root){ root.style.display=an?"":"none"; }
     elioFabPlatz(); if(window.elioSnackPlatz) requestAnimationFrame(window.elioSnackPlatz); }
   window.elioSync=elioSync;
+  /* Stilles Update (kopf.js updElio): Elio meldet, ob gerade neu geladen werden darf, und merkt sich den offenen Chat für danach */
+  if(!POP){ window.__elioUpd={ offen:()=>!!ELIO.offen&&document.documentElement.classList.contains("elio-seite"),
+      frei:()=>{ const e=document.getElementById("elio-ein"); return !ELIO.denkt&&!ELIO.streamt&&!ELIO.call&&!ELIO._listening&&!ELIO.bilder.length&&!ELIO.dateien.length&&!(e&&e.value.trim())&&document.activeElement!==e&&!ELIO.menu&&!ELIO.draw&&!document.querySelector("#elio-panel .elio-dmenu.auf,#elio-dlg"); },
+      merken:()=>{ try{ elioSichern(); sessionStorage.setItem("elio_wieder",JSON.stringify({chat:ELIO.chatId||null,z:Date.now()})); }catch(e){} } };
+    /* nach dem stillen Neuladen: App bleibt verdeckt, Elio geht sofort im selben Chat wieder auf */
+    let w=null; try{ w=JSON.parse(sessionStorage.getItem("elio_wieder")||"null"); sessionStorage.removeItem("elio_wieder"); sessionStorage.removeItem("irrgang_upd"); }catch(e){}
+    if(w&&Date.now()-w.z<30000){ const H=document.documentElement; H.classList.add("elio-wieder"); let n=0;
+      const los=()=>{ n++; if(typeof elioErlaubt==="function"&&elioErlaubt()&&document.getElementById("elio-root")){ try{ elioAuf(); if(w.chat&&ELIO.chats.some(c=>String(c.id)===String(w.chat))) elioChatOeffnen(w.chat); }catch(e){}
+          setTimeout(()=>H.classList.remove("elio-wieder"),150); return; }
+        if(n>60){ H.classList.remove("elio-wieder"); return; } setTimeout(los,100); };
+      los(); } }
   /* Aus anderen Bereichen Elio mit Hintergrund fragen (z. B. Aufträge, Max 12.12.2026). PC: übers Elio-Fenster (localStorage-Übergabe),
      mobil: im selben Fenster. nurVorlegen = Text ins Eingabefeld, sonst gleich senden. */
   function elioVorlageHolen(){ let j=null; try{ const t=localStorage.getItem("elio_vorlage"); localStorage.removeItem("elio_vorlage"); j=t?JSON.parse(t):null; }catch(e){}

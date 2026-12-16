@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.427">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.428">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7554,7 +7554,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.427 · 16.12.2026";
+const APP_VERSION="1.97.428 · 16.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -11323,7 +11323,14 @@ function updAnbieten(){ const el=document.getElementById("toast"); if(!el) retur
   el.classList.add("snack-upd"); el.innerHTML='<span>Update verfügbar</span><button type="button">Aktualisieren</button>'; el.hidden=false;
   try{ clearTimeout(toast._t); }catch(e){}
   const b=el.querySelector("button"); if(b) b.onclick=()=>{ try{ if(typeof saveNow==="function") saveNow(); }catch(e){} try{ sessionStorage.setItem("irrgang_upd","1"); }catch(e){} location.reload(); }; }
-function updNeu(){ if(updWartet) return; updWartet=true; updAnbieten(); }
+/* Elio auf dem Handy/iPad (Max 16.12.2026): dort sieht man das „Update verfügbar“ nicht (Elio ist eine eigene Seite) – deshalb von selbst
+   neu laden, sobald gerade nichts läuft (keine Antwort, kein Text im Feld, kein Anruf), und Elio im selben Chat wieder öffnen. */
+function updElio(){ if(!updWartet) return true; const E=window.__elioUpd; if(!E||!E.offen()) return false;
+  if(E.frei()){ try{ if(typeof saveNow==="function") saveNow(); }catch(e){} E.merken(); location.reload(); return true; }
+  setTimeout(()=>{ if(!updElio()) updAnbieten(); },1500); return true; }
+function updNeu(){ if(updWartet) return; updWartet=true; if(!updElio()) updAnbieten(); }
+/* Update kam, während Elio zu war, und Elio wird danach geöffnet: beim nächsten ruhigen Moment ebenfalls von selbst */
+setInterval(()=>{ if(updWartet&&window.__elioUpd&&window.__elioUpd.offen()&&window.__elioUpd.frei()) updElio(); },3000);
 document.addEventListener("visibilitychange",()=>{ if(updWartet&&document.visibilityState==="visible") updAnbieten(); });
 addEventListener("load",()=>{ try{ if(sessionStorage.getItem("irrgang_upd")){ sessionStorage.removeItem("irrgang_upd"); const v=typeof APP_VERSION!=="undefined"?String(APP_VERSION).split(" ")[0]:""; setTimeout(()=>toast(`Auf Version ${v} aktualisiert`),900); } }catch(e){} });
 window.__updTest=updNeu; /* nur für automatische Tests */
@@ -16906,6 +16913,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     html:where(:not(.elio-popout)).elio-seite body>*:not(#elio-root):not(#fwPop):not(#fwBg):not(#pv):not(#elio-dlg):not(#elio-dscrim) {display:none!important}
     html:where(:not(.elio-popout)).elio-seite body.pv-elio>#scrim,html:where(:not(.elio-popout)).elio-seite body.pv-elio>#menu {display:revert!important}
     html:where(:not(.elio-popout)).elio-seite #elio-root {position:static}
+    /* stilles Update: bis Elio wieder offen ist, bleibt die App darunter unsichtbar (kein Aufblitzen der Startseite) */
+    html:where(:not(.elio-popout)).elio-wieder body>*:not(#elio-root) {visibility:hidden!important}html:where(:not(.elio-popout)).elio-wieder,html:where(:not(.elio-popout)).elio-wieder body {background:var(--surface)!important}
     /* Tastatur offen: unten kein Abstand für den Home-Balken, der ist dann unter der Tastatur */
     /* Eingabe unten auf derselben Linie wie das Dock der App (22 pt über dem Rand statt 52 – Max 16.12.2026: „zu weit hoch, Luft dazwischen“) */
     html:where(:not(.elio-popout)).elio-seite .elio-panel .elio-fuss {padding-bottom:max(12px,calc(env(safe-area-inset-bottom,0px) - 12px))}
@@ -24344,6 +24353,17 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
     if(an&&!root){ elioMount(); } else if(root){ root.style.display=an?"":"none"; }
     elioFabPlatz(); if(window.elioSnackPlatz) requestAnimationFrame(window.elioSnackPlatz); }
   window.elioSync=elioSync;
+  /* Stilles Update (kopf.js updElio): Elio meldet, ob gerade neu geladen werden darf, und merkt sich den offenen Chat für danach */
+  if(!POP){ window.__elioUpd={ offen:()=>!!ELIO.offen&&document.documentElement.classList.contains("elio-seite"),
+      frei:()=>{ const e=document.getElementById("elio-ein"); return !ELIO.denkt&&!ELIO.streamt&&!ELIO.call&&!ELIO._listening&&!ELIO.bilder.length&&!ELIO.dateien.length&&!(e&&e.value.trim())&&document.activeElement!==e&&!ELIO.menu&&!ELIO.draw&&!document.querySelector("#elio-panel .elio-dmenu.auf,#elio-dlg"); },
+      merken:()=>{ try{ elioSichern(); sessionStorage.setItem("elio_wieder",JSON.stringify({chat:ELIO.chatId||null,z:Date.now()})); }catch(e){} } };
+    /* nach dem stillen Neuladen: App bleibt verdeckt, Elio geht sofort im selben Chat wieder auf */
+    let w=null; try{ w=JSON.parse(sessionStorage.getItem("elio_wieder")||"null"); sessionStorage.removeItem("elio_wieder"); sessionStorage.removeItem("irrgang_upd"); }catch(e){}
+    if(w&&Date.now()-w.z<30000){ const H=document.documentElement; H.classList.add("elio-wieder"); let n=0;
+      const los=()=>{ n++; if(typeof elioErlaubt==="function"&&elioErlaubt()&&document.getElementById("elio-root")){ try{ elioAuf(); if(w.chat&&ELIO.chats.some(c=>String(c.id)===String(w.chat))) elioChatOeffnen(w.chat); }catch(e){}
+          setTimeout(()=>H.classList.remove("elio-wieder"),150); return; }
+        if(n>60){ H.classList.remove("elio-wieder"); return; } setTimeout(los,100); };
+      los(); } }
   /* Aus anderen Bereichen Elio mit Hintergrund fragen (z. B. Aufträge, Max 12.12.2026). PC: übers Elio-Fenster (localStorage-Übergabe),
      mobil: im selben Fenster. nurVorlegen = Text ins Eingabefeld, sonst gleich senden. */
   function elioVorlageHolen(){ let j=null; try{ const t=localStorage.getItem("elio_vorlage"); localStorage.removeItem("elio_vorlage"); j=t?JSON.parse(t):null; }catch(e){}
@@ -26316,7 +26336,7 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
   const hatteSW=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{
     const pruefe=()=>{ if(document.visibilityState==="visible"&&navigator.onLine) reg.update().catch(()=>{}); };
-    document.addEventListener("visibilitychange",pruefe); setInterval(pruefe,2*60*1000); addEventListener("focus",pruefe);
+    document.addEventListener("visibilitychange",pruefe); setInterval(pruefe,45*1000); addEventListener("focus",pruefe);
   }).catch(()=>{});
   navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(!hatteSW) return; updNeu(); });
 }
