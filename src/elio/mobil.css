@@ -14,10 +14,6 @@
     /* Eingabe unten auf derselben Linie wie das Dock der App (22 pt über dem Rand statt 52 – Max 16.12.2026: „zu weit hoch, Luft dazwischen“) */
     html.elio-seite .elio-panel .elio-fuss{padding-bottom:max(12px,calc(env(safe-area-inset-bottom,0px) - 12px))}
     html.elio-seite.elio-tast .elio-panel .elio-fuss{padding-bottom:8px}
-    /* Elio gleitet mit der Tastatur hoch und runter statt zu springen (Max 16.12.2026: „springt weiter als ein Känguru“) */
-    html.elio-seite .elio-panel{transition:height .34s cubic-bezier(.32,.72,0,1)!important}
-    html.elio-seite .elio-panel .elio-fuss{transition:padding-bottom .34s cubic-bezier(.32,.72,0,1)}
-    html.elio-ruhig.elio-seite .elio-panel{transition:none!important}
     html.elio-seite .elio-back{display:none!important}
     /* fest über den ganzen Bildschirm statt 100dvh: im Home-Bildschirm-Modus rechnet iOS 100dvh um die Statusleiste (48 pt) zu kurz (Max 16.12.2026).
        Bei offener Tastatur setzt elioVP() oben/Höhe auf den sichtbaren Bereich. */

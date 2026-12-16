@@ -1824,16 +1824,9 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       const ae=document.activeElement, tippt=!!ae&&(ae.tagName==="TEXTAREA"||ae.tagName==="INPUT"||ae.isContentEditable);
       if(vv&&(!tippt||!ELIO._vvVoll)) ELIO._vvVoll=Math.max(vv.height,window.innerHeight);
       const voll=Math.max(ELIO._vvVoll||0,vv?vv.height:0), auf=!!vv&&tippt&&vv.height<voll-120;
-      /* Tastaturhöhe merken: das iPhone meldet die neue Größe erst, wenn die Tastatur fertig ausgefahren ist – bis dahin sprang der Inhalt.
-         Beim Antippen des Eingabefelds deshalb sofort auf die gemerkte Höhe verkleinern; dann muss iOS auch nichts nach oben schieben (Max 16.12.2026) */
-      if(auf){ ELIO._kbH=Math.round(voll-vv.height); try{ localStorage.setItem("elio_kbh",String(ELIO._kbH)); }catch(e){} }
-      if(ELIO._kbH==null){ let g=0; try{ g=+localStorage.getItem("elio_kbh")||0; }catch(e){} ELIO._kbH=g; }
-      const vorab=!auf&&tippt&&ELIO._kbH>120&&ELIO._kbSeit&&Date.now()-ELIO._kbSeit<900;
-      document.documentElement.classList.toggle("elio-tast",auf||vorab); p.style.paddingBottom="";
-      /* Höhe immer in px (auch ohne Tastatur), damit sie mit der Tastatur mitgleiten kann (CSS-Übergang in mobil.css) – „auto“ lässt sich nicht animieren.
-         Oben nur verschieben, wenn das iPhone die Ansicht wirklich verschoben hat. */
-      const h=auf?vv.height:vorab?voll-ELIO._kbH:voll, oben=auf?Math.max(0,Math.round(vv.offsetTop||0)):0;
-      p.style.setProperty("top",oben+"px","important"); p.style.setProperty("bottom","auto","important"); p.style.setProperty("height",Math.round(h)+"px","important");
+      document.documentElement.classList.toggle("elio-tast",auf); p.style.paddingBottom="";
+      if(auf){ p.style.setProperty("top",Math.round(vv.offsetTop||0)+"px","important"); p.style.setProperty("bottom","auto","important"); p.style.setProperty("height",Math.round(vv.height)+"px","important"); }
+      else { p.style.removeProperty("top"); p.style.removeProperty("bottom"); p.style.removeProperty("height"); }
       return; }
     if(window.matchMedia&&window.matchMedia("(min-width:1024px)").matches){ p.style.height=""; p.style.paddingBottom=""; return; }
     /* Panel bleibt voll bis zum unteren Rand (sein eigener Hintergrund deckt alles ab – auch beim
@@ -3165,14 +3158,6 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if((t.clientX-_elioTx)>55 && Math.abs(t.clientY-_elioTy)<45){ _elioSw=false; elioDraw(true); } },{passive:true});
   document.addEventListener("touchend",()=>{ _elioSw=false; },{passive:true});
   if(window.visualViewport){ window.visualViewport.addEventListener("resize",()=>{ if(ELIO.offen) elioVP(); }); window.visualViewport.addEventListener("scroll",()=>{ if(ELIO.offen) elioVP(); }); }
-  /* Eingabefeld an/aus (mobil): sofort und während die Tastatur fährt jedes Bild nachziehen, statt auf das späte resize zu warten */
-  let _elioVPLauf=0;
-  function elioVPZiehen(){ const bis=performance.now()+950; const f=()=>{ if(!ELIO.offen) { _elioVPLauf=0; return; } elioVP(); if(performance.now()<bis) _elioVPLauf=requestAnimationFrame(f); else _elioVPLauf=0; };
-    cancelAnimationFrame(_elioVPLauf); f(); }
-  const elioTippFeld=e=>{ const t=e.target; return !!t&&!!t.closest&&!!t.closest("#elio-panel")&&(t.tagName==="TEXTAREA"||t.tagName==="INPUT"||t.isContentEditable); };
-  document.addEventListener("focusin",e=>{ if(!document.documentElement.classList.contains("elio-seite")||!elioTippFeld(e)) return; ELIO._kbSeit=Date.now(); elioVPZiehen(); });
-  document.addEventListener("focusout",e=>{ if(!document.documentElement.classList.contains("elio-seite")||!elioTippFeld(e)) return; ELIO._kbSeit=0; setTimeout(elioVPZiehen,0); });
-
   /* ---- Sichtbarkeit: dauerhaft nur auf der Übersicht-Startseite; sonst nur eingeblendet per langem Druck aufs „+" ---- */
   const elioSysFab=()=>document.querySelector("#fab, .fab");
   function elioDauernd(){ if(POP) return true; try{
