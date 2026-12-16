@@ -1235,8 +1235,10 @@ body.start-h #app>.narrow{padding-top:20px}
 .sh-kn{flex:1;height:44px;border:0;border-radius:22px;background:var(--sc-high);color:var(--on-surface);display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:14px;font-weight:700;text-decoration:none}
 .sh-kn .ic{width:20px;height:20px}
 .sh-kn.rot,.sh-rk.rot{background:#C8102E;color:#fff}
-.sh-rks{display:flex;gap:8px;flex:none}
-.sh-rk{width:48px;height:48px;border-radius:50%;background:var(--sc-high);color:var(--on-surface);display:grid;place-items:center}.sh-rk .ic{width:22px;height:22px}
+.sh-rks{display:flex;flex-direction:row-reverse;gap:8px;flex:none}
+/* Kompakt: Knöpfe wie die Vier auf dem Würfel – oben Route (rechts) und Anrufen, darunter Kunde; von rechts aufgefüllt */
+.sh-nb .sh-rks{display:grid;grid-template-columns:repeat(2,48px);direction:rtl}
+.sh-rk{width:48px;height:48px;border:0;padding:0;font:inherit;cursor:pointer;border-radius:50%;background:var(--sc-high);color:var(--on-surface);display:grid;place-items:center}.sh-rk .ic{width:22px;height:22px}
 .sh-nleer{padding:16px;display:flex;flex-direction:column;gap:4px}.sh-nleer b{font-size:16px;margin-bottom:10px}.sh-nleer .sh-kn{flex:none}
 .sh-na .sh-auf{display:flex;gap:14px;align-items:center;padding:16px}
 .sh-zeit{width:68px;flex:none;text-align:center;border-radius:18px;background:var(--pc);color:var(--on-pc);padding:10px 0;display:flex;flex-direction:column}

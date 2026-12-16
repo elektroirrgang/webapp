@@ -1255,8 +1255,10 @@ body.start-h #app>.narrow{padding-top:20px}
 .sh-kn{flex:1;height:44px;border:0;border-radius:22px;background:var(--sc-high);color:var(--on-surface);display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:14px;font-weight:700;text-decoration:none}
 .sh-kn .ic{width:20px;height:20px}
 .sh-kn.rot,.sh-rk.rot{background:#C8102E;color:#fff}
-.sh-rks{display:flex;gap:8px;flex:none}
-.sh-rk{width:48px;height:48px;border-radius:50%;background:var(--sc-high);color:var(--on-surface);display:grid;place-items:center}.sh-rk .ic{width:22px;height:22px}
+.sh-rks{display:flex;flex-direction:row-reverse;gap:8px;flex:none}
+/* Kompakt: Knöpfe wie die Vier auf dem Würfel – oben Route (rechts) und Anrufen, darunter Kunde; von rechts aufgefüllt */
+.sh-nb .sh-rks{display:grid;grid-template-columns:repeat(2,48px);direction:rtl}
+.sh-rk{width:48px;height:48px;border:0;padding:0;font:inherit;cursor:pointer;border-radius:50%;background:var(--sc-high);color:var(--on-surface);display:grid;place-items:center}.sh-rk .ic{width:22px;height:22px}
 .sh-nleer{padding:16px;display:flex;flex-direction:column;gap:4px}.sh-nleer b{font-size:16px;margin-bottom:10px}.sh-nleer .sh-kn{flex:none}
 .sh-na .sh-auf{display:flex;gap:14px;align-items:center;padding:16px}
 .sh-zeit{width:68px;flex:none;text-align:center;border-radius:18px;background:var(--pc);color:var(--on-pc);padding:10px 0;display:flex;flex-direction:column}
@@ -2520,11 +2522,12 @@ const shOrtOk=e=>!!e.ort&&!e.teams&&!/teams|online|zoom|webex/i.test(e.ort);
 const shTitel=e=>e.privat&&!e.eigen?"Privat":e.t;
 function shTag(d){ const h=kalTag(new Date()); return kalGleich(d,h)?"Heute":kalGleich(d,kalPlus(h,1))?"Morgen":d.toLocaleDateString("de-DE",{weekday:"long"}); }
 function shIn(e){ const m=Math.round((e.von-Date.now())/60e3); if(m<=0) return "läuft"; if(m<60) return `in ${m} Min`; return kalGleich(e.von,new Date())?`in ${Math.floor(m/60)} Std`:""; }
-function shKn(e,rund){ const tel=shTel(e), ort=shOrtOk(e)?e.ort:"", kd=shKunde(e), R=[];
-  if(kd) R.push(`<button type="button" class="${rund?"sh-rk":"sh-kn"}" data-act="shKd" data-id="${esc(kd.id)}" aria-label="Kunde öffnen" title="Kunde öffnen">${icon("firma")}${rund?"":"<span>Kunde</span>"}</button>`);
-  if(tel) R.push(`<a class="${rund?"sh-rk":"sh-kn"}" href="tel:${esc(tel)}" aria-label="Anrufen" title="Anrufen">${icon("phone")}${rund?"":"<span>Anrufen</span>"}</a>`);
-  if(ort) R.push(`<a class="${rund?"sh-rk":"sh-kn"} rot" href="${esc(shRoute(ort))}" target="_blank" rel="noopener" aria-label="Route" title="Route">${icon("route")}${rund?"":"<span>Route</span>"}</a>`);
-  return rund?R.join(""):R.reverse().join(""); }
+function shKn(e,rund){ const tel=shTel(e), ort=shOrtOk(e)?e.ort:"", kd=shKunde(e), k=rund?"sh-rk":"sh-kn";
+  const T=tel?`<a class="${k}" href="tel:${esc(tel)}" aria-label="Anrufen" title="Anrufen">${icon("phone")}${rund?"":"<span>Anrufen</span>"}</a>`:"";
+  const W=ort?`<a class="${k} rot" href="${esc(shRoute(ort))}" target="_blank" rel="noopener" aria-label="Route" title="Route">${icon("route")}${rund?"":"<span>Route</span>"}</a>`:"";
+  const K=kd?`<button type="button" class="${k}" data-act="shKd" data-id="${esc(kd.id)}" aria-label="Kunde öffnen" title="Kunde öffnen">${icon("firma")}${rund?"":"<span>Kunde</span>"}</button>`:"";
+  /* rund: Route zuerst – das CSS ordnet von rechts an (Kompakt: Würfel-Vier, Route oben rechts, Kunde darunter) */
+  return rund?W+T+K:W+T+K; }
 function shNaechst(art){ if(typeof kalAlle!=="function") return "";
   const demo=typeof demoAn==="function"&&demoAn(); if(!demo&&KAL.ebenen.outlook&&!KAL.verbinden) setTimeout(()=>kalLadenStart(),0);
   const j=new Date(), h=kalTag(j), E=kalAlle(h,kalPlus(h,8)).filter(e=>!e.ganz&&!e.frei&&e.bis>j).sort((a,b)=>a.von-b.von), n=E[0];
