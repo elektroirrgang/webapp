@@ -323,13 +323,13 @@
        Elio oben klein, darunter groß die getippten Ziffern, runde gefüllte Tasten mit Kontur, keine Fläche dahinter */
     /* Max' Screenshot 10:04: Ziffern lagen auf der obersten Tastenreihe – jetzt wie in der Telefon-App: Elio weg, oben Zeit und groß die Ziffern,
        Tastengröße richtet sich nach der Bildschirmhöhe (nie Überlappung) */
-    html.elio-iphone .elio-call{--kk:clamp(48px,calc((100svh - 500px) / 4.3),78px)}
+    html.elio-iphone .elio-call{--kk:clamp(48px,calc((100svh - 500px) / 4.3),62px)}
     html.elio-iphone .elio-call.keys .neocall{display:none!important}
     html.elio-iphone .elio-call.keys .elio-callmid{padding-top:6px}
     html.elio-iphone .elio-call.keys .elio-callstat{margin-top:0;font-size:15px}
     html.elio-iphone .elio-call.keys .elio-keysdisp{height:52px;font-size:38px;font-weight:400;letter-spacing:2px;margin-top:6px}
     html.elio-iphone .elio-keys{max-width:none;width:auto;padding:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;border-radius:0}
-    html.elio-iphone .elio-keysgrid{grid-template-columns:repeat(3,var(--kk));gap:calc(var(--kk) * .2) calc(var(--kk) * .4);justify-content:center}
+    html.elio-iphone .elio-keysgrid{grid-template-columns:repeat(3,var(--kk));gap:calc(var(--kk) * .2) max(calc(var(--kk) * .4),32px);justify-content:center}
     html.elio-iphone .elio-keyk{width:var(--kk);height:var(--kk);border-radius:50%;background:color-mix(in srgb,var(--on-surface) 7%,var(--surface));outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
     html.elio-iphone .elio-keyk b{font-size:calc(var(--kk) * .44)}
     html.elio-iphone .elio-keyk small{font-size:9px}
@@ -338,9 +338,11 @@
     /* iPhone: unterste Reihe * (gedrückt halten #) · 0 · Löschen – das Löschen sitzt rechts statt einzeln darunter */
     html.elio-iphone .elio-keyk[data-k="*"]:not(.elio-keystern),html.elio-iphone .elio-keyk[data-k="#"],html.elio-iphone .elio-keysfuss{display:none!important}
     html.elio-iphone .elio-keystern,html.elio-iphone .elio-keyloe{display:flex!important}
-    html.elio-iphone .elio-keystern{order:1}html.elio-iphone .elio-keyk[data-k="0"]{order:2}html.elio-iphone .elio-keyloe{order:3;background:none!important;outline:0!important;color:var(--on-surface)}
+    html.elio-iphone .elio-keyloe{order:1}html.elio-iphone .elio-keyk[data-k="0"]{order:2}html.elio-iphone .elio-keystern{order:3}   /* Löschen links (Max 16.12.2026), gefüllt wie die übrigen Tasten */
     html.elio-iphone .elio-keyloe svg{width:calc(var(--kk) * .38);height:calc(var(--kk) * .38)}
-    html.elio-iphone .elio-keystern small{font-size:14px;letter-spacing:0;margin-top:0}
+    html.elio-iphone .elio-keystern small{letter-spacing:0}   /* # klein wie das + unter der 0 */
+    html.elio-iphone .elio-call .elio-cbtn:not(.end){width:var(--kk);height:var(--kk)}   /* Knöpfe unten so groß wie die Tasten */
+    html.elio-iphone .elio-call .elio-cwrap{width:var(--kk)}html.elio-iphone .elio-call .elio-callrow{gap:max(calc(var(--kk) * .4),32px)}   /* Spalten fluchten mit den Tasten */
     html.elio-iphone .elio-keypad{bottom:calc(252px + env(safe-area-inset-bottom,0px))}
     .elio-slk{display:none}
     html.elio-iphone #elio-panel .elio-dm-slash .elio-sln{display:none}html.elio-iphone #elio-panel .elio-dm-slash .elio-slk{display:inline}

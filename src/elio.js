@@ -1153,7 +1153,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       </div>
       <div class="elio-keypad">
         <div class="elio-keys" id="elio-keys">
-          <div class="elio-keysgrid">${[["1",""],["2","ABC"],["3","DEF"],["4","GHI"],["5","JKL"],["6","MNO"],["7","PQRS"],["8","TUV"],["9","WXYZ"],["*",""],["0","+"],["#",""]].map(([k,l])=>`<button class="elio-keyk" data-elio="keyk" data-k="${k}"><b>${k}</b>${l?`<small>${l}</small>`:""}</button>`).join("")}<button class="elio-keyk elio-keystern" data-elio="keyk" data-k="*" data-lang="#" aria-label="Stern, gedrückt halten für Raute"><b>*</b><small>#</small></button><button class="elio-keyk elio-keyloe" data-elio="keyback" aria-label="Löschen">${BACK}</button></div>
+          <div class="elio-keysgrid">${[["1",""],["2","ABC"],["3","DEF"],["4","GHI"],["5","JKL"],["6","MNO"],["7","PQRS"],["8","TUV"],["9","WXYZ"],["*",""],["0","+"],["#",""]].map(([k,l])=>`<button class="elio-keyk" data-elio="keyk" data-k="${k}"${k==="0"?' data-lang="+"':""}><b>${k}</b>${l?`<small>${l}</small>`:""}</button>`).join("")}<button class="elio-keyk elio-keystern" data-elio="keyk" data-k="*" data-lang="#" aria-label="Stern, gedrückt halten für Raute"><b>*</b><small>#</small></button><button class="elio-keyk elio-keyloe" data-elio="keyback" aria-label="Löschen">${BACK}</button></div>
           <div class="elio-keysfuss"><button class="elio-keysback" data-elio="keyback" aria-label="Löschen">${BACK}</button></div>
         </div>
       </div>
