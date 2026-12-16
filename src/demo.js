@@ -21,7 +21,8 @@ function demoDaten(){
   const H=demoHaus(r,P,vor,tag), W=demoWerk(r,P,vor,tag);
   const kunden=[H.kunde,W.kunde], standorte=W.standorte, ladeparks=W.ladeparks;
   const baustellen=[
-    r({id:"demo-b1",kundeId:"demo-k6",standortId:"",name:"Ausbau Dachgeschoss",auftragsnr:"A-26117",status:"aktiv",notiz:"DG wird zu Studio, Gästezimmer und Duschbad ausgebaut. Neue Kreise in der UV OG/DG, KNX-Linie 1.2 wird erweitert. Schlüsselsafe an der Garage, Code im Büro."},P.ai,vor(16)),
+    r({id:"demo-b1",kundeId:"demo-k6",standortId:"",name:"Ausbau Dachgeschoss",auftragsnr:"A-26117",status:"aktiv",notiz:"DG wird zu Studio, Gästezimmer und Duschbad ausgebaut. Neue Kreise in der UV OG/DG, KNX-Linie 1.2 wird erweitert. Schlüsselsafe an der Garage, Code im Büro.",demoV:2,   /* B2: Aufnahme passend zum Protokoll in der Bibliothek (01.12., A. Irrgang) */
+      aufnahme:{v:{datum:tag(-15),von:P.ai.name,anwesend:"Herr und Frau Kessler",ansprech:"Jonas Kessler",objektart:"EFH",nutzung:"Eigennutzung",zustand:["neuwertig"],baujahr:"2019",stockwerke:"KG, EG, OG, DG",wunsch:"DG zu Studio, Gästezimmer und Duschbad ausbauen. Neue Stromkreise in der UV OG/DG, KNX-Linie 1.2 erweitern.",verantw:"Elektro: wir · Trockenbau: Fa. Müller",ansprechOk:"Ja",budgetOk:"Ja"},fotos:{}}},P.ai,vor(16)),
     r({id:"demo-b2",kundeId:"demo-k7",standortId:"demo-s7",name:"Halle 4 – Anschluss zwei Spritzgießmaschinen",auftragsnr:"26-0108",status:"aktiv",notiz:"Neue UV-H0-04 ab NSHV Q 14, zwei Arburg Allrounder 720 A. Anmeldung beim Pförtner, Unterweisung durch die Haustechnik."},P.ai,vor(12)),
     /* Besichtigung wie die OneNote-Seiten des Chefs (12.12.2026): Fotos mit roter Markierung + Anweisung, oben Zu tun und Material – noch ohne Auftrag */
     r({id:"demo-b4",kundeId:"demo-k6",standortId:"",name:"Zählerplatz und Erdung erneuern",status:"besichtigung",notiz:"Kunde will den alten Zählerplatz im Keller loswerden, Küche bekommt eine neue Zuleitung.",
@@ -135,7 +136,7 @@ function demoWerk(r,P,vor,tag){
   const R={}; const etagen=ET.map(([k,name,kurz,ebene,bt,L])=>({id:id("e-"+k),name,kurz,ebene,...(bt?{bauteilId:id("bt-"+bt)}:{}),raeume:L.map((n,i)=>{ const rid=id(`r-${k}-${i+1}`); R[n]=rid; return {id:rid,name:n,...(bt?{bauteilId:id("bt-"+bt)}:{})}; })}));
   const raum=n=>{ if(!R[n]) throw new Error("Demo-Raum fehlt: "+n); return R[n]; };
   const V=(k,name,rm,von,ab)=>({id:id("v-"+k),name,raumId:raum(rm),vonVId:von?id("v-"+von):"",vonAbgang:ab||""});
-  const verteiler=[V("nshv","NSHV","A 0.08 NSHV-Raum"),V("a0","UV-A0","A 0.07 Technik","nshv","Q 2"),V("a1","UV-A1","A 1.10 Technik","nshv","Q 3"),V("a2","UV-A2","Flur A2","nshv","Q 4"),
+  const verteiler=[V("nshv","NSHV","A 0.08 NSHV-Raum"),V("a0","UV-A0","A 0.07 Technik","nshv","Q 2"),Object.assign(V("a1","UV-A1","A 1.10 Technik","nshv","Q 3"),{reihen:4}),V("a2","UV-A2","Flur A2","nshv","Q 4"),
     V("h01","UV-H0-01","Halle 1","nshv","Q 10"),V("h02","UV-H0-02","Halle 2","nshv","Q 11"),V("h13","UV-H1-03","Halle 3","nshv","Q 12"),V("h04","UV-H0-04","Halle 4 (Erweiterung)","nshv","Q 14"),
     V("sk","Steuerschrank M-17.1","Halle 3","h13","Q 3"),V("lp","UV Ladepark","Mitarbeiterparkplatz","nshv","Q 16")];
   /* Legende: Abgänge ohne RCD als „Q n“ unter Überschriften, RCD-Gruppen als F Reihe.0 / F Reihe.0.n */
@@ -179,7 +180,7 @@ function demoWerk(r,P,vor,tag){
   Object.assign(verteiler[0],{vplan:{nr:"NH-E-100",index:"C",anl:"Werk Rommelsdorf, Trafostation 1000 kVA",ort:"Bauteil A, NSHV-Raum A 0.08",esp:{q:"trafo",netz:"TN-S",in:"1600",leitung:"4 × NYY-J 1×240 SM je Leiter",m:"6"}}});
   /* Abgänge, die einen Unterverteiler speisen (vp.uv) – daraus ergibt sich das Strangschema von selbst */
   Object.entries({"nshv-q2":"a0","nshv-q3":"a1","nshv-q4":"a2","nshv-q10":"h01","nshv-q11":"h02","nshv-q12":"h13","nshv-q14":"h04","nshv-q16":"lp","h13-q3":"sk"}).forEach(([sk,v])=>{ const x=stromkreise.find(s=>s.id===id("sk-"+sk)); if(x) x.vp={uv:id("v-"+v)}; });
-  const gW=r({id:"g-demo-s7",ortId:"demo-s7",bauteile:[{id:id("bt-a"),name:"A",kurz:"A"},{id:id("bt-h"),name:"H",kurz:"H"}],etagen,verteiler,rcds,stromkreise,vtTeile,stellen,schraenke:[],dosen:[]},P.mp,vor(30));
+  const gW=r({id:"g-demo-s7",demoV:2,ortId:"demo-s7",bauteile:[{id:id("bt-a"),name:"A",kurz:"A"},{id:id("bt-h"),name:"H",kurz:"H"}],etagen,verteiler,rcds,stromkreise,vtTeile,stellen,schraenke:[],dosen:[]},P.mp,vor(30));
   const gL=r({id:"g-demo-s8",ortId:"demo-s8",bauteile:[],etagen:[{id:"n8-e-l",name:"Lagerhalle",kurz:"",raeume:[{id:"n8-r-1",name:"Lagerhalle"},{id:"n8-r-2",name:"Laderampe"}]}],
     verteiler:[{id:"n8-v-l",name:"UV Lager",raumId:"n8-r-1",vonVId:"",vonAbgang:"",netz:"TN-C-S | 230/400 V",fertig:true,stand:tag(-500),ersteller:P.ms.name}],rcds:[],stromkreise:[],stellen:[],schraenke:[],dosen:[]},P.ms,vor(60));
   /* Maschinen und Anlagen: Versorgungsweg (Verteiler › Abgang), Prüffrist 12 Monate – einige bald fällig, zwei überfällig */

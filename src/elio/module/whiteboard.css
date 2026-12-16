@@ -13,3 +13,6 @@
     .elio-wbw .zg-flaeche .zg-karte{top:12px!important;bottom:auto!important;width:150px!important;height:100px!important}
     .elio-wbw .zg-zoom{bottom:auto!important;top:60px}
     .elio-wbw{border-radius:0!important}
+    /* E5: im schmalen Seitenbereich rutschen die Farben in eine eigene Zeile, statt rechts abgeschnitten zu werden */
+    .elio-wbw .zg-opt{flex-wrap:wrap;justify-content:center;row-gap:4px;border-radius:18px;white-space:normal;width:max-content}
+    .elio-wbw .zg-opt .zg-farben{flex:0 0 100%;flex-wrap:wrap;justify-content:center;overflow:visible;max-width:none}

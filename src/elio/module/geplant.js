@@ -29,7 +29,7 @@
     elioLSSet("elio_geplant",echt); elioGpPunkt(); }
   const elioGpId=p=>p+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const elioGpUhr=d=>d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
-  function elioGpTag(d){ const h=new Date(); h.setHours(0,0,0,0); const x=new Date(d); x.setHours(0,0,0,0); const n=Math.round((x-h)/864e5);
+  function elioGpTag(d,klein){ if(klein){ const t=elioGpTag(d); return /^(Heute|Morgen|Gestern)$/.test(t)?t.toLowerCase():t; } const h=new Date(); h.setHours(0,0,0,0); const x=new Date(d); x.setHours(0,0,0,0); const n=Math.round((x-h)/864e5);
     return n===0?"Heute":n===1?"Morgen":n===-1?"Gestern":ELIO_GP_TAGE[(d.getDay()+6)%7]+" "+d.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"}); }
   function elioGpPlan(r){ const t=[...(r.tage||[])].sort(); if(!t.length) return "Nie";
     const txt=t.length===7?"Täglich":t.join()==="0,1,2,3,4"?"Mo–Fr":t.join()==="5,6"?"Am Wochenende":t.map(i=>ELIO_GP_TAGE[i]).join(", "); return txt+" · "+(r.zeit||"07:00"); }
@@ -59,7 +59,7 @@
     if(tab==="routinen"){ const R=G.routinen;
       const zeile=r=>{ const f=elioGpFaellig(r), n=elioGpZeit(r,1), q=(r.quellen||[]).map(x=>(ELIO_GP_QUELLEN.find(y=>y[0]===x)||[0,x])[1]);
         return `<div class="li elio-gpli"><span class="av">${aic("pending")}</span><span class="lt" role="button" tabindex="0" data-elio="gpbearb" data-art="routinen" data-id="${r.id}"><span class="h">${esc0(r.name||"Routine")}</span>
-          <span class="s">${esc0(elioGpPlan(r))}</span><span class="elio-gpmini">${elioGpBloecke(r,"routinen").map(b=>ELIO_GP_BL[b.typ]?`<i style="--gpk:${ELIO_GP_KAT[ELIO_GP_BL[b.typ].kat][1]}" title="${esc0(ELIO_GP_BL[b.typ].name)}">${sv(ELIO_GP_BL[b.typ].ic)}</i>`:"").join("")}</span><span class="s">${!r.an?"Pausiert":f?`<span class="elio-gprot">Fällig seit ${elioGpTag(f)}, ${elioGpUhr(f)}</span>`:n?`Nächster Lauf: ${elioGpTag(n)}, ${elioGpUhr(n)}`:""}${r.letzter?` · Zuletzt ${elioGpTag(new Date(r.letzter))}, ${elioGpUhr(new Date(r.letzter))}`:""}</span></span>
+          <span class="s">${esc0(elioGpPlan(r))}</span><span class="elio-gpmini">${elioGpBloecke(r,"routinen").map(b=>ELIO_GP_BL[b.typ]?`<i style="--gpk:${ELIO_GP_KAT[ELIO_GP_BL[b.typ].kat][1]}" title="${esc0(ELIO_GP_BL[b.typ].name)}">${sv(ELIO_GP_BL[b.typ].ic)}</i>`:"").join("")}</span><span class="s">${!r.an?"Pausiert":f?`<span class="elio-gprot">Fällig seit ${elioGpTag(f,1)}, ${elioGpUhr(f)}</span>`:n?`Nächster Lauf: ${elioGpTag(n,1)}, ${elioGpUhr(n)}`:""}${r.letzter?` · zuletzt ${elioGpTag(new Date(r.letzter),1)}, ${elioGpUhr(new Date(r.letzter))}`:""}</span></span>
           ${f?`<button class="btn-text elio-gplos" data-elio="gplos" data-art="routinen" data-id="${r.id}">Jetzt ausführen</button>`:""}
           <button class="elio-gpsw" role="switch" aria-checked="${!!r.an}" data-elio="gpan" data-art="routinen" data-id="${r.id}" aria-label="An/Aus"><span class="schalter${r.an?" an":""}"><i></i></span></button></div>`; };
       return (R.length?`<div class="list">${R.map(zeile).join("")}</div>`:elioLeerHTML("Noch keine Routinen","Routinen laufen zu festen Zeiten – zum Beispiel jeden Morgen ein Briefing. Nimm eine Vorlage oder leg eine eigene an."))+vorl("routinen")+
