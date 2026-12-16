@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.434">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.435">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -12460,6 +12460,10 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     html:where(:not(.elio-popout)).elio-iphone.elio-seite.elio-tast .elio-panel .elio-fuss {padding-left:6px;padding-right:6px}
     /* Hinweis-Zeile statt Platzhalter (iPhone): gleitet beim Wechsel weich; weg, sobald im Feld etwas steht */
     html:where(:not(.elio-popout)).elio-iphone #elio-ein::placeholder {color:transparent}
+    /* Light Mode (Max 16.12.2026): unter dem Elio-Fenster schimmerte bei offener Tastatur die App-Farbe durch, und der Schatten des Eingabefelds
+       wurde am unteren Rand hart abgeschnitten – Hintergrund in Elio-Farbe, bei offener Tastatur darf der Schatten über den Rand */
+    html:where(:not(.elio-popout)).elio-iphone.elio-seite,html:where(:not(.elio-popout)).elio-iphone.elio-seite body {background:var(--surface)!important}
+    html:where(:not(.elio-popout)).elio-iphone.elio-seite.elio-tast #elio-panel {overflow:visible}
     html:where(:not(.elio-popout)).elio-iphone #elio-panel .elio-pill {position:relative}
     :where(html:not(.elio-popout)) #elio-panel .elio-phw {position:absolute;height:1.4em;overflow:hidden;pointer-events:none;color:var(--on-sv);transition:opacity .15s}
     :where(html:not(.elio-popout)) #elio-panel .elio-phw>span {position:absolute;left:0;right:0;top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .32s ease}
@@ -13362,7 +13366,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     let bezugTxt=""; if(ELIO.bezug&&ELIO.bezug.typ==="kunde"){ try{ const B=await elioKundenBruecke(); const d=B?await B.details(ELIO.bezug.id):null; bezugTxt=`\n\nBEZUG: Dieser Chat gehört zum Kunden „${ELIO.bezug.name}“ (kunde_id: ${ELIO.bezug.id}). Beziehe Fragen ohne anderen Bezug auf diesen Kunden. Daten aus der App:\n${d||"(nicht erreichbar)"}`; }catch(e){} }
     const WZ=elioWzListe().filter(elioWzBereit), TOOLS=WZ.map(w=>w.d), hat=n=>TOOLS.some(t=>t.name===n), werkzeuge=TOOLS.length>0, messages=[{role:"user",content}], ergebnis={aktion:null,schritte:[]};
     const tmW=hat("termin_vorschlagen"); if(tmW) await elioKalOptLaden(); const maW=hat("material_vorschlagen"); if(maW) await elioMatOptLaden();
-    const system=sys+`\n\nREAKTION: Du darfst – selten, nur wenn es wirklich passt (Dank, Lob, ein Witz, gute Nachricht) – auf die Nachricht des Mitarbeiters mit genau einem Emoji reagieren. Schreib dafür ganz an den Anfang deiner Antwort [[reaktion:EMOJI]], z. B. [[reaktion:😂]]. Bei normalen Fachfragen keine Reaktion.`+(typeof ELIO_RK_REGEL==="string"?ELIO_RK_REGEL:"")+(typeof ELIO_GU_REGEL==="string"?ELIO_GU_REGEL:"")+elioRegelnSystem()+elioPersonSystem()+elioEhrlichSystem(hat("nachschlagen"),hat)+elioSkillSystem()+(hat("verteiler_anlegen")?elioVtSystem():"")+(hat("ausgabe_erstellen")?elioAusSystem():"")+(tmW?elioTerminSystem():"")+(maW?elioMatSystem():"")+bezugTxt+((ELIO.bezug&&ELIO.bezug.typ==="kunde")||hat("kunden_suchen")?ELIO_KD_REGEL:"")+(hat("kunde_lesen")?ELIO_KD_LESEN_REGEL:""); let txtAlle="";
+    const system=sys+`\n\nREAKTION: Du darfst – selten, nur wenn es wirklich passt (Dank, Lob, ein Witz, gute Nachricht) – auf die Nachricht des Mitarbeiters mit genau einem Emoji reagieren. Schreib dafür ganz an den Anfang deiner Antwort [[reaktion:EMOJI]], z. B. [[reaktion:😂]]. Bei normalen Fachfragen keine Reaktion.\n\nANSCHLUSS: Setz ganz ans Ende jeder Antwort [[weiter: Vorschlag | Vorschlag | Vorschlag]] – zwei bis drei kurze Anschlussfragen oder nächste Schritte zum Gesprächsinhalt, so formuliert, wie der Mitarbeiter sie selbst an dich tippen würde, je höchstens 45 Zeichen, ohne Schlusspunkt, abwechslungsreich und nicht steif. Bei reinem Dank oder Gruß weglassen. Der Block wird nicht angezeigt, also nicht darauf hinweisen.`+(typeof ELIO_RK_REGEL==="string"?ELIO_RK_REGEL:"")+(typeof ELIO_GU_REGEL==="string"?ELIO_GU_REGEL:"")+elioRegelnSystem()+elioPersonSystem()+elioEhrlichSystem(hat("nachschlagen"),hat)+elioSkillSystem()+(hat("verteiler_anlegen")?elioVtSystem():"")+(hat("ausgabe_erstellen")?elioAusSystem():"")+(tmW?elioTerminSystem():"")+(maW?elioMatSystem():"")+bezugTxt+((ELIO.bezug&&ELIO.bezug.typ==="kunde")||hat("kunden_suchen")?ELIO_KD_REGEL:"")+(hat("kunde_lesen")?ELIO_KD_LESEN_REGEL:""); let txtAlle="";
     for(let runde=0;runde<12;runde++){ if(ELIO._abbr&&ELIO._abbr.signal.aborted) throw {abbruch:true,message:"Abgebrochen"};
       /* Genug Platz für große Ausgaben (Tabelle + Dokument in einem Zug): sonst bricht Elio mitten im Werkzeug ab und alles ist weg (Max 11.12.2026).
          Reicht es trotzdem nicht, wird dieselbe Runde einmal mit doppeltem Platz wiederholt. */
@@ -13383,8 +13387,9 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
         return {type:"tool_result",tool_use_id:b.id,content:JSON.stringify(out)}; })});
       if(txtAlle&&!/\n$/.test(txtAlle)) txtAlle+="\n\n"; }
     let reaktion=null; txtAlle=txtAlle.replace(/\[\[reaktion:\s*([^\]\s]{1,8})\s*\]\]\s*/g,(x,e)=>{ if(!reaktion) reaktion=e; return ""; });
+    let weiter=null; txtAlle=txtAlle.replace(/\[\[weiter:([^\]]*)\]\]\s*/g,(x,w)=>{ if(!weiter) weiter=w.split("|").map(v=>v.trim().replace(/[.。]+$/,"")).filter(v=>v&&v.length<=70).slice(0,3); return ""; });
     const txt=txtAlle.trim();
-    return {reaktion,text:txt||(ergebnis.ausgaben&&ergebnis.ausgaben.length?"Fertig – rechts im Seitenbereich.":"(leere Antwort)"),quellen:ergebnis.aktion||(ergebnis.ausgaben&&ergebnis.ausgaben.length)?[]:elioQuellen(txt,ergebnis.gelesen),aktion:ergebnis.aktion,ausgaben:ergebnis.ausgaben&&ergebnis.ausgaben.length?ergebnis.ausgaben:null,karten:ergebnis.karten&&ergebnis.karten.length?ergebnis.karten:null,schritte:ergebnis.schritte.length?ergebnis.schritte:null}; }
+    return {reaktion,weiter:weiter&&weiter.length?weiter:null,text:txt||(ergebnis.ausgaben&&ergebnis.ausgaben.length?"Fertig – rechts im Seitenbereich.":"(leere Antwort)"),quellen:ergebnis.aktion||(ergebnis.ausgaben&&ergebnis.ausgaben.length)?[]:elioQuellen(txt,ergebnis.gelesen),aktion:ergebnis.aktion,ausgaben:ergebnis.ausgaben&&ergebnis.ausgaben.length?ergebnis.ausgaben:null,karten:ergebnis.karten&&ergebnis.karten.length?ergebnis.karten:null,schritte:ergebnis.schritte.length?ergebnis.schritte:null}; }
   /* ---- Verteiler per Foto aufnehmen (09.12.2026) ----
      Elio liest Fotos von Verteiler und Beschriftung, merkt sich den Entwurf, klärt den Kunden (suchen, sonst nach Rückfrage anlegen) und legt den Verteiler an. */
   const elioVtWerkzeugeAn=()=>typeof vtAusZeilen==="function"&&typeof live==="function"&&typeof vtImpLesen==="function";
@@ -13603,13 +13608,13 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     ELIO.verlauf.push({von:"ich",text:txt,bilder:bld.length?bld:null,dateien:dat.length?dat:null,z:Date.now()}); ELIO.denkt=true; elioBody(); elioRunter(); elioDenk(true);
     DOT.tippt=false; clearTimeout(DOT.tippT); elioDotSetz();   /* Dot: nachdenken */
     const lauf=ELIO._laufNr=(ELIO._laufNr||0)+1; try{ ELIO._abbr=new AbortController(); }catch(e){ ELIO._abbr=null; }
-    const fertig=m=>{ if(lauf!==ELIO._laufNr||ELIO._gestoppt===lauf) return; m.z=Date.now(); if(ELIO._lauf&&!m.fehler) m.dauer=Math.max(1,Math.round((Date.now()-ELIO._lauf.start)/1000)); ELIO.denkt=false; elioDenk(false);
+    const fertig=m=>{ if(lauf!==ELIO._laufNr||ELIO._gestoppt===lauf) return; m.z=Date.now(); if(ELIO._lauf&&!m.fehler) m.dauer=Math.max(1,Math.round((Date.now()-ELIO._lauf.start)/1000)); ELIO.denkt=false; elioDenk(false); setTimeout(elioPhNeu,60);
       if(m.fehler) elioDotFehler(); else if(m.aktion||(m.ausgaben&&m.ausgaben.length)) elioDotAha();   /* Aha nur bei echtem Ergebnis (Verteiler angelegt, Ausgabe erstellt) */
       if(m.fehler){ elioDotSag("Hat nicht geklappt",2600); ELIO.verlauf.push(m); elioBody(); elioRunter(); elioSichern(); return; }
       m.streaming=true; m.voll=m.text; m.text=""; ELIO.streamt=true; ELIO.verlauf.push(m); elioBody(); elioRunter(); elioStream(m); elioSichern(); elioDotSetz(); };
     if(ELIO.modell==="claude"||ELIO.modell==="lokal"){ ELIO._schritt="";
       if(ELIO.modell==="claude"&&!elioClaudeKey()){ elioKeyDialog(); fertig({von:"elio",fehler:true,text:"Bitte zuerst deinen Claude-Key hinterlegen – im Modell-Menü über das Schlüsselsymbol neben „Claude“."}); return; }
-      elioClaudeAntwort(txt,bld,dat).then(r=>{ if(r.reaktion&&lauf===ELIO._laufNr){ const ich=[...ELIO.verlauf].reverse().find(x=>x.von==="ich"); if(ich) ich.reaktElio=r.reaktion; } return r; }).then(r=>fertig({von:"elio",text:r.text,quellen:r.quellen,aktion:r.aktion||null,ausgaben:r.ausgaben||null,karten:r.karten||null,schritte:r.schritte||null}))
+      elioClaudeAntwort(txt,bld,dat).then(r=>{ if(r.reaktion&&lauf===ELIO._laufNr){ const ich=[...ELIO.verlauf].reverse().find(x=>x.von==="ich"); if(ich) ich.reaktElio=r.reaktion; } return r; }).then(r=>fertig({von:"elio",text:r.text,weiter:r.weiter||null,quellen:r.quellen,aktion:r.aktion||null,ausgaben:r.ausgaben||null,karten:r.karten||null,schritte:r.schritte||null}))
         .catch(e=>fertig({von:"elio",fehler:true,text:elioFehler(e)}));
     } else if(ELIO.modell==="test"){
       const tr=elioSuche(txt);
@@ -13922,7 +13927,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     try{ elioSeiteFill(); }catch(e){} }
   function elioChatOeffnen(id){ elioSichern(); const c=ELIO.chats.find(x=>String(x.id)===String(id)); if(!c) return; const _alt=ELIO.chatId;
     ELIO.verlauf=(c.verlauf||[]).map(m=>({von:m.von,text:m.text,quellen:m.quellen,aktion:m.aktion,ausgaben:m.ausgaben,karten:m.karten,schritte:m.schritte,dauer:m.dauer,abgebrochen:m.abgebrochen,z:m.z,bew:m.bew,bewGrund:m.bewGrund,rmId:m.rmId,reakt:m.reakt,reaktElio:m.reaktElio,bilder:m.bilder,dateien:m.dateien,fehler:m.fehler,zustimmung:m.zustimmung,vorschau:m.vorschau,gu:m.gu||null}));
-    ELIO.chatId=c.id; ELIO.bezug=c.bezug||null; ELIO._bzZeigen=false; if(POP) elioSeiteWechsel(_alt,c.id); elioBezugChipNeu(); ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
+    setTimeout(()=>elioPhNeu(),60); ELIO.chatId=c.id; ELIO.bezug=c.bezug||null; ELIO._bzZeigen=false; if(POP) elioSeiteWechsel(_alt,c.id); elioBezugChipNeu(); ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
     if(!POP) elioDraw(false); elioPop(null); elioBody(); elioRunter(); elioDrawFill(); elioHistPush(String(c.id)); elioKopfFill(); elioUiSichern(); }
   function elioLeeren(){ elioWegMerk(ELIO.chats.map(c=>String(c.id))); ELIO.chats=[]; try{ localStorage.removeItem("elio_chats"); }catch(e){}
     ELIO.verlauf=[]; ELIO.chatId=null; ELIO.bilder=[]; ELIO.dateien=[]; ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
@@ -15473,7 +15478,11 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(A.text){ ein.value=A.text; ein.dispatchEvent(new Event("input")); }
     const root=document.getElementById("elio-panel")||document.body, x=document.createElement("button"); x.hidden=true; x.dataset.elio=A.elio; if(A.art) x.dataset.art=A.art; root.appendChild(x); x.click(); x.remove(); }
   /* ===== Wechselnder Platzhalter im Eingabefeld (wie bei Claude) ===== */
-  const ELIO_PH=["Womit kann ich dir helfen?","Tippe / für Befehle","Was steht heute an?","Frag nach Normen, Fristen oder Grenzwerten","Termin anlegen? Einfach sagen, wann.","Material fehlt? Schreib einfach, was du brauchst."];
+  /* Hinweise im leeren Feld (Max 16.12.2026): abwechslungsreicher, ohne Schlusspunkt. Läuft schon ein Chat, kommen stattdessen
+     die Anschlussfragen, die Elio zur letzten Antwort mitgeschickt hat ([[weiter: …]]) */
+  const ELIO_PH=["Womit kann ich dir helfen?","Tippe / für Befehle","Was steht heute an?","Frag nach Normen, Fristen oder Grenzwerten","Termin anlegen? Sag einfach wann","Material fehlt? Schreib, was du brauchst","Foto vom Verteiler? Ich les ihn aus","Leitungsquerschnitt ausrechnen lassen","Kunde gesucht? Der Name reicht","Prüfwerte unklar? Frag einfach"];
+  function elioPhListe(){ for(let i=ELIO.verlauf.length-1;i>=0;i--){ const m=ELIO.verlauf[i]; if(m.von==="elio"&&!m.lade){ return m.weiter&&m.weiter.length?m.weiter:ELIO_PH; } } return ELIO_PH; }
+  function elioPhNeu(){ const e=document.getElementById("elio-ein"); if(!e||ELIO._ausAkt||ELIO.hoert) return; const L=elioPhListe(); ELIO._phI=0; if(e.placeholder!==L[0]) e.placeholder=L[0]; }
   function elioRuhig(){ try{ return localStorage.getItem("elio_ruhig")==="1"; }catch(e){ return false; } }
   function elioRuhigAnwenden(){ document.documentElement.classList.toggle("elio-ruhig",elioRuhig()); }
   elioRuhigAnwenden();
@@ -15490,7 +15499,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     lage(); zeig(ein.placeholder,false); new MutationObserver(()=>{ lage(); zeig(ein.placeholder,true); }).observe(ein,{attributes:true,attributeFilter:["placeholder"]});
     addEventListener("resize",lage); try{ new ResizeObserver(lage).observe(pill); }catch(e){} }
   function elioPlatzhalterStart(ein){ ein.placeholder=ELIO_PH[0]; ELIO._phI=0; clearInterval(ELIO._phT); elioPhZeile(ein);
-    ELIO._phT=setInterval(()=>{ const e=document.getElementById("elio-ein"); if(!e){ clearInterval(ELIO._phT); return; } if(e.value||ELIO._ausAkt||ELIO.hoert) return; ELIO._phI=(ELIO._phI+1)%ELIO_PH.length; if(e._phz){ e.placeholder=ELIO_PH[ELIO._phI]; return; } e.classList.add("phwechsel"); setTimeout(()=>{ e.placeholder=ELIO_PH[ELIO._phI]; e.classList.remove("phwechsel"); },180); },4500); }
+    ELIO._phT=setInterval(()=>{ const e=document.getElementById("elio-ein"); if(!e){ clearInterval(ELIO._phT); return; } if(e.value||ELIO._ausAkt||ELIO.hoert) return; const L=elioPhListe(); ELIO._phI=(ELIO._phI+1)%L.length; if(e._phz){ e.placeholder=L[ELIO._phI]; return; } e.classList.add("phwechsel"); setTimeout(()=>{ e.placeholder=L[ELIO._phI]||L[0]; e.classList.remove("phwechsel"); },180); },4500); }
   function elioAusSyncBald(){ clearTimeout(ELIO._ausSyncT); ELIO._ausSyncT=setTimeout(elioAusSync,1800); }
   async function elioAusSync(){ if(ELIO._ausSyncL) { elioAusSyncBald(); return; } const A=elioAblage(); const alle=elioAusAlle();
     const offen=Object.values(alle).filter(r=>r._dirty);
@@ -19705,7 +19714,7 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
     ELIO._listening=false; if(ELIO._rec){ try{ELIO._rec.stop();}catch(e){} } elioBandStop(); ELIO.leser=null; ELIO.einst=false; ELIO._cmenu=null; ELIO.draw=false; ELIO.menu=null;
     if(document.documentElement.classList.contains("elio-seite")){ ELIO.offen=false; elioSeiteAn(false); elioMount(); return; }
     if(p)p.classList.remove("auf"); if(b)b.classList.remove("auf"); ELIO.offen=false; elioLock(false); setTimeout(elioMount,230); }
-  function elioNeu(){ elioSichern(); if(POP) elioSeiteWechsel(ELIO.chatId,null); ELIO.verlauf=[]; ELIO.chatId=null; ELIO.bezug=null; elioBezugChipNeu(); ELIO.bilder=[]; ELIO.dateien=[]; ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
+  function elioNeu(){ setTimeout(()=>elioPhNeu(),60); elioSichern(); if(POP) elioSeiteWechsel(ELIO.chatId,null); ELIO.verlauf=[]; ELIO.chatId=null; ELIO.bezug=null; elioBezugChipNeu(); ELIO.bilder=[]; ELIO.dateien=[]; ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
     if(!POP) elioDraw(false); elioPop(null); elioThumbs(); elioFiles();
     const ein=document.getElementById("elio-ein"); if(ein){ ein.value=""; ein.style.height="auto"; }
     const pill=document.getElementById("elio-pill"); if(pill)pill.classList.toggle("hat",!SR);
@@ -20214,7 +20223,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.434 · 16.12.2026";
+const APP_VERSION="1.97.435 · 16.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
