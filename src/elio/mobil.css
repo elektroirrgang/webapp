@@ -4,10 +4,8 @@
        Zusammen mit viewport interactive-widget=resizes-content sitzt die Eingabe immer sauber
        über der Tastatur – keine Slide-Animation, kein durchblitzender Hintergrund. */
     html.elio-seite,html.elio-seite body{overflow:hidden;height:100%;position:static}
-    /* Die Seite darunter darf nicht mitscrollen: die App macht sich im Home-Bildschirm-Modus um die Statusleiste höher (felder.css, html.standalone),
-       dadurch ließ sich der leere Chat schieben und bei offener Tastatur rutschte alles nach oben (Max 16.12.2026) */
-    html.elio-seite{min-height:0!important;overscroll-behavior:none}
-    html.elio-seite body{position:fixed;left:0;right:0;top:0;bottom:0;overscroll-behavior:none}
+    /* Nicht anfassen: html.standalone (felder.css) muss bildschirmhoch + Statusleiste bleiben – ohne das rechnet iOS „unten“ 48 pt zu hoch
+       (1.97.407 ausprobiert: Elio endete dann wieder 48 pt über dem Rand) */
     /* Vorschau angehängter Dateien (#pv, mit Menü/Scrim) darf nicht mit ausgeblendet werden (Max 13.12.2026: Tippen auf eine Datei tat mobil nichts) */
     html.elio-seite body>*:not(#elio-root):not(#fwPop):not(#fwBg):not(#pv):not(#elio-dlg):not(#elio-dscrim){display:none!important}
     html.elio-seite body.pv-elio>#scrim,html.elio-seite body.pv-elio>#menu{display:revert!important}

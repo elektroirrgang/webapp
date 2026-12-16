@@ -592,7 +592,8 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
         U.map(([x,d])=>x+" "+Math.round(d.getBoundingClientRect().height)).join(" · ")+" · fixed "+R(fix),
         `panel ${R(p)} · pad ${p&&p.style.paddingBottom||"0"}`,
         `seitenleiste ${R(document.getElementById("elio-draw"))} · fuß ${R(document.querySelector("#elio-panel .elio-fuss"))}`,
-        `body ${getComputedStyle(document.body).position} top ${document.body.style.top||"0"} · gesperrt ${document.documentElement.classList.contains("elio-locked")?"ja":"nein"}`].join("\n"); };
+        `body ${getComputedStyle(document.body).position} top ${document.body.style.top||"0"} · html ${Math.round(document.documentElement.getBoundingClientRect().top)}/${document.documentElement.scrollHeight} · tast ${document.documentElement.classList.contains("elio-tast")?"ja":"nein"}`,
+        `fokus ${(document.activeElement&&document.activeElement.id)||(document.activeElement&&document.activeElement.tagName)||"–"} · kopf ${R(document.querySelector("#elio-panel .elio-kopf"))}`].join("\n"); };
     tick(); h._t=setInterval(tick,400); }
   function elioSenden(txt,frei){ txt=String(txt||"").trim(); const bld=ELIO.bilder.slice(), dat=ELIO.dateien.slice();
     if(/^\/ansicht$/i.test(txt)&&!bld.length&&!dat.length){ elioMessAnzeige(); const e=document.getElementById("elio-ein"); if(e){ e.value=""; e.dispatchEvent(new Event("input",{bubbles:true})); } return; }

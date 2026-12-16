@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.407">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.408">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7554,7 +7554,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.407 · 16.12.2026";
+const APP_VERSION="1.97.408 · 16.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -16900,10 +16900,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
        Zusammen mit viewport interactive-widget=resizes-content sitzt die Eingabe immer sauber
        über der Tastatur – keine Slide-Animation, kein durchblitzender Hintergrund. */
     html:where(:not(.elio-popout)).elio-seite,html:where(:not(.elio-popout)).elio-seite body {overflow:hidden;height:100%;position:static}
-    /* Die Seite darunter darf nicht mitscrollen: die App macht sich im Home-Bildschirm-Modus um die Statusleiste höher (felder.css, html.standalone),
-       dadurch ließ sich der leere Chat schieben und bei offener Tastatur rutschte alles nach oben (Max 16.12.2026) */
-    html:where(:not(.elio-popout)).elio-seite {min-height:0!important;overscroll-behavior:none}
-    html:where(:not(.elio-popout)).elio-seite body {position:fixed;left:0;right:0;top:0;bottom:0;overscroll-behavior:none}
+    /* Nicht anfassen: html.standalone (felder.css) muss bildschirmhoch + Statusleiste bleiben – ohne das rechnet iOS „unten“ 48 pt zu hoch
+       (1.97.407 ausprobiert: Elio endete dann wieder 48 pt über dem Rand) */
     /* Vorschau angehängter Dateien (#pv, mit Menü/Scrim) darf nicht mit ausgeblendet werden (Max 13.12.2026: Tippen auf eine Datei tat mobil nichts) */
     html:where(:not(.elio-popout)).elio-seite body>*:not(#elio-root):not(#fwPop):not(#fwBg):not(#pv):not(#elio-dlg):not(#elio-dscrim) {display:none!important}
     html:where(:not(.elio-popout)).elio-seite body.pv-elio>#scrim,html:where(:not(.elio-popout)).elio-seite body.pv-elio>#menu {display:revert!important}
@@ -17945,7 +17943,8 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
         U.map(([x,d])=>x+" "+Math.round(d.getBoundingClientRect().height)).join(" · ")+" · fixed "+R(fix),
         `panel ${R(p)} · pad ${p&&p.style.paddingBottom||"0"}`,
         `seitenleiste ${R(document.getElementById("elio-draw"))} · fuß ${R(document.querySelector("#elio-panel .elio-fuss"))}`,
-        `body ${getComputedStyle(document.body).position} top ${document.body.style.top||"0"} · gesperrt ${document.documentElement.classList.contains("elio-locked")?"ja":"nein"}`].join("\n"); };
+        `body ${getComputedStyle(document.body).position} top ${document.body.style.top||"0"} · html ${Math.round(document.documentElement.getBoundingClientRect().top)}/${document.documentElement.scrollHeight} · tast ${document.documentElement.classList.contains("elio-tast")?"ja":"nein"}`,
+        `fokus ${(document.activeElement&&document.activeElement.id)||(document.activeElement&&document.activeElement.tagName)||"–"} · kopf ${R(document.querySelector("#elio-panel .elio-kopf"))}`].join("\n"); };
     tick(); h._t=setInterval(tick,400); }
   function elioSenden(txt,frei){ txt=String(txt||"").trim(); const bld=ELIO.bilder.slice(), dat=ELIO.dateien.slice();
     if(/^\/ansicht$/i.test(txt)&&!bld.length&&!dat.length){ elioMessAnzeige(); const e=document.getElementById("elio-ein"); if(e){ e.value=""; e.dispatchEvent(new Event("input",{bubbles:true})); } return; }
