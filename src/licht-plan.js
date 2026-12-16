@@ -106,9 +106,9 @@ function lichtView(){ if(typeof PW_PROG_K!=="undefined"&&PW_PROG_K==="licht") do
 
 /* ---- Three.js nachladen ---- */
 function lichtThree(cb){ if(window.THREE){cb();return;} LICHT._warte.push(cb); if(LICHT._laedt)return; LICHT._laedt=true;
-  const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+  const s=document.createElement("script"); s.src=new URL("../vendor/three-0.128.0.min.js",document.baseURI).href;   /* G8: eigener Server statt cdnjs */
   s.onload=()=>{ LICHT._laedt=false; const w=LICHT._warte.slice(); LICHT._warte=[]; w.forEach(f=>{try{f();}catch(e){console.error(e);}}); };
-  s.onerror=()=>{ LICHT._laedt=false; LICHT._warte=[]; const b=document.getElementById("lichtB"); if(b)b.insertAdjacentHTML("beforeend",'<p style="color:#fff;padding:24px;max-width:420px">Das 3D-Modul konnte nicht geladen werden – dafür ist eine Internetverbindung nötig.</p>'); };
+  s.onerror=()=>{ LICHT._laedt=false; LICHT._warte=[]; const b=document.getElementById("lichtB"); if(b)b.insertAdjacentHTML("beforeend",'<p style="color:#fff;padding:24px;max-width:420px">Das 3D-Modul konnte nicht geladen werden. Bitte die Seite neu laden.</p>'); };
   document.head.appendChild(s);
 }
 

@@ -173,8 +173,8 @@ function legEcZeile(L){ const P=legEcheckDaten(L), hand=!!L.echeckNaechste;
 function legAbschlussKarte(L){ const E=legE(L), nSk=E.filter(e=>e.art==="sk").length, offen=E.filter(e=>legOffen(e)).length;
   const v=L._geb&&(vtGeb(L._geb)||{verteiler:[]}).verteiler.find(x=>x.id===L._v), qrOk=!L._geb||!!(v&&v.qr), pdf=legPdfLetzte(L);
   const schritt=(ok,t,s,act,kt,attr)=>`<div class="leg-ab-s${ok?" ok":""}"><span class="leg-ab-p" aria-hidden="true"></span><span class="lt"><b>${t}</b><small>${s}</small></span>${act&&!ok?`<button type="button" class="btn-text" data-act="${act}"${attr||""}>${kt}</button>`:""}</div>`;
-  if(L.fertig) return `<section class="card leg-ab-k fertig"><h3>Abgeschlossen</h3>
-      <p class="meta">${pdf?`Legende als PDF vom ${esc(ecDatum(pdf.datum))} liegt in der Bibliothek beim Kunden.`:"Noch keine PDF in der Bibliothek."} Der Verteiler ist gegen versehentliches Ändern gesperrt.</p>
+  if(L.fertig) return `<section class="card leg-ab-k fertig"><h3>Legende abgeschlossen</h3>
+      <p class="meta">${pdf?`Legende als PDF vom ${esc(ecDatum(pdf.datum))} liegt in der Bibliothek beim Kunden.`:"Die Legende liegt noch nicht als PDF in der Bibliothek."} Der Verteiler ist gegen versehentliches Ändern gesperrt.</p>
       <div class="leg-ab-kn">${pdf&&typeof bbOeffnen==="function"?`<button type="button" class="btn-tonal" data-act="legPdfAuf" data-id="${esc(pdf.id)}">${icon("pdf")}PDF öffnen</button>`:""}<button type="button" class="btn-tonal" data-act="legPdf">${icon("pdf")}PDF neu erstellen</button><button type="button" class="btn-text" data-act="legFertig" data-v="0">${icon("edit")}Wieder bearbeiten</button></div></section>`;
   return `<section class="card leg-ab-k"><h3>Abschließen</h3>
     <div class="leg-ab-l">
@@ -197,7 +197,7 @@ function legUvKarte(L){ if(typeof uvZeichnung!=="function") return ""; const Z=u
   const zst=B.bestand?`Bestand${bjText(B.baujahr)?" · "+bjText(B.baujahr):""}`:"Neu gesetzt";
   return `<section class="card zs-karte zs-k-schrank"><h3>Verteiler</h3>
     <div class="zs-kopf">${foto?`<span class="zs-kfoto"><img src="${esc(foto)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>`:""}<span class="zs-kt"><b>${esc(name)}</b><small>${esc(kurz)}</small><span class="zs-chip${B.bestand?" bst":""}">${esc(zst)}</span></span></div>
-    <div class="qa-row zs-qa">${zu?"":`<button type="button" class="qa" data-act="uvTyp"><span class="qa-ic">${icon("vtKasten")}</span><span>Modell wechseln</span></button><button type="button" class="qa" data-act="uvBestand"><span class="qa-ic">${icon(B.bestand?"edit":"add")}</span><span>${B.bestand?"Bestand":"Neu / Bestand"}</span></button>`}<button type="button" class="qa${bild?" an":""}" data-act="legBildUm" aria-expanded="${bild}"><span class="qa-ic">${icon(bild?"close":"zsSchrank")}</span><span>${bild?"Bild zu":"Verteilerbild"}</span></button></div>
+    <div class="qa-row zs-qa">${zu?"":`<button type="button" class="qa" data-act="uvTyp"><span class="qa-ic">${icon("vtKasten")}</span><span>Modell wechseln</span></button><button type="button" class="qa" data-act="uvBestand"><span class="qa-ic">${icon(B.bestand?"edit":"add")}</span><span>${B.bestand?"Bestand":"Neu / Bestand"}</span></button>`}<button type="button" class="qa${bild?" an":""}" data-act="legBildUm" aria-expanded="${bild}"><span class="qa-ic">${icon(bild?"close":"zsSchrank")}</span><span>${bild?"Bild ausblenden":"Verteilerbild"}</span></button></div>
     ${bild?`<div class="zs-bild zs-bildbox">${Z.svg}</div>`:""}
     ${Z.ueber?`<p class="ec-hinweis">${icon("warn")}<span>${Z.ueber===1?"Eine Reihe passt":`${Z.ueber} Reihen passen`} nicht mehr in den Verteiler – größeres Modell wählen.</span></p>`:""}
     ${frei?`<div class="leg-vopt"><span class="leg-o"><span>Reihen</span>${[1,2,3,4,5,6,7,...(n>7?[n]:[])].map(v=>chip("legOpt","reihen",v,v,n===v)).join("")}</span>

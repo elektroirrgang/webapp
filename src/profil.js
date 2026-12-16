@@ -474,7 +474,6 @@ function datenschutzView(){
       <li><b>Umgebung beim Kunden</b> (Karte auf der Kundenseite: Feuerwehr, Krankenhaus, Tankstellen …): Photon (komoot GmbH) und Overpass-Server der OpenStreetMap-Gemeinschaft (overpass-api.de, overpass.kumi.systems, overpass.private.coffee) – übertragen werden nur die Koordinaten des Standorts, kein Kundenname.</li>
       <li><b>Wetter</b> (Übersicht): Bright Sky (Daten des Deutschen Wetterdienstes) – übertragen wird der ungefähre Ort des Betriebs bzw. der Baustelle.</li>
       <li><b>Spracheingabe</b> (Mikrofon-Knopf): Es arbeitet die Spracherkennung des Browsers bzw. Betriebssystems. Je nach Gerät verarbeitet Google (Chrome, Android) oder Apple (iPad, iPhone) die Aufnahme, teils auf deren Servern. Deshalb keine Gesundheits- oder Bankdaten von Kunden diktieren.</li>
-      <li><b>3D-Ansicht der Lichtplanung</b> (Gebäudetechnik): Das 3D-Programm (three.js) wird von cdnjs (Cloudflare) geladen.</li>
       <li><b>Wünsche zusammenführen</b> (nur am PC, nur auf Knopfdruck): Das Sprachmodell wird einmalig von jsDelivr und Hugging Face geladen und läuft danach auf dem Gerät; die Texte der Wünsche verlassen das Gerät nicht.</li>
 </ul>
     <p>Rechtsgrundlage ist jeweils Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an funktionierenden Karten, Adressen und Wetterangaben). Die Info-Seiten hinter den QR-Aufklebern sind öffentlich und haben eigene Hinweise (webapp.elektro-irrgang.de/recht/); nur dort gibt es eine Geschwindigkeitsmessung über Cloudflare.</p>

@@ -864,8 +864,8 @@ body.sf-an nav.navbar.navbar{padding-bottom:200px!important}
 .ml-seite .ml-liste{max-height:none!important;overflow:visible!important;padding:0}
 .ml-seite .ml-leer{padding:56px 16px}
 .ml-seite .ml-fuss{padding:10px 4px}
-.sf-ic .sf-n{position:absolute;top:-7px;right:-9px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--primary);color:#fff;font-size:11px;box-shadow:0 0 0 2px var(--sc-low)}
-.sf-z.an .sf-ic .sf-n{background:var(--primary);color:#fff;box-shadow:0 0 0 2px var(--sec-c)}
+.sf-ic .sf-n{position:absolute;top:-7px;right:-9px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--fab);color:#fff;font-size:11px;box-shadow:0 0 0 2px var(--sc-low)}
+.sf-z.an .sf-ic .sf-n{background:var(--fab);color:#fff;box-shadow:0 0 0 2px var(--sec-c)}
 /* PC-Seitenleiste: alle Symbole auf einer Linie (Mitte 38 px), das Profilbild ringsum gleich weit vom Rand seiner Pille (10 px) */
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){ :root body nav.navbar.navbar .nav-item{padding:0 6px 0 14px!important} }
 .ma-ruf{font-weight:500;color:var(--on-sv)}

@@ -1,5 +1,6 @@
 /* ===== Pläne: Start, eigene Oberfläche, Verteilerplan (29.11.2026) ===== */
 .pw-start{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:880px}
+@media (min-width:1024px){.pw-start{max-width:1180px;grid-template-columns:repeat(2,minmax(0,1fr))}.pw-start>.pw-fuss{grid-column:1/-1}}   /* G3: am PC volle Breite wie die anderen Seiten */
 .pw-kachel{min-width:0}.pw-kt b{overflow-wrap:anywhere}
 .pw-kachel{display:flex;align-items:center;gap:18px;min-height:112px;padding:18px 18px 18px 20px;border:0;border-radius:24px;background:var(--sc-low);color:var(--on-surface);font:inherit;text-align:left;cursor:pointer}
 .pw-kachel>.ic:last-child{width:24px;height:24px;color:var(--on-sv);flex:none}

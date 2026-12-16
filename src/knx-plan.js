@@ -272,7 +272,7 @@ function kxGebView(g){ const W=kxgBaum(g); if(!W.kinder.length) return kxRaeumeV
   const baum=`<nav class="kxg-baum" role="tree" aria-label="Gebäude">${kxgKnoten(W,0,n.k)}</nav>`;
   const B=n.D.filter(d=>kxTyp(d.typ).bus), L=kxLinienKurz(kxLinienSort(g).filter(l=>n.D.some(d=>(l.raeume||[]).includes(d.raumId)))).split(", ").filter(x=>x!=="keine Linie");
   const kopf=`<div class="kxg-kopf"><div class="kxg-pfad">${pfad.map((p,i)=>i<pfad.length-1?`<button type="button" data-act="kxgSel" data-v="${esc(p.k)}">${esc(p.t)}</button><span>›</span>`:`<b>${esc(p.t)}</b>`).join("")}</div>
-    <div class="kxg-zahlen"><span><b>${n.D.length}</b>Geräte</span><span><b>${B.length}</b>Busgeräte</span><span><b>${B.filter(d=>kxPA(g,d)).length}</b>mit Adresse</span><span><b>${n.D.filter(d=>d.prog).length}</b>programmiert</span><span><b>${n.D.filter(kxFertig).length}</b>fertig</span>${L.length?`<span class="breit"><b>${esc(L.join(", "))}</b>Linie${L.length>1?"n":""}</span>`:""}</div></div>`;
+    <div class="kxg-zahlen"><span><b>${n.D.length}</b>Geräte</span><span><b>${B.length}</b>Busgeräte</span><span><b>${B.filter(d=>kxPA(g,d)).length}</b>mit Adresse</span><span><b>${B.filter(d=>d.prog).length}</b>programmiert</span><span><b>${n.D.filter(kxFertig).length}</b>fertig</span>${L.length?`<span class="breit"><b>${esc(L.join(", "))}</b>Linie${L.length>1?"n":""}</span>`:""}</div></div>`;
   let rechts;
   if(n.typ==="raum") rechts=kxRaumView(g,n.r.id);
   else { const grp=new Map(); n.D.forEach(d=>{ if(!grp.has(d.raumId)) grp.set(d.raumId,[]); grp.get(d.raumId).push(d); });

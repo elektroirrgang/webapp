@@ -273,13 +273,13 @@
       if(p==="dtfilter"){ ELIO._dtFilter=v&&elioDtFilter(r)!==v?{r:r.id,v}:null; elioDtNeu(r); return; }
       if(p==="dtqauf"){ if(elioAusGet(v)) elioAusOeffnen(v); return; }
       if(p==="dtwerte"){ const s=r.id+"/"+v; ELIO._dtWerte=ELIO._dtWerte||{}; ELIO._dtWerte[s]=!ELIO._dtWerte[s]; elioDtNeu(r); return; }
-      if(p==="dtbeispiel"){ elioDtAendern(r,D=>{ Object.assign(D,elioDtBeispiel()); }); if(r.titel==="Unbenannt"){ r.titel="Beispiel-Dashboard"; elioAusSpeichern(r); elioAusKartenNeu(r); elioDtNeu(r); } return; }
+      if(p==="dtbeispiel"){ elioDtAendern(r,D=>{ Object.assign(D,elioDtBeispiel()); }); if(r.titel==="Unbenannt"||r.autoTitel){ delete r.autoTitel; r.titel="Beispiel-Dashboard"; elioAusSpeichern(r); elioAusKartenNeu(r); elioDtNeu(r); } return; }
       if(p==="dtrewahl"){ const [kid,f,val]=v.split("|"); elioDtAendern(r,D=>{ const k=D.karten.find(x=>x.id===kid); if(!k) return false; k.werte=Object.assign({},k.werte,{[f]:+val}); }); return; }
       if(p==="dtneu"&&v.startsWith("rechner|")){ elioDtAendern(r,D=>{ const k=elioDtKNorm({art:"rechner",rechner:v.split("|")[1],titel:""},D.karten); D.karten.push(k); ELIO._dtSel={r:r.id,k:k.id}; }); return; }
       if(p==="dtneu"){ const [art,id]=v.split("|"); elioDtAendern(r,D=>{ const q=id&&elioAusGet(id), k=elioDtKNorm({art,titel:art==="text"?"Notiz":q?(art==="zahl"?"":q.titel):"",tabelle:id||"",breit:art!=="zahl"},D.karten);
           if(art==="zahl"&&q){ const S=elioDtSpalten(q); k.spalte=S[0]||""; k.funktion="summe"; k.titel=S[0]?`Summe ${S[0]}`:"Kennzahl"; }
           D.karten.push(k); ELIO._dtSel={r:r.id,k:k.id}; }); return; }
-      if(p==="dtwerteneu"){ const t=elioAusNeu("tabelle",r.titel==="Unbenannt"?"Werte":r.titel+" – Werte",{zeilen:[["Bezeichnung","Wert"]]},false);
+      if(p==="dtwerteneu"){ const t=elioAusNeu("tabelle",r.titel==="Unbenannt"||r.autoTitel?"Werte":r.titel+" – Werte",{zeilen:[["Bezeichnung","Wert"]]},false);
         const D=elioDtNorm(r.inhalt); D.karten.push(elioDtKNorm({art:"diagramm",titel:"",tabelle:t.id,breit:true},D.karten)); r.inhalt=D; elioAusSpeichern(r); elioAusOeffnen(t.id); return; }
       const sk=elioDtSel(r); if(!sk) return;
       if(p==="dtfarbe"){ const k0=elioDtNorm(r.inhalt).karten.find(x=>x.id===sk); if(!k0||typeof farbWahl!=="function") return; const an=document.querySelector('.elio-pille [data-m="dtfarben"]');

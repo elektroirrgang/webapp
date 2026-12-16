@@ -116,8 +116,9 @@ function afFotos(k,a,ro){ const ids=a.fotos[k]||[];
   return `<div class="af-fotos">${ids.map(id=>{ const src=fotoCache.get(id); return src?`<button class="foto" data-act="afFotoZeig" data-k="${k}" data-id="${id}" aria-label="Foto ansehen"><img src="${src}" alt=""></button>`:`<div class="foto leer">${icon("sync")}</div>`; }).join("")}
     ${!ro&&ids.length<AF_FOTO_MAX?`<button class="foto leer" data-act="afFoto" data-k="${k}" aria-label="Foto aufnehmen">${icon("cam")}</button>`:""}</div>`; }
 function aufnahmeView(b){
-  const a=afDaten(b), v=a.v, ro=!canEdit(b), [n,m]=afGesamt(b), k=kundeOf(b.kundeId), s=ortVon(b);
+  const a=afDaten(b), v=a.v, ro=!canEdit(b), k=kundeOf(b.kundeId), s=ortVon(b);
   if(!v.datum&&!ro){ v.datum=today(); v.von=v.von||who().name; if(s&&s.ansprech&&!v.ansprech) v.ansprech=s.ansprech; }
+  const [n,m]=afGesamt(b);   /* B1: erst nach dem Vorbelegen zählen, sonst passt die Kopfzeile nicht zu den Karten */
   let h=`<div class="af-kopf"><div class="af-bar"><i style="width:${m?Math.round(n/m*100):0}%"></i></div><span>${n} von ${m} Angaben</span>
     ${a.pdf&&a.pdf.length?`<span class="af-pdfinfo">${icon("folder")}Zuletzt gespeichert ${esc(new Date(a.pdf[a.pdf.length-1].at).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"}))}</span>`:""}</div>`;
   h+=`<div class="af-grid">`;

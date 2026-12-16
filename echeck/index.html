@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.460">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.461">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -1968,8 +1968,8 @@ body.sf-an nav.navbar.navbar{padding-bottom:200px!important}
 .ml-seite .ml-liste{max-height:none!important;overflow:visible!important;padding:0}
 .ml-seite .ml-leer{padding:56px 16px}
 .ml-seite .ml-fuss{padding:10px 4px}
-.sf-ic .sf-n{position:absolute;top:-7px;right:-9px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--primary);color:#fff;font-size:11px;box-shadow:0 0 0 2px var(--sc-low)}
-.sf-z.an .sf-ic .sf-n{background:var(--primary);color:#fff;box-shadow:0 0 0 2px var(--sec-c)}
+.sf-ic .sf-n{position:absolute;top:-7px;right:-9px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--fab);color:#fff;font-size:11px;box-shadow:0 0 0 2px var(--sc-low)}
+.sf-z.an .sf-ic .sf-n{background:var(--fab);color:#fff;box-shadow:0 0 0 2px var(--sec-c)}
 /* PC-Seitenleiste: alle Symbole auf einer Linie (Mitte 38 px), das Profilbild ringsum gleich weit vom Rand seiner Pille (10 px) */
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){ :root body nav.navbar.navbar .nav-item{padding:0 6px 0 14px!important} }
 .ma-ruf{font-weight:500;color:var(--on-sv)}
@@ -4547,6 +4547,7 @@ body.vff-an{overflow:hidden}
 
 /* ===== Pläne: Start, eigene Oberfläche, Verteilerplan (29.11.2026) ===== */
 .pw-start{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:880px}
+@media (min-width:1024px){.pw-start{max-width:1180px;grid-template-columns:repeat(2,minmax(0,1fr))}.pw-start>.pw-fuss{grid-column:1/-1}}   /* G3: am PC volle Breite wie die anderen Seiten */
 .pw-kachel{min-width:0}.pw-kt b{overflow-wrap:anywhere}
 .pw-kachel{display:flex;align-items:center;gap:18px;min-height:112px;padding:18px 18px 18px 20px;border:0;border-radius:24px;background:var(--sc-low);color:var(--on-surface);font:inherit;text-align:left;cursor:pointer}
 .pw-kachel>.ic:last-child{width:24px;height:24px;color:var(--on-sv);flex:none}
@@ -11942,6 +11943,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-tbfxf span{width:100%}.elio-tbfxf small{margin:0!important;padding:0!important;text-align:left;font-size:12px;color:var(--on-sv,#4A4D55);line-height:1.35;white-space:normal}
     .elio-tbfxf code{font-size:11.5px}.elio-tbfxf em{font-style:normal}
     .elio-tbfxel{background:color-mix(in srgb,#15A34A 12%,transparent);margin:0 0 4px}
+    /* E4: im schmalen Seitenbereich bleiben „CSV“ und „Excel“ als Text stehen – sonst zwei gleiche Download-Symbole nebeneinander */
+    @container (max-width:520px){ .elio-akn[data-elio="tbcsv"] span,.elio-akn[data-elio="tbxlsx"] span{display:inline} .elio-akn[data-elio="tbcsv"] svg,.elio-akn[data-elio="tbxlsx"] svg{display:none} }
     /* Beitrags-Werkstatt (Handbuch und Normen mit Elio) – nutzt die Grundformen des Berichtshefts (elio-bh*) */
     .elio-wk .elio-bhknopf{background:var(--erot,#E11D2F);color:#fff}
     .elio-wk .elio-bhlink{color:var(--erot,#E11D2F)}
@@ -11990,6 +11993,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     .elio-wbw .zg-flaeche .zg-karte{top:12px!important;bottom:auto!important;width:150px!important;height:100px!important}
     .elio-wbw .zg-zoom{bottom:auto!important;top:60px}
     .elio-wbw{border-radius:0!important}
+    /* E5: im schmalen Seitenbereich rutschen die Farben in eine eigene Zeile, statt rechts abgeschnitten zu werden */
+    .elio-wbw .zg-opt{flex-wrap:wrap;justify-content:center;row-gap:4px;border-radius:18px;white-space:normal;width:max-content}
+    .elio-wbw .zg-opt .zg-farben{flex:0 0 100%;flex-wrap:wrap;justify-content:center;overflow:visible;max-width:none}
     /* Werkzeugleiste unten (wie Claude) */
     .elio-pille{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:2px;padding:4px;border-radius:14px;background:var(--surface,#fff);box-shadow:0 6px 22px rgba(0,0,0,.14),0 1px 3px rgba(0,0,0,.08);max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}
     .elio-pk{height:34px;min-width:34px;padding:0 7px;border:0;border-radius:9px;background:transparent;color:var(--on-surface,#1b1b1f);display:flex;align-items:center;justify-content:center;gap:1px;cursor:pointer;flex:none;font:600 13px var(--font,system-ui,sans-serif)}
@@ -14588,7 +14594,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
         ${z("wahlauf\" data-k=\"theme",sv(I_THEME),"Darstellung",ELIO_THEMES.find(x=>x[0]===elioThemeGet())[1])}
         ${z("wahlauf\" data-k=\"text",sv(I_TXTGR),"Textgröße",ELIO_TXT.find(x=>x[0]===elioTxtGet())[1]+" · für alle Apps auf diesem Gerät")}</div>
       <div class="elio-esek">KI</div><div class="elio-egr">
-        ${verb?z("modsel",DOTS,"KI-Modell",mod.name+" · "+mod.sub):z("verbinden2",PLUG,"KI verbinden","Noch nicht verbunden")}
+        ${verb?z("modsel",DOTS,"KI-Modell",[mod.name,mod.sub].filter(Boolean).join(" · ")):z("verbinden2",PLUG,"KI verbinden","Noch nicht verbunden")}
         ${z("sprechtest",SPK,"Sprachausgabe testen","Kurzer Satz über den Lautsprecher","")}</div>
       <div class="elio-esek">Dieses Gerät</div><div class="elio-egr">
         ${z("gname",sv(I_PC),"Gerätename",elioGeraet())}</div>
@@ -14722,7 +14728,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     return `<div class="elio-einst elio-einstpop" id="elio-einst"><div class="elio-epkopf">${elioEpZur()}<b>Einstellungen</b></div><div class="elio-epinh"><div class="narrow konto-s">
       ${elioSyncKarteHTML()}
       ${sek("Darstellung",aZ("wahlauf",  "theme","Darstellung",ELIO_THEMES.find(x=>x[0]===elioThemeGet())[1],' data-k="theme"')+aZ("wahlauf","einTxt","Textgröße",ELIO_TXT.find(x=>x[0]===elioTxtGet())[1]+" · für alle Apps auf diesem Gerät",' data-k="text"')+`<div class="li" role="switch" tabindex="0" aria-checked="${elioRuhig()}" data-elio="ruhigum"><span class="av">${aic("tune")}</span><span class="lt"><span class="h">Bewegung reduzieren</span><span class="s">Keine Animationen, der Dot steht still</span></span><span class="schalter${elioRuhig()?" an":""}" aria-hidden="true"><i></i></span></div>`)}
-      ${sek("Elio",aZ("wahlauf","tune","KI-Modell",mod.name+" · "+mod.sub,' data-k="modell"')+aZ("sprechfrage","lautsp","Sprachausgabe testen","Elio sagt einen kurzen Satz über den Lautsprecher")+aZ("leerenfrage","del","Verlauf löschen","Alle Chats – auf allen Geräten"))}
+      ${sek("Elio",aZ("wahlauf","tune","KI-Modell",[mod.name,mod.sub].filter(Boolean).join(" · "),' data-k="modell"')+aZ("sprechfrage","lautsp","Sprachausgabe testen","Elio sagt einen kurzen Satz über den Lautsprecher")+aZ("leerenfrage","del","Verlauf löschen","Alle Chats – auf allen Geräten"))}
       ${sek("Dieses Gerät",aZ("gnamedlg","pc","Gerätename",elioGeraet()))}
       ${elioEntw()?sek("Für Entwickler",aZ("wzseite","tune","Werkzeuge und Skills","Was Elio kann, wer es darf, eigene Anleitungen")):""}
       <div class="sec-lbl">Info</div><section class="info-k"><img class="info-ic" src="/bilder/elio/helm-neo-icon.png" alt=""><div class="info-t"><b>${esc0(NAME)}</b><small id="elio-ever">Version ${esc0(ver||ELIO._ver||"")}</small></div></section>
@@ -14957,7 +14963,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     ["bad",/^(mängel|mit mängeln|defekt|nicht bestanden|überfällig|fehlt)$/i],["open",/^(offen|geplant|neu)$/i]];
   function elioStatusPill(c){ const t=String(c||"").replace(/\*\*/g,"").trim(); if(!t||t.length>24) return ""; const s=ELIO_STATUS.find(x=>x[1].test(t));
     return s?`<span class="pill ${s[0]}">${esc0(t.charAt(0).toUpperCase()+t.slice(1))}</span>`:""; }
-  function elioAbsatz0(t){ const inl=x=>elioIndex(esc0(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>"));
+  function elioAbsatz0(t){ const inl=x=>elioIndex(esc0(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\[([^\]]+)\]\((https?:\/\/[^)\s"<>]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>'));   /* E8: Markdown-Links als echte Links */
     const Z=String(t||"").replace(/\r/g,"").split("\n"); let h="", p=[]; const L=[];   /* L: offene Listen [{typ,ein}] */
     const pzu=()=>{ if(p.length){ h+=`<p>${p.map(inl).join("<br>")}</p>`; p=[]; } };
     const lzu=bis=>{ while(L.length>bis){ h+=`</li></${L.pop().typ}>`; } };
@@ -15916,6 +15922,9 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   function elioAusNeu(art,titel,inhalt,offen,von){ if(!elioModulVon(art)) return null; if(!ELIO.chatId) ELIO.chatId="c"+Date.now();
     const rec={id:elioAusNeuId(),art,titel:String(titel||"").trim()||"Unbenannt",chatId:ELIO.chatId,erstellt:Date.now(),inhalt:inhalt||elioAusDefault(art)};
     elioAusSpeichern(rec,von||"hand"); if(offen!==false&&POP) elioAusOeffnen(rec.id); return rec; }
+  /* E2: neue Ausgaben unterscheidbar benennen – „Tabelle 1“, „Tabelle 2“ … statt lauter „Unbenannt“ */
+  function elioAusNeuTitel(art){ const m=elioModulVon(art), nm=(m&&m.name)||"Unbenannt", A=Object.values(elioAusAlle()).filter(r=>r.art===art);
+    let n=A.length+1; while(A.some(r=>r.titel===nm+" "+n)) n++; return nm+" "+n; }
   function elioAusOeffnen(id){ const r=elioAusGet(id); if(!r) return; if(!POP){ if(typeof toast==="function") toast("Öffnet am PC im Elio-Fenster"); return; }
     elioSeiteAuf({typ:"aus",aid:id,titel:r.titel,art:r.art,key:"aus-"+id}); }
   function elioAusLoeschen(id){ const r=elioAusGet(id); if(!r) return; delete elioAusAlle()[id]; elioAusLokal(); (ELIO._ausWeg=ELIO._ausWeg||[]).push(id); elioAusSyncBald();
@@ -17028,13 +17037,13 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       if(p==="dtfilter"){ ELIO._dtFilter=v&&elioDtFilter(r)!==v?{r:r.id,v}:null; elioDtNeu(r); return; }
       if(p==="dtqauf"){ if(elioAusGet(v)) elioAusOeffnen(v); return; }
       if(p==="dtwerte"){ const s=r.id+"/"+v; ELIO._dtWerte=ELIO._dtWerte||{}; ELIO._dtWerte[s]=!ELIO._dtWerte[s]; elioDtNeu(r); return; }
-      if(p==="dtbeispiel"){ elioDtAendern(r,D=>{ Object.assign(D,elioDtBeispiel()); }); if(r.titel==="Unbenannt"){ r.titel="Beispiel-Dashboard"; elioAusSpeichern(r); elioAusKartenNeu(r); elioDtNeu(r); } return; }
+      if(p==="dtbeispiel"){ elioDtAendern(r,D=>{ Object.assign(D,elioDtBeispiel()); }); if(r.titel==="Unbenannt"||r.autoTitel){ delete r.autoTitel; r.titel="Beispiel-Dashboard"; elioAusSpeichern(r); elioAusKartenNeu(r); elioDtNeu(r); } return; }
       if(p==="dtrewahl"){ const [kid,f,val]=v.split("|"); elioDtAendern(r,D=>{ const k=D.karten.find(x=>x.id===kid); if(!k) return false; k.werte=Object.assign({},k.werte,{[f]:+val}); }); return; }
       if(p==="dtneu"&&v.startsWith("rechner|")){ elioDtAendern(r,D=>{ const k=elioDtKNorm({art:"rechner",rechner:v.split("|")[1],titel:""},D.karten); D.karten.push(k); ELIO._dtSel={r:r.id,k:k.id}; }); return; }
       if(p==="dtneu"){ const [art,id]=v.split("|"); elioDtAendern(r,D=>{ const q=id&&elioAusGet(id), k=elioDtKNorm({art,titel:art==="text"?"Notiz":q?(art==="zahl"?"":q.titel):"",tabelle:id||"",breit:art!=="zahl"},D.karten);
           if(art==="zahl"&&q){ const S=elioDtSpalten(q); k.spalte=S[0]||""; k.funktion="summe"; k.titel=S[0]?`Summe ${S[0]}`:"Kennzahl"; }
           D.karten.push(k); ELIO._dtSel={r:r.id,k:k.id}; }); return; }
-      if(p==="dtwerteneu"){ const t=elioAusNeu("tabelle",r.titel==="Unbenannt"?"Werte":r.titel+" – Werte",{zeilen:[["Bezeichnung","Wert"]]},false);
+      if(p==="dtwerteneu"){ const t=elioAusNeu("tabelle",r.titel==="Unbenannt"||r.autoTitel?"Werte":r.titel+" – Werte",{zeilen:[["Bezeichnung","Wert"]]},false);
         const D=elioDtNorm(r.inhalt); D.karten.push(elioDtKNorm({art:"diagramm",titel:"",tabelle:t.id,breit:true},D.karten)); r.inhalt=D; elioAusSpeichern(r); elioAusOeffnen(t.id); return; }
       const sk=elioDtSel(r); if(!sk) return;
       if(p==="dtfarbe"){ const k0=elioDtNorm(r.inhalt).karten.find(x=>x.id===sk); if(!k0||typeof farbWahl!=="function") return; const an=document.querySelector('.elio-pille [data-m="dtfarben"]');
@@ -17817,7 +17826,7 @@ Andere Funktionen gibt es nicht – rechne nichts in Texte hinein; Formeln nur a
     elioLSSet("elio_geplant",echt); elioGpPunkt(); }
   const elioGpId=p=>p+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const elioGpUhr=d=>d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
-  function elioGpTag(d){ const h=new Date(); h.setHours(0,0,0,0); const x=new Date(d); x.setHours(0,0,0,0); const n=Math.round((x-h)/864e5);
+  function elioGpTag(d,klein){ if(klein){ const t=elioGpTag(d); return /^(Heute|Morgen|Gestern)$/.test(t)?t.toLowerCase():t; } const h=new Date(); h.setHours(0,0,0,0); const x=new Date(d); x.setHours(0,0,0,0); const n=Math.round((x-h)/864e5);
     return n===0?"Heute":n===1?"Morgen":n===-1?"Gestern":ELIO_GP_TAGE[(d.getDay()+6)%7]+" "+d.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"}); }
   function elioGpPlan(r){ const t=[...(r.tage||[])].sort(); if(!t.length) return "Nie";
     const txt=t.length===7?"Täglich":t.join()==="0,1,2,3,4"?"Mo–Fr":t.join()==="5,6"?"Am Wochenende":t.map(i=>ELIO_GP_TAGE[i]).join(", "); return txt+" · "+(r.zeit||"07:00"); }
@@ -17847,7 +17856,7 @@ Andere Funktionen gibt es nicht – rechne nichts in Texte hinein; Formeln nur a
     if(tab==="routinen"){ const R=G.routinen;
       const zeile=r=>{ const f=elioGpFaellig(r), n=elioGpZeit(r,1), q=(r.quellen||[]).map(x=>(ELIO_GP_QUELLEN.find(y=>y[0]===x)||[0,x])[1]);
         return `<div class="li elio-gpli"><span class="av">${aic("pending")}</span><span class="lt" role="button" tabindex="0" data-elio="gpbearb" data-art="routinen" data-id="${r.id}"><span class="h">${esc0(r.name||"Routine")}</span>
-          <span class="s">${esc0(elioGpPlan(r))}</span><span class="elio-gpmini">${elioGpBloecke(r,"routinen").map(b=>ELIO_GP_BL[b.typ]?`<i style="--gpk:${ELIO_GP_KAT[ELIO_GP_BL[b.typ].kat][1]}" title="${esc0(ELIO_GP_BL[b.typ].name)}">${sv(ELIO_GP_BL[b.typ].ic)}</i>`:"").join("")}</span><span class="s">${!r.an?"Pausiert":f?`<span class="elio-gprot">Fällig seit ${elioGpTag(f)}, ${elioGpUhr(f)}</span>`:n?`Nächster Lauf: ${elioGpTag(n)}, ${elioGpUhr(n)}`:""}${r.letzter?` · Zuletzt ${elioGpTag(new Date(r.letzter))}, ${elioGpUhr(new Date(r.letzter))}`:""}</span></span>
+          <span class="s">${esc0(elioGpPlan(r))}</span><span class="elio-gpmini">${elioGpBloecke(r,"routinen").map(b=>ELIO_GP_BL[b.typ]?`<i style="--gpk:${ELIO_GP_KAT[ELIO_GP_BL[b.typ].kat][1]}" title="${esc0(ELIO_GP_BL[b.typ].name)}">${sv(ELIO_GP_BL[b.typ].ic)}</i>`:"").join("")}</span><span class="s">${!r.an?"Pausiert":f?`<span class="elio-gprot">Fällig seit ${elioGpTag(f,1)}, ${elioGpUhr(f)}</span>`:n?`Nächster Lauf: ${elioGpTag(n,1)}, ${elioGpUhr(n)}`:""}${r.letzter?` · zuletzt ${elioGpTag(new Date(r.letzter),1)}, ${elioGpUhr(new Date(r.letzter))}`:""}</span></span>
           ${f?`<button class="btn-text elio-gplos" data-elio="gplos" data-art="routinen" data-id="${r.id}">Jetzt ausführen</button>`:""}
           <button class="elio-gpsw" role="switch" aria-checked="${!!r.an}" data-elio="gpan" data-art="routinen" data-id="${r.id}" aria-label="An/Aus"><span class="schalter${r.an?" an":""}"><i></i></span></button></div>`; };
       return (R.length?`<div class="list">${R.map(zeile).join("")}</div>`:elioLeerHTML("Noch keine Routinen","Routinen laufen zu festen Zeiten – zum Beispiel jeden Morgen ein Briefing. Nimm eine Vorlage oder leg eine eigene an."))+vorl("routinen")+
@@ -19810,7 +19819,7 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
       ELIO._frei={key:"p-"+t.dataset.m,html:elioPMenuHTML(t.dataset.m)}; elioDMenu(ELIO._frei.key,t); return; }
     if(a==="ausfrag"){ const r=akt(); if(r&&elioZielGeht()){ if(ELIO._ziel) elioZielAus(); else elioZielAn(); return; }
       const ein=document.getElementById("elio-ein"); if(ein){ if(r) ein.placeholder=`Elio zu „${r.titel}“ fragen …`; ein.focus(); } return; }
-    if(a==="ausneu"){ elioDMenuZu(); const r=elioAusNeu(t.dataset.art,"Unbenannt"); if(r&&!POP&&typeof toast==="function") toast("Angelegt – öffnet am PC im Elio-Fenster"); return; }
+    if(a==="ausneu"){ elioDMenuZu(); const r=elioAusNeu(t.dataset.art,elioAusNeuTitel(t.dataset.art)); if(r){ r.autoTitel=true; elioAusSpeichern(r); } if(r&&!POP&&typeof toast==="function") toast("Angelegt – öffnet am PC im Elio-Fenster"); return; }
     if(a==="ausauf"){ elioAusOeffnen(t.dataset.id); return; }
     if(a==="ausdel"){ if(!t.classList.contains("sicher")){ t.classList.add("sicher"); t.innerHTML=`<span>Wirklich löschen?</span>`; clearTimeout(t._t); t._t=setTimeout(()=>{ t.classList.remove("sicher"); t.innerHTML=TRASH; },3500); return; }
       elioAusLoeschen(t.dataset.id); return; }
@@ -19818,7 +19827,7 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
     const r=akt(); if(!r) return;
     const m=elioModulVon(r.art), f=m&&m.aktionen&&m.aktionen[a]; if(f) f(r); });
   document.addEventListener("input",e=>{ const ti=e.target.closest&&e.target.closest('[data-aus="titel"]'); if(!ti) return; const r=elioAusGet(ELIO._ausAkt); if(!r) return;
-    clearTimeout(ELIO._tiT); ELIO._tiT=setTimeout(()=>{ r.titel=ti.value.trim()||"Unbenannt"; elioAusSpeichern(r); },400); });
+    clearTimeout(ELIO._tiT); ELIO._tiT=setTimeout(()=>{ r.titel=ti.value.trim()||"Unbenannt"; delete r.autoTitel; elioAusSpeichern(r); },400); });
   document.addEventListener("keydown",e=>{ const ti=e.target.closest&&e.target.closest('[data-aus="titel"]'); if(ti&&e.key==="Enter"){ e.preventDefault(); ti.blur(); } });
   if(POP) setTimeout(elioAusHolen,1500);
   const ELIO_SKILLS=[[I_VT,"Verteiler aufnehmen","Fotos rein, fertiger Verteiler raus","Ich möchte einen Verteiler aufnehmen. Ich schicke dir gleich Fotos vom Schrank, vom Typenschild und von der Beschriftung."],
@@ -20243,7 +20252,7 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
   /* Klick auf den Anruf-Balken (minimiert) selbst öffnet wieder gross */
   document.addEventListener("keydown",e=>{ if(POP&&ELIO.offen&&(e.ctrlKey||e.metaKey)&&e.shiftKey&&(e.key==="B"||e.key==="b")){ e.preventDefault(); elioSeiteAuf({typ:"web",titel:"Neue Seite",url:""}); } },true);
   document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&ELIO.dm){ elioDMenuZu(); return; } if(e.key==="Escape"){ const dv=document.getElementById("elio-dvoll"),lb=document.getElementById("elio-lightbox");
-    if(ELIO.call){ if(!ELIO.call.min) elioCallMin(true); else elioCallEnd(); } else if(ELIO._rec){ elioMicStop(true,false); } else if(dv){ elioDVollZu(); } else if(lb){ try{ lb.remove(); }catch(_){} } else if(ELIO._cmenu){ elioCMenuZu(); } else if(ELIO.einst){ elioEinstZu(); } else if(ELIO.menu){ elioPop(null); } else if(ELIO.draw){ elioDraw(false); } else if(ELIO.leser){ elioLeserZu(); } else if(ELIO.offen){ elioZu(); } } });
+    if(ELIO.call){ if(!ELIO.call.min) elioCallMin(true); else elioCallEnd(); } else if(ELIO._rec){ elioMicStop(true,false); } else if(dv){ elioDVollZu(); } else if(lb){ try{ lb.remove(); }catch(_){} } else if(ELIO._cmenu){ elioCMenuZu(); } else if(ELIO.einst){ elioEinstZu(); } else if(ELIO.menu){ elioPop(null); } else if(ELIO.draw&&!POP){ elioDraw(false); } else if(ELIO.leser){ elioLeserZu(); } else if(ELIO.offen&&!POP){ elioZu(); } } });   /* E6: im Elio-Fenster klappt Esc weder die Leiste weg noch schließt es das Fenster */
   document.addEventListener("click",e=>{ if(ELIO.offen&&e.target&&e.target.id==="elio-back") elioZu(); });
   /* Verlauf-Schublade per Wischgeste vom linken Rand oeffnen (statt Menue-Knopf) */
   let _elioTx=0,_elioTy=0,_elioSw=false;
@@ -20552,7 +20561,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.460 · 16.12.2026";
+const APP_VERSION="1.97.461 · 16.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -20856,7 +20865,8 @@ function demoDaten(){
   const H=demoHaus(r,P,vor,tag), W=demoWerk(r,P,vor,tag);
   const kunden=[H.kunde,W.kunde], standorte=W.standorte, ladeparks=W.ladeparks;
   const baustellen=[
-    r({id:"demo-b1",kundeId:"demo-k6",standortId:"",name:"Ausbau Dachgeschoss",auftragsnr:"A-26117",status:"aktiv",notiz:"DG wird zu Studio, Gästezimmer und Duschbad ausgebaut. Neue Kreise in der UV OG/DG, KNX-Linie 1.2 wird erweitert. Schlüsselsafe an der Garage, Code im Büro."},P.ai,vor(16)),
+    r({id:"demo-b1",kundeId:"demo-k6",standortId:"",name:"Ausbau Dachgeschoss",auftragsnr:"A-26117",status:"aktiv",notiz:"DG wird zu Studio, Gästezimmer und Duschbad ausgebaut. Neue Kreise in der UV OG/DG, KNX-Linie 1.2 wird erweitert. Schlüsselsafe an der Garage, Code im Büro.",demoV:2,   /* B2: Aufnahme passend zum Protokoll in der Bibliothek (01.12., A. Irrgang) */
+      aufnahme:{v:{datum:tag(-15),von:P.ai.name,anwesend:"Herr und Frau Kessler",ansprech:"Jonas Kessler",objektart:"EFH",nutzung:"Eigennutzung",zustand:["neuwertig"],baujahr:"2019",stockwerke:"KG, EG, OG, DG",wunsch:"DG zu Studio, Gästezimmer und Duschbad ausbauen. Neue Stromkreise in der UV OG/DG, KNX-Linie 1.2 erweitern.",verantw:"Elektro: wir · Trockenbau: Fa. Müller",ansprechOk:"Ja",budgetOk:"Ja"},fotos:{}}},P.ai,vor(16)),
     r({id:"demo-b2",kundeId:"demo-k7",standortId:"demo-s7",name:"Halle 4 – Anschluss zwei Spritzgießmaschinen",auftragsnr:"26-0108",status:"aktiv",notiz:"Neue UV-H0-04 ab NSHV Q 14, zwei Arburg Allrounder 720 A. Anmeldung beim Pförtner, Unterweisung durch die Haustechnik."},P.ai,vor(12)),
     /* Besichtigung wie die OneNote-Seiten des Chefs (12.12.2026): Fotos mit roter Markierung + Anweisung, oben Zu tun und Material – noch ohne Auftrag */
     r({id:"demo-b4",kundeId:"demo-k6",standortId:"",name:"Zählerplatz und Erdung erneuern",status:"besichtigung",notiz:"Kunde will den alten Zählerplatz im Keller loswerden, Küche bekommt eine neue Zuleitung.",
@@ -20970,7 +20980,7 @@ function demoWerk(r,P,vor,tag){
   const R={}; const etagen=ET.map(([k,name,kurz,ebene,bt,L])=>({id:id("e-"+k),name,kurz,ebene,...(bt?{bauteilId:id("bt-"+bt)}:{}),raeume:L.map((n,i)=>{ const rid=id(`r-${k}-${i+1}`); R[n]=rid; return {id:rid,name:n,...(bt?{bauteilId:id("bt-"+bt)}:{})}; })}));
   const raum=n=>{ if(!R[n]) throw new Error("Demo-Raum fehlt: "+n); return R[n]; };
   const V=(k,name,rm,von,ab)=>({id:id("v-"+k),name,raumId:raum(rm),vonVId:von?id("v-"+von):"",vonAbgang:ab||""});
-  const verteiler=[V("nshv","NSHV","A 0.08 NSHV-Raum"),V("a0","UV-A0","A 0.07 Technik","nshv","Q 2"),V("a1","UV-A1","A 1.10 Technik","nshv","Q 3"),V("a2","UV-A2","Flur A2","nshv","Q 4"),
+  const verteiler=[V("nshv","NSHV","A 0.08 NSHV-Raum"),V("a0","UV-A0","A 0.07 Technik","nshv","Q 2"),Object.assign(V("a1","UV-A1","A 1.10 Technik","nshv","Q 3"),{reihen:4}),V("a2","UV-A2","Flur A2","nshv","Q 4"),
     V("h01","UV-H0-01","Halle 1","nshv","Q 10"),V("h02","UV-H0-02","Halle 2","nshv","Q 11"),V("h13","UV-H1-03","Halle 3","nshv","Q 12"),V("h04","UV-H0-04","Halle 4 (Erweiterung)","nshv","Q 14"),
     V("sk","Steuerschrank M-17.1","Halle 3","h13","Q 3"),V("lp","UV Ladepark","Mitarbeiterparkplatz","nshv","Q 16")];
   /* Legende: Abgänge ohne RCD als „Q n“ unter Überschriften, RCD-Gruppen als F Reihe.0 / F Reihe.0.n */
@@ -21014,7 +21024,7 @@ function demoWerk(r,P,vor,tag){
   Object.assign(verteiler[0],{vplan:{nr:"NH-E-100",index:"C",anl:"Werk Rommelsdorf, Trafostation 1000 kVA",ort:"Bauteil A, NSHV-Raum A 0.08",esp:{q:"trafo",netz:"TN-S",in:"1600",leitung:"4 × NYY-J 1×240 SM je Leiter",m:"6"}}});
   /* Abgänge, die einen Unterverteiler speisen (vp.uv) – daraus ergibt sich das Strangschema von selbst */
   Object.entries({"nshv-q2":"a0","nshv-q3":"a1","nshv-q4":"a2","nshv-q10":"h01","nshv-q11":"h02","nshv-q12":"h13","nshv-q14":"h04","nshv-q16":"lp","h13-q3":"sk"}).forEach(([sk,v])=>{ const x=stromkreise.find(s=>s.id===id("sk-"+sk)); if(x) x.vp={uv:id("v-"+v)}; });
-  const gW=r({id:"g-demo-s7",ortId:"demo-s7",bauteile:[{id:id("bt-a"),name:"A",kurz:"A"},{id:id("bt-h"),name:"H",kurz:"H"}],etagen,verteiler,rcds,stromkreise,vtTeile,stellen,schraenke:[],dosen:[]},P.mp,vor(30));
+  const gW=r({id:"g-demo-s7",demoV:2,ortId:"demo-s7",bauteile:[{id:id("bt-a"),name:"A",kurz:"A"},{id:id("bt-h"),name:"H",kurz:"H"}],etagen,verteiler,rcds,stromkreise,vtTeile,stellen,schraenke:[],dosen:[]},P.mp,vor(30));
   const gL=r({id:"g-demo-s8",ortId:"demo-s8",bauteile:[],etagen:[{id:"n8-e-l",name:"Lagerhalle",kurz:"",raeume:[{id:"n8-r-1",name:"Lagerhalle"},{id:"n8-r-2",name:"Laderampe"}]}],
     verteiler:[{id:"n8-v-l",name:"UV Lager",raumId:"n8-r-1",vonVId:"",vonAbgang:"",netz:"TN-C-S | 230/400 V",fertig:true,stand:tag(-500),ersteller:P.ms.name}],rcds:[],stromkreise:[],stellen:[],schraenke:[],dosen:[]},P.ms,vor(60));
   /* Maschinen und Anlagen: Versorgungsweg (Verteiler › Abgang), Prüffrist 12 Monate – einige bald fällig, zwei überfällig */
@@ -23409,7 +23419,7 @@ function ecListeInhalt(art){ const n="ec_"+art, q=query.trim().toLowerCase(), H=
   const auf=L.filter(p=>p.status!=="fertig"), fertig=L.filter(p=>p.status==="fertig");
   if(mitLeg&&!L.length&&!q&&!fAktiv(n)) return ecInstVt()?`<div class="empty">${icon("vtKasten")}<h2>Noch keine Verteiler</h2><p>Verteiler legst du beim Kunden an – oder hier mit „+ Verteiler“ ohne Kunde.</p></div>`:`<div class="empty">${icon("home")}<h2>Noch keine Installationsprüfung</h2><p>Hausinstallationen und Anlagen (DIN VDE 0100-600 / 0105-100): Räume, Verteiler, Stromkreise und Steckdosen anlegen, besichtigen, messen – das Protokoll landet in der Bibliothek.</p></div>`;
   if(!L.length) return `${fInfo(n,0,ein,mehr)}<p class="meta">${mitLeg?"Nichts gefunden.":"Keine Prüfung gefunden."}</p>`;
-  const hint=`<p class="hint">Nach links wischen: löschen · nach rechts: archivieren · ${matchMedia("(pointer:fine)").matches?"Rechtsklick":"gedrückt halten"}: anpinnen</p>`;
+  const hint=`<p class="hint">${matchMedia("(hover:hover) and (pointer:fine)").matches?"Rechtsklick: anpinnen oder löschen":"Nach links wischen: löschen · nach rechts: archivieren · gedrückt halten: anpinnen"}</p>`;   /* G2: am PC kein Wischen */
   if(!q&&!fAktiv(n)&&L.length>EC_KURZ&&!ecListeAlle[n]){ const P=ecPins(), pin=P.map(id=>L.find(p=>p.id===id)).filter(Boolean).slice(0,EC_KURZ);
     const rest=L.filter(p=>!pin.includes(p)).sort((a,b)=>(b.updated||0)-(a.updated||0)||String(b.datum||"").localeCompare(String(a.datum||""))).slice(0,EC_KURZ-pin.length);
     const alle=`<button class="btn-text" data-act="ecListeAlle" data-n="${n}">Alle ${L.length}</button>`;
@@ -25623,8 +25633,8 @@ function legEcZeile(L){ const P=legEcheckDaten(L), hand=!!L.echeckNaechste;
 function legAbschlussKarte(L){ const E=legE(L), nSk=E.filter(e=>e.art==="sk").length, offen=E.filter(e=>legOffen(e)).length;
   const v=L._geb&&(vtGeb(L._geb)||{verteiler:[]}).verteiler.find(x=>x.id===L._v), qrOk=!L._geb||!!(v&&v.qr), pdf=legPdfLetzte(L);
   const schritt=(ok,t,s,act,kt,attr)=>`<div class="leg-ab-s${ok?" ok":""}"><span class="leg-ab-p" aria-hidden="true"></span><span class="lt"><b>${t}</b><small>${s}</small></span>${act&&!ok?`<button type="button" class="btn-text" data-act="${act}"${attr||""}>${kt}</button>`:""}</div>`;
-  if(L.fertig) return `<section class="card leg-ab-k fertig"><h3>Abgeschlossen</h3>
-      <p class="meta">${pdf?`Legende als PDF vom ${esc(ecDatum(pdf.datum))} liegt in der Bibliothek beim Kunden.`:"Noch keine PDF in der Bibliothek."} Der Verteiler ist gegen versehentliches Ändern gesperrt.</p>
+  if(L.fertig) return `<section class="card leg-ab-k fertig"><h3>Legende abgeschlossen</h3>
+      <p class="meta">${pdf?`Legende als PDF vom ${esc(ecDatum(pdf.datum))} liegt in der Bibliothek beim Kunden.`:"Die Legende liegt noch nicht als PDF in der Bibliothek."} Der Verteiler ist gegen versehentliches Ändern gesperrt.</p>
       <div class="leg-ab-kn">${pdf&&typeof bbOeffnen==="function"?`<button type="button" class="btn-tonal" data-act="legPdfAuf" data-id="${esc(pdf.id)}">${icon("pdf")}PDF öffnen</button>`:""}<button type="button" class="btn-tonal" data-act="legPdf">${icon("pdf")}PDF neu erstellen</button><button type="button" class="btn-text" data-act="legFertig" data-v="0">${icon("edit")}Wieder bearbeiten</button></div></section>`;
   return `<section class="card leg-ab-k"><h3>Abschließen</h3>
     <div class="leg-ab-l">
@@ -25647,7 +25657,7 @@ function legUvKarte(L){ if(typeof uvZeichnung!=="function") return ""; const Z=u
   const zst=B.bestand?`Bestand${bjText(B.baujahr)?" · "+bjText(B.baujahr):""}`:"Neu gesetzt";
   return `<section class="card zs-karte zs-k-schrank"><h3>Verteiler</h3>
     <div class="zs-kopf">${foto?`<span class="zs-kfoto"><img src="${esc(foto)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>`:""}<span class="zs-kt"><b>${esc(name)}</b><small>${esc(kurz)}</small><span class="zs-chip${B.bestand?" bst":""}">${esc(zst)}</span></span></div>
-    <div class="qa-row zs-qa">${zu?"":`<button type="button" class="qa" data-act="uvTyp"><span class="qa-ic">${icon("vtKasten")}</span><span>Modell wechseln</span></button><button type="button" class="qa" data-act="uvBestand"><span class="qa-ic">${icon(B.bestand?"edit":"add")}</span><span>${B.bestand?"Bestand":"Neu / Bestand"}</span></button>`}<button type="button" class="qa${bild?" an":""}" data-act="legBildUm" aria-expanded="${bild}"><span class="qa-ic">${icon(bild?"close":"zsSchrank")}</span><span>${bild?"Bild zu":"Verteilerbild"}</span></button></div>
+    <div class="qa-row zs-qa">${zu?"":`<button type="button" class="qa" data-act="uvTyp"><span class="qa-ic">${icon("vtKasten")}</span><span>Modell wechseln</span></button><button type="button" class="qa" data-act="uvBestand"><span class="qa-ic">${icon(B.bestand?"edit":"add")}</span><span>${B.bestand?"Bestand":"Neu / Bestand"}</span></button>`}<button type="button" class="qa${bild?" an":""}" data-act="legBildUm" aria-expanded="${bild}"><span class="qa-ic">${icon(bild?"close":"zsSchrank")}</span><span>${bild?"Bild ausblenden":"Verteilerbild"}</span></button></div>
     ${bild?`<div class="zs-bild zs-bildbox">${Z.svg}</div>`:""}
     ${Z.ueber?`<p class="ec-hinweis">${icon("warn")}<span>${Z.ueber===1?"Eine Reihe passt":`${Z.ueber} Reihen passen`} nicht mehr in den Verteiler – größeres Modell wählen.</span></p>`:""}
     ${frei?`<div class="leg-vopt"><span class="leg-o"><span>Reihen</span>${[1,2,3,4,5,6,7,...(n>7?[n]:[])].map(v=>chip("legOpt","reihen",v,v,n===v)).join("")}</span>
@@ -30741,7 +30751,7 @@ function kxProjektView(g){ kxNorm(g); const t=kxTab();
 /* ---- Übersicht ---- */
 function kxUebView(g){ const G=g.knx.geraete, bus=G.filter(d=>kxTyp(d.typ).bus), mitAdr=bus.filter(d=>kxPA(g,d)), n=k=>G.filter(d=>d[k]).length, P=G.filter(d=>d.problem);
   const kachel=(z,t,tab)=>`<button type="button" class="vu-k" data-act="kxTab" data-v="${tab}"><b>${z}</b><span>${t}</span></button>`;
-  const zahlen=`<section class="card"><h3>Stand</h3><div class="vu-kacheln">${kachel(kxRaeume(g).length,"Räume","raeume")}${kachel(G.length,"Geräte","geraete")}${kachel(`${mitAdr.length}/${bus.length}`,"mit Adresse","geraete")}${kachel(n("prog"),"programmiert","geraete")}${kachel(n("einb"),"eingebaut","geraete")}${kachel(n("pruef"),"überprüft","geraete")}${kachel(G.filter(kxFertig).length,"fertig","geraete")}${kachel(P.length,"Probleme","geraete")}</div></section>`;
+  const zahlen=`<section class="card"><h3>Stand</h3><div class="vu-kacheln">${kachel(kxRaeume(g).length,"Räume","raeume")}${kachel(G.length,"Geräte","geraete")}${kachel(`${mitAdr.length}/${bus.length}`,"mit Adresse","geraete")}${kachel(`${bus.filter(d=>d.prog).length}/${bus.length}`,"programmiert","geraete")}${kachel(n("einb"),"eingebaut","geraete")}${kachel(n("pruef"),"überprüft","geraete")}${kachel(G.filter(kxFertig).length,"fertig","geraete")}${kachel(P.length,"Probleme","geraete")}</div></section>`;
   const prob=P.length?`<section class="card kx-prob"><h3>Funktioniert nicht</h3>${ecListe(kxSort(g,P).map(d=>ecLi({lead:icon("warn"),ton:d.problem.art==="defekt"?"bad":"wip",kopf:esc([kxPA(g,d),kxTyp(d.typ).name].filter(Boolean).join(" · ")),text:esc([kxRaumTitel(g,d.raumId),d.problem.art==="defekt"?"defekt":"Problem",d.problem.notiz,d.problem.von&&`gemeldet von ${d.problem.von}`].filter(Boolean).join(" · ")),act:"kxGer",id:d.id})))}</section>`:"";
   const L=typeof kxLinienSort==="function"?kxLinienSort(g):g.knx.linien, lin=`<section class="card"><div class="card-kopf"><h3>Linien</h3></div>${L.length?ecListe(L.map(l=>{ const R=(l.raeume||[]).map(rid=>kxRaumTitel(g,rid)), D=G.filter(d=>(l.raeume||[]).includes(d.raumId)&&kxTyp(d.typ).bus), a=D.filter(d=>d.nr!=null&&d.nr!=="").length;
       return ecLi({lead:`<b>${esc(l.bereich+"."+l.linie)}</b>`,breit:true,kopf:esc(R.length?(R.length>3?`${R[0]} … ${R[R.length-1]} (${R.length} Räume)`:R.join(", ")):"noch keine Räume"),text:esc(`${D.length} Busgeräte · ${a} mit Adresse`),act:typeof PW_PROG!=="undefined"&&PW_PROG?"kxaGeh":"kxLinie",id:l.id}); }))
@@ -31578,7 +31588,7 @@ function kxGebView(g){ const W=kxgBaum(g); if(!W.kinder.length) return kxRaeumeV
   const baum=`<nav class="kxg-baum" role="tree" aria-label="Gebäude">${kxgKnoten(W,0,n.k)}</nav>`;
   const B=n.D.filter(d=>kxTyp(d.typ).bus), L=kxLinienKurz(kxLinienSort(g).filter(l=>n.D.some(d=>(l.raeume||[]).includes(d.raumId)))).split(", ").filter(x=>x!=="keine Linie");
   const kopf=`<div class="kxg-kopf"><div class="kxg-pfad">${pfad.map((p,i)=>i<pfad.length-1?`<button type="button" data-act="kxgSel" data-v="${esc(p.k)}">${esc(p.t)}</button><span>›</span>`:`<b>${esc(p.t)}</b>`).join("")}</div>
-    <div class="kxg-zahlen"><span><b>${n.D.length}</b>Geräte</span><span><b>${B.length}</b>Busgeräte</span><span><b>${B.filter(d=>kxPA(g,d)).length}</b>mit Adresse</span><span><b>${n.D.filter(d=>d.prog).length}</b>programmiert</span><span><b>${n.D.filter(kxFertig).length}</b>fertig</span>${L.length?`<span class="breit"><b>${esc(L.join(", "))}</b>Linie${L.length>1?"n":""}</span>`:""}</div></div>`;
+    <div class="kxg-zahlen"><span><b>${n.D.length}</b>Geräte</span><span><b>${B.length}</b>Busgeräte</span><span><b>${B.filter(d=>kxPA(g,d)).length}</b>mit Adresse</span><span><b>${B.filter(d=>d.prog).length}</b>programmiert</span><span><b>${n.D.filter(kxFertig).length}</b>fertig</span>${L.length?`<span class="breit"><b>${esc(L.join(", "))}</b>Linie${L.length>1?"n":""}</span>`:""}</div></div>`;
   let rechts;
   if(n.typ==="raum") rechts=kxRaumView(g,n.r.id);
   else { const grp=new Map(); n.D.forEach(d=>{ if(!grp.has(d.raumId)) grp.set(d.raumId,[]); grp.get(d.raumId).push(d); });
@@ -31766,7 +31776,7 @@ function kxaKopf(g,n,pfad){ const D=n.D, B=D.filter(d=>kxTyp(d.typ).bus);
   else if(n.typ==="bereich"){ const h=kxTopoHaupt(g,n.b); m=`<div class="kxg-zahlen">${kxaZahl(esc(h.Be.koppler?h.Be.koppler.name:"keiner"),`Bereichskoppler ${n.b}.0.0`)}${kxaZahl(esc(h.nt0?h.nt0.name:h.noetig?"fehlt":"nicht nötig"),"Netzteil Hauptlinie")}${kxaZahl(`${h.tn} / ${KX_MAX_TN}`,"Teilnehmer Hauptlinie")}${kxaZahl(`${kxZahl(h.ma)} mA`,"Busstrom Hauptlinie")}</div>${h.H.length?kxHin(h.H):""}`; }
   else if(n.typ==="topo"){ const bb=kxTopoBackbone(g); m=`<div class="kxg-zahlen">${kxaZahl(kxNorm(g).linien.length,"Linien")}${kxaZahl(bb.B.length,"Bereiche")}${kxaZahl(B.length,"Busgeräte")}${kxaZahl(B.filter(d=>kxPA(g,d)).length,"mit Adresse")}${kxaZahl(kxOhneLinie(g).length,"ohne Linie")}</div>${bb.H.length?kxHin(bb.H):""}`; }
   else if(n.typ==="ohne") m=`<div class="kxt-warn${B.length?" bad":""}">${icon("warn")}<span><b>${kxaRaeumeVon(n).length} Räume ohne Linie${B.length?` · ${B.length} Busgeräte ohne Adresse`:""}</b> – Räume im Baum auf eine Linie ziehen oder rechts eine Linie wählen.</span></div>`;
-  else m=`<div class="kxg-zahlen">${kxaZahl(D.length,"Geräte")}${kxaZahl(B.length,"Busgeräte")}${kxaZahl(B.filter(d=>kxPA(g,d)).length,"mit Adresse")}${kxaZahl(D.filter(d=>d.prog).length,"programmiert")}${kxaZahl(D.filter(kxFertig).length,"fertig")}${kxaZahl(D.filter(d=>d.problem).length,"Probleme")}</div>`;
+  else m=`<div class="kxg-zahlen">${kxaZahl(D.length,"Geräte")}${kxaZahl(B.length,"Busgeräte")}${kxaZahl(B.filter(d=>kxPA(g,d)).length,"mit Adresse")}${kxaZahl(B.filter(d=>d.prog).length,"programmiert")}${kxaZahl(D.filter(kxFertig).length,"fertig")}${kxaZahl(D.filter(d=>d.problem).length,"Probleme")}</div>`;
   return `<div class="kxa-kopf">${weg}${m}</div>`; }
 /* ---- rechte Spalte: Eigenschaften ---- */
 const kxaChip=(act,v,t,an,x)=>`<button type="button" class="kxk-c" data-act="${act}" data-v="${esc(v)}" aria-pressed="${!!an}"${x||""}>${esc(t)}</button>`;
@@ -32966,7 +32976,7 @@ function pwHandyView(){ const k=PW_KAT.some(x=>x[0]===nav.k)?nav.k:"geb"; if(PW_
   return `<div class="narrow pw-handy">${sb}<div id="pwRes">${pwListe()}</div></div>`; }
 function pwView(){ if(PW_PROG) return pwProgView(); if(pwHandy()) return pwHandyView(); const k=PW_KAT.some(x=>x[0]===nav.k)?nav.k:"geb", K=PW_KAT.find(x=>x[0]===k), KD=pwKunden(k), alle=pwZahl(k);
   if(nav.kunde&&!KD.some(x=>x.id===nav.kunde)) nav.kunde="";
-  const tabs=`<div class="pw-tabs" role="tablist">${PW_KAT.map(([kk,t,i])=>`<button type="button" role="tab" data-act="pwAuf" data-v="${kk}" aria-selected="${kk===k}">${icon(i)}<span>${t}</span></button>`).join("")}</div>`;
+  const tabs=`<div class="pw-tabs" role="tablist">${PW_KAT.map(([kk,t,i])=>`<button type="button" role="tab" data-act="pwAuf" data-v="${kk}" aria-selected="${kk===k}">${icon(i)}<span>${t}</span></button>`).join("")}${PW_PROG?"":(typeof lichtIco==="function"?`<button type="button" role="tab" data-act="lichtAuf" aria-selected="false">${lichtIco("bulb")}<span>Lichtplanung</span></button>`:"")+(typeof haKachel==="function"?`<button type="button" role="tab" data-act="haStart" aria-selected="false">${icon("haHk")}<span>Hydraulischer Abgleich</span></button>`:"")}</div>`;   /* G9: alle Werkzeuge in der Reiterzeile */
   const neu=k==="vt"?`<button type="button" class="btn-filled sm pw-neu" data-act="vpiNeu">${icon("pdf")}<span>HagerCAD-PDF übernehmen</span></button>`:`<button type="button" class="btn-filled sm pw-neu" data-act="pnNeu">${icon("add")}<span>Neuer Plan</span></button>`;
   const seite=`<aside class="pw-kd"><label class="pw-such">${icon("search")}<input id="pwQ" type="search" placeholder="Suchen …" value="${esc(PW_Q)}" autocomplete="off"></label>
     <div class="pw-kdl"><button type="button" class="pw-kdi" data-act="pwKunde" data-id="" ${!nav.kunde?'aria-current="true"':""}><span>Alle Kunden</span><small>${alle}</small></button>
@@ -33005,7 +33015,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   } },true);
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="pwQ"){ PW_Q=e.target.value; const r=document.getElementById("pwRes"); if(r) r.innerHTML=pwListe(); } });
 /* Im Pläne-Programm führt Zurück/Esc aus einem Plan zur Übersicht; in der Übersicht schließt es das Fenster */
-function pwSchliessen(){ if(nav.v==="ha"&&typeof haZur==="function"){ haZur(); return; } if(PW_PROG){ if(PW_PROG_K==="licht"){ window.close(); return; } if(nav.v==="kx"){ if(nav.raum){ nav.raum=null; render(); return; } go({v:"pw",k:"knx"}); return; } if(nav.v==="pw"&&nav.k==="vt"&&nav.s&&nav.s!=="start"){ nav.s="start"; render(); return; } if(nav.v==="pw"){ window.close(); return; } go(nav.zur&&nav.zur.v==="pw"?nav.zur:{v:"pw",k:nav.v==="vplan"?"vt":(typeof pnVon==="function"&&pnVon(nav.id)?pwKatVon(pnKat(pnVon(nav.id))):"geb")}); return; } zurueck(); }
+function pwSchliessen(){ if(nav.v==="ha"&&typeof haZur==="function"){ haZur(); return; } if(nav.v==="licht"&&!PW_PROG){ go({v:"plaene"}); return; }   /* G9: Esc in der Lichtplanung führt zu den Werkzeugen */ if(PW_PROG){ if(PW_PROG_K==="licht"){ window.close(); return; } if(nav.v==="kx"){ if(nav.raum){ nav.raum=null; render(); return; } go({v:"pw",k:"knx"}); return; } if(nav.v==="pw"&&nav.k==="vt"&&nav.s&&nav.s!=="start"){ nav.s="start"; render(); return; } if(nav.v==="pw"){ window.close(); return; } go(nav.zur&&nav.zur.v==="pw"?nav.zur:{v:"pw",k:nav.v==="vplan"?"vt":(typeof pnVon==="function"&&pnVon(nav.id)?pwKatVon(pnKat(pnVon(nav.id))):"geb")}); return; } zurueck(); }
 addEventListener("keydown",e=>{ if(e.key==="Escape"&&nav.v!=="vplan"&&PW_PROG_K!=="licht"&&!(nav.v==="plan"&&typeof ipAn==="function"&&ipAn())&&!(typeof VP!=="undefined"&&VP.menu)&&pwVoll()&&$("#dlg").hidden&&$("#menu").hidden&&!document.activeElement?.matches?.("input,textarea")) pwSchliessen(); });
 
 /* ===== Steuerungen im Verteilerplan (Max 29.11.2026) =====
@@ -37951,9 +37961,9 @@ function lichtView(){ if(typeof PW_PROG_K!=="undefined"&&PW_PROG_K==="licht") do
 
 /* ---- Three.js nachladen ---- */
 function lichtThree(cb){ if(window.THREE){cb();return;} LICHT._warte.push(cb); if(LICHT._laedt)return; LICHT._laedt=true;
-  const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+  const s=document.createElement("script"); s.src=new URL("../vendor/three-0.128.0.min.js",document.baseURI).href;   /* G8: eigener Server statt cdnjs */
   s.onload=()=>{ LICHT._laedt=false; const w=LICHT._warte.slice(); LICHT._warte=[]; w.forEach(f=>{try{f();}catch(e){console.error(e);}}); };
-  s.onerror=()=>{ LICHT._laedt=false; LICHT._warte=[]; const b=document.getElementById("lichtB"); if(b)b.insertAdjacentHTML("beforeend",'<p style="color:#fff;padding:24px;max-width:420px">Das 3D-Modul konnte nicht geladen werden – dafür ist eine Internetverbindung nötig.</p>'); };
+  s.onerror=()=>{ LICHT._laedt=false; LICHT._warte=[]; const b=document.getElementById("lichtB"); if(b)b.insertAdjacentHTML("beforeend",'<p style="color:#fff;padding:24px;max-width:420px">Das 3D-Modul konnte nicht geladen werden. Bitte die Seite neu laden.</p>'); };
   document.head.appendChild(s);
 }
 
@@ -39416,7 +39426,6 @@ function datenschutzView(){
       <li><b>Umgebung beim Kunden</b> (Karte auf der Kundenseite: Feuerwehr, Krankenhaus, Tankstellen …): Photon (komoot GmbH) und Overpass-Server der OpenStreetMap-Gemeinschaft (overpass-api.de, overpass.kumi.systems, overpass.private.coffee) – übertragen werden nur die Koordinaten des Standorts, kein Kundenname.</li>
       <li><b>Wetter</b> (Übersicht): Bright Sky (Daten des Deutschen Wetterdienstes) – übertragen wird der ungefähre Ort des Betriebs bzw. der Baustelle.</li>
       <li><b>Spracheingabe</b> (Mikrofon-Knopf): Es arbeitet die Spracherkennung des Browsers bzw. Betriebssystems. Je nach Gerät verarbeitet Google (Chrome, Android) oder Apple (iPad, iPhone) die Aufnahme, teils auf deren Servern. Deshalb keine Gesundheits- oder Bankdaten von Kunden diktieren.</li>
-      <li><b>3D-Ansicht der Lichtplanung</b> (Gebäudetechnik): Das 3D-Programm (three.js) wird von cdnjs (Cloudflare) geladen.</li>
       <li><b>Wünsche zusammenführen</b> (nur am PC, nur auf Knopfdruck): Das Sprachmodell wird einmalig von jsDelivr und Hugging Face geladen und läuft danach auf dem Gerät; die Texte der Wünsche verlassen das Gerät nicht.</li>
 </ul>
     <p>Rechtsgrundlage ist jeweils Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an funktionierenden Karten, Adressen und Wetterangaben). Die Info-Seiten hinter den QR-Aufklebern sind öffentlich und haben eigene Hinweise (webapp.elektro-irrgang.de/recht/); nur dort gibt es eine Geschwindigkeitsmessung über Cloudflare.</p>
@@ -40011,8 +40020,10 @@ function locItem(kind,r){
   const P=live("echecks").filter(p=>kind==="kunden"?p.kundeId===r.id:p.standortId===r.id), na=P.filter(p=>(p.art||"anlage")==="anlage").length, nn=P.filter(p=>p.art==="netz").length, ng=P.length-na-nn;
   const nb=live("betriebsmittel").filter(b=>kind==="kunden"?b.kundeId===r.id:b.ortId===r.id).length;
   const nd=kind==="kunden"?live("dateien").filter(d=>(d.bezugKind==="kunden"&&d.bezugId===r.id)||(d.bezugKind==="standorte"&&(standortOf(d.bezugId)||{}).kundeId===r.id)).length:dateienVon("standorte",r.id).length;
+  /* G1: Verteiler aus der Gebäudestruktur mitzählen – sonst zeigt ein Kunde mit Verteilern, aber ohne Prüfung, nur „Dateien“ */
+  const nv=live("gebaeude").filter(g=>kind==="kunden"?(g.ortId==="k:"+r.id||((DB.standorte&&DB.standorte.get(g.ortId))||{}).kundeId===r.id):g.ortId===r.id).reduce((n,g)=>n+(Array.isArray(g.verteiler)?g.verteiler.length:0),0);
   const sub=kind==="kunden"?[r.kdnr&&`Kd.-Nr. ${r.kdnr}`,r.ort,standorteVon(r.id).length&&`${standorteVon(r.id).length} Standort${standorteVon(r.id).length===1?"":"e"}`].filter(Boolean).join(" · "):(adrText(r)||"");
-  const pills=[na&&pill("open",`${na} Anlagenprüfung${na>1?"en":""}`),ng&&pill("open",`${ng} Geräteprüfung${ng>1?"en":""}`),nn&&pill("open",`${nn} Netzwerkprüfung${nn>1?"en":""}`),nb&&pill("open",`${nb} Gerät${nb>1?"e":""}`),nd&&pill("open",`${nd} Datei${nd>1?"en":""}`)].filter(Boolean).join("");
+  const pills=[na&&pill("open",`${na} Anlagenprüfung${na>1?"en":""}`),ng&&pill("open",`${ng} Geräteprüfung${ng>1?"en":""}`),nn&&pill("open",`${nn} Netzwerkprüfung${nn>1?"en":""}`),nb&&pill("open",`${nb} Gerät${nb>1?"e":""}`),nv&&pill("open",`${nv} Verteiler`),nd&&pill("open",`${nd} Datei${nd>1?"en":""}`)].filter(Boolean).join("");
   return `<div class="li" role="button" tabindex="0" data-act="nav" data-v="${kind==="kunden"?"kunde":"standort"}" data-id="${esc(r.id)}"><span class="av">${icon(kind==="kunden"?kdIc(r):"ort")}</span>
     <span class="lt"><span class="h">${esc(r.name)}</span>${sub?`<span class="s">${esc(sub)}</span>`:""}${pills?`<span class="st">${pills}</span>`:""}</span>${icon("chev")}</div>`;
 }

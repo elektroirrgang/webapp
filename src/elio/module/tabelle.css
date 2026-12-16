@@ -102,3 +102,5 @@
     .elio-tbfxf span{width:100%}.elio-tbfxf small{margin:0!important;padding:0!important;text-align:left;font-size:12px;color:var(--on-sv,#4A4D55);line-height:1.35;white-space:normal}
     .elio-tbfxf code{font-size:11.5px}.elio-tbfxf em{font-style:normal}
     .elio-tbfxel{background:color-mix(in srgb,#15A34A 12%,transparent);margin:0 0 4px}
+    /* E4: im schmalen Seitenbereich bleiben „CSV“ und „Excel“ als Text stehen – sonst zwei gleiche Download-Symbole nebeneinander */
+    @container (max-width:520px){ .elio-akn[data-elio="tbcsv"] span,.elio-akn[data-elio="tbxlsx"] span{display:inline} .elio-akn[data-elio="tbcsv"] svg,.elio-akn[data-elio="tbxlsx"] svg{display:none} }
