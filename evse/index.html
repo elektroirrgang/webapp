@@ -44,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.436">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.437">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7554,7 +7554,7 @@ const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:10
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
 const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.436 · 16.12.2026";
+const APP_VERSION="1.97.437 · 16.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -24476,13 +24476,15 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
   function elioTastVorab(){ const p=document.getElementById("elio-panel"), f=p&&p.querySelector(".elio-fuss"); if(!p||!f) return;
     if(ELIO._kbH==null){ let g=0; try{ g=+localStorage.getItem("elio_kbh")||0; }catch(e){} ELIO._kbH=g; }
     if(!(ELIO._kbH>120)||document.documentElement.classList.contains("elio-tast")||ELIO._vorab) return;
-    const H=document.documentElement, pr=p.getBoundingClientRect(), r0=f.getBoundingClientRect(), bild=f.cloneNode(true);
-    bild.removeAttribute("id"); bild.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id")); bild.setAttribute("aria-hidden","true");
-    bild.style.cssText="position:absolute;left:0;right:0;top:"+(r0.top-pr.top)+"px;margin:0;z-index:60;pointer-events:none;will-change:transform";
+    /* Max' Aufnahme 16.12.2026, 09:13: das Abbild war auf dem iPhone unsichtbar – Feld ~0,45 s weg. Jetzt gleitet das echte Feld selbst:
+       an der neuen Stelle sofort um den Abstand zurückversetzt, dann per transform hin (Rand 12 → 6 pt gleitet mit) */
+    const H=document.documentElement, r0=f.getBoundingClientRect(), K="cubic-bezier(.4,.6,.4,1)";
+    f.style.setProperty("transition","padding-left .24s "+K+",padding-right .24s "+K,"important");
     ELIO._vorab=Date.now(); H.classList.add("elio-vorab","elio-tast"); p.style.setProperty("padding-bottom",ELIO._kbH+"px","important");
-    const r1=f.getBoundingClientRect(); f.style.opacity="0"; p.appendChild(bild);
-    requestAnimationFrame(()=>{ bild.style.transition="transform .24s cubic-bezier(.4,.6,.4,1),padding .24s cubic-bezier(.4,.6,.4,1)"; bild.style.transform="translate3d(0,"+(r1.top-r0.top)+"px,0)"; bild.style.paddingLeft=bild.style.paddingRight="6px"; });
-    setTimeout(()=>{ bild.remove(); f.style.opacity=""; },270);
+    const r1=f.getBoundingClientRect(); f.style.setProperty("transform","translate3d(0,"+(r0.top-r1.top)+"px,0)","important");
+    void f.offsetHeight;
+    requestAnimationFrame(()=>{ f.style.setProperty("transition","transform .24s "+K+",padding-left .24s "+K+",padding-right .24s "+K,"important"); f.style.setProperty("transform","translate3d(0,0,0)","important"); });
+    setTimeout(()=>{ f.style.removeProperty("transition"); f.style.removeProperty("transform"); },300);
     /* doch nicht getippt (Finger weggezogen): wieder zurück */
     setTimeout(()=>{ if(ELIO._vorab&&!elioTippt()){ ELIO._vorab=0; H.classList.remove("elio-vorab"); elioVP(); } },700);
     setTimeout(()=>{ if(ELIO._vorab){ ELIO._vorab=0; H.classList.remove("elio-vorab"); elioVP(); } },2600); }
