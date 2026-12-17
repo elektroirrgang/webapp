@@ -6,6 +6,7 @@
 /* Gerätetyp steht hinter dem Doppelpunkt („vf-geraet:iphone“, „vf-geraet:android“, „vf-geraet:ipad“): dann meldet sich die App auch
    mit dessen Kennung (userAgent, platform, Touchpunkte) – Stellen, die iOS und Android unterscheiden, verhalten sich wie am echten Gerät. */
 (function(){ var n=window.name||"", pc=n==="vf-pc"; if(n.indexOf("vf-geraet")!==0&&n.indexOf("emu-geraet")!==0&&!pc) return;   /* emu-geraet = Emulator (../emulator/), ohne Präsentation */
+  if(n.indexOf("emu-geraet")===0&&document.readyState==="loading") document.write('<script src="../emulator/geraet.js?'+Date.now()+'"><\/script>');   /* Ränder, Finger, Tastatur: src/emu-geraet.js */
   var UA={iphone:["Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1","iPhone",5],
     ipad:["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15","MacIntel",5],
     android:["Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36","Linux armv8l",5]}[n.split(":")[1]];

@@ -132,4 +132,6 @@ window.__EVSE_CONFIG__={sync:false};
 - `/emulator/` (`src/emulator.html`): Apps am PC in iPhone-, iPad- und Samsung-Größe testen, auch zwei Geräte nebeneinander (`?geraet=11,max`).
   Max: **eigene Seite, hat nichts mit dem Vorführmodus zu tun** – nichts davon in `/vorfuehren/` einbauen. Keine Präsentation, keine Beispieldaten, echte Apps mit eigenem Konto.
 - Rahmenname `emu-geraet:…` (statt `vf-geraet:…`): `vf-medien.js` stellt damit die Geräteansicht ein, `tour.js` bleibt außen vor.
+- `src/emu-geraet.js` (→ `emulator/geraet.js`, nur im Rahmen geladen): Ränder wie am Gerät (`env(safe-area-inset-*)`, App liegt hinter der Statusleiste),
+  Maus = Finger (Touch-Ereignisse, Ziehen scrollt mit Nachlauf), Tastatur verkleinert nur `visualViewport`. Darstellung in echten Millimetern, nicht nach Punkten.
 - Geräte im Betrieb: ältestes ist ein iPhone 11, der Chef hat ein größeres iPhone (Modell noch offen).

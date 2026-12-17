@@ -267,6 +267,8 @@ def baue_vf(name="vorfuehren"):
 
 baue_qr()
 baue_vf()
+(root / "emulator").mkdir(exist_ok=True)
+(root / "emulator" / "geraet.js").write_text((root / "src/emu-geraet.js").read_text(encoding="utf-8"), encoding="utf-8")
 baue_vf("emulator")   # Geräte-Emulator zum Testen (/emulator/) – eigene Seite, unabhängig vom Vorführmodus (Max 17.12.2026)
 
 # Elio-Fenster (/elio/): Whiteboard nutzt den Zeichnen-Editor der Notizen – dessen Stil aus der Baustellen-App herausziehen (Max 10.12.2026)

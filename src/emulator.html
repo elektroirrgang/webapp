@@ -106,11 +106,14 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
 .g-leiste{display:flex;align-items:center;gap:6px;height:44px}.g-leiste .knopf{height:44px;padding:0 10px 0 18px}.g-leiste .rund{width:44px;height:44px;border-radius:50%;background:var(--fl);display:grid;place-items:center}.g-leiste .rund:hover{background:#303035}
 .g-insel,.g-home{cursor:default}.g-taste{cursor:default}
 /* iPhones mit Kerbe */
-.iphone.kerbe .g-koerper{padding:15px;border-radius:62px}.iphone.kerbe .g-screen{border-radius:47px}
+.iphone .g-koerper{padding:16px;border-radius:71px}.ipad .g-koerper{padding:53px;border-radius:66px}.ipad .g-ipcam{top:23px}.ipad:not(.quer) .g-ipcam{left:50%;top:23px;margin:0 0 0 -3.5px}.android .g-koerper{padding:12px;border-radius:47px}
+/* iPhone/iPad: die App füllt den ganzen Bildschirm, die Statusleiste liegt durchsichtig darüber */
+.iphone .g-status,.ipad .g-status{position:absolute;left:0;right:0;top:0;background:transparent!important}
+.iphone.kerbe .g-koerper{padding:21px;border-radius:68px}.iphone.kerbe .g-screen{border-radius:47px}
 .iphone.kerbe .g-status{height:47px;padding:4px 25px 0 38px;font-size:16px}.iphone.kerbe .g-status .sym{gap:5px}.iphone.kerbe .t-kamera{display:none}
 .g-kerbe{position:absolute;z-index:7;left:50%;top:-1px;width:161px;height:34px;margin-left:-80.5px;border-radius:0 0 21px 21px;background:#050506;pointer-events:none}
-.iphone.m-11 .g-koerper{padding:20px;border-radius:61px}.iphone.m-11 .g-screen{border-radius:41px}.iphone.m-11 .g-status{height:48px;padding:4px 18px 0 32px}.m-11 .g-kerbe{width:209px;height:31px;margin-left:-104.5px}
-.iphone.m-max .g-koerper{border-radius:68px}.iphone.m-max .g-screen{border-radius:53px}.iphone.m-max .g-status{padding:4px 34px 0 48px}
+.iphone.m-11 .g-koerper{padding:36px;border-radius:77px}.iphone.m-11 .g-screen{border-radius:41px}.iphone.m-11 .g-status{height:48px;padding:4px 18px 0 32px}.m-11 .g-kerbe{width:209px;height:31px;margin-left:-104.5px}
+.iphone.m-max .g-koerper{border-radius:74px}.iphone.m-max .g-screen{border-radius:53px}.iphone.m-max .g-status{padding:4px 34px 0 48px}
 /* Gerätemenü */
 .menu{position:fixed;z-index:40;width:310px;overflow:auto;padding:8px;border-radius:24px;background:#2B2B30;box-shadow:0 20px 60px rgba(0,0,0,.55);display:none}.menu.an{display:block}
 .menu button{display:block;width:100%;padding:9px 14px;border-radius:16px;background:transparent;text-align:left;font-weight:700}.menu button:hover,.menu button[aria-checked="true"]{background:#3B3B41}
@@ -132,10 +135,12 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
   var ESC=function(t){ return String(t==null?"":t).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
   var ls=function(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   var APPS={uebersicht:{n:"Übersicht",ic:"<!--ICON_START-->"},baustelle:{n:"Baustelle",ic:"<!--ICON_BAU-->"},evse:{n:"EVSE",ic:"<!--ICON_EVSE-->"},echeck:{n:"Gebäudetechnik",ic:"<!--ICON_ECHECK-->"}};
-  /* Maße in Punkten · sb = Höhe der Statusleiste · pad = Rand des Gehäuses */
-  var MOD={"11":{n:"iPhone 11",x:"auch XR · 414 × 896",typ:"iphone",w:414,h:896,sb:48,pad:20,kerbe:1},"13":{n:"iPhone 12 / 13 / 14",x:"auch 12 Pro und 13 Pro · 390 × 844",typ:"iphone",w:390,h:844,sb:47,pad:15,kerbe:1},
-    max:{n:"iPhone 13 Pro Max",x:"auch 12 Pro Max und 14 Plus · 428 × 926",typ:"iphone",w:428,h:926,sb:47,pad:15,kerbe:1},"17":{n:"iPhone 17 Pro",x:"mit Dynamic Island · 402 × 874",typ:"iphone",w:402,h:874,sb:62,pad:14},
-    ipad:{n:"iPad Air 11″",x:"820 × 1180, drehbar",typ:"ipad",w:820,h:1180,sb:24,pad:30},samsung:{n:"Samsung Galaxy S26",x:"360 × 780",typ:"android",w:360,h:780,sb:32,pad:9}};
+  /* Maße in Punkten · sb/su = Rand oben (Statusleiste) und unten (Home-Balken) · pad = Rand des Gehäuses · ppi = Punkte je Zoll.
+     Dargestellt wird in echten Millimetern (Max 17.12.2026): das iPhone 11 hat mehr Punkte als das 13, sein Bildschirm ist aber gleich groß (beide 6,1 Zoll).
+     Gehäuse laut Apple: 11 = 75,7 × 150,9 mm · 12/13 = 71,5 × 146,7 · 13 Pro Max = 78,1 × 160,8 · 17 Pro = 71,9 × 150,0 · iPad Air 11″ = 178,5 × 247,6 */
+  var MOD={"11":{n:"iPhone 11",x:"6,1 Zoll · 75,7 × 150,9 mm",typ:"iphone",w:414,h:896,sb:48,su:34,pad:36,ppi:163,kerbe:1},"13":{n:"iPhone 12 / 13 / 14",x:"6,1 Zoll · 71,5 × 146,7 mm",typ:"iphone",w:390,h:844,sb:47,su:34,pad:21,ppi:153.3,kerbe:1},
+    max:{n:"iPhone 13 Pro Max",x:"6,7 Zoll · 78,1 × 160,8 mm · auch 12 Pro Max, 14 Plus",typ:"iphone",w:428,h:926,sb:47,su:34,pad:21,ppi:152.7,kerbe:1},"17":{n:"iPhone 17 Pro",x:"6,3 Zoll · 71,9 × 150 mm",typ:"iphone",w:402,h:874,sb:62,su:34,pad:16,ppi:153.3},
+    ipad:{n:"iPad Air 11″",x:"178,5 × 247,6 mm, drehbar",typ:"ipad",w:820,h:1180,sb:24,su:20,pad:53,ppi:132},samsung:{n:"Samsung Galaxy S26",x:"6,3 Zoll",typ:"android",w:360,h:780,sb:32,su:0,pad:12,ppi:136.4}};
   var S={app:"uebersicht",mod:["11","max"],quer:[false,false],zwei:true,tast:true};
   try{ var g=JSON.parse(ls("irrgang_emulator")||"{}"); if(APPS[g.app]) S.app=g.app; if(g.mod) [0,1].forEach(function(i){ if(MOD[g.mod[i]]) S.mod[i]=g.mod[i]; if(g.quer) S.quer[i]=!!g.quer[i]; }); if(typeof g.zwei==="boolean") S.zwei=g.zwei; if(typeof g.tast==="boolean") S.tast=g.tast; }catch(e){}
   var P=new URLSearchParams(location.search), pg=(P.get("geraet")||"").toLowerCase().split(",").filter(function(x){ return MOD[x]; });
@@ -163,9 +168,11 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
       else if(x==="Leerzeichen"){ c+=" ww"; l=sam?"Deutsch":"Leerzeichen"; } else if(x==="↵"){ c+=" f r"; l=sam?'<svg viewBox="0 0 24 24"><path d="M19 7v4H5.83l3.58-3.59L8 6l-6 6 6 6 1.41-1.41L5.83 13H21V7z"/></svg>':"Return"; }
       else if(gr) l=x.toUpperCase();
       return '<span class="'+c+'" data-tk="'+ESC(x)+'">'+l+'</span>'; }).join("")+'</div>'; }).join(""); }
-  function tastAuf(G){ var T=sel(G,".g-tast"); if(!T||!G.sys.tast||G.sys.gesperrt) return; clearTimeout(G.sys.tzT); if(!T.classList.contains("an")){ G.sys.zahl=false; G.sys.gross=false; tastMalen(G); T.classList.add("an"); }
-    setTimeout(function(){ var h=T.offsetHeight-(OSN(G)==="ios"&&G.typ!=="ipad"?34:G.typ==="android"?22:0); if(G.fr&&G.frH) G.fr.style.height=(G.frH-h)+"px"; try{ var a=G.fr.contentDocument.activeElement; a&&a.scrollIntoView&&a.scrollIntoView({block:"nearest"}); }catch(e){} },300); }
-  function tastZu(G){ var T=sel(G,".g-tast"); if(!T) return; T.classList.remove("an"); if(G.fr&&G.frH) G.fr.style.height=G.frH+"px"; }
+  function tastAuf(G){ var T=sel(G,".g-tast"); if(!T||!G.sys.tast) return; clearTimeout(G.sys.tzT); if(!T.classList.contains("an")){ G.sys.zahl=false; G.sys.gross=false; tastMalen(G); T.classList.add("an"); }
+    setTimeout(function(){ if(T.classList.contains("an")) emu(G,T.offsetHeight); },30); }
+  function tastZu(G){ var T=sel(G,".g-tast"); if(!T) return; T.classList.remove("an"); emu(G,0); }
+  /* Die Tastatur legt sich wie bei iOS über die App; die App erfährt es nur über visualViewport (emu-geraet.js) */
+  function emu(G,h){ try{ G.fr.contentWindow.__EMU.tastatur(h); }catch(e){} }
   function tastDruck(G,x){ var d; try{ d=G.fr.contentDocument; }catch(e){ return; } var el=d&&d.activeElement; if(!tippbar(el)) return;
     if(x==="⇧"){ G.sys.gross=!G.sys.gross; tastMalen(G); return; } if(x==="123"||x==="#+="||x==="!#1"){ G.sys.zahl=true; tastMalen(G); return; } if(x==="ABC"){ G.sys.zahl=false; tastMalen(G); return; }
     if(x==="⌫"){ d.execCommand("delete"); return; }
@@ -188,15 +195,16 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
     el.className="geraet "+M.typ+" m-"+id+(M.kerbe?" kerbe":"")+(M.typ==="ipad"&&S.quer[i]?" quer":""); el.setAttribute("aria-label",M.n);
     el.innerHTML='<div class="g-leiste"><button class="knopf" data-menu="'+i+'" aria-haspopup="menu">'+M.n+svg("auf")+'</button>'+(M.typ==="ipad"?'<button class="rund" data-dreh="'+i+'" aria-label="iPad drehen">'+svg("dreh")+'</button>':"")+'<button class="rund" data-neu="'+i+'" aria-label="Neu laden">'+svg("neu")+'</button></div>'
       +'<div class="g-flaeche"><div class="g-skal"><div class="g-koerper">'+tastenHtml(G)+'<div class="g-screen os-'+OSN(G)+'"><div class="g-status">'+statusHtml(G)+'</div>'+(M.kerbe?'<div class="g-kerbe"></div>':M.typ==="iphone"?'<div class="g-insel"></div>':M.typ==="android"?'<span class="g-cam"></span>':"")
-      +'<iframe name="emu-geraet:'+M.typ+'" title="'+M.n+'" allow="clipboard-write; camera; microphone; geolocation"></iframe><div class="g-tast"></div><div class="g-home"></div></div></div></div></div>';
+      +'<iframe name="emu-geraet:'+M.typ+(M.typ==="android"?":0:0":":"+M.sb+":"+M.su)+'" title="'+M.n+'" allow="clipboard-write; camera; microphone; geolocation"></iframe><div class="g-tast"></div><div class="g-home"></div></div></div></div></div>';
     G.fr=el.querySelector("iframe"); G.fr.addEventListener("load",function(){ farbe(G); setTimeout(function(){ farbe(G); },150); tastHorch(G); tastZu(G); }); tastBind(G);
     var alt=GER[i]; GER[i]=G; if(alt) alt.el.replaceWith(el); else if(i===0) $("buehne").prepend(el); else $("buehne").appendChild(el);
     laden(G); }
   function laden(G){ G.fr.src="../"+S.app+"/?t="+Date.now(); }
   /* Statusleiste in der Farbe der App */
-  function farbe(G){ try{ var c=getComputedStyle(G.fr.contentDocument.body).backgroundColor, m=c.match(/\d+/g); if(!m||(m.length>3&&+m[3]===0)) return;
-    var st=sel(G,".g-status"), sc=sel(G,".g-screen"), dk=(+m[0]*.299+ +m[1]*.587+ +m[2]*.114)<140; st.style.background=sc.style.background=G.fr.style.background=c; st.classList.toggle("dunkel",dk); sc.classList.toggle("appd",dk); }catch(e){} }
-  setInterval(function(){ GER.forEach(function(G){ if(G) farbe(G); }); },1500);
+  function farbe(G){ try{ var d=G.fr.contentDocument, w=G.b||G.M.w, c="", E=G.typ==="android"?[d.body]:d.elementsFromPoint(w*.16,6); for(var i=0;i<E.length&&!c;i++){ var x=getComputedStyle(E[i]).backgroundColor, q=x.match(/[\d.]+/g); if(q&&(q.length<4||+q[3]>.6)) c=x; }
+    if(!c) c=getComputedStyle(d.body).backgroundColor; var m=c.match(/[\d.]+/g); if(!m||(m.length>3&&+m[3]===0)) return; var st=sel(G,".g-status"), sc=sel(G,".g-screen"), dk=(+m[0]*.299+ +m[1]*.587+ +m[2]*.114)<140;
+    if(G.typ==="android") st.style.background=c; sc.style.background=G.fr.style.background=getComputedStyle(d.body).backgroundColor; st.classList.toggle("dunkel",dk); sc.classList.toggle("appd",dk); }catch(e){} }
+  setInterval(function(){ GER.forEach(function(G){ if(G) farbe(G); }); },500);
   /* Bildschirmtastatur: erscheint, sobald ein Textfeld den Fokus bekommt. Die Tastatur des PCs tippt trotzdem ganz normal mit. */
   function tastHorch(G){ var d; try{ d=G.fr.contentDocument; }catch(e){} if(!d) return;
     d.addEventListener("focusin",function(e){ if(tippbar(e.target)) tastAuf(G); },true);
@@ -204,13 +212,13 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
     d.addEventListener("pointerdown",function(){ menuZu(); },true); }
   function tastBind(G){ var T=sel(G,".g-tast"); ["pointerdown","mousedown"].forEach(function(ev){ T.addEventListener(ev,function(e){ e.preventDefault(); if(ev!=="pointerdown") return; var b=e.target.closest("[data-tk]"); if(!b) return;
       b.classList.add("ab"); setTimeout(function(){ b.classList.remove("ab"); },110); tastDruck(G,b.dataset.tk); }); }); }
-  /* Beide Geräte im selben Maßstab, damit man Größen wirklich vergleichen kann */
+  /* Beide Geräte im selben Millimeter-Maßstab, damit die Größen zueinander stimmen wie in der Hand */
   function aufteilen(){ var B=$("buehne"), zwei=S.zwei&&B.clientWidth>=560, A=[]; [0,1].forEach(function(i){ var an=i===0||zwei; if(!an){ if(GER[i]){ GER[i].el.remove(); GER[i]=null; } return; } if(!GER[i]||GER[i].id!==S.mod[i]) bauen(i); A.push(GER[i]); });
     $("zwei").setAttribute("aria-pressed",String(S.zwei)); $("tastK").setAttribute("aria-pressed",String(S.tast));
-    var H=B.clientHeight-30-54, W=B.clientWidth-32-32*(A.length-1), sw=0, mh=0; A.forEach(function(G){ var q=G.typ==="ipad"&&S.quer[G.i]; G.b=q?G.M.h:G.M.w; G.h=q?G.M.w:G.M.h; sw+=G.b+G.M.pad*2; mh=Math.max(mh,G.h+G.M.pad*2); });
+    var H=B.clientHeight-30-54, W=B.clientWidth-32-32*(A.length-1), sw=0, mh=0; A.forEach(function(G){ var q=G.typ==="ipad"&&S.quer[G.i]; G.b=q?G.M.h:G.M.w; G.h=q?G.M.w:G.M.h; G.mm=153.3/G.M.ppi; sw+=(G.b+G.M.pad*2)*G.mm; mh=Math.max(mh,(G.h+G.M.pad*2)*G.mm); });
     var s=Math.min(1,H/mh,W/sw);
-    A.forEach(function(G){ var p=G.M.pad*2, sc=sel(G,".g-screen"); G.el.classList.toggle("quer",G.typ==="ipad"&&S.quer[G.i]); sc.style.width=G.b+"px"; sc.style.height=G.h+"px"; G.fr.style.width=G.b+"px"; G.frH=G.h-G.M.sb; G.fr.style.height=G.frH+"px"; if(sel(G,".g-tast.an")) tastAuf(G);
-      var f=sel(G,".g-flaeche"); f.style.width=Math.floor((G.b+p)*s)+"px"; f.style.height=Math.floor((G.h+p)*s)+"px"; sel(G,".g-skal").style.transform="translateX(-50%) scale("+s+")"; });
+    A.forEach(function(G){ var p=G.M.pad*2, f1=s*G.mm, sc=sel(G,".g-screen"); G.el.classList.toggle("quer",G.typ==="ipad"&&S.quer[G.i]); sc.style.width=G.b+"px"; sc.style.height=G.h+"px"; G.fr.style.width=G.b+"px"; G.frH=G.typ==="android"?G.h-G.M.sb:G.h; G.fr.style.height=G.frH+"px"; if(sel(G,".g-tast.an")) tastAuf(G);
+      var f=sel(G,".g-flaeche"); f.style.width=Math.floor((G.b+p)*f1)+"px"; f.style.height=Math.floor((G.h+p)*f1)+"px"; sel(G,".g-skal").style.transform="translateX(-50%) scale("+f1+")"; });
     merken(); }
   addEventListener("resize",aufteilen);
   function appsMalen(){ $("apps").innerHTML=Object.keys(APPS).map(function(a){ return '<button data-app="'+a+'" aria-label="'+APPS[a].n+'" aria-pressed="'+(a===S.app)+'"><img src="'+APPS[a].ic+'" alt=""><span>'+APPS[a].n+'</span></button>'; }).join(""); }
@@ -218,7 +226,8 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
   function menu(i,b){ if(MI===i){ menuZu(); return; } MI=i; var M=$("menu"), r=b.getBoundingClientRect(), y=r.bottom+8;
     M.innerHTML=Object.keys(MOD).map(function(k){ return '<button role="menuitemradio" data-mod="'+k+'" aria-checked="'+(S.mod[i]===k)+'">'+MOD[k].n+'<small>'+MOD[k].x+'</small></button>'; }).join("");
     M.style.left=Math.max(12,Math.min(innerWidth-322,r.left))+"px"; M.style.top=y+"px"; M.style.maxHeight=(innerHeight-y-16)+"px"; M.classList.add("an"); }
-  document.addEventListener("click",function(e){ var b=e.target.closest("button"); if(!b){ if(!e.target.closest("#menu")) menuZu(); return; }
+  document.addEventListener("click",function(e){ var sb=e.target.closest(".g-status"); if(sb){ var GS=GER.filter(function(G){ return G&&G.el.contains(sb); })[0]; try{ GS.fr.contentWindow.__EMU.hoch(); }catch(x){} return; }   /* iOS: Tipp auf die Statusleiste = nach oben */
+    var b=e.target.closest("button"); if(!b){ if(!e.target.closest("#menu")) menuZu(); return; }
     if(b.dataset.menu){ menu(+b.dataset.menu,b); return; }
     if(b.dataset.mod){ S.mod[MI]=b.dataset.mod; menuZu(); aufteilen(); return; } menuZu();
     if(b.dataset.app){ S.app=b.dataset.app; appsMalen(); GER.forEach(function(G){ if(G) laden(G); }); merken(); }
