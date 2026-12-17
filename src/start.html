@@ -262,6 +262,8 @@ body.has-nav .fab{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 #dlg.blatt{left:0!important;right:0;top:auto!important;bottom:0;transform:none!important;width:100%!important;max-width:none!important;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px)!important;border-radius:28px 28px 0 0!important;padding:0 16px calc(16px + env(safe-area-inset-bottom,0px))!important;background:var(--surface,#131314)!important;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;box-shadow:0 -10px 36px rgba(0,0,0,.4)!important;animation:blattAuf .42s cubic-bezier(.32,.72,0,1)}
 @keyframes blattAuf{from{transform:translateY(100%)}to{transform:none}}
 #dlg.blatt>h2{display:none}
+.blatt2-hg{position:fixed;inset:0;z-index:43;background:rgba(0,0,0,.45);animation:hgAuf .3s}@keyframes hgAuf{from{opacity:0}}
+body:has(#dlg.blatt:not([hidden])) #scrim.dim{background:rgba(0,0,0,.55)}
 .ios-menu-w{position:fixed;inset:0;z-index:48}.ios-menu-w .ios-menu{position:fixed;min-width:220px;max-width:300px;z-index:49;display:flex;flex-direction:column}
 .ios-menu .mi{display:flex;align-items:center;gap:10px}.ios-menu .mi.an{background:color-mix(in srgb,var(--on-surface) 10%,transparent)}.ios-menu .kal-wd{width:12px;height:12px;border-radius:50%;flex:none}
 #dlg.blatt.hinten:not(.tast){transform:translateY(-2px) scale(.93)!important;transform-origin:50% 0;filter:brightness(.6);transition:transform .3s cubic-bezier(.2,.8,.2,1),filter .3s}
@@ -1694,7 +1696,7 @@ const webText=w=>String(w||"").replace(/^https?:\/\//i,"").replace(/\/$/,"");
 function webVorschlag(r){ const d=String(r.mail||"").split("@")[1]; return d&&!FREEMAIL.test(d)?d.toLowerCase():""; }
 const mapsHref=a=>(/iPad|iPhone|Macintosh/.test(navigator.userAgent)?"https://maps.apple.com/?q=":"https://www.google.com/maps/search/?api=1&query=")+encodeURIComponent(a);
 /*KUNDE*/
-function closeOverlays(){ if(typeof blatt2Zu==="function") blatt2Zu(); ["#menu","#dlg","#scrim"].forEach(s=>$(s).hidden=true); $("#scrim").classList.remove("dim"); $("#menuBtn").setAttribute("aria-expanded","false"); }
+function closeOverlays(){ if(typeof blatt2Zu==="function") blatt2Zu(); if(typeof blattSperre==="function") blattSperre(false); ["#menu","#dlg","#scrim"].forEach(s=>$(s).hidden=true); $("#scrim").classList.remove("dim"); $("#menuBtn").setAttribute("aria-expanded","false"); }
 function dialog(title,body,actions,opt){
   $("#dlg").classList.toggle("breit",!!(opt&&opt.breit)); $("#dlg").classList.toggle("mittel",!!(opt&&opt.mittel)); $("#dlg").innerHTML=`<h2>${esc(title)}</h2><div class="db">${body}</div>${actions?`<div class="da">${actions}</div>`:""}`;
   $("#menu").hidden=true; $("#dlg").hidden=false; $("#scrim").hidden=false; $("#scrim").classList.add("dim"); dlgMitte();
@@ -1706,7 +1708,7 @@ function dialog(title,body,actions,opt){
 const IOS_BLATT=/iPhone/.test(navigator.userAgent||"");
 function dlgHaupt(){ const B=[...document.querySelectorAll("#dlg>.da button")].filter(b=>b.dataset.act!=="cancel"&&!b.hidden&&b.style.display!=="none"); return B.filter(b=>!b.classList.contains("danger")).pop()||null; }
 function dlgBlatt(){ const d=$("#dlg"); if(!d) return; d.classList.remove("tast"); ["top","bottom","height","max-height","transform"].forEach(k=>d.style.removeProperty(k)); const ja=IOS_BLATT&&istHandy()&&!!d.querySelector(".db input:not([type=hidden]):not([type=checkbox]),.db textarea");
-  d.classList.toggle("blatt",ja); if(!ja) return; const h=d.querySelector(":scope>h2"); if(!h||d.querySelector(":scope>.bl-kopf")) return;
+  d.classList.toggle("blatt",ja); blattSperre(ja); if(!ja) return; const h=d.querySelector(":scope>h2"); if(!h||d.querySelector(":scope>.bl-kopf")) return;
   const haupt=dlgHaupt();
   h.insertAdjacentHTML("beforebegin",`<div class="bl-kopf"><span class="bl-griff"></span><button type="button" class="bl-x" data-act="cancel" aria-label="Schließen">${icon("close")}</button><b>${esc(h.textContent)}</b>${haupt?`<button type="button" class="bl-ok" data-act="dlgHaupt">${esc(haupt.textContent.trim())}</button>`:"<span></span>"}</div>`);
   dlgBlattDa(); dlgBereit(); blattZiehen(d,()=>closeOverlays()); const da=d.querySelector(":scope>.da"); if(da&&!da._blBeob){ da._blBeob=new MutationObserver(()=>dlgBlattDa()); da._blBeob.observe(da,{childList:true}); } }
@@ -1732,9 +1734,13 @@ function iosMenu(r,items){ document.querySelector(".ios-menu-w")?.remove(); cons
 function blatt2Auf(titel,html,okText,ok,abbr){ blatt2Zu(); const d=$("#dlg"); d.classList.add("hinten");
   const b=document.createElement("div"); b.className="blatt2"; b.setAttribute("role","dialog"); b.setAttribute("aria-label",titel);
   b.innerHTML=`<div class="bl-kopf"><span class="bl-griff"></span><button type="button" class="bl-x" data-b2="x" aria-label="Abbrechen">${icon("close")}</button><b>${esc(titel)}</b><button type="button" class="bl-ok" data-b2="ok">${esc(okText||"Fertig")}</button></div><div class="b2-in">${html}</div>`;
+  const hg=document.createElement("div"); hg.className="blatt2-hg"; document.body.appendChild(hg);
   document.body.appendChild(b); b._ok=ok; b._abbr=abbr; blattZiehen(b,()=>{ blatt2Zu(); if(abbr) abbr(); });
   b.addEventListener("click",e=>{ const k=e.target.closest("[data-b2]"); if(!k) return; e.stopPropagation(); const f=k.dataset.b2==="ok"?b._ok:b._abbr; blatt2Zu(); if(f) f(); }); }
-function blatt2Zu(){ document.querySelectorAll(".blatt2").forEach(x=>x.remove()); $("#dlg")?.classList.remove("hinten"); }
+let BL_SPERRE=null;
+function blattSperre(an){ const b=document.body; if(an&&!BL_SPERRE){ BL_SPERRE={y:scrollY}; Object.assign(b.style,{position:"fixed",top:`-${BL_SPERRE.y}px`,left:"0",right:"0",width:"100%"}); }
+  else if(!an&&BL_SPERRE){ const y=BL_SPERRE.y; BL_SPERRE=null; ["position","top","left","right","width"].forEach(k=>b.style.removeProperty(k)); scrollTo(0,y); } }
+function blatt2Zu(){ document.querySelectorAll(".blatt2,.blatt2-hg").forEach(x=>x.remove()); $("#dlg")?.classList.remove("hinten"); }
 /* Tastatur auf dem iPhone (Max 17.12.2026: Blatt rutschte unter die Tastatur, Seite schob sich unter die Statusleiste):
    wie bei Elio den sichtbaren Bereich nehmen – Blatt füllt dann genau die Fläche zwischen Statusleiste und Tastatur, per transform verschoben */
 let DLG_VOLL=0;
