@@ -60,7 +60,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.521">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.522">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -4617,7 +4617,7 @@ html.hat-sbleiste::after{display:none!important}
 
 /* iPhone-Formular wie Apple (Max 17.12.2026): Gruppen mit Zeilen, Beschriftung links, Wert rechts */
 .ios-form{gap:22px!important}.ios-haupt{display:flex;flex-direction:column;gap:22px}
-.ios-grp{background:color-mix(in srgb,var(--on-surface) 7%,var(--surface));border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.ios-grp{background:var(--dock,#2A2A2D);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
 .ios-r{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 16px;position:relative;border:0;background:none;color:var(--on-surface);font:inherit;font-size:17px;text-align:left;width:100%;box-sizing:border-box;cursor:pointer}
 .ios-r+.ios-r::before{content:"";position:absolute;left:16px;right:0;top:0;border-top:1px solid color-mix(in srgb,var(--on-surface) 10%,transparent)}
 .ios-v{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--on-sv);min-width:0}.ios-v b{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}.ios-v .ic{width:18px;height:18px;flex:none;opacity:.6}
@@ -20725,7 +20725,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.521 · 17.12.2026";
+const APP_VERSION="1.97.522 · 17.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
