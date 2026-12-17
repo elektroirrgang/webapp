@@ -250,8 +250,8 @@ def baue_qr():
 
 
 # Tafel-Ansicht für Vorführungen (/vorfuehren/): App groß, daneben Handy und iPad als Rahmen – Aufruf aus Labor › Vorführmodus
-def baue_vf():
-    html = (root / "src/vorfuehren.html").read_text(encoding="utf-8")
+def baue_vf(name="vorfuehren"):
+    html = (root / f"src/{name}.html").read_text(encoding="utf-8")
     html = html.replace("<!--ICON_FAV-->", "data:image/png;base64," + b64("uebersicht/icon-rund-64.png"))
     html = html.replace("/*QRGEN*/", (root / "vendor/qrcode-generator.min.js").read_text(encoding="utf-8"))
     for k, f in (("START", "uebersicht"), ("EVSE", "evse"), ("BAU", "baustelle"), ("ECHECK", "echeck")):
@@ -260,13 +260,14 @@ def baue_vf():
         html = html.replace(f"<!--F{w}-->", b64(f"vendor/fonts/manrope-latin-{w}-normal.woff2"))
     for w in (400, 500, 600, 700):   # Systemschrift der Geräte-Simulation (Inter, SIL OFL)
         html = html.replace(f"<!--I{w}-->", b64(f"vendor/fonts/inter-latin-{w}-normal.woff2"))
-    (root / "vorfuehren").mkdir(exist_ok=True)
-    (root / "vorfuehren" / "index.html").write_text(html, encoding="utf-8")
-    print(f"vorfuehren/index.html: {len(html)} Zeichen")
+    (root / name).mkdir(exist_ok=True)
+    (root / name / "index.html").write_text(html, encoding="utf-8")
+    print(f"{name}/index.html: {len(html)} Zeichen")
 
 
 baue_qr()
 baue_vf()
+baue_vf("emulator")   # Geräte-Emulator zum Testen (/emulator/) – eigene Seite, unabhängig vom Vorführmodus (Max 17.12.2026)
 
 # Elio-Fenster (/elio/): Whiteboard nutzt den Zeichnen-Editor der Notizen – dessen Stil aus der Baustellen-App herausziehen (Max 10.12.2026)
 _bs = (root / "src/baustelle.html").read_text(encoding="utf-8").split("\n")

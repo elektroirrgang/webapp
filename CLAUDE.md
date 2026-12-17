@@ -127,3 +127,9 @@ window.__EVSE_CONFIG__={sync:false};
 - Seit 1.97.480 (Max): links heißt **Desktop** („Desktop + Handy“, „Nur Desktop“) und bleibt immer Desktop-Ansicht – `vf-medien.js` lässt im PC-Rahmen Breiten-Abfragen bis 1024 px als Desktop gelten und meldet `innerWidth` mindestens 1024; App-Größe höchstens 160 % (darunter passt die Desktop-Ansicht nicht mehr). Handy/iPad-Rahmen ohne sichtbare Scrollleisten (sonst springt die Leiste unten). Fernbedienung: Reiter Schritt · Kapitel · Ansicht, am Handy Regler-Beschriftung oben und Apps zweispaltig; „Handy/iPad neben dem Desktop“ steht dort unter Größe.
 - Ehrlich bleiben: das ist eine Nachbildung, die App rendert weiter Chrome (kein Safari). Gehäuseform angelehnt an picturepan2/devices.css (MIT), Systemschrift Inter (OFL, `vendor/fonts`) – SF Pro/SamsungOne nicht einbetten.
 
+## Emulator (17.12.2026, ab 1.97.530)
+
+- `/emulator/` (`src/emulator.html`): Apps am PC in iPhone-, iPad- und Samsung-Größe testen, auch zwei Geräte nebeneinander (`?geraet=11,max`).
+  Max: **eigene Seite, hat nichts mit dem Vorführmodus zu tun** – nichts davon in `/vorfuehren/` einbauen. Keine Präsentation, keine Beispieldaten, echte Apps mit eigenem Konto.
+- Rahmenname `emu-geraet:…` (statt `vf-geraet:…`): `vf-medien.js` stellt damit die Geräteansicht ein, `tour.js` bleibt außen vor.
+- Geräte im Betrieb: ältestes ist ein iPhone 11, der Chef hat ein größeres iPhone (Modell noch offen).
