@@ -290,6 +290,11 @@ function leisteOrdnen(L){ const R=leisteReihe(); if(!R) return L; const pos=k=>{
   return L.map((d,i)=>[d,i]).sort((a,b)=>pos(a[0][0])-pos(b[0][0])||a[1]-b[1]).map(x=>x[0]); }
 let LEISTE_DLG=null;
 function leisteDlg(){ const L=LEISTE_DLG||(LEISTE_DLG=leisteOrdnen(einTop()).map(d=>[d[0],d[1],d[2]]));
+  /* iPhone: Irrgang-Blatt, sortieren am Griff wie „Startseite anpassen“ (Max 17.12.2026: keine Pfeile hoch/runter) */
+  if(typeof IOS_BLATT!=="undefined"&&IOS_BLATT&&typeof istHandy==="function"&&istHandy()&&typeof SH_GRIFF!=="undefined"){
+    dialog("Reihenfolge der Leiste",`<div class="fg1 ios-form sh-ios"><p class="sup ios-k">Am Griff ziehen zum Verschieben</p><div class="ios-grp">${L.map((d,i)=>`<div class="ios-r sh-ir lst-ir" data-k="${i}"><span class="sh-ig bl-kein-zug" aria-label="${esc(d[1])} verschieben">${SH_GRIFF}</span><span class="lst-ic2">${icon(d[2])}</span><span class="ios-pn"><b>${esc(d[1])}</b></span></div>`).join("")}</div>
+      <p class="sup ios-fuss">Gilt für diese App auf allen deinen Geräten. Auf dem Handy bleiben es höchstens fünf Einträge.</p><div class="ios-grp"><button type="button" class="ios-r sh-std" data-act="lstStd">Auf Standard zurücksetzen</button></div></div>`,
+      `<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="lstOk">Speichern</button>`,{blatt:true}); return; }
   dialog("Reihenfolge der Leiste",`<p class="meta" style="margin:0 0 12px">Gilt für diese App auf allen deinen Geräten. Auf dem Handy bleiben es höchstens fünf Einträge.</p>
     <div class="kx-tl">${L.map((d,i)=>`<div class="kx-tz"><span class="av lst-ic">${icon(d[2])}</span><span class="kx-tn"><b>${esc(d[1])}</b></span><button type="button" class="kx-tk" data-act="lstAuf" data-i="${i}" ${i?"":"disabled"} aria-label="nach oben">↑</button><button type="button" class="kx-tk" data-act="lstAb" data-i="${i}" ${i<L.length-1?"":"disabled"} aria-label="nach unten">↓</button></div>`).join("")}</div>`,
     `<button class="btn-text" data-act="lstStd">Standard</button><span style="flex:1"></span><button class="btn-text" data-act="lstAbbr">Abbrechen</button><button class="btn-text" data-act="lstOk">Speichern</button>`,{breit:true}); }

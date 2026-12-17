@@ -5,7 +5,8 @@ function infoKarte(r,kind){
   const T=kind==="kunden"?telefoneVon(r):(r.tel?[{art:"Telefon vor Ort",nr:r.tel}]:[]);
   const adr=adrText(r), tel=T.length&&T[0].nr.replace(/[^\d+]/g,""), vorschlag=kind==="kunden"&&!r.web?webVorschlag(r):"";
   const qa=(href,ic,t,act)=>`<${href?`a href="${href}"${/^https/.test(href)?' target="_blank" rel="noopener"':""}`:`button type="button" data-act="${act}"`} class="qa"><span class="qa-ic">${icon(ic)}</span><span>${t}</span></${href?"a":"button"}>`;
-  const aktionen=[tel&&qa("tel:"+tel,"phone","Anrufen"),r.mail&&qa("mailto:"+r.mail,"mail","E-Mail"),(r.park_lat&&typeof parkRouteHref==="function"?qa(parkRouteHref(r),"route","Route"):adr&&qa(mapsHref(adr),"route","Route")),
+  const nT=T.length+(kind==="kunden"?kontakteVon(r).reduce((n,x)=>n+telefoneVon(x).length,0):0);
+  const aktionen=[tel&&(nT>1?`<button type="button" class="qa" data-act="kdAnruf" data-kind="${kind}" data-r="${esc(r.id)}"><span class="qa-ic">${icon("phone")}</span><span>Anrufen</span></button>`:qa("tel:"+tel,"phone","Anrufen")),r.mail&&qa("mailto:"+r.mail,"mail","E-Mail"),(r.park_lat&&typeof parkRouteHref==="function"?qa(parkRouteHref(r),"route","Route"):adr&&qa(mapsHref(adr),"route","Route")),
     kind==="kunden"&&(r.web?qa(webHref(r.web),"globe","Webseite"):kdArt(r)==="privat"?"":vorschlag?qa(webHref(vorschlag),"globe","Webseite"):canEdit(r)?qa("","search","Webseite suchen","webSuchen"):""),
     typeof nav!=="undefined"&&nav.id===r.id&&kdDarf(r)&&qa("","edit","Bearbeiten","editLoc")].filter(Boolean);
   /* Eckdaten nur zum Lesen – Anrufen, E-Mail, Route und Webseite gibt es oben als Knöpfe */
@@ -414,10 +415,18 @@ function adrNehmen(d,x){ if(!d||!x) return; const setz=(f,v)=>{ const i=d.queryS
   setz("strasse",x.strasse); setz("plz",x.plz); setz("ort",x.ort); clearTimeout(ADR.t);
   const s=d.querySelector('[data-f="strasse"]'); if(s&&!/\d/.test(x.strasse)){ s.focus(); s.setSelectionRange(s.value.length,s.value.length); } }
 
-/* Ansprechpartner mit mehreren Nummern: Antippen des Hörers fragt, welche */
-document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="ktAnruf"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
-  const r=DB[b.dataset.kind]&&DB[b.dataset.kind].get(b.dataset.r), x=r&&(r.kontakte||[]).find(y=>y.id===b.dataset.k); if(!x) return;
-  dialog(x.name||"Anrufen",listOf(telefoneVon(x).map(t=>`<a class="li" href="tel:${esc(t.nr.replace(/[^\d+]/g,""))}" style="text-decoration:none;color:inherit"><span class="av">${icon("phone")}</span><span class="lt"><span class="h">${esc(t.nr)}</span><span class="s">${esc(t.art)}</span></span>${icon("chev")}</a>`)),`<span style="flex:1"></span><button class="btn-text" data-act="cancel">Schließen</button>`); },true);
+/* Mehrere Nummern: Antippen von „Anrufen“ fragt, welche (Max 17.12.2026) – am iPhone als Irrgang-Blatt:
+   oben die Nummern des Kunden bzw. Ansprechpartners, darunter die der Ansprechpartner. Bei nur einer Nummer wird direkt gewählt. */
+function anrufWahl(titel,gruppen){ gruppen=gruppen.filter(g=>g.T.length); const nr=t=>esc(String(t.nr).replace(/[^\d+]/g,""));
+  if(typeof IOS_BLATT!=="undefined"&&IOS_BLATT&&typeof istHandy==="function"&&istHandy()){
+    dialog(titel,`<div class="fg1 ios-form an-wahl">${gruppen.map(g=>`${g.k?`<p class="sup ios-k">${esc(g.k)}</p>`:""}<div class="ios-grp">${g.T.map(t=>`<a class="ios-r an-r" href="tel:${nr(t)}"><span class="ios-pn"><small>${esc(t.art||"Telefon")}</small><b>${esc(t.nr)}</b></span><span class="an-ic">${icon("phone")}</span></a>`).join("")}</div>`).join("")}</div>`,`<button class="btn-text" data-act="cancel">Schließen</button>`,{blatt:true}); return; }
+  dialog(titel,gruppen.map(g=>`${g.k?`<div class="sec-lbl">${esc(g.k)}</div>`:""}${listOf(g.T.map(t=>`<a class="li" href="tel:${nr(t)}" style="text-decoration:none;color:inherit"><span class="av">${icon("phone")}</span><span class="lt"><span class="h">${esc(t.nr)}</span><span class="s">${esc(t.art||"Telefon")}</span></span>${icon("chev")}</a>`))}`).join(""),`<span style="flex:1"></span><button class="btn-text" data-act="cancel">Schließen</button>`); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="ktAnruf"],[data-act="kdAnruf"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
+  const r=DB[b.dataset.kind]&&DB[b.dataset.kind].get(b.dataset.r); if(!r) return;
+  if(b.dataset.act==="kdAnruf"){ const T=b.dataset.kind==="kunden"?telefoneVon(r):(r.tel?[{art:"Telefon vor Ort",nr:r.tel}]:[]);
+    const K=b.dataset.kind==="kunden"?kontakteVon(r).map(x=>({k:[x.name,x.rolle].filter(Boolean).join(" · ")||"Ansprechpartner",T:telefoneVon(x)})):[];
+    anrufWahl(r.name||"Anrufen",[{k:"",T},...K]); return; }
+  const x=(r.kontakte||[]).find(y=>y.id===b.dataset.k); if(x) anrufWahl(x.name||"Anrufen",[{k:x.rolle||"",T:telefoneVon(x)}]); },true);
 
 /* ===== Handy: höchstens 5 Reiter (04.11.2026) =====
    Wo Kunden UND Bibliothek Reiter sind und die Leiste sonst zu voll wird (Gebäudetechnik, Baustelle), gibt es auf dem Handy
