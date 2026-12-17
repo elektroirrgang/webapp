@@ -267,7 +267,7 @@ async function awRein(){ const sel=AW&&AW.sel, L=legAkt(); if(!sel||!L||AW.busy)
   AW.sel=null; AW.anz=1; awGeraetWahl(sel.v,n); }
 /* Belegt-Leiste (Max 27.11.2026): beim Bestücken immer sehen, was schon auf der Hutschiene sitzt – die aktuelle Reihe als
    Mini-Schiene (Breite nach TE, freie Plätze gestrichelt), dazu Zahlen: Reihe, TE belegt, Automaten am RCD, Geräte gesamt */
-function awKurz(e){ if(e.art==="rcd") return "RCD"; if(e.art==="res") return "Res"; if(e.art==="kl") return {n:"N",pe:"PE",a:"A"}[e.farbe]||"Kl";
+function awKurz(e){ if(e.art==="rcd") return "RCD"; if(e.art==="res") return "leer"; if(e.art==="kl") return {n:"N",pe:"PE",a:"A"}[e.farbe]||"Kl";
   if(e.art==="ge") return e.kz||"Ger"; const s=String(e.schutz||"").match(/[BCDK]\s*\d+/i); return s?s[0].replace(/\s+/g,"").toUpperCase():(e.kz||"").replace(/^F\s*/,"")||"LS"; }
 function awBelegtLeiste(L){ const E=legE(L); if(!E.filter(e=>e.art!=="gr").length) return "";
   const n=+L.teReihe||12, R=legReihen(L), p=awPos(L); let ri=R.findIndex(r=>r.g.some(([,i])=>i===p)); if(ri<0) ri=R.length-1; const r=R[ri];
@@ -426,7 +426,7 @@ document.addEventListener("input",e=>{ if(!AW) return;
    Passende Artikel zuerst (gleiche Art, Charakteristik, Nennstrom, Pole), darunter die übrigen derselben Art. */
 function awProdukt(id){ const L=legAkt(); if(!L||L.fertig) return; const e=legE(L).find(x=>x.id===id); if(!e) return;
   const rb=e.art==="sk"&&legIstRcbo(e), art=e.art==="rcd"?"rcd":rb?"rcbo":e.art==="sk"?"ls":e.art==="ge"?"ge":"";
-  if(!art){ toast("Für Klemmen und Reserve gibt es keine Produktauswahl"); return; }
+  if(!art){ toast("Für Klemmen und leere Plätze gibt es keine Produktauswahl"); return; }
   AW={typ:"produkt",id};
   const pole=+e.pole===3?3:1, sc=String(e.schutz||"").replace(/\s+/g,"").toUpperCase(), z=awNutzung();
   const A=awGeraete().map(m=>({m,t:matTech(m),hnr:matHnr(m.herstellerNr)})).filter(x=>x.t&&x.t.art===art&&(art!=="ls"||+x.t.pole===pole));
