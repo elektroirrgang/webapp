@@ -383,6 +383,7 @@ function bibliothekView(){
     <div id="res">${bibListe()}</div></div>`;
 }
 function bbFilterFenster(btn){
+  if(typeof kdListeIos==="function"&&kdListeIos()){ bbFilterBlatt(); return; }   /* iPhone: Irrgang-Blatt statt Pop-up (Max 17.12.2026) */
   document.getElementById("fpop")?.remove(); document.getElementById("fpopBg")?.remove();
   const bg=document.createElement("div"); bg.id="fpopBg"; document.body.appendChild(bg); const m=document.createElement("div"); m.id="fpop"; m.className="fpop";
   const K=[...new Map(bbEintraege().filter(x=>x.kundeId).map(x=>[x.kundeId,x.kunde])).entries()].sort((a,b)=>a[1].localeCompare(b[1],"de"));
@@ -573,3 +574,39 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   else if(a==="bbFWeg"&&r) bbFWeg(r);
   else if(a==="bbFHoch"&&r) bbFHoch(r);
 },true);
+/* ===== Bibliothek am iPhone (Max 17.12.2026, Variante A): im Ordner steht sein Name oben im Kopf mit Zurück-Pfeil,
+   „Neuer Ordner“/„Datei ablegen“ liegen hinter dem + unten rechts – der Pfad-Faden im Inhalt entfällt ===== */
+let bbKopfAn=false;
+function bbKopfIos(){ const ios=typeof nav!=="undefined"&&nav.v==="bibliothek"&&typeof kdListeIos==="function"&&kdListeIos(), p=ios&&document.querySelector("#res .bb-pfad");
+  const t=document.getElementById("topTitle"), bk=document.getElementById("backBtn"), f=document.getElementById("fab");
+  if(!p){ if(bbKopfAn){ bbKopfAn=false; document.body.classList.remove("bb-in"); if(ios){ if(t) t.textContent="Bibliothek"; if(bk) bk.hidden=true; if(f){ f.hidden=true; document.body.classList.remove("has-fab"); } } } return; }
+  bbKopfAn=true; document.body.classList.add("bb-in"); const n=(p.querySelector("b")||{}).textContent||"Bibliothek"; if(t&&t.textContent!==n) t.textContent=n; if(bk) bk.hidden=false;
+  const A=[...p.querySelectorAll(".ab-ic")]; if(f){ f.hidden=!A.length; document.body.classList.toggle("has-fab",!!A.length); if(A.length&&f.dataset.act!=="bbPlus"){ f.dataset.act="bbPlus"; f.setAttribute("aria-label","Hinzufügen"); f.innerHTML=`${icon("add")}<span>Neu</span>`; } } }
+document.addEventListener("click",e=>{
+  if(!document.body.classList.contains("bb-in")) return;
+  if(e.target.closest&&e.target.closest("#backBtn")){ const z=document.querySelector("#res .bb-pfad .bb-zur"); if(z){ e.stopImmediatePropagation(); e.preventDefault(); z.click(); } return; }
+  const fb=e.target.closest&&e.target.closest('#fab[data-act="bbPlus"]'); if(!fb) return; e.stopImmediatePropagation(); e.preventDefault();
+  const r=fb.getBoundingClientRect(), A=[...document.querySelectorAll("#res .bb-pfad .ab-ic")];
+  iosMenu({left:r.left,right:r.right,top:r.top,bottom:r.top-8-A.length*46},A.map(b=>({t:b.dataset.act==="bbFMenue"?"Ordner bearbeiten …":b.getAttribute("title")||b.getAttribute("aria-label")||"",fn:()=>{ if(b.dataset.act==="bbFMenue") bbFMenue(bbFRec(b.dataset.k),r.left,r.top-8); else b.click(); }}))); },true);
+(()=>{ let geplant=false; const mo=new MutationObserver(()=>{ if(geplant) return; geplant=true; requestAnimationFrame(()=>{ geplant=false; bbKopfIos(); }); });
+  const los=()=>{ const a=document.getElementById("app"); if(a) mo.observe(a,{childList:true,subtree:true}); else setTimeout(los,200); }; los(); })();
+
+/* Filter der Bibliothek am iPhone als Irrgang-Blatt: Sortieren mit Punkt, Kunde über zweites Blatt mit Tipp-Suche */
+function bbFilterBlatt(){ const chev=icon("chev");
+  const K=[...new Map(bbEintraege().filter(x=>x.kundeId).map(x=>[x.kundeId,x.kunde])).entries()].sort((a,b)=>String(a[1]).localeCompare(String(b[1]),"de"));
+  const kName=()=>{ const v=bbW("kunde"); return v==="alle"?"Alle Kunden":(K.find(x=>x[0]===v)||[0,"Alle Kunden"])[1]; };
+  const inhalt=()=>`<div class="fg1 ios-form bbfb">
+    <p class="sup ios-k">Sortieren</p><div class="ios-grp">${BB_SORT.map(([v,t])=>`<button type="button" class="ios-r ios-wahl" data-bfs="${v}" aria-pressed="${bbW("sort")===v}"><span>${esc(t)}</span><span class="ios-pkt"></span></button>`).join("")}</div>
+    ${K.length?`<p class="sup ios-k">Kunde</p><div class="ios-grp"><div class="ios-r" role="button" tabindex="0" data-bfk="1"><span>Kunde</span><span class="ios-v"><b class="bbfb-w">${esc(kName())}</b>${chev}</span></div></div>`:""}
+    <div class="ios-grp"><button type="button" class="ios-r bbfb-null" data-bfr="1">Zurücksetzen</button></div></div>`;
+  dialog("Sortieren und filtern",inhalt(),"",{blatt:true});
+  const d=document.getElementById("dlg"), neu=()=>{ const b=d.querySelector(".bbfb"); if(b) b.outerHTML=inhalt(); };
+  d.addEventListener("click",function h(e){ if(!d.querySelector(".bbfb")){ d.removeEventListener("click",h); return; }
+    const s=e.target.closest("[data-bfs]"); if(s){ bbSet("sort",s.dataset.bfs); neu(); return; }
+    if(e.target.closest("[data-bfr]")){ bbSet("sort","name"); bbSet("kunde","alle"); neu(); return; }
+    if(!e.target.closest("[data-bfk]")) return;
+    const zeilen=q=>[["alle","Alle Kunden"],...K].filter(([v,t])=>!q||v==="alle"||String(t).toLowerCase().includes(q)).map(([v,t])=>`<button type="button" class="ios-r ios-wahl" data-bfw="${esc(v)}" aria-pressed="${bbW("kunde")===v}"><span>${esc(t)}</span><span class="ios-pkt"></span></button>`).join("");
+    blatt2Auf("Kunde",`<label class="search">${icon("search")}<input id="bbfbQ" type="search" placeholder="Kunde suchen" autocomplete="off"></label><div class="ios-grp bbfb-l" style="margin-top:14px">${zeilen("")}</div>`,"Fertig",()=>neu());
+    const b2=document.querySelector(".blatt2"); if(!b2) return;
+    b2.addEventListener("input",ev=>{ if(ev.target.id==="bbfbQ"){ const l=b2.querySelector(".bbfb-l"); if(l) l.innerHTML=zeilen(ev.target.value.trim().toLowerCase()); } });
+    b2.addEventListener("click",ev=>{ const w=ev.target.closest("[data-bfw]"); if(!w) return; bbSet("kunde",w.dataset.bfw); b2.querySelectorAll("[data-bfw]").forEach(x=>x.setAttribute("aria-pressed",String(x===w))); neu(); }); }); }
