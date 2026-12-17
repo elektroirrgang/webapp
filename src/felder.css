@@ -3906,3 +3906,21 @@ html.elio-iphone #toast,html.elio-iphone .snackbar{outline:1px solid color-mix(i
 .kdb .kdb-leer{margin:0 6px;font-size:14px;color:var(--on-sv)}
 .kdb-akt{display:flex;gap:8px}.kdb-akt button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 8px;border:0;border-radius:16px;background:var(--blatt-grp);color:var(--primary);font:inherit;font-size:12px;font-weight:600;cursor:pointer}.kdb-akt button span{color:var(--on-surface)}.kdb-akt .ic{width:22px;height:22px}
 .kdb .kdb-fotos{margin:0}
+/* Ansprechpartner am iPhone: Hörer in einer Flucht mit den Pfeilen, Hinzufügen als Zeile */
+.kdi-kt .kt-z{display:flex;align-items:center;min-height:64px;padding:0 12px 0 0!important}
+.kdi-kt .kt-haupt{flex:1;min-width:0;padding:10px 0 10px 16px!important;background:none!important}
+.kdi-kt .kt-b{width:40px!important;height:40px!important;flex:none;margin-left:6px}
+.kdi-kt .kt-av,.kdi-ktplus{width:38px;height:38px;flex:none}
+.kdi-ktneu{gap:12px!important;min-height:56px;padding-left:16px!important;color:var(--primary)!important;font-weight:600;font-size:16px!important;position:relative}
+.kdi-ktneu::before{content:"";position:absolute;left:66px;right:0;top:0;border-top:1px solid color-mix(in srgb,var(--on-surface) 10%,transparent)}
+.kdi-kt .kt-liste>.kdi-ktneu:first-child::before{display:none}
+.kdi-ktplus{border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--primary) 14%,transparent)}.kdi-ktplus .ic{width:20px;height:20px}
+.kdi-kt .kt-z+.kt-z::before{left:66px}
+/* eine Flucht: Symbole links 32 px, Hörer rechts mittig über den Pfeilen, Trennlinien ab dem Text */
+.kdi-kt .kt-av,.kdi-ktplus{width:32px!important;height:32px!important;font-size:12px}
+.kdi-kt .kt-haupt{gap:14px!important}
+.kdi-kt .kt-z{padding-right:7px!important}
+.kdi-kt .kt-b{width:36px!important;height:36px!important}.kdi-kt .kt-b .ic{width:18px;height:18px}
+.kdi-ktneu{gap:14px!important}
+.kdi-kt .kt-z+.kt-z::before,.kdi-ktneu::before{left:62px!important}
+.kdi .kdi-b{gap:14px}.kdi .kdi-b+.kdi-b::before{left:62px}

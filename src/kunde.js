@@ -807,7 +807,7 @@ function kdSeiteIOS(r,kind,block,ss){ const T=kind==="kunden"?telefoneVon(r):(r.
     <div class="kdi-akt">${akt}</div>
     ${kontakt?`<p class="sup ios-k">Kontakt</p><div class="ios-grp">${kontakt}</div>`:""}
     <p class="sup ios-k">Adresse</p><div class="ios-grp kdi-adr">${adr?karteView(r,ss):""}${adr?`<a class="ios-r kdi-z" href="${esc(mapsHref(adr))}" target="_blank" rel="noopener"><span class="ios-pn"><b>${esc(adr)}</b></span>${chev}</a>`:`<div class="ios-r"><span class="ios-pn"><b class="leer">Keine Adresse hinterlegt</b></span></div>`}${park?`<div class="kdi-park">${park}</div>`:""}</div>
-    <div class="kdi-kt">${kontakteView(kind,r)}</div>
+    ${kdKontakteIOS(kind,r)}
     <p class="sup ios-k">Bereiche</p><div class="ios-grp">${ber}</div>
     ${r.notiz?`<p class="sup ios-k">Notiz</p><div class="ios-grp kdi-notiz"><p>${esc(r.notiz)}</p></div>`:""}
   </div>`; }
@@ -851,3 +851,10 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(b.dataset.act==="kdbOrt"){ closeOverlays(); go({v:"standort",id:b.dataset.id}); return; }
   if(kdIos()){ kdBlattAuf(b.dataset.kind,b.dataset.id,b.dataset.t); return; }
   go({v:b.dataset.kind==="kunden"?"kunde":"standort",id:b.dataset.id,teil:b.dataset.t,von:Object.assign({},nav)}); },true);
+
+/* Ansprechpartner am iPhone: Überschrift klein, „+ Ansprechpartner hinzufügen“ als letzte Zeile in der Gruppe – Hörer stehen in einer Flucht (Max 17.12.2026) */
+function kdKontakteIOS(kind,r){ const L=kontakteVon(r), darf=kdDarf(r); if(!L.length&&!darf) return "";
+  let kv=kontakteView(kind,r).replace(/<div class="sec-row">[\s\S]*?<\/div>(\s*<span class="ab-btns">[\s\S]*?<\/span>)?<\/div>/,"");
+  const neu=darf?`<button type="button" class="ios-r kdi-ktneu" data-act="ktNeu" data-kind="${kind}"><span class="kdi-ktplus">${icon("add")}</span><span>Ansprechpartner hinzufügen</span></button>`:"";
+  kv=L.length?kv.replace(/<\/div><\/div>\s*$/,neu+"</div></div>"):`<div class="kt-box"><div class="kt-liste">${neu}</div></div>`;
+  return `<p class="sup ios-k">Ansprechpartner</p><div class="kdi-kt">${kv}</div>`; }
