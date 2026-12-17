@@ -3,6 +3,8 @@ const blHandy=()=>typeof istHandy==="function"?istHandy():innerWidth<744;
 /* iPhone: Eingabefenster als Blatt von unten wie bei Elio (Max 17.12.2026) – Griff, rundes X links, Titel mittig, Hauptaktion rechts.
    Kurze Rückfragen ohne Eingabefelder bleiben kleine Fenster in der Mitte. Der Knopf oben rechts löst den echten Knopf in .da aus. */
 const IOS_BLATT=/iPhone/.test(navigator.userAgent||"");
+/* iPhone im Hochformat (Handy): hier gelten die iPhone-Ansichten aus der Übersicht – gemeinsam für Übersicht und Baustelle */
+const kdListeIos=()=>IOS_BLATT&&typeof istHandy==="function"&&istHandy();
 function dlgHaupt(){ if($("#dlg").classList.contains("bl-nur")) return null; const B=[...document.querySelectorAll("#dlg>.da button")].filter(b=>b.dataset.act!=="cancel"&&!b.hidden&&b.style.display!=="none"); return B.filter(b=>!b.classList.contains("danger")).pop()||null; }
 function dlgBlatt(opt){ const d=$("#dlg"); if(!d) return; d.classList.remove("tast"); ["top","bottom","height","max-height","transform"].forEach(k=>d.style.removeProperty(k)); const db0=d.querySelector(":scope>.db"), nurText=!db0||![...db0.querySelectorAll("*")].some(e=>!e.matches("p,b,i,em,strong,small,br,span,a,code,q"));   /* Rückfrage = nur Text */
   const ja=IOS_BLATT&&blHandy()&&!(opt&&opt.blatt===false)&&(!!(opt&&opt.blatt)||!!d.querySelector(".db input:not([type=hidden]):not([type=checkbox]),.db textarea")||!nurText);

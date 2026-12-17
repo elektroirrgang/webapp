@@ -119,7 +119,7 @@ const VG_PC=matchMedia("(min-width:1024px)"), vgWide=()=>typeof WIDE!=="undefine
 const vgDesk=()=>typeof DESK!=="undefined"&&DESK.matches&&VG_PC.matches;
 /* Trennung (Max 16.12.2026): Uhrzeiten-Raster gibt es nur im Kalender – Aufträge haben Tafel, Tabelle, Plantafel (Büro) und „Meine Aufträge“ (Mitarbeiter, Standard für sie auf allen Geräten) */
 /* Handy (Max 17.12.2026): eine Liste nach Tagen – „Zeilen“ (A) oder „Heute als Karte“ (C), umschaltbar über den Ansicht-Knopf im Suchfeld */
-const vgHandy=()=>typeof istHandy==="function"&&istHandy()&&typeof shKn==="function";
+const vgHandy=()=>typeof istHandy==="function"&&istHandy();   /* Übersicht und Baustelle (seit 1.97.624) */
 const vgHArt=()=>fW("vg","hart")==="karten"||(META.vgHArt==="karten"&&!(META.f||{})["vg.hart"])?"karten":"zeilen";   /* Darstellung steht im Filter-Blatt (Max 17.12.2026) */
 const vgAnsicht=()=>{ if(vgHandy()) return "handy"; let a=META.vgAnsicht||(anfVerw()?"tafel":"meine");   /* Standard (Max 16.12.2026): Chef/Büro Tafel, Mitarbeiter „Meine Aufträge“ – auf allen Geräten */ if(a==="woche"||a==="stunden") a="meine"; if(a==="liste"&&vgDesk()) a=anfVerw()?"tafel":"meine"; if(["tabelle","plan"].includes(a)&&!VG_PC.matches) a=vgWide()?"tafel":"liste"; return a; };
 /* Zuständig: mehrere Personen möglich (v.zustAlle); v.zust bleibt die erste – für ältere App-Stände auf anderen Geräten */
@@ -1029,7 +1029,7 @@ const vgStadt=v=>{ const k=v.kundeId&&kundeOf(v.kundeId), st=v.standortId&&typeo
 function vgHZeile(v,zeit){ const st=Math.max(0,vgStufe(v));
   return `<div class="vh-r" data-act="vgSel" data-id="${esc(v.id)}" role="button" tabindex="0"><i class="vs-d s${st}"></i><span class="vh-t"><b>${v.dringend?`<em class="vh-not">Notdienst</em>`:""}${esc(vgTitel(v))}</b><span>${esc([vgKunde(v),vgStadt(v)].filter(Boolean).join(" · "))}</span></span>${zeit?`<span class="vh-z">${esc(zeit)}</span>`:""}${icon("chev")}</div>`; }
 function vgHKarte(v){ const t=v.s.termin, adr=vgAdr(v), e={vg:v.id,ort:adr,t:vgKunde(v)};
-  return `<section class="sh-karte sh-nb vh-karte"><div class="sh-nb-o"><div class="sh-auf" data-act="vgSel" data-id="${esc(v.id)}" role="button" tabindex="0"><span class="sh-lab">${v.dringend?`<em class="vh-not">Notdienst</em>`:""}${esc([t.zeit||"ganztägig",vgStadt(v)].filter(Boolean).join(" · "))}</span><b class="sh-ti">${esc(vgKunde(v))} – ${esc(vgTitel(v))}</b>${adr?`<span class="sh-ad">${esc(adr)}</span>`:""}</div><span class="sh-rks">${shKn(e,true)}</span></div></section>`; }
+  return `<section class="sh-karte sh-nb vh-karte"><div class="sh-nb-o"><div class="sh-auf" data-act="vgSel" data-id="${esc(v.id)}" role="button" tabindex="0"><span class="sh-lab">${v.dringend?`<em class="vh-not">Notdienst</em>`:""}${esc([t.zeit||"ganztägig",vgStadt(v)].filter(Boolean).join(" · "))}</span><b class="sh-ti">${esc(vgKunde(v))} – ${esc(vgTitel(v))}</b>${adr?`<span class="sh-ad">${esc(adr)}</span>`:""}</div><span class="sh-rks">${typeof shKn==="function"?shKn(e,true):""}</span></div></section>`; }
 function vgHandyListe(){ const L=vgGefiltert(vgAlle().filter(v=>v.typ!=="meldung"&&!v.abgelehnt&&!(v.s&&v.s.abgerechnet)));
   const h=vgIsoTag(0), m=vgIsoTag(1), w=vgIsoTag(7), td=v=>(v.s&&v.s.termin&&v.s.termin.datum)||"", fertig=v=>!!((v.s&&v.s.ausgefuehrt)||v.erledigt);
   const sortT=(a,b)=>(td(a)+((a.s.termin&&a.s.termin.zeit)||"00:00")).localeCompare(td(b)+((b.s.termin&&b.s.termin.zeit)||"00:00"));
@@ -1050,7 +1050,7 @@ function vgBlattInhalt(v){ const st=vgStufe(v), id=esc(v.id), t=v.s&&v.s.termin,
   const tagTxt=t&&t.datum?`${new Date(t.datum+"T12:00").toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})}${t.zeit?` · ${t.zeit}${t.bis?"–"+t.bis:""}`:""}`:"Noch kein Termin";
   const ZL=vgZustL(v);
   return `<div class="vgb-st"${v.rahmen&&st>=2?" hidden":""}>${VG_T.map((tt,i)=>{ const k=VG_S[i][0], x=v.s&&v.s[k]; if(i===1&&!x&&st>=2) return ""; return `<button type="button" class="${i<=st&&(x||i===0||i>1)?"ok":""}${i===Math.max(0,st)?" jetzt":""}" data-act="vgStep" data-id="${id}" data-k="${k}"><i></i><span>${tt}</span></button>`; }).join("")}</div>
-    <section class="sh-karte sh-nb vh-karte vgb-karte"><div class="sh-nb-o"><div class="sh-auf" data-act="vgKd" data-id="${id}" role="button" tabindex="0"><span class="sh-lab">${v.dringend?`<em class="vh-not">Notdienst</em>`:""}${esc(tagTxt)}</span><b class="sh-ti">${esc(vgKunde(v))}</b>${adr?`<span class="sh-ad">${esc(adr)}</span>`:""}</div><span class="sh-rks">${shKn(e,true).replace(/data-act="shKd" data-id="[^"]*"/,`data-act="vgKd" data-id="${id}"`)}</span></div></section>
+    <section class="sh-karte sh-nb vh-karte vgb-karte"><div class="sh-nb-o"><div class="sh-auf" data-act="vgKd" data-id="${id}" role="button" tabindex="0"><span class="sh-lab">${v.dringend?`<em class="vh-not">Notdienst</em>`:""}${esc(tagTxt)}</span><b class="sh-ti">${esc(vgKunde(v))}</b>${adr?`<span class="sh-ad">${esc(adr)}</span>`:""}</div><span class="sh-rks">${(typeof shKn==="function"?shKn(e,true):"").replace(/data-act="shKd" data-id="[^"]*"/,`data-act="vgKd" data-id="${id}"`)}</span></div></section>
     <p class="sup ios-k">Auftrag</p><div class="ios-grp">
       <div class="ios-r" role="button" tabindex="0" data-act="vgbZust" data-id="${id}"><span>Zuständig</span><span class="ios-v">${ZL.length?vgZustAv(v,"vgb-p"):`<b>Niemand</b>`}${chev}</span></div>
       ${nr?`<div class="ios-r"><span>SCC-Nr.</span><span class="ios-v"><b>${esc(nr)}</b></span></div>`:""}
@@ -1085,3 +1085,24 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   const mail=vgKdMail(v), r=b.getBoundingClientRect();
   iosMenu(r,[{t:"Bearbeiten",fn:()=>vgKlick("vgEdit",v.id)},mail&&{t:"In Outlook schreiben",fn:()=>window.open(vgOlLink(mail,v),"_blank","noopener")},vgBau(v)&&{t:"Baustelle öffnen",fn:()=>{ const a=document.createElement("div"); a.innerHTML=vgBauLink(vgBau(v),"x",""); const l=a.firstElementChild; if(l){ document.body.appendChild(l); l.click(); l.remove(); } }},
     !vgZu(v)&&istBuero()&&vgStufe(v)<=1&&{t:"Weitere Schritte …",fn:()=>vgKlick("vgFussMenu",v.id)},vgDarfLoeschen(v)&&{t:"Löschen",fn:()=>vgKlick("vgDelFrage",v.id)}].filter(Boolean)); },true);
+
+/* Runde Knöpfe Route · Anrufen · Kunde für Karten (aus der Übersicht hierher gezogen, damit die Baustelle sie auch hat – 1.97.624) */
+const shRoute=a=>/iPad|iPhone|Macintosh/.test(navigator.userAgent)?`https://maps.apple.com/?daddr=${encodeURIComponent(a)}&dirflg=d`:`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(a)}`;
+function shKunde(e){ let k=null;
+  if(e.vg&&DB.vorgaenge){ const v=DB.vorgaenge.get(e.vg); k=v&&v.kundeId&&kundeOf(v.kundeId); }
+  if(!k&&e.ort) k=live("kunden").find(x=>x.name&&x.name.length>2&&String(e.ort).startsWith(x.name))||null;
+  /* sonst über die Straße: Ort des Termins enthält Straße und Hausnummer des Kunden (Standorte zählen mit) */
+  const nr=x=>String(x||"").toLowerCase().replace(/\s+/g," ").replace(/str\.?(\s|$)/g,"straße$1").trim(), o=nr(e.ort);
+  if(!k&&o){ k=live("kunden").find(x=>x.strasse&&nr(x.strasse).length>4&&o.includes(nr(x.strasse)))||null;
+    if(!k){ const st=live("standorte").find(x=>x.strasse&&nr(x.strasse).length>4&&o.includes(nr(x.strasse))); k=st&&kundeOf(st.kundeId)||null; } }
+  return k||null; }
+function shTel(e){ const v=e.vg&&DB.vorgaenge&&DB.vorgaenge.get(e.vg); if(v&&v.tel) return String(v.tel).replace(/[^\d+]/g,""); const k=shKunde(e), T=k&&typeof telefoneVon==="function"?telefoneVon(k):[]; return T.length?String(T[0].nr||"").replace(/[^\d+]/g,""):""; }
+const shOrtOk=e=>!!e.ort&&!e.teams&&!/teams|online|zoom|webex/i.test(e.ort);
+function shKn(e,rund){ const tel=shTel(e), ort=shOrtOk(e)?e.ort:"", kd=shKunde(e), k=rund?"sh-rk":"sh-kn";
+  const T=tel?`<a class="${k}" href="tel:${esc(tel)}" aria-label="Anrufen" title="Anrufen">${icon("phone")}${rund?"":"<span>Anrufen</span>"}</a>`:"";
+  const W=ort?`<a class="${k} rot" href="${esc(shRoute(ort))}" target="_blank" rel="noopener" aria-label="Route" title="Route">${icon("route")}${rund?"":"<span>Route</span>"}</a>`:"";
+  const K=kd?`<button type="button" class="${k}" data-act="shKd" data-id="${esc(kd.id)}" aria-label="Kunde öffnen" title="Kunde öffnen">${icon("firma")}${rund?"":"<span>Kunde</span>"}</button>`:"";
+  /* rund: Route zuerst – das CSS ordnet von rechts an (Kompakt: Würfel-Vier, Route oben rechts, Kunde darunter) */
+  return rund?W+T+K:W+T+K; }
+/* Baustelle: „Kunde“-Knopf der Karte öffnet den Kunden (in der Übersicht macht das die Startseite selbst) */
+document.addEventListener("click",e=>{ if(typeof SH_PFLICHT!=="undefined") return; const b=e.target.closest&&e.target.closest('[data-act="shKd"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); go({v:"kunde",id:b.dataset.id}); },true);
