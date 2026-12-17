@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.596">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.597">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -5585,6 +5585,12 @@ img.kd-logo{width:22px;height:22px;border-radius:50%;object-fit:cover;display:bl
 .av>img.kd-logo,.kk-av>img.kd-logo,.vu-ic>img.kd-logo,.bkk-ic>img.kd-logo,.kd-av>img.kd-logo{width:100%;height:100%}
 .av:has(>img.kd-logo),.kk-av:has(>img.kd-logo),.vu-ic:has(>img.kd-logo),.bkk-ic:has(>img.kd-logo){padding:0;overflow:hidden;background:#fff}
 .kd-av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--pc);color:var(--on-pc);overflow:hidden}.kd-av .ic{width:20px;height:20px}
+/* Kunden · Kontakte */
+.kd-seg{max-width:none;margin:0 0 12px;border:0;border-radius:22px;background:var(--blatt-grp,var(--sc));padding:3px;gap:2px;min-height:40px}
+.kd-seg button{border:0!important;border-radius:19px;font-size:14px;font-weight:600}
+.kd-seg button[aria-pressed="true"]{background:var(--blatt-feld)!important;color:var(--on-surface)!important;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.kdk-z .kdk-tel{width:40px;height:40px;flex:none}
+.kt-leer .ic{width:40px;height:40px}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
@@ -7789,7 +7795,8 @@ const CONFIG=Object.assign({
 const SYNC_ON=!!(CONFIG.tenantId&&CONFIG.clientId&&CONFIG.shareUrl);
 function idbReq(rq){ return new Promise((res,rej)=>{ rq.onsuccess=()=>res(rq.result); rq.onerror=()=>rej(rq.error); }); }
 function storageWarn(){ if(!warned){ warned=true; toast("Speichern auf dem Gerät fehlgeschlagen – bitte „Alle sichern“"); } }
-const live=k=>[...DB[k].values()].filter(r=>!r.deleted&&(typeof nurDemoFilter!=="function"||nurDemoFilter(k,r)));
+/* Kontakte (Max 17.12.2026: EDV Achenbach, Hersteller-Support …) liegen bei den Kunden mit art:"kontakt", zählen aber nie als Kunde */
+const live=k=>k==="kontakte"?[...DB.kunden.values()].filter(r=>!r.deleted&&r.art==="kontakt"&&(typeof nurDemoFilter!=="function"||nurDemoFilter("kunden",r))):[...DB[k].values()].filter(r=>!r.deleted&&!(k==="kunden"&&r.art==="kontakt")&&(typeof nurDemoFilter!=="function"||nurDemoFilter(k,r)));
 const who=()=>({name:ME.name||META.profil.name||"",mail:ME.mail||""});
 function stamp(rec,isNew){ const t=Date.now(), w=who(); if(isNew||!rec.created){ rec.created=t; rec.createdBy=w; } rec.updated=t; rec.updatedBy=w; verlaufNotieren(rec,w,t); if(!rec.demo) rec._dirty=true; }
 /* Bearbeitungsprotokoll: je Person ein Eintrag pro Sitzung (neuer Eintrag nach 30 Min. Pause oder wenn jemand anderes dazwischen war) */
@@ -8676,14 +8683,14 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
    Ohne gesetzte Art wird sie aus dem Namen vorgeschlagen (GmbH, AG, KG … ⇒ Gewerbe, sonst Privat). */
 Object.assign(IC,{ebene:"M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74zM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16z",kdGeb:IC.kdGeb||"M15 11V5l-3-3-3 3v2H3v14h18V11h-6zm-8 8H5v-2h2v2zm0-4H5v-2h2v2zm0-4H5V9h2v2zm6 8h-2v-2h2v2zm0-4h-2v-2h2v2zm0-4h-2V9h2v2zm0-4h-2V5h2v2zm6 12h-2v-2h2v2zm0-4h-2v-2h2v2z"});
 const KD_ARTEN=[["privat","Privat"],["gewerbe","Gewerbe"],["industrie","Industrie"]];
-const KD_ART_LANG={privat:"Privatkunde",gewerbe:"Gewerbekunde",industrie:"Industriekunde"};
+const KD_ART_LANG={privat:"Privatkunde",gewerbe:"Gewerbekunde",industrie:"Industriekunde",kontakt:"Kontakt"};
 const KD_FIRMA_RE=/(\bgmbh|\bag\b|\bkg\b|\bohg\b|\bug\b|\bgbr\b|mbh\b|\be\.\s?k\b|\be\.\s?v\b|\bco\.|\bltd\b|\binc\b|\bse\b|kgaa|stiftung|apotheke|praxis|gemeinde|stadt |schule|kirche|klinik|hotel|gaststätte|autohaus|bäckerei|metzgerei|verwaltung|werk\b|werke\b|\bgruppe\b)/i;
-const kdArt=k=>k&&KD_ARTEN.some(x=>x[0]===k.art)?k.art:(KD_FIRMA_RE.test(String(k&&k.name||""))?"gewerbe":"privat");
+const kdArt=k=>k&&k.art==="kontakt"?"kontakt":k&&KD_ARTEN.some(x=>x[0]===k.art)?k.art:(KD_FIRMA_RE.test(String(k&&k.name||""))?"gewerbe":"privat");
 /* Symbol je Kundenart (26.11.2026): Privat = Haus, Gewerbe = Laden, Industrie = Fabrik – überall, wo ein Kunde als Zeile/Kachel steht */
 Object.assign(IC,{kdPriv:"M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z",kdGew:"M20 4H4v2h16V4zm1 10v-2l-1-5H4l-1 5v2h1v6h10v-6h4v6h2v-6h1zm-9 4H6v-4h6v4z",kdInd:"M2 22V10l7-3v2l5-2v3h3.3l.9-8h2.6l.9 8H22v12H2zm5-4h2v-4H7v4zm4 0h2v-4h-2v4zm4 0h2v-4h-2v4z"});
 /* Verteiler-Symbol (26.11.2026): Kasten mit Hutschienen und Automaten – statt des Messgeräts */
 IC.vtKasten="M5 2h14a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 2v16h14V4zM6 6h12v1H6zm0 7h12v1H6zM7 7.5h2.5v4H7zm3.75 0h2.5v4h-2.5zm3.75 0H17v4h-2.5zM7 14.5h2.5v4H7zm3.75 0h2.5v4h-2.5z";
-const kdIc=k=>k?({privat:"kdPriv",gewerbe:"kdGew",industrie:"kdInd"})[kdArt(k)]||"firma":"firma";
+const kdIc=k=>k?({privat:"kdPriv",gewerbe:"kdGew",industrie:"kdInd",kontakt:"phone"})[kdArt(k)]||"firma":"firma";
 /* Kundenbild überall (Max 17.12.2026): Logo, wenn eines hinterlegt ist, sonst das Symbol der Kundenart */
 const kdSym=k=>k&&k.logo?`<img class="kd-logo" src="${esc(k.logo)}" alt="">`:icon(kdIc(k));
 const kdListe=t=>Array.isArray(t)?t:String(t||"").split(/\s*[,;\n]\s*/).map(x=>x.trim()).filter(Boolean);
@@ -8705,10 +8712,12 @@ const kdEheName=(v,n,v2,n2)=>{ v=(v||"").trim(); n=(n||"").trim(); v2=(v2||"").t
   if(!v2&&!n2) return [v,n].filter(Boolean).join(" ");
   return n2&&n2!==n?`${[v,n].filter(Boolean).join(" ")} und ${[v2,n2].filter(Boolean).join(" ")}`:`${[v,v2].filter(Boolean).join(" und ")} ${n}`.trim(); };
 /* Bearbeiten-Fenster (in allen Apps) nach dem Öffnen ergänzen: Kundenart, Privat-Felder, Bauteile/Ebenen */
+let KD_NEU_KONTAKT=false;
 function kdDlgErweitern(kind,rec){ const d=document.getElementById("dlg"), fg=d&&d.querySelector(".fg1"); if(!fg||!["kunden","standorte"].includes(kind)) return; const r=rec||{};
   const hid=(f,v)=>`<input type="hidden" data-f="${f}" value="${esc(v||"")}">`;
   const struktur=(zeigen)=>`<div class="kd-strukt"${zeigen?"":" hidden"}><div class="lbl" style="margin:12px 4px 6px">Gebäude und Ebenen (für Meldungen und Prüfungen)</div>
     ${tf("bauteile","Gebäude / Bauteile (mit Komma trennen)",kdListe(r.bauteile).join(", "),{form:true,ph:"z. B. A, B, C, D, E"})}${tf("ebenen","Ebenen (mit Komma trennen)",kdListe(r.ebenen).join(", "),{form:true,ph:"z. B. UG, EG, Level 1, Level 2"})}</div>`;
+  if(kind==="kunden"&&((rec&&rec.art==="kontakt")||(!rec&&KD_NEU_KONTAKT))){ fg.insertAdjacentHTML("afterbegin",hid("art","kontakt")); const kn=fg.querySelector('[data-f="kdnr"]'); if(kn) kn.closest(".tf").hidden=true; const nf=fg.querySelector('[data-f="name"]'); if(nf) nf.placeholder="z. B. EDV Achenbach, Mennekes Support"; telFelder(d,r); adrHelfer(d); return; }
   if(kind==="kunden"){ const art=rec?kdArt(r):"privat", t=nameTeile(r.name||"");
     fg.insertAdjacentHTML("afterbegin",`<div class="kd-artw">${hid("art",art)}<div class="lbl" style="margin:0 4px 6px">Kundenart</div>${seg("kdArtW",art,KD_ARTEN)}</div>
       <div class="kd-priv"${art==="privat"?"":" hidden"}>${hid("anrede",r.anrede||"")}<div class="lbl" style="margin:8px 4px 6px">Anrede</div>${seg("kdAnrW",r.anrede||"",KD_ANREDE)}
@@ -9209,13 +9218,13 @@ function kdSeiteIOS(r,kind,block,ss){ const T=kind==="kunden"?telefoneVon(r):(r.
     O.forEach(o=>{ const g=anGeb(o), M=anMaschinen(o); mz+=M.length; f+=M.map(anFaellig).filter(x=>x&&x.kl!=="ok").length; vtn+=g.verteiler.length; bt+=g.bauteile.length; const w=M.length*10+g.verteiler.length+g.bauteile.length; if(w>best&&w>0){ best=w; ziel=o; } });
     const az=(tab,ic,t,n)=>`<button type="button" class="ios-r kdi-b" data-act="kdAnlB" data-kind="${kind}" data-r="${id}" data-tab="${tab}"><span class="kdi-bs">${icon(ic)}</span><span>${t}</span>${n}${chev}</button>`;
     anZ=az("masch","anMasch","Maschinen",mz?`<span class="kdi-n">${mz}${f?` · <em class="kdi-f">${f} fällig</em>`:""}</span>`:zahl(0))+az("vt","vtKasten","Verteiler",zahl(vtn))+az("geb","firma","Gebäude",zahl(bt)); }
-  const ber=[anZ,zeile("baustellen","baustelle","#E08A00",zahl(bs)),kind==="kunden"?zeile("standorte","firma","#2E7D32",zahl(ss.length)):"",zeile("dokumente","doc","#C8102E",zahl(doks)),!anZ&&vt&&zeile("verteiler","vtKasten","#1565C0","")].filter(Boolean).join("");
+  const ber=kdArt(r)==="kontakt"?zeile("dokumente","doc","",zahl(doks)):[anZ,zeile("baustellen","baustelle","#E08A00",zahl(bs)),kind==="kunden"?zeile("standorte","firma","#2E7D32",zahl(ss.length)):"",zeile("dokumente","doc","#C8102E",zahl(doks)),!anZ&&vt&&zeile("verteiler","vtKasten","#1565C0","")].filter(Boolean).join("");
   setTimeout(kdBlattNeu,0);
   return `<div class="narrow kd-seite kdi">
     <div class="kdi-kopf">${kdDarf(r)?`<button type="button" class="kdi-sym${r.logo?" logo":""}" data-act="kdLogo" data-kind="${kind}" data-id="${id}" aria-label="Logo">`:`<span class="kdi-sym${r.logo?" logo":""}">`}${r.logo?`<img src="${esc(r.logo)}" alt="">`:(kind==="kunden"?kdSym(r):icon("firma"))}${kdDarf(r)?`<span class="pf-cam">${icon("cam")}</span></button>`:"</span>"}<h2>${esc(r.name||"Ohne Namen")}</h2>${art?`<p>${esc(art)}</p>`:""}${kdDarf(r)?`<button type="button" class="kdi-mehr" data-act="editLoc" aria-label="Bearbeiten" title="Bearbeiten">${icon("edit")}</button>`:""}</div>
     <div class="kdi-akt">${akt}</div>
     ${kontakt?`<p class="sup ios-k">Kontakt</p><div class="ios-grp">${kontakt}</div>`:""}
-    <p class="sup ios-k">Adresse</p><div class="ios-grp kdi-adr">${adr?`<div class="kdi-map">${karteView(r,ss)}<a class="kdi-map-auf" href="${esc(route||mapsHref(adr))}" target="_blank" rel="noopener" aria-label="In Karten öffnen"></a></div>`:""}${adr?`<a class="ios-r kdi-z" href="${esc(mapsHref(adr))}" target="_blank" rel="noopener"><span class="ios-pn"><b>${esc(adr)}</b></span>${chev}</a>`:`<div class="ios-r"><span class="ios-pn"><b class="leer">Keine Adresse hinterlegt</b></span></div>`}${park?`<div class="kdi-park">${park}</div>`:""}</div>
+    ${!adr&&kdArt(r)==="kontakt"?"":`<p class="sup ios-k">Adresse</p><div class="ios-grp kdi-adr">${adr?`<div class="kdi-map">${karteView(r,ss)}<a class="kdi-map-auf" href="${esc(route||mapsHref(adr))}" target="_blank" rel="noopener" aria-label="In Karten öffnen"></a></div>`:""}${adr?`<a class="ios-r kdi-z" href="${esc(mapsHref(adr))}" target="_blank" rel="noopener"><span class="ios-pn"><b>${esc(adr)}</b></span>${chev}</a>`:`<div class="ios-r"><span class="ios-pn"><b class="leer">Keine Adresse hinterlegt</b></span></div>`}${park?`<div class="kdi-park">${park}</div>`:""}</div>`}
     ${kdKontakteIOS(kind,r)}
     <p class="sup ios-k">Bereiche</p><div class="ios-grp">${ber}</div>
     ${r.notiz||kdDarf(r)?`<p class="sup ios-k">Notiz</p><div class="ios-grp kdi-notiz"${kdDarf(r)?` role="button" tabindex="0" data-act="kdNotiz" data-kind="${kind}" data-id="${id}"`:""}>${r.notiz?`<p>${esc(r.notiz)}</p>`:`<p class="leer">Notiz hinzufügen – z. B. Schlüssel, Zufahrt, Besonderheiten</p>`}</div>${r.notiz&&(r.notizVon||r.updatedBy)?`<p class="sup ios-fuss">${esc(persKurz((r.notizVon||r.updatedBy).mail,(r.notizVon||r.updatedBy).name))} · ${esc(wann(r.notizAt||r.updated))}</p>`:""}`:""}
@@ -20797,7 +20806,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.596 · 17.12.2026";
+const APP_VERSION="1.97.597 · 17.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};

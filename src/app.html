@@ -1256,7 +1256,8 @@ async function dataLoad(){
   const katPd=typeof PD_INLINE!=="undefined"&&PD_INLINE?`${PD_INLINE.stand}:${pdAlle({bereich:"wallbox"}).length}`:"";
   if((META.katSeed||0)<KAT_STAND||(katPd&&META.katPd!==katPd)){ katSeed(); META.katSeed=KAT_STAND; META.katPd=katPd; metaSave(); }
 }
-const live=k=>[...DB[k].values()].filter(r=>!r.deleted&&(typeof nurDemoFilter!=="function"||nurDemoFilter(k,r)));
+/* Kontakte (Max 17.12.2026: EDV Achenbach, Hersteller-Support …) liegen bei den Kunden mit art:"kontakt", zählen aber nie als Kunde */
+const live=k=>k==="kontakte"?[...DB.kunden.values()].filter(r=>!r.deleted&&r.art==="kontakt"&&(typeof nurDemoFilter!=="function"||nurDemoFilter("kunden",r))):[...DB[k].values()].filter(r=>!r.deleted&&!(k==="kunden"&&r.art==="kontakt")&&(typeof nurDemoFilter!=="function"||nurDemoFilter(k,r)));
 const who=()=>({name:ME.name||META.profil.name||"",mail:ME.mail||""});
 function stamp(rec,isNew){ const t=Date.now(), w=who(); if(isNew||!rec.created){ rec.created=t; rec.createdBy=w; } rec.updated=t; rec.updatedBy=w; verlaufNotieren(rec,w,t); if(!rec.demo) rec._dirty=true; }
 /* Bearbeitungsprotokoll: je Person ein Eintrag pro Sitzung (neuer Eintrag nach 30 Min. Pause oder wenn jemand anderes dazwischen war) */
