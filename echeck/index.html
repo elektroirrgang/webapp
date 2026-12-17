@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.592">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.593">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -5099,6 +5099,16 @@ html.elio-iphone #toast,html.elio-iphone .snackbar{outline:1px solid color-mix(i
 .kdb .kdb-f{align-self:flex-start;margin-top:4px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px;background:color-mix(in srgb,var(--err) 14%,transparent);color:var(--err)}
 .kdb .kdb-f.wip{background:color-mix(in srgb,#E0A100 18%,transparent);color:#8a6200}
 .kdb .kdb-neu>.ic:first-child{transform:none}
+/* Logo als Kundenbild */
+button.kdi-sym{border:0;padding:0;cursor:pointer;position:relative;font:inherit}
+.kdi-sym.logo{background:#fff;overflow:hidden}.kdi-sym img{width:100%;height:100%;object-fit:contain;border-radius:50%}
+.kdi-cam{position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--on-sv);box-shadow:0 1px 4px rgba(0,0,0,.2)}.kdi-cam .ic{width:15px!important;height:15px!important}
+/* Karte ruhig: keine Knöpfe, kein Verschieben – Antippen öffnet Karten (Max 17.12.2026) */
+.kdi-map{position:relative}.kdi-map .kd-karte{height:170px!important}
+.kdi-map .maplibregl-ctrl,.kdi-map .maplibregl-ctrl-group,.kdi-map .kd-zentr,.kdi-map .kd-orte,.kdi-map .maplibregl-ctrl-attrib{display:none!important}
+.kdi-map-auf{position:absolute;inset:0;z-index:3}
+.kdi-notiz[role=button]{cursor:pointer}.kdi-notiz p.leer{color:var(--primary);font-weight:600}
+.kdi .ios-fuss{margin:-16px 6px 0;font-size:13px;color:var(--on-sv)}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
@@ -10392,13 +10402,13 @@ function kdSeiteIOS(r,kind,block,ss){ const T=kind==="kunden"?telefoneVon(r):(r.
   const ber=[anZ,zeile("baustellen","baustelle","#E08A00",zahl(bs)),kind==="kunden"?zeile("standorte","firma","#2E7D32",zahl(ss.length)):"",zeile("dokumente","doc","#C8102E",zahl(doks)),!anZ&&vt&&zeile("verteiler","vtKasten","#1565C0","")].filter(Boolean).join("");
   setTimeout(kdBlattNeu,0);
   return `<div class="narrow kd-seite kdi">
-    <div class="kdi-kopf"><span class="kdi-sym">${icon(kind==="kunden"?kdIc(r):"firma")}</span><h2>${esc(r.name||"Ohne Namen")}</h2>${art?`<p>${esc(art)}</p>`:""}${kdDarf(r)?`<button type="button" class="kdi-mehr" data-act="editLoc" aria-label="Bearbeiten" title="Bearbeiten">${icon("edit")}</button>`:""}</div>
+    <div class="kdi-kopf">${kdDarf(r)?`<button type="button" class="kdi-sym${r.logo?" logo":""}" data-act="kdLogo" data-kind="${kind}" data-id="${id}" aria-label="Logo">`:`<span class="kdi-sym${r.logo?" logo":""}">`}${r.logo?`<img src="${esc(r.logo)}" alt="">`:icon(kind==="kunden"?kdIc(r):"firma")}${kdDarf(r)?`<i class="kdi-cam">${icon("cam")}</i></button>`:"</span>"}<h2>${esc(r.name||"Ohne Namen")}</h2>${art?`<p>${esc(art)}</p>`:""}${kdDarf(r)?`<button type="button" class="kdi-mehr" data-act="editLoc" aria-label="Bearbeiten" title="Bearbeiten">${icon("edit")}</button>`:""}</div>
     <div class="kdi-akt">${akt}</div>
     ${kontakt?`<p class="sup ios-k">Kontakt</p><div class="ios-grp">${kontakt}</div>`:""}
-    <p class="sup ios-k">Adresse</p><div class="ios-grp kdi-adr">${adr?karteView(r,ss):""}${adr?`<a class="ios-r kdi-z" href="${esc(mapsHref(adr))}" target="_blank" rel="noopener"><span class="ios-pn"><b>${esc(adr)}</b></span>${chev}</a>`:`<div class="ios-r"><span class="ios-pn"><b class="leer">Keine Adresse hinterlegt</b></span></div>`}${park?`<div class="kdi-park">${park}</div>`:""}</div>
+    <p class="sup ios-k">Adresse</p><div class="ios-grp kdi-adr">${adr?`<div class="kdi-map">${karteView(r,ss)}<a class="kdi-map-auf" href="${esc(route||mapsHref(adr))}" target="_blank" rel="noopener" aria-label="In Karten öffnen"></a></div>`:""}${adr?`<a class="ios-r kdi-z" href="${esc(mapsHref(adr))}" target="_blank" rel="noopener"><span class="ios-pn"><b>${esc(adr)}</b></span>${chev}</a>`:`<div class="ios-r"><span class="ios-pn"><b class="leer">Keine Adresse hinterlegt</b></span></div>`}${park?`<div class="kdi-park">${park}</div>`:""}</div>
     ${kdKontakteIOS(kind,r)}
     <p class="sup ios-k">Bereiche</p><div class="ios-grp">${ber}</div>
-    ${r.notiz?`<p class="sup ios-k">Notiz</p><div class="ios-grp kdi-notiz"><p>${esc(r.notiz)}</p></div>`:""}
+    ${r.notiz||kdDarf(r)?`<p class="sup ios-k">Notiz</p><div class="ios-grp kdi-notiz"${kdDarf(r)?` role="button" tabindex="0" data-act="kdNotiz" data-kind="${kind}" data-id="${id}"`:""}>${r.notiz?`<p>${esc(r.notiz)}</p>`:`<p class="leer">Notiz hinzufügen – z. B. Schlüssel, Zufahrt, Besonderheiten</p>`}</div>${r.notiz&&(r.notizVon||r.updatedBy)?`<p class="sup ios-fuss">${esc(persKurz((r.notizVon||r.updatedBy).mail,(r.notizVon||r.updatedBy).name))} · ${esc(wann(r.notizAt||r.updated))}</p>`:""}`:""}
   </div>`; }
 function kdTeilHtml(r,kind,ss,t){
   if(t==="anlagen") return kind==="kunden"?(typeof anKarteKunde==="function"&&(kdArt(r)!=="privat"||(typeof anMaschinen==="function"&&anMaschinen("k:"+r.id).length))?anKarteKunde(r):""):(typeof anKarte==="function"?anKarte(r.id):"");
@@ -10466,6 +10476,20 @@ function kdKontakteIOS(kind,r){ const L=kontakteVon(r), darf=kdDarf(r); if(!L.le
   const neu=darf?`<button type="button" class="ios-r kdi-ktneu" data-act="ktNeu" data-kind="${kind}"><span class="kdi-ktplus">${icon("add")}</span><span>Ansprechpartner hinzufügen</span></button>`:"";
   kv=L.length?kv.replace(/<\/div><\/div>\s*$/,neu+"</div></div>"):`<div class="kt-box"><div class="kt-liste">${neu}</div></div>`;
   return `<p class="sup ios-k">Ansprechpartner</p><div class="kdi-kt">${kv}</div>`; }
+
+/* Logo als Kundenbild (Max 17.12.2026): Antippen des runden Bilds oben – Foto/Datei wählen, wird quadratisch auf 256 px verkleinert und am Kunden gespeichert */
+function kdLogoWahl(kind,id){ const f=document.createElement("input"); f.type="file"; f.accept="image/*"; f.onchange=async()=>{ const d=f.files&&f.files[0]; if(!d) return;
+  const url=URL.createObjectURL(d), img=new Image(); img.onload=()=>{ const n=256, c=document.createElement("canvas"); c.width=c.height=n; const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,n,n);
+    const k=Math.min(n*.86/img.width,n*.86/img.height), w=img.width*k, h=img.height*k; g.drawImage(img,(n-w)/2,(n-h)/2,w,h); URL.revokeObjectURL(url);
+    const r=DB[kind].get(id); if(!r) return; r.logo=c.toDataURL("image/jpeg",.85); saveRec(kind,r); render(); toast("Logo gespeichert"); }; img.src=url; }; f.click(); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="kdLogo"],[data-act="kdNotiz"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
+  const kind=b.dataset.kind, r=DB[kind]&&DB[kind].get(b.dataset.id); if(!r) return;
+  if(b.dataset.act==="kdLogo"){ if(!r.logo){ kdLogoWahl(kind,r.id); return; } iosMenu(b.getBoundingClientRect(),[{t:"Logo ändern",fn:()=>kdLogoWahl(kind,r.id)},{t:"Logo entfernen",fn:()=>{ delete r.logo; saveRec(kind,r); render(); }}]); return; }
+  dialog("Notiz",`<div class="fg1">${ta("kdNotizT","Notiz",r.notiz||"",{form:true,ph:"z. B. Schlüssel beim Nachbarn, Zufahrt über den Hof"})}</div><p class="sup" style="margin:8px 6px 0">Sehen alle im Betrieb.</p>`,
+    `<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="kdNotizOk" data-kind="${kind}" data-id="${esc(r.id)}">Speichern</button>`); },true);
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="kdNotizOk"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
+  const r=DB[b.dataset.kind]&&DB[b.dataset.kind].get(b.dataset.id); if(!r) return; const t=(formVals().kdNotizT||"").trim();
+  r.notiz=t; r.notizVon=who(); r.notizAt=Date.now(); saveRec(b.dataset.kind,r); closeOverlays(); render(); },true);
 
 /* ===== Funktionen für alle (26.11.2026) =====
    Zentrale Schalter, die der Entwickler unter Profil › Entwickler umlegt. Gelten sofort für alle Mitarbeiter in allen vier Apps:
@@ -21808,7 +21832,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.592 · 17.12.2026";
+const APP_VERSION="1.97.593 · 17.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
