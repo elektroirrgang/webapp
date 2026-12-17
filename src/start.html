@@ -259,7 +259,7 @@ body.has-nav .fab{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .dlg{position:fixed;z-index:42;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;background:var(--sc-high);border-radius:28px;padding:24px;box-shadow:var(--e3)}
 @media (max-width:420px){.dlg{padding:20px}.dlg h2{font-size:22px}}
 /* iPhone-Blatt (wie Elio) */
-#dlg.blatt{left:0!important;right:0;top:auto!important;bottom:0;transform:none!important;width:100%!important;max-width:none!important;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px)!important;border-radius:28px 28px 0 0!important;padding:0 16px calc(16px + env(safe-area-inset-bottom,0px))!important;background:var(--surface,#131314)!important;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;box-shadow:0 -10px 36px rgba(0,0,0,.4)!important;animation:blattAuf .42s cubic-bezier(.32,.72,0,1)}
+#dlg.blatt{left:0!important;right:0;top:calc(env(safe-area-inset-top,0px) + 10px)!important;bottom:0;height:auto!important;overscroll-behavior:contain;transform:none!important;width:100%!important;max-width:none!important;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px)!important;border-radius:28px 28px 0 0!important;padding:0 16px calc(16px + max(env(safe-area-inset-bottom,0px),var(--tast,0px)))!important;background:var(--surface,#131314)!important;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;box-shadow:0 -10px 36px rgba(0,0,0,.4)!important;animation:blattAuf .42s cubic-bezier(.32,.72,0,1)}
 @keyframes blattAuf{from{transform:translateY(100%)}to{transform:none}}
 #dlg.blatt>h2{display:none}
 .blatt2-hg{position:fixed;inset:0;z-index:43;background:rgba(0,0,0,.45);animation:hgAuf .3s}@keyframes hgAuf{from{opacity:0}}
@@ -267,7 +267,7 @@ body:has(#dlg.blatt:not([hidden])) #scrim.dim{background:rgba(0,0,0,.55)}
 .ios-menu-w{position:fixed;inset:0;z-index:48}.ios-menu-w .ios-menu{position:fixed;min-width:220px;max-width:300px;z-index:49;display:flex;flex-direction:column}
 .ios-menu .mi{display:flex;align-items:center;gap:10px}.ios-menu .mi.an{background:color-mix(in srgb,var(--on-surface) 10%,transparent)}.ios-menu .kal-wd{width:12px;height:12px;border-radius:50%;flex:none}
 #dlg.blatt.hinten:not(.tast){transform:translateY(-2px) scale(.93)!important;transform-origin:50% 0;filter:brightness(.6);transition:transform .3s cubic-bezier(.2,.8,.2,1),filter .3s}
-.blatt2{position:fixed;z-index:44;left:0;right:0;bottom:0;top:calc(env(safe-area-inset-top,0px) + 34px);display:flex;flex-direction:column;background:var(--surface,#131314);border-radius:28px 28px 0 0;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;box-shadow:0 -10px 36px rgba(0,0,0,.45);padding:0 16px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box;animation:blattAuf .42s cubic-bezier(.32,.72,0,1);overflow:auto;overscroll-behavior:contain}
+.blatt2{position:fixed;z-index:44;left:0;right:0;bottom:0;top:calc(env(safe-area-inset-top,0px) + 34px);display:flex;flex-direction:column;background:var(--surface,#131314);border-radius:28px 28px 0 0;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;box-shadow:0 -10px 36px rgba(0,0,0,.45);padding:0 16px calc(16px + max(env(safe-area-inset-bottom,0px),var(--tast,0px)));box-sizing:border-box;animation:blattAuf .42s cubic-bezier(.32,.72,0,1);overflow:auto;overscroll-behavior:contain}
 .blatt2.tast{animation:none;bottom:auto;transition:transform .25s cubic-bezier(.2,.8,.2,1),height .25s cubic-bezier(.2,.8,.2,1)}
 .blatt2 .bl-kopf{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:8px;margin:0 -16px 4px;padding:22px 16px 8px;background:var(--surface,#131314)}
 .blatt2 .bl-griff{position:absolute;top:8px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:color-mix(in srgb,var(--on-surface) 28%,transparent)}
@@ -1731,7 +1731,7 @@ function iosMenu(r,items){ document.querySelector(".ios-menu-w")?.remove(); cons
   m.style.left=Math.max(8,Math.min(innerWidth-bw-8,r.right-bw))+"px"; m.style.top=(r.bottom+6+h<innerHeight-8?r.bottom+6:Math.max(8,r.top-h-6))+"px";
   w.addEventListener("click",e=>{ e.stopPropagation(); const b=e.target.closest("[data-n]"); w.remove(); if(b){ const it=items[+b.dataset.n]; if(it&&it.fn) it.fn(); } }); }
 /* Zweites Blatt über einem Blatt (iPhone, wie Apple: „Eingeladene hinzufügen“ über „Neu“) – das untere rutscht leicht nach hinten */
-function blatt2Auf(titel,html,okText,ok,abbr){ blatt2Zu(); const d=$("#dlg"); d.classList.add("hinten");
+function blatt2Auf(titel,html,okText,ok,abbr){ blatt2Zu(); const d=$("#dlg"); if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); d.classList.add("hinten");
   const b=document.createElement("div"); b.className="blatt2"; b.setAttribute("role","dialog"); b.setAttribute("aria-label",titel);
   b.innerHTML=`<div class="bl-kopf"><span class="bl-griff"></span><button type="button" class="bl-x" data-b2="x" aria-label="Abbrechen">${icon("close")}</button><b>${esc(titel)}</b><button type="button" class="bl-ok" data-b2="ok">${esc(okText||"Fertig")}</button></div><div class="b2-in">${html}</div>`;
   const hg=document.createElement("div"); hg.className="blatt2-hg"; document.body.appendChild(hg);
@@ -1743,26 +1743,23 @@ function blattSperre(an){ const b=document.body; if(an&&!BL_SPERRE){ BL_SPERRE={
 function blatt2Zu(){ document.querySelectorAll(".blatt2,.blatt2-hg").forEach(x=>x.remove()); $("#dlg")?.classList.remove("hinten"); }
 /* Tastatur auf dem iPhone (Max 17.12.2026: Blatt rutschte unter die Tastatur, Seite schob sich unter die Statusleiste):
    wie bei Elio den sichtbaren Bereich nehmen – Blatt füllt dann genau die Fläche zwischen Statusleiste und Tastatur, per transform verschoben */
-let DLG_VOLL=0;
-function dlgVP(){ const d=document.querySelector(".blatt2")||$("#dlg"), vv=window.visualViewport; if(!d||!vv) return;
-  const ae=document.activeElement, tippt=!!ae&&(ae.tagName==="TEXTAREA"||ae.tagName==="INPUT"||ae.isContentEditable)&&d.contains(ae);
-  if(!tippt||!DLG_VOLL) DLG_VOLL=Math.max(vv.height,innerHeight); const auf=!d.hidden&&(d.classList.contains("blatt")||d.classList.contains("blatt2"))&&tippt&&vv.height<DLG_VOLL-120;
-  const war=d.classList.contains("tast"), K=["top","bottom","height","max-height","transform","transition"];
-  if(!auf){ if(!war) return; const r0=d.getBoundingClientRect(); d.classList.remove("tast"); K.forEach(k=>d.style.removeProperty(k)); const r1=d.getBoundingClientRect();   /* zurück: von der Lage über der Tastatur weich nach unten */
-    d.style.setProperty("transition","none","important"); d.style.setProperty("transform",`translate3d(0,${Math.round(r0.top-r1.top)}px,0)`,"important"); void d.offsetHeight;
-    d.style.setProperty("transition","transform .3s cubic-bezier(.32,.72,0,1)","important"); d.style.setProperty("transform","translate3d(0,0,0)","important");
-    clearTimeout(d._trT); d._trT=setTimeout(()=>{ if(!d.classList.contains("tast")){ d.style.removeProperty("transition"); d.style.removeProperty("transform"); } },330); return; }
-  const r0=war?null:d.getBoundingClientRect(); d.classList.add("tast");
-  const sat=typeof elioSat==="function"?elioSat():(()=>{ const m=document.createElement("div"); m.style.cssText="position:fixed;top:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px)"; document.body.appendChild(m); const v=parseFloat(getComputedStyle(m).paddingTop)||0; m.remove(); return v; })();
-  const abst=Math.round(sat+8), oben=Math.round(vv.offsetTop||0);
-  d.style.setProperty("top","0px","important"); d.style.setProperty("bottom","auto","important"); d.style.setProperty("max-height","none","important");
-  if(r0){ d.style.setProperty("transition","none","important"); d.style.setProperty("height",Math.round(r0.height)+"px","important"); d.style.setProperty("transform",`translate3d(0,${Math.round(r0.top)}px,0)`,"important"); void d.offsetHeight; }   /* rein: von der alten Lage aus gleiten */
-  d.style.setProperty("transition","transform .3s cubic-bezier(.32,.72,0,1),height .3s cubic-bezier(.32,.72,0,1)","important");
-  d.style.setProperty("height",Math.round(vv.height-abst)+"px","important"); d.style.setProperty("transform",`translate3d(0,${oben+abst}px,0)`,"important");
-  if(ae&&ae.scrollIntoView) setTimeout(()=>ae.scrollIntoView({block:"nearest"}),60); }
-if(window.visualViewport){ visualViewport.addEventListener("resize",dlgVP); visualViewport.addEventListener("scroll",dlgVP); }
-document.addEventListener("focusin",e=>{ if(e.target.closest&&e.target.closest("#dlg.blatt,.blatt2")) setTimeout(dlgVP,50); });
-document.addEventListener("focusout",e=>{ if(e.target.closest&&e.target.closest("#dlg.blatt,.blatt2")) setTimeout(dlgVP,120); });
+/* Ruhige Tastatur (Max 17.12.2026: „es wackelt alles“): das Blatt bewegt sich NICHT mehr. Es ist immer volle Höhe;
+   die Tastatur legt sich darüber, unten kommt nur Platz zum Weiterscrollen dazu (--tast). Damit iOS beim Antippen
+   eines Feldes nicht die ganze Seite verschiebt, wird das Feld im Moment des Fokussierens kurz nach oben gesetzt
+   (bewährter Kniff aus react-aria) und danach selbst im Blatt sichtbar gescrollt. */
+const BL_SEL="#dlg.blatt:not([hidden]),.blatt2", BL_FELD="input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=date]):not([type=time]):not([type=datetime-local]):not([type=month]),textarea";
+function blFokus(t){ if(!t) return; t.style.transform="translateY(-2000px)"; t.focus({preventScroll:true}); requestAnimationFrame(()=>{ t.style.transform=""; }); setTimeout(blSicht,380); }
+function blSicht(){ const ae=document.activeElement, d=ae&&ae.closest&&ae.closest(BL_SEL); if(!d) return; const vv=window.visualViewport, unten=(vv?vv.height+(vv.offsetTop||0):innerHeight)-16;
+  const r=ae.getBoundingClientRect(), kopf=d.querySelector(".bl-kopf"), oben=(kopf?kopf.getBoundingClientRect().bottom:0)+8;
+  if(r.bottom>unten) d.scrollBy({top:r.bottom-unten,behavior:"smooth"}); else if(r.top<oben) d.scrollBy({top:r.top-oben,behavior:"smooth"}); }
+function dlgVP(){ const vv=window.visualViewport; if(!vv) return; const k=Math.max(0,Math.round(innerHeight-vv.height));
+  document.querySelectorAll(BL_SEL).forEach(d=>d.style.setProperty("--tast",k+"px")); if(k) setTimeout(blSicht,30);
+  if((vv.offsetTop||0)>0&&document.querySelector(BL_SEL)&&scrollY) scrollTo(0,0); }
+if(window.visualViewport) visualViewport.addEventListener("resize",dlgVP);
+document.addEventListener("touchend",e=>{ const t=e.target; if(!IOS_BLATT||!t||!t.matches||!t.matches(BL_FELD)||!t.closest(BL_SEL)||document.activeElement===t||t.readOnly||t.disabled) return;
+  e.preventDefault(); blFokus(t); },{capture:true,passive:false});
+/* Seite dahinter: nichts darf mitscrollen, nur das Blatt selbst */
+document.addEventListener("touchmove",e=>{ if(!IOS_BLATT||!document.querySelector(BL_SEL)) return; if(!e.target.closest||!e.target.closest(BL_SEL+",.ios-menu-w")) e.preventDefault(); },{passive:false});
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('#dlg [data-act="dlgHaupt"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); const h=dlgHaupt(); if(h) h.click(); },true);
 /* Fenster mittig über dem Inhaltsbereich (rechts neben der Seitenleiste), nicht über dem ganzen Bildschirm */
 function dlgMitte(){ const d=$("#dlg"), mn=document.querySelector("main"); if(!d) return; d.style.left="";
