@@ -307,3 +307,6 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
   Kunde und Standorte werden vorher in den Rahmen kopiert (auch frisch von Elio angelegte). Das Zeilenformat (`VTI_KI_SYSTEM`) setzt `build.py` per `/*VTKI*/` in die Übersicht.
 - Werkzeuge dürfen seitdem asynchron sein (`await w.run(...)` in der Werkzeug-Schleife).
 - „Verteiler öffnen“ führt aus der Übersicht in die Gebäudetechnik (`#vt=<Gebäude>~<Verteiler>`, am PC neuer Tab).
+- Seit 1.97.546: `verteiler_anlegen` kennt `art` (hv/uv/gw), bei `hv` einen `zaehlerschrank` (Felder z/v/m/t von links nach rechts, Zähler mit Zweck,
+  Nummer, Bezeichnung, 3pkt/ehz, SLS; Bestand) und `nachgeschaltete_verteiler_ids` (bestehende UVs werden per `vonVId` verknüpft, nicht neu angelegt).
+  Umsetzung in `vtZsAus`/`vtAusZeilen` (verteiler.js). `kunden_suchen` liefert Verteiler jetzt mit `verteiler_id`.
