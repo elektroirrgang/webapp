@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.591">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.592">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -1544,6 +1544,9 @@ html:has(#dlg.blatt:not([hidden]))::after,html:has(#dlg.blatt:not([hidden])) #sb
 /* Blätter ohne Eingabefeld (Darstellung, Anrufen …) nur so hoch wie der Inhalt, höchstens bis unter die Statusleiste (Max 17.12.2026) */
 #dlg.blatt.bl-fit{top:auto!important;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 44px)!important}
 #dlg.blatt.bl-fit>.db{flex:0 1 auto}
+/* hochgezogenes Blatt (bl-fit → bl-voll): oben an der festen Kante, Inhalt füllt die Höhe */
+#dlg.blatt.bl-fit.bl-voll{top:calc(env(safe-area-inset-top,0px) + 44px)!important}
+#dlg.blatt.bl-voll>.db,#dlg.blatt.bl-waechst>.db{flex:1 1 auto!important}
 
 /* Farbwähler für alle Apps (src/farbwahl.js) – wie bei Claude, Flächen und Ring statt Rahmen, passt sich Hell/Dunkel an */
 #fwBg{position:fixed;inset:0;z-index:2147483610}
@@ -20509,6 +20512,7 @@ const IOS_BLATT=/iPhone/.test(navigator.userAgent||"");
 function dlgHaupt(){ if($("#dlg").classList.contains("bl-nur")) return null; const B=[...document.querySelectorAll("#dlg>.da button")].filter(b=>b.dataset.act!=="cancel"&&!b.hidden&&b.style.display!=="none"); return B.filter(b=>!b.classList.contains("danger")).pop()||null; }
 function dlgBlatt(opt){ const d=$("#dlg"); if(!d) return; d.classList.remove("tast"); ["top","bottom","height","max-height","transform"].forEach(k=>d.style.removeProperty(k)); const db0=d.querySelector(":scope>.db"), nurText=!db0||![...db0.querySelectorAll("*")].some(e=>!e.matches("p,b,i,em,strong,small,br,span,a,code,q"));   /* Rückfrage = nur Text */
   const ja=IOS_BLATT&&blHandy()&&!(opt&&opt.blatt===false)&&(!!(opt&&opt.blatt)||!!d.querySelector(".db input:not([type=hidden]):not([type=checkbox]),.db textarea")||!nurText);
+  d.classList.remove("bl-voll","bl-waechst"); d.style.removeProperty("height");
   d.classList.toggle("blatt",ja); d.classList.toggle("bl-nur",ja&&!(opt&&opt.blatt)&&!d.querySelector(".db input:not([type=hidden]):not([type=checkbox]):not([type=range]),.db textarea")); d.classList.toggle("bl-fit",ja&&!d.querySelector(".db input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]),.db textarea"));   /* ohne Eingabefeld: nur so hoch wie der Inhalt (Max 17.12.2026) */
   blattSperre(ja); if(!ja){ d.classList.remove("ios-auto"); return; } const h=d.querySelector(":scope>h2"); if(!h||d.querySelector(":scope>.bl-kopf")) return;
   const haupt=dlgHaupt();
@@ -20530,19 +20534,26 @@ function dlgBereit(){ const d=$("#dlg"), k=d&&d.querySelector(".bl-ok"); if(!k) 
 document.addEventListener("input",e=>{ if(e.target.closest&&e.target.closest("#dlg.blatt")) dlgBereit(); });
 /* Wischen zum Schließen (iPhone): Blatt folgt dem Finger am Kopf, federt zurück oder geht zu */
 function blattZiehen(el,zu){ if(el._zieh) return; el._zieh=1; let y0=0,dy=0,an=false,ausInhalt=false,ent=false,spur=[],tm=0;
+  /* Blatt nur so hoch wie der Inhalt (bl-fit): am Griff/Kopf nach oben ziehen lässt es mitwachsen, Loslassen rastet ganz oben ein (Max 17.12.2026, wie Apple) */
+  let wachs=false,h0=0,hMax=0;
   /* wie Apple (Max 17.12.2026): Kopf bleibt fest; gezogen wird am Kopf oder im Inhalt, wenn der ganz oben steht. Entscheidend ist der Schwung beim Loslassen
      (letzte ~100 ms), nicht der Mittelwert über den ganzen Zug – sonst federte ein kurzer, schneller Wisch wieder hoch („ploppt wieder auf“) */
   const sc=()=>el.querySelector(":scope>.db,:scope>.b2-in"), aufraeumen=()=>{ clearTimeout(tm); el.style.removeProperty("transform"); el.style.removeProperty("transition"); };
   el.addEventListener("touchstart",e=>{ if(e.touches.length!==1||!(el.classList.contains("blatt")||el.classList.contains("blatt2"))||el.hidden) return;
     const imKopf=!!e.target.closest(".bl-kopf"); if(imKopf&&e.target.closest("button")) return;
     const s=sc(), ta=e.target.closest("textarea"); ausInhalt=!imKopf; if(ausInhalt&&(!s||s.scrollTop>0||e.target.closest(".ios-menu-w,.bl-kein-zug")||(ta&&ta.scrollHeight>ta.clientHeight+2))) return;
-    aufraeumen(); an=true; ent=!ausInhalt; y0=e.touches[0].clientY; dy=0; spur=[[Date.now(),y0]]; },{passive:true});
+    aufraeumen(); an=true; ent=!ausInhalt; y0=e.touches[0].clientY; dy=0; spur=[[Date.now(),y0]];
+    wachs=imKopf&&el.classList.contains("bl-fit")&&!el.classList.contains("bl-voll"); if(wachs){ h0=el.offsetHeight; hMax=parseFloat(getComputedStyle(el).maxHeight)||innerHeight; if(hMax-h0<8) wachs=false; } },{passive:true});
   el.addEventListener("touchmove",e=>{ if(!an) return; const y=e.touches[0].clientY; dy=y-y0;
     if(!ent){ if(Math.abs(dy)<6) return; const s=sc(); if(dy<0||(s&&s.scrollTop>0)){ an=false; return; } ent=true; y0=y; dy=0; }
     spur.push([Date.now(),y]); if(spur.length>8) spur.shift();
-    const v=dy>0?dy:dy/6; el.style.setProperty("transition","none","important"); el.style.setProperty("transform",`translate3d(0,${v}px,0)`,"important"); e.preventDefault(); },{passive:false});
+    if(wachs&&dy<0){ const roh=h0-dy, h=roh<=hMax?roh:hMax+(roh-hMax)/6; el.style.setProperty("transition","none","important"); el.style.removeProperty("transform"); el.classList.add("bl-waechst"); el.style.setProperty("height",h+"px","important"); e.preventDefault(); return; }
+    if(wachs&&el.style.height){ el.style.removeProperty("height"); el.classList.remove("bl-waechst"); }
+        const v=dy>0?dy:dy/6; el.style.setProperty("transition","none","important"); el.style.setProperty("transform",`translate3d(0,${v}px,0)`,"important"); e.preventDefault(); },{passive:false});
   const ende=()=>{ if(!an) return; an=false; if(!ent) return; const jetzt=Date.now(), neu=spur[spur.length-1]; let alt=spur.find(p=>neu[0]-p[0]<=120)||spur[0]; if(alt===neu&&spur.length>1) alt=spur[spur.length-2];
     const v=jetzt-neu[0]>150?0:(neu[1]-alt[1])/Math.max(16,neu[0]-alt[0]);   /* vor dem Loslassen angehalten ⇒ kein Schwung */   /* px/ms beim Loslassen */
+    if(wachs&&dy<0){ const hoch=-dy>40||v<-.3; el.style.setProperty("transition","height .32s cubic-bezier(.32,.72,0,1)","important"); el.style.setProperty("height",(hoch?hMax:h0)+"px","important");
+      tm=setTimeout(()=>{ if(hoch) el.classList.add("bl-voll"); el.classList.remove("bl-waechst"); el.style.removeProperty("height"); el.style.removeProperty("transition"); },330); return; }
     el.style.setProperty("transition","transform .3s cubic-bezier(.32,.72,0,1)","important");
     if(dy>Math.min(100,el.offsetHeight*.2)||(v>.3&&dy>12)){ el.style.setProperty("transform","translate3d(0,110%,0)","important"); tm=setTimeout(()=>{ zu(); aufraeumen(); },280); }
     else { el.style.setProperty("transform","translate3d(0,0,0)","important"); tm=setTimeout(aufraeumen,320); } };
@@ -20739,7 +20750,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.591 · 17.12.2026";
+const APP_VERSION="1.97.592 · 17.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};

@@ -356,3 +356,4 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - 1.97.589 (17.12.2026): Kundenseite iPhone – Anlagen als drei Zeilen (Maschinen mit fälligen Prüfungen, Verteiler, Gebäude), öffnen die Anlagen-Seite im passenden Reiter.
 - 1.97.590 (17.12.2026): Kundenseite iPhone – Maschinen, Verteiler und Gebäude öffnen als Blatt (je Standort gruppiert, fällige Prüfungen markiert).
 - 1.97.591 (17.12.2026): Gebäude-Blatt – „Bauteil A“, eigener Name und Anzahl Maschinen/Verteiler darunter.
+- 1.97.592 (17.12.2026): iPhone-Blätter ohne Eingabefeld wachsen beim Hochziehen am Griff mit und rasten oben ein (bl-voll).
