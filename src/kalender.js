@@ -369,16 +369,20 @@ function kalIosKdTeilen(ort){ ort=String(ort||""); const k=kalIosKunden().map(x=
 function kalIosOrt(){ const h=document.getElementById("f_kalOrt"), a=document.getElementById("f_kalAdr"); if(h&&a&&KAL_IOS) h.value=[KAL_IOS.kd,a.value.trim()].filter(Boolean).join(", ");
   const w=document.querySelector("#dlg .ios-kdw"); if(w&&KAL_IOS) w.textContent=KAL_IOS.kd||"Keiner"; }
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="f_kalAdr") kalIosOrt(); });
-function kalKundeBlatt(){ if(!KAL_IOS) return; const L=kalIosKunden(), vorher=KAL_IOS.kd;
-  const liste=q=>{ q=String(q||"").toLowerCase().trim(); const t=L.filter(x=>!q||(x.kd+" "+(x.st||"")+" "+x.adr).toLowerCase().includes(q)), n=t.length;
-    return (q?"":`<button type="button" class="ios-r ios-wahl" data-kd="" aria-pressed="${!KAL_IOS.kd}"><span class="ios-pn"><b>Kein Kunde</b></span><span class="ios-pkt"></span></button>`)+
-      t.slice(0,60).map(x=>`<button type="button" class="ios-r ios-wahl" data-kd="${esc(x.kd)}" data-adr="${esc(x.adr)}" aria-pressed="${KAL_IOS.kd===x.kd&&!x.st}"><span class="ios-pn"><b>${esc(x.kd)}${x.st?` · ${esc(x.st)}`:""}</b><small>${esc(x.adr||"Keine Adresse")}</small></span><span class="ios-pkt"></span></button>`).join("")+
-      (n>60?`<p class="sup" style="margin:10px 16px">${n-60} weitere – Namen tippen zum Eingrenzen</p>`:"")+(q&&!n?`<p class="sup" style="margin:12px 16px">Kein Kunde gefunden</p>`:""); };
-  blatt2Auf("Kunde",`<div class="ios-grp"><label class="ios-r ios-an"><span>Suche:</span><input id="kalKdSuche" type="text" autocomplete="off" placeholder="Name oder Ort"></label></div><div class="ios-grp ios-kdl">${liste("")}</div>`,"Fertig",
-    ()=>kalIosOrt(),()=>{ KAL_IOS.kd=vorher; kalIosOrt(); });
-  const s2=document.getElementById("kalKdSuche"); if(s2) s2.addEventListener("input",()=>{ document.querySelector(".blatt2 .ios-kdl").innerHTML=liste(s2.value); });
-  document.querySelector(".blatt2").addEventListener("click",ev=>{ const b=ev.target.closest("[data-kd]"); if(!b) return; ev.stopPropagation(); KAL_IOS.kd=b.dataset.kd;
-    const a=document.getElementById("f_kalAdr"); if(a) a.value=b.dataset.kd?(b.dataset.adr||""):a.value; kalIosOrt(); blatt2Zu(); }); }   /* wie Apple: Cursor sofort im Titel (im selben Tipp, sonst öffnet iOS keine Tastatur) */
+/* Kunde aus der Kundendatenbank wählen – gemeinsames zweites Blatt für alle iPhone-Formulare (Termin, Vorgang …).
+   o.akt: gewählter Name; o.neu: Freitext als neuen Kunden erlauben; o.wahl(x): x={kd,adr,st,neu} oder null für „Kein Kunde“ */
+function iosKundeBlatt(o){ const L=kalIosKunden(), mitSt=o.standorte!==false;
+  const liste=q=>{ q=String(q||"").trim(); const ql=q.toLowerCase(); const t=L.filter(x=>(mitSt||!x.st)&&(!ql||(x.kd+" "+(x.st||"")+" "+x.adr).toLowerCase().includes(ql))), n=t.length;
+    return (ql?"":`<button type="button" class="ios-r ios-wahl" data-kn="" aria-pressed="${!o.akt}"><span class="ios-pn"><b>Kein Kunde</b></span><span class="ios-pkt"></span></button>`)+
+      t.slice(0,60).map((x,i)=>`<button type="button" class="ios-r ios-wahl" data-kn="${L.indexOf(x)}" aria-pressed="${o.akt===x.kd&&!x.st}"><span class="ios-pn"><b>${esc(x.kd)}${x.st?` · ${esc(x.st)}`:""}</b><small>${esc(x.adr||"Keine Adresse")}</small></span><span class="ios-pkt"></span></button>`).join("")+
+      (q&&o.neu&&!L.some(x=>x.kd.toLowerCase()===ql)?`<button type="button" class="ios-r ios-wahl" data-kn="neu"><span class="ios-pn"><b>„${esc(q)}“ als neuen Kunden</b><small>noch nicht in der Kundenliste</small></span><span class="ios-pkt"></span></button>`:"")+
+      (n>60?`<p class="sup" style="margin:10px 16px">${n-60} weitere – Namen tippen zum Eingrenzen</p>`:"")+(q&&!n&&!o.neu?`<p class="sup" style="margin:12px 16px">Kein Kunde gefunden</p>`:""); };
+  blatt2Auf("Kunde",`<div class="ios-grp"><label class="ios-r ios-an"><span>Suche:</span><input id="iosKdSuche" type="text" autocomplete="off" placeholder="Name oder Ort"></label></div><div class="ios-grp ios-kdl">${liste("")}</div>`,"Fertig",null,o.abbr||null);
+  const s2=document.getElementById("iosKdSuche"); if(s2) s2.addEventListener("input",()=>{ document.querySelector(".blatt2 .ios-kdl").innerHTML=liste(s2.value); });
+  document.querySelector(".blatt2").addEventListener("click",ev=>{ const b=ev.target.closest("[data-kn]"); if(!b) return; ev.stopPropagation(); const k=b.dataset.kn;
+    const x=k===""?null:k==="neu"?{kd:(s2&&s2.value.trim())||"",adr:"",neu:true}:L[+k]; blatt2Zu(); o.wahl(x); }); }
+function kalKundeBlatt(){ if(!KAL_IOS) return;
+  iosKundeBlatt({akt:KAL_IOS.kd,wahl:x=>{ KAL_IOS.kd=x?x.kd:""; const a=document.getElementById("f_kalAdr"); if(a&&x) a.value=x.adr||""; kalIosOrt(); }}); }
 function kalIosWerte(){ const f=document.querySelector("#dlg .ios-form"); if(!f||!KAL_IOS) return; const k=f.querySelector(".ios-kalw"); if(k) k.textContent=KAL_IOS.artName(); const w=KAL_IOS.wahl.find(x=>x[0]===kalE.art), d=k&&k.previousElementSibling; if(d&&w) d.style.background=w[2]; const m=f.querySelector(".ios-mitw"); if(m) m.textContent=KAL_IOS.mitText(); }
 function kalArtSetzen(v){ if(v==="outlook-verb"){ if(typeof closeOverlays==="function") closeOverlays(); kalVerbinden(); return; }
   kalE.art=v; KAL.neuArt=v; const w=document.querySelector("#dlg .kal-dlg"), k=v==="outlook"?"outlook":v==="firma"?"firma":"eigen"; if(w) ["outlook","firma","eigen"].forEach(x=>w.classList.toggle("kal-art-"+x,x===k));
