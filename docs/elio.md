@@ -383,3 +383,4 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - 1.97.616: Messgeräte am iPhone in grauen Gruppen mit Plaketten (Max 17.12.2026).
 - 1.97.617: Messgerät am iPhone als Blatt (Bearbeiten A / Ansicht B, Beschreibung statt Notiz) (Max 17.12.2026).
 - 1.97.618: Bibliothek am iPhone – Überschriften klein und grau, Ordner unverändert (Max 17.12.2026).
+- 1.97.619: weicher Kopf-Auslauf auf allen Seiten, Kontakt-Symbol Männchen (Max 17.12.2026).
