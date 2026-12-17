@@ -15,7 +15,9 @@ const legTeilRand=t=>String(t||"").replace(/\s+/g," ").replace(/^[\s,\-–/·:]+
 /* Mehrere Sachen an einem Automaten (Max 17.12.2026, „Großer Saal + Licht Saal“): je Zeile ein „Was“ und „Wo“, im Text mit „ + “ verbunden.
    e.teil.zeilen hält die Aufteilung fest; passt sie nicht mehr zum Text, wird am Plus neu getrennt. */
 function legZeilen(e){ const bez=String((e&&e.bez)||"").trim(), t=e&&e.teil; if(!bez||bez==="?") return [];
-  if(t&&t.bez===bez) return Array.isArray(t.zeilen)&&t.zeilen.length?t.zeilen.map(z=>({was:z.was||"",wo:z.wo||""})):[{was:t.was||"",wo:t.wo||""}];
+  if(t&&t.bez===bez){ if(Array.isArray(t.zeilen)&&t.zeilen.length) return t.zeilen.map(z=>({was:z.was||"",wo:z.wo||""}));
+    const P=/\s\+\s/; if(!P.test(t.was||"")&&!P.test(t.wo||"")) return [{was:t.was||"",wo:t.wo||""}];
+    if(t.wo&&!P.test(t.wo)) return t.was.split(/\s+\+\s+/).map(w=>({was:w,wo:t.wo})); }   /* früher alles mit „+“ in ein Feld getippt: auf Zeilen verteilen */
   return bez.split(/\s+\+\s+/).map(x=>{ const T=legTeile({bez:x},""); return {was:T.was,wo:T.wo}; }).filter(z=>z.was||z.wo); }
 const legZeilenText=Z=>{ const voll=Z.filter(z=>z.was||z.wo), wo=voll.length>1&&voll.every(z=>z.was&&z.wo&&z.wo===voll[0].wo); return wo?`${voll.map(z=>z.was).join(" + ")} ${voll[0].wo}`:voll.map(z=>[z.was,z.wo].filter(Boolean).join(" ")).join(" + "); };
 function legZeilenSetzen(e,Z){ Z=Z.map(z=>({was:legTeilRand(z.was),wo:legTeilRand(z.wo)})).filter(z=>z.was||z.wo); if(Z.length<2){ legTeileSetzen(e,Z[0]?Z[0].was:"",Z[0]?Z[0].wo:""); return; }
