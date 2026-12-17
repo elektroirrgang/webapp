@@ -4205,3 +4205,60 @@ body.bb-in .bib-ios .bb-pfad{display:none!important}
   html.elio-iphone #dlg [data-act="pdFxAlleWeg"]{color:var(--on-surface)!important}
   html.elio-iphone #dlg .pd-blatt .pd-fund>.sec-lbl,html.elio-iphone #dlg .pd-blatt .pd-karte>h3{margin:0 0 8px!important}
 }
+
+/* Karten „Als Nächstes“ (sh-…) – auch für die Baustelle (Aufträge am Handy, Vorgang-Blatt); gleiche Regeln wie in der Übersicht (1.97.624) */
+.sh-gr,.sh-karte{border-radius:24px;background:var(--sc-low);overflow:hidden}
+.sh-z{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 12px 10px 16px;position:relative;color:inherit;text-decoration:none;cursor:pointer}
+.sh-z+.sh-z::before,.sh-woche .kw-str+.sh-z::before{content:"";position:absolute;left:16px;right:16px;top:0;border-top:1px solid color-mix(in srgb,var(--on-surface) 8%,transparent)}
+.sh-z:active,.sh-auf:active{background:color-mix(in srgb,var(--on-surface) 6%,transparent)}
+.sh-zt{flex:1;min-width:0;display:flex;flex-direction:column}
+.sh-zt b{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-zt small{font-size:13px;color:var(--on-sv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-z>.ic{width:20px;height:20px;color:var(--on-sv);opacity:.7}
+.sh-n{min-width:26px;height:26px;padding:0 8px;border-radius:13px;background:var(--sc-high);font-size:13px;font-weight:800;display:grid;place-items:center;flex:none}
+.sh-n.warn{background:#C8102E;color:#fff}
+.sh-pp{width:10px;height:10px;border-radius:50%;flex:none}
+.sh-leer{margin:0;padding:18px 16px;color:var(--on-sv);font-size:14px}
+.sh-woche .kw-str{padding:10px 10px 6px}
+/* Als Nächstes */
+.sh-karte{margin-top:12px}
+.sh-lab{font-size:13px;font-weight:700;color:var(--on-sv)}
+.sh-ti{display:block;font-size:18px;font-weight:800;line-height:1.25;margin-top:2px}
+.sh-ad{display:block;font-size:14px;color:var(--on-sv);margin-top:2px}
+.sh-auf{cursor:pointer;border-radius:18px}
+.sh-kns{display:flex;gap:8px;padding:0 16px 16px}
+.sh-kn{flex:1;height:44px;border:0;border-radius:22px;background:var(--sc-high);color:var(--on-surface);display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:14px;font-weight:700;text-decoration:none}
+.sh-kn .ic{width:20px;height:20px}
+.sh-kn.rot,.sh-rk.rot{background:#C8102E;color:#fff}
+.sh-rks{display:flex;flex-direction:row-reverse;gap:8px;flex:none}
+/* Kompakt: Knöpfe wie die Vier auf dem Würfel – oben Route (rechts) und Anrufen, darunter Kunde; von rechts aufgefüllt */
+.sh-nb .sh-rks{display:grid;grid-template-columns:repeat(2,48px);direction:rtl}
+.sh-rk{width:48px;height:48px;border:0;padding:0;font:inherit;cursor:pointer;border-radius:50%;background:var(--sc-high);color:var(--on-surface);display:grid;place-items:center}.sh-rk .ic{width:22px;height:22px}
+.sh-nleer2 .sh-zt small{order:-1;font-size:12.5px;color:var(--on-sv)}.sh-nleer2 .sh-zt{display:flex;flex-direction:column}
+.sh-schnell2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sh-schnell2 button{display:flex;align-items:center;gap:10px;border:0;border-radius:16px;padding:12px 14px;background:var(--sc-low);color:var(--on-surface);font:inherit;font-size:14px;font-weight:650;text-align:left;cursor:pointer}
+.sh-schnell2 button:active{background:var(--sc-high)}.sh-schnell2 .ic{width:22px;height:22px;color:var(--primary);flex:none}
+.sh-nleer{padding:16px;display:flex;flex-direction:column;gap:4px}.sh-nleer b{font-size:16px;margin-bottom:10px}.sh-nleer .sh-kn{flex:none}
+.sh-na .sh-auf{display:flex;gap:14px;align-items:center;padding:16px}
+.sh-zeit{width:68px;flex:none;text-align:center;border-radius:18px;background:var(--pc);color:var(--on-pc);padding:10px 0;display:flex;flex-direction:column}
+.sh-zeit b{font-size:20px;font-weight:800;line-height:1.2}.sh-zeit small{font-size:12px;font-weight:700}
+.sh-m{flex:1;min-width:0}.sh-na .sh-ti{font-size:16px}
+.sh-nb-o{display:flex;align-items:flex-start;gap:10px;padding:16px 16px 0 0}
+.sh-nb-o .sh-auf{flex:1;min-width:0;padding:0 0 4px 16px}
+.sh-nb{padding-bottom:16px}
+.sh-dann{display:flex;align-items:center;gap:8px;margin:12px 16px 0;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--on-surface) 8%,transparent);font-size:13px;font-weight:600;color:var(--on-sv);cursor:pointer;min-width:0}
+.sh-dann span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-dann i{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.5;flex:none}
+.sh-nc{padding:6px}
+.sh-cz{display:flex;align-items:center;gap:8px;border-radius:18px;padding-right:8px}
+.sh-cz .sh-auf{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:10px 6px 10px 10px}
+.sh-cz.n{background:var(--surface)}
+.sh-cz.alt{opacity:.5}
+.sh-cu{width:46px;flex:none;text-align:right;font-size:14px;font-weight:800;color:var(--on-sv);display:flex;flex-direction:column;line-height:1.2}.sh-cu small{font-size:11px;font-weight:700}
+.sh-cz.n .sh-cu{color:var(--on-surface)}
+.sh-cp{width:10px;height:10px;border-radius:50%;border:2px solid var(--on-sv);opacity:.6;flex:none;box-sizing:border-box}
+/* Schema am iPhone (Max 17.12.2026): Abschnittsüberschriften klein und grau statt rot – gilt in Übersicht und Baustelle (1.97.624) */
+@media (max-width:743px){
+  html.elio-iphone #app .sec-lbl{color:var(--on-sv)!important;font-size:13px!important;font-weight:500!important;letter-spacing:0!important;text-transform:none!important}
+  html.elio-iphone #app .sec-lbl .ic{color:var(--on-sv)!important}
+}

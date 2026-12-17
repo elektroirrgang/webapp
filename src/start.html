@@ -2554,29 +2554,12 @@ function shLayout(){ const p=profilVon(ME.mail)||{}, L=p.startN||{}, o=SH_STD_AL
 function shSpeichern(L){ const id=String(ME.mail||"").toLowerCase(); if(!id) return; const alt=DB.profile.get(id), r=alt||{id};
   r.startN={o:L.o,aus:L.aus,art:L.art}; saveRec("profile",r,!alt); }
 const shKopfH=(t,rechts)=>`<div class="sh-h"><h2>${esc(t)}</h2>${rechts||""}</div>`;
-const shRoute=a=>/iPad|iPhone|Macintosh/.test(navigator.userAgent)?`https://maps.apple.com/?daddr=${encodeURIComponent(a)}&dirflg=d`:`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(a)}`;
 /* Telefonnummer zum Termin: Auftrag → Kunde; sonst Kunde, dessen Name vorne im Ort steht (so legt der Termin-Dialog den Ort an) */
-function shKunde(e){ let k=null;
-  if(e.vg&&DB.vorgaenge){ const v=DB.vorgaenge.get(e.vg); k=v&&v.kundeId&&kundeOf(v.kundeId); }
-  if(!k&&e.ort) k=live("kunden").find(x=>x.name&&x.name.length>2&&String(e.ort).startsWith(x.name))||null;
-  /* sonst über die Straße: Ort des Termins enthält Straße und Hausnummer des Kunden (Standorte zählen mit) */
-  const nr=x=>String(x||"").toLowerCase().replace(/\s+/g," ").replace(/str\.?(\s|$)/g,"straße$1").trim(), o=nr(e.ort);
-  if(!k&&o){ k=live("kunden").find(x=>x.strasse&&nr(x.strasse).length>4&&o.includes(nr(x.strasse)))||null;
-    if(!k){ const st=live("standorte").find(x=>x.strasse&&nr(x.strasse).length>4&&o.includes(nr(x.strasse))); k=st&&kundeOf(st.kundeId)||null; } }
-  return k||null; }
-function shTel(e){ const v=e.vg&&DB.vorgaenge&&DB.vorgaenge.get(e.vg); if(v&&v.tel) return String(v.tel).replace(/[^\d+]/g,""); const k=shKunde(e), T=k&&typeof telefoneVon==="function"?telefoneVon(k):[]; return T.length?String(T[0].nr||"").replace(/[^\d+]/g,""):""; }
 /* Termin antippen: Auftrag öffnet direkt in den Aufträgen (kein Fenster), andere Termine wie im Kalender */
 const shAufAttr=e=>e.vg&&DB.vorgaenge&&DB.vorgaenge.get(e.vg)?`data-act="shVg" data-id="${esc(e.vg)}"`:`data-act="kalAuf" data-id="${esc(e.id)}"`;
-const shOrtOk=e=>!!e.ort&&!e.teams&&!/teams|online|zoom|webex/i.test(e.ort);
 const shTitel=e=>e.privat&&!e.eigen?"Privat":e.t;
 function shTag(d){ const h=kalTag(new Date()); return kalGleich(d,h)?"Heute":kalGleich(d,kalPlus(h,1))?"Morgen":d.toLocaleDateString("de-DE",{weekday:"long"}); }
 function shIn(e){ const m=Math.round((e.von-Date.now())/60e3); if(m<=0) return "läuft"; if(m<60) return `in ${m} Min`; return kalGleich(e.von,new Date())?`in ${Math.floor(m/60)} Std`:""; }
-function shKn(e,rund){ const tel=shTel(e), ort=shOrtOk(e)?e.ort:"", kd=shKunde(e), k=rund?"sh-rk":"sh-kn";
-  const T=tel?`<a class="${k}" href="tel:${esc(tel)}" aria-label="Anrufen" title="Anrufen">${icon("phone")}${rund?"":"<span>Anrufen</span>"}</a>`:"";
-  const W=ort?`<a class="${k} rot" href="${esc(shRoute(ort))}" target="_blank" rel="noopener" aria-label="Route" title="Route">${icon("route")}${rund?"":"<span>Route</span>"}</a>`:"";
-  const K=kd?`<button type="button" class="${k}" data-act="shKd" data-id="${esc(kd.id)}" aria-label="Kunde öffnen" title="Kunde öffnen">${icon("firma")}${rund?"":"<span>Kunde</span>"}</button>`:"";
-  /* rund: Route zuerst – das CSS ordnet von rechts an (Kompakt: Würfel-Vier, Route oben rechts, Kunde darunter) */
-  return rund?W+T+K:W+T+K; }
 /* „Als Nächstes“ = nächster Einsatz: ein Auftrag mit Termin, der mir zugeteilt ist (Max 16.12.2026: ein Auftrag ist kein Termin –
    Meetings, Urlaub usw. stehen nur unter „Diese Woche“) */
 function shEinsaetze(j){ if(typeof kalAlle!=="function") return []; const h=kalTag(j);
@@ -2801,13 +2784,6 @@ function kzAusfuehren(zid,wegIds){
 }
 /* Kontaktliste am iPhone (Max 17.12.2026, Variante B): je Buchstabe eine graue Gruppe, Name + kleine Zeile (Ort · Kd.-Nr. bzw. Nummer),
    Kontakte mit Anruf-Knopf rechts, keine Plaketten; unten Platz, damit nichts unter dem Dock verschwindet */
-const kdListeIos=()=>typeof IOS_BLATT!=="undefined"&&IOS_BLATT&&istHandy();
-function kdListeIosHtml(ks,abc){ const G=[]; ks.forEach(k=>{ const b=abc?abcB(k.name):""; let g=G[G.length-1]; if(!g||g.b!==b){ g={b,L:[]}; G.push(g); } g.L.push(k); });
-  const zeile=k=>{ const T=telefoneVon(k), tel=T[0]&&String(T[0].nr).replace(/[^\d+]/g,""), nT=T.length+kontakteVon(k).reduce((n,x)=>n+telefoneVon(x).length,0), kt=k.art==="kontakt";
-    const sub=kt?[T[0]&&T[0].nr,String(k.notiz||"").split("\n")[0]].filter(Boolean).join(" · "):[k.ort,k.kdnr&&`Kd.-Nr. ${k.kdnr}`].filter(Boolean).join(" · ");
-    const rechts=kt&&tel?(nT>1?`<button type="button" class="kdl-tel" data-act="kdAnruf" data-kind="kunden" data-r="${esc(k.id)}" aria-label="Anrufen">${icon("phone")}</button>`:`<a class="kdl-tel" href="tel:${esc(tel)}" aria-label="Anrufen">${icon("phone")}</a>`):`<span class="kdl-ch">${icon("chev")}</span>`;
-    return `<div class="kdl-z" role="button" tabindex="0" data-act="nav" data-v="kunde" data-id="${esc(k.id)}"><span class="av">${kdSym(k)}</span><span class="kdl-t"><b>${esc(k.name)}</b>${sub?`<small>${esc(sub)}</small>`:""}</span>${rechts}</div>`; };
-  return `<div class="kdl">${G.map(g=>`${g.b?`<p class="sup ios-k">${esc(g.b)}</p>`:""}<div class="ios-grp kdl-g">${g.L.map(zeile).join("")}</div>`).join("")}</div>`; }
 /* Reiter „Kontakte“ (Max 17.12.2026): Kunden und Kontakte (oft gebrauchte Nummern, die keine Kunden sind) in EINER Liste – wie Lexware/sevdesk/HERO */
 function kontaktZeile(k){ const T=telefoneVon(k), tel=T[0]&&String(T[0].nr).replace(/[^\d+]/g,""), nT=T.length+kontakteVon(k).reduce((n,x)=>n+telefoneVon(x).length,0);
   const sub=[T[0]&&T[0].nr,String(k.notiz||"").split("\n")[0]].filter(Boolean).join(" · ");
