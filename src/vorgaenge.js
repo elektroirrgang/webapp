@@ -422,7 +422,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   else if(a==="vgBearbZu"){ VG_BEARB=null; VG_NEU=false; render(); }
   else if(a==="vgFussMenu"&&v){ const r=b.getBoundingClientRect(), st=vgStufe(v);   /* Detailfenster unten: seltene Schritte im ⋮-Menü (Max 16.12.2026, Variante B) */
     kontextMenu(r.left,r.top,[...(st<=0?[{t:"Angebot schicken",ic:"doc",fn:()=>vgKlick("vgAngebot",v.id)}]:[]),{t:st===1?"Kunde sagt ab":"Absagen – machen wir nicht",ic:"close",fn:()=>vgKlick("vgAblehnen",v.id)}]); }
-  else if(a==="vgKd"&&v&&v.kundeId){ go({v:"kunde",id:v.kundeId,von:{v:"auftraege"}}); }   /* zurück landet wieder im Auftrag (Max 16.12.2026) */
+  else if(a==="vgKd"&&v&&v.kundeId){ go({v:"kunde",id:v.kundeId,von:{v:"auftraege",sel:v.id}}); }   /* zurück öffnet den Auftrag wieder (Max 17.12.2026) */   /* zurück landet wieder im Auftrag (Max 16.12.2026) */
   else if(a==="vgWeiter"&&v) vgWeiter(v);
   else if(a==="vgPtWoche"){ const d=+b.dataset.v; META.ptWoche=d?(META.ptWoche||0)+d:0; metaSave(); render(); }
   else if(a==="vgPtOffen"){ PT_SEL=PT_SEL===b.dataset.id?null:b.dataset.id; render(); }
@@ -1022,7 +1022,8 @@ if(typeof MEHR_SUB!=="undefined") MEHR_SUB.vgetk="Etiketten";
 /* ===== Handy-Liste (Max 17.12.2026): nach Tagen gruppiert, „Zeilen“ oder „Heute als Karte“ (Karte 1:1 wie „Als Nächstes“ auf der Startseite) ===== */
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="vgHArt"]'); if(!b) return; e.stopPropagation(); META.vgHArt=b.dataset.v; metaSave(); render(); },true);
 function vgIsoTag(n){ const d=new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()+n); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
-const vgTitel=v=>vgKurz(String(v.anliegen||"").split("\n")[0]||"Ohne Beschreibung",60);
+/* Titel automatisch aus dem ersten Stichpunkt (feste Regeln, z. B. „fi fliegt raus“ → „RCD (FI) löst aus“), kurz und fest – wächst nicht mit dem Text (Max 17.12.2026) */
+const vgTitel=v=>v.titel||vgKurz(vgPunktSauber(vgPunkte(v.anliegen)[0]||"")||"Ohne Beschreibung",34);
 function vgAdr(v){ const k=v.kundeId&&kundeOf(v.kundeId), st=v.standortId&&typeof standortOf==="function"&&standortOf(v.standortId); return (typeof adrText==="function"&&(adrText(st)||adrText(k)))||""; }
 const vgStadt=v=>{ const k=v.kundeId&&kundeOf(v.kundeId), st=v.standortId&&typeof standortOf==="function"&&standortOf(v.standortId); return (st&&st.ort)||(k&&k.ort)||""; };
 function vgHZeile(v,zeit){ const st=Math.max(0,vgStufe(v));
@@ -1049,12 +1050,12 @@ function vgBlattInhalt(v){ const st=vgStufe(v), id=esc(v.id), t=v.s&&v.s.termin,
   const tagTxt=t&&t.datum?`${new Date(t.datum+"T12:00").toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})}${t.zeit?` · ${t.zeit}${t.bis?"–"+t.bis:""}`:""}`:"Noch kein Termin";
   const ZL=vgZustL(v);
   return `<div class="vgb-st"${v.rahmen&&st>=2?" hidden":""}>${VG_T.map((tt,i)=>{ const k=VG_S[i][0], x=v.s&&v.s[k]; if(i===1&&!x&&st>=2) return ""; return `<button type="button" class="${i<=st&&(x||i===0||i>1)?"ok":""}${i===Math.max(0,st)?" jetzt":""}" data-act="vgStep" data-id="${id}" data-k="${k}"><i></i><span>${tt}</span></button>`; }).join("")}</div>
-    <section class="sh-karte sh-nb vh-karte vgb-karte"><div class="sh-nb-o"><div class="sh-auf" data-act="vgKd" data-id="${id}" role="button" tabindex="0"><span class="sh-lab">${v.dringend?`<em class="vh-not">Notdienst</em>`:""}${esc(tagTxt)}</span><b class="sh-ti">${esc(vgKunde(v))}</b>${adr?`<span class="sh-ad">${esc(adr)}</span>`:""}</div><span class="sh-rks">${shKn(e,true)}</span></div></section>
+    <section class="sh-karte sh-nb vh-karte vgb-karte"><div class="sh-nb-o"><div class="sh-auf" data-act="vgKd" data-id="${id}" role="button" tabindex="0"><span class="sh-lab">${v.dringend?`<em class="vh-not">Notdienst</em>`:""}${esc(tagTxt)}</span><b class="sh-ti">${esc(vgKunde(v))}</b>${adr?`<span class="sh-ad">${esc(adr)}</span>`:""}</div><span class="sh-rks">${shKn(e,true).replace(/data-act="shKd" data-id="[^"]*"/,`data-act="vgKd" data-id="${id}"`)}</span></div></section>
     <p class="sup ios-k">Auftrag</p><div class="ios-grp">
       <div class="ios-r" role="button" tabindex="0" data-act="vgbZust" data-id="${id}"><span>Zuständig</span><span class="ios-v">${ZL.length?vgZustAv(v,"vgb-p"):`<b>Niemand</b>`}${chev}</span></div>
       ${nr?`<div class="ios-r"><span>SCC-Nr.</span><span class="ios-v"><b>${esc(nr)}</b></span></div>`:""}
-      ${bau?vgBauLink(bau,`<span>Baustelle</span><span class="ios-v"><b>${esc(vgKurz(bau.name,26))}</b>${chev}</span>`,"ios-r"):""}
-      ${v.tel&&!(v.kundeId)?`<a class="ios-r" href="tel:${esc(String(v.tel).replace(/[^\d+]/g,""))}"><span>Rückruf</span><span class="ios-v"><b>${esc(v.tel)}</b></span></a>`:""}</div>
+      ${bau?vgBauLink(bau,`<span>Baustelle</span><span class="ios-v"><b>Angelegt</b>${chev}</span>`,"ios-r"):`<div class="ios-r"><span>Baustelle</span><span class="ios-v"><b>Noch keine</b></span></div>`}
+      ${v.tel&&!(v.kundeId)?`<a class="ios-r" href="tel:${esc(String(v.tel).replace(/[^\d+]/g,""))}"><span>Rückruf</span><span class="ios-v"><b>${esc(v.tel)}</b></span></a>`:""}</div>${bau||(t&&t.datum)?"":`<p class="sup ios-fuss">Die Baustelle entsteht, sobald ein Termin eingetragen ist.</p>`}
     <p class="sup ios-k">Was zu tun ist</p><div class="ios-grp vgb-txt"><p>${esc(v.anliegen||"Ohne Beschreibung")}</p>${Array.isArray(v.punkte)&&v.punkte.length>1?`<ul>${v.punkte.slice(1).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}</div>
     ${v.rahmen?mlAbschnitt(v):""}${vgElioFlaeche(v)}
     <p class="sup ios-k vgb-kf"><span>Fotos und Dateien</span><span class="ab-btns"><button class="ab-ic" data-act="ablageFoto" data-kind="vorgaenge" data-id="${id}" title="Foto aufnehmen">${icon("cam")}</button><button class="ab-ic" data-act="ablageDatei" data-kind="vorgaenge" data-id="${id}" title="Datei anhängen">${icon("attach")}</button></span></p>

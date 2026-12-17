@@ -5271,12 +5271,17 @@ html:has(#sc.sc-ios)::after,html:has(#sc.sc-ios) #sbleiste{opacity:0!important}
 .vgb .vgb-notiz{gap:8px;padding-right:6px}.vgb .vgb-notiz input{flex:1;min-width:0;height:50px;border:0;background:none;font:inherit;font-size:17px;color:var(--on-surface);outline:none}
 .vgb .vgb-senden{width:38px;height:38px;border:0;border-radius:50%;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;flex:none}.vgb .vgb-senden .ic{width:18px;height:18px}
 .vgb .vgb-vv{padding:12px 16px;margin-top:-12px}
-.vgb .vgb-fuss{position:sticky;bottom:0;display:flex;justify-content:center;padding:8px 0 4px;background:linear-gradient(transparent,var(--surface,#131314) 40%)}
+.vgb .vgb-fuss{position:sticky;bottom:0;display:flex;justify-content:center;padding:8px 0 0;margin-bottom:-8px;pointer-events:none}.vgb .vgb-fuss>*{pointer-events:auto}
 .vgb .vgb-fuss:empty{display:none}
-.vgb .vgb-weiter{width:100%;height:54px;border:0;border-radius:27px;background:#C8102E;color:#fff;font:inherit;font-size:17px;font-weight:800}
+.vgb .vgb-weiter{min-width:220px;height:52px;padding:0 34px;border:0;border-radius:26px;background:#C8102E;color:#fff;font:inherit;font-size:17px;font-weight:800;outline:1px solid color-mix(in srgb,var(--on-surface) 14%,transparent);outline-offset:-1px;box-shadow:0 6px 18px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.14)}   /* schwebend mit Kontur wie der Elio-Knopf (Max 17.12.2026) */
 .vgb .vgb-weiter.hell{background:var(--blatt-grp);color:var(--primary);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
 .vgb .vgb-warte{padding:14px;font-size:14px;color:var(--on-sv)}
 #dlg.blatt .bl-kopf .vgb-mehr{justify-self:end}
+
+/* Runde Knöpfe (Anrufen, Kunde …) mit Kontur – Startseite und Auftrag (Max 17.12.2026) */
+.sh-rk:not(.rot){outline:1px solid color-mix(in srgb,var(--on-surface) 13%,transparent);outline-offset:-1px}
+.sh-rk.rot{outline:1px solid color-mix(in srgb,#000 12%,transparent);outline-offset:-1px}
+.vgb .vgb-warte{background:var(--blatt-grp);border-radius:20px;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
