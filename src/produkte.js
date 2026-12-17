@@ -110,7 +110,7 @@ const PD_APP_BER={echeck:["verteiler","knx","netzwerk","material","wallbox"],evs
 const pdBerReihe=()=>PD_APP_BER[PD_APP]||["verteiler","knx","netzwerk","material","wallbox"];
 const PD_SORTIMENT={verteiler:"Verteilerbau",knx:"KNX",netzwerk:"Netzwerk",material:"Material",wallbox:"Wallboxen"};
 const PD_SORT_TXT={verteiler:"Schutz-, Schalt- und Reiheneinbaugeräte, Klemmen, Zubehör",knx:"Aktoren, Sensoren, Taster, Systemgeräte",netzwerk:"Patchfelder, Switches, Router, USV",material:"Leitungen, Dosen, Klemmen, Befestigung",wallbox:"Wallboxen und Ladesäulen"};
-const PD_SORT_BILD={verteiler:"verteiler-schutz",knx:"knx-aktoren",netzwerk:"material-daten",material:"material-leitungen"};
+const PD_SORT_BILD={verteiler:"verteiler-schutz",knx:"knx-aktoren",netzwerk:"material-daten",material:"material-leitungen",wallbox:"wallbox"};   /* Wallbox-Bild von Max (17.12.2026) */
 const PD_ANS_STD={verteiler:"kacheln",wallbox:"kacheln"};
 const pdPC=()=>typeof matchMedia==="function"&&matchMedia("(min-width:900px)").matches;
 const pdBreit=()=>typeof matchMedia==="function"&&matchMedia("(min-width:1100px)").matches;
@@ -495,6 +495,7 @@ function produkteEinstieg(){ const n=PD_VOLL?pdAlle().length:(PD_INLINE&&PD_INLI
   return `<section class="card pd-ein"><button type="button" class="pd-einz" data-act="pdSeite"><span class="pd-einl">${icon("pdBauteil")}</span><span class="pd-eint"><b>Produktdatenbank</b><small>${n?n.toLocaleString("de-DE")+" Bauteile – ":""}Verteiler, KNX, Wallboxen, Netzwerk und Material</small></span>${icon("chev")}</button></section>`; }
 document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest('[data-act^="pd"]'); if(!b) return; const a=b.dataset.act; if(!/^pd[A-Z]/.test(a)) return; ev.stopPropagation(); ev.preventDefault();
   if(a==="pdSeite"){ PD_LIMIT={}; query=""; go({v:"produkte"}); scrollTo(0,0); return; }
+  if(a==="pdAuf"&&pdIos()){ pdBlatt(b.dataset.id); return; }   /* iPhone: Produkt als Irrgang-Blatt (Max 17.12.2026) */
   if(a==="pdAuf"){ if(typeof closeOverlays==="function") closeOverlays(); go({v:"produkt",id:b.dataset.id,von:{...nav}}); scrollTo(0,0); return; }
   if(a==="pdKopier"){ const v=b.dataset.v; try{ navigator.clipboard.writeText(v).then(()=>toast(`${v} kopiert`),()=>toast(v)); }catch(x){ toast(v); } return; }
   if(a==="pdOrt"){ const ber=b.dataset.ber||undefined, g=b.dataset.g||undefined; if(!ber&&!b.dataset.q) query="";
@@ -510,7 +511,7 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.clo
   if(a==="pdFxMehr"){ const k=b.dataset.k; PD_FX_MEHR.has(k)?PD_FX_MEHR.delete(k):PD_FX_MEHR.add(k); pdFxNeu(); return; }
   if(a==="pdFilterDlg"){ pdFilterDlg(); return; }
   if(a==="pdSortMenue"){ const L=pdBasis(), Z=PD_FAC.filter(f=>f[4]&&L.some(p=>pdFacW(f,p).length)), r=b.getBoundingClientRect();
-    kontextMenu(r.left,r.bottom,[...(String(query||"").trim()?[["rel","Relevanz"]]:[]),["name","Bezeichnung"],["h","Hersteller"],["nr","Artikelnummer"],...Z.map(f=>[f[0],f[1]])].map(([k,t])=>({t:`${t}${PD_TS.k===k?(PD_TS.auf?" (aufsteigend)":" (absteigend)"):""}`,ic:"vgSort",an:PD_TS.k===k,fn:()=>{ PD_TS=PD_TS.k===k&&k!=="rel"?{k,auf:!PD_TS.auf}:{k,auf:true}; pdNeuZeichnen(); }}))); return; }
+    (pdIos()?(x,y,I)=>iosMenu(r,I.map(i=>({t:i.t,an:i.an,fn:i.fn}))):kontextMenu)(r.left,r.bottom,[...(String(query||"").trim()?[["rel","Relevanz"]]:[]),["name","Bezeichnung"],["h","Hersteller"],["nr","Artikelnummer"],...Z.map(f=>[f[0],f[1]])].map(([k,t])=>({t:`${t}${PD_TS.k===k?(PD_TS.auf?" (aufsteigend)":" (absteigend)"):""}`,ic:"vgSort",an:PD_TS.k===k,fn:()=>{ PD_TS=PD_TS.k===k&&k!=="rel"?{k,auf:!PD_TS.auf}:{k,auf:true}; pdNeuZeichnen(); }}))); return; }
   if(a==="pdNeu"){ pdBearbDlg(null); return; }
   if(a==="pdBearb"){ pdBearbDlg(b.dataset.id); return; }
   if(a==="pdBer"&&PD_ED){ const v=b.dataset.v; PD_ED.ber=PD_ED.ber.includes(v)?PD_ED.ber.filter(x=>x!==v):[...PD_ED.ber,v]; b.setAttribute("aria-pressed",PD_ED.ber.includes(v)); return; }
@@ -520,3 +521,9 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.clo
     if(a==="pdWeg"){ toast("Produkt gelöscht"); go({v:"produkte"}); } else { toast("Wieder wie in den Grunddaten"); render(); } return; }
   if(a==="pdWahlW"&&PD_WAHL){ const p=pdVon(b.dataset.id), fn=PD_WAHL.fn; if(!PD_WAHL.zurueck) closeOverlays(); PD_WAHL=null; if(p&&fn) fn(p); return; }
   if(a==="pdWahlZur"&&PD_WAHL){ const z=PD_WAHL.zurueck; PD_WAHL=null; z(); return; } },true);
+
+/* ===== Produkte am iPhone (Max 17.12.2026): Produkt öffnet als Irrgang-Blatt; tippt man darin auf eine Variante/Alternative, wechselt nur der Inhalt ===== */
+const pdIos=()=>typeof kdListeIos==="function"&&kdListeIos();
+function pdBlatt(id){ const p=pdVon(id); if(!p) return; const d=document.getElementById("dlg"), da=d&&!d.hidden&&d.querySelector(".pd-blatt");
+  if(da){ da.innerHTML=produktView(p); const t=d.querySelector(".bl-kopf b"); if(t) t.textContent=p.name; const sc=d.querySelector(".db"); if(sc) sc.scrollTop=0; return; }
+  dialog(p.name,`<div class="pd-blatt">${produktView(p)}</div>`,"",{blatt:true}); }

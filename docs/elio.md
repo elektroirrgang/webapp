@@ -386,3 +386,4 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - 1.97.619: weicher Kopf-Auslauf auf allen Seiten, Kontakt-Symbol Männchen (Max 17.12.2026).
 - 1.97.620: Bibliothek am iPhone – Ordnername im Kopf, + unten, Filter als Blatt, Menüauswahl grau (Max 17.12.2026).
 - 1.97.621: Bibliothek am iPhone – Liste in grauen Gruppen, Kacheln zwei pro Reihe (Max 17.12.2026).
+- 1.97.622: Produkte am iPhone als Blatt, Wallbox-Bild (Max 17.12.2026).
