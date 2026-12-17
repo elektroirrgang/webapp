@@ -7,6 +7,7 @@ PFLICHT bei JEDER Auslieferung (tools/build.py bricht sonst ab): oben eine Zeile
 - Nach größeren Umbauten über mehrere Versionen: eine zusammenfassende Zeile, keine Einzelschritte.
 Keine Entwickler-Details (Dateinamen, Funktionsnamen). Format: `- Version · Datum · Titel | Erklärung in ein, zwei Sätzen` (Erklärung erscheint beim Antippen)
 
+- 1.97.625 · 17.12.2026 · Baustellen-App am iPhone: Startseite, Notizen, Material | „Meine Aufträge“ und die Baustellen stehen jetzt in grauen Gruppen wie die Aufträge, Notizen als Liste wie bei Apple-Notizen, Materialanforderungen als graue Zeile statt rosa Karte.
 - 1.97.624 · 17.12.2026 · Baustellen-App am iPhone wie die Übersicht | Kunden, Aufträge, Bibliothek und Produkte sehen am iPhone jetzt in der Baustellen-App genauso aus wie in der Übersicht: graue Gruppen, Ordnername oben, Produkte und Aufträge als Blatt, Filter als Blatt.
 - 1.97.623 · 17.12.2026 · Produkte am iPhone: Feinschliff | Das Wallbox-Bild zeigt jetzt Wallbox und Ladesäule komplett. „Alle löschen“ im Filter ist nicht mehr rot. Neu angelegte Produkte und Produkte in der Baustellen-App öffnen sich am iPhone ebenfalls als Blatt.
 - 1.97.622 · 17.12.2026 · Produkte am iPhone als Blatt | Ein Produkt öffnet sich jetzt als Blatt über der Liste, tippt man darin auf eine Variante, wechselt das Blatt zum anderen Produkt. Der Pfad oben ist weg, Sortieren und Filter sind graue Knöpfe, Überschriften wie „Wo verbaut“ klein und grau. Das Sortiment Wallboxen hat jetzt ein eigenes Bild.

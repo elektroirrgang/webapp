@@ -4262,3 +4262,15 @@ body.bb-in .bib-ios .bb-pfad{display:none!important}
   html.elio-iphone #app .sec-lbl{color:var(--on-sv)!important;font-size:13px!important;font-weight:500!important;letter-spacing:0!important;text-transform:none!important}
   html.elio-iphone #app .sec-lbl .ic{color:var(--on-sv)!important}
 }
+/* Baustelle am iPhone (1.97.625, Max 17.12.2026 „wie die Übersicht“): Listen als graue Gruppe, Materialanforderungen als graue Zeile, Notizen als Liste */
+@media (max-width:743px){
+  html.elio-iphone .ios-liste #res .list,html.elio-iphone .mat-st .list{background:var(--sc)!important;border-radius:18px!important;overflow:hidden;gap:0!important;display:flex!important;flex-direction:column;padding:0!important}
+  html.elio-iphone .ios-liste #res .list>.li,html.elio-iphone .mat-st .list>.li{background:transparent!important;border-radius:0!important;margin:0!important;box-shadow:none!important}
+  html.elio-iphone .ios-liste #res .list>.li+.li,html.elio-iphone .mat-st .list>.li+.li{border-top:1px solid color-mix(in srgb,var(--on-surface) 8%,transparent)!important}
+  html.elio-iphone .mat-st .af-start{border:0!important;background:var(--sc)!important;color:var(--on-surface)!important;border-radius:18px!important;box-shadow:none!important;outline:0!important}
+  html.elio-iphone .mat-st .af-start .vg-si{background:var(--pc,#ffdad6)!important;color:var(--on-pc,#410002)!important;border-radius:50%!important}
+  html.elio-iphone .mat-st .af-start .vg-st span{color:var(--on-sv)!important}
+  html.elio-iphone .vg-meine-ios{margin-bottom:14px;padding-bottom:0!important}
+  html.elio-iphone .n-ios{margin-top:8px}
+  html.elio-iphone .wide-n{padding-bottom:150px}
+}
