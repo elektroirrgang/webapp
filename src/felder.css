@@ -3713,3 +3713,4 @@ html:has(#sc.sc-ios)::after,html:has(#sc.sc-ios) #sbleiste{opacity:0!important}
 .af-sp-mic{margin:4px 0 0}
 .af-sp .af-sp-pos .af-pos{padding-top:12px;padding-bottom:12px}
 .af-sp .af-q,.af-pos .af-q{font-size:13px;padding:4px 8px;min-width:0}.af-sp-rm{width:28px;height:28px}
+.snackbar{box-sizing:border-box}
