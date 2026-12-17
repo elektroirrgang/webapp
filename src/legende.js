@@ -295,10 +295,16 @@ function legHagerBild(e,w){ const m=String(e.mat||"").toUpperCase().replace(/[\s
   else if(/^AD/.test(m)) k=w>=4?"adx-4p":"ada-1pn";
   const c=LEG_HAGER[k]; return c&&c[0]===w?{f:"hager/"+k+".webp",c,k}:null; }   /* Höhe eines Geräts im Verhältnis zur Breite */
 /* Gerät zeichnen: x = linke Kante, w = Breite in TE, oben bei y0 (Mitte = Hutschiene) */
+const vtiPoleSicher=e=>{ const t=`${e.schutz||""} ${e.bez||""}`; return /\b(3|drei)\s?-?\s?(p|pol|polig)\b|drehstrom/i.test(t)?3:/\b(1|ein)\s?-?\s?(p|pol|polig)\b/i.test(t)?1:(+e.te||3); };
 function legGeraetBild(e,x,w,y0,P,bild){ if(e.katalog) return gkBild(e,x,y0,P);
   { const ka=typeof gkFuerEintrag==="function"&&gkFuerEintrag(e); if(ka) return gkBildAsset(ka,x,w,y0,P); }   /* Katalogbild, wenn es genau zum Artikel passt (Max 28.11.2026) */
   const H=P*400/92, B=bild||"../bilder/vt/";
-  if(e.art==="ge"&&e.sonder){ const W=w*P, hF=H*.62, T=legWrap(e.bez,Math.max(5,Math.round(w*7))).slice(0,4), y1=y0+H/2-hF/2;
+  /* NEOZED-Lasttrennschalter im Verteilerfeld (Max 17.12.2026): D02-Elemente statt Blindabdeckung – je Pol ein Element über die ganze Breite */
+  if(e.art==="ge"&&/neozed|\bD0[12]\b/i.test(`${e.schutz||""} ${e.bez||""}`)){ const W=w*P, n=Math.max(1,Math.min(4,vtiPoleSicher(e))), ew=W/n, hF=H*.56, y1=y0+H/2-hF/2; let t="";
+    for(let i=0;i<n;i++){ const ex=x+i*ew, cx=ex+ew/2, cy=y1+hF*.42, r=Math.min(ew*.36,hF*.2);
+      t+=`<rect x="${(ex+1).toFixed(1)}" y="${y1.toFixed(1)}" width="${(ew-2).toFixed(1)}" height="${hF.toFixed(1)}" rx="3" fill="#E9E9E6" stroke="#9A9A9A" stroke-width="1"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="#FAFAF8" stroke="#7A7A7A" stroke-width="1.5"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(r*.33).toFixed(1)}" fill="#B9B9B9"/>`; }
+    const a=String(e.schutz||e.bez||"").match(/(\d{2})\s?A\b/); return t+`<text x="${(x+W/2).toFixed(1)}" y="${(y1+hF*.86).toFixed(1)}" font-size="${(P*.3).toFixed(1)}" font-weight="800" text-anchor="middle" fill="#2A2D31">D02${a?" "+a[1]+"A":""}</text>`; }
+  if(e.art==="ge"&&(e.sonder||!e.mat)){   /* Gerät ohne eigenes Bild (Klingeltrafo, Zwischenzähler …): beschriftete Fläche statt Blindabdeckung */ const W=w*P, hF=H*.62, T=legWrap(e.bez,Math.max(5,Math.round(w*7))).slice(0,4), y1=y0+H/2-hF/2;
     return `<rect x="${x+2}" y="${y1.toFixed(1)}" width="${W-4}" height="${hF.toFixed(1)}" rx="4" fill="#E9ECEE" stroke="#B8BDC2" stroke-width="1"/>${T.map((t,k)=>`<text x="${x+W/2}" y="${(y0+H/2-(T.length-1)*7+k*14+4).toFixed(1)}" font-size="11" font-weight="800" text-anchor="middle" fill="#3B4247">${esc(t)}</text>`).join("")}`; }
   if(e.art==="res"){ const hF=H*.52; return `<rect x="${x+4}" y="${(y0+H/2-hF/2).toFixed(1)}" width="${w*P-8}" height="${hF.toFixed(1)}" rx="3" fill="none" stroke="#A9AEB6" stroke-width="1.5" stroke-dasharray="5 4"/>`; }   /* Leerplatz: kein Gerätebild, keine Blindabdeckung */
   if(e.art==="kl"){ const fb=e.farbe||(/pe/i.test(e.bez||"")?"pe":/^\s*a\b|abzweig/i.test(e.bez||"")?"a":"n"), h=P*717/140; /* farbe geht beim Speichern verloren – Bezeichnung entscheidet; unverzerrt, höher als ein Automat */

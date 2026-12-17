@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.549">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.550">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -13735,7 +13735,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     verteiler:["chef","buero","mitarbeiter"],         /* Verteiler aufnehmen und anlegen */
     auswertung:["chef","buero"]                       /* firmenweite Zusammenstellungen – für spätere Chef-Werkzeuge */
   };
-  const ELIO_WERKZEUG_RECHT={nachschlagen:"nachschlagen",artikel_lesen:"nachschlagen",anleitung_lesen:"nachschlagen",verteiler_entwurf_speichern:"verteiler",verteiler_anlegen:"verteiler",kunden_suchen:"kunden_lesen",kunde_lesen:"kunden_lesen",verteiler_lesen:"kunden_lesen",kunde_anlegen:"kunde_anlegen",
+  const ELIO_WERKZEUG_RECHT={nachschlagen:"nachschlagen",artikel_lesen:"nachschlagen",anleitung_lesen:"nachschlagen",verteiler_entwurf_speichern:"verteiler",verteiler_anlegen:"verteiler",verteiler_aendern:"verteiler",kunden_suchen:"kunden_lesen",kunde_lesen:"kunden_lesen",verteiler_lesen:"kunden_lesen",kunde_anlegen:"kunde_anlegen",
     termin_vorschlagen:"termin",material_vorschlagen:"material",ausgabe_erstellen:"ausgaben",ausgabe_aendern:"ausgaben"};
   const elioDarf=f=>!!(ELIO_RECHTE[f]&&ELIO_RECHTE[f].includes(elioRolle()));
   const elioWerkzeugErlaubt=n=>!!ELIO_WERKZEUG_RECHT[n]&&elioDarf(ELIO_WERKZEUG_RECHT[n]);
@@ -13886,6 +13886,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(n==="kunde_lesen"){ let t="Kunde"; try{ const k=DB.kunden.get(i.kunde_id); if(k) t=k.name; }catch(e){} return `Liest Kundendaten: ${kurz(t)}`; }
     if(n==="verteiler_lesen"){ let t=""; try{ const k=DB.kunden.get(i.kunde_id); if(k) t=" bei "+k.name; }catch(e){} return `Liest Verteiler${kurz(t)}`; }
     if(n==="verteiler_anlegen") return "Legt den Verteiler an";
+    if(n==="verteiler_aendern") return "Ändert den Verteiler";
     if(n==="termin_vorschlagen") return "Bereitet einen Termin vor";
     if(n==="material_vorschlagen") return "Bereitet die Materialanforderung vor";
     if(n==="ausgabe_erstellen") return `Erstellt ${ELIO_ART_TXT[i.art]||"Ausgabe"}: „${kurz(i.titel)}“`;
@@ -14023,9 +14024,9 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   if(/[?&]elio-dienst=1/.test(location.search)) window.__elioGt={
     bereit:()=>elioVtLokal()&&typeof DB!=="undefined"&&!!DB.gebaeude&&!!DB.kunden, kunden:()=>DB.kunden.size,
     lesen:t=>vtImpLesen(t),
-    anlegen:(arg,kopieren)=>{ (kopieren||[]).forEach(([k,rec])=>{ if(rec&&DB[k]) DB[k].set(rec.id,JSON.parse(JSON.stringify(rec))); });
+    anlegen:(arg,kopieren,was)=>{ (kopieren||[]).forEach(([k,rec])=>{ if(rec&&DB[k]) DB[k].set(rec.id,JSON.parse(JSON.stringify(rec))); });
       const cap=[], alt=saveRec; saveRec=(kind,rec,isNew)=>{ try{ stamp(rec,isNew); }catch(e){} if(DB[kind]) DB[kind].set(rec.id,rec); cap.push([kind,JSON.parse(JSON.stringify(rec)),isNew]); return rec; };
-      let x; try{ x=vtAusZeilen(arg); } finally{ saveRec=alt; } return {x,cap}; } };
+      let x; try{ x=was==="aendern"?vtAendern(arg):vtAusZeilen(arg); } finally{ saveRec=alt; } return {x,cap}; } };
   let ELIO_GT=null;
   function elioGtRahmen(){ if(ELIO_GT) return ELIO_GT;
     ELIO_GT=new Promise((ok,no)=>{ const f=document.createElement("iframe"); f.src="../echeck/?elio-dienst=1"; f.setAttribute("aria-hidden","true"); f.tabIndex=-1;
@@ -14035,9 +14036,12 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
         if(n>150){ clearInterval(t); ELIO_GT=null; f.remove(); no(new Error("Die Gebäudetechnik ließ sich im Hintergrund nicht laden – Verteiler dort direkt mit Elio anlegen")); } },200); });
     return ELIO_GT; }
   /* führt fn in der Gebäudetechnik aus; deren Speichern wird abgefangen und hier nachgeholt */
-  async function elioGtAnlegen(arg,kopieren){ const {G}=await elioGtRahmen(), {x,cap}=G.anlegen(arg,kopieren);
+  async function elioGtAnlegen(arg,kopieren,was){ const {G}=await elioGtRahmen(), {x,cap}=G.anlegen(arg,kopieren,was);
     cap.forEach(([kind,rec,isNew])=>{ if(DB[kind]) saveRec(kind,rec,!DB[kind].has(rec.id)); });
     return x; }
+  /* was der Rahmen frisch braucht: Kunde, Standorte und Gebäude dieses Kunden (sonst überschreibt er neuere Stände) */
+  function elioGtKopie(kid){ const k=DB.kunden.get(kid), S=typeof standorteVon==="function"?standorteVon(kid):[];
+    return [["kunden",k],...S.map(x=>["standorte",x]),...(typeof elioKdGebaeude==="function"?elioKdGebaeude(kid).map(x=>["gebaeude",x.g]):[])]; }
   const ELIO_VT_TOOLS=[
     {name:"verteiler_entwurf_speichern",description:"Speichert die von Fotos abgelesene Stromkreisliste als Entwurf. Sofort aufrufen, sobald Fotos eines Verteilers oder seiner Beschriftung/Legende vorliegen und der Mitarbeiter ihn aufnehmen will – die Fotos stehen später nicht mehr zur Verfügung. Erneut aufrufen ersetzt den Entwurf.",
       input_schema:{type:"object",properties:{zeilen:{type:"array",items:{type:"string"},description:"Geräte im Zeilenformat (siehe Systemanweisung), je Hutschiene links nach rechts, Reihen oben nach unten"},name:{type:"string",description:"Name des Verteilers, z. B. UV EG, HV, UV Keller – von der Beschriftung, sonst leer"},kunde_laut_foto:{type:"string",description:"Kundenname, falls auf Legende/Beschriftung erkennbar"},adresse_laut_foto:{type:"string"},hinweis:{type:"string",description:"Was unsicher oder unlesbar war"}},required:["zeilen"]}},
@@ -14050,11 +14054,19 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
         zaehlerschrank:{type:"object",description:"NUR bei art=hv: Aufbau des Zählerschranks",properties:{hersteller:{type:"string",enum:["hager","sj","abn","andere"]},bestand:{type:"boolean",description:"true = vorhandener Schrank (Bestand)"},
           felder:{type:"array",description:"Felder von links nach rechts",items:{type:"object",properties:{typ:{type:"string",enum:["z","v","m","t"],description:"z = Zählerfeld, v = Verteilerfeld, m = Multimedia, t = TSG"},
             zaehler:{type:"array",description:"nur bei Zählerfeld: 1 oder 2 Zähler",items:{type:"object",properties:{zweck:{type:"string",enum:["haushalt","wp","wallbox","pv","allgemein","gewerbe","frei"]},nr:{type:"string",description:"Zählernummer"},bez:{type:"string",description:"z. B. DG-Wohnung"},art:{type:"string",enum:["3pkt","ehz"],description:"3pkt = Dreipunkt (Ferraris), ehz = Stecktechnik"},sls:{type:"string",enum:["E35","E40","E50","E63","keiner"]},vorsicherung:{type:"string",enum:["neozed"],description:"Bestand: NEOZED-Vorsicherung direkt über diesem Zähler statt SLS"},vorsicherung_a:{type:"string",description:"Nennstrom der NEOZED, falls bekannt, z. B. 35"}}}}}}}}},
-        nachgeschaltete_verteiler_ids:{type:"array",items:{type:"string"},description:"IDs bestehender Verteiler (aus kunden_suchen/kunde_lesen), die aus diesem gespeist werden – werden verknüpft, nicht neu angelegt"}},required:["kunde_id"]}}];
+        nachgeschaltete_verteiler_ids:{type:"array",items:{type:"string"},description:"IDs bestehender Verteiler (aus kunden_suchen/kunde_lesen), die aus diesem gespeist werden – werden verknüpft, nicht neu angelegt"}},required:["kunde_id"]}},
+    {name:"verteiler_aendern",description:"Ändert einen BESTEHENDEN Verteiler bzw. Zählerschrank des Kunden: Name, Bauart, einzelne Zähler (Nummer, Bezeichnung, Zweck, Zählerart, SLS, NEOZED-Vorsicherung), nachgeschaltete Verteiler verknüpfen, oder alle Geräte im Verteilerfeld ersetzen. Vorher verteiler_lesen aufrufen (zeigt Felder und Zähler mit Nummern). NUR nach Bestätigung des Mitarbeiters aufrufen.",
+      input_schema:{type:"object",properties:{kunde_id:{type:"string"},verteiler_id:{type:"string"},name:{type:"string",description:"neuer Name, sonst weglassen"},art:{type:"string",enum:["hv","uv","gw"]},
+        zaehler:{type:"array",description:"einzelne Zähler ändern – nur angeben, was sich ändert",items:{type:"object",properties:{feld:{type:"integer",description:"Feld-Nummer von links (alle Felder gezählt, wie in verteiler_lesen)"},platz:{type:"integer",description:"1 = linker/einziger, 2 = rechter Zähler im Feld"},nr_alt:{type:"string",description:"alternativ: bisherige Zählernummer zum Finden"},
+          zweck:{type:"string",enum:["haushalt","wp","wallbox","pv","allgemein","gewerbe","frei"]},nr:{type:"string"},bez:{type:"string"},art:{type:"string",enum:["3pkt","ehz"]},sls:{type:"string",enum:["E35","E40","E50","E63","keiner"]},
+          vorsicherung:{type:"string",enum:["neozed","keine"],description:"neozed = NEOZED D02 direkt über dem Zähler (statt SLS)"},vorsicherung_a:{type:"string",description:"Nennstrom der NEOZED, z. B. 35"}}}},
+        zaehlerschrank:{type:"object",description:"NUR wenn der ganze Aufbau neu soll (gleiches Format wie bei verteiler_anlegen) – ersetzt Felder und Zähler"},
+        zeilen:{type:"array",items:{type:"string"},description:"NUR wenn die Geräte im Verteilerfeld komplett neu sollen (Zeilenformat wie beim Entwurf) – ersetzt ALLE Geräte, Leitungsangaben der Stromkreise gehen verloren; vorher ausdrücklich bestätigen lassen"},
+        nachgeschaltete_verteiler_ids:{type:"array",items:{type:"string"}}},required:["kunde_id","verteiler_id"]}}];
   function elioVtSystem(){ const E=ELIO.vtEntwurf;
     return `\n\nVERTEILER AUFNEHMEN: Du kannst Verteiler in der App anlegen. Ablauf: (1) Schickt der Mitarbeiter Fotos von einem Verteiler oder seiner Beschriftung und will ihn aufnehmen, lies die Geräte ab und rufe sofort verteiler_entwurf_speichern auf. Zeilenformat:\n`+
       (typeof VTI_KI_SYSTEM==="string"?VTI_KI_SYSTEM.split("\n").slice(1,-1).join("\n"):"")+
-      `\n(2) Fasse kurz zusammen, was du erkannt hast (Anzahl Reihen, FI, Stromkreise, Unsicheres). (3) Kläre den Kunden: rufe kunden_suchen mit dem Namen von der Beschriftung bzw. dem, was der Mitarbeiter sagt, auf und lass den Treffer bestätigen. Hat der Kunde mehrere Standorte, frag welcher. Gibt es ihn nicht, frag nach Name, privat/gewerblich und Anschrift und lege ihn erst nach ausdrücklichem OK mit kunde_anlegen an. (4) Frag nach dem Verteilernamen, falls unklar (z. B. „UV EG“). BAUART: Sind Zählerplätze/Zähler im Schrank, ist es ein Zählerschrank – verteiler_anlegen mit art="hv" und zaehlerschrank (Felder von links nach rechts: Zählerfeld z mit seinen Zählern inkl. Nummer und wofür, Verteilerfeld v; alte Ferraris-Zähler = art 3pkt, bei Bestand bestand=true). Nur ohne Zähler art="uv". NEOZED-Vorsicherungen direkt über einem Zähler gehören NICHT in die Zeilen, sondern an den Zähler (zaehler.vorsicherung="neozed"). In die Zeilen kommt nur, was im Verteilerfeld auf den Hutschienen sitzt (auch NEOZED dort, Klingeltrafo, „Zwischenzähler; …“) – ohne Überschriften für Zählerfelder. Gibt es nachgeschaltete Verteiler beim Kunden schon (z. B. UV Küche), nicht neu anlegen, sondern ihre verteiler_id in nachgeschaltete_verteiler_ids angeben. (5) Erst nach Bestätigung verteiler_anlegen. Stelle immer nur eine Frage auf einmal. Erfinde keine Kunden-IDs – nutze nur IDs aus den Werkzeug-Ergebnissen.`+
+      `\n(2) Fasse kurz zusammen, was du erkannt hast (Anzahl Reihen, FI, Stromkreise, Unsicheres). (3) Kläre den Kunden: rufe kunden_suchen mit dem Namen von der Beschriftung bzw. dem, was der Mitarbeiter sagt, auf und lass den Treffer bestätigen. Hat der Kunde mehrere Standorte, frag welcher. Gibt es ihn nicht, frag nach Name, privat/gewerblich und Anschrift und lege ihn erst nach ausdrücklichem OK mit kunde_anlegen an. (4) Frag nach dem Verteilernamen, falls unklar (z. B. „UV EG“). BAUART: Sind Zählerplätze/Zähler im Schrank, ist es ein Zählerschrank – verteiler_anlegen mit art="hv" und zaehlerschrank (Felder von links nach rechts: Zählerfeld z mit seinen Zählern inkl. Nummer und wofür, Verteilerfeld v; alte Ferraris-Zähler = art 3pkt, bei Bestand bestand=true). Nur ohne Zähler art="uv". NEOZED-Vorsicherungen direkt über einem Zähler gehören NICHT in die Zeilen, sondern an den Zähler (zaehler.vorsicherung="neozed"). In die Zeilen kommt nur, was im Verteilerfeld auf den Hutschienen sitzt (auch NEOZED dort, Klingeltrafo, „Zwischenzähler; …“) – ohne Überschriften für Zählerfelder. Gibt es nachgeschaltete Verteiler beim Kunden schon (z. B. UV Küche), nicht neu anlegen, sondern ihre verteiler_id in nachgeschaltete_verteiler_ids angeben. (5) Erst nach Bestätigung verteiler_anlegen. BESTEHENDE VERTEILER ÄNDERN: Fehlt an einem vorhandenen Verteiler/Zählerschrank etwas (z. B. NEOZED über den Zählern, Zählernummer, ein nachgeschalteter Verteiler), nicht löschen und neu anlegen lassen, sondern mit verteiler_lesen prüfen und mit verteiler_aendern gezielt ändern – nur die betroffenen Zähler angeben. zeilen nur, wenn das Verteilerfeld wirklich komplett neu soll. Stelle immer nur eine Frage auf einmal. Erfinde keine Kunden-IDs – nutze nur IDs aus den Werkzeug-Ergebnissen.`+
       (E?`\n\nAKTUELLER ENTWURF (noch nicht angelegt): ${E.name||"ohne Namen"}, ${E.zeilen.length} Zeilen${E.kunde?`, Kunde laut Foto: ${E.kunde}`:""}${E.adresse?`, Adresse laut Foto: ${E.adresse}`:""}. Zeilen:\n${E.zeilen.join("\n")}`:""); }
   function elioVtWerkzeug(name,inp,erg){
     if(name==="verteiler_entwurf_speichern"){ const Z=(inp.zeilen||[]).map(z=>String(z||"").trim()).filter(Boolean); if(!Z.length) return {fehler:"Keine Zeilen"};
@@ -14073,10 +14085,16 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(name==="verteiler_anlegen"){ const E=ELIO.vtEntwurf; if(!E) return {fehler:"Kein Entwurf – erst Fotos ablesen"};
       const arg={kundeId:inp.kunde_id,standortId:inp.standort_id||"",name:inp.name||E.name,zeilen:E.zeilen,art:inp.art||"",zs:inp.zaehlerschrank||null,nach:inp.nachgeschaltete_verteiler_ids||[]};
       if(!elioVtLokal()){ const k=DB.kunden.get(inp.kunde_id), S=typeof standorteVon==="function"?standorteVon(inp.kunde_id):[];
-        return elioGtAnlegen(arg,[["kunden",k],...S.map(x=>["standorte",x])]).then(x=>{ ELIO.vtEntwurf=null; erg.aktion={t:"Verteiler öffnen",g:x.gid,id:x.vId}; try{ if(typeof render==="function") render(); }catch(e){} return {ok:true,kunde:x.titel,bauart:x.art,zaehlerplaetze:x.zaehler,stromkreise:x.sk,fi:x.rcd,verknuepft:x.verknuepft,nicht_gefunden:x.nicht_gefunden}; }); }
+        return elioGtAnlegen(arg,elioGtKopie(inp.kunde_id)).then(x=>{ ELIO.vtEntwurf=null; erg.aktion={t:"Verteiler öffnen",g:x.gid,id:x.vId}; try{ if(typeof render==="function") render(); }catch(e){} return {ok:true,kunde:x.titel,bauart:x.art,zaehlerplaetze:x.zaehler,stromkreise:x.sk,fi:x.rcd,verknuepft:x.verknuepft,nicht_gefunden:x.nicht_gefunden}; }); }
       const x=vtAusZeilen(arg);
       ELIO.vtEntwurf=null; erg.aktion={t:"Verteiler öffnen",g:x.gid,id:x.vId}; try{ if(typeof render==="function") render(); }catch(e){}
       return {ok:true,kunde:x.titel,bauart:x.art,zaehlerplaetze:x.zaehler,stromkreise:x.sk,fi:x.rcd,verknuepft:x.verknuepft,nicht_gefunden:x.nicht_gefunden}; }
+    if(name==="verteiler_aendern"){ if(!inp.verteiler_id) return {fehler:"verteiler_id fehlt – erst verteiler_lesen"};
+      const arg={vId:inp.verteiler_id,name:inp.name||"",art:inp.art||"",zs:inp.zaehlerschrank||null,zaehler:inp.zaehler||[],zeilen:inp.zeilen||null,nach:inp.nachgeschaltete_verteiler_ids||[]};
+      const fertig=x=>{ erg.aktion={t:"Verteiler öffnen",g:x.gid,id:x.vId}; try{ if(typeof render==="function") render(); }catch(e){}
+        return {ok:!x.fehler.length||!!x.geaendert.length,verteiler:x.name,kunde:x.titel,bauart:x.art,geaendert:x.geaendert,fehler:x.fehler,zaehler:x.zaehler,verknuepft:x.verknuepft,nicht_gefunden:x.nicht_gefunden,...(x.sk!=null?{stromkreise:x.sk,fi:x.rcd}:{})}; };
+      if(!elioVtLokal()) return elioGtAnlegen(arg,elioGtKopie(inp.kunde_id),"aendern").then(fertig);
+      return fertig(vtAendern(arg)); }
     return {fehler:"Unbekanntes Werkzeug"}; }
   /* ---- Plugin „Kunden und Aufträge“ (Max 15.12.2026): Elio liest, was in der App zu einem Kunden steht –
      Standorte, Verteiler mit FI und Stromkreisen, Prüfungen, Aufträge, Baustellen. Vorher kannte er nur Name und Adresse. */
@@ -14116,7 +14134,17 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     let t=`${v.name||"Verteiler"}${ort?" – "+ort:""}${v.netz?" – "+v.netz:""}${v.stand?" – Stand "+v.stand:""}${v.fertig?" – abgeschlossen":""}\n${esp?esp+"\n":""}${(v.aktoren||[]).length?"KNX-Aktoren: "+v.aktoren.map(a=>`${a.bmk||""} ${a.typ||a.bez||""}`.trim()).join("; ")+"\n":""}`;
     R.forEach(r=>{ t+=`FI ${r.nr||""} ${r.in?r.in+" A":""} ${r.idn?r.idn+" mA":""} Typ ${r.typ||"?"}\n`; S.filter(x=>x.rcdId===r.id).forEach(x=>t+=zeile(x)+"\n"); });
     const ohne=S.filter(x=>!x.rcdId||!R.some(r=>r.id===x.rcdId)); if(ohne.length){ t+="Ohne FI:\n"; ohne.forEach(x=>t+=zeile(x)+"\n"); }
-    if(!S.length&&!R.length) t+="(noch keine Stromkreise eingetragen)\n"; return t; }
+    if(!S.length&&!R.length) t+="(noch keine Stromkreise eingetragen)\n";
+    const nach=(g.verteiler||[]).filter(u=>u.vonVId===v.id).map(u=>u.name||"Verteiler"), von=(g.verteiler||[]).find(u=>u.id===v.vonVId);
+    if(von) t+=`Gespeist aus: ${von.name||"Verteiler"}\n`; if(nach.length) t+=`Nachgeschaltet: ${nach.join(", ")}\n`;
+    return t+elioKdZsText(v); }
+  /* Zählerschrank (Bauart hv): Felder von links mit Zählern – so findet verteiler_aendern die Plätze */
+  function elioKdZsText(v){ const zs=v.zs; if(v.art!=="hv"||!zs||!Array.isArray(zs.felder)) return "";
+    const TY={z:"Zählerfeld",v:"Verteilerfeld",m:"Multimedia",t:"TSG"}, ZW={haushalt:"Haushalt",wp:"Wärmepumpe",wallbox:"Wallbox",pv:"PV",allgemein:"Allgemein",gewerbe:"Gewerbe",frei:"frei"};
+    let t=`Zählerschrank${zs.bestand?" (Bestand)":""}${zs.hersteller?" – "+zs.hersteller:""}:\n`;
+    zs.felder.forEach((f,i)=>{ t+=`  Feld ${i+1}: ${TY[f.typ]||f.typ}\n`; (zs.zp||[]).filter(z=>z.feldId===f.id).sort((a,b)=>(a.pos||0)-(b.pos||0)).forEach(z=>{
+      t+=`    Platz ${(z.pos||0)+1}: ${z.zweck?ZW[z.zweck]||z.zweck:"frei/offen"}${z.bez?" · "+z.bez:""} · ${z.art==="3pkt"?"3-Punkt":"eHZ"}${z.nr?" · Nr. "+z.nr:" · ohne Nummer"} · ${z.sls&&z.sls!=="keiner"?"SLS "+z.sls.slice(1)+" A":z.vs?"NEOZED D02"+(z.vs.a?" "+z.vs.a+" A":""):"ohne SLS/Vorsicherung"}\n`; }); });
+    return t; }
   function elioKdVtLesen(inp){ const k=DB.kunden.get(String(inp.kunde_id||"")); if(!k||k.deleted) return {fehler:"Kunde nicht gefunden – erst kunden_suchen aufrufen"};
     let V=elioKdVerteiler(k.id); if(inp.verteiler_id) V=V.filter(x=>x.v.id===inp.verteiler_id);
     if(!V.length) return {kunde:k.name,verteiler:[],hinweis:inp.verteiler_id?"Diesen Verteiler gibt es beim Kunden nicht.":"Zu diesem Kunden ist kein Verteiler in der App angelegt."};
@@ -20947,7 +20975,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.549 · 17.12.2026";
+const APP_VERSION="1.97.550 · 17.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -26305,10 +26333,16 @@ function legHagerBild(e,w){ const m=String(e.mat||"").toUpperCase().replace(/[\s
   else if(/^AD/.test(m)) k=w>=4?"adx-4p":"ada-1pn";
   const c=LEG_HAGER[k]; return c&&c[0]===w?{f:"hager/"+k+".webp",c,k}:null; }   /* Höhe eines Geräts im Verhältnis zur Breite */
 /* Gerät zeichnen: x = linke Kante, w = Breite in TE, oben bei y0 (Mitte = Hutschiene) */
+const vtiPoleSicher=e=>{ const t=`${e.schutz||""} ${e.bez||""}`; return /\b(3|drei)\s?-?\s?(p|pol|polig)\b|drehstrom/i.test(t)?3:/\b(1|ein)\s?-?\s?(p|pol|polig)\b/i.test(t)?1:(+e.te||3); };
 function legGeraetBild(e,x,w,y0,P,bild){ if(e.katalog) return gkBild(e,x,y0,P);
   { const ka=typeof gkFuerEintrag==="function"&&gkFuerEintrag(e); if(ka) return gkBildAsset(ka,x,w,y0,P); }   /* Katalogbild, wenn es genau zum Artikel passt (Max 28.11.2026) */
   const H=P*400/92, B=bild||"../bilder/vt/";
-  if(e.art==="ge"&&e.sonder){ const W=w*P, hF=H*.62, T=legWrap(e.bez,Math.max(5,Math.round(w*7))).slice(0,4), y1=y0+H/2-hF/2;
+  /* NEOZED-Lasttrennschalter im Verteilerfeld (Max 17.12.2026): D02-Elemente statt Blindabdeckung – je Pol ein Element über die ganze Breite */
+  if(e.art==="ge"&&/neozed|\bD0[12]\b/i.test(`${e.schutz||""} ${e.bez||""}`)){ const W=w*P, n=Math.max(1,Math.min(4,vtiPoleSicher(e))), ew=W/n, hF=H*.56, y1=y0+H/2-hF/2; let t="";
+    for(let i=0;i<n;i++){ const ex=x+i*ew, cx=ex+ew/2, cy=y1+hF*.42, r=Math.min(ew*.36,hF*.2);
+      t+=`<rect x="${(ex+1).toFixed(1)}" y="${y1.toFixed(1)}" width="${(ew-2).toFixed(1)}" height="${hF.toFixed(1)}" rx="3" fill="#E9E9E6" stroke="#9A9A9A" stroke-width="1"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="#FAFAF8" stroke="#7A7A7A" stroke-width="1.5"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(r*.33).toFixed(1)}" fill="#B9B9B9"/>`; }
+    const a=String(e.schutz||e.bez||"").match(/(\d{2})\s?A\b/); return t+`<text x="${(x+W/2).toFixed(1)}" y="${(y1+hF*.86).toFixed(1)}" font-size="${(P*.3).toFixed(1)}" font-weight="800" text-anchor="middle" fill="#2A2D31">D02${a?" "+a[1]+"A":""}</text>`; }
+  if(e.art==="ge"&&(e.sonder||!e.mat)){   /* Gerät ohne eigenes Bild (Klingeltrafo, Zwischenzähler …): beschriftete Fläche statt Blindabdeckung */ const W=w*P, hF=H*.62, T=legWrap(e.bez,Math.max(5,Math.round(w*7))).slice(0,4), y1=y0+H/2-hF/2;
     return `<rect x="${x+2}" y="${y1.toFixed(1)}" width="${W-4}" height="${hF.toFixed(1)}" rx="4" fill="#E9ECEE" stroke="#B8BDC2" stroke-width="1"/>${T.map((t,k)=>`<text x="${x+W/2}" y="${(y0+H/2-(T.length-1)*7+k*14+4).toFixed(1)}" font-size="11" font-weight="800" text-anchor="middle" fill="#3B4247">${esc(t)}</text>`).join("")}`; }
   if(e.art==="res"){ const hF=H*.52; return `<rect x="${x+4}" y="${(y0+H/2-hF/2).toFixed(1)}" width="${w*P-8}" height="${hF.toFixed(1)}" rx="3" fill="none" stroke="#A9AEB6" stroke-width="1.5" stroke-dasharray="5 4"/>`; }   /* Leerplatz: kein Gerätebild, keine Blindabdeckung */
   if(e.art==="kl"){ const fb=e.farbe||(/pe/i.test(e.bez||"")?"pe":/^\s*a\b|abzweig/i.test(e.bez||"")?"a":"n"), h=P*717/140; /* farbe geht beim Speichern verloren – Bezeichnung entscheidet; unverzerrt, höher als ein Automat */
@@ -27742,7 +27776,8 @@ function vtImpLesen(text){ const E=[], fehlt=[]; let rcdNr=0, umbruch=false; con
       else if(!leitung&&vtiLeitung(f)&&!vtiLs(f)) leitung=f; else rest.push(f); });
     if(!kz&&vorn) kz=vorn;
     if(kz) kz=kz.replace(/^-/,"").replace(/^([A-Za-z]+)\s?(\d)/,(m,x,y)=>x.toUpperCase()+" "+y);
-    const bez=rest.join(" ").replace(/\s+/g," ").trim(), alles=[schutz,bez].join(" ");
+    let bez=rest.join(" ").replace(/\s+/g," ").trim(); if(!schutz) bez=bez.replace(/^(?:LSS?|Automat|Sicherungsautomat|Leitungsschutz(?:schalter)?)\b\.?\s*/i,"").trim()||bez;   /* „LS; Proberaum“ → Proberaum (Max 17.12.2026) */
+    const alles=[schutz,bez].join(" ");
     if(VTI_LEER.test(bez)&&!schutz){ neu({id:uid(),art:"res",kz,bez:"",schutz:""}); return; }
     if(/^(reserve|res\.?)$/i.test(bez)&&!schutz){ const e=neu({id:uid(),art:"sk",kz,bez:"Reserve",schutz:"",pole:1}); return; }
     if(schutz&&vtiRcd(schutz)||!schutz&&vtiRcd(bez)&&/\d/.test(bez)){ rcdNr++;
@@ -28229,6 +28264,37 @@ function vtAusZeilen({kundeId,standortId,name,zeilen,art,zs:zsIn,nach}){ const k
   vtiKzVergeben(legE(L),E); const neu=E.map(e=>{ const o={...e}; ["_auto","_ref","_nr","_te","_anz","leitung"].forEach(x=>delete o[x]); if(o.art==="rcd"&&+o.te===1) delete o.te; return o; });
   L.eintraege=neu; legNummern(L.eintraege); vtSchreiben(L);
   return {gid:g.id,vId,sk:E.filter(e=>e.art==="sk").length,rcd:E.filter(e=>e.art==="rcd").length,titel:ecOrt(g.ortId).titel,art:bauart,zaehler:extra.zs?extra.zs.zp.length:0,verknuepft:verkn,nicht_gefunden:fehlt}; }
+
+/* Verteiler ändern – für Elio (Max 17.12.2026: bestehenden Zählerschrank nachrüsten, z. B. NEOZED über den Zählern).
+   zaehler: [{feld (Nummer von links, alle Felder gezählt), platz 1|2 oder nr_alt, …Felder wie bei vtZsAus}]; zeilen ersetzt alle Geräte im Verteilerfeld. */
+function vtAendern({vId,name,art,zs:zsIn,zaehler,zeilen,nach}){
+  const g0=live("gebaeude").find(x=>(x.verteiler||[]).some(v=>v.id===vId)); if(!g0) throw new Error("Verteiler nicht gefunden – verteiler_id aus kunde_lesen nehmen");
+  const g=ecGeb(g0.ortId), v=g.verteiler.find(x=>x.id===vId); if(!v) throw new Error("Verteiler nicht gefunden");
+  const geaendert=[], fehler=[];
+  if(name&&String(name).trim()&&String(name).trim()!==v.name){ v.name=String(name).trim(); geaendert.push("Name"); }
+  if(["hv","uv","gw"].includes(art)&&art!==(v.art||"uv")){ v.art=art; geaendert.push("Bauart"); }
+  if(zsIn&&Array.isArray(zsIn.felder)&&zsIn.felder.length){ v.zs=vtZsAus(zsIn); v.art="hv"; geaendert.push("Zählerschrank-Aufbau neu"); }
+  else if(v.art==="hv"&&!v.zs){ v.zs=vtZsAus({}); geaendert.push("Zählerschrank angelegt"); }
+  const ZW=["haushalt","wp","wallbox","pv","allgemein","gewerbe","frei"];
+  (zaehler||[]).forEach((q,i)=>{ const zs=v.zs; if(!zs){ fehler.push(`Zähler ${i+1}: kein Zählerschrank (Bauart hv)`); return; }
+    let zp=q.nr_alt?zs.zp.find(z=>String(z.nr||"").replace(/\s/g,"")===String(q.nr_alt).replace(/\s/g,"")):null;
+    if(!zp&&q.feld){ const f=zs.felder[(+q.feld||0)-1]; if(f&&f.typ==="z") zp=zs.zp.find(z=>z.feldId===f.id&&(z.pos||0)===Math.max(0,(+q.platz||1)-1)); }
+    if(!zp){ fehler.push(`Zähler ${i+1}: Platz nicht gefunden (feld ${q.feld||"?"}, platz ${q.platz||1}${q.nr_alt?", Nr. "+q.nr_alt:""})`); return; }
+    if(q.zweck) zp.zweck=ZW.includes(q.zweck)?q.zweck:"allgemein"; if(q.nr!=null) zp.nr=String(q.nr).trim(); if(q.bez!=null) zp.bez=String(q.bez).trim();
+    if(q.art==="3pkt"||q.art==="ehz") zp.art=q.art; if(["E35","E40","E50","E63","keiner"].includes(q.sls)){ zp.sls=q.sls; if(q.sls!=="keiner") delete zp.vs; }
+    if(q.vorsicherung==="neozed"){ zp.sls="keiner"; zp.vs={art:"D02",a:String(q.vorsicherung_a||(zp.vs&&zp.vs.a)||"").replace(/\D/g,"")}; }
+    else if(q.vorsicherung==="keine") delete zp.vs;
+    geaendert.push(`Zähler ${zs.zp.indexOf(zp)+1}`); });
+  const verkn=[], fehlt=[]; (nach||[]).forEach(id=>{ const u=g.verteiler.find(x=>x.id===id&&x.id!==vId); if(u){ u.vonVId=vId; verkn.push(u.name||"Verteiler"); } else fehlt.push(id); });
+  v.updated=Date.now(); ecGebSpeichern(g);
+  let sk=null, rcd=null;
+  if(Array.isArray(zeilen)&&zeilen.length){ const {E}=vtImpLesen(zeilen.join("\n")); if(!E.length) throw new Error("Keine Geräte in der Liste");
+    const L=vtL(g.id,vId); const RW=vtiReihen(E,L.teReihe); L.reihen=Math.max(1,...RW);
+    vtiKzVergeben([],E); const neu=E.map(e=>{ const o={...e}; ["_auto","_ref","_nr","_te","_anz","leitung"].forEach(x=>delete o[x]); if(o.art==="rcd"&&+o.te===1) delete o.te; return o; });
+    L.eintraege=neu; legNummern(L.eintraege); vtSchreiben(L); geaendert.push("Geräte im Verteilerfeld ersetzt");
+    sk=E.filter(e=>e.art==="sk").length; rcd=E.filter(e=>e.art==="rcd").length; }
+  const zsT=v.zs?v.zs.zp.map((z,i)=>`Zähler ${i+1}: ${typeof zsZpText==="function"?zsZpText(z):""}${z.bez?" · "+z.bez:""}`):[];
+  return {gid:g.id,vId,titel:ecOrt(g.ortId).titel,name:v.name,art:v.art||"uv",geaendert,fehler,zaehler:zsT,verknuepft:verkn,nicht_gefunden:fehlt,...(sk!=null?{sk,rcd}:{})}; }
 
 /* Materialdaten, die mehrere Apps brauchen: Firmen-Materialliste, Herstellerfotos und technische Daten.
    Baustelle (Materialliste) und Gebäudetechnik (Verteiler bestücken) bauen beide darauf auf. */
@@ -29142,6 +29208,8 @@ function zsApzSetzen(zs,id,l){ zs.felder.forEach(f=>{ if(f.ab&&f.id!==id) f.ab.f
 /* Höhe setzen: 950 mm gibt es nur frei aufgeteilt (dafür haben wir keine fertigen Feldbilder) */
 function zsHoeheSetzen(zs,h){ if(h===950){ zs.hoehe=950; zsAbAlle(zs); zsAbgleich(zs); } else zs.hoehe=h; }
 const ZS_ART=[["ehz","eHZ (BKE-I)","Stecktechnik"],["3pkt","3-Punkt","Schraubbefestigung"]];
+/* Bestand (Max 17.12.2026): statt SLS eine NEOZED-Vorsicherung (D02) direkt über dem Zähler – von Hand wählbar, wenn kein SLS gesetzt ist */
+const ZS_VS=[["","Keine"],["D02","NEOZED D02"]], ZS_VS_A=[["","Offen"],["25","25 A"],["35","35 A"],["50","50 A"],["63","63 A"]];
 const ZS_SLS=[["E35","35 A"],["E40","40 A"],["E50","50 A"],["E63","63 A"],["keiner","Keiner / weiß nicht"]];
 /* SLS je Zählerplatz und Überspannungsschutz je Schrank – Hersteller und Artikel (Sammelschiene im NAR).
    Schneider Electric: kein SLS für die Zählerplatz-Sammelschiene gefunden, darum nur Hager und ABB. */
@@ -29191,7 +29259,7 @@ function zsAbgleich(zs){ zsAbLesen(zs); const alt=zs.zp||[]; let n=0; zs.zp=[];
   if(zs.apz&&!zs.felder.some(f=>f.id===zs.apz.feldId&&(f.ab||f.typ!=="z"))) zs.apz=null;
   return zs; }
 const zsKopie=zs=>JSON.parse(JSON.stringify(zs||{felder:[],apz:null,zp:[]}));
-function zsZpText(z){ if(!zsBelegt(z)) return "kein Zähler gesetzt – Platz frei für später"; if(!z.zweck) return "noch offen – später eintragen"; return [zsTxt(ZS_ART,z.art).replace(" (BKE-I)",""),z.sls&&z.sls!=="keiner"?"SLS "+z.sls.slice(1)+" A":"",z.nr?"Nr. "+z.nr:"Nummer fehlt"].filter(Boolean).join(" · "); }
+function zsZpText(z){ if(!zsBelegt(z)) return "kein Zähler gesetzt – Platz frei für später"; if(!z.zweck) return "noch offen – später eintragen"; return [zsTxt(ZS_ART,z.art).replace(" (BKE-I)",""),z.sls&&z.sls!=="keiner"?"SLS "+z.sls.slice(1)+" A":z.vs?"NEOZED D02"+(z.vs.a?" "+z.vs.a+" A":""):"",z.nr?"Nr. "+z.nr:"Nummer fehlt"].filter(Boolean).join(" · "); }
 const zsFeldNr=(zs,id)=>zs.felder.findIndex(f=>f.id===id)+1;
 const zsApzText=zs=>{ if(!zs.apz) return ""; const f=zs.felder.find(x=>x.id===zs.apz.feldId); return f?`${ZS_TYP[f.typ]} ${zsFeldNr(zs,f.id)} · ${zs.apz.lage}`:""; };
 
@@ -29309,7 +29377,7 @@ function zsWechselFenster(zs){ const h=AW.mh||zs.hersteller||(zs.modell&&zs.mode
       <div class="aw-grid" style="margin-top:12px"><button type="button" class="aw-g zs-mod" data-act="zsModW" data-v=""${cur?"":' aria-pressed="true"'}><span class="aw-gb zs-mod-svg">${zsSvg(zs,0,true)}</span><b>Kein Komplettschrank</b><small>Felder bleiben wie sie sind – eigener Aufbau oder unbekannt</small></button>${A.map(karte).join("")}</div>`}; }
 function zsModellAnwenden(alt,m){ if(!m){ const zs=zsKopie(alt); delete zs.modell; return zs; }
   const zs=zsAusModell(m,alt.bedarf||zsBedarfStd(),alt), zF=f=>f.typ==="z";
-  zs.zp.forEach((z,i)=>{ const o=alt.zp[i]; if(o) (m.alt?["zweck","nr","bez"]:["zweck","art","sls","slsH","nr","bez"]).forEach(k=>{ if(o[k]!==undefined) z[k]=o[k]; }); });
+  zs.zp.forEach((z,i)=>{ const o=alt.zp[i]; if(o) (m.alt?["zweck","nr","bez","vs"]:["zweck","art","sls","slsH","nr","bez"]).forEach(k=>{ if(o[k]!==undefined) z[k]=o[k]; }); });
   ["bestand","baujahr","arbeiten","arbeitenText","hak","nb","hs","uss","hlak","einspeis","steuerbar"].filter(k=>!(m.alt&&(k==="uss"||k==="einspeis"))).forEach(k=>{ if(alt[k]!==undefined) zs[k]=alt[k]; });
   /* Bestückung hängt an Feld-IDs: Zählerfelder der Reihe nach übertragen, APZ und Schrank wie gehabt */
   if(alt.best){ const aZ=alt.felder.filter(zF), nZ=zs.felder.filter(zF); zs.best={}; Object.entries(alt.best).forEach(([w,v])=>{ const i=aZ.findIndex(f=>f.id===w); const nw=i>=0?(nZ[i]||{}).id:w; if(nw) zs.best[nw]=v; }); }
@@ -29417,7 +29485,8 @@ function zsZpFenster(zs,i,weiterAct,weiterTxt){ const z=zs.zp[i]; if(!z) return 
   return {frage:`Zähler ${i+1}`,hinweis:`Zählerfeld ${zsFeldNr(zs,z.feldId)} von links${f.n===2?(z.pos?", rechter Platz":", linker Platz"):""}`,
     inhalt:`<div class="zs-vs"><div class="zs-bild">${zsSvg(zs,4,false,`${z.feldId}:${z.pos||0}`)}</div><div class="zs-vs-r">${gr("Wofür","zsZweck",ZS_ZWECK,z.zweck)}
       ${zsBelegt(z)?`${gr("Zählerart","zsArt",ZS_ART,z.art)}${gr("SLS im NAR","zsSls",ZS_SLS,z.sls)}
-      ${z.sls&&z.sls!=="keiner"?gr("SLS-Hersteller","zsSlsH",ZS_SLS_HERST,zsSlsH(zs,z))+`<p class="aw-hinweis zs-geraet">${esc((zsSlsGeraet(zs,z)||{}).name||"")} · ${esc((zsSlsGeraet(zs,z)||{}).nr||"")}</p>`:""}
+      ${z.sls&&z.sls!=="keiner"?gr("SLS-Hersteller","zsSlsH",ZS_SLS_HERST,zsSlsH(zs,z))+`<p class="aw-hinweis zs-geraet">${esc((zsSlsGeraet(zs,z)||{}).name||"")} · ${esc((zsSlsGeraet(zs,z)||{}).nr||"")}</p>`:
+        gr("Vorsicherung über dem Zähler","zsVs",ZS_VS,z.vs?"D02":"")+(z.vs?gr("Nennstrom NEOZED","zsVsA",ZS_VS_A,String(z.vs.a||"")):"")}
       <div class="aw-lbl">Überspannungsschutz · einmal im Schrank</div><div class="aw-liste zs-uss">${ZS_USS.map(([k,t,u])=>awKachel("zsUss",k,zsUssDaumen(k),t,u,(zs.uss||zsUssStd(zs))===k)).join("")}</div>
       ${ZS_BEST.find(x=>x.k==="hs").p(zs)||zsBestHat(zs,z.feldId,"hs")?`<div class="aw-lbl">Hauptschalter · je Zähler</div><div class="aw-liste zs-uss">${ZS_HS.map(([k,t,u])=>awKachel("zsHs",k,zsUssDaumen(k),t,u,(zs.hs||zsHsStd(zs))===k)).join("")}</div>`:""}
       <div class="aw-lbl">Hauptleitungsabzweigklemme · je Zählerfeld</div><div class="aw-liste zs-uss">${ZS_HLAK.map(([k,t,u])=>awKachel("zsHlak",k,zsUssDaumen(k),t,u,zsBestHat(zs,z.feldId,"hlak")?(zs.hlak||zsHlakStd())===k:k==="keiner")).join("")}</div>
@@ -29711,8 +29780,10 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   case "zsZweck": { const z=zsAktZp(); if(!z) return; const war=zsBelegt(z); zsZpLesen(z); z.zweck=b.dataset.v; if(zsBelegt(z)&&!z.sls) z.sls="E35";
       if(war!==zsBelegt(z)){ zsNeuZeichnen(); return; } b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); return; }
   case "zsArt": case "zsSls": case "zsSlsH": { const z=zsAktZp(); if(!z) return; zsZpLesen(z); z[{zsArt:"art",zsSls:"sls",zsSlsH:"slsH"}[a]]=b.dataset.v;
-      if(a==="zsSls"){ zsNeuZeichnen(); return; }
+      if(a==="zsSls"){ if(z.sls!=="keiner") delete z.vs; zsNeuZeichnen(); return; }
       b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); zsZpBildNeu(); return; }
+  case "zsVs": { const z=zsAktZp(); if(!z) return; zsZpLesen(z); if(b.dataset.v) z.vs={art:"D02",a:(z.vs&&z.vs.a)||""}; else delete z.vs; zsNeuZeichnen(); return; }
+  case "zsVsA": { const z=zsAktZp(); if(!z||!z.vs) return; zsZpLesen(z); z.vs.a=b.dataset.v; b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); zsZpBildNeu(); return; }
   case "zsUss": { zsZpLesen(zsAktZp()); zs.uss=b.dataset.v; zsNeuZeichnen(); return; }
   case "zsHlak": { const z=zsAktZp(); if(!z) return; zsZpLesen(z); const fz=z.feldId; zs.best=zs.best||{}; zs.best[fz]=zs.best[fz]||{};
       if(b.dataset.v==="keiner") delete zs.best[fz].hlak; else { zs.best[fz].hlak=true; zs.hlak=b.dataset.v; } zsNeuZeichnen(); return; }
@@ -29828,7 +29899,7 @@ function zsZeichnung(zs,reihen,aktiv,selFeld,opt){
       if(amp&&ger&&ZSZ_SLS_BILD[ger.h]){ const [bn,bw0,bh0]=ZSZ_SLS_BILD[ger.h], sw=84, sh=sw*bh0/bw0, sx=x+slsM[p]-sw/2, sy=fy+(790+off)*fh/(1050+off);
         s+=`<image href="${B}${bn}" x="${k1(sx)}" y="${k1(sy)}" width="${sw}" height="${k1(sh)}"/>`+T(sx+sw/2,sy+sh*.395,amp+"A",{s:30,w:800,f:"#111"})+T(sx+sw/2,sy+sh*.865,"SLS",{s:30,w:800,f:"#111"}); }
       else if(!amp&&zz&&zz.vs){ /* Bestand (Max 17.12.2026): NEOZED-Vorsicherung statt SLS – drei D02-Elemente nebeneinander */
-        const ew=26, eh=96, sx=(n>1?x+(p?190:63):x+FW/2)-ew*1.5, sy=fy+(150+off)*fh/(1050+off);   /* im Bestand sitzt die NEOZED oben über dem Zähler */
+        const ew=26, eh=96, sx=(n>1?x+(p?190:63):x+FW/2)-ew*1.5, sy=fy+(55+off)*fh/(1050+off);   /* im Bestand sitzt die NEOZED oben auf der freien Hutschiene über dem Zähler, nicht auf der Reihe mit dem Hauptleitungs-Klemmstein (Max 17.12.2026) */
         s+=R(sx+1,sy+2,ew*3,eh,"#000",null,0,3,` fill-opacity=".16" filter="url(#zsWeich)"`);
         for(let i=0;i<3;i++){ const ex=sx+i*ew; s+=R(ex,sy,ew-1,eh,"#E9E9E6","#9A9A9A",1,3)+`<circle cx="${k1(ex+ew/2-.5)}" cy="${k1(sy+eh*.42)}" r="${k1(ew*.36)}" fill="#FAFAF8" stroke="#7A7A7A" stroke-width="1.5"/><circle cx="${k1(ex+ew/2-.5)}" cy="${k1(sy+eh*.42)}" r="${k1(ew*.12)}" fill="#B9B9B9"/>`; }
         s+=T(sx+ew*1.5,sy+eh+24,"D02"+(zz.vs.a?" "+zz.vs.a+"A":""),{s:18,w:700,f:"#333"}); }

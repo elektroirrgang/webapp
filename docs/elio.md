@@ -313,3 +313,5 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - Seit 1.97.547: Zähler im Zählerschrank können `vorsicherung:"neozed"` (+ `vorsicherung_a`) haben – gespeichert als `zp.vs`, gezeichnet als D02 oben über dem Zähler.
   Dreipunkt-Zähler mit Nummer (oder im Bestand) werden im Schrankbild als Zähler gezeichnet. Zeilenformat kennt „Zwischenzähler; …“ (Drehstrom „4 TE“).
   Live-Abgleich: Übersicht/Elio-App hören auf BroadcastChannel „irrgang-gt“ (wie Gebäudetechnik). /elio/ prüft /VERSION selbst und lädt im ruhigen Moment neu.
+
+- 17.12.2026 (1.97.550): Elio-Werkzeug `verteiler_aendern` (Name, Bauart, einzelne Zähler inkl. NEOZED, nachgeschaltete Verteiler, Verteilerfeld ersetzen); `verteiler_lesen` zeigt Zählerschrank-Felder/-Plätze und Speisung. Zählerplatz-Fenster: „Vorsicherung über dem Zähler“ (NEOZED D02, Nennstrom), wenn kein SLS. NEOZED im Zählerfeld auf der oberen freien Hutschiene; im Verteilerfeld als D02-Elemente, Geräte ohne Bild (Klingeltrafo, Zwischenzähler) als beschriftete Fläche statt Blindabdeckung; „LS; …“ ohne Nennstrom → Bezeichnung ohne „LS“.
