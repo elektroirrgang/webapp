@@ -13,9 +13,9 @@
    Dialoge bekommen dafür eine eigene, ruhige Fläche. Dazu eigene, schmale Scrollleisten am PC. */
 /* Flächen-System (Max 26.11.2026, Variante A) – in allen vier Apps gleich:
    1 Seite (--surface) · 2 Karten/Listenzeilen (--sc) · 3 Bedienflächen: Suche, Umschalter, Eingabefelder (--bedien) · 4 Dock (--dock) hebt sich ab: hell mit weichem Schatten, dunkel über einen helleren Ton – keine feinen Linien */
-:root{--bedien:#E3E4E9;--dock:#FCFCFD;--dock-schatten:0 -2px 12px rgba(20,20,40,.08);--feld:var(--bedien);--dlg-bg:#FFFFFF;--feld-dlg:#DFE2E8;--feld-karte:#FFFFFF}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bedien:#2E2E31;--dock:#2A2A2D;--dock-schatten:none;--feld:var(--bedien);--dlg-bg:#222225;--feld-dlg:#37373B;--feld-karte:#36363A}}
-:root[data-theme="dark"]{--bedien:#2E2E31;--dock:#2A2A2D;--dock-schatten:none;--feld:var(--bedien);--dlg-bg:#222225;--feld-dlg:#37373B;--feld-karte:#36363A}
+:root{--blatt-grp:#EDEEF2;--blatt-feld:#FFFFFF;--bedien:#E3E4E9;--dock:#FCFCFD;--dock-schatten:0 -2px 12px rgba(20,20,40,.08);--feld:var(--bedien);--dlg-bg:#FFFFFF;--feld-dlg:#DFE2E8;--feld-karte:#FFFFFF}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--blatt-grp:#2A2A2D;--blatt-feld:#37373B;--bedien:#2E2E31;--dock:#2A2A2D;--dock-schatten:none;--feld:var(--bedien);--dlg-bg:#222225;--feld-dlg:#37373B;--feld-karte:#36363A}}
+:root[data-theme="dark"]{--blatt-grp:#2A2A2D;--blatt-feld:#37373B;--bedien:#2E2E31;--dock:#2A2A2D;--dock-schatten:none;--feld:var(--bedien);--dlg-bg:#222225;--feld-dlg:#37373B;--feld-karte:#36363A}
 /* auf grauen Karten: helle Felder (hell) bzw. angehobene Felder (dunkel) */
 .card{--feld:var(--feld-karte)}
 body .search,body .ec-seg,body .kb-seg{background:var(--bedien)}
@@ -3498,7 +3498,7 @@ html.hat-sbleiste::after{display:none!important}
 
 /* iPhone-Formular wie Apple (Max 17.12.2026): Gruppen mit Zeilen, Beschriftung links, Wert rechts */
 .ios-form{gap:22px!important}.ios-haupt{display:flex;flex-direction:column;gap:22px}
-.ios-grp{background:var(--dock,#2A2A2D);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.ios-grp{background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
 .ios-r{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 16px;position:relative;border:0;background:none;color:var(--on-surface);font:inherit;font-size:17px;text-align:left;width:100%;box-sizing:border-box;cursor:pointer}
 .ios-r+.ios-r::before{content:"";position:absolute;left:16px;right:0;top:0;border-top:1px solid color-mix(in srgb,var(--on-surface) 10%,transparent)}
 .ios-v{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--on-sv);min-width:0}.ios-v b{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}.ios-v .ic{width:18px;height:18px;flex:none;opacity:.6}
@@ -3520,14 +3520,14 @@ html.hat-sbleiste::after{display:none!important}
 .ios-v .ic{opacity:.6}
 
 /* iPhone „Neuer Vorgang“ (Max 17.12.2026): Stil wie das Termin-Blatt */
-.vgd.ios-form .vgd-aus{margin:0;background:var(--dock,#2A2A2D);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px;padding:12px 18px}
+.vgd.ios-form .vgd-aus{margin:0;background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px;padding:12px 18px}
 .vgd.ios-form .ios-hin,.vgd.ios-form .ios-k{margin:-4px 4px 0}.vgd.ios-form .ios-hin .vgd-hin:not(:empty){display:block;color:var(--primary);margin-bottom:2px}
 .vgd.ios-form .ios-hin .vgd-hin:not(:empty)+.ios-hin0{display:none}
 .vgd.ios-form .ios-chips{padding:12px}.vgd.ios-form .ios-chips .vgd-et{display:flex;flex-wrap:wrap;gap:8px}
 
 /* iPhone-Blätter „Startseite anpassen“ und „Wetter“ (Max 17.12.2026) */
-.sh-ios .sh-ir{gap:12px;background:var(--dock,#2A2A2D);position:relative}
-.sh-ios .sh-ir.zieht{z-index:2;box-shadow:0 8px 24px rgba(0,0,0,.35);background:color-mix(in srgb,var(--on-surface) 8%,var(--dock,#2A2A2D));border-radius:14px}
+.sh-ios .sh-ir{gap:12px;background:var(--blatt-grp);position:relative}
+.sh-ios .sh-ir.zieht{z-index:2;box-shadow:0 8px 24px rgba(0,0,0,.35);background:color-mix(in srgb,var(--on-surface) 8%,var(--blatt-grp));border-radius:14px}
 .sh-ios .sh-ir.aus .ios-pn b{color:var(--on-sv)}
 .sh-ios .sh-ig{flex:none;width:36px;height:36px;margin-left:-8px;display:grid;place-items:center;color:var(--on-sv);touch-action:none;cursor:grab}
 .sh-ios .sh-ig .ic{width:22px;height:22px}
@@ -3561,18 +3561,18 @@ html:has(#sc.sc-ios)::after,html:has(#sc.sc-ios) #sbleiste{opacity:0!important}
 #sc.sc-ios .sc-kopf b{grid-column:2;grid-row:1;text-align:center;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sc.sc-ios .sc-rk{grid-column:1;grid-row:1;width:44px;height:44px;background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314));outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
 #sc.sc-ios .sc-cam{border-radius:22px;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
-#sc.sc-ios .sc-ak,#sc.sc-ios .sc-ein input{height:50px;border-radius:25px;background:var(--dock,#2A2A2D);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;font-weight:600}
+#sc.sc-ios .sc-ak,#sc.sc-ios .sc-ein input{height:50px;border-radius:25px;background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;font-weight:600}
 #sc.sc-ios .sc-akt{margin-top:14px}
-#sc.sc-ios .sc-karte{background:var(--dock,#2A2A2D);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px}
+#sc.sc-ios .sc-karte{background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px}
 #sc.sc-ios .sc-lbl{font-weight:500;font-size:13px;color:var(--on-sv);margin:22px 4px 8px}
-#sc.sc-ios .sc-gr{display:block;border-radius:22px;background:var(--dock,#2A2A2D);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;overflow:hidden;margin-bottom:12px}
+#sc.sc-ios .sc-gr{display:block;border-radius:22px;background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;overflow:hidden;margin-bottom:12px}
 #sc.sc-ios .sc-gr .sc-li{background:none;border-radius:0;margin:0;padding:10px 16px;position:relative}
 #sc.sc-ios .sc-gr .sc-li+.sc-li::before{content:"";position:absolute;left:68px;right:16px;top:0;border-top:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
 #sc.sc-ios .sc-li .sc-kt b{font-weight:600}
 #sc.sc-ios.sc-ohne .sc-cam{outline:0}
 /* Scanner-Blatt iPhone: feste Höhe – beim Umschalten auf „Code eintippen“ springt nichts (Max 17.12.2026) */
 #sc.sc-ios .sc-blatt{top:calc(env(safe-area-inset-top,0px) + 44px);max-height:none}
-#sc.sc-ios .sc-ak[aria-pressed="true"]{background:color-mix(in srgb,var(--on-surface) 12%,var(--dock,#2A2A2D))}
+#sc.sc-ios .sc-ak[aria-pressed="true"]{background:color-mix(in srgb,var(--on-surface) 12%,var(--blatt-grp))}
 /* Scanner iPhone, Feinschliff (Max 17.12.2026): runder Rahmen, Aktionen als Gruppe, Code mit 6 Stellen */
 .sc-rahmen{display:none}
 #sc.sc-ios .sc-e{display:none}
@@ -3580,14 +3580,14 @@ html:has(#sc.sc-ios)::after,html:has(#sc.sc-ios) #sbleiste{opacity:0!important}
 #sc.sc-ios .sc-rahmen{display:block;position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);overflow:visible;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
 #sc.sc-ios .sc-rahmen path{fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;transition:stroke .15s}
 #sc.sc-ios.sc-treffer .sc-rahmen path{stroke:#34c759}
-#sc.sc-ios .sc-akt{display:block;border-radius:22px;background:var(--dock,#2A2A2D);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;overflow:hidden}
+#sc.sc-ios .sc-akt{display:block;border-radius:22px;background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;overflow:hidden}
 #sc.sc-ios .sc-ak{width:100%;height:56px;border-radius:0;outline:0;background:none;justify-content:flex-start;gap:14px;padding:0 16px;font-weight:500;font-size:16px;position:relative}
 #sc.sc-ios .sc-ak svg{width:20px;height:20px;padding:7px;border-radius:50%;background:var(--pc);color:var(--brand);box-sizing:content-box}
 #sc.sc-ios .sc-ak::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--on-sv);border-bottom:2px solid var(--on-sv);transform:rotate(-45deg);opacity:.7}
 #sc.sc-ios .sc-ak[data-sc="nr"][aria-pressed="true"]::after{transform:rotate(45deg)}
 #sc.sc-ios .sc-ak+.sc-ak::before{content:"";position:absolute;left:66px;right:16px;top:0;border-top:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
 #sc.sc-ios .sc-ak[aria-pressed="true"]{background:color-mix(in srgb,var(--on-surface) 7%,transparent)}
-#sc.sc-ios .sc-ein{position:relative;align-items:center;gap:12px;margin:12px 0 2px;padding:10px 10px 10px 16px;border-radius:22px;background:var(--dock,#2A2A2D);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
+#sc.sc-ios .sc-ein{position:relative;align-items:center;gap:12px;margin:12px 0 2px;padding:10px 10px 10px 16px;border-radius:22px;background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
 #sc.sc-ios .sc-ein[hidden]{display:none}
 #sc.sc-ios .sc-stellen{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:7px;height:48px;cursor:text}
 #sc.sc-ios .sc-st{width:26px;height:38px;display:grid;place-items:center;font:700 24px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--on-surface);border-bottom:2.5px solid color-mix(in srgb,var(--on-surface) 30%,transparent);transition:border-color .15s}
@@ -3665,8 +3665,15 @@ html:has(#sc.sc-ios)::after,html:has(#sc.sc-ios) #sbleiste{opacity:0!important}
 @media (max-width:700px){.af-z:has(.af-kn){flex-wrap:wrap}.af-z:has(.af-kn)>.lt{flex:1 1 100%}.af-kn{flex:1 1 100%;justify-content:flex-start;margin-top:8px}}
 /* Material anfordern am PC / in der Baustelle: gleiches Formular im Fenster, Unterseiten mit „Zurück“ */
 #dlg.af-dlg{width:min(560px,calc(100vw - 32px))}
-.af-dlg .af-ios{gap:22px}.af-dlg .ios-grp{--dock:var(--feld-dlg)}
+.af-dlg .af-ios{gap:22px}
 .af-dlg .ios-r{font-size:15px;min-height:46px}.af-dlg .af-pt b{font-size:15px}
 .af-unter{display:flex;flex-direction:column;gap:12px}.af-ukopf{display:flex;align-items:center;gap:10px}.af-ukopf b{font-size:17px}.af-ukopf .ios-zur{padding:4px 0}
 .af-unter .ios-k{margin:8px 6px -4px;font-size:13px;color:var(--on-sv)}
 .af-dpc{border:0;border-radius:18px;height:36px;padding:0 12px;background:var(--feld-dlg);color:var(--on-surface);font:inherit;font-size:13.5px}
+/* Material-Blatt wie im Vorschlagsbild (Max 17.12.2026): Gruppen grau hinterlegt, Eingabe, Knöpfe und Chips weiß darauf */
+.af-ios .af-ein input,.af-ios .af-rk,.af-ios .af-bis .vgd-c,.af-ios .af-q,.af-ios .af-th:not(:empty),.af-b2 .af-th{background:var(--blatt-feld)}
+.af-ios .af-rk{box-shadow:0 0 0 1px color-mix(in srgb,var(--on-surface) 7%,transparent)}
+.af-ios .af-bis .vgd-c[aria-pressed=true]{background:color-mix(in srgb,var(--on-surface) 16%,var(--blatt-feld))}
+.af-ios .af-bis{flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none}.af-ios .af-bis::-webkit-scrollbar{display:none}.af-ios .af-bis .vgd-c{flex:none;padding:0 12px}
+/* Chips in Blatt-Gruppen (z. B. Etiketten beim Vorgang): weiß auf der grauen Gruppe wie im Vorschlagsbild */
+.ios-grp .vgd-c:not([aria-pressed=true]){background:var(--blatt-feld)}

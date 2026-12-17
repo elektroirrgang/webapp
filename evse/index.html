@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.561">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.562">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -1150,9 +1150,9 @@ html.dw-pc input[type="date"],html.dw-pc input[type="time"],html.dw-pc input[typ
    Dialoge bekommen dafür eine eigene, ruhige Fläche. Dazu eigene, schmale Scrollleisten am PC. */
 /* Flächen-System (Max 26.11.2026, Variante A) – in allen vier Apps gleich:
    1 Seite (--surface) · 2 Karten/Listenzeilen (--sc) · 3 Bedienflächen: Suche, Umschalter, Eingabefelder (--bedien) · 4 Dock (--dock) hebt sich ab: hell mit weichem Schatten, dunkel über einen helleren Ton – keine feinen Linien */
-:root{--bedien:#E3E4E9;--dock:#FCFCFD;--dock-schatten:0 -2px 12px rgba(20,20,40,.08);--feld:var(--bedien);--dlg-bg:#FFFFFF;--feld-dlg:#DFE2E8;--feld-karte:#FFFFFF}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bedien:#2E2E31;--dock:#2A2A2D;--dock-schatten:none;--feld:var(--bedien);--dlg-bg:#222225;--feld-dlg:#37373B;--feld-karte:#36363A}}
-:root[data-theme="dark"]{--bedien:#2E2E31;--dock:#2A2A2D;--dock-schatten:none;--feld:var(--bedien);--dlg-bg:#222225;--feld-dlg:#37373B;--feld-karte:#36363A}
+:root{--blatt-grp:#EDEEF2;--blatt-feld:#FFFFFF;--bedien:#E3E4E9;--dock:#FCFCFD;--dock-schatten:0 -2px 12px rgba(20,20,40,.08);--feld:var(--bedien);--dlg-bg:#FFFFFF;--feld-dlg:#DFE2E8;--feld-karte:#FFFFFF}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--blatt-grp:#2A2A2D;--blatt-feld:#37373B;--bedien:#2E2E31;--dock:#2A2A2D;--dock-schatten:none;--feld:var(--bedien);--dlg-bg:#222225;--feld-dlg:#37373B;--feld-karte:#36363A}}
+:root[data-theme="dark"]{--blatt-grp:#2A2A2D;--blatt-feld:#37373B;--bedien:#2E2E31;--dock:#2A2A2D;--dock-schatten:none;--feld:var(--bedien);--dlg-bg:#222225;--feld-dlg:#37373B;--feld-karte:#36363A}
 /* auf grauen Karten: helle Felder (hell) bzw. angehobene Felder (dunkel) */
 .card{--feld:var(--feld-karte)}
 body .search,body .ec-seg,body .kb-seg{background:var(--bedien)}
@@ -4635,7 +4635,7 @@ html.hat-sbleiste::after{display:none!important}
 
 /* iPhone-Formular wie Apple (Max 17.12.2026): Gruppen mit Zeilen, Beschriftung links, Wert rechts */
 .ios-form{gap:22px!important}.ios-haupt{display:flex;flex-direction:column;gap:22px}
-.ios-grp{background:var(--dock,#2A2A2D);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.ios-grp{background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
 .ios-r{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 16px;position:relative;border:0;background:none;color:var(--on-surface);font:inherit;font-size:17px;text-align:left;width:100%;box-sizing:border-box;cursor:pointer}
 .ios-r+.ios-r::before{content:"";position:absolute;left:16px;right:0;top:0;border-top:1px solid color-mix(in srgb,var(--on-surface) 10%,transparent)}
 .ios-v{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--on-sv);min-width:0}.ios-v b{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}.ios-v .ic{width:18px;height:18px;flex:none;opacity:.6}
@@ -4657,14 +4657,14 @@ html.hat-sbleiste::after{display:none!important}
 .ios-v .ic{opacity:.6}
 
 /* iPhone „Neuer Vorgang“ (Max 17.12.2026): Stil wie das Termin-Blatt */
-.vgd.ios-form .vgd-aus{margin:0;background:var(--dock,#2A2A2D);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px;padding:12px 18px}
+.vgd.ios-form .vgd-aus{margin:0;background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px;padding:12px 18px}
 .vgd.ios-form .ios-hin,.vgd.ios-form .ios-k{margin:-4px 4px 0}.vgd.ios-form .ios-hin .vgd-hin:not(:empty){display:block;color:var(--primary);margin-bottom:2px}
 .vgd.ios-form .ios-hin .vgd-hin:not(:empty)+.ios-hin0{display:none}
 .vgd.ios-form .ios-chips{padding:12px}.vgd.ios-form .ios-chips .vgd-et{display:flex;flex-wrap:wrap;gap:8px}
 
 /* iPhone-Blätter „Startseite anpassen“ und „Wetter“ (Max 17.12.2026) */
-.sh-ios .sh-ir{gap:12px;background:var(--dock,#2A2A2D);position:relative}
-.sh-ios .sh-ir.zieht{z-index:2;box-shadow:0 8px 24px rgba(0,0,0,.35);background:color-mix(in srgb,var(--on-surface) 8%,var(--dock,#2A2A2D));border-radius:14px}
+.sh-ios .sh-ir{gap:12px;background:var(--blatt-grp);position:relative}
+.sh-ios .sh-ir.zieht{z-index:2;box-shadow:0 8px 24px rgba(0,0,0,.35);background:color-mix(in srgb,var(--on-surface) 8%,var(--blatt-grp));border-radius:14px}
 .sh-ios .sh-ir.aus .ios-pn b{color:var(--on-sv)}
 .sh-ios .sh-ig{flex:none;width:36px;height:36px;margin-left:-8px;display:grid;place-items:center;color:var(--on-sv);touch-action:none;cursor:grab}
 .sh-ios .sh-ig .ic{width:22px;height:22px}
@@ -4698,18 +4698,18 @@ html:has(#sc.sc-ios)::after,html:has(#sc.sc-ios) #sbleiste{opacity:0!important}
 #sc.sc-ios .sc-kopf b{grid-column:2;grid-row:1;text-align:center;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sc.sc-ios .sc-rk{grid-column:1;grid-row:1;width:44px;height:44px;background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314));outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
 #sc.sc-ios .sc-cam{border-radius:22px;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
-#sc.sc-ios .sc-ak,#sc.sc-ios .sc-ein input{height:50px;border-radius:25px;background:var(--dock,#2A2A2D);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;font-weight:600}
+#sc.sc-ios .sc-ak,#sc.sc-ios .sc-ein input{height:50px;border-radius:25px;background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;font-weight:600}
 #sc.sc-ios .sc-akt{margin-top:14px}
-#sc.sc-ios .sc-karte{background:var(--dock,#2A2A2D);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px}
+#sc.sc-ios .sc-karte{background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px}
 #sc.sc-ios .sc-lbl{font-weight:500;font-size:13px;color:var(--on-sv);margin:22px 4px 8px}
-#sc.sc-ios .sc-gr{display:block;border-radius:22px;background:var(--dock,#2A2A2D);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;overflow:hidden;margin-bottom:12px}
+#sc.sc-ios .sc-gr{display:block;border-radius:22px;background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;overflow:hidden;margin-bottom:12px}
 #sc.sc-ios .sc-gr .sc-li{background:none;border-radius:0;margin:0;padding:10px 16px;position:relative}
 #sc.sc-ios .sc-gr .sc-li+.sc-li::before{content:"";position:absolute;left:68px;right:16px;top:0;border-top:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
 #sc.sc-ios .sc-li .sc-kt b{font-weight:600}
 #sc.sc-ios.sc-ohne .sc-cam{outline:0}
 /* Scanner-Blatt iPhone: feste Höhe – beim Umschalten auf „Code eintippen“ springt nichts (Max 17.12.2026) */
 #sc.sc-ios .sc-blatt{top:calc(env(safe-area-inset-top,0px) + 44px);max-height:none}
-#sc.sc-ios .sc-ak[aria-pressed="true"]{background:color-mix(in srgb,var(--on-surface) 12%,var(--dock,#2A2A2D))}
+#sc.sc-ios .sc-ak[aria-pressed="true"]{background:color-mix(in srgb,var(--on-surface) 12%,var(--blatt-grp))}
 /* Scanner iPhone, Feinschliff (Max 17.12.2026): runder Rahmen, Aktionen als Gruppe, Code mit 6 Stellen */
 .sc-rahmen{display:none}
 #sc.sc-ios .sc-e{display:none}
@@ -4717,14 +4717,14 @@ html:has(#sc.sc-ios)::after,html:has(#sc.sc-ios) #sbleiste{opacity:0!important}
 #sc.sc-ios .sc-rahmen{display:block;position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);overflow:visible;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
 #sc.sc-ios .sc-rahmen path{fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;transition:stroke .15s}
 #sc.sc-ios.sc-treffer .sc-rahmen path{stroke:#34c759}
-#sc.sc-ios .sc-akt{display:block;border-radius:22px;background:var(--dock,#2A2A2D);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;overflow:hidden}
+#sc.sc-ios .sc-akt{display:block;border-radius:22px;background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;overflow:hidden}
 #sc.sc-ios .sc-ak{width:100%;height:56px;border-radius:0;outline:0;background:none;justify-content:flex-start;gap:14px;padding:0 16px;font-weight:500;font-size:16px;position:relative}
 #sc.sc-ios .sc-ak svg{width:20px;height:20px;padding:7px;border-radius:50%;background:var(--pc);color:var(--brand);box-sizing:content-box}
 #sc.sc-ios .sc-ak::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--on-sv);border-bottom:2px solid var(--on-sv);transform:rotate(-45deg);opacity:.7}
 #sc.sc-ios .sc-ak[data-sc="nr"][aria-pressed="true"]::after{transform:rotate(45deg)}
 #sc.sc-ios .sc-ak+.sc-ak::before{content:"";position:absolute;left:66px;right:16px;top:0;border-top:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
 #sc.sc-ios .sc-ak[aria-pressed="true"]{background:color-mix(in srgb,var(--on-surface) 7%,transparent)}
-#sc.sc-ios .sc-ein{position:relative;align-items:center;gap:12px;margin:12px 0 2px;padding:10px 10px 10px 16px;border-radius:22px;background:var(--dock,#2A2A2D);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
+#sc.sc-ios .sc-ein{position:relative;align-items:center;gap:12px;margin:12px 0 2px;padding:10px 10px 10px 16px;border-radius:22px;background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
 #sc.sc-ios .sc-ein[hidden]{display:none}
 #sc.sc-ios .sc-stellen{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:7px;height:48px;cursor:text}
 #sc.sc-ios .sc-st{width:26px;height:38px;display:grid;place-items:center;font:700 24px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--on-surface);border-bottom:2.5px solid color-mix(in srgb,var(--on-surface) 30%,transparent);transition:border-color .15s}
@@ -4802,11 +4802,18 @@ html:has(#sc.sc-ios)::after,html:has(#sc.sc-ios) #sbleiste{opacity:0!important}
 @media (max-width:700px){.af-z:has(.af-kn){flex-wrap:wrap}.af-z:has(.af-kn)>.lt{flex:1 1 100%}.af-kn{flex:1 1 100%;justify-content:flex-start;margin-top:8px}}
 /* Material anfordern am PC / in der Baustelle: gleiches Formular im Fenster, Unterseiten mit „Zurück“ */
 #dlg.af-dlg{width:min(560px,calc(100vw - 32px))}
-.af-dlg .af-ios{gap:22px}.af-dlg .ios-grp{--dock:var(--feld-dlg)}
+.af-dlg .af-ios{gap:22px}
 .af-dlg .ios-r{font-size:15px;min-height:46px}.af-dlg .af-pt b{font-size:15px}
 .af-unter{display:flex;flex-direction:column;gap:12px}.af-ukopf{display:flex;align-items:center;gap:10px}.af-ukopf b{font-size:17px}.af-ukopf .ios-zur{padding:4px 0}
 .af-unter .ios-k{margin:8px 6px -4px;font-size:13px;color:var(--on-sv)}
 .af-dpc{border:0;border-radius:18px;height:36px;padding:0 12px;background:var(--feld-dlg);color:var(--on-surface);font:inherit;font-size:13.5px}
+/* Material-Blatt wie im Vorschlagsbild (Max 17.12.2026): Gruppen grau hinterlegt, Eingabe, Knöpfe und Chips weiß darauf */
+.af-ios .af-ein input,.af-ios .af-rk,.af-ios .af-bis .vgd-c,.af-ios .af-q,.af-ios .af-th:not(:empty),.af-b2 .af-th{background:var(--blatt-feld)}
+.af-ios .af-rk{box-shadow:0 0 0 1px color-mix(in srgb,var(--on-surface) 7%,transparent)}
+.af-ios .af-bis .vgd-c[aria-pressed=true]{background:color-mix(in srgb,var(--on-surface) 16%,var(--blatt-feld))}
+.af-ios .af-bis{flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none}.af-ios .af-bis::-webkit-scrollbar{display:none}.af-ios .af-bis .vgd-c{flex:none;padding:0 12px}
+/* Chips in Blatt-Gruppen (z. B. Etiketten beim Vorgang): weiß auf der grauen Gruppe wie im Vorschlagsbild */
+.ios-grp .vgd-c:not([aria-pressed=true]){background:var(--blatt-feld)}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
@@ -7886,7 +7893,7 @@ const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen
 /* V3: „Fällig“ steht nicht in der Leiste (über die Start-Kacheln) – deshalb auch nicht in „Reihenfolge der Leiste“ / „Start mit“ */
 const topdest=()=>TOPDEST.filter(d=>d[0]!=="faellig"&&((d[0]!=="katalog"&&d[0]!=="produkte")||DESK.matches));
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.561 · 17.12.2026";
+const APP_VERSION="1.97.562 · 17.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -12907,7 +12914,10 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
    Erst die App selbst, ohne KI: Artikel-, Hersteller- und Großhändlernummern, Name, Kategorie und technische Werte (B16, 1-polig, 3×1,5).
    Was oft angefordert wurde, kommt nach vorn. Bleibt es unklar, fragt Elio im Hintergrund – nur wo auf dem Gerät ein Claude-Key hinterlegt ist. */
 let ANF_PI=null;
-const anfNorm=t=>String(t||"").toLowerCase().replace(/×/g,"x").replace(/(\d)\s*x\s*(\d)/g,"$1x$2").replace(/mm²|mm2/g," ").replace(/[()\[\]"„“]/g," ").replace(/\s+/g," ").trim();
+/* Kürzel und Schreibweisen von der Baustelle (Max 17.12.2026: „ADN-Hülse 10 mm“ = Aderendhülse 10 mm²) */
+const ANF_KURZ=[[/\b(adn|aeh|adh|ade|ader)[\s-]*(hülse|huelse|hülsen|huelsen)\b/g,"aderendhülse"],[/\baderendhuelse/g,"aderendhülse"],[/\bhuelse/g,"hülse"],[/\bklemmdose\b/g,"abzweigdose"]];
+const anfNorm=t=>{ let x=String(t||"").toLowerCase().replace(/×/g,"x").replace(/(\d)\s*x\s*(\d)/g,"$1x$2").replace(/(\d)\s*(mm²|mm2|qmm)/g,"$1 mm").replace(/mm²|mm2/g,"mm").replace(/[()\[\]"„“]/g," ");
+  ANF_KURZ.forEach(([re,n])=>{ x=x.replace(re,n); }); return x.replace(/([a-zäöüß])-(?=[a-zäöüß])/g,"$1 ").replace(/\s+/g," ").trim(); };
 const ANF_STOP=new Set(["stk","stück","st","m","meter","pck","pack","packung","rolle","rollen","mit","für","und","der","die","das","von","im","in","auf","ca","je","grau","weiß","weiss","schwarz"]);
 function anfProdIndex(){ if(typeof pdAlle!=="function") return []; const sig=typeof pdVersion==="function"?pdVersion()+":"+(typeof PD_ROH!=="undefined"?PD_ROH.length:0):"";
   if(ANF_PI&&ANF_PI.sig===sig) return ANF_PI.X;
@@ -12926,7 +12936,7 @@ function anfAbgleich(text){ const X=anfProdIndex(); if(!X.length) return {st:"n"
   if(!tok.length) return {st:"n",K:[]};
   const gew=w=>/\d/.test(w)?2:1, summe=tok.reduce((x,w)=>x+gew(w),0);
   const L=X.map(x=>{ let s=0; if(key.length>=4&&x.nrs.some(n=>n===key||tok.some(w=>w.length>=4&&pdKeyNr(w)===n))) s=1.5;
-    else { let tr=0; tok.forEach(w=>{ if(w.length<=2?new RegExp(`[\\s/(-]${w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}[\\s/)-]`).test(x.h):x.h.includes(w)) tr+=gew(w); }); s=tr/summe; }
+    else { let tr=0; tok.forEach(w=>{ const q=w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"); if(/\d/.test(w)||w.length<=2?new RegExp(`(^|[^0-9a-zäöü,.])${q}(?![0-9,.]?[0-9])`).test(x.h):x.h.includes(w)) tr+=gew(w); }); s=tr/summe; }
     return {p:x.p,s:s>0?s+x.bonus*(s>=.5?1:0):0,oft:x.oft}; }).filter(x=>x.s>=.45).sort((a,b)=>b.s-a.s);
   if(!L.length) return {st:"n",K:[]};
   const a=L[0], b=L[1]; if(a.s>=1.4||(a.s>=.9&&(!b||b.s<a.s-.15))||(a.s>=.8&&!b)) return {st:"g",K:L.slice(0,8)};
@@ -12973,7 +12983,7 @@ function anfDialogIOS(baustelleId){ ANF_E={bs:baustelleId||"",kd:"",pos:[],bis:{
   dialog("Material anfordern",anfIosForm(),`<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="afIosOk">Anfordern</button>`,anfIos()?{blatt:true}:undefined);
   const d=document.getElementById("dlg"); if(d) d.classList.toggle("af-dlg",!anfIos()); anfIosNeu(); }
 /* Unterseite: am iPhone zweites Blatt, sonst im selben Fenster mit „Zurück“ (Zurück übernimmt, wie bei Apple) */
-function anfUnter(titel,html,ok,abbr){ if(anfIos()){ blatt2Auf(titel,html,"Übernehmen",ok,abbr); return {el:document.querySelector(".blatt2"),zu:()=>blatt2Zu()}; }
+function anfUnter(titel,html,ok,abbr){ if(anfIos()){ blatt2Auf(titel,html,"Übernehmen",ok,abbr); const b2=document.querySelector(".blatt2"); if(b2) b2.classList.add("af-b2"); return {el:b2,zu:()=>blatt2Zu()}; }
   const db=document.querySelector("#dlg .db"); if(!db) return null; const y=db.scrollTop;
   db.innerHTML=`<div class="af-unter"><div class="af-ukopf"><button type="button" class="ios-zur" data-afzur>${icon("back")}<span>Zurück</span></button><b>${esc(titel)}</b></div>${html}</div>`; db.scrollTop=0;
   const el=db.querySelector(".af-unter"), zu=()=>{ db.innerHTML=anfIosForm(); anfIosNeu(); db.scrollTop=y; };
@@ -13024,6 +13034,7 @@ function anfIosSpeichern(){ const E=ANF_E; if(!E) return; const ein=document.get
 document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target&&e.target.id==="f_afNeu"){ e.preventDefault(); const v=e.target.value.trim(); if(v){ anfZeilenDazu(v); e.target.value=""; } } });
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="f_afNeu") setTimeout(anfIosNeu,0); if(e.target&&e.target.id==="f_afNotiz"&&ANF_E) ANF_E.notiz=e.target.value; });
 document.addEventListener("change",e=>{ if(!ANF_E) return; if(e.target.id==="afBisD"){ ANF_E.bis=e.target.value?{art:"datum",datum:e.target.value}:{art:"woche"}; const w=document.querySelector("#dlg .af-bis"); if(w) w.querySelectorAll("[data-afx]").forEach(x=>{ x.setAttribute("aria-pressed",String(x.dataset.v==="datum")); if(x.dataset.v==="datum") x.textContent=e.target.value?anfDatum(e.target.value):"Datum …"; }); }
+  if(e.target.id==="f_afNeu"&&e.target.value.trim()){ anfZeilenDazu(e.target.value); e.target.value=""; anfIosNeu(); }
   if(e.target.id==="afFoto"&&e.target.files&&e.target.files[0]){ anfFotoLesen(e.target.files[0]); e.target.value=""; } });
 document.addEventListener("click",e=>{ if(!ANF_E||!e.target.closest) return; const ok=e.target.closest('[data-act="afIosOk"]'); if(ok){ e.stopPropagation(); e.preventDefault(); anfIosSpeichern(); return; }
   const b=e.target.closest("#dlg .af-ios [data-afx],#dlg .af-ios [data-afi]"); if(!b) return; e.stopPropagation(); e.preventDefault();
