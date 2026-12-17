@@ -2591,7 +2591,6 @@ function shWeitere(){ const K=[["kal","Kalender",`data-act="nav" data-v="kalende
   return shKopfH("Weitere Bereiche")+`<div class="sh-weit">${K.map(([ic,t,at])=>`<button type="button" ${at}>${icon(ic)}<span>${esc(t)}</span></button>`).join("")}${A.map(a=>`<a href="${a.href}"><img src="${a.ic}" alt=""><span>${esc(a.name)}</span></a>`).join("")}</div>`; }
 function shView(){ wetterHolen(); const L=shLayout(); let o=L.o.filter(k=>!L.aus.includes(k));
   let ohne=[]; if(o.includes("naechst")&&typeof kalAlle==="function"){ const j=new Date(); ohne=shEinsaetze(j).slice(0,L.art==="c"?4:L.art==="b"?2:1).map(e=>e.id); }
-  if(SH_STD.join()===L.o.join()&&!pinListe().length){ o=o.filter(k=>k!=="pinn"); const w=o.indexOf("weitere"); if(L.o.includes("pinn")&&!L.aus.includes("pinn")) o.splice(w<0?o.length:w,0,"pinn"); }   /* leere Pinnwand rutscht im Standard nach unten */
   const B={naechst:()=>shNaechst(L.art),schnell:shSchnell,fuerdich:shFuerDich,woche:()=>shWoche(ohne),baustellen:shBaustellen,pinn:shPinn,weitere:shWeitere};
   return `<div class="sh">${o.map(k=>B[k]()).join("")}${ME.mail?`<button type="button" class="sh-anp" data-act="shAnp">${icon("edit")}Startseite anpassen</button>`:""}</div>`; }
 /* Anpassen: Darstellung „Als Nächstes“, Reihenfolge nach Status, Bereiche ein/aus und verschieben */
