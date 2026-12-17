@@ -391,3 +391,4 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - 1.97.624: Baustelle am iPhone wie die Übersicht (Kunden, Aufträge, Bibliothek, Produkte, graue Überschriften) (Max 17.12.2026).
 - 1.97.625: Baustelle am iPhone – Startseite, Notizen, Material angeglichen (Max 17.12.2026).
 - 1.97.626: Telefon-Arten erweitert + eigene Bezeichnung, App-Menü statt select (Max 17.12.2026).
+- 1.97.627: Elektro Irrgang als eigener Kunde ohne Kundennummer (Max 17.12.2026).

@@ -7,6 +7,7 @@ PFLICHT bei JEDER Auslieferung (tools/build.py bricht sonst ab): oben eine Zeile
 - Nach größeren Umbauten über mehrere Versionen: eine zusammenfassende Zeile, keine Einzelschritte.
 Keine Entwickler-Details (Dateinamen, Funktionsnamen). Format: `- Version · Datum · Titel | Erklärung in ein, zwei Sätzen` (Erklärung erscheint beim Antippen)
 
+- 1.97.627 · 17.12.2026 · Elektro Irrgang als eigener Kunde | Unsere eigene Firma steht jetzt in den Kontakten und ist überall als Kunde auswählbar – ohne Kundennummer, mit Logo. Für E-Checks und Arbeiten im eigenen Betrieb und zum Testen.
 - 1.97.626 · 17.12.2026 · Telefonnummern: mehr Arten und eigene Bezeichnung | Bei der Art einer Nummer gibt es jetzt auch Zentrale, Vertrieb, Support, Infoline und Notdienst. Über „Eigene Bezeichnung …“ schreibt man selbst etwas hin, das dann in allen Apps zur Auswahl steht. Die Auswahl ist jetzt das App-Menü statt der Systemauswahl.
 - 1.97.625 · 17.12.2026 · Baustellen-App am iPhone: Startseite, Notizen, Material | „Meine Aufträge“ und die Baustellen stehen jetzt in grauen Gruppen wie die Aufträge, Notizen als Liste wie bei Apple-Notizen, Materialanforderungen als graue Zeile statt rosa Karte.
 - 1.97.624 · 17.12.2026 · Baustellen-App am iPhone wie die Übersicht | Kunden, Aufträge, Bibliothek und Produkte sehen am iPhone jetzt in der Baustellen-App genauso aus wie in der Übersicht: graue Gruppen, Ordnername oben, Produkte und Aufträge als Blatt, Filter als Blatt.
