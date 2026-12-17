@@ -2602,9 +2602,9 @@ function dashboard(kacheln){
       s:()=>gross((typeof NR_KAPITEL!=="undefined"?NR_KAPITEL.length:0),"Bereiche"),
       m:g=>typeof NR_KAPITEL!=="undefined"?NR_KAPITEL.slice(0,anz(g)).map(([k,t])=>zeile(t,(typeof nrAlle==="function"?nrAlle().filter(a=>a.kapitel===k).length:0)+" Artikel")).join(""):leer("—",true)},
     termine:typeof kalKachel==="function"?kalKachel(anz,zeile,leer,gross):{ic:"home",m:()=>""},
-    material:{ic:"lager",v:"materialanf",sub:A.length?`${an} angefordert · ${A.length-an} bestellt`:"Nichts offen",plus:["afNeu","Material anfordern"],
+    material:{ic:"lager",v:"materialanf",sub:A.length?[an&&`${an} angefordert`,A.filter(a=>a.status==="rueckfrage").length&&`${A.filter(a=>a.status==="rueckfrage").length} Rückfrage`,A.filter(a=>a.status==="bestellt").length&&`${A.filter(a=>a.status==="bestellt").length} bestellt`].filter(Boolean).join(" · "):"Nichts offen",plus:["afNeu","Material anfordern"],
       s:()=>gross(an,"angefordert"),
-      m:g=>A.length?A.slice(0,anz(g)).map(a=>zeile(anfPosText(a),`${anfOrt(a)} · ${a.status==="angefordert"?"angefordert":"bestellt"}`)).join(""):leer("Nichts offen.",true)},
+      m:g=>A.length?A.slice(0,anz(g)).map(a=>zeile(anfPosText(a),`${anfOrt(a)} · ${(ANF_TXT[a.status]||"Angefordert").toLowerCase()}`)).join(""):leer("Nichts offen.",true)},
     auftraege:{ic:"board",v:"auftraege",sub:V.length?`${V.length} offen${vb?` · ${vb} neu`:""}${MO?` · ${MO} Meldung${MO===1?"":"en"}`:""}`:"Keine offenen Vorgänge",plus:["vgNeu","Vorgang anlegen"],
       s:()=>gross(V.length,vb?`offen · ${vb} neu`:"offen"),
       m:g=>V.length?V.slice(0,anz(g)).map(v=>zeile(vgKunde(v)+(v.rahmen?" · Rahmenauftrag":""),v.rahmen&&typeof mlOffen==="function"?`${mlOffen(v.id).length} Meldung${mlOffen(v.id).length===1?"":"en"} offen`:vgKurz(v.anliegen||"",60))).join(""):leer("Keine offenen Vorgänge.",true)},
@@ -2718,7 +2718,7 @@ function shFuerDich(){ const t=today(), R=[], verw=anfVerw(), kunde=v=>typeof vg
     const G=live("geraete").filter(g=>!g.aus).map(g=>({g,k:gerKal(g)})).filter(x=>x.k&&(x.k.s==="ab"||x.k.s==="bald"));
     if(G.length) R.push(shZ({t:"Messgeräte kalibrieren",s:G.slice(0,2).map(x=>gerLabel(x.g)).join(", "),n:G.length,warn:G.some(x=>x.k.s==="ab"),attr:`data-act="nav" data-v="geraete"`})); }
   if(fnAn("materialanf")){ const A=anfOffen().filter(a=>verw||stIch((a.createdBy||{}).mail)), an=A.filter(a=>a.status==="angefordert").length;
-    if(A.length) R.push(shZ({t:verw?"Material":"Dein Material",s:[an&&`${an} ${an===1?"Anforderung wartet":"Anforderungen warten"} aufs Bestellen`,(A.length-an)&&`${A.length-an} bestellt, noch nicht da`].filter(Boolean).join(" · "),n:A.length,attr:`data-act="nav" data-v="materialanf"`})); }
+    if(A.length) R.push(shZ({t:verw?"Material":"Dein Material",s:[an&&`${an} ${an===1?"Anforderung wartet":"Anforderungen warten"} aufs Bestellen`,A.filter(a=>a.status==="rueckfrage").length&&`${A.filter(a=>a.status==="rueckfrage").length} mit Rückfrage`,A.filter(a=>a.status==="bestellt").length&&`${A.filter(a=>a.status==="bestellt").length} bestellt, noch nicht da`].filter(Boolean).join(" · "),n:A.length,attr:`data-act="nav" data-v="materialanf"`})); }
   return shKopfH("Für dich")+(R.length?`<div class="sh-gr">${R.join("")}</div>`:`<div class="sh-gr"><p class="sh-leer">Aktuell nichts offen</p></div>`); }
 /* Mehrtägige Termine (Betriebsferien, Urlaub) als Zeitspanne statt nur Starttag (Max 16.12.2026) */
 function shSpanne(e,j){ const ende=new Date(e.bis-(e.ganz?1:0)); if(kalGleich(kalTag(ende),kalTag(e.von))) return "";

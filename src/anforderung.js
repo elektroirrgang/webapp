@@ -3,18 +3,23 @@
    Anforderung: {id, baustelleId ("" = allgemein, z. B. Lager/Werkstatt), eintragId (aus einer Übergabe), pos:[{t,q,u}], notiz,
    status: angefordert → bestellt → da, statusAm, statusVon}. Aus jeder Übergabe mit offenem Material entsteht automatisch eine.
    Bestellen dürfen Chef, Büro und Entwickler; als „da“ markieren darf zusätzlich, wer angefordert hat. */
-const ANF_ST=[["angefordert","Angefordert"],["bestellt","Bestellt"],["da","Da"]];
+/* Status (Max 17.12.2026): dazu Rückfrage (Büro fragt nach, Anforderer antwortet), Abgelehnt (mit Grund) und Bestellt mit Großhändler und Liefertermin */
+const ANF_ST=[["angefordert","Angefordert"],["rueckfrage","Rückfrage"],["bestellt","Bestellt"],["da","Da"],["abgelehnt","Abgelehnt"]];
 const ANF_TXT=Object.fromEntries(ANF_ST);
 const anfVerw=()=>!!(ME.admin||ME.buero);
 const anfFmt=n=>String(Math.round((+n||0)*100)/100).replace(".",",");
 const anfPosText=a=>(a.pos||[]).map(x=>`${anfFmt(x.q)} ${x.u||""} ${x.t}`.replace(/\s+/g," ").trim()).join(", ");
 const anfBau=a=>a.baustelleId&&DB.baustellen&&DB.baustellen.get(a.baustelleId);
 const anfOrt=a=>{ if(a.meldungId&&DB.vorgaenge){ const m=DB.vorgaenge.get(a.meldungId); if(m){ const k=m.kundeId&&typeof kundeOf==="function"&&kundeOf(m.kundeId); return [k&&k.name,typeof mlOrt==="function"&&mlOrt(m)].filter(Boolean).join(" · ")||"Meldung"; } }
-  const b=anfBau(a); return b&&!b.deleted?b.name:"Allgemein (Lager / Werkstatt)"; };
+  const b=anfBau(a); if(b&&!b.deleted) return b.name; const k=a.kundeId&&typeof kundeOf==="function"&&kundeOf(a.kundeId); return k?k.name:"Allgemein (Lager / Werkstatt)"; };
 const anfMeine=a=>!!(a.createdBy&&a.createdBy.mail&&String(a.createdBy.mail).toLowerCase()===String(ME.mail||"").toLowerCase());
 const anfAlle=()=>(DB.anforderungen?[...DB.anforderungen.values()]:[]).filter(a=>!a.deleted&&(a.pos||[]).length);
-const anfOffen=()=>anfAlle().filter(a=>a.status!=="da");
-const anfPill=a=>pill(a.status==="da"?"ok":a.status==="bestellt"?"wip":"open",ANF_TXT[a.status]||"Angefordert");
+const anfOffen=()=>anfAlle().filter(a=>a.status!=="da"&&a.status!=="abgelehnt");
+const anfPill=a=>pill(a.status==="da"?"ok":a.status==="bestellt"?"wip":a.status==="rueckfrage"?"bad":"open",ANF_TXT[a.status]||"Angefordert");
+const ANF_BEI=[["Sonepar","Sonepar"],["EGU","EGU"],["Andere","Anderer Händler"]];
+const anfDatum=d=>{ if(!d) return ""; const t=new Date(d+"T12:00:00"); return isNaN(t)?d:t.toLocaleDateString("de-DE",{weekday:"short",day:"numeric",month:"numeric"}); };
+const ANF_BIS={heute:"Heute",woche:"Diese Woche",ohne:"Ohne Eile"}, ANF_WOHIN={lager:"Ins Lager",baustelle:"Auf die Baustelle",abholen:"Abholen beim Großhändler"};
+const anfBisText=a=>!a.bis?"":ANF_BIS[a.bis.art]?(a.bis.art==="ohne"?"Ohne Eile":`${ANF_BIS[a.bis.art]}${a.bis.datum&&a.bis.art!=="heute"?" ("+anfDatum(a.bis.datum)+")":""}`):a.bis.datum?"bis "+anfDatum(a.bis.datum):"";
 
 /* Übergabe gespeichert ⇒ offene Positionen als Anforderung (solange noch nicht bestellt, wird sie mitgeändert) */
 function anfAusUebergabe(e){
@@ -25,35 +30,43 @@ function anfAusUebergabe(e){
   if(!pos.length) return;
   saveRec("anforderungen",{id:uid(),baustelleId:e.baustelleId||"",eintragId:e.id,pos,notiz:"",status:"angefordert",statusAm:Date.now(),statusVon:who()},true);
 }
-function anfStatus(a,st){
-  if(!a||a.status===st) return; if(st==="bestellt"&&!anfVerw()) return; if(st==="da"&&!anfVerw()&&!anfMeine(a)) return;
-  a.status=st; a.statusAm=Date.now(); a.statusVon=who(); saveRec("anforderungen",a);
+function anfStatus(a,st,x){
+  if(!a||(a.status===st&&!x)) return; if(["bestellt","rueckfrage","abgelehnt"].includes(st)&&!anfVerw()) return; if(st==="da"&&!anfVerw()&&!anfMeine(a)) return;
+  a.status=st; a.statusAm=Date.now(); a.statusVon=who(); if(x&&typeof x==="object") Object.assign(a,x); saveRec("anforderungen",a);
   /* Da ⇒ in der Übergabe abhaken, damit dort nichts mehr offen steht */
   const e=st==="da"&&a.eintragId&&DB.eintraege&&DB.eintraege.get(a.eintragId);
   if(e&&Array.isArray(e.mat)){ let ch=false; e.mat.forEach(x=>{ if(!x.ok&&a.pos.some(p=>String(p.t).trim().toLowerCase()===String(x.t).trim().toLowerCase())){ x.ok=true; x.okVon=who(); ch=true; } });
     if(ch){ e.material=e.mat.filter(z=>!z.ok).map(x=>`${anfFmt(x.q)} ${x.u} ${x.t}`).join("\n"); saveRec("eintraege",e); } }
-  toast(st==="bestellt"?"Als bestellt markiert":st==="da"?"Als da markiert":"Status geändert");
+  toast(st==="bestellt"?"Als bestellt markiert":st==="da"?"Als da markiert":st==="rueckfrage"?"Rückfrage gestellt":st==="abgelehnt"?"Abgelehnt":"Status geändert");
 }
 /* Eine Zeile in Listen. knapp = Dashboard */
 function anfZeile(a,knapp){
-  const v=anfVerw(), wer=a.createdBy&&a.createdBy.name||"", t=a.status==="angefordert"?a.created:a.statusAm;
-  const knopf=a.status==="angefordert"&&v?`<button class="btn-tonal sm" data-act="afSt" data-id="${esc(a.id)}" data-v="bestellt">Bestellt</button>`
-    :a.status==="bestellt"&&(v||anfMeine(a))?`<button class="btn-tonal sm" data-act="afSt" data-id="${esc(a.id)}" data-v="da">Da</button>`:"";
-  return `<div class="li ruhig af-z"><span class="lt"><span class="h">${esc(anfOrt(a))}</span><span class="s">${esc(anfPosText(a))}</span>
-    ${knapp?"":a.notiz?`<span class="s">${esc(a.notiz)}</span>`:""}<span class="st">${anfPill(a)}<span class="af-m">${esc([wer,t&&wann(t)].filter(Boolean).join(" · "))}</span></span></span>${knopf}</div>`;
+  const v=anfVerw(), wer=a.createdBy&&a.createdBy.name||"", t=a.status==="angefordert"?a.created:a.statusAm, id=esc(a.id);
+  const kn=(act,tx,cl)=>`<button class="${cl||"btn-tonal"} sm" data-act="${act}" data-id="${id}">${tx}</button>`;
+  const knopf=a.status==="angefordert"&&v?`<span class="af-kn">${kn("afBest","Bestellt")}${knapp?"":kn("afFrage","Rückfrage","btn-text")+kn("afAb","Ablehnen","btn-text")}</span>`
+    :a.status==="rueckfrage"&&anfMeine(a)?kn("afAntw","Antworten")
+    :a.status==="bestellt"&&(v||anfMeine(a))?`<button class="btn-tonal sm" data-act="afSt" data-id="${id}" data-v="da">Da</button>`:"";
+  const vl=(a.fragen||[]).slice(-2).map(x=>`<span class="s af-vl"><b>${esc(x.art==="frage"?"Rückfrage":"Antwort")}${x.wer&&x.wer.name?" von "+esc(x.wer.name):""}:</b> ${esc(x.t)}</span>`).join("");
+  const be=a.status==="bestellt"&&a.bestellt?[a.bestellt.bei&&"bei "+a.bestellt.bei,a.bestellt.liefer&&"Lieferung "+anfDatum(a.bestellt.liefer)].filter(Boolean).join(" · "):"";
+  const zus=[anfBisText(a),a.wohin&&ANF_WOHIN[a.wohin]].filter(Boolean).join(" · ");
+  /* erkannte Produkte (iPhone-Abgleich): Nummer für die Bestellung gleich dabei */
+  const mitNr=!knapp&&(a.pos||[]).some(x=>x.pn||x.nr), posH=mitNr?(a.pos||[]).map(x=>`<span class="s af-pz">${esc(`${anfFmt(x.q)} ${x.u||""} ${x.t}`.replace(/\s+/g," ").trim())}${x.pn||x.nr?` <span class="af-pnr">· ${esc([x.pn&&x.pn!==x.t?x.pn:"",x.nr].filter(Boolean).join(" · "))}</span>`:""}</span>`).join(""):`<span class="s">${esc(anfPosText(a))}</span>`;
+  return `<div class="li ruhig af-z"><span class="lt"><span class="h">${esc(anfOrt(a))}</span>${posH}
+    ${knapp?"":`${zus?`<span class="s">${esc(zus)}</span>`:""}${a.notiz?`<span class="s">${esc(a.notiz)}</span>`:""}${vl}${a.status==="abgelehnt"&&a.grund?`<span class="s af-vl"><b>Grund:</b> ${esc(a.grund)}</span>`:""}`}<span class="st">${anfPill(a)}${be?`<span class="af-m">${esc(be)}</span>`:""}<span class="af-m">${esc([wer,t&&wann(t)].filter(Boolean).join(" · "))}</span></span></span>${knopf}</div>`;
 }
 function anfListeView(){
   if(typeof fnAn==="function"&&!fnAn("materialanf")) return `<div class="empty">${icon("lager")}<h2>Materialanforderungen sind ausgeschaltet</h2><p>Der Entwickler hat sie für alle ausgeschaltet. Vorhandene Anforderungen bleiben gespeichert.</p></div>`;
   const q=typeof nav!=="undefined"&&nav.v==="materialanf"&&typeof query!=="undefined"?String(query).trim():"";
   const A=anfAlle().filter(a=>!q||suPasst(q,anfPosText(a),anfOrt(a),a.notiz,(a.von||a.createdBy||{}).name)).sort((x,y)=>(y.statusAm||y.created||0)-(x.statusAm||x.created||0)), zwei=Date.now()-14*864e5;
-  const g=st=>A.filter(a=>a.status===st&&(st!=="da"||(a.statusAm||0)>=zwei));
+  const g=st=>A.filter(a=>a.status===st&&(!["da","abgelehnt"].includes(st)||(a.statusAm||0)>=zwei));
   const teil=(st,t)=>{ const L=g(st); return L.length?`<div class="sec-lbl">${t} · ${L.length}</div>${listOf(L.map(a=>anfZeile(a)))}`:""; };
   if(q&&!A.length) return `<p class="meta">Nichts gefunden für „${esc(q)}“.</p>`;
   return `<div class="af-liste">${A.length?"":`<p class="meta">Keine Anforderungen. Material aus den Übergaben landet automatisch hier, Allgemeines (z. B. fürs Lager) über „Anfordern“.</p>`}
-    ${teil("angefordert","Angefordert")}${teil("bestellt","Bestellt")}${teil("da","Da (letzte 14 Tage)")}</div>`;
+    ${teil("rueckfrage","Rückfrage")}${teil("angefordert","Angefordert")}${teil("bestellt","Bestellt")}${teil("da","Da (letzte 14 Tage)")}${teil("abgelehnt","Abgelehnt (letzte 14 Tage)")}</div>`;
 }
 function anfDialog(baustelleId){
   if(typeof fnAn==="function"&&!fnAn("materialanf")){ toast("Materialanforderungen sind ausgeschaltet"); return; }
+  if(anfIos()){ anfDialogIOS(baustelleId); return; }
   const B=(DB.baustellen?[...DB.baustellen.values()]:[]).filter(b=>!b.deleted&&(b.status||"aktiv")!=="fertig").sort((a,b)=>String(a.name).localeCompare(String(b.name),"de"));
   dialog("Material anfordern",`<div class="fg1">${sf("bs","Wofür?",baustelleId||"",[["","Allgemein (Lager / Werkstatt)"],...B.map(b=>[b.id,b.name])],{form:true})}
     ${ta("pos","Was wird gebraucht? (eine Zeile pro Teil)","",{form:true,ph:"z. B.\n50 m NYM-J 3×1,5\n2 Pck Wago 221-413\n1 Rolle Isolierband"})}
@@ -62,7 +75,11 @@ function anfDialog(baustelleId){
 }
 function anfZeileParsen(s){ s=String(s||"").replace(/^[\s\-–•*]+/,"").trim(); if(!s) return null;
   if(typeof matZeile==="function"){ const x=matZeile(s); if(x) return {t:x.t,q:x.q,u:x.u}; }
-  const m=/^(\d+(?:[.,]\d+)?)\s*([a-zäöü²]+\.?)?\s+(.+)$/i.exec(s); return m?{t:m[3],q:parseFloat(m[1].replace(",",".")),u:m[2]||"Stück"}:{t:s,q:1,u:"Stück"}; }
+  /* nur bekannte Einheiten – „1 Abzweigdose AP“ ist 1 Stück Abzweigdose, nicht Einheit „Abzweigdose“ (Max 17.12.2026) */
+  const E=[[/^(stk|st|stück|x|×)\.?$/i,"Stück"],[/^(m|meter|lfm)$/i,"m"],[/^(m²|qm|m2)$/i,"m²"],[/^(pck|pkg|pkt|pack|packung|packungen)\.?$/i,"Packung"],[/^(rolle|rollen|rl)\.?$/i,"Rolle"],[/^(ring|ringe)$/i,"Ring"],[/^(karton|kartons|ktn)\.?$/i,"Karton"],[/^(satz|sätze|set)$/i,"Satz"],[/^(sack|säcke)$/i,"Sack"],[/^paar$/i,"Paar"]];
+  const m=/^(\d+(?:[.,]\d+)?)\s*([a-zäöü²×]+\.?)?\s+(.+)$/i.exec(s); if(!m) return {t:s,q:1,u:"Stück"};
+  const ein=m[2]&&E.find(([re])=>re.test(m[2])); const q=parseFloat(m[1].replace(",","."));
+  return ein?{t:m[3],q,u:ein[1]}:{t:((m[2]||"")+" "+m[3]).trim(),q,u:/nym|nyy|h07|kabel(?!binder|kanal)|leitung|leerrohr/i.test(m[3]+" "+(m[2]||""))?"m":"Stück"}; }
 function anfSpeichern(){
   const raw={}; document.querySelectorAll("#dlg [data-f]").forEach(e=>raw[e.dataset.f]=e.value);
   const pos=String(raw.pos||"").split("\n").map(anfZeileParsen).filter(Boolean);
@@ -113,7 +130,11 @@ function meldungenRoh(){
     if(typeof faellig==="function"){ const t=today(); faellig().filter(p=>p.a&&p.a.naechste&&p.a.naechste<t).slice(0,10).forEach(p=>{ const k=DB.kunden&&DB.kunden.get(p.kundeId);
       P("fae:"+p.id+":"+p.a.naechste,new Date(p.a.naechste+"T08:00:00").getTime(),null,"Wiederholungsprüfung überfällig",`${k?k.name:"Prüfung"} – fällig seit ${p.a.naechste.split("-").reverse().join(".")}`,p.standortId?{v:"standort",id:p.standortId}:null); }); }
   }
-  anfAlle().filter(a=>anfMeine(a)&&a.status!=="angefordert"&&(a.statusAm||0)>=ab&&!mlIch(a.statusVon)).forEach(a=>P("anfst:"+a.id+":"+a.status,a.statusAm,a.statusVon,a.status==="da"?"hat dein Material als da markiert":"hat dein Material bestellt",`${anfOrt(a)}: ${anfPosText(a)}`,{v:"materialanf"}));
+  anfAlle().filter(a=>anfMeine(a)&&a.status!=="angefordert"&&(a.statusAm||0)>=ab&&!mlIch(a.statusVon)).forEach(a=>{ const f=(a.fragen||[]).filter(x=>x.art==="frage").pop();
+    P("anfst:"+a.id+":"+a.status+(a.status==="rueckfrage"?":"+(a.statusAm||0):""),a.statusAm,a.statusVon,a.status==="da"?"hat dein Material als da markiert":a.status==="rueckfrage"?"hat eine Rückfrage zu deinem Material":a.status==="abgelehnt"?"hat deine Materialanforderung abgelehnt":"hat dein Material bestellt",
+      a.status==="rueckfrage"&&f?`${f.t} – ${anfOrt(a)}`:a.status==="abgelehnt"&&a.grund?`${a.grund} – ${anfOrt(a)}`:`${anfOrt(a)}: ${anfPosText(a)}${a.bestellt&&a.bestellt.liefer&&a.status==="bestellt"?" · Lieferung "+anfDatum(a.bestellt.liefer):""}`,{v:"materialanf"}); });
+  if(v) anfAlle().filter(a=>a.status==="angefordert"&&(a.fragen||[]).length&&a.fragen[a.fragen.length-1].art==="antwort"&&(a.fragen[a.fragen.length-1].at||0)>=ab&&!mlIch(a.fragen[a.fragen.length-1].wer)).forEach(a=>{ const x=a.fragen[a.fragen.length-1];
+    P("anfa:"+a.id+":"+x.at,x.at,x.wer,"hat deine Rückfrage beantwortet",`${x.t} – ${anfOrt(a)}`,{v:"materialanf"}); });
   /* Aufträge: mir zugewiesen, neue Notizen an meinen Aufträgen, fürs Büro neue Anfragen */
   alle("vorgaenge").forEach(v=>{ const kd=(v.kundeId&&typeof kundeOf==="function"&&kundeOf(v.kundeId)||{}).name||v.kundeName||"Auftrag", go={v:"auftraege",sel:v.id};
     if(v.typ==="meldung"){ /* Meldung aus einem Rahmenauftrag */
@@ -158,7 +179,7 @@ function mlName(m){ if(!m.von) return "System"; const p=typeof profilVon==="func
 /* Kategorien: am PC als Spalte links, auf iPad und Handy als wischbare Chip-Zeile. „Meldungen“ zeigt die offenen
    Meldungen aus Rahmenaufträgen selbst (antippbar, mit Punkt, wenn es dazu etwas Neues gibt). */
 const ML_KAT=[["alle","Alle"],["meldung","Meldungen"],["auftrag","Aufträge"],["material","Material"],["baustelle","Baustellen"],["pruefung","Prüfungen und Geräte"],["wunsch","Wünsche"]];
-const ML_KAT_VON={mz:"meldung",mn:"meldung",mf:"meldung",vz:"auftrag",vn:"auftrag",va:"auftrag",vok:"auftrag",vab:"auftrag",vt:"auftrag",vx:"auftrag",anf:"material",anfst:"material",ue:"baustelle",no:"baustelle",pr:"pruefung",fae:"pruefung",kal:"pruefung",wu:"wunsch",wus:"wunsch"};
+const ML_KAT_VON={mz:"meldung",mn:"meldung",mf:"meldung",vz:"auftrag",vn:"auftrag",va:"auftrag",vok:"auftrag",vab:"auftrag",vt:"auftrag",vx:"auftrag",anf:"material",anfst:"material",anfa:"material",ue:"baustelle",no:"baustelle",pr:"pruefung",fae:"pruefung",kal:"pruefung",wu:"wunsch",wus:"wunsch"};
 const mlKatVon=id=>ML_KAT_VON[String(id).split(":")[0]]||"alle";
 const mlHatMeldungen=()=>typeof mlFilter==="function"&&!!DB.vorgaenge&&[...DB.vorgaenge.values()].some(v=>v.rahmen&&!v.deleted);
 /* Meldung angetippt ⇒ alles Neue dazu als gelesen */
@@ -406,3 +427,150 @@ function simZeile(){ if(!DB.vorgaenge) return ""; const S=simLesen();
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="simUm"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); if(simLesen()) simEnde(); else simStart(); },true);
 
 (window.SU_LISTE=window.SU_LISTE||{}).materialanf=anfListeView;
+
+/* ===== Status setzen mit Angaben (Max 17.12.2026): Bestellt (Großhändler, Liefertermin), Rückfrage, Ablehnen, Antworten ===== */
+let ANF_AKT=null;
+function anfStDialog(a,art){ if(!a) return; ANF_AKT=a.id; const heute=typeof today==="function"?today():new Date().toISOString().slice(0,10);
+  const kopf=`<p class="meta" style="margin:0 2px 10px">${esc(anfOrt(a))}: ${esc(anfPosText(a))}</p>`;
+  if(art==="best") dialog("Bestellt",kopf+`<div class="fg1">${sf("bei","Bestellt bei",(a.bestellt&&a.bestellt.bei)||"Sonepar",ANF_BEI,{form:true})}${tf("liefer","Liefertermin",(a.bestellt&&a.bestellt.liefer)||"",{form:true,type:"date"})}${ta("bnotiz","Notiz (optional)","",{form:true,ph:"z. B. Teillieferung, Rest kommt nächste Woche"})}</div>`,
+    `<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="afStOk" data-v="best">Bestellt</button>`);
+  else if(art==="frage") dialog("Rückfrage",kopf+`<div class="fg1">${ta("t","Was ist unklar?","",{form:true,ph:"z. B. Welche Farbe? Reicht auch 3×2,5?"})}</div>`,`<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="afStOk" data-v="frage">Fragen</button>`);
+  else if(art==="ab") dialog("Ablehnen",kopf+`<div class="fg1">${ta("t","Grund","",{form:true,ph:"z. B. Haben wir noch im Lager"})}</div>`,`<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text danger" data-act="afStOk" data-v="ab">Ablehnen</button>`);
+  else if(art==="antw"){ const f=(a.fragen||[]).filter(x=>x.art==="frage").pop();
+    dialog("Antworten",kopf+(f?`<p class="meta" style="margin:0 2px 10px"><b>${esc((f.wer&&f.wer.name)||"Büro")}:</b> ${esc(f.t)}</p>`:"")+`<div class="fg1">${ta("t","Deine Antwort","",{form:true})}</div>`,`<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="afStOk" data-v="antw">Senden</button>`); } }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="afBest"],[data-act="afFrage"],[data-act="afAb"],[data-act="afAntw"],[data-act="afStOk"]'); if(!b||!DB.anforderungen) return;
+  e.stopPropagation(); e.preventDefault(); const k=b.dataset.act;
+  if(k!=="afStOk"){ anfStDialog(DB.anforderungen.get(b.dataset.id),{afBest:"best",afFrage:"frage",afAb:"ab",afAntw:"antw"}[k]); return; }
+  const a=DB.anforderungen.get(ANF_AKT); if(!a) return; const raw={}; document.querySelectorAll("#dlg [data-f]").forEach(x=>raw[x.dataset.f]=x.value); const t=String(raw.t||"").trim(), v=b.dataset.v, W=who();
+  if((v==="frage"||v==="antw"||v==="ab")&&!t){ toast(v==="ab"?"Bitte einen Grund eintragen":"Bitte etwas eintragen"); return; }
+  const vl=x=>[...(a.fragen||[]),{art:x,t,wer:W,at:Date.now()}];
+  if(v==="best") anfStatus(a,"bestellt",{bestellt:{bei:raw.bei||"",liefer:raw.liefer||"",notiz:String(raw.bnotiz||"").trim()}});
+  else if(v==="frage") anfStatus(a,"rueckfrage",{fragen:vl("frage")});
+  else if(v==="ab") anfStatus(a,"abgelehnt",{grund:t});
+  else if(v==="antw"){ if(!anfMeine(a)&&!anfVerw()) return; a.fragen=vl("antwort"); a.status="angefordert"; a.statusAm=Date.now(); a.statusVon=W; saveRec("anforderungen",a); toast("Antwort gesendet"); }
+  closeOverlays(); render(); },true);
+
+/* ===== Abgleich mit der Produktdatenbank (Max 17.12.2026) =====
+   Erst die App selbst, ohne KI: Artikel-, Hersteller- und Großhändlernummern, Name, Kategorie und technische Werte (B16, 1-polig, 3×1,5).
+   Was oft angefordert wurde, kommt nach vorn. Bleibt es unklar, fragt Elio im Hintergrund – nur wo auf dem Gerät ein Claude-Key hinterlegt ist. */
+let ANF_PI=null;
+const anfNorm=t=>String(t||"").toLowerCase().replace(/×/g,"x").replace(/(\d)\s*x\s*(\d)/g,"$1x$2").replace(/mm²|mm2/g," ").replace(/[()\[\]"„“]/g," ").replace(/\s+/g," ").trim();
+const ANF_STOP=new Set(["stk","stück","st","m","meter","pck","pack","packung","rolle","rollen","mit","für","und","der","die","das","von","im","in","auf","ca","je","grau","weiß","weiss","schwarz"]);
+function anfProdIndex(){ if(typeof pdAlle!=="function") return []; const sig=typeof pdVersion==="function"?pdVersion()+":"+(typeof PD_ROH!=="undefined"?PD_ROH.length:0):"";
+  if(ANF_PI&&ANF_PI.sig===sig) return ANF_PI.X;
+  const n=new Map(); anfAlle().forEach(a=>(a.pos||[]).forEach(x=>{ if(x.pid) n.set(x.pid,(n.get(x.pid)||0)+1); }));
+  const X=pdAlle().map(p=>{ const e=p.eig||{}, m=p.mat||{}, ex=[];
+    if(e.char&&e.in) ex.push(`${e.char}${e.in}`); if(e.in) ex.push(`${e.in}a`); if(e.pol){ const z=String(e.pol).replace(/p$/i,""); ex.push(`${z}-polig`,`${z}polig`); }
+    const kn=`${p.kat||""} ${p.name||""}`; if(/leitungsschutz|^ls\b|\bls\b/i.test(kn)&&!/fi\/ls|fi-ls/i.test(kn)) ex.push("leitungsschutzschalter ls automat"); if(/fi-ls|fi\/ls/i.test(kn)) ex.push("fi/ls fi-ls"); else if(/\bfi\b|fehlerstrom|rcd/i.test(kn)) ex.push("fi fehlerstrom rcd");
+    const nrs=[p.nr,m.herstellerNr,m.sonepar,...(p.nrn||[]).map(x=>x.nr)].filter(Boolean).map(pdKeyNr).filter(x=>x.length>=4);
+    const bonus=((p.ber||[]).includes("material")?.12:0)+(p.firma||m.firma?.1:0)+((p.nrn||[]).length?.05:0)-(p.ohneNr?.1:0)+Math.min(.2,(n.get(p.id)||0)*.05);
+    return {p,h:" "+anfNorm([p.such||[p.h,p.nr,p.name,p.kat].join(" "),m.name||"",m.listeName||"",...ex].join(" "))+" ",nrs,bonus,oft:n.get(p.id)||0}; });
+  ANF_PI={sig,X}; return X; }
+/* Treffer für eine Zeile: [{p,s}] absteigend; st: "g" erkannt, "o" mehrere passen, "n" nichts */
+function anfAbgleich(text){ const X=anfProdIndex(); if(!X.length) return {st:"n",K:[]};
+  const t=anfNorm(text), roh=t.split(/[\s,;/]+/).filter(Boolean), key=pdKeyNr(text);
+  const tok=roh.filter(w=>!ANF_STOP.has(w)&&(w.length>1||/\d/.test(w))).map(w=>w==="ls"||w==="lss"||w==="automat"?"leitungsschutzschalter":w==="fi"&&!/fi\/ls|fi-ls/.test(t)?"fehlerstrom":w);
+  if(!tok.length) return {st:"n",K:[]};
+  const gew=w=>/\d/.test(w)?2:1, summe=tok.reduce((x,w)=>x+gew(w),0);
+  const L=X.map(x=>{ let s=0; if(key.length>=4&&x.nrs.some(n=>n===key||tok.some(w=>w.length>=4&&pdKeyNr(w)===n))) s=1.5;
+    else { let tr=0; tok.forEach(w=>{ if(w.length<=2?new RegExp(`[\\s/(-]${w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}[\\s/)-]`).test(x.h):x.h.includes(w)) tr+=gew(w); }); s=tr/summe; }
+    return {p:x.p,s:s>0?s+x.bonus*(s>=.5?1:0):0,oft:x.oft}; }).filter(x=>x.s>=.45).sort((a,b)=>b.s-a.s);
+  if(!L.length) return {st:"n",K:[]};
+  const a=L[0], b=L[1]; if(a.s>=1.4||(a.s>=.9&&(!b||b.s<a.s-.15))||(a.s>=.8&&!b)) return {st:"g",K:L.slice(0,8)};
+  return {st:"o",K:L.slice(0,8)}; }
+const anfProdKurz=p=>{ const m=p.mat||{}, n=(p.nrn||[])[0]||(m.sonepar?{bei:"Sonepar",nr:m.sonepar}:null); return [p.h&&p.nr?`${p.h} ${p.nr}`:p.h||"",n?`${n.bei} ${n.nr}`:""].filter(Boolean).join(" · "); };
+/* Elio im Hintergrund: wählt aus den Kandidaten oder sagt „keins“. Antwort als JSON {pid|null} */
+async function anfElioPruefen(z){ const E=window.__elioFrage; if(!E||!E.bereit()) return null;
+  let K=z.K&&z.K.length?z.K:[]; if(K.length<3){ const t=anfNorm(z.t).split(/\s+/).filter(w=>w.length>2&&!ANF_STOP.has(w)); K=anfProdIndex().map(x=>({p:x.p,s:t.filter(w=>x.h.includes(w)).length+x.bonus})).filter(x=>x.s>=1).sort((a,b)=>b.s-a.s).slice(0,25); }
+  if(!K.length) return {pid:null};
+  const liste=K.slice(0,25).map((x,i)=>`${i+1}. ${[x.p.h,x.p.nr,x.p.name,x.p.kat].filter(Boolean).join(" | ")}`).join("\n");
+  const sys="Du gleichst eine Materialanforderung eines Elektrobetriebs mit der Produktdatenbank ab. Antworte NUR mit JSON: {\"nr\": Nummer des passenden Produkts oder null, \"sicher\": true|false}. Wähle nur, wenn das Produkt wirklich gemeint ist (gleiche Werte wie Nennstrom, Charakteristik, Polzahl, Querschnitt). Bei mehreren gleich guten: sicher=false und das wahrscheinlichste.";
+  try{ const txt=await E.frage(sys,`Angefordert: ${z.q} ${z.u} ${z.t}\n\nProdukte:\n${liste}`,120); const j=JSON.parse((String(txt).match(/\{[\s\S]*\}/)||["{}"])[0]);
+    const i=+j.nr; return i>=1&&i<=K.length?{pid:K[i-1].p.id,sicher:!!j.sicher,K}:{pid:null,K}; }catch(e){ return null; } }
+
+/* ===== iPhone: Material anfordern als Irrgang-Blatt (Max 17.12.2026) ===== */
+let ANF_E=null;
+const anfIos=()=>typeof IOS_BLATT!=="undefined"&&IOS_BLATT&&typeof istHandy==="function"&&istHandy()&&typeof blatt2Auf==="function";
+function anfWofuer(){ const E=ANF_E; if(!E) return ""; if(E.bs){ const b=DB.baustellen&&DB.baustellen.get(E.bs); return b?b.name:"Baustelle"; } if(E.kd){ const k=typeof kundeOf==="function"&&kundeOf(E.kd); return k?k.name:"Kunde"; } return "Lager / Werkstatt"; }
+function anfPosZeile(z,i){ const p=z.pid&&typeof pdVon==="function"&&pdVon(z.pid);
+  const st=z.st==="p"?`<i class="af-pk gr2"></i>Elio prüft …`:p?`<i class="af-pk g"></i>${esc(anfProdKurz(p)||p.name)}`:z.st==="o"?`<i class="af-pk o"></i>${z.K.length} passen – antippen zum Wählen`:z.frei?`<i class="af-pk gr2"></i>Als freier Text`:`<i class="af-pk gr2"></i>${z.elioNein?"Elio: nicht in der Produktdatenbank":"Nicht in der Produktdatenbank"}${z.K&&z.K.length?" – antippen für ähnliche":""}`;
+  const bild=p&&typeof pdBild==="function"?pdBild(p,true):z.st==="o"?`<b>${z.K.length}</b>`:"";
+  return `<button type="button" class="ios-r af-pos" data-afi="${i}"><span class="af-q">${esc(anfFmt(z.q))} ${esc(z.u||"")}</span><span class="af-pt"><b>${esc(z.t)}</b><small>${st}</small></span><span class="af-th${p?" pd-bild":""}">${bild}</span></button>`; }
+function anfIosForm(){ const E=ANF_E, chev=icon("chev");
+  return `<div class="fg1 ios-form af-ios">
+    <p class="sup ios-k">Wofür</p><div class="ios-grp"><div class="ios-r" role="button" tabindex="0" data-afx="wofuer"><span>Baustelle / Kunde</span><span class="ios-v"><b class="af-wf">${esc(anfWofuer())}</b>${chev}</span></div></div>
+    <p class="sup ios-k af-anz">Was wird gebraucht${E.pos.length?" · "+E.pos.length:""}</p>
+    <div class="ios-grp af-liste"><div class="af-zeilen">${E.pos.map(anfPosZeile).join("")}</div>
+      <div class="af-ein"><input id="f_afNeu" type="text" autocomplete="off" enterkeyhint="done" placeholder="Teil eintippen, z. B. 50 m NYM-J 3×1,5">
+        ${(window.SpeechRecognition||window.webkitSpeechRecognition)&&typeof kiAufnahme==="function"?`<button type="button" class="af-rk" data-afx="sprechen" aria-label="Sprechen">${icon("mic")}</button>`:""}
+        ${window.__elioFrage&&window.__elioFrage.bereit()?`<button type="button" class="af-rk" data-afx="foto" aria-label="Zettel fotografieren">${icon("cam")}</button><input type="file" accept="image/*" capture="environment" id="afFoto" hidden>`:""}</div></div>
+    <p class="sup ios-fuss af-hin">${window.__elioFrage&&window.__elioFrage.bereit()?"Abgleich mit der Produktdatenbank, Unklares prüft Elio im Hintergrund.":"Abgleich mit der Produktdatenbank. Antippen zum Ändern oder Wählen."}</p>
+    <p class="sup ios-k">Bis wann</p><div class="ios-grp ios-chips"><div class="af-bis">${[["heute","Heute"],["woche","Diese Woche"],["ohne","Ohne Eile"],["datum","Datum …"]].map(([k,t])=>`<button type="button" class="vgd-c" data-afx="bis" data-v="${k}" aria-pressed="${E.bis.art===k}">${k==="datum"&&E.bis.art==="datum"&&E.bis.datum?esc(anfDatum(E.bis.datum)):t}</button>`).join("")}<input type="date" id="afBisD" value="${esc(E.bis.art==="datum"?E.bis.datum||"":"")}" class="af-d"></div></div>
+    <p class="sup ios-k">Lieferung</p><div class="ios-grp"><div class="ios-r" role="button" tabindex="0" data-afx="wohin"><span>Wohin</span><span class="ios-v"><b class="af-wh">${esc(ANF_WOHIN[E.wohin])}</b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.83 15.17 9l1.41-1.41L12 3 7.41 7.59 8.83 9 12 5.83zm0 12.34L8.83 15l-1.41 1.41L12 21l4.59-4.59L15.17 15 12 18.17z"/></svg></span></div>
+      <div class="ios-r ios-ein ios-notiz"><textarea id="f_afNotiz" rows="2" placeholder="Notiz (optional)">${esc(E.notiz||"")}</textarea></div></div></div>`; }
+function anfIosNeu(){ const w=document.querySelector("#dlg .af-zeilen"); if(!w||!ANF_E) return; w.innerHTML=ANF_E.pos.map(anfPosZeile).join(""); const n=document.querySelector("#dlg .af-anz"); if(n) n.textContent=`Was wird gebraucht${ANF_E.pos.length?" · "+ANF_E.pos.length:""}`;
+  const k=document.querySelector("#dlg .bl-ok"); if(k) k.classList.toggle("bereit",ANF_E.pos.length>0||!!String((document.getElementById("f_afNeu")||{}).value||"").trim()); }
+/* neue Zeilen: erst die App, dann (wenn unklar) Elio */
+function anfZeilenDazu(text){ if(!ANF_E) return; const L=(typeof matAusText==="function"?matAusText(text):String(text).split("\n").map(anfZeileParsen)).filter(Boolean);
+  L.forEach(x=>{ const z={id:uid(),t:x.t,q:x.q,u:x.u,K:[]}; const r=anfAbgleich(x.t); z.K=r.K; z.st=r.st; if(r.st==="g"){ z.pid=r.K[0].p.id; } ANF_E.pos.push(z); if(r.st!=="g") anfZeileElio(z); });
+  anfIosNeu(); }
+function anfZeileElio(z){ const E=window.__elioFrage; if(!E||!E.bereit()) return; z.st0=z.st; z.st="p"; anfElioPruefen(z).then(r=>{ if(!ANF_E||!ANF_E.pos.includes(z)||z.pid||z.frei){ return; }
+    if(r&&r.K&&r.K.length&&!z.K.length) z.K=r.K; if(r&&r.pid){ if(r.sicher){ z.pid=r.pid; z.st="g"; } else { z.st="o"; z.K=[...z.K.filter(x=>x.p.id===r.pid),...z.K.filter(x=>x.p.id!==r.pid)]; z.elio=r.pid; } } else if(r&&z.st0!=="o"){ z.st="n"; z.elioNein=true; } else z.st=z.st0; anfIosNeu(); }).catch(()=>{ z.st=z.st0; anfIosNeu(); }); }
+function anfDialogIOS(baustelleId){ ANF_E={bs:baustelleId||"",kd:"",pos:[],bis:{art:"woche"},wohin:"lager",notiz:""}; if(typeof pdLaden==="function") pdLaden().then(()=>{ ANF_PI=null; });
+  dialog("Material anfordern",anfIosForm(),`<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="afIosOk">Anfordern</button>`,{blatt:true}); anfIosNeu(); }
+/* Zeile antippen: zweites Blatt mit Menge/Einheit/Bezeichnung, passenden Produkten, Suche */
+function anfPosBlatt(i){ const z=ANF_E&&ANF_E.pos[i]; if(!z) return; const vorher=JSON.stringify(z);
+  const prodZ=(x,wahl)=>`<button type="button" class="ios-r ios-wahl af-pw" data-pid="${esc(x.p.id)}" aria-pressed="${z.pid===x.p.id}"><span class="af-th pd-bild">${typeof pdBild==="function"?pdBild(x.p,true):""}</span><span class="ios-pn"><b>${esc([x.p.h,x.p.nr].filter(Boolean).join(" ")||x.p.name)}${x.p.id===z.elio?` <span class="af-tag">Elio</span>`:x.oft>1?` <span class="af-tag">oft angefordert</span>`:""}</b><small>${esc([x.p.nr?x.p.name:"",anfProdKurz(x.p).replace(/^[^·]*·\s*/,"")].filter(Boolean).join(" · ")||x.p.kat||"")}</small></span><span class="ios-pkt"></span></button>`;
+  const liste=q=>{ const K=q?anfAbgleich(q).K:z.K; return K.length?K.map(x=>prodZ(x)).join(""):`<p class="sup" style="margin:12px 16px">${q?"Nichts gefunden":"Kein passendes Produkt gefunden"}</p>`; };
+  blatt2Auf(z.t||"Position",`<div class="ios-grp"><div class="ios-r ios-ein af-2"><input id="af2Q" type="text" inputmode="decimal" value="${esc(anfFmt(z.q))}" aria-label="Menge"><input id="af2U" type="text" value="${esc(z.u||"")}" aria-label="Einheit"></div>
+      <div class="ios-r ios-ein"><input id="af2T" type="text" value="${esc(z.t)}" placeholder="Bezeichnung" aria-label="Bezeichnung"></div></div>
+    <div class="ios-grp" style="margin-top:14px"><label class="ios-r ios-an"><span>Suche:</span><input id="af2S" type="text" autocomplete="off" placeholder="in der Produktdatenbank"></label></div>
+    <p class="sup ios-k">${z.elio?"Elio schlägt vor":"Passende Produkte"}</p><div class="ios-grp ios-mitl af-pl">${liste("")}</div>
+    <p class="sup ios-k">Nicht dabei</p><div class="ios-grp"><button type="button" class="ios-r af-frei" data-af2="frei"><span class="af-rot">So lassen, als freier Text</span></button><button type="button" class="ios-r" data-af2="weg"><span class="af-rot">Position entfernen</span></button></div>`,"Übernehmen",
+    ()=>{ const q=document.getElementById("af2Q"), u=document.getElementById("af2U"), t=document.getElementById("af2T"); },()=>{ const o=JSON.parse(vorher); Object.keys(z).forEach(k=>delete z[k]); Object.assign(z,o); anfIosNeu(); });
+  const b2=document.querySelector(".blatt2"), lesen=()=>{ const q=document.getElementById("af2Q"), u=document.getElementById("af2U"), t=document.getElementById("af2T");
+    if(q){ const n=parseFloat(String(q.value).replace(",",".")); if(n>0) z.q=n; } if(u) z.u=u.value.trim()||z.u; if(t&&t.value.trim()&&t.value.trim()!==z.t){ z.t=t.value.trim(); if(!z.pid){ const r=anfAbgleich(z.t); z.K=r.K; z.st=r.st; } } anfIosNeu(); };
+  b2.addEventListener("input",ev=>{ if(ev.target.id==="af2S") b2.querySelector(".af-pl").innerHTML=liste(ev.target.value.trim()); else lesen(); });
+  b2.addEventListener("click",ev=>{ const w=ev.target.closest("[data-pid]"), f=ev.target.closest("[data-af2]"); if(!w&&!f) return; ev.stopPropagation(); lesen();
+    if(w){ z.pid=w.dataset.pid; z.frei=false; z.st="g"; const s=document.getElementById("af2S"); if(s&&s.value.trim()&&!z.K.some(x=>x.p.id===z.pid)){ const p=pdVon(z.pid); if(p) z.K=[{p,s:1,oft:0},...z.K]; } }
+    else if(f.dataset.af2==="frei"){ z.pid=null; z.frei=true; z.st="n"; } else if(f.dataset.af2==="weg"){ ANF_E.pos.splice(ANF_E.pos.indexOf(z),1); }
+    blatt2Zu(); anfIosNeu(); }); }
+/* Wofür: Lager, Baustellen, Kunden – zweites Blatt mit Suche */
+function anfWofuerBlatt(){ const E=ANF_E; const B=(DB.baustellen?[...DB.baustellen.values()]:[]).filter(b=>!b.deleted&&(b.status||"aktiv")!=="fertig").sort((a,b)=>String(a.name).localeCompare(String(b.name),"de"));
+  const K=typeof live==="function"&&DB.kunden?live("kunden").filter(k=>k&&k.name).sort((a,b)=>a.name.localeCompare(b.name,"de")):[];
+  const zl=(art,id,t,u,an)=>`<button type="button" class="ios-r ios-wahl" data-wf="${art}:${esc(id)}" aria-pressed="${an}"><span class="ios-pn"><b>${esc(t)}</b>${u?`<small>${esc(u)}</small>`:""}</span><span class="ios-pkt"></span></button>`;
+  const liste=q=>{ q=String(q||"").toLowerCase().trim(); const b=B.filter(x=>!q||String(x.name).toLowerCase().includes(q)), k=K.filter(x=>q&&(x.name+" "+(x.ort||"")+" "+(x.strasse||"")).toLowerCase().includes(q)).slice(0,40);
+    return `${q?"":`<div class="ios-grp">${zl("lager","","Lager / Werkstatt","Allgemein, für keine bestimmte Baustelle",!E.bs&&!E.kd)}</div>`}
+      ${b.length?`<p class="sup ios-k">Baustellen</p><div class="ios-grp ios-mitl">${b.map(x=>zl("bs",x.id,x.name,"",E.bs===x.id)).join("")}</div>`:""}
+      ${k.length?`<p class="sup ios-k">Kunden</p><div class="ios-grp ios-mitl">${k.map(x=>zl("kd",x.id,x.name,typeof adrText==="function"?adrText(x):"",E.kd===x.id)).join("")}</div>`:q?"":`<p class="sup ios-fuss">Kunden über die Suche finden.</p>`}${q&&!b.length&&!k.length?`<p class="sup" style="margin:12px 16px">Nichts gefunden</p>`:""}`; };
+  blatt2Auf("Wofür",`<div class="ios-grp"><label class="ios-r ios-an"><span>Suche:</span><input id="afWfS" type="text" autocomplete="off" placeholder="Baustelle oder Kunde"></label></div><div class="af-wfl">${liste("")}</div>`,"Fertig",null,null);
+  const b2=document.querySelector(".blatt2"), s2=document.getElementById("afWfS"); s2.addEventListener("input",()=>{ b2.querySelector(".af-wfl").innerHTML=liste(s2.value); });
+  b2.addEventListener("click",ev=>{ const w=ev.target.closest("[data-wf]"); if(!w) return; ev.stopPropagation(); const [art,id]=w.dataset.wf.split(/:(.*)/s); E.bs=art==="bs"?id:""; E.kd=art==="kd"?id:"";
+    if(art==="bs"&&E.wohin==="lager") E.wohin="baustelle"; blatt2Zu(); const t=document.querySelector("#dlg .af-wf"); if(t) t.textContent=anfWofuer(); const h=document.querySelector("#dlg .af-wh"); if(h) h.textContent=ANF_WOHIN[E.wohin]; }); }
+/* Zettel fotografieren: Elio liest die Positionen ab */
+async function anfFotoLesen(f){ const E=window.__elioFrage; if(!E||!E.bereit()||!f) return; const t=toast("Elio liest den Zettel …");
+  try{ const b64=await new Promise((ok,no)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result).split(",")[1]); r.onerror=no; r.readAsDataURL(f); });
+    const txt=await E.frage("Lies die Materialliste vom Foto (Zettel, Lieferschein, Notiz eines Elektrikers). Gib NUR die Positionen zurück, eine pro Zeile im Format „Menge Einheit Bezeichnung“, z. B. „50 m NYM-J 3×1,5“. Nichts erfinden, Unleserliches weglassen.",
+      [{type:"image",source:{type:"base64",media_type:f.type||"image/jpeg",data:b64}},{type:"text",text:"Positionen:"}],700);
+    const L=String(txt||"").split("\n").map(x=>x.replace(/^[\s\-–•*\d.)]+(?=\d)/,"").trim()).filter(x=>x&&!/^positionen/i.test(x)); if(!L.length){ toast("Auf dem Foto keine Positionen erkannt"); return; } anfZeilenDazu(L.join("\n")); toast(`${L.length} Position${L.length>1?"en":""} vom Zettel übernommen`); }
+  catch(e){ toast("Elio konnte den Zettel nicht lesen"); } }
+function anfIosSpeichern(){ const E=ANF_E; if(!E) return; const ein=document.getElementById("f_afNeu"); if(ein&&ein.value.trim()){ anfZeilenDazu(ein.value); ein.value=""; }
+  if(!E.pos.length){ toast("Bitte mindestens ein Teil eintragen"); return; } const no=document.getElementById("f_afNotiz"); E.notiz=no?no.value.trim():E.notiz;
+  const heute=typeof today==="function"?today():new Date().toISOString().slice(0,10), d=new Date(heute+"T12:00:00"); let bis={art:E.bis.art};
+  if(E.bis.art==="heute") bis.datum=heute; else if(E.bis.art==="woche"){ const f=new Date(d); f.setDate(d.getDate()+((5-d.getDay()+7)%7)); bis.datum=f.toISOString().slice(0,10); } else if(E.bis.art==="datum"){ if(!E.bis.datum){ toast("Bitte ein Datum wählen"); return; } bis.datum=E.bis.datum; }
+  const pos=E.pos.map(z=>{ const p=z.pid&&typeof pdVon==="function"&&pdVon(z.pid), o={t:z.t,q:z.q,u:z.u||"Stück"}; if(p){ o.pid=p.id; o.pn=[p.h,p.nr].filter(Boolean).join(" ")||p.name; const n=(p.nrn||[])[0]||((p.mat||{}).sonepar?{bei:"Sonepar",nr:p.mat.sonepar}:null); if(n) o.nr=`${n.bei} ${n.nr}`; } return o; });
+  saveRec("anforderungen",{id:uid(),baustelleId:E.bs||"",kundeId:E.kd||"",eintragId:"",pos,notiz:E.notiz||"",bis,wohin:E.wohin,status:"angefordert",statusAm:Date.now(),statusVon:who()},true);
+  ANF_E=null; closeOverlays(); render(); toast("Angefordert – Chef und Büro sehen es in der Übersicht"); }
+document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target&&e.target.id==="f_afNeu"){ e.preventDefault(); const v=e.target.value.trim(); if(v){ anfZeilenDazu(v); e.target.value=""; } } });
+document.addEventListener("input",e=>{ if(e.target&&e.target.id==="f_afNeu") setTimeout(anfIosNeu,0); });
+document.addEventListener("change",e=>{ if(!ANF_E) return; if(e.target.id==="afBisD"){ ANF_E.bis={art:"datum",datum:e.target.value}; const w=document.querySelector("#dlg .af-bis"); if(w) w.querySelectorAll("[data-afx]").forEach(x=>{ x.setAttribute("aria-pressed",String(x.dataset.v==="datum")); if(x.dataset.v==="datum") x.textContent=e.target.value?anfDatum(e.target.value):"Datum …"; }); }
+  if(e.target.id==="afFoto"&&e.target.files&&e.target.files[0]){ anfFotoLesen(e.target.files[0]); e.target.value=""; } });
+document.addEventListener("click",e=>{ if(!ANF_E||!e.target.closest) return; const ok=e.target.closest('[data-act="afIosOk"]'); if(ok){ e.stopPropagation(); e.preventDefault(); anfIosSpeichern(); return; }
+  const b=e.target.closest("#dlg .af-ios [data-afx],#dlg .af-ios [data-afi]"); if(!b) return; e.stopPropagation(); e.preventDefault();
+  if(b.dataset.afi!=null){ anfPosBlatt(+b.dataset.afi); return; }
+  const k=b.dataset.afx;
+  if(k==="wofuer") anfWofuerBlatt();
+  else if(k==="wohin") iosMenu(b.getBoundingClientRect(),Object.entries(ANF_WOHIN).map(([v,t])=>({t,an:ANF_E.wohin===v,fn:()=>{ ANF_E.wohin=v; const h=document.querySelector("#dlg .af-wh"); if(h) h.textContent=t; }})));
+  else if(k==="bis"){ const v=b.dataset.v; if(v==="datum"){ const d=document.getElementById("afBisD"); if(d){ try{ d.showPicker(); }catch(_){ d.focus(); d.click(); } } return; } ANF_E.bis={art:v}; b.parentElement.querySelectorAll("[data-afx]").forEach(x=>{ x.setAttribute("aria-pressed",String(x===b)); if(x.dataset.v==="datum") x.textContent="Datum …"; }); }
+  else if(k==="sprechen") kiAufnahme({titel:"Material sagen",tipp:"z. B. „50 Meter NYM 3×1,5, zwei Packungen Wago 221-413“",fertig:t=>{ const L=String(t||"").replace(/\s+(und|dann|außerdem)\s+(?=\d|ein|zwei|drei|vier|fünf|zehn)/gi,"\n").replace(/,\s*/g,"\n"); anfZeilenDazu(L); }});
+  else if(k==="foto"){ const f=document.getElementById("afFoto"); if(f) f.click(); } },true);

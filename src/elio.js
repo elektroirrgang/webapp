@@ -341,6 +341,10 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
      je KI gibt es einen Übersetzer. Neue KI (nexilo, lokal) = nur einen Anschluss ergänzen. */
   function elioAnschluss(){ return ELIO.modell==="lokal"?"openai":"claude"; }
   async function elioModellRuf(an,o){ return an==="openai"?elioOaiRuf(o):elioClaudeRuf(o); }
+  /* Kurze Hintergrund-Frage an Elio für andere Teile der App (Max 17.12.2026: Material mit der Produktdatenbank abgleichen) – nur mit eigenem Claude-Key auf diesem Gerät */
+  window.__elioFrage={bereit:()=>ELIO.modell==="claude"&&!!elioClaudeKey(),
+    async frage(system,inhalt,max){ const {inhalt:o}=await elioClaudeRuf({system,messages:[{role:"user",content:inhalt}],tools:[],max_tokens:max||900,signal:AbortSignal.timeout?AbortSignal.timeout(45000):undefined});
+      return (o||[]).filter(x=>x.type==="text").map(x=>x.text).join(""); } };
   async function elioClaudeRuf({system,messages,tools,max_tokens,signal}){ const key=elioClaudeKey(); if(!key) throw {message:"Kein Claude-Key hinterlegt."};
     const ruf=mitAufwand=>fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal:signal||(ELIO._abbr&&ELIO._abbr.signal),headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
         body:JSON.stringify({model:elioClaudeModel(),max_tokens,system,messages,...(tools.length?{tools}:{}),...(mitAufwand?{output_config:{effort:elioAufwand()}}:{})})});
