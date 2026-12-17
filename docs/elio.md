@@ -380,3 +380,4 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - 1.97.613: Kalender am iPhone wie Apple (Variante A) (Max 17.12.2026).
 - 1.97.614: Benachrichtigungen am iPhone als Postfach mit Wischen (Anheften/Archivieren/Löschen) (Max 17.12.2026).
 - 1.97.615: Kontaktliste am iPhone in grauen Gruppen (Variante B) (Max 17.12.2026).
+- 1.97.616: Messgeräte am iPhone in grauen Gruppen mit Plaketten (Max 17.12.2026).

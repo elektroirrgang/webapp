@@ -4154,4 +4154,5 @@ img.kd-logo{width:22px;height:22px;border-radius:50%;object-fit:cover;display:bl
 .kdl-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.kdl-t b{font-weight:500;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kdl-t small{font-size:13.5px;color:var(--on-sv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kdl-tel{width:38px;height:38px;border-radius:50%;border:0;background:color-mix(in srgb,var(--on-surface) 8%,transparent);display:grid;place-items:center;color:var(--on-surface);flex:none;padding:0}
 .kdl-tel .ic{width:20px;height:20px}
+.ger-z .av{border-radius:12px!important}.ger-pl{display:flex;margin-top:5px}
 .kdl-ch{display:grid;opacity:.45;flex:none}.kdl-ch .ic{width:20px;height:20px}
