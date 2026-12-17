@@ -242,6 +242,8 @@ body.has-nav .fab{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 #dlg.blatt{left:0!important;right:0;top:auto!important;bottom:0;transform:none!important;width:100%!important;max-width:none!important;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px)!important;border-radius:28px 28px 0 0!important;padding:0 16px calc(16px + env(safe-area-inset-bottom,0px))!important;background:var(--surface,#131314)!important;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;box-shadow:0 -10px 36px rgba(0,0,0,.4)!important;animation:blattAuf .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes blattAuf{from{transform:translateY(40%)!important;opacity:.4}to{transform:none;opacity:1}}
 #dlg.blatt>h2{display:none}
+#dlg.blatt.tast{border-radius:28px 28px 0 0!important;padding-bottom:12px!important;animation:none;transition:transform .25s cubic-bezier(.2,.8,.2,1),height .25s cubic-bezier(.2,.8,.2,1)}
+html:has(#dlg.blatt:not([hidden])){overflow:hidden}
 #dlg.blatt .bl-kopf{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:8px;margin:0 -16px 4px;padding:22px 16px 8px;background:var(--surface,#131314)}
 #dlg.blatt .bl-griff{position:absolute;top:8px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:color-mix(in srgb,var(--on-surface) 28%,transparent)}
 #dlg.blatt .bl-kopf b{text-align:center;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
