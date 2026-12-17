@@ -341,3 +341,4 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - 17.12.2026 (1.97.574): Leiste unten (Hinweise, „Update verfügbar“) nach Variante B (`elioSnackPlatz`): gleiche Höhe wie der schwebende Knopf rechts (Elio/System-„+“), genauso hoch, vom linken Rand (PC: neben der Seitenleiste, höchstens 640 px breit) bis kurz vor den Knopf. Ohne Knopf: Handy über dem Dock, PC/iPad unten rechts.
 - 1.97.575 (17.12.2026): iPhone – alle restlichen Fenster als Irrgang-Blatt (blattAuto, Übersicht + Baustelle), Anrufen-Auswahl bei mehreren Nummern, Reihenfolge der Leiste mit Griff.
 - 1.97.576 (17.12.2026): iPhone – Blätter ohne Eingabefeld nur so hoch wie der Inhalt.
+- 1.97.577 (17.12.2026): Textgröße mit Schieberegler wie bei Apple, 7 Stufen, Normal genau in der Mitte, Vorschau im Fenster.

@@ -237,9 +237,10 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
    · Speicher auf diesem Gerät (anzeigen, sichere Kopien aufräumen) · Stand Kundenordner (nur Chef/Entwickler) */
 Object.assign(IC,{einTxt:IC.einTxt||"M9 4v3h5v12h3V7h5V4H9zm-6 8h3v7h3v-7h3V9H3v3z",einSp:IC.einSp||"M2 20h20v-4H2v4zm2-3h2v2H4v-2zM2 4v4h20V4H2zm4 3H4V5h2v2zm-4 7h20v-4H2v4zm2-3h2v2H4v-2z",
   einStart:IC.einStart||"M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z"});
-const TXT_GR=[["normal","Normal",1],["gross","Groß",1.12],["sehrgross","Sehr groß",1.25]];
+/* Textgröße in 7 Stufen mit Schieberegler wie bei Apple (Max 17.12.2026); alte Werte normal/gross/sehrgross bleiben gültig */
+const TXT_GR=[["k3","Sehr klein",.85],["k2","Kleiner",.9],["k1","Klein",.95],["normal","Normal",1],["gross","Groß",1.08],["g2","Größer",1.16],["sehrgross","Sehr groß",1.25]];   /* Normal genau in der Mitte (Max 17.12.2026) */
 const txtGr=()=>{ try{ return localStorage.getItem("irrgang_text")||"normal"; }catch(e){ return "normal"; } };
-function txtAnwenden(){ const f=(TXT_GR.find(x=>x[0]===txtGr())||TXT_GR[0])[2]; document.documentElement.style.zoom=f===1?"":String(f); }
+function txtAnwenden(){ const f=(TXT_GR.find(x=>x[0]===txtGr())||TXT_GR[3])[2]; document.documentElement.style.zoom=f===1?"":String(f); }
 txtAnwenden();
 const einTop=()=>typeof topdest==="function"?topdest():typeof TOPDEST!=="undefined"?TOPDEST:[];
 /* ===== Letzte Ansicht merken (05.11.2026): nach Update, Neuladen oder App-Neustart wieder dort weitermachen, wo man war =====
@@ -328,7 +329,7 @@ document.addEventListener("click",e=>{ const lg=e.target.closest&&e.target.close
   if(a==="lstEOk"){ leisteSpeichern(L.map(d=>d[0])); leisteEditZu(); render(); toast("Reihenfolge gespeichert"); return; } },true);
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&LST_EDIT) leisteEditZu(); });
 function darstellungZeilen(){ const T=einTop(), st=T.find(x=>x[0]===META.startV)||T[0];
-  return einZ("einStartDlg","einStart","Start mit",st?st[1]:"")+einZ("lstDlg","menu","Reihenfolge der Leiste",leisteOrdnen(einTop()).map(d=>d[1]).join(" · "))+einZ("einTextDlg","einTxt","Textgröße",(TXT_GR.find(x=>x[0]===txtGr())||TXT_GR[0])[1]+" · für alle Apps auf diesem Gerät"); }
+  return einZ("einStartDlg","einStart","Start mit",st?st[1]:"")+einZ("lstDlg","menu","Reihenfolge der Leiste",leisteOrdnen(einTop()).map(d=>d[1]).join(" · "))+einZ("einTextDlg","einTxt","Textgröße",(TXT_GR.find(x=>x[0]===txtGr())||TXT_GR[3])[1]+" · für alle Apps auf diesem Gerät"); }
 function geraetZeilen(mitPush){ return (mitPush&&typeof mlGeraetZeile==="function"&&ME.mail?mlGeraetZeile():"")+einZ("nav:speicher","einSp","Speicher auf diesem Gerät","Belegung anzeigen und aufräumen"); }
 /* Apps-Liste in den Einstellungen – in allen vier Apps gleich, mit den echten App-Symbolen (Max 02.12.2026: „alle vier Apps gleich“) */
 const APP_LISTE=[["uebersicht","Übersicht","Start, Aufträge, Kunden und Kalender","../uebersicht/","<!--ICON_START-->"],["evse","EVSE","Prüfung von Wallboxen und Ladesäulen","../evse/","<!--ICON_EVSE-->"],
@@ -388,7 +389,11 @@ document.addEventListener("click",async e=>{ const b=e.target.closest&&e.target.
   if(!["einStartDlg","einStart","einTextDlg","einText","einSpeicher","einAufr","kdoStand","kdoWeiter","kdoWeb"].includes(a)) return; e.stopPropagation(); e.preventDefault();
   if(a==="einStartDlg"){ const T=einTop(); dialog("Start mit",`<p class="meta" style="margin:0 0 12px">Mit dieser Seite öffnet die App auf diesem Gerät.</p>${einChips("einStart",T.map(x=>[x[0],x[1]]),META.startV||T[0][0])}`,`<span style="flex:1"></span><button class="btn-text" data-act="cancel">Fertig</button>`); }
   else if(a==="einStart"){ META.startV=b.dataset.v; metaSave(); b.parentElement.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c===b))); render(); }
-  else if(a==="einTextDlg") dialog("Textgröße",`<p class="meta" style="margin:0 0 12px">Gilt für alle Apps auf diesem Gerät.</p>${einChips("einText",TXT_GR.map(x=>[x[0],x[1]]),txtGr())}`,`<span style="flex:1"></span><button class="btn-text" data-act="cancel">Fertig</button>`);
+  else if(a==="einTextDlg"){ const j=TXT_GR.findIndex(x=>x[0]===txtGr()), i=j<0?3:j;
+    dialog("Textgröße",`<div class="txt-w"><div class="txt-vor" id="txtVor"><b>So sieht Text aus</b><span>Kunden, Aufträge und Termine erscheinen in dieser Größe. Zieh den Regler, bis du alles bequem lesen kannst.</span></div>
+      <div class="txt-gr"><span class="txt-a k" aria-hidden="true">A</span><input type="range" id="txtR" min="0" max="${TXT_GR.length-1}" step="1" value="${i}" aria-label="Textgröße" style="--n:${TXT_GR.length-1}"><span class="txt-a g" aria-hidden="true">A</span></div>
+      <p class="txt-name" id="txtN">${esc(TXT_GR[i][1])}</p><p class="meta txt-hin">Gilt für alle Apps auf diesem Gerät.</p></div>`,`<span style="flex:1"></span><button class="btn-text" data-act="cancel">Fertig</button>`,{blatt:true,mittel:true});
+    txtReglerVor(i); }
   else if(a==="einText"){ try{ localStorage.setItem("irrgang_text",b.dataset.v); }catch(_){} txtAnwenden(); b.parentElement.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c===b))); render(); }
   else if(a==="einSpeicher") einSpeicher();
   else if(a==="einAufr") einAufraeumen();
@@ -398,6 +403,12 @@ document.addEventListener("click",async e=>{ const b=e.target.closest&&e.target.
   else if(a==="kdoWeb"){ const w=window.open("about:blank","_blank"); try{ await syncRoot(); const id=(await folderId(KD_WURZEL,BIB.kunden)).split("/items/")[1], it=await gj(`/drives/${kdDrive()}/items/${id}`); if(w) w.location.href=it.webUrl; }catch(_){ if(w) w.close(); toast("SharePoint ist gerade nicht erreichbar"); } }
 },true);
 window.addEventListener("storage",e=>{ if(e.key==="irrgang_text") txtAnwenden(); });
+/* Regler: Vorschau im Fenster wächst beim Ziehen mit, die ganze App erst beim Loslassen (sonst springt das Fenster unter dem Finger) */
+function txtReglerVor(i){ const g=(TXT_GR.find(x=>x[0]===txtGr())||TXT_GR[3])[2], v=document.getElementById("txtVor"), n=document.getElementById("txtN"), r=document.getElementById("txtR"); if(!TXT_GR[i]) return;
+  if(v) v.style.zoom=String(TXT_GR[i][2]/g); if(n) n.textContent=TXT_GR[i][1]; if(r) r.style.setProperty("--p",(i/(TXT_GR.length-1)*100)+"%"); }
+document.addEventListener("input",e=>{ if(e.target&&e.target.id==="txtR") txtReglerVor(+e.target.value); });
+document.addEventListener("change",e=>{ if(!(e.target&&e.target.id==="txtR")) return; const x=TXT_GR[+e.target.value]; if(!x) return;
+  try{ localStorage.setItem("irrgang_text",x[0]); }catch(_){} txtAnwenden(); txtReglerVor(+e.target.value); if(typeof render==="function") render(); });
 
 /* ===== Unterseiten der Konto-Seite – jede App setzt sie über KONTO_SEITEN in render() ein ===== */
 let SP_STAND=null;
