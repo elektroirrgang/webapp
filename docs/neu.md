@@ -7,6 +7,7 @@ PFLICHT bei JEDER Auslieferung (tools/build.py bricht sonst ab): oben eine Zeile
 - Nach größeren Umbauten über mehrere Versionen: eine zusammenfassende Zeile, keine Einzelschritte.
 Keine Entwickler-Details (Dateinamen, Funktionsnamen). Format: `- Version · Datum · Titel | Erklärung in ein, zwei Sätzen` (Erklärung erscheint beim Antippen)
 
+- 1.97.610 · 17.12.2026 · Wünsche und Feedback neu – als Blatt | Oben drei Kacheln: Idee, Fehler oder Lob. Darunter die meistgewünschten Einträge mit Daumen hoch oder runter, und was dank euch schon umgesetzt wurde. Nach dem Absenden geht dein Eintrag direkt an die Entwickler.
 - 1.97.609 · 17.12.2026 · Behobene Fehler der letzten Tage nachgetragen | In „Neu in der App“ stehen jetzt auch die wichtigsten Fehler, die seit dem 15.12. behoben wurden – erkennbar am grünen Punkt.
 - 1.97.608 · 17.12.2026 · „Neu in der App“ wird jetzt bei jeder neuen Version gepflegt | Jede neue Version bekommt hier eine Zeile – neue Funktionen und behobene Fehler. Behobene Fehler erkennst du am grünen Punkt.
 - 1.97.607 · 17.12.2026 · „Neu in der App“ und „Wie weit sind die Apps?“ als Blatt | Beide Listen öffnen jetzt als Blatt von unten, als Zeitleiste. Jeder Eintrag lässt sich antippen und zeigt dann, was genau dahintersteckt.
