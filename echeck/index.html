@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.600">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.601">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -5155,6 +5155,7 @@ img.kd-logo{width:22px;height:22px;border-radius:50%;object-fit:cover;display:bl
 .kvb .kv-tag{margin:14px 6px 6px;font-size:13px;font-weight:600;color:var(--on-sv)}
 .kvb .kdb-leer{margin:12px 6px;font-size:14px;color:var(--on-sv)}
 #dlg .bl-ok.kv-plus{background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314))!important;color:var(--on-surface)!important}
+.kdi-teil .kvb .kv-tag{margin:18px 6px 8px}.kdi-teil .kvb .kv-tag+.ios-grp{margin-top:0}.kdi-teil .kvb .kv-chips{margin-top:4px}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
@@ -10427,11 +10428,17 @@ document.addEventListener("click",e=>{ if(Date.now()-kdLpZeit<500&&e.target.clos
 /* ===== Kundenseite am iPhone wie Apple-Kontakte (Max 17.12.2026, Variante A) =====
    Kopf mit Symbol und Name, vier Aktionen, Gruppen Kontakt · Adresse (mit Karte) · Ansprechpartner · Bereiche · Notiz.
    Bereiche (Anlagen, Baustellen, Standorte, Dokumente, Verteiler) öffnen eine eigene Seite (nav.teil). */
-const kdIos=()=>typeof IOS_BLATT!=="undefined"&&IOS_BLATT&&typeof istHandy==="function"&&istHandy()&&typeof go==="function";
-const KD_TEILE={anlagen:"Anlagen",baustellen:"Baustellen und Prüfungen",standorte:"Standorte",dokumente:"Dokumente und Fotos",verteiler:"Verteiler"};
+/* Neue Kundenseite am Handy: iPhone UND Samsung (Max 17.12.2026). Bereiche öffnen am iPhone als Blatt, am Samsung als eigene Seite (Variante A) */
+const kdBlattIOS=()=>typeof IOS_BLATT!=="undefined"&&IOS_BLATT;
+const kdIos=()=>(kdBlattIOS()||/Android/i.test(navigator.userAgent||""))&&typeof istHandy==="function"&&istHandy()&&typeof go==="function";
+const KD_TEILE={anlagen:"Anlagen",baustellen:"Baustellen und Prüfungen",standorte:"Standorte",dokumente:"Dokumente und Fotos",verteiler:"Verteiler","anl-masch":"Maschinen","anl-vt":"Verteiler","anl-geb":"Gebäude",verlauf:"Verlauf"};
 function kdSeiteIOS(r,kind,block,ss){ const T=kind==="kunden"?telefoneVon(r):(r.tel?[{art:"Telefon vor Ort",nr:r.tel}]:[]), adr=adrText(r), id=esc(r.id), chev=icon("chev");
   const teil=nav.teil&&KD_TEILE[nav.teil]?nav.teil:"";
-  if(teil){ const B=kdTeilHtml(r,kind,ss,teil); return `<div class="narrow kd-seite kdi kdi-teil">${B||`<p class="meta">Noch nichts erfasst.</p>`}</div>`; }
+  if(teil){ /* Samsung: Bereich als eigene Seite mit demselben Inhalt wie das iPhone-Blatt */
+    if(teil==="verlauf"&&typeof kvAlleInhalt==="function") return `<div class="narrow kd-seite kdi kdi-teil"><div class="fg1 ios-form kvb" data-id="${id}">${kvAlleInhalt(r)}</div>${typeof kvDarf==="function"&&kvDarf(r)?`<div class="ios-grp" style="margin-top:16px"><button type="button" class="ios-r kv-neu" data-act="kvNeu" data-id="${id}" style="padding:0 16px">${icon("add")}<span>Eintrag hinzufügen</span></button></div>`:""}</div>`;
+    if(teil.startsWith("anl-")) return `<div class="narrow kd-seite kdi kdi-teil"><div class="fg1 ios-form kdb">${kdAnlInhalt(r,kind,teil.slice(4))}</div></div>`;
+    if(["baustellen","standorte","dokumente","verteiler"].includes(teil)){ const B=kdBlattInhalt(r,kind,teil); setTimeout(()=>{ if(typeof bilderFuellen==="function") bilderFuellen(); },0); return `<div class="narrow kd-seite kdi kdi-teil"><div class="fg1 ios-form kdb">${B||`<p class="sup kdb-leer">Noch nichts erfasst.</p>`}</div></div>`; }
+    const B=kdTeilHtml(r,kind,ss,teil); return `<div class="narrow kd-seite kdi kdi-teil">${B||`<p class="meta">Noch nichts erfasst.</p>`}</div>`; }
   const tel=T.length&&T[0].nr.replace(/[^\d+]/g,""), nT=T.length+(kind==="kunden"?kontakteVon(r).reduce((n,x)=>n+telefoneVon(x).length,0):0), vor=kind==="kunden"&&!r.web?webVorschlag(r):"";
   const ak=(attr,ic,t,aus)=>`<${attr.startsWith("href")?"a":"button type=\"button\""} class="kdi-a${aus?" aus":""}" ${attr}>${icon(ic)}<span>${t}</span></${attr.startsWith("href")?"a":"button"}>`;
   const route=r.park_lat&&typeof parkRouteHref==="function"?parkRouteHref(r):adr?mapsHref(adr):"";
@@ -10520,12 +10527,13 @@ function kdAnlInhalt(r,kind,tab){ const chev=icon("chev"), O=kind==="kunden"?anO
     +`<div class="ios-grp"><button type="button" class="ios-r kdb-neu" data-act="kdAnl" data-id="${esc(ziel)}" data-tab="${tab}">${n?"":icon("add")}<span>${n?"In den Anlagen öffnen":tab==="masch"?"Maschine anlegen":tab==="vt"?"Verteiler anlegen":"Bauteil anlegen"}</span></button></div>`; }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="kdAnlB"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
   const r=DB[b.dataset.kind]&&DB[b.dataset.kind].get(b.dataset.r); if(!r) return;
+  if(!kdBlattIOS()){ go({v:b.dataset.kind==="kunden"?"kunde":"standort",id:r.id,teil:"anl-"+b.dataset.tab,von:Object.assign({},nav)}); return; }   /* Samsung: eigene Seite */
   dialog(KD_ANL_T[b.dataset.tab],`<div class="fg1 ios-form kdb">${kdAnlInhalt(r,b.dataset.kind,b.dataset.tab)}</div>`,`<button class="btn-text" data-act="cancel">Fertig</button>`,{blatt:true}); },true);
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="kdAnl"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
   closeOverlays(); META.anTab=b.dataset.tab; metaSave(); if(typeof AN_Q!=="undefined"){ AN_Q=""; AN_BT=""; } go({v:"anl",id:b.dataset.id}); },true);
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="kdTeil"],[data-act="kdbOrt"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
   if(b.dataset.act==="kdbOrt"){ closeOverlays(); go({v:"standort",id:b.dataset.id}); return; }
-  if(kdIos()){ kdBlattAuf(b.dataset.kind,b.dataset.id,b.dataset.t); return; }
+  if(kdBlattIOS()&&kdIos()){ kdBlattAuf(b.dataset.kind,b.dataset.id,b.dataset.t); return; }
   go({v:b.dataset.kind==="kunden"?"kunde":"standort",id:b.dataset.id,teil:b.dataset.t,von:Object.assign({},nav)}); },true);
 
 /* Ansprechpartner am iPhone: Überschrift klein, „+ Ansprechpartner hinzufügen“ als letzte Zeile in der Gruppe – Hörer stehen in einer Flucht (Max 17.12.2026) */
@@ -21892,7 +21900,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.600 · 17.12.2026";
+const APP_VERSION="1.97.601 · 17.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};

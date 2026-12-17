@@ -783,11 +783,17 @@ document.addEventListener("click",e=>{ if(Date.now()-kdLpZeit<500&&e.target.clos
 /* ===== Kundenseite am iPhone wie Apple-Kontakte (Max 17.12.2026, Variante A) =====
    Kopf mit Symbol und Name, vier Aktionen, Gruppen Kontakt · Adresse (mit Karte) · Ansprechpartner · Bereiche · Notiz.
    Bereiche (Anlagen, Baustellen, Standorte, Dokumente, Verteiler) öffnen eine eigene Seite (nav.teil). */
-const kdIos=()=>typeof IOS_BLATT!=="undefined"&&IOS_BLATT&&typeof istHandy==="function"&&istHandy()&&typeof go==="function";
-const KD_TEILE={anlagen:"Anlagen",baustellen:"Baustellen und Prüfungen",standorte:"Standorte",dokumente:"Dokumente und Fotos",verteiler:"Verteiler"};
+/* Neue Kundenseite am Handy: iPhone UND Samsung (Max 17.12.2026). Bereiche öffnen am iPhone als Blatt, am Samsung als eigene Seite (Variante A) */
+const kdBlattIOS=()=>typeof IOS_BLATT!=="undefined"&&IOS_BLATT;
+const kdIos=()=>(kdBlattIOS()||/Android/i.test(navigator.userAgent||""))&&typeof istHandy==="function"&&istHandy()&&typeof go==="function";
+const KD_TEILE={anlagen:"Anlagen",baustellen:"Baustellen und Prüfungen",standorte:"Standorte",dokumente:"Dokumente und Fotos",verteiler:"Verteiler","anl-masch":"Maschinen","anl-vt":"Verteiler","anl-geb":"Gebäude",verlauf:"Verlauf"};
 function kdSeiteIOS(r,kind,block,ss){ const T=kind==="kunden"?telefoneVon(r):(r.tel?[{art:"Telefon vor Ort",nr:r.tel}]:[]), adr=adrText(r), id=esc(r.id), chev=icon("chev");
   const teil=nav.teil&&KD_TEILE[nav.teil]?nav.teil:"";
-  if(teil){ const B=kdTeilHtml(r,kind,ss,teil); return `<div class="narrow kd-seite kdi kdi-teil">${B||`<p class="meta">Noch nichts erfasst.</p>`}</div>`; }
+  if(teil){ /* Samsung: Bereich als eigene Seite mit demselben Inhalt wie das iPhone-Blatt */
+    if(teil==="verlauf"&&typeof kvAlleInhalt==="function") return `<div class="narrow kd-seite kdi kdi-teil"><div class="fg1 ios-form kvb" data-id="${id}">${kvAlleInhalt(r)}</div>${typeof kvDarf==="function"&&kvDarf(r)?`<div class="ios-grp" style="margin-top:16px"><button type="button" class="ios-r kv-neu" data-act="kvNeu" data-id="${id}" style="padding:0 16px">${icon("add")}<span>Eintrag hinzufügen</span></button></div>`:""}</div>`;
+    if(teil.startsWith("anl-")) return `<div class="narrow kd-seite kdi kdi-teil"><div class="fg1 ios-form kdb">${kdAnlInhalt(r,kind,teil.slice(4))}</div></div>`;
+    if(["baustellen","standorte","dokumente","verteiler"].includes(teil)){ const B=kdBlattInhalt(r,kind,teil); setTimeout(()=>{ if(typeof bilderFuellen==="function") bilderFuellen(); },0); return `<div class="narrow kd-seite kdi kdi-teil"><div class="fg1 ios-form kdb">${B||`<p class="sup kdb-leer">Noch nichts erfasst.</p>`}</div></div>`; }
+    const B=kdTeilHtml(r,kind,ss,teil); return `<div class="narrow kd-seite kdi kdi-teil">${B||`<p class="meta">Noch nichts erfasst.</p>`}</div>`; }
   const tel=T.length&&T[0].nr.replace(/[^\d+]/g,""), nT=T.length+(kind==="kunden"?kontakteVon(r).reduce((n,x)=>n+telefoneVon(x).length,0):0), vor=kind==="kunden"&&!r.web?webVorschlag(r):"";
   const ak=(attr,ic,t,aus)=>`<${attr.startsWith("href")?"a":"button type=\"button\""} class="kdi-a${aus?" aus":""}" ${attr}>${icon(ic)}<span>${t}</span></${attr.startsWith("href")?"a":"button"}>`;
   const route=r.park_lat&&typeof parkRouteHref==="function"?parkRouteHref(r):adr?mapsHref(adr):"";
@@ -876,12 +882,13 @@ function kdAnlInhalt(r,kind,tab){ const chev=icon("chev"), O=kind==="kunden"?anO
     +`<div class="ios-grp"><button type="button" class="ios-r kdb-neu" data-act="kdAnl" data-id="${esc(ziel)}" data-tab="${tab}">${n?"":icon("add")}<span>${n?"In den Anlagen öffnen":tab==="masch"?"Maschine anlegen":tab==="vt"?"Verteiler anlegen":"Bauteil anlegen"}</span></button></div>`; }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="kdAnlB"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
   const r=DB[b.dataset.kind]&&DB[b.dataset.kind].get(b.dataset.r); if(!r) return;
+  if(!kdBlattIOS()){ go({v:b.dataset.kind==="kunden"?"kunde":"standort",id:r.id,teil:"anl-"+b.dataset.tab,von:Object.assign({},nav)}); return; }   /* Samsung: eigene Seite */
   dialog(KD_ANL_T[b.dataset.tab],`<div class="fg1 ios-form kdb">${kdAnlInhalt(r,b.dataset.kind,b.dataset.tab)}</div>`,`<button class="btn-text" data-act="cancel">Fertig</button>`,{blatt:true}); },true);
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="kdAnl"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
   closeOverlays(); META.anTab=b.dataset.tab; metaSave(); if(typeof AN_Q!=="undefined"){ AN_Q=""; AN_BT=""; } go({v:"anl",id:b.dataset.id}); },true);
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="kdTeil"],[data-act="kdbOrt"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
   if(b.dataset.act==="kdbOrt"){ closeOverlays(); go({v:"standort",id:b.dataset.id}); return; }
-  if(kdIos()){ kdBlattAuf(b.dataset.kind,b.dataset.id,b.dataset.t); return; }
+  if(kdBlattIOS()&&kdIos()){ kdBlattAuf(b.dataset.kind,b.dataset.id,b.dataset.t); return; }
   go({v:b.dataset.kind==="kunden"?"kunde":"standort",id:b.dataset.id,teil:b.dataset.t,von:Object.assign({},nav)}); },true);
 
 /* Ansprechpartner am iPhone: Überschrift klein, „+ Ansprechpartner hinzufügen“ als letzte Zeile in der Gruppe – Hörer stehen in einer Flucht (Max 17.12.2026) */
