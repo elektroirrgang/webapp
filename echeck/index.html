@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.601">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.602">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -10462,7 +10462,7 @@ function kdSeiteIOS(r,kind,block,ss){ const T=kind==="kunden"?telefoneVon(r):(r.
     O.forEach(o=>{ const g=anGeb(o), M=anMaschinen(o); mz+=M.length; f+=M.map(anFaellig).filter(x=>x&&x.kl!=="ok").length; vtn+=g.verteiler.length; bt+=g.bauteile.length; const w=M.length*10+g.verteiler.length+g.bauteile.length; if(w>best&&w>0){ best=w; ziel=o; } });
     const az=(tab,ic,t,n)=>`<button type="button" class="ios-r kdi-b" data-act="kdAnlB" data-kind="${kind}" data-r="${id}" data-tab="${tab}"><span class="kdi-bs">${icon(ic)}</span><span>${t}</span>${n}${chev}</button>`;
     anZ=az("masch","anMasch","Maschinen",mz?`<span class="kdi-n">${mz}${f?` · <em class="kdi-f">${f} fällig</em>`:""}</span>`:zahl(0))+az("vt","vtKasten","Verteiler",zahl(vtn))+az("geb","firma","Gebäude",zahl(bt)); }
-  const ber=kdArt(r)==="kontakt"?zeile("dokumente","doc","",zahl(doks)):[anZ,zeile("baustellen","baustelle","#E08A00",zahl(bs)),kind==="kunden"?zeile("standorte","firma","#2E7D32",zahl(ss.length)):"",zeile("dokumente","doc","#C8102E",zahl(doks)),!anZ&&vt&&zeile("verteiler","vtKasten","#1565C0","")].filter(Boolean).join("");
+  const ber=kdArt(r)==="kontakt"?zeile("dokumente","doc","",zahl(doks)):[anZ,zeile("baustellen","baustelle","#E08A00",zahl(bs)),kind==="kunden"?zeile("standorte","ort","#2E7D32",zahl(ss.length)):"",zeile("dokumente","doc","#C8102E",zahl(doks)),!anZ&&vt&&zeile("verteiler","vtKasten","#1565C0","")].filter(Boolean).join("");
   setTimeout(kdBlattNeu,0);
   return `<div class="narrow kd-seite kdi">
     <div class="kdi-kopf">${kdDarf(r)?`<button type="button" class="kdi-sym${r.logo?" logo":""}" data-act="kdLogo" data-kind="${kind}" data-id="${id}" aria-label="Logo">`:`<span class="kdi-sym${r.logo?" logo":""}">`}${r.logo?`<img src="${esc(r.logo)}" alt="">`:(kind==="kunden"?kdSym(r):icon("firma"))}${kdDarf(r)?`<span class="pf-cam">${icon("cam")}</span></button>`:"</span>"}<h2>${esc(r.name||"Ohne Namen")}</h2>${art?`<p>${esc(art)}</p>`:""}${kdDarf(r)?`<button type="button" class="kdi-mehr" data-act="editLoc" aria-label="Bearbeiten" title="Bearbeiten">${icon("edit")}</button>`:""}</div>
@@ -21900,7 +21900,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.601 · 17.12.2026";
+const APP_VERSION="1.97.602 · 17.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -41304,7 +41304,7 @@ function zulInfo(x){ const n=x.nav||{}, f=(ic,t,s)=>({ic,t,s});
   try{
     const ortTxt=o=>o?[o.kunde&&o.kunde.name,o.standort&&o.standort.name].filter(Boolean).join(" · "):"";
     if(n.v==="kunde"&&typeof kundeOf==="function"){ const k=kundeOf(n.id); if(!k||k.deleted) return null;
-      return f(typeof kdIc==="function"?kdIc(k):"firma",k.name,[typeof kdArt==="function"?({privat:"Privatkunde",gewerbe:"Gewerbekunde",industrie:"Industriekunde"})[kdArt(k)]:"Kunde",k.ort].filter(Boolean).join(" · ")); }
+      return Object.assign(f(typeof kdIc==="function"?kdIc(k):"firma",k.name,[typeof kdArt==="function"?({privat:"Privatkunde",gewerbe:"Gewerbekunde",industrie:"Industriekunde",kontakt:"Kontakt"})[kdArt(k)]:"Kunde",k.ort].filter(Boolean).join(" · ")),{sym:typeof kdSym==="function"?kdSym(k):""}); }   /* Logo wie überall (Max 17.12.2026) */
     if(n.v==="standort"&&typeof standortOf==="function"){ const s=standortOf(n.id); if(!s||s.deleted) return null; const k=typeof kundeOf==="function"&&kundeOf(s.kundeId);
       return f("ort",s.name||"Standort",k?k.name:"Standort"); }
     if(n.v==="vt"&&typeof vtGeb==="function"){ const g=vtGeb(n.g), v=g&&g.verteiler.find(y=>y.id===n.id); if(!v) return null;
@@ -41315,7 +41315,7 @@ function zulInfo(x){ const n=x.nav||{}, f=(ic,t,s)=>({ic,t,s});
   return f(ZUL_IC[n.v]||"chev",x.t,x.s||""); }
 function zuletztHtml(){ let L=[]; try{ L=JSON.parse(localStorage.getItem(NAV_ZUL)||"[]"); }catch(e){} if(!L.length) return "";
   const Z=L.map((x,i)=>({i,z:zulInfo(x)})).filter(y=>y.z); if(!Z.length) return "";
-  return `<div class="sec-lbl" style="margin-top:4px">Zuletzt geöffnet</div><div class="zul">${Z.map(({i,z})=>`<button type="button" class="zul-k" data-act="zulAuf" data-i="${i}"><span class="av">${icon(typeof IC!=="undefined"&&IC[z.ic]?z.ic:"chev")}</span><b>${esc(z.t)}</b><small>${esc(z.s)}</small></button>`).join("")}</div>`; }
+  return `<div class="sec-lbl" style="margin-top:4px">Zuletzt geöffnet</div><div class="zul">${Z.map(({i,z})=>`<button type="button" class="zul-k" data-act="zulAuf" data-i="${i}"><span class="av">${z.sym||icon(typeof IC!=="undefined"&&IC[z.ic]?z.ic:"chev")}</span><b>${esc(z.t)}</b><small>${esc(z.s)}</small></button>`).join("")}</div>`; }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="zulAuf"]'); if(!b) return; e.stopPropagation(); let L=[]; try{ L=JSON.parse(localStorage.getItem(NAV_ZUL)||"[]"); }catch(x){} const z=L[+b.dataset.i]; if(!z) return;
   if(z.cur&&typeof oeffne==="function"){ oeffne(z.cur); nav=z.nav; render(); return; } if(typeof query!=="undefined") query=""; go(z.nav); },true);
 function startBereich(){ if(navZurueckholen()) return; const v=META.startV; if(v&&einTop().some(x=>x[0]===v)) nav={v}; }
