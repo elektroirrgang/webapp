@@ -3925,3 +3925,6 @@ html.elio-iphone #toast,html.elio-iphone .snackbar{outline:1px solid color-mix(i
 .kdi-kt .kt-z+.kt-z::before,.kdi-ktneu::before{left:62px!important}
 .kdi .kdi-b{gap:14px}.kdi .kdi-b+.kdi-b::before{left:62px}
 .kdi-f{font-style:normal;color:var(--err);font-weight:600}
+.kdb .kdb-f{align-self:flex-start;margin-top:4px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px;background:color-mix(in srgb,var(--err) 14%,transparent);color:var(--err)}
+.kdb .kdb-f.wip{background:color-mix(in srgb,#E0A100 18%,transparent);color:#8a6200}
+.kdb .kdb-neu>.ic:first-child{transform:none}
