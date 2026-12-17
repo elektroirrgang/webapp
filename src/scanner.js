@@ -36,10 +36,14 @@ function scWann(t){ const d=new Date(t), h=new Date(), tag=x=>new Date(x.getFull
   return n<=0?d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}):n===1?"gestern":n<7?d.toLocaleDateString("de-DE",{weekday:"short"}).replace(".",""):d.toLocaleDateString("de-DE",{day:"numeric",month:"numeric"}); }
 let SC=null;
 const scZuord=()=>!!(SC&&(SC.opt.treffer||SC.opt.aktion));
+/* Stellen-Anzeige der Code-Eingabe (iPhone): jede Stelle mit Unterstrich, die nächste freie Stelle markiert */
+function scStellen(){ if(!SC) return; const i=SC.el.querySelector("#scNr"); if(!i) return; const r=i.value.replace(/ /g,""), f=document.activeElement===i;
+  SC.el.querySelectorAll(".sc-st").forEach(s=>{ const n=+s.dataset.i; s.textContent=r[n]||""; s.classList.toggle("akt",f&&n===Math.min(r.length,5)); s.classList.toggle("voll",!!r[n]); }); }
 function scListe(){ if(!SC) return; const box=SC.el.querySelector("#scListe"); if(!box) return;
   const f=SC.filter, L=scZuletzt().map(x=>{ let T=null; try{ T=scSuche(x.c); }catch(e){} if(!T||T.ic==="neu"||/^Aufkleber /.test(T.titel)) T={titel:x.titel,sub:x.sub,ic:x.ic}; return {...x,...T}; })
     .filter(x=>f==="alles"||x.ic===f);
   box.innerHTML=L.length?`<div class="sc-lbl">${SC.el.classList.contains("sc-pc")?"Zuletzt geöffnet":"Zuletzt gescannt"}</div><div class="sc-gr">${L.map(x=>`<button type="button" class="sc-li" data-sc="alt" data-c="${esc(x.c)}"><span class="sc-av">${scSvg(SC_IC[x.ic]&&x.ic!=="neu"?x.ic:"vt")}</span><span class="sc-kt"><b>${esc(x.titel||scZeig(x.c))}</b><small>${esc([x.sub,scWann(x.t)].filter(Boolean).join(" · "))}</small></span></button>`).join("")}</div>`
+    :SC.el.classList.contains("sc-ios")&&f==="alles"?`<div class="sc-lbl">Zuletzt gescannt</div><div class="sc-gr sc-leer-gr"><span class="sc-av">${scSvg("qr")}</span><span class="sc-kt"><b>Noch nichts gescannt</b><small>Gescannte Aufkleber erscheinen hier – mit einem Tipp wieder offen.</small></span></div>`
     :`<p class="sc-leer">${f==="alles"?(SC.el.classList.contains("sc-pc")?"Hier erscheinen die zuletzt geöffneten Anlagen.":"Hier erscheinen die zuletzt gescannten Aufkleber."):f==="schrank"?"Noch kein Netzwerkschrank gescannt.":f==="wb"?"Noch keine Wallbox gescannt.":"Noch kein Verteiler gescannt."}</p>`; }
 function scZu(){ if(!SC) return; clearTimeout(SC.autoT); if(window.visualViewport){ visualViewport.removeEventListener("resize",scLage); visualViewport.removeEventListener("scroll",scLage); } removeEventListener("resize",scLage); document.removeEventListener("visibilitychange",scLage); const cam=SC; SC=null; cam.aus=true; try{ const b=cam.el.querySelector(".sc-bild"); if(b&&b.src) URL.revokeObjectURL(b.src); }catch(e){} try{ cam.st&&cam.st.getTracks().forEach(t=>t.stop()); }catch(e){}
   removeEventListener("keydown",scTaste); document.body.classList.remove("sc-offen"); cam.el.classList.add("sc-weg"); setTimeout(()=>cam.el.remove(),220); }
@@ -92,20 +96,21 @@ function scOeffnen(opt){ if(SC) scZu(); opt=opt||{}; if(typeof tipWeg==="functio
   el.innerHTML=`<div class="sc-scrim" data-sc="zu"></div><div class="sc-blatt" role="dialog" aria-modal="true" aria-label="${esc(opt.titel||"Aufkleber scannen")}">
     <div class="sc-griff"><i></i></div>
     <div class="sc-kopf"><b>${esc(opt.titel||"Aufkleber scannen")}</b><button type="button" class="sc-rk" data-sc="zu" aria-label="Schließen">${scSvg("zu")}</button></div>
-    <div class="sc-cam"><video playsinline muted autoplay></video><div class="sc-loch"><i class="sc-e e1"></i><i class="sc-e e2"></i><i class="sc-e e3"></i><i class="sc-e e4"></i></div>
+    <div class="sc-cam"><video playsinline muted autoplay></video><div class="sc-loch"><i class="sc-e e1"></i><i class="sc-e e2"></i><i class="sc-e e3"></i><i class="sc-e e4"></i><svg class="sc-rahmen" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M3 24V15A12 12 0 0 1 15 3h9M76 3h9a12 12 0 0 1 12 12v9M97 76v9a12 12 0 0 1-12 12h-9M24 97h-9A12 12 0 0 1 3 85v-9"/></svg></div>
       <button type="button" class="sc-licht" data-sc="licht" aria-label="Taschenlampe" hidden>${scSvg("licht")}</button><button type="button" class="sc-licht sc-kam" data-sc="kam" aria-label="Kamera wechseln" hidden>${scSvg("kam")}</button><p class="sc-hin" id="scHin">Kamera wird gestartet …</p>${!pc?`<img class="sc-bild" alt=""><button type="button" class="sc-foto" data-sc="foto"><i>${scSvg("foto")}</i><span>Aufkleber fotografieren</span></button><input type="file" id="scDatei" accept="image/*" capture="environment" hidden>`:""}
 </div>
     <div class="sc-akt">${!pc?`<button type="button" class="sc-ak" data-sc="fotoLive">${scSvg("foto")}<span>Foto</span></button>`:""}<button type="button" class="sc-ak" data-sc="nr">${scSvg("tast")}<span>Code eintippen</span></button></div>
     <div class="sc-karte" id="scKarte" hidden></div>
     <div class="sc-rest">
-      <div class="sc-ein" hidden>${pc?`<span class="sc-ein-ic">${scSvg("qr")}</span>`:""}<input id="scNr" placeholder="Code, z. B. 4K7 P2M" autocomplete="off" autocapitalize="characters" enterkeyhint="go" maxlength="9"><button type="button" class="sc-ok" data-sc="nrOk">${zu?"Zuordnen":"Öffnen"}</button></div>
+      <div class="sc-ein" hidden>${pc?`<span class="sc-ein-ic">${scSvg("qr")}</span>`:""}<label class="sc-stellen" for="scNr" aria-hidden="true">${[0,1,2,3,4,5].map(i=>`${i===3?'<i class="sc-tr"></i>':""}<span class="sc-st" data-i="${i}"></span>`).join("")}</label><input id="scNr" placeholder="Code, z. B. 4K7 P2M" autocomplete="off" autocapitalize="characters" enterkeyhint="go" maxlength="9"><button type="button" class="sc-ok" data-sc="nrOk">${zu?"Zuordnen":"Öffnen"}</button></div>
       ${zu?"":`<div id="scListe"></div>`}</div></div>`;
   document.body.appendChild(el); document.body.classList.add("sc-offen"); addEventListener("keydown",scTaste); if(window.visualViewport){ visualViewport.addEventListener("resize",scLage); visualViewport.addEventListener("scroll",scLage); } addEventListener("resize",scLage); document.addEventListener("visibilitychange",scLage);
   SC={el,opt,aus:false,pause:false,st:null,licht:false,filter:"alles"}; scListe(); scLage();
   requestAnimationFrame(()=>el.classList.add("sc-da"));
   el.addEventListener("click",scKlick); el.querySelector("#scNr").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); scNrOk(); } });
   /* Eingabe gleich als „4K7 P2M“ zeigen – so wie auf dem Aufkleber */
-  el.querySelector("#scNr").addEventListener("input",e=>{ const i=e.target, r=i.value.toUpperCase().replace(/[^0-9A-Z]/g,"").slice(0,6), v=r.length>3?r.slice(0,3)+" "+r.slice(3):r; if(i.value!==v) i.value=v; });
+  el.querySelector("#scNr").addEventListener("input",e=>{ const i=e.target, r=i.value.toUpperCase().replace(/[^0-9A-Z]/g,"").slice(0,6), v=r.length>3?r.slice(0,3)+" "+r.slice(3):r; if(i.value!==v) i.value=v; scStellen(); });
+  ["focus","blur"].forEach(t=>el.querySelector("#scNr").addEventListener(t,scStellen));
   /* nach unten ziehen schließt */
   const bl=el.querySelector(".sc-blatt"); let y0=null, dy=0;
   if(!mitte) el.querySelectorAll(".sc-griff,.sc-kopf").forEach(z=>{ z.addEventListener("touchstart",e=>{ y0=e.touches[0].clientY; dy=0; bl.style.transition="none"; },{passive:true});
