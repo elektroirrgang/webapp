@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E0E10">
+<title>Emulator · Elektro Irrgang</title>
+<link rel="icon" href="<!--ICON_FAV-->">
+<!-- Emulator (Max 17.12.2026): die Apps am PC in iPhone-, iPad- und Samsung-Größe ausprobieren, auch zwei Geräte nebeneinander.
+     Eigene Seite, hat NICHTS mit dem Vorführmodus (../vorfuehren/) zu tun: keine Präsentation, keine Kapitel, keine Fernbedienung, keine Beispieldaten –
+     hier laufen die echten Apps mit dem eigenen Konto. Gehäuse, Statusleiste und Bildschirmtastatur stammen von dort (bewusst kopiert, damit beide
+     Seiten unabhängig bleiben). Gehäuseform angelehnt an devices.css von Yan Zhu (MIT-Lizenz), Systemschrift Inter (SIL OFL).
+     Nur Nachbildung: die App läuft im Browser des PCs (Chrome/Edge), nicht in Safari. Aufruf mit Auswahl: /emulator/?geraet=11,max -->
+<style>
+@font-face{font-family:Manrope;font-weight:400;font-display:swap;src:url(data:font/woff2;base64,<!--F400-->) format("woff2")}
+@font-face{font-family:Manrope;font-weight:700;font-display:swap;src:url(data:font/woff2;base64,<!--F700-->) format("woff2")}
+@font-face{font-family:VFSys;font-weight:400;font-display:swap;src:url(data:font/woff2;base64,<!--I400-->) format("woff2")}
+@font-face{font-family:VFSys;font-weight:500;font-display:swap;src:url(data:font/woff2;base64,<!--I500-->) format("woff2")}
+@font-face{font-family:VFSys;font-weight:600;font-display:swap;src:url(data:font/woff2;base64,<!--I600-->) format("woff2")}
+@font-face{font-family:VFSys;font-weight:700;font-display:swap;src:url(data:font/woff2;base64,<!--I700-->) format("woff2")}
+@font-face{font-family:Manrope;font-weight:800;font-display:swap;src:url(data:font/woff2;base64,<!--F800-->) format("woff2")}
+.g-flaeche{position:relative}
+.g-skal{position:absolute;left:50%;top:0;transform-origin:top center}
+.g-koerper{background:var(--rahmen);box-shadow:0 0 0 2px #2B2B30,0 30px 80px rgba(0,0,0,.6)}
+.g-koerper iframe{display:block;border:0;background:var(--scr,#fff);opacity:1;transition:opacity .24s ease}
+.g-koerper{position:relative}
+.g-screen{position:relative;overflow:hidden;background:var(--scr,#fff);font-family:VFSys,-apple-system,Roboto,sans-serif;isolation:isolate}
+.g-screen iframe{position:relative;z-index:0}
+.g-status{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;background:var(--scr,#fff);color:#111;font-variant-numeric:tabular-nums;transition:color .25s}
+.g-status .sym,.g-status .li{display:flex;align-items:center;gap:6px}.g-status svg{display:block;fill:currentColor}
+.g-akku{position:relative;flex:none;width:25px;height:12px;border-radius:4px;box-shadow:inset 0 0 0 1.1px currentColor;opacity:.92}
+.g-akku::before{content:"";position:absolute;left:2px;top:2px;bottom:2px;width:calc(82% - 4px);border-radius:2px;background:currentColor}
+.g-akku::after{content:"";position:absolute;right:-3.5px;top:4px;width:2px;height:4px;border-radius:0 1px 1px 0;background:currentColor;opacity:.5}
+.g-home{position:absolute;z-index:8;left:50%;transform:translateX(-50%);border-radius:3px;background:rgba(0,0,0,.82);cursor:pointer;transition:background .25s}
+.g-home::before{content:"";position:absolute;left:-30px;right:-30px;top:-14px;bottom:-8px}
+.g-status.dunkel{color:#F1F1F3}.g-status.dunkel ~ .g-home{background:rgba(255,255,255,.8)}
+.g-taste{position:absolute;z-index:1;border-radius:2px;background:linear-gradient(90deg,var(--k2),var(--k1) 50%,var(--k2));cursor:pointer;transition:transform .08s}
+.g-taste.r{background:linear-gradient(270deg,var(--k2),var(--k1) 50%,var(--k2))}
+.g-taste.o{background:linear-gradient(0deg,var(--k2),var(--k1) 50%,var(--k2))}
+.g-taste::before{content:"";position:absolute;inset:-6px -14px}
+.g-taste:active,.g-taste.druck{transform:translateX(1.5px)}.g-taste.r:active,.g-taste.r.druck{transform:translateX(-1.5px)}.g-taste.o:active,.g-taste.o.druck{transform:translateY(1.5px)}
+.g-koerper.brumm{animation:brumm .34s linear}
+@keyframes brumm{0%,100%{translate:0}20%{translate:-2px 0}40%{translate:2px 0}60%{translate:-1.5px 0}80%{translate:1.5px 0}}
+.iphone .g-koerper{--k1:#6E727B;--k2:#3E4148;padding:14px;border-radius:69px;background:#050506;box-shadow:inset 0 0 0 1.5px #000,inset 0 0 0 4.5px #5C6068,inset 0 0 1px 5.5px rgba(255,255,255,.18),0 0 0 1px #2A2C31,0 34px 90px rgba(0,0,0,.6)}
+.iphone .g-screen{border-radius:55px}
+.iphone .g-status{height:62px;padding:2px 34px 0 50px;font-size:17px;font-weight:600}.iphone .g-status .sym{gap:7px;padding-top:1px}
+.iphone .g-home{bottom:8px;width:139px;height:5px}
+.iphone .g-taste.t-aktion{left:-4px;top:152px;width:4px;height:33px}.iphone .g-taste.t-lauter{left:-4px;top:218px;width:4px;height:62px}.iphone .g-taste.t-leiser{left:-4px;top:292px;width:4px;height:62px}
+.iphone .g-taste.t-power{right:-4px;top:250px;width:4px;height:98px}.iphone .g-taste.t-kamera{right:-2px;top:560px;width:3px;height:66px;opacity:.75;cursor:default}
+.g-insel{position:absolute;z-index:7;left:50%;top:11px;width:126px;height:37px;margin-left:-63px;border-radius:19px;background:#000;color:#fff;overflow:hidden}
+.android .g-koerper{--k1:#8E9198;--k2:#5B5E65;padding:9px;border-radius:44px;background:#060607;box-shadow:inset 0 0 0 1px #000,inset 0 0 0 3.5px #4E5157,inset 0 0 1px 4.5px rgba(255,255,255,.16),0 0 0 1px #26282C,0 34px 90px rgba(0,0,0,.6)}
+.android .g-screen{border-radius:35px}
+.android .g-status{height:32px;padding:0 20px 0 24px;font-size:13.5px;font-weight:500}.android .g-status .sym{gap:5px}
+.android .g-cam{position:absolute;z-index:7;left:50%;top:9px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:radial-gradient(circle at 40% 38%,#26304A 0,#000 62%);box-shadow:0 0 0 1.5px #0B0B0C}
+.android .g-home{bottom:7px;width:96px;height:4px;border-radius:2px;background:rgba(0,0,0,.6)}
+.android .g-taste.t-lauter{right:-4px;top:150px;width:4px;height:42px}.android .g-taste.t-leiser{right:-4px;top:192px;width:4px;height:42px}.android .g-taste.t-power{right:-4px;top:262px;width:4px;height:52px}
+.g-akku-a{position:relative;display:grid;place-items:center;width:25px;height:13px;border-radius:4px;background:currentColor;font-size:9.5px;font-weight:700;letter-spacing:-.02em}
+.g-akku-a::after{content:"";position:absolute;right:-3px;top:4px;width:2px;height:5px;border-radius:0 1px 1px 0;background:currentColor;opacity:.6}
+.ipad .g-koerper{--k1:#C3C5CA;--k2:#8F9298;padding:30px;border-radius:52px;background:#060607;box-shadow:inset 0 0 0 1.5px #000,inset 0 0 0 4px #A9ACB2,inset 0 0 1px 5px rgba(255,255,255,.25),0 0 0 1px #2A2C31,0 34px 90px rgba(0,0,0,.6)}
+.ipad .g-screen{border-radius:20px}
+.ipad .g-status{height:24px;padding:0 22px;font-size:13px;font-weight:600}.ipad .g-status .li span:last-child{font-weight:500}.ipad .g-status .proz{font-weight:500}
+.ipad .g-home{bottom:7px;width:310px;height:5px}
+.g-ipcam{position:absolute;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 40% 38%,#2B3550 0,#0A0A0B 70%)}
+.ipad .g-ipcam{left:50%;top:12px;margin-left:-3.5px}.ipad:not(.quer) .g-ipcam{left:12px;top:50%;margin:-3.5px 0 0}
+.ipad.quer .g-taste.t-power{top:-4px;left:58px;width:62px;height:4px}.ipad.quer .g-taste.t-lauter{right:-4px;top:58px;width:4px;height:44px}.ipad.quer .g-taste.t-leiser{right:-4px;top:110px;width:4px;height:44px}
+.ipad:not(.quer) .g-taste.t-power{top:-4px;right:58px;width:62px;height:4px}.ipad:not(.quer) .g-taste.t-lauter{right:-4px;top:58px;width:4px;height:44px}.ipad:not(.quer) .g-taste.t-leiser{right:-4px;top:110px;width:4px;height:44px}
+.g-akku-a{width:27px;height:14px;border-radius:7px;background:linear-gradient(90deg,currentColor 82%,rgba(140,140,146,.55) 82%);font-size:10px;font-weight:700}
+.g-tast{position:absolute;z-index:5;left:0;right:0;bottom:0;padding:8px 3px 0;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);-webkit-user-select:none;user-select:none;touch-action:none}
+.g-tast.an{transform:none}
+.os-ios .g-tast{background:rgba(209,211,217,.92);backdrop-filter:blur(20px);padding-bottom:40px}.ipad .g-tast{padding:8px 6px 12px}
+.os-oneui .g-tast{background:#ECEDF1;padding-bottom:30px}
+.tr{display:flex;justify-content:center;gap:6px;margin:0 0 11px}.ipad .tr{gap:10px;margin-bottom:10px}
+.tk{flex:1;max-width:34px;height:42px;display:grid;place-items:center;border-radius:8px;background:#FDFDFE;color:#000;font-size:22px;font-weight:400;box-shadow:0 1px 0 rgba(0,0,0,.28);cursor:pointer}
+.ipad .tk{max-width:84px;height:56px;font-size:22px;border-radius:9px}
+.os-oneui .tk{border-radius:10px;box-shadow:none;font-size:20px;max-width:32px}
+.tk.f{background:#ABB0BA;font-size:15px;max-width:none}.os-oneui .tk.f{background:#D9DBE1}
+.tk.w{flex:1.4}.tk.ww{flex:5;max-width:none;font-size:15px}.tk.r{flex:2.2;max-width:none;font-size:15px}
+.tk.ab{transform:scale(1.12) translateY(-6px);background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.tk.gr{background:#fff}
+.android .g-status{height:32px;padding:1px 22px 0 26px;font-size:14px;font-weight:600;letter-spacing:.01em}.android .g-status .sym{gap:6px}
+.g-akku-a{width:26px;height:14px;border-radius:5px;font-size:10px;font-weight:700}
+.os-oneui .g-tast{background:#F1F2F5;padding:4px 4px 30px}.os-oneui .tr{gap:5px;margin-bottom:8px}
+.os-oneui .tk{height:40px;border-radius:10px;background:#fff;font-size:19px;max-width:33px;box-shadow:none}.os-oneui .tk.f{background:#E1E3E8}.os-oneui .tk.f,.os-oneui .tk.ww,.os-oneui .tk.r{max-width:none}.os-oneui .tk.ww{flex:4}
+.os-oneui .tl{display:flex;justify-content:space-around;height:36px;align-items:center;margin-bottom:6px;color:#5D6068;font-size:17px}
+.os-oneui.appd .g-tast{background:#141416}.os-oneui.appd .tk{background:#2B2C30}.os-oneui.appd .tk.f{background:#3A3B40}.os-oneui.appd .tl{color:#B5B8BF}
+.os-ios.appd .g-tast{background:rgba(43,43,47,.94)}.os-oneui.appd .g-tast{background:#17181B}.appd .tk{background:#6C6C71;color:#fff;box-shadow:0 1px 0 rgba(0,0,0,.5)}.os-oneui.appd .tk{background:#2E2F34}
+.appd .tk.f{background:#46464B}.os-oneui.appd .tk.f{background:#3A3B41}.appd .tk.gr,.appd .tk.ab{background:#fff;color:#000}.tk svg{width:22px;height:22px;fill:currentColor}
+:root{--leiste:#18181B;--fl:#26262A;--fl2:#37373D;--txt:#F1F1F3;--txt2:#A9AAB2;--primary:#FFB3AE;--on-primary:#68000F;--rahmen:#050506}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%}
+body{margin:0;background:#0E0E10;color:var(--txt);font:15px/1.4 Manrope,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none}
+button,a.knopf{font:inherit;color:inherit;border:0;cursor:pointer;text-decoration:none}button:focus-visible,a:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+svg.i{width:22px;height:22px;fill:currentColor;flex:none}
+.kopf{flex:none;display:flex;align-items:center;gap:8px;height:64px;padding:0 16px;background:var(--leiste)}
+.kopf b{font-size:18px;font-weight:800;margin-right:8px}.luecke{flex:1}
+.apps{display:flex;gap:2px;padding:4px;border-radius:24px;background:var(--fl)}
+.apps button{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 8px;border-radius:20px;background:transparent;font-weight:700;color:var(--txt2);white-space:nowrap}
+.apps button img{width:26px;height:26px;border-radius:7px}.apps button:hover{color:var(--txt)}.apps button[aria-pressed="true"]{background:var(--fl2);color:var(--txt)}
+.knopf{display:flex;align-items:center;gap:8px;height:48px;padding:0 18px;border-radius:24px;background:var(--fl);font-weight:700;white-space:nowrap}.knopf:hover{background:#303035}.knopf[aria-pressed="true"]{background:var(--fl2)}
+.knopf.haupt{background:var(--primary);color:var(--on-primary)}
+@media (max-width:1080px){.apps button span,.kopf .knopf span{display:none}.apps button{padding:0 7px}.kopf .knopf{padding:0 13px}.kopf .haupt span{display:inline}}
+@media (max-width:480px){.kopf b{display:none}}
+.hinw{flex:none;display:flex;align-items:center;gap:16px;margin:12px 16px 0;padding:12px 12px 12px 20px;border-radius:24px;background:var(--fl)}.hinw[hidden]{display:none}.hinw span{flex:1}
+.buehne{flex:1;min-height:0;display:flex;justify-content:center;gap:32px;padding:14px 16px 16px}
+.geraet{flex:none;display:flex;flex-direction:column;align-items:center;gap:10px}
+.g-leiste{display:flex;align-items:center;gap:6px;height:44px}.g-leiste .knopf{height:44px;padding:0 10px 0 18px}.g-leiste .rund{width:44px;height:44px;border-radius:50%;background:var(--fl);display:grid;place-items:center}.g-leiste .rund:hover{background:#303035}
+.g-insel,.g-home{cursor:default}.g-taste{cursor:default}
+/* iPhones mit Kerbe */
+.iphone.kerbe .g-koerper{padding:15px;border-radius:62px}.iphone.kerbe .g-screen{border-radius:47px}
+.iphone.kerbe .g-status{height:47px;padding:4px 25px 0 38px;font-size:16px}.iphone.kerbe .g-status .sym{gap:5px}.iphone.kerbe .t-kamera{display:none}
+.g-kerbe{position:absolute;z-index:7;left:50%;top:-1px;width:161px;height:34px;margin-left:-80.5px;border-radius:0 0 21px 21px;background:#050506;pointer-events:none}
+.iphone.m-11 .g-koerper{padding:20px;border-radius:61px}.iphone.m-11 .g-screen{border-radius:41px}.iphone.m-11 .g-status{height:48px;padding:4px 18px 0 32px}.m-11 .g-kerbe{width:209px;height:31px;margin-left:-104.5px}
+.iphone.m-max .g-koerper{border-radius:68px}.iphone.m-max .g-screen{border-radius:53px}.iphone.m-max .g-status{padding:4px 34px 0 48px}
+/* Gerätemenü */
+.menu{position:fixed;z-index:40;width:310px;overflow:auto;padding:8px;border-radius:24px;background:#2B2B30;box-shadow:0 20px 60px rgba(0,0,0,.55);display:none}.menu.an{display:block}
+.menu button{display:block;width:100%;padding:9px 14px;border-radius:16px;background:transparent;text-align:left;font-weight:700}.menu button:hover,.menu button[aria-checked="true"]{background:#3B3B41}
+.menu small{display:block;font-size:13px;color:var(--txt2);font-weight:400}
+.toast{position:fixed;z-index:50;left:50%;bottom:28px;transform:translateX(-50%);padding:14px 22px;border-radius:24px;background:#37373D;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}.toast.an{opacity:1}
+</style>
+</head>
+<body>
+<header class="kopf"><b>Emulator</b><div class="apps" id="apps" role="group" aria-label="App"></div><span class="luecke"></span>
+<button class="knopf" id="zwei" aria-label="Zwei Geräte vergleichen"><svg class="i" viewBox="0 0 24 24"><path d="M4 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm11 0h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM4 5v14h5V5zm11 0v14h5V5z"/></svg><span>Vergleichen</span></button>
+<button class="knopf" id="tastK" aria-label="Bildschirmtastatur"><svg class="i" viewBox="0 0 24 24"><path d="M20 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm-9 3h2v2h-2zm0 3h2v2h-2zM8 8h2v2H8zm0 3h2v2H8zm-1 2H5v-2h2zm0-3H5V8h2zm9 7H8v-2h8zm0-4h-2v-2h2zm0-3h-2V8h2zm3 3h-2v-2h2zm0-3h-2V8h2z"/></svg><span>Tastatur</span></button>
+</header>
+<div class="hinw" id="anm" hidden><span>Noch nicht angemeldet. Die Anmeldung geht nicht im Geräterahmen, sondern einmal in der Übersicht. Danach diese Seite wieder öffnen.</span><a class="knopf haupt" href="../uebersicht/"><span>Zur Anmeldung</span></a></div>
+<main class="buehne" id="buehne"></main>
+<div class="menu" id="menu" role="menu"></div><div class="toast" id="toast" role="status"></div>
+<script>
+(function(){ "use strict";
+  var $=function(id){ return document.getElementById(id); };
+  var ESC=function(t){ return String(t==null?"":t).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
+  var ls=function(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
+  var APPS={uebersicht:{n:"Übersicht",ic:"<!--ICON_START-->"},baustelle:{n:"Baustelle",ic:"<!--ICON_BAU-->"},evse:{n:"EVSE",ic:"<!--ICON_EVSE-->"},echeck:{n:"Gebäudetechnik",ic:"<!--ICON_ECHECK-->"}};
+  /* Maße in Punkten · sb = Höhe der Statusleiste · pad = Rand des Gehäuses */
+  var MOD={"11":{n:"iPhone 11",x:"auch XR · 414 × 896",typ:"iphone",w:414,h:896,sb:48,pad:20,kerbe:1},"13":{n:"iPhone 12 / 13 / 14",x:"auch 12 Pro und 13 Pro · 390 × 844",typ:"iphone",w:390,h:844,sb:47,pad:15,kerbe:1},
+    max:{n:"iPhone 13 Pro Max",x:"auch 12 Pro Max und 14 Plus · 428 × 926",typ:"iphone",w:428,h:926,sb:47,pad:15,kerbe:1},"17":{n:"iPhone 17 Pro",x:"mit Dynamic Island · 402 × 874",typ:"iphone",w:402,h:874,sb:62,pad:14},
+    ipad:{n:"iPad Air 11″",x:"820 × 1180, drehbar",typ:"ipad",w:820,h:1180,sb:24,pad:30},samsung:{n:"Samsung Galaxy S26",x:"360 × 780",typ:"android",w:360,h:780,sb:32,pad:9}};
+  var S={app:"uebersicht",mod:["11","max"],quer:[false,false],zwei:true,tast:true};
+  try{ var g=JSON.parse(ls("irrgang_emulator")||"{}"); if(APPS[g.app]) S.app=g.app; if(g.mod) [0,1].forEach(function(i){ if(MOD[g.mod[i]]) S.mod[i]=g.mod[i]; if(g.quer) S.quer[i]=!!g.quer[i]; }); if(typeof g.zwei==="boolean") S.zwei=g.zwei; if(typeof g.tast==="boolean") S.tast=g.tast; }catch(e){}
+  var P=new URLSearchParams(location.search), pg=(P.get("geraet")||"").toLowerCase().split(",").filter(function(x){ return MOD[x]; });
+  if(pg.length){ S.mod[0]=pg[0]; if(pg[1]) S.mod[1]=pg[1]; S.zwei=pg.length>1; } if(APPS[P.get("app")]) S.app=P.get("app");
+  function merken(){ ls("irrgang_emulator",JSON.stringify(S)); }
+  var toT=0; function toast(t){ var e=$("toast"); e.textContent=t; e.classList.add("an"); clearTimeout(toT); toT=setTimeout(function(){ e.classList.remove("an"); },2600); }
+  var sel=function(G,c){ return G.el.querySelector(c); }, OSN=function(G){ return G.typ==="android"?"oneui":"ios"; };
+  function uhr(){ var d=new Date(); return d.getHours()+":"+String(d.getMinutes()).padStart(2,"0"); }
+  setInterval(function(){ document.querySelectorAll(".g-uhr").forEach(function(e){ e.textContent=uhr(); }); },15000);
+  var SIG_A='<svg width="16" height="12" viewBox="0 0 16 12"><rect x="0" y="8.5" width="2.6" height="3.5" rx=".9"/><rect x="4.4" y="6" width="2.6" height="6" rx=".9"/><rect x="8.8" y="3" width="2.6" height="9" rx=".9"/><rect x="13.2" y="0" width="2.6" height="12" rx=".9"/></svg>',
+    WLAN_A='<svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 12 5.6 9.2a3.6 3.6 0 0 1 4.8 0zM3.9 7.3a6.3 6.3 0 0 1 8.2 0l1.5-1.8a8.7 8.7 0 0 0-11.2 0zM.6 3.5l1.5 1.8a9.4 9.4 0 0 1 11.8 0l1.5-1.8a11.8 11.8 0 0 0-14.8 0z"/></svg>';
+  var WLAN_I='<svg width="17" height="12" viewBox="0 0 16 12"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.3-1.4A10.6 10.6 0 0 0 8 .3 10.6 10.6 0 0 0 .7 3.2L2 4.6a8.6 8.6 0 0 1 6-2.4zm0 3.9c1.3 0 2.5.5 3.4 1.3l1.3-1.4A6.8 6.8 0 0 0 8 4.2 6.8 6.8 0 0 0 3.3 6l1.3 1.4C5.5 6.6 6.7 6.1 8 6.1zM8 12l2.2-2.4a3.2 3.2 0 0 0-4.4 0z"/></svg>';
+  var SIG_I='<svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>';
+  var TR={ios:[["q","w","e","r","t","z","u","i","o","p","ü"],["a","s","d","f","g","h","j","k","l","ö","ä"],["⇧","y","x","c","v","b","n","m","⌫"],["123","🌐","Leerzeichen","↵"]],
+    zahl:[["1","2","3","4","5","6","7","8","9","0"],["-","/",":",";","(",")","€","&","@","\""],["#+=",".",",","?","!","'","⌫"],["ABC","🌐","Leerzeichen","↵"]]};
+  function tippbar(el){ if(!el||el.readOnly||el.disabled) return false; if(el.isContentEditable) return true; var n=(el.tagName||"").toLowerCase(), t=String(el.type||"text").toLowerCase();
+    return n==="textarea"||(n==="input"&&["text","search","email","url","tel","number","password",""].indexOf(t)>=0); }
+  function tastMalen(G){ var T=sel(G,".g-tast"), R=G.sys.zahl?TR.zahl:TR.ios, gr=G.sys.gross, sam=OSN(G)==="oneui";
+    if(sam&&!G.sys.zahl) R=[["1","2","3","4","5","6","7","8","9","0"]].concat(R);
+    if(sam) R=R.map(function(z){ return z.indexOf("Leerzeichen")>=0?[G.sys.zahl?"ABC":"!#1"].concat(z.slice(1,3),["."],z.slice(3)):z; });
+    T.innerHTML=(sam?'<div class="tl">'+["☺","▤","🎤","⚙","⋯"].map(function(x){ return '<span>'+x+'</span>'; }).join("")+'</div>':"")+R.map(function(z){ return '<div class="tr">'+z.map(function(x){ var c="tk", l=x;
+      if(x==="⇧"){ c+=" f w"+(gr?" gr":""); l='<svg viewBox="0 0 24 24"><path d="M12 3 3 13h5v7h8v-7h5z"'+(gr?'':' fill="none" stroke="currentColor" stroke-width="1.8"')+'/></svg>'; }
+      else if(x==="⌫"){ c+=" f w"; l='<svg viewBox="0 0 24 24"><path d="M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.11c.36.53.9.89 1.59.89h15a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-3 12.59L17.59 17 14 13.41 10.41 17 9 15.59 12.59 12 9 8.41 10.41 7 14 10.59 17.59 7 19 8.41 15.41 12 19 15.59z"/></svg>'; }
+      else if(x==="123"||x==="ABC"||x==="#+="||x==="!#1") c+=" f w"; else if(x==="🌐"){ c+=" f"; l=sam?",":"🌐"; }
+      else if(x==="Leerzeichen"){ c+=" ww"; l=sam?"Deutsch":"Leerzeichen"; } else if(x==="↵"){ c+=" f r"; l=sam?'<svg viewBox="0 0 24 24"><path d="M19 7v4H5.83l3.58-3.59L8 6l-6 6 6 6 1.41-1.41L5.83 13H21V7z"/></svg>':"Return"; }
+      else if(gr) l=x.toUpperCase();
+      return '<span class="'+c+'" data-tk="'+ESC(x)+'">'+l+'</span>'; }).join("")+'</div>'; }).join(""); }
+  function tastAuf(G){ var T=sel(G,".g-tast"); if(!T||!G.sys.tast||G.sys.gesperrt) return; clearTimeout(G.sys.tzT); if(!T.classList.contains("an")){ G.sys.zahl=false; G.sys.gross=false; tastMalen(G); T.classList.add("an"); }
+    setTimeout(function(){ var h=T.offsetHeight-(OSN(G)==="ios"&&G.typ!=="ipad"?34:G.typ==="android"?22:0); if(G.fr&&G.frH) G.fr.style.height=(G.frH-h)+"px"; try{ var a=G.fr.contentDocument.activeElement; a&&a.scrollIntoView&&a.scrollIntoView({block:"nearest"}); }catch(e){} },300); }
+  function tastZu(G){ var T=sel(G,".g-tast"); if(!T) return; T.classList.remove("an"); if(G.fr&&G.frH) G.fr.style.height=G.frH+"px"; }
+  function tastDruck(G,x){ var d; try{ d=G.fr.contentDocument; }catch(e){ return; } var el=d&&d.activeElement; if(!tippbar(el)) return;
+    if(x==="⇧"){ G.sys.gross=!G.sys.gross; tastMalen(G); return; } if(x==="123"||x==="#+="||x==="!#1"){ G.sys.zahl=true; tastMalen(G); return; } if(x==="ABC"){ G.sys.zahl=false; tastMalen(G); return; }
+    if(x==="⌫"){ d.execCommand("delete"); return; }
+    if(x==="↵"){ var tn=(el.tagName||"").toLowerCase(); if(tn==="textarea"||el.isContentEditable){ d.execCommand("insertLineBreak"); return; }
+      var W=G.fr.contentWindow; ["keydown","keypress","keyup"].forEach(function(t){ el.dispatchEvent(new W.KeyboardEvent(t,{key:"Enter",code:"Enter",keyCode:13,which:13,bubbles:true,cancelable:true})); }); return; }
+    var ch=x==="🌐"?(OSN(G)==="oneui"?",":""):x==="Leerzeichen"?" ":x; if(!ch) return; if(G.sys.gross) ch=ch.toUpperCase();
+    d.execCommand("insertText",false,ch); if(G.sys.gross){ G.sys.gross=false; tastMalen(G); } }
+  function statusHtml(G){ var t='<span class="g-uhr">'+uhr()+'</span>';
+    if(G.typ==="ipad") return '<span class="li">'+t+'</span><span class="sym">'+WLAN_I+'<i class="g-akku"></i></span>';
+    if(G.typ==="android") return '<span class="li">'+t+'</span><span class="sym">'+WLAN_A+SIG_A+'<span class="g-akku-a"><b>82</b></span></span>';
+    return t+'<span class="sym">'+SIG_I+WLAN_I+'<i class="g-akku"></i></span>'; }
+  function tastenHtml(G){ var r=G.typ==="ipad"?"":" r";
+    if(G.typ==="iphone") return '<i class="g-taste t-aktion"></i><i class="g-taste t-lauter"></i><i class="g-taste t-leiser"></i><i class="g-taste r t-power"></i><i class="g-taste r t-kamera"></i>';
+    if(G.typ==="android") return '<i class="g-taste r t-lauter"></i><i class="g-taste r t-leiser"></i><i class="g-taste r t-power"></i>';
+    return '<i class="g-taste o t-power"></i><i class="g-taste r t-lauter"></i><i class="g-taste r t-leiser"></i><span class="g-ipcam"></span>'; }
+  var IC={neu:"M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z",dreh:"M16.48 2.52c3.27 1.55 5.61 4.72 5.97 8.48h1.5C23.44 4.84 18.29 0 12 0l-.66.03 3.81 3.81zm-6.25-.77a1.49 1.49 0 0 0-2.12 0L1.75 8.11a1.49 1.49 0 0 0 0 2.12l12.02 12.02c.59.59 1.54.59 2.12 0l6.36-6.36c.59-.59.59-1.54 0-2.12zm4.6 19.44L2.81 9.17l6.36-6.36 12.02 12.02zm-7.31.29C4.25 19.94 1.91 16.76 1.55 13H.05C.56 19.16 5.71 24 12 24l.66-.03-3.81-3.81z",auf:"M7 10l5 5 5-5z"};
+  var svg=function(p){ return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="'+IC[p]+'"/></svg>'; };
+  var GER=[null,null];
+  function bauen(i){ var id=S.mod[i], M=MOD[id], G={i:i,id:id,typ:M.typ,M:M,sys:{tast:S.tast}}, el=document.createElement("section"); G.el=el;
+    el.className="geraet "+M.typ+" m-"+id+(M.kerbe?" kerbe":"")+(M.typ==="ipad"&&S.quer[i]?" quer":""); el.setAttribute("aria-label",M.n);
+    el.innerHTML='<div class="g-leiste"><button class="knopf" data-menu="'+i+'" aria-haspopup="menu">'+M.n+svg("auf")+'</button>'+(M.typ==="ipad"?'<button class="rund" data-dreh="'+i+'" aria-label="iPad drehen">'+svg("dreh")+'</button>':"")+'<button class="rund" data-neu="'+i+'" aria-label="Neu laden">'+svg("neu")+'</button></div>'
+      +'<div class="g-flaeche"><div class="g-skal"><div class="g-koerper">'+tastenHtml(G)+'<div class="g-screen os-'+OSN(G)+'"><div class="g-status">'+statusHtml(G)+'</div>'+(M.kerbe?'<div class="g-kerbe"></div>':M.typ==="iphone"?'<div class="g-insel"></div>':M.typ==="android"?'<span class="g-cam"></span>':"")
+      +'<iframe name="emu-geraet:'+M.typ+'" title="'+M.n+'" allow="clipboard-write; camera; microphone; geolocation"></iframe><div class="g-tast"></div><div class="g-home"></div></div></div></div></div>';
+    G.fr=el.querySelector("iframe"); G.fr.addEventListener("load",function(){ farbe(G); setTimeout(function(){ farbe(G); },150); tastHorch(G); tastZu(G); }); tastBind(G);
+    var alt=GER[i]; GER[i]=G; if(alt) alt.el.replaceWith(el); else if(i===0) $("buehne").prepend(el); else $("buehne").appendChild(el);
+    laden(G); }
+  function laden(G){ G.fr.src="../"+S.app+"/?t="+Date.now(); }
+  /* Statusleiste in der Farbe der App */
+  function farbe(G){ try{ var c=getComputedStyle(G.fr.contentDocument.body).backgroundColor, m=c.match(/\d+/g); if(!m||(m.length>3&&+m[3]===0)) return;
+    var st=sel(G,".g-status"), sc=sel(G,".g-screen"), dk=(+m[0]*.299+ +m[1]*.587+ +m[2]*.114)<140; st.style.background=sc.style.background=G.fr.style.background=c; st.classList.toggle("dunkel",dk); sc.classList.toggle("appd",dk); }catch(e){} }
+  setInterval(function(){ GER.forEach(function(G){ if(G) farbe(G); }); },1500);
+  /* Bildschirmtastatur: erscheint, sobald ein Textfeld den Fokus bekommt. Die Tastatur des PCs tippt trotzdem ganz normal mit. */
+  function tastHorch(G){ var d; try{ d=G.fr.contentDocument; }catch(e){} if(!d) return;
+    d.addEventListener("focusin",function(e){ if(tippbar(e.target)) tastAuf(G); },true);
+    d.addEventListener("focusout",function(){ clearTimeout(G.sys.tzT); G.sys.tzT=setTimeout(function(){ try{ if(!tippbar(d.activeElement)) tastZu(G); }catch(x){ tastZu(G); } },120); },true);
+    d.addEventListener("pointerdown",function(){ menuZu(); },true); }
+  function tastBind(G){ var T=sel(G,".g-tast"); ["pointerdown","mousedown"].forEach(function(ev){ T.addEventListener(ev,function(e){ e.preventDefault(); if(ev!=="pointerdown") return; var b=e.target.closest("[data-tk]"); if(!b) return;
+      b.classList.add("ab"); setTimeout(function(){ b.classList.remove("ab"); },110); tastDruck(G,b.dataset.tk); }); }); }
+  /* Beide Geräte im selben Maßstab, damit man Größen wirklich vergleichen kann */
+  function aufteilen(){ var B=$("buehne"), zwei=S.zwei&&B.clientWidth>=560, A=[]; [0,1].forEach(function(i){ var an=i===0||zwei; if(!an){ if(GER[i]){ GER[i].el.remove(); GER[i]=null; } return; } if(!GER[i]||GER[i].id!==S.mod[i]) bauen(i); A.push(GER[i]); });
+    $("zwei").setAttribute("aria-pressed",String(S.zwei)); $("tastK").setAttribute("aria-pressed",String(S.tast));
+    var H=B.clientHeight-30-54, W=B.clientWidth-32-32*(A.length-1), sw=0, mh=0; A.forEach(function(G){ var q=G.typ==="ipad"&&S.quer[G.i]; G.b=q?G.M.h:G.M.w; G.h=q?G.M.w:G.M.h; sw+=G.b+G.M.pad*2; mh=Math.max(mh,G.h+G.M.pad*2); });
+    var s=Math.min(1,H/mh,W/sw);
+    A.forEach(function(G){ var p=G.M.pad*2, sc=sel(G,".g-screen"); G.el.classList.toggle("quer",G.typ==="ipad"&&S.quer[G.i]); sc.style.width=G.b+"px"; sc.style.height=G.h+"px"; G.fr.style.width=G.b+"px"; G.frH=G.h-G.M.sb; G.fr.style.height=G.frH+"px"; if(sel(G,".g-tast.an")) tastAuf(G);
+      var f=sel(G,".g-flaeche"); f.style.width=Math.floor((G.b+p)*s)+"px"; f.style.height=Math.floor((G.h+p)*s)+"px"; sel(G,".g-skal").style.transform="translateX(-50%) scale("+s+")"; });
+    merken(); }
+  addEventListener("resize",aufteilen);
+  function appsMalen(){ $("apps").innerHTML=Object.keys(APPS).map(function(a){ return '<button data-app="'+a+'" aria-label="'+APPS[a].n+'" aria-pressed="'+(a===S.app)+'"><img src="'+APPS[a].ic+'" alt=""><span>'+APPS[a].n+'</span></button>'; }).join(""); }
+  var MI=-1; function menuZu(){ $("menu").classList.remove("an"); MI=-1; }
+  function menu(i,b){ if(MI===i){ menuZu(); return; } MI=i; var M=$("menu"), r=b.getBoundingClientRect(), y=r.bottom+8;
+    M.innerHTML=Object.keys(MOD).map(function(k){ return '<button role="menuitemradio" data-mod="'+k+'" aria-checked="'+(S.mod[i]===k)+'">'+MOD[k].n+'<small>'+MOD[k].x+'</small></button>'; }).join("");
+    M.style.left=Math.max(12,Math.min(innerWidth-322,r.left))+"px"; M.style.top=y+"px"; M.style.maxHeight=(innerHeight-y-16)+"px"; M.classList.add("an"); }
+  document.addEventListener("click",function(e){ var b=e.target.closest("button"); if(!b){ if(!e.target.closest("#menu")) menuZu(); return; }
+    if(b.dataset.menu){ menu(+b.dataset.menu,b); return; }
+    if(b.dataset.mod){ S.mod[MI]=b.dataset.mod; menuZu(); aufteilen(); return; } menuZu();
+    if(b.dataset.app){ S.app=b.dataset.app; appsMalen(); GER.forEach(function(G){ if(G) laden(G); }); merken(); }
+    else if(b.dataset.neu) laden(GER[+b.dataset.neu]);
+    else if(b.dataset.dreh){ S.quer[+b.dataset.dreh]=!S.quer[+b.dataset.dreh]; aufteilen(); }
+    else if(b.id==="zwei"){ S.zwei=!S.zwei; aufteilen(); if(S.zwei&&!GER[1]) toast("Fenster breiter ziehen, dann passen zwei Geräte nebeneinander"); }
+    else if(b.id==="tastK"){ S.tast=!S.tast; GER.forEach(function(G){ if(G){ G.sys.tast=S.tast; if(!S.tast) tastZu(G); } }); aufteilen(); toast(S.tast?"Bildschirmtastatur an":"Bildschirmtastatur aus"); } });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape") menuZu(); });
+  /* Mitteilungen der App landen nicht bei Windows, sondern als Hinweis hier (vf-medien.js) */
+  addEventListener("message",function(e){ if(e.origin===location.origin&&e.data&&e.data.irrSys&&e.data.irrSys.mitteilung) toast("Mitteilung: "+e.data.irrSys.mitteilung.t); });
+  /* angemeldet? MSAL legt das Konto im localStorage ab */
+  function anmPruefen(){ var da=false; try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(/^msal\..*account\.keys$/.test(k)&&(localStorage.getItem(k)||"[]")!=="[]") da=true; } }catch(e){} if($("anm").hidden!==da){ $("anm").hidden=da; aufteilen(); } }
+  appsMalen(); aufteilen(); anmPruefen(); setInterval(anmPruefen,3000);
+})();
+</script>
+</body>
+</html>
