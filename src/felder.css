@@ -1274,7 +1274,7 @@ body.kal-mit-pane .kal-wscroll{max-height:calc(100dvh - 330px)}
 .kd-tels{display:flex;flex-direction:column;gap:8px}
 .kd-tel-liste{display:flex;flex-direction:column;gap:8px}
 .kd-tel{display:grid;grid-template-columns:minmax(152px,38%) minmax(0,1fr) 32px;gap:8px;align-items:center}
-.kd-tel-art select{padding-right:36px!important;text-overflow:ellipsis}
+.kd-tel-art select,.kd-tel-art input{padding-right:36px!important;text-overflow:ellipsis}.kd-tel-art input[readonly]{cursor:pointer;caret-color:transparent}
 .kd-tel-weg{width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:var(--on-sv);display:grid;place-items:center;cursor:pointer}
 .kd-tel-weg svg{width:20px;height:20px;fill:currentColor}.kd-tel-weg:hover{background:var(--sc-high)}
 .kd-tel-neu{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 12px;border:0;border-radius:20px;background:var(--sc-high);color:var(--on-surface);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
@@ -3731,7 +3731,7 @@ html:has(#sc.sc-ios)::after,html:has(#sc.sc-ios) #sbleiste{opacity:0!important}
 #dlg.blatt.ios-auto .ios-agrp .kd-tels,#dlg.blatt.ios-auto .ios-agrp .kd-tel-liste{display:flex;flex-direction:column;gap:0}
 #dlg.blatt.ios-auto .ios-agrp .kd-tel{position:relative;grid-template-columns:120px minmax(0,1fr) 40px;gap:0;padding-right:6px}
 #dlg.blatt.ios-auto .ios-agrp .kd-tel .tf::before{display:none}
-#dlg.blatt.ios-auto .ios-agrp .kd-tel .kd-tel-art select{padding-right:30px!important}
+#dlg.blatt.ios-auto .ios-agrp .kd-tel .kd-tel-art select,#dlg.blatt.ios-auto .ios-agrp .kd-tel .kd-tel-art input{padding-right:30px!important}
 #dlg.blatt.ios-auto .ios-agrp .kd-tel-neu{position:relative;align-self:stretch;height:50px;border-radius:0;background:transparent;color:var(--primary);padding:0 16px;font-size:17px;font-weight:400}
 #dlg.blatt.ios-auto .db .lbl{font-size:13px!important;font-weight:400;color:var(--on-sv);margin:0 6px -14px!important;text-transform:none;letter-spacing:0}
 #dlg.blatt.ios-auto .db p.sup{font-size:13px;margin-left:6px!important;margin-right:6px!important}
@@ -4274,3 +4274,4 @@ body.bb-in .bib-ios .bb-pfad{display:none!important}
   html.elio-iphone .n-ios{margin-top:8px}
   html.elio-iphone .wide-n{padding-bottom:150px}
 }
+.kd-tel-art input:not([readonly]){padding-right:10px!important}#dlg.blatt.ios-auto .ios-agrp .kd-tel .kd-tel-art input:not([readonly]){padding-right:6px!important}
