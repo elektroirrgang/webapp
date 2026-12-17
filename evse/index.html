@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.537">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.538">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -4736,6 +4736,7 @@ html:has(#sc.sc-ios)::after,html:has(#sc.sc-ios) #sbleiste{opacity:0!important}
 #sc.sc-ios .sc-leer-gr{display:flex;align-items:center;gap:14px;padding:14px 16px}
 #sc.sc-ios .sc-leer-gr .sc-av{width:40px;height:40px;background:color-mix(in srgb,var(--on-surface) 8%,transparent);color:var(--on-sv)}
 #sc.sc-ios .sc-leer-gr b{font-size:15px;font-weight:600}#sc.sc-ios .sc-leer-gr small{font-size:13px}
+#sc.sc-ios.sc-fotom .sc-ak[data-sc="fotoLive"]{display:flex}   /* Foto-Zeile bleibt stehen, nichts verrutscht */
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
@@ -7815,7 +7816,7 @@ const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen
 /* V3: „Fällig“ steht nicht in der Leiste (über die Start-Kacheln) – deshalb auch nicht in „Reihenfolge der Leiste“ / „Start mit“ */
 const topdest=()=>TOPDEST.filter(d=>d[0]!=="faellig"&&((d[0]!=="katalog"&&d[0]!=="produkte")||DESK.matches));
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.537 · 17.12.2026";
+const APP_VERSION="1.97.538 · 17.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -15251,7 +15252,11 @@ async function scFotoDa(f){ const cam=SC; if(!cam||!f) return; [0,100,400,1000].
   el.querySelector(".sc-foto span").textContent="Nochmal fotografieren"; }
 /* iOS: nach der Kamera (und bei offener Tastatur) stimmt „position:fixed; inset:0“ nicht mehr mit dem sichtbaren Bereich überein –
    die Ebene wird deshalb auf den tatsächlich sichtbaren Ausschnitt gelegt */
-function scLage(){ if(!SC) return; const v=window.visualViewport, e=SC.el; if(!v) return; e.style.inset="auto"; e.style.left=v.offsetLeft+"px"; e.style.top=v.offsetTop+"px"; e.style.width=v.width+"px"; e.style.height=v.height+"px"; }
+/* iPhone: beim Code-Tippen die Eingabe sofort über die Tastatur holen – nicht erst warten, bis iOS selbst scrollt (Max 17.12.2026) */
+function scSicht(){ if(!SC||!SC.el.classList.contains("sc-ios")) return; const i=SC.el.querySelector("#scNr"); if(!i||document.activeElement!==i) return;
+  const e=SC.el.querySelector(".sc-ein"), b=SC.el.querySelector(".sc-blatt"); if(!e||!b) return; const r=e.getBoundingClientRect(), unten=b.getBoundingClientRect().bottom-16;
+  if(r.bottom>unten) b.scrollBy({top:r.bottom-unten,behavior:"smooth"}); }
+function scLage(){ if(!SC) return; setTimeout(scSicht,30); const v=window.visualViewport, e=SC.el; if(!v) return; e.style.inset="auto"; e.style.left=v.offsetLeft+"px"; e.style.top=v.offsetTop+"px"; e.style.width=v.width+"px"; e.style.height=v.height+"px"; }
 function scOeffnen(opt){ if(SC) scZu(); opt=opt||{}; if(typeof tipWeg==="function") tipWeg();
   /* Handy: Blatt von unten · iPad: Fenster in der Mitte · PC: Fenster in der Mitte, ohne Kamera – Code eintippen (z. B. wenn jemand von der Baustelle anruft) */
   const pc=typeof DESK!=="undefined"&&DESK.matches, mitte=pc||(typeof WIDE!=="undefined"?WIDE.matches:innerWidth>=744);
@@ -15275,6 +15280,7 @@ function scOeffnen(opt){ if(SC) scZu(); opt=opt||{}; if(typeof tipWeg==="functio
   /* Eingabe gleich als „4K7 P2M“ zeigen – so wie auf dem Aufkleber */
   el.querySelector("#scNr").addEventListener("input",e=>{ const i=e.target, r=i.value.toUpperCase().replace(/[^0-9A-Z]/g,"").slice(0,6), v=r.length>3?r.slice(0,3)+" "+r.slice(3):r; if(i.value!==v) i.value=v; scStellen(); });
   ["focus","blur"].forEach(t=>el.querySelector("#scNr").addEventListener(t,scStellen));
+  el.querySelector("#scNr").addEventListener("focus",()=>[80,320,650].forEach(ms=>setTimeout(scSicht,ms)));
   /* nach unten ziehen schließt */
   const bl=el.querySelector(".sc-blatt"); let y0=null, dy=0;
   if(!mitte) el.querySelectorAll(".sc-griff,.sc-kopf").forEach(z=>{ z.addEventListener("touchstart",e=>{ y0=e.touches[0].clientY; dy=0; bl.style.transition="none"; },{passive:true});
@@ -15362,6 +15368,7 @@ function scKlick(e){ const b=e.target.closest("[data-sc]"); if(!b||!SC) return; 
   else if(a==="nr") scEingabe(!(b.getAttribute("aria-pressed")==="true"));
   else if(a==="foto") scFoto();
   else if(a==="kam"){ if(SC.wechsel) SC.wechsel(); }
+  else if(a==="fotoLive"&&SC.el.classList.contains("sc-fotom")) scFoto();   /* iPhone: Zeile bleibt stehen, nochmal fotografieren */
   else if(a==="fotoLive"){ SC.liveAus=true; try{ SC.st&&SC.st.getTracks().forEach(t=>t.stop()); }catch(x){} SC.st=null; SC.el.classList.add("sc-fotom"); const h=SC.el.querySelector("#scHin"); if(h) h.textContent="Aus 20–30 cm – der Aufkleber muss nicht bildfüllend sein"; scFoto(); }
   else if(a==="nrOk") scNrOk();
   else if(a==="f"){ SC.filter=b.dataset.f; SC.el.querySelectorAll('[data-sc="f"]').forEach(x=>x.setAttribute("aria-pressed",String(x===b))); scListe(); }
