@@ -5637,6 +5637,7 @@ body.bb-in .bib-ios .bb-pfad{display:none!important}
   html.elio-iphone .pd-karte>h3 small{display:block;margin-top:2px;font-size:12.5px;font-weight:400}
   html.elio-iphone .pd-fdlg [data-act="pdFxMehr"]{color:var(--on-surface)!important}
   .pd-blatt .pd-seite2{padding-bottom:40px}
+  html.elio-iphone #dlg [data-act="pdFxAlleWeg"]{color:var(--on-surface)!important}
   html.elio-iphone #dlg .pd-blatt .pd-fund>.sec-lbl,html.elio-iphone #dlg .pd-blatt .pd-karte>h3{margin:0 0 8px!important}
 }
 
