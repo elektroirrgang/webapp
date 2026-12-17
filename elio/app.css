@@ -5383,6 +5383,11 @@ button.kdi-sym{border:0;padding:0;cursor:pointer;position:relative;font:inherit}
 .pz.pz-ios .pz-seite{flex-direction:row}.pz.pz-ios .pz-zoom,.pz.pz-ios .pz-fuss{background:var(--blatt-grp);border-radius:22px;padding:6px 10px}
 .kdi-sym .pf-cam .ic{width:18px!important;height:18px!important}
 .kdi-sym.logo{background:transparent!important}.kdi-sym img{object-fit:cover!important;display:block}
+/* Kundenlogo überall statt Symbol (Max 17.12.2026) */
+img.kd-logo{width:22px;height:22px;border-radius:50%;object-fit:cover;display:block;flex:none;background:#fff}
+.av>img.kd-logo,.kk-av>img.kd-logo,.vu-ic>img.kd-logo,.bkk-ic>img.kd-logo,.kd-av>img.kd-logo{width:100%;height:100%}
+.av:has(>img.kd-logo),.kk-av:has(>img.kd-logo),.vu-ic:has(>img.kd-logo),.bkk-ic:has(>img.kd-logo){padding:0;overflow:hidden;background:#fff}
+.kd-av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--pc);color:var(--on-pc);overflow:hidden}.kd-av .ic{width:20px;height:20px}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}

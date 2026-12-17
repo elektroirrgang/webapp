@@ -283,6 +283,8 @@ Object.assign(IC,{kdPriv:"M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z",kdGew:"M20 4H4v2h
 /* Verteiler-Symbol (26.11.2026): Kasten mit Hutschienen und Automaten – statt des Messgeräts */
 IC.vtKasten="M5 2h14a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 2v16h14V4zM6 6h12v1H6zm0 7h12v1H6zM7 7.5h2.5v4H7zm3.75 0h2.5v4h-2.5zm3.75 0H17v4h-2.5zM7 14.5h2.5v4H7zm3.75 0h2.5v4h-2.5z";
 const kdIc=k=>k?({privat:"kdPriv",gewerbe:"kdGew",industrie:"kdInd"})[kdArt(k)]||"firma":"firma";
+/* Kundenbild überall (Max 17.12.2026): Logo, wenn eines hinterlegt ist, sonst das Symbol der Kundenart */
+const kdSym=k=>k&&k.logo?`<img class="kd-logo" src="${esc(k.logo)}" alt="">`:icon(kdIc(k));
 const kdListe=t=>Array.isArray(t)?t:String(t||"").split(/\s*[,;\n]\s*/).map(x=>x.trim()).filter(Boolean);
 const kdOrteTitel=k=>kdArt(k)==="privat"?"Weitere Objekte":"Standorte";
 const kdKeinOrt=k=>kdArt(k)==="privat"?"Das Objekt ist die Adresse des Kunden. Ein weiteres nur, wenn er z. B. ein zweites Haus hat.":"";
@@ -620,7 +622,7 @@ const kdRefZahl=id=>["pruefungen","baustellen","vorgaenge","echecks","anlagen"].
 function kdMergeAsk(kid){ const k=DB.kunden.get(kid); if(!k) return; if(!(ME.admin||ME.buero)){ toast("Das dürfen Chef und Büro"); return; }
   const n=kdNorm(k.name), alle=live("kunden").filter(x=>x.id!==kid&&!x.mergedInto), aehnl=alle.filter(x=>{ const m=kdNorm(x.name); return m&&n&&(m===n||m.startsWith(n.slice(0,6))||n.startsWith(m.slice(0,6))); });
   const rest=alle.filter(x=>!aehnl.includes(x)).sort((a,b)=>String(a.name).localeCompare(String(b.name),"de"));
-  const z=x=>`<div class="li" role="button" tabindex="0" data-act="kdmWahl" data-a="${esc(kid)}" data-b="${esc(x.id)}"><span class="av">${icon(kdIc(x))}</span><span class="lt"><span class="h">${esc(x.name)}</span><span class="s">${esc([x.kdnr&&`Kd.-Nr. ${x.kdnr}`,adrText(x)||x.ort].filter(Boolean).join(" · ")||"ohne Adresse")}</span></span></div>`;
+  const z=x=>`<div class="li" role="button" tabindex="0" data-act="kdmWahl" data-a="${esc(kid)}" data-b="${esc(x.id)}"><span class="av">${kdSym(x)}</span><span class="lt"><span class="h">${esc(x.name)}</span><span class="s">${esc([x.kdnr&&`Kd.-Nr. ${x.kdnr}`,adrText(x)||x.ort].filter(Boolean).join(" · ")||"ohne Adresse")}</span></span></div>`;
   dialog("Mit Kunde zusammenführen",`<p style="margin:0 0 12px"><b>${esc(k.name)}</b> zusammenführen mit …</p>
     ${aehnl.length?`<div class="lbl" style="margin:0 4px 6px">Ähnlicher Name</div><div class="list wahl">${aehnl.map(z).join("")}</div>`:""}
     ${rest.length?`<div class="lbl" style="margin:${aehnl.length?16:0}px 4px 6px">Alle Kunden</div><div class="list wahl" style="max-height:40vh;overflow:auto">${rest.map(z).join("")}</div>`:""}`,
@@ -809,7 +811,7 @@ function kdSeiteIOS(r,kind,block,ss){ const T=kind==="kunden"?telefoneVon(r):(r.
   const ber=[anZ,zeile("baustellen","baustelle","#E08A00",zahl(bs)),kind==="kunden"?zeile("standorte","firma","#2E7D32",zahl(ss.length)):"",zeile("dokumente","doc","#C8102E",zahl(doks)),!anZ&&vt&&zeile("verteiler","vtKasten","#1565C0","")].filter(Boolean).join("");
   setTimeout(kdBlattNeu,0);
   return `<div class="narrow kd-seite kdi">
-    <div class="kdi-kopf">${kdDarf(r)?`<button type="button" class="kdi-sym${r.logo?" logo":""}" data-act="kdLogo" data-kind="${kind}" data-id="${id}" aria-label="Logo">`:`<span class="kdi-sym${r.logo?" logo":""}">`}${r.logo?`<img src="${esc(r.logo)}" alt="">`:icon(kind==="kunden"?kdIc(r):"firma")}${kdDarf(r)?`<span class="pf-cam">${icon("cam")}</span></button>`:"</span>"}<h2>${esc(r.name||"Ohne Namen")}</h2>${art?`<p>${esc(art)}</p>`:""}${kdDarf(r)?`<button type="button" class="kdi-mehr" data-act="editLoc" aria-label="Bearbeiten" title="Bearbeiten">${icon("edit")}</button>`:""}</div>
+    <div class="kdi-kopf">${kdDarf(r)?`<button type="button" class="kdi-sym${r.logo?" logo":""}" data-act="kdLogo" data-kind="${kind}" data-id="${id}" aria-label="Logo">`:`<span class="kdi-sym${r.logo?" logo":""}">`}${r.logo?`<img src="${esc(r.logo)}" alt="">`:(kind==="kunden"?kdSym(r):icon("firma"))}${kdDarf(r)?`<span class="pf-cam">${icon("cam")}</span></button>`:"</span>"}<h2>${esc(r.name||"Ohne Namen")}</h2>${art?`<p>${esc(art)}</p>`:""}${kdDarf(r)?`<button type="button" class="kdi-mehr" data-act="editLoc" aria-label="Bearbeiten" title="Bearbeiten">${icon("edit")}</button>`:""}</div>
     <div class="kdi-akt">${akt}</div>
     ${kontakt?`<p class="sup ios-k">Kontakt</p><div class="ios-grp">${kontakt}</div>`:""}
     <p class="sup ios-k">Adresse</p><div class="ios-grp kdi-adr">${adr?`<div class="kdi-map">${karteView(r,ss)}<a class="kdi-map-auf" href="${esc(route||mapsHref(adr))}" target="_blank" rel="noopener" aria-label="In Karten öffnen"></a></div>`:""}${adr?`<a class="ios-r kdi-z" href="${esc(mapsHref(adr))}" target="_blank" rel="noopener"><span class="ios-pn"><b>${esc(adr)}</b></span>${chev}</a>`:`<div class="ios-r"><span class="ios-pn"><b class="leer">Keine Adresse hinterlegt</b></span></div>`}${park?`<div class="kdi-park">${park}</div>`:""}</div>

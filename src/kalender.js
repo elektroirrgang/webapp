@@ -361,8 +361,8 @@ function kalDialogIOS(e,neu,art,wahl,T,start,ende,ganz,ganzEnde){
   KAL_IOS.kd=kv.kd;
   if(neu){ const t=document.getElementById("f_kalT"); if(t){ if(typeof blFokus==="function") blFokus(t); else t.focus(); } } }
 /* Kunde/Ort: Kunde aus der Datenbank, Ort darunter frei (wird beim Wählen mit der Adresse gefüllt). Gespeichert wird wie bisher „Kunde, Adresse“ */
-function kalIosKunden(){ const L=[]; try{ live("kunden").forEach(k=>{ if(k&&k.name) L.push({id:k.id,kd:k.name,adr:typeof adrText==="function"?adrText(k):""}); });
-  live("standorte").forEach(x=>{ const k=kundeOf(x.kundeId); if(k&&k.name) L.push({id:x.id,kd:k.name,st:x.name||"",adr:typeof adrText==="function"?adrText(x):""}); }); }catch(_){}
+function kalIosKunden(){ const L=[]; try{ live("kunden").forEach(k=>{ if(k&&k.name) L.push({id:k.id,k,kd:k.name,adr:typeof adrText==="function"?adrText(k):""}); });
+  live("standorte").forEach(x=>{ const k=kundeOf(x.kundeId); if(k&&k.name) L.push({id:x.id,k,kd:k.name,st:x.name||"",adr:typeof adrText==="function"?adrText(x):""}); }); }catch(_){}
   return L.sort((a,b)=>(a.kd+(a.st||"")).localeCompare(b.kd+(b.st||""),"de")); }
 function kalIosKdTeilen(ort){ ort=String(ort||""); const k=kalIosKunden().map(x=>x.kd).sort((a,b)=>b.length-a.length).find(n=>ort===n||ort.startsWith(n+", "));
   return k?{kd:k,adr:ort.slice(k.length).replace(/^,\s*/,"")}:{kd:"",adr:ort}; }
@@ -374,7 +374,7 @@ document.addEventListener("input",e=>{ if(e.target&&e.target.id==="f_kalAdr") ka
 function iosKundeBlatt(o){ const L=kalIosKunden(), mitSt=o.standorte!==false;
   const liste=q=>{ q=String(q||"").trim(); const ql=q.toLowerCase(); const t=L.filter(x=>(mitSt||!x.st)&&(!ql||(x.kd+" "+(x.st||"")+" "+x.adr).toLowerCase().includes(ql))), n=t.length;
     return (ql?"":`<button type="button" class="ios-r ios-wahl" data-kn="" aria-pressed="${!o.akt}"><span class="ios-pn"><b>Kein Kunde</b></span><span class="ios-pkt"></span></button>`)+
-      t.slice(0,60).map((x,i)=>`<button type="button" class="ios-r ios-wahl" data-kn="${L.indexOf(x)}" aria-pressed="${o.akt===x.kd&&!x.st}"><span class="ios-pn"><b>${esc(x.kd)}${x.st?` · ${esc(x.st)}`:""}</b><small>${esc(x.adr||"Keine Adresse")}</small></span><span class="ios-pkt"></span></button>`).join("")+
+      t.slice(0,60).map((x,i)=>`<button type="button" class="ios-r ios-wahl" data-kn="${L.indexOf(x)}" aria-pressed="${o.akt===x.kd&&!x.st}">${typeof kdSym==="function"?`<span class="kd-av">${kdSym(x.k)}</span>`:""}<span class="ios-pn"><b>${esc(x.kd)}${x.st?` · ${esc(x.st)}`:""}</b><small>${esc(x.adr||"Keine Adresse")}</small></span><span class="ios-pkt"></span></button>`).join("")+
       (q&&o.neu&&!L.some(x=>x.kd.toLowerCase()===ql)?`<button type="button" class="ios-r ios-wahl" data-kn="neu"><span class="ios-pn"><b>„${esc(q)}“ als neuen Kunden</b><small>noch nicht in der Kundenliste</small></span><span class="ios-pkt"></span></button>`:"")+
       (n>60?`<p class="sup" style="margin:10px 16px">${n-60} weitere – Namen tippen zum Eingrenzen</p>`:"")+(q&&!n&&!o.neu?`<p class="sup" style="margin:12px 16px">Kein Kunde gefunden</p>`:""); };
   blatt2Auf("Kunde",`<div class="ios-grp"><label class="ios-r ios-an"><span>Suche:</span><input id="iosKdSuche" type="text" autocomplete="off" placeholder="Name oder Ort"></label></div><div class="ios-grp ios-kdl">${liste("")}</div>`,"Fertig",null,o.abbr||null);
