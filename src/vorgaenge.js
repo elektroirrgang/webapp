@@ -298,14 +298,44 @@ function vgdForm(v,roh,W={}){ return `<div class="fg1 vgd">
     <div class="vgd-et" id="vgdEt">${vgEtik().map(([k,t,f])=>`<button type="button" class="vgd-c vg-et" style="--et:${f}" data-act="vgEtik" data-v="${k}" aria-pressed="${vgE.etiketten.includes(k)}"><i></i>${esc(t)}</button>`).join("")}</div>
     <div class="vgd-k"><b>Zuständig</b><small>optional, mehrere möglich</small></div>
     <div class="vgd-zu">${team().filter(m=>m.mail&&m.status!=="weg").map(m=>`<button type="button" class="vgd-p" data-act="vgZustDlg" data-mail="${esc(m.mail)}" aria-pressed="${vgE.zustSel.includes(String(m.mail).toLowerCase())}">${persAv(m.mail,m.name)}<span>${esc(m.name)}</span></button>`).join("")}</div></div>`; }
+/* iPhone (Max 17.12.2026): „Neuer Vorgang“ im Stil des Termin-Blatts – Gruppen, Kunde aus der Kundendatenbank über ein zweites Blatt,
+   Notdienst als Schalter, Zuständig als zweites Blatt. Dieselben Feld-IDs, damit Auswerten und Speichern unverändert bleiben */
+function vgdFormIOS(v,roh){ const kn=v?vgKunde(v):"", chev=icon("chev");
+  return `<div class="fg1 vgd ios-form">
+    <div class="ios-grp"><div class="ios-r" role="button" tabindex="0" data-act="vgIosKunde"><span>Kunde</span><span class="ios-v"><b class="ios-vgkw">${esc(kn||"Auswählen …")}</b>${chev}</span></div>
+      <div class="ios-r ios-ein"><input id="f_vgTel" data-f="vgTel" type="tel" inputmode="tel" autocomplete="off" placeholder="Telefon für Rückruf" value="${esc(vgE.tel||"")}"></div>
+      <input type="hidden" id="f_vgKunde" data-f="vgKunde" value="${esc(kn)}"></div>
+    <div class="ios-grp"><div class="ios-r ios-ein ios-notiz"><textarea id="f_vgAnliegen" data-f="vgAnliegen" rows="4" placeholder="Was möchte der Kunde?
+Eine Zeile pro Punkt">${esc(roh||"")}</textarea></div></div>
+    <div class="vgd-aus" id="vgdAus" hidden></div>
+    <div class="ios-grp"><div class="ios-r" role="switch" tabindex="0" aria-checked="${!!vgE.dringend}" data-act="vgIosNot"><span>Notdienst</span><span class="schalter${vgE.dringend?" an":""}" aria-hidden="true"><i></i></span></div>
+      <div class="ios-r" role="button" tabindex="0" data-act="vgIosZust"><span>Zuständig</span><span class="ios-v"><b class="ios-vgzw">${esc(vgIosZustText())}</b>${chev}</span></div></div>
+    <p class="sup ios-hin"><span id="vgdDrHin" class="vgd-hin"></span><span class="ios-hin0">Notdienst kostet mehr und wird umgeplant – nur bewusst einschalten.</span></p>
+    <p class="sup ios-k">Etiketten – werden aus den Stichpunkten vorgeschlagen</p>
+    <div class="ios-grp ios-chips"><div class="vgd-et" id="vgdEt">${vgEtik().map(([k,t,f])=>`<button type="button" class="vgd-c vg-et" style="--et:${f}" data-act="vgEtik" data-v="${k}" aria-pressed="${vgE.etiketten.includes(k)}"><i></i>${esc(t)}</button>`).join("")}</div></div></div>`; }
+function vgIosZustText(){ const n=(vgE&&vgE.zustSel||[]).map(m=>{ const t=team().find(x=>String(x.mail).toLowerCase()===m); return t?t.name:m; }); return n.length?n.join(", "):"Niemand"; }
+function vgIosBereit(){ const k=document.querySelector("#dlg .bl-ok"), a=document.getElementById("f_vgAnliegen"), kd=document.getElementById("f_vgKunde"); if(k) k.classList.toggle("bereit",!!((a&&a.value.trim())||(kd&&kd.value.trim()))); }
+document.addEventListener("input",e=>{ if(e.target&&e.target.id==="f_vgAnliegen"&&document.querySelector("#dlg .vgd.ios-form")) setTimeout(vgIosBereit,0); });
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#dlg .vgd.ios-form [data-act^='vgIos']"); if(!b||!vgE) return; e.stopPropagation(); const a=b.dataset.act;
+  if(a==="vgIosKunde"){ const kd=document.getElementById("f_vgKunde");
+    iosKundeBlatt({akt:kd?kd.value:"",neu:true,standorte:false,wahl:x=>{ if(kd) kd.value=x?x.kd:""; const w=document.querySelector("#dlg .ios-vgkw"); if(w) w.textContent=x&&x.kd?x.kd:"Auswählen …";
+      const k=x&&!x.neu&&live("kunden").find(y=>y.name===x.kd), t=document.getElementById("f_vgTel"); if(t&&k&&k.tel&&!t.value) t.value=k.tel; vgdAuswerten(); vgIosBereit(); }}); return; }
+  if(a==="vgIosNot"){ vgE.drMan=true; vgE.dringend=!vgE.dringend; b.setAttribute("aria-checked",String(vgE.dringend)); b.querySelector(".schalter")?.classList.toggle("an",vgE.dringend); vgdAuswerten(); return; }
+  if(a==="vgIosZust"){ const vorher=[...vgE.zustSel], T=team().filter(m=>m.mail&&m.status!=="weg");
+    const zeilen=()=>T.map(m=>{ const mail=String(m.mail).toLowerCase(); return `<button type="button" class="ios-r ios-wahl" data-zm="${esc(mail)}" aria-pressed="${vgE.zustSel.includes(mail)}"><span class="ios-v0">${persAv(m.mail,m.name)}<span class="ios-pn"><b>${esc(m.name||m.mail)}</b><small>${esc(m.mail)}</small></span></span><span class="ios-pkt"></span></button>`; }).join("");
+    const neu=()=>{ const w=document.querySelector("#dlg .ios-vgzw"); if(w) w.textContent=vgIosZustText(); };
+    blatt2Auf("Zuständig",`<p class="sup" style="margin:0 4px">Optional, mehrere möglich.</p><div class="ios-grp ios-mitl">${zeilen()}</div>`,"Übernehmen",neu,()=>{ vgE.zustSel=vorher; neu(); });
+    document.querySelector(".blatt2").addEventListener("click",ev=>{ const z=ev.target.closest("[data-zm]"); if(!z) return; const m=z.dataset.zm; vgE.zustSel=vgE.zustSel.includes(m)?vgE.zustSel.filter(x=>x!==m):[...vgE.zustSel,m]; z.setAttribute("aria-pressed",String(vgE.zustSel.includes(m))); }); return; }
+},true);
 function vgDialog(v){ const roh=vgdStart(v); vgE.roh=roh;
   if(v&&vgDesk()&&nav.v==="auftraege"&&VG_SEL===v.id){ VG_BEARB=v.id; render(); return; }
   if(!v&&vgDesk()){ VG_NEU=true; VG_SEL=null; VG_BEARB=null; if(nav.v!=="auftraege") go({v:"auftraege"}); else render();   /* Anlegen am PC im Seitenbereich (Max 16.12.2026) */
     setTimeout(()=>{ const k=document.getElementById("f_vgKunde"); if(k) k.focus(); },60); return; }
   if(VG_BEARB){ VG_BEARB=null; render(); }
-  dialog(v?"Vorgang bearbeiten":"Neuer Vorgang",vgdForm(v,roh),
+  const ios=typeof IOS_BLATT!=="undefined"&&IOS_BLATT&&istHandy();
+  dialog(v?"Vorgang bearbeiten":"Neuer Vorgang",ios?vgdFormIOS(v,roh):vgdForm(v,roh),
     `${v&&(istBuero()||(v.createdBy&&v.createdBy.mail===ME.mail))?`<button class="btn-text danger" data-act="vgDel" data-id="${esc(v.id)}">Löschen</button><span style="flex:1"></span>`:""}<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="vgSpeichern">${v?"Speichern":"Anlegen"}</button>`);
-  vgdAuswerten(); }
+  vgdAuswerten(); if(ios) vgIosBereit(); }
 /* ===== Aus Stichpunkten einen sauberen Vorgang machen – ohne KI, mit festen Regeln (Max 12.12.2026) ===== */
 const VG_FACH=[[/\b(fi|fi-schalter|fehlerstrom\w*|rcd)\b.*\b(fliegt|fällt|springt|löst|raus|aus)\b|\b(fliegt|springt)\b.*\b(fi|rcd)\b/i,"RCD (FI) löst aus"],
   [/\b(sicherung|automat|ls)\b.*\b(fliegt|fällt|springt|raus|löst)\b/i,"Leitungsschutzschalter löst aus"],
