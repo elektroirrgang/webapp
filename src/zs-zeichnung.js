@@ -100,6 +100,11 @@ function zsZeichnung(zs,reihen,aktiv,selFeld,opt){
       /* eigene Herstellergrafik (gleicher Stil wie die Feldbilder), sonst die Standard-SLS-Grafik mit Herstellername */
       if(amp&&ger&&ZSZ_SLS_BILD[ger.h]){ const [bn,bw0,bh0]=ZSZ_SLS_BILD[ger.h], sw=84, sh=sw*bh0/bw0, sx=x+slsM[p]-sw/2, sy=fy+(790+off)*fh/(1050+off);
         s+=`<image href="${B}${bn}" x="${k1(sx)}" y="${k1(sy)}" width="${sw}" height="${k1(sh)}"/>`+T(sx+sw/2,sy+sh*.395,amp+"A",{s:30,w:800,f:"#111"})+T(sx+sw/2,sy+sh*.865,"SLS",{s:30,w:800,f:"#111"}); }
+      else if(!amp&&zz&&zz.vs){ /* Bestand (Max 17.12.2026): NEOZED-Vorsicherung statt SLS – drei D02-Elemente nebeneinander */
+        const ew=26, eh=96, sx=(n>1?x+(p?190:63):x+FW/2)-ew*1.5, sy=fy+(150+off)*fh/(1050+off);   /* im Bestand sitzt die NEOZED oben über dem Zähler */
+        s+=R(sx+1,sy+2,ew*3,eh,"#000",null,0,3,` fill-opacity=".16" filter="url(#zsWeich)"`);
+        for(let i=0;i<3;i++){ const ex=sx+i*ew; s+=R(ex,sy,ew-1,eh,"#E9E9E6","#9A9A9A",1,3)+`<circle cx="${k1(ex+ew/2-.5)}" cy="${k1(sy+eh*.42)}" r="${k1(ew*.36)}" fill="#FAFAF8" stroke="#7A7A7A" stroke-width="1.5"/><circle cx="${k1(ex+ew/2-.5)}" cy="${k1(sy+eh*.42)}" r="${k1(ew*.12)}" fill="#B9B9B9"/>`; }
+        s+=T(sx+ew*1.5,sy+eh+24,"D02"+(zz.vs.a?" "+zz.vs.a+"A":""),{s:18,w:700,f:"#333"}); }
       else if(amp){ const sw=84, sh=150, sx=x+slsM[p]-sw/2, sy=fy+(795+off)*fh/(1050+off);
         s+=R(sx+1,sy+2,sw,sh,"#000",null,0,2,` fill-opacity=".18" filter="url(#zsWeich)"`)+`<svg x="${k1(sx)}" y="${k1(sy)}" width="${sw}" height="${sh}" viewBox="0 0 ${sw} ${sh}"><image href="${B}sls-schalter.png" x="${k1(-sw*.075)}" y="${k1((sh-sw*1.15*138/94)/2)}" width="${k1(sw*1.15)}" height="${k1(sw*1.15*138/94)}"/></svg>`
           +T(sx+sw/2,sy+58,amp+"A",{s:30,w:800,f:"#111"}); } });
@@ -109,6 +114,11 @@ function zsZeichnung(zs,reihen,aktiv,selFeld,opt){
       if(ub){ const hh=ub[4]||200, ww=Math.min(56,hh*ub[1]/ub[2]); s+=`<image href="${B}${ub[0]}" x="${k1(luecke?x+112-ww/2:peX-(ub[5]==null?.5:ub[5])*ww)}" y="${k1(fy+fh-44-hh+(ub[3]||0)*fh/1050)}" width="${k1(ww)}" height="${hh}" preserveAspectRatio="xMidYMid meet"/>`; }
       else if(u) s+=`<image href="${B}usps.png" x="${k1(luecke?x+97:peX-29.5)}" y="${k1(by-214)}" width="59" height="202"/>`;
     }
+    /* Zähler auf dem Dreipunkt-Platz (Max 17.12.2026: Hauptzähler sollen im Bild stehen) – Ferraris-Gehäuse mit Zählwerk und Nummer */
+    zps.forEach((zz,p)=>{ if(!zz||zz.art!=="3pkt"||zz.zweck==="frei"||!(zz.nr||zs.bestand)) return; const off=hoch?300:0, mw=n>1?104:150, mh=230, mx=(n>1?x+(p?131:8)+(116-mw)/2:x+FW/2-mw/2), my=fy+(480+off)*fh/(1050+off);
+      s+=R(mx+2,my+4,mw,mh,"#000",null,0,10,` fill-opacity=".22" filter="url(#zsWeich)"`)+R(mx,my,mw,mh,"#3E4247","#2A2D31",1.5,10)+R(mx+8,my+10,mw-16,mh*.55,"#DADDE0","#9AA0A6",1,6)
+        +R(mx+mw*.22,my+24,mw*.56,20,"#1B1B1B",null,0,2)+T(mx+mw/2,my+40,"0 0 0 0 0",{s:14,w:700,f:"#F2F2F2"})+R(mx+12,my+mh*.42,mw-24,4,"#555",null,0,2)
+        +R(mx+10,my+mh*.7,mw-20,mh*.24,"#2A2D31",null,0,4)+T(mx+mw/2,my+mh*.65,ZSZ_KURZ[zz.zweck]||"",{s:n>1?16:20,w:800,f:"#F2F2F2"})+(zz.nr?T(mx+mw/2,my+mh*.86,String(zz.nr).slice(-8),{s:n>1?14:17,w:700,f:"#EDEDED"}):""); });
     /* Zählernummer */
     zps.forEach((_,p)=>{ const nr=zn+p+1, an=aktiv&&aktiv===`${f.id}:${p}`; s+=R(x+(p?FW-80:0),fy,80,70,an?C.akt:"#AAAAAA",null,0,4)+T(x+(p?FW-40:40),fy+49,"Z"+nr,{s:nr>9?30:38,w:600,f:an?C.weiss:"#222"}); });
     zn+=n; return s; };

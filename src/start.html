@@ -3338,6 +3338,12 @@ window.addEventListener("scroll",()=>{ $("#topbar").classList.toggle("scrolled",
 
 try{ const kopf=()=>{ const t=$("#topbar"), r=t&&t.querySelector(".tb-row"); if(!t||!r) return; const s=document.documentElement.style; s.setProperty("--tbh",Math.ceil(t.getBoundingClientRect().height)+"px"); s.setProperty("--kopf",(r.offsetTop+r.offsetHeight)+"px"); }; kopf(); if(window.ResizeObserver) new ResizeObserver(kopf).observe($("#topbar"),{box:"border-box"}); ["resize","orientationchange","pageshow"].forEach(ev=>addEventListener(ev,kopf)); document.addEventListener("visibilitychange",kopf); if(window.visualViewport) visualViewport.addEventListener("resize",kopf); [150,500,1500].forEach(ms=>setTimeout(kopf,ms)); /* iPad mit Tastatur: iOS schiebt die Seite hoch, feste Leisten wandern sonst unter die Statusleiste */ if(window.visualViewport){ const vv=()=>document.documentElement.style.setProperty("--vvt",Math.max(0,Math.round(visualViewport.offsetTop))+"px"); visualViewport.addEventListener("resize",vv); visualViewport.addEventListener("scroll",vv); addEventListener("scroll",vv,{passive:true}); } }catch(e){}
 $("#railBtn").innerHTML=icon(railOpen?"menuOpen":"menu"); backSetzen(); $("#menuBtn").innerHTML=icon("more");
+/* Live-Abgleich zwischen den offenen Apps (Max 17.12.2026: „Elio weiß nichts, erst neu laden“): was die Gebäudetechnik, ein anderer Tab oder
+   Elios Hintergrund-Werkzeuge speichern, landet sofort auch hier – und umgekehrt. Gleicher Kanal wie Gebäudetechnik/Pläne („irrgang-gt“). */
+const UE_BC=typeof BroadcastChannel==="function"?new BroadcastChannel("irrgang-gt"):null;
+if(UE_BC){ const _altSave=saveRec; saveRec=function(kind,rec,isNew){ const r=_altSave(kind,rec,isNew); try{ UE_BC.postMessage({kind,rec:JSON.parse(JSON.stringify(rec))}); }catch(x){} return r; };
+  let t=0; UE_BC.onmessage=e=>{ const {kind,rec}=e.data||{}; if(!kind||!rec||!rec.id||!DB[kind]||typeof DB[kind].set!=="function") return; DB[kind].set(rec.id,rec);
+    clearTimeout(t); t=setTimeout(()=>{ try{ if($("#dlg").hidden&&!document.activeElement?.matches?.("input,textarea")) render(); }catch(x){} },250); }; }
 if("serviceWorker" in navigator && location.protocol==="https:"){
   const hatteSW=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{
