@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.562">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.563">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -21219,7 +21219,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.562 · 17.12.2026";
+const APP_VERSION="1.97.563 · 17.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -26355,7 +26355,7 @@ const legPlatzText=p=>{ if(!p) return ""; const a=Math.floor(p.von+.001), b=Math
    der Brother-Streifen trägt nur die Bezeichnung und kommt ins Feld unter der Reihe. Abschaltbar je Verteiler (L.nrAbdeckung=false). */
 function legVoltaNr(L){ if(!L||(+L.teReihe||12)!==12) return false; if(L.art==="hv") return L.nrAbdeckung===true;   /* Zählerschrank (Hager univers mit Nummernstreifen): eingeschaltet je Verteiler, Max 09.12.2026 */
   return L.art==="uv"&&!L.typFrei&&L.nrAbdeckung!==false&&typeof uvMasse==="function"&&!!uvMasse(L).modell; }
-function legNummernVolta(L){ const P=legPlaetze(L), n=+L.teReihe||12; legE(L).forEach(e=>{ if(!legBmkArt(e)) return; const p=P[e.id]; if(p){ const a=Math.round((p.r-1)*n+p.von), z=Math.max(a,Math.round((p.r-1)*n+p.bis)); e.kz=a===z?String(a):`${a}-${z}`; } }); }
+function legNummernVolta(L){ const P=legPlaetze(L), n=+L.teReihe||12; legE(L).forEach(e=>{ if(!legBmkArt(e)) return; const p=P[e.id]; if(p){ const a=Math.round((p.r-1)*n+p.von), z=Math.max(a,Math.round((p.r-1)*n+p.bis)); e.kz=a===z?String(a):`${a}-${z}`; } else if(e.rand) e.kz=""; }); }
 /* Aus HagerCAD übernommene Verteiler behalten ihre Betriebsmittelkennzeichen (-F2.0, -F2.1 …), so wie sie im Schrank beschriftet sind */
 function legNummernAlle(L){ if(L&&L.bmkFest) return; if(legVoltaNr(L)) legNummernVolta(L); else legNummern(legE(L)); }
 function legSave(L){ legNummernAlle(L); if(L._geb) vtSchreiben(L); else saveRec("legenden",L); }
@@ -26548,6 +26548,9 @@ function legMm(e,L){ if(e.art==="gr") return 0; if(e.katalog&&+e.katalog.widthMm
    e.rand = "l" | "r" – zählen nicht zur Reihenbreite und stehen in r.li bzw. r.re statt in r.g. r.alle = alles der Reihe, r.von/r.bis = Grenzen in der Liste */
 const KL_NAME="PTU-Klemme", KL_JE_SEITE=2;
 const legKlName=e=>{ const f=e.farbe||(/pe/i.test(e.bez||"")?"pe":/^\s*a\b|abzweig/i.test(e.bez||"")?"a":"n"); return `${KL_NAME} ${f==="pe"?"PE":f==="a"?"grau":"N"}`; };
+/* Farbe des Kennzeichnungsfelds unter der PTU-Klemme */
+const legKlFb=e=>/pe|^pe/i.test(e.farbe||"")||!e.farbe&&/pe/i.test(e.bez||"")?"pe":e.farbe==="a"||!e.farbe&&/^\s*a\b|abzweig/i.test(e.bez||"")?"a":"n";
+const LEG_KL_F={n:"#0B86CC",pe:"#3E9B2E",a:"#8B9097"}, LEG_KL_T={n:"N",pe:"PE",a:"A"};
 const legRandText=e=>e.rand==="l"?"links neben den 12 TE":e.rand==="r"?"rechts neben den 12 TE":"";
 function legReihen(L){ const n=+L.teReihe||12, nutz=legNutz(L), R=[]; let r=null, vor=[]; const neu=()=>{ r={te:0,mm:0,g:[],li:[],re:[]}; R.push(r); };
   legE(L).forEach((e,i)=>{ if(e.art==="gr") return; if(e.rand&&e.art==="kl"){ const x=[e,i,legTE(e,L),legMm(e,L)]; if(e.rand==="l") vor.push(x); else { if(!r) neu(); r.re.push(x); } return; } const w=Math.min(legTE(e,L),n), mm=Math.min(legMm(e,L),nutz); if(!r||(e.umbruch||r.mm+mm>nutz+.5)&&r.g.length) neu(); if(vor.length){ r.li.push(...vor); vor=[]; } r.g.push([e,i,w,mm]); r.te+=w; r.mm+=mm; });
@@ -26628,9 +26631,9 @@ function legVtView(L){ const n=+L.teReihe||12, P=LEG_P, R=legReihen(L), zu=L.fer
         const ws=legWsAktiv(L), an=ws&&kfIstAn(e.id);
         const out=`<g class="leg-dev${an?" an":""}"${ws?` data-act="legWsSel"`:!zu&&e.art==="res"?` data-act="legResRein" data-i="${i}"`:zu||e.art==="kl"?"":` data-act="legProdukt"`} data-id="${esc(e.id)}"><title>${esc([legKzA(e.kz),e.bez,legSchutz(e)].filter(Boolean).join(" · "))}</title>${e.art==="res"?`<rect x="${X}" y="0" width="${Wd}" height="${KY+kzH}" fill="transparent"/>`:""}${legGeraet(e,X,mm/LEG_MM_TE)}
           ${an?`<rect x="${X}" y="${Math.min(0,ext.top)}" width="${Wd}" height="${KY-6-Math.min(0,ext.top)}" rx="4" class="leg-anr"/>`:""}
-          ${e.art==="kl"?"":`<rect x="${X+2}" y="${KY}" width="${Wd-4}" height="${kzH}" rx="${mobil?6:4}" fill="${e.art==="rcd"?"#2F6FD1":e.art==="res"?"#A9AEB6":"#737A84"}"${an?` style="fill:var(--primary)"`:""}/><text x="${X+Wd/2}" y="${KY+kzH/2+kzF*.36}" font-size="${kzF}" font-weight="800" text-anchor="middle" fill="#fff"${eng?` textLength="${Wd-8}" lengthAdjust="spacingAndGlyphs"`:""}>${esc(kz)}</text>`}
+          ${`<rect x="${X+2}" y="${KY}" width="${Wd-4}" height="${kzH}" rx="${mobil?6:4}" fill="${e.art==="rcd"?"#2F6FD1":e.art==="res"?"#A9AEB6":e.art==="kl"?LEG_KL_F[legKlFb(e)]:"#737A84"}"${an?` style="fill:var(--primary)"`:""}/><text x="${X+Wd/2}" y="${KY+kzH/2+kzF*.36}" font-size="${kzF}" font-weight="800" text-anchor="middle" fill="#fff"${eng?` textLength="${Wd-8}" lengthAdjust="spacingAndGlyphs"`:""}>${esc(kz)}</text>`}
           ${sym?`<g transform="translate(${X+Wd/2-11} ${KY+28})" class="leg-sym">${legSymSvg(sym,22,true)}</g>`:""}
-          ${z.map((t,k)=>`<text x="${X+Wd/2}" y="${KY+(sym?66:40)+(e.art==="kl"?20:0)+k*13}" font-size="${fz}" font-weight="600" text-anchor="middle" class="leg-st">${esc(t)}</text>`).join("")}</g>`; if(!mobil) hoch=Math.max(hoch,KY+(sym?66:40)+(z.length-1)*13+10+(e.art==="kl"?20:0)); x+=Wd;
+          ${z.map((t,k)=>`<text x="${X+Wd/2}" y="${KY+(sym?66:40)+k*13}" font-size="${fz}" font-weight="600" text-anchor="middle" class="leg-st">${esc(t)}</text>`).join("")}</g>`; if(!mobil) hoch=Math.max(hoch,KY+(sym?66:40)+(z.length-1)*13+10); x+=Wd;
         /* Arbeitsfläche: Trennstelle hinter dem Gerät (Klick setzt die Marke) und die rote Marke selbst */
         const kf=ws&&!zu&&!mobil, trenn=kf?`${ri===0&&r.g[0][1]===i?`<g class="kf-hz" data-act="kfMarke" data-i="${i-1}"><rect x="${X-7}" y="0" width="14" height="${GH}" fill="transparent"/><rect class="kf-hzl" x="${X-2}" y="${GH*.06}" width="4" height="${GH*.88}" rx="2"/></g>`:""}<g class="kf-hz" data-act="kfMarke" data-i="${i}"><rect x="${x-7}" y="0" width="14" height="${GH}" fill="transparent"/><rect class="kf-hzl" x="${x-2}" y="${GH*.06}" width="4" height="${GH*.88}" rx="2"/></g>`:"";
         if(trenn) TR.push(trenn); return out; }).join("");
@@ -26639,7 +26642,7 @@ function legVtView(L){ const n=+L.teReihe||12, P=LEG_P, R=legReihen(L), zu=L.fer
           return `<g class="kf-mk"><rect x="${mx-2.5}" y="${GH*.02}" width="5" height="${GH*.96}" rx="2.5"/><rect x="${mx-46}" y="${GH*.02-2}" width="92" height="22" rx="11"/><text x="${mx}" y="${GH*.02+13}" text-anchor="middle" font-size="11.5" font-weight="800">Hier einsetzen</text></g>`; })():"";
       /* PTU-Klemmen links/rechts neben der Öffnung */
       const rand=[[r.li,-r.li.reduce((s,q)=>s+q[3]*K,0)],[r.re,B]].map(([A,x0])=>A.map(([e,i,w,mm])=>{ const X=x0, Wd=mm*K, ws=legWsAktiv(L), an=ws&&kfIstAn(e.id); x0+=Wd;
-        return `<g class="leg-dev${an?" an":""}"${ws?` data-act="legWsSel"`:zu?"":` data-act="legEdit"`} data-id="${esc(e.id)}"><title>${esc(`${legKlName(e)} · ${e.bez||""} · ${legRandText(e)}`)}</title>${legGeraet(e,X,mm/LEG_MM_TE)}${an?`<rect x="${X}" y="${Math.min(0,ext.top)}" width="${Wd}" height="${KY-6-Math.min(0,ext.top)}" rx="4" class="leg-anr"/>`:""}${mobil?"":`<text x="${X+Wd/2}" y="${KY+60}" font-size="9" font-weight="600" text-anchor="middle" class="leg-st">${esc(e.bez||"")}</text>`}</g>`; }).join("")).join("");
+        return `<g class="leg-dev${an?" an":""}"${ws?` data-act="legWsSel"`:zu?"":` data-act="legEdit"`} data-id="${esc(e.id)}"><title>${esc(`${legKlName(e)} · ${e.bez||""} · ${legRandText(e)}`)}</title>${legGeraet(e,X,mm/LEG_MM_TE)}${an?`<rect x="${X}" y="${Math.min(0,ext.top)}" width="${Wd}" height="${KY-6-Math.min(0,ext.top)}" rx="4" class="leg-anr"/>`:""}<rect x="${X+2}" y="${KY}" width="${Wd-4}" height="${kzH}" rx="${mobil?6:4}" fill="${LEG_KL_F[legKlFb(e)]}"${an?` style="fill:var(--primary)"`:""}/><text x="${X+Wd/2}" y="${KY+kzH/2+kzF*.36}" font-size="${kzF}" font-weight="800" text-anchor="middle" fill="#fff">${LEG_KL_T[legKlFb(e)]}</text>${mobil?"":`<text x="${X+Wd/2}" y="${KY+40}" font-size="9" font-weight="600" text-anchor="middle" class="leg-st">${esc(e.bez||"")}</text>`}</g>`; }).join("")).join("");
       const freiMm=Math.max(0,NZ-r.mm), frei=Math.floor((freiMm+.6)/17.5), last=r.g[r.g.length-1][1], fw=B-x;
       /* jeder freie TE ist ein eigenes Feld: Klick auf das zweite setzt dort ein, davor bleibt eine Lücke (Max 17.12.2026) */
       const fP=17.5*K, fz=mobil?1.35:1, fr=Array.from({length:Math.max(0,frei)},(_,k)=>{ const X=x+k*fP, W=k===frei-1?B-X:fP; return `<g class="leg-frei" ${zu?"":`data-act="${legWsAktiv(L)?"kfMarke":"legNach"}" data-i="${last}" data-l="${k}"`}><title>${k?`Hier einsetzen, ${k} TE davor ${k===1?"bleibt":"bleiben"} frei`:"Hier einsetzen"}</title><rect x="${X+2}" y="${GH*.12}" width="${W-4}" height="${GH*.76}" rx="5" class="leg-fr"/><text x="${X+W/2}" y="${GH/2-18}" font-size="${10*fz}" font-weight="800" text-anchor="middle" class="leg-frt">frei</text>${zu?"":`<text x="${X+W/2}" y="${GH/2+4}" font-size="${16*fz}" font-weight="700" text-anchor="middle" class="leg-frt">+</text>`}</g>`; }).join("");
@@ -27328,8 +27331,8 @@ function legWsSel(L){ const E=legE(L), e=E.find(x=>x.id===LEG_WS.id), zu=L.ferti
     ${rcd?`<div class="leg-ws-3">${pk("ramp","Nennstrom",S.amp?S.amp+" A":"",{ro})}${pk("idn","Fehlerstrom",S.idn?S.idn+" mA":"",{ro})}${pk("typ","Typ",S.typ?"Typ "+S.typ:"",{ro})}</div>`:""}
     ${ro&&(sk||rcd)?`<p class="meta" style="margin:-2px 4px 8px">Absicherung kommt aus dem Katalogbild – über „Ersetzen“ tauschen.</p>`:""}
     ${sk&&!legIstRcbo(e)?pk("marke","Hersteller · Serie",kfMarkeText(e)):rcd?pk("marke","Hersteller · Artikel",art):""}
-    <div class="leg-ws-2">${e.art==="gr"||e.art==="kl"?"":fld("kz","Kennzeichnung",e.kz)}${e.art==="gr"?"":pk("te","Breite",e.katalog?gkTeText(e.katalog.widthMm,L):e.te?e.te+" TE":"automatisch",{ro})}</div>
-    ${e.art==="kl"&&!zu?`<div class="lbl leg-ws-lbl">Platz auf der Schiene</div><div class="kf-chips">${[["l","Links daneben"],["","In der Reihe"],["r","Rechts daneben"]].map(([v,t])=>`<button type="button" data-act="kfRandSetz" data-v="${v}" aria-pressed="${(e.rand||"")===v}">${t}</button>`).join("")}</div>`:""}
+    <div class="leg-ws-2">${e.art==="gr"||e.art==="kl"?"":fld("kz","Kennzeichnung",e.kz)}${e.art==="gr"||e.art==="kl"?"":pk("te","Breite",e.katalog?gkTeText(e.katalog.widthMm,L):e.te?e.te+" TE":"automatisch",{ro})}</div>
+    ${e.art==="kl"&&!zu?`<div class="lbl leg-ws-lbl">Leiter</div><div class="kf-chips">${[["n","N"],["pe","PE"],["a","Grau"]].map(([v,t])=>`<button type="button" data-act="kfKlSet" data-k="farbe" data-v="${v}" aria-pressed="${legKlFb(e)===v}">${t}</button>`).join("")}</div><div class="lbl leg-ws-lbl">Schraube</div><div class="kf-chips">${[["","Unten"],["o","Oben"]].map(([v,t])=>`<button type="button" data-act="kfKlSet" data-k="schraube" data-v="${v}" aria-pressed="${!!e.gk===!!v}">${t}</button>`).join("")}</div><div class="lbl leg-ws-lbl">Platz auf der Schiene</div><div class="kf-chips">${[["l","Links daneben"],["","In der Reihe"],["r","Rechts daneben"]].map(([v,t])=>`<button type="button" data-act="kfRandSetz" data-v="${v}" aria-pressed="${(e.rand||"")===v}">${t}</button>`).join("")}</div>`:""}
     ${e.art==="gr"||e.art==="kl"||rcd?"":pk("sym","Symbol",symName)}
     ${zu||e.rand?"":`<div class="leg-ws-ak"><button type="button" data-act="legWsZug" data-d="-1" ${i>0?"":"disabled"}>${icon("back")}<span>Nach vorn</span></button><button type="button" data-act="legWsZug" data-d="1" ${i<E.length-1||legFreiHinter(L,e)?"":"disabled"}><span>Nach hinten</span>${icon("chev")}</button></div>`}
     ${zu?"":`<div class="leg-ws-ak"><button type="button" data-act="legWsDupl">${icon("copy")}<span>Duplizieren</span></button>${e.art==="gr"||e.klemmenProjekt?"":`<button type="button" data-act="kfErsAuf">${icon("sync")}<span>Ersetzen</span></button>`}</div>
@@ -27550,7 +27553,16 @@ const GK_ERSATZ=new Map(); GK_INDEX.forEach(a=>(a.ersetzt||[]).forEach(o=>GK_ERS
 const gkAktuell=id=>{ let i=id, n=0; while(GK_ERSATZ.has(i)&&n++<8) i=GK_ERSATZ.get(i); return GK_MAP.get(i)||null; };
 /* Bereits eingesetzte Geräte nachziehen (Max 28.11.2026): Verweise auf ersetzte Bilder umstellen, eingebettete Bilder ersetzter Assets
    durch einen Verweis auf die neue Fassung ersetzen – Bezugspunkte (Breite, Frontmitte) kommen dann aus dem Katalog. */
-function gkMigrieren(L){ let n=0; legE(L).forEach(e=>{
+/* PTU-Klemmen gibt es nur einmal (Max 17.12.2026): als Katalog-Gerät eingesetzte „N 14-S · Schraube unten/oben“ werden zur normalen PTU-Klemme;
+   „Schraube oben“ bleibt als Verweis aufs Bild (gk) erhalten. Außerdem: beim Ersetzen stehen gebliebene alte Produktnamen der HLAK-Blöcke richtigstellen */
+const gkPtu=a=>!!a&&a.manufacturer==="Pollmann"&&/ 14-S/.test(a.model||"");
+function gkPtuEin(e){ if(!e||e.art==="gr") return false; const a=GK_MAP.get(e.gk||(e.katalog&&e.katalog.assetId)||"");
+  if(gkPtu(a)&&(e.art!=="kl"||e.katalog||!/oben/.test(a.model)&&e.gk)){ const f=/^PE/.test(a.model)?"pe":/^A/.test(a.model)?"a":"n"; if(e.art!=="kl") e.kz=""; ["katalog","gk","mat","prod","sym","schutz","te","klemmenProjekt"].forEach(k=>delete e[k]);
+    Object.assign(e,{art:"kl",farbe:f,bez:{n:"N 14-S",pe:"PE 14-S",a:"A 14-S"}[f],schutz:"",pole:1,te:1}); if(/oben/.test(a.model)) e.gk=a.id; return true; }
+  if(a&&/^HLAK/.test(a.model)&&/^Pollmann HLAK/.test(e.bez||"")&&typeof kfName==="function"){ const n="Pollmann "+kfName(a); if(e.bez!==n){ e.bez=n; return true; } } return false; }
+/* Bei den mehrpoligen HLAK-Blöcken ist die Grundplatte in der Zeichnung breiter als die Klemmen (graues Feld rechts) – beim Anzeigen abschneiden */
+GK_INDEX.forEach(a=>{ if(/^HLAK/.test(a.model)&&!/^(1P)$/.test((a.params||{}).poles||"")||/^HLAK 25-5/.test(a.model)) a._anp={schnitt:1}; });
+function gkMigrieren(L){ let n=0; legE(L).forEach(e=>{ if(gkPtuEin(e)) n++;
     if(e.gk&&GK_ERSATZ.has(e.gk)){ const a=gkAktuell(e.gk); if(a){ e.gk=a.id; n++; } }
     if(e.katalog&&e.katalog.assetId&&GK_ERSATZ.has(e.katalog.assetId)){ const a=gkAktuell(e.katalog.assetId); if(a){ e.gk=a.id; e.te=a.dimension.width>=13?Math.max(1,Math.round(a.dimension.width/gkPitch(L))):e.te; delete e.katalog; n++; } } });
   if(n) legSave(L); return n; }
@@ -27574,7 +27586,7 @@ function gkDialog(){
 function gkMitBauteil(items,q){ const pd=typeof pdZuGk==="function", w=String(q||"").trim();
   return items.map(a=>[a,pd?pdZuGk(a):null]).filter(([a,p])=>(!p||!p.aus)&&(!w||gkFilter([a],w,"","").length||(p&&typeof suPasst==="function"&&suPasst(w,p.such)))); }
 function gkGrid(){ const el=document.getElementById("gk-grid");if(!el||!GK)return;
- const list=gkMitBauteil(GK_INDEX.filter(a=>(!GK.manufacturer||a.manufacturer===GK.manufacturer)&&(!GK.category||gkGruppe(a)===GK.category)&&(!a.isExampleAssembly||GK.q.trim())),GK.q),shown=list.slice(0,GK.limit);
+ const list=gkMitBauteil(GK_INDEX.filter(a=>!gkPtu(a)&&(!GK.manufacturer||a.manufacturer===GK.manufacturer)&&(!GK.category||gkGruppe(a)===GK.category)&&(!a.isExampleAssembly||GK.q.trim())),GK.q),shown=list.slice(0,GK.limit);
  el.innerHTML=`<p class="meta" role="status">${list.length} Varianten · ${shown.length} angezeigt</p><div class="aw-grid">${shown.map(([a,p])=>`<button type="button" class="aw-g" data-act="gkWahl" data-v="${a.id}"${GK.busy?" disabled":""}><span class="mat-foto aw-gb"><img loading="lazy" src="${esc(gkURL(a))}" alt="${esc(a.manufacturer+" "+a.model)}"></span><b>${esc(a.manufacturer)} · ${esc(p&&p.eigen&&p.eigen.name?p.eigen.name:a.model)}</b><small>${esc([a.article,...Object.values(a.params).slice(0,4)].filter(Boolean).join(" · "))}</small><small>${gkZahl(a.dimension.width)} × ${gkZahl(a.dimension.height)} mm${a.isExampleAssembly?" · Beispielaufbau":""}</small></button>`).join("")}</div>${list.length>shown.length?'<button class="btn-tonal" data-act="gkMehr">Weitere anzeigen</button>':""}${list.length?"":'<p class="meta">Keine Geräte gefunden.</p>'}`;
 }
 async function gkData(a){ const r=await fetch(gkURL(a));if(!r.ok)throw Error("Gerätebild konnte nicht geladen werden. Bitte online erneut versuchen.");const bytes=await r.arrayBuffer(),hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),n=>n.toString(16).padStart(2,"0")).join("");if(hash!==a.sha256)throw Error("Gerätebild ist unvollständig. Bitte erneut laden.");return new Promise((resolve,reject)=>{const reader=new FileReader;reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error("Bild konnte nicht gelesen werden."));reader.readAsDataURL(new Blob([bytes],{type:a.format==="SVG"?"image/svg+xml":"image/png"}));}); }
@@ -27622,7 +27634,7 @@ const GK_MAT_ANP={};
   GK_MAT_ANP.CDS463D={a:["Hager","CDS",70],setzen:["A_63"],weg:["A_25"],ersetzen:[["25 A/IΔn","63 A/IΔn"],["463J","463D"]]};
   GK_MAT_ANP.SBN240={a:["Hager","SBN",35],setzen:["amp40","m2_2P_40"],weg:["amp16","m2_2P_16"],ersetzen:[["16A","40A"]]};
   GK_MAT_ANP.SBN440={a:["Hager","SBN",70],setzen:["amp40","m4_4P_40"],weg:["amp32","m4_4P_32"],ersetzen:[["32A","40A"]]}; }
-const gkAnpKey=(a,anp)=>a.id+"|"+JSON.stringify([anp.vorlage||"",anp.setzen||[],anp.weg||[],anp.ersetzen||[]]);
+const gkAnpKey=(a,anp)=>a.id+"|"+JSON.stringify([anp.vorlage||"",anp.setzen||[],anp.weg||[],anp.ersetzen||[],...(anp.schnitt?["schnitt"]:[])]);
 /* ===== Vorlagen aus PNG-Bildern (Max 28.11.2026) =====
    Hager MBS/MBN/MCS/MCN gibt es nur als PNG mit fest gemaltem Aufdruck („MBS116A B16“) – die Original-SVGs hatten fehlende Bauteile.
    Die App baut daraus selbst eine Vorlage: PNG als Grundbild, Aufdruck mit einer Fläche in Gehäusefarbe abgedeckt, darüber echter Text.
@@ -27672,7 +27684,7 @@ const gkGruppe=a=>gkDe(String(a.category||"").split(" - ")[0]);
 const GK_GRUPPEN=(()=>{ const z=new Map(); GK_INDEX.forEach(a=>{ if(!a.isExampleAssembly) z.set(gkGruppe(a),(z.get(gkGruppe(a))||0)+1); }); return [...z.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0]); })();
 const GK_HERST=(()=>{ const z=new Map(); GK_INDEX.forEach(a=>{ if(!a.isExampleAssembly) z.set(a.manufacturer,(z.get(a.manufacturer)||0)+1); }); const vorn=["Hager","Schneider Electric"];
   return [...vorn.filter(h=>z.has(h)),...[...z.entries()].filter(([h])=>!vorn.includes(h)).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"de")).map(x=>x[0])]; })();
-function gkAwListe(q,herst,gruppe){ return gkMitBauteil(GK_INDEX.filter(a=>!a.isExampleAssembly&&(!gruppe||gkGruppe(a)===gruppe)&&(!herst||a.manufacturer===herst)),q).map(x=>x[0]); }
+function gkAwListe(q,herst,gruppe){ return gkMitBauteil(GK_INDEX.filter(a=>!a.isExampleAssembly&&!gkPtu(a)&&(!gruppe||gkGruppe(a)===gruppe)&&(!herst||a.manufacturer===herst)),q).map(x=>x[0]); }
 /* Katalog-Gerät n-mal einsetzen (Bestücken-Fenster): Bild einmal holen, Kennzeichnung läuft weiter */
 async function gkAwEinsetzen(id,n){ const a=GK_MAP.get(id),L=legAkt(); if(!a||!L||L.fertig) return 0;
   const data=await gkData(a); if(legAkt()?.id!==L.id) return 0; const payload=gkPayload(a,data);
@@ -27701,6 +27713,13 @@ function gkSvgAnpassen(text,anp){ anp=anp||{}; const d=new DOMParser().parseFrom
   (anp.setzen||[]).forEach(v=>{ if(!new RegExp("--"+v+"\\s*:").test(st)) st=(st.trim()&&!/;\s*$/.test(st)?st+";":st)+" --"+v+":block;"; }); r.setAttribute("style",st.trim());
   if((anp.ersetzen||[]).length){ const w=d.createTreeWalker(r,4); let n; while((n=w.nextNode())){ if(!n.parentNode||!n.parentNode.closest||!n.parentNode.closest("text")) continue; let x=n.textContent; anp.ersetzen.forEach(([a,b])=>{ x=x.split(a).join(b); }); if(x!==n.textContent) n.textContent=x; } }
   return new XMLSerializer().serializeToString(d); }
+/* Einfarbig graues Feld am rechten Rand suchen und wegschneiden; die Klemmen füllen danach die echte Breite */
+async function gkSchnitt(text,a){ try{ const u=URL.createObjectURL(new Blob([text],{type:"image/svg+xml"})), im=new Image(); await new Promise((ok,nein)=>{ im.onload=ok; im.onerror=nein; im.src=u; });
+    const W=600, H=Math.max(40,Math.round(W*a.dimension.height/a.dimension.width)), c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d",{willReadFrequently:true}); x.drawImage(im,0,0,W,H); URL.revokeObjectURL(u);
+    const P=x.getImageData(0,0,W,H).data; let r=W; for(;r>W*.7;r--){ let voll=0, grau=0; for(let y=0;y<H;y++){ const i=(y*W+r-1)*4; if(P[i+3]<200) continue; voll++; if(P[i]>200&&Math.abs(P[i]-P[i+1])<5&&Math.abs(P[i]-P[i+2])<5&&Math.abs(P[i]-221)<9) grau++; } if(voll&&grau<voll*.7) break; }
+    if(r>W*.985||r<=W*.7) return text; const d=new DOMParser().parseFromString(text,"image/svg+xml"), s=d.documentElement, vb=String(s.getAttribute("viewBox")||"").trim().split(/[\s,]+/).map(Number); if(vb.length!==4||vb.some(n=>!Number.isFinite(n))) return text;
+    vb[2]=vb[2]*r/W; s.setAttribute("viewBox",vb.join(" ")); s.setAttribute("preserveAspectRatio","none"); s.setAttribute("width",a.dimension.width+"mm"); s.setAttribute("height",a.dimension.height+"mm"); return new XMLSerializer().serializeToString(d);
+  }catch(e){ console.warn("Zuschnitt",a.id,e); return text; } }
 /* SVG-Text eines Katalogbilds holen (über den Service Worker, sonst direkt aus dem SharePoint) */
 async function gkSvgText(a){ try{ const r=await fetch(gkURL(a)); if(r.ok){ const t=await r.text(); if(/^\s*(<\?xml|<svg|<!--)/i.test(t)) return t; } }catch(e){}
   const b=typeof bspBlob==="function"?(await bspBlob(bspPfad(gkSpName(a)),false)||await bspBlob(bspPfad(gkSpName(a)),true)):null; if(!b) throw Error("Bild nicht erreichbar"); return await (await fetch(b)).text(); }
@@ -27709,7 +27728,7 @@ const GK_ANP_URL=new Map(), GK_ANP_P=new Map(), GK_LEER="data:image/svg+xml,%3Cs
 const gkAnpAttr=a=>a&&a._anp?` data-gkanp="${esc(gkAnpKey(a,a._anp))}"`:"";
 function gkAufdruck(a,anp){ const key=gkAnpKey(a,anp); if(GK_ANP_P.has(key)) return GK_ANP_P.get(key);
   const pf0=gkAnpPfad(key);
-  const p=(async()=>{ try{ const c=await caches.open("irrgang-bilder"), r=await c.match(pf0); if(r&&r.ok){ const t=await r.text(); if(/^\s*<svg/i.test(t)) return {fertig:t}; } }catch(e){} return anp.vorlage?gkVorlageText(a,anp.vorlage):gkSvgText(a); })().then(async t=>{ const fertig=t&&t.fertig, sv=fertig?t.fertig:gkSvgAnpassen(t,anp), pf=pf0;
+  const p=(async()=>{ try{ const c=await caches.open("irrgang-bilder"), r=await c.match(pf0); if(r&&r.ok){ const t=await r.text(); if(/^\s*<svg/i.test(t)) return {fertig:t}; } }catch(e){} return anp.vorlage?gkVorlageText(a,anp.vorlage):gkSvgText(a); })().then(async t=>{ const fertig=t&&t.fertig, sv=fertig?t.fertig:anp.schnitt?await gkSchnitt(t,a):gkSvgAnpassen(t,anp), pf=pf0;
       if(fertig){ GK_ANP_OK.add(pf); const u=navigator.serviceWorker&&navigator.serviceWorker.controller?pf:URL.createObjectURL(new Blob([sv],{type:"image/svg+xml"})); GK_ANP_URL.set(key,u);
         document.querySelectorAll("[data-gkanp]").forEach(el=>{ if(el.getAttribute("data-gkanp")===key) el.setAttribute(el.tagName==="IMG"?"src":"href",u); });
         if(document.querySelector(`img[src="${GK_LEER}"]`)&&typeof render==="function"&&!document.querySelector("#dlg:not([hidden])")) setTimeout(render,0); return u; }
@@ -27902,7 +27921,7 @@ function vtEintraege(g,vId){ const R=g.rcds.filter(r=>r.vId===vId), S=g.stromkre
   const E=[...mit];
   ohne.forEach(e=>{ let i=-1; if(e.art==="sk"&&e._rcdId){ for(let k=E.length-1;k>=0;k--){ if(E[k].id===e._rcdId||E[k]._rcdId===e._rcdId){ i=k; break; } } }
     if(i<0) E.push(e); else E.splice(i+1,0,e); });
-  E.forEach(e=>{const o=[...R,...S,...T].find(o=>o.id===e.id);if(o?.katalog)e.katalog=o.katalog;if(o?.klemmenProjekt)e.klemmenProjekt=o.klemmenProjekt;if(o?.prod)e.prod=o.prod;if(o?.teil)e.teil=o.teil;["gk","serie","farbe","sonder","rand"].forEach(k=>{ if(o?.[k]) e[k]=o[k]; });const cd=o&&(o.code||(o.vp&&o.vp.code));if(cd)e.code=cd;});return E; }   /* code: Gerätetyp aus dem HagerCAD-Import (ADS, HAB) */
+  E.forEach(e=>{const o=[...R,...S,...T].find(o=>o.id===e.id);if(o?.katalog)e.katalog=o.katalog;if(o?.klemmenProjekt)e.klemmenProjekt=o.klemmenProjekt;if(o?.prod)e.prod=o.prod;if(o?.teil)e.teil=o.teil;["gk","serie","farbe","sonder","rand"].forEach(k=>{ if(o?.[k]) e[k]=o[k]; });const cd=o&&(o.code||(o.vp&&o.vp.code));if(cd)e.code=cd;if(typeof gkPtuEin==="function") gkPtuEin(e);});return E; }   /* code: Gerätetyp aus dem HagerCAD-Import (ADS, HAB) */
 /* Virtuelle Legende: alles, was der Editor braucht, aus dem Gebäude */
 function vtL(gid,vId){ const g=vtGeb(gid), v=g&&g.verteiler.find(x=>x.id===vId); if(!v) return null; const o=ecOrt(g.ortId), k=o.kunde;
   const L={_geb:gid,_v:vId,id:"vt-"+vId,titel:v.name||"Verteiler",kunde:k?k.name:"",anschrift:adrText(o.standort)||adrText(k)||"",kundeId:k?k.id:"",standortId:o.standort?o.standort.id:"",ortId:g.ortId,
@@ -29291,9 +29310,12 @@ function kfRein(L,teile,text){ if(!L||L.fertig||!teile.length) return; if(LEG_WS
   const a=erst, z=letzt; toast(`${text||(teile.length+" eingesetzt")}${a&&a.kz?` · ${legKzA(a.kz)}${z!==a&&z.kz?" bis "+legKzA(z.kz):""}`:""}`);
   render(); }
 /* ---- Ersetzen (Max 17.12.2026): anderes Gerät oder andere Marke an derselben Stelle – Kennzeichnung, „Wofür“ und Messwerte (hängen an der ID) bleiben ---- */
+/* Name, den die App selbst vergeben hat (Produktname) – den ersetzt ein neues Produkt; eigene Bezeichnungen bleiben */
+function kfAutoName(e){ if(e.art!=="ge") return false; const b=String(e.bez||"").trim(), a=e.gk&&GK_MAP.get(e.gk)||e.mat&&kfAsset(e.mat)||e.katalog&&GK_MAP.get(e.katalog.assetId), m=e.mat&&awGeraete().find(x=>matHnr(x.herstellerNr)===e.mat), p=e.prod&&typeof pdVon==="function"&&pdVon(e.prod);
+  return [a&&a.model,a&&kfName(a),a&&`${awHerstKurz(a.manufacturer)} ${kfName(a)}`,a&&`${a.manufacturer} ${a.model}`,m&&kfMatName(m),p&&p.name].filter(Boolean).includes(b); }
 function kfTausch(L,A,teil){ const E=legE(L), kopie=JSON.stringify(E), R0=legReihen(L), reihe={}; R0.forEach((r,k)=>r.g.forEach(([e])=>{ if(e.art!=="res") reihe[e.id]=k; }));
   A.forEach(e=>{ const t=gkClone(teil(e)), i=E.indexOf(e), row=legReiheVon(L,e.id), art=e.art, neu={...e}; ["katalog","gk","mat","prod","serie","te","farbe","sonder","klemmenProjekt",...(t.art==="kl"?[]:["rand"])].forEach(k=>delete neu[k]);
-    const kb=t.kb; ["id","kz","umbruch","kb"].forEach(k=>delete t[k]); if(t.art===art&&e.bez&&e.bez!=="?") delete t.bez; else if(t.art!==art) delete neu.teil;
+    const kb=t.kb; ["id","kz","umbruch","kb"].forEach(k=>delete t[k]); if(t.art===art&&e.bez&&e.bez!=="?"&&art!=="kl"&&!kfAutoName(e)) delete t.bez; else if(t.art!==art) delete neu.teil;
     Object.assign(neu,t); if(t.art!==art) neu.kz=t.art==="ge"?`${kb||"K"}${E.filter(x=>x.art==="ge"&&new RegExp("^-?"+(kb||"K")+"\\s*\\d").test(x.kz||"")).length+1}`:""; E[i]=neu; legPlatzNehmen(L,i,1,row,false); });
   const R1=legReihen(L), passt=R1.length<=R0.length&&!R1.some((r,k)=>r.g.some(([e])=>reihe[e.id]!=null&&reihe[e.id]!==k));
   if(!passt){ L.eintraege=JSON.parse(kopie); toast("Passt nicht – das neue Gerät ist breiter und die Reihe ist voll"); return false; }
@@ -29340,7 +29362,7 @@ const kfMatZeile=m=>{ const t=matTech(m), hnr=matHnr(m.herstellerNr); return kfZ
 const kfKatZeile=(a,L)=>{ const F=kfFamilie(a), n=F.length>1?`${F.length} ${/×$/.test(kfGroesse(a))?"Größen":"Breiten"}`:""; return kfZeile("k:"+a.id,kfKatBild(a),kfName(a),[awHerstKurz(a.manufacturer),kfNummer(a),...kfFakten(a),n].filter(Boolean).join(" · "),kfBreite(a,L)); };
 function kfMatListe(art,herst){ return awGeraete().filter(m=>{ const t=matTech(m); return t&&t.art===art&&(!herst||m.hersteller===herst); })
   .sort((a,b)=>{ const x=matTech(a), y=matTech(b); return (x.pole||0)-(y.pole||0)||String(x.char||"").localeCompare(String(y.char||""))||(+x.in||0)-(+y.in||0)||(+x.idn||0)-(+y.idn||0); }); }
-function kfKatListe(re,herst,ohne,lim){ const pr=typeof re==="function"?re:a=>re.test(a.category); return GK_INDEX.concat(kfOhneBild()).filter(a=>!a.isExampleAssembly&&!(kfProd(a)||{}).aus&&pr(a)&&(!herst||a.manufacturer===herst)&&!(a.article&&ohne.has(gkNorm(a.article)))).slice(0,lim||9999); }
+function kfKatListe(re,herst,ohne,lim){ const pr=typeof re==="function"?re:a=>re.test(a.category); return GK_INDEX.concat(kfOhneBild()).filter(a=>!a.isExampleAssembly&&!(kfProd(a)||{}).aus&&(!gkPtu(a)||LEG_WS.kat==="kl"&&LEG_WS.klA==="ptu")&&pr(a)&&(!herst||a.manufacturer===herst)&&!(a.article&&ohne.has(gkNorm(a.article)))).slice(0,lim||9999); }
 const kfKatRe=k=>k==="ls"?/^Schutz - Leitungsschutz/:k==="rcd"?/^Schutz - Fehlerstrom/:k==="rcbo"?/^Schutz - FI-LS/:k==="kl"?a=>LEG_WS.klA?kfKlArt(a)===LEG_WS.klA:!!kfKlArt(a):kfArt()[2];
 /* Alle Hersteller des Katalogs mit Suche (Max 17.12.2026): oben die mit Geräten in der aktuellen Auswahl, darunter alle übrigen */
 function kfHerstZahl(A){ const z=new Map(); A.forEach(a=>z.set(a.manufacturer,(z.get(a.manufacturer)||0)+1)); return z; }
@@ -29629,6 +29651,8 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.clo
     case "kfKlArt": kfKlSetzen(v); return;
     case "kfKlF": kfMenu(b,[["","Alle"],...kfKlFilterWerte(v).map(x=>[x,v==="q"?x.replace(".",",")+" mm²":x])],v==="q"?LEG_WS.klQ:LEG_WS.klF,x=>{ LEG_WS[v==="q"?"klQ":"klF"]=x; render(); }); return;
     case "kfRand": LEG_WS.rand=v; render(); return;
+    case "kfKlSet": { const e=legE(L).find(x=>x.id===LEG_WS.id); if(!e||e.art!=="kl"||L.fertig) return; const f=b.dataset.k==="farbe"?v:legKlFb(e), oben=b.dataset.k==="schraube"?v==="o":!!e.gk, x=oben&&kfDetAsset(`kl:${f}:o`);
+      e.farbe=f; e.bez={n:"N 14-S",pe:"PE 14-S",a:"A 14-S"}[f]; if(x) e.gk=x.id; else delete e.gk; legSpeichern(L); render(); return; }
     case "kfRandSetz": { const e=legE(L).find(x=>x.id===LEG_WS.id); if(!e||L.fertig||(e.rand||"")===v) return; if(!legRandSetzen(L,e,v)){ toast(v?`Neben der Reihe ist dort kein Platz mehr (höchstens ${KL_JE_SEITE})`:"In der Reihe ist kein Platz mehr"); return; } legSpeichern(L); render(); return; }
     case "kfErsAuf": { const A=kfAuswahl(L), e=A[0]; if(!e||L.fertig) return; LEG_WS.ersetz=true; LEG_WS.tab="ein"; LEG_WS.pd=null; LEG_WS.such=""; LEG_WS.anz=1;
       LEG_WS.herst=""; LEG_WS.lsW=null; LEG_WS.art=e.art==="ge"?kfArtVon(e):""; LEG_WS.kat=e.art==="rcd"?"rcd":e.art==="sk"?(legIstRcbo(e)?"rcbo":"ls"):e.art==="ge"?"st":e.art==="kl"?"kl":"ls";
@@ -30908,7 +30932,7 @@ function veTeil(g,d){ const H=veHerst(d), M=awGeraete(), T=m=>matTech(m)||{};
     if(m){ const t=kfMatTeil(m); return t.art==="rcd"?t:{...t,...(g.bez?{bez:g.bez}:t.art==="sk"?{bez:"?"}:{})}; }
     const a=typeof GK_INDEX!=="undefined"&&GK_INDEX.find(a=>String(a.article||"").toUpperCase()===art);
     if(a){ const T2=gkTechnik(a), te=Math.max(1,Math.round(a.dimension.width/kfPitch({teMm:18}))); return {art:T2.art,bez:g.bez||(T2.art==="ge"?a.model:T2.art==="rcd"?"Fehlerstromschutzschalter":"?"),schutz:T2.schutz,pole:T2.pole,te,...(kfAsset(a.article)?{mat:a.article}:{gk:a.id})}; } }
-  if(g.t==="kl") return {art:"kl",farbe:g.farbe==="pe"?"pe":"n",bez:g.farbe==="pe"?"PE 14-S":"N 14-S",schutz:"",pole:1,te:1,...(g.rand?{rand:g.rand}:{})};
+  if(g.t==="kl") return {art:"kl",farbe:g.farbe==="pe"?"pe":g.farbe==="a"?"a":"n",bez:g.farbe==="pe"?"PE 14-S":g.farbe==="a"?"A 14-S":"N 14-S",...(g.gk?{gk:g.gk}:{}),schutz:"",pole:1,te:1,...(g.rand?{rand:g.rand}:{})};
   if(g.t==="ls"){ const ch=String(g.char||"B").toUpperCase()==="C"?"C":"B", amp=+g.in||16, pol=+g.pole===3?3:1;
     /* genau wie „Automat“ in der Werkstatt (kfLsRein): Serie wie zuletzt gewählt, sonst die erste des Herstellers */
     if(KF_SER[H]){ const m0=(typeof META!=="undefined"&&META.kfLs)||{}, ser=m0.h===H&&KF_SER[H].some(x=>x[0]===m0.ser)?m0.ser:KF_SER[H][0][0];
@@ -31160,7 +31184,7 @@ function veEntwurfHolen(){ if(nav.g) return; let x=null; try{ x=JSON.parse(local
 function veAusL(L){ const R=legReihen(L), reihen=R.map(r=>{ const A=[];
     r.alle.forEach(([e])=>{ const p=String(e.schutz||"");
       if(e.art==="res"){ const v=A[A.length-1]; if(v&&v.t==="leer") v.te++; else A.push({t:"leer",te:1}); return; }
-      if(e.art==="kl"){ A.push({t:"kl",farbe:e.farbe||"n",...(e.rand?{rand:e.rand}:{})}); return; }
+      if(e.art==="kl"){ A.push({t:"kl",farbe:e.farbe||"n",...(e.gk?{gk:e.gk}:{}),...(e.rand?{rand:e.rand}:{})}); return; }
       if(e.art==="rcd"){ const m=/(\d+)\s*A.*?(\d+)\s*mA(?:.*?Typ\s*([A-Za-z]+))?/.exec(p)||[]; A.push({t:"rcd",in:+m[1]||40,idn:+m[2]||30,typ:m[3]||"A",te:legTE(e,L),artikel:e.mat||"",speist:e.speist==="links"?"links":"rechts",fiOk:true}); return; }
       if(e.art==="sk"){ const m=/([BCDK])\s*(\d+)/i.exec(p)||[]; A.push({t:legIstRcbo(e)?"rcbo":"ls",char:(m[1]||"B").toUpperCase(),in:+m[2]||0,pole:+e.pole||1,bez:e.bez==="?"?"":e.bez||"",artikel:e.mat||"",weiss:!!(e.bez&&e.bez!=="?"),te:legTE(e,L)}); return; }
       A.push({t:"ge",geraet:"sonstiges",bez:e.bez||"",artikel:e.mat||"",te:legTE(e,L)}); });
