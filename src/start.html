@@ -2574,7 +2574,8 @@ function shSpanne(e,j){ const ende=new Date(e.bis-(e.ganz?1:0)); if(kalGleich(ka
   return e.von<=j?`bis ${f(ende)}`:`${f(e.von)} – ${f(ende)}`; }
 function shWoche(ohne){ if(typeof kalStreifen!=="function") return ""; const h=kalTag(new Date()), j=new Date(), E=kalAlle(h,kalPlus(h,7)).filter(e=>e.bis>j).sort((a,b)=>a.von-b.von||(b.ganz-a.ganz));
   const L=E.filter(e=>!ohne.includes(e.id)).slice(0,2);
-  return shKopfH("Diese Woche",`<button type="button" class="sh-mehr" data-act="nav" data-v="kalender">Kalender${icon("chev")}</button>`)+`<div class="sh-gr sh-woche">${kalStreifen(h,E)}${L.map(e=>shZ({t:shTitel(e),s:[shSpanne(e,j)||(e.ganz?shTag(e.von):`${shTag(e.von)} ${kalZeit(e.von)}`),e.ort].filter(Boolean).join(" · "),attr:shAufAttr(e)})).join("")}</div>`; }
+  /* ohne „Kalender ›“ (Max 17.12.2026): Tage und Termine öffnen selbst den Kalender */
+  return shKopfH("Diese Woche")+`<div class="sh-gr sh-woche">${kalStreifen(h,E)}${L.map(e=>shZ({t:shTitel(e),s:[shSpanne(e,j)||(e.ganz?shTag(e.von):`${shTag(e.von)} ${kalZeit(e.von)}`),e.ort].filter(Boolean).join(" · "),attr:e.vg?shAufAttr(e):`data-act="shKalAuf" data-id="${esc(e.id)}" data-d="${kalIso(e.von<j?kalTag(j):e.von)}"`})).join("")}</div>`; }
 function shBaustellen(){ const aktiv=echt("baustellen").filter(b=>(b.status||"aktiv")==="aktiv"); if(!aktiv.length) return "";
   const E=echt("eintraege"), letzt=b=>E.filter(e=>e.baustelleId===b.id).sort((x,y)=>(y.created||0)-(x.created||0))[0];
   const L=aktiv.map(b=>({b,e:letzt(b)})).sort((x,y)=>((y.e&&y.e.created)||0)-((x.e&&x.e.created)||0)).slice(0,3);
@@ -2597,9 +2598,11 @@ function shAnpInhalt(){ const L=shLayout();
       return `<div class="li sh-ab"><span class="lt"><span class="h">${esc(SH_B[k])}</span>${pf?`<span class="s">Immer sichtbar</span>`:""}</span><button type="button" class="sh-pf" data-act="shZug" data-k="${k}" data-d="-1" ${i===0?"disabled":""} aria-label="Nach oben">${icon("hoch")}</button><button type="button" class="sh-pf" data-act="shZug" data-k="${k}" data-d="1" ${i===L.o.length-1?"disabled":""} aria-label="Nach unten">${icon("runter")}</button>${pf?`<span class="sh-sp"></span>`:`<span class="schalter${an?" an":""}" role="switch" aria-checked="${an}" tabindex="0" data-act="shAus" data-k="${k}"><i></i></span>`}</div>`; }).join("")}</div>
     <p class="sup" style="margin:10px 4px 0">Gilt für dich auf allen Handys. iPad und PC haben eine eigene Startseite.</p>`; }
 function shAnpDlg(){ dialog("Startseite anpassen",`<div id="shAnpI">${shAnpInhalt()}</div>`,`${(profilVon(ME.mail)||{}).startN?`<button class="btn-text" data-act="shStd">Zurücksetzen</button>`:""}<span style="flex:1"></span><button class="btn-text" data-act="cancel">Fertig</button>`,{mittel:true}); }
-document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="sh"]'); if(!b) return; const a=b.dataset.act; if(!["shAnp","shArt","shAus","shZug","shStd","shVg","shKd"].includes(a)) return; e.stopPropagation(); e.preventDefault();
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="sh"]'); if(!b) return; const a=b.dataset.act; if(!["shAnp","shArt","shAus","shZug","shStd","shVg","shKd","shKalAuf"].includes(a)) return; e.stopPropagation(); e.preventDefault();
   if(a==="shAnp"){ shAnpDlg(); return; }
   if(a==="shVg"){ const v=DB.vorgaenge.get(b.dataset.id); if(v) vgOpen(v); return; }
+  if(a==="shKalAuf"){ const id=b.dataset.id; KAL.ab=kalLokal(b.dataset.d); KAL.sicht=istHandy()?"liste":"woche"; try{ localStorage.setItem("irrgang_kal_sicht",KAL.sicht); }catch(x){} go({v:"kalender"});   /* Termin im Kalender öffnen */
+    setTimeout(()=>{ const e=typeof kalFinde==="function"&&kalFinde(id); if(!e) return; if((e.q==="outlook"||e.q==="firma"||e.q==="eigen")&&e.eigen) kalDialog(e); else kalAnsehen(e); },120); return; }
   if(a==="shKd"){ go({v:"kunde",id:b.dataset.id}); return; }
   const L=shLayout();
   if(a==="shStd"){ const id=String(ME.mail||"").toLowerCase(), r=DB.profile.get(id); if(r){ delete r.startN; saveRec("profile",r,false); } closeOverlays(); render(); toast("Startseite zurückgesetzt"); return; }
