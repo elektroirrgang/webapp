@@ -2132,7 +2132,7 @@ function render(){ profilAnwenden(); setTimeout(()=>{ if(typeof kalPaneKlasse===
   else if(nav.v==="ki"){ nav={v:"mehr"}; return render(); } /* KI-Seite (Azure) entfernt – Max 16.12.2026 */
   else if(nav.v==="team"){ title="Mitarbeiter"; body=teamView(); fab=["teamNeu","Mitarbeiter","add"]; }
   else if(nav.v==="backup"){ title="Backup"; body=backupView(); }
-  else if(nav.v==="entwicklung"){ title="Entwicklung der Apps"; body=entwicklungView(); }
+  else if(nav.v==="entwicklung"){ title="Wie weit sind die Apps?"; body=entwicklungView(); }
   else if(nav.v==="zeit"){ title="Meine Arbeitszeit"; body=ztView(); fab=["ztNeu","Zeit","add"]; }
   else if(nav.v==="karteEinst"){ title="Karte beim Kunden"; sub="Entwickler"; body=karteEinstView(); }
   else if(nav.v==="impressum"){ title="Impressum"; body=impressumView(); }

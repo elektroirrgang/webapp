@@ -5432,6 +5432,17 @@ img.kd-logo{width:22px;height:22px;border-radius:50%;object-fit:cover;display:bl
 .konto-s.ein-ios .info-k{background:var(--sc)!important;border-radius:22px;margin-top:22px;outline:0!important;box-shadow:none!important}
 /* Suchleiste und Gruppenfarbe wie im Rest der App (Max 17.12.2026: „passt nicht zu dem anderen“) */
 .konto-s.ein-ios .ein-such{margin:8px 0 6px}
+/* Versionskarte mit Impressum/Datenschutz als Leiste – ein Block (Max 17.12.2026) */
+.info-block{margin-top:12px;background:var(--sc-high);border-radius:20px;overflow:hidden}
+.info-block>.info-k{margin:0!important;background:transparent!important;border-radius:0!important;box-shadow:none!important}
+.info-recht{display:flex;justify-content:center;align-items:center;gap:4px;padding:8px 16px 10px;border-top:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);color:var(--on-sv);font-size:13.5px}
+.info-recht button{border:0;background:none;color:inherit;font:inherit;padding:6px 8px;cursor:pointer;border-radius:10px}
+@media (hover:hover) and (pointer:fine){:where(html:not(.per-finger)) .info-recht button:hover{background:color-mix(in srgb,var(--on-surface) 7%,transparent)}}
+.konto-s.ein-ios .info-block{background:var(--sc)!important;border-radius:22px;margin-top:22px}
+.neu-l .sec-lbl:first-child{margin-top:0}
+.neu-l .neu-z{min-height:52px;gap:12px;align-items:flex-start;padding-top:14px!important;padding-bottom:14px!important;cursor:default}
+.neu-l .neu-z .h{white-space:normal!important;overflow:visible!important;display:block!important;-webkit-line-clamp:unset!important;font-weight:400!important;font-size:15.5px;line-height:1.35}
+.neu-l .neu-p{width:8px;height:8px;border-radius:50%;background:var(--primary);flex:none;margin-top:7px}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
