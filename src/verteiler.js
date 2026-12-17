@@ -159,7 +159,8 @@ function vtImpLesen(text){ const E=[], fehlt=[]; let rcdNr=0, umbruch=false; con
       else if(!leitung&&vtiLeitung(f)&&!vtiLs(f)) leitung=f; else rest.push(f); });
     if(!kz&&vorn) kz=vorn;
     if(kz) kz=kz.replace(/^-/,"").replace(/^([A-Za-z]+)\s?(\d)/,(m,x,y)=>x.toUpperCase()+" "+y);
-    const bez=rest.join(" ").replace(/\s+/g," ").trim(), alles=[schutz,bez].join(" ");
+    let bez=rest.join(" ").replace(/\s+/g," ").trim(); if(!schutz) bez=bez.replace(/^(?:LSS?|Automat|Sicherungsautomat|Leitungsschutz(?:schalter)?)\b\.?\s*/i,"").trim()||bez;   /* „LS; Proberaum“ → Proberaum (Max 17.12.2026) */
+    const alles=[schutz,bez].join(" ");
     if(VTI_LEER.test(bez)&&!schutz){ neu({id:uid(),art:"res",kz,bez:"",schutz:""}); return; }
     if(/^(reserve|res\.?)$/i.test(bez)&&!schutz){ const e=neu({id:uid(),art:"sk",kz,bez:"Reserve",schutz:"",pole:1}); return; }
     if(schutz&&vtiRcd(schutz)||!schutz&&vtiRcd(bez)&&/\d/.test(bez)){ rcdNr++;
@@ -646,3 +647,34 @@ function vtAusZeilen({kundeId,standortId,name,zeilen,art,zs:zsIn,nach}){ const k
   vtiKzVergeben(legE(L),E); const neu=E.map(e=>{ const o={...e}; ["_auto","_ref","_nr","_te","_anz","leitung"].forEach(x=>delete o[x]); if(o.art==="rcd"&&+o.te===1) delete o.te; return o; });
   L.eintraege=neu; legNummern(L.eintraege); vtSchreiben(L);
   return {gid:g.id,vId,sk:E.filter(e=>e.art==="sk").length,rcd:E.filter(e=>e.art==="rcd").length,titel:ecOrt(g.ortId).titel,art:bauart,zaehler:extra.zs?extra.zs.zp.length:0,verknuepft:verkn,nicht_gefunden:fehlt}; }
+
+/* Verteiler ändern – für Elio (Max 17.12.2026: bestehenden Zählerschrank nachrüsten, z. B. NEOZED über den Zählern).
+   zaehler: [{feld (Nummer von links, alle Felder gezählt), platz 1|2 oder nr_alt, …Felder wie bei vtZsAus}]; zeilen ersetzt alle Geräte im Verteilerfeld. */
+function vtAendern({vId,name,art,zs:zsIn,zaehler,zeilen,nach}){
+  const g0=live("gebaeude").find(x=>(x.verteiler||[]).some(v=>v.id===vId)); if(!g0) throw new Error("Verteiler nicht gefunden – verteiler_id aus kunde_lesen nehmen");
+  const g=ecGeb(g0.ortId), v=g.verteiler.find(x=>x.id===vId); if(!v) throw new Error("Verteiler nicht gefunden");
+  const geaendert=[], fehler=[];
+  if(name&&String(name).trim()&&String(name).trim()!==v.name){ v.name=String(name).trim(); geaendert.push("Name"); }
+  if(["hv","uv","gw"].includes(art)&&art!==(v.art||"uv")){ v.art=art; geaendert.push("Bauart"); }
+  if(zsIn&&Array.isArray(zsIn.felder)&&zsIn.felder.length){ v.zs=vtZsAus(zsIn); v.art="hv"; geaendert.push("Zählerschrank-Aufbau neu"); }
+  else if(v.art==="hv"&&!v.zs){ v.zs=vtZsAus({}); geaendert.push("Zählerschrank angelegt"); }
+  const ZW=["haushalt","wp","wallbox","pv","allgemein","gewerbe","frei"];
+  (zaehler||[]).forEach((q,i)=>{ const zs=v.zs; if(!zs){ fehler.push(`Zähler ${i+1}: kein Zählerschrank (Bauart hv)`); return; }
+    let zp=q.nr_alt?zs.zp.find(z=>String(z.nr||"").replace(/\s/g,"")===String(q.nr_alt).replace(/\s/g,"")):null;
+    if(!zp&&q.feld){ const f=zs.felder[(+q.feld||0)-1]; if(f&&f.typ==="z") zp=zs.zp.find(z=>z.feldId===f.id&&(z.pos||0)===Math.max(0,(+q.platz||1)-1)); }
+    if(!zp){ fehler.push(`Zähler ${i+1}: Platz nicht gefunden (feld ${q.feld||"?"}, platz ${q.platz||1}${q.nr_alt?", Nr. "+q.nr_alt:""})`); return; }
+    if(q.zweck) zp.zweck=ZW.includes(q.zweck)?q.zweck:"allgemein"; if(q.nr!=null) zp.nr=String(q.nr).trim(); if(q.bez!=null) zp.bez=String(q.bez).trim();
+    if(q.art==="3pkt"||q.art==="ehz") zp.art=q.art; if(["E35","E40","E50","E63","keiner"].includes(q.sls)){ zp.sls=q.sls; if(q.sls!=="keiner") delete zp.vs; }
+    if(q.vorsicherung==="neozed"){ zp.sls="keiner"; zp.vs={art:"D02",a:String(q.vorsicherung_a||(zp.vs&&zp.vs.a)||"").replace(/\D/g,"")}; }
+    else if(q.vorsicherung==="keine") delete zp.vs;
+    geaendert.push(`Zähler ${zs.zp.indexOf(zp)+1}`); });
+  const verkn=[], fehlt=[]; (nach||[]).forEach(id=>{ const u=g.verteiler.find(x=>x.id===id&&x.id!==vId); if(u){ u.vonVId=vId; verkn.push(u.name||"Verteiler"); } else fehlt.push(id); });
+  v.updated=Date.now(); ecGebSpeichern(g);
+  let sk=null, rcd=null;
+  if(Array.isArray(zeilen)&&zeilen.length){ const {E}=vtImpLesen(zeilen.join("\n")); if(!E.length) throw new Error("Keine Geräte in der Liste");
+    const L=vtL(g.id,vId); const RW=vtiReihen(E,L.teReihe); L.reihen=Math.max(1,...RW);
+    vtiKzVergeben([],E); const neu=E.map(e=>{ const o={...e}; ["_auto","_ref","_nr","_te","_anz","leitung"].forEach(x=>delete o[x]); if(o.art==="rcd"&&+o.te===1) delete o.te; return o; });
+    L.eintraege=neu; legNummern(L.eintraege); vtSchreiben(L); geaendert.push("Geräte im Verteilerfeld ersetzt");
+    sk=E.filter(e=>e.art==="sk").length; rcd=E.filter(e=>e.art==="rcd").length; }
+  const zsT=v.zs?v.zs.zp.map((z,i)=>`Zähler ${i+1}: ${typeof zsZpText==="function"?zsZpText(z):""}${z.bez?" · "+z.bez:""}`):[];
+  return {gid:g.id,vId,titel:ecOrt(g.ortId).titel,name:v.name,art:v.art||"uv",geaendert,fehler,zaehler:zsT,verknuepft:verkn,nicht_gefunden:fehlt,...(sk!=null?{sk,rcd}:{})}; }

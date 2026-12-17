@@ -41,6 +41,8 @@ function zsApzSetzen(zs,id,l){ zs.felder.forEach(f=>{ if(f.ab&&f.id!==id) f.ab.f
 /* Höhe setzen: 950 mm gibt es nur frei aufgeteilt (dafür haben wir keine fertigen Feldbilder) */
 function zsHoeheSetzen(zs,h){ if(h===950){ zs.hoehe=950; zsAbAlle(zs); zsAbgleich(zs); } else zs.hoehe=h; }
 const ZS_ART=[["ehz","eHZ (BKE-I)","Stecktechnik"],["3pkt","3-Punkt","Schraubbefestigung"]];
+/* Bestand (Max 17.12.2026): statt SLS eine NEOZED-Vorsicherung (D02) direkt über dem Zähler – von Hand wählbar, wenn kein SLS gesetzt ist */
+const ZS_VS=[["","Keine"],["D02","NEOZED D02"]], ZS_VS_A=[["","Offen"],["25","25 A"],["35","35 A"],["50","50 A"],["63","63 A"]];
 const ZS_SLS=[["E35","35 A"],["E40","40 A"],["E50","50 A"],["E63","63 A"],["keiner","Keiner / weiß nicht"]];
 /* SLS je Zählerplatz und Überspannungsschutz je Schrank – Hersteller und Artikel (Sammelschiene im NAR).
    Schneider Electric: kein SLS für die Zählerplatz-Sammelschiene gefunden, darum nur Hager und ABB. */
@@ -90,7 +92,7 @@ function zsAbgleich(zs){ zsAbLesen(zs); const alt=zs.zp||[]; let n=0; zs.zp=[];
   if(zs.apz&&!zs.felder.some(f=>f.id===zs.apz.feldId&&(f.ab||f.typ!=="z"))) zs.apz=null;
   return zs; }
 const zsKopie=zs=>JSON.parse(JSON.stringify(zs||{felder:[],apz:null,zp:[]}));
-function zsZpText(z){ if(!zsBelegt(z)) return "kein Zähler gesetzt – Platz frei für später"; if(!z.zweck) return "noch offen – später eintragen"; return [zsTxt(ZS_ART,z.art).replace(" (BKE-I)",""),z.sls&&z.sls!=="keiner"?"SLS "+z.sls.slice(1)+" A":"",z.nr?"Nr. "+z.nr:"Nummer fehlt"].filter(Boolean).join(" · "); }
+function zsZpText(z){ if(!zsBelegt(z)) return "kein Zähler gesetzt – Platz frei für später"; if(!z.zweck) return "noch offen – später eintragen"; return [zsTxt(ZS_ART,z.art).replace(" (BKE-I)",""),z.sls&&z.sls!=="keiner"?"SLS "+z.sls.slice(1)+" A":z.vs?"NEOZED D02"+(z.vs.a?" "+z.vs.a+" A":""):"",z.nr?"Nr. "+z.nr:"Nummer fehlt"].filter(Boolean).join(" · "); }
 const zsFeldNr=(zs,id)=>zs.felder.findIndex(f=>f.id===id)+1;
 const zsApzText=zs=>{ if(!zs.apz) return ""; const f=zs.felder.find(x=>x.id===zs.apz.feldId); return f?`${ZS_TYP[f.typ]} ${zsFeldNr(zs,f.id)} · ${zs.apz.lage}`:""; };
 
@@ -208,7 +210,7 @@ function zsWechselFenster(zs){ const h=AW.mh||zs.hersteller||(zs.modell&&zs.mode
       <div class="aw-grid" style="margin-top:12px"><button type="button" class="aw-g zs-mod" data-act="zsModW" data-v=""${cur?"":' aria-pressed="true"'}><span class="aw-gb zs-mod-svg">${zsSvg(zs,0,true)}</span><b>Kein Komplettschrank</b><small>Felder bleiben wie sie sind – eigener Aufbau oder unbekannt</small></button>${A.map(karte).join("")}</div>`}; }
 function zsModellAnwenden(alt,m){ if(!m){ const zs=zsKopie(alt); delete zs.modell; return zs; }
   const zs=zsAusModell(m,alt.bedarf||zsBedarfStd(),alt), zF=f=>f.typ==="z";
-  zs.zp.forEach((z,i)=>{ const o=alt.zp[i]; if(o) (m.alt?["zweck","nr","bez"]:["zweck","art","sls","slsH","nr","bez"]).forEach(k=>{ if(o[k]!==undefined) z[k]=o[k]; }); });
+  zs.zp.forEach((z,i)=>{ const o=alt.zp[i]; if(o) (m.alt?["zweck","nr","bez","vs"]:["zweck","art","sls","slsH","nr","bez"]).forEach(k=>{ if(o[k]!==undefined) z[k]=o[k]; }); });
   ["bestand","baujahr","arbeiten","arbeitenText","hak","nb","hs","uss","hlak","einspeis","steuerbar"].filter(k=>!(m.alt&&(k==="uss"||k==="einspeis"))).forEach(k=>{ if(alt[k]!==undefined) zs[k]=alt[k]; });
   /* Bestückung hängt an Feld-IDs: Zählerfelder der Reihe nach übertragen, APZ und Schrank wie gehabt */
   if(alt.best){ const aZ=alt.felder.filter(zF), nZ=zs.felder.filter(zF); zs.best={}; Object.entries(alt.best).forEach(([w,v])=>{ const i=aZ.findIndex(f=>f.id===w); const nw=i>=0?(nZ[i]||{}).id:w; if(nw) zs.best[nw]=v; }); }
@@ -316,7 +318,8 @@ function zsZpFenster(zs,i,weiterAct,weiterTxt){ const z=zs.zp[i]; if(!z) return 
   return {frage:`Zähler ${i+1}`,hinweis:`Zählerfeld ${zsFeldNr(zs,z.feldId)} von links${f.n===2?(z.pos?", rechter Platz":", linker Platz"):""}`,
     inhalt:`<div class="zs-vs"><div class="zs-bild">${zsSvg(zs,4,false,`${z.feldId}:${z.pos||0}`)}</div><div class="zs-vs-r">${gr("Wofür","zsZweck",ZS_ZWECK,z.zweck)}
       ${zsBelegt(z)?`${gr("Zählerart","zsArt",ZS_ART,z.art)}${gr("SLS im NAR","zsSls",ZS_SLS,z.sls)}
-      ${z.sls&&z.sls!=="keiner"?gr("SLS-Hersteller","zsSlsH",ZS_SLS_HERST,zsSlsH(zs,z))+`<p class="aw-hinweis zs-geraet">${esc((zsSlsGeraet(zs,z)||{}).name||"")} · ${esc((zsSlsGeraet(zs,z)||{}).nr||"")}</p>`:""}
+      ${z.sls&&z.sls!=="keiner"?gr("SLS-Hersteller","zsSlsH",ZS_SLS_HERST,zsSlsH(zs,z))+`<p class="aw-hinweis zs-geraet">${esc((zsSlsGeraet(zs,z)||{}).name||"")} · ${esc((zsSlsGeraet(zs,z)||{}).nr||"")}</p>`:
+        gr("Vorsicherung über dem Zähler","zsVs",ZS_VS,z.vs?"D02":"")+(z.vs?gr("Nennstrom NEOZED","zsVsA",ZS_VS_A,String(z.vs.a||"")):"")}
       <div class="aw-lbl">Überspannungsschutz · einmal im Schrank</div><div class="aw-liste zs-uss">${ZS_USS.map(([k,t,u])=>awKachel("zsUss",k,zsUssDaumen(k),t,u,(zs.uss||zsUssStd(zs))===k)).join("")}</div>
       ${ZS_BEST.find(x=>x.k==="hs").p(zs)||zsBestHat(zs,z.feldId,"hs")?`<div class="aw-lbl">Hauptschalter · je Zähler</div><div class="aw-liste zs-uss">${ZS_HS.map(([k,t,u])=>awKachel("zsHs",k,zsUssDaumen(k),t,u,(zs.hs||zsHsStd(zs))===k)).join("")}</div>`:""}
       <div class="aw-lbl">Hauptleitungsabzweigklemme · je Zählerfeld</div><div class="aw-liste zs-uss">${ZS_HLAK.map(([k,t,u])=>awKachel("zsHlak",k,zsUssDaumen(k),t,u,zsBestHat(zs,z.feldId,"hlak")?(zs.hlak||zsHlakStd())===k:k==="keiner")).join("")}</div>
@@ -610,8 +613,10 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   case "zsZweck": { const z=zsAktZp(); if(!z) return; const war=zsBelegt(z); zsZpLesen(z); z.zweck=b.dataset.v; if(zsBelegt(z)&&!z.sls) z.sls="E35";
       if(war!==zsBelegt(z)){ zsNeuZeichnen(); return; } b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); return; }
   case "zsArt": case "zsSls": case "zsSlsH": { const z=zsAktZp(); if(!z) return; zsZpLesen(z); z[{zsArt:"art",zsSls:"sls",zsSlsH:"slsH"}[a]]=b.dataset.v;
-      if(a==="zsSls"){ zsNeuZeichnen(); return; }
+      if(a==="zsSls"){ if(z.sls!=="keiner") delete z.vs; zsNeuZeichnen(); return; }
       b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); zsZpBildNeu(); return; }
+  case "zsVs": { const z=zsAktZp(); if(!z) return; zsZpLesen(z); if(b.dataset.v) z.vs={art:"D02",a:(z.vs&&z.vs.a)||""}; else delete z.vs; zsNeuZeichnen(); return; }
+  case "zsVsA": { const z=zsAktZp(); if(!z||!z.vs) return; zsZpLesen(z); z.vs.a=b.dataset.v; b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); zsZpBildNeu(); return; }
   case "zsUss": { zsZpLesen(zsAktZp()); zs.uss=b.dataset.v; zsNeuZeichnen(); return; }
   case "zsHlak": { const z=zsAktZp(); if(!z) return; zsZpLesen(z); const fz=z.feldId; zs.best=zs.best||{}; zs.best[fz]=zs.best[fz]||{};
       if(b.dataset.v==="keiner") delete zs.best[fz].hlak; else { zs.best[fz].hlak=true; zs.hlak=b.dataset.v; } zsNeuZeichnen(); return; }
