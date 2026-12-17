@@ -2783,7 +2783,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(a==="shVg"){ const v=DB.vorgaenge.get(b.dataset.id); if(v) vgOpen(v); return; }
   if(a==="shKalAuf"){ const id=b.dataset.id; KAL.ab=kalLokal(b.dataset.d); KAL.sicht=istHandy()?"liste":"woche"; try{ localStorage.setItem("irrgang_kal_sicht",KAL.sicht); }catch(x){} go({v:"kalender"});   /* Termin im Kalender öffnen */
     setTimeout(()=>{ const e=typeof kalFinde==="function"&&kalFinde(id); if(!e) return; if((e.q==="outlook"||e.q==="firma"||e.q==="eigen")&&e.eigen) kalDialog(e); else kalAnsehen(e); },120); return; }
-  if(a==="shKd"){ go({v:"kunde",id:b.dataset.id}); return; }
+  if(a==="shKd"){ go({v:"kunde",id:b.dataset.id,von:{v:"start"}}); return; }   /* Zurück führt wieder auf die Startseite (Max 17.12.2026) */
   const L=shLayout();
   if(a==="shStd"){ SH_ANP_ALT=null; const id=String(ME.mail||"").toLowerCase(), r=DB.profile.get(id); if(r){ delete r.startN; saveRec("profile",r,false); } closeOverlays(); render(); toast("Startseite zurückgesetzt"); return; }
   if(a==="shArt") L.art=b.dataset.v;
