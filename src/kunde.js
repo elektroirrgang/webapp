@@ -296,7 +296,8 @@ function kdOrteBlock(k,ss){ return kdKopf(kdOrteTitel(k),kdDarf(k)&&"newStandort
   +((typeof hsZeile==="function"?hsZeile(k):"")||ss.length?`<div class="list">${typeof hsZeile==="function"?hsZeile(k):""}${ss.map(s=>locItem("standorte",s)).join("")}</div>`:`<p class="meta">${esc(kdKeinOrt(k)||"Nur nötig, wenn der Kunde mehrere Adressen hat (z. B. Werk und Lager).")}</p>`); }
 function kdSeite(r,kind,block){ const ss=kind==="kunden"?standorteVon(r.id):[];
   if(kdIos()&&(kind==="kunden"||kind==="standorte")) return kdSeiteIOS(r,kind,block,ss);
-  return `<div class="narrow kd-seite">${kdOben(r,kind,ss)}${kontakteView(kind,r)}${block||""}${kind==="kunden"?kdOrteBlock(r,ss):""}${ablageView(kind,r)}</div>`; }
+  const kv=kind==="kunden"&&typeof kvAbschnitt==="function";   /* Erinnerungen oben, Verlauf ganz unten (CRM, Max 17.12.2026) */
+  return `<div class="narrow kd-seite">${kdOben(r,kind,ss)}${kv?kvErinKarte(r):""}${kontakteView(kind,r)}${block||""}${kind==="kunden"?kdOrteBlock(r,ss):""}${ablageView(kind,r)}${kv?kvAbschnitt(r,false):""}</div>`; }
 /* Eheleute (Max 16.12.2026): beide Vornamen, zweiter Nachname nur, wenn er anders ist (vorname2, nachname2) */
 const KD_ANREDE=[["herr","Herr"],["frau","Frau"],["eheleute","Eheleute"],["","Ohne"]];
 const kdAnrede=k=>({herr:"Herr",frau:"Frau",eheleute:"Eheleute"})[k&&k.anrede]||"";
@@ -815,11 +816,13 @@ function kdSeiteIOS(r,kind,block,ss){ const T=kind==="kunden"?telefoneVon(r):(r.
   return `<div class="narrow kd-seite kdi">
     <div class="kdi-kopf">${kdDarf(r)?`<button type="button" class="kdi-sym${r.logo?" logo":""}" data-act="kdLogo" data-kind="${kind}" data-id="${id}" aria-label="Logo">`:`<span class="kdi-sym${r.logo?" logo":""}">`}${r.logo?`<img src="${esc(r.logo)}" alt="">`:(kind==="kunden"?kdSym(r):icon("firma"))}${kdDarf(r)?`<span class="pf-cam">${icon("cam")}</span></button>`:"</span>"}<h2>${esc(r.name||"Ohne Namen")}</h2>${art?`<p>${esc(art)}</p>`:""}${kdDarf(r)?`<button type="button" class="kdi-mehr" data-act="editLoc" aria-label="Bearbeiten" title="Bearbeiten">${icon("edit")}</button>`:""}</div>
     <div class="kdi-akt">${akt}</div>
+    ${kind==="kunden"&&typeof kvErinKarte==="function"?kvErinKarte(r):""}
     ${kontakt?`<p class="sup ios-k">Kontakt</p><div class="ios-grp">${kontakt}</div>`:""}
     ${!adr&&kdArt(r)==="kontakt"?"":`<p class="sup ios-k">Adresse</p><div class="ios-grp kdi-adr">${adr?`<div class="kdi-map">${karteView(r,ss)}<a class="kdi-map-auf" href="${esc(route||mapsHref(adr))}" target="_blank" rel="noopener" aria-label="In Karten öffnen"></a></div>`:""}${adr?`<a class="ios-r kdi-z" href="${esc(mapsHref(adr))}" target="_blank" rel="noopener"><span class="ios-pn"><b>${esc(adr)}</b></span>${chev}</a>`:`<div class="ios-r"><span class="ios-pn"><b class="leer">Keine Adresse hinterlegt</b></span></div>`}${park?`<div class="kdi-park">${park}</div>`:""}</div>`}
     ${kdKontakteIOS(kind,r)}
     <p class="sup ios-k">Bereiche</p><div class="ios-grp">${ber}</div>
     ${r.notiz||kdDarf(r)?`<p class="sup ios-k">Notiz</p><div class="ios-grp kdi-notiz"${kdDarf(r)?` role="button" tabindex="0" data-act="kdNotiz" data-kind="${kind}" data-id="${id}"`:""}>${r.notiz?`<p>${esc(r.notiz)}</p>`:`<p class="leer">Notiz hinzufügen – z. B. Schlüssel, Zufahrt, Besonderheiten</p>`}</div>${r.notiz&&(r.notizVon||r.updatedBy)?`<p class="sup ios-fuss">${esc(persKurz((r.notizVon||r.updatedBy).mail,(r.notizVon||r.updatedBy).name))} · ${esc(wann(r.notizAt||r.updated))}</p>`:""}`:""}
+    ${kind==="kunden"&&typeof kvAbschnitt==="function"?kvAbschnitt(r,true):""}
   </div>`; }
 function kdTeilHtml(r,kind,ss,t){
   if(t==="anlagen") return kind==="kunden"?(typeof anKarteKunde==="function"&&(kdArt(r)!=="privat"||(typeof anMaschinen==="function"&&anMaschinen("k:"+r.id).length))?anKarteKunde(r):""):(typeof anKarte==="function"?anKarte(r.id):"");

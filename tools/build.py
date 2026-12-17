@@ -164,7 +164,7 @@ def baue(quelle, ziel, icon):
     html = html.replace("/*DATEIEN*/", (root / "src/dateien.js").read_text(encoding="utf-8"))
     html = html.replace("/*VORGAENGE*/", (root / "src/vp.js").read_text(encoding="utf-8") + "\n" + (root / "src/vorgaenge.js").read_text(encoding="utf-8"))
     html = html.replace("/*ANLAGEN*/", (root / "src/anlagen.js").read_text(encoding="utf-8"))
-    html = html.replace("/*KALENDER*/", (root / "src/kalender.js").read_text(encoding="utf-8"))
+    html = html.replace("/*KALENDER*/", (root / "src/kalender.js").read_text(encoding="utf-8") + "\n" + (root / "src/kverlauf.js").read_text(encoding="utf-8"))   # Verlauf/Erinnerungen beim Kunden (CRM) nur in der Übersicht
     if "/*VTKI*/" in html:   # Elio in der Übersicht braucht das Zeilenformat der Verteiler-Aufnahme (steht in verteiler.js)
         import re as _re
         _m = _re.search(r"const VTI_KI_SYSTEM=`.*?`;", (root / "src/verteiler.js").read_text(encoding="utf-8"), _re.S)

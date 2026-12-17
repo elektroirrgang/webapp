@@ -161,6 +161,10 @@ function meldungenRoh(){
     if(typeof istEntwickler==="function"&&istEntwickler()&&!mlIch(w.von)&&(w.created||0)>=ab) P("wu:"+w.id,w.created,w.von,w.art==="fehler"?"hat einen Fehler gemeldet":w.art==="lob"?"hat Lob dagelassen":"hat einen Wunsch eingetragen",w.titel||"",go);
     if(mlIch(w.von)&&w.statusVon&&!mlIch(w.statusVon)&&(w.statusAm||0)>=ab){ const st={neu:"Neu",geplant:"Geplant",arbeit:"In Arbeit",fertig:"Umgesetzt",nein:"Abgelehnt"}[w.status||"neu"];
       P("wus:"+w.id+":"+w.statusAm,w.statusAm,w.statusVon,"hat deinen Eintrag beantwortet",`${w.titel||""} – ${st}${w.antwort?`: ${w.antwort}`:""}`,go); } });
+  /* Erinnerungen am Kunden (CRM): am Tag X beim Zuständigen in der Glocke, bis sie erledigt ist */
+  { const hT=(d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`)(new Date());
+    alle("kverlauf").filter(e=>e.erin&&e.erin.am&&!e.erin.erledigt&&e.erin.am<=hT&&mlIch(e.erin.wer)).forEach(e=>{ const k=DB.kunden&&DB.kunden.get(e.kundeId);
+      P("ke:"+e.id+":"+e.erin.am,new Date(e.erin.am+"T08:00:00").getTime(),e.createdBy,`Erinnerung: ${k?k.name:"Kunde"}`,mlKurz(e.text||"Melden",90),{v:"kunde",id:e.kundeId}); }); }
   alle("notizen").filter(n=>!mlIch(n.createdBy)&&(n.sicht==="firma"||(n.sicht==="personen"&&(n.personen||[]).map(x=>String(x).toLowerCase()).includes(String(ME.mail).toLowerCase())))&&(n.updated||0)>=ab)
     .forEach(n=>P("no:"+n.id,n.updated,n.createdBy,"hat eine Notiz geteilt",n.titel||"Notiz",{v:"notizen"}));
   return L;
