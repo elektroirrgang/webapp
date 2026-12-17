@@ -568,6 +568,10 @@ const persTeam=mail=>{ const m=String(mail||"").toLowerCase(); try{ const L=type
 function persVoll(mail,name){ const p=typeof profilVon==="function"?profilVon(mail):null, ok=p&&!pfKaputt(p), t=mail?persTeam(mail):null;
   const erst=x=>String(x||"").trim().split(/\s+/)[0]||"";
   return (ok&&erst(p.ruf))||(ok&&erst(p.vorname))||(t&&erst(t.ruf||t.voll))||(mail?String(mail).toLowerCase():"")||name||""; }
+/* Kurzname „M. Pevec“ (Kürzel Vorname + Nachname), z. B. auf der Pinnwand (Max 17.12.2026) */
+function persKurz(mail,name){ const p=mail&&typeof profilVon==="function"?profilVon(mail):null; if(p&&!pfKaputt(p)&&p.vorname&&p.nachname) return String(p.vorname).trim().charAt(0)+". "+String(p.nachname).trim();
+  const t=mail?persTeam(mail):null; if(t&&/^\S\.\s+\S/.test(String(t.name||""))) return String(t.name).trim();
+  const w=String(name||(t&&(t.voll||t.name))||"").trim().split(/\s+/).filter(Boolean); return w.length>1?w[0].charAt(0)+". "+w[w.length-1]:(w[0]||persVoll(mail,"")); }
 function persAv(mail,name,cls=""){ const p=mail&&typeof profilVon==="function"?profilVon(mail):null, voll=persVoll(mail,name);
   if(p&&p.bild) return `<i class="pav ${cls}" style="background-image:url('${p.bild}')" aria-hidden="true"></i>`;
   const ini=initials(p&&!pfKaputt(p)&&p.vorname&&p.nachname?[p.vorname,p.nachname].filter(Boolean).join(" "):name||voll);
