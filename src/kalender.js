@@ -327,6 +327,7 @@ function kalDialog(e,vor,bisVor,ganzVor){ const neu=!e; const d=vor||kalTag(KAL.
   kalE={id:e&&e.id,notiz0:e?e.notiz||"":null,teams:!!(e&&e.teams),ganz,art,mit:new Set((e&&e.mit||[]).map(m=>m.mail).filter(Boolean)),mitAlt:(e&&e.mit||[]).filter(m=>m.mail)};
   const T=(typeof team==="function"?team():[]).filter(m=>m.mail&&String(m.mail).toLowerCase()!==String(ME.mail||"").toLowerCase());
   const artWahl=neu&&wahl.length>1?`<div class="lbl" style="margin:0 4px 6px">Kalender</div><div class="chips kal-wahl">${wahl.map(([k,t,f])=>`<button type="button" class="chip kal-wc" data-act="kalArt" data-v="${esc(k)}" aria-pressed="${k===art}"><i class="kal-wd" style="background:${f}"></i>${esc(t)}</button>`).join("")}</div>`:"";
+  if(typeof IOS_BLATT!=="undefined"&&IOS_BLATT&&typeof istHandy==="function"&&istHandy()) return kalDialogIOS(e,neu,art,wahl,T,start,ende,ganz,ganzEnde);   /* iPhone: Formular wie Apple Kalender (Max 17.12.2026) */
   dialog(neu?"Neuer Termin":art==="firma"?"Firmentermin":"Termin",`<div class="fg1 kal-dlg kal-art-${art==="outlook"?"outlook":art==="firma"?"firma":"eigen"}">${artWahl}${kalTeamsKarte(e)}${tf("kalT","Titel",e?e.t:"",{form:true,ph:"z. B. Kundentermin, Weihnachtsfeier"})}
     <div class="kal-segz">${seg("kalGanz",ganz?"1":"0",[["0","Mit Uhrzeit"],["1","Ganztägig"]])}</div>
     <div class="kal-zeiten${ganz?" ganz":""}">${tf("kalD","Beginn",kalIso(start),{form:true,type:"date"})}<span class="kal-uz">${tf("kalVon","Von",kalZeit(start),{form:true,type:"time",ph:"08:00"})}${tf("kalBis","Bis",kalZeit(ende),{form:true,type:"time",ph:"09:00"})}</span><span class="kal-gz">${tf("kalDE","Ende",kalIso(ganzEnde),{form:true,type:"date"})}</span></div>
@@ -335,6 +336,37 @@ function kalDialog(e,vor,bisVor,ganzVor){ const neu=!e; const d=vor||kalTag(KAL.
     ${T.length?`<div class="kal-mit-w"><div class="lbl" style="margin:12px 4px 6px">Mit – bekommen den Termin als Einladung in ihren Kalender</div><div class="chips kal-mit">${T.map(m=>`<button type="button" class="chip" data-act="kalMit" data-v="${esc(String(m.mail).toLowerCase())}" aria-pressed="${kalE.mit.has(String(m.mail).toLowerCase())}" title="${esc(persVoll(m.mail,m.name))}">${persAv(m.mail,m.name)}${esc(m.name||m.mail)}</button>`).join("")}</div></div>`:""}
     ${ta("kalN","Notiz (optional)",e?e.notiz:"",{form:true,ph:"z. B. Schlüssel beim Nachbarn, Unterlagen mitbringen"})}</div>`,
     `${!neu?`<button class="btn-text danger" data-act="kalDel">Löschen</button>`:""}<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="kalOk">Speichern</button>`,{mittel:true}); }
+/* iPhone: Termin wie in Apples Kalender – Felder als Zeilen in Gruppen, Auswahl „Kalender“/„Mit“ als Unterseite im selben Blatt.
+   Gleiche Feld-IDs und Aktionen wie das normale Fenster, damit Speichern/Löschen unverändert funktionieren. */
+function kalDialogIOS(e,neu,art,wahl,T,start,ende,ganz,ganzEnde){
+  const inp=(id,ph,v,typ,extra)=>`<input id="f_${id}" data-f="${id}" type="${typ||"text"}" value="${esc(v||"")}" placeholder="${esc(ph||"")}" autocomplete="off" ${extra||""}>`;
+  const artName=()=>{ const w=wahl.find(x=>x[0]===kalE.art); return w?w[1]:""; };
+  const mitText=()=>{ const n=[...kalE.mit].map(m=>{ const t=T.find(x=>String(x.mail).toLowerCase()===m); return t?t.name:m; }); return n.length?n.join(", "):"Keine"; };
+  const kalZeile=neu&&wahl.length>1?`<div class="ios-r" role="button" tabindex="0" data-act="iosU" data-u="kal"><span>Kalender</span><span class="ios-v"><i class="kal-wd" style="background:${esc((wahl.find(x=>x[0]===art)||[])[2]||"var(--primary)")}"></i><b class="ios-kalw">${esc(artName())}</b>${icon("chev")}</span></div>`:"";
+  const mitZeile=T.length?`<div class="ios-r" role="button" tabindex="0" data-act="iosU" data-u="mit"><span>Mit</span><span class="ios-v"><b class="ios-mitw">${esc(mitText())}</b>${icon("chev")}</span></div>`:"";
+  const body=`<div class="fg1 kal-dlg ios-form kal-art-${art==="outlook"?"outlook":art==="firma"?"firma":"eigen"}"><div class="ios-haupt">${kalTeamsKarte(e)}
+    <div class="ios-grp"><div class="ios-r ios-ein">${inp("kalT","Titel",e?e.t:"")}</div><div class="ios-r ios-ein">${inp("kalOrt","Ort oder Kunde",e?e.ort:"","text",'list="kalOrte"')}</div></div>${datalist("kalOrte",kalOrtListe())}
+    <div class="ios-grp kal-zeiten${ganz?" ganz":""}"><div class="ios-r" role="switch" tabindex="0" aria-checked="${ganz}" data-act="kalGanz" data-v="${ganz?"0":"1"}"><span>Ganztägig</span><span class="schalter${ganz?" an":""}" aria-hidden="true"><i></i></span></div>
+      <div class="ios-r"><span>Beginn</span><span class="ios-v ios-pills">${inp("kalD","",kalIso(start),"date")}<span class="kal-uz">${inp("kalVon","08:00",kalZeit(start),"time")}</span></span></div>
+      <div class="ios-r"><span>Ende</span><span class="ios-v ios-pills"><span class="kal-gz">${inp("kalDE","",kalIso(ganzEnde),"date")}</span><span class="kal-uz">${inp("kalBis","09:00",kalZeit(ende),"time")}</span></span></div></div>
+    ${kalZeile||mitZeile?`<div class="ios-grp">${kalZeile}${mitZeile}</div>`:""}
+    <div class="ios-grp"><div class="ios-r ios-ein ios-notiz"><textarea id="f_kalN" data-f="kalN" rows="4" placeholder="Notiz">${esc(e?e.notiz||"":"")}</textarea></div></div>
+    <p class="sup kal-firma-h">Erscheint bei allen in den Irrgang-Apps im Kalender, in Grün – nicht in Outlook.</p><p class="sup kal-eigen-h">Liegt in den Irrgang-Apps (nicht in Outlook) und ist so sichtbar, wie der Kalender eingestellt ist.</p></div>
+    <div class="ios-unter" data-u="kal" hidden><button type="button" class="ios-zur" data-act="iosZur">${icon("back")}<span>Kalender</span></button><div class="ios-grp">${wahl.map(([k,t,f])=>`<button type="button" class="ios-r ios-wahl" data-act="kalArt" data-v="${esc(k)}" aria-pressed="${k===art}"><span class="ios-v0"><i class="kal-wd" style="background:${f}"></i>${esc(t)}</span><span class="ios-pkt"></span></button>`).join("")}</div></div>
+    <div class="ios-unter" data-u="mit" hidden><button type="button" class="ios-zur" data-act="iosZur">${icon("back")}<span>Mit</span></button><p class="sup" style="margin:0 4px 8px">Bekommen den Termin als Einladung in ihren Kalender.</p><div class="ios-grp">${T.map(m=>`<button type="button" class="ios-r ios-wahl" data-act="kalMit" data-v="${esc(String(m.mail).toLowerCase())}" aria-pressed="${kalE.mit.has(String(m.mail).toLowerCase())}"><span class="ios-v0">${persAv(m.mail,m.name)}${esc(m.name||m.mail)}</span><span class="ios-pkt"></span></button>`).join("")}</div></div></div>`;
+  dialog(neu?"Neuer Termin":art==="firma"?"Firmentermin":"Termin",body,`${!neu?`<button class="btn-text danger" data-act="kalDel">Löschen</button>`:""}<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="kalOk">${neu?"Hinzufügen":"Speichern"}</button>`,{mittel:true});
+  KAL_IOS={artName,mitText,wahl}; }
+let KAL_IOS=null;
+/* Unterseiten im iPhone-Formular */
+document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest("#dlg .ios-form [data-act]"); if(!b) return; const a=b.dataset.act, f=b.closest(".ios-form");
+  const zeig=u=>{ const dl=document.getElementById("dlg"); if(dl&&!dl.classList.contains("tast")){ if(u) dl.style.minHeight=dl.offsetHeight+"px"; else dl.style.removeProperty("min-height"); }   /* Blatt behält seine Höhe */
+    f.querySelector(".ios-haupt").hidden=!!u; f.querySelectorAll(".ios-unter").forEach(x=>x.hidden=x.dataset.u!==u); const sc=document.getElementById("dlg"); if(sc) sc.scrollTop=0; };
+  const werte=()=>{ if(!KAL_IOS) return; const k=f.querySelector(".ios-kalw"); if(k) k.textContent=KAL_IOS.artName(); const w=KAL_IOS.wahl.find(x=>x[0]===kalE.art), d=k&&k.previousElementSibling; if(d&&w) d.style.background=w[2]; const m=f.querySelector(".ios-mitw"); if(m) m.textContent=KAL_IOS.mitText(); };
+  if(a==="iosU"){ ev.stopPropagation(); zeig(b.dataset.u); return; }
+  if(a==="iosZur"){ ev.stopPropagation(); werte(); zeig(null); return; }
+  if(a==="kalGanz"){ setTimeout(()=>{ b.setAttribute("aria-checked",String(kalE.ganz)); b.dataset.v=kalE.ganz?"0":"1"; b.querySelector(".schalter")?.classList.toggle("an",kalE.ganz); },0); return; }
+  if(a==="kalArt"&&b.dataset.v!=="outlook-verb"){ setTimeout(()=>{ werte(); zeig(null); },120); return; }
+},true);
 /* fremde Termine (Einladungen) und Auftragstermine: nur ansehen */
 /* Teams-Karte im Termin: Knopf „In Teams öffnen“, Besprechungs-ID und Passcode zum Kopieren */
 const KAL_TEAMS_IC=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="M15.5 10.5l5-3v9l-5-3"/></svg>`;
