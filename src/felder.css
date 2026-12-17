@@ -4120,3 +4120,27 @@ img.kd-logo{width:22px;height:22px;border-radius:50%;object-fit:cover;display:bl
 .kali .kal-mz .kali-mp{display:flex;gap:3px;justify-content:center;margin-top:4px}.kali .kal-mz .kali-mp i{width:6px;height:6px;border-radius:50%;display:block}
 .kali .kali-p,.kali .kali-mp i{min-height:0!important;max-height:10px!important;height:10px!important;flex:0 0 10px!important;align-self:flex-start!important;padding:0!important;margin-bottom:0!important}
 .kali .kali-mp i{width:6px!important;height:6px!important;max-height:6px!important;flex:0 0 6px!important}
+/* Benachrichtigungen am iPhone wie ein Postfach (Max 17.12.2026, Variante B) */
+.mli-kopf{display:flex;gap:8px;align-items:center;margin:2px 0 4px}
+.mli-seg{flex:1;margin:0!important}
+.mli-f{width:40px;height:40px;border-radius:50%;border:0;background:var(--sc);display:grid;place-items:center;color:var(--on-surface);flex:none;padding:0}
+.mli-f .ic{width:20px;height:20px}.mli-f.an{background:color-mix(in srgb,var(--on-surface) 14%,var(--sc))}
+.mli-info{display:flex;align-items:center;justify-content:space-between;margin:10px 6px 0;min-height:32px;font-weight:600;font-size:14px}
+.mli-gel{border:0;border-radius:16px;padding:7px 13px;background:var(--sc);color:var(--on-surface);font:inherit;font-weight:600;font-size:13.5px}
+.mli .ios-k{margin:18px 6px 6px}
+.mli-g{background:var(--sc)!important;overflow:hidden}
+.mli-w{position:relative;overflow:hidden}
+.mli-w+.mli-w .mli-z{border-top:1px solid color-mix(in srgb,var(--on-surface) 8%,transparent)}
+.mli-ak{position:absolute;top:0;bottom:0;right:0;display:flex;width:216px}
+.mli-ak button{flex:1;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;font:inherit;font-size:12px;font-weight:600;padding:0}
+.mli-ak button svg,.mli-ak button .ic{width:20px;height:20px;fill:#fff}
+.mli-pin{background:#F2B705}.mli-arch{background:#4285F4}.mli-del{background:var(--err)}
+.mli-z{position:relative;z-index:1;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:var(--sc);cursor:pointer;will-change:transform}
+.mli-z .ml-av{flex:none}
+.mli-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.mli-k{display:flex;gap:8px;align-items:baseline}.mli-k b{flex:1;font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mli-k small{flex:none;font-size:12.5px;color:var(--on-sv)}
+.mli-z.neu .mli-k b{font-weight:700}
+.mli-h{font-size:14.5px;color:var(--on-sv)}.mli-z.neu .mli-h{color:var(--on-surface)}
+.mli-s{font-size:13.5px;color:var(--on-sv);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:1px}
+.mli-p{width:9px;height:9px;border-radius:50%;background:var(--primary);flex:none;margin-top:6px}
+.mli-hw{text-align:center;margin-top:12px}

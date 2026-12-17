@@ -105,7 +105,7 @@ const mlIch=r=>!!(r&&r.mail&&String(r.mail).toLowerCase()===String(ME.mail||"").
 const ML_ST_KEY=()=>"irrgang_ml_st|"+String(typeof ME!=="undefined"&&ME.mail||"").toLowerCase();
 let ML_ST_C=null;
 const mlSt=()=>{ const k=ML_ST_KEY(); if(ML_ST_C&&ML_ST_C.k===k) return ML_ST_C.s; let s=null; try{ s=JSON.parse(localStorage.getItem(k)||"null"); }catch(e){}
-  if(!s){ s=META.ml||{}; } ["gel","weg","pin"].forEach(x=>{ s[x]=s[x]||{}; }); ML_ST_C={k,s}; return s; };
+  if(!s){ s=META.ml||{}; } ["gel","weg","pin","arch"].forEach(x=>{ s[x]=s[x]||{}; }); ML_ST_C={k,s}; return s; };
 addEventListener("storage",e=>{ if(e.key&&e.key.startsWith("irrgang_ml_st|")){ ML_ST_C=null; try{ mlGlocke(); }catch(x){} } });
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"){ ML_ST_C=null; try{ mlGlocke(); }catch(x){} } });
 function meldungenRoh(){
@@ -211,6 +211,7 @@ function mlFuellen(){
   let kat=META.mlKat||"alle"; if(!K.some(x=>x[0]===kat)) kat="alle";
   const ungel=k=>L.filter(m=>!S.gel[m.id]&&(k==="alle"||mlKatVon(m.id)===k)).length;
   const kats=K.length>1?`<nav class="ml-kats" aria-label="Kategorien">${K.map(([k,t])=>{ const n=ungel(k); return `<button class="ml-kat" data-act="mlKat" data-v="${k}" aria-pressed="${k===kat}"><span>${esc(t)}</span>${n?`<i>${n>99?"99+":n}</i>`:""}</button>`; }).join("")}</nav>`:"";
+  if(seite&&kat!=="meldung"&&typeof mlIos==="function"&&mlIos()){ seite.innerHTML=`<div class="ml-wrap mli">${live}${mlIosHtml(L,S,K)}</div>`; if(pop) pop.innerHTML=""; return; }
   if(seite&&kat==="meldung"){ /* die Meldungen selbst */
     const neuIds=new Set(L.filter(m=>!S.gel[m.id]&&mlKatVon(m.id)==="meldung").map(m=>m.id.split(":")[1]));
     const f=META.mlF||"offen", M=mlFilter(f), G=new Map(); (f==="fertig"?M.slice(0,60):M).forEach(m=>{ if(!G.has(m.rahmenId)) G.set(m.rahmenId,[]); G.get(m.rahmenId).push(m); });
@@ -689,3 +690,43 @@ function anfSpLive(S){ if(S.weg) return; const t=anfSpAlles(S); if(!t||t===S.geo
       if(!z||z._weg){ z=anfZeilenBauen(zeile,()=>anfSpZeichnen(S))[0]; if(!z) return; z._zeile=k; S.cache.set(k,z); } neu.push(z); });
     S.pos.filter(z=>!neu.includes(z)).forEach(z=>{ z._weg=true; if(z._zeile) S.cache.delete(z._zeile); }); S.pos=neu; })
   .catch(()=>{}).finally(()=>{ S.inflight=false; S.ordnet=!!S.nochmal; anfSpZeichnen(S); if(S.nochmal&&!S.weg){ S.nochmal=false; anfSpLive(S); } else anfSpFertig(S); }); }
+
+/* ===== Benachrichtigungen am iPhone wie ein Postfach (Max 17.12.2026, Variante B) =====
+   Oben Umschalter Alle · Ungelesen · Angeheftet, rechts Filter (Kategorien, Archiv). Tage als graue Gruppen.
+   Nach links wischen: Anheften · Archivieren · Löschen. Archiviert = gelesen und aus der Liste, im Filter unter „Archiv“ wiederzufinden. */
+if(typeof IC!=="undefined"){ IC.archive=IC.archive||"M20.54 5.23l-1.39-1.68C18.88 3.21 18.47 3 18 3H6c-.47 0-.88.21-1.16.55L3.46 5.23C3.17 5.57 3 6.02 3 6.5V19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6.5c0-.48-.17-.93-.46-1.27zM12 17.5 6.5 12H10v-2h4v2h3.5L12 17.5zM5.12 5l.81-1h12l.94 1H5.12z"; IC.del=IC.del||"M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"; }
+const mlIos=()=>typeof IOS_BLATT!=="undefined"&&IOS_BLATT&&typeof istHandy==="function"&&istHandy();
+let ML_SEG="alle";
+function mlIosHtml(L,S,K){ const kat=META.mlKat||"alle", arch=kat==="archiv";
+  let X=arch?L.filter(m=>S.arch[m.id]):L.filter(m=>!S.arch[m.id]&&(kat==="alle"||mlKatVon(m.id)===kat));
+  if(!arch&&ML_SEG==="neu") X=X.filter(m=>!S.gel[m.id]); if(!arch&&ML_SEG==="pin") X=X.filter(m=>S.pin[m.id]);
+  const tag=m=>{ const d=new Date(m.t), h=new Date(); h.setHours(0,0,0,0); const n=Math.round((h-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5); return n<=0?"Heute":n===1?"Gestern":n<7?"Diese Woche":"Früher"; };
+  const G=[]; [...X.filter(m=>S.pin[m.id]&&ML_SEG!=="pin").map(m=>["Angeheftet",m]),...X.filter(m=>!(S.pin[m.id]&&ML_SEG!=="pin")).map(m=>[tag(m),m])].forEach(([t,m])=>{ let g=G.find(x=>x.t===t); if(!g){ g={t,L:[]}; G.push(g); } g.L.push(m); });
+  const neu=L.filter(m=>!S.gel[m.id]&&!S.arch[m.id]).length, katN=(K.find(x=>x[0]===kat)||[,arch?"Archiv":"Alle"])[1];
+  const zeile=m=>{ const u=!S.gel[m.id];
+    return `<div class="mli-w" data-id="${esc(m.id)}"><div class="mli-ak"><button type="button" class="mli-pin" data-act="mliPin" data-id="${esc(m.id)}">${mlSvg("pin")}<span>${S.pin[m.id]?"Lösen":"Anheften"}</span></button><button type="button" class="mli-arch" data-act="mliArch" data-id="${esc(m.id)}">${icon("archive")}<span>${arch?"Zurück":"Archiv"}</span></button><button type="button" class="mli-del" data-act="mliDel" data-id="${esc(m.id)}">${icon("del")}<span>Löschen</span></button></div>
+      <div class="mli-z${u?" neu":""}" data-act="mlKlick" data-id="${esc(m.id)}" role="button" tabindex="0">${mlAv(m)}<span class="mli-tx"><span class="mli-k"><b>${esc(mlName(m))}</b><small>${esc(wann(m.t))}</small></span><span class="mli-h">${esc(m.h)}</span>${m.s?`<span class="mli-s">${esc(m.s)}</span>`:""}</span>${u?`<i class="mli-p"></i>`:""}</div></div>`; };
+  return `<div class="mli-kopf"><div class="seg mli-seg" role="group">${[["alle","Alle"],["neu","Ungelesen"],["pin","Angeheftet"]].map(([k,t])=>`<button type="button" data-act="mliSeg" data-v="${k}" aria-pressed="${!arch&&ML_SEG===k}">${t}</button>`).join("")}</div>
+      <button type="button" class="mli-f${kat!=="alle"?" an":""}" data-act="mliFilter" aria-label="Filter">${icon("filt")}</button></div>
+    ${kat!=="alle"||neu?`<div class="mli-info"><span>${kat!=="alle"?esc(katN):""}</span>${neu&&!arch?`<button type="button" class="mli-gel" data-act="mlAlleGel">Alle gelesen</button>`:""}</div>`:""}
+    ${G.length?G.map(g=>`<p class="sup ios-k">${esc(g.t)}</p><div class="ios-grp mli-g">${g.L.map(zeile).join("")}</div>`).join(""):`<div class="ml-leer"><span>${arch?"Nichts archiviert":ML_SEG==="pin"?"Nichts angeheftet":ML_SEG==="neu"?"Alles gelesen":"Aktuell keine Benachrichtigungen"}</span></div>`}
+    ${G.length?`<p class="sup ios-fuss mli-hw">Nach links wischen: Anheften, Archivieren oder Löschen</p>`:""}
+    ${Object.keys(S.weg).length?`<div class="ml-fuss"><button class="btn-text" data-act="mlWiederher">Gelöschte wieder anzeigen</button></div>`:""}`; }
+/* Wischen: Zeile nach links ziehen, Knöpfe dahinter; eine offene Zeile schließt sich, wenn eine andere aufgeht */
+(()=>{ let z=null,x0=0,y0=0,dx=0,quer=null,offen=null; const BREITE=216;
+  const zu=w=>{ if(!w) return; const r=w.querySelector(".mli-z"); r.style.transition="transform .25s"; r.style.transform=""; w.classList.remove("auf"); if(offen===w) offen=null; };
+  document.addEventListener("touchstart",e=>{ const r=e.target.closest&&e.target.closest(".mli-z"); if(!r){ if(offen&&!e.target.closest(".mli-ak")) zu(offen); return; } z=r; x0=e.touches[0].clientX; y0=e.touches[0].clientY; dx=0; quer=null; if(offen&&offen!==r.parentElement) zu(offen); },{passive:true});
+  document.addEventListener("touchmove",e=>{ if(!z) return; const mx=e.touches[0].clientX-x0, my=e.touches[0].clientY-y0; if(quer===null&&Math.abs(mx)+Math.abs(my)>8) quer=Math.abs(mx)>Math.abs(my); if(!quer) return;
+    const basis=z.parentElement.classList.contains("auf")?-BREITE:0; dx=Math.max(-BREITE-30,Math.min(0,basis+mx)); z.style.transition="none"; z.style.transform=`translateX(${dx}px)`; },{passive:true});
+  document.addEventListener("touchend",()=>{ if(!z) return; const w=z.parentElement; if(quer){ z.style.transition="transform .25s"; if(dx<-BREITE/2){ z.style.transform=`translateX(${-BREITE}px)`; w.classList.add("auf"); offen=w; z.dataset.weg=Date.now(); } else zu(w); } z=null; },{passive:true});
+  document.addEventListener("click",e=>{ const r=e.target.closest&&e.target.closest(".mli-z"); if(r&&(r.parentElement.classList.contains("auf")||Date.now()-(+r.dataset.weg||0)<400)){ e.stopPropagation(); e.preventDefault(); zu(r.parentElement); } },true); })();
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="mli"]'); if(!b) return; const a=b.dataset.act; if(!["mliSeg","mliFilter","mliPin","mliArch","mliDel"].includes(a)) return; e.stopPropagation(); e.preventDefault();
+  const S=mlSt(), id=b.dataset.id;
+  if(a==="mliSeg"){ ML_SEG=b.dataset.v; if(META.mlKat==="archiv"){ META.mlKat="alle"; metaSave(); } mlFuellen(); return; }
+  if(a==="mliFilter"){ const L=meldungen(), K=ML_KAT.filter(([k])=>k==="alle"||(k==="meldung"?mlHatMeldungen():L.some(m=>mlKatVon(m.id)===k))), kat=META.mlKat||"alle";
+    iosMenu(b.getBoundingClientRect(),[...K.map(([k,t])=>({t:k==="alle"?"Alle Kategorien":t,an:kat===k,fn:()=>{ META.mlKat=k; metaSave(); mlFuellen(); }})),{t:"Archiv",an:kat==="archiv",fn:()=>{ META.mlKat="archiv"; metaSave(); mlFuellen(); }}]); return; }
+  if(a==="mliPin"){ if(S.pin[id]) delete S.pin[id]; else S.pin[id]=1; }
+  if(a==="mliArch"){ if(S.arch[id]) delete S.arch[id]; else { S.arch[id]=1; S.gel[id]=1; delete S.pin[id]; } }
+  if(a==="mliDel"){ S.weg[id]=1; delete S.pin[id]; delete S.arch[id]; S.gel[id]=1; }
+  mlStSpeichern(); mlGlocke(); mlFuellen();
+  if(a==="mliArch"||a==="mliDel") toast(a==="mliDel"?"Gelöscht":S.arch[id]?"Archiviert":"Zurückgeholt","Rückgängig",()=>{ const T=mlSt(); if(a==="mliDel") delete T.weg[id]; else if(T.arch[id]) delete T.arch[id]; else T.arch[id]=1; mlStSpeichern(); mlGlocke(); mlFuellen(); }); },true);
