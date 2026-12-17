@@ -4069,3 +4069,28 @@ img.kd-logo{width:22px;height:22px;border-radius:50%;object-fit:cover;display:bl
 .wub-danke b{font-size:22px;margin-top:6px}.wub-danke p{margin:0;font-size:15px;color:var(--on-sv);max-width:300px;line-height:1.45}
 @keyframes wubPop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
 @keyframes wubWink{0%,100%{transform:rotate(0)}30%{transform:rotate(-14deg)}60%{transform:rotate(8deg)}}
+/* Synchronisierung am iPhone: schmale Leiste + Blatt (Max 17.12.2026) – Farbe wie der Punkt am Profilbild */
+.konto-s.ein-ios .ein-such+.sync-l,.sync-l{margin-top:16px}
+.sync-l{display:flex;align-items:center;gap:12px;background:var(--sc);border-radius:22px;padding:8px 8px 8px 14px;min-height:52px;cursor:pointer;color:var(--on-surface)}
+.sync-l-ic{width:32px;height:32px;border-radius:50%;background:color-mix(in srgb,var(--sf) 22%,var(--sc));display:grid;place-items:center;flex:none;position:relative}
+.sync-l-ic svg{width:18px;height:18px;fill:var(--sf)}
+.sync-l[data-z="läuft"] .sync-l-ic::after,.sync-b-kopf[data-z="läuft"] .sync-b-ic::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2.5px solid transparent;border-top-color:var(--sf);border-right-color:var(--sf);animation:avDreh .9s linear infinite}
+.sync-l-t{flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sync-l-t b{font-weight:500}.sync-l-t span{color:var(--on-sv)}
+.sync-l-k{flex:none;border:0;border-radius:16px;padding:8px 14px;font:inherit;font-weight:600;font-size:14px;background:color-mix(in srgb,var(--on-surface) 8%,transparent);color:var(--on-surface);cursor:pointer}
+.sync-b-kopf{display:flex;flex-direction:column;align-items:center;gap:6px;margin:2px 0 18px;text-align:center}
+.sync-b-ic{width:76px;height:76px;border-radius:50%;background:color-mix(in srgb,var(--sf) 22%,var(--sc));display:grid;place-items:center;position:relative;margin-bottom:4px}
+.sync-b-ic svg{width:40px;height:40px;fill:var(--sf)}
+.sync-b-kopf[data-z="läuft"] .sync-b-ic::after{inset:-5px;border-width:3px}
+.sync-b-kopf[data-z="läuft"] .sync-b-ic svg{animation:syncHoch 1.6s ease-in-out infinite}
+@keyframes syncHoch{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.sync-b-kopf b{font-size:20px}.sync-b-kopf small{font-size:14px;color:var(--on-sv)}
+.sync-b-bar{width:min(260px,80%);height:6px;border-radius:3px;background:color-mix(in srgb,var(--on-surface) 10%,transparent);overflow:hidden;margin-top:8px}
+.sync-b-bar i{display:block;height:100%;border-radius:3px;background:var(--sf);transition:width .4s ease}
+.sync-b-bar.offen i{animation:syncLauf 1.3s ease-in-out infinite}
+@keyframes syncLauf{0%{transform:translateX(-100%)}100%{transform:translateX(290%)}}
+.sync-b .ios-k{margin:22px 6px 6px}.sync-b .ios-grp{background:var(--sc)!important}
+.sync-b .sync-z{min-height:50px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;background:none;font:inherit;color:var(--on-surface);text-align:left}
+.sync-b .sync-z+.sync-z{border-top:1px solid color-mix(in srgb,var(--on-surface) 8%,transparent)}
+.sync-b .sync-z .ios-v{color:var(--on-sv);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sync-b .sync-jetzt{min-height:50px;width:100%;border:0;background:none;font:inherit;font-weight:600;color:var(--primary);display:flex;align-items:center;justify-content:center;gap:8px}
+.sync-b .sync-jetzt .ic{width:20px;height:20px;fill:var(--primary)}

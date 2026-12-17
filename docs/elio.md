@@ -376,3 +376,4 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - 1.97.609: wichtige behobene Fehler seit 15.12. in neu.md nachgetragen (Max 17.12.2026).
 - 1.97.610: Wünsche und Feedback als Blatt (Kacheln, Daumen hoch/runter, Schreib-Blatt, Danke mit grünem Daumen) (Max 17.12.2026).
 - 1.97.611: Fahrplan „Was als Nächstes kommt“ aus Wünschen (Geplant/In Arbeit) statt „Wie weit sind die Apps?“ (Max 17.12.2026).
+- 1.97.612: iPhone-Einstellungen: Synchronisierung als Leiste + Blatt mit Fortschritt, Benachrichtigungen einzeilig (Max 17.12.2026).

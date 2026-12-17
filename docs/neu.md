@@ -7,6 +7,7 @@ PFLICHT bei JEDER Auslieferung (tools/build.py bricht sonst ab): oben eine Zeile
 - Nach größeren Umbauten über mehrere Versionen: eine zusammenfassende Zeile, keine Einzelschritte.
 Keine Entwickler-Details (Dateinamen, Funktionsnamen). Format: `- Version · Datum · Titel | Erklärung in ein, zwei Sätzen` (Erklärung erscheint beim Antippen)
 
+- 1.97.612 · 17.12.2026 · Synchronisierung in den Einstellungen aufgeräumt | Oben in den Einstellungen steht jetzt eine schmale Leiste mit dem Stand, in derselben Farbe wie der Punkt am Profilbild. Antippen öffnet ein Blatt: Beim Hochladen dreht sich ein Ring und ein Balken zeigt, wie viel schon oben ist. Die Benachrichtigungs-Zeile ist jetzt einzeilig.
 - 1.97.611 · 17.12.2026 · „Was als Nächstes kommt“ statt „Wie weit sind die Apps?“ | In den Einstellungen steht jetzt ein Fahrplan: alle Wünsche und Fehler, die gerade in Arbeit oder geplant sind. Er füllt sich aus euren Wünschen – was fertig ist, steht danach hier unter „Neu in der App“.
 - 1.97.610 · 17.12.2026 · Wünsche und Feedback neu – als Blatt | Oben drei Kacheln: Idee, Fehler oder Lob. Darunter die meistgewünschten Einträge mit Daumen hoch oder runter, und was dank euch schon umgesetzt wurde. Nach dem Absenden geht dein Eintrag direkt an die Entwickler.
 - 1.97.609 · 17.12.2026 · Behobene Fehler der letzten Tage nachgetragen | In „Neu in der App“ stehen jetzt auch die wichtigsten Fehler, die seit dem 15.12. behoben wurden – erkennbar am grünen Punkt.
