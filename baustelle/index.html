@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.566">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.567">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -20212,7 +20212,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.566 · 17.12.2026";
+const APP_VERSION="1.97.567 · 17.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -24628,14 +24628,16 @@ function anfProdIndex(){ if(typeof pdAlle!=="function") return []; const sig=typ
   const X=pdAlle().map(p=>{ const e=p.eig||{}, m=p.mat||{}, ex=[];
     if(e.char&&e.in) ex.push(`${e.char}${e.in}`); if(e.in) ex.push(`${e.in}a`); if(e.pol){ const z=String(e.pol).replace(/p$/i,""); ex.push(`${z}-polig`,`${z}polig`); }
     const kn=`${p.kat||""} ${p.name||""}`; if(/leitungsschutz|^ls\b|\bls\b/i.test(kn)&&!/fi\/ls|fi-ls/i.test(kn)) ex.push("leitungsschutzschalter ls automat"); if(/fi-ls|fi\/ls/i.test(kn)) ex.push("fi/ls fi-ls"); else if(/\bfi\b|fehlerstrom|rcd/i.test(kn)) ex.push("fi fehlerstrom rcd");
+    /* PTU-Klemme heißt bei uns die Pollmann-Klemme N/PE/A 14-S aus dem Verteilerkatalog (Max 17.12.2026) – sie hat Vorrang */
+    const ptu=p.h==="Pollmann"&&/\b(N|PE|A) 14-S\b/.test(p.name||""); if(ptu){ const f=/^PE/.test(p.name)?"pe schutzleiter grün":/^A/.test(p.name)?"grau abzweig":"n neutralleiter blau"; ex.push(`ptu klemme ptu-klemme pollmann ${f}`); }
     const nrs=[p.nr,m.herstellerNr,m.sonepar,...(p.nrn||[]).map(x=>x.nr)].filter(Boolean).map(pdKeyNr).filter(x=>x.length>=4);
-    const bonus=((p.ber||[]).includes("material")?.12:0)+(p.firma||m.firma?.1:0)+((p.nrn||[]).length?.05:0)-(p.ohneNr?.1:0)+Math.min(.2,(n.get(p.id)||0)*.05);
+    const bonus=((p.ber||[]).includes("material")?.12:0)+(p.firma||m.firma?.1:0)+((p.nrn||[]).length?.05:0)-(p.ohneNr?.1:0)+Math.min(.2,(n.get(p.id)||0)*.05)+(ptu?(/unten/.test(p.name)?.55:.3):0);
     return {p,h:" "+anfNorm([p.such||[p.h,p.nr,p.name,p.kat].join(" "),m.name||"",m.listeName||"",...ex].join(" "))+" ",nrs,bonus,oft:n.get(p.id)||0}; });
   ANF_PI={sig,X}; return X; }
 /* Treffer für eine Zeile: [{p,s}] absteigend; st: "g" erkannt, "o" mehrere passen, "n" nichts */
 function anfAbgleich(text){ const X=anfProdIndex(); if(!X.length) return {st:"n",K:[]};
   const t=anfNorm(text), roh=t.split(/[\s;/]+|,(?!\d)/).filter(Boolean), key=pdKeyNr(text);
-  const tok=roh.filter(w=>!ANF_STOP.has(w)&&(w.length>1||/\d/.test(w))).map(w=>w==="ls"||w==="lss"||w==="automat"?"leitungsschutzschalter":w==="fi"&&!/fi\/ls|fi-ls/.test(t)?"fehlerstrom":w);
+  const tok=roh.filter(w=>!ANF_STOP.has(w)&&(w.length>1||/\d/.test(w)||w==="n")).map(w=>w==="ls"||w==="lss"||w==="automat"?"leitungsschutzschalter":w==="fi"&&!/fi\/ls|fi-ls/.test(t)?"fehlerstrom":w);
   if(!tok.length) return {st:"n",K:[]};
   const gew=w=>/\d/.test(w)?2:1, summe=tok.reduce((x,w)=>x+gew(w),0);
   const L=X.map(x=>{ let s=0; if(key.length>=4&&x.nrs.some(n=>n===key||tok.some(w=>w.length>=4&&pdKeyNr(w)===n))) s=1.5;
@@ -24644,7 +24646,7 @@ function anfAbgleich(text){ const X=anfProdIndex(); if(!X.length) return {st:"n"
   if(!L.length) return {st:"n",K:[]};
   const a=L[0], b=L[1]; if(a.s>=1.4||(a.s>=.9&&(!b||b.s<a.s-.15))||(a.s>=.8&&!b)) return {st:"g",K:L.slice(0,8)};
   return {st:"o",K:L.slice(0,8)}; }
-const anfProdKurz=p=>{ const m=p.mat||{}, n=(p.nrn||[])[0]||(m.sonepar?{bei:"Sonepar",nr:m.sonepar}:null); return [p.h&&p.nr?`${p.h} ${p.nr}`:p.h||"",n?`${n.bei} ${n.nr}`:""].filter(Boolean).join(" · "); };
+const anfProdKurz=p=>{ const m=p.mat||{}, n=(p.nrn||[])[0]||(m.sonepar?{bei:"Sonepar",nr:m.sonepar}:null); return [p.h&&p.nr?`${p.h} ${p.nr}`:p.h&&!n?`${p.h} ${p.name||""}`.trim():p.h||"",n?`${n.bei} ${n.nr}`:""].filter(Boolean).join(" · "); };
 /* Elio im Hintergrund: wählt aus den Kandidaten oder sagt „keins“. Antwort als JSON {pid|null} */
 async function anfElioPruefen(z){ const E=window.__elioFrage; if(!E||!E.bereit()) return null;
   let K=z.K&&z.K.length?z.K:[]; if(K.length<3){ const t=anfNorm(z.t).split(/\s+/).filter(w=>w.length>2&&!ANF_STOP.has(w)); K=anfProdIndex().map(x=>({p:x.p,s:t.filter(w=>x.h.includes(w)).length+x.bonus})).filter(x=>x.s>=1).sort((a,b)=>b.s-a.s).slice(0,25); }
@@ -24658,7 +24660,8 @@ async function anfElioPruefen(z){ const E=window.__elioFrage; if(!E||!E.bereit()
 let ANF_E=null;
 const anfIos=()=>typeof IOS_BLATT!=="undefined"&&IOS_BLATT&&typeof istHandy==="function"&&istHandy()&&typeof blatt2Auf==="function";
 function anfWofuer(){ const E=ANF_E; if(!E) return ""; if(E.bs){ const b=DB.baustellen&&DB.baustellen.get(E.bs); return b?b.name:"Baustelle"; } if(E.kd){ const k=typeof kundeOf==="function"&&kundeOf(E.kd); return k?k.name:"Kunde"; } return "Lager / Werkstatt"; }
-const anfTitel=z=>{ const p=!z.tMan&&z.pid&&typeof pdVon==="function"&&pdVon(z.pid); return p?((p.mat&&(p.mat.listeName||p.mat.name))||p.name||z.t):z.t; };
+const anfPtuName=p=>p&&p.h==="Pollmann"&&/^(N|PE|A) 14-S\b/.test(p.name||"")?`PTU-Klemme ${/^PE/.test(p.name)?"PE":/^A/.test(p.name)?"grau":"N"}`:"";
+const anfTitel=z=>{ const p=!z.tMan&&z.pid&&typeof pdVon==="function"&&pdVon(z.pid); return p?(anfPtuName(p)||(p.mat&&(p.mat.listeName||p.mat.name))||p.name||z.t):z.t; };
 function anfPosZeile(z,i){ const p=z.pid&&typeof pdVon==="function"&&pdVon(z.pid);
   const st=z.st==="p"?`<i class="af-pk gr2"></i>Elio prüft …`:p?`<i class="af-pk g"></i>${esc(anfProdKurz(p)||p.name)}`:z.st==="o"?`<i class="af-pk o"></i>${z.K.length} passen – antippen zum Wählen`:z.frei?`<i class="af-pk gr2"></i>Als freier Text`:`<i class="af-pk gr2"></i>${z.elioNein?"Elio: nicht in der Produktdatenbank":"Nicht in der Produktdatenbank"}${z.K&&z.K.length?" – antippen für ähnliche":""}`;
   const bild=p&&typeof pdBild==="function"?pdBild(p,true):z.st==="o"?`<b>${z.K.length}</b>`:`<span class="pd-ph">${icon("lager")}</span>`;
@@ -24736,9 +24739,9 @@ function anfWofuerBlatt(){ const E=ANF_E; const B=(DB.baustellen?[...DB.baustell
 /* Zettel fotografieren: Elio liest die Positionen ab */
 async function anfFotoLesen(f){ const E=window.__elioFrage; if(!E||!E.bereit()||!f) return; const t=toast("Elio liest den Zettel …");
   try{ const b64=await new Promise((ok,no)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result).split(",")[1]); r.onerror=no; r.readAsDataURL(f); });
-    const txt=await E.frage("Lies die Materialliste vom Foto (Zettel, Lieferschein, Notiz eines Elektrikers). Gib NUR die Positionen zurück, eine pro Zeile im Format „Menge Einheit Bezeichnung“, z. B. „50 m NYM-J 3×1,5“. Nichts erfinden, Unleserliches weglassen.",
+    const txt=await E.frage("Lies die Materialliste vom Foto (Zettel, Lieferschein, Notiz eines Elektrikers). Gib NUR die Positionen zurück, eine pro Zeile im Format „Menge Einheit Bezeichnung“, z. B. „50 m NYM-J 3×1,5“ oder „1 Stück PTU-Klemme PE“. Steht keine Menge da, nimm 1 Stück. Zusammengehöriges ist EINE Position („PTU-Klemme PE“ = eine Klemme in PE). Keine Anmerkungen, keine Klammern, keine Rückfragen, nichts erfinden, Unleserliches weglassen.",
       [{type:"image",source:{type:"base64",media_type:f.type||"image/jpeg",data:b64}},{type:"text",text:"Positionen:"}],700);
-    const L=String(txt||"").split("\n").map(x=>x.replace(/^[\s\-–•*\d.)]+(?=\d)/,"").trim()).filter(x=>x&&!/^positionen/i.test(x)); if(!L.length){ toast("Auf dem Foto keine Positionen erkannt"); return; } anfZeilenDazu(L.join("\n")); toast(`${L.length} Position${L.length>1?"en":""} vom Zettel übernommen`); }
+    const L=anfNurPositionen(txt); if(!L.length){ toast("Auf dem Foto keine Positionen erkannt"); return; } anfZeilenDazu(L.join("\n")); toast(`${L.length} Position${L.length>1?"en":""} vom Zettel übernommen`); }
   catch(e){ toast("Elio konnte den Zettel nicht lesen"); } }
 function anfIosSpeichern(){ const E=ANF_E; if(!E) return; const ein=document.getElementById("f_afNeu"); if(ein&&ein.value.trim()){ anfZeilenDazu(ein.value); ein.value=""; }
   if(!E.pos.length){ toast("Bitte mindestens ein Teil eintragen"); return; } const no=document.getElementById("f_afNotiz"); E.notiz=no?no.value.trim():E.notiz;
@@ -24774,11 +24777,13 @@ function anfSprachFix(t){ let x=" "+String(t||"")+" ";
    .replace(/\b(ein|eine|einen|einer|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|zwanzig|dreißig|vierzig|fünfzig|hundert)\b(?=\s+\S)/gi,w=>String(ANF_ZAHLW[w.toLowerCase()]));
   return x.replace(/\s+/g," ").trim(); }
 function anfSprachZeilen(t){ return anfSprachFix(t).split(/\s*(?:,|;|\bund\b|\bdann\b|\baußerdem\b|\bnoch\b)\s*(?=\d)/i).map(x=>x.trim()).filter(Boolean).join("\n"); }
+/* nur echte Positionen aus Elios Antwort (keine Anmerkungen wie „(Keine Menge angegeben …)“) */
+const anfNurPositionen=txt=>String(txt||"").split("\n").map(x=>x.replace(/^[\s\-–•*]+/,"").replace(/^\d+[.)]\s+(?=\d)/,"").trim()).filter(x=>x&&!/^[(\[]/.test(x)&&!/^(gesagt|positionen|hinweis|anmerkung)\b/i.test(x)&&!/\b(unklar|unleserlich|keine menge|nicht lesbar|nicht erkennbar|vermutlich)\b/i.test(x)&&/[a-zäöü]/i.test(x));
 async function anfSprachText(t){ const E=window.__elioFrage, inp=document.getElementById("f_afNeu");
   if(!E||!E.bereit()){ anfZeilenDazu(anfSprachZeilen(t)); return; }
   if(inp){ inp.value=""; inp.placeholder="Elio ordnet das Gesagte …"; }
-  try{ const txt=await E.frage("Ein Elektriker hat seinen Materialwunsch ins Handy gesprochen. Die Spracherkennung macht Fehler (z. B. „Minuten“ statt „mm²“, „Endhülse“ statt „Aderendhülse“, „Nim“ statt „NYM-J“, „drei mal eins Komma fünf“ = „3×1,5“). Mach daraus die gemeinten Positionen, eine pro Zeile im Format „Menge Einheit Bezeichnung“, z. B. „50 m NYM-J 3×1,5 mm²“ oder „2 Packung Wago 221-413“. Fachlich korrekt schreiben, nichts dazuerfinden, keine Erklärung.",`Gesagt: ${t}`,400);
-    const L=String(txt||"").split("\n").map(x=>x.replace(/^[\s\-–•*]+/,"").trim()).filter(x=>x&&!/^(gesagt|positionen)\b/i.test(x));
+  try{ const txt=await E.frage("Ein Elektriker hat seinen Materialwunsch ins Handy gesprochen. Die Spracherkennung macht Fehler (z. B. „Minuten“ statt „mm²“, „Endhülse“ statt „Aderendhülse“, „Nim“ statt „NYM-J“, „drei mal eins Komma fünf“ = „3×1,5“). Mach daraus die gemeinten Positionen, eine pro Zeile im Format „Menge Einheit Bezeichnung“, z. B. „50 m NYM-J 3×1,5 mm²“ oder „2 Packung Wago 221-413“. Fachlich korrekt schreiben (Hersteller-Artikelnummern zusammen, z. B. „MBS 16“ → „Hager MBS116“ für LS B16 1-polig), ohne Menge 1 Stück, nichts dazuerfinden, keine Anmerkungen, keine Klammern, keine Erklärung.",`Gesagt: ${t}`,400);
+    const L=anfNurPositionen(txt);
     anfZeilenDazu(L.length?L.join("\n"):anfSprachZeilen(t)); }
   catch(e){ anfZeilenDazu(anfSprachZeilen(t)); }
   finally{ if(inp) inp.placeholder="Teil eintippen, z. B. 50 m NYM-J 3×1,5"; } }
