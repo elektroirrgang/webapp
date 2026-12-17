@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.547">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.548">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -14049,12 +14049,12 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
         art:{type:"string",enum:["hv","uv","gw"],description:"hv = Zählerschrank/Hauptverteilung (sobald Zählerplätze/Zähler drin sind), uv = Unterverteiler, gw = Gewerbe-/Standverteiler"},
         zaehlerschrank:{type:"object",description:"NUR bei art=hv: Aufbau des Zählerschranks",properties:{hersteller:{type:"string",enum:["hager","sj","abn","andere"]},bestand:{type:"boolean",description:"true = vorhandener Schrank (Bestand)"},
           felder:{type:"array",description:"Felder von links nach rechts",items:{type:"object",properties:{typ:{type:"string",enum:["z","v","m","t"],description:"z = Zählerfeld, v = Verteilerfeld, m = Multimedia, t = TSG"},
-            zaehler:{type:"array",description:"nur bei Zählerfeld: 1 oder 2 Zähler",items:{type:"object",properties:{zweck:{type:"string",enum:["haushalt","wp","wallbox","pv","allgemein","gewerbe","frei"]},nr:{type:"string",description:"Zählernummer"},bez:{type:"string",description:"z. B. DG-Wohnung"},art:{type:"string",enum:["3pkt","ehz"],description:"3pkt = Dreipunkt (Ferraris), ehz = Stecktechnik"},sls:{type:"string",enum:["E35","E40","E50","E63","keiner"]}}}}}}}}},
+            zaehler:{type:"array",description:"nur bei Zählerfeld: 1 oder 2 Zähler",items:{type:"object",properties:{zweck:{type:"string",enum:["haushalt","wp","wallbox","pv","allgemein","gewerbe","frei"]},nr:{type:"string",description:"Zählernummer"},bez:{type:"string",description:"z. B. DG-Wohnung"},art:{type:"string",enum:["3pkt","ehz"],description:"3pkt = Dreipunkt (Ferraris), ehz = Stecktechnik"},sls:{type:"string",enum:["E35","E40","E50","E63","keiner"]},vorsicherung:{type:"string",enum:["neozed"],description:"Bestand: NEOZED-Vorsicherung direkt über diesem Zähler statt SLS"},vorsicherung_a:{type:"string",description:"Nennstrom der NEOZED, falls bekannt, z. B. 35"}}}}}}}}},
         nachgeschaltete_verteiler_ids:{type:"array",items:{type:"string"},description:"IDs bestehender Verteiler (aus kunden_suchen/kunde_lesen), die aus diesem gespeist werden – werden verknüpft, nicht neu angelegt"}},required:["kunde_id"]}}];
   function elioVtSystem(){ const E=ELIO.vtEntwurf;
     return `\n\nVERTEILER AUFNEHMEN: Du kannst Verteiler in der App anlegen. Ablauf: (1) Schickt der Mitarbeiter Fotos von einem Verteiler oder seiner Beschriftung und will ihn aufnehmen, lies die Geräte ab und rufe sofort verteiler_entwurf_speichern auf. Zeilenformat:\n`+
       (typeof VTI_KI_SYSTEM==="string"?VTI_KI_SYSTEM.split("\n").slice(1,-1).join("\n"):"")+
-      `\n(2) Fasse kurz zusammen, was du erkannt hast (Anzahl Reihen, FI, Stromkreise, Unsicheres). (3) Kläre den Kunden: rufe kunden_suchen mit dem Namen von der Beschriftung bzw. dem, was der Mitarbeiter sagt, auf und lass den Treffer bestätigen. Hat der Kunde mehrere Standorte, frag welcher. Gibt es ihn nicht, frag nach Name, privat/gewerblich und Anschrift und lege ihn erst nach ausdrücklichem OK mit kunde_anlegen an. (4) Frag nach dem Verteilernamen, falls unklar (z. B. „UV EG“). BAUART: Sind Zählerplätze/Zähler im Schrank, ist es ein Zählerschrank – verteiler_anlegen mit art="hv" und zaehlerschrank (Felder von links nach rechts: Zählerfeld z mit seinen Zählern inkl. Nummer und wofür, Verteilerfeld v; alte Ferraris-Zähler = art 3pkt, bei Bestand bestand=true). Nur ohne Zähler art="uv". NEOZED-Vorsicherungen über den Zählern und im Verteilerfeld kommen als Zeilen „Neozed; Vorsicherung …“ in die Liste, mit „# Zählerfeld 1“, „# Verteilerfeld“ usw. als Überschriften. Gibt es nachgeschaltete Verteiler beim Kunden schon (z. B. UV Küche), nicht neu anlegen, sondern ihre verteiler_id in nachgeschaltete_verteiler_ids angeben. (5) Erst nach Bestätigung verteiler_anlegen. Stelle immer nur eine Frage auf einmal. Erfinde keine Kunden-IDs – nutze nur IDs aus den Werkzeug-Ergebnissen.`+
+      `\n(2) Fasse kurz zusammen, was du erkannt hast (Anzahl Reihen, FI, Stromkreise, Unsicheres). (3) Kläre den Kunden: rufe kunden_suchen mit dem Namen von der Beschriftung bzw. dem, was der Mitarbeiter sagt, auf und lass den Treffer bestätigen. Hat der Kunde mehrere Standorte, frag welcher. Gibt es ihn nicht, frag nach Name, privat/gewerblich und Anschrift und lege ihn erst nach ausdrücklichem OK mit kunde_anlegen an. (4) Frag nach dem Verteilernamen, falls unklar (z. B. „UV EG“). BAUART: Sind Zählerplätze/Zähler im Schrank, ist es ein Zählerschrank – verteiler_anlegen mit art="hv" und zaehlerschrank (Felder von links nach rechts: Zählerfeld z mit seinen Zählern inkl. Nummer und wofür, Verteilerfeld v; alte Ferraris-Zähler = art 3pkt, bei Bestand bestand=true). Nur ohne Zähler art="uv". NEOZED-Vorsicherungen direkt über einem Zähler gehören NICHT in die Zeilen, sondern an den Zähler (zaehler.vorsicherung="neozed"). In die Zeilen kommt nur, was im Verteilerfeld auf den Hutschienen sitzt (auch NEOZED dort, Klingeltrafo, „Zwischenzähler; …“) – ohne Überschriften für Zählerfelder. Gibt es nachgeschaltete Verteiler beim Kunden schon (z. B. UV Küche), nicht neu anlegen, sondern ihre verteiler_id in nachgeschaltete_verteiler_ids angeben. (5) Erst nach Bestätigung verteiler_anlegen. Stelle immer nur eine Frage auf einmal. Erfinde keine Kunden-IDs – nutze nur IDs aus den Werkzeug-Ergebnissen.`+
       (E?`\n\nAKTUELLER ENTWURF (noch nicht angelegt): ${E.name||"ohne Namen"}, ${E.zeilen.length} Zeilen${E.kunde?`, Kunde laut Foto: ${E.kunde}`:""}${E.adresse?`, Adresse laut Foto: ${E.adresse}`:""}. Zeilen:\n${E.zeilen.join("\n")}`:""); }
   function elioVtWerkzeug(name,inp,erg){
     if(name==="verteiler_entwurf_speichern"){ const Z=(inp.zeilen||[]).map(z=>String(z||"").trim()).filter(Boolean); if(!Z.length) return {fehler:"Keine Zeilen"};
@@ -20947,7 +20947,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.547 · 17.12.2026";
+const APP_VERSION="1.97.548 · 17.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -27713,7 +27713,7 @@ function vtiLsSchutz(t){ const s=t.replace(/\s+/g," ").trim(), m=s.match(/(^|[^A
   return r; }
 const VTI_LEER=/^(leer|frei|leerplatz|leerfeld|blind\w*|abdeckung)$/i;
 /* Wortgrenze auch vor Umlauten: \b greift vor „Ü“ nicht (Überspannungsschutz, ÜSS wurden sonst zu Stromkreisen) */
-const VTI_GERAET=/(?:^|[^A-Za-z0-9_ÄÖÜäöüß])(NEOZED|NEOZET|NEOSET|Neozed|D0[1-3]|SLS|Hauptschalter|Lasttrenn\w*|Überspannung\w*|ÜSS|Schütz|Stromstoß\w*|Zeitschalt\w*|Klingeltrafo|Trafo|Transformator|Netzteil|Zeitrel\w*|Relais\w*|Treppenlicht\w*|Dämmerungs\w*)\b/i;
+const VTI_GERAET=/(?:^|[^A-Za-z0-9_ÄÖÜäöüß])(Zwischenz\w*|Unterz[äa]hler\w*|NEOZED|NEOZET|NEOSET|Neozed|D0[1-3]|SLS|Hauptschalter|Lasttrenn\w*|Überspannung\w*|ÜSS|Schütz|Stromstoß\w*|Zeitschalt\w*|Klingeltrafo|Trafo|Transformator|Netzteil|Zeitrel\w*|Relais\w*|Treppenlicht\w*|Dämmerungs\w*)\b/i;
 function vtImpLesen(text){ const E=[], fehlt=[]; let rcdNr=0, umbruch=false; const rcds=[];
   const neu=e=>{ if(umbruch){ e.umbruch=true; umbruch=false; } if(curAnz) e._anz=true; E.push(e); return e; };
   const roh=String(text||"").replace(/\r/g,"").split("\n").map(z=>z.trim()).filter(z=>z&&!z.startsWith("//")), zeilen=[], exp=new Set(); let curAnz=false;
@@ -27728,7 +27728,8 @@ function vtImpLesen(text){ const E=[], fehlt=[]; let rcdNr=0, umbruch=false; con
     /* Anzahl nur mit x: „3x leer“ = 3 Leerplätze, „2x Reserve“ = 2 Reserve-Automaten. „6 Reserve“ = Platz 6 ist ein Reserve-Automat */
     if(VTI_LEER.test(z)){ neu({id:uid(),art:"res",kz:"",bez:"",schutz:""}); return; }
     if(VTI_GERAET.test(z)){ const T=(/[;\t|]/.test(z)?z.split(/[;\t|]/):[z]).map(f=>f.trim()).filter(Boolean); let kz=""; if(T.length>1&&vtiKz(T[0])) kz=T.shift();
-      const typ=T.find(f=>VTI_GERAET.test(f))||"", bez=T.filter(f=>f!==typ).join(" "); neu({id:uid(),art:"ge",kz,bez:bez||typ,schutz:bez?typ:"",te:vtiPole(z)===3?3:1}); return; }
+      const typ=T.find(f=>VTI_GERAET.test(f))||"", bez=T.filter(f=>f!==typ).join(" "); const zw=/zwischenz|unterz[äa]hl/i.test(typ), teM=z.match(/(\d)\s?TE\b/i);
+      neu({id:uid(),art:"ge",kz,bez:bez||typ,schutz:bez?typ:"",te:teM?+teM[1]:zw?(vtiPole(z)===3||/drehstrom/i.test(z)?4:1):vtiPole(z)===3?3:1}); return; }
     let vorn=""; { const m=!/[;\t|]/.test(z)&&z.match(/^(\d{1,3})(?:[.)]\s*|\s+)(?![AaxX×]\b)(\D.*)$/); if(m){ vorn=m[1]; z=m[2].trim(); } }
     const F=(/[;\t|]/.test(z)?z.split(/[;\t|]/):z.split(/\s{2,}/)).map(f=>f.trim()).filter(Boolean);
     let kz="", schutz="", leitung="", ref=0; const rest=[];
@@ -28056,7 +28057,7 @@ Gib die Geräte im folgenden Zeilenformat aus, eine Zeile pro Gerät, je Hutschi
 - Fehlerstromschutzschalter: "Fehlerstromschutzschalter 40A / 30mA" (Werte nur, wenn erkennbar; "2-polig" anhängen, wenn 2-polig).
 - Leitungsschutzschalter: "B16; Bezeichnung", 3-polig: "B16; Bezeichnung 3-polig". FI/LS-Schalter (RCBO): "FI/LS B16; Bezeichnung".
 - Reserve-Automat ohne Verbraucher: "B16; Reserve". Freier Platz oder Blindabdeckung: "leer".
-- Andere Geräte mit Typ vorn: "Neozed; Bezeichnung", "Hauptschalter", "Überspannungsschutz", "Schütz; Bezeichnung", "Stromstoßschalter; Bezeichnung", "Treppenlichtautomat", "Klingeltrafo".
+- Andere Geräte mit Typ vorn: "Neozed; Bezeichnung", "Hauptschalter", "Überspannungsschutz", "Schütz; Bezeichnung", "Stromstoßschalter; Bezeichnung", "Treppenlichtautomat", "Klingeltrafo", "Zwischenzähler; Bezeichnung" (Drehstrom: "Zwischenzähler 4 TE; Bezeichnung").
 - Bezeichnung nur, wenn sie lesbar ist (Beschriftungsstreifen, Legende) bzw. gesagt wurde – sonst nur die Absicherung, z. B. "B16".
 - Nichts erfinden. Was du nicht sicher erkennst, lässt du weg und nennst es im Hinweis.
 Antworte nur mit JSON: {"zeilen":["…"],"hinweis":"kurz, was unsicher war oder fehlt (leer, wenn alles klar)"}`;
@@ -28211,7 +28212,8 @@ function vtZsAus(z){ z=z||{}; const IN=Array.isArray(z.felder)?z.felder:[], TYP=
   const ZW=["haushalt","wp","wallbox","pv","allgemein","gewerbe","frei"];
   IN.forEach((f,i)=>{ if(felder[i].typ!=="z") return; (f.zaehler||[]).slice(0,2).forEach((q,p)=>{ const zp=zs.zp.find(x=>x.feldId===felder[i].id&&(x.pos||0)===p); if(!zp||!q) return;
     zp.zweck=ZW.includes(q.zweck)?q.zweck:(q.zweck?"allgemein":zp.zweck); if(q.nr) zp.nr=String(q.nr).trim(); if(q.bez) zp.bez=String(q.bez).trim();
-    if(q.art==="3pkt"||q.art==="ehz") zp.art=q.art; zp.sls=["E35","E40","E50","E63"].includes(q.sls)?q.sls:"keiner"; }); });
+    if(q.art==="3pkt"||q.art==="ehz") zp.art=q.art; zp.sls=["E35","E40","E50","E63"].includes(q.sls)?q.sls:"keiner";
+    if(q.vorsicherung==="neozed"&&zp.sls==="keiner") zp.vs={art:"D02",a:String(q.vorsicherung_a||"").replace(/\D/g,"")}; }); });
   return zs; }
 function vtAusZeilen({kundeId,standortId,name,zeilen,art,zs:zsIn,nach}){ const k=kundeOf(kundeId); if(!k) throw new Error("Kunde nicht gefunden");
   const s=standortId?standortOf(standortId):null; if(standortId&&(!s||s.kundeId!==k.id)) throw new Error("Standort gehört nicht zu diesem Kunden");
@@ -29823,6 +29825,11 @@ function zsZeichnung(zs,reihen,aktiv,selFeld,opt){
       /* eigene Herstellergrafik (gleicher Stil wie die Feldbilder), sonst die Standard-SLS-Grafik mit Herstellername */
       if(amp&&ger&&ZSZ_SLS_BILD[ger.h]){ const [bn,bw0,bh0]=ZSZ_SLS_BILD[ger.h], sw=84, sh=sw*bh0/bw0, sx=x+slsM[p]-sw/2, sy=fy+(790+off)*fh/(1050+off);
         s+=`<image href="${B}${bn}" x="${k1(sx)}" y="${k1(sy)}" width="${sw}" height="${k1(sh)}"/>`+T(sx+sw/2,sy+sh*.395,amp+"A",{s:30,w:800,f:"#111"})+T(sx+sw/2,sy+sh*.865,"SLS",{s:30,w:800,f:"#111"}); }
+      else if(!amp&&zz&&zz.vs){ /* Bestand (Max 17.12.2026): NEOZED-Vorsicherung statt SLS – drei D02-Elemente nebeneinander */
+        const ew=26, eh=96, sx=(n>1?x+(p?190:63):x+FW/2)-ew*1.5, sy=fy+(150+off)*fh/(1050+off);   /* im Bestand sitzt die NEOZED oben über dem Zähler */
+        s+=R(sx+1,sy+2,ew*3,eh,"#000",null,0,3,` fill-opacity=".16" filter="url(#zsWeich)"`);
+        for(let i=0;i<3;i++){ const ex=sx+i*ew; s+=R(ex,sy,ew-1,eh,"#E9E9E6","#9A9A9A",1,3)+`<circle cx="${k1(ex+ew/2-.5)}" cy="${k1(sy+eh*.42)}" r="${k1(ew*.36)}" fill="#FAFAF8" stroke="#7A7A7A" stroke-width="1.5"/><circle cx="${k1(ex+ew/2-.5)}" cy="${k1(sy+eh*.42)}" r="${k1(ew*.12)}" fill="#B9B9B9"/>`; }
+        s+=T(sx+ew*1.5,sy+eh+24,"D02"+(zz.vs.a?" "+zz.vs.a+"A":""),{s:18,w:700,f:"#333"}); }
       else if(amp){ const sw=84, sh=150, sx=x+slsM[p]-sw/2, sy=fy+(795+off)*fh/(1050+off);
         s+=R(sx+1,sy+2,sw,sh,"#000",null,0,2,` fill-opacity=".18" filter="url(#zsWeich)"`)+`<svg x="${k1(sx)}" y="${k1(sy)}" width="${sw}" height="${sh}" viewBox="0 0 ${sw} ${sh}"><image href="${B}sls-schalter.png" x="${k1(-sw*.075)}" y="${k1((sh-sw*1.15*138/94)/2)}" width="${k1(sw*1.15)}" height="${k1(sw*1.15*138/94)}"/></svg>`
           +T(sx+sw/2,sy+58,amp+"A",{s:30,w:800,f:"#111"}); } });
@@ -29832,6 +29839,11 @@ function zsZeichnung(zs,reihen,aktiv,selFeld,opt){
       if(ub){ const hh=ub[4]||200, ww=Math.min(56,hh*ub[1]/ub[2]); s+=`<image href="${B}${ub[0]}" x="${k1(luecke?x+112-ww/2:peX-(ub[5]==null?.5:ub[5])*ww)}" y="${k1(fy+fh-44-hh+(ub[3]||0)*fh/1050)}" width="${k1(ww)}" height="${hh}" preserveAspectRatio="xMidYMid meet"/>`; }
       else if(u) s+=`<image href="${B}usps.png" x="${k1(luecke?x+97:peX-29.5)}" y="${k1(by-214)}" width="59" height="202"/>`;
     }
+    /* Zähler auf dem Dreipunkt-Platz (Max 17.12.2026: Hauptzähler sollen im Bild stehen) – Ferraris-Gehäuse mit Zählwerk und Nummer */
+    zps.forEach((zz,p)=>{ if(!zz||zz.art!=="3pkt"||zz.zweck==="frei"||!(zz.nr||zs.bestand)) return; const off=hoch?300:0, mw=n>1?104:150, mh=230, mx=(n>1?x+(p?131:8)+(116-mw)/2:x+FW/2-mw/2), my=fy+(480+off)*fh/(1050+off);
+      s+=R(mx+2,my+4,mw,mh,"#000",null,0,10,` fill-opacity=".22" filter="url(#zsWeich)"`)+R(mx,my,mw,mh,"#3E4247","#2A2D31",1.5,10)+R(mx+8,my+10,mw-16,mh*.55,"#DADDE0","#9AA0A6",1,6)
+        +R(mx+mw*.22,my+24,mw*.56,20,"#1B1B1B",null,0,2)+T(mx+mw/2,my+40,"0 0 0 0 0",{s:14,w:700,f:"#F2F2F2"})+R(mx+12,my+mh*.42,mw-24,4,"#555",null,0,2)
+        +R(mx+10,my+mh*.7,mw-20,mh*.24,"#2A2D31",null,0,4)+T(mx+mw/2,my+mh*.65,ZSZ_KURZ[zz.zweck]||"",{s:n>1?16:20,w:800,f:"#F2F2F2"})+(zz.nr?T(mx+mw/2,my+mh*.86,String(zz.nr).slice(-8),{s:n>1?14:17,w:700,f:"#EDEDED"}):""); });
     /* Zählernummer */
     zps.forEach((_,p)=>{ const nr=zn+p+1, an=aktiv&&aktiv===`${f.id}:${p}`; s+=R(x+(p?FW-80:0),fy,80,70,an?C.akt:"#AAAAAA",null,0,4)+T(x+(p?FW-40:40),fy+49,"Z"+nr,{s:nr>9?30:38,w:600,f:an?C.weiss:"#222"}); });
     zn+=n; return s; };
@@ -40576,6 +40588,11 @@ setInterval(()=>{ if(updWartet&&window.__elioUpd&&window.__elioUpd.offen()&&wind
 document.addEventListener("visibilitychange",()=>{ if(updWartet&&document.visibilityState==="visible") updAnbieten(); });
 addEventListener("load",()=>{ try{ if(sessionStorage.getItem("irrgang_upd")){ sessionStorage.removeItem("irrgang_upd"); const v=typeof APP_VERSION!=="undefined"?String(APP_VERSION).split(" ")[0]:""; setTimeout(()=>toast(`Auf Version ${v} aktualisiert`),900); } }catch(e){} });
 window.__updTest=updNeu; /* nur für automatische Tests */
+/* Elio am PC (/elio/) liegt außerhalb des Service-Workers der Übersicht und merkte neue Versionen nie (Max 17.12.2026: „erst die ganze Seite neu laden“).
+   Darum selbst nachsehen: ist eine neuere Version live, lädt Elio im nächsten ruhigen Moment von selbst neu und öffnet denselben Chat wieder. */
+setTimeout(()=>{ if(/^\/elio\//.test(location.pathname)&&typeof APP_VERSION!=="undefined"){ const vPruef=()=>{ if(updWartet||!navigator.onLine) return;
+    fetch("/VERSION?x="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{ t=String(t||"").trim(); const ich=String(APP_VERSION).split(" ")[0]; if(/^\d+\.\d+\.\d+$/.test(t)&&t!==ich) updNeu(); }).catch(()=>{}); };
+  setInterval(vPruef,60*1000); addEventListener("focus",vPruef); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") vPruef(); }); setTimeout(vPruef,15000); } },0);
 
 /* ===== Anmeldeseite – gemeinsam für alle Apps =====
    PC: eine Anmeldekarte mittig auf dem Markenhintergrund, darüber das Logo, darunter die vier Apps klein. Handy/iPad: nur die Anmeldung wie bisher.

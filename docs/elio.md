@@ -310,3 +310,6 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - Seit 1.97.546: `verteiler_anlegen` kennt `art` (hv/uv/gw), bei `hv` einen `zaehlerschrank` (Felder z/v/m/t von links nach rechts, Zähler mit Zweck,
   Nummer, Bezeichnung, 3pkt/ehz, SLS; Bestand) und `nachgeschaltete_verteiler_ids` (bestehende UVs werden per `vonVId` verknüpft, nicht neu angelegt).
   Umsetzung in `vtZsAus`/`vtAusZeilen` (verteiler.js). `kunden_suchen` liefert Verteiler jetzt mit `verteiler_id`.
+- Seit 1.97.547: Zähler im Zählerschrank können `vorsicherung:"neozed"` (+ `vorsicherung_a`) haben – gespeichert als `zp.vs`, gezeichnet als D02 oben über dem Zähler.
+  Dreipunkt-Zähler mit Nummer (oder im Bestand) werden im Schrankbild als Zähler gezeichnet. Zeilenformat kennt „Zwischenzähler; …“ (Drehstrom „4 TE“).
+  Live-Abgleich: Übersicht/Elio-App hören auf BroadcastChannel „irrgang-gt“ (wie Gebäudetechnik). /elio/ prüft /VERSION selbst und lädt im ruhigen Moment neu.

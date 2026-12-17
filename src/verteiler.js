@@ -130,7 +130,7 @@ function vtiLsSchutz(t){ const s=t.replace(/\s+/g," ").trim(), m=s.match(/(^|[^A
   return r; }
 const VTI_LEER=/^(leer|frei|leerplatz|leerfeld|blind\w*|abdeckung)$/i;
 /* Wortgrenze auch vor Umlauten: \b greift vor „Ü“ nicht (Überspannungsschutz, ÜSS wurden sonst zu Stromkreisen) */
-const VTI_GERAET=/(?:^|[^A-Za-z0-9_ÄÖÜäöüß])(NEOZED|NEOZET|NEOSET|Neozed|D0[1-3]|SLS|Hauptschalter|Lasttrenn\w*|Überspannung\w*|ÜSS|Schütz|Stromstoß\w*|Zeitschalt\w*|Klingeltrafo|Trafo|Transformator|Netzteil|Zeitrel\w*|Relais\w*|Treppenlicht\w*|Dämmerungs\w*)\b/i;
+const VTI_GERAET=/(?:^|[^A-Za-z0-9_ÄÖÜäöüß])(Zwischenz\w*|Unterz[äa]hler\w*|NEOZED|NEOZET|NEOSET|Neozed|D0[1-3]|SLS|Hauptschalter|Lasttrenn\w*|Überspannung\w*|ÜSS|Schütz|Stromstoß\w*|Zeitschalt\w*|Klingeltrafo|Trafo|Transformator|Netzteil|Zeitrel\w*|Relais\w*|Treppenlicht\w*|Dämmerungs\w*)\b/i;
 function vtImpLesen(text){ const E=[], fehlt=[]; let rcdNr=0, umbruch=false; const rcds=[];
   const neu=e=>{ if(umbruch){ e.umbruch=true; umbruch=false; } if(curAnz) e._anz=true; E.push(e); return e; };
   const roh=String(text||"").replace(/\r/g,"").split("\n").map(z=>z.trim()).filter(z=>z&&!z.startsWith("//")), zeilen=[], exp=new Set(); let curAnz=false;
@@ -145,7 +145,8 @@ function vtImpLesen(text){ const E=[], fehlt=[]; let rcdNr=0, umbruch=false; con
     /* Anzahl nur mit x: „3x leer“ = 3 Leerplätze, „2x Reserve“ = 2 Reserve-Automaten. „6 Reserve“ = Platz 6 ist ein Reserve-Automat */
     if(VTI_LEER.test(z)){ neu({id:uid(),art:"res",kz:"",bez:"",schutz:""}); return; }
     if(VTI_GERAET.test(z)){ const T=(/[;\t|]/.test(z)?z.split(/[;\t|]/):[z]).map(f=>f.trim()).filter(Boolean); let kz=""; if(T.length>1&&vtiKz(T[0])) kz=T.shift();
-      const typ=T.find(f=>VTI_GERAET.test(f))||"", bez=T.filter(f=>f!==typ).join(" "); neu({id:uid(),art:"ge",kz,bez:bez||typ,schutz:bez?typ:"",te:vtiPole(z)===3?3:1}); return; }
+      const typ=T.find(f=>VTI_GERAET.test(f))||"", bez=T.filter(f=>f!==typ).join(" "); const zw=/zwischenz|unterz[äa]hl/i.test(typ), teM=z.match(/(\d)\s?TE\b/i);
+      neu({id:uid(),art:"ge",kz,bez:bez||typ,schutz:bez?typ:"",te:teM?+teM[1]:zw?(vtiPole(z)===3||/drehstrom/i.test(z)?4:1):vtiPole(z)===3?3:1}); return; }
     let vorn=""; { const m=!/[;\t|]/.test(z)&&z.match(/^(\d{1,3})(?:[.)]\s*|\s+)(?![AaxX×]\b)(\D.*)$/); if(m){ vorn=m[1]; z=m[2].trim(); } }
     const F=(/[;\t|]/.test(z)?z.split(/[;\t|]/):z.split(/\s{2,}/)).map(f=>f.trim()).filter(Boolean);
     let kz="", schutz="", leitung="", ref=0; const rest=[];
@@ -473,7 +474,7 @@ Gib die Geräte im folgenden Zeilenformat aus, eine Zeile pro Gerät, je Hutschi
 - Fehlerstromschutzschalter: "Fehlerstromschutzschalter 40A / 30mA" (Werte nur, wenn erkennbar; "2-polig" anhängen, wenn 2-polig).
 - Leitungsschutzschalter: "B16; Bezeichnung", 3-polig: "B16; Bezeichnung 3-polig". FI/LS-Schalter (RCBO): "FI/LS B16; Bezeichnung".
 - Reserve-Automat ohne Verbraucher: "B16; Reserve". Freier Platz oder Blindabdeckung: "leer".
-- Andere Geräte mit Typ vorn: "Neozed; Bezeichnung", "Hauptschalter", "Überspannungsschutz", "Schütz; Bezeichnung", "Stromstoßschalter; Bezeichnung", "Treppenlichtautomat", "Klingeltrafo".
+- Andere Geräte mit Typ vorn: "Neozed; Bezeichnung", "Hauptschalter", "Überspannungsschutz", "Schütz; Bezeichnung", "Stromstoßschalter; Bezeichnung", "Treppenlichtautomat", "Klingeltrafo", "Zwischenzähler; Bezeichnung" (Drehstrom: "Zwischenzähler 4 TE; Bezeichnung").
 - Bezeichnung nur, wenn sie lesbar ist (Beschriftungsstreifen, Legende) bzw. gesagt wurde – sonst nur die Absicherung, z. B. "B16".
 - Nichts erfinden. Was du nicht sicher erkennst, lässt du weg und nennst es im Hinweis.
 Antworte nur mit JSON: {"zeilen":["…"],"hinweis":"kurz, was unsicher war oder fehlt (leer, wenn alles klar)"}`;
@@ -628,7 +629,8 @@ function vtZsAus(z){ z=z||{}; const IN=Array.isArray(z.felder)?z.felder:[], TYP=
   const ZW=["haushalt","wp","wallbox","pv","allgemein","gewerbe","frei"];
   IN.forEach((f,i)=>{ if(felder[i].typ!=="z") return; (f.zaehler||[]).slice(0,2).forEach((q,p)=>{ const zp=zs.zp.find(x=>x.feldId===felder[i].id&&(x.pos||0)===p); if(!zp||!q) return;
     zp.zweck=ZW.includes(q.zweck)?q.zweck:(q.zweck?"allgemein":zp.zweck); if(q.nr) zp.nr=String(q.nr).trim(); if(q.bez) zp.bez=String(q.bez).trim();
-    if(q.art==="3pkt"||q.art==="ehz") zp.art=q.art; zp.sls=["E35","E40","E50","E63"].includes(q.sls)?q.sls:"keiner"; }); });
+    if(q.art==="3pkt"||q.art==="ehz") zp.art=q.art; zp.sls=["E35","E40","E50","E63"].includes(q.sls)?q.sls:"keiner";
+    if(q.vorsicherung==="neozed"&&zp.sls==="keiner") zp.vs={art:"D02",a:String(q.vorsicherung_a||"").replace(/\D/g,"")}; }); });
   return zs; }
 function vtAusZeilen({kundeId,standortId,name,zeilen,art,zs:zsIn,nach}){ const k=kundeOf(kundeId); if(!k) throw new Error("Kunde nicht gefunden");
   const s=standortId?standortOf(standortId):null; if(standortId&&(!s||s.kundeId!==k.id)) throw new Error("Standort gehört nicht zu diesem Kunden");

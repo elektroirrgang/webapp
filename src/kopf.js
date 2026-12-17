@@ -189,6 +189,11 @@ setInterval(()=>{ if(updWartet&&window.__elioUpd&&window.__elioUpd.offen()&&wind
 document.addEventListener("visibilitychange",()=>{ if(updWartet&&document.visibilityState==="visible") updAnbieten(); });
 addEventListener("load",()=>{ try{ if(sessionStorage.getItem("irrgang_upd")){ sessionStorage.removeItem("irrgang_upd"); const v=typeof APP_VERSION!=="undefined"?String(APP_VERSION).split(" ")[0]:""; setTimeout(()=>toast(`Auf Version ${v} aktualisiert`),900); } }catch(e){} });
 window.__updTest=updNeu; /* nur für automatische Tests */
+/* Elio am PC (/elio/) liegt außerhalb des Service-Workers der Übersicht und merkte neue Versionen nie (Max 17.12.2026: „erst die ganze Seite neu laden“).
+   Darum selbst nachsehen: ist eine neuere Version live, lädt Elio im nächsten ruhigen Moment von selbst neu und öffnet denselben Chat wieder. */
+setTimeout(()=>{ if(/^\/elio\//.test(location.pathname)&&typeof APP_VERSION!=="undefined"){ const vPruef=()=>{ if(updWartet||!navigator.onLine) return;
+    fetch("/VERSION?x="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{ t=String(t||"").trim(); const ich=String(APP_VERSION).split(" ")[0]; if(/^\d+\.\d+\.\d+$/.test(t)&&t!==ich) updNeu(); }).catch(()=>{}); };
+  setInterval(vPruef,60*1000); addEventListener("focus",vPruef); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") vPruef(); }); setTimeout(vPruef,15000); } },0);
 
 /* ===== Anmeldeseite – gemeinsam für alle Apps =====
    PC: eine Anmeldekarte mittig auf dem Markenhintergrund, darüber das Logo, darunter die vier Apps klein. Handy/iPad: nur die Anmeldung wie bisher.
