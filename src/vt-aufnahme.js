@@ -219,7 +219,7 @@ function awKatalog(){ if(AW&&AW.panel){ render(); setTimeout(awWahlZeigen,0); re
    Antippen wählt ein Gerät aus, jedes weitere Antippen derselben Kachel zählt hoch. Unten steht die Auswahl mit Anzahl (− / +) und „Einsetzen“.
    Wofür-Frage nur bei genau einem Automaten; mehrere bekommen „?“ und werden später in der Legende benannt. */
 const AW_TABS=[["reihe","Reihen"],["ls","Automaten"],["rcd","RCD"],["rcbo","FI/LS"],["sonst","Sonstiges"],["kat","Katalog"]];
-const awHerstKurz=h=>h==="Schneider Electric"?"Schneider":h;
+const awHerstKurz=h=>({"Schneider Electric":"Schneider","Pollmann Elektrotechnik":"Pollmann",Weidmuller:"Weidmüller"})[h]||h;
 const awKatDa=()=>typeof GK_INDEX!=="undefined"&&GK_INDEX.length>0;
 function awFilterHtml(){ const kat=AW.tab==="kat", chip=(act,v,t,an)=>`<button type="button" data-act="${act}" data-v="${esc(v)}" aria-pressed="${!!an}">${esc(t)}</button>`;
   let H=["Hager","Schneider Electric"], mehr=[];

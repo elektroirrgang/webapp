@@ -81,14 +81,15 @@ const vmArtName={rcd:"Fehlerstromschutzschalter",sk:"Leitungsschutzschalter",ge:
 function vmGruppen(L){ const K=vmKatalog(), G=new Map();
   legE(L).forEach(e=>{ if(e.art==="gr"||e.art==="res") return; const hnr=matHnr(e.mat), m=hnr&&K.get(hnr)||null, rb=e.art==="sk"&&legIstRcbo(e);
     const kl=e.art==="kl"?(/pe/i.test(e.bez||"")?"pe":/^\s*a\b|abzweig/i.test(e.bez||"")?"a":"n"):"";
-    const key=m?"m:"+hnr:e.art==="kl"?"kl:"+kl:`${e.art}|${legSchutz(e)}|${e.te||""}`;
+    const gk=!m&&e.gk&&typeof GK_MAP!=="undefined"?GK_MAP.get(e.gk):null, pr=!m&&e.art==="ge"&&e.prod&&typeof pdVon==="function"?pdVon(e.prod):null;   /* aus dem Produktkatalog gewählt */
+    const key=m?"m:"+hnr:e.art==="kl"?"kl:"+kl:`${e.art}|${legSchutz(e)}|${e.te||""}${pr?"|"+pr.id:e.art==="ge"?"|"+(gk?kfFamKey(gk):e.bez||""):""}`;
     let x=G.get(key); if(!x){ const t=m&&matTech(m);
       const titel=m?m.name:e.art==="kl"?`PTU-Klemme ${kl==="pe"?"PE":kl==="a"?"grau":"N"}`:e.art==="ge"?(e.schutz||e.bez||"Gerät"):`${rb?"FI/LS-Schalter":vmArtName[e.art]||"Gerät"} ${legSchutz(e)}`.trim();
       const unter=m?[m.hersteller&&m.herstellerNr&&`${m.hersteller} ${m.herstellerNr}`,matNr(m)&&`Sonepar\u00a0${matNr(m)}`,t&&t.te&&`${t.te}\u00a0TE`].filter(Boolean).join(" · ")
-        :e.art==="kl"?"Pollmann 14-S":"Artikel noch nicht gewählt";
+        :e.art==="kl"?"Pollmann 14-S":pr||gk?[awHerstKurz(pr?pr.h||"":gk.manufacturer),pr&&pr.nr||(gk?gk.article||kfTeile(gk)[0]:""),...(gk&&kfKlArt(gk)?kfFakten(gk):[])].filter(Boolean).join(" · "):"Artikel noch nicht gewählt";
       const f=legBildFuer(e)[0], ka=typeof gkFuerEintrag==="function"&&gkFuerEintrag(e), bild=ka?gkBildURL(ka):m&&matBild(m)?bildLokal(matBild(m)):e.art==="kl"?`../bilder/vt/pollmann-${kl==="pe"?"pe":kl==="a"?"a":"n"}14s.png`:`../bilder/vt/${f}`;
-      x={titel,unter,bild,n:0,ord:{rcd:0,sk:rb?2:1,ge:3,kl:4}[e.art]??5,offen:!m&&e.art!=="kl",nr:m?matNr(m):"",hnr:m?hnr:""}; G.set(key,x); }
-    x.n++; });
+      x={titel,unter,bild,n:0,ord:{rcd:0,sk:rb?2:1,ge:3,kl:4}[e.art]??5,offen:!m&&!pr&&!(gk&&e.art==="ge")&&e.art!=="kl",nr:m?matNr(m):"",hnr:m?hnr:""}; G.set(key,x); }
+    x.n+=gk&&kfKlArt(gk)?kfStueck(gk):1; });
   /* Unterverteiler-Gehäuse (26.11.2026): neues Hager-volta-Modell als erste Position – im Bestand nicht (der Verteiler bleibt) */
   if(L.art==="uv"&&!(L.bst&&L.bst.bestand)&&!L.typFrei&&typeof uvMasse==="function"){ const M=uvMasse(L); if(M.modell) G.set("uv:"+M.modell,{titel:`Kleinverteiler Hager volta ${M.n}-reihig, ${uvMontText(L.montage)}`,unter:`Hager ${M.modell} · ${M.n*12} TE`,bild:uvFotoUrl(M.modell),n:1,ord:-1,offen:false,nr:"",hnr:M.modell}); }
   if(L.art==="gw"&&!(L.bst&&L.bst.bestand)&&typeof gwMod==="function"){ const m=gwMod(L.gw); if(m) G.set("gw:"+m.hnr,{titel:gwName(L.gw),unter:gwKurz(L.gw),bild:gwBild(m),n:1,ord:-1,offen:false,nr:"",hnr:m.hnr}); }
