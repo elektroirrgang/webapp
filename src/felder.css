@@ -4170,3 +4170,7 @@ img.kd-logo{width:22px;height:22px;border-radius:50%;object-fit:cover;display:bl
 .gd-ein input[type=date]{display:flex;justify-content:flex-end}.gd-ein input[type=date]::-webkit-date-and-time-value{text-align:right}
 .gd-aus{justify-content:center!important;color:var(--err);border:0;background:none;font:inherit;width:100%;cursor:pointer}
 .gd-text{white-space:pre-wrap;line-height:1.4}
+
+/* Bibliothek am iPhone (1.97.618): Überschriften klein und grau wie überall am iPhone – Ordner bleiben wie sie sind (Max 17.12.2026) */
+.bib-ios .sec-lbl{color:var(--on-sv)!important;font-size:13px!important;font-weight:500!important;letter-spacing:0!important;text-transform:none!important;margin:18px 6px 6px!important}
+.bib-ios .sec-row{margin-top:10px!important}.bib-ios .sec-row .sec-lbl{margin:0 6px!important}

@@ -7,6 +7,7 @@ PFLICHT bei JEDER Auslieferung (tools/build.py bricht sonst ab): oben eine Zeile
 - Nach größeren Umbauten über mehrere Versionen: eine zusammenfassende Zeile, keine Einzelschritte.
 Keine Entwickler-Details (Dateinamen, Funktionsnamen). Format: `- Version · Datum · Titel | Erklärung in ein, zwei Sätzen` (Erklärung erscheint beim Antippen)
 
+- 1.97.618 · 17.12.2026 · Bibliothek am iPhone: Überschriften angeglichen | „Firma“ und „Kunden“ stehen jetzt klein und grau über den Ordnern, wie überall am iPhone. Die Ordner bleiben, wie sie sind.
 - 1.97.617 · 17.12.2026 · Messgerät am iPhone als Blatt | Wer Messgeräte bearbeiten darf, bekommt ein aufgeräumtes Blatt mit Gruppen, Auswahlmenüs und Datumswähler. Alle anderen sehen das Gerät mit großem Bild, Plakette und allen Angaben zum Ablesen. Die Notiz heißt jetzt Beschreibung.
 - 1.97.616 · 17.12.2026 · Messgeräte am iPhone aufgeräumt | Die Messgeräte stehen jetzt in grauen Gruppen wie bei Kontakte und Einstellungen. Die Plakette „Kalibriert bis …“ bleibt, groß steht der Kurzname.
 - 1.97.615 · 17.12.2026 · Kontaktliste am iPhone aufgeräumt | Je Buchstabe eine graue Gruppe, dazu Ort und Kundennummer in einer kleinen Zeile. Kontakte haben rechts direkt den Anruf-Knopf. Unten verschwindet nichts mehr unter der Leiste.
