@@ -293,6 +293,7 @@ const kdKeinOrt=k=>kdArt(k)==="privat"?"Das Objekt ist die Adresse des Kunden. E
 function kdOrteBlock(k,ss){ return kdKopf(kdOrteTitel(k),kdDarf(k)&&"newStandort",kdArt(k)==="privat"?"Objekt hinzufügen":"Standort hinzufügen")
   +((typeof hsZeile==="function"?hsZeile(k):"")||ss.length?`<div class="list">${typeof hsZeile==="function"?hsZeile(k):""}${ss.map(s=>locItem("standorte",s)).join("")}</div>`:`<p class="meta">${esc(kdKeinOrt(k)||"Nur nötig, wenn der Kunde mehrere Adressen hat (z. B. Werk und Lager).")}</p>`); }
 function kdSeite(r,kind,block){ const ss=kind==="kunden"?standorteVon(r.id):[];
+  if(kdIos()&&(kind==="kunden"||kind==="standorte")) return kdSeiteIOS(r,kind,block,ss);
   return `<div class="narrow kd-seite">${kdOben(r,kind,ss)}${kontakteView(kind,r)}${block||""}${kind==="kunden"?kdOrteBlock(r,ss):""}${ablageView(kind,r)}</div>`; }
 /* Eheleute (Max 16.12.2026): beide Vornamen, zweiter Nachname nur, wenn er anders ist (vorname2, nachname2) */
 const KD_ANREDE=[["herr","Herr"],["frau","Frau"],["eheleute","Eheleute"],["","Ohne"]];
@@ -773,3 +774,47 @@ document.addEventListener("pointerdown",e=>{ if(e.pointerType==="mouse"||typeof 
 document.addEventListener("pointermove",e=>{ if(kdLp&&Math.hypot(e.clientX-kdLp.x,e.clientY-kdLp.y)>10){ clearTimeout(kdLp.t); kdLp=null; } });
 ["pointerup","pointercancel"].forEach(t=>document.addEventListener(t,()=>{ if(kdLp){ clearTimeout(kdLp.t); kdLp=null; } }));
 document.addEventListener("click",e=>{ if(Date.now()-kdLpZeit<500&&e.target.closest&&e.target.closest(KD_LSEL)){ e.stopPropagation(); e.preventDefault(); } },true);
+
+/* ===== Kundenseite am iPhone wie Apple-Kontakte (Max 17.12.2026, Variante A) =====
+   Kopf mit Symbol und Name, vier Aktionen, Gruppen Kontakt · Adresse (mit Karte) · Ansprechpartner · Bereiche · Notiz.
+   Bereiche (Anlagen, Baustellen, Standorte, Dokumente, Verteiler) öffnen eine eigene Seite (nav.teil). */
+const kdIos=()=>typeof IOS_BLATT!=="undefined"&&IOS_BLATT&&typeof istHandy==="function"&&istHandy()&&typeof go==="function";
+const KD_TEILE={anlagen:"Anlagen",baustellen:"Baustellen und Prüfungen",standorte:"Standorte",dokumente:"Dokumente und Fotos",verteiler:"Verteiler"};
+function kdSeiteIOS(r,kind,block,ss){ const T=kind==="kunden"?telefoneVon(r):(r.tel?[{art:"Telefon vor Ort",nr:r.tel}]:[]), adr=adrText(r), id=esc(r.id), chev=icon("chev");
+  const teil=nav.teil&&KD_TEILE[nav.teil]?nav.teil:"";
+  if(teil){ const B=kdTeilHtml(r,kind,ss,teil); return `<div class="narrow kd-seite kdi kdi-teil"><h2 class="kdi-th">${esc(KD_TEILE[teil])}</h2>${B||`<p class="meta">Noch nichts erfasst.</p>`}</div>`; }
+  const tel=T.length&&T[0].nr.replace(/[^\d+]/g,""), nT=T.length+(kind==="kunden"?kontakteVon(r).reduce((n,x)=>n+telefoneVon(x).length,0):0), vor=kind==="kunden"&&!r.web?webVorschlag(r):"";
+  const ak=(attr,ic,t,aus)=>`<${attr.startsWith("href")?"a":"button type=\"button\""} class="kdi-a${aus?" aus":""}" ${attr}>${icon(ic)}<span>${t}</span></${attr.startsWith("href")?"a":"button"}>`;
+  const route=r.park_lat&&typeof parkRouteHref==="function"?parkRouteHref(r):adr?mapsHref(adr):"";
+  const akt=[tel?(nT>1?ak(`data-act="kdAnruf" data-kind="${kind}" data-r="${id}"`,"phone","Anrufen"):ak(`href="tel:${esc(tel)}"`,"phone","Anrufen")):ak(`data-act="x" disabled`,"phone","Anrufen",1),
+    r.mail?ak(`href="mailto:${esc(r.mail)}"`,"mail","E-Mail"):ak(`data-act="x" disabled`,"mail","E-Mail",1),
+    route?ak(`href="${esc(route)}" target="_blank" rel="noopener"`,"route","Route"):ak(`data-act="x" disabled`,"route","Route",1),
+    kind==="kunden"?(r.web||vor?ak(`href="${esc(webHref(r.web||vor))}" target="_blank" rel="noopener"`,"globe","Webseite"):ak(`data-act="x" disabled`,"globe","Webseite",1)):""].join("");
+  const art=kind==="kunden"?[KD_ART_LANG[kdArt(r)],r.kdnr].filter(Boolean).join(" · "):[(kundeOf(r.kundeId)||{}).name,"Standort"].filter(Boolean).join(" · ");
+  const kontakt=[...T.map(x=>`<a class="ios-r kdi-z" href="tel:${esc(x.nr.replace(/[^\d+]/g,""))}"><span class="ios-pn"><small>${esc(x.art||"Telefon")}</small><b>${esc(x.nr)}</b></span></a>`),
+    r.mail?`<a class="ios-r kdi-z" href="mailto:${esc(r.mail)}"><span class="ios-pn"><small>E-Mail</small><b>${esc(r.mail)}</b></span></a>`:"",
+    kind==="kunden"&&(r.web||vor)?`<a class="ios-r kdi-z" href="${esc(webHref(r.web||vor))}" target="_blank" rel="noopener"><span class="ios-pn"><small>${r.web?"Webseite":"Webseite (aus der E-Mail-Adresse)"}</small><b>${esc(r.web?webText(r.web):vor)}</b></span></a>`:""].join("");
+  const park=typeof parkZeile==="function"?parkZeile(r,kind):"";
+  const zahl=n=>n?`<span class="kdi-n">${n}</span>`:`<span class="kdi-n leer">Noch nichts</span>`;
+  const bs=live("baustellen").filter(b=>kind==="kunden"?b.kundeId===r.id:b.standortId===r.id).length+live("pruefungen").filter(p=>kind==="kunden"?p.kundeId===r.id:p.standortId===r.id).length;
+  const doks=typeof dateienVon==="function"?dateienVon(kind,r.id).length:0, vt=kdTeilHtml(r,kind,ss,"verteiler"), anl=kdTeilHtml(r,kind,ss,"anlagen");
+  const zeile=(t,ic,farbe,n)=>`<button type="button" class="ios-r kdi-b" data-act="kdTeil" data-t="${t}" data-kind="${kind}" data-id="${id}"><span class="kdi-bs" style="background:${farbe}">${icon(ic)}</span><span>${esc(KD_TEILE[t])}</span>${n}${chev}</button>`;
+  const ber=[anl&&zeile("anlagen","anMasch","#6A4C93",""),zeile("baustellen","baustelle","#E08A00",zahl(bs)),kind==="kunden"?zeile("standorte","firma","#2E7D32",zahl(ss.length)):"",zeile("dokumente","doc","#C8102E",zahl(doks)),vt&&zeile("verteiler","vtKasten","#1565C0","")].filter(Boolean).join("");
+  return `<div class="narrow kd-seite kdi">
+    <div class="kdi-kopf"><span class="kdi-sym">${icon(kind==="kunden"?kdIc(r):"firma")}</span><h2>${esc(r.name||"Ohne Namen")}</h2>${art?`<p>${esc(art)}</p>`:""}${kdDarf(r)?`<button type="button" class="kdi-mehr" data-act="editLoc" aria-label="Bearbeiten" title="Bearbeiten">${icon("edit")}</button>`:""}</div>
+    <div class="kdi-akt">${akt}</div>
+    ${kontakt?`<p class="sup ios-k">Kontakt</p><div class="ios-grp">${kontakt}</div>`:""}
+    <p class="sup ios-k">Adresse</p><div class="ios-grp kdi-adr">${adr?karteView(r,ss):""}${adr?`<a class="ios-r kdi-z" href="${esc(mapsHref(adr))}" target="_blank" rel="noopener"><span class="ios-pn"><b>${esc(adr)}</b></span>${chev}</a>`:`<div class="ios-r"><span class="ios-pn"><b class="leer">Keine Adresse hinterlegt</b></span></div>`}${park?`<div class="kdi-park">${park}</div>`:""}</div>
+    <div class="kdi-kt">${kontakteView(kind,r)}</div>
+    <p class="sup ios-k">Bereiche</p><div class="ios-grp">${ber}</div>
+    ${r.notiz?`<p class="sup ios-k">Notiz</p><div class="ios-grp kdi-notiz"><p>${esc(r.notiz)}</p></div>`:""}
+  </div>`; }
+function kdTeilHtml(r,kind,ss,t){
+  if(t==="anlagen") return kind==="kunden"?(typeof anKarteKunde==="function"&&(kdArt(r)!=="privat"||(typeof anMaschinen==="function"&&anMaschinen("k:"+r.id).length))?anKarteKunde(r):""):(typeof anKarte==="function"?anKarte(r.id):"");
+  if(t==="baustellen") return typeof bezugListen==="function"?bezugListen(kind,r.id,{bauPlus:canEdit(r)}):"";
+  if(t==="standorte") return kind==="kunden"?kdOrteBlock(r,ss):"";
+  if(t==="dokumente") return ablageView(kind,r);
+  if(t==="verteiler") return typeof vtUebersicht==="function"?vtUebersicht(kind,r):"";
+  return ""; }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="kdTeil"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
+  go({v:b.dataset.kind==="kunden"?"kunde":"standort",id:b.dataset.id,teil:b.dataset.t,von:Object.assign({},nav)}); },true);
