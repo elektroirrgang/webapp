@@ -3889,10 +3889,10 @@ html.elio-iphone #toast,html.elio-iphone .snackbar{outline:1px solid color-mix(i
 .kdi-kt .kt-z{position:relative;background:transparent!important;border-radius:0!important;margin:0!important}
 .kdi-kt .kt-z+.kt-z::before{content:"";position:absolute;left:62px;right:0;top:0;border-top:1px solid color-mix(in srgb,var(--on-surface) 10%,transparent)}
 .kdi-kt .kt-b{background:color-mix(in srgb,var(--on-surface) 9%,transparent)!important;color:var(--on-surface)!important}
-.kdi-bs{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;flex:none}.kdi-bs .ic{width:18px;height:18px}
+.kdi-bs{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--pc);color:var(--on-pc);flex:none}.kdi-bs .ic{width:18px;height:18px}
 .kdi-b>span:nth-child(2){flex:1}.kdi-n{color:var(--on-sv);font-size:15px}.kdi-n.leer{font-size:14px}
 .kdi-notiz{padding:12px 16px}.kdi-notiz p{margin:0;font-size:15px;line-height:1.45;white-space:pre-wrap;color:var(--on-surface)}
-.kdi-teil{gap:12px}.kdi-th{margin:4px 2px 0;font-size:26px;font-weight:800}
+.kdi-teil{gap:12px;padding-top:4px}.kdi-th{margin:4px 2px 0;font-size:26px;font-weight:800}
 .kdi-teil .list{background:var(--blatt-grp);border-radius:22px;overflow:hidden}
 .kdi-teil>.sec-row:first-of-type .sec-lbl,.kdi-teil>.sec-lbl:first-of-type{visibility:hidden}
 .kdi-teil>.sec-row:first-of-type{margin-top:-8px!important}
