@@ -1725,19 +1725,24 @@ function dlgBlatt(){ const d=$("#dlg"); if(!d) return; d.classList.remove("tast"
 function dlgBereit(){ const d=$("#dlg"), k=d&&d.querySelector(".bl-ok"); if(!k) return; const f=d.querySelector('.db input[type=text]:not([readonly]),.db input:not([type]),.db textarea'); k.classList.toggle("bereit",!f||!!String(f.value||"").trim()); }
 document.addEventListener("input",e=>{ if(e.target.closest&&e.target.closest("#dlg.blatt")) dlgBereit(); });
 /* Wischen zum Schließen (iPhone): Blatt folgt dem Finger am Kopf, federt zurück oder geht zu */
-function blattZiehen(el,zu){ if(el._zieh) return; el._zieh=1; let y0=0,t0=0,dy=0,an=false,ausInhalt=false,ent=false;
-  /* wie Apple (Max 17.12.2026): Kopf bleibt fest stehen; gezogen wird am Kopf ODER im Inhalt, wenn der schon ganz oben steht – dann geht das ganze Blatt mit */
-  const sc=()=>el.querySelector(":scope>.db,:scope>.b2-in");
-  el.addEventListener("touchstart",e=>{ if(e.touches.length!==1||!(el.classList.contains("blatt")||el.classList.contains("blatt2"))) return; const imKopf=!!e.target.closest(".bl-kopf"); if(imKopf&&e.target.closest("button")) return;
-    const s=sc(); ausInhalt=!imKopf; const ta=e.target.closest("textarea"); if(ausInhalt&&(!s||s.scrollTop>0||e.target.closest(".ios-menu-w")||(ta&&ta.scrollHeight>ta.clientHeight+2))) return;
-    an=true; ent=!ausInhalt; y0=e.touches[0].clientY; t0=Date.now(); dy=0; },{passive:true});
-  el.addEventListener("touchmove",e=>{ if(!an) return; dy=e.touches[0].clientY-y0;
-    if(!ent){ if(Math.abs(dy)<6) return; const s=sc(); if(dy<0||(s&&s.scrollTop>0)){ an=false; return; } ent=true; y0=e.touches[0].clientY; dy=0; el.style.setProperty("transition","none","important"); }
-    if(ausInhalt&&dy<0){ dy=0; } const y=dy>0?dy:dy/6; el.style.setProperty("transition","none","important"); el.style.setProperty("transform",`translate3d(0,${y}px,0)`,"important"); e.preventDefault(); },{passive:false});
-  el.addEventListener("touchend",()=>{ if(!an) return; an=false; if(!ent){ return; } const v=dy/Math.max(1,Date.now()-t0);
-    el.style.setProperty("transition","transform .32s cubic-bezier(.32,.72,0,1)","important");
-    if(dy>Math.min(160,el.offsetHeight*.3)||v>.6){ el.style.setProperty("transform","translate3d(0,110%,0)","important"); setTimeout(()=>{ el.style.removeProperty("transform"); el.style.removeProperty("transition"); zu(); },300); }
-    else { el.style.setProperty("transform","translate3d(0,0,0)","important"); setTimeout(()=>{ el.style.removeProperty("transform"); el.style.removeProperty("transition"); },340); } }); }
+function blattZiehen(el,zu){ if(el._zieh) return; el._zieh=1; let y0=0,dy=0,an=false,ausInhalt=false,ent=false,spur=[],tm=0;
+  /* wie Apple (Max 17.12.2026): Kopf bleibt fest; gezogen wird am Kopf oder im Inhalt, wenn der ganz oben steht. Entscheidend ist der Schwung beim Loslassen
+     (letzte ~100 ms), nicht der Mittelwert über den ganzen Zug – sonst federte ein kurzer, schneller Wisch wieder hoch („ploppt wieder auf“) */
+  const sc=()=>el.querySelector(":scope>.db,:scope>.b2-in"), aufraeumen=()=>{ clearTimeout(tm); el.style.removeProperty("transform"); el.style.removeProperty("transition"); };
+  el.addEventListener("touchstart",e=>{ if(e.touches.length!==1||!(el.classList.contains("blatt")||el.classList.contains("blatt2"))||el.hidden) return;
+    const imKopf=!!e.target.closest(".bl-kopf"); if(imKopf&&e.target.closest("button")) return;
+    const s=sc(), ta=e.target.closest("textarea"); ausInhalt=!imKopf; if(ausInhalt&&(!s||s.scrollTop>0||e.target.closest(".ios-menu-w")||(ta&&ta.scrollHeight>ta.clientHeight+2))) return;
+    aufraeumen(); an=true; ent=!ausInhalt; y0=e.touches[0].clientY; dy=0; spur=[[Date.now(),y0]]; },{passive:true});
+  el.addEventListener("touchmove",e=>{ if(!an) return; const y=e.touches[0].clientY; dy=y-y0;
+    if(!ent){ if(Math.abs(dy)<6) return; const s=sc(); if(dy<0||(s&&s.scrollTop>0)){ an=false; return; } ent=true; y0=y; dy=0; }
+    spur.push([Date.now(),y]); if(spur.length>8) spur.shift();
+    const v=dy>0?dy:dy/6; el.style.setProperty("transition","none","important"); el.style.setProperty("transform",`translate3d(0,${v}px,0)`,"important"); e.preventDefault(); },{passive:false});
+  const ende=()=>{ if(!an) return; an=false; if(!ent) return; const jetzt=Date.now(), neu=spur[spur.length-1]; let alt=spur.find(p=>neu[0]-p[0]<=120)||spur[0]; if(alt===neu&&spur.length>1) alt=spur[spur.length-2];
+    const v=jetzt-neu[0]>150?0:(neu[1]-alt[1])/Math.max(16,neu[0]-alt[0]);   /* vor dem Loslassen angehalten ⇒ kein Schwung */   /* px/ms beim Loslassen */
+    el.style.setProperty("transition","transform .3s cubic-bezier(.32,.72,0,1)","important");
+    if(dy>Math.min(100,el.offsetHeight*.2)||(v>.3&&dy>12)){ el.style.setProperty("transform","translate3d(0,110%,0)","important"); tm=setTimeout(()=>{ zu(); aufraeumen(); },280); }
+    else { el.style.setProperty("transform","translate3d(0,0,0)","important"); tm=setTimeout(aufraeumen,320); } };
+  el.addEventListener("touchend",ende); el.addEventListener("touchcancel",ende); }
 function dlgBlattDa(){ const d=$("#dlg"), haupt=dlgHaupt(), k=d.querySelector(".bl-ok"); if(k&&haupt) k.textContent=haupt.textContent.trim();
   const da=d.querySelector(":scope>.da"); if(da){ const rest=[...da.querySelectorAll("button")].filter(b=>b!==haupt&&b.dataset.act!=="cancel"); da.classList.toggle("bl-leer",!rest.length); if(haupt) haupt.classList.add("bl-weg"); da.querySelectorAll('[data-act="cancel"]').forEach(b=>b.classList.add("bl-weg")); } }
 /* Kleines Menü direkt an einer Formularzeile (iPhone, wie Apples ⌃⌄-Menüs) – eigene Ebene über dem Blatt, Tippen daneben schließt nur das Menü */
@@ -1778,7 +1783,13 @@ document.addEventListener("touchend",e=>{ const t=e.target, p=e.changedTouches&&
   if(!IOS_BLATT||!t||!t.matches||!t.matches(BL_FELD)||!t.closest(BL_SEL)||document.activeElement===t||t.readOnly||t.disabled) return;
   e.preventDefault(); blFokus(t); },{capture:true,passive:false});
 /* Seite dahinter: nichts darf mitscrollen, nur das Blatt selbst */
-document.addEventListener("touchmove",e=>{ if(!IOS_BLATT||!document.querySelector(BL_SEL)) return; if(!e.target.closest||!e.target.closest(BL_SEL+",.ios-menu-w")) e.preventDefault(); },{passive:false});
+let BL_LY=0; document.addEventListener("touchstart",e=>{ if(e.touches[0]) BL_LY=e.touches[0].clientY; },{capture:true,passive:true});
+document.addEventListener("touchmove",e=>{ if(!IOS_BLATT||!document.querySelector(BL_SEL)||!e.touches[0]) return; const y=e.touches[0].clientY, dy=y-BL_LY; BL_LY=y;
+  const t=e.target; if(!t.closest||!t.closest(BL_SEL+",.ios-menu-w")){ e.preventDefault(); return; }
+  /* im Blatt: nur scrollen lassen, wenn das nächste scrollbare Element in diese Richtung noch Platz hat – sonst gibt iOS den Zug an die Seite dahinter weiter (Max 17.12.2026) */
+  let n=t; while(n&&n!==document.body&&!(n.matches&&n.matches(BL_SEL))){ if(n.scrollHeight>n.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(n).overflowY)) break; n=n.parentElement; }
+  if(!n||n===document.body||(n.matches&&n.matches(BL_SEL))){ e.preventDefault(); return; }
+  if((dy>0&&n.scrollTop<=0)||(dy<0&&n.scrollTop+n.clientHeight>=n.scrollHeight-1)) e.preventDefault(); },{passive:false});
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('#dlg [data-act="dlgHaupt"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); const h=dlgHaupt(); if(h) h.click(); },true);
 /* Fenster mittig über dem Inhaltsbereich (rechts neben der Seitenleiste), nicht über dem ganzen Bildschirm */
 function dlgMitte(){ const d=$("#dlg"), mn=document.querySelector("main"); if(!d) return; d.style.left="";
