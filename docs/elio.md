@@ -362,3 +362,4 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - 1.97.595 (17.12.2026): Kundenlogo – Kamera-Knopf wie beim Profilbild, nicht mehr abgeschnitten; kein heller Rand mehr ums Logo.
 - 1.97.596 (17.12.2026): Kundenlogo überall statt Symbol (kdSym): Kundenlisten aller Apps, Kundenauswahl, Baustelle-Kacheln, Verteiler-Übersicht, Aufnahme.
 - 1.97.597 (17.12.2026): Kontakte – Reiter Kunden mit Umschalter „Kunden · Kontakte“; Kontakte (EDV, Hersteller-Support …) liegen bei den Kunden mit art:"kontakt", zählen in keiner App als Kunde (live("kunden") filtert, live("kontakte") liefert).
+- 1.97.598: Reiter „Kontakte“ – Kunden und Kontakte in einer Liste, Umschalter weg, „+ Neu“ mit Auswahl Kunde/Kontakt (Max 17.12.2026).

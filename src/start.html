@@ -1826,7 +1826,7 @@ const ENTWICKLUNG=[
   {t:"Produkte",st:"wip",s:"Im Aufbau",d:"Gemeinsame Produktdatenbank für alle Apps: Sortimente mit Herstellern, Datenblättern und Bildern."},
   {t:"Anbindung an SCC-CONTROL",st:"open",s:"In Planung",d:"Ziel: Kunden und Aufträge aus SCC übernehmen, statt sie doppelt zu pflegen. Wird mit dem Chef und einem IT-Dienstleister besprochen."}];
 const ENTW_STAND="16.12.2026"; /* bei neuen Bereichen ENTWICKLUNG und dieses Datum mitziehen */
-const TOPDEST_ALLE=[["start","Start","home"],["auftraege","Aufträge","board"],["kalender","Kalender","kal"],["uebersicht","Statistik","chart"],["kunden","Kunden","firma"],["geraete","Messgeräte","geraet"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"],["hb","Handbuch","hbuch"],["nr","Normen & Vorschriften","normen"]];
+const TOPDEST_ALLE=[["start","Start","home"],["auftraege","Aufträge","board"],["kalender","Kalender","kal"],["uebersicht","Statistik","chart"],["kunden","Kontakte","firma"],["geraete","Messgeräte","geraet"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"],["hb","Handbuch","hbuch"],["nr","Normen & Vorschriften","normen"]];
 /* Handy (schmaler als iPad): nur vier Tabs – Statistik und Messgeräte sind dort Karten auf der Startseite */
 const HANDY_WEG=["uebersicht","geraete","kalender"], istHandy=()=>!WIDE.matches;
 /* Betriebshandbuch nur am PC in der Leiste (Platz genug); auf Handy/iPad über die Startseite */
@@ -1843,7 +1843,7 @@ function seitenKopf(t,s,f){ t=t||(f?KOPF_START:""); if(!t&&!f) return "";
   return `<div class="sk">${T.length?`<button class="sk-zur sk-zt" data-act="skZurueck" aria-label="Zurück" title="Zurück">${icon("chev")}</button>`:""}<div class="sk-t">${t?`<h1>${esc(t)}</h1>`:""}${s?`<p>${esc(s)}</p>`:""}</div>${typeof skRechts==="function"?skRechts():""}</div>`; }
 function backSetzen(){ const b=$("#backBtn"); if(!b) return; b.innerHTML=icon("back"); }
 function crumbGo(i){ const T=pfadTeile(); if(i>=T.length-1||!T[i][1]) return zurueck(); pfadVerlassen(); go(T[i][1]); }
-const kette=(kid,sid,lid)=>{ const r=[["Kunden",{v:"kunden"}]], k=kid&&kundeOf(kid), s=sid&&standortOf(sid), l=lid&&ladeparkOf(lid);
+const kette=(kid,sid,lid)=>{ const r=[["Kontakte",{v:"kunden"}]], k=kid&&kundeOf(kid), s=sid&&standortOf(sid), l=lid&&ladeparkOf(lid);
   if(k) r.push([k.name||"Kunde",{v:"kunde",id:k.id}]); if(s) r.push([s.name||"Standort",{v:"standort",id:s.id}]); if(l) r.push([l.name||"Ladepark",{v:"ladepark",id:l.id}]); return r; };
 function pfadVerlassen(){}
 function pfadTeile(){
@@ -1860,7 +1860,7 @@ function pfadTeile(){
   if(nav.v==="dsym") return [["Einstellungen",{v:"mehr"}],["Labor",{v:"labor"}]];
   if(nav.v==="vgetk") return [["Einstellungen",{v:"mehr"}],["Labor",{v:"labor"}]];   /* Datei-Symbole liegen im Labor */
   if(nav.v==="mldg") return [["Aufträge",{v:"auftraege"}]];
-  if(nav.v==="anl"||nav.v==="masch"){ const ortId=nav.v==="anl"?nav.id:((DB.anlagen.get(nav.id)||{}).ortId||""), o=anOrtInfo(ortId), K=[["Kunden",{v:"kunden"}]];
+  if(nav.v==="anl"||nav.v==="masch"){ const ortId=nav.v==="anl"?nav.id:((DB.anlagen.get(nav.id)||{}).ortId||""), o=anOrtInfo(ortId), K=[["Kontakte",{v:"kunden"}]];
     if(o.k) K.push([o.k.name,{v:"kunde",id:o.k.id}]); if(o.s) K.push([o.s.name||"Standort",{v:"standort",id:o.s.id}]); if(nav.v==="masch") K.push(["Anlagen",{v:"anl",id:ortId}]); return K; }
   if(MEHR_SUB[nav.v]) return [["Einstellungen",{v:"mehr"}]];
   return [];
@@ -2115,7 +2115,7 @@ function render(){ profilAnwenden(); setTimeout(()=>{ if(typeof kalPaneKlasse===
   else if(nav.v==="uebersicht"){ title="Statistik"; body=uebersichtView()+(SYNC_ON?"":`<p class="hint">Daten auf diesem Gerät – mit der Microsoft-Anbindung kommen die Daten aller Mitarbeiter dazu.</p>`); }
   else if(nav.v==="kalender"){ title=kalTitel(); body=kalenderView(); fab=["kalNeu","Termin","add"]; }
   else if(nav.v==="geraete"){ title="Messgeräte"; gerVorlagen(); body=geraeteView(); fab=canEdit({})?["gerNeu","Messgerät","add"]:null; }
-  else if(nav.v==="kunden"){ title="Kunden"; body=kundenView(); fab=canEdit({})?(kdSeg()==="kontakte"?["newKontakt","Kontakt","add"]:["newKunde","Kunde","add"]):null; }
+  else if(nav.v==="kunden"){ title="Kontakte"; body=kundenView(); fab=canEdit({})?["kdNeuWahl","Neu","add"]:null; }
   else if(nav.v==="bibliothek"){ title="Bibliothek"; body=bibliothekView(); }
   else if(nav.v==="produkte"){ title=nav.g&&nav.g!=="*"?nav.g:nav.ber?PD_SORTIMENT[nav.ber]:"Produkte"; body=produkteView(); fab=pdFab(); }
   else if(nav.v==="produkt"){ const p=pdVon(nav.id); if(!p&&!PD_VOLL){ pdLaden(); title="Produkt"; body=`<p class="meta" style="text-align:center;margin-top:32px">Die Produktdatenbank wird geladen …</p>`; } else if(!p){ nav={v:"produkte"}; return render(); } else { title=p.name; sub=[p.h,p.nr].filter(Boolean).join(" · "); body=produktView(p); } }
@@ -2741,10 +2741,11 @@ function locItem(kind,r){
 FDEF.kunden={std:{sort:"az"},sort:[["az","Name A–Z"],["za","Name Z–A"],["kdnr","Kundennummer"],["neu","Zuletzt angelegt"]],gruppen:[],liste:()=>kundenListe()};
 function kundenListe(){
   const q=query.toLowerCase(), H=v=>suPasst(q,v), so=fW("kunden","sort"), nm=(a,b)=>a.name.localeCompare(b.name,"de");
-  const ks=live("kunden").filter(k=>!q||suPasst(q,k.name,k.kdnr,k.ort,k.plz,k.strasse,k.ansprech,(k.kontakte||[]).map(x=>[x.name,x.tel]),k.tel,k.mail,standorteVon(k.id).map(s=>[s.name,s.ort,s.strasse])));
+  const ks=[...live("kunden"),...live("kontakte")].filter(k=>!q||suPasst(q,k.name,k.kdnr,k.ort,k.plz,k.strasse,k.ansprech,(k.kontakte||[]).map(x=>[x.name,x.tel]),k.tel,k.telefone,k.mail,k.notiz,standorteVon(k.id).map(s=>[s.name,s.ort,s.strasse])));
   ks.sort(so==="za"?(a,b)=>nm(b,a):so==="kdnr"?(a,b)=>String(a.kdnr||"~").localeCompare(String(b.kdnr||"~"),"de",{numeric:true})||nm(a,b):so==="neu"?(a,b)=>(b.created||0)-(a.created||0):nm);
-  if(!ks.length) return `<p class="meta">Kein Kunde gefunden.</p>`;
-  return so==="az"||so==="za"?abcListe(ks,k=>k.name,k=>locItem("kunden",k)):listOf(ks.map(k=>locItem("kunden",k)));
+  if(!ks.length) return `<p class="meta">Nichts gefunden.</p>`;
+  const z=k=>k.art==="kontakt"?kontaktZeile(k):locItem("kunden",k);
+  return so==="az"||so==="za"?abcListe(ks,k=>k.name,z):listOf(ks.map(z));
 }
 /* Doppelte Kunden: gleicher Name (ohne „Familie“, „GmbH“ usw., Groß-/Kleinschreibung, Satzzeichen). Zusammenführen nur für Admins. */
 const kNorm=s=>String(s||"").toLowerCase().replace(/\b(familie|fam|firma|fa|herrn?|frau|gmbh|ug|kg|ag|ohg|gbr|ek|e\.k)\b\.?/g,"").replace(/[^a-z0-9äöüß]/g,"");
@@ -2754,7 +2755,7 @@ function kDoppelt(){ const m=new Map(); live("kunden").forEach(k=>{ const n=kNor
 function kDoppeltKarte(){
   if(!ME.admin) return ""; const G=kDoppelt(); if(!G.length) return "";
   return `<div class="sec-lbl">Doppelte Kunden · ${G.length}</div>${listOf(G.map((g,i)=>`<div class="li" role="button" tabindex="0" data-act="kzGruppe" data-i="${i}"><span class="av">${icon("firma")}</span>
-    <span class="lt"><span class="h">${esc(g[0].name)}</span><span class="s">${g.length}× vorhanden · ${esc(g.map(k=>adrText(k)||k.ort||"ohne Adresse").join(" / "))}</span></span>${pill("open","Zusammenführen")}</div>`))}<div class="sec-lbl">Alle Kunden</div>`;
+    <span class="lt"><span class="h">${esc(g[0].name)}</span><span class="s">${g.length}× vorhanden · ${esc(g.map(k=>adrText(k)||k.ort||"ohne Adresse").join(" / "))}</span></span>${pill("open","Zusammenführen")}</div>`))}<div class="sec-lbl">Alle Kontakte</div>`;
 }
 let kzSatz=null;
 function kzDialog(L,behalten){
@@ -2788,19 +2789,14 @@ function kzAusfuehren(zid,wegIds){
     saveRec("standorte",bleibt); }
   return n;
 }
-/* Reiter „Kunden“ mit Umschalter „Kunden · Kontakte“ (Max 17.12.2026) – Kontakte: oft gebrauchte Nummern, die keine Kunden sind */
-const kdSeg=()=>META.kdSeg==="kontakte"?"kontakte":"kunden";
-const kdSegHtml=()=>`<div class="seg kd-seg" role="group"><button type="button" data-act="kdSegW" data-v="kunden" aria-pressed="${kdSeg()==="kunden"}">Kunden</button><button type="button" data-act="kdSegW" data-v="kontakte" aria-pressed="${kdSeg()==="kontakte"}">Kontakte</button></div>`;
-function kontakteListe(){ const q=query.toLowerCase(), L=live("kontakte").filter(k=>!q||suPasst(q,k.name,k.ort,k.mail,k.notiz,(k.kontakte||[]).map(x=>[x.name,x.tel]),k.tel,k.telefone)).sort((a,b)=>a.name.localeCompare(b.name,"de"));
-  if(!L.length) return q?`<p class="meta">Kein Kontakt gefunden.</p>`:`<div class="empty kt-leer">${icon("phone")}<h2>Noch keine Kontakte</h2><p>Nummern, die jeder mal braucht, aber keine Kunden sind – z. B. EDV, Hersteller-Support, Schlüsseldienst. Unten rechts „+ Kontakt“.</p></div>`;
-  return listOf(L.map(k=>{ const T=telefoneVon(k), tel=T[0]&&String(T[0].nr).replace(/[^\d+]/g,""), nT=T.length+kontakteVon(k).reduce((n,x)=>n+telefoneVon(x).length,0);
-    const sub=[T[0]&&T[0].nr,String(k.notiz||"").split("\n")[0]].filter(Boolean).join(" · ");
-    return `<div class="li kdk-z" role="button" tabindex="0" data-act="nav" data-v="kunde" data-id="${esc(k.id)}"><span class="av">${kdSym(k)}</span><span class="lt"><span class="h">${esc(k.name)}</span>${sub?`<span class="s">${esc(sub)}</span>`:""}</span>
-      ${tel?(nT>1?`<button type="button" class="sh-rk kdk-tel" data-act="kdAnruf" data-kind="kunden" data-r="${esc(k.id)}" aria-label="Anrufen">${icon("phone")}</button>`:`<a class="sh-rk kdk-tel" href="tel:${esc(tel)}" aria-label="Anrufen">${icon("phone")}</a>`):icon("chev")}</div>`; })); }
+/* Reiter „Kontakte“ (Max 17.12.2026): Kunden und Kontakte (oft gebrauchte Nummern, die keine Kunden sind) in EINER Liste – wie Lexware/sevdesk/HERO */
+function kontaktZeile(k){ const T=telefoneVon(k), tel=T[0]&&String(T[0].nr).replace(/[^\d+]/g,""), nT=T.length+kontakteVon(k).reduce((n,x)=>n+telefoneVon(x).length,0);
+  const sub=[T[0]&&T[0].nr,String(k.notiz||"").split("\n")[0]].filter(Boolean).join(" · ");
+  return `<div class="li kdk-z" role="button" tabindex="0" data-act="nav" data-v="kunde" data-id="${esc(k.id)}"><span class="av">${kdSym(k)}</span><span class="lt"><span class="h">${esc(k.name)}</span>${sub?`<span class="s">${esc(sub)}</span>`:""}</span>
+    ${tel?(nT>1?`<button type="button" class="sh-rk kdk-tel" data-act="kdAnruf" data-kind="kunden" data-r="${esc(k.id)}" aria-label="Anrufen">${icon("phone")}</button>`:`<a class="sh-rk kdk-tel" href="tel:${esc(tel)}" aria-label="Anrufen">${icon("phone")}</a>`):icon("chev")}</div>`; }
 function kundenView(){
-  if(kdSeg()==="kontakte") return `<div class="narrow">${searchBar("Name, Nummer",null)}${kdSegHtml()}<div id="res">${kontakteListe()}</div></div>`;
-  if(!live("kunden").length) return `<div class="empty">${icon("firma")}<h2>Noch keine Kunden</h2><p>Kunden aus den Apps EVSE, Baustelle und Gebäudetechnik erscheinen hier automatisch.</p></div>`;
-  return `<div class="narrow">${searchBar("Kunde, Ort, Kontakt",fKnopf("kunden"))}${kdSegHtml()}${query?"":kDoppeltKarte()}<div id="res">${kundenListe()}</div></div>`;
+  if(!live("kunden").length&&!live("kontakte").length) return `<div class="empty">${icon("firma")}<h2>Noch keine Kontakte</h2><p>Kunden aus den Apps EVSE, Baustelle und Gebäudetechnik erscheinen hier automatisch. Unten rechts „+ Neu“ legt einen Kunden oder Kontakt an.</p></div>`;
+  return `<div class="narrow">${searchBar("Name, Ort, Nummer",fKnopf("kunden"))}${query?"":kDoppeltKarte()}<div id="res">${kundenListe()}</div></div>`;
 }
 function bezugListen(kind,id,opt){
   const bs=live("baustellen").filter(b=>kind==="kunden"?b.kundeId===id:b.standortId===id).sort((a,b)=>bAktiv(b)-bAktiv(a));
@@ -3110,7 +3106,7 @@ function zurueck(){
   go({v:"start"});
 }
 
-document.addEventListener("input",ev=>{ if(ev.target.id==="q"){ query=ev.target.value; const r=$("#res"); if(r) r.innerHTML=SU_LISTE[nav.v]?SU_LISTE[nav.v]():nav.v==="bibliothek"?bibListe():nav.v==="auftraege"?vgListe():kdSeg()==="kontakte"?kontakteListe():kundenListe(); } });
+document.addEventListener("input",ev=>{ if(ev.target.id==="q"){ query=ev.target.value; const r=$("#res"); if(r) r.innerHTML=SU_LISTE[nav.v]?SU_LISTE[nav.v]():nav.v==="bibliothek"?bibListe():nav.v==="auftraege"?vgListe():kundenListe(); } });
 document.addEventListener("change",ev=>{
   if(ev.target&&ev.target.id==="gerDatei"){ if(ev.target.files[0]&&gerForm) gerFotoLaden(ev.target.files[0]); return; }
   const el=ev.target;
@@ -3156,7 +3152,7 @@ document.addEventListener("click",async ev=>{
   case "setTheme": theme=b.dataset.v; applyTheme(theme); b.parentElement.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c===b))); render(); return;
   case "newKunde": locDialog("kunden"); return;
   case "newKontakt": KD_NEU_KONTAKT=true; try{ locDialog("kunden"); }finally{ KD_NEU_KONTAKT=false; } return;
-  case "kdSegW": META.kdSeg=b.dataset.v; metaSave(); query=""; render(); return;
+  case "kdNeuWahl": iosMenu(b.getBoundingClientRect(),[{t:"Neuer Kunde",fn:()=>locDialog("kunden")},{t:"Neuer Kontakt (kein Kunde)",fn:()=>{ KD_NEU_KONTAKT=true; try{ locDialog("kunden"); }finally{ KD_NEU_KONTAKT=false; } }}]); return;
   case "newStandort": if(kdDarf()) locDialog("standorte",null,nav.id); return;
   case "bauNeu": { if(!canEdit({})) return; if(b.dataset.kind==="standorte"){ const st=standortOf(b.dataset.id); if(st) bauDialog(st.kundeId,st.id); } else bauDialog(b.dataset.id); return; }
   case "bauSave": bauSpeichern(); return;

@@ -442,7 +442,7 @@ const kbHandy=()=>typeof DESK!=="undefined"?!DESK.matches:typeof WIDE!=="undefin
 function kbLetzt(v){ try{ if(v) localStorage.setItem("irrgang_kb",v); return localStorage.getItem("irrgang_kb")||"kunden"; }catch(e){ return "kunden"; } }
 /* 1.66.0: „Produkte“ ist ein eigener Reiter – auf dem Handy als drittes Feld oben (Apps ohne Kunden-Reiter: Bibliothek | Produkte) */
 function kbSeg(v,ohneKunden){ if(!kbHandy()) return ""; kbLetzt(v);
-  return `<div class="kb-seg" role="group" aria-label="Anzeigen">${[...(ohneKunden?[]:[["kunden","Kunden"]]),["bibliothek","Bibliothek"],...(typeof produkteView==="function"?[["produkte","Produkte"]]:[])].map(([k,t])=>`<button type="button" data-act="nav" data-v="${k}" aria-pressed="${k===v}">${t}</button>`).join("")}</div>`; }
+  return `<div class="kb-seg" role="group" aria-label="Anzeigen">${[...(ohneKunden?[]:[["kunden","Kontakte"]]),["bibliothek","Bibliothek"],...(typeof produkteView==="function"?[["produkte","Produkte"]]:[])].map(([k,t])=>`<button type="button" data-act="nav" data-v="${k}" aria-pressed="${k===v}">${t}</button>`).join("")}</div>`; }
 /* Leiste: Bibliothek raus, „Kunden“ führt dorthin, wo man zuletzt war, und bleibt markiert */
 const kbLeiste=L=>(L=typeof leisteOrdnen==="function"?leisteOrdnen(L):L,kbHandy()?L.filter(d=>d[0]!=="bibliothek"&&d[0]!=="produkte").map(d=>d[0]==="kunden"?[["bibliothek","produkte"].includes(kbLetzt())?kbLetzt():"kunden",d[1],d[2],"kunden"]:d):L);
 const kbAktiv=a=>kbHandy()&&(a==="bibliothek"||a==="produkte")?"kunden":a;
