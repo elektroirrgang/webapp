@@ -86,11 +86,11 @@ async function bildSichern(bl,name){ const f=new File([bl],name||"Foto.jpg",{typ
   if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f],title:name}); }catch(e){} return; }
   saveFile(bl,name); }
 /* Foto groß ansehen mit Zoomen (zwei Finger, Doppeltipp, Mausrad) und Verschieben – eigene Ebene über allem */
-async function bildZoom(id){ const d=DB.dateien.get(id), u=await dateiUrl(id), bl=await dateiGet(id); if(!u) return; document.getElementById("bz")?.remove();
-  const w=document.createElement("div"); w.id="bz"; w.className="bz"; w.setAttribute("role","dialog"); w.setAttribute("aria-label",d?d.name:"Foto");
-  w.innerHTML=`<div class="bz-kopf"><button type="button" class="bz-k" data-bz="zu" aria-label="Schließen">${icon("close")}</button><b>${esc(d?d.name:"Foto")}</b><button type="button" class="bz-k" data-bz="teilen" aria-label="Herunterladen" title="Herunterladen">${icon("share")}</button></div><div class="bz-feld"><img src="${u}" alt="" draggable="false"></div>`;
+async function bildZoom(id){ const d=DB.dateien.get(id), u=await dateiUrl(id), bl=await dateiGet(id); if(!u) return; document.getElementById("bzoom")?.remove();
+  const w=document.createElement("div"); w.id="bzoom"; w.className="bzoom"; w.setAttribute("role","dialog"); w.setAttribute("aria-label",d?d.name:"Foto");
+  w.innerHTML=`<div class="bzoom-kopf"><button type="button" class="bzoom-k" data-bzoom="zu" aria-label="Schließen">${icon("close")}</button><b>${esc(d?d.name:"Foto")}</b><button type="button" class="bzoom-k" data-bzoom="teilen" aria-label="Herunterladen" title="Herunterladen">${icon("share")}</button></div><div class="bzoom-feld"><img src="${u}" alt="" draggable="false"></div>`;
   document.body.appendChild(w); requestAnimationFrame(()=>w.classList.add("da"));
-  const img=w.querySelector("img"), feld=w.querySelector(".bz-feld"); let sk=1, tx=0, ty=0; const P=new Map(); let start=null, letzterTipp=0;
+  const img=w.querySelector("img"), feld=w.querySelector(".bzoom-feld"); let sk=1, tx=0, ty=0; const P=new Map(); let start=null, letzterTipp=0;
   const setz=(glatt)=>{ sk=Math.max(1,Math.min(6,sk)); if(sk===1){ tx=0; ty=0; } img.style.transition=glatt?"transform .25s cubic-bezier(.2,.8,.2,1)":"none"; img.style.transform=`translate(${tx}px,${ty}px) scale(${sk})`; };
   const zoomUm=(f,cx,cy)=>{ const r=feld.getBoundingClientRect(), mx=cx-r.left-r.width/2, my=cy-r.top-r.height/2, alt=sk; sk=Math.max(1,Math.min(6,sk*f)); const k=sk/alt; tx=mx-(mx-tx)*k; ty=my-(my-ty)*k; };
   feld.addEventListener("pointerdown",e=>{ feld.setPointerCapture(e.pointerId); P.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -104,7 +104,7 @@ async function bildZoom(id){ const d=DB.dateien.get(id), u=await dateiUrl(id), b
   feld.addEventListener("wheel",e=>{ e.preventDefault(); zoomUm(Math.exp(-e.deltaY/300),e.clientX,e.clientY); setz(false); },{passive:false});
   const zu=()=>{ w.classList.remove("da"); setTimeout(()=>w.remove(),200); removeEventListener("keydown",taste,true); }, taste=e=>{ if(e.key==="Escape"){ e.stopPropagation(); zu(); } };
   addEventListener("keydown",taste,true);
-  w.addEventListener("click",e=>{ const b=e.target.closest("[data-bz]"); if(!b) return; e.stopPropagation(); if(b.dataset.bz==="zu") zu(); else if(bl) bildSichern(bl,d?d.name:"Foto.jpg"); }); }
+  w.addEventListener("click",e=>{ const b=e.target.closest("[data-bzoom]"); if(!b) return; e.stopPropagation(); if(b.dataset.bzoom==="zu") zu(); else if(bl) bildSichern(bl,d?d.name:"Foto.jpg"); }); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="bildZoom"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); bildZoom(b.dataset.id); },true);
 function ablageView(kind,r){
   const L=dateienVon(kind,r.id), bilder=L.filter(istBild), doks=L.filter(d=>!istBild(d));

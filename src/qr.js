@@ -29,7 +29,9 @@ function qrOeffnen(c,nochmal){ c=qrNorm(c); if(!c){ toast("Kein Irrgang-Aufklebe
   if(!nochmal&&SYNC_ON&&ME.signedIn&&typeof syncNow==="function"){ toast("Aufkleber wird gesucht …"); Promise.resolve(syncNow()).catch(()=>{}).then(()=>qrOeffnen(c,true)); return; }
   qrZuDlg(c); }
 /* Aufruf über die Info-Seite: …/echeck/#qr=NUMMER – nach der Anmeldung weiter */
-function qrStart(){ const m=location.hash.match(/qr=([0-9A-Za-z]{6})/); if(!m) return; QR_WARTET=m[1].toUpperCase(); if(/art=schrank/.test(location.hash)&&typeof SC_ART!=="undefined") SC_ART="schrank";
+function qrStart(){ const vt=location.hash.match(/vt=([^~&]+)~([^&]+)/);   /* aus der Übersicht: Verteiler ohne Aufkleber direkt öffnen (Max 17.12.2026) */
+  if(vt){ try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} const go2=()=>{ if(nav.v==="login"){ setTimeout(go2,400); return; } go({v:"vt",g:decodeURIComponent(vt[1]),id:decodeURIComponent(vt[2]),tab:"info"}); }; setTimeout(go2,0); return; }
+  const m=location.hash.match(/qr=([0-9A-Za-z]{6})/); if(!m) return; QR_WARTET=m[1].toUpperCase(); if(/art=schrank/.test(location.hash)&&typeof SC_ART!=="undefined") SC_ART="schrank";
   try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} qrNachLogin(); }
 function qrNachLogin(){ if(!QR_WARTET||nav.v==="login") return; const c=QR_WARTET; QR_WARTET=""; setTimeout(()=>qrOeffnen(c),0); }
 addEventListener("hashchange",qrStart);
