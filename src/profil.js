@@ -357,7 +357,7 @@ function einIosUmbau(){ const w=document.querySelector(".konto-s.ein-ios"); if(!
     else if(!li.querySelector(".schalter")) s.remove(); });
   w.querySelectorAll(".list").forEach(l=>{ if(!l.querySelector(".li")){ const p=l.previousElementSibling; if(p&&p.classList.contains("sec-lbl")) p.remove(); l.remove(); } });
   w.querySelectorAll(".sec-lbl").forEach(l=>{ if(EIN_OHNE.includes(l.textContent.trim())) l.classList.add("ein-ohne"); });
-  w.insertAdjacentHTML("afterbegin",`<label class="ein-such">${icon("search")}<input type="search" placeholder="Suchen" aria-label="Einstellungen durchsuchen" autocomplete="off"></label>`); }
+  w.insertAdjacentHTML("afterbegin",`<label class="search ein-such">${icon("search")}<input type="search" placeholder="Suchen" aria-label="Einstellungen durchsuchen" autocomplete="off"></label>`); }
 document.addEventListener("input",e=>{ const i=e.target; if(!i||!i.closest||!i.closest(".ein-such")) return; const q=i.value.trim().toLowerCase(), w=i.closest(".konto-s");
   w.querySelectorAll(".list").forEach(l=>{ let n=0; l.querySelectorAll(":scope>.li").forEach(li=>{ const an=!q||li.textContent.toLowerCase().includes(q); li.hidden=!an; if(an) n++; });
     l.hidden=!n; const p=l.previousElementSibling; if(p&&p.classList.contains("sec-lbl")) p.hidden=!n; });

@@ -369,3 +369,4 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - 1.97.602: Erinnerungen in „Für dich“, Kundenlogo in „Zuletzt geöffnet“, Standorte mit eigenem Symbol (Max 17.12.2026).
 - 1.97.603: Einstellungen am iPhone wie Apple-Einstellungen (Variante B, Max 17.12.2026).
 - 1.97.604: Konto-Zeile in den iPhone-Einstellungen zurück, Profil öffnet am iPhone als Blatt (Max 17.12.2026).
+- 1.97.605: iPhone-Einstellungen mit derselben Suchleiste und Gruppenfarbe wie der Rest der App (Max 17.12.2026).
