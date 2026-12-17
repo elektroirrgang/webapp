@@ -5615,6 +5615,18 @@ body.bb-in .bib-ios .bb-pfad{display:none!important}
 .bib-ios .bb-oraster.kat .bb-mk{max-width:none}.bib-ios .bb-oraster.kat .bb-mt{font-size:15px!important}.bib-ios .bb-oraster.kat .bb-m small{font-size:12px!important}
 .bbfb .ios-k{margin:0 6px -14px;font-size:13px;color:var(--on-sv)}.bbfb-w{font-weight:400;color:var(--on-sv)}
 .bbfb-null{justify-content:center!important;color:var(--primary);border:0;background:none;font:inherit;width:100%;cursor:pointer}
+/* Bibliothek am iPhone, Ansicht Liste und Kacheln (1.97.621, Max 17.12.2026): Liste wie Kontakte – Buchstabe klein und grau über einer grauen Gruppe; Kacheln zwei pro Reihe */
+.bib-ios .abc-gr{display:block!important;margin:0!important;padding:0!important;gap:0!important;min-height:0!important}
+.bib-ios .abc-b{position:static!important;color:var(--on-sv)!important;font-size:13px!important;font-weight:500!important;margin:16px 6px 6px!important;width:auto!important;height:auto!important;text-align:left!important;padding:0!important;line-height:1.2!important;min-height:0!important}
+.bib-ios .abc-gr:first-of-type .abc-b{margin-top:8px!important}.bib-ios .abc-l{margin:0!important;padding:0!important}
+.bib-ios .abc-l .list{background:var(--sc)!important;border-radius:18px!important;overflow:hidden;gap:0!important;display:flex!important;flex-direction:column;padding:0!important}
+.bib-ios .abc-l .li{background:transparent!important;border-radius:0!important;margin:0!important;box-shadow:none!important;padding:10px 12px!important;min-height:60px}
+.bib-ios .abc-l .li+.li{border-top:1px solid color-mix(in srgb,var(--on-surface) 8%,transparent)!important}
+.bib-ios .abc-l .li .h{font-size:16px!important;font-weight:500!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.bib-ios .abc-l .li .s{font-size:13.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.bib-ios .abc-l .li .av{width:40px!important;height:40px!important}.bib-ios .abc-l .li .lt{min-width:0}
+.bib-ios .bib-raster{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}.bib-ios .bib-k .bib-kt b{font-size:14px}.bib-ios .bib-k .bib-kt small{font-size:12px}
+.bib-ios{padding-bottom:150px}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
