@@ -4948,6 +4948,26 @@ html.hat-sbleiste::after{display:none!important}
 .vgd.ios-form .ios-hin .vgd-hin:not(:empty)+.ios-hin0{display:none}
 .vgd.ios-form .ios-chips{padding:12px}.vgd.ios-form .ios-chips .vgd-et{display:flex;flex-wrap:wrap;gap:8px}
 
+/* iPhone-Blätter „Startseite anpassen“ und „Wetter“ (Max 17.12.2026) */
+.sh-ios .sh-ir{gap:12px;background:var(--dock,#2A2A2D);position:relative}
+.sh-ios .sh-ir.zieht{z-index:2;box-shadow:0 8px 24px rgba(0,0,0,.35);background:color-mix(in srgb,var(--on-surface) 8%,var(--dock,#2A2A2D));border-radius:14px}
+.sh-ios .sh-ir.aus .ios-pn b{color:var(--on-sv)}
+.sh-ios .sh-ig{flex:none;width:36px;height:36px;margin-left:-8px;display:grid;place-items:center;color:var(--on-sv);touch-action:none;cursor:grab}
+.sh-ios .sh-ig .ic{width:22px;height:22px}
+.sh-ios .sh-ir .schalter{margin-left:auto}
+.sh-ios .sh-std{justify-content:center;border:0;background:none;color:var(--primary);font:inherit;font-weight:600;width:100%}
+.wv-ios .wv-band{padding:12px 10px}.wv-ios .wv-std{scrollbar-width:none}.wv-ios .wv-std::-webkit-scrollbar{display:none}
+.wv-ios .wv-h{background:none;width:54px}.wv-ios .wv-h.nass{background:color-mix(in srgb,#3b82f6 14%,transparent)}
+.wv-ios .wv-zeile{border:0;background:none;color:inherit;font:inherit;text-align:left;width:100%;display:grid;grid-template-columns:1fr 28px 34px 64px 34px;align-items:center;gap:8px;min-height:62px}
+.wv-ios .wv-zeile.an{background:color-mix(in srgb,var(--on-surface) 8%,transparent)}
+.wv-ios .wv-zt{display:flex;flex-direction:column;min-width:0}.wv-ios .wv-zt b{font-size:16px;font-weight:600}.wv-ios .wv-zt small{font-size:12.5px;color:var(--on-sv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wv-ios .wv-stark{color:var(--primary);font-weight:600}
+.wv-ios .wv-zeile .w-ic{width:26px;height:26px}
+.wv-ios .wv-lo{color:var(--on-sv);text-align:right}.wv-ios .wv-hi{font-weight:600}
+.wv-ios .wv-bal{position:relative;height:5px;border-radius:3px;background:color-mix(in srgb,var(--on-surface) 12%,transparent)}
+.wv-ios .wv-bal i{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#60a5fa,#facc15 60%,#fb923c)}
+.wv-ios .wv-link{color:inherit;text-decoration:none;justify-content:space-between}.wv-ios .wv-link .ic{width:20px;height:20px;color:var(--on-sv)}
+
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
 /* Seite „Gerätekatalog-Bilder“ im Labor */
