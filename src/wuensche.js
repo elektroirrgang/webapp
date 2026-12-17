@@ -263,3 +263,15 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   const w=DB.wuensche&&DB.wuensche.get(b.dataset.id); if(!w) return;
   if(a==="wubAuf"){ closeOverlays(); setTimeout(()=>wuAnsehen(w),280); return; }
   wuDaumenSetzen(w,a==="wubUp"?"up":"down"); const z=b.closest(".wub-st"); if(z) z.outerHTML=wuDaumen(w); },true);
+/* ===== „Was als Nächstes kommt“ (Fahrplan, Max 17.12.2026) – ersetzt „Wie weit sind die Apps?“ =====
+   Pflegt sich selbst: alle Wünsche/Fehler mit Status „In Arbeit“ oder „Geplant“ (setzt der Entwickler in der Wunsch-Verwaltung). Umgesetzt → fällt raus. */
+const wuFahrplan=()=>wuAlle().filter(w=>["arbeit","geplant"].includes(w.status)).sort((a,b)=>(a.status==="arbeit"?0:1)-(b.status==="arbeit"?0:1)||(wuStimmen(b)-wuGegen(b))-(wuStimmen(a)-wuGegen(a)));
+function fahrplanZeile(){ if(!DB.wuensche) return ""; const L=wuFahrplan(); if(!L.length) return "";
+  return `<div class="li" role="button" tabindex="0" data-act="fahrplanAuf"><span class="av">${icon("labVerlauf")}</span><span class="lt"><span class="h">Was als Nächstes kommt</span><span class="s">${L.length} ${L.length===1?"Punkt":"Punkte"} geplant oder in Arbeit</span></span>${icon("chev")}</div>`; }
+function fahrplanAuf(){ const L=wuFahrplan(), F={arbeit:["In Arbeit","#F2B705"],geplant:["Geplant","#4285F4"]};
+  dialog("Was als Nächstes kommt",`<div class="zl-w">${typeof zlHtml==="function"?zlHtml(L.map((w,i)=>({t:w.titel,s:`${F[w.status][0]} · ${w.art==="fehler"?"gemeldet":"gewünscht"} von ${wuName(w.von)}`,farbe:F[w.status][1],attr:`data-act="fahrplanZ" data-i="${i}"`}))):""}<p class="zl-fuss">Kommt aus euren Wünschen – was umgesetzt ist, steht danach unter „Neu in der App“.</p></div>`,
+    `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Fertig</button>`,{blatt:true}); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="fahrplanAuf"],[data-act="fahrplanZ"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
+  if(b.dataset.act==="fahrplanAuf"){ fahrplanAuf(); return; }
+  const w=wuFahrplan()[+b.dataset.i]; if(!w||typeof zlDetail!=="function") return; const F={arbeit:["In Arbeit","#F2B705"],geplant:["Geplant","#4285F4"]}[w.status];
+  zlDetail(w.titel,`<p class="zl-st"><i style="background:${F[1]}"></i>${F[0]} · ${wuStimmen(w)} dafür</p>${w.text?`<p>${esc(w.text)}</p>`:""}${w.antwort?`<p><em>Antwort:</em> ${esc(w.antwort)}</p>`:""}<p class="zl-meta">${w.art==="fehler"?"Gemeldet":"Gewünscht"} von ${esc(wuName(w.von))}</p>`,fahrplanAuf); },true);
