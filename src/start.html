@@ -2739,10 +2739,11 @@ function locItem(kind,r){
   return `<div class="li" role="button" tabindex="0" data-act="nav" data-v="${kind==="kunden"?"kunde":"standort"}" data-id="${esc(r.id)}"><span class="av">${(kind==="kunden"?kdSym(r):icon("ort"))}</span>
     <span class="lt"><span class="h">${esc(r.name)}</span>${sub?`<span class="s">${esc(sub)}</span>`:""}${pills?`<span class="st">${pills}</span>`:""}</span>${icon("chev")}</div>`;
 }
-FDEF.kunden={std:{sort:"az"},sort:[["az","Name A–Z"],["za","Name Z–A"],["kdnr","Kundennummer"],["neu","Zuletzt angelegt"]],gruppen:[],liste:()=>kundenListe()};
+FDEF.kunden={std:{sort:"az",mm:"alle"},sort:[["az","Name A–Z"],["za","Name Z–A"],["kdnr","Kundennummer"],["neu","Zuletzt angelegt"]],get gruppen(){ return typeof kdMmGruppe==="function"?kdMmGruppe():[]; },get ohne(){ return typeof kdMmAn==="function"&&kdMmAn()?[]:["mm"]; },liste:()=>kundenListe()};
 function kundenListe(){
   const q=query.toLowerCase(), H=v=>suPasst(q,v), so=fW("kunden","sort"), nm=(a,b)=>a.name.localeCompare(b.name,"de");
-  const ks=[...live("kunden"),...live("kontakte")].filter(k=>!q||suPasst(q,k.name,k.kdnr,k.ort,k.plz,k.strasse,k.ansprech,(k.kontakte||[]).map(x=>[x.name,x.tel]),k.tel,k.telefone,k.mail,k.notiz,standorteVon(k.id).map(s=>[s.name,s.ort,s.strasse])));
+  const MM=typeof kdMmAn==="function"&&kdMmAn()?kdMmKarte():null, mm=MM?fW("kunden","mm"):"alle";   /* Merkmale im Hintergrund (Labor-Schalter) – nur Filter und Suche */
+  const ks=[...live("kunden"),...live("kontakte")].filter(k=>(mm==="alle"||(MM.get(k.id)||new Set()).has(mm))&&(!q||suPasst(q,k.name,k.kdnr,k.ort,k.plz,k.strasse,k.ansprech,(k.kontakte||[]).map(x=>[x.name,x.tel]),k.tel,k.telefone,k.mail,k.notiz,standorteVon(k.id).map(s=>[s.name,s.ort,s.strasse]),MM?[...(MM.get(k.id)||[])].map(x=>KD_MM_T[x]):"")));
   ks.sort(so==="za"?(a,b)=>nm(b,a):so==="kdnr"?(a,b)=>String(a.kdnr||"~").localeCompare(String(b.kdnr||"~"),"de",{numeric:true})||nm(a,b):so==="neu"?(a,b)=>(b.created||0)-(a.created||0):nm);
   if(!ks.length) return `<p class="meta">Nichts gefunden.</p>`;
   const z=k=>k.art==="kontakt"?kontaktZeile(k):locItem("kunden",k);

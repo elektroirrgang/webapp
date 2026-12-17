@@ -96,3 +96,24 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.clo
   if(a==="kvArtW"){ const d=document.getElementById("dlg"), h=d.querySelector('[data-f="kvArt"]'); if(h) h.value=b.dataset.v; b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); return; }
 },true);
 document.addEventListener("change",ev=>{ if(ev.target&&ev.target.matches&&ev.target.matches('[data-f="kvWann"]')) kvWannAnwenden(); });
+/* Merkmale (Tags) im Hintergrund (Max 17.12.2026): werden aus vorhandenen Daten abgeleitet, nie von Hand gepflegt und am Kunden NICHT angezeigt.
+   Nur zum Filtern und Suchen in „Kontakte“. Test-Schalter im Labor („Funktionen für alle“ › Nur für mich): fn_test_kdMerkmale. Elio/KI kommt später über nexilo. */
+const KD_MM=[["wallbox","Wallbox"],["knx","KNX"],["verteiler","Verteiler erfasst"],["pruefung","Prüfung fällig"],["offen","Offener Auftrag"],["erinnerung","Offene Erinnerung"],["stamm","Stammkunde"],["neu","Neukunde"],["privat","Privat"],["gewerbe","Gewerbe"],["industrie","Industrie"],["kontakt","Kontakt (kein Kunde)"]];
+const KD_MM_T=Object.fromEntries(KD_MM);
+const kdMmAn=()=>typeof fnTestAn==="function"&&fnTestAn("kdMerkmale");
+let KD_MM_C=null;
+function kdMmKarte(){ if(KD_MM_C&&Date.now()-KD_MM_C.t<3000) return KD_MM_C.m; const m=new Map(), add=(id,x)=>{ if(!id) return; if(!m.has(id)) m.set(id,new Set()); m.get(id).add(x); };
+  const ortK=new Map(); live("standorte").forEach(s=>ortK.set(s.id,s.kundeId)); const kVonOrt=o=>String(o||"").startsWith("k:")?String(o).slice(2):ortK.get(o);
+  const h=kvHeute(), in90=kvPlus(90), vorJahr=Date.now()-365*864e5, Z=new Map(), zaehl=(id,ts)=>{ if(id&&ts>=vorJahr) Z.set(id,(Z.get(id)||0)+1); };
+  [...live("kunden"),...live("kontakte")].forEach(k=>{ const a=typeof kdArt==="function"?kdArt(k):""; if(KD_MM_T[a]) add(k.id,a); if((k.created||0)>=Date.now()-90*864e5&&k.art!=="kontakt") add(k.id,"neu"); });
+  live("pruefungen").forEach(p=>{ add(p.kundeId,"wallbox"); zaehl(p.kundeId,p.created||0); });
+  if(typeof faellig==="function") faellig().forEach(p=>{ if(p.a.naechste<=in90) add(p.kundeId,"pruefung"); });
+  if(DB.gebaeude) live("gebaeude").forEach(g=>{ const kid=kVonOrt(g.ortId); if(g.knx&&(g.knx.geraete||[]).length) add(kid,"knx"); if((g.verteiler||[]).length) add(kid,"verteiler"); });
+  if(DB.anlagen&&typeof anFaellig==="function") live("anlagen").forEach(a=>{ try{ const f=anFaellig(a); if(f&&f.kl&&f.kl!=="ok") add(kVonOrt(a.ortId),"pruefung"); }catch(e){} });
+  live("vorgaenge").filter(v=>v.typ!=="meldung").forEach(v=>{ zaehl(v.kundeId,v.created||0); if(!v.abgelehnt&&!v.rahmen&&(typeof vgZu==="function"?!vgZu(v):!(v.s&&v.s.ausgefuehrt)&&!v.erledigt)) add(v.kundeId,"offen"); });
+  live("baustellen").forEach(b=>zaehl(b.kundeId,b.created||0));
+  if(kvDa()) live("kverlauf").forEach(e=>{ if(e.erin&&e.erin.am&&!e.erin.erledigt) add(e.kundeId,"erinnerung"); });
+  Z.forEach((n,id)=>{ if(n>=5) add(id,"stamm"); });
+  KD_MM_C={t:Date.now(),m}; return m; }
+const kdMm=k=>kdMmAn()?[...(kdMmKarte().get(k.id)||[])]:[];
+function kdMmGruppe(){ return kdMmAn()?[{k:"mm",t:"Merkmal",opts:[["alle","Alle"],...KD_MM]}]:[]; }
