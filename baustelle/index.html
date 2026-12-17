@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.535">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.536">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -5148,6 +5148,9 @@ html:has(#sc.sc-ios)::after,html:has(#sc.sc-ios) #sbleiste{opacity:0!important}
 #sc.sc-ios .sc-gr .sc-li+.sc-li::before{content:"";position:absolute;left:68px;right:16px;top:0;border-top:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
 #sc.sc-ios .sc-li .sc-kt b{font-weight:600}
 #sc.sc-ios.sc-ohne .sc-cam{outline:0}
+/* Scanner-Blatt iPhone: feste Höhe – beim Umschalten auf „Code eintippen“ springt nichts (Max 17.12.2026) */
+#sc.sc-ios .sc-blatt{top:calc(env(safe-area-inset-top,0px) + 44px);max-height:none}
+#sc.sc-ios .sc-ak[aria-pressed="true"]{background:color-mix(in srgb,var(--on-surface) 12%,var(--dock,#2A2A2D))}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
@@ -9779,7 +9782,7 @@ function scOeffnen(opt){ if(SC) scZu(); opt=opt||{}; if(typeof tipWeg==="functio
       setTimeout(runde,det?120:180); };
     runde();
   }catch(e){ if(cam.aus) return; el.classList.add("sc-ohne"); hin(/NotAllowed|Permission/i.test(e&&e.name||"")?"Kamera nicht erlaubt – Code eintippen":"Keine Kamera – Code eintippen"); scEingabe(true); } })(); }
-function scEingabe(an){ if(!SC) return; const e=SC.el.querySelector(".sc-ein"), n=SC.el.querySelector('[data-sc="nr"]'); e.hidden=!an; if(n) n.hidden=an; if(an) setTimeout(()=>SC&&SC.el.querySelector("#scNr").focus(),60); }
+function scEingabe(an){ if(!SC) return; const e=SC.el.querySelector(".sc-ein"), n=SC.el.querySelector('[data-sc="nr"]'); e.hidden=!an; if(n){ if(SC.el.classList.contains("sc-ios")) n.setAttribute("aria-pressed",String(an)); else n.hidden=an; }   /* iPhone: Knopf bleibt stehen, nichts verrutscht */ if(an) setTimeout(()=>SC&&SC.el.querySelector("#scNr").focus(),60); }
 function scNrOk(){ if(!SC) return; const c=scNorm(SC.el.querySelector("#scNr").value); if(!c){ const h=SC.el.querySelector("#scHin"); if(h) h.textContent="Der Code hat 6 Zeichen, z. B. 4K7 P2M"; return; } SC.el.querySelector("#scNr").blur(); scTreffer(c); }
 function scTreffer(c,roh){ if(!SC||SC.pause) return; SC.pause=true; SC.c=c; SC.roh=roh||""; if(navigator.vibrate) try{ navigator.vibrate(40); }catch(e){} else if(typeof navHaptik==="function") navHaptik();
   if(SC.devId&&!SC.liveAus) try{ localStorage.setItem(SC_CAM_LS,SC.devId); }catch(e){}
@@ -9801,7 +9804,7 @@ function scLos(c,T){ const f=SC&&SC.opt.aktion, art=SC&&SC.filter; if(!f) scMerk
 var SC_ART="vt";
 function scKlick(e){ const b=e.target.closest("[data-sc]"); if(!b||!SC) return; e.stopPropagation(); const a=b.dataset.sc;
   if(a==="zu") scZu();
-  else if(a==="nr") scEingabe(true);
+  else if(a==="nr") scEingabe(!(b.getAttribute("aria-pressed")==="true"));
   else if(a==="foto") scFoto();
   else if(a==="kam"){ if(SC.wechsel) SC.wechsel(); }
   else if(a==="fotoLive"){ SC.liveAus=true; try{ SC.st&&SC.st.getTracks().forEach(t=>t.stop()); }catch(x){} SC.st=null; SC.el.classList.add("sc-fotom"); const h=SC.el.querySelector("#scHin"); if(h) h.textContent="Aus 20–30 cm – der Aufkleber muss nicht bildfüllend sein"; scFoto(); }
@@ -19982,7 +19985,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.535 · 17.12.2026";
+const APP_VERSION="1.97.536 · 17.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};

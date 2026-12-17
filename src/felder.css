@@ -3570,3 +3570,6 @@ html:has(#sc.sc-ios)::after,html:has(#sc.sc-ios) #sbleiste{opacity:0!important}
 #sc.sc-ios .sc-gr .sc-li+.sc-li::before{content:"";position:absolute;left:68px;right:16px;top:0;border-top:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
 #sc.sc-ios .sc-li .sc-kt b{font-weight:600}
 #sc.sc-ios.sc-ohne .sc-cam{outline:0}
+/* Scanner-Blatt iPhone: feste Höhe – beim Umschalten auf „Code eintippen“ springt nichts (Max 17.12.2026) */
+#sc.sc-ios .sc-blatt{top:calc(env(safe-area-inset-top,0px) + 44px);max-height:none}
+#sc.sc-ios .sc-ak[aria-pressed="true"]{background:color-mix(in srgb,var(--on-surface) 12%,var(--dock,#2A2A2D))}
