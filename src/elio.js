@@ -3509,9 +3509,12 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   /* Leiste unten (Max 17.12.2026, Variante B): steht auf gleicher Höhe wie der schwebende Knopf rechts (Elio bzw. System-„+“), genauso hoch,
      und reicht vom linken Rand bis kurz vor den Knopf – nichts wird verdeckt, nichts verschiebt sich. Ohne Knopf: Handy über dem Dock wie bisher,
      am PC/iPad unten rechts an der Stelle, wo sonst der Knopf sitzt. */
-  const SNACK_P=["bottom","left","right","top","width","max-width","min-height","transform","margin","border-radius","padding"];
+  const SNACK_P=["bottom","left","right","top","width","max-width","min-height","transform","margin","border-radius","padding","z-index"];
   function elioSnackPlatz(){ const t=document.getElementById("toast"); if(!t) return; SNACK_P.forEach(k=>t.style.removeProperty(k)); if(t.hidden) return;
     const W=innerWidth, H=innerHeight, set=(k,v)=>t.style.setProperty(k,v,"important"); let f=null;
+    /* Blatt offen (iPhone): Leiste unten über dem Blatt, volle Breite – der schwebende Knopf liegt ja dahinter (Max 17.12.2026) */
+    if(document.querySelector("#dlg.blatt:not([hidden]),.blatt2")){ set("margin","0"); set("transform","none"); set("top","auto"); set("left","16px"); set("right","16px"); set("max-width","none"); set("width","auto");
+      const fu=document.querySelector("#dlg.blatt .vgb-fuss:not(:empty)"), unten=fu?Math.max(0,H-fu.getBoundingClientRect().top)+8:24; set("bottom",`calc(${unten}px + env(safe-area-inset-bottom,0px))`); set("z-index","60"); return; }
     document.querySelectorAll("#elio-root .elio-fab, #fab, .fab").forEach(x=>{ if(!x.getClientRects().length) return; const cs=getComputedStyle(x); if(cs.visibility==="hidden"||cs.display==="none"||+cs.opacity===0) return;
       const b=x.getBoundingClientRect(); if(b.width<20||b.left<W/2||b.top>H||b.bottom<H*.5) return; if(!f||b.bottom>f.bottom) f=b; });
     /* linker Rand: am PC neben der Seitenleiste, sonst Sicherheitsabstand */

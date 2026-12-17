@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.578">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.579">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -4994,6 +4994,45 @@ html:has(#sc.sc-ios)::after,html:has(#sc.sc-ios) #sbleiste{opacity:0!important}
 #txtR:focus-visible .txt-knopf{box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 40%,transparent),0 1px 4px rgba(0,0,0,.3)}
 .txt-name{margin:-6px 0 0;text-align:center;font-size:15px;font-weight:600;color:var(--on-surface)}
 .txt-hin{margin:-10px 6px 0!important;text-align:center;font-size:13px}
+/* Aufträge am Handy (Max 17.12.2026): Liste nach Tagen, Zeilen oder Karte wie „Als Nächstes“ */
+.vh{display:flex;flex-direction:column;padding-bottom:96px}
+.vh-k{display:flex;justify-content:space-between;margin:18px 6px 6px;font-size:13px;color:var(--on-sv)}
+.vh-k:first-child{margin-top:6px}
+.vh-g{background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px;overflow:hidden}
+.vh-r{position:relative;display:flex;align-items:center;gap:12px;min-height:62px;padding:10px 12px 10px 16px;cursor:pointer}
+.vh-r+.vh-r::before{content:"";position:absolute;left:38px;right:0;top:0;border-top:1px solid color-mix(in srgb,var(--on-surface) 10%,transparent)}
+.vh-r:active{background:color-mix(in srgb,var(--on-surface) 6%,transparent)}
+.vh-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.vh-t b{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vh-t>span{font-size:13px;color:var(--on-sv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vh-z{flex:none;font-size:13px;color:var(--on-sv);text-align:right;max-width:110px}
+.vh-r>.ic{flex:none;width:20px;height:20px;color:var(--on-sv);opacity:.6}
+.vh-not{display:inline-block;font-style:normal;font-size:11px;font-weight:700;line-height:16px;color:#fff;background:#C8102E;border-radius:6px;padding:0 6px;margin-right:6px;vertical-align:2px}
+.vh .vh-karte{margin:0 0 10px;background:var(--blatt-grp)}
+.vh-leer{margin:24px 6px}
+/* Vorgang als Blatt */
+.vgb .vgb-st{display:flex;gap:4px;margin:-6px 0 -8px}
+.vgb .vgb-st button{flex:1;min-width:0;border:0;background:none;padding:0;display:flex;flex-direction:column;gap:6px;color:var(--on-sv);font:inherit;font-size:11px;cursor:pointer}
+.vgb .vgb-st i{display:block;height:4px;border-radius:2px;background:color-mix(in srgb,var(--on-surface) 15%,transparent)}
+.vgb .vgb-st button.ok i{background:var(--on-surface)}.vgb .vgb-st button.jetzt span{color:var(--on-surface);font-weight:700}
+.vgb .vgb-st span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vgb .vgb-karte{margin:0;background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
+.vgb .ios-k{margin:0 6px -14px;font-size:13px;color:var(--on-sv)}.vgb .ios-fuss{margin:-14px 6px 0;font-size:13px;color:var(--on-sv)}
+.vgb .ios-v{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--on-sv)}.vgb .ios-v b{font-weight:400}.vgb .ios-v .ic{width:18px;height:18px;opacity:.6}
+.vgb a.ios-r,.vgb button.ios-r{text-decoration:none;color:var(--on-surface)}
+.vgb .vgb-p{width:28px;height:28px;font-size:11px;margin-left:-6px;outline:2px solid var(--blatt-grp)}
+.vgb .vgb-txt{padding:12px 16px;font-size:16px;line-height:1.45;color:var(--on-surface)}.vgb .vgb-txt p{margin:0;white-space:pre-wrap}.vgb .vgb-txt ul{margin:6px 0 0;padding-left:20px}
+.vgb .vgb-kf{display:flex;align-items:center;justify-content:space-between;margin-bottom:-18px!important}
+.vgb .vgb-kf .ab-btns{display:flex;gap:6px}
+.vgb .vgb-notiz{gap:8px;padding-right:6px}.vgb .vgb-notiz input{flex:1;min-width:0;height:50px;border:0;background:none;font:inherit;font-size:17px;color:var(--on-surface);outline:none}
+.vgb .vgb-senden{width:38px;height:38px;border:0;border-radius:50%;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;flex:none}.vgb .vgb-senden .ic{width:18px;height:18px}
+.vgb .vgb-vv{padding:12px 16px;margin-top:-12px}
+.vgb .vgb-fuss{position:sticky;bottom:0;display:flex;justify-content:center;padding:8px 0 4px;background:linear-gradient(transparent,var(--surface,#131314) 40%)}
+.vgb .vgb-fuss:empty{display:none}
+.vgb .vgb-weiter{width:100%;height:54px;border:0;border-radius:27px;background:#C8102E;color:#fff;font:inherit;font-size:17px;font-weight:800}
+.vgb .vgb-weiter.hell{background:var(--blatt-grp);color:var(--primary);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
+.vgb .vgb-warte{padding:14px;font-size:14px;color:var(--on-sv)}
+#dlg.blatt .bl-kopf .vgb-mehr{justify-self:end}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
@@ -8073,7 +8112,7 @@ const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen
 /* V3: „Fällig“ steht nicht in der Leiste (über die Start-Kacheln) – deshalb auch nicht in „Reihenfolge der Leiste“ / „Start mit“ */
 const topdest=()=>TOPDEST.filter(d=>d[0]!=="faellig"&&((d[0]!=="katalog"&&d[0]!=="produkte")||DESK.matches));
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.578 · 17.12.2026";
+const APP_VERSION="1.97.579 · 17.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -26089,9 +26128,12 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
   /* Leiste unten (Max 17.12.2026, Variante B): steht auf gleicher Höhe wie der schwebende Knopf rechts (Elio bzw. System-„+“), genauso hoch,
      und reicht vom linken Rand bis kurz vor den Knopf – nichts wird verdeckt, nichts verschiebt sich. Ohne Knopf: Handy über dem Dock wie bisher,
      am PC/iPad unten rechts an der Stelle, wo sonst der Knopf sitzt. */
-  const SNACK_P=["bottom","left","right","top","width","max-width","min-height","transform","margin","border-radius","padding"];
+  const SNACK_P=["bottom","left","right","top","width","max-width","min-height","transform","margin","border-radius","padding","z-index"];
   function elioSnackPlatz(){ const t=document.getElementById("toast"); if(!t) return; SNACK_P.forEach(k=>t.style.removeProperty(k)); if(t.hidden) return;
     const W=innerWidth, H=innerHeight, set=(k,v)=>t.style.setProperty(k,v,"important"); let f=null;
+    /* Blatt offen (iPhone): Leiste unten über dem Blatt, volle Breite – der schwebende Knopf liegt ja dahinter (Max 17.12.2026) */
+    if(document.querySelector("#dlg.blatt:not([hidden]),.blatt2")){ set("margin","0"); set("transform","none"); set("top","auto"); set("left","16px"); set("right","16px"); set("max-width","none"); set("width","auto");
+      const fu=document.querySelector("#dlg.blatt .vgb-fuss:not(:empty)"), unten=fu?Math.max(0,H-fu.getBoundingClientRect().top)+8:24; set("bottom",`calc(${unten}px + env(safe-area-inset-bottom,0px))`); set("z-index","60"); return; }
     document.querySelectorAll("#elio-root .elio-fab, #fab, .fab").forEach(x=>{ if(!x.getClientRects().length) return; const cs=getComputedStyle(x); if(cs.visibility==="hidden"||cs.display==="none"||+cs.opacity===0) return;
       const b=x.getBoundingClientRect(); if(b.width<20||b.left<W/2||b.top>H||b.bottom<H*.5) return; if(!f||b.bottom>f.bottom) f=b; });
     /* linker Rand: am PC neben der Seitenleiste, sonst Sicherheitsabstand */

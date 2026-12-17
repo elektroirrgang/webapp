@@ -10,7 +10,7 @@ function dlgBlatt(opt){ const d=$("#dlg"); if(!d) return; d.classList.remove("ta
   blattSperre(ja); if(!ja){ d.classList.remove("ios-auto"); return; } const h=d.querySelector(":scope>h2"); if(!h||d.querySelector(":scope>.bl-kopf")) return;
   const haupt=dlgHaupt();
   h.insertAdjacentHTML("beforebegin",`<div class="bl-kopf"><span class="bl-griff"></span><button type="button" class="bl-x" data-act="cancel" aria-label="Schließen">${icon("close")}</button><b>${esc(h.textContent)}</b>${haupt?`<button type="button" class="bl-ok" data-act="dlgHaupt" aria-label="${esc(haupt.textContent.trim())}" title="${esc(haupt.textContent.trim())}">${icon("check")}</button>`:"<span></span>"}</div>`);
-  dlgBlattDa(); dlgBereit(); blattZiehen(d,()=>closeOverlays()); blattAuto(d); const da=d.querySelector(":scope>.da"); if(da&&!da._blBeob){ da._blBeob=new MutationObserver(()=>dlgBlattDa()); da._blBeob.observe(da,{childList:true}); } }
+  dlgBlattDa(); dlgBereit(); blattZiehen(d,()=>closeOverlays()); blattAuto(d); if(window.elioSnackPlatz) requestAnimationFrame(window.elioSnackPlatz); const da=d.querySelector(":scope>.da"); if(da&&!da._blBeob){ da._blBeob=new MutationObserver(()=>dlgBlattDa()); da._blBeob.observe(da,{childList:true}); } }
 /* Alte Formulare im Blatt automatisch als Irrgang-Blatt (Max 17.12.2026: „1–7 alle“): aufeinanderfolgende Felder werden zu einer Gruppe
    (Dock-Fläche, Kontur, Trennlinien), Beschriftung klein oben, Listen als Gruppe, 22 pt zwischen Gruppen. Eigene iOS-Formulare (.ios-form/.ios-grp) bleiben unberührt.
    Felder, die später dazukommen (z. B. „Weitere Nummer“, Kundenart umschalten), werden über einen Beobachter nachgezogen. */
