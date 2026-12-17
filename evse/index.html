@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.534">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.535">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -3018,6 +3018,7 @@ body.sc-offen{overflow:hidden}
 .sc-ein input:focus{background:var(--sc-highest)}
 .sc-ok{height:48px;padding:0 20px;border:0;border-radius:24px;background:var(--fab);color:#fff;font:700 15px var(--font);cursor:pointer}
 .sc-lbl{font-weight:800;color:var(--primary);margin:14px 4px 8px}
+.sc-gr{display:contents}
 .sc-li{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;padding:10px 12px;border-radius:18px;background:var(--sc);color:var(--on-surface);margin-bottom:8px;font-family:var(--font);cursor:pointer}
 .sc-li .sc-av{width:40px;height:40px}.sc-li b{font-size:15px}.sc-li small{font-size:13px}
 .sc-leer{margin:14px 4px 4px;color:var(--on-sv);font-size:14px}
@@ -4687,6 +4688,25 @@ html.hat-sbleiste::after{display:none!important}
 .wv-ios .wv-band{position:relative}.wv-ios .wv-std{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
 /* iPhone (Max 17.12.2026): Elio-Knopf und „+“ über dem Dock bekommen die Kontur des Docks – Farbe bleibt */
 html.elio-iphone body .elio-fab,html.elio-iphone body.has-nav .fab,html.elio-iphone body .fab{outline:1px solid color-mix(in srgb,var(--on-surface) 14%,transparent)!important;outline-offset:-1px!important;box-shadow:0 6px 18px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.14)!important}
+
+/* Scanner auf dem iPhone als Irrgang-Blatt (Max 17.12.2026): Griff, rundes X links, Titel mittig, Abstand oben, Abdunklung bis in die Statusleiste, Gruppen mit Dock-Kontur */
+html:has(#sc.sc-ios)::after,html:has(#sc.sc-ios) #sbleiste{opacity:0!important}
+#sc.sc-ios .sc-scrim{background:rgba(0,0,0,.55)}
+#sc.sc-ios .sc-blatt{max-height:calc(100% - env(safe-area-inset-top,0px) - 44px);background:var(--surface,#131314);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;box-shadow:0 -10px 36px rgba(0,0,0,.4);border-radius:28px 28px 0 0;padding-left:16px;padding-right:16px}
+#sc.sc-ios .sc-griff{position:absolute;top:0;left:0;right:0;padding:8px 0 0;z-index:2}#sc.sc-ios .sc-griff i{width:36px;height:5px;background:color-mix(in srgb,var(--on-surface) 28%,transparent)}
+#sc.sc-ios .sc-kopf{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:22px 0 12px}
+#sc.sc-ios .sc-kopf b{grid-column:2;grid-row:1;text-align:center;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sc.sc-ios .sc-rk{grid-column:1;grid-row:1;width:44px;height:44px;background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314));outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
+#sc.sc-ios .sc-cam{border-radius:22px;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
+#sc.sc-ios .sc-ak,#sc.sc-ios .sc-ein input{height:50px;border-radius:25px;background:var(--dock,#2A2A2D);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;font-weight:600}
+#sc.sc-ios .sc-akt{margin-top:14px}
+#sc.sc-ios .sc-karte{background:var(--dock,#2A2A2D);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px}
+#sc.sc-ios .sc-lbl{font-weight:500;font-size:13px;color:var(--on-sv);margin:22px 4px 8px}
+#sc.sc-ios .sc-gr{display:block;border-radius:22px;background:var(--dock,#2A2A2D);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;overflow:hidden;margin-bottom:12px}
+#sc.sc-ios .sc-gr .sc-li{background:none;border-radius:0;margin:0;padding:10px 16px;position:relative}
+#sc.sc-ios .sc-gr .sc-li+.sc-li::before{content:"";position:absolute;left:68px;right:16px;top:0;border-top:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
+#sc.sc-ios .sc-li .sc-kt b{font-weight:600}
+#sc.sc-ios.sc-ohne .sc-cam{outline:0}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
@@ -7766,7 +7786,7 @@ const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen
 /* V3: „Fällig“ steht nicht in der Leiste (über die Start-Kacheln) – deshalb auch nicht in „Reihenfolge der Leiste“ / „Start mit“ */
 const topdest=()=>TOPDEST.filter(d=>d[0]!=="faellig"&&((d[0]!=="katalog"&&d[0]!=="produkte")||DESK.matches));
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.534 · 17.12.2026";
+const APP_VERSION="1.97.535 · 17.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -15154,7 +15174,7 @@ const scZuord=()=>!!(SC&&(SC.opt.treffer||SC.opt.aktion));
 function scListe(){ if(!SC) return; const box=SC.el.querySelector("#scListe"); if(!box) return;
   const f=SC.filter, L=scZuletzt().map(x=>{ let T=null; try{ T=scSuche(x.c); }catch(e){} if(!T||T.ic==="neu"||/^Aufkleber /.test(T.titel)) T={titel:x.titel,sub:x.sub,ic:x.ic}; return {...x,...T}; })
     .filter(x=>f==="alles"||x.ic===f);
-  box.innerHTML=L.length?`<div class="sc-lbl">${SC.el.classList.contains("sc-pc")?"Zuletzt geöffnet":"Zuletzt gescannt"}</div>${L.map(x=>`<button type="button" class="sc-li" data-sc="alt" data-c="${esc(x.c)}"><span class="sc-av">${scSvg(SC_IC[x.ic]&&x.ic!=="neu"?x.ic:"vt")}</span><span class="sc-kt"><b>${esc(x.titel||scZeig(x.c))}</b><small>${esc([x.sub,scWann(x.t)].filter(Boolean).join(" · "))}</small></span></button>`).join("")}`
+  box.innerHTML=L.length?`<div class="sc-lbl">${SC.el.classList.contains("sc-pc")?"Zuletzt geöffnet":"Zuletzt gescannt"}</div><div class="sc-gr">${L.map(x=>`<button type="button" class="sc-li" data-sc="alt" data-c="${esc(x.c)}"><span class="sc-av">${scSvg(SC_IC[x.ic]&&x.ic!=="neu"?x.ic:"vt")}</span><span class="sc-kt"><b>${esc(x.titel||scZeig(x.c))}</b><small>${esc([x.sub,scWann(x.t)].filter(Boolean).join(" · "))}</small></span></button>`).join("")}</div>`
     :`<p class="sc-leer">${f==="alles"?(SC.el.classList.contains("sc-pc")?"Hier erscheinen die zuletzt geöffneten Anlagen.":"Hier erscheinen die zuletzt gescannten Aufkleber."):f==="schrank"?"Noch kein Netzwerkschrank gescannt.":f==="wb"?"Noch keine Wallbox gescannt.":"Noch kein Verteiler gescannt."}</p>`; }
 function scZu(){ if(!SC) return; clearTimeout(SC.autoT); if(window.visualViewport){ visualViewport.removeEventListener("resize",scLage); visualViewport.removeEventListener("scroll",scLage); } removeEventListener("resize",scLage); document.removeEventListener("visibilitychange",scLage); const cam=SC; SC=null; cam.aus=true; try{ const b=cam.el.querySelector(".sc-bild"); if(b&&b.src) URL.revokeObjectURL(b.src); }catch(e){} try{ cam.st&&cam.st.getTracks().forEach(t=>t.stop()); }catch(e){}
   removeEventListener("keydown",scTaste); document.body.classList.remove("sc-offen"); cam.el.classList.add("sc-weg"); setTimeout(()=>cam.el.remove(),220); }
@@ -15202,7 +15222,7 @@ function scLage(){ if(!SC) return; const v=window.visualViewport, e=SC.el; if(!v
 function scOeffnen(opt){ if(SC) scZu(); opt=opt||{}; if(typeof tipWeg==="function") tipWeg();
   /* Handy: Blatt von unten · iPad: Fenster in der Mitte · PC: Fenster in der Mitte, ohne Kamera – Code eintippen (z. B. wenn jemand von der Baustelle anruft) */
   const pc=typeof DESK!=="undefined"&&DESK.matches, mitte=pc||(typeof WIDE!=="undefined"?WIDE.matches:innerWidth>=744);
-  const zu=!!(opt.treffer||opt.aktion), el=document.createElement("div"); el.className="sc"+(mitte?" sc-mitte":"")+(pc?" sc-pc":""); el.id="sc";
+  const zu=!!(opt.treffer||opt.aktion), el=document.createElement("div"); el.className="sc"+(mitte?" sc-mitte":"")+(pc?" sc-pc":"")+(!mitte&&(/iPhone|iPod/.test(navigator.userAgent)||document.documentElement.classList.contains("elio-iphone"))?" sc-ios":""); el.id="sc";   /* iPhone: Irrgang-Blatt (Max 17.12.2026) */
   if(pc&&!opt.titel) opt={...opt,titel:"Code eingeben"};
   el.innerHTML=`<div class="sc-scrim" data-sc="zu"></div><div class="sc-blatt" role="dialog" aria-modal="true" aria-label="${esc(opt.titel||"Aufkleber scannen")}">
     <div class="sc-griff"><i></i></div>

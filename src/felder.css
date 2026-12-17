@@ -1881,6 +1881,7 @@ body.sc-offen{overflow:hidden}
 .sc-ein input:focus{background:var(--sc-highest)}
 .sc-ok{height:48px;padding:0 20px;border:0;border-radius:24px;background:var(--fab);color:#fff;font:700 15px var(--font);cursor:pointer}
 .sc-lbl{font-weight:800;color:var(--primary);margin:14px 4px 8px}
+.sc-gr{display:contents}
 .sc-li{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;padding:10px 12px;border-radius:18px;background:var(--sc);color:var(--on-surface);margin-bottom:8px;font-family:var(--font);cursor:pointer}
 .sc-li .sc-av{width:40px;height:40px}.sc-li b{font-size:15px}.sc-li small{font-size:13px}
 .sc-leer{margin:14px 4px 4px;color:var(--on-sv);font-size:14px}
@@ -3550,3 +3551,22 @@ html.hat-sbleiste::after{display:none!important}
 .wv-ios .wv-band{position:relative}.wv-ios .wv-std{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
 /* iPhone (Max 17.12.2026): Elio-Knopf und „+“ über dem Dock bekommen die Kontur des Docks – Farbe bleibt */
 html.elio-iphone body .elio-fab,html.elio-iphone body.has-nav .fab,html.elio-iphone body .fab{outline:1px solid color-mix(in srgb,var(--on-surface) 14%,transparent)!important;outline-offset:-1px!important;box-shadow:0 6px 18px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.14)!important}
+
+/* Scanner auf dem iPhone als Irrgang-Blatt (Max 17.12.2026): Griff, rundes X links, Titel mittig, Abstand oben, Abdunklung bis in die Statusleiste, Gruppen mit Dock-Kontur */
+html:has(#sc.sc-ios)::after,html:has(#sc.sc-ios) #sbleiste{opacity:0!important}
+#sc.sc-ios .sc-scrim{background:rgba(0,0,0,.55)}
+#sc.sc-ios .sc-blatt{max-height:calc(100% - env(safe-area-inset-top,0px) - 44px);background:var(--surface,#131314);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;box-shadow:0 -10px 36px rgba(0,0,0,.4);border-radius:28px 28px 0 0;padding-left:16px;padding-right:16px}
+#sc.sc-ios .sc-griff{position:absolute;top:0;left:0;right:0;padding:8px 0 0;z-index:2}#sc.sc-ios .sc-griff i{width:36px;height:5px;background:color-mix(in srgb,var(--on-surface) 28%,transparent)}
+#sc.sc-ios .sc-kopf{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:22px 0 12px}
+#sc.sc-ios .sc-kopf b{grid-column:2;grid-row:1;text-align:center;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sc.sc-ios .sc-rk{grid-column:1;grid-row:1;width:44px;height:44px;background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314));outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
+#sc.sc-ios .sc-cam{border-radius:22px;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
+#sc.sc-ios .sc-ak,#sc.sc-ios .sc-ein input{height:50px;border-radius:25px;background:var(--dock,#2A2A2D);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;font-weight:600}
+#sc.sc-ios .sc-akt{margin-top:14px}
+#sc.sc-ios .sc-karte{background:var(--dock,#2A2A2D);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px}
+#sc.sc-ios .sc-lbl{font-weight:500;font-size:13px;color:var(--on-sv);margin:22px 4px 8px}
+#sc.sc-ios .sc-gr{display:block;border-radius:22px;background:var(--dock,#2A2A2D);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;overflow:hidden;margin-bottom:12px}
+#sc.sc-ios .sc-gr .sc-li{background:none;border-radius:0;margin:0;padding:10px 16px;position:relative}
+#sc.sc-ios .sc-gr .sc-li+.sc-li::before{content:"";position:absolute;left:68px;right:16px;top:0;border-top:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
+#sc.sc-ios .sc-li .sc-kt b{font-weight:600}
+#sc.sc-ios.sc-ohne .sc-cam{outline:0}
