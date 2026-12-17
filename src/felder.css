@@ -3674,6 +3674,17 @@ html:has(#sc.sc-ios)::after,html:has(#sc.sc-ios) #sbleiste{opacity:0!important}
 .af-ios .af-ein input,.af-ios .af-rk,.af-ios .af-bis .vgd-c,.af-ios .af-q,.af-ios .af-th:not(:empty),.af-b2 .af-th{background:var(--blatt-feld)}
 .af-ios .af-rk{box-shadow:0 0 0 1px color-mix(in srgb,var(--on-surface) 7%,transparent)}
 .af-ios .af-bis .vgd-c[aria-pressed=true]{background:color-mix(in srgb,var(--on-surface) 16%,var(--blatt-feld))}
-.af-ios .af-bis{flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none}.af-ios .af-bis::-webkit-scrollbar{display:none}.af-ios .af-bis .vgd-c{flex:none;padding:0 12px}
+.af-ios .af-bis{flex-wrap:nowrap;gap:6px}.af-ios .af-bis .vgd-c{flex:1 1 auto;min-width:0;padding:0 8px;justify-content:center;white-space:nowrap}
 /* Chips in Blatt-Gruppen (z. B. Etiketten beim Vorgang): weiß auf der grauen Gruppe wie im Vorschlagsbild */
 .ios-grp .vgd-c:not([aria-pressed=true]){background:var(--blatt-feld)}
+/* Material: Bild links, Menge rechts; Menge mit − / +, Einheit wählbar; Datum-Chip mit echtem Datumsfeld; Mikrofon hört zu (Max 17.12.2026) */
+.af-pos .af-th{order:0}.af-pos .af-q{margin-left:auto;align-self:center}.af-pos{align-items:center}
+.af-th.leer .pd-ph .ic{width:20px;height:20px;opacity:.35}
+.af-st{gap:10px}.af-st>span:first-child{flex:1}
+.af-step{display:inline-flex;align-items:center;gap:6px}
+.af-sb{width:36px;height:36px;border-radius:50%;border:0;background:var(--blatt-feld);color:var(--on-surface);font:inherit;font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.af-step input{width:64px;text-align:center;border:0;border-radius:10px;height:36px;background:var(--blatt-feld);color:var(--on-surface);font:inherit;font-size:17px;font-weight:650;outline:none}
+.af-eh{display:inline-flex;align-items:center;gap:4px;border:0;background:var(--blatt-feld);color:var(--on-surface);font:inherit;font-size:16px;height:36px;padding:0 10px 0 12px;border-radius:10px;cursor:pointer}.af-eh .ic{width:16px;height:16px;opacity:.6}
+.af-dchip{position:relative;overflow:hidden;cursor:pointer}.af-dchip input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;-webkit-appearance:none;appearance:none}
+.af-rk.hoert{background:var(--primary)!important;color:var(--on-primary,#fff);animation:afHoert 1.2s ease-in-out infinite}
+@keyframes afHoert{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 45%,transparent)}50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--primary) 0%,transparent)}}
