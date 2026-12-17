@@ -349,3 +349,4 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - 1.97.582 (17.12.2026): Kontur nur bei Schwebendem (Blätter, Dock, schwebende Knöpfe, Menüs, Hinweisleiste); Gruppen, Karten, Pillen und Knöpfe nur gefüllt; runde Knöpfe mit Ton statt Rahmen.
 - 1.97.583 (17.12.2026): iPhone – Filtern und Sortieren als Irrgang-Blatt (alle Listen); Aufträge: Darstellung Liste/Heute als Karte im Filter-Blatt, Ansicht-Knopf am Handy entfernt.
 - 1.97.584 (17.12.2026): Pinnwand zeigt den Ersteller als „M. Pevec“ (persKurz).
+- 1.97.585 (17.12.2026): Kundenseite am iPhone neu (Variante A wie Apple-Kontakte): Kopf, vier Aktionen, Gruppen Kontakt/Adresse mit Karte/Ansprechpartner/Bereiche/Notiz; Bereiche als eigene Seiten (nav.teil).

@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.584">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.585">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -5051,6 +5051,36 @@ html.elio-iphone #toast,html.elio-iphone .snackbar{outline:1px solid color-mix(i
 .sh-rk:not(.rot){background:color-mix(in srgb,var(--on-surface) 9%,transparent)!important}   /* ohne Kontur: Ton statt Rahmen, sichtbar auf jeder Karte (hell und dunkel) */
 .f-blatt .ios-k{margin:0 6px -14px;font-size:13px;color:var(--on-sv)}
 .f-blatt .f-reset{justify-content:center;color:var(--primary);font-weight:600}
+/* Kundenseite am iPhone (Variante A, Max 17.12.2026) */
+.kdi{display:flex;flex-direction:column;gap:22px;padding-bottom:110px}
+.kdi .ios-k{margin:0 6px -14px;font-size:13px;color:var(--on-sv)}
+.kdi-kopf{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:8px}
+.kdi-sym{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:var(--pc);color:var(--on-pc)}.kdi-sym .ic{width:38px;height:38px}
+.kdi-kopf h2{margin:10px 0 2px;font-size:26px;font-weight:800;line-height:1.2}.kdi-kopf p{margin:0;font-size:14px;color:var(--on-sv)}
+.kdi-mehr{position:absolute;right:0;top:4px;width:40px;height:40px;border:0;border-radius:50%;display:grid;place-items:center;background:var(--blatt-grp);color:var(--on-surface)}.kdi-mehr .ic{width:20px;height:20px}
+.kdi-akt{display:flex;gap:8px;margin-top:-6px}
+.kdi-a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 8px;border:0;border-radius:16px;background:var(--blatt-grp);color:var(--primary);font:inherit;font-size:12px;font-weight:600;text-decoration:none;cursor:pointer}
+.kdi-a span{color:var(--on-surface)}.kdi-a .ic{width:22px;height:22px}.kdi-a.aus{opacity:.4;pointer-events:none}
+.kdi a.ios-r,.kdi button.ios-r{text-decoration:none;color:var(--on-surface)}
+.kdi .ios-pn b{font-weight:400;font-size:16px}.kdi .ios-pn b.leer{color:var(--on-sv)}.kdi .ios-pn{min-width:0;flex:1}.kdi .ios-pn b{overflow:hidden;text-overflow:ellipsis}
+.kdi .ios-r>.ic{width:18px;height:18px;opacity:.5;flex:none}
+.kdi-adr .kd-karte{margin:0;border-radius:0;height:160px;min-height:0}
+.kdi-park .dz{padding:8px 16px;min-height:52px;position:relative;margin:0;border-radius:0;background:none}
+.kdi-park .dz::before{content:"";position:absolute;left:16px;right:0;top:0;border-top:1px solid color-mix(in srgb,var(--on-surface) 10%,transparent)}
+.kdi-adr>.kd-karte+.ios-r::before{display:none}
+.kdi-kt .sec-row{margin:0 6px 6px!important}.kdi-kt .sec-lbl,.kdi-teil .sec-lbl{font-size:13px!important;font-weight:400!important;color:var(--on-sv)!important;text-transform:none;letter-spacing:0}
+.kdi-kt .kt-liste{display:flex;flex-direction:column;gap:0;background:var(--blatt-grp);border-radius:22px;overflow:hidden}
+.kdi-kt .kt-z{position:relative;background:transparent!important;border-radius:0!important;margin:0!important}
+.kdi-kt .kt-z+.kt-z::before{content:"";position:absolute;left:62px;right:0;top:0;border-top:1px solid color-mix(in srgb,var(--on-surface) 10%,transparent)}
+.kdi-kt .kt-b{background:color-mix(in srgb,var(--on-surface) 9%,transparent)!important;color:var(--on-surface)!important}
+.kdi-bs{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;flex:none}.kdi-bs .ic{width:18px;height:18px}
+.kdi-b>span:nth-child(2){flex:1}.kdi-n{color:var(--on-sv);font-size:15px}.kdi-n.leer{font-size:14px}
+.kdi-notiz{padding:12px 16px}.kdi-notiz p{margin:0;font-size:15px;line-height:1.45;white-space:pre-wrap;color:var(--on-surface)}
+.kdi-teil{gap:12px}.kdi-th{margin:4px 2px 0;font-size:26px;font-weight:800}
+.kdi-teil .list{background:var(--blatt-grp);border-radius:22px;overflow:hidden}
+.kdi-teil>.sec-row:first-of-type .sec-lbl,.kdi-teil>.sec-lbl:first-of-type{visibility:hidden}
+.kdi-teil>.sec-row:first-of-type{margin-top:-8px!important}
+.kdi-b>span:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
@@ -8130,7 +8160,7 @@ const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen
 /* V3: „Fällig“ steht nicht in der Leiste (über die Start-Kacheln) – deshalb auch nicht in „Reihenfolge der Leiste“ / „Start mit“ */
 const topdest=()=>TOPDEST.filter(d=>d[0]!=="faellig"&&((d[0]!=="katalog"&&d[0]!=="produkte")||DESK.matches));
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.584 · 17.12.2026";
+const APP_VERSION="1.97.585 · 17.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -14489,6 +14519,7 @@ const kdKeinOrt=k=>kdArt(k)==="privat"?"Das Objekt ist die Adresse des Kunden. E
 function kdOrteBlock(k,ss){ return kdKopf(kdOrteTitel(k),kdDarf(k)&&"newStandort",kdArt(k)==="privat"?"Objekt hinzufügen":"Standort hinzufügen")
   +((typeof hsZeile==="function"?hsZeile(k):"")||ss.length?`<div class="list">${typeof hsZeile==="function"?hsZeile(k):""}${ss.map(s=>locItem("standorte",s)).join("")}</div>`:`<p class="meta">${esc(kdKeinOrt(k)||"Nur nötig, wenn der Kunde mehrere Adressen hat (z. B. Werk und Lager).")}</p>`); }
 function kdSeite(r,kind,block){ const ss=kind==="kunden"?standorteVon(r.id):[];
+  if(kdIos()&&(kind==="kunden"||kind==="standorte")) return kdSeiteIOS(r,kind,block,ss);
   return `<div class="narrow kd-seite">${kdOben(r,kind,ss)}${kontakteView(kind,r)}${block||""}${kind==="kunden"?kdOrteBlock(r,ss):""}${ablageView(kind,r)}</div>`; }
 /* Eheleute (Max 16.12.2026): beide Vornamen, zweiter Nachname nur, wenn er anders ist (vorname2, nachname2) */
 const KD_ANREDE=[["herr","Herr"],["frau","Frau"],["eheleute","Eheleute"],["","Ohne"]];
@@ -14969,6 +15000,50 @@ document.addEventListener("pointerdown",e=>{ if(e.pointerType==="mouse"||typeof 
 document.addEventListener("pointermove",e=>{ if(kdLp&&Math.hypot(e.clientX-kdLp.x,e.clientY-kdLp.y)>10){ clearTimeout(kdLp.t); kdLp=null; } });
 ["pointerup","pointercancel"].forEach(t=>document.addEventListener(t,()=>{ if(kdLp){ clearTimeout(kdLp.t); kdLp=null; } }));
 document.addEventListener("click",e=>{ if(Date.now()-kdLpZeit<500&&e.target.closest&&e.target.closest(KD_LSEL)){ e.stopPropagation(); e.preventDefault(); } },true);
+
+/* ===== Kundenseite am iPhone wie Apple-Kontakte (Max 17.12.2026, Variante A) =====
+   Kopf mit Symbol und Name, vier Aktionen, Gruppen Kontakt · Adresse (mit Karte) · Ansprechpartner · Bereiche · Notiz.
+   Bereiche (Anlagen, Baustellen, Standorte, Dokumente, Verteiler) öffnen eine eigene Seite (nav.teil). */
+const kdIos=()=>typeof IOS_BLATT!=="undefined"&&IOS_BLATT&&typeof istHandy==="function"&&istHandy()&&typeof go==="function";
+const KD_TEILE={anlagen:"Anlagen",baustellen:"Baustellen und Prüfungen",standorte:"Standorte",dokumente:"Dokumente und Fotos",verteiler:"Verteiler"};
+function kdSeiteIOS(r,kind,block,ss){ const T=kind==="kunden"?telefoneVon(r):(r.tel?[{art:"Telefon vor Ort",nr:r.tel}]:[]), adr=adrText(r), id=esc(r.id), chev=icon("chev");
+  const teil=nav.teil&&KD_TEILE[nav.teil]?nav.teil:"";
+  if(teil){ const B=kdTeilHtml(r,kind,ss,teil); return `<div class="narrow kd-seite kdi kdi-teil"><h2 class="kdi-th">${esc(KD_TEILE[teil])}</h2>${B||`<p class="meta">Noch nichts erfasst.</p>`}</div>`; }
+  const tel=T.length&&T[0].nr.replace(/[^\d+]/g,""), nT=T.length+(kind==="kunden"?kontakteVon(r).reduce((n,x)=>n+telefoneVon(x).length,0):0), vor=kind==="kunden"&&!r.web?webVorschlag(r):"";
+  const ak=(attr,ic,t,aus)=>`<${attr.startsWith("href")?"a":"button type=\"button\""} class="kdi-a${aus?" aus":""}" ${attr}>${icon(ic)}<span>${t}</span></${attr.startsWith("href")?"a":"button"}>`;
+  const route=r.park_lat&&typeof parkRouteHref==="function"?parkRouteHref(r):adr?mapsHref(adr):"";
+  const akt=[tel?(nT>1?ak(`data-act="kdAnruf" data-kind="${kind}" data-r="${id}"`,"phone","Anrufen"):ak(`href="tel:${esc(tel)}"`,"phone","Anrufen")):ak(`data-act="x" disabled`,"phone","Anrufen",1),
+    r.mail?ak(`href="mailto:${esc(r.mail)}"`,"mail","E-Mail"):ak(`data-act="x" disabled`,"mail","E-Mail",1),
+    route?ak(`href="${esc(route)}" target="_blank" rel="noopener"`,"route","Route"):ak(`data-act="x" disabled`,"route","Route",1),
+    kind==="kunden"?(r.web||vor?ak(`href="${esc(webHref(r.web||vor))}" target="_blank" rel="noopener"`,"globe","Webseite"):ak(`data-act="x" disabled`,"globe","Webseite",1)):""].join("");
+  const art=kind==="kunden"?[KD_ART_LANG[kdArt(r)],r.kdnr].filter(Boolean).join(" · "):[(kundeOf(r.kundeId)||{}).name,"Standort"].filter(Boolean).join(" · ");
+  const kontakt=[...T.map(x=>`<a class="ios-r kdi-z" href="tel:${esc(x.nr.replace(/[^\d+]/g,""))}"><span class="ios-pn"><small>${esc(x.art||"Telefon")}</small><b>${esc(x.nr)}</b></span></a>`),
+    r.mail?`<a class="ios-r kdi-z" href="mailto:${esc(r.mail)}"><span class="ios-pn"><small>E-Mail</small><b>${esc(r.mail)}</b></span></a>`:"",
+    kind==="kunden"&&(r.web||vor)?`<a class="ios-r kdi-z" href="${esc(webHref(r.web||vor))}" target="_blank" rel="noopener"><span class="ios-pn"><small>${r.web?"Webseite":"Webseite (aus der E-Mail-Adresse)"}</small><b>${esc(r.web?webText(r.web):vor)}</b></span></a>`:""].join("");
+  const park=typeof parkZeile==="function"?parkZeile(r,kind):"";
+  const zahl=n=>n?`<span class="kdi-n">${n}</span>`:`<span class="kdi-n leer">Noch nichts</span>`;
+  const bs=live("baustellen").filter(b=>kind==="kunden"?b.kundeId===r.id:b.standortId===r.id).length+live("pruefungen").filter(p=>kind==="kunden"?p.kundeId===r.id:p.standortId===r.id).length;
+  const doks=typeof dateienVon==="function"?dateienVon(kind,r.id).length:0, vt=kdTeilHtml(r,kind,ss,"verteiler"), anl=kdTeilHtml(r,kind,ss,"anlagen");
+  const zeile=(t,ic,farbe,n)=>`<button type="button" class="ios-r kdi-b" data-act="kdTeil" data-t="${t}" data-kind="${kind}" data-id="${id}"><span class="kdi-bs" style="background:${farbe}">${icon(ic)}</span><span>${esc(KD_TEILE[t])}</span>${n}${chev}</button>`;
+  const ber=[anl&&zeile("anlagen","anMasch","#6A4C93",""),zeile("baustellen","baustelle","#E08A00",zahl(bs)),kind==="kunden"?zeile("standorte","firma","#2E7D32",zahl(ss.length)):"",zeile("dokumente","doc","#C8102E",zahl(doks)),vt&&zeile("verteiler","vtKasten","#1565C0","")].filter(Boolean).join("");
+  return `<div class="narrow kd-seite kdi">
+    <div class="kdi-kopf"><span class="kdi-sym">${icon(kind==="kunden"?kdIc(r):"firma")}</span><h2>${esc(r.name||"Ohne Namen")}</h2>${art?`<p>${esc(art)}</p>`:""}${kdDarf(r)?`<button type="button" class="kdi-mehr" data-act="editLoc" aria-label="Bearbeiten" title="Bearbeiten">${icon("edit")}</button>`:""}</div>
+    <div class="kdi-akt">${akt}</div>
+    ${kontakt?`<p class="sup ios-k">Kontakt</p><div class="ios-grp">${kontakt}</div>`:""}
+    <p class="sup ios-k">Adresse</p><div class="ios-grp kdi-adr">${adr?karteView(r,ss):""}${adr?`<a class="ios-r kdi-z" href="${esc(mapsHref(adr))}" target="_blank" rel="noopener"><span class="ios-pn"><b>${esc(adr)}</b></span>${chev}</a>`:`<div class="ios-r"><span class="ios-pn"><b class="leer">Keine Adresse hinterlegt</b></span></div>`}${park?`<div class="kdi-park">${park}</div>`:""}</div>
+    <div class="kdi-kt">${kontakteView(kind,r)}</div>
+    <p class="sup ios-k">Bereiche</p><div class="ios-grp">${ber}</div>
+    ${r.notiz?`<p class="sup ios-k">Notiz</p><div class="ios-grp kdi-notiz"><p>${esc(r.notiz)}</p></div>`:""}
+  </div>`; }
+function kdTeilHtml(r,kind,ss,t){
+  if(t==="anlagen") return kind==="kunden"?(typeof anKarteKunde==="function"&&(kdArt(r)!=="privat"||(typeof anMaschinen==="function"&&anMaschinen("k:"+r.id).length))?anKarteKunde(r):""):(typeof anKarte==="function"?anKarte(r.id):"");
+  if(t==="baustellen") return typeof bezugListen==="function"?bezugListen(kind,r.id,{bauPlus:canEdit(r)}):"";
+  if(t==="standorte") return kind==="kunden"?kdOrteBlock(r,ss):"";
+  if(t==="dokumente") return ablageView(kind,r);
+  if(t==="verteiler") return typeof vtUebersicht==="function"?vtUebersicht(kind,r):"";
+  return ""; }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="kdTeil"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
+  go({v:b.dataset.kind==="kunden"?"kunde":"standort",id:b.dataset.id,teil:b.dataset.t,von:Object.assign({},nav)}); },true);
 
 /* ===== Funktionen für alle (26.11.2026) =====
    Zentrale Schalter, die der Entwickler unter Profil › Entwickler umlegt. Gelten sofort für alle Mitarbeiter in allen vier Apps:

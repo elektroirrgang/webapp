@@ -1851,6 +1851,7 @@ function pfadTeile(){
   if(nav.v==="produkt") return [["Produkte",{v:"produkte"}]];
   if(nav.v==="hb"&&(nav.id||nav.kap)) return [["Betriebshandbuch",{v:"hb"}],...(nav.id&&nav.von&&nav.von.kap?[[(HB_KAPITEL.find(([k])=>k===nav.von.kap)||[,""])[1],nav.von]]:[])];
   if(nav.v==="nr"&&(nav.id||nav.kap)) return [["Normen & Vorschriften",{v:"nr"}],...(nav.id&&nav.von&&nav.von.kap?[[(NR_KAPITEL.find(([k])=>k===nav.von.kap)||[,""])[1],nav.von]]:[])];
+  if(nav.v==="kunde"&&nav.teil) return kette(nav.id);
   if(nav.v==="standort"){ const s=standortOf(nav.id); return kette(s&&s.kundeId); }
   if(nav.v==="kunde") return nav.von&&nav.von.v==="auftraege"?[["Aufträge",nav.von]]:kette();
   if(nav.v==="ma") return [["Einstellungen",{v:"mehr"}],["Mitarbeiter",{v:"team"}]];
@@ -3078,6 +3079,7 @@ function openMenu(){
   $("#menu").hidden=false; $("#scrim").hidden=false; $("#menuBtn").setAttribute("aria-expanded","true");
 }
 function zurueck(){
+  if((nav.v==="kunde"||nav.v==="standort")&&nav.teil){ go(nav.von||{v:nav.v,id:nav.id}); return; }   /* Bereich der Kundenseite (iPhone) → zurück zur Kundenseite */
   if(nav.v==="nfcdiag"){ go(nav.id?{v:"nfcdiag"}:{v:"labor"}); return; }   /* NFC-Diagnose liegt im Labor */
   if(nav.v==="produkt"){ go(nav.von||{v:"produkte"}); return; }
   if(nav.v==="produkte"&&(nav.g||nav.ber)){ go(nav.g?{v:"produkte",ber:nav.ber}:{v:"produkte"}); return; }
