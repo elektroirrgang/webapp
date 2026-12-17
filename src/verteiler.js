@@ -556,7 +556,7 @@ function qlZaehler(){ const n=QL.zeilen.filter(z=>z.bz||z.sc).length, el=documen
 function qlDlg(o){ const k=o.kid&&kundeOf(o.kid), ss=k&&!o.ort?standorteVon(k.id):[];
   QL={kid:k?k.id:"",ort:o.ort||"",zeilen:Array.from({length:6},()=>({nr:"",sc:"",bz:""}))};
   dialog("Schnell-Legende",`<div class="fg1 ql">
-    <p class="sup ql-wer">${icon(k?kdIc(k):"vtKasten")}<span>${esc(k?k.name:"Ohne Kunde – lässt sich später zuordnen")}</span></p>
+    <p class="sup ql-wer">${(k?kdSym(k):icon("vtKasten"))}<span>${esc(k?k.name:"Ohne Kunde – lässt sich später zuordnen")}</span></p>
     ${tf("qlName","Name des Verteilers","",{form:true,ph:"z. B. UV EG"})}
     <div class="vti-chips">${LEG_VT.map(v=>`<button type="button" class="chip" data-act="legSetz" data-ziel="f_qlName" data-v="${esc(v)}">${esc(v)}</button>`).join("")}</div>
     ${ss.length?ecOrtFeld(k.id):""}

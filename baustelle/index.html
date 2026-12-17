@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.595">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.596">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -5580,6 +5580,11 @@ button.kdi-sym{border:0;padding:0;cursor:pointer;position:relative;font:inherit}
 .pz.pz-ios .pz-seite{flex-direction:row}.pz.pz-ios .pz-zoom,.pz.pz-ios .pz-fuss{background:var(--blatt-grp);border-radius:22px;padding:6px 10px}
 .kdi-sym .pf-cam .ic{width:18px!important;height:18px!important}
 .kdi-sym.logo{background:transparent!important}.kdi-sym img{object-fit:cover!important;display:block}
+/* Kundenlogo überall statt Symbol (Max 17.12.2026) */
+img.kd-logo{width:22px;height:22px;border-radius:50%;object-fit:cover;display:block;flex:none;background:#fff}
+.av>img.kd-logo,.kk-av>img.kd-logo,.vu-ic>img.kd-logo,.bkk-ic>img.kd-logo,.kd-av>img.kd-logo{width:100%;height:100%}
+.av:has(>img.kd-logo),.kk-av:has(>img.kd-logo),.vu-ic:has(>img.kd-logo),.bkk-ic:has(>img.kd-logo){padding:0;overflow:hidden;background:#fff}
+.kd-av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--pc);color:var(--on-pc);overflow:hidden}.kd-av .ic{width:20px;height:20px}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
@@ -8679,6 +8684,8 @@ Object.assign(IC,{kdPriv:"M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z",kdGew:"M20 4H4v2h
 /* Verteiler-Symbol (26.11.2026): Kasten mit Hutschienen und Automaten – statt des Messgeräts */
 IC.vtKasten="M5 2h14a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 2v16h14V4zM6 6h12v1H6zm0 7h12v1H6zM7 7.5h2.5v4H7zm3.75 0h2.5v4h-2.5zm3.75 0H17v4h-2.5zM7 14.5h2.5v4H7zm3.75 0h2.5v4h-2.5z";
 const kdIc=k=>k?({privat:"kdPriv",gewerbe:"kdGew",industrie:"kdInd"})[kdArt(k)]||"firma":"firma";
+/* Kundenbild überall (Max 17.12.2026): Logo, wenn eines hinterlegt ist, sonst das Symbol der Kundenart */
+const kdSym=k=>k&&k.logo?`<img class="kd-logo" src="${esc(k.logo)}" alt="">`:icon(kdIc(k));
 const kdListe=t=>Array.isArray(t)?t:String(t||"").split(/\s*[,;\n]\s*/).map(x=>x.trim()).filter(Boolean);
 const kdOrteTitel=k=>kdArt(k)==="privat"?"Weitere Objekte":"Standorte";
 const kdKeinOrt=k=>kdArt(k)==="privat"?"Das Objekt ist die Adresse des Kunden. Ein weiteres nur, wenn er z. B. ein zweites Haus hat.":"";
@@ -9016,7 +9023,7 @@ const kdRefZahl=id=>["pruefungen","baustellen","vorgaenge","echecks","anlagen"].
 function kdMergeAsk(kid){ const k=DB.kunden.get(kid); if(!k) return; if(!(ME.admin||ME.buero)){ toast("Das dürfen Chef und Büro"); return; }
   const n=kdNorm(k.name), alle=live("kunden").filter(x=>x.id!==kid&&!x.mergedInto), aehnl=alle.filter(x=>{ const m=kdNorm(x.name); return m&&n&&(m===n||m.startsWith(n.slice(0,6))||n.startsWith(m.slice(0,6))); });
   const rest=alle.filter(x=>!aehnl.includes(x)).sort((a,b)=>String(a.name).localeCompare(String(b.name),"de"));
-  const z=x=>`<div class="li" role="button" tabindex="0" data-act="kdmWahl" data-a="${esc(kid)}" data-b="${esc(x.id)}"><span class="av">${icon(kdIc(x))}</span><span class="lt"><span class="h">${esc(x.name)}</span><span class="s">${esc([x.kdnr&&`Kd.-Nr. ${x.kdnr}`,adrText(x)||x.ort].filter(Boolean).join(" · ")||"ohne Adresse")}</span></span></div>`;
+  const z=x=>`<div class="li" role="button" tabindex="0" data-act="kdmWahl" data-a="${esc(kid)}" data-b="${esc(x.id)}"><span class="av">${kdSym(x)}</span><span class="lt"><span class="h">${esc(x.name)}</span><span class="s">${esc([x.kdnr&&`Kd.-Nr. ${x.kdnr}`,adrText(x)||x.ort].filter(Boolean).join(" · ")||"ohne Adresse")}</span></span></div>`;
   dialog("Mit Kunde zusammenführen",`<p style="margin:0 0 12px"><b>${esc(k.name)}</b> zusammenführen mit …</p>
     ${aehnl.length?`<div class="lbl" style="margin:0 4px 6px">Ähnlicher Name</div><div class="list wahl">${aehnl.map(z).join("")}</div>`:""}
     ${rest.length?`<div class="lbl" style="margin:${aehnl.length?16:0}px 4px 6px">Alle Kunden</div><div class="list wahl" style="max-height:40vh;overflow:auto">${rest.map(z).join("")}</div>`:""}`,
@@ -9205,7 +9212,7 @@ function kdSeiteIOS(r,kind,block,ss){ const T=kind==="kunden"?telefoneVon(r):(r.
   const ber=[anZ,zeile("baustellen","baustelle","#E08A00",zahl(bs)),kind==="kunden"?zeile("standorte","firma","#2E7D32",zahl(ss.length)):"",zeile("dokumente","doc","#C8102E",zahl(doks)),!anZ&&vt&&zeile("verteiler","vtKasten","#1565C0","")].filter(Boolean).join("");
   setTimeout(kdBlattNeu,0);
   return `<div class="narrow kd-seite kdi">
-    <div class="kdi-kopf">${kdDarf(r)?`<button type="button" class="kdi-sym${r.logo?" logo":""}" data-act="kdLogo" data-kind="${kind}" data-id="${id}" aria-label="Logo">`:`<span class="kdi-sym${r.logo?" logo":""}">`}${r.logo?`<img src="${esc(r.logo)}" alt="">`:icon(kind==="kunden"?kdIc(r):"firma")}${kdDarf(r)?`<span class="pf-cam">${icon("cam")}</span></button>`:"</span>"}<h2>${esc(r.name||"Ohne Namen")}</h2>${art?`<p>${esc(art)}</p>`:""}${kdDarf(r)?`<button type="button" class="kdi-mehr" data-act="editLoc" aria-label="Bearbeiten" title="Bearbeiten">${icon("edit")}</button>`:""}</div>
+    <div class="kdi-kopf">${kdDarf(r)?`<button type="button" class="kdi-sym${r.logo?" logo":""}" data-act="kdLogo" data-kind="${kind}" data-id="${id}" aria-label="Logo">`:`<span class="kdi-sym${r.logo?" logo":""}">`}${r.logo?`<img src="${esc(r.logo)}" alt="">`:(kind==="kunden"?kdSym(r):icon("firma"))}${kdDarf(r)?`<span class="pf-cam">${icon("cam")}</span></button>`:"</span>"}<h2>${esc(r.name||"Ohne Namen")}</h2>${art?`<p>${esc(art)}</p>`:""}${kdDarf(r)?`<button type="button" class="kdi-mehr" data-act="editLoc" aria-label="Bearbeiten" title="Bearbeiten">${icon("edit")}</button>`:""}</div>
     <div class="kdi-akt">${akt}</div>
     ${kontakt?`<p class="sup ios-k">Kontakt</p><div class="ios-grp">${kontakt}</div>`:""}
     <p class="sup ios-k">Adresse</p><div class="ios-grp kdi-adr">${adr?`<div class="kdi-map">${karteView(r,ss)}<a class="kdi-map-auf" href="${esc(route||mapsHref(adr))}" target="_blank" rel="noopener" aria-label="In Karten öffnen"></a></div>`:""}${adr?`<a class="ios-r kdi-z" href="${esc(mapsHref(adr))}" target="_blank" rel="noopener"><span class="ios-pn"><b>${esc(adr)}</b></span>${chev}</a>`:`<div class="ios-r"><span class="ios-pn"><b class="leer">Keine Adresse hinterlegt</b></span></div>`}${park?`<div class="kdi-park">${park}</div>`:""}</div>
@@ -20790,7 +20797,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.595 · 17.12.2026";
+const APP_VERSION="1.97.596 · 17.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -27421,7 +27428,7 @@ function aufnahmeView(b){
   for(const sec of AUFN){ const [x,y]=afStand(sec,a);
     const kl=x===0?"open":x>=y?"ok":"wip", pl=`<span class="pill ${kl}" data-afp="${sec.id}">${x} / ${y}</span>`;
     h+=`<section class="card af-sec${sec.liste||sec.fotos?" wide":""}" data-afs="${sec.id}"><div class="af-h"><h3>${esc(sec.t)}</h3>${pl}</div>`;
-    if(sec.kunde) h+=`<div class="af-kd">${icon(kdIc(k))}<div><b>${esc(k?k.name:"Ohne Kunde")}</b><span>${esc([s&&s.name,s&&[s.strasse,[s.plz,s.ort].filter(Boolean).join(" ")].filter(Boolean).join(", ")].filter(Boolean).join(" · "))}</span><span>${esc([k&&k.tel,k&&k.mail].filter(Boolean).join(" · "))}</span></div></div>`;
+    if(sec.kunde) h+=`<div class="af-kd">${kdSym(k)}<div><b>${esc(k?k.name:"Ohne Kunde")}</b><span>${esc([s&&s.name,s&&[s.strasse,[s.plz,s.ort].filter(Boolean).join(" ")].filter(Boolean).join(", ")].filter(Boolean).join(" · "))}</span><span>${esc([k&&k.tel,k&&k.mail].filter(Boolean).join(" · "))}</span></div></div>`;
     if(sec.liste) h+=`<div class="af-liste">${sec.f.map(f=>`<div class="af-row"><span>${esc(f.l)}</span>${seg("afSeg",v[f.k]||"",sec.liste.map(o=>[o,o])).replace(/data-act="afSeg"/g,`data-act="afSeg" data-k="${f.k}"${ro?" disabled":""}`)}</div>`).join("")}</div>`;
     else if(sec.fotos) h+=`<p class="sup">Abhaken, ob fotografiert wurde. Fotos direkt hier anhängen ist optional – je Punkt höchstens ${AF_FOTO_MAX}, nur was für Angebot und Planung wichtig ist.</p><div class="af-liste">${sec.f.map(f=>`<div class="af-row af-frow"><span>${esc(f.l)}</span><div class="af-fr">${seg("afSeg",v[f.k]||"",[["Ja","Ja"],["Nein","Nein"]]).replace(/data-act="afSeg"/g,`data-act="afSeg" data-k="${f.k}"${ro?" disabled":""}`)}${afFotos(f.k,a,ro)}</div></div>`).join("")}</div>`;
     else if(sec.sig) h+=`<div class="af-sig">${a.sig?`<img src="${a.sig}" alt="Unterschrift"><span>${esc(a.sigName||"")} · ${esc(deDate(a.sigDatum||""))}</span>`:`<span class="meta">Noch nicht unterschrieben.</span>`}
@@ -28559,7 +28566,7 @@ function kundenKacheln(){ const q=query.toLowerCase(), H=v=>suPasst(q,v);
   const ks=live("kunden").map(k=>({k,B:live("baustellen").filter(b=>b.kundeId===k.id)})).filter(x=>x.B.length&&(!q||H(x.k.name)||x.B.some(b=>H(b.name)))).sort((a,b)=>a.k.name.localeCompare(b.k.name,"de"));
   if(!ks.length) return `<p class="meta" style="text-align:center;margin-top:24px">${q?`Nichts gefunden für „${esc(query)}“.`:"Noch keine Kunden mit Baustellen."}</p>`;
   return `<div class="k-kacheln">${ks.map(({k,B})=>{ const z=STATUS.map(([v,t])=>[v,t,B.filter(b=>(b.status||"aktiv")===v).length]).filter(x=>x[2]);
-    return `<button class="k-kachel" data-act="nav" data-v="kunde" data-id="${esc(k.id)}"><span class="kk-av">${icon(kdIc(k))}</span><span class="kk-n">${esc(k.name)}</span><span class="kk-o">${esc(k.ort||"")}</span>
+    return `<button class="k-kachel" data-act="nav" data-v="kunde" data-id="${esc(k.id)}"><span class="kk-av">${kdSym(k)}</span><span class="kk-n">${esc(k.name)}</span><span class="kk-o">${esc(k.ort||"")}</span>
       <span class="kk-z">${z.map(([v,t,c])=>`<span class="kk-s"><i class="bs-dot ${v}"></i>${c} ${esc(t)}</span>`).join("")}</span></button>`; }).join("")}</div>`; }
 function baustellenListe(){
   if(META.filter==="kunden") return kundenKacheln();
@@ -28617,7 +28624,7 @@ function baustelleView(b){
   let h=`<div class="narrow">`;
   /* Kopf: Kachel zum Kunden (antippen ⇒ Kunde), darunter Aufnahme/Übergaben und Status in einer Zeile */
   const kdB=kundeOf(b.kundeId), adr=adrText(s)||adrText(kdB);
-  if(kdB||s) h+=`<button class="bk-karte" data-act="bKunde" data-id="${esc((kdB||{}).id||"")}" data-s="${esc((s||{}).id||"")}"><span class="bkk-ic">${icon(kdB?kdIc(kdB):"firma")}</span>
+  if(kdB||s) h+=`<button class="bk-karte" data-act="bKunde" data-id="${esc((kdB||{}).id||"")}" data-s="${esc((s||{}).id||"")}"><span class="bkk-ic">${(kdB?kdSym(kdB):icon("firma"))}</span>
     <span class="bkk-t"><b>${esc(kdB?kdB.name:s.name)}</b><small>${esc([s&&kdB?s.name:"",adr].filter(Boolean).join(" · ")||"Kunde öffnen")}</small></span>${icon("chev")}</button>`;
   const [an,am]=afGesamt(b);
   if(typeof besKarte==="function") h+=besKarte(b);
@@ -28736,7 +28743,7 @@ async function teilen(e){
 function locItem(kind,r){
   const n=live("baustellen").filter(b=>kind==="kunden"?b.kundeId===r.id:b.standortId===r.id).length;
   const sub=kind==="kunden"?[r.kdnr&&`Kd.-Nr. ${r.kdnr}`,r.ort,standorteVon(r.id).length&&`${standorteVon(r.id).length} Standort${standorteVon(r.id).length===1?"":"e"}`].filter(Boolean).join(" · "):(adrText(r)||"");
-  return `<div class="li" role="button" tabindex="0" data-act="nav" data-v="${kind==="kunden"?"kunde":"standort"}" data-id="${esc(r.id)}"><span class="av">${icon(kind==="kunden"?kdIc(r):"ort")}</span>
+  return `<div class="li" role="button" tabindex="0" data-act="nav" data-v="${kind==="kunden"?"kunde":"standort"}" data-id="${esc(r.id)}"><span class="av">${(kind==="kunden"?kdSym(r):icon("ort"))}</span>
     <span class="lt"><span class="h">${esc(r.name)}</span>${sub?`<span class="s">${esc(sub)}</span>`:""}${n?`<span class="st">${pill("open",`${n} Baustelle${n>1?"n":""}`)}</span>`:""}</span>${icon("chev")}</div>`;
 }
 function kundenListe(){

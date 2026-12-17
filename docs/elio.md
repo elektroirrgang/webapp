@@ -360,3 +360,4 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - 1.97.593 (17.12.2026): Kundenseite iPhone – Logo als Kundenbild (r.logo), Notiz direkt bearbeitbar mit „wer · wann“, Karte ruhig ohne Knöpfe (Antippen öffnet Karten).
 - 1.97.594 (17.12.2026): Kundenlogo: Auswahl am iPhone repariert; Zuschneiden mit Kreis-Maske, Zoom (auch kleiner, weißer Grund) und Vorschau wie beim Profilbild (pzOeffnen mit Optionen), am iPhone als Irrgang-Blatt.
 - 1.97.595 (17.12.2026): Kundenlogo – Kamera-Knopf wie beim Profilbild, nicht mehr abgeschnitten; kein heller Rand mehr ums Logo.
+- 1.97.596 (17.12.2026): Kundenlogo überall statt Symbol (kdSym): Kundenlisten aller Apps, Kundenauswahl, Baustelle-Kacheln, Verteiler-Übersicht, Aufnahme.
