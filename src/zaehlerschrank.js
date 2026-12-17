@@ -24,7 +24,7 @@ const zsAbSumme=f=>(f.ab||[]).reduce((a,x)=>a+x.h,0);
 const zsAbReihen=f=>(f.ab||[]).filter(x=>x.t==="r").reduce((a,x)=>a+Math.round(x.h/150),0);
 const zsAbZaehler=f=>(f.ab||[]).filter(x=>x.t==="z").reduce((a,x)=>a+(x.n===2?2:1),0);
 const zsAbName=x=>x.t==="r"?`${x.h/150} Reihe${x.h>150?"n":""}`:x.t==="z"?(x.n===2?"2 Zähler":"1 Zähler"):ZS_AB[x.t][0];
-const zsAbText=f=>(f.ab||[]).map(x=>zsAbName(x)+(x.cee?" mit CEE":"")).join(" · ");
+const zsAbText=f=>(f.ab||[]).map(x=>(x.txt||zsAbName(x))+(x.cee?" mit CEE":"")).join(" · ");
 /* Abschnitte mit Lage; pos = erster Zählerplatz des Abschnitts */
 function zsAbPos(f){ let y=0, pos=0; return (f.ab||[]).map((x,i)=>{ const o={x,i,y,h:x.h,pos,vor:f.ab[i-1],nach:f.ab[i+1]}; y+=x.h; if(x.t==="z") pos+=x.n===2?2:1; return o; }); }
 /* normales Feld in gleich aussehende Abschnitte zerlegen */
@@ -162,7 +162,7 @@ const ZS_MODELLE=[
   /* Leergehäuse univers (Max 25.11.2026, Bestandsschrank): Felder wie verbaut – hier Zählerfeld links, Verteilerfeld rechts mit APZ unten */
   {h:"hager",hnr:"FP72TN2",name:"Schrank univers 2-feldig, leer – eigener Ausbau",hoehe:1100,breite:550,leer:true,felder:[{typ:"z",n:1},{typ:"v",reihen:5,apz:"unten"}],bild:"https://assets.hager.com/step-content/P/HA_16208757/11/std.lang.all/FP72TN2.webp"},
   /* Altschrank 950 mm (Foto Dreschhalle, 17.12.2026): Verteiler links, Zähler rechts; nur bei Bestand wählbar. Innenausbau ab Werk unterschiedlich – Abschnitte danach anpassbar */
-  {h:"hager",hnr:"ZP22S",alt:true,name:"Altschrank univers Z 950 mm, Zähler rechts",hoehe:950,breite:550,felder:[{typ:"v",reihen:3,ab:[{t:"r",h:450},{t:"l",h:300},{t:"a",h:150}]},{typ:"z",n:1,ab:[{t:"r",h:150},{t:"z",h:450,n:1},{t:"a",h:300}]}],bild:""},
+  {h:"hager",hnr:"ZP22S",alt:true,name:"Altschrank univers Z 950 mm, Zähler rechts",hoehe:950,breite:550,felder:[{typ:"v",reihen:3,ab:[{t:"r",h:450},{t:"l",h:300},{t:"a",h:150}]},{typ:"z",n:1,ab:[{t:"r",h:150},{t:"z",h:450,n:1},{t:"a",h:300,txt:"Anschlussraum"}]}],bild:""},
   {h:"hager",hnr:"ZB32SEF15",name:"Komplettschrank 1 ZP, APZ, VT5, 2-feldig",hoehe:1100,breite:550,felder:[{typ:"z",n:1},{typ:"v",reihen:5,apz:"unten"}],bild:"https://www.zaehlerschrank24.de/pub/media/catalog/product/cache/e5e5f169cf45d7fe32369499586660c4/z/b/zb32sef15.jpg"},
   {h:"hager",hnr:"ZB32ET215W1",name:"Komplettschrank 1 ZP, APZ, VT5, 2-feldig",hoehe:1100,breite:550,felder:[{typ:"z",n:1},{typ:"v",reihen:5,apz:"unten"}],bild:"https://emax24.b-cdn.net/media/image/60/5e/d3/Hager-Komplettschrank-ZB32ET215W1-1ZP-BKE-I-APZ.jpg"},
   {h:"hager",hnr:"ZB32SET25LK",name:"Komplettschrank 2 ZP in einem Feld, APZ, VT5",hoehe:1100,breite:550,felder:[{typ:"z",n:2},{typ:"v",reihen:5,apz:"unten"}],bild:""},
@@ -208,8 +208,8 @@ function zsWechselFenster(zs){ const h=AW.mh||zs.hersteller||(zs.modell&&zs.mode
       <div class="aw-grid" style="margin-top:12px"><button type="button" class="aw-g zs-mod" data-act="zsModW" data-v=""${cur?"":' aria-pressed="true"'}><span class="aw-gb zs-mod-svg">${zsSvg(zs,0,true)}</span><b>Kein Komplettschrank</b><small>Felder bleiben wie sie sind – eigener Aufbau oder unbekannt</small></button>${A.map(karte).join("")}</div>`}; }
 function zsModellAnwenden(alt,m){ if(!m){ const zs=zsKopie(alt); delete zs.modell; return zs; }
   const zs=zsAusModell(m,alt.bedarf||zsBedarfStd(),alt), zF=f=>f.typ==="z";
-  zs.zp.forEach((z,i)=>{ const o=alt.zp[i]; if(o) ["zweck","art","sls","slsH","nr","bez"].forEach(k=>{ if(o[k]!==undefined) z[k]=o[k]; }); });
-  ["bestand","baujahr","arbeiten","arbeitenText","hak","nb","hs","uss","hlak","einspeis","steuerbar"].forEach(k=>{ if(alt[k]!==undefined) zs[k]=alt[k]; });
+  zs.zp.forEach((z,i)=>{ const o=alt.zp[i]; if(o) (m.alt?["zweck","nr","bez"]:["zweck","art","sls","slsH","nr","bez"]).forEach(k=>{ if(o[k]!==undefined) z[k]=o[k]; }); });
+  ["bestand","baujahr","arbeiten","arbeitenText","hak","nb","hs","uss","hlak","einspeis","steuerbar"].filter(k=>!(m.alt&&(k==="uss"||k==="einspeis"))).forEach(k=>{ if(alt[k]!==undefined) zs[k]=alt[k]; });
   /* Bestückung hängt an Feld-IDs: Zählerfelder der Reihe nach übertragen, APZ und Schrank wie gehabt */
   if(alt.best){ const aZ=alt.felder.filter(zF), nZ=zs.felder.filter(zF); zs.best={}; Object.entries(alt.best).forEach(([w,v])=>{ const i=aZ.findIndex(f=>f.id===w); const nw=i>=0?(nZ[i]||{}).id:w; if(nw) zs.best[nw]=v; }); }
   return zsAbgleich(zs); }
@@ -254,12 +254,14 @@ function zsEdBild(zs,reihen){ const n=zs.felder.length, sel=zsEdSel(zs);
 IC.zsGriff=IC.zsGriff||"M20 9H4v2h16V9zM4 15h16v-2H4v2z";
 function zsAbEditor(zs,f,sel){ const H=zsAbInnen(zs), rest=H-zsAbSumme(f), plus=!!(AW&&AW.abPlus);
   const zeile=(x,i)=>{ const [,mi,ma]=ZS_AB[x.t], z=x.t==="z", fest=!z&&mi===ma, ab=z?x.n!==2:x.h<=mi, auf=z?x.n===2||zsAbZaehler(f)>1:x.h>=ma||rest<150;
-    return `<div class="zs-ab" data-abi="${i}"><button type="button" class="zs-ab-g" data-abgriff="${i}" aria-label="Ziehen zum Verschieben">${icon("zsGriff")}</button><span class="zs-ab-t"><b>${esc(zsAbName(x))}</b><small>${x.h} mm</small></span>
+    return `<div class="zs-ab" data-abi="${i}"><button type="button" class="zs-ab-g" data-abgriff="${i}" aria-label="Ziehen zum Verschieben">${icon("zsGriff")}</button><span class="zs-ab-t"><b>${esc(zsAbName(x))}</b><small>${x.h} mm</small></span>${x.t==="l"||x.t==="a"?`<input class="zs-ab-in" data-abtxt="${i}" value="${esc(x.txt||"")}" maxlength="24" placeholder="Beschriftung" aria-label="Beschriftung" autocomplete="off">`:""}
       ${x.t==="l"?`<button type="button" class="zs-ab-c" data-act="zsAbCee" data-i="${sel}" data-k="${i}" aria-pressed="${!!x.cee}">CEE</button>`:""}${fest?"":`<button type="button" class="zs-stb" data-act="zsAbGr" data-i="${sel}" data-k="${i}" data-d="-1" ${ab?"disabled":""} aria-label="kleiner">−</button><button type="button" class="zs-stb" data-act="zsAbGr" data-i="${sel}" data-k="${i}" data-d="1" ${auf?"disabled":""} aria-label="größer">+</button>`}<button type="button" class="zs-stb zs-ab-x" data-act="zsAbWeg" data-i="${sel}" data-k="${i}" aria-label="Abschnitt entfernen">${icon("close")}</button></div>`; };
   return `<div class="zs-abs" id="zsAbListe">${f.ab.map(zeile).join("")}</div>
     <div class="zs-ab-rest${rest?" offen":""}">${rest>0?`Noch ${rest} mm frei`:rest<0?`${-rest} mm zu viel – einen Abschnitt kleiner machen`:`${H} mm verteilt`}</div>
     <button type="button" class="aw-unbek zs-plus" data-act="zsAbPlus" aria-expanded="${plus}" ${rest<150?"disabled":""}>${icon("add")}Abschnitt hinzufügen</button>
     ${plus&&rest>=150?`<div class="zs-ab-neu">${Object.entries(ZS_AB).map(([t,[n,mi,,u]])=>`<button type="button" data-act="zsAbNeu" data-i="${sel}" data-v="${t}" ${rest<mi||t==="z"&&zsAbZaehler(f)>1?"disabled":""}><b>${esc(n)}</b><small>${esc(u)}</small></button>`).join("")}</div>`:""}`; }
+document.addEventListener("input",e=>{ const b=e.target.closest&&e.target.closest("[data-abtxt]"), zs=b&&zsAkt(); if(!zs) return; const f=zs.felder[zsEdSel(zs)], x=f&&f.ab&&f.ab[+b.dataset.abtxt]; if(!x) return;
+  const t=b.value.trim(); if(t) x.txt=t; else delete x.txt; const sv=document.querySelector("#zsEdB .zs-ed-svg"); if(sv) sv.innerHTML=zsSvg(zs,0,false,null,zsEdSel(zs)); });
 let ZS_ABZUG=null;
 document.addEventListener("pointerdown",e=>{ const g=e.target.closest&&e.target.closest("[data-abgriff]"), zs=g&&zsAkt(); if(!zs) return; const f=zs.felder[zsEdSel(zs)]; if(!f||!f.ab) return;
   const li=g.closest(".zs-abs"), el=g.closest(".zs-ab"); ZS_ABZUG={id:e.pointerId,zs,f,li,el}; el.classList.add("zieht"); try{ li.setPointerCapture(e.pointerId); }catch(_){} e.preventDefault(); });
@@ -275,11 +277,12 @@ function zsEdKontrolle(zs){ const sel=zsEdSel(zs), f=zs.felder[sel]; if(!f) retu
     ${f.ab?zsAbEditor(zs,f,sel):f.typ==="z"?`<div class="zs-ftyp" role="group">${[1,2].map(n=>`<button type="button" data-act="zsAnz" data-i="${sel}" data-v="${n}" aria-pressed="${(f.n||1)===n}">${n===1?"1 Zähler":"2 Zähler"}</button>`).join("")}</div>`:f.typ!=="t"?`<div class="zs-ftyp" role="group" aria-label="APZ">${[["","Kein APZ"],["oben","APZ oben"],["unten","APZ unten"]].map(([l,t])=>`<button type="button" data-act="zsApzF" data-i="${sel}" data-v="${l}" aria-pressed="${(zs.apz&&zs.apz.feldId===f.id?zs.apz.lage:"")===l}">${t}</button>`).join("")}</div>`:""}
     <div class="zs-edk-a"><button type="button" class="btn-tonal" data-act="zsFeldZiehen" data-i="${sel}" data-d="-1" ${sel?"":"disabled"} aria-label="Nach links">${icon("back")}</button><button type="button" class="btn-tonal zs-rechts" data-act="zsFeldZiehen" data-i="${sel}" data-d="1" ${sel<zs.felder.length-1?"":"disabled"} aria-label="Nach rechts">${icon("back")}</button>
       <span style="flex:1"></span><button type="button" class="btn-tonal zs-weg" data-act="zsFeldWeg" data-i="${sel}" ${zs.felder.length<2?"disabled":""}>${icon("del")}Entfernen</button></div></div>`; }
-function zsFelderFenster(zs,reihen,weiterAct,weiterTxt){ return {frage:"Welche Felder, von links nach rechts?",hinweis:"Feld antippen zum Ändern – ziehen zum Verschieben.",
+function zsFelderFenster(zs,reihen,weiterAct,weiterTxt){ return {frage:"Welche Felder, von links nach rechts?",hinweis:"Feld antippen zum Ändern – ziehen zum Verschieben. „Frei“: Reihen, Zähler, Leerplatz und Abdeckung selbst übereinander setzen.",
   inhalt:`<div class="zs-vs"><div class="zs-bild zs-edb" id="zsEdB">${zsEdBild(zs,reihen)}</div><div class="zs-vs-r">
     <div id="zsEdK">${zsEdKontrolle(zs)}</div>
     <button type="button" class="aw-unbek zs-plus" data-act="zsFeldPlus">${icon("add")}Feld anhängen</button>
     <button type="button" class="aw-unbek zs-plus" data-act="zsSeiten">${icon("zsTausch")}Seiten tauschen</button>
+    ${AW&&(AW.typ!=="neu"||AW.d.bestand)?`<div class="aw-lbl">Altschrank übernehmen</div><button type="button" class="zs-altv" data-act="zsAltVorl" data-v="ZP22S" aria-pressed="${!!zs.modell&&zs.modell.hnr==="ZP22S"}"><span class="zs-altv-b">${zsSvg(zsAusModell(ZS_MODELLE.find(m=>m.hnr==="ZP22S"),zsBedarfStd(),null),0,true)}</span><span class="zs-zt"><b>Hager ZP22S · Zähler rechts</b><small>Links 3 Reihen, Leerplatz, Abdeckung · rechts 1 Reihe, Zähler, Anschlussraum · 950 mm</small></span></button>`:""}
     <div class="aw-lbl">Schrankhöhe</div><div class="zs-ftyp zs-hoehe" role="group">${ZS_HOEHE.map(([h,t])=>`<button type="button" data-act="zsHoeheF" data-v="${h}" aria-pressed="${(+zs.hoehe||0)===h}">${h?t:"Andere"}</button>`).join("")}</div></div></div>`,
   fuss:`<span style="flex:1"></span><button type="button" class="btn-filled" data-act="${weiterAct}">${weiterTxt}</button>`}; }
 /* Ziehen in der Zeichnung: Pointer-Events (Maus, Finger, Stift) – während des Ziehens wird live umsortiert */
@@ -592,6 +595,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   case "zsFeldWeg": zs.felder.splice(+b.dataset.i,1); AW.feldSel=Math.max(0,+b.dataset.i-1); zsAbgleich(zs); zsSchritteNeu(); zsEdNeu(); return;
   case "zsFeldPlus": zs.felder.push({id:uid(),typ:"v"}); AW.feldSel=zs.felder.length-1; zsAbgleich(zs); zsSchritteNeu(); zsEdNeu(); return;
   case "zsFeldZiehen": { const i=+b.dataset.i, j=i+(+b.dataset.d); if(j<0||j>=zs.felder.length) return; [zs.felder[i],zs.felder[j]]=[zs.felder[j],zs.felder[i]]; AW.feldSel=j; zsAbgleich(zs); zsEdNeu(); return; }
+  case "zsAltVorl": { const m=ZS_MODELLE.find(x=>x.hnr===b.dataset.v); if(!m) return; const neu=zsModellAnwenden(zs,m); neu.bestand=true; if(AW.typ==="neu"){ AW.d.zs=neu; AW.d.hersteller=m.h; } else AW.zs=neu; AW.feldSel=0; AW.abPlus=false; zsNeuZeichnen(); return; }
   case "zsFeldSel": AW.feldSel=+b.dataset.i; AW.abPlus=false; zsEdNeu(); return;
   case "zsApzF": { const f=zs.felder[+b.dataset.i], l=b.dataset.v; if(l) zsApzSetzen(zs,f.id,l); else if(zs.apz&&zs.apz.feldId===f.id) zs.apz=null; zsAbgleich(zs); zsEdNeu(); return; }
   case "zsApz": { const [id,l]=String(b.dataset.v).split(":"); zsApzSetzen(zs,id,l);
