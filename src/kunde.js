@@ -346,13 +346,16 @@ document.addEventListener("input",e=>{ const f=e.target&&e.target.dataset&&e.tar
 /* ===== Mehrere Telefonnummern je Kunde =====
    r.telefone=[{art,nr}] – als JSON-Text gespeichert, weil die Apps das Bearbeiten-Fenster flach speichern (formVals → Object.assign).
    r.tel bleibt die erste Nummer, damit EVSE, Meldungen, Aufnahme und Protokolle sie weiter zeigen. */
-const TEL_ARTEN=["Mobil","Festnetz","Privat","Geschäftlich","Fax","Sonstige"];
+const TEL_ARTEN=["Mobil","Festnetz","Privat","Geschäftlich","Zentrale","Vertrieb","Support","Infoline","Notdienst","Fax","Sonstige"];   /* Vertrieb/Support/Infoline … und eigene Bezeichnungen (Max 17.12.2026) */
+/* alle Arten: feste plus selbst geschriebene, die irgendwo schon benutzt werden – so tauchen eigene Bezeichnungen systemweit wieder im Menü auf */
+function telArtenAlle(){ const E=new Set(); try{ ["kunden","kontakte"].forEach(k=>{ (typeof live==="function"?live(k):[]).forEach(r=>{ telefoneVon(r).forEach(t=>E.add(t.art)); (r.kontakte||[]).forEach(x=>telefoneVon(x).forEach(t=>E.add(t.art))); }); }); }catch(e){}
+  return [...TEL_ARTEN,...[...E].filter(a=>a&&!TEL_ARTEN.includes(a)).sort((a,b)=>a.localeCompare(b,"de"))]; }
 const telArtRaten=n=>/^(\+49|0049|0)1[5-7]/.test(String(n||"").replace(/[\s\/().-]/g,""))?"Mobil":"Festnetz";
 function telefoneVon(r){ if(!r) return []; let L=r.telefone; if(typeof L==="string"){ try{ L=JSON.parse(L); }catch(e){ L=null; } }
   L=(Array.isArray(L)?L:[]).filter(x=>x&&String(x.nr||"").trim()).map(x=>({art:x.art||telArtRaten(x.nr),nr:String(x.nr).trim()}));
   return L.length||!r.tel?L:[{art:telArtRaten(r.tel),nr:String(r.tel).trim()}]; }
 let telN=0;
-const telZeile=x=>{ const i=++telN; return `<div class="kd-tel"><div class="tf fl kd-tel-art"><select id="telA${i}" data-tel="art">${TEL_ARTEN.map(a=>`<option${a===x.art?" selected":""}>${a}</option>`).join("")}</select><label for="telA${i}">Art</label><span class="arr">${icon("drop")}</span></div>
+const telZeile=x=>{ const i=++telN; return `<div class="kd-tel"><div class="tf fl kd-tel-art"><input id="telA${i}" data-tel="art" readonly class="kd-tel-artw" data-act="telArt" placeholder=" " value="${esc(x.art||"Mobil")}" autocomplete="off"><label for="telA${i}">Art</label><span class="arr">${icon("drop")}</span></div>
   <div class="tf"><input id="telN${i}" data-tel="nr" type="tel" inputmode="tel" autocomplete="off" placeholder=" " value="${esc(x.nr||"")}"><label for="telN${i}">Nummer</label></div>
   <button type="button" class="kd-tel-weg" data-act="telWeg" aria-label="Nummer entfernen" title="Nummer entfernen">${icon("close")}</button></div>`; };
 function telFelder(d,r,feld="tel",feldL="telefone"){ const tin=d.querySelector(`[data-f="${feld}"]`); if(!tin||d.querySelector(".kd-tels")) return;
@@ -363,7 +366,7 @@ function telFelder(d,r,feld="tel",feldL="telefone"){ const tin=d.querySelector(`
   if(reihe.classList.contains("fg1")) tfT.replaceWith(block);
   else { tfT.remove(); if(reihe.classList.contains("reihe3")){ reihe.classList.remove("reihe3"); reihe.classList.add("reihe2"); } reihe.before(block); } }
 function telSammeln(d){ const b=d&&d.querySelector(".kd-tels"); if(!b) return;
-  const L=[...b.querySelectorAll(".kd-tel")].map(z=>({art:z.querySelector('[data-tel="art"]').value,nr:z.querySelector('[data-tel="nr"]').value.replace(/\s+/g," ").trim()})).filter(x=>x.nr);
+  const L=[...b.querySelectorAll(".kd-tel")].map(z=>({art:z.querySelector('[data-tel="art"]').value.trim()||"Sonstige",nr:z.querySelector('[data-tel="nr"]').value.replace(/\s+/g," ").trim()})).filter(x=>x.nr);
   b.querySelector(`[data-f="${b.dataset.telf||"tel"}"]`).value=L.length?L[0].nr:""; b.querySelector(`[data-f="${b.dataset.telfl||"telefone"}"]`).value=L.length?JSON.stringify(L):""; }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('#dlg [data-act="telNeu"],#dlg [data-act="telWeg"],#dlg [data-act="saveLoc"],#dlg [data-act="ktSave"]'); if(!b) return; const d=document.getElementById("dlg");
   if(b.dataset.act==="saveLoc"){ telSammeln(d); adrFertig(d); return; } /* weiter zum Speichern der App */
@@ -371,6 +374,16 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   e.stopPropagation(); e.preventDefault(); const liste=d.querySelector(".kd-tel-liste");
   if(b.dataset.act==="telNeu"){ const da=[...liste.querySelectorAll('[data-tel="art"]')].map(x=>x.value); liste.insertAdjacentHTML("beforeend",telZeile({art:TEL_ARTEN.find(a=>!da.includes(a))||"Sonstige",nr:""})); liste.lastElementChild.querySelector("input").focus(); }
   else { const z=b.closest(".kd-tel"); if(liste.children.length>1) z.remove(); else { const i=z.querySelector("input"); i.value=""; i.focus(); } } },true);
+/* Art der Nummer: App-Menü statt Systemauswahl, mit „Eigene Bezeichnung …“ zum Selbst-Eintippen (Max 17.12.2026) */
+document.addEventListener("click",e=>{ const c=e.target.closest&&e.target.closest('#dlg .kd-tel-art'), i=c&&c.querySelector('input[data-act="telArt"]'); if(!i||!i.readOnly) return; e.stopPropagation(); e.preventDefault();
+  const r=i.getBoundingClientRect(), setz=a=>{ i.value=a; i.dataset.selbst="1"; },
+    eigen=()=>{ i.readOnly=false; i.dataset.selbst="1"; i.value=""; i.placeholder="z. B. Werkstatt"; const pf=i.parentElement.querySelector(".arr"); if(pf) pf.hidden=true; i.focus(); };
+  const L=telArtenAlle().map(a=>({t:a,an:a===i.value,fn:()=>setz(a)})).concat([{t:"Eigene Bezeichnung …",fn:eigen}]);
+  if(typeof iosMenu==="function"){ iosMenu(r,L); return; }
+  if(typeof kontextMenu!=="function") return; kontextMenu(r.left,r.bottom,L.map(x=>Object.assign({ic:x.fn===eigen?"edit":"phone"},x)));
+  /* aus einem Fenster heraus: Menü und Abdunklung über das Fenster legen, danach zurück */
+  const m=document.getElementById("menu"), sc=document.getElementById("scrim"); if(m) m.style.zIndex="60"; if(sc) sc.style.zIndex="59";
+  const zur=()=>{ if(m&&!m.hidden) return setTimeout(zur,200); if(m) m.style.zIndex=""; if(sc) sc.style.zIndex=""; }; setTimeout(zur,300); },true);
 /* Art vorschlagen, sobald eine Mobilnummer erkennbar ist (nur solange man die Art nicht selbst angefasst hat) */
 document.addEventListener("input",e=>{ const i=e.target; if(!(i&&i.dataset&&i.dataset.tel==="nr")) return; const s=i.closest(".kd-tel").querySelector('[data-tel="art"]');
   if(!s.dataset.selbst&&["Mobil","Festnetz"].includes(s.value)&&i.value.replace(/\D/g,"").length>=4) s.value=telArtRaten(i.value); });
