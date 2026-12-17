@@ -3958,8 +3958,5 @@ img.kd-logo{width:22px;height:22px;border-radius:50%;object-fit:cover;display:bl
 .av:has(>img.kd-logo),.kk-av:has(>img.kd-logo),.vu-ic:has(>img.kd-logo),.bkk-ic:has(>img.kd-logo){padding:0;overflow:hidden;background:#fff}
 .kd-av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--pc);color:var(--on-pc);overflow:hidden}.kd-av .ic{width:20px;height:20px}
 /* Kunden · Kontakte */
-.kd-seg{max-width:none;margin:0 0 12px;border:0;border-radius:22px;background:var(--blatt-grp,var(--sc));padding:3px;gap:2px;min-height:40px}
-.kd-seg button{border:0!important;border-radius:19px;font-size:14px;font-weight:600}
-.kd-seg button[aria-pressed="true"]{background:var(--blatt-feld)!important;color:var(--on-surface)!important;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .kdk-z .kdk-tel{width:40px;height:40px;flex:none}
 .kt-leer .ic{width:40px;height:40px}

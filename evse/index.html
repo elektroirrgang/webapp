@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.597">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.598">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -5145,9 +5145,6 @@ img.kd-logo{width:22px;height:22px;border-radius:50%;object-fit:cover;display:bl
 .av:has(>img.kd-logo),.kk-av:has(>img.kd-logo),.vu-ic:has(>img.kd-logo),.bkk-ic:has(>img.kd-logo){padding:0;overflow:hidden;background:#fff}
 .kd-av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--pc);color:var(--on-pc);overflow:hidden}.kd-av .ic{width:20px;height:20px}
 /* Kunden · Kontakte */
-.kd-seg{max-width:none;margin:0 0 12px;border:0;border-radius:22px;background:var(--blatt-grp,var(--sc));padding:3px;gap:2px;min-height:40px}
-.kd-seg button{border:0!important;border-radius:19px;font-size:14px;font-weight:600}
-.kd-seg button[aria-pressed="true"]{background:var(--blatt-feld)!important;color:var(--on-surface)!important;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .kdk-z .kdk-tel{width:40px;height:40px;flex:none}
 .kt-leer .ic{width:40px;height:40px}
 
@@ -8230,7 +8227,7 @@ const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen
 /* V3: „Fällig“ steht nicht in der Leiste (über die Start-Kacheln) – deshalb auch nicht in „Reihenfolge der Leiste“ / „Start mit“ */
 const topdest=()=>TOPDEST.filter(d=>d[0]!=="faellig"&&((d[0]!=="katalog"&&d[0]!=="produkte")||DESK.matches));
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.597 · 17.12.2026";
+const APP_VERSION="1.97.598 · 17.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -14744,7 +14741,7 @@ const kbHandy=()=>typeof DESK!=="undefined"?!DESK.matches:typeof WIDE!=="undefin
 function kbLetzt(v){ try{ if(v) localStorage.setItem("irrgang_kb",v); return localStorage.getItem("irrgang_kb")||"kunden"; }catch(e){ return "kunden"; } }
 /* 1.66.0: „Produkte“ ist ein eigener Reiter – auf dem Handy als drittes Feld oben (Apps ohne Kunden-Reiter: Bibliothek | Produkte) */
 function kbSeg(v,ohneKunden){ if(!kbHandy()) return ""; kbLetzt(v);
-  return `<div class="kb-seg" role="group" aria-label="Anzeigen">${[...(ohneKunden?[]:[["kunden","Kunden"]]),["bibliothek","Bibliothek"],...(typeof produkteView==="function"?[["produkte","Produkte"]]:[])].map(([k,t])=>`<button type="button" data-act="nav" data-v="${k}" aria-pressed="${k===v}">${t}</button>`).join("")}</div>`; }
+  return `<div class="kb-seg" role="group" aria-label="Anzeigen">${[...(ohneKunden?[]:[["kunden","Kontakte"]]),["bibliothek","Bibliothek"],...(typeof produkteView==="function"?[["produkte","Produkte"]]:[])].map(([k,t])=>`<button type="button" data-act="nav" data-v="${k}" aria-pressed="${k===v}">${t}</button>`).join("")}</div>`; }
 /* Leiste: Bibliothek raus, „Kunden“ führt dorthin, wo man zuletzt war, und bleibt markiert */
 const kbLeiste=L=>(L=typeof leisteOrdnen==="function"?leisteOrdnen(L):L,kbHandy()?L.filter(d=>d[0]!=="bibliothek"&&d[0]!=="produkte").map(d=>d[0]==="kunden"?[["bibliothek","produkte"].includes(kbLetzt())?kbLetzt():"kunden",d[1],d[2],"kunden"]:d):L);
 const kbAktiv=a=>kbHandy()&&(a==="bibliothek"||a==="produkte")?"kunden":a;
