@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.587">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.588">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -5074,6 +5074,24 @@ html.elio-iphone #toast,html.elio-iphone .snackbar{outline:1px solid color-mix(i
 .kdb .kdb-leer{margin:0 6px;font-size:14px;color:var(--on-sv)}
 .kdb-akt{display:flex;gap:8px}.kdb-akt button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 8px;border:0;border-radius:16px;background:var(--blatt-grp);color:var(--primary);font:inherit;font-size:12px;font-weight:600;cursor:pointer}.kdb-akt button span{color:var(--on-surface)}.kdb-akt .ic{width:22px;height:22px}
 .kdb .kdb-fotos{margin:0}
+/* Ansprechpartner am iPhone: Hörer in einer Flucht mit den Pfeilen, Hinzufügen als Zeile */
+.kdi-kt .kt-z{display:flex;align-items:center;min-height:64px;padding:0 12px 0 0!important}
+.kdi-kt .kt-haupt{flex:1;min-width:0;padding:10px 0 10px 16px!important;background:none!important}
+.kdi-kt .kt-b{width:40px!important;height:40px!important;flex:none;margin-left:6px}
+.kdi-kt .kt-av,.kdi-ktplus{width:38px;height:38px;flex:none}
+.kdi-ktneu{gap:12px!important;min-height:56px;padding-left:16px!important;color:var(--primary)!important;font-weight:600;font-size:16px!important;position:relative}
+.kdi-ktneu::before{content:"";position:absolute;left:66px;right:0;top:0;border-top:1px solid color-mix(in srgb,var(--on-surface) 10%,transparent)}
+.kdi-kt .kt-liste>.kdi-ktneu:first-child::before{display:none}
+.kdi-ktplus{border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--primary) 14%,transparent)}.kdi-ktplus .ic{width:20px;height:20px}
+.kdi-kt .kt-z+.kt-z::before{left:66px}
+/* eine Flucht: Symbole links 32 px, Hörer rechts mittig über den Pfeilen, Trennlinien ab dem Text */
+.kdi-kt .kt-av,.kdi-ktplus{width:32px!important;height:32px!important;font-size:12px}
+.kdi-kt .kt-haupt{gap:14px!important}
+.kdi-kt .kt-z{padding-right:7px!important}
+.kdi-kt .kt-b{width:36px!important;height:36px!important}.kdi-kt .kt-b .ic{width:18px;height:18px}
+.kdi-ktneu{gap:14px!important}
+.kdi-kt .kt-z+.kt-z::before,.kdi-ktneu::before{left:62px!important}
+.kdi .kdi-b{gap:14px}.kdi .kdi-b+.kdi-b::before{left:62px}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
@@ -10365,7 +10383,7 @@ function kdSeiteIOS(r,kind,block,ss){ const T=kind==="kunden"?telefoneVon(r):(r.
     <div class="kdi-akt">${akt}</div>
     ${kontakt?`<p class="sup ios-k">Kontakt</p><div class="ios-grp">${kontakt}</div>`:""}
     <p class="sup ios-k">Adresse</p><div class="ios-grp kdi-adr">${adr?karteView(r,ss):""}${adr?`<a class="ios-r kdi-z" href="${esc(mapsHref(adr))}" target="_blank" rel="noopener"><span class="ios-pn"><b>${esc(adr)}</b></span>${chev}</a>`:`<div class="ios-r"><span class="ios-pn"><b class="leer">Keine Adresse hinterlegt</b></span></div>`}${park?`<div class="kdi-park">${park}</div>`:""}</div>
-    <div class="kdi-kt">${kontakteView(kind,r)}</div>
+    ${kdKontakteIOS(kind,r)}
     <p class="sup ios-k">Bereiche</p><div class="ios-grp">${ber}</div>
     ${r.notiz?`<p class="sup ios-k">Notiz</p><div class="ios-grp kdi-notiz"><p>${esc(r.notiz)}</p></div>`:""}
   </div>`; }
@@ -10409,6 +10427,13 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(b.dataset.act==="kdbOrt"){ closeOverlays(); go({v:"standort",id:b.dataset.id}); return; }
   if(kdIos()){ kdBlattAuf(b.dataset.kind,b.dataset.id,b.dataset.t); return; }
   go({v:b.dataset.kind==="kunden"?"kunde":"standort",id:b.dataset.id,teil:b.dataset.t,von:Object.assign({},nav)}); },true);
+
+/* Ansprechpartner am iPhone: Überschrift klein, „+ Ansprechpartner hinzufügen“ als letzte Zeile in der Gruppe – Hörer stehen in einer Flucht (Max 17.12.2026) */
+function kdKontakteIOS(kind,r){ const L=kontakteVon(r), darf=kdDarf(r); if(!L.length&&!darf) return "";
+  let kv=kontakteView(kind,r).replace(/<div class="sec-row">[\s\S]*?<\/div>(\s*<span class="ab-btns">[\s\S]*?<\/span>)?<\/div>/,"");
+  const neu=darf?`<button type="button" class="ios-r kdi-ktneu" data-act="ktNeu" data-kind="${kind}"><span class="kdi-ktplus">${icon("add")}</span><span>Ansprechpartner hinzufügen</span></button>`:"";
+  kv=L.length?kv.replace(/<\/div><\/div>\s*$/,neu+"</div></div>"):`<div class="kt-box"><div class="kt-liste">${neu}</div></div>`;
+  return `<p class="sup ios-k">Ansprechpartner</p><div class="kdi-kt">${kv}</div>`; }
 
 /* ===== Funktionen für alle (26.11.2026) =====
    Zentrale Schalter, die der Entwickler unter Profil › Entwickler umlegt. Gelten sofort für alle Mitarbeiter in allen vier Apps:
@@ -21751,7 +21776,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.587 · 17.12.2026";
+const APP_VERSION="1.97.588 · 17.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
