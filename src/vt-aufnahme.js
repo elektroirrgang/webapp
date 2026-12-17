@@ -197,7 +197,7 @@ function awKz(L,art){ const E=legE(L), p=awPos(L);
   return {kz:`F ${awBelegung(L).r}.${E.filter(e=>e.art!=="gr").length+1}`,umbruch:false}; }
 const awRcdVor=L=>{ const E=legE(L); for(let i=awPos(L);i>=0;i--){ if(E[i].art==="gr") return null; if(E[i].art==="rcd") return E[i]; } return null; };
 function awGeraetStart(opt){ const L=legAkt(); if(!L||L.fertig) return; const E=legE(L); opt=opt||{};
-  AW={typ:"geraet",nach:opt.nach!=null?opt.nach:null,statt:!!opt.statt,tab:opt.tab||(E.some(e=>e.art==="rcd")?"ls":"reihe"),serie:(typeof META!=="undefined"&&META.lsSerie)||"",such:"",letzt:null,zuletzt:"",m:null,was:"",raum:"",bez:"",bezHand:false,mehr:false,
+  AW={typ:"geraet",nach:opt.nach!=null?opt.nach:null,statt:!!opt.statt,luecke:opt.luecke||0,tab:opt.tab||(E.some(e=>e.art==="rcd")?"ls":"reihe"),serie:(typeof META!=="undefined"&&META.lsSerie)||"",such:"",letzt:null,zuletzt:"",m:null,was:"",raum:"",bez:"",bezHand:false,mehr:false,
     herst:(typeof META!=="undefined"&&META.awHerst)||"",gruppe:"",lim:60,sel:null,anz:1,busy:false};
   awKatalog(); }
 /* Einsetzen in der Arbeitsfläche am PC (legende.js): derselbe Zustand, aber in der rechten Leiste statt im Fenster */
@@ -328,6 +328,7 @@ function awGrid(){ if(AW.tab==="kat") return awKatGrid(); const q=AW.such.trim()
   if(!A.length) return `<p class="aw-leer">${AW.herst?`In unserer Materialliste steht hier nichts von ${esc(awHerstKurz(AW.herst))}. Im Tab „Katalog“ stehen alle Geräte des Herstellers.`:"Nichts gefunden. Unter „Sonstiges“ lässt sich ein Gerät frei eintragen."}</p>`;
   return `<div class="aw-grid">${A.map(({m,t,hnr})=>`<button type="button" class="aw-g${awIstSel("mat",hnr)?" an":""}" data-act="awSel" data-k="mat" data-v="${esc(hnr)}">${awMatBild(m,t)}<b>${esc(awName(t))}</b><small>${esc(awUnter(m))}</small>${hnr===AW.letzt&&!awIstSel("mat",hnr)?`<span class="aw-nochmal">Nochmal</span>`:""}${awAnzBadge(L,hnr)}${awSelBadge("mat",hnr)}</button>`).join("")}</div>`; }
 function awEinsetzen(e){ const L=legAkt(); if(!L) return; const E=legE(L); if(AW&&AW.panel&&typeof LEG_WS!=="undefined") LEG_WS.id=e.id;
+  if(awEinfuegen()&&AW.luecke){ AW.nach=legLueckeRein(L,AW.nach,AW.luecke); AW.luecke=0; }   /* auf das zweite freie Feld getippt: davor bleibt eine Lücke */
   /* Leerplätze weichen dem neuen Gerät (legStelle/legPlatzNehmen in vt-konfig.js) */
   const ein=awEinfuegen(), S=e.umbruch||e.art==="res"&&!ein?{i:E.length,statt:false,row:new Set()}:legStelle(L,ein?{nach:AW.nach,statt:AW.statt}:null);
   if(e.art==="kl"&&S.row.size&&!e.umbruch&&legReiheDicht(L,S.row)&&legRandRein(L,[e],"r",S.row)){ if(ein) AW.nach=E.indexOf(e); legSpeichern(L); render(); return; }   /* volle Reihe: PTU-Klemme rechts daneben */
