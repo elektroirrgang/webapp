@@ -3043,6 +3043,13 @@ function mehrView(){
     verwaltung:[ME.admin?row("nav:team","person","Mitarbeiter und Rechte",`${team().length} aktiv · Protokolle an ${esc(mailAn())}`):"",row("nav:hb","book","Betriebshandbuch",(n=>n?`${n} Artikel neu oder geändert`:"Wie wir arbeiten")(hbKuerzlich().length)),row("nav:nr","book","Normen & Vorschriften","Arbeitsschutz, Messen & Prüfen, DIN/VDE"),anfVerw()?row("nav:aufbewahrung","kal","Aufbewahrung","Prüfprotokolle und Pläne 10 Jahre – was abläuft"):"",bkZeile(),kdoZeile()],
     info:[["nav:entwicklung","bulb","Entwicklung der Apps",`Stand ${ENTW_STAND}`],["nav:impressum","paragraph","Impressum",""],["nav:datenschutz","shield","Datenschutz",""]]});
 }
+/* „Wie weit sind die Apps?“ als Blatt mit Zeitleiste (Max 17.12.2026, wie Claudes Zusammenfassung) – Antippen zeigt die Beschreibung */
+const ENTW_FARBE={ok:"#34A853",wip:"#F2B705",open:"var(--on-sv)"};
+function entwAuf(){ dialog("Wie weit sind die Apps?",`<div class="zl-w">${zlHtml(ENTWICKLUNG.map((e,i)=>({t:e.t,s:e.s,farbe:ENTW_FARBE[e.st]||ENTW_FARBE.open,attr:`data-act="entwZ" data-i="${i}"`})))}<p class="zl-fuss">Stand ${esc(ENTW_STAND)} · Wünsche und Fehler bitte an M. Pevec</p></div>`,
+    `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Fertig</button>`,{blatt:true}); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="entwAuf"],[data-act="entwZ"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
+  if(b.dataset.act==="entwAuf"){ entwAuf(); return; }
+  const x=ENTWICKLUNG[+b.dataset.i]; if(!x) return; zlDetail(x.t,`<p class="zl-st"><i style="background:${ENTW_FARBE[x.st]||ENTW_FARBE.open}"></i>${esc(x.s)}</p><p>${esc(x.d)}</p>`,entwAuf); },true);
 function entwicklungView(){
   return `<div class="narrow"><div class="entw">${ENTWICKLUNG.map(e=>`<div class="ew ${e.st}"><span class="ew-p"></span><div><b>${esc(e.t)}</b> ${pill(e.st,e.s)}<p>${esc(e.d)}</p></div></div>`).join("")}</div>
     <p class="hint">Stand ${ENTW_STAND}. Wünsche und Fehler bitte an M. Pevec.</p></div>`;

@@ -12,7 +12,8 @@ def _neu_in_app():
     for z in p.read_text(encoding="utf-8").splitlines():
         if z.startswith("- ") and z.count(" · ") >= 2:
             v, d, t = z[2:].split(" · ", 2)
-            L.append({"v": v.strip(), "d": d.strip(), "t": t.strip()})
+            t, _, x = t.partition(" | ")
+            L.append({"v": v.strip(), "d": d.strip(), "t": t.strip(), "x": x.strip()})
     return L[:60]
 
 def _elio_js():   # Elio: Stil aus src/elio/{gemeinsam,mobil,desktop}.css einsetzen (Max 11.12.2026: Desktop und Mobil getrennt)

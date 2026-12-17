@@ -346,7 +346,7 @@ function appsSek(){ const ich=(location.pathname.split("/").filter(Boolean)[0])|
 function kontoSeite(o){ const sek=(t,z)=>{ z=(Array.isArray(z)?z.join(""):z||"").trim(); return z?`<div class="sec-lbl">${t}</div><div class="list">${z}</div>`:""; };
   const pcFuss=typeof KOPF_PC!=="undefined"&&KOPF_PC.matches; /* PC: Konto steht unten in der Seitenleiste – hier nicht doppelt */
   const eIos=einIos(); if(eIos) setTimeout(einIosUmbau,0);
-  return `<div class="narrow konto-s${eIos?" ein-ios":""}">${ansichtKarte()}${syncKarte()}${pcFuss?"":sek("Konto",o.konto)}${sek("Darstellung",o.darstellung)}${o.apps||""}${sek("Dieses Gerät",o.geraet)}${sek("Verwaltung",o.verwaltung)}${o.eigenes||""}${sek("Mitmachen",(typeof wuZeile==="function"&&ME.mail?wuZeile():"")+neuZeile()+((o.info||[]).filter(x=>x[0]==="nav:entwicklung").map(([a,i,t,sub])=>`<div class="li" role="button" tabindex="0" data-act="${a}"><span class="av">${icon("chart")}</span><span class="lt"><span class="h">Wie weit sind die Apps?</span>${sub?`<span class="s">${esc(sub)}</span>`:""}</span>${icon("chev")}</div>`).join("")))}${kontoInfoKarte((o.info||[]).filter(x=>x[0]!=="nav:entwicklung"))}${typeof laborZeile==="function"?laborZeile():entwicklerBereich()}</div>`; }
+  return `<div class="narrow konto-s${eIos?" ein-ios":""}">${ansichtKarte()}${syncKarte()}${pcFuss?"":sek("Konto",o.konto)}${sek("Darstellung",o.darstellung)}${o.apps||""}${sek("Dieses Gerät",o.geraet)}${sek("Verwaltung",o.verwaltung)}${o.eigenes||""}${sek("Mitmachen",(typeof wuZeile==="function"&&ME.mail?wuZeile():"")+neuZeile()+((o.info||[]).filter(x=>x[0]==="nav:entwicklung").map(([a,i,t,sub])=>`<div class="li" role="button" tabindex="0" data-act="entwAuf"><span class="av">${icon("chart")}</span><span class="lt"><span class="h">Wie weit sind die Apps?</span>${sub?`<span class="s">${esc(sub)}</span>`:""}</span>${icon("chev")}</div>`).join("")))}${kontoInfoKarte((o.info||[]).filter(x=>x[0]!=="nav:entwicklung"))}${typeof laborZeile==="function"?laborZeile():entwicklerBereich()}</div>`; }
 /* Einstellungen am iPhone wie Apples Einstellungen (Max 17.12.2026, Variante B): Suche oben, graue Gruppen, einzeilige Zeilen,
    Wert rechts in Grau, runde Symbole wie auf der Kundenseite. Kein Profil oben – das Profil öffnet der Avatar. Gilt in allen vier Apps. */
 const einIos=()=>/iPhone/.test(navigator.userAgent||"")&&innerWidth<744;
@@ -375,11 +375,21 @@ const NEU_APP=/*NEU_IN_APP*/[];
 IC.neuApp=IC.neuApp||"M18 11v2h4v-2h-4zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 5.6c-.4-.53-.8-1.07-1.2-1.6-.99.74-2.24 1.68-3.2 2.4.4.53.8 1.07 1.2 1.6.96-.72 2.21-1.65 3.2-2.4zM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9H4zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34z";
 function neuZeile(){ if(!NEU_APP.length) return "";
   return `<div class="li" role="button" tabindex="0" data-act="neuAuf"><span class="av">${icon("neuApp")}</span><span class="lt"><span class="h">Neu in der App</span><span class="s">${esc(NEU_APP[0].t)}</span></span>${icon("chev")}</div>`; }
-function neuTag(d){ const [t,m,j]=String(d).split("."), x=new Date(+j,+m-1,+t), h=new Date(); h.setHours(0,0,0,0); const diff=Math.round((h-x)/864e5);
-  return diff===0?"Heute":diff===1?"Gestern":x.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"}); }
-function neuAuf(){ const G=[]; NEU_APP.forEach(n=>{ let g=G[G.length-1]; if(!g||g.d!==n.d){ g={d:n.d,L:[]}; G.push(g); } g.L.push(n); });
-  dialog("Neu in der App",`<div class="neu-l">${G.map(g=>`<div class="sec-lbl">${esc(neuTag(g.d))}</div><div class="list">${g.L.map(n=>`<div class="li ruhig neu-z"><i class="neu-p"></i><span class="lt"><span class="h">${esc(n.t)}</span></span></div>`).join("")}</div>`).join("")}</div>`,
+/* Zeitleiste wie bei Claude („Zusammenfassung“, Max 17.12.2026): Punkt, feine Linie zum nächsten Eintrag, antippbar mit Pfeil.
+   Am iPhone als Blatt, Antippen öffnet ein zweites Blatt mit der Erklärung; sonst im Fenster mit „Zurück“. */
+function neuDatum(d){ const [t,m,j]=String(d).split("."), x=new Date(+j,+m-1,+t), h=new Date(); h.setHours(0,0,0,0); const diff=Math.round((h-x)/864e5);
+  return diff===0?"Heute":diff===1?"Gestern":x.toLocaleDateString("de-DE",{day:"numeric",month:"long",year:x.getFullYear()===h.getFullYear()?undefined:"numeric"}); }
+function zlHtml(L){ return `<div class="zl">${L.map((e,i)=>`<button type="button" class="zl-z${i===L.length-1?" zl-ende":""}" ${e.attr||""}><span class="zl-p"${e.farbe?` style="background:${e.farbe}"`:""}></span><span class="zl-t"><b>${esc(e.t)}</b>${e.s?`<small>${esc(e.s)}</small>`:""}</span>${e.attr?icon("chev"):""}</button>`).join("")}</div>`; }
+const zlBlatt=()=>typeof IOS_BLATT!=="undefined"&&IOS_BLATT&&typeof blatt2Auf==="function"&&typeof einIos==="function"&&einIos();
+/* Erklärung zu einem Eintrag: iPhone zweites Blatt, sonst im selben Fenster mit Zurück */
+function zlDetail(titel,html,zurueck){ if(zlBlatt()){ blatt2Auf(titel,`<div class="zl-d">${html}</div>`,"Fertig",null,null); const ok=document.querySelector(".blatt2 .bl-ok"); if(ok) ok.style.visibility="hidden"; return; }   /* nur Anzeige: kein Haken */
+  dialog(titel,`<div class="zl-d">${html}</div>`,`<button class="btn-text" data-act="zlZurueck">Zurück</button><span style="flex:1"></span><button class="btn-text" data-act="cancel">Fertig</button>`); ZL_ZURUECK=zurueck; }
+let ZL_ZURUECK=null;
+function neuAuf(){ dialog("Neu in der App",`<div class="zl-w">${zlHtml(NEU_APP.map((n,i)=>({t:n.t,s:neuDatum(n.d),attr:n.x?`data-act="neuZ" data-i="${i}"`:""})))}</div>`,
     `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Fertig</button>`,{blatt:true}); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="neuZ"],[data-act="zlZurueck"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
+  if(b.dataset.act==="zlZurueck"){ const f=ZL_ZURUECK; ZL_ZURUECK=null; if(f) f(); else closeOverlays(); return; }
+  const n=NEU_APP[+b.dataset.i]; if(!n) return; zlDetail(n.t,`<p>${esc(n.x)}</p><p class="zl-meta">${esc(neuDatum(n.d))} · Version ${esc(n.v)}</p>`,neuAuf); },true);
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="neuAuf"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); neuAuf(); },true);
 const einChips=(act,L,an)=>`<div class="chips ein-chips">${L.map(([v,t])=>`<button type="button" class="chip" data-act="${act}" data-v="${esc(v)}" aria-pressed="${v===an}">${esc(t)}</button>`).join("")}</div>`;
 /* Speicher: PDFs (evse_protokolle), Dateien (irrgang_dateien), Fotos (Gerätespeicher der App) */

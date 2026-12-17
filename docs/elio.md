@@ -371,3 +371,4 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - 1.97.604: Konto-Zeile in den iPhone-Einstellungen zurück, Profil öffnet am iPhone als Blatt (Max 17.12.2026).
 - 1.97.605: iPhone-Einstellungen mit derselben Suchleiste und Gruppenfarbe wie der Rest der App (Max 17.12.2026).
 - 1.97.606: Einstellungen unten: Neu in der App (aus docs/neu.md), Wie weit sind die Apps?, Impressum/Datenschutz an der Versionskarte (Max 17.12.2026).
+- 1.97.607: Neu in der App und Wie weit sind die Apps als Blatt mit Zeitleiste wie Claude, Einträge antippbar (Max 17.12.2026).
