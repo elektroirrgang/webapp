@@ -168,7 +168,7 @@ function scOeffnen(opt){ if(SC) scZu(); opt=opt||{}; if(typeof tipWeg==="functio
       setTimeout(runde,det?120:180); };
     runde();
   }catch(e){ if(cam.aus) return; el.classList.add("sc-ohne"); hin(/NotAllowed|Permission/i.test(e&&e.name||"")?"Kamera nicht erlaubt – Code eintippen":"Keine Kamera – Code eintippen"); scEingabe(true); } })(); }
-function scEingabe(an){ if(!SC) return; const e=SC.el.querySelector(".sc-ein"), n=SC.el.querySelector('[data-sc="nr"]'); e.hidden=!an; if(n) n.hidden=an; if(an) setTimeout(()=>SC&&SC.el.querySelector("#scNr").focus(),60); }
+function scEingabe(an){ if(!SC) return; const e=SC.el.querySelector(".sc-ein"), n=SC.el.querySelector('[data-sc="nr"]'); e.hidden=!an; if(n){ if(SC.el.classList.contains("sc-ios")) n.setAttribute("aria-pressed",String(an)); else n.hidden=an; }   /* iPhone: Knopf bleibt stehen, nichts verrutscht */ if(an) setTimeout(()=>SC&&SC.el.querySelector("#scNr").focus(),60); }
 function scNrOk(){ if(!SC) return; const c=scNorm(SC.el.querySelector("#scNr").value); if(!c){ const h=SC.el.querySelector("#scHin"); if(h) h.textContent="Der Code hat 6 Zeichen, z. B. 4K7 P2M"; return; } SC.el.querySelector("#scNr").blur(); scTreffer(c); }
 function scTreffer(c,roh){ if(!SC||SC.pause) return; SC.pause=true; SC.c=c; SC.roh=roh||""; if(navigator.vibrate) try{ navigator.vibrate(40); }catch(e){} else if(typeof navHaptik==="function") navHaptik();
   if(SC.devId&&!SC.liveAus) try{ localStorage.setItem(SC_CAM_LS,SC.devId); }catch(e){}
@@ -190,7 +190,7 @@ function scLos(c,T){ const f=SC&&SC.opt.aktion, art=SC&&SC.filter; if(!f) scMerk
 var SC_ART="vt";
 function scKlick(e){ const b=e.target.closest("[data-sc]"); if(!b||!SC) return; e.stopPropagation(); const a=b.dataset.sc;
   if(a==="zu") scZu();
-  else if(a==="nr") scEingabe(true);
+  else if(a==="nr") scEingabe(!(b.getAttribute("aria-pressed")==="true"));
   else if(a==="foto") scFoto();
   else if(a==="kam"){ if(SC.wechsel) SC.wechsel(); }
   else if(a==="fotoLive"){ SC.liveAus=true; try{ SC.st&&SC.st.getTracks().forEach(t=>t.stop()); }catch(x){} SC.st=null; SC.el.classList.add("sc-fotom"); const h=SC.el.querySelector("#scHin"); if(h) h.textContent="Aus 20–30 cm – der Aufkleber muss nicht bildfüllend sein"; scFoto(); }
