@@ -342,3 +342,4 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - 1.97.575 (17.12.2026): iPhone – alle restlichen Fenster als Irrgang-Blatt (blattAuto, Übersicht + Baustelle), Anrufen-Auswahl bei mehreren Nummern, Reihenfolge der Leiste mit Griff.
 - 1.97.576 (17.12.2026): iPhone – Blätter ohne Eingabefeld nur so hoch wie der Inhalt.
 - 1.97.577 (17.12.2026): Textgröße mit Schieberegler wie bei Apple, 7 Stufen, Normal genau in der Mitte, Vorschau im Fenster.
+- 1.97.578 (17.12.2026): Textgröße – echter Schieberegler wie bei Apple (Knopf folgt dem Finger, rastet ein), App übernimmt die Größe erst beim Schließen.

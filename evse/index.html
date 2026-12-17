@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.577">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.578">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -4983,15 +4983,15 @@ html:has(#sc.sc-ios)::after,html:has(#sc.sc-ios) #sbleiste{opacity:0!important}
 .txt-w{display:flex;flex-direction:column;gap:18px}
 .txt-vor{display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:22px;background:var(--blatt-grp,var(--sc));outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;color:var(--on-surface)}
 .txt-vor b{font-size:17px;font-weight:600}.txt-vor span{font-size:15px;line-height:1.4;color:var(--on-sv)}
-.txt-gr{display:flex;align-items:center;gap:14px;padding:12px 18px;border-radius:22px;background:var(--blatt-grp,var(--sc));outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
-.txt-a{flex:none;color:var(--on-surface);font-weight:500;line-height:1}.txt-a.k{font-size:14px}.txt-a.g{font-size:26px}
-#txtR{flex:1;min-width:0;height:36px;margin:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;touch-action:pan-x}
-#txtR::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:
-  repeating-linear-gradient(90deg,color-mix(in srgb,var(--on-surface) 35%,transparent) 0 2px,transparent 2px calc((100% - 2px)/var(--n))) 0 50%/100% 12px no-repeat,
-  color-mix(in srgb,var(--on-surface) 18%,transparent)}
-#txtR::-moz-range-track{height:4px;border-radius:2px;background:color-mix(in srgb,var(--on-surface) 18%,transparent)}
-#txtR::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-12px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3),0 0 0 .5px rgba(0,0,0,.08)}
-#txtR::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.txt-gr{display:flex;align-items:center;gap:16px;padding:22px 20px;border-radius:22px;background:var(--blatt-grp,var(--sc));outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
+.txt-a{flex:none;color:var(--on-sv);font-weight:600;line-height:1}.txt-a.k{font-size:15px}.txt-a.g{font-size:24px}
+#txtR{position:relative;flex:1;min-width:0;height:48px;cursor:pointer;touch-action:none;--p:50%;outline:none}
+#txtR .txt-spur{position:absolute;left:0;right:0;top:50%;height:8px;margin-top:-4px;border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--on-surface) 62%,transparent) var(--p),color-mix(in srgb,var(--on-surface) 38%,transparent) var(--p))}
+#txtR .txt-st{position:absolute;top:50%;width:4px;height:4px;margin:12px 0 0 -2px;border-radius:50%;background:color-mix(in srgb,var(--on-surface) 28%,transparent)}
+#txtR .txt-knopf{position:absolute;top:50%;left:var(--p);width:38px;height:24px;margin:-12px 0 0 -19px;border-radius:12px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.06);transition:left .2s cubic-bezier(.2,.8,.2,1)}
+#txtR.frei .txt-spur{transition:none}#txtR:not(.frei) .txt-spur{transition:background .2s}
+#txtR.frei .txt-knopf{transition:none}
+#txtR:focus-visible .txt-knopf{box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 40%,transparent),0 1px 4px rgba(0,0,0,.3)}
 .txt-name{margin:-6px 0 0;text-align:center;font-size:15px;font-weight:600;color:var(--on-surface)}
 .txt-hin{margin:-10px 6px 0!important;text-align:center;font-size:13px}
 
@@ -8073,7 +8073,7 @@ const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen
 /* V3: „Fällig“ steht nicht in der Leiste (über die Start-Kacheln) – deshalb auch nicht in „Reihenfolge der Leiste“ / „Start mit“ */
 const topdest=()=>TOPDEST.filter(d=>d[0]!=="faellig"&&((d[0]!=="katalog"&&d[0]!=="produkte")||DESK.matches));
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.577 · 17.12.2026";
+const APP_VERSION="1.97.578 · 17.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -11482,9 +11482,9 @@ document.addEventListener("click",async e=>{ const b=e.target.closest&&e.target.
   else if(a==="einStart"){ META.startV=b.dataset.v; metaSave(); b.parentElement.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c===b))); render(); }
   else if(a==="einTextDlg"){ const j=TXT_GR.findIndex(x=>x[0]===txtGr()), i=j<0?3:j;
     dialog("Textgröße",`<div class="txt-w"><div class="txt-vor" id="txtVor"><b>So sieht Text aus</b><span>Kunden, Aufträge und Termine erscheinen in dieser Größe. Zieh den Regler, bis du alles bequem lesen kannst.</span></div>
-      <div class="txt-gr"><span class="txt-a k" aria-hidden="true">A</span><input type="range" id="txtR" min="0" max="${TXT_GR.length-1}" step="1" value="${i}" aria-label="Textgröße" style="--n:${TXT_GR.length-1}"><span class="txt-a g" aria-hidden="true">A</span></div>
+      <div class="txt-gr"><span class="txt-a k" aria-hidden="true">A</span><div class="txt-bahn bl-kein-zug" id="txtR" role="slider" tabindex="0" aria-label="Textgröße" aria-valuemin="0" aria-valuemax="${TXT_GR.length-1}" aria-valuenow="${i}"><i class="txt-spur"></i>${TXT_GR.map((_,n)=>`<i class="txt-st" style="left:${n/(TXT_GR.length-1)*100}%"></i>`).join("")}<i class="txt-knopf"></i></div><span class="txt-a g" aria-hidden="true">A</span></div>
       <p class="txt-name" id="txtN">${esc(TXT_GR[i][1])}</p><p class="meta txt-hin">Gilt für alle Apps auf diesem Gerät.</p></div>`,`<span style="flex:1"></span><button class="btn-text" data-act="cancel">Fertig</button>`,{blatt:true,mittel:true});
-    txtReglerVor(i); }
+    TXT_NEU=i; txtReglerVor(i); txtBeimSchliessen(); }
   else if(a==="einText"){ try{ localStorage.setItem("irrgang_text",b.dataset.v); }catch(_){} txtAnwenden(); b.parentElement.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c===b))); render(); }
   else if(a==="einSpeicher") einSpeicher();
   else if(a==="einAufr") einAufraeumen();
@@ -11494,12 +11494,23 @@ document.addEventListener("click",async e=>{ const b=e.target.closest&&e.target.
   else if(a==="kdoWeb"){ const w=window.open("about:blank","_blank"); try{ await syncRoot(); const id=(await folderId(KD_WURZEL,BIB.kunden)).split("/items/")[1], it=await gj(`/drives/${kdDrive()}/items/${id}`); if(w) w.location.href=it.webUrl; }catch(_){ if(w) w.close(); toast("SharePoint ist gerade nicht erreichbar"); } }
 },true);
 window.addEventListener("storage",e=>{ if(e.key==="irrgang_text") txtAnwenden(); });
-/* Regler: Vorschau im Fenster wächst beim Ziehen mit, die ganze App erst beim Loslassen (sonst springt das Fenster unter dem Finger) */
-function txtReglerVor(i){ const g=(TXT_GR.find(x=>x[0]===txtGr())||TXT_GR[3])[2], v=document.getElementById("txtVor"), n=document.getElementById("txtN"), r=document.getElementById("txtR"); if(!TXT_GR[i]) return;
-  if(v) v.style.zoom=String(TXT_GR[i][2]/g); if(n) n.textContent=TXT_GR[i][1]; if(r) r.style.setProperty("--p",(i/(TXT_GR.length-1)*100)+"%"); }
-document.addEventListener("input",e=>{ if(e.target&&e.target.id==="txtR") txtReglerVor(+e.target.value); });
-document.addEventListener("change",e=>{ if(!(e.target&&e.target.id==="txtR")) return; const x=TXT_GR[+e.target.value]; if(!x) return;
-  try{ localStorage.setItem("irrgang_text",x[0]); }catch(_){} txtAnwenden(); txtReglerVor(+e.target.value); if(typeof render==="function") render(); });
+/* Regler wie bei Apple (Max 17.12.2026): Knopf folgt dem Finger, Vorschau passt sich sofort an, beim Loslassen rastet er auf der nächsten Stufe ein.
+   Die App selbst übernimmt die Größe erst, wenn das Fenster zugeht. */
+let TXT_NEU=null;
+function txtReglerVor(i,frei){ const g=(TXT_GR.find(x=>x[0]===txtGr())||TXT_GR[3])[2], v=document.getElementById("txtVor"), n=document.getElementById("txtN"), r=document.getElementById("txtR"); if(!TXT_GR[i]) return;
+  if(v) v.style.zoom=String(TXT_GR[i][2]/g); if(n) n.textContent=TXT_GR[i][1];
+  if(r){ r.style.setProperty("--p",((frei!=null?frei:i/(TXT_GR.length-1))*100)+"%"); r.setAttribute("aria-valuenow",i); r.classList.toggle("frei",frei!=null); } }
+function txtSetzen(i,frei){ i=Math.max(0,Math.min(TXT_GR.length-1,i)); if(i!==TXT_NEU&&navigator.vibrate) try{ navigator.vibrate(5); }catch(_){} TXT_NEU=i; txtReglerVor(i,frei); }
+document.addEventListener("pointerdown",e=>{ const r=e.target.closest&&e.target.closest("#txtR"); if(!r) return; e.preventDefault(); try{ r.setPointerCapture(e.pointerId); }catch(_){}
+  const N=TXT_GR.length-1, pos=ev=>{ const b=r.getBoundingClientRect(), f=Math.max(0,Math.min(1,(ev.clientX-b.left)/b.width)); txtSetzen(Math.round(f*N),f); };
+  pos(e); const mv=ev=>pos(ev), up=()=>{ r.removeEventListener("pointermove",mv); r.removeEventListener("pointerup",up); r.removeEventListener("pointercancel",up); txtReglerVor(TXT_NEU); };
+  r.addEventListener("pointermove",mv); r.addEventListener("pointerup",up); r.addEventListener("pointercancel",up); });
+document.addEventListener("keydown",e=>{ if(!(e.target&&e.target.id==="txtR")) return; const d=e.key==="ArrowRight"||e.key==="ArrowUp"?1:e.key==="ArrowLeft"||e.key==="ArrowDown"?-1:0; if(!d) return; e.preventDefault(); txtSetzen((TXT_NEU??3)+d); });
+/* Erst beim Schließen des Fensters (X, Fertig, Wischen, Tippen daneben) für die ganze App übernehmen */
+function txtBeimSchliessen(){ const d=document.getElementById("dlg"); if(!d||d._txtBeob) return; d._txtBeob=new MutationObserver(()=>{ if(!d.hidden&&document.getElementById("txtR")) return;
+    d._txtBeob.disconnect(); d._txtBeob=null; const x=TXT_GR[TXT_NEU]; TXT_NEU=null; if(!x||x[0]===txtGr()) return;
+    try{ localStorage.setItem("irrgang_text",x[0]); }catch(_){} txtAnwenden(); if(typeof render==="function") render(); });
+  d._txtBeob.observe(d,{attributes:true,attributeFilter:["hidden"],childList:true}); }
 
 /* ===== Unterseiten der Konto-Seite – jede App setzt sie über KONTO_SEITEN in render() ein ===== */
 let SP_STAND=null;
