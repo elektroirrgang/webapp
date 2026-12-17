@@ -1707,18 +1707,18 @@ const webText=w=>String(w||"").replace(/^https?:\/\//i,"").replace(/\/$/,"");
 function webVorschlag(r){ const d=String(r.mail||"").split("@")[1]; return d&&!FREEMAIL.test(d)?d.toLowerCase():""; }
 const mapsHref=a=>(/iPad|iPhone|Macintosh/.test(navigator.userAgent)?"https://maps.apple.com/?q=":"https://www.google.com/maps/search/?api=1&query=")+encodeURIComponent(a);
 /*KUNDE*/
-function closeOverlays(){ if(typeof blatt2Zu==="function") blatt2Zu(); if(typeof blattSperre==="function") blattSperre(false); ["#menu","#dlg","#scrim"].forEach(s=>$(s).hidden=true); $("#scrim").classList.remove("dim"); $("#menuBtn").setAttribute("aria-expanded","false"); }
+function closeOverlays(){ if(typeof shAnpAbbruch==="function") shAnpAbbruch(); if(typeof blatt2Zu==="function") blatt2Zu(); if(typeof blattSperre==="function") blattSperre(false); ["#menu","#dlg","#scrim"].forEach(s=>$(s).hidden=true); $("#scrim").classList.remove("dim"); $("#menuBtn").setAttribute("aria-expanded","false"); }
 function dialog(title,body,actions,opt){
   $("#dlg").classList.toggle("breit",!!(opt&&opt.breit)); $("#dlg").classList.toggle("mittel",!!(opt&&opt.mittel)); $("#dlg").innerHTML=`<h2>${esc(title)}</h2><div class="db">${body}</div>${actions?`<div class="da">${actions}</div>`:""}`;
   $("#menu").hidden=true; $("#dlg").hidden=false; $("#scrim").hidden=false; $("#scrim").classList.add("dim"); dlgMitte();
-  dlgBlatt();
+  dlgBlatt(opt);
   const f=$("#dlg").querySelector("input:not([type=hidden])"); if(f&&!f.value&&!$("#dlg").classList.contains("blatt")) setTimeout(()=>f.focus(),50);
 }
 /* iPhone: Eingabefenster als Blatt von unten wie bei Elio (Max 17.12.2026) – Griff, rundes X links, Titel mittig, Hauptaktion rechts.
    Kurze Rückfragen ohne Eingabefelder bleiben kleine Fenster in der Mitte. Der Knopf oben rechts löst den echten Knopf in .da aus. */
 const IOS_BLATT=/iPhone/.test(navigator.userAgent||"");
 function dlgHaupt(){ const B=[...document.querySelectorAll("#dlg>.da button")].filter(b=>b.dataset.act!=="cancel"&&!b.hidden&&b.style.display!=="none"); return B.filter(b=>!b.classList.contains("danger")).pop()||null; }
-function dlgBlatt(){ const d=$("#dlg"); if(!d) return; d.classList.remove("tast"); ["top","bottom","height","max-height","transform"].forEach(k=>d.style.removeProperty(k)); const ja=IOS_BLATT&&istHandy()&&!!d.querySelector(".db input:not([type=hidden]):not([type=checkbox]),.db textarea");
+function dlgBlatt(opt){ const d=$("#dlg"); if(!d) return; d.classList.remove("tast"); ["top","bottom","height","max-height","transform"].forEach(k=>d.style.removeProperty(k)); const ja=IOS_BLATT&&istHandy()&&(!!(opt&&opt.blatt)||!!d.querySelector(".db input:not([type=hidden]):not([type=checkbox]),.db textarea"));
   d.classList.toggle("blatt",ja); blattSperre(ja); if(!ja) return; const h=d.querySelector(":scope>h2"); if(!h||d.querySelector(":scope>.bl-kopf")) return;
   const haupt=dlgHaupt();
   h.insertAdjacentHTML("beforebegin",`<div class="bl-kopf"><span class="bl-griff"></span><button type="button" class="bl-x" data-act="cancel" aria-label="Schließen">${icon("close")}</button><b>${esc(h.textContent)}</b>${haupt?`<button type="button" class="bl-ok" data-act="dlgHaupt" aria-label="${esc(haupt.textContent.trim())}" title="${esc(haupt.textContent.trim())}">${icon("check")}</button>`:"<span></span>"}</div>`);
@@ -1732,7 +1732,7 @@ function blattZiehen(el,zu){ if(el._zieh) return; el._zieh=1; let y0=0,dy=0,an=f
   const sc=()=>el.querySelector(":scope>.db,:scope>.b2-in"), aufraeumen=()=>{ clearTimeout(tm); el.style.removeProperty("transform"); el.style.removeProperty("transition"); };
   el.addEventListener("touchstart",e=>{ if(e.touches.length!==1||!(el.classList.contains("blatt")||el.classList.contains("blatt2"))||el.hidden) return;
     const imKopf=!!e.target.closest(".bl-kopf"); if(imKopf&&e.target.closest("button")) return;
-    const s=sc(), ta=e.target.closest("textarea"); ausInhalt=!imKopf; if(ausInhalt&&(!s||s.scrollTop>0||e.target.closest(".ios-menu-w")||(ta&&ta.scrollHeight>ta.clientHeight+2))) return;
+    const s=sc(), ta=e.target.closest("textarea"); ausInhalt=!imKopf; if(ausInhalt&&(!s||s.scrollTop>0||e.target.closest(".ios-menu-w,.bl-kein-zug")||(ta&&ta.scrollHeight>ta.clientHeight+2))) return;
     aufraeumen(); an=true; ent=!ausInhalt; y0=e.touches[0].clientY; dy=0; spur=[[Date.now(),y0]]; },{passive:true});
   el.addEventListener("touchmove",e=>{ if(!an) return; const y=e.touches[0].clientY; dy=y-y0;
     if(!ent){ if(Math.abs(dy)<6) return; const s=sc(); if(dy<0||(s&&s.scrollTop>0)){ an=false; return; } ent=true; y0=y; dy=0; }
@@ -2366,7 +2366,30 @@ async function wvLaden(o){ if(o.lat==null){ if(typeof karteGeo!=="function") ret
   WV.cache[k]={t:Date.now(),H}; return H; }
 const wvTagName=d=>{ const x=new Date(d+"T12:00:00"); return d===today()?"Heute":d===new Date(Date.now()+864e5).toISOString().slice(0,10)?"Morgen":x.toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"}); };
 const wvZahl=v=>String(Math.round(v*10)/10).replace(".",",");
-async function wetterDlg(){ WV.orte=wvOrte(); const o=WV.orte[WV.ort]||WV.orte[0];
+/* iPhone (Max 17.12.2026): Wetter als Blatt – Ort als Zeile mit Menü, Stunden als Band, Tage als Liste wie in Apple Wetter, Links als Zeilen.
+   Ort oder Tag wechseln baut nur den Inhalt neu, das Blatt bleibt stehen */
+async function wetterDlgIOS(){ WV.orte=wvOrte(); const o=WV.orte[WV.ort]||WV.orte[0], offen=document.querySelector("#dlg:not([hidden]) .wv-ios");
+  const ortZ=WV.orte.length>1?`<div class="ios-grp"><div class="ios-r" role="button" tabindex="0" data-act="wvOrtMenu"><span>Ort</span><span class="ios-v"><b class="wv-ortn">${esc(o.n)}</b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.83 15.17 9l1.41-1.41L12 3 7.41 7.59 8.83 9 12 5.83zm0 12.34L8.83 15l-1.41 1.41L12 21l4.59-4.59L15.17 15 12 18.17z"/></svg></span></div></div>`:"";
+  if(!offen) dialog("Wetter",`<div class="ios-form wv-ios">${ortZ}<div id="wvInhalt"><p class="sup ios-k">Wird geladen …</p></div></div>`,`<button class="btn-text" data-act="cancel">Schließen</button>`,{blatt:true});
+  else { const n=offen.querySelector(".wv-ortn"); if(n) n.textContent=o.n; }
+  let H=null; try{ H=await wvLaden(o); }catch(e){}
+  const el=document.getElementById("wvInhalt"); if(!el) return;
+  if(!H||!H.length){ el.innerHTML=`<p class="sup ios-k">${o.lat==null?"Zu dieser Adresse wurde kein Ort gefunden.":"Wetter gerade nicht erreichbar – Internet prüfen."}</p>`; return; }
+  const T={}; H.forEach(h=>{ (T[h.d]=T[h.d]||[]).push(h); }); const tage=Object.keys(T).sort().slice(0,7); if(!WV.tag||!T[WV.tag]) WV.tag=tage[0];
+  const alleT=tage.flatMap(d=>T[d].map(h=>h.t)).filter(x=>x!=null), gMin=Math.min(...alleT), gMax=Math.max(...alleT), sp=Math.max(1,gMax-gMin);
+  const ext=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3zm5 16H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2z"/></svg>`;
+  el.innerHTML=`${o.adr?`<p class="sup ios-k">${esc(o.adr)}</p>`:""}
+    <p class="sup ios-k">${esc(wvTagName(WV.tag))} · 6 bis 18 Uhr</p>
+    <div class="ios-grp wv-band"><div class="wv-std">${(T[WV.tag]||[]).filter(h=>h.st>=6&&h.st<=18).map(h=>`<div class="wv-h${h.mm>=0.2?" nass":""}"><small>${h.st} Uhr</small>${wIc(h.ic)}<b>${h.t!=null?Math.round(h.t):"–"}°</b><small>${h.mm>=0.1?wvZahl(h.mm)+" mm":"–"}</small></div>`).join("")}</div></div>
+    <p class="sup ios-k">7 Tage – antippen für die Stunden</p>
+    <div class="ios-grp wv-liste">${tage.map(d=>{ const A=T[d], B=A.filter(h=>h.st>=7&&h.st<=17), Q=B.length?B:A, tp=A.map(h=>h.t).filter(x=>x!=null), zahl={};
+      Q.forEach(h=>{ zahl[h.ic]=(zahl[h.ic]||0)+1; }); const ic=(W_RANG.find(r=>(zahl[r]||0)>=2)||Object.keys(zahl).sort((a,b)=>zahl[b]-zahl[a])[0]||"cloudy").replace("-night","-day");
+      const mm=Q.reduce((a,h)=>a+h.mm,0), pp=Math.max(0,...Q.map(h=>h.pp||0)), w=Math.max(0,...Q.map(h=>h.w||0)), nass=Q.filter(h=>h.mm>=0.2).length, lo=tp.length?Math.min(...tp):null, hi=tp.length?Math.max(...tp):null;
+      return `<button type="button" class="ios-r wv-zeile${d===WV.tag?" an":""}" data-act="wvTag" data-v="${d}"><span class="wv-zt"><b>${esc(wvTagName(d))}</b><small>${nass?`Regen ${nass} h · ${wvZahl(mm)} mm`:"Trocken"}${pp>=30?` · ${pp} %`:""}${w>=40?` · <span class="${w>=50?"wv-stark":""}">Böen ${Math.round(w)}</span>`:""}</small></span>${wIc(ic)}
+        <span class="wv-lo">${lo!=null?Math.round(lo)+"°":"–"}</span><span class="wv-bal"><i style="left:${lo!=null?(lo-gMin)/sp*100:0}%;right:${hi!=null?(gMax-hi)/sp*100:0}%"></i></span><span class="wv-hi">${hi!=null?Math.round(hi)+"°":"–"}</span></button>`; }).join("")}</div>
+    <div class="ios-grp">${o.lat!=null?`<a class="ios-r wv-link" href="https://www.windy.com/?radar,${o.lat.toFixed(3)},${o.lon.toFixed(3)},10" target="_blank" rel="noopener"><span>Regenradar</span>${ext}</a>`:""}<a class="ios-r wv-link" href="https://www.dwd.de/DE/wetter/warnungen_gemeinden/warnWetter_node.html" target="_blank" rel="noopener"><span>Unwetter (DWD)</span>${ext}</a></div>
+    <p class="sup ios-k">Arbeitszeit 7–17 Uhr zählt für Regenstunden und Böen. Daten: Deutscher Wetterdienst über Bright Sky.</p>`; }
+async function wetterDlg(){ if(IOS_BLATT&&istHandy()) return wetterDlgIOS(); WV.orte=wvOrte(); const o=WV.orte[WV.ort]||WV.orte[0];
   const chips=WV.orte.length>1?`<div class="chips wv-orte">${WV.orte.map((x,i)=>`<button type="button" class="chip" data-act="wvOrt" data-i="${i}" aria-pressed="${i===WV.ort}">${esc(x.n)}</button>`).join("")}</div>`:"";
   const fuss=v=>`<span style="flex:1"></span>${v?`<a class="btn-text" href="https://www.windy.com/?radar,${v.lat.toFixed(3)},${v.lon.toFixed(3)},10" target="_blank" rel="noopener">Regenradar</a>`:""}<a class="btn-text" href="https://www.dwd.de/DE/wetter/warnungen_gemeinden/warnWetter_node.html" target="_blank" rel="noopener">Unwetter (DWD)</a><button class="btn-text" data-act="cancel">Schließen</button>`;
   dialog("Wetter",`${chips}<div id="wvInhalt"><p class="meta" style="margin:16px 4px">Wird geladen …</p></div>`,fuss(o.lat!=null?o:null),{breit:true});
@@ -2381,7 +2404,8 @@ async function wetterDlg(){ WV.orte=wvOrte(); const o=WV.orte[WV.ort]||WV.orte[0
     <div class="sec-lbl" style="margin-top:14px">${esc(wvTagName(WV.tag))} · 6 bis 18 Uhr</div><div class="wv-std">${(T[WV.tag]||[]).filter(h=>h.st>=6&&h.st<=18).map(h=>`<div class="wv-h${h.mm>=0.2?" nass":""}"><small>${h.st} Uhr</small>${wIc(h.ic)}<b>${h.t!=null?Math.round(h.t):"–"}°</b><small>${h.mm>=0.1?wvZahl(h.mm)+" mm":"–"}</small></div>`).join("")}</div>
     <p class="meta" style="margin:12px 4px 0">Arbeitszeit 7–17 Uhr zählt für Regenstunden und Wind (Böen). Daten: Deutscher Wetterdienst über Bright Sky.</p>`;
   const f=document.querySelector("#dlg .da"); if(f) f.innerHTML=fuss(o); }
-document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="wetterAuf"],[data-act="wvOrt"],[data-act="wvTag"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="wetterAuf"],[data-act="wvOrt"],[data-act="wvTag"],[data-act="wvOrtMenu"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
+  if(b.dataset.act==="wvOrtMenu"){ iosMenu(b.querySelector(".ios-v").getBoundingClientRect(),WV.orte.map((x,i)=>({t:x.n,an:i===WV.ort,fn:()=>{ WV.ort=i; WV.tag=""; wetterDlg(); }}))); return; }
   if(b.dataset.act==="wetterAuf"){ WV.ort=0; WV.tag=""; wetterDlg(); return; }
   if(b.dataset.act==="wvOrt"){ WV.ort=+b.dataset.i; WV.tag=""; wetterDlg(); return; }
   if(b.dataset.act==="wvTag"){ WV.tag=b.dataset.v; wetterDlg(); return; } },true);
@@ -2725,7 +2749,36 @@ function shAnpInhalt(){ const L=shLayout();
     <div class="lbl" style="margin:20px 4px 8px">Bereiche</div><div class="list sh-al">${L.o.map((k,i)=>{ const an=!L.aus.includes(k), pf=SH_PFLICHT.includes(k);
       return `<div class="li sh-ab"><span class="lt"><span class="h">${esc(SH_B[k])}</span>${pf?`<span class="s">Immer sichtbar</span>`:""}</span><button type="button" class="sh-pf" data-act="shZug" data-k="${k}" data-d="-1" ${i===0?"disabled":""} aria-label="Nach oben">${icon("hoch")}</button><button type="button" class="sh-pf" data-act="shZug" data-k="${k}" data-d="1" ${i===L.o.length-1?"disabled":""} aria-label="Nach unten">${icon("runter")}</button>${pf?`<span class="sh-sp"></span>`:`<span class="schalter${an?" an":""}" role="switch" aria-checked="${an}" tabindex="0" data-act="shAus" data-k="${k}"><i></i></span>`}</div>`; }).join("")}</div>
     <p class="sup" style="margin:10px 4px 0">Gilt für dich auf allen Handys. iPad und PC haben eine eigene Startseite.</p>`; }
-function shAnpDlg(){ dialog("Startseite anpassen",`<div id="shAnpI">${shAnpInhalt()}</div>`,`${(profilVon(ME.mail)||{}).startN?`<button class="btn-text" data-act="shStd">Zurücksetzen</button>`:""}<span style="flex:1"></span><button class="btn-text" data-act="cancel">Fertig</button>`,{mittel:true}); }
+/* iPhone (Max 17.12.2026): als Blatt im Termin-Stil – „Als Nächstes“ als Zeile mit Menü, Bereiche als Gruppe mit Griff zum Ziehen statt Pfeilen.
+   Änderungen wirken sofort; X oder Wegwischen nimmt sie zurück, der Haken behält sie */
+let SH_ANP_ALT=null;
+const SH_GRIFF=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v2H4zm0 6h16v2H4z"/></svg>`;
+function shAnpInhaltIOS(){ const L=shLayout(), art=(SH_ART.find(a=>a[0]===L.art)||SH_ART[0])[1];
+  return `<div class="ios-form sh-ios"><p class="sup ios-k">Als Nächstes</p><div class="ios-grp"><div class="ios-r" role="button" tabindex="0" data-act="shArtMenu"><span>Darstellung</span><span class="ios-v"><b>${esc(art)}</b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.83 15.17 9l1.41-1.41L12 3 7.41 7.59 8.83 9 12 5.83zm0 12.34L8.83 15l-1.41 1.41L12 21l4.59-4.59L15.17 15 12 18.17z"/></svg></span></div></div>
+    <p class="sup ios-k">Bereiche – am Griff ziehen zum Verschieben</p>
+    <div class="ios-grp sh-il">${L.o.map(k=>{ const an=!L.aus.includes(k), pf=SH_PFLICHT.includes(k);
+      return `<div class="ios-r sh-ir${an?"":" aus"}" data-k="${k}"><span class="sh-ig bl-kein-zug" aria-label="${esc(SH_B[k])} verschieben">${SH_GRIFF}</span><span class="ios-pn"><b>${esc(SH_B[k])}</b>${pf?`<small>Immer sichtbar</small>`:""}</span>${pf?"":`<span class="schalter${an?" an":""}" role="switch" aria-checked="${an}" tabindex="0" data-act="shAus" data-k="${k}"><i></i></span>`}</div>`; }).join("")}</div>
+    <p class="sup ios-k">Gilt für dich auf allen Handys. iPad und PC haben eine eigene Startseite.</p>
+    ${(profilVon(ME.mail)||{}).startN?`<div class="ios-grp"><button type="button" class="ios-r sh-std" data-act="shStd">Auf Standard zurücksetzen</button></div>`:""}</div>`; }
+function shAnpAbbruch(){ if(!SH_ANP_ALT) return; const L=SH_ANP_ALT; SH_ANP_ALT=null; shSpeichern(L); render(); }
+function shAnpNeu(){ const I=document.getElementById("shAnpI"); if(I) I.innerHTML=IOS_BLATT&&istHandy()?shAnpInhaltIOS():shAnpInhalt(); }
+/* Ziehen am Griff (Finger und Maus): Zeile folgt, die anderen machen Platz; beim Loslassen neue Reihenfolge speichern */
+document.addEventListener("pointerdown",e=>{ const g=e.target.closest&&e.target.closest(".sh-ig"); if(!g) return; const row=g.closest(".sh-ir"), list=row&&row.parentElement; if(!row) return; e.preventDefault();
+  const R=[...list.children], i0=R.indexOf(row), H=R.map(x=>x.getBoundingClientRect()), y0=e.clientY, h=H[i0].height; let ziel=i0;
+  row.classList.add("zieht"); R.forEach(x=>{ if(x!==row) x.style.transition="transform .2s cubic-bezier(.2,.8,.2,1)"; }); try{ g.setPointerCapture(e.pointerId); }catch(x){}
+  const mv=ev=>{ const dy=Math.max(H[0].top-H[i0].top,Math.min(H[H.length-1].top-H[i0].top,ev.clientY-y0)); row.style.transform=`translateY(${dy}px)`; const mitte=H[i0].top+h/2+dy;
+    ziel=H.findIndex(b=>mitte<b.top+b.height/2); if(ziel<0) ziel=H.length-1;
+    R.forEach((x,j)=>{ if(x===row) return; const t=j>i0&&j<=ziel?-h:j<i0&&j>=ziel?h:0; x.style.transform=t?`translateY(${t}px)`:""; }); };
+  const up=()=>{ g.removeEventListener("pointermove",mv); g.removeEventListener("pointerup",up); g.removeEventListener("pointercancel",up);
+    R.forEach(x=>{ x.style.transform=""; x.style.transition=""; }); row.classList.remove("zieht");
+    if(ziel!==i0){ const L=shLayout(), k=row.dataset.k, keys=R.map(x=>x.dataset.k); keys.splice(i0,1); keys.splice(ziel,0,k); L.o=keys; shSpeichern(L); shAnpNeu(); render(); } };
+  g.addEventListener("pointermove",mv); g.addEventListener("pointerup",up); g.addEventListener("pointercancel",up); });
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="shArtMenu"],[data-act="shAnpOk"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
+  if(b.dataset.act==="shAnpOk"){ SH_ANP_ALT=null; closeOverlays(); return; }
+  const L=shLayout(); iosMenu(b.querySelector(".ios-v").getBoundingClientRect(),SH_ART.map(([k,t])=>({t,an:L.art===k,fn:()=>{ const M=shLayout(); M.art=k; shSpeichern(M); shAnpNeu(); render(); }}))); },true);
+function shAnpDlg(){ if(IOS_BLATT&&istHandy()){ SH_ANP_ALT=JSON.parse(JSON.stringify(shLayout()));
+    dialog("Startseite anpassen",`<div id="shAnpI">${shAnpInhaltIOS()}</div>`,`<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="shAnpOk">Fertig</button>`,{blatt:true}); return; }
+  dialog("Startseite anpassen",`<div id="shAnpI">${shAnpInhalt()}</div>`,`${(profilVon(ME.mail)||{}).startN?`<button class="btn-text" data-act="shStd">Zurücksetzen</button>`:""}<span style="flex:1"></span><button class="btn-text" data-act="cancel">Fertig</button>`,{mittel:true}); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="sh"]'); if(!b) return; const a=b.dataset.act; if(!["shAnp","shArt","shAus","shZug","shStd","shVg","shKd","shKalAuf"].includes(a)) return; e.stopPropagation(); e.preventDefault();
   if(a==="shAnp"){ shAnpDlg(); return; }
   if(a==="shVg"){ const v=DB.vorgaenge.get(b.dataset.id); if(v) vgOpen(v); return; }
@@ -2733,11 +2786,11 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     setTimeout(()=>{ const e=typeof kalFinde==="function"&&kalFinde(id); if(!e) return; if((e.q==="outlook"||e.q==="firma"||e.q==="eigen")&&e.eigen) kalDialog(e); else kalAnsehen(e); },120); return; }
   if(a==="shKd"){ go({v:"kunde",id:b.dataset.id}); return; }
   const L=shLayout();
-  if(a==="shStd"){ const id=String(ME.mail||"").toLowerCase(), r=DB.profile.get(id); if(r){ delete r.startN; saveRec("profile",r,false); } closeOverlays(); render(); toast("Startseite zurückgesetzt"); return; }
+  if(a==="shStd"){ SH_ANP_ALT=null; const id=String(ME.mail||"").toLowerCase(), r=DB.profile.get(id); if(r){ delete r.startN; saveRec("profile",r,false); } closeOverlays(); render(); toast("Startseite zurückgesetzt"); return; }
   if(a==="shArt") L.art=b.dataset.v;
   if(a==="shAus"){ const k=b.dataset.k; L.aus=L.aus.includes(k)?L.aus.filter(x=>x!==k):[...L.aus,k]; }
   if(a==="shZug"){ const k=b.dataset.k, i=L.o.indexOf(k), j=i+(+b.dataset.d); if(j<0||j>=L.o.length) return; L.o.splice(i,1); L.o.splice(j,0,k); }
-  shSpeichern(L); const I=document.getElementById("shAnpI"); if(I) I.innerHTML=shAnpInhalt(); render(); },true);
+  shSpeichern(L); shAnpNeu(); render(); },true);
 function balken(werte){ const max=Math.max(1,...werte.map(w=>w[1]));
   return `<div class="balken">${werte.map(([l,v])=>`<div class="bk"><span class="bk-v">${v||""}</span><span class="bk-b" style="height:${Math.round(v/max*100)}%"></span><span class="bk-l">${l}</span></div>`).join("")}</div>`; }
 /* Statistik: Kennzahl-Kacheln wie bei den Aufträgen, Diagramme flach auf gefüllter Fläche, Werte beim Drüberfahren */
