@@ -345,7 +345,24 @@ function appsSek(){ const ich=(location.pathname.split("/").filter(Boolean)[0])|
 /* Konto-Seite – Reihenfolge für alle Apps gleich: Konto · Abgleich · Darstellung · Apps · Dieses Gerät · Verwaltung · App-Eigenes · Info · Entwickler (mit Präsentationsmodus) */
 function kontoSeite(o){ const sek=(t,z)=>{ z=(Array.isArray(z)?z.join(""):z||"").trim(); return z?`<div class="sec-lbl">${t}</div><div class="list">${z}</div>`:""; };
   const pcFuss=typeof KOPF_PC!=="undefined"&&KOPF_PC.matches; /* PC: Konto steht unten in der Seitenleiste – hier nicht doppelt */
-  return `<div class="narrow konto-s">${ansichtKarte()}${syncKarte()}${pcFuss?"":sek("Konto",o.konto)}${sek("Darstellung",o.darstellung)}${o.apps||""}${sek("Dieses Gerät",o.geraet)}${sek("Verwaltung",o.verwaltung)}${o.eigenes||""}${sek("Mitmachen",typeof wuZeile==="function"&&ME.mail?wuZeile():"")}${kontoInfoKarte(o.info||[])}${typeof laborZeile==="function"?laborZeile():entwicklerBereich()}</div>`; }
+  const eIos=einIos(); if(eIos) setTimeout(einIosUmbau,0);
+  return `<div class="narrow konto-s${eIos?" ein-ios":""}">${ansichtKarte()}${syncKarte()}${pcFuss?"":sek("Konto",o.konto)}${sek("Darstellung",o.darstellung)}${o.apps||""}${sek("Dieses Gerät",o.geraet)}${sek("Verwaltung",o.verwaltung)}${o.eigenes||""}${sek("Mitmachen",typeof wuZeile==="function"&&ME.mail?wuZeile():"")}${kontoInfoKarte(o.info||[])}${typeof laborZeile==="function"?laborZeile():entwicklerBereich()}</div>`; }
+/* Einstellungen am iPhone wie Apples Einstellungen (Max 17.12.2026, Variante B): Suche oben, graue Gruppen, einzeilige Zeilen,
+   Wert rechts in Grau, runde Symbole wie auf der Kundenseite. Kein Profil oben – das Profil öffnet der Avatar. Gilt in allen vier Apps. */
+const einIos=()=>/iPhone/.test(navigator.userAgent||"")&&innerWidth<744;
+const EIN_WERT=["Darstellung","Start mit","Textgröße","Mitarbeiter und Rechte"], EIN_OHNE=["Konto","Mitmachen","Info","Entwickler"];
+function einIosUmbau(){ const w=document.querySelector(".konto-s.ein-ios"); if(!w||w.dataset.um) return; w.dataset.um="1";
+  w.querySelectorAll('.li[data-act="konto"]').forEach(x=>x.remove());
+  w.querySelectorAll(".list>.li").forEach(li=>{ const h=li.querySelector(".lt>.h"), s=li.querySelector(".lt>.s"); if(!s) return; const t=(h&&h.textContent||"").trim();
+    if(EIN_WERT.includes(t)){ const v=s.textContent.split(" · ")[0].trim(); s.remove(); const sp=document.createElement("span"); sp.className="ein-w"; sp.textContent=v; li.insertBefore(sp,li.lastElementChild); }
+    else if(!li.querySelector(".schalter")) s.remove(); });
+  w.querySelectorAll(".list").forEach(l=>{ if(!l.querySelector(".li")){ const p=l.previousElementSibling; if(p&&p.classList.contains("sec-lbl")) p.remove(); l.remove(); } });
+  w.querySelectorAll(".sec-lbl").forEach(l=>{ if(EIN_OHNE.includes(l.textContent.trim())) l.classList.add("ein-ohne"); });
+  w.insertAdjacentHTML("afterbegin",`<label class="ein-such">${icon("search")}<input type="search" placeholder="Suchen" aria-label="Einstellungen durchsuchen" autocomplete="off"></label>`); }
+document.addEventListener("input",e=>{ const i=e.target; if(!i||!i.closest||!i.closest(".ein-such")) return; const q=i.value.trim().toLowerCase(), w=i.closest(".konto-s");
+  w.querySelectorAll(".list").forEach(l=>{ let n=0; l.querySelectorAll(":scope>.li").forEach(li=>{ const an=!q||li.textContent.toLowerCase().includes(q); li.hidden=!an; if(an) n++; });
+    l.hidden=!n; const p=l.previousElementSibling; if(p&&p.classList.contains("sec-lbl")) p.hidden=!n; });
+  [...w.children].filter(x=>!x.matches(".ein-such,.list,.sec-lbl")).forEach(x=>{ x.hidden=!!q&&!x.textContent.toLowerCase().includes(q); }); });
 /* Info: eine Karte mit App-Symbol, Version und den Seiten als Chips (statt drei Listenzeilen) */
 function kontoInfoKarte(L){ const ic=(document.querySelector('link[rel="apple-touch-icon"]')||{}).href||"", app=document.title.split(" · ")[0];
   const zeilen=L.map(([act,i,t,sub])=>`<div class="li" role="button" tabindex="0" data-act="${act}"><span class="av">${icon(i)}</span><span class="lt"><span class="h">${esc(t)}</span>${sub?`<span class="s">${esc(sub)}</span>`:""}</span>${icon("chev")}</div>`).join("");
