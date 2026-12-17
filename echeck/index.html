@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.540">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.541">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -4747,14 +4747,14 @@ html:has(#sc.sc-ios)::after,html:has(#sc.sc-ios) #sbleiste{opacity:0!important}
 /* Fotos beim Kunden (Max 17.12.2026): Kamera-Platzhalter nur, solange das Bild fehlt; Foto antippen = groß mit Zoom */
 .ab-k img[src]~.ab-leer{display:none}
 .dlg .dimg[data-act="bildZoom"]{cursor:zoom-in}
-.bz{position:fixed;inset:0;z-index:2147483100;background:#000;display:flex;flex-direction:column;opacity:0;transition:opacity .2s;touch-action:none}
-.bz.da{opacity:1}
-.bz-kopf{position:absolute;top:0;left:0;right:0;z-index:2;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 14px;background:linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,0));color:#fff}
-.bz-kopf b{text-align:center;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bz-k{width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);color:#fff;outline:1px solid rgba(255,255,255,.14);outline-offset:-1px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);cursor:pointer}
-.bz-k .ic{width:22px;height:22px;fill:currentColor}
-.bz-feld{flex:1;display:grid;place-items:center;overflow:hidden;touch-action:none;cursor:grab}
-.bz-feld img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:50% 50%;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+.bzoom{position:fixed;inset:0;z-index:2147483100;background:#000;display:flex;flex-direction:column;opacity:0;transition:opacity .2s;touch-action:none}
+.bzoom.da{opacity:1}
+.bzoom-kopf{position:absolute;top:0;left:0;right:0;z-index:2;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 14px;background:linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,0));color:#fff}
+.bzoom-kopf b{text-align:center;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bzoom-k{width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);color:#fff;outline:1px solid rgba(255,255,255,.14);outline-offset:-1px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);cursor:pointer}
+.bzoom-k .ic{width:22px;height:22px;fill:currentColor}
+.bzoom-feld{flex:1;display:grid;place-items:center;overflow:hidden;touch-action:none;cursor:grab}
+.bzoom-feld img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:50% 50%;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
@@ -7683,11 +7683,11 @@ async function bildSichern(bl,name){ const f=new File([bl],name||"Foto.jpg",{typ
   if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f],title:name}); }catch(e){} return; }
   saveFile(bl,name); }
 /* Foto groß ansehen mit Zoomen (zwei Finger, Doppeltipp, Mausrad) und Verschieben – eigene Ebene über allem */
-async function bildZoom(id){ const d=DB.dateien.get(id), u=await dateiUrl(id), bl=await dateiGet(id); if(!u) return; document.getElementById("bz")?.remove();
-  const w=document.createElement("div"); w.id="bz"; w.className="bz"; w.setAttribute("role","dialog"); w.setAttribute("aria-label",d?d.name:"Foto");
-  w.innerHTML=`<div class="bz-kopf"><button type="button" class="bz-k" data-bz="zu" aria-label="Schließen">${icon("close")}</button><b>${esc(d?d.name:"Foto")}</b><button type="button" class="bz-k" data-bz="teilen" aria-label="Herunterladen" title="Herunterladen">${icon("share")}</button></div><div class="bz-feld"><img src="${u}" alt="" draggable="false"></div>`;
+async function bildZoom(id){ const d=DB.dateien.get(id), u=await dateiUrl(id), bl=await dateiGet(id); if(!u) return; document.getElementById("bzoom")?.remove();
+  const w=document.createElement("div"); w.id="bzoom"; w.className="bzoom"; w.setAttribute("role","dialog"); w.setAttribute("aria-label",d?d.name:"Foto");
+  w.innerHTML=`<div class="bzoom-kopf"><button type="button" class="bzoom-k" data-bzoom="zu" aria-label="Schließen">${icon("close")}</button><b>${esc(d?d.name:"Foto")}</b><button type="button" class="bzoom-k" data-bzoom="teilen" aria-label="Herunterladen" title="Herunterladen">${icon("share")}</button></div><div class="bzoom-feld"><img src="${u}" alt="" draggable="false"></div>`;
   document.body.appendChild(w); requestAnimationFrame(()=>w.classList.add("da"));
-  const img=w.querySelector("img"), feld=w.querySelector(".bz-feld"); let sk=1, tx=0, ty=0; const P=new Map(); let start=null, letzterTipp=0;
+  const img=w.querySelector("img"), feld=w.querySelector(".bzoom-feld"); let sk=1, tx=0, ty=0; const P=new Map(); let start=null, letzterTipp=0;
   const setz=(glatt)=>{ sk=Math.max(1,Math.min(6,sk)); if(sk===1){ tx=0; ty=0; } img.style.transition=glatt?"transform .25s cubic-bezier(.2,.8,.2,1)":"none"; img.style.transform=`translate(${tx}px,${ty}px) scale(${sk})`; };
   const zoomUm=(f,cx,cy)=>{ const r=feld.getBoundingClientRect(), mx=cx-r.left-r.width/2, my=cy-r.top-r.height/2, alt=sk; sk=Math.max(1,Math.min(6,sk*f)); const k=sk/alt; tx=mx-(mx-tx)*k; ty=my-(my-ty)*k; };
   feld.addEventListener("pointerdown",e=>{ feld.setPointerCapture(e.pointerId); P.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -7701,7 +7701,7 @@ async function bildZoom(id){ const d=DB.dateien.get(id), u=await dateiUrl(id), b
   feld.addEventListener("wheel",e=>{ e.preventDefault(); zoomUm(Math.exp(-e.deltaY/300),e.clientX,e.clientY); setz(false); },{passive:false});
   const zu=()=>{ w.classList.remove("da"); setTimeout(()=>w.remove(),200); removeEventListener("keydown",taste,true); }, taste=e=>{ if(e.key==="Escape"){ e.stopPropagation(); zu(); } };
   addEventListener("keydown",taste,true);
-  w.addEventListener("click",e=>{ const b=e.target.closest("[data-bz]"); if(!b) return; e.stopPropagation(); if(b.dataset.bz==="zu") zu(); else if(bl) bildSichern(bl,d?d.name:"Foto.jpg"); }); }
+  w.addEventListener("click",e=>{ const b=e.target.closest("[data-bzoom]"); if(!b) return; e.stopPropagation(); if(b.dataset.bzoom==="zu") zu(); else if(bl) bildSichern(bl,d?d.name:"Foto.jpg"); }); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="bildZoom"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); bildZoom(b.dataset.id); },true);
 function ablageView(kind,r){
   const L=dateienVon(kind,r.id), bilder=L.filter(istBild), doks=L.filter(d=>!istBild(d));
@@ -20903,7 +20903,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.540 · 17.12.2026";
+const APP_VERSION="1.97.541 · 17.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -30481,7 +30481,9 @@ function qrOeffnen(c,nochmal){ c=qrNorm(c); if(!c){ toast("Kein Irrgang-Aufklebe
   if(!nochmal&&SYNC_ON&&ME.signedIn&&typeof syncNow==="function"){ toast("Aufkleber wird gesucht …"); Promise.resolve(syncNow()).catch(()=>{}).then(()=>qrOeffnen(c,true)); return; }
   qrZuDlg(c); }
 /* Aufruf über die Info-Seite: …/echeck/#qr=NUMMER – nach der Anmeldung weiter */
-function qrStart(){ const m=location.hash.match(/qr=([0-9A-Za-z]{6})/); if(!m) return; QR_WARTET=m[1].toUpperCase(); if(/art=schrank/.test(location.hash)&&typeof SC_ART!=="undefined") SC_ART="schrank";
+function qrStart(){ const vt=location.hash.match(/vt=([^~&]+)~([^&]+)/);   /* aus der Übersicht: Verteiler ohne Aufkleber direkt öffnen (Max 17.12.2026) */
+  if(vt){ try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} const go2=()=>{ if(nav.v==="login"){ setTimeout(go2,400); return; } go({v:"vt",g:decodeURIComponent(vt[1]),id:decodeURIComponent(vt[2]),tab:"info"}); }; setTimeout(go2,0); return; }
+  const m=location.hash.match(/qr=([0-9A-Za-z]{6})/); if(!m) return; QR_WARTET=m[1].toUpperCase(); if(/art=schrank/.test(location.hash)&&typeof SC_ART!=="undefined") SC_ART="schrank";
   try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} qrNachLogin(); }
 function qrNachLogin(){ if(!QR_WARTET||nav.v==="login") return; const c=QR_WARTET; QR_WARTET=""; setTimeout(()=>qrOeffnen(c),0); }
 addEventListener("hashchange",qrStart);
