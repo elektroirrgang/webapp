@@ -18,7 +18,7 @@ function vtEintraege(g,vId){ const R=g.rcds.filter(r=>r.vId===vId), S=g.stromkre
   const E=[...mit];
   ohne.forEach(e=>{ let i=-1; if(e.art==="sk"&&e._rcdId){ for(let k=E.length-1;k>=0;k--){ if(E[k].id===e._rcdId||E[k]._rcdId===e._rcdId){ i=k; break; } } }
     if(i<0) E.push(e); else E.splice(i+1,0,e); });
-  E.forEach(e=>{const o=[...R,...S,...T].find(o=>o.id===e.id);if(o?.katalog)e.katalog=o.katalog;if(o?.klemmenProjekt)e.klemmenProjekt=o.klemmenProjekt;if(o?.prod)e.prod=o.prod;if(o?.teil)e.teil=o.teil;["gk","serie","farbe","sonder"].forEach(k=>{ if(o?.[k]) e[k]=o[k]; });const cd=o&&(o.code||(o.vp&&o.vp.code));if(cd)e.code=cd;});return E; }   /* code: Gerätetyp aus dem HagerCAD-Import (ADS, HAB) */
+  E.forEach(e=>{const o=[...R,...S,...T].find(o=>o.id===e.id);if(o?.katalog)e.katalog=o.katalog;if(o?.klemmenProjekt)e.klemmenProjekt=o.klemmenProjekt;if(o?.prod)e.prod=o.prod;if(o?.teil)e.teil=o.teil;["gk","serie","farbe","sonder","rand"].forEach(k=>{ if(o?.[k]) e[k]=o[k]; });const cd=o&&(o.code||(o.vp&&o.vp.code));if(cd)e.code=cd;});return E; }   /* code: Gerätetyp aus dem HagerCAD-Import (ADS, HAB) */
 /* Virtuelle Legende: alles, was der Editor braucht, aus dem Gebäude */
 function vtL(gid,vId){ const g=vtGeb(gid), v=g&&g.verteiler.find(x=>x.id===vId); if(!v) return null; const o=ecOrt(g.ortId), k=o.kunde;
   const L={_geb:gid,_v:vId,id:"vt-"+vId,titel:v.name||"Verteiler",kunde:k?k.name:"",anschrift:adrText(o.standort)||adrText(k)||"",kundeId:k?k.id:"",standortId:o.standort?o.standort.id:"",ortId:g.ortId,
@@ -27,7 +27,7 @@ function vtL(gid,vId){ const g=vtGeb(gid), v=g&&g.verteiler.find(x=>x.id===vId);
 function vtSchreiben(L){ const g=vtGeb(L._geb), v=g&&g.verteiler.find(x=>x.id===L._v); if(!v) return; if(typeof legVoltaNr==="function"&&legVoltaNr(L)) legNummernVolta(L);
   Object.assign(v,{name:L.titel||v.name,netz:L.netz||"",ersteller:L.ersteller||"",stand:L.stand||"",fertig:!!L.fertig,teReihe:L.teReihe,teMm:L.teMm,montage:L.montage,reihen:L.reihen,updated:Date.now()}); if(L.typFrei) v.typFrei=true; else delete v.typFrei; if(L.echeckNaechste) v.echeckNaechste=L.echeckNaechste; else delete v.echeckNaechste; if(L.bst&&L.bst.bestand) v.bst=L.bst; else delete v.bst; if(L.gw) v.gw=L.gw; if(L.nrAbdeckung===false||L.nrAbdeckung===true) v.nrAbdeckung=L.nrAbdeckung; else delete v.nrAbdeckung; if(L.eti&&Object.keys(L.eti).length) v.eti=L.eti; else delete v.eti; if(L.zs) v.zs=L.zs;
   ["teReihe","teMm","montage","reihen"].forEach(k=>{ if(v[k]==null) delete v[k]; });
-  const E=legE(L), opt=(o,e)=>{ ["te","umbruch","sym","mat","katalog","klemmenProjekt","prod","teil","speist","gk","serie","farbe","sonder"].forEach(k=>{ if(e[k]) o[k]=e[k]; else delete o[k]; }); };
+  const E=legE(L), opt=(o,e)=>{ ["te","umbruch","sym","mat","katalog","klemmenProjekt","prod","teil","speist","gk","serie","farbe","sonder","rand"].forEach(k=>{ if(e[k]) o[k]=e[k]; else delete o[k]; }); };
   /* je Art getrennt: beim Ersetzen behält das Gerät seine ID, kann aber die Art wechseln (LS → RCD) – sonst stünde es doppelt drin */
   const idsA=f=>new Set(E.filter(f).map(e=>e.id)), idSk=idsA(e=>e.art==="sk"), idRcd=idsA(e=>e.art==="rcd"), idT=idsA(e=>e.art!=="sk"&&e.art!=="rcd");
   g.vtTeile=(g.vtTeile||[]).filter(t=>t.vId!==L._v||idT.has(t.id));
@@ -190,7 +190,7 @@ function vtiKzVergeben(vorher,E){ const A=[...vorher];
     const kopie=[...vorher.map(x=>({...x})),...E]; if(!kopie.some(e=>k(e))&&kopie.length) E.forEach(e=>{ if(legBmkArt(e)) e.kz="-F0"; }); legNummern(kopie); return E; }
   E.forEach(e=>{ if(e.art==="sk"||e.art==="rcd"){ if(!e.kz){ e.kz=e.art==="rcd"?legRcdKz(A,A.length-1,false):legNaechsteKz(A,A.length-1)||"F 1"; e._auto=true; } } A.push(e); }); return E; }
 /* Reihe je Eintrag wie im Editor: neue Reihe bei „umbruch“ oder wenn die 12 TE voll sind */
-function vtiReihen(E,teR){ const n=teR||12; let r=0, te=0, erst=true; return E.map(e=>{ if(e.art==="gr") return r||1; const w=Math.min(legTE(e),n);
+function vtiReihen(E,teR){ const n=teR||12; let r=0, te=0, erst=true; return E.map(e=>{ if(e.art==="gr"||e.rand) return r||1; const w=Math.min(legTE(e),n);
   if(erst){ r=1; te=0; erst=false; } else if(e.umbruch||te+w>n){ r++; te=0; } te+=w; return r; }); }
 let vtImp=null;
 function vtImpZiele(kid){ const orte=["k:"+kid,...standorteVon(kid).map(s=>s.id)], L=[]; orte.forEach(o=>{ const g=vtGeb(ecGebId(o)); if(g) g.verteiler.forEach(v=>L.push({g,v,o})); }); return L; }
@@ -251,7 +251,7 @@ function vtImpVorschau(){ const box=document.getElementById("vtiVorschau"); if(!
   const {E,fehlt}=vtImpLesen(t), zi=vtImpAktZiel(), vorher=zi?legE(vtL(zi[0],zi[1])||{eintraege:[]}):[]; vtiKzVergeben(vorher,E);
   let inFi=false, rAlt=0; const RW=vtiReihen(E), RN=Math.max(0,...RW);
   /* Einbauplatz in der Vorschau (gilt so für einen neuen Verteiler; beim Anhängen verschiebt er sich hinter das Vorhandene) */
-  const PLV=(()=>{ const n=12, out=[]; let r=0, t=0, erst=true; E.forEach((e,i)=>{ if(e.art==="gr"){ out[i]=""; return; } const w=Math.min(legTE(e),n); if(erst){ r=1; t=0; erst=false; } else if(e.umbruch||t+w>n){ r++; t=0; } out[i]=zi?"":legPlatzText({r,von:t+1,bis:t+w}); t+=w; }); return out; })();
+  const PLV=(()=>{ const n=12, out=[]; let r=0, t=0, erst=true; E.forEach((e,i)=>{ if(e.art==="gr"||e.rand){ out[i]=""; return; } const w=Math.min(legTE(e),n); if(erst){ r=1; t=0; erst=false; } else if(e.umbruch||t+w>n){ r++; t=0; } out[i]=zi?"":legPlatzText({r,von:t+1,bis:t+w}); t+=w; }); return out; })();
   box.innerHTML=`<div class="vti-kopf"><b>${E.filter(e=>e.art==="sk").length} Stromkreise · ${E.filter(e=>e.art==="rcd").length} FI${E.some(e=>e.art==="res")?` · ${E.filter(e=>e.art==="res").length} leer`:""}${RN>1?` · ${RN} Reihen`:""}</b>${fehlt.length?`<span class="vti-warn">${fehlt.length}× kein Schutz erkannt</span>`:""}</div>`
    +E.map((e,i)=>{ const rk=e.art!=="gr"&&RN>1&&RW[i]!==rAlt?`<div class="vti-reihe">Reihe ${rAlt=RW[i]}</div>`:"";
      if(e.art==="gr"){ inFi=false; return `<div class="vti-z" data-art="gr">${esc(e.bez)}</div>`; } if(e.art==="rcd") inFi=true;

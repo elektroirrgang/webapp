@@ -75,7 +75,7 @@ function veTeil(g,d){ const H=veHerst(d), M=awGeraete(), T=m=>matTech(m)||{};
     if(m){ const t=kfMatTeil(m); return t.art==="rcd"?t:{...t,...(g.bez?{bez:g.bez}:t.art==="sk"?{bez:"?"}:{})}; }
     const a=typeof GK_INDEX!=="undefined"&&GK_INDEX.find(a=>String(a.article||"").toUpperCase()===art);
     if(a){ const T2=gkTechnik(a), te=Math.max(1,Math.round(a.dimension.width/kfPitch({teMm:18}))); return {art:T2.art,bez:g.bez||(T2.art==="ge"?a.model:T2.art==="rcd"?"Fehlerstromschutzschalter":"?"),schutz:T2.schutz,pole:T2.pole,te,...(kfAsset(a.article)?{mat:a.article}:{gk:a.id})}; } }
-  if(g.t==="kl") return {art:"kl",farbe:g.farbe==="pe"?"pe":"n",bez:g.farbe==="pe"?"PE 14-S":"N 14-S",schutz:"",pole:1,te:1};
+  if(g.t==="kl") return {art:"kl",farbe:g.farbe==="pe"?"pe":"n",bez:g.farbe==="pe"?"PE 14-S":"N 14-S",schutz:"",pole:1,te:1,...(g.rand?{rand:g.rand}:{})};
   if(g.t==="ls"){ const ch=String(g.char||"B").toUpperCase()==="C"?"C":"B", amp=+g.in||16, pol=+g.pole===3?3:1;
     /* genau wie „Automat“ in der Werkstatt (kfLsRein): Serie wie zuletzt gewählt, sonst die erste des Herstellers */
     if(KF_SER[H]){ const m0=(typeof META!=="undefined"&&META.kfLs)||{}, ser=m0.h===H&&KF_SER[H].some(x=>x[0]===m0.ser)?m0.ser:KF_SER[H][0][0];
@@ -94,7 +94,7 @@ function veTeil(g,d){ const H=veHerst(d), M=awGeraete(), T=m=>matTech(m)||{};
     if(a){ const T2=gkTechnik(a), te=Math.max(1,Math.round(a.dimension.width/kfPitch({teMm:18}))); return {art:T2.art,bez:g.bez||a.model,schutz:T2.schutz,pole:T2.pole,te,...(a.article&&kfAsset(a.article)?{mat:a.article}:{gk:a.id})}; } }
   return {art:"ge",bez:g.bez||({hauptschalter:"Hauptschalter",uess:"Überspannungsschutz",schuetz:"Schütz",stromstoss:"Stromstoßschalter",treppenlicht:"Treppenlichtautomat",klingeltrafo:"Klingeltrafo",neozed:"NEOZED",zeitschaltuhr:"Zeitschaltuhr",netzteil:"Netzteil"}[g.geraet]||"Gerät"),schutz:"",pole:1,te:+g.te||+g.pole||1,kb:"K",_ohne:true}; }
 function veEintraege(d){ const E=[]; (d.reihen||[]).forEach((R,ri)=>{ let erst=true; R.forEach(g=>{ const n=g.t==="leer"?Math.max(1,Math.min(12,Math.round(+g.te||1))):1;
-    for(let k=0;k<n;k++){ const t=veTeil(g,d); t.id=uid(); if(ri&&erst) t.umbruch=true; erst=false; if(t.art==="rcd"&&veSpeistLinks(g)) t.speist="links"; E.push(t); } }); }); return E; }
+    for(let k=0;k<n;k++){ const t=veTeil(g,d); t.id=uid(); if(!t.rand){ if(ri&&erst) t.umbruch=true; erst=false; } if(t.art==="rcd"&&veSpeistLinks(g)) t.speist="links"; E.push(t); } }); }); return E; }
 /* FI versorgt die Automaten links davon (FI am Reihenende): aus „versorgt“ (Platznummern) oder dem Legendentext „Sicherungen 13–27“ */
 function veSpeistLinks(g){ const v=/(\d+)\s*[-–]\s*(\d+)/.exec(String(g.versorgt||""));
   if(v&&g.nr) return +v[2]<+g.nr; if(g.versorgt==="links"||g.versorgt==="rechts") return g.versorgt==="links";   /* neue Angabe (Chat) vor früherer Zuordnung */
@@ -109,7 +109,7 @@ function veFiBloecke(d){ const A=(d.reihen||[]).flat(), B=[]; let frei=[];
 const veNrBereich=K=>{ const n=K.map(g=>g.nr).filter(Boolean); return n.length?(n.length>1?`${Math.min(...n)}–${Math.max(...n)}`:String(n[0])):""; };
 const veGrpText=K=>{ const M={}; K.forEach(g=>{ const k=g.in?`${g.char||""}${g.in}`:"?"; M[k]=(M[k]||0)+1; }); return Object.entries(M).map(([k,n])=>`${n} × ${k}`).join(", "); };
 /* Legende nach Platznummer (Nummernstreifen: 12 je Reihe) auf die Geräte legen – fest im Code, nicht von der KI geraten */
-const veTE=(g,d)=>g.t==="leer"?Math.max(1,Math.round(+g.te||1)):Math.max(1,+veTeil(g,d).te||1);
+const veTE=(g,d)=>g.rand?0:g.t==="leer"?Math.max(1,Math.round(+g.te||1)):Math.max(1,+veTeil(g,d).te||1);
 function veLegende(d){ const Lg=d.legende||{};
   (d.reihen||[]).forEach((R,ri)=>{ let x=0; R.forEach(g=>{ const w=veTE(g,d), von=ri*12+x+1; x+=w; if(g.t==="leer"||g.t==="kl") return;
     let txt=""; for(let n=von;n<von+w&&!txt;n++) txt=String(Lg[n]||Lg[String(n)]||"").trim();
@@ -325,9 +325,9 @@ function veEntwurfHolen(){ if(nav.g) return; let x=null; try{ x=JSON.parse(local
   VE.verlauf.push({von:"elio",text:"Da waren wir stehen geblieben – mach einfach weiter.",chips:veChipsSchritt()}); }
 /* Verteiler aus der App in den Entwurf übersetzen (wenn Elio einen Verteiler übernimmt, den er nicht selbst aufgenommen hat) */
 function veAusL(L){ const R=legReihen(L), reihen=R.map(r=>{ const A=[];
-    r.g.forEach(([e])=>{ const p=String(e.schutz||"");
+    r.alle.forEach(([e])=>{ const p=String(e.schutz||"");
       if(e.art==="res"){ const v=A[A.length-1]; if(v&&v.t==="leer") v.te++; else A.push({t:"leer",te:1}); return; }
-      if(e.art==="kl"){ A.push({t:"kl",farbe:e.farbe||"n"}); return; }
+      if(e.art==="kl"){ A.push({t:"kl",farbe:e.farbe||"n",...(e.rand?{rand:e.rand}:{})}); return; }
       if(e.art==="rcd"){ const m=/(\d+)\s*A.*?(\d+)\s*mA(?:.*?Typ\s*([A-Za-z]+))?/.exec(p)||[]; A.push({t:"rcd",in:+m[1]||40,idn:+m[2]||30,typ:m[3]||"A",te:legTE(e,L),artikel:e.mat||"",speist:e.speist==="links"?"links":"rechts",fiOk:true}); return; }
       if(e.art==="sk"){ const m=/([BCDK])\s*(\d+)/i.exec(p)||[]; A.push({t:legIstRcbo(e)?"rcbo":"ls",char:(m[1]||"B").toUpperCase(),in:+m[2]||0,pole:+e.pole||1,bez:e.bez==="?"?"":e.bez||"",artikel:e.mat||"",weiss:!!(e.bez&&e.bez!=="?"),te:legTE(e,L)}); return; }
       A.push({t:"ge",geraet:"sonstiges",bez:e.bez||"",artikel:e.mat||"",te:legTE(e,L)}); });

@@ -227,7 +227,7 @@ const legOffen=e=>e.art==="sk"&&/^\s*\??\s*$/.test(e.bez||"");
    Leerplätze nebeneinander in einer Reihe als eine Zeile. */
 const legListeArt=()=>META.legListe==="reihen"?"reihen":"fi";
 function legListeView(L){ const E=legE(L), zu=L.fertig, PL=legPlaetze(L), M=legRcdMap(E), art=legListeArt(); const byId={}; E.forEach(e=>{ byId[e.id]=e; });
-  const pl=(e,extra)=>{ const t=[PL[e.id]?legPlatzText(PL[e.id]):"",extra||""].filter(Boolean).join(" · "); return t?`<small class="leg-pl">${esc(t)}</small>`:""; };
+  const pl=(e,extra)=>{ const t=[PL[e.id]?legPlatzText(PL[e.id]):legRandText(e),extra||""].filter(Boolean).join(" · "); return t?`<small class="leg-pl">${esc(t)}</small>`:""; };
   const anRcd=e=>art==="reihen"&&e.art==="sk"&&M[e.id]&&byId[M[e.id]]?"an "+(legKzA(byId[M[e.id]].kz)||"RCD"):"";
   const zeile=([e],kl)=>`<button type="button" class="leg-r${kl||""}${legOffen(e)?" offen":""}${legWsAktiv(L)&&kfIstAn(e.id)?" an":""}" data-act="legEdit" data-id="${esc(e.id)}" ${zu?"disabled":""}><span class="kz">${esc(legKzA(e.kz)||"–")}</span><span class="bz">${legOffen(e)?"? – noch unbekannt":esc(e.bez)}${pl(e,anRcd(e))}</span>${legSchutz(e)?`<span class="sc">${esc(legSchutz(e))}</span>`:""}</button>`;
   const leer=(G,kl)=>{ const a=PL[G[0].id], z=PL[G[G.length-1].id], t=a&&z?`R${a.r} · ${a.von===z.bis?"Platz "+a.von:`Platz ${a.von}–${z.bis}`}`:"";
@@ -237,7 +237,7 @@ function legListeView(L){ const E=legE(L), zu=L.fertig, PL=legPlaetze(L), M=legR
     arr.forEach(([e,i])=>{ if(e.art==="res"){ const v=G.length&&PL[G[G.length-1].id], p=PL[e.id]; if(v&&p&&v.r!==p.r) fl(); G.push(e); return; } fl(); out+=zeile([e,i],kl); }); fl(); return out; };
   const neu=zu?"":`<div class="leg-neu"><button type="button" data-act="legNeuRcd">${icon("add")}Neuer RCD mit Stromkreisen</button>${legReihen(L).length?`<button type="button" data-act="legRkDlg">${icon("copy")}Reihe kopieren</button>`:""}</div>`;
   if(art==="reihen"){ const idx={}; E.forEach((e,i)=>{ idx[e.id]=i; });
-    return `<div class="leg-gl">${legReihen(L).map((r,ri)=>`<div class="leg-ue leg-rh-l">Reihe ${ri+1}</div><div class="leg-grp solo">${zeilen(r.g.map(([e,i])=>[e,i]))}</div>`).join("")}${neu}</div>`; }
+    return `<div class="leg-gl">${legReihen(L).map((r,ri)=>`<div class="leg-ue leg-rh-l">Reihe ${ri+1}</div><div class="leg-grp solo">${zeilen(r.alle.map(([e,i])=>[e,i]))}</div>`).join("")}${neu}</div>`; }
   const B=[];
   E.forEach((e,i)=>{ if(e.art==="gr"){ B.push({gr:e}); return; }
     if(e.art==="rcd"){ const kids=[]; E.forEach((k,j)=>{ if(k.art==="sk"&&M[k.id]===e.id) kids.push([k,j]); }); B.push({rcd:e,i,kids,last:kids.length?kids[kids.length-1][1]:null}); return; }
@@ -261,8 +261,16 @@ function legMm(e,L){ if(e.art==="gr") return 0; if(e.katalog&&+e.katalog.widthMm
   if(w&&t>=1&&w/t>=16.5&&w/t<=19) return w;   /* Breite aus dem Katalog, wenn sie zur TE-Zahl passt */
   if(w&&t<1) return w;
   return t*(typeof gkPitch==="function"?gkPitch(L):17.5); }
-function legReihen(L){ const n=+L.teReihe||12, nutz=legNutz(L), R=[]; let r=null;
-  legE(L).forEach((e,i)=>{ if(e.art==="gr") return; const w=Math.min(legTE(e,L),n), mm=Math.min(legMm(e,L),nutz); if(!r||e.umbruch||r.mm+mm>nutz+.5){ r={te:0,mm:0,g:[]}; R.push(r); } r.g.push([e,i,w,mm]); r.te+=w; r.mm+=mm; });
+/* PTU-Klemmen (Pollmann N/PE/A 14-S) dürfen neben den 12 TE auf der Schiene sitzen, unter der Abdeckung (Max 17.12.2026):
+   e.rand = "l" | "r" – zählen nicht zur Reihenbreite und stehen in r.li bzw. r.re statt in r.g. r.alle = alles der Reihe, r.von/r.bis = Grenzen in der Liste */
+const KL_NAME="PTU-Klemme", KL_JE_SEITE=2;
+const legKlName=e=>{ const f=e.farbe||(/pe/i.test(e.bez||"")?"pe":/^\s*a\b|abzweig/i.test(e.bez||"")?"a":"n"); return `${KL_NAME} ${f==="pe"?"PE":f==="a"?"grau":"N"}`; };
+const legRandText=e=>e.rand==="l"?"links neben den 12 TE":e.rand==="r"?"rechts neben den 12 TE":"";
+function legReihen(L){ const n=+L.teReihe||12, nutz=legNutz(L), R=[]; let r=null, vor=[]; const neu=()=>{ r={te:0,mm:0,g:[],li:[],re:[]}; R.push(r); };
+  legE(L).forEach((e,i)=>{ if(e.art==="gr") return; if(e.rand&&e.art==="kl"){ const x=[e,i,legTE(e,L),legMm(e,L)]; if(e.rand==="l") vor.push(x); else { if(!r) neu(); r.re.push(x); } return; } const w=Math.min(legTE(e,L),n), mm=Math.min(legMm(e,L),nutz); if(!r||(e.umbruch||r.mm+mm>nutz+.5)&&r.g.length) neu(); if(vor.length){ r.li.push(...vor); vor=[]; } r.g.push([e,i,w,mm]); r.te+=w; r.mm+=mm; });
+  if(vor.length){ if(!r) neu(); r.li.push(...vor); }
+  R.forEach(r=>{ if(!r.g.length){ r.g=[...r.li,...r.re]; r.li=[]; r.re=[]; r.g.forEach(x=>{ r.te+=x[2]; r.mm+=x[3]; }); }   /* Reihe nur aus Randklemmen: wie eine normale Reihe behandeln */
+    r.alle=[...r.li,...r.g,...r.re]; const I=r.alle.map(x=>x[1]); r.von=Math.min(...I); r.bis=Math.max(...I); });
   return R; }
 /* Gezeichneter Verteiler: Geräte schlicht und herstellerneutral, feste Größe (50 px je TE), darunter Beschriftung wie im Streifen */
 const LEG_P=50;
@@ -329,10 +337,10 @@ const legWrap=(t,max)=>{ const w=[]; String(t||"").split(/\s+/).filter(Boolean).
     while(x.length>max){ w.push(x.slice(0,max-1)+"-"); x=x.slice(max-1); } w.push(x); });
   const Z=[]; let z=""; w.forEach(x=>{ if((z+" "+x).trim().length>max&&z){ Z.push(z); z=x; } else z=z.endsWith("-")?z+x:(z+" "+x).trim(); }); if(z) Z.push(z);
   return Z.length>3?[...Z.slice(0,2),Z[2].slice(0,max-1)+"…"]:Z; };
-function legVtView(L){ const n=+L.teReihe||12, P=LEG_P, R=legReihen(L), zu=L.fertig, K=P/LEG_MM_TE, NZ=legNutz(L), O=LEG_UEBER*K, B=NZ*K, BG=B+2*O;
+function legVtView(L){ const n=+L.teReihe||12, P=LEG_P, R=legReihen(L), zu=L.fertig, K=P/LEG_MM_TE, NZ=legNutz(L), O=Math.max(LEG_UEBER,...R.flatMap(r=>[r.li,r.re].map(A=>A.reduce((s,x)=>s+x[3],0)+3)))*K, B=NZ*K, BG=B+2*O;
   /* Handy: ganze Reihe passt in die Breite (kein seitliches Wischen). Im Bild nur die Kennzeichnung, darunter die Beschriftung als Liste. */
   const mobil=matchMedia("(max-width:599px)").matches, kzF=mobil?19:10.5, kzH=mobil?30:20;
-  return R.map((r,ri)=>{ const GH=LEG_H(1), ext=gkExtents(r,L,GH), KY=Math.max(GH,ext.bottom)+10, TR=[]; let x=0, hoch=KY+(mobil?kzH+8:64); const g=r.g.map(([e,i,w,mm])=>{ const X=x, Wd=mm*K, sym=mobil?"":legSymFuer(e), z=mobil?[]:legWrap(e.art==="res"?"leer":legOffen(e)?"?":e.bez,w>1?w*8:8), fz=w>1?10.5:z.some(t=>t.length>7)?9:10.5;
+  return R.map((r,ri)=>{ const GH=LEG_H(1), ext=gkExtents({g:r.alle},L,GH), KY=Math.max(GH,ext.bottom)+10, TR=[]; let x=0, hoch=KY+(mobil?kzH+8:64); const g=r.g.map(([e,i,w,mm])=>{ const X=x, Wd=mm*K, sym=mobil?"":legSymFuer(e), z=mobil?[]:legWrap(e.art==="res"?"leer":legOffen(e)?"?":e.bez,w>1?w*8:8), fz=w>1?10.5:z.some(t=>t.length>7)?9:10.5;
         const kz=legKzA(e.kz).slice(0,w>1?16:7), eng=mobil&&kz.length*kzF*.62>Wd-8;
         const ws=legWsAktiv(L), an=ws&&kfIstAn(e.id);
         const out=`<g class="leg-dev${an?" an":""}"${ws?` data-act="legWsSel"`:!zu&&e.art==="res"?` data-act="legResRein" data-i="${i}"`:zu||e.art==="kl"?"":` data-act="legProdukt"`} data-id="${esc(e.id)}"><title>${esc([legKzA(e.kz),e.bez,legSchutz(e)].filter(Boolean).join(" · "))}</title>${e.art==="res"?`<rect x="${X}" y="0" width="${Wd}" height="${KY+kzH}" fill="transparent"/>`:""}${legGeraet(e,X,mm/LEG_MM_TE)}
@@ -346,6 +354,9 @@ function legVtView(L){ const n=+L.teReihe||12, P=LEG_P, R=legReihen(L), zu=L.fer
       const kfM=legWsAktiv(L)&&!zu&&!mobil&&LEG_WS.tab!=="sel"&&!(LEG_WS.marke&&LEG_WS.marke.neu)?(()=>{ if(LEG_WS.ersetz||LEG_WS.zu) return ""; const ST=legStelle(L,LEG_WS.marke), ziel=ST.statt?-9:LEG_WS.marke?LEG_WS.marke.nach:legE(L).length-1; let xx=0, mx=null;
           if(ziel===r.g[0][1]-1&&ri===0) mx=0; r.g.forEach(([e,i,w,mm])=>{ if(ST.statt&&i===ST.i) mx=xx; xx+=mm*K; if(i===ziel) mx=xx; }); if(mx==null) return "";
           return `<g class="kf-mk"><rect x="${mx-2.5}" y="${GH*.02}" width="5" height="${GH*.96}" rx="2.5"/><rect x="${mx-46}" y="${GH*.02-2}" width="92" height="22" rx="11"/><text x="${mx}" y="${GH*.02+13}" text-anchor="middle" font-size="11.5" font-weight="800">Hier einsetzen</text></g>`; })():"";
+      /* PTU-Klemmen links/rechts neben der Öffnung */
+      const rand=[[r.li,-r.li.reduce((s,q)=>s+q[3]*K,0)],[r.re,B]].map(([A,x0])=>A.map(([e,i,w,mm])=>{ const X=x0, Wd=mm*K, ws=legWsAktiv(L), an=ws&&kfIstAn(e.id); x0+=Wd;
+        return `<g class="leg-dev${an?" an":""}"${ws?` data-act="legWsSel"`:zu?"":` data-act="legEdit"`} data-id="${esc(e.id)}"><title>${esc(`${legKlName(e)} · ${e.bez||""} · ${legRandText(e)}`)}</title>${legGeraet(e,X,mm/LEG_MM_TE)}${an?`<rect x="${X}" y="${Math.min(0,ext.top)}" width="${Wd}" height="${KY-6-Math.min(0,ext.top)}" rx="4" class="leg-anr"/>`:""}${mobil?"":`<text x="${X+Wd/2}" y="${KY+60}" font-size="9" font-weight="600" text-anchor="middle" class="leg-st">${esc(e.bez||"")}</text>`}</g>`; }).join("")).join("");
       const freiMm=Math.max(0,NZ-r.mm), frei=Math.floor((freiMm+.6)/17.5), last=r.g[r.g.length-1][1], fw=B-x;
       const fr=frei>0?`<g class="leg-frei" ${zu?"":`data-act="${legWsAktiv(L)?"kfMarke":"legNach"}" data-i="${last}"`}><rect x="${x+2}" y="${GH*.12}" width="${fw-4}" height="${GH*.76}" rx="5" class="leg-fr"/><text x="${x+fw/2}" y="${frei>1?GH/2-4:GH/2-18}" font-size="${(frei>1?12:10)*(mobil?1.6:1)}" font-weight="800" text-anchor="middle" class="leg-frt">${frei>1?`${frei} TE frei`:"frei"}</text>${zu?"":`<text x="${x+fw/2}" y="${frei>1?GH/2+16*(mobil?1.6:1):GH/2+2}" font-size="${16*(mobil?1.6:1)}" font-weight="700" text-anchor="middle" class="leg-frt">+</text>`}</g>`:"";
       /* Hutschiene in Originalmaßen Hager volta VZ551N (Max 28.11.2026): 280 mm lang, 35 mm hoch, Stahl verzinkt, 12 Module.
@@ -366,7 +377,7 @@ function legVtView(L){ const n=+L.teReihe||12, P=LEG_P, R=legReihen(L), zu=L.fer
       const leg=mobil?`<div class="leg-rl">${r.g.filter(([e])=>e.art!=="kl").map(([e])=>`<button type="button" class="leg-rl-z${e.art==="rcd"?" rcd":""}" data-act="legEdit" data-id="${esc(e.id)}" ${zu?"disabled":""}><span class="kz">${esc(legKzA(e.kz)||"–")}</span><span class="bz">${e.art==="res"?"leer":e.art==="rcd"?esc(e.bez||"Fehlerstromschutzschalter"):legOffen(e)?"? – noch unbekannt":esc(e.bez||"–")}</span><span class="sc">${esc(legSchutz(e))}</span></button>`).join("")}</div>`:"";
       const wsk=legWsAktiv(L)&&!mobil, M=LEG_WS.marke, pend=wsk&&!zu&&M&&M.neu&&LEG_WS.tab!=="sel"&&(M.nach===last||M.nach<r.g[0][1]&&ri===0&&M.nach===r.g[0][1]-1);
       const pendHtml=`<div class="kf-pend"><span class="kf-pm">Hier einsetzen</span>Neue Reihe – rechts ein Gerät oder eine Vorlage wählen</div>`;
-      const reihe=`<div class="leg-reihe" style="width:min(100%,${Math.round(BG*1.45)+28}px)"><div class="leg-rk">${!zu&&R.length>1?`<button type="button" class="leg-rh-griff" aria-label="Reihe ${ri+1} ziehen zum Verschieben"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></g></svg></button>`:""}<b class="leg-rk-n">Reihe ${ri+1}</b><span>${gkZahl(r.te)} von ${n} TE · ${gkZahl(Math.round(r.mm*10)/10)} von ${NZ} mm</span>${wsk?`<button type="button" class="kf-rm" data-act="kfReihe" data-r="${ri}" title="Reihe …">${icon("more")}</button>`:""}</div><div class="leg-rs"><svg viewBox="${-O} ${Math.min(ext.top,r.g.some(([e])=>e.art==="kl")?-20:0)} ${BG} ${hoch-Math.min(ext.top,r.g.some(([e])=>e.art==="kl")?-20:0)}" class="leg-svg" role="img" aria-label="Reihe ${ri+1}">${schiene}${g}${fr}${TR.join("")}${typeof kfM==="string"?kfM:""}</svg></div>${leg}</div>`;
+      const reihe=`<div class="leg-reihe" style="width:min(100%,${Math.round(BG*1.45)+28}px)"><div class="leg-rk">${!zu&&R.length>1?`<button type="button" class="leg-rh-griff" aria-label="Reihe ${ri+1} ziehen zum Verschieben"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></g></svg></button>`:""}<b class="leg-rk-n">Reihe ${ri+1}</b><span>${gkZahl(r.te)} von ${n} TE · ${gkZahl(Math.round(r.mm*10)/10)} von ${NZ} mm</span>${wsk?`<button type="button" class="kf-rm" data-act="kfReihe" data-r="${ri}" title="Reihe …">${icon("more")}</button>`:""}</div><div class="leg-rs"><svg viewBox="${-O} ${Math.min(ext.top,r.alle.some(([e])=>e.art==="kl")?-20:0)} ${BG} ${hoch-Math.min(ext.top,r.alle.some(([e])=>e.art==="kl")?-20:0)}" class="leg-svg" role="img" aria-label="Reihe ${ri+1}">${schiene}${g}${fr}${rand}${TR.join("")}${typeof kfM==="string"?kfM:""}</svg></div>${leg}</div>`;
       return pend&&M.nach<r.g[0][1]?pendHtml+reihe:pend?reihe+pendHtml:reihe; }).join(""); }
 /* ===== Symbole für Beschriftung (eigene, schlichte Piktogramme, 24er-Raster, Linien) ===== */
 const LEG_SYM={
@@ -436,7 +447,7 @@ function legRcdKz(E,i,neueReihe){ let vor="F ", reihe=1, rcd=-1;
 function legSkDlg(id,nach,neuArt){ const L=legAkt(); if(!L) return; const E=legE(L), i=id?E.findIndex(x=>x.id===id):-1, e=i>=0?E[i]:null;
   const pos=e?i:nach!=null?nach+1:E.length, art=e?e.art:neuArt||"sk";
   const bmk=E.some(x=>LEG_BMK.test(String(x.kz||"").trim())), v=e||{art,kz:art==="rcd"&&!bmk?legRcdKz(E,pos-1,false):legNaechsteKz(E,pos-1),bez:art==="rcd"?"Fehlerstromschutzschalter":"",schutz:art==="rcd"?"40 A / 30 mA Typ A":"",pole:1};
-  legDlg={id:e?e.id:null,pos,art:v.art,pole:String(v.pole||1),auto:e?null:v.kz,te:e&&e.te?String(e.te):"",umbruch:!!(e&&e.umbruch),sym:e&&e.sym||"",speist:e&&e.speist||""};
+  legDlg={id:e?e.id:null,pos,art:v.art,pole:String(v.pole||1),auto:e?null:v.kz,te:e&&e.te?String(e.te):"",umbruch:!!(e&&e.umbruch),sym:e&&e.sym||"",speist:e&&e.speist||"",rand:e&&e.rand||""};
   const rcdN=legRcdKz(E,pos-1,false), rcdR=legRcdKz(E,pos-1,true);
   const vorschl=[...new Set(live("legenden").flatMap(x=>legE(x).filter(y=>y.art==="sk"&&y.bez).map(y=>y.bez)))];
   /* Aufgeräumt (03.11.2026): Auswahlfelder statt Chip-Wänden – Art, Raum, Verbraucher, Breite und Symbol als Picker, Absicherung mit Vorschlagsliste, Selteneres unter „Mehr“ */
@@ -453,7 +464,8 @@ function legSkDlg(id,nach,neuArt){ const L=legAkt(); if(!L) return; const E=legE
       ${(()=>{ const TT=v.art==="sk"&&v.bez?legTeile(v):{was:"",wo:""}; return `<div class="row2 leg-nur" data-nur="sk">${tf("legWas","Was",TT.was,{form:true,ph:"z. B. Steckdosen",list:"legWasListe"})}${tf("legWo","Wo",TT.wo,{form:true,ph:"z. B. Küche rechts",list:"legWoListe"})}</div>${TT.was&&TT.sicher===false?`<p class="meta leg-nur" data-nur="sk" style="margin:-4px 4px 4px">„${esc(TT.was)}“ ist aus dem Symbol geraten – bitte prüfen.</p>`:""}${datalist("legWasListe",LEG_WAS_VOR)}${datalist("legWoListe",typeof awRaeume==="function"?awRaeume(L):LEG_RAUM)}`; })()}
       <div class="row2 leg-nur" data-nicht="gr"><div class="leg-nur" data-nur="sk">${wahl("pole","Pole",legDlg.pole,[["1","1-polig"],["3","3-polig"]])}</div>${wahl("te","Breite",legDlg.te,[["","automatisch"],["1","1 TE"],["2","2 TE"],["3","3 TE"],["4","4 TE"]])}</div>
       <div class="leg-nur" data-nur="rcd">${wahl("speist","Versorgt",legDlg.speist,[["","Automaten danach (rechts davon)"],["links","Automaten davor (links davon)"]])}</div>
-      <div class="leg-nur" data-nicht="gr">${wahl("sym","Symbol",legDlg.sym,[["","automatisch"],...LEG_SYM_LISTE,["keins","kein Symbol"]])}</div>
+      <div class="leg-nur" data-nur="kl">${wahl("rand","Platz auf der Schiene",legDlg.rand,[["","in der Reihe"],["l","links neben den 12 TE"],["r","rechts neben den 12 TE"]])}</div>
+      <div class="leg-nur" data-nicht="gr kl">${wahl("sym","Symbol",legDlg.sym,[["","automatisch"],...LEG_SYM_LISTE,["keins","kein Symbol"]])}</div>
       <button type="button" class="leg-schalt leg-nur" data-nicht="gr" data-act="legNr" aria-pressed="${legDlg.umbruch}"><span>Neue Reihe ab hier</span><span class="schalter${legDlg.umbruch?" an":""}"><i></i></span></button>
       ${e?`<div class="leg-aks">${e.art!=="gr"?akt("legDupl","copy","Duplizieren"):""}${e.art==="sk"&&L._geb?akt("legRech","calc","Berechnen"):""}${akt("legOrd","chev","Nach oben",` data-d="-1" ${i?"":"disabled"}`)}${akt("legOrd","chev","Nach unten",` data-d="1" ${i<E.length-1?"":"disabled"}`)}</div>
       <div class="leg-dupl" id="legDuplW" hidden><span>Wie oft darunter einfügen?</span>${[1,2,3,4,5].map(n=>`<button type="button" class="chip" data-act="legDuplN" data-n="${n}">${n}×</button>`).join("")}<small>Gleiche Absicherung und Pole, ohne Bezeichnung</small></div>`:""}
@@ -472,7 +484,8 @@ function legSkOk(weiter){ const L=legAkt(); if(!L||!legDlg) return; const F=form
   const r={id:legDlg.id||uid(),art:a,kz:a==="gr"?"":F.legKz,bez:a==="res"?"":a==="rcd"&&!F.legBez?"Fehlerstromschutzschalter":a==="sk"?"":F.legBez,schutz:a==="gr"?"":F.legSchutz,pole:a==="sk"?+legDlg.pole:1,...(legDlg.te&&!(a==="sk"&&+legDlg.pole===3&&+legDlg.te<3)?{te:+legDlg.te}:{}),...(legDlg.umbruch?{umbruch:true}:{}),...(legDlg.sym?{sym:legDlg.sym}:{}),...(a==="rcd"&&legDlg.speist==="links"?{speist:"links"}:{})};
   { const alt=E.find(x=>x.id===r.id); if(alt?.katalog&&(alt.art!==r.art||alt.schutz!==r.schutz||(+alt.pole||1)!==(+r.pole||1))){toast("Technische Daten bitte über Ersetzen im Gerätekatalog ändern.");return;} if(alt?.katalog&&a!=="gr"){r.katalog=gkClone(alt.katalog);if(alt.klemmenProjekt)r.klemmenProjekt=gkClone(alt.klemmenProjekt);r.te=gkTE(r,L);} if(alt&&alt.mat&&alt.schutz===r.schutz&&alt.art===r.art&&(+alt.pole||1)===(+r.pole||1)) r.mat=alt.mat; }   /* Artikel aus der Materialliste bleibt, solange die Absicherung gleich ist */
   if(a==="sk") legTeileSetzen(r,F.legWas||"",F.legWo||"");   /* Was + Wo (02.12.2026) */
-  let i=E.findIndex(x=>x.id===r.id); if(i>=0) E[i]=r; else { E.splice(legDlg.pos,0,r); i=legDlg.pos; }
+  let i=E.findIndex(x=>x.id===r.id); legDlg._alt=i>=0?E[i]:null; if(i>=0) E[i]=r; else { E.splice(legDlg.pos,0,r); i=legDlg.pos; }
+  if(a==="kl"){ const alt=legDlg._alt; if(alt&&alt.farbe) r.farbe=alt.farbe; if(alt&&alt.rand) r.rand=alt.rand; if((r.rand||"")!==(legDlg.rand||"")&&!legRandSetzen(L,r,legDlg.rand||"")) toast("Dort ist kein Platz mehr"); i=E.indexOf(r); }
   if(weiter==="dupl") return i;
   legSpeichern(L); render();
   if(weiter) legSkDlg(null,i); else closeOverlays(); }
@@ -480,7 +493,7 @@ function legSkOk(weiter){ const L=legAkt(); if(!L||!legDlg) return; const F=form
 /* Ende der Gruppe eines RCD: seine Automaten (nicht FI/LS, keine Geräte) folgen direkt – eine Kopie des RCD gehört HINTER sie, sonst würde sie ihm die Automaten wegnehmen */
 function legGruppenEnde(E,i){ let j=i; while(j+1<E.length&&!["rcd","gr","ge"].includes(E[j+1].art)&&!legIstRcbo(E[j+1])) j++; return j; }
 function legKopien(L,i,n){ const E=legE(L), num=legSchemaNum(E), neu=[]; const q=E[i]; if(q.art==="rcd") i=legGruppenEnde(E,i);
-  for(let k=1;k<=n;k++){ const c={id:uid(),art:q.art,kz:num?"":q.art==="rcd"?legRcdKz(E,i+k-1,false):legNaechsteKz(E,i+k-1),bez:q.art==="rcd"?"Fehlerstromschutzschalter":"",schutz:q.schutz||"",pole:q.pole||1,...(q.te?{te:q.te}:{}),...(q.mat?{mat:q.mat}:{}),...(q.gk?{gk:q.gk}:{})}; if(q.katalog)c.katalog=gkClone(q.katalog);if(q.klemmenProjekt)c.klemmenProjekt=gkClone(q.klemmenProjekt);E.splice(i+k,0,c); neu.push(c.id); }
+  for(let k=1;k<=n;k++){ const c={id:uid(),art:q.art,kz:num?"":q.art==="rcd"?legRcdKz(E,i+k-1,false):legNaechsteKz(E,i+k-1),bez:q.art==="rcd"?"Fehlerstromschutzschalter":"",schutz:q.schutz||"",pole:q.pole||1,...(q.te?{te:q.te}:{}),...(q.mat?{mat:q.mat}:{}),...(q.gk?{gk:q.gk}:{})}; if(q.katalog)c.katalog=gkClone(q.katalog);if(q.klemmenProjekt)c.klemmenProjekt=gkClone(q.klemmenProjekt);if(q.art==="kl"){ c.bez=q.bez||""; if(q.farbe) c.farbe=q.farbe; if(q.rand&&legRandFrei(L,legReiheVon(L,q.id),q.rand)>0) c.rand=q.rand; } E.splice(i+k,0,c); neu.push(c.id); }
   return neu; }
 function legDuplizieren(n){ const L=legAkt(); if(!L||!legDlg) return; const i=legSkOk("dupl"); if(i==null) return; legKopien(L,i,n);
   legSpeichern(L); closeOverlays(); render(); toast(n===1?"Kopie eingefügt":`${n} Kopien eingefügt`); }
@@ -489,7 +502,7 @@ function legDuplizieren(n){ const L=legAkt(); if(!L||!legDlg) return; const i=le
    Ganze Reihe (RCD, Automaten, Klemmen, Leerplätze – mit Absicherung, Polen, Breite, Artikel) als neue Reihe einsetzen, 1–3×,
    ans Ende oder hinter eine bestimmte Reihe. Nummern laufen weiter (gestuftes Schema: legNummern beim Speichern). Danach Abweichungen einzeln ändern. ---- */
 let LEG_RK=null;
-function legReiheText(r){ const G=new Map(); r.g.forEach(([e])=>{ if(e.art==="kl"){ const k=e.farbe==="pe"?"PE-Klemme":e.farbe==="n"?"N-Klemme":"Klemme"; G.set(k,(G.get(k)||0)+1); return; }
+function legReiheText(r){ const G=new Map(); r.alle.forEach(([e])=>{ if(e.art==="kl"){ const k=legKlName(e); G.set(k,(G.get(k)||0)+1); return; }
     const k=e.art==="rcd"?`RCD ${e.schutz||""}`.trim():e.art==="res"?"Leerplatz":e.art==="ge"?(e.bez||"Gerät"):`${e.schutz||"?"}${+e.pole===3?" 3-polig":""}`; G.set(k,(G.get(k)||0)+1); });
   return [...G].map(([k,n])=>n>1?`${n} × ${k}`:k).join(" · ")+` · ${r.te} TE`; }
 function legRkDlg(){ const L=legAkt(); if(!L) return; const R=legReihen(L); if(!R.length) return;
@@ -502,12 +515,12 @@ function legRkDlg(){ const L=legAkt(); if(!L) return; const R=legReihen(L); if(!
     <button type="button" class="leg-schalt" data-act="legRkBez" aria-pressed="${S.bez}" style="margin-top:12px"><span>Bezeichnungen übernehmen</span><span class="schalter${S.bez?" an":""}"><i></i></span></button>
     <p class="sup" style="margin:12px 4px 0">${S.bez?"Bezeichnungen werden mitkopiert.":"Stromkreise kommen als „? – noch unbekannt“, Absicherung, Pole, Breite und Artikel bleiben."}${frei!=null&&S.n>frei?` Achtung: Der Verteiler hat ${L.reihen} Reihen – danach sind es ${R.length+S.n}.`:""}</p>`,
     `<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="legRkOk">${S.n>1?S.n+" Reihen einsetzen":"Reihe einsetzen"}</button>`); }
-function legReiheKopieren(L,q,ziel,n,mitBez){ const E=legE(L), R=legReihen(L), src=(R[q]||{g:[]}).g.map(([e])=>e); if(!src.length) return 0; const num=legSchemaNum(E);
-  let pos=ziel==="ende"||!R[+ziel]?E.length:R[+ziel].g[R[+ziel].g.length-1][1]+1;
+function legReiheKopieren(L,q,ziel,n,mitBez){ const E=legE(L), R=legReihen(L), src=(R[q]||{alle:[]}).alle.map(([e])=>e), ersterJ=src.findIndex(e=>!e.rand); if(!src.length) return 0; const num=legSchemaNum(E);
+  let pos=ziel==="ende"||!R[+ziel]?E.length:R[+ziel].bis+1;
   const nachher=E[pos]; let zahl=0;
   for(let k=0;k<n;k++) src.forEach((e,j)=>{ const c={id:uid(),art:e.art,bez:e.art==="sk"&&!mitBez?"?":e.bez||"",schutz:e.schutz||"",pole:e.pole||1};
-    ["te","mat","sym","farbe","katalog","klemmenProjekt","prod"].forEach(f=>{ if(e[f]!=null&&e[f]!=="") c[f]=typeof e[f]==="object"?gkClone(e[f]):e[f]; });
-    if(j===0) c.umbruch=true;
+    ["te","mat","gk","serie","rand","sym","farbe","katalog","klemmenProjekt","prod"].forEach(f=>{ if(e[f]!=null&&e[f]!=="") c[f]=typeof e[f]==="object"?gkClone(e[f]):e[f]; });
+    if(j===Math.max(0,ersterJ)) c.umbruch=true;
     c.kz=num||e.art==="kl"||e.art==="ge"?"":e.art==="rcd"?legRcdKz(E,pos-1,j===0):legNaechsteKz(E,pos-1);
     E.splice(pos,0,c); pos++; zahl++; });
   if(nachher&&nachher.art!=="gr") nachher.umbruch=true;
@@ -736,7 +749,7 @@ document.addEventListener("change",ev=>{ const s=ev.target; if(!s||!s.dataset||!
   if(k==="art"){ legDlg.art=v; legArtZeigen(); const f=document.getElementById("f_legKz"), Lx=legAkt();
     if(f&&Lx&&legDlg.auto!=null&&f.value.trim()===legDlg.auto){ const E=legE(Lx); legDlg.auto=v==="rcd"?legRcdKz(E,legDlg.pos-1,false):legNaechsteKz(E,legDlg.pos-1); f.value=legDlg.auto; f.parentElement.classList.toggle("fl",!!f.value); } return; }
   if(k==="raum"||k==="was"){ if(!v) return; const f=document.getElementById("f_legBez"); if(f){ const t=f.value.trim(); f.value=!t?v:t.split(/\s+/).includes(v)?t:t+" "+v; f.parentElement.classList.add("fl"); } s.value=""; return; }
-  if(k==="pole"){ legDlg.pole=v; if(v==="3"&&+legDlg.te&&+legDlg.te<3){ legDlg.te=""; const t=document.getElementById("legW_te"); if(t) t.value=""; } } else if(k==="te") legDlg.te=v; else if(k==="sym") legDlg.sym=v; else if(k==="speist") legDlg.speist=v; });
+  if(k==="pole"){ legDlg.pole=v; if(v==="3"&&+legDlg.te&&+legDlg.te<3){ legDlg.te=""; const t=document.getElementById("legW_te"); if(t) t.value=""; } } else if(k==="te") legDlg.te=v; else if(k==="sym") legDlg.sym=v; else if(k==="speist") legDlg.speist=v; else if(k==="rand") legDlg.rand=v; });
 
 /* Schrankbild ein-/ausblenden (vor allem am Handy) – gilt für Zählerschrank- und Verteilerbild, je Gerät gemerkt */
 const legBildAn=()=>!(META&&META.schrankBildAus);
@@ -995,13 +1008,13 @@ const LEG_WS_MQ=typeof matchMedia==="function"?matchMedia("(min-width:1100px) an
 function legWsAktiv(L){ return !!(LEG_WS_MQ&&LEG_WS_MQ.matches&&L&&(nav.v==="legende"||nav.v==="vt")&&legTab(L)==="sk"); }
 function legWsAus(){ if(typeof AW!=="undefined"&&AW&&AW.panel) AW=null; }
 if(LEG_WS_MQ&&LEG_WS_MQ.addEventListener) LEG_WS_MQ.addEventListener("change",()=>{ legWsAus(); if(typeof render==="function") render(); });
-function legWsZahlen(L){ const E=legE(L).filter(e=>e.art!=="gr"), te=E.reduce((s,e)=>s+legTE(e,L),0), n=+L.teReihe||12, ges=(+L.reihen||0)*n;
+function legWsZahlen(L){ const E=legE(L).filter(e=>e.art!=="gr"), te=E.filter(e=>!e.rand).reduce((s,e)=>s+legTE(e,L),0), n=+L.teReihe||12, ges=(+L.reihen||0)*n;
   return {te:Math.round(te*10)/10,ges,sk:legSkZahl(L),rcd:E.filter(e=>e.art==="rcd").length,offen:E.filter(legOffen).length}; }
 /* Bild eines Eintrags für die Leiste: Katalog, angepasster Aufdruck, Herstellerfoto oder bisheriges Bild */
 function legWsBild(e){ if(e.katalog&&e.katalog.data) return e.katalog.data; const ka=typeof gkFuerEintrag==="function"&&gkFuerEintrag(e); if(ka) return gkBildURL(ka);
   const m=e.mat&&typeof awGeraete==="function"&&awGeraete().find(x=>matHnr(x.herstellerNr)===e.mat); if(m&&matBild(m)) return bildLokal(matBild(m));
   if(e.art==="kl") return `../bilder/vt/pollmann-${gkKlFarbe(e)==="pe"?"pe":gkKlFarbe(e)==="a"?"a":"n"}14s.png`; return "../bilder/vt/"+legBildFuer(e)[0]; }
-function legWsName(e){ if(e.art==="rcd") return "RCD "+(e.schutz||""); if(e.art==="sk") return (legIstRcbo(e)?"FI/LS ":"LS ")+legSchutz(e); if(e.art==="res") return "Leerplatz"; if(e.art==="kl") return e.bez||"Klemme"; return e.bez||"Gerät"; }
+function legWsName(e){ if(e.art==="rcd") return "RCD "+(e.schutz||""); if(e.art==="sk") return (legIstRcbo(e)?"FI/LS ":"LS ")+legSchutz(e); if(e.art==="res") return "Leerplatz"; if(e.art==="kl") return legKlName(e); return e.bez||"Gerät"; }
 function legWsArtikel(e){ if(e.katalog) return [e.katalog.manufacturer,e.katalog.model].filter(Boolean).join(" ");
   if(e.gk&&typeof GK_MAP!=="undefined"&&GK_MAP.get(e.gk)){ const a=GK_MAP.get(e.gk); return `${a.manufacturer==="Schneider Electric"?"Schneider":a.manufacturer} ${a.model}`; }
   const m=e.mat&&typeof awGeraete==="function"&&awGeraete().find(x=>matHnr(x.herstellerNr)===e.mat); return m?`${m.hersteller==="Schneider Electric"?"Schneider":m.hersteller} ${m.herstellerNr}`:e.mat||""; }
@@ -1023,7 +1036,7 @@ function legWsSel(L){ const E=legE(L), e=E.find(x=>x.id===LEG_WS.id), zu=L.ferti
   const pk=(k,l,v,o={})=>`<button type="button" class="leg-wf leg-wp${v?"":" leer"}" data-act="legWsPick" data-k="${k}" ${zu||o.ro?"disabled":""}><small>${l}</small><b>${esc(v||o.leer||"wählen")}</b></button>`;
   const T=String(e.bez||"").split(/\s+/), wa=T.find(x=>LEG_WAS.includes(x))||"", ra=T.find(x=>LEG_RAUM.includes(x))||"", S=legWsSchutz(e), ro=!!e.katalog;
   const symName=e.sym==="keins"?"kein Symbol":e.sym?((LEG_SYM_LISTE.find(x=>x[0]===e.sym)||[])[1]||e.sym):"automatisch";
-  return `<div class="leg-ws-g"><button type="button" class="leg-ws-b" data-act="legWsBild" title="Bild groß ansehen"><img src="${esc(legWsBild(e))}" alt="" onerror="this.style.visibility='hidden'"><span class="lz">${icon("lupe")}</span></button><span><b>${esc([legKzA(e.kz),legWsName(e)].filter(Boolean).join(" · "))}</b><small>${esc([art,PL?legPlatzText(PL):"",r?"an "+legKzA(r.kz):""].filter(Boolean).join(" · "))}</small></span></div>
+  return `<div class="leg-ws-g"><button type="button" class="leg-ws-b" data-act="legWsBild" title="Bild groß ansehen"><img src="${esc(legWsBild(e))}" alt="" onerror="this.style.visibility='hidden'"><span class="lz">${icon("lupe")}</span></button><span><b>${esc([legKzA(e.kz),legWsName(e)].filter(Boolean).join(" · "))}</b><small>${esc([art,e.art==="kl"?e.bez:"",PL?legPlatzText(PL):legRandText(e),r?"an "+legKzA(r.kz):""].filter(Boolean).join(" · "))}</small></span></div>
     ${e.art==="kl"||sk?"":fld("bez",e.art==="gr"?"Überschrift":"Wofür",legOffen(e)?"":e.bez,{ph:rcd?"Fehlerstromschutzschalter":"z. B. Küche Steckdosen",kl:"breit"})}
     ${sk?(()=>{ const TT=legTeile(e,e.sym&&e.sym!=="keins"?null:null); return `<div class="leg-ws-2"><label class="leg-wf"><small>Was</small><input data-legws="was" list="dl-legwas" value="${esc(TT.was)}" placeholder="z. B. Steckdosen" ${zu?"readonly":""} autocomplete="off"></label><label class="leg-wf"><small>Wo</small><input data-legws="wo" list="dl-legwo" value="${esc(TT.wo)}" placeholder="z. B. Küche rechts" ${zu?"readonly":""} autocomplete="off"></label></div>${!TT.sicher&&TT.was?`<p class="meta leg-ws-hinw">„${esc(TT.was)}“ ist aus dem Symbol geraten – bitte prüfen.</p>`:""}${typeof datalist==="function"?datalist("dl-legwas",LEG_WAS_VOR)+datalist("dl-legwo",typeof awRaeume==="function"?awRaeume(L):LEG_RAUM):""}`; })():""}
     ${sk?`<div class="leg-ws-3">${pk("char","Charakteristik",S.char,{ro})}${pk("amp","Nennstrom",S.amp?S.amp+" A":"",{ro})}${pk("pole","Pole",(+e.pole===3?"3":"1")+"-polig",{ro})}</div>`:""}
@@ -1031,9 +1044,10 @@ function legWsSel(L){ const E=legE(L), e=E.find(x=>x.id===LEG_WS.id), zu=L.ferti
     ${ro&&(sk||rcd)?`<p class="meta" style="margin:-2px 4px 8px">Absicherung kommt aus dem Katalogbild – über „Ersetzen“ tauschen.</p>`:""}
     ${sk&&!legIstRcbo(e)?pk("marke","Hersteller · Serie",kfMarkeText(e)):rcd?pk("marke","Hersteller · Artikel",art):""}
     <div class="leg-ws-2">${e.art==="gr"||e.art==="kl"?"":fld("kz","Kennzeichnung",e.kz)}${e.art==="gr"?"":pk("te","Breite",e.katalog?gkTeText(e.katalog.widthMm,L):e.te?e.te+" TE":"automatisch",{ro})}</div>
+    ${e.art==="kl"&&!zu?`<div class="lbl leg-ws-lbl">Platz auf der Schiene</div><div class="kf-chips">${[["l","Links daneben"],["","In der Reihe"],["r","Rechts daneben"]].map(([v,t])=>`<button type="button" data-act="kfRandSetz" data-v="${v}" aria-pressed="${(e.rand||"")===v}">${t}</button>`).join("")}</div>`:""}
     ${e.art==="gr"||e.art==="kl"||rcd?"":pk("sym","Symbol",symName)}
-    ${zu?"":`<div class="leg-ws-ak"><button type="button" data-act="legWsZug" data-d="-1" ${i>0?"":"disabled"}>${icon("back")}<span>Nach vorn</span></button><button type="button" data-act="legWsZug" data-d="1" ${i<E.length-1?"":"disabled"}><span>Nach hinten</span>${icon("chev")}</button></div>
-    <div class="leg-ws-ak"><button type="button" data-act="legWsDupl">${icon("copy")}<span>Duplizieren</span></button>${e.art==="gr"||e.klemmenProjekt?"":`<button type="button" data-act="kfErsAuf">${icon("sync")}<span>Ersetzen</span></button>`}</div>
+    ${zu||e.rand?"":`<div class="leg-ws-ak"><button type="button" data-act="legWsZug" data-d="-1" ${i>0?"":"disabled"}>${icon("back")}<span>Nach vorn</span></button><button type="button" data-act="legWsZug" data-d="1" ${i<E.length-1?"":"disabled"}><span>Nach hinten</span>${icon("chev")}</button></div>`}
+    ${zu?"":`<div class="leg-ws-ak"><button type="button" data-act="legWsDupl">${icon("copy")}<span>Duplizieren</span></button>${e.art==="gr"||e.klemmenProjekt?"":`<button type="button" data-act="kfErsAuf">${icon("sync")}<span>Ersetzen</span></button>`}</div>
     <button type="button" class="leg-ws-weg${LEG_WS.weg===e.id?" sicher":""}" data-act="legWsWeg">${icon("del")}<span>${LEG_WS.weg===e.id?"Wirklich entfernen?":"Entfernen"}</span></button>`}`; }
 /* Absicherung zerlegen/zusammensetzen: LS „B16“ (+ Rest wie „ FI/LS 30 mA Typ A“), RCD „40 A / 30 mA Typ A“ */
 function legWsSchutz(e){ const s=String(e.schutz||"");
@@ -1124,7 +1138,7 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.clo
   if(false){ const w=b.dataset.v, alt=legOffen(e)?"":String(e.bez||""); const T=alt.split(/\s+/).filter(Boolean); const istW=x=>LEG_WAS.includes(x), istR=x=>LEG_RAUM.includes(x);
     const was=istR(w)?(T.find(istW)||""):w, raum=istR(w)?w:(T.find(istR)||""), rest=T.filter(x=>!istW(x)&&!istR(x)).join(" ");
     e.bez=[was,raum,rest].filter(Boolean).join(" ")||"?"; legSpeichern(L); render(); return; }
-  if(a==="legWsZug"){ const i=E.indexOf(e), j=i+(+b.dataset.d); if(j<0||j>=E.length) return; [E[i],E[j]]=[E[j],E[i]]; legSpeichern(L); render(); return; }
+  if(a==="legWsZug"){ const i=E.indexOf(e), d=+b.dataset.d; let j=i+d; while(E[j]&&E[j].rand) j+=d; if(j<0||j>=E.length) return; [E[i],E[j]]=[E[j],E[i]]; legSpeichern(L); render(); return; }
   if(a==="legWsDupl"){ kfDupl(L); return; }
   if(a==="legWsWeg"){ kfWeg(L); return; }
 },true);
