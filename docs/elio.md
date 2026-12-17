@@ -374,3 +374,4 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - 1.97.607: Neu in der App und Wie weit sind die Apps als Blatt mit Zeitleiste wie Claude, Einträge antippbar (Max 17.12.2026).
 - 1.97.608: neu.md Pflicht bei jeder Version (Build bricht sonst ab), Behoben-Einträge mit grünem Punkt (Max 17.12.2026).
 - 1.97.609: wichtige behobene Fehler seit 15.12. in neu.md nachgetragen (Max 17.12.2026).
+- 1.97.610: Wünsche und Feedback als Blatt (Kacheln, Daumen hoch/runter, Schreib-Blatt, Danke mit grünem Daumen) (Max 17.12.2026).
