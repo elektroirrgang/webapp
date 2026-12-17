@@ -3984,3 +3984,4 @@ img.kd-logo{width:22px;height:22px;border-radius:50%;object-fit:cover;display:bl
 .kvb .kv-tag{margin:14px 6px 6px;font-size:13px;font-weight:600;color:var(--on-sv)}
 .kvb .kdb-leer{margin:12px 6px;font-size:14px;color:var(--on-sv)}
 #dlg .bl-ok.kv-plus{background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314))!important;color:var(--on-surface)!important}
+.kdi-teil .kvb .kv-tag{margin:18px 6px 8px}.kdi-teil .kvb .kv-tag+.ios-grp{margin-top:0}.kdi-teil .kvb .kv-chips{margin-top:4px}

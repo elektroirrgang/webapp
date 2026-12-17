@@ -44,7 +44,7 @@ function kvAbschnitt(k,ios){ if(!kvDa()) return ""; const L=kvAlle(k), id=esc(k.
   return `<div class="sec-lbl">Verlauf</div>${L.length?listOf(L.slice(0,3).map(e=>kvZeile(e,false,true))):""}<div class="kv-knoepfe"><button type="button" class="btn-text" data-act="kvNeu" data-id="${id}">${icon("add")} Eintrag</button>${L.length>3?`<button type="button" class="btn-text" data-act="kvAlle" data-id="${id}">Alle ${L.length} anzeigen</button>`:""}</div>`; }
 /* ganzer Verlauf: Blatt (iPhone) bzw. Fenster, Pillen bauen nur den Inhalt neu */
 const KV_FILTER=[["alle","Alles"],["anruf","Anrufe"],["notiz","Notizen"],["auftrag","Aufträge"]];
-function kvAlleInhalt(k){ const ios=typeof blHandy==="function"&&blHandy()&&typeof IOS_BLATT!=="undefined"&&IOS_BLATT, L=kvAlle(k).filter(e=>KV_F==="alle"||e.f===KV_F), G=[];
+function kvAlleInhalt(k){ const ios=typeof blHandy==="function"&&blHandy()&&((typeof IOS_BLATT!=="undefined"&&IOS_BLATT)||(typeof kdIos==="function"&&kdIos())), L=kvAlle(k).filter(e=>KV_F==="alle"||e.f===KV_F), G=[];
   L.forEach(e=>{ const g=kvGruppe(e.ts); let x=G[G.length-1]; if(!x||x.g!==g){ x={g,L:[]}; G.push(x); } x.L.push(e); });
   return `<div class="chips kv-chips">${KV_FILTER.map(([v,t])=>`<button type="button" class="chip" data-act="kvF" data-v="${v}" aria-pressed="${KV_F===v}">${t}</button>`).join("")}</div>`
     +(G.length?G.map(x=>`<p class="sup ios-k kv-tag">${esc(x.g)}</p>${ios?`<div class="ios-grp">${x.L.map(e=>kvZeile(e,true)).join("")}</div>`:listOf(x.L.map(e=>kvZeile(e,false)))}`).join(""):`<p class="sup kdb-leer">Noch nichts.</p>`); }
@@ -86,13 +86,14 @@ function kvAuftragAuf(id){ const v=DB.vorgaenge&&DB.vorgaenge.get(id); if(!v) re
 document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest('[data-act^="kv"]'); if(!b||!kvDa()) return; const a=b.dataset.act;
   if(!["kvNeu","kvAlle","kvEdit","kvSave","kvDel","kvErl","kvAuftrag","kvF","kvArtW"].includes(a)) return; ev.stopPropagation(); ev.preventDefault();
   if(a==="kvNeu"){ const kid=b.dataset.id||(KV_ED&&KV_ED.kid); if(!document.getElementById("dlg").hidden) closeOverlays(); setTimeout(()=>kvForm(kid),document.getElementById("dlg").hidden?0:260); return; }
-  if(a==="kvAlle"){ kvAlleAuf(b.dataset.id); return; }
+  if(a==="kvAlle"){ if(typeof kdBlattIOS==="function"&&!kdBlattIOS()&&typeof kdIos==="function"&&kdIos()){ go({v:"kunde",id:b.dataset.id,teil:"verlauf",von:Object.assign({},nav)}); return; }   /* Samsung: eigene Seite */
+    kvAlleAuf(b.dataset.id); return; }
   if(a==="kvEdit"){ const e=DB.kverlauf.get(b.dataset.id); if(!e) return; const offen=!document.getElementById("dlg").hidden; if(offen) closeOverlays(); setTimeout(()=>kvForm(e.kundeId,e.id),offen?260:0); return; }
   if(a==="kvSave"){ kvSpeichern(); return; }
   if(a==="kvDel"){ const e=KV_ED&&DB.kverlauf.get(KV_ED.eid); if(!e) return; e.deleted=true; saveRec("kverlauf",e); KV_ED=null; closeOverlays(); render(); toast("Eintrag gelöscht","Rückgängig",()=>{ e.deleted=false; saveRec("kverlauf",e); render(); }); return; }
   if(a==="kvErl"){ const e=DB.kverlauf.get(b.dataset.id); if(!e||!e.erin) return; e.erin.erledigt={at:Date.now(),wer:who()}; saveRec("kverlauf",e); render(); toast("Erinnerung erledigt","Rückgängig",()=>{ e.erin.erledigt=null; saveRec("kverlauf",e); render(); }); return; }
   if(a==="kvAuftrag"){ closeOverlays(); kvAuftragAuf(b.dataset.id); return; }
-  if(a==="kvF"){ KV_F=b.dataset.v; const w=document.querySelector("#dlg .kvb"), k=w&&DB.kunden.get(w.dataset.id); if(k) w.innerHTML=kvAlleInhalt(k); return; }
+  if(a==="kvF"){ KV_F=b.dataset.v; const w=document.querySelector("#dlg:not([hidden]) .kvb")||document.querySelector(".kvb"), k=w&&DB.kunden.get(w.dataset.id); if(k) w.innerHTML=kvAlleInhalt(k); return; }
   if(a==="kvArtW"){ const d=document.getElementById("dlg"), h=d.querySelector('[data-f="kvArt"]'); if(h) h.value=b.dataset.v; b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); return; }
 },true);
 document.addEventListener("change",ev=>{ if(ev.target&&ev.target.matches&&ev.target.matches('[data-f="kvWann"]')) kvWannAnwenden(); });
