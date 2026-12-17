@@ -349,7 +349,7 @@ function kalDialogIOS(e,neu,art,wahl,T,start,ende,ganz,ganzEnde){
     <div class="ios-grp"><div class="ios-r ios-ein">${inp("kalT","Titel",e?e.t:"")}</div><div class="ios-r ios-ein">${inp("kalOrt","Ort oder Kunde",e?e.ort:"","text",'list="kalOrte"')}</div></div>${datalist("kalOrte",kalOrtListe())}
     <div class="ios-grp kal-zeiten${ganz?" ganz":""}"><div class="ios-r" role="switch" tabindex="0" aria-checked="${ganz}" data-act="kalGanz" data-v="${ganz?"0":"1"}"><span>Ganztägig</span><span class="schalter${ganz?" an":""}" aria-hidden="true"><i></i></span></div>
       <div class="ios-r"><span>Beginn</span><span class="ios-v ios-pills">${inp("kalD","",kalIso(start),"date")}<span class="kal-uz">${inp("kalVon","08:00",kalZeit(start),"time")}</span></span></div>
-      <div class="ios-r"><span>Ende</span><span class="ios-v ios-pills"><span class="kal-gz">${inp("kalDE","",kalIso(ganzEnde),"date")}</span><span class="kal-uz">${inp("kalBis","09:00",kalZeit(ende),"time")}</span></span></div></div>
+      <div class="ios-r"><span>Ende</span><span class="ios-v ios-pills"><span class="kal-gz">${inp("kalDE","",kalIso(ganzEnde),"date")}</span><span class="kal-uz">${inp("kalBD","",kalIso(ende),"date")}${inp("kalBis","09:00",kalZeit(ende),"time")}</span></span></div></div>
     ${kalZeile||mitZeile?`<div class="ios-grp">${kalZeile}${mitZeile}</div>`:""}
     <div class="ios-grp"><div class="ios-r ios-ein ios-notiz"><textarea id="f_kalN" data-f="kalN" rows="4" placeholder="Notiz">${esc(e?e.notiz||"":"")}</textarea></div></div>
     <p class="sup kal-firma-h">Erscheint bei allen in den Irrgang-Apps im Kalender, in Grün – nicht in Outlook.</p><p class="sup kal-eigen-h">Liegt in den Irrgang-Apps (nicht in Outlook) und ist so sichtbar, wie der Kalender eingestellt ist.</p></div>
@@ -392,6 +392,8 @@ function kalAnsehen(e){ const z=(ic,t)=>t?`<p class="kal-dz">${icon(ic)}<span>${
 function kalAus(F){ const ganz=kalE.ganz, d=F.kalD||kalIso(new Date());
   if(ganz){ const e=F.kalDE&&F.kalDE>=d?F.kalDE:d, b=kalPlus(kalLokal(e),1); return {von:`${d}T00:00:00`,bis:`${kalIso(b)}T00:00:00`,ganz}; }
   const v=/^\d\d:\d\d$/.test(F.kalVon)?F.kalVon:"08:00"; let b=/^\d\d:\d\d$/.test(F.kalBis)?F.kalBis:""; if(!b||b<=v){ const x=kalLokal(`${d}T${v}`); x.setHours(x.getHours()+1); b=kalZeit(x); }
+  /* iPhone-Formular: Ende auch mit eigenem Datum (mehrtägige Termine mit Uhrzeit, Max 17.12.2026) */
+  if(F.kalBD&&F.kalBD>d) return {von:`${d}T${v}:00`,bis:`${F.kalBD}T${/^\d\d:\d\d$/.test(F.kalBis)?F.kalBis:v}:00`,ganz};
   return {von:`${d}T${v}:00`,bis:`${d}T${b}:00`,ganz}; }
 async function kalSpeichern(){ const F=formVals(); if(!F.kalT){ toast("Bitte einen Titel eintragen"); document.getElementById("f_kalT")?.focus(); return; }
   const z=kalAus(F), T=(typeof team==="function"?team():[]), demo=typeof demoAn==="function"&&demoAn();
@@ -505,3 +507,7 @@ function kalWHoehe(){ const sc=document.querySelector(".kal-wscroll"); if(!sc) r
   const unten=nr&&nr.top>window.innerHeight/2&&nr.height?nr.top:window.innerHeight; let h=Math.max(300,Math.floor(unten-sc.getBoundingClientRect().top-12-20)); sc.style.maxHeight=h+"px";
   const se=document.scrollingElement, ueber=se.scrollHeight-se.clientHeight; if(ueber>0&&h-ueber>=300) sc.style.maxHeight=(h-ueber)+"px"; KAL.wMax=parseInt(sc.style.maxHeight)||KAL.wMax; }
 window.addEventListener("resize",()=>{ clearTimeout(KAL.rz); KAL.rz=setTimeout(kalWHoehe,100); });
+
+/* iPhone-Formular: Beginn nach hinten verschoben ⇒ Ende-Datum mitziehen (wie Apple) */
+document.addEventListener("change",e=>{ if(!e.target||e.target.id!=="f_kalD") return; const f=e.target.closest(".ios-form"); if(!f) return; const d=e.target.value;
+  ["f_kalBD","f_kalDE"].forEach(id=>{ const x=document.getElementById(id); if(x&&d&&(!x.value||x.value<d)) x.value=d; }); });
