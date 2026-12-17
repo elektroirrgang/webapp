@@ -159,4 +159,7 @@ Nur iPhone (`IOS_BLATT` / `html.elio-iphone`); iPad, PC und Samsung bleiben wie 
 - **Seit 1.97.575:** Blatt-Grundlage liegt in `src/blatt.js` + `src/blatt.css` (Übersicht UND Baustelle, Platzhalter `/*BLATT*/`). Am iPhone wird jedes Fenster außer reinen
   Rückfragen (nur Text) ein Blatt. Alte Formulare wandelt `blattAuto()` selbst um (Felder → Gruppen, Listen/Chips/Auswahl als Gruppe, Knöpfe unten als ganze Zeilen);
   eigene iOS-Formulare (`.ios-form`/`.ios-grp`) bleiben unberührt. Fenster ohne Eingabefeld haben oben keinen Haken (`bl-nur`) und sind nur so hoch wie ihr Inhalt (`bl-fit`, seit 1.97.576). `{blatt:false}` erzwingt das kleine Fenster.
+- Aufträge am Handy (seit 1.97.579): Ansicht `handy` (`vgHandyListe`) nach Tagen, „Zeilen“ oder „Heute als Karte“ (`META.vgHArt`, Karte 1:1 wie „Als Nächstes“ mit `shKn`),
+  Pillen nur Alle · Meine · Notdienst („Mir zugewiesen“ ist in „Meine“ aufgegangen). Vorgang öffnet am iPhone als Blatt (`vgBlattZeigen`/`vgBlattInhalt`); Fenster aus dem Blatt heraus
+  (Termin, Bearbeiten …) führen danach zurück ins Blatt. Dock und „+ Vorgang“ bleiben unangetastet.
 - Anrufen mit mehreren Nummern: `anrufWahl()` in `src/kunde.js` (Kunde + Ansprechpartner, iPhone als Blatt).
