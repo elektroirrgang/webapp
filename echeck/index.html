@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.572">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.573">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -8601,7 +8601,7 @@ function labTestVerlauf(){ const L=labListe(LAB_TESTS).slice(0,5); if(!L.length)
 function labKategorien(){ const G=labGeraetText(), angemeldet=!!(ME&&ME.mail);
   const iosHinweis=G.ios?`<p class="lab-hw">Am iPhone und iPad hält iOS eine App im Hintergrund an. Tests mit Wartezeit kommen dann erst beim Öffnen – richtig im Hintergrund geht das erst mit dem Push-Server beim Umbau.</p>`:"";
   return [
-    ["ml","Benachrichtigungen",(angemeldet?labF(typeof mlGeraetZeile==="function"&&mlGeraetZeile)+labF(typeof mlDiagZeile==="function"&&mlDiagZeile)+labF(typeof mlTestZeile==="function"&&mlTestZeile):""),iosHinweis+labTestVerlauf()],
+    ["ml","Benachrichtigungen",(angemeldet?labF(typeof mlGeraetZeile==="function"&&mlGeraetZeile)+labF(typeof mlDiagZeile==="function"&&mlDiagZeile)+labF(typeof mlTestZeile==="function"&&mlTestZeile)+labZ("labTf","send","Test ans Handy senden","Am PC auslösen, auf dem Handy ansehen: Update-Leiste, Hinweis unten, Banner oben, Systembenachrichtigung"):""),iosHinweis+labTestVerlauf()],
     ["daten","Daten",labF(typeof taZeile==="function"&&taZeile)+labF(typeof kdImportZeile==="function"&&kdImportZeile)+labF(typeof etsZeile==="function"&&etsZeile)
       +labF(typeof gkUploadZeile==="function"&&gkUploadZeile)+labZ("syncNeu","sync","Alles neu abgleichen","Lädt alle Einträge neu von SharePoint – hilft, wenn auf diesem Gerät etwas fehlt"),""],
     ["vorfuehren","Vorführen",labF(typeof tourZeilen==="function"&&tourZeilen),`<p class="lab-hw">Präsentation: die Kapitel auf diesem Gerät zeigen. Tafel-Ansicht: am Fernseher PC, Handy und iPad nebeneinander. Fernbedienung: die Tafel von diesem Gerät aus steuern. Beispieldaten: Familie Kessler und Kunststoffwerk Nordhang – nur auf diesem Gerät.</p>`],
@@ -8655,6 +8655,41 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(a==="labKopie"){ labKopieren(); return; }
   if(a==="labDaten"){ labDatenDlg(); return; }
   if(a==="labNeu"){ labNeuLaden(); return; } },true);
+/* ===== Test ans Handy (Max 17.12.2026: „vom Rechner aus Testbenachrichtigung auslösen, die dann auf dem Handy erscheint“) =====
+   Über den Ordner der Firmen-Cloud, den auch die Fernbedienung nutzt: der PC schreibt test-<konto>.json, jedes andere angemeldete Gerät
+   desselben Kontos mit offener App schaut alle 4 Sekunden nach (nur Entwickler), zeigt die Meldung genau so, wie die App sie sonst zeigt,
+   und meldet zurück, dass sie angekommen ist. Keine Kundendaten. */
+const LAB_GID=(()=>{ try{ let g=localStorage.getItem("irrgang_geraet_id"); if(!g){ g=Math.random().toString(36).slice(2,10); localStorage.setItem("irrgang_geraet_id",g); } return g; }catch(e){ return "x"+Date.now(); } })();
+const labTfName=z=>"test-"+String((typeof ME!=="undefined"&&ME.mail)||"").toLowerCase().replace(/[^a-z0-9]+/g,"-")+(z||"")+".json";
+const LAB_TF_ARTEN=[["update","Update verfügbar","Leiste unten mit „Aktualisieren“ – zum Ansehen, Tippen lädt wirklich neu"],["hinweis","Hinweis unten","kurze Meldung wie „Angefordert – Chef und Büro sehen es …“"],["banner","Benachrichtigung oben","Banner wie bei einer neuen Meldung"],["system","Systembenachrichtigung","Mitteilung vom Gerät – nur mit Erlaubnis, sonst Banner"],["alle","Alle nacheinander","je 5 Sekunden Abstand"]];
+const labTfKann=()=>typeof vfSchreiben==="function"&&typeof ME!=="undefined"&&ME.signedIn&&ME.mail&&typeof istEntwickler==="function"&&istEntwickler();
+let LAB_TF_WART=null;
+function labTfDlg(){ if(!labTfKann()){ toast("Nur angemeldet als Entwickler – läuft über die Firmen-Cloud"); return; }
+  dialog("Test ans Handy",`<p class="meta" style="margin:0 2px 10px">Erscheint auf deinen anderen Geräten, auf denen eine Irrgang-App offen und angemeldet ist – nach 2 bis 5 Sekunden. Hier steht dann, wo es angekommen ist.</p>
+    <div class="list">${LAB_TF_ARTEN.map(([k,t,u])=>labZ("labTfSend","send",t,u,` data-v="${k}"`)).join("")}</div><p class="meta" id="labTfSt" style="margin:10px 2px 0"></p>`,`<button class="btn-text" data-act="cancel">Schließen</button>`); }
+async function labTfSenden(art){ const st=t=>{ const e=document.getElementById("labTfSt"); if(e) e.textContent=t; }; const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  try{ st("Wird gesendet …"); await vfSchreiben(labTfName(),{id,art,von:LAB_GID,at:Date.now(),app:labApp()}); st("Gesendet – warte auf das Handy …"); LAB_TF_WART={id,bis:Date.now()+45000,t0:Date.now()}; labTfWarten(); }
+  catch(e){ st("Senden ging nicht: "+(typeof syncFehlerText==="function"?syncFehlerText(e):e.message)); } }
+async function labTfWarten(){ const W=LAB_TF_WART; if(!W) return; if(Date.now()>W.bis){ const e=document.getElementById("labTfSt"); if(e) e.textContent="Kein Gerät hat sich gemeldet – ist die App am Handy offen, im Vordergrund und angemeldet?"; LAB_TF_WART=null; return; }
+  try{ const o=await vfLesen(labTfName("-ok")); if(o&&o.id===W.id){ const e=document.getElementById("labTfSt"); if(e) e.textContent=`Angekommen auf ${o.geraet||"einem Gerät"} (${o.app||"App"}) nach ${Math.max(1,Math.round((o.at-W.t0)/1000))} s`; LAB_TF_WART=null; return; } }catch(e){}
+  setTimeout(labTfWarten,2000); }
+/* Empfänger: zeigt die Meldung so, wie die App sie sonst zeigt */
+function labTfZeigen(art){ const W={id:"test",von:{name:(ME&&ME.name)||"Test",mail:ME&&ME.mail},h:"Test vom PC: Banner oben",s:"So sieht eine neue Benachrichtigung aus – antippen schließt",t:Date.now()};
+  if(art==="update"){ if(typeof updAnbieten==="function") updAnbieten(); return; }
+  if(art==="hinweis"){ toast("Angefordert – Chef und Büro sehen es in der Übersicht"); return; }
+  if(art==="banner"){ if(typeof mlBanner==="function") mlBanner([W],false); return; }
+  if(art==="system"){ const s={...W,h:"Test vom PC: Systembenachrichtigung",s:"So kommt eine Mitteilung vom Gerät"}; const ok=typeof mlPushAn==="function"&&mlPushAn()&&typeof mlSystem==="function";
+    if(ok) mlSystem([s]).then(r=>{ if(!r&&typeof mlBanner==="function") mlBanner([s],false); }); else { if(typeof mlBanner==="function") mlBanner([{...s,s:"Systembenachrichtigungen sind auf diesem Gerät aus – deshalb als Banner"}],false); } return; }
+  if(art==="alle"){ ["hinweis","banner","update","system"].forEach((a,i)=>setTimeout(()=>labTfZeigen(a),i*5000)); } }
+let LAB_TF_LAUF=false;
+async function labTfPruefen(){ if(LAB_TF_LAUF||!labTfKann()||document.visibilityState!=="visible") return; LAB_TF_LAUF=true;
+  try{ const f=await vfLesen(labTfName()); if(f&&f.id&&f.von!==LAB_GID&&Date.now()-(f.at||0)<120000&&labLs("irrgang_tf_letzt")!==f.id){ labLs("irrgang_tf_letzt",f.id); labTfZeigen(f.art);
+      const G=labGeraetText(); try{ await vfSchreiben(labTfName("-ok"),{id:f.id,at:Date.now(),geraet:(G&&G.t)||"einem Gerät",app:labApp()}); }catch(e){} } }
+  catch(e){} finally{ LAB_TF_LAUF=false; } }
+setInterval(labTfPruefen,4000); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") setTimeout(labTfPruefen,600); });
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="labTf"],[data-act="labTfSend"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
+  if(b.dataset.act==="labTf") labTfDlg(); else labTfSenden(b.dataset.v); },true);
+window.__labTf=labTfZeigen; /* nur für automatische Tests */
 
 /* ===== NFC-Diagnose für Wiha-Prüfgeräte (1.89.0, 02.12.2026) – NUR LESEN =====
    Labor › Diagnose › „NFC-Diagnose Wiha“ (Rolle „Entwickler“). Ziel des ersten Praxistests: die App liest beim PAT ONE
@@ -21365,7 +21400,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.572 · 17.12.2026";
+const APP_VERSION="1.97.573 · 17.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};

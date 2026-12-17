@@ -335,3 +335,5 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - 17.12.2026 (1.97.569): „Material sagen“ sortiert live: bei jeder Sprechpause (1,1 s) ordnet Elio das ganze Gesagte neu (`anfSpLive`), gleiche Zeilen bleiben, Entferntes bleibt weg, „ich meinte …“ ersetzt; ✓ wartet auf laufendes Sortieren.
 
 - 17.12.2026 (1.97.572): Material sagen: Elio antwortet beim Ordnen als JSON (`anfOrdnen`), kaputte Antworten ändern die Liste nicht (vorher „Output:“/„Die Eingabe: …“ als Positionen, Liste sprang); Abstände im Blatt.
+
+- 17.12.2026 (1.97.573): Labor → Benachrichtigungen → „Test ans Handy senden“ (`labTfDlg` in labor.js): PC schreibt test-<konto>.json in den Vorführ-Ordner der Firmen-Cloud, andere Geräte desselben Entwickler-Kontos prüfen alle 4 s (sichtbar) und zeigen Update-Leiste, Hinweis, Banner oben oder Systembenachrichtigung; Rückmeldung test-<konto>-ok.json.
