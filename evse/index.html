@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.539">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.540">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -4760,6 +4760,17 @@ html:has(#sc.sc-ios)::after,html:has(#sc.sc-ios) #sbleiste{opacity:0!important}
 #sc.sc-ios .sc-blatt2 .sc-st{width:34px;height:52px;font-size:32px;border-bottom-width:3px}
 #sc.sc-ios .sc-blatt2 .sc-tr{width:14px;height:3px;margin:0 4px 24px}
 .sc-b2h{order:2;margin:0 4px;font-size:13px;color:var(--on-sv);text-align:center}.sc-b2h.fehler{color:var(--primary);font-weight:600}
+/* Fotos beim Kunden (Max 17.12.2026): Kamera-Platzhalter nur, solange das Bild fehlt; Foto antippen = groß mit Zoom */
+.ab-k img[src]~.ab-leer{display:none}
+.dlg .dimg[data-act="bildZoom"]{cursor:zoom-in}
+.bz{position:fixed;inset:0;z-index:2147483100;background:#000;display:flex;flex-direction:column;opacity:0;transition:opacity .2s;touch-action:none}
+.bz.da{opacity:1}
+.bz-kopf{position:absolute;top:0;left:0;right:0;z-index:2;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 14px;background:linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,0));color:#fff}
+.bz-kopf b{text-align:center;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bz-k{width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);color:#fff;outline:1px solid rgba(255,255,255,.14);outline-offset:-1px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);cursor:pointer}
+.bz-k .ic{width:22px;height:22px;fill:currentColor}
+.bz-feld{flex:1;display:grid;place-items:center;overflow:hidden;touch-action:none;cursor:grab}
+.bz-feld img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:50% 50%;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
@@ -7839,7 +7850,7 @@ const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen
 /* V3: „Fällig“ steht nicht in der Leiste (über die Start-Kacheln) – deshalb auch nicht in „Reihenfolge der Leiste“ / „Start mit“ */
 const topdest=()=>TOPDEST.filter(d=>d[0]!=="faellig"&&((d[0]!=="katalog"&&d[0]!=="produkte")||DESK.matches));
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.539 · 17.12.2026";
+const APP_VERSION="1.97.540 · 17.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -12121,13 +12132,38 @@ async function dateiOeffnen(id){
   if(!b){ toast(SYNC_ON?"Datei nicht erreichbar – Internet prüfen":"Datei liegt nur auf dem Gerät, auf dem sie abgelegt wurde"); return; }
   const u=await dateiUrl(id), darf=canEdit(d)||ME.admin;
   const ort=ablageOrt(d), kopf=`<p class="sup" style="margin:0 0 12px">${esc([groesse(d.groesse||b.size),vonText(d),wann(d.created)].filter(Boolean).join(" · "))}${ort?`<br>${esc(ort)}`:""}</p>`;
-  dialog(d.name,kopf+(istBild(d)?`<img class="dimg" src="${u}" alt="">`:`<div class="ab-dok">${icon("doc")}<span>${esc(d.name)}</span></div>`),
-    `${darf?`<button class="btn-text danger" data-act="dateiDelAsk" data-id="${id}">Löschen</button>`:""}<span style="flex:1"></span>${darf&&ort&&!istBild(d)?`<button class="btn-text" data-act="ablUmAsk" data-id="${id}">Ordner</button>`:""}${istBild(d)&&typeof fmKnopf==="function"?fmKnopf(()=>dateiUrl(id),data=>dateiMarkiertSichern(d,data,true)):""}<button class="btn-text" data-act="dateiSpeichern" data-id="${id}">${istBild(d)?"Speichern":"Öffnen"}</button><button class="btn-text" data-act="cancel">Schließen</button>`);
+  dialog(d.name,kopf+(istBild(d)?`<img class="dimg" src="${u}" alt="" data-act="bildZoom" data-id="${id}" title="Antippen zum Vergrößern">`:`<div class="ab-dok">${icon("doc")}<span>${esc(d.name)}</span></div>`),
+    `${darf?`<button class="btn-text danger" data-act="dateiDelAsk" data-id="${id}">Löschen</button>`:""}<span style="flex:1"></span>${darf&&ort&&!istBild(d)?`<button class="btn-text" data-act="ablUmAsk" data-id="${id}">Ordner</button>`:""}${istBild(d)&&typeof fmKnopf==="function"?fmKnopf(()=>dateiUrl(id),data=>dateiMarkiertSichern(d,data,true)):""}<button class="btn-text" data-act="dateiSpeichern" data-id="${id}">${istBild(d)?"Herunterladen":"Öffnen"}</button><button class="btn-text" data-act="cancel">Schließen</button>`);
 }
 
 /* markierte Fassung als Kopie neben dem Original („… markiert.jpg“) */
 async function dateiMarkiertSichern(d,data,zeigen){ const nm=String(d.name||"Foto").replace(/\.[^.]+$/,"").replace(/ markiert$/,"")+" markiert.jpg", f=new File([dataUrlToBlob(data)],nm,{type:"image/jpeg"});
   const x=await dateiNeu(d.bezugKind,d.bezugId,f,Object.assign({},d.demo?{demo:true}:{},"ordner" in d?{ordner:d.ordner}:{})); render(); if(x&&zeigen) setTimeout(()=>dateiOeffnen(x.id),50); return x; }
+/* Bild herunterladen (Max 17.12.2026): am iPhone/iPad über „Teilen“ → „Bild sichern“ (Fotos) oder „In Dateien sichern“, am PC als Download */
+async function bildSichern(bl,name){ const f=new File([bl],name||"Foto.jpg",{type:bl.type||"image/jpeg"});
+  if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f],title:name}); }catch(e){} return; }
+  saveFile(bl,name); }
+/* Foto groß ansehen mit Zoomen (zwei Finger, Doppeltipp, Mausrad) und Verschieben – eigene Ebene über allem */
+async function bildZoom(id){ const d=DB.dateien.get(id), u=await dateiUrl(id), bl=await dateiGet(id); if(!u) return; document.getElementById("bz")?.remove();
+  const w=document.createElement("div"); w.id="bz"; w.className="bz"; w.setAttribute("role","dialog"); w.setAttribute("aria-label",d?d.name:"Foto");
+  w.innerHTML=`<div class="bz-kopf"><button type="button" class="bz-k" data-bz="zu" aria-label="Schließen">${icon("close")}</button><b>${esc(d?d.name:"Foto")}</b><button type="button" class="bz-k" data-bz="teilen" aria-label="Herunterladen" title="Herunterladen">${icon("share")}</button></div><div class="bz-feld"><img src="${u}" alt="" draggable="false"></div>`;
+  document.body.appendChild(w); requestAnimationFrame(()=>w.classList.add("da"));
+  const img=w.querySelector("img"), feld=w.querySelector(".bz-feld"); let sk=1, tx=0, ty=0; const P=new Map(); let start=null, letzterTipp=0;
+  const setz=(glatt)=>{ sk=Math.max(1,Math.min(6,sk)); if(sk===1){ tx=0; ty=0; } img.style.transition=glatt?"transform .25s cubic-bezier(.2,.8,.2,1)":"none"; img.style.transform=`translate(${tx}px,${ty}px) scale(${sk})`; };
+  const zoomUm=(f,cx,cy)=>{ const r=feld.getBoundingClientRect(), mx=cx-r.left-r.width/2, my=cy-r.top-r.height/2, alt=sk; sk=Math.max(1,Math.min(6,sk*f)); const k=sk/alt; tx=mx-(mx-tx)*k; ty=my-(my-ty)*k; };
+  feld.addEventListener("pointerdown",e=>{ feld.setPointerCapture(e.pointerId); P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(P.size===2){ const [a,b]=[...P.values()]; start={dist:Math.hypot(a.x-b.x,a.y-b.y),sk,tx,ty,mx:(a.x+b.x)/2,my:(a.y+b.y)/2}; }
+    else { start={x:e.clientX,y:e.clientY,tx,ty}; const t=Date.now(); if(t-letzterTipp<300){ if(sk>1){ sk=1; } else zoomUm(2.5,e.clientX,e.clientY); setz(true); letzterTipp=0; } else letzterTipp=t; } });
+  feld.addEventListener("pointermove",e=>{ if(!P.has(e.pointerId)||!start) return; P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(P.size>=2&&start.dist){ const [a,b]=[...P.values()], dist=Math.hypot(a.x-b.x,a.y-b.y); sk=start.sk; tx=start.tx; ty=start.ty; zoomUm(dist/start.dist,start.mx,start.my); tx+=(a.x+b.x)/2-start.mx; ty+=(a.y+b.y)/2-start.my; setz(false); }
+    else if(P.size===1&&start.x!=null&&sk>1){ tx=start.tx+e.clientX-start.x; ty=start.ty+e.clientY-start.y; setz(false); } });
+  const los=e=>{ P.delete(e.pointerId); if(P.size===1){ const [a]=[...P.values()]; start={x:a.x,y:a.y,tx,ty}; } else if(!P.size){ start=null; if(sk<1.05){ sk=1; setz(true); } } };
+  feld.addEventListener("pointerup",los); feld.addEventListener("pointercancel",los);
+  feld.addEventListener("wheel",e=>{ e.preventDefault(); zoomUm(Math.exp(-e.deltaY/300),e.clientX,e.clientY); setz(false); },{passive:false});
+  const zu=()=>{ w.classList.remove("da"); setTimeout(()=>w.remove(),200); removeEventListener("keydown",taste,true); }, taste=e=>{ if(e.key==="Escape"){ e.stopPropagation(); zu(); } };
+  addEventListener("keydown",taste,true);
+  w.addEventListener("click",e=>{ const b=e.target.closest("[data-bz]"); if(!b) return; e.stopPropagation(); if(b.dataset.bz==="zu") zu(); else if(bl) bildSichern(bl,d?d.name:"Foto.jpg"); }); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="bildZoom"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); bildZoom(b.dataset.id); },true);
 function ablageView(kind,r){
   const L=dateienVon(kind,r.id), bilder=L.filter(istBild), doks=L.filter(d=>!istBild(d));
   return `<div class="sec-row"><div class="sec-lbl">Dokumente und Fotos</div><span class="ab-btns">${kind==="kunden"&&typeof bibliothekView==="function"?`<button class="ab-ic" data-act="ablageOrdner" data-id="${esc(r.id)}" aria-label="Kundenordner öffnen" title="Kundenordner in der Bibliothek">${icon("folder")}</button>`:""}<button class="ab-ic" data-act="ablageFoto" data-kind="${kind}" data-id="${esc(r.id)}" aria-label="Foto aufnehmen" title="Foto aufnehmen">${icon("cam")}</button><button class="ab-ic" data-act="ablageDatei" data-kind="${kind}" data-id="${esc(r.id)}" aria-label="Datei anhängen" title="Datei anhängen">${icon("attach")}</button></span></div>
@@ -12150,7 +12186,7 @@ document.addEventListener("click",async e=>{ const b=e.target.closest&&e.target.
     f.accept=a==="ablageFoto"?"image/*":"application/pdf,image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.dwg,.dxf"; if(a==="ablageFoto") f.setAttribute("capture","environment"); else f.removeAttribute("capture"); f.multiple=a!=="ablageFoto"; f.click(); }
   else if(a==="dateiOeffnen") dateiOeffnen(id);
   else if(a==="dateiSpeichern"){ const d=DB.dateien.get(id), bl=await dateiGet(id); if(!d||!bl) return;
-    if(!istBild(d)){ const u=await dateiUrl(d.id); const w=window.open(u,"_blank"); if(w) return; } saveFile(bl,d.name); }
+    if(!istBild(d)){ const u=await dateiUrl(d.id); const w=window.open(u,"_blank"); if(w) return; } bildSichern(bl,d.name); }
   else if(a==="dateiDelAsk"){ closeOverlays(); dialog("Datei löschen?",`<p>Die Datei wird für alle entfernt.</p>`,`<button class="btn-text danger" data-act="dateiDelOk" data-id="${esc(id)}">Löschen</button><span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button>`); }
   else if(a==="dateiDelOk"){ const d=DB.dateien.get(id); closeOverlays(); if(!d||!(darfLoeschen(d)||ME.admin)) return; d.deleted=true; saveRec("dateien",d); dateiDel(d.id); urlCache.delete(d.id); render(); toast("Datei gelöscht"); }
 },true);
