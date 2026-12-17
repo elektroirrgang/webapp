@@ -355,3 +355,4 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - 1.97.588 (17.12.2026): Kundenseite iPhone – Ansprechpartner: Hinzufügen als Zeile in der Gruppe, Symbole und Hörer in einer Flucht mit Bereichen.
 - 1.97.589 (17.12.2026): Kundenseite iPhone – Anlagen als drei Zeilen (Maschinen mit fälligen Prüfungen, Verteiler, Gebäude), öffnen die Anlagen-Seite im passenden Reiter.
 - 1.97.590 (17.12.2026): Kundenseite iPhone – Maschinen, Verteiler und Gebäude öffnen als Blatt (je Standort gruppiert, fällige Prüfungen markiert).
+- 1.97.591 (17.12.2026): Gebäude-Blatt – „Bauteil A“, eigener Name und Anzahl Maschinen/Verteiler darunter.
