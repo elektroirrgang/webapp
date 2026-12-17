@@ -87,7 +87,11 @@ async function scFotoDa(f){ const cam=SC; if(!cam||!f) return; [0,100,400,1000].
   el.querySelector(".sc-foto span").textContent="Nochmal fotografieren"; }
 /* iOS: nach der Kamera (und bei offener Tastatur) stimmt „position:fixed; inset:0“ nicht mehr mit dem sichtbaren Bereich überein –
    die Ebene wird deshalb auf den tatsächlich sichtbaren Ausschnitt gelegt */
-function scLage(){ if(!SC) return; const v=window.visualViewport, e=SC.el; if(!v) return; e.style.inset="auto"; e.style.left=v.offsetLeft+"px"; e.style.top=v.offsetTop+"px"; e.style.width=v.width+"px"; e.style.height=v.height+"px"; }
+/* iPhone: beim Code-Tippen die Eingabe sofort über die Tastatur holen – nicht erst warten, bis iOS selbst scrollt (Max 17.12.2026) */
+function scSicht(){ if(!SC||!SC.el.classList.contains("sc-ios")) return; const i=SC.el.querySelector("#scNr"); if(!i||document.activeElement!==i) return;
+  const e=SC.el.querySelector(".sc-ein"), b=SC.el.querySelector(".sc-blatt"); if(!e||!b) return; const r=e.getBoundingClientRect(), unten=b.getBoundingClientRect().bottom-16;
+  if(r.bottom>unten) b.scrollBy({top:r.bottom-unten,behavior:"smooth"}); }
+function scLage(){ if(!SC) return; setTimeout(scSicht,30); const v=window.visualViewport, e=SC.el; if(!v) return; e.style.inset="auto"; e.style.left=v.offsetLeft+"px"; e.style.top=v.offsetTop+"px"; e.style.width=v.width+"px"; e.style.height=v.height+"px"; }
 function scOeffnen(opt){ if(SC) scZu(); opt=opt||{}; if(typeof tipWeg==="function") tipWeg();
   /* Handy: Blatt von unten · iPad: Fenster in der Mitte · PC: Fenster in der Mitte, ohne Kamera – Code eintippen (z. B. wenn jemand von der Baustelle anruft) */
   const pc=typeof DESK!=="undefined"&&DESK.matches, mitte=pc||(typeof WIDE!=="undefined"?WIDE.matches:innerWidth>=744);
@@ -111,6 +115,7 @@ function scOeffnen(opt){ if(SC) scZu(); opt=opt||{}; if(typeof tipWeg==="functio
   /* Eingabe gleich als „4K7 P2M“ zeigen – so wie auf dem Aufkleber */
   el.querySelector("#scNr").addEventListener("input",e=>{ const i=e.target, r=i.value.toUpperCase().replace(/[^0-9A-Z]/g,"").slice(0,6), v=r.length>3?r.slice(0,3)+" "+r.slice(3):r; if(i.value!==v) i.value=v; scStellen(); });
   ["focus","blur"].forEach(t=>el.querySelector("#scNr").addEventListener(t,scStellen));
+  el.querySelector("#scNr").addEventListener("focus",()=>[80,320,650].forEach(ms=>setTimeout(scSicht,ms)));
   /* nach unten ziehen schließt */
   const bl=el.querySelector(".sc-blatt"); let y0=null, dy=0;
   if(!mitte) el.querySelectorAll(".sc-griff,.sc-kopf").forEach(z=>{ z.addEventListener("touchstart",e=>{ y0=e.touches[0].clientY; dy=0; bl.style.transition="none"; },{passive:true});
@@ -198,6 +203,7 @@ function scKlick(e){ const b=e.target.closest("[data-sc]"); if(!b||!SC) return; 
   else if(a==="nr") scEingabe(!(b.getAttribute("aria-pressed")==="true"));
   else if(a==="foto") scFoto();
   else if(a==="kam"){ if(SC.wechsel) SC.wechsel(); }
+  else if(a==="fotoLive"&&SC.el.classList.contains("sc-fotom")) scFoto();   /* iPhone: Zeile bleibt stehen, nochmal fotografieren */
   else if(a==="fotoLive"){ SC.liveAus=true; try{ SC.st&&SC.st.getTracks().forEach(t=>t.stop()); }catch(x){} SC.st=null; SC.el.classList.add("sc-fotom"); const h=SC.el.querySelector("#scHin"); if(h) h.textContent="Aus 20–30 cm – der Aufkleber muss nicht bildfüllend sein"; scFoto(); }
   else if(a==="nrOk") scNrOk();
   else if(a==="f"){ SC.filter=b.dataset.f; SC.el.querySelectorAll('[data-sc="f"]').forEach(x=>x.setAttribute("aria-pressed",String(x===b))); scListe(); }
