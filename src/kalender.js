@@ -378,7 +378,7 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.clo
   const seg1=()=>{ b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); if(typeof segInd==="function") segInd(); };
   if(a==="kalAuf"){ ev.stopPropagation(); const e=kalFinde(b.dataset.id); if(!e) return; if(e.q==="frist"){ if(typeof bfKalAuf==="function") bfKalAuf(e.bf); return; } if((e.q==="outlook"||e.q==="firma"||e.q==="eigen")&&e.eigen) kalDialog(e); else kalAnsehen(e); }
   else if(a==="kalFrei"){ if(ev.target.closest(".kal-ev")||Date.now()-KZ.weg<500) return; const r=b.getBoundingClientRect(), h=Math.floor((ev.clientY-r.top)/KAL_H*2)/2+(+b.dataset.von||KAL_VON), d=kalLokal(b.dataset.d); d.setHours(Math.floor(h),h%1?30:0,0,0); kalDialog(null,d); }
-  else if(a==="kalTagAuf"){ if(Date.now()-KZ.weg<500) return; KAL.ab=kalLokal(b.dataset.d); KAL.sicht=istHandy()?"liste":"woche"; try{ localStorage.setItem("irrgang_kal_sicht",KAL.sicht); }catch(e){} render(); }
+  else if(a==="kalTagAuf"){ if(Date.now()-KZ.weg<500) return; KAL.ab=kalLokal(b.dataset.d); KAL.sicht=istHandy()?"liste":"woche"; try{ localStorage.setItem("irrgang_kal_sicht",KAL.sicht); }catch(e){} if(nav.v!=="kalender") go({v:"kalender"}); else render(); }   /* von der Startseite: Kalender an diesem Tag öffnen */
   else if(a==="kalNeu"){ ev.stopPropagation(); kalDialog(null); }
   else if(a==="kalSicht"){ KAL.sicht=b.dataset.v; try{ localStorage.setItem("irrgang_kal_sicht",KAL.sicht); }catch(e){} render(); }
   else if(a==="kalSchritt"){ const s=kalSicht(), n=+b.dataset.v, ab=KAL.ab||new Date(); KAL.ab=s==="woche"?kalPlus(ab,7*n):s==="monat"?new Date(ab.getFullYear(),ab.getMonth()+n,1):kalPlus(ab,14*n); render(); }
