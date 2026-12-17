@@ -1344,6 +1344,9 @@ html:has(#dlg.blatt:not([hidden]))::after,html:has(#dlg.blatt:not([hidden])) #sb
 .blatt2>.b2-in{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -16px;padding:12px 16px calc(16px + max(env(safe-area-inset-bottom,0px),var(--tast,0px)))!important}
 #dlg.blatt>.da .bl-weg{display:none!important}#dlg.blatt>.da.bl-leer{display:none}
 #dlg.blatt>.da{margin-top:16px;justify-content:flex-start}
+/* Blätter ohne Eingabefeld (Darstellung, Anrufen …) nur so hoch wie der Inhalt, höchstens bis unter die Statusleiste (Max 17.12.2026) */
+#dlg.blatt.bl-fit{top:auto!important;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 44px)!important}
+#dlg.blatt.bl-fit>.db{flex:0 1 auto}
 
 /* Farbwähler für alle Apps (src/farbwahl.js) – wie bei Claude, Flächen und Ring statt Rahmen, passt sich Hell/Dunkel an */
 #fwBg{position:fixed;inset:0;z-index:2147483610}
