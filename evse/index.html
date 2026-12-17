@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.590">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.591">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -8191,7 +8191,7 @@ const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen
 /* V3: „Fällig“ steht nicht in der Leiste (über die Start-Kacheln) – deshalb auch nicht in „Reihenfolge der Leiste“ / „Start mit“ */
 const topdest=()=>TOPDEST.filter(d=>d[0]!=="faellig"&&((d[0]!=="katalog"&&d[0]!=="produkte")||DESK.matches));
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.590 · 17.12.2026";
+const APP_VERSION="1.97.591 · 17.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -15117,7 +15117,9 @@ function kdAnlInhalt(r,kind,tab){ const chev=icon("chev"), O=kind==="kunden"?anO
   let n=0; const G=O.map(o=>{ const g=anGeb(o.id); let Z=[];
     if(tab==="masch") Z=anMaschinen(o.id).map(m=>{ const f=anFaellig(m), w=anWegText(g,m.vId,m.abgang); return zr(`data-act="anMAuf" data-id="${esc(m.id)}"`,"anMasch",anMName(m),[anOrtText(g,m.bauteilId,m.etageId,m.raum),w&&`aus ${w}`].filter(Boolean).join(" · "),f&&f.kl!=="ok"?`<span class="kdb-f ${f.kl}">${esc(f.txt)}</span>`:""); });
     if(tab==="vt"){ const M=anMaschinen(o.id); Z=g.verteiler.map(v=>{ const mz=M.filter(m=>m.vId===v.id).length, von=v.vonVId&&anVtB(g,v.vonVId); return zr(`data-act="kdAnl" data-id="${esc(o.id)}" data-tab="vt"`,"vtKasten",v.name||"Verteiler",[von?`aus ${von.name}${v.vonAbgang?` / ${v.vonAbgang}`:""}`:"Einspeisung",mz&&`${mz} Maschine${mz===1?"":"n"}`].filter(Boolean).join(" · ")); }); }
-    if(tab==="geb"){ const E=anEtagen(g); Z=g.bauteile.map(b=>zr(`data-act="kdAnl" data-id="${esc(o.id)}" data-tab="geb"`,"firma",b.name+(b.kurz&&b.kurz!==b.name?` (${b.kurz})`:""),"")); if(!Z.length&&E.length) Z=[zr(`data-act="kdAnl" data-id="${esc(o.id)}" data-tab="geb"`,"firma","Ebenen",E.map(e=>e.name).join(", "))]; }
+    if(tab==="geb"){ const E=anEtagen(g); const M=anMaschinen(o.id); Z=g.bauteile.map(b=>{ const nm=String(b.name||"").trim(), kz=String(b.kurz||"").trim()||(nm.length<=3?nm:""), mz=M.filter(m=>m.bauteilId===b.id).length, vz=g.verteiler.filter(v=>v.bauteilId===b.id).length;
+      /* „Bauteil A“; hat das Bauteil einen eigenen Namen, steht er darunter: „Bauteil H“ / „Hochregallager · 5 Maschinen“ (Max 17.12.2026) */
+      return zr(`data-act="kdAnl" data-id="${esc(o.id)}" data-tab="geb"`,"firma",kz?`Bauteil ${kz}`:nm,[kz&&nm&&nm!==kz?nm:"",mz&&`${mz} Maschine${mz===1?"":"n"}`,vz&&`${vz} Verteiler`].filter(Boolean).join(" · ")||"Noch nichts zugeordnet"); }); if(!Z.length&&E.length) Z=[zr(`data-act="kdAnl" data-id="${esc(o.id)}" data-tab="geb"`,"firma","Ebenen",E.map(e=>e.name).join(", "))]; }
     n+=Z.length; return Z.length?`${mehr?`<p class="sup ios-k">${esc(o.name||"Standort")}</p>`:""}<div class="ios-grp">${Z.join("")}</div>`:""; }).join("");
   const ziel=(O.find(o=>anMaschinen(o.id).length||anGeb(o.id).verteiler.length)||O[0]||{}).id||"";
   return (n?G:`<p class="sup kdb-leer">${tab==="masch"?"Noch keine Maschine erfasst.":tab==="vt"?"Noch kein Verteiler erfasst.":"Keine Bauteile – nur nötig bei mehreren Gebäuden."}</p>`)
