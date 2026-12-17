@@ -379,3 +379,4 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - 1.97.612: iPhone-Einstellungen: Synchronisierung als Leiste + Blatt mit Fortschritt, Benachrichtigungen einzeilig (Max 17.12.2026).
 - 1.97.613: Kalender am iPhone wie Apple (Variante A) (Max 17.12.2026).
 - 1.97.614: Benachrichtigungen am iPhone als Postfach mit Wischen (Anheften/Archivieren/Löschen) (Max 17.12.2026).
+- 1.97.615: Kontaktliste am iPhone in grauen Gruppen (Variante B) (Max 17.12.2026).
