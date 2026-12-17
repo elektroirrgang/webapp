@@ -3705,3 +3705,4 @@ html:has(#sc.sc-ios)::after,html:has(#sc.sc-ios) #sbleiste{opacity:0!important}
 .af-sp .af-q{background:var(--blatt-feld)}.af-sp .af-th{background:var(--blatt-feld)}
 .af-sp-fuss{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
 .blatt2.af-sp-b2 .bl-kopf .bl-ok:not(.bereit){background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314));color:var(--on-sv);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
+.af-sp-mic{margin:6px 0 2px;gap:10px}.af-sp-kreis{width:76px;height:76px}.af-sp-kreis .ic{width:32px;height:32px}.af-sp .ios-k{margin:0 6px -6px}

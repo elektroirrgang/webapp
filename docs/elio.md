@@ -331,3 +331,5 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - 17.12.2026 (1.97.567): Material-Abgleich: „PTU-Klemme“ = Pollmann N/PE/A 14-S aus dem Verteilerkatalog (Vorrang, Titel „PTU-Klemme PE/N/grau“); Elio-Antworten (Sprache/Zettel) nur als echte Positionen (`anfNurPositionen`, keine Anmerkungen).
 
 - 17.12.2026 (1.97.568): Material sagen und Zettel als eigenes Blatt (`anfSpBlatt`): großer Kreis, Live-Text „Verstanden“, darunter was Elio daraus macht (Bild, Punkt, Menge, × zum Entfernen); ✓ übernimmt alle (auch wenn Elio noch ordnet), X verwirft; Zettel mit Foto oben und „Neu fotografieren“. Am PC als Unterseite mit Verwerfen/Übernehmen.
+
+- 17.12.2026 (1.97.569): „Material sagen“ sortiert live: bei jeder Sprechpause (1,1 s) ordnet Elio das ganze Gesagte neu (`anfSpLive`), gleiche Zeilen bleiben, Entferntes bleibt weg, „ich meinte …“ ersetzt; ✓ wartet auf laufendes Sortieren.

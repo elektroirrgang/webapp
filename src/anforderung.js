@@ -613,7 +613,7 @@ function anfSprachZeilen(t){ return anfSprachFix(t).split(/\s*(?:,|;|\bund\b|\bd
 const anfNurPositionen=txt=>String(txt||"").split("\n").map(x=>x.replace(/^[\s\-–•*]+/,"").replace(/^\d+[.)]\s+(?=\d)/,"").trim()).filter(x=>x&&!/^[(\[]/.test(x)&&!/^(gesagt|positionen|hinweis|anmerkung)\b/i.test(x)&&!/\b(unklar|unleserlich|keine menge|nicht lesbar|nicht erkennbar|vermutlich)\b/i.test(x)&&/[a-zäöü]/i.test(x));
 /* Was Elio aus dem Gesagten macht: Zeilen „Menge Einheit Bezeichnung“ (ohne Elio: die App selbst) */
 async function anfOrdnen(t){ const E=window.__elioFrage; if(!E||!E.bereit()) return anfSprachZeilen(t);
-  try{ const txt=await E.frage("Ein Elektriker hat seinen Materialwunsch ins Handy gesprochen. Die Spracherkennung macht Fehler (z. B. „Minuten“ statt „mm²“, „Endhülse“ statt „Aderendhülse“, „Nim“ statt „NYM-J“, „drei mal eins Komma fünf“ = „3×1,5“). Mach daraus die gemeinten Positionen, eine pro Zeile im Format „Menge Einheit Bezeichnung“, z. B. „50 m NYM-J 3×1,5 mm²“ oder „2 Packung Wago 221-413“. Fachlich korrekt schreiben (Hersteller-Artikelnummern zusammen, z. B. „MBS 16“ → „Hager MBS116“ für LS B16 1-polig), ohne Menge 1 Stück, nichts dazuerfinden, keine Anmerkungen, keine Klammern, keine Erklärung.",`Gesagt: ${t}`,400);
+  try{ const txt=await E.frage("Ein Elektriker hat seinen Materialwunsch ins Handy gesprochen. Die Spracherkennung macht Fehler (z. B. „Minuten“ statt „mm²“, „Endhülse“ statt „Aderendhülse“, „Nim“ statt „NYM-J“, „drei mal eins Komma fünf“ = „3×1,5“). Der Text kann mitten im Satz enden (wird live diktiert) – ein erkennbares letztes Teil trotzdem als Position. Korrekturen wie „ich meinte …“, „nein …“, „nicht … sondern …“ ersetzen das vorher Gesagte. Typische Hörfehler: „5 × 15“ bei Leitungen = 5×1,5, „3 × 25“ = 3×2,5, „Wago Dreier“/„Vagus Dreier“ = WAGO 221-413, „Baros“/„Vagus“ = Wago. Mach daraus die gemeinten Positionen, eine pro Zeile im Format „Menge Einheit Bezeichnung“, z. B. „50 m NYM-J 3×1,5 mm²“ oder „2 Packung Wago 221-413“. Fachlich korrekt schreiben (Hersteller-Artikelnummern zusammen, z. B. „MBS 16“ → „Hager MBS116“ für LS B16 1-polig), ohne Menge 1 Stück, nichts dazuerfinden, keine Anmerkungen, keine Klammern, keine Erklärung.",`Gesagt: ${t}`,400);
     const L=anfNurPositionen(txt); return L.length?L.join("\n"):anfSprachZeilen(t); }catch(e){ return anfSprachZeilen(t); } }
 async function anfFotoText(f){ const E=window.__elioFrage; if(!E||!E.bereit()) return [];
   const b64=await new Promise((ok,no)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result).split(",")[1]); r.onerror=no; r.readAsDataURL(f); });
@@ -637,29 +637,30 @@ function anfSpBlatt(art,file){ anfSpStop(true); const S=ANF_SP={art,text:"",pos:
   const U=anfUnter(art==="sprechen"?"Material sagen":"Zettel",html,()=>anfSpUebernehmen(S),()=>anfSpVerwerfen(S)); if(!U) return; S.U=U; S.el=U.el; if(S.el.classList.contains("blatt2")) S.el.classList.add("af-sp-b2");
   S.el.addEventListener("click",ev=>{ const b=ev.target.closest("[data-afs]"); if(!b) return; ev.stopPropagation(); ev.preventDefault(); const a=b.dataset.afs;
     if(a==="mic"){ if(S.laeuft) anfSpStop(); else anfSpStart(S); }
-    else if(a==="rm"){ const z=S.pos[+b.dataset.i]; if(z){ z._weg=true; S.pos.splice(+b.dataset.i,1); anfSpZeichnen(S); } }
+    else if(a==="rm"){ const z=S.pos[+b.dataset.i]; if(z){ z._weg=true; if(z._zeile){ (S.entfernt=S.entfernt||new Set()).add(z._zeile); } S.pos.splice(+b.dataset.i,1); anfSpZeichnen(S); } }
     else if(a==="neu"){ const f=document.getElementById("afFoto2"); if(f) f.click(); }
     else if(a==="ok"){ S.U.zu(); anfSpUebernehmen(S); }
     else if(a==="weg"){ anfSpVerwerfen(S); S.U.zu(); } });
   if(art==="sprechen") anfSpStart(S); else anfSpFoto(file);
   anfSpZeichnen(S); }
 function anfSpZeichnen(S){ S=S||ANF_SP; if(!S||!S.el||!S.el.isConnected) return; const q=c=>S.el.querySelector(c), elio=!!(window.__elioFrage&&window.__elioFrage.bereit());
-  const st=q(".af-sp-st"); if(st) st.textContent=S.laeuft?`Ich höre zu · ${anfSpUhr(S)}`:S.ordnet?(S.art==="foto"?"Elio liest den Zettel …":elio?"Elio ordnet …":"Wird geordnet …"):S.art==="foto"?(S.fehler||""):S.pos.length?"Antippen zum Weitersprechen":"Antippen zum Sprechen";
+  const st=q(".af-sp-st"); if(st) st.textContent=S.laeuft?`Ich höre zu · ${anfSpUhr(S)}${S.ordnet&&elio?" · Elio sortiert mit":""}`:S.ordnet?(S.art==="foto"?"Elio liest den Zettel …":elio?"Elio ordnet …":"Wird geordnet …"):S.art==="foto"?(S.fehler||""):S.pos.length?"Antippen zum Weitersprechen":"Antippen zum Sprechen";
   const k=q(".af-sp-kreis"); if(k){ k.classList.toggle("an",S.laeuft); k.setAttribute("aria-label",S.laeuft?"Fertig gesprochen":"Sprechen"); }
   const tx=q(".af-sp-txt"); if(tx) tx.innerHTML=S.text||S.zw?`„${esc(S.text)}${S.zw?` <span class="af-sp-zw">${esc(S.zw)}</span>`:""}“`:`<span class="af-sp-zw">${S.laeuft?"Einfach sagen, was gebraucht wird – z. B. „50 Meter NYM 3×1,5 und zwei Packungen Wago 221-413“":"Noch nichts gesagt"}</span>`;
   const w=q(".af-sp-txtw"); if(w) w.hidden=!S.text&&!S.zw&&!S.laeuft;
   const pw=q(".af-sp-posw"); if(pw) pw.hidden=!S.pos.length;
-  const kk=q(".af-sp-k"); if(kk) kk.textContent=`${S.art==="foto"?"Gelesen":elio?"Daraus macht Elio":"Erkannt"} · ${S.pos.length}`;
+  const kk=q(".af-sp-k"); if(kk) kk.textContent=`${S.art==="foto"?"Gelesen":elio?(S.laeuft?"Elio sortiert live":"Daraus macht Elio"):"Erkannt"} · ${S.pos.length}`;
   const ps=q(".af-sp-pos"); if(ps) ps.innerHTML=S.pos.map((z,i)=>{ const h=anfPosZeile(z,i).replace(/^<button type="button" class="ios-r af-pos" data-afi="\d+">/,'<div class="ios-r af-pos af-sp-z">').replace(/<\/button>$/,`<button type="button" class="af-sp-rm" data-afs="rm" data-i="${i}" aria-label="Entfernen">${icon("close")}</button></div>`); return h; }).join("");
   const b2=S.el.closest&&S.el.closest(".blatt2"), ok=b2&&b2.querySelector(".bl-kopf .bl-ok"); if(ok) ok.classList.toggle("bereit",S.pos.length>0||!!S.text); }
 function anfSpStart(S){ const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR){ toast("Spracheingabe geht in diesem Browser nicht"); return; }
   const r=new SR(); r.lang="de-DE"; r.interimResults=true; r.continuous=true; S.r=r; S.laeuft=true; S.t0=Date.now(); S.neu=""; S.zw=""; const vorher=S.text;
   clearInterval(S.uhr); S.uhr=setInterval(()=>anfSpZeichnen(S),500);
-  r.onresult=e=>{ let fin="", zw=""; [...e.results].forEach(x=>{ if(x.isFinal) fin+=" "+x[0].transcript; else zw+=" "+x[0].transcript; }); S.neu=fin.replace(/\s+/g," ").trim(); S.zw=zw.replace(/\s+/g," ").trim(); S.text=[vorher,S.neu].filter(Boolean).join(" "); anfSpZeichnen(S); };
+  /* live (Max 17.12.2026): bei jeder kurzen Sprechpause sortiert Elio das ganze Gesagte neu – die Positionen stehen schon während des Sprechens da */
+  r.onresult=e=>{ let fin="", zw=""; [...e.results].forEach(x=>{ if(x.isFinal) fin+=" "+x[0].transcript; else zw+=" "+x[0].transcript; }); S.neu=fin.replace(/\s+/g," ").trim(); S.zw=zw.replace(/\s+/g," ").trim(); S.text=[vorher,S.neu].filter(Boolean).join(" "); anfSpZeichnen(S);
+    clearTimeout(S.tm); S.tm=setTimeout(()=>anfSpLive(S),1100); };
   r.onerror=e=>{ if(e.error==="not-allowed"||e.error==="service-not-allowed") toast("Mikrofon nicht erlaubt – in den Einstellungen freigeben"); };
-  r.onend=()=>{ clearInterval(S.uhr); S.laeuft=false; S.r=null; const neu=[S.neu,S.zw].filter(Boolean).join(" ").trim(); S.text=[vorher,neu].filter(Boolean).join(" "); S.zw=""; S.neu="";
-    if(S.weg){ return; } if(!neu){ anfSpZeichnen(S); anfSpFertig(S); return; }
-    S.ordnet=true; anfSpZeichnen(S); anfOrdnen(neu).then(L=>{ if(S.weg) return; S.pos.push(...anfZeilenBauen(L,()=>anfSpZeichnen(S))); S.ordnet=false; anfSpZeichnen(S); anfSpFertig(S); }); };
+  r.onend=()=>{ clearInterval(S.uhr); clearTimeout(S.tm); S.laeuft=false; S.r=null; const neu=[S.neu,S.zw].filter(Boolean).join(" ").trim(); S.text=[vorher,neu].filter(Boolean).join(" "); S.zw=""; S.neu="";
+    if(S.weg) return; anfSpZeichnen(S); anfSpLive(S); };
   try{ r.start(); }catch(e){ S.laeuft=false; clearInterval(S.uhr); toast("Spracheingabe konnte nicht starten"); } anfSpZeichnen(S); }
 function anfSpStop(weg){ const S=ANF_SP; if(!S) return; if(weg){ S.weg=true; } if(S.r){ try{ weg?S.r.abort():S.r.stop(); }catch(e){} } if(weg){ clearInterval(S.uhr); ANF_SP=null; } }
 function anfSpFoto(f){ const S=ANF_SP; if(!S||!f) return; S.pos.forEach(z=>z._weg=true); S.pos=[]; S.fehler=""; const img=S.el.querySelector(".af-sp-foto img"); if(img){ try{ if(S.bild) URL.revokeObjectURL(S.bild); }catch(e){} S.bild=URL.createObjectURL(f); img.src=S.bild; }
@@ -668,6 +669,15 @@ function anfSpFoto(f){ const S=ANF_SP; if(!S||!f) return; S.pos.forEach(z=>z._we
     .catch(()=>{ if(S.weg) return; S.ordnet=false; S.fehler="Elio konnte den Zettel nicht lesen – neu fotografieren"; anfSpZeichnen(S); }); }
 /* ✓: alles in die Anforderung – läuft noch etwas (Aufnahme, Elio ordnet), wird übernommen, sobald es fertig ist */
 function anfSpUebernehmen(S){ S.uebern=true; if(S.laeuft&&S.r){ try{ S.r.stop(); }catch(e){} } anfSpFertig(S); }
-function anfSpFertig(S){ if(!S.uebern||S.laeuft||S.ordnet||S.weg||S.fertig) return; S.fertig=true; if(ANF_E){ S.pos.forEach(z=>{ z._cb=null; }); ANF_E.pos.push(...S.pos); anfIosNeu(); } if(ANF_SP===S) ANF_SP=null;
+function anfSpFertig(S){ if(!S.uebern||S.laeuft||S.ordnet||S.inflight||S.weg||S.fertig) return; S.fertig=true; if(ANF_E){ S.pos.forEach(z=>{ z._cb=null; }); ANF_E.pos.push(...S.pos); anfIosNeu(); } if(ANF_SP===S) ANF_SP=null;
   if(S.pos.length) toast(`${S.pos.length} Position${S.pos.length>1?"en":""} übernommen`); }
 function anfSpVerwerfen(S){ S.weg=true; S.pos.forEach(z=>z._weg=true); if(S.r){ try{ S.r.abort(); }catch(e){} } clearInterval(S.uhr); if(ANF_SP===S) ANF_SP=null; }
+/* Ganzes Gesagtes neu sortieren; gleiche Zeilen behalten ihre Position (kein neuer Abgleich), vom Mitarbeiter Entferntes bleibt weg */
+const anfSpAlles=S=>[S.text,S.zw].filter(Boolean).join(" ").trim();
+function anfSpLive(S){ if(S.weg) return; const t=anfSpAlles(S); if(!t||t===S.geordnet){ anfSpFertig(S); return; } if(S.inflight){ S.nochmal=true; return; }
+  S.inflight=true; S.ordnet=true; anfSpZeichnen(S); S.cache=S.cache||new Map(); S.entfernt=S.entfernt||new Set();
+  anfOrdnen(t).then(L=>{ if(S.weg) return; S.geordnet=t; const neu=[];
+    String(L).split(/\n+/).map(x=>x.trim()).filter(Boolean).forEach(zeile=>{ const k=zeile.toLowerCase(); if(S.entfernt.has(k)) return; let z=S.cache.get(k);
+      if(!z||z._weg){ z=anfZeilenBauen(zeile,()=>anfSpZeichnen(S))[0]; if(!z) return; z._zeile=k; S.cache.set(k,z); } neu.push(z); });
+    S.pos.filter(z=>!neu.includes(z)).forEach(z=>{ z._weg=true; if(z._zeile) S.cache.delete(z._zeile); }); S.pos=neu; })
+  .catch(()=>{}).finally(()=>{ S.inflight=false; S.ordnet=!!S.nochmal; anfSpZeichnen(S); if(S.nochmal&&!S.weg){ S.nochmal=false; anfSpLive(S); } else anfSpFertig(S); }); }
