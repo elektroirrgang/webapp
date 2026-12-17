@@ -83,7 +83,7 @@ function vmGruppen(L){ const K=vmKatalog(), G=new Map();
     const kl=e.art==="kl"?(/pe/i.test(e.bez||"")?"pe":/^\s*a\b|abzweig/i.test(e.bez||"")?"a":"n"):"";
     const key=m?"m:"+hnr:e.art==="kl"?"kl:"+kl:`${e.art}|${legSchutz(e)}|${e.te||""}`;
     let x=G.get(key); if(!x){ const t=m&&matTech(m);
-      const titel=m?m.name:e.art==="kl"?`Reihenklemme ${kl==="pe"?"PE":kl==="a"?"Abzweig":"N"}`:e.art==="ge"?(e.schutz||e.bez||"Gerät"):`${rb?"FI/LS-Schalter":vmArtName[e.art]||"Gerät"} ${legSchutz(e)}`.trim();
+      const titel=m?m.name:e.art==="kl"?`PTU-Klemme ${kl==="pe"?"PE":kl==="a"?"grau":"N"}`:e.art==="ge"?(e.schutz||e.bez||"Gerät"):`${rb?"FI/LS-Schalter":vmArtName[e.art]||"Gerät"} ${legSchutz(e)}`.trim();
       const unter=m?[m.hersteller&&m.herstellerNr&&`${m.hersteller} ${m.herstellerNr}`,matNr(m)&&`Sonepar\u00a0${matNr(m)}`,t&&t.te&&`${t.te}\u00a0TE`].filter(Boolean).join(" · ")
         :e.art==="kl"?"Pollmann 14-S":"Artikel noch nicht gewählt";
       const f=legBildFuer(e)[0], ka=typeof gkFuerEintrag==="function"&&gkFuerEintrag(e), bild=ka?gkBildURL(ka):m&&matBild(m)?bildLokal(matBild(m)):e.art==="kl"?`../bilder/vt/pollmann-${kl==="pe"?"pe":kl==="a"?"a":"n"}14s.png`:`../bilder/vt/${f}`;

@@ -128,6 +128,7 @@ function zsZeichnung(zs,reihen,aktiv,selFeld,opt){
   const BE=(()=>{ if(!ZSZ_L||typeof legReihen!=="function"||typeof legGeraetBild!=="function") return {}; const RR=legReihen(ZSZ_L), PL=zsReihenPlaetze(zs), M={}, TE=18;
     RR.forEach((r,k)=>{ const pl=PL[k]; if(!pl) return; const x=g.fx[F.findIndex(f=>f.id===pl.feldId)], yc=fy+(pl.mm!=null?pl.mm:pl.y*sk), H=TE*400/92; let tx=x+(FW-12*TE)/2, out="";
       r.g.forEach(([e,i,w])=>{ out+=legGeraetBild(e,tx,w,yc-H/2,TE,"../bilder/vt/"); tx+=w*TE; });
+      { const x0=x+(FW-12*TE)/2; r.li.forEach(([e],k)=>{ out+=legGeraetBild(e,x0-(r.li.length-k)*17.5,17.5/TE,yc-H/2,TE,"../bilder/vt/"); }); r.re.forEach(([e],k)=>{ out+=legGeraetBild(e,x0+12*TE+k*17.5,17.5/TE,yc-H/2,TE,"../bilder/vt/"); }); }
       M[pl.feldId]=(M[pl.feldId]||"")+out; });
     return M; })();
   F.forEach((f,i)=>{ const x=g.fx[i]; let s=feldGrund(x);
@@ -209,7 +210,7 @@ function uvZeichnung(L){ const M=uvMasse(L), s=250/400 /* mm je Pixel im Feldbil
   /* Geräte aus der Legende auf die Hutschienen – wie im Zählerschrank (18 mm je TE) */
   let ueber=0;
   if(typeof legReihen==="function"&&typeof legGeraetBild==="function"){ const RR=legReihen(L), P=18, GH=P*400/92;
-    RR.forEach((r,k)=>{ if(k>=M.n){ ueber++; return; } const yc=schienen[k]; let tx=fx+(fw-M.te*P)/2;
+    RR.forEach((r,k)=>{ if(k>=M.n){ ueber++; return; } const yc=schienen[k]; let tx=fx+(fw-M.te*P)/2; const x0=tx; [[r.li,x0-r.li.length*17.5],[r.re,x0+M.te*P]].forEach(([A,q])=>A.forEach(([e],n)=>{ g+=`<g class="leg-dev" data-act="legEdit" data-id="${esc(e.id)}"><title>${esc(legKlName(e))}</title>${legGeraetBild(e,q+n*17.5,17.5/P,yc-GH/2,P,"../bilder/vt/")}</g>`; }));
       r.g.forEach(([e,i,w])=>{ g+=`<g class="leg-dev" data-act="legEdit" data-id="${esc(e.id)}"><title>${esc([e.kz,e.bez].filter(Boolean).join(" · "))}</title>${legGeraetBild(e,tx,w,yc-GH/2,P,"../bilder/vt/")}</g>`; tx+=w*P; }); }); }
   /* Gehäuse – Strich wie beim Zählerschrank (Kontur #6A6A6A, Details hellgrau), Form je Montageart */
   const D="#8C8C8C", wanne=(x,y,w,h,rx)=>R(x,y,w,h,"#F1F1F1",null,0,rx)+R(x,y+Math.max(0,h-180),w,Math.min(180,h),"url(#zsSchatten)",null,0,rx);

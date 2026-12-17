@@ -236,7 +236,7 @@ function awMatBild(m,t){ const a=typeof gkMatAsset==="function"&&gkMatAsset(matH
   return a?`<span class="mat-foto aw-gb aw-kat"><img src="${esc(gkBildURL(a))}"${gkAnpAttr(a)} alt="" loading="lazy" onerror="this.parentNode.classList.add('weg')"></span>`:(matFoto(m,"aw-gb")||awOhneFoto(t,m)); }
 const awIstSel=(k,v)=>!!AW.sel&&AW.sel.k===k&&AW.sel.v===v;
 const awSelBadge=(k,v)=>awIstSel(k,v)?`<span class="aw-selz">${AW.anz}×</span>`:"";
-const AW_SONST_ANZ={res:["Leerplatz","unbestückt · 1 TE",1],kln:["N-Klemme Pollmann N 14-S","1 TE, hochkant",1],klpe:["PE-Klemme Pollmann PE 14-S","1 TE, hochkant",1],kla:["Abzweigklemme Pollmann A 14-S","1 TE, hochkant",1]};
+const AW_SONST_ANZ={res:["Leerplatz","unbestückt · 1 TE",1],kln:["PTU-Klemme N","1 TE, hochkant",1],klpe:["PTU-Klemme PE","1 TE, hochkant",1],kla:["PTU-Klemme grau","1 TE, hochkant",1]};
 function awKatGrid(){ if(!awKatDa()) return `<p class="aw-leer">Der Gerätekatalog ist in dieser App nicht verfügbar.</p>`;
   const L=legAkt(), A=gkAwListe(AW.such,AW.herst,AW.gruppe), S=A.slice(0,AW.lim);
   const fehlt=typeof BSP!=="undefined"&&BSP.liste&&typeof gkImSp==="function"&&!gkImSp();
@@ -270,7 +270,7 @@ async function awRein(){ const sel=AW&&AW.sel, L=legAkt(); if(!sel||!L||AW.busy)
 function awKurz(e){ if(e.art==="rcd") return "RCD"; if(e.art==="res") return "leer"; if(e.art==="kl") return {n:"N",pe:"PE",a:"A"}[e.farbe]||"Kl";
   if(e.art==="ge") return e.kz||"Ger"; const s=String(e.schutz||"").match(/[BCDK]\s*\d+/i); return s?s[0].replace(/\s+/g,"").toUpperCase():(e.kz||"").replace(/^F\s*/,"")||"LS"; }
 function awBelegtLeiste(L){ const E=legE(L); if(!E.filter(e=>e.art!=="gr").length) return "";
-  const n=+L.teReihe||12, R=legReihen(L), p=awPos(L); let ri=R.findIndex(r=>r.g.some(([,i])=>i===p)); if(ri<0) ri=R.length-1; const r=R[ri];
+  const n=+L.teReihe||12, R=legReihen(L), p=awPos(L); let ri=R.findIndex(r=>r.alle.some(([,i])=>i===p)); if(ri<0) ri=R.length-1; const r=R[ri];
   const rcd=awRcdVor(L); let anRcd=0; if(rcd){ for(let i=E.indexOf(rcd)+1;i<E.length;i++){ const e=E[i]; if(e.art==="rcd"||e.art==="gr") break; if(e.art==="sk") anRcd++; } }
   const ges=E.filter(e=>e.art==="sk").length, frei=n-r.te;
   const bl=r.g.map(([e,i,w])=>`<span class="aw-bl b-${e.art}${e.art==="kl"?" kl-"+(e.farbe||""):""}${i===p&&awEinfuegen()?" hier":""}" style="flex:${w} 0 0">${esc(awKurz(e))}</span>`).join("")+(frei>0?`<span class="aw-bl frei" style="flex:${frei} 0 0" aria-label="${frei} TE frei"></span>`:"");
@@ -282,9 +282,9 @@ const awAnzBadge=(L,hnr)=>{ const n=awAnzahl(L,hnr); return n?`<span class="aw-a
 function awOhneFoto(t,m){ const p=Math.max(1,Math.min(4,+t.pole||1)), w=14, x0=24-p*w/2, sch=/^R9F/.test(matHnr(m.herstellerNr))?"#3DCD58":/^A9F/.test(matHnr(m.herstellerNr))?"#3DCD58":"#2F6FD1";
   return `<span class="mat-foto aw-gb"><svg viewBox="0 0 48 48" style="width:62%;height:62%" aria-hidden="true">${Array.from({length:p},(_,k)=>{ const x=x0+k*w; return `<rect x="${x+.5}" y="6" width="${w-1}" height="36" rx="2" fill="#F1F2F4" stroke="#C3C7CC" stroke-width=".8"/><rect x="${x+4}" y="17" width="${w-8}" height="10" rx="1.5" fill="#3A3F45"/><rect x="${x+2}" y="31" width="${w-4}" height="2.5" rx="1" fill="${sch}"/>`; }).join("")}</svg></span>`; }
 /* Ganze Reihen mit einem Tipp – Kennzeichnung läuft nach dem Schema der Legende (RCD, dann seine Automaten, dann der nächste RCD) */
-const AW_REIHEN=[["r6kl","RCD + 6 × B16 + N/PE-Klemme","RCD 40 A/30 mA · 6 × B16 · N 14-S · PE 14-S · 12 TE",[["rcd"],["ls",6],["kl","n"],["kl","pe"]]],
+const AW_REIHEN=[["r6kl","RCD + 6 × B16 + PTU-Klemmen","RCD 40 A/30 mA · 6 × B16 · N 14-S · PE 14-S · 12 TE",[["rcd"],["ls",6],["kl","n"],["kl","pe"]]],
   ["r8","RCD + 8 × B16","RCD 40 A/30 mA · 8 × B16 · 12 TE",[["rcd"],["ls",8]]],
-  ["r6","6 × B16 + N/PE-Klemme","ohne RCD · 8 TE",[["ls",6],["kl","n"],["kl","pe"]]]];
+  ["r6","6 × B16 + PTU-Klemmen","ohne RCD · 8 TE",[["ls",6],["kl","n"],["kl","pe"]]]];
 function awReiheSvg(teile){ const T=[]; teile.forEach(([a,n])=>{ if(a==="rcd") T.push(["rcd",4]); else if(a==="ls") for(let i=0;i<n;i++) T.push(["ls",1]); else T.push([n,1]); });
   const W=T.reduce((s,x)=>s+x[1],0), u=44/Math.max(12,W); let x=2;
   return `<svg viewBox="0 0 48 30" style="width:90%;height:auto" aria-hidden="true"><rect x="0" y="13" width="48" height="4" rx="1" fill="#C3C7CC"/>${T.map(([a,w])=>{ const X=x, b=w*u-.6; x+=w*u;
@@ -313,9 +313,9 @@ function awGrid(){ if(AW.tab==="kat") return awKatGrid(); const q=AW.such.trim()
   if(!q&&AW.tab==="reihe"){ const {ls,rcd}=awReiheGeraete(L);
     return `<p class="aw-hinweis">Setzt die ganze Reihe ein – Kennzeichnung läuft automatisch weiter, „Wofür“ trägst du später in der Legende ein. Automaten: ${esc(ls?`${(matSerie(ls)||[,""])[1]} ${ls.herstellerNr}`:"–")}${rcd?` · RCD ${esc(rcd.herstellerNr)}`:""}</p>
       <div class="aw-grid">${nav.v==="vt"?`<button type="button" class="aw-g aw-liste-k" data-act="vtImpHier"><span class="mat-foto aw-gb"><svg viewBox="0 0 48 48" style="width:56%;height:56%" aria-hidden="true"><path fill="currentColor" d="M8 12h22v4H8zm0 10h22v4H8zm0 10h14v4H8zm28-2v-6h4v6h6v4h-6v6h-4v-6h-6v-4z"/></svg></span><b>Liste einfügen</b><small>Papierliste, Excel oder Datei – alle Geräte auf einmal</small></button>`:""}${AW_REIHEN.map(([k,t,u,teile])=>`<button type="button" class="aw-g" data-act="awReihe" data-v="${k}"><span class="mat-foto aw-gb">${awReiheSvg(teile)}</span><b>${t}</b><small>${u}</small></button>`).join("")}</div>`; }
-  if(!q&&AW.tab==="sonst"){ const klB=k=>{ const a=typeof gkFuerEintrag==="function"&&gkFuerEintrag({art:"kl",farbe:{kln:"n",klpe:"pe",kla:"a"}[k]}); return a?`<span class="mat-foto aw-gb aw-kat"><img src="${esc(gkURL(a))}" alt="" loading="lazy"></span>`:`<span class="aw-gb">${awSvg(k)}</span>`; };
+  if(!q&&AW.tab==="sonst"||q&&kfKlSuche(q)){ const klB=k=>{ const a=typeof gkFuerEintrag==="function"&&gkFuerEintrag({art:"kl",farbe:{kln:"n",klpe:"pe",kla:"a"}[k]}); return a?`<span class="mat-foto aw-gb aw-kat"><img src="${esc(gkURL(a))}" alt="" loading="lazy"></span>`:`<span class="aw-gb">${awSvg(k)}</span>`; };
     const GE=awGeraete().filter(m=>matTech(m).art==="ge"&&(!AW.herst||m.hersteller===AW.herst));
-    return `<div class="aw-grid">${[["res","Leerplatz","unbestückt, ohne Gerät · 1 TE"],["gr","Überschrift","z. B. Erdgeschoss, Wohnung OG"],["kln","N-Klemme Pollmann N 14-S","blau · 14 Steck + 1 Schraub · 1 TE, hochkant"],["klpe","PE-Klemme Pollmann PE 14-S","grün · 14 Steck + 1 Schraub · 1 TE, hochkant"],["kla","Abzweigklemme Pollmann A 14-S","grau · z. B. für eine Phase · 1 TE, hochkant"],["frei","Anderes Gerät","frei eintragen – ohne Materialliste"]].map(([k,t,s])=>AW_SONST_ANZ[k]
+    return `<div class="aw-grid">${[["res","Leerplatz","unbestückt, ohne Gerät · 1 TE"],["gr","Überschrift","z. B. Erdgeschoss, Wohnung OG"],["kln","PTU-Klemme N","Pollmann N 14-S · blau · 14 Steck + 1 Schraub · 1 TE, hochkant"],["klpe","PTU-Klemme PE","Pollmann PE 14-S · grün · 14 Steck + 1 Schraub · 1 TE, hochkant"],["kla","PTU-Klemme grau","Pollmann A 14-S · z. B. für eine Phase · 1 TE, hochkant"],["frei","Anderes Gerät","frei eintragen – ohne Materialliste"]].map(([k,t,s])=>AW_SONST_ANZ[k]
         ?`<button type="button" class="aw-g aw-g-ic${awIstSel("sonst",k)?" an":""}" data-act="awSel" data-k="sonst" data-v="${k}">${/^kl/.test(k)?klB(k):`<span class="aw-gb">${awSvg(k)}</span>`}<b>${t}</b><small>${s}</small>${awSelBadge("sonst",k)}</button>`
         :`<button type="button" class="aw-g aw-g-ic" data-act="awSonst" data-v="${k}"><span class="aw-gb">${awSvg(k)}</span><b>${t}</b><small>${s}</small></button>`).join("")}${awKatDa()?`<button type="button" class="aw-g aw-g-ic" data-act="awBlock"><span class="aw-gb">${awSvg("frei")}</span><b>Klemmblock planen</b><small>WAGO 2004 mit Brücken</small></button>`:""}</div>`
     +(GE.length?`<div class="aw-lbl aw-ge-lbl">Schütze, Schalter, Uhren</div><div class="aw-grid">${GE.map(m=>{ const t=matTech(m), hnr=matHnr(m.herstellerNr); return `<button type="button" class="aw-g${awIstSel("mat",hnr)?" an":""}" data-act="awSel" data-k="mat" data-v="${esc(hnr)}">${awMatBild(m,t)}<b>${esc(t.name)}</b><small>${esc(`${t.te} TE · ${awHerstKurz(m.hersteller)} ${m.herstellerNr}`)}</small>${hnr===AW.letzt&&!awIstSel("mat",hnr)?`<span class="aw-nochmal">Nochmal</span>`:""}${awAnzBadge(L,hnr)}${awSelBadge("mat",hnr)}</button>`; }).join("")}</div>`:""); }
@@ -330,6 +330,7 @@ function awGrid(){ if(AW.tab==="kat") return awKatGrid(); const q=AW.such.trim()
 function awEinsetzen(e){ const L=legAkt(); if(!L) return; const E=legE(L); if(AW&&AW.panel&&typeof LEG_WS!=="undefined") LEG_WS.id=e.id;
   /* Leerplätze weichen dem neuen Gerät (legStelle/legPlatzNehmen in vt-konfig.js) */
   const ein=awEinfuegen(), S=e.umbruch||e.art==="res"&&!ein?{i:E.length,statt:false,row:new Set()}:legStelle(L,ein?{nach:AW.nach,statt:AW.statt}:null);
+  if(e.art==="kl"&&S.row.size&&!e.umbruch&&legReiheDicht(L,S.row)&&legRandRein(L,[e],"r",S.row)){ if(ein) AW.nach=E.indexOf(e); legSpeichern(L); render(); return; }   /* volle Reihe: PTU-Klemme rechts daneben */
   E.splice(S.i,0,e); if(S.row.size) legPlatzNehmen(L,S.i,1,S.row,S.statt&&e.art!=="res"); if(ein){ AW.nach=E.indexOf(e); AW.statt=false; }
   legSpeichern(L); render(); }
 function awGeraetWahl(hnr,anz){ const L=legAkt(), m=awGeraete().find(x=>matHnr(x.herstellerNr)===hnr); if(!L||!m) return; const t=matTech(m), n=Math.max(1,anz|0||1); let erst="", letzt="";
@@ -366,7 +367,7 @@ function awOk(weiter,unbekannt){ const L=legAkt(), m=awGeraete().find(x=>matHnr(
   if(weiter){ AW.zuletzt=`${k.kz} ${bez==="?"?"(noch unbekannt)":bez} eingesetzt`; awKatalog(); } else awZu(); }
 function awSonst(k,still){ const L=legAkt(); if(!L) return;
   if(k==="res"){ const z=awKz(L,"sk"); awEinsetzen({id:uid(),art:"res",kz:z.kz,bez:"",schutz:"",pole:1,te:1}); if(still) return; AW.zuletzt=`${z.kz} Leerplatz eingesetzt`; awKatalog(); return; }
-  if(k==="kln"||k==="klpe"||k==="kla"){ const fb={kln:"n",klpe:"pe",kla:"a"}[k]; awEinsetzen({id:uid(),art:"kl",farbe:fb,kz:"",bez:{n:"N 14-S",pe:"PE 14-S",a:"A 14-S"}[fb],schutz:"",pole:1,te:1}); if(still) return; AW.zuletzt=`${{n:"N-Klemme",pe:"PE-Klemme",a:"Abzweigklemme"}[fb]} eingesetzt`; awKatalog(); return; }
+  if(k==="kln"||k==="klpe"||k==="kla"){ const fb={kln:"n",klpe:"pe",kla:"a"}[k]; awEinsetzen({id:uid(),art:"kl",farbe:fb,kz:"",bez:{n:"N 14-S",pe:"PE 14-S",a:"A 14-S"}[fb],schutz:"",pole:1,te:1}); if(still) return; AW.zuletzt=`${{n:"PTU-Klemme N",pe:"PTU-Klemme PE",a:"PTU-Klemme grau"}[fb]} eingesetzt`; awKatalog(); return; }
   AW=null; $("#dlg").classList.remove("aw"); legSkDlg(null,null);
   if(k==="gr"&&legDlg){ legDlg.art="gr"; document.querySelectorAll('#dlg [data-act="legArt"]').forEach(c=>c.setAttribute("aria-pressed",c.dataset.v==="gr")); legArtZeigen(); } }
 
