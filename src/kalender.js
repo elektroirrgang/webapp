@@ -226,6 +226,7 @@ function kalVerbindenKarte(){ return `<div class="kal-verb"><span class="kal-ver
 function kalenderView(){ const s=kalSicht(), B=kalBereich(), demo=typeof demoAn==="function"&&demoAn();
   if(!demo&&KAL.ebenen.outlook) setTimeout(()=>kalLaden(),0);
   const E=kalAlle(B.von,B.bis);
+  if(kalIos()) return kalIosView(s,B,E,demo);
   const inhalt=s==="woche"?kalWoche(B,E):s==="monat"?kalMonat(B,E):kalListe(B,E);
   const haupt=`${kalKopf()}${!demo&&KAL.ebenen.outlook&&KAL.ok!==true&&!KAL.lade&&(KAL.verbinden||KAL.fehler||KAL.versuch)?kalVerbindenKarte():""}${inhalt}`, pane=kalPaneAn();
   return `<div class="narrow kal-seite kal-s-${s}">${haupt}</div>${pane?`<aside class="kal-pane">${kalPanel()}</aside>`:""}`; }
@@ -259,6 +260,29 @@ const kalEvAttr=e=>`data-act="kalAuf" data-id="${esc(e.id)}"`;
 /* Liste (Agenda): je Tag ein Abschnitt wie überall in der App („Heute · Dienstag, 27. Oktober“), darunter die Termine als Zeilen */
 function kalTagName(d){ const h=kalTag(new Date()), n=Math.round((kalTag(d)-h)/864e5), lang=d.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"});
   return n===0?`Heute · ${lang}`:n===1?`Morgen · ${lang}`:lang; }
+/* ===== iPhone: Kalender wie Apple (Max 17.12.2026, Variante A) =====
+   Oben groß der Monat mit „Heute“, Monat/Liste und Filter als runde Knöpfe, darunter die Wochenleiste (wischen = Woche, Tag antippen = springen,
+   Punkte = Termine an dem Tag). Termine nach Tagen in Gruppen mit farbigem Punkt statt Balken, Uhrzeit rechts. Im Dock ist nichts markiert. */
+const kalIos=()=>typeof IOS_BLATT!=="undefined"&&IOS_BLATT&&typeof istHandy==="function"&&istHandy();
+function kalIosView(s,B,E,demo){ const ab=kalTag(KAL.ab||new Date()), mo=kalMo(ab), jetzt=new Date(), W=kalAlle(mo,kalPlus(mo,7)), ref=s==="monat"?B.monat:ab;
+  const kopf=`<div class="kali-kopf"><b>${esc(ref.toLocaleDateString("de-DE",{month:"long"}))}${ref.getFullYear()!==jetzt.getFullYear()?` <span>${ref.getFullYear()}</span>`:""}</b>
+    <span class="kali-kn"><button type="button" class="kali-heute" data-act="kalHeute">Heute</button><button type="button" class="kali-r${s==="monat"?" an":""}" data-act="kalSicht" data-v="${s==="monat"?"liste":"monat"}" aria-label="${s==="monat"?"Liste":"Monat"}">${icon(s==="monat"?"kalListe":"kalMonat")}</button><button type="button" class="kali-r${kalFilterAktiv()?" an":""}" data-act="kalFilter" aria-label="Kalender wählen">${icon("filt")}</button></span></div>`;
+  const verb=!demo&&KAL.ebenen.outlook&&KAL.ok!==true&&!KAL.lade&&(KAL.verbinden||KAL.fehler||KAL.versuch)?kalVerbindenKarte():"";
+  if(s==="monat") return `<div class="narrow kal-seite kali kal-s-monat">${kopf}${verb}${kalMonat(B,E)}</div>`;
+  const leiste=`<div class="kali-woche" id="kaliWoche">${[...Array(7)].map((_,i)=>{ const d=kalPlus(mo,i), n=W.filter(e=>e.von<kalPlus(d,1)&&e.bis>d).length;
+    return `<button type="button" class="kali-t${kalGleich(d,ab)?" gew":""}${kalGleich(d,jetzt)?" heute":""}" data-act="kaliTag" data-d="${kalIso(d)}"><small>${esc(kalWT(d))}</small><b>${d.getDate()}</b><span>${"<i></i>".repeat(Math.min(3,n))}</span></button>`; }).join("")}</div>`;
+  let h=""; for(let d=new Date(B.von);d<B.bis;d=kalPlus(d,1)){ const T=E.filter(e=>e.von<kalPlus(d,1)&&e.bis>d), erster=kalGleich(d,B.von); if(!T.length&&!erster) continue;
+    const kurz=d.toLocaleDateString("de-DE",{weekday:"short",day:"numeric",month:"short"}).replace(/\./g,"").replace(/(\d+) /,"$1. "), n=Math.round((kalTag(d)-kalTag(jetzt))/864e5);
+    h+=`<p class="sup ios-k kali-tk${n===0?" heute":""}">${n===0?"Heute · ":n===1?"Morgen · ":""}${esc(kurz)}</p>${T.length?`<div class="ios-grp kali-l">${T.map(e=>{ const erst=kalGleich(e.von,d);
+      const z=e.ganz?`<b>Ganztägig</b>`:erst?`<b>${esc(kalZeit(e.von))}</b><small>${esc(kalGleich(e.bis,d)?kalZeit(e.bis):e.bis.toLocaleDateString("de-DE",{day:"numeric",month:"numeric"}))}</small>`:`<b>weiter</b><small>bis ${esc(kalZeit(e.bis))}</small>`;
+      const s2=[e.ort,e.mit&&e.mit.length?e.mit.map(m=>m.name||m.mail).join(", "):"",e.q==="eigen"||e.q==="frist"?e.kalName:""].filter(Boolean).join(" · ");
+      return `<div class="kali-z${e.erledigt?" erl":""}" role="button" tabindex="0" ${kalEvAttr(e)}><span class="kal-lbar kali-p ${kalFarbe(e)}" style="${kalCV(e)}"></span><span class="kali-tx"><b>${esc(e.privat&&!e.eigen?"Privat":e.t)}</b>${s2?`<small>${esc(s2)}</small>`:""}</span><span class="kali-zeit">${z}</span></div>`; }).join("")}</div>`:`<p class="sup kali-nix">Keine Termine</p>`}`; }
+  return `<div class="narrow kal-seite kali kal-s-liste">${kopf}${leiste}${verb}${h||`<p class="meta" style="margin:20px 4px">In den nächsten vier Wochen keine Termine.</p>`}</div>`; }
+/* Wochenleiste wischen: eine Woche vor/zurück */
+(()=>{ let x0=null,y0=0,art=""; document.addEventListener("touchstart",e=>{ const w=e.target.closest&&e.target.closest("#kaliWoche,.kali .kal-monat"); art=w?(w.id==="kaliWoche"?"w":"m"):""; x0=w?e.touches[0].clientX:null; y0=w?e.touches[0].clientY:0; },{passive:true});
+  document.addEventListener("touchend",e=>{ if(x0===null) return; const dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0; x0=null; if(Math.abs(dx)<50||Math.abs(dy)>Math.abs(dx)) return;
+    const ab=KAL.ab||new Date(); KAL.ab=art==="w"?kalPlus(kalTag(ab),dx<0?7:-7):new Date(ab.getFullYear(),ab.getMonth()+(dx<0?1:-1),1); KZ.weg=Date.now(); render(); },{passive:true}); })();   /* Woche bzw. Monat wischen */
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="kaliTag"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); if(Date.now()-KZ.weg<400) return; KAL.ab=kalLokal(b.dataset.d); render(); },true);
 function kalListe(B,E){ let h="";
   for(let d=new Date(B.von);d<B.bis;d=kalPlus(d,1)){ const T=E.filter(e=>e.von<kalPlus(d,1)&&e.bis>d), heute=kalGleich(d,new Date());
     if(!T.length&&!heute) continue;
@@ -294,7 +318,7 @@ function kalMonat(B,E){ const jetzt=new Date(), mon=B.monat.getMonth();
   /* nur so viele Wochen wie der Monat braucht (Bugtest U20: sonst eine ganze Zeile nur im Folgemonat) */
   const ende=new Date(B.monat.getFullYear(),mon+1,1), nW=Math.max(4,Math.ceil(Math.round((ende-B.von)/864e5)/7));
   const zellen=[...Array(nW*7)].map((_,i)=>{ const d=kalPlus(B.von,i), T=E.filter(e=>e.von<kalPlus(d,1)&&e.bis>d), max=istHandy()?2:3;
-    return `<div class="kal-mz${d.getMonth()!==mon?" fremd":""}${kalGleich(d,jetzt)?" heute":""}" data-act="kalTagAuf" data-d="${kalIso(d)}" role="button" tabindex="0"><span class="kal-mn">${d.getDate()}</span>${T.slice(0,max).map(e=>`<span class="kal-mev ${kalFarbe(e)}" style="${kalCV(e)}">${istHandy()?"":`${e.ganz?"":esc(kalZeit(e.von))+" "}`}${esc(e.privat&&!e.eigen?"Privat":e.t)}</span>`).join("")}${T.length>max?`<span class="kal-mmehr">+${T.length-max}</span>`:""}</div>`; }).join("");
+    return `<div class="kal-mz${d.getMonth()!==mon?" fremd":""}${kalGleich(d,jetzt)?" heute":""}" data-act="kalTagAuf" data-d="${kalIso(d)}" role="button" tabindex="0"><span class="kal-mn">${d.getDate()}</span>${kalIos()?`<span class="kali-mp">${T.slice(0,3).map(e=>`<i class="kal-lbar ${kalFarbe(e)}" style="${kalCV(e)}"></i>`).join("")}</span>`:""}${(kalIos()?[]:T.slice(0,max)).map(e=>`<span class="kal-mev ${kalFarbe(e)}" style="${kalCV(e)}">${istHandy()?"":`${e.ganz?"":esc(kalZeit(e.von))+" "}`}${esc(e.privat&&!e.eigen?"Privat":e.t)}</span>`).join("")}${T.length>(kalIos()?3:max)?`<span class="kal-mmehr">+${T.length-(kalIos()?3:max)}</span>`:""}</div>`; }).join("");
   return `<div class="kal-monat" style="--kal-w:${nW}"><div class="kal-mkopf">${kopf}</div><div class="kal-mgrid">${zellen}</div></div>`; }
 /* --- Kachel auf der Startseite --- */
 function kalKachel(anz,zeile,leer,gross){ const h=kalTag(new Date()), demo=typeof demoAn==="function"&&demoAn(); if(!demo&&KAL.ebenen.outlook&&!KAL.verbinden) setTimeout(()=>kalLadenStart(),0);

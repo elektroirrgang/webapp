@@ -5525,6 +5525,32 @@ img.kd-logo{width:22px;height:22px;border-radius:50%;object-fit:cover;display:bl
 .sync-b .sync-z .ios-v{color:var(--on-sv);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sync-b .sync-jetzt{min-height:50px;width:100%;border:0;background:none;font:inherit;font-weight:600;color:var(--primary);display:flex;align-items:center;justify-content:center;gap:8px}
 .sync-b .sync-jetzt .ic{width:20px;height:20px;fill:var(--primary)}
+/* Kalender am iPhone wie Apple (Max 17.12.2026, Variante A) */
+.kali-kopf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 12px}
+.kali-kopf>b{font-size:28px;font-weight:700;letter-spacing:-.3px}.kali-kopf>b span{color:var(--on-sv);font-weight:500}
+.kali-kn{display:flex;gap:8px;align-items:center}
+.kali-heute{border:0;border-radius:18px;padding:9px 15px;background:var(--sc);color:var(--on-surface);font:inherit;font-weight:600;font-size:14px}
+.kali-r{width:38px;height:38px;border-radius:50%;border:0;background:var(--sc);display:grid;place-items:center;color:var(--on-surface);padding:0}
+.kali-r .ic{width:20px;height:20px}.kali-r.an{background:color-mix(in srgb,var(--on-surface) 14%,var(--sc))}
+.kali-woche{display:flex;background:var(--sc);border-radius:22px;padding:8px 4px;touch-action:pan-y}
+.kali-t{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--on-surface);font:inherit;padding:2px 0}
+.kali-t small{font-size:12px;color:var(--on-sv)}
+.kali-t b{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:16px}
+.kali-t.heute b{color:var(--primary)}.kali-t.gew b{background:color-mix(in srgb,var(--on-surface) 12%,transparent);color:var(--on-surface)}
+.kali-t.heute.gew b{background:var(--primary);color:#fff}
+.kali-t>span{display:flex;gap:3px;height:5px}.kali-t>span i{width:5px;height:5px;border-radius:50%;background:var(--on-sv);opacity:.55}
+.kali .kali-tk{margin:20px 6px 6px}.kali .kali-tk.heute{color:var(--on-surface);font-weight:600}
+.kali-l{background:var(--sc)!important}
+.kali-z{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;cursor:pointer}
+.kali-z+.kali-z{border-top:1px solid color-mix(in srgb,var(--on-surface) 8%,transparent)}
+.kali-z.erl{opacity:.55}
+.kali-p{width:10px!important;height:10px!important;min-width:10px;border-radius:50%!important;margin-top:6px;flex:none;align-self:auto!important}
+.kali-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.kali-tx b{font-weight:500;font-size:16px;line-height:1.3}.kali-tx small{font-size:13.5px;color:var(--on-sv)}
+.kali-zeit{flex:none;text-align:right;display:flex;flex-direction:column;gap:2px}.kali-zeit b{font-weight:500;font-size:15px}.kali-zeit small{font-size:13px;color:var(--on-sv)}
+.kali-nix{margin:4px 6px 0;font-size:14px;color:var(--on-sv)}
+.kali .kal-mz .kali-mp{display:flex;gap:3px;justify-content:center;margin-top:4px}.kali .kal-mz .kali-mp i{width:6px;height:6px;border-radius:50%;display:block}
+.kali .kali-p,.kali .kali-mp i{min-height:0!important;max-height:10px!important;height:10px!important;flex:0 0 10px!important;align-self:flex-start!important;padding:0!important;margin-bottom:0!important}
+.kali .kali-mp i{width:6px!important;height:6px!important;max-height:6px!important;flex:0 0 6px!important}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
