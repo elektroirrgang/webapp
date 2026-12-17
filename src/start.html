@@ -259,20 +259,20 @@ body.has-nav .fab{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .dlg{position:fixed;z-index:42;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;background:var(--sc-high);border-radius:28px;padding:24px;box-shadow:var(--e3)}
 @media (max-width:420px){.dlg{padding:20px}.dlg h2{font-size:22px}}
 /* iPhone-Blatt (wie Elio) */
-#dlg.blatt{left:0!important;right:0;top:auto!important;bottom:0;transform:none!important;width:100%!important;max-width:none!important;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px)!important;border-radius:28px 28px 0 0!important;padding:0 16px calc(16px + env(safe-area-inset-bottom,0px))!important;background:var(--surface,#131314)!important;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;box-shadow:0 -10px 36px rgba(0,0,0,.4)!important;animation:blattAuf .28s cubic-bezier(.2,.8,.2,1)}
-@keyframes blattAuf{from{transform:translateY(40%)!important;opacity:.4}to{transform:none;opacity:1}}
+#dlg.blatt{left:0!important;right:0;top:auto!important;bottom:0;transform:none!important;width:100%!important;max-width:none!important;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px)!important;border-radius:28px 28px 0 0!important;padding:0 16px calc(16px + env(safe-area-inset-bottom,0px))!important;background:var(--surface,#131314)!important;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;box-shadow:0 -10px 36px rgba(0,0,0,.4)!important;animation:blattAuf .42s cubic-bezier(.32,.72,0,1)}
+@keyframes blattAuf{from{transform:translateY(100%)}to{transform:none}}
 #dlg.blatt>h2{display:none}
 .ios-menu-w{position:fixed;inset:0;z-index:48}.ios-menu-w .ios-menu{position:fixed;min-width:220px;max-width:300px;z-index:49;display:flex;flex-direction:column}
 .ios-menu .mi{display:flex;align-items:center;gap:10px}.ios-menu .mi.an{background:color-mix(in srgb,var(--on-surface) 10%,transparent)}.ios-menu .kal-wd{width:12px;height:12px;border-radius:50%;flex:none}
 #dlg.blatt.hinten:not(.tast){transform:translateY(-2px) scale(.93)!important;transform-origin:50% 0;filter:brightness(.6);transition:transform .3s cubic-bezier(.2,.8,.2,1),filter .3s}
-.blatt2{position:fixed;z-index:44;left:0;right:0;bottom:0;top:calc(env(safe-area-inset-top,0px) + 34px);display:flex;flex-direction:column;background:var(--surface,#131314);border-radius:28px 28px 0 0;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;box-shadow:0 -10px 36px rgba(0,0,0,.45);padding:0 16px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box;animation:blattAuf .3s cubic-bezier(.2,.8,.2,1);overflow:auto;overscroll-behavior:contain}
+.blatt2{position:fixed;z-index:44;left:0;right:0;bottom:0;top:calc(env(safe-area-inset-top,0px) + 34px);display:flex;flex-direction:column;background:var(--surface,#131314);border-radius:28px 28px 0 0;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;box-shadow:0 -10px 36px rgba(0,0,0,.45);padding:0 16px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box;animation:blattAuf .42s cubic-bezier(.32,.72,0,1);overflow:auto;overscroll-behavior:contain}
 .blatt2.tast{animation:none;bottom:auto;transition:transform .25s cubic-bezier(.2,.8,.2,1),height .25s cubic-bezier(.2,.8,.2,1)}
 .blatt2 .bl-kopf{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:8px;margin:0 -16px 4px;padding:22px 16px 8px;background:var(--surface,#131314)}
 .blatt2 .bl-griff{position:absolute;top:8px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:color-mix(in srgb,var(--on-surface) 28%,transparent)}
 .blatt2 .bl-kopf b{text-align:center;font-size:17px;font-weight:600}
 .blatt2 .bl-x{width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;color:var(--on-surface);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314))}
 .blatt2 .bl-x .ic{width:22px;height:22px}
-.blatt2 .bl-ok{justify-self:end;height:44px;border:0;border-radius:22px;padding:0 16px;background:var(--primary);color:var(--on-primary);font:inherit;font-size:16px;font-weight:650}
+
 .blatt2 .b2-in{display:flex;flex-direction:column;gap:12px;padding-top:4px}
 #dlg.blatt.tast,.blatt2.tast{box-shadow:0 240px 0 var(--surface,#131314),0 480px 0 var(--surface,#131314),0 720px 0 var(--surface,#131314)!important}   /* Fläche unter der durchsichtigen iPhone-Tastatur füllen (Max 17.12.2026) */
 #dlg.blatt.tast{border-radius:28px 28px 0 0!important;padding-bottom:12px!important;animation:none;transition:transform .25s cubic-bezier(.2,.8,.2,1),height .25s cubic-bezier(.2,.8,.2,1)}
@@ -282,7 +282,8 @@ html:has(#dlg.blatt:not([hidden])){overflow:hidden}
 #dlg.blatt .bl-kopf b{text-align:center;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dlg.blatt .bl-x{width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;color:var(--on-surface);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314))}
 #dlg.blatt .bl-x .ic{width:22px;height:22px}
-#dlg.blatt .bl-ok{justify-self:end;min-width:44px;height:44px;border:0;border-radius:22px;padding:0 16px;background:var(--primary);color:var(--on-primary);font:inherit;font-size:16px;font-weight:650}
+#dlg.blatt .bl-ok,.blatt2 .bl-ok{justify-self:end;min-width:44px;height:36px;margin:4px 0;border:0;border-radius:18px;padding:0 14px;background:color-mix(in srgb,var(--on-surface) 10%,transparent);color:var(--on-sv);font:inherit;font-size:15px;font-weight:650;transition:background .2s,color .2s}
+#dlg.blatt .bl-ok.bereit,.blatt2 .bl-ok{background:var(--primary);color:var(--on-primary)}   /* ruhig, erst farbig wenn gespeichert werden kann (Max 17.12.2026) */
 #dlg.blatt .bl-kopf>span:last-child{width:44px}
 #dlg.blatt>.db{padding-top:4px}
 #dlg.blatt>.da .bl-weg{display:none!important}#dlg.blatt>.da.bl-leer{display:none}
@@ -1708,7 +1709,17 @@ function dlgBlatt(){ const d=$("#dlg"); if(!d) return; d.classList.remove("tast"
   d.classList.toggle("blatt",ja); if(!ja) return; const h=d.querySelector(":scope>h2"); if(!h||d.querySelector(":scope>.bl-kopf")) return;
   const haupt=dlgHaupt();
   h.insertAdjacentHTML("beforebegin",`<div class="bl-kopf"><span class="bl-griff"></span><button type="button" class="bl-x" data-act="cancel" aria-label="Schließen">${icon("close")}</button><b>${esc(h.textContent)}</b>${haupt?`<button type="button" class="bl-ok" data-act="dlgHaupt">${esc(haupt.textContent.trim())}</button>`:"<span></span>"}</div>`);
-  dlgBlattDa(); const da=d.querySelector(":scope>.da"); if(da&&!da._blBeob){ da._blBeob=new MutationObserver(()=>dlgBlattDa()); da._blBeob.observe(da,{childList:true}); } }
+  dlgBlattDa(); dlgBereit(); blattZiehen(d,()=>closeOverlays()); const da=d.querySelector(":scope>.da"); if(da&&!da._blBeob){ da._blBeob=new MutationObserver(()=>dlgBlattDa()); da._blBeob.observe(da,{childList:true}); } }
+function dlgBereit(){ const d=$("#dlg"), k=d&&d.querySelector(".bl-ok"); if(!k) return; const f=d.querySelector('.db input[type=text]:not([readonly]),.db input:not([type]),.db textarea'); k.classList.toggle("bereit",!f||!!String(f.value||"").trim()); }
+document.addEventListener("input",e=>{ if(e.target.closest&&e.target.closest("#dlg.blatt")) dlgBereit(); });
+/* Wischen zum Schließen (iPhone): Blatt folgt dem Finger am Kopf, federt zurück oder geht zu */
+function blattZiehen(el,zu){ const kopf=el.querySelector(".bl-kopf"); if(!kopf||kopf._zieh) return; kopf._zieh=1; let y0=0,t0=0,dy=0,an=false;
+  kopf.addEventListener("touchstart",e=>{ if(el.classList.contains("tast")||e.target.closest("button")) return; an=true; y0=e.touches[0].clientY; t0=Date.now(); dy=0; el.style.setProperty("transition","none","important"); },{passive:true});
+  kopf.addEventListener("touchmove",e=>{ if(!an) return; dy=e.touches[0].clientY-y0; const y=dy>0?dy:dy/6; el.style.setProperty("transform",`translate3d(0,${y}px,0)`,"important"); e.preventDefault(); },{passive:false});
+  kopf.addEventListener("touchend",()=>{ if(!an) return; an=false; const v=dy/Math.max(1,Date.now()-t0);
+    el.style.setProperty("transition","transform .32s cubic-bezier(.32,.72,0,1)","important");
+    if(dy>Math.min(160,el.offsetHeight*.3)||v>.6){ el.style.setProperty("transform","translate3d(0,110%,0)","important"); setTimeout(()=>{ el.style.removeProperty("transform"); el.style.removeProperty("transition"); zu(); },300); }
+    else { el.style.setProperty("transform","translate3d(0,0,0)","important"); setTimeout(()=>{ el.style.removeProperty("transform"); el.style.removeProperty("transition"); },340); } }); }
 function dlgBlattDa(){ const d=$("#dlg"), haupt=dlgHaupt(), k=d.querySelector(".bl-ok"); if(k&&haupt) k.textContent=haupt.textContent.trim();
   const da=d.querySelector(":scope>.da"); if(da){ const rest=[...da.querySelectorAll("button")].filter(b=>b!==haupt&&b.dataset.act!=="cancel"); da.classList.toggle("bl-leer",!rest.length); if(haupt) haupt.classList.add("bl-weg"); da.querySelectorAll('[data-act="cancel"]').forEach(b=>b.classList.add("bl-weg")); } }
 /* Kleines Menü direkt an einer Formularzeile (iPhone, wie Apples ⌃⌄-Menüs) – eigene Ebene über dem Blatt, Tippen daneben schließt nur das Menü */
@@ -1721,7 +1732,7 @@ function iosMenu(r,items){ document.querySelector(".ios-menu-w")?.remove(); cons
 function blatt2Auf(titel,html,okText,ok,abbr){ blatt2Zu(); const d=$("#dlg"); d.classList.add("hinten");
   const b=document.createElement("div"); b.className="blatt2"; b.setAttribute("role","dialog"); b.setAttribute("aria-label",titel);
   b.innerHTML=`<div class="bl-kopf"><span class="bl-griff"></span><button type="button" class="bl-x" data-b2="x" aria-label="Abbrechen">${icon("close")}</button><b>${esc(titel)}</b><button type="button" class="bl-ok" data-b2="ok">${esc(okText||"Fertig")}</button></div><div class="b2-in">${html}</div>`;
-  document.body.appendChild(b); b._ok=ok; b._abbr=abbr;
+  document.body.appendChild(b); b._ok=ok; b._abbr=abbr; blattZiehen(b,()=>{ blatt2Zu(); if(abbr) abbr(); });
   b.addEventListener("click",e=>{ const k=e.target.closest("[data-b2]"); if(!k) return; e.stopPropagation(); const f=k.dataset.b2==="ok"?b._ok:b._abbr; blatt2Zu(); if(f) f(); }); }
 function blatt2Zu(){ document.querySelectorAll(".blatt2").forEach(x=>x.remove()); $("#dlg")?.classList.remove("hinten"); }
 /* Tastatur auf dem iPhone (Max 17.12.2026: Blatt rutschte unter die Tastatur, Seite schob sich unter die Statusleiste):
@@ -1730,11 +1741,17 @@ let DLG_VOLL=0;
 function dlgVP(){ const d=document.querySelector(".blatt2")||$("#dlg"), vv=window.visualViewport; if(!d||!vv) return;
   const ae=document.activeElement, tippt=!!ae&&(ae.tagName==="TEXTAREA"||ae.tagName==="INPUT"||ae.isContentEditable)&&d.contains(ae);
   if(!tippt||!DLG_VOLL) DLG_VOLL=Math.max(vv.height,innerHeight); const auf=!d.hidden&&(d.classList.contains("blatt")||d.classList.contains("blatt2"))&&tippt&&vv.height<DLG_VOLL-120;
-  d.classList.toggle("tast",auf);
-  if(!auf){ ["top","bottom","height","max-height","transform"].forEach(k=>d.style.removeProperty(k)); return; }
+  const war=d.classList.contains("tast"), K=["top","bottom","height","max-height","transform","transition"];
+  if(!auf){ if(!war) return; const r0=d.getBoundingClientRect(); d.classList.remove("tast"); K.forEach(k=>d.style.removeProperty(k)); const r1=d.getBoundingClientRect();   /* zurück: von der Lage über der Tastatur weich nach unten */
+    d.style.setProperty("transition","none","important"); d.style.setProperty("transform",`translate3d(0,${Math.round(r0.top-r1.top)}px,0)`,"important"); void d.offsetHeight;
+    d.style.setProperty("transition","transform .3s cubic-bezier(.32,.72,0,1)","important"); d.style.setProperty("transform","translate3d(0,0,0)","important");
+    clearTimeout(d._trT); d._trT=setTimeout(()=>{ if(!d.classList.contains("tast")){ d.style.removeProperty("transition"); d.style.removeProperty("transform"); } },330); return; }
+  const r0=war?null:d.getBoundingClientRect(); d.classList.add("tast");
   const sat=typeof elioSat==="function"?elioSat():(()=>{ const m=document.createElement("div"); m.style.cssText="position:fixed;top:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px)"; document.body.appendChild(m); const v=parseFloat(getComputedStyle(m).paddingTop)||0; m.remove(); return v; })();
   const abst=Math.round(sat+8), oben=Math.round(vv.offsetTop||0);
   d.style.setProperty("top","0px","important"); d.style.setProperty("bottom","auto","important"); d.style.setProperty("max-height","none","important");
+  if(r0){ d.style.setProperty("transition","none","important"); d.style.setProperty("height",Math.round(r0.height)+"px","important"); d.style.setProperty("transform",`translate3d(0,${Math.round(r0.top)}px,0)`,"important"); void d.offsetHeight; }   /* rein: von der alten Lage aus gleiten */
+  d.style.setProperty("transition","transform .3s cubic-bezier(.32,.72,0,1),height .3s cubic-bezier(.32,.72,0,1)","important");
   d.style.setProperty("height",Math.round(vv.height-abst)+"px","important"); d.style.setProperty("transform",`translate3d(0,${oben+abst}px,0)`,"important");
   if(ae&&ae.scrollIntoView) setTimeout(()=>ae.scrollIntoView({block:"nearest"}),60); }
 if(window.visualViewport){ visualViewport.addEventListener("resize",dlgVP); visualViewport.addEventListener("scroll",dlgVP); }
