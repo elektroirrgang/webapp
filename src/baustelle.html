@@ -2348,7 +2348,7 @@ function baustellenListe(){
 function startView(){
   if(!live("baustellen").length) return `<div class="empty">${icon("baustelle")}<h2>Noch keine Baustellen</h2><p>Lege mit „Baustelle“ die erste an. Danach schreibt jeder am Ende des Tages kurz rein, was der Stand ist – der Nächste ist sofort im Bild.</p></div>`;
   const n=s=>live("baustellen").filter(b=>(b.status||"aktiv")===s).length;
-  return `<div class="narrow">${searchBar("Baustelle, Kunde, Ort")}
+  return `<div class="narrow ios-liste">${searchBar("Baustelle, Kunde, Ort")}
     <div class="chips filt"><button class="chip" data-act="filter" data-v="alle" aria-pressed="${META.filter==="alle"}">Alle (${live("baustellen").length})</button><button class="chip" data-act="filter" data-v="kunden" aria-pressed="${META.filter==="kunden"}">${icon("firma")}Kunden</button>${STATUS.map(([v,t])=>`<button class="chip" data-act="filter" data-v="${v}" aria-pressed="${META.filter===v}"><i class="bs-dot ${v}"></i>${t} (${n(v)})</button>`).join("")}</div>
     ${vgMeineKarte()}<div id="res">${baustellenListe()}</div></div>`;
 }
@@ -2590,7 +2590,11 @@ function nKarte(n){
   return `<button class="nk${n.board?" nk-board":""}" data-act="nOeffnen" data-id="${esc(n.id)}">${n.titel?`<b class="nk-h">${esc(n.titel)}</b>`:""}${teile.join("")||(!n.titel?`<p class="nk-t leer">Leere Notiz</p>`:"")}
     <span class="nk-fuss"><span class="nk-s" title="${esc(SICHT_TXT[n.sicht||"privat"])}">${icon(SICHT_IC[n.sicht||"privat"])}${esc(meine?sichtText(n):vonText(n))}</span>${nPins().includes(n.id)?`<span class="nk-b">${icon("pin")}Angepinnt</span>`:""}${n.board?`<span class="nk-b">${icon("board")}Whiteboard</span>`:""}${bs?`<span class="nk-b">${icon("baustelle")}${esc(bs.name)}</span>`:""}<span class="nk-w">${esc(wann(n.updated))}</span></span></button>`;
 }
-const nGrid=L=>`<div class="ngrid">${L.map(nKarte).join("")}</div>`;
+/* iPhone (Max 17.12.2026, „wie die Übersicht“): Notizen als graue Gruppe wie Apple-Notizen – Titel, darunter Datum · erste Zeile */
+function nZeileIos(n){ const t=nTitel(n), vor=(n.bloecke||[]).map(b=>String(b.text||"").trim()||((b.items||[]).filter(i=>String(i.t||"").trim()).map(i=>i.t).join(", "))).filter(x=>x&&x!==t).join(" ").replace(/\s+/g," ").trim();
+  const bs=n.baustelleId&&DB.baustellen.get(n.baustelleId);
+  return `<div class="kdl-z" role="button" tabindex="0" data-act="nOeffnen" data-id="${esc(n.id)}"><span class="av">${icon(n.board?"board":nPins().includes(n.id)?"pin":"notiz")}</span><span class="kdl-t"><b>${esc(t)}</b><small>${esc([wann(n.updated),vor||(bs&&bs.name)||(n.board?"Whiteboard":"")].filter(Boolean).join(" · "))}</small></span><span class="kdl-ch">${icon("chev")}</span></div>`; }
+const nGrid=L=>typeof kdListeIos==="function"&&kdListeIos()?`<div class="ios-grp kdl-g n-ios">${L.map(nZeileIos).join("")}</div>`:`<div class="ngrid">${L.map(nKarte).join("")}</div>`;
 /* Sortierung und Anzeige der Notizenliste (merkt sich das Gerät) */
 const N_SORT=[["geaendert","Zuletzt geändert","cal"],["erstellt","Zuletzt erstellt","add"],["titel","Titel A–Z","swapV"],["baustelle","Nach Baustelle","baustelle"]];
 const N_TYP=[["","Alles anzeigen","notes"],["notiz","Nur Notizen","notiz"],["board","Nur Whiteboards","board"]];

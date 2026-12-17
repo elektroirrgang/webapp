@@ -644,6 +644,8 @@ function vgBauAbschnitt(b){ const L=vgZuBau(b);
 /* „Meine Aufträge“: mir zugewiesen oder ich fahre zum Termin hin – solange nicht erledigt */
 function vgMeine(){ return vgAlle().filter(v=>!vgZu(v)&&(vgZustIch(v)||mitIch(v.s&&v.s.termin))); }
 function vgMeineKarte(){ const L=vgMeine(); if(!L.length) return "";
+  if(typeof kdListeIos==="function"&&kdListeIos()){ const td=x=>x.s&&x.s.termin&&x.s.termin.datum, zt=x=>td(x)?new Date(td(x)+"T12:00").toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"}).replace(".,","")+(x.s.termin.zeit?" "+x.s.termin.zeit:""):"";   /* iPhone wie Aufträge am Handy (Max 17.12.2026) */
+    return `<div class="vh vg-meine-ios"><p class="vh-k"><span>Meine Aufträge</span><span>${L.length}</span></p><div class="vh-g">${L.slice(0,3).map(x=>vgHZeile(x,zt(x))).join("")}${L.length>3?`<div class="vh-r" data-act="vgAlleMeine" role="button" tabindex="0"><span class="vh-t"><b>Alle meine Aufträge</b></span>${icon("chev")}</div>`:""}</div></div>`; }
   return `<div class="vg-meine"><div class="sec-row" style="margin-top:0"><div class="sec-lbl">Meine Aufträge · ${L.length}</div>${L.length>3?`<button class="btn-text" data-act="vgAlleMeine">Alle</button>`:""}</div>
     <div class="vg-l">${L.slice(0,3).map(v=>vgKarte(v,true)).join("")}</div></div>`; }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="vgAlleMeine"]'); if(!b) return; e.stopPropagation();
