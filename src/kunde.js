@@ -782,7 +782,7 @@ const kdIos=()=>typeof IOS_BLATT!=="undefined"&&IOS_BLATT&&typeof istHandy==="fu
 const KD_TEILE={anlagen:"Anlagen",baustellen:"Baustellen und Prüfungen",standorte:"Standorte",dokumente:"Dokumente und Fotos",verteiler:"Verteiler"};
 function kdSeiteIOS(r,kind,block,ss){ const T=kind==="kunden"?telefoneVon(r):(r.tel?[{art:"Telefon vor Ort",nr:r.tel}]:[]), adr=adrText(r), id=esc(r.id), chev=icon("chev");
   const teil=nav.teil&&KD_TEILE[nav.teil]?nav.teil:"";
-  if(teil){ const B=kdTeilHtml(r,kind,ss,teil); return `<div class="narrow kd-seite kdi kdi-teil"><h2 class="kdi-th">${esc(KD_TEILE[teil])}</h2>${B||`<p class="meta">Noch nichts erfasst.</p>`}</div>`; }
+  if(teil){ const B=kdTeilHtml(r,kind,ss,teil); return `<div class="narrow kd-seite kdi kdi-teil">${B||`<p class="meta">Noch nichts erfasst.</p>`}</div>`; }
   const tel=T.length&&T[0].nr.replace(/[^\d+]/g,""), nT=T.length+(kind==="kunden"?kontakteVon(r).reduce((n,x)=>n+telefoneVon(x).length,0):0), vor=kind==="kunden"&&!r.web?webVorschlag(r):"";
   const ak=(attr,ic,t,aus)=>`<${attr.startsWith("href")?"a":"button type=\"button\""} class="kdi-a${aus?" aus":""}" ${attr}>${icon(ic)}<span>${t}</span></${attr.startsWith("href")?"a":"button"}>`;
   const route=r.park_lat&&typeof parkRouteHref==="function"?parkRouteHref(r):adr?mapsHref(adr):"";
@@ -798,7 +798,8 @@ function kdSeiteIOS(r,kind,block,ss){ const T=kind==="kunden"?telefoneVon(r):(r.
   const zahl=n=>n?`<span class="kdi-n">${n}</span>`:`<span class="kdi-n leer">Noch nichts</span>`;
   const bs=live("baustellen").filter(b=>kind==="kunden"?b.kundeId===r.id:b.standortId===r.id).length+live("pruefungen").filter(p=>kind==="kunden"?p.kundeId===r.id:p.standortId===r.id).length;
   const doks=typeof dateienVon==="function"?dateienVon(kind,r.id).length:0, vt=kdTeilHtml(r,kind,ss,"verteiler"), anl=kdTeilHtml(r,kind,ss,"anlagen");
-  const zeile=(t,ic,farbe,n)=>`<button type="button" class="ios-r kdi-b" data-act="kdTeil" data-t="${t}" data-kind="${kind}" data-id="${id}"><span class="kdi-bs" style="background:${farbe}">${icon(ic)}</span><span>${esc(KD_TEILE[t])}</span>${n}${chev}</button>`;
+  const anId=(String(anl||"").match(/data-act="anAuf" data-id="([^"]*)"/)||[])[1];   /* Anlagen öffnen direkt die Anlagen-Seite (Max 17.12.2026) */
+  const zeile=(t,ic,farbe,n)=>`<button type="button" class="ios-r kdi-b" ${t==="anlagen"&&anId?`data-act="anAuf" data-id="${anId}"`:`data-act="kdTeil" data-t="${t}" data-kind="${kind}" data-id="${id}"`}><span class="kdi-bs">${icon(ic)}</span><span>${esc(KD_TEILE[t])}</span>${n}${chev}</button>`;
   const ber=[anl&&zeile("anlagen","anMasch","#6A4C93",""),zeile("baustellen","baustelle","#E08A00",zahl(bs)),kind==="kunden"?zeile("standorte","firma","#2E7D32",zahl(ss.length)):"",zeile("dokumente","doc","#C8102E",zahl(doks)),vt&&zeile("verteiler","vtKasten","#1565C0","")].filter(Boolean).join("");
   return `<div class="narrow kd-seite kdi">
     <div class="kdi-kopf"><span class="kdi-sym">${icon(kind==="kunden"?kdIc(r):"firma")}</span><h2>${esc(r.name||"Ohne Namen")}</h2>${art?`<p>${esc(art)}</p>`:""}${kdDarf(r)?`<button type="button" class="kdi-mehr" data-act="editLoc" aria-label="Bearbeiten" title="Bearbeiten">${icon("edit")}</button>`:""}</div>

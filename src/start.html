@@ -2137,6 +2137,7 @@ function render(){ profilAnwenden(); setTimeout(()=>{ if(typeof kalPaneKlasse===
   else if(nav.v==="about"){ title="Über"; body=aboutView(); }
   else if(VIEW_KIND[nav.v]){ const kind=VIEW_KIND[nav.v], r=DB[kind].get(nav.id); if(!r||r.deleted){ nav={v:"kunden"}; return render(); }
     title=r.name; sub=kind==="kunden"?"Kunde":(kundeOf(r.kundeId)||{}).name||""; body=kind==="kunden"?kundeView(r):standortView(r);
+    if(typeof kdIos==="function"&&kdIos()){ if(nav.teil&&KD_TEILE[nav.teil]){ title=KD_TEILE[nav.teil]; sub=r.name; } else { title=KIND_NAME[kind]; sub=""; } }   /* iPhone: Name steht groß im Kopf der Seite, nicht doppelt (Max 17.12.2026) */
     fab=null; }
   if(SY.state==="anmelden"&&!login) body=`<div class="robanner warn">${icon("sync")}<span>Du bist abgemeldet. Änderungen bleiben vorerst nur auf diesem Gerät.</span><button class="btn-text" data-act="relogin">Anmelden</button></div>`+body;
   /* 16.12.2026: Startseite nicht neu einsetzen, wenn sich nichts geändert hat (beim Öffnen kamen bis zu drei gleiche Durchgänge – am Android sichtbares Flackern) */
