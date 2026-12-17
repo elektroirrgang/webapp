@@ -477,7 +477,7 @@ function pdOk(){ const F=formVals(), z=k=>String(F[k]||"").trim(), num=k=>{ cons
   const w={h,nr,name,kat:z("pdKat"),ber:PD_ED.ber,te:num("pdTe"),kan:num("pdKan"),ma:num("pdMa"),kw:num("pdKw"),einheit:z("pdEinheit"),bild:z("pdBild"),notiz:z("pdNotiz"),nrn};
   if(!p){ const id=h&&nr?`${h}:${nr}`:`eigen:${uid()}`; if(pdAlle({mitAus:true}).some(x=>x.id===id||(h&&nr&&x.h===h&&pdKeyNr(x.nr)===pdKeyNr(nr)))){ toast("Dieses Produkt gibt es schon – bitte dort bearbeiten"); return; }
     pdSpeichern(id,r=>{ r.neu=true; r.p={...w}; Object.keys(r.p).forEach(k=>{ if(r.p[k]===""||(Array.isArray(r.p[k])&&!r.p[k].length)) delete r.p[k]; }); });
-    closeOverlays(); toast("Produkt angelegt – gilt in allen Apps"); go({v:"produkt",id}); return; }
+    closeOverlays(); toast("Produkt angelegt – gilt in allen Apps"); if(pdIos()) pdBlatt(id); else go({v:"produkt",id}); return; }
   if(p.eigenNeu){ pdSpeichern(p.id,r=>{ r.p={...(r.p||{}),...w}; if(r.p.mat) r.p.mat={...r.p.mat,name:w.name}; }); }
   else { const b=PD_ROH.find(x=>x.id===p.id)||{}, d={}; Object.keys(w).forEach(k=>{ const alt=k==="bild"?(p.eigen&&p.eigen.bild)||"":b[k]==null?"":b[k], neuW=w[k]; if(JSON.stringify(alt)!==JSON.stringify(neuW)&&!(neuW===""&&alt==="")) d[k]=neuW; });
     if(JSON.stringify(b.nrn||[])===JSON.stringify(nrn)) delete d.nrn; pdSpeichern(p.id,r=>{ r.d=d; }); }
@@ -523,7 +523,7 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.clo
   if(a==="pdWahlZur"&&PD_WAHL){ const z=PD_WAHL.zurueck; PD_WAHL=null; z(); return; } },true);
 
 /* ===== Produkte am iPhone (Max 17.12.2026): Produkt öffnet als Irrgang-Blatt; tippt man darin auf eine Variante/Alternative, wechselt nur der Inhalt ===== */
-const pdIos=()=>typeof kdListeIos==="function"&&kdListeIos();
+const pdIos=()=>(typeof kdListeIos==="function"&&kdListeIos())||(typeof IOS_BLATT!=="undefined"&&IOS_BLATT&&innerWidth<744&&typeof dialog==="function");   /* Übersicht und Baustelle (beide haben das Irrgang-Blatt) */
 function pdBlatt(id){ const p=pdVon(id); if(!p) return; const d=document.getElementById("dlg"), da=d&&!d.hidden&&d.querySelector(".pd-blatt");
   if(da){ da.innerHTML=produktView(p); const t=d.querySelector(".bl-kopf b"); if(t) t.textContent=p.name; const sc=d.querySelector(".db"); if(sc) sc.scrollTop=0; return; }
   dialog(p.name,`<div class="pd-blatt">${produktView(p)}</div>`,"",{blatt:true}); }

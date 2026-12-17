@@ -7,6 +7,7 @@ PFLICHT bei JEDER Auslieferung (tools/build.py bricht sonst ab): oben eine Zeile
 - Nach größeren Umbauten über mehrere Versionen: eine zusammenfassende Zeile, keine Einzelschritte.
 Keine Entwickler-Details (Dateinamen, Funktionsnamen). Format: `- Version · Datum · Titel | Erklärung in ein, zwei Sätzen` (Erklärung erscheint beim Antippen)
 
+- 1.97.623 · 17.12.2026 · Produkte am iPhone: Feinschliff | Das Wallbox-Bild zeigt jetzt Wallbox und Ladesäule komplett. „Alle löschen“ im Filter ist nicht mehr rot. Neu angelegte Produkte und Produkte in der Baustellen-App öffnen sich am iPhone ebenfalls als Blatt.
 - 1.97.622 · 17.12.2026 · Produkte am iPhone als Blatt | Ein Produkt öffnet sich jetzt als Blatt über der Liste, tippt man darin auf eine Variante, wechselt das Blatt zum anderen Produkt. Der Pfad oben ist weg, Sortieren und Filter sind graue Knöpfe, Überschriften wie „Wo verbaut“ klein und grau. Das Sortiment Wallboxen hat jetzt ein eigenes Bild.
 - 1.97.621 · 17.12.2026 · Bibliothek am iPhone: Liste und Kacheln | In der Liste stehen die Dateien jetzt in grauen Gruppen je Buchstabe wie bei Kontakte, jeweils einzeilig. Die Kacheln stehen zwei nebeneinander.
 - 1.97.620 · 17.12.2026 · Bibliothek am iPhone: Ordner, Filter und Ansicht | Im Ordner steht sein Name oben im Kopf mit Zurück-Pfeil, „Neuer Ordner“ und „Datei ablegen“ liegen hinter dem + unten rechts, die Ordner stehen zwei nebeneinander. Sortieren und Filtern öffnet ein Blatt mit Kundensuche. In Menüs ist die gewählte Ansicht grau statt rosa hinterlegt.
