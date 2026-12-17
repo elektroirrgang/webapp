@@ -3513,3 +3513,7 @@ html.hat-sbleiste::after{display:none!important}
 .ios-v0{display:flex;align-items:center;gap:10px}.ios-pkt{margin-left:auto;width:10px;height:10px;border-radius:50%}
 .ios-wahl[aria-pressed=true] .ios-pkt{background:var(--primary)}
 .ios-form .kal-firma-h,.ios-form .kal-eigen-h{margin:-12px 4px 0}
+.ios-an{cursor:text;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}.ios-an>span:first-child{color:var(--on-sv)}.ios-an input{flex:1;min-width:120px;border:0;background:none;color:var(--on-surface);font:inherit;font-size:17px;outline:none;padding:6px 0}
+.ios-marken{display:contents}.ios-marke{color:var(--primary);font-weight:600}
+.ios-pn{display:flex;flex-direction:column}.ios-pn small{font-size:13px;color:var(--on-sv)}.ios-mitl .ios-r{min-height:60px}
+.ios-v .ic{opacity:.6}
