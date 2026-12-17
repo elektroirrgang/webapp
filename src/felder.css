@@ -3986,12 +3986,9 @@ img.kd-logo{width:22px;height:22px;border-radius:50%;object-fit:cover;display:bl
 #dlg .bl-ok.kv-plus{background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314))!important;color:var(--on-surface)!important}
 .kdi-teil .kvb .kv-tag{margin:18px 6px 8px}.kdi-teil .kvb .kv-tag+.ios-grp{margin-top:0}.kdi-teil .kvb .kv-chips{margin-top:4px}
 /* Einstellungen am iPhone wie Apple (Max 17.12.2026, Variante B) */
-.konto-s.ein-ios .ein-such{display:flex;align-items:center;gap:8px;background:var(--blatt-grp,var(--sc));border-radius:14px;padding:0 12px;height:40px;color:var(--on-sv);margin:4px 0 6px}
-.konto-s.ein-ios .ein-such .ic{width:20px;height:20px;flex:none;opacity:.7}
-.konto-s.ein-ios .ein-such input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:16px;color:var(--on-surface);outline:0;padding:0}
 .konto-s.ein-ios .sec-lbl{color:var(--on-sv)!important;font-size:13px!important;font-weight:500!important;letter-spacing:0!important;text-transform:none!important;margin:22px 6px 6px!important}
 .konto-s.ein-ios .sec-lbl.ein-ohne{font-size:0!important;line-height:0;margin:22px 0 0!important;height:0;overflow:hidden}
-.konto-s.ein-ios .list{background:var(--blatt-grp,var(--sc))!important;border-radius:22px!important;overflow:hidden;gap:0!important;display:flex;flex-direction:column;padding:0!important;box-shadow:none!important;outline:0!important}
+.konto-s.ein-ios .list{background:var(--sc)!important;border-radius:22px!important;overflow:hidden;gap:0!important;display:flex;flex-direction:column;padding:0!important;box-shadow:none!important;outline:0!important}
 .konto-s.ein-ios .list>.li{background:none!important;border:0!important;border-radius:0!important;min-height:50px!important;padding:8px 14px!important;gap:14px!important;margin:0!important;box-shadow:none!important;outline:0!important;position:relative}
 .konto-s.ein-ios .list>.li+.li::before{content:"";position:absolute;left:60px;right:0;top:0;border-top:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
 .konto-s.ein-ios .list>.li>.av{width:32px!important;height:32px!important;min-width:32px;flex:none}
@@ -4001,4 +3998,6 @@ img.kd-logo{width:22px;height:22px;border-radius:50%;object-fit:cover;display:bl
 .konto-s.ein-ios .list>.li .lt .s{font-size:13px}
 .konto-s.ein-ios .list>.li>.ic:last-child{opacity:.45;width:20px;height:20px}
 .konto-s.ein-ios .ein-w{color:var(--on-sv);font-size:15px;margin-left:auto;white-space:nowrap}
-.konto-s.ein-ios .info-k{background:var(--blatt-grp,var(--sc))!important;border-radius:22px;margin-top:22px;outline:0!important;box-shadow:none!important}
+.konto-s.ein-ios .info-k{background:var(--sc)!important;border-radius:22px;margin-top:22px;outline:0!important;box-shadow:none!important}
+/* Suchleiste und Gruppenfarbe wie im Rest der App (Max 17.12.2026: „passt nicht zu dem anderen“) */
+.konto-s.ein-ios .ein-such{margin:8px 0 6px}
