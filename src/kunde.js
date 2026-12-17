@@ -930,7 +930,16 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 /* Kontaktliste am iPhone (Max 17.12.2026, Variante B) – gemeinsam für Übersicht und Baustelle */
 function kdListeIosHtml(ks,abc){ const G=[]; ks.forEach(k=>{ const b=abc?abcB(k.name):""; let g=G[G.length-1]; if(!g||g.b!==b){ g={b,L:[]}; G.push(g); } g.L.push(k); });
   const zeile=k=>{ const T=telefoneVon(k), tel=T[0]&&String(T[0].nr).replace(/[^\d+]/g,""), nT=T.length+kontakteVon(k).reduce((n,x)=>n+telefoneVon(x).length,0), kt=k.art==="kontakt";
-    const sub=kt?[T[0]&&T[0].nr,String(k.notiz||"").split("\n")[0]].filter(Boolean).join(" · "):[k.ort,k.kdnr&&`Kd.-Nr. ${k.kdnr}`].filter(Boolean).join(" · ");
+    const sub=kt?[T[0]&&T[0].nr,String(k.notiz||"").split("\n")[0]].filter(Boolean).join(" · "):[k.ort,k.eigen?"Eigene Firma":k.kdnr&&`Kd.-Nr. ${k.kdnr}`].filter(Boolean).join(" · ");
     const rechts=kt&&tel?(nT>1?`<button type="button" class="kdl-tel" data-act="kdAnruf" data-kind="kunden" data-r="${esc(k.id)}" aria-label="Anrufen">${icon("phone")}</button>`:`<a class="kdl-tel" href="tel:${esc(tel)}" aria-label="Anrufen">${icon("phone")}</a>`):`<span class="kdl-ch">${icon("chev")}</span>`;
     return `<div class="kdl-z" role="button" tabindex="0" data-act="nav" data-v="kunde" data-id="${esc(k.id)}"><span class="av">${kdSym(k)}</span><span class="kdl-t"><b>${esc(k.name)}</b>${sub?`<small>${esc(sub)}</small>`:""}</span>${rechts}</div>`; };
   return `<div class="kdl">${G.map(g=>`${g.b?`<p class="sup ios-k">${esc(g.b)}</p>`:""}<div class="ios-grp kdl-g">${g.L.map(zeile).join("")}</div>`).join("")}</div>`; }
+
+/* Eigene Firma als Kunde (Max 17.12.2026): Elektro Irrgang selbst auswählbar – für E-Checks und Arbeiten im eigenen Betrieb und zum Testen.
+   Feste ID, ohne Kundennummer; einmal angelegt (wie die Firmengeräte), beim Abgleich gewinnt die Fassung in SharePoint. */
+const KD_FIRMA_ID="kd-eigene-firma";
+function kdFirmaSeed(){ try{ if(typeof DB==="undefined"||!DB.kunden||DB.kunden.has(KD_FIRMA_ID)||(typeof META!=="undefined"&&META.kdFirma)||typeof saveRec!=="function") return;
+  const r=saveRec("kunden",{id:KD_FIRMA_ID,name:"Elektro Irrgang",art:"gewerbe",eigen:true,strasse:"Hahner Weg 2",plz:"51545",ort:"Waldbröl",tel:"+49 2291 4878",
+    telefone:[{art:"Zentrale",nr:"+49 2291 4878"},{art:"Fax",nr:"+49 2291 800718"}],mail:"info@elektro-irrgang.de",web:"elektro-irrgang.de",logo:"../brand/firma-avatar.png",
+    notiz:"Unsere eigene Firma – für Prüfungen und Arbeiten im eigenen Betrieb und zum Testen. Hat keine Kundennummer."},true);
+  r.created=r.updated=1; if(typeof dbPut==="function") dbPut("kunden",r); META.kdFirma=1; if(typeof metaSave==="function") metaSave(); }catch(e){ console.warn("Eigene Firma",e); } }
