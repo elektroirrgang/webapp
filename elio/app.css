@@ -244,8 +244,8 @@ body.has-nav .fab{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 #dlg.blatt>h2{display:none}
 .ios-menu-w{position:fixed;inset:0;z-index:48}.ios-menu-w .ios-menu{position:fixed;min-width:220px;max-width:300px;z-index:49;display:flex;flex-direction:column}
 .ios-menu .mi{display:flex;align-items:center;gap:10px}.ios-menu .mi.an{background:color-mix(in srgb,var(--on-surface) 10%,transparent)}.ios-menu .kal-wd{width:12px;height:12px;border-radius:50%;flex:none}
-#dlg.blatt.hinten:not(.tast){transform:translateY(-4px) scale(.94)!important;filter:brightness(.6);transition:transform .3s cubic-bezier(.2,.8,.2,1),filter .3s}
-.blatt2{position:fixed;z-index:44;left:0;right:0;bottom:0;top:calc(env(safe-area-inset-top,0px) + 22px);display:flex;flex-direction:column;background:var(--surface,#131314);border-radius:28px 28px 0 0;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;box-shadow:0 -10px 36px rgba(0,0,0,.45);padding:0 16px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box;animation:blattAuf .3s cubic-bezier(.2,.8,.2,1);overflow:auto;overscroll-behavior:contain}
+#dlg.blatt.hinten:not(.tast){transform:translateY(-2px) scale(.93)!important;transform-origin:50% 0;filter:brightness(.6);transition:transform .3s cubic-bezier(.2,.8,.2,1),filter .3s}
+.blatt2{position:fixed;z-index:44;left:0;right:0;bottom:0;top:calc(env(safe-area-inset-top,0px) + 34px);display:flex;flex-direction:column;background:var(--surface,#131314);border-radius:28px 28px 0 0;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;box-shadow:0 -10px 36px rgba(0,0,0,.45);padding:0 16px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box;animation:blattAuf .3s cubic-bezier(.2,.8,.2,1);overflow:auto;overscroll-behavior:contain}
 .blatt2.tast{animation:none;bottom:auto;transition:transform .25s cubic-bezier(.2,.8,.2,1),height .25s cubic-bezier(.2,.8,.2,1)}
 .blatt2 .bl-kopf{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:8px;margin:0 -16px 4px;padding:22px 16px 8px;background:var(--surface,#131314)}
 .blatt2 .bl-griff{position:absolute;top:8px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:color-mix(in srgb,var(--on-surface) 28%,transparent)}
@@ -254,6 +254,7 @@ body.has-nav .fab{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .blatt2 .bl-x .ic{width:22px;height:22px}
 .blatt2 .bl-ok{justify-self:end;height:44px;border:0;border-radius:22px;padding:0 16px;background:var(--primary);color:var(--on-primary);font:inherit;font-size:16px;font-weight:650}
 .blatt2 .b2-in{display:flex;flex-direction:column;gap:12px;padding-top:4px}
+#dlg.blatt.tast,.blatt2.tast{box-shadow:0 240px 0 var(--surface,#131314),0 480px 0 var(--surface,#131314),0 720px 0 var(--surface,#131314)!important}   /* Fläche unter der durchsichtigen iPhone-Tastatur füllen (Max 17.12.2026) */
 #dlg.blatt.tast{border-radius:28px 28px 0 0!important;padding-bottom:12px!important;animation:none;transition:transform .25s cubic-bezier(.2,.8,.2,1),height .25s cubic-bezier(.2,.8,.2,1)}
 html:has(#dlg.blatt:not([hidden])){overflow:hidden}
 #dlg.blatt .bl-kopf{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:8px;margin:0 -16px 4px;padding:22px 16px 8px;background:var(--surface,#131314)}
