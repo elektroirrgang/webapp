@@ -3688,3 +3688,20 @@ html:has(#sc.sc-ios)::after,html:has(#sc.sc-ios) #sbleiste{opacity:0!important}
 .af-dchip{position:relative;overflow:hidden;cursor:pointer}.af-dchip input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;-webkit-appearance:none;appearance:none}
 .af-rk.hoert{background:var(--primary)!important;color:var(--on-primary,#fff);animation:afHoert 1.2s ease-in-out infinite}
 @keyframes afHoert{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 45%,transparent)}50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--primary) 0%,transparent)}}
+/* Material sagen / Zettel als eigenes Blatt (Max 17.12.2026) */
+.af-sp{display:flex;flex-direction:column;gap:14px}
+.af-sp-mic{display:flex;flex-direction:column;align-items:center;gap:14px;margin:18px 0 10px}
+.af-sp-kreis{width:96px;height:96px;border-radius:50%;border:0;background:var(--primary);color:var(--on-primary,#fff);display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 12px color-mix(in srgb,var(--primary) 12%,transparent)}
+.af-sp-kreis .ic{width:40px;height:40px}
+.af-sp-kreis:not(.an){background:var(--blatt-grp);color:var(--primary);box-shadow:none;outline:1px solid color-mix(in srgb,var(--on-surface) 8%,transparent)}
+.af-sp-kreis.an{animation:afSpPuls 1.6s ease-in-out infinite}
+@keyframes afSpPuls{0%,100%{box-shadow:0 0 0 10px color-mix(in srgb,var(--primary) 16%,transparent),0 0 0 22px color-mix(in srgb,var(--primary) 7%,transparent)}50%{box-shadow:0 0 0 16px color-mix(in srgb,var(--primary) 12%,transparent),0 0 0 32px color-mix(in srgb,var(--primary) 4%,transparent)}}
+.af-sp-st{font-size:15px;font-weight:700;color:var(--primary);text-align:center;min-height:20px}.af-sp-st2{color:var(--on-sv);font-weight:600}
+.af-sp-txt{padding:14px 16px;font-size:16px;line-height:1.45}.af-sp-zw{color:var(--on-sv)}
+.af-sp .ios-k{margin:0 6px -8px;font-size:13px;color:var(--on-sv)}.af-sp .ios-fuss{margin:-6px 6px 0;font-size:13px;color:var(--on-sv)}
+.af-sp-foto{position:relative;height:190px;border-radius:18px;overflow:hidden;background:var(--blatt-grp);margin-top:4px}.af-sp-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.af-sp-neu{position:absolute;right:10px;bottom:10px;border:0;border-radius:10px;padding:7px 12px;background:var(--blatt-feld);color:var(--on-surface);font:inherit;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.af-sp-z{cursor:default}.af-sp-rm{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:var(--blatt-feld);color:var(--on-sv);display:grid;place-items:center;cursor:pointer;margin-left:4px}.af-sp-rm .ic{width:16px;height:16px}
+.af-sp .af-q{background:var(--blatt-feld)}.af-sp .af-th{background:var(--blatt-feld)}
+.af-sp-fuss{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+.blatt2.af-sp-b2 .bl-kopf .bl-ok:not(.bereit){background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314));color:var(--on-sv);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
