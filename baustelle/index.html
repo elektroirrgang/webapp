@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.573">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.574">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -5291,6 +5291,7 @@ html:has(#sc.sc-ios)::after,html:has(#sc.sc-ios) #sbleiste{opacity:0!important}
 .af-sp-mic{margin:4px 0 0}
 .af-sp .af-sp-pos .af-pos{padding-top:12px;padding-bottom:12px}
 .af-sp .af-q,.af-pos .af-q{font-size:13px;padding:4px 8px;min-width:0}.af-sp-rm{width:28px;height:28px}
+.snackbar{box-sizing:border-box}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
@@ -20038,11 +20039,21 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
       const ln=document.createElement("link"); ln.rel="stylesheet"; ln.href="/elio/zeichnen.css"; document.head.appendChild(ln); } }
   /* Snackbar (z. B. „Update verfügbar“) darf den Elio-Knopf und das System-„+“ nicht verdecken (Max 10.12.2026): liegt sie über dem Knopf, rückt sie darüber –
      wie beim System-„+“ (has-fab). Gilt für Handy, iPad und PC; ohne sichtbaren Knopf greift wieder die normale Position. */
-  function elioSnackPlatz(){ const t=document.getElementById("toast"); if(!t) return; t.style.removeProperty("bottom"); if(t.hidden) return;
-    const a=t.getBoundingClientRect(); let oben=Infinity;
-    document.querySelectorAll("#elio-root .elio-fab, #fab, .fab").forEach(f=>{ if(!f.getClientRects().length||getComputedStyle(f).visibility==="hidden") return; const b=f.getBoundingClientRect();
-      if(a.left<b.right&&a.right>b.left&&a.bottom>b.top-8) oben=Math.min(oben,b.top); });
-    if(oben<Infinity) t.style.setProperty("bottom",Math.round(innerHeight-oben+12)+"px","important"); }
+  /* Leiste unten (Max 17.12.2026, Variante B): steht auf gleicher Höhe wie der schwebende Knopf rechts (Elio bzw. System-„+“), genauso hoch,
+     und reicht vom linken Rand bis kurz vor den Knopf – nichts wird verdeckt, nichts verschiebt sich. Ohne Knopf: Handy über dem Dock wie bisher,
+     am PC/iPad unten rechts an der Stelle, wo sonst der Knopf sitzt. */
+  const SNACK_P=["bottom","left","right","top","width","max-width","min-height","transform","margin","border-radius","padding"];
+  function elioSnackPlatz(){ const t=document.getElementById("toast"); if(!t) return; SNACK_P.forEach(k=>t.style.removeProperty(k)); if(t.hidden) return;
+    const W=innerWidth, H=innerHeight, set=(k,v)=>t.style.setProperty(k,v,"important"); let f=null;
+    document.querySelectorAll("#elio-root .elio-fab, #fab, .fab").forEach(x=>{ if(!x.getClientRects().length) return; const cs=getComputedStyle(x); if(cs.visibility==="hidden"||cs.display==="none"||+cs.opacity===0) return;
+      const b=x.getBoundingClientRect(); if(b.width<20||b.left<W/2||b.top>H||b.bottom<H*.5) return; if(!f||b.bottom>f.bottom) f=b; });
+    /* linker Rand: am PC neben der Seitenleiste, sonst Sicherheitsabstand */
+    const nav=document.querySelector("nav.navbar"), nb=nav&&nav.getClientRects().length?nav.getBoundingClientRect():null, seite=nb&&nb.left<40&&nb.height>H*.5&&nb.width<420?nb.right:0, li=Math.max(16,seite+16);
+    set("margin","0"); set("transform","none"); set("top","auto");
+    if(f){ const r=W-f.left+12, breit=W>=744?Math.max(li,f.left-12-640):li;
+      set("bottom",Math.round(H-f.bottom)+"px"); set("right",Math.round(r)+"px"); set("left",Math.round(breit)+"px"); set("width","auto"); set("max-width","none");
+      set("min-height",Math.round(f.height)+"px"); set("padding","6px 8px 6px 16px"); set("border-radius",Math.min(18,Math.round(f.height/3.2))+"px"); return; }
+    if(W>=744){ set("right","24px"); set("left","auto"); set("bottom","24px"); set("width","max-content"); set("max-width",Math.min(560,W-li-24)+"px"); } }
   window.elioSnackPlatz=elioSnackPlatz;
   (function(){ const los=()=>{ const t=document.getElementById("toast"); if(!t) return;
       new MutationObserver(()=>requestAnimationFrame(elioSnackPlatz)).observe(t,{attributes:true,attributeFilter:["hidden","class"],childList:true}); elioSnackPlatz(); };
@@ -20237,7 +20248,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.573 · 17.12.2026";
+const APP_VERSION="1.97.574 · 17.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};

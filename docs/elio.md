@@ -337,3 +337,5 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - 17.12.2026 (1.97.572): Material sagen: Elio antwortet beim Ordnen als JSON (`anfOrdnen`), kaputte Antworten ändern die Liste nicht (vorher „Output:“/„Die Eingabe: …“ als Positionen, Liste sprang); Abstände im Blatt.
 
 - 17.12.2026 (1.97.573): Labor → Benachrichtigungen → „Test ans Handy senden“ (`labTfDlg` in labor.js): PC schreibt test-<konto>.json in den Vorführ-Ordner der Firmen-Cloud, andere Geräte desselben Entwickler-Kontos prüfen alle 4 s (sichtbar) und zeigen Update-Leiste, Hinweis, Banner oben oder Systembenachrichtigung; Rückmeldung test-<konto>-ok.json.
+
+- 17.12.2026 (1.97.574): Leiste unten (Hinweise, „Update verfügbar“) nach Variante B (`elioSnackPlatz`): gleiche Höhe wie der schwebende Knopf rechts (Elio/System-„+“), genauso hoch, vom linken Rand (PC: neben der Seitenleiste, höchstens 640 px breit) bis kurz vor den Knopf. Ohne Knopf: Handy über dem Dock, PC/iPad unten rechts.
