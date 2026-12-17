@@ -3714,3 +3714,84 @@ html:has(#sc.sc-ios)::after,html:has(#sc.sc-ios) #sbleiste{opacity:0!important}
 .af-sp .af-sp-pos .af-pos{padding-top:12px;padding-bottom:12px}
 .af-sp .af-q,.af-pos .af-q{font-size:13px;padding:4px 8px;min-width:0}.af-sp-rm{width:28px;height:28px}
 .snackbar{box-sizing:border-box}
+/* Alte Formulare als Irrgang-Blatt (iPhone, blattAuto in start.html, Max 17.12.2026) */
+#dlg.blatt.ios-auto .ios-stapel{display:flex!important;flex-direction:column;gap:22px}
+#dlg.blatt.ios-auto .db>.ios-stapel{padding-top:0}
+#dlg.blatt.ios-auto .ios-stapel[hidden],#dlg.blatt.ios-auto .ios-agrp [hidden]{display:none!important}
+#dlg.blatt.ios-auto .ios-agrp{background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;margin:0!important}
+#dlg.blatt.ios-auto .ios-agrp:not(:has(>.tf:not([hidden]),>div:not([hidden])>.tf:not([hidden]),>div:not([hidden])>div:not([hidden])>.tf:not([hidden]),>.kd-tels)){display:none!important}
+#dlg.blatt.ios-auto .ios-agrp div:not(.tf):not(.kd-tel):not(.kd-tel-liste):not(.kd-tels):not([hidden]){display:contents}
+#dlg.blatt.ios-auto .ios-agrp .tf{position:relative;margin:0!important}
+#dlg.blatt.ios-auto .ios-agrp .tf::before,#dlg.blatt.ios-auto .ios-agrp .kd-tel::before,#dlg.blatt.ios-auto .ios-agrp .kd-tel-neu::before{content:"";position:absolute;left:16px;right:0;top:-1px;border-top:1px solid color-mix(in srgb,var(--on-surface) 10%,transparent);z-index:1}
+#dlg.blatt.ios-auto .ios-agrp .tf input,#dlg.blatt.ios-auto .ios-agrp .tf select,#dlg.blatt.ios-auto .ios-agrp .tf textarea{background:transparent!important;box-shadow:none!important;border-radius:0!important;height:60px;padding:26px 16px 8px!important;font-size:17px}
+#dlg.blatt.ios-auto .ios-agrp .tf textarea{height:auto;min-height:96px;padding-top:28px!important}
+#dlg.blatt.ios-auto .ios-agrp .tf label{left:16px!important;top:9px!important;padding:0;font-size:13px!important;line-height:16px;color:var(--on-sv)}
+#dlg.blatt.ios-auto .ios-agrp .tf :focus+label{color:var(--primary)}
+#dlg.blatt.ios-auto .ios-agrp .tf .arr{right:14px}
+#dlg.blatt.ios-auto .ios-agrp .kd-tels,#dlg.blatt.ios-auto .ios-agrp .kd-tel-liste{display:flex;flex-direction:column;gap:0}
+#dlg.blatt.ios-auto .ios-agrp .kd-tel{position:relative;grid-template-columns:120px minmax(0,1fr) 40px;gap:0;padding-right:6px}
+#dlg.blatt.ios-auto .ios-agrp .kd-tel .tf::before{display:none}
+#dlg.blatt.ios-auto .ios-agrp .kd-tel .kd-tel-art select{padding-right:30px!important}
+#dlg.blatt.ios-auto .ios-agrp .kd-tel-neu{position:relative;align-self:stretch;height:50px;border-radius:0;background:transparent;color:var(--primary);padding:0 16px;font-size:17px;font-weight:400}
+#dlg.blatt.ios-auto .db .lbl{font-size:13px!important;font-weight:400;color:var(--on-sv);margin:0 6px -14px!important;text-transform:none;letter-spacing:0}
+#dlg.blatt.ios-auto .db p.sup{font-size:13px;margin-left:6px!important;margin-right:6px!important}
+#dlg.blatt.ios-auto .db .seg{max-width:none;min-height:44px;border:0;border-radius:22px;background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;padding:3px;gap:2px}
+#dlg.blatt.ios-auto .db .seg button{border:0;border-radius:19px;font-size:15px;font-weight:500}
+#dlg.blatt.ios-auto .db .seg button[aria-pressed="true"]{background:var(--blatt-feld);color:var(--on-surface);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+#dlg.blatt.ios-auto .db .list{background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px;overflow:hidden;display:block;margin-top:0!important}
+#dlg.blatt.ios-auto .db .list .li{background:transparent;min-height:56px;border-radius:0;margin:0}
+#dlg.blatt.ios-auto .db .list .li:first-child{border-top:0}
+#dlg.blatt.ios-auto .db .list .li+.li{border-top:1px solid color-mix(in srgb,var(--on-surface) 10%,transparent)}
+#dlg.blatt.ios-auto .db{padding-top:20px!important}
+#dlg.blatt.ios-auto .db .park-chips{display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:8px;background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px;padding:12px}
+#dlg.blatt.ios-auto .db .park-ch{width:auto!important;flex:none;background:var(--blatt-feld)}
+#dlg.blatt.ios-auto .db .park-ch[aria-pressed="true"]{background:var(--on-surface)}
+#dlg.blatt.ios-auto .db .kd-park,#dlg.blatt.ios-auto .db .kd-park-min:not([hidden]),#dlg.blatt.ios-auto .db .kd-artw,#dlg.blatt.ios-auto .db .kd-priv:not([hidden]){display:flex;flex-direction:column;gap:22px}
+/* Anrufen-Auswahl (iPhone-Blatt) */
+.an-wahl .ios-k{margin:0 6px -14px;font-size:13px;color:var(--on-sv)}
+.an-wahl .an-r{min-height:60px;text-decoration:none;color:var(--on-surface)}
+.an-wahl .an-r .ios-pn b{font-weight:400;font-size:17px}
+.an-wahl .an-ic{margin-left:auto;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--primary);color:var(--on-primary)}
+.an-wahl .an-ic .ic{width:20px;height:20px;fill:currentColor}
+#dlg.blatt.ios-auto .ios-agrp .tf select{padding-right:40px!important;text-overflow:ellipsis}
+#dlg.blatt.ios-auto .ios-agrp .tf input::placeholder,#dlg.blatt.ios-auto .ios-agrp .tf textarea::placeholder{opacity:.45}
+#dlg.blatt.ios-auto .db .kt-chips{display:flex;flex-wrap:wrap;gap:8px;background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px;padding:12px;margin:0!important}
+#dlg.blatt.ios-auto .db .kt-chips .chip{background:var(--blatt-feld);border:0}
+/* Auswahl wie „Darstellung“, „Start mit“, „Textgröße“: Liste mit Punkt statt Chips */
+#dlg.blatt .db .ein-chips{display:flex;flex-direction:column;gap:0;flex-wrap:nowrap;background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px;overflow:hidden;padding:0}
+#dlg.blatt .db .ein-chips .chip{position:relative;display:flex;align-items:center;justify-content:space-between;height:52px;min-height:52px;width:100%;margin:0;padding:0 16px;border:0;border-radius:0;background:transparent!important;color:var(--on-surface)!important;font-size:17px;font-weight:400;box-shadow:none}
+#dlg.blatt .db .ein-chips .chip+.chip::before{content:"";position:absolute;left:16px;right:0;top:0;border-top:1px solid color-mix(in srgb,var(--on-surface) 10%,transparent)}
+#dlg.blatt .db .ein-chips .chip::after{content:"";width:10px;height:10px;border-radius:50%}
+#dlg.blatt .db .ein-chips .chip[aria-pressed="true"]::after{background:var(--primary)}
+#dlg.blatt .db .ein-chips .chip .ic{display:none}
+#dlg.blatt .db>p.meta:first-child{margin:0 6px 12px!important;font-size:13px;color:var(--on-sv)}
+/* Chips (Farben, Rollen …) als Gruppe */
+#dlg.blatt.ios-auto .db .chips:not(.ein-chips){display:flex;flex-wrap:wrap;gap:8px;background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px;padding:12px;margin:0!important}
+#dlg.blatt.ios-auto .db .chips:not(.ein-chips) .chip:not([aria-pressed="true"]){background:var(--blatt-feld);border:0}
+/* „Notdienst Ja/Nein“ und ähnliche Zeilen */
+#dlg.blatt.ios-auto .db .vg-drw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:6px 6px 6px 16px;background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px;font-size:17px}
+#dlg.blatt.ios-auto .db .vg-drw .seg{max-width:220px;background:color-mix(in srgb,var(--on-surface) 7%,var(--blatt-grp));outline:0}
+/* Listen (Team heute …) als eine Gruppe */
+#dlg.blatt .db .ww-alle{gap:0;background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px;overflow:hidden}
+#dlg.blatt .db .ww-alle .ww-z{position:relative;background:transparent;border-radius:0;min-height:60px;padding:8px 16px}
+#dlg.blatt .db .ww-alle .ww-z+.ww-z::before{content:"";position:absolute;left:60px;right:0;top:0;border-top:1px solid color-mix(in srgb,var(--on-surface) 10%,transparent)}
+#dlg.blatt .db .ww-alle .ww-t b{font-size:16px;line-height:21px}#dlg.blatt .db .ww-alle .ww-t small{font-size:13px}
+/* Knöpfe unten im Blatt (ohne Haken oben): als ganze Zeilen wie bei Apple */
+#dlg.blatt>.da:not(.bl-leer){display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:8px 0 0}
+#dlg.blatt>.da:not(.bl-leer)>span{display:none}
+#dlg.blatt>.da:not(.bl-leer)>button:not(.bl-weg){width:100%;height:50px;margin:0;border-radius:25px;justify-content:center;background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;font-size:17px;font-weight:600;color:var(--primary)}
+#dlg.blatt>.da:not(.bl-leer)>button.danger{color:var(--err)}
+.sh-ios .lst-ic2{flex:none;display:grid;place-items:center;width:28px;color:var(--on-sv)}.sh-ios .lst-ic2 .ic{width:22px;height:22px}
+#dlg.blatt.ios-auto .ios-agrp .tf textarea.bes-pkta{min-height:320px}
+#dlg.blatt.ios-auto>.db{display:flex;flex-direction:column;gap:22px}
+#dlg.blatt.ios-auto>.db>*{margin-top:0;margin-bottom:0}
+#dlg.blatt .db .list .li{border-radius:0!important;margin:0!important;background:transparent!important;box-shadow:none!important}
+#dlg.blatt.ios-auto .db .sec-lbl{font-size:13px!important;font-weight:400;color:var(--on-sv)!important;margin:0 6px -14px!important;text-transform:none;letter-spacing:0}
+/* Mein Status heute */
+#dlg.blatt .db .st-wahl{display:flex;flex-direction:column;gap:0;background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px;overflow:hidden}
+#dlg.blatt .db .st-wahl .st-opt{position:relative;border-radius:0;margin:0;background:transparent;min-height:56px;padding:8px 16px}
+#dlg.blatt .db .st-wahl .st-opt+.st-opt::before{content:"";position:absolute;left:44px;right:0;top:0;border-top:1px solid color-mix(in srgb,var(--on-surface) 10%,transparent)}
+#dlg.blatt .db .st-wahl .st-opt[aria-pressed="true"]{background:color-mix(in srgb,var(--on-surface) 8%,var(--blatt-grp));color:var(--on-surface)}
+#dlg.blatt .db .st-abmelden{width:100%;height:50px;border-radius:25px;justify-content:center;background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;color:var(--primary);font-size:17px}
+#dlg.blatt .db .list{border-radius:22px!important;overflow:hidden!important;background:var(--blatt-grp)!important;gap:0!important}
+#dlg.blatt .db .list .li+.li{border-top:1px solid color-mix(in srgb,var(--on-surface) 10%,transparent)!important}

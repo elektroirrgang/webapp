@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.574">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.575">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -1498,6 +1498,50 @@ body.n-modus input,body.n-modus textarea{-webkit-user-select:text;user-select:te
 .tb-kopf.pc{flex:1;align-self:stretch;display:flex;align-items:center;padding-right:12px}
 .tb-kopf:not(.pc){padding:2px 0 10px}
 body.kopf-oben .edk-platz{display:none!important}
+/* iPhone-Blatt (wie Elio) */
+#dlg.blatt{left:0!important;right:0;top:calc(env(safe-area-inset-top,0px) + 44px)!important;bottom:0;height:auto!important;overscroll-behavior:contain;transform:none!important;width:100%!important;max-width:none!important;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px)!important;border-radius:28px 28px 0 0!important;padding:0 16px calc(16px + max(env(safe-area-inset-bottom,0px),var(--tast,0px)))!important;background:var(--surface,#131314)!important;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;box-shadow:0 -10px 36px rgba(0,0,0,.4)!important;animation:blattAuf .42s cubic-bezier(.32,.72,0,1)}
+@keyframes blattAuf{from{transform:translateY(100%)}to{transform:none}}
+#dlg.blatt>h2{display:none}
+.blatt2-hg{position:fixed;inset:0;z-index:43;background:rgba(0,0,0,.45);animation:hgAuf .3s}@keyframes hgAuf{from{opacity:0}}
+body:has(#dlg.blatt:not([hidden])) #scrim.dim{background:rgba(0,0,0,.55)}
+.ios-menu-w{position:fixed;inset:0;z-index:48}.ios-menu-w .ios-menu{position:fixed;min-width:220px;max-width:300px;z-index:49;display:flex;flex-direction:column}
+.ios-menu .mi{display:flex;align-items:center;gap:10px}.ios-menu .mi.an{background:color-mix(in srgb,var(--on-surface) 10%,transparent)}.ios-menu .kal-wd{width:12px;height:12px;border-radius:50%;flex:none}
+#dlg.blatt.hinten:not(.tast){transform:translateY(-2px) scale(.93)!important;transform-origin:50% 0;filter:brightness(.6);transition:transform .3s cubic-bezier(.2,.8,.2,1),filter .3s}
+.blatt2{position:fixed;z-index:44;left:0;right:0;bottom:0;top:calc(env(safe-area-inset-top,0px) + 56px);display:flex;flex-direction:column;background:var(--surface,#131314);border-radius:28px 28px 0 0;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;box-shadow:0 -10px 36px rgba(0,0,0,.45);padding:0 16px calc(16px + max(env(safe-area-inset-bottom,0px),var(--tast,0px)));box-sizing:border-box;animation:blattAuf .42s cubic-bezier(.32,.72,0,1);overflow:auto;overscroll-behavior:contain}
+.blatt2.tast{animation:none;bottom:auto;transition:transform .25s cubic-bezier(.2,.8,.2,1),height .25s cubic-bezier(.2,.8,.2,1)}
+.blatt2 .bl-kopf{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;margin:0 -16px 4px;padding:22px 16px 8px;background:var(--surface,#131314)}
+.blatt2 .bl-griff{position:absolute;top:8px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:color-mix(in srgb,var(--on-surface) 28%,transparent)}
+.blatt2 .bl-kopf b{text-align:center;font-size:17px;font-weight:600}
+.blatt2 .bl-x{width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;color:var(--on-surface);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314))}
+.blatt2 .bl-x .ic{width:22px;height:22px}
+
+.blatt2 .b2-in{display:flex;flex-direction:column;gap:12px;padding-top:4px}
+#dlg.blatt.tast,.blatt2.tast{box-shadow:0 240px 0 var(--surface,#131314),0 480px 0 var(--surface,#131314),0 720px 0 var(--surface,#131314)!important}   /* Fläche unter der durchsichtigen iPhone-Tastatur füllen (Max 17.12.2026) */
+#dlg.blatt.tast{border-radius:28px 28px 0 0!important;padding-bottom:12px!important;animation:none;transition:transform .25s cubic-bezier(.2,.8,.2,1),height .25s cubic-bezier(.2,.8,.2,1)}
+html:has(#dlg.blatt:not([hidden])){overflow:hidden}
+/* wie bei Elio (Max 17.12.2026): Blatt endet unter der Statusleiste mit sichtbarem Abstand, Abdunklung geht bis ganz oben – Statusleisten-Streifen dann aus */
+html:has(#dlg.blatt:not([hidden]))::after,html:has(#dlg.blatt:not([hidden])) #sbleiste{opacity:0!important}
+#dlg.blatt .bl-kopf{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;margin:0 -16px 4px;padding:22px 16px 8px;background:var(--surface,#131314)}
+#dlg.blatt .bl-griff{position:absolute;top:8px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:color-mix(in srgb,var(--on-surface) 28%,transparent)}
+#dlg.blatt .bl-kopf b{text-align:center;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dlg.blatt .bl-x{width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;color:var(--on-surface);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314))}
+#dlg.blatt .bl-x .ic{width:22px;height:22px}
+#dlg.blatt .bl-ok,.blatt2 .bl-ok{justify-self:end;width:44px;height:44px;min-width:0;margin:0;border:0;border-radius:50%;padding:0;display:grid;place-items:center;background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314));color:var(--on-sv);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;transition:background .2s,color .2s}
+#dlg.blatt .bl-ok .ic,.blatt2 .bl-ok .ic{width:24px;height:24px}   /* Hauptknopf wie bei Apple: rund mit Haken (Max 17.12.2026) */
+#dlg.blatt .bl-ok.bereit,.blatt2 .bl-ok{background:var(--primary);color:var(--on-primary);outline:0}   /* ruhig, erst farbig wenn gespeichert werden kann (Max 17.12.2026) */
+#dlg.blatt .bl-kopf>span:last-child{width:44px}
+#dlg.blatt>.db{padding-top:4px}
+/* Kopf fest oben, nur der Inhalt scrollt – mit weichem Auslauf unter dem Kopf wie bei Elio (Max 17.12.2026) */
+#dlg.blatt:not([hidden]){display:flex!important}#dlg.blatt{flex-direction:column;overflow:hidden!important;padding-bottom:0!important}
+#dlg.blatt>.bl-kopf,.blatt2>.bl-kopf{position:relative!important;flex:none;margin-bottom:0!important}
+#dlg.blatt>.bl-kopf::after,.blatt2>.bl-kopf::after{content:"";position:absolute;left:0;right:0;top:100%;height:22px;background:linear-gradient(var(--surface,#131314),color-mix(in srgb,var(--surface,#131314) 60%,transparent) 45%,transparent);pointer-events:none;z-index:3}
+#dlg.blatt>.db{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:12px 16px calc(16px + max(env(safe-area-inset-bottom,0px),var(--tast,0px)))!important}
+#dlg.blatt>.da:not(.bl-leer){flex:none;margin:0 0 calc(8px + env(safe-area-inset-bottom,0px))!important}
+.blatt2{overflow:hidden!important;padding-bottom:0!important}
+.blatt2>.b2-in{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -16px;padding:12px 16px calc(16px + max(env(safe-area-inset-bottom,0px),var(--tast,0px)))!important}
+#dlg.blatt>.da .bl-weg{display:none!important}#dlg.blatt>.da.bl-leer{display:none}
+#dlg.blatt>.da{margin-top:16px;justify-content:flex-start}
+
 /* Farbwähler für alle Apps (src/farbwahl.js) – wie bei Claude, Flächen und Ring statt Rahmen, passt sich Hell/Dunkel an */
 #fwBg{position:fixed;inset:0;z-index:2147483610}
 .fw{position:fixed;z-index:2147483611;width:282px;box-sizing:border-box;padding:12px 14px 14px;border-radius:20px;background:var(--sc-high,#F1F3F4);color:var(--on-surface,#1B1B1F);
@@ -5292,6 +5336,87 @@ html:has(#sc.sc-ios)::after,html:has(#sc.sc-ios) #sbleiste{opacity:0!important}
 .af-sp .af-sp-pos .af-pos{padding-top:12px;padding-bottom:12px}
 .af-sp .af-q,.af-pos .af-q{font-size:13px;padding:4px 8px;min-width:0}.af-sp-rm{width:28px;height:28px}
 .snackbar{box-sizing:border-box}
+/* Alte Formulare als Irrgang-Blatt (iPhone, blattAuto in start.html, Max 17.12.2026) */
+#dlg.blatt.ios-auto .ios-stapel{display:flex!important;flex-direction:column;gap:22px}
+#dlg.blatt.ios-auto .db>.ios-stapel{padding-top:0}
+#dlg.blatt.ios-auto .ios-stapel[hidden],#dlg.blatt.ios-auto .ios-agrp [hidden]{display:none!important}
+#dlg.blatt.ios-auto .ios-agrp{background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;margin:0!important}
+#dlg.blatt.ios-auto .ios-agrp:not(:has(>.tf:not([hidden]),>div:not([hidden])>.tf:not([hidden]),>div:not([hidden])>div:not([hidden])>.tf:not([hidden]),>.kd-tels)){display:none!important}
+#dlg.blatt.ios-auto .ios-agrp div:not(.tf):not(.kd-tel):not(.kd-tel-liste):not(.kd-tels):not([hidden]){display:contents}
+#dlg.blatt.ios-auto .ios-agrp .tf{position:relative;margin:0!important}
+#dlg.blatt.ios-auto .ios-agrp .tf::before,#dlg.blatt.ios-auto .ios-agrp .kd-tel::before,#dlg.blatt.ios-auto .ios-agrp .kd-tel-neu::before{content:"";position:absolute;left:16px;right:0;top:-1px;border-top:1px solid color-mix(in srgb,var(--on-surface) 10%,transparent);z-index:1}
+#dlg.blatt.ios-auto .ios-agrp .tf input,#dlg.blatt.ios-auto .ios-agrp .tf select,#dlg.blatt.ios-auto .ios-agrp .tf textarea{background:transparent!important;box-shadow:none!important;border-radius:0!important;height:60px;padding:26px 16px 8px!important;font-size:17px}
+#dlg.blatt.ios-auto .ios-agrp .tf textarea{height:auto;min-height:96px;padding-top:28px!important}
+#dlg.blatt.ios-auto .ios-agrp .tf label{left:16px!important;top:9px!important;padding:0;font-size:13px!important;line-height:16px;color:var(--on-sv)}
+#dlg.blatt.ios-auto .ios-agrp .tf :focus+label{color:var(--primary)}
+#dlg.blatt.ios-auto .ios-agrp .tf .arr{right:14px}
+#dlg.blatt.ios-auto .ios-agrp .kd-tels,#dlg.blatt.ios-auto .ios-agrp .kd-tel-liste{display:flex;flex-direction:column;gap:0}
+#dlg.blatt.ios-auto .ios-agrp .kd-tel{position:relative;grid-template-columns:120px minmax(0,1fr) 40px;gap:0;padding-right:6px}
+#dlg.blatt.ios-auto .ios-agrp .kd-tel .tf::before{display:none}
+#dlg.blatt.ios-auto .ios-agrp .kd-tel .kd-tel-art select{padding-right:30px!important}
+#dlg.blatt.ios-auto .ios-agrp .kd-tel-neu{position:relative;align-self:stretch;height:50px;border-radius:0;background:transparent;color:var(--primary);padding:0 16px;font-size:17px;font-weight:400}
+#dlg.blatt.ios-auto .db .lbl{font-size:13px!important;font-weight:400;color:var(--on-sv);margin:0 6px -14px!important;text-transform:none;letter-spacing:0}
+#dlg.blatt.ios-auto .db p.sup{font-size:13px;margin-left:6px!important;margin-right:6px!important}
+#dlg.blatt.ios-auto .db .seg{max-width:none;min-height:44px;border:0;border-radius:22px;background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;padding:3px;gap:2px}
+#dlg.blatt.ios-auto .db .seg button{border:0;border-radius:19px;font-size:15px;font-weight:500}
+#dlg.blatt.ios-auto .db .seg button[aria-pressed="true"]{background:var(--blatt-feld);color:var(--on-surface);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+#dlg.blatt.ios-auto .db .list{background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px;overflow:hidden;display:block;margin-top:0!important}
+#dlg.blatt.ios-auto .db .list .li{background:transparent;min-height:56px;border-radius:0;margin:0}
+#dlg.blatt.ios-auto .db .list .li:first-child{border-top:0}
+#dlg.blatt.ios-auto .db .list .li+.li{border-top:1px solid color-mix(in srgb,var(--on-surface) 10%,transparent)}
+#dlg.blatt.ios-auto .db{padding-top:20px!important}
+#dlg.blatt.ios-auto .db .park-chips{display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:8px;background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px;padding:12px}
+#dlg.blatt.ios-auto .db .park-ch{width:auto!important;flex:none;background:var(--blatt-feld)}
+#dlg.blatt.ios-auto .db .park-ch[aria-pressed="true"]{background:var(--on-surface)}
+#dlg.blatt.ios-auto .db .kd-park,#dlg.blatt.ios-auto .db .kd-park-min:not([hidden]),#dlg.blatt.ios-auto .db .kd-artw,#dlg.blatt.ios-auto .db .kd-priv:not([hidden]){display:flex;flex-direction:column;gap:22px}
+/* Anrufen-Auswahl (iPhone-Blatt) */
+.an-wahl .ios-k{margin:0 6px -14px;font-size:13px;color:var(--on-sv)}
+.an-wahl .an-r{min-height:60px;text-decoration:none;color:var(--on-surface)}
+.an-wahl .an-r .ios-pn b{font-weight:400;font-size:17px}
+.an-wahl .an-ic{margin-left:auto;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--primary);color:var(--on-primary)}
+.an-wahl .an-ic .ic{width:20px;height:20px;fill:currentColor}
+#dlg.blatt.ios-auto .ios-agrp .tf select{padding-right:40px!important;text-overflow:ellipsis}
+#dlg.blatt.ios-auto .ios-agrp .tf input::placeholder,#dlg.blatt.ios-auto .ios-agrp .tf textarea::placeholder{opacity:.45}
+#dlg.blatt.ios-auto .db .kt-chips{display:flex;flex-wrap:wrap;gap:8px;background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px;padding:12px;margin:0!important}
+#dlg.blatt.ios-auto .db .kt-chips .chip{background:var(--blatt-feld);border:0}
+/* Auswahl wie „Darstellung“, „Start mit“, „Textgröße“: Liste mit Punkt statt Chips */
+#dlg.blatt .db .ein-chips{display:flex;flex-direction:column;gap:0;flex-wrap:nowrap;background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px;overflow:hidden;padding:0}
+#dlg.blatt .db .ein-chips .chip{position:relative;display:flex;align-items:center;justify-content:space-between;height:52px;min-height:52px;width:100%;margin:0;padding:0 16px;border:0;border-radius:0;background:transparent!important;color:var(--on-surface)!important;font-size:17px;font-weight:400;box-shadow:none}
+#dlg.blatt .db .ein-chips .chip+.chip::before{content:"";position:absolute;left:16px;right:0;top:0;border-top:1px solid color-mix(in srgb,var(--on-surface) 10%,transparent)}
+#dlg.blatt .db .ein-chips .chip::after{content:"";width:10px;height:10px;border-radius:50%}
+#dlg.blatt .db .ein-chips .chip[aria-pressed="true"]::after{background:var(--primary)}
+#dlg.blatt .db .ein-chips .chip .ic{display:none}
+#dlg.blatt .db>p.meta:first-child{margin:0 6px 12px!important;font-size:13px;color:var(--on-sv)}
+/* Chips (Farben, Rollen …) als Gruppe */
+#dlg.blatt.ios-auto .db .chips:not(.ein-chips){display:flex;flex-wrap:wrap;gap:8px;background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px;padding:12px;margin:0!important}
+#dlg.blatt.ios-auto .db .chips:not(.ein-chips) .chip:not([aria-pressed="true"]){background:var(--blatt-feld);border:0}
+/* „Notdienst Ja/Nein“ und ähnliche Zeilen */
+#dlg.blatt.ios-auto .db .vg-drw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:6px 6px 6px 16px;background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px;font-size:17px}
+#dlg.blatt.ios-auto .db .vg-drw .seg{max-width:220px;background:color-mix(in srgb,var(--on-surface) 7%,var(--blatt-grp));outline:0}
+/* Listen (Team heute …) als eine Gruppe */
+#dlg.blatt .db .ww-alle{gap:0;background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px;overflow:hidden}
+#dlg.blatt .db .ww-alle .ww-z{position:relative;background:transparent;border-radius:0;min-height:60px;padding:8px 16px}
+#dlg.blatt .db .ww-alle .ww-z+.ww-z::before{content:"";position:absolute;left:60px;right:0;top:0;border-top:1px solid color-mix(in srgb,var(--on-surface) 10%,transparent)}
+#dlg.blatt .db .ww-alle .ww-t b{font-size:16px;line-height:21px}#dlg.blatt .db .ww-alle .ww-t small{font-size:13px}
+/* Knöpfe unten im Blatt (ohne Haken oben): als ganze Zeilen wie bei Apple */
+#dlg.blatt>.da:not(.bl-leer){display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:8px 0 0}
+#dlg.blatt>.da:not(.bl-leer)>span{display:none}
+#dlg.blatt>.da:not(.bl-leer)>button:not(.bl-weg){width:100%;height:50px;margin:0;border-radius:25px;justify-content:center;background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;font-size:17px;font-weight:600;color:var(--primary)}
+#dlg.blatt>.da:not(.bl-leer)>button.danger{color:var(--err)}
+.sh-ios .lst-ic2{flex:none;display:grid;place-items:center;width:28px;color:var(--on-sv)}.sh-ios .lst-ic2 .ic{width:22px;height:22px}
+#dlg.blatt.ios-auto .ios-agrp .tf textarea.bes-pkta{min-height:320px}
+#dlg.blatt.ios-auto>.db{display:flex;flex-direction:column;gap:22px}
+#dlg.blatt.ios-auto>.db>*{margin-top:0;margin-bottom:0}
+#dlg.blatt .db .list .li{border-radius:0!important;margin:0!important;background:transparent!important;box-shadow:none!important}
+#dlg.blatt.ios-auto .db .sec-lbl{font-size:13px!important;font-weight:400;color:var(--on-sv)!important;margin:0 6px -14px!important;text-transform:none;letter-spacing:0}
+/* Mein Status heute */
+#dlg.blatt .db .st-wahl{display:flex;flex-direction:column;gap:0;background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;border-radius:22px;overflow:hidden}
+#dlg.blatt .db .st-wahl .st-opt{position:relative;border-radius:0;margin:0;background:transparent;min-height:56px;padding:8px 16px}
+#dlg.blatt .db .st-wahl .st-opt+.st-opt::before{content:"";position:absolute;left:44px;right:0;top:0;border-top:1px solid color-mix(in srgb,var(--on-surface) 10%,transparent)}
+#dlg.blatt .db .st-wahl .st-opt[aria-pressed="true"]{background:color-mix(in srgb,var(--on-surface) 8%,var(--blatt-grp));color:var(--on-surface)}
+#dlg.blatt .db .st-abmelden{width:100%;height:50px;border-radius:25px;justify-content:center;background:var(--blatt-grp);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;color:var(--primary);font-size:17px}
+#dlg.blatt .db .list{border-radius:22px!important;overflow:hidden!important;background:var(--blatt-grp)!important;gap:0!important}
+#dlg.blatt .db .list .li+.li{border-top:1px solid color-mix(in srgb,var(--on-surface) 10%,transparent)!important}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
@@ -8102,7 +8227,8 @@ function infoKarte(r,kind){
   const T=kind==="kunden"?telefoneVon(r):(r.tel?[{art:"Telefon vor Ort",nr:r.tel}]:[]);
   const adr=adrText(r), tel=T.length&&T[0].nr.replace(/[^\d+]/g,""), vorschlag=kind==="kunden"&&!r.web?webVorschlag(r):"";
   const qa=(href,ic,t,act)=>`<${href?`a href="${href}"${/^https/.test(href)?' target="_blank" rel="noopener"':""}`:`button type="button" data-act="${act}"`} class="qa"><span class="qa-ic">${icon(ic)}</span><span>${t}</span></${href?"a":"button"}>`;
-  const aktionen=[tel&&qa("tel:"+tel,"phone","Anrufen"),r.mail&&qa("mailto:"+r.mail,"mail","E-Mail"),(r.park_lat&&typeof parkRouteHref==="function"?qa(parkRouteHref(r),"route","Route"):adr&&qa(mapsHref(adr),"route","Route")),
+  const nT=T.length+(kind==="kunden"?kontakteVon(r).reduce((n,x)=>n+telefoneVon(x).length,0):0);
+  const aktionen=[tel&&(nT>1?`<button type="button" class="qa" data-act="kdAnruf" data-kind="${kind}" data-r="${esc(r.id)}"><span class="qa-ic">${icon("phone")}</span><span>Anrufen</span></button>`:qa("tel:"+tel,"phone","Anrufen")),r.mail&&qa("mailto:"+r.mail,"mail","E-Mail"),(r.park_lat&&typeof parkRouteHref==="function"?qa(parkRouteHref(r),"route","Route"):adr&&qa(mapsHref(adr),"route","Route")),
     kind==="kunden"&&(r.web?qa(webHref(r.web),"globe","Webseite"):kdArt(r)==="privat"?"":vorschlag?qa(webHref(vorschlag),"globe","Webseite"):canEdit(r)?qa("","search","Webseite suchen","webSuchen"):""),
     typeof nav!=="undefined"&&nav.id===r.id&&kdDarf(r)&&qa("","edit","Bearbeiten","editLoc")].filter(Boolean);
   /* Eckdaten nur zum Lesen – Anrufen, E-Mail, Route und Webseite gibt es oben als Knöpfe */
@@ -8511,10 +8637,18 @@ function adrNehmen(d,x){ if(!d||!x) return; const setz=(f,v)=>{ const i=d.queryS
   setz("strasse",x.strasse); setz("plz",x.plz); setz("ort",x.ort); clearTimeout(ADR.t);
   const s=d.querySelector('[data-f="strasse"]'); if(s&&!/\d/.test(x.strasse)){ s.focus(); s.setSelectionRange(s.value.length,s.value.length); } }
 
-/* Ansprechpartner mit mehreren Nummern: Antippen des Hörers fragt, welche */
-document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="ktAnruf"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
-  const r=DB[b.dataset.kind]&&DB[b.dataset.kind].get(b.dataset.r), x=r&&(r.kontakte||[]).find(y=>y.id===b.dataset.k); if(!x) return;
-  dialog(x.name||"Anrufen",listOf(telefoneVon(x).map(t=>`<a class="li" href="tel:${esc(t.nr.replace(/[^\d+]/g,""))}" style="text-decoration:none;color:inherit"><span class="av">${icon("phone")}</span><span class="lt"><span class="h">${esc(t.nr)}</span><span class="s">${esc(t.art)}</span></span>${icon("chev")}</a>`)),`<span style="flex:1"></span><button class="btn-text" data-act="cancel">Schließen</button>`); },true);
+/* Mehrere Nummern: Antippen von „Anrufen“ fragt, welche (Max 17.12.2026) – am iPhone als Irrgang-Blatt:
+   oben die Nummern des Kunden bzw. Ansprechpartners, darunter die der Ansprechpartner. Bei nur einer Nummer wird direkt gewählt. */
+function anrufWahl(titel,gruppen){ gruppen=gruppen.filter(g=>g.T.length); const nr=t=>esc(String(t.nr).replace(/[^\d+]/g,""));
+  if(typeof IOS_BLATT!=="undefined"&&IOS_BLATT&&typeof istHandy==="function"&&istHandy()){
+    dialog(titel,`<div class="fg1 ios-form an-wahl">${gruppen.map(g=>`${g.k?`<p class="sup ios-k">${esc(g.k)}</p>`:""}<div class="ios-grp">${g.T.map(t=>`<a class="ios-r an-r" href="tel:${nr(t)}"><span class="ios-pn"><small>${esc(t.art||"Telefon")}</small><b>${esc(t.nr)}</b></span><span class="an-ic">${icon("phone")}</span></a>`).join("")}</div>`).join("")}</div>`,`<button class="btn-text" data-act="cancel">Schließen</button>`,{blatt:true}); return; }
+  dialog(titel,gruppen.map(g=>`${g.k?`<div class="sec-lbl">${esc(g.k)}</div>`:""}${listOf(g.T.map(t=>`<a class="li" href="tel:${nr(t)}" style="text-decoration:none;color:inherit"><span class="av">${icon("phone")}</span><span class="lt"><span class="h">${esc(t.nr)}</span><span class="s">${esc(t.art||"Telefon")}</span></span>${icon("chev")}</a>`))}`).join(""),`<span style="flex:1"></span><button class="btn-text" data-act="cancel">Schließen</button>`); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="ktAnruf"],[data-act="kdAnruf"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
+  const r=DB[b.dataset.kind]&&DB[b.dataset.kind].get(b.dataset.r); if(!r) return;
+  if(b.dataset.act==="kdAnruf"){ const T=b.dataset.kind==="kunden"?telefoneVon(r):(r.tel?[{art:"Telefon vor Ort",nr:r.tel}]:[]);
+    const K=b.dataset.kind==="kunden"?kontakteVon(r).map(x=>({k:[x.name,x.rolle].filter(Boolean).join(" · ")||"Ansprechpartner",T:telefoneVon(x)})):[];
+    anrufWahl(r.name||"Anrufen",[{k:"",T},...K]); return; }
+  const x=(r.kontakte||[]).find(y=>y.id===b.dataset.k); if(x) anrufWahl(x.name||"Anrufen",[{k:x.rolle||"",T:telefoneVon(x)}]); },true);
 
 /* ===== Handy: höchstens 5 Reiter (04.11.2026) =====
    Wo Kunden UND Bibliothek Reiter sind und die Leiste sonst zu voll wird (Gebäudetechnik, Baustelle), gibt es auf dem Handy
@@ -20099,12 +20233,108 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
   document.addEventListener("visibilitychange", function(){ if(!document.hidden) lock(); });
 })();
 
-function closeOverlays(){ ["#menu","#dlg","#scrim"].forEach(s=>$(s).hidden=true); $("#scrim").classList.remove("dim"); $("#menuBtn").setAttribute("aria-expanded","false"); }
+function closeOverlays(){ if(typeof blatt2Zu==="function") blatt2Zu(); if(typeof blattSperre==="function") blattSperre(false); ["#menu","#dlg","#scrim"].forEach(s=>$(s).hidden=true); $("#scrim").classList.remove("dim"); $("#menuBtn").setAttribute("aria-expanded","false"); }
 function dialog(title,body,actions,opt){
   $("#dlg").classList.toggle("breit",!!(opt&&opt.breit)); $("#dlg").innerHTML=`<h2>${esc(title)}</h2><div class="db">${body}</div>${actions?`<div class="da">${actions}</div>`:""}`;
   $("#menu").hidden=true; $("#dlg").hidden=false; $("#scrim").hidden=false; $("#scrim").classList.add("dim");
-  const f=$("#dlg").querySelector("input:not([type=hidden])"); if(f&&!f.value) setTimeout(()=>f.focus(),50);
+  dlgBlatt(opt);
+  const f=$("#dlg").querySelector("input:not([type=hidden])"); if(f&&!f.value&&!$("#dlg").classList.contains("blatt")) setTimeout(()=>f.focus(),50);
 }
+const istHandy=()=>innerWidth<744;
+/* Irrgang-Blatt (iPhone): gemeinsam für Übersicht und Baustelle – tools/build.py setzt es am Platzhalter BLATT ein. */
+const blHandy=()=>typeof istHandy==="function"?istHandy():innerWidth<744;
+/* iPhone: Eingabefenster als Blatt von unten wie bei Elio (Max 17.12.2026) – Griff, rundes X links, Titel mittig, Hauptaktion rechts.
+   Kurze Rückfragen ohne Eingabefelder bleiben kleine Fenster in der Mitte. Der Knopf oben rechts löst den echten Knopf in .da aus. */
+const IOS_BLATT=/iPhone/.test(navigator.userAgent||"");
+function dlgHaupt(){ if($("#dlg").classList.contains("bl-nur")) return null; const B=[...document.querySelectorAll("#dlg>.da button")].filter(b=>b.dataset.act!=="cancel"&&!b.hidden&&b.style.display!=="none"); return B.filter(b=>!b.classList.contains("danger")).pop()||null; }
+function dlgBlatt(opt){ const d=$("#dlg"); if(!d) return; d.classList.remove("tast"); ["top","bottom","height","max-height","transform"].forEach(k=>d.style.removeProperty(k)); const db0=d.querySelector(":scope>.db"), nurText=!db0||![...db0.querySelectorAll("*")].some(e=>!e.matches("p,b,i,em,strong,small,br,span,a,code,q"));   /* Rückfrage = nur Text */
+  const ja=IOS_BLATT&&blHandy()&&!(opt&&opt.blatt===false)&&(!!(opt&&opt.blatt)||!!d.querySelector(".db input:not([type=hidden]):not([type=checkbox]),.db textarea")||!nurText);
+  d.classList.toggle("blatt",ja); d.classList.toggle("bl-nur",ja&&!(opt&&opt.blatt)&&!d.querySelector(".db input:not([type=hidden]):not([type=checkbox]),.db textarea")); blattSperre(ja); if(!ja){ d.classList.remove("ios-auto"); return; } const h=d.querySelector(":scope>h2"); if(!h||d.querySelector(":scope>.bl-kopf")) return;
+  const haupt=dlgHaupt();
+  h.insertAdjacentHTML("beforebegin",`<div class="bl-kopf"><span class="bl-griff"></span><button type="button" class="bl-x" data-act="cancel" aria-label="Schließen">${icon("close")}</button><b>${esc(h.textContent)}</b>${haupt?`<button type="button" class="bl-ok" data-act="dlgHaupt" aria-label="${esc(haupt.textContent.trim())}" title="${esc(haupt.textContent.trim())}">${icon("check")}</button>`:"<span></span>"}</div>`);
+  dlgBlattDa(); dlgBereit(); blattZiehen(d,()=>closeOverlays()); blattAuto(d); const da=d.querySelector(":scope>.da"); if(da&&!da._blBeob){ da._blBeob=new MutationObserver(()=>dlgBlattDa()); da._blBeob.observe(da,{childList:true}); } }
+/* Alte Formulare im Blatt automatisch als Irrgang-Blatt (Max 17.12.2026: „1–7 alle“): aufeinanderfolgende Felder werden zu einer Gruppe
+   (Dock-Fläche, Kontur, Trennlinien), Beschriftung klein oben, Listen als Gruppe, 22 pt zwischen Gruppen. Eigene iOS-Formulare (.ios-form/.ios-grp) bleiben unberührt.
+   Felder, die später dazukommen (z. B. „Weitere Nummer“, Kundenart umschalten), werden über einen Beobachter nachgezogen. */
+const BA_FELDIG=el=>el.nodeType===1&&(el.matches(".tf,.kd-tels")||(el.tagName==="DIV"&&!el.matches(".ios-agrp,.list,.seg,.lbl")&&el.children.length>0&&[...el.children].every(c=>c.matches(".tf,input[type=hidden]"))&&el.querySelector(".tf")));
+function blattAuto(d){ const db=d.querySelector(":scope>.db"); if(!db) return; if(db.querySelector(".ios-form,.ios-grp:not(.ios-agrp),.ios-haupt")){ d.classList.remove("ios-auto"); return; }
+  d.classList.add("ios-auto"); const lauf=()=>{ if(!d.classList.contains("ios-auto")||!d.classList.contains("blatt")) return; if(db._baBeob) db._baBeob.disconnect();
+    db.querySelectorAll(".ios-agrp").forEach(g=>{ if([...g.children].some(c=>!BA_FELDIG(c)&&!c.matches("input[type=hidden]"))) g.replaceWith(...g.children); });
+    const eltern=new Set([db,...db.querySelectorAll("div")].filter(e=>!e.closest(".ios-agrp,.kd-tels")&&!BA_FELDIG(e)&&[...e.children].some(BA_FELDIG)));
+    eltern.forEach(e=>{ let run=[]; const zu=()=>{ if(run.length){ const g=document.createElement("div"); g.className="ios-agrp"; run[0].before(g); run.forEach(x=>g.appendChild(x)); } run=[]; };
+      [...e.children].forEach(c=>{ if(BA_FELDIG(c)) run.push(c); else if(!(c.matches("input[type=hidden]")&&run.length)) zu(); }); zu(); e.classList.add("ios-stapel"); });
+    if(db._baBeob) db._baBeob.observe(db,{childList:true,subtree:true}); };
+  lauf(); if(!db._baBeob){ let t=0; db._baBeob=new MutationObserver(()=>{ clearTimeout(t); t=setTimeout(lauf,0); }); db._baBeob.observe(db,{childList:true,subtree:true}); } }
+function dlgBereit(){ const d=$("#dlg"), k=d&&d.querySelector(".bl-ok"); if(!k) return; const f=d.querySelector('.db input[type=text]:not([readonly]),.db input:not([type]),.db textarea'); k.classList.toggle("bereit",!f||!!String(f.value||"").trim()); }
+document.addEventListener("input",e=>{ if(e.target.closest&&e.target.closest("#dlg.blatt")) dlgBereit(); });
+/* Wischen zum Schließen (iPhone): Blatt folgt dem Finger am Kopf, federt zurück oder geht zu */
+function blattZiehen(el,zu){ if(el._zieh) return; el._zieh=1; let y0=0,dy=0,an=false,ausInhalt=false,ent=false,spur=[],tm=0;
+  /* wie Apple (Max 17.12.2026): Kopf bleibt fest; gezogen wird am Kopf oder im Inhalt, wenn der ganz oben steht. Entscheidend ist der Schwung beim Loslassen
+     (letzte ~100 ms), nicht der Mittelwert über den ganzen Zug – sonst federte ein kurzer, schneller Wisch wieder hoch („ploppt wieder auf“) */
+  const sc=()=>el.querySelector(":scope>.db,:scope>.b2-in"), aufraeumen=()=>{ clearTimeout(tm); el.style.removeProperty("transform"); el.style.removeProperty("transition"); };
+  el.addEventListener("touchstart",e=>{ if(e.touches.length!==1||!(el.classList.contains("blatt")||el.classList.contains("blatt2"))||el.hidden) return;
+    const imKopf=!!e.target.closest(".bl-kopf"); if(imKopf&&e.target.closest("button")) return;
+    const s=sc(), ta=e.target.closest("textarea"); ausInhalt=!imKopf; if(ausInhalt&&(!s||s.scrollTop>0||e.target.closest(".ios-menu-w,.bl-kein-zug")||(ta&&ta.scrollHeight>ta.clientHeight+2))) return;
+    aufraeumen(); an=true; ent=!ausInhalt; y0=e.touches[0].clientY; dy=0; spur=[[Date.now(),y0]]; },{passive:true});
+  el.addEventListener("touchmove",e=>{ if(!an) return; const y=e.touches[0].clientY; dy=y-y0;
+    if(!ent){ if(Math.abs(dy)<6) return; const s=sc(); if(dy<0||(s&&s.scrollTop>0)){ an=false; return; } ent=true; y0=y; dy=0; }
+    spur.push([Date.now(),y]); if(spur.length>8) spur.shift();
+    const v=dy>0?dy:dy/6; el.style.setProperty("transition","none","important"); el.style.setProperty("transform",`translate3d(0,${v}px,0)`,"important"); e.preventDefault(); },{passive:false});
+  const ende=()=>{ if(!an) return; an=false; if(!ent) return; const jetzt=Date.now(), neu=spur[spur.length-1]; let alt=spur.find(p=>neu[0]-p[0]<=120)||spur[0]; if(alt===neu&&spur.length>1) alt=spur[spur.length-2];
+    const v=jetzt-neu[0]>150?0:(neu[1]-alt[1])/Math.max(16,neu[0]-alt[0]);   /* vor dem Loslassen angehalten ⇒ kein Schwung */   /* px/ms beim Loslassen */
+    el.style.setProperty("transition","transform .3s cubic-bezier(.32,.72,0,1)","important");
+    if(dy>Math.min(100,el.offsetHeight*.2)||(v>.3&&dy>12)){ el.style.setProperty("transform","translate3d(0,110%,0)","important"); tm=setTimeout(()=>{ zu(); aufraeumen(); },280); }
+    else { el.style.setProperty("transform","translate3d(0,0,0)","important"); tm=setTimeout(aufraeumen,320); } };
+  el.addEventListener("touchend",ende); el.addEventListener("touchcancel",ende); }
+function dlgBlattDa(){ const d=$("#dlg"), haupt=dlgHaupt(), k=d.querySelector(".bl-ok"); if(k&&haupt){ const t=haupt.textContent.trim(); k.setAttribute("aria-label",t); k.title=t; }
+  const da=d.querySelector(":scope>.da"); if(da){ const rest=[...da.querySelectorAll("button")].filter(b=>b!==haupt&&b.dataset.act!=="cancel"); da.classList.toggle("bl-leer",!rest.length); if(haupt) haupt.classList.add("bl-weg"); da.querySelectorAll('[data-act="cancel"]').forEach(b=>b.classList.add("bl-weg")); } }
+/* Kleines Menü direkt an einer Formularzeile (iPhone, wie Apples ⌃⌄-Menüs) – eigene Ebene über dem Blatt, Tippen daneben schließt nur das Menü */
+function iosMenu(r,items){ document.querySelector(".ios-menu-w")?.remove(); const w=document.createElement("div"); w.className="ios-menu-w";
+  w.innerHTML=`<div class="ios-menu menu" role="menu">${items.map((i,n)=>`<button type="button" class="mi${i.an?" an":""}" role="menuitemradio" aria-checked="${!!i.an}" data-n="${n}">${i.farbe?`<i class="kal-wd" style="background:${i.farbe}"></i>`:""}<span>${esc(i.t)}</span></button>`).join("")}</div>`;
+  document.body.appendChild(w); const m=w.firstElementChild, h=m.offsetHeight, bw=m.offsetWidth;
+  m.style.left=Math.max(8,Math.min(innerWidth-bw-8,r.right-bw))+"px"; m.style.top=(r.bottom+6+h<innerHeight-8?r.bottom+6:Math.max(8,r.top-h-6))+"px";
+  w.addEventListener("click",e=>{ e.stopPropagation(); const b=e.target.closest("[data-n]"); w.remove(); if(b){ const it=items[+b.dataset.n]; if(it&&it.fn) it.fn(); } }); }
+/* Zweites Blatt über einem Blatt (iPhone, wie Apple: „Eingeladene hinzufügen“ über „Neu“) – das untere rutscht leicht nach hinten */
+function blatt2Auf(titel,html,okText,ok,abbr){ blatt2Zu(); const d=$("#dlg"); if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); d.classList.add("hinten");
+  const b=document.createElement("div"); b.className="blatt2"; b.setAttribute("role","dialog"); b.setAttribute("aria-label",titel);
+  b.innerHTML=`<div class="bl-kopf"><span class="bl-griff"></span><button type="button" class="bl-x" data-b2="x" aria-label="Abbrechen">${icon("close")}</button><b>${esc(titel)}</b><button type="button" class="bl-ok" data-b2="ok" aria-label="${esc(okText||"Fertig")}" title="${esc(okText||"Fertig")}">${icon("check")}</button></div><div class="b2-in">${html}</div>`;
+  const hg=document.createElement("div"); hg.className="blatt2-hg"; document.body.appendChild(hg);
+  document.body.appendChild(b); b._ok=ok; b._abbr=abbr; blattZiehen(b,()=>{ blatt2Zu(); if(abbr) abbr(); });
+  b.addEventListener("click",e=>{ const k=e.target.closest("[data-b2]"); if(!k) return; e.stopPropagation(); const f=k.dataset.b2==="ok"?b._ok:b._abbr; blatt2Zu(); if(f) f(); }); }
+let BL_SPERRE=null;
+function blattSperre(an){ const b=document.body; if(an&&!BL_SPERRE){ BL_SPERRE={y:scrollY}; Object.assign(b.style,{position:"fixed",top:`-${BL_SPERRE.y}px`,left:"0",right:"0",width:"100%"}); }
+  else if(!an&&BL_SPERRE){ const y=BL_SPERRE.y; BL_SPERRE=null; ["position","top","left","right","width"].forEach(k=>b.style.removeProperty(k)); scrollTo(0,y); } }
+function blatt2Zu(){ document.querySelectorAll(".blatt2,.blatt2-hg").forEach(x=>x.remove()); $("#dlg")?.classList.remove("hinten"); }
+/* Tastatur auf dem iPhone (Max 17.12.2026: Blatt rutschte unter die Tastatur, Seite schob sich unter die Statusleiste):
+   wie bei Elio den sichtbaren Bereich nehmen – Blatt füllt dann genau die Fläche zwischen Statusleiste und Tastatur, per transform verschoben */
+/* Ruhige Tastatur (Max 17.12.2026: „es wackelt alles“): das Blatt bewegt sich NICHT mehr. Es ist immer volle Höhe;
+   die Tastatur legt sich darüber, unten kommt nur Platz zum Weiterscrollen dazu (--tast). Damit iOS beim Antippen
+   eines Feldes nicht die ganze Seite verschiebt, wird das Feld im Moment des Fokussierens kurz nach oben gesetzt
+   (bewährter Kniff aus react-aria) und danach selbst im Blatt sichtbar gescrollt. */
+const BL_SEL="#dlg.blatt:not([hidden]),.blatt2", BL_FELD="input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=date]):not([type=time]):not([type=datetime-local]):not([type=month]),textarea";
+function blFokus(t){ if(!t) return; t.style.transform="translateY(-2000px)"; t.focus({preventScroll:true}); requestAnimationFrame(()=>{ t.style.transform=""; }); setTimeout(blSicht,380); }
+function blSicht(){ const ae=document.activeElement, d=ae&&ae.closest&&ae.closest(BL_SEL); if(!d) return; const vv=window.visualViewport, unten=(vv?vv.height+(vv.offsetTop||0):innerHeight)-16;
+  const r=ae.getBoundingClientRect(), kopf=d.querySelector(".bl-kopf"), oben=(kopf?kopf.getBoundingClientRect().bottom:0)+8;
+  const s=d.querySelector(":scope>.db,:scope>.b2-in")||d;
+  if(r.bottom>unten) s.scrollBy({top:r.bottom-unten,behavior:"smooth"}); else if(r.top<oben) s.scrollBy({top:r.top-oben,behavior:"smooth"}); }
+function dlgVP(){ const vv=window.visualViewport; if(!vv) return; const k=Math.max(0,Math.round(innerHeight-vv.height));
+  document.querySelectorAll(BL_SEL).forEach(d=>d.style.setProperty("--tast",k+"px")); if(k) setTimeout(blSicht,30);
+  if((vv.offsetTop||0)>0&&document.querySelector(BL_SEL)&&scrollY) scrollTo(0,0); }
+if(window.visualViewport) visualViewport.addEventListener("resize",dlgVP);
+let BL_T0=null; document.addEventListener("touchstart",e=>{ const p=e.touches[0]; BL_T0=p?{x:p.clientX,y:p.clientY}:null; },{capture:true,passive:true});
+document.addEventListener("touchend",e=>{ const t=e.target, p=e.changedTouches&&e.changedTouches[0]; if(p&&BL_T0&&Math.hypot(p.clientX-BL_T0.x,p.clientY-BL_T0.y)>10) return;   /* gezogen statt getippt: kein Fokus */
+  if(!IOS_BLATT||!t||!t.matches||!t.matches(BL_FELD)||!t.closest(BL_SEL)||document.activeElement===t||t.readOnly||t.disabled) return;
+  e.preventDefault(); blFokus(t); },{capture:true,passive:false});
+/* Seite dahinter: nichts darf mitscrollen, nur das Blatt selbst */
+let BL_LY=0; document.addEventListener("touchstart",e=>{ if(e.touches[0]) BL_LY=e.touches[0].clientY; },{capture:true,passive:true});
+document.addEventListener("touchmove",e=>{ if(!IOS_BLATT||!document.querySelector(BL_SEL)||!e.touches[0]) return; const y=e.touches[0].clientY, dy=y-BL_LY; BL_LY=y;
+  const t=e.target; if(!t.closest||!t.closest(BL_SEL+",.ios-menu-w")){ e.preventDefault(); return; }
+  /* im Blatt: nur scrollen lassen, wenn das nächste scrollbare Element in diese Richtung noch Platz hat – sonst gibt iOS den Zug an die Seite dahinter weiter (Max 17.12.2026) */
+  let n=t; while(n&&n!==document.body&&!(n.matches&&n.matches(BL_SEL))){ if(n.scrollHeight>n.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(n).overflowY)) break; n=n.parentElement; }
+  if(!n||n===document.body||(n.matches&&n.matches(BL_SEL))){ e.preventDefault(); return; }
+  if((dy>0&&n.scrollTop<=0)||(dy<0&&n.scrollTop+n.clientHeight>=n.scrollHeight-1)) e.preventDefault(); },{passive:false});
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('#dlg [data-act="dlgHaupt"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); const h=dlgHaupt(); if(h) h.click(); },true);
+
 const confirmDlg=(title,text,label,act)=>dialog(title,esc(text),`<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text danger" data-act="${act}">${esc(label)}</button>`);
 const formVals=()=>{ const o={}; $("#dlg").querySelectorAll("[data-f]").forEach(e=>o[e.dataset.f]=e.value.trim()); return o; };
 const MITARBEITER=[{name:"J. Irrgang",mail:"info@elektro-irrgang.de",rolle:"Chef · Firmenmail"},{name:"M. Pevec",mail:"m.pevec@elektro-irrgang.de"},{name:"M. Seipp",mail:"m.seipp@elektro-irrgang.de"},{name:"A. Brandl",mail:"a.brandl@elektro-irrgang.de"},{name:"A. Irrgang",mail:"a.irrgang@elektro-irrgang.de"}];
@@ -20248,7 +20478,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.574 · 17.12.2026";
+const APP_VERSION="1.97.575 · 17.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -21126,7 +21356,7 @@ function demoNachfuellen(){
   if(!demoAn()||typeof DB==="undefined"||typeof KINDS==="undefined") return false;
   demoCache=demoCache||demoDaten(); let neu=false;
   /* Testumgebung (nur mit __EVSE_TEST_AUTH__, also nie live): Speicher für Testskripte erreichbar machen, z. B. um eine Vergleichsanlage lokal einzuspielen */
-  if(window.__EVSE_TEST_AUTH__){ window.__TEST_DB__=DB; window.__TEST_FN__={hagerLesen:typeof vpHagerLesen==="function"?vpHagerLesen:null,hagerEintraege:typeof vpHagerEintraege==="function"?vpHagerEintraege:null,vpModell:typeof vpModell==="function"?vpModell:null,vsVorlage:typeof vsVorlage==="function"?vsVorlage:null,satz:typeof VPG!=="undefined"?VPG.satz:null}; }
+  if(window.__EVSE_TEST_AUTH__){ window.__TEST_DB__=DB; window.__TEST_EVAL__=c=>eval(c);   /* nur im Test: App-Funktionen aufrufen */ window.__TEST_FN__={hagerLesen:typeof vpHagerLesen==="function"?vpHagerLesen:null,hagerEintraege:typeof vpHagerEintraege==="function"?vpHagerEintraege:null,vpModell:typeof vpModell==="function"?vpModell:null,vsVorlage:typeof vsVorlage==="function"?vsVorlage:null,satz:typeof VPG!=="undefined"?VPG.satz:null}; }
   /* EVSE: vollständige Protokolle statt Listen-Platzhalter. Erkennung über newProto – EVSE kennt inzwischen auch „vorgaenge“ */
   const evse=typeof newProto==="function"&&typeof newSaeule==="function", uebersicht=!evse&&KINDS.includes("vorgaenge");
   for(const [k,L] of Object.entries(demoCache)){ if(!DB[k]||!(KINDS.includes(k)||k==="notizen")||(k==="pruefungen"&&!uebersicht&&!evse)) continue;
@@ -23490,6 +23720,11 @@ function leisteOrdnen(L){ const R=leisteReihe(); if(!R) return L; const pos=k=>{
   return L.map((d,i)=>[d,i]).sort((a,b)=>pos(a[0][0])-pos(b[0][0])||a[1]-b[1]).map(x=>x[0]); }
 let LEISTE_DLG=null;
 function leisteDlg(){ const L=LEISTE_DLG||(LEISTE_DLG=leisteOrdnen(einTop()).map(d=>[d[0],d[1],d[2]]));
+  /* iPhone: Irrgang-Blatt, sortieren am Griff wie „Startseite anpassen“ (Max 17.12.2026: keine Pfeile hoch/runter) */
+  if(typeof IOS_BLATT!=="undefined"&&IOS_BLATT&&typeof istHandy==="function"&&istHandy()&&typeof SH_GRIFF!=="undefined"){
+    dialog("Reihenfolge der Leiste",`<div class="fg1 ios-form sh-ios"><p class="sup ios-k">Am Griff ziehen zum Verschieben</p><div class="ios-grp">${L.map((d,i)=>`<div class="ios-r sh-ir lst-ir" data-k="${i}"><span class="sh-ig bl-kein-zug" aria-label="${esc(d[1])} verschieben">${SH_GRIFF}</span><span class="lst-ic2">${icon(d[2])}</span><span class="ios-pn"><b>${esc(d[1])}</b></span></div>`).join("")}</div>
+      <p class="sup ios-fuss">Gilt für diese App auf allen deinen Geräten. Auf dem Handy bleiben es höchstens fünf Einträge.</p><div class="ios-grp"><button type="button" class="ios-r sh-std" data-act="lstStd">Auf Standard zurücksetzen</button></div></div>`,
+      `<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="lstOk">Speichern</button>`,{blatt:true}); return; }
   dialog("Reihenfolge der Leiste",`<p class="meta" style="margin:0 0 12px">Gilt für diese App auf allen deinen Geräten. Auf dem Handy bleiben es höchstens fünf Einträge.</p>
     <div class="kx-tl">${L.map((d,i)=>`<div class="kx-tz"><span class="av lst-ic">${icon(d[2])}</span><span class="kx-tn"><b>${esc(d[1])}</b></span><button type="button" class="kx-tk" data-act="lstAuf" data-i="${i}" ${i?"":"disabled"} aria-label="nach oben">↑</button><button type="button" class="kx-tk" data-act="lstAb" data-i="${i}" ${i<L.length-1?"":"disabled"} aria-label="nach unten">↓</button></div>`).join("")}</div>`,
     `<button class="btn-text" data-act="lstStd">Standard</button><span style="flex:1"></span><button class="btn-text" data-act="lstAbbr">Abbrechen</button><button class="btn-text" data-act="lstOk">Speichern</button>`,{breit:true}); }
@@ -25961,7 +26196,7 @@ function vgDialog(v){ const roh=vgdStart(v); vgE.roh=roh;
   if(!v&&vgDesk()){ VG_NEU=true; VG_SEL=null; VG_BEARB=null; if(nav.v!=="auftraege") go({v:"auftraege"}); else render();   /* Anlegen am PC im Seitenbereich (Max 16.12.2026) */
     setTimeout(()=>{ const k=document.getElementById("f_vgKunde"); if(k) k.focus(); },60); return; }
   if(VG_BEARB){ VG_BEARB=null; render(); }
-  const ios=typeof IOS_BLATT!=="undefined"&&IOS_BLATT&&istHandy();
+  const ios=typeof IOS_BLATT!=="undefined"&&IOS_BLATT&&istHandy()&&typeof iosKundeBlatt==="function";
   dialog(v?"Vorgang bearbeiten":"Neuer Vorgang",ios?vgdFormIOS(v,roh):vgdForm(v,roh),
     `${v&&(istBuero()||(v.createdBy&&v.createdBy.mail===ME.mail))?`<button class="btn-text danger" data-act="vgDel" data-id="${esc(v.id)}">Löschen</button><span style="flex:1"></span>`:""}<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="vgSpeichern">${v?"Speichern":"Anlegen"}</button>`);
   vgdAuswerten(); if(ios) vgIosBereit(); }

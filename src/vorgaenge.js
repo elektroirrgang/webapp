@@ -332,7 +332,7 @@ function vgDialog(v){ const roh=vgdStart(v); vgE.roh=roh;
   if(!v&&vgDesk()){ VG_NEU=true; VG_SEL=null; VG_BEARB=null; if(nav.v!=="auftraege") go({v:"auftraege"}); else render();   /* Anlegen am PC im Seitenbereich (Max 16.12.2026) */
     setTimeout(()=>{ const k=document.getElementById("f_vgKunde"); if(k) k.focus(); },60); return; }
   if(VG_BEARB){ VG_BEARB=null; render(); }
-  const ios=typeof IOS_BLATT!=="undefined"&&IOS_BLATT&&istHandy();
+  const ios=typeof IOS_BLATT!=="undefined"&&IOS_BLATT&&istHandy()&&typeof iosKundeBlatt==="function";
   dialog(v?"Vorgang bearbeiten":"Neuer Vorgang",ios?vgdFormIOS(v,roh):vgdForm(v,roh),
     `${v&&(istBuero()||(v.createdBy&&v.createdBy.mail===ME.mail))?`<button class="btn-text danger" data-act="vgDel" data-id="${esc(v.id)}">Löschen</button><span style="flex:1"></span>`:""}<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="vgSpeichern">${v?"Speichern":"Anlegen"}</button>`);
   vgdAuswerten(); if(ios) vgIosBereit(); }
