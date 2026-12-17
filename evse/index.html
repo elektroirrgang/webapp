@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.542">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.543">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -7850,7 +7850,7 @@ const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen
 /* V3: „Fällig“ steht nicht in der Leiste (über die Start-Kacheln) – deshalb auch nicht in „Reihenfolge der Leiste“ / „Start mit“ */
 const topdest=()=>TOPDEST.filter(d=>d[0]!=="faellig"&&((d[0]!=="katalog"&&d[0]!=="produkte")||DESK.matches));
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.542 · 17.12.2026";
+const APP_VERSION="1.97.543 · 17.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -18668,14 +18668,14 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       if(data.stop_reason==="max_tokens"){ txtAlle+="\n\n(Die Antwort war zu lang und wurde abgeschnitten – schreib „weiter“, dann macht Elio dort weiter.)"; break; }
       if(data.stop_reason!=="tool_use") break;
       messages.push({role:"assistant",content:C});
-      messages.push({role:"user",content:C.filter(b=>b.type==="tool_use").map(b=>{ let out; try{ if(!elioWerkzeugErlaubt(b.name)||!TOOLS.some(w=>w.name===b.name)){ elioSperreMerken("Werkzeug "+b.name); out={fehler:"Keine Berechtigung: Dieses Werkzeug ist für die Rolle „"+ELIO_ROLLE_TXT[elioRolle()]+"“ nicht freigegeben. Sag dem Nutzer kurz, dass du das nicht darfst, und biete an, was er selbst tun kann."}; } else { const w=WZ.find(x=>x.d.name===b.name), st=elioSchrittText(b.name,b.input); ergebnis.schritte.push(st); elioSchrittZeig(st); out=w.run(b.name,b.input||{},ergebnis);
+      messages.push({role:"user",content:await Promise.all(C.filter(b=>b.type==="tool_use").map(async b=>{ let out; try{ if(!elioWerkzeugErlaubt(b.name)||!TOOLS.some(w=>w.name===b.name)){ elioSperreMerken("Werkzeug "+b.name); out={fehler:"Keine Berechtigung: Dieses Werkzeug ist für die Rolle „"+ELIO_ROLLE_TXT[elioRolle()]+"“ nicht freigegeben. Sag dem Nutzer kurz, dass du das nicht darfst, und biete an, was er selbst tun kann."}; } else { const w=WZ.find(x=>x.d.name===b.name), st=elioSchrittText(b.name,b.input); ergebnis.schritte.push(st); elioSchrittZeig(st); out=await w.run(b.name,b.input||{},ergebnis);
           /* Ergebnis am Schritt zeigen (z. B. „· 3 Treffer“) – wirkt nachvollziehbar statt Blackbox */
           if(out&&Array.isArray(out.treffer)){ const q=String((b.input||{}).suchbegriffe||(b.input||{}).suchtext||"").slice(0,50), wo=b.name==="kunden_suchen"?" bei den Kunden":"",
               fertigT=out.treffer.length?`${out.treffer.length} Treffer zu „${q}“${wo}`:`Nichts gefunden zu „${q}“${wo}`, n=ergebnis.schritte.length-1;
             ergebnis.schritte[n]=fertigT; if(ELIO._lauf&&ELIO._lauf.schritte.length) ELIO._lauf.schritte[ELIO._lauf.schritte.length-1]=fertigT; elioLaufNeu();
             setTimeout(()=>{ if(ELIO._schritt===st){ ELIO._schritt=fertigT; elioLaufNeu(); } },900); }
           if(b.name==="nachschlagen"||b.name==="kunden_suchen") ELIO._letzteSuche=(b.input||{}).suchbegriffe||(b.input||{}).suchtext||""; } }catch(e){ out={fehler:String(e&&e.message||e)}; }
-        return {type:"tool_result",tool_use_id:b.id,content:JSON.stringify(out)}; })});
+        return {type:"tool_result",tool_use_id:b.id,content:JSON.stringify(out)}; }))});
       if(txtAlle&&!/\n$/.test(txtAlle)) txtAlle+="\n\n"; }
     let reaktion=null; txtAlle=txtAlle.replace(/\[\[reaktion:\s*([^\]\s]{1,8})\s*\]\]\s*/g,(x,e)=>{ if(!reaktion) reaktion=e; return ""; });
     let titelV=null; txtAlle=txtAlle.replace(/\[\[titel:([^\]]*)\]\]\s*/g,(x,w)=>{ if(!titelV) titelV=w.trim().replace(/^[„"]|[“"]$/g,"").replace(/[.。]+$/,"").slice(0,48); return ""; });
@@ -18684,7 +18684,30 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     return {reaktion,titel:titelV||null,weiter:weiter&&weiter.length?weiter:null,text:txt||(ergebnis.ausgaben&&ergebnis.ausgaben.length?"Fertig – rechts im Seitenbereich.":"(leere Antwort)"),quellen:ergebnis.aktion||(ergebnis.ausgaben&&ergebnis.ausgaben.length)?[]:elioQuellen(txt,ergebnis.gelesen),aktion:ergebnis.aktion,ausgaben:ergebnis.ausgaben&&ergebnis.ausgaben.length?ergebnis.ausgaben:null,karten:ergebnis.karten&&ergebnis.karten.length?ergebnis.karten:null,schritte:ergebnis.schritte.length?ergebnis.schritte:null}; }
   /* ---- Verteiler per Foto aufnehmen (09.12.2026) ----
      Elio liest Fotos von Verteiler und Beschriftung, merkt sich den Entwurf, klärt den Kunden (suchen, sonst nach Rückfrage anlegen) und legt den Verteiler an. */
-  const elioVtWerkzeugeAn=()=>typeof vtAusZeilen==="function"&&typeof live==="function"&&typeof vtImpLesen==="function";
+  const elioVtLokal=()=>typeof vtAusZeilen==="function"&&typeof live==="function"&&typeof vtImpLesen==="function";
+  /* Übersicht/Elio-App (Max 17.12.2026): Verteiler aufnehmen auch hier – die Werkzeuge der Gebäudetechnik laufen in einem unsichtbaren Rahmen
+     derselben Seite (gleiche Daten). Was dort gespeichert würde, wird abgefangen und hier gespeichert – Abgleich und Datenbank bleiben in dieser App. */
+  const elioVtFernAn=()=>!elioVtLokal()&&/\/uebersicht\//.test(location.pathname)&&typeof DB!=="undefined"&&!!DB.gebaeude&&!!DB.kunden&&typeof saveRec==="function";
+  const elioVtWerkzeugeAn=()=>elioVtLokal()||elioVtFernAn();
+  /* in der Gebäudetechnik als Dienst für den Rahmen: Zugang zu den Verteiler-Werkzeugen (die App-Funktionen sind nicht global) */
+  if(/[?&]elio-dienst=1/.test(location.search)) window.__elioGt={
+    bereit:()=>elioVtLokal()&&typeof DB!=="undefined"&&!!DB.gebaeude&&!!DB.kunden, kunden:()=>DB.kunden.size,
+    lesen:t=>vtImpLesen(t),
+    anlegen:(arg,kopieren)=>{ (kopieren||[]).forEach(([k,rec])=>{ if(rec&&DB[k]) DB[k].set(rec.id,JSON.parse(JSON.stringify(rec))); });
+      const cap=[], alt=saveRec; saveRec=(kind,rec,isNew)=>{ try{ stamp(rec,isNew); }catch(e){} if(DB[kind]) DB[kind].set(rec.id,rec); cap.push([kind,JSON.parse(JSON.stringify(rec)),isNew]); return rec; };
+      let x; try{ x=vtAusZeilen(arg); } finally{ saveRec=alt; } return {x,cap}; } };
+  let ELIO_GT=null;
+  function elioGtRahmen(){ if(ELIO_GT) return ELIO_GT;
+    ELIO_GT=new Promise((ok,no)=>{ const f=document.createElement("iframe"); f.src="../echeck/?elio-dienst=1"; f.setAttribute("aria-hidden","true"); f.tabIndex=-1;
+      f.style.cssText="position:fixed;left:-10000px;top:0;width:400px;height:800px;opacity:0;pointer-events:none;border:0"; document.body.appendChild(f); let n=0;
+      const t=setInterval(()=>{ n++; try{ const G=f.contentWindow&&f.contentWindow.__elioGt;
+          if(G&&G.bereit()&&(G.kunden()>=Math.min(DB.kunden.size,1)||n>40)){ clearInterval(t); ok({G,f}); return; } }catch(e){}
+        if(n>150){ clearInterval(t); ELIO_GT=null; f.remove(); no(new Error("Die Gebäudetechnik ließ sich im Hintergrund nicht laden – Verteiler dort direkt mit Elio anlegen")); } },200); });
+    return ELIO_GT; }
+  /* führt fn in der Gebäudetechnik aus; deren Speichern wird abgefangen und hier nachgeholt */
+  async function elioGtAnlegen(arg,kopieren){ const {G}=await elioGtRahmen(), {x,cap}=G.anlegen(arg,kopieren);
+    cap.forEach(([kind,rec,isNew])=>{ if(DB[kind]) saveRec(kind,rec,!DB[kind].has(rec.id)); });
+    return x; }
   const ELIO_VT_TOOLS=[
     {name:"verteiler_entwurf_speichern",description:"Speichert die von Fotos abgelesene Stromkreisliste als Entwurf. Sofort aufrufen, sobald Fotos eines Verteilers oder seiner Beschriftung/Legende vorliegen und der Mitarbeiter ihn aufnehmen will – die Fotos stehen später nicht mehr zur Verfügung. Erneut aufrufen ersetzt den Entwurf.",
       input_schema:{type:"object",properties:{zeilen:{type:"array",items:{type:"string"},description:"Geräte im Zeilenformat (siehe Systemanweisung), je Hutschiene links nach rechts, Reihen oben nach unten"},name:{type:"string",description:"Name des Verteilers, z. B. UV EG, HV, UV Keller – von der Beschriftung, sonst leer"},kunde_laut_foto:{type:"string",description:"Kundenname, falls auf Legende/Beschriftung erkennbar"},adresse_laut_foto:{type:"string"},hinweis:{type:"string",description:"Was unsicher oder unlesbar war"}},required:["zeilen"]}},
@@ -18700,6 +18723,8 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       (E?`\n\nAKTUELLER ENTWURF (noch nicht angelegt): ${E.name||"ohne Namen"}, ${E.zeilen.length} Zeilen${E.kunde?`, Kunde laut Foto: ${E.kunde}`:""}${E.adresse?`, Adresse laut Foto: ${E.adresse}`:""}. Zeilen:\n${E.zeilen.join("\n")}`:""); }
   function elioVtWerkzeug(name,inp,erg){
     if(name==="verteiler_entwurf_speichern"){ const Z=(inp.zeilen||[]).map(z=>String(z||"").trim()).filter(Boolean); if(!Z.length) return {fehler:"Keine Zeilen"};
+      if(!elioVtLokal()) return elioGtRahmen().then(({G})=>{ const {E}=G.lesen(Z.join("\n")); ELIO.vtEntwurf={zeilen:Z,name:inp.name||"",kunde:inp.kunde_laut_foto||"",adresse:inp.adresse_laut_foto||"",hinweis:inp.hinweis||""};
+        return {ok:true,reihen:E.filter(e=>e.umbruch).length+1,fi:E.filter(e=>e.art==="rcd").length,stromkreise:E.filter(e=>e.art==="sk").length,leer_reserve:E.filter(e=>e.art==="res").length}; });
       const {E}=vtImpLesen(Z.join("\n")); ELIO.vtEntwurf={zeilen:Z,name:inp.name||"",kunde:inp.kunde_laut_foto||"",adresse:inp.adresse_laut_foto||"",hinweis:inp.hinweis||""};
       const R=E.filter(e=>e.umbruch).length+1; return {ok:true,reihen:R,fi:E.filter(e=>e.art==="rcd").length,stromkreise:E.filter(e=>e.art==="sk").length,leer_reserve:E.filter(e=>e.art==="res").length}; }
     if(name==="kunden_suchen"){ const q=String(inp.suchtext||"").toLowerCase().split(/\s+/).filter(Boolean);
@@ -18711,7 +18736,10 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       const r={id:uid(),name:n,art:inp.art==="gewerbe"?"gewerbe":"privat",via:"Elio"}; ["strasse","plz","ort","tel"].forEach(f=>{ if(inp[f]) r[f]=String(inp[f]).trim(); });
       saveRec("kunden",r,true); return {ok:true,kunde_id:r.id,name:r.name}; }
     if(name==="verteiler_anlegen"){ const E=ELIO.vtEntwurf; if(!E) return {fehler:"Kein Entwurf – erst Fotos ablesen"};
-      const x=vtAusZeilen({kundeId:inp.kunde_id,standortId:inp.standort_id||"",name:inp.name||E.name,zeilen:E.zeilen});
+      const arg={kundeId:inp.kunde_id,standortId:inp.standort_id||"",name:inp.name||E.name,zeilen:E.zeilen};
+      if(!elioVtLokal()){ const k=DB.kunden.get(inp.kunde_id), S=typeof standorteVon==="function"?standorteVon(inp.kunde_id):[];
+        return elioGtAnlegen(arg,[["kunden",k],...S.map(x=>["standorte",x])]).then(x=>{ ELIO.vtEntwurf=null; erg.aktion={t:"Verteiler öffnen",g:x.gid,id:x.vId}; try{ if(typeof render==="function") render(); }catch(e){} return {ok:true,kunde:x.titel,stromkreise:x.sk,fi:x.rcd}; }); }
+      const x=vtAusZeilen(arg);
       ELIO.vtEntwurf=null; erg.aktion={t:"Verteiler öffnen",g:x.gid,id:x.vId}; try{ if(typeof render==="function") render(); }catch(e){}
       return {ok:true,kunde:x.titel,stromkreise:x.sk,fi:x.rcd}; }
     return {fehler:"Unbekanntes Werkzeug"}; }
@@ -25258,6 +25286,8 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
     if(a==="keyk"){ if(t._lang){ t._lang=0; return; } elioKey(t.dataset.k); return; }
     if(a==="keyback"){ elioKeyBack(); return; }
     if(a==="callend"){ elioCallEnd(); return; }
+    if(a==="vtauf"&&!elioVtLokal()&&/\/uebersicht\//.test(location.pathname)){ const u=`../echeck/#vt=${encodeURIComponent(t.dataset.g)}~${encodeURIComponent(t.dataset.id)}`;
+      if(typeof DESK!=="undefined"&&DESK.matches) window.open(u,"_blank","noopener"); else location.href=u; return; }
     if(a==="vtauf"){ elioZu(); if(typeof vtOeffnen==="function") vtOeffnen(t.dataset.g,t.dataset.id); else if(typeof go==="function") go({v:"vt",g:t.dataset.g,id:t.dataset.id}); return; }
     if(a==="quelle"){ if(POP&&elioHbOeffnen(t.dataset.id,t.dataset.buch)) return; elioLeser(t.dataset.id,t.dataset.buch); return; }   /* Normen jetzt auch in Elio lesen – Elio bleibt offen (Max 16.12.2026) */
     if(a==="leserzu"){ elioLeserZu(); return; }

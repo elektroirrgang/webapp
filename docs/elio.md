@@ -298,3 +298,12 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 6. Elio-Anmeldeseite / eigene Web-App, Websuche, bessere Suche, Seiten „Projekte“ und „Geplant“.
 7. Tabelle, nächste Stufen (Reihenfolge `docs/claude-werkzeuge.md` §6): bedingte Formatierung und fixierte Zeilen auch
    anzeigen, Sortieren/Filter, „Fehler beheben“, Rahmen-Menü, Zoom, Rückgängig (Strg+Z). Danach Versionen-Picker und Markieren (Variante B) in allen Werkzeugen.
+
+## Verteiler aufnehmen auch in der Übersicht (17.12.2026, Max)
+- Elio in der Übersicht und in der Elio-App (`/uebersicht/?elio=1`) hat jetzt dieselben Werkzeuge wie in der Gebäudetechnik:
+  `verteiler_entwurf_speichern`, `kunden_suchen`, `kunde_anlegen`, `verteiler_anlegen`.
+- Technik: Die Gebäudetechnik wird bei Bedarf unsichtbar als Rahmen geladen (`../echeck/?elio-dienst=1`, stellt `window.__elioGt` bereit).
+  Dort laufen `vtImpLesen`/`vtAusZeilen`; ihr Speichern wird abgefangen und in der Übersicht mit `saveRec` nachgeholt (Abgleich wie gewohnt).
+  Kunde und Standorte werden vorher in den Rahmen kopiert (auch frisch von Elio angelegte). Das Zeilenformat (`VTI_KI_SYSTEM`) setzt `build.py` per `/*VTKI*/` in die Übersicht.
+- Werkzeuge dürfen seitdem asynchron sein (`await w.run(...)` in der Werkzeug-Schleife).
+- „Verteiler öffnen“ führt aus der Übersicht in die Gebäudetechnik (`#vt=<Gebäude>~<Verteiler>`, am PC neuer Tab).

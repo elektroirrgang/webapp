@@ -164,6 +164,10 @@ def baue(quelle, ziel, icon):
     html = html.replace("/*VORGAENGE*/", (root / "src/vorgaenge.js").read_text(encoding="utf-8"))
     html = html.replace("/*ANLAGEN*/", (root / "src/anlagen.js").read_text(encoding="utf-8"))
     html = html.replace("/*KALENDER*/", (root / "src/kalender.js").read_text(encoding="utf-8"))
+    if "/*VTKI*/" in html:   # Elio in der Übersicht braucht das Zeilenformat der Verteiler-Aufnahme (steht in verteiler.js)
+        import re as _re
+        _m = _re.search(r"const VTI_KI_SYSTEM=`.*?`;", (root / "src/verteiler.js").read_text(encoding="utf-8"), _re.S)
+        html = html.replace("/*VTKI*/", _m.group(0) if _m else "")
     html = html.replace("/*MATERIAL*/", (root / "src/material-daten.js").read_text(encoding="utf-8") + "\n" + (root / "src/material.js").read_text(encoding="utf-8"))
     html = html.replace("/*ZEICHNEN*/", (root / "src/zeichnen.js").read_text(encoding="utf-8"))
     html = html.replace("/*AUFNAHME*/", (root / "src/aufnahme.js").read_text(encoding="utf-8") + "\n" + (root / "src/besichtigung.js").read_text(encoding="utf-8") + "\n" + (root / "src/abnahme.js").read_text(encoding="utf-8") + "\n" + (root / "src/schreiben.js").read_text(encoding="utf-8") + "\n" + (root / "src/texte.js").read_text(encoding="utf-8"))
