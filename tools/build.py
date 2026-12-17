@@ -14,7 +14,12 @@ def _neu_in_app():
             v, d, t = z[2:].split(" · ", 2)
             t, _, x = t.partition(" | ")
             L.append({"v": v.strip(), "d": d.strip(), "t": t.strip(), "x": x.strip()})
-    return L[:60]
+    return L[:80]
+
+# Pflicht (Max 17.12.2026): jede Version braucht eine Zeile in docs/neu.md – neue Funktion oder „Behoben: …“. Sonst bricht der Bau ab.
+_ver = (root / "VERSION").read_text(encoding="utf-8").strip()
+if _ver not in [x["v"] for x in _neu_in_app()]:
+    raise SystemExit(f"\n✗ docs/neu.md: Für Version {_ver} fehlt eine Zeile.\n  Oben ergänzen: - {_ver} · {datetime.date.today().strftime('%d.%m.%Y')} · Titel | Erklärung   (Fehler: Titel mit „Behoben: “ beginnen)\n")
 
 def _elio_js():   # Elio: Stil aus src/elio/{gemeinsam,mobil,desktop}.css einsetzen (Max 11.12.2026: Desktop und Mobil getrennt)
     t = (root / "src/elio.js").read_text(encoding="utf-8")

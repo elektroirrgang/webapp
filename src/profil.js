@@ -385,11 +385,11 @@ const zlBlatt=()=>typeof IOS_BLATT!=="undefined"&&IOS_BLATT&&typeof blatt2Auf===
 function zlDetail(titel,html,zurueck){ if(zlBlatt()){ blatt2Auf(titel,`<div class="zl-d">${html}</div>`,"Fertig",null,null); const ok=document.querySelector(".blatt2 .bl-ok"); if(ok) ok.style.visibility="hidden"; return; }   /* nur Anzeige: kein Haken */
   dialog(titel,`<div class="zl-d">${html}</div>`,`<button class="btn-text" data-act="zlZurueck">Zurück</button><span style="flex:1"></span><button class="btn-text" data-act="cancel">Fertig</button>`); ZL_ZURUECK=zurueck; }
 let ZL_ZURUECK=null;
-function neuAuf(){ dialog("Neu in der App",`<div class="zl-w">${zlHtml(NEU_APP.map((n,i)=>({t:n.t,s:neuDatum(n.d),attr:n.x?`data-act="neuZ" data-i="${i}"`:""})))}</div>`,
+function neuAuf(){ dialog("Neu in der App",`<div class="zl-w">${zlHtml(NEU_APP.map((n,i)=>{ const fix=/^Behoben:\s*/.test(n.t); return {t:n.t.replace(/^Behoben:\s*/,""),s:(fix?"Fehler behoben · ":"")+neuDatum(n.d),farbe:fix?"#34A853":"",attr:n.x?`data-act="neuZ" data-i="${i}"`:""}; }))}</div>`,
     `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Fertig</button>`,{blatt:true}); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="neuZ"],[data-act="zlZurueck"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
   if(b.dataset.act==="zlZurueck"){ const f=ZL_ZURUECK; ZL_ZURUECK=null; if(f) f(); else closeOverlays(); return; }
-  const n=NEU_APP[+b.dataset.i]; if(!n) return; zlDetail(n.t,`<p>${esc(n.x)}</p><p class="zl-meta">${esc(neuDatum(n.d))} · Version ${esc(n.v)}</p>`,neuAuf); },true);
+  const n=NEU_APP[+b.dataset.i]; if(!n) return; zlDetail(n.t.replace(/^Behoben:\s*/,""),`${/^Behoben:/.test(n.t)?`<p class="zl-st"><i style="background:#34A853"></i>Fehler behoben</p>`:""}<p>${esc(n.x)}</p><p class="zl-meta">${esc(neuDatum(n.d))} · Version ${esc(n.v)}</p>`,neuAuf); },true);
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="neuAuf"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); neuAuf(); },true);
 const einChips=(act,L,an)=>`<div class="chips ein-chips">${L.map(([v,t])=>`<button type="button" class="chip" data-act="${act}" data-v="${esc(v)}" aria-pressed="${v===an}">${esc(t)}</button>`).join("")}</div>`;
 /* Speicher: PDFs (evse_protokolle), Dateien (irrgang_dateien), Fotos (Gerätespeicher der App) */
