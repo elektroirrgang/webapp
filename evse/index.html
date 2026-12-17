@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.603">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.604">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -8269,7 +8269,7 @@ const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen
 /* V3: „Fällig“ steht nicht in der Leiste (über die Start-Kacheln) – deshalb auch nicht in „Reihenfolge der Leiste“ / „Start mit“ */
 const topdest=()=>TOPDEST.filter(d=>d[0]!=="faellig"&&((d[0]!=="katalog"&&d[0]!=="produkte")||DESK.matches));
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.603 · 17.12.2026";
+const APP_VERSION="1.97.604 · 17.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -11330,7 +11330,7 @@ function profilAvatar(){ profilAnwenden(); const b=document.getElementById("avBt
   if(!ME.bild&&ME.mail){ const f=persFarbe(ME.mail); b.style.backgroundColor=f; b.style.color=persSchrift(f); } else { b.style.backgroundColor=""; b.style.color=""; } }
 let pfBild=null;
 /* Konto als eigene Seite (Unterseite von „Mehr“); kontoDialog bleibt für alte Aufrufe und leitet um */
-function kontoDialog(){ pfBild=null; go({v:"konto"}); }
+function kontoDialog(){ pfBild=null; if(typeof einIos==="function"&&einIos()&&typeof IOS_BLATT!=="undefined"&&IOS_BLATT){ kontoDialogAlt(); return; } go({v:"konto"}); }   /* iPhone: Profil als Irrgang-Blatt (Max 17.12.2026) */
 function kontoView(){
   profilAnwenden(); const p0=profilVon(ME.mail)||{}, kaputt=pfKaputt(p0), p=kaputt?Object.assign({},p0,{vorname:null,nachname:null}):p0, r=meineRolle(); if(pfBild===null||pfBild===undefined) pfBild=p.bild||"";
   const t=nameTeile(msName||ME.name), vn=p.vorname!=null&&p.vorname!==""?p.vorname:t.vor, nn=p.nachname!=null&&p.nachname!==""?p.nachname:t.nach;
@@ -11637,9 +11637,8 @@ function kontoSeite(o){ const sek=(t,z)=>{ z=(Array.isArray(z)?z.join(""):z||"")
 /* Einstellungen am iPhone wie Apples Einstellungen (Max 17.12.2026, Variante B): Suche oben, graue Gruppen, einzeilige Zeilen,
    Wert rechts in Grau, runde Symbole wie auf der Kundenseite. Kein Profil oben – das Profil öffnet der Avatar. Gilt in allen vier Apps. */
 const einIos=()=>/iPhone/.test(navigator.userAgent||"")&&innerWidth<744;
-const EIN_WERT=["Darstellung","Start mit","Textgröße","Mitarbeiter und Rechte"], EIN_OHNE=["Konto","Mitmachen","Info","Entwickler"];
+const EIN_WERT=["Konto","Darstellung","Start mit","Textgröße","Mitarbeiter und Rechte"], EIN_OHNE=["Konto","Mitmachen","Info","Entwickler"];
 function einIosUmbau(){ const w=document.querySelector(".konto-s.ein-ios"); if(!w||w.dataset.um) return; w.dataset.um="1";
-  w.querySelectorAll('.li[data-act="konto"]').forEach(x=>x.remove());
   w.querySelectorAll(".list>.li").forEach(li=>{ const h=li.querySelector(".lt>.h"), s=li.querySelector(".lt>.s"); if(!s) return; const t=(h&&h.textContent||"").trim();
     if(EIN_WERT.includes(t)){ const v=s.textContent.split(" · ")[0].trim(); s.remove(); const sp=document.createElement("span"); sp.className="ein-w"; sp.textContent=v; li.insertBefore(sp,li.lastElementChild); }
     else if(!li.querySelector(".schalter")) s.remove(); });
