@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.560">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.561">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -4800,6 +4800,13 @@ html:has(#sc.sc-ios)::after,html:has(#sc.sc-ios) #sbleiste{opacity:0!important}
 .af-th.pd-bild .pd-img.da~.pd-ph,.af-th.pd-bild .pd-ph:has(~.pd-img.da){display:none}
 .af-pnr{color:var(--on-sv);font-weight:400}
 @media (max-width:700px){.af-z:has(.af-kn){flex-wrap:wrap}.af-z:has(.af-kn)>.lt{flex:1 1 100%}.af-kn{flex:1 1 100%;justify-content:flex-start;margin-top:8px}}
+/* Material anfordern am PC / in der Baustelle: gleiches Formular im Fenster, Unterseiten mit „Zurück“ */
+#dlg.af-dlg{width:min(560px,calc(100vw - 32px))}
+.af-dlg .af-ios{gap:22px}.af-dlg .ios-grp{--dock:var(--feld-dlg)}
+.af-dlg .ios-r{font-size:15px;min-height:46px}.af-dlg .af-pt b{font-size:15px}
+.af-unter{display:flex;flex-direction:column;gap:12px}.af-ukopf{display:flex;align-items:center;gap:10px}.af-ukopf b{font-size:17px}.af-ukopf .ios-zur{padding:4px 0}
+.af-unter .ios-k{margin:8px 6px -4px;font-size:13px;color:var(--on-sv)}
+.af-dpc{border:0;border-radius:18px;height:36px;padding:0 12px;background:var(--feld-dlg);color:var(--on-surface);font:inherit;font-size:13.5px}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
@@ -7879,7 +7886,7 @@ const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen
 /* V3: „Fällig“ steht nicht in der Leiste (über die Start-Kacheln) – deshalb auch nicht in „Reihenfolge der Leiste“ / „Start mit“ */
 const topdest=()=>TOPDEST.filter(d=>d[0]!=="faellig"&&((d[0]!=="katalog"&&d[0]!=="produkte")||DESK.matches));
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.560 · 17.12.2026";
+const APP_VERSION="1.97.561 · 17.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -12512,7 +12519,7 @@ function anfListeView(){
 }
 function anfDialog(baustelleId){
   if(typeof fnAn==="function"&&!fnAn("materialanf")){ toast("Materialanforderungen sind ausgeschaltet"); return; }
-  if(anfIos()){ anfDialogIOS(baustelleId); return; }
+  if(typeof pdAlle==="function"){ anfDialogIOS(baustelleId); return; }   /* neues Formular mit Abgleich überall, wo es die Produktdatenbank gibt (Max 17.12.2026) */
   const B=(DB.baustellen?[...DB.baustellen.values()]:[]).filter(b=>!b.deleted&&(b.status||"aktiv")!=="fertig").sort((a,b)=>String(a.name).localeCompare(String(b.name),"de"));
   dialog("Material anfordern",`<div class="fg1">${sf("bs","Wofür?",baustelleId||"",[["","Allgemein (Lager / Werkstatt)"],...B.map(b=>[b.id,b.name])],{form:true})}
     ${ta("pos","Was wird gebraucht? (eine Zeile pro Teil)","",{form:true,ph:"z. B.\n50 m NYM-J 3×1,5\n2 Pck Wago 221-413\n1 Rolle Isolierband"})}
@@ -12951,8 +12958,8 @@ function anfIosForm(){ const E=ANF_E, chev=icon("chev");
         ${(window.SpeechRecognition||window.webkitSpeechRecognition)&&typeof kiAufnahme==="function"?`<button type="button" class="af-rk" data-afx="sprechen" aria-label="Sprechen">${icon("mic")}</button>`:""}
         ${window.__elioFrage&&window.__elioFrage.bereit()?`<button type="button" class="af-rk" data-afx="foto" aria-label="Zettel fotografieren">${icon("cam")}</button><input type="file" accept="image/*" capture="environment" id="afFoto" hidden>`:""}</div></div>
     <p class="sup ios-fuss af-hin">${window.__elioFrage&&window.__elioFrage.bereit()?"Abgleich mit der Produktdatenbank, Unklares prüft Elio im Hintergrund.":"Abgleich mit der Produktdatenbank. Antippen zum Ändern oder Wählen."}</p>
-    <p class="sup ios-k">Bis wann</p><div class="ios-grp ios-chips"><div class="af-bis">${[["heute","Heute"],["woche","Diese Woche"],["ohne","Ohne Eile"],["datum","Datum …"]].map(([k,t])=>`<button type="button" class="vgd-c" data-afx="bis" data-v="${k}" aria-pressed="${E.bis.art===k}">${k==="datum"&&E.bis.art==="datum"&&E.bis.datum?esc(anfDatum(E.bis.datum)):t}</button>`).join("")}<input type="date" id="afBisD" value="${esc(E.bis.art==="datum"?E.bis.datum||"":"")}" class="af-d"></div></div>
-    <p class="sup ios-k">Lieferung</p><div class="ios-grp"><div class="ios-r" role="button" tabindex="0" data-afx="wohin"><span>Wohin</span><span class="ios-v"><b class="af-wh">${esc(ANF_WOHIN[E.wohin])}</b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.83 15.17 9l1.41-1.41L12 3 7.41 7.59 8.83 9 12 5.83zm0 12.34L8.83 15l-1.41 1.41L12 21l4.59-4.59L15.17 15 12 18.17z"/></svg></span></div>
+    <p class="sup ios-k">Bis wann</p><div class="ios-grp ios-chips"><div class="af-bis">${[["heute","Heute"],["woche","Diese Woche"],["ohne","Ohne Eile"],...(anfIos()?[["datum","Datum …"]]:[])].map(([k,t])=>`<button type="button" class="vgd-c" data-afx="bis" data-v="${k}" aria-pressed="${E.bis.art===k}">${k==="datum"&&E.bis.art==="datum"&&E.bis.datum?esc(anfDatum(E.bis.datum)):t}</button>`).join("")}<input type="date" id="afBisD" value="${esc(E.bis.art==="datum"?E.bis.datum||"":"")}" class="${anfIos()?"af-d":"af-dpc"}"${anfIos()?"":` aria-label="Datum"`}></div></div>
+    <p class="sup ios-k">Lieferung</p><div class="ios-grp">${!anfIos()?`<div class="af-bis">${Object.entries(ANF_WOHIN).map(([k,t])=>`<button type="button" class="vgd-c" data-afx="wohin2" data-v="${k}" aria-pressed="${E.wohin===k}">${t}</button>`).join("")}</div>`:`<div class="ios-r" role="button" tabindex="0" data-afx="wohin"><span>Wohin</span><span class="ios-v"><b class="af-wh">${esc(ANF_WOHIN[E.wohin])}</b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.83 15.17 9l1.41-1.41L12 3 7.41 7.59 8.83 9 12 5.83zm0 12.34L8.83 15l-1.41 1.41L12 21l4.59-4.59L15.17 15 12 18.17z"/></svg></span></div>`}
       <div class="ios-r ios-ein ios-notiz"><textarea id="f_afNotiz" rows="2" placeholder="Notiz (optional)">${esc(E.notiz||"")}</textarea></div></div></div>`; }
 function anfIosNeu(){ const w=document.querySelector("#dlg .af-zeilen"); if(!w||!ANF_E) return; w.innerHTML=ANF_E.pos.map(anfPosZeile).join(""); const n=document.querySelector("#dlg .af-anz"); if(n) n.textContent=`Was wird gebraucht${ANF_E.pos.length?" · "+ANF_E.pos.length:""}`;
   const k=document.querySelector("#dlg .bl-ok"); if(k) k.classList.toggle("bereit",ANF_E.pos.length>0||!!String((document.getElementById("f_afNeu")||{}).value||"").trim()); }
@@ -12963,24 +12970,31 @@ function anfZeilenDazu(text){ if(!ANF_E) return; const L=(typeof matAusText==="f
 function anfZeileElio(z){ const E=window.__elioFrage; if(!E||!E.bereit()) return; z.st0=z.st; z.st="p"; anfElioPruefen(z).then(r=>{ if(!ANF_E||!ANF_E.pos.includes(z)||z.pid||z.frei){ return; }
     if(r&&r.K&&r.K.length&&!z.K.length) z.K=r.K; if(r&&r.pid){ if(r.sicher){ z.pid=r.pid; z.st="g"; } else { z.st="o"; z.K=[...z.K.filter(x=>x.p.id===r.pid),...z.K.filter(x=>x.p.id!==r.pid)]; z.elio=r.pid; } } else if(r&&z.st0!=="o"){ z.st="n"; z.elioNein=true; } else z.st=z.st0; anfIosNeu(); }).catch(()=>{ z.st=z.st0; anfIosNeu(); }); }
 function anfDialogIOS(baustelleId){ ANF_E={bs:baustelleId||"",kd:"",pos:[],bis:{art:"woche"},wohin:"lager",notiz:""}; if(typeof pdLaden==="function") pdLaden().then(()=>{ ANF_PI=null; });
-  dialog("Material anfordern",anfIosForm(),`<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="afIosOk">Anfordern</button>`,{blatt:true}); anfIosNeu(); }
+  dialog("Material anfordern",anfIosForm(),`<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="afIosOk">Anfordern</button>`,anfIos()?{blatt:true}:undefined);
+  const d=document.getElementById("dlg"); if(d) d.classList.toggle("af-dlg",!anfIos()); anfIosNeu(); }
+/* Unterseite: am iPhone zweites Blatt, sonst im selben Fenster mit „Zurück“ (Zurück übernimmt, wie bei Apple) */
+function anfUnter(titel,html,ok,abbr){ if(anfIos()){ blatt2Auf(titel,html,"Übernehmen",ok,abbr); return {el:document.querySelector(".blatt2"),zu:()=>blatt2Zu()}; }
+  const db=document.querySelector("#dlg .db"); if(!db) return null; const y=db.scrollTop;
+  db.innerHTML=`<div class="af-unter"><div class="af-ukopf"><button type="button" class="ios-zur" data-afzur>${icon("back")}<span>Zurück</span></button><b>${esc(titel)}</b></div>${html}</div>`; db.scrollTop=0;
+  const el=db.querySelector(".af-unter"), zu=()=>{ db.innerHTML=anfIosForm(); anfIosNeu(); db.scrollTop=y; };
+  el.querySelector("[data-afzur]").addEventListener("click",e=>{ e.stopPropagation(); zu(); if(ok) ok(); }); return {el,zu}; }
 /* Zeile antippen: zweites Blatt mit Menge/Einheit/Bezeichnung, passenden Produkten, Suche */
 function anfPosBlatt(i){ const z=ANF_E&&ANF_E.pos[i]; if(!z) return; const vorher=JSON.stringify(z);
-  const prodZ=(x,wahl)=>`<button type="button" class="ios-r ios-wahl af-pw" data-pid="${esc(x.p.id)}" aria-pressed="${z.pid===x.p.id}"><span class="af-th pd-bild">${typeof pdBild==="function"?pdBild(x.p,true):""}</span><span class="ios-pn"><b>${esc([x.p.h,x.p.nr].filter(Boolean).join(" ")||x.p.name)}${x.p.id===z.elio?` <span class="af-tag">Elio</span>`:x.oft>1?` <span class="af-tag">oft angefordert</span>`:""}</b><small>${esc([x.p.nr?x.p.name:"",anfProdKurz(x.p).replace(/^[^·]*·\s*/,"")].filter(Boolean).join(" · ")||x.p.kat||"")}</small></span><span class="ios-pkt"></span></button>`;
+  const prodZ=(x,wahl)=>`<button type="button" class="ios-r ios-wahl af-pw" data-pid="${esc(x.p.id)}" aria-pressed="${z.pid===x.p.id}"><span class="af-th pd-bild">${typeof pdBild==="function"?pdBild(x.p,true):""}</span><span class="ios-pn"><b>${esc(x.p.nr?[x.p.h,x.p.nr].filter(Boolean).join(" "):[x.p.h,x.p.name].filter(Boolean).join(" "))}${x.p.id===z.elio?` <span class="af-tag">Elio</span>`:x.oft>1?` <span class="af-tag">oft angefordert</span>`:""}</b><small>${esc([x.p.nr?x.p.name:"",x.p.nr?anfProdKurz(x.p).replace(/^[^·]*·\s*/,""):"ohne Artikelnummer"].filter(Boolean).join(" · ")||x.p.kat||"")}</small></span><span class="ios-pkt"></span></button>`;
   const liste=q=>{ const K=q?anfAbgleich(q).K:z.K; return K.length?K.map(x=>prodZ(x)).join(""):`<p class="sup" style="margin:12px 16px">${q?"Nichts gefunden":"Kein passendes Produkt gefunden"}</p>`; };
-  blatt2Auf(z.t||"Position",`<div class="ios-grp"><div class="ios-r ios-ein af-2"><input id="af2Q" type="text" inputmode="decimal" value="${esc(anfFmt(z.q))}" aria-label="Menge"><input id="af2U" type="text" value="${esc(z.u||"")}" aria-label="Einheit"></div>
+  const U=anfUnter(z.t||"Position",`<div class="ios-grp"><div class="ios-r ios-ein af-2"><input id="af2Q" type="text" inputmode="decimal" value="${esc(anfFmt(z.q))}" aria-label="Menge"><input id="af2U" type="text" value="${esc(z.u||"")}" aria-label="Einheit"></div>
       <div class="ios-r ios-ein"><input id="af2T" type="text" value="${esc(z.t)}" placeholder="Bezeichnung" aria-label="Bezeichnung"></div></div>
     <div class="ios-grp" style="margin-top:14px"><label class="ios-r ios-an"><span>Suche:</span><input id="af2S" type="text" autocomplete="off" placeholder="in der Produktdatenbank"></label></div>
     <p class="sup ios-k">${z.elio?"Elio schlägt vor":"Passende Produkte"}</p><div class="ios-grp ios-mitl af-pl">${liste("")}</div>
     <p class="sup ios-k">Nicht dabei</p><div class="ios-grp"><button type="button" class="ios-r af-frei" data-af2="frei"><span class="af-rot">So lassen, als freier Text</span></button><button type="button" class="ios-r" data-af2="weg"><span class="af-rot">Position entfernen</span></button></div>`,"Übernehmen",
-    ()=>{ const q=document.getElementById("af2Q"), u=document.getElementById("af2U"), t=document.getElementById("af2T"); },()=>{ const o=JSON.parse(vorher); Object.keys(z).forEach(k=>delete z[k]); Object.assign(z,o); anfIosNeu(); });
-  const b2=document.querySelector(".blatt2"), lesen=()=>{ const q=document.getElementById("af2Q"), u=document.getElementById("af2U"), t=document.getElementById("af2T");
+    null,()=>{ const o=JSON.parse(vorher); Object.keys(z).forEach(k=>delete z[k]); Object.assign(z,o); anfIosNeu(); }); if(!U) return;
+  const b2=U.el, lesen=()=>{ const q=document.getElementById("af2Q"), u=document.getElementById("af2U"), t=document.getElementById("af2T");
     if(q){ const n=parseFloat(String(q.value).replace(",",".")); if(n>0) z.q=n; } if(u) z.u=u.value.trim()||z.u; if(t&&t.value.trim()&&t.value.trim()!==z.t){ z.t=t.value.trim(); if(!z.pid){ const r=anfAbgleich(z.t); z.K=r.K; z.st=r.st; } } anfIosNeu(); };
   b2.addEventListener("input",ev=>{ if(ev.target.id==="af2S") b2.querySelector(".af-pl").innerHTML=liste(ev.target.value.trim()); else lesen(); });
   b2.addEventListener("click",ev=>{ const w=ev.target.closest("[data-pid]"), f=ev.target.closest("[data-af2]"); if(!w&&!f) return; ev.stopPropagation(); lesen();
     if(w){ z.pid=w.dataset.pid; z.frei=false; z.st="g"; const s=document.getElementById("af2S"); if(s&&s.value.trim()&&!z.K.some(x=>x.p.id===z.pid)){ const p=pdVon(z.pid); if(p) z.K=[{p,s:1,oft:0},...z.K]; } }
     else if(f.dataset.af2==="frei"){ z.pid=null; z.frei=true; z.st="n"; } else if(f.dataset.af2==="weg"){ ANF_E.pos.splice(ANF_E.pos.indexOf(z),1); }
-    blatt2Zu(); anfIosNeu(); }); }
+    U.zu(); anfIosNeu(); }); }
 /* Wofür: Lager, Baustellen, Kunden – zweites Blatt mit Suche */
 function anfWofuerBlatt(){ const E=ANF_E; const B=(DB.baustellen?[...DB.baustellen.values()]:[]).filter(b=>!b.deleted&&(b.status||"aktiv")!=="fertig").sort((a,b)=>String(a.name).localeCompare(String(b.name),"de"));
   const K=typeof live==="function"&&DB.kunden?live("kunden").filter(k=>k&&k.name).sort((a,b)=>a.name.localeCompare(b.name,"de")):[];
@@ -12989,10 +13003,10 @@ function anfWofuerBlatt(){ const E=ANF_E; const B=(DB.baustellen?[...DB.baustell
     return `${q?"":`<div class="ios-grp">${zl("lager","","Lager / Werkstatt","Allgemein, für keine bestimmte Baustelle",!E.bs&&!E.kd)}</div>`}
       ${b.length?`<p class="sup ios-k">Baustellen</p><div class="ios-grp ios-mitl">${b.map(x=>zl("bs",x.id,x.name,"",E.bs===x.id)).join("")}</div>`:""}
       ${k.length?`<p class="sup ios-k">Kunden</p><div class="ios-grp ios-mitl">${k.map(x=>zl("kd",x.id,x.name,typeof adrText==="function"?adrText(x):"",E.kd===x.id)).join("")}</div>`:q?"":`<p class="sup ios-fuss">Kunden über die Suche finden.</p>`}${q&&!b.length&&!k.length?`<p class="sup" style="margin:12px 16px">Nichts gefunden</p>`:""}`; };
-  blatt2Auf("Wofür",`<div class="ios-grp"><label class="ios-r ios-an"><span>Suche:</span><input id="afWfS" type="text" autocomplete="off" placeholder="Baustelle oder Kunde"></label></div><div class="af-wfl">${liste("")}</div>`,"Fertig",null,null);
-  const b2=document.querySelector(".blatt2"), s2=document.getElementById("afWfS"); s2.addEventListener("input",()=>{ b2.querySelector(".af-wfl").innerHTML=liste(s2.value); });
+  const U=anfUnter("Wofür",`<div class="ios-grp"><label class="ios-r ios-an"><span>Suche:</span><input id="afWfS" type="text" autocomplete="off" placeholder="Baustelle oder Kunde"></label></div><div class="af-wfl">${liste("")}</div>`,null,null); if(!U) return;
+  const b2=U.el, s2=document.getElementById("afWfS"); if(!anfIos()) setTimeout(()=>s2.focus(),30); s2.addEventListener("input",()=>{ b2.querySelector(".af-wfl").innerHTML=liste(s2.value); });
   b2.addEventListener("click",ev=>{ const w=ev.target.closest("[data-wf]"); if(!w) return; ev.stopPropagation(); const [art,id]=w.dataset.wf.split(/:(.*)/s); E.bs=art==="bs"?id:""; E.kd=art==="kd"?id:"";
-    if(art==="bs"&&E.wohin==="lager") E.wohin="baustelle"; blatt2Zu(); const t=document.querySelector("#dlg .af-wf"); if(t) t.textContent=anfWofuer(); const h=document.querySelector("#dlg .af-wh"); if(h) h.textContent=ANF_WOHIN[E.wohin]; }); }
+    if(art==="bs"&&E.wohin==="lager") E.wohin="baustelle"; U.zu(); const t=document.querySelector("#dlg .af-wf"); if(t) t.textContent=anfWofuer(); const h=document.querySelector("#dlg .af-wh"); if(h) h.textContent=ANF_WOHIN[E.wohin]; document.querySelectorAll('#dlg [data-afx="wohin2"]').forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.v===E.wohin))); }); }
 /* Zettel fotografieren: Elio liest die Positionen ab */
 async function anfFotoLesen(f){ const E=window.__elioFrage; if(!E||!E.bereit()||!f) return; const t=toast("Elio liest den Zettel …");
   try{ const b64=await new Promise((ok,no)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result).split(",")[1]); r.onerror=no; r.readAsDataURL(f); });
@@ -13008,8 +13022,8 @@ function anfIosSpeichern(){ const E=ANF_E; if(!E) return; const ein=document.get
   saveRec("anforderungen",{id:uid(),baustelleId:E.bs||"",kundeId:E.kd||"",eintragId:"",pos,notiz:E.notiz||"",bis,wohin:E.wohin,status:"angefordert",statusAm:Date.now(),statusVon:who()},true);
   ANF_E=null; closeOverlays(); render(); toast("Angefordert – Chef und Büro sehen es in der Übersicht"); }
 document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target&&e.target.id==="f_afNeu"){ e.preventDefault(); const v=e.target.value.trim(); if(v){ anfZeilenDazu(v); e.target.value=""; } } });
-document.addEventListener("input",e=>{ if(e.target&&e.target.id==="f_afNeu") setTimeout(anfIosNeu,0); });
-document.addEventListener("change",e=>{ if(!ANF_E) return; if(e.target.id==="afBisD"){ ANF_E.bis={art:"datum",datum:e.target.value}; const w=document.querySelector("#dlg .af-bis"); if(w) w.querySelectorAll("[data-afx]").forEach(x=>{ x.setAttribute("aria-pressed",String(x.dataset.v==="datum")); if(x.dataset.v==="datum") x.textContent=e.target.value?anfDatum(e.target.value):"Datum …"; }); }
+document.addEventListener("input",e=>{ if(e.target&&e.target.id==="f_afNeu") setTimeout(anfIosNeu,0); if(e.target&&e.target.id==="f_afNotiz"&&ANF_E) ANF_E.notiz=e.target.value; });
+document.addEventListener("change",e=>{ if(!ANF_E) return; if(e.target.id==="afBisD"){ ANF_E.bis=e.target.value?{art:"datum",datum:e.target.value}:{art:"woche"}; const w=document.querySelector("#dlg .af-bis"); if(w) w.querySelectorAll("[data-afx]").forEach(x=>{ x.setAttribute("aria-pressed",String(x.dataset.v==="datum")); if(x.dataset.v==="datum") x.textContent=e.target.value?anfDatum(e.target.value):"Datum …"; }); }
   if(e.target.id==="afFoto"&&e.target.files&&e.target.files[0]){ anfFotoLesen(e.target.files[0]); e.target.value=""; } });
 document.addEventListener("click",e=>{ if(!ANF_E||!e.target.closest) return; const ok=e.target.closest('[data-act="afIosOk"]'); if(ok){ e.stopPropagation(); e.preventDefault(); anfIosSpeichern(); return; }
   const b=e.target.closest("#dlg .af-ios [data-afx],#dlg .af-ios [data-afi]"); if(!b) return; e.stopPropagation(); e.preventDefault();
@@ -13017,7 +13031,8 @@ document.addEventListener("click",e=>{ if(!ANF_E||!e.target.closest) return; con
   const k=b.dataset.afx;
   if(k==="wofuer") anfWofuerBlatt();
   else if(k==="wohin") iosMenu(b.getBoundingClientRect(),Object.entries(ANF_WOHIN).map(([v,t])=>({t,an:ANF_E.wohin===v,fn:()=>{ ANF_E.wohin=v; const h=document.querySelector("#dlg .af-wh"); if(h) h.textContent=t; }})));
-  else if(k==="bis"){ const v=b.dataset.v; if(v==="datum"){ const d=document.getElementById("afBisD"); if(d){ try{ d.showPicker(); }catch(_){ d.focus(); d.click(); } } return; } ANF_E.bis={art:v}; b.parentElement.querySelectorAll("[data-afx]").forEach(x=>{ x.setAttribute("aria-pressed",String(x===b)); if(x.dataset.v==="datum") x.textContent="Datum …"; }); }
+  else if(k==="wohin2"){ ANF_E.wohin=b.dataset.v; b.parentElement.querySelectorAll("[data-afx]").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); }
+  else if(k==="bis"){ const v=b.dataset.v; if(v==="datum"){ const d=document.getElementById("afBisD"); if(d){ try{ d.showPicker(); }catch(_){ d.focus(); d.click(); } } return; } ANF_E.bis={art:v}; const dd=document.getElementById("afBisD"); if(dd&&!anfIos()) dd.value=""; b.parentElement.querySelectorAll("[data-afx]").forEach(x=>{ x.setAttribute("aria-pressed",String(x===b)); if(x.dataset.v==="datum") x.textContent="Datum …"; }); }
   else if(k==="sprechen") kiAufnahme({titel:"Material sagen",tipp:"z. B. „50 Meter NYM 3×1,5, zwei Packungen Wago 221-413“",fertig:t=>{ const L=String(t||"").replace(/\s+(und|dann|außerdem)\s+(?=\d|ein|zwei|drei|vier|fünf|zehn)/gi,"\n").replace(/,\s*/g,"\n"); anfZeilenDazu(L); }});
   else if(k==="foto"){ const f=document.getElementById("afFoto"); if(f) f.click(); } },true);
 

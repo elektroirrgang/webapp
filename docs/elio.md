@@ -321,3 +321,5 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - 17.12.2026 (1.97.555): `verteiler_aendern` mit `geraete_entfernen` (Kennzeichen) – falsch eingelesene Geräte (z. B. „Klingeltrafo LS“ als Gerät -F3) im selben Aufruf entfernen und richtig einfügen.
 
 - 17.12.2026 (1.97.559): Material anfordern am iPhone als Irrgang-Blatt (`anfDialogIOS` in anforderung.js): Positionen einzeln, Abgleich mit der Produktdatenbank in der App (`anfAbgleich`), unklare Zeilen prüft Elio im Hintergrund über `window.__elioFrage` (nur mit Claude-Key), Zettel-Foto liest Elio ab, Sprechen über `kiAufnahme`. Treffer-Blatt mit Suche. Gespeichert je Position `pid`, `pn`, `nr`; dazu `bis`, `wohin`, `kundeId`. Neue Status: Rückfrage (`fragen`, NICHT `verlauf` – das ist die Änderungsgeschichte), Abgelehnt (`grund`), Bestellt mit `bestellt:{bei,liefer,notiz}`.
+
+- 17.12.2026 (1.97.561): Material anfordern auch am PC und in der Baustelle mit demselben Formular (Fenster statt Blatt, Unterseiten über `anfUnter` mit „Zurück“, Wohin als Chips, Datum als Feld). Besichtigung „In Materialanforderung“ übernimmt die Positionen.
