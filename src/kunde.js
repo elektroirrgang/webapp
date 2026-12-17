@@ -885,10 +885,12 @@ function kdKontakteIOS(kind,r){ const L=kontakteVon(r), darf=kdDarf(r); if(!L.le
   return `<p class="sup ios-k">Ansprechpartner</p><div class="kdi-kt">${kv}</div>`; }
 
 /* Logo als Kundenbild (Max 17.12.2026): Antippen des runden Bilds oben – Foto/Datei wählen, wird quadratisch auf 256 px verkleinert und am Kunden gespeichert */
-function kdLogoWahl(kind,id){ const f=document.createElement("input"); f.type="file"; f.accept="image/*"; f.onchange=async()=>{ const d=f.files&&f.files[0]; if(!d) return;
-  const url=URL.createObjectURL(d), img=new Image(); img.onload=()=>{ const n=256, c=document.createElement("canvas"); c.width=c.height=n; const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,n,n);
-    const k=Math.min(n*.86/img.width,n*.86/img.height), w=img.width*k, h=img.height*k; g.drawImage(img,(n-w)/2,(n-h)/2,w,h); URL.revokeObjectURL(url);
-    const r=DB[kind].get(id); if(!r) return; r.logo=c.toDataURL("image/jpeg",.85); saveRec(kind,r); render(); toast("Logo gespeichert"); }; img.src=url; }; f.click(); }
+function kdLogoWahl(kind,id){ document.getElementById("kdLogoIn")?.remove(); const f=document.createElement("input"); f.type="file"; f.accept="image/*"; f.id="kdLogoIn"; f.hidden=true; document.body.appendChild(f);   /* iOS: Feld muss im Dokument hängen, sonst kommt kein „change“ */
+  f.onchange=async()=>{ const d=f.files&&f.files[0]; f.remove(); if(!d) return;
+    try{ const url=URL.createObjectURL(d), img=new Image(); await new Promise((ok,no)=>{ img.onload=ok; img.onerror=no; img.src=url; });
+      /* zuschneiden wie das Profilbild: Größe und Ausschnitt im Kreis einstellen, erst dann speichern (Max 17.12.2026) */
+      pzOeffnen(img,url,{titel:"Logo zuschneiden",vt:"So erscheint das Logo beim Kunden",logo:true,fertig:u=>{ const r=DB[kind].get(id); if(!r) return; r.logo=u; saveRec(kind,r); render(); toast("Logo gespeichert"); }});
+    }catch(e){ toast("Das Bild konnte nicht gelesen werden"); } }; f.click(); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="kdLogo"],[data-act="kdNotiz"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
   const kind=b.dataset.kind, r=DB[kind]&&DB[kind].get(b.dataset.id); if(!r) return;
   if(b.dataset.act==="kdLogo"){ if(!r.logo){ kdLogoWahl(kind,r.id); return; } iosMenu(b.getBoundingClientRect(),[{t:"Logo ändern",fn:()=>kdLogoWahl(kind,r.id)},{t:"Logo entfernen",fn:()=>{ delete r.logo; saveRec(kind,r); render(); }}]); return; }
