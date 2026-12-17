@@ -3897,3 +3897,12 @@ html.elio-iphone #toast,html.elio-iphone .snackbar{outline:1px solid color-mix(i
 .kdi-teil>.sec-row:first-of-type .sec-lbl,.kdi-teil>.sec-lbl:first-of-type{visibility:hidden}
 .kdi-teil>.sec-row:first-of-type{margin-top:-8px!important}
 .kdi-b>span:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* Bereiche der Kundenseite als Blatt (iPhone, Max 17.12.2026) */
+.kdb .ios-k{margin:0 6px -14px;font-size:13px;color:var(--on-sv)}
+.kdb .kdb-r{min-height:60px;text-decoration:none;color:var(--on-surface)}
+.kdb .ios-pn{flex:1;min-width:0}.kdb .ios-pn b{font-weight:500;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kdb .ios-pn small{font-size:13px;color:var(--on-sv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kdb .ios-r>.ic{width:18px;height:18px;opacity:.5;flex:none}
+.kdb .kdb-neu{gap:10px;color:var(--primary);font-weight:600;justify-content:flex-start}.kdb .kdb-neu .ic{width:22px;height:22px}
+.kdb .kdb-leer{margin:0 6px;font-size:14px;color:var(--on-sv)}
+.kdb-akt{display:flex;gap:8px}.kdb-akt button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 8px;border:0;border-radius:16px;background:var(--blatt-grp);color:var(--primary);font:inherit;font-size:12px;font-weight:600;cursor:pointer}.kdb-akt button span{color:var(--on-surface)}.kdb-akt .ic{width:22px;height:22px}
+.kdb .kdb-fotos{margin:0}

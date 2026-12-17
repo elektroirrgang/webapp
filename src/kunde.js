@@ -801,6 +801,7 @@ function kdSeiteIOS(r,kind,block,ss){ const T=kind==="kunden"?telefoneVon(r):(r.
   const anId=(String(anl||"").match(/data-act="anAuf" data-id="([^"]*)"/)||[])[1];   /* Anlagen öffnen direkt die Anlagen-Seite (Max 17.12.2026) */
   const zeile=(t,ic,farbe,n)=>`<button type="button" class="ios-r kdi-b" ${t==="anlagen"&&anId?`data-act="anAuf" data-id="${anId}"`:`data-act="kdTeil" data-t="${t}" data-kind="${kind}" data-id="${id}"`}><span class="kdi-bs">${icon(ic)}</span><span>${esc(KD_TEILE[t])}</span>${n}${chev}</button>`;
   const ber=[anl&&zeile("anlagen","anMasch","#6A4C93",""),zeile("baustellen","baustelle","#E08A00",zahl(bs)),kind==="kunden"?zeile("standorte","firma","#2E7D32",zahl(ss.length)):"",zeile("dokumente","doc","#C8102E",zahl(doks)),vt&&zeile("verteiler","vtKasten","#1565C0","")].filter(Boolean).join("");
+  setTimeout(kdBlattNeu,0);
   return `<div class="narrow kd-seite kdi">
     <div class="kdi-kopf"><span class="kdi-sym">${icon(kind==="kunden"?kdIc(r):"firma")}</span><h2>${esc(r.name||"Ohne Namen")}</h2>${art?`<p>${esc(art)}</p>`:""}${kdDarf(r)?`<button type="button" class="kdi-mehr" data-act="editLoc" aria-label="Bearbeiten" title="Bearbeiten">${icon("edit")}</button>`:""}</div>
     <div class="kdi-akt">${akt}</div>
@@ -817,5 +818,36 @@ function kdTeilHtml(r,kind,ss,t){
   if(t==="dokumente") return ablageView(kind,r);
   if(t==="verteiler") return typeof vtUebersicht==="function"?vtUebersicht(kind,r):"";
   return ""; }
-document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="kdTeil"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
+/* Bereiche öffnen als Irrgang-Blatt (Max 17.12.2026: „Sheets für die unteren Punkte, schön clean“) */
+function kdBlattInhalt(r,kind,t){ const chev=icon("chev"), id=esc(r.id), ss=kind==="kunden"?standorteVon(r.id):[];
+  const zr=(attr,ic,titel,sub,rechts)=>`<${/^href/.test(attr)?"a":"button type=\"button\""} class="ios-r kdb-r" ${attr}><span class="kdi-bs">${icon(ic)}</span><span class="ios-pn"><b>${esc(titel)}</b>${sub?`<small>${esc(sub)}</small>`:""}</span>${rechts||""}${chev}</${/^href/.test(attr)?"a":"button"}>`;
+  const neu=(attr,t)=>`<div class="ios-grp"><button type="button" class="ios-r kdb-neu" ${attr}>${icon("add")}<span>${esc(t)}</span></button></div>`;
+  const grp=(k,inhalt)=>inhalt?`${k?`<p class="sup ios-k">${esc(k)}</p>`:""}<div class="ios-grp">${inhalt}</div>`:"";
+  const leer=t=>`<p class="sup kdb-leer">${esc(t)}</p>`;
+  if(t==="baustellen"){ const bs=live("baustellen").filter(b=>kind==="kunden"?b.kundeId===r.id:b.standortId===r.id).sort((a,b)=>bAktiv(b)-bAktiv(a));
+    const ps=live("pruefungen").filter(p=>kind==="kunden"?p.kundeId===r.id:p.standortId===r.id).sort(byDate);
+    const st=b=>B_TXT[b.status||"aktiv"]||b.status;
+    return (bs.length?grp("Baustellen",bs.map(b=>zr(`href="../baustelle/"`,"baustelle",b.name,[st(b),kind==="kunden"&&(standortOf(b.standortId)||{}).name,b.auftragsnr&&`Auftrag ${b.auftragsnr}`].filter(Boolean).join(" · "))).join("")):leer("Noch keine Baustelle."))
+      +(canEdit(r)?neu(`data-act="bauNeu" data-kind="${kind}" data-id="${id}"`,"Baustelle anlegen"):"")
+      +grp("Prüfungen",ps.slice(0,20).map(p=>zr(`href="../evse/"`,"ev",`${p.p.art||"Prüfung"} · ${deDate(p.p.datum)}`,[(ladeparkOf(p.ladeparkId)||{}).name,`${lpZahl(p)} Ladepunkt${lpZahl(p)===1?"":"e"}`,pStand(p)==="ok"?"Fertig":"In Arbeit"].filter(Boolean).join(" · "))).join("")); }
+  if(t==="standorte") return (ss.length?grp("",ss.map(x=>zr(`data-act="kdbOrt" data-id="${esc(x.id)}"`,"firma",x.name||"Standort",adrText(x))).join("")):leer("Nur nötig, wenn der Kunde mehrere Adressen hat (z. B. Werk und Lager)."))
+      +(kdDarf(r)?neu(`data-act="newStandort"`,kdArt(r)==="privat"?"Objekt hinzufügen":"Standort hinzufügen"):"");
+  if(t==="dokumente"){ const L=dateienVon(kind,r.id), B=L.filter(istBild), D=L.filter(d=>!istBild(d));
+    return `<div class="kdb-akt"><button type="button" data-act="ablageFoto" data-kind="${kind}" data-id="${id}">${icon("cam")}<span>Foto</span></button><button type="button" data-act="ablageDatei" data-kind="${kind}" data-id="${id}">${icon("attach")}<span>Datei</span></button>${kind==="kunden"&&typeof bibliothekView==="function"?`<button type="button" data-act="ablageOrdner" data-id="${id}">${icon("folder")}<span>Ordner</span></button>`:""}</div>`
+      +(B.length?`<p class="sup ios-k">Fotos</p><div class="ab-grid kdb-fotos">${B.map(d=>`<button class="ab-k" data-act="dateiOeffnen" data-id="${d.id}" aria-label="${esc(d.name)}"><img data-datei="${d.id}" alt=""><span class="ab-leer">${icon("cam")}</span></button>`).join("")}</div>`:"")
+      +grp(B.length?"Dokumente":"",D.map(d=>zr(`data-act="dateiOeffnen" data-id="${d.id}"`,"doc",d.name,[groesse(d.groesse||0),vonText(d),wann(d.created)].filter(Boolean).join(" · "))).join(""))
+      +(L.length?"":leer("Noch nichts abgelegt. Hier landen Angebote, Pläne oder schnelle Fotos vom Kunden.")); }
+  if(t==="verteiler"){ const orte=kind==="kunden"?["k:"+r.id,...ss.map(s=>s.id)]:[r.id], V=[];
+    live("gebaeude").filter(g=>orte.includes(String(g.ortId))).forEach(g=>(g.verteiler||[]).forEach(v=>V.push({g,v})));
+    return grp("",V.map(({g,v})=>zr(`href="../echeck/${v.qr?"#qr="+esc(v.qr):"#vt="+encodeURIComponent(g.id)+"~"+encodeURIComponent(v.id)}"`,"vtKasten",v.name||"Verteiler",[(g.stromkreise||[]).filter(s=>s.vId===v.id).length+" Stromkreise",v.stand&&"Stand "+deDate(v.stand)].filter(Boolean).join(" · "))).join(""))||leer("Noch kein Verteiler."); }
+  return ""; }
+function kdBlattAuf(kind,rid,t){ const r=DB[kind]&&DB[kind].get(rid); if(!r) return;
+  dialog(KD_TEILE[t]||"",`<div class="fg1 ios-form kdb" data-t="${t}" data-kind="${kind}" data-id="${esc(rid)}">${kdBlattInhalt(r,kind,t)}</div>`,`<button class="btn-text" data-act="cancel">Fertig</button>`,{blatt:true});
+  if(typeof bilderFuellen==="function") bilderFuellen(); }
+/* nach Änderungen (Foto hinzugefügt, Baustelle angelegt …) nur den Inhalt des offenen Blatts neu bauen */
+function kdBlattNeu(){ const w=document.querySelector("#dlg:not([hidden]) .kdb"); if(!w) return; const r=DB[w.dataset.kind]&&DB[w.dataset.kind].get(w.dataset.id); if(!r) return;
+  w.innerHTML=kdBlattInhalt(r,w.dataset.kind,w.dataset.t); if(typeof bilderFuellen==="function") bilderFuellen(); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="kdTeil"],[data-act="kdbOrt"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
+  if(b.dataset.act==="kdbOrt"){ closeOverlays(); go({v:"standort",id:b.dataset.id}); return; }
+  if(kdIos()){ kdBlattAuf(b.dataset.kind,b.dataset.id,b.dataset.t); return; }
   go({v:b.dataset.kind==="kunden"?"kunde":"standort",id:b.dataset.id,teil:b.dataset.t,von:Object.assign({},nav)}); },true);

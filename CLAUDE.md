@@ -163,5 +163,5 @@ Nur iPhone (`IOS_BLATT` / `html.elio-iphone`); iPad, PC und Samsung bleiben wie 
 - Aufträge am Handy (seit 1.97.579): Ansicht `handy` (`vgHandyListe`) nach Tagen, „Zeilen“ oder „Heute als Karte“ (`META.vgHArt`, Karte 1:1 wie „Als Nächstes“ mit `shKn`),
   Pillen nur Alle · Meine · Notdienst („Mir zugewiesen“ ist in „Meine“ aufgegangen). Vorgang öffnet am iPhone als Blatt (`vgBlattZeigen`/`vgBlattInhalt`); Fenster aus dem Blatt heraus
   (Termin, Bearbeiten …) führen danach zurück ins Blatt. Dock und „+ Vorgang“ bleiben unangetastet.
-- Kundenseite am iPhone (seit 1.97.585, Variante A wie Apple-Kontakte): `kdSeiteIOS` in `src/kunde.js`; Bereiche (Anlagen, Baustellen, Standorte, Dokumente, Verteiler) als eigene Seiten über `nav.teil`. iPad/PC unverändert.
+- Kundenseite am iPhone (seit 1.97.585, Variante A wie Apple-Kontakte): `kdSeiteIOS` in `src/kunde.js`; Bereiche öffnen als Blatt (`kdBlattAuf`), Anlagen direkt die Anlagen-Seite. iPad/PC unverändert.
 - Anrufen mit mehreren Nummern: `anrufWahl()` in `src/kunde.js` (Kunde + Ansprechpartner, iPhone als Blatt).
