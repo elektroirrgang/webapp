@@ -804,7 +804,7 @@ function kdSeiteIOS(r,kind,block,ss){ const T=kind==="kunden"?telefoneVon(r):(r.
   let anZ="";
   if(anl&&typeof anGeb==="function"){ const O=kind==="kunden"?anOrte(r.id).map(o=>o.id):[r.id]; let mz=0,f=0,vtn=0,bt=0,best=-1,ziel=O[0];
     O.forEach(o=>{ const g=anGeb(o), M=anMaschinen(o); mz+=M.length; f+=M.map(anFaellig).filter(x=>x&&x.kl!=="ok").length; vtn+=g.verteiler.length; bt+=g.bauteile.length; const w=M.length*10+g.verteiler.length+g.bauteile.length; if(w>best&&w>0){ best=w; ziel=o; } });
-    const az=(tab,ic,t,n)=>`<button type="button" class="ios-r kdi-b" data-act="kdAnl" data-id="${esc(ziel||"")}" data-tab="${tab}"><span class="kdi-bs">${icon(ic)}</span><span>${t}</span>${n}${chev}</button>`;
+    const az=(tab,ic,t,n)=>`<button type="button" class="ios-r kdi-b" data-act="kdAnlB" data-kind="${kind}" data-r="${id}" data-tab="${tab}"><span class="kdi-bs">${icon(ic)}</span><span>${t}</span>${n}${chev}</button>`;
     anZ=az("masch","anMasch","Maschinen",mz?`<span class="kdi-n">${mz}${f?` · <em class="kdi-f">${f} fällig</em>`:""}</span>`:zahl(0))+az("vt","vtKasten","Verteiler",zahl(vtn))+az("geb","firma","Gebäude",zahl(bt)); }
   const ber=[anZ,zeile("baustellen","baustelle","#E08A00",zahl(bs)),kind==="kunden"?zeile("standorte","firma","#2E7D32",zahl(ss.length)):"",zeile("dokumente","doc","#C8102E",zahl(doks)),!anZ&&vt&&zeile("verteiler","vtKasten","#1565C0","")].filter(Boolean).join("");
   setTimeout(kdBlattNeu,0);
@@ -853,8 +853,23 @@ function kdBlattAuf(kind,rid,t){ const r=DB[kind]&&DB[kind].get(rid); if(!r) ret
 /* nach Änderungen (Foto hinzugefügt, Baustelle angelegt …) nur den Inhalt des offenen Blatts neu bauen */
 function kdBlattNeu(){ const w=document.querySelector("#dlg:not([hidden]) .kdb"); if(!w) return; const r=DB[w.dataset.kind]&&DB[w.dataset.kind].get(w.dataset.id); if(!r) return;
   w.innerHTML=kdBlattInhalt(r,w.dataset.kind,w.dataset.t); if(typeof bilderFuellen==="function") bilderFuellen(); }
+/* Maschinen, Verteiler, Gebäude als Blatt (Max 17.12.2026) – je Standort eine Gruppe; Antippen öffnet die Anlagen-Seite bzw. die Maschine */
+const KD_ANL_T={masch:"Maschinen",vt:"Verteiler",geb:"Gebäude"};
+function kdAnlInhalt(r,kind,tab){ const chev=icon("chev"), O=kind==="kunden"?anOrte(r.id):[{id:r.id,name:r.name}], mehr=O.length>1;
+  const zr=(attr,ic,t,sub,unten)=>`<button type="button" class="ios-r kdb-r" ${attr}><span class="kdi-bs">${icon(ic)}</span><span class="ios-pn"><b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:""}${unten||""}</span>${chev}</button>`;
+  let n=0; const G=O.map(o=>{ const g=anGeb(o.id); let Z=[];
+    if(tab==="masch") Z=anMaschinen(o.id).map(m=>{ const f=anFaellig(m), w=anWegText(g,m.vId,m.abgang); return zr(`data-act="anMAuf" data-id="${esc(m.id)}"`,"anMasch",anMName(m),[anOrtText(g,m.bauteilId,m.etageId,m.raum),w&&`aus ${w}`].filter(Boolean).join(" · "),f&&f.kl!=="ok"?`<span class="kdb-f ${f.kl}">${esc(f.txt)}</span>`:""); });
+    if(tab==="vt"){ const M=anMaschinen(o.id); Z=g.verteiler.map(v=>{ const mz=M.filter(m=>m.vId===v.id).length, von=v.vonVId&&anVtB(g,v.vonVId); return zr(`data-act="kdAnl" data-id="${esc(o.id)}" data-tab="vt"`,"vtKasten",v.name||"Verteiler",[von?`aus ${von.name}${v.vonAbgang?` / ${v.vonAbgang}`:""}`:"Einspeisung",mz&&`${mz} Maschine${mz===1?"":"n"}`].filter(Boolean).join(" · ")); }); }
+    if(tab==="geb"){ const E=anEtagen(g); Z=g.bauteile.map(b=>zr(`data-act="kdAnl" data-id="${esc(o.id)}" data-tab="geb"`,"firma",b.name+(b.kurz&&b.kurz!==b.name?` (${b.kurz})`:""),"")); if(!Z.length&&E.length) Z=[zr(`data-act="kdAnl" data-id="${esc(o.id)}" data-tab="geb"`,"firma","Ebenen",E.map(e=>e.name).join(", "))]; }
+    n+=Z.length; return Z.length?`${mehr?`<p class="sup ios-k">${esc(o.name||"Standort")}</p>`:""}<div class="ios-grp">${Z.join("")}</div>`:""; }).join("");
+  const ziel=(O.find(o=>anMaschinen(o.id).length||anGeb(o.id).verteiler.length)||O[0]||{}).id||"";
+  return (n?G:`<p class="sup kdb-leer">${tab==="masch"?"Noch keine Maschine erfasst.":tab==="vt"?"Noch kein Verteiler erfasst.":"Keine Bauteile – nur nötig bei mehreren Gebäuden."}</p>`)
+    +`<div class="ios-grp"><button type="button" class="ios-r kdb-neu" data-act="kdAnl" data-id="${esc(ziel)}" data-tab="${tab}">${n?"":icon("add")}<span>${n?"In den Anlagen öffnen":tab==="masch"?"Maschine anlegen":tab==="vt"?"Verteiler anlegen":"Bauteil anlegen"}</span></button></div>`; }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="kdAnlB"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
+  const r=DB[b.dataset.kind]&&DB[b.dataset.kind].get(b.dataset.r); if(!r) return;
+  dialog(KD_ANL_T[b.dataset.tab],`<div class="fg1 ios-form kdb">${kdAnlInhalt(r,b.dataset.kind,b.dataset.tab)}</div>`,`<button class="btn-text" data-act="cancel">Fertig</button>`,{blatt:true}); },true);
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="kdAnl"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
-  META.anTab=b.dataset.tab; metaSave(); if(typeof AN_Q!=="undefined"){ AN_Q=""; AN_BT=""; } go({v:"anl",id:b.dataset.id}); },true);
+  closeOverlays(); META.anTab=b.dataset.tab; metaSave(); if(typeof AN_Q!=="undefined"){ AN_Q=""; AN_BT=""; } go({v:"anl",id:b.dataset.id}); },true);
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="kdTeil"],[data-act="kdbOrt"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
   if(b.dataset.act==="kdbOrt"){ closeOverlays(); go({v:"standort",id:b.dataset.id}); return; }
   if(kdIos()){ kdBlattAuf(b.dataset.kind,b.dataset.id,b.dataset.t); return; }
