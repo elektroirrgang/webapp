@@ -13,21 +13,25 @@ const zsBildUrl=u=>typeof bildLokal==="function"?bildLokal(u):u;
 const ZSZ_REIHEN={vt:[198,397,597,796,1153,1352,1552],apz:[198,397,597,796,996],vtH:[203,407,610,813,1022,1226,1623,1826,2029],apzH:[199,399,599,799,1158,1358,1558]};
 /* Bestückung, die in die Verteilerfelder gezeichnet wird – setzt zsKarte vor dem Zeichnen (Verteiler L) */
 let ZSZ_L=null;
-function zsReihenPlaetze(zs){ const hoch=zsHoeheMm(zs)===1400, P=[]; zs.felder.forEach(f=>{ if(f.ab){ zsAbPos(f).forEach(o=>{ if(o.x.t==="r") for(let k=0;k<Math.round(o.h/150);k++) P.push({feldId:f.id,mm:o.y+k*150+ZSZ_ABR/1.6019}); }); return; } if(f.typ!=="v") return; const apz=zs.apz&&zs.apz.feldId===f.id?zs.apz.lage:"";
+function zsReihenPlaetze(zs){ const hoch=zsHoeheMm(zs)===1400, P=[]; zs.felder.forEach(f=>{ if(f.ab){ zsAbPos(f).forEach(o=>{ if(o.x.t==="r") zsAbSchienen(f,o).forEach(m=>P.push({feldId:f.id,mm:o.y+m})); }); return; } if(f.typ!=="v") return; const apz=zs.apz&&zs.apz.feldId===f.id?zs.apz.lage:"";
     const Y=apz?(hoch?ZSZ_REIHEN.apzH:ZSZ_REIHEN.apz):(hoch?ZSZ_REIHEN.vtH:ZSZ_REIHEN.vt), off=apz==="oben"?(hoch?2154-1636:1682-1158):0; Y.forEach(y=>P.push({feldId:f.id,y:y+off})); }); return P; }
 /* 950 mm nur bei frei aufgeteilten Feldern – ältere Einträge mit 950 ohne Abschnitte bleiben wie bisher gezeichnet */
 function zsHoeheMm(zs){ return +zs.hoehe===1400?1400:+zs.hoehe===950&&zs.felder.some(f=>f.ab)?950:1100; }
 /* Ein frei aufgeteiltes Feld (f.ab) aus Ausschnitten der vorhandenen Feldbilder; x/fy = linke obere Ecke, Maße in mm.
    Zähler samt Klemmen darüber und Sammelschienen darunter kommt 1:1 aus dem normalen Zählerfeld (zsZeichnung mit roh). */
-const ZSZ_ABR=150;   /* Mitte der Hutschiene in einer 150-mm-Reihe, in Pixeln des Feldbildes */
-function zsAbBild(zs,f,x,fy,fh,aktiv,zn,erstes,uss){ const S=1682/1050, B="../bilder/zs/", P=zsAbPos(f), k1=v=>(+v).toFixed(1); let out="", r0=true;
+/* Schienenmitten (mm ab Abschnitt): Verteilerblock ganz oben mit N/PE-Leiste wie im Feldbild (erste Schiene tiefer, 125er-Abstand),
+   sonst mittig in der 150-mm-Reihe – dadurch sitzen die Reihen links und rechts versetzt wie im echten Schrank (Foto ZP22S) */
+const zsAbKopf=(f,o)=>!o.y&&f.typ!=="z", zsAbSchienen=(f,o)=>{ const n=Math.round(o.h/150), K=zsAbKopf(f,o); return Array.from({length:n},(_,k)=>K&&n>1?(198+k*200)/1.6019:k*150+(K?150:120)/1.6019); };
+function zsAbBild(zs,f,x,fy,fh,aktiv,zn,erstes,uss){ const S=1682/1050, B="../bilder/zs/", P=zsAbPos(f), k1=v=>(+v).toFixed(1); let out="";
   const st=(n,y,q0,q1,h)=>{ out+=`<svg x="${k1(x)}" y="${k1(fy+y)}" width="250" height="${k1(h==null?(q1-q0)/S:h)}" viewBox="0 ${k1(q0)} 400 ${k1(q1-q0)}" preserveAspectRatio="none"><image href="${B}${n}" width="400" height="1682"/></svg>`; };
   const T=(tx,ty,t,s,w,c)=>{ out+=`<text x="${k1(tx)}" y="${k1(ty)}" font-size="${s}" font-weight="${w||600}" fill="${c||"#262626"}" text-anchor="middle">${t}</text>`; };
   const R=(rx,ry,w,h,c,sc,rr)=>{ out+=`<rect x="${k1(rx)}" y="${k1(ry)}" width="${k1(w)}" height="${k1(h)}" rx="${rr||0}" fill="${c}"${sc?` stroke="${sc}" stroke-width="1.5"`:""}/>`; };
   /* leere Zeichnung mit Profilen, Schiene auf ZSZ_ABR */
-  const reihe=(y,kopf)=>{ const a=(ZSZ_ABR-29.5)/S, b=59/S; st(kopf?"zs-vt.png":"zs-tsg.png",y,kopf?0:190,(kopf?0:190)+ZSZ_ABR-29.5); st("zs-vt.png",y+a,169,228); st("zs-vt.png",y+a+b,230,230+150*S-ZSZ_ABR-29.5); };
+  const reihe=(y,kopf)=>{ const c=kopf?150:120, a=(c-29.5)/S, b=59/S; st(kopf?"zs-vt.png":"zs-tsg.png",y,kopf?0:190,(kopf?0:190)+c-29.5); st("zs-vt.png",y+a,169,228); st("zs-vt.png",y+a+b,230,230+150*S-c-29.5); };
   P.forEach(o=>{ const t=o.x.t, y=o.y, h=o.h;
-    if(t==="r"){ for(let k=0;k<Math.round(h/150);k++){ reihe(y+k*150,r0&&!y&&!k&&f.typ!=="z"); } r0=false; }
+    if(t==="r"){ const n=Math.round(h/150), K=zsAbKopf(f,o);
+      if(K&&n>1){ st("zs-vt.png",y,0,297); let q=297; for(let k=1;k<n;k++){ st("zs-vt.png",y+q/S,297,497); q+=200; } for(const ende=h*S;q<ende;q+=100) st("zs-vt.png",y+q/S,440,440+Math.min(100,ende-q)); }
+      else for(let k=0;k<n;k++) reihe(y+k*150,K&&!k); }
     else if(t==="k"){ if(o.nach&&o.nach.t==="z"){ const ex=h-300; if(ex>0) for(let q=0;q<ex;q+=75) st("zs-tsg.png",y+q,200,200+75*S); } else { const ex=h-300; st("zs-tsg.png",y,0,480,300); for(let q=0;q<ex;q+=75) st("zs-tsg.png",y+300+q,200,200+75*S); } }
     else if(t==="z"){ const n=o.x.n===2?2:1, oben=o.vor&&o.vor.t==="k", unten=o.nach&&o.nach.t==="s", zp=(zs.zp||[]).filter(z=>z.feldId===f.id&&(z.pos||0)>=o.pos&&(z.pos||0)<o.pos+n).map(z=>({...z,pos:(z.pos||0)-o.pos}));
       const drei=zp.length&&zp.every(z=>z.art==="3pkt"), ak=aktiv&&aktiv.startsWith(f.id+":")?`${f.id}:${+aktiv.split(":").pop()-o.pos}`:aktiv;
@@ -37,13 +41,13 @@ function zsAbBild(zs,f,x,fy,fh,aktiv,zn,erstes,uss){ const S=1682/1050, B="../bi
       out+=`<svg x="${k1(x)}" y="${k1(fy+y-(oben?300:0))}" width="250" height="${q1-q0}" viewBox="${ZSZ.ML+ZSZ.WAND} ${ZSZ.MT+ZSZ.WAND+q0} 250 ${q1-q0}">${in_}</svg>`;
       for(let p=0;p<n;p++){ const z=zp.find(q=>q.pos===p), an=ak===`${f.id}:${p}`, fa=an?ZSZ_F.akt:"#AAAAAA";
         if(drei&&!unten&&(!z||z.zweck!=="frei")){ const w=n>1?100:130, zx=x+(n>1?(p?132:18):60); R(zx,fy+y+52,w,290,"#4A4F58","#222222",6); R(zx+w*.14,fy+y+82,w*.72,110,"#F4F4F4",null,2); T(zx+w/2,fy+y+148,"kWh",22,600); }
-        if(!oben){ R(x+(p?170:0),fy+y,80,70,fa,null,4); T(x+(p?210:40),fy+y+50,zn+o.pos+p+1,40,600,an?"#FFFFFF":"#222222"); } } }
+        if(!oben){ R(x+(p?170:0),fy+y,80,70,fa,null,4); T(x+(p?210:40),fy+y+49,"Z"+(zn+o.pos+p+1),zn+o.pos+p>8?30:38,600,an?"#FFFFFF":"#222222"); } } }
     else if(t==="s"){ if(!(o.vor&&o.vor.t==="z")) st("zs-tsg.png",y,1201,1682,300); }
     else if(t==="p"){ st("zs-apz.png",y,1158,1682,300); T(x+125,fy+y+56,"APZ",40,600,"#2A2A2A"); }
     else if(t==="m"){ st("zs-mm.png",y,0,Math.min(h,900)*S); for(let q=900;q<h;q+=150) st("zs-mm.png",y+q,620,860,150); T(x+125,fy+y+(h>300?80:56),"MM",40,600,"#2A2A2A"); }
     else if(t==="l"){ const px=h*S, u=Math.min(361,px*.75), c=px-u; st("zs-tsg.png",y,480,480+Math.min(340,c),Math.min(340,c)/S); for(let q=340;q<c;q+=100) st("zs-tsg.png",y+q/S,700,700+Math.min(100,c-q)); st("zs-tsg.png",y+c/S,1201-u,1201);
-      if(o.x.cee){ const cy=fy+y+h/2-58; R(x+45,cy,65,116,"#E4E2DA","#777777",8); R(x+45,cy+62,65,54,"#D0131B","#777777",6); T(x+77.5,cy+40,"CEE",19,700,"#333333"); } }
-    else { R(x+3,fy+y+3,244,h-6,"#FAFAFA","#B0B0B0",4); const n=h<300?1:Math.round(h/100); for(let k=0;k<n;k++) R(x+20,fy+y+(k+.5)*h/n-19,210,38,"#F0F0F0","#CFCFCF",2); }
+      if(o.x.cee){ const cy=fy+y+h/2-58; R(x+45,cy,65,116,"#E4E2DA","#777777",8); R(x+45,cy+62,65,54,"#D0131B","#777777",6); T(x+77.5,cy+40,"CEE",19,700,"#333333"); } if(o.x.txt) T(x+125,fy+y+h-22,esc(o.x.txt),o.x.txt.length>15?17:22,600,"#444444"); }
+    else { R(x+3,fy+y+3,244,h-6,"#FAFAFA","#B0B0B0",4); const n=h<300?1:Math.round(h/100); for(let k=0;k<n;k++) R(x+20,fy+y+(k+.5)*h/n-19,210,38,"#F0F0F0","#CFCFCF",2); if(o.x.txt) T(x+125,fy+y+(h<300?h/2+8:h/n/2+8),esc(o.x.txt),o.x.txt.length>15?17:24,600,"#444444"); }
     if(y) out+=`<path d="M${k1(x)} ${k1(fy+y)}h250" stroke="#5A5A5A" stroke-width="1.5"/>`; });
   const rest=fh-zsAbSumme(f); if(rest>0){ const y=fy+fh-rest; out+=`<rect x="${k1(x+4)}" y="${k1(y+4)}" width="242" height="${rest-8}" rx="4" fill="#FFFFFF" stroke="#A9AEB6" stroke-width="2" stroke-dasharray="9 7"/>`; T(x+125,y+rest/2+8,`${rest} mm frei`,24,600,"#7A7A7A"); }
   return `<svg x="${k1(x)}" y="${k1(fy)}" width="250" height="${fh}" viewBox="${k1(x)} ${k1(fy)} 250 ${fh}">${out}</svg>`; }
@@ -106,7 +110,7 @@ function zsZeichnung(zs,reihen,aktiv,selFeld,opt){
       else if(u) s+=`<image href="${B}usps.png" x="${k1(luecke?x+97:peX-29.5)}" y="${k1(by-214)}" width="59" height="202"/>`;
     }
     /* Zählernummer */
-    zps.forEach((_,p)=>{ const nr=zn+p+1, an=aktiv&&aktiv===`${f.id}:${p}`; s+=R(x+(p?FW-80:0),fy,80,70,an?C.akt:"#AAAAAA",null,0,4)+T(x+(p?FW-40:40),fy+50,nr,{s:40,w:600,f:an?C.weiss:"#222"}); });
+    zps.forEach((_,p)=>{ const nr=zn+p+1, an=aktiv&&aktiv===`${f.id}:${p}`; s+=R(x+(p?FW-80:0),fy,80,70,an?C.akt:"#AAAAAA",null,0,4)+T(x+(p?FW-40:40),fy+49,"Z"+nr,{s:nr>9?30:38,w:600,f:an?C.weiss:"#222"}); });
     zn+=n; return s; };
   const titel=(x,y,t)=>T(x+FW/2,y,t,{s:40,w:600,f:"#2A2A2A"});
   let inn="";
@@ -127,8 +131,8 @@ function zsZeichnung(zs,reihen,aktiv,selFeld,opt){
       s+=apz?apzFeld(x,apz,mmN):ganz(mmN,x); s+=titel(x,fy+(apz==="oben"?(QH-APZ0)*sk:0)+80*fh/1050,nMM>1?`MM ${nm}`:"MM"); if(apz) s+=titel(x,(apz==="oben"?fy:fy+APZ0*sk)+(hoch?83:79),"APZ"); }
     else s+=ganz("zs-tsg.png",x)+titel(x,fy+80,"TSG");
     inn+=s;
-    if(ed){ const gw=i===selFeld; if(gw) inn+=R(x+FW/2-76,y0+g.H+18,152,40,"#E3E5E8",null,0,20);
-      inn+=T(x+FW/2,y0+g.H+46,ZS_TYP_KURZ[f.typ]||"",{s:24,w:gw?800:600,f:gw?C.text:C.grau}); } });
+    if(ed){ const gw=i===selFeld; if(gw) inn+=R(x+6,y0+g.H+18,FW-12,40,"#E3E5E8",null,0,20);
+      inn+=T(x+FW/2,y0+g.H+46,`Feld ${i+1} · ${ZS_TYP_KURZ[f.typ]||""}`,{s:24,w:gw?800:600,f:gw?C.text:C.grau}); } });
   if(opt&&opt.roh) return inn;
   const mehr=g.schr.length>1;
   const masse=g.schr.map((c,k)=>L(c.x+2,y0-38,c.x+2,y0-10,C.grau,1.2)+T(c.x+16,y0-18,`Breite ${c.B} mm  →`,{s:22,w:400,f:C.grau,a:"start"})+(mehr?T(c.x+c.B,y0-18,`Schrank ${k+1}`,{s:22,w:600,f:C.grau,a:"end"}):"")).join("")
