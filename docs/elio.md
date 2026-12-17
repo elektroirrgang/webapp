@@ -351,3 +351,4 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - 1.97.584 (17.12.2026): Pinnwand zeigt den Ersteller als „M. Pevec“ (persKurz).
 - 1.97.585 (17.12.2026): Kundenseite am iPhone neu (Variante A wie Apple-Kontakte): Kopf, vier Aktionen, Gruppen Kontakt/Adresse mit Karte/Ansprechpartner/Bereiche/Notiz; Bereiche als eigene Seiten (nav.teil).
 - 1.97.586 (17.12.2026): Kundenseite iPhone – Name nicht doppelt (Kopfzeile „Kunde“), Anlagen öffnen direkt, Bereich-Symbole einfarbig.
+- 1.97.587 (17.12.2026): Kundenseite iPhone – Bereiche (Baustellen/Prüfungen, Standorte, Dokumente, Verteiler) öffnen als Irrgang-Blatt (kdBlattAuf).

@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.586">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.587">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -5522,6 +5522,15 @@ html.elio-iphone #toast,html.elio-iphone .snackbar{outline:1px solid color-mix(i
 .kdi-teil>.sec-row:first-of-type .sec-lbl,.kdi-teil>.sec-lbl:first-of-type{visibility:hidden}
 .kdi-teil>.sec-row:first-of-type{margin-top:-8px!important}
 .kdi-b>span:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* Bereiche der Kundenseite als Blatt (iPhone, Max 17.12.2026) */
+.kdb .ios-k{margin:0 6px -14px;font-size:13px;color:var(--on-sv)}
+.kdb .kdb-r{min-height:60px;text-decoration:none;color:var(--on-surface)}
+.kdb .ios-pn{flex:1;min-width:0}.kdb .ios-pn b{font-weight:500;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kdb .ios-pn small{font-size:13px;color:var(--on-sv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kdb .ios-r>.ic{width:18px;height:18px;opacity:.5;flex:none}
+.kdb .kdb-neu{gap:10px;color:var(--primary);font-weight:600;justify-content:flex-start}.kdb .kdb-neu .ic{width:22px;height:22px}
+.kdb .kdb-leer{margin:0 6px;font-size:14px;color:var(--on-sv)}
+.kdb-akt{display:flex;gap:8px}.kdb-akt button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 8px;border:0;border-radius:16px;background:var(--blatt-grp);color:var(--primary);font:inherit;font-size:12px;font-weight:600;cursor:pointer}.kdb-akt button span{color:var(--on-surface)}.kdb-akt .ic{width:22px;height:22px}
+.kdb .kdb-fotos{margin:0}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
@@ -9139,6 +9148,7 @@ function kdSeiteIOS(r,kind,block,ss){ const T=kind==="kunden"?telefoneVon(r):(r.
   const anId=(String(anl||"").match(/data-act="anAuf" data-id="([^"]*)"/)||[])[1];   /* Anlagen öffnen direkt die Anlagen-Seite (Max 17.12.2026) */
   const zeile=(t,ic,farbe,n)=>`<button type="button" class="ios-r kdi-b" ${t==="anlagen"&&anId?`data-act="anAuf" data-id="${anId}"`:`data-act="kdTeil" data-t="${t}" data-kind="${kind}" data-id="${id}"`}><span class="kdi-bs">${icon(ic)}</span><span>${esc(KD_TEILE[t])}</span>${n}${chev}</button>`;
   const ber=[anl&&zeile("anlagen","anMasch","#6A4C93",""),zeile("baustellen","baustelle","#E08A00",zahl(bs)),kind==="kunden"?zeile("standorte","firma","#2E7D32",zahl(ss.length)):"",zeile("dokumente","doc","#C8102E",zahl(doks)),vt&&zeile("verteiler","vtKasten","#1565C0","")].filter(Boolean).join("");
+  setTimeout(kdBlattNeu,0);
   return `<div class="narrow kd-seite kdi">
     <div class="kdi-kopf"><span class="kdi-sym">${icon(kind==="kunden"?kdIc(r):"firma")}</span><h2>${esc(r.name||"Ohne Namen")}</h2>${art?`<p>${esc(art)}</p>`:""}${kdDarf(r)?`<button type="button" class="kdi-mehr" data-act="editLoc" aria-label="Bearbeiten" title="Bearbeiten">${icon("edit")}</button>`:""}</div>
     <div class="kdi-akt">${akt}</div>
@@ -9155,7 +9165,38 @@ function kdTeilHtml(r,kind,ss,t){
   if(t==="dokumente") return ablageView(kind,r);
   if(t==="verteiler") return typeof vtUebersicht==="function"?vtUebersicht(kind,r):"";
   return ""; }
-document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="kdTeil"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
+/* Bereiche öffnen als Irrgang-Blatt (Max 17.12.2026: „Sheets für die unteren Punkte, schön clean“) */
+function kdBlattInhalt(r,kind,t){ const chev=icon("chev"), id=esc(r.id), ss=kind==="kunden"?standorteVon(r.id):[];
+  const zr=(attr,ic,titel,sub,rechts)=>`<${/^href/.test(attr)?"a":"button type=\"button\""} class="ios-r kdb-r" ${attr}><span class="kdi-bs">${icon(ic)}</span><span class="ios-pn"><b>${esc(titel)}</b>${sub?`<small>${esc(sub)}</small>`:""}</span>${rechts||""}${chev}</${/^href/.test(attr)?"a":"button"}>`;
+  const neu=(attr,t)=>`<div class="ios-grp"><button type="button" class="ios-r kdb-neu" ${attr}>${icon("add")}<span>${esc(t)}</span></button></div>`;
+  const grp=(k,inhalt)=>inhalt?`${k?`<p class="sup ios-k">${esc(k)}</p>`:""}<div class="ios-grp">${inhalt}</div>`:"";
+  const leer=t=>`<p class="sup kdb-leer">${esc(t)}</p>`;
+  if(t==="baustellen"){ const bs=live("baustellen").filter(b=>kind==="kunden"?b.kundeId===r.id:b.standortId===r.id).sort((a,b)=>bAktiv(b)-bAktiv(a));
+    const ps=live("pruefungen").filter(p=>kind==="kunden"?p.kundeId===r.id:p.standortId===r.id).sort(byDate);
+    const st=b=>B_TXT[b.status||"aktiv"]||b.status;
+    return (bs.length?grp("Baustellen",bs.map(b=>zr(`href="../baustelle/"`,"baustelle",b.name,[st(b),kind==="kunden"&&(standortOf(b.standortId)||{}).name,b.auftragsnr&&`Auftrag ${b.auftragsnr}`].filter(Boolean).join(" · "))).join("")):leer("Noch keine Baustelle."))
+      +(canEdit(r)?neu(`data-act="bauNeu" data-kind="${kind}" data-id="${id}"`,"Baustelle anlegen"):"")
+      +grp("Prüfungen",ps.slice(0,20).map(p=>zr(`href="../evse/"`,"ev",`${p.p.art||"Prüfung"} · ${deDate(p.p.datum)}`,[(ladeparkOf(p.ladeparkId)||{}).name,`${lpZahl(p)} Ladepunkt${lpZahl(p)===1?"":"e"}`,pStand(p)==="ok"?"Fertig":"In Arbeit"].filter(Boolean).join(" · "))).join("")); }
+  if(t==="standorte") return (ss.length?grp("",ss.map(x=>zr(`data-act="kdbOrt" data-id="${esc(x.id)}"`,"firma",x.name||"Standort",adrText(x))).join("")):leer("Nur nötig, wenn der Kunde mehrere Adressen hat (z. B. Werk und Lager)."))
+      +(kdDarf(r)?neu(`data-act="newStandort"`,kdArt(r)==="privat"?"Objekt hinzufügen":"Standort hinzufügen"):"");
+  if(t==="dokumente"){ const L=dateienVon(kind,r.id), B=L.filter(istBild), D=L.filter(d=>!istBild(d));
+    return `<div class="kdb-akt"><button type="button" data-act="ablageFoto" data-kind="${kind}" data-id="${id}">${icon("cam")}<span>Foto</span></button><button type="button" data-act="ablageDatei" data-kind="${kind}" data-id="${id}">${icon("attach")}<span>Datei</span></button>${kind==="kunden"&&typeof bibliothekView==="function"?`<button type="button" data-act="ablageOrdner" data-id="${id}">${icon("folder")}<span>Ordner</span></button>`:""}</div>`
+      +(B.length?`<p class="sup ios-k">Fotos</p><div class="ab-grid kdb-fotos">${B.map(d=>`<button class="ab-k" data-act="dateiOeffnen" data-id="${d.id}" aria-label="${esc(d.name)}"><img data-datei="${d.id}" alt=""><span class="ab-leer">${icon("cam")}</span></button>`).join("")}</div>`:"")
+      +grp(B.length?"Dokumente":"",D.map(d=>zr(`data-act="dateiOeffnen" data-id="${d.id}"`,"doc",d.name,[groesse(d.groesse||0),vonText(d),wann(d.created)].filter(Boolean).join(" · "))).join(""))
+      +(L.length?"":leer("Noch nichts abgelegt. Hier landen Angebote, Pläne oder schnelle Fotos vom Kunden.")); }
+  if(t==="verteiler"){ const orte=kind==="kunden"?["k:"+r.id,...ss.map(s=>s.id)]:[r.id], V=[];
+    live("gebaeude").filter(g=>orte.includes(String(g.ortId))).forEach(g=>(g.verteiler||[]).forEach(v=>V.push({g,v})));
+    return grp("",V.map(({g,v})=>zr(`href="../echeck/${v.qr?"#qr="+esc(v.qr):"#vt="+encodeURIComponent(g.id)+"~"+encodeURIComponent(v.id)}"`,"vtKasten",v.name||"Verteiler",[(g.stromkreise||[]).filter(s=>s.vId===v.id).length+" Stromkreise",v.stand&&"Stand "+deDate(v.stand)].filter(Boolean).join(" · "))).join(""))||leer("Noch kein Verteiler."); }
+  return ""; }
+function kdBlattAuf(kind,rid,t){ const r=DB[kind]&&DB[kind].get(rid); if(!r) return;
+  dialog(KD_TEILE[t]||"",`<div class="fg1 ios-form kdb" data-t="${t}" data-kind="${kind}" data-id="${esc(rid)}">${kdBlattInhalt(r,kind,t)}</div>`,`<button class="btn-text" data-act="cancel">Fertig</button>`,{blatt:true});
+  if(typeof bilderFuellen==="function") bilderFuellen(); }
+/* nach Änderungen (Foto hinzugefügt, Baustelle angelegt …) nur den Inhalt des offenen Blatts neu bauen */
+function kdBlattNeu(){ const w=document.querySelector("#dlg:not([hidden]) .kdb"); if(!w) return; const r=DB[w.dataset.kind]&&DB[w.dataset.kind].get(w.dataset.id); if(!r) return;
+  w.innerHTML=kdBlattInhalt(r,w.dataset.kind,w.dataset.t); if(typeof bilderFuellen==="function") bilderFuellen(); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="kdTeil"],[data-act="kdbOrt"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
+  if(b.dataset.act==="kdbOrt"){ closeOverlays(); go({v:"standort",id:b.dataset.id}); return; }
+  if(kdIos()){ kdBlattAuf(b.dataset.kind,b.dataset.id,b.dataset.t); return; }
   go({v:b.dataset.kind==="kunden"?"kunde":"standort",id:b.dataset.id,teil:b.dataset.t,von:Object.assign({},nav)}); },true);
 
 /* ===== Funktionen für alle (26.11.2026) =====
@@ -20644,7 +20685,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.586 · 17.12.2026";
+const APP_VERSION="1.97.587 · 17.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
