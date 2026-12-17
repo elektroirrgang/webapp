@@ -3292,7 +3292,9 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   function elioBlatt(el){ if(!document.documentElement.classList.contains("elio-iphone")||!el||!el.closest) return null; return el.closest("#elio-panel .elio-pop.auf,#elio-dmenu.elio-dm-blatt.auf"); }
   function elioBlattScroller(S){ return S.classList.contains("elio-pop")?S:(S.querySelector("#elio-bzl")||S); }
   function elioBlattZiel(S){ const P=S.classList.contains("elio-pop")?(document.getElementById("elio-panel")||document.body):null, H=P?P.clientHeight:innerHeight;
-    const sat=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat"))||0; return Math.round(H-sat-10); }
+    return Math.round(H-elioSat()-12); }
+  /* Höhe der Statusleiste: --sat liefert nur den Text „env(…)“ (parseFloat ⇒ 0) – darum über ein Messelement (Hotfix 17.12.2026: Blätter liefen unter die Statusleiste) */
+  function elioSat(){ const m=document.createElement("div"); m.style.cssText="position:fixed;top:0;left:0;visibility:hidden;pointer-events:none;height:0;padding-top:env(safe-area-inset-top,0px)"; document.body.appendChild(m); const v=parseFloat(getComputedStyle(m).paddingTop)||0; m.remove(); return v; }
   function elioBlattReset(S){ (S?[S]:document.querySelectorAll("#elio-panel .elio-pop,#elio-dmenu")).forEach(x=>{ x.classList.remove("gross"); x.style.removeProperty("height"); x.style.removeProperty("max-height"); x.style.removeProperty("transform"); x.style.removeProperty("transition"); }); }
   function elioBlattHoehe(S,h,anim){ S.style.setProperty("max-height","none","important"); S.style.setProperty("transition",anim?"height .32s cubic-bezier(.2,.8,.2,1)":"none","important"); S.style.setProperty("height",h+"px","important"); }
   function elioBlattGross(S){ if(S.classList.contains("gross")) return; const h0=S.getBoundingClientRect().height; S.classList.add("gross"); elioBlattHoehe(S,h0,false); void S.offsetHeight; elioBlattHoehe(S,elioBlattZiel(S),true); }
