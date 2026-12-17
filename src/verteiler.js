@@ -144,7 +144,7 @@ function vtImpLesen(text){ const E=[], fehlt=[]; let rcdNr=0, umbruch=false; con
     if(/^(-{2,}|_{2,}|=+|neue reihe|reihe\s*\d*)$/i.test(z)){ umbruch=true; return; }
     /* Anzahl nur mit x: „3x leer“ = 3 Leerplätze, „2x Reserve“ = 2 Reserve-Automaten. „6 Reserve“ = Platz 6 ist ein Reserve-Automat */
     if(VTI_LEER.test(z)){ neu({id:uid(),art:"res",kz:"",bez:"",schutz:""}); return; }
-    if(VTI_GERAET.test(z)){ const T=(/[;\t|]/.test(z)?z.split(/[;\t|]/):[z]).map(f=>f.trim()).filter(Boolean); let kz=""; if(T.length>1&&vtiKz(T[0])) kz=T.shift();
+    if(VTI_GERAET.test(z)&&!/(?:^|[;\t|])\s*(?:LSS?|Automat|Sicherungsautomat|Leitungsschutz\w*)\b/i.test(z)&&!z.split(/[;\t|]/).some(f=>vtiLs(f.trim()))){   /* „LS; Klingeltrafo“ = Automat für den Klingeltrafo, kein Gerät */ const T=(/[;\t|]/.test(z)?z.split(/[;\t|]/):[z]).map(f=>f.trim()).filter(Boolean); let kz=""; if(T.length>1&&vtiKz(T[0])) kz=T.shift();
       const typ=T.find(f=>VTI_GERAET.test(f))||"", bez=T.filter(f=>f!==typ).join(" "); const zw=/zwischenz|unterz[äa]hl/i.test(typ), teM=z.match(/(\d)\s?TE\b/i);
       neu({id:uid(),art:"ge",kz,bez:bez||typ,schutz:bez?typ:"",te:teM?+teM[1]:zw?(vtiPole(z)===3||/drehstrom/i.test(z)?4:1):vtiPole(z)===3?3:1}); return; }
     let vorn=""; { const m=!/[;\t|]/.test(z)&&z.match(/^(\d{1,3})(?:[.)]\s*|\s+)(?![AaxX×]\b)(\D.*)$/); if(m){ vorn=m[1]; z=m[2].trim(); } }
@@ -650,7 +650,7 @@ function vtAusZeilen({kundeId,standortId,name,zeilen,art,zs:zsIn,nach}){ const k
 
 /* Verteiler ändern – für Elio (Max 17.12.2026: bestehenden Zählerschrank nachrüsten, z. B. NEOZED über den Zählern).
    zaehler: [{feld (Nummer von links, alle Felder gezählt), platz 1|2 oder nr_alt, …Felder wie bei vtZsAus}]; zeilen ersetzt alle Geräte im Verteilerfeld. */
-function vtAendern({vId,name,art,zs:zsIn,zaehler,zeilen,nach}){
+function vtAendern({vId,name,art,zs:zsIn,zaehler,zeilen,nach,einfuegen}){
   const g0=live("gebaeude").find(x=>(x.verteiler||[]).some(v=>v.id===vId)); if(!g0) throw new Error("Verteiler nicht gefunden – verteiler_id aus kunde_lesen nehmen");
   const g=ecGeb(g0.ortId), v=g.verteiler.find(x=>x.id===vId); if(!v) throw new Error("Verteiler nicht gefunden");
   const geaendert=[], fehler=[];
@@ -676,5 +676,15 @@ function vtAendern({vId,name,art,zs:zsIn,zaehler,zeilen,nach}){
     vtiKzVergeben([],E); const neu=E.map(e=>{ const o={...e}; ["_auto","_ref","_nr","_te","_anz","leitung"].forEach(x=>delete o[x]); if(o.art==="rcd"&&+o.te===1) delete o.te; return o; });
     L.eintraege=neu; legNummern(L.eintraege); vtSchreiben(L); geaendert.push("Geräte im Verteilerfeld ersetzt");
     sk=E.filter(e=>e.art==="sk").length; rcd=E.filter(e=>e.art==="rcd").length; }
+  /* einzelne Geräte einfügen (Max 17.12.2026): vorhandene bleiben samt Leitung und Messwerten – hinter einem Kennzeichen, ans Ende einer Reihe oder ganz ans Ende */
+  if(!(Array.isArray(zeilen)&&zeilen.length)&&einfuegen&&Array.isArray(einfuegen.zeilen)&&einfuegen.zeilen.length){
+    const {E}=vtImpLesen(einfuegen.zeilen.join("\n")); if(!E.length) throw new Error("Keine Geräte zum Einfügen");
+    const L=vtL(g.id,vId), A=legE(L), kn=t=>String(t||"").replace(/^-/,"").replace(/\s+/g,"").toUpperCase(); let i=A.length;
+    if(einfuegen.nach_kennzeichen){ const k=A.findIndex(e=>kn(e.kz)===kn(einfuegen.nach_kennzeichen)); if(k<0) throw new Error(`Kennzeichen ${einfuegen.nach_kennzeichen} nicht gefunden – erst verteiler_lesen`);
+      i=k+1; if(A[k].art==="rcd") while(i<A.length&&A[i].art==="sk"&&!A[i].umbruch) i++; }
+    else if(+einfuegen.reihe>0){ let r=1; i=A.length; for(let k=0;k<A.length;k++){ if(k>0&&A[k].umbruch) r++; if(r>+einfuegen.reihe){ i=k; break; } } }
+    vtiKzVergeben(A,E); const neu=E.map(e=>{ const o={...e}; ["_auto","_ref","_nr","_te","_anz","leitung"].forEach(x=>delete o[x]); if(o.art==="rcd"&&+o.te===1) delete o.te; return o; });
+    A.splice(i,0,...neu); L.eintraege=A; const RW=vtiReihen(A,L.teReihe); L.reihen=Math.max(L.reihen||1,...RW); legNummern(L.eintraege); vtSchreiben(L);
+    geaendert.push(`${neu.length} Gerät${neu.length>1?"e":""} eingefügt`); }
   const zsT=v.zs?v.zs.zp.map((z,i)=>`Zähler ${i+1}: ${typeof zsZpText==="function"?zsZpText(z):""}${z.bez?" · "+z.bez:""}`):[];
   return {gid:g.id,vId,titel:ecOrt(g.ortId).titel,name:v.name,art:v.art||"uv",geaendert,fehler,zaehler:zsT,verknuepft:verkn,nicht_gefunden:fehlt,...(sk!=null?{sk,rcd}:{})}; }
