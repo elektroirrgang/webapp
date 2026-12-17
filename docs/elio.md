@@ -329,3 +329,5 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - 17.12.2026 (1.97.566): Material-Positionen: Produktbild links, Menge rechts; Titel = Name des erkannten Produkts (`anfTitel`, außer von Hand `tMan`); Positions-Blatt mit −/+ und Einheiten-Menü, Einheit vom Produkt wenn keine gesagt (`uAuto`); Datum-Chip mit unsichtbarem echtem Datumsfeld darüber (iOS); Spracheingabe direkt im Feld (`anfSprechen`), danach ordnet/korrigiert Elio (`anfSprachText`), ohne Elio `anfSprachFix`. Abgleich trennt Tokens nicht mehr am Komma in Zahlen (3×1,5).
 
 - 17.12.2026 (1.97.567): Material-Abgleich: „PTU-Klemme“ = Pollmann N/PE/A 14-S aus dem Verteilerkatalog (Vorrang, Titel „PTU-Klemme PE/N/grau“); Elio-Antworten (Sprache/Zettel) nur als echte Positionen (`anfNurPositionen`, keine Anmerkungen).
+
+- 17.12.2026 (1.97.568): Material sagen und Zettel als eigenes Blatt (`anfSpBlatt`): großer Kreis, Live-Text „Verstanden“, darunter was Elio daraus macht (Bild, Punkt, Menge, × zum Entfernen); ✓ übernimmt alle (auch wenn Elio noch ordnet), X verwirft; Zettel mit Foto oben und „Neu fotografieren“. Am PC als Unterseite mit Verwerfen/Übernehmen.

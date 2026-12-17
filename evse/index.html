@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.567">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.568">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -4825,6 +4825,23 @@ html:has(#sc.sc-ios)::after,html:has(#sc.sc-ios) #sbleiste{opacity:0!important}
 .af-dchip{position:relative;overflow:hidden;cursor:pointer}.af-dchip input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;-webkit-appearance:none;appearance:none}
 .af-rk.hoert{background:var(--primary)!important;color:var(--on-primary,#fff);animation:afHoert 1.2s ease-in-out infinite}
 @keyframes afHoert{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 45%,transparent)}50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--primary) 0%,transparent)}}
+/* Material sagen / Zettel als eigenes Blatt (Max 17.12.2026) */
+.af-sp{display:flex;flex-direction:column;gap:14px}
+.af-sp-mic{display:flex;flex-direction:column;align-items:center;gap:14px;margin:18px 0 10px}
+.af-sp-kreis{width:96px;height:96px;border-radius:50%;border:0;background:var(--primary);color:var(--on-primary,#fff);display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 12px color-mix(in srgb,var(--primary) 12%,transparent)}
+.af-sp-kreis .ic{width:40px;height:40px}
+.af-sp-kreis:not(.an){background:var(--blatt-grp);color:var(--primary);box-shadow:none;outline:1px solid color-mix(in srgb,var(--on-surface) 8%,transparent)}
+.af-sp-kreis.an{animation:afSpPuls 1.6s ease-in-out infinite}
+@keyframes afSpPuls{0%,100%{box-shadow:0 0 0 10px color-mix(in srgb,var(--primary) 16%,transparent),0 0 0 22px color-mix(in srgb,var(--primary) 7%,transparent)}50%{box-shadow:0 0 0 16px color-mix(in srgb,var(--primary) 12%,transparent),0 0 0 32px color-mix(in srgb,var(--primary) 4%,transparent)}}
+.af-sp-st{font-size:15px;font-weight:700;color:var(--primary);text-align:center;min-height:20px}.af-sp-st2{color:var(--on-sv);font-weight:600}
+.af-sp-txt{padding:14px 16px;font-size:16px;line-height:1.45}.af-sp-zw{color:var(--on-sv)}
+.af-sp .ios-k{margin:0 6px -8px;font-size:13px;color:var(--on-sv)}.af-sp .ios-fuss{margin:-6px 6px 0;font-size:13px;color:var(--on-sv)}
+.af-sp-foto{position:relative;height:190px;border-radius:18px;overflow:hidden;background:var(--blatt-grp);margin-top:4px}.af-sp-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.af-sp-neu{position:absolute;right:10px;bottom:10px;border:0;border-radius:10px;padding:7px 12px;background:var(--blatt-feld);color:var(--on-surface);font:inherit;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.af-sp-z{cursor:default}.af-sp-rm{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:var(--blatt-feld);color:var(--on-sv);display:grid;place-items:center;cursor:pointer;margin-left:4px}.af-sp-rm .ic{width:16px;height:16px}
+.af-sp .af-q{background:var(--blatt-feld)}.af-sp .af-th{background:var(--blatt-feld)}
+.af-sp-fuss{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+.blatt2.af-sp-b2 .bl-kopf .bl-ok:not(.bereit){background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314));color:var(--on-sv);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
@@ -7904,7 +7921,7 @@ const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen
 /* V3: „Fällig“ steht nicht in der Leiste (über die Start-Kacheln) – deshalb auch nicht in „Reihenfolge der Leiste“ / „Start mit“ */
 const topdest=()=>TOPDEST.filter(d=>d[0]!=="faellig"&&((d[0]!=="katalog"&&d[0]!=="produkte")||DESK.matches));
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.567 · 17.12.2026";
+const APP_VERSION="1.97.568 · 17.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -12994,11 +13011,12 @@ const ANF_EINH=["Stück","m","Packung","Rolle","Ring","Karton","Satz","Sack","Pa
 const ANF_EINH_RE=/^\s*\d+(?:[.,]\d+)?\s*(stk|st|stück|x|×|m|meter|lfm|m²|qm|pck|pkg|pkt|pack|packung\w*|rolle\w*|rl|ring\w*|karton\w*|ktn|satz|sätze|set|sack|säcke|paar)\b/i;
 /* Einheit vom Produkt, wenn keine gesagt wurde (z. B. Aderendhülsen in Packungen) */
 function anfEinheitVomProdukt(z){ if(!z.uAuto||!z.pid||typeof pdVon!=="function") return; const p=pdVon(z.pid), e=p&&p.mat&&p.mat.einheit; if(e&&ANF_EINH.includes(e)) z.u=e; }
-function anfZeilenDazu(text){ if(!ANF_E) return; const R=String(text).split(/\n+/).map(x=>x.trim()).filter(Boolean);
-  R.forEach(roh=>{ const x=(typeof matZeile==="function"?matZeile(roh):anfZeileParsen(roh)); if(!x) return; const z={id:uid(),t:x.t,q:x.q,u:x.u,K:[],uAuto:!ANF_EINH_RE.test(roh)}; const r=anfAbgleich(x.t); z.K=r.K; z.st=r.st; if(r.st==="g"){ z.pid=r.K[0].p.id; anfEinheitVomProdukt(z); } ANF_E.pos.push(z); if(r.st!=="g") anfZeileElio(z); });
-  anfIosNeu(); }
-function anfZeileElio(z){ const E=window.__elioFrage; if(!E||!E.bereit()) return; z.st0=z.st; z.st="p"; anfElioPruefen(z).then(r=>{ if(!ANF_E||!ANF_E.pos.includes(z)||z.pid||z.frei){ return; }
-    if(r&&r.K&&r.K.length&&!z.K.length) z.K=r.K; if(r&&r.pid){ if(r.sicher){ z.pid=r.pid; z.st="g"; anfEinheitVomProdukt(z); } else { z.st="o"; z.K=[...z.K.filter(x=>x.p.id===r.pid),...z.K.filter(x=>x.p.id!==r.pid)]; z.elio=r.pid; } } else if(r&&z.st0!=="o"){ z.st="n"; z.elioNein=true; } else z.st=z.st0; anfIosNeu(); }).catch(()=>{ z.st=z.st0; anfIosNeu(); }); }
+function anfZeilenBauen(text,cb){ const L=[]; String(text).split(/\n+/).map(x=>x.trim()).filter(Boolean).forEach(roh=>{ const x=(typeof matZeile==="function"?matZeile(roh):anfZeileParsen(roh)); if(!x) return;
+    const z={id:uid(),t:x.t,q:x.q,u:x.u,K:[],uAuto:!ANF_EINH_RE.test(roh)}; if(cb) z._cb=cb; const r=anfAbgleich(x.t); z.K=r.K; z.st=r.st; if(r.st==="g"){ z.pid=r.K[0].p.id; anfEinheitVomProdukt(z); } L.push(z); if(r.st!=="g") anfZeileElio(z); });
+  return L; }
+function anfZeilenDazu(text){ if(!ANF_E) return; ANF_E.pos.push(...anfZeilenBauen(text)); anfIosNeu(); }
+function anfZeileElio(z){ const E=window.__elioFrage; if(!E||!E.bereit()) return; z.st0=z.st; z.st="p"; anfElioPruefen(z).then(r=>{ if(!ANF_E||z._weg||z.pid||z.frei){ return; }
+    if(r&&r.K&&r.K.length&&!z.K.length) z.K=r.K; if(r&&r.pid){ if(r.sicher){ z.pid=r.pid; z.st="g"; anfEinheitVomProdukt(z); } else { z.st="o"; z.K=[...z.K.filter(x=>x.p.id===r.pid),...z.K.filter(x=>x.p.id!==r.pid)]; z.elio=r.pid; } } else if(r&&z.st0!=="o"){ z.st="n"; z.elioNein=true; } else z.st=z.st0; anfIosNeu(); if(z._cb) z._cb(); }).catch(()=>{ z.st=z.st0; anfIosNeu(); if(z._cb) z._cb(); }); }
 function anfDialogIOS(baustelleId){ ANF_E={bs:baustelleId||"",kd:"",pos:[],bis:{art:"woche"},wohin:"lager",notiz:""}; if(typeof pdLaden==="function") pdLaden().then(()=>{ ANF_PI=null; });
   dialog("Material anfordern",anfIosForm(),`<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="afIosOk">Anfordern</button>`,anfIos()?{blatt:true}:undefined);
   const d=document.getElementById("dlg"); if(d) d.classList.toggle("af-dlg",!anfIos()); anfIosNeu(); }
@@ -13030,7 +13048,7 @@ function anfPosBlatt(i){ const z=ANF_E&&ANF_E.pos[i]; if(!z) return; const vorhe
         if(typeof iosMenu==="function") iosMenu(f.getBoundingClientRect(),ANF_EINH.map(u=>({t:u,an:z.u===u,fn:()=>setz(u)}))); else setz(ANF_EINH[(ANF_EINH.indexOf(z.u)+1)%ANF_EINH.length]); return; }
       const st=z.q>=10&&z.u==="m"?5:1, n=a==="plus"?z.q+st:z.q-st; if(n>0){ z.q=Math.round(n*100)/100; if(q) q.value=anfFmt(z.q); anfIosNeu(); } return; }
     if(w){ z.pid=w.dataset.pid; z.frei=false; z.st="g"; z.tMan=false; anfEinheitVomProdukt(z); const s=document.getElementById("af2S"); if(s&&s.value.trim()&&!z.K.some(x=>x.p.id===z.pid)){ const p=pdVon(z.pid); if(p) z.K=[{p,s:1,oft:0},...z.K]; } }
-    else if(f.dataset.af2==="frei"){ z.pid=null; z.frei=true; z.st="n"; } else if(f.dataset.af2==="weg"){ ANF_E.pos.splice(ANF_E.pos.indexOf(z),1); }
+    else if(f.dataset.af2==="frei"){ z.pid=null; z.frei=true; z.st="n"; } else if(f.dataset.af2==="weg"){ z._weg=true; ANF_E.pos.splice(ANF_E.pos.indexOf(z),1); }
     U.zu(); anfIosNeu(); }); }
 /* Wofür: Lager, Baustellen, Kunden – zweites Blatt mit Suche */
 function anfWofuerBlatt(){ const E=ANF_E; const B=(DB.baustellen?[...DB.baustellen.values()]:[]).filter(b=>!b.deleted&&(b.status||"aktiv")!=="fertig").sort((a,b)=>String(a.name).localeCompare(String(b.name),"de"));
@@ -13045,12 +13063,6 @@ function anfWofuerBlatt(){ const E=ANF_E; const B=(DB.baustellen?[...DB.baustell
   b2.addEventListener("click",ev=>{ const w=ev.target.closest("[data-wf]"); if(!w) return; ev.stopPropagation(); const [art,id]=w.dataset.wf.split(/:(.*)/s); E.bs=art==="bs"?id:""; E.kd=art==="kd"?id:"";
     if(art==="bs"&&E.wohin==="lager") E.wohin="baustelle"; U.zu(); const t=document.querySelector("#dlg .af-wf"); if(t) t.textContent=anfWofuer(); const h=document.querySelector("#dlg .af-wh"); if(h) h.textContent=ANF_WOHIN[E.wohin]; document.querySelectorAll('#dlg [data-afx="wohin2"]').forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.v===E.wohin))); }); }
 /* Zettel fotografieren: Elio liest die Positionen ab */
-async function anfFotoLesen(f){ const E=window.__elioFrage; if(!E||!E.bereit()||!f) return; const t=toast("Elio liest den Zettel …");
-  try{ const b64=await new Promise((ok,no)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result).split(",")[1]); r.onerror=no; r.readAsDataURL(f); });
-    const txt=await E.frage("Lies die Materialliste vom Foto (Zettel, Lieferschein, Notiz eines Elektrikers). Gib NUR die Positionen zurück, eine pro Zeile im Format „Menge Einheit Bezeichnung“, z. B. „50 m NYM-J 3×1,5“ oder „1 Stück PTU-Klemme PE“. Steht keine Menge da, nimm 1 Stück. Zusammengehöriges ist EINE Position („PTU-Klemme PE“ = eine Klemme in PE). Keine Anmerkungen, keine Klammern, keine Rückfragen, nichts erfinden, Unleserliches weglassen.",
-      [{type:"image",source:{type:"base64",media_type:f.type||"image/jpeg",data:b64}},{type:"text",text:"Positionen:"}],700);
-    const L=anfNurPositionen(txt); if(!L.length){ toast("Auf dem Foto keine Positionen erkannt"); return; } anfZeilenDazu(L.join("\n")); toast(`${L.length} Position${L.length>1?"en":""} vom Zettel übernommen`); }
-  catch(e){ toast("Elio konnte den Zettel nicht lesen"); } }
 function anfIosSpeichern(){ const E=ANF_E; if(!E) return; const ein=document.getElementById("f_afNeu"); if(ein&&ein.value.trim()){ anfZeilenDazu(ein.value); ein.value=""; }
   if(!E.pos.length){ toast("Bitte mindestens ein Teil eintragen"); return; } const no=document.getElementById("f_afNotiz"); E.notiz=no?no.value.trim():E.notiz;
   const heute=typeof today==="function"?today():new Date().toISOString().slice(0,10), d=new Date(heute+"T12:00:00"); let bis={art:E.bis.art};
@@ -13063,7 +13075,7 @@ document.addEventListener("input",e=>{ if(e.target&&e.target.id==="f_afNeu") set
 document.addEventListener("change",e=>{ if(!ANF_E) return; if(e.target.id==="afBisD"){ ANF_E.bis=e.target.value?{art:"datum",datum:e.target.value}:{art:"woche"}; const w=e.target.closest(".af-bis"); if(w) w.querySelectorAll(".vgd-c").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.v===ANF_E.bis.art))); const sp=w&&w.querySelector(".af-dchip span"); if(sp) sp.textContent=e.target.value?anfDatum(e.target.value):"Datum …"; }
   /* Feld verlassen: erst übernehmen, wenn wirklich fertig getippt (kurz warten, nicht bei Rückkehr ins Feld, nicht bei einzelnen Buchstaben) */
   if(e.target.id==="f_afNeu"&&e.target.value.trim().length>=3){ const f=e.target; setTimeout(()=>{ if(document.activeElement===f||!ANF_E||ANF_SR||f.value.trim().length<3) return; anfZeilenDazu(f.value); f.value=""; anfIosNeu(); },300); }
-  if(e.target.id==="afFoto"&&e.target.files&&e.target.files[0]){ anfFotoLesen(e.target.files[0]); e.target.value=""; } });
+  if((e.target.id==="afFoto"||e.target.id==="afFoto2")&&e.target.files&&e.target.files[0]){ const f=e.target.files[0]; e.target.value=""; if(e.target.id==="afFoto2"&&ANF_SP) anfSpFoto(f); else anfSpBlatt("foto",f); } });
 document.addEventListener("click",e=>{ if(!ANF_E||!e.target.closest) return; const ok=e.target.closest('[data-act="afIosOk"]'); if(ok){ e.stopPropagation(); e.preventDefault(); anfIosSpeichern(); return; }
   const b=e.target.closest("#dlg .af-ios [data-afx],#dlg .af-ios [data-afi]"); if(!b) return; e.stopPropagation(); e.preventDefault();
   if(b.dataset.afi!=null){ anfPosBlatt(+b.dataset.afi); return; }
@@ -13072,7 +13084,7 @@ document.addEventListener("click",e=>{ if(!ANF_E||!e.target.closest) return; con
   else if(k==="wohin") iosMenu(b.getBoundingClientRect(),Object.entries(ANF_WOHIN).map(([v,t])=>({t,an:ANF_E.wohin===v,fn:()=>{ ANF_E.wohin=v; const h=document.querySelector("#dlg .af-wh"); if(h) h.textContent=t; }})));
   else if(k==="wohin2"){ ANF_E.wohin=b.dataset.v; b.parentElement.querySelectorAll("[data-afx]").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); }
   else if(k==="bis"){ const v=b.dataset.v; ANF_E.bis={art:v}; const dd=document.getElementById("afBisD"); if(dd) dd.value=""; b.parentElement.querySelectorAll(".vgd-c").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); const sp=b.parentElement.querySelector(".af-dchip span"); if(sp) sp.textContent="Datum …"; }
-  else if(k==="sprechen") anfSprechen(b);
+  else if(k==="sprechen") anfSpBlatt("sprechen");
   else if(k==="foto"){ const f=document.getElementById("afFoto"); if(f) f.click(); } },true);
 /* ===== Sprechen (Max 17.12.2026: „die Spracheingabe ist Katastrophe“) =====
    Kein eigenes Fenster mehr: das Mikrofon leuchtet, das Gesagte erscheint live im Eingabefeld. Nochmal tippen = fertig.
@@ -13087,22 +13099,66 @@ function anfSprachFix(t){ let x=" "+String(t||"")+" ";
 function anfSprachZeilen(t){ return anfSprachFix(t).split(/\s*(?:,|;|\bund\b|\bdann\b|\baußerdem\b|\bnoch\b)\s*(?=\d)/i).map(x=>x.trim()).filter(Boolean).join("\n"); }
 /* nur echte Positionen aus Elios Antwort (keine Anmerkungen wie „(Keine Menge angegeben …)“) */
 const anfNurPositionen=txt=>String(txt||"").split("\n").map(x=>x.replace(/^[\s\-–•*]+/,"").replace(/^\d+[.)]\s+(?=\d)/,"").trim()).filter(x=>x&&!/^[(\[]/.test(x)&&!/^(gesagt|positionen|hinweis|anmerkung)\b/i.test(x)&&!/\b(unklar|unleserlich|keine menge|nicht lesbar|nicht erkennbar|vermutlich)\b/i.test(x)&&/[a-zäöü]/i.test(x));
-async function anfSprachText(t){ const E=window.__elioFrage, inp=document.getElementById("f_afNeu");
-  if(!E||!E.bereit()){ anfZeilenDazu(anfSprachZeilen(t)); return; }
-  if(inp){ inp.value=""; inp.placeholder="Elio ordnet das Gesagte …"; }
+/* Was Elio aus dem Gesagten macht: Zeilen „Menge Einheit Bezeichnung“ (ohne Elio: die App selbst) */
+async function anfOrdnen(t){ const E=window.__elioFrage; if(!E||!E.bereit()) return anfSprachZeilen(t);
   try{ const txt=await E.frage("Ein Elektriker hat seinen Materialwunsch ins Handy gesprochen. Die Spracherkennung macht Fehler (z. B. „Minuten“ statt „mm²“, „Endhülse“ statt „Aderendhülse“, „Nim“ statt „NYM-J“, „drei mal eins Komma fünf“ = „3×1,5“). Mach daraus die gemeinten Positionen, eine pro Zeile im Format „Menge Einheit Bezeichnung“, z. B. „50 m NYM-J 3×1,5 mm²“ oder „2 Packung Wago 221-413“. Fachlich korrekt schreiben (Hersteller-Artikelnummern zusammen, z. B. „MBS 16“ → „Hager MBS116“ für LS B16 1-polig), ohne Menge 1 Stück, nichts dazuerfinden, keine Anmerkungen, keine Klammern, keine Erklärung.",`Gesagt: ${t}`,400);
-    const L=anfNurPositionen(txt);
-    anfZeilenDazu(L.length?L.join("\n"):anfSprachZeilen(t)); }
-  catch(e){ anfZeilenDazu(anfSprachZeilen(t)); }
-  finally{ if(inp) inp.placeholder="Teil eintippen, z. B. 50 m NYM-J 3×1,5"; } }
-function anfSprechen(btn){ const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR) return; if(ANF_SR){ try{ ANF_SR.stop(); }catch(e){} return; }
-  const inp=document.getElementById("f_afNeu"), vorher=inp?inp.value.trim():""; const r=new SR(); r.lang="de-DE"; r.interimResults=true; r.continuous=true; ANF_SR=r; let gesagt="";
-  btn.classList.add("hoert"); btn.setAttribute("aria-label","Fertig gesprochen"); if(inp){ inp.dataset.ph=inp.placeholder; inp.placeholder="Ich höre zu … zum Beenden nochmal aufs Mikrofon"; }
-  r.onresult=e=>{ gesagt=[...e.results].map(x=>x[0].transcript).join(" ").replace(/\s+/g," ").trim(); if(inp) inp.value=[vorher,gesagt].filter(Boolean).join(" "); };
+    const L=anfNurPositionen(txt); return L.length?L.join("\n"):anfSprachZeilen(t); }catch(e){ return anfSprachZeilen(t); } }
+async function anfFotoText(f){ const E=window.__elioFrage; if(!E||!E.bereit()) return [];
+  const b64=await new Promise((ok,no)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result).split(",")[1]); r.onerror=no; r.readAsDataURL(f); });
+  const txt=await E.frage("Lies die Materialliste vom Foto (Zettel, Lieferschein, Notiz eines Elektrikers). Gib NUR die Positionen zurück, eine pro Zeile im Format „Menge Einheit Bezeichnung“, z. B. „50 m NYM-J 3×1,5“ oder „1 Stück PTU-Klemme PE“. Steht keine Menge da, nimm 1 Stück. Zusammengehöriges ist EINE Position („PTU-Klemme PE“ = eine Klemme in PE). Keine Anmerkungen, keine Klammern, keine Rückfragen, nichts erfinden, Unleserliches weglassen.",
+    [{type:"image",source:{type:"base64",media_type:f.type||"image/jpeg",data:b64}},{type:"text",text:"Positionen:"}],700);
+  return anfNurPositionen(txt); }
+
+/* ===== Sprechen und Zettel als eigenes Blatt (Max 17.12.2026, Vorschlag „Material-Sprechen-Vorschlag.png“) =====
+   1. Elio hört zu: großer Kreis, das Gesagte erscheint live – in die Liste kommt noch nichts.
+   2. Elio ordnet: darunter die Positionen mit Bild, Punkt und Menge. ✓ übernimmt alle, X verwirft. Kreis antippen = weiter sprechen.
+   3. Zettel: Foto oben zur Kontrolle, darunter das Gelesene. */
+let ANF_SP=null;
+const anfSpUhr=S=>{ const s=Math.floor((Date.now()-S.t0)/1000); return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; };
+function anfSpBlatt(art,file){ anfSpStop(true); const S=ANF_SP={art,text:"",pos:[],laeuft:false,ordnet:false,t0:0};
+  const elio=!!(window.__elioFrage&&window.__elioFrage.bereit());
+  const html=`<div class="af-sp">${art==="sprechen"?`<div class="af-sp-mic"><button type="button" class="af-sp-kreis" data-afs="mic" aria-label="Aufnahme">${icon("mic")}</button><b class="af-sp-st"></b></div>
+      <div class="af-sp-txtw"><p class="sup ios-k">Verstanden</p><div class="ios-grp"><div class="af-sp-txt"></div></div></div>`
+    :`<div class="af-sp-foto"><img alt="Zettel"><button type="button" class="af-sp-neu" data-afs="neu">Neu fotografieren</button><input type="file" accept="image/*" capture="environment" id="afFoto2" hidden></div><b class="af-sp-st af-sp-st2"></b>`}
+    <div class="af-sp-posw"><p class="sup ios-k af-sp-k"></p><div class="ios-grp af-sp-pos"></div><p class="sup ios-fuss af-sp-hin">${anfIos()?"✓ oben übernimmt alle in die Anforderung, X verwirft. Ändern kannst du danach in der Liste.":"„Übernehmen“ setzt alle in die Anforderung. Ändern kannst du danach in der Liste."}</p></div>
+    ${anfIos()?"":`<div class="af-sp-fuss"><button type="button" class="btn-text" data-afs="weg">Verwerfen</button><button type="button" class="btn-filled" data-afs="ok">Übernehmen</button></div>`}</div>`;
+  const U=anfUnter(art==="sprechen"?"Material sagen":"Zettel",html,()=>anfSpUebernehmen(S),()=>anfSpVerwerfen(S)); if(!U) return; S.U=U; S.el=U.el; if(S.el.classList.contains("blatt2")) S.el.classList.add("af-sp-b2");
+  S.el.addEventListener("click",ev=>{ const b=ev.target.closest("[data-afs]"); if(!b) return; ev.stopPropagation(); ev.preventDefault(); const a=b.dataset.afs;
+    if(a==="mic"){ if(S.laeuft) anfSpStop(); else anfSpStart(S); }
+    else if(a==="rm"){ const z=S.pos[+b.dataset.i]; if(z){ z._weg=true; S.pos.splice(+b.dataset.i,1); anfSpZeichnen(S); } }
+    else if(a==="neu"){ const f=document.getElementById("afFoto2"); if(f) f.click(); }
+    else if(a==="ok"){ S.U.zu(); anfSpUebernehmen(S); }
+    else if(a==="weg"){ anfSpVerwerfen(S); S.U.zu(); } });
+  if(art==="sprechen") anfSpStart(S); else anfSpFoto(file);
+  anfSpZeichnen(S); }
+function anfSpZeichnen(S){ S=S||ANF_SP; if(!S||!S.el||!S.el.isConnected) return; const q=c=>S.el.querySelector(c), elio=!!(window.__elioFrage&&window.__elioFrage.bereit());
+  const st=q(".af-sp-st"); if(st) st.textContent=S.laeuft?`Ich höre zu · ${anfSpUhr(S)}`:S.ordnet?(S.art==="foto"?"Elio liest den Zettel …":elio?"Elio ordnet …":"Wird geordnet …"):S.art==="foto"?(S.fehler||""):S.pos.length?"Antippen zum Weitersprechen":"Antippen zum Sprechen";
+  const k=q(".af-sp-kreis"); if(k){ k.classList.toggle("an",S.laeuft); k.setAttribute("aria-label",S.laeuft?"Fertig gesprochen":"Sprechen"); }
+  const tx=q(".af-sp-txt"); if(tx) tx.innerHTML=S.text||S.zw?`„${esc(S.text)}${S.zw?` <span class="af-sp-zw">${esc(S.zw)}</span>`:""}“`:`<span class="af-sp-zw">${S.laeuft?"Einfach sagen, was gebraucht wird – z. B. „50 Meter NYM 3×1,5 und zwei Packungen Wago 221-413“":"Noch nichts gesagt"}</span>`;
+  const w=q(".af-sp-txtw"); if(w) w.hidden=!S.text&&!S.zw&&!S.laeuft;
+  const pw=q(".af-sp-posw"); if(pw) pw.hidden=!S.pos.length;
+  const kk=q(".af-sp-k"); if(kk) kk.textContent=`${S.art==="foto"?"Gelesen":elio?"Daraus macht Elio":"Erkannt"} · ${S.pos.length}`;
+  const ps=q(".af-sp-pos"); if(ps) ps.innerHTML=S.pos.map((z,i)=>{ const h=anfPosZeile(z,i).replace(/^<button type="button" class="ios-r af-pos" data-afi="\d+">/,'<div class="ios-r af-pos af-sp-z">').replace(/<\/button>$/,`<button type="button" class="af-sp-rm" data-afs="rm" data-i="${i}" aria-label="Entfernen">${icon("close")}</button></div>`); return h; }).join("");
+  const b2=S.el.closest&&S.el.closest(".blatt2"), ok=b2&&b2.querySelector(".bl-kopf .bl-ok"); if(ok) ok.classList.toggle("bereit",S.pos.length>0||!!S.text); }
+function anfSpStart(S){ const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR){ toast("Spracheingabe geht in diesem Browser nicht"); return; }
+  const r=new SR(); r.lang="de-DE"; r.interimResults=true; r.continuous=true; S.r=r; S.laeuft=true; S.t0=Date.now(); S.neu=""; S.zw=""; const vorher=S.text;
+  clearInterval(S.uhr); S.uhr=setInterval(()=>anfSpZeichnen(S),500);
+  r.onresult=e=>{ let fin="", zw=""; [...e.results].forEach(x=>{ if(x.isFinal) fin+=" "+x[0].transcript; else zw+=" "+x[0].transcript; }); S.neu=fin.replace(/\s+/g," ").trim(); S.zw=zw.replace(/\s+/g," ").trim(); S.text=[vorher,S.neu].filter(Boolean).join(" "); anfSpZeichnen(S); };
   r.onerror=e=>{ if(e.error==="not-allowed"||e.error==="service-not-allowed") toast("Mikrofon nicht erlaubt – in den Einstellungen freigeben"); };
-  r.onend=()=>{ if(ANF_SR===r) ANF_SR=null; btn.classList.remove("hoert"); btn.setAttribute("aria-label","Sprechen"); const t=[vorher,gesagt].filter(Boolean).join(" ").trim();
-    if(inp){ inp.value=""; if(inp.dataset.ph) inp.placeholder=inp.dataset.ph; } if(t) anfSprachText(t); };
-  try{ r.start(); }catch(e){ ANF_SR=null; btn.classList.remove("hoert"); toast("Spracheingabe konnte nicht starten"); } }
+  r.onend=()=>{ clearInterval(S.uhr); S.laeuft=false; S.r=null; const neu=[S.neu,S.zw].filter(Boolean).join(" ").trim(); S.text=[vorher,neu].filter(Boolean).join(" "); S.zw=""; S.neu="";
+    if(S.weg){ return; } if(!neu){ anfSpZeichnen(S); anfSpFertig(S); return; }
+    S.ordnet=true; anfSpZeichnen(S); anfOrdnen(neu).then(L=>{ if(S.weg) return; S.pos.push(...anfZeilenBauen(L,()=>anfSpZeichnen(S))); S.ordnet=false; anfSpZeichnen(S); anfSpFertig(S); }); };
+  try{ r.start(); }catch(e){ S.laeuft=false; clearInterval(S.uhr); toast("Spracheingabe konnte nicht starten"); } anfSpZeichnen(S); }
+function anfSpStop(weg){ const S=ANF_SP; if(!S) return; if(weg){ S.weg=true; } if(S.r){ try{ weg?S.r.abort():S.r.stop(); }catch(e){} } if(weg){ clearInterval(S.uhr); ANF_SP=null; } }
+function anfSpFoto(f){ const S=ANF_SP; if(!S||!f) return; S.pos.forEach(z=>z._weg=true); S.pos=[]; S.fehler=""; const img=S.el.querySelector(".af-sp-foto img"); if(img){ try{ if(S.bild) URL.revokeObjectURL(S.bild); }catch(e){} S.bild=URL.createObjectURL(f); img.src=S.bild; }
+  S.ordnet=true; anfSpZeichnen(S);
+  anfFotoText(f).then(L=>{ if(S.weg) return; S.ordnet=false; if(!L.length) S.fehler="Auf dem Foto keine Positionen erkannt – neu fotografieren"; S.pos=anfZeilenBauen(L.join("\n"),()=>anfSpZeichnen(S)); anfSpZeichnen(S); anfSpFertig(S); })
+    .catch(()=>{ if(S.weg) return; S.ordnet=false; S.fehler="Elio konnte den Zettel nicht lesen – neu fotografieren"; anfSpZeichnen(S); }); }
+/* ✓: alles in die Anforderung – läuft noch etwas (Aufnahme, Elio ordnet), wird übernommen, sobald es fertig ist */
+function anfSpUebernehmen(S){ S.uebern=true; if(S.laeuft&&S.r){ try{ S.r.stop(); }catch(e){} } anfSpFertig(S); }
+function anfSpFertig(S){ if(!S.uebern||S.laeuft||S.ordnet||S.weg||S.fertig) return; S.fertig=true; if(ANF_E){ S.pos.forEach(z=>{ z._cb=null; }); ANF_E.pos.push(...S.pos); anfIosNeu(); } if(ANF_SP===S) ANF_SP=null;
+  if(S.pos.length) toast(`${S.pos.length} Position${S.pos.length>1?"en":""} übernommen`); }
+function anfSpVerwerfen(S){ S.weg=true; S.pos.forEach(z=>z._weg=true); if(S.r){ try{ S.r.abort(); }catch(e){} } clearInterval(S.uhr); if(ANF_SP===S) ANF_SP=null; }
 
 /* ===== Labor (28.11.2026) – der Entwicklerbereich als eigene Seite, nur Rolle „Entwickler“ =====
    Einstellungen › Entwickler › Labor. Gleiche Seite in allen vier Apps (über KONTO_SEITEN in profil.js).
