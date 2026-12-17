@@ -619,13 +619,28 @@ if(typeof PD_ZAEHL!=="undefined") PD_ZAEHL.push(()=>{ const Z=new Map(), plus=id
 
 /* ===== Verteiler aus Zeilen anlegen – für Elio (Max 09.12.2026: „Fotos vom Verteiler und der Beschriftung machen, Elio legt ihn beim Kunden an“)
    Gleiche Logik wie „Liste einfügen“ → Anlegen, nur ohne Dialog. ortId: Standort-ID oder "k:"+Kunden-ID. */
-function vtAusZeilen({kundeId,standortId,name,zeilen}){ const k=kundeOf(kundeId); if(!k) throw new Error("Kunde nicht gefunden");
+/* Zählerschrank aus Elio-Angaben (Max 17.12.2026): Felder von links nach rechts, Zähler je Feld mit Zweck/Nummer/Bezeichnung – Bestand */
+function vtZsAus(z){ z=z||{}; const IN=Array.isArray(z.felder)?z.felder:[], TYP={z:"z",zaehler:"z",zählerfeld:"z",v:"v",verteiler:"v",verteilerfeld:"v",m:"m",multimedia:"m",t:"t",tsg:"t"};
+  const felder=IN.map(f=>{ const t=TYP[String(f.typ||"").toLowerCase()]||"v"; return t==="z"?{id:uid(),typ:"z",n:Math.min(2,Math.max(1,(f.zaehler||[]).length||1))}:{id:uid(),typ:t}; });
+  if(!felder.length) felder.push({id:uid(),typ:"z",n:1},{id:uid(),typ:"v"});
+  const zs={felder,apz:null,zp:[]}; if(z.bestand!==false) zs.bestand=true; if(["hager","sj","abn","andere"].includes(z.hersteller)) zs.hersteller=z.hersteller;
+  if(typeof zsAbgleich==="function") zsAbgleich(zs);
+  const ZW=["haushalt","wp","wallbox","pv","allgemein","gewerbe","frei"];
+  IN.forEach((f,i)=>{ if(felder[i].typ!=="z") return; (f.zaehler||[]).slice(0,2).forEach((q,p)=>{ const zp=zs.zp.find(x=>x.feldId===felder[i].id&&(x.pos||0)===p); if(!zp||!q) return;
+    zp.zweck=ZW.includes(q.zweck)?q.zweck:(q.zweck?"allgemein":zp.zweck); if(q.nr) zp.nr=String(q.nr).trim(); if(q.bez) zp.bez=String(q.bez).trim();
+    if(q.art==="3pkt"||q.art==="ehz") zp.art=q.art; zp.sls=["E35","E40","E50","E63"].includes(q.sls)?q.sls:"keiner"; }); });
+  return zs; }
+function vtAusZeilen({kundeId,standortId,name,zeilen,art,zs:zsIn,nach}){ const k=kundeOf(kundeId); if(!k) throw new Error("Kunde nicht gefunden");
   const s=standortId?standortOf(standortId):null; if(standortId&&(!s||s.kundeId!==k.id)) throw new Error("Standort gehört nicht zu diesem Kunden");
   const {E}=vtImpLesen((zeilen||[]).join("\n")); if(!E.length) throw new Error("Keine Geräte in der Liste");
   const g=ecGeb(s?s.id:"k:"+k.id), vId=uid();
-  g.verteiler.push({id:vId,name:String(name||"").trim()||"Verteiler",stand:ecHeute(),ersteller:(n=>legTeam().includes(n)?n:"")(ME.name||(META.profil&&META.profil.name)||"")}); ecGebSpeichern(g);
+  const bauart=art==="hv"||art==="gw"?art:"uv", extra={art:bauart,teReihe:12}; if(bauart==="hv") extra.zs=vtZsAus(zsIn);
+  g.verteiler.push({id:vId,name:String(name||"").trim()||"Verteiler",stand:ecHeute(),ersteller:(n=>legTeam().includes(n)?n:"")(ME.name||(META.profil&&META.profil.name)||""),...extra});
+  /* bestehende Verteiler, die aus diesem gespeist werden (z. B. vorhandene UV Küche) – verknüpfen statt neu anlegen */
+  const verkn=[], fehlt=[]; (nach||[]).forEach(id=>{ const u=g.verteiler.find(x=>x.id===id&&x.id!==vId); if(u){ u.vonVId=vId; verkn.push(u.name||"Verteiler"); } else fehlt.push(id); });
+  ecGebSpeichern(g);
   const L=vtL(g.id,vId); if(!L) throw new Error("Verteiler ließ sich nicht anlegen");
   const RW=vtiReihen(E,L.teReihe); L.reihen=Math.max(1,...RW);
   vtiKzVergeben(legE(L),E); const neu=E.map(e=>{ const o={...e}; ["_auto","_ref","_nr","_te","_anz","leitung"].forEach(x=>delete o[x]); if(o.art==="rcd"&&+o.te===1) delete o.te; return o; });
   L.eintraege=neu; legNummern(L.eintraege); vtSchreiben(L);
-  return {gid:g.id,vId,sk:E.filter(e=>e.art==="sk").length,rcd:E.filter(e=>e.art==="rcd").length,titel:ecOrt(g.ortId).titel}; }
+  return {gid:g.id,vId,sk:E.filter(e=>e.art==="sk").length,rcd:E.filter(e=>e.art==="rcd").length,titel:ecOrt(g.ortId).titel,art:bauart,zaehler:extra.zs?extra.zs.zp.length:0,verknuepft:verkn,nicht_gefunden:fehlt}; }
