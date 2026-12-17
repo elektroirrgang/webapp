@@ -1,7 +1,7 @@
 /* ===== Verteilerlegende (E-Check › Installation) =====
    Stromkreisliste für die Hager-Tasche im Verteiler: eine Zeile pro Stromkreis, Zwischenüberschriften, RCDs fett, Reserven als Schreiblinie.
    Geht ohne angelegten Kunden (Kunde und Anschrift frei eintragen). PDF im Stil der Prüfprotokolle (pdfStil). */
-const LEG_ART=[["sk","Stromkreis"],["rcd","RCD"],["res","Reserve"],["gr","Überschrift"],["kl","Klemme"],["ge","Gerät"]];
+const LEG_ART=[["sk","Stromkreis"],["rcd","RCD"],["res","Leer"],["gr","Überschrift"],["kl","Klemme"],["ge","Gerät"]];
 const LEG_RAUM=["Küche","Bad","WC","Wohnzimmer","Schlafzimmer","Kinderzimmer","Büro","Flur","Treppenhaus","Keller","Hauswirtschaftsraum","Technikraum","Garage","Dachboden","Außen","Allgemein"];
 const LEG_WAS=["Steckdosen","Licht","Herd","Backofen","Kochfeld","Spülmaschine","Kühlschrank","Waschmaschine","Trockner","Durchlauferhitzer","Heizung","Wärmepumpe","Wallbox","PV-Anlage","Rollläden","Brüstungskanal","EDV","Klingel","Außensteckdose"];
 /* ===== Bezeichnung in zwei Teilen (Max 02.12.2026, Muster der hagerCAD-Pläne): Zeile 1 „Was“ (Verbraucher), Zeile 2 „Wo“ (Ort).
@@ -135,7 +135,7 @@ function legZuruck(L){ const s=L&&L.standortId&&standortOf(L.standortId), k=L&&k
 const legFeld=(L,k,l,o={})=>`<div class="tf${L[k]||o.ph||o.type==="date"?" fl":""}"><input id="f_leg_${k}" data-leg="${k}" value="${esc(L[k]||"")}" placeholder="${esc(o.ph||" ")}" ${o.type?`type="${o.type}"`:""} autocomplete="off" ${L.fertig?"disabled":""}><label for="f_leg_${k}">${esc(l)}</label></div>`;
 function legZeile(e,zu){ const t=e.art==="gr";
   return `<button type="button" class="leg-z z-${e.art}" data-act="legEdit" data-id="${esc(e.id)}" ${zu?"disabled":""}>${t?`<span class="bz">${esc(e.bez||"Überschrift")}</span>`
-    :`<span class="kz">${esc(legKzA(e.kz)||"–")}</span><span class="bz">${e.art==="res"?`<i>Reserve</i>`:esc(e.bez||"–")}${e.art==="rcd"?` `:""}</span><span class="sc">${esc(legSchutz(e))}</span>`}</button>`; }
+    :`<span class="kz">${esc(legKzA(e.kz)||"–")}</span><span class="bz">${e.art==="res"?`<i>leer</i>`:esc(e.bez||"–")}${e.art==="rcd"?` `:""}</span><span class="sc">${esc(legSchutz(e))}</span>`}</button>`; }
 /* Reiter der Verteilerseite – wie die Schritte einer Prüfung in EVSE unten in der Leiste */
 function legTabs(L){ const T=L&&(L.art==="hv"||L.zs)?[["zs","Zählerschrank","zsSchrank","Zähler"],["sk","Stromkreise","zsBlitz"],["mat","Material","liste"],["ab","Abschluss","done"]]:L&&L.art==="gw"?[["gw","Schrank","zsSchrank"],["sk","Stromkreise","zsBlitz"],["ab","Abschluss","done"]]:[["uv","Verteiler","zsSchrank"],["sk","Stromkreise","zsBlitz"],["ab","Abschluss","done"]];
   if(L&&L._geb&&!T.some(x=>x[0]==="mat")) T.splice(T.length-1,0,["mat","Material","liste"]);   /* Material auch beim Unterverteiler */
@@ -332,7 +332,7 @@ const legWrap=(t,max)=>{ const w=[]; String(t||"").split(/\s+/).filter(Boolean).
 function legVtView(L){ const n=+L.teReihe||12, P=LEG_P, R=legReihen(L), zu=L.fertig, K=P/LEG_MM_TE, NZ=legNutz(L), O=LEG_UEBER*K, B=NZ*K, BG=B+2*O;
   /* Handy: ganze Reihe passt in die Breite (kein seitliches Wischen). Im Bild nur die Kennzeichnung, darunter die Beschriftung als Liste. */
   const mobil=matchMedia("(max-width:599px)").matches, kzF=mobil?19:10.5, kzH=mobil?30:20;
-  return R.map((r,ri)=>{ const GH=LEG_H(1), ext=gkExtents(r,L,GH), KY=Math.max(GH,ext.bottom)+10, TR=[]; let x=0, hoch=KY+(mobil?kzH+8:64); const g=r.g.map(([e,i,w,mm])=>{ const X=x, Wd=mm*K, sym=mobil?"":legSymFuer(e), z=mobil?[]:legWrap(e.art==="res"?"Reserve":legOffen(e)?"?":e.bez,w>1?w*8:8), fz=w>1?10.5:z.some(t=>t.length>7)?9:10.5;
+  return R.map((r,ri)=>{ const GH=LEG_H(1), ext=gkExtents(r,L,GH), KY=Math.max(GH,ext.bottom)+10, TR=[]; let x=0, hoch=KY+(mobil?kzH+8:64); const g=r.g.map(([e,i,w,mm])=>{ const X=x, Wd=mm*K, sym=mobil?"":legSymFuer(e), z=mobil?[]:legWrap(e.art==="res"?"leer":legOffen(e)?"?":e.bez,w>1?w*8:8), fz=w>1?10.5:z.some(t=>t.length>7)?9:10.5;
         const kz=legKzA(e.kz).slice(0,w>1?16:7), eng=mobil&&kz.length*kzF*.62>Wd-8;
         const ws=legWsAktiv(L), an=ws&&kfIstAn(e.id);
         const out=`<g class="leg-dev${an?" an":""}"${ws?` data-act="legWsSel"`:!zu&&e.art==="res"?` data-act="legResRein" data-i="${i}"`:zu||e.art==="kl"?"":` data-act="legProdukt"`} data-id="${esc(e.id)}"><title>${esc([legKzA(e.kz),e.bez,legSchutz(e)].filter(Boolean).join(" · "))}</title>${e.art==="res"?`<rect x="${X}" y="0" width="${Wd}" height="${KY+kzH}" fill="transparent"/>`:""}${legGeraet(e,X,mm/LEG_MM_TE)}
@@ -363,7 +363,7 @@ function legVtView(L){ const n=+L.teReihe||12, P=LEG_P, R=legReihen(L), zu=L.fer
         ${schraube(xL+7*K)}${schraube(xR-7*K)}<circle cx="${(B/2).toFixed(1)}" cy="${(sy+10*K).toFixed(1)}" r="${mm(1.6)}" fill="#FFF" stroke="${KO}" stroke-width="1"/>
         ${kerbe(0)}${kerbe(B)}`;
       /* Beschriftung unter der Reihe (nur Handy): Kennzeichnung, Bezeichnung, Schutz – antippen bearbeitet */
-      const leg=mobil?`<div class="leg-rl">${r.g.filter(([e])=>e.art!=="kl").map(([e])=>`<button type="button" class="leg-rl-z${e.art==="rcd"?" rcd":""}" data-act="legEdit" data-id="${esc(e.id)}" ${zu?"disabled":""}><span class="kz">${esc(legKzA(e.kz)||"–")}</span><span class="bz">${e.art==="res"?"Reserve":e.art==="rcd"?esc(e.bez||"Fehlerstromschutzschalter"):legOffen(e)?"? – noch unbekannt":esc(e.bez||"–")}</span><span class="sc">${esc(legSchutz(e))}</span></button>`).join("")}</div>`:"";
+      const leg=mobil?`<div class="leg-rl">${r.g.filter(([e])=>e.art!=="kl").map(([e])=>`<button type="button" class="leg-rl-z${e.art==="rcd"?" rcd":""}" data-act="legEdit" data-id="${esc(e.id)}" ${zu?"disabled":""}><span class="kz">${esc(legKzA(e.kz)||"–")}</span><span class="bz">${e.art==="res"?"leer":e.art==="rcd"?esc(e.bez||"Fehlerstromschutzschalter"):legOffen(e)?"? – noch unbekannt":esc(e.bez||"–")}</span><span class="sc">${esc(legSchutz(e))}</span></button>`).join("")}</div>`:"";
       const wsk=legWsAktiv(L)&&!mobil, M=LEG_WS.marke, pend=wsk&&!zu&&M&&M.neu&&LEG_WS.tab!=="sel"&&(M.nach===last||M.nach<r.g[0][1]&&ri===0&&M.nach===r.g[0][1]-1);
       const pendHtml=`<div class="kf-pend"><span class="kf-pm">Hier einsetzen</span>Neue Reihe – rechts ein Gerät oder eine Vorlage wählen</div>`;
       const reihe=`<div class="leg-reihe" style="width:min(100%,${Math.round(BG*1.45)+28}px)"><div class="leg-rk">${!zu&&R.length>1?`<button type="button" class="leg-rh-griff" aria-label="Reihe ${ri+1} ziehen zum Verschieben"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></g></svg></button>`:""}<b class="leg-rk-n">Reihe ${ri+1}</b><span>${gkZahl(r.te)} von ${n} TE · ${gkZahl(Math.round(r.mm*10)/10)} von ${NZ} mm</span>${wsk?`<button type="button" class="kf-rm" data-act="kfReihe" data-r="${ri}" title="Reihe …">${icon("more")}</button>`:""}</div><div class="leg-rs"><svg viewBox="${-O} ${Math.min(ext.top,r.g.some(([e])=>e.art==="kl")?-20:0)} ${BG} ${hoch-Math.min(ext.top,r.g.some(([e])=>e.art==="kl")?-20:0)}" class="leg-svg" role="img" aria-label="Reihe ${ri+1}">${schiene}${g}${fr}${TR.join("")}${typeof kfM==="string"?kfM:""}</svg></div>${leg}</div>`;
@@ -819,7 +819,8 @@ const legEtiCfg=L=>{ LE={...LEG_ETI,te:legGerTe(L),...(L&&[17.5,18].includes(+L.
 const legSymModus=()=>LE.inh==="sym"||LE.inh==="symbez";
 const legEtiMerken=()=>{ try{ localStorage.setItem("irrgang_legeti",JSON.stringify({inh:LEG_ETI.inh,band:LEG_ETI.band})); }catch(e){} };
 /* Text eines Geräts auf dem Streifen – ohne Sonderzeichen, die nicht jede Druckerschrift hat */
-function legEtiText(e){ if(e.art==="kl") return ""; if(e.art==="res") return LE.inh==="kz"?legKzA(e.kz):"Reserve";
+function legEtiText(e){ if(e.art==="kl") return ""; if(e.art==="res") return LE.inh==="kz"?legKzA(e.kz):"leer";   /* Reserve = eingebauter Automat, leerer Platz = „leer“ (Max 17.12.2026) */
+ 
   const kz=legKzA(e.kz);   /* volta-Bereich auf dem Streifen mit Leerzeichen: „1 - 4“ (Max 27.11.2026) */
   const bez=e.art==="rcd"?(e.bez&&!/^fehlerstrom/i.test(e.bez)?e.bez:("FI "+String(e.schutz||"").replace(/\s*Typ.*$/i,"").replace(/\s*\/\s*/," ")).trim())
     :legOffen(e)?"":String(e.bez||"").trim();
@@ -852,7 +853,7 @@ function legSatz(t,bMm,hMm,maxZ,fsMax){ let best={fs:0,z:[t]};
 function legSetzZeilen(t,bMm,fs,maxZ){ const W=legSatzWege(t).filter(z=>z.length<=maxZ).filter(z=>z.every(x=>legBreite(x,fs)<=bMm*.92+.01)); return (W[0]||[t]); }
 function legEtiStreifen(L){ legEtiCfg(L); const n=+L.teReihe||12, B=EC_BAND[LE.band]||EC_BAND[18], sym=legSymModus();
   const hFeld=(B.hoehe-3.4)/2.835, bFeld=w=>(LE.te*2.83428*w-2.7)/2.835;   /* druckbarer Bereich je Feld in mm (wie in der Brother-Vorlage) */
-  return legReihen(L).map((r,ri)=>{ const M=[], S=[]; r.g.forEach(([e,,w])=>{ M.push(w); const k=sym?(e.art==="res"?"reserve":legSym(e)):"";
+  return legReihen(L).map((r,ri)=>{ const M=[], S=[]; r.g.forEach(([e,,w])=>{ M.push(w); const k=sym?(e.art==="res"?"":legSym(e)):"";
       const text=sym?(LE.inh==="symbez"||!k?legEtiTextBez(e):""):legEtiTextRoh(e); S.push({id:e.id,sym:k,text}); });
     let frei=n-r.te; while(frei>0){ const w=Math.min(frei,9); M.push(w); S.push(null); frei-=w; }
     /* einheitliche Schrift: kleinste „passende“ Größe aller Felder */
@@ -1000,7 +1001,7 @@ function legWsZahlen(L){ const E=legE(L).filter(e=>e.art!=="gr"), te=E.reduce((s
 function legWsBild(e){ if(e.katalog&&e.katalog.data) return e.katalog.data; const ka=typeof gkFuerEintrag==="function"&&gkFuerEintrag(e); if(ka) return gkBildURL(ka);
   const m=e.mat&&typeof awGeraete==="function"&&awGeraete().find(x=>matHnr(x.herstellerNr)===e.mat); if(m&&matBild(m)) return bildLokal(matBild(m));
   if(e.art==="kl") return `../bilder/vt/pollmann-${gkKlFarbe(e)==="pe"?"pe":gkKlFarbe(e)==="a"?"a":"n"}14s.png`; return "../bilder/vt/"+legBildFuer(e)[0]; }
-function legWsName(e){ if(e.art==="rcd") return "RCD "+(e.schutz||""); if(e.art==="sk") return (legIstRcbo(e)?"FI/LS ":"LS ")+legSchutz(e); if(e.art==="res") return "Reserve"; if(e.art==="kl") return e.bez||"Klemme"; return e.bez||"Gerät"; }
+function legWsName(e){ if(e.art==="rcd") return "RCD "+(e.schutz||""); if(e.art==="sk") return (legIstRcbo(e)?"FI/LS ":"LS ")+legSchutz(e); if(e.art==="res") return "Leerplatz"; if(e.art==="kl") return e.bez||"Klemme"; return e.bez||"Gerät"; }
 function legWsArtikel(e){ if(e.katalog) return [e.katalog.manufacturer,e.katalog.model].filter(Boolean).join(" ");
   if(e.gk&&typeof GK_MAP!=="undefined"&&GK_MAP.get(e.gk)){ const a=GK_MAP.get(e.gk); return `${a.manufacturer==="Schneider Electric"?"Schneider":a.manufacturer} ${a.model}`; }
   const m=e.mat&&typeof awGeraete==="function"&&awGeraete().find(x=>matHnr(x.herstellerNr)===e.mat); return m?`${m.hersteller==="Schneider Electric"?"Schneider":m.hersteller} ${m.herstellerNr}`:e.mat||""; }
