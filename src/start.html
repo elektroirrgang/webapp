@@ -262,6 +262,8 @@ body.has-nav .fab{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 #dlg.blatt{left:0!important;right:0;top:auto!important;bottom:0;transform:none!important;width:100%!important;max-width:none!important;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px)!important;border-radius:28px 28px 0 0!important;padding:0 16px calc(16px + env(safe-area-inset-bottom,0px))!important;background:var(--surface,#131314)!important;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;box-shadow:0 -10px 36px rgba(0,0,0,.4)!important;animation:blattAuf .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes blattAuf{from{transform:translateY(40%)!important;opacity:.4}to{transform:none;opacity:1}}
 #dlg.blatt>h2{display:none}
+#dlg.blatt.tast{border-radius:28px 28px 0 0!important;padding-bottom:12px!important;animation:none;transition:transform .25s cubic-bezier(.2,.8,.2,1),height .25s cubic-bezier(.2,.8,.2,1)}
+html:has(#dlg.blatt:not([hidden])){overflow:hidden}
 #dlg.blatt .bl-kopf{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:8px;margin:0 -16px 4px;padding:22px 16px 8px;background:var(--surface,#131314)}
 #dlg.blatt .bl-griff{position:absolute;top:8px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:color-mix(in srgb,var(--on-surface) 28%,transparent)}
 #dlg.blatt .bl-kopf b{text-align:center;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1689,13 +1691,29 @@ function dialog(title,body,actions,opt){
    Kurze Rückfragen ohne Eingabefelder bleiben kleine Fenster in der Mitte. Der Knopf oben rechts löst den echten Knopf in .da aus. */
 const IOS_BLATT=/iPhone/.test(navigator.userAgent||"");
 function dlgHaupt(){ const B=[...document.querySelectorAll("#dlg>.da button")].filter(b=>b.dataset.act!=="cancel"&&!b.hidden&&b.style.display!=="none"); return B.filter(b=>!b.classList.contains("danger")).pop()||null; }
-function dlgBlatt(){ const d=$("#dlg"); if(!d) return; const ja=IOS_BLATT&&istHandy()&&!!d.querySelector(".db input:not([type=hidden]):not([type=checkbox]),.db textarea");
+function dlgBlatt(){ const d=$("#dlg"); if(!d) return; d.classList.remove("tast"); ["top","bottom","height","max-height","transform"].forEach(k=>d.style.removeProperty(k)); const ja=IOS_BLATT&&istHandy()&&!!d.querySelector(".db input:not([type=hidden]):not([type=checkbox]),.db textarea");
   d.classList.toggle("blatt",ja); if(!ja) return; const h=d.querySelector(":scope>h2"); if(!h||d.querySelector(":scope>.bl-kopf")) return;
   const haupt=dlgHaupt();
   h.insertAdjacentHTML("beforebegin",`<div class="bl-kopf"><span class="bl-griff"></span><button type="button" class="bl-x" data-act="cancel" aria-label="Schließen">${icon("close")}</button><b>${esc(h.textContent)}</b>${haupt?`<button type="button" class="bl-ok" data-act="dlgHaupt">${esc(haupt.textContent.trim())}</button>`:"<span></span>"}</div>`);
   dlgBlattDa(); const da=d.querySelector(":scope>.da"); if(da&&!da._blBeob){ da._blBeob=new MutationObserver(()=>dlgBlattDa()); da._blBeob.observe(da,{childList:true}); } }
 function dlgBlattDa(){ const d=$("#dlg"), haupt=dlgHaupt(), k=d.querySelector(".bl-ok"); if(k&&haupt) k.textContent=haupt.textContent.trim();
   const da=d.querySelector(":scope>.da"); if(da){ const rest=[...da.querySelectorAll("button")].filter(b=>b!==haupt&&b.dataset.act!=="cancel"); da.classList.toggle("bl-leer",!rest.length); if(haupt) haupt.classList.add("bl-weg"); da.querySelectorAll('[data-act="cancel"]').forEach(b=>b.classList.add("bl-weg")); } }
+/* Tastatur auf dem iPhone (Max 17.12.2026: Blatt rutschte unter die Tastatur, Seite schob sich unter die Statusleiste):
+   wie bei Elio den sichtbaren Bereich nehmen – Blatt füllt dann genau die Fläche zwischen Statusleiste und Tastatur, per transform verschoben */
+let DLG_VOLL=0;
+function dlgVP(){ const d=$("#dlg"), vv=window.visualViewport; if(!d||!vv) return;
+  const ae=document.activeElement, tippt=!!ae&&(ae.tagName==="TEXTAREA"||ae.tagName==="INPUT"||ae.isContentEditable)&&d.contains(ae);
+  if(!tippt||!DLG_VOLL) DLG_VOLL=Math.max(vv.height,innerHeight); const auf=!d.hidden&&d.classList.contains("blatt")&&tippt&&vv.height<DLG_VOLL-120;
+  d.classList.toggle("tast",auf);
+  if(!auf){ ["top","bottom","height","max-height","transform"].forEach(k=>d.style.removeProperty(k)); return; }
+  const sat=typeof elioSat==="function"?elioSat():(()=>{ const m=document.createElement("div"); m.style.cssText="position:fixed;top:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px)"; document.body.appendChild(m); const v=parseFloat(getComputedStyle(m).paddingTop)||0; m.remove(); return v; })();
+  const abst=Math.round(sat+8), oben=Math.round(vv.offsetTop||0);
+  d.style.setProperty("top","0px","important"); d.style.setProperty("bottom","auto","important"); d.style.setProperty("max-height","none","important");
+  d.style.setProperty("height",Math.round(vv.height-abst)+"px","important"); d.style.setProperty("transform",`translate3d(0,${oben+abst}px,0)`,"important");
+  if(ae&&ae.scrollIntoView) setTimeout(()=>ae.scrollIntoView({block:"nearest"}),60); }
+if(window.visualViewport){ visualViewport.addEventListener("resize",dlgVP); visualViewport.addEventListener("scroll",dlgVP); }
+document.addEventListener("focusin",e=>{ if(e.target.closest&&e.target.closest("#dlg.blatt")) setTimeout(dlgVP,50); });
+document.addEventListener("focusout",e=>{ if(e.target.closest&&e.target.closest("#dlg.blatt")) setTimeout(dlgVP,120); });
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('#dlg [data-act="dlgHaupt"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); const h=dlgHaupt(); if(h) h.click(); },true);
 /* Fenster mittig über dem Inhaltsbereich (rechts neben der Seitenleiste), nicht über dem ganzen Bildschirm */
 function dlgMitte(){ const d=$("#dlg"), mn=document.querySelector("main"); if(!d) return; d.style.left="";
