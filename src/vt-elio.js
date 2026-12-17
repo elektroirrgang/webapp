@@ -123,7 +123,7 @@ function veRahmen(d){ const r=d.rahmen||{}, art=["hv","gw"].includes(r.art)?r.ar
   return x; }
 /* Zählerschrank wie im Assistenten (Bestand): Felder wie verbaut, Höhe aus dem Typenschild, Zählerplätze aus dem Bedarf */
 function veZs(d,b){ const r=d.rahmen||{}, typ=String(r.typenschild||"").toUpperCase().replace(/\s+/g,""), mod=typ&&ZS_MODELLE.find(m=>m.hnr.replace(/\s+/g,"")===typ);
-  if(mod){ const zs=zsAusModell(mod,b,null); return Object.assign(zsAbgleich(zs),{bestand:true}); }
+  if(mod&&!(mod.alt&&Array.isArray(r.felder)&&r.felder.length)){ const zs=zsAusModell(mod,b,null); return Object.assign(zsAbgleich(zs),{bestand:true}); }
   const zb=/^ZB(\d)(\d)/.exec(typ), H={1:800,2:950,3:1100,4:1250,5:1400}, hoehe=+r.hoehe_mm||(zb&&H[zb[1]])||0;
   const F=(Array.isArray(r.felder)?r.felder:[]).filter(f=>f&&["z","v","m"].includes(f.typ));
   if(!F.length){ const zs=zsAusBedarf(b,{hoehe:hoehe||1100}); if(zb) zs.hersteller="hager"; return Object.assign(zsAbgleich(zs),{bestand:true}); }
