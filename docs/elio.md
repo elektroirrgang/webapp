@@ -345,3 +345,4 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - 1.97.578 (17.12.2026): Textgröße – echter Schieberegler wie bei Apple (Knopf folgt dem Finger, rastet ein), App übernimmt die Größe erst beim Schließen.
 - 1.97.579 (17.12.2026): Aufträge am Handy neu – Liste nach Tagen (Zeilen oder „Heute als Karte“ wie Startseite, umschaltbar im Ansicht-Knopf), Pillen Alle/Meine/Notdienst, Vorgang als Irrgang-Blatt (iPhone); Hinweisleiste über offenen Blättern.
 - 1.97.580 (17.12.2026): Vorgang-Blatt – Titel automatisch und kurz, „Erledigt melden“ schwebend mit Kontur, Baustelle-Zeile, Kunde → zurück ins Blatt; runde Knöpfe mit Kontur (auch Startseite).
+- 1.97.581 (17.12.2026): Vorgang-Blatt – „Erledigt melden“ schwebt fest knapp über dem Home-Balken.
