@@ -3930,7 +3930,7 @@ html.elio-iphone #toast,html.elio-iphone .snackbar{outline:1px solid color-mix(i
 .kdb .kdb-neu>.ic:first-child{transform:none}
 /* Logo als Kundenbild */
 button.kdi-sym{border:0;padding:0;cursor:pointer;position:relative;font:inherit}
-.kdi-sym.logo{background:#fff;overflow:hidden}.kdi-sym img{width:100%;height:100%;object-fit:contain;border-radius:50%}
+.kdi-sym.logo{background:#fff}.kdi-sym img{width:100%;height:100%;object-fit:contain;border-radius:50%}
 .kdi-cam{position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--on-sv);box-shadow:0 1px 4px rgba(0,0,0,.2)}.kdi-cam .ic{width:15px!important;height:15px!important}
 /* Karte ruhig: keine Knöpfe, kein Verschieben – Antippen öffnet Karten (Max 17.12.2026) */
 .kdi-map{position:relative}.kdi-map .kd-karte{height:170px!important}
@@ -3950,3 +3950,5 @@ button.kdi-sym{border:0;padding:0;cursor:pointer;position:relative;font:inherit}
 .pz.pz-ios .pz-tip{margin:0 6px;text-align:center}
 .pz.pz-ios .pz-mitte{flex-direction:column}.pz.pz-ios .pz-buehne{width:100%;max-width:none;border-radius:22px}
 .pz.pz-ios .pz-seite{flex-direction:row}.pz.pz-ios .pz-zoom,.pz.pz-ios .pz-fuss{background:var(--blatt-grp);border-radius:22px;padding:6px 10px}
+.kdi-sym .pf-cam .ic{width:18px!important;height:18px!important}
+.kdi-sym.logo{background:transparent!important}.kdi-sym img{object-fit:cover!important;display:block}
