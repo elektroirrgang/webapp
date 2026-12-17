@@ -353,13 +353,14 @@ function legVtView(L){ const n=+L.teReihe||12, P=LEG_P, R=legReihen(L), zu=L.fer
         const kf=ws&&!zu&&!mobil, trenn=kf?`${ri===0&&r.g[0][1]===i?`<g class="kf-hz" data-act="kfMarke" data-i="${i-1}"><rect x="${X-7}" y="0" width="14" height="${GH}" fill="transparent"/><rect class="kf-hzl" x="${X-2}" y="${GH*.06}" width="4" height="${GH*.88}" rx="2"/></g>`:""}<g class="kf-hz" data-act="kfMarke" data-i="${i}"><rect x="${x-7}" y="0" width="14" height="${GH}" fill="transparent"/><rect class="kf-hzl" x="${x-2}" y="${GH*.06}" width="4" height="${GH*.88}" rx="2"/></g>`:"";
         if(trenn) TR.push(trenn); return out; }).join("");
       const kfM=legWsAktiv(L)&&!zu&&!mobil&&LEG_WS.tab!=="sel"&&!(LEG_WS.marke&&LEG_WS.marke.neu)?(()=>{ if(LEG_WS.ersetz||LEG_WS.zu) return ""; const ST=legStelle(L,LEG_WS.marke), ziel=ST.statt?-9:LEG_WS.marke?LEG_WS.marke.nach:legE(L).length-1; let xx=0, mx=null;
-          if(ziel===r.g[0][1]-1&&ri===0) mx=0; r.g.forEach(([e,i,w,mm])=>{ if(ST.statt&&i===ST.i) mx=xx; xx+=mm*K; if(i===ziel) mx=xx; }); if(mx==null) return "";
+          if(ziel===r.g[0][1]-1&&ri===0) mx=0; r.g.forEach(([e,i,w,mm])=>{ if(ST.statt&&i===ST.i) mx=xx; xx+=mm*K; if(i===ziel) mx=xx+(!ST.statt&&LEG_WS.marke&&LEG_WS.marke.luecke||0)*17.5*K; }); if(mx==null) return "";
           return `<g class="kf-mk"><rect x="${mx-2.5}" y="${GH*.02}" width="5" height="${GH*.96}" rx="2.5"/><rect x="${mx-46}" y="${GH*.02-2}" width="92" height="22" rx="11"/><text x="${mx}" y="${GH*.02+13}" text-anchor="middle" font-size="11.5" font-weight="800">Hier einsetzen</text></g>`; })():"";
       /* PTU-Klemmen links/rechts neben der Öffnung */
       const rand=[[r.li,-r.li.reduce((s,q)=>s+q[3]*K,0)],[r.re,B]].map(([A,x0])=>A.map(([e,i,w,mm])=>{ const X=x0, Wd=mm*K, ws=legWsAktiv(L), an=ws&&kfIstAn(e.id); x0+=Wd;
         return `<g class="leg-dev${an?" an":""}"${ws?` data-act="legWsSel"`:zu?"":` data-act="legEdit"`} data-id="${esc(e.id)}"><title>${esc(`${legKlName(e)} · ${e.bez||""} · ${legRandText(e)}`)}</title>${legGeraet(e,X,mm/LEG_MM_TE)}${an?`<rect x="${X}" y="${Math.min(0,ext.top)}" width="${Wd}" height="${KY-6-Math.min(0,ext.top)}" rx="4" class="leg-anr"/>`:""}${mobil?"":`<text x="${X+Wd/2}" y="${KY+60}" font-size="9" font-weight="600" text-anchor="middle" class="leg-st">${esc(e.bez||"")}</text>`}</g>`; }).join("")).join("");
       const freiMm=Math.max(0,NZ-r.mm), frei=Math.floor((freiMm+.6)/17.5), last=r.g[r.g.length-1][1], fw=B-x;
-      const fr=frei>0?`<g class="leg-frei" ${zu?"":`data-act="${legWsAktiv(L)?"kfMarke":"legNach"}" data-i="${last}"`}><rect x="${x+2}" y="${GH*.12}" width="${fw-4}" height="${GH*.76}" rx="5" class="leg-fr"/><text x="${x+fw/2}" y="${frei>1?GH/2-4:GH/2-18}" font-size="${(frei>1?12:10)*(mobil?1.6:1)}" font-weight="800" text-anchor="middle" class="leg-frt">${frei>1?`${frei} TE frei`:"frei"}</text>${zu?"":`<text x="${x+fw/2}" y="${frei>1?GH/2+16*(mobil?1.6:1):GH/2+2}" font-size="${16*(mobil?1.6:1)}" font-weight="700" text-anchor="middle" class="leg-frt">+</text>`}</g>`:"";
+      /* jeder freie TE ist ein eigenes Feld: Klick auf das zweite setzt dort ein, davor bleibt eine Lücke (Max 17.12.2026) */
+      const fP=17.5*K, fz=mobil?1.35:1, fr=Array.from({length:Math.max(0,frei)},(_,k)=>{ const X=x+k*fP, W=k===frei-1?B-X:fP; return `<g class="leg-frei" ${zu?"":`data-act="${legWsAktiv(L)?"kfMarke":"legNach"}" data-i="${last}" data-l="${k}"`}><title>${k?`Hier einsetzen, ${k} TE davor ${k===1?"bleibt":"bleiben"} frei`:"Hier einsetzen"}</title><rect x="${X+2}" y="${GH*.12}" width="${W-4}" height="${GH*.76}" rx="5" class="leg-fr"/><text x="${X+W/2}" y="${GH/2-18}" font-size="${10*fz}" font-weight="800" text-anchor="middle" class="leg-frt">frei</text>${zu?"":`<text x="${X+W/2}" y="${GH/2+4}" font-size="${16*fz}" font-weight="700" text-anchor="middle" class="leg-frt">+</text>`}</g>`; }).join("");
       /* Hutschiene in Originalmaßen Hager volta VZ551N (Max 28.11.2026): 280 mm lang, 35 mm hoch, Stahl verzinkt, 12 Module.
          Gezeichnet im Strichstil der Feldbilder (helle Fläche, dunkelgraue Kontur, doppelte Linie an der gebördelten Kante),
          Enden auf den Haltern verschraubt, Mittelloch, leichte Kerben an der Kante dort, wo die Öffnung der Abdeckung beginnt und endet.
@@ -699,7 +700,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   case "legSym": legDlg.sym=b.dataset.v; b.parentElement.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b)); return;
   case "legAnsicht": if(b.dataset.v==="verteiler") META.legAnsicht="verteiler"; else { META.legAnsicht="liste"; if(b.dataset.v==="reihen"||b.dataset.v==="fi") META.legListe=b.dataset.v; } metaSave(); render(); return;
   /* Katalog mit Marken und Bildern statt nur Formular (Max 18.11.2026); „Ohne Produkt eintragen“ führt im Katalog zum Formular */
-  case "legNach": if(typeof awGeraetStart==="function"&&!L.fertig){ awGeraetStart({nach:+b.dataset.i,tab:"ls"}); return; } legSkDlg(null,+b.dataset.i); return;
+  case "legNach": if(typeof awGeraetStart==="function"&&!L.fertig){ awGeraetStart({nach:+b.dataset.i,luecke:+b.dataset.l||0,tab:"ls"}); return; } legSkDlg(null,+b.dataset.i); return;
   case "legResRein": if(typeof awGeraetStart==="function"&&!L.fertig) awGeraetStart({nach:+b.dataset.i,statt:true,tab:"ls"}); return;
   case "legNeuRcd": if(typeof awGeraetStart==="function"&&!L.fertig){ awGeraetStart({tab:"rcd"}); return; } legSkDlg(null,legE(L).length-1,"rcd"); return;
   case "legEcDlg": { if(!L||L.fertig) return; const auto=legEcheckDaten({...L,echeckNaechste:""}), cur=(L.echeckNaechste||(auto?auto.naechste:"")).slice(0,7);
@@ -1048,8 +1049,9 @@ function legWsSel(L){ const E=legE(L), e=E.find(x=>x.id===LEG_WS.id), zu=L.ferti
     <div class="leg-ws-2">${e.art==="gr"||e.art==="kl"?"":fld("kz","Kennzeichnung",e.kz)}${e.art==="gr"?"":pk("te","Breite",e.katalog?gkTeText(e.katalog.widthMm,L):e.te?e.te+" TE":"automatisch",{ro})}</div>
     ${e.art==="kl"&&!zu?`<div class="lbl leg-ws-lbl">Platz auf der Schiene</div><div class="kf-chips">${[["l","Links daneben"],["","In der Reihe"],["r","Rechts daneben"]].map(([v,t])=>`<button type="button" data-act="kfRandSetz" data-v="${v}" aria-pressed="${(e.rand||"")===v}">${t}</button>`).join("")}</div>`:""}
     ${e.art==="gr"||e.art==="kl"||rcd?"":pk("sym","Symbol",symName)}
-    ${zu||e.rand?"":`<div class="leg-ws-ak"><button type="button" data-act="legWsZug" data-d="-1" ${i>0?"":"disabled"}>${icon("back")}<span>Nach vorn</span></button><button type="button" data-act="legWsZug" data-d="1" ${i<E.length-1?"":"disabled"}><span>Nach hinten</span>${icon("chev")}</button></div>`}
+    ${zu||e.rand?"":`<div class="leg-ws-ak"><button type="button" data-act="legWsZug" data-d="-1" ${i>0?"":"disabled"}>${icon("back")}<span>Nach vorn</span></button><button type="button" data-act="legWsZug" data-d="1" ${i<E.length-1||legFreiHinter(L,e)?"":"disabled"}><span>Nach hinten</span>${icon("chev")}</button></div>`}
     ${zu?"":`<div class="leg-ws-ak"><button type="button" data-act="legWsDupl">${icon("copy")}<span>Duplizieren</span></button>${e.art==="gr"||e.klemmenProjekt?"":`<button type="button" data-act="kfErsAuf">${icon("sync")}<span>Ersetzen</span></button>`}</div>
+    ${e.art==="res"||e.art==="gr"||e.rand?"":`<div class="leg-ws-ak"><button type="button" data-act="kfLuecke">${icon("remove")}<span>Entfernen, Platz bleibt leer</span></button></div>`}
     <button type="button" class="leg-ws-weg${LEG_WS.weg===e.id?" sicher":""}" data-act="legWsWeg">${icon("del")}<span>${LEG_WS.weg===e.id?"Wirklich entfernen?":"Entfernen"}</span></button>`}`; }
 /* Absicherung zerlegen/zusammensetzen: LS „B16“ (+ Rest wie „ FI/LS 30 mA Typ A“), RCD „40 A / 30 mA Typ A“ */
 function legWsSchutz(e){ const s=String(e.schutz||"");
@@ -1131,7 +1133,7 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.clo
   ev.stopImmediatePropagation(); ev.preventDefault(); const E=legE(L), e=E.find(x=>x.id===LEG_WS.id);
   if(a==="legWsBild"){ if(e){ const im=b.querySelector("img"); legBildGross(im&&im.currentSrc||legWsBild(e),[legKzA(e.kz),legWsName(e)].filter(Boolean).join(" · "),legWsArtikel(e)); } return; }
   if(a==="legWsSel"||a==="legEdit"){ kfKlick(L,b.dataset.id,ev); return; }
-  if(a==="legNach"){ kfLeeren(); LEG_WS.marke={nach:+b.dataset.i,neu:false}; render(); return; }
+  if(a==="legNach"){ kfLeeren(); LEG_WS.marke={nach:+b.dataset.i,neu:false,luecke:+b.dataset.l||0}; render(); return; }
   if(a==="legNeuRcd"){ if(kfReiheVoll(L)){ toast(kfVollText(L)); return; } kfLeeren(); LEG_WS.marke={nach:E.length-1,neu:true}; LEG_WS.kat="rcd"; LEG_WS.such=""; render(); return; }
   if(a==="legWsTab"){ if(b.dataset.v==="ein") kfLeeren(); else LEG_WS.tab=b.dataset.v; render(); return; }
   if(a==="legWsEnde"){ LEG_WS.marke=null; render(); return; }
@@ -1140,7 +1142,7 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.clo
   if(false){ const w=b.dataset.v, alt=legOffen(e)?"":String(e.bez||""); const T=alt.split(/\s+/).filter(Boolean); const istW=x=>LEG_WAS.includes(x), istR=x=>LEG_RAUM.includes(x);
     const was=istR(w)?(T.find(istW)||""):w, raum=istR(w)?w:(T.find(istR)||""), rest=T.filter(x=>!istW(x)&&!istR(x)).join(" ");
     e.bez=[was,raum,rest].filter(Boolean).join(" ")||"?"; legSpeichern(L); render(); return; }
-  if(a==="legWsZug"){ const i=E.indexOf(e), d=+b.dataset.d; let j=i+d; while(E[j]&&E[j].rand) j+=d; if(j<0||j>=E.length) return; [E[i],E[j]]=[E[j],E[i]]; legSpeichern(L); render(); return; }
+  if(a==="legWsZug"){ const i=E.indexOf(e), d=+b.dataset.d; if(legSchiebLuecke(L,e,d)){ legSpeichern(L); render(); return; } let j=i+d; while(E[j]&&E[j].rand) j+=d; if(j<0||j>=E.length) return; [E[i],E[j]]=[E[j],E[i]]; legSpeichern(L); render(); return; }
   if(a==="legWsDupl"){ kfDupl(L); return; }
   if(a==="legWsWeg"){ kfWeg(L); return; }
 },true);

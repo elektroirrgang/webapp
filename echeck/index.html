@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.559">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.560">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -21193,7 +21193,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.559 · 17.12.2026";
+const APP_VERSION="1.97.560 · 17.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -26609,13 +26609,14 @@ function legVtView(L){ const n=+L.teReihe||12, P=LEG_P, R=legReihen(L), zu=L.fer
         const kf=ws&&!zu&&!mobil, trenn=kf?`${ri===0&&r.g[0][1]===i?`<g class="kf-hz" data-act="kfMarke" data-i="${i-1}"><rect x="${X-7}" y="0" width="14" height="${GH}" fill="transparent"/><rect class="kf-hzl" x="${X-2}" y="${GH*.06}" width="4" height="${GH*.88}" rx="2"/></g>`:""}<g class="kf-hz" data-act="kfMarke" data-i="${i}"><rect x="${x-7}" y="0" width="14" height="${GH}" fill="transparent"/><rect class="kf-hzl" x="${x-2}" y="${GH*.06}" width="4" height="${GH*.88}" rx="2"/></g>`:"";
         if(trenn) TR.push(trenn); return out; }).join("");
       const kfM=legWsAktiv(L)&&!zu&&!mobil&&LEG_WS.tab!=="sel"&&!(LEG_WS.marke&&LEG_WS.marke.neu)?(()=>{ if(LEG_WS.ersetz||LEG_WS.zu) return ""; const ST=legStelle(L,LEG_WS.marke), ziel=ST.statt?-9:LEG_WS.marke?LEG_WS.marke.nach:legE(L).length-1; let xx=0, mx=null;
-          if(ziel===r.g[0][1]-1&&ri===0) mx=0; r.g.forEach(([e,i,w,mm])=>{ if(ST.statt&&i===ST.i) mx=xx; xx+=mm*K; if(i===ziel) mx=xx; }); if(mx==null) return "";
+          if(ziel===r.g[0][1]-1&&ri===0) mx=0; r.g.forEach(([e,i,w,mm])=>{ if(ST.statt&&i===ST.i) mx=xx; xx+=mm*K; if(i===ziel) mx=xx+(!ST.statt&&LEG_WS.marke&&LEG_WS.marke.luecke||0)*17.5*K; }); if(mx==null) return "";
           return `<g class="kf-mk"><rect x="${mx-2.5}" y="${GH*.02}" width="5" height="${GH*.96}" rx="2.5"/><rect x="${mx-46}" y="${GH*.02-2}" width="92" height="22" rx="11"/><text x="${mx}" y="${GH*.02+13}" text-anchor="middle" font-size="11.5" font-weight="800">Hier einsetzen</text></g>`; })():"";
       /* PTU-Klemmen links/rechts neben der Öffnung */
       const rand=[[r.li,-r.li.reduce((s,q)=>s+q[3]*K,0)],[r.re,B]].map(([A,x0])=>A.map(([e,i,w,mm])=>{ const X=x0, Wd=mm*K, ws=legWsAktiv(L), an=ws&&kfIstAn(e.id); x0+=Wd;
         return `<g class="leg-dev${an?" an":""}"${ws?` data-act="legWsSel"`:zu?"":` data-act="legEdit"`} data-id="${esc(e.id)}"><title>${esc(`${legKlName(e)} · ${e.bez||""} · ${legRandText(e)}`)}</title>${legGeraet(e,X,mm/LEG_MM_TE)}${an?`<rect x="${X}" y="${Math.min(0,ext.top)}" width="${Wd}" height="${KY-6-Math.min(0,ext.top)}" rx="4" class="leg-anr"/>`:""}${mobil?"":`<text x="${X+Wd/2}" y="${KY+60}" font-size="9" font-weight="600" text-anchor="middle" class="leg-st">${esc(e.bez||"")}</text>`}</g>`; }).join("")).join("");
       const freiMm=Math.max(0,NZ-r.mm), frei=Math.floor((freiMm+.6)/17.5), last=r.g[r.g.length-1][1], fw=B-x;
-      const fr=frei>0?`<g class="leg-frei" ${zu?"":`data-act="${legWsAktiv(L)?"kfMarke":"legNach"}" data-i="${last}"`}><rect x="${x+2}" y="${GH*.12}" width="${fw-4}" height="${GH*.76}" rx="5" class="leg-fr"/><text x="${x+fw/2}" y="${frei>1?GH/2-4:GH/2-18}" font-size="${(frei>1?12:10)*(mobil?1.6:1)}" font-weight="800" text-anchor="middle" class="leg-frt">${frei>1?`${frei} TE frei`:"frei"}</text>${zu?"":`<text x="${x+fw/2}" y="${frei>1?GH/2+16*(mobil?1.6:1):GH/2+2}" font-size="${16*(mobil?1.6:1)}" font-weight="700" text-anchor="middle" class="leg-frt">+</text>`}</g>`:"";
+      /* jeder freie TE ist ein eigenes Feld: Klick auf das zweite setzt dort ein, davor bleibt eine Lücke (Max 17.12.2026) */
+      const fP=17.5*K, fz=mobil?1.35:1, fr=Array.from({length:Math.max(0,frei)},(_,k)=>{ const X=x+k*fP, W=k===frei-1?B-X:fP; return `<g class="leg-frei" ${zu?"":`data-act="${legWsAktiv(L)?"kfMarke":"legNach"}" data-i="${last}" data-l="${k}"`}><title>${k?`Hier einsetzen, ${k} TE davor ${k===1?"bleibt":"bleiben"} frei`:"Hier einsetzen"}</title><rect x="${X+2}" y="${GH*.12}" width="${W-4}" height="${GH*.76}" rx="5" class="leg-fr"/><text x="${X+W/2}" y="${GH/2-18}" font-size="${10*fz}" font-weight="800" text-anchor="middle" class="leg-frt">frei</text>${zu?"":`<text x="${X+W/2}" y="${GH/2+4}" font-size="${16*fz}" font-weight="700" text-anchor="middle" class="leg-frt">+</text>`}</g>`; }).join("");
       /* Hutschiene in Originalmaßen Hager volta VZ551N (Max 28.11.2026): 280 mm lang, 35 mm hoch, Stahl verzinkt, 12 Module.
          Gezeichnet im Strichstil der Feldbilder (helle Fläche, dunkelgraue Kontur, doppelte Linie an der gebördelten Kante),
          Enden auf den Haltern verschraubt, Mittelloch, leichte Kerben an der Kante dort, wo die Öffnung der Abdeckung beginnt und endet.
@@ -26955,7 +26956,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   case "legSym": legDlg.sym=b.dataset.v; b.parentElement.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b)); return;
   case "legAnsicht": if(b.dataset.v==="verteiler") META.legAnsicht="verteiler"; else { META.legAnsicht="liste"; if(b.dataset.v==="reihen"||b.dataset.v==="fi") META.legListe=b.dataset.v; } metaSave(); render(); return;
   /* Katalog mit Marken und Bildern statt nur Formular (Max 18.11.2026); „Ohne Produkt eintragen“ führt im Katalog zum Formular */
-  case "legNach": if(typeof awGeraetStart==="function"&&!L.fertig){ awGeraetStart({nach:+b.dataset.i,tab:"ls"}); return; } legSkDlg(null,+b.dataset.i); return;
+  case "legNach": if(typeof awGeraetStart==="function"&&!L.fertig){ awGeraetStart({nach:+b.dataset.i,luecke:+b.dataset.l||0,tab:"ls"}); return; } legSkDlg(null,+b.dataset.i); return;
   case "legResRein": if(typeof awGeraetStart==="function"&&!L.fertig) awGeraetStart({nach:+b.dataset.i,statt:true,tab:"ls"}); return;
   case "legNeuRcd": if(typeof awGeraetStart==="function"&&!L.fertig){ awGeraetStart({tab:"rcd"}); return; } legSkDlg(null,legE(L).length-1,"rcd"); return;
   case "legEcDlg": { if(!L||L.fertig) return; const auto=legEcheckDaten({...L,echeckNaechste:""}), cur=(L.echeckNaechste||(auto?auto.naechste:"")).slice(0,7);
@@ -27304,8 +27305,9 @@ function legWsSel(L){ const E=legE(L), e=E.find(x=>x.id===LEG_WS.id), zu=L.ferti
     <div class="leg-ws-2">${e.art==="gr"||e.art==="kl"?"":fld("kz","Kennzeichnung",e.kz)}${e.art==="gr"?"":pk("te","Breite",e.katalog?gkTeText(e.katalog.widthMm,L):e.te?e.te+" TE":"automatisch",{ro})}</div>
     ${e.art==="kl"&&!zu?`<div class="lbl leg-ws-lbl">Platz auf der Schiene</div><div class="kf-chips">${[["l","Links daneben"],["","In der Reihe"],["r","Rechts daneben"]].map(([v,t])=>`<button type="button" data-act="kfRandSetz" data-v="${v}" aria-pressed="${(e.rand||"")===v}">${t}</button>`).join("")}</div>`:""}
     ${e.art==="gr"||e.art==="kl"||rcd?"":pk("sym","Symbol",symName)}
-    ${zu||e.rand?"":`<div class="leg-ws-ak"><button type="button" data-act="legWsZug" data-d="-1" ${i>0?"":"disabled"}>${icon("back")}<span>Nach vorn</span></button><button type="button" data-act="legWsZug" data-d="1" ${i<E.length-1?"":"disabled"}><span>Nach hinten</span>${icon("chev")}</button></div>`}
+    ${zu||e.rand?"":`<div class="leg-ws-ak"><button type="button" data-act="legWsZug" data-d="-1" ${i>0?"":"disabled"}>${icon("back")}<span>Nach vorn</span></button><button type="button" data-act="legWsZug" data-d="1" ${i<E.length-1||legFreiHinter(L,e)?"":"disabled"}><span>Nach hinten</span>${icon("chev")}</button></div>`}
     ${zu?"":`<div class="leg-ws-ak"><button type="button" data-act="legWsDupl">${icon("copy")}<span>Duplizieren</span></button>${e.art==="gr"||e.klemmenProjekt?"":`<button type="button" data-act="kfErsAuf">${icon("sync")}<span>Ersetzen</span></button>`}</div>
+    ${e.art==="res"||e.art==="gr"||e.rand?"":`<div class="leg-ws-ak"><button type="button" data-act="kfLuecke">${icon("remove")}<span>Entfernen, Platz bleibt leer</span></button></div>`}
     <button type="button" class="leg-ws-weg${LEG_WS.weg===e.id?" sicher":""}" data-act="legWsWeg">${icon("del")}<span>${LEG_WS.weg===e.id?"Wirklich entfernen?":"Entfernen"}</span></button>`}`; }
 /* Absicherung zerlegen/zusammensetzen: LS „B16“ (+ Rest wie „ FI/LS 30 mA Typ A“), RCD „40 A / 30 mA Typ A“ */
 function legWsSchutz(e){ const s=String(e.schutz||"");
@@ -27387,7 +27389,7 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.clo
   ev.stopImmediatePropagation(); ev.preventDefault(); const E=legE(L), e=E.find(x=>x.id===LEG_WS.id);
   if(a==="legWsBild"){ if(e){ const im=b.querySelector("img"); legBildGross(im&&im.currentSrc||legWsBild(e),[legKzA(e.kz),legWsName(e)].filter(Boolean).join(" · "),legWsArtikel(e)); } return; }
   if(a==="legWsSel"||a==="legEdit"){ kfKlick(L,b.dataset.id,ev); return; }
-  if(a==="legNach"){ kfLeeren(); LEG_WS.marke={nach:+b.dataset.i,neu:false}; render(); return; }
+  if(a==="legNach"){ kfLeeren(); LEG_WS.marke={nach:+b.dataset.i,neu:false,luecke:+b.dataset.l||0}; render(); return; }
   if(a==="legNeuRcd"){ if(kfReiheVoll(L)){ toast(kfVollText(L)); return; } kfLeeren(); LEG_WS.marke={nach:E.length-1,neu:true}; LEG_WS.kat="rcd"; LEG_WS.such=""; render(); return; }
   if(a==="legWsTab"){ if(b.dataset.v==="ein") kfLeeren(); else LEG_WS.tab=b.dataset.v; render(); return; }
   if(a==="legWsEnde"){ LEG_WS.marke=null; render(); return; }
@@ -27396,7 +27398,7 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.clo
   if(false){ const w=b.dataset.v, alt=legOffen(e)?"":String(e.bez||""); const T=alt.split(/\s+/).filter(Boolean); const istW=x=>LEG_WAS.includes(x), istR=x=>LEG_RAUM.includes(x);
     const was=istR(w)?(T.find(istW)||""):w, raum=istR(w)?w:(T.find(istR)||""), rest=T.filter(x=>!istW(x)&&!istR(x)).join(" ");
     e.bez=[was,raum,rest].filter(Boolean).join(" ")||"?"; legSpeichern(L); render(); return; }
-  if(a==="legWsZug"){ const i=E.indexOf(e), d=+b.dataset.d; let j=i+d; while(E[j]&&E[j].rand) j+=d; if(j<0||j>=E.length) return; [E[i],E[j]]=[E[j],E[i]]; legSpeichern(L); render(); return; }
+  if(a==="legWsZug"){ const i=E.indexOf(e), d=+b.dataset.d; if(legSchiebLuecke(L,e,d)){ legSpeichern(L); render(); return; } let j=i+d; while(E[j]&&E[j].rand) j+=d; if(j<0||j>=E.length) return; [E[i],E[j]]=[E[j],E[i]]; legSpeichern(L); render(); return; }
   if(a==="legWsDupl"){ kfDupl(L); return; }
   if(a==="legWsWeg"){ kfWeg(L); return; }
 },true);
@@ -28850,7 +28852,7 @@ function awKz(L,art){ const E=legE(L), p=awPos(L);
   return {kz:`F ${awBelegung(L).r}.${E.filter(e=>e.art!=="gr").length+1}`,umbruch:false}; }
 const awRcdVor=L=>{ const E=legE(L); for(let i=awPos(L);i>=0;i--){ if(E[i].art==="gr") return null; if(E[i].art==="rcd") return E[i]; } return null; };
 function awGeraetStart(opt){ const L=legAkt(); if(!L||L.fertig) return; const E=legE(L); opt=opt||{};
-  AW={typ:"geraet",nach:opt.nach!=null?opt.nach:null,statt:!!opt.statt,tab:opt.tab||(E.some(e=>e.art==="rcd")?"ls":"reihe"),serie:(typeof META!=="undefined"&&META.lsSerie)||"",such:"",letzt:null,zuletzt:"",m:null,was:"",raum:"",bez:"",bezHand:false,mehr:false,
+  AW={typ:"geraet",nach:opt.nach!=null?opt.nach:null,statt:!!opt.statt,luecke:opt.luecke||0,tab:opt.tab||(E.some(e=>e.art==="rcd")?"ls":"reihe"),serie:(typeof META!=="undefined"&&META.lsSerie)||"",such:"",letzt:null,zuletzt:"",m:null,was:"",raum:"",bez:"",bezHand:false,mehr:false,
     herst:(typeof META!=="undefined"&&META.awHerst)||"",gruppe:"",lim:60,sel:null,anz:1,busy:false};
   awKatalog(); }
 /* Einsetzen in der Arbeitsfläche am PC (legende.js): derselbe Zustand, aber in der rechten Leiste statt im Fenster */
@@ -28981,6 +28983,7 @@ function awGrid(){ if(AW.tab==="kat") return awKatGrid(); const q=AW.such.trim()
   if(!A.length) return `<p class="aw-leer">${AW.herst?`In unserer Materialliste steht hier nichts von ${esc(awHerstKurz(AW.herst))}. Im Tab „Katalog“ stehen alle Geräte des Herstellers.`:"Nichts gefunden. Unter „Sonstiges“ lässt sich ein Gerät frei eintragen."}</p>`;
   return `<div class="aw-grid">${A.map(({m,t,hnr})=>`<button type="button" class="aw-g${awIstSel("mat",hnr)?" an":""}" data-act="awSel" data-k="mat" data-v="${esc(hnr)}">${awMatBild(m,t)}<b>${esc(awName(t))}</b><small>${esc(awUnter(m))}</small>${hnr===AW.letzt&&!awIstSel("mat",hnr)?`<span class="aw-nochmal">Nochmal</span>`:""}${awAnzBadge(L,hnr)}${awSelBadge("mat",hnr)}</button>`).join("")}</div>`; }
 function awEinsetzen(e){ const L=legAkt(); if(!L) return; const E=legE(L); if(AW&&AW.panel&&typeof LEG_WS!=="undefined") LEG_WS.id=e.id;
+  if(awEinfuegen()&&AW.luecke){ AW.nach=legLueckeRein(L,AW.nach,AW.luecke); AW.luecke=0; }   /* auf das zweite freie Feld getippt: davor bleibt eine Lücke */
   /* Leerplätze weichen dem neuen Gerät (legStelle/legPlatzNehmen in vt-konfig.js) */
   const ein=awEinfuegen(), S=e.umbruch||e.art==="res"&&!ein?{i:E.length,statt:false,row:new Set()}:legStelle(L,ein?{nach:AW.nach,statt:AW.statt}:null);
   if(e.art==="kl"&&S.row.size&&!e.umbruch&&legReiheDicht(L,S.row)&&legRandRein(L,[e],"r",S.row)){ if(ein) AW.nach=E.indexOf(e); legSpeichern(L); render(); return; }   /* volle Reihe: PTU-Klemme rechts daneben */
@@ -29204,6 +29207,24 @@ function legPlatzNehmen(L,i,n,row,statt){ const E=legE(L), neu=E.slice(i,i+n), m
 /* Letzte Reihe besteht nur aus Leerplätzen: wegnehmen, damit eine ganze Vorlagen-Reihe dort Platz hat */
 function legLeereReiheWeg(L){ const R=legReihen(L), l=R[R.length-1]; if(!l||l.g.some(([e])=>e.art!=="res")||legNutz(L)-l.mm>=16) return false; const S=new Set(l.g.map(([e])=>e.id)); L.eintraege=legE(L).filter(e=>!S.has(e.id)); return true; }
 
+/* ---- Lücken (Max 17.12.2026): freier Platz zwischen zwei Geräten = Leerplatz ohne Kennzeichnung ---- */
+const legLeer=(te)=>({id:uid(),art:"res",kz:"",bez:"",schutz:"",pole:1,te:te||1});
+function legLueckeRein(L,nach,n){ const E=legE(L), N=Array.from({length:n},()=>legLeer()); E.splice(nach+1,0,...N); return nach+n; }
+/* e ist das letzte Gerät seiner Reihe und dahinter ist noch mindestens 1 TE frei */
+function legFreiHinter(L,e){ const r=legReihen(L).find(r=>r.g.some(([x])=>x===e)); return !!r&&r.g[r.g.length-1][0]===e&&legNutz(L)-r.mm>=16.9; }
+/* Gerät um 1 TE in eine Lücke schieben; false = keine Lücke daneben, dann tauscht der Aufrufer wie bisher mit dem Nachbarn */
+function legSchiebLuecke(L,e,d){ const E=legE(L), r=legReihen(L).find(r=>r.g.some(([x])=>x===e)); if(!r||e.art==="res") return false; const G=r.g.map(x=>x[0]), k=G.indexOf(e), nb=G[k+d], erst=G[0];
+  if(d>0&&!nb){ if(!legFreiHinter(L,e)) return false; const l=legLeer(); E.splice(E.indexOf(e),0,l); if(e.umbruch){ l.umbruch=true; delete e.umbruch; } return true; }
+  if(!nb||nb.art!=="res") return false; const um=!!erst.umbruch; delete erst.umbruch; const te=+nb.te||1;
+  if(te>1) nb.te=te-1; else E.splice(E.indexOf(nb),1);
+  const l=te>1?legLeer():nb, i=E.indexOf(e); E.splice(d>0?i:i+1,0,l);
+  if(d<0&&k===G.length-1){ const R=legReihen(L), n=R[R.findIndex(r=>r.g.some(([x])=>x===e))+1]; if(n) n.g[0][0].umbruch=true; E.splice(E.indexOf(l),1); }   /* hinten in der Reihe ist der Platz einfach wieder frei */
+  if(um){ const S=new Set([...G,l]), f=E.find(x=>S.has(x)); if(f) f.umbruch=true; } return true; }
+/* Geräte herausnehmen, ihr Platz bleibt leer */
+function kfLuecke(L){ const A=kfAuswahl(L).filter(e=>e.art!=="res"&&e.art!=="gr"&&!e.rand); if(!A.length||L.fertig) return; const E=legE(L);
+  A.forEach(e=>{ const i=E.indexOf(e), n=Math.max(1,Math.round(legTE(e,L))), N=Array.from({length:n},()=>legLeer()); if(e.umbruch) N[0].umbruch=true; E.splice(i,1,...N); });
+  legSpeichern(L); LEG_WS.marke=null; kfLeeren(); render(); toast(A.length===1?"Entfernt, Platz bleibt leer":`${A.length} entfernt, Plätze bleiben leer`); }
+
 /* ---- Marke ---- */
 function kfZiel(L){ const E=legE(L), M=LEG_WS.marke; return M?Math.max(0,Math.min(M.nach+1,E.length)):E.length; }
 function kfRcdVor(E,i){ for(let j=i;j>=0;j--){ const e=E[j]; if(!e||e.art==="gr") return null; if(e.art==="rcd") return e; if(typeof legIstRcbo==="function"&&legIstRcbo(e)) return null; } return null; }
@@ -29211,6 +29232,7 @@ function kfPosText(L){ const E=legE(L), M=LEG_WS.marke, PL=legPlaetze(L), R=legR
   if(LEG_WS.ersetz){ const A=kfAuswahl(L), p=A[0]&&PL[A[0].id]; return A.length>1?`Ersetzt ${A.length} Geräte`:A[0]?["Ersetzt "+(legKzA(A[0].kz)||legWsName(A[0])),p?legPlatzText(p):""].filter(Boolean).join(" · "):""; }
   { const S=legStelle(L,M), e=S.statt&&E[S.i], p=e&&PL[e.id]; if(p) return `Leerplatz · Reihe ${p.r} · Platz ${p.von}`; }
   if(M&&M.neu){ const e=E[M.nach]; const r=e&&PL[e.id]?PL[e.id].r:0; return r?`neue Reihe nach Reihe ${r}`:R.length?"neue Reihe vor Reihe 1":"erste Reihe"; }
+  if(M&&M.luecke&&E[M.nach]&&PL[E[M.nach].id]){ const p=PL[E[M.nach].id]; return `Reihe ${p.r} · Platz ${Math.round(p.bis)+1+M.luecke} · ${M.luecke} TE davor frei`; }
   const i=kfZiel(L)-1, e=E[i]; if(!e) return E.length?"ganz vorn · Reihe 1":"erste Reihe";
   const r=kfRcdVor(E,i), pl=PL[e.id]; if(!M) return `am Ende${pl?` · Reihe ${pl.r}`:""}`;
   return [`nach ${legKzA(e.kz)||legWsName(e)}`,pl?`Reihe ${pl.r}`:"",r?`an RCD ${legKzA(r.kz)||""}`.trim():""].filter(Boolean).join(" · "); }
@@ -29222,7 +29244,8 @@ const kfVollText=L=>`Der Verteiler hat ${kfMaxR(L)} Reihen – das passt nicht m
 /* ---- Einsetzen an der Marke: Kennzeichnung läuft weiter wie im Bestücken, neue Reihe beginnt mit Umbruch ---- */
 function kfKz(L,art,pos){ if(typeof awKz!=="function") return ""; const alt=AW; AW={nach:pos}; try{ return awKz(L,art==="rcd"?"rcd":"sk").kz; } finally{ AW=alt; } }
 function kfRein(L,teile,text){ if(!L||L.fertig||!teile.length) return; if(LEG_WS.ersetz){ kfErsetzen(L,teile[0]); return; }
-  const E=legE(L), M=LEG_WS.marke, neu=!!(M&&M.neu), ST=legStelle(L,M), kopie=JSON.stringify(E);
+  const E=legE(L), kopie=JSON.stringify(E); if(LEG_WS.marke&&LEG_WS.marke.luecke&&!LEG_WS.marke.neu&&!(teile.every(t=>t.art==="kl")&&LEG_WS.rand)) LEG_WS.marke={nach:legLueckeRein(L,LEG_WS.marke.nach,LEG_WS.marke.luecke),neu:false};
+  const M=LEG_WS.marke, neu=!!(M&&M.neu), ST=legStelle(L,M);
   if(!neu&&ST.row.size&&teile.every(t=>t.art==="kl")){ const wunsch=teile[0].rand||LEG_WS.rand, dicht=legReiheDicht(L,ST.row), seite=wunsch||(dicht?"r":"");
     if(seite){ const N=teile.map(t=>{ const e={...gkClone(t),id:uid()}; delete e.kb; e.kz=""; return e; }); if(!legRandRein(L,N,seite,ST.row)){ toast(`Neben der Reihe ist ${seite==="l"?"links":"rechts"} kein Platz mehr (höchstens ${KL_JE_SEITE})`); return; }
       const r=legReihen(L).find(r=>r.alle.some(([e])=>e.id===N[0].id)); LEG_WS.marke={nach:r.g[r.g.length-1][1],neu:false}; LEG_WS.anz=1; legSpeichern(L); toast(wunsch?`${text||KL_NAME} · ${legRandText(N[0])}`:`Reihe ist voll – ${KL_NAME} rechts daneben gesetzt`); render(); return; } }
@@ -29515,6 +29538,7 @@ function kfMehr(L,A){ const zu=L.fertig, sk=A.filter(e=>e.art==="sk"), S=sk.map(
     ${zu?"":`<div class="leg-ws-ak"><button type="button" data-act="kfDupl">${icon("copy")}<span>Duplizieren</span><kbd>Strg D</kbd></button><button type="button" data-act="kfAlsVorl">${icon("pin")}<span>Als Vorlage</span></button></div>
     <div class="leg-ws-ak"><button type="button" data-act="kfErsAuf">${icon("sync")}<span>Alle ersetzen</span></button></div>
     <div class="leg-ws-ak"><button type="button" data-act="kfZug" data-d="-1">${icon("back")}<span>Nach vorn</span></button><button type="button" data-act="kfZug" data-d="1"><span>Nach hinten</span>${icon("chev")}</button></div>
+    <div class="leg-ws-ak"><button type="button" data-act="kfLuecke">${icon("remove")}<span>Entfernen, Plätze bleiben leer</span></button></div>
     ${sk.length?`<div class="lbl leg-ws-lbl">Gemeinsam ändern · ${sk.length} Automaten</div><div class="leg-ws-3"><button type="button" class="leg-wf leg-wp" data-act="kfMPick" data-k="char"><small>Charakteristik</small><b>${esc(gl("char")||"–")}</b></button><button type="button" class="leg-wf leg-wp" data-act="kfMPick" data-k="amp"><small>Nennstrom</small><b>${esc(gl("amp")==="gemischt"?"gemischt":gl("amp")?gl("amp")+" A":"–")}</b></button><button type="button" class="leg-wf leg-wp" data-act="kfMPick" data-k="pole"><small>Pole</small><b>${esc((v=>v.length===1?v[0]+"-polig":"gemischt")([...new Set(sk.map(e=>+e.pole===3?3:1))]))}</b></button></div>${(M=>M.length?`<button type="button" class="leg-wf leg-wp" data-act="kfMPick" data-k="marke"><small>Hersteller · Serie</small><b>${esc((v=>v.length===1?v[0]||"wählen":"gemischt")([...new Set(M.map(kfMarkeText))]))}</b></button>`:"")(sk.filter(e=>!legIstRcbo(e)))}`:""}
     <button type="button" class="leg-ws-weg${LEG_WS.weg==="mehr"?" sicher":""}" data-act="kfWeg">${icon("del")}<span>${LEG_WS.weg==="mehr"?`Wirklich ${A.length} entfernen?`:`${A.length} entfernen`}</span><kbd>Entf</kbd></button>`}
     <div class="lbl leg-ws-lbl">Mehrere auswählen</div><p class="meta kf-hint">Strg + Klick nimmt einzeln dazu · Umschalt + Klick wählt von–bis · Strg + C / Strg + V kopiert an die rote Marke – auch in eine andere Legende · Esc hebt die Auswahl auf.</p>`; }
@@ -29527,7 +29551,8 @@ function kfDupl(L){ const E=legE(L), A=kfAuswahl(L); if(!A.length||L.fertig) ret
 function kfWeg(L){ const A=kfAuswahl(L); if(!A.length||L.fertig) return; if(LEG_WS.weg!=="mehr"&&!(A.length===1&&LEG_WS.weg===A[0].id)){ LEG_WS.weg=A.length>1?"mehr":A[0].id; render(); return; }
   const E=legE(L), i=E.indexOf(A[0]), S=new Set(A.map(e=>e.id)); L.eintraege=E.filter(e=>!S.has(e.id)); legSpeichern(L);
   LEG_WS.marke=i>0?{nach:i-1,neu:false}:null; kfLeeren(); render(); toast(A.length===1?"Entfernt":`${A.length} entfernt`); }
-function kfZug(L,d){ const E=legE(L), S=new Set(kfAuswahl(L).map(e=>e.id)); if(!S.size||L.fertig) return;
+function kfZug(L,d){ const E=legE(L), A=kfAuswahl(L), S=new Set(A.map(e=>e.id)); if(!S.size||L.fertig) return;
+  if(S.size===1&&legSchiebLuecke(L,A[0],d)){ legSpeichern(L); render(); return; }
   const I=E.map((e,i)=>S.has(e.id)?i:-1).filter(i=>i>=0); if(d<0&&I[0]===0||d>0&&I[I.length-1]===E.length-1) return;
   (d<0?I:I.slice().reverse()).forEach(i=>{ const j=i+d; [E[i],E[j]]=[E[j],E[i]]; }); legSpeichern(L); render(); }
 function kfMPick(b){ const L=legAkt(); if(!L||L.fertig) return; const sk=kfAuswahl(L).filter(e=>e.art==="sk"), k=b.dataset.k; if(!sk.length) return;
@@ -29603,7 +29628,8 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.clo
     case "kfLsRein": kfLsRein(L); return;
     case "kfLsBild": { const im=b.querySelector("img"); if(im) legBildGross(im.currentSrc||im.src,`LS ${kfLs(L).ch}${kfLs(L).amp}`,kfLsMat(kfLs(L))); return; }
     case "kfAdd": kfAdd(L,b.dataset.q); return;
-    case "kfMarke": LEG_WS.marke={nach:+b.dataset.i,neu:false}; kfLeeren(); render(); return;
+    case "kfLuecke": kfLuecke(L); return;
+    case "kfMarke": LEG_WS.marke={nach:+b.dataset.i,neu:false,luecke:+b.dataset.l||0}; kfLeeren(); render(); return;
     case "kfNeuReihe": if(kfReiheVoll(L)){ toast(kfVollText(L)); return; } LEG_WS.marke={nach:legE(L).length-1,neu:true}; kfLeeren(); render(); return;
     case "kfReihe": kfReiheMenu(b); return;
     case "kfDupl": kfDupl(L); return;
