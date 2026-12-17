@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.554">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.555">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -14062,13 +14062,14 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
           zweck:{type:"string",enum:["haushalt","wp","wallbox","pv","allgemein","gewerbe","frei"]},nr:{type:"string"},bez:{type:"string"},art:{type:"string",enum:["3pkt","ehz"]},sls:{type:"string",enum:["E35","E40","E50","E63","keiner"]},
           vorsicherung:{type:"string",enum:["neozed","keine"],description:"neozed = NEOZED D02 direkt über dem Zähler (statt SLS)"},vorsicherung_a:{type:"string",description:"Nennstrom der NEOZED, z. B. 35"}}}},
         zaehlerschrank:{type:"object",description:"NUR wenn der ganze Aufbau neu soll (gleiches Format wie bei verteiler_anlegen) – ersetzt Felder und Zähler"},
+        geraete_entfernen:{type:"array",items:{type:"string"},description:"Kennzeichen einzelner Geräte, die raus sollen (aus verteiler_lesen, z. B. -F3) – z. B. ein falsch als Gerät eingelesener Automat; mit geraete_einfuegen im selben Aufruf richtig neu setzen. Nur nach Bestätigung."},
         geraete_einfuegen:{type:"object",description:"einzelne Geräte ergänzen – alle vorhandenen bleiben samt Leitungsangaben. Ohne Ortsangabe ans Ende.",properties:{zeilen:{type:"array",items:{type:"string"},description:"Geräte im Zeilenformat wie beim Entwurf, z. B. „LS; Klingeltrafo“"},nach_kennzeichen:{type:"string",description:"hinter diesem Gerät einfügen (Kennzeichen aus verteiler_lesen, z. B. -F2.4); bei einem FI: hinter seinem letzten Stromkreis"},reihe:{type:"integer",description:"alternativ: ans Ende dieser Reihe (1 = oberste)"}},required:["zeilen"]},
         zeilen:{type:"array",items:{type:"string"},description:"NUR wenn die Geräte im Verteilerfeld komplett neu sollen (Zeilenformat wie beim Entwurf) – ersetzt ALLE Geräte, Leitungsangaben der Stromkreise gehen verloren; vorher ausdrücklich bestätigen lassen"},
         nachgeschaltete_verteiler_ids:{type:"array",items:{type:"string"}}},required:["kunde_id","verteiler_id"]}}];
   function elioVtSystem(){ const E=ELIO.vtEntwurf;
     return `\n\nVERTEILER AUFNEHMEN: Du kannst Verteiler in der App anlegen. Ablauf: (1) Schickt der Mitarbeiter Fotos von einem Verteiler oder seiner Beschriftung und will ihn aufnehmen, lies die Geräte ab und rufe sofort verteiler_entwurf_speichern auf. Zeilenformat:\n`+
       (typeof VTI_KI_SYSTEM==="string"?VTI_KI_SYSTEM.split("\n").slice(1,-1).join("\n"):"")+
-      `\n(2) Fasse kurz zusammen, was du erkannt hast (Anzahl Reihen, FI, Stromkreise, Unsicheres). (3) Kläre den Kunden: rufe kunden_suchen mit dem Namen von der Beschriftung bzw. dem, was der Mitarbeiter sagt, auf und lass den Treffer bestätigen. Hat der Kunde mehrere Standorte, frag welcher. Gibt es ihn nicht, frag nach Name, privat/gewerblich und Anschrift und lege ihn erst nach ausdrücklichem OK mit kunde_anlegen an. (4) Frag nach dem Verteilernamen, falls unklar (z. B. „UV EG“). BAUART: Sind Zählerplätze/Zähler im Schrank, ist es ein Zählerschrank – verteiler_anlegen mit art="hv" und zaehlerschrank (Felder von links nach rechts: Zählerfeld z mit seinen Zählern inkl. Nummer und wofür, Verteilerfeld v; alte Ferraris-Zähler = art 3pkt, bei Bestand bestand=true). Nur ohne Zähler art="uv". NEOZED-Vorsicherungen direkt über einem Zähler gehören NICHT in die Zeilen, sondern an den Zähler (zaehler.vorsicherung="neozed"). In die Zeilen kommt nur, was im Verteilerfeld auf den Hutschienen sitzt (auch NEOZED dort, Klingeltrafo, „Zwischenzähler; …“) – ohne Überschriften für Zählerfelder. Gibt es nachgeschaltete Verteiler beim Kunden schon (z. B. UV Küche), nicht neu anlegen, sondern ihre verteiler_id in nachgeschaltete_verteiler_ids angeben. (5) Erst nach Bestätigung verteiler_anlegen. BESTEHENDE VERTEILER ÄNDERN: Fehlt an einem vorhandenen Verteiler/Zählerschrank etwas (z. B. NEOZED über den Zählern, Zählernummer, ein nachgeschalteter Verteiler), nicht löschen und neu anlegen lassen, sondern mit verteiler_lesen prüfen und mit verteiler_aendern gezielt ändern – nur die betroffenen Zähler angeben. Fehlen einzelne Geräte, mit geraete_einfuegen ergänzen (vorhandene bleiben samt Leitungen) – zeilen nur, wenn das Verteilerfeld wirklich komplett neu soll. verteiler_lesen zeigt unter „Hutschienen“ ALLE Geräte je Reihe, auch NEOZED, Klingeltrafo, Zwischenzähler und Leerplätze – erst dort nachsehen, bevor du etwas als fehlend meldest. Stelle immer nur eine Frage auf einmal. Erfinde keine Kunden-IDs – nutze nur IDs aus den Werkzeug-Ergebnissen.`+
+      `\n(2) Fasse kurz zusammen, was du erkannt hast (Anzahl Reihen, FI, Stromkreise, Unsicheres). (3) Kläre den Kunden: rufe kunden_suchen mit dem Namen von der Beschriftung bzw. dem, was der Mitarbeiter sagt, auf und lass den Treffer bestätigen. Hat der Kunde mehrere Standorte, frag welcher. Gibt es ihn nicht, frag nach Name, privat/gewerblich und Anschrift und lege ihn erst nach ausdrücklichem OK mit kunde_anlegen an. (4) Frag nach dem Verteilernamen, falls unklar (z. B. „UV EG“). BAUART: Sind Zählerplätze/Zähler im Schrank, ist es ein Zählerschrank – verteiler_anlegen mit art="hv" und zaehlerschrank (Felder von links nach rechts: Zählerfeld z mit seinen Zählern inkl. Nummer und wofür, Verteilerfeld v; alte Ferraris-Zähler = art 3pkt, bei Bestand bestand=true). Nur ohne Zähler art="uv". NEOZED-Vorsicherungen direkt über einem Zähler gehören NICHT in die Zeilen, sondern an den Zähler (zaehler.vorsicherung="neozed"). In die Zeilen kommt nur, was im Verteilerfeld auf den Hutschienen sitzt (auch NEOZED dort, Klingeltrafo, „Zwischenzähler; …“) – ohne Überschriften für Zählerfelder. Gibt es nachgeschaltete Verteiler beim Kunden schon (z. B. UV Küche), nicht neu anlegen, sondern ihre verteiler_id in nachgeschaltete_verteiler_ids angeben. (5) Erst nach Bestätigung verteiler_anlegen. BESTEHENDE VERTEILER ÄNDERN: Fehlt an einem vorhandenen Verteiler/Zählerschrank etwas (z. B. NEOZED über den Zählern, Zählernummer, ein nachgeschalteter Verteiler), nicht löschen und neu anlegen lassen, sondern mit verteiler_lesen prüfen und mit verteiler_aendern gezielt ändern – nur die betroffenen Zähler angeben. Ist ein Gerät falsch eingelesen (z. B. „Klingeltrafo LS“ als eigenes Gerät -F3 statt als Automat unter dem FI), im selben Aufruf mit geraete_entfernen raus und mit geraete_einfuegen richtig wieder rein. Fehlen einzelne Geräte, mit geraete_einfuegen ergänzen (vorhandene bleiben samt Leitungen) – zeilen nur, wenn das Verteilerfeld wirklich komplett neu soll. verteiler_lesen zeigt unter „Hutschienen“ ALLE Geräte je Reihe, auch NEOZED, Klingeltrafo, Zwischenzähler und Leerplätze – erst dort nachsehen, bevor du etwas als fehlend meldest. Stelle immer nur eine Frage auf einmal. Erfinde keine Kunden-IDs – nutze nur IDs aus den Werkzeug-Ergebnissen.`+
       (E?`\n\nAKTUELLER ENTWURF (noch nicht angelegt): ${E.name||"ohne Namen"}, ${E.zeilen.length} Zeilen${E.kunde?`, Kunde laut Foto: ${E.kunde}`:""}${E.adresse?`, Adresse laut Foto: ${E.adresse}`:""}. Zeilen:\n${E.zeilen.join("\n")}`:""); }
   function elioVtWerkzeug(name,inp,erg){
     if(name==="verteiler_entwurf_speichern"){ const Z=(inp.zeilen||[]).map(z=>String(z||"").trim()).filter(Boolean); if(!Z.length) return {fehler:"Keine Zeilen"};
@@ -14092,7 +14093,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       ELIO.vtEntwurf=null; erg.aktion={t:"Verteiler öffnen",g:x.gid,id:x.vId}; try{ if(typeof render==="function") render(); }catch(e){}
       return {ok:true,kunde:x.titel,bauart:x.art,zaehlerplaetze:x.zaehler,stromkreise:x.sk,fi:x.rcd,verknuepft:x.verknuepft,nicht_gefunden:x.nicht_gefunden}; }
     if(name==="verteiler_aendern"){ if(!inp.verteiler_id) return {fehler:"verteiler_id fehlt – erst verteiler_lesen"};
-      const arg={vId:inp.verteiler_id,name:inp.name||"",art:inp.art||"",zs:inp.zaehlerschrank||null,zaehler:inp.zaehler||[],zeilen:inp.zeilen||null,nach:inp.nachgeschaltete_verteiler_ids||[],einfuegen:inp.geraete_einfuegen||null};
+      const arg={vId:inp.verteiler_id,name:inp.name||"",art:inp.art||"",zs:inp.zaehlerschrank||null,zaehler:inp.zaehler||[],zeilen:inp.zeilen||null,nach:inp.nachgeschaltete_verteiler_ids||[],einfuegen:inp.geraete_einfuegen||null,entfernen:inp.geraete_entfernen||null};
       const fertig=x=>{ erg.aktion={t:"Verteiler öffnen",g:x.gid,id:x.vId}; try{ if(typeof render==="function") render(); }catch(e){}
         return {ok:!x.fehler.length||!!x.geaendert.length,verteiler:x.name,kunde:x.titel,bauart:x.art,geaendert:x.geaendert,fehler:x.fehler,zaehler:x.zaehler,verknuepft:x.verknuepft,nicht_gefunden:x.nicht_gefunden,...(x.sk!=null?{stromkreise:x.sk,fi:x.rcd}:{})}; };
       if(!elioVtLokal()) return elioGtAnlegen(arg,elioGtKopie(inp.kunde_id),"aendern").then(fertig);
@@ -20985,7 +20986,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.554 · 17.12.2026";
+const APP_VERSION="1.97.555 · 17.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -28282,7 +28283,7 @@ function vtAusZeilen({kundeId,standortId,name,zeilen,art,zs:zsIn,nach}){ const k
 
 /* Verteiler ändern – für Elio (Max 17.12.2026: bestehenden Zählerschrank nachrüsten, z. B. NEOZED über den Zählern).
    zaehler: [{feld (Nummer von links, alle Felder gezählt), platz 1|2 oder nr_alt, …Felder wie bei vtZsAus}]; zeilen ersetzt alle Geräte im Verteilerfeld. */
-function vtAendern({vId,name,art,zs:zsIn,zaehler,zeilen,nach,einfuegen}){
+function vtAendern({vId,name,art,zs:zsIn,zaehler,zeilen,nach,einfuegen,entfernen}){
   const g0=live("gebaeude").find(x=>(x.verteiler||[]).some(v=>v.id===vId)); if(!g0) throw new Error("Verteiler nicht gefunden – verteiler_id aus kunde_lesen nehmen");
   const g=ecGeb(g0.ortId), v=g.verteiler.find(x=>x.id===vId); if(!v) throw new Error("Verteiler nicht gefunden");
   const geaendert=[], fehler=[];
@@ -28309,15 +28310,19 @@ function vtAendern({vId,name,art,zs:zsIn,zaehler,zeilen,nach,einfuegen}){
     L.eintraege=neu; legNummern(L.eintraege); vtSchreiben(L); geaendert.push("Geräte im Verteilerfeld ersetzt");
     sk=E.filter(e=>e.art==="sk").length; rcd=E.filter(e=>e.art==="rcd").length; }
   /* einzelne Geräte einfügen (Max 17.12.2026): vorhandene bleiben samt Leitung und Messwerten – hinter einem Kennzeichen, ans Ende einer Reihe oder ganz ans Ende */
-  if(!(Array.isArray(zeilen)&&zeilen.length)&&einfuegen&&Array.isArray(einfuegen.zeilen)&&einfuegen.zeilen.length){
-    const {E}=vtImpLesen(einfuegen.zeilen.join("\n")); if(!E.length) throw new Error("Keine Geräte zum Einfügen");
-    const L=vtL(g.id,vId), A=legE(L), kn=t=>String(t||"").replace(/^-/,"").replace(/\s+/g,"").toUpperCase(); let i=A.length;
+  const mitEin=einfuegen&&Array.isArray(einfuegen.zeilen)&&einfuegen.zeilen.length, mitWeg=Array.isArray(entfernen)&&entfernen.length;
+  if(!(Array.isArray(zeilen)&&zeilen.length)&&(mitEin||mitWeg)){
+    const L=vtL(g.id,vId), kn=t=>String(t||"").replace(/^-/,"").replace(/\s+/g,"").toUpperCase(); let A=legE(L);
+    /* einzelne Geräte entfernen (Max 17.12.2026, z. B. falsch eingelesenes „Klingeltrafo LS“ als Gerät) – Reihenumbruch geht aufs nächste Gerät über */
+    if(mitWeg){ const W=new Set(entfernen.map(kn)), weg=[]; A=A.filter((e,k)=>{ if(!e.kz||!W.has(kn(e.kz))) return true; weg.push(e.kz); if(e.umbruch&&A[k+1]) A[k+1].umbruch=true; return false; });
+      const fehltW=entfernen.filter(x=>!weg.some(w=>kn(w)===kn(x))); if(fehltW.length) fehler.push(`Nicht gefunden: ${fehltW.join(", ")}`); if(weg.length) geaendert.push(`entfernt: ${weg.join(", ")}`); }
+    if(mitEin){ const {E}=vtImpLesen(einfuegen.zeilen.join("\n")); if(!E.length) throw new Error("Keine Geräte zum Einfügen"); let i=A.length;
     if(einfuegen.nach_kennzeichen){ const k=A.findIndex(e=>kn(e.kz)===kn(einfuegen.nach_kennzeichen)); if(k<0) throw new Error(`Kennzeichen ${einfuegen.nach_kennzeichen} nicht gefunden – erst verteiler_lesen`);
       i=k+1; if(A[k].art==="rcd") while(i<A.length&&A[i].art==="sk"&&!A[i].umbruch) i++; }
     else if(+einfuegen.reihe>0){ let r=1; i=A.length; for(let k=0;k<A.length;k++){ if(k>0&&A[k].umbruch) r++; if(r>+einfuegen.reihe){ i=k; break; } } }
     vtiKzVergeben(A,E); const neu=E.map(e=>{ const o={...e}; ["_auto","_ref","_nr","_te","_anz","leitung"].forEach(x=>delete o[x]); if(o.art==="rcd"&&+o.te===1) delete o.te; return o; });
-    A.splice(i,0,...neu); L.eintraege=A; const RW=vtiReihen(A,L.teReihe); L.reihen=Math.max(L.reihen||1,...RW); legNummern(L.eintraege); vtSchreiben(L);
-    geaendert.push(`${neu.length} Gerät${neu.length>1?"e":""} eingefügt`); }
+    A.splice(i,0,...neu); geaendert.push(`${neu.length} Gerät${neu.length>1?"e":""} eingefügt`); }
+    L.eintraege=A; const RW=vtiReihen(A,L.teReihe); L.reihen=Math.max(L.reihen||1,...RW); legNummern(L.eintraege); vtSchreiben(L); }
   const zsT=v.zs?v.zs.zp.map((z,i)=>`Zähler ${i+1}: ${typeof zsZpText==="function"?zsZpText(z):""}${z.bez?" · "+z.bez:""}`):[];
   return {gid:g.id,vId,titel:ecOrt(g.ortId).titel,name:v.name,art:v.art||"uv",geaendert,fehler,zaehler:zsT,verknuepft:verkn,nicht_gefunden:fehlt,...(sk!=null?{sk,rcd}:{})}; }
 

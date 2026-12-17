@@ -317,3 +317,5 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - 17.12.2026 (1.97.551): Elio-Werkzeug `verteiler_aendern` (Name, Bauart, einzelne Zähler inkl. NEOZED, nachgeschaltete Verteiler, Verteilerfeld ersetzen); `verteiler_lesen` zeigt Zählerschrank-Felder/-Plätze und Speisung. Zählerplatz-Fenster: „Vorsicherung über dem Zähler“ (NEOZED D02, Nennstrom), wenn kein SLS. NEOZED im Zählerfeld auf der oberen freien Hutschiene; im Verteilerfeld als D02-Elemente, Geräte ohne Bild (Klingeltrafo, Zwischenzähler) als beschriftete Fläche statt Blindabdeckung; „LS; …“ ohne Nennstrom → Bezeichnung ohne „LS“.
 
 - 17.12.2026 (1.97.554): `verteiler_lesen` zeigt unter „Hutschienen“ alle Geräte je Reihe (auch NEOZED, Klingeltrafo, Zwischenzähler, Leerplätze). `verteiler_aendern` mit `geraete_einfuegen` (hinter Kennzeichen / ans Ende einer Reihe), vorhandene Stromkreise bleiben samt Leitungen. „LS; Klingeltrafo“ = Automat, kein Gerät.
+
+- 17.12.2026 (1.97.555): `verteiler_aendern` mit `geraete_entfernen` (Kennzeichen) – falsch eingelesene Geräte (z. B. „Klingeltrafo LS“ als Gerät -F3) im selben Aufruf entfernen und richtig einfügen.
