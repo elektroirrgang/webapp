@@ -364,3 +364,4 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - 1.97.597 (17.12.2026): Kontakte – Reiter Kunden mit Umschalter „Kunden · Kontakte“; Kontakte (EDV, Hersteller-Support …) liegen bei den Kunden mit art:"kontakt", zählen in keiner App als Kunde (live("kunden") filtert, live("kontakte") liefert).
 - 1.97.598: Reiter „Kontakte“ – Kunden und Kontakte in einer Liste, Umschalter weg, „+ Neu“ mit Auswahl Kunde/Kontakt (Max 17.12.2026).
 - 1.97.599: Kundenverlauf (Anrufe, Notizen, Aufträge, Prüfungen, Dokumente) und Erinnerungen beim Kunden – Grundstein CRM (Max 17.12.2026).
+- 1.97.600: Kunden-Merkmale im Hintergrund (aus den Daten abgeleitet, nur Filter/Suche, Labor-Schalter) (Max 17.12.2026).
