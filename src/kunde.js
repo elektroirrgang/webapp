@@ -809,13 +809,13 @@ function kdSeiteIOS(r,kind,block,ss){ const T=kind==="kunden"?telefoneVon(r):(r.
   const ber=[anZ,zeile("baustellen","baustelle","#E08A00",zahl(bs)),kind==="kunden"?zeile("standorte","firma","#2E7D32",zahl(ss.length)):"",zeile("dokumente","doc","#C8102E",zahl(doks)),!anZ&&vt&&zeile("verteiler","vtKasten","#1565C0","")].filter(Boolean).join("");
   setTimeout(kdBlattNeu,0);
   return `<div class="narrow kd-seite kdi">
-    <div class="kdi-kopf"><span class="kdi-sym">${icon(kind==="kunden"?kdIc(r):"firma")}</span><h2>${esc(r.name||"Ohne Namen")}</h2>${art?`<p>${esc(art)}</p>`:""}${kdDarf(r)?`<button type="button" class="kdi-mehr" data-act="editLoc" aria-label="Bearbeiten" title="Bearbeiten">${icon("edit")}</button>`:""}</div>
+    <div class="kdi-kopf">${kdDarf(r)?`<button type="button" class="kdi-sym${r.logo?" logo":""}" data-act="kdLogo" data-kind="${kind}" data-id="${id}" aria-label="Logo">`:`<span class="kdi-sym${r.logo?" logo":""}">`}${r.logo?`<img src="${esc(r.logo)}" alt="">`:icon(kind==="kunden"?kdIc(r):"firma")}${kdDarf(r)?`<i class="kdi-cam">${icon("cam")}</i></button>`:"</span>"}<h2>${esc(r.name||"Ohne Namen")}</h2>${art?`<p>${esc(art)}</p>`:""}${kdDarf(r)?`<button type="button" class="kdi-mehr" data-act="editLoc" aria-label="Bearbeiten" title="Bearbeiten">${icon("edit")}</button>`:""}</div>
     <div class="kdi-akt">${akt}</div>
     ${kontakt?`<p class="sup ios-k">Kontakt</p><div class="ios-grp">${kontakt}</div>`:""}
-    <p class="sup ios-k">Adresse</p><div class="ios-grp kdi-adr">${adr?karteView(r,ss):""}${adr?`<a class="ios-r kdi-z" href="${esc(mapsHref(adr))}" target="_blank" rel="noopener"><span class="ios-pn"><b>${esc(adr)}</b></span>${chev}</a>`:`<div class="ios-r"><span class="ios-pn"><b class="leer">Keine Adresse hinterlegt</b></span></div>`}${park?`<div class="kdi-park">${park}</div>`:""}</div>
+    <p class="sup ios-k">Adresse</p><div class="ios-grp kdi-adr">${adr?`<div class="kdi-map">${karteView(r,ss)}<a class="kdi-map-auf" href="${esc(route||mapsHref(adr))}" target="_blank" rel="noopener" aria-label="In Karten öffnen"></a></div>`:""}${adr?`<a class="ios-r kdi-z" href="${esc(mapsHref(adr))}" target="_blank" rel="noopener"><span class="ios-pn"><b>${esc(adr)}</b></span>${chev}</a>`:`<div class="ios-r"><span class="ios-pn"><b class="leer">Keine Adresse hinterlegt</b></span></div>`}${park?`<div class="kdi-park">${park}</div>`:""}</div>
     ${kdKontakteIOS(kind,r)}
     <p class="sup ios-k">Bereiche</p><div class="ios-grp">${ber}</div>
-    ${r.notiz?`<p class="sup ios-k">Notiz</p><div class="ios-grp kdi-notiz"><p>${esc(r.notiz)}</p></div>`:""}
+    ${r.notiz||kdDarf(r)?`<p class="sup ios-k">Notiz</p><div class="ios-grp kdi-notiz"${kdDarf(r)?` role="button" tabindex="0" data-act="kdNotiz" data-kind="${kind}" data-id="${id}"`:""}>${r.notiz?`<p>${esc(r.notiz)}</p>`:`<p class="leer">Notiz hinzufügen – z. B. Schlüssel, Zufahrt, Besonderheiten</p>`}</div>${r.notiz&&(r.notizVon||r.updatedBy)?`<p class="sup ios-fuss">${esc(persKurz((r.notizVon||r.updatedBy).mail,(r.notizVon||r.updatedBy).name))} · ${esc(wann(r.notizAt||r.updated))}</p>`:""}`:""}
   </div>`; }
 function kdTeilHtml(r,kind,ss,t){
   if(t==="anlagen") return kind==="kunden"?(typeof anKarteKunde==="function"&&(kdArt(r)!=="privat"||(typeof anMaschinen==="function"&&anMaschinen("k:"+r.id).length))?anKarteKunde(r):""):(typeof anKarte==="function"?anKarte(r.id):"");
@@ -883,3 +883,17 @@ function kdKontakteIOS(kind,r){ const L=kontakteVon(r), darf=kdDarf(r); if(!L.le
   const neu=darf?`<button type="button" class="ios-r kdi-ktneu" data-act="ktNeu" data-kind="${kind}"><span class="kdi-ktplus">${icon("add")}</span><span>Ansprechpartner hinzufügen</span></button>`:"";
   kv=L.length?kv.replace(/<\/div><\/div>\s*$/,neu+"</div></div>"):`<div class="kt-box"><div class="kt-liste">${neu}</div></div>`;
   return `<p class="sup ios-k">Ansprechpartner</p><div class="kdi-kt">${kv}</div>`; }
+
+/* Logo als Kundenbild (Max 17.12.2026): Antippen des runden Bilds oben – Foto/Datei wählen, wird quadratisch auf 256 px verkleinert und am Kunden gespeichert */
+function kdLogoWahl(kind,id){ const f=document.createElement("input"); f.type="file"; f.accept="image/*"; f.onchange=async()=>{ const d=f.files&&f.files[0]; if(!d) return;
+  const url=URL.createObjectURL(d), img=new Image(); img.onload=()=>{ const n=256, c=document.createElement("canvas"); c.width=c.height=n; const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,n,n);
+    const k=Math.min(n*.86/img.width,n*.86/img.height), w=img.width*k, h=img.height*k; g.drawImage(img,(n-w)/2,(n-h)/2,w,h); URL.revokeObjectURL(url);
+    const r=DB[kind].get(id); if(!r) return; r.logo=c.toDataURL("image/jpeg",.85); saveRec(kind,r); render(); toast("Logo gespeichert"); }; img.src=url; }; f.click(); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="kdLogo"],[data-act="kdNotiz"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
+  const kind=b.dataset.kind, r=DB[kind]&&DB[kind].get(b.dataset.id); if(!r) return;
+  if(b.dataset.act==="kdLogo"){ if(!r.logo){ kdLogoWahl(kind,r.id); return; } iosMenu(b.getBoundingClientRect(),[{t:"Logo ändern",fn:()=>kdLogoWahl(kind,r.id)},{t:"Logo entfernen",fn:()=>{ delete r.logo; saveRec(kind,r); render(); }}]); return; }
+  dialog("Notiz",`<div class="fg1">${ta("kdNotizT","Notiz",r.notiz||"",{form:true,ph:"z. B. Schlüssel beim Nachbarn, Zufahrt über den Hof"})}</div><p class="sup" style="margin:8px 6px 0">Sehen alle im Betrieb.</p>`,
+    `<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="kdNotizOk" data-kind="${kind}" data-id="${esc(r.id)}">Speichern</button>`); },true);
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="kdNotizOk"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
+  const r=DB[b.dataset.kind]&&DB[b.dataset.kind].get(b.dataset.id); if(!r) return; const t=(formVals().kdNotizT||"").trim();
+  r.notiz=t; r.notizVon=who(); r.notizAt=Date.now(); saveRec(b.dataset.kind,r); closeOverlays(); render(); },true);
