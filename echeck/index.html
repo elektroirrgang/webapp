@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.544">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.545">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -14015,7 +14015,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   const elioVtLokal=()=>typeof vtAusZeilen==="function"&&typeof live==="function"&&typeof vtImpLesen==="function";
   /* Übersicht/Elio-App (Max 17.12.2026): Verteiler aufnehmen auch hier – die Werkzeuge der Gebäudetechnik laufen in einem unsichtbaren Rahmen
      derselben Seite (gleiche Daten). Was dort gespeichert würde, wird abgefangen und hier gespeichert – Abgleich und Datenbank bleiben in dieser App. */
-  const elioVtFernAn=()=>!elioVtLokal()&&/\/uebersicht\//.test(location.pathname)&&typeof DB!=="undefined"&&!!DB.gebaeude&&!!DB.kunden&&typeof saveRec==="function";
+  const elioVtFernAn=()=>!elioVtLokal()&&/\/(uebersicht|elio)\//.test(location.pathname)&&typeof DB!=="undefined"&&!!DB.gebaeude&&!!DB.kunden&&typeof saveRec==="function";
   const elioVtWerkzeugeAn=()=>elioVtLokal()||elioVtFernAn();
   /* in der Gebäudetechnik als Dienst für den Rahmen: Zugang zu den Verteiler-Werkzeugen (die App-Funktionen sind nicht global) */
   if(/[?&]elio-dienst=1/.test(location.search)) window.__elioGt={
@@ -20614,7 +20614,7 @@ Antworte NUR mit JSON: {"titel":"…",${N?`"norm":"…",`:""}"inhalt":"…","che
     if(a==="keyk"){ if(t._lang){ t._lang=0; return; } elioKey(t.dataset.k); return; }
     if(a==="keyback"){ elioKeyBack(); return; }
     if(a==="callend"){ elioCallEnd(); return; }
-    if(a==="vtauf"&&!elioVtLokal()&&/\/uebersicht\//.test(location.pathname)){ const u=`../echeck/#vt=${encodeURIComponent(t.dataset.g)}~${encodeURIComponent(t.dataset.id)}`;
+    if(a==="vtauf"&&!elioVtLokal()&&/\/(uebersicht|elio)\//.test(location.pathname)){ const u=`../echeck/#vt=${encodeURIComponent(t.dataset.g)}~${encodeURIComponent(t.dataset.id)}`;
       if(typeof DESK!=="undefined"&&DESK.matches) window.open(u,"_blank","noopener"); else location.href=u; return; }
     if(a==="vtauf"){ elioZu(); if(typeof vtOeffnen==="function") vtOeffnen(t.dataset.g,t.dataset.id); else if(typeof go==="function") go({v:"vt",g:t.dataset.g,id:t.dataset.id}); return; }
     if(a==="quelle"){ if(POP&&elioHbOeffnen(t.dataset.id,t.dataset.buch)) return; elioLeser(t.dataset.id,t.dataset.buch); return; }   /* Normen jetzt auch in Elio lesen – Elio bleibt offen (Max 16.12.2026) */
@@ -20940,7 +20940,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.544 · 17.12.2026";
+const APP_VERSION="1.97.545 · 17.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
