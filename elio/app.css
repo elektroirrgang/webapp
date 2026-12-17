@@ -5130,6 +5130,13 @@ html:has(#sc.sc-ios)::after,html:has(#sc.sc-ios) #sbleiste{opacity:0!important}
 .af-sp-fuss{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
 .blatt2.af-sp-b2 .bl-kopf .bl-ok:not(.bereit){background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314));color:var(--on-sv);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
 .af-sp-mic{margin:6px 0 2px;gap:10px}.af-sp-kreis{width:76px;height:76px}.af-sp-kreis .ic{width:32px;height:32px}.af-sp .ios-k{margin:0 6px -6px}
+/* Abstände im Blatt „Material sagen“ (Max 17.12.2026: „alles stacked“): Überschrift mit Luft über ihrer Gruppe, Abschnitte klar getrennt */
+.af-sp{gap:22px}.af-sp-txtw,.af-sp-posw{display:flex;flex-direction:column;gap:8px}
+.af-sp .ios-k,.af-sp .af-sp-k{margin:0 8px!important;font-size:13px;color:var(--on-sv)}
+.af-sp .ios-fuss,.af-sp .af-sp-hin{margin:2px 8px 0!important;line-height:1.4}
+.af-sp-mic{margin:4px 0 0}
+.af-sp .af-sp-pos .af-pos{padding-top:12px;padding-bottom:12px}
+.af-sp .af-q,.af-pos .af-q{font-size:13px;padding:4px 8px;min-width:0}.af-sp-rm{width:28px;height:28px}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}

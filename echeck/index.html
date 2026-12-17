@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.571">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.572">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -4827,6 +4827,13 @@ html:has(#sc.sc-ios)::after,html:has(#sc.sc-ios) #sbleiste{opacity:0!important}
 .af-sp-fuss{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
 .blatt2.af-sp-b2 .bl-kopf .bl-ok:not(.bereit){background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314));color:var(--on-sv);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
 .af-sp-mic{margin:6px 0 2px;gap:10px}.af-sp-kreis{width:76px;height:76px}.af-sp-kreis .ic{width:32px;height:32px}.af-sp .ios-k{margin:0 6px -6px}
+/* Abstände im Blatt „Material sagen“ (Max 17.12.2026: „alles stacked“): Überschrift mit Luft über ihrer Gruppe, Abschnitte klar getrennt */
+.af-sp{gap:22px}.af-sp-txtw,.af-sp-posw{display:flex;flex-direction:column;gap:8px}
+.af-sp .ios-k,.af-sp .af-sp-k{margin:0 8px!important;font-size:13px;color:var(--on-sv)}
+.af-sp .ios-fuss,.af-sp .af-sp-hin{margin:2px 8px 0!important;line-height:1.4}
+.af-sp-mic{margin:4px 0 0}
+.af-sp .af-sp-pos .af-pos{padding-top:12px;padding-bottom:12px}
+.af-sp .af-q,.af-pos .af-q{font-size:13px;padding:4px 8px;min-width:0}.af-sp-rm{width:28px;height:28px}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
@@ -8444,9 +8451,13 @@ function anfSprachZeilen(t){ return anfSprachFix(t).split(/\s*(?:,|;|\bund\b|\bd
 /* nur echte Positionen aus Elios Antwort (keine Anmerkungen wie „(Keine Menge angegeben …)“) */
 const anfNurPositionen=txt=>String(txt||"").split("\n").map(x=>x.replace(/^[\s\-–•*]+/,"").replace(/^\d+[.)]\s+(?=\d)/,"").trim()).filter(x=>x&&!/^[(\[]/.test(x)&&!/^(gesagt|positionen|hinweis|anmerkung)\b/i.test(x)&&!/\b(unklar|unleserlich|keine menge|nicht lesbar|nicht erkennbar|vermutlich)\b/i.test(x)&&/[a-zäöü]/i.test(x));
 /* Was Elio aus dem Gesagten macht: Zeilen „Menge Einheit Bezeichnung“ (ohne Elio: die App selbst) */
-async function anfOrdnen(t){ const E=window.__elioFrage; if(!E||!E.bereit()) return anfSprachZeilen(t);
-  try{ const txt=await E.frage("Ein Elektriker hat seinen Materialwunsch ins Handy gesprochen. Die Spracherkennung macht Fehler (z. B. „Minuten“ statt „mm²“, „Endhülse“ statt „Aderendhülse“, „Nim“ statt „NYM-J“, „drei mal eins Komma fünf“ = „3×1,5“). Der Text kann mitten im Satz enden (wird live diktiert) – ein erkennbares letztes Teil trotzdem als Position. Korrekturen wie „ich meinte …“, „nein …“, „nicht … sondern …“ ersetzen das vorher Gesagte. Typische Hörfehler: „5 × 15“ bei Leitungen = 5×1,5, „3 × 25“ = 3×2,5, „Wago Dreier“/„Vagus Dreier“ = WAGO 221-413, „Baros“/„Vagus“ = Wago. Mach daraus die gemeinten Positionen, eine pro Zeile im Format „Menge Einheit Bezeichnung“, z. B. „50 m NYM-J 3×1,5 mm²“ oder „2 Packung Wago 221-413“. Fachlich korrekt schreiben (Hersteller-Artikelnummern zusammen, z. B. „MBS 16“ → „Hager MBS116“ für LS B16 1-polig), ohne Menge 1 Stück, nichts dazuerfinden, keine Anmerkungen, keine Klammern, keine Erklärung.",`Gesagt: ${t}`,400);
-    const L=anfNurPositionen(txt); return L.length?L.join("\n"):anfSprachZeilen(t); }catch(e){ return anfSprachZeilen(t); } }
+/* Was Elio aus dem Gesagten macht. Elio antwortet als JSON – nur das wird übernommen (Max 17.12.2026: „Output:“ und „Die Eingabe: …“ landeten als Positionen).
+   Rückgabe: Zeilen „Menge Einheit Bezeichnung“; null, wenn Elio nichts Brauchbares liefert (dann bleibt die Liste, wie sie ist). Ohne Elio: die App selbst. */
+async function anfOrdnen(t,live){ const E=window.__elioFrage; if(!E||!E.bereit()) return anfSprachZeilen(t);
+  try{ const txt=await E.frage("Ein Elektriker diktiert seinen Materialwunsch ins Handy"+(live?" (live – der Text kann mitten im Satz enden; ein erkennbares letztes Teil trotzdem aufnehmen, ein halbes Wort weglassen)":"")+". Die Spracherkennung macht Fehler. Typische Hörfehler: „Minuten“ = mm², „Endhülse“ = Aderendhülse, „Nim“ = NYM-J, „5 × 15“ bei Leitungen = 5×1,5, „3 × 25“ = 3×2,5, „Wago Dreier“/„Vagus Dreier“/„Baros Dreier“ = WAGO 221-413, „M Smart“ = Merten M-Smart. Korrekturen wie „ich meinte …“, „nein …“, „nicht … sondern …“ ersetzen das vorher Gesagte. Hersteller-Artikelnummern zusammenschreiben (z. B. „MBS 16“ → „Hager MBS116“). Antworte AUSSCHLIESSLICH mit einem JSON-Array, ohne Text davor oder danach: [{\"menge\":10,\"einheit\":\"m\",\"text\":\"NYY-J 5×1,5 mm²\"}]. einheit ist eine von: Stück, m, Packung, Rolle, Ring, Karton, Satz, Sack, Paar. Ohne Menge: 1 Stück. Nichts erfinden. Ist noch nichts Erkennbares gesagt: [].",`Gesagt: ${t}`,500);
+    const m=String(txt||"").match(/\[[\s\S]*\]/); if(!m) return null; const A=JSON.parse(m[0]); if(!Array.isArray(A)) return null;
+    return A.filter(x=>x&&typeof x.text==="string"&&x.text.trim()&&/[a-zäöü]/i.test(x.text)&&!/^(output|eingabe|die eingabe|hinweis)\b/i.test(x.text.trim())).map(x=>{ const q=+String(x.menge==null?1:x.menge).replace(",",".")||1, u=ANF_EINH.includes(x.einheit)?x.einheit:"Stück"; return `${String(q).replace(".",",")} ${u} ${x.text.trim()}`; }).join("\n"); }
+  catch(e){ return null; } }
 async function anfFotoText(f){ const E=window.__elioFrage; if(!E||!E.bereit()) return [];
   const b64=await new Promise((ok,no)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result).split(",")[1]); r.onerror=no; r.readAsDataURL(f); });
   const txt=await E.frage("Lies die Materialliste vom Foto (Zettel, Lieferschein, Notiz eines Elektrikers). Gib NUR die Positionen zurück, eine pro Zeile im Format „Menge Einheit Bezeichnung“, z. B. „50 m NYM-J 3×1,5“ oder „1 Stück PTU-Klemme PE“. Steht keine Menge da, nimm 1 Stück. Zusammengehöriges ist EINE Position („PTU-Klemme PE“ = eine Klemme in PE). Keine Anmerkungen, keine Klammern, keine Rückfragen, nichts erfinden, Unleserliches weglassen.",
@@ -8508,7 +8519,7 @@ function anfSpVerwerfen(S){ S.weg=true; S.pos.forEach(z=>z._weg=true); if(S.r){ 
 const anfSpAlles=S=>[S.text,S.zw].filter(Boolean).join(" ").trim();
 function anfSpLive(S){ if(S.weg) return; const t=anfSpAlles(S); if(!t||t===S.geordnet){ anfSpFertig(S); return; } if(S.inflight){ S.nochmal=true; return; }
   S.inflight=true; S.ordnet=true; anfSpZeichnen(S); S.cache=S.cache||new Map(); S.entfernt=S.entfernt||new Set();
-  anfOrdnen(t).then(L=>{ if(S.weg) return; S.geordnet=t; const neu=[];
+  anfOrdnen(t,true).then(L=>{ if(S.weg) return; if(L==null) return; S.geordnet=t; const neu=[];
     String(L).split(/\n+/).map(x=>x.trim()).filter(Boolean).forEach(zeile=>{ const k=zeile.toLowerCase(); if(S.entfernt.has(k)) return; let z=S.cache.get(k);
       if(!z||z._weg){ z=anfZeilenBauen(zeile,()=>anfSpZeichnen(S))[0]; if(!z) return; z._zeile=k; S.cache.set(k,z); } neu.push(z); });
     S.pos.filter(z=>!neu.includes(z)).forEach(z=>{ z._weg=true; if(z._zeile) S.cache.delete(z._zeile); }); S.pos=neu; })
@@ -21354,7 +21365,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.571 · 17.12.2026";
+const APP_VERSION="1.97.572 · 17.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
