@@ -650,7 +650,7 @@ function vtAusZeilen({kundeId,standortId,name,zeilen,art,zs:zsIn,nach}){ const k
 
 /* Verteiler ändern – für Elio (Max 17.12.2026: bestehenden Zählerschrank nachrüsten, z. B. NEOZED über den Zählern).
    zaehler: [{feld (Nummer von links, alle Felder gezählt), platz 1|2 oder nr_alt, …Felder wie bei vtZsAus}]; zeilen ersetzt alle Geräte im Verteilerfeld. */
-function vtAendern({vId,name,art,zs:zsIn,zaehler,zeilen,nach,einfuegen}){
+function vtAendern({vId,name,art,zs:zsIn,zaehler,zeilen,nach,einfuegen,entfernen}){
   const g0=live("gebaeude").find(x=>(x.verteiler||[]).some(v=>v.id===vId)); if(!g0) throw new Error("Verteiler nicht gefunden – verteiler_id aus kunde_lesen nehmen");
   const g=ecGeb(g0.ortId), v=g.verteiler.find(x=>x.id===vId); if(!v) throw new Error("Verteiler nicht gefunden");
   const geaendert=[], fehler=[];
@@ -677,14 +677,18 @@ function vtAendern({vId,name,art,zs:zsIn,zaehler,zeilen,nach,einfuegen}){
     L.eintraege=neu; legNummern(L.eintraege); vtSchreiben(L); geaendert.push("Geräte im Verteilerfeld ersetzt");
     sk=E.filter(e=>e.art==="sk").length; rcd=E.filter(e=>e.art==="rcd").length; }
   /* einzelne Geräte einfügen (Max 17.12.2026): vorhandene bleiben samt Leitung und Messwerten – hinter einem Kennzeichen, ans Ende einer Reihe oder ganz ans Ende */
-  if(!(Array.isArray(zeilen)&&zeilen.length)&&einfuegen&&Array.isArray(einfuegen.zeilen)&&einfuegen.zeilen.length){
-    const {E}=vtImpLesen(einfuegen.zeilen.join("\n")); if(!E.length) throw new Error("Keine Geräte zum Einfügen");
-    const L=vtL(g.id,vId), A=legE(L), kn=t=>String(t||"").replace(/^-/,"").replace(/\s+/g,"").toUpperCase(); let i=A.length;
+  const mitEin=einfuegen&&Array.isArray(einfuegen.zeilen)&&einfuegen.zeilen.length, mitWeg=Array.isArray(entfernen)&&entfernen.length;
+  if(!(Array.isArray(zeilen)&&zeilen.length)&&(mitEin||mitWeg)){
+    const L=vtL(g.id,vId), kn=t=>String(t||"").replace(/^-/,"").replace(/\s+/g,"").toUpperCase(); let A=legE(L);
+    /* einzelne Geräte entfernen (Max 17.12.2026, z. B. falsch eingelesenes „Klingeltrafo LS“ als Gerät) – Reihenumbruch geht aufs nächste Gerät über */
+    if(mitWeg){ const W=new Set(entfernen.map(kn)), weg=[]; A=A.filter((e,k)=>{ if(!e.kz||!W.has(kn(e.kz))) return true; weg.push(e.kz); if(e.umbruch&&A[k+1]) A[k+1].umbruch=true; return false; });
+      const fehltW=entfernen.filter(x=>!weg.some(w=>kn(w)===kn(x))); if(fehltW.length) fehler.push(`Nicht gefunden: ${fehltW.join(", ")}`); if(weg.length) geaendert.push(`entfernt: ${weg.join(", ")}`); }
+    if(mitEin){ const {E}=vtImpLesen(einfuegen.zeilen.join("\n")); if(!E.length) throw new Error("Keine Geräte zum Einfügen"); let i=A.length;
     if(einfuegen.nach_kennzeichen){ const k=A.findIndex(e=>kn(e.kz)===kn(einfuegen.nach_kennzeichen)); if(k<0) throw new Error(`Kennzeichen ${einfuegen.nach_kennzeichen} nicht gefunden – erst verteiler_lesen`);
       i=k+1; if(A[k].art==="rcd") while(i<A.length&&A[i].art==="sk"&&!A[i].umbruch) i++; }
     else if(+einfuegen.reihe>0){ let r=1; i=A.length; for(let k=0;k<A.length;k++){ if(k>0&&A[k].umbruch) r++; if(r>+einfuegen.reihe){ i=k; break; } } }
     vtiKzVergeben(A,E); const neu=E.map(e=>{ const o={...e}; ["_auto","_ref","_nr","_te","_anz","leitung"].forEach(x=>delete o[x]); if(o.art==="rcd"&&+o.te===1) delete o.te; return o; });
-    A.splice(i,0,...neu); L.eintraege=A; const RW=vtiReihen(A,L.teReihe); L.reihen=Math.max(L.reihen||1,...RW); legNummern(L.eintraege); vtSchreiben(L);
-    geaendert.push(`${neu.length} Gerät${neu.length>1?"e":""} eingefügt`); }
+    A.splice(i,0,...neu); geaendert.push(`${neu.length} Gerät${neu.length>1?"e":""} eingefügt`); }
+    L.eintraege=A; const RW=vtiReihen(A,L.teReihe); L.reihen=Math.max(L.reihen||1,...RW); legNummern(L.eintraege); vtSchreiben(L); }
   const zsT=v.zs?v.zs.zp.map((z,i)=>`Zähler ${i+1}: ${typeof zsZpText==="function"?zsZpText(z):""}${z.bez?" · "+z.bez:""}`):[];
   return {gid:g.id,vId,titel:ecOrt(g.ortId).titel,name:v.name,art:v.art||"uv",geaendert,fehler,zaehler:zsT,verknuepft:verkn,nicht_gefunden:fehlt,...(sk!=null?{sk,rcd}:{})}; }
