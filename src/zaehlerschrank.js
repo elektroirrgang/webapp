@@ -11,9 +11,33 @@ const ZS_VORL=[["1z","1 Zähler","Zählerfeld · Verteilerfeld mit APZ",["z1","v
 const ZS_ZWECK=[["haushalt","Haushalt"],["wp","Wärmepumpe"],["wallbox","Wallbox"],["pv","PV / Einspeisung"],["allgemein","Allgemein"],["gewerbe","Gewerbe"],["frei","Frei / Reserve"]];
 const zsBelegt=z=>z.zweck!=="frei";   /* „frei“: Zählerplatz ohne Zähler, für später */
 /* Schrankhöhen mit 150-mm-Reihenraster (Hager univers Z u. a.): Verteilerfeld 7 bzw. 9 Reihen, mit APZ im Feld 2 Reihen weniger */
-const ZS_HOEHE=[[1100,"1100 mm","Zählerplatz 1050 mm · Verteilerfeld 7-reihig, mit APZ 5-reihig"],[1400,"1400 mm","Zählerplatz 1350 mm · Verteilerfeld 9-reihig, mit APZ 7-reihig"],[0,"Andere / weiß nicht","Reihen selbst angeben"]];
-const zsReihenFeld=(zs,f,reihen)=>{ if(+f.reihen) return +f.reihen; const h=+zs.hoehe; if(h===1100||h===1400){ const n=h===1100?7:9; return n-(zs.apz&&zs.apz.feldId===f.id?2:0); } return +reihen||4; };
-const zsReihenSumme=(zs,reihen)=>zs.felder.filter(f=>f.typ==="v").reduce((a,f)=>a+zsReihenFeld(zs,f,reihen),0);
+const ZS_HOEHE=[[950,"950 mm","Altbestand, z. B. Hager ZP22S · Felder frei aufteilen"],[1100,"1100 mm","Zählerplatz 1050 mm · Verteilerfeld 7-reihig, mit APZ 5-reihig"],[1400,"1400 mm","Zählerplatz 1350 mm · Verteilerfeld 9-reihig, mit APZ 7-reihig"],[0,"Andere / weiß nicht","Reihen selbst angeben"]];
+const zsReihenFeld=(zs,f,reihen)=>{ if(f.ab) return zsAbReihen(f); if(+f.reihen) return +f.reihen; const h=+zs.hoehe; if(h===1100||h===1400){ const n=h===1100?7:9; return n-(zs.apz&&zs.apz.feldId===f.id?2:0); } return +reihen||4; };
+const zsReihenSumme=(zs,reihen)=>zs.felder.filter(f=>f.ab||f.typ==="v").reduce((a,f)=>a+zsReihenFeld(zs,f,reihen),0);
+/* ---- Frei aufgeteilte Felder (Max 17.12.2026, Sonderfall Altbestand wie Hager ZP22S) ----
+   f.ab = Abschnitte von oben nach unten [{t,h,n?,cee?}], h in mm im 150er-Raster. Felder ohne ab bleiben genau wie bisher.
+   Art, Anzahl der Zähler und APZ des Feldes ergeben sich daraus (zsAbLesen), damit Zählerplätze, Legende und Material weiterlaufen. */
+const ZS_AB={r:["Reihen",150,1350,"je Reihe 12 TE"],z:["Zähler",450,450,"Zählerplatz"],l:["Leerplatz",150,900,"offen, z. B. für CEE oder Schaltuhr"],a:["Abdeckung",150,900,"geschlossen, ohne Geräte"],
+  k:["Klemmen (AAR)",300,600,"oberer Anschlussraum"],s:["Sammelschienen (NAR)",300,300,"unterer Anschlussraum"],p:["APZ",300,300,"einmal im Schrank"],m:["Multimedia",300,1350,"Lochblech"]};
+const zsAbInnen=zs=>(+zs.hoehe===950?950:+zs.hoehe===1400?1400:1100)-50;
+const zsAbSumme=f=>(f.ab||[]).reduce((a,x)=>a+x.h,0);
+const zsAbReihen=f=>(f.ab||[]).filter(x=>x.t==="r").reduce((a,x)=>a+Math.round(x.h/150),0);
+const zsAbZaehler=f=>(f.ab||[]).filter(x=>x.t==="z").reduce((a,x)=>a+(x.n===2?2:1),0);
+const zsAbName=x=>x.t==="r"?`${x.h/150} Reihe${x.h>150?"n":""}`:x.t==="z"?(x.n===2?"2 Zähler":"1 Zähler"):ZS_AB[x.t][0];
+const zsAbText=f=>(f.ab||[]).map(x=>zsAbName(x)+(x.cee?" mit CEE":"")).join(" · ");
+/* Abschnitte mit Lage; pos = erster Zählerplatz des Abschnitts */
+function zsAbPos(f){ let y=0, pos=0; return (f.ab||[]).map((x,i)=>{ const o={x,i,y,h:x.h,pos,vor:f.ab[i-1],nach:f.ab[i+1]}; y+=x.h; if(x.t==="z") pos+=x.n===2?2:1; return o; }); }
+/* normales Feld in gleich aussehende Abschnitte zerlegen */
+function zsAbAus(zs,f){ const H=zsAbInnen(zs), apz=zs.apz&&zs.apz.feldId===f.id?zs.apz.lage:"";
+  if(f.typ==="z") return [H===900?{t:"r",h:150}:{t:"k",h:H-750},{t:"z",h:450,n:f.n===2?2:1},{t:"s",h:300}];
+  if(f.typ==="t") return [{t:"a",h:H-750},{t:"l",h:450},{t:"s",h:300}];
+  const A=[{t:f.typ==="m"?"m":"r",h:H-(apz?300:0)}]; if(apz) A[apz==="oben"?"unshift":"push"]({t:"p",h:300}); return A; }
+function zsAbAlle(zs){ zs.felder.forEach(f=>{ if(!f.ab){ f.ab=zsAbAus(zs,f); delete f.reihen; } }); }
+function zsAbLesen(zs){ if(+zs.hoehe===950&&zs.felder.some(f=>f.ab)) zsAbAlle(zs);
+  zs.felder.forEach(f=>{ if(!f.ab) return; const n=zsAbZaehler(f), i=f.ab.findIndex(x=>x.t==="p"); f.typ=n?"z":f.ab.some(x=>x.t==="m")&&!zsAbReihen(f)?"m":"v"; if(n) f.n=n>1?2:1;
+    if(i>=0) zs.apz={feldId:f.id,lage:i?"unten":"oben"}; else if(zs.apz&&zs.apz.feldId===f.id) zs.apz=null; }); }
+/* Höhe setzen: 950 mm gibt es nur frei aufgeteilt (dafür haben wir keine fertigen Feldbilder) */
+function zsHoeheSetzen(zs,h){ if(h===950){ zs.hoehe=950; zsAbAlle(zs); zsAbgleich(zs); } else zs.hoehe=h; }
 const ZS_ART=[["ehz","eHZ (BKE-I)","Stecktechnik"],["3pkt","3-Punkt","Schraubbefestigung"]];
 const ZS_SLS=[["E35","35 A"],["E40","40 A"],["E50","50 A"],["E63","63 A"],["keiner","Keiner / weiß nicht"]];
 /* SLS je Zählerplatz und Überspannungsschutz je Schrank – Hersteller und Artikel (Sammelschiene im NAR).
@@ -58,10 +82,10 @@ const zsFeldAus=c=>c[0]==="z"?{id:uid(),typ:"z",n:+c[1]||1}:{id:uid(),typ:c};
 function zsAusVorlage(k){ const v=ZS_VORL.find(x=>x[0]===k)||ZS_VORL[0], felder=v[3].map(zsFeldAus), vf=felder.find(f=>f.typ==="v")||felder.find(f=>f.typ==="m");
   const zs={felder,apz:vf?{feldId:vf.id,lage:"unten"}:null,zp:[]}; zsAbgleich(zs); return zs; }
 /* Zählerplätze an die Zählerfelder angleichen (Reihenfolge: Feld von links, im Feld von links); APZ nur in Verteiler-/Multimediafeld */
-function zsAbgleich(zs){ const alt=zs.zp||[]; let n=0; zs.zp=[];
+function zsAbgleich(zs){ zsAbLesen(zs); const alt=zs.zp||[]; let n=0; zs.zp=[];
   zs.felder.forEach(f=>{ if(f.typ!=="z"){ delete f.n; return; } f.n=f.n===2?2:1;
     for(let p=0;p<f.n;p++){ n++; const z=alt.find(x=>x.feldId===f.id&&(x.pos||0)===p); zs.zp.push(z?{...z,pos:p}:{id:uid(),feldId:f.id,pos:p,zweck:n===1?"haushalt":"",art:zsArtStd(zs),sls:n===1?"E35":"",nr:"",bez:""}); } });
-  if(zs.apz&&!zs.felder.some(f=>f.id===zs.apz.feldId&&f.typ!=="z")) zs.apz=null;
+  if(zs.apz&&!zs.felder.some(f=>f.id===zs.apz.feldId&&(f.ab||f.typ!=="z"))) zs.apz=null;
   return zs; }
 const zsKopie=zs=>JSON.parse(JSON.stringify(zs||{felder:[],apz:null,zp:[]}));
 function zsZpText(z){ if(!zsBelegt(z)) return "kein Zähler gesetzt – Platz frei für später"; if(!z.zweck) return "noch offen – später eintragen"; return [zsTxt(ZS_ART,z.art).replace(" (BKE-I)",""),z.sls&&z.sls!=="keiner"?"SLS "+z.sls.slice(1)+" A":"",z.nr?"Nr. "+z.nr:"Nummer fehlt"].filter(Boolean).join(" · "); }
@@ -135,6 +159,8 @@ const ZS_MODELLE=[
   /* Hager univers Z – Komplettschränke eHZ 1100 mm; 3–4 Zähler und 1400 mm gibt es nur als Zusammenstellung Leerschrank + Komplettfeld + Verteilerfeld (Recherche 30.10.2026) */
   /* Leergehäuse univers (Max 25.11.2026, Bestandsschrank): Felder wie verbaut – hier Zählerfeld links, Verteilerfeld rechts mit APZ unten */
   {h:"hager",hnr:"FP72TN2",name:"Schrank univers 2-feldig, leer – eigener Ausbau",hoehe:1100,breite:550,leer:true,felder:[{typ:"z",n:1},{typ:"v",reihen:5,apz:"unten"}],bild:"https://assets.hager.com/step-content/P/HA_16208757/11/std.lang.all/FP72TN2.webp"},
+  /* Altschrank 950 mm (Foto Dreschhalle, 17.12.2026): Verteiler links, Zähler rechts; nur bei Bestand wählbar. Innenausbau ab Werk unterschiedlich – Abschnitte danach anpassbar */
+  {h:"hager",hnr:"ZP22S",alt:true,name:"Altschrank univers Z 950 mm, Zähler rechts",hoehe:950,breite:550,felder:[{typ:"v",reihen:3,ab:[{t:"r",h:450},{t:"l",h:300},{t:"a",h:150}]},{typ:"z",n:1,ab:[{t:"r",h:150},{t:"z",h:450,n:1},{t:"a",h:300}]}],bild:""},
   {h:"hager",hnr:"ZB32SEF15",name:"Komplettschrank 1 ZP, APZ, VT5, 2-feldig",hoehe:1100,breite:550,felder:[{typ:"z",n:1},{typ:"v",reihen:5,apz:"unten"}],bild:"https://www.zaehlerschrank24.de/pub/media/catalog/product/cache/e5e5f169cf45d7fe32369499586660c4/z/b/zb32sef15.jpg"},
   {h:"hager",hnr:"ZB32ET215W1",name:"Komplettschrank 1 ZP, APZ, VT5, 2-feldig",hoehe:1100,breite:550,felder:[{typ:"z",n:1},{typ:"v",reihen:5,apz:"unten"}],bild:"https://emax24.b-cdn.net/media/image/60/5e/d3/Hager-Komplettschrank-ZB32ET215W1-1ZP-BKE-I-APZ.jpg"},
   {h:"hager",hnr:"ZB32SET25LK",name:"Komplettschrank 2 ZP in einem Feld, APZ, VT5",hoehe:1100,breite:550,felder:[{typ:"z",n:2},{typ:"v",reihen:5,apz:"unten"}],bild:""},
@@ -144,17 +170,17 @@ const ZS_MODELLE=[
   {h:"hager",hnr:"ZB34APZ2 + ZH3EH22",name:"Systemschrank 4-feldig mit Multimedia + Komplettfeld 2 ZP",hoehe:1100,breite:1050,felder:[{typ:"z",n:2},{typ:"m"},{typ:"m"},{typ:"v",reihen:5,apz:"unten"}],bild:""},
   {h:"hager",hnr:"ZB53S + ZK5EH24 + ZU59VT7APZ2",name:"Leerschrank 1400 mm + Komplettfeld 4 ZP + Verteilerfeld 7-reihig mit APZ",hoehe:1400,breite:800,felder:[{typ:"z",n:2},{typ:"z",n:2},{typ:"v",reihen:7,apz:"unten"}],bild:"https://assets.hager.com/step-content/P/HA_86078552/11/std.lang.all/ZB53S00.webp"}];
 const zsModPlaetze=m=>m.felder.filter(f=>f.typ==="z").reduce((a,f)=>a+(f.n||1),0);
-const zsModText=m=>[`${zsModPlaetze(m)} ${m.leer?"Zählerplatz":"eHZ"}`,...m.felder.filter(f=>f.typ==="v").map(f=>`Verteiler${f.reihen?" "+f.reihen+"-reihig":""}${f.apz?" mit APZ":""}`),m.felder.some(f=>f.typ==="m")?"Multimedia":"",m.hoehe?m.hoehe+" mm":""].filter(Boolean).join(" · ");
-function zsAusModell(m,b,alt){ const felder=m.felder.map(x=>x.typ==="z"?{id:uid(),typ:"z",n:x.n===2?2:1}:x.typ==="v"?{id:uid(),typ:"v",...(x.reihen?{reihen:x.reihen}:{})}:{id:uid(),typ:x.typ==="t"?"t":"m"});
+const zsModText=m=>[`${zsModPlaetze(m)} ${m.leer||m.alt?"Zählerplatz":"eHZ"}`,...m.felder.filter(f=>f.typ==="v").map(f=>`Verteiler${f.reihen?" "+f.reihen+"-reihig":""}${f.apz?" mit APZ":""}`),m.felder.some(f=>f.typ==="m")?"Multimedia":"",m.hoehe?m.hoehe+" mm":""].filter(Boolean).join(" · ");
+function zsAusModell(m,b,alt){ const felder=m.felder.map(x=>x.ab?{id:uid(),typ:x.typ,...(x.typ==="z"?{n:x.n===2?2:1}:{}),ab:x.ab.map(y=>({...y}))}:x.typ==="z"?{id:uid(),typ:"z",n:x.n===2?2:1}:x.typ==="v"?{id:uid(),typ:"v",...(x.reihen?{reihen:x.reihen}:{})}:{id:uid(),typ:x.typ==="t"?"t":"m"});
   if(!felder.some(f=>f.typ==="v")) felder.push({id:uid(),typ:"v"});
   const ai=m.felder.findIndex(x=>x.typ==="v"&&x.apz), af=ai>=0?felder[ai]:felder.find(f=>f.typ==="v");
   const zs={felder,apz:{feldId:af.id,lage:ai>=0?m.felder[ai].apz:"unten"},zp:[],hoehe:m.hoehe||1100,nb:alt&&alt.nb,hersteller:m.h,steuerbar:zsBedarfSteuer(b),bedarf:{...b},modell:{h:m.h,hnr:m.hnr,name:m.name,bild:m.bild||""}};
-  zsZpAusBedarf(zs,b); return zs; }
+  zsZpAusBedarf(zs,b); if(m.alt){ zs.apz=null; zs.uss="keiner"; zs.einspeis=false; zs.zp.forEach(z=>{ z.art="3pkt"; z.sls=z.sls?"keiner":""; }); zsAbgleich(zs); } return zs; }
 const zsModAnz=(m,t)=>m.felder.filter(f=>f.typ===t).length;
 /* Kachel für ein Schrankmodell: Produktfoto groß (Max 25.11.2026: keine Lupe, keine Mini-Skizze – Foto antippen = Vorschau mit Foto und Feldaufteilung, Text antippen = auswählen) */
 function zsModKarte(m,zsB,b,act,an){ const foto=m.bild?(typeof bildLokal==="function"?bildLokal(m.bild):m.bild):"", sk=zsSvg(zsAusModell(m,b,zsB),0,true);
   return `<button type="button" class="aw-g zs-mod" data-act="${act}" data-v="${esc(m.hnr)}"${an?' aria-pressed="true"':""}><span class="aw-gb zs-mod-svg">${foto?`<img class="zs-mod-gross" src="${esc(foto)}" alt="" loading="lazy" onerror="this.nextElementSibling.hidden=false;this.remove()"><span class="zs-mod-skizze" hidden>${sk}</span>`:sk}</span><b>${esc(m.name)}</b><small>${esc(zsModText(m))}</small><small class="zs-mod-nr">${esc(zsHerstText(m.h).split(" ")[0])} ${esc(m.hnr)}</small></button>`; }
-function zsModellFenster(d){ const b=d.bedarf, need=Math.max(1,zsBedarfZp(b)), vf=Math.max(1,+b.vf||1), mm=+b.mm||0, A=ZS_MODELLE.filter(m=>m.h===d.hersteller);
+function zsModellFenster(d){ const b=d.bedarf, need=Math.max(1,zsBedarfZp(b)), vf=Math.max(1,+b.vf||1), mm=+b.mm||0, A=ZS_MODELLE.filter(m=>m.h===d.hersteller&&!m.alt);
   const ueber=m=>(zsModPlaetze(m)-need)+(zsModAnz(m,"v")-vf)*2+(zsModAnz(m,"m")-mm)*2;
   const passt=A.filter(m=>zsModPlaetze(m)>=need&&zsModAnz(m,"v")>=vf&&zsModAnz(m,"m")>=mm).sort((a,c)=>ueber(a)-ueber(c)||(a.hoehe||0)-(c.hoehe||0)||(a.breite||0)-(c.breite||0));
   const genau=passt.filter(m=>zsModPlaetze(m)===need&&zsModAnz(m,"v")===vf&&zsModAnz(m,"m")===mm), groesser=passt.filter(m=>!genau.includes(m));
@@ -173,7 +199,7 @@ function zsModellFensterBestand(d){ const A=ZS_MODELLE.filter(m=>m.h===d.herstel
     inhalt:`<div class="aw-grid">${A.map(karte).join("")}</div>
       <div class="aw-lbl">Nicht dabei</div><div class="aw-liste">${awKachel("awModell","","","Weiß nicht / eigener Aufbau","Felder im nächsten Schritt selbst angeben",d.ohneModell)}</div>`}; }
 /* Schrank wechseln: Hersteller wählen, Modell antippen – Zählerplätze (Zweck, Art, SLS, Nummer), Bestand, HAK, NB, Geräte bleiben, Felder kommen vom Modell */
-function zsWechselFenster(zs){ const h=AW.mh||zs.hersteller||(zs.modell&&zs.modell.h)||"hager", A=ZS_MODELLE.filter(m=>m.h===h), cur=zs.modell&&zs.modell.hnr;
+function zsWechselFenster(zs){ const h=AW.mh||zs.hersteller||(zs.modell&&zs.modell.h)||"hager", A=ZS_MODELLE.filter(m=>m.h===h&&(!m.alt||zs.bestand)), cur=zs.modell&&zs.modell.hnr;
   const karte=m=>zsModKarte(m,zs,zs.bedarf||zsBedarfStd(),"zsModW",cur===m.hnr);
   return {frage:"Welcher Schrank?",hinweis:"Antippen übernimmt Felder, Höhe und APZ des Modells. Zählerplätze, Bestand, HAK und Netzbetreiber bleiben.",
     inhalt:`<div class="knx-seg zs-hseg">${ZS_HERST.filter(x=>x[0]!=="andere").map(([k,t])=>`<button type="button" data-act="zsModH" data-v="${k}" aria-pressed="${h===k}">${esc(t)}</button>`).join("")}</div>
@@ -222,19 +248,40 @@ function zsEdBild(zs,reihen){ const n=zs.felder.length, sel=zsEdSel(zs);
   const g=zsGeo(zs), nb=n+(g.schr.length-1)*.3;
   return `<div class="zs-ed" style="width:min(100%,${Math.round(nb*124)}px);--n:${nb}" data-n="${n}"><div class="zs-ed-svg">${zsSvg(zs,reihen,false,null,sel)}</div>
     <div class="zs-ed-hit" style="inset:auto;padding:0;left:0;width:100%;top:${g.oben.toFixed(2)}%;height:${g.hoehe.toFixed(2)}%">${zs.felder.map((f,i)=>`<button type="button" data-zsfeld="${i}" aria-label="Feld ${i+1}" aria-pressed="${i===sel}" style="left:${g.felder[i].links.toFixed(2)}%;width:${g.felder[i].breite.toFixed(2)}%"></button>`).join("")}</div></div>`; }
+/* Abschnitte eines frei aufgeteilten Feldes: Liste wie im Schrank von oben nach unten, am Griff ziehen zum Sortieren */
+IC.zsGriff=IC.zsGriff||"M20 9H4v2h16V9zM4 15h16v-2H4v2z";
+function zsAbEditor(zs,f,sel){ const H=zsAbInnen(zs), rest=H-zsAbSumme(f), plus=!!(AW&&AW.abPlus);
+  const zeile=(x,i)=>{ const [,mi,ma]=ZS_AB[x.t], z=x.t==="z", fest=!z&&mi===ma, ab=z?x.n!==2:x.h<=mi, auf=z?x.n===2||zsAbZaehler(f)>1:x.h>=ma||rest<150;
+    return `<div class="zs-ab" data-abi="${i}"><button type="button" class="zs-ab-g" data-abgriff="${i}" aria-label="Ziehen zum Verschieben">${icon("zsGriff")}</button><span class="zs-ab-t"><b>${esc(zsAbName(x))}</b><small>${x.h} mm</small></span>
+      ${x.t==="l"?`<button type="button" class="zs-ab-c" data-act="zsAbCee" data-i="${sel}" data-k="${i}" aria-pressed="${!!x.cee}">CEE</button>`:""}${fest?"":`<button type="button" class="zs-stb" data-act="zsAbGr" data-i="${sel}" data-k="${i}" data-d="-1" ${ab?"disabled":""} aria-label="kleiner">−</button><button type="button" class="zs-stb" data-act="zsAbGr" data-i="${sel}" data-k="${i}" data-d="1" ${auf?"disabled":""} aria-label="größer">+</button>`}<button type="button" class="zs-stb zs-ab-x" data-act="zsAbWeg" data-i="${sel}" data-k="${i}" aria-label="Abschnitt entfernen">${icon("close")}</button></div>`; };
+  return `<div class="zs-abs" id="zsAbListe">${f.ab.map(zeile).join("")}</div>
+    <div class="zs-ab-rest${rest?" offen":""}">${rest>0?`Noch ${rest} mm frei`:rest<0?`${-rest} mm zu viel – einen Abschnitt kleiner machen`:`${H} mm verteilt`}</div>
+    <button type="button" class="aw-unbek zs-plus" data-act="zsAbPlus" aria-expanded="${plus}" ${rest<150?"disabled":""}>${icon("add")}Abschnitt hinzufügen</button>
+    ${plus&&rest>=150?`<div class="zs-ab-neu">${Object.entries(ZS_AB).map(([t,[n,mi,,u]])=>`<button type="button" data-act="zsAbNeu" data-i="${sel}" data-v="${t}" ${rest<mi||t==="z"&&zsAbZaehler(f)>1?"disabled":""}><b>${esc(n)}</b><small>${esc(u)}</small></button>`).join("")}</div>`:""}`; }
+let ZS_ABZUG=null;
+document.addEventListener("pointerdown",e=>{ const g=e.target.closest&&e.target.closest("[data-abgriff]"), zs=g&&zsAkt(); if(!zs) return; const f=zs.felder[zsEdSel(zs)]; if(!f||!f.ab) return;
+  const li=g.closest(".zs-abs"), el=g.closest(".zs-ab"); ZS_ABZUG={id:e.pointerId,zs,f,li,el}; el.classList.add("zieht"); try{ li.setPointerCapture(e.pointerId); }catch(_){} e.preventDefault(); });
+document.addEventListener("pointermove",e=>{ const Z=ZS_ABZUG; if(!Z||e.pointerId!==Z.id) return; const A=[...Z.li.children], i=A.indexOf(Z.el); let j=i;
+  A.forEach((x,k)=>{ const q=x.getBoundingClientRect(), m=q.top+q.height/2; if(k<i&&e.clientY<m) j=Math.min(j,k); if(k>i&&e.clientY>m) j=Math.max(j,k); });
+  if(j===i) return; const [x]=Z.f.ab.splice(i,1); Z.f.ab.splice(j,0,x); Z.li.insertBefore(Z.el,j>i?A[j].nextSibling:A[j]);
+  const sv=document.querySelector("#zsEdB .zs-ed-svg"); if(sv) sv.innerHTML=zsSvg(Z.zs,0,false,null,zsEdSel(Z.zs)); });
+function zsAbZugEnde(e){ const Z=ZS_ABZUG; if(!Z||e.pointerId!==Z.id) return; ZS_ABZUG=null; zsAbgleich(Z.zs); zsSchritteNeu(); zsEdNeu(); }
+document.addEventListener("pointerup",zsAbZugEnde); document.addEventListener("pointercancel",zsAbZugEnde);
 function zsEdKontrolle(zs){ const sel=zsEdSel(zs), f=zs.felder[sel]; if(!f) return "";
   return `<div class="zs-edk"><div class="zs-edk-t"><b>Feld ${sel+1}</b><small>${esc(ZS_TYP[f.typ]||"")}</small></div>
-    <div class="zs-ftyp" role="group">${["z","v","m"].map(t=>`<button type="button" data-act="zsTyp" data-i="${sel}" data-v="${t}" aria-pressed="${f.typ===t}">${ZS_TYP_KURZ[t]}</button>`).join("")}</div>
-    ${f.typ==="z"?`<div class="zs-ftyp" role="group">${[1,2].map(n=>`<button type="button" data-act="zsAnz" data-i="${sel}" data-v="${n}" aria-pressed="${(f.n||1)===n}">${n===1?"1 Zähler":"2 Zähler"}</button>`).join("")}</div>`:""}
+    <div class="zs-ftyp" role="group">${["z","v","m"].map(t=>`<button type="button" data-act="zsTyp" data-i="${sel}" data-v="${t}" aria-pressed="${!f.ab&&f.typ===t}">${ZS_TYP_KURZ[t]}</button>`).join("")}<button type="button" data-act="zsAbFrei" data-i="${sel}" aria-pressed="${!!f.ab}">Frei</button></div>
+    ${f.ab?zsAbEditor(zs,f,sel):f.typ==="z"?`<div class="zs-ftyp" role="group">${[1,2].map(n=>`<button type="button" data-act="zsAnz" data-i="${sel}" data-v="${n}" aria-pressed="${(f.n||1)===n}">${n===1?"1 Zähler":"2 Zähler"}</button>`).join("")}</div>`:""}
     <div class="zs-edk-a"><button type="button" class="btn-tonal" data-act="zsFeldZiehen" data-i="${sel}" data-d="-1" ${sel?"":"disabled"} aria-label="Nach links">${icon("back")}</button><button type="button" class="btn-tonal zs-rechts" data-act="zsFeldZiehen" data-i="${sel}" data-d="1" ${sel<zs.felder.length-1?"":"disabled"} aria-label="Nach rechts">${icon("back")}</button>
       <span style="flex:1"></span><button type="button" class="btn-tonal zs-weg" data-act="zsFeldWeg" data-i="${sel}" ${zs.felder.length<2?"disabled":""}>${icon("del")}Entfernen</button></div></div>`; }
 function zsFelderFenster(zs,reihen,weiterAct,weiterTxt){ return {frage:"Welche Felder, von links nach rechts?",hinweis:"Feld antippen zum Ändern – ziehen zum Verschieben.",
   inhalt:`<div class="zs-vs"><div class="zs-bild zs-edb" id="zsEdB">${zsEdBild(zs,reihen)}</div><div class="zs-vs-r">
     <div id="zsEdK">${zsEdKontrolle(zs)}</div>
     <button type="button" class="aw-unbek zs-plus" data-act="zsFeldPlus">${icon("add")}Feld anhängen</button>
+    <button type="button" class="aw-unbek zs-plus" data-act="zsSeiten">${icon("zsTausch")}Seiten tauschen</button>
     <div class="aw-lbl">Schrankhöhe</div><div class="zs-ftyp zs-hoehe" role="group">${ZS_HOEHE.map(([h,t])=>`<button type="button" data-act="zsHoeheF" data-v="${h}" aria-pressed="${(+zs.hoehe||0)===h}">${h?t:"Andere"}</button>`).join("")}</div></div></div>`,
   fuss:`<span style="flex:1"></span><button type="button" class="btn-filled" data-act="${weiterAct}">${weiterTxt}</button>`}; }
 /* Ziehen in der Zeichnung: Pointer-Events (Maus, Finger, Stift) – während des Ziehens wird live umsortiert */
+IC.zsTausch=IC.zsTausch||"M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z";
 let ZS_ZUG=null;
 document.addEventListener("pointerdown",e=>{ const b=e.target.closest&&e.target.closest("[data-zsfeld]"); if(!b) return; const zs=zsAkt(); if(!zs) return;
   const hit=b.parentElement; ZS_ZUG={hit,start:e.clientX,i:+b.dataset.zsfeld,zieht:false,id:e.pointerId}; try{ hit.setPointerCapture(e.pointerId); }catch(_){} e.preventDefault(); });
@@ -253,9 +300,10 @@ function zsEdNeu(){ const zs=zsAkt(); if(!zs) return; const B=document.getElemen
   B.innerHTML=zsEdBild(zs,AW.reihen||(AW.d&&AW.d.reihen)); K.innerHTML=zsEdKontrolle(zs); }
 function zsHoeheFenster(zs){ return {frage:"Wie hoch ist der Schrank?",hinweis:"Daraus ergibt sich, wie viele Reihen das Verteilerfeld hat – 12 TE je Reihe.",
   inhalt:`<div class="zs-vs"><div class="zs-bild">${zsSvg(zs,0)}</div><div class="zs-vs-r"><div class="aw-liste">${ZS_HOEHE.map(([h,t,u])=>awKachel("zsHoehe",h,"",t,u,+zs.hoehe===h&&zs.hoehe!=null)).join("")}</div></div></div>`}; }
-function zsApzFenster(zs){ const O=zs.felder.filter(f=>f.typ!=="z").flatMap(f=>["oben","unten"].map(l=>[f,l]));
+function zsApzFenster(zs){ const fr=zs.felder.find(f=>f.ab&&f.ab.some(x=>x.t==="p")), O=zs.felder.filter(f=>!f.ab&&f.typ!=="z").flatMap(f=>["oben","unten"].map(l=>[f,l]));
   return {frage:"Wo sitzt der APZ?",hinweis:"Abschlusspunkt Zählerplatz: genau einmal im Schrank, ganz oben oder ganz unten im Verteiler- oder Multimediafeld.",
     inhalt:`<div class="zs-vs"><div class="zs-bild">${zsSvg(zs,0)}</div><div class="zs-vs-r"><div class="aw-liste">${O.map(([f,l])=>awKachel("zsApz",`${f.id}:${l}`,"",`${ZS_TYP[f.typ]} ${zsFeldNr(zs,f.id)} · ${l}`,"",zs.apz&&zs.apz.feldId===f.id&&zs.apz.lage===l)).join("")}
+      ${fr?awKachel("zsApz",`${fr.id}:${zs.apz?zs.apz.lage:"unten"}`,"",`Feld ${zsFeldNr(zs,fr.id)} · Abschnitt APZ`,"Lage unter „Felder“ ändern",!!zs.apz&&zs.apz.feldId===fr.id):""}
       ${awKachel("zsApz","","","Kein APZ","Bestandsanlage – muss nicht nachgerüstet werden",!zs.apz)}</div></div></div>`}; }
 function zsZpFenster(zs,i,weiterAct,weiterTxt){ const z=zs.zp[i]; if(!z) return null; const f=zs.felder.find(x=>x.id===z.feldId)||{};
   const gr=(lbl,act,L,cur)=>`<div class="aw-lbl">${lbl}</div><div class="aw-wahl">${L.map(([k,t])=>`<button type="button" data-act="${act}" data-v="${k}" aria-pressed="${cur===k}">${esc(t)}</button>`).join("")}</div>`;
@@ -423,7 +471,7 @@ function zsMaterialKarte(L){ const zs=L.zs; if(!zs||!zs.felder||!zs.felder.lengt
   return `<section class="card"><h3>Zählerschrank</h3><div class="zs-mats">${zsMaterial(zs,L.reihen)}</div><p class="meta zs-hinweis">Artikelnummern folgen, sobald die Zählerschrank-Artikel in der Materialliste stehen.</p></section>`; }
 /* Zählerplatz nachtragen: zweiter Platz im letzten Zählerfeld, sonst ein neues Zählerfeld daneben – dann direkt den neuen Platz öffnen */
 function zsZpNeu(){ const L=legAkt(); if(!L||!L.zs) return; const zs=zsKopie(L.zs), zF=zs.felder.filter(f=>f.typ==="z"), last=zF[zF.length-1];
-  let fid; if(last&&(last.n||1)===1){ last.n=2; fid=last.id; } else { const f={id:uid(),typ:"z",n:1}, i=last?zs.felder.indexOf(last)+1:0; zs.felder.splice(i,0,f); fid=f.id; }
+  let fid; if(last&&(last.n||1)===1){ last.n=2; if(last.ab) last.ab.find(x=>x.t==="z").n=2; fid=last.id; } else { const f={id:uid(),typ:"z",n:1}, i=last?zs.felder.indexOf(last)+1:0; zs.felder.splice(i,0,f); fid=f.id; }
   zsAbgleich(zs); const k=zs.zp.findIndex(z=>z.feldId===fid&&(z.pos||0)===(zs.felder.find(f=>f.id===fid).n-1));
   if(k>=0){ zs.zp[k].zweck="haushalt"; zs.zp[k].sls=zs.zp[k].sls||"E35"; }
   L.zs=zs; legSpeichern(L); render(); toast(`Zählerplatz ${k+1} angelegt`); zsBearbeiten("zp",k); }
@@ -465,8 +513,8 @@ function zsKarteInnen(L,ohneMaterial){ const zs=L.zs, zu=L.fertig;
     if(f.typ==="z"){ inh=zs.zp.map((z,i)=>[z,i]).filter(([z])=>z.feldId===f.id).map(([z,i])=>zsBelegt(z)
           ?zeile("zsZpAuf",` data-i="${i}"`,`Z${i+1}`,z.zweck?"":"leer",esc(z.bez||zsTxt(ZS_ZWECK,z.zweck)||"Noch offen"),esc(zsZpText(z)))
           :`<button type="button" class="zs-zp zs-frei" data-act="zsZpAuf" data-i="${i}" ${zu?"disabled":""}><span class="zs-zn leer">Z${i+1}</span><span class="zs-zt"><b>frei</b></span>${icon("chev")}</button>`).join("")+best(f.id); }
-    else { const apz=zs.apz&&zs.apz.feldId===f.id; inh=apz?zeile("zsApzAuf","","APZ","zs-apzn","Abschlusspunkt Zählerplatz",esc(zs.apz.lage==="oben"?"oben im Feld":"unten im Feld"))+best("a"):`<p class="meta zs-leer">${f.typ==="v"?"Stromkreise im Reiter „Stromkreise“":"ohne Zählerplatz"}</p>`; }
-    return `<section class="card zs-karte zs-k-feld"><div class="card-kopf"><h3>${esc(tit)}</h3>${rechts?`<span class="zs-kr">${esc(rechts)}</span>`:""}</div>${inh}</section>`; }).join("");
+    else { const apz=zs.apz&&zs.apz.feldId===f.id; inh=apz?zeile("zsApzAuf","","APZ","zs-apzn","Abschlusspunkt Zählerplatz",esc(zs.apz.lage==="oben"?"oben im Feld":"unten im Feld"))+best("a"):`<p class="meta zs-leer">${f.typ==="v"?(f.ab&&!zsAbReihen(f)?"ohne Reihen":"Stromkreise im Reiter „Stromkreise“"):"ohne Zählerplatz"}</p>`; }
+    return `<section class="card zs-karte zs-k-feld"><div class="card-kopf"><h3>${esc(tit)}</h3>${rechts?`<span class="zs-kr">${esc(rechts)}</span>`:""}</div>${f.ab?`<p class="meta zs-ab-info">${esc(zsAbText(f))}</p>`:""}${inh}</section>`; }).join("");
   const k5=zu?"":`<button type="button" class="zs-neu zs-neu-frei" data-act="zsZpNeu">${icon("add")}Zählerplatz hinzufügen</button>`;
   const k6=ohneMaterial?"":`<section class="card zs-karte"><h3>${zs.bestand?"Erneuert / Material":"Material"}</h3><div class="zs-mats">${zsMaterial(zs,L.reihen)||`<p class="meta">Noch nichts als erneuert eingetragen.</p>`}</div></section>`;
   return k1+k3+k2+felder+k5+k6; }
@@ -494,7 +542,7 @@ const zsAktZp=()=>{ const zs=zsAkt(), sk=zsSchritt(); return zs&&sk.startsWith("
 function zsNeuZeichnen(){ if(!AW) return; if(AW.typ==="neu") awNeuZeigen(); else zsZeigen(); }
 function zsSchritteNeu(){ if(AW&&AW.typ==="zs"&&AW.schritte) AW.schritte=["aufbau",...zsSchritte(AW.zs,true)]; }
 function zsSpeichern(){ const L=legAkt(); if(!L||!AW) return; zsZpLesen(zsAktZp());
-  L.zs=zsAbgleich(AW.zs); if(+L.zs.hoehe) L.reihen=zsReihenSumme(L.zs,L.reihen); legSpeichern(L); awZu(); toast("Zählerschrank gespeichert"); }
+  L.zs=zsAbgleich(AW.zs); if(+L.zs.hoehe) L.reihen=zsReihenSumme(L.zs,L.reihen)||L.reihen; legSpeichern(L); awZu(); toast("Zählerschrank gespeichert"); }
 
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="zs"]'); if(!b||b.disabled) return; e.stopPropagation(); const a=b.dataset.act;
   if(a==="zsEinrichten"){ zsBearbeiten("einr"); return; }
@@ -528,15 +576,24 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   case "zsVorl": { const k=b.dataset.v, eigen=k==="eigen", neu=eigen?(zs.felder.length?zs:zsAusVorlage("1z")):zsAusVorlage(k);
       if(AW.typ==="neu"){ AW.d.zs=neu; AW.d.zsEigen=eigen; AW.i++; awNeuZeigen(); }
       else { AW.zs=neu; AW.schritte=["aufbau",...zsSchritte(neu,eigen)]; AW.i++; zsZeigen(); } return; }
-  case "zsTyp": { const f=zs.felder[+b.dataset.i]; f.typ=b.dataset.v; if(f.typ==="z"&&!f.n) f.n=1; zsAbgleich(zs); zsSchritteNeu(); zsEdNeu(); return; }
+  case "zsTyp": { const f=zs.felder[+b.dataset.i]; const frei=!!f.ab; delete f.ab; f.typ=b.dataset.v; if(f.typ==="z"&&!f.n) f.n=1; if(+zs.hoehe===950&&frei) f.ab=zsAbAus(zs,f); zsAbgleich(zs); zsSchritteNeu(); zsEdNeu(); return; }
+  case "zsAbFrei": { const f=zs.felder[+b.dataset.i]; if(!f.ab){ f.ab=zsAbAus(zs,f); delete f.reihen; } zsAbgleich(zs); zsSchritteNeu(); zsEdNeu(); return; }
+  case "zsAbPlus": AW.abPlus=!AW.abPlus; zsEdNeu(); return;
+  case "zsAbNeu": { const f=zs.felder[+b.dataset.i], t=b.dataset.v, rest=zsAbInnen(zs)-zsAbSumme(f), mi=ZS_AB[t][1]; if(rest<mi) return;
+      if(t==="p") zs.felder.forEach(g=>(g.ab||[]).forEach(x=>{ if(x.t==="p") x.t="a"; }));   /* APZ genau einmal */
+      f.ab.push({t,h:t==="l"||t==="a"?Math.min(300,rest):mi,...(t==="z"?{n:1}:{})}); AW.abPlus=false; zsAbgleich(zs); zsSchritteNeu(); zsEdNeu(); return; }
+  case "zsAbGr": { const f=zs.felder[+b.dataset.i], x=f.ab[+b.dataset.k], d=+b.dataset.d; if(x.t==="z") x.n=d>0?2:1; else x.h+=d*150; zsAbgleich(zs); zsSchritteNeu(); zsEdNeu(); return; }
+  case "zsAbWeg": { const f=zs.felder[+b.dataset.i]; f.ab.splice(+b.dataset.k,1); zsAbgleich(zs); zsSchritteNeu(); zsEdNeu(); return; }
+  case "zsAbCee": { const x=zs.felder[+b.dataset.i].ab[+b.dataset.k]; if(x.cee) delete x.cee; else x.cee=true; zsEdNeu(); return; }
+  case "zsSeiten": zs.felder.reverse(); AW.feldSel=zs.felder.length-1-zsEdSel(zs); zsAbgleich(zs); zsSchritteNeu(); zsEdNeu(); return;
   case "zsAnz": zs.felder[+b.dataset.i].n=+b.dataset.v; zsAbgleich(zs); zsSchritteNeu(); zsEdNeu(); return;
   case "zsFeldWeg": zs.felder.splice(+b.dataset.i,1); AW.feldSel=Math.max(0,+b.dataset.i-1); zsAbgleich(zs); zsSchritteNeu(); zsEdNeu(); return;
   case "zsFeldPlus": zs.felder.push({id:uid(),typ:"v"}); AW.feldSel=zs.felder.length-1; zsAbgleich(zs); zsSchritteNeu(); zsEdNeu(); return;
   case "zsFeldZiehen": { const i=+b.dataset.i, j=i+(+b.dataset.d); if(j<0||j>=zs.felder.length) return; [zs.felder[i],zs.felder[j]]=[zs.felder[j],zs.felder[i]]; AW.feldSel=j; zsAbgleich(zs); zsEdNeu(); return; }
-  case "zsApz": { const [id,l]=String(b.dataset.v).split(":"); zs.apz=id?{feldId:id,lage:l}:null;
+  case "zsApz": { const [id,l]=String(b.dataset.v).split(":"); zs.felder.forEach(f=>{ if(f.ab&&f.id!==id) f.ab.forEach(x=>{ if(x.t==="p") x.t="a"; }); }); zs.apz=id?{feldId:id,lage:l}:null;
       if(AW.typ==="neu"){ if(AW.sub) AW.sub=null; else AW.i++; awNeuZeigen(); } else if(AW.modus==="apz") zsSpeichern(); else { AW.i++; zsZeigen(); } return; }
-  case "zsHoehe": zs.hoehe=+b.dataset.v; if(AW.typ==="neu"){ if(AW.sub) AW.sub=+zs.hoehe?null:"reihen"; else AW.i++; awNeuZeigen(); } return;
-  case "zsHoeheF": zs.hoehe=+b.dataset.v; b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); zsEdNeu(); return;
+  case "zsHoehe": zsHoeheSetzen(zs,+b.dataset.v); if(AW.typ==="neu"){ if(AW.sub) AW.sub=+zs.hoehe?null:"reihen"; else AW.i++; awNeuZeigen(); } return;
+  case "zsHoeheF": zsHoeheSetzen(zs,+b.dataset.v); zsSchritteNeu(); b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); zsEdNeu(); return;
   case "zsSpaeter": { const z=zsAktZp(); if(z){ zsZpLesen(z); if(zsBelegt(z)){ z.zweck=""; z.sls=""; } }
       if(AW.typ==="neu"){ const S=awNeuSchritte(); if(AW.i<S.length-1){ AW.i++; awNeuZeigen(); } else awNeuAnlegen(); }
       else if(AW.schritte&&AW.i<AW.schritte.length-1){ AW.i++; zsZeigen(); } else zsSpeichern(); return; }
