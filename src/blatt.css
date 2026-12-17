@@ -44,3 +44,6 @@ html:has(#dlg.blatt:not([hidden]))::after,html:has(#dlg.blatt:not([hidden])) #sb
 /* Blätter ohne Eingabefeld (Darstellung, Anrufen …) nur so hoch wie der Inhalt, höchstens bis unter die Statusleiste (Max 17.12.2026) */
 #dlg.blatt.bl-fit{top:auto!important;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 44px)!important}
 #dlg.blatt.bl-fit>.db{flex:0 1 auto}
+/* hochgezogenes Blatt (bl-fit → bl-voll): oben an der festen Kante, Inhalt füllt die Höhe */
+#dlg.blatt.bl-fit.bl-voll{top:calc(env(safe-area-inset-top,0px) + 44px)!important}
+#dlg.blatt.bl-voll>.db,#dlg.blatt.bl-waechst>.db{flex:1 1 auto!important}
