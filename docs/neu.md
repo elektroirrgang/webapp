@@ -1,9 +1,13 @@
 # Neu in der App
 
 Kurze Zeilen in Alltagssprache für die Kollegen – erscheinen in den Einstellungen unter „Neu in der App“ (tools/build.py liest diese Datei).
-Bei jeder Auslieferung, die Kollegen merken, eine Zeile OBEN ergänzen. Keine Entwickler-Details, keine kleinen Fehlerbehebungen.
-Format: `- Version · Datum · Titel | Erklärung in ein, zwei Sätzen` (die Erklärung erscheint beim Antippen)
+PFLICHT bei JEDER Auslieferung (tools/build.py bricht sonst ab): oben eine Zeile für die neue Version.
+- Neue Funktion oder Umbau: kurz in Alltagssprache zusammenfassen, was die Kollegen merken.
+- Fehler behoben: Titel beginnt mit „Behoben: “ (erscheint mit grünem Punkt und „Fehler behoben“).
+- Nach größeren Umbauten über mehrere Versionen: eine zusammenfassende Zeile, keine Einzelschritte.
+Keine Entwickler-Details (Dateinamen, Funktionsnamen). Format: `- Version · Datum · Titel | Erklärung in ein, zwei Sätzen` (Erklärung erscheint beim Antippen)
 
+- 1.97.608 · 17.12.2026 · „Neu in der App“ wird jetzt bei jeder neuen Version gepflegt | Jede neue Version bekommt hier eine Zeile – neue Funktionen und behobene Fehler. Behobene Fehler erkennst du am grünen Punkt.
 - 1.97.607 · 17.12.2026 · „Neu in der App“ und „Wie weit sind die Apps?“ als Blatt | Beide Listen öffnen jetzt als Blatt von unten, als Zeitleiste. Jeder Eintrag lässt sich antippen und zeigt dann, was genau dahintersteckt.
 - 1.97.606 · 17.12.2026 · Einstellungen unten neu sortiert | Wünsche und Feedback, Neu in der App und Wie weit sind die Apps stehen jetzt zusammen. Impressum und Datenschutz hängen unten an der Versionskarte.
 - 1.97.605 · 17.12.2026 · Einstellungen am iPhone neu – mit Suche | Die Einstellungen sind wie beim iPhone aufgebaut: Gruppen mit einer Zeile pro Eintrag, der aktuelle Wert steht rechts. Oben kannst du nach einer Einstellung suchen.
