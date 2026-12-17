@@ -3924,3 +3924,4 @@ html.elio-iphone #toast,html.elio-iphone .snackbar{outline:1px solid color-mix(i
 .kdi-ktneu{gap:14px!important}
 .kdi-kt .kt-z+.kt-z::before,.kdi-ktneu::before{left:62px!important}
 .kdi .kdi-b{gap:14px}.kdi .kdi-b+.kdi-b::before{left:62px}
+.kdi-f{font-style:normal;color:var(--err);font-weight:600}
