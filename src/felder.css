@@ -3855,3 +3855,13 @@ html:has(#sc.sc-ios)::after,html:has(#sc.sc-ios) #sbleiste{opacity:0!important}
 .sh-rk:not(.rot){outline:1px solid color-mix(in srgb,var(--on-surface) 13%,transparent);outline-offset:-1px}
 .sh-rk.rot{outline:1px solid color-mix(in srgb,#000 12%,transparent);outline-offset:-1px}
 .vgb .vgb-warte{background:var(--blatt-grp);border-radius:20px;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
+/* ===== Kontur nur bei Schwebendem (Max 17.12.2026) =====
+   Kontur haben nur Dinge, die über etwas schweben: Blätter, Dock, schwebende Knöpfe (Elio, +, „Erledigt melden“), Menüs, Hinweisleiste.
+   Alles, was auf der Seite oder im Blatt liegt (Gruppen, Karten, Pillen, Knöpfe, Suchleiste), ist nur gefüllt. */
+.ios-grp,#dlg.blatt.ios-auto .ios-agrp,.vgd.ios-form .vgd-aus,#dlg.blatt.ios-auto .db .seg,#dlg.blatt .db .list,#dlg.blatt.ios-auto .db .list,#dlg.blatt.ios-auto .db .park-chips,#dlg.blatt.ios-auto .db .kt-chips,
+#dlg.blatt .db .ein-chips,#dlg.blatt.ios-auto .db .chips,#dlg.blatt.ios-auto .db .vg-drw,#dlg.blatt .db .ww-alle,#dlg.blatt>.da:not(.bl-leer)>button,#dlg.blatt .db .st-wahl,#dlg.blatt .db .st-abmelden,
+.txt-vor,.txt-gr,.vh-g,.vgb .vgb-karte,.vgb .vgb-weiter.hell,.vgb .vgb-warte,.sh-rk,.sh-rk.rot,.sh-rk:not(.rot),
+#sc.sc-ios .sc-rk,#sc.sc-ios .sc-cam,#sc.sc-ios .sc-ak,#sc.sc-ios .sc-ein input,#sc.sc-ios .sc-karte,#sc.sc-ios .sc-gr,#sc.sc-ios .sc-akt,#sc.sc-ios .sc-ein,.sc-b2k .sc-rk,.sc-b2ok,.af-sp-kreis:not(.an),
+#dlg.blatt .bl-x,#dlg.blatt .bl-ok,.blatt2 .bl-x,.blatt2 .bl-ok,.blatt2.af-sp-b2 .bl-kopf .bl-ok:not(.bereit){outline:0!important}
+html.elio-iphone #toast,html.elio-iphone .snackbar{outline:1px solid color-mix(in srgb,var(--on-surface) 14%,transparent);outline-offset:-1px}
+.sh-rk:not(.rot){background:color-mix(in srgb,var(--on-surface) 9%,transparent)!important}   /* ohne Kontur: Ton statt Rahmen, sichtbar auf jeder Karte (hell und dunkel) */

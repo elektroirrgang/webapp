@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.581">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.582">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -5480,6 +5480,16 @@ html:has(#sc.sc-ios)::after,html:has(#sc.sc-ios) #sbleiste{opacity:0!important}
 .sh-rk:not(.rot){outline:1px solid color-mix(in srgb,var(--on-surface) 13%,transparent);outline-offset:-1px}
 .sh-rk.rot{outline:1px solid color-mix(in srgb,#000 12%,transparent);outline-offset:-1px}
 .vgb .vgb-warte{background:var(--blatt-grp);border-radius:20px;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
+/* ===== Kontur nur bei Schwebendem (Max 17.12.2026) =====
+   Kontur haben nur Dinge, die über etwas schweben: Blätter, Dock, schwebende Knöpfe (Elio, +, „Erledigt melden“), Menüs, Hinweisleiste.
+   Alles, was auf der Seite oder im Blatt liegt (Gruppen, Karten, Pillen, Knöpfe, Suchleiste), ist nur gefüllt. */
+.ios-grp,#dlg.blatt.ios-auto .ios-agrp,.vgd.ios-form .vgd-aus,#dlg.blatt.ios-auto .db .seg,#dlg.blatt .db .list,#dlg.blatt.ios-auto .db .list,#dlg.blatt.ios-auto .db .park-chips,#dlg.blatt.ios-auto .db .kt-chips,
+#dlg.blatt .db .ein-chips,#dlg.blatt.ios-auto .db .chips,#dlg.blatt.ios-auto .db .vg-drw,#dlg.blatt .db .ww-alle,#dlg.blatt>.da:not(.bl-leer)>button,#dlg.blatt .db .st-wahl,#dlg.blatt .db .st-abmelden,
+.txt-vor,.txt-gr,.vh-g,.vgb .vgb-karte,.vgb .vgb-weiter.hell,.vgb .vgb-warte,.sh-rk,.sh-rk.rot,.sh-rk:not(.rot),
+#sc.sc-ios .sc-rk,#sc.sc-ios .sc-cam,#sc.sc-ios .sc-ak,#sc.sc-ios .sc-ein input,#sc.sc-ios .sc-karte,#sc.sc-ios .sc-gr,#sc.sc-ios .sc-akt,#sc.sc-ios .sc-ein,.sc-b2k .sc-rk,.sc-b2ok,.af-sp-kreis:not(.an),
+#dlg.blatt .bl-x,#dlg.blatt .bl-ok,.blatt2 .bl-x,.blatt2 .bl-ok,.blatt2.af-sp-b2 .bl-kopf .bl-ok:not(.bereit){outline:0!important}
+html.elio-iphone #toast,html.elio-iphone .snackbar{outline:1px solid color-mix(in srgb,var(--on-surface) 14%,transparent);outline-offset:-1px}
+.sh-rk:not(.rot){background:color-mix(in srgb,var(--on-surface) 9%,transparent)!important}   /* ohne Kontur: Ton statt Rahmen, sichtbar auf jeder Karte (hell und dunkel) */
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
@@ -20545,7 +20555,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.581 · 17.12.2026";
+const APP_VERSION="1.97.582 · 17.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
