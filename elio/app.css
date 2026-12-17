@@ -5227,15 +5227,15 @@ html:has(#sc.sc-ios)::after,html:has(#sc.sc-ios) #sbleiste{opacity:0!important}
 .txt-w{display:flex;flex-direction:column;gap:18px}
 .txt-vor{display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:22px;background:var(--blatt-grp,var(--sc));outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;color:var(--on-surface)}
 .txt-vor b{font-size:17px;font-weight:600}.txt-vor span{font-size:15px;line-height:1.4;color:var(--on-sv)}
-.txt-gr{display:flex;align-items:center;gap:14px;padding:12px 18px;border-radius:22px;background:var(--blatt-grp,var(--sc));outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
-.txt-a{flex:none;color:var(--on-surface);font-weight:500;line-height:1}.txt-a.k{font-size:14px}.txt-a.g{font-size:26px}
-#txtR{flex:1;min-width:0;height:36px;margin:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;touch-action:pan-x}
-#txtR::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:
-  repeating-linear-gradient(90deg,color-mix(in srgb,var(--on-surface) 35%,transparent) 0 2px,transparent 2px calc((100% - 2px)/var(--n))) 0 50%/100% 12px no-repeat,
-  color-mix(in srgb,var(--on-surface) 18%,transparent)}
-#txtR::-moz-range-track{height:4px;border-radius:2px;background:color-mix(in srgb,var(--on-surface) 18%,transparent)}
-#txtR::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-12px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3),0 0 0 .5px rgba(0,0,0,.08)}
-#txtR::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.txt-gr{display:flex;align-items:center;gap:16px;padding:22px 20px;border-radius:22px;background:var(--blatt-grp,var(--sc));outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px}
+.txt-a{flex:none;color:var(--on-sv);font-weight:600;line-height:1}.txt-a.k{font-size:15px}.txt-a.g{font-size:24px}
+#txtR{position:relative;flex:1;min-width:0;height:48px;cursor:pointer;touch-action:none;--p:50%;outline:none}
+#txtR .txt-spur{position:absolute;left:0;right:0;top:50%;height:8px;margin-top:-4px;border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--on-surface) 62%,transparent) var(--p),color-mix(in srgb,var(--on-surface) 38%,transparent) var(--p))}
+#txtR .txt-st{position:absolute;top:50%;width:4px;height:4px;margin:12px 0 0 -2px;border-radius:50%;background:color-mix(in srgb,var(--on-surface) 28%,transparent)}
+#txtR .txt-knopf{position:absolute;top:50%;left:var(--p);width:38px;height:24px;margin:-12px 0 0 -19px;border-radius:12px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.06);transition:left .2s cubic-bezier(.2,.8,.2,1)}
+#txtR.frei .txt-spur{transition:none}#txtR:not(.frei) .txt-spur{transition:background .2s}
+#txtR.frei .txt-knopf{transition:none}
+#txtR:focus-visible .txt-knopf{box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 40%,transparent),0 1px 4px rgba(0,0,0,.3)}
 .txt-name{margin:-6px 0 0;text-align:center;font-size:15px;font-weight:600;color:var(--on-surface)}
 .txt-hin{margin:-10px 6px 0!important;text-align:center;font-size:13px}
 

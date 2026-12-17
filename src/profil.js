@@ -391,9 +391,9 @@ document.addEventListener("click",async e=>{ const b=e.target.closest&&e.target.
   else if(a==="einStart"){ META.startV=b.dataset.v; metaSave(); b.parentElement.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c===b))); render(); }
   else if(a==="einTextDlg"){ const j=TXT_GR.findIndex(x=>x[0]===txtGr()), i=j<0?3:j;
     dialog("Textgröße",`<div class="txt-w"><div class="txt-vor" id="txtVor"><b>So sieht Text aus</b><span>Kunden, Aufträge und Termine erscheinen in dieser Größe. Zieh den Regler, bis du alles bequem lesen kannst.</span></div>
-      <div class="txt-gr"><span class="txt-a k" aria-hidden="true">A</span><input type="range" id="txtR" min="0" max="${TXT_GR.length-1}" step="1" value="${i}" aria-label="Textgröße" style="--n:${TXT_GR.length-1}"><span class="txt-a g" aria-hidden="true">A</span></div>
+      <div class="txt-gr"><span class="txt-a k" aria-hidden="true">A</span><div class="txt-bahn bl-kein-zug" id="txtR" role="slider" tabindex="0" aria-label="Textgröße" aria-valuemin="0" aria-valuemax="${TXT_GR.length-1}" aria-valuenow="${i}"><i class="txt-spur"></i>${TXT_GR.map((_,n)=>`<i class="txt-st" style="left:${n/(TXT_GR.length-1)*100}%"></i>`).join("")}<i class="txt-knopf"></i></div><span class="txt-a g" aria-hidden="true">A</span></div>
       <p class="txt-name" id="txtN">${esc(TXT_GR[i][1])}</p><p class="meta txt-hin">Gilt für alle Apps auf diesem Gerät.</p></div>`,`<span style="flex:1"></span><button class="btn-text" data-act="cancel">Fertig</button>`,{blatt:true,mittel:true});
-    txtReglerVor(i); }
+    TXT_NEU=i; txtReglerVor(i); txtBeimSchliessen(); }
   else if(a==="einText"){ try{ localStorage.setItem("irrgang_text",b.dataset.v); }catch(_){} txtAnwenden(); b.parentElement.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c===b))); render(); }
   else if(a==="einSpeicher") einSpeicher();
   else if(a==="einAufr") einAufraeumen();
@@ -403,12 +403,23 @@ document.addEventListener("click",async e=>{ const b=e.target.closest&&e.target.
   else if(a==="kdoWeb"){ const w=window.open("about:blank","_blank"); try{ await syncRoot(); const id=(await folderId(KD_WURZEL,BIB.kunden)).split("/items/")[1], it=await gj(`/drives/${kdDrive()}/items/${id}`); if(w) w.location.href=it.webUrl; }catch(_){ if(w) w.close(); toast("SharePoint ist gerade nicht erreichbar"); } }
 },true);
 window.addEventListener("storage",e=>{ if(e.key==="irrgang_text") txtAnwenden(); });
-/* Regler: Vorschau im Fenster wächst beim Ziehen mit, die ganze App erst beim Loslassen (sonst springt das Fenster unter dem Finger) */
-function txtReglerVor(i){ const g=(TXT_GR.find(x=>x[0]===txtGr())||TXT_GR[3])[2], v=document.getElementById("txtVor"), n=document.getElementById("txtN"), r=document.getElementById("txtR"); if(!TXT_GR[i]) return;
-  if(v) v.style.zoom=String(TXT_GR[i][2]/g); if(n) n.textContent=TXT_GR[i][1]; if(r) r.style.setProperty("--p",(i/(TXT_GR.length-1)*100)+"%"); }
-document.addEventListener("input",e=>{ if(e.target&&e.target.id==="txtR") txtReglerVor(+e.target.value); });
-document.addEventListener("change",e=>{ if(!(e.target&&e.target.id==="txtR")) return; const x=TXT_GR[+e.target.value]; if(!x) return;
-  try{ localStorage.setItem("irrgang_text",x[0]); }catch(_){} txtAnwenden(); txtReglerVor(+e.target.value); if(typeof render==="function") render(); });
+/* Regler wie bei Apple (Max 17.12.2026): Knopf folgt dem Finger, Vorschau passt sich sofort an, beim Loslassen rastet er auf der nächsten Stufe ein.
+   Die App selbst übernimmt die Größe erst, wenn das Fenster zugeht. */
+let TXT_NEU=null;
+function txtReglerVor(i,frei){ const g=(TXT_GR.find(x=>x[0]===txtGr())||TXT_GR[3])[2], v=document.getElementById("txtVor"), n=document.getElementById("txtN"), r=document.getElementById("txtR"); if(!TXT_GR[i]) return;
+  if(v) v.style.zoom=String(TXT_GR[i][2]/g); if(n) n.textContent=TXT_GR[i][1];
+  if(r){ r.style.setProperty("--p",((frei!=null?frei:i/(TXT_GR.length-1))*100)+"%"); r.setAttribute("aria-valuenow",i); r.classList.toggle("frei",frei!=null); } }
+function txtSetzen(i,frei){ i=Math.max(0,Math.min(TXT_GR.length-1,i)); if(i!==TXT_NEU&&navigator.vibrate) try{ navigator.vibrate(5); }catch(_){} TXT_NEU=i; txtReglerVor(i,frei); }
+document.addEventListener("pointerdown",e=>{ const r=e.target.closest&&e.target.closest("#txtR"); if(!r) return; e.preventDefault(); try{ r.setPointerCapture(e.pointerId); }catch(_){}
+  const N=TXT_GR.length-1, pos=ev=>{ const b=r.getBoundingClientRect(), f=Math.max(0,Math.min(1,(ev.clientX-b.left)/b.width)); txtSetzen(Math.round(f*N),f); };
+  pos(e); const mv=ev=>pos(ev), up=()=>{ r.removeEventListener("pointermove",mv); r.removeEventListener("pointerup",up); r.removeEventListener("pointercancel",up); txtReglerVor(TXT_NEU); };
+  r.addEventListener("pointermove",mv); r.addEventListener("pointerup",up); r.addEventListener("pointercancel",up); });
+document.addEventListener("keydown",e=>{ if(!(e.target&&e.target.id==="txtR")) return; const d=e.key==="ArrowRight"||e.key==="ArrowUp"?1:e.key==="ArrowLeft"||e.key==="ArrowDown"?-1:0; if(!d) return; e.preventDefault(); txtSetzen((TXT_NEU??3)+d); });
+/* Erst beim Schließen des Fensters (X, Fertig, Wischen, Tippen daneben) für die ganze App übernehmen */
+function txtBeimSchliessen(){ const d=document.getElementById("dlg"); if(!d||d._txtBeob) return; d._txtBeob=new MutationObserver(()=>{ if(!d.hidden&&document.getElementById("txtR")) return;
+    d._txtBeob.disconnect(); d._txtBeob=null; const x=TXT_GR[TXT_NEU]; TXT_NEU=null; if(!x||x[0]===txtGr()) return;
+    try{ localStorage.setItem("irrgang_text",x[0]); }catch(_){} txtAnwenden(); if(typeof render==="function") render(); });
+  d._txtBeob.observe(d,{attributes:true,attributeFilter:["hidden"],childList:true}); }
 
 /* ===== Unterseiten der Konto-Seite – jede App setzt sie über KONTO_SEITEN in render() ein ===== */
 let SP_STAND=null;
