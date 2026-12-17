@@ -1214,8 +1214,8 @@ body.start-h .topbar::after{content:"";position:absolute;left:0;right:0;top:100%
 body.start-h #app>.narrow{padding-top:20px}
 .sh-sub{margin:0 4px;position:relative}
 .sh{display:flex;flex-direction:column;padding-bottom:8px}
-.sh-h{display:flex;align-items:center;gap:8px;min-height:40px;margin:20px 4px 6px}
-.sh-h h2{flex:1;margin:0;font-size:16px;font-weight:800}
+.sh-h{display:flex;align-items:center;gap:8px;min-height:32px;margin:22px 4px 4px}
+.sh-h h2{flex:1;margin:0;font-size:13px;font-weight:700;color:var(--on-sv);letter-spacing:.2px}   /* ruhiger: kleine graue Abschnittstitel (Max 17.12.2026, Variante B) */
 .sh-anz{font-size:13px;font-weight:600;color:var(--on-sv)}
 .sh-mehr{display:flex;align-items:center;gap:0;border:0;background:none;padding:6px 0 6px 8px;font-size:13px;font-weight:700;color:var(--on-sv)}.sh-mehr .ic{width:18px;height:18px}
 .sh-plus{width:36px;height:36px;border:0;border-radius:50%;background:var(--sc);color:var(--primary);display:grid;place-items:center;margin-right:2px}.sh-plus .ic{width:20px;height:20px}
@@ -1246,6 +1246,10 @@ body.start-h #app>.narrow{padding-top:20px}
 /* Kompakt: Knöpfe wie die Vier auf dem Würfel – oben Route (rechts) und Anrufen, darunter Kunde; von rechts aufgefüllt */
 .sh-nb .sh-rks{display:grid;grid-template-columns:repeat(2,48px);direction:rtl}
 .sh-rk{width:48px;height:48px;border:0;padding:0;font:inherit;cursor:pointer;border-radius:50%;background:var(--sc-high);color:var(--on-surface);display:grid;place-items:center}.sh-rk .ic{width:22px;height:22px}
+.sh-nleer2 .sh-zt small{order:-1;font-size:12.5px;color:var(--on-sv)}.sh-nleer2 .sh-zt{display:flex;flex-direction:column}
+.sh-schnell2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sh-schnell2 button{display:flex;align-items:center;gap:10px;border:0;border-radius:16px;padding:12px 14px;background:var(--sc-low);color:var(--on-surface);font:inherit;font-size:14px;font-weight:650;text-align:left;cursor:pointer}
+.sh-schnell2 button:active{background:var(--sc-high)}.sh-schnell2 .ic{width:22px;height:22px;color:var(--primary);flex:none}
 .sh-nleer{padding:16px;display:flex;flex-direction:column;gap:4px}.sh-nleer b{font-size:16px;margin-bottom:10px}.sh-nleer .sh-kn{flex:none}
 .sh-na .sh-auf{display:flex;gap:14px;align-items:center;padding:16px}
 .sh-zeit{width:68px;flex:none;text-align:center;border-radius:18px;background:var(--pc);color:var(--on-pc);padding:10px 0;display:flex;flex-direction:column}
