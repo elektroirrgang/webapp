@@ -1270,10 +1270,11 @@ body.start-h #app>.narrow{padding-top:20px}
 .sh-cz .sh-m small{display:block;font-size:13px;color:var(--on-sv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sh-cz .sh-rk{width:42px;height:42px}.sh-cz .sh-rk .ic{width:20px;height:20px}
 /* Schnell anlegen */
-.sh-schnell{display:flex;justify-content:space-around;margin-top:18px}
+.sh-schnell{display:flex;justify-content:space-around;margin-top:4px}
 .sh-schnell button{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;width:72px;font-size:12px;font-weight:600;color:var(--on-sv)}
 .sh-schnell i{width:56px;height:56px;border-radius:20px;background:var(--sc-low);display:grid;place-items:center;color:var(--primary)}
 .sh-schnell .ic{width:24px;height:24px}
+.sh-schnell i{position:relative}.sh-schnell em{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;box-shadow:0 0 0 3px var(--bg)}.sh-schnell em .ic{width:16px;height:16px}
 /* Weitere Bereiche */
 .sh-weit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .sh-weit>*{display:flex;align-items:center;gap:10px;height:52px;padding:0 14px;border:0;border-radius:18px;background:var(--sc-low);color:var(--on-surface);font:inherit;font-size:14px;font-weight:700;text-decoration:none;min-width:0}
