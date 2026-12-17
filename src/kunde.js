@@ -800,7 +800,13 @@ function kdSeiteIOS(r,kind,block,ss){ const T=kind==="kunden"?telefoneVon(r):(r.
   const doks=typeof dateienVon==="function"?dateienVon(kind,r.id).length:0, vt=kdTeilHtml(r,kind,ss,"verteiler"), anl=kdTeilHtml(r,kind,ss,"anlagen");
   const anId=(String(anl||"").match(/data-act="anAuf" data-id="([^"]*)"/)||[])[1];   /* Anlagen öffnen direkt die Anlagen-Seite (Max 17.12.2026) */
   const zeile=(t,ic,farbe,n)=>`<button type="button" class="ios-r kdi-b" ${t==="anlagen"&&anId?`data-act="anAuf" data-id="${anId}"`:`data-act="kdTeil" data-t="${t}" data-kind="${kind}" data-id="${id}"`}><span class="kdi-bs">${icon(ic)}</span><span>${esc(KD_TEILE[t])}</span>${n}${chev}</button>`;
-  const ber=[anl&&zeile("anlagen","anMasch","#6A4C93",""),zeile("baustellen","baustelle","#E08A00",zahl(bs)),kind==="kunden"?zeile("standorte","firma","#2E7D32",zahl(ss.length)):"",zeile("dokumente","doc","#C8102E",zahl(doks)),vt&&zeile("verteiler","vtKasten","#1565C0","")].filter(Boolean).join("");
+  /* Anlagen als drei Zeilen (Max 17.12.2026): Maschinen · Verteiler · Gebäude – öffnen die Anlagen-Seite direkt im passenden Reiter */
+  let anZ="";
+  if(anl&&typeof anGeb==="function"){ const O=kind==="kunden"?anOrte(r.id).map(o=>o.id):[r.id]; let mz=0,f=0,vtn=0,bt=0,best=-1,ziel=O[0];
+    O.forEach(o=>{ const g=anGeb(o), M=anMaschinen(o); mz+=M.length; f+=M.map(anFaellig).filter(x=>x&&x.kl!=="ok").length; vtn+=g.verteiler.length; bt+=g.bauteile.length; const w=M.length*10+g.verteiler.length+g.bauteile.length; if(w>best&&w>0){ best=w; ziel=o; } });
+    const az=(tab,ic,t,n)=>`<button type="button" class="ios-r kdi-b" data-act="kdAnl" data-id="${esc(ziel||"")}" data-tab="${tab}"><span class="kdi-bs">${icon(ic)}</span><span>${t}</span>${n}${chev}</button>`;
+    anZ=az("masch","anMasch","Maschinen",mz?`<span class="kdi-n">${mz}${f?` · <em class="kdi-f">${f} fällig</em>`:""}</span>`:zahl(0))+az("vt","vtKasten","Verteiler",zahl(vtn))+az("geb","firma","Gebäude",zahl(bt)); }
+  const ber=[anZ,zeile("baustellen","baustelle","#E08A00",zahl(bs)),kind==="kunden"?zeile("standorte","firma","#2E7D32",zahl(ss.length)):"",zeile("dokumente","doc","#C8102E",zahl(doks)),!anZ&&vt&&zeile("verteiler","vtKasten","#1565C0","")].filter(Boolean).join("");
   setTimeout(kdBlattNeu,0);
   return `<div class="narrow kd-seite kdi">
     <div class="kdi-kopf"><span class="kdi-sym">${icon(kind==="kunden"?kdIc(r):"firma")}</span><h2>${esc(r.name||"Ohne Namen")}</h2>${art?`<p>${esc(art)}</p>`:""}${kdDarf(r)?`<button type="button" class="kdi-mehr" data-act="editLoc" aria-label="Bearbeiten" title="Bearbeiten">${icon("edit")}</button>`:""}</div>
@@ -847,6 +853,8 @@ function kdBlattAuf(kind,rid,t){ const r=DB[kind]&&DB[kind].get(rid); if(!r) ret
 /* nach Änderungen (Foto hinzugefügt, Baustelle angelegt …) nur den Inhalt des offenen Blatts neu bauen */
 function kdBlattNeu(){ const w=document.querySelector("#dlg:not([hidden]) .kdb"); if(!w) return; const r=DB[w.dataset.kind]&&DB[w.dataset.kind].get(w.dataset.id); if(!r) return;
   w.innerHTML=kdBlattInhalt(r,w.dataset.kind,w.dataset.t); if(typeof bilderFuellen==="function") bilderFuellen(); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="kdAnl"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
+  META.anTab=b.dataset.tab; metaSave(); if(typeof AN_Q!=="undefined"){ AN_Q=""; AN_BT=""; } go({v:"anl",id:b.dataset.id}); },true);
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="kdTeil"],[data-act="kdbOrt"]'); if(!b) return; e.stopPropagation(); e.preventDefault();
   if(b.dataset.act==="kdbOrt"){ closeOverlays(); go({v:"standort",id:b.dataset.id}); return; }
   if(kdIos()){ kdBlattAuf(b.dataset.kind,b.dataset.id,b.dataset.t); return; }

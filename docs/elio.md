@@ -353,3 +353,4 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - 1.97.586 (17.12.2026): Kundenseite iPhone – Name nicht doppelt (Kopfzeile „Kunde“), Anlagen öffnen direkt, Bereich-Symbole einfarbig.
 - 1.97.587 (17.12.2026): Kundenseite iPhone – Bereiche (Baustellen/Prüfungen, Standorte, Dokumente, Verteiler) öffnen als Irrgang-Blatt (kdBlattAuf).
 - 1.97.588 (17.12.2026): Kundenseite iPhone – Ansprechpartner: Hinzufügen als Zeile in der Gruppe, Symbole und Hörer in einer Flucht mit Bereichen.
+- 1.97.589 (17.12.2026): Kundenseite iPhone – Anlagen als drei Zeilen (Maschinen mit fälligen Prüfungen, Verteiler, Gebäude), öffnen die Anlagen-Seite im passenden Reiter.
