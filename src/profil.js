@@ -175,7 +175,38 @@ function syncKarte(){
   return `<button type="button" class="sync-k" id="syncKarte" data-z="${s}" data-act="syncKarte" aria-live="polite">
     <span class="sync-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SYNC_P[K[1]]}"/></svg>${n&&s!=="läuft"?`<span class="sync-n">${n>99?"99+":n}</span>`:""}</span>
     <span class="sync-t"><b>${K[0]}</b><small>${esc(K[2])}</small></span>${s==="läuft"?"":`<span class="sync-los" data-act="syncJetzt" role="button">${s==="anmelden"?"Anmelden":"Abgleichen"}</span>`}</button>`; }
-function syncKarteAkt(){ const el=document.getElementById("syncKarte"); if(el) el.outerHTML=syncKarte(); }
+function syncKarteAkt(){ const el=document.getElementById("syncKarte"); if(el) el.outerHTML=syncKarte(); const l=document.getElementById("syncLeiste"); if(l) l.outerHTML=syncLeiste(); syncBlattAkt(); }
+/* ===== iPhone: Synchronisierung als schmale Leiste + Blatt (Max 17.12.2026, Variante B) =====
+   Farbe immer wie der Punkt am Profilbild (--ok / --outline / --err). Kein dreifaches „Abgleich“: Titel „Synchronisierung“, Zustand „Alles aktuell“.
+   Während des Hochladens: Ring dreht sich um die Wolke, Balken zeigt „x von y hochgeladen“ (aus syncOffen zu Beginn). */
+let SYNC_START_N=0, SYNC_TICK=null;
+const SYNC_TXT={ok:"Alles aktuell","läuft":"Wird synchronisiert …",offline:"Offline",fehler:"Fehlgeschlagen",anmelden:"Anmeldung abgelaufen"};
+const SYNC_FARBE={ok:"var(--ok)","läuft":"var(--ok)",offline:"var(--outline)",fehler:"var(--err)",anmelden:"var(--err)"};
+function syncZeit(){ const t=META.sync&&META.sync.last?new Date(META.sync.last):null; if(!t) return "noch nie";
+  return new Date().toDateString()===t.toDateString()?`heute ${t.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}`:t.toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}); }
+function syncLeiste(){ if(typeof SYNC_ON==="undefined"||!SYNC_ON) return ""; const s=SY.state||"ok", n=syncOffen();
+  const neben=s==="läuft"?"":s==="ok"?syncZeit():s==="offline"?(n?`${n} warten`:`seit ${syncZeit().replace(/^heute /,"")}`):s==="anmelden"?"bitte anmelden":"tippen für Details";
+  return `<div class="sync-l" id="syncLeiste" data-z="${s}" role="button" tabindex="0" data-act="syncBlatt" style="--sf:${SYNC_FARBE[s]||"var(--ok)"}"><span class="sync-l-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SYNC_P.cloud}"/></svg></span>
+    <span class="sync-l-t"><b>${SYNC_TXT[s]||"Synchronisierung"}</b>${neben?`<span> · ${esc(neben)}</span>`:""}</span>${s==="läuft"?"":`<button type="button" class="sync-l-k" data-act="syncJetzt">${s==="anmelden"?"Anmelden":s==="fehler"?"Nochmal":"Jetzt"}</button>`}</div>`; }
+function syncBlattInhalt(){ const s=SY.state||"ok", n=syncOffen(), q=(META.sync)||{};
+  if(s==="läuft"&&n>SYNC_START_N) SYNC_START_N=n; const fertig=SYNC_START_N?Math.max(0,SYNC_START_N-n):0, pz=SYNC_START_N?Math.round(fertig/SYNC_START_N*100):0;
+  const unter={ok:`Zuletzt ${syncZeit()} · alles hochgeladen`,"läuft":SYNC_START_N?`${fertig} von ${SYNC_START_N} hochgeladen`:"Neue Daten werden geholt",offline:`Kein Internet · ${n?`${n} ${n===1?"Änderung wartet":"Änderungen warten"}`:`zuletzt ${syncZeit()}`}`,
+    fehler:typeof syncFehlerText==="function"?syncFehlerText(SY.err):"Bitte nochmal versuchen",anmelden:"Bis dahin bleibt alles auf diesem Gerät"}[s]||"";
+  const dirty=k=>{ let c=0; try{ for(const x of Object.keys(DB)) if(DB[x] instanceof Map) for(const r of DB[x].values()) if(r&&r._dirty&&!r.demo) c++; }catch(e){} return c; };
+  const L=(x)=>x&&x.length?String(x.length):"keine", z=(t,w)=>`<div class="ios-r sync-z"><span>${esc(t)}</span><span class="ios-v">${esc(w)}</span></div>`;
+  return `<div class="sync-b-kopf" data-z="${s}" style="--sf:${SYNC_FARBE[s]||"var(--ok)"}"><span class="sync-b-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SYNC_P.cloud}"/></svg></span><b>${SYNC_TXT[s]||""}</b><small>${esc(unter)}</small>
+      ${s==="läuft"?`<span class="sync-b-bar${SYNC_START_N?"":" offen"}"><i style="width:${SYNC_START_N?Math.max(4,pz):35}%"></i></span>`:""}</div>
+    ${s==="läuft"?"":`<div class="ios-grp"><button type="button" class="ios-r sync-jetzt" data-act="syncJetzt">${icon("sync")}<span>${s==="anmelden"?"Neu anmelden":"Jetzt synchronisieren"}</span></button></div>`}
+    <p class="sup ios-k">Wartet auf Upload</p><div class="ios-grp">${z("Änderungen",dirty()?String(dirty()):"keine")}${z("PDFs",L(q.protQueue))}${z("Fotos und Dateien",((q.fotoQueue||[]).length+(q.dateiQueue||[]).length)?String((q.fotoQueue||[]).length+(q.dateiQueue||[]).length):"keine")}</div>
+    <p class="sup ios-k">Verbindung</p><div class="ios-grp">${z("Angemeldet als",ME.mail||"–")}${z("Ablage","Firmen-SharePoint")}${z("Verfahren",q.deltaAus?"Alles auflisten":"Nur Änderungen")}</div>
+    <div class="ios-grp" style="margin-top:22px"><button type="button" class="ios-r sync-z" data-act="syncNeu"><span>Alles neu laden</span></button></div>
+    <p class="sup ios-fuss">Wenn auf diesem Gerät etwas fehlt: holt beim nächsten Mal alles komplett aus SharePoint. Löscht nichts.</p>`; }
+function syncBlatt(){ SYNC_START_N=SY.state==="läuft"?Math.max(SYNC_START_N,syncOffen()):0;
+  dialog("Synchronisierung",`<div class="fg1 ios-form sync-b">${syncBlattInhalt()}</div>`,`<span style="flex:1"></span><button class="btn-text" data-act="cancel">Fertig</button>`,{blatt:true});
+  clearInterval(SYNC_TICK); SYNC_TICK=setInterval(()=>{ const w=document.querySelector("#dlg:not([hidden]) .sync-b"); if(!w){ clearInterval(SYNC_TICK); SYNC_TICK=null; return; } if(SY.state==="läuft") w.innerHTML=syncBlattInhalt(); },500); }
+function syncBlattAkt(){ const w=document.querySelector("#dlg:not([hidden]) .sync-b"); if(w) w.innerHTML=syncBlattInhalt(); if((SY.state||"")!=="läuft") SYNC_START_N=0; }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="syncBlatt"]'); if(!b||e.target.closest('[data-act="syncJetzt"]')) return; e.stopPropagation(); e.preventDefault();
+  if(SY.state==="läuft") SYNC_START_N=Math.max(SYNC_START_N,syncOffen()); syncBlatt(); },true);
 /* ===== Backup – nur Chef und Entwickler (ME.admin), eigene Unterseite „Backup“ in allen Apps =====
    Einstellungen je Gerät in META.backup: {inhalt:{kunden,arbeit,team,fotos}, erinnerung:"aus"|"woche"|"monat", zuletzt}.
    Dokumente, PDFs und Kundenordner liegen in SharePoint (dort Papierkorb und Versionen) und sind nicht Teil der Datei. */
@@ -346,7 +377,7 @@ function appsSek(){ const ich=(location.pathname.split("/").filter(Boolean)[0])|
 function kontoSeite(o){ const sek=(t,z)=>{ z=(Array.isArray(z)?z.join(""):z||"").trim(); return z?`<div class="sec-lbl">${t}</div><div class="list">${z}</div>`:""; };
   const pcFuss=typeof KOPF_PC!=="undefined"&&KOPF_PC.matches; /* PC: Konto steht unten in der Seitenleiste – hier nicht doppelt */
   const eIos=einIos(); if(eIos) setTimeout(einIosUmbau,0);
-  return `<div class="narrow konto-s${eIos?" ein-ios":""}">${ansichtKarte()}${syncKarte()}${pcFuss?"":sek("Konto",o.konto)}${sek("Darstellung",o.darstellung)}${o.apps||""}${sek("Dieses Gerät",o.geraet)}${sek("Verwaltung",o.verwaltung)}${o.eigenes||""}${sek("Mitmachen",(typeof wuZeile==="function"&&ME.mail?wuZeile():"")+neuZeile()+(typeof fahrplanZeile==="function"&&ME.mail?fahrplanZeile():""))}${kontoInfoKarte((o.info||[]).filter(x=>x[0]!=="nav:entwicklung"))}${typeof laborZeile==="function"?laborZeile():entwicklerBereich()}</div>`; }
+  return `<div class="narrow konto-s${eIos?" ein-ios":""}">${ansichtKarte()}${eIos?syncLeiste():syncKarte()}${pcFuss?"":sek("Konto",o.konto)}${sek("Darstellung",o.darstellung)}${o.apps||""}${sek("Dieses Gerät",o.geraet)}${sek("Verwaltung",o.verwaltung)}${o.eigenes||""}${sek("Mitmachen",(typeof wuZeile==="function"&&ME.mail?wuZeile():"")+neuZeile()+(typeof fahrplanZeile==="function"&&ME.mail?fahrplanZeile():""))}${kontoInfoKarte((o.info||[]).filter(x=>x[0]!=="nav:entwicklung"))}${typeof laborZeile==="function"?laborZeile():entwicklerBereich()}</div>`; }
 /* Einstellungen am iPhone wie Apples Einstellungen (Max 17.12.2026, Variante B): Suche oben, graue Gruppen, einzeilige Zeilen,
    Wert rechts in Grau, runde Symbole wie auf der Kundenseite. Kein Profil oben – das Profil öffnet der Avatar. Gilt in allen vier Apps. */
 const einIos=()=>/iPhone/.test(navigator.userAgent||"")&&innerWidth<744;
@@ -354,7 +385,8 @@ const EIN_WERT=["Konto","Darstellung","Start mit","Textgröße","Mitarbeiter und
 function einIosUmbau(){ const w=document.querySelector(".konto-s.ein-ios"); if(!w||w.dataset.um) return; w.dataset.um="1";
   w.querySelectorAll(".list>.li").forEach(li=>{ const h=li.querySelector(".lt>.h"), s=li.querySelector(".lt>.s"); if(!s) return; const t=(h&&h.textContent||"").trim();
     if(EIN_WERT.includes(t)){ const v=s.textContent.split(" · ")[0].trim(); s.remove(); const sp=document.createElement("span"); sp.className="ein-w"; sp.textContent=v; li.insertBefore(sp,li.lastElementChild); }
-    else if(!li.querySelector(".schalter")) s.remove(); });
+    else if(!li.querySelector(".schalter")) s.remove();
+    else if(/^Benachrichtigungen/.test(t)){ h.textContent="Benachrichtigungen"; if(!/blockiert|kann keine/.test(s.textContent)) s.remove(); } });   /* einzeilig, Hinweis nur bei Problem (Max 17.12.2026) */
   w.querySelectorAll(".list").forEach(l=>{ if(!l.querySelector(".li")){ const p=l.previousElementSibling; if(p&&p.classList.contains("sec-lbl")) p.remove(); l.remove(); } });
   w.querySelectorAll(".sec-lbl").forEach(l=>{ if(EIN_OHNE.includes(l.textContent.trim())) l.classList.add("ein-ohne"); });
   w.insertAdjacentHTML("afterbegin",`<label class="search ein-such">${icon("search")}<input type="search" placeholder="Suchen" aria-label="Einstellungen durchsuchen" autocomplete="off"></label>`); }
