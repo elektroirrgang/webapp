@@ -192,12 +192,12 @@ function awBelegText(L){ const b=awBelegung(L); if(!legE(L).length) return `${b.
 const awEinfuegen=()=>typeof AW!=="undefined"&&AW&&AW.nach!=null;
 function awPos(L){ const E=legE(L); return awEinfuegen()?Math.min(AW.nach,E.length-1):E.length-1; }
 function awKz(L,art){ const E=legE(L), p=awPos(L);
-  if(art==="rcd"){ if(!E.length) return {kz:"F 1.0",umbruch:false}; const neu=!awEinfuegen()&&awBelegung(L).frei<4; return {kz:legRcdKz(E,p,neu),umbruch:neu}; }
+  if(art==="rcd"){ if(!E.length) return {kz:"F 1.0",umbruch:false}; const neu=!awEinfuegen()&&awBelegung(L).frei<4&&!legStelle(L,null).statt; return {kz:legRcdKz(E,p,neu),umbruch:neu}; }
   const kz=legNaechsteKz(E,p); if(kz) return {kz,umbruch:false};
   return {kz:`F ${awBelegung(L).r}.${E.filter(e=>e.art!=="gr").length+1}`,umbruch:false}; }
 const awRcdVor=L=>{ const E=legE(L); for(let i=awPos(L);i>=0;i--){ if(E[i].art==="gr") return null; if(E[i].art==="rcd") return E[i]; } return null; };
 function awGeraetStart(opt){ const L=legAkt(); if(!L||L.fertig) return; const E=legE(L); opt=opt||{};
-  AW={typ:"geraet",nach:opt.nach!=null?opt.nach:null,tab:opt.tab||(E.some(e=>e.art==="rcd")?"ls":"reihe"),serie:(typeof META!=="undefined"&&META.lsSerie)||"",such:"",letzt:null,zuletzt:"",m:null,was:"",raum:"",bez:"",bezHand:false,mehr:false,
+  AW={typ:"geraet",nach:opt.nach!=null?opt.nach:null,statt:!!opt.statt,tab:opt.tab||(E.some(e=>e.art==="rcd")?"ls":"reihe"),serie:(typeof META!=="undefined"&&META.lsSerie)||"",such:"",letzt:null,zuletzt:"",m:null,was:"",raum:"",bez:"",bezHand:false,mehr:false,
     herst:(typeof META!=="undefined"&&META.awHerst)||"",gruppe:"",lim:60,sel:null,anz:1,busy:false};
   awKatalog(); }
 /* Einsetzen in der Arbeitsfläche am PC (legende.js): derselbe Zustand, aber in der rechten Leiste statt im Fenster */
@@ -207,7 +207,7 @@ function awPanelStart(L,nach,tab){ const E=legE(L);
 function awKatalog(){ if(AW&&AW.panel){ render(); setTimeout(awWahlZeigen,0); return; } const L=legAkt(); if(!L){ awZu(); return; } AW.m=null;
   $("#dlg").classList.add("aw");
   awRahmen({titel:L.titel||"Verteiler",unter:awBelegText(L),inhalt:`<div class="aw-such"><span class="aw-lupe">${icon("search")}</span><input id="awSuch" type="search" placeholder="${AW.tab==="kat"?"Hersteller, Gerät, Artikelnummer …":"B16, RCD, Typ A …"}" value="${esc(AW.such)}" autocomplete="off"></div>
-      ${awEinfuegen()?`<div class="aw-pos"><span>Wird eingesetzt nach <b>${esc((legE(L)[awPos(L)]||{}).kz||"")}</b></span><button type="button" class="btn-text" data-act="awFrei">Ohne Produkt eintragen</button></div>`:""}
+      ${awEinfuegen()?`<div class="aw-pos"><span>${AW.statt?"Wird auf dem Leerplatz eingesetzt":`Wird eingesetzt nach <b>${esc((legE(L)[awPos(L)]||{}).kz||"")}</b>`}</span><button type="button" class="btn-text" data-act="awFrei">Ohne Produkt eintragen</button></div>`:""}
       ${awBelegtLeiste(L)}
       <div class="aw-tabs" role="group">${AW_TABS.filter(([k])=>!(awEinfuegen()&&k==="reihe")).map(([k,t])=>`<button type="button" data-act="awTab" data-v="${k}" aria-pressed="${AW.tab===k}">${t}</button>`).join("")}</div>
       <div id="awFilter">${awFilterHtml()}</div><div id="awGrid">${awGrid()}</div>`,
@@ -297,10 +297,12 @@ function awReiheGeraete(L){ const se=awSerieStd(L), G=awGeraete(), schn=se==="ic
   const rcd=(se==="hsch"&&G.find(m=>matTech(m).art==="rcd"&&+matTech(m).in===40&&/^CDA/.test(matHnr(m.herstellerNr))))
     ||G.find(m=>{ const t=matTech(m); return t.art==="rcd"&&+t.in===40&&(schn?m.hersteller==="Schneider Electric":m.hersteller==="Hager")&&!(se!=="hsch"&&/^CDA/.test(matHnr(m.herstellerNr))); })||G.find(m=>matTech(m).art==="rcd");
   return {ls,rcd}; }
-function awReihe(k){ const L=legAkt(), V=AW_REIHEN.find(x=>x[0]===k); if(!L||!V) return; const E=legE(L), {ls,rcd}=awReiheGeraete(L); let erst="", letzt="";
+function awReihe(k){ const L=legAkt(), V=AW_REIHEN.find(x=>x[0]===k); if(!L||!V) return; const {ls,rcd}=awReiheGeraete(L); let erst="", letzt="";
+  const ersatz=legLeereReiheWeg(L), E=legE(L), ab=E.length;
   V[3].forEach(([a,n])=>{ if(a==="rcd"&&rcd){ const t=matTech(rcd), kz=awKz(L,"rcd"); E.push({id:uid(),art:"rcd",kz:kz.kz,bez:"Fehlerstromschutzschalter",schutz:awSchutz(t),pole:1,te:t.te,mat:matHnr(rcd.herstellerNr),...(kz.umbruch?{umbruch:true}:{})}); erst=erst||kz.kz; letzt=kz.kz; }
     if(a==="ls"&&ls){ const t=matTech(ls); for(let i=0;i<n;i++){ const kz=awKz(L,"sk"); E.push({id:uid(),art:"sk",kz:kz.kz,bez:"?",schutz:awSchutz(t),pole:1,te:t.te,mat:matHnr(ls.herstellerNr)}); erst=erst||kz.kz; letzt=kz.kz; } }
     if(a==="kl") E.push({id:uid(),art:"kl",farbe:n,kz:"",bez:n==="pe"?"PE 14-S":"N 14-S",schutz:"",pole:1,te:1}); });
+  if(ersatz&&ab>0&&E[ab]) E[ab].umbruch=true;
   legSpeichern(L); render(); AW.zuletzt=`Reihe eingesetzt: ${erst}${letzt&&letzt!==erst?" bis "+letzt:""}`; AW.tab="reihe"; awKatalog(); }
 /* Serie der Automaten: Hager QuickConnect / Schraube, Schneider iC60 / Resi9 – wird je Gerät gemerkt */
 function awSerieChips(){ if((AW.tab!=="ls"&&AW.tab!=="reihe")||AW.such.trim()) return ""; if(AW.serie==null) AW.serie=(META.lsSerie||"");
@@ -326,7 +328,9 @@ function awGrid(){ if(AW.tab==="kat") return awKatGrid(); const q=AW.such.trim()
   if(!A.length) return `<p class="aw-leer">${AW.herst?`In unserer Materialliste steht hier nichts von ${esc(awHerstKurz(AW.herst))}. Im Tab „Katalog“ stehen alle Geräte des Herstellers.`:"Nichts gefunden. Unter „Sonstiges“ lässt sich ein Gerät frei eintragen."}</p>`;
   return `<div class="aw-grid">${A.map(({m,t,hnr})=>`<button type="button" class="aw-g${awIstSel("mat",hnr)?" an":""}" data-act="awSel" data-k="mat" data-v="${esc(hnr)}">${awMatBild(m,t)}<b>${esc(awName(t))}</b><small>${esc(awUnter(m))}</small>${hnr===AW.letzt&&!awIstSel("mat",hnr)?`<span class="aw-nochmal">Nochmal</span>`:""}${awAnzBadge(L,hnr)}${awSelBadge("mat",hnr)}</button>`).join("")}</div>`; }
 function awEinsetzen(e){ const L=legAkt(); if(!L) return; const E=legE(L); if(AW&&AW.panel&&typeof LEG_WS!=="undefined") LEG_WS.id=e.id;
-  if(awEinfuegen()&&AW.nach<E.length-1){ E.splice(AW.nach+1,0,e); AW.nach++; } else { E.push(e); if(awEinfuegen()) AW.nach=E.length-1; }
+  /* Leerplätze weichen dem neuen Gerät (legStelle/legPlatzNehmen in vt-konfig.js) */
+  const ein=awEinfuegen(), S=e.umbruch||e.art==="res"&&!ein?{i:E.length,statt:false,row:new Set()}:legStelle(L,ein?{nach:AW.nach,statt:AW.statt}:null);
+  E.splice(S.i,0,e); if(S.row.size) legPlatzNehmen(L,S.i,1,S.row,S.statt&&e.art!=="res"); if(ein){ AW.nach=E.indexOf(e); AW.statt=false; }
   legSpeichern(L); render(); }
 function awGeraetWahl(hnr,anz){ const L=legAkt(), m=awGeraete().find(x=>matHnr(x.herstellerNr)===hnr); if(!L||!m) return; const t=matTech(m), n=Math.max(1,anz|0||1); let erst="", letzt="";
   if(t.art==="ge"){ for(let i=0;i<n;i++){ const E=legE(L), z=E.filter(e=>e.art==="ge"&&new RegExp("^"+t.kb+"\\s*\\d").test(e.kz||"")).length, kz=`${t.kb}${z+1}`;
