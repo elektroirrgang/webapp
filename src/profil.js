@@ -431,7 +431,7 @@ function txtBeimSchliessen(){ const d=document.getElementById("dlg"); if(!d||d._
 let SP_STAND=null;
 function abgleichView(){
   const q=(META.sync)||{}, NAMEN={kunden:"Kunden",standorte:"Standorte",ladeparks:"Ladeparks",pruefungen:"Prüfungen",katalog:"Katalog",geraete:"Messgeräte",profile:"Profile",dateien:"Dokumente und Fotos (Einträge)",protokolle:"PDF-Einträge",einstellungen:"Einstellungen",
-    baustellen:"Baustellen",eintraege:"Tagesstände",material:"Material",anforderungen:"Materialanforderungen",notizen:"Notizen",vorgaenge:"Aufträge",gebaeude:"Gebäude",echecks:"E-Checks",betriebsmittel:"Betriebsmittel"};
+    baustellen:"Baustellen",eintraege:"Tagesstände",material:"Material",anforderungen:"Materialanforderungen",notizen:"Notizen",vorgaenge:"Aufträge",gebaeude:"Gebäude",echecks:"E-Checks",betriebsmittel:"Betriebsmittel",kverlauf:"Kundenverlauf"};
   const W=[]; for(const k of Object.keys(DB)){ if(!(DB[k] instanceof Map)) continue; const n=[...DB[k].values()].filter(r=>r&&r._dirty&&!r.demo).length; if(n) W.push([NAMEN[k]||k,n]); }
   [["PDFs",q.protQueue],["Dateien",q.dateiQueue],["Fotos",q.fotoQueue]].forEach(([t,L])=>{ if(L&&L.length) W.push([t+" (hochladen)",L.length]); });
   const z=(t,v)=>`<div class="bb-ez"><small>${esc(t)}</small><span>${esc(v)}</span></div>`, t=q.last?new Date(q.last).toLocaleString("de-DE"):"noch nie";

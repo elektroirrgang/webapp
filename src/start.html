@@ -1458,7 +1458,7 @@ async function gj(path,opt){ const r=await g(path,opt); if(!r.ok) throw Object.a
    Ist die Adresse ein Freigabe-Link oder fehlt eine Bibliothek, landet alles im freigegebenen Ordner (wie früher). */
 const BIB={kunden:"Kundendaten",standorte:"Kundendaten",profile:"Kundendaten",einstellungen:"Kundendaten",dateien:"Kundendaten",vorgaenge:"Kundendaten",protokolle:"Kundendaten",
   ladeparks:"Prüfprotokolle",pruefungen:"Prüfprotokolle",katalog:"Prüfprotokolle",pdf:"Prüfprotokolle",geraete:"Prüfprotokolle",
-  baustellen:"Baustellen",eintraege:"Baustellen",anforderungen:"Baustellen",material:"Baustellen",notizen:"Baustellen",fotos:"Kundendaten",gebaeude:"Prüfprotokolle",echecks:"Prüfprotokolle",handbuch:"Kundendaten",normen:"Kundendaten",bfristen:"Kundendaten",anlagen:"Kundendaten",wuensche:"Kundendaten",termine:"Kundendaten"};
+  baustellen:"Baustellen",eintraege:"Baustellen",anforderungen:"Baustellen",material:"Baustellen",notizen:"Baustellen",fotos:"Kundendaten",gebaeude:"Prüfprotokolle",echecks:"Prüfprotokolle",handbuch:"Kundendaten",normen:"Kundendaten",bfristen:"Kundendaten",anlagen:"Kundendaten",wuensche:"Kundendaten",termine:"Kundendaten",kverlauf:"Kundendaten"};
 async function syncRoot(){
   if(SY.drive) return;
   const c=META.sync.root;
@@ -1736,7 +1736,7 @@ const pill=(r,t)=>`<span class="pill ${r}">${esc(plGross(t??RES_TXT[r]))}</span>
 
 const TH_KEY="evse_theme";
 const RES_TXT={ok:"fertig",bad:"Mängel",open:"offen",wip:"in Arbeit"};
-const KINDS=["kunden","standorte","ladeparks","pruefungen","baustellen","eintraege","einstellungen","dateien","vorgaenge","geraete","anforderungen","profile","protokolle","gebaeude","anlagen","wuensche","termine","echecks","handbuch","bfristen","normen"];
+const KINDS=["kunden","standorte","ladeparks","pruefungen","baustellen","eintraege","einstellungen","dateien","vorgaenge","geraete","anforderungen","profile","protokolle","gebaeude","anlagen","wuensche","termine","echecks","handbuch","bfristen","normen","kverlauf"];
 const EVSE_KINDS=["kunden","standorte","ladeparks","pruefungen"], BAU_KINDS=["baustellen","eintraege","anforderungen"];
 const DB=Object.fromEntries(KINDS.map(k=>[k,new Map()]));
 let META={profil:{name:""},sync:{}};
@@ -1759,7 +1759,7 @@ function dbPut(kind,rec){ DB[kind].set(rec.id,rec); const db=dbOf(kind); if(!db)
   if(kind==="einstellungen") einstSetzen(live("einstellungen")); }
 function metaSave(){ if(aDB) try{ aDB.transaction("meta","readwrite").objectStore("meta").put(META,"meta"); }catch(e){} }
 async function dataLoad(){
-  try{ kDB=await openStores("evse_daten",[...EVSE_KINDS,"katalog"],true); bDB=await openStores("baustelle_daten",BAU_KINDS,true); aDB=await openStores("irrgang_apps",["einstellungen","dateien","vorgaenge","geraete","profile","protokolle","gebaeude","anlagen","wuensche","termine","echecks","handbuch","bfristen","normen"],true);
+  try{ kDB=await openStores("evse_daten",[...EVSE_KINDS,"katalog"],true); bDB=await openStores("baustelle_daten",BAU_KINDS,true); aDB=await openStores("irrgang_apps",["einstellungen","dateien","vorgaenge","geraete","profile","protokolle","gebaeude","anlagen","wuensche","termine","echecks","handbuch","bfristen","normen","kverlauf"],true);
     for(const k of KINDS){ (await idbReq(dbOf(k).transaction(k).objectStore(k).getAll())).forEach(r=>DB[k].set(r.id,r)); }
     const m=await idbReq(aDB.transaction("meta").objectStore("meta").get("meta")); if(m) META=Object.assign(META,m);
   }catch(e){ kDB=bDB=aDB=null; toast("Gerätespeicher nicht verfügbar – Daten nur bis zum Schließen"); }
@@ -1818,6 +1818,7 @@ const ENTWICKLUNG=[
   {t:"Baustelle",st:"wip",s:"Im Test",d:"Tagesstände, offene Punkte, Notizen, Material, Fotos und Berichte als PDF."},
   {t:"Kundenordner und Bibliothek",st:"wip",s:"Im Test",d:"Jeder Kunde hat einen Ordner in SharePoint (Angebote, Pläne, Prüfprotokolle, Berichte, Fotos, Datenblätter, Schriftverkehr). Die Bibliothek zeigt ihn in allen Apps, auch was das Büro direkt ablegt."},
   {t:"Konto und Einstellungen",st:"wip",s:"Im Test",d:"In allen Apps gleich: Abgleich mit Anzeige am Profilbild, Konto, Startseite, Textgröße, Speicher und Backup."},
+  {t:"Kontakte und Kundenverlauf (CRM)",st:"wip",s:"Im Aufbau",d:"Kunden und Kontakte in einer Liste. Beim Kunden: Anrufe und Notizen, Aufträge, Prüfungen und Dokumente als Verlauf, Erinnerungen mit Zuständigem. Offen: Merkmale zum Filtern."},
   {t:"Aufträge",st:"wip",s:"Im Test",d:"Vom Anruf bis zur Erledigung: Anfrage, Auftrag, Termin, erledigt. Die Anfrage stellt jeder, den Auftrag erteilt das Büro (mit SCC-Auftragsnummer)."},
   {t:"Gebäudetechnik",st:"wip",s:"Im Test",d:"Installation, Verteiler, Geräte, Netzwerk und KNX mit PDF-Protokollen. Offen: Messwerte direkt aus dem Messgerät übernehmen."},
   {t:"Betriebshandbuch",st:"wip",s:"Im Test",d:"Wie wir arbeiten – in Kapiteln, mit Schaubildern. Artikel gelten erst nach Freigabe durch den Chef, Kollegen können Änderungen vorschlagen."},
@@ -1825,7 +1826,7 @@ const ENTWICKLUNG=[
   {t:"Pläne",st:"wip",s:"Im Aufbau",d:"In der Gebäudetechnik: Verteilerpläne, Gebäudepläne, KNX-Planung, Lichtplanung und hydraulischer Abgleich. Offen: Verteilerplan wie hagerCAD und PDF-Import aus hagerCAD."},
   {t:"Produkte",st:"wip",s:"Im Aufbau",d:"Gemeinsame Produktdatenbank für alle Apps: Sortimente mit Herstellern, Datenblättern und Bildern."},
   {t:"Anbindung an SCC-CONTROL",st:"open",s:"In Planung",d:"Ziel: Kunden und Aufträge aus SCC übernehmen, statt sie doppelt zu pflegen. Wird mit dem Chef und einem IT-Dienstleister besprochen."}];
-const ENTW_STAND="16.12.2026"; /* bei neuen Bereichen ENTWICKLUNG und dieses Datum mitziehen */
+const ENTW_STAND="17.12.2026"; /* bei neuen Bereichen ENTWICKLUNG und dieses Datum mitziehen */
 const TOPDEST_ALLE=[["start","Start","home"],["auftraege","Aufträge","board"],["kalender","Kalender","kal"],["uebersicht","Statistik","chart"],["kunden","Kontakte","firma"],["geraete","Messgeräte","geraet"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"],["hb","Handbuch","hbuch"],["nr","Normen & Vorschriften","normen"]];
 /* Handy (schmaler als iPad): nur vier Tabs – Statistik und Messgeräte sind dort Karten auf der Startseite */
 const HANDY_WEG=["uebersicht","geraete","kalender"], istHandy=()=>!WIDE.matches;

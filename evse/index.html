@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="EVSE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.598">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.599">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -5147,6 +5147,30 @@ img.kd-logo{width:22px;height:22px;border-radius:50%;object-fit:cover;display:bl
 /* Kunden · Kontakte */
 .kdk-z .kdk-tel{width:40px;height:40px;flex:none}
 .kt-leer .ic{width:40px;height:40px}
+/* Verlauf und Erinnerungen beim Kunden (CRM, Max 17.12.2026) */
+.kv-erin-w{display:flex;flex-direction:column;gap:8px;margin:16px 0 4px}
+.kv-erin{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:22px;background:color-mix(in srgb,#F2B705 16%,var(--surface));cursor:pointer;color:var(--on-surface)}
+.kv-erin-s{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,#F2B705 45%,var(--surface));color:#3a2c00}
+.kv-erin.faellig .kv-erin-s{background:#F2B705}.kv-erin-s .ic{width:20px;height:20px}
+.kv-erin-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.kv-erin-t b{font-size:15px;font-weight:700}
+.kv-erin-t span{font-size:13px;color:var(--on-sv);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.kv-erl{flex:none;border:0;border-radius:18px;padding:8px 13px;font:inherit;font-size:13px;font-weight:600;background:var(--surface);color:var(--on-surface);cursor:pointer}
+.kv-w{flex:none;align-self:flex-start;margin:3px 0 0 auto;font-size:12px;color:var(--on-sv);white-space:nowrap}
+.kv-er{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:12px;font-weight:600;color:#8a6200}.kv-er .ic{width:14px;height:14px}
+.kv-grp .kv-r,.kvb .kv-r{min-height:60px;padding-top:11px;padding-bottom:11px;text-decoration:none;color:var(--on-surface);gap:12px;align-items:center;text-align:left}
+.kv-grp .ios-pn,.kvb .ios-pn{flex:1;min-width:0;display:flex;flex-direction:column}
+.kv-grp .ios-pn b,.kvb .ios-pn b{font-weight:600;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kv-grp .ios-pn small,.kvb .ios-pn small{font-size:13px;color:var(--on-sv);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-top:2px}
+.kv-fuss{justify-content:space-between;min-height:50px}
+.kv-neu,.kv-alle{display:inline-flex;align-items:center;gap:8px;border:0;background:none;font:inherit;cursor:pointer;padding:0}
+.kv-neu{color:var(--primary);font-weight:600;font-size:15.5px}.kv-neu .ic{width:22px;height:22px}
+.kv-alle{color:var(--on-sv);font-size:15px}.kv-alle .ic{width:18px;height:18px;opacity:.6}
+.kv-knoepfe{display:flex;gap:8px;margin:6px 0 16px}.kv-knoepfe .btn-text{display:inline-flex;align-items:center;gap:6px}.kv-knoepfe .ic{width:18px;height:18px}
+.kv-li .s{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.kvb .kv-chips{margin:0 0 4px;display:flex;flex-wrap:wrap;gap:8px}
+.kvb .kv-tag{margin:14px 6px 6px;font-size:13px;font-weight:600;color:var(--on-sv)}
+.kvb .kdb-leer{margin:12px 6px;font-size:14px;color:var(--on-sv)}
+#dlg .bl-ok.kv-plus{background:color-mix(in srgb,#7f7f7f 16%,var(--surface,#131314))!important;color:var(--on-surface)!important}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
@@ -8227,7 +8251,7 @@ const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen
 /* V3: „Fällig“ steht nicht in der Leiste (über die Start-Kacheln) – deshalb auch nicht in „Reihenfolge der Leiste“ / „Start mit“ */
 const topdest=()=>TOPDEST.filter(d=>d[0]!=="faellig"&&((d[0]!=="katalog"&&d[0]!=="produkte")||DESK.matches));
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
-const APP_VERSION="1.97.598 · 17.12.2026";
+const APP_VERSION="1.97.599 · 17.12.2026";
 const EDITOR=["projekt","saeulen","saeule","abschluss"];
 const KIND_ICON={kunden:"firma",standorte:"ort",ladeparks:"ev"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort",ladeparks:"Ladepark"};
@@ -11676,7 +11700,7 @@ function txtBeimSchliessen(){ const d=document.getElementById("dlg"); if(!d||d._
 let SP_STAND=null;
 function abgleichView(){
   const q=(META.sync)||{}, NAMEN={kunden:"Kunden",standorte:"Standorte",ladeparks:"Ladeparks",pruefungen:"Prüfungen",katalog:"Katalog",geraete:"Messgeräte",profile:"Profile",dateien:"Dokumente und Fotos (Einträge)",protokolle:"PDF-Einträge",einstellungen:"Einstellungen",
-    baustellen:"Baustellen",eintraege:"Tagesstände",material:"Material",anforderungen:"Materialanforderungen",notizen:"Notizen",vorgaenge:"Aufträge",gebaeude:"Gebäude",echecks:"E-Checks",betriebsmittel:"Betriebsmittel"};
+    baustellen:"Baustellen",eintraege:"Tagesstände",material:"Material",anforderungen:"Materialanforderungen",notizen:"Notizen",vorgaenge:"Aufträge",gebaeude:"Gebäude",echecks:"E-Checks",betriebsmittel:"Betriebsmittel",kverlauf:"Kundenverlauf"};
   const W=[]; for(const k of Object.keys(DB)){ if(!(DB[k] instanceof Map)) continue; const n=[...DB[k].values()].filter(r=>r&&r._dirty&&!r.demo).length; if(n) W.push([NAMEN[k]||k,n]); }
   [["PDFs",q.protQueue],["Dateien",q.dateiQueue],["Fotos",q.fotoQueue]].forEach(([t,L])=>{ if(L&&L.length) W.push([t+" (hochladen)",L.length]); });
   const z=(t,v)=>`<div class="bb-ez"><small>${esc(t)}</small><span>${esc(v)}</span></div>`, t=q.last?new Date(q.last).toLocaleString("de-DE"):"noch nie";
@@ -12992,6 +13016,10 @@ function meldungenRoh(){
     if(typeof istEntwickler==="function"&&istEntwickler()&&!mlIch(w.von)&&(w.created||0)>=ab) P("wu:"+w.id,w.created,w.von,w.art==="fehler"?"hat einen Fehler gemeldet":w.art==="lob"?"hat Lob dagelassen":"hat einen Wunsch eingetragen",w.titel||"",go);
     if(mlIch(w.von)&&w.statusVon&&!mlIch(w.statusVon)&&(w.statusAm||0)>=ab){ const st={neu:"Neu",geplant:"Geplant",arbeit:"In Arbeit",fertig:"Umgesetzt",nein:"Abgelehnt"}[w.status||"neu"];
       P("wus:"+w.id+":"+w.statusAm,w.statusAm,w.statusVon,"hat deinen Eintrag beantwortet",`${w.titel||""} – ${st}${w.antwort?`: ${w.antwort}`:""}`,go); } });
+  /* Erinnerungen am Kunden (CRM): am Tag X beim Zuständigen in der Glocke, bis sie erledigt ist */
+  { const hT=(d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`)(new Date());
+    alle("kverlauf").filter(e=>e.erin&&e.erin.am&&!e.erin.erledigt&&e.erin.am<=hT&&mlIch(e.erin.wer)).forEach(e=>{ const k=DB.kunden&&DB.kunden.get(e.kundeId);
+      P("ke:"+e.id+":"+e.erin.am,new Date(e.erin.am+"T08:00:00").getTime(),e.createdBy,`Erinnerung: ${k?k.name:"Kunde"}`,mlKurz(e.text||"Melden",90),{v:"kunde",id:e.kundeId}); }); }
   alle("notizen").filter(n=>!mlIch(n.createdBy)&&(n.sicht==="firma"||(n.sicht==="personen"&&(n.personen||[]).map(x=>String(x).toLowerCase()).includes(String(ME.mail).toLowerCase())))&&(n.updated||0)>=ab)
     .forEach(n=>P("no:"+n.id,n.updated,n.createdBy,"hat eine Notiz geteilt",n.titel||"Notiz",{v:"notizen"}));
   return L;
@@ -14595,7 +14623,8 @@ function kdOrteBlock(k,ss){ return kdKopf(kdOrteTitel(k),kdDarf(k)&&"newStandort
   +((typeof hsZeile==="function"?hsZeile(k):"")||ss.length?`<div class="list">${typeof hsZeile==="function"?hsZeile(k):""}${ss.map(s=>locItem("standorte",s)).join("")}</div>`:`<p class="meta">${esc(kdKeinOrt(k)||"Nur nötig, wenn der Kunde mehrere Adressen hat (z. B. Werk und Lager).")}</p>`); }
 function kdSeite(r,kind,block){ const ss=kind==="kunden"?standorteVon(r.id):[];
   if(kdIos()&&(kind==="kunden"||kind==="standorte")) return kdSeiteIOS(r,kind,block,ss);
-  return `<div class="narrow kd-seite">${kdOben(r,kind,ss)}${kontakteView(kind,r)}${block||""}${kind==="kunden"?kdOrteBlock(r,ss):""}${ablageView(kind,r)}</div>`; }
+  const kv=kind==="kunden"&&typeof kvAbschnitt==="function";   /* Erinnerungen oben, Verlauf ganz unten (CRM, Max 17.12.2026) */
+  return `<div class="narrow kd-seite">${kdOben(r,kind,ss)}${kv?kvErinKarte(r):""}${kontakteView(kind,r)}${block||""}${kind==="kunden"?kdOrteBlock(r,ss):""}${ablageView(kind,r)}${kv?kvAbschnitt(r,false):""}</div>`; }
 /* Eheleute (Max 16.12.2026): beide Vornamen, zweiter Nachname nur, wenn er anders ist (vorname2, nachname2) */
 const KD_ANREDE=[["herr","Herr"],["frau","Frau"],["eheleute","Eheleute"],["","Ohne"]];
 const kdAnrede=k=>({herr:"Herr",frau:"Frau",eheleute:"Eheleute"})[k&&k.anrede]||"";
@@ -15114,11 +15143,13 @@ function kdSeiteIOS(r,kind,block,ss){ const T=kind==="kunden"?telefoneVon(r):(r.
   return `<div class="narrow kd-seite kdi">
     <div class="kdi-kopf">${kdDarf(r)?`<button type="button" class="kdi-sym${r.logo?" logo":""}" data-act="kdLogo" data-kind="${kind}" data-id="${id}" aria-label="Logo">`:`<span class="kdi-sym${r.logo?" logo":""}">`}${r.logo?`<img src="${esc(r.logo)}" alt="">`:(kind==="kunden"?kdSym(r):icon("firma"))}${kdDarf(r)?`<span class="pf-cam">${icon("cam")}</span></button>`:"</span>"}<h2>${esc(r.name||"Ohne Namen")}</h2>${art?`<p>${esc(art)}</p>`:""}${kdDarf(r)?`<button type="button" class="kdi-mehr" data-act="editLoc" aria-label="Bearbeiten" title="Bearbeiten">${icon("edit")}</button>`:""}</div>
     <div class="kdi-akt">${akt}</div>
+    ${kind==="kunden"&&typeof kvErinKarte==="function"?kvErinKarte(r):""}
     ${kontakt?`<p class="sup ios-k">Kontakt</p><div class="ios-grp">${kontakt}</div>`:""}
     ${!adr&&kdArt(r)==="kontakt"?"":`<p class="sup ios-k">Adresse</p><div class="ios-grp kdi-adr">${adr?`<div class="kdi-map">${karteView(r,ss)}<a class="kdi-map-auf" href="${esc(route||mapsHref(adr))}" target="_blank" rel="noopener" aria-label="In Karten öffnen"></a></div>`:""}${adr?`<a class="ios-r kdi-z" href="${esc(mapsHref(adr))}" target="_blank" rel="noopener"><span class="ios-pn"><b>${esc(adr)}</b></span>${chev}</a>`:`<div class="ios-r"><span class="ios-pn"><b class="leer">Keine Adresse hinterlegt</b></span></div>`}${park?`<div class="kdi-park">${park}</div>`:""}</div>`}
     ${kdKontakteIOS(kind,r)}
     <p class="sup ios-k">Bereiche</p><div class="ios-grp">${ber}</div>
     ${r.notiz||kdDarf(r)?`<p class="sup ios-k">Notiz</p><div class="ios-grp kdi-notiz"${kdDarf(r)?` role="button" tabindex="0" data-act="kdNotiz" data-kind="${kind}" data-id="${id}"`:""}>${r.notiz?`<p>${esc(r.notiz)}</p>`:`<p class="leer">Notiz hinzufügen – z. B. Schlüssel, Zufahrt, Besonderheiten</p>`}</div>${r.notiz&&(r.notizVon||r.updatedBy)?`<p class="sup ios-fuss">${esc(persKurz((r.notizVon||r.updatedBy).mail,(r.notizVon||r.updatedBy).name))} · ${esc(wann(r.notizAt||r.updated))}</p>`:""}`:""}
+    ${kind==="kunden"&&typeof kvAbschnitt==="function"?kvAbschnitt(r,true):""}
   </div>`; }
 function kdTeilHtml(r,kind,ss,t){
   if(t==="anlagen") return kind==="kunden"?(typeof anKarteKunde==="function"&&(kdArt(r)!=="privat"||(typeof anMaschinen==="function"&&anMaschinen("k:"+r.id).length))?anKarteKunde(r):""):(typeof anKarte==="function"?anKarte(r.id):"");
