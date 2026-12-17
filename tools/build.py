@@ -3,6 +3,18 @@ import base64, datetime, json, pathlib, shutil, subprocess
 root = pathlib.Path(__file__).resolve().parent.parent
 import sys as _sys; _sys.path.insert(0, str(root / "tools")); import elio_css as _elio_css
 import re
+def _neu_in_app():
+    """docs/neu.md: Zeilen „- Version · Datum · Text“ → Liste für „Neu in der App“ (Max 17.12.2026)"""
+    p = root / "docs/neu.md"
+    if not p.exists():
+        return []
+    L = []
+    for z in p.read_text(encoding="utf-8").splitlines():
+        if z.startswith("- ") and z.count(" · ") >= 2:
+            v, d, t = z[2:].split(" · ", 2)
+            L.append({"v": v.strip(), "d": d.strip(), "t": t.strip()})
+    return L[:60]
+
 def _elio_js():   # Elio: Stil aus src/elio/{gemeinsam,mobil,desktop}.css einsetzen (Max 11.12.2026: Desktop und Mobil getrennt)
     t = (root / "src/elio.js").read_text(encoding="utf-8")
     assert "/*ELIO_CSS*/" in t
@@ -145,7 +157,10 @@ def baue(quelle, ziel, icon):
     html = html.replace("/*BLATT*/", (root / "src/blatt.js").read_text(encoding="utf-8"))
     html = html.replace("/*FELDER*/", (root / "src/blatt.css").read_text(encoding="utf-8") + "\n" + (root / "src/farbwahl.css").read_text(encoding="utf-8") + "\n" + (root / "src/datumwahl.css").read_text(encoding="utf-8") + "\n" + (root / "src/felder.css").read_text(encoding="utf-8") + "\n" + (root / "src/geraetekatalog.css").read_text(encoding="utf-8") + "\n" + (root / "src/plaene.css").read_text(encoding="utf-8") + "\n" + (root / "src/hydraulik.css").read_text(encoding="utf-8") + "\n" + (root / "src/produkte.css").read_text(encoding="utf-8") + ("\n" + (root / "src/dateisymbole.css").read_text(encoding="utf-8") if quelle == "src/start.html" else ""))
     html = html.replace("/*KOPF*/", (root / "src/kopf.js").read_text(encoding="utf-8").replace("/*BILDER*/{}", json.dumps(BILDER, ensure_ascii=False)))
-    html = html.replace("/*PROFIL*/", (root / "src/profil.js").read_text(encoding="utf-8") + "\n" + (root / "src/wuensche.js").read_text(encoding="utf-8"))
+    html = html.replace("/*PROFIL*/", (root / "src/profil.js").read_text(encoding="utf-8").replace("/*NEU_IN_APP*/[]", json.dumps(_neu_in_app(), ensure_ascii=False)) + "\n" + (root / "src/wuensche.js").read_text(encoding="utf-8"))
+    if _neu_in_app():   # „Wie weit sind die Apps?“: Stand = Datum der neuesten Zeile in docs/neu.md
+        import re as _re0
+        html = _re0.sub(r'const ENTW_STAND="[^"]*";', 'const ENTW_STAND="' + _neu_in_app()[0]["d"] + '";', html)
     html = html.replace("/*ANFORDERUNG*/", (root / "src/anforderung.js").read_text(encoding="utf-8") + "\n" + (root / "src/labor.js").read_text(encoding="utf-8") + "\n" + (root / "src/nfc-diag.js").read_text(encoding="utf-8") + ("\n" + (root / "src/dateisymbole.js").read_text(encoding="utf-8") if quelle == "src/start.html" else ""))   # Datei-Symbole (Entwicklerseite) nur in der Übersicht
     html = html.replace("/*ABGLEICH*/", (root / "src/abgleich.js").read_text(encoding="utf-8"))
     html = html.replace("/*ANSCHLUSS*/", (root / "src/anschluss.js").read_text(encoding="utf-8").replace("/*MFTSVG*/\"\"", json.dumps((root / "src/geraete/pruefgeraet.svg").read_text(encoding="utf-8"), ensure_ascii=False)).replace("/*FEVSVG*/\"\"", json.dumps((root / "src/geraete/fev300.svg").read_text(encoding="utf-8"), ensure_ascii=False)))
