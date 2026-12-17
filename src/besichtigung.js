@@ -150,7 +150,7 @@ document.addEventListener("click",e=>{
   if(a==="besPkSave"){ besPunkteSichern(b); return; }
   if(a==="besNach"){ besEingaben(); BES_NACH={b:b.id,id:el.dataset.id}; document.getElementById("besNachIn").click(); return; }
   if(a==="besNachWeg"){ const s=besSt(b).find(x=>x.id===el.dataset.id), f=el.dataset.f; closeOverlays(); if(!s) return; s.nach=(s.nach||[]).filter(x=>x!==f); fotoDel([f]); besSpeichern(b); besNeuRender(); return; }
-  if(a==="besMat"){ const L=besPk(b).filter(p=>!p.ok).map(p=>p.t); anfDialog(b.id); const t=$("#dlg").querySelector('[data-f="pos"]'); if(t){ t.value=L.join("\n"); t.closest(".tf")&&t.closest(".tf").classList.add("fl"); } return; }
+  if(a==="besMat"){ const L=besPk(b).filter(p=>!p.ok).map(p=>p.t); anfDialog(b.id); if(typeof ANF_E!=="undefined"&&ANF_E&&typeof anfZeilenDazu==="function"){ anfZeilenDazu(L.join("\n")); return; } const t=$("#dlg").querySelector('[data-f="pos"]'); if(t){ t.value=L.join("\n"); t.closest(".tf")&&t.closest(".tf").classList.add("fl"); } return; }
   if(a==="besAuftrag"){ dialog("Auftrag verknüpfen",`<div class="fg1">${tf("nr","Auftragsnummer (SCC)",b.auftragsnr||"",{form:true,ph:"z. B. A-26131"})}</div><p class="meta">Steht der Auftrag noch nicht, bleibt die Besichtigung einfach ohne Nummer – sie geht dadurch nicht verloren.</p>`,
       `<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="besAuftragOk">Speichern</button>`); return; }
   if(a==="besAuftragOk"){ const v=(formVals().nr||"").trim(); closeOverlays(); if(!v) return; b.auftragsnr=v; if(b.status==="besichtigung") b.status="aktiv"; saveRec("baustellen",b); besNeuRender(); toast(`Mit Auftrag ${v} verknüpft`); return; }
