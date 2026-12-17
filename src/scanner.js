@@ -39,7 +39,7 @@ const scZuord=()=>!!(SC&&(SC.opt.treffer||SC.opt.aktion));
 function scListe(){ if(!SC) return; const box=SC.el.querySelector("#scListe"); if(!box) return;
   const f=SC.filter, L=scZuletzt().map(x=>{ let T=null; try{ T=scSuche(x.c); }catch(e){} if(!T||T.ic==="neu"||/^Aufkleber /.test(T.titel)) T={titel:x.titel,sub:x.sub,ic:x.ic}; return {...x,...T}; })
     .filter(x=>f==="alles"||x.ic===f);
-  box.innerHTML=L.length?`<div class="sc-lbl">${SC.el.classList.contains("sc-pc")?"Zuletzt geöffnet":"Zuletzt gescannt"}</div>${L.map(x=>`<button type="button" class="sc-li" data-sc="alt" data-c="${esc(x.c)}"><span class="sc-av">${scSvg(SC_IC[x.ic]&&x.ic!=="neu"?x.ic:"vt")}</span><span class="sc-kt"><b>${esc(x.titel||scZeig(x.c))}</b><small>${esc([x.sub,scWann(x.t)].filter(Boolean).join(" · "))}</small></span></button>`).join("")}`
+  box.innerHTML=L.length?`<div class="sc-lbl">${SC.el.classList.contains("sc-pc")?"Zuletzt geöffnet":"Zuletzt gescannt"}</div><div class="sc-gr">${L.map(x=>`<button type="button" class="sc-li" data-sc="alt" data-c="${esc(x.c)}"><span class="sc-av">${scSvg(SC_IC[x.ic]&&x.ic!=="neu"?x.ic:"vt")}</span><span class="sc-kt"><b>${esc(x.titel||scZeig(x.c))}</b><small>${esc([x.sub,scWann(x.t)].filter(Boolean).join(" · "))}</small></span></button>`).join("")}</div>`
     :`<p class="sc-leer">${f==="alles"?(SC.el.classList.contains("sc-pc")?"Hier erscheinen die zuletzt geöffneten Anlagen.":"Hier erscheinen die zuletzt gescannten Aufkleber."):f==="schrank"?"Noch kein Netzwerkschrank gescannt.":f==="wb"?"Noch keine Wallbox gescannt.":"Noch kein Verteiler gescannt."}</p>`; }
 function scZu(){ if(!SC) return; clearTimeout(SC.autoT); if(window.visualViewport){ visualViewport.removeEventListener("resize",scLage); visualViewport.removeEventListener("scroll",scLage); } removeEventListener("resize",scLage); document.removeEventListener("visibilitychange",scLage); const cam=SC; SC=null; cam.aus=true; try{ const b=cam.el.querySelector(".sc-bild"); if(b&&b.src) URL.revokeObjectURL(b.src); }catch(e){} try{ cam.st&&cam.st.getTracks().forEach(t=>t.stop()); }catch(e){}
   removeEventListener("keydown",scTaste); document.body.classList.remove("sc-offen"); cam.el.classList.add("sc-weg"); setTimeout(()=>cam.el.remove(),220); }
@@ -87,7 +87,7 @@ function scLage(){ if(!SC) return; const v=window.visualViewport, e=SC.el; if(!v
 function scOeffnen(opt){ if(SC) scZu(); opt=opt||{}; if(typeof tipWeg==="function") tipWeg();
   /* Handy: Blatt von unten · iPad: Fenster in der Mitte · PC: Fenster in der Mitte, ohne Kamera – Code eintippen (z. B. wenn jemand von der Baustelle anruft) */
   const pc=typeof DESK!=="undefined"&&DESK.matches, mitte=pc||(typeof WIDE!=="undefined"?WIDE.matches:innerWidth>=744);
-  const zu=!!(opt.treffer||opt.aktion), el=document.createElement("div"); el.className="sc"+(mitte?" sc-mitte":"")+(pc?" sc-pc":""); el.id="sc";
+  const zu=!!(opt.treffer||opt.aktion), el=document.createElement("div"); el.className="sc"+(mitte?" sc-mitte":"")+(pc?" sc-pc":"")+(!mitte&&(/iPhone|iPod/.test(navigator.userAgent)||document.documentElement.classList.contains("elio-iphone"))?" sc-ios":""); el.id="sc";   /* iPhone: Irrgang-Blatt (Max 17.12.2026) */
   if(pc&&!opt.titel) opt={...opt,titel:"Code eingeben"};
   el.innerHTML=`<div class="sc-scrim" data-sc="zu"></div><div class="sc-blatt" role="dialog" aria-modal="true" aria-label="${esc(opt.titel||"Aufkleber scannen")}">
     <div class="sc-griff"><i></i></div>

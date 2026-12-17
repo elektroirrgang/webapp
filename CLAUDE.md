@@ -135,3 +135,24 @@ window.__EVSE_CONFIG__={sync:false};
 - `src/emu-geraet.js` (→ `emulator/geraet.js`, nur im Rahmen geladen): Ränder wie am Gerät (`env(safe-area-inset-*)`, App liegt hinter der Statusleiste),
   Maus = Finger (Touch-Ereignisse, Ziehen scrollt mit Nachlauf), Tastatur verkleinert nur `visualViewport`. Darstellung in echten Millimetern, nicht nach Punkten.
 - Geräte im Betrieb: ältestes ist ein iPhone 11, der Chef hat ein größeres iPhone (Modell noch offen).
+
+## Irrgang-Blatt (iPhone, Stand 17.12.2026, ab 1.97.514–535)
+
+**Kurzbegriff von Max: „Irrgang-Blatt“.** Sagt Max „als Irrgang-Blatt“ oder „im Blatt-Stil“, gilt alles hier – ohne Rückfrage übernehmen.
+Nur iPhone (`IOS_BLATT` / `html.elio-iphone`); iPad, PC und Samsung bleiben wie sie sind.
+
+- **Aufbau:** Blatt von unten, oben 44 pt Abstand unter der Statusleiste (abgedunkelte Seite sichtbar), Abdunklung geht bis in die Statusleiste
+  (`html::after` und `#sbleiste` ausblenden). Fläche `--surface`, feine Kontur 9 %, Schatten nach oben, Ecken 28 px.
+- **Kopf fest oben** (scrollt nie mit), weicher Auslauf darunter: Griff mittig, **rundes X links** (44 pt, Kontur), Titel mittig 17 pt,
+  **runder Haken-Knopf rechts** (44 pt) – grau, bis gespeichert werden kann, dann Akzentfarbe. Nur-Anzeige-Blätter (Wetter) ohne Haken.
+- **Inhalt:** nur der Inhalt scrollt (`.db` bzw. `.b2-in`), Gruppen `.ios-grp` mit Dock-Fläche (`--dock`) und Kontur, Zeilen `.ios-r`, 22 pt Abstand
+  zwischen Gruppen; kleine graue Überschrift dicht über der Gruppe (`.ios-k`), Hinweis dicht darunter (`.ios-fuss`). Formular braucht `fg1 ios-form`.
+- **Auswahl:** kleine Auswahl als Menü direkt an der Zeile (`iosMenu`, ⌃⌄), große Auswahl als **zweites Blatt** darüber (`blatt2Auf`) mit Tipp-Suche.
+  Kunden nie frei eintippen: `iosKundeBlatt()` (Kundendatenbank, „als neuen Kunden“ nur wo nötig). Gewähltes grau hinterlegt bzw. Punkt, nie rote Striche.
+- **Ruhig, nichts wackelt:** Blatt bewegt sich bei Tastatur nicht (Tastatur legt sich drüber, unten Platz über `--tast`); Feld-Fokus mit `blFokus`
+  (iOS verschiebt die Seite nicht); Hintergrund scrollt nie mit; Ändern von Ort/Tag usw. baut nur den Inhalt neu, nie das ganze Blatt.
+- **Schließen:** X, Haken oder nach unten wischen (am Kopf oder im Inhalt, wenn ganz oben) – zählt der Schwung beim Loslassen.
+  X/Wischen verwirft, Haken übernimmt. Sortieren per Griff (≡, `.bl-kein-zug`), keine Pfeile hoch/runter.
+- **Bausteine:** `dialog(titel,html,aktionen,{blatt:true})` erzwingt das Blatt auch ohne Eingabefelder. Beispiele: Termin (`kalDialogIOS`),
+  Vorgang (`vgdFormIOS`), Startseite anpassen (`shAnpInhaltIOS`), Wetter (`wetterDlgIOS`), Scanner (`#sc.sc-ios`).
+- FAB-Knöpfe über dem Dock: auf dem iPhone mit Dock-Kontur, Farbe bleibt.
