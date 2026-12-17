@@ -2370,7 +2370,7 @@ const wvZahl=v=>String(Math.round(v*10)/10).replace(".",",");
    Ort oder Tag wechseln baut nur den Inhalt neu, das Blatt bleibt stehen */
 async function wetterDlgIOS(){ WV.orte=wvOrte(); const o=WV.orte[WV.ort]||WV.orte[0], offen=document.querySelector("#dlg:not([hidden]) .wv-ios");
   const ortZ=WV.orte.length>1?`<div class="ios-grp"><div class="ios-r" role="button" tabindex="0" data-act="wvOrtMenu"><span>Ort</span><span class="ios-v"><b class="wv-ortn">${esc(o.n)}</b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.83 15.17 9l1.41-1.41L12 3 7.41 7.59 8.83 9 12 5.83zm0 12.34L8.83 15l-1.41 1.41L12 21l4.59-4.59L15.17 15 12 18.17z"/></svg></span></div></div>`:"";
-  if(!offen) dialog("Wetter",`<div class="ios-form wv-ios">${ortZ}<div id="wvInhalt"><p class="sup ios-k">Wird geladen …</p></div></div>`,`<button class="btn-text" data-act="cancel">Schließen</button>`,{blatt:true});
+  if(!offen) dialog("Wetter",`<div class="fg1 ios-form wv-ios">${ortZ}<div id="wvInhalt" class="wv-inh"><p class="sup ios-k">Wird geladen …</p></div></div>`,`<button class="btn-text" data-act="cancel">Schließen</button>`,{blatt:true});
   else { const n=offen.querySelector(".wv-ortn"); if(n) n.textContent=o.n; }
   let H=null; try{ H=await wvLaden(o); }catch(e){}
   const el=document.getElementById("wvInhalt"); if(!el) return;
@@ -2378,17 +2378,16 @@ async function wetterDlgIOS(){ WV.orte=wvOrte(); const o=WV.orte[WV.ort]||WV.ort
   const T={}; H.forEach(h=>{ (T[h.d]=T[h.d]||[]).push(h); }); const tage=Object.keys(T).sort().slice(0,7); if(!WV.tag||!T[WV.tag]) WV.tag=tage[0];
   const alleT=tage.flatMap(d=>T[d].map(h=>h.t)).filter(x=>x!=null), gMin=Math.min(...alleT), gMax=Math.max(...alleT), sp=Math.max(1,gMax-gMin);
   const ext=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3zm5 16H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2z"/></svg>`;
-  el.innerHTML=`${o.adr?`<p class="sup ios-k">${esc(o.adr)}</p>`:""}
-    <p class="sup ios-k">${esc(wvTagName(WV.tag))} · 6 bis 18 Uhr</p>
-    <div class="ios-grp wv-band"><div class="wv-std">${(T[WV.tag]||[]).filter(h=>h.st>=6&&h.st<=18).map(h=>`<div class="wv-h${h.mm>=0.2?" nass":""}"><small>${h.st} Uhr</small>${wIc(h.ic)}<b>${h.t!=null?Math.round(h.t):"–"}°</b><small>${h.mm>=0.1?wvZahl(h.mm)+" mm":"–"}</small></div>`).join("")}</div></div>
+  el.innerHTML=`<p class="sup ios-k">${esc(wvTagName(WV.tag))} · 6 bis 18 Uhr${o.adr?` · ${esc(o.adr)}`:""}</p>
+    <div class="ios-grp wv-band"><div class="wv-std">${(T[WV.tag]||[]).filter(h=>h.st>=6&&h.st<=18).map(h=>`<div class="wv-h${h.mm>=0.2?" nass":""}"><small>${h.st} Uhr</small>${wIc(h.ic)}<b>${h.t!=null?Math.round(h.t):"–"}°</b><span class="wv-pp${(h.pp||0)>=30?" hoch":""}">${h.pp!=null?h.pp+" %":"–"}</span></div>`).join("")}</div></div>
     <p class="sup ios-k">7 Tage – antippen für die Stunden</p>
     <div class="ios-grp wv-liste">${tage.map(d=>{ const A=T[d], B=A.filter(h=>h.st>=7&&h.st<=17), Q=B.length?B:A, tp=A.map(h=>h.t).filter(x=>x!=null), zahl={};
       Q.forEach(h=>{ zahl[h.ic]=(zahl[h.ic]||0)+1; }); const ic=(W_RANG.find(r=>(zahl[r]||0)>=2)||Object.keys(zahl).sort((a,b)=>zahl[b]-zahl[a])[0]||"cloudy").replace("-night","-day");
       const mm=Q.reduce((a,h)=>a+h.mm,0), pp=Math.max(0,...Q.map(h=>h.pp||0)), w=Math.max(0,...Q.map(h=>h.w||0)), nass=Q.filter(h=>h.mm>=0.2).length, lo=tp.length?Math.min(...tp):null, hi=tp.length?Math.max(...tp):null;
-      return `<button type="button" class="ios-r wv-zeile${d===WV.tag?" an":""}" data-act="wvTag" data-v="${d}"><span class="wv-zt"><b>${esc(wvTagName(d))}</b><small>${nass?`Regen ${nass} h · ${wvZahl(mm)} mm`:"Trocken"}${pp>=30?` · ${pp} %`:""}${w>=40?` · <span class="${w>=50?"wv-stark":""}">Böen ${Math.round(w)}</span>`:""}</small></span>${wIc(ic)}
+      return `<button type="button" class="ios-r wv-zeile${d===WV.tag?" an":""}" data-act="wvTag" data-v="${d}"><span class="wv-zt"><b>${esc(wvTagName(d))}</b><small>Regen ${pp} %${nass?` · ${nass} h nass`:""}${w>=40?` · <span class="${w>=50?"wv-stark":""}">Böen ${Math.round(w)}</span>`:""}</small></span>${wIc(ic)}
         <span class="wv-lo">${lo!=null?Math.round(lo)+"°":"–"}</span><span class="wv-bal"><i style="left:${lo!=null?(lo-gMin)/sp*100:0}%;right:${hi!=null?(gMax-hi)/sp*100:0}%"></i></span><span class="wv-hi">${hi!=null?Math.round(hi)+"°":"–"}</span></button>`; }).join("")}</div>
     <div class="ios-grp">${o.lat!=null?`<a class="ios-r wv-link" href="https://www.windy.com/?radar,${o.lat.toFixed(3)},${o.lon.toFixed(3)},10" target="_blank" rel="noopener"><span>Regenradar</span>${ext}</a>`:""}<a class="ios-r wv-link" href="https://www.dwd.de/DE/wetter/warnungen_gemeinden/warnWetter_node.html" target="_blank" rel="noopener"><span>Unwetter (DWD)</span>${ext}</a></div>
-    <p class="sup ios-k">Arbeitszeit 7–17 Uhr zählt für Regenstunden und Böen. Daten: Deutscher Wetterdienst über Bright Sky.</p>`; }
+    <p class="sup ios-fuss">Regenwahrscheinlichkeit je Stunde; blau = es regnet in dieser Stunde. Arbeitszeit 7–17 Uhr zählt für die Tageswerte. Daten: Deutscher Wetterdienst über Bright Sky.</p>`; }
 async function wetterDlg(){ if(IOS_BLATT&&istHandy()) return wetterDlgIOS(); WV.orte=wvOrte(); const o=WV.orte[WV.ort]||WV.orte[0];
   const chips=WV.orte.length>1?`<div class="chips wv-orte">${WV.orte.map((x,i)=>`<button type="button" class="chip" data-act="wvOrt" data-i="${i}" aria-pressed="${i===WV.ort}">${esc(x.n)}</button>`).join("")}</div>`:"";
   const fuss=v=>`<span style="flex:1"></span>${v?`<a class="btn-text" href="https://www.windy.com/?radar,${v.lat.toFixed(3)},${v.lon.toFixed(3)},10" target="_blank" rel="noopener">Regenradar</a>`:""}<a class="btn-text" href="https://www.dwd.de/DE/wetter/warnungen_gemeinden/warnWetter_node.html" target="_blank" rel="noopener">Unwetter (DWD)</a><button class="btn-text" data-act="cancel">Schließen</button>`;
@@ -2754,11 +2753,11 @@ function shAnpInhalt(){ const L=shLayout();
 let SH_ANP_ALT=null;
 const SH_GRIFF=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v2H4zm0 6h16v2H4z"/></svg>`;
 function shAnpInhaltIOS(){ const L=shLayout(), art=(SH_ART.find(a=>a[0]===L.art)||SH_ART[0])[1];
-  return `<div class="ios-form sh-ios"><p class="sup ios-k">Als Nächstes</p><div class="ios-grp"><div class="ios-r" role="button" tabindex="0" data-act="shArtMenu"><span>Darstellung</span><span class="ios-v"><b>${esc(art)}</b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.83 15.17 9l1.41-1.41L12 3 7.41 7.59 8.83 9 12 5.83zm0 12.34L8.83 15l-1.41 1.41L12 21l4.59-4.59L15.17 15 12 18.17z"/></svg></span></div></div>
+  return `<div class="fg1 ios-form sh-ios"><p class="sup ios-k">Als Nächstes</p><div class="ios-grp"><div class="ios-r" role="button" tabindex="0" data-act="shArtMenu"><span>Darstellung</span><span class="ios-v"><b>${esc(art)}</b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.83 15.17 9l1.41-1.41L12 3 7.41 7.59 8.83 9 12 5.83zm0 12.34L8.83 15l-1.41 1.41L12 21l4.59-4.59L15.17 15 12 18.17z"/></svg></span></div></div>
     <p class="sup ios-k">Bereiche – am Griff ziehen zum Verschieben</p>
     <div class="ios-grp sh-il">${L.o.map(k=>{ const an=!L.aus.includes(k), pf=SH_PFLICHT.includes(k);
       return `<div class="ios-r sh-ir${an?"":" aus"}" data-k="${k}"><span class="sh-ig bl-kein-zug" aria-label="${esc(SH_B[k])} verschieben">${SH_GRIFF}</span><span class="ios-pn"><b>${esc(SH_B[k])}</b>${pf?`<small>Immer sichtbar</small>`:""}</span>${pf?"":`<span class="schalter${an?" an":""}" role="switch" aria-checked="${an}" tabindex="0" data-act="shAus" data-k="${k}"><i></i></span>`}</div>`; }).join("")}</div>
-    <p class="sup ios-k">Gilt für dich auf allen Handys. iPad und PC haben eine eigene Startseite.</p>
+    <p class="sup ios-fuss">Gilt für dich auf allen Handys. iPad und PC haben eine eigene Startseite.</p>
     ${(profilVon(ME.mail)||{}).startN?`<div class="ios-grp"><button type="button" class="ios-r sh-std" data-act="shStd">Auf Standard zurücksetzen</button></div>`:""}</div>`; }
 function shAnpAbbruch(){ if(!SH_ANP_ALT) return; const L=SH_ANP_ALT; SH_ANP_ALT=null; shSpeichern(L); render(); }
 function shAnpNeu(){ const I=document.getElementById("shAnpI"); if(I) I.innerHTML=IOS_BLATT&&istHandy()?shAnpInhaltIOS():shAnpInhalt(); }
