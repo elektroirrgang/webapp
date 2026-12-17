@@ -1069,6 +1069,7 @@ body.tour-an .snackbar{display:none}
 /* Dialog */
 .kal-zeiten{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kal-uz{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kal-gz{display:none}
 .kal-zeiten.ganz .kal-uz{display:none}.kal-zeiten.ganz .kal-gz{display:block}
+@media (max-width:599px){.kal-zeiten{grid-template-columns:1fr}}   /* Handy: Beginn eine Zeile, Von/Bis darunter je halbe Breite */
 .kal-mit{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
 .kal-dz{display:flex;gap:12px;align-items:flex-start;margin:0 0 10px;font-size:15px}.kal-dz .ic{width:20px;height:20px;flex:none;color:var(--on-sv);margin-top:1px}
 .kal-dn{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sc);border-radius:14px;padding:12px 14px;margin:6px 0 0;font-size:14px}
