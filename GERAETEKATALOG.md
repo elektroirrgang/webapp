@@ -59,3 +59,9 @@ Eingesetzt wird an der roten Marke (Klick zwischen zwei Geräte oder auf freien 
 Leitungsschutz wird ausgewählt (Hersteller, Serie, B/C, Nennstrom, Pole, Anzahl); die Artikelnummer entsteht daraus (MBS116, R9F24120 …), das Bild kommt aus dem Katalog.
 Strg/Umschalt + Klick wählt mehrere, Strg+D dupliziert, Strg+C/V kopiert an die Marke, Entf entfernt (zweimal), Esc hebt die Auswahl auf.
 Eigene Vorlagen (META.kfVorlagen) und „Zuletzt benutzt“ liegen nur auf dem jeweiligen Gerät. Sondergeräte: art "ge" mit sonder:true, gezeichnet als neutrales Gerät.
+
+## Produktkatalog im Seitenbereich (ab 1.97.558)
+
+Seitenbereich „Einsetzen“ (src/vt-konfig.js): Klemmen nach Art (PTU, Reihen-, Etagen-, Hauptleitungsabzweig, Verteilerblöcke, Zubehör; Zuordnung in `kfKlArt`), KNX als eigener Bereich, Detailansicht je Produkt (`kfDetail`).
+Gleiche Klemme in 1/2/3/5/10 Stück ist eine Zeile (`kfFamilie`). Bauteile der Produktdatenbank ohne Katalogbild kommen über `kfOhneBild()` dazu (ID „pd:…“), gespeichert wird `prod`.
+Unsere Reihenklemmen aus der Materialliste stehen oben; fehlt die Breite, wählt man sie beim Einsetzen. WAGO-Querschnitt kommt aus der Artikelnummer (`kfQuer`).

@@ -115,7 +115,7 @@ function gkMatAsset(hnr){ const k=gkNorm(hnr); if(!k) return null; if(GK_MAT_C.h
   GK_MAT_C.set(k,a); return a; }
 const gkKlFarbe=e=>e.farbe||(/pe/i.test(e.bez||"")?"pe":/^\s*a\b|abzweig/i.test(e.bez||"")?"a":"n");
 function gkFuerEintrag(e){ if(!e||e.katalog) return null;
-  if(e.art==="kl") return GK_INDEX.find(a=>a.manufacturer==="Pollmann"&&a.model===GK_KL[gkKlFarbe(e)])||null;
+  if(e.art==="kl"&&!e.gk) return GK_INDEX.find(a=>a.manufacturer==="Pollmann"&&a.model===GK_KL[gkKlFarbe(e)])||null;
   if(e.gk) return gkAktuell(e.gk);   /* Katalog-Gerät ohne Artikelnummer: Verweis aufs Bild (auch ersetzte Fassungen) */
   if(e.mat) return gkMatAsset(e.mat);
   if(e.serie&&e.art==="sk"){ const m=String(e.schutz||"").match(/^\s*([A-Z])\s*(\d+)/i); if(m) return gkSerieFuer(e.serie.h,e.serie.m,+e.pole===3?3:1,m[1],+m[2]); }

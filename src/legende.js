@@ -66,7 +66,8 @@ function legNummern(E){ if(!legSchemaNum(E)) return false; const z={}, M=legRcdM
   E.forEach(e=>{ if(e.art==="sk"&&M[e.id]&&kz[M[e.id]]){ sub[M[e.id]]=(sub[M[e.id]]||0)+1; setz(e,`${kz[M[e.id]]}.${sub[M[e.id]]}`); } }); return ch; }
 /* Einbauplatz je Gerät aus der Anordnung: Reihe und TE-Platz (wie in der Zeichnung) */
 function legPlaetze(L){ const M={}; legReihen(L).forEach((r,ri)=>{ let t=0; r.g.forEach(([e,i,w])=>{ M[e.id]={r:ri+1,von:t+1,bis:t+w}; t+=w; }); }); return M; }
-const legPlatzText=p=>p?`R${p.r} · ${p.von===p.bis?"Platz "+p.von:`Platz ${p.von}–${p.bis}`}`:"";
+/* neben schmalen Klemmen liegen Geräte zwischen zwei Plätzen – angezeigt wird der ganze Platz */
+const legPlatzText=p=>{ if(!p) return ""; const a=Math.floor(p.von+.001), b=Math.max(a,Math.floor(p.bis+.001)); return `R${p.r} · ${a===b?"Platz "+a:`Platz ${a}–${b}`}`; };
 /* Hager volta (27.11.2026): Die Platznummern sind auf die Abdeckung gedruckt und laufen durch (Reihe 1: 1–12, Reihe 2: 13–24 …).
    Deshalb ist die Nummer eines Geräts die aufgedruckte Zahl über seinem Platz, bei mehreren Plätzen von–bis („1-4“, Max 27.11.2026) – nichts muss überklebt werden,
    der Brother-Streifen trägt nur die Bezeichnung und kommt ins Feld unter der Reihe. Abschaltbar je Verteiler (L.nrAbdeckung=false). */
@@ -1017,6 +1018,7 @@ function legWsBild(e){ if(e.katalog&&e.katalog.data) return e.katalog.data; cons
 function legWsName(e){ if(e.art==="rcd") return "RCD "+(e.schutz||""); if(e.art==="sk") return (legIstRcbo(e)?"FI/LS ":"LS ")+legSchutz(e); if(e.art==="res") return "Leerplatz"; if(e.art==="kl") return legKlName(e); return e.bez||"Gerät"; }
 function legWsArtikel(e){ if(e.katalog) return [e.katalog.manufacturer,e.katalog.model].filter(Boolean).join(" ");
   if(e.gk&&typeof GK_MAP!=="undefined"&&GK_MAP.get(e.gk)){ const a=GK_MAP.get(e.gk); return `${a.manufacturer==="Schneider Electric"?"Schneider":a.manufacturer} ${a.model}`; }
+  if(!e.mat&&e.prod&&typeof pdVon==="function"){ const p=pdVon(e.prod); if(p) return [p.h,p.nr].filter(Boolean).join(" "); }
   const m=e.mat&&typeof awGeraete==="function"&&awGeraete().find(x=>matHnr(x.herstellerNr)===e.mat); return m?`${m.hersteller==="Schneider Electric"?"Schneider":m.hersteller} ${m.herstellerNr}`:e.mat||""; }
 function legWsRcd(L,e){ const E=legE(L), i=E.indexOf(e); if(e.art!=="sk"||legIstRcbo(e)) return null; for(let j=i-1;j>=0;j--){ if(E[j].art==="gr") return null; if(E[j].art==="rcd") return E[j]; if(legIstRcbo(E[j])) return null; } return null; }
 function legWsView(L){ const Z=legWsZahlen(L), E=legE(L), zu=L.fertig;
