@@ -1021,7 +1021,7 @@ function legWsBild(e){ if(e.katalog&&e.katalog.data) return e.katalog.data; cons
   if(e.art==="kl") return `../bilder/vt/pollmann-${gkKlFarbe(e)==="pe"?"pe":gkKlFarbe(e)==="a"?"a":"n"}14s.png`; return "../bilder/vt/"+legBildFuer(e)[0]; }
 function legWsName(e){ if(e.art==="rcd") return "RCD "+(e.schutz||""); if(e.art==="sk") return (legIstRcbo(e)?"FI/LS ":"LS ")+legSchutz(e); if(e.art==="res") return "Leerplatz"; if(e.art==="kl") return legKlName(e); return e.bez||"Gerät"; }
 function legWsArtikel(e){ if(e.katalog) return [e.katalog.manufacturer,e.katalog.model].filter(Boolean).join(" ");
-  if(e.gk&&typeof GK_MAP!=="undefined"&&GK_MAP.get(e.gk)){ const a=GK_MAP.get(e.gk); return `${a.manufacturer==="Schneider Electric"?"Schneider":a.manufacturer} ${a.model}`; }
+  if(e.gk&&typeof GK_MAP!=="undefined"&&GK_MAP.get(e.gk)){ const a=GK_MAP.get(e.gk); return `${awHerstKurz(a.manufacturer)} ${kfDeutsch(a.model)}`; }
   if(!e.mat&&e.prod&&typeof pdVon==="function"){ const p=pdVon(e.prod); if(p) return [p.h,p.nr].filter(Boolean).join(" "); }
   const m=e.mat&&typeof awGeraete==="function"&&awGeraete().find(x=>matHnr(x.herstellerNr)===e.mat); return m?`${m.hersteller==="Schneider Electric"?"Schneider":m.hersteller} ${m.herstellerNr}`:e.mat||""; }
 function legWsRcd(L,e){ const E=legE(L), i=E.indexOf(e); if(e.art!=="sk"||legIstRcbo(e)) return null; for(let j=i-1;j>=0;j--){ if(E[j].art==="gr") return null; if(E[j].art==="rcd") return E[j]; if(legIstRcbo(E[j])) return null; } return null; }

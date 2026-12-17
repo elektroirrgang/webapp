@@ -17,7 +17,7 @@ function gkPtuEin(e){ if(!e||e.art==="gr") return false; const a=GK_MAP.get(e.gk
     Object.assign(e,{art:"kl",farbe:f,bez:{n:"N 14-S",pe:"PE 14-S",a:"A 14-S"}[f],schutz:"",pole:1,te:1}); if(/oben/.test(a.model)) e.gk=a.id; return true; }
   if(a&&/^HLAK/.test(a.model)&&/^Pollmann HLAK/.test(e.bez||"")&&typeof kfName==="function"){ const n="Pollmann "+kfName(a); if(e.bez!==n){ e.bez=n; return true; } } return false; }
 /* Bei den mehrpoligen HLAK-Blöcken ist die Grundplatte in der Zeichnung breiter als die Klemmen (graues Feld rechts) – beim Anzeigen abschneiden */
-GK_INDEX.forEach(a=>{ if(/^HLAK/.test(a.model)&&!/^(1P)$/.test((a.params||{}).poles||"")||/^HLAK 25-5/.test(a.model)) a._anp={schnitt:1}; });
+GK_INDEX.forEach(a=>{ if(/^HLAK/.test(a.model)&&!/^(1P)$/.test((a.params||{}).poles||"")||/^HLAK 25-5/.test(a.model)) a._anp={schnitt:/^HLAK 25 1\/4/.test(a.model)&&(a.params||{}).poles==="5P"?.947:1}; });   /* .947: gemessen, falls das Suchen nichts findet */
 function gkMigrieren(L){ let n=0; legE(L).forEach(e=>{ if(gkPtuEin(e)) n++;
     if(e.gk&&GK_ERSATZ.has(e.gk)){ const a=gkAktuell(e.gk); if(a){ e.gk=a.id; n++; } }
     if(e.katalog&&e.katalog.assetId&&GK_ERSATZ.has(e.katalog.assetId)){ const a=gkAktuell(e.katalog.assetId); if(a){ e.gk=a.id; e.te=a.dimension.width>=13?Math.max(1,Math.round(a.dimension.width/gkPitch(L))):e.te; delete e.katalog; n++; } } });
@@ -90,7 +90,7 @@ const GK_MAT_ANP={};
   GK_MAT_ANP.CDS463D={a:["Hager","CDS",70],setzen:["A_63"],weg:["A_25"],ersetzen:[["25 A/IΔn","63 A/IΔn"],["463J","463D"]]};
   GK_MAT_ANP.SBN240={a:["Hager","SBN",35],setzen:["amp40","m2_2P_40"],weg:["amp16","m2_2P_16"],ersetzen:[["16A","40A"]]};
   GK_MAT_ANP.SBN440={a:["Hager","SBN",70],setzen:["amp40","m4_4P_40"],weg:["amp32","m4_4P_32"],ersetzen:[["32A","40A"]]}; }
-const gkAnpKey=(a,anp)=>a.id+"|"+JSON.stringify([anp.vorlage||"",anp.setzen||[],anp.weg||[],anp.ersetzen||[],...(anp.schnitt?["schnitt"]:[])]);
+const gkAnpKey=(a,anp)=>a.id+"|"+JSON.stringify([anp.vorlage||"",anp.setzen||[],anp.weg||[],anp.ersetzen||[],...(anp.schnitt?["schnitt2"]:[])]);
 /* ===== Vorlagen aus PNG-Bildern (Max 28.11.2026) =====
    Hager MBS/MBN/MCS/MCN gibt es nur als PNG mit fest gemaltem Aufdruck („MBS116A B16“) – die Original-SVGs hatten fehlende Bauteile.
    Die App baut daraus selbst eine Vorlage: PNG als Grundbild, Aufdruck mit einer Fläche in Gehäusefarbe abgedeckt, darüber echter Text.
@@ -170,12 +170,15 @@ function gkSvgAnpassen(text,anp){ anp=anp||{}; const d=new DOMParser().parseFrom
   if((anp.ersetzen||[]).length){ const w=d.createTreeWalker(r,4); let n; while((n=w.nextNode())){ if(!n.parentNode||!n.parentNode.closest||!n.parentNode.closest("text")) continue; let x=n.textContent; anp.ersetzen.forEach(([a,b])=>{ x=x.split(a).join(b); }); if(x!==n.textContent) n.textContent=x; } }
   return new XMLSerializer().serializeToString(d); }
 /* Einfarbig graues Feld am rechten Rand suchen und wegschneiden; die Klemmen füllen danach die echte Breite */
-async function gkSchnitt(text,a){ try{ const u=URL.createObjectURL(new Blob([text],{type:"image/svg+xml"})), im=new Image(); await new Promise((ok,nein)=>{ im.onload=ok; im.onerror=nein; im.src=u; });
-    const W=600, H=Math.max(40,Math.round(W*a.dimension.height/a.dimension.width)), c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d",{willReadFrequently:true}); x.drawImage(im,0,0,W,H); URL.revokeObjectURL(u);
-    const P=x.getImageData(0,0,W,H).data; let r=W; for(;r>W*.7;r--){ let voll=0, grau=0; for(let y=0;y<H;y++){ const i=(y*W+r-1)*4; if(P[i+3]<200) continue; voll++; if(P[i]>200&&Math.abs(P[i]-P[i+1])<5&&Math.abs(P[i]-P[i+2])<5&&Math.abs(P[i]-221)<9) grau++; } if(voll&&grau<voll*.7) break; }
-    if(r>W*.985||r<=W*.7) return text; const d=new DOMParser().parseFromString(text,"image/svg+xml"), s=d.documentElement, vb=String(s.getAttribute("viewBox")||"").trim().split(/[\s,]+/).map(Number); if(vb.length!==4||vb.some(n=>!Number.isFinite(n))) return text;
-    vb[2]=vb[2]*r/W; s.setAttribute("viewBox",vb.join(" ")); s.setAttribute("preserveAspectRatio","none"); s.setAttribute("width",a.dimension.width+"mm"); s.setAttribute("height",a.dimension.height+"mm"); return new XMLSerializer().serializeToString(d);
-  }catch(e){ console.warn("Zuschnitt",a.id,e); return text; } }
+async function gkSchnitt(text,a,fest){ const bw=a.dimension.width, bh=a.dimension.height; let teil=1;
+  try{ const u=URL.createObjectURL(new Blob([text],{type:"image/svg+xml"})), im=new Image(); await new Promise((ok,nein)=>{ im.onload=ok; im.onerror=nein; im.src=u; });
+    const W=900, H=Math.max(40,Math.round(W*bh/bw)), c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d",{willReadFrequently:true}); x.drawImage(im,0,0,W,H); URL.revokeObjectURL(u);
+    const P=x.getImageData(0,0,W,H).data, istGrau=k=>{ let voll=0, grau=0; for(let y=0;y<H;y++){ const i=(y*W+k)*4; if(P[i+3]<200) continue; voll++; if(Math.abs(P[i]-P[i+1])<5&&Math.abs(P[i]-P[i+2])<5&&Math.abs(P[i]-221)<9) grau++; } return voll>0&&grau>voll*.7; };
+    let r=W-1; const rand=Math.round(W*.015); while(r>W-1-rand&&!istGrau(r)) r--;   /* dunkle Umrisslinie der Grundplatte überspringen */
+    if(istGrau(r)){ while(r>W*.7&&istGrau(r)) r--; if(r>W*.7&&r<W*.985) teil=(r+1)/W; } }catch(e){ console.warn("Zuschnitt",a.id,e); }
+  if(teil===1&&fest<1) teil=fest; if(teil===1) return text;
+  /* Originalbild in ein schmaleres Fenster setzen und auf die echte Breite ziehen – unabhängig davon, wie das Original aufgebaut ist */
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${bw}mm" height="${bh}mm" viewBox="0 0 ${(bw*teil).toFixed(3)} ${bh}" preserveAspectRatio="none"><image href="data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(text)))}" width="${bw}" height="${bh}" preserveAspectRatio="none"/></svg>`; }
 /* SVG-Text eines Katalogbilds holen (über den Service Worker, sonst direkt aus dem SharePoint) */
 async function gkSvgText(a){ try{ const r=await fetch(gkURL(a)); if(r.ok){ const t=await r.text(); if(/^\s*(<\?xml|<svg|<!--)/i.test(t)) return t; } }catch(e){}
   const b=typeof bspBlob==="function"?(await bspBlob(bspPfad(gkSpName(a)),false)||await bspBlob(bspPfad(gkSpName(a)),true)):null; if(!b) throw Error("Bild nicht erreichbar"); return await (await fetch(b)).text(); }
@@ -184,7 +187,7 @@ const GK_ANP_URL=new Map(), GK_ANP_P=new Map(), GK_LEER="data:image/svg+xml,%3Cs
 const gkAnpAttr=a=>a&&a._anp?` data-gkanp="${esc(gkAnpKey(a,a._anp))}"`:"";
 function gkAufdruck(a,anp){ const key=gkAnpKey(a,anp); if(GK_ANP_P.has(key)) return GK_ANP_P.get(key);
   const pf0=gkAnpPfad(key);
-  const p=(async()=>{ try{ const c=await caches.open("irrgang-bilder"), r=await c.match(pf0); if(r&&r.ok){ const t=await r.text(); if(/^\s*<svg/i.test(t)) return {fertig:t}; } }catch(e){} return anp.vorlage?gkVorlageText(a,anp.vorlage):gkSvgText(a); })().then(async t=>{ const fertig=t&&t.fertig, sv=fertig?t.fertig:anp.schnitt?await gkSchnitt(t,a):gkSvgAnpassen(t,anp), pf=pf0;
+  const p=(async()=>{ try{ const c=await caches.open("irrgang-bilder"), r=await c.match(pf0); if(r&&r.ok){ const t=await r.text(); if(/^\s*<svg/i.test(t)) return {fertig:t}; } }catch(e){} return anp.vorlage?gkVorlageText(a,anp.vorlage):gkSvgText(a); })().then(async t=>{ const fertig=t&&t.fertig, sv=fertig?t.fertig:anp.schnitt?await gkSchnitt(t,a,anp.schnitt):gkSvgAnpassen(t,anp), pf=pf0;
       if(fertig){ GK_ANP_OK.add(pf); const u=navigator.serviceWorker&&navigator.serviceWorker.controller?pf:URL.createObjectURL(new Blob([sv],{type:"image/svg+xml"})); GK_ANP_URL.set(key,u);
         document.querySelectorAll("[data-gkanp]").forEach(el=>{ if(el.getAttribute("data-gkanp")===key) el.setAttribute(el.tagName==="IMG"?"src":"href",u); });
         if(document.querySelector(`img[src="${GK_LEER}"]`)&&typeof render==="function"&&!document.querySelector("#dlg:not([hidden])")) setTimeout(render,0); return u; }
