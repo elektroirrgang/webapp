@@ -1368,7 +1368,8 @@ const CONFIG=Object.assign({
 const SYNC_ON=!!(CONFIG.tenantId&&CONFIG.clientId&&CONFIG.shareUrl);
 function idbReq(rq){ return new Promise((res,rej)=>{ rq.onsuccess=()=>res(rq.result); rq.onerror=()=>rej(rq.error); }); }
 function storageWarn(){ if(!warned){ warned=true; toast("Speichern auf dem Gerät fehlgeschlagen – bitte „Alle sichern“"); } }
-const live=k=>[...DB[k].values()].filter(r=>!r.deleted&&(typeof nurDemoFilter!=="function"||nurDemoFilter(k,r)));
+/* Kontakte (Max 17.12.2026: EDV Achenbach, Hersteller-Support …) liegen bei den Kunden mit art:"kontakt", zählen aber nie als Kunde */
+const live=k=>k==="kontakte"?[...DB.kunden.values()].filter(r=>!r.deleted&&r.art==="kontakt"&&(typeof nurDemoFilter!=="function"||nurDemoFilter("kunden",r))):[...DB[k].values()].filter(r=>!r.deleted&&!(k==="kunden"&&r.art==="kontakt")&&(typeof nurDemoFilter!=="function"||nurDemoFilter(k,r)));
 const who=()=>({name:ME.name||META.profil.name||"",mail:ME.mail||""});
 function stamp(rec,isNew){ const t=Date.now(), w=who(); if(isNew||!rec.created){ rec.created=t; rec.createdBy=w; } rec.updated=t; rec.updatedBy=w; verlaufNotieren(rec,w,t); if(!rec.demo) rec._dirty=true; }
 /* Bearbeitungsprotokoll: je Person ein Eintrag pro Sitzung (neuer Eintrag nach 30 Min. Pause oder wenn jemand anderes dazwischen war) */
@@ -2114,7 +2115,7 @@ function render(){ profilAnwenden(); setTimeout(()=>{ if(typeof kalPaneKlasse===
   else if(nav.v==="uebersicht"){ title="Statistik"; body=uebersichtView()+(SYNC_ON?"":`<p class="hint">Daten auf diesem Gerät – mit der Microsoft-Anbindung kommen die Daten aller Mitarbeiter dazu.</p>`); }
   else if(nav.v==="kalender"){ title=kalTitel(); body=kalenderView(); fab=["kalNeu","Termin","add"]; }
   else if(nav.v==="geraete"){ title="Messgeräte"; gerVorlagen(); body=geraeteView(); fab=canEdit({})?["gerNeu","Messgerät","add"]:null; }
-  else if(nav.v==="kunden"){ title="Kunden"; body=kundenView(); fab=canEdit({})?["newKunde","Kunde","add"]:null; }
+  else if(nav.v==="kunden"){ title="Kunden"; body=kundenView(); fab=canEdit({})?(kdSeg()==="kontakte"?["newKontakt","Kontakt","add"]:["newKunde","Kunde","add"]):null; }
   else if(nav.v==="bibliothek"){ title="Bibliothek"; body=bibliothekView(); }
   else if(nav.v==="produkte"){ title=nav.g&&nav.g!=="*"?nav.g:nav.ber?PD_SORTIMENT[nav.ber]:"Produkte"; body=produkteView(); fab=pdFab(); }
   else if(nav.v==="produkt"){ const p=pdVon(nav.id); if(!p&&!PD_VOLL){ pdLaden(); title="Produkt"; body=`<p class="meta" style="text-align:center;margin-top:32px">Die Produktdatenbank wird geladen …</p>`; } else if(!p){ nav={v:"produkte"}; return render(); } else { title=p.name; sub=[p.h,p.nr].filter(Boolean).join(" · "); body=produktView(p); } }
@@ -2137,7 +2138,7 @@ function render(){ profilAnwenden(); setTimeout(()=>{ if(typeof kalPaneKlasse===
   else if(nav.v==="about"){ title="Über"; body=aboutView(); }
   else if(VIEW_KIND[nav.v]){ const kind=VIEW_KIND[nav.v], r=DB[kind].get(nav.id); if(!r||r.deleted){ nav={v:"kunden"}; return render(); }
     title=r.name; sub=kind==="kunden"?"Kunde":(kundeOf(r.kundeId)||{}).name||""; body=kind==="kunden"?kundeView(r):standortView(r);
-    if(typeof kdIos==="function"&&kdIos()){ if(nav.teil&&KD_TEILE[nav.teil]){ title=KD_TEILE[nav.teil]; sub=r.name; } else { title=KIND_NAME[kind]; sub=""; } }   /* iPhone: Name steht groß im Kopf der Seite, nicht doppelt (Max 17.12.2026) */
+    if(typeof kdIos==="function"&&kdIos()){ if(nav.teil&&KD_TEILE[nav.teil]){ title=KD_TEILE[nav.teil]; sub=r.name; } else { title=r.art==="kontakt"?"Kontakt":KIND_NAME[kind]; sub=""; } }   /* iPhone: Name steht groß im Kopf der Seite, nicht doppelt (Max 17.12.2026) */
     fab=null; }
   if(SY.state==="anmelden"&&!login) body=`<div class="robanner warn">${icon("sync")}<span>Du bist abgemeldet. Änderungen bleiben vorerst nur auf diesem Gerät.</span><button class="btn-text" data-act="relogin">Anmelden</button></div>`+body;
   /* 16.12.2026: Startseite nicht neu einsetzen, wenn sich nichts geändert hat (beim Öffnen kamen bis zu drei gleiche Durchgänge – am Android sichtbares Flackern) */
@@ -2787,9 +2788,19 @@ function kzAusfuehren(zid,wegIds){
     saveRec("standorte",bleibt); }
   return n;
 }
+/* Reiter „Kunden“ mit Umschalter „Kunden · Kontakte“ (Max 17.12.2026) – Kontakte: oft gebrauchte Nummern, die keine Kunden sind */
+const kdSeg=()=>META.kdSeg==="kontakte"?"kontakte":"kunden";
+const kdSegHtml=()=>`<div class="seg kd-seg" role="group"><button type="button" data-act="kdSegW" data-v="kunden" aria-pressed="${kdSeg()==="kunden"}">Kunden</button><button type="button" data-act="kdSegW" data-v="kontakte" aria-pressed="${kdSeg()==="kontakte"}">Kontakte</button></div>`;
+function kontakteListe(){ const q=query.toLowerCase(), L=live("kontakte").filter(k=>!q||suPasst(q,k.name,k.ort,k.mail,k.notiz,(k.kontakte||[]).map(x=>[x.name,x.tel]),k.tel,k.telefone)).sort((a,b)=>a.name.localeCompare(b.name,"de"));
+  if(!L.length) return q?`<p class="meta">Kein Kontakt gefunden.</p>`:`<div class="empty kt-leer">${icon("phone")}<h2>Noch keine Kontakte</h2><p>Nummern, die jeder mal braucht, aber keine Kunden sind – z. B. EDV, Hersteller-Support, Schlüsseldienst. Unten rechts „+ Kontakt“.</p></div>`;
+  return listOf(L.map(k=>{ const T=telefoneVon(k), tel=T[0]&&String(T[0].nr).replace(/[^\d+]/g,""), nT=T.length+kontakteVon(k).reduce((n,x)=>n+telefoneVon(x).length,0);
+    const sub=[T[0]&&T[0].nr,String(k.notiz||"").split("\n")[0]].filter(Boolean).join(" · ");
+    return `<div class="li kdk-z" role="button" tabindex="0" data-act="nav" data-v="kunde" data-id="${esc(k.id)}"><span class="av">${kdSym(k)}</span><span class="lt"><span class="h">${esc(k.name)}</span>${sub?`<span class="s">${esc(sub)}</span>`:""}</span>
+      ${tel?(nT>1?`<button type="button" class="sh-rk kdk-tel" data-act="kdAnruf" data-kind="kunden" data-r="${esc(k.id)}" aria-label="Anrufen">${icon("phone")}</button>`:`<a class="sh-rk kdk-tel" href="tel:${esc(tel)}" aria-label="Anrufen">${icon("phone")}</a>`):icon("chev")}</div>`; })); }
 function kundenView(){
+  if(kdSeg()==="kontakte") return `<div class="narrow">${searchBar("Name, Nummer",null)}${kdSegHtml()}<div id="res">${kontakteListe()}</div></div>`;
   if(!live("kunden").length) return `<div class="empty">${icon("firma")}<h2>Noch keine Kunden</h2><p>Kunden aus den Apps EVSE, Baustelle und Gebäudetechnik erscheinen hier automatisch.</p></div>`;
-  return `<div class="narrow">${searchBar("Kunde, Ort, Kontakt",fKnopf("kunden"))}${query?"":kDoppeltKarte()}<div id="res">${kundenListe()}</div></div>`;
+  return `<div class="narrow">${searchBar("Kunde, Ort, Kontakt",fKnopf("kunden"))}${kdSegHtml()}${query?"":kDoppeltKarte()}<div id="res">${kundenListe()}</div></div>`;
 }
 function bezugListen(kind,id,opt){
   const bs=live("baustellen").filter(b=>kind==="kunden"?b.kundeId===id:b.standortId===id).sort((a,b)=>bAktiv(b)-bAktiv(a));
@@ -2835,7 +2846,7 @@ function locDialog(kind,rec,parentId){
   const felder=kind==="kunden"?`<div class="kd-nr2">${tf("name","Firma / Name",r.name,{form:true,ph:"z. B. Musterfirma GmbH"})}${tf("kdnr","Kundennummer",r.kdnr,{form:true})}</div>`+adr
       +`<div class="reihe3">${tf("tel","Telefon",r.tel,{form:true,type:"tel"})+tf("mail","E-Mail",r.mail,{form:true,type:"email"})+tf("web","Webseite",r.web,{form:true,type:"url",ph:"z. B. musterfirma.de"})}</div>`+ta("notiz","Notiz",r.notiz,{form:true})
     :tf("name","Bezeichnung",r.name,{form:true,ph:"z. B. Hauptsitz"})+adr+tf("tel","Telefon vor Ort",r.tel,{form:true,type:"tel"})+ta("notiz","Notiz (z. B. Zufahrt, Schlüssel)",r.notiz,{form:true});
-  dialog(`${KIND_NAME[kind]} ${rec?"bearbeiten":"anlegen"}`,`<div class="fg1">${felder}</div>${kind==="kunden"&&rec&&ME.admin&&nav.id===rec.id&&live("kunden").length>1?`<div class="nur-schmal" style="margin-top:8px"><button class="btn-text" data-act="kzManuell">Mit anderem Kunden zusammenführen</button></div>`:""}`,`${kdLoeschKnopf(rec,kdDarf(rec))}${kind==="kunden"&&rec&&ME.admin&&nav.id===rec.id&&live("kunden").length>1?`<button class="btn-text nur-breit" data-act="kzManuell">Zusammenführen</button>`:""}<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="saveLoc">${rec?"Speichern":"Anlegen"}</button>`,{breit:true});
+  dialog(`${(rec&&rec.art==="kontakt")||(!rec&&KD_NEU_KONTAKT)?"Kontakt":KIND_NAME[kind]} ${rec?"bearbeiten":"anlegen"}`,`<div class="fg1">${felder}</div>${kind==="kunden"&&rec&&ME.admin&&nav.id===rec.id&&live("kunden").length>1?`<div class="nur-schmal" style="margin-top:8px"><button class="btn-text" data-act="kzManuell">Mit anderem Kunden zusammenführen</button></div>`:""}`,`${kdLoeschKnopf(rec,kdDarf(rec))}${kind==="kunden"&&rec&&ME.admin&&nav.id===rec.id&&live("kunden").length>1?`<button class="btn-text nur-breit" data-act="kzManuell">Zusammenführen</button>`:""}<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="saveLoc">${rec?"Speichern":"Anlegen"}</button>`,{breit:true});
   if(typeof kdDlgErweitern==="function") kdDlgErweitern(kind,rec);
 }
 function bezugZahl(kind,id){
@@ -3099,7 +3110,7 @@ function zurueck(){
   go({v:"start"});
 }
 
-document.addEventListener("input",ev=>{ if(ev.target.id==="q"){ query=ev.target.value; const r=$("#res"); if(r) r.innerHTML=SU_LISTE[nav.v]?SU_LISTE[nav.v]():nav.v==="bibliothek"?bibListe():nav.v==="auftraege"?vgListe():kundenListe(); } });
+document.addEventListener("input",ev=>{ if(ev.target.id==="q"){ query=ev.target.value; const r=$("#res"); if(r) r.innerHTML=SU_LISTE[nav.v]?SU_LISTE[nav.v]():nav.v==="bibliothek"?bibListe():nav.v==="auftraege"?vgListe():kdSeg()==="kontakte"?kontakteListe():kundenListe(); } });
 document.addEventListener("change",ev=>{
   if(ev.target&&ev.target.id==="gerDatei"){ if(ev.target.files[0]&&gerForm) gerFotoLaden(ev.target.files[0]); return; }
   const el=ev.target;
@@ -3144,6 +3155,8 @@ document.addEventListener("click",async ev=>{
   case "theme": dialog("Darstellung",`<p class="meta" style="margin:0 0 12px">Gilt für alle Apps auf diesem Gerät.</p>${einChips("setTheme",THEMES.map(t=>[t,TH_LABEL[t]]),theme)}`,`<span style="flex:1"></span><button class="btn-text" data-act="cancel">Fertig</button>`); return; /* wie „Start mit“ und „Textgröße“ (Bugtest U21) */
   case "setTheme": theme=b.dataset.v; applyTheme(theme); b.parentElement.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c===b))); render(); return;
   case "newKunde": locDialog("kunden"); return;
+  case "newKontakt": KD_NEU_KONTAKT=true; try{ locDialog("kunden"); }finally{ KD_NEU_KONTAKT=false; } return;
+  case "kdSegW": META.kdSeg=b.dataset.v; metaSave(); query=""; render(); return;
   case "newStandort": if(kdDarf()) locDialog("standorte",null,nav.id); return;
   case "bauNeu": { if(!canEdit({})) return; if(b.dataset.kind==="standorte"){ const st=standortOf(b.dataset.id); if(st) bauDialog(st.kundeId,st.id); } else bauDialog(b.dataset.id); return; }
   case "bauSave": bauSpeichern(); return;
