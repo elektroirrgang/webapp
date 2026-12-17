@@ -158,5 +158,5 @@ Nur iPhone (`IOS_BLATT` / `html.elio-iphone`); iPad, PC und Samsung bleiben wie 
 - FAB-Knöpfe über dem Dock: auf dem iPhone mit Dock-Kontur, Farbe bleibt.
 - **Seit 1.97.575:** Blatt-Grundlage liegt in `src/blatt.js` + `src/blatt.css` (Übersicht UND Baustelle, Platzhalter `/*BLATT*/`). Am iPhone wird jedes Fenster außer reinen
   Rückfragen (nur Text) ein Blatt. Alte Formulare wandelt `blattAuto()` selbst um (Felder → Gruppen, Listen/Chips/Auswahl als Gruppe, Knöpfe unten als ganze Zeilen);
-  eigene iOS-Formulare (`.ios-form`/`.ios-grp`) bleiben unberührt. Fenster ohne Eingabefeld haben oben keinen Haken (`bl-nur`). `{blatt:false}` erzwingt das kleine Fenster.
+  eigene iOS-Formulare (`.ios-form`/`.ios-grp`) bleiben unberührt. Fenster ohne Eingabefeld haben oben keinen Haken (`bl-nur`) und sind nur so hoch wie ihr Inhalt (`bl-fit`, seit 1.97.576). `{blatt:false}` erzwingt das kleine Fenster.
 - Anrufen mit mehreren Nummern: `anrufWahl()` in `src/kunde.js` (Kunde + Ansprechpartner, iPhone als Blatt).
