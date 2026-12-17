@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.552">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.553">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -6990,7 +6990,8 @@ body.rk-zieht,body.rk-zieht *{cursor:grabbing!important}
 .kf-dot{width:10px;height:10px;border-radius:5px;background:#FF5449;flex:none}
 .kf-such{margin:0 0 10px}
 .kf-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.kf-chips button{height:34px;padding:0 14px;border:0;border-radius:17px;background:var(--sc-high);color:var(--on-sv);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}.kf-chips button[aria-pressed="true"]{background:var(--sec-c,#5C3F3D);color:var(--on-sec-c,#FFDAD8)}
-.kf-chips.kf-h{margin-bottom:12px}
+.kf-chips.kf-h{margin-bottom:12px}.kf-chips .kf-wt{display:inline-flex;align-items:center;gap:2px;padding-right:8px}.kf-wt .ic{width:18px;height:18px;fill:currentColor;transform:rotate(90deg)}
+.kf-hk{display:flex;align-items:baseline;gap:8px;margin:14px 4px 6px;font-size:14px}.kf-hk small{color:var(--on-sv);font-size:12.5px}.kf-alle{margin:2px 0 0}
 .kf-konf{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;background:var(--sc);border-radius:20px;padding:14px;margin:0 0 10px}
 .kf-prev{background:#fff;border:0;border-radius:14px;display:flex;align-items:center;justify-content:center;padding:6px;min-height:150px;cursor:zoom-in;overflow:hidden}.kf-prev img{max-width:100%;max-height:170px;display:block}
 .kf-zt{font-size:12px;color:var(--on-sv);margin:0 2px 6px;font-weight:700}.kf-z{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.kf-z button{height:34px;min-width:44px;padding:0 10px;border:0;border-radius:10px;background:var(--sc-high);color:var(--on-sv);font:inherit;font-size:14px;font-weight:800;cursor:pointer}.kf-z button[aria-pressed="true"]{background:var(--sec-c,#5C3F3D);color:var(--on-sec-c,#FFDAD8)}
@@ -20975,7 +20976,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.552 · 17.12.2026";
+const APP_VERSION="1.97.553 · 17.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -28876,9 +28877,13 @@ document.addEventListener("animationend",e=>{ if(e.animationName==="vpEin"&&e.ta
    legt sie in eine neue, leere Reihe (ohne RCD). Leitungsschutz wird ausgewählt statt aus Kacheln gesucht (Hersteller, Serie, B/C, Nennstrom, Pole,
    Anzahl) – das Bild mit dem passenden Aufdruck kommt aus dem Gerätekatalog. Mehrfachauswahl mit Strg/Umschalt, Strg+D dupliziert,
    Strg+C/V kopiert an die Marke, Entf entfernt (zweimal). Eigene Vorlagen und Sondergeräte liegen auf diesem Gerät (META). */
-Object.assign(LEG_WS,{ids:[],marke:null,kat:"ls",herst:"",such:"",anz:1,ls:null,sonder:{bez:"",te:1},clip:null,zu:false,ersetz:null});
-const KF_KAT=[["vorl","Vorlagen"],["ls","Leitungsschutz"],["rcd","RCD"],["rcbo","FI/LS"],["kl","Klemmen"],["st","Steuern"],["sonder","Sondergerät"]];
-const KF_HERST=[["Hager","Hager"],["Schneider Electric","Schneider"],["","Alle"]];
+Object.assign(LEG_WS,{ids:[],marke:null,kat:"ls",herst:"",such:"",anz:1,ls:null,sonder:{bez:"",te:1},clip:null,zu:false,ersetz:null,art:"",lsW:null});
+const KF_KAT=[["vorl","Vorlagen"],["ls","Leitungsschutz"],["rcd","RCD"],["rcbo","FI/LS"],["kl","Klemmen"],["st","Geräte"],["sonder","Sondergerät"]];
+const KF_HERST=[["","Alle"],["Hager","Hager"],["Schneider Electric","Schneider"]];   /* „Alle“ vorn (Max 17.12.2026), übrige Hersteller unter „Weitere“ */
+/* Arten im Bereich „Geräte“ = Kategorien des Gerätekatalogs */
+const KF_ART=[["","Alle Arten",/^(Steuern|Schalten|Messen|Signalisieren|Versorgen|Schutz - (Ueberspannung|NEOZED|Sicherungen|Brand)|KNX|Gebaeudeautomation|Kommunikation)/],["uhr","Zeitschaltuhren",/^Steuern - Zeit/],["schuetz","Schütze",/^Steuern - (Schuetze|Hilfskontakte)/],["relais","Relais und Stromstoß",/^Steuern - (Steuerrelais|Stromstossrelais|Steuergeraete)/],["schalter","Schalter und Umschalter",/^Schalten/],["mess","Energiezähler",/^Messen/],["signal","Melde- und Signalgeräte",/^Signalisieren/],["netz","Netzteile, Trafos, Steckdosen",/^Versorgen/],["uess","Überspannungsschutz",/^Schutz - Ueberspannung/],["sich","Sicherungen, NEOZED",/^Schutz - (NEOZED|Sicherungen|Brand)/],["knx","KNX und Gebäudeautomation",/^(KNX|Gebaeudeautomation|Kommunikation)/]];
+const kfArt=()=>KF_ART.find(x=>x[0]===(LEG_WS.art||""))||KF_ART[0];
+const KF_MATART={uhr:/uhr/i,schuetz:/schütz/i,relais:/relais|stromsto|fernschalt|treppenlicht/i,schalter:/schalter|trenn/i,mess:/zähler/i,signal:/melde|signal|klingel|leuchte/i,netz:/netzteil|versorgung|trafo|steckdose/i,uess:/überspannung|üss|ableiter/i,sich:/sicherung|neozed|brand|sls/i,knx:/knx/i};
 const KF_SER={"Hager":[["S","QuickConnect"],["N","Schraube"]],"Schneider Electric":[["resi","Resi9"],["ic60","iC60N"]]};
 const KF_AMP={"Hager":[6,10,13,16,20,25,32,40,50,63],resi:[6,10,13,16,20,25,32,40],ic60:[6,10,13,16,20,25,32,40,50,63]};
 /* Hersteller der Automaten-Auswahl: zuletzt benutzt, sonst Hersteller des Verteilers, sonst Hager. Die Listen filtern getrennt davon (Standard: alle). */
@@ -28975,6 +28980,13 @@ function kfTausch(L,A,teil){ const E=legE(L), kopie=JSON.stringify(E), R0=legRei
   const R1=legReihen(L), passt=R1.length<=R0.length&&!R1.some((r,k)=>r.g.some(([e])=>reihe[e.id]!=null&&reihe[e.id]!==k));
   if(!passt){ L.eintraege=JSON.parse(kopie); toast("Passt nicht – das neue Gerät ist breiter und die Reihe ist voll"); return false; }
   legSpeichern(L); return true; }
+/* App-Menü an einem Knopf; Auswahl grau hinterlegt */
+function kfMenu(b,O,akt,fn){ if(!O.length){ toast("Keine weiteren Hersteller in dieser Auswahl"); return; } const r=b.getBoundingClientRect();
+  kontextMenu(r.left,r.bottom,O.map(([v,t])=>({t,svg:'<span class="km-leer"></span>',an:v===akt,fn:()=>fn(v)})));
+  const m=document.getElementById("menu"); if(m){ m.classList.toggle("km-lang",O.length>8); m.style.minWidth=Math.round(Math.max(200,r.width))+"px"; const h=m.offsetHeight, w=m.offsetWidth; if(r.bottom+4+h>innerHeight-8) m.style.top=Math.max(8,Math.min(r.top-h-4,innerHeight-h-8))+"px"; if(r.left+w>innerWidth-8) m.style.left=Math.max(8,innerWidth-w-8)+"px"; } }
+const kfOben=()=>{ const e=document.querySelector(".leg-ws-in"); if(e) e.scrollTop=0; };
+/* Art des ausgewählten Geräts (Uhr, Schütz …) – beim Ersetzen gleich passend vorwählen */
+function kfArtVon(e){ const a=e.gk&&GK_MAP.get(e.gk)||e.mat&&kfAsset(e.mat), c=a&&KF_ART.find(x=>x[0]&&x[2].test(a.category)); if(c) return c[0]; const t=String(e.bez||""), m=Object.entries(KF_MATART).find(([,re])=>re.test(t)); return m?m[0]:""; }
 function kfErsetzen(L,t){ const A=kfAuswahl(L); if(!A.length||!t) return; const n=A.length, ok=kfTausch(L,A,()=>t); if(ok){ LEG_WS.ersetz=null; LEG_WS.tab="sel"; LEG_WS.anz=1; toast(n>1?`${n} Geräte ersetzt`:`Ersetzt durch ${legWsName(legE(L).find(e=>e.id===LEG_WS.id)||t)}`); } render(); }
 /* Marke/Serie: LS nach Hersteller und Serie, RCD nach den Artikeln mit gleichen Werten */
 const KF_MARKEN=Object.entries(KF_SER).flatMap(([h,S])=>S.map(([ser,t])=>({h,ser,k:h+"|"+ser,t:`${h==="Schneider Electric"?"Schneider":h} ${t}`})));
@@ -29008,7 +29020,18 @@ const kfMatZeile=m=>{ const t=matTech(m), hnr=matHnr(m.herstellerNr); return kfZ
 const kfKatZeile=(a,L)=>kfZeile("k:"+a.id,kfImg(a),a.model,`${awHerstKurz(a.manufacturer)}${a.article?" · "+a.article:""}`,gkTeText(a.dimension.width,L));
 function kfMatListe(art,herst){ return awGeraete().filter(m=>{ const t=matTech(m); return t&&t.art===art&&(!herst||m.hersteller===herst); })
   .sort((a,b)=>{ const x=matTech(a), y=matTech(b); return (x.pole||0)-(y.pole||0)||String(x.char||"").localeCompare(String(y.char||""))||(+x.in||0)-(+y.in||0)||(+x.idn||0)-(+y.idn||0); }); }
-function kfKatListe(re,herst,ohne,lim){ return GK_INDEX.filter(a=>!a.isExampleAssembly&&re.test(a.category)&&(!herst||a.manufacturer===herst)&&!(a.article&&ohne.has(gkNorm(a.article)))).slice(0,lim||40); }
+function kfKatListe(re,herst,ohne,lim){ return GK_INDEX.filter(a=>!a.isExampleAssembly&&re.test(a.category)&&(!herst||a.manufacturer===herst)&&!(a.article&&ohne.has(gkNorm(a.article)))).slice(0,lim||9999); }
+/* Hersteller, die es in der aktuellen Auswahl gibt (ohne Hager und Schneider – die haben eigene Knöpfe) */
+const kfKatRe=k=>k==="ls"?/^Schutz - Leitungsschutz/:k==="rcd"?/^Schutz - Fehlerstrom/:k==="rcbo"?/^Schutz - FI-LS/:kfArt()[2];
+function kfWeitere(){ const q=LEG_WS.such.trim(), z=new Map(); (q?kfSuchKat(q,""):kfKatListe(kfKatRe(LEG_WS.kat),"",new Set())).forEach(a=>z.set(a.manufacturer,(z.get(a.manufacturer)||0)+1));
+  ["Hager","Schneider Electric"].forEach(h=>z.delete(h)); return [...z.entries()].sort((a,b)=>a[0].localeCompare(b[0],"de")); }
+/* Suche im Katalog; „Uhr“, „Schütz“ … findet auch Geräte, die nur eine Typnummer haben (z. B. Theben SELEKTA) */
+function kfSuchKat(q,herst){ const A=gkAwListe(q,herst,""), S=new Set(A), v=q.toLowerCase(), art=v.length<3?null:KF_ART.find(([k,t])=>k&&(KF_MATART[k].test(v)||t.toLowerCase().startsWith(v)));
+  if(art&&/^[a-zäöüß -]+$/.test(v)) kfKatListe(art[2],herst,new Set()).forEach(a=>{ if(!S.has(a)) A.push(a); }); return A; }
+/* Katalogliste nach Hersteller gegliedert: bei „Alle“ je Hersteller die ersten sechs und ein Knopf für den Rest, damit niemand untergeht */
+function kfKatGruppen(K,L){ if(LEG_WS.kat==="ls"&&!LEG_WS.such.trim()?LEG_WS.lsW:LEG_WS.herst) return `<div class="kf-liste">${K.map(a=>kfKatZeile(a,L)).join("")}</div>`;
+  const z=new Map(); K.forEach(a=>{ if(!z.has(a.manufacturer)) z.set(a.manufacturer,[]); z.get(a.manufacturer).push(a); }); const vorn=h=>h==="Hager"?0:h==="Schneider Electric"?1:2;
+  return [...z.entries()].sort((a,b)=>vorn(a[0])-vorn(b[0])||a[0].localeCompare(b[0],"de")).map(([h,A])=>`<div class="kf-hk"><b>${esc(awHerstKurz(h))}</b><small>${A.length}</small></div><div class="kf-liste">${A.slice(0,A.length<=8?8:6).map(a=>kfKatZeile(a,L)).join("")}</div>${A.length>8?`<button type="button" class="btn-text kf-alle" data-act="kfHerst" data-v="${esc(h)}">Alle ${A.length} von ${esc(awHerstKurz(h))}</button>`:""}`).join(""); }
 
 /* ---- Vorlagen ---- */
 function kfFestVorlagen(L){ const s=kfLs(L), lsT=(amp,pol)=>({art:"sk",bez:"?",schutz:`B${amp}`,pole:pol,te:pol,mat:kfLsMat({...s,ch:"B",amp,pol})});
@@ -29048,8 +29071,10 @@ function kfEin(L){ const k=LEG_WS.kat, q=LEG_WS.such.trim(), lsH=kfLs(L).h;
   return `<div class="kf-pos"><span class="kf-dot"></span><b>${esc(kfPosText(L))}</b>${LEG_WS.ersetz?"":LEG_WS.marke&&LEG_WS.marke.statt&&LEG_WS.id?`<button type="button" class="btn-text" data-act="kfWeg">${LEG_WS.weg?"Wirklich entfernen?":"Leerplatz entfernen"}</button>`:LEG_WS.marke?`<button type="button" class="btn-text" data-act="kfEnde">Ans Ende</button>`:""}</div>
     <div class="aw-such kf-such"><span class="aw-lupe">${icon("search")}</span><input id="kfSuch" type="search" data-kf="such" placeholder="Suchen: B16, RCD, EGN, Artikelnummer …" value="${esc(LEG_WS.such)}" autocomplete="off"></div>
     ${q?"":`<div class="kf-chips">${KF_KAT.filter(([v])=>!(LEG_WS.ersetz&&v==="vorl")).map(([v,t])=>chip("kfKat",v,t,k===v)).join("")}</div>`}
-    ${q||!ohneHerst?`<div class="kf-chips kf-h">${k==="ls"&&!q?KF_HERST.filter(([v])=>v).map(([v,t])=>chip("kfLsH",v,t,lsH===v)).join(""):KF_HERST.map(([v,t])=>chip("kfHerst",v,t,LEG_WS.herst===v)).join("")}</div>`:""}
-    ${q?kfSuche(L,q):k==="ls"?kfLsHtml(L):k==="vorl"?kfVorlHtml(L):k==="sonder"?kfSonderHtml(L):kfListeHtml(L,k)}
+    ${q||!ohneHerst?`<div class="kf-chips kf-h">${(()=>{ const ls=k==="ls"&&!q, akt=ls?(LEG_WS.lsW!=null?LEG_WS.lsW:lsH):LEG_WS.herst, fremd=akt&&!KF_HERST.some(([v])=>v===akt);
+      return KF_HERST.map(([v,t])=>chip("kfHerst",v,t,akt===v)).join("")+`<button type="button" class="kf-wt" data-act="kfWeitere" aria-pressed="${!!fremd}">${esc(fremd?awHerstKurz(akt):"Weitere")}${icon("chev")}</button>`; })()}</div>`:""}
+    ${!q&&k==="st"?`<button type="button" class="leg-wf leg-wp" data-act="kfArtW"><small>Art</small><b>${esc(kfArt()[1])}</b></button>`:""}
+    ${q?kfSuche(L,q):k==="ls"?(LEG_WS.lsW!=null?kfListeHtml(L,"ls"):kfLsHtml(L)):k==="vorl"?kfVorlHtml(L):k==="sonder"?kfSonderHtml(L):kfListeHtml(L,k)}
     ${kfLetztHtml(L)}`; }
 function kfAnzHtml(text){ if(LEG_WS.ersetz) return text?`<div class="kf-anz"><button type="button" class="btn-filled kf-go" data-act="kfLsRein">${esc(text)}</button></div>`:""; return `<div class="kf-anz"><div class="kf-st"><button type="button" data-act="kfAnz" data-v="-1" title="Weniger">${icon("remove")}</button><b>${LEG_WS.anz}</b><button type="button" data-act="kfAnz" data-v="1" title="Mehr">${icon("add")}</button></div>${text?`<button type="button" class="btn-filled kf-go" data-act="kfLsRein">${esc(text)}</button>`:`<span class="kf-anz-t">${LEG_WS.anz>1?`jedes ＋ setzt ${LEG_WS.anz}× ein`:"Anzahl je ＋"}</span>`}</div>`; }
 function kfLsHtml(L){ const s=kfLs(L), mat=kfLsMat(s), a=kfAsset(mat), A=KF_AMP[s.h==="Hager"?"Hager":s.ser];
@@ -29064,23 +29089,22 @@ function kfLsHtml(L){ const s=kfLs(L), mat=kfLsMat(s), a=kfAsset(mat), A=KF_AMP[
 function kfListeHtml(L,k){ const herst=LEG_WS.herst; let h="";
   if(k==="kl"){ const kl=f=>{ const a=gkFuerEintrag({art:"kl",farbe:f}); return a?kfImg(a):`<span class="kf-ohne">${icon("tag")}</span>`; };
     return kfAnzHtml()+`<div class="kf-liste">${kfZeile("kl:n",kl("n"),"N-Klemme Pollmann N 14-S","blau · 14 Steck + 1 Schraub","1 TE")+kfZeile("kl:pe",kl("pe"),"PE-Klemme Pollmann PE 14-S","grün · 14 Steck + 1 Schraub","1 TE")+kfZeile("kl:a",kl("a"),"Abzweigklemme Pollmann A 14-S","grau · z. B. für eine Phase","1 TE")+kfZeile("res",`<span class="kf-ohne kf-leer"></span>`,"Leerplatz","unbestückt, ohne Gerät","1 TE")}</div>`; }
-  const art=k==="rcd"?"rcd":k==="rcbo"?"rcbo":"ge", M=kfMatListe(art,herst), da=new Set(M.map(m=>gkNorm(matHnr(m.herstellerNr))));
-  const re=k==="rcd"?/^Schutz - Fehlerstrom/:k==="rcbo"?/^Schutz - FI-LS/:/^(Steuern|Schalten|Messen|Signalisieren|Versorgen)/;
-  const K=kfKatListe(re,herst,da,k==="st"?30:40);
+  const ls=k==="ls", art=k==="rcd"?"rcd":k==="rcbo"?"rcbo":"ge", H=ls?LEG_WS.lsW:herst, M=ls?[]:kfMatListe(art,H).filter(m=>art!=="ge"||!LEG_WS.art||KF_MATART[LEG_WS.art].test(matTech(m).name||m.name||"")), da=new Set(M.map(m=>gkNorm(matHnr(m.herstellerNr))));
+  const K=kfKatListe(kfKatRe(k),H,da);
   h+=kfAnzHtml();
   if(M.length) h+=`<div class="lbl leg-ws-lbl">Unsere Materialliste</div><div class="kf-liste">${M.map(kfMatZeile).join("")}</div>`;
-  if(K.length) h+=`<div class="lbl leg-ws-lbl">Aus dem Gerätekatalog</div><div class="kf-liste">${K.map(a=>kfKatZeile(a,L)).join("")}</div>${k==="st"?`<p class="meta kf-hint">Mehr über die Suche oben, z. B. „Schütz“, „Zeitschaltuhr“ oder die Artikelnummer.</p>`:""}`;
+  if(K.length) h+=`<div class="lbl leg-ws-lbl">Aus dem Gerätekatalog</div>${kfKatGruppen(K,L)}`;
   if(!M.length&&!K.length) h+=`<p class="meta kf-hint">Hier steht nichts${herst?" von "+esc(awHerstKurz(herst)):""}. Anderen Hersteller wählen oder oben suchen.</p>`;
   return h; }
 function kfSuche(L,q){ const herst=LEG_WS.herst, qq=q.toLowerCase(), qn=qq.replace(/\s+/g,"");
   const M=awGeraete().filter(m=>{ const t=matTech(m); if(!t||(herst&&m.hersteller!==herst)) return false; const kurz=t.char?`${t.char}${t.in}`.toLowerCase():""; return kurz===qn||[kfMatName(m),m.herstellerNr,m.name,kurz,m.hersteller].join(" ").toLowerCase().includes(qq); }).slice(0,20);
-  const da=new Set(M.map(m=>gkNorm(matHnr(m.herstellerNr)))), K=gkAwListe(q,herst,"").filter(a=>!(a.article&&da.has(gkNorm(a.article)))).slice(0,30);
+  const da=new Set(M.map(m=>gkNorm(matHnr(m.herstellerNr)))), K=kfSuchKat(q,herst).filter(a=>!(a.article&&da.has(gkNorm(a.article))));
   /* „B16“, „C20 3p“: passender Leitungsschutz aus der Auswahl oben, auch wenn es kein eigenes Bild gibt */
   const ls=qn.match(/^(?:ls)?([bc])(\d{1,2})(3p|3|-3)?$/);
   let h=kfAnzHtml();
   if(ls){ const s={...kfLs(L),ch:ls[1].toUpperCase(),amp:+ls[2],pol:ls[3]?3:1}, mat=kfLsMat(s); h+=`<div class="lbl leg-ws-lbl">Leitungsschutz</div><div class="kf-liste">${kfZeile("ls:"+JSON.stringify(s),kfImg(kfAsset(mat)),`LS ${s.ch}${s.amp}${s.pol===3?" 3-polig":""}`,`${awHerstKurz(s.h)} ${(KF_SER[s.h].find(x=>x[0]===s.ser)||[])[1]||""} · ${mat}`,`${s.pol} TE`)}</div>`; }
   if(M.length) h+=`<div class="lbl leg-ws-lbl">Unsere Materialliste</div><div class="kf-liste">${M.map(kfMatZeile).join("")}</div>`;
-  if(K.length) h+=`<div class="lbl leg-ws-lbl">Gerätekatalog</div><div class="kf-liste">${K.map(a=>kfKatZeile(a,L)).join("")}</div>`;
+  if(K.length) h+=`<div class="lbl leg-ws-lbl">Gerätekatalog</div>${kfKatGruppen(K,L)}`;
   if(!ls&&!M.length&&!K.length) h+=`<p class="meta kf-hint">Nichts gefunden. Unter „Sondergerät“ lässt sich ein Gerät frei anlegen.</p>`;
   return h; }
 function kfVorlHtml(L){ const F=kfFestVorlagen(L), U=kfEigene();
@@ -29158,7 +29182,7 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.clo
   ev.stopPropagation(); ev.preventDefault(); const a=b.dataset.act, v=b.dataset.v, s=LEG_WS.ls;
   switch(a){
     case "kfErsAuf": { const A=kfAuswahl(L), e=A[0]; if(!e||L.fertig) return; LEG_WS.ersetz=true; LEG_WS.tab="ein"; LEG_WS.such=""; LEG_WS.anz=1;
-      LEG_WS.kat=e.art==="rcd"?"rcd":e.art==="sk"?(legIstRcbo(e)?"rcbo":"ls"):e.art==="ge"?"st":"ls";
+      LEG_WS.herst=""; LEG_WS.lsW=null; LEG_WS.art=e.art==="ge"?kfArtVon(e):""; LEG_WS.kat=e.art==="rcd"?"rcd":e.art==="sk"?(legIstRcbo(e)?"rcbo":"ls"):e.art==="ge"?"st":"ls";
       if(e.art==="sk"&&!legIstRcbo(e)){ const S=legWsSchutz(e), m=kfMarkeVon(e).split("|"), l=kfLs(L); if(m[1]){ l.h=m[0]; l.ser=m[1]; } if(S.char==="B"||S.char==="C") l.ch=S.char; if(+S.amp) l.amp=+S.amp; l.pol=+e.pole===3?3:1; }
       render(); return; }
     case "kfErsAb": LEG_WS.ersetz=null; LEG_WS.tab="sel"; render(); return;
@@ -29167,7 +29191,9 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.clo
     case "kfZu": kfLeeren(); LEG_WS.zu=true; render(); return;
     case "kfEnde": LEG_WS.marke=null; render(); return;
     case "kfKat": LEG_WS.kat=v; render(); return;
-    case "kfHerst": LEG_WS.herst=v; render(); return;
+    case "kfHerst": if(LEG_WS.kat==="ls"&&!LEG_WS.such.trim()){ if(KF_SER[v]){ const l=kfLs(L); LEG_WS.lsW=null; if(l.h!==v){ l.h=v; l.ser=KF_SER[v][0][0]; } } else LEG_WS.lsW=v; } else LEG_WS.herst=v; render(); kfOben(); return;
+    case "kfWeitere": { const akt=LEG_WS.kat==="ls"&&!LEG_WS.such.trim()?LEG_WS.lsW:LEG_WS.herst; kfMenu(b,kfWeitere().map(([h,n])=>[h,`${awHerstKurz(h)} (${n})`]),akt,h=>{ if(LEG_WS.kat==="ls"&&!LEG_WS.such.trim()) LEG_WS.lsW=h; else LEG_WS.herst=h; render(); kfOben(); }); return; }
+    case "kfArtW": kfMenu(b,KF_ART.map(([k,t])=>[k,t]),LEG_WS.art||"",k=>{ LEG_WS.art=k; if(LEG_WS.herst&&!kfKatListe(kfArt()[2],LEG_WS.herst,new Set()).length) LEG_WS.herst=""; render(); kfOben(); }); return;
     case "kfLsH": { const l=kfLs(L); if(l.h!==v){ l.h=v; l.ser=KF_SER[v][0][0]; } render(); return; }
     case "kfAnz": LEG_WS.anz=Math.max(1,Math.min(24,(LEG_WS.anz||1)+(+v))); render(); return;
     case "kfLsSer": kfLs(L).ser=v; render(); return;
