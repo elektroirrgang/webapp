@@ -91,6 +91,27 @@ async function scFotoDa(f){ const cam=SC; if(!cam||!f) return; [0,100,400,1000].
 function scSicht(){ if(!SC||!SC.el.classList.contains("sc-ios")) return; const i=SC.el.querySelector("#scNr"); if(!i||document.activeElement!==i) return;
   const e=SC.el.querySelector(".sc-ein"), b=SC.el.querySelector(".sc-blatt"); if(!e||!b) return; const r=e.getBoundingClientRect(), unten=b.getBoundingClientRect().bottom-16;
   if(r.bottom>unten) b.scrollBy({top:r.bottom-unten,behavior:"smooth"}); }
+/* iPhone (Max 17.12.2026): aus dem Foto-Modus zurück zum Live-Scan – so kann man durchwechseln, wenn etwas nicht klappt */
+function scLiveWieder(){ if(!SC||!SC.start) return; SC.liveAus=false; SC.pause=false; SC.el.classList.remove("sc-fotom","sc-liest"); const i=SC.el.querySelector(".sc-bild"); if(i) i.removeAttribute("src");
+  const h=SC.el.querySelector("#scHin"); if(h) h.textContent="Kamera wird gestartet …"; SC.start(); }
+/* iPhone: „Code eintippen“ als zweites Blatt über dem Scanner (wie Kontakte) – sechs große Stellen, Haken oben rechts öffnet */
+function scCodeBlatt(){ if(!SC||SC.el.querySelector(".sc-blatt2")) return; const el=SC.el, ein=el.querySelector(".sc-ein"); if(!ein) return; SC.pauseVorher=SC.pause; SC.pause=true;
+  const b=document.createElement("div"); b.className="sc-blatt2"; b.setAttribute("role","dialog"); b.setAttribute("aria-label","Code eintippen");
+  b.innerHTML=`<div class="sc-b2k"><span class="sc-b2g"></span><button type="button" class="sc-rk" data-sc="b2zu" aria-label="Abbrechen">${scSvg("zu")}</button><b>Code eintippen</b><button type="button" class="sc-b2ok" data-sc="b2ok" aria-label="Öffnen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.42L9 19 21 7l-1.41-1.41z"/></svg></button></div>
+    <div class="sc-b2in"><p class="sc-b2h">Der Code steht auf dem Aufkleber unter dem QR-Code – 6 Zeichen.</p></div>`;
+  el.appendChild(b); b.querySelector(".sc-b2in").prepend(ein); ein.hidden=false; el.classList.add("sc-hinten");
+  const i=el.querySelector("#scNr"); i.value=""; scStellen(); scCodeBereit(); if(typeof blFokus==="function") blFokus(i); else i.focus();
+  /* nach unten wischen am Kopf schließt */
+  const k=b.querySelector(".sc-b2k"); let y0=null,dy=0,t0=0;
+  k.addEventListener("touchstart",e=>{ if(e.target.closest("button")) return; y0=e.touches[0].clientY; t0=Date.now(); dy=0; b.style.transition="none"; },{passive:true});
+  k.addEventListener("touchmove",e=>{ if(y0==null) return; dy=Math.max(0,e.touches[0].clientY-y0); b.style.transform=`translateY(${dy}px)`; e.preventDefault(); },{passive:false});
+  k.addEventListener("touchend",()=>{ if(y0==null) return; y0=null; b.style.transition="transform .3s cubic-bezier(.32,.72,0,1)"; if(dy>100||dy/Math.max(1,Date.now()-t0)>.5){ b.style.transform="translateY(110%)"; setTimeout(scCodeBlattZu,280); } else b.style.transform=""; }); }
+function scCodeBereit(){ const i=SC&&SC.el.querySelector("#scNr"), k=SC&&SC.el.querySelector(".sc-b2ok"); if(i&&k) k.classList.toggle("bereit",i.value.replace(/ /g,"").length===6); }
+function scCodeBlattZu(behalten){ if(!SC) return; const el=SC.el, b=el.querySelector(".sc-blatt2"), ein=el.querySelector(".sc-ein"), rest=el.querySelector(".sc-rest");
+  if(ein&&rest){ const i=ein.querySelector("#scNr"); if(i) i.blur(); rest.prepend(ein); ein.hidden=true; } if(b) b.remove(); el.classList.remove("sc-hinten"); if(!behalten) SC.pause=!!SC.pauseVorher; }
+function scCodeOk(){ if(!SC) return; const i=SC.el.querySelector("#scNr"), c=scNorm(i&&i.value);
+  if(!c){ const h=SC.el.querySelector(".sc-b2h"); if(h){ h.textContent="Der Code hat 6 Zeichen, z. B. 4K7 P2M"; h.classList.add("fehler"); } return; }
+  scCodeBlattZu(true); SC.pause=false; scTreffer(c); }
 function scLage(){ if(!SC) return; setTimeout(scSicht,30); const v=window.visualViewport, e=SC.el; if(!v) return; e.style.inset="auto"; e.style.left=v.offsetLeft+"px"; e.style.top=v.offsetTop+"px"; e.style.width=v.width+"px"; e.style.height=v.height+"px"; }
 function scOeffnen(opt){ if(SC) scZu(); opt=opt||{}; if(typeof tipWeg==="function") tipWeg();
   /* Handy: Blatt von unten · iPad: Fenster in der Mitte · PC: Fenster in der Mitte, ohne Kamera – Code eintippen (z. B. wenn jemand von der Baustelle anruft) */
@@ -103,7 +124,7 @@ function scOeffnen(opt){ if(SC) scZu(); opt=opt||{}; if(typeof tipWeg==="functio
     <div class="sc-cam"><video playsinline muted autoplay></video><div class="sc-loch"><i class="sc-e e1"></i><i class="sc-e e2"></i><i class="sc-e e3"></i><i class="sc-e e4"></i><svg class="sc-rahmen" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M3 24V15A12 12 0 0 1 15 3h9M76 3h9a12 12 0 0 1 12 12v9M97 76v9a12 12 0 0 1-12 12h-9M24 97h-9A12 12 0 0 1 3 85v-9"/></svg></div>
       <button type="button" class="sc-licht" data-sc="licht" aria-label="Taschenlampe" hidden>${scSvg("licht")}</button><button type="button" class="sc-licht sc-kam" data-sc="kam" aria-label="Kamera wechseln" hidden>${scSvg("kam")}</button><p class="sc-hin" id="scHin">Kamera wird gestartet …</p>${!pc?`<img class="sc-bild" alt=""><button type="button" class="sc-foto" data-sc="foto"><i>${scSvg("foto")}</i><span>Aufkleber fotografieren</span></button><input type="file" id="scDatei" accept="image/*" capture="environment" hidden>`:""}
 </div>
-    <div class="sc-akt">${!pc?`<button type="button" class="sc-ak" data-sc="fotoLive">${scSvg("foto")}<span>Foto</span></button>`:""}<button type="button" class="sc-ak" data-sc="nr">${scSvg("tast")}<span>Code eintippen</span></button></div>
+    <div class="sc-akt">${!pc?`<button type="button" class="sc-ak sc-live" data-sc="live">${scSvg("qr")}<span>QR-Code scannen</span></button><button type="button" class="sc-ak" data-sc="fotoLive">${scSvg("foto")}<span>Foto</span></button>`:""}<button type="button" class="sc-ak" data-sc="nr">${scSvg("tast")}<span>Code eintippen</span></button></div>
     <div class="sc-karte" id="scKarte" hidden></div>
     <div class="sc-rest">
       <div class="sc-ein" hidden>${pc?`<span class="sc-ein-ic">${scSvg("qr")}</span>`:""}<label class="sc-stellen" for="scNr" aria-hidden="true">${[0,1,2,3,4,5].map(i=>`${i===3?'<i class="sc-tr"></i>':""}<span class="sc-st" data-i="${i}"></span>`).join("")}</label><input id="scNr" placeholder="Code, z. B. 4K7 P2M" autocomplete="off" autocapitalize="characters" enterkeyhint="go" maxlength="9"><button type="button" class="sc-ok" data-sc="nrOk">${zu?"Zuordnen":"Öffnen"}</button></div>
@@ -111,9 +132,9 @@ function scOeffnen(opt){ if(SC) scZu(); opt=opt||{}; if(typeof tipWeg==="functio
   document.body.appendChild(el); document.body.classList.add("sc-offen"); addEventListener("keydown",scTaste); if(window.visualViewport){ visualViewport.addEventListener("resize",scLage); visualViewport.addEventListener("scroll",scLage); } addEventListener("resize",scLage); document.addEventListener("visibilitychange",scLage);
   SC={el,opt,aus:false,pause:false,st:null,licht:false,filter:"alles"}; scListe(); scLage();
   requestAnimationFrame(()=>el.classList.add("sc-da"));
-  el.addEventListener("click",scKlick); el.querySelector("#scNr").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); scNrOk(); } });
+  el.addEventListener("click",scKlick); el.querySelector("#scNr").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); if(SC&&SC.el.querySelector(".sc-blatt2")) scCodeOk(); else scNrOk(); } });
   /* Eingabe gleich als „4K7 P2M“ zeigen – so wie auf dem Aufkleber */
-  el.querySelector("#scNr").addEventListener("input",e=>{ const i=e.target, r=i.value.toUpperCase().replace(/[^0-9A-Z]/g,"").slice(0,6), v=r.length>3?r.slice(0,3)+" "+r.slice(3):r; if(i.value!==v) i.value=v; scStellen(); });
+  el.querySelector("#scNr").addEventListener("input",e=>{ const i=e.target, r=i.value.toUpperCase().replace(/[^0-9A-Z]/g,"").slice(0,6), v=r.length>3?r.slice(0,3)+" "+r.slice(3):r; if(i.value!==v) i.value=v; scStellen(); scCodeBereit(); });
   ["focus","blur"].forEach(t=>el.querySelector("#scNr").addEventListener(t,scStellen));
   el.querySelector("#scNr").addEventListener("focus",()=>[80,320,650].forEach(ms=>setTimeout(scSicht,ms)));
   /* nach unten ziehen schließt */
@@ -147,7 +168,7 @@ function scOeffnen(opt){ if(SC) scZu(); opt=opt||{}; if(typeof tipWeg==="functio
     try{ for(let k=1;k<L.length;k++){ const j=(i+k)%L.length; try{ if(!await kameraAn(L[j].deviceId)) return; try{ localStorage.setItem(SC_CAM_LS,L[j].deviceId); }catch(e){} hin(`Kamera ${j+1} von ${L.length}`); return; }catch(e){} }
       try{ await kameraAn(alt); }catch(e){ try{ await kameraAn(""); }catch(x){} } hin("Keine andere Kamera nutzbar"); }
     finally{ cam.wechselt=false; } };
-  (async()=>{ try{
+  cam.start=async()=>{ try{
     let gem=""; try{ gem=localStorage.getItem(SC_CAM_LS)||""; }catch(e){}
     let st=null; if(gem) try{ st=await kameraAn(gem); }catch(e){ st=null; }
     if(!st&&!cam.aus) st=await kameraAn("");
@@ -177,7 +198,7 @@ function scOeffnen(opt){ if(SC) scZu(); opt=opt||{}; if(typeof tipWeg==="functio
         if(t){ const c=scNorm(t); if(c) scTreffer(c,t); else if(t!==zuletzt){ zuletzt=t; hin("Das ist kein Irrgang-Aufkleber"); setTimeout(()=>{ if(SC===cam&&!cam.pause) hin("Aufkleber in den Rahmen halten"); },1800); } } }
       setTimeout(runde,det?120:180); };
     runde();
-  }catch(e){ if(cam.aus) return; el.classList.add("sc-ohne"); hin(/NotAllowed|Permission/i.test(e&&e.name||"")?"Kamera nicht erlaubt – Code eintippen":"Keine Kamera – Code eintippen"); scEingabe(true); } })(); }
+  }catch(e){ if(cam.aus) return; el.classList.add("sc-ohne"); hin(/NotAllowed|Permission/i.test(e&&e.name||"")?"Kamera nicht erlaubt – Code eintippen":"Keine Kamera – Code eintippen"); scEingabe(true); } }; cam.start(); }
 function scEingabe(an){ if(!SC) return; const e=SC.el.querySelector(".sc-ein"), n=SC.el.querySelector('[data-sc="nr"]'); e.hidden=!an; if(n){ if(SC.el.classList.contains("sc-ios")) n.setAttribute("aria-pressed",String(an)); else n.hidden=an; }   /* iPhone: Knopf bleibt stehen, nichts verrutscht */ if(an) setTimeout(()=>SC&&SC.el.querySelector("#scNr").focus(),60); }
 function scNrOk(){ if(!SC) return; const c=scNorm(SC.el.querySelector("#scNr").value); if(!c){ const h=SC.el.querySelector("#scHin"); if(h) h.textContent="Der Code hat 6 Zeichen, z. B. 4K7 P2M"; return; } SC.el.querySelector("#scNr").blur(); scTreffer(c); }
 function scTreffer(c,roh){ if(!SC||SC.pause) return; SC.pause=true; SC.c=c; SC.roh=roh||""; if(navigator.vibrate) try{ navigator.vibrate(40); }catch(e){} else if(typeof navHaptik==="function") navHaptik();
@@ -200,7 +221,10 @@ function scLos(c,T){ const f=SC&&SC.opt.aktion, art=SC&&SC.filter; if(!f) scMerk
 var SC_ART="vt";
 function scKlick(e){ const b=e.target.closest("[data-sc]"); if(!b||!SC) return; e.stopPropagation(); const a=b.dataset.sc;
   if(a==="zu") scZu();
-  else if(a==="nr") scEingabe(!(b.getAttribute("aria-pressed")==="true"));
+  else if(a==="nr"){ if(SC.el.classList.contains("sc-ios")&&!SC.el.classList.contains("sc-ohne")) scCodeBlatt(); else scEingabe(!(b.getAttribute("aria-pressed")==="true")); }
+  else if(a==="live") scLiveWieder();
+  else if(a==="b2zu") scCodeBlattZu();
+  else if(a==="b2ok") scCodeOk();
   else if(a==="foto") scFoto();
   else if(a==="kam"){ if(SC.wechsel) SC.wechsel(); }
   else if(a==="fotoLive"&&SC.el.classList.contains("sc-fotom")) scFoto();   /* iPhone: Zeile bleibt stehen, nochmal fotografieren */
