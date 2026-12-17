@@ -454,7 +454,10 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
    Erst die App selbst, ohne KI: Artikel-, Hersteller- und Großhändlernummern, Name, Kategorie und technische Werte (B16, 1-polig, 3×1,5).
    Was oft angefordert wurde, kommt nach vorn. Bleibt es unklar, fragt Elio im Hintergrund – nur wo auf dem Gerät ein Claude-Key hinterlegt ist. */
 let ANF_PI=null;
-const anfNorm=t=>String(t||"").toLowerCase().replace(/×/g,"x").replace(/(\d)\s*x\s*(\d)/g,"$1x$2").replace(/mm²|mm2/g," ").replace(/[()\[\]"„“]/g," ").replace(/\s+/g," ").trim();
+/* Kürzel und Schreibweisen von der Baustelle (Max 17.12.2026: „ADN-Hülse 10 mm“ = Aderendhülse 10 mm²) */
+const ANF_KURZ=[[/\b(adn|aeh|adh|ade|ader)[\s-]*(hülse|huelse|hülsen|huelsen)\b/g,"aderendhülse"],[/\baderendhuelse/g,"aderendhülse"],[/\bhuelse/g,"hülse"],[/\bklemmdose\b/g,"abzweigdose"]];
+const anfNorm=t=>{ let x=String(t||"").toLowerCase().replace(/×/g,"x").replace(/(\d)\s*x\s*(\d)/g,"$1x$2").replace(/(\d)\s*(mm²|mm2|qmm)/g,"$1 mm").replace(/mm²|mm2/g,"mm").replace(/[()\[\]"„“]/g," ");
+  ANF_KURZ.forEach(([re,n])=>{ x=x.replace(re,n); }); return x.replace(/([a-zäöüß])-(?=[a-zäöüß])/g,"$1 ").replace(/\s+/g," ").trim(); };
 const ANF_STOP=new Set(["stk","stück","st","m","meter","pck","pack","packung","rolle","rollen","mit","für","und","der","die","das","von","im","in","auf","ca","je","grau","weiß","weiss","schwarz"]);
 function anfProdIndex(){ if(typeof pdAlle!=="function") return []; const sig=typeof pdVersion==="function"?pdVersion()+":"+(typeof PD_ROH!=="undefined"?PD_ROH.length:0):"";
   if(ANF_PI&&ANF_PI.sig===sig) return ANF_PI.X;
@@ -473,7 +476,7 @@ function anfAbgleich(text){ const X=anfProdIndex(); if(!X.length) return {st:"n"
   if(!tok.length) return {st:"n",K:[]};
   const gew=w=>/\d/.test(w)?2:1, summe=tok.reduce((x,w)=>x+gew(w),0);
   const L=X.map(x=>{ let s=0; if(key.length>=4&&x.nrs.some(n=>n===key||tok.some(w=>w.length>=4&&pdKeyNr(w)===n))) s=1.5;
-    else { let tr=0; tok.forEach(w=>{ if(w.length<=2?new RegExp(`[\\s/(-]${w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}[\\s/)-]`).test(x.h):x.h.includes(w)) tr+=gew(w); }); s=tr/summe; }
+    else { let tr=0; tok.forEach(w=>{ const q=w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"); if(/\d/.test(w)||w.length<=2?new RegExp(`(^|[^0-9a-zäöü,.])${q}(?![0-9,.]?[0-9])`).test(x.h):x.h.includes(w)) tr+=gew(w); }); s=tr/summe; }
     return {p:x.p,s:s>0?s+x.bonus*(s>=.5?1:0):0,oft:x.oft}; }).filter(x=>x.s>=.45).sort((a,b)=>b.s-a.s);
   if(!L.length) return {st:"n",K:[]};
   const a=L[0], b=L[1]; if(a.s>=1.4||(a.s>=.9&&(!b||b.s<a.s-.15))||(a.s>=.8&&!b)) return {st:"g",K:L.slice(0,8)};
@@ -520,7 +523,7 @@ function anfDialogIOS(baustelleId){ ANF_E={bs:baustelleId||"",kd:"",pos:[],bis:{
   dialog("Material anfordern",anfIosForm(),`<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="afIosOk">Anfordern</button>`,anfIos()?{blatt:true}:undefined);
   const d=document.getElementById("dlg"); if(d) d.classList.toggle("af-dlg",!anfIos()); anfIosNeu(); }
 /* Unterseite: am iPhone zweites Blatt, sonst im selben Fenster mit „Zurück“ (Zurück übernimmt, wie bei Apple) */
-function anfUnter(titel,html,ok,abbr){ if(anfIos()){ blatt2Auf(titel,html,"Übernehmen",ok,abbr); return {el:document.querySelector(".blatt2"),zu:()=>blatt2Zu()}; }
+function anfUnter(titel,html,ok,abbr){ if(anfIos()){ blatt2Auf(titel,html,"Übernehmen",ok,abbr); const b2=document.querySelector(".blatt2"); if(b2) b2.classList.add("af-b2"); return {el:b2,zu:()=>blatt2Zu()}; }
   const db=document.querySelector("#dlg .db"); if(!db) return null; const y=db.scrollTop;
   db.innerHTML=`<div class="af-unter"><div class="af-ukopf"><button type="button" class="ios-zur" data-afzur>${icon("back")}<span>Zurück</span></button><b>${esc(titel)}</b></div>${html}</div>`; db.scrollTop=0;
   const el=db.querySelector(".af-unter"), zu=()=>{ db.innerHTML=anfIosForm(); anfIosNeu(); db.scrollTop=y; };
@@ -571,6 +574,7 @@ function anfIosSpeichern(){ const E=ANF_E; if(!E) return; const ein=document.get
 document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target&&e.target.id==="f_afNeu"){ e.preventDefault(); const v=e.target.value.trim(); if(v){ anfZeilenDazu(v); e.target.value=""; } } });
 document.addEventListener("input",e=>{ if(e.target&&e.target.id==="f_afNeu") setTimeout(anfIosNeu,0); if(e.target&&e.target.id==="f_afNotiz"&&ANF_E) ANF_E.notiz=e.target.value; });
 document.addEventListener("change",e=>{ if(!ANF_E) return; if(e.target.id==="afBisD"){ ANF_E.bis=e.target.value?{art:"datum",datum:e.target.value}:{art:"woche"}; const w=document.querySelector("#dlg .af-bis"); if(w) w.querySelectorAll("[data-afx]").forEach(x=>{ x.setAttribute("aria-pressed",String(x.dataset.v==="datum")); if(x.dataset.v==="datum") x.textContent=e.target.value?anfDatum(e.target.value):"Datum …"; }); }
+  if(e.target.id==="f_afNeu"&&e.target.value.trim()){ anfZeilenDazu(e.target.value); e.target.value=""; anfIosNeu(); }
   if(e.target.id==="afFoto"&&e.target.files&&e.target.files[0]){ anfFotoLesen(e.target.files[0]); e.target.value=""; } });
 document.addEventListener("click",e=>{ if(!ANF_E||!e.target.closest) return; const ok=e.target.closest('[data-act="afIosOk"]'); if(ok){ e.stopPropagation(); e.preventDefault(); anfIosSpeichern(); return; }
   const b=e.target.closest("#dlg .af-ios [data-afx],#dlg .af-ios [data-afi]"); if(!b) return; e.stopPropagation(); e.preventDefault();
