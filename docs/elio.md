@@ -346,3 +346,4 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - 1.97.579 (17.12.2026): Aufträge am Handy neu – Liste nach Tagen (Zeilen oder „Heute als Karte“ wie Startseite, umschaltbar im Ansicht-Knopf), Pillen Alle/Meine/Notdienst, Vorgang als Irrgang-Blatt (iPhone); Hinweisleiste über offenen Blättern.
 - 1.97.580 (17.12.2026): Vorgang-Blatt – Titel automatisch und kurz, „Erledigt melden“ schwebend mit Kontur, Baustelle-Zeile, Kunde → zurück ins Blatt; runde Knöpfe mit Kontur (auch Startseite).
 - 1.97.581 (17.12.2026): Vorgang-Blatt – „Erledigt melden“ schwebt fest knapp über dem Home-Balken.
+- 1.97.582 (17.12.2026): Kontur nur bei Schwebendem (Blätter, Dock, schwebende Knöpfe, Menüs, Hinweisleiste); Gruppen, Karten, Pillen und Knöpfe nur gefüllt; runde Knöpfe mit Ton statt Rahmen.

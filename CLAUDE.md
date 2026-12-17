@@ -20,7 +20,8 @@ vor jeder Arbeit. Für Elio zusätzlich `docs/elio.md`, für die Gestaltung `STI
 
 ## Gestaltung (Kurzfassung, Details in STIL.md)
 
-- Google M3 mit Apple-Bedienlogik. Gefüllte Flächen statt feiner Rahmen/Outlines.
+- Google M3 mit Apple-Bedienlogik. Gefüllte Flächen statt feiner Rahmen/Outlines. **Kontur nur bei Schwebendem** (Max 17.12.2026, seit 1.97.582):
+  Blätter, Dock, schwebende Knöpfe (Elio, +, „Erledigt melden“), Menüs, Hinweisleiste. Gruppen, Karten, Pillen, Suchleiste, runde Knöpfe und X/Haken im Blatt nur gefüllt.
 - Keine Häkchen als Deko (auch nicht im aktiven Chip/Umschalter), keine nativen `<select>` – immer das App-eigene Menü.
 - Farbauswahl am PC immer über den gemeinsamen Farbwähler `farbWahl()` (`src/farbwahl.js`, wie bei Claude), nie `<input type="color">`.
 - Datum/Uhrzeit/Monat am PC öffnet automatisch der eigene Datumswähler (`src/datumwahl.js`, Stil wie der Farbwähler) für jedes
@@ -143,9 +144,9 @@ Nur iPhone (`IOS_BLATT` / `html.elio-iphone`); iPad, PC und Samsung bleiben wie 
 
 - **Aufbau:** Blatt von unten, oben 44 pt Abstand unter der Statusleiste (abgedunkelte Seite sichtbar), Abdunklung geht bis in die Statusleiste
   (`html::after` und `#sbleiste` ausblenden). Fläche `--surface`, feine Kontur 9 %, Schatten nach oben, Ecken 28 px.
-- **Kopf fest oben** (scrollt nie mit), weicher Auslauf darunter: Griff mittig, **rundes X links** (44 pt, Kontur), Titel mittig 17 pt,
+- **Kopf fest oben** (scrollt nie mit), weicher Auslauf darunter: Griff mittig, **rundes X links** (44 pt, gefüllt), Titel mittig 17 pt,
   **runder Haken-Knopf rechts** (44 pt) – grau, bis gespeichert werden kann, dann Akzentfarbe. Nur-Anzeige-Blätter (Wetter) ohne Haken.
-- **Inhalt:** nur der Inhalt scrollt (`.db` bzw. `.b2-in`), Gruppen `.ios-grp` mit Dock-Fläche (`--dock`) und Kontur, Zeilen `.ios-r`, 22 pt Abstand
+- **Inhalt:** nur der Inhalt scrollt (`.db` bzw. `.b2-in`), Gruppen `.ios-grp` mit Fläche `--blatt-grp` (ohne Kontur), Zeilen `.ios-r`, 22 pt Abstand
   zwischen Gruppen; kleine graue Überschrift dicht über der Gruppe (`.ios-k`), Hinweis dicht darunter (`.ios-fuss`). Formular braucht `fg1 ios-form`.
 - **Auswahl:** kleine Auswahl als Menü direkt an der Zeile (`iosMenu`, ⌃⌄), große Auswahl als **zweites Blatt** darüber (`blatt2Auf`) mit Tipp-Suche.
   Kunden nie frei eintippen: `iosKundeBlatt()` (Kundendatenbank, „als neuen Kunden“ nur wo nötig). Gewähltes grau hinterlegt bzw. Punkt, nie rote Striche.
