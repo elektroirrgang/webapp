@@ -416,7 +416,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   const elioVtLokal=()=>typeof vtAusZeilen==="function"&&typeof live==="function"&&typeof vtImpLesen==="function";
   /* Übersicht/Elio-App (Max 17.12.2026): Verteiler aufnehmen auch hier – die Werkzeuge der Gebäudetechnik laufen in einem unsichtbaren Rahmen
      derselben Seite (gleiche Daten). Was dort gespeichert würde, wird abgefangen und hier gespeichert – Abgleich und Datenbank bleiben in dieser App. */
-  const elioVtFernAn=()=>!elioVtLokal()&&/\/uebersicht\//.test(location.pathname)&&typeof DB!=="undefined"&&!!DB.gebaeude&&!!DB.kunden&&typeof saveRec==="function";
+  const elioVtFernAn=()=>!elioVtLokal()&&/\/(uebersicht|elio)\//.test(location.pathname)&&typeof DB!=="undefined"&&!!DB.gebaeude&&!!DB.kunden&&typeof saveRec==="function";
   const elioVtWerkzeugeAn=()=>elioVtLokal()||elioVtFernAn();
   /* in der Gebäudetechnik als Dienst für den Rahmen: Zugang zu den Verteiler-Werkzeugen (die App-Funktionen sind nicht global) */
   if(/[?&]elio-dienst=1/.test(location.search)) window.__elioGt={
@@ -3284,7 +3284,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(a==="keyk"){ if(t._lang){ t._lang=0; return; } elioKey(t.dataset.k); return; }
     if(a==="keyback"){ elioKeyBack(); return; }
     if(a==="callend"){ elioCallEnd(); return; }
-    if(a==="vtauf"&&!elioVtLokal()&&/\/uebersicht\//.test(location.pathname)){ const u=`../echeck/#vt=${encodeURIComponent(t.dataset.g)}~${encodeURIComponent(t.dataset.id)}`;
+    if(a==="vtauf"&&!elioVtLokal()&&/\/(uebersicht|elio)\//.test(location.pathname)){ const u=`../echeck/#vt=${encodeURIComponent(t.dataset.g)}~${encodeURIComponent(t.dataset.id)}`;
       if(typeof DESK!=="undefined"&&DESK.matches) window.open(u,"_blank","noopener"); else location.href=u; return; }
     if(a==="vtauf"){ elioZu(); if(typeof vtOeffnen==="function") vtOeffnen(t.dataset.g,t.dataset.id); else if(typeof go==="function") go({v:"vt",g:t.dataset.g,id:t.dataset.id}); return; }
     if(a==="quelle"){ if(POP&&elioHbOeffnen(t.dataset.id,t.dataset.buch)) return; elioLeser(t.dataset.id,t.dataset.buch); return; }   /* Normen jetzt auch in Elio lesen – Elio bleibt offen (Max 16.12.2026) */
