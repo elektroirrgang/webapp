@@ -4,7 +4,7 @@
    legt sie in eine neue, leere Reihe (ohne RCD). Leitungsschutz wird ausgewählt statt aus Kacheln gesucht (Hersteller, Serie, B/C, Nennstrom, Pole,
    Anzahl) – das Bild mit dem passenden Aufdruck kommt aus dem Gerätekatalog. Mehrfachauswahl mit Strg/Umschalt, Strg+D dupliziert,
    Strg+C/V kopiert an die Marke, Entf entfernt (zweimal). Eigene Vorlagen und Sondergeräte liegen auf diesem Gerät (META). */
-Object.assign(LEG_WS,{ids:[],marke:null,kat:"ls",herst:"",such:"",anz:1,ls:null,sonder:{bez:"",te:1},clip:null});
+Object.assign(LEG_WS,{ids:[],marke:null,kat:"ls",herst:"",such:"",anz:1,ls:null,sonder:{bez:"",te:1},clip:null,zu:false,ersetz:null});
 const KF_KAT=[["vorl","Vorlagen"],["ls","Leitungsschutz"],["rcd","RCD"],["rcbo","FI/LS"],["kl","Klemmen"],["st","Steuern"],["sonder","Sondergerät"]];
 const KF_HERST=[["Hager","Hager"],["Schneider Electric","Schneider"],["","Alle"]];
 const KF_SER={"Hager":[["S","QuickConnect"],["N","Schraube"]],"Schneider Electric":[["resi","Resi9"],["ic60","iC60N"]]};
@@ -26,8 +26,10 @@ const kfPitch=L=>typeof gkPitch==="function"?gkPitch(L):18;
 /* ---- Auswahl ---- */
 function kfAuswahl(L){ const E=legE(L), S=new Set(LEG_WS.ids&&LEG_WS.ids.length?LEG_WS.ids:LEG_WS.id?[LEG_WS.id]:[]); return E.filter(e=>S.has(e.id)); }
 const kfIstAn=id=>(LEG_WS.ids&&LEG_WS.ids.length?LEG_WS.ids:LEG_WS.id?[LEG_WS.id]:[]).includes(id);
-function kfLeeren(){ LEG_WS.id=null; LEG_WS.ids=[]; LEG_WS.weg=null; LEG_WS.tab="ein"; }
-function kfKlick(L,id,ev){ const E=legE(L); LEG_WS.weg=null;
+function kfLeeren(){ LEG_WS.zu=false; LEG_WS.ersetz=null; LEG_WS.id=null; LEG_WS.ids=[]; LEG_WS.weg=null; LEG_WS.tab="ein"; }
+function kfKlick(L,id,ev){ const E=legE(L); LEG_WS.weg=null; LEG_WS.zu=false; LEG_WS.ersetz=null;
+  /* Leerplatz anklicken = dort ein Gerät einsetzen (Max 17.12.2026: in einer leeren Elio-Reihe ging das nicht) */
+  { const r=E.findIndex(e=>e.id===id); if(r>=0&&E[r].art==="res"&&!L.fertig&&!(ev&&(ev.ctrlKey||ev.metaKey||ev.shiftKey))){ LEG_WS.id=id; LEG_WS.ids=[id]; LEG_WS.tab="ein"; LEG_WS.marke={nach:r,neu:false,statt:true}; render(); return; } }
   if(ev&&(ev.ctrlKey||ev.metaKey)){ const S=kfAuswahl(L).map(e=>e.id), i=S.indexOf(id); if(i>=0) S.splice(i,1); else S.push(id);
     LEG_WS.ids=S; LEG_WS.id=S.length?(i>=0?S[S.length-1]:id):null; LEG_WS.tab=S.length?"sel":"ein"; }
   else if(ev&&ev.shiftKey&&LEG_WS.id){ const a=E.findIndex(e=>e.id===LEG_WS.id), b=E.findIndex(e=>e.id===id); if(a<0||b<0){ LEG_WS.id=id; LEG_WS.ids=[id]; }
@@ -36,10 +38,36 @@ function kfKlick(L,id,ev){ const E=legE(L); LEG_WS.weg=null;
   const i=E.findIndex(e=>e.id===(LEG_WS.id||id)); if(i>=0) LEG_WS.marke={nach:Math.max(...kfAuswahl(L).map(e=>E.indexOf(e)),i),neu:false};
   render(); }
 
+/* ---- Leerplätze ----
+   Eine Reihe aus Leerplätzen (so legt Elio nicht erkannte Plätze an) ist für die Breite „voll“. Beim Einsetzen weichen Leerplätze deshalb:
+   der angeklickte immer, andere derselben Reihe nur, soweit der Platz gebraucht wird. Es fallen nie Geräte weg. */
+const legReiheVon=(L,id)=>{ const r=legReihen(L).find(r=>r.g.some(([e])=>e.id===id)); return r?new Set(r.g.map(([e])=>e.id)):new Set(); };
+/* Wo wird eingesetzt? Ohne Marke am Ende – ist die letzte Reihe voll und endet mit Leerplätzen, auf dem ersten davon */
+function legStelle(L,M){ const E=legE(L);
+  if(M&&M.neu) return {i:Math.max(0,Math.min(M.nach+1,E.length)),statt:false,row:new Set()};
+  if(M&&M.statt&&E[M.nach]&&E[M.nach].art==="res") return {i:M.nach,statt:true,row:legReiheVon(L,E[M.nach].id)};
+  if(M){ const i=Math.max(0,Math.min(M.nach+1,E.length)), b=E[i-1]||E[i]; return {i,statt:false,row:b?legReiheVon(L,b.id):new Set()}; }
+  let i=E.length; const R=legReihen(L), l=R[R.length-1], row=l?new Set(l.g.map(([e])=>e.id)):new Set();
+  if(l&&legNutz(L)-l.mm<16) while(i>0&&E[i-1].art==="res"&&row.has(E[i-1].id)) i--;
+  return {i,statt:i<E.length,row}; }
+/* n Geräte stehen ab Stelle i neu in der Reihe „row“ (IDs vorher): so viele Leerplätze wie nötig entfernen */
+function legPlatzNehmen(L,i,n,row,statt){ const E=legE(L), neu=E.slice(i,i+n), mmN=neu.reduce((a,e)=>a+legMm(e,L),0);
+  const ueber=()=>E.filter(e=>row.has(e.id)&&!neu.includes(e)).reduce((a,e)=>a+legMm(e,L),0)+mmN-legNutz(L);
+  let offen=statt?neu.reduce((a,e)=>a+legTE(e,L),0):0;
+  const weg=k=>{ const r=E[k], um=r.umbruch; E.splice(k,1); if(um){ const z=k===E.indexOf(neu[n-1])+1?neu[0]:E[k]; if(z) z.umbruch=true; } };
+  while(offen>.01||ueber()>.5){ const nach=E.indexOf(neu[n-1])+1, vor=E.indexOf(neu[0]); let k=-1;
+    if(E[nach]&&E[nach].art==="res"&&row.has(E[nach].id)) k=nach;
+    else if(ueber()>.5){ k=E.findIndex((e,x)=>x>nach&&e.art==="res"&&row.has(e.id)); if(k<0) for(let x=vor-1;x>=0;x--) if(E[x].art==="res"&&row.has(E[x].id)){ k=x; break; } }
+    if(k<0) break; const te=legTE(E[k],L); if(offen>.01&&te>offen+.01&&ueber()<=.5){ E[k].te=te-offen; break; } offen-=te; weg(k); } }
+/* Letzte Reihe besteht nur aus Leerplätzen: wegnehmen, damit eine ganze Vorlagen-Reihe dort Platz hat */
+function legLeereReiheWeg(L){ const R=legReihen(L), l=R[R.length-1]; if(!l||l.g.some(([e])=>e.art!=="res")||legNutz(L)-l.mm>=16) return false; const S=new Set(l.g.map(([e])=>e.id)); L.eintraege=legE(L).filter(e=>!S.has(e.id)); return true; }
+
 /* ---- Marke ---- */
 function kfZiel(L){ const E=legE(L), M=LEG_WS.marke; return M?Math.max(0,Math.min(M.nach+1,E.length)):E.length; }
 function kfRcdVor(E,i){ for(let j=i;j>=0;j--){ const e=E[j]; if(!e||e.art==="gr") return null; if(e.art==="rcd") return e; if(typeof legIstRcbo==="function"&&legIstRcbo(e)) return null; } return null; }
 function kfPosText(L){ const E=legE(L), M=LEG_WS.marke, PL=legPlaetze(L), R=legReihen(L);
+  if(LEG_WS.ersetz){ const A=kfAuswahl(L), p=A[0]&&PL[A[0].id]; return A.length>1?`Ersetzt ${A.length} Geräte`:A[0]?["Ersetzt "+(legKzA(A[0].kz)||legWsName(A[0])),p?legPlatzText(p):""].filter(Boolean).join(" · "):""; }
+  { const S=legStelle(L,M), e=S.statt&&E[S.i], p=e&&PL[e.id]; if(p) return `Leerplatz · Reihe ${p.r} · Platz ${p.von}`; }
   if(M&&M.neu){ const e=E[M.nach]; const r=e&&PL[e.id]?PL[e.id].r:0; return r?`neue Reihe nach Reihe ${r}`:R.length?"neue Reihe vor Reihe 1":"erste Reihe"; }
   const i=kfZiel(L)-1, e=E[i]; if(!e) return E.length?"ganz vorn · Reihe 1":"erste Reihe";
   const r=kfRcdVor(E,i), pl=PL[e.id]; if(!M) return `am Ende${pl?` · Reihe ${pl.r}`:""}`;
@@ -51,8 +79,9 @@ const kfReiheVoll=L=>{ const m=kfMaxR(L); return !!m&&legReihen(L).length>=m; };
 const kfVollText=L=>`Der Verteiler hat ${kfMaxR(L)} Reihen – das passt nicht mehr hinein`;
 /* ---- Einsetzen an der Marke: Kennzeichnung läuft weiter wie im Bestücken, neue Reihe beginnt mit Umbruch ---- */
 function kfKz(L,art,pos){ if(typeof awKz!=="function") return ""; const alt=AW; AW={nach:pos}; try{ return awKz(L,art==="rcd"?"rcd":"sk").kz; } finally{ AW=alt; } }
-function kfRein(L,teile,text){ if(!L||L.fertig||!teile.length) return; const E=legE(L), M=LEG_WS.marke, neu=!!(M&&M.neu); let i=kfZiel(L);
-  const folgend=E[i], start=i, num=legSchemaNum(E), vorher=E.slice(), folgendUm=folgend&&folgend.umbruch, kzAlt=E.map(e=>e.kz), maxR=kfMaxR(L);
+function kfRein(L,teile,text){ if(!L||L.fertig||!teile.length) return; if(LEG_WS.ersetz){ kfErsetzen(L,teile[0]); return; }
+  const E=legE(L), M=LEG_WS.marke, neu=!!(M&&M.neu), ST=legStelle(L,M), kopie=JSON.stringify(E); let i=ST.i;
+  const folgend=E[i], start=i, num=legSchemaNum(E), reihenVor=legReihen(L).length, maxR=kfMaxR(L);
   teile.forEach((t,k)=>{ const e={...gkClone(t),id:uid()}; delete e.umbruch; const kb=e.kb; delete e.kb;
     if(e.art==="rcd") e.kz=num?"":kfKz(L,"rcd",i-1);
     else if(e.art==="sk"||e.art==="res") e.kz=num?"":kfKz(L,"sk",i-1);
@@ -60,10 +89,32 @@ function kfRein(L,teile,text){ if(!L||L.fertig||!teile.length) return; const E=l
     else if(e.kz==null) e.kz="";
     if(k===0&&neu&&i>0) e.umbruch=true; E.splice(i,0,e); i++; });
   if(neu&&folgend&&E[i]===folgend) folgend.umbruch=true;
-  if(maxR&&legReihen(L).length>maxR){ L.eintraege=vorher; vorher.forEach((e,k)=>e.kz=kzAlt[k]); if(folgend){ if(folgendUm) folgend.umbruch=true; else delete folgend.umbruch; } toast(kfVollText(L)); render(); return; }
-  LEG_WS.marke={nach:i-1,neu:false}; LEG_WS.anz=1; legSpeichern(L);
-  const a=legE(L)[start], z=legE(L)[i-1]; toast(`${text||(teile.length+" eingesetzt")}${a&&a.kz?` · ${legKzA(a.kz)}${z!==a&&z.kz?" bis "+legKzA(z.kz):""}`:""}`);
+  const erst=E[start], letzt=E[i-1]; if(!neu) legPlatzNehmen(L,start,teile.length,ST.row,ST.statt);
+  if(maxR&&legReihen(L).length>maxR&&legReihen(L).length>reihenVor){ L.eintraege=JSON.parse(kopie); toast(kfVollText(L)); render(); return; }
+  if(LEG_WS.tab==="ein"){ LEG_WS.id=null; LEG_WS.ids=[]; }
+  LEG_WS.marke={nach:E.indexOf(letzt),neu:false}; LEG_WS.anz=1; legSpeichern(L);
+  const a=erst, z=letzt; toast(`${text||(teile.length+" eingesetzt")}${a&&a.kz?` · ${legKzA(a.kz)}${z!==a&&z.kz?" bis "+legKzA(z.kz):""}`:""}`);
   render(); }
+/* ---- Ersetzen (Max 17.12.2026): anderes Gerät oder andere Marke an derselben Stelle – Kennzeichnung, „Wofür“ und Messwerte (hängen an der ID) bleiben ---- */
+function kfTausch(L,A,teil){ const E=legE(L), kopie=JSON.stringify(E), R0=legReihen(L), reihe={}; R0.forEach((r,k)=>r.g.forEach(([e])=>{ if(e.art!=="res") reihe[e.id]=k; }));
+  A.forEach(e=>{ const t=gkClone(teil(e)), i=E.indexOf(e), row=legReiheVon(L,e.id), art=e.art, neu={...e}; ["katalog","gk","mat","serie","te","farbe","sonder","klemmenProjekt"].forEach(k=>delete neu[k]);
+    const kb=t.kb; ["id","kz","umbruch","kb"].forEach(k=>delete t[k]); if(t.art===art&&e.bez&&e.bez!=="?") delete t.bez; else if(t.art!==art) delete neu.teil;
+    Object.assign(neu,t); if(t.art!==art) neu.kz=t.art==="ge"?`${kb||"K"}${E.filter(x=>x.art==="ge"&&new RegExp("^-?"+(kb||"K")+"\\s*\\d").test(x.kz||"")).length+1}`:""; E[i]=neu; legPlatzNehmen(L,i,1,row,false); });
+  const R1=legReihen(L), passt=R1.length<=R0.length&&!R1.some((r,k)=>r.g.some(([e])=>reihe[e.id]!=null&&reihe[e.id]!==k));
+  if(!passt){ L.eintraege=JSON.parse(kopie); toast("Passt nicht – das neue Gerät ist breiter und die Reihe ist voll"); return false; }
+  legSpeichern(L); return true; }
+function kfErsetzen(L,t){ const A=kfAuswahl(L); if(!A.length||!t) return; const n=A.length, ok=kfTausch(L,A,()=>t); if(ok){ LEG_WS.ersetz=null; LEG_WS.tab="sel"; LEG_WS.anz=1; toast(n>1?`${n} Geräte ersetzt`:`Ersetzt durch ${legWsName(legE(L).find(e=>e.id===LEG_WS.id)||t)}`); } render(); }
+/* Marke/Serie: LS nach Hersteller und Serie, RCD nach den Artikeln mit gleichen Werten */
+const KF_MARKEN=Object.entries(KF_SER).flatMap(([h,S])=>S.map(([ser,t])=>({h,ser,k:h+"|"+ser,t:`${h==="Schneider Electric"?"Schneider":h} ${t}`})));
+function kfMarkeVon(e){ const m=String(e.mat||"").toUpperCase(), s=e.serie; const ser=/^M[A-Z]([SN])\d/.exec(m)||(s&&s.h==="Hager"&&/^M[A-Z]([SN])$/.exec(s.m||"")); if(ser) return "Hager|"+ser[1];
+  if(/^R9F/.test(m)||s&&s.m==="Resi9") return "Schneider Electric|resi"; if(/^A9F/.test(m)||s&&s.m==="iC60N") return "Schneider Electric|ic60"; return ""; }
+const kfMarkeText=e=>{ const k=kfMarkeVon(e), M=KF_MARKEN.find(x=>x.k===k); return M?M.t:legWsArtikel(e)||""; };
+function kfMarkeTeil(e,k){ const M=KF_MARKEN.find(x=>x.k===k), S=legWsSchutz(e), pol=+e.pole===3?3:1, t={art:"sk",schutz:e.schutz,pole:e.pole,te:pol};
+  if((S.char==="B"||S.char==="C")&&KF_AMP[M.h==="Hager"?"Hager":M.ser].includes(+S.amp)) t.mat=kfLsMat({h:M.h,ser:M.ser,ch:S.char,amp:+S.amp,pol});
+  else t.serie=M.h==="Hager"?{h:"Hager",m:"MB"+M.ser}:{h:M.h,m:M.ser==="resi"?"Resi9":"iC60N"};
+  return t; }
+function kfMarkeSetzen(L,A,k){ if(kfTausch(L,A,e=>kfMarkeTeil(e,k))){ const M=KF_MARKEN.find(x=>x.k===k); toast(A.length>1?`${A.length} Automaten: ${M.t}`:M.t); } render(); }
+function kfRcdGleich(e){ const S=legWsSchutz(e); return awGeraete().filter(m=>{ const t=matTech(m); return t&&t.art==="rcd"&&+t.in===+S.amp&&+t.idn===+S.idn&&String(t.typ||"A").toUpperCase()===(S.typ||"A"); }); }
 const kfMal=(t,n)=>Array.from({length:Math.max(1,Math.min(24,n|0||1))},()=>gkClone(t));
 /* Zuletzt benutzt (je Gerät) */
 const KF_LETZT="irrgang_kf_letzt";
@@ -80,7 +131,7 @@ async function kfKatTeil(a,L){ const T=gkTechnik(a), te=a.dimension.width>=13?Ma
   /* ohne eigene Artikelnummer: Verweis auf das Katalogbild (kein eingebettetes Bild im Datensatz, geht auch offline) */
   return {art:T.art,bez:T.art==="ge"?a.model:T.art==="rcd"?"Fehlerstromschutzschalter":"?",schutz:T.schutz,pole:T.pole,te,gk:a.id}; }
 const kfMatName=m=>{ const t=matTech(m); return t.art==="ge"?t.name:awName(t); };
-function kfZeile(q,bild,t,s,te,extra){ return `<div class="kf-li"><span class="kf-th">${bild}</span><span class="kf-lt"><b>${esc(t)}</b><small>${esc(s||"")}</small></span>${te?`<em>${esc(te)}</em>`:""}${extra||""}<button type="button" class="kf-plus" data-act="kfAdd" data-q="${esc(q)}" title="${LEG_WS.anz>1?LEG_WS.anz+" × einsetzen":"Einsetzen"}">${icon("add")}</button></div>`; }
+function kfZeile(q,bild,t,s,te,extra){ return `<div class="kf-li"><span class="kf-th">${bild}</span><span class="kf-lt"><b>${esc(t)}</b><small>${esc(s||"")}</small></span>${te?`<em>${esc(te)}</em>`:""}${extra||""}<button type="button" class="kf-plus" data-act="kfAdd" data-q="${esc(q)}" title="${LEG_WS.ersetz?"Damit ersetzen":LEG_WS.anz>1?LEG_WS.anz+" × einsetzen":"Einsetzen"}">${icon("add")}</button></div>`; }
 const kfMatZeile=m=>{ const t=matTech(m), hnr=matHnr(m.herstellerNr); return kfZeile("m:"+hnr,kfImg(kfAsset(hnr)),kfMatName(m),`${awHerstKurz(m.hersteller)} ${m.herstellerNr}`,`${gkZahl(+t.te||1)} TE`); };
 const kfKatZeile=(a,L)=>kfZeile("k:"+a.id,kfImg(a),a.model,`${awHerstKurz(a.manufacturer)}${a.article?" · "+a.article:""}`,gkTeText(a.dimension.width,L));
 function kfMatListe(art,herst){ return awGeraete().filter(m=>{ const t=matTech(m); return t&&t.art===art&&(!herst||m.hersteller===herst); })
@@ -112,20 +163,23 @@ if(typeof ResizeObserver==="function") new ResizeObserver(()=>kfHoehe()).observe
 function kfPanel(L){ setTimeout(kfHoehe,0); const E=legE(L), zu=L.fertig; LEG_WS.ids=(LEG_WS.ids||[]).filter(id=>E.some(e=>e.id===id)); if(LEG_WS.id&&!E.some(e=>e.id===LEG_WS.id)) LEG_WS.id=null;
   if(LEG_WS.marke&&LEG_WS.marke.nach>=E.length) LEG_WS.marke=null;
   const A=kfAuswahl(L); let m=LEG_WS.tab; if(m==="sel"&&!A.length) m="ein"; if(m!=="ueb"&&m!=="sel") m="ein"; if(zu&&m==="ein") m=A.length?"sel":"ueb";
-  const titel=m==="ein"?"Einsetzen":m==="ueb"?"Übersicht":A.length>1?`${A.length} ausgewählt`:"Bearbeiten";
-  const knopf=m==="ein"?`<button type="button" class="kf-ib" data-act="kfUeb" title="Übersicht">${icon("liste")}</button>`:zu&&m==="ueb"?"":`<button type="button" class="kf-ib" data-act="kfZu" title="Zurück zum Einsetzen (Esc)">${icon("close")}</button>`;
-  return `<aside class="card leg-ws-r"><div class="card-kopf leg-kopf leg-ws-rk"><h3>${titel}</h3>${knopf}</div>
-    <div class="leg-ws-in">${m==="ein"?kfEin(L):m==="ueb"?legWsUeb(L):A.length>1?kfMehr(L,A):legWsSel(L)}</div></aside>`; }
+  if(LEG_WS.ersetz&&!A.length) LEG_WS.ersetz=null; if(LEG_WS.zu) return "";
+  const titel=m==="ein"?(LEG_WS.ersetz?"Ersetzen":"Einsetzen"):m==="ueb"?"Übersicht":A.length>1?`${A.length} ausgewählt`:"Bearbeiten";
+  /* Seitenbereich 1:1 wie bei Aufträgen (.vp aus felder.css, Breite ziehbar über vp.js) */
+  const kn=(act,t,ic)=>`<button type="button" class="vp-zu" data-act="${act}" title="${t}" aria-label="${t}">${icon(ic)}</button>`;
+  return `<aside class="vp leg-ws-r${document.querySelector(".vp")?"":" ein"}" role="dialog" aria-label="${titel}"><div class="vp-griff" title="Breite ändern"></div>
+    <div class="vp-kopf">${LEG_WS.ersetz?kn("kfErsAb","Zurück zum Gerät","back"):""}<div class="vp-t"><b>${titel}</b></div>${m==="sel"&&!zu?kn("kfEinAuf","Neues Gerät einsetzen","add"):""}${m!=="ueb"&&!LEG_WS.ersetz?kn("kfUeb","Übersicht","liste"):m==="ueb"&&!zu?kn("kfEinAuf","Neues Gerät einsetzen","add"):""}${kn("kfZu","Schließen","close")}</div>
+    <div class="vp-in leg-ws-in">${m==="ein"?kfEin(L):m==="ueb"?legWsUeb(L):A.length>1?kfMehr(L,A):legWsSel(L)}</div></aside>`; }
 function kfEin(L){ const k=LEG_WS.kat, q=LEG_WS.such.trim(), lsH=kfLs(L).h;
   const chip=(act,v,t,an)=>`<button type="button" data-act="${act}" data-v="${esc(v)}" aria-pressed="${!!an}">${esc(t)}</button>`;
   const ohneHerst=k==="vorl"||k==="kl"||k==="sonder";
-  return `<div class="kf-pos"><span class="kf-dot"></span><b>${esc(kfPosText(L))}</b>${LEG_WS.marke?`<button type="button" class="btn-text" data-act="kfEnde">Ans Ende</button>`:""}</div>
+  return `<div class="kf-pos"><span class="kf-dot"></span><b>${esc(kfPosText(L))}</b>${LEG_WS.ersetz?"":LEG_WS.marke&&LEG_WS.marke.statt&&LEG_WS.id?`<button type="button" class="btn-text" data-act="kfWeg">${LEG_WS.weg?"Wirklich entfernen?":"Leerplatz entfernen"}</button>`:LEG_WS.marke?`<button type="button" class="btn-text" data-act="kfEnde">Ans Ende</button>`:""}</div>
     <div class="aw-such kf-such"><span class="aw-lupe">${icon("search")}</span><input id="kfSuch" type="search" data-kf="such" placeholder="Suchen: B16, RCD, EGN, Artikelnummer …" value="${esc(LEG_WS.such)}" autocomplete="off"></div>
-    ${q?"":`<div class="kf-chips">${KF_KAT.map(([v,t])=>chip("kfKat",v,t,k===v)).join("")}</div>`}
+    ${q?"":`<div class="kf-chips">${KF_KAT.filter(([v])=>!(LEG_WS.ersetz&&v==="vorl")).map(([v,t])=>chip("kfKat",v,t,k===v)).join("")}</div>`}
     ${q||!ohneHerst?`<div class="kf-chips kf-h">${k==="ls"&&!q?KF_HERST.filter(([v])=>v).map(([v,t])=>chip("kfLsH",v,t,lsH===v)).join(""):KF_HERST.map(([v,t])=>chip("kfHerst",v,t,LEG_WS.herst===v)).join("")}</div>`:""}
     ${q?kfSuche(L,q):k==="ls"?kfLsHtml(L):k==="vorl"?kfVorlHtml(L):k==="sonder"?kfSonderHtml(L):kfListeHtml(L,k)}
     ${kfLetztHtml(L)}`; }
-function kfAnzHtml(text){ return `<div class="kf-anz"><div class="kf-st"><button type="button" data-act="kfAnz" data-v="-1" title="Weniger">${icon("remove")}</button><b>${LEG_WS.anz}</b><button type="button" data-act="kfAnz" data-v="1" title="Mehr">${icon("add")}</button></div>${text?`<button type="button" class="btn-filled kf-go" data-act="kfLsRein">${esc(text)}</button>`:`<span class="kf-anz-t">${LEG_WS.anz>1?`jedes ＋ setzt ${LEG_WS.anz}× ein`:"Anzahl je ＋"}</span>`}</div>`; }
+function kfAnzHtml(text){ if(LEG_WS.ersetz) return text?`<div class="kf-anz"><button type="button" class="btn-filled kf-go" data-act="kfLsRein">${esc(text)}</button></div>`:""; return `<div class="kf-anz"><div class="kf-st"><button type="button" data-act="kfAnz" data-v="-1" title="Weniger">${icon("remove")}</button><b>${LEG_WS.anz}</b><button type="button" data-act="kfAnz" data-v="1" title="Mehr">${icon("add")}</button></div>${text?`<button type="button" class="btn-filled kf-go" data-act="kfLsRein">${esc(text)}</button>`:`<span class="kf-anz-t">${LEG_WS.anz>1?`jedes ＋ setzt ${LEG_WS.anz}× ein`:"Anzahl je ＋"}</span>`}</div>`; }
 function kfLsHtml(L){ const s=kfLs(L), mat=kfLsMat(s), a=kfAsset(mat), A=KF_AMP[s.h==="Hager"?"Hager":s.ser];
   const z=(act,v,t,an)=>`<button type="button" data-act="${act}" data-v="${esc(v)}" aria-pressed="${!!an}">${esc(t)}</button>`;
   return `<div class="kf-konf"><button type="button" class="kf-prev" data-act="kfLsBild" title="Bild groß ansehen">${kfImg(a)}</button><div>
@@ -134,7 +188,7 @@ function kfLsHtml(L){ const s=kfLs(L), mat=kfLsMat(s), a=kfAsset(mat), A=KF_AMP[
         <div><div class="kf-zt">Pole</div><div class="kf-z">${[1,3].map(p=>z("kfLsPol",p,p+"-polig",s.pol===p)).join("")}</div></div></div>
       <div class="kf-zt">Nennstrom</div><div class="kf-z kf-amp">${A.map(n=>z("kfLsAmp",n,String(n),+s.amp===n)).join("")}</div>
       <div class="kf-zt kf-art">${esc(mat)}${a?` · ${gkZahl(a.dimension.width)} mm`:" · ohne Katalogbild"}</div></div></div>
-    ${kfAnzHtml(`${LEG_WS.anz} × LS ${s.ch}${s.amp}${s.pol===3?" 3-polig":""} einsetzen`)}`; }
+    ${kfAnzHtml(LEG_WS.ersetz?`Durch LS ${s.ch}${s.amp}${s.pol===3?" 3-polig":""} ersetzen`:`${LEG_WS.anz} × LS ${s.ch}${s.amp}${s.pol===3?" 3-polig":""} einsetzen`)}`; }
 function kfListeHtml(L,k){ const herst=LEG_WS.herst; let h="";
   if(k==="kl"){ const kl=f=>{ const a=gkFuerEintrag({art:"kl",farbe:f}); return a?kfImg(a):`<span class="kf-ohne">${icon("tag")}</span>`; };
     return kfAnzHtml()+`<div class="kf-liste">${kfZeile("kl:n",kl("n"),"N-Klemme Pollmann N 14-S","blau · 14 Steck + 1 Schraub","1 TE")+kfZeile("kl:pe",kl("pe"),"PE-Klemme Pollmann PE 14-S","grün · 14 Steck + 1 Schraub","1 TE")+kfZeile("kl:a",kl("a"),"Abzweigklemme Pollmann A 14-S","grau · z. B. für eine Phase","1 TE")+kfZeile("res",`<span class="kf-ohne kf-leer"></span>`,"Leerplatz","unbestückt, ohne Gerät","1 TE")}</div>`; }
@@ -166,7 +220,7 @@ function kfSonderHtml(L){ const S=LEG_WS.sonder;
     <div class="kf-konf kf-sonder"><span class="kf-prev kf-sb"><span>${esc(S.bez||"Sondergerät")}</span></span><div>
       <label class="leg-wf breit"><small>Bezeichnung</small><input data-kf="sbez" value="${esc(S.bez)}" placeholder="z. B. PV-Wechselrichter Kommunikation" autocomplete="off"></label>
       <div class="kf-zt">Breite</div><div class="kf-z">${[1,2,3,4,6].map(n=>`<button type="button" data-act="kfSTe" data-v="${n}" aria-pressed="${+S.te===n}">${n} TE</button>`).join("")}</div></div></div>
-    <div class="kf-anz"><button type="button" class="btn-tonal" data-act="kfSMerk" ${S.bez.trim()?"":"disabled"}>Als Vorlage</button><button type="button" class="btn-filled kf-go" data-act="kfSRein" ${S.bez.trim()?"":"disabled"}>Einsetzen</button></div>`; }
+    <div class="kf-anz"><button type="button" class="btn-tonal" data-act="kfSMerk" ${S.bez.trim()?"":"disabled"}>Als Vorlage</button><button type="button" class="btn-filled kf-go" data-act="kfSRein" ${S.bez.trim()?"":"disabled"}>${LEG_WS.ersetz?"Ersetzen":"Einsetzen"}</button></div>`; }
 function kfLetztHtml(L){ const A=kfLetzt(); if(!A.length) return "";
   return `<div class="lbl leg-ws-lbl">Zuletzt benutzt</div><div class="kf-liste">${A.slice(0,4).map((o,i)=>kfZeile("z:"+i,kfImg(o.mat?kfAsset(o.mat):o.gk?GK_MAP.get(o.gk):null),o.t,o.s,o.te)).join("")}</div>`; }
 /* Mehrere ausgewählt */
@@ -174,8 +228,9 @@ function kfMehr(L,A){ const zu=L.fertig, sk=A.filter(e=>e.art==="sk"), S=sk.map(
   const kzs=A.map(e=>legKzA(e.kz)).filter(Boolean), PL=legPlaetze(L), R=[...new Set(A.map(e=>PL[e.id]&&PL[e.id].r).filter(Boolean))];
   return `<div class="leg-ws-g kf-mg"><span class="leg-ws-b kf-mb">${kfImg(kfFuer(A[0]))}</span><span><b>${esc(kzs.length>6?kzs.slice(0,3).join(" · ")+" … "+kzs[kzs.length-1]:kzs.join(" · ")||A.length+" Geräte")}</b><small>${esc([`${gkZahl(A.reduce((n,e)=>n+legTE(e),0))} TE`,R.length?(R.length===1?"Reihe "+R[0]:"Reihen "+R.join(", ")):"",sk.length?`${sk.length} Stromkreise`:""].filter(Boolean).join(" · "))}</small></span></div>
     ${zu?"":`<div class="leg-ws-ak"><button type="button" data-act="kfDupl">${icon("copy")}<span>Duplizieren</span><kbd>Strg D</kbd></button><button type="button" data-act="kfAlsVorl">${icon("pin")}<span>Als Vorlage</span></button></div>
+    <div class="leg-ws-ak"><button type="button" data-act="kfErsAuf">${icon("sync")}<span>Alle ersetzen</span></button></div>
     <div class="leg-ws-ak"><button type="button" data-act="kfZug" data-d="-1">${icon("back")}<span>Nach vorn</span></button><button type="button" data-act="kfZug" data-d="1"><span>Nach hinten</span>${icon("chev")}</button></div>
-    ${sk.length?`<div class="lbl leg-ws-lbl">Gemeinsam ändern · ${sk.length} Automaten</div><div class="leg-ws-3"><button type="button" class="leg-wf leg-wp" data-act="kfMPick" data-k="char"><small>Charakteristik</small><b>${esc(gl("char")||"–")}</b></button><button type="button" class="leg-wf leg-wp" data-act="kfMPick" data-k="amp"><small>Nennstrom</small><b>${esc(gl("amp")==="gemischt"?"gemischt":gl("amp")?gl("amp")+" A":"–")}</b></button><button type="button" class="leg-wf leg-wp" data-act="kfMPick" data-k="pole"><small>Pole</small><b>${esc((v=>v.length===1?v[0]+"-polig":"gemischt")([...new Set(sk.map(e=>+e.pole===3?3:1))]))}</b></button></div>`:""}
+    ${sk.length?`<div class="lbl leg-ws-lbl">Gemeinsam ändern · ${sk.length} Automaten</div><div class="leg-ws-3"><button type="button" class="leg-wf leg-wp" data-act="kfMPick" data-k="char"><small>Charakteristik</small><b>${esc(gl("char")||"–")}</b></button><button type="button" class="leg-wf leg-wp" data-act="kfMPick" data-k="amp"><small>Nennstrom</small><b>${esc(gl("amp")==="gemischt"?"gemischt":gl("amp")?gl("amp")+" A":"–")}</b></button><button type="button" class="leg-wf leg-wp" data-act="kfMPick" data-k="pole"><small>Pole</small><b>${esc((v=>v.length===1?v[0]+"-polig":"gemischt")([...new Set(sk.map(e=>+e.pole===3?3:1))]))}</b></button></div>${(M=>M.length?`<button type="button" class="leg-wf leg-wp" data-act="kfMPick" data-k="marke"><small>Hersteller · Serie</small><b>${esc((v=>v.length===1?v[0]||"wählen":"gemischt")([...new Set(M.map(kfMarkeText))]))}</b></button>`:"")(sk.filter(e=>!legIstRcbo(e)))}`:""}
     <button type="button" class="leg-ws-weg${LEG_WS.weg==="mehr"?" sicher":""}" data-act="kfWeg">${icon("del")}<span>${LEG_WS.weg==="mehr"?`Wirklich ${A.length} entfernen?`:`${A.length} entfernen`}</span><kbd>Entf</kbd></button>`}
     <div class="lbl leg-ws-lbl">Mehrere auswählen</div><p class="meta kf-hint">Strg + Klick nimmt einzeln dazu · Umschalt + Klick wählt von–bis · Strg + C / Strg + V kopiert an die rote Marke – auch in eine andere Legende · Esc hebt die Auswahl auf.</p>`; }
 const kfFuer=e=>e?(typeof gkFuerEintrag==="function"&&gkFuerEintrag(e)):null;
@@ -191,8 +246,8 @@ function kfZug(L,d){ const E=legE(L), S=new Set(kfAuswahl(L).map(e=>e.id)); if(!
   const I=E.map((e,i)=>S.has(e.id)?i:-1).filter(i=>i>=0); if(d<0&&I[0]===0||d>0&&I[I.length-1]===E.length-1) return;
   (d<0?I:I.slice().reverse()).forEach(i=>{ const j=i+d; [E[i],E[j]]=[E[j],E[i]]; }); legSpeichern(L); render(); }
 function kfMPick(b){ const L=legAkt(); if(!L||L.fertig) return; const sk=kfAuswahl(L).filter(e=>e.art==="sk"), k=b.dataset.k; if(!sk.length) return;
-  const O=k==="char"?LEG_WS_OPT.char.map(x=>[x,x+"-Charakteristik"]):k==="amp"?LEG_WS_OPT.amp.map(x=>[String(x),x+" A"]):[["1","1-polig"],["3","3-polig"]];
-  const wahl=v=>{ sk.forEach(e=>{ if(k==="pole"){ e.pole=+v; if(+v===3&&+e.te<3) delete e.te; if(+v===1&&+e.te===3) delete e.te; } else { const S=legWsSchutz(e); legWsSchutzSetzen(e,{...S,[k]:v}); } if(typeof legWsArtikelNeu==="function") legWsArtikelNeu(e); }); legSpeichern(L); render(); };
+  const O=k==="marke"?KF_MARKEN.map(m=>[m.k,m.t]):k==="char"?LEG_WS_OPT.char.map(x=>[x,x+"-Charakteristik"]):k==="amp"?LEG_WS_OPT.amp.map(x=>[String(x),x+" A"]):[["1","1-polig"],["3","3-polig"]];
+  const wahl=v=>{ if(k==="marke"){ kfMarkeSetzen(L,sk.filter(e=>!legIstRcbo(e)),v); return; } sk.forEach(e=>{ if(k==="pole"){ e.pole=+v; if(+v===3&&+e.te<3) delete e.te; if(+v===1&&+e.te===3) delete e.te; } else { const S=legWsSchutz(e); legWsSchutzSetzen(e,{...S,[k]:v}); } if(typeof legWsArtikelNeu==="function") legWsArtikelNeu(e); }); legSpeichern(L); render(); };
   const r=b.getBoundingClientRect(); kontextMenu(r.left,r.bottom,O.map(([v,t])=>({t,svg:'<span class="km-leer"></span>',fn:()=>wahl(v)})));
   const m=document.getElementById("menu"); if(m){ m.classList.toggle("km-lang",O.length>8); m.style.minWidth=Math.round(r.width)+"px"; const h=m.offsetHeight; if(r.bottom+4+h>innerHeight-8) m.style.top=Math.max(8,r.top-h-4)+"px"; } }
 function kfReiheMenu(b){ const L=legAkt(); if(!L) return; const R=legReihen(L), ri=+b.dataset.r, r=R[ri]; if(!r) return; const E=legE(L), I=r.g.map(([,i])=>i), von=I[0], bis=I[I.length-1], ids=r.g.map(([e])=>e.id);
@@ -230,8 +285,14 @@ function kfLsRein(L){ const s=kfLs(L), mat=kfLsMat(s), n=LEG_WS.anz||1, t={art:"
 document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest('[data-act^="kf"]'); if(!b||b.disabled) return; const L=legAkt(); if(!L||!legWsAktiv(L)&&b.dataset.act!=="kfVorlOk") return;
   ev.stopPropagation(); ev.preventDefault(); const a=b.dataset.act, v=b.dataset.v, s=LEG_WS.ls;
   switch(a){
-    case "kfUeb": LEG_WS.tab="ueb"; render(); return;
-    case "kfZu": kfLeeren(); render(); return;
+    case "kfErsAuf": { const A=kfAuswahl(L), e=A[0]; if(!e||L.fertig) return; LEG_WS.ersetz=true; LEG_WS.tab="ein"; LEG_WS.such=""; LEG_WS.anz=1;
+      LEG_WS.kat=e.art==="rcd"?"rcd":e.art==="sk"?(legIstRcbo(e)?"rcbo":"ls"):e.art==="ge"?"st":"ls";
+      if(e.art==="sk"&&!legIstRcbo(e)){ const S=legWsSchutz(e), m=kfMarkeVon(e).split("|"), l=kfLs(L); if(m[1]){ l.h=m[0]; l.ser=m[1]; } if(S.char==="B"||S.char==="C") l.ch=S.char; if(+S.amp) l.amp=+S.amp; l.pol=+e.pole===3?3:1; }
+      render(); return; }
+    case "kfErsAb": LEG_WS.ersetz=null; LEG_WS.tab="sel"; render(); return;
+    case "kfEinAuf": kfLeeren(); render(); return;
+    case "kfUeb": LEG_WS.zu=false; LEG_WS.ersetz=null; LEG_WS.tab="ueb"; render(); return;
+    case "kfZu": kfLeeren(); LEG_WS.zu=true; render(); return;
     case "kfEnde": LEG_WS.marke=null; render(); return;
     case "kfKat": LEG_WS.kat=v; render(); return;
     case "kfHerst": LEG_WS.herst=v; render(); return;
@@ -267,7 +328,7 @@ document.addEventListener("input",ev=>{ const t=ev.target; if(!t.dataset||!t.dat
 document.addEventListener("keydown",ev=>{ const L=legAkt(); if(!L||!legWsAktiv(L)) return; const t=ev.target, tip=t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.isContentEditable);
   if(!document.getElementById("dlg").hidden||document.querySelector(".bv")||!document.getElementById("menu").hidden) return;
   const st=ev.ctrlKey||ev.metaKey, k=ev.key.toLowerCase();
-  if(ev.key==="Escape"){ if(tip&&t.dataset.kf==="such"&&LEG_WS.such){ LEG_WS.such=""; render(); ev.preventDefault(); return; } if(LEG_WS.tab!=="ein"||LEG_WS.ids.length){ kfLeeren(); render(); ev.preventDefault(); } return; }
+  if(ev.key==="Escape"){ if(tip&&t.dataset.kf==="such"&&LEG_WS.such){ LEG_WS.such=""; render(); ev.preventDefault(); return; } if(LEG_WS.ersetz){ LEG_WS.ersetz=null; LEG_WS.tab="sel"; render(); ev.preventDefault(); return; } if(!LEG_WS.zu&&(LEG_WS.tab!=="ein"||LEG_WS.ids.length)){ kfLeeren(); render(); ev.preventDefault(); } return; }
   if(tip) return;
   const A=kfAuswahl(L);
   if((ev.key==="Delete"||ev.key==="Backspace")&&A.length&&!L.fertig){ ev.preventDefault(); kfWeg(L); return; }

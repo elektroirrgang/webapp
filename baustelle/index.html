@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="Baustelle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.549">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.550">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -20116,7 +20116,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.549 · 17.12.2026";
+const APP_VERSION="1.97.550 · 17.12.2026";
 const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -25166,6 +25166,21 @@ document.addEventListener("click",async e=>{ const b=e.target.closest&&e.target.
 },true);
 document.addEventListener("change",e=>{ if(e.target&&e.target.id==="ablageFile") dateiAufnehmen(e.target); });
 
+/* ===== Seitenbereich (.vp, Aussehen in felder.css) – gemeinsam für Aufträge, Baustelle und die Stromkreise in Gebäudetechnik (Max 17.12.2026) ===== */
+/* Seitenbereich rechts in der Breite ziehbar – wie der Seitenbereich bei Elio (Max 12.12.2026): Griff an der linken Kante,
+   beim Drüberfahren/Ziehen färbt sich die Kante grau und läuft mit um die Rundung; Breite bleibt je Gerät gemerkt. */
+const VP_W0=440;
+function vpBreite(w){ const frei=innerWidth-(document.querySelector("#app > .narrow,.leg-ws")?300:0)-480; w=Math.max(360,Math.min(w,Math.max(360,frei),1100)); document.documentElement.style.setProperty("--vp-w",w+"px"); return w; }
+(()=>{ let w=VP_W0; try{ w=+localStorage.getItem("vg_vpw")||VP_W0; }catch(e){} vpBreite(w); })();
+addEventListener("resize",()=>{ let w=VP_W0; try{ w=+localStorage.getItem("vg_vpw")||VP_W0; }catch(e){} vpBreite(w); });
+document.addEventListener("pointerdown",e=>{ const g=e.target.closest&&e.target.closest(".vp-griff"); if(!g||!matchMedia("(min-width:1024px)").matches) return; e.preventDefault(); const p=g.closest(".vp"); if(!p) return;
+  try{ g.setPointerCapture(e.pointerId); }catch(_){} p.classList.add("zieht"); document.documentElement.classList.add("vp-zieht"); let w0=0;
+  const mv=ev=>{ w0=vpBreite(Math.round(innerWidth-ev.clientX)); };
+  const up=()=>{ g.removeEventListener("pointermove",mv); g.removeEventListener("pointerup",up); g.removeEventListener("pointercancel",up); p.classList.remove("zieht"); document.documentElement.classList.remove("vp-zieht"); if(w0) try{ localStorage.setItem("vg_vpw",w0); }catch(_){} };
+  g.addEventListener("pointermove",mv); g.addEventListener("pointerup",up); g.addEventListener("pointercancel",up); });
+/* Einblenden nur einmal: bleibt die Klasse stehen (Neuzeichnen per Morph), liefe die Animation nach dem Ziehen noch einmal */
+document.addEventListener("animationend",e=>{ if(e.animationName==="vpEin"&&e.target.classList) e.target.classList.remove("ein"); });
+
 /* Aufträge (Vorgänge): Anruf → Anfrage → Auftrag → Termin → Ausgeführt.
    Schließt die Lücke vor SCC-CONTROL: Anrufe sofort festhalten, Anfrage ans Büro, Büro erteilt den Auftrag
    (SCC-Auftragsnummer), Termin eintragen. Anfrage darf jeder stellen, den Auftrag erteilt nur das Büro-Konto (info@).
@@ -26102,18 +26117,6 @@ function ptVerschieben(id,von,datum,nach){ const v=DB.vorgaenge.get(id); if(!v||
   const setze=T=>{ v.s.termin=T; saveRec("vorgaenge",v); const b=vgBau(v); if(b){ b.termin={datum:T.datum,zeit:T.zeit||"",bis:T.bis||"",mit:T.mit||"",mitMails:T.mitMails||[]}; saveRec("baustellen",b); } render(); };
   setze(neu);
   toast(`${vgKunde(v)}: ${new Date(datum+"T12:00").toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"})}${namen.length?" · "+namen.join(", "):" · ohne Person"}`,"Rückgängig",()=>setze(alt)); }
-
-/* Seitenbereich rechts in der Breite ziehbar – wie der Seitenbereich bei Elio (Max 12.12.2026): Griff an der linken Kante,
-   beim Drüberfahren/Ziehen färbt sich die Kante grau und läuft mit um die Rundung; Breite bleibt je Gerät gemerkt. */
-const VP_W0=440;
-function vpBreite(w){ const frei=innerWidth-(document.querySelector("#app > .narrow")?300:0)-480; w=Math.max(360,Math.min(w,Math.max(360,frei),1100)); document.documentElement.style.setProperty("--vp-w",w+"px"); return w; }
-(()=>{ let w=VP_W0; try{ w=+localStorage.getItem("vg_vpw")||VP_W0; }catch(e){} vpBreite(w); })();
-addEventListener("resize",()=>{ let w=VP_W0; try{ w=+localStorage.getItem("vg_vpw")||VP_W0; }catch(e){} vpBreite(w); });
-document.addEventListener("pointerdown",e=>{ const g=e.target.closest&&e.target.closest(".vp-griff"); if(!g||!VG_PC.matches) return; e.preventDefault(); const p=g.closest(".vp"); if(!p) return;
-  try{ g.setPointerCapture(e.pointerId); }catch(_){} p.classList.add("zieht"); document.documentElement.classList.add("vp-zieht"); let w0=0;
-  const mv=ev=>{ w0=vpBreite(Math.round(innerWidth-ev.clientX)); };
-  const up=()=>{ g.removeEventListener("pointermove",mv); g.removeEventListener("pointerup",up); g.removeEventListener("pointercancel",up); p.classList.remove("zieht"); document.documentElement.classList.remove("vp-zieht"); if(w0) try{ localStorage.setItem("vg_vpw",w0); }catch(_){} };
-  g.addEventListener("pointermove",mv); g.addEventListener("pointerup",up); g.addEventListener("pointercancel",up); });
 
 function vgResHoehe(){ const r=document.getElementById("res"); if(!r) return; if(!(VG_PC.matches&&document.querySelector(".vp"))){ r.style.maxHeight=""; return; }
   r.style.maxHeight=Math.max(200,Math.round(innerHeight-r.getBoundingClientRect().top))+"px"; }
