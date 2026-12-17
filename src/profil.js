@@ -76,16 +76,21 @@ let PZ=null;
 async function pfBildLaden(f){
   try{ const url=URL.createObjectURL(f), img=new Image(); await new Promise((ok,no)=>{ img.onload=ok; img.onerror=no; img.src=url; });
     pzOeffnen(img,url); }catch(e){ toast("Das Bild konnte nicht gelesen werden"); } }
-function pzOeffnen(img,url){ document.getElementById("pfZu")?.remove();
-  document.body.insertAdjacentHTML("beforeend",`<div id="pfZu" class="pz" role="dialog" aria-modal="true" aria-label="Profilbild zuschneiden"><div class="pz-box">
-    <h2>Profilbild zuschneiden</h2><p class="pz-tip">Ziehen zum Verschieben, Regler oder zwei Finger zum Zoomen.</p>
+/* o (optional, Max 17.12.2026 für Kundenlogos): {titel, vt (Text unter der Vorschau), logo (weißer Grund, auch kleiner als der Kreis), fertig(dataURL)}.
+   Am iPhone als Irrgang-Blatt: X links, Titel mittig, Haken rechts. */
+function pzOeffnen(img,url,o){ o=o||{}; document.getElementById("pfZu")?.remove(); const ios=typeof IOS_BLATT!=="undefined"&&IOS_BLATT&&typeof blHandy==="function"&&blHandy(), titel=o.titel||"Profilbild zuschneiden";
+  document.body.insertAdjacentHTML("beforeend",`<div id="pfZu" class="pz${ios?" pz-ios":""}" role="dialog" aria-modal="true" aria-label="${esc(titel)}"><div class="pz-box">
+    ${ios?`<div class="bl-kopf pz-kopf"><span class="bl-griff"></span><button type="button" class="bl-x" data-pz="ab" aria-label="Abbrechen">${icon("close")}</button><b>${esc(titel)}</b><button type="button" class="bl-ok bereit" data-pz="ok" aria-label="Übernehmen">${icon("check")}</button></div>`:""}
+    <h2>${esc(titel)}</h2><p class="pz-tip">Ziehen zum Verschieben, Regler oder zwei Finger zum Zoomen.</p>
     <div class="pz-mitte"><div class="pz-buehne"><canvas id="pzC"></canvas><i class="pz-kreis"></i></div>
-      <div class="pz-seite"><div class="pz-vor"><canvas id="pzV1" width="192" height="192"></canvas><canvas id="pzV2" width="80" height="80"></canvas></div><span class="pz-vt">So sehen dich die Kollegen</span></div></div>
-    <div class="pz-zoom"><button type="button" class="pz-rund" data-pz="minus" aria-label="Kleiner">${icon("pzMinus")}</button><input type="range" id="pzZ" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><button type="button" class="pz-rund" data-pz="plus" aria-label="Größer">${icon("pzPlus")}</button></div>
+      <div class="pz-seite"><div class="pz-vor"><canvas id="pzV1" width="192" height="192"></canvas><canvas id="pzV2" width="80" height="80"></canvas></div><span class="pz-vt">${esc(o.vt||"So sehen dich die Kollegen")}</span></div></div>
+    <div class="pz-zoom"><button type="button" class="pz-rund" data-pz="minus" aria-label="Kleiner">${icon("pzMinus")}</button><input type="range" id="pzZ" min="${o.logo?0.3:1}" max="4" step="0.01" value="1" aria-label="Zoom"><button type="button" class="pz-rund" data-pz="plus" aria-label="Größer">${icon("pzPlus")}</button></div>
     <div class="pz-fuss"><button type="button" class="btn-text" data-pz="dreh">${icon("pzDreh")}Drehen</button><span style="flex:1"></span><button type="button" class="btn-text" data-pz="ab">Abbrechen</button><button type="button" class="btn-filled" data-pz="ok">Übernehmen</button></div></div></div>`);
   const C=document.getElementById("pzC"), B=C.parentElement, S=Math.round(B.getBoundingClientRect().width)||300, dpr=Math.min(2,window.devicePixelRatio||1);
   C.width=C.height=Math.round(S*dpr); C.style.width=C.style.height=S+"px";
-  PZ={img,url,S,z:1,x:0,y:0,r:0,ptr:new Map()}; pzMale();
+  PZ={img,url,S,z:1,x:0,y:0,r:0,ptr:new Map(),logo:!!o.logo,zMin:o.logo?0.3:1,fertig:o.fertig||null};
+  if(o.logo){ const z0=Math.max(0.3,Math.min(1,Math.min(img.width,img.height)/Math.max(img.width,img.height)*PZ_R*0.92)); PZ.z=z0; const zr=document.getElementById("pzZ"); if(zr) zr.value=z0; }   /* Logo startet ganz sichtbar im Kreis */
+  pzMale();
   const z=document.getElementById("pzZ"); z.addEventListener("input",()=>{ pzZoom(+z.value); });
   B.addEventListener("pointerdown",e=>{ B.setPointerCapture(e.pointerId); PZ.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY}); PZ.ab=null; });
   B.addEventListener("pointermove",e=>{ if(!PZ||!PZ.ptr.has(e.pointerId)) return; const alt=PZ.ptr.get(e.pointerId), P=[...PZ.ptr.values()];
@@ -98,12 +103,13 @@ function pzOeffnen(img,url){ document.getElementById("pfZu")?.remove();
 /* Bildgröße so, dass der Ausschnitt immer voll ist (kein leerer Rand im Kreis) */
 const pzMasse=()=>{ const q=PZ.r%180!==0, w=q?PZ.img.height:PZ.img.width, h=q?PZ.img.width:PZ.img.height, k=PZ.S/Math.min(w,h)*PZ.z; return {w:w*k,h:h*k,k}; };
 function pzGrenzen(){ const m=pzMasse(), gx=Math.max(0,(m.w-PZ.S)/2), gy=Math.max(0,(m.h-PZ.S)/2); PZ.x=Math.max(-gx,Math.min(gx,PZ.x)); PZ.y=Math.max(-gy,Math.min(gy,PZ.y)); }
-function pzZoom(z){ if(!PZ) return; const alt=PZ.z; PZ.z=Math.max(1,Math.min(4,z)); PZ.x*=PZ.z/alt; PZ.y*=PZ.z/alt; pzGrenzen(); const r=document.getElementById("pzZ"); if(r&&+r.value!==PZ.z) r.value=PZ.z; pzMale(); }
+function pzZoom(z){ if(!PZ) return; const alt=PZ.z; PZ.z=Math.max(PZ.zMin||1,Math.min(4,z)); PZ.x*=PZ.z/alt; PZ.y*=PZ.z/alt; pzGrenzen(); const r=document.getElementById("pzZ"); if(r&&+r.value!==PZ.z) r.value=PZ.z; pzMale(); }
 const PZ_R=0.88; /* Kreis = 88 % der Bühne (6 % Rand je Seite) */
-function pzZeichne(c,kreis){ const g=c.getContext("2d"), n=c.width, f=n/(PZ.S*(kreis?PZ_R:1)), m=pzMasse(); g.clearRect(0,0,n,n); g.save(); g.translate(n/2+PZ.x*f,n/2+PZ.y*f); g.rotate(PZ.r*Math.PI/180); g.scale(m.k*f,m.k*f); g.imageSmoothingQuality="high"; g.drawImage(PZ.img,-PZ.img.width/2,-PZ.img.height/2); g.restore(); }
+function pzZeichne(c,kreis){ const g=c.getContext("2d"), n=c.width, f=n/(PZ.S*(kreis?PZ_R:1)), m=pzMasse(); g.clearRect(0,0,n,n); if(PZ.logo){ g.fillStyle="#fff"; g.fillRect(0,0,n,n); } g.save(); g.translate(n/2+PZ.x*f,n/2+PZ.y*f); g.rotate(PZ.r*Math.PI/180); g.scale(m.k*f,m.k*f); g.imageSmoothingQuality="high"; g.drawImage(PZ.img,-PZ.img.width/2,-PZ.img.height/2); g.restore(); }
 function pzMale(){ if(!PZ) return; [["pzC",false],["pzV1",true],["pzV2",true]].forEach(([id,k])=>{ const c=document.getElementById(id); if(c) pzZeichne(c,k); }); }
 /* Der Kreis liegt mit 6 % Rand in der Bühne – genau dieser Bereich wird gespeichert */
 function pzFertig(){ const c=document.createElement("canvas"); c.width=c.height=256; pzZeichne(c,true);
+  if(PZ.fertig){ const f=PZ.fertig, u=c.toDataURL("image/jpeg",0.85); pzZu(); f(u); return; }
   pfBild=c.toDataURL("image/jpeg",0.85); pzZu(); const b=document.querySelector(".pf-bild"); if(b){ b.style.backgroundImage=`url('${pfBild}')`; b.firstChild&&b.firstChild.nodeType===3&&(b.firstChild.textContent=""); }
   if(nav.v==="konto") toast("Bild übernommen – zum Behalten „Speichern“ tippen"); }
 function pzZu(){ if(PZ&&PZ.url) URL.revokeObjectURL(PZ.url); PZ=null; document.getElementById("pfZu")?.remove(); const i=document.getElementById("pfDatei"); if(i) i.value=""; }

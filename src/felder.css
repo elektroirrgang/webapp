@@ -3938,3 +3938,15 @@ button.kdi-sym{border:0;padding:0;cursor:pointer;position:relative;font:inherit}
 .kdi-map-auf{position:absolute;inset:0;z-index:3}
 .kdi-notiz[role=button]{cursor:pointer}.kdi-notiz p.leer{color:var(--primary);font-weight:600}
 .kdi .ios-fuss{margin:-16px 6px 0;font-size:13px;color:var(--on-sv)}
+/* Zuschneiden (Profilbild, Kundenlogo) am iPhone als Irrgang-Blatt */
+.pz.pz-ios{display:block;padding:0;background:rgba(0,0,0,.55)}
+.pz.pz-ios .pz-box{overflow-y:auto;position:absolute;left:0;right:0;bottom:0;top:calc(env(safe-area-inset-top,0px) + 44px);width:auto;max-height:none;border-radius:28px 28px 0 0;padding:0 16px calc(16px + env(safe-area-inset-bottom,0px));background:var(--surface,#131314);outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;display:flex;flex-direction:column;gap:14px;animation:blattAuf .32s cubic-bezier(.32,.72,0,1)}
+.pz.pz-ios .pz-kopf{position:relative;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:22px 0 0}
+.pz.pz-ios .pz-kopf .bl-griff{position:absolute;top:8px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:color-mix(in srgb,var(--on-surface) 28%,transparent)}
+.pz.pz-ios .pz-kopf b{text-align:center;font-size:17px;font-weight:600}
+.pz.pz-ios .bl-x,.pz.pz-ios .bl-ok{width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;background:var(--blatt-grp);color:var(--on-surface);padding:0}
+.pz.pz-ios .bl-ok{justify-self:end;background:var(--primary);color:var(--on-primary)}.pz.pz-ios .bl-x .ic,.pz.pz-ios .bl-ok .ic{width:22px;height:22px}
+.pz.pz-ios .pz-box>h2,.pz.pz-ios [data-pz="ab"].btn-text,.pz.pz-ios [data-pz="ok"].btn-filled{display:none}
+.pz.pz-ios .pz-tip{margin:0 6px;text-align:center}
+.pz.pz-ios .pz-mitte{flex-direction:column}.pz.pz-ios .pz-buehne{width:100%;max-width:none;border-radius:22px}
+.pz.pz-ios .pz-seite{flex-direction:row}.pz.pz-ios .pz-zoom,.pz.pz-ios .pz-fuss{background:var(--blatt-grp);border-radius:22px;padding:6px 10px}
