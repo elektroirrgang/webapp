@@ -274,7 +274,7 @@ function zulInfo(x){ const n=x.nav||{}, f=(ic,t,s)=>({ic,t,s});
   try{
     const ortTxt=o=>o?[o.kunde&&o.kunde.name,o.standort&&o.standort.name].filter(Boolean).join(" · "):"";
     if(n.v==="kunde"&&typeof kundeOf==="function"){ const k=kundeOf(n.id); if(!k||k.deleted) return null;
-      return f(typeof kdIc==="function"?kdIc(k):"firma",k.name,[typeof kdArt==="function"?({privat:"Privatkunde",gewerbe:"Gewerbekunde",industrie:"Industriekunde"})[kdArt(k)]:"Kunde",k.ort].filter(Boolean).join(" · ")); }
+      return Object.assign(f(typeof kdIc==="function"?kdIc(k):"firma",k.name,[typeof kdArt==="function"?({privat:"Privatkunde",gewerbe:"Gewerbekunde",industrie:"Industriekunde",kontakt:"Kontakt"})[kdArt(k)]:"Kunde",k.ort].filter(Boolean).join(" · ")),{sym:typeof kdSym==="function"?kdSym(k):""}); }   /* Logo wie überall (Max 17.12.2026) */
     if(n.v==="standort"&&typeof standortOf==="function"){ const s=standortOf(n.id); if(!s||s.deleted) return null; const k=typeof kundeOf==="function"&&kundeOf(s.kundeId);
       return f("ort",s.name||"Standort",k?k.name:"Standort"); }
     if(n.v==="vt"&&typeof vtGeb==="function"){ const g=vtGeb(n.g), v=g&&g.verteiler.find(y=>y.id===n.id); if(!v) return null;
@@ -285,7 +285,7 @@ function zulInfo(x){ const n=x.nav||{}, f=(ic,t,s)=>({ic,t,s});
   return f(ZUL_IC[n.v]||"chev",x.t,x.s||""); }
 function zuletztHtml(){ let L=[]; try{ L=JSON.parse(localStorage.getItem(NAV_ZUL)||"[]"); }catch(e){} if(!L.length) return "";
   const Z=L.map((x,i)=>({i,z:zulInfo(x)})).filter(y=>y.z); if(!Z.length) return "";
-  return `<div class="sec-lbl" style="margin-top:4px">Zuletzt geöffnet</div><div class="zul">${Z.map(({i,z})=>`<button type="button" class="zul-k" data-act="zulAuf" data-i="${i}"><span class="av">${icon(typeof IC!=="undefined"&&IC[z.ic]?z.ic:"chev")}</span><b>${esc(z.t)}</b><small>${esc(z.s)}</small></button>`).join("")}</div>`; }
+  return `<div class="sec-lbl" style="margin-top:4px">Zuletzt geöffnet</div><div class="zul">${Z.map(({i,z})=>`<button type="button" class="zul-k" data-act="zulAuf" data-i="${i}"><span class="av">${z.sym||icon(typeof IC!=="undefined"&&IC[z.ic]?z.ic:"chev")}</span><b>${esc(z.t)}</b><small>${esc(z.s)}</small></button>`).join("")}</div>`; }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="zulAuf"]'); if(!b) return; e.stopPropagation(); let L=[]; try{ L=JSON.parse(localStorage.getItem(NAV_ZUL)||"[]"); }catch(x){} const z=L[+b.dataset.i]; if(!z) return;
   if(z.cur&&typeof oeffne==="function"){ oeffne(z.cur); nav=z.nav; render(); return; } if(typeof query!=="undefined") query=""; go(z.nav); },true);
 function startBereich(){ if(navZurueckholen()) return; const v=META.startV; if(v&&einTop().some(x=>x[0]===v)) nav={v}; }

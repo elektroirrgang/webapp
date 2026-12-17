@@ -366,3 +366,4 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - 1.97.599: Kundenverlauf (Anrufe, Notizen, Aufträge, Prüfungen, Dokumente) und Erinnerungen beim Kunden – Grundstein CRM (Max 17.12.2026).
 - 1.97.600: Kunden-Merkmale im Hintergrund (aus den Daten abgeleitet, nur Filter/Suche, Labor-Schalter) (Max 17.12.2026).
 - 1.97.601: Neue Kundenseite auch auf Samsung – Bereiche öffnen dort als eigene Seite statt Blatt (Max 17.12.2026).
+- 1.97.602: Erinnerungen in „Für dich“, Kundenlogo in „Zuletzt geöffnet“, Standorte mit eigenem Symbol (Max 17.12.2026).
