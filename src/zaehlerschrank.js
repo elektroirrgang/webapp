@@ -36,6 +36,8 @@ function zsAbAlle(zs){ zs.felder.forEach(f=>{ if(!f.ab){ f.ab=zsAbAus(zs,f); del
 function zsAbLesen(zs){ if(+zs.hoehe===950&&zs.felder.some(f=>f.ab)) zsAbAlle(zs);
   zs.felder.forEach(f=>{ if(!f.ab) return; const n=zsAbZaehler(f), i=f.ab.findIndex(x=>x.t==="p"); f.typ=n?"z":f.ab.some(x=>x.t==="m")&&!zsAbReihen(f)?"m":"v"; if(n) f.n=n>1?2:1;
     if(i>=0) zs.apz={feldId:f.id,lage:i?"unten":"oben"}; else if(zs.apz&&zs.apz.feldId===f.id) zs.apz=null; }); }
+/* APZ genau einmal: ein APZ-Abschnitt in einem anderen freien Feld wird zur Abdeckung */
+function zsApzSetzen(zs,id,l){ zs.felder.forEach(f=>{ if(f.ab&&f.id!==id) f.ab.forEach(x=>{ if(x.t==="p") x.t="a"; }); }); zs.apz=id?{feldId:id,lage:l}:null; }
 /* Höhe setzen: 950 mm gibt es nur frei aufgeteilt (dafür haben wir keine fertigen Feldbilder) */
 function zsHoeheSetzen(zs,h){ if(h===950){ zs.hoehe=950; zsAbAlle(zs); zsAbgleich(zs); } else zs.hoehe=h; }
 const ZS_ART=[["ehz","eHZ (BKE-I)","Stecktechnik"],["3pkt","3-Punkt","Schraubbefestigung"]];
@@ -268,9 +270,9 @@ document.addEventListener("pointermove",e=>{ const Z=ZS_ABZUG; if(!Z||e.pointerI
 function zsAbZugEnde(e){ const Z=ZS_ABZUG; if(!Z||e.pointerId!==Z.id) return; ZS_ABZUG=null; zsAbgleich(Z.zs); zsSchritteNeu(); zsEdNeu(); }
 document.addEventListener("pointerup",zsAbZugEnde); document.addEventListener("pointercancel",zsAbZugEnde);
 function zsEdKontrolle(zs){ const sel=zsEdSel(zs), f=zs.felder[sel]; if(!f) return "";
-  return `<div class="zs-edk"><div class="zs-edk-t"><b>Feld ${sel+1}</b><small>${esc(ZS_TYP[f.typ]||"")}</small></div>
+  return `<div class="zs-edk">${zs.felder.length>1?`<div class="zs-fwahl" role="group" aria-label="Feld wählen">${zs.felder.map((g,i)=>`<button type="button" data-act="zsFeldSel" data-i="${i}" aria-pressed="${i===sel}"><b>Feld ${i+1}</b><small>${esc(ZS_TYP_KURZ[g.typ]||"")}</small></button>`).join("")}</div>`:`<div class="zs-edk-t"><b>Feld ${sel+1}</b><small>${esc(ZS_TYP[f.typ]||"")}</small></div>`}
     <div class="zs-ftyp" role="group">${["z","v","m"].map(t=>`<button type="button" data-act="zsTyp" data-i="${sel}" data-v="${t}" aria-pressed="${!f.ab&&f.typ===t}">${ZS_TYP_KURZ[t]}</button>`).join("")}<button type="button" data-act="zsAbFrei" data-i="${sel}" aria-pressed="${!!f.ab}">Frei</button></div>
-    ${f.ab?zsAbEditor(zs,f,sel):f.typ==="z"?`<div class="zs-ftyp" role="group">${[1,2].map(n=>`<button type="button" data-act="zsAnz" data-i="${sel}" data-v="${n}" aria-pressed="${(f.n||1)===n}">${n===1?"1 Zähler":"2 Zähler"}</button>`).join("")}</div>`:""}
+    ${f.ab?zsAbEditor(zs,f,sel):f.typ==="z"?`<div class="zs-ftyp" role="group">${[1,2].map(n=>`<button type="button" data-act="zsAnz" data-i="${sel}" data-v="${n}" aria-pressed="${(f.n||1)===n}">${n===1?"1 Zähler":"2 Zähler"}</button>`).join("")}</div>`:f.typ!=="t"?`<div class="zs-ftyp" role="group" aria-label="APZ">${[["","Kein APZ"],["oben","APZ oben"],["unten","APZ unten"]].map(([l,t])=>`<button type="button" data-act="zsApzF" data-i="${sel}" data-v="${l}" aria-pressed="${(zs.apz&&zs.apz.feldId===f.id?zs.apz.lage:"")===l}">${t}</button>`).join("")}</div>`:""}
     <div class="zs-edk-a"><button type="button" class="btn-tonal" data-act="zsFeldZiehen" data-i="${sel}" data-d="-1" ${sel?"":"disabled"} aria-label="Nach links">${icon("back")}</button><button type="button" class="btn-tonal zs-rechts" data-act="zsFeldZiehen" data-i="${sel}" data-d="1" ${sel<zs.felder.length-1?"":"disabled"} aria-label="Nach rechts">${icon("back")}</button>
       <span style="flex:1"></span><button type="button" class="btn-tonal zs-weg" data-act="zsFeldWeg" data-i="${sel}" ${zs.felder.length<2?"disabled":""}>${icon("del")}Entfernen</button></div></div>`; }
 function zsFelderFenster(zs,reihen,weiterAct,weiterTxt){ return {frage:"Welche Felder, von links nach rechts?",hinweis:"Feld antippen zum Ändern – ziehen zum Verschieben.",
@@ -590,7 +592,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   case "zsFeldWeg": zs.felder.splice(+b.dataset.i,1); AW.feldSel=Math.max(0,+b.dataset.i-1); zsAbgleich(zs); zsSchritteNeu(); zsEdNeu(); return;
   case "zsFeldPlus": zs.felder.push({id:uid(),typ:"v"}); AW.feldSel=zs.felder.length-1; zsAbgleich(zs); zsSchritteNeu(); zsEdNeu(); return;
   case "zsFeldZiehen": { const i=+b.dataset.i, j=i+(+b.dataset.d); if(j<0||j>=zs.felder.length) return; [zs.felder[i],zs.felder[j]]=[zs.felder[j],zs.felder[i]]; AW.feldSel=j; zsAbgleich(zs); zsEdNeu(); return; }
-  case "zsApz": { const [id,l]=String(b.dataset.v).split(":"); zs.felder.forEach(f=>{ if(f.ab&&f.id!==id) f.ab.forEach(x=>{ if(x.t==="p") x.t="a"; }); }); zs.apz=id?{feldId:id,lage:l}:null;
+  case "zsFeldSel": AW.feldSel=+b.dataset.i; AW.abPlus=false; zsEdNeu(); return;
+  case "zsApzF": { const f=zs.felder[+b.dataset.i], l=b.dataset.v; if(l) zsApzSetzen(zs,f.id,l); else if(zs.apz&&zs.apz.feldId===f.id) zs.apz=null; zsAbgleich(zs); zsEdNeu(); return; }
+  case "zsApz": { const [id,l]=String(b.dataset.v).split(":"); zsApzSetzen(zs,id,l);
       if(AW.typ==="neu"){ if(AW.sub) AW.sub=null; else AW.i++; awNeuZeigen(); } else if(AW.modus==="apz") zsSpeichern(); else { AW.i++; zsZeigen(); } return; }
   case "zsHoehe": zsHoeheSetzen(zs,+b.dataset.v); if(AW.typ==="neu"){ if(AW.sub) AW.sub=+zs.hoehe?null:"reihen"; else AW.i++; awNeuZeigen(); } return;
   case "zsHoeheF": zsHoeheSetzen(zs,+b.dataset.v); zsSchritteNeu(); b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); zsEdNeu(); return;
