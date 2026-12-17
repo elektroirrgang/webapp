@@ -61,7 +61,7 @@
 <meta name="apple-mobile-web-app-title" content="Gebäudetechnik">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#FCFCFD">
-<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.583">
+<link rel="manifest" id="mfLink" href="manifest.webmanifest?v=1.97.584">
 <script>/* Android: die installierte App malt ihr Fenster in der Manifestfarbe; beim Tastatur-Öffnen blitzt sie kurz durch.
    Deshalb das Manifest passend zum Hell-/Dunkelmodus einhängen (Chrome übernimmt die Farbe beim nächsten App-Update). */
 (function(){try{var t=localStorage.getItem("evse_theme")||"auto";var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(!d){var l=document.getElementById("mfLink");l.setAttribute("href",l.getAttribute("href").replace("manifest.webmanifest","manifest-hell.webmanifest"));}}catch(e){}})();</script>
@@ -21634,7 +21634,7 @@ let theme="auto"; try{ theme=localStorage.getItem(TH_KEY)||"auto"; }catch(e){}
 applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
-const APP_VERSION="1.97.583 · 17.12.2026";
+const APP_VERSION="1.97.584 · 17.12.2026";
 const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
@@ -41332,6 +41332,10 @@ const persTeam=mail=>{ const m=String(mail||"").toLowerCase(); try{ const L=type
 function persVoll(mail,name){ const p=typeof profilVon==="function"?profilVon(mail):null, ok=p&&!pfKaputt(p), t=mail?persTeam(mail):null;
   const erst=x=>String(x||"").trim().split(/\s+/)[0]||"";
   return (ok&&erst(p.ruf))||(ok&&erst(p.vorname))||(t&&erst(t.ruf||t.voll))||(mail?String(mail).toLowerCase():"")||name||""; }
+/* Kurzname „M. Pevec“ (Kürzel Vorname + Nachname), z. B. auf der Pinnwand (Max 17.12.2026) */
+function persKurz(mail,name){ const p=mail&&typeof profilVon==="function"?profilVon(mail):null; if(p&&!pfKaputt(p)&&p.vorname&&p.nachname) return String(p.vorname).trim().charAt(0)+". "+String(p.nachname).trim();
+  const t=mail?persTeam(mail):null; if(t&&/^\S\.\s+\S/.test(String(t.name||""))) return String(t.name).trim();
+  const w=String(name||(t&&(t.voll||t.name))||"").trim().split(/\s+/).filter(Boolean); return w.length>1?w[0].charAt(0)+". "+w[w.length-1]:(w[0]||persVoll(mail,"")); }
 function persAv(mail,name,cls=""){ const p=mail&&typeof profilVon==="function"?profilVon(mail):null, voll=persVoll(mail,name);
   if(p&&p.bild) return `<i class="pav ${cls}" style="background-image:url('${p.bild}')" aria-hidden="true"></i>`;
   const ini=initials(p&&!pfKaputt(p)&&p.vorname&&p.nachname?[p.vorname,p.nachname].filter(Boolean).join(" "):name||voll);

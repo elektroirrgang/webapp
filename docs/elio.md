@@ -348,3 +348,4 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - 1.97.581 (17.12.2026): Vorgang-Blatt – „Erledigt melden“ schwebt fest knapp über dem Home-Balken.
 - 1.97.582 (17.12.2026): Kontur nur bei Schwebendem (Blätter, Dock, schwebende Knöpfe, Menüs, Hinweisleiste); Gruppen, Karten, Pillen und Knöpfe nur gefüllt; runde Knöpfe mit Ton statt Rahmen.
 - 1.97.583 (17.12.2026): iPhone – Filtern und Sortieren als Irrgang-Blatt (alle Listen); Aufträge: Darstellung Liste/Heute als Karte im Filter-Blatt, Ansicht-Knopf am Handy entfernt.
+- 1.97.584 (17.12.2026): Pinnwand zeigt den Ersteller als „M. Pevec“ (persKurz).
