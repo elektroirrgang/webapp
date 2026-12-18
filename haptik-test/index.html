@@ -73,11 +73,15 @@
   <p>Wie 7, aber die App stellt den Umschalter vorher so, dass er beim Loslassen sicher umspringt.</p>
   <div class="regler" id="r8"><div class="bahn"><i></i></div><b class="knauf"></b><input type="checkbox" switch class="r-ue"></div><span class="zahl" id="z8">Stufe 4</span></div>
 
+<div class="test"><h2><i>9</i>Ganz unsichtbar (Deckkraft 0)</h2>
+  <p>Wie Test 2, aber der Umschalter ist komplett unsichtbar – kein Schatten mehr. Tickt es trotzdem?</p>
+  <div class="reihe"><span class="knopf">Speichern<input type="checkbox" switch class="ueber" id="t9" style="opacity:0"></span><span class="zahl" id="z9">0×</span></div></div>
+
 <label id="prog"><input type="checkbox" switch id="progIn"></label>
 <script>
   var n={};
   function zaehl(i){ n[i]=(n[i]||0)+1; document.getElementById("z"+i).textContent=n[i]+"×"; }
-  ["t1","t2","t3","t4"].forEach(function(id){ var el=document.getElementById(id); el.addEventListener("change",function(){ zaehl(id.slice(1)); if(id==="t4") document.getElementById("s4").classList.toggle("an",el.checked); }); });
+  ["t1","t2","t3","t4","t9"].forEach(function(id){ var el=document.getElementById(id); el.addEventListener("change",function(){ zaehl(id.slice(1)); if(id==="t4") document.getElementById("s4").classList.toggle("an",el.checked); }); });
   document.getElementById("t6").addEventListener("input",function(e){ document.getElementById("z6").textContent=e.target.value; });
   document.getElementById("t5").addEventListener("click",function(){ zaehl("5"); document.getElementById("prog").click(); });
   function regler(id,hilfe){ var r=document.getElementById(id), k=r.querySelector(".knauf"), u=r.querySelector(".r-ue"), z=document.getElementById("z"+id.slice(1)), st=3, x0=0;
