@@ -26,7 +26,7 @@ function blattAuto(d){ const db=d.querySelector(":scope>.db"); if(!db) return; i
       [...e.children].forEach(c=>{ if(BA_FELDIG(c)) run.push(c); else if(!(c.matches("input[type=hidden]")&&run.length)) zu(); }); zu(); e.classList.add("ios-stapel"); });
     if(db._baBeob) db._baBeob.observe(db,{childList:true,subtree:true}); };
   lauf(); if(!db._baBeob){ let t=0; db._baBeob=new MutationObserver(()=>{ clearTimeout(t); t=setTimeout(lauf,0); }); db._baBeob.observe(db,{childList:true,subtree:true}); } }
-function dlgBereit(){ const d=$("#dlg"), k=d&&d.querySelector(".bl-ok"); if(!k) return; const f=d.querySelector('.db input[type=text]:not([readonly]),.db input:not([type]),.db textarea'); k.classList.toggle("bereit",!f||!!String(f.value||"").trim()); }
+function dlgBereit(){ const d=$("#dlg"), k=d&&d.querySelector(".bl-ok:not(.bl-rechts)"); if(!k) return; const f=d.querySelector('.db input[type=text]:not([readonly]),.db input:not([type]),.db textarea'); k.classList.toggle("bereit",!f||!!String(f.value||"").trim()); }
 document.addEventListener("input",e=>{ if(e.target.closest&&e.target.closest("#dlg.blatt")) dlgBereit(); });
 /* Wischen zum Schließen (iPhone): Blatt folgt dem Finger am Kopf, federt zurück oder geht zu */
 function blattZiehen(el,zu){ if(el._zieh) return; el._zieh=1; let y0=0,dy=0,an=false,ausInhalt=false,ent=false,spur=[],tm=0;
@@ -108,15 +108,20 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
    blattStart(titel,f) öffnet das Blatt mit der ersten Seite, blattSeite(titel,f) legt eine Seite oben drauf. */
 let BL_ST=[];
 function blattStapelAn(){ const d=document.getElementById("dlg"); return !!(d&&!d.hidden&&d.dataset.stapel==="1"); }
-function blattStart(titel,f){ BL_ST=[{titel,f}]; dialog(titel,`<div class="bl-seite">${f()}</div>`,"",{blatt:true}); const d=document.getElementById("dlg"); if(d) d.dataset.stapel="1"; blattKopfSetzen(); }
+function blattStart(titel,f,rechts){ BL_ST=[{titel,f,rechts}]; dialog(titel,`<div class="bl-seite">${f()}</div>`,"",{blatt:true}); const d=document.getElementById("dlg"); if(d) d.dataset.stapel="1"; blattKopfSetzen(); }
 function blattSeite(titel,f){ if(!blattStapelAn()){ blattStart(titel,f); return; } const sc=document.querySelector("#dlg .db"); if(BL_ST.length) BL_ST[BL_ST.length-1].scroll=sc?sc.scrollTop:0;
   BL_ST.push({titel,f}); blattZeigen(1); }
 function blattZurueck(){ if(BL_ST.length<2){ closeOverlays(); return; } BL_ST.pop(); blattZeigen(-1); }
-function blattErsetzen(titel,f){ if(!blattStapelAn()){ blattStart(titel,f); return; } BL_ST[BL_ST.length-1]={titel,f}; blattZeigen(0); }
+function blattErsetzen(titel,f,rechts){ if(!blattStapelAn()){ blattStart(titel,f,rechts); return; } BL_ST[BL_ST.length-1]={titel,f,rechts}; blattZeigen(0); }
 function blattZeigen(r){ const d=document.getElementById("dlg"), sc=d&&d.querySelector(".db"); if(!sc) return; const S=BL_ST[BL_ST.length-1];
   sc.innerHTML=`<div class="bl-seite${r>0?" bl-rein":r<0?" bl-zurueck":""}">${S.f()}</div>`; sc.scrollTop=r<0?(S.scroll||0):0; blattKopfSetzen(); }
 function blattKopfSetzen(){ const d=document.getElementById("dlg"); if(!d) return; const S=BL_ST[BL_ST.length-1]; if(!S) return; const tief=BL_ST.length>1;
   const t=d.querySelector(".bl-kopf b")||d.querySelector(":scope>h2"); if(t) t.textContent=S.titel;
+  /* optionaler Knopf oben rechts (S.rechts={act,n,icon,t}), z. B. Pfeil „Weiter“ zum nächsten Abschnitt */
+  const kopf=d.querySelector(".bl-kopf"); if(kopf){ const alt=kopf.querySelector(".bl-rechts"), r=S.rechts;
+    if(r){ const h=`<button type="button" class="bl-ok bereit bl-rechts" data-act="${r.act}"${r.n!=null?` data-n="${r.n}"`:""} aria-label="${esc(r.t)}" title="${esc(r.t)}">${icon(r.icon||"check")}</button>`;
+      if(alt) alt.outerHTML=h; else { const l=kopf.lastElementChild; if(l&&l.tagName==="SPAN"&&!l.classList.contains("bl-griff")) l.outerHTML=h; else kopf.insertAdjacentHTML("beforeend",h); } }
+    else if(alt) alt.outerHTML="<span></span>"; }
   const x=d.querySelector(".bl-kopf .bl-x"); if(x){ x.dataset.act=tief?"blZurueck":"cancel"; x.setAttribute("aria-label",tief?"Zurück":"Schließen"); x.innerHTML=icon(tief?"back":"close"); x.classList.toggle("bl-zur",tief); }
   else { let z=d.querySelector(":scope>.bl-zurk"); if(tief&&!z){ d.querySelector(".db").insertAdjacentHTML("beforebegin",`<button type="button" class="btn-text bl-zurk" data-act="blZurueck">${icon("back")}<span>Zurück</span></button>`); } else if(!tief&&z) z.remove(); } }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="blZurueck"]'); if(!b) return; e.preventDefault(); e.stopImmediatePropagation(); blattZurueck(); },true);

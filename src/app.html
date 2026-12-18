@@ -2204,9 +2204,10 @@ function evLpUebersicht(){ const s=cur.s[nav.si], A=evLpAbschnitte(); fotoFetch(
     ${nx>=0&&canEdit(cur)?`<button type="button" class="ev-lpw" data-act="evLpAuf" data-n="${nx}">Weiter mit ${esc(A[nx].t)}</button>`:""}
     ${canEdit(cur)&&cur.s.length>1?`<div class="ev-akt" style="margin-top:12px"><button class="btn-tonal" data-act="uebertrag">Werte auf andere Ladestationen übertragen</button></div>`:""}</div>`; }
 function evLpBlatt(n){ const A=evLpAbschnitte(), a=A[n]; if(!a) return; EV_LPB={n}; nav.st=a.st;
-  const f=()=>{ const A2=evLpAbschnitte(), a2=A2[EV_LPB.n]; if(!a2) return ""; nav.st=a2.st; const nx=A2.findIndex((x,i)=>i>EV_LPB.n&&x.pill!=="ok"), nn=nx>=0?nx:(EV_LPB.n+1<A2.length?EV_LPB.n+1:-1);
-    return `<div class="ev-lpb evi ios-form">${evLpHtml(a2)}${nn>=0?`<button type="button" class="ev-lpw" data-act="evLpWeiter" data-n="${nn}">Weiter mit ${esc(A2[nn].t)}</button>`:`<button type="button" class="ev-lpw" data-act="cancel">Fertig</button>`}</div>`; };
-  if(typeof blattStapelAn==="function"&&blattStapelAn()) blattErsetzen(a.t,f); else blattStart(a.t,f); }
+  /* Weiter geht es oben rechts im Kopf (Max 18.12.2026): Pfeil = nächster Abschnitt der Reihe nach, Haken beim letzten = fertig */
+  const f=()=>{ const A2=evLpAbschnitte(), a2=A2[EV_LPB.n]; if(!a2) return ""; nav.st=a2.st; return `<div class="ev-lpb evi ios-form">${evLpHtml(a2)}</div>`; };
+  const nn=n+1<A.length?n+1:-1, rechts=nn>=0?{act:"evLpWeiter",n:nn,icon:"chev",t:"Weiter"}:{act:"cancel",icon:"check",t:"Fertig"};
+  if(typeof blattStapelAn==="function"&&blattStapelAn()) blattErsetzen(a.t.replace(/ im Verteiler$/,""),f,rechts); else blattStart(a.t.replace(/ im Verteiler$/,""),f,rechts); }
 /* Startseite: Listen höchstens 5 Einträge, „Alle anzeigen“ öffnet ein Blatt mit allen (Max 18.12.2026) */
 let EV_ALLE={wip:[],rec:[]};
 const evAlleZeile=(w,n)=>`<div class="li ev-alle" role="button" tabindex="0" data-act="evAlle" data-w="${w}"><span class="lt"><span class="h">Alle anzeigen</span></span><span class="ev-alle-n">${n}</span>${icon("chev")}</div>`;

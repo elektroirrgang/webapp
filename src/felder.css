@@ -4440,3 +4440,5 @@ body.bb-in .bib-ios .bb-pfad{display:none!important}
 body.ev-ios-form #app{padding-bottom:180px!important}
 .evi .sig>.ev-grp{margin-bottom:14px}
 .tf .sel-feld .ic{display:none}
+.ev-grp-ctl .seg:has(>button:nth-child(4)){display:grid!important;grid-template-columns:1fr 1fr;gap:6px;padding:6px;border-radius:22px;max-width:none;border:0}
+.ev-grp-ctl .seg:has(>button:nth-child(4))>button{border:0!important;border-radius:16px;min-height:42px}
