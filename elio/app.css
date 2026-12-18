@@ -5822,42 +5822,67 @@ body.bb-in .bib-ios .bb-pfad{display:none!important}
 .ev-lpw{display:block;width:100%;height:52px;margin-top:22px;border:0;border-radius:26px;background:var(--primary);color:var(--on-primary,#fff);font:inherit;font-weight:700;font-size:16px;cursor:pointer}
 .ev-lpu .vh-r{cursor:pointer}
 
-/* EVSE am iPhone: Seite „Auftrag“ und Ladestations-Blätter gleich gestaltet (Max 18.12.2026) – graue Gruppen, kleine Überschriften, Felder ohne Kästen */
-body.ev-ios-form #app .card:not(.wide),#dlg .ev-lpb .card:not(.wide){background:transparent!important;padding:0!important;border-radius:0!important;box-shadow:none!important}
-body.ev-ios-form #app .card:not(.wide)>h3,body.ev-ios-form #app .card:not(.wide) .gh h3,#dlg .ev-lpb .card:not(.wide)>h3,#dlg .ev-lpb .card:not(.wide) .gh h3{font-size:13px!important;font-weight:500!important;color:var(--on-sv)!important;margin:0 6px 6px!important}
-body.ev-ios-form #app .card:not(.wide) .gh,#dlg .ev-lpb .card:not(.wide) .gh{margin:0 6px 8px!important;align-items:flex-start;gap:8px}
-body.ev-ios-form #app .card:not(.wide) .gh h3,#dlg .ev-lpb .card:not(.wide) .gh h3{margin:0!important}
-body.ev-ios-form #app .card:not(.wide) .gh p,#dlg .ev-lpb .card:not(.wide) .gh p{font-size:12px!important;margin:2px 0 0!important}
-body.ev-ios-form #app .card:not(.wide) .fg,#dlg .ev-lpb .card:not(.wide) .fg{display:flex!important;flex-direction:column;gap:0!important;background:var(--blatt-grp);border-radius:22px;padding:0 16px!important}
-body.ev-ios-form #app .card:not(.wide) .fg>*,#dlg .ev-lpb .card:not(.wide) .fg>*{margin:0!important;padding:10px 0!important;min-width:0}
-body.ev-ios-form #app .card:not(.wide) .fg>*+*,#dlg .ev-lpb .card:not(.wide) .fg>*+*{border-top:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
-body.ev-ios-form #app .card:not(.wide) .fg>.tf,body.ev-ios-form #app .card:not(.wide) .fg>div>.tf,#dlg .ev-lpb .card:not(.wide) .fg>.tf,#dlg .ev-lpb .card:not(.wide) .fg>div>.tf{padding-top:0!important;padding-bottom:0!important}
-body.ev-ios-form #app .fg .tf,#dlg .ev-lpb .fg .tf{background:transparent!important;border-radius:0!important;padding:0!important;position:relative}
-body.ev-ios-form #app .fg .tf input,body.ev-ios-form #app .fg .tf select,body.ev-ios-form #app .fg .tf textarea,#dlg .ev-lpb .fg .tf input,#dlg .ev-lpb .fg .tf select,#dlg .ev-lpb .fg .tf textarea{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;height:auto!important;min-height:0!important;padding:26px 0 10px!important;font-size:16px;width:100%}
-body.ev-ios-form #app .fg .tf textarea,#dlg .ev-lpb .fg .tf textarea{min-height:96px!important;resize:vertical}
-body.ev-ios-form #app .fg .tf select,#dlg .ev-lpb .fg .tf select{pointer-events:none;-webkit-appearance:none;appearance:none}
-body.ev-ios-form #app .fg .tf:has(select),#dlg .ev-lpb .fg .tf:has(select){cursor:pointer}
-body.ev-ios-form #app .fg .tf label,#dlg .ev-lpb .fg .tf label{left:0!important;top:9px!important;padding:0!important;background:none!important;font-size:12px!important;line-height:14px!important;max-width:100%}
-body.ev-ios-form #app .fg .lbl,#dlg .ev-lpb .fg .lbl{position:static!important;display:block;font-size:12px!important;line-height:14px;color:var(--on-sv);margin:0 0 8px!important;padding:0!important}
-body.ev-ios-form #app .fg .seg,#dlg .ev-lpb .fg .seg{background:color-mix(in srgb,var(--on-surface) 7%,transparent)!important;box-shadow:none!important;margin:0!important}
-body.ev-ios-form #app .fg .chips,#dlg .ev-lpb .fg .chips{margin:0!important}
-body.ev-ios-form #app .fg .katinfo,#dlg .ev-lpb .fg .katinfo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}
-body.ev-ios-form #app .fg .katinfo-x,#dlg .ev-lpb .fg .katinfo-x{flex:1 1 160px;min-width:0}
-body.ev-ios-form #app .fg .katinfo-a,#dlg .ev-lpb .fg .katinfo-a{display:flex;gap:12px;flex:1 1 100%}
-body.ev-ios-form #app .fg .warnline,body.ev-ios-form #app .fg .sup,body.ev-ios-form #app .fg .calc,#dlg .ev-lpb .fg .warnline,#dlg .ev-lpb .fg .sup,#dlg .ev-lpb .fg .calc{margin:0!important}
-body.ev-ios-form #app .card:not(.wide)>.tf,#dlg .ev-lpb .card:not(.wide)>.tf{background:var(--blatt-grp)!important;border-radius:22px!important;padding:0 16px!important}
-body.ev-ios-form #app section.card+section.card,#dlg .ev-lpb section.card+section.card{margin-top:22px!important}
-.ev-weiter-u .weiter{margin:22px 0 0!important}.ev-weiter-u .weiter .btn-filled{width:100%;justify-content:center;height:52px;border-radius:26px}
-#dlg .ev-lpb section.card>h3,#dlg .ev-lpb section.card .gh h3,#dlg .ev-lpb .stepno{display:none!important}
-#dlg .ev-lpb section.card .gh:not(:has(p)){display:none}
 
-/* Gruppenfarbe auf Seiten wie überall (Kundenseite, Kontakte): --sc. Nur in Blättern gilt --blatt-grp (Max 18.12.2026: „im Dunkelmodus heller, das habe ich nie gesagt“) */
-body.ev-ios-form #app .card:not(.wide) .fg,body.ev-ios-form #app .card:not(.wide)>.tf,#app .ev-gr,#app .ev-leiste,#app .kb-k,#app .ev-fil,#app .ev-k{background:var(--sc)!important}
 
-body.ev-ios-form #app .card:not(.wide)>.tf textarea,#dlg .ev-lpb .card:not(.wide)>.tf textarea{background:transparent!important;box-shadow:none!important;border:0!important;padding:26px 0 10px!important}
-body.ev-ios-form #app .card:not(.wide)>.tf label,#dlg .ev-lpb .card:not(.wide)>.tf label{left:16px!important;top:9px!important;background:none!important;padding:0!important;font-size:12px!important}
-body.ev-ios-form #app .fg .kat-feld,#dlg .ev-lpb .fg .kat-feld{display:block;width:100%;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:26px 28px 10px 0!important;text-align:left;font:inherit;font-size:16px;color:var(--on-surface);min-height:0;height:auto}
-.ev-lpw{background:var(--fab)!important;color:var(--on-fab)!important}
+/* ===== EVSE am iPhone: ein System für „Auftrag“, „Abschluss“ und die Ladestations-Blätter (Max 18.12.2026) =====
+   evGruppen() teilt jeden Abschnitt in einzelne Gruppen: Textfelder zusammen, jede Auswahl (Knöpfe/Pillen) mit eigener kleiner
+   Überschrift darüber. Auf Seiten Gruppenfarbe --sc, im Blatt --blatt-grp. Keine System-Auswahlfelder (selAlsMenue). */
+.ev-lpw{display:block;width:100%;height:52px;margin-top:24px;border:0;border-radius:26px;background:var(--fab)!important;color:var(--on-fab)!important;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.ev-lpu .vh-r{cursor:pointer}
+#app .ev-gr,#app .ev-leiste,#app .kb-k,#app .ev-fil,#app .ev-k{background:var(--sc)!important}
+.evi .card:not(.wide){background:transparent!important;padding:0!important;border-radius:0!important;box-shadow:none!important;border:0!important}
+.evi section.card+section.card{margin-top:28px!important}
+.evi .card:not(.wide)>h3,.evi .card:not(.wide) .gh h3{font-size:13px!important;font-weight:500!important;color:var(--on-sv)!important;margin:0 6px 8px!important;letter-spacing:0}
+.evi .card:not(.wide) .gh{margin:0 0 8px!important;padding:0 6px;align-items:flex-start;gap:10px}
+.evi .card:not(.wide) .gh h3{margin:0!important}
+.evi .card:not(.wide) .gh p{font-size:12px!important;margin:2px 0 0!important;color:var(--on-sv)}
+.ev-lpb.evi .card:not(.wide)>h3,.ev-lpb.evi .card .gh h3,.ev-lpb.evi .stepno{display:none!important}
+.ev-lpb.evi{padding-top:6px}
+.ev-fgs{display:flex;flex-direction:column}
+.ev-fk{margin:18px 6px 6px;font-size:13px;color:var(--on-sv)}
+.ev-fgs>.ev-fk:first-child{margin-top:0}
+.ev-grp{background:var(--sc);border-radius:20px;padding:0 16px;display:flex;flex-direction:column}
+#dlg .ev-grp{background:var(--blatt-grp)}
+.ev-grp+.ev-grp{margin-top:14px}
+.ev-grp>*{margin:0!important;padding:10px 0!important;min-width:0;border:0}
+.ev-grp>*+*{border-top:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)!important}
+.ev-grp-ctl{padding:12px!important}
+.ev-grp-ctl>*{padding:0!important;border:0!important}
+.ev-grp-ctl .seg{margin:0!important;background:color-mix(in srgb,var(--on-surface) 7%,transparent)!important;box-shadow:none!important}
+.ev-grp-ctl .chips{margin:0!important}
+.ev-grp:not(.ev-grp-m) .tf{position:relative;background:transparent!important;border-radius:0!important;padding:0!important;margin:0!important}
+.ev-grp:not(.ev-grp-m) .tf input,.ev-grp:not(.ev-grp-m) .tf textarea{display:block;width:100%;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;height:auto!important;min-height:0!important;padding:24px 0 8px!important;font-size:16px;color:var(--on-surface)}
+.ev-grp:not(.ev-grp-m) .tf textarea{resize:none;overflow:hidden;min-height:72px!important}
+.ev-grp:not(.ev-grp-m) .tf label{position:absolute;left:0!important;top:8px!important;padding:0!important;background:none!important;font-size:12px!important;line-height:14px!important;color:var(--on-sv)}
+.ev-grp:not(.ev-grp-m) .tf .sfx{top:24px!important}
+.ev-grp .sup,.ev-grp .warnline,.ev-grp .calc,.ev-grp .note-doc{margin:0!important;padding:0 0 10px!important;border:0!important;font-size:12px}
+.ev-grp>div>.sup{padding:4px 0 0!important}
+.ev-grp:not(.ev-grp-m) .katinfo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:6px 0 0}
+.ev-grp:not(.ev-grp-m) .katinfo-x{flex:1 1 160px;min-width:0;font-size:13px;color:var(--on-sv)}
+.ev-grp:not(.ev-grp-m) .katinfo-a{display:flex;gap:14px;flex:1 1 100%}
+.ev-grp:not(.ev-grp-m) .kat-feld{display:block;width:100%;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:24px 28px 8px 0!important;text-align:left;font:inherit;font-size:16px;color:var(--on-surface)}
+.ev-grp:not(.ev-grp-m) .tf.kat-wahl select{display:none!important}
+.sel-weg{display:none!important}
+.sel-feld{display:flex;align-items:center;width:100%;background:transparent;border:0;padding:24px 0 8px;font:inherit;font-size:16px;color:var(--on-surface);text-align:left;cursor:pointer}
+.sel-feld span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sel-feld .ic{width:20px;height:20px;color:var(--on-sv);opacity:.7;transform:rotate(90deg)}
+.mrow .sel-feld{padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--on-surface) 7%,transparent)}
+.ev-grp-m{padding:0 14px!important}
+.ev-grp-m>.mrow{padding:12px 0!important}
+.ev-wahl{display:flex;align-items:center;gap:10px;width:100%;background:transparent;border:0;padding:8px 0!important;font:inherit;color:var(--on-surface);text-align:left;cursor:pointer}
+.ev-wahl .ev-wt{flex:1;min-width:0;display:flex;flex-direction:column}
+.ev-wahl .ev-wt small{font-size:12px;color:var(--on-sv)}
+.ev-wahl .ev-wt b{font-size:16px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev-wahl .ev-wt b.leer{color:var(--on-sv)}
+.ev-wahl>.ic{width:20px;height:20px;color:var(--on-sv);opacity:.6}
+.ev-weiter-u .weiter{margin:24px 0 0!important}.ev-weiter-u .weiter .btn-filled{width:100%;justify-content:center;height:52px;border-radius:26px}
+.ev-wl .vh-r{cursor:pointer}
+.ev-grp:not(.ev-grp-m) .tf:has(.sel-feld) label{pointer-events:none}
+.ios-menu .mi.an{background:color-mix(in srgb,var(--on-surface) 10%,transparent)!important;color:var(--on-surface)!important}
+.ev-grp .tf:has(.sel-feld)::after,.ev-grp .tf:has(.sel-feld)::before{display:none!important}
+body.ev-ios-form #app{padding-bottom:180px!important}
+.evi .sig>.ev-grp{margin-bottom:14px}
+.tf .sel-feld .ic{display:none}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}

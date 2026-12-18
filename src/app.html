@@ -1952,7 +1952,7 @@ function weiterKnopf(s,st){ const li=st==="geraet"?-1:+st.slice(2), k=(v,t)=>`<d
     if(e.target.closest("#pickBg")){ zu(); return; }
     const it=e.target.closest("#pick [data-pv]"); if(it&&offen){ waehle(it.dataset.pv); return; }
     if(e.target.closest("#pick")) return;
-    const tf=e.target.closest(".tf"); if(!tf||tf.closest(".kat-wahl,.tl-sel")) return; const sel=tf.querySelector("select"); if(!sel||sel.disabled) return;
+    const tf=e.target.closest(".tf"); if(!tf||tf.closest(".kat-wahl,.tl-sel")||tf.querySelector(".sel-feld")) return; const sel=tf.querySelector("select"); if(!sel||sel.disabled) return;
     e.preventDefault(); e.stopPropagation(); zu(); offen=sel;
     const r=tf.getBoundingClientRect(); O=[]; [...sel.children].forEach(c=>{ if(c.tagName==="OPTGROUP"){ O.push({g:c.label}); [...c.children].forEach(o=>O.push({v:o.value,t:o.textContent,u:o.dataset.u||"",ph:!!o.dataset.ph})); } else O.push({v:c.value,t:c.textContent,u:c.dataset.u||"",ph:!!c.dataset.ph}); }); O=O.filter(o=>!o.ph);
     kunden=sel.dataset.such==="kunden"||/kunde/i.test(sel.id); const such=kunden||sel.dataset.such==="1"||O.filter(o=>o.g==null).length>10;
@@ -2078,8 +2078,8 @@ function render(){ profilAnwenden(); try{ stSnapSetzen(); }catch(e){}
     if(!canEdit(cur)) body=`<div class="robanner">${icon("lock")}<span>Nur lesen – zum Bearbeiten bitte anmelden.</span></div>`+body;
   }
   if(SY.state==="anmelden"&&!login) body=`<div class="robanner warn">${icon("sync")}<span>Du bist abgemeldet. Änderungen bleiben vorerst nur auf diesem Gerät.</span><button class="btn-text" data-act="relogin">Anmelden</button></div>`+body;
-  document.body.classList.toggle("ev-ios-form",evIos()&&nav.v==="projekt");   /* iPhone: Auftrag als graue Gruppen (Max 18.12.2026) */
-  app.innerHTML=(WIDE.matches&&!login?seitenKopf(title,sub,fab):"")+body; if(EV_LPB&&typeof blattStapelAn==="function"){ if(nav.v==="saeule"&&blattStapelAn()) blattAuffrischen(); else EV_LPB=null; } backSetzen(); navIndSetzen(); segInd(); kopfEinhaengen();
+  document.body.classList.toggle("ev-ios-form",evIos()&&(nav.v==="projekt"||nav.v==="abschluss"));   /* iPhone: Auftrag als graue Gruppen (Max 18.12.2026) */
+  app.innerHTML=(WIDE.matches&&!login?seitenKopf(title,sub,fab):"")+body; if(typeof blattStapelAn==="function"&&blattStapelAn()) blattAuffrischen(); if(nav.v!=="saeule") EV_LPB=null; if(document.body.classList.contains("ev-ios-form")) evIosNach(app); backSetzen(); navIndSetzen(); segInd(); kopfEinhaengen();
   $("#topTitle").innerHTML=title?`<span>${esc(title)}</span>${sub?`<small>${esc(String(sub).split(/\s*›\s*/).pop())}</small>`:""}`:"";
   const f=$("#fab"); f.hidden=!fab; document.body.classList.toggle("has-fab",!!fab);
   f.classList.toggle("fab-rund",!!fab&&!fab[1]); $("#fabm")?.remove();
@@ -2153,9 +2153,6 @@ function startView(){
   h+=query?suche(query):startListen();
   return h+`</div></div>`;
 }
-/* iPhone, Seite „Auftrag“: Auswahlfelder öffnen das App-eigene Menü statt des System-Rads (Max: keine System-Auswahlfelder) */
-document.addEventListener("click",e=>{ if(typeof iosMenu!=="function") return; const tf=e.target.closest&&(document.body.classList.contains("ev-ios-form")&&e.target.closest("#app .card .fg .tf")||e.target.closest("#dlg .ev-lpb .fg .tf")); const sel=tf&&tf.querySelector("select"); if(!sel||sel.disabled||tf.querySelector(".kat-feld")) return;   /* Katalogmodell hat eigene Auswahl (katPick) */
-  e.preventDefault(); e.stopPropagation(); iosMenu(tf.getBoundingClientRect(),[...sel.options].filter(o=>!o.disabled&&!(o.value===""&&/^[-–]|wählen/i.test(o.textContent))).map(o=>({t:o.textContent.trim(),an:o.selected,fn:()=>{ sel.value=o.value; sel.dispatchEvent(new Event("input",{bubbles:true})); sel.dispatchEvent(new Event("change",{bubbles:true})); }}))); },true);
 /* ===== Ladestation am iPhone: Übersicht + Blätter (Max 18.12.2026: „B ist sehr gut … könnte ein Clou sein“) =====
    Statt der Reiter Gerät | Ladepunkt eine Liste aller Schritte mit Status-Punkt. Antippen öffnet den Schritt als Irrgang-Blatt mit genau
    dem Inhalt der bisherigen Seite (gleiche Felder, gleiches Speichern), unten „Weiter mit …“ zum nächsten offenen Schritt. */
@@ -2167,7 +2164,35 @@ function evLpAbschnitte(){ const s=cur.s[nav.si], st0=nav.st, A=[];
   lesen("geraet",null); for(let i=0;i<s.lps;i++) lesen("lp"+i,i); nav.st=st0;
   A.forEach(a=>{ if(a.t==="Gerät") a.pill=s.typ||s.name?"ok":"open"; if(a.t==="Fotos") a.pill=fotoState(s); if(a.t==="Sichtprüfung") a.pill=sichtState(s); });
   return A; }
-function evLpHtml(a){ const st0=nav.st; nav.st=a.st; const d=document.createElement("div"); d.innerHTML=saeuleView(); nav.st=st0; const c=d.querySelectorAll("section.card")[a.i]; return c?c.outerHTML:""; }
+function evLpHtml(a){ const st0=nav.st; nav.st=a.st; const d=document.createElement("div"); d.innerHTML=saeuleView(); nav.st=st0; const c=d.querySelectorAll("section.card")[a.i]; if(!c) return "";
+  const w=document.createElement("div"); w.appendChild(c); evGruppen(w); selAlsMenue(w); return w.innerHTML; }
+/* Abschnitt in Gruppen teilen: Textfelder zusammen, jede Auswahl (Knöpfe, Pillen) als eigene Gruppe mit kleiner Überschrift */
+function evGruppen(root){ root.querySelectorAll(".card:not(.wide) .fg").forEach(fg=>{ const out=document.createElement("div"); out.className="ev-fgs"; let g=null;
+    const neu=c=>{ g=document.createElement("div"); g.className="ev-grp"+(c?" "+c:""); out.appendChild(g); return g; };
+    [...fg.children].forEach(ch=>{ if(ch.tagName==="DATALIST"){ out.appendChild(ch); return; }
+      const l=ch.matches(".lbl")?ch:(ch.firstElementChild&&ch.firstElementChild.matches(".lbl")?ch.firstElementChild:null);
+      if(l&&!ch.querySelector(".tf input,.tf textarea,.tf select")){ const k=document.createElement("p"); k.className="ev-fk"; k.textContent=l.textContent; out.appendChild(k); l.remove(); neu("ev-grp-ctl").appendChild(ch); g=null; return; }
+      (g||neu()).appendChild(ch); });
+    fg.replaceWith(out); });
+  root.querySelectorAll(".card:not(.wide)>.tf").forEach(t=>{ const g=document.createElement("div"); g.className="ev-grp"; t.replaceWith(g); g.appendChild(t); });
+  root.querySelectorAll(".card .mgrid").forEach(m=>m.classList.add("ev-grp","ev-grp-m")); }
+/* Seite Auftrag/Abschluss am iPhone nach dem Zeichnen: Gruppen, Prüfer und Messgeräte als Auswahl im Blatt, App-Menüs, mitwachsende Textfelder */
+function evIosNach(app){ app.classList.add("evi"); evGruppen(app);
+  if(nav.v==="projekt"){ const p=cur.p, wahl=(act,k,w)=>`<button type="button" class="ev-wahl" data-act="${act}"><span class="ev-wt"><small>${esc(k)}</small><b class="${w?"":"leer"}">${esc(w||"Auswählen …")}</b></span>${icon("chev")}</button>`;
+    const ersetze=(path,html)=>{ const i=app.querySelector(`[data-bind="${path}"]`), t=i&&i.closest(".tf"); if(t) t.outerHTML=html; return !!t; };
+    const weg=path=>{ const i=app.querySelector(`[data-bind="${path}"]`), t=i&&i.closest(".tf"); if(t) t.remove(); };
+    [...app.querySelectorAll(".ev-fk")].forEach(k=>{ const t=k.textContent.trim(); if(t==="Prüfer"||t==="Aus der Geräteliste"){ const n=k.nextElementSibling; if(n&&n.classList.contains("ev-grp-ctl")) n.remove(); k.remove(); } });
+    ersetze("p.pruefer",wahl("evPruefer","Prüfer",p.pruefer));
+    ersetze("p.geraet",wahl("evGeraet","Messgerät",[p.geraet,p.geraetSn].filter(Boolean).join(" · "))); weg("p.geraetSn");
+    ersetze("p.adapter",wahl("evAdapter","Prüfadapter",[p.adapter,p.adapterSn].filter(Boolean).join(" · "))); weg("p.adapterSn");
+    app.querySelectorAll(".ev-grp").forEach(g=>{ if(!g.children.length) g.remove(); }); }
+  app.querySelectorAll(".sig>.tf").forEach(t=>{ const g=document.createElement("div"); g.className="ev-grp"; t.replaceWith(g); g.appendChild(t); });
+  selAlsMenue(app); taWachsen(app); }
+function evWahlBlatt(art){ const p=cur.p;
+  if(art==="pruefer") return blattStart("Prüfer",()=>{ const L=prueferListe(); return `<div class="evi ev-lpb ios-form">${L.length?`<p class="ev-fk">Aus dem Team</p><div class="ev-gr ev-wl">${L.map(m=>`<div class="vh-r" data-act="prWahl" data-n="${esc(m.name)}" role="button" tabindex="0"><i class="ev-d ${m.name===cur.p.pruefer?"ok":""}"></i><span class="vh-t"><b>${esc(m.name)}</b></span></div>`).join("")}</div>`:""}<p class="ev-fk">Oder eintragen</p><div class="ev-grp">${tf("p.pruefer","Name",cur.p.pruefer)}</div></div>`; });
+  const ad=art==="adapter", L=gerListe(ad?"adapter":"mess"), sn=ad?"adapterSn":"geraetSn";
+  blattStart(ad?"Prüfadapter":"Messgerät",()=>`<div class="evi ev-lpb ios-form">${L.length?`<p class="ev-fk">Aus der Geräteliste</p><div class="ev-gr ev-wl">${L.map(g=>`<div class="vh-r" data-act="gerWahl" data-id="${esc(g.id)}" role="button" tabindex="0"><i class="ev-d ${g.sn&&g.sn===cur.p[sn]?"ok":""}"></i><span class="vh-t"><b>${esc(gerLabel(g))}</b><span>${esc(g.sn||"")}</span></span></div>`).join("")}</div>`:""}
+    <p class="ev-fk">Oder von Hand</p><div class="ev-grp">${ad?tf("p.adapter","Prüfadapter",cur.p.adapter,{list:"dl-adapter"})+tf("p.adapterSn","Seriennummer",cur.p.adapterSn):tf("p.geraet","Messgerät",cur.p.geraet)+tf("p.geraetSn","Seriennummer",cur.p.geraetSn)}</div></div>`); }
 const evLpSub=a=>a.pill?(a.t==="Fotos"?(a.pill==="ok"?"Vollständig":"Pflichtfotos fehlen"):RES_TXT[a.pill]||""):a.sub;
 function evLpUebersicht(){ const s=cur.s[nav.si], A=evLpAbschnitte(); fotoFetch(fotoIds(s));
   const ok=A.filter(a=>a.pill==="ok").length, bad=A.filter(a=>a.pill==="bad").length, offen=A.filter(a=>a.pill&&a.pill!=="ok"&&a.pill!=="bad").length;
@@ -2180,7 +2205,7 @@ function evLpUebersicht(){ const s=cur.s[nav.si], A=evLpAbschnitte(); fotoFetch(
     ${canEdit(cur)&&cur.s.length>1?`<div class="ev-akt" style="margin-top:12px"><button class="btn-tonal" data-act="uebertrag">Werte auf andere Ladestationen übertragen</button></div>`:""}</div>`; }
 function evLpBlatt(n){ const A=evLpAbschnitte(), a=A[n]; if(!a) return; EV_LPB={n}; nav.st=a.st;
   const f=()=>{ const A2=evLpAbschnitte(), a2=A2[EV_LPB.n]; if(!a2) return ""; nav.st=a2.st; const nx=A2.findIndex((x,i)=>i>EV_LPB.n&&x.pill!=="ok"), nn=nx>=0?nx:(EV_LPB.n+1<A2.length?EV_LPB.n+1:-1);
-    return `<div class="ev-lpb ios-form">${evLpHtml(a2)}${nn>=0?`<button type="button" class="ev-lpw" data-act="evLpWeiter" data-n="${nn}">Weiter mit ${esc(A2[nn].t)}</button>`:`<button type="button" class="ev-lpw" data-act="cancel">Fertig</button>`}</div>`; };
+    return `<div class="ev-lpb evi ios-form">${evLpHtml(a2)}${nn>=0?`<button type="button" class="ev-lpw" data-act="evLpWeiter" data-n="${nn}">Weiter mit ${esc(A2[nn].t)}</button>`:`<button type="button" class="ev-lpw" data-act="cancel">Fertig</button>`}</div>`; };
   if(typeof blattStapelAn==="function"&&blattStapelAn()) blattErsetzen(a.t,f); else blattStart(a.t,f); }
 /* Startseite: Listen höchstens 5 Einträge, „Alle anzeigen“ öffnet ein Blatt mit allen (Max 18.12.2026) */
 let EV_ALLE={wip:[],rec:[]};
@@ -3686,6 +3711,9 @@ document.addEventListener("click",ev=>{
   case "pwEyeCell": { const sp=b.parentElement.querySelector(".pw-m"); if(sp){ const z=sp.dataset.shown==="1"; sp.textContent=z?"••••••":(sp.dataset.pw||""); sp.dataset.shown=z?"":"1"; b.innerHTML=icon(z?"eye":"eyeoff"); } return; }
   case "evAlle": evAlleBlatt(b.dataset.w); return;
   case "evLpAuf": evLpBlatt(+b.dataset.n); return;
+  case "evPruefer": evWahlBlatt("pruefer"); return;
+  case "evGeraet": evWahlBlatt("mess"); return;
+  case "evAdapter": evWahlBlatt("adapter"); return;
   case "evLpWeiter": saveNow(); evLpBlatt(+b.dataset.n); const sc=document.querySelector("#dlg .db"); if(sc) sc.scrollTop=0; return;
   case "evProdukte": pdBlattStart(); return;
   case "startWip": { META.f=Object.assign({},META.f||{},{"pruef.status":"wip"}); metaSave(); go({v:"pruefungen"}); return; }

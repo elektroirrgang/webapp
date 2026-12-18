@@ -124,3 +124,14 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&blattStapelAn()&&B
 /* Inhalt der obersten Seite neu bauen, ohne Animation, Scrollstand bleibt (z. B. nach einer Änderung, die die Seite dahinter neu zeichnet) */
 function blattAuffrischen(){ const d=document.getElementById("dlg"), sc=d&&d.querySelector(".db"); const S=BL_ST[BL_ST.length-1]; if(!sc||!S) return; const y=sc.scrollTop, a=document.activeElement, id=a&&sc.contains(a)&&a.id;
   sc.innerHTML=`<div class="bl-seite">${S.f()}</div>`; sc.scrollTop=y; blattKopfSetzen(); if(id){ const e=document.getElementById(id); if(e) try{ e.focus({preventScroll:true}); }catch(x){} } }
+/* System-Auswahlfelder am iPhone durch App-Menü ersetzen (Max: keine nativen select, keine doppelten Picker).
+   Das <select> bleibt (für Speichern/Ereignisse) unsichtbar, davor steht ein Knopf mit dem gewählten Text. */
+function selAlsMenue(root){ if(!root) return; root.querySelectorAll("select").forEach(s=>{ if(s.classList.contains("sel-weg")||s.closest(".kat-wahl")||s.closest(".ios-menu")) return;
+  s.classList.add("sel-weg"); s.tabIndex=-1; const b=document.createElement("button"); b.type="button"; b.className="sel-feld"; b.innerHTML=`<span></span>${icon("chev")}`; s.insertAdjacentElement("afterend",b); selText(s,b); }); }
+function selText(s,b){ const o=s.options[s.selectedIndex]; b.querySelector("span").textContent=o?(o.textContent||"").trim():""; }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest(".sel-feld"); if(!b) return; const s=b.previousElementSibling; if(!s||s.tagName!=="SELECT"||s.disabled) return;
+  e.preventDefault(); e.stopPropagation();
+  iosMenu(b.getBoundingClientRect(),[...s.options].filter(o=>!o.disabled&&!o.dataset.ph).map(o=>({t:(o.textContent||"").trim()||"–",an:o.selected,fn:()=>{ s.value=o.value; selText(s,b); s.dispatchEvent(new Event("input",{bubbles:true})); s.dispatchEvent(new Event("change",{bubbles:true})); }}))); },true);
+/* Textfelder wachsen mit dem Text, statt in sich zu scrollen (sonst rutscht Text unter die Beschriftung) */
+function taWachsen(root){ if(!root) return; root.querySelectorAll("textarea").forEach(t=>{ t.style.height="auto"; t.style.height=Math.max(72,t.scrollHeight)+"px"; }); }
+document.addEventListener("input",e=>{ const t=e.target; if(t&&t.tagName==="TEXTAREA"&&t.closest(".evi")){ t.style.height="auto"; t.style.height=Math.max(72,t.scrollHeight)+"px"; } });
