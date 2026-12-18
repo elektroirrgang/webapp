@@ -533,7 +533,7 @@ function pdBlatt(id){ const p=pdVon(id); if(!p) return; const d=document.getElem
 
 /* ===== Produkte als Blatt mit Unterseiten (Max 18.12.2026: „das soll in den Blättern weitergehen“) =====
    Sortimente → (Gruppen) → Produkte → Produkt, alles im selben Irrgang-Blatt (blattSeite aus blatt.js), Zurück-Pfeil oben links. */
-const PD_BL_ANS={v:"liste"};   /* Darstellung der Sortimente – Varianten zur Auswahl für Max */
+const PD_BL_ANS={v:"kacheln"};   /* Sortimente als große Kacheln, zwei pro Reihe (Max 18.12.2026: Variante B) */
 function pdBlattStart(){ blattStart("Produkte",pdBlS0); }
 function pdBlS0(){ const R=pdBerReihe();
   const z=b=>{ const f=PD_SORT_BILD[b], n=pdAlle({bereich:b}).length, bild=f?pdGrImg(f):icon("pdKarton");
