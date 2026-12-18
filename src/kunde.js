@@ -218,13 +218,7 @@ async function karteLaden(a){
     KARTE.el.addEventListener("wheel",e=>{ if(!(e.ctrlKey||e.metaKey)||!KARTE.map) return; e.preventDefault(); KARTE.map.easeTo({zoom:KARTE.map.getZoom()-Math.max(-1,Math.min(1,e.deltaY/100))*.6,duration:120,around:KARTE.map.unproject([e.offsetX,e.offsetY])}); },{passive:false});
     KARTE.map.on("styledata",karteVorlagePoiAus);
     KARTE.map.on("zoom",()=>{ const k=document.getElementById("kdKarte"); if(k) k.classList.toggle("fern",KARTE.map.getZoom()<14.6); });
-    KARTE.map.addControl(new maplibregl.AttributionControl({compact:true}),"bottom-right");
-    /* Quellenangabe immer eingeklappt (nur das ⓘ); MapLibre klappt sie beim ersten Laden von selbst auf – das wird sofort zurückgenommen, außer man hat selbst aufs ⓘ getippt */
-    { const at=KARTE.el.querySelector(".maplibregl-ctrl-attrib"); let tipp=0;
-      if(at){ at.addEventListener("pointerdown",e=>{ if(e.target.closest(".maplibregl-ctrl-attrib-button")) tipp=Date.now(); },true);
-        const zu=()=>{ if(at.classList.contains("maplibregl-compact-show")&&Date.now()-tipp>800) at.classList.remove("maplibregl-compact-show"); };
-        new MutationObserver(zu).observe(at,{attributes:true,attributeFilter:["class"]}); zu(); } }
-    KARTE.map.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");
+    karteKnoepfe(KARTE.map,KARTE.el);
     KARTE.map.on("moveend",()=>{ const z=document.querySelector("#kdKarte .kd-zentr"); if(!z||!KARTE.mk) return; const m=KARTE.map.project(KARTE.mk.getLngLat()), cc=KARTE.map.project(KARTE.map.getCenter());
       z.hidden=Math.hypot(m.x-cc.x,m.y-cc.y)<30&&Math.abs(KARTE.map.getZoom()-15.2)<.3; });
     /* falls der dunkle Kartenstil nicht lädt: hellen nehmen */
@@ -850,7 +844,7 @@ function kdSeiteIOS(r,kind,block,ss){ const T=kind==="kunden"?telefoneVon(r):(r.
     <div class="kdi-akt">${akt}</div>
     ${kind==="kunden"&&typeof kvErinKarte==="function"?kvErinKarte(r):""}
     ${kontakt?`<p class="sup ios-k">Kontakt</p><div class="ios-grp">${kontakt}</div>`:""}
-    ${!adr&&kdArt(r)==="kontakt"?"":`<p class="sup ios-k">Adresse</p><div class="ios-grp kdi-adr">${adr?`<div class="kdi-map">${karteView(r,ss)}${kdBlattIOS()?`<button type="button" class="kdi-map-auf" data-act="nahAuf" aria-label="Umgebung zeigen"></button>`:`<a class="kdi-map-auf" href="${esc(route||mapsHref(adr))}" target="_blank" rel="noopener" aria-label="In Karten öffnen"></a>`}</div>`:""}${adr?`<a class="ios-r kdi-z" href="${esc(mapsHref(adr))}" target="_blank" rel="noopener"><span class="ios-pn"><b>${esc(adr)}</b></span>${chev}</a>`:`<div class="ios-r"><span class="ios-pn"><b class="leer">Keine Adresse hinterlegt</b></span></div>`}${adr?`<div class="kd-nah" id="kdNah" hidden></div>`:""}${park?`<div class="kdi-park">${park}</div>`:""}</div>`}
+    ${!adr&&kdArt(r)==="kontakt"?"":`<p class="sup ios-k">Adresse</p><div class="ios-grp kdi-adr">${adr?`<div class="kdi-map">${karteView(r,ss)}</div>`:""}${adr?`<a class="ios-r kdi-z" href="${esc(mapsHref(adr))}" target="_blank" rel="noopener"><span class="ios-pn"><b>${esc(adr)}</b></span>${chev}</a>`:`<div class="ios-r"><span class="ios-pn"><b class="leer">Keine Adresse hinterlegt</b></span></div>`}${adr?`<div class="kd-nah" id="kdNah" hidden></div>`:""}${park?`<div class="kdi-park">${park}</div>`:""}</div>`}
     ${kdKontakteIOS(kind,r)}
     <p class="sup ios-k">Bereiche</p><div class="ios-grp">${ber}</div>
     ${r.notiz||kdDarf(r)?`<p class="sup ios-k">Notiz</p><div class="ios-grp kdi-notiz"${kdDarf(r)?` role="button" tabindex="0" data-act="kdNotiz" data-kind="${kind}" data-id="${id}"`:""}>${r.notiz?`<p>${esc(r.notiz)}</p>`:`<p class="leer">Notiz hinzufügen – z. B. Schlüssel, Zufahrt, Besonderheiten</p>`}</div>${r.notiz&&(r.notizVon||r.updatedBy)?`<p class="sup ios-fuss">${esc(persKurz((r.notizVon||r.updatedBy).mail,(r.notizVon||r.updatedBy).name))} · ${esc(wann(r.notizAt||r.updated))}</p>`:""}`:""}
@@ -988,7 +982,7 @@ function nahListe(g){ const C=kaCfg(), alle=(KARTE.alle||[]).filter(x=>POI_ART[x
 const nahIc=(x,C)=>`<span class="nah-ic" style="background:${C.farbe(x.art)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${C.icon(x.art)}"/></svg></span>`;
 const nahRoute=x=>/iPad|iPhone|Macintosh/.test(navigator.userAgent)?`https://maps.apple.com/?daddr=${x.lat},${x.lon}`:`https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lon}`;
 function nahListeHtml(L){ const C=kaCfg(); return NAH_GRUPPEN.map(([t,A])=>{ const G=L.filter(x=>A.includes(x.art)); if(!G.length) return "";
-  return `<p class="sup ios-k nah-k">${t}</p><div class="ios-grp nah-g">${G.map(x=>`<div class="nah-z" role="button" tabindex="0" data-act="nahZeig" data-i="${L.indexOf(x)}">${nahIc(x,C)}<span class="nah-t"><b>${esc(x.n)}</b><small>${esc([POI_ART[x.art][0],x.x].filter(Boolean).join(" · "))}</small></span><span class="nah-d">${nahM(x.d)}</span><a class="nah-route" href="${nahRoute(x)}" target="_blank" rel="noopener" aria-label="Route zu ${esc(x.n)}" title="Route">${icon("route")}</a></div>`).join("")}</div>`; }).join(""); }
+  return `<p class="sup ios-k nah-k">${t}</p><div class="ios-grp nah-g">${G.map(x=>`<div class="nah-z" role="button" tabindex="0" data-act="nahZeig" data-i="${L.indexOf(x)}">${nahIc(x,C)}<span class="nah-t"><b>${esc(x.n)}</b><small>${esc([x.n===POI_ART[x.art][0]?"":POI_ART[x.art][0],x.x,x.weit?"weiter weg":""].filter(Boolean).join(" · ")||POI_ART[x.art][0])}</small></span><span class="nah-d">${nahM(x.d)}</span><a class="nah-route" href="${nahRoute(x)}" target="_blank" rel="noopener" aria-label="Route zu ${esc(x.n)}" title="Route">${icon("route")}</a></div>`).join("")}</div>`; }).join(""); }
 const NAH={g:null,L:[],a:""};
 async function nahFuellen(g,a){ NAH.g=g; NAH.a=a; if(!KARTE.weitA||KARTE.weitA!==a){ KARTE.weitA=a; KARTE.weitL=[]; kartePoiWeit(g).then(W=>{ if(NAH.a!==a) return; KARTE.weitL=W; nahZeichnen(); }).catch(()=>{}); } nahZeichnen(); }
 function nahZeichnen(){ const el=document.getElementById("kdNah"); if(!el||!NAH.g) return; const L=nahListe(NAH.g); NAH.L=L; if(!L.length){ el.hidden=true; return; }
@@ -999,17 +993,17 @@ const nahStand=()=>KARTE.alleT?`Gespeichert am ${new Date(KARTE.alleT).toLocaleD
 /* iPhone: Blatt mit großer Karte (alle Punkte, auch die weiter weg) und der Liste darunter */
 const NAHB={map:null,mk:[]};
 function nahBlatt(){ if(!NAH.g) return; const L=NAH.L.length?NAH.L:nahListe(NAH.g);
-  dialog("In der Nähe",`<div class="nah-b"><div class="nah-map bl-kein-zug" id="nahMap"></div><div class="nah-bl">${nahListeHtml(L)}<p class="sup nah-fuss">${nahStand()}</p></div></div>`,"",{blatt:true});
+  dialog("In der Nähe",`<div class="nah-b"><div class="nah-map kd-karte bl-kein-zug" id="nahMap"></div><div class="nah-bl">${nahListeHtml(L)}<p class="sup nah-fuss">${nahStand()}</p></div></div>`,"",{blatt:true});
   const d=document.getElementById("dlg"); if(d) d.classList.add("bl-voll");
   karteLib().then(()=>{ const el=document.getElementById("nahMap"); if(!el) return; if(NAHB.map){ try{ NAHB.map.remove(); }catch(e){} NAHB.map=null; }
     const g=NAH.g, c=[g.lon,g.lat], C=kaCfg();
     const m=NAHB.map=new maplibregl.Map({container:el,style:karteStil(kDunkel()?"satellit":"liberty"),center:c,zoom:14.6,minZoom:9,maxZoom:18.5,dragRotate:false,pitchWithRotate:false,touchPitch:false,attributionControl:false,fadeDuration:0});
-    m.touchZoomRotate.disableRotation(); m.addControl(new maplibregl.AttributionControl({compact:true}),"bottom-right"); m.on("styledata",()=>{ try{ (m.getStyle().layers||[]).forEach(l=>{ if(/^poi/.test(l.id)) m.setLayoutProperty(l.id,"visibility","none"); }); }catch(e){} });
+    m.touchZoomRotate.disableRotation(); karteKnoepfe(m,el); m.on("styledata",()=>{ try{ (m.getStyle().layers||[]).forEach(l=>{ if(/^poi/.test(l.id)) m.setLayoutProperty(l.id,"visibility","none"); }); }catch(e){} });
     NAHB.mk=L.map((x,i)=>{ const p=document.createElement("div"); p.className="kd-poi"; p.dataset.i=i; p.innerHTML=`<i style="--poi:${C.farbe(x.art)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${C.icon(x.art)}"/></svg></i><span>${esc(x.n)}</span>`;
       p.addEventListener("click",e=>{ e.stopPropagation(); nahMarkieren(i,false); }); return new maplibregl.Marker({element:p,anchor:"left",offset:[-13,0]}).setLngLat([x.lon,x.lat]).addTo(m); });
     const pin=document.createElement("div"); pin.className="kd-pin"; if(C.pin) pin.style.setProperty("--pin",C.pin); new maplibregl.Marker({element:pin,anchor:"bottom"}).setLngLat(c).addTo(m);
     /* alles Nahe im Blick; die weit entfernten erst beim Antippen */
-    const N=L.filter(x=>!x.weit); if(N.length){ const b=new maplibregl.LngLatBounds(c,c); N.forEach(x=>b.extend([x.lon,x.lat])); m.fitBounds(b,{padding:{top:40,bottom:30,left:30,right:110},maxZoom:16,duration:0}); }
+    const N=L.filter(x=>!x.weit&&x.d<=700); if(N.length){ const b=new maplibregl.LngLatBounds(c,c); N.forEach(x=>b.extend([x.lon,x.lat])); m.fitBounds(b,{padding:{top:50,bottom:40,left:40,right:70},maxZoom:16.2,duration:0}); if(m.getZoom()<14.6) m.jumpTo({center:c,zoom:14.6}); }
     new MutationObserver((_,o)=>{ if(!document.getElementById("nahMap")){ o.disconnect(); try{ m.remove(); }catch(e){} if(NAHB.map===m) NAHB.map=null; } }).observe(document.body,{childList:true,subtree:true});
   }).catch(()=>{ const el=document.getElementById("nahMap"); if(el) el.innerHTML=`<span class="kd-lade">${icon("ort")}<span>Karte gerade nicht erreichbar</span></span>`; }); }
 function nahMarkieren(i,fliegen){ const x=NAH.L[i]; if(!x) return;
@@ -1051,3 +1045,12 @@ async function karteOfflineGroesse(){ try{ const c=await caches.open(KOFF_CACHE)
 
 function kaOffInfo(){ const el=document.getElementById("kaOffInfo"); if(!el) return; karteOfflineGroesse().then(s=>{ if(!document.getElementById("kaOffInfo")) return;
   el.textContent=(s.orte?`Auf diesem Gerät gespeichert: ${s.orte} ${s.orte===1?"Ort":"Orte"}, ${s.mb.toFixed(1).replace(".",",")} MB. `:"Auf diesem Gerät noch nichts gespeichert. ")+"Beim Öffnen eines Kunden werden Straßenkarte und Luftbild im Umkreis still im Hintergrund gespeichert. Die Anhaltspunkte selbst sind immer gespeichert."; }); }
+
+/* + / − und eingeklappte Quellenangabe (ⓘ) – gleich auf der kleinen Karte und im Blatt „In der Nähe“ */
+function karteKnoepfe(map,el){ map.addControl(new maplibregl.AttributionControl({compact:true}),"bottom-right");
+  /* Quellenangabe immer eingeklappt (nur das ⓘ); MapLibre klappt sie beim ersten Laden von selbst auf – das wird sofort zurückgenommen, außer man hat selbst aufs ⓘ getippt */
+  const at=el.querySelector(".maplibregl-ctrl-attrib"); let tipp=0;
+  if(at){ at.addEventListener("pointerdown",e=>{ if(e.target.closest(".maplibregl-ctrl-attrib-button")) tipp=Date.now(); },true);
+    const zu=()=>{ if(at.classList.contains("maplibregl-compact-show")&&Date.now()-tipp>800) at.classList.remove("maplibregl-compact-show"); };
+    new MutationObserver(zu).observe(at,{attributes:true,attributeFilter:["class"]}); zu(); }
+  map.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right"); }

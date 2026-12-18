@@ -932,7 +932,7 @@ html,body{overscroll-behavior-y:none}
 :root[data-theme="dark"]{--sb:var(--surface)}
 html::after{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);background:var(--sb);z-index:2147483000;pointer-events:none}
 /* Pop-up offen: Hintergrund steht still (iOS 16+ und Android respektieren overflow:hidden am html) */
-html.scroll-sperre,html.scroll-sperre body{overflow:hidden!important;overscroll-behavior:none}
+html.scroll-sperre{overflow:hidden!important;overscroll-behavior:none}html.scroll-sperre body{overscroll-behavior:none}   /* nur html sperren: body mit overflow:hidden nimmt dem Kopf (sticky) den Halt – er sprang beim Öffnen eines Blatts weg (Max 18.12.2026) */
 #scrim{touch-action:none;overscroll-behavior:none}
 #dlg{overscroll-behavior:contain}
 /* iOS stellt Datum/Uhrzeit mittig dar – linksbündig wie alle anderen Felder */

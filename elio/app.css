@@ -912,7 +912,7 @@ html,body{overscroll-behavior-y:none}
 :root[data-theme="dark"]{--sb:var(--surface)}
 html::after{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);background:var(--sb);z-index:2147483000;pointer-events:none}
 /* Pop-up offen: Hintergrund steht still (iOS 16+ und Android respektieren overflow:hidden am html) */
-html.scroll-sperre,html.scroll-sperre body{overflow:hidden!important;overscroll-behavior:none}
+html.scroll-sperre{overflow:hidden!important;overscroll-behavior:none}html.scroll-sperre body{overscroll-behavior:none}   /* nur html sperren: body mit overflow:hidden nimmt dem Kopf (sticky) den Halt – er sprang beim Öffnen eines Blatts weg (Max 18.12.2026) */
 #scrim{touch-action:none;overscroll-behavior:none}
 #dlg{overscroll-behavior:contain}
 /* iOS stellt Datum/Uhrzeit mittig dar – linksbündig wie alle anderen Felder */
@@ -5371,7 +5371,7 @@ button.kdi-sym{border:0;padding:0;cursor:pointer;position:relative;font:inherit}
 .kdi-cam{position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--on-sv);box-shadow:0 1px 4px rgba(0,0,0,.2)}.kdi-cam .ic{width:15px!important;height:15px!important}
 /* Karte ruhig: keine Knöpfe, kein Verschieben – Antippen öffnet Karten (Max 17.12.2026) */
 .kdi-map{position:relative}.kdi-map .kd-karte{height:170px!important}
-.kdi-map .maplibregl-ctrl,.kdi-map .maplibregl-ctrl-group,.kdi-map .kd-zentr,.kdi-map .kd-orte,.kdi-map .maplibregl-ctrl-attrib{display:none!important}
+.kdi-map .kd-orte{display:none!important}   /* seit 1.97.631: kleine Karte bedienbar mit + / − und ⓘ (Max 18.12.2026) */
 .kdi-map-auf{position:absolute;inset:0;z-index:3}
 .kdi-notiz[role=button]{cursor:pointer}.kdi-notiz p.leer{color:var(--primary);font-weight:600}
 .kdi .ios-fuss{margin:-16px 6px 0;font-size:13px;color:var(--on-sv)}
@@ -5737,6 +5737,8 @@ body.bb-in .bib-ios .bb-pfad{display:none!important}
 .nah-map{position:relative;height:min(46vh,420px);border-radius:20px;overflow:hidden;background:var(--sc-low);margin:0 0 6px;--kk:var(--sc-high)}
 .nah-map .kd-lade{position:absolute;inset:0;display:grid;place-items:center;color:var(--on-sv)}
 .nah-bl .nah-g{background:var(--blatt-grp,var(--sc))!important}
+
+.nah-map.kd-karte{min-height:0!important;height:min(46vh,420px)!important;border-radius:20px}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
