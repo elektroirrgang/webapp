@@ -359,6 +359,11 @@ function kfPanel(L){ setTimeout(kfHoehe,0); const E=legE(L), zu=L.fertig; LEG_WS
   if(LEG_WS.marke&&LEG_WS.marke.nach>=E.length) LEG_WS.marke=null;
   const A=kfAuswahl(L); let m=LEG_WS.tab; if(m==="sel"&&!A.length) m="ein"; if(m!=="ueb"&&m!=="sel") m="ein"; if(zu&&m==="ein") m=A.length?"sel":"ueb";
   if(LEG_WS.ersetz&&!A.length) LEG_WS.ersetz=null; if(LEG_WS.zu) return "";
+  if(LEG_WS.rz&&(zu||!E.some(e=>e.id===LEG_WS.rz&&e.art==="rcd"))) LEG_WS.rz=null;
+  if(LEG_WS.rz){ const r=E.find(e=>e.id===LEG_WS.rz), kn=(act,t,ic)=>`<button type="button" class="vp-zu" data-act="${act}" title="${t}" aria-label="${t}">${icon(ic)}</button>`;
+    return `<aside class="vp leg-ws-r${document.querySelector(".vp")?"":" ein"}" role="dialog" aria-label="Zuordnen"><div class="vp-griff" title="Breite ändern"></div>
+      <div class="vp-kopf">${kn("kfRzEnde","Zurück zum RCD","back")}<div class="vp-t"><b>${esc(legKzA(r.kz)||"RCD")} zuordnen</b></div>${kn("kfZu","Schließen","close")}</div>
+      <div class="vp-in leg-ws-in">${legRzPanel(L)}</div><div class="leg-ws-fuss"><button type="button" data-act="kfRzEnde"><span>Fertig</span></button></div></aside>`; }
   const titel=m==="ein"&&LEG_WS.hw?"Hersteller wählen":m==="ein"&&LEG_WS.pd?"Produkt":m==="ein"?(LEG_WS.ersetz?"Ersetzen":"Einsetzen"):m==="ueb"?"Übersicht":A.length>1?`${A.length} ausgewählt`:"Bearbeiten";
   /* Seitenbereich 1:1 wie bei Aufträgen (.vp aus felder.css, Breite ziehbar über vp.js) */
   const kn=(act,t,ic)=>`<button type="button" class="vp-zu" data-act="${act}" title="${t}" aria-label="${t}">${icon(ic)}</button>`;
@@ -461,16 +466,52 @@ function kfMPick(b){ const L=legAkt(); if(!L||L.fertig) return; const sk=kfAuswa
 function kfReiheMenu(b){ const L=legAkt(); if(!L) return; const R=legReihen(L), ri=+b.dataset.r, r=R[ri]; if(!r) return; const E=legE(L), von=r.von, bis=r.bis, ids=r.alle.map(([e])=>e.id);
   const voll=kfReiheVoll(L), neuBei=(nach)=>{ if(voll){ toast(kfVollText(L)); return; } LEG_WS.marke={nach,neu:true}; kfLeeren(); LEG_WS.kat=LEG_WS.kat==="sonder"?"ls":LEG_WS.kat; render(); };
   const zu=L.fertig, rc=b.getBoundingClientRect();
-  kontextMenu(rc.right-240,rc.bottom+4,[
-    !zu&&{t:voll?"Reihe darüber einfügen – alle Reihen belegt":"Reihe darüber einfügen",ic:"add",fn:()=>neuBei(von-1)},
-    !zu&&{t:voll?"Reihe darunter einfügen – alle Reihen belegt":"Reihe darunter einfügen",ic:"add",fn:()=>neuBei(bis)},
-    !zu&&{t:voll?"Reihe duplizieren – alle Reihen belegt":"Reihe duplizieren",ic:"copy",fn:()=>{ if(voll){ toast(kfVollText(L)); return; } LEG_WS.marke={nach:bis,neu:true}; kfRein(L,kfVorlageTeile(r.alle.map(([e])=>e)).map((t,k)=>{ const q=r.alle[k]&&r.alle[k][0]; if(q&&q.art!=="sk") t.bez=q.bez; return t; }),`${legReiheName(L,ri,true)} dupliziert`); }},
-    !zu&&ri>0&&{t:"Reihe nach oben",ic:"chev",fn:()=>rhSchieben(ri,-1)},
-    !zu&&ri<R.length-1&&{t:"Reihe nach unten",ic:"chev",fn:()=>rhSchieben(ri,1)},
-    {t:"Reihe auswählen",ic:"check",fn:()=>{ LEG_WS.ids=ids; LEG_WS.id=ids[0]; LEG_WS.tab="sel"; LEG_WS.weg=null; render(); }},
-    {t:"Als Vorlage speichern",ic:"pin",fn:()=>kfVorlageDlg(kfVorlageTeile(r.alle.map(([e])=>e)),legReiheName(L,ri,true))},
+  const S=p=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
+  /* Max 18.12.2026 (Variante B): kurze Einträge ohne Umbruch, passende Symbole; sind alle Reihen belegt, fallen Einfügen/Duplizieren weg und oben steht EIN Hinweis */
+  kontextMenu(rc.right-260,rc.bottom+4,[
+    !zu&&!voll&&{t:"Reihe darüber einfügen",ic:"add",fn:()=>neuBei(von-1)},
+    !zu&&!voll&&{t:"Reihe darunter einfügen",ic:"add",fn:()=>neuBei(bis)},
+    !zu&&!voll&&{t:"Reihe duplizieren",ic:"copy",fn:()=>{ LEG_WS.marke={nach:bis,neu:true}; kfRein(L,kfVorlageTeile(r.alle.map(([e])=>e)).map((t,k)=>{ const q=r.alle[k]&&r.alle[k][0]; if(q&&q.art!=="sk") t.bez=q.bez; return t; }),`${legReiheName(L,ri,true)} dupliziert`); }},
+    !zu&&!voll&&"-",
+    !zu&&ri>0&&{t:"Nach oben",svg:S(KF_SYM.hoch),fn:()=>rhSchieben(ri,-1)},
+    !zu&&ri<R.length-1&&{t:"Nach unten",svg:S(KF_SYM.runter),fn:()=>rhSchieben(ri,1)},
+    !zu&&R.length>1&&"-",
+    {t:"Ganze Reihe auswählen",svg:S(KF_SYM.auswahl),fn:()=>{ LEG_WS.rz=null; LEG_WS.ids=ids; LEG_WS.id=ids[0]; LEG_WS.tab="sel"; LEG_WS.weg=null; render(); }},
+    {t:"Als Vorlage speichern",svg:S(KF_SYM.vorlage),fn:()=>kfVorlageDlg(kfVorlageTeile(r.alle.map(([e])=>e)),legReiheName(L,ri,true))},
     !zu&&"-",
-    !zu&&{t:"Reihe löschen …",ic:"del",gefahr:true,fn:()=>{ LEG_WS.ids=ids; LEG_WS.id=ids[0]; LEG_WS.tab="sel"; LEG_WS.weg="mehr"; render(); toast("Zum Löschen unten rechts bestätigen"); }}]); }
+    !zu&&{t:"Reihe löschen …",ic:"del",gefahr:true,fn:()=>{ LEG_WS.rz=null; LEG_WS.ids=ids; LEG_WS.id=ids[0]; LEG_WS.tab="sel"; LEG_WS.weg="mehr"; render(); toast("Zum Löschen unten rechts bestätigen"); }}]);
+  const m=document.getElementById("menu"); if(m&&voll&&!zu){ m.insertAdjacentHTML("afterbegin",`<div class="km-hinw">${esc(kfVollText(L))}</div><hr>`); m.style.top=Math.max(8,Math.min(rc.bottom+4,innerHeight-m.offsetHeight-8))+"px"; } }
+/* Symbole für die Menüs (Material, gefüllt wie IC) */
+const KF_SYM={hoch:"M4 12l1.41 1.41L11 7.83V20h2V7.83l5.58 5.59L20 12l-8-8-8 8z",runter:"M20 12l-1.41-1.41L13 16.17V4h-2v12.17l-5.58-5.59L4 12l8 8 8-8z",links:"M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z",rechts:"M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z",
+  auswahl:"M3 5h2V3c-1.1 0-2 .9-2 2zm0 8h2v-2H3v2zm4 8h2v-2H7v2zM3 9h2V7H3v2zm10-6h-2v2h2V3zm6 0v2h2c0-1.1-.9-2-2-2zM5 21v-2H3c0 1.1.9 2 2 2zm-2-4h2v-2H3v2zM9 3H7v2h2V3zm2 18h2v-2h-2v2zm8-8h2v-2h-2v2zm0 8c1.1 0 2-.9 2-2h-2v2zm0-12h2V7h-2v2zm0 8h2v-2h-2v2zm-4 4h2v-2h-2v2zm0-16h2V3h-2v2zM7 17h10V7H7v10zm2-8h6v6H9V9z",
+  vorlage:"M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z",stift:"M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z",leer:"M18 9v4H6V9H4v6h16V9z",
+  rcd:"M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.06 13.54L7.4 12l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41-5.64 5.66z"};
+/* Rechtsklick auf ein Gerät im Verteiler (Max 18.12.2026): Schnellaktionen – dieselben wie im Seitenbereich. Bei Mehrfachauswahl gilt alles für alle. */
+const kfTu=(act,ds)=>{ const b=document.createElement("button"); b.type="button"; b.hidden=true; b.dataset.act=act; Object.assign(b.dataset,ds||{}); document.body.appendChild(b); b.click(); b.remove(); };
+function kfGeraetMenu(L,id,x,y){ const E=legE(L), e=E.find(q=>q.id===id); if(!e||e.art==="gr") return; const zu=L.fertig;
+  LEG_WS.rz=null; if(!kfIstAn(id)){ kfKlick(L,id,null); } else { LEG_WS.tab="sel"; LEG_WS.id=id; LEG_WS.ersetz=null; render(); }
+  const A=kfAuswahl(L), n=A.length, S=p=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
+  const R=legReihen(L), r=R.find(q=>q.alle.some(([z])=>z.id===id)), frei=r?legNutz(L)-r.mm>=16:false, i=E.indexOf(e), echt=A.filter(q=>q.art!=="res"&&!q.rand);
+  const leer=(d)=>{ const L2=legAkt(); if(!L2) return; const E2=legE(L2), j=E2.findIndex(q=>q.id===id); if(j<0) return; const N=legLeer(); if(d<0&&E2[j].umbruch){ N.umbruch=true; delete E2[j].umbruch; } E2.splice(d<0?j:j+1,0,N); legSpeichern(L2); render(); };
+  const ganz=()=>{ if(!r) return; LEG_WS.ids=r.alle.map(([z])=>z.id); LEG_WS.id=id; LEG_WS.tab="sel"; render(); };
+  kontextMenu(x,y,[
+    n===1&&{t:"Bearbeiten",svg:S(KF_SYM.stift),fn:()=>{ const i2=document.querySelector('.leg-ws-r input[data-legwz], .leg-ws-r input[data-legws]'); if(i2) i2.focus(); }},
+    !zu&&(n>1||e.art!=="res")&&{t:"Ersetzen …",ic:"sync",fn:()=>kfTu("kfErsAuf")},
+    !zu&&echt.length&&{t:"Duplizieren",ic:"copy",fn:()=>kfTu("kfDupl")},
+    !zu&&n===1&&e.art==="rcd"&&{t:"Stromkreise zuordnen …",svg:S(KF_SYM.rcd),fn:()=>{ LEG_WS.rz=e.id; render(); }},
+    !zu&&"-",
+    !zu&&{t:"Nach links",svg:S(KF_SYM.links),fn:()=>kfTu("kfZug",{d:"-1"})},
+    !zu&&{t:"Nach rechts",svg:S(KF_SYM.rechts),fn:()=>kfTu("kfZug",{d:"1"})},
+    !zu&&n===1&&!e.rand&&frei&&{t:"Leerplatz davor",svg:S(KF_SYM.leer),fn:()=>leer(-1)},
+    !zu&&n===1&&!e.rand&&frei&&{t:"Leerplatz dahinter",svg:S(KF_SYM.leer),fn:()=>leer(1)},
+    "-",
+    r&&{t:"Ganze Reihe auswählen",svg:S(KF_SYM.auswahl),fn:ganz},
+    !zu&&echt.length&&"-",
+    !zu&&echt.length&&{t:"Entfernen – Platz leer lassen",ic:"del",gefahr:true,fn:()=>kfLuecke(legAkt())},
+    !zu&&A.length&&{t:"Entfernen – zusammenrücken",ic:"del",gefahr:true,fn:()=>{ const L2=legAkt(); LEG_WS.weg=A.length>1?"mehr":A[0].id; kfWeg(L2); }}].filter((q,k,a)=>!(q==="-"&&(!a.slice(0,k).some(z=>z&&z!=="-")))));
+  const m=document.getElementById("menu"); if(m) m.style.minWidth="260px"; }
+document.addEventListener("contextmenu",ev=>{ const g=ev.target.closest&&ev.target.closest(".leg-dev[data-id]"); if(!g) return; const L=legAkt(); if(!L||!legWsAktiv(L)||matchMedia("(pointer:coarse)").matches) return;
+  ev.preventDefault(); kfGeraetMenu(L,g.dataset.id,ev.clientX,ev.clientY); });
 async function kfAdd(L,q){ if(!L||L.fertig) return; const n=LEG_WS.anz||1;
   try{
     if(q.startsWith("m:")){ const m=awGeraete().find(x=>matHnr(x.herstellerNr)===q.slice(2)); if(!m) return; const t=kfMatTeil(m), nm=kfMatName(m);
@@ -512,7 +553,10 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.clo
     case "kfErsAb": LEG_WS.ersetz=null; LEG_WS.tab="sel"; render(); return;
     case "kfEinAuf": kfLeeren(); render(); return;
     case "kfUeb": LEG_WS.zu=false; LEG_WS.ersetz=null; LEG_WS.tab="ueb"; render(); return;
-    case "kfZu": kfLeeren(); LEG_WS.zu=true; render(); return;
+    case "kfZu": kfLeeren(); LEG_WS.rz=null; LEG_WS.zu=true; render(); return;
+    case "kfRzAuf": { const e=kfAuswahl(L)[0]; if(!e||e.art!=="rcd"||L.fertig) return; LEG_WS.rz=e.id; render(); return; }
+    case "kfRzEnde": { const id=LEG_WS.rz; LEG_WS.rz=null; if(id){ LEG_WS.id=id; LEG_WS.ids=[id]; LEG_WS.tab="sel"; } render(); return; }
+    case "kfRzLage": { const M0=legRcdMap(legE(L)); legE(L).forEach(e=>{ if(e.art==="sk") delete e.rcd; }); legSpeichern(L); render(); toast("Zuordnung wieder nach der Lage im Schrank","Rückgängig",()=>{ const L2=legAkt(); if(!L2) return; legE(L2).forEach(e=>{ if(e.art==="sk"&&M0[e.id]!==legRcdMap(legE(L2))[e.id]) e.rcd=M0[e.id]||"ohne"; }); legSpeichern(L2); render(); }); return; }
     case "kfEnde": LEG_WS.marke=null; render(); return;
     case "kfKatW": kfMenu(b,KF_KAT.filter(([x])=>!(LEG_WS.ersetz&&x==="vorl")),LEG_WS.kat,kfKatSetzen); return;
     case "kfKat": kfKatSetzen(v); return;
