@@ -30,6 +30,7 @@ function awRahmen({titel,unter,schritt,schritte,frage,hinweis,inhalt,fuss}){
     <div class="aw-inhalt">${frage?`<h2 class="aw-frage">${esc(frage)}</h2>`:""}${hinweis?`<p class="aw-hinweis">${esc(hinweis)}</p>`:""}${inhalt}</div>
     ${fuss?`<div class="aw-fuss">${fuss}</div>`:""}`;
   $("#menu").hidden=true; $("#dlg").hidden=false; $("#scrim").hidden=false; $("#scrim").classList.add("dim");
+  $("#dlg").classList.remove("im-ws"); if(typeof zsWsDlg==="function"&&typeof AW!=="undefined"&&AW&&AW.typ==="zs") zsWsDlg();   /* Zählerschrank am PC: im Seitenbereich statt als Fenster (Max 18.12.2026) */
   const ih=$("#dlg .aw-inhalt"); if(ih) ih.scrollTop=0; }
 const awKachel=(act,v,bild,t,s,an)=>`<button type="button" class="aw-k" data-act="${act}" data-v="${esc(v)}" aria-pressed="${!!an}">${bild?`<span class="aw-kb">${bild}</span>`:""}<span class="aw-kt"><b>${esc(t)}</b>${s?`<small>${esc(s)}</small>`:""}</span></button>`;
 /* Bild in einer Auswahl-Kachel antippen → große Vorschau (Max 18.11.2026): zum Erkennen des Geräts.
