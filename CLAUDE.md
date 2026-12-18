@@ -143,7 +143,7 @@ window.__EVSE_CONFIG__={sync:false};
 **Kurzbegriff von Max: „Irrgang-Blatt“.** Sagt Max „als Irrgang-Blatt“ oder „im Blatt-Stil“, gilt alles hier – ohne Rückfrage übernehmen.
 Nur iPhone (`IOS_BLATT` / `html.elio-iphone`); iPad, PC und Samsung bleiben wie sie sind.
 
-- **Aufbau:** Blatt von unten, oben **10 px** unter der Statusleiste (seit 1.97.632, Max: volles Blatt deckt den Kopf dahinter ab; zweites Blatt 22 px), Abdunklung geht bis in die Statusleiste
+- **Aufbau:** Blatt von unten, oben **28 px** unter der Statusleiste (seit 1.97.635, Max: rund 3 mm tiefer wie bei Apple; zweites Blatt 40 px), Abdunklung geht bis in die Statusleiste
   (`html::after` und `#sbleiste` ausblenden). Fläche `--surface`, feine Kontur 9 %, Schatten nach oben, Ecken 28 px.
 - **Kopf fest oben** (scrollt nie mit), weicher Auslauf darunter: Griff mittig, **rundes X links** (44 pt, gefüllt), Titel mittig 17 pt,
   **runder Haken-Knopf rechts** (44 pt) – grau, bis gespeichert werden kann, dann Akzentfarbe. Nur-Anzeige-Blätter (Wetter) ohne Haken.
