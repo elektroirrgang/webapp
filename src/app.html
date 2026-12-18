@@ -2210,6 +2210,23 @@ function evLpBlatt(n,weiter){ const A=evLpAbschnitte(), a=A[n]; if(!a) return; E
   const nn=n+1<A.length?n+1:-1, rechts=nn>=0?{act:"evLpWeiter",n:nn,icon:"chev",t:"Weiter"}:{act:"cancel",icon:"check",t:"Fertig"}, t=a.t.replace(/ im Verteiler$/,"");
   if(weiter&&typeof blattStapelAn==="function"&&blattStapelAn()){ const sc=document.querySelector("#dlg .db"); if(BL_ST.length) BL_ST[BL_ST.length-1].scroll=sc?sc.scrollTop:0; BL_ST.push({titel:t,f,rechts}); blattZeigen(1); }
   else blattStart(t,f,rechts); }
+/* Foto aus dem Ladestations-Blatt groß ansehen (Max 18.12.2026): eigene Vollbild-Ansicht über dem Blatt (Blatt bleibt dahinter offen),
+   unten drei runde Knöpfe nebeneinander: Löschen (Mülleimer) · Markieren (Stift) · Ersetzen (Kamera). Markieren läuft darüber und kommt hierher zurück. */
+function evFotoAnsicht(k){ const si=nav.si, pid=cur.id, s0=cur.s[si], sl=fotoSlots(s0).find(x=>x[0]===k), src=fotoCache.get(s0.fotos[k]); if(!sl||!src) return; const ok=canEdit(cur);
+  document.getElementById("evfv")?.remove();
+  const ic=p=>`<svg class="fm-ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`, CAM='<path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/>';
+  const v=document.createElement("div"); v.id="evfv"; v.className="evfv";
+  v.innerHTML=`<div class="evfv-kopf"><button type="button" class="evfv-r" data-fv="zu" aria-label="Schließen">${icon("close")}</button><b>${esc(sl[1])}</b><span></span></div>
+    <div class="zoomwrap evfv-bild" data-zoom><img class="zoomimg" src="${esc(src)}" alt="" draggable="false"></div>
+    ${ok?`<div class="evfv-leiste"><button type="button" class="evfv-r" data-fv="del" aria-label="Löschen" title="Löschen">${ic(FM_IC.weg)}</button><button type="button" class="evfv-r" data-fv="mark" aria-label="Markieren" title="Markieren">${ic(FM_IC.stift)}</button><button type="button" class="evfv-r" data-fv="neu" aria-label="Ersetzen" title="Ersetzen">${ic(CAM)}</button></div>`:""}`;
+  document.body.appendChild(v);
+  const neuZeichnen=()=>{ if(cur&&cur.id===pid){ commit(); if(nav.v==="saeule"&&nav.si===si){ const y=scrollY; render(); scrollTo(0,y); } } };
+  v.addEventListener("click",e=>{ e.stopPropagation(); const b=e.target.closest("[data-fv]"); if(!b) return; const a=b.dataset.fv, s=cur&&cur.id===pid?cur.s[si]:null; if(!s) { v.remove(); return; }
+    if(a==="zu"){ v.remove(); return; }
+    if(a==="neu"){ v.remove(); fotoTarget={si,k}; $("#fotoFile").click(); return; }
+    if(a==="del"){ fotoDel([s.fotos[k]]); delete s.fotos[k]; v.remove(); neuZeichnen(); toast("Foto gelöscht"); return; }
+    if(a==="mark") fmOeffnen(v.querySelector("img").src,async data=>{ const alt=s.fotos[k]; s.fotos[k]=await fmFotoNeu(data); if(alt) fotoDel([alt]); neuZeichnen();
+      const im=v.querySelector("img"), n=fotoCache.get(s.fotos[k]); if(im&&n) im.src=n; }); }); }
 /* Startseite: Listen höchstens 5 Einträge, „Alle anzeigen“ öffnet ein Blatt mit allen (Max 18.12.2026) */
 let EV_ALLE={wip:[],rec:[]};
 const evAlleZeile=(w,n)=>`<div class="li ev-alle" role="button" tabindex="0" data-act="evAlle" data-w="${w}"><span class="lt"><span class="h">Alle anzeigen</span></span><span class="ev-alle-n">${n}</span>${icon("chev")}</div>`;
@@ -3760,7 +3777,7 @@ document.addEventListener("click",ev=>{
   case "pdfStd": { const e=$("#f_fname"); if(e) e.value=pdfSchema(cur).name; return; }
   case "openS": closeOverlays(); saveNow(); go({v:"saeule",si:+b.dataset.si,st:"geraet"}); return;
   case "sub": saveNow(); nav={...nav,st:b.dataset.v}; render(); window.scrollTo(0,0); return;
-  case "fotoShow": { const k=b.dataset.k, sl=fotoSlots(cur.s[nav.si]).find(x=>x[0]===k), src=fotoCache.get(cur.s[nav.si].fotos[k]), ok=canEdit(cur), pid=cur.id, si=nav.si;
+  case "fotoShow": if(b.closest(".ev-lpb")){ evFotoAnsicht(b.dataset.k); return; } { const k=b.dataset.k, sl=fotoSlots(cur.s[nav.si]).find(x=>x[0]===k), src=fotoCache.get(cur.s[nav.si].fotos[k]), ok=canEdit(cur), pid=cur.id, si=nav.si;
     dialog(sl[1],zoomBild(src),`${ok?`<button class="btn-text danger" data-act="fotoDel" data-k="${k}">Löschen</button><span style="flex:1"></span>${fmKnopf(src,async data=>{ const P=DB.pruefungen.get(pid), s=cur&&cur.id===pid?cur.s[si]:P&&P.s[si]; if(!s||!s.fotos) return; const alt=s.fotos[k]; s.fotos[k]=await fmFotoNeu(data); if(alt) fotoDel([alt]);
       if(cur&&cur.id===pid){ commit(); if(nav.v==="saeule"&&nav.si===si){ const y=scrollY; render(); scrollTo(0,y); } } else saveRec("pruefungen",P); })}<button class="btn-text" data-act="fotoAdd" data-k="${k}">Ersetzen</button>`:""}<button class="btn-text" data-act="cancel">Schließen</button>`); return; }
   }

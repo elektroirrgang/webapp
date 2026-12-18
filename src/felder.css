@@ -4442,3 +4442,14 @@ body.ev-ios-form #app{padding-bottom:180px!important}
 .tf .sel-feld .ic{display:none}
 .ev-grp-ctl .seg:has(>button:nth-child(4)){display:grid!important;grid-template-columns:1fr 1fr;gap:6px;padding:6px;border-radius:22px;max-width:none;border:0}
 .ev-grp-ctl .seg:has(>button:nth-child(4))>button{border:0!important;border-radius:16px;min-height:42px}
+/* Foto groß ansehen aus dem Ladestations-Blatt (Max 18.12.2026): Vollbild über dem Blatt, unten drei runde Knöpfe */
+.evfv{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:#000;color:#fff;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);animation:evfvAuf .2s ease-out}
+@keyframes evfvAuf{from{opacity:0}}
+.evfv-kopf{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:10px 16px}
+.evfv-kopf b{text-align:center;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evfv-r{width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;padding:0;background:rgba(255,255,255,.14);color:#fff;cursor:pointer}
+.evfv-r .ic,.evfv-r .fm-ic{width:22px;height:22px}
+.evfv .evfv-bild{flex:1;height:auto;max-height:none;border-radius:0;background:#000}
+.evfv-leiste{display:flex;justify-content:center;gap:40px;padding:14px 16px 18px}
+.evfv-leiste .evfv-r{width:56px;height:56px}
+.evfv-leiste .evfv-r .fm-ic{width:26px;height:26px}
