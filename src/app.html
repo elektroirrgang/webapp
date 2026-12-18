@@ -1914,6 +1914,9 @@ function kpListe(q,sel){ q=String(q||"").toLowerCase().trim(); const grp={};
   return ks.map(h=>`<div class="sec-lbl">${esc(h)}</div><div class="list">${grp[h].sort((a,b)=>katName(a).localeCompare(katName(b),"de")).map(r=>{ const src=katBildSrc(r);
     return `<button type="button" class="li kp-i${r.id===sel?" an":""}" data-act="kpWahl" data-v="${esc(r.id)}"><span class="av${src?" av-img":""}">${src?katImg(r):icon("ev")}</span><span class="lt"><span class="h">${esc(katName(r))}</span><span class="s">${esc(katKurz(r)||"")}</span></span>${r.id===sel?icon("check"):""}</button>`; }).join("")}</div>`).join(""); }
 function katPickOeffnen(){ const sel=$("#katWahl"); if(!sel) return;
+  if(typeof blattStapelAn==="function"&&blattStapelAn()){ const v=sel.value;   /* im Ladestations-Blatt: Auswahl als Unterseite im selben Blatt */
+    blattSeite("Modell aus dem Katalog",()=>`<div class="kp ios-form"><div class="search kp-s">${icon("search")}<input id="kpQ" type="search" placeholder="Hersteller, Modell" autocomplete="off" aria-label="Suchen"></div><div class="kp-l" id="kpL">${kpListe("",v)}</div>
+      <div class="ev-gr" style="margin-top:22px"><div class="vh-r" data-act="kpWahl" data-v="" role="button" tabindex="0"><span class="vh-t"><b>Ohne Katalogmodell</b></span></div><div class="vh-r" data-act="kpWahl" data-v="__neu" role="button" tabindex="0"><span class="vh-t"><b>Neues Modell anlegen</b></span>${icon("chev")}</div></div></div>`); return; }
   dialog("Modell aus dem Katalog",`<div class="kp"><div class="search kp-s">${icon("search")}<input id="kpQ" type="search" placeholder="Hersteller, Modell" autocomplete="off" aria-label="Suchen"></div><div class="kp-l" id="kpL">${kpListe("",sel.value)}</div></div>`,
     `<button class="btn-text" data-act="kpWahl" data-v="__neu">+ Neues Modell</button><span style="flex:1"></span><button class="btn-text" data-act="kpWahl" data-v="">Ohne Katalogmodell</button><button class="btn-text" data-act="cancel">Abbrechen</button>`); $("#dlg").classList.add("kp-dlg"); }
 const tlIni=m=>String(m.name||m.mail).split(/[\s.@]+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join("");
@@ -2065,7 +2068,9 @@ function render(){ profilAnwenden(); try{ stSnapSetzen(); }catch(e){}
     body=nav.v==="kunde"?kundeView(r):nav.v==="standort"?standortView(r):ladeparkView(r);
     fab=nav.v==="kunde"?null:["newHere","Neue Prüfung","add"]; }
   else { const {s,l}=pfad(cur); title=nav.v==="saeule"?sName(cur.s[nav.si],nav.si):(l?l.name:s?s.name:(kundeOf(cur.kundeId)||{}).name||"Prüfung"); sub=nav.v==="saeule"?pfadText(cur):[deDate(cur.p.datum),cur.p.art].filter(Boolean).join(" · ");
-    if(nav.v==="projekt") body=projektView()+evAktionen()+(typeof hbLink==="function"?`<div class="narrow">${hbLink("hb-evse","Ladeeinrichtungen prüfen")}</div>`:"");
+    if(nav.v==="projekt"&&evIos()){ const W='<div class="weiter"><button class="btn-filled" data-act="weiterS" data-v="liste">Weiter zu den Ladestationen'+icon("chev")+'</button></div>', pv=projektView();   /* iPhone: „Weiter“ ganz unten, nichts mehr darunter (Max 18.12.2026) */
+      body=pv.replace(W,"")+evAktionen()+(typeof hbLink==="function"?`<div class="narrow">${hbLink("hb-evse","Ladeeinrichtungen prüfen")}</div>`:"")+(pv.includes(W)?`<div class="narrow ev-weiter-u">${W}</div>`:""); }
+    else if(nav.v==="projekt") body=projektView()+evAktionen()+(typeof hbLink==="function"?`<div class="narrow">${hbLink("hb-evse","Ladeeinrichtungen prüfen")}</div>`:"");
     else if(nav.v==="saeulen"){ body=saeulenView(); }
     else if(nav.v==="saeule"&&evIos()){ $("#tabs").innerHTML=""; body=evLpUebersicht(); }   /* iPhone: Übersicht + Blätter (Max 18.12.2026, Variante B) */
     else if(nav.v==="saeule"){ $("#tabs").innerHTML=saeuleTabs(cur.s[nav.si]); body=saeuleView()+(canEdit(cur)&&cur.s.length>1?`<div class="narrow ev-akt"><button class="btn-tonal" data-act="uebertragAsk">${icon("copy")}Auf andere Stationen übertragen</button></div>`:""); }
@@ -2149,7 +2154,7 @@ function startView(){
   return h+`</div></div>`;
 }
 /* iPhone, Seite „Auftrag“: Auswahlfelder öffnen das App-eigene Menü statt des System-Rads (Max: keine System-Auswahlfelder) */
-document.addEventListener("click",e=>{ if(!document.body.classList.contains("ev-ios-form")||typeof iosMenu!=="function") return; const tf=e.target.closest&&e.target.closest("#app .card .tf"); const sel=tf&&tf.querySelector("select"); if(!sel||sel.disabled) return;
+document.addEventListener("click",e=>{ if(typeof iosMenu!=="function") return; const tf=e.target.closest&&(document.body.classList.contains("ev-ios-form")&&e.target.closest("#app .card .fg .tf")||e.target.closest("#dlg .ev-lpb .fg .tf")); const sel=tf&&tf.querySelector("select"); if(!sel||sel.disabled||tf.querySelector(".kat-feld")) return;   /* Katalogmodell hat eigene Auswahl (katPick) */
   e.preventDefault(); e.stopPropagation(); iosMenu(tf.getBoundingClientRect(),[...sel.options].filter(o=>!o.disabled&&!(o.value===""&&/^[-–]|wählen/i.test(o.textContent))).map(o=>({t:o.textContent.trim(),an:o.selected,fn:()=>{ sel.value=o.value; sel.dispatchEvent(new Event("input",{bubbles:true})); sel.dispatchEvent(new Event("change",{bubbles:true})); }}))); },true);
 /* ===== Ladestation am iPhone: Übersicht + Blätter (Max 18.12.2026: „B ist sehr gut … könnte ein Clou sein“) =====
    Statt der Reiter Gerät | Ladepunkt eine Liste aller Schritte mit Status-Punkt. Antippen öffnet den Schritt als Irrgang-Blatt mit genau
@@ -2175,7 +2180,7 @@ function evLpUebersicht(){ const s=cur.s[nav.si], A=evLpAbschnitte(); fotoFetch(
     ${canEdit(cur)&&cur.s.length>1?`<div class="ev-akt" style="margin-top:12px"><button class="btn-tonal" data-act="uebertrag">Werte auf andere Ladestationen übertragen</button></div>`:""}</div>`; }
 function evLpBlatt(n){ const A=evLpAbschnitte(), a=A[n]; if(!a) return; EV_LPB={n}; nav.st=a.st;
   const f=()=>{ const A2=evLpAbschnitte(), a2=A2[EV_LPB.n]; if(!a2) return ""; nav.st=a2.st; const nx=A2.findIndex((x,i)=>i>EV_LPB.n&&x.pill!=="ok"), nn=nx>=0?nx:(EV_LPB.n+1<A2.length?EV_LPB.n+1:-1);
-    return `<div class="ev-lpb">${evLpHtml(a2)}${nn>=0?`<button type="button" class="ev-lpw" data-act="evLpWeiter" data-n="${nn}">Weiter mit ${esc(A2[nn].t)}</button>`:`<button type="button" class="ev-lpw" data-act="cancel">Fertig</button>`}</div>`; };
+    return `<div class="ev-lpb ios-form">${evLpHtml(a2)}${nn>=0?`<button type="button" class="ev-lpw" data-act="evLpWeiter" data-n="${nn}">Weiter mit ${esc(A2[nn].t)}</button>`:`<button type="button" class="ev-lpw" data-act="cancel">Fertig</button>`}</div>`; };
   if(typeof blattStapelAn==="function"&&blattStapelAn()) blattErsetzen(a.t,f); else blattStart(a.t,f); }
 /* Startseite: Listen höchstens 5 Einträge, „Alle anzeigen“ öffnet ein Blatt mit allen (Max 18.12.2026) */
 let EV_ALLE={wip:[],rec:[]};
@@ -3562,7 +3567,7 @@ document.addEventListener("click",ev=>{
   case "fertigAnsehen": $("#fertig")?.remove(); pvOeffnen(b.dataset.id); return;
   case "fertigTeilen": bibPdf(b.dataset.id,true); return;
   case "katPick": katPickOeffnen(); return;
-  case "kpWahl": { closeOverlays(); const sel=$("#katWahl"); if(!sel) return; sel.value=b.dataset.v; sel.dispatchEvent(new Event("change",{bubbles:true})); return; }
+  case "kpWahl": { if(typeof blattStapelAn==="function"&&blattStapelAn()&&BL_ST.length>1) blattZurueck(); else closeOverlays(); const sel=$("#katWahl"); if(!sel) return; sel.value=b.dataset.v; sel.dispatchEvent(new Event("change",{bubbles:true})); return; }
   case "spick": spickOeffnen(b); return;
   case "bfilter": BIB_F=b.dataset.v; render(); return;
   case "bibOpen": pvOeffnen(b.dataset.id); return;

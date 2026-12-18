@@ -5816,32 +5816,48 @@ body.bb-in .bib-ios .bb-pfad{display:none!important}
 .pdbl-hk{margin:18px 6px 8px!important}
 .pdbl-grid{grid-template-columns:1fr 1fr!important;gap:10px}
 .pdbl-grid .ktile{background:var(--blatt-grp,var(--sc))}
-/* EVSE „Auftrag“ am iPhone (Max 18.12.2026, Vorschlag angenommen): Abschnitte als graue Gruppen mit kleiner grauer Überschrift,
-   Felder ohne Kästen mit Trennlinien. „Umfang dieser Prüfung“ (.wide) bleibt eine Karte. */
-body.ev-ios-form #app .card:not(.wide){background:transparent!important;padding:0!important;border-radius:0!important;box-shadow:none!important}
-body.ev-ios-form #app .card:not(.wide)>h3,body.ev-ios-form #app .card:not(.wide) .gh h3{font-size:13px!important;font-weight:500!important;color:var(--on-sv)!important;margin:0 6px 6px!important}
-body.ev-ios-form #app .card:not(.wide) .gh{margin:0 6px 6px!important;align-items:flex-start}body.ev-ios-form #app .card:not(.wide) .gh h3{margin:0!important}
-body.ev-ios-form #app .card:not(.wide) .gh p{font-size:12px!important;margin:2px 0 0!important}
-body.ev-ios-form #app .card:not(.wide) .fg{background:var(--blatt-grp);border-radius:22px;gap:0!important;padding:4px 16px!important}
-body.ev-ios-form #app .card:not(.wide) .fg>*+*{border-top:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
-body.ev-ios-form #app .card:not(.wide) .tf{background:transparent!important;border-radius:0!important;padding:0!important}
-body.ev-ios-form #app .card:not(.wide) .tf input,body.ev-ios-form #app .card:not(.wide) .tf select,body.ev-ios-form #app .card:not(.wide) .tf textarea{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;height:auto!important;min-height:0;padding:24px 0 10px!important;font-size:16px}
-body.ev-ios-form #app .card:not(.wide) .tf textarea{min-height:88px}
-body.ev-ios-form #app .card:not(.wide) .tf select{pointer-events:none}
-body.ev-ios-form #app .card:not(.wide) .tf:has(select){cursor:pointer}
-body.ev-ios-form #app .card:not(.wide) .tf label{left:0!important;top:8px!important;padding:0!important;background:none!important;font-size:12px!important;line-height:14px!important}
-body.ev-ios-form #app .card:not(.wide)>.tf{background:var(--blatt-grp)!important;border-radius:22px!important;padding:4px 16px!important}
-body.ev-ios-form #app section.card+section.card{margin-top:22px}
-body.ev-ios-form #app .card:not(.wide)>.tf label{left:16px!important;top:12px!important}body.ev-ios-form #app .card:not(.wide)>.tf textarea{padding-top:28px!important}
+
+
 /* EVSE Ladestation am iPhone: Übersicht + Blätter (Max 18.12.2026) */
 .ev-lpw{display:block;width:100%;height:52px;margin-top:22px;border:0;border-radius:26px;background:var(--primary);color:var(--on-primary,#fff);font:inherit;font-weight:700;font-size:16px;cursor:pointer}
-.ev-lpb section.card{background:transparent!important;padding:0!important;box-shadow:none!important}
-.ev-lpb section.card>h3,.ev-lpb section.card .gh h3{font-size:17px!important}
 .ev-lpu .vh-r{cursor:pointer}
-.ev-lpb section.card>h3,.ev-lpb section.card .gh h3,.ev-lpb .stepno{display:none!important}
-.ev-lpb section.card .gh{margin:0 6px 12px!important}
-.ev-lpb .lbl{position:relative;z-index:1;margin:14px 6px 6px!important;font-size:13px;color:var(--on-sv)}
-.ev-lpb .full>.lbl:first-child{margin-top:4px!important}
+
+/* EVSE am iPhone: Seite „Auftrag“ und Ladestations-Blätter gleich gestaltet (Max 18.12.2026) – graue Gruppen, kleine Überschriften, Felder ohne Kästen */
+body.ev-ios-form #app .card:not(.wide),#dlg .ev-lpb .card:not(.wide){background:transparent!important;padding:0!important;border-radius:0!important;box-shadow:none!important}
+body.ev-ios-form #app .card:not(.wide)>h3,body.ev-ios-form #app .card:not(.wide) .gh h3,#dlg .ev-lpb .card:not(.wide)>h3,#dlg .ev-lpb .card:not(.wide) .gh h3{font-size:13px!important;font-weight:500!important;color:var(--on-sv)!important;margin:0 6px 6px!important}
+body.ev-ios-form #app .card:not(.wide) .gh,#dlg .ev-lpb .card:not(.wide) .gh{margin:0 6px 8px!important;align-items:flex-start;gap:8px}
+body.ev-ios-form #app .card:not(.wide) .gh h3,#dlg .ev-lpb .card:not(.wide) .gh h3{margin:0!important}
+body.ev-ios-form #app .card:not(.wide) .gh p,#dlg .ev-lpb .card:not(.wide) .gh p{font-size:12px!important;margin:2px 0 0!important}
+body.ev-ios-form #app .card:not(.wide) .fg,#dlg .ev-lpb .card:not(.wide) .fg{display:flex!important;flex-direction:column;gap:0!important;background:var(--blatt-grp);border-radius:22px;padding:0 16px!important}
+body.ev-ios-form #app .card:not(.wide) .fg>*,#dlg .ev-lpb .card:not(.wide) .fg>*{margin:0!important;padding:10px 0!important;min-width:0}
+body.ev-ios-form #app .card:not(.wide) .fg>*+*,#dlg .ev-lpb .card:not(.wide) .fg>*+*{border-top:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
+body.ev-ios-form #app .card:not(.wide) .fg>.tf,body.ev-ios-form #app .card:not(.wide) .fg>div>.tf,#dlg .ev-lpb .card:not(.wide) .fg>.tf,#dlg .ev-lpb .card:not(.wide) .fg>div>.tf{padding-top:0!important;padding-bottom:0!important}
+body.ev-ios-form #app .fg .tf,#dlg .ev-lpb .fg .tf{background:transparent!important;border-radius:0!important;padding:0!important;position:relative}
+body.ev-ios-form #app .fg .tf input,body.ev-ios-form #app .fg .tf select,body.ev-ios-form #app .fg .tf textarea,#dlg .ev-lpb .fg .tf input,#dlg .ev-lpb .fg .tf select,#dlg .ev-lpb .fg .tf textarea{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;height:auto!important;min-height:0!important;padding:26px 0 10px!important;font-size:16px;width:100%}
+body.ev-ios-form #app .fg .tf textarea,#dlg .ev-lpb .fg .tf textarea{min-height:96px!important;resize:vertical}
+body.ev-ios-form #app .fg .tf select,#dlg .ev-lpb .fg .tf select{pointer-events:none;-webkit-appearance:none;appearance:none}
+body.ev-ios-form #app .fg .tf:has(select),#dlg .ev-lpb .fg .tf:has(select){cursor:pointer}
+body.ev-ios-form #app .fg .tf label,#dlg .ev-lpb .fg .tf label{left:0!important;top:9px!important;padding:0!important;background:none!important;font-size:12px!important;line-height:14px!important;max-width:100%}
+body.ev-ios-form #app .fg .lbl,#dlg .ev-lpb .fg .lbl{position:static!important;display:block;font-size:12px!important;line-height:14px;color:var(--on-sv);margin:0 0 8px!important;padding:0!important}
+body.ev-ios-form #app .fg .seg,#dlg .ev-lpb .fg .seg{background:color-mix(in srgb,var(--on-surface) 7%,transparent)!important;box-shadow:none!important;margin:0!important}
+body.ev-ios-form #app .fg .chips,#dlg .ev-lpb .fg .chips{margin:0!important}
+body.ev-ios-form #app .fg .katinfo,#dlg .ev-lpb .fg .katinfo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}
+body.ev-ios-form #app .fg .katinfo-x,#dlg .ev-lpb .fg .katinfo-x{flex:1 1 160px;min-width:0}
+body.ev-ios-form #app .fg .katinfo-a,#dlg .ev-lpb .fg .katinfo-a{display:flex;gap:12px;flex:1 1 100%}
+body.ev-ios-form #app .fg .warnline,body.ev-ios-form #app .fg .sup,body.ev-ios-form #app .fg .calc,#dlg .ev-lpb .fg .warnline,#dlg .ev-lpb .fg .sup,#dlg .ev-lpb .fg .calc{margin:0!important}
+body.ev-ios-form #app .card:not(.wide)>.tf,#dlg .ev-lpb .card:not(.wide)>.tf{background:var(--blatt-grp)!important;border-radius:22px!important;padding:0 16px!important}
+body.ev-ios-form #app section.card+section.card,#dlg .ev-lpb section.card+section.card{margin-top:22px!important}
+.ev-weiter-u .weiter{margin:22px 0 0!important}.ev-weiter-u .weiter .btn-filled{width:100%;justify-content:center;height:52px;border-radius:26px}
+#dlg .ev-lpb section.card>h3,#dlg .ev-lpb section.card .gh h3,#dlg .ev-lpb .stepno{display:none!important}
+#dlg .ev-lpb section.card .gh:not(:has(p)){display:none}
+
+/* Gruppenfarbe auf Seiten wie überall (Kundenseite, Kontakte): --sc. Nur in Blättern gilt --blatt-grp (Max 18.12.2026: „im Dunkelmodus heller, das habe ich nie gesagt“) */
+body.ev-ios-form #app .card:not(.wide) .fg,body.ev-ios-form #app .card:not(.wide)>.tf,#app .ev-gr,#app .ev-leiste,#app .kb-k,#app .ev-fil,#app .ev-k{background:var(--sc)!important}
+
+body.ev-ios-form #app .card:not(.wide)>.tf textarea,#dlg .ev-lpb .card:not(.wide)>.tf textarea{background:transparent!important;box-shadow:none!important;border:0!important;padding:26px 0 10px!important}
+body.ev-ios-form #app .card:not(.wide)>.tf label,#dlg .ev-lpb .card:not(.wide)>.tf label{left:16px!important;top:9px!important;background:none!important;padding:0!important;font-size:12px!important}
+body.ev-ios-form #app .fg .kat-feld,#dlg .ev-lpb .fg .kat-feld{display:block;width:100%;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:26px 28px 10px 0!important;text-align:left;font:inherit;font-size:16px;color:var(--on-surface);min-height:0;height:auto}
+.ev-lpw{background:var(--fab)!important;color:var(--on-fab)!important}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
