@@ -18,6 +18,7 @@ Du bekommst den bisherigen Entwurf als JSON und eine neue Information (Fotos und
            [{"t":"ls","artikel":"MBS116","char":"B","in":16,"pole":1}],
            [{"t":"ls","artikel":"MBN132","char":"B","in":32,"pole":1},{"t":"leer","te":5},{"t":"rcd","artikel":"CDA440D","in":40,"idn":30,"typ":"A","pole":4,"versorgt":"13-27"}],
            [{"t":"rcbo","artikel":"","char":"B","in":16,"idn":30,"typ":"A","te":2},{"t":"kl","farbe":"n|pe"},{"t":"ge","geraet":"hauptschalter|uess|schuetz|stromstoss|treppenlicht|klingeltrafo|neozed|zeitschaltuhr|netzteil|sonstiges","artikel":"","pole":3,"te":3}]],
+ "reihen_unklar":[{"reihe":3,"grund":"Ob 3-polig oder drei einzelne Automaten, ist nicht sicher zu erkennen"}],
  "kunde_laut_foto":"","adresse_laut_foto":"",
  "antwort":"1–3 kurze Sätze an den Elektriker (du-Form): was du erkannt hast und was noch fehlt oder unsicher ist – keine Aufzählung aller Geräte"}
 Regeln:
@@ -32,6 +33,7 @@ Regeln:
 - bez am Gerät nur, wenn direkt auf dem Gerät lesbar oder vom Elektriker gesagt.
 - box (Max 18.12.2026): Zu jedem Gerät, das auf einem Foto zu sehen ist, "foto": Nummer des Fotos (steht in der Anfrage) und "box":[x,y,b,h] = grober Rahmen ums Gerät in Prozent des Fotos (links, oben, Breite, Höhe; 0–100). Grob reicht – es soll nur zeigen, welches Gerät gemeint ist. Schon gesetzte box/foto bleiben, wenn das neue Foto das Gerät nicht zeigt.
 - unsicher:true immer dann, wenn du Aufdruck, Wert oder Geräteart nicht sicher lesen kannst – lieber nachfragen als raten. Bei Geräten, deren Art du nicht sicher weißt, zusätzlich "vorschlaege":["Stromstoßschalter","Schütz", …] mit 2–3 plausiblen Arten.
+- reihen_unklar (Max 18.12.2026: „lieber nochmal fragen, ob ich eine Reihe abfotografieren kann, als zu raten“): Reihen, deren Aufbau du nicht sicher erkennst – Anzahl der Geräte, einzeln oder mehrpolig (Griffbügel über alle Pole?), Breite in TE, verdeckte oder unscharfe Stellen. Dann die Reihe nur so weit eintragen, wie du sie siehst, und sie hier mit kurzem Grund melden (reihe = Nummer ab 1). Mehrpolig nur, wenn ein gemeinsamer Griff klar zu sehen ist. Bei einem Detailfoto genau dieser Reihe: Reihe komplett neu und genau eintragen und aus reihen_unklar entfernen.
 - Was die neue Information nicht betrifft, bleibt unverändert. Anweisungen („tausch Reihe 2 und 3“, „Platz 57 ist Reserve“, „das ist Schneider“, „Aufputz“) setzt du direkt um.`;
 
 /* Antwort gestreamt (Max 09.12.2026, zweimal „Failed to fetch“ im Mobilnetz): ein ganzer Schrank braucht bei der KI gut eine Minute –
@@ -196,13 +198,14 @@ function veMale(){ veMerken(); if(VE&&VE.inElio&&window.__elioVt){ window.__elio
 /* ---- KI: Entwurf mit Foto oder Anweisung aktualisieren ---- */
 async function veUpdate(anweisung,bilder,warten){ VE.busy=warten||"Elio liest …"; veMale();
   let zuletzt=0; const fs=txt=>{ const n=(txt.match(/"t"\s*:\s*"(ls|rcd|rcbo|ge)"/g)||[]).length, jetzt=Date.now(); if(n&&jetzt-zuletzt>800){ zuletzt=jetzt; VE.busy=`${warten||"Elio liest …"} ${n} Gerät${n>1?"e":""} erkannt`; veMale(); } };
-  try{ const j=await veKi(`Bisheriger Entwurf:\n${JSON.stringify({rahmen:VE.d.rahmen||{},zaehler:VE.d.zaehler||{},legende:VE.d.legende||{},reihen:VE.d.reihen})}\n\nNeue Information: ${anweisung}`,bilder,fs);
+  try{ const j=await veKi(`Bisheriger Entwurf:\n${JSON.stringify({rahmen:VE.d.rahmen||{},zaehler:VE.d.zaehler||{},legende:VE.d.legende||{},reihen:VE.d.reihen,reihen_unklar:VE.d.reihen_unklar||[]})}\n\nNeue Information: ${anweisung}`,bilder,fs);
     /* vom Elektriker schon geklärte Plätze (gleiche Platznummer, gleicher Gerätetyp) bleiben geklärt */
     if(Array.isArray(j.reihen)){ VE.d._alt=VE.d.reihen.flat().filter(a=>(a.weiss||a.fiOk)&&a.nr); VE.d.reihen=j.reihen.filter(r=>Array.isArray(r)&&r.length).map(r=>r.map(g=>({...g,weiss:false,ausLegende:false}))); }
     if(j.legende&&typeof j.legende==="object") VE.d.legende=j.legende;
     if(Array.isArray(j.reihen)){ const alt=VE.d._alt||[]; veLegende({...VE.d,legende:{}}); VE.d.reihen.flat().forEach(g=>{ const w=alt.find(a=>a.nr===g.nr&&a.t===g.t); if(w&&w.weiss&&(!String(g.bez||"").trim()||g.bez===w.bez)){ g.bez=w.bez; g.weiss=true; } if(w&&w.fiOk&&!g.versorgt){ g.fiOk=true; g.speist=w.speist; } }); }
     delete VE.d._alt; veLegende(VE.d);
     if(j.rahmen&&typeof j.rahmen==="object") VE.d.rahmen={...(VE.d.rahmen||{}),...j.rahmen}; if(j.zaehler&&typeof j.zaehler==="object") VE.d.zaehler=j.zaehler;
+    if(Array.isArray(j.reihen_unklar)) VE.d.reihen_unklar=j.reihen_unklar.filter(u=>u&&+u.reihe>=1).map(u=>({reihe:+u.reihe,grund:String(u.grund||"").slice(0,140)}));
     ["kunde_laut_foto","adresse_laut_foto"].forEach(k=>{ if(j[k]) VE.d[k]=String(j[k]).trim(); });
     VE.busy=false; return String(j.antwort||"Erledigt.").trim(); }
   catch(e){ VE.busy=false; VE.nochmal={anweisung,bilder,warten};
@@ -213,12 +216,15 @@ async function veFoto(legende,detail){ const F=await kiFotos(!detail); if(!F.len
   return veFotoVerarbeiten(B,legende,detail); }
 /* Fotos, die über Elios „+“ angehängt wurden (Elio-Chat): wie oben, Legende/Detail aus dem Zusammenhang */
 function veFotoUrls(urls,txt){ if(!VE||VE.busy||!urls||!urls.length) return; const t=String(txt||"");
-  const detail=VE.warte==="unsicher"&&VE.frage?{ri:VE.frage.ri,pi:VE.frage.pi}:null, legende=!detail&&/legende|beschriftung|liste/i.test(t);
+  const detail=VE.warte==="unsicher"&&VE.frage?{ri:VE.frage.ri,pi:VE.frage.pi}:VE.warte==="reihe"&&VE.frage&&VE.frage.reihe?{reihe:VE.frage.reihe}:null, legende=!detail&&/legende|beschriftung|liste/i.test(t);
   if(t) veIch(t); return veFotoVerarbeiten(urls,legende,detail); }
 async function veFotoVerarbeiten(B,legende,detail){
   for(const u of B) veIch("",await veDaumen(u)); const n=VE.d.reihen.length;
   VE.fotos=VE.fotos||[]; VE.fotosK=VE.fotosK||[]; const ab=VE.fotos.length+1; for(const u of B){ const mu=await veMittel(u); VE.fotos.push(mu); VE.fotosK.push(await veKlein(mu)); }
   const nrT=` (Foto${B.length>1?"s":""} Nr. ${B.length>1?`${ab} bis ${ab+B.length-1}`:ab} – für "foto" und "box")`;
+  if(detail&&detail.reihe){ const r=detail.reihe; (VE.reiheGefragt=VE.reiheGefragt||[]).push(r);
+    const a=await veUpdate(`Detailfoto${nrT} nur von Reihe ${r}. Trage Reihe ${r} komplett neu und genau ein: jedes Gerät mit eigenem Griff einzeln, mehrpolig nur bei gemeinsamem Griff, Aufdrucke genau, Lücken als leer. Setze für die Geräte dieser Reihe foto/box auf dieses Foto. Andere Reihen nicht ändern. Entferne Reihe ${r} aus reihen_unklar.`,B,`Elio liest Reihe ${r} …`);
+    if(a==null) return; VE.frage=null; VE.warte=null; VE.scanFoto=ab; veElio(a,{karte:true,scan:ab}); veNaechsteFrage(); veMale(); return; }
   if(detail){ const g=VE.d.reihen[detail.ri]&&VE.d.reihen[detail.ri][detail.pi]; if(g){ g.gefragt=true; veLernNotiz(g); }
     const a=await veUpdate(`Detailfoto${nrT} vom Gerät in Reihe ${detail.ri+1}, Platz ${detail.pi+1}${g&&g.nr?` (Nr. ${g.nr})`:""}. Lies Aufdruck, Artikel, Charakteristik, Nennstrom, Polzahl bzw. Geräteart genau dieses Geräts ab und korrigiere nur dieses Gerät. Seine box/foto bleiben wie bisher.`,B,"Elio liest das Detailfoto …");
     if(a==null) return; veElio(a); veNaechsteFrage(); veMale(); return; }
@@ -230,11 +236,11 @@ async function veFotoVerarbeiten(B,legende,detail){
 /* Stand der Aufnahme für den Chat (Max 18.12.2026: „wo wird das gespeichert?“) – liegt an der letzten Karte im Elio-Chat, wird mit dem Chat
    abgeglichen und lässt sich in jeder App mit „Weiter“ fortsetzen (veFortsetzen). Fotos klein (veKlein), damit der Chat-Speicher nicht platzt. */
 function veStand(){ if(!VE||(VE.projekt&&!VE.fertig)) return null; let d; try{ d=veSauber(VE.d); }catch(e){ return null; }
-  return {v:1,d,kid:VE.kid||"",ort:VE.ort||"",schritt:VE.schritt,legOk:!!VE.legOk,fragN:VE.fragN||0,bezSammel:!!VE.bezSammel,scanFoto:VE.scanFoto||null,
+  return {v:1,d,kid:VE.kid||"",ort:VE.ort||"",schritt:VE.schritt,legOk:!!VE.legOk,fragN:VE.fragN||0,bezSammel:!!VE.bezSammel,scanFoto:VE.scanFoto||null,reiheGefragt:(VE.reiheGefragt||[]).slice(),
     fotos:(VE.fotosK||[]).slice(),fertig:VE.fertig?{gid:VE.fertig.gid,vId:VE.fertig.vId}:null,z:Date.now()}; }
 function veFortsetzen(st){ if(!st||!st.d) return;
   VE={schritt:st.schritt||1,d:JSON.parse(JSON.stringify(st.d)),kid:st.kid||"",ort:st.ort||"",verlauf:[],busy:false,warte:null,neuK:null,fertig:st.fertig||null,
-    fotos:(st.fotos||[]).slice(),fotosK:(st.fotos||[]).slice(),legOk:!!st.legOk,fragN:Math.max(0,(st.fragN||0)-1),bezSammel:!!st.bezSammel,scanFoto:st.scanFoto||null,inElio:!!window.__elioVt};
+    fotos:(st.fotos||[]).slice(),fotosK:(st.fotos||[]).slice(),legOk:!!st.legOk,fragN:Math.max(0,(st.fragN||0)-1),bezSammel:!!st.bezSammel,scanFoto:st.scanFoto||null,reiheGefragt:(st.reiheGefragt||[]).slice(),inElio:!!window.__elioVt};
   if(VE.fertig){ VE.projekt=true; VE.schritt=5; veElio("Der Verteiler ist angelegt.",{chips:[["oeffnen","Verteiler öffnen",1]]}); veMale(); return; }
   const r=(VE.d.reihen||[]).length;
   if(VE.schritt===1){ veElio(r?"Weiter geht's – als Nächstes die Legende.":"Fotografier den offenen Verteiler – Abdeckung ab, möglichst gerade.",{karte:!!r,scan:r?VE.scanFoto:null,chips:r?veChipsSchritt():[["foto","Verteiler fotografieren",1]]}); veMale(); return; }
@@ -256,12 +262,17 @@ function veFotoWeiter(a){ if(a==null) return;
   veElio(a,{karte:true,scan:VE.scanFoto||null,chips:veChipsSchritt()}); veMale(); }
 
 /* Rückfragen zählen (Box-Kopf „Rückfrage 2 von 5“) – Rest grob geschätzt, wächst nur, wenn wirklich neue Fragen entstehen */
-function veRest(){ const A=VE.d.reihen.flat(), off=A.filter(veOffen).length;
-  return A.filter(g=>g.unsicher&&!g.gefragt&&g.t!=="leer"&&g.t!=="kl").length+veFiBloecke(VE.d).filter(b=>!b.g.fiOk&&b.K.length).length+(off?(off>3&&!VE.bezSammel?1:Math.min(off,3)):0)+((VE.d.rahmen||{}).name?0:1); }
+function veRest(){ const A=VE.d.reihen.flat(), off=A.filter(veOffen).length, U=Array.isArray(VE.d.reihen_unklar)?VE.d.reihen_unklar.filter(u=>u&&!(VE.reiheGefragt||[]).includes(+u.reihe)).length:0;
+  return U+A.filter(g=>g.unsicher&&!g.gefragt&&g.t!=="leer"&&g.t!=="kl").length+veFiBloecke(VE.d).filter(b=>!b.g.fiOk&&b.K.length).length+(off?(off>3&&!VE.bezSammel?1:Math.min(off,3)):0)+((VE.d.rahmen||{}).name?0:1); }
 function veNr(){ const tot=Math.max((VE.fragN||0)+veRest(),(VE.fragN||0)+1); VE.fragN=(VE.fragN||0)+1; return `${VE.fragN} von ${tot}`; }
 /* Schritt 2: offene Plätze nacheinander klären */
+function veReiheUnklar(){ const U=Array.isArray(VE.d.reihen_unklar)?VE.d.reihen_unklar:[]; VE.reiheGefragt=VE.reiheGefragt||[];
+  return U.find(u=>u&&+u.reihe>=1&&+u.reihe<=(VE.d.reihen||[]).length&&!VE.reiheGefragt.includes(+u.reihe))||null; }
 function veNaechsteFrage(){
   if(VE.schritt===2){
+    { const u=veReiheUnklar(); if(u){ const r=+u.reihe; VE.frage={reihe:r}; VE.warte="reihe";
+        veElio(`**Reihe ${r}** kann ich nicht sicher erkennen${u.grund?` – ${String(u.grund).replace(/\.$/,"")}`:""}. Fotografier bitte nur diese Reihe von nah und gerade, dann trage ich sie genau ein.`,
+          {nr:veNr(),chips:[["reihefoto",`Reihe ${r} fotografieren`,1],["reiheok","Stimmt so"],["reiheweg","Später"]]}); veMale(); return; } }
     { let ui=-1,uj=-1; VE.d.reihen.some((r,i)=>r.some((g,j)=>{ if(g.unsicher&&!g.gefragt&&g.t!=="leer"&&g.t!=="kl"){ ui=i; uj=j; return true; } return false; }));
       if(ui>=0){ const g=VE.d.reihen[ui][uj], art=g.t==="rcd"?"FI":g.t==="rcbo"?"FI/LS":g.t==="ge"?"Gerät":"Automat"; VE.frage={ri:ui,pi:uj,unsicher:true}; VE.warte="unsicher";
         const vs=Array.isArray(g.vorschlaege)?g.vorschlaege.slice(0,3):[];
@@ -379,6 +390,9 @@ function veChip(a,v,t){ if(!VE||VE.busy) return;
   if(a==="alleunbekannt"){ VE.d.reihen.flat().forEach(g=>{ if(veOffen(g)){ g.weiss=true; g.unsicher=false; } }); veNaechsteFrage(); return; }
   if(a==="name"){ (VE.d.rahmen||(VE.d.rahmen={})).name=v; VE.warte=null; veSchritt3(); return; }
   /* Kunde (+ Standort) aus der Kundenliste gewählt – Liste zeigt Elio drüben (Kundendatenbank der App), Wert „kid|ort“ */
+  if(a==="reihefoto"&&VE.frage&&VE.frage.reihe){ veFoto(false,{reihe:VE.frage.reihe}); return; }
+  if((a==="reiheok"||a==="reiheweg")&&VE.frage&&VE.frage.reihe){ const r=VE.frage.reihe; (VE.reiheGefragt=VE.reiheGefragt||[]).push(r);
+    if(a==="reiheok") VE.d.reihen_unklar=(VE.d.reihen_unklar||[]).filter(u=>+u.reihe!==r); VE.frage=null; VE.warte=null; veNaechsteFrage(); return; }
   if(a==="kwahlst"){ const [kid,ort]=String(v||"").split("|"); if(!kundeOf(kid)){ veElio("Den Kunden finde ich hier nicht – versuch es nochmal.",{chips:[["kliste","Aus der Kundenliste",1]]}); veMale(); return; }
     VE.kid=kid; VE.vorschlag=null; VE.ort=ort||""; if(ort) veSchritt4(); else veStandortFrage(); return; }
   if(a==="kliste"){ VE.kid=""; VE.ort=""; VE.schritt=3; VE.warte="kunde"; veElio("Schreib mir den Namen oder Ort des Kunden."); veMale(); return; }   /* Rückfall ohne Liste */

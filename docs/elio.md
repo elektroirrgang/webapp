@@ -424,3 +424,4 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
   liegt über der Elio-Seite). Zugewischt → Karte „Öffnen“. Das alte Fragen-Blatt (`elioVtBlattAuf`) ist aus. PC/iPad: Boxen im Chat.
 - Stand wird mit dem Chat gespeichert (`k.stand` an der letzten Karte: Entwurf, Schritt, kleine Fotos via `veKlein`) und mit dem Chat abgeglichen → „Weiter“ setzt die
   Aufnahme in jeder App fort (`veFortsetzen`, Übersicht über den Rahmen `vtStart(...,stand)`). Nach dem Anlegen: „Verteiler öffnen“.
+- Seit 1.97.709: `reihen_unklar` im KI-Entwurf (Reihen, deren Aufbau Elio nicht sicher erkennt) → erste Rückfrage „Reihe n fotografieren / Stimmt so / Später“ (`veReiheUnklar`, `VE.reiheGefragt`), Detailfoto trägt nur diese Reihe neu ein (Max: lieber fragen als 3-polig raten).

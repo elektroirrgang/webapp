@@ -3268,7 +3268,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     const st=letzt&&(k.karte||k.nr)&&M.veStufe?M.veStufe():-1, balken=st>=0?`<div class="evt-bal" aria-label="Fortschritt">${["Fotos","Legende","Rückfragen","Prüfen"].map((n,i)=>`<i class="${i<st?"ok":i===st?"an":""}" title="${n}"></i>`).join("")}</div>`:"";
     const alle=letzt&&k._alle?[["vtalle",`Alle ${k._alle}`]]:[];
     const kn=chips||alle.length?[...(chips||[]),...alle]:null;
-    return `<div class="elio-kbox evt${letzt?"":" alt"}">${kopf?`<div class="kbh">${ELIO_VT_STERN}${esc0(kopf)}</div>`:""}${balken}${inhalt}${kn?`<div class="evt-kn">${kn.map(([a,t,p,v])=>`<button type="button" class="evt-k${p?" p":""}" data-elio="vtchip" data-a="${esc0(a)}" data-v="${esc0(v||"")}">${/^(foto|detail|legende)$/.test(a)?sv('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'):""}${esc0(t)}</button>`).join("")}</div>`:""}</div>`; }
+    return `<div class="elio-kbox evt${letzt?"":" alt"}">${kopf?`<div class="kbh">${ELIO_VT_STERN}${esc0(kopf)}</div>`:""}${balken}${inhalt}${kn?`<div class="evt-kn">${kn.map(([a,t,p,v])=>`<button type="button" class="evt-k${p?" p":""}" data-elio="vtchip" data-a="${esc0(a)}" data-v="${esc0(v||"")}">${/^(foto|detail|legende|reihefoto)$/.test(a)?sv('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'):""}${esc0(t)}</button>`).join("")}</div>`:""}</div>`; }
   function elioNeu(){ setTimeout(()=>elioPhNeu(),60); elioSichern(); if(POP) elioSeiteWechsel(ELIO.chatId,null); ELIO.verlauf=[]; ELIO.chatId=null; ELIO.bezug=null; elioBezugChipNeu(); ELIO.bilder=[]; ELIO.dateien=[]; ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
     if(!POP) elioDraw(false); elioPop(null); elioThumbs(); elioFiles();
     const ein=document.getElementById("elio-ein"); if(ein){ ein.value=""; ein.style.height="auto"; }
@@ -3484,9 +3484,9 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(a==="callend"){ elioCallEnd(); return; }
     if(a==="vtauf"&&!elioVtLokal()&&/\/(uebersicht|elio)\//.test(location.pathname)){ const u=`../echeck/#vt=${encodeURIComponent(t.dataset.g)}~${encodeURIComponent(t.dataset.id)}`;
       if(typeof DESK!=="undefined"&&DESK.matches) window.open(u,"_blank","noopener"); else if(typeof appSprung==="function") appSprung(u); else location.href=u; return; }
-    if(a==="vtchip"&&ELIO._vtG&&/^(foto|legende|detail)$/.test(t.dataset.a)&&elioVtAktiv()){ const M=vtM(), V=M.VE; if(!V||V.busy) return;
+    if(a==="vtchip"&&ELIO._vtG&&/^(foto|legende|detail|reihefoto)$/.test(t.dataset.a)&&elioVtAktiv()){ const M=vtM(), V=M.VE; if(!V||V.busy) return;
       /* Fotos in dieser App wählen (der unsichtbare Rahmen darf keine Kamera öffnen) und dem Aufnahme-Motor geben */
-      const det=t.dataset.a==="detail"&&V.frage?{ri:V.frage.ri,pi:V.frage.pi}:null, i=document.createElement("input"); i.type="file"; i.accept="image/*"; if(!det) i.multiple=true;
+      const det=t.dataset.a==="detail"&&V.frage?{ri:V.frage.ri,pi:V.frage.pi}:t.dataset.a==="reihefoto"&&V.frage&&V.frage.reihe?{reihe:V.frage.reihe}:null, i=document.createElement("input"); i.type="file"; i.accept="image/*"; if(!det) i.multiple=true;
       i.onchange=async()=>{ const U=[]; for(const fl of [...(i.files||[])]){ try{ const u=await elioBildAufnehmen(fl); if(u) U.push(u); }catch(e){} } if(U.length) M.veFotoVerarbeiten(U,t.dataset.a==="legende",det); };
       i.click(); return; }
     if(a==="vtchip"&&t.dataset.a==="vtkey"){ elioKeyDialog(); return; }
