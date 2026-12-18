@@ -104,12 +104,12 @@ function kfZiel(L){ const E=legE(L), M=LEG_WS.marke; return M?Math.max(0,Math.mi
 function kfRcdVor(E,i){ for(let j=i;j>=0;j--){ const e=E[j]; if(!e||e.art==="gr") return null; if(e.art==="rcd") return e; if(typeof legIstRcbo==="function"&&legIstRcbo(e)) return null; } return null; }
 function kfPosText(L){ const E=legE(L), M=LEG_WS.marke, PL=legPlaetze(L), R=legReihen(L);
   if(LEG_WS.ersetz){ const A=kfAuswahl(L), p=A[0]&&PL[A[0].id]; return A.length>1?`Ersetzt ${A.length} Geräte`:A[0]?["Ersetzt "+(legKzA(A[0].kz)||legWsName(A[0])),p?legPlatzText(p):""].filter(Boolean).join(" · "):""; }
-  { const S=legStelle(L,M), e=S.statt&&E[S.i], p=e&&PL[e.id]; if(p) return `Leerplatz · Reihe ${p.r} · Platz ${p.von}`; }
-  if(M&&M.neu){ const e=E[M.nach]; const r=e&&PL[e.id]?PL[e.id].r:0; return r?`neue Reihe nach Reihe ${r}`:R.length?"neue Reihe vor Reihe 1":"erste Reihe"; }
-  if(M&&M.luecke&&E[M.nach]&&PL[E[M.nach].id]){ const p=PL[E[M.nach].id]; return `Reihe ${p.r} · Platz ${Math.round(p.bis)+1+M.luecke} · ${M.luecke} TE davor frei`; }
+  { const S=legStelle(L,M), e=S.statt&&E[S.i], p=e&&PL[e.id]; if(p) return `Leerplatz · ${legReiheName(L,p.r-1,true)} · Platz ${p.von}`; }
+  if(M&&M.neu){ const e=E[M.nach]; const r=e&&PL[e.id]?PL[e.id].r:0; return r?`neue Reihe nach ${legReiheName(L,r-1,true)}`:R.length?"neue Reihe vor Reihe 1":"erste Reihe"; }
+  if(M&&M.luecke&&E[M.nach]&&PL[E[M.nach].id]){ const p=PL[E[M.nach].id]; return `${legReiheName(L,p.r-1,true)} · Platz ${Math.round(p.bis)+1+M.luecke} · ${M.luecke} TE davor frei`; }
   const i=kfZiel(L)-1, e=E[i]; if(!e) return E.length?"ganz vorn · Reihe 1":"erste Reihe";
-  const r=kfRcdVor(E,i), pl=PL[e.id]; if(!M) return `am Ende${pl?` · Reihe ${pl.r}`:""}`;
-  return [`nach ${legKzA(e.kz)||legWsName(e)}`,pl?`Reihe ${pl.r}`:"",r?`an RCD ${legKzA(r.kz)||""}`.trim():""].filter(Boolean).join(" · "); }
+  const r=kfRcdVor(E,i), pl=PL[e.id]; if(!M) return `am Ende${pl?` · ${legReiheName(L,pl.r-1,true)}`:""}`;
+  return [`nach ${legKzA(e.kz)||legWsName(e)}`,pl?legReiheName(L,pl.r-1,true):"",r?`an RCD ${legKzA(r.kz)||""}`.trim():""].filter(Boolean).join(" · "); }
 
 /* ---- Reihen-Grenze: ein Verteiler mit 4 Reihen bekommt keine 5. (Max 28.11.2026) ---- */
 const kfMaxR=L=>+L.reihen>0&&!L.typFrei?+L.reihen:0;
@@ -464,11 +464,11 @@ function kfReiheMenu(b){ const L=legAkt(); if(!L) return; const R=legReihen(L), 
   kontextMenu(rc.right-240,rc.bottom+4,[
     !zu&&{t:voll?"Reihe darüber einfügen – alle Reihen belegt":"Reihe darüber einfügen",ic:"add",fn:()=>neuBei(von-1)},
     !zu&&{t:voll?"Reihe darunter einfügen – alle Reihen belegt":"Reihe darunter einfügen",ic:"add",fn:()=>neuBei(bis)},
-    !zu&&{t:voll?"Reihe duplizieren – alle Reihen belegt":"Reihe duplizieren",ic:"copy",fn:()=>{ if(voll){ toast(kfVollText(L)); return; } LEG_WS.marke={nach:bis,neu:true}; kfRein(L,kfVorlageTeile(r.alle.map(([e])=>e)).map((t,k)=>{ const q=r.alle[k]&&r.alle[k][0]; if(q&&q.art!=="sk") t.bez=q.bez; return t; }),`Reihe ${ri+1} dupliziert`); }},
+    !zu&&{t:voll?"Reihe duplizieren – alle Reihen belegt":"Reihe duplizieren",ic:"copy",fn:()=>{ if(voll){ toast(kfVollText(L)); return; } LEG_WS.marke={nach:bis,neu:true}; kfRein(L,kfVorlageTeile(r.alle.map(([e])=>e)).map((t,k)=>{ const q=r.alle[k]&&r.alle[k][0]; if(q&&q.art!=="sk") t.bez=q.bez; return t; }),`${legReiheName(L,ri,true)} dupliziert`); }},
     !zu&&ri>0&&{t:"Reihe nach oben",ic:"chev",fn:()=>rhSchieben(ri,-1)},
     !zu&&ri<R.length-1&&{t:"Reihe nach unten",ic:"chev",fn:()=>rhSchieben(ri,1)},
     {t:"Reihe auswählen",ic:"check",fn:()=>{ LEG_WS.ids=ids; LEG_WS.id=ids[0]; LEG_WS.tab="sel"; LEG_WS.weg=null; render(); }},
-    {t:"Als Vorlage speichern",ic:"pin",fn:()=>kfVorlageDlg(kfVorlageTeile(r.alle.map(([e])=>e)),`Reihe ${ri+1}`)},
+    {t:"Als Vorlage speichern",ic:"pin",fn:()=>kfVorlageDlg(kfVorlageTeile(r.alle.map(([e])=>e)),legReiheName(L,ri,true))},
     !zu&&"-",
     !zu&&{t:"Reihe löschen …",ic:"del",gefahr:true,fn:()=>{ LEG_WS.ids=ids; LEG_WS.id=ids[0]; LEG_WS.tab="sel"; LEG_WS.weg="mehr"; render(); toast("Zum Löschen unten rechts bestätigen"); }}]); }
 async function kfAdd(L,q){ if(!L||L.fertig) return; const n=LEG_WS.anz||1;
@@ -583,7 +583,7 @@ function rhVerschieben(ri,ziel){ const L=legAkt(); if(!L||L.fertig||ri===ziel) r
   legSpeichern(L); render();
   const rcdNach=rhRcdZuordnung(legE(L)), geaendert=Object.keys(rcdNach).some(id=>rcdNach[id]!==rcdVor[id]);
   const zurueck=()=>{ const L2=legAkt(); if(!L2) return; L2.eintraege=JSON.parse(vorher); legSpeichern(L2); render(); };
-  toast(geaendert?`Reihe verschoben – Achtung: RCD-Zuordnung hat sich geändert, bitte prüfen`:`Reihe ${ri+1} ist jetzt Reihe ${ziel+1}`,"Rückgängig",zurueck); }
+  toast(geaendert?`Reihe verschoben – Achtung: RCD-Zuordnung hat sich geändert, bitte prüfen`:`${legReiheName(L,ri,true)} ist jetzt ${legReiheName(L,ziel,true)}`,"Rückgängig",zurueck); }
 const rhSchieben=(ri,richtung)=>rhVerschieben(ri,ri+richtung);
 /* Ziehen am Griff (Max 09.12.2026: Wunsch vom Chef – Drag and Drop statt Pfeilen). Maus, Stift und Finger; nur der Griff zieht, sonst wird normal gescrollt. */
 (()=>{ let z=null;
