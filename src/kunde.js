@@ -930,7 +930,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 /* Kontaktliste am iPhone (Max 17.12.2026, Variante B) – gemeinsam für Übersicht und Baustelle */
 function kdListeIosHtml(ks,abc){ const G=[]; ks.forEach(k=>{ const b=abc?abcB(k.name):""; let g=G[G.length-1]; if(!g||g.b!==b){ g={b,L:[]}; G.push(g); } g.L.push(k); });
   const zeile=k=>{ const T=telefoneVon(k), tel=T[0]&&String(T[0].nr).replace(/[^\d+]/g,""), nT=T.length+kontakteVon(k).reduce((n,x)=>n+telefoneVon(x).length,0), kt=k.art==="kontakt";
-    const sub=kt?[T[0]&&T[0].nr,String(k.notiz||"").split("\n")[0]].filter(Boolean).join(" · "):[k.ort,k.eigen?"Eigene Firma":k.kdnr&&`Kd.-Nr. ${k.kdnr}`].filter(Boolean).join(" · ");
+    /* eine Einheit (Max 18.12.2026): jede Zeile Name + EINE Zeile „Ort · Kd.-Nr.“ – Kontakte haben statt der Kd.-Nr. ihre Nummer, keine Notiz, keine Plaketten */
+    const sub=[k.ort,k.eigen?"Eigene Firma":k.kdnr?`Kd.-Nr. ${k.kdnr}`:kt&&T[0]&&T[0].nr].filter(Boolean).join(" · ");
     const rechts=kt&&tel?(nT>1?`<button type="button" class="kdl-tel" data-act="kdAnruf" data-kind="kunden" data-r="${esc(k.id)}" aria-label="Anrufen">${icon("phone")}</button>`:`<a class="kdl-tel" href="tel:${esc(tel)}" aria-label="Anrufen">${icon("phone")}</a>`):`<span class="kdl-ch">${icon("chev")}</span>`;
     return `<div class="kdl-z" role="button" tabindex="0" data-act="nav" data-v="kunde" data-id="${esc(k.id)}"><span class="av">${kdSym(k)}</span><span class="kdl-t"><b>${esc(k.name)}</b>${sub?`<small>${esc(sub)}</small>`:""}</span>${rechts}</div>`; };
   return `<div class="kdl">${G.map(g=>`${g.b?`<p class="sup ios-k">${esc(g.b)}</p>`:""}<div class="ios-grp kdl-g">${g.L.map(zeile).join("")}</div>`).join("")}</div>`; }

@@ -7,6 +7,7 @@ PFLICHT bei JEDER Auslieferung (tools/build.py bricht sonst ab): oben eine Zeile
 - Nach größeren Umbauten über mehrere Versionen: eine zusammenfassende Zeile, keine Einzelschritte.
 Keine Entwickler-Details (Dateinamen, Funktionsnamen). Format: `- Version · Datum · Titel | Erklärung in ein, zwei Sätzen` (Erklärung erscheint beim Antippen)
 
+- 1.97.628 · 18.12.2026 · Kontakte einheitlich | In der Kontaktliste stehen Kunden und Kontakte jetzt gleich: Name und darunter eine Zeile Ort · Kundennummer, bei Kontakten Ort · Nummer. Am Samsung sieht die Liste jetzt aus wie am iPhone. „Neuer Kontakt“ ohne Zusatz in Klammern.
 - 1.97.627 · 17.12.2026 · Elektro Irrgang als eigener Kunde | Unsere eigene Firma steht jetzt in den Kontakten und ist überall als Kunde auswählbar – ohne Kundennummer, mit Logo. Für E-Checks und Arbeiten im eigenen Betrieb und zum Testen.
 - 1.97.626 · 17.12.2026 · Telefonnummern: mehr Arten und eigene Bezeichnung | Bei der Art einer Nummer gibt es jetzt auch Zentrale, Vertrieb, Support, Infoline und Notdienst. Über „Eigene Bezeichnung …“ schreibt man selbst etwas hin, das dann in allen Apps zur Auswahl steht. Die Auswahl ist jetzt das App-Menü statt der Systemauswahl.
 - 1.97.625 · 17.12.2026 · Baustellen-App am iPhone: Startseite, Notizen, Material | „Meine Aufträge“ und die Baustellen stehen jetzt in grauen Gruppen wie die Aufträge, Notizen als Liste wie bei Apple-Notizen, Materialanforderungen als graue Zeile statt rosa Karte.

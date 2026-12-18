@@ -2518,7 +2518,7 @@ function locItem(kind,r){
 function kundenListe(){
   const q=query.toLowerCase(), H=v=>suPasst(q,v);
   const ks=live("kunden").sort((a,b)=>a.name.localeCompare(b.name,"de")).filter(k=>!q||suPasst(q,k.name,k.kdnr,k.ort,k.plz,k.strasse,k.ansprech,k.tel,standorteVon(k.id).map(s=>[s.name,s.ort,s.strasse])));
-  if(ks.length&&typeof kdListeIos==="function"&&kdListeIos()) return kdListeIosHtml(ks,true);   /* iPhone wie in der Übersicht */
+  if(ks.length&&((typeof kdListeIos==="function"&&kdListeIos())||(typeof kdIos==="function"&&kdIos()))) return kdListeIosHtml(ks,true);   /* iPhone wie in der Übersicht */
   return ks.length?listOf(ks.map(k=>locItem("kunden",k))):`<p class="meta">Kein Kunde gefunden.</p>`;
 }
 function kundenView(){
