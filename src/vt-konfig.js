@@ -316,7 +316,7 @@ function kfKlHtml(L){ const A=LEG_WS.klA, H=LEG_WS.herst, leer=kfZeile("res",`<s
   const U=K.filter(kfFirma);
   return kopf+(U.length&&!H?`<div class="lbl leg-ws-lbl">Unsere Materialliste</div><div class="kf-liste">${kfEins(U).map(a=>kfKatZeile(a,L)).join("")}</div>`:"")+(K.length?kfKatGruppen(K,L):`<p class="meta kf-hint">Dazu steht nichts im Katalog.${flt?" Filter ändern oder oben suchen.":""}</p>`); }
 function kfHerstChips(L){ const k=LEG_WS.kat, q=LEG_WS.such.trim(), ls=k==="ls"&&!q, H=q?KF_HERST:kfHerstKurz(k), akt=ls?(LEG_WS.lsW!=null?LEG_WS.lsW:kfLs(L).h):LEG_WS.herst, fremd=akt&&!H.some(([v])=>v===akt);
-  return `<div class="kf-chips kf-h">${H.map(([v,t])=>`<button type="button" data-act="kfHerst" data-v="${esc(v)}" aria-pressed="${akt===v}">${esc(t)}</button>`).join("")}<button type="button" class="kf-wt" data-act="kfWeitere" aria-pressed="${!!fremd}" aria-expanded="${LEG_WS.hw}">${esc(fremd?awHerstKurz(akt):"Alle Hersteller …")}${icon("chev")}</button></div>`; }
+  return `<div class="kf-chips kf-h">${H.map(([v,t])=>`<button type="button" data-act="kfHerst" data-v="${esc(v)}" aria-pressed="${akt===v}">${esc(t)}</button>`).join("")}<button type="button" class="kf-wt" data-act="kfWeitere" aria-pressed="${!!fremd}" aria-expanded="${LEG_WS.hw}">${esc(fremd?awHerstKurz(akt):"Weitere")}${icon("chev")}</button></div>`; }
 
 /* ---- Vorlagen ---- */
 function kfFestVorlagen(L){ const s=kfLs(L), lsT=(amp,pol)=>({art:"sk",bez:"?",schutz:`B${amp}`,pole:pol,te:pol,mat:kfLsMat({...s,ch:"B",amp,pol})});
@@ -348,14 +348,15 @@ function kfPanel(L){ setTimeout(kfHoehe,0); const E=legE(L), zu=L.fertig; LEG_WS
   /* Seitenbereich 1:1 wie bei Aufträgen (.vp aus felder.css, Breite ziehbar über vp.js) */
   const kn=(act,t,ic)=>`<button type="button" class="vp-zu" data-act="${act}" title="${t}" aria-label="${t}">${icon(ic)}</button>`;
   return `<aside class="vp leg-ws-r${document.querySelector(".vp")?"":" ein"}" role="dialog" aria-label="${titel}"><div class="vp-griff" title="Breite ändern"></div>
-    <div class="vp-kopf">${LEG_WS.hw&&m==="ein"?kn("kfHwZu","Zurück","back"):LEG_WS.pd&&m==="ein"?kn("kfPdZu","Zurück zur Liste","back"):LEG_WS.ersetz?kn("kfErsAb","Zurück zum Gerät","back"):""}<div class="vp-t"><b>${titel}</b></div>${m==="sel"&&!zu?kn("kfEinAuf","Neues Gerät einsetzen","add"):""}${m!=="ueb"&&!LEG_WS.ersetz?kn("kfUeb","Übersicht","liste"):m==="ueb"&&!zu?kn("kfEinAuf","Neues Gerät einsetzen","add"):""}${kn("kfZu","Schließen","close")}</div>
-    <div class="vp-in leg-ws-in">${m==="ein"?kfEin(L):m==="ueb"?legWsUeb(L):A.length>1?kfMehr(L,A):legWsSel(L)}</div>${m==="sel"?legWsFuss(L,A):""}</aside>`; }
+    <div class="vp-kopf">${LEG_WS.hw&&m==="ein"?kn("kfHwZu","Zurück","back"):LEG_WS.pd&&m==="ein"?kn("kfPdZu","Zurück zur Liste","back"):LEG_WS.ersetz?kn("kfErsAb","Zurück zum Gerät","back"):""}<div class="vp-t"><b>${titel}</b></div>${m==="sel"&&!zu?kn("kfEinAuf","Neues Gerät einsetzen","add"):""}${m!=="ueb"&&!LEG_WS.ersetz?`<button type="button" class="vp-tx" data-act="kfUeb" title="Alle Geräte dieses Verteilers">Übersicht</button>`:m==="ueb"&&!zu?kn("kfEinAuf","Neues Gerät einsetzen","add"):""}${kn("kfZu","Schließen","close")}</div>
+    <div class="vp-in leg-ws-in">${m==="ein"?kfEin(L):m==="ueb"?legWsUeb(L):A.length>1?kfMehr(L,A):legWsSel(L)}</div>${m==="sel"?legWsFuss(L,A):m==="ein"&&!LEG_WS.hw&&!LEG_WS.pd?kfEinFuss(L):""}</aside>`; }
+function kfKatSetzen(v){ LEG_WS.kat=v; if(LEG_WS.herst&&(v==="kl"||v==="knx"||v==="st")&&!kfKatListe(kfKatRe(v),LEG_WS.herst,new Set()).length) LEG_WS.herst=""; render(); kfOben(); }
 function kfEin(L){ if(LEG_WS.hw) return kfHerstHtml(); if(LEG_WS.pd) return kfDetail(L); const k=LEG_WS.kat, q=LEG_WS.such.trim(), lsH=kfLs(L).h;
   const chip=(act,v,t,an)=>`<button type="button" data-act="${act}" data-v="${esc(v)}" aria-pressed="${!!an}">${esc(t)}</button>`;
   const ohneHerst=k==="vorl"||k==="kl"||k==="sonder";
-  return `<div class="kf-pos"><span class="kf-dot"></span><b>${esc(kfPosText(L))}</b>${LEG_WS.ersetz?"":LEG_WS.marke&&LEG_WS.marke.statt&&LEG_WS.id?`<button type="button" class="btn-text" data-act="kfWeg">${LEG_WS.weg?"Wirklich entfernen?":"Leerplatz entfernen"}</button>`:LEG_WS.marke?`<button type="button" class="btn-text" data-act="kfEnde">Ans Ende</button>`:""}</div>
-    <div class="aw-such kf-such"><span class="aw-lupe">${icon("search")}</span><input id="kfSuch" type="search" data-kf="such" placeholder="Suchen: B16, RCD, EGN, Artikelnummer …" value="${esc(LEG_WS.such)}" autocomplete="off"></div>
-    ${q?"":`<div class="kf-chips">${KF_KAT.filter(([v])=>!(LEG_WS.ersetz&&v==="vorl")).map(([v,t])=>chip("kfKat",v,t,k===v)).join("")}</div>`}
+  /* Aufbau (Max 18.12.2026, Variante A): Suche ganz oben, „Was“ als Auswahlzeile, Hersteller als Knöpfe Alle · Hager · Schneider · Weitere; Position und Elio unten (kfEinFuss) */
+  return `${LEG_WS.ersetz?`<div class="kf-pos"><span class="kf-dot"></span><b>${esc(kfPosText(L))}</b></div>`:""}<div class="aw-such kf-such"><span class="aw-lupe">${icon("search")}</span><input id="kfSuch" type="search" data-kf="such" placeholder="Suchen: B16, RCD, EGN, Artikelnummer …" value="${esc(LEG_WS.such)}" autocomplete="off"></div>
+    ${q?"":`<button type="button" class="leg-wf leg-wp kf-artw kf-was" data-act="kfKatW"><small>Was</small><b>${esc((KF_KAT.find(x=>x[0]===k)||KF_KAT[0])[1])}</b></button>`}
     ${q||!ohneHerst?kfHerstChips(L):""}
     ${!q&&(k==="st"||k==="knx"||k==="kl")?`<button type="button" class="leg-wf leg-wp kf-artw" data-act="kfArtW"><small>Art</small><b>${esc(k==="kl"?KF_KLA.find(x=>x[0]===LEG_WS.klA)[1]:kfArt()[1])}</b></button>`:""}
     ${q?kfSuche(L,q):k==="ls"?(LEG_WS.lsW!=null?kfListeHtml(L,"ls"):kfLsHtml(L)):k==="vorl"?kfVorlHtml(L):k==="sonder"?kfSonderHtml(L):kfListeHtml(L,k)}
@@ -490,7 +491,8 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.clo
     case "kfUeb": LEG_WS.zu=false; LEG_WS.ersetz=null; LEG_WS.tab="ueb"; render(); return;
     case "kfZu": kfLeeren(); LEG_WS.zu=true; render(); return;
     case "kfEnde": LEG_WS.marke=null; render(); return;
-    case "kfKat": LEG_WS.kat=v; if(LEG_WS.herst&&(v==="kl"||v==="knx"||v==="st")&&!kfKatListe(kfKatRe(v),LEG_WS.herst,new Set()).length) LEG_WS.herst=""; render(); return;
+    case "kfKatW": kfMenu(b,KF_KAT.filter(([x])=>!(LEG_WS.ersetz&&x==="vorl")),LEG_WS.kat,kfKatSetzen); return;
+    case "kfKat": kfKatSetzen(v); return;
     case "kfHerst": if(!v&&kfLsListe()){ LEG_WS.lsW=""; render(); kfOben(); return; } kfHerstSetzen(L,v); return;
     case "kfWeitere": LEG_WS.hw=true; LEG_WS.hq=""; render(); kfOben(); return;
     case "kfHwZu": LEG_WS.hw=false; render(); return;
@@ -577,3 +579,93 @@ const rhSchieben=(ri,richtung)=>rhVerschieben(ri,ri+richtung);
     if(d.ziel!==d.ri) rhVerschieben(d.ri,d.ziel); };
   document.addEventListener("pointerup",ende); document.addEventListener("pointercancel",ende); })();
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="rhSchieben"]'); if(!b||b.disabled) return; e.stopPropagation(); e.preventDefault(); rhSchieben(+b.dataset.r,+b.dataset.d); });
+
+/* ===== Fuß im Seitenbereich „Einsetzen“ + Elio (Max 18.12.2026) =====
+   Unten: wohin eingesetzt wird („nach -F2.6 · Reihe 2“, Ans Ende) und ein Eingabefeld für Elio („Reihe 2: 10 × B16 einsetzen“).
+   Elio bekommt den Stand des Verteilers (Reihen, freie TE, Kennzeichen) und antwortet mit Aktionen oder einer Rückfrage; ausgeführt wird mit
+   denselben Bausteinen wie von Hand (kfRein, kfAdd). Alles in einem Schritt mit „Rückgängig“. KI: Claude-Schlüssel aus Elio, sonst Firmen-KI. */
+const KFE={verlauf:[],laeuft:false,antwort:"",frage:false,text:""};
+function kfEinFuss(L){ const M=LEG_WS.marke, da=typeof veKiDa==="function"&&veKiDa();
+  const knopf=LEG_WS.ersetz?"":M&&M.statt&&LEG_WS.id?`<button type="button" class="btn-text" data-act="kfWeg">${LEG_WS.weg?"Wirklich entfernen?":"Leerplatz entfernen"}</button>`:M?`<button type="button" class="btn-text" data-act="kfEnde">Ans Ende</button>`:"";
+  return `<div class="kf-fuss">${LEG_WS.ersetz?"":`<div class="kf-pos2"><span class="kf-dot"></span><span>${esc(kfPosText(L))}</span>${knopf}</div>`}
+    ${KFE.antwort||KFE.laeuft?`<div class="kf-ea${KFE.frage?" frage":""}"><img src="../brand/elio-icon.svg" alt=""><span>${KFE.laeuft?"Elio überlegt …":esc(KFE.antwort)}</span>${KFE.laeuft?"":`<button type="button" class="kf-ea-x" data-act="kfElioZu" title="Ausblenden">${icon("close")}</button>`}</div>`:""}
+    <form class="kf-elio" data-kfelio="1"><input id="kfElio" type="text" value="${esc(KFE.text)}" placeholder="${da?(KFE.frage?"Antwort an Elio …":"Elio: z. B. Reihe 2: 10 × B16 einsetzen"):"Elio braucht den Claude-Schlüssel aus Elio"}" autocomplete="off" ${KFE.laeuft||!da||L.fertig?"disabled":""}><button type="submit" title="An Elio senden" ${KFE.laeuft||!da||L.fertig?"disabled":""}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form></div>`; }
+const KFE_SYSTEM=`Du bist Elio, der Assistent von Elektro Irrgang. Du baust mit einem Elektriker einen Verteiler in der App zusammen.
+Du bekommst den aktuellen Stand als JSON und eine Anweisung. Antworte NUR mit JSON, ohne Text davor oder danach:
+{"aktionen":[…],"rueckfrage":"","antwort":"1–2 kurze Sätze, du-Form"}
+Aktionen (werden der Reihe nach ausgeführt):
+- {"tun":"einsetzen","reihe":2,"wo":"ende|anfang|nach","nach_kz":"-F2.3","anzahl":10,"geraet":G}
+  G = {"t":"ls","char":"B|C","in":16,"pole":1|3,"hersteller":"Hager|Schneider Electric"}
+    | {"t":"rcd","in":40,"idn":30,"typ":"A|F|B","pole":2|4}
+    | {"t":"rcbo","char":"B|C","in":16,"idn":30}
+    | {"t":"kl","farbe":"n|pe|a"}   (PTU-Klemme N blau, PE grün, A grau)
+    | {"t":"leer","te":1}            (Leerplatz)
+    | {"t":"suche","text":"Finder 22.32"}  (Gerät aus dem Katalog, z. B. Schütz, Stromstoßschalter, Zeitschaltuhr, Zähler)
+    | {"t":"sonder","name":"Klingeltrafo","te":2}
+  Eine neue Reihe: "reihe" = reihen_angelegt + 1 – nur wenn reihen_max das zulässt (null = beliebig).
+- {"tun":"entfernen","kz":["-F2.3","-F2.4"]}
+- {"tun":"beschriften","kz":"-F2.3","zeilen":[{"was":"Licht","wo":"Küche"}]}
+Regeln:
+- "B16" = Charakteristik B, 16 A, 1-polig. Ohne Angabe: 1-polig, Hersteller = standard_hersteller. RCD ohne Angabe: 40 A, 30 mA, Typ A, 4-polig.
+- Prüfe den Platz: TE je Gerät: LS 1-polig 1, 3-polig 3, RCD 4-polig 4 (2-polig 2), FI/LS 2, PTU-Klemme 1. Reicht frei_te der Reihe nicht, KEINE Aktion, sondern eine kurze rueckfrage mit Vorschlag (z. B. „In Reihe 2 sind nur 4 TE frei. Soll ich 4 setzen und 6 in Reihe 3?“).
+- Fehlt etwas Wichtiges oder ist es unklar (Nennstrom, Charakteristik, welche Reihe, welches Gerät), keine Aktionen, sondern eine rueckfrage. Nichts erfinden.
+- Bestätigt der Elektriker eine Rückfrage („ja“, „mach“), führe deinen Vorschlag aus.
+- Kennzeichen kz genau wie im Stand verwenden. Mehrere Aktionen sind erlaubt.`;
+/* freie TE einer Reihe: Leerplätze zählen als frei (kfRein nimmt sich deren Platz), gerechnet in mm wie die Zeichnung */
+const kfElioZahl=L=>legE(L).filter(e=>e.art!=="res").length;
+const kfElioMm=(L,r)=>r.g.reduce((a,[e])=>a+(e.art==="res"||e.rand?0:legMm(e,L)),0);
+const kfElioFrei=(L,r)=>Math.max(0,Math.floor((legNutz(L)-kfElioMm(L,r)+.5)/17.5));
+function kfElioStand(L){ const n=+L.teReihe||12, R=legReihen(L);
+  return {te_je_reihe:n, reihen_max:kfMaxR(L)||null, reihen_angelegt:R.length, standard_hersteller:kfLs(L).h,
+    reihen:R.map((r,i)=>({reihe:i+1,frei_te:kfElioFrei(L,r),geraete:r.g.map(([e,,w])=>({kz:legKzA(e.kz)||"",art:{sk:legIstRcbo(e)?"FI/LS":"LS",rcd:"RCD",kl:"Klemme",res:"Leerplatz",ge:"Gerät",gr:"Überschrift"}[e.art]||e.art,name:legWsName(e),bez:e.bez&&e.bez!=="?"?e.bez:"",schutz:e.schutz||"",te:Math.round(w*100)/100}))}))}; }
+async function kfElioKi(msgs){ const key=typeof veKey==="function"?veKey():"";
+  if(key){ const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:veModell(),max_tokens:3000,system:KFE_SYSTEM,messages:msgs})});
+    if(!r.ok){ let t=""; try{ t=((await r.json()).error||{}).message||""; }catch(e){} throw new Error("Elio meldet Fehler "+r.status+(t?": "+t.slice(0,120):"")); }
+    const j=await r.json(), txt=(j.content||[]).map(c=>c.text||"").join(""), m=txt.match(/\{[\s\S]*\}/); if(!m) throw new Error("Elio hat keine verwertbare Antwort geliefert"); return JSON.parse(m[0]); }
+  if(typeof kiAn==="function"&&kiAn()) return kiFrage({system:KFE_SYSTEM,text:msgs.map(x=>(x.role==="user"?"Elektriker: ":"Elio: ")+x.content).join("\n\n"),json:true,maxTokens:3000});
+  throw new Error("Elio ist nicht eingerichtet"); }
+async function kfElioSenden(){ const L=legAkt(); if(!L||L.fertig||KFE.laeuft) return; const t=KFE.text.trim(); if(!t) return;
+  KFE.verlauf.push({role:"user",content:`Stand des Verteilers:\n${JSON.stringify(kfElioStand(L))}\n\nAnweisung: ${t}`}); KFE.verlauf=KFE.verlauf.slice(-8);
+  KFE.text=""; KFE.laeuft=true; KFE.antwort=""; render();
+  let a; try{ a=await kfElioKi(KFE.verlauf); }catch(e){ KFE.laeuft=false; KFE.frage=false; KFE.antwort=typeof syncFehlerText==="function"?syncFehlerText(e):String(e.message||e); KFE.verlauf.pop(); render(); return; }
+  KFE.verlauf.push({role:"assistant",content:JSON.stringify(a)}); KFE.laeuft=false;
+  const A=Array.isArray(a&&a.aktionen)?a.aktionen:[], frage=String(a&&a.rueckfrage||"").trim();
+  if(frage&&!A.length){ KFE.frage=true; KFE.antwort=frage; render(); setTimeout(()=>{ const i=document.getElementById("kfElio"); if(i) i.focus(); },30); return; }
+  KFE.frage=false; const L2=legAkt(); if(!L2){ render(); return; } const vorher=JSON.stringify(legE(L2)), fehler=[];
+  for(const x of A){ try{ const f=await kfElioTun(legAkt(),x); if(f) fehler.push(f); }catch(e){ fehler.push(String(e.message||e)); } }
+  KFE.antwort=[String(a&&a.antwort||"").trim(),...fehler].filter(Boolean).join(" ")||"Erledigt."; if(frage) { KFE.frage=true; KFE.antwort+=" "+frage; }
+  const L3=legAkt(); if(L3&&JSON.stringify(legE(L3))!==vorher){ legSpeichern(L3); toast("Elio hat den Verteiler geändert","Rückgängig",()=>{ const L4=legAkt(); if(!L4) return; L4.eintraege=JSON.parse(vorher); legSpeichern(L4); render(); }); }
+  render(); }
+/* Eine Aktion ausführen – gibt einen Hinweistext zurück, wenn etwas nicht ging */
+async function kfElioTun(L,x){ if(!L) return "Verteiler nicht gefunden.";
+  const E=legE(L), find=kz=>E.find(e=>legKzA(e.kz)===legKzA(kz)||String(e.kz||"").replace(/^-/,"")===String(kz||"").replace(/^-/,""));
+  if(x.tun==="entfernen"){ const K=[].concat(x.kz||[]), W=K.map(find).filter(Boolean); if(!W.length) return `${K.join(", ")} nicht gefunden.`; const S=new Set(W.map(e=>e.id)); L.eintraege=E.filter(e=>!S.has(e.id)); legSpeichern(L); return W.length<K.length?"Nicht alle Kennzeichen gefunden.":""; }
+  if(x.tun==="beschriften"){ const e=find(x.kz); if(!e) return `${x.kz} nicht gefunden.`; const Z=(x.zeilen||[{was:x.was,wo:x.wo}]).map(z=>({was:String(z.was||""),wo:String(z.wo||"")})); legZeilenSetzen(e,Z); legSpeichern(L); return ""; }
+  if(x.tun!=="einsetzen") return "";
+  const R=legReihen(L), ri=(+x.reihe||R.length)-1, n=Math.max(1,Math.min(24,+x.anzahl||1)), g=x.geraet||{};
+  if(ri<0||ri>R.length) return `Reihe ${ri+1} gibt es nicht.`;
+  if(ri===R.length){ if(kfMaxR(L)&&R.length>=kfMaxR(L)) return "Eine weitere Reihe passt nicht in den Verteiler."; LEG_WS.marke={nach:E.length-1,neu:true}; }
+  else { const r=R[ri], letzt=r.g.length?r.g[r.g.length-1][1]:null;
+    if(x.wo==="nach"&&x.nach_kz){ const e=find(x.nach_kz); if(!e) return `${x.nach_kz} nicht gefunden.`; LEG_WS.marke={nach:E.indexOf(e),neu:false}; }
+    else if(x.wo==="anfang"&&r.g.length) LEG_WS.marke={nach:r.g[0][1]-1,neu:false};
+    else if(letzt!=null){ const g2=r.g.filter(([e])=>e.art!=="res"); LEG_WS.marke={nach:g2.length?g2[g2.length-1][1]:r.g[0][1]-1,neu:false}; }
+    else LEG_WS.marke={nach:E.length-1,neu:false}; }
+  LEG_WS.ersetz=null;
+  let t=null, text="";
+  if(g.t==="ls"){ const ls=kfLs(L), h=KF_SER[g.hersteller]?g.hersteller:ls.h, s={h,ser:h===ls.h?ls.ser:KF_SER[h][0][0],ch:g.char==="C"?"C":"B",amp:+g.in||16,pol:+g.pole===3?3:1};
+    t={art:"sk",bez:"?",schutz:`${s.ch}${s.amp}`,pole:s.pol,te:s.pol,...((KF_AMP[h==="Hager"?"Hager":s.ser]||[]).includes(s.amp)?{mat:kfLsMat(s)}:{})}; text=`${n} × LS ${s.ch}${s.amp}`; }
+  else if(g.t==="rcd"){ const inn=+g.in||40, idn=+g.idn||30, typ=String(g.typ||"A").toUpperCase(), pol=+g.pole===2?2:4;
+    const M=kfMatListe("rcd","").filter(m=>{ const z=matTech(m); return +z.in===inn&&+z.idn===idn&&String(z.typ||"A").toUpperCase()===typ&&(!z.pole||+z.pole===pol); });
+    const m=M.find(m=>m.hersteller===kfLs(L).h)||M[0]; t=m?kfMatTeil(m):{art:"rcd",bez:"Fehlerstromschutzschalter",schutz:`${inn} A / ${idn} mA Typ ${typ}`,pole:1,te:pol}; text=`${n} × RCD ${inn} A / ${idn} mA`; }
+  else if(g.t==="rcbo"){ const M=kfMatListe("rcbo","").filter(m=>{ const z=matTech(m); return String(z.char||"").toUpperCase()===String(g.char||"B").toUpperCase()&&+z.in===+g.in&&(!g.idn||+z.idn===+g.idn); });
+    const m=M.find(m=>m.hersteller===kfLs(L).h)||M[0]; if(!m) return `FI/LS ${g.char||"B"}${g.in} steht nicht in der Materialliste – bitte oben unter „FI/LS“ wählen.`; t=kfMatTeil(m); text=`${n} × FI/LS ${g.char||"B"}${g.in}`; }
+  else if(g.t==="kl"){ const f=["n","pe","a"].includes(g.farbe)?g.farbe:"n"; t={art:"kl",farbe:f,bez:f==="pe"?"PE 14-S":f==="a"?"A 14-S":"N 14-S",schutz:"",pole:1,te:1}; text=`${n} × ${KL_NAME} ${f==="pe"?"PE":f==="a"?"grau":"N"}`; }
+  else if(g.t==="leer"){ t={art:"res",kz:"",bez:"",schutz:"",pole:1,te:+g.te||1}; text=`Leerplatz`; }
+  else if(g.t==="sonder"){ const bez=String(g.name||"Sondergerät").slice(0,40); t={art:"ge",bez,schutz:"",pole:1,te:+g.te||1,sonder:true}; text=bez; }
+  else if(g.t==="suche"){ const H=kfSuchKat(String(g.text||""),""); if(!H.length) return `„${g.text}“ nicht im Katalog gefunden.`; LEG_WS.anz=n; const vor=kfElioZahl(L); await kfAdd(L,"k:"+H[0].id); const L2=legAkt(); return L2&&kfElioZahl(L2)>vor?"":`${H[0].manufacturer} ${H[0].model} passt dort nicht hin.`; }
+  else return "Diese Geräteart kann ich noch nicht einsetzen.";
+  if(ri<R.length&&t.art!=="kl"&&(+t.te||1)*n>kfElioFrei(L,R[ri])) return `${text}: in Reihe ${ri+1} sind nur ${kfElioFrei(L,R[ri])} TE frei – nichts eingesetzt.`;
+  const vor=kfElioZahl(L)+(t.art==="res"?-1e6:0); kfRein(L,kfMal(t,n),text); const L2=legAkt(); return L2&&(t.art==="res"||kfElioZahl(L2)>vor)?"":`${text} passt dort nicht hin – ${kfMaxR(L)?`der Verteiler hat nur ${kfMaxR(L)} Reihen`:"die Reihe ist voll"}.`; }
+document.addEventListener("submit",ev=>{ const f=ev.target; if(!f||!f.dataset||!f.dataset.kfelio) return; ev.preventDefault(); const i=document.getElementById("kfElio"); if(i) KFE.text=i.value; kfElioSenden(); },true);
+document.addEventListener("input",ev=>{ if(ev.target&&ev.target.id==="kfElio") KFE.text=ev.target.value; });
+document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest('[data-act="kfElioZu"]'); if(!b) return; ev.preventDefault(); ev.stopPropagation(); KFE.antwort=""; KFE.frage=false; KFE.verlauf=[]; render(); },true);

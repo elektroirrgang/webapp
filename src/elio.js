@@ -3515,6 +3515,9 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     /* Blatt offen (iPhone): Leiste unten über dem Blatt, volle Breite – der schwebende Knopf liegt ja dahinter (Max 17.12.2026) */
     if(document.querySelector("#dlg.blatt:not([hidden]),.blatt2")){ set("margin","0"); set("transform","none"); set("top","auto"); set("left","16px"); set("right","16px"); set("max-width","none"); set("width","auto");
       const fu=document.querySelector("#dlg.blatt .vgb-fuss:not(:empty)"), unten=fu?Math.max(0,H-fu.getBoundingClientRect().top)+8:24; set("bottom",`calc(${unten}px + env(safe-area-inset-bottom,0px))`); set("z-index","60"); return; }
+    /* Seitenbereich im Verteiler (Gebäudetechnik, Max 18.12.2026): Leiste direkt über dem Fuß des Seitenbereichs, so breit wie er – verdeckt weder Elio-Feld noch Knöpfe */
+    { const kf=document.querySelector(".leg-ws-r .kf-fuss, .leg-ws-r .leg-ws-fuss"); if(kf&&kf.getClientRects().length){ const b=kf.getBoundingClientRect(); set("margin","0"); set("transform","none"); set("top","auto");
+      set("left",Math.round(b.left+16)+"px"); set("right",Math.round(W-b.right+16)+"px"); set("width","auto"); set("max-width","none"); set("bottom",Math.round(H-b.top+6)+"px"); return; } }
     document.querySelectorAll("#elio-root .elio-fab, #fab, .fab").forEach(x=>{ if(!x.getClientRects().length) return; const cs=getComputedStyle(x); if(cs.visibility==="hidden"||cs.display==="none"||+cs.opacity===0) return;
       const b=x.getBoundingClientRect(); if(b.width<20||b.left<W/2||b.top>H||b.bottom<H*.5) return; if(!f||b.bottom>f.bottom) f=b; });
     /* linker Rand: am PC neben der Seitenleiste, sonst Sicherheitsabstand */
