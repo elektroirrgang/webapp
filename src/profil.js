@@ -681,7 +681,13 @@ const HAP_TOUCH=HAP_IOS||matchMedia("(pointer:coarse)").matches;
 /* Max 18.12.2026: „aktiv überall einbauen, in allen vier Apps“ – alle Knöpfe, Chips, Menüeinträge, Reiter, Dock und Zurück; nur große Flächen
    (Listenzeilen, Karten) bleiben ohne, weil man über sie scrollt. Reihenfolge: zuerst Warnung, dann Bestätigen, dann leicht. */
 const HAP_SEL=[["button.danger,.btn-del,button.mi.gefahr","warnung"],[".bl-ok,.btn-filled,#fab,.fab","bestaetigen"],
-  [".li>.schalter,.seg>button,[role=tab],button.chip,.txt-a,button.mi,.nav-item,.bl-x,#backBtn,.btn-text,.btn-tonal,.icon-btn,.vff-stufe-k>button","leicht"]];
+  [".li>.schalter,.seg>button,[role=tab],button.chip,.txt-a,button.mi,.nav-item,.bl-x,#backBtn,.btn-text,.btn-tonal,.icon-btn,.vff-stufe-k>button","leicht"],
+  /* Zeilen, Karten, Kacheln (Max 18.12.2026: „ja mach“, im Test – falsche Ticks beim Scrollen beobachten) */
+  [".li,[role=button],div[data-act],a[data-act],article[data-act]","zeile"]];
+const HAP_ZEILE=HAP_SEL[3][0];
+/* Zeilen nur, wenn darin nichts zum Tippen/Ziehen steckt, was der Umschalter stören würde */
+const hapZeileOk=h=>!h.querySelector(":scope>.schalter,input:not(.hap-ue),textarea,select,[contenteditable]")&&!h.closest(".bl-kein-zug,[draggable=true]")&&!h.matches("[draggable=true],#txtR")
+  &&getComputedStyle(h).touchAction==="auto"&&h.offsetHeight<innerHeight*.6&&!/Scrim|scrim/.test(h.id+" "+h.className);
 const HAP_MUSTER={leicht:8,bestaetigen:14,warnung:[16,60,16,60,16],erfolg:[10,70,10],lang:15};
 let HAP_T=0;
 function haptik(art){ if(!haptikAn()||HAP_IOS||!navigator.vibrate) return; const n=Date.now(); if(n-HAP_T<80) return; HAP_T=n; try{ navigator.vibrate(HAP_MUSTER[art]||8); }catch(e){} }
@@ -691,13 +697,14 @@ if(!HAP_IOS) document.addEventListener("click",e=>{ if(!e.isTrusted||!e.target.c
 /* iPhone/iPad: unsichtbare echte Umschalter über die Knöpfe legen */
 if(HAP_IOS){
   const st=document.createElement("style");
-  st.textContent=".hap-ue{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;touch-action:pan-x pan-y;margin:0!important;padding:0!important;opacity:0!important;z-index:5;cursor:pointer;border-radius:inherit;clip-path:inset(0 round 999px);-webkit-tap-highlight-color:transparent}html.hap-aus .hap-ue,html.hap-aus .txt-ue{display:none!important}.txt-ue{position:absolute;left:0;right:0;top:-14px;bottom:-14px;width:100%;height:calc(100% + 28px);margin:0;opacity:0;touch-action:none}.schalter>.hap-ue{inset:-8px!important;width:calc(100% + 16px)!important;height:calc(100% + 16px)!important}";
+  st.textContent=".hap-ue{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;touch-action:pan-x pan-y;margin:0!important;padding:0!important;opacity:0!important;z-index:5;cursor:pointer;border-radius:inherit;clip-path:inset(0 round 999px);-webkit-tap-highlight-color:transparent}html.hap-aus .hap-ue,html.hap-aus .txt-ue{display:none!important}.hap-ue.hap-z{clip-path:none;z-index:1}.txt-ue{position:absolute;left:0;right:0;top:-14px;bottom:-14px;width:100%;height:calc(100% + 28px);margin:0;opacity:0;touch-action:none}.schalter>.hap-ue{inset:-8px!important;width:calc(100% + 16px)!important;height:calc(100% + 16px)!important}";
   document.head.appendChild(st);
   const alle=HAP_SEL.map(x=>x[0]).join(",");
   const legen=()=>{ document.documentElement.classList.toggle("hap-aus",!haptikAn()); if(!haptikAn()) return;
     document.querySelectorAll(alle).forEach(h=>{ if(h.disabled||h.closest(".hap-nie")||h.querySelector(":scope>.hap-ue")) return;
+      const zeile=!hapArt(h)||hapArt(h)==="zeile"; if(zeile&&!hapZeileOk(h)) return;
       if(getComputedStyle(h).position==="static") h.style.position="relative";
-      const i=document.createElement("input"); i.type="checkbox"; i.setAttribute("switch",""); i.className="hap-ue"; i.tabIndex=-1; i.setAttribute("aria-hidden","true"); h.appendChild(i); }); };
+      const i=document.createElement("input"); i.type="checkbox"; i.setAttribute("switch",""); i.className="hap-ue"+(zeile?" hap-z":""); i.tabIndex=-1; i.setAttribute("aria-hidden","true"); h.appendChild(i); }); };
   let hapRaf=0; const bald=()=>{ if(!hapRaf) hapRaf=requestAnimationFrame(()=>{ hapRaf=0; legen(); }); };
   new MutationObserver(bald).observe(document.documentElement,{childList:true,subtree:true});
   addEventListener("load",bald); bald();
@@ -709,7 +716,10 @@ if(HAP_IOS){
   /* Klick auf den Umschalter: der Tick ist schon passiert – nicht weiterreichen, sondern den Knopf selbst klicken (nur bei echtem Tippen) */
   addEventListener("click",e=>{ const i=e.target; if(!i||!i.classList||!i.classList.contains("hap-ue")) return; e.stopImmediatePropagation(); e.stopPropagation();
     if(HT.weg||HT.scroll) return;
-    const h=i.parentElement; if(h&&!h.disabled) setTimeout(()=>h.click(),0); },true);
+    /* weitergeben an das, was wirklich unter dem Finger liegt (z. B. Anruf-Knopf in einer Kontaktzeile), sonst an den Knopf selbst */
+    const h=i.parentElement, x=e.clientX, y=e.clientY; if(!h||h.disabled) return;
+    setTimeout(()=>{ let z=null; try{ z=(x||y)?document.elementsFromPoint(x,y).find(el=>!(el.classList&&(el.classList.contains("hap-ue")||el.classList.contains("txt-ue")))):null; }catch(_){}
+      if(!z||!h.contains(z)) z=h; if(z===h) h.click(); else z.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,view:window,clientX:x,clientY:y})); },0); },true);
 }
 /* Zeile in den Einstellungen (Dieses Gerät) – nur auf Geräten mit Touch */
 const haptikZeile=()=>HAP_TOUCH?`<div class="li" role="button" tabindex="0" data-act="haptikUm"><span class="av">${icon("einHap")}</span><span class="lt"><span class="h">Haptisches Feedback</span><span class="s">Leichtes Ticken beim Bestätigen, Umschalten und Löschen</span></span><span class="schalter${haptikAn()?" an":""}" aria-hidden="true"><i></i></span></div>`:"";
