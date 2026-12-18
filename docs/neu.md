@@ -7,6 +7,7 @@ PFLICHT bei JEDER Auslieferung (tools/build.py bricht sonst ab): oben eine Zeile
 - Nach größeren Umbauten über mehrere Versionen: eine zusammenfassende Zeile, keine Einzelschritte.
 Keine Entwickler-Details (Dateinamen, Funktionsnamen). Format: `- Version · Datum · Titel | Erklärung in ein, zwei Sätzen` (Erklärung erscheint beim Antippen)
 
+- 1.97.646 · 18.12.2026 · EVSE: Leiste neu sortiert | Unten jetzt Start · Prüfungen · Kontakte · Bibliothek. Der Umschalter Bibliothek | Produkte ist weg, Produkte gibt es als Kachel auf der Startseite.
 - 1.97.646 · 18.12.2026 · Symbole als Raster mit Gruppen | Beim Bearbeiten eines Automaten klappt „Symbol“ jetzt alle Symbole als Kacheln in Gruppen auf. Über „Symbole hinzufügen“ lassen sich eigene Symbole ergänzen – mit kopierbarem Prompt für die KI.
 - 1.97.645 · 18.12.2026 · Weicher Kopf in allen Apps | Beim Scrollen verschwindet der Inhalt jetzt in allen Apps sanft unter dem Kopf, ohne harte Linie – wie in der Übersicht.
 - 1.97.644 · 18.12.2026 · Apps starten schneller bei schlechtem Netz | Beim Öffnen wartet die App höchstens 2,5 Sekunden auf das Internet und startet sonst sofort mit dem gespeicherten Stand. Eine neue Version lädt im Hintergrund und kommt dann als „Update verfügbar“.
