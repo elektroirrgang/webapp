@@ -417,25 +417,33 @@ function kfEin(L){ if(LEG_WS.hw) return kfHerstHtml(); if(LEG_WS.pd) return kfDe
     ${q?kfSuche(L,q):k==="ls"?(LEG_WS.lsW&&kfKatLsAlle(LEG_WS.lsW).length?kfKatLsHtml(L,LEG_WS.lsW):LEG_WS.lsW!=null?kfListeHtml(L,"ls"):kfLsHtml(L)):k==="vorl"?kfVorlHtml(L):k==="sonder"?kfSonderHtml(L):kfListeHtml(L,k)}
     ${kfLetztHtml(L)}`; }
 function kfAnzHtml(text){ if(LEG_WS.ersetz) return text?`<div class="kf-anz"><button type="button" class="btn-filled kf-go" data-act="kfLsRein">${esc(text)}</button></div>`:""; return `<div class="kf-anz"><div class="kf-st"><button type="button" data-act="kfAnz" data-v="-1" title="Weniger">${icon("remove")}</button><b>${LEG_WS.anz}</b><button type="button" data-act="kfAnz" data-v="1" title="Mehr">${icon("add")}</button></div>${text?`<button type="button" class="btn-filled kf-go" data-act="kfLsRein">${esc(text)}</button>`:`<span class="kf-anz-t">${LEG_WS.anz>1?`jedes ＋ setzt ${LEG_WS.anz}× ein`:"Anzahl je ＋"}</span>`}</div>`; }
-/* LS-Konfigurator für weitere Hersteller aus dem Gerätekatalog (Max 18.12.2026): Serie, Charakteristik, Pole, Nennstrom – nur was es dort gibt */
-function kfKatLsAlle(h){ return GK_INDEX.filter(a=>a.manufacturer===h&&a.category==="Schutz - Leitungsschutzschalter"&&!a.isExampleAssembly&&a.params&&a.params.curve&&a.params.amperage&&a.series); }
+/* Konfigurator aus dem Gerätekatalog (Max 18.12.2026): LS, RCD und FI/LS je Hersteller – angeboten wird nur, was es dort gibt.
+   Reihenfolge der Auswahl wie bei Hager: Serie → … → Nennstrom; jede Stufe engt die nächste ein. */
 const kfPolT=p=>{ const m=/^(\d)P(\+N)?$/.exec(p||""); return m?`${m[1]}-polig${m[2]?"+N":""}`:p; };
-function kfKatLsStand(h){ const A=kfKatLsAlle(h); if(!A.length) return null; let s=LEG_WS.lsK; if(!s||s.h!==h) s=LEG_WS.lsK={h,ch:"B",pol:"1P",amp:16};
-  const n=x=>A.filter(a=>a.series===x).length, SER=[...new Set(A.map(a=>a.series))].sort((x,y)=>n(y)-n(x)||x.localeCompare(y,"de")); if(!SER.includes(s.ser)) s.ser=SER[0];
-  const B=A.filter(a=>a.series===s.ser), CH=[...new Set(B.map(a=>String(a.params.curve).toUpperCase()))].sort(); if(!CH.includes(s.ch)) s.ch=CH.includes("B")?"B":CH[0];
-  const C=B.filter(a=>String(a.params.curve).toUpperCase()===s.ch), PO=[...new Set(C.map(a=>a.params.poles||"1P"))].sort(); if(!PO.includes(s.pol)) s.pol=PO.includes("1P")?"1P":PO[0];
-  const D=C.filter(a=>(a.params.poles||"1P")===s.pol), AM=[...new Set(D.map(a=>+a.params.amperage))].sort((x,y)=>x-y); if(!AM.includes(+s.amp)) s.amp=AM.includes(16)?16:AM[0];
-  return {s,SER,CH,PO,AM,a:D.find(x=>+x.params.amperage===+s.amp)||null}; }
-function kfMerkenLsK(st){ const s=st.s, a=st.a; kfMerken({q:"k:"+a.id,t:`LS ${s.ch}${s.amp}${s.pol!=="1P"?" "+kfPolT(s.pol):""}`,s:`${awHerstKurz(s.h)} ${s.ser} · ${a.model}`,te:kfBreite(a,legAkt()),gk:a.id}); }
-function kfKatLsHtml(L,h){ const st=kfKatLsStand(h); if(!st) return ""; const {s,SER,CH,PO,AM,a}=st, txt=`LS ${s.ch}${s.amp}${s.pol!=="1P"?" "+kfPolT(s.pol):""}`;
-  const z=(k,v,t,an)=>`<button type="button" data-act="kfKLs" data-k="${k}" data-v="${esc(v)}" aria-pressed="${!!an}">${esc(t)}</button>`;
-  return `<div class="kf-konf"><button type="button" class="kf-prev" data-act="kfKLsBild" title="${esc(a?`${awHerstKurz(h)} ${a.model}`:"")}">${kfImg(a)}</button><div>
-      <div class="kf-zt">Serie</div><div class="kf-z">${SER.map(v=>z("ser",v,v,s.ser===v)).join("")}</div>
-      <div class="kf-zwei"><div><div class="kf-zt">Charakteristik</div><div class="kf-z">${CH.map(c=>z("ch",c,c,s.ch===c)).join("")}</div></div>
-        <div><div class="kf-zt">Pole</div><div class="kf-z">${PO.map(p=>z("pol",p,kfPolT(p),s.pol===p)).join("")}</div></div></div>
-      <div class="kf-zt">Nennstrom</div><div class="kf-z kf-amp">${AM.map(v=>z("amp",v,String(v),+s.amp===v)).join("")}</div>
+const KF_KONF={
+  ls:{cat:"Schutz - Leitungsschutzschalter",dim:[["ser","Serie",a=>a.series],["ch","Charakteristik",a=>String(a.params.curve||"").toUpperCase(),"B"],["pol","Pole",a=>a.params.poles||"1P","1P",kfPolT],["amp","Nennstrom",a=>+a.params.amperage,16]],
+    pflicht:a=>a.params.curve&&a.params.amperage,text:s=>`LS ${s.ch}${s.amp}${s.pol!=="1P"?" "+kfPolT(s.pol):""}`},
+  rcd:{cat:"Schutz - Fehlerstromschutzschalter",dim:[["ser","Serie",a=>a.series],["pol","Pole",a=>a.params.poles||"2P","4P",kfPolT],["amp","Nennstrom",a=>+a.params.amperage,40],["idn","Fehlerstrom",a=>+a.params.residualCurrent,30,v=>v+" mA"],["typ","Typ",a=>String(a.params.RCDtype||"").toUpperCase(),"A",v=>v?"Typ "+v:"Typ offen"]],
+    pflicht:a=>a.params.amperage&&a.params.residualCurrent,text:s=>`RCD ${s.amp} A · ${s.idn} mA`},
+  rcbo:{cat:"Schutz - FI-LS",dim:[["ser","Serie",a=>a.series],["ch","Charakteristik",a=>String(a.params.curve||"").toUpperCase(),"B"],["amp","Nennstrom",a=>+a.params.amperage,16],["idn","Fehlerstrom",a=>+a.params.residualCurrent,30,v=>v+" mA"],["typ","Typ",a=>String(a.params.RCDtype||"").toUpperCase(),"A",v=>v?"Typ "+v:"Typ offen"],["pol","Pole",a=>a.params.poles||"2P","2P",kfPolT]],
+    pflicht:a=>a.params.curve&&a.params.amperage&&a.params.residualCurrent,text:s=>`FI/LS ${s.ch}${s.amp} · ${s.idn} mA`}};
+function kfKonfAlle(k,h){ const K=KF_KONF[k]; return K?GK_INDEX.filter(a=>a.manufacturer===h&&a.category===K.cat&&!a.isExampleAssembly&&a.params&&a.series&&K.pflicht(a)):[]; }
+function kfKonfStand(k,h){ const K=KF_KONF[k], A=kfKonfAlle(k,h); if(!A.length) return null; LEG_WS.konf=LEG_WS.konf||{}; let s=LEG_WS.konf[k]; if(!s||s.h!==h) s=LEG_WS.konf[k]={h};
+  let R=A; const O={};
+  K.dim.forEach(([key,,f,vor])=>{ const n=v=>R.filter(a=>f(a)===v).length, V=[...new Set(R.map(f))].sort((x,y)=>key==="ser"?n(y)-n(x)||String(x).localeCompare(String(y),"de"):typeof x==="number"?x-y:String(x).localeCompare(String(y),"de"));
+    if(!V.some(v=>String(v)===String(s[key]))) s[key]=V.some(v=>String(v)===String(vor))?V.find(v=>String(v)===String(vor)):V[0]; else s[key]=V.find(v=>String(v)===String(s[key]));
+    O[key]=V; R=R.filter(a=>f(a)===s[key]); });
+  return {s,O,a:R[0]||null}; }
+function kfKonfHtml(L,k,h){ const K=KF_KONF[k], st=kfKonfStand(k,h); if(!st) return ""; const {s,O,a}=st, txt=K.text(s);
+  const z=(key,v,t,an)=>`<button type="button" data-act="kfKonf" data-k="${key}" data-v="${esc(v)}" aria-pressed="${!!an}">${esc(t)}</button>`;
+  const zeile=([key,lab,,,fm])=>`<div class="kf-zt">${lab}</div><div class="kf-z${key==="amp"?" kf-amp":""}">${O[key].map(v=>z(key,v,fm?fm(v):String(v),String(s[key])===String(v))).join("")}</div>`;
+  return `<div class="kf-konf"><button type="button" class="kf-prev" data-act="kfKonfBild" title="${esc(a?`${awHerstKurz(h)} ${a.model}`:"")}">${kfImg(a)}</button><div>${K.dim.map(zeile).join("")}
       <div class="kf-zt kf-art">${a?`${esc(a.model)} · ${gkZahl(a.dimension.width)} mm`:"Diese Kombination gibt es nicht"}</div></div></div>
-    ${a?kfAnzHtml(LEG_WS.ersetz?`Durch ${txt} ersetzen`:`${LEG_WS.anz} × ${txt} einsetzen`).replace(/data-act="kfLsRein"/g,'data-act="kfKLsRein"'):""}`; }
+    ${a?kfAnzHtml(LEG_WS.ersetz?`Durch ${txt} ersetzen`:`${LEG_WS.anz} × ${txt} einsetzen`).replace(/data-act="kfLsRein"/g,`data-act="kfKonfRein" data-k="${k}"`):""}`; }
+/* Lohnt sich nur, wenn eine Serie wirklich mehrere Ausführungen hat (sonst bleibt die Liste übersichtlicher, z. B. Hager-RCDs aus dem alten Grundbestand mit je einem Bild) */
+const kfKonfLohnt=(k,h)=>{ const A=kfKonfAlle(k,h), n={}; A.forEach(a=>{ n[a.series]=(n[a.series]||0)+1; }); return Object.values(n).some(x=>x>=4); };
+const kfKatLsAlle=h=>kfKonfAlle("ls",h);
+const kfKatLsHtml=(L,h)=>kfKonfHtml(L,"ls",h);
 function kfLsHtml(L){ const s=kfLs(L), mat=kfLsMat(s), a=kfAsset(mat), A=KF_AMP[s.h==="Hager"?"Hager":s.ser];
   const z=(act,v,t,an)=>`<button type="button" data-act="${act}" data-v="${esc(v)}" aria-pressed="${!!an}">${esc(t)}</button>`;
   return `<div class="kf-konf"><button type="button" class="kf-prev" data-act="kfLsBild" title="Bild groß ansehen">${kfImg(a)}</button><div>
@@ -454,6 +462,7 @@ function kfListeHtml(L,k){ const herst=LEG_WS.herst; let h="";
   if(k==="kl") return kfKlHtml(L);
   const ls=k==="ls", art=k==="rcd"?"rcd":k==="rcbo"?"rcbo":"ge", H=ls?LEG_WS.lsW:herst, M=ls?[]:kfMatListe(art,H).filter(m=>k==="knx"?KF_MATART.knx.test(matTech(m).name||m.name||"")&&!LEG_WS.knxA:art!=="ge"||!LEG_WS.art||KF_MATART[LEG_WS.art].test(matTech(m).name||m.name||"")), da=new Set(M.map(m=>gkNorm(matHnr(m.herstellerNr))));
   const K=kfKatListe(kfKatRe(k),H,da);
+  if((k==="rcd"||k==="rcbo")&&H&&kfKonfLohnt(k,H)){ h+=kfKonfHtml(L,k,H); if(M.length) h+=`<div class="lbl leg-ws-lbl">Unsere Materialliste</div><div class="kf-liste">${M.map(kfMatZeile).join("")}</div>`; return h; }   /* Max 18.12.2026: wie bei Leitungsschutz */
   h+=kfAnzHtml();
   if(M.length) h+=`<div class="lbl leg-ws-lbl">Unsere Materialliste</div><div class="kf-liste">${M.map(kfMatZeile).join("")}</div>`;
   if(K.length) h+=`<div class="lbl leg-ws-lbl">Aus dem Gerätekatalog</div>${kfKatGruppen(K,L)}`;
@@ -623,9 +632,10 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.clo
     case "kfHerst": { let w=v; if(w&&w===kfHerstAkt(L)&&!KF_HERST.some(([x])=>x===w)) w="";   /* nochmal tippen = Filter aus */
       if(!w&&kfLsListe()){ LEG_WS.lsW=""; render(); kfOben(); return; } kfHerstSetzen(L,w); return; }
     case "kfHerstWeg": { kfHerstPlusSetzen(kfHerstPlus().filter(h=>h!==v)); if(kfHerstAkt(L)===v){ if(kfLsListe()) LEG_WS.lsW=""; else LEG_WS.herst=""; } render(); return; }
-    case "kfKLs": { const s=LEG_WS.lsK; if(!s) return; s[b.dataset.k]=b.dataset.k==="amp"?+v:v; render(); return; }
-    case "kfKLsBild": { const im=b.querySelector("img"); if(im) legBildGross(im.currentSrc||im.src,b.title||"",""); return; }
-    case "kfKLsRein": { const st=LEG_WS.lsK&&kfKatLsStand(LEG_WS.lsK.h); if(st&&st.a){ kfMerkenLsK(st); kfAdd(L,"k:"+st.a.id); } return; }
+    case "kfKonf": { const k=LEG_WS.kat, s=LEG_WS.konf&&LEG_WS.konf[k]; if(!s) return; s[b.dataset.k]=/^(amp|idn)$/.test(b.dataset.k)?+v:v; render(); return; }
+    case "kfKonfBild": { const im=b.querySelector("img"); if(im) legBildGross(im.currentSrc||im.src,b.title||"",""); return; }
+    case "kfKonfRein": { const k=b.dataset.k, s=LEG_WS.konf&&LEG_WS.konf[k], st=s&&kfKonfStand(k,s.h); if(!st||!st.a) return; const a=st.a;
+      kfMerken({q:"k:"+a.id,t:KF_KONF[k].text(st.s),s:`${awHerstKurz(s.h)} ${s.ser} · ${a.model}`,te:kfBreite(a,L),gk:a.id}); kfAdd(L,"k:"+a.id); return; }
     case "kfWeitere": LEG_WS.hw=true; LEG_WS.hq=""; render(); kfOben(); return;
     case "kfHwZu": LEG_WS.hw=false; render(); return;
     case "kfArtW": if(LEG_WS.kat==="kl"){ kfMenu(b,KF_KLA,LEG_WS.klA,k=>{ kfKlSetzen(k); }); return; } kfMenu(b,(LEG_WS.kat==="knx"?KF_KNX:KF_ART.filter(x=>x[0]!=="knx"&&x[0]!=="klz")).map(([k,t])=>[k,t]),kfArt()[0],k=>{ LEG_WS[LEG_WS.kat==="knx"?"knxA":"art"]=k; if(LEG_WS.herst&&!kfKatListe(kfArt()[2],LEG_WS.herst,new Set()).length) LEG_WS.herst=""; render(); kfOben(); }); return;
