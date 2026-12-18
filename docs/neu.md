@@ -7,6 +7,7 @@ PFLICHT bei JEDER Auslieferung (tools/build.py bricht sonst ab): oben eine Zeile
 - Nach größeren Umbauten über mehrere Versionen: eine zusammenfassende Zeile, keine Einzelschritte.
 Keine Entwickler-Details (Dateinamen, Funktionsnamen). Format: `- Version · Datum · Titel | Erklärung in ein, zwei Sätzen` (Erklärung erscheint beim Antippen)
 
+- 1.97.691 · 18.12.2026 · Neuer Verteiler am Handy aufgeräumt | Beim Plus unter Verteiler steht am Handy jetzt „Mit Elio aufnehmen“ groß oben, darunter „Selbst anlegen“ mit Zählerschrank, Unterverteiler und Gewerbe als Liste. Schnell-Legende und Word-Legende sieht nur noch der Entwickler
 - 1.97.690 · 18.12.2026 · Behoben: Umschalter beim Scrollen | Wer über eine Zeile mit Umschalter scrollt, schaltet ihn nicht mehr aus Versehen um, und die Seite wackelt nicht mehr – nur das bewusste Antippen des Umschalters zählt. Hinweise unten sitzen ohne Leiste weiter unten.
 - 1.97.689 · 18.12.2026 · Nummern-Schalter bei den Stromkreisen | „Nummern wie auf der Abdeckung“ findest du jetzt im ⋮ rechts oben bei den Stromkreisen, neben Reihen · Nach FI · Verteiler. Unter Zählerschrank und in der Verteiler-Karte ist er dafür raus.
 - 1.97.688 · 18.12.2026 · Verteiler-Aufnahme überall gleich | „Verteiler aufnehmen“ läuft jetzt auch in Elio in der Übersicht genauso wie in der Gebäudetechnik. Am Handy kommen Elios Rückfragen als Blatt von unten: großer Ausschnitt, Antworten mit A, B, C, dazu „Selbst eingeben“ und „Später“
