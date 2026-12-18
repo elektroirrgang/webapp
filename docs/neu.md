@@ -7,6 +7,7 @@ PFLICHT bei JEDER Auslieferung (tools/build.py bricht sonst ab): oben eine Zeile
 - Nach größeren Umbauten über mehrere Versionen: eine zusammenfassende Zeile, keine Einzelschritte.
 Keine Entwickler-Details (Dateinamen, Funktionsnamen). Format: `- Version · Datum · Titel | Erklärung in ein, zwei Sätzen` (Erklärung erscheint beim Antippen)
 
+- 1.97.682 · 18.12.2026 · Abschließen schwebt | Bei den Ladestationen am iPhone schwebt „Abschließen“ jetzt mittig über dem Dock, sobald alle Ladestationen durchgeprüft sind – man muss nicht mehr ganz nach unten scrollen
 - 1.97.681 · 18.12.2026 · Runder Knopf an fester Stelle | Der runde Knopf über dem Dock (Plus, PDF, Elio) sitzt jetzt in allen Apps an derselben Stelle – dort, wo bei fünf Reitern der letzte ist, egal wie viele Reiter das Dock gerade hat. Am iPhone erscheint die Meldung „Messbedingungen erfasst“ nicht mehr über den Zeilen
 - 1.97.680 · 18.12.2026 · Alte Siemens-FI im Katalog | 19 alte Siemens-FI-Schutzschalter (NFI 5SZ3, 5SZ4, 5SZ6) für Bestandsverteiler stehen jetzt im Gerätekatalog, darunter der 5SZ3 423. Der Typ ist nicht bei allen sicher belegt, dann steht „Typ vor Ort prüfen“ dabei. Die Bilder kommen, sobald sie hochgeladen sind.
 - 1.97.679 · 18.12.2026 · Behoben: Querformat nach dem Unterschreiben | Behoben: Am iPhone ließ sich die App nach dem Unterschreiben manchmal quer drehen. Die Unterschrift-Seite fordert am iPhone keine Drehung mehr an, die Hochformat-Sperre bleibt bestehen

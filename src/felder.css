@@ -4487,3 +4487,8 @@ body.ev-ios-form.ev-abschl .fab:not(.fab-rund) span{display:none}
 .evi .card.wide.offen-k{background:transparent!important;padding:0!important;box-shadow:none!important;border:0!important}
 .evi .offen-k>h3{font-size:13px!important;font-weight:500!important;color:var(--on-sv)!important;margin:0 6px 4px!important}
 .evi .offen-k>.sup{margin:0 6px 8px!important}
+/* „Abschließen“ bei den Ladestationen am iPhone: schwebt mittig über dem Dock, Stil wie „Erledigt melden“ (Max 18.12.2026) */
+.weiter.ev-schwebt{position:fixed;left:0;right:0;bottom:calc(var(--dock-u,calc(env(safe-area-inset-bottom,0px) + 10px)) + 64px + 14px);z-index:30;display:flex;justify-content:center;margin:0!important;pointer-events:none}
+.weiter.ev-schwebt .btn-filled{pointer-events:auto;min-width:220px;height:52px;padding:0 34px;justify-content:center;border-radius:26px;background:#C8102E;color:#fff;font-size:17px;font-weight:800;outline:1px solid color-mix(in srgb,var(--on-surface) 14%,transparent);outline-offset:-1px;box-shadow:0 6px 18px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.14)}
+.weiter.ev-schwebt .btn-filled .ic{display:none}
+body.ev-schwebt-an #app{padding-bottom:160px!important}

@@ -2092,7 +2092,9 @@ function render(){ profilAnwenden(); try{ stSnapSetzen(); }catch(e){}
   }
   if(SY.state==="anmelden"&&!login) body=`<div class="robanner warn">${icon("sync")}<span>Du bist abgemeldet. Änderungen bleiben vorerst nur auf diesem Gerät.</span><button class="btn-text" data-act="relogin">Anmelden</button></div>`+body;
   document.body.classList.toggle("ev-ios-form",evIos()&&(nav.v==="projekt"||nav.v==="abschluss")); document.body.classList.toggle("ev-abschl",evIos()&&nav.v==="abschluss");   /* iPhone: Auftrag als graue Gruppen (Max 18.12.2026) */
-  app.innerHTML=(WIDE.matches&&!login?seitenKopf(title,sub,fab):"")+body; if(typeof blattStapelAn==="function"&&blattStapelAn()) blattAuffrischen(); if(nav.v!=="saeule") EV_LPB=null; if(document.body.classList.contains("ev-ios-form")) evIosNach(app); backSetzen(); navIndSetzen(); segInd(); kopfEinhaengen();
+  app.innerHTML=(WIDE.matches&&!login?seitenKopf(title,sub,fab):"")+body; if(typeof blattStapelAn==="function"&&blattStapelAn()) blattAuffrischen(); if(nav.v!=="saeule") EV_LPB=null; if(document.body.classList.contains("ev-ios-form")) evIosNach(app);
+  /* Ladestationen am iPhone: „Abschließen“ schwebt mittig über dem Dock (Max 18.12.2026) */
+  if(evIos()){ const ab=app.querySelector('.weiter [data-act="weiterS"][data-v="abschluss"]'); if(ab){ ab.parentElement.classList.add("ev-schwebt"); document.body.classList.add("ev-schwebt-an"); } else document.body.classList.remove("ev-schwebt-an"); } backSetzen(); navIndSetzen(); segInd(); kopfEinhaengen();
   $("#topTitle").innerHTML=title?`<span>${esc(title)}</span>${sub?`<small>${esc(String(sub).split(/\s*›\s*/).pop())}</small>`:""}`:"";
   const f=$("#fab"); f.hidden=!fab; document.body.classList.toggle("has-fab",!!fab);
   f.classList.toggle("fab-rund",!!fab&&!fab[1]); $("#fabm")?.remove();
