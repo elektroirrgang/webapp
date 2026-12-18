@@ -205,13 +205,89 @@ const TOURS={
     ...kap("v-evse","evse","evse",["EVSE – Wallbox-Prüfung","Die Bereiche","Prüfungen","Wallbox Kessler","Messen","Ladepark Nordhang","Neue Prüfung","Fällige Prüfungen","Wallbox-Katalog","Protokolle"]),
     {k:"v-ende",kap:true,t:"Was noch kommt",x:"Vieles ist schon gebaut, kommt aber erst Schritt für Schritt dazu – nicht alles auf einmal.",d:["Baustelle: Übergaben, Material, Notizen","Aufträge und Kalender","Verteilerpläne als kompletter Plansatz (wie hagercad)","E-Check, Netzwerk und KNX in Gebäudetechnik","Betriebshandbuch und Elio, unser Assistent"]},
     {k:"v-ende",kap:true,t:"Und jetzt?",x:"Ausprobieren – und sagen, was fehlt oder stört.",d:["Heute: Apps installieren und einmal anmelden","Bei der nächsten Wallbox-Prüfung EVSE benutzen","Beim nächsten Verteiler die Legende in der App machen","Ideen und Fehler: Einstellungen › „Wünsche und Feedback“"]}]);
+  /* ===== Neu (Max 18.12.2026): iPhone zuerst, dann iPad, Desktop als eigener Block für die Chef-/Büroseite am Ende =====
+     Handy-Kapitel laufen im iPhone-Rahmen der Tafel, die Erklärkarte steht daneben. Netzwerk, CAD-Programme und KNX bleiben draußen. */
+  const zu=()=>{ try{ if(typeof closeOverlays==="function") closeOverlays(); }catch(e){} };
+  const wisch=()=>{ const d=document.getElementById("dlg"); if(!d||d.hidden) return; d.style.transition="transform .45s cubic-bezier(.2,.8,.2,1)"; d.style.setProperty("transform","translate3d(0,35%,0)","important");
+    setTimeout(()=>{ d.style.setProperty("transform","translate3d(0,110%,0)","important"); setTimeout(()=>{ d.style.removeProperty("transform"); d.style.removeProperty("transition"); zu(); },420); },650); };
+  const thema=t=>{ try{ const b=document.querySelector(`[data-act="setTheme"][data-v="${t}"]`); if(b) b.click(); else { localStorage.setItem("evse_theme",t); if(typeof applyTheme==="function") applyTheme(); } }catch(e){} };
+  const elioFrag=f=>()=>{ try{ if(window.__elioVf) window.__elioVf(f); }catch(e){} };
+  dazu("uebersicht",[
+    {k:"vi-start",kap:true,t:"Heute",x:"Die Apps so, wie ihr sie jeden Tag benutzt – am iPhone. Danach kurz am iPad und am PC fürs Büro.",
+      d:["Übersicht und Bedienung am iPhone","Einstellungen und Elio","EVSE: Wallbox prüfen","Gebäudetechnik: Verteiler und QR-Aufkleber","Kurz am iPad und am PC"]},
+    {k:"vi-start",kap:true,t:"Einrichten",x:"Einmal pro iPhone – danach ist es eine App wie jede andere auf dem Home-Bildschirm.",
+      d:["In Safari webapp.elektro-irrgang.de öffnen → Teilen → „Zum Home-Bildschirm“","Mit dem eigenen Microsoft-Firmenkonto anmelden","Steht oben „Du bist abgemeldet“: weiterarbeiten geht, später neu anmelden","EVSE und Gebäudetechnik genauso hinzufügen"]},
+    {k:"vi-start",v:"start",ziel:"#app .narrow",t:"Die Startseite",x:"Was heute ansteht – der nächste Termin, die Pinnwand und was dich betrifft.",d:["Termin mit Anruf- und Route-Knopf","„Für dich“: deine Aufträge, offene Vorgänge, fällige Prüfungen","Der Stift oben passt die Karten an"]},
+    {k:"vi-start",v:"start",ziel:"nav.navbar",t:"Das Dock",x:"Unten die Bereiche – mit dem Daumen erreichbar.",d:["Start, Aufträge, Kontakte, Bibliothek, Produkte","Pille gedrückt halten und zur Seite ziehen wechselt den Bereich"]},
+    {k:"vi-start",v:"kunden",ziel:"#app .narrow",t:"Kontakte",x:"Alle Kunden und wichtige Nummern in einer Liste – nach Buchstaben sortiert.",d:["Suche oben – Name, Ort oder Kundennummer","Auch Nummern wie EDV oder Hersteller-Support, mit Anruf-Knopf","Plus unten: neuer Kunde oder neuer Kontakt"]},
+    {k:"vi-start",v:"kunde",id:"demo-k6",ziel:"#app .narrow",t:"Ein Kunde",x:"Familie Kessler – alles zum Kunden auf einer Seite, wie in den Apple-Kontakten.",d:["Oben anrufen, Mail, Route","Verteiler, Anlagen, Dokumente – jeweils als Blatt","Ganz unten Notiz und Verlauf"]},
+    {k:"vi-start",v:"auftraege",ziel:"#app .narrow",t:"Aufträge",x:"Nach Tagen sortiert – was wann bei wem ansteht.",d:["Alle · Meine · Notdienst","Antippen öffnet den Auftrag als Blatt","Termin, Material und Notizen hängen am Auftrag"]},
+    {k:"vi-start",v:"start",ziel:"#scBtn, #qrBtn",t:"Scanner",x:"Oben: QR-Aufkleber am Verteiler oder an der Wallbox scannen.",d:["Die App öffnet genau diesen Verteiler","Neuer Aufkleber: die App fragt, wo er klebt"]},
+
+    {k:"vi-blatt",kap:true,t:"So funktionieren Blätter",x:"Am iPhone geht fast alles als Blatt von unten auf – und wird immer gleich bedient.",d:["Links oben das X: verwerfen","Rechts oben der Haken: übernehmen","Pfeile: im Blatt weiter und zurück","Nach unten wischen: zu"]},
+    {k:"vi-blatt",v:"start",tun:()=>{ zu(); /* ohne Tastatur: das Feld nicht von selbst fokussieren */ const f=HTMLElement.prototype.focus; HTMLElement.prototype.focus=function(){}; try{ if(typeof kalDialog==="function") kalDialog(); }catch(e){} setTimeout(()=>{ HTMLElement.prototype.focus=f; },1500); },ziel:"#dlg .bl-kopf",t:"Ein Blatt",x:"Hier ein neuer Termin. Oben bleibt der Kopf stehen, darunter scrollt nur der Inhalt.",d:["Der graue Griff zeigt: man kann es ziehen","Der Titel sagt, worum es geht","Die Seite dahinter bleibt, wo sie war"]},
+    {k:"vi-blatt",ziel:"#dlg .bl-x",t:"X – verwerfen",x:"Links oben schließt das Blatt, ohne etwas zu speichern.",d:["Genauso: nach unten wischen","Nichts wird angelegt"]},
+    {k:"vi-blatt",auf:true,ziel:"#dlg .bl-ok",t:"Haken – übernehmen",x:"Rechts oben speichert. Grau heißt: es fehlt noch etwas.",d:["Wird rot, sobald alles Nötige drin ist","Ein Tippen – fertig"]},
+    {k:"vi-blatt",v:"produkte",tun:()=>{ zu(); setTimeout(()=>{ if(typeof pdBlattStart==="function") pdBlattStart(); },900); },ziel:"#dlg",t:"Seiten im Blatt",x:"Manche Blätter haben Seiten – hier die Produkte. Antippen schiebt die nächste Seite von rechts herein.",d:["Sortiment → Gruppe → Produkt","Alles bleibt im selben Blatt"]},
+    {k:"vi-blatt",tun:()=>{ setTimeout(()=>{ const B=[...document.querySelectorAll('#dlg [data-act="pdBlSort"]')], n=x=>parseInt(((x.querySelector("small")||{}).textContent||"0").replace(/\D/g,""))||0, b=B.sort((x,y)=>n(y)-n(x))[0]; if(b) b.click(); },200); },ziel:"#dlg .bl-kopf",t:"Zurück-Pfeil",x:"Eine Seite weiter wird aus dem X links ein Pfeil – er geht genau eine Seite zurück.",d:["Wie in den Apple-Einstellungen","Ganz schließen: nach unten wischen"]},
+    {k:"vi-blatt",tun:()=>setTimeout(wisch,500),t:"Nach unten wischen",x:"Mit dem Finger am Kopf nach unten ziehen – das Blatt geht zu.",d:["Ein kurzer Schwung reicht","Wie überall am iPhone"]},
+
+    {k:"vi-einst",v:"mehr",tun:zu,ziel:".konto-s, #app .narrow",t:"Einstellungen",x:"Oben rechts aufs Profilbild – dann Einstellungen. In allen vier Apps gleich.",d:["Suche ganz oben","Darstellung und Textgröße","Dieses Gerät: Mitteilungen, Speicher, Haptik"]},
+    {k:"vi-einst",v:"mehr",tun:()=>{ zu(); setTimeout(()=>tourKlick('[data-act="theme"]'),200); },ziel:"#dlg",t:"Hell oder Dunkel",x:"Unter „Darstellung“: Hell, Dunkel oder wie das iPhone.",d:["„Wie System“ folgt dem iPhone – tagsüber hell, abends dunkel","Gilt für alle Apps auf diesem Gerät"]},
+    {k:"vi-einst",v:"mehr",tun:()=>thema("dark"),auf:true,ziel:"#dlg",t:"Dunkel",x:"Sofort umgestellt – angenehm im dunklen Keller oder abends.",d:["Zurück jederzeit hier"]},
+    {k:"vi-einst",v:"mehr",tun:()=>{ thema("auto"); zu(); setTimeout(()=>tourKlick('[data-act="einTextDlg"]'),250); },auf:true,ziel:"#dlg",t:"Textgröße",x:"Text größer oder kleiner – die Vorschau zeigt es sofort.",d:["Regler ziehen – er rastet Stufe für Stufe ein","Oder das kleine bzw. große A antippen","Gilt für alle Apps auf diesem Gerät"]},
+    {k:"vi-einst",v:"mehr",tun:zu,ziel:'[data-act="haptikUm"]',t:"Haptisches Feedback",x:"Das iPhone tickt leicht beim Bestätigen, Umschalten und Löschen.",d:["Wer es nicht mag: hier ausschalten","Gilt nur für dieses Gerät"]},
+
+    {k:"vi-elio",kap:true,t:"Elio – unser Assistent",x:"Elio beantwortet Fragen aus unserem Betriebshandbuch und hilft beim Aufnehmen – eine Sonderfunktion.",d:["Noch nicht bei allen freigeschaltet – braucht einen eigenen Zugang","Was fehlt oder falsch ist: als Wunsch melden","Antworten immer mit Verstand prüfen"]},
+    {k:"vi-elio",v:"start",tun:zu,ziel:".elio-fab",t:"Elio öffnen",x:"Der rote Stern unten rechts – in jeder App.",d:["Tippen öffnet den Chat","Fragen schreiben oder sprechen, Fotos anhängen"]},
+    {k:"vi-elio",v:"start",tun:elioFrag("Wie lege ich einen neuen Verteiler an?"),ziel:"#elio-root",t:"Einfach fragen",x:"Wie einen Kollegen – Elio antwortet kurz und praxisnah.",d:["Mit Quellen aus dem Betriebshandbuch","Fragen zur App, zu Abläufen, zum Material"]},
+    {k:"vi-elio",v:"start",tun:elioFrag("Was muss ich bei der Wallbox-Prüfung alles messen?"),ziel:"#elio-root",t:"Auch fachlich",x:"Elio kennt unsere Abläufe – zum Beispiel die Wallbox-Prüfung.",d:["Bei Sicherheits- und Normfragen: im Zweifel den Meister fragen","Elio ersetzt kein Nachdenken"]},
+    {k:"vi-elio",v:"start",tun:()=>{ try{ if(window.__elioVfZu) window.__elioVfZu(); }catch(e){} },t:"Elio zu",x:"Nach unten wischen oder das X – der Chat bleibt gespeichert.",d:["Alte Chats findet man in Elio wieder"]}]);
+  dazu("evse",[
+    {k:"vi-evse",kap:true,t:"Wallbox-Prüfung am iPhone",x:"EVSE führt Schritt für Schritt durch die Prüfung – am Ende ein fertiges Protokoll als PDF.",d:["Erstprüfung und Wiederholungsprüfung","Messwerte mit Sollwert: grün in Ordnung, rot Mangel","Fertige Protokolle gehen an info@ zur Rechnung"]},
+    {k:"vi-evse",v:"start",ziel:".ev-leiste, #app .narrow",t:"Start",x:"Oben auf einen Blick: was überfällig ist, was bald fällig wird, was in Arbeit ist.",d:["Weitermachen: die letzte offene Prüfung","Zuletzt bearbeitet darunter"]},
+    {k:"vi-evse",v:"pruefungen",tun:()=>{ zu(); if(typeof oeffne==="function") oeffne("demo-p1"); setTimeout(()=>scrollTo(0,0),300); },t:"Eine Prüfung",x:"Ladepark Nordhang – Auftrag, Kunde, Prüfer und Messgerät stehen oben.",d:["Abschnitte als graue Gruppen","Auswahl per Menü, kein Tippen nötig"]},
+    {k:"vi-evse",v:"pruefungen",tun:()=>{ zu(); if(typeof oeffne==="function"){ oeffne("demo-p1"); go({v:"saeule",si:0}); } },ziel:".ev-lpu, #app .narrow",t:"Die Ladestation",x:"Alle Abschnitte auf einer Seite – der Punkt zeigt den Stand.",d:["Grün erledigt, rot Mangel, grau offen","„Weiter mit …“ führt zum nächsten offenen Abschnitt"]},
+    {k:"vi-evse",tun:()=>setTimeout(()=>tourKlick('.ev-lpu [data-act="evLpAuf"]'),200),ziel:"#dlg",t:"Ein Abschnitt im Blatt",x:"Antippen öffnet den Abschnitt als Blatt – Werte eintragen, fertig.",d:["Oben rechts der Pfeil: weiter zum nächsten Abschnitt","Beim letzten wird daraus der Haken"]},
+    {k:"vi-evse",tun:()=>setTimeout(()=>tourKlick("#dlg .bl-rechts"),200),auf:true,ziel:"#dlg .bl-kopf",t:"Weiter im Blatt",x:"Der nächste Abschnitt schiebt sich herein – links oben geht es zurück.",d:["Strikt der Reihe nach – nichts wird vergessen","Ganz schließen: nach unten wischen"]},
+    {k:"vi-evse",v:"pruefungen",tun:()=>{ zu(); if(typeof oeffne==="function") oeffne("demo-p6"); setTimeout(()=>scrollTo(0,0),300); },t:"Fertiges Protokoll",x:"Wallbox Kessler – fertig, mit Unterschrift des Kunden.",d:["Unterschrift direkt auf dem iPhone, quer gedreht","PDF geht automatisch an info@"]},
+    {k:"vi-evse",v:"pruefungen",tun:zu,ziel:"#fab",t:"Neue Prüfung",x:"Plus unten: Kunde, Standort, Wallbox wählen – los geht’s.",d:["Wiederholungsprüfung: alte Prüfung lange drücken","Werte der letzten Prüfung als Vergleich"]}]);
+  const VTI={v:"vt",g:"g-k_demo-k6",id:"dh-hv"};
+  dazu("echeck",[
+    {k:"vi-vt",kap:true,t:"Gebäudetechnik – Installation",x:"Heute nur die Installation: Verteiler aufnehmen, Legende, QR-Aufkleber.",d:["Verteiler anlegen und bestücken","Legende und Beschriftungsstreifen","QR-Aufkleber: scannen statt suchen","Netzwerk und Pläne kommen später"]},
+    {k:"vi-vt",v:"anlagen",tun:zu,ziel:"#app .narrow",t:"Installation",x:"Hier die Kunden mit ihren Verteilern – zuletzt bearbeitet oben.",d:["Suchen nach Kunde, Ort oder Verteiler","Plus unten: neuer Verteiler – auch mit Elio aus einem Foto der Legende"]},
+    {k:"vi-vt",v:"anlagen",tun:()=>{ zu(); setTimeout(()=>{ if(typeof awNeuStart==="function") awNeuStart("kunden","demo-k6"); },300); },ziel:"#dlg",t:"Neuer Verteiler",x:"Der Assistent fragt eins nach dem anderen – Art, Name, Raum. Antippen, es geht sofort weiter.",d:["Neu bauen oder bestehenden Verteiler aufnehmen","Am Ende steht er fertig beim Kunden"]},
+    {k:"vi-vt",auf:true,ziel:'#dlg .aw-hero, #dlg [data-act="veStart"], #dlg',t:"Mit Elio aus Fotos",x:"Bestehenden Verteiler aufnehmen: Fotos vom Schrank, vom Typenschild und von der alten Legende – Elio legt alles an.",d:["Elio liest Geräte und Stromkreise aus den Fotos","Fragt nach, wenn etwas unklar ist","Sonderfunktion – braucht einen eigenen Zugang"]},
+    {k:"vi-vt",vor:()=>({...VTI,tab:"info"}),tun:zu,ziel:".vu-kopf, #app .narrow",t:"Ein Verteiler",x:"Der Zählerschrank im Haus Kessler – hier landet man auch nach dem Scannen.",d:["Wem gehört die Anlage – anrufen, Route, Kunde","Prüfstand und was drinsteckt","Oben die Reiter: Verteiler, Stromkreise, Material, Abschluss"]},
+    {k:"vi-vt",vor:()=>({...VTI,tab:"sk"}),ziel:"#app .narrow",t:"Stromkreise",x:"Die Legende: jeder Stromkreis unter seinem RCD – Bezeichnung, Absicherung, Platz.",d:["Antippen ändert Bezeichnung, Absicherung, Pole","Liste einfügen: abtippen oder diktieren","Oder Foto der alten Legende – Elio liest sie ein"]},
+    {k:"vi-vt",vor:()=>({...VTI,tab:"uv"}),ziel:"#app .narrow",t:"Das Gehäuse",x:"Der Schrank selbst – die Geräte stehen an ihrem Platz.",d:["Hersteller, Reihen und Maße aus dem Katalog","Fotos vom Verteiler hängen hier mit dran"]},
+    {k:"vi-vt",vor:()=>({...VTI,tab:"ab"}),ziel:".qr-karte, #app .narrow",t:"QR-Aufkleber",x:"An jeden Verteiler kommt ein Irrgang-Aufkleber.",d:["Vom Bogen aufkleben und einmal scannen – zugeordnet","Fremde sehen nur Kontakt und Störungshilfe"]},
+    {k:"vi-vt",v:"anlagen",tun:zu,qr:"KS7HV2",ziel:"#app .narrow",t:"Jetzt live: scannen",x:"Ich scanne den Aufkleber hier auf der Tafel mit meinem iPhone – das iPhone daneben öffnet den Verteiler.",d:["Fernbedienung › „QR scannen“","Kein Suchen nach Kunde und Adresse"]},
+    {k:"vi-vt",vor:()=>({...VTI,tab:"info"}),ziel:".vu-kopf, #app .narrow",t:"Da ist er",x:"Gescannt – direkt der richtige Verteiler, mit allem was dazugehört.",d:["Vor Ort die schnellste Abkürzung","Neuer Aufkleber: die App fragt, wo er klebt"]},
+    {k:"vi-vt",vor:()=>({...VTI,tab:"ab"}),ziel:".leg-eti-k, #app .narrow",t:"Beschriftung",x:"Die Beschriftungsstreifen kommen direkt aus den Stromkreisen.",d:["Für den Brother P-touch – je Reihe ein Streifen","Nichts mehr von Hand abtippen"]},
+    {k:"vi-vt",vor:()=>({...VTI,tab:"ab"}),ziel:".leg-ab-k, #app .narrow",t:"Abschließen und PDF",x:"Zum Schluss „Abschließen“ – die Legende kommt als PDF beim Kunden in die Bibliothek.",d:["Mit E-CHECK-Plakette und nächstem Prüftermin","Danach gesperrt – wieder öffnen geht jederzeit"]},
+    {k:"vi-ipad",kap:true,t:"Am iPad",x:"Dieselbe App – mehr Platz. Gut für den Verteiler vor Ort oder im Büro.",d:["Alles wie am iPhone","Schrank und Legende nebeneinander"]},
+    {k:"vi-ipad",vor:()=>({...VTI,tab:"uv"}),ziel:"#app .narrow, #app",t:"Verteiler am iPad",x:"Der Schrank groß – Geräte antippen und bearbeiten.",d:["Seitenbereich rechts zum Bearbeiten","Querformat geht auch"]},
+    {k:"vi-ipad",vor:()=>({...VTI,tab:"sk"}),ziel:"#app .narrow, #app",t:"Stromkreise am iPad",x:"Die Legende mit allen Spalten auf einen Blick.",d:["Nach Reihen, nach FI oder wie im Verteiler"]}]);
+  dazu("uebersicht",[{k:"vi-pc",kap:true,t:"Am PC – fürs Büro",x:"Dieselben Daten am großen Bildschirm – zum Planen, Prüfen und Abrechnen.",d:["Übersicht: Aufträge, Kalender, Kunden","Gebäudetechnik: Verteiler und Legenden","EVSE: Protokolle und fällige Prüfungen"]},
+    ...kap("vi-pc","uebersicht","einstieg",["Die Bereiche","Die Startseite","Prüfungen und Fristen"])]);
+  dazu("echeck",[{...(TOURS.echeck.find(x=>x.k==="v-verteiler"&&x.t==="Ein Verteiler")||{}),k:"vi-pc2"},{...(TOURS.echeck.find(x=>x.k==="v-verteiler"&&x.t==="Stromkreise")||{}),k:"vi-pc2"},{...(TOURS.echeck.find(x=>x.k==="v-verteiler"&&x.t==="Abschließen und PDF")||{}),k:"vi-pc2"}].filter(x=>x.t));
+  dazu("evse",[...kap("vi-pc3","evse","evse",["Prüfungen","Fällige Prüfungen","Protokolle"]),
+    {k:"vi-ende",kap:true,t:"Was noch kommt",x:"Vieles ist schon gebaut, kommt aber erst Schritt für Schritt dazu.",d:["Baustelle: Übergaben, Material, Notizen","Netzwerk und KNX in Gebäudetechnik","Verteilerpläne als kompletter Plansatz (wie hagercad)","Elio für alle"]},
+    {k:"vi-ende",kap:true,t:"Und jetzt?",x:"Ausprobieren – und sagen, was fehlt oder stört.",d:["Heute: Apps aufs iPhone holen und einmal anmelden","Bei der nächsten Wallbox-Prüfung EVSE benutzen","Beim nächsten Verteiler die Legende in der App machen","Ideen und Fehler: Einstellungen › „Wünsche und Feedback“"]}]);
   KAPITEL.unshift(
-    {k:"v-start",kurs:"vorstellung",app:"uebersicht",t:"Die Apps im Überblick",s:"Aufbau, Startseite, Kunde"},
-    {k:"v-konto",kurs:"vorstellung",app:"uebersicht",t:"Einrichten",s:"Installieren, anmelden, Profil und Einstellungen"},
-    {k:"v-verteiler",kurs:"vorstellung",app:"echeck",t:"Verteiler",s:"Anlegen, Liste einfügen, Stromkreise, QR-Aufkleber, Beschriftung, PDF"},
-    {k:"v-evse",kurs:"vorstellung",app:"evse",t:"Wallbox-Prüfung",s:"Prüfen, messen, Protokoll"},
-    {k:"v-ende",kurs:"vorstellung",app:"evse",t:"Ausblick",s:"Was noch kommt, wie es weitergeht"});
-  KURSE.unshift({k:"vorstellung",t:"Vorstellung 05.01.2027",s:"Übersicht, Einrichten, Verteiler und Wallbox-Prüfung – rund 30 Schritte"});
+    {k:"vi-start",kurs:"vorstellung",app:"uebersicht",geraet:"handy",t:"Die Apps am iPhone",s:"Einrichten, Startseite, Dock, Kontakte, Aufträge"},
+    {k:"vi-blatt",kurs:"vorstellung",app:"uebersicht",geraet:"handy",t:"So funktionieren Blätter",s:"X, Haken, Seiten, Zurück, Wischen"},
+    {k:"vi-einst",kurs:"vorstellung",app:"uebersicht",geraet:"handy",t:"Einstellungen",s:"Hell/Dunkel, Textgröße, Haptik"},
+    {k:"vi-elio",kurs:"vorstellung",app:"uebersicht",geraet:"handy",t:"Elio",s:"Sonderfunktion – noch nicht bei allen"},
+    {k:"vi-evse",kurs:"vorstellung",app:"evse",geraet:"handy",t:"Wallbox-Prüfung",s:"Prüfung, Ladestation, Blätter, Protokoll"},
+    {k:"vi-vt",kurs:"vorstellung",app:"echeck",geraet:"handy",t:"Gebäudetechnik – Installation",s:"Verteiler, Legende, QR-Aufkleber live scannen"},
+    {k:"vi-ipad",kurs:"vorstellung",app:"echeck",geraet:"ipad",t:"Am iPad",s:"Verteiler und Legende groß"},
+    {k:"vi-pc",kurs:"vorstellung",app:"uebersicht",t:"Am PC: Übersicht",s:"Bereiche, Startseite, Fristen"},
+    {k:"vi-pc2",kurs:"vorstellung",app:"echeck",t:"Am PC: Verteiler",s:"Verteiler, Stromkreise, PDF"},
+    {k:"vi-pc3",kurs:"vorstellung",app:"evse",t:"Am PC: EVSE",s:"Prüfungen, Fällige, Protokolle"},
+    {k:"vi-ende",kurs:"vorstellung",app:"evse",t:"Ausblick",s:"Was noch kommt, wie es weitergeht"});
+  KURSE.unshift({k:"vorstellung",t:"Vorstellung 05.01.2027",s:"iPhone zuerst: Bedienung, Einstellungen, Elio, EVSE, Verteiler mit QR live – dann iPad und PC"});
 })();
 
 let TOUR=null;
@@ -219,7 +295,11 @@ let TOUR=null;
 window.VF={kapitel:()=>KAPITEL.map(x=>({...x})),kurse:()=>KURSE.map(x=>({...x})),kurs:k=>tourKurs(k),starte:k=>tourKapitel(k),ende:()=>{ if(TOUR) tourEnde(); },laeuft:()=>!!TOUR,
   gehe:n=>{ try{ if(typeof closeOverlays==="function") closeOverlays(); go(n); scrollTo(0,0); }catch(e){} },
   demoWeg:()=>{ try{ if(typeof demoSchalten==="function") demoSchalten(); }catch(e){} },
-  schritt:d=>{ if(TOUR) tourSchritt(d); },pause:an=>{ if(TOUR) tourPause(typeof an==="boolean"?an:!TOUR.pause); },
+  schritt:d=>{ if(TOUR) tourSchritt(d); },
+  /* QR live von der Fernbedienung (Max 18.12.2026): Aufkleber öffnen wie nach einem Scan, die Präsentation geht einen Schritt weiter */
+  scan:t=>{ try{ const c=typeof scNorm==="function"?scNorm(t):null; if(!c){ if(typeof toast==="function") toast("Kein Irrgang-Aufkleber erkannt"); return; } if(typeof closeOverlays==="function") closeOverlays();
+    if(typeof toast==="function") toast("Gescannt: "+c.replace(/^(.{3})/,"$1 ")); if(typeof navHaptik==="function") navHaptik();
+    setTimeout(()=>{ if(TOUR&&TOURS[TOUR.app]&&TOURS[TOUR.app][TOUR.i]&&TOURS[TOUR.app][TOUR.i].qr) tourSchritt(1); else if(typeof qrOeffnen==="function") qrOeffnen(c); else if(typeof appSprung==="function") appSprung(`../echeck/#qr=${encodeURIComponent(c)}`); },700); }catch(e){} },pause:an=>{ if(TOUR) tourPause(typeof an==="boolean"?an:!TOUR.pause); },
   fern:an=>{ try{ if(an) sessionStorage.setItem("irrgang_vf_fern","1"); else sessionStorage.removeItem("irrgang_vf_fern"); }catch(e){} document.getElementById("tourBox")?.classList.toggle("fern",!!an); }};
 const tourFernAn=()=>{ try{ return sessionStorage.getItem("irrgang_vf_fern")==="1"; }catch(e){ return false; } };
 const kapVon=k=>KAPITEL.find(x=>x.k===k)||null;
@@ -313,7 +393,7 @@ async function tourZeig2(){ if(!TOUR) return; const L=TOURS[TOUR.app], s=L[TOUR.
 function tourMelden(s){ try{ if(window.parent===window||!TOUR) return; s=s||TOURS[TOUR.app][TOUR.i]; const n=typeof nav!=="undefined"?JSON.parse(JSON.stringify(nav)):null;
   const k=TOUR.kap||s.k||null, K=k?kapSchritte(TOUR.app,k):null, j=K?K.findIndex(x=>x.i===TOUR.i)+1:TOUR.i+1, kn=KAPITEL.findIndex(x=>x.k===k);
   const kurs=kursVon(k), kursT=(KURSE.find(c=>c.k===kurs)||{}).t||"";
-  window.parent.postMessage({irrTour:{app:TOUR.app,i:TOUR.i,kap:k,kurs,kursT,t:s.t,x:s.x||"",d:s.d||[],j,n:K?K.length:TOURS[TOUR.app].length,kapT:(kapVon(k)||{}).t||"",kapNr:kn+1,pause:!!TOUR.pause,nav:n,rolle:TOUR_ROLLE,prog:!!s.prog}},location.origin); }catch(e){} }
+  window.parent.postMessage({irrTour:{app:TOUR.app,i:TOUR.i,kap:k,kurs,kursT,t:s.t,x:s.x||"",d:s.d||[],j,n:K?K.length:TOURS[TOUR.app].length,kapT:(kapVon(k)||{}).t||"",kapNr:kn+1,pause:!!TOUR.pause,nav:n,rolle:TOUR_ROLLE,prog:!!s.prog,qr:s.qr||""}},location.origin); }catch(e){} }
 /* Platz für die Karte: rechts, links, unten, oben – sonst unten in die Ecke über das Ziel */
 function tourPlatz(x,y,w,h,bw,bh,W,H){ const g=20, rand=16, c=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
   const opt=[["r",W-(x+w)-g-rand>=bw,()=>({left:x+w+g,top:c(y+h/2-bh/2,rand,H-bh-rand)})],["l",x-g-rand>=bw,()=>({left:x-g-bw,top:c(y+h/2-bh/2,rand,H-bh-rand)})],

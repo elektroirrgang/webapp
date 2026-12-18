@@ -377,6 +377,7 @@ body.gesperrt #sperre{display:block}
 .ext-karte p{margin:0;font-size:20px;line-height:1.45;color:#4A4D55}
 .ext-karte ul{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:9px}.ext-karte li{position:relative;padding-left:24px;font-size:18px;line-height:1.4}
 .ext-karte li::before{content:"";position:absolute;left:4px;top:.5em;width:9px;height:9px;border-radius:3px;background:#C8102E}
+.ext-qr{display:flex;align-items:center;gap:16px;margin:18px 0 0;padding:14px;border-radius:20px;background:#fff}.ext-qrc{flex:none;width:132px;height:132px}.ext-qrc svg{width:100%;height:100%;display:block}.ext-qr b{display:block;font-size:17px}.ext-qr span{display:block;font-size:22px;font-weight:800;letter-spacing:.12em;margin:4px 0}.ext-qr small{display:block;font-size:13px;color:#4A4D55}
 .ext-bar{height:6px;border-radius:3px;background:#E3E4E8;margin:20px 0 0;overflow:hidden}.ext-bar i{display:block;height:100%;background:#C8102E;border-radius:3px}
 .ext-f{display:flex;gap:10px;margin-top:16px}.ext-f button{height:56px;padding:0 22px;border-radius:28px;background:#E8E9ED;color:#1F1F22;font-size:17px;font-weight:700}.ext-f .w{margin-left:auto;background:#C8102E;color:#fff}
 body.fern .ext-f{display:none}
@@ -777,6 +778,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function extMalen(){ var EK=$("extKarte"), m=LETZT, an=extAn(); if(!EK) return; if(EK.hidden===an) aufteilen(); if(!an) return;
     EK.innerHTML='<div class="ext-k"><span class="ext-app">'+(m.rolle==="ipad"?"iPad":"Handy")+(m.kapT?" · "+ESC(m.kapT):"")+'</span><span class="ext-n">'+(m.j||"")+' / '+(m.n||"")+'</span></div>'
       +'<h3>'+ESC(m.t)+'</h3>'+(m.x?'<p>'+ESC(m.x)+'</p>':"")+((m.d||[]).length?'<ul>'+m.d.map(function(x){ return '<li>'+ESC(x)+'</li>'; }).join("")+'</ul>':"")
+      /* Schritt mit QR-Aufkleber (Max 18.12.2026): Max scannt ihn live mit seinem iPhone (Fernbedienung › QR scannen), das Gerät auf der Tafel öffnet den Verteiler */
+      +(m.qr?'<div class="ext-qr"><div class="ext-qrc">'+qr(location.origin+"/q/#"+m.qr)+'</div><div><b>Irrgang-Aufkleber</b><span>'+ESC(m.qr.replace(/^(.{3})/,"$1 "))+'</span><small>Mit der Fernbedienung › „QR scannen“</small></div></div>':"")
       +'<div class="ext-bar"><i style="width:'+Math.round((m.j||0)/(m.n||1)*100)+'%"></i></div>'
       +'<div class="ext-f">'+((m.j||0)>1?'<button data-ext="-1">Zurück</button>':"")+'<button class="w" data-ext="1">Weiter</button></div>'; }
   /* Meldungen der Präsentation (aus jedem Rahmen): Kapitel oben anzeigen, Karte neben dem Gerät, beim PC Handy und iPad mitnehmen */
@@ -854,7 +857,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     document.body.classList.remove("fern"); try{ var w=hw(); if(w&&w.VF) w.VF.fern(false); }catch(e){} aufteilen(); }
   /* Stand an die Fernbedienung: Schritt, Kapitel, Ansicht, Größe, Geräte */
   function fernStand(sofort){ if(!FERN.weg) return; clearTimeout(FERN.zT); FERN.zT=setTimeout(function(){ var m=LETZT, laeuft=false; try{ laeuft=!!(TOURW&&TOURW.VF&&TOURW.VF.laeuft()); }catch(e){}
-    var z={at:Date.now(),laeuft:laeuft&&!!m,kap:m&&m.kap||AKT,kapNr:m&&m.kapNr,pause:!!(m&&m.pause),schritt:m?{t:m.t,x:m.x,d:m.d,j:m.j,n:m.n,kapT:m.kapT,rolle:m.rolle}:null,kapitel:KAP.map(function(x){ return {k:x.k,t:x.t,geraet:x.geraet||"",kurs:x.kurs||""}; }),kurse:KURSE_V,verg:vfVerg(),ans:ANS,verh:VERH,appz:APPZ,sperre:SPERRE,
+    var z={at:Date.now(),laeuft:laeuft&&!!m,kap:m&&m.kap||AKT,kapNr:m&&m.kapNr,pause:!!(m&&m.pause),schritt:m?{t:m.t,x:m.x,d:m.d,j:m.j,n:m.n,kapT:m.kapT,rolle:m.rolle,qr:m.qr||""}:null,kapitel:KAP.map(function(x){ return {k:x.k,t:x.t,geraet:x.geraet||"",kurs:x.kurs||""}; }),kurse:KURSE_V,verg:vfVerg(),ans:ANS,verh:VERH,appz:APPZ,sperre:SPERRE,
       geraete:{pc:{app:GER.pc.app},handy:{app:GER.handy.app,mit:GER.handy.mit,typ:GER.handy.typ},ipad:{app:GER.ipad.app,mit:GER.ipad.mit,quer:!!GER.ipad.quer}}};
     if(FERN.weg==="direkt"&&FERN.dc&&FERN.dc.readyState==="open"){ try{ FERN.dc.send(JSON.stringify(z)); }catch(e){} }
     else if(FERN.weg==="datei"){ var D=datei(); if(D) D.schreiben("vf-"+FERN.code+"-z.json",z).catch(function(){}); } },sofort?0:FERN.weg==="datei"?700:120); }
@@ -866,6 +869,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if(c.c==="hallo"){ fernStand(true); return; } if(c.c==="tschuess"){ FERN.weg=""; fernWeg(); return; } if(c.c==="neu"){ fernStand(true); direktNeu(); return; }
     if(c.c==="weiter"||c.c==="zurueck"){ if(V&&V.laeuft()) V.schritt(c.c==="weiter"?1:-1); else if(c.c==="weiter") kapStarten(AKT||(KAP[0]&&KAP[0].k)||"einstieg"); }
     else if(c.c==="pause"){ if(V) V.pause(!!c.an); }
+    /* QR live (Max 18.12.2026): Max scannt mit seinem iPhone, das Gerät der laufenden Präsentation (sonst Handy) öffnet den Aufkleber */
+    else if(c.c==="scan"&&c.t){ var SW=null; try{ SW=TOURW&&TOURW.VF&&TOURW.VF.scan?TOURW:["handy","ipad","pc"].map(fw).filter(function(w){ return w&&w.VF&&w.VF.scan; })[0]; }catch(e){} if(SW) SW.VF.scan(c.t); else hinweis("Kein Gerät für den Scan bereit"); }
     else if(c.c==="kap") kapStarten(c.k);
     else if(c.c==="kurs") kursStarten(c.k);
     else if(c.c==="ans"&&ZEIG[c.a]) ansSetz(c.a);
