@@ -397,3 +397,4 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - 1.97.630: Umgebung beim Kunden – In der Nähe (Blatt/ausklappbar), weite Suche, runde Symbole, Karten offline (Max 18.12.2026).
 - 1.97.631: Karte am iPhone sichtbar und bedienbar, Knöpfe im Blatt, Kopf springt bei Blättern nicht mehr (Max 18.12.2026).
 - 1.97.632: Blätter am iPhone oben 10 px unter der Statusleiste statt 44 (Max 18.12.2026).
+- 1.97.633 (18.12.2026): Irrgang-Blätter am iPhone an Apple angeglichen (Ränder 20 px, kein Griff bei vollen Blättern, Apple-Farben hell/dunkel).
