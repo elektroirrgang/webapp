@@ -7,6 +7,7 @@ PFLICHT bei JEDER Auslieferung (tools/build.py bricht sonst ab): oben eine Zeile
 - Nach größeren Umbauten über mehrere Versionen: eine zusammenfassende Zeile, keine Einzelschritte.
 Keine Entwickler-Details (Dateinamen, Funktionsnamen). Format: `- Version · Datum · Titel | Erklärung in ein, zwei Sätzen` (Erklärung erscheint beim Antippen)
 
+- 1.97.674 · 18.12.2026 · Behoben: Reihen je Feld gezählt | Unter Stromkreise zählt jedes Verteiler- und Zählerfeld seine Reihen wieder ab 1, mit dem Feld als Überschrift darüber. Die Reihe über dem Zähler heißt jetzt „Reihe 1“ im Zählerfeld statt „Reihe 4“.
 - 1.97.673 · 18.12.2026 · Behoben: Lange Texte abgeschnitten | Behoben: In der Prüfung am iPhone waren lange Texte (z. B. Funktionsprüfung im Abschluss) abgeschnitten. Die Felder wachsen jetzt mit dem ganzen Text
 - 1.97.672 · 18.12.2026 · Foto-Ansicht und Markieren in Schwarz | In der großen Foto-Ansicht liegen Kopf und Knöpfe mit weichem Übergang über dem Foto, die Knöpfe sitzen tiefer, Ersetzen hat ein eigenes Symbol. Markieren bleibt schwarz wie bei Apple: X zum Abbrechen links, Haken rechts, Werkzeuge unten
 - 1.97.671 · 18.12.2026 · Präsentation „Vorstellung 05.01.2027“ | Neuer kurzer Kurs im Präsentationsmodus: Übersicht, Einrichten, Verteiler und Wallbox-Prüfung, am Ende ein Ausblick.
