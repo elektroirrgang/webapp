@@ -497,7 +497,8 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.clo
   if(a==="pdSeite"){ PD_LIMIT={}; query=""; go({v:"produkte"}); scrollTo(0,0); return; }
   if(a==="pdAuf"&&typeof blattStapelAn==="function"&&blattStapelAn()){ const p=pdVon(b.dataset.id); if(p) blattSeite(p.name,()=>`<div class="pd-blatt">${produktView(p)}</div>`); return; }   /* im Produkte-Blatt weiter im Blatt */
   if(a==="pdBlSort"){ pdBlSort(b.dataset.ber); return; }
-  if(a==="pdBlGr"){ const be=b.dataset.ber, g=b.dataset.g; blattSeite(g,()=>pdBlListe(pdAlle({bereich:be}).filter(p=>pdObergruppe(p,be)===g))); return; }
+  if(a==="pdBlGr"){ const be=b.dataset.ber, g=b.dataset.g; PD_BL_H=""; blattSeite(g,()=>`<div class="pdbl" data-ber="${esc(be)}" data-g="${esc(g)}"><div class="pdbl-res">${pdBlKacheln(pdAlle({bereich:be}).filter(p=>pdObergruppe(p,be)===g))}</div></div>`); return; }
+  if(a==="pdBlH"){ PD_BL_H=b.dataset.h||""; const w=b.closest(".pdbl"), r=w&&w.querySelector(".pdbl-res"); if(r){ const be=w.dataset.ber, g=w.dataset.g, q=w.querySelector(".pdbl-q"); r.innerHTML=pdBlKacheln(pdBlFilter(be,g,q?q.value:"")); } return; }
   if(a==="pdAuf"&&pdIos()){ pdBlatt(b.dataset.id); return; }   /* iPhone: Produkt als Irrgang-Blatt (Max 17.12.2026) */
   if(a==="pdAuf"){ if(typeof closeOverlays==="function") closeOverlays(); go({v:"produkt",id:b.dataset.id,von:{...nav}}); scrollTo(0,0); return; }
   if(a==="pdKopier"){ const v=b.dataset.v; try{ navigator.clipboard.writeText(v).then(()=>toast(`${v} kopiert`),()=>toast(v)); }catch(x){ toast(v); } return; }
@@ -544,11 +545,22 @@ function pdBlS0(){ const R=pdBerReihe();
   return `<div class="fg1 ios-form pdbl"><p class="sup ios-k">Sortimente</p>${inhalt}</div>`; }
 function pdBlSort(b){ blattSeite(PD_SORTIMENT[b]||b,()=>{ const L=pdAlle({bereich:b});
   const such=`<div class="search pdbl-such">${icon("search")}<input type="search" class="pdbl-q" data-ber="${esc(b)}" placeholder="In ${esc(PD_SORTIMENT[b]||b)} suchen" autocomplete="off"></div>`;
-  if(!PD_GR_K[b]) return `<div class="pdbl">${such}<div class="pdbl-res">${pdBlListe(L,true)}</div></div>`;
+  if(!PD_GR_K[b]){ PD_BL_H=""; return `<div class="pdbl" data-ber="${esc(b)}">${such}<div class="pdbl-res">${pdBlKacheln(L)}</div></div>`; }
   const G=new Map(); L.forEach(p=>{ const g=pdObergruppe(p,b)||"Sonstiges"; G.set(g,(G.get(g)||0)+1); });
   return `<div class="pdbl">${such}<div class="pdbl-res"><div class="fg1 ios-form"><p class="sup ios-k">Gruppen</p><div class="ev-gr">${[...G].sort((x,y)=>y[1]-x[1]).map(([g,n])=>`<div class="vh-r" data-act="pdBlGr" data-ber="${esc(b)}" data-g="${esc(g)}" role="button" tabindex="0"><span class="vh-t"><b>${esc(g)}</b></span><span class="vh-z">${n.toLocaleString("de-DE")}</span>${icon("chev")}</div>`).join("")}</div></div></div></div>`; }); }
 function pdBlListe(L,ohneHuelle){ const h=L.length?`<div class="list pd-l pdbl-l">${L.slice(0,200).map(p=>pdZeile(p)).join("")}</div>${L.length>200?`<p class="meta">Die ersten 200 von ${L.length.toLocaleString("de-DE")} – mit der Suche eingrenzen.</p>`:""}`:`<p class="meta">Nichts gefunden.</p>`;
   return ohneHuelle?h:`<div class="pdbl">${h}</div>`; }
+/* Produkte eines Sortiments im Blatt (Max 18.12.2026: „nicht nach Hersteller sortierbar, Bilder katastrophal“):
+   Hersteller als wischbare Pillen zum Eingrenzen, darunter je Hersteller ein Abschnitt mit großen Kacheln (Bild oben) wie auf der Produkte-Seite */
+let PD_BL_H="";
+function pdBlFilter(b,g,qq){ const q=suNorm(String(qq||"").trim()), W=q?q.split(/\s+/):[];
+  return pdAlle({bereich:b}).filter(p=>(!g||pdObergruppe(p,b)===g)&&(!W.length||(t=>W.every(w=>t.includes(w)))(suNorm([p.name,p.h,p.nr,p.serie].filter(Boolean).join(" "))))); }
+function pdBlKacheln(L){ const H=new Map(); L.forEach(p=>{ const h=p.h||"Ohne Hersteller"; if(!H.has(h)) H.set(h,[]); H.get(h).push(p); });
+  const hs=[...H.keys()].sort((a,b)=>a.localeCompare(b,"de")); if(PD_BL_H&&!H.has(PD_BL_H)) PD_BL_H="";
+  const chips=hs.length>1?`<div class="chips pdbl-chips"><button type="button" class="chip" data-act="pdBlH" data-h="" aria-pressed="${!PD_BL_H}">Alle ${L.length}</button>${hs.map(h=>`<button type="button" class="chip" data-act="pdBlH" data-h="${esc(h)}" aria-pressed="${PD_BL_H===h}">${esc(h)} ${H.get(h).length}</button>`).join("")}</div>`:"";
+  if(!L.length) return `<p class="meta">Nichts gefunden.</p>`;
+  const nm=(a,b)=>a.name.localeCompare(b.name,"de",{numeric:true});
+  return chips+(PD_BL_H?[PD_BL_H]:hs).map(h=>`<p class="sup ios-k pdbl-hk">${esc(h)} · ${H.get(h).length}</p><div class="katgrid pdbl-grid">${H.get(h).sort(nm).map(pdKachel).join("")}</div>`).join(""); }
 document.addEventListener("input",e=>{ const i=e.target.closest&&e.target.closest(".pdbl-q"); if(!i) return; const b=i.dataset.ber, q=suNorm(i.value.trim()), r=i.closest(".pdbl").querySelector(".pdbl-res"); if(!r) return;
   if(!q){ const S=BL_ST[BL_ST.length-1]; const tmp=document.createElement("div"); tmp.innerHTML=S.f(); const nr=tmp.querySelector(".pdbl-res"); if(nr) r.innerHTML=nr.innerHTML; return; }
-  const W=q.split(/\s+/); r.innerHTML=pdBlListe(pdAlle({bereich:b}).filter(p=>{ const t=suNorm([p.name,p.h,p.nr,p.serie].filter(Boolean).join(" ")); return W.every(w=>t.includes(w)); }),true); });
+  r.innerHTML=pdBlKacheln(pdBlFilter(b,"",i.value)); });
