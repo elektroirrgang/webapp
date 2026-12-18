@@ -27,7 +27,7 @@ const gkClone=v=>JSON.parse(JSON.stringify(v));
 const gkZahl=n=>Number(n.toFixed(2)).toLocaleString("de-DE");
 const gkURL=a=>{ const u=new URL(GK_ROOT+a.file,location.href).href; return typeof bspSrc==="function"?bspSrc(u):u; };
 const gkSuch=v=>String(v||"").toLocaleLowerCase("de").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-function gkFilter(items,q,manufacturer,category){ const words=gkSuch(q).split(/\s+/).filter(Boolean);return items.filter(a=>(!manufacturer||a.manufacturer===manufacturer)&&(!category||a.category===category)&&words.every(w=>gkSuch([a.manufacturer,a.model,a.article,a.series,a.category,...Object.values(a.params)].join(" ")).includes(w))); }
+function gkFilter(items,q,manufacturer,category){ const words=gkSuch(q).split(/\s+/).filter(Boolean);return items.filter(a=>(!manufacturer||a.manufacturer===manufacturer)&&(!category||a.category===category)&&words.every(w=>gkSuch([a.manufacturer,a.model,a.article,a.series,a.category,typeof kfKatWort==="function"?kfKatWort(a):"",...Object.values(a.params)].join(" ")).includes(w))); }
 function gkOpen(target){ if(!legAkt()||legAkt().fertig)return; GK={target:target||null,q:"",manufacturer:"",category:"",limit:48,busy:false}; gkDialog(); }
 /* Auswahl ohne Klapplisten (1.63.0): Suche + Hersteller- und Gruppen-Chips; ausgeblendete Bauteile der Produktdatenbank fehlen,
    Suche findet auch Sonepar-/EFG-Nummern und von uns geänderte Bezeichnungen */
