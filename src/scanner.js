@@ -194,6 +194,7 @@ function scOeffnen(opt){ if(SC) scZu(); opt=opt||{}; if(typeof tipWeg==="functio
     const runde=async()=>{ if(cam.aus||cam.liveAus) return; if(!cam.pause&&vid.readyState>=2){ let t=""; rd++; if(rd%5===0) dunkelPruefen();
         try{ if(det){ const r=await det.detect(rd%3?mitte():vid); t=r[0]&&r[0].rawValue||""; }
           else { mitte(); const r=jq(cx.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height,{inversionAttempts:rd%4?"dontInvert":"attemptBoth"}); t=r&&r.data||""; } }catch(e){}
+        if(t&&typeof vffScanTafel==="function"&&vffScanTafel(t)) return;
         if(t&&(scKxLink(t)||(typeof scVfLink==="function"&&scVfLink(t)))) return;
         if(t){ const c=scNorm(t); if(c) scTreffer(c,t); else if(t!==zuletzt){ zuletzt=t; hin("Das ist kein Irrgang-Aufkleber"); setTimeout(()=>{ if(SC===cam&&!cam.pause) hin("Aufkleber in den Rahmen halten"); },1800); } } }
       setTimeout(runde,det?120:180); };

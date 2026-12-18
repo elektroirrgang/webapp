@@ -104,6 +104,12 @@
     return {text:antwort,quellen:tr.map(a=>({id:a.id,titel:a.titel,buch:a.buch}))};
   }
   /* Lokale Demo-Antwort (Modell „Test-KI") – nur zum Ausprobieren der Darstellung, keine echte KI */
+  /* Beispielantworten für die Vorführung (nur im Rahmen der Tafel, ohne Schlüssel) */
+  const ELIO_VF=/^vf-/.test(String(window.name||""));
+  const ELIO_VF_TXT=[[/verteiler/i,`So legst du einen neuen Verteiler an:\n\n1. In **Gebäudetechnik** unten aufs **Plus** – oder beim Kunden unter „Verteiler“.\n2. Bezeichnung wählen, z. B. **HV** oder **UV EG**, und den Raum.\n3. Stromkreise eintragen: abtippen, diktieren – oder ein **Foto der alten Legende** anhängen, dann lese ich sie ein.\n4. QR-Aufkleber aufkleben und einmal scannen – fertig zugeordnet.\n\n:::box Tipp\nVor dem Abschließen die Stromkreise kurz prüfen – die Legende geht als PDF zum Kunden.\n:::`],
+    [/wallbox|ladestation|evse|mess/i,`Bei der Wallbox-Prüfung in **EVSE** führt dich die App der Reihe nach durch:\n\n• **Sichtprüfung** – Gerät, Leitung, Schutzeinrichtungen\n• **Schutzleiter** und **Isolationswiderstand**\n• **Schleifenimpedanz** bzw. Abschaltbedingung\n• **RCD** – Auslösezeit und -strom, auch die DC-Erkennung\n• **Funktionsprüfung** mit dem Ladesimulator\n\nJeder Wert hat seinen Sollwert: **grün** in Ordnung, **rot** ist ein Mangel.\n\n:::box Hinweis\nBei Unklarheiten zu Grenzwerten: Rücksprache mit dem Meister.\n:::`]];
+  const elioVfText=f=>{ const t=ELIO_VF_TXT.find(x=>x[0].test(String(f||""))); return t?t[1]:elioDemoText(f); };
+  if(ELIO_VF){ window.__elioVf=f=>{ try{ elioAuf(); }catch(e){} let n=0; const los=()=>{ if((ELIO.denkt||ELIO.streamt)&&n++<40){ setTimeout(los,250); return; } try{ elioSenden(f); }catch(e){} }; setTimeout(los,700); }; window.__elioVfZu=()=>{ try{ elioZu(); }catch(e){} }; }
   function elioDemoText(f){ const frage=String(f||"").trim();
     return `Klar – hier eine **Demo-Antwort** der Test-KI (nur zum Ausprobieren, noch keine echte KI).\n\n`+
       `Zu deiner Frage „${frage||"…"}" würde eine echte Antwort etwa so aussehen:\n\n`+
@@ -721,6 +727,8 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       if(m.fehler) elioDotFehler(); else if(m.aktion||(m.ausgaben&&m.ausgaben.length)) elioDotAha();   /* Aha nur bei echtem Ergebnis (Verteiler angelegt, Ausgabe erstellt) */
       if(m.fehler){ elioDotSag("Hat nicht geklappt",2600); ELIO.verlauf.push(m); elioBody(); elioRunter(); elioSichern(); return; }
       m.streaming=true; m.voll=m.text; m.text=""; ELIO.streamt=true; ELIO.verlauf.push(m); elioBody(); elioRunter(); elioStream(m); elioSichern(); elioDotSetz(); };
+    /* Vorführung an der Tafel (Max 18.12.2026): mit Claude-Schlüssel echt, sonst vorbereitete Beispielantworten */
+    if(ELIO_VF&&!(ELIO.modell==="claude"&&elioClaudeKey())){ const tr=elioSuche(txt); setTimeout(()=>fertig({von:"elio",text:elioVfText(txt),quellen:tr.slice(0,2).map(a=>({id:a.id,titel:a.titel,buch:a.buch}))}),1400); return; }
     if(ELIO.modell==="claude"||ELIO.modell==="lokal"){ ELIO._schritt="";
       if(ELIO.modell==="claude"&&!elioClaudeKey()){ elioKeyDialog(); fertig({von:"elio",fehler:true,text:"Bitte zuerst deinen Claude-Key hinterlegen – im Modell-Menü über das Schlüsselsymbol neben „Claude“."}); return; }
       elioClaudeAntwort(txt,bld,dat).then(r=>{ if(r.reaktion&&lauf===ELIO._laufNr){ const ich=[...ELIO.verlauf].reverse().find(x=>x.von==="ich"); if(ich) ich.reaktElio=r.reaktion; } return r; }).then(r=>{ if(r.titel&&lauf===ELIO._laufNr) ELIO._kiTitel={id:ELIO.chatId,t:r.titel}; return r; }).then(r=>fertig({von:"elio",text:r.text,weiter:r.weiter||null,quellen:r.quellen,aktion:r.aktion||null,ausgaben:r.ausgaben||null,karten:r.karten||null,schritte:r.schritte||null}))

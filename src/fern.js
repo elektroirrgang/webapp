@@ -143,7 +143,7 @@ function vffMalen(){ const b=document.getElementById("vffInhalt"); if(!b||!VFF.w
   const altBox=document.getElementById("vffNotizBox"), schreibt=altBox&&document.activeElement&&document.activeElement.id==="vffNotiz", nKey=(VFF_NTAB==="s"&&!vfNotizKey(z)?"a":VFF_NTAB)+"|"+vfNotizKey(z);
   b.innerHTML=`${VFF_SUGGEST?`<div class="vff-tipp" role="status"><span>Guter Moment für eine Pause – ${vffZeitFmt(vffZeitJetzt())} gezeigt.</span><div class="vff-tipp-f"><button type="button" class="vff-tipp-x" data-vff="spaeter">Später</button><button type="button" class="vff-tipp-j" data-vff="pause">Einfrieren</button></div></div>`:""}${z.pause?`<div class="vff-frost" role="status"><b>Eingefroren</b><span>Zeig frei an der Tafel – „Weiterzeigen“ bringt dich zum Schritt zurück.</span></div>`:""}<div class="vff-blatt" data-tab="schritt"${VFF_TAB==="schritt"?"":" hidden"}>
       <section class="vff-karte vff-schritt">${z.laeuft?`<div class="vff-kap"><span class="vff-nr">${z.kapNr||"–"}</span><span>${esc(s.kapT||"")}</span><span class="vff-z">${s.rolle==="handy"?"Handy · ":s.rolle==="ipad"?"iPad · ":""}${s.j?`${s.j} / ${s.n}`:""}</span></div>
-        <h2>${esc(s.t||"")}</h2>${s.x?`<p>${esc(s.x)}</p>`:""}${(s.d||[]).length?`<ul>${s.d.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}`
+        <h2>${esc(s.t||"")}</h2>${s.x?`<p>${esc(s.x)}</p>`:""}${(s.d||[]).length?`<ul>${s.d.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${s.qr&&typeof scOeffnen==="function"?`<button type="button" class="btn-filled vff-qrscan" data-vff="scantafel">QR scannen</button>`:""}`
         :`<h2>Keine Präsentation</h2><p>Unter „Kapitel“ eines wählen – die Tafel startet dort.</p>`}</section>
       <div id="vffNotizPlatz"></div></div>
     <div class="vff-blatt" data-tab="tafel"${VFF_TAB==="tafel"?"":" hidden"}>
@@ -165,6 +165,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(a==="zu"){ vffTrennen(); document.getElementById("vfFern")?.remove(); document.body.classList.remove("vff-an"); return; }
   if(a==="los"){ vffVerbinden(document.getElementById("vffCode")?.value); return; }
   if(a==="scan"){ if(typeof scOeffnen==="function") scOeffnen(); return; }
+  /* QR live (Max 18.12.2026): der nächste Scan geht nicht hier auf, sondern an die Tafel – dort öffnet das Gerät den Verteiler */
+  if(a==="scantafel"){ VFF.scanTafel=Date.now(); if(typeof scOeffnen==="function") scOeffnen(); return; }
   if(a==="trennen"){ vffTrennen(); vffKoppeln(); return; }
   if(a==="ende"){ vffSende({c:"ende"}); setTimeout(()=>{ vffTrennen(true); vffVergessen(); vffKoppeln("Vorführung beendet – die Tafel räumt die Beispieldaten weg."); },400); return; }
   const z=VFF.z||(VFF.z={});
@@ -187,6 +189,9 @@ document.addEventListener("input",e=>{ const el=e.target; if(!el||!el.dataset||!
   clearTimeout(VFF_SENDT); VFF_SENDT=setTimeout(()=>vffSende({c:which,v:val/100}),130); },true);
 document.addEventListener("change",e=>{ const el=e.target; if(!el||!el.dataset||!el.dataset.vffSlider) return; const which=el.dataset.vffSlider, val=+el.value; clearTimeout(VFF_SENDT); vffSende({c:which,v:val/100}); VFF_DRAG=false; vffMalen(); },true);
 document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target&&e.target.id==="vffCode"){ e.preventDefault(); vffVerbinden(e.target.value); } });
+/* Scanner (scanner.js) fragt hier zuerst: soll dieser Scan an die Tafel? */
+function vffScanTafel(t){ if(!VFF.scanTafel||Date.now()-VFF.scanTafel>120000||!VFF.weg) return false; VFF.scanTafel=0; if(typeof scZu==="function") scZu();
+  vffSende({c:"scan",t:String(t||"")}); if(typeof toast==="function") toast("An die Tafel geschickt"); return true; }
 /* Link aus dem QR-Code der Tafel: …/#vf=1234 (auch über den Scanner der App) */
 function vfLinkPruefen(){ const m=/[#&]vf=(\d{4})\b/.exec(location.hash||""); if(!m) return false; try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} setTimeout(()=>vfFernOeffnen(m[1]),900); return true; }
 function scVfLink(t){ const m=/[#&]vf=(\d{4})\b/.exec(String(t||"")); if(!m) return false; if(typeof scZu==="function") scZu(); vfFernOeffnen(m[1]); return true; }
