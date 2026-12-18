@@ -4043,7 +4043,10 @@ async function sigOpen(k){
   el.innerHTML=`<div class="sf-head"><button type="button" class="sf-r" data-sf="cancel" aria-label="Abbrechen">${icon("close")}</button><b>${k==="sigP"?"Unterschrift Prüfer":"Unterschrift Auftraggeber"}</b><button type="button" class="sf-r sf-ok" data-sf="ok" aria-label="Übernehmen">${icon("check")}</button></div>
     <div class="sf-body"><canvas></canvas><div class="sf-hint">${icon("edit")}<span>Hier mit dem Finger unterschreiben</span></div><div class="sf-line"></div>${nm?`<p class="sf-name">${esc(nm)}</p>`:""}<button type="button" class="sf-neu" data-sf="clear">Neu unterschreiben</button></div>`;
   const handy=Math.min(innerWidth,innerHeight)<600; let fs=false, lock=false;
-  if(handy){ try{ window.__querOK=true; }catch(e){}
+  /* iPhone: nie Vollbild/Drehsperre anfordern – ein Lösen der Sperre danach gibt die Hochformat-Sperre der App frei
+     (Max 18.12.2026: nach dem Unterschreiben ließ sich das Handy quer drehen). Dort wird die Seite nur gedreht gezeichnet. */
+  const iphone=/iPhone|iPod/.test(navigator.userAgent);
+  if(handy&&!iphone){ try{ window.__querOK=true; }catch(e){}
     try{ if(document.documentElement.requestFullscreen&&!document.fullscreenElement){ await document.documentElement.requestFullscreen({navigationUI:"hide"}); fs=true; } }catch(e){}
     try{ if(screen.orientation&&screen.orientation.lock){ await screen.orientation.lock("landscape"); lock=true; await new Promise(r=>setTimeout(r,350)); } }catch(e){} }
   const hg=document.createElement("div"); hg.className="sf-hg"; document.body.appendChild(hg); document.body.appendChild(el); document.body.style.overflow="hidden";
