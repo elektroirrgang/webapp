@@ -691,7 +691,7 @@ if(!HAP_IOS) document.addEventListener("click",e=>{ if(!e.isTrusted||!e.target.c
 /* iPhone/iPad: unsichtbare echte Umschalter über die Knöpfe legen */
 if(HAP_IOS){
   const st=document.createElement("style");
-  st.textContent=".hap-ue{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;touch-action:pan-x pan-y;margin:0!important;padding:0!important;opacity:.011!important;z-index:5;cursor:pointer;border-radius:inherit;clip-path:inset(0 round 999px);-webkit-tap-highlight-color:transparent}html.hap-aus .hap-ue,html.hap-aus .txt-ue{display:none!important}.txt-ue{position:absolute;left:0;right:0;top:-14px;bottom:-14px;width:100%;height:calc(100% + 28px);margin:0;opacity:.011;touch-action:none}.schalter>.hap-ue{inset:-8px!important;width:calc(100% + 16px)!important;height:calc(100% + 16px)!important}";
+  st.textContent=".hap-ue{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;touch-action:pan-x pan-y;margin:0!important;padding:0!important;opacity:0!important;z-index:5;cursor:pointer;border-radius:inherit;clip-path:inset(0 round 999px);-webkit-tap-highlight-color:transparent}html.hap-aus .hap-ue,html.hap-aus .txt-ue{display:none!important}.txt-ue{position:absolute;left:0;right:0;top:-14px;bottom:-14px;width:100%;height:calc(100% + 28px);margin:0;opacity:0;touch-action:none}.schalter>.hap-ue{inset:-8px!important;width:calc(100% + 16px)!important;height:calc(100% + 16px)!important}";
   document.head.appendChild(st);
   const alle=HAP_SEL.map(x=>x[0]).join(",");
   const legen=()=>{ document.documentElement.classList.toggle("hap-aus",!haptikAn()); if(!haptikAn()) return;
