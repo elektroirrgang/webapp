@@ -7,6 +7,7 @@ PFLICHT bei JEDER Auslieferung (tools/build.py bricht sonst ab): oben eine Zeile
 - Nach größeren Umbauten über mehrere Versionen: eine zusammenfassende Zeile, keine Einzelschritte.
 Keine Entwickler-Details (Dateinamen, Funktionsnamen). Format: `- Version · Datum · Titel | Erklärung in ein, zwei Sätzen` (Erklärung erscheint beim Antippen)
 
+- 1.97.699 · 18.12.2026 · Schupa und Hager im Katalog | 85 Geräte für Bestandsverteiler sind neu im Gerätekatalog: alte Schupa-Automaten NLS 6 (B und C, 1- und 3-polig), Schupa-FI (NFI/NPFI) und -FI/LS sowie Hager-Installationsschütze ES und die Gruppenschalter SF119/SF219. Die Bilder kommen, sobald sie hochgeladen sind. Hager-Schütze aus dem Katalog bekommen jetzt -Q, Gruppenschalter wie der SF119 -S.
 - 1.97.698 · 18.12.2026 · Behoben: Schatten beim Antippen | Beim Antippen von Knöpfen und Reglern war am iPhone ein leichter, springender Schatten zu sehen. Der ist weg.
 &697 · 18.12.2026 · Textgröße mit Ticken | Am iPhone tickt es, wenn du eine Stufe am Regler antippst oder auf das kleine bzw. große A tippst – die A gehen je eine Stufe kleiner oder größer. Der Regler rastet beim Ziehen Stufe für Stufe ein. Beim Ziehen tickt es nicht, das lässt Apple nicht zu.
 &696 · 18.12.2026 · Neuer Verteiler im echten Irrgang-Blatt | Der Assistent „Neuer Verteiler“ nutzt am iPhone jetzt dasselbe Blatt wie alle anderen: Griff, rundes X links, Titel mittig, nach unten wischen schließt; jeder Schritt schiebt sich im Blatt rein, links wird das X zum Zurück-Pfeil

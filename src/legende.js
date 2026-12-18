@@ -79,9 +79,10 @@ const legBmkArt=e=>{ if(e.art==="rcd"||e.art==="sk") return "F"; if(e.art==="kl"
   const t=`${e.schutz||""} ${e.bez||""}`; if(/schütz|schuetz|haupt\s*schalter|hauptschalter|lasttrenn|trennschalter/i.test(t)) return "Q";
   if(legIstZaehler(e)) return "P";
   if(legIstSicherung(e)) return "F";
-  { const a=e.gk&&typeof GK_MAP!=="undefined"&&GK_MAP.get(e.gk); if(a&&/^Steuern - Schuetze/.test(a.category||"")) return "Q"; if(a&&/^Steuern - /.test(a.category||"")) return "K"; }   /* Zeitschaltuhren, Relais aus dem Katalog = K (Max 18.12.2026) */   /* NEOZED, DIAZED, Sicherungen, Überspannungsschutz aus dem Katalog = Schutzgerät (Max 18.12.2026), vorher -K */   /* Zähler zeigen einen Wert an → P (Max 18.12.2026), vorher -K */
+  { const a=e.gk&&typeof GK_MAP!=="undefined"&&GK_MAP.get(e.gk)||e.mat&&typeof kfAsset==="function"&&kfAsset(e.mat); if(a&&/^Steuern - Schuetze/.test(a.category||"")) return "Q"; if(a&&/^Steuern - /.test(a.category||"")) return "K";
+    if(a&&/^Schalten - Umschalter/.test(a.category||"")) return "S"; }   /* Katalog-Schütz auch über die Artikelnummer (Hager ES …) = Q; Gruppen-/Umschalter I-0-II (Hager SF119) = S wie im Bestand „S1“ (Max 18.12.2026) */   /* Zeitschaltuhren, Relais aus dem Katalog = K (Max 18.12.2026) */   /* NEOZED, DIAZED, Sicherungen, Überspannungsschutz aus dem Katalog = Schutzgerät (Max 18.12.2026), vorher -K */   /* Zähler zeigen einen Wert an → P (Max 18.12.2026), vorher -K */
   const kb=e.mat&&typeof MAT_INFO!=="undefined"&&MAT_INFO[e.mat]&&MAT_INFO[e.mat].tech&&MAT_INFO[e.mat].tech.kb; if(kb) return kb;
-  const hand=String(e.kz||"").trim().match(/^-?([A-Z])\s?\d/); if(hand&&/[FQKTXP]/.test(hand[1])) return hand[1];
+  const hand=String(e.kz||"").trim().match(/^-?([A-Z])\s?\d/); if(hand&&/[FQKTXPS]/.test(hand[1])) return hand[1];
   return /stromsto|zeit|treppen|dämmer|relais|dimm|uhr/i.test(t)?"K":/trafo|transform|netzteil/i.test(t)?"T":"F"; };
 /* Anzeige der Nummer: volta-Bereich mit Leerzeichen „1 - 4“ (gespeichert bleibt „1-4“) – Liste, Zeichnung, PDF, Streifen (Max 27.11.2026) */
 const legKzA=k=>String(k||"").trim().replace(/^(\d+)-(\d+)$/,"$1 - $2");
