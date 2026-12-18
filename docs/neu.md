@@ -7,6 +7,7 @@ PFLICHT bei JEDER Auslieferung (tools/build.py bricht sonst ab): oben eine Zeile
 - Nach größeren Umbauten über mehrere Versionen: eine zusammenfassende Zeile, keine Einzelschritte.
 Keine Entwickler-Details (Dateinamen, Funktionsnamen). Format: `- Version · Datum · Titel | Erklärung in ein, zwei Sätzen` (Erklärung erscheint beim Antippen)
 
+- 1.97.630 · 18.12.2026 · Umgebung beim Kunden | Unter der Karte gibt es jetzt „In der Nähe“: Tankstellen, Ladesäulen, Einkaufen, Apotheke, Krankenhaus und mehr mit Entfernung und Route – zugeklappt, am iPhone als Blatt mit großer Karte. Wichtiges wie Krankenhaus und Schnelllader wird auch weiter weg gesucht. Auf der Karte stehen nur noch runde Symbole, der Name kommt beim Antippen. Kartenbilder rund um den Kunden werden auf Wunsch für unterwegs ohne Netz gespeichert.
 - 1.97.629 · 18.12.2026 · Behoben: Standort-Nadel auf der Karte | Die Nadel für den Kundenstandort ist jetzt im hellen und dunklen Modus gleich: Irrgang-Rot mit weißem Rand und weißem Punkt, gut sichtbar auf Straßenkarte und Luftbild.
 - 1.97.628 · 18.12.2026 · Kontakte einheitlich | In der Kontaktliste stehen Kunden und Kontakte jetzt gleich: Name und darunter eine Zeile Ort · Kundennummer, bei Kontakten Ort · Nummer. Am Samsung sieht die Liste jetzt aus wie am iPhone. „Neuer Kontakt“ ohne Zusatz in Klammern.
 - 1.97.627 · 17.12.2026 · Elektro Irrgang als eigener Kunde | Unsere eigene Firma steht jetzt in den Kontakten und ist überall als Kunde auswählbar – ohne Kundennummer, mit Logo. Für E-Checks und Arbeiten im eigenen Betrieb und zum Testen.

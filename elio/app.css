@@ -5712,6 +5712,31 @@ body.bb-in .bib-ios .bb-pfad{display:none!important}
   html.elio-iphone .wide-n{padding-bottom:150px}
 }
 .kd-tel-art input:not([readonly]){padding-right:10px!important}#dlg.blatt.ios-auto .ios-agrp .kd-tel .kd-tel-art input:not([readonly]){padding-right:6px!important}
+/* Umgebung beim Kunden (1.97.630, Max 18.12.2026): runde Symbole ohne Namen – Name erst beim Antippen; „In der Nähe“ zugeklappt bzw. am iPhone als Blatt */
+.kd-poi:not(.zeig){padding:0 3px} .kd-poi:not(.zeig) span{display:none}
+.kd-karte.fern .kd-poi:not(.zeig){opacity:0;pointer-events:none}
+.kd-nah{display:block}
+.kd-nah-k{grid-column:1/-1;background:var(--sc);border-radius:24px;overflow:hidden}
+.nah-kopf{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 14px;border:0;background:none;font:inherit;color:var(--on-surface);text-align:left;cursor:pointer}
+.kdi-adr .nah-kopf{border-top:1px solid color-mix(in srgb,var(--on-surface) 8%,transparent)}
+.nah-kic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--pc);color:var(--on-pc);flex:none}.nah-kic .ic{width:20px;height:20px}
+.nah-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.nah-t b{font-weight:500;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nah-t small{font-size:13.5px;color:var(--on-sv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nah-ch{display:grid;opacity:.5;transition:transform .2s}.nah-ch .ic{width:20px;height:20px}.kd-nah.offen .nah-ch.auf{transform:rotate(90deg)}
+.nah-l{padding:0 12px 12px}.kdi-adr .nah-l{padding:0 10px 12px}
+.nah-k{margin:14px 6px 6px!important;font-size:13px;color:var(--on-sv)}
+.nah-g{background:var(--surface)!important;border-radius:16px;overflow:hidden}
+.kd-nah-k .nah-g,.kdi-adr .nah-g{background:color-mix(in srgb,var(--on-surface) 5%,var(--sc))!important}
+.nah-z{display:flex;align-items:center;gap:12px;padding:8px 10px 8px 12px;min-height:56px;cursor:pointer;color:var(--on-surface)}
+.nah-z+.nah-z{border-top:1px solid color-mix(in srgb,var(--on-surface) 8%,transparent)}
+.nah-z.an{background:color-mix(in srgb,var(--on-surface) 9%,transparent)}
+.nah-ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}.nah-ic svg{width:18px;height:18px;fill:#fff}
+.nah-d{font-size:14px;color:var(--on-sv);flex:none}
+.nah-route{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--on-surface) 8%,transparent);color:var(--on-surface);flex:none}.nah-route .ic{width:19px;height:19px}
+.nah-fuss{margin:10px 6px 0;font-size:12.5px;color:var(--on-sv)}
+.nah-b{padding-bottom:40px}
+.nah-map{position:relative;height:min(46vh,420px);border-radius:20px;overflow:hidden;background:var(--sc-low);margin:0 0 6px;--kk:var(--sc-high)}
+.nah-map .kd-lade{position:absolute;inset:0;display:grid;place-items:center;color:var(--on-sv)}
+.nah-bl .nah-g{background:var(--blatt-grp,var(--sc))!important}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
