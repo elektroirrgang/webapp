@@ -79,6 +79,29 @@ function vtListenEintraege(){ const L=[]; for(const g0 of live("gebaeude")){ if(
       L.push({vt:{g,v},id:"vt-"+v.id,kundeId:o.kunde?o.kunde.id:"",status:v.fertig?"fertig":"",datum:v.stand||"",updated:v.updated||g0.updated,titel:o.titel,pruefer:v.ersteller||"",
         such:[v.name,o.titel,v.ersteller,"Verteiler"].join(" "),n}); }); }
   return L; }
+/* Rechtsklick auf einen Verteiler in den Listen (Max 18.12.2026): Öffnen, Umbenennen, Abschließen/Wieder in Arbeit, Löschen */
+function vtListeMenu(z,x,y){ const vt=z.dataset.act==="vtAuf", leer='<span class="km-leer"></span>';
+  let name="", fertig=false, L=null, g=null, v=null;
+  if(vt){ g=vtGeb(z.dataset.g); v=g&&(g.verteiler||[]).find(q=>q.id===z.dataset.id); if(!v) return; name=v.name||"Verteiler"; fertig=!!v.fertig; }
+  else { L=DB.legenden&&DB.legenden.get(z.dataset.id); if(!L) return; name=L.titel||"Verteiler"; fertig=!!L.fertig; }
+  const S=p=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`, stift="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z";
+  const auf=tab=>{ z.click(); if(tab) setTimeout(()=>{ if(nav.v==="vt"||nav.v==="legende"){ nav.tab=tab; render(); scrollTo(0,0); } },0); };
+  const umbenennen=()=>{ dialog("Umbenennen",`<div class="fg1">${tf("vtUmb","Bezeichnung",name,{form:true,ph:"z. B. HV Keller"})}</div>`,
+      `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="vtUmbOk">Speichern</button>`);
+    VT_UMB={vt,g:g&&g.id,id:z.dataset.id}; setTimeout(()=>{ const i=document.getElementById("f_vtUmb"); if(i){ i.focus(); i.select(); } },50); };
+  const wiederAuf=()=>{ if(vt){ const g2=vtGeb(g.id), v2=g2&&g2.verteiler.find(q=>q.id===v.id); if(!v2) return; v2.fertig=false; v2.updated=Date.now(); ecGebSpeichern(g2); } else { L.fertig=false; saveRec("legenden",L); } render(); toast(`„${name}“ wieder in Arbeit`); };
+  const weg=()=>{ const A=typeof WISCH_AKT!=="undefined"&&WISCH_AKT[vt?"vt":"leg"]; if(A&&A.links) A.links(z.dataset.id,z); };
+  kontextMenu(x,y,[{t:"Öffnen",svg:S("M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"),fn:()=>auf()},{t:"Umbenennen …",svg:S(stift),fn:umbenennen},
+    fertig?{t:"Wieder in Arbeit",ic:"undo",fn:wiederAuf}:{t:"Abschließen …",ic:"done",fn:()=>auf("ab")},"-",{t:"Löschen",ic:"del",gefahr:true,fn:weg}]);
+  const m=document.getElementById("menu"); if(m) m.style.minWidth="240px"; }
+let VT_UMB=null;
+document.addEventListener("contextmenu",e=>{ const z=e.target.closest&&e.target.closest('.li[data-act="vtAuf"],.li[data-act="legAuf"]'); if(!z||matchMedia("(pointer:coarse)").matches) return; e.preventDefault(); vtListeMenu(z,e.clientX,e.clientY); });
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="vtUmbOk"]'); if(!b||!VT_UMB) return; e.stopPropagation(); e.preventDefault();
+  const n=((document.getElementById("f_vtUmb")||{}).value||"").trim(); if(!n){ toast("Bitte eine Bezeichnung eingeben"); return; } const U=VT_UMB; VT_UMB=null;
+  if(U.vt){ const g=vtGeb(U.g), v=g&&g.verteiler.find(q=>q.id===U.id); if(v){ v.name=n; v.updated=Date.now(); ecGebSpeichern(g); } }
+  else { const L=DB.legenden&&DB.legenden.get(U.id); if(L){ L.titel=n; saveRec("legenden",L); } }
+  closeOverlays(); render(); toast(`Umbenannt in „${n}“`); },true);
+document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target&&e.target.id==="f_vtUmb"){ e.preventDefault(); const b=document.querySelector('[data-act="vtUmbOk"]'); if(b) b.click(); } });
 function vtListenItem({g,v}){ const o=ecOrt(g.ortId), n=g.stromkreise.filter(s=>s.vId===v.id).length;
   return `<div class="li" role="button" tabindex="0" data-act="vtAuf" data-g="${esc(g.id)}" data-id="${esc(v.id)}" data-wisch="vt"><span class="av">${icon("vtKasten")}</span>
     <span class="lt"><span class="h">${esc(o.titel)}</span><span class="s">${esc(["Verteiler",v.name,`${n} Stromkreis${n===1?"":"e"}`,v.stand&&ecDatum(v.stand),v.ersteller].filter(Boolean).join(" · "))}</span>
