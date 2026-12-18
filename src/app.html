@@ -2072,6 +2072,7 @@ function render(){ profilAnwenden(); try{ stSnapSetzen(); }catch(e){}
     if(!canEdit(cur)) body=`<div class="robanner">${icon("lock")}<span>Nur lesen – zum Bearbeiten bitte anmelden.</span></div>`+body;
   }
   if(SY.state==="anmelden"&&!login) body=`<div class="robanner warn">${icon("sync")}<span>Du bist abgemeldet. Änderungen bleiben vorerst nur auf diesem Gerät.</span><button class="btn-text" data-act="relogin">Anmelden</button></div>`+body;
+  document.body.classList.toggle("ev-ios-form",evIos()&&nav.v==="projekt");   /* iPhone: Auftrag als graue Gruppen (Max 18.12.2026) */
   app.innerHTML=(WIDE.matches&&!login?seitenKopf(title,sub,fab):"")+body; backSetzen(); navIndSetzen(); segInd(); kopfEinhaengen();
   $("#topTitle").innerHTML=title?`<span>${esc(title)}</span>${sub?`<small>${esc(String(sub).split(/\s*›\s*/).pop())}</small>`:""}`:"";
   const f=$("#fab"); f.hidden=!fab; document.body.classList.toggle("has-fab",!!fab);
@@ -2146,6 +2147,9 @@ function startView(){
   h+=query?suche(query):startListen();
   return h+`</div></div>`;
 }
+/* iPhone, Seite „Auftrag“: Auswahlfelder öffnen das App-eigene Menü statt des System-Rads (Max: keine System-Auswahlfelder) */
+document.addEventListener("click",e=>{ if(!document.body.classList.contains("ev-ios-form")||typeof iosMenu!=="function") return; const tf=e.target.closest&&e.target.closest("#app .card .tf"); const sel=tf&&tf.querySelector("select"); if(!sel||sel.disabled) return;
+  e.preventDefault(); e.stopPropagation(); iosMenu(tf.getBoundingClientRect(),[...sel.options].filter(o=>!o.disabled&&!(o.value===""&&/^[-–]|wählen/i.test(o.textContent))).map(o=>({t:o.textContent.trim(),an:o.selected,fn:()=>{ sel.value=o.value; sel.dispatchEvent(new Event("input",{bubbles:true})); sel.dispatchEvent(new Event("change",{bubbles:true})); }}))); },true);
 /* Startseite: Listen höchstens 5 Einträge, „Alle anzeigen“ öffnet ein Blatt mit allen (Max 18.12.2026) */
 let EV_ALLE={wip:[],rec:[]};
 const evAlleZeile=(w,n)=>`<div class="li ev-alle" role="button" tabindex="0" data-act="evAlle" data-w="${w}"><span class="lt"><span class="h">Alle anzeigen</span></span><span class="ev-alle-n">${n}</span>${icon("chev")}</div>`;

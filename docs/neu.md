@@ -7,6 +7,7 @@ PFLICHT bei JEDER Auslieferung (tools/build.py bricht sonst ab): oben eine Zeile
 - Nach größeren Umbauten über mehrere Versionen: eine zusammenfassende Zeile, keine Einzelschritte.
 Keine Entwickler-Details (Dateinamen, Funktionsnamen). Format: `- Version · Datum · Titel | Erklärung in ein, zwei Sätzen` (Erklärung erscheint beim Antippen)
 
+- 1.97.656 · 18.12.2026 · EVSE: Auftrag am Handy aufgeräumt | Die Seite „Auftrag“ einer Prüfung zeigt die Abschnitte jetzt als graue Gruppen mit kleiner Überschrift, Felder ohne Kästen. Auswahlfelder wie Prüfart oder Netzform öffnen das App-Menü.
 - 1.97.657 · 18.12.2026 · NEOZED und DIAZED im Katalog | 18 neue Sicherungsbilder: Mersen INNOZED, LINOCUR und DIAZED (1- und 3-polig, mit und ohne Kappen) sowie drei NEOZED-Bestandsgeräte (Altbau Porzellan, neuere Bauform Porzellan und Kunststoff). Zu finden unter Geräte › Sicherungen oder mit der Suche.
 - 1.97.656 · 18.12.2026 · Mehr Vorlagen, echte Vorschaubilder | Unter „Vorlagen“ gibt es jetzt auch Einspeisungen (5er-Block mit NEOZED, Hauptschalter, Überspannungsschutz) und weitere Reihen. Jede Vorlage zeigt ein Vorschaubild mit den echten Geräten auf der Hutschiene. „Zuletzt benutzt“ zeigt nur noch Geräte der gewählten Art.
 - 1.97.655 · 18.12.2026 · Ladesäulen statt Wallboxen | Das Sortiment heißt jetzt „Ladesäulen“.

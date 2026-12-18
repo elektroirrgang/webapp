@@ -4373,3 +4373,20 @@ body.bb-in .bib-ios .bb-pfad{display:none!important}
 .pdbl-hk{margin:18px 6px 8px!important}
 .pdbl-grid{grid-template-columns:1fr 1fr!important;gap:10px}
 .pdbl-grid .ktile{background:var(--blatt-grp,var(--sc))}
+/* EVSE „Auftrag“ am iPhone (Max 18.12.2026, Vorschlag angenommen): Abschnitte als graue Gruppen mit kleiner grauer Überschrift,
+   Felder ohne Kästen mit Trennlinien. „Umfang dieser Prüfung“ (.wide) bleibt eine Karte. */
+body.ev-ios-form #app .card:not(.wide){background:transparent!important;padding:0!important;border-radius:0!important;box-shadow:none!important}
+body.ev-ios-form #app .card:not(.wide)>h3,body.ev-ios-form #app .card:not(.wide) .gh h3{font-size:13px!important;font-weight:500!important;color:var(--on-sv)!important;margin:0 6px 6px!important}
+body.ev-ios-form #app .card:not(.wide) .gh{margin:0 6px 6px!important;align-items:flex-start}body.ev-ios-form #app .card:not(.wide) .gh h3{margin:0!important}
+body.ev-ios-form #app .card:not(.wide) .gh p{font-size:12px!important;margin:2px 0 0!important}
+body.ev-ios-form #app .card:not(.wide) .fg{background:var(--blatt-grp);border-radius:22px;gap:0!important;padding:4px 16px!important}
+body.ev-ios-form #app .card:not(.wide) .fg>*+*{border-top:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent)}
+body.ev-ios-form #app .card:not(.wide) .tf{background:transparent!important;border-radius:0!important;padding:0!important}
+body.ev-ios-form #app .card:not(.wide) .tf input,body.ev-ios-form #app .card:not(.wide) .tf select,body.ev-ios-form #app .card:not(.wide) .tf textarea{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;height:auto!important;min-height:0;padding:24px 0 10px!important;font-size:16px}
+body.ev-ios-form #app .card:not(.wide) .tf textarea{min-height:88px}
+body.ev-ios-form #app .card:not(.wide) .tf select{pointer-events:none}
+body.ev-ios-form #app .card:not(.wide) .tf:has(select){cursor:pointer}
+body.ev-ios-form #app .card:not(.wide) .tf label{left:0!important;top:8px!important;padding:0!important;background:none!important;font-size:12px!important;line-height:14px!important}
+body.ev-ios-form #app .card:not(.wide)>.tf{background:var(--blatt-grp)!important;border-radius:22px!important;padding:4px 16px!important}
+body.ev-ios-form #app section.card+section.card{margin-top:22px}
+body.ev-ios-form #app .card:not(.wide)>.tf label{left:16px!important;top:12px!important}body.ev-ios-form #app .card:not(.wide)>.tf textarea{padding-top:28px!important}
