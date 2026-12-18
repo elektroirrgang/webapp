@@ -5939,7 +5939,8 @@ body.ev-ios-form.ev-abschl .fab:not(.fab-rund) span{display:none}
 body.ev-schwebt-an #app{padding-bottom:160px!important}
 /* Neuer Verteiler am Handy (Max 18.12.2026): „Mit Elio aufnehmen“ groß oben, selbst anlegen als graue Gruppe */
 .aw-hero{display:flex;align-items:center;gap:14px;width:100%;padding:18px 16px;border:0;border-radius:22px;background:color-mix(in srgb,var(--primary) 16%,var(--sc));color:var(--on-surface);font:inherit;text-align:left;cursor:pointer;margin:4px 0 6px}
-.aw-hero-i{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--fab,#C8102E);color:#fff;flex:none}
+.aw-hero-i{width:64px;height:64px;display:grid;place-items:center;flex:none}
+.aw-hero-i img{width:64px;height:64px;object-fit:contain}
 .aw-hero-i .ic{width:26px;height:26px}
 .aw-hero-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .aw-hero-t b{font-size:18px}.aw-hero-t small{font-size:14px;color:var(--on-sv);line-height:1.35}
