@@ -89,7 +89,10 @@ function legSchemaNum(E){ const k=e=>String(e.kz||"").trim(); return E.filter(e=
 /* Gestuft (Max, 03.11.2026): Automaten hinter einem RCD tragen dessen Nummer – RCD -F1, dahinter -F1.1, -F1.2 …;
    FI/LS (eigener Fehlerstromschutz) und Automaten ohne RCD zählen auf der obersten Ebene weiter (-F2, -F3 …). Überschrift und FI/LS beenden die RCD-Gruppe. */
 function legNummern(E){ if(!legSchemaNum(E)) return false; const z={}, M=legRcdMap(E), sub={}, kz={}; let ch=false; const setz=(e,k)=>{ if(e.kz!==k){ e.kz=k; ch=true; } };
-  E.forEach(e=>{ const b=legBmkArt(e); if(!b||(e.art==="sk"&&M[e.id])) return; z[b]=(z[b]||0)+1; setz(e,`-${b}${z[b]}`); if(e.art==="rcd") kz[e.id]=e.kz; });
+  /* Ein RCD zählt dort, wo seine Gruppe anfängt – bei sich selbst oder beim ersten seiner Automaten, was zuerst kommt (Max 18.12.2026:
+     FI im Zählerfeld sichert die Automaten im Verteilerfeld → -F1, Automaten -F1.1 …; gilt auch für den FI rechts am Reihenende) */
+  const byId={}; E.forEach(e=>{ byId[e.id]=e; }); const nr=e=>{ if(e.art==="rcd"&&kz[e.id]) return; const b=legBmkArt(e); if(!b) return; z[b]=(z[b]||0)+1; setz(e,`-${b}${z[b]}`); if(e.art==="rcd") kz[e.id]=e.kz; };
+  E.forEach(e=>{ if(e.art==="sk"&&M[e.id]){ const r=byId[M[e.id]]; if(r) nr(r); return; } nr(e); });
   E.forEach(e=>{ if(e.art==="sk"&&M[e.id]&&kz[M[e.id]]){ sub[M[e.id]]=(sub[M[e.id]]||0)+1; setz(e,`${kz[M[e.id]]}.${sub[M[e.id]]}`); } }); return ch; }
 /* Einbauplatz je Gerät aus der Anordnung: Reihe und TE-Platz (wie in der Zeichnung) */
 function legPlaetze(L){ const M={}; legReihen(L).forEach((r,ri)=>{ let t=0; r.g.forEach(([e,i,w])=>{ M[e.id]={r:ri+1,von:t+1,bis:t+w}; t+=w; }); }); return M; }
@@ -268,8 +271,10 @@ function legListeView(L){ const E=legE(L), zu=L.fertig, PL=legPlaetze(L), M=legR
     return `<div class="leg-gl">${legReihen(L).map((r,ri)=>`${legFeldKopf(L,ri)}<div class="leg-ue leg-rh-l">${legReiheName(L,ri)}</div><div class="leg-grp solo">${zeilen(r.alle.map(([e,i])=>[e,i]))}</div>`).join("")}${neu}</div>`; }
   const B=[];
   E.forEach((e,i)=>{ if(e.art==="gr"){ B.push({gr:e}); return; }
-    if(e.art==="rcd"){ const kids=[]; E.forEach((k,j)=>{ if(k.art==="sk"&&M[k.id]===e.id) kids.push([k,j]); }); B.push({rcd:e,i,kids,last:kids.length?kids[kids.length-1][1]:null}); return; }
-    if(e.art==="sk"&&M[e.id]) return;
+    /* RCD-Gruppe steht dort, wo sie anfängt (beim RCD oder seinem ersten Automaten) – wie die Kennzeichnung */
+    const blk=r=>{ if(B.some(x=>x.rcd===r)) return; const kids=[]; E.forEach((k,j)=>{ if(k.art==="sk"&&M[k.id]===r.id) kids.push([k,j]); }); B.push({rcd:r,i:E.indexOf(r),kids,last:kids.length?kids[kids.length-1][1]:null}); };
+    if(e.art==="rcd"){ blk(e); return; }
+    if(e.art==="sk"&&M[e.id]){ const r=byId[M[e.id]]; if(r) blk(r); return; }
     const v=B[B.length-1]; if(v&&v.z) v.z.push([e,i]); else B.push({z:[[e,i]]}); });
   return `<div class="leg-gl">${B.map(b=>b.gr?`<button type="button" class="leg-ue" data-act="legEdit" data-id="${esc(b.gr.id)}" ${zu?"disabled":""}>${esc(b.gr.bez||"Überschrift")}</button>`
     :b.z?`<div class="leg-grp solo">${zeilen(b.z)}</div>`
