@@ -234,16 +234,29 @@ body.has-nav main{padding-bottom:calc(184px + env(safe-area-inset-bottom,0px))}
 button.pad{width:100%;height:120px;border:0;padding:0;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px var(--outline-v);display:grid;place-items:center;color:#5a5f68;font-size:14px;font-weight:600;cursor:pointer}
 button.pad span{display:flex;align-items:center;gap:8px}
 button.pad img{max-width:90%;max-height:100px;display:block}
-.sigfull{position:fixed;inset:0;z-index:80;background:var(--surface);display:flex;flex-direction:column;padding:var(--sat) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
-.sigfull.quer{inset:auto;top:0;left:100vw;width:100vh;height:100vw;transform-origin:top left;transform:rotate(90deg);padding:0}
-.sigfull.quer .sf-body{margin:10px}
-.sf-head{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--outline-v)}
-.sf-head b{flex:1;text-align:center;font-size:17px}
-.btn-filled.sm{height:40px;padding:0 18px;font-size:14px}
-.sf-body{flex:1;position:relative;margin:16px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px var(--outline-v);overflow:hidden}
+/* Unterschreiben (Max 18.12.2026: neu, einfach für Laien): Kopf mit rundem X links, Titel, rundem Haken rechts (grau bis unterschrieben),
+   große Fläche ohne Kontur, Hinweis „Hier unterschreiben“ in der Mitte, Name unter der Linie, „Neu“ zum Löschen in der Fläche.
+   Am Handy hochkant wird alles gedreht gezeichnet (iPhone-Web-Apps können nicht selbst ins Querformat drehen) – Maße setzt sigOpen per JS. */
+.sigfull{position:fixed;inset:0;z-index:300;background:var(--surface);display:flex;flex-direction:column;padding:var(--sat) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.sigfull.quer{inset:auto;transform-origin:top left;transform:rotate(90deg);padding:0}
+.sf-head{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:10px 16px 6px}
+.sf-head b{text-align:center;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sf-r{width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;padding:0;background:color-mix(in srgb,var(--on-surface) 10%,transparent);color:var(--on-surface);cursor:pointer}
+.sf-r .ic{width:24px;height:24px}
+.sf-ok.bereit{background:var(--primary);color:var(--on-primary)}
+.sf-body{flex:1;position:relative;margin:6px 16px 16px;border-radius:22px;background:#fff;overflow:hidden}
+:root[data-theme="dark"] .sf-body{background:#d9dbe0}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .sf-body{background:#d9dbe0}}
 .sf-body canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
-.sf-line{position:absolute;left:8%;right:8%;bottom:30%;border-bottom:1.5px dashed #b5bac3;pointer-events:none}
-.sf-body p{position:absolute;left:0;right:0;bottom:16px;text-align:center;color:#7a808a;font-size:13px;margin:0;pointer-events:none}
+.sf-line{position:absolute;left:8%;right:8%;bottom:30%;border-bottom:2px solid #c3c7cf;pointer-events:none}
+.sf-x{position:absolute;left:8%;bottom:calc(30% + 6px);font-size:22px;color:#9aa0aa;pointer-events:none}
+.sf-name{position:absolute;left:8%;right:8%;bottom:calc(30% - 26px);text-align:center;color:#6b717c;font-size:14px;margin:0;pointer-events:none}
+.sf-hint{position:absolute;left:0;right:0;top:28%;display:flex;align-items:center;justify-content:center;gap:10px;color:#8d939d;font-size:20px;font-weight:600;pointer-events:none;transition:opacity .2s}
+.sf-hint .ic{width:26px;height:26px}
+.sigfull.tinte .sf-hint{opacity:0}
+.sf-neu{position:absolute;right:14px;bottom:14px;display:none;align-items:center;gap:6px;height:40px;padding:0 16px;border:0;border-radius:20px;background:rgba(20,28,40,.08);color:#2a3038;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.sf-neu .ic{width:20px;height:20px}
+.sigfull.tinte .sf-neu{display:inline-flex}
 canvas.pad{width:100%;height:168px;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--outline-v);touch-action:none;display:block}
 .btn-text{white-space:nowrap;height:40px;border:0;border-radius:20px;background:transparent;color:var(--primary);font-size:14px;font-weight:700;padding:0 12px}
 .btn-text:hover{background:color-mix(in srgb,var(--primary) 8%,transparent)}
@@ -4027,33 +4040,38 @@ function setupSigs(){
 async function sigOpen(k){
   const nm=(k==="sigP"?(cur.a.sigPName||cur.p.pruefer):cur.a.sigKName)||"";
   const el=document.createElement("div"); el.className="sigfull";
-  el.innerHTML=`<div class="sf-head"><button class="btn-text" data-sf="cancel">Abbrechen</button><b>${k==="sigP"?"Unterschrift Prüfer":"Unterschrift Auftraggeber"}</b><button class="btn-text" data-sf="clear">Löschen</button><button class="btn-filled sm" data-sf="ok">Übernehmen</button></div>
-    <div class="sf-body"><canvas></canvas><div class="sf-line"></div><p>${esc(nm)}${nm?" · ":""}mit dem Finger oder Stift unterschreiben</p></div>`;
+  el.innerHTML=`<div class="sf-head"><button type="button" class="sf-r" data-sf="cancel" aria-label="Abbrechen">${icon("close")}</button><b>${k==="sigP"?"Unterschrift Prüfer":"Unterschrift Auftraggeber"}</b><button type="button" class="sf-r sf-ok" data-sf="ok" aria-label="Übernehmen">${icon("check")}</button></div>
+    <div class="sf-body"><canvas></canvas><div class="sf-hint">${icon("edit")}<span>Hier mit dem Finger unterschreiben</span></div><span class="sf-x">×</span><div class="sf-line"></div>${nm?`<p class="sf-name">${esc(nm)}</p>`:""}<button type="button" class="sf-neu" data-sf="clear">Neu unterschreiben</button></div>`;
   const handy=Math.min(innerWidth,innerHeight)<600; let fs=false, lock=false;
   if(handy){ try{ window.__querOK=true; }catch(e){}
     try{ if(document.documentElement.requestFullscreen&&!document.fullscreenElement){ await document.documentElement.requestFullscreen({navigationUI:"hide"}); fs=true; } }catch(e){}
     try{ if(screen.orientation&&screen.orientation.lock){ await screen.orientation.lock("landscape"); lock=true; await new Promise(r=>setTimeout(r,350)); } }catch(e){} }
   document.body.appendChild(el); document.body.style.overflow="hidden";
-  const quer=()=>handy&&innerHeight>innerWidth; el.classList.toggle("quer",quer());
-  if(quer()) el.querySelector(".sf-body p").textContent=(nm?nm+" · ":"")+"Handy quer halten und unterschreiben";
+  const quer=()=>handy&&innerHeight>innerWidth;
+  /* gedrehte Ansicht genau in den sichtbaren Bereich legen: oben unter der Statusleiste, unten über dem Home-Balken */
+  const sa=k=>{ const p=document.createElement("div"); p.style.cssText=`position:fixed;visibility:hidden;padding-top:env(safe-area-inset-${k},0px)`; document.body.appendChild(p); const v=parseFloat(getComputedStyle(p).paddingTop)||0; p.remove(); return v; };
+  const setzeQuer=()=>{ const q=quer(); el.classList.toggle("quer",q); if(!q){ el.style.cssText=""; return; }
+    const st=sa("top"), sb=sa("bottom"), W=innerWidth, H=innerHeight-st-sb; el.style.cssText=`top:${st}px;left:${W}px;width:${H}px;height:${W}px`; };
+  setzeQuer();
   const c=el.querySelector("canvas"), dpr=window.devicePixelRatio||1;
   c.width=Math.round(c.offsetWidth*dpr); c.height=Math.round(c.offsetHeight*dpr);
   const x=c.getContext("2d"); const stil=()=>{ x.lineWidth=2.8*dpr; x.lineCap="round"; x.lineJoin="round"; x.strokeStyle="#14202c"; x.fillStyle="#14202c"; }; stil();
+  let ink0=false; const tinte=v=>{ ink0=v; el.classList.toggle("tinte",v); el.querySelector(".sf-ok").classList.toggle("bereit",v); };
   let ink=false;
   const neuLayout=()=>{ const alt=document.createElement("canvas"); alt.width=c.width; alt.height=c.height; alt.getContext("2d").drawImage(c,0,0);
-    el.classList.toggle("quer",quer()); c.width=Math.round(c.offsetWidth*dpr); c.height=Math.round(c.offsetHeight*dpr); stil();
+    setzeQuer(); c.width=Math.round(c.offsetWidth*dpr); c.height=Math.round(c.offsetHeight*dpr); stil();
     if(ink){ const r=Math.min(c.width/alt.width,c.height/alt.height); x.drawImage(alt,0,0,alt.width*r,alt.height*r); } };
   window.addEventListener("resize",neuLayout);
-  if(cur.a[k]){ const img=new Image(); img.onload=()=>{ const r=Math.min(c.width*0.8/img.width,c.height*0.6/img.height); x.drawImage(img,(c.width-img.width*r)/2,(c.height-img.height*r)/2,img.width*r,img.height*r); ink=true; }; img.src=cur.a[k]; }
+  if(cur.a[k]){ const img=new Image(); img.onload=()=>{ const r=Math.min(c.width*0.8/img.width,c.height*0.6/img.height); x.drawImage(img,(c.width-img.width*r)/2,(c.height-img.height*r)/2,img.width*r,img.height*r); ink=true; tinte(true); }; img.src=cur.a[k]; }
   let on=false,last=null; const pos=e=>{ const r=c.getBoundingClientRect(); return el.classList.contains("quer")?[(e.clientY-r.top)*dpr,(r.right-e.clientX)*dpr]:[(e.clientX-r.left)*dpr,(e.clientY-r.top)*dpr]; };
-  c.addEventListener("pointerdown",e=>{ on=true; last=pos(e); c.setPointerCapture(e.pointerId); x.beginPath(); x.arc(last[0],last[1],x.lineWidth/2,0,7); x.fill(); ink=true; e.preventDefault(); });
+  c.addEventListener("pointerdown",e=>{ on=true; last=pos(e); c.setPointerCapture(e.pointerId); x.beginPath(); x.arc(last[0],last[1],x.lineWidth/2,0,7); x.fill(); ink=true; if(!ink0) tinte(true); e.preventDefault(); });
   c.addEventListener("pointermove",e=>{ if(!on) return; const p=pos(e); x.beginPath(); x.moveTo(last[0],last[1]); x.lineTo(p[0],p[1]); x.stroke(); last=p; ink=true; });
   const end=()=>{ on=false; }; c.addEventListener("pointerup",end); c.addEventListener("pointercancel",end);
   const close=()=>{ window.removeEventListener("resize",neuLayout); el.remove(); document.body.style.overflow="";
     try{ if(lock) screen.orientation.unlock(); }catch(e){} try{ if(fs&&document.fullscreenElement) document.exitFullscreen(); }catch(e){} try{ window.__querOK=false; if(window.__hfLock) setTimeout(window.__hfLock,120); }catch(e){} };
   el.addEventListener("click",e=>{ const a=e.target.closest("[data-sf]"); if(!a) return;
     if(a.dataset.sf==="cancel") close();
-    else if(a.dataset.sf==="clear"){ x.clearRect(0,0,c.width,c.height); ink=false; }
+    else if(a.dataset.sf==="clear"){ x.clearRect(0,0,c.width,c.height); ink=false; tinte(false); }
     else { cur.a[k]=ink?sigExport(sigTrim(c)):""; scheduleSave(); close(); const y=scrollY; render(); scrollTo(0,y); }
   });
 }
