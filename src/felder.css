@@ -3109,6 +3109,10 @@ body.vff-an{overflow:hidden}
 .vff-vg{display:flex;flex-direction:column;align-items:center;gap:7px;max-width:46%}
 .vff-vrahmen{border-radius:8px;background:var(--sc-high,var(--sc));box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--on-sv) 55%,transparent)}
 .vff-vlabel{font-size:12px;font-weight:700;color:var(--on-sv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+/* Größe mit −/+ statt Schieberegler (Max 18.12.2026): am Handy griff der Regler beim Hoch-/Runterwischen und verstellte die Tafel */
+.vff-stufe{display:flex;align-items:center;gap:12px;margin:12px 0 4px}.vff-stufe>span{flex:1;min-width:0;font-weight:700;color:var(--on-sv)}
+.vff-stufe-k{flex:none;display:flex;align-items:center;gap:6px}.vff-stufe-k button{width:44px;height:44px;border:0;border-radius:50%;background:var(--sc-high,var(--surface-v));color:var(--on-surface);font-size:24px;font-weight:700;line-height:1;cursor:pointer;touch-action:manipulation}
+.vff-stufe-k button:active{background:var(--sc-highest,var(--outline-v))}.vff-stufe-k b{min-width:64px;text-align:center;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
 .vff-slider{display:flex;align-items:center;gap:12px;margin:14px 0 2px}
 .vff-slider>span{flex:none;width:168px;font-weight:700;color:var(--on-sv)}
 .vff-slider input[type=range]{flex:1;min-width:0;height:40px;accent-color:var(--primary);cursor:pointer}

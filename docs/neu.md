@@ -7,6 +7,7 @@ PFLICHT bei JEDER Auslieferung (tools/build.py bricht sonst ab): oben eine Zeile
 - Nach größeren Umbauten über mehrere Versionen: eine zusammenfassende Zeile, keine Einzelschritte.
 Keine Entwickler-Details (Dateinamen, Funktionsnamen). Format: `- Version · Datum · Titel | Erklärung in ein, zwei Sätzen` (Erklärung erscheint beim Antippen)
 
+- 1.97.676 · 18.12.2026 · Vorführung an der Tafel | Verbinden-Fenster kleiner, Vollbild geht beim Verbinden mit dem iPad von selbst an, kein weißer Streifen mehr rechts am Desktop, Größe auf der Fernbedienung mit − und + statt Schieberegler.
 - 1.97.675 · 18.12.2026 · Behoben: Reihen je Feld gezählt | Unter Stromkreise zählt jedes Verteiler- und Zählerfeld seine Reihen wieder ab 1, mit dem Feld als Überschrift darüber. Die Reihe über dem Zähler heißt jetzt „Reihe 1“ im Zählerfeld statt „Reihe 4“.
 - 1.97.674 · 18.12.2026 · Abschluss am iPhone aufgeräumt | „Nächste Prüfung empfohlen in“ wählt man jetzt mit Minus und Plus (1 bis 4 Jahre), die offenen Ladepunkte stehen als graue Liste mit Status-Punkt, die Unterschriftsfelder sind im Dunkelmodus nicht mehr so grell und der PDF-Knopf ist gleich der schmale runde Knopf
 - 1.97.673 · 18.12.2026 · Behoben: Lange Texte abgeschnitten | Behoben: In der Prüfung am iPhone waren lange Texte (z. B. Funktionsprüfung im Abschluss) abgeschnitten. Die Felder wachsen jetzt mit dem ganzen Text

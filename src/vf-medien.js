@@ -42,6 +42,8 @@
   }catch(e){}
   document.documentElement.classList.add(pc?"vf-pc":"vf-touch");
   /* Handy/iPad: Scrollleisten wie am Gerät unsichtbar – sonst springt die Leiste unten, wenn eine Seite scrollt und die nächste nicht (Max 16.12.2026) */
+  /* PC-Rahmen (Max 18.12.2026): der Seitenbalken der ganzen Seite stand als weißer Streifen am rechten Rand des Desktops – nur den ausblenden, Listen behalten ihren */
+  if(pc) try{ var sbPc=document.createElement("style"); sbPc.textContent="html,body{scrollbar-width:none!important}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!important}"; (document.head||document.documentElement).appendChild(sbPc); }catch(e){}
   if(!pc) try{ var sbSt=document.createElement("style"); sbSt.textContent="*{scrollbar-width:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}"; (document.head||document.documentElement).appendChild(sbSt); }catch(e){}
   document.addEventListener("DOMContentLoaded",function(){
     /* iPhone: der Abstand des Docks über dem Home-Balken kommt am Gerät aus safe-area-inset-bottom (34 pt) – im Rahmen gibt es den nicht */
