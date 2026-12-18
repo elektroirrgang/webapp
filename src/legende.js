@@ -1057,7 +1057,7 @@ document.addEventListener("input",e=>{ if(LR&&e.target&&(e.target.id==="f_lrLaen
    und „Übersicht“ (Stückliste, RCD-Gruppen, Offenes). Oben die Zahlen auf einen Blick. Handy und iPad bleiben wie bisher. */
 const LEG_WS={tab:"sel",id:null,weg:null};
 const LEG_WS_MQ=typeof matchMedia==="function"?matchMedia("(min-width:1100px) and (hover:hover) and (pointer:fine)"):null;
-function legWsAktiv(L){ return !!(LEG_WS_MQ&&LEG_WS_MQ.matches&&L&&(nav.v==="legende"||nav.v==="vt")&&legTab(L)==="sk"); }
+function legWsAktiv(L){ return !!(LEG_WS_MQ&&LEG_WS_MQ.matches&&L&&(nav.v==="legende"||nav.v==="vt")&&(legTab(L)==="sk"||legTab(L)==="zs"&&typeof ZSW!=="undefined"&&ZSW.sel&&ZSW.sel.t==="e")); }   /* im Zählerschrank, solange dort ein Gerät gewählt ist (Max 18.12.2026) */
 function legWsAus(){ if(typeof AW!=="undefined"&&AW&&AW.panel) AW=null; }
 if(LEG_WS_MQ&&LEG_WS_MQ.addEventListener) LEG_WS_MQ.addEventListener("change",()=>{ legWsAus(); if(typeof render==="function") render(); });
 function legWsZahlen(L){ const E=legE(L).filter(e=>e.art!=="gr"), te=E.filter(e=>!e.rand).reduce((s,e)=>s+legTE(e,L),0), n=+L.teReihe||12, ges=(+L.reihen||0)*n;

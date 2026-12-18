@@ -173,13 +173,18 @@ function zsKlick(zs,reihen,aktiv,akt){ const g=zsGeo(zs,false), F=zs.felder, FW=
         if(o.x.t==="p"&&akt.apz) h+=`<button type="button" class="apz" ${akt.apz()} aria-label="APZ" style="${pct(x,fy+o.y,FW,300)}"></button>`; }); return; }
     if(f.typ==="z") for(let p=0;p<Math.min(2,f.n||1);p++){ const k=zs.zp.findIndex(q=>q.feldId===f.id&&(q.pos||0)===p);
       if(k>=0&&akt.zp){ h+=`<button type="button" class="zp" ${akt.zp(k)} aria-label="Zähler ${k+1}" style="${pct(x+(p?128:6),Y(455+off),116,Y(742+off)-Y(455+off))}"></button>`;
-        if(akt.reihe) h+=`<button type="button" class="zp" ${akt.zp(k)} aria-label="Über Zähler ${k+1}" style="${pct(x+(f.n===2?(p?128:6):6),fy+4,f.n===2?116:FW-12,Y(440+off)-fy-4)}"></button>`;   /* oberer Anschlussraum (NEOZED, Hauptleitungsabzweig) gehört zum Zähler (Max 18.12.2026) */
+
         h+=`<button type="button" class="zp" ${akt.zp(k)} aria-label="SLS Zähler ${k+1}" style="${pct(x+(p?FW-101:0),Y(790+off),101,Y(965+off)-Y(790+off))}"></button>`; } }
     if(akt.apz&&zs.apz&&zs.apz.feldId===f.id){ const ob=zs.apz.lage==="oben"; h+=`<button type="button" class="apz" ${akt.apz()} aria-label="APZ" style="${pct(x,ob?fy:fy+A0*sk,FW,(QH-A0)*sk)}"></button>`; } });
   /* Hutschienen antippbar (Max 18.12.2026): je Schiene ein Band, Reihenfolge = Reihen unter Stromkreise (zsReihenPlaetze) */
   if(akt.reihe){ const P=zsReihenPlaetze(zs), cy=P.map(q=>q.mm!=null?fy+q.mm:fy+q.y*sk);   /* gleiche Lage wie die gezeichneten Geräte (BE in zsZeichnung) */
     P.forEach((q,r)=>{ const i=F.findIndex(f=>f.id===q.feldId); if(i<0) return; const nachbar=P.map((o,k)=>o.feldId===q.feldId&&k!==r?Math.abs(cy[k]-cy[r]):1e9), d=Math.min(150,...nachbar)/2-4;
       h+=`<button type="button" class="reihe${akt.reiheAn===r?" an":""}" ${akt.reihe(r)} aria-label="Hutschiene ${r+1}" style="${pct(g.fx[i]+6,cy[r]-d,FW-12,2*d)}"></button>`; }); }
+  /* einzelne Geräte auf den Schienen antippbar – gleiche Lage wie in zsZeichnung (BE) */
+  if(akt.geraet&&typeof ZSZ_L!=="undefined"&&ZSZ_L&&typeof legReihen==="function"){ const RR=legReihen(ZSZ_L), PL=zsReihenPlaetze(zs), TE=18, H=TE*400/92;
+    RR.forEach((rr,k)=>{ const pl=PL[k]; if(!pl) return; const i=F.findIndex(f=>f.id===pl.feldId); if(i<0) return; const x=g.fx[i], yc=fy+(pl.mm!=null?pl.mm:pl.y*sk), x0=x+(FW-12*TE)/2; let tx=x0;
+      const knopf=(e,bx,bw)=>{ if(e.art==="res") return; h+=`<button type="button" class="geraet${akt.geraetAn&&akt.geraetAn.includes(e.id)?" an":""}" ${akt.geraet(e.id)} aria-label="${esc(e.bez||"Gerät")}" style="${pct(bx,yc-H/2,bw,H)}"></button>`; };
+      rr.g.forEach(([e,,w])=>{ knopf(e,tx,w*TE); tx+=w*TE; }); rr.li.forEach(([e],q)=>knopf(e,x0-(rr.li.length-q)*17.5,17.5)); rr.re.forEach(([e],q)=>knopf(e,x0+12*TE+q*17.5,17.5)); }); }
   return `<div class="zs-ki" style="--n:${nb}">${zsSvg(zs,reihen,false,aktiv,akt.selFeld)}<div class="zs-ki-h">${h}</div></div>`; }
 
 /* ===== Unterverteiler (Hager volta) =====
