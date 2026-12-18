@@ -7,6 +7,7 @@ PFLICHT bei JEDER Auslieferung (tools/build.py bricht sonst ab): oben eine Zeile
 - Nach größeren Umbauten über mehrere Versionen: eine zusammenfassende Zeile, keine Einzelschritte.
 Keine Entwickler-Details (Dateinamen, Funktionsnamen). Format: `- Version · Datum · Titel | Erklärung in ein, zwei Sätzen` (Erklärung erscheint beim Antippen)
 
+- 1.97.644 · 18.12.2026 · Symbole als Raster mit Gruppen | Beim Bearbeiten eines Automaten klappt „Symbol“ jetzt alle Symbole als Kacheln in Gruppen auf. Über „Symbole hinzufügen“ lassen sich eigene Symbole ergänzen – mit kopierbarem Prompt für die KI.
 - 1.97.643 · 18.12.2026 · Behoben: Symbol bei Relais und Schützen | Relais, Schütze, Stromstoßschalter und Zeitschaltuhren im Verteiler bekommen ihr eigenes Gerätesymbol statt eines geratenen (z. B. Haus bei „Treppenhaus“). Bei „Symbol“ steht jetzt, welches Symbol automatisch genommen wird.
 - 1.97.642 · 18.12.2026 · Suche bei Installation oben | Auf „Installation“ steht die Suchleiste jetzt ganz oben, der Umschalter Verteiler · Prüfungen darunter.
 - 1.97.641 · 18.12.2026 · Baustelle und Gebäudetechnik aufgeräumt | Am Handy und iPad gibt es oben keinen Umschalter Kontakte · Bibliothek · Produkte mehr. Baustelle: unten Baustellen · Aufträge · Kontakte · Bibliothek · Produkte, Notizen und Material als Kacheln auf der Startseite. Gebäudetechnik: Bibliothek und Produkte als Kacheln auf „Installation“.
