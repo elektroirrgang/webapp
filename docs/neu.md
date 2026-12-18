@@ -7,6 +7,7 @@ PFLICHT bei JEDER Auslieferung (tools/build.py bricht sonst ab): oben eine Zeile
 - Nach größeren Umbauten über mehrere Versionen: eine zusammenfassende Zeile, keine Einzelschritte.
 Keine Entwickler-Details (Dateinamen, Funktionsnamen). Format: `- Version · Datum · Titel | Erklärung in ein, zwei Sätzen` (Erklärung erscheint beim Antippen)
 
+- 1.97.658 · 18.12.2026 · Zählerschrank mit Seitenbereich | Am PC zeigt der Reiter „Zählerschrank“ links groß das Schrankbild. Zähler, Hutschienen, APZ und Felder lassen sich im Bild antippen und rechts direkt bearbeiten – z. B. eine NEOZED auf die Hutschiene über dem Zähler setzen. Unter Stromkreise steht an solchen Reihen jetzt „über Zähler 1“.
 - 1.97.657 · 18.12.2026 · EVSE: Ladestation als Übersicht mit Blättern | Am iPhone zeigt eine Ladestation jetzt alle Schritte als Liste mit Status-Punkt. Antippen öffnet den Schritt als Blatt, unten führt „Weiter mit …“ zum nächsten offenen Schritt.
 - 1.97.656 · 18.12.2026 · EVSE: Auftrag am Handy aufgeräumt | Die Seite „Auftrag“ einer Prüfung zeigt die Abschnitte jetzt als graue Gruppen mit kleiner Überschrift, Felder ohne Kästen. Auswahlfelder wie Prüfart oder Netzform öffnen das App-Menü.
 - 1.97.657 · 18.12.2026 · NEOZED und DIAZED im Katalog | 18 neue Sicherungsbilder: Mersen INNOZED, LINOCUR und DIAZED (1- und 3-polig, mit und ohne Kappen) sowie drei NEOZED-Bestandsgeräte (Altbau Porzellan, neuere Bauform Porzellan und Kunststoff). Zu finden unter Geräte › Sicherungen oder mit der Suche.

@@ -671,7 +671,7 @@ async function kfElioTun(L,x){ if(!L) return "Verteiler nicht gefunden.";
   else { const r=R[ri], letzt=r.g.length?r.g[r.g.length-1][1]:null;
     if(x.wo==="nach"&&x.nach_kz){ const e=find(x.nach_kz); if(!e) return `${x.nach_kz} nicht gefunden.`; LEG_WS.marke={nach:E.indexOf(e),neu:false}; }
     else if(x.wo==="anfang"&&r.g.length) LEG_WS.marke={nach:r.g[0][1]-1,neu:false};
-    else if(letzt!=null){ const g2=r.g.filter(([e])=>e.art!=="res"); LEG_WS.marke={nach:g2.length?g2[g2.length-1][1]:r.g[0][1]-1,neu:false}; }
+    else if(letzt!=null){ const g2=r.g.filter(([e])=>e.art!=="res"); LEG_WS.marke={nach:g2.length?g2[g2.length-1][1]:r.g[0][1],neu:false,...(g2.length?{}:{statt:true})}; }
     else LEG_WS.marke={nach:E.length-1,neu:false}; }
   LEG_WS.ersetz=null;
   let t=null, text="";
