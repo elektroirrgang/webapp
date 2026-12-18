@@ -643,18 +643,22 @@ function zsReiheOrt(L,ri){ const zs=L&&L.zs; if(!zs||!zs.felder||typeof zsReihen
   return `Zählerfeld ${zsFeldNr(zs,f.id)}`; }
 function zsWsTitelReihe(L,ri){ const zs=L.zs, q=zsReihenPlaetze(zs)[ri], f=q&&zs.felder.find(x=>x.id===q.feldId), o=zsReiheOrt(L,ri);
   return o&&/^(über|unter)/.test(o)?`Hutschiene ${o}`:`Hutschiene · ${f?`${ZS_TYP[f.typ]||"Feld"} ${zsFeldNr(zs,f.id)}`:"Reihe "+(ri+1)}`; }
-function zsWsView(L){ const zs=L.zs, zu=L.fertig, S=ZSW.id===L.id?ZSW.sel:null; if(ZSW.id!==L.id){ ZSW.id=L.id; ZSW.sel=null; }
+function zsWsView(L){ if(ZSW.sel&&ZSW.sel.t==="e"&&!legE(L).some(e=>e.id===LEG_WS.id)) ZSW.sel=null;
+  const zs=L.zs, zu=L.fertig, S=ZSW.id===L.id?ZSW.sel:null; if(ZSW.id!==L.id){ ZSW.id=L.id; ZSW.sel=null; }
   const mod=zs.modell, name=mod?`${zsHerstText(mod.h).split(" ")[0]} ${mod.hnr}`:zs.hersteller&&zsHerstText(zs.hersteller)?`${zsHerstText(zs.hersteller)} · eigener Aufbau`:"Eigener Aufbau";
   const akt=S&&S.t==="z"&&zs.zp[S.i]?`${zs.zp[S.i].feldId}:${zs.zp[S.i].pos||0}`:null;
   const ed=typeof AW!=="undefined"&&AW&&AW.typ==="zs"&&AW.zs?AW.zs:null, zsB=ed||zs, selF=ed&&AW.modus==="felder"?zsEdSel(ed):undefined;
-  ZSZ_L=L; let bild=""; try{ bild=zsKlick(zsB,L.reihen,akt,{selFeld:selF,feld:i=>`data-act="zsWsF" data-i="${i}"`,zp:k=>`data-act="zsWsZ" data-i="${k}"`,apz:()=>'data-act="zsWsA"',reihe:r=>`data-act="zsWsR" data-i="${r}"`,reiheAn:S&&S.t==="r"?S.i:-1}); } finally { ZSZ_L=null; }
+  ZSZ_L=L; let bild=""; try{ bild=zsKlick(zsB,L.reihen,akt,{selFeld:selF,feld:i=>`data-act="zsWsF" data-i="${i}"`,zp:k=>`data-act="zsWsZ" data-i="${k}"`,apz:()=>'data-act="zsWsA"',reihe:r=>`data-act="zsWsR" data-i="${r}"`,reiheAn:S&&S.t==="r"?S.i:-1,geraet:id=>`data-act="zsWsE" data-id="${esc(id)}"`,geraetAn:S&&S.t==="e"?(LEG_WS.ids&&LEG_WS.ids.length?LEG_WS.ids:[LEG_WS.id]):[]}); } finally { ZSZ_L=null; }
   return `<div class="leg-ws zs-ws"><section class="card leg-ws-l zs-ws-l"><div class="card-kopf leg-kopf leg-ws-kopf"><h3>Zählerschrank</h3><span class="zs-ws-n">${esc(name)}${+zs.hoehe?` · ${zs.hoehe} mm`:""}</span><span style="flex:1"></span><span class="zs-chip${zs.bestand?" bst":""}">${zs.bestand?`Bestand${bjText(zs.baujahr)?" · "+esc(bjText(zs.baujahr)):""}`:"Neu aufgebaut"}</span></div>
       <div class="zs-ws-bild${zu?" zu":""}" data-act="zsWsLeer">${bild}</div><p class="meta zs-ws-tipp">Im Bild antippen: Zähler, Hutschiene, APZ oder Feld.</p></section>
     ${zsWsPanel(L,S)}</div>`; }
 function zsWsPanel(L,S){ const zs=L.zs, zu=L.fertig, kn=(act,t,ic,extra)=>`<button type="button" class="vp-zu" data-act="${act}" title="${t}" aria-label="${t}"${extra||""}>${icon(ic)}</button>`;
   let titel="Zählerschrank", inhalt="", fuss="";
   const lz=(k,l,v,o={})=>`<button type="button" class="leg-lz" data-act="zsWsP" data-k="${k}" ${zu||o.ro?"disabled":""}><span>${l}</span><b>${esc(v||"Wählen")}</b></button>`;
-  if(S&&S.t==="z"&&zs.zp[S.i]){ const z=zs.zp[S.i], i=S.i, f=zs.felder.find(x=>x.id===z.feldId)||{}, bel=zsBelegt(z); titel=`Zähler ${i+1}`;
+  if(S&&S.t==="e"){ const A=typeof kfAuswahl==="function"?kfAuswahl(L):[], e=legE(L).find(x=>x.id===LEG_WS.id);
+    if(LEG_WS.ersetz){ titel="Ersetzen"; inhalt=kfEin(L); }
+    else { titel=A.length>1?`${A.length} ausgewählt`:"Bearbeiten"; inhalt=A.length>1?kfMehr(L,A):legWsSel(L); fuss=legWsFuss(L,A.length?A:e?[e]:[]); } }
+  else if(S&&S.t==="z"&&zs.zp[S.i]){ const z=zs.zp[S.i], i=S.i, f=zs.felder.find(x=>x.id===z.feldId)||{}, bel=zsBelegt(z); titel=`Zähler ${i+1}`;
     inhalt=`<div class="leg-ws-g zs-ws-g"><span class="zs-zn${bel&&z.zweck?"":" leer"}">Z${i+1}</span><span><b>${esc(z.bez||zsTxt(ZS_ZWECK,z.zweck)||"Noch offen")}</b><small>${esc(`Zählerfeld ${zsFeldNr(zs,z.feldId)}${f.n===2?(z.pos?" · rechter Platz":" · linker Platz"):""}`)}</small></span></div>
       <div class="lbl leg-ws-lbl">Zähler</div><div class="leg-ll">${lz("zweck","Wofür",zsTxt(ZS_ZWECK,z.zweck)||"Noch offen")}${bel?lz("art","Zählerart",zsTxt(ZS_ART,z.art).replace(" (BKE-I)","")):""}
         ${bel?`<label class="leg-lz leg-lze"><span>Zählernummer</span><input data-zsws="nr" value="${esc(z.nr||"")}" placeholder="z. B. 1EBZ01…" ${zu?"readonly":""} autocomplete="off"></label><label class="leg-lz leg-lze"><span>Bezeichnung</span><input data-zsws="bez" value="${esc(z.bez||"")}" placeholder="z. B. Wohnung EG" ${zu?"readonly":""} autocomplete="off"></label>`:""}</div>
@@ -702,6 +706,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(a==="zsWsLeer"){ if(e.target.closest(".zs-ki-h button")) return; zsWsAwZu(); ZSW.sel=null; render(); return; }
   e.stopPropagation(); e.preventDefault();
   if(a==="zsWsZ"){ zsWsAwZu(); ZSW.sel={t:"z",i:+b.dataset.i}; render(); return; }
+  if(a==="zsWsE"){ zsWsAwZu(); const id=b.dataset.id; if(e.ctrlKey||e.metaKey||e.shiftKey){ LEG_WS.ids=[...new Set([...(LEG_WS.ids||[]),...(LEG_WS.id?[LEG_WS.id]:[]),id])]; } else LEG_WS.ids=[id]; LEG_WS.id=id; LEG_WS.tab="sel"; LEG_WS.ersetz=null; ZSW.sel={t:"e"}; render(); return; }
   if(a==="zsWsR"){ zsWsAwZu(); ZSW.sel={t:"r",i:+b.dataset.i}; render(); return; }
   if(a==="zsWsA"){ zsWsAwZu(); ZSW.sel=null; render(); zsBearbeiten("apz"); return; }
   if(a==="zsWsF"){ const i=+b.dataset.i; if(AW&&AW.typ==="zs"&&AW.modus==="felder"){ AW.feldSel=i; AW.abPlus=false; zsEdNeu(); return; } zsWsAwZu(); ZSW.sel=null; render(); zsBearbeiten("felder"); if(AW){ AW.feldSel=i; zsZeigen(); } return; }
