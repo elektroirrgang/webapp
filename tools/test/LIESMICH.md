@@ -31,7 +31,7 @@ console.log(anfragen[0].tools.map(t=>t.name));   // was Elio an die KI geschickt
 await browser.close();
 ```
 
-Rolle Mitarbeiter testen: `rolle:'Mitarbeiter', nutzer:'test.monteur@elektro-irrgang.de'`. Mobil: `geraet:'iphone'`, Pfad `/uebersicht/`, dann `[data-elio="auf"]` anklicken.
+Rolle Mitarbeiter testen: `rolle:'Mitarbeiter', nutzer:'test.monteur@elektro-irrgang.de'`. Mobil: `geraet:'iphone'` (wie die installierte iPhone-App: 390×844, iOS-Regeln, Statusleiste/Home-Balken nachgebildet, Apple-Dock; `ios:false` schaltet das ab, `geraet:'iphone_safari'` = altes Verhalten), Pfad `/uebersicht/`, dann `[data-elio="auf"]` anklicken.
 
 GenUI (interaktive Ansichten im Chat): `node tools/test/genui.cjs [bilder-ordner]` – Abnahmetests, Beispiele in `tools/test/genui/`, Doku `docs/elio-genui.md`.
 
