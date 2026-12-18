@@ -5851,7 +5851,8 @@ body.bb-in .bib-ios .bb-pfad{display:none!important}
 .ev-grp-ctl .seg{margin:0!important;background:color-mix(in srgb,var(--on-surface) 7%,transparent)!important;box-shadow:none!important}
 .ev-grp-ctl .chips{margin:0!important}
 .ev-grp:not(.ev-grp-m) .tf{position:relative;background:transparent!important;border-radius:0!important;padding:0!important;margin:0!important}
-.ev-grp:not(.ev-grp-m) .tf input,.ev-grp:not(.ev-grp-m) .tf textarea{display:block;width:100%;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;height:auto!important;min-height:0!important;padding:24px 0 8px!important;font-size:16px;color:var(--on-surface)}
+.ev-grp:not(.ev-grp-m) .tf input,.ev-grp:not(.ev-grp-m) .tf textarea{display:block;width:100%;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;min-height:0!important;padding:24px 0 8px!important;font-size:16px;color:var(--on-surface)}
+.ev-grp:not(.ev-grp-m) .tf input{height:auto!important}
 .ev-grp:not(.ev-grp-m) .tf textarea{resize:none;overflow:hidden;min-height:72px!important}
 .ev-grp:not(.ev-grp-m) .tf label{position:absolute;left:0!important;top:8px!important;padding:0!important;background:none!important;font-size:12px!important;line-height:14px!important;color:var(--on-sv)}
 .ev-grp:not(.ev-grp-m) .tf .sfx{top:24px!important}

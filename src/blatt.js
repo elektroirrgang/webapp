@@ -114,7 +114,7 @@ function blattSeite(titel,f){ if(!blattStapelAn()){ blattStart(titel,f); return;
 function blattZurueck(){ if(BL_ST.length<2){ closeOverlays(); return; } BL_ST.pop(); blattZeigen(-1); }
 function blattErsetzen(titel,f,rechts){ if(!blattStapelAn()){ blattStart(titel,f,rechts); return; } BL_ST[BL_ST.length-1]={titel,f,rechts}; blattZeigen(0); }
 function blattZeigen(r){ const d=document.getElementById("dlg"), sc=d&&d.querySelector(".db"); if(!sc) return; const S=BL_ST[BL_ST.length-1];
-  sc.innerHTML=`<div class="bl-seite${r>0?" bl-rein":r<0?" bl-zurueck":""}">${S.f()}</div>`; sc.scrollTop=r<0?(S.scroll||0):0; blattKopfSetzen(); }
+  sc.innerHTML=`<div class="bl-seite${r>0?" bl-rein":r<0?" bl-zurueck":""}">${S.f()}</div>`; if(sc.querySelector(".evi")) taWachsen(sc); sc.scrollTop=r<0?(S.scroll||0):0; blattKopfSetzen(); }
 function blattKopfSetzen(){ const d=document.getElementById("dlg"); if(!d) return; const S=BL_ST[BL_ST.length-1]; if(!S) return; const tief=BL_ST.length>1;
   const t=d.querySelector(".bl-kopf b")||d.querySelector(":scope>h2"); if(t) t.textContent=S.titel;
   /* optionaler Knopf oben rechts (S.rechts={act,n,icon,t}), z. B. Pfeil „Weiter“ zum nächsten Abschnitt */
@@ -128,7 +128,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&blattStapelAn()&&BL_ST.length>1){ e.preventDefault(); e.stopImmediatePropagation(); blattZurueck(); } },true);
 /* Inhalt der obersten Seite neu bauen, ohne Animation, Scrollstand bleibt (z. B. nach einer Änderung, die die Seite dahinter neu zeichnet) */
 function blattAuffrischen(){ const d=document.getElementById("dlg"), sc=d&&d.querySelector(".db"); const S=BL_ST[BL_ST.length-1]; if(!sc||!S) return; const y=sc.scrollTop, a=document.activeElement, id=a&&sc.contains(a)&&a.id;
-  sc.innerHTML=`<div class="bl-seite">${S.f()}</div>`; sc.scrollTop=y; blattKopfSetzen(); if(id){ const e=document.getElementById(id); if(e) try{ e.focus({preventScroll:true}); }catch(x){} } }
+  sc.innerHTML=`<div class="bl-seite">${S.f()}</div>`; if(sc.querySelector(".evi")) taWachsen(sc); sc.scrollTop=y; blattKopfSetzen(); if(id){ const e=document.getElementById(id); if(e) try{ e.focus({preventScroll:true}); }catch(x){} } }
 /* System-Auswahlfelder am iPhone durch App-Menü ersetzen (Max: keine nativen select, keine doppelten Picker).
    Das <select> bleibt (für Speichern/Ereignisse) unsichtbar, davor steht ein Knopf mit dem gewählten Text. */
 function selAlsMenue(root){ if(!root) return; root.querySelectorAll("select").forEach(s=>{ if(s.classList.contains("sel-weg")||s.closest(".kat-wahl")||s.closest(".ios-menu")) return;

@@ -2187,7 +2187,7 @@ function evIosNach(app){ app.classList.add("evi"); evGruppen(app);
     ersetze("p.adapter",wahl("evAdapter","Prüfadapter",[p.adapter,p.adapterSn].filter(Boolean).join(" · "))); weg("p.adapterSn");
     app.querySelectorAll(".ev-grp").forEach(g=>{ if(!g.children.length) g.remove(); }); }
   app.querySelectorAll(".sig>.tf").forEach(t=>{ const g=document.createElement("div"); g.className="ev-grp"; t.replaceWith(g); g.appendChild(t); });
-  selAlsMenue(app); taWachsen(app); }
+  selAlsMenue(app); taWachsen(app); requestAnimationFrame(()=>taWachsen(app)); setTimeout(()=>taWachsen(app),300); }
 function evWahlBlatt(art){ const p=cur.p;
   if(art==="pruefer") return blattStart("Prüfer",()=>{ const L=prueferListe(); return `<div class="evi ev-lpb ios-form">${L.length?`<p class="ev-fk">Aus dem Team</p><div class="ev-gr ev-wl">${L.map(m=>`<div class="vh-r" data-act="prWahl" data-n="${esc(m.name)}" role="button" tabindex="0"><i class="ev-d ${m.name===cur.p.pruefer?"ok":""}"></i><span class="vh-t"><b>${esc(m.name)}</b></span></div>`).join("")}</div>`:""}<p class="ev-fk">Oder eintragen</p><div class="ev-grp">${tf("p.pruefer","Name",cur.p.pruefer)}</div></div>`; });
   const ad=art==="adapter", L=gerListe(ad?"adapter":"mess"), sn=ad?"adapterSn":"geraetSn";
@@ -2209,7 +2209,8 @@ function evLpBlatt(n,weiter){ const A=evLpAbschnitte(), a=A[n]; if(!a) return; E
   const f=()=>{ EV_LPB={n}; const A2=evLpAbschnitte(), a2=A2[n]; if(!a2) return ""; nav.st=a2.st; return `<div class="ev-lpb evi ios-form">${evLpHtml(a2)}</div>`; };
   const nn=n+1<A.length?n+1:-1, rechts=nn>=0?{act:"evLpWeiter",n:nn,icon:"chev",t:"Weiter"}:{act:"cancel",icon:"check",t:"Fertig"}, t=a.t.replace(/ im Verteiler$/,"");
   if(weiter&&typeof blattStapelAn==="function"&&blattStapelAn()){ const sc=document.querySelector("#dlg .db"); if(BL_ST.length) BL_ST[BL_ST.length-1].scroll=sc?sc.scrollTop:0; BL_ST.push({titel:t,f,rechts}); blattZeigen(1); }
-  else blattStart(t,f,rechts); }
+  else blattStart(t,f,rechts);
+  const dl=document.getElementById("dlg"); taWachsen(dl); requestAnimationFrame(()=>taWachsen(dl)); }
 /* Foto aus dem Ladestations-Blatt groß ansehen (Max 18.12.2026): eigene Vollbild-Ansicht über dem Blatt (Blatt bleibt dahinter offen),
    unten drei runde Knöpfe nebeneinander: Löschen (Mülleimer) · Markieren (Stift) · Ersetzen (Kamera). Markieren läuft darüber und kommt hierher zurück. */
 function evFotoAnsicht(k){ const si=nav.si, pid=cur.id, s0=cur.s[si], sl=fotoSlots(s0).find(x=>x[0]===k), src=fotoCache.get(s0.fotos[k]); if(!sl||!src) return; const ok=canEdit(cur);
