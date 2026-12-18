@@ -319,14 +319,29 @@ function kfHerstChips(L){ const k=LEG_WS.kat, q=LEG_WS.such.trim(), ls=k==="ls"&
   return `<div class="kf-chips kf-h">${H.map(([v,t])=>`<button type="button" data-act="kfHerst" data-v="${esc(v)}" aria-pressed="${akt===v}">${esc(t)}</button>`).join("")}<button type="button" class="kf-wt" data-act="kfWeitere" aria-pressed="${!!fremd}" aria-expanded="${LEG_WS.hw}">${esc(fremd?awHerstKurz(akt):"Weitere")}${icon("chev")}</button></div>`; }
 
 /* ---- Vorlagen ---- */
+/* Vorlagen (Max 18.12.2026: mehr, auch Einspeisung) – [Name, Beschreibung, Teile, Skizze, Gruppe]. Katalogbilder über gk (Hager SBN, LD046, SPN, Pollmann HLAK). */
+const KF_VG={hlak:"asset_36b6901eab6a8c6f",neozed:"asset_8ad36dd40512446f",haupt:"asset_c636a811ee22075f",uess:"asset_52a300aedf34346f"};
+function kfGkTeil(id,L,bez,kb){ const a=typeof GK_MAP!=="undefined"&&GK_MAP.get(id); const w=a?a.dimension.width:18; const T=a?gkTechnik(a):{art:"ge",schutz:"",pole:1};
+  return {art:"ge",bez,schutz:T.schutz||"",pole:T.pole||1,te:Math.abs(w/17.5-Math.round(w/17.5))<.08?Math.max(1,Math.round(w/17.5)):Math.round(w/17.5*100)/100,...(a?{gk:a.id}:{}),...(kb?{kb}:{})}; }
 function kfFestVorlagen(L){ const s=kfLs(L), lsT=(amp,pol)=>({art:"sk",bez:"?",schutz:`B${amp}`,pole:pol,te:pol,mat:kfLsMat({...s,ch:"B",amp,pol})});
   const {rcd}=typeof awReiheGeraete==="function"?awReiheGeraete(L):{}, r=rcd?kfMatTeil(rcd):{art:"rcd",bez:"Fehlerstromschutzschalter",schutz:"40 A / 30 mA Typ A",pole:1,te:4};
   const kl=f=>({art:"kl",farbe:f,bez:f==="pe"?"PE 14-S":"N 14-S",schutz:"",pole:1,te:1});
-  return [["RCD + 6 × B16 + PTU N/PE",`RCD ${r.schutz||""} · 6 × LS B16 · N 14-S · PE 14-S`,[r,...kfMal(lsT(16,1),6),kl("n"),kl("pe")],[["rcd"],["ls",6],["kl","n"],["kl","pe"]]],
-    ["RCD + 8 × B16",`RCD ${r.schutz||""} · 8 × LS B16`,[r,...kfMal(lsT(16,1),8)],[["rcd"],["ls",8]]],
-    ["6 × B16 + PTU N/PE","ohne RCD",[...kfMal(lsT(16,1),6),kl("n"),kl("pe")],[["ls",6],["kl","n"],["kl","pe"]]],
-    ["Herd","LS B16 3-polig",[lsT(16,3)],[["ls",3]]],
-    ["PTU-Klemmen N + PE","Pollmann N 14-S + PE 14-S",[kl("n"),kl("pe")],[["kl","n"],["kl","pe"]]]]; }
+  const hlak=kfGkTeil(KF_VG.hlak,L,"Pollmann HLAK 25 1/4 5-polig","X"), neo=kfGkTeil(KF_VG.neozed,L,"NEOZED D02 3-polig 63 A","F"), haupt=kfGkTeil(KF_VG.haupt,L,"Hauptschalter 3-polig","Q"), uess=kfGkTeil(KF_VG.uess,L,"Überspannungsschutz Typ 2","F");
+  return [["5er-Block + NEOZED","Pollmann HLAK 25 1/4 · NEOZED D02 3-polig",[hlak,neo],[],"Einspeisung"],
+    ["Hauptschalter + 5er-Block","Hauptschalter 3-polig · Pollmann HLAK 25 1/4",[haupt,hlak],[],"Einspeisung"],
+    ["Hauptschalter + Überspannungsschutz","Hauptschalter 3-polig · ÜSS Typ 2",[haupt,uess],[],"Einspeisung"],
+    ["NEOZED + Überspannungsschutz","NEOZED D02 3-polig · ÜSS Typ 2",[neo,uess],[],"Einspeisung"],
+    ["RCD + 6 × B16 + PTU N/PE",`RCD ${r.schutz||""} · 6 × LS B16 · N 14-S · PE 14-S`,[r,...kfMal(lsT(16,1),6),kl("n"),kl("pe")],[["rcd"],["ls",6],["kl","n"],["kl","pe"]],"Stromkreise"],
+    ["RCD + 8 × B16",`RCD ${r.schutz||""} · 8 × LS B16`,[r,...kfMal(lsT(16,1),8)],[["rcd"],["ls",8]],"Stromkreise"],
+    ["RCD + Herd + 4 × B16",`RCD ${r.schutz||""} · LS B16 3-polig · 4 × LS B16`,[r,lsT(16,3),...kfMal(lsT(16,1),4)],[],"Stromkreise"],
+    ["6 × B16 + PTU N/PE","ohne RCD",[...kfMal(lsT(16,1),6),kl("n"),kl("pe")],[["ls",6],["kl","n"],["kl","pe"]],"Stromkreise"],
+    ["Herd","LS B16 3-polig",[lsT(16,3)],[["ls",3]],"Stromkreise"],
+    ["PTU-Klemmen N + PE","Pollmann N 14-S + PE 14-S",[kl("n"),kl("pe")],[["kl","n"],["kl","pe"]],"Klemmen"]]; }
+/* Vorschau einer Vorlage mit denselben Gerätebildern wie in der Zeichnung, auf einer Hutschiene (Max 18.12.2026: „echter“) */
+function kfVorlBild(teile,L){ try{ const P=LEG_P, K=P/LEG_MM_TE, GH=LEG_H(1); const E=teile.map((t,i)=>({...gkClone(t),id:"vb"+i}));
+  let x=0; const G=E.map(e=>{ const mm=legMm(e,L), g=legGeraetBild(e,x,mm/LEG_MM_TE,0,P); x+=mm*K; return g; }).join("");
+  const ext=gkExtents({g:E.map(e=>[e])},L,GH), top=Math.min(0,ext.top)-6, bot=Math.max(GH,ext.bottom)+6, SH=35*K, sy=GH/2-SH/2;
+  return `<svg viewBox="${-8*K} ${top.toFixed(1)} ${(x+16*K).toFixed(1)} ${(bot-top).toFixed(1)}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect x="${-8*K}" y="${sy}" width="${x+16*K}" height="${SH}" fill="#E4E7EA" stroke="#9AA0A6" stroke-width="2"/>${G}</svg>`; }catch(e){ return ""; } }
 const kfEigene=()=>(typeof META!=="undefined"&&Array.isArray(META.kfVorlagen))?META.kfVorlagen:[];
 function kfVorlageTeile(E){ return E.filter(e=>e.art!=="gr").map(e=>{ const t=gkClone(e); delete t.id; delete t.kz; delete t.umbruch; delete t.klemmenProjekt; if(t.art==="sk") t.bez="?"; return t; }); }
 function kfVorlageSkizze(teile){ return teile.map(t=>t.art==="rcd"?["rcd"]:t.art==="kl"?["kl",t.farbe||"n"]:["ls",1]); }
@@ -398,17 +413,25 @@ function kfSuche(L,q){ const herst=LEG_WS.herst, qq=q.toLowerCase(), qn=qq.repla
   if(!ls&&!M.length&&!K.length&&!kfKlSuche(q)) h+=`<p class="meta kf-hint">Nichts gefunden. Unter „Sondergerät“ lässt sich ein Gerät frei anlegen.</p>`;
   return h; }
 function kfVorlHtml(L){ const F=kfFestVorlagen(L), U=kfEigene();
-  const z=(q,t,s,skizze)=>`<div class="kf-vl"><span class="kf-mini">${awReiheSvg(skizze)}</span><span class="kf-lt"><b>${esc(t)}</b><small>${esc(s)}</small></span>${q.startsWith("u:")?`<button type="button" class="kf-ib kf-weg" data-act="kfVorlWeg" data-v="${esc(q.slice(2))}" title="Vorlage löschen">${icon("del")}</button>`:""}<button type="button" class="btn-tonal kf-vb" data-act="kfAdd" data-q="${esc(q)}">Einsetzen</button></div>`;
-  return `<div class="lbl leg-ws-lbl">Irrgang-Vorlagen</div>${F.map(([t,s,teile,sk],i)=>z("v:"+i,t,`${s} · ${gkZahl(teile.reduce((n,x)=>n+(+x.te||1),0))} TE`,sk)).join("")}
-    <div class="lbl leg-ws-lbl">Eigene Vorlagen</div>${U.length?U.map(v=>z("u:"+v.id,v.name,`${v.teile.length} ${v.teile.length===1?"Gerät":"Geräte"} · ${gkZahl(v.teile.reduce((n,x)=>n+(+x.te||1),0))} TE`,kfVorlageSkizze(v.teile))).join(""):`<p class="meta kf-hint">Geräte in der Zeichnung auswählen (Strg + Klick) und „Als Vorlage“ – oder im Reihenmenü ⋮ „Als Vorlage speichern“.</p>`}`; }
+  const z=(q,t,s,teile)=>`<div class="kf-vk"><span class="kf-vbild">${kfVorlBild(teile,L)}</span><div class="kf-vl2"><span class="kf-lt"><b>${esc(t)}</b><small>${esc(s)}</small></span>${q.startsWith("u:")?`<button type="button" class="kf-ib kf-weg" data-act="kfVorlWeg" data-v="${esc(q.slice(2))}" title="Vorlage löschen">${icon("del")}</button>`:""}<button type="button" class="btn-tonal kf-vb" data-act="kfAdd" data-q="${esc(q)}">Einsetzen</button></div></div>`;
+  const te=T=>gkZahl(Math.round(T.reduce((n,x)=>n+(+x.te||1),0)*2)/2)+" TE";
+  return [...new Set(F.map(v=>v[4]))].map(g=>`<div class="lbl leg-ws-lbl">${esc(g)}</div>${F.map((v,i)=>v[4]===g?z("v:"+i,v[0],`${v[1]} · ${te(v[2])}`,v[2]):"").join("")}`).join("")+`
+    <div class="lbl leg-ws-lbl">Eigene Vorlagen</div>${U.length?U.map(v=>z("u:"+v.id,v.name,`${v.teile.length} ${v.teile.length===1?"Gerät":"Geräte"} · ${te(v.teile)}`,v.teile)).join(""):`<p class="meta kf-hint">Geräte in der Zeichnung auswählen (Strg + Klick) und „Als Vorlage“ – oder im Reihenmenü ⋮ „Als Vorlage speichern“.</p>`}`; }
 function kfSonderHtml(L){ const S=LEG_WS.sonder;
   return `<p class="meta kf-hint" style="margin-top:0">Erst oben suchen – der Gerätekatalog hat über 2.000 Geräte. Ist es nicht dabei, hier frei anlegen: in der Zeichnung ein neutrales Gerät mit Beschriftung.</p>
     <div class="kf-konf kf-sonder"><span class="kf-prev kf-sb"><span>${esc(S.bez||"Sondergerät")}</span></span><div>
       <label class="leg-wf breit"><small>Bezeichnung</small><input data-kf="sbez" value="${esc(S.bez)}" placeholder="z. B. PV-Wechselrichter Kommunikation" autocomplete="off"></label>
       <div class="kf-zt">Breite</div><div class="kf-z">${[1,2,3,4,6].map(n=>`<button type="button" data-act="kfSTe" data-v="${n}" aria-pressed="${+S.te===n}">${n} TE</button>`).join("")}</div></div></div>
     <div class="kf-anz"><button type="button" class="btn-tonal" data-act="kfSMerk" ${S.bez.trim()?"":"disabled"}>Als Vorlage</button><button type="button" class="btn-filled kf-go" data-act="kfSRein" ${S.bez.trim()?"":"disabled"}>${LEG_WS.ersetz?"Ersetzen":"Einsetzen"}</button></div>`; }
-function kfLetztHtml(L){ const A=kfLetzt(); if(!A.length) return "";
-  return `<div class="lbl leg-ws-lbl">Zuletzt benutzt</div><div class="kf-liste">${A.slice(0,4).map((o,i)=>kfZeile("z:"+i,o.gk&&kfAssetVon(o.gk)?kfKatBild(kfAssetVon(o.gk)):kfImg(o.mat?kfAsset(o.mat):null),o.t,o.s,o.te)).join("")}</div>`; }
+/* Zuletzt benutzt nur aus der gewählten Kategorie, bei Vorlagen und beim Suchen gar nicht (Max 18.12.2026) */
+function kfLetztKat(o){ const q=String(o.q||"");
+  if(q.startsWith("ls:")) return "ls"; if(q.startsWith("kl:")) return "kl"; if(!q) return "sonder";
+  if(q.startsWith("m:")){ const m=awGeraete().find(x=>matHnr(x.herstellerNr)===q.slice(2)), t=m&&matTech(m); if(!t) return ""; return t.art==="rcd"?"rcd":t.art==="rcbo"?"rcbo":t.art==="sk"?"ls":KF_MATART.knx.test(t.name||m.name||"")?"knx":"st"; }
+  if(q.startsWith("k:")){ const a=kfAssetVon(q.slice(2)); if(!a) return ""; if(kfKlArt(a)) return "kl"; if(/^Schutz - Leitungsschutz/.test(a.category)) return "ls"; if(/^Schutz - Fehlerstrom/.test(a.category)) return "rcd"; if(/^Schutz - FI-LS/.test(a.category)) return "rcbo";
+    if(/^(KNX|Gebaeudeautomation)/.test(a.category)||(kfProd(a)||{}).knx) return "knx"; return "st"; }
+  return ""; }
+function kfLetztHtml(L){ if(LEG_WS.kat==="vorl"||LEG_WS.such.trim()) return ""; const A=kfLetzt().map((o,i)=>[o,i]).filter(([o])=>kfLetztKat(o)===LEG_WS.kat); if(!A.length) return "";
+  return `<div class="lbl leg-ws-lbl">Zuletzt benutzt</div><div class="kf-liste">${A.slice(0,4).map(([o,i])=>kfZeile("z:"+i,o.gk&&kfAssetVon(o.gk)?kfKatBild(kfAssetVon(o.gk)):kfImg(o.mat?kfAsset(o.mat):null),o.t,o.s,o.te)).join("")}</div>`; }
 /* Mehrere ausgewählt */
 function kfMehr(L,A){ const zu=L.fertig, sk=A.filter(e=>e.art==="sk"), S=sk.map(legWsSchutz);
   const kzs=A.map(e=>legKzA(e.kz)).filter(Boolean), PL=legPlaetze(L), R=[...new Set(A.map(e=>PL[e.id]&&PL[e.id].r).filter(Boolean))];
