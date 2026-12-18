@@ -7,6 +7,7 @@ PFLICHT bei JEDER Auslieferung (tools/build.py bricht sonst ab): oben eine Zeile
 - Nach größeren Umbauten über mehrere Versionen: eine zusammenfassende Zeile, keine Einzelschritte.
 Keine Entwickler-Details (Dateinamen, Funktionsnamen). Format: `- Version · Datum · Titel | Erklärung in ein, zwei Sätzen` (Erklärung erscheint beim Antippen)
 
+- 1.97.671 · 18.12.2026 · Präsentation „Vorstellung 05.01.2027“ | Neuer kurzer Kurs im Präsentationsmodus: Übersicht, Einrichten, Verteiler und Wallbox-Prüfung, am Ende ein Ausblick.
 - 1.97.670 · 18.12.2026 · Behoben: Tippen in der Suche | Im Seitenbereich des Zählerschranks verlor die Suche nach jedem Buchstaben den Fokus – man konnte nur einen Buchstaben tippen oder löschen.
 - 1.97.669 · 18.12.2026 · Foto groß ansehen im Blatt | In der Prüfung am iPhone öffnet ein Foto aus dem Blatt „Fotos“ jetzt bildschirmfüllend über dem Blatt. Unten drei runde Knöpfe: Mülleimer zum Löschen, Stift zum Markieren, Kamera zum Ersetzen. Nach dem Markieren und beim Schließen ist man wieder im Blatt
 - 1.97.668 · 18.12.2026 · Theben-Zeitschaltuhren im Katalog | 32 Zeitschaltuhren von Theben: digitale TR (auch alte TERMINA S), SELEKTA Astro und analoge SYN/SUL – unter Geräte › Zeitschaltuhren oder mit der Suche, z. B. „TR 610“.

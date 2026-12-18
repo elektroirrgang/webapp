@@ -171,6 +171,49 @@ const TOURS={
     {k:"ipad",v:"netzwerk",ziel:"#res, #app .narrow",t:"Netzwerk vor Ort",x:"Dose für Dose messen – mit Länge, Verdrahtung und PoE.",d:["Fehler sofort sichtbar","Beschriftung für den Etikettendrucker"]},
     {k:"netzwerk",kap:true,t:"Das war’s",x:"Fragen? Alles, was hier gezeigt wurde, funktioniert am Handy, iPad und PC – mit demselben Firmenkonto.",d:["Ideen und Wünsche: Einstellungen › Wünsche und Feedback"]}]};
 
+
+/* ===== Vorstellung im Betrieb am 05.01.2027 (Max 18.12.2026) =====
+   Eigener Kurs, ganz oben in der Auswahl: Übersicht nur kurz, ein paar Grundeinstellungen, Schwerpunkt Verteiler und EVSE.
+   Alles andere (Baustelle, Aufträge, Pläne-Programm, KNX …) kommt später – steht nur im Ausblick.
+   Die Schritte werden aus den Kapiteln oben übernommen (gleicher Titel), damit Texte nur an einer Stelle gepflegt werden. */
+(function(){
+  const nimm=(app,k,t)=>{ const s=(TOURS[app]||[]).find(x=>x.k===k&&x.t===t); if(!s){ console.warn("Vorstellung: Schritt fehlt",app,k,t); return null; } return s; };
+  const kap=(neuK,app,k,titel,extra)=>titel.map(t=>{ const s=nimm(app,k,t); return s?{...s,...(extra&&extra[t]||{}),k:neuK}:null; }).filter(Boolean);
+  const dazu=(app,L)=>{ TOURS[app].push(...L); }, VT_K={v:"vt",g:"g-k_demo-k6",id:"dh-hv"};
+  dazu("uebersicht",[
+    {k:"v-start",v:"start",kap:true,t:"Heute",x:"Heute die Grundlagen: wie die Apps aufgebaut sind, wie ihr euch einrichtet – und vor allem Verteiler und Wallbox-Prüfung.",
+      d:["Übersicht – kurz, damit sich jeder zurechtfindet","Anmelden und Grundeinstellungen","Verteiler: anlegen, Legende, QR-Aufkleber","EVSE: die Wallbox-Prüfung bis zum fertigen Protokoll","Was danach noch kommt"]},
+    ...kap("v-start","uebersicht","einstieg",["Die Irrgang-Apps","Ein Speicher für alles","Die Bereiche","Die Startseite","Prüfungen und Fristen"]),
+    ...kap("v-start","uebersicht","privat",["Privatkunde","Alles zum Haus"]),
+    {k:"v-konto",v:"start",kap:true,t:"Einrichten",x:"Einmal pro Gerät – danach ist die App wie jede andere auf dem Home-Bildschirm.",
+      d:["iPhone/iPad: in Safari webapp.elektro-irrgang.de öffnen → Teilen → „Zum Home-Bildschirm“","Mit dem eigenen Microsoft-Firmenkonto anmelden","Steht oben „Du bist abgemeldet“: weiterarbeiten geht, später neu anmelden","Die anderen Apps (EVSE, Gebäudetechnik …) genauso hinzufügen"]},
+    ...kap("v-konto","uebersicht","konto",["Konto und Einstellungen","Mein Profil","Einstellungen"])]);
+  dazu("echeck",[
+    ...kap("v-verteiler","echeck","verteiler",["Verteiler","Verteiler beim Kunden"]),
+    {k:"v-verteiler",v:"kunde",id:"demo-k6",ziel:'[data-act="vtNeu"]',t:"Neuer Verteiler",x:"Beim Kunden unter „Verteiler“ aufs Plus – Bezeichnung wählen, fertig angelegt.",d:["HV, UV EG, UV Garage … per Antippen","Bei mehreren Standorten: wo hängt er?","Danach Reihe für Reihe bestücken"]},
+    {k:"v-verteiler",v:"kunde",id:"demo-k6",tun:()=>tourKlick('[data-act="vtImp"]'),auf:true,ziel:"#dlg .dlg, #dlg",t:"Liste einfügen",x:"Der schnelle Weg: die Liste so eingeben, wie wir sie auf Papier schreiben.",d:["Abtippen oder einfach diktieren","„FI 1“, „F1 B16 Küche“, „Herd dreipolig“, „Reserve“","Die App macht daraus Reihen, RCDs und Stromkreise – vorher prüfen","Neuer Verteiler oder an einen vorhandenen anhängen"]},
+    /* Der Verteiler hat seit Dezember eigene Reiter (Übersicht, Verteiler, Stromkreise, Material, Abschluss) – darum hier eigene Schritte */
+    {k:"v-verteiler",vor:()=>({...VT_K,tab:"info"}),ziel:".vu-kopf",t:"Ein Verteiler",x:"UV im Haus Kessler – hier landet man auch, wenn man den QR-Aufkleber scannt.",d:["Wem gehört die Anlage – Anrufen, Route und Kunde mit einem Tipp","Prüfstand: läuft, aktuell, bald fällig oder überfällig","Was drinsteckt: Stromkreise, RCDs, Reserve, Teilungseinheiten","Links die Reiter: Verteiler, Stromkreise, Material, Abschluss"]},
+    {k:"v-verteiler",vor:()=>({...VT_K,tab:"uv"}),ziel:".zs-karte, #app .narrow",t:"Das Gehäuse",x:"Unter „Verteiler“ der Schrank selbst – Hersteller, Reihen und Maße aus dem Katalog.",d:["Hier ein Hager volta, 3-reihig, Unterputz, 36 TE","Die Geräte stehen im Schrankbild an ihrem Platz","Jedes Gerät antippen und rechts bearbeiten"]},
+    {k:"v-verteiler",vor:()=>({...VT_K,tab:"sk"}),ziel:".leg-ws-l, #app .narrow",t:"Stromkreise",x:"Die Legende: jeder Stromkreis unter seinem RCD – mit Bezeichnung, Absicherung und Platz.",d:["F 1.0 ist der RCD, F 1.0.1 sein erster Automat","Ansicht nach Reihen, nach FI oder wie im Verteiler","Rechts die Übersicht: welche Geräte wie oft","Antippen ändert Bezeichnung, Absicherung, Pole"]},
+    {k:"v-verteiler",vor:()=>({...VT_K,tab:"mat"}),ziel:"#app .narrow, .vm-kopf",t:"Material",x:"Aus dem Verteiler ergibt sich die Stückliste – Automaten, RCDs, Klemmen.",d:["Artikel aus unserer Materialliste zuordnen","„Liste teilen“ – z. B. fürs Bestellen beim Großhandel","Nichts doppelt abzählen"]},
+    {k:"v-verteiler",vor:()=>({...VT_K,tab:"ab"}),ziel:".qr-karte",t:"QR-Aufkleber",x:"An jeden Verteiler kommt ein Irrgang-Aufkleber mit Anlagen-Nummer.",d:["Vom Bogen aufkleben und scannen – oder direkt drucken","Wir scannen: die App öffnet genau diesen Verteiler","Fremde sehen nur Kontakt und Störungshilfe"]},
+    {k:"v-verteiler",vor:()=>({...VT_K,tab:"info"}),t:"Scannen",x:"Am Handy und iPad oben rechts der Scanner – vor Ort die schnellste Abkürzung.",d:["Bekannter Aufkleber: der Verteiler geht mit der Übersicht auf","Neuer Aufkleber: die App fragt, an welchem Verteiler er klebt","Kein Suchen nach Kunde und Adresse mehr"]},
+    {k:"v-verteiler",vor:()=>({...VT_K,tab:"ab"}),ziel:".leg-eti-k",t:"Beschriftung",x:"Die Beschriftungsstreifen kommen direkt aus den Stromkreisen.",d:["Für den Brother P-touch – je Reihe ein Streifen","Jedes Feld so breit wie das Gerät darunter","Nichts mehr von Hand abtippen"]},
+    {k:"v-verteiler",vor:()=>({...VT_K,tab:"ab"}),ziel:".leg-ab-k",t:"Abschließen und PDF",x:"Zum Schluss „Abschließen“: die Legende kommt als PDF beim Kunden in die Bibliothek.",d:["Voraussetzung: Stromkreise eingetragen, QR-Aufkleber zugeordnet","Mit E-CHECK-Plakette und nächstem Prüftermin","Danach gegen versehentliches Ändern gesperrt – wieder öffnen geht jederzeit","Aus denselben Daten entsteht später der Verteilerplan"]}]);
+  dazu("evse",[
+    ...kap("v-evse","evse","evse",["EVSE – Wallbox-Prüfung","Die Bereiche","Prüfungen","Wallbox Kessler","Messen","Ladepark Nordhang","Neue Prüfung","Fällige Prüfungen","Wallbox-Katalog","Protokolle"]),
+    {k:"v-ende",kap:true,t:"Was noch kommt",x:"Vieles ist schon gebaut, kommt aber erst Schritt für Schritt dazu – nicht alles auf einmal.",d:["Baustelle: Übergaben, Material, Notizen","Aufträge und Kalender","Verteilerpläne als kompletter Plansatz (wie hagercad)","E-Check, Netzwerk und KNX in Gebäudetechnik","Betriebshandbuch und Elio, unser Assistent"]},
+    {k:"v-ende",kap:true,t:"Und jetzt?",x:"Ausprobieren – und sagen, was fehlt oder stört.",d:["Heute: Apps installieren und einmal anmelden","Bei der nächsten Wallbox-Prüfung EVSE benutzen","Beim nächsten Verteiler die Legende in der App machen","Ideen und Fehler: Einstellungen › „Wünsche und Feedback“"]}]);
+  KAPITEL.unshift(
+    {k:"v-start",kurs:"vorstellung",app:"uebersicht",t:"Die Apps im Überblick",s:"Aufbau, Startseite, Kunde"},
+    {k:"v-konto",kurs:"vorstellung",app:"uebersicht",t:"Einrichten",s:"Installieren, anmelden, Profil und Einstellungen"},
+    {k:"v-verteiler",kurs:"vorstellung",app:"echeck",t:"Verteiler",s:"Anlegen, Liste einfügen, Stromkreise, QR-Aufkleber, Beschriftung, PDF"},
+    {k:"v-evse",kurs:"vorstellung",app:"evse",t:"Wallbox-Prüfung",s:"Prüfen, messen, Protokoll"},
+    {k:"v-ende",kurs:"vorstellung",app:"evse",t:"Ausblick",s:"Was noch kommt, wie es weitergeht"});
+  KURSE.unshift({k:"vorstellung",t:"Vorstellung 05.01.2027",s:"Übersicht, Einrichten, Verteiler und Wallbox-Prüfung – rund 30 Schritte"});
+})();
+
 let TOUR=null;
 /* Schnittstelle für die Tafel-Ansicht (../vorfuehren/): die Apps laufen gekapselt, darum hier ausdrücklich nach außen */
 window.VF={kapitel:()=>KAPITEL.map(x=>({...x})),kurse:()=>KURSE.map(x=>({...x})),kurs:k=>tourKurs(k),starte:k=>tourKapitel(k),ende:()=>{ if(TOUR) tourEnde(); },laeuft:()=>!!TOUR,
