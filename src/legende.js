@@ -70,7 +70,8 @@ const legIstZaehler=e=>{ const a=e.gk&&typeof GK_MAP!=="undefined"&&GK_MAP.get(e
 const legBmkArt=e=>{ if(e.art==="rcd"||e.art==="sk") return "F"; if(e.art==="kl") return "X"; if(e.art!=="ge") return "";
   const t=`${e.schutz||""} ${e.bez||""}`; if(/schütz|schuetz|haupt\s*schalter|hauptschalter|lasttrenn|trennschalter/i.test(t)) return "Q";
   if(legIstZaehler(e)) return "P";
-  if(legIstSicherung(e)) return "F";   /* NEOZED, DIAZED, Sicherungen, Überspannungsschutz aus dem Katalog = Schutzgerät (Max 18.12.2026), vorher -K */   /* Zähler zeigen einen Wert an → P (Max 18.12.2026), vorher -K */
+  if(legIstSicherung(e)) return "F";
+  { const a=e.gk&&typeof GK_MAP!=="undefined"&&GK_MAP.get(e.gk); if(a&&/^Steuern - Schuetze/.test(a.category||"")) return "Q"; if(a&&/^Steuern - /.test(a.category||"")) return "K"; }   /* Zeitschaltuhren, Relais aus dem Katalog = K (Max 18.12.2026) */   /* NEOZED, DIAZED, Sicherungen, Überspannungsschutz aus dem Katalog = Schutzgerät (Max 18.12.2026), vorher -K */   /* Zähler zeigen einen Wert an → P (Max 18.12.2026), vorher -K */
   const kb=e.mat&&typeof MAT_INFO!=="undefined"&&MAT_INFO[e.mat]&&MAT_INFO[e.mat].tech&&MAT_INFO[e.mat].tech.kb; if(kb) return kb;
   const hand=String(e.kz||"").trim().match(/^-?([A-Z])\s?\d/); if(hand&&/[FQKTXP]/.test(hand[1])) return hand[1];
   return /stromsto|zeit|treppen|dämmer|relais|dimm|uhr/i.test(t)?"K":/trafo|transform|netzteil/i.test(t)?"T":"F"; };
