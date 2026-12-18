@@ -468,7 +468,7 @@ document.addEventListener("click",async e=>{ const b=e.target.closest&&e.target.
   else if(a==="einStart"){ META.startV=b.dataset.v; metaSave(); b.parentElement.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c===b))); render(); }
   else if(a==="einTextDlg"){ const j=TXT_GR.findIndex(x=>x[0]===txtGr()), i=j<0?3:j;
     dialog("Textgröße",`<div class="txt-w"><div class="txt-vor" id="txtVor"><b>So sieht Text aus</b><span>Kunden, Aufträge und Termine erscheinen in dieser Größe. Zieh den Regler, bis du alles bequem lesen kannst.</span></div>
-      <div class="txt-gr"><span class="txt-a k" aria-hidden="true">A</span><div class="txt-bahn bl-kein-zug" id="txtR" role="slider" tabindex="0" aria-label="Textgröße" aria-valuemin="0" aria-valuemax="${TXT_GR.length-1}" aria-valuenow="${i}"><i class="txt-spur"></i>${TXT_GR.map((_,n)=>`<i class="txt-st" style="left:${n/(TXT_GR.length-1)*100}%"></i>`).join("")}<i class="txt-knopf"></i></div><span class="txt-a g" aria-hidden="true">A</span></div>
+      <div class="txt-gr"><button type="button" class="txt-a k" data-txt="-1" aria-label="Kleiner">A</button><div class="txt-bahn bl-kein-zug" id="txtR" role="slider" tabindex="0" aria-label="Textgröße" aria-valuemin="0" aria-valuemax="${TXT_GR.length-1}" aria-valuenow="${i}"><i class="txt-spur"></i>${TXT_GR.map((_,n)=>`<i class="txt-st" style="left:${n/(TXT_GR.length-1)*100}%"></i>`).join("")}<i class="txt-knopf"></i>${typeof HAP_IOS!=="undefined"&&HAP_IOS?'<input type="checkbox" switch class="txt-ue" tabindex="-1" aria-hidden="true">':""}</div><button type="button" class="txt-a g" data-txt="1" aria-label="Größer">A</button></div>
       <p class="txt-name" id="txtN">${esc(TXT_GR[i][1])}</p><p class="meta txt-hin">Gilt für alle Apps auf diesem Gerät.</p></div>`,`<span style="flex:1"></span><button class="btn-text" data-act="cancel">Fertig</button>`,{blatt:true,mittel:true});
     TXT_NEU=i; txtReglerVor(i); txtBeimSchliessen(); }
   else if(a==="einText"){ try{ localStorage.setItem("irrgang_text",b.dataset.v); }catch(_){} txtAnwenden(); b.parentElement.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c===b))); render(); }
@@ -487,8 +487,11 @@ function txtReglerVor(i,frei){ const g=(TXT_GR.find(x=>x[0]===txtGr())||TXT_GR[3
   if(v) v.style.zoom=String(TXT_GR[i][2]/g); if(n) n.textContent=TXT_GR[i][1];
   if(r){ r.style.setProperty("--p",((frei!=null?frei:i/(TXT_GR.length-1))*100)+"%"); r.setAttribute("aria-valuenow",i); r.classList.toggle("frei",frei!=null); } }
 function txtSetzen(i,frei){ i=Math.max(0,Math.min(TXT_GR.length-1,i)); if(i!==TXT_NEU&&typeof haptik==="function") haptik("leicht"); TXT_NEU=i; txtReglerVor(i,frei); }
-document.addEventListener("pointerdown",e=>{ const r=e.target.closest&&e.target.closest("#txtR"); if(!r) return; e.preventDefault(); try{ r.setPointerCapture(e.pointerId); }catch(_){}
-  const N=TXT_GR.length-1, pos=ev=>{ const b=r.getBoundingClientRect(), f=Math.max(0,Math.min(1,(ev.clientX-b.left)/b.width)); txtSetzen(Math.round(f*N),f); };
+/* iPhone (Max 18.12.2026): unter dem Regler liegt ein unsichtbarer iOS-Umschalter – Antippen einer Stufe tickt (Ziehen tickt bei Apple nicht zuverlässig).
+   Dafür den Finger nicht festhalten und nichts verhindern, sonst springt der Umschalter nicht um. Die beiden „A“ gehen je eine Stufe (mit Tick). */
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-txt]"); if(!b) return; e.stopPropagation(); txtSetzen((TXT_NEU??3)+(+b.dataset.txt)); txtReglerVor(TXT_NEU); },true);
+document.addEventListener("pointerdown",e=>{ const r=e.target.closest&&e.target.closest("#txtR"); if(!r) return; const ue=e.target.classList&&e.target.classList.contains("txt-ue"); if(!ue){ e.preventDefault(); try{ r.setPointerCapture(e.pointerId); }catch(_){} }
+  const N=TXT_GR.length-1, pos=ev=>{ const b=r.getBoundingClientRect(), f=Math.max(0,Math.min(1,(ev.clientX-b.left)/b.width)); txtSetzen(Math.round(f*N)); };   /* Raster (Max 18.12.2026): Knopf springt beim Ziehen von Stufe zu Stufe statt frei mitzulaufen */
   pos(e); const mv=ev=>pos(ev), up=()=>{ r.removeEventListener("pointermove",mv); r.removeEventListener("pointerup",up); r.removeEventListener("pointercancel",up); txtReglerVor(TXT_NEU); };
   r.addEventListener("pointermove",mv); r.addEventListener("pointerup",up); r.addEventListener("pointercancel",up); });
 document.addEventListener("keydown",e=>{ if(!(e.target&&e.target.id==="txtR")) return; const d=e.key==="ArrowRight"||e.key==="ArrowUp"?1:e.key==="ArrowLeft"||e.key==="ArrowDown"?-1:0; if(!d) return; e.preventDefault(); txtSetzen((TXT_NEU??3)+d); });
@@ -678,7 +681,7 @@ const HAP_TOUCH=HAP_IOS||matchMedia("(pointer:coarse)").matches;
 /* Max 18.12.2026: „aktiv überall einbauen, in allen vier Apps“ – alle Knöpfe, Chips, Menüeinträge, Reiter, Dock und Zurück; nur große Flächen
    (Listenzeilen, Karten) bleiben ohne, weil man über sie scrollt. Reihenfolge: zuerst Warnung, dann Bestätigen, dann leicht. */
 const HAP_SEL=[["button.danger,.btn-del,button.mi.gefahr","warnung"],[".bl-ok,.btn-filled,#fab,.fab","bestaetigen"],
-  [".li>.schalter,.seg>button,[role=tab],button.chip,button.mi,.nav-item,.bl-x,#backBtn,.btn-text,.btn-tonal,.icon-btn,.vff-stufe-k>button","leicht"]];
+  [".li>.schalter,.seg>button,[role=tab],button.chip,.txt-a,button.mi,.nav-item,.bl-x,#backBtn,.btn-text,.btn-tonal,.icon-btn,.vff-stufe-k>button","leicht"]];
 const HAP_MUSTER={leicht:8,bestaetigen:14,warnung:[16,60,16,60,16],erfolg:[10,70,10],lang:15};
 let HAP_T=0;
 function haptik(art){ if(!haptikAn()||HAP_IOS||!navigator.vibrate) return; const n=Date.now(); if(n-HAP_T<80) return; HAP_T=n; try{ navigator.vibrate(HAP_MUSTER[art]||8); }catch(e){} }
@@ -688,7 +691,7 @@ if(!HAP_IOS) document.addEventListener("click",e=>{ if(!e.isTrusted||!e.target.c
 /* iPhone/iPad: unsichtbare echte Umschalter über die Knöpfe legen */
 if(HAP_IOS){
   const st=document.createElement("style");
-  st.textContent=".hap-ue{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;touch-action:pan-x pan-y;margin:0!important;padding:0!important;opacity:.011!important;z-index:5;cursor:pointer;border-radius:inherit;clip-path:inset(0 round 999px);-webkit-tap-highlight-color:transparent}html.hap-aus .hap-ue{display:none!important}.schalter>.hap-ue{inset:-8px!important;width:calc(100% + 16px)!important;height:calc(100% + 16px)!important}";
+  st.textContent=".hap-ue{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;touch-action:pan-x pan-y;margin:0!important;padding:0!important;opacity:.011!important;z-index:5;cursor:pointer;border-radius:inherit;clip-path:inset(0 round 999px);-webkit-tap-highlight-color:transparent}html.hap-aus .hap-ue,html.hap-aus .txt-ue{display:none!important}.txt-ue{position:absolute;left:0;right:0;top:-14px;bottom:-14px;width:100%;height:calc(100% + 28px);margin:0;opacity:.011;touch-action:none}.schalter>.hap-ue{inset:-8px!important;width:calc(100% + 16px)!important;height:calc(100% + 16px)!important}";
   document.head.appendChild(st);
   const alle=HAP_SEL.map(x=>x[0]).join(",");
   const legen=()=>{ document.documentElement.classList.toggle("hap-aus",!haptikAn()); if(!haptikAn()) return;
