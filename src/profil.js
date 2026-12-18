@@ -486,7 +486,7 @@ let TXT_NEU=null;
 function txtReglerVor(i,frei){ const g=(TXT_GR.find(x=>x[0]===txtGr())||TXT_GR[3])[2], v=document.getElementById("txtVor"), n=document.getElementById("txtN"), r=document.getElementById("txtR"); if(!TXT_GR[i]) return;
   if(v) v.style.zoom=String(TXT_GR[i][2]/g); if(n) n.textContent=TXT_GR[i][1];
   if(r){ r.style.setProperty("--p",((frei!=null?frei:i/(TXT_GR.length-1))*100)+"%"); r.setAttribute("aria-valuenow",i); r.classList.toggle("frei",frei!=null); } }
-function txtSetzen(i,frei){ i=Math.max(0,Math.min(TXT_GR.length-1,i)); if(i!==TXT_NEU&&navigator.vibrate) try{ navigator.vibrate(5); }catch(_){} TXT_NEU=i; txtReglerVor(i,frei); }
+function txtSetzen(i,frei){ i=Math.max(0,Math.min(TXT_GR.length-1,i)); if(i!==TXT_NEU&&typeof haptik==="function") haptik("leicht"); TXT_NEU=i; txtReglerVor(i,frei); }
 document.addEventListener("pointerdown",e=>{ const r=e.target.closest&&e.target.closest("#txtR"); if(!r) return; e.preventDefault(); try{ r.setPointerCapture(e.pointerId); }catch(_){}
   const N=TXT_GR.length-1, pos=ev=>{ const b=r.getBoundingClientRect(), f=Math.max(0,Math.min(1,(ev.clientX-b.left)/b.width)); txtSetzen(Math.round(f*N),f); };
   pos(e); const mv=ev=>pos(ev), up=()=>{ r.removeEventListener("pointermove",mv); r.removeEventListener("pointerup",up); r.removeEventListener("pointercancel",up); txtReglerVor(TXT_NEU); };
@@ -675,7 +675,10 @@ const haptikAn=()=>{ try{ return localStorage.getItem("irrgang_haptik")!=="aus";
 const HAP_IOS=/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const HAP_TOUCH=HAP_IOS||matchMedia("(pointer:coarse)").matches;
 /* Stufen: leicht (Umschalter, Reiter, Auswahl) · bestaetigen (Hauptknopf, Haken im Blatt) · warnung (Löschen, rote Knöpfe) */
-const HAP_SEL=[[".li>.schalter,.seg>button,[role=tab]","leicht"],[".bl-ok,.btn-filled:not(.danger)","bestaetigen"],["button.danger,.btn-del","warnung"]];
+/* Max 18.12.2026: „aktiv überall einbauen, in allen vier Apps“ – alle Knöpfe, Chips, Menüeinträge, Reiter, Dock und Zurück; nur große Flächen
+   (Listenzeilen, Karten) bleiben ohne, weil man über sie scrollt. Reihenfolge: zuerst Warnung, dann Bestätigen, dann leicht. */
+const HAP_SEL=[["button.danger,.btn-del,button.mi.gefahr","warnung"],[".bl-ok,.btn-filled,#fab,.fab","bestaetigen"],
+  [".li>.schalter,.seg>button,[role=tab],button.chip,button.mi,.nav-item,.bl-x,#backBtn,.btn-text,.btn-tonal,.icon-btn,.vff-stufe-k>button","leicht"]];
 const HAP_MUSTER={leicht:8,bestaetigen:14,warnung:[16,60,16,60,16],erfolg:[10,70,10],lang:15};
 let HAP_T=0;
 function haptik(art){ if(!haptikAn()||HAP_IOS||!navigator.vibrate) return; const n=Date.now(); if(n-HAP_T<80) return; HAP_T=n; try{ navigator.vibrate(HAP_MUSTER[art]||8); }catch(e){} }
@@ -685,7 +688,7 @@ if(!HAP_IOS) document.addEventListener("click",e=>{ if(!e.isTrusted||!e.target.c
 /* iPhone/iPad: unsichtbare echte Umschalter über die Knöpfe legen */
 if(HAP_IOS){
   const st=document.createElement("style");
-  st.textContent=".hap-ue{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;touch-action:pan-x pan-y;margin:0!important;padding:0!important;opacity:.011!important;z-index:5;cursor:pointer;border-radius:inherit;-webkit-tap-highlight-color:transparent}html.hap-aus .hap-ue{display:none!important}.schalter>.hap-ue{inset:-8px!important;width:calc(100% + 16px)!important;height:calc(100% + 16px)!important}";
+  st.textContent=".hap-ue{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;touch-action:pan-x pan-y;margin:0!important;padding:0!important;opacity:.011!important;z-index:5;cursor:pointer;border-radius:inherit;clip-path:inset(0 round 999px);-webkit-tap-highlight-color:transparent}html.hap-aus .hap-ue{display:none!important}.schalter>.hap-ue{inset:-8px!important;width:calc(100% + 16px)!important;height:calc(100% + 16px)!important}";
   document.head.appendChild(st);
   const alle=HAP_SEL.map(x=>x[0]).join(",");
   const legen=()=>{ document.documentElement.classList.toggle("hap-aus",!haptikAn()); if(!haptikAn()) return;
