@@ -24,7 +24,13 @@ const AW_NETZ=[["TN-C-S | 230/400 V","TN-C-S","am häufigsten im Haus"],["TN-S |
 
 /* ---------- Rahmen ---------- */
 function awRahmen({titel,unter,schritt,schritte,frage,hinweis,inhalt,fuss}){
-  $("#dlg").classList.remove("breit"); $("#dlg").classList.add("aw");
+  $("#dlg").classList.remove("breit","blatt","bl-nur","bl-fit","bl-voll","ios-auto","tast"); ["top","bottom","height","max-height","transform"].forEach(k=>$("#dlg").style.removeProperty(k)); $("#dlg").classList.add("aw");   /* Reste eines vorigen Blatts weg */
+  /* iPhone (Max 18.12.2026): als Irrgang-Blatt – Griff, rundes X links (ab Schritt 2 Zurück-Pfeil), Titel mittig */
+  const iosB=typeof IOS_BLATT!=="undefined"&&IOS_BLATT&&innerWidth<744; $("#dlg").classList.toggle("aw-ios",!!iosB);
+  if(iosB) $("#dlg").innerHTML=`<div class="aw-kopf aw-bk"><span class="aw-griff"></span><button type="button" class="aw-rund" data-act="${schritt>0?"awZur":"awZu"}" aria-label="${schritt>0?"Zurück":"Schließen"}">${icon(schritt>0?"back":"close")}</button>
+      <div class="aw-tt"><b>${esc(titel)}</b>${unter||schritte?`<small>${esc([unter,schritte>1?`Schritt ${Math.min(schritt+1,schritte)} von ${schritte}`:""].filter(Boolean).join(" · "))}</small>`:""}</div><span></span></div>
+    <div class="aw-inhalt">${frage?`<h2 class="aw-frage">${esc(frage)}</h2>`:""}${hinweis?`<p class="aw-hinweis">${esc(hinweis)}</p>`:""}${inhalt}</div>
+    ${fuss?`<div class="aw-fuss">${fuss}</div>`:""}`; else
   $("#dlg").innerHTML=`<div class="aw-kopf"><button type="button" class="icon-btn aw-zur" data-act="awZur" aria-label="Zurück">${icon("back")}</button>
       <div class="aw-tt"><b>${esc(titel)}</b>${unter||schritte?`<small>${esc([unter,schritte>1?`Schritt ${Math.min(schritt+1,schritte)} von ${schritte}`:""].filter(Boolean).join(" · "))}</small>`:""}</div><button type="button" class="icon-btn" data-act="awZu" aria-label="Schließen">${icon("close")}</button></div>
     <div class="aw-inhalt">${frage?`<h2 class="aw-frage">${esc(frage)}</h2>`:""}${hinweis?`<p class="aw-hinweis">${esc(hinweis)}</p>`:""}${inhalt}</div>

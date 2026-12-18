@@ -145,7 +145,7 @@ const veZahl=d=>{ const A=(d.reihen||[]).flat(); return {reihen:(d.reihen||[]).l
 const veRahmenText=d=>{ const x=veRahmen(d), z=veZahl(d); return [x.art==="hv"?`Zählerschrank${x.zs&&x.zs.modell?" "+x.zs.modell.hnr:""} · ${z.zp||1} Zählerplatz${(z.zp||1)>1?"e":""}${x.zs?` · ${zsReihenSumme(x.zs,0)} Reihen`:""}`:x.art==="gw"?"Gewerbe-/Standverteiler":x.typFrei?"Kleinverteiler (freie Größe)":`${(d.rahmen||{}).typenschild?"Hager volta "+d.rahmen.typenschild:`Hager volta ${x.reihen}-reihig`}`,{up:"Unterputz",ap:"Aufputz",hw:"Hohlwand"}[x.montage],`Geräte ${awHerstKurz?awHerstKurz(x.gerHerst):x.gerHerst}`].filter(Boolean).join(" · "); };
 
 /* ---- Start ---- */
-function veStart(kid,ort){ if(!veKiDa()){ toast("Elio braucht die KI – Claude-Key in Elio hinterlegen oder Firmen-KI einrichten"); return; }
+function veStart(kid,ort){ if(!veKiDa()){ if(window.__elioVt&&window.__elioVt.ohneKey){ if(typeof AW!=="undefined") AW=null; const d=$("#dlg"); if(d) d.classList.remove("aw"); closeOverlays(); window.__elioVt.ohneKey(()=>veStart(kid,ort)); return; } toast("Elio braucht die KI – Claude-Key in Elio hinterlegen oder Firmen-KI einrichten"); return; }
   if(typeof AW!=="undefined") AW=null; const dl=$("#dlg"); if(dl) dl.classList.remove("aw"); closeOverlays();
   const k=kid&&kundeOf(kid);
   veEntwurfWeg(); VE={schritt:1,d:{reihen:[]},kid:k?k.id:"",ort:ort||"",verlauf:[],busy:false,warte:null,neuK:null,fertig:null};

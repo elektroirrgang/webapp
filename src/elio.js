@@ -3146,6 +3146,9 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       if(!text&&bild&&v&&v.von==="ich"&&!v.text&&v.bilder){ v.bilder.push(bild); return; }
       ELIO.verlauf.push({von:"ich",text:text||"",bilder:bild?[bild]:null,z:Date.now()}); },
     zu(){ try{ elioZu(); }catch(e){} },
+    /* ohne KI-Schlüssel in dieser App (iPhone: jede Home-Bildschirm-App hat ihren eigenen Speicher): Elio öffnen, erklären, Schlüssel-Fenster anbieten */
+    ohneKey(weiter){ if(!ELIO.offen) elioAuf(); elioNeu(); ELIO.chatId="c"+Date.now(); ELIO._nachKey=weiter;
+      ELIO.verlauf.push({von:"elio",z:Date.now(),text:"Für die Aufnahme brauche ich die KI. In dieser App ist noch kein Claude-Key hinterlegt – am iPhone hat jede App vom Home-Bildschirm ihren eigenen Speicher, deshalb einmal auch hier. Danach geht es sofort los.",karten:[{typ:"vt",chips:[["vtkey","Claude-Key hinterlegen",1]]}]}); elioBody(); elioRunter(); },
     /* im Rahmen gespeichert → hier speichern (Abgleich/Datenbank dieser App) */
     speichern(kind,rec,isNew){ try{ if(typeof DB!=="undefined"&&DB[kind]) saveRec(kind,JSON.parse(JSON.stringify(rec)),isNew||!DB[kind].has(rec.id)); }catch(e){} },
     /* „Verteiler öffnen“ aus der Übersicht: in die Gebäudetechnik */
@@ -3174,7 +3177,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
      unten „Später“. Knöpfe beantwortet der Aufnahme-Motor selbst (ohne KI); nur selbst Geschriebenes geht an die KI. */
   const elioVtHandy=()=>elioMobil()&&window.matchMedia&&window.matchMedia("(max-width:743px)").matches;
   /* nur echte Fragen ins Blatt – reine Aktionen (Fotos schicken, Anlegen, Verteiler öffnen …) bleiben als Knöpfe im Chat */
-  const ELIO_VT_AKTION=/^(foto|legende|fertigfotos|anlegen|umbenennen|oeffnen|nochmal|nochmal_senden|uebernehmen|verwerfen|weiter2|kundesuche)$/;
+  const ELIO_VT_AKTION=/^(foto|legende|fertigfotos|anlegen|umbenennen|oeffnen|nochmal|nochmal_senden|uebernehmen|verwerfen|weiter2|kundesuche|vtkey)$/;
   const elioVtBlattArt=k=>!k.alt&&!k.karte&&k.chips&&k.chips.some(c=>!ELIO_VT_AKTION.test(c[0]))&&elioVtHandy();
   function elioVtBlattAuf(k){ elioVtBlattZu(true); if(!k||!k.chips) return; const M=vtM(); if(M.VE&&M.VE.busy) return;
     const FOTO=c=>/^(foto|detail|legende)$/.test(c[0]), WEG=c=>/^(unsicherweg|unbekannt|alleunbekannt)$/.test(c[0]);
@@ -3305,7 +3308,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(a==="skill"){ elioSkill(t.dataset.i); return; }
     if(a==="claudekey"){ elioPop(null); elioDMenuZu(); elioKeyDialog(); return; }
     if(a==="keyab"){ elioKeyWeg(); return; }
-    if(a==="keyok"){ elioKeySave(); return; }
+    if(a==="keyok"){ elioKeySave(); const n=ELIO._nachKey; ELIO._nachKey=null; if(n&&elioClaudeKey()) setTimeout(n,150); return; }
     if(a==="drawzu"){ elioDraw(false); return; }
     if(a==="einst"){ elioDMenuZu(); elioEinstAuf(); return; }
     if(a==="einstzu"){ elioEinstZu(); return; }
@@ -3421,6 +3424,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       const det=t.dataset.a==="detail"&&V.frage?{ri:V.frage.ri,pi:V.frage.pi}:null, i=document.createElement("input"); i.type="file"; i.accept="image/*"; if(!det) i.multiple=true;
       i.onchange=async()=>{ const U=[]; for(const fl of [...(i.files||[])]){ try{ const u=await elioBildAufnehmen(fl); if(u) U.push(u); }catch(e){} } if(U.length) M.veFotoVerarbeiten(U,t.dataset.a==="legende",det); };
       i.click(); return; }
+    if(a==="vtchip"&&t.dataset.a==="vtkey"){ elioKeyDialog(); return; }
     if(a==="vtchip"){ const M=vtM(); if(M.veChip&&elioVtAktiv()) M.veChip(t.dataset.a,t.dataset.v,t.textContent.trim()); else if(typeof toast==="function") toast("Diese Aufnahme ist nicht mehr aktiv"); return; }
     if(a==="vtblatt"){ const m=ELIO.verlauf[+t.dataset.mi], k=m&&m.karten&&m.karten[+t.dataset.ki]; if(k) elioVtBlattAuf(k); return; }
     if(a==="vtblattzu"){ elioVtBlattZu(); return; }
