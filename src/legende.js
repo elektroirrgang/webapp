@@ -440,11 +440,28 @@ const LEG_SYM_WORT=[[/au(ß|ss)en\s*-?\s*(licht|beleucht|lampe|leuchte)|hof\s*li
 /* Geräte (18.12.2026, Max): ein Relais/Schütz/Stromstoß oder eine Uhr bekommt sein Gerätesymbol – nicht das Symbol aus dem Text
    („Relais Treppenhaus“ war vorher ein Haus). Der Automat davor bekommt seins aus „Was“ (z. B. Licht). */
 const legSymGeraet=e=>{ if(e.art!=="ge"||typeof kfArtVon!=="function") return ""; const a=kfArtVon(e); return a==="uhr"?"uhr":a==="schuetz"||a==="relais"?"relais":""; };
+/* ===== Symbol-Raster im Seitenbereich mit Gruppen + eigene Symbole (Max 18.12.2026) =====
+   Eigene Symbole liegen auf dem Gerät (META.symEigene); ein gewähltes eigenes Symbol wandert als Zeichnung (e.symSvg) mit dem Eintrag mit,
+   damit es auf jedem Gerät und im Druck erscheint. Eingefügter KI-Code wird gesäubert: nur Formen mit Koordinaten, keine Farben, kein Skript. */
+const LEG_SYM_GRUPPEN=[["Allgemein",["steckdose","licht","aussenlicht","boden","aussen","reserve"]],["Küche und Haushalt",["herd","backofen","spuelmaschine","waschmaschine","trockner","kuehl","mikrowelle","kaffee"]],["Haustechnik",["wasser","heizung","wp","lueftung","klima","sauna","rollladen","garage","motor","werkstatt"]],["Energie",["wallbox","pv"]],["Kommunikation und Sicherheit",["edv","netzwerk","tv","klingel","kamera","rauch","knx"]],["Geräte im Verteiler",["relais","uhr"]]];
+const legSymEigene=()=>(typeof META!=="undefined"&&Array.isArray(META.symEigene))?META.symEigene:[];
+let LEG_SYM_REF=null;
+function legSymSync(){ const E=legSymEigene(); if(E===LEG_SYM_REF) return; LEG_SYM_REF=E;
+  for(let i=LEG_SYM_LISTE.length-1;i>=0;i--) if(/^e:/.test(LEG_SYM_LISTE[i][0])) LEG_SYM_LISTE.splice(i,1);
+  E.forEach(x=>{ LEG_SYM["e:"+x.id]=x.svg; LEG_SYM_LISTE.push(["e:"+x.id,x.name]); }); }
+const LEG_SYM_TAGS={path:["d"],circle:["cx","cy","r"],ellipse:["cx","cy","rx","ry"],rect:["x","y","width","height","rx","ry"],line:["x1","y1","x2","y2"],polyline:["points"],polygon:["points"],g:[]};
+function legSymSauber(t){ t=String(t||"").trim(); if(!t||t.length>8000) return "";
+  const src=/^<svg[\s>]/i.test(t)?t.replace(/^<svg\b/i,'<svg xmlns="http://www.w3.org/2000/svg"').replace(/(<svg[^>]*?)\sxmlns="[^"]*"([^>]*xmlns=)/i,"$1$2"):`<svg xmlns="http://www.w3.org/2000/svg">${t}</svg>`;
+  let d; try{ d=new DOMParser().parseFromString(src,"image/svg+xml"); }catch(x){ return ""; } if(!d||d.querySelector("parsererror")) return "";
+  const out=[], geh=n=>[...n.children].forEach(c=>{ const tag=c.localName, A=LEG_SYM_TAGS[tag]; if(!A) return; if(tag==="g"){ geh(c); return; }
+    const at=A.map(a=>{ const v=c.getAttribute(a); return v!=null&&/^[\d\s.,eE+\-MmLlHhVvCcSsQqTtAaZz]+$/.test(v)?`${a}="${v}"`:""; }).filter(Boolean); if(!at.length) return;
+    out.push(`<${tag} ${at.join(" ")}${/(^|\s)f(\s|$)/.test(c.getAttribute("class")||"")?' class="f"':""}/>`); });
+  geh(d.documentElement); return out.join(""); }
 const legSymAutoName=e=>{ const k=legSymFuer({...e,sym:""}); return k?`Automatisch · ${(LEG_SYM_LISTE.find(x=>x[0]===k)||[])[1]||k}`:"Automatisch"; };
-function legSymFuer(e){ if(e.art==="rcd"||e.art==="res") return ""; if(e.sym==="keins") return ""; if(e.sym&&LEG_SYM[e.sym]) return e.sym;
+function legSymFuer(e){ if(e.art==="rcd"||e.art==="res") return ""; if(e.sym==="keins") return ""; legSymSync(); if(e.sym&&!LEG_SYM[e.sym]&&e.symSvg){ const v=legSymSauber(e.symSvg); if(v) LEG_SYM[e.sym]=v; } if(e.sym&&LEG_SYM[e.sym]) return e.sym;
   const g=legSymGeraet(e); if(g) return g;
   const b=String(e.bez||"").toLowerCase(); const f=LEG_SYM_WORT.find(([re])=>re.test(b)); return f?f[1]:""; }
-const legSymSvg=(k,px,inner)=>{ const p=LEG_SYM[k]; if(!p) return ""; const g=`<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p.replace(/class="f"/g,'fill="currentColor" stroke="none"')}</g>`;
+const legSymSvg=(k,px,inner)=>{ legSymSync(); const p=LEG_SYM[k]; if(!p) return ""; const g=`<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p.replace(/class="f"/g,'fill="currentColor" stroke="none"')}</g>`;
   return inner?`<svg width="${px}" height="${px}" viewBox="0 0 24 24">${g}</svg>`:`<svg class="leg-symi" width="${px}" height="${px}" viewBox="0 0 24 24" aria-hidden="true">${g}</svg>`; };
 
 /* „Erstellt von“: Mitarbeiter aus dem Team (ohne Büro); ein früher eingetragener Name bleibt wählbar */
@@ -1064,13 +1081,13 @@ function legWsSel(L){ const E=legE(L), e=E.find(x=>x.id===LEG_WS.id), zu=L.ferti
   const PL=legPlaetze(L)[e.id], r=legWsRcd(L,e), art=legWsArtikel(e), i=E.indexOf(e), sk=e.art==="sk", rcd=e.art==="rcd", kl=e.art==="kl", rcbo=sk&&legIstRcbo(e);
   const fld=(k,l,v,o={})=>`<label class="leg-wf${o.kl?" "+o.kl:""}"><small>${l}</small><input data-legws="${k}" value="${esc(v||"")}" placeholder="${esc(o.ph||"")}" ${zu||o.ro?"readonly":""} autocomplete="off"></label>`;
   const S=legWsSchutz(e), ro=!!e.katalog, lz=(k,l,v,o={})=>`<button type="button" class="leg-lz" data-act="legWsPick" data-k="${k}" ${zu||o.ro?"disabled":""}><span>${l}</span><b>${esc(v||"Wählen")}</b></button>`;
-  const symName=e.sym==="keins"?"Kein Symbol":e.sym?((LEG_SYM_LISTE.find(x=>x[0]===e.sym)||[])[1]||e.sym):legSymAutoName(e), kzAuto=!L.bmkFest&&legVoltaNr(L);
+  legSymSync(); const symName=e.sym==="keins"?"Kein Symbol":e.sym?((LEG_SYM_LISTE.find(x=>x[0]===e.sym)||[])[1]||e.sym):legSymAutoName(e), kzAuto=!L.bmkFest&&legVoltaNr(L);
   const werte=[(sk&&!rcbo)?lz("marke","Hersteller und Serie",kfMarkeText(e)):rcd?lz("marke","Hersteller und Artikel",art):"",
     sk?lz("char","Charakteristik",S.char,{ro})+lz("amp","Nennstrom",S.amp?S.amp+" A":"",{ro})+lz("pole","Pole",(+e.pole===3?"3":"1")+"-polig",{ro}):"",
     rcd?lz("ramp","Nennstrom",S.amp?S.amp+" A":"",{ro})+lz("idn","Fehlerstrom",S.idn?S.idn+" mA":"",{ro})+lz("typ","Typ",S.typ?"Typ "+S.typ:"",{ro}):"",
     e.art==="res"||e.art==="ge"&&!e.mat&&!e.gk&&!ro?lz("te","Breite",e.te?e.te+" TE":"Automatisch",{ro}):"",
     e.art==="gr"||kl||kzAuto||e.art==="res"?"":`<label class="leg-lz leg-lze"><span>Kennzeichnung</span><input data-legws="kz" value="${esc(e.kz||"")}" ${zu?"readonly":""} autocomplete="off"></label>`,
-    sk||e.art==="ge"?lz("sym","Symbol",symName):""].join("");
+    sk||e.art==="ge"?lz("sym","Symbol",symName)+(LEG_WS.symAuf===e.id&&!zu?legSymRaster(e):""):""].join("");
   const platz=PL?`Reihe ${PL.r} · Platz ${legPlatzText(PL).replace(/^.*Platz /,"")}`:"", offen=sk?E.filter(x=>x!==e&&legOffen(x)):[], naechst=offen.find(x=>E.indexOf(x)>i)||offen[0];
   const Z=sk?legZeilen(e):[]; if(sk&&(!Z.length||LEG_WS.plusZ===e.id)) Z.push({was:"",wo:""});
   const chip=(act,d,an,t)=>`<button type="button" data-act="${act}" ${d} aria-pressed="${!!an}">${t}</button>`;
@@ -1123,7 +1140,55 @@ function legWsArtikelNeu(e){ if(!e.mat||typeof awGeraete!=="function") return; c
   if(neu){ e.mat=matHnr(neu.herstellerNr); delete e.serie; }
   else { const n=String(e.mat), sm=n.match(/^(M[BC][SN])/); if(e.art==="sk"){ if(sm&&alt.hersteller==="Hager") e.serie={h:"Hager",m:sm[1]}; else if(/^R9F/.test(n)) e.serie={h:"Schneider Electric",m:"Resi9"}; else if(/^A9F/.test(n)) e.serie={h:"Schneider Electric",m:"iC60N"}; } delete e.mat; } }
 const LEG_WS_OPT={char:["B","C","D","K","Z"],amp:[2,4,6,10,13,16,20,25,32,40,50,63],ramp:[25,40,63,80,100,125],idn:[10,30,100,300],typ:["A","AC","F","B"]};
+function legSymRaster(e){ const auto=legSymFuer({...e,sym:""}), cur=e.sym||"", N=k=>(LEG_SYM_LISTE.find(x=>x[0]===k)||[])[1]||k;
+  const w=(v,ic,t)=>`<button type="button" class="leg-sym-w" data-act="legSrW" data-v="${esc(v)}" aria-pressed="${cur===v}" title="${esc(t)}"><span class="leg-sym-ic">${ic}</span><small>${esc(t)}</small></button>`;
+  const G=[...LEG_SYM_GRUPPEN, ...(legSymEigene().length?[["Eigene Symbole",legSymEigene().map(x=>"e:"+x.id)]]:[])];
+  return `<div class="leg-sr"><div class="leg-sr-g">${w("",auto?legSymSvg(auto,26,true):icon("refresh"),"Automatisch")}${w("keins",'<span class="leg-sym-ic leer"></span>',"Kein Symbol")}</div>
+    ${G.map(([t,K])=>`<div class="leg-sr-k">${esc(t)}</div><div class="leg-sr-g">${K.filter(k=>LEG_SYM[k]).map(k=>w(k,legSymSvg(k,26,true),N(k))).join("")}</div>`).join("")}
+    <button type="button" class="btn-text leg-sr-neu" data-act="legSymNeu">${icon("add")}Symbole hinzufügen</button></div>`; }
+const LEG_SYM_BSP=["licht","steckdose","waschmaschine","relais"];
+function legSymPrompt(wunsch){ const B=LEG_SYM_BSP.map(k=>`  ${(LEG_SYM_LISTE.find(x=>x[0]===k)||[])[1]}: ${LEG_SYM[k]}`).join("\n");
+  return `Entwirf Symbole für die Beschriftung von Stromkreisen in einem Elektro-Verteiler (Legende und Beschriftungsstreifen).
+
+Gewünscht: ${wunsch||"[hier eintragen, welche Symbole fehlen]"}
+
+Stil – bitte genau einhalten:
+- 24 × 24-Raster (viewBox 0 0 24 24), Inhalt zwischen 2 und 22.
+- Nur Linien: Strichstärke 1,8, runde Enden und Ecken, keine Flächen. Kleine gefüllte Punkte nur mit class="f".
+- Erlaubt sind nur <path>, <circle>, <rect>, <line>, <polyline>, <polygon> und <ellipse>. Kein fill, kein stroke, keine Farben, kein transform, kein Text.
+- Schlicht und bei 14 px Größe noch erkennbar, im selben Stil wie diese vorhandenen Symbole:
+${B}
+- Diese Symbole gibt es schon, bitte nicht doppelt: ${LEG_SYM_LISTE.map(x=>x[1]).join(", ")}.
+
+Antworte nur mit JSON, ohne Erklärung, ohne <svg>-Hülle:
+[{"name":"Aufzug","svg":"<rect x=\\"5\\" y=\\"3\\" width=\\"14\\" height=\\"18\\" rx=\\"1.5\\"/><path d=\\"…\\"/>"}]`; }
+function legSymLesen(t,name){ t=String(t||"").trim(); if(!t) return []; const j=t.match(/\[[\s\S]*\]|\{[\s\S]*\}/);
+  if(j){ try{ let o=JSON.parse(j[0]); if(!Array.isArray(o)) o=[o]; const R=o.map(x=>({name:String(x&&x.name||"").trim().slice(0,40),svg:legSymSauber(x&&x.svg)})).filter(x=>x.name&&x.svg); if(R.length) return R; }catch(x){} }
+  const v=legSymSauber(t); return v?[{name:String(name||"").trim().slice(0,40)||"Eigenes Symbol",svg:v}]:[]; }
+function legSymNeuDlg(){ const E=legSymEigene();
+  dialog("Symbole hinzufügen",`<p class="meta" style="margin:0 4px 12px">1. Eintragen, welche Symbole fehlen, und den Prompt kopieren. 2. In Claude einfügen. 3. Die Antwort hier einfügen.</p>
+    <div class="tf fl"><input id="f_symWunsch" placeholder="z. B. Aufzug, Brandschutzklappe, Hebeanlage" autocomplete="off"><label for="f_symWunsch">Welche Symbole fehlen?</label></div>
+    <div style="margin:8px 0 14px"><button type="button" class="btn-tonal" data-act="legSymPrompt">${icon("copy")}Prompt kopieren</button></div>
+    <div class="tf fl"><textarea id="f_symCode" rows="5" placeholder='[{"name":"…","svg":"…"}]'></textarea><label for="f_symCode">Antwort der KI</label></div>
+    <div id="legSymVor" class="leg-sr-g" style="margin-top:10px"></div>
+    ${E.length?`<div class="leg-sr-k">Eigene Symbole</div><div class="leg-sr-g">${E.map(x=>`<button type="button" class="leg-sym-w" data-act="legSymWeg" data-v="${esc(x.id)}" title="Löschen"><span class="leg-sym-ic">${legSymSvg("e:"+x.id,26,true)}</span><small>${esc(x.name)}</small><span class="leg-sr-x">${icon("close")}</span></button>`).join("")}</div><p class="meta" style="margin:6px 4px 0">Zum Löschen zweimal antippen. Schon verwendete Symbole bleiben im Verteiler erhalten.</p>`:""}`,
+    `<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="legSymAdd">Hinzufügen</button>`); }
+document.addEventListener("input",ev=>{ if(ev.target&&ev.target.id==="f_symCode"){ const R=legSymLesen(ev.target.value,(document.getElementById("f_symWunsch")||{}).value), v=document.getElementById("legSymVor");
+  if(v) v.innerHTML=R.length?R.map(x=>`<span class="leg-sym-w"><span class="leg-sym-ic"><svg width="26" height="26" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${x.svg.replace(/class="f"/g,'fill="currentColor" stroke="none"')}</g></svg></span><small>${esc(x.name)}</small></span>`).join(""):ev.target.value.trim()?`<p class="meta" style="margin:0 4px">Kein Symbol erkannt.</p>`:""; } });
+document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest('[data-act="legSrW"],[data-act="legSymNeu"],[data-act="legSymPrompt"],[data-act="legSymAdd"],[data-act="legSymWeg"]'); if(!b) return; ev.stopPropagation(); ev.preventDefault();
+  const a=b.dataset.act, v=b.dataset.v||"";
+  if(a==="legSrW"){ const L=legAkt(); if(!L||L.fertig) return; const e=legE(L).find(x=>x.id===LEG_WS.id); if(!e) return;
+    if(v) e.sym=v; else delete e.sym; if(/^e:/.test(v)) e.symSvg=LEG_SYM[v]; else delete e.symSvg; LEG_WS.symAuf=null; legSpeichern(L); render(); return; }
+  if(a==="legSymNeu"){ legSymNeuDlg(); return; }
+  if(a==="legSymPrompt"){ const t=legSymPrompt(((document.getElementById("f_symWunsch")||{}).value||"").trim()), ok=()=>toast("Prompt kopiert – in Claude einfügen");
+    try{ navigator.clipboard.writeText(t).then(ok,()=>toast("Kopieren ging nicht")); }catch(x){ toast("Kopieren ging nicht"); } return; }
+  if(a==="legSymAdd"){ const R=legSymLesen((document.getElementById("f_symCode")||{}).value,(document.getElementById("f_symWunsch")||{}).value); if(!R.length){ toast("Kein Symbol erkannt – Antwort der KI einfügen"); return; }
+    META.symEigene=[...legSymEigene(),...R.map(x=>({id:uid(),name:x.name,svg:x.svg}))]; metaSave(); closeOverlays(); render(); toast(R.length===1?`Symbol „${R[0].name}“ hinzugefügt`:`${R.length} Symbole hinzugefügt`); return; }
+  if(a==="legSymWeg"){ const x=legSymEigene().find(y=>y.id===v); if(!x) return; if(LEG_SYM._weg!==v){ LEG_SYM._weg=v; toast(`Nochmal tippen: „${x.name}“ löschen`); setTimeout(()=>{ if(LEG_SYM._weg===v) LEG_SYM._weg=null; },4000); return; }
+    META.symEigene=legSymEigene().filter(y=>y.id!==v); metaSave(); LEG_SYM._weg=null; legSymNeuDlg(); toast("Symbol gelöscht"); }
+},true);
 function legWsPick(b){ const L=legAkt(); if(!L||L.fertig) return; const e=legE(L).find(x=>x.id===LEG_WS.id); if(!e) return; const k=b.dataset.k, S=legWsSchutz(e);
+  if(k==="sym"){ LEG_WS.symAuf=LEG_WS.symAuf===e.id?null:e.id; render(); return; }
   let O=[], cur="";
   if(k==="was"){ O=[["","– keiner –"],...LEG_WAS.map(x=>[x,x])]; cur=String(e.bez||"").split(/\s+/).find(x=>LEG_WAS.includes(x))||""; }
   else if(k==="raum"){ const R=typeof awRaeume==="function"?awRaeume(L):LEG_RAUM; O=[["","– keiner –"],...R.map(x=>[x,x])]; cur=String(e.bez||"").split(/\s+/).find(x=>LEG_RAUM.includes(x))||""; }
