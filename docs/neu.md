@@ -7,6 +7,7 @@ PFLICHT bei JEDER Auslieferung (tools/build.py bricht sonst ab): oben eine Zeile
 - Nach größeren Umbauten über mehrere Versionen: eine zusammenfassende Zeile, keine Einzelschritte.
 Keine Entwickler-Details (Dateinamen, Funktionsnamen). Format: `- Version · Datum · Titel | Erklärung in ein, zwei Sätzen` (Erklärung erscheint beim Antippen)
 
+- 1.97.657 · 18.12.2026 · NEOZED und DIAZED im Katalog | 18 neue Sicherungsbilder: Mersen INNOZED, LINOCUR und DIAZED (1- und 3-polig, mit und ohne Kappen) sowie drei NEOZED-Bestandsgeräte (Altbau Porzellan, neuere Bauform Porzellan und Kunststoff). Zu finden unter Geräte › Sicherungen oder mit der Suche.
 - 1.97.656 · 18.12.2026 · Mehr Vorlagen, echte Vorschaubilder | Unter „Vorlagen“ gibt es jetzt auch Einspeisungen (5er-Block mit NEOZED, Hauptschalter, Überspannungsschutz) und weitere Reihen. Jede Vorlage zeigt ein Vorschaubild mit den echten Geräten auf der Hutschiene. „Zuletzt benutzt“ zeigt nur noch Geräte der gewählten Art.
 - 1.97.655 · 18.12.2026 · Ladesäulen statt Wallboxen | Das Sortiment heißt jetzt „Ladesäulen“.
 - 1.97.655 · 18.12.2026 · Einsetzen aufgeräumt, mit Elio | Im Verteiler wählt man oben unter der Suche „Was“ (Leitungsschutz, RCD, Klemmen …) und darunter den Hersteller: Alle, Hager, Schneider oder Weitere. Wohin eingesetzt wird, steht jetzt unten. Dort kann man auch Elio schreiben, z. B. „Reihe 2: 10 × B16 einsetzen“ – Elio fragt nach, wenn etwas fehlt oder der Platz nicht reicht.

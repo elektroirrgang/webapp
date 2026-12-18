@@ -63,11 +63,14 @@ const legSchutz=e=>[e.schutz,e.art==="sk"&&+e.pole===3?"3-polig":""].filter(Bool
 const LEG_BMK=/^-?[A-Z]{1,2}\s?\d+(?:\.\d+)?$/, LEG_NUM=/^\d+(?:-\d+)?$/, LEG_FI=/^(FI|RCD)\s*\d+$/i;
 /* Schütz = Q, wie heute gelernt (DIN EN IEC 81346-2: Schütz schaltet Energie → Q) – auch wenn alte Software noch K schreibt. Vorrang: Schütz/Haupt-/Lasttrennschalter → Q,
    dann der Buchstabe aus dem Gerätekatalog (MAT_GE), dann ein von Hand gesetzter Buchstabe, dann der Name */
+const legIstSicherung=e=>{ const a=e.gk&&typeof GK_MAP!=="undefined"&&GK_MAP.get(e.gk); if(a&&/^Schutz - (NEOZED|DIAZED|Sicherungen|Ueberspannung|Brand)/.test(a.category||"")) return true;
+  return /neozed|diazed|\bd0[123]\b|überspannung|\büss\b/i.test(`${e.schutz||""} ${e.bez||""}`); };
 const legIstZaehler=e=>{ const a=e.gk&&typeof GK_MAP!=="undefined"&&GK_MAP.get(e.gk), m=e.mat&&typeof kfAsset==="function"&&kfAsset(e.mat);
   if([a,m,e.katalog].some(x=>x&&/^Messen/.test(x.category||""))) return true; return /z(ä|ae)hler|\bkwh\b/i.test(`${e.schutz||""} ${e.bez||""}`); };
 const legBmkArt=e=>{ if(e.art==="rcd"||e.art==="sk") return "F"; if(e.art==="kl") return "X"; if(e.art!=="ge") return "";
   const t=`${e.schutz||""} ${e.bez||""}`; if(/schütz|schuetz|haupt\s*schalter|hauptschalter|lasttrenn|trennschalter/i.test(t)) return "Q";
-  if(legIstZaehler(e)) return "P";   /* Zähler zeigen einen Wert an → P (Max 18.12.2026), vorher -K */
+  if(legIstZaehler(e)) return "P";
+  if(legIstSicherung(e)) return "F";   /* NEOZED, DIAZED, Sicherungen, Überspannungsschutz aus dem Katalog = Schutzgerät (Max 18.12.2026), vorher -K */   /* Zähler zeigen einen Wert an → P (Max 18.12.2026), vorher -K */
   const kb=e.mat&&typeof MAT_INFO!=="undefined"&&MAT_INFO[e.mat]&&MAT_INFO[e.mat].tech&&MAT_INFO[e.mat].tech.kb; if(kb) return kb;
   const hand=String(e.kz||"").trim().match(/^-?([A-Z])\s?\d/); if(hand&&/[FQKTXP]/.test(hand[1])) return hand[1];
   return /stromsto|zeit|treppen|dämmer|relais|dimm|uhr/i.test(t)?"K":/trafo|transform|netzteil/i.test(t)?"T":"F"; };
@@ -274,6 +277,7 @@ const LEG_MM_TE=18, LEG_UEBER=32, LEG_HS_ID="asset_dbd1994461c0e19d";   /* Nutzb
 const legNutz=L=>(+L.teReihe||12)*LEG_MM_TE;
 function legMm(e,L){ if(e.art==="gr") return 0; if(e.katalog&&+e.katalog.widthMm>0) return +e.katalog.widthMm;
   const t=legTE(e,L), a=typeof gkFuerEintrag==="function"&&gkFuerEintrag(e), w=a&&a.dimension&&+a.dimension.width;
+  if(w&&e.gk&&a.id===e.gk) return w;   /* fest gewähltes Katalogbild (gk): immer die echte Breite, z. B. INNOZED 27 mm, LINOCUR 79,8 mm (Max 18.12.2026) */
   if(w&&t>=1&&w/t>=16&&w/t<=19) return w;   /* Breite aus dem Katalog, wenn sie zur TE-Zahl passt (16: NEOZED D02 3-polig 81 mm = 4,5 TE, Max 18.12.2026) */
   if(w&&t<1) return w;
   return t*(typeof gkPitch==="function"?gkPitch(L):17.5); }
