@@ -1292,7 +1292,7 @@ async function bedErfassen(still){ if(!cur||bedLaeuft) return; bedLaeuft=true; c
     const j=await (await fetch(`https://api.brightsky.dev/current_weather?lat=${o.lat.toFixed(3)}&lon=${o.lon.toFixed(3)}&tz=Europe/Berlin`)).json(), w=j&&j.weather; if(!w) throw 0;
     if(!cur||cur.id!==id) return; const st=(j.sources||[]).find(x=>x.id===w.source_id)||(j.sources||[])[0]||{};
     p.bed={at:Date.now(),temp:w.temperature!=null?String(Math.round(w.temperature*10)/10).replace(".",","):"",rh:w.relative_humidity!=null?String(Math.round(w.relative_humidity)):"",wetter:BED_WETTER[w.condition]||"",quelle:`DWD${st.station_name?` · ${st.station_name}`:""}`,auto:1};
-    scheduleSave(); if(nav.v==="projekt") softRender(); if(!still) toast("Messbedingungen erfasst"); }
+    scheduleSave(); if(nav.v==="projekt") softRender(); if(!still&&!evIos()) toast("Messbedingungen erfasst"); }   /* iPhone: keine Meldung, sie lag über den Zeilen – „Erfasst …“ steht beim Abschnitt (Max 18.12.2026) */
   catch(e){ if(!still) toast("Wetter nicht abrufbar – bitte von Hand eintragen"); else if(cur&&!cur.p.bed) cur.p.bed={at:Date.now(),temp:"",rh:"",wetter:"",quelle:""}; }
   finally{ bedLaeuft=false; } }
 const bedText=b=>b?[b.at&&new Date(b.at).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})+" Uhr",b.temp&&`${b.temp} °C`,b.rh&&`${b.rh} % rel. Feuchte`,b.wetter].filter(Boolean).join(" · "):"";
