@@ -2214,7 +2214,7 @@ function evLpBlatt(n,weiter){ const A=evLpAbschnitte(), a=A[n]; if(!a) return; E
    unten drei runde Knöpfe nebeneinander: Löschen (Mülleimer) · Markieren (Stift) · Ersetzen (Kamera). Markieren läuft darüber und kommt hierher zurück. */
 function evFotoAnsicht(k){ const si=nav.si, pid=cur.id, s0=cur.s[si], sl=fotoSlots(s0).find(x=>x[0]===k), src=fotoCache.get(s0.fotos[k]); if(!sl||!src) return; const ok=canEdit(cur);
   document.getElementById("evfv")?.remove();
-  const ic=p=>`<svg class="fm-ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`, CAM='<path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/>';
+  const ic=p=>`<svg class="fm-ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`, CAM='<path d="M19.5 12a7.5 7.5 0 0 1-13.4 4.6"/><path d="M4.5 12a7.5 7.5 0 0 1 13.4-4.6"/><path d="M18.4 3.6v4.1h-4.1"/><path d="M5.6 20.4v-4.1h4.1"/>';
   const v=document.createElement("div"); v.id="evfv"; v.className="evfv";
   v.innerHTML=`<div class="evfv-kopf"><button type="button" class="evfv-r" data-fv="zu" aria-label="Schließen">${icon("close")}</button><b>${esc(sl[1])}</b><span></span></div>
     <div class="zoomwrap evfv-bild" data-zoom><img class="zoomimg" src="${esc(src)}" alt="" draggable="false"></div>
@@ -2226,7 +2226,10 @@ function evFotoAnsicht(k){ const si=nav.si, pid=cur.id, s0=cur.s[si], sl=fotoSlo
     if(a==="neu"){ v.remove(); fotoTarget={si,k}; $("#fotoFile").click(); return; }
     if(a==="del"){ fotoDel([s.fotos[k]]); delete s.fotos[k]; v.remove(); neuZeichnen(); toast("Foto gelöscht"); return; }
     if(a==="mark") fmOeffnen(v.querySelector("img").src,async data=>{ const alt=s.fotos[k]; s.fotos[k]=await fmFotoNeu(data); if(alt) fotoDel([alt]); neuZeichnen();
-      const im=v.querySelector("img"), n=fotoCache.get(s.fotos[k]); if(im&&n) im.src=n; }); }); }
+      const im=v.querySelector("img"), n=fotoCache.get(s.fotos[k]); if(im&&n) im.src=n; }).then(()=>{ const m=document.getElementById("fm"); if(!m) return;
+      /* Markieren im schwarzen Stil wie bei Apple: rundes X links, runder Haken rechts, Werkzeuge unten (Max 18.12.2026) */
+      m.classList.add("fm-apple"); const x=m.querySelector(".fm-txt"), o=m.querySelector(".fm-ok"); if(x){ x.innerHTML=icon("close"); x.setAttribute("aria-label","Abbrechen"); } if(o){ o.innerHTML=icon("check"); o.setAttribute("aria-label","Fertig"); }
+      if(typeof fmLayout==="function") fmLayout(); }); }); }
 /* Startseite: Listen höchstens 5 Einträge, „Alle anzeigen“ öffnet ein Blatt mit allen (Max 18.12.2026) */
 let EV_ALLE={wip:[],rec:[]};
 const evAlleZeile=(w,n)=>`<div class="li ev-alle" role="button" tabindex="0" data-act="evAlle" data-w="${w}"><span class="lt"><span class="h">Alle anzeigen</span></span><span class="ev-alle-n">${n}</span>${icon("chev")}</div>`;

@@ -4442,14 +4442,29 @@ body.ev-ios-form #app{padding-bottom:180px!important}
 .tf .sel-feld .ic{display:none}
 .ev-grp-ctl .seg:has(>button:nth-child(4)){display:grid!important;grid-template-columns:1fr 1fr;gap:6px;padding:6px;border-radius:22px;max-width:none;border:0}
 .ev-grp-ctl .seg:has(>button:nth-child(4))>button{border:0!important;border-radius:16px;min-height:42px}
-/* Foto groß ansehen aus dem Ladestations-Blatt (Max 18.12.2026): Vollbild über dem Blatt, unten drei runde Knöpfe */
-.evfv{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:#000;color:#fff;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);animation:evfvAuf .2s ease-out}
+/* Foto groß ansehen aus dem Ladestations-Blatt (Max 18.12.2026): Vollbild über dem Blatt, Foto über die ganze Fläche,
+   Kopf und Knopfleiste liegen darüber mit weichem Auslauf, unten drei runde Knöpfe (Löschen · Markieren · Ersetzen) */
+.evfv{position:fixed;inset:0;z-index:70;background:#000;color:#fff;animation:evfvAuf .2s ease-out}
 @keyframes evfvAuf{from{opacity:0}}
-.evfv-kopf{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:10px 16px}
+.evfv .evfv-bild{position:absolute;inset:0;height:auto;max-height:none;border-radius:0;background:#000}
+.evfv-kopf,.evfv-leiste{position:absolute;left:0;right:0;z-index:2;pointer-events:none}
+.evfv-kopf>*,.evfv-leiste>*{pointer-events:auto}
+.evfv-kopf{top:0;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 28px;background:linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,.35) 60%,transparent)}
 .evfv-kopf b{text-align:center;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.evfv-r{width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;padding:0;background:rgba(255,255,255,.14);color:#fff;cursor:pointer}
+.evfv-r{width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;padding:0;background:rgba(255,255,255,.16);color:#fff;cursor:pointer;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .evfv-r .ic,.evfv-r .fm-ic{width:22px;height:22px}
-.evfv .evfv-bild{flex:1;height:auto;max-height:none;border-radius:0;background:#000}
-.evfv-leiste{display:flex;justify-content:center;gap:40px;padding:14px 16px 18px}
-.evfv-leiste .evfv-r{width:56px;height:56px}
-.evfv-leiste .evfv-r .fm-ic{width:26px;height:26px}
+.evfv-leiste{bottom:0;display:flex;justify-content:center;gap:40px;padding:32px 16px calc(env(safe-area-inset-bottom,0px) + 4px);background:linear-gradient(transparent,rgba(0,0,0,.35) 40%,rgba(0,0,0,.7))}
+.evfv-leiste .evfv-r{width:54px;height:54px}
+.evfv-leiste .evfv-r .fm-ic{width:25px;height:25px}
+/* Markieren aus der Foto-Ansicht: schwarz wie die Ansicht, X links, Haken rechts, Werkzeuge unten */
+.fm.fm-apple{background:#000;--surface:#000;--on-surface:#fff;--sc-high:rgba(255,255,255,.16)}
+.fm-apple .fm-bar{background:transparent;min-height:0;padding:10px 16px}
+.fm-apple .fm-txt,.fm-apple .fm-ok{width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center}
+.fm-apple .fm-txt{background:rgba(255,255,255,.16);color:#fff}
+.fm-apple .fm-ok{background:var(--primary);color:var(--on-primary)}
+.fm-apple .fm-txt .ic,.fm-apple .fm-ok .ic{width:22px;height:22px}
+.fm-apple .fm-flaeche{order:2}
+.fm-apple .fm-werkz{order:3;background:transparent;box-shadow:none;padding:6px 8px 8px}
+.fm-apple .fm-b[aria-pressed="true"]{background:rgba(255,255,255,.18);color:#fff}
+.fm-apple .fm-farbe[aria-pressed="true"]{box-shadow:0 0 0 3px #000,0 0 0 5px #fff}
+.fm-apple .fm-farbe:not([aria-pressed="true"]){box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
