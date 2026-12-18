@@ -187,7 +187,7 @@ function awNutzung(){ const z={}; const zaehl=x=>{ if(x&&x.mat) z[x.mat]=(z[x.ma
   live("gebaeude").forEach(g=>{ (g.rcds||[]).forEach(zaehl); (g.stromkreise||[]).forEach(zaehl); }); live("legenden").forEach(L=>legE(L).forEach(zaehl)); return z; }
 /* Belegung: letzte Reihe und freie TE */
 function awBelegung(L){ const n=+L.teReihe||12, R=legReihen(L), r=R.length||1, te=R.length?R[R.length-1].te:0; return {n,r,frei:n-te,reihen:+L.reihen||0}; }
-function awBelegText(L){ const b=awBelegung(L); if(!legE(L).length) return `${b.reihen?b.reihen+"-reihig · ":""}noch leer`; return `Reihe ${b.r} · ${b.frei} von ${b.n} TE frei`; }
+function awBelegText(L){ const b=awBelegung(L); if(!legE(L).length) return `${b.reihen?b.reihen+"-reihig · ":""}noch leer`; return `${typeof legReiheName==="function"?legReiheName(L,b.r-1,true):"Reihe "+b.r} · ${b.frei} von ${b.n} TE frei`; }
 /* Kennzeichnung für das nächste Gerät */
 /* Einsetzposition (Max 18.11.2026): „Stromkreis an -F2“ setzt hinter den letzten Kreis dieses RCD ein (AW.nach = Index), sonst hinten anhängen */
 const awEinfuegen=()=>typeof AW!=="undefined"&&AW&&AW.nach!=null;
@@ -275,7 +275,7 @@ function awBelegtLeiste(L){ const E=legE(L); if(!E.filter(e=>e.art!=="gr").lengt
   const rcd=awRcdVor(L); let anRcd=0; if(rcd){ for(let i=E.indexOf(rcd)+1;i<E.length;i++){ const e=E[i]; if(e.art==="rcd"||e.art==="gr") break; if(e.art==="sk") anRcd++; } }
   const ges=E.filter(e=>e.art==="sk").length, frei=n-r.te;
   const bl=r.g.map(([e,i,w])=>`<span class="aw-bl b-${e.art}${e.art==="kl"?" kl-"+(e.farbe||""):""}${i===p&&awEinfuegen()?" hier":""}" style="flex:${w} 0 0">${esc(awKurz(e))}</span>`).join("")+(frei>0?`<span class="aw-bl frei" style="flex:${frei} 0 0" aria-label="${frei} TE frei"></span>`:"");
-  return `<div class="aw-belegt"><div class="aw-bz"><b>Reihe ${ri+1}</b><span>${r.te} von ${n} TE belegt</span>${rcd?`<span>an ${esc(rcd.kz||"RCD")}: <b>${anRcd}</b> ${anRcd===1?"Automat":"Automaten"}</span>`:""}<span>gesamt <b>${ges}</b> ${ges===1?"Automat":"Automaten"}</span></div><div class="aw-schiene">${bl}</div></div>`; }
+  return `<div class="aw-belegt"><div class="aw-bz"><b>${typeof legReiheName==="function"?legReiheName(L,ri,true):"Reihe "+(ri+1)}</b><span>${r.te} von ${n} TE belegt</span>${rcd?`<span>an ${esc(rcd.kz||"RCD")}: <b>${anRcd}</b> ${anRcd===1?"Automat":"Automaten"}</span>`:""}<span>gesamt <b>${ges}</b> ${ges===1?"Automat":"Automaten"}</span></div><div class="aw-schiene">${bl}</div></div>`; }
 /* Wie oft steckt dieses Produkt schon im Verteiler? */
 function awAnzahl(L,hnr){ return L?legE(L).filter(e=>e.mat===hnr).length:0; }
 const awAnzBadge=(L,hnr)=>{ const n=awAnzahl(L,hnr); return n?`<span class="aw-anz" title="${n}× schon im Verteiler" aria-label="${n}× schon im Verteiler">${n}×</span>`:""; };

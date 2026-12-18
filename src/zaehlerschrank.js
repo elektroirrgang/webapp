@@ -641,8 +641,14 @@ function zsReiheOrt(L,ri){ const zs=L&&L.zs; if(!zs||!zs.felder||typeof zsReihen
   if(f.ab&&q.mm!=null){ const zo=zsAbPos(f).find(o=>o.x.t==="z"); if(zo) return q.mm<zo.y?`über ${Z.length>1?"den Zählern":"Zähler "+(Z[0]?Z[0][1]+1:"")}`:`unter ${Z.length>1?"den Zählern":"Zähler "+(Z[0]?Z[0][1]+1:"")}`; }
   if(q.zf) return `über ${Z.length>1?"den Zählern "+Z.map(([,i])=>i+1).join(" und "):"Zähler "+(Z[0]?Z[0][1]+1:"")}`;
   return `Zählerfeld ${zsFeldNr(zs,f.id)}`; }
+/* Reihennummer je Feld (Max 18.12.2026): jedes Verteiler-/Zählerfeld zählt seine Reihen selbst ab 1 – intern bleibt der Index über alle Reihen.
+   mehr = Reihen liegen in mehr als einem Feld (dann Feld-Überschrift unter Stromkreise), erste = erste Reihe ihres Felds */
+function zsReiheInfo(L,ri){ const zs=L&&L.zs; if(!zs||!zs.felder||typeof zsReihenPlaetze!=="function") return null;
+  const n=typeof legReihen==="function"?legReihen(L).length:0, P=zsReihenPlaetze(zs).slice(0,Math.max(n,ri+1)), q=P[ri]; if(!q) return null;
+  const f=zs.felder.find(x=>x.id===q.feldId); if(!f) return null; const vor=P.slice(0,ri).filter(p=>p.feldId===q.feldId).length;
+  return {nr:vor+1,erste:!vor,feld:`${ZS_TYP[f.typ]||"Feld"} ${zsFeldNr(zs,f.id)}`,mehr:new Set(P.slice(0,n).map(p=>p.feldId)).size>1}; }
 function zsWsTitelReihe(L,ri){ const zs=L.zs, q=zsReihenPlaetze(zs)[ri], f=q&&zs.felder.find(x=>x.id===q.feldId), o=zsReiheOrt(L,ri);
-  return o&&/^(über|unter)/.test(o)?`Hutschiene ${o}`:`Hutschiene · ${f?`${ZS_TYP[f.typ]||"Feld"} ${zsFeldNr(zs,f.id)}`:"Reihe "+(ri+1)}`; }
+  return o&&/^(über|unter)/.test(o)?`Hutschiene ${o}`:`Hutschiene · ${f?`${ZS_TYP[f.typ]||"Feld"} ${zsFeldNr(zs,f.id)}`:legReiheName(L,ri)}`; }
 function zsWsView(L){ if(ZSW.sel&&ZSW.sel.t==="e"&&!legE(L).some(e=>e.id===LEG_WS.id)) ZSW.sel=null;
   const zs=L.zs, zu=L.fertig, S=ZSW.id===L.id?ZSW.sel:null; if(ZSW.id!==L.id){ ZSW.id=L.id; ZSW.sel=null; }
   const mod=zs.modell, name=mod?`${zsHerstText(mod.h).split(" ")[0]} ${mod.hnr}`:zs.hersteller&&zsHerstText(zs.hersteller)?`${zsHerstText(zs.hersteller)} · eigener Aufbau`:"Eigener Aufbau";
@@ -670,11 +676,11 @@ function zsWsPanel(L,S){ const zs=L.zs, zu=L.fertig, kn=(act,t,ic,extra)=>`<butt
   else if(S&&S.t==="r"){ const ri=S.i, R=legReihen(L), r=R[ri], E=r?r.g.map(([e])=>e).filter(e=>e.art!=="res"):[], n=+L.teReihe||12, frei=r?kfElioFrei(L,r):n, ueberZ=/^über/.test(zsReiheOrt(L,ri));
     titel=zsWsTitelReihe(L,ri);
     const tip=[["haupt","Hauptschalter 3-polig","Lasttrennschalter"],["hlak","5er-Block","Pollmann HLAK 25 1/4"],["uess","Überspannungsschutz","Typ 2"]];
-    inhalt=`<div class="leg-ws-g zs-ws-g"><span class="zs-zn">${ri+1}</span><span><b>Reihe ${ri+1} unter Stromkreise</b><small>${r?`${gkZahl(n-frei)} von ${n} TE belegt`:"noch leer"}</small></span></div>
+    inhalt=`<div class="leg-ws-g zs-ws-g"><span class="zs-zn">${zsReiheInfo(L,ri)?zsReiheInfo(L,ri).nr:ri+1}</span><span><b>${legReiheName(L,ri,true)} unter Stromkreise</b><small>${r?`${gkZahl(n-frei)} von ${n} TE belegt`:"noch leer"}</small></span></div>
       ${E.length?`<span class="kf-vbild zs-ws-vb">${kfVorlBild(E,L)}</span><div class="lbl leg-ws-lbl">Auf der Schiene</div><div class="leg-ll">${E.map(e=>`<div class="leg-lz zs-ws-ge"><span>${esc(legKzA(e.kz)||"")}</span><b>${esc(legWsName(e))}</b>${zu?"":`<button type="button" class="kf-ib" data-act="zsWsWeg" data-id="${esc(e.id)}" title="Entfernen">${icon("close")}</button>`}</div>`).join("")}</div>`:""}
       ${zu?"":`<div class="lbl leg-ws-lbl">NEOZED</div>${zsWsNeoHtml(L,frei)}<div class="lbl leg-ws-lbl">${ueberZ?"Typisch über dem Zähler":"Weitere Geräte"}</div><div class="kf-liste">${tip.map(([k,t,u])=>{ const te=kfGkTeil(KF_VG[k],L,t).te; return `<div class="kf-vl zs-ws-tip"><span class="kf-lt"><b>${esc(t)}</b><small>${esc(u)} · ${gkZahl(Math.round(te*2)/2)} TE</small></span><button type="button" class="kf-ib" data-act="zsWsRein" data-v="${k}" title="Einsetzen" ${te>frei+.01?"disabled":""}>${icon("add")}</button></div>`; }).join("")}</div>
         <div class="leg-wzk"><button type="button" class="btn-tonal" data-act="zsWsMehr">${icon("search")}Weitere Geräte …</button></div>
-        <p class="meta leg-ws-hinw">Dieselbe Reihe wie „Reihe ${ri+1}“ unter Stromkreise – was hier eingesetzt wird, steht dort auch.</p>`}`; }
+        <p class="meta leg-ws-hinw">Dieselbe Reihe wie „${legReiheName(L,ri,true)}“ unter Stromkreise – was hier eingesetzt wird, steht dort auch.</p>`}`; }
   else if(S&&S.t==="a"&&zs.apz){ titel="APZ"; inhalt=`<div class="leg-ws-g zs-ws-g"><span class="zs-zn zs-apzn">APZ</span><span><b>Abschlusspunkt Zählerplatz</b><small>${esc(`Feld ${zsFeldNr(zs,zs.apz.feldId)} · ${zs.apz.lage==="oben"?"oben":"unten"}`)}</small></span></div>
       <div class="leg-ll"><button type="button" class="leg-lz" data-act="zsApzAuf" ${zu?"disabled":""}><span>Lage</span><b>${zs.apz.lage==="oben"?"oben im Feld":"unten im Feld"}</b></button><button type="button" class="leg-lz" data-act="zsBestAuf" data-v="a" ${zu?"disabled":""}><span>Bestückung</span><b>${zs.bestand?"Bestand":zsBestOffen(zs,"a")?zsBestOffen(zs,"a")+" offen":"vollständig"}</b></button></div>`; }
   else if(S&&S.t==="f"&&zs.felder[S.i]){ const f=zs.felder[S.i]; titel=`${ZS_TYP[f.typ]||"Feld"} ${S.i+1}`;
