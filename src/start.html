@@ -2736,7 +2736,7 @@ function kundenListe(){
   const ks=[...live("kunden"),...live("kontakte")].filter(k=>(mm==="alle"||(MM.get(k.id)||new Set()).has(mm))&&(!q||suPasst(q,k.name,k.kdnr,k.ort,k.plz,k.strasse,k.ansprech,(k.kontakte||[]).map(x=>[x.name,x.tel]),k.tel,k.telefone,k.mail,k.notiz,standorteVon(k.id).map(s=>[s.name,s.ort,s.strasse]),MM?[...(MM.get(k.id)||[])].map(x=>KD_MM_T[x]):"")));
   ks.sort(so==="za"?(a,b)=>nm(b,a):so==="kdnr"?(a,b)=>String(a.kdnr||"~").localeCompare(String(b.kdnr||"~"),"de",{numeric:true})||nm(a,b):so==="neu"?(a,b)=>(b.created||0)-(a.created||0):nm);
   if(!ks.length) return `<p class="meta">Nichts gefunden.</p>`;
-  if(typeof kdListeIos==="function"&&kdListeIos()) return kdListeIosHtml(ks,so==="az"||so==="za");   /* iPhone: graue Gruppen wie Einstellungen (Max 17.12.2026, Variante B) */
+  if((typeof kdListeIos==="function"&&kdListeIos())||(typeof kdIos==="function"&&kdIos())) return kdListeIosHtml(ks,so==="az"||so==="za");   /* iPhone und Samsung gleich (Max 18.12.2026) */   /* iPhone: graue Gruppen wie Einstellungen (Max 17.12.2026, Variante B) */
   const z=k=>k.art==="kontakt"?kontaktZeile(k):locItem("kunden",k);
   return so==="az"||so==="za"?abcListe(ks,k=>k.name,z):listOf(ks.map(z));
 }
@@ -3200,7 +3200,7 @@ document.addEventListener("click",async ev=>{
   case "setTheme": theme=b.dataset.v; applyTheme(theme); b.parentElement.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c===b))); render(); return;
   case "newKunde": locDialog("kunden"); return;
   case "newKontakt": KD_NEU_KONTAKT=true; try{ locDialog("kunden"); }finally{ KD_NEU_KONTAKT=false; } return;
-  case "kdNeuWahl": iosMenu(b.getBoundingClientRect(),[{t:"Neuer Kunde",fn:()=>locDialog("kunden")},{t:"Neuer Kontakt (kein Kunde)",fn:()=>{ KD_NEU_KONTAKT=true; try{ locDialog("kunden"); }finally{ KD_NEU_KONTAKT=false; } }}]); return;
+  case "kdNeuWahl": iosMenu(b.getBoundingClientRect(),[{t:"Neuer Kunde",fn:()=>locDialog("kunden")},{t:"Neuer Kontakt",fn:()=>{ KD_NEU_KONTAKT=true; try{ locDialog("kunden"); }finally{ KD_NEU_KONTAKT=false; } }}]); return;
   case "newStandort": if(kdDarf()) locDialog("standorte",null,nav.id); return;
   case "bauNeu": { if(!canEdit({})) return; if(b.dataset.kind==="standorte"){ const st=standortOf(b.dataset.id); if(st) bauDialog(st.kundeId,st.id); } else bauDialog(b.dataset.id); return; }
   case "bauSave": bauSpeichern(); return;
