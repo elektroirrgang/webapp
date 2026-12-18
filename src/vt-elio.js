@@ -159,10 +159,20 @@ function veStart(kid,ort){ if(!veKiDa()){ if(window.__elioVt&&window.__elioVt.oh
 function veFotoAufruf(k){ veElio(`Alles klar, wir nehmen den Verteiler zusammen auf${k?` – bei **${k.name}**`:""}. Fotografier den **offenen Verteiler** (Abdeckung ab, möglichst gerade, Aufdrucke lesbar) – bei großen Schränken gern in Teilen –, dazu **Typenschild** und **Legende**. Mehrere Fotos auf einmal gehen auch.`,
     {chips:[["foto","Verteiler fotografieren",1],["legende","Legende fotografieren"]]}); }
 function veVorhanden(kid){ const A=[]; try{ live("gebaeude").forEach(g=>{ const o=g.ortId||""; if(o!=="k:"+kid&&!standorteVon(kid).some(s=>s.id===o)) return; (g.verteiler||[]).forEach(v=>A.push({g,v})); }); }catch(e){} return A; }
-function veElio(text,o={}){ const m={von:"elio",text,karte:!!o.karte,chips:o.chips||null,kd:o.kd||null,scan:o.scan||null}; VE.verlauf.push(m); if(VE.inElio&&window.__elioVt) window.__elioVt.elio(m); }
+function veElio(text,o={}){ const m={von:"elio",text,karte:!!o.karte,chips:o.chips||null,kd:o.kd||null,scan:o.scan||null,nr:o.nr||null,stand:VE.inElio?veStand():null}; VE.verlauf.push(m); if(VE.inElio&&window.__elioVt) window.__elioVt.elio(m); }
 function veIch(text,bild){ VE.verlauf.push({von:"ich",text,bild}); if(VE.inElio&&window.__elioVt) window.__elioVt.ich(text,bild); }
 
 /* ---- Ansicht ---- */
+/* Ergebnis als Geräteliste wie im Entwurf (Max 18.12.2026): Kennzeichen, Gerät, Artikel; Punkt grün = sicher mit Artikel, Ring = prüfen */
+function veListe(d,alle){ const C={F:0,K:0}, max=alle?999:6; let n=0,z=0; const H=[];
+  (d.reihen||[]).forEach((R,ri)=>{ const L=[]; R.forEach(g=>{ if(g.t==="leer"||g.t==="kl") return; let e; try{ e=veTeil(g,d); }catch(x){ return; } n++; const b=e.art==="ge"?"K":"F", kz=`-${b}${++C[b]}`; if(z>=max) return; z++;
+    let bild="", name="", art=""; try{ bild=legWsBild(e); }catch(x){} try{ name=legWsName(e).replace(/^RCD /,"FI "); }catch(x){ name=e.bez||"Gerät"; } try{ art=legWsArtikel(e); }catch(x){}
+    const bez=e.art!=="ge"&&e.art!=="rcd"&&e.bez&&e.bez!=="?"?` · ${e.bez}`:"", ok=!g.unsicher&&!e._ohne;
+    L.push(`<div class="evt-lz">${bild?`<img src="${esc(bild)}" alt="" onerror="this.outerHTML='<i class=evt-lb></i>'">`:`<i class="evt-lb"></i>`}<div><b>${esc(kz)} · ${esc(name)}${esc(bez)}</b><small>${art?esc(art):"ohne Artikel"}</small></div><i class="evt-lp${ok?" ok":""}"></i></div>`); });
+    if(L.length) H.push(`<div class="evt-lr">Reihe ${ri+1}</div>`+L.join("")); });
+  return {html:`<div class="evt-liste">${H.join("")}</div>`,n}; }
+/* Fortschritt für den Balken oben in der Box: 0 Fotos · 1 Legende · 2 Rückfragen · 3 Prüfen */
+function veStufe(){ if(!VE) return 0; if(VE.schritt>=4) return 3; if(VE.schritt>=2) return 2; return (VE.d.reihen||[]).length?1:0; }
 function veVorschau(d){ if(!(d.reihen||[]).length) return "";
   const L={id:"ve-entwurf",titel:d.rahmen&&d.rahmen.name||"Verteiler",eintraege:veEintraege(d),...veRahmen(d),fertig:true};
   let bild=""; try{ bild=legVtView(L); }catch(e){ bild=""; }
@@ -197,7 +207,7 @@ async function veUpdate(anweisung,bilder,warten){ VE.busy=warten||"Elio liest �
     VE.busy=false; return String(j.antwort||"Erledigt.").trim(); }
   catch(e){ VE.busy=false; VE.nochmal={anweisung,bilder,warten};
     veElio("Das hat gerade nicht geklappt: "+(e.message||"KI nicht erreichbar")+".",{chips:[["nochmal_senden",bilder&&bilder.length?`Nochmal senden (${bilder.length} Foto${bilder.length>1?"s":""})`:"Nochmal senden",1],...veChipsSchritt().map(c=>[c[0],c[1]])]}); veMale(); return null; } }
-function veChipsSchritt(){ if(VE.projekt) return VE.offen?[["uebernehmen","Übernehmen",1],["verwerfen","Verwerfen"]]:[["foto","Foto schicken",1],["oeffnen","Zum Verteiler"]]; return VE.schritt===1?[["foto","Weiteres Foto",1],["legende","Legende fotografieren"],["fertigfotos","Das war alles"]]:VE.schritt===2?[["weiter2","Weiter"]]:VE.schritt===3?[["kundesuche","Kunde suchen"]]:[["anlegen","Anlegen",1]]; }
+function veChipsSchritt(){ if(VE.projekt) return VE.offen?[["uebernehmen","Übernehmen",1],["verwerfen","Verwerfen"]]:[["foto","Foto schicken",1],["oeffnen","Zum Verteiler"]]; return VE.schritt===1?[["legende","Legende fotografieren",1],["keinelegende","Keine Legende"],["foto","Noch ein Foto vom Verteiler"]]:VE.schritt===2?[["weiter2","Weiter"]]:VE.schritt===3?[["kundesuche","Kunde suchen"]]:[["anlegen","Anlegen",1]]; }
 
 async function veFoto(legende,detail){ const F=await kiFotos(!detail); if(!F.length) return; const B=[]; for(const f of F){ try{ B.push(await kiBild(f,1400)); }catch(e){} } if(!B.length) return;
   return veFotoVerarbeiten(B,legende,detail); }
@@ -207,16 +217,29 @@ function veFotoUrls(urls,txt){ if(!VE||VE.busy||!urls||!urls.length) return; con
   if(t) veIch(t); return veFotoVerarbeiten(urls,legende,detail); }
 async function veFotoVerarbeiten(B,legende,detail){
   for(const u of B) veIch("",await veDaumen(u)); const n=VE.d.reihen.length;
-  VE.fotos=VE.fotos||[]; const ab=VE.fotos.length+1; for(const u of B) VE.fotos.push(await veMittel(u));
+  VE.fotos=VE.fotos||[]; VE.fotosK=VE.fotosK||[]; const ab=VE.fotos.length+1; for(const u of B){ const mu=await veMittel(u); VE.fotos.push(mu); VE.fotosK.push(await veKlein(mu)); }
   const nrT=` (Foto${B.length>1?"s":""} Nr. ${B.length>1?`${ab} bis ${ab+B.length-1}`:ab} – für "foto" und "box")`;
   if(detail){ const g=VE.d.reihen[detail.ri]&&VE.d.reihen[detail.ri][detail.pi]; if(g){ g.gefragt=true; veLernNotiz(g); }
     const a=await veUpdate(`Detailfoto${nrT} vom Gerät in Reihe ${detail.ri+1}, Platz ${detail.pi+1}${g&&g.nr?` (Nr. ${g.nr})`:""}. Lies Aufdruck, Artikel, Charakteristik, Nennstrom, Polzahl bzw. Geräteart genau dieses Geräts ab und korrigiere nur dieses Gerät. Seine box/foto bleiben wie bisher.`,B,"Elio liest das Detailfoto …");
     if(a==null) return; veElio(a); veNaechsteFrage(); veMale(); return; }
-  const anw=legende?`${B.length>1?"Die Fotos zeigen":"Das Foto zeigt"} die Legende bzw. Beschriftung des Verteilers. Ordne die Bezeichnungen zu und übernimm Kunde, Adresse und Verteilername, wenn sie draufstehen.`
+  const anw=legende?`${B.length>1?"Die Fotos zeigen":"Das Foto zeigt"} die Legende bzw. Beschriftung des Verteilers. Ordne die Bezeichnungen zu und übernimm Kunde, Adresse und Verteilername, wenn sie draufstehen.${VE.kid?" Der Kunde ist schon bekannt – Kunde und Adresse im antwort-Text nicht erwähnen.":""} Im antwort-Text nur kurz sagen, was zugeordnet wurde – keine Liste offener Punkte, die frage ich danach einzeln ab.`
     :VE.schritt===1?`${B.length>1?"Neue Fotos":"Neues Foto"} vom Verteiler (ganzer Schrank, einzelne Reihen oder Typenschild). Ergänze bzw. korrigiere den Entwurf; schon erfasste Reihen nur ändern, wenn das Foto sie zeigt – Position über die Platznummern bestimmen.`
     :`Zusätzliches Foto zum Verteiler – nutze es, um Bezeichnungen oder Geräte zu ergänzen oder zu korrigieren.`;
-  VE.scanFoto=legende?VE.scanFoto:ab;
+  VE.scanFoto=legende?VE.scanFoto:ab; VE._legJetzt=!!legende;
   veFotoWeiter(await veUpdate(anw+nrT,B,legende?"Elio liest die Legende …":"Elio liest den Verteiler …")); }
+/* Stand der Aufnahme für den Chat (Max 18.12.2026: „wo wird das gespeichert?“) – liegt an der letzten Karte im Elio-Chat, wird mit dem Chat
+   abgeglichen und lässt sich in jeder App mit „Weiter“ fortsetzen (veFortsetzen). Fotos klein (veKlein), damit der Chat-Speicher nicht platzt. */
+function veStand(){ if(!VE||(VE.projekt&&!VE.fertig)) return null; let d; try{ d=veSauber(VE.d); }catch(e){ return null; }
+  return {v:1,d,kid:VE.kid||"",ort:VE.ort||"",schritt:VE.schritt,legOk:!!VE.legOk,fragN:VE.fragN||0,bezSammel:!!VE.bezSammel,scanFoto:VE.scanFoto||null,
+    fotos:(VE.fotosK||[]).slice(),fertig:VE.fertig?{gid:VE.fertig.gid,vId:VE.fertig.vId}:null,z:Date.now()}; }
+function veFortsetzen(st){ if(!st||!st.d) return;
+  VE={schritt:st.schritt||1,d:JSON.parse(JSON.stringify(st.d)),kid:st.kid||"",ort:st.ort||"",verlauf:[],busy:false,warte:null,neuK:null,fertig:st.fertig||null,
+    fotos:(st.fotos||[]).slice(),fotosK:(st.fotos||[]).slice(),legOk:!!st.legOk,fragN:Math.max(0,(st.fragN||0)-1),bezSammel:!!st.bezSammel,scanFoto:st.scanFoto||null,inElio:!!window.__elioVt};
+  if(VE.fertig){ VE.projekt=true; VE.schritt=5; veElio("Der Verteiler ist angelegt.",{chips:[["oeffnen","Verteiler öffnen",1]]}); veMale(); return; }
+  const r=(VE.d.reihen||[]).length;
+  if(VE.schritt===1){ veElio(r?"Weiter geht's – als Nächstes die Legende.":"Fotografier den offenen Verteiler – Abdeckung ab, möglichst gerade.",{karte:!!r,scan:r?VE.scanFoto:null,chips:r?veChipsSchritt():[["foto","Verteiler fotografieren",1]]}); veMale(); return; }
+  if(VE.schritt===2){ veNaechsteFrage(); return; } if(VE.schritt===3){ veSchritt3(); return; } veSchritt4(); }
+function veKlein(u){ return new Promise(ok=>{ const i=new Image(); i.onload=()=>{ const f=Math.min(1,560/Math.max(i.naturalWidth,i.naturalHeight)), c=document.createElement("canvas"); c.width=Math.round(i.naturalWidth*f); c.height=Math.round(i.naturalHeight*f); c.getContext("2d").drawImage(i,0,0,c.width,c.height); ok(c.toDataURL("image/jpeg",.62)); }; i.onerror=()=>ok(""); i.src=u; }); }
 /* Foto für Anzeige und Ausschnitte in Elio: mittlere Größe reicht (spart Speicher) */
 function veMittel(u){ return new Promise(ok=>{ const i=new Image(); i.onload=()=>{ const f=Math.min(1,900/Math.max(i.naturalWidth,i.naturalHeight)), c=document.createElement("canvas"); c.width=Math.round(i.naturalWidth*f); c.height=Math.round(i.naturalHeight*f); c.getContext("2d").drawImage(i,0,0,c.width,c.height); ok(c.toDataURL("image/jpeg",.78)); }; i.onerror=()=>ok(u); i.src=u; }); }
 /* Ausschnitt eines Geräts als kleines Bild (Rückfrage) – nur wenn Elio weiß, wo es auf dem Foto sitzt */
@@ -227,8 +250,15 @@ function veAusschnitt(g){ const u=g&&g.foto&&VE.fotos&&VE.fotos[g.foto-1], b=g&&
 function veLernNotiz(g){ VE._lern=g?{t:g.t,artikel:g.artikel||"",geraet:g.geraet||""}:null; }
 function veFotoWeiter(a){ if(a==null) return;
   if(VE.projekt){ VE.offen=true; veElio(a+"\n\nSo würde der Verteiler aussehen – übernehmen?",{karte:true,chips:veChipsSchritt()}); veMale(); return; }
-  if(VE.schritt===2){ veElio(a,{karte:true,scan:VE.scanFoto||null}); veNaechsteFrage(); return; } veElio(a,{karte:true,scan:VE.scanFoto||null,chips:veChipsSchritt()}); veMale(); }
+  if(VE.schritt===2){ veElio(a,{karte:true,scan:VE.scanFoto||null}); veNaechsteFrage(); return; }
+  /* Max 18.12.2026: Elio arbeitet es durch – nach der Legende geht es von selbst mit den Rückfragen weiter */
+  if(VE.schritt===1&&VE._legJetzt&&(VE.d.reihen||[]).length){ VE._legJetzt=false; VE.legOk=true; veElio(a,{karte:true,scan:VE.scanFoto||null}); veSchritt2(); veMale(); return; }
+  veElio(a,{karte:true,scan:VE.scanFoto||null,chips:veChipsSchritt()}); veMale(); }
 
+/* Rückfragen zählen (Box-Kopf „Rückfrage 2 von 5“) – Rest grob geschätzt, wächst nur, wenn wirklich neue Fragen entstehen */
+function veRest(){ const A=VE.d.reihen.flat(), off=A.filter(veOffen).length;
+  return A.filter(g=>g.unsicher&&!g.gefragt&&g.t!=="leer"&&g.t!=="kl").length+veFiBloecke(VE.d).filter(b=>!b.g.fiOk&&b.K.length).length+(off?(off>3&&!VE.bezSammel?1:Math.min(off,3)):0)+((VE.d.rahmen||{}).name?0:1); }
+function veNr(){ const tot=Math.max((VE.fragN||0)+veRest(),(VE.fragN||0)+1); VE.fragN=(VE.fragN||0)+1; return `${VE.fragN} von ${tot}`; }
 /* Schritt 2: offene Plätze nacheinander klären */
 function veNaechsteFrage(){
   if(VE.schritt===2){
@@ -236,25 +266,27 @@ function veNaechsteFrage(){
       if(ui>=0){ const g=VE.d.reihen[ui][uj], art=g.t==="rcd"?"FI":g.t==="rcbo"?"FI/LS":g.t==="ge"?"Gerät":"Automat"; VE.frage={ri:ui,pi:uj,unsicher:true}; VE.warte="unsicher";
         const vs=Array.isArray(g.vorschlaege)?g.vorschlaege.slice(0,3):[];
         veElio(vs.length?`**${g.nr?`Nr. ${g.nr}`:`Reihe ${ui+1}, Platz ${uj+1}`}**: Was für ein Gerät ist das? Ich tippe auf **${vs[0]}**.`:`**${art} ${g.nr?`Nr. ${g.nr}`:`in Reihe ${ui+1}, Platz ${uj+1}`}**: Den Aufdruck kann ich nicht sicher lesen${g.in?` – ich lese ${g.char||""}${g.in}`:""}. Mach bitte ein Foto aus etwa 15 cm, so dass der Aufdruck scharf ist.`,
-          {kd:veAusschnitt(g)?`<div class="evt-frage">${veAusschnitt(g)}</div>`:null,chips:[...vs.map(v=>["geraetart",v,"",v]),["detail",vs.length?"Näher fotografieren":"Foto machen",!vs.length],...(!vs.length&&g.in?[["unsicherok",`Ja, ${g.char||""}${g.in}`]]:[]),["unsicherweg","Später"]]}); veMale(); return; } }
+          {kd:veAusschnitt(g)?`<div class="evt-frage">${veAusschnitt(g)}</div>`:null,nr:veNr(),chips:[...vs.map(v=>["geraetart",v,"",v]),["detail",vs.length?"Näher fotografieren":"Foto machen",!vs.length],...(!vs.length&&g.in?[["unsicherok",`Ja, ${g.char||""}${g.in}`]]:[]),["unsicherweg","Später"]]}); veMale(); return; } }
     const fb=veFiBloecke(VE.d).find(b=>!b.g.fiOk&&b.K.length);
     if(fb){ const r=fb.g, nb=veNrBereich(fb.K); VE.fiFrage=r; VE.warte="fi";
       veElio(`**FI ${r.nr?`Nr. ${r.nr}–${r.nr+3}`:""}** (${r.in||40} A / ${r.idn||30} mA${r.typ?" Typ "+r.typ:""}) – ich ordne ihm ${nb?`**Nr. ${nb}**`:`${fb.K.length} Automaten`} zu (${veGrpText(fb.K)}), also die Automaten ${fb.links?"**davor**":"**danach**"}${r.legende?` – so steht es auch auf der Legende`:""}. Passt das? Schau kurz, wo Kammschiene und Brücken vom FI-Ausgang hingehen.`,
-        {chips:[["fiok","Passt",1],["fiwechsel",fb.links?"Nein, die danach":"Nein, die davor"],["fianders","Anders – sag ich dir"]]}); veMale(); return; }
+        {nr:veNr(),chips:[["fiok","Passt",1],["fiwechsel",fb.links?"Nein, die danach":"Nein, die davor"],["fianders","Anders – sag ich dir"]]}); veMale(); return; }
+    { const off=VE.d.reihen.flat().filter(veOffen); if(off.length>3&&!VE.bezSammel){ const nr=veNr(); VE.bezSammel=true; VE.frage=null; VE.warte="bezalle";
+        veElio(`**${off.length} Stromkreise** haben keine Bezeichnung${VE.legOk?" – auch nicht auf der Legende":""}. Willst du sie jetzt durchgehen?`,{nr,chips:[["alleunbekannt","Unbekannt lassen",1],["bezdurch","Jetzt durchgehen"],["alleres","Alle Reserve"]]}); veMale(); return; } }
     let ri=-1,pi=-1; VE.d.reihen.some((r,i)=>r.some((g,j)=>{ if(veOffen(g)){ ri=i; pi=j; return true; } return false; }));
     if(ri>=0&&!VE.einzeln){ /* mehrere unbeschriftete Automaten nebeneinander: einmal fragen */
       const R=VE.d.reihen[ri]; let bis=pi; while(bis+1<R.length&&veOffen(R[bis+1])) bis++;
       if(bis>pi){ const G=R.slice(pi,bis+1), a=G[0].nr, z=G[G.length-1].nr, w=[...new Set(G.map(g=>g.in?`${g.char||""}${g.in}`:"?"))].join("/");
         VE.frage={ri,pi,bis}; VE.warte="bezgrp";
-        veElio(`**${a&&z?`Nr. ${a}–${z}`:`Reihe ${ri+1}, Platz ${pi+1}–${bis+1}`}**: ${G.length} Automaten ${w} ohne Bezeichnung. Was ist das?`,{chips:[["grpres","Alle Reserve",1],["grpeinzeln","Einzeln durchgehen"],["grpunb","Unbekannt lassen"]]}); veMale(); return; } }
+        veElio(`**${a&&z?`Nr. ${a}–${z}`:`Reihe ${ri+1}, Platz ${pi+1}–${bis+1}`}**: ${G.length} Automaten ${w} ohne Bezeichnung. Was ist das?`,{nr:veNr(),chips:[["grpres","Alle Reserve",1],["grpeinzeln","Einzeln durchgehen"],["grpunb","Unbekannt lassen"]]}); veMale(); return; } }
     if(ri>=0){ const g=VE.d.reihen[ri][pi]; VE.frage={ri,pi}; VE.warte="bez";
       veElio(`Was hängt an **${g.nr?`Nr. ${g.nr}`:`Reihe ${ri+1}, Platz ${pi+1}`}** (${g.t==="rcbo"?"FI/LS ":"Automat "}${g.in?`${g.char||""}${g.in}`:"Wert nicht lesbar"}${+g.pole===3?", 3-polig":""}, Reihe ${ri+1})?${g.bez&&g.unsicher?` Ich hab „${g.bez}“ gelesen, bin mir aber nicht sicher.`:""}`,
-        {kd:veAusschnitt(g)?`<div class="evt-frage">${veAusschnitt(g)}</div>`:null,chips:[...(g.bez&&g.unsicher?[["bezok",`Ja, „${g.bez.slice(0,18)}“`,1]]:[]),["bez","Reserve","","Reserve"],["unbekannt","Unbekannt lassen"],["alleunbekannt","Rest unbekannt lassen"]]}); veMale(); return; }
+        {nr:veNr(),kd:veAusschnitt(g)?`<div class="evt-frage">${veAusschnitt(g)}</div>`:null,chips:[...(g.bez&&g.unsicher?[["bezok",`Ja, „${g.bez.slice(0,18)}“`,1]]:[]),["bez","Reserve","","Reserve"],["unbekannt","Unbekannt lassen"],["alleunbekannt","Rest unbekannt lassen"]]}); veMale(); return; }
     VE.frage=null;
-    if(!(VE.d.rahmen||(VE.d.rahmen={})).name){ VE.warte="name"; veElio("Alle Plätze sind geklärt. Wie heißt der Verteiler?",{chips:(veRahmen(VE.d).art==="hv"?["HV","Zählerschrank","HV Allgemein"]:["UV EG","UV KG","UV OG","HV"]).map(n=>["name",n,"",n])}); veMale(); return; }
+    if(!(VE.d.rahmen||(VE.d.rahmen={})).name){ VE.warte="name"; veElio("Alle Plätze sind geklärt. Wie heißt der Verteiler?",{nr:veNr(),chips:(veRahmen(VE.d).art==="hv"?["HV","Zählerschrank","HV Allgemein"]:["UV EG","UV KG","UV OG","HV"]).map(n=>["name",n,"",n])}); veMale(); return; }
     veSchritt3(); return; }
 }
-function veSchritt2(){ VE.schritt=2; VE.warte=null; const z=veZahl(VE.d), uns=VE.d.reihen.flat().filter(g=>g.unsicher&&g.t!=="leer").map(g=>g.nr).filter(Boolean);
+function veSchritt2(){ VE.schritt=2; VE.warte=null; VE.fragN=0; if(VE.inElio){ const r=veRest(); veElio(r?`Jetzt gehen wir kurz durch, was ich nicht sicher weiß – ${r===1?"eine Frage":`etwa ${r} Fragen`}.`:"Alles klar, ich hab alles."); veNaechsteFrage(); return; } const z=veZahl(VE.d), uns=VE.d.reihen.flat().filter(g=>g.unsicher&&g.t!=="leer").map(g=>g.nr).filter(Boolean);
   veElio(`Gut, ich hab **${z.reihen} Reihe${z.reihen===1?"":"n"}** mit ${z.fi} FI und ${z.sk} Automaten – ${veRahmenText(VE.d)}.${z.offen?` ${z.offen===1?"Ein Platz ist":z.offen+" Plätze sind"} noch ohne Bezeichnung – die gehen wir kurz durch.`:""}${uns.length?(VE.inElio?` ${uns.length===1?"Ein Gerät":uns.length+" Geräte"} konnte ich nicht sicher lesen – die schauen wir uns zuerst an.`:` Nicht sicher lesen konnte ich die Werte bei Nr. ${uns.slice(0,8).join(", ")}${uns.length>8?" …":""} – schau in der Zeichnung kurz drüber.`):""} Korrigieren kannst du jederzeit unten, auch per Sprache („tausch Reihe 2 und 3“, „ist Aufputz“, „Geräte sind Schneider“).`,{karte:true});
   veNaechsteFrage(); }
 
@@ -285,7 +317,7 @@ function veKundeAnlegen(art){ const n=VE.neuK; if(!n||!n.name) return; const r={
 /* Schritt 4: Zusammenfassung */
 function veSchritt4(){ VE.schritt=4; VE.warte=null; const k=kundeOf(VE.kid), s=VE.ort&&!String(VE.ort).startsWith("k:")?standortOf(VE.ort):null, z=veZahl(VE.d);
   veElio(`Passt das so?\n\n**${(VE.d.rahmen||(VE.d.rahmen={})).name||"Verteiler"}**\n${[k&&k.name,s&&s.name].filter(Boolean).join(" · ")}\n${z.reihen} Reihen · ${z.fi} FI · ${z.sk} Stromkreise${z.res?` · ${z.res} Reserve/frei`:""}${z.offen?` · ${z.offen} unbekannt`:""}`,
-    {karte:true,chips:[["anlegen","Anlegen",1],["umbenennen","Name ändern"],["kandere","Anderer Kunde"]]}); veMale(); }
+    {karte:true,chips:[["anlegen","Verteiler anlegen",1],["umbenennen","Name ändern"],["kandere","Anderer Kunde"]]}); veMale(); }
 function veAnlegen(){ try{ const k=kundeOf(VE.kid); if(!k) throw new Error("Kunde fehlt");
     const ort=VE.ort&&!String(VE.ort).startsWith("k:")?VE.ort:"k:"+k.id, g=ecGeb(ort), vId=uid(), wer=(n=>legTeam().includes(n)?n:"")(ME.name||(META.profil&&META.profil.name)||""), r=VE.d.rahmen||{};
     g.verteiler.push({id:vId,name:r.name||"Verteiler",netz:r.netz||"",stand:ecHeute(),ersteller:wer,...veRahmen(VE.d)}); ecGebSpeichern(g);
@@ -329,6 +361,7 @@ function veChip(a,v,t){ if(!VE||VE.busy) return;
     veElio(`Gut, ich übernehme **${t}**. Schick mir Fotos oder sag, was sich geändert hat – ich zeige dir die Änderung erst als Vorschau.`,{karte:true,chips:[["foto","Foto schicken",1],["oeffnen","Zum Verteiler"]]}); veMale(); return; }
   if(a==="nochmal_senden"&&VE.nochmal){ const n=VE.nochmal; VE.nochmal=null; veUpdate(n.anweisung,n.bilder,n.warten).then(veFotoWeiter); return; } if(a==="legende"){ veFoto(true); return; } if(a==="senden"){ const i=document.getElementById("veText"); const x=i?i.value:""; if(i) i.value=""; veText(x); return; }
   veIch(t);
+  if(a==="keinelegende"){ if(!VE.d.reihen.length){ veElio("Ich hab noch keine Reihe. Fotografier zuerst den Verteiler.",{chips:[["foto","Verteiler fotografieren",1]]}); veMale(); return; } VE.legOk=true; veSchritt2(); veMale(); return; }
   if(a==="fertigfotos"){ if(!VE.d.reihen.length){ veElio("Ich hab noch keine Reihe. Fotografier zuerst den Verteiler.",{chips:[["foto","Verteiler fotografieren",1]]}); veMale(); return; } veSchritt2(); veMale(); return; }
   if(a==="geraetart"&&VE.frage){ const g=VE.d.reihen[VE.frage.ri][VE.frage.pi]; g.gefragt=true; g.unsicher=false; veLernNotiz(g);
     const was=Object.keys(VE_GE_RE).find(k=>VE_GE_RE[k].test(v)); g.t="ge"; if(was) g.geraet=was; if(!g.bez) g.bez=v;
@@ -336,11 +369,13 @@ function veChip(a,v,t){ if(!VE||VE.busy) return;
   if(a==="unsicherok"&&VE.frage){ const g=VE.d.reihen[VE.frage.ri][VE.frage.pi]; g.gefragt=true; g.unsicher=false; VE.frage=null; VE.warte=null; veNaechsteFrage(); return; }
   if(a==="unsicherweg"&&VE.frage){ const g=VE.d.reihen[VE.frage.ri][VE.frage.pi]; g.gefragt=true; VE.frage=null; VE.warte=null; veNaechsteFrage(); return; }
   if(a==="bez"||a==="bezok"||a==="unbekannt"){ const f=VE.frage; if(f){ const g=VE.d.reihen[f.ri][f.pi]; if(a==="bez") g.bez=v; if(a==="unbekannt"&&!g.bez) g.bez=""; g.unsicher=false; g.weiss=true; } veNaechsteFrage(); return; }
-  if((a==="fiok"||a==="fiwechsel")&&VE.fiFrage){ const r=VE.fiFrage, l=veSpeistLinks(r); r.speist=(a==="fiok")===l?"links":"rechts"; r.fiOk=true; VE.fiFrage=null; VE.warte=null; veElio(a==="fiok"?"Gut, übernommen.":"Geändert.",{karte:a!=="fiok"}); veNaechsteFrage(); return; }
+  if((a==="fiok"||a==="fiwechsel")&&VE.fiFrage){ const r=VE.fiFrage, l=veSpeistLinks(r); r.speist=(a==="fiok")===l?"links":"rechts"; r.fiOk=true; VE.fiFrage=null; VE.warte=null; if(a!=="fiok"||!VE.inElio) veElio(a==="fiok"?"Gut, übernommen.":"Geändert.",{karte:a!=="fiok"}); veNaechsteFrage(); return; }
   if(a==="fianders"){ VE.warte="fitext"; veElio("Sag mir, welche Automaten an diesem FI hängen – z. B. „13 bis 27“ oder „die obere Reihe und die drei links“."); veMale(); return; }
   if(a==="grpres"||a==="grpunb"||a==="grpeinzeln"){ const f=VE.frage; if(f&&f.bis!=null){ const G=VE.d.reihen[f.ri].slice(f.pi,f.bis+1);
       if(a==="grpeinzeln"){ VE.einzeln=true; VE.frage=null; veNaechsteFrage(); VE.einzeln=false; return; }
       G.forEach(g=>{ g.bez=a==="grpres"?"Reserve":""; g.weiss=true; }); } veNaechsteFrage(); return; }
+  if(a==="bezdurch"){ VE.warte=null; veNaechsteFrage(); return; }
+  if(a==="alleres"){ VE.d.reihen.flat().forEach(g=>{ if(veOffen(g)){ g.bez="Reserve"; g.weiss=true; g.unsicher=false; } }); veNaechsteFrage(); return; }
   if(a==="alleunbekannt"){ VE.d.reihen.flat().forEach(g=>{ if(veOffen(g)){ g.weiss=true; g.unsicher=false; } }); veNaechsteFrage(); return; }
   if(a==="name"){ (VE.d.rahmen||(VE.d.rahmen={})).name=v; VE.warte=null; veSchritt3(); return; }
   if(a==="kja"){ veKundeGewaehlt(VE.vorschlag); return; } if(a==="kwahl"){ veKundeGewaehlt(v); return; }

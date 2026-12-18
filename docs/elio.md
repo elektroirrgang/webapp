@@ -416,3 +416,11 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - 1.97.632: Blätter am iPhone oben 10 px unter der Statusleiste statt 44 (Max 18.12.2026).
 - 1.97.633 (18.12.2026): Irrgang-Blätter am iPhone an Apple angeglichen (Ränder 20 px, kein Griff bei vollen Blättern, Apple-Farben hell/dunkel).
 - 1.97.634 (18.12.2026): 1.97.633 zurückgenommen – Max wollte nur die Höhe (1.97.632), nicht Ränder/Griff/Farben.
+- Seit 1.97.707 (18.12.2026, Max: „Elio soll es durcharbeiten“, „so schnell wie möglich abarbeitbar“): kein „Das war alles“ mehr – nach dem Verteilerfoto fragt Elio nur
+  „Legende fotografieren / Keine Legende“, danach laufen die Rückfragen von selbst („Rückfrage x von n“, `veNr`/`veRest`), viele Stromkreise ohne Bezeichnung als EINE Frage
+  (Unbekannt lassen / Jetzt durchgehen / Alle Reserve). Fortschrittsbalken Fotos · Legende · Rückfragen · Prüfen (`veStufe`). Am Ende Geräteliste mit Artikel (`veListe`,
+  Produkte automatisch über `veTeil` aus Materialliste/Katalog, Punkt grün = sicher, Ring = prüfen) statt nur Zeichnung, Knopf „Verteiler anlegen“.
+- iPhone (Max): im Chat nur eine kleine Karte (`elioVtMini`), gearbeitet wird im echten Irrgang-Blatt (`elioVtBlattMalen` über blattStart/blattErsetzen, Marker `.evt-bmark`,
+  liegt über der Elio-Seite). Zugewischt → Karte „Öffnen“. Das alte Fragen-Blatt (`elioVtBlattAuf`) ist aus. PC/iPad: Boxen im Chat.
+- Stand wird mit dem Chat gespeichert (`k.stand` an der letzten Karte: Entwurf, Schritt, kleine Fotos via `veKlein`) und mit dem Chat abgeglichen → „Weiter“ setzt die
+  Aufnahme in jeder App fort (`veFortsetzen`, Übersicht über den Rahmen `vtStart(...,stand)`). Nach dem Anlegen: „Verteiler öffnen“.

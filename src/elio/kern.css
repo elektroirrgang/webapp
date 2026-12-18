@@ -75,8 +75,47 @@
     .elio-kbox.evt{padding-bottom:2px}
     .elio-kbox.evt.alt{opacity:.72}
     .elio-kbox.evt .evt-st{width:16px;height:16px;fill:var(--erot);flex:none}
-    .evt-foto{position:relative;margin:8px 12px 0;border-radius:12px;overflow:hidden;background:#000}
-    .evt-foto img{display:block;width:100%;height:auto}
+    .evt-foto{position:relative;margin:8px auto 0;width:fit-content;max-width:calc(100% - 24px);border-radius:12px;overflow:hidden;background:#000}
+    .evt-foto img{display:block;max-width:100%;width:auto;height:auto;max-height:42vh}
+    /* Fortschritt wie im Entwurf: Fotos · Legende · Rückfragen · Prüfen (grün erledigt, gelb jetzt, grau offen) */
+    .evt-bal{display:flex;gap:5px;padding:8px 15px 2px}
+    .evt-bal i{flex:1;height:4px;border-radius:2px;background:color-mix(in srgb,var(--on-surface,#1b1e24) 14%,transparent)}
+    .evt-bal i.ok{background:#34C759}.evt-bal i.an{background:#FFCC00}
+    .evt-ft0{padding:8px 15px 2px}
+    /* iPhone: kleine Karte im Chat (Arbeit im Irrgang-Blatt) */
+    .evt-mz{display:flex;align-items:center;gap:12px;padding:10px 15px 2px}
+    .evt-mz img{width:52px;height:52px;object-fit:cover;border-radius:10px;flex:none;background:#000}
+    .evt-mz b{display:block;font-size:15px;font-weight:600}
+    .evt-mz small{display:block;font-size:13px;color:var(--on-sv,#5a5f68);margin-top:2px}
+    /* das Blatt selbst (#dlg:has(.evt-bmark) liegt außerhalb von #elio-root) */
+    #dlg:has(.evt-bmark){--erot:var(--fab,#E11D2F);z-index:10001!important}
+    html:has(#dlg:not([hidden]) .evt-bmark) #scrim{z-index:10000!important}
+    #dlg:has(.evt-bmark) .elio-kbox{margin:4px 0 0;border:0;background:var(--blatt-grp,var(--sc-low))}
+    #dlg:has(.evt-bmark) .elio-kbox .kbh{display:none}
+    #dlg:has(.evt-bmark) .evt-bal{padding-top:14px}
+    #dlg:has(.evt-bmark) .evt-btxt{font-size:15.5px;line-height:1.45;padding:2px 4px 10px}
+    #dlg:has(.evt-bmark) .evt-btxt p{margin:0 0 6px}
+    #dlg:has(.evt-bmark) .evt-kn{padding:12px 12px 14px}
+    .evt-bein{display:flex;align-items:center;gap:8px;margin:18px 0 6px;padding:4px 4px 4px 16px;border-radius:24px;background:var(--blatt-grp,var(--sc-low))}
+    .evt-bein input{flex:1;min-width:0;height:40px;border:0;background:transparent;color:inherit;font:inherit;font-size:16px;outline:none}
+    .evt-bein button{width:36px;height:36px;border:0;border-radius:50%;background:var(--fab,#E11D2F);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+    .evt-bein button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+    .evt-blade{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:18px 8px 30px}
+    .evt-blade img{max-width:70%;max-height:34vh;border-radius:14px}
+    .evt-blade b{font-size:17px;font-weight:600}
+    .evt-blade small{font-size:13.5px;color:var(--on-sv,#5a5f68);max-width:280px}
+    .evt-spin{width:28px;height:28px;border-radius:50%;border:3px solid color-mix(in srgb,var(--on-surface,#1b1e24) 15%,transparent);border-top-color:var(--fab,#E11D2F);animation:evtDreh .9s linear infinite}
+    @keyframes evtDreh{to{transform:rotate(360deg)}}
+    /* Ergebnis: echte Geräte mit Artikel */
+    .evt-liste{padding:4px 12px 0}
+    .evt-lr{font-size:13px;color:var(--on-sv,#5a5f68);padding:10px 3px 4px}
+    .evt-lz{display:flex;align-items:center;gap:11px;padding:7px 3px}
+    .evt-lz img,.evt-lz .evt-lb{width:34px;height:34px;flex:none;object-fit:contain;border-radius:8px;background:#fff}
+    .evt-lz>div{flex:1;min-width:0}
+    .evt-lz b{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .evt-lz small{display:block;font-size:12.5px;color:var(--on-sv,#5a5f68);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .evt-lp{width:9px;height:9px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 2px var(--outline,#9aa0a6)}
+    .evt-lp.ok{background:#34C759;box-shadow:none}
     .evt-r{position:absolute;border:3px solid #34C759;border-radius:6px;box-sizing:border-box}
     .evt-r.gelb{border-color:#FFCC00}
     .evt-r b{position:absolute;left:50%;top:-11px;transform:translateX(-50%);min-width:22px;height:22px;border-radius:11px;background:#FFCC00;color:#000;font:800 13px/22px system-ui;text-align:center;font-style:normal}
