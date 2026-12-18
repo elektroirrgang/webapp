@@ -2042,7 +2042,7 @@ const navSatz=nb=>[...nb.querySelectorAll(".nav-item")].map(x=>x.textContent).jo
 /* Pille im Dock ziehen: iPad (oben) und iPhone (schwebendes Dock) */
 const NAV_IOS=/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1), navGleit=()=>!DESK.matches&&(WIDE.matches||NAV_IOS);
 /* Haptik beim Wechsel: Android über vibrate, iPhone über einen unsichtbaren iOS-Schalter (Safari ab iOS 18 gibt dabei ein kurzes Klicken) */
-const navHaptik=(()=>{ let l=null; return ()=>{ try{ if(navigator.vibrate&&!NAV_IOS){ navigator.vibrate(8); return; } if(!NAV_IOS) return;
+const navHaptik=(()=>{ let l=null; return ()=>{ try{ if(localStorage.getItem("irrgang_haptik")==="aus") return; if(navigator.vibrate&&!NAV_IOS){ navigator.vibrate(8); return; } if(!NAV_IOS) return;
   if(!l){ l=document.createElement("label"); l.setAttribute("aria-hidden","true"); l.style.cssText="position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none"; l.innerHTML='<input type="checkbox" switch tabindex="-1">'; l.addEventListener("click",e=>e.stopPropagation()); document.body.appendChild(l); }
   l.click(); }catch(e){} }; })();
 /* Pille so breit wie der Eintrag, mindestens aber wie die Beschriftung + Luft (5 Bereiche + „+“ auf dem iPhone sind eng) */

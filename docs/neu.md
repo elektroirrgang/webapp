@@ -7,6 +7,7 @@ PFLICHT bei JEDER Auslieferung (tools/build.py bricht sonst ab): oben eine Zeile
 - Nach größeren Umbauten über mehrere Versionen: eine zusammenfassende Zeile, keine Einzelschritte.
 Keine Entwickler-Details (Dateinamen, Funktionsnamen). Format: `- Version · Datum · Titel | Erklärung in ein, zwei Sätzen` (Erklärung erscheint beim Antippen)
 
+- 1.97.686 · 18.12.2026 · Haptisches Feedback | Leichtes Ticken beim Bestätigen, Umschalten und Löschen. Abschaltbar unter Einstellungen › Dieses Gerät.
 - 1.97.685 · 18.12.2026 · Behoben: Weißer Kasten am Leerplatz | Behoben: Fuhr man im Verteiler mit der Maus über einen Leerplatz, erschien ein hoher weißer Kasten. Zugeordnete Automaten beim RCD-Zuordnen sind jetzt grau statt grün hinterlegt.
 - 1.97.684 · 18.12.2026 · Verteiler mit Elio aufnehmen – neu | „Mit Elio aufnehmen“ öffnet jetzt den echten Elio-Chat. Elio fragt zuerst, ob es ein neuer oder ein vorhandener Verteiler ist, zeigt das Foto mit Rahmen um die Geräte (grün erkannt, gelb unsicher), fragt bei unsicheren Geräten mit Ausschnitt nach (Foto näher, Vorschläge, Später) und zeigt am Ende die fertige Zeichnung zum Anlegen. Antworten auf Rückfragen merkt sich Elio für die nächsten Aufnahmen
 - 1.97.683 · 18.12.2026 · RCD zuordnen und Rechtsklick | Am RCD gibt es „Stromkreise zuordnen“: Automaten antippen, die er absichert, auch über Felder und Reihen hinweg, z. B. für einen FI im Zählerfeld. Am PC hat jedes Gerät im Verteiler ein Rechtsklick-Menü mit Bearbeiten, Ersetzen, Duplizieren, Verschieben, Leerplatz und Entfernen. Das Reihen-Menü (⋮) ist aufgeräumt.
