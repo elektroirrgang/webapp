@@ -30,6 +30,11 @@
   .schalter.an{background:var(--rot)}.schalter.an b{transform:translateX(20px)}
   label.zeile{display:flex;align-items:center;gap:12px;cursor:pointer;position:relative}
   #prog{display:none}
+  .regler{position:relative;height:56px;touch-action:none;margin:4px 0}
+  .regler .bahn{position:absolute;left:14px;right:14px;top:25px;height:6px;border-radius:3px;background:#c4c7cc;display:flex;justify-content:space-between}
+  .regler .bahn i{display:none}
+  .regler .knauf{position:absolute;top:14px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35);transform:translateX(-50%);pointer-events:none}
+  .regler .r-ue{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:.011;touch-action:none}
 </style>
 </head>
 <body>
@@ -60,6 +65,14 @@
   <p>Der eingebaute Regler mit 7 Stufen (wie Textgröße). Ziehen – tickt es beim Einrasten jeder Stufe?</p>
   <div class="reihe"><input type="range" min="0" max="6" step="1" value="3" id="t6" style="flex:1;accent-color:var(--rot)"><span class="zahl" id="z6">3</span></div></div>
 
+<div class="test"><h2><i>7</i>Regler – Tick beim Loslassen (ohne Hilfe)</h2>
+  <p>Unter dem Regler liegt ein unsichtbarer iOS-Umschalter. Ziehen und loslassen – tickt es beim Loslassen?</p>
+  <div class="regler" id="r7"><div class="bahn"><i></i></div><b class="knauf"></b><input type="checkbox" switch class="r-ue"></div><span class="zahl" id="z7">Stufe 4</span></div>
+
+<div class="test"><h2><i>8</i>Regler – Tick beim Loslassen (mit Hilfe)</h2>
+  <p>Wie 7, aber die App stellt den Umschalter vorher so, dass er beim Loslassen sicher umspringt.</p>
+  <div class="regler" id="r8"><div class="bahn"><i></i></div><b class="knauf"></b><input type="checkbox" switch class="r-ue"></div><span class="zahl" id="z8">Stufe 4</span></div>
+
 <label id="prog"><input type="checkbox" switch id="progIn"></label>
 <script>
   var n={};
@@ -67,6 +80,13 @@
   ["t1","t2","t3","t4"].forEach(function(id){ var el=document.getElementById(id); el.addEventListener("change",function(){ zaehl(id.slice(1)); if(id==="t4") document.getElementById("s4").classList.toggle("an",el.checked); }); });
   document.getElementById("t6").addEventListener("input",function(e){ document.getElementById("z6").textContent=e.target.value; });
   document.getElementById("t5").addEventListener("click",function(){ zaehl("5"); document.getElementById("prog").click(); });
+  function regler(id,hilfe){ var r=document.getElementById(id), k=r.querySelector(".knauf"), u=r.querySelector(".r-ue"), z=document.getElementById("z"+id.slice(1)), st=3, x0=0;
+    function setz(x){ var b=r.getBoundingClientRect(), f=Math.max(0,Math.min(1,(x-b.left-14)/(b.width-28))); st=Math.round(f*6); k.style.left=(14+st/6*(b.width-28))+"px"; z.textContent="Stufe "+(st+1); }
+    setz(r.getBoundingClientRect().left+14+(r.getBoundingClientRect().width-28)/2);
+    u.addEventListener("touchstart",function(e){ x0=e.touches[0].clientX; setz(x0); },{passive:true});
+    u.addEventListener("touchmove",function(e){ var x=e.touches[0].clientX; setz(x); if(hilfe) u.checked=!(x>x0); },{passive:true});
+    addEventListener("resize",function(){ setz(r.getBoundingClientRect().left+14+st/6*(r.getBoundingClientRect().width-28)); }); }
+  regler("r7",false); regler("r8",true);
 </script>
 </body>
 </html>
