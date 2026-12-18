@@ -7,6 +7,7 @@ PFLICHT bei JEDER Auslieferung (tools/build.py bricht sonst ab): oben eine Zeile
 - Nach größeren Umbauten über mehrere Versionen: eine zusammenfassende Zeile, keine Einzelschritte.
 Keine Entwickler-Details (Dateinamen, Funktionsnamen). Format: `- Version · Datum · Titel | Erklärung in ein, zwei Sätzen` (Erklärung erscheint beim Antippen)
 
+- 1.97.695 · 18.12.2026 · Stromkreise am PC aufgeräumt | Die Knöpfe oben (Reihen · Nach FI · Verteiler, ⋮ und „Gerät einsetzen“) sind jetzt gleich hoch. Ist der Seitenbereich zu, nutzen die Reihen die ganze Breite.
 - 1.97.694 · 18.12.2026 · Neuer Verteiler als Irrgang-Blatt | Der Assistent „Neuer Verteiler“ ist am iPhone jetzt ein Blatt von unten mit rundem X bzw. Zurück-Pfeil. Behoben: „Mit Elio aufnehmen“ brach in der Gebäudetechnik ohne Claude-Key nur mit einer Meldung ab – jetzt öffnet sich Elio, erklärt es und bietet an, den Key einmal auch in dieser App zu hinterlegen; danach geht die Aufnahme direkt los
 - 1.97.693 · 18.12.2026 · Mehr haptisches Feedback | Jetzt tickt es bei allen Knöpfen, Chips, Menüeinträgen, Reitern und im Dock. Behoben: Benachrichtigungen ein- und ausschalten lässt die Einstellungen nicht mehr flackern.
 - 1.97.692 · 18.12.2026 · Neuer Verteiler: Dot statt Kamera | „Mit Elio aufnehmen“ zeigt jetzt Dot statt der Kamera, die Verteiler-Arten stehen nach Größe: Unterverteiler, Zählerschrank / HV, Gewerbe / Standverteiler
