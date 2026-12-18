@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Haptik-Test</title>
+<style>
+  :root{color-scheme:light dark;--fl:#eef0f3;--txt:#1b1b1f;--txt2:#5f6368;--rot:#c8102e;--bg:#fff}
+  @media (prefers-color-scheme:dark){:root{--fl:#2a2c31;--txt:#e6e6ea;--txt2:#a0a4ab;--bg:#17181b}}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.45 -apple-system,system-ui,sans-serif;background:var(--bg);color:var(--txt);padding:calc(16px + env(safe-area-inset-top)) 16px 48px}
+  h1{font-size:24px;margin:4px 0 4px}
+  p.u{color:var(--txt2);margin:0 0 20px}
+  .test{background:var(--fl);border-radius:20px;padding:16px;margin:0 0 14px}
+  .test h2{font-size:17px;margin:0 0 4px;display:flex;gap:10px;align-items:center}
+  .test h2 i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--rot);color:#fff;font-size:15px;flex:none}
+  .test p{margin:0 0 12px;color:var(--txt2);font-size:14px}
+  .reihe{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .knopf{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:0;border-radius:24px;background:var(--rot);color:#fff;font:600 16px -apple-system,system-ui,sans-serif;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
+  .knopf:active{filter:brightness(.88)}
+  .zahl{font-variant-numeric:tabular-nums;color:var(--txt2);font-size:14px}
+  /* Test B: echter Umschalter unsichtbar über dem Knopf */
+  .ueber{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:.011;cursor:pointer}
+  /* Test C/E: Umschalter unsichtbar im Label */
+  .weg{position:absolute;opacity:.011;width:1px;height:1px;margin:0;pointer-events:none}
+  /* Irrgang-Umschalter (Optik wie in der App) */
+  .schalter{position:relative;flex:none;width:52px;height:32px;border-radius:16px;background:#c4c7cc;transition:background .15s;display:inline-block}
+  .schalter b{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .18s}
+  .schalter.an{background:var(--rot)}.schalter.an b{transform:translateX(20px)}
+  label.zeile{display:flex;align-items:center;gap:12px;cursor:pointer;position:relative}
+  #prog{display:none}
+</style>
+</head>
+<body>
+<h1>Haptik-Test</h1>
+<p class="u">Jeden Test ein paar Mal antippen und merken, bei welcher Nummer das iPhone kurz „tickt“. Stummschalter und Lautstärke spielen keine Rolle, aber unter Einstellungen › Töne &amp; Haptik muss „System-Haptik“ an sein.</p>
+
+<div class="test"><h2><i>1</i>Echter iOS-Umschalter</h2>
+  <p>Der Apple-Umschalter selbst, direkt angetippt. Sollte laut Apple auch auf iOS 26.5 ticken.</p>
+  <div class="reihe"><input type="checkbox" switch id="t1"><span class="zahl" id="z1">0×</span></div></div>
+
+<div class="test"><h2><i>2</i>Knopf mit unsichtbarem Umschalter darüber</h2>
+  <p>Sieht aus wie ein normaler App-Knopf. Der Finger trifft einen unsichtbaren echten Umschalter.</p>
+  <div class="reihe"><span class="knopf">Speichern<input type="checkbox" switch class="ueber" id="t2"></span><span class="zahl" id="z2">0×</span></div></div>
+
+<div class="test"><h2><i>3</i>Knopf als Beschriftung eines Umschalters</h2>
+  <p>Der Knopf ist das „Label“ eines versteckten Umschalters – tippen schaltet ihn mit.</p>
+  <div class="reihe"><label class="knopf" for="t3">Bestätigen</label><input type="checkbox" switch class="weg" id="t3"><span class="zahl" id="z3">0×</span></div></div>
+
+<div class="test"><h2><i>4</i>Irrgang-Umschalter (Optik der App)</h2>
+  <p>So würden unsere Umschalter aussehen – darunter steckt ein echter iOS-Umschalter.</p>
+  <label class="zeile"><input type="checkbox" switch class="weg" id="t4"><span class="schalter" id="s4"><b></b></span><span>Haptisches Feedback</span><span class="zahl" id="z4">0×</span></label></div>
+
+<div class="test"><h2><i>5</i>Alter Trick (per Programm)</h2>
+  <p>So macht es die App heute. Auf iOS 26.5 erwarten wir hier nichts – nur zum Vergleich.</p>
+  <div class="reihe"><button type="button" class="knopf" id="t5">Antippen</button><span class="zahl" id="z5">0×</span></div></div>
+
+<label id="prog"><input type="checkbox" switch id="progIn"></label>
+<script>
+  var n={};
+  function zaehl(i){ n[i]=(n[i]||0)+1; document.getElementById("z"+i).textContent=n[i]+"×"; }
+  ["t1","t2","t3","t4"].forEach(function(id){ var el=document.getElementById(id); el.addEventListener("change",function(){ zaehl(id.slice(1)); if(id==="t4") document.getElementById("s4").classList.toggle("an",el.checked); }); });
+  document.getElementById("t5").addEventListener("click",function(){ zaehl("5"); document.getElementById("prog").click(); });
+</script>
+</body>
+</html>
