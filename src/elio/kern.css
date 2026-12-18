@@ -95,6 +95,34 @@
     .evt-ans button[aria-pressed="true"]{background:color-mix(in srgb,var(--on-surface,#1b1e24) 10%,transparent);color:var(--on-surface,#1b1e24)}
     .elio-kbox.evt .ve-karte{margin:8px 12px 0;max-width:none}
     .elio-kbox.evt .ve-kd{margin:10px 12px 0}
+    /* Rückfrage als Blatt von unten (Handy, Variante B, Max 18.12.2026) */
+    .evt-bw{position:fixed;inset:0;z-index:10050}
+    .evt-hg{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;transition:opacity .25s}
+    .evt-blatt{position:absolute;left:0;right:0;bottom:0;max-height:calc(100% - env(safe-area-inset-top,0px) - 28px);display:flex;flex-direction:column;background:var(--surface,#fff);color:var(--on-surface,#1b1e24);border-radius:28px 28px 0 0;outline:1px solid color-mix(in srgb,var(--on-surface,#000) 9%,transparent);box-shadow:0 -8px 30px rgba(0,0,0,.3);transform:translateY(100%);transition:transform .32s cubic-bezier(.32,.72,0,1)}
+    .evt-bw.auf .evt-hg{opacity:1}.evt-bw.auf .evt-blatt{transform:none}
+    .evt-bkopf{position:relative;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:22px 16px 6px}
+    .evt-griff{position:absolute;left:50%;top:7px;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:color-mix(in srgb,var(--on-surface,#000) 22%,transparent)}
+    .evt-bkopf b{text-align:center;font-size:17px;font-weight:600}
+    .evt-bx{width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;padding:0;background:color-mix(in srgb,var(--on-surface,#000) 9%,transparent);color:var(--on-surface,#1b1e24)}
+    .evt-bx svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+    .evt-bin{overflow-y:auto;padding:6px 16px calc(env(safe-area-inset-bottom,0px) + 18px)}
+    .evt-bgross{display:flex;justify-content:center;margin:4px 0 12px}
+    .evt-bgross .evt-aus{width:130px;max-height:210px}
+    .evt-bt{text-align:center;font-size:16px;line-height:1.45;margin:0 8px 14px}
+    .evt-bt p{margin:0 0 4px}
+    .evt-bh{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;border:0;border-radius:26px;background:var(--erot,#C8102E);color:#fff;font:inherit;font-size:17px;font-weight:700;margin-bottom:12px}
+    .evt-bh svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+    .evt-bh.zwei{background:color-mix(in srgb,var(--on-surface,#000) 9%,transparent);color:var(--on-surface,#1b1e24);font-weight:600}
+    .evt-bg{background:var(--blatt-grp,color-mix(in srgb,var(--on-surface,#000) 6%,transparent));border-radius:18px;padding:0 14px;margin-bottom:10px}
+    .evt-br,.evt-fein{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;border:0;background:none;color:inherit;font:inherit;font-size:16px;text-align:left;padding:0}
+    .evt-br+.evt-br,.evt-br+.evt-fein{border-top:1px solid color-mix(in srgb,var(--on-surface,#000) 9%,transparent)}
+    .evt-br i,.evt-fein i{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;background:color-mix(in srgb,var(--on-surface,#000) 10%,transparent);color:var(--on-sv,#5a5f68);flex:none}
+    .evt-frei span{color:var(--on-sv,#5a5f68)}
+    .evt-fein input{flex:1;min-width:0;height:40px;border:0;background:none;color:inherit;font:inherit;font-size:16px;outline:none}
+    .evt-fein button{width:36px;height:36px;border:0;border-radius:50%;background:var(--erot,#C8102E);color:#fff;display:grid;place-items:center;flex:none}
+    .evt-fein button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+    .evt-fein[hidden]{display:none}
+    .evt-bw2{display:block;width:100%;height:46px;border:0;background:none;color:var(--on-sv,#5a5f68);font:inherit;font-size:16px;font-weight:600}
     /* Quellen unter der Antwort */
     .elio-q{display:flex;flex-direction:column;gap:7px;margin:2px 0 14px;align-self:stretch}
     .elio-quh{font-size:11px;font-weight:700;color:var(--on-sv,#9aa0a8);text-transform:uppercase;letter-spacing:.04em;margin-bottom:1px}

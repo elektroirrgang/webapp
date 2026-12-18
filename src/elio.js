@@ -429,7 +429,13 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     lesen:t=>vtImpLesen(t),
     anlegen:(arg,kopieren,was)=>{ (kopieren||[]).forEach(([k,rec])=>{ if(rec&&DB[k]) DB[k].set(rec.id,JSON.parse(JSON.stringify(rec))); });
       const cap=[], alt=saveRec; saveRec=(kind,rec,isNew)=>{ try{ stamp(rec,isNew); }catch(e){} if(DB[kind]) DB[kind].set(rec.id,rec); cap.push([kind,JSON.parse(JSON.stringify(rec)),isNew]); return rec; };
-      let x; try{ x=was==="aendern"?vtAendern(arg):vtAusZeilen(arg); } finally{ saveRec=alt; } return {x,cap}; } };
+      let x; try{ x=was==="aendern"?vtAendern(arg):vtAusZeilen(arg); } finally{ saveRec=alt; } return {x,cap}; },
+    /* Verteiler-Aufnahme für Elio in der Übersicht (Max 18.12.2026): läuft hier, schreibt über die Brücke in Elio drüben; gespeichert wird drüben */
+    vtStart:(kid,kopieren,bruecke)=>{ (kopieren||[]).forEach(([k,rec])=>{ if(rec&&DB[k]) DB[k].set(rec.id,JSON.parse(JSON.stringify(rec))); });
+      window.__elioVt=bruecke; if(!window.__vtSpAn){ window.__vtSpAn=true; saveRec=(kind,rec,isNew)=>{ try{ stamp(rec,isNew); }catch(e){} if(DB[kind]) DB[kind].set(rec.id,rec); try{ bruecke.speichern(kind,rec,isNew); }catch(e){} return rec; };
+        if(typeof vtOeffnen==="function") vtOeffnen=(gid,vId)=>bruecke.oeffnen(gid,vId); }
+      veStart(kid,""); },
+    vt:()=>({VE:typeof VE!=="undefined"?VE:null,veChip,veText,veFotoUrls,veVorschau,veStart,veFotoVerarbeiten}) };
   let ELIO_GT=null;
   function elioGtRahmen(){ if(ELIO_GT) return ELIO_GT;
     ELIO_GT=new Promise((ok,no)=>{ const f=document.createElement("iframe"); f.src="../echeck/?elio-dienst=1"; f.setAttribute("aria-hidden","true"); f.tabIndex=-1;
@@ -691,8 +697,12 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     tick(); h._t=setInterval(tick,400); }
   function elioSenden(txt,frei){ txt=String(txt||"").trim(); const bld=ELIO.bilder.slice(), dat=ELIO.dateien.slice();
     if(/^\/ansicht$/i.test(txt)&&!bld.length&&!dat.length){ elioMessAnzeige(); const e=document.getElementById("elio-ein"); if(e){ e.value=""; e.dispatchEvent(new Event("input",{bubbles:true})); } return; }
-    if(elioVtAktiv()){ if(ELIO.denkt||(typeof VE!=="undefined"&&VE&&VE.busy)) return; const ein=document.getElementById("elio-ein"); if(ein){ ein.value=""; ein.dispatchEvent(new Event("input",{bubbles:true})); }
-      ELIO.bilder=[]; elioThumbs(); if(bld.length&&typeof veFotoUrls==="function"){ veFotoUrls(bld,txt); return; } if(txt) veText(txt); return; }
+    if(elioVtAktiv()){ const M=vtM(); if(ELIO.denkt||(M.VE&&M.VE.busy)) return; const ein=document.getElementById("elio-ein"); if(ein){ ein.value=""; ein.dispatchEvent(new Event("input",{bubbles:true})); }
+      ELIO.bilder=[]; elioThumbs(); if(bld.length&&M.veFotoUrls){ M.veFotoUrls(bld,txt); return; } if(txt&&M.veText) M.veText(txt); return; }
+    /* „Verteiler aufnehmen“ startet immer dieselbe geführte Aufnahme – in der Gebäudetechnik direkt, in Übersicht/Elio-App über den Rahmen (Max 18.12.2026) */
+    if(!frei&&/\bverteiler\b[\s\S]{0,40}\baufnehm|\baufnehm\w*\b[\s\S]{0,40}\bverteiler|z[äa]hlerschrank[\s\S]{0,40}aufnehm/i.test(txt)&&(typeof veStart==="function"||elioVtFernAn())){
+      const ein=document.getElementById("elio-ein"); if(ein){ ein.value=""; ein.dispatchEvent(new Event("input",{bubbles:true})); } ELIO.bilder=[]; ELIO.dateien=[]; elioThumbs(); elioFiles();
+      elioVtStarten(ELIO.bezug&&ELIO.bezug.typ==="kunde"?ELIO.bezug.id:"",txt,bld); return; }
     if((!txt&&!bld.length&&!dat.length)||ELIO.denkt||ELIO.streamt) return;
     if(ELIO._bzZeigen){ ELIO._bzZeigen=false; const o=document.getElementById("elio-bzoben"); if(o) o.innerHTML=""; }
     const vp=frei?null:elioVorpruef(txt+"\n"+dat.map(d=>d&&d.text?String(d.text).slice(0,20000):"").join("\n"));
@@ -3124,32 +3134,72 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
   /* ===== Verteiler-Aufnahme in Elio (Max 18.12.2026: eine Oberfläche – „Mit Elio aufnehmen“ und Elio direkt landen hier) =====
      Den Ablauf führt der Aufnahme-Motor der Gebäudetechnik (vt-elio.js, VE): er schreibt seine Nachrichten über diese Brücke in den
      Elio-Chat. Rückfragen, Knöpfe, Foto mit Rahmen und die fertige Zeichnung erscheinen als Kontextbox (Karte typ "vt"). */
-  function elioVtAktiv(){ return !!(ELIO.vtAuf&&typeof VE!=="undefined"&&VE&&VE.inElio&&ELIO.vtAuf===ELIO.chatId); }
+  function vtM(){ if(ELIO._vtG) return ELIO._vtG.vt(); return {VE:typeof VE!=="undefined"?VE:null,veChip:typeof veChip==="function"?veChip:null,veText:typeof veText==="function"?veText:null,
+      veFotoUrls:typeof veFotoUrls==="function"?veFotoUrls:null,veVorschau:typeof veVorschau==="function"?veVorschau:null,veStart:typeof veStart==="function"?veStart:null}; }
+  function elioVtAktiv(){ const V=vtM().VE; return !!(ELIO.vtAuf&&V&&V.inElio&&ELIO.vtAuf===ELIO.chatId); }
   window.__elioVt={
-    start(kd){ if(!ELIO.offen) elioAuf(); elioNeu(); ELIO.chatId="c"+Date.now(); ELIO.vtAuf=ELIO.chatId; if(kd) ELIO.bezug={typ:"kunde",id:kd.id,name:kd.name}; try{ elioBezugChipNeu(); }catch(e){} elioBody(); },
-    elio(m){ if(!elioVtAktiv()) return; ELIO.verlauf.forEach(x=>(x.karten||[]).forEach(k=>{ if(k.typ==="vt") k.alt=true; }));
+    start(kd){ if(!ELIO.offen) elioAuf(); if(!ELIO._vtBehalten) elioNeu(); ELIO._vtBehalten=false; ELIO.chatId=ELIO.chatId||"c"+Date.now(); ELIO.vtAuf=ELIO.chatId; if(kd) ELIO.bezug={typ:"kunde",id:kd.id,name:kd.name}; try{ elioBezugChipNeu(); }catch(e){} elioBody(); },
+    elio(m){ if(!elioVtAktiv()) return; try{ elioVtBlattZu(true); }catch(e){} ELIO.verlauf.forEach(x=>(x.karten||[]).forEach(k=>{ if(k.typ==="vt") k.alt=true; }));
       const fr=!!(m.kd&&/evt-frage/.test(m.kd));   /* Rückfrage: Frage steht in der Box neben dem Ausschnitt (Skizze Max 18.12.2026) */
-      ELIO.verlauf.push({von:"elio",text:fr?"":(m.text||""),z:Date.now(),karten:[{typ:"vt",chips:m.chips||null,karte:!!m.karte,kd:m.kd||null,scan:m.scan||null,frage:fr?(m.text||""):""}]}); },
+      ELIO.verlauf.push({von:"elio",text:fr?"":(m.text||""),z:Date.now(),karten:[{typ:"vt",chips:m.chips||null,karte:!!m.karte,kd:m.kd||null,scan:m.scan||null,frage:fr?(m.text||""):"",txt:m.text||""}]}); },
     ich(text,bild){ if(!elioVtAktiv()) return; const v=ELIO.verlauf[ELIO.verlauf.length-1];
       if(!text&&bild&&v&&v.von==="ich"&&!v.text&&v.bilder){ v.bilder.push(bild); return; }
       ELIO.verlauf.push({von:"ich",text:text||"",bilder:bild?[bild]:null,z:Date.now()}); },
     zu(){ try{ elioZu(); }catch(e){} },
-    male(busy){ if(!elioVtAktiv()) return; ELIO.verlauf=ELIO.verlauf.filter(m=>!m.vtLade); if(busy) ELIO.verlauf.push({von:"sys",lade:true,vtLade:true,text:String(busy)});
+    /* im Rahmen gespeichert → hier speichern (Abgleich/Datenbank dieser App) */
+    speichern(kind,rec,isNew){ try{ if(typeof DB!=="undefined"&&DB[kind]) saveRec(kind,JSON.parse(JSON.stringify(rec)),isNew||!DB[kind].has(rec.id)); }catch(e){} },
+    /* „Verteiler öffnen“ aus der Übersicht: in die Gebäudetechnik */
+    oeffnen(gid,vId){ try{ elioZu(); }catch(e){} const u=`../echeck/#vt=${gid}~${vId}`; if(typeof appSprung==="function") appSprung(u); else location.href=u; },
+    male(busy){ if(!elioVtAktiv()) return; if(busy) try{ elioVtBlattZu(true); }catch(e){} ELIO.verlauf=ELIO.verlauf.filter(m=>!m.vtLade); if(busy) ELIO.verlauf.push({von:"sys",lade:true,vtLade:true,text:String(busy)});
       ELIO.denkt=!!busy; try{ elioDenk(!!busy); }catch(e){} elioBody(); elioRunter(); if(!busy) elioSichern(); } };
+  async function elioVtStarten(kid,txt,bld){ ELIO._vtBehalten=!!(ELIO.verlauf&&ELIO.verlauf.length);
+    if(txt){ if(!ELIO.chatId) ELIO.chatId="c"+Date.now(); ELIO.verlauf.push({von:"ich",text:txt,z:Date.now()}); elioBody(); }
+    if(typeof veStart==="function"){ ELIO._vtG=null; veStart(kid,""); }
+    else { ELIO.verlauf.push({von:"sys",lade:true,vtLade:true,text:"Aufnahme wird vorbereitet …"}); elioBody(); elioRunter();
+      try{ const {G,f}=await elioGtRahmen(); ELIO._vtG=G; elioVtStil(f); G.vtStart(kid,kid?elioGtKopie(kid):[],window.__elioVt); }
+      catch(e){ ELIO.verlauf=ELIO.verlauf.filter(m=>!m.vtLade); ELIO.verlauf.push({von:"elio",fehler:true,text:String(e&&e.message||e)}); elioBody(); return; } }
+    if(bld&&bld.length){ const M=vtM(); if(M.VE&&!M.VE.busy&&M.veFotoUrls){ const hatFrage=(M.VE.verlauf||[]).slice(-1)[0]; if(hatFrage&&hatFrage.chips&&hatFrage.chips.some(c=>c[0]==="neuvt")) M.veChip("neuvt","","Neuer Verteiler"); M.veFotoUrls(bld,""); } } }
+  /* Zeichnung des Verteilers braucht die Stile der Gebäudetechnik – nur deren Regeln (leg-, kf-, ve-) hierher übernehmen */
+  function elioVtStil(f){ if(document.getElementById("elio-vtstil")) return; try{ const T=[]; [...f.contentDocument.styleSheets].forEach(sh=>{ let R; try{ R=sh.cssRules; }catch(e){ return; }
+      [...R].forEach(r=>{ const t=r.cssText||""; if(/\.(leg-|kf-|ve-|lvt|vtz|zs-)/.test(r.selectorText||t.slice(0,200))) T.push(t); }); });
+    const st=document.createElement("style"); st.id="elio-vtstil"; st.textContent=T.join("\n"); document.head.appendChild(st); }catch(e){} }
   const ELIO_VT_STERN='<svg viewBox="0 0 24 24" class="evt-st" aria-hidden="true"><path d="M12 2l2.6 6.6L21 9l-5 4.4L17.5 21 12 17.3 6.5 21 8 13.4 3 9l6.4-.4z"/></svg>';
   /* Foto mit groben Rahmen: grün sicher, gelb mit Nummer = unsicher/offen */
-  function elioVtScan(nr){ if(typeof VE==="undefined"||!VE||!VE.fotos) return ""; const u=VE.fotos[nr-1]; if(!u) return ""; let n=0;
+  function elioVtScan(nr){ const VE=vtM().VE; if(!VE||!VE.fotos) return ""; const u=VE.fotos[nr-1]; if(!u) return ""; let n=0;
     const R=(VE.d.reihen||[]).flat().filter(g=>g.foto===nr&&Array.isArray(g.box)&&g.box.length===4&&g.t!=="leer").map(g=>{ const b=g.box.map(Number), gelb=g.unsicher&&!g.gefragt;
       return `<i class="evt-r${gelb?" gelb":""}" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%">${gelb?`<b>${++n}</b>`:""}</i>`; }).join("");
     const A=(VE.d.reihen||[]).flat().filter(g=>g.t!=="leer"&&g.t!=="kl"), gelbN=A.filter(g=>g.unsicher&&!g.gefragt).length;
     return `<div class="evt-foto"><img src="${u}" alt="">${R}</div><div class="evt-z">${(VE.d.reihen||[]).length} Reihe${(VE.d.reihen||[]).length===1?"":"n"} · <b>${A.length} Geräte erkannt</b>${gelbN?`, bei <b class="gelb">${gelbN}</b> brauche ich dich`:""}</div>`; }
-  function elioVtKarte(k,mi,ki){ const letzt=!k.alt, chips=letzt&&k.chips&&k.chips.length?k.chips:null;
+  /* Rückfragen am Handy als Blatt von unten (Max 18.12.2026, Variante B): Antworten mit Buchstaben A, B, C …, dann „Selbst eingeben“,
+     unten „Später“. Knöpfe beantwortet der Aufnahme-Motor selbst (ohne KI); nur selbst Geschriebenes geht an die KI. */
+  const elioVtHandy=()=>elioMobil()&&window.matchMedia&&window.matchMedia("(max-width:743px)").matches;
+  /* nur echte Fragen ins Blatt – reine Aktionen (Fotos schicken, Anlegen, Verteiler öffnen …) bleiben als Knöpfe im Chat */
+  const ELIO_VT_AKTION=/^(foto|legende|fertigfotos|anlegen|umbenennen|oeffnen|nochmal|nochmal_senden|uebernehmen|verwerfen|weiter2|kundesuche)$/;
+  const elioVtBlattArt=k=>!k.alt&&!k.karte&&k.chips&&k.chips.some(c=>!ELIO_VT_AKTION.test(c[0]))&&elioVtHandy();
+  function elioVtBlattAuf(k){ elioVtBlattZu(true); if(!k||!k.chips) return; const M=vtM(); if(M.VE&&M.VE.busy) return;
+    const FOTO=c=>/^(foto|detail|legende)$/.test(c[0]), WEG=c=>/^(unsicherweg|unbekannt|alleunbekannt)$/.test(c[0]);
+    const haupt=k.chips.filter(FOTO), reihen=k.chips.filter(c=>!FOTO(c)&&!WEG(c)), weg=k.chips.filter(WEG);
+    const B="ABCDEFGHI", fiA=reihen.some(c=>c[0]==="fianders"); for(let i=reihen.length-1;i>=0;i--) if(reihen[i][0]==="fianders") reihen.splice(i,1);
+    const frei=(reihen.length||k.frage)&&!reihen.some(c=>c[0]==="neuvt"); ELIO._vtFiFrei=fiA;
+    const aus=k.kd?k.kd.replace('class="evt-frage"','class="evt-bgross"'):"";
+    const w=document.createElement("div"); w.className="evt-bw"; w.innerHTML=`<div class="evt-hg" data-elio="vtblattzu"></div><div class="evt-blatt" role="dialog" aria-label="Rückfrage">
+      <div class="evt-bkopf"><span class="evt-griff"></span><button class="evt-bx" data-elio="vtblattzu" aria-label="Schließen">${sv('<path d="M6 6l12 12M18 6L6 18"/>')}</button><b>${k.frage||aus?"Rückfrage":"Elio fragt"}</b><span></span></div>
+      <div class="evt-bin">${aus}<div class="evt-bt">${elioReich(k.frage||k.txt||"")}</div>
+      ${haupt.map(([a,t],hi)=>`<button class="evt-bh${hi?" zwei":""}" data-elio="vtbwahl" data-a="${esc0(a)}" data-v="" data-t="${esc0(t)}">${sv('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')}${esc0(t)}</button>`).join("")}
+      ${reihen.length||frei?`<div class="evt-bg">${reihen.map(([a,t,p,v],i)=>`<button class="evt-br" data-elio="vtbwahl" data-a="${esc0(a)}" data-v="${esc0(v||"")}" data-t="${esc0(t)}"><i>${B[i]}</i><span>${esc0(t)}</span></button>`).join("")}
+        ${frei?`<button class="evt-br evt-frei" data-elio="vtbfrei"><i>${B[reihen.length]}</i><span>Selbst eingeben …</span></button><form class="evt-fein" data-vtfrei hidden onsubmit="return false"><i>${B[reihen.length]}</i><input id="evt-frei" autocomplete="off" placeholder="Antwort schreiben" enterkeyhint="send"><button type="submit" data-elio="vtbsenden" aria-label="Senden">${sv('<path d="M12 19V5M6 11l6-6 6 6"/>')}</button></form>`:""}</div>`:""}
+      ${weg.map(([a,t])=>`<button class="evt-bw2" data-elio="vtbwahl" data-a="${esc0(a)}" data-v="" data-t="${esc0(t)}">${esc0(t)}</button>`).join("")}</div></div>`;
+    (document.getElementById("elio-root")||document.body).appendChild(w); requestAnimationFrame(()=>w.classList.add("auf")); ELIO._vtBlatt=w; }
+  function elioVtBlattZu(sofort){ const w=ELIO._vtBlatt; ELIO._vtBlatt=null; if(!w) return; if(sofort){ w.remove(); return; } w.classList.remove("auf"); setTimeout(()=>w.remove(),260); }
+  function elioVtKarte(k,mi,ki){ const letzt=!k.alt, M=vtM(), VE=M.VE, veVorschau=M.veVorschau, blatt=elioVtBlattArt(k), chips=letzt&&!blatt&&k.chips&&k.chips.length?k.chips:null;
+    if(blatt&&!k.blattGezeigt){ k.blattGezeigt=true; setTimeout(()=>elioVtBlattAuf(k),180); }
     let inhalt=""; if(k.kd) inhalt+=k.frage?k.kd.replace(/<\/div>$/,`<div class="evt-ft">${elioReich(k.frage)}</div></div>`):k.kd;
-    if(letzt&&k.karte&&typeof VE!=="undefined"&&VE){ const scan=k.scan?elioVtScan(k.scan):"", zeich=typeof veVorschau==="function"?veVorschau(VE.d):"";
+    if(letzt&&k.karte&&VE){ const scan=k.scan?elioVtScan(k.scan):"", zeich=typeof veVorschau==="function"?veVorschau(VE.d):"";
       if(scan&&zeich){ const a=ELIO._vtAns||"foto"; inhalt+=`<div class="evt-ans"><button data-elio="vtans" data-v="foto" aria-pressed="${a==="foto"}">Foto</button><button data-elio="vtans" data-v="zeich" aria-pressed="${a==="zeich"}">Zeichnung</button></div>${a==="foto"?scan:zeich}`; }
       else inhalt+=scan||zeich; }
+    if(blatt) inhalt+=`<div class="evt-kn"><button type="button" class="evt-k p" data-elio="vtblatt" data-mi="${mi}" data-ki="${ki}">Antworten</button></div>`;
     if(!inhalt&&!chips) return "";
-    const kopf=k.karte?(typeof VE!=="undefined"&&VE&&VE.schritt>=4?"Verteiler · fertig zum Anlegen":"Verteiler-Aufnahme"):k.kd&&/evt-frage/.test(k.kd)?"Rückfrage":"";
+    const kopf=k.karte?(VE&&VE.schritt>=4?"Verteiler · fertig zum Anlegen":"Verteiler-Aufnahme"):k.kd&&/evt-frage/.test(k.kd)?"Rückfrage":"";
     return `<div class="elio-kbox evt${letzt?"":" alt"}">${kopf?`<div class="kbh">${ELIO_VT_STERN}${esc0(kopf)}</div>`:""}${inhalt}${chips?`<div class="evt-kn">${chips.map(([a,t,p,v])=>`<button type="button" class="evt-k${p?" p":""}" data-elio="vtchip" data-a="${esc0(a)}" data-v="${esc0(v||"")}">${/^(foto|detail|legende)$/.test(a)?sv('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'):""}${esc0(t)}</button>`).join("")}</div>`:""}</div>`; }
   function elioNeu(){ setTimeout(()=>elioPhNeu(),60); elioSichern(); if(POP) elioSeiteWechsel(ELIO.chatId,null); ELIO.verlauf=[]; ELIO.chatId=null; ELIO.bezug=null; elioBezugChipNeu(); ELIO.bilder=[]; ELIO.dateien=[]; ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
     if(!POP) elioDraw(false); elioPop(null); elioThumbs(); elioFiles();
@@ -3366,7 +3416,19 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(a==="callend"){ elioCallEnd(); return; }
     if(a==="vtauf"&&!elioVtLokal()&&/\/(uebersicht|elio)\//.test(location.pathname)){ const u=`../echeck/#vt=${encodeURIComponent(t.dataset.g)}~${encodeURIComponent(t.dataset.id)}`;
       if(typeof DESK!=="undefined"&&DESK.matches) window.open(u,"_blank","noopener"); else if(typeof appSprung==="function") appSprung(u); else location.href=u; return; }
-    if(a==="vtchip"){ if(typeof veChip==="function"&&elioVtAktiv()) veChip(t.dataset.a,t.dataset.v,t.textContent.trim()); else if(typeof toast==="function") toast("Diese Aufnahme ist nicht mehr aktiv"); return; }
+    if(a==="vtchip"&&ELIO._vtG&&/^(foto|legende|detail)$/.test(t.dataset.a)&&elioVtAktiv()){ const M=vtM(), V=M.VE; if(!V||V.busy) return;
+      /* Fotos in dieser App wählen (der unsichtbare Rahmen darf keine Kamera öffnen) und dem Aufnahme-Motor geben */
+      const det=t.dataset.a==="detail"&&V.frage?{ri:V.frage.ri,pi:V.frage.pi}:null, i=document.createElement("input"); i.type="file"; i.accept="image/*"; if(!det) i.multiple=true;
+      i.onchange=async()=>{ const U=[]; for(const fl of [...(i.files||[])]){ try{ const u=await elioBildAufnehmen(fl); if(u) U.push(u); }catch(e){} } if(U.length) M.veFotoVerarbeiten(U,t.dataset.a==="legende",det); };
+      i.click(); return; }
+    if(a==="vtchip"){ const M=vtM(); if(M.veChip&&elioVtAktiv()) M.veChip(t.dataset.a,t.dataset.v,t.textContent.trim()); else if(typeof toast==="function") toast("Diese Aufnahme ist nicht mehr aktiv"); return; }
+    if(a==="vtblatt"){ const m=ELIO.verlauf[+t.dataset.mi], k=m&&m.karten&&m.karten[+t.dataset.ki]; if(k) elioVtBlattAuf(k); return; }
+    if(a==="vtblattzu"){ elioVtBlattZu(); return; }
+    if(a==="vtbfrei"){ const w=ELIO._vtBlatt; if(!w) return; t.hidden=true; const fo=w.querySelector("[data-vtfrei]"); fo.hidden=false; const i=fo.querySelector("input"); try{ i.focus({preventScroll:true}); }catch(e){ i.focus(); } return; }
+    if(a==="vtbsenden"){ const i=document.getElementById("evt-frei"), x=String(i&&i.value||"").trim(); if(!x) return; elioVtBlattZu(); const M=vtM(); if(ELIO._vtFiFrei&&M.VE) M.VE.warte="fitext"; if(M.veText) M.veText(x); return; }
+    if(a==="vtbwahl"){ elioVtBlattZu(); const M=vtM(), ad=t.dataset.a;
+      if(ELIO._vtG&&/^(foto|legende|detail)$/.test(ad)){ const fake=document.createElement("button"); fake.dataset.elio="vtchip"; fake.dataset.a=ad; fake.textContent=t.dataset.t; document.getElementById("elio-root").appendChild(fake); fake.click(); fake.remove(); return; }
+      if(M.veChip) M.veChip(ad,t.dataset.v,t.dataset.t); return; }
     if(a==="vtans"){ ELIO._vtAns=t.dataset.v; elioBody(); return; }
     if(a==="vtauf"){ elioZu(); if(typeof vtOeffnen==="function") vtOeffnen(t.dataset.g,t.dataset.id); else if(typeof go==="function") go({v:"vt",g:t.dataset.g,id:t.dataset.id}); return; }
     if(a==="quelle"){ if(POP&&elioHbOeffnen(t.dataset.id,t.dataset.buch)) return; elioLeser(t.dataset.id,t.dataset.buch); return; }   /* Normen jetzt auch in Elio lesen – Elio bleibt offen (Max 16.12.2026) */

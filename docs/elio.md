@@ -309,7 +309,12 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
   dann FI-Zuordnung, Bezeichnungen, Name, Kunde/Standort, Anlegen.
 - Lernen ohne Freigabe: Antworten auf Rückfragen und Korrekturen landen in `localStorage` `elio_vt_erfahrung` (max. 60) und gehen bei jeder Aufnahme
   als „Erfahrungen“ in den System-Prompt (`veSystem()`). Später geräteübergreifend (Datenbank/nexilo).
-- Offen: Elio direkt in der Übersicht (ohne Gebäudetechnik) nutzt noch die alten Werkzeuge `verteiler_entwurf_speichern` – soll auf denselben Ablauf umgestellt werden.
+- Seit 1.97.685 auch Elio in Übersicht/Elio-App: „Verteiler aufnehmen“ (Text erkannt in `elioSenden`, ohne KI) startet `elioVtStarten` → der Motor läuft im unsichtbaren
+  Gebäudetechnik-Rahmen (`__elioGt.vtStart`, `vt()`), Speichern im Rahmen wird über `__elioVt.speichern` hier mit `saveRec` nachgeholt, „Verteiler öffnen“ springt per `appSprung`
+  in die Gebäudetechnik. Stile der Zeichnung (leg-/kf-/ve-) kopiert `elioVtStil` aus dem Rahmen. Fotos wählt immer die sichtbare App (`vtchip` foto/legende/detail).
+- Rückfragen am Handy (< 744 px) als Blatt von unten (`elioVtBlattAuf`, Max: Variante B): Antworten mit Buchstaben A, B, C …, „Selbst eingeben …“ als letzte Zeile,
+  „Später“ unten, Foto-Knöpfe als roter Hauptknopf. Nur echte Fragen – reine Aktionen (`ELIO_VT_AKTION`) bleiben Knöpfe im Chat. Antworten per Knopf beantwortet der Motor
+  selbst (keine KI, keine Token); nur „Selbst eingeben“ geht an die KI.
 
 ## Verteiler aufnehmen auch in der Übersicht (17.12.2026, Max)
 - Elio in der Übersicht und in der Elio-App (`/uebersicht/?elio=1`) hat jetzt dieselben Werkzeuge wie in der Gebäudetechnik:

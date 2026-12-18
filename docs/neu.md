@@ -7,6 +7,7 @@ PFLICHT bei JEDER Auslieferung (tools/build.py bricht sonst ab): oben eine Zeile
 - Nach größeren Umbauten über mehrere Versionen: eine zusammenfassende Zeile, keine Einzelschritte.
 Keine Entwickler-Details (Dateinamen, Funktionsnamen). Format: `- Version · Datum · Titel | Erklärung in ein, zwei Sätzen` (Erklärung erscheint beim Antippen)
 
+- 1.97.688 · 18.12.2026 · Verteiler-Aufnahme überall gleich | „Verteiler aufnehmen“ läuft jetzt auch in Elio in der Übersicht genauso wie in der Gebäudetechnik. Am Handy kommen Elios Rückfragen als Blatt von unten: großer Ausschnitt, Antworten mit A, B, C, dazu „Selbst eingeben“ und „Später“
 - 1.97.687 · 18.12.2026 · RCD zählt am Anfang seiner Gruppe | Ein RCD bekommt seine Nummer dort, wo seine Gruppe anfängt: bei sich selbst oder beim ersten seiner Automaten, je nachdem, was zuerst kommt. Ein FI im Zählerfeld, der die Automaten im Verteilerfeld absichert, heißt dann -F1, seine Automaten -F1.1, -F1.2 und so weiter. „Nach FI“ zeigt die Gruppe an derselben Stelle.
 - 1.97.686 · 18.12.2026 · Haptisches Feedback | Leichtes Ticken beim Bestätigen, Umschalten und Löschen. Abschaltbar unter Einstellungen › Dieses Gerät.
 - 1.97.685 · 18.12.2026 · Behoben: Weißer Kasten am Leerplatz | Behoben: Fuhr man im Verteiler mit der Maus über einen Leerplatz, erschien ein hoher weißer Kasten. Zugeordnete Automaten beim RCD-Zuordnen sind jetzt grau statt grün hinterlegt.
