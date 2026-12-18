@@ -121,3 +121,6 @@ function blattKopfSetzen(){ const d=document.getElementById("dlg"); if(!d) retur
   else { let z=d.querySelector(":scope>.bl-zurk"); if(tief&&!z){ d.querySelector(".db").insertAdjacentHTML("beforebegin",`<button type="button" class="btn-text bl-zurk" data-act="blZurueck">${icon("back")}<span>Zurück</span></button>`); } else if(!tief&&z) z.remove(); } }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="blZurueck"]'); if(!b) return; e.preventDefault(); e.stopImmediatePropagation(); blattZurueck(); },true);
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&blattStapelAn()&&BL_ST.length>1){ e.preventDefault(); e.stopImmediatePropagation(); blattZurueck(); } },true);
+/* Inhalt der obersten Seite neu bauen, ohne Animation, Scrollstand bleibt (z. B. nach einer Änderung, die die Seite dahinter neu zeichnet) */
+function blattAuffrischen(){ const d=document.getElementById("dlg"), sc=d&&d.querySelector(".db"); const S=BL_ST[BL_ST.length-1]; if(!sc||!S) return; const y=sc.scrollTop, a=document.activeElement, id=a&&sc.contains(a)&&a.id;
+  sc.innerHTML=`<div class="bl-seite">${S.f()}</div>`; sc.scrollTop=y; blattKopfSetzen(); if(id){ const e=document.getElementById(id); if(e) try{ e.focus({preventScroll:true}); }catch(x){} } }

@@ -2031,7 +2031,7 @@ function render(){ profilAnwenden(); try{ stSnapSetzen(); }catch(e){}
   document.body.classList.toggle("is-login",login);
   document.body.classList.toggle("has-nav",!login); document.body.classList.toggle("ohne-dock",!login&&!TOP.includes(nav.v)&&(["mehr","konto","meldungen","speicher","abgleich","wuensche","datenschutz"].includes(nav.v)||(typeof MEHR_SUB!=="undefined"&&!!MEHR_SUB[nav.v])));   /* Profil, Einstellungen, Benachrichtigungen: ohne Dock (iPhone) */
   document.body.classList.toggle("ro",E&&!canEdit(cur));
-  $("#backBtn").hidden=(top&&!(nav.v==="katalog"&&!DESK.matches))||login; $("#navbar").hidden=login; $("#tabs").hidden=nav.v!=="saeule"||WIDE.matches; $("#avBtn").hidden=login; $("#avBtn").classList.toggle("aktiv",nav.v==="mehr"||!!MEHR_SUB[nav.v]); $("#menuBtn").hidden=true; /* kein ⋮-Menü mehr (wie in den anderen Apps): Aktionen stehen auf der Seite */   /* ⋮ nur, wo man arbeitet (Prüfung, Katalogmodell) – sonst Kopf wie in allen Apps: Glocke/Profil */
+  $("#backBtn").hidden=(top&&!(nav.v==="katalog"&&!DESK.matches))||login; $("#navbar").hidden=login; $("#tabs").hidden=nav.v!=="saeule"||WIDE.matches||evIos(); $("#avBtn").hidden=login; $("#avBtn").classList.toggle("aktiv",nav.v==="mehr"||!!MEHR_SUB[nav.v]); $("#menuBtn").hidden=true; /* kein ⋮-Menü mehr (wie in den anderen Apps): Aktionen stehen auf der Seite */   /* ⋮ nur, wo man arbeitet (Prüfung, Katalogmodell) – sonst Kopf wie in allen Apps: Glocke/Profil */
   const wide=WIDE.matches, katV=nav.v==="katalog"||nav.v==="katmodell";
   const dests=E?DEST:(L=>typeof leisteOrdnen==="function"?leisteOrdnen(L):L)(topdest()), active=E?(nav.v==="saeule"?"saeulen":nav.v):(nav.v==="produkte"||nav.v==="produkt")?(DESK.matches?"produkte":""):katV?(DESK.matches?"katalog":"mehr"):(top?nav.v:(MEHR_SUB[nav.v]||nav.v==="mehr")?"mehr":"kunden");
   const lh=$(".logo.l-hell").src, ld=$(".logo.l-dunkel").src;
@@ -2067,13 +2067,14 @@ function render(){ profilAnwenden(); try{ stSnapSetzen(); }catch(e){}
   else { const {s,l}=pfad(cur); title=nav.v==="saeule"?sName(cur.s[nav.si],nav.si):(l?l.name:s?s.name:(kundeOf(cur.kundeId)||{}).name||"Prüfung"); sub=nav.v==="saeule"?pfadText(cur):[deDate(cur.p.datum),cur.p.art].filter(Boolean).join(" · ");
     if(nav.v==="projekt") body=projektView()+evAktionen()+(typeof hbLink==="function"?`<div class="narrow">${hbLink("hb-evse","Ladeeinrichtungen prüfen")}</div>`:"");
     else if(nav.v==="saeulen"){ body=saeulenView(); }
+    else if(nav.v==="saeule"&&evIos()){ $("#tabs").innerHTML=""; body=evLpUebersicht(); }   /* iPhone: Übersicht + Blätter (Max 18.12.2026, Variante B) */
     else if(nav.v==="saeule"){ $("#tabs").innerHTML=saeuleTabs(cur.s[nav.si]); body=saeuleView()+(canEdit(cur)&&cur.s.length>1?`<div class="narrow ev-akt"><button class="btn-tonal" data-act="uebertragAsk">${icon("copy")}Auf andere Stationen übertragen</button></div>`:""); }
     else if(nav.v==="abschluss"){ body=abschlussView(); fab=["pdf","PDF erstellen","pdf"]; }
     if(!canEdit(cur)) body=`<div class="robanner">${icon("lock")}<span>Nur lesen – zum Bearbeiten bitte anmelden.</span></div>`+body;
   }
   if(SY.state==="anmelden"&&!login) body=`<div class="robanner warn">${icon("sync")}<span>Du bist abgemeldet. Änderungen bleiben vorerst nur auf diesem Gerät.</span><button class="btn-text" data-act="relogin">Anmelden</button></div>`+body;
   document.body.classList.toggle("ev-ios-form",evIos()&&nav.v==="projekt");   /* iPhone: Auftrag als graue Gruppen (Max 18.12.2026) */
-  app.innerHTML=(WIDE.matches&&!login?seitenKopf(title,sub,fab):"")+body; backSetzen(); navIndSetzen(); segInd(); kopfEinhaengen();
+  app.innerHTML=(WIDE.matches&&!login?seitenKopf(title,sub,fab):"")+body; if(EV_LPB&&typeof blattStapelAn==="function"){ if(nav.v==="saeule"&&blattStapelAn()) blattAuffrischen(); else EV_LPB=null; } backSetzen(); navIndSetzen(); segInd(); kopfEinhaengen();
   $("#topTitle").innerHTML=title?`<span>${esc(title)}</span>${sub?`<small>${esc(String(sub).split(/\s*›\s*/).pop())}</small>`:""}`:"";
   const f=$("#fab"); f.hidden=!fab; document.body.classList.toggle("has-fab",!!fab);
   f.classList.toggle("fab-rund",!!fab&&!fab[1]); $("#fabm")?.remove();
@@ -2150,6 +2151,32 @@ function startView(){
 /* iPhone, Seite „Auftrag“: Auswahlfelder öffnen das App-eigene Menü statt des System-Rads (Max: keine System-Auswahlfelder) */
 document.addEventListener("click",e=>{ if(!document.body.classList.contains("ev-ios-form")||typeof iosMenu!=="function") return; const tf=e.target.closest&&e.target.closest("#app .card .tf"); const sel=tf&&tf.querySelector("select"); if(!sel||sel.disabled) return;
   e.preventDefault(); e.stopPropagation(); iosMenu(tf.getBoundingClientRect(),[...sel.options].filter(o=>!o.disabled&&!(o.value===""&&/^[-–]|wählen/i.test(o.textContent))).map(o=>({t:o.textContent.trim(),an:o.selected,fn:()=>{ sel.value=o.value; sel.dispatchEvent(new Event("input",{bubbles:true})); sel.dispatchEvent(new Event("change",{bubbles:true})); }}))); },true);
+/* ===== Ladestation am iPhone: Übersicht + Blätter (Max 18.12.2026: „B ist sehr gut … könnte ein Clou sein“) =====
+   Statt der Reiter Gerät | Ladepunkt eine Liste aller Schritte mit Status-Punkt. Antippen öffnet den Schritt als Irrgang-Blatt mit genau
+   dem Inhalt der bisherigen Seite (gleiche Felder, gleiches Speichern), unten „Weiter mit …“ zum nächsten offenen Schritt. */
+let EV_LPB=null;
+function evLpAbschnitte(){ const s=cur.s[nav.si], st0=nav.st, A=[];
+  const lesen=(st,lp)=>{ nav.st=st; const d=document.createElement("div"); d.innerHTML=saeuleView(); d.querySelectorAll(":scope>.weiter,:scope .weiter").forEach(x=>x.remove());
+    [...d.querySelectorAll("section.card")].forEach((c,i)=>{ const h=c.querySelector("h3"), p=c.querySelector(".gh p"), pl=c.querySelector(".gh .pill,.gh [class*=pill]");
+      A.push({st,i,lp,t:h?h.textContent.trim():(lp!=null?"Bemerkung":"Weiteres"),sub:p?p.textContent.trim():"",pill:pl?pl.className.split(" ").find(x=>["ok","bad","wip","open","geplant"].includes(x))||"":""}); }); };
+  lesen("geraet",null); for(let i=0;i<s.lps;i++) lesen("lp"+i,i); nav.st=st0;
+  A.forEach(a=>{ if(a.t==="Gerät") a.pill=s.typ||s.name?"ok":"open"; if(a.t==="Fotos") a.pill=fotoState(s); if(a.t==="Sichtprüfung") a.pill=sichtState(s); });
+  return A; }
+function evLpHtml(a){ const st0=nav.st; nav.st=a.st; const d=document.createElement("div"); d.innerHTML=saeuleView(); nav.st=st0; const c=d.querySelectorAll("section.card")[a.i]; return c?c.outerHTML:""; }
+const evLpSub=a=>a.pill?(a.t==="Fotos"?(a.pill==="ok"?"Vollständig":"Pflichtfotos fehlen"):RES_TXT[a.pill]||""):a.sub;
+function evLpUebersicht(){ const s=cur.s[nav.si], A=evLpAbschnitte(); fotoFetch(fotoIds(s));
+  const ok=A.filter(a=>a.pill==="ok").length, bad=A.filter(a=>a.pill==="bad").length, offen=A.filter(a=>a.pill&&a.pill!=="ok"&&a.pill!=="bad").length;
+  const z=(a,n)=>`<div class="vh-r" data-act="evLpAuf" data-n="${n}" role="button" tabindex="0"><i class="ev-d ${a.pill||""}"></i><span class="vh-t"><b>${esc(a.t)}</b>${evLpSub(a)?`<span>${esc(evLpSub(a))}</span>`:""}</span>${icon("chev")}</div>`;
+  const G=[["Ladestation",A.map((a,n)=>[a,n]).filter(([a])=>a.lp==null)],...Array.from({length:s.lps},(_,i)=>[s.lps>1?`Ladepunkt ${i+1} · Messungen`:"Ladepunkt · Messungen",A.map((a,n)=>[a,n]).filter(([a])=>a.lp===i)])];
+  const nx=A.findIndex(a=>a.pill&&a.pill!=="ok");
+  return `<div class="narrow ev-lpu"><div class="ev-leiste"><button type="button" tabindex="-1"><b style="color:#1E8E3E">${ok}</b><span>Erledigt</span></button><button type="button" tabindex="-1"><b>${offen}</b><span>Offen</span></button><button type="button" tabindex="-1"${bad?' class="rot"':""}><b>${bad}</b><span>Mängel</span></button></div>
+    ${G.map(([t,L])=>L.length?`<p class="vh-k" style="margin-top:22px"><span>${esc(t)}</span></p><div class="ev-gr">${L.map(([a,n])=>z(a,n)).join("")}</div>`:"").join("")}
+    ${nx>=0&&canEdit(cur)?`<button type="button" class="ev-lpw" data-act="evLpAuf" data-n="${nx}">Weiter mit ${esc(A[nx].t)}</button>`:""}
+    ${canEdit(cur)&&cur.s.length>1?`<div class="ev-akt" style="margin-top:12px"><button class="btn-tonal" data-act="uebertrag">Werte auf andere Ladestationen übertragen</button></div>`:""}</div>`; }
+function evLpBlatt(n){ const A=evLpAbschnitte(), a=A[n]; if(!a) return; EV_LPB={n}; nav.st=a.st;
+  const f=()=>{ const A2=evLpAbschnitte(), a2=A2[EV_LPB.n]; if(!a2) return ""; nav.st=a2.st; const nx=A2.findIndex((x,i)=>i>EV_LPB.n&&x.pill!=="ok"), nn=nx>=0?nx:(EV_LPB.n+1<A2.length?EV_LPB.n+1:-1);
+    return `<div class="ev-lpb">${evLpHtml(a2)}${nn>=0?`<button type="button" class="ev-lpw" data-act="evLpWeiter" data-n="${nn}">Weiter mit ${esc(A2[nn].t)}</button>`:`<button type="button" class="ev-lpw" data-act="cancel">Fertig</button>`}</div>`; };
+  if(typeof blattStapelAn==="function"&&blattStapelAn()) blattErsetzen(a.t,f); else blattStart(a.t,f); }
 /* Startseite: Listen höchstens 5 Einträge, „Alle anzeigen“ öffnet ein Blatt mit allen (Max 18.12.2026) */
 let EV_ALLE={wip:[],rec:[]};
 const evAlleZeile=(w,n)=>`<div class="li ev-alle" role="button" tabindex="0" data-act="evAlle" data-w="${w}"><span class="lt"><span class="h">Alle anzeigen</span></span><span class="ev-alle-n">${n}</span>${icon("chev")}</div>`;
@@ -3653,6 +3680,8 @@ document.addEventListener("click",ev=>{
   case "pwEye": { const i=b.parentElement.querySelector("input"); if(i){ const z=i.type==="password"; i.type=z?"text":"password"; b.innerHTML=icon(z?"eyeoff":"eye"); } return; }
   case "pwEyeCell": { const sp=b.parentElement.querySelector(".pw-m"); if(sp){ const z=sp.dataset.shown==="1"; sp.textContent=z?"••••••":(sp.dataset.pw||""); sp.dataset.shown=z?"":"1"; b.innerHTML=icon(z?"eye":"eyeoff"); } return; }
   case "evAlle": evAlleBlatt(b.dataset.w); return;
+  case "evLpAuf": evLpBlatt(+b.dataset.n); return;
+  case "evLpWeiter": saveNow(); evLpBlatt(+b.dataset.n); const sc=document.querySelector("#dlg .db"); if(sc) sc.scrollTop=0; return;
   case "evProdukte": pdBlattStart(); return;
   case "startWip": { META.f=Object.assign({},META.f||{},{"pruef.status":"wip"}); metaSave(); go({v:"pruefungen"}); return; }
   case "durOk": durUebernehmen(); return;

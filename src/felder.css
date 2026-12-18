@@ -4390,3 +4390,12 @@ body.ev-ios-form #app .card:not(.wide) .tf label{left:0!important;top:8px!import
 body.ev-ios-form #app .card:not(.wide)>.tf{background:var(--blatt-grp)!important;border-radius:22px!important;padding:4px 16px!important}
 body.ev-ios-form #app section.card+section.card{margin-top:22px}
 body.ev-ios-form #app .card:not(.wide)>.tf label{left:16px!important;top:12px!important}body.ev-ios-form #app .card:not(.wide)>.tf textarea{padding-top:28px!important}
+/* EVSE Ladestation am iPhone: Übersicht + Blätter (Max 18.12.2026) */
+.ev-lpw{display:block;width:100%;height:52px;margin-top:22px;border:0;border-radius:26px;background:var(--primary);color:var(--on-primary,#fff);font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.ev-lpb section.card{background:transparent!important;padding:0!important;box-shadow:none!important}
+.ev-lpb section.card>h3,.ev-lpb section.card .gh h3{font-size:17px!important}
+.ev-lpu .vh-r{cursor:pointer}
+.ev-lpb section.card>h3,.ev-lpb section.card .gh h3,.ev-lpb .stepno{display:none!important}
+.ev-lpb section.card .gh{margin:0 6px 12px!important}
+.ev-lpb .lbl{position:relative;z-index:1;margin:14px 6px 6px!important;font-size:13px;color:var(--on-sv)}
+.ev-lpb .full>.lbl:first-child{margin-top:4px!important}
