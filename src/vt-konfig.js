@@ -159,14 +159,34 @@ function kfArtVon(e){ if(!e.gk&&!e.mat&&e.prod&&typeof pdVon==="function"&&(pdVo
 function kfErsetzen(L,t){ const A=kfAuswahl(L); if(!A.length||!t) return; const n=A.length, ok=kfTausch(L,A,()=>t); if(ok){ LEG_WS.ersetz=null; LEG_WS.tab="sel"; LEG_WS.anz=1; toast(n>1?`${n} Geräte ersetzt`:`Ersetzt durch ${legWsName(legE(L).find(e=>e.id===LEG_WS.id)||t)}`); } render(); }
 /* Marke/Serie: LS nach Hersteller und Serie, RCD nach den Artikeln mit gleichen Werten */
 const KF_MARKEN=Object.entries(KF_SER).flatMap(([h,S])=>S.map(([ser,t])=>({h,ser,k:h+"|"+ser,t:`${h==="Schneider Electric"?"Schneider":h} ${t}`})));
-function kfMarkeVon(e){ const m=String(e.mat||"").toUpperCase(), s=e.serie; const ser=/^M[A-Z]([SN])\d/.exec(m)||(s&&s.h==="Hager"&&/^M[A-Z]([SN])$/.exec(s.m||"")); if(ser) return "Hager|"+ser[1];
+function kfMarkeVon(e){ { const a=e.gk&&typeof GK_MAP!=="undefined"&&GK_MAP.get(e.gk); if(a&&a.category==="Schutz - Leitungsschutzschalter"&&a.series&&kfKatLsIndex().has(a.manufacturer+"|"+a.series)) return "gk|"+a.manufacturer+"|"+a.series; }
+  const m=String(e.mat||"").toUpperCase(), s=e.serie; const ser=/^M[A-Z]([SN])\d/.exec(m)||(s&&s.h==="Hager"&&/^M[A-Z]([SN])$/.exec(s.m||"")); if(ser) return "Hager|"+ser[1];
   if(/^R9F/.test(m)||s&&s.m==="Resi9") return "Schneider Electric|resi"; if(/^A9F/.test(m)||s&&s.m==="iC60N") return "Schneider Electric|ic60"; return ""; }
-const kfMarkeText=e=>{ const k=kfMarkeVon(e), M=KF_MARKEN.find(x=>x.k===k); return M?M.t:legWsArtikel(e)||""; };
+const kfMarkeText=e=>{ const k=kfMarkeVon(e), M=KF_MARKEN.find(x=>x.k===k); if(M) return M.t; if(/^gk\|/.test(k)){ const [,h,se]=k.split("|"); return `${awHerstKurz(h)} ${se}`; } return legWsArtikel(e)||""; };
+/* Weitere Serien aus dem Gerätekatalog für „Hersteller und Serie“ (Max 18.12.2026: mehrere Automaten auf einmal z. B. auf Schupa NLS 6 umstellen).
+   Nur Serien mit einem Bild je Charakteristik, Nennstrom und Polzahl – passt ein Automat nicht, bleibt er, wie er ist. */
+const KF_KAT_OHNE=/^(Hager\|(MBN|MBS|MCN|MCS)|Schneider Electric\|(Resi9|iC60N))$/;
+let KF_KATLS=null;
+function kfKatLsIndex(){ if(KF_KATLS&&KF_KATLS.n===GK_MAP.size) return KF_KATLS.m; const m=new Map();
+  for(const a of GK_MAP.values()){ const p=a.params||{}; if(a.category!=="Schutz - Leitungsschutzschalter"||!p.curve||!p.amperage||!a.series) continue; const k=a.manufacturer+"|"+a.series; if(KF_KAT_OHNE.test(k)) continue; (m.get(k)||m.set(k,[]).get(k)).push(a); }
+  KF_KATLS={n:GK_MAP.size,m}; return m; }
+function kfKatLs(h,se,e){ const L=kfKatLsIndex().get(h+"|"+se)||[], S=legWsSchutz(e), pol=+e.pole===3?3:1;
+  const F=L.filter(a=>String(a.params.curve).toUpperCase()===S.char&&+a.params.amperage===+S.amp&&String(a.params.poles||"").startsWith(pol+"P"));
+  return F.find(a=>a.params.poles===pol+"P")||F[0]||null; }
+function kfMarkenOpt(sk){ const n=sk.length, O=KF_MARKEN.map(m=>[m.k,m.t]), W=[];
+  for(const [k,L] of kfKatLsIndex()){ const [h,se]=k.split("|"), z=sk.filter(e=>kfKatLs(h,se,e)).length; if(z) W.push(["gk|"+k,`${awHerstKurz(h)} ${se}`+(n>1&&z<n?` · ${z} von ${n}`:"")]); }
+  W.sort((a,b)=>a[1].localeCompare(b[1],"de")); return W.length?[...O,"-",...W]:O; }
 function kfMarkeTeil(e,k){ const M=KF_MARKEN.find(x=>x.k===k), S=legWsSchutz(e), pol=+e.pole===3?3:1, t={art:"sk",schutz:e.schutz,pole:e.pole,te:pol};
   if((S.char==="B"||S.char==="C")&&KF_AMP[M.h==="Hager"?"Hager":M.ser].includes(+S.amp)) t.mat=kfLsMat({h:M.h,ser:M.ser,ch:S.char,amp:+S.amp,pol});
   else t.serie=M.h==="Hager"?{h:"Hager",m:"MB"+M.ser}:{h:M.h,m:M.ser==="resi"?"Resi9":"iC60N"};
   return t; }
-function kfMarkeSetzen(L,A,k){ if(kfTausch(L,A,e=>kfMarkeTeil(e,k))){ const M=KF_MARKEN.find(x=>x.k===k); toast(A.length>1?`${A.length} Automaten: ${M.t}`:M.t); } render(); }
+function kfMarkeSetzen(L,A,k){
+  if(/^gk\|/.test(k)){ const [,h,se]=k.split("|"), B=A.filter(e=>kfKatLs(h,se,e)), rest=A.length-B.length, t=`${awHerstKurz(h)} ${se}`;
+    if(!B.length){ toast(`Kein passender Automat in ${t}`); return; }
+    if(kfTausch(L,B,e=>{ const a=kfKatLs(h,se,e), w=+a.dimension.width||17.5; return {art:"sk",schutz:e.schutz,pole:e.pole,te:w>=13?Math.max(1,Math.round(w/kfPitch(L))):Math.round(w/kfPitch(L)*100)/100,gk:a.id}; }))
+      toast(B.length>1||rest?`${B.length} Automaten: ${t}${rest?` – ${rest} gibt es dort nicht, unverändert`:""}`:t);
+    render(); return; }
+  if(kfTausch(L,A,e=>kfMarkeTeil(e,k))){ const M=KF_MARKEN.find(x=>x.k===k); toast(A.length>1?`${A.length} Automaten: ${M.t}`:M.t); } render(); }
 function kfRcdGleich(e){ const S=legWsSchutz(e); return awGeraete().filter(m=>{ const t=matTech(m); return t&&t.art==="rcd"&&+t.in===+S.amp&&+t.idn===+S.idn&&String(t.typ||"A").toUpperCase()===(S.typ||"A"); }); }
 const kfMal=(t,n)=>Array.from({length:Math.max(1,Math.min(24,n|0||1))},()=>gkClone(t));
 /* Zuletzt benutzt (je Gerät) */
@@ -459,9 +479,9 @@ function kfZug(L,d){ const E=legE(L), A=kfAuswahl(L), S=new Set(A.map(e=>e.id));
   const I=E.map((e,i)=>S.has(e.id)?i:-1).filter(i=>i>=0); if(d<0&&I[0]===0||d>0&&I[I.length-1]===E.length-1) return;
   (d<0?I:I.slice().reverse()).forEach(i=>{ const j=i+d; [E[i],E[j]]=[E[j],E[i]]; }); legSpeichern(L); render(); }
 function kfMPick(b){ const L=legAkt(); if(!L||L.fertig) return; const sk=kfAuswahl(L).filter(e=>e.art==="sk"), k=b.dataset.k; if(!sk.length) return;
-  const O=k==="marke"?KF_MARKEN.map(m=>[m.k,m.t]):k==="char"?LEG_WS_OPT.char.map(x=>[x,x+"-Charakteristik"]):k==="amp"?LEG_WS_OPT.amp.map(x=>[String(x),x+" A"]):[["1","1-polig"],["3","3-polig"]];
+  const O=k==="marke"?kfMarkenOpt(sk.filter(e=>!legIstRcbo(e))):k==="char"?LEG_WS_OPT.char.map(x=>[x,x+"-Charakteristik"]):k==="amp"?LEG_WS_OPT.amp.map(x=>[String(x),x+" A"]):[["1","1-polig"],["3","3-polig"]];
   const wahl=v=>{ if(k==="marke"){ kfMarkeSetzen(L,sk.filter(e=>!legIstRcbo(e)),v); return; } sk.forEach(e=>{ if(k==="pole"){ e.pole=+v; if(+v===3&&+e.te<3) delete e.te; if(+v===1&&+e.te===3) delete e.te; } else { const S=legWsSchutz(e); legWsSchutzSetzen(e,{...S,[k]:v}); } if(typeof legWsArtikelNeu==="function") legWsArtikelNeu(e); }); legSpeichern(L); render(); };
-  const r=b.getBoundingClientRect(); kontextMenu(r.left,r.bottom,O.map(([v,t])=>({t,svg:'<span class="km-leer"></span>',fn:()=>wahl(v)})));
+  const r=b.getBoundingClientRect(); kontextMenu(r.left,r.bottom,O.map(o=>o==="-"?"-":{t:o[1],svg:'<span class="km-leer"></span>',fn:()=>wahl(o[0])}));
   const m=document.getElementById("menu"); if(m){ m.classList.toggle("km-lang",O.length>8); m.style.minWidth=Math.round(r.width)+"px"; const h=m.offsetHeight; if(r.bottom+4+h>innerHeight-8) m.style.top=Math.max(8,r.top-h-4)+"px"; } }
 function kfReiheMenu(b){ const L=legAkt(); if(!L) return; const R=legReihen(L), ri=+b.dataset.r, r=R[ri]; if(!r) return; const E=legE(L), von=r.von, bis=r.bis, ids=r.alle.map(([e])=>e.id);
   const voll=kfReiheVoll(L), neuBei=(nach)=>{ if(voll){ toast(kfVollText(L)); return; } LEG_WS.marke={nach,neu:true}; kfLeeren(); LEG_WS.kat=LEG_WS.kat==="sonder"?"ls":LEG_WS.kat; render(); };
@@ -506,6 +526,7 @@ function kfGeraetMenu(L,id,x,y){ const E=legE(L), e=E.find(q=>q.id===id); if(!e|
     !zu&&n===1&&!e.rand&&frei&&{t:"Leerplatz dahinter",svg:S(KF_SYM.leer),fn:()=>leer(1)},
     "-",
     r&&{t:"Ganze Reihe auswählen",svg:S(KF_SYM.auswahl),fn:ganz},
+    n===1&&e.art==="sk"&&legSchutz(e)&&{t:`Alle ${legSchutz(e)} auswählen`,svg:S(KF_SYM.auswahl),fn:()=>{ const L2=legAkt(), g=legSchutz(e), rb=legIstRcbo(e); LEG_WS.ids=legE(L2).filter(x=>x.art==="sk"&&legSchutz(x)===g&&legIstRcbo(x)===rb).map(x=>x.id); LEG_WS.id=id; LEG_WS.tab="sel"; render(); toast(`${LEG_WS.ids.length} × ${g} ausgewählt`); }},
     !zu&&echt.length&&"-",
     !zu&&echt.length&&{t:"Entfernen – Platz leer lassen",ic:"del",gefahr:true,fn:()=>kfLuecke(legAkt())},
     !zu&&A.length&&{t:"Entfernen – zusammenrücken",ic:"del",gefahr:true,fn:()=>{ const L2=legAkt(); LEG_WS.weg=A.length>1?"mehr":A[0].id; kfWeg(L2); }}].filter((q,k,a)=>!(q==="-"&&(!a.slice(0,k).some(z=>z&&z!=="-")))));

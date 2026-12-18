@@ -1171,7 +1171,10 @@ function legWsSchutz(e){ const s=String(e.schutz||"");
   const m=s.match(/^\s*([A-Z])\s*(\d+)(.*)$/i); return m?{char:m[1].toUpperCase(),amp:m[2],rest:m[3]||""}:{char:"",amp:"",rest:s}; }
 function legWsSchutzSetzen(e,S){ e.schutz=e.art==="rcd"?`${S.amp||40} A / ${S.idn||30} mA Typ ${S.typ||"A"}`:`${S.char||"B"}${S.amp||16}${S.rest||""}`; }
 /* Nach Änderung der Absicherung passenden Artikel derselben Serie suchen – sonst Artikel offen lassen */
-function legWsArtikelNeu(e){ if(!e.mat||typeof awGeraete!=="function") return; const G=awGeraete(), alt=G.find(x=>matHnr(x.herstellerNr)===e.mat); if(!alt){ delete e.mat; return; }
+function legWsArtikelNeu(e){
+  /* Katalog-Automat (z. B. Schupa NLS 6): bei geänderten Werten das passende Bild derselben Serie, sonst ohne Bild */
+  if(e.art==="sk"&&e.gk&&typeof kfKatLs==="function"){ const a=GK_MAP.get(e.gk); if(a&&a.category==="Schutz - Leitungsschutzschalter"&&a.series){ const b=kfKatLs(a.manufacturer,a.series,e); if(b) e.gk=b.id; else delete e.gk; } }
+  if(!e.mat||typeof awGeraete!=="function") return; const G=awGeraete(), alt=G.find(x=>matHnr(x.herstellerNr)===e.mat); if(!alt){ delete e.mat; return; }
   const se=typeof matSerie==="function"?(matSerie(alt)||[])[0]:"", S=legWsSchutz(e), pol=+e.pole===3?3:1;
   const neu=G.find(m=>{ const t=matTech(m); if(!t||m.hersteller!==alt.hersteller) return false;
     if(e.art==="rcd") return t.art==="rcd"&&+t.in===+S.amp&&+t.idn===+S.idn&&String(t.typ||"A").toUpperCase()===S.typ;
@@ -1237,7 +1240,7 @@ function legWsPick(b){ const L=legAkt(); if(!L||L.fertig) return; const e=legE(L
   else if(k==="idn"){ O=LEG_WS_OPT.idn.map(x=>[String(x),x+" mA"]); cur=S.idn; }
   else if(k==="typ"){ O=LEG_WS_OPT.typ.map(x=>[x,"Typ "+x]); cur=S.typ; }
   else if(k==="pole"){ O=[["1","1-polig"],["3","3-polig"]]; cur=+e.pole===3?"3":"1"; }
-  else if(k==="marke"){ if(e.art==="rcd"){ const G=kfRcdGleich(e); O=G.map(m=>[matHnr(m.herstellerNr),`${awHerstKurz(m.hersteller)} ${m.herstellerNr}`]); cur=e.mat||""; if(!O.length){ toast("Kein RCD mit diesen Werten in der Materialliste – über „Ersetzen“ wählen"); return; } } else { O=KF_MARKEN.map(m=>[m.k,m.t]); cur=kfMarkeVon(e); } }
+  else if(k==="marke"){ if(e.art==="rcd"){ const G=kfRcdGleich(e); O=G.map(m=>[matHnr(m.herstellerNr),`${awHerstKurz(m.hersteller)} ${m.herstellerNr}`]); cur=e.mat||""; if(!O.length){ toast("Kein RCD mit diesen Werten in der Materialliste – über „Ersetzen“ wählen"); return; } } else { O=kfMarkenOpt([e]); cur=kfMarkeVon(e); } }
   else if(k==="te"){ O=[["","automatisch"],["1","1 TE"],["2","2 TE"],["3","3 TE"],["4","4 TE"]]; cur=e.te?String(e.te):""; }
   else if(k==="sym"){ O=[["","Automatisch"],...LEG_SYM_LISTE,["keins","Kein Symbol"]]; cur=e.sym||""; }
   const wahl=v=>{ if(k==="marke"){ if(e.art==="rcd"){ const m=awGeraete().find(x=>matHnr(x.herstellerNr)===v); if(m&&kfTausch(L,[e],()=>kfMatTeil(m))) toast(`${awHerstKurz(m.hersteller)} ${m.herstellerNr}`); render(); } else kfMarkeSetzen(L,[e],v); return; }
@@ -1248,7 +1251,7 @@ function legWsPick(b){ const L=legAkt(); if(!L||L.fertig) return; const e=legE(L
     else if(k==="sym"){ if(v) e.sym=v; else delete e.sym; }
     legSpeichern(L); render(); };
   const r=b.getBoundingClientRect();
-  kontextMenu(r.left,r.bottom,O.map(([v,t])=>({t,svg:'<span class="km-leer"></span>',an:String(v)===String(cur),fn:()=>wahl(v)})));
+  kontextMenu(r.left,r.bottom,O.map(o=>o==="-"?"-":{t:o[1],svg:'<span class="km-leer"></span>',an:String(o[0])===String(cur),fn:()=>wahl(o[0])}));
   const m=document.getElementById("menu"); if(m){ m.classList.toggle("km-lang",O.length>8); m.style.minWidth=Math.round(r.width)+"px"; const h=m.offsetHeight; if(r.bottom+4+h>innerHeight-8) m.style.top=Math.max(8,r.top-h-4)+"px"; } }
 document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest('[data-act="legWsPick"],[data-act="legWsUmbruch"]'); if(!b||b.disabled) return; ev.stopPropagation(); ev.preventDefault();
   if(b.dataset.act==="legWsPick"){ legWsPick(b); return; }
