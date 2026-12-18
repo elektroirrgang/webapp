@@ -5782,6 +5782,15 @@ body.bb-in .bib-ios .bb-pfad{display:none!important}
 .ev-produkte{margin-top:22px}
 .ev-pic{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--pc);color:var(--on-pc)}.ev-pic .ic{width:18px;height:18px}
 .ev-fuss{font-size:13px;color:var(--on-sv);margin:8px 6px 0;line-height:1.4}
+/* EVSE-Start am Handy: Überfällig · Bald fällig · In Arbeit als eine Leiste (Max 18.12.2026, Variante C) */
+.ev-leiste{display:flex;background:var(--blatt-grp,var(--sc));border-radius:22px;padding:4px 0;margin-bottom:6px}
+.ev-leiste button{flex:1;border:0;background:none;font:inherit;color:var(--on-surface);padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.ev-leiste button+button{border-left:1px solid color-mix(in srgb,var(--on-surface) 10%,transparent)}
+.ev-leiste b{font-size:24px;font-weight:800;line-height:1.1}.ev-leiste span{font-size:12px;color:var(--on-sv)}
+.ev-leiste .rot b{color:#C8102E}
+.ev-alle-r{justify-content:flex-end;margin-top:4px}
+.ev-pd-b{flex:none;position:relative;width:48px;height:48px;border-radius:12px;overflow:hidden;background:#f0f0f3;display:grid;place-items:center}.ev-pd-b img,.ev-pd-b .pd-grimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scale(1.15)}
+.ev-pd-r{min-height:70px}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}

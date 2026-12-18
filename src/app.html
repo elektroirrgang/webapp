@@ -2161,8 +2161,12 @@ const evGruppe=L=>`<div class="ev-gr">${L.join("")}</div>`;
 const evMehrZeile=(w,n,t)=>`<div class="vh-r ev-mehr" data-act="evAlle" data-w="${w}" role="button" tabindex="0"><span class="vh-t"><b>${esc(t)}</b></span><span class="vh-z">${n}</span>${icon("chev")}</div>`;
 function evKachel(p){ const r=protoState(p), o=evOrt(p);
   return `<button type="button" class="ev-k" data-act="open" data-id="${esc(p.id)}"><span class="ev-k-o"><i class="ev-d ${r}"></i>${esc(deDate(p.p.datum)||"ohne Datum")}</span><b>${esc(o.t)}</b><span class="ev-k-u">${esc(o.u||p.p.art)}</span></button>`; }
+/* Produkte als Irrgang-Blatt (Max 18.12.2026): Sortimente als Zeilen mit Bild, Antippen öffnet das Sortiment */
+function evProdukteBlatt(){ const R=typeof pdBerReihe==="function"?pdBerReihe():Object.keys(PD_SORTIMENT);
+  const z=b=>{ const f=PD_SORT_BILD[b], n=pdAlle({bereich:b}).length; return `<div class="vh-r ev-pd-r" data-act="pdOrt" data-ber="${esc(b)}" role="button" tabindex="0"><span class="ev-pd-b">${f&&typeof pdGrImg==="function"?pdGrImg(f):icon("pdKarton")}</span><span class="vh-t"><b>${esc(PD_SORTIMENT[b]||b)}</b><span>${esc(PD_SORT_TXT[b]||"")}</span></span><span class="vh-z">${n.toLocaleString("de-DE")}</span>${icon("chev")}</div>`; };
+  dialog("Produkte",`<div class="fg1 ios-form"><p class="sup ios-k">Sortimente</p><div class="ev-gr">${R.map(z).join("")}</div><div class="ev-gr" style="margin-top:22px"><div class="vh-r" data-act="nav" data-v="produkte" role="button" tabindex="0"><span class="vh-t"><b>Alle Produkte und Suche</b></span>${icon("chev")}</div></div></div>`,"",{blatt:true}); }
 function evAlleBlatt(w){ const L=EV_ALLE[w]||[];
-  const inhalt=evIos()?`<div class="fg1 ios-form">${evGruppe(L.map(evZeile))}</div>`:`<div class="fg1 ios-form ev-alle-blatt">${listOf(L.map(p=>pItem(p,true)))}</div>`;
+  const inhalt=`<div class="fg1 ios-form ev-alle-blatt">${listOf(L.map(p=>pItem(p,true)))}</div>`;
   dialog(w==="wip"?"Weitermachen":"Zuletzt bearbeitet",inhalt,`<button class="btn-text" data-act="cancel">Schließen</button>`,{blatt:true}); }
 function startListen(){
   const t=today(), bald=new Date(Date.now()+90*864e5).toISOString().slice(0,10);
@@ -2173,23 +2177,19 @@ function startListen(){
   const mine=META.filter==="meine"&&SYNC_ON;
   const rec=live("pruefungen").filter(p=>!META.archiv.includes(p.id)&&!wipIds.has(p.id)&&(!mine||sameUser(p.createdBy,ME)||istMit(p))).sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,25);
   EV_ALLE={wip,rec};
-  let h=`<div class="kach">`
+  const leiste=`<div class="ev-leiste"><button type="button" data-act="nav" data-v="faellig"${ueber?' class="rot"':""}><b>${ueber}</b><span>Überfällig</span></button><button type="button" data-act="nav" data-v="faellig"><b>${baldN}</b><span>Bald fällig</span></button><button type="button" data-act="startWip"><b>${wip.length}</b><span>In Arbeit</span></button></div>`;
+  let h=evIos()?leiste:`<div class="kach">`
     +`<button type="button" class="kach-i k-err" data-act="nav" data-v="faellig"><span class="kn">${ueber}</span><span class="kl">Überfällig</span></button>`
     +`<button type="button" class="kach-i k-wip" data-act="nav" data-v="faellig"><span class="kn">${baldN}</span><span class="kl">Bald fällig · 90 Tage</span></button>`
     +`<button type="button" class="kach-i k-br" data-act="startWip"><span class="kn">${wip.length}</span><span class="kl">In Arbeit</span></button>`
     +`</div>`;
+  if(evIos()) h=leiste;
   if(pins.length) h+=`<div class="sec-lbl">Angepinnt</div>${listOf(pins)}`;
-  if(evIos()){
-    if(wipShow.length) h+=`<p class="vh-k"><span>Weitermachen</span><span>${wip.length}</span></p>${evGruppe([...wipShow.map(evZeile),...(wip.length>5?[evMehrZeile("wip",wip.length,"Alle anzeigen")]:[])])}`;
-    h+=`<div class="ev-kopf"><span>Zuletzt bearbeitet</span>${SYNC_ON?`<span class="ev-fil">${[["alle","Alle"],["meine","Meine"]].map(([v,txt])=>`<button type="button" data-act="filter" data-v="${v}" aria-pressed="${META.filter===v}">${txt}</button>`).join("")}</span>`:""}</div>`;
-    h+=rec.length?`<div class="ev-band">${rec.slice(0,8).map(evKachel).join("")}${rec.length>8?`<button type="button" class="ev-k ev-k-alle" data-act="evAlle" data-w="rec"><b>Alle anzeigen</b><span class="ev-k-u">${rec.length} Prüfungen</span>${icon("chev")}</button>`:""}</div>`:`<p class="meta" style="margin:4px 6px">Keine weiteren Prüfungen.</p>`;
-    h+=`<div class="ev-gr ev-produkte"><div class="vh-r" data-act="nav" data-v="produkte" role="button" tabindex="0"><span class="ev-pic">${icon("pdKarton")}</span><span class="vh-t"><b>Produkte</b><span>Wallboxen, Ladesäulen und Zubehör</span></span>${icon("chev")}</div></div>`;
-    return h+`<p class="ev-fuss">${evMaus()?"Rechtsklick: Wiederholungsprüfung anlegen, archivieren oder löschen":"Lange drücken: Wiederholungsprüfung anlegen · nach rechts wischen: archivieren · nach links: löschen"}</p>`;
-  }
-  if(wipShow.length) h+=`<div class="sec-lbl">Weitermachen</div>${listOf([...wipShow.map(p=>pItem(p,true)),...(wip.length>5?[evAlleZeile("wip",wip.length)]:[])])}`;
+  const alleK=(w,n)=>n>5?`<button class="btn-text" data-act="evAlle" data-w="${w}">Alle ${n}</button>`:"";   /* wie „Meine Aufträge“ in der Übersicht */
+  if(wipShow.length) h+=`<div class="sec-row"><div class="sec-lbl">Weitermachen</div>${alleK("wip",wip.length)}</div>${listOf(wipShow.map(p=>pItem(p,true)))}`;
   h+=`<div class="sec-row"><div class="sec-lbl">Zuletzt bearbeitet</div>${SYNC_ON?`<div class="chips">${[["alle","Alle"],["meine","Meine"]].map(([v,txt])=>`<button class="chip" data-act="filter" data-v="${v}" aria-pressed="${META.filter===v}">${txt}</button>`).join("")}</div>`:""}</div>`;
-  h+=rec.length?listOf([...rec.slice(0,5).map(p=>pItem(p,true)),...(rec.length>5?[evAlleZeile("rec",rec.length)]:[])]):`<p class="meta">Keine weiteren Prüfungen.</p>`;
-  h+=typeof kbStartKacheln==="function"?kbStartKacheln():"";   /* Produkte ganz unten (Max 18.12.2026) */
+  h+=rec.length?listOf(rec.slice(0,5).map(p=>pItem(p,true)))+(rec.length>5?`<div class="sec-row ev-alle-r">${alleK("rec",rec.length)}</div>`:""):`<p class="meta">Keine weiteren Prüfungen.</p>`;
+  h+=evIos()?`<div class="ev-gr ev-produkte"><div class="vh-r" data-act="evProdukte" role="button" tabindex="0"><span class="ev-pic">${icon("pdKarton")}</span><span class="vh-t"><b>Produkte</b><span>Wallboxen, Ladesäulen und Zubehör</span></span>${icon("chev")}</div></div>`:(typeof kbStartKacheln==="function"?kbStartKacheln():"");   /* Produkte ganz unten (Max 18.12.2026) */
   return h+`<p class="hint">${evMaus()?"Rechtsklick: Wiederholungsprüfung anlegen, archivieren oder löschen":"Lange drücken: Wiederholungsprüfung anlegen · nach rechts wischen: archivieren · nach links: löschen"}</p>`;
 }
 /* Filter/Sortieren-Fenster an der Suchleiste (gleich für alle Listen) */
@@ -3653,6 +3653,7 @@ document.addEventListener("click",ev=>{
   case "pwEye": { const i=b.parentElement.querySelector("input"); if(i){ const z=i.type==="password"; i.type=z?"text":"password"; b.innerHTML=icon(z?"eyeoff":"eye"); } return; }
   case "pwEyeCell": { const sp=b.parentElement.querySelector(".pw-m"); if(sp){ const z=sp.dataset.shown==="1"; sp.textContent=z?"••••••":(sp.dataset.pw||""); sp.dataset.shown=z?"":"1"; b.innerHTML=icon(z?"eye":"eyeoff"); } return; }
   case "evAlle": evAlleBlatt(b.dataset.w); return;
+  case "evProdukte": evProdukteBlatt(); return;
   case "startWip": { META.f=Object.assign({},META.f||{},{"pruef.status":"wip"}); metaSave(); go({v:"pruefungen"}); return; }
   case "durOk": durUebernehmen(); return;
   case "gtDup": { const D=gtD; if(!D) return; const gid=D.gids[0]; gtSpeichern(true); gtDupDlg(D.sid,D.lid,gid); return; }
