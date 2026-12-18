@@ -1993,7 +1993,7 @@ applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
 const APP_VERSION="<!--VERSION-->";
-const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
+const TOPDEST=[["start","Baustellen","baustelle"],["auftraege","Aufträge","vgTafel"],["notizen","Notizen","notiz"],["material","Material","lager"],["kunden","Kontakte","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort"};
@@ -2265,10 +2265,10 @@ function render(){ profilAnwenden();
   if(login) body=loginSeite("Baustelle",loginView());
   else if(nav.v==="start"){ body=startView(); fab=["neueBaustelle","Baustelle","add"]; }
   else if(nav.v==="auftraege"){ title="Aufträge"; body=vorgaengeView(); fab=["vgNeu","Vorgang","add"]; }
-  else if(nav.v==="kunden"){ title="Kunden"; body=kbSeg("kunden")+kundenView(); fab=["newKunde","Kunde","add"]; }
+  else if(nav.v==="kunden"){ title="Kontakte"; body=kbSeg("kunden")+kundenView(); fab=["kdNeuWahl","Neu","add"]; }
   else if(nav.v==="notizen"){ title="Notizen"; body=notizenView(); fab=["neueNotiz","Notiz","add"]; fotoFetch(notizFotos()); }
   else if(nav.v==="notiz"){ fotoFetch(nFotoIds(nEntw)); const ro=!istMeine(nEntw); title=ro||DB.notizen.has(nEntw.id)?"Notiz":"Neue Notiz"; sub=ro?`Von ${vonText(nEntw)}`:""; body=notizView(); fab=ro?null:["edFertig","Fertig","check"]; }
-  else if(nav.v==="bibliothek"){ title=kbHandy()?"Kunden":"Bibliothek"; body=kbSeg("bibliothek")+bibliothekView(); }
+  else if(nav.v==="bibliothek"){ title="Bibliothek"; body=kbSeg("bibliothek")+bibliothekView(); }
   else if(nav.v==="produkte"){ title=nav.g&&nav.g!=="*"?nav.g:nav.ber?PD_SORTIMENT[nav.ber]:"Produkte"; body=(nav.ber?"":kbSeg("produkte"))+produkteView(); fab=pdFab(); }
   else if(nav.v==="produkt"){ const p=pdVon(nav.id); if(!p&&!PD_VOLL){ pdLaden(); title="Produkt"; body=`<p class="meta" style="text-align:center;margin-top:32px">Die Produktdatenbank wird geladen …</p>`; } else if(!p){ nav={v:"produkte"}; return render(); } else { title=p.name; sub=[p.h,p.nr].filter(Boolean).join(" · "); body=produktView(p); } }
   else if(nav.v==="material"){ title="Material"; body=materialView(); fab=["matStammNeu","Material","add"]; }
@@ -2517,13 +2517,13 @@ function locItem(kind,r){
 }
 function kundenListe(){
   const q=query.toLowerCase(), H=v=>suPasst(q,v);
-  const ks=live("kunden").sort((a,b)=>a.name.localeCompare(b.name,"de")).filter(k=>!q||suPasst(q,k.name,k.kdnr,k.ort,k.plz,k.strasse,k.ansprech,k.tel,standorteVon(k.id).map(s=>[s.name,s.ort,s.strasse])));
+  const ks=[...live("kunden"),...live("kontakte")].sort((a,b)=>a.name.localeCompare(b.name,"de")).filter(k=>!q||suPasst(q,k.name,k.kdnr,k.ort,k.plz,k.strasse,k.ansprech,(k.kontakte||[]).map(x=>[x.name,x.tel]),k.tel,k.telefone,k.mail,k.notiz,standorteVon(k.id).map(s=>[s.name,s.ort,s.strasse])));   /* Kunden und Kontakte in EINER Liste wie in der Übersicht (Max 18.12.2026) */
   if(ks.length&&((typeof kdListeIos==="function"&&kdListeIos())||(typeof kdIos==="function"&&kdIos()))) return kdListeIosHtml(ks,true);   /* iPhone wie in der Übersicht */
-  return ks.length?listOf(ks.map(k=>locItem("kunden",k))):`<p class="meta">Kein Kunde gefunden.</p>`;
+  return ks.length?abcListe(ks,k=>k.name,k=>k.art==="kontakt"?kontaktZeile(k):locItem("kunden",k)):`<p class="meta">Nichts gefunden.</p>`;
 }
 function kundenView(){
   if(!live("kunden").length) return `<div class="empty">${icon("firma")}<h2>Noch keine Kunden</h2><p>Kunden und Standorte sind dieselben wie in EVSE – was dort angelegt ist, erscheint hier automatisch.</p></div>`;
-  return `<div class="narrow">${searchBar("Kunde, Nr., Ort")}<div id="res">${kundenListe()}</div></div>`;
+  return `<div class="narrow">${searchBar("Name, Ort, Nummer")}<div id="res">${kundenListe()}</div></div>`;
 }
 function kundeView(k){ const bs=live("baustellen").filter(b=>b.kundeId===k.id).sort((a,b)=>aktiv(b)-aktiv(a));
   return kdSeite(k,"kunden",kdKopf("Baustellen","neueBaustelleKunde","Baustelle anlegen")+(bs.length?listOf(bs.map(bItem)):`<p class="meta">Noch keine Baustelle bei diesem Kunden.</p>`)); }
@@ -2536,7 +2536,7 @@ function locDialog(kind,rec,parentId){
   const felder=kind==="kunden"?tf("name","Firma / Name",r.name,{form:true,ph:"z. B. Musterfirma GmbH"})+tf("kdnr","Kundennummer",r.kdnr,{form:true})+adr
       +tf("ansprech","Ansprechpartner",r.ansprech,{form:true})+tf("tel","Telefon",r.tel,{form:true,type:"tel"})+tf("mail","E-Mail",r.mail,{form:true,type:"email"})+tf("web","Webseite",r.web,{form:true,type:"url",ph:"z. B. musterfirma.de"})+ta("notiz","Notiz",r.notiz,{form:true})
     :tf("name","Bezeichnung",r.name,{form:true,ph:"z. B. Neubau Einfamilienhaus"})+adr+tf("ansprech","Ansprechpartner vor Ort",r.ansprech,{form:true})+tf("tel","Telefon vor Ort",r.tel,{form:true,type:"tel"})+ta("notiz","Notiz (z. B. Zufahrt, Schlüssel)",r.notiz,{form:true});
-  dialog(`${KIND_NAME[kind]} ${rec?"bearbeiten":"anlegen"}`,`<div class="fg1">${felder}</div>`,`<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="saveLoc">${rec?"Speichern":"Anlegen"}</button>`);
+  dialog(`${(rec&&rec.art==="kontakt")||(!rec&&KD_NEU_KONTAKT)?"Kontakt":KIND_NAME[kind]} ${rec?"bearbeiten":"anlegen"}`,`<div class="fg1">${felder}</div>`,`<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="saveLoc">${rec?"Speichern":"Anlegen"}</button>`);
   if(typeof kdDlgErweitern==="function") kdDlgErweitern(kind,rec);
 }
 let nb=null;
@@ -3089,6 +3089,7 @@ document.addEventListener("click",ev=>{
     dialog("Foto",`<img class="dimg" src="${fotoCache.get(fid)}" alt="">`,`${zur?`<button class="btn-text" data-act="ekZeig" data-id="${zur}">Zurück</button>`:""}<span style="flex:1"></span>${er&&canEdit(er)&&fotoCache.get(fid)?fmKnopf(fotoCache.get(fid),async data=>{ const r=DB.eintraege.get(er.id); if(!r) return; const i=(r.fotos||[]).indexOf(fid); if(i<0) return; r.fotos[i]=await fmFotoNeu(data); saveRec("eintraege",r); render(); }):""}<button class="btn-text" data-act="cancel">Schließen</button>`); return; }
   case "teilen": { const e=DB.eintraege.get(b.dataset.id); if(e) teilen(e); return; }
   case "newKunde": locDialog("kunden"); return;
+  case "kdNeuWahl": kdNeuWahl(b); return;
   case "newStandort": locDialog("standorte",null,nav.id); return;
   case "editLoc": { const kind=VIEW_KIND[nav.v]; locDialog(kind,DB[kind].get(nav.id)); return; }
   case "saveLoc": { const F=formVals(), L=locForm; if(!F.name){ toast("Bitte einen Namen eingeben"); return; }

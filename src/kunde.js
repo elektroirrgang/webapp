@@ -1054,3 +1054,12 @@ function karteKnoepfe(map,el){ map.addControl(new maplibregl.AttributionControl(
     const zu=()=>{ if(at.classList.contains("maplibregl-compact-show")&&Date.now()-tipp>800) at.classList.remove("maplibregl-compact-show"); };
     new MutationObserver(zu).observe(at,{attributes:true,attributeFilter:["class"]}); zu(); }
   map.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right"); }
+
+/* Kontakt-Zeile in der Kontakte-Liste (PC/iPad) – gemeinsam für alle Apps (Max 18.12.2026: Kontakte 1:1 wie in der Übersicht) */
+function kontaktZeile(k){ const T=telefoneVon(k), tel=T[0]&&String(T[0].nr).replace(/[^\d+]/g,""), nT=T.length+kontakteVon(k).reduce((n,x)=>n+telefoneVon(x).length,0);
+  const sub=[T[0]&&T[0].nr,String(k.notiz||"").split("\n")[0]].filter(Boolean).join(" · ");
+  return `<div class="li kdk-z" role="button" tabindex="0" data-act="nav" data-v="kunde" data-id="${esc(k.id)}"><span class="av">${kdSym(k)}</span><span class="lt"><span class="h">${esc(k.name)}</span>${sub?`<span class="s">${esc(sub)}</span>`:""}</span>
+    ${tel?(nT>1?`<button type="button" class="sh-rk kdk-tel" data-act="kdAnruf" data-kind="kunden" data-r="${esc(k.id)}" aria-label="Anrufen">${icon("phone")}</button>`:`<a class="sh-rk kdk-tel" href="tel:${esc(tel)}" aria-label="Anrufen">${icon("phone")}</a>`):icon("chev")}</div>`; }
+/* „+ Neu“ in Kontakte: Neuer Kunde oder Neuer Kontakt (alle Apps) */
+function kdNeuWahl(b){ const L=[{t:"Neuer Kunde",fn:()=>locDialog("kunden")},{t:"Neuer Kontakt",fn:()=>{ KD_NEU_KONTAKT=true; try{ locDialog("kunden"); }finally{ KD_NEU_KONTAKT=false; } }}];
+  if(typeof iosMenu==="function") iosMenu(b.getBoundingClientRect(),L); else locDialog("kunden"); }

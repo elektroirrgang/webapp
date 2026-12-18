@@ -1700,7 +1700,7 @@ const pill=(r,t)=>`<span class="pill ${r}">${esc(plGross(t??RES_TXT[r]))}</span>
 const DEST=[["projekt","Auftrag","project"],["saeulen","Ladestationen","ev"],["abschluss","Abschluss","done"]];
 const WIDE=matchMedia("(min-width:744px)"); const DESK=matchMedia("(min-width:1024px) and (hover:hover) and (pointer:fine)"); DESK.addEventListener?.("change",()=>{ if(typeof render==="function"&&typeof nav!=="undefined"&&nav) render(); }); WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 let railOpen=window.innerWidth>=1100; try{const r=localStorage.getItem("evse_rail"); if(r) railOpen=r==="1";}catch(e){} document.body.classList.toggle("rail-open",railOpen);
-const TOPDEST=[["start","Start","home"],["kunden","Kunden","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
+const TOPDEST=[["start","Start","home"],["kunden","Kontakte","firma"],["pruefungen","Prüfungen","doc"],["faellig","Fällig","pending"],["katalog","Katalog","book"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 /* V3: „Fällig“ steht nicht in der Leiste (über die Start-Kacheln) – deshalb auch nicht in „Reihenfolge der Leiste“ / „Start mit“ */
 const topdest=()=>TOPDEST.filter(d=>d[0]!=="faellig"&&((d[0]!=="katalog"&&d[0]!=="produkte")||DESK.matches));
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter und Mail",backup:"Backup",archiv:"Archiv",impressum:"Impressum",datenschutz:"Datenschutz",about:"Über die App"};
@@ -2037,7 +2037,7 @@ function render(){ profilAnwenden(); try{ stSnapSetzen(); }catch(e){}
   let title="", sub="", fab=null, body="";
   if(login){ body=loginSeite("EVSE",loginView()); }
   else if(nav.v==="start"){ title="Start"; body=startView(); fab=["fabMenu","Neu","add"]; }
-  else if(nav.v==="kunden"){ title="Kunden"; body=kundenView(); fab=["newKunde","Kunde","add"]; }
+  else if(nav.v==="kunden"){ title="Kontakte"; body=kundenView(); fab=["kdNeuWahl","Neu","add"]; }
   else if(nav.v==="pruefungen"){ title="Prüfungen"; body=pruefungenView(); fab=["newAny","Neue Prüfung","add"]; }
   else if(nav.v==="faellig"){ title="Fällig"; body=faelligView(); }
   else if(nav.v==="katalog"){ title="Katalog"; body=katalogView(); fab=["katNeu","Modell","add"]; }
@@ -2190,21 +2190,23 @@ function kundeFaellig(k){ const grenze=new Date(Date.now()+90*864e5).toISOString
   return pruefUnter("kunden",k.id).some(p=>{ const o=p.standortId+"|"+(p.ladeparkId||""); if(ges.has(o)) return false; ges.add(o); return !!(p.a&&p.a.naechste&&p.a.naechste<=grenze); }); }
 function kundenListe(){
   const q=query.toLowerCase(), H=v=>suPasst(q,v), so=fW("kunden","sort"), st=fW("kunden","status");
-  let ks=live("kunden").filter(k=>!q||suPasst(q,k.name,k.kdnr,k.ort,k.plz,k.strasse,k.ansprech,k.tel,standorteVon(k.id).map(s=>[s.name,s.ort,s.strasse])));
+  let ks=[...live("kunden"),...live("kontakte")].filter(k=>!q||suPasst(q,k.name,k.kdnr,k.ort,k.plz,k.strasse,k.ansprech,(k.kontakte||[]).map(x=>[x.name,x.tel]),k.tel,k.telefone,k.mail,k.notiz,standorteVon(k.id).map(s=>[s.name,s.ort,s.strasse])));   /* Kunden und Kontakte in EINER Liste wie in der Übersicht (Max 18.12.2026) */
   const last=new Map(ks.map(k=>[k.id,pruefUnter("kunden",k.id)[0]]));
-  if(st!=="alle") ks=ks.filter(k=>{ const l=last.get(k.id); return st==="ohne"?!l:st==="faellig"?kundeFaellig(k):!!l&&gesamtStand(pruefUnter("kunden",k.id))===st; });
+  if(st!=="alle") ks=ks.filter(k=>k.art!=="kontakt").filter(k=>{ const l=last.get(k.id); return st==="ohne"?!l:st==="faellig"?kundeFaellig(k):!!l&&gesamtStand(pruefUnter("kunden",k.id))===st; });
   const nm=(a,b)=>a.name.localeCompare(b.name,"de");
   if(so==="az") ks.sort(nm); else if(so==="za") ks.sort((a,b)=>nm(b,a));
   else if(so==="kdnr") ks.sort((a,b)=>String(a.kdnr||"~").localeCompare(String(b.kdnr||"~"),"de",{numeric:true})||nm(a,b));
   else ks.sort((a,b)=>{ const x=last.get(a.id), y=last.get(b.id); return x&&y?byDate(x,y):x?-1:y?1:nm(a,b); });
   const info=fInfo("kunden",ks.length,"Kunde","Kunden");
-  if(!ks.length) return info+`<p class="meta">Kein Kunde gefunden.</p>`;
-  return info+(so==="az"||so==="za"?abcListe(ks,k=>k.name,k=>locItem("kunden",k)):listOf(ks.map(k=>locItem("kunden",k))));
+  if(!ks.length) return info+`<p class="meta">Nichts gefunden.</p>`;
+  if((typeof kdListeIos==="function"&&kdListeIos())||(typeof kdIos==="function"&&kdIos())) return info+kdListeIosHtml(ks,so==="az"||so==="za");   /* iPhone und Samsung wie in der Übersicht */
+  const z=k=>k.art==="kontakt"?kontaktZeile(k):locItem("kunden",k);
+  return info+(so==="az"||so==="za"?abcListe(ks,k=>k.name,z):listOf(ks.map(z)));
 }
 FDEF.kunden={std:{sort:"az",status:"alle"},sort:[["az","Name A–Z"],["za","Name Z–A"],["zuletzt","Zuletzt geprüft"],["kdnr","Kundennummer"]],gruppen:[{k:"status",t:"Status",opts:K_STATUS}],liste:()=>kundenListe()};
 function kundenView(){
-  if(!live("kunden").length) return `<div class="empty">${icon("firma")}<h2>Noch keine Kunden</h2><p>Lege mit „Kunde“ den ersten an, zum Beispiel eine Firma mit mehreren Standorten.</p></div>`;
-  return `<div class="narrow">${searchBar("Kunde, Nr., Ort",fKnopf("kunden"))}<div id="res">${kundenListe()}</div></div><p class="hint">${evMaus()?"Rechtsklick: anpinnen oder löschen":"Nach rechts wischen: anpinnen · nach links: löschen"}</p>`;
+  if(!live("kunden").length&&!live("kontakte").length) return `<div class="empty">${icon("firma")}<h2>Noch keine Kunden</h2><p>Lege mit „Kunde“ den ersten an, zum Beispiel eine Firma mit mehreren Standorten.</p></div>`;
+  return `<div class="narrow">${searchBar("Name, Ort, Nummer",fKnopf("kunden"))}<div id="res">${kundenListe()}</div></div><p class="hint">${evMaus()?"Rechtsklick: anpinnen oder löschen":"Nach rechts wischen: anpinnen · nach links: löschen"}</p>`;
 }
 const FREEMAIL=/^(gmail|googlemail|web|gmx|t-online|outlook|hotmail|live|icloud|me|mac|yahoo|aol|freenet|arcor|posteo|mailbox|online|vodafone|1und1|ionos)\./i;
 const webHref=w=>!w?"":/^https?:\/\//i.test(w)?w:"https://"+w;
@@ -2788,7 +2790,7 @@ function locDialog(kind,rec,parentId){
     :kind==="kunden"?tf("name","Firma / Name",r.name,{form:true,ph:"z. B. Musterfirma GmbH"})+tf("kdnr","Kundennummer",r.kdnr,{form:true})+adr
       +tf("ansprech","Ansprechpartner",r.ansprech,{form:true})+tf("tel","Telefon",r.tel,{form:true,type:"tel"})+tf("mail","E-Mail",r.mail,{form:true,type:"email"})+tf("web","Webseite",r.web,{form:true,type:"url",ph:"z. B. musterfirma.de"})+ta("notiz","Notiz",r.notiz,{form:true})
     :tf("name","Bezeichnung",r.name,{form:true,ph:"z. B. Werk Rheinbach"})+adr+tf("ansprech","Ansprechpartner vor Ort",r.ansprech,{form:true})+tf("tel","Telefon vor Ort",r.tel,{form:true,type:"tel"})+ta("notiz","Notiz (z. B. Zufahrt, Schlüssel)",r.notiz,{form:true});
-  dialog(`${KIND_NAME[kind]} ${rec?"bearbeiten":"anlegen"}`,`<div class="fg1">${felder}</div>`,`<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="saveLoc">${rec?"Speichern":"Anlegen"}</button>`);
+  dialog(`${(rec&&rec.art==="kontakt")||(!rec&&KD_NEU_KONTAKT)?"Kontakt":KIND_NAME[kind]} ${rec?"bearbeiten":"anlegen"}`,`<div class="fg1">${felder}</div>`,`<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="saveLoc">${rec?"Speichern":"Anlegen"}</button>`);
   if(typeof kdDlgErweitern==="function") kdDlgErweitern(kind,rec);
 }
 let pick=null;
@@ -3551,6 +3553,7 @@ document.addEventListener("click",ev=>{
     cur.kundeId=r.k.id; cur.standortId=r.sid; cur.ladeparkId=r.l?r.l.id:null; commit(); render(); toast(`Verschoben nach ${pfadText(cur)}`); return; }
   case "move": if(!canEdit(cur)) return; pick={mode:"move",k:cur.kundeId,s:kOrt(cur.standortId)?"":cur.standortId,l:cur.ladeparkId||""}; pickDialog(); return;
   case "newKunde": locDialog("kunden"); return;
+  case "kdNeuWahl": kdNeuWahl(b); return;
   case "newStandort": locDialog("standorte",null,nav.id); return;
   case "newLadepark": locDialog("ladeparks",null,nav.v==="hauptsitz"?"k:"+nav.id:nav.v==="kunde"?"k:"+nav.id:nav.id); return;
   case "editLoc": locDialog(VIEW_KIND[nav.v],DB[VIEW_KIND[nav.v]].get(nav.id)); return;

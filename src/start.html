@@ -2785,10 +2785,6 @@ function kzAusfuehren(zid,wegIds){
 /* Kontaktliste am iPhone (Max 17.12.2026, Variante B): je Buchstabe eine graue Gruppe, Name + kleine Zeile (Ort · Kd.-Nr. bzw. Nummer),
    Kontakte mit Anruf-Knopf rechts, keine Plaketten; unten Platz, damit nichts unter dem Dock verschwindet */
 /* Reiter „Kontakte“ (Max 17.12.2026): Kunden und Kontakte (oft gebrauchte Nummern, die keine Kunden sind) in EINER Liste – wie Lexware/sevdesk/HERO */
-function kontaktZeile(k){ const T=telefoneVon(k), tel=T[0]&&String(T[0].nr).replace(/[^\d+]/g,""), nT=T.length+kontakteVon(k).reduce((n,x)=>n+telefoneVon(x).length,0);
-  const sub=[T[0]&&T[0].nr,String(k.notiz||"").split("\n")[0]].filter(Boolean).join(" · ");
-  return `<div class="li kdk-z" role="button" tabindex="0" data-act="nav" data-v="kunde" data-id="${esc(k.id)}"><span class="av">${kdSym(k)}</span><span class="lt"><span class="h">${esc(k.name)}</span>${sub?`<span class="s">${esc(sub)}</span>`:""}</span>
-    ${tel?(nT>1?`<button type="button" class="sh-rk kdk-tel" data-act="kdAnruf" data-kind="kunden" data-r="${esc(k.id)}" aria-label="Anrufen">${icon("phone")}</button>`:`<a class="sh-rk kdk-tel" href="tel:${esc(tel)}" aria-label="Anrufen">${icon("phone")}</a>`):icon("chev")}</div>`; }
 function kundenView(){
   if(!live("kunden").length&&!live("kontakte").length) return `<div class="empty">${icon("firma")}<h2>Noch keine Kontakte</h2><p>Kunden aus den Apps EVSE, Baustelle und Gebäudetechnik erscheinen hier automatisch. Unten rechts „+ Neu“ legt einen Kunden oder Kontakt an.</p></div>`;
   return `<div class="narrow">${searchBar("Name, Ort, Nummer",fKnopf("kunden"))}${query?"":kDoppeltKarte()}<div id="res">${kundenListe()}</div></div>`;
@@ -3200,7 +3196,7 @@ document.addEventListener("click",async ev=>{
   case "setTheme": theme=b.dataset.v; applyTheme(theme); b.parentElement.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c===b))); render(); return;
   case "newKunde": locDialog("kunden"); return;
   case "newKontakt": KD_NEU_KONTAKT=true; try{ locDialog("kunden"); }finally{ KD_NEU_KONTAKT=false; } return;
-  case "kdNeuWahl": iosMenu(b.getBoundingClientRect(),[{t:"Neuer Kunde",fn:()=>locDialog("kunden")},{t:"Neuer Kontakt",fn:()=>{ KD_NEU_KONTAKT=true; try{ locDialog("kunden"); }finally{ KD_NEU_KONTAKT=false; } }}]); return;
+  case "kdNeuWahl": kdNeuWahl(b); return;
   case "newStandort": if(kdDarf()) locDialog("standorte",null,nav.id); return;
   case "bauNeu": { if(!canEdit({})) return; if(b.dataset.kind==="standorte"){ const st=standortOf(b.dataset.id); if(st) bauDialog(st.kundeId,st.id); } else bauDialog(b.dataset.id); return; }
   case "bauSave": bauSpeichern(); return;

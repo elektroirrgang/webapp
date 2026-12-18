@@ -2141,7 +2141,7 @@ applyTheme(theme);
 WIDE.addEventListener?.("change",()=>{ if(typeof render==="function"&&nav) render(); });
 
 const APP_VERSION="<!--VERSION-->";
-const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kunden","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
+const TOPDEST=[["anlagen","Installation","home"],["geraete","Geräte","ecStecker"],["netzwerk","Netzwerk","ecNetz"],["plaene","Werkzeuge","plan"],["kunden","Kontakte","firma"],["bibliothek","Bibliothek","folder"],["produkte","Produkte","pdKarton"]];
 const TOP=TOPDEST.map(x=>x[0]), MEHR_SUB={team:"Mitarbeiter",backup:"Backup",impressum:"Impressum",about:"Über die App"};
 const VIEW_KIND={kunde:"kunden",standort:"standorte"};
 const KIND_NAME={kunden:"Kunde",standorte:"Standort"};
@@ -2441,8 +2441,8 @@ function render(){ profilAnwenden(); if(nav.v==="start") nav={v:"anlagen"};
   else if(nav.v==="netzkatmodell"){ const K=ecRkKat(nav.id); if(!K){ nav={v:"netzkatalog"}; return render(); } title=K.kurz||K.modell; sub=K.hersteller; body=ecKatModellView(K); }
   else if(nav.v==="ec"){ const p=DB.echecks.get(nav.id); if(!p||p.deleted){ nav={v:"anlagen"}; return render(); }
     title=ecOrt(p.ortId).titel; sub=`${EC_ART[p.art||"anlage"]} · ${ecDatum(p.datum)}`; if(rkS){ sub=`Netzwerkschrank · ${title}`; title=rkS.name; } body=ecView(p); }
-  else if(nav.v==="kunden"){ title="Kunden"; body=kbSeg("kunden")+kundenView(); fab=["newKunde","Kunde","add"]; }
-  else if(nav.v==="bibliothek"){ title=kbHandy()?"Kunden":"Bibliothek"; body=kbSeg("bibliothek")+bibliothekView(); }
+  else if(nav.v==="kunden"){ title="Kontakte"; body=kbSeg("kunden")+kundenView(); fab=["kdNeuWahl","Neu","add"]; }
+  else if(nav.v==="bibliothek"){ title="Bibliothek"; body=kbSeg("bibliothek")+bibliothekView(); }
   else if(nav.v==="mehr"){ title="Einstellungen"; body=mehrView(); }
   else if(KONTO_SEITEN[nav.v]){ title=KONTO_SEITEN[nav.v][0]; body=KONTO_SEITEN[nav.v][1](); }
   else if(nav.v==="team"){ title="Mitarbeiter"; body=teamView(); }
@@ -2479,11 +2479,13 @@ function locItem(kind,r){
 FDEF.kunden={std:{sort:"az"},sort:[["az","Name A–Z"],["za","Name Z–A"],["kdnr","Kundennummer"],["neu","Zuletzt angelegt"]],gruppen:[],liste:()=>kundenListe()};
 function kundenListe(){
   const q=query.toLowerCase(), H=v=>suPasst(q,v), so=fW("kunden","sort"), nm=(a,b)=>a.name.localeCompare(b.name,"de");
-  const ks=live("kunden").filter(k=>!q||suPasst(q,k.name,k.kdnr,k.ort,k.plz,k.strasse,k.ansprech,(k.kontakte||[]).map(x=>[x.name,x.tel]),k.tel,k.mail,standorteVon(k.id).map(s=>[s.name,s.ort,s.strasse])));
+  const ks=[...live("kunden"),...live("kontakte")].filter(k=>!q||suPasst(q,k.name,k.kdnr,k.ort,k.plz,k.strasse,k.ansprech,(k.kontakte||[]).map(x=>[x.name,x.tel]),k.tel,k.telefone,k.mail,k.notiz,standorteVon(k.id).map(s=>[s.name,s.ort,s.strasse])));   /* Kunden und Kontakte in EINER Liste wie in der Übersicht (Max 18.12.2026) */
   ks.sort(so==="za"?(a,b)=>nm(b,a):so==="kdnr"?(a,b)=>String(a.kdnr||"~").localeCompare(String(b.kdnr||"~"),"de",{numeric:true})||nm(a,b):so==="neu"?(a,b)=>(b.created||0)-(a.created||0):nm);
-  if(!ks.length) return `<p class="meta">Kein Kunde gefunden.</p>`;
+  if(!ks.length) return `<p class="meta">Nichts gefunden.</p>`;
   const abc=so==="az"||so==="za";
-  return (abc?abcListe(ks,k=>k.name,k=>locItem("kunden",k)):listOf(ks.map(k=>locItem("kunden",k))))+(q?"":legOhneEintrag(abc));
+  if((typeof kdListeIos==="function"&&kdListeIos())||(typeof kdIos==="function"&&kdIos())) return kdListeIosHtml(ks,abc)+(q?"":legOhneEintrag(abc));   /* iPhone und Samsung wie in der Übersicht */
+  const z=k=>k.art==="kontakt"?kontaktZeile(k):locItem("kunden",k);
+  return (abc?abcListe(ks,k=>k.name,z):listOf(ks.map(z)))+(q?"":legOhneEintrag(abc));
 }
 /* Doppelte Kunden: gleicher Name (ohne „Familie“, „GmbH“ usw.). Zusammenführen nur für Admins. */
 const kNorm=s=>String(s||"").toLowerCase().replace(/\b(familie|fam|firma|fa|herrn?|frau|gmbh|ug|kg|ag|ohg|gbr|ek|e\.k)\b\.?/g,"").replace(/[^a-z0-9äöüß]/g,"");
@@ -2535,7 +2537,7 @@ function kzAusfuehren(zid,wegIds){
 }
 function kundenView(){
   if(!live("kunden").length) return `<div class="empty">${icon("firma")}<h2>Noch keine Kunden</h2><p>Kunden und Standorte sind dieselben wie in der Übersicht und den Apps EVSE und Baustelle.</p></div><div class="narrow">${legOhneEintrag(false)}</div>`;
-  return `<div class="narrow">${searchBar("Kunde, Ort, Kontakt",fKnopf("kunden"))}${query?"":(typeof zuletztHtml==="function"?zuletztHtml():"")+kDoppeltKarte()}<div id="res">${kundenListe()}</div></div>`;
+  return `<div class="narrow">${searchBar("Name, Ort, Nummer",fKnopf("kunden"))}${query?"":(typeof zuletztHtml==="function"?zuletztHtml():"")+kDoppeltKarte()}<div id="res">${kundenListe()}</div></div>`;
 }
 function kundeView(k){ return kdSeite(k,"kunden",ecBeiKunde("kunden",k)+gvBeiKunde("kunden",k)+vtBeiKunde("kunden",k)+(typeof schrBeiKunde==="function"?schrBeiKunde("kunden",k):"")+kxBeiKunde("kunden",k)); }
 function standortView(s){ return kdSeite(s,"standorte",ecBeiKunde("standorte",s)+gvBeiKunde("standorte",s)+vtBeiKunde("standorte",s)+(typeof schrBeiKunde==="function"?schrBeiKunde("standorte",s):"")+kxBeiKunde("standorte",s)); }
@@ -2546,7 +2548,7 @@ function locDialog(kind,rec,parentId){
   const felder=kind==="kunden"?`<div class="kd-nr2">${tf("name","Firma / Name",r.name,{form:true,ph:"z. B. Musterfirma GmbH"})}${tf("kdnr","Kundennummer",r.kdnr,{form:true})}</div>`+adr
       +`<div class="reihe3">${tf("tel","Telefon",r.tel,{form:true,type:"tel"})+tf("mail","E-Mail",r.mail,{form:true,type:"email"})+tf("web","Webseite",r.web,{form:true,type:"url",ph:"z. B. musterfirma.de"})}</div>`+ta("notiz","Notiz",r.notiz,{form:true})
     :tf("name","Bezeichnung",r.name,{form:true,ph:"z. B. Einfamilienhaus"})+adr+tf("tel","Telefon vor Ort",r.tel,{form:true,type:"tel"})+ta("notiz","Notiz (z. B. Zufahrt, Schlüssel)",r.notiz,{form:true});
-  dialog(`${KIND_NAME[kind]} ${rec?"bearbeiten":"anlegen"}`,`<div class="fg1">${felder}</div>${kind==="kunden"&&rec&&ME.admin&&nav.id===rec.id&&live("kunden").length>1?`<div class="nur-schmal" style="margin-top:8px"><button class="btn-text" data-act="kzManuell">Mit anderem Kunden zusammenführen</button></div>`:""}`,`${kdLoeschKnopf(rec,ME.admin)}${kind==="kunden"&&rec&&ME.admin&&nav.id===rec.id&&live("kunden").length>1?`<button class="btn-text nur-breit" data-act="kzManuell">Zusammenführen</button>`:""}<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="saveLoc">${rec?"Speichern":"Anlegen"}</button>`,{breit:true});
+  dialog(`${(rec&&rec.art==="kontakt")||(!rec&&KD_NEU_KONTAKT)?"Kontakt":KIND_NAME[kind]} ${rec?"bearbeiten":"anlegen"}`,`<div class="fg1">${felder}</div>${kind==="kunden"&&rec&&ME.admin&&nav.id===rec.id&&live("kunden").length>1?`<div class="nur-schmal" style="margin-top:8px"><button class="btn-text" data-act="kzManuell">Mit anderem Kunden zusammenführen</button></div>`:""}`,`${kdLoeschKnopf(rec,ME.admin)}${kind==="kunden"&&rec&&ME.admin&&nav.id===rec.id&&live("kunden").length>1?`<button class="btn-text nur-breit" data-act="kzManuell">Zusammenführen</button>`:""}<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="saveLoc">${rec?"Speichern":"Anlegen"}</button>`,{breit:true});
   if(typeof kdDlgErweitern==="function") kdDlgErweitern(kind,rec);
 }
 function bezugZahl(kind,id){
@@ -2662,6 +2664,7 @@ document.addEventListener("click",ev=>{
   case "theme": dialog("Darstellung",`<p class="meta" style="margin:0 0 12px">Gilt für alle Apps auf diesem Gerät.</p>${einChips("setTheme",THEMES.map(t=>[t,TH_LABEL[t]]),theme)}`,`<span style="flex:1"></span><button class="btn-text" data-act="cancel">Fertig</button>`); return; /* wie „Start mit“ und „Textgröße“ (Bugtest U21) */
   case "setTheme": theme=b.dataset.v; applyTheme(theme); b.parentElement.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c===b))); render(); return;
   case "newKunde": locDialog("kunden"); return;
+  case "kdNeuWahl": kdNeuWahl(b); return;
   case "newStandort": locDialog("standorte",null,nav.id); return;
   case "editLoc": { const kind=VIEW_KIND[nav.v]; locDialog(kind,DB[kind].get(nav.id)); return; }
   case "saveLoc": { const F=formVals(), L=locForm; if(!F.name){ toast("Bitte einen Namen eingeben"); return; }

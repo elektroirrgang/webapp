@@ -4306,3 +4306,5 @@ body.bb-in .bib-ios .bb-pfad{display:none!important}
 .nah-bl .nah-g{background:var(--blatt-grp,var(--sc))!important}
 
 .nah-map.kd-karte{min-height:0!important;height:min(46vh,420px)!important;border-radius:20px}
+/* Bibliothek: Arten-Chips als wischbare Reihe wie in der Übersicht (alle Apps, Max 18.12.2026: Bibliothek ist ein gemeinsames Modul) */
+@media (max-width:743px){.chips.bib-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:0 16px 2px;scroll-padding:0 16px}.chips.bib-chips::-webkit-scrollbar{display:none}.chips.bib-chips .chip{flex:none}}
