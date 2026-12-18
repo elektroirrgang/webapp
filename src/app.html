@@ -2149,7 +2149,21 @@ function startView(){
 /* Startseite: Listen höchstens 5 Einträge, „Alle anzeigen“ öffnet ein Blatt mit allen (Max 18.12.2026) */
 let EV_ALLE={wip:[],rec:[]};
 const evAlleZeile=(w,n)=>`<div class="li ev-alle" role="button" tabindex="0" data-act="evAlle" data-w="${w}"><span class="lt"><span class="h">Alle anzeigen</span></span><span class="ev-alle-n">${n}</span>${icon("chev")}</div>`;
-function evAlleBlatt(w){ const L=EV_ALLE[w]||[]; dialog(w==="wip"?"Weitermachen":"Zuletzt bearbeitet",`<div class="fg1 ios-form ev-alle-blatt">${listOf(L.map(p=>pItem(p,true)))}</div>`,`<button class="btn-text" data-act="cancel">Schließen</button>`,{blatt:true}); }
+/* iPhone/Samsung: Startseite im Stil der Übersicht (Max 18.12.2026) – graue Gruppe mit Zeilen wie „Meine Aufträge“, Status als Punkt,
+   „Zuletzt bearbeitet“ als wischbare kleine Kacheln, Produkte als Zeile ganz unten */
+const evIos=()=>(typeof kdListeIos==="function"&&kdListeIos())||(typeof kdIos==="function"&&kdIos());
+const evOrt=p=>{ const {k,s,l}=pfad(p); return {t:(k&&k.name)||"Ohne Kunde",u:[s&&s.name,l&&l.name].filter(Boolean).join(" · ")}; };
+const evKurz=d=>{ const x=d&&new Date(d+"T12:00"); return x&&!isNaN(x)?x.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"}).replace(/\.?$/,"."):""; };
+function evZeile(p){ const r=protoState(p), o=evOrt(p), n=p.s.length, arch=META.archiv.includes(p.id);
+  return `<div class="sw" data-id="${esc(p.id)}"><div class="sw-bg"><span class="l">${icon(arch?"unarchive":"archive")}${arch?"Zurückholen":"Archivieren"}</span><span class="r">Löschen${icon("del")}</span></div>
+    <div class="li ev-r" role="button" tabindex="0" data-act="open" data-id="${esc(p.id)}"><i class="ev-d ${r}" title="${esc(RES_TXT[r]||"")}"></i><span class="vh-t"><b>${esc(o.t)}</b><span>${esc([o.u,p.p.art,`${n} ${n>1?"Ladestationen":"Ladestation"}`].filter(Boolean).join(" · "))}</span></span><span class="vh-z">${esc(evKurz(p.p.datum))}</span>${icon("chev")}</div></div>`; }
+const evGruppe=L=>`<div class="ev-gr">${L.join("")}</div>`;
+const evMehrZeile=(w,n,t)=>`<div class="vh-r ev-mehr" data-act="evAlle" data-w="${w}" role="button" tabindex="0"><span class="vh-t"><b>${esc(t)}</b></span><span class="vh-z">${n}</span>${icon("chev")}</div>`;
+function evKachel(p){ const r=protoState(p), o=evOrt(p);
+  return `<button type="button" class="ev-k" data-act="open" data-id="${esc(p.id)}"><span class="ev-k-o"><i class="ev-d ${r}"></i>${esc(deDate(p.p.datum)||"ohne Datum")}</span><b>${esc(o.t)}</b><span class="ev-k-u">${esc(o.u||p.p.art)}</span></button>`; }
+function evAlleBlatt(w){ const L=EV_ALLE[w]||[];
+  const inhalt=evIos()?`<div class="fg1 ios-form">${evGruppe(L.map(evZeile))}</div>`:`<div class="fg1 ios-form ev-alle-blatt">${listOf(L.map(p=>pItem(p,true)))}</div>`;
+  dialog(w==="wip"?"Weitermachen":"Zuletzt bearbeitet",inhalt,`<button class="btn-text" data-act="cancel">Schließen</button>`,{blatt:true}); }
 function startListen(){
   const t=today(), bald=new Date(Date.now()+90*864e5).toISOString().slice(0,10);
   const F=faelligListe(), ueber=F.filter(p=>p.a.naechste<t).length, baldN=F.filter(p=>p.a.naechste>=t&&p.a.naechste<=bald).length;
@@ -2165,6 +2179,13 @@ function startListen(){
     +`<button type="button" class="kach-i k-br" data-act="startWip"><span class="kn">${wip.length}</span><span class="kl">In Arbeit</span></button>`
     +`</div>`;
   if(pins.length) h+=`<div class="sec-lbl">Angepinnt</div>${listOf(pins)}`;
+  if(evIos()){
+    if(wipShow.length) h+=`<p class="vh-k"><span>Weitermachen</span><span>${wip.length}</span></p>${evGruppe([...wipShow.map(evZeile),...(wip.length>5?[evMehrZeile("wip",wip.length,"Alle anzeigen")]:[])])}`;
+    h+=`<div class="ev-kopf"><span>Zuletzt bearbeitet</span>${SYNC_ON?`<span class="ev-fil">${[["alle","Alle"],["meine","Meine"]].map(([v,txt])=>`<button type="button" data-act="filter" data-v="${v}" aria-pressed="${META.filter===v}">${txt}</button>`).join("")}</span>`:""}</div>`;
+    h+=rec.length?`<div class="ev-band">${rec.slice(0,8).map(evKachel).join("")}${rec.length>8?`<button type="button" class="ev-k ev-k-alle" data-act="evAlle" data-w="rec"><b>Alle anzeigen</b><span class="ev-k-u">${rec.length} Prüfungen</span>${icon("chev")}</button>`:""}</div>`:`<p class="meta" style="margin:4px 6px">Keine weiteren Prüfungen.</p>`;
+    h+=`<div class="ev-gr ev-produkte"><div class="vh-r" data-act="nav" data-v="produkte" role="button" tabindex="0"><span class="ev-pic">${icon("pdKarton")}</span><span class="vh-t"><b>Produkte</b><span>Wallboxen, Ladesäulen und Zubehör</span></span>${icon("chev")}</div></div>`;
+    return h+`<p class="ev-fuss">${evMaus()?"Rechtsklick: Wiederholungsprüfung anlegen, archivieren oder löschen":"Lange drücken: Wiederholungsprüfung anlegen · nach rechts wischen: archivieren · nach links: löschen"}</p>`;
+  }
   if(wipShow.length) h+=`<div class="sec-lbl">Weitermachen</div>${listOf([...wipShow.map(p=>pItem(p,true)),...(wip.length>5?[evAlleZeile("wip",wip.length)]:[])])}`;
   h+=`<div class="sec-row"><div class="sec-lbl">Zuletzt bearbeitet</div>${SYNC_ON?`<div class="chips">${[["alle","Alle"],["meine","Meine"]].map(([v,txt])=>`<button class="chip" data-act="filter" data-v="${v}" aria-pressed="${META.filter===v}">${txt}</button>`).join("")}</div>`:""}</div>`;
   h+=rec.length?listOf([...rec.slice(0,5).map(p=>pItem(p,true)),...(rec.length>5?[evAlleZeile("rec",rec.length)]:[])]):`<p class="meta">Keine weiteren Prüfungen.</p>`;
