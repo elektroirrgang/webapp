@@ -152,8 +152,8 @@ function vffMalen(){ const b=document.getElementById("vffInhalt"); if(!b||!VFF.w
       <section class="vff-karte vff-vorschau"><h3>Tafel – Vorschau</h3><div id="vffVorschauBox">${vffVorschau(z)}</div></section>
       <section class="vff-karte"><h3>Ansicht</h3><div class="vff-seg">${seg("i","Desktop + iPad")}${seg("h","Desktop + Handy")}${seg("hi","Handy + iPad")}${seg("a","Nur Desktop")}${seg("ho","Nur Handy")}${seg("io","Nur iPad")}</div></section>
       <section class="vff-karte"><h3>Größe</h3>
-        <div class="vff-slider"><span>Handy/iPad neben dem Desktop</span><input type="range" min="40" max="130" step="5" value="${verh}" data-vff-slider="verh" aria-label="Größe von Handy und iPad neben dem Desktop"><b id="vffVerhT">${verh} %</b></div>
-        <div class="vff-slider"><span>App-Größe (Inhalt des Desktops)</span><input type="range" min="50" max="160" step="5" value="${appz}" data-vff-slider="appz" aria-label="Inhalt des Desktops größer oder kleiner"><b id="vffAppzT">${appz} %</b></div>
+        <div class="vff-stufe"><span>Handy/iPad neben dem Desktop</span><div class="vff-stufe-k"><button type="button" data-vff="verh" data-v="-1" aria-label="Handy und iPad kleiner">−</button><b>${verh} %</b><button type="button" data-vff="verh" data-v="1" aria-label="Handy und iPad größer">+</button></div></div>
+        <div class="vff-stufe"><span>App-Größe (Inhalt des Desktops)</span><div class="vff-stufe-k"><button type="button" data-vff="appz" data-v="-1" aria-label="Inhalt des Desktops kleiner">−</button><b>${appz} %</b><button type="button" data-vff="appz" data-v="1" aria-label="Inhalt des Desktops größer">+</button></div></div>
         <div class="vff-reihe"><button type="button" class="vff-sch" data-vff="sperre" aria-pressed="${!!z.sperre}"><span class="schalter${z.sperre?" an":""}" aria-hidden="true"><i></i></span>Tafel sperren – Tippen bewirkt nichts</button></div>
 </section>
       <section class="vff-karte"><h3>Geräte</h3>${ger("handy","Handy")}${ger("ipad","iPad")}</section>
