@@ -56,17 +56,20 @@ const legSchutz=e=>[e.schutz,e.art==="sk"&&+e.pole===3?"3-polig":""].filter(Bool
 /* ===== Betriebsmittelkennzeichen nach DIN EN IEC 81346 – automatisch (Max, 03.11.2026) =====
    Eine Nummer je GERÄT in Einbaureihenfolge (links → rechts, Reihe für Reihe), Automaten am RCD gestuft (siehe legNummern):
    -F = Schutzgeräte (RCD, LS, FI/LS, Reserve-Automat, NEOZED/SLS, Überspannungsschutz), -Q = Haupt-/Lasttrennschalter, Schütze,
-   -K = Stromstoß-/Zeitrelais, Treppenlicht, -T = Trafo/Netzteil, -X = Klemmen. Leerplätze und Überschriften bekommen nichts.
+   -K = Stromstoß-/Zeitrelais, Treppenlicht, -P = Zähler, -T = Trafo/Netzteil, -X = Klemmen. Leerplätze und Überschriften bekommen nichts.
    Der Einbauplatz (Reihe, TE) ist KEINE Nummer – er ergibt sich aus der Anordnung (legPlaetze).
    Umgestellt werden Verteiler ohne Kennzeichen, mit BMK oder mit dem Zwischenschema „FI 1 / 1, 2, 3“ (bis 03.11.2026);
    Verteiler mit dem alten Schema „F 1.0.1“ bleiben, wie sie sind. */
 const LEG_BMK=/^-?[A-Z]{1,2}\s?\d+(?:\.\d+)?$/, LEG_NUM=/^\d+(?:-\d+)?$/, LEG_FI=/^(FI|RCD)\s*\d+$/i;
 /* Schütz = Q, wie heute gelernt (DIN EN IEC 81346-2: Schütz schaltet Energie → Q) – auch wenn alte Software noch K schreibt. Vorrang: Schütz/Haupt-/Lasttrennschalter → Q,
    dann der Buchstabe aus dem Gerätekatalog (MAT_GE), dann ein von Hand gesetzter Buchstabe, dann der Name */
+const legIstZaehler=e=>{ const a=e.gk&&typeof GK_MAP!=="undefined"&&GK_MAP.get(e.gk), m=e.mat&&typeof kfAsset==="function"&&kfAsset(e.mat);
+  if([a,m,e.katalog].some(x=>x&&/^Messen/.test(x.category||""))) return true; return /z(ä|ae)hler|\bkwh\b/i.test(`${e.schutz||""} ${e.bez||""}`); };
 const legBmkArt=e=>{ if(e.art==="rcd"||e.art==="sk") return "F"; if(e.art==="kl") return "X"; if(e.art!=="ge") return "";
   const t=`${e.schutz||""} ${e.bez||""}`; if(/schütz|schuetz|haupt\s*schalter|hauptschalter|lasttrenn|trennschalter/i.test(t)) return "Q";
+  if(legIstZaehler(e)) return "P";   /* Zähler zeigen einen Wert an → P (Max 18.12.2026), vorher -K */
   const kb=e.mat&&typeof MAT_INFO!=="undefined"&&MAT_INFO[e.mat]&&MAT_INFO[e.mat].tech&&MAT_INFO[e.mat].tech.kb; if(kb) return kb;
-  const hand=String(e.kz||"").trim().match(/^-?([A-Z])\s?\d/); if(hand&&/[FQKTX]/.test(hand[1])) return hand[1];
+  const hand=String(e.kz||"").trim().match(/^-?([A-Z])\s?\d/); if(hand&&/[FQKTXP]/.test(hand[1])) return hand[1];
   return /stromsto|zeit|treppen|dämmer|relais|dimm|uhr/i.test(t)?"K":/trafo|transform|netzteil/i.test(t)?"T":"F"; };
 /* Anzeige der Nummer: volta-Bereich mit Leerzeichen „1 - 4“ (gespeichert bleibt „1-4“) – Liste, Zeichnung, PDF, Streifen (Max 27.11.2026) */
 const legKzA=k=>String(k||"").trim().replace(/^(\d+)-(\d+)$/,"$1 - $2");
