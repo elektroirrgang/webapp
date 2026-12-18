@@ -7,6 +7,7 @@ PFLICHT bei JEDER Auslieferung (tools/build.py bricht sonst ab): oben eine Zeile
 - Nach größeren Umbauten über mehrere Versionen: eine zusammenfassende Zeile, keine Einzelschritte.
 Keine Entwickler-Details (Dateinamen, Funktionsnamen). Format: `- Version · Datum · Titel | Erklärung in ein, zwei Sätzen` (Erklärung erscheint beim Antippen)
 
+- 1.97.650 · 18.12.2026 · Behoben: Reserve-Symbol | Ein Automat mit der Bezeichnung „Reserve“ bekommt jetzt automatisch das Reserve-Symbol.
 - 1.97.649 · 18.12.2026 · EVSE-Startseite im Stil der Übersicht | Am Handy: Weitermachen als graue Gruppe mit Status-Punkt, Zuletzt bearbeitet als kleine Kacheln zum Wischen, Produkte als Zeile ganz unten.
 - 1.97.648 · 18.12.2026 · Behoben: Zähler heißen -P | Zähler im Verteiler (z. B. Zwischenzähler) bekommen automatisch das Kennzeichen -P statt -K, wie es die Norm vorsieht.
 - 1.97.647 · 18.12.2026 · EVSE-Startseite kürzer | Weitermachen und Zuletzt bearbeitet zeigen höchstens 5 Prüfungen, „Alle anzeigen“ öffnet den Rest. Produkte steht jetzt ganz unten.
