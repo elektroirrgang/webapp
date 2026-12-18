@@ -1,4 +1,4 @@
-const CACHE = "bau-v1.97.629-471a3b0f";
+const CACHE = "bau-v1.97.630-915868b0";
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll([new Request("./", {cache: "reload"}), new Request("./index.html", {cache: "reload"}), new Request("./pdfjs/pdf.min.js", {cache: "reload"}), new Request("./pdfjs/pdf.worker.min.js", {cache: "reload"})]))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("bau-v") && k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
 /* Produktbilder (/bilder/…) liegen im SharePoint der Firma, nicht öffentlich. Die App schickt nach der Anmeldung die Liste
@@ -24,7 +24,18 @@ function bildHolen(req, pfad) {
     }));
   });
 }
+/* Karte offline (Max 18.12.2026): Kartenkacheln, Kartenstil, Schriften, Symbole und MapLibre kommen aus „irrgang-karte“, wenn vorhanden.
+   Die Kacheln rund um Kunden legt die App selbst dort ab; Stil, Schriften, Symbole und MapLibre merkt sich der Service Worker hier
+   (und frischt sie bei Netz im Hintergrund auf). Fremde Kacheln, die nur angeschaut werden, werden nicht gespeichert. */
+const KARTE_CACHE = "irrgang-karte", KARTE_HOST = /^(tiles\.openfreemap\.org|server\.arcgisonline\.com|unpkg\.com)$/;
+function karteHolen(e) { const req = e.request, u = new URL(req.url), kachel = /\/tile\/|\.pbf$/.test(u.pathname), merken = !kachel && (u.hostname !== "unpkg.com" || /maplibre-gl/.test(u.pathname));
+  return caches.open(KARTE_CACHE).then(c => c.match(req.url).then(m => {
+    const netz = fetch(req).then(r => { if (merken && (r.ok || r.type === "opaque")) c.put(req.url, r.clone()); return r; });
+    if (m) { if (merken) e.waitUntil(netz.catch(() => {})); return m; }
+    return netz;
+  })); }
 self.addEventListener("fetch", e => {
+  { const k = new URL(e.request.url); if (e.request.method === "GET" && KARTE_HOST.test(k.hostname)) { e.respondWith(karteHolen(e)); return; } }
   { const u = new URL(e.request.url); if (e.request.method === "GET" && u.origin === location.origin && u.pathname.startsWith("/bilder/") && !u.pathname.endsWith(".json")) { e.respondWith(bildHolen(e.request, decodeURIComponent(u.pathname))); return; } }
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(fetch(new Request(e.request, {cache: "no-cache"})).then(r => { const copy = r.clone(); if (r.ok) caches.open(CACHE).then(c => c.put(e.request, copy)); return r; })

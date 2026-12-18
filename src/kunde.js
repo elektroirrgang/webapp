@@ -140,6 +140,7 @@ const KA_STD={radius:800,max:12,abstand:90,pin:""};
 function kaCfg(){ const r=DB.einstellungen&&DB.einstellungen.get("karte"), o=r&&!r.deleted?r:{}, A=o.arten||{};
   const rang=(Array.isArray(o.rang)?o.rang.filter(k=>POI_ART[k]):[]).concat(POI_RANG_STD.filter(k=>!(o.rang||[]).includes(k)));
   return {radius:+o.radius||KA_STD.radius,max:+o.max||KA_STD.max,abstand:o.abstand!=null?+o.abstand:KA_STD.abstand,pin:o.pin||"",rang,
+    weit:o.weit!=null?+o.weit:10000,off:o.off!==false,offR:+o.offR||1000,
     an:k=>A[k]&&A[k].an!=null?A[k].an!==false:!KA_AUS_STD.includes(k),farbe:k=>(A[k]&&A[k].farbe)||POI_ART[k][1],
     icon:k=>(A[k]&&A[k].icon&&KA_ICONS[A[k].icon])||POI_ART[k][2]}; }
 const POI_RANG=POI_RANG_STD;
@@ -147,7 +148,7 @@ const POI_RANG=POI_RANG_STD;
    META.poi aus älteren Fassungen kann solche leeren Antworten enthalten → einmalig verworfen (poi2). */
 async function kartePoiHolen(g){ const C=kaCfg(), key=g.lat.toFixed(4)+","+g.lon.toFixed(4)+"|"+C.radius+"|3"+(C.an("parking")?"p":""); if(META.poi) delete META.poi; META.poi2=META.poi2||{}; const alt=META.poi2[key];
   /* Overpass-Treffer 30 Tage; Ersatzquellen (vollständig nicht sicher) nur 1 Tag; nichts gefunden 1 Stunde */
-  if(alt&&Date.now()-alt.t<(!alt.L.length?1/24:alt.q==="ov"?30:1)*864e5) return kaFiltern(alt.L,g,C);
+  if(alt&&Date.now()-alt.t<(!alt.L.length?1/24:alt.q==="ov"?30:1)*864e5){ KARTE.alle=alt.L; KARTE.alleT=alt.t; return kaFiltern(alt.L,g,C); }
   const um=`(around:${C.radius},${g.lat},${g.lon})`, q=`[out:json][timeout:15];(nwr${um}["shop"~"^(supermarket|doityourself)$"];nwr${um}["amenity"~"^(place_of_worship|fuel|charging_station|school|pharmacy|townhall|hospital|bank|fire_station${C.an("parking")?"|parking":""})$"];nwr${um}["railway"="station"];);out center 80;`;
   /* Overpass-Server sind oft ausgelastet (Okt. 2026: alle vier zeitweise ohne Antwort): alle gleichzeitig fragen, die erste brauchbare Antwort zählt (max. 10 s).
      Klappt keiner, ersatzweise Nominatim (je Art eine Suche im Kartenausschnitt, eine pro Sekunde laut Nutzungsregeln). */
@@ -165,7 +166,7 @@ async function kartePoiHolen(g){ const C=kaCfg(), key=g.lat.toFixed(4)+","+g.lon
     return POI_ART[art]&&lat?{art,lat,lon,n:String(t.name||t.brand||POI_ART[art][0]).slice(0,28)}:null; }).filter(Boolean);
   /* gemerkt werden alle Treffer (bis 80) – Auswahl, Reihenfolge, Höchstzahl und Abstand erst beim Anzeigen, damit Einstellungen sofort wirken */
   L=L.filter(x=>d(x,g)>25).slice(0,80).map(x=>({art:x.art,lat:x.lat,lon:x.lon,n:x.n})); const W=L;
-  META.poi2[key]={t:Date.now(),L:W,q:quelle}; KARTE.poiQ=quelle; const ks=Object.keys(META.poi2); if(ks.length>60) delete META.poi2[ks[0]]; metaSave(); return kaFiltern(W,g,C); }
+  META.poi2[key]={t:Date.now(),L:W,q:quelle}; KARTE.poiQ=quelle; KARTE.alle=W; KARTE.alleT=Date.now(); const ks=Object.keys(META.poi2); if(ks.length>60) delete META.poi2[ks[0]]; metaSave(); return kaFiltern(W,g,C); }
 function kaFiltern(L,g,C){ const d=(a,b)=>Math.hypot((a.lat-b.lat)*111000,(a.lon-b.lon)*111000*Math.cos(a.lat*Math.PI/180));
   const S=L.filter(x=>POI_ART[x.art]&&C.an(x.art)).map(x=>Object.assign({},x,{d:d(x,g)})).sort((a,b)=>C.rang.indexOf(a.art)-C.rang.indexOf(b.art)||a.d-b.d);
   const W=[]; for(const x of S){ if(W.length>=C.max) break; if(C.abstand&&W.some(y=>d(x,y)<C.abstand)) continue; W.push(x); } return W; }
@@ -193,7 +194,8 @@ async function kartePoi(g,a){ (KARTE.poi||[]).forEach(m=>m.remove()); KARTE.poi=
     d.addEventListener("click",e=>{ e.stopPropagation(); const an=!d.classList.contains("zeig"); document.querySelectorAll(".kd-poi.zeig").forEach(x=>x.classList.remove("zeig")); d.classList.toggle("zeig",an); });
     d.innerHTML=`<i style="--poi:${f}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${pfad}"/></svg></i><span>${esc(x.n)}</span>`;
     return new maplibregl.Marker({element:d,anchor:"left",offset:[-13,0]}).setLngLat([x.lon,x.lat]).addTo(KARTE.map); });
-  if(KARTE.mk){ const p=KARTE.mk.getElement(); p.parentNode&&p.parentNode.appendChild(p); } }
+  if(KARTE.mk){ const p=KARTE.mk.getElement(); p.parentNode&&p.parentNode.appendChild(p); }
+  if(typeof nahFuellen==="function") nahFuellen(g,a); if(typeof karteOffline==="function") setTimeout(()=>karteOffline(g),2500); }
 function karteVorlagePoiAus(){ try{ const st=KARTE.map.getStyle(); (st&&st.layers||[]).forEach(l=>{ if(/^poi/.test(l.id)) KARTE.map.setLayoutProperty(l.id,"visibility","none"); }); }catch(e){} }
 const karteGrenze=c=>{ const f=Math.max(1,kaCfg().radius/800); return [[c[0]-.022*f,c[1]-.014*f],[c[0]+.022*f,c[1]+.014*f]]; };
 async function karteLaden(a){
@@ -242,7 +244,7 @@ async function karteLaden(a){
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{ const el=document.getElementById("kdKarte"); if(el) karteLaden(el.dataset.a); });
 
 /* Seitenkopf der Kundenansicht: Eckdaten und Karte nebeneinander (ab 900 px), darunter einspaltig */
-const kdOben=(r,kind,ss)=>`<div class="kd-oben">${infoKarte(r,kind)}${typeof parkKarte==="function"?parkKarte(r,kind):""}${karteView(r,ss||[])}</div>`;
+const kdOben=(r,kind,ss)=>`<div class="kd-oben">${infoKarte(r,kind)}${typeof parkKarte==="function"?parkKarte(r,kind):""}${karteView(r,ss||[])}<div class="kd-nah kd-nah-k" id="kdNah" hidden></div></div>`;
 /* Abschnittskopf mit rundem Plus rechts – wie in der Übersicht */
 /* Kunde/Standort: kein ⋮ – Bearbeiten steht als Schnellaktion in der Kontaktkarte, Löschen im Bearbeiten-Fenster */
 function kdKopfKnopf(){ const b=document.getElementById("menuBtn"); if(b&&typeof VIEW_KIND!=="undefined"&&VIEW_KIND[nav.v]) b.hidden=true; }
@@ -464,7 +466,7 @@ const kbAktiv=a=>kbHandy()&&(a==="bibliothek"||a==="produkte")?"kunden":a;
 /* ===== Einstellungen „Karte beim Kunden“ (Entwickler) – 05.11.2026 ===== */
 const KA_FARBEN=["#C8102E","#C62828","#D84315","#E65100","#F9A825","#2E7D32","#00838F","#1565C0","#3949AB","#7B1FA2","#6D4C41","#455A64","#37474F","#000000"];
 function kaSpeichern(f){ const neu=!DB.einstellungen.has("karte"), r=DB.einstellungen.get("karte")||{id:"karte"}; f(r); r.deleted=false; saveRec("einstellungen",r,neu); }
-function karteEinstView(){ const C=kaCfg(), r=DB.einstellungen.get("karte")||{};
+function karteEinstView(){ const C=kaCfg(), r=DB.einstellungen.get("karte")||{}; setTimeout(kaOffInfo,0);
   const seg3=(act,v,L,fmt)=>`<div class="knx-seg">${L.map(x=>`<button type="button" data-act="${act}" data-v="${x}" aria-pressed="${+v===x}">${fmt(x)}</button>`).join("")}</div>`;
   return `<div class="narrow ka-einst">
     <p class="meta" style="margin:0 4px 16px">Gilt für die Karte auf jeder Kunden- und Standortseite, in allen Apps und für alle Mitarbeiter.</p>
@@ -473,6 +475,13 @@ function karteEinstView(){ const C=kaCfg(), r=DB.einstellungen.get("karte")||{};
     <div class="lbl" style="margin-top:12px">Höchstens so viele Punkte</div>${seg3("kaMax",C.max,[6,12,20,30],x=>String(x))}
     <div class="lbl" style="margin-top:12px">Mindestabstand zwischen Punkten</div>${seg3("kaAbst",C.abstand,[0,50,90,150],x=>x?`${x} m`:"aus")}
     <p class="meta" style="margin:8px 4px 0">Größerer Umkreis findet mehr, die Karte zoomt dafür weiter heraus. Der Mindestabstand verhindert, dass Punkte übereinanderliegen.</p>
+    <div class="lbl" style="margin-top:16px">Weite Suche für Wichtiges</div>${seg3("kaWeit",C.weit,[0,5000,10000,20000],x=>x?`${x/1000} km`:"aus")}
+    <p class="meta" style="margin:8px 4px 0">Krankenhaus, E-Ladesäule, Tankstelle und Baumarkt werden zusätzlich bis so weit gesucht – je Art das Nächste. Steht unter „In der Nähe“.</p>
+    <div class="sec-lbl" style="margin-top:22px">Offline</div>
+    <div class="lbl">Kartenbilder rund um den Kunden speichern</div><div class="knx-seg">${[["1","an"],["0","aus"]].map(([v,x])=>`<button type="button" data-act="kaOff" data-v="${v}" aria-pressed="${(C.off?"1":"0")===v}">${x}</button>`).join("")}</div>
+    ${C.off?`<div class="lbl" style="margin-top:12px">Umkreis offline</div>${seg3("kaOffR",C.offR,[500,1000,2000],x=>x<1000?`${x} m`:`${x/1000} km`)}`:""}
+    <p class="meta" style="margin:8px 4px 0" id="kaOffInfo">Beim Öffnen eines Kunden werden Straßenkarte und Luftbild im Umkreis still im Hintergrund gespeichert (rund 1–3 MB je Kunde bei 1 km). Die Anhaltspunkte selbst sind immer gespeichert.</p>
+    <div class="kx-knoepfe" style="margin-top:10px"><button type="button" class="btn-tonal" data-act="kaOffWeg">Offline-Karten löschen</button></div>
     <div class="sec-row" style="margin-top:22px"><div class="sec-lbl">Anhaltspunkte</div></div>
     <p class="meta" style="margin:0 4px 8px">Reihenfolge = was zuerst gezeigt wird, wenn es mehr Treffer als erlaubt gibt. Antippen für Farbe, Symbol und an/aus.</p>
     <div class="ka-liste">${C.rang.map((k,i)=>{ const [t]=POI_ART[k], pfad=C.icon(k), an=C.an(k);
@@ -489,8 +498,12 @@ function kaArtDlg(k){ const C=kaCfg(), [t]=POI_ART[k], pfad=C.icon(k), akt=((DB.
     <div class="lbl" style="margin-top:14px">Symbol</div><div class="ka-icons">${Object.entries(KA_ICONS).map(([n,pf])=>`<button type="button" class="ka-ic" data-act="kaIcon" data-k="${k}" data-v="${n}" aria-pressed="${pfad===pf}" aria-label="${n}"><svg viewBox="0 0 24 24"><path d="${pf}"/></svg></button>`).join("")}</div>
     <div class="ka-vorschau"><span class="kd-poi zeig"><i style="--poi:${C.farbe(k)}"><svg viewBox="0 0 24 24"><path d="${pfad}"/></svg></i><span>${esc(t)}</span></span></div>`,
     `<button class="btn-text" data-act="kaArtStd" data-k="${k}">Standard</button><span style="flex:1"></span><button class="btn-text" data-act="cancel">Fertig</button>`); }
-document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="ka"]'); if(!b||!["kaRad","kaMax","kaAbst","kaArt","kaAuf","kaAb","kaPin","kaStd","kaNeu","kaAn","kaFarbe","kaArtStd","kaIcon","kaPinNeu","kaFarbeNeu"].includes(b.dataset.act)) return; e.stopPropagation();
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="ka"]'); if(!b||!["kaWeit","kaOff","kaOffR","kaOffWeg","kaRad","kaMax","kaAbst","kaArt","kaAuf","kaAb","kaPin","kaStd","kaNeu","kaAn","kaFarbe","kaArtStd","kaIcon","kaPinNeu","kaFarbeNeu"].includes(b.dataset.act)) return; e.stopPropagation();
   const a=b.dataset.act, v=b.dataset.v, k=b.dataset.k, y=scrollY, neu=()=>{ render(); scrollTo(0,y); };
+  if(a==="kaWeit"){ kaSpeichern(r=>r.weit=+v); META.poiW={}; metaSave(); neu(); return; }
+  if(a==="kaOff"){ kaSpeichern(r=>r.off=v==="1"); neu(); return; }
+  if(a==="kaOffR"){ kaSpeichern(r=>r.offR=+v); neu(); return; }
+  if(a==="kaOffWeg"){ (window.caches?caches.delete(KOFF_CACHE):Promise.resolve()).then(()=>{ META.kOff={}; metaSave(); toast("Offline-Karten gelöscht"); kaOffInfo(); }); return; }
   if(a==="kaRad"){ kaSpeichern(r=>r.radius=+v); neu(); return; }
   if(a==="kaMax"){ kaSpeichern(r=>r.max=+v); neu(); return; }
   if(a==="kaAbst"){ kaSpeichern(r=>r.abstand=+v); neu(); return; }
@@ -837,7 +850,7 @@ function kdSeiteIOS(r,kind,block,ss){ const T=kind==="kunden"?telefoneVon(r):(r.
     <div class="kdi-akt">${akt}</div>
     ${kind==="kunden"&&typeof kvErinKarte==="function"?kvErinKarte(r):""}
     ${kontakt?`<p class="sup ios-k">Kontakt</p><div class="ios-grp">${kontakt}</div>`:""}
-    ${!adr&&kdArt(r)==="kontakt"?"":`<p class="sup ios-k">Adresse</p><div class="ios-grp kdi-adr">${adr?`<div class="kdi-map">${karteView(r,ss)}<a class="kdi-map-auf" href="${esc(route||mapsHref(adr))}" target="_blank" rel="noopener" aria-label="In Karten öffnen"></a></div>`:""}${adr?`<a class="ios-r kdi-z" href="${esc(mapsHref(adr))}" target="_blank" rel="noopener"><span class="ios-pn"><b>${esc(adr)}</b></span>${chev}</a>`:`<div class="ios-r"><span class="ios-pn"><b class="leer">Keine Adresse hinterlegt</b></span></div>`}${park?`<div class="kdi-park">${park}</div>`:""}</div>`}
+    ${!adr&&kdArt(r)==="kontakt"?"":`<p class="sup ios-k">Adresse</p><div class="ios-grp kdi-adr">${adr?`<div class="kdi-map">${karteView(r,ss)}${kdBlattIOS()?`<button type="button" class="kdi-map-auf" data-act="nahAuf" aria-label="Umgebung zeigen"></button>`:`<a class="kdi-map-auf" href="${esc(route||mapsHref(adr))}" target="_blank" rel="noopener" aria-label="In Karten öffnen"></a>`}</div>`:""}${adr?`<a class="ios-r kdi-z" href="${esc(mapsHref(adr))}" target="_blank" rel="noopener"><span class="ios-pn"><b>${esc(adr)}</b></span>${chev}</a>`:`<div class="ios-r"><span class="ios-pn"><b class="leer">Keine Adresse hinterlegt</b></span></div>`}${adr?`<div class="kd-nah" id="kdNah" hidden></div>`:""}${park?`<div class="kdi-park">${park}</div>`:""}</div>`}
     ${kdKontakteIOS(kind,r)}
     <p class="sup ios-k">Bereiche</p><div class="ios-grp">${ber}</div>
     ${r.notiz||kdDarf(r)?`<p class="sup ios-k">Notiz</p><div class="ios-grp kdi-notiz"${kdDarf(r)?` role="button" tabindex="0" data-act="kdNotiz" data-kind="${kind}" data-id="${id}"`:""}>${r.notiz?`<p>${esc(r.notiz)}</p>`:`<p class="leer">Notiz hinzufügen – z. B. Schlüssel, Zufahrt, Besonderheiten</p>`}</div>${r.notiz&&(r.notizVon||r.updatedBy)?`<p class="sup ios-fuss">${esc(persKurz((r.notizVon||r.updatedBy).mail,(r.notizVon||r.updatedBy).name))} · ${esc(wann(r.notizAt||r.updated))}</p>`:""}`:""}
@@ -944,3 +957,97 @@ function kdFirmaSeed(){ try{ if(typeof DB==="undefined"||!DB.kunden||DB.kunden.h
     telefone:[{art:"Zentrale",nr:"+49 2291 4878"},{art:"Fax",nr:"+49 2291 800718"}],mail:"info@elektro-irrgang.de",web:"elektro-irrgang.de",logo:"../brand/firma-avatar.png",
     notiz:"Unsere eigene Firma – für Prüfungen und Arbeiten im eigenen Betrieb und zum Testen. Hat keine Kundennummer."},true);
   r.created=r.updated=1; if(typeof dbPut==="function") dbPut("kunden",r); META.kdFirma=1; if(typeof metaSave==="function") metaSave(); }catch(e){ console.warn("Eigene Firma",e); } }
+
+/* ===== Umgebung beim Kunden (Max 18.12.2026) =====
+   „In der Nähe“: alle gemerkten Anhaltspunkte nach Gruppen mit Entfernung – zugeklappt unter der Karte; am iPhone als Blatt mit großer Karte.
+   Wichtiges (Krankenhaus, E-Ladesäule, Baumarkt, Tankstelle) wird zusätzlich weiter weg gesucht (Einstellung „Weite Suche“), je Art das Nächste.
+   Alles liegt im Gerät (META.poi2 / META.poiW) und geht damit auch ohne Netz. */
+const NAH_GRUPPEN=[["Tanken und Laden",["fuel","charging_station"]],["Einkaufen",["supermarket","doityourself"]],["Notfall",["pharmacy","hospital","fire_station"]],["Sonstiges",["station","townhall","bank","school","place_of_worship","parking"]]];
+const NAH_WEIT=["hospital","charging_station","doityourself","fuel"];
+const nahDist=(a,b)=>Math.hypot((a.lat-b.lat)*111000,(a.lon-b.lon)*111000*Math.cos(a.lat*Math.PI/180));
+const nahM=d=>d<1000?`${Math.max(10,Math.round(d/10)*10)} m`:`${(d/1000).toFixed(d<10000?1:0).replace(".",",")} km`;
+async function kartePoiWeit(g){ const C=kaCfg(); if(!C.weit) return []; const key=g.lat.toFixed(3)+","+g.lon.toFixed(3)+"|"+C.weit; META.poiW=META.poiW||{}; const alt=META.poiW[key];
+  if(alt&&Date.now()-alt.t<(alt.L.length?30:1/24)*864e5) return alt.L;
+  if(!navigator.onLine) return alt?alt.L:[];
+  const um=`(around:${C.weit},${g.lat},${g.lon})`, q=`[out:json][timeout:20];(nwr${um}["amenity"~"^(hospital|charging_station|fuel)$"];nwr${um}["shop"="doityourself"];);out center 400;`;
+  const SRV=["https://overpass-api.de/api/interpreter","https://overpass.private.coffee/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
+  const j=await new Promise(ok=>{ let offen=SRV.length; SRV.forEach(u=>{ const ab=new AbortController(), t=setTimeout(()=>ab.abort(),15000);
+    fetch(u,{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"},signal:ab.signal}).then(r=>r.ok?r.json():null)
+      .then(x=>{ clearTimeout(t); if(x&&Array.isArray(x.elements)&&!(x.remark&&/error|timeout/i.test(x.remark))) ok(x); else if(!--offen) ok(null); }).catch(()=>{ if(!--offen) ok(null); }); }); });
+  if(!j) return alt?alt.L:[];
+  const L=[]; NAH_WEIT.forEach(art=>{ (j.elements||[]).map(e=>{ const t=e.tags||{}, a=t.shop==="doityourself"?"doityourself":t.amenity, lat=e.lat||(e.center&&e.center.lat), lon=e.lon||(e.center&&e.center.lon);
+      if(a!==art||!lat) return null; if(art==="hospital"&&t.emergency==="no") return null;
+      return {art,lat,lon,n:String(t.name||t.brand||t.operator||POI_ART[art][0]).slice(0,40),x:art==="hospital"&&t.emergency==="yes"?"Notaufnahme":art==="charging_station"&&t["socket:type2_combo"]?"Schnelllader":""}; }).filter(Boolean)
+    .sort((a,b)=>nahDist(a,g)-nahDist(b,g)).slice(0,art==="hospital"?2:1).forEach(x=>L.push(x)); });
+  META.poiW[key]={t:Date.now(),L}; const ks=Object.keys(META.poiW); if(ks.length>60) delete META.poiW[ks[0]]; metaSave(); return L; }
+function nahListe(g){ const C=kaCfg(), alle=(KARTE.alle||[]).filter(x=>POI_ART[x.art]&&C.an(x.art)), W=(KARTE.weitL||[]).filter(x=>POI_ART[x.art]&&C.an(x.art));
+  const L=alle.map(x=>Object.assign({},x,{d:nahDist(x,g)}));
+  W.forEach(x=>{ const d=nahDist(x,g); if(!L.some(y=>y.art===x.art&&nahDist(x,y)<60)) L.push(Object.assign({},x,{d,weit:d>C.radius})); });
+  /* je Art höchstens 3, nach Entfernung; Namen doppelt (z. B. Kirche als Gebäude und Gelände) nur einmal */
+  const R=[]; L.sort((a,b)=>a.d-b.d).forEach(x=>{ if(R.filter(y=>y.art===x.art).length>=3) return; if(R.some(y=>y.art===x.art&&y.n===x.n)) return; R.push(x); }); return R; }
+const nahIc=(x,C)=>`<span class="nah-ic" style="background:${C.farbe(x.art)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${C.icon(x.art)}"/></svg></span>`;
+const nahRoute=x=>/iPad|iPhone|Macintosh/.test(navigator.userAgent)?`https://maps.apple.com/?daddr=${x.lat},${x.lon}`:`https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lon}`;
+function nahListeHtml(L){ const C=kaCfg(); return NAH_GRUPPEN.map(([t,A])=>{ const G=L.filter(x=>A.includes(x.art)); if(!G.length) return "";
+  return `<p class="sup ios-k nah-k">${t}</p><div class="ios-grp nah-g">${G.map(x=>`<div class="nah-z" role="button" tabindex="0" data-act="nahZeig" data-i="${L.indexOf(x)}">${nahIc(x,C)}<span class="nah-t"><b>${esc(x.n)}</b><small>${esc([POI_ART[x.art][0],x.x].filter(Boolean).join(" · "))}</small></span><span class="nah-d">${nahM(x.d)}</span><a class="nah-route" href="${nahRoute(x)}" target="_blank" rel="noopener" aria-label="Route zu ${esc(x.n)}" title="Route">${icon("route")}</a></div>`).join("")}</div>`; }).join(""); }
+const NAH={g:null,L:[],a:""};
+async function nahFuellen(g,a){ NAH.g=g; NAH.a=a; if(!KARTE.weitA||KARTE.weitA!==a){ KARTE.weitA=a; KARTE.weitL=[]; kartePoiWeit(g).then(W=>{ if(NAH.a!==a) return; KARTE.weitL=W; nahZeichnen(); }).catch(()=>{}); } nahZeichnen(); }
+function nahZeichnen(){ const el=document.getElementById("kdNah"); if(!el||!NAH.g) return; const L=nahListe(NAH.g); NAH.L=L; if(!L.length){ el.hidden=true; return; }
+  const wichtig=["fuel","pharmacy","hospital","supermarket"].map(k=>L.find(x=>x.art===k)).filter(Boolean).slice(0,2).map(x=>`${POI_ART[x.art][0]} ${nahM(x.d)}`).join(" · ");
+  const offen=el.classList.contains("offen"), ios=kdBlattIOS();
+  el.hidden=false; el.innerHTML=`<button type="button" class="nah-kopf" data-act="nahAuf" aria-expanded="${offen}"><span class="nah-kic">${icon("ort")}</span><span class="nah-t"><b>In der Nähe</b><small>${esc(L.length+" Orte"+(wichtig?" · "+wichtig:""))}</small></span><span class="nah-ch${ios?"":" auf"}">${icon("chev")}</span></button>${ios?"":`<div class="nah-l"${offen?"":" hidden"}>${nahListeHtml(L)}<p class="sup nah-fuss">${nahStand()}</p></div>`}`; }
+const nahStand=()=>KARTE.alleT?`Gespeichert am ${new Date(KARTE.alleT).toLocaleDateString("de-DE")} – geht auch ohne Netz`:"";
+/* iPhone: Blatt mit großer Karte (alle Punkte, auch die weiter weg) und der Liste darunter */
+const NAHB={map:null,mk:[]};
+function nahBlatt(){ if(!NAH.g) return; const L=NAH.L.length?NAH.L:nahListe(NAH.g);
+  dialog("In der Nähe",`<div class="nah-b"><div class="nah-map bl-kein-zug" id="nahMap"></div><div class="nah-bl">${nahListeHtml(L)}<p class="sup nah-fuss">${nahStand()}</p></div></div>`,"",{blatt:true});
+  const d=document.getElementById("dlg"); if(d) d.classList.add("bl-voll");
+  karteLib().then(()=>{ const el=document.getElementById("nahMap"); if(!el) return; if(NAHB.map){ try{ NAHB.map.remove(); }catch(e){} NAHB.map=null; }
+    const g=NAH.g, c=[g.lon,g.lat], C=kaCfg();
+    const m=NAHB.map=new maplibregl.Map({container:el,style:karteStil(kDunkel()?"satellit":"liberty"),center:c,zoom:14.6,minZoom:9,maxZoom:18.5,dragRotate:false,pitchWithRotate:false,touchPitch:false,attributionControl:false,fadeDuration:0});
+    m.touchZoomRotate.disableRotation(); m.addControl(new maplibregl.AttributionControl({compact:true}),"bottom-right"); m.on("styledata",()=>{ try{ (m.getStyle().layers||[]).forEach(l=>{ if(/^poi/.test(l.id)) m.setLayoutProperty(l.id,"visibility","none"); }); }catch(e){} });
+    NAHB.mk=L.map((x,i)=>{ const p=document.createElement("div"); p.className="kd-poi"; p.dataset.i=i; p.innerHTML=`<i style="--poi:${C.farbe(x.art)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${C.icon(x.art)}"/></svg></i><span>${esc(x.n)}</span>`;
+      p.addEventListener("click",e=>{ e.stopPropagation(); nahMarkieren(i,false); }); return new maplibregl.Marker({element:p,anchor:"left",offset:[-13,0]}).setLngLat([x.lon,x.lat]).addTo(m); });
+    const pin=document.createElement("div"); pin.className="kd-pin"; if(C.pin) pin.style.setProperty("--pin",C.pin); new maplibregl.Marker({element:pin,anchor:"bottom"}).setLngLat(c).addTo(m);
+    /* alles Nahe im Blick; die weit entfernten erst beim Antippen */
+    const N=L.filter(x=>!x.weit); if(N.length){ const b=new maplibregl.LngLatBounds(c,c); N.forEach(x=>b.extend([x.lon,x.lat])); m.fitBounds(b,{padding:{top:40,bottom:30,left:30,right:110},maxZoom:16,duration:0}); }
+    new MutationObserver((_,o)=>{ if(!document.getElementById("nahMap")){ o.disconnect(); try{ m.remove(); }catch(e){} if(NAHB.map===m) NAHB.map=null; } }).observe(document.body,{childList:true,subtree:true});
+  }).catch(()=>{ const el=document.getElementById("nahMap"); if(el) el.innerHTML=`<span class="kd-lade">${icon("ort")}<span>Karte gerade nicht erreichbar</span></span>`; }); }
+function nahMarkieren(i,fliegen){ const x=NAH.L[i]; if(!x) return;
+  document.querySelectorAll(".kd-poi.zeig").forEach(p=>p.classList.remove("zeig")); document.querySelectorAll(".nah-z.an").forEach(z=>z.classList.remove("an"));
+  const mk=NAHB.mk[i]; if(mk){ mk.getElement().classList.add("zeig"); if(fliegen&&NAHB.map){ const g=NAH.g, b=new maplibregl.LngLatBounds([g.lon,g.lat],[g.lon,g.lat]); b.extend([x.lon,x.lat]); NAHB.map.fitBounds(b,{padding:{top:50,bottom:40,left:40,right:130},maxZoom:16.5,duration:600}); } }
+  const z=document.querySelector(`#dlg .nah-z[data-i="${i}"]`); if(z){ z.classList.add("an"); if(!fliegen) z.scrollIntoView({block:"nearest",behavior:"smooth"}); } }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="nahAuf"],[data-act="nahZeig"]'); if(!b||e.target.closest(".nah-route")) return; e.stopPropagation(); e.preventDefault();
+  if(b.dataset.act==="nahAuf"){ if(kdBlattIOS()){ nahBlatt(); return; } const el=document.getElementById("kdNah"); if(!el) return; const an=!el.classList.contains("offen"); el.classList.toggle("offen",an); nahZeichnen(); return; }
+  const i=+b.dataset.i, x=NAH.L[i]; if(!x) return;
+  if(b.closest("#dlg")){ nahMarkieren(i,true); document.getElementById("nahMap")?.scrollIntoView({block:"nearest",behavior:"smooth"}); return; }
+  /* aufgeklappt unter der Karte: auf der kleinen Karte zeigen (nur Nahes – Weites liegt außerhalb der Karte, dann gleich die Route) */
+  if(x.weit||!KARTE.map){ window.open(nahRoute(x),"_blank","noopener"); return; }
+  const p=(KARTE.poi||[]).find(m=>{ const ll=m.getLngLat(); return Math.abs(ll.lat-x.lat)<1e-6&&Math.abs(ll.lng-x.lon)<1e-6; });
+  document.querySelectorAll(".kd-poi.zeig").forEach(q=>q.classList.remove("zeig")); if(p) p.getElement().classList.add("zeig");
+  KARTE.map.easeTo({center:[x.lon,x.lat],duration:500}); document.getElementById("kdKarte")?.scrollIntoView({block:"nearest",behavior:"smooth"}); },true);
+
+/* ===== Karte offline (Max 18.12.2026): Kartenbilder rund um den Kunden vorladen ===== 
+   Die App legt die Kacheln (Straßenkarte und Luftbild, Zoom 14–17) im Zwischenspeicher „irrgang-karte“ ab; der Service Worker liefert sie von dort,
+   auch ohne Netz. Je Ort einmal in 60 Tagen, nur mit Netz, still im Hintergrund. Umkreis: Einstellungen › Karte beim Kunden. */
+const KOFF_CACHE="irrgang-karte";
+const koTile=(lat,lon,z)=>{ const n=2**z, x=Math.floor((lon+180)/360*n), r=lat*Math.PI/180, y=Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n); return [x,y]; };
+async function koVorlagen(){ if(KARTE.koT) return KARTE.koT; const T=["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"];
+  try{ const st=await (await fetch("https://tiles.openfreemap.org/styles/liberty")).json(); for(const s of Object.values(st.sources||{})){ if(s.type!=="vector") continue;
+      if(s.tiles) T.push(...s.tiles); else if(s.url){ const tj=await (await fetch(s.url)).json(); if(tj.tiles) T.push(...tj.tiles); } } }catch(e){}
+  return KARTE.koT=T; }
+async function karteOffline(g){ try{ const C=kaCfg(); if(!C.off||!navigator.onLine||!window.caches||!g) return;
+  if(KARTE.koLauf) return; KARTE.koLauf=1; const T=await koVorlagen();
+  /* Kartenstand gehört zum Schlüssel: erscheint eine neue Kartenfassung, wird neu geladen */
+  const key=g.lat.toFixed(3)+","+g.lon.toFixed(3)+"|"+C.offR+"|"+((T[1]||"").split("/")[4]||""); META.kOff=META.kOff||{}; if(META.kOff[key]&&Date.now()-META.kOff[key].t<60*864e5) return;
+  const dy=C.offR/111000, dx=C.offR/(111000*Math.cos(g.lat*Math.PI/180)), U=[];
+  for(let z=14;z<=17;z++){ const [x0,y0]=koTile(g.lat+dy,g.lon-dx,z), [x1,y1]=koTile(g.lat-dy,g.lon+dx,z);
+    for(let x=x0;x<=x1;x++) for(let y=y0;y<=y1;y++) T.forEach(t=>U.push(t.replace("{z}",z).replace("{x}",x).replace("{y}",y))); }
+  const c=await caches.open(KOFF_CACHE); let i=0, n=0, bytes=0;
+  const lauf=async()=>{ while(i<U.length){ const u=U[i++]; try{ if(await c.match(u)){ n++; continue; } const r=await fetch(u,{mode:"cors"}); if(r.ok){ const b=await r.clone().arrayBuffer(); bytes+=b.byteLength; await c.put(u,r); n++; } }catch(e){} } };
+  await Promise.all([lauf(),lauf(),lauf(),lauf()]);
+  META.kOff[key]={t:Date.now(),n,b:bytes}; const ks=Object.keys(META.kOff); if(ks.length>150) delete META.kOff[ks[0]]; metaSave();
+  }catch(e){ console.warn("Karte offline:",e); } finally{ KARTE.koLauf=0; } }
+async function karteOfflineGroesse(){ try{ const c=await caches.open(KOFF_CACHE), K=await c.keys(); return {n:K.length,orte:Object.keys(META.kOff||{}).length,mb:Object.values(META.kOff||{}).reduce((s,x)=>s+(x.b||0),0)/1048576}; }catch(e){ return {n:0,orte:0,mb:0}; } }
+
+function kaOffInfo(){ const el=document.getElementById("kaOffInfo"); if(!el) return; karteOfflineGroesse().then(s=>{ if(!document.getElementById("kaOffInfo")) return;
+  el.textContent=(s.orte?`Auf diesem Gerät gespeichert: ${s.orte} ${s.orte===1?"Ort":"Orte"}, ${s.mb.toFixed(1).replace(".",",")} MB. `:"Auf diesem Gerät noch nichts gespeichert. ")+"Beim Öffnen eines Kunden werden Straßenkarte und Luftbild im Umkreis still im Hintergrund gespeichert. Die Anhaltspunkte selbst sind immer gespeichert."; }); }
