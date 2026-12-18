@@ -546,8 +546,9 @@ function pdBlS0(){ const R=pdBerReihe();
 function pdBlSort(b){ blattSeite(PD_SORTIMENT[b]||b,()=>{ const L=pdAlle({bereich:b});
   const such=`<div class="search pdbl-such">${icon("search")}<input type="search" class="pdbl-q" data-ber="${esc(b)}" placeholder="In ${esc(PD_SORTIMENT[b]||b)} suchen" autocomplete="off"></div>`;
   if(!PD_GR_K[b]){ PD_BL_H=""; return `<div class="pdbl" data-ber="${esc(b)}">${such}<div class="pdbl-res">${pdBlKacheln(L)}</div></div>`; }
-  const G=new Map(); L.forEach(p=>{ const g=pdObergruppe(p,b)||"Sonstiges"; G.set(g,(G.get(g)||0)+1); });
-  return `<div class="pdbl">${such}<div class="pdbl-res"><div class="fg1 ios-form"><p class="sup ios-k">Gruppen</p><div class="ev-gr">${[...G].sort((x,y)=>y[1]-x[1]).map(([g,n])=>`<div class="vh-r" data-act="pdBlGr" data-ber="${esc(b)}" data-g="${esc(g)}" role="button" tabindex="0"><span class="vh-t"><b>${esc(g)}</b></span><span class="vh-z">${n.toLocaleString("de-DE")}</span>${icon("chev")}</div>`).join("")}</div></div></div></div>`; }); }
+  const G=new Map(); L.forEach(p=>{ const g=pdObergruppe(p,b)||"Sonstiges"; if(!G.has(g)) G.set(g,[]); G.get(g).push(p); });   /* Gruppen als Kacheln mit Beispielbild (Max 18.12.2026: wie bei den Wallboxen) */
+  return `<div class="pdbl">${such}<div class="pdbl-res"><p class="sup ios-k pdbl-hk">Gruppen</p><div class="pdbl-kgrid">${[...G].sort((x,y)=>y[1].length-x[1].length).map(([g,X])=>{ const bsp=X.find(p=>p.bild||p.gkDatei)||X[0];
+    return `<button type="button" class="pdbl-k" data-act="pdBlGr" data-ber="${esc(b)}" data-g="${esc(g)}"><span class="pdbl-kb pd-bild">${pdBild(bsp)}</span><span class="pdbl-kt"><b>${esc(g)}</b><small>${X.length.toLocaleString("de-DE")} Produkte</small></span></button>`; }).join("")}</div></div></div>`;}); }
 function pdBlListe(L,ohneHuelle){ const h=L.length?`<div class="list pd-l pdbl-l">${L.slice(0,200).map(p=>pdZeile(p)).join("")}</div>${L.length>200?`<p class="meta">Die ersten 200 von ${L.length.toLocaleString("de-DE")} – mit der Suche eingrenzen.</p>`:""}`:`<p class="meta">Nichts gefunden.</p>`;
   return ohneHuelle?h:`<div class="pdbl">${h}</div>`; }
 /* Produkte eines Sortiments im Blatt (Max 18.12.2026: „nicht nach Hersteller sortierbar, Bilder katastrophal“):

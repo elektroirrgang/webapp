@@ -7,6 +7,7 @@ PFLICHT bei JEDER Auslieferung (tools/build.py bricht sonst ab): oben eine Zeile
 - Nach größeren Umbauten über mehrere Versionen: eine zusammenfassende Zeile, keine Einzelschritte.
 Keine Entwickler-Details (Dateinamen, Funktionsnamen). Format: `- Version · Datum · Titel | Erklärung in ein, zwei Sätzen` (Erklärung erscheint beim Antippen)
 
+- 1.97.654 · 18.12.2026 · Behoben: Blatt ließ sich seitlich wischen | Blätter lassen sich nicht mehr nach links und rechts verschieben. Verteilerbau, KNX und Material zeigen ihre Gruppen jetzt als Kacheln mit Bild.
 - 1.97.653 · 18.12.2026 · Produkte im Blatt übersichtlicher | Im Sortiment stehen die Produkte jetzt als Kacheln mit großem Bild, nach Hersteller geordnet. Oben lassen sich die Hersteller antippen, um nur deren Produkte zu sehen.
 - 1.97.652 · 18.12.2026 · Sortimente mit großen Bildern | Im Produkte-Blatt stehen die Sortimente jetzt als große Kacheln, zwei pro Reihe.
 - 1.97.651 · 18.12.2026 · Produkte bleiben im Blatt | Im Produkte-Blatt geht es jetzt im Blatt weiter: Sortiment, Gruppe und Produkt schieben sich von rechts hinein, oben links führt der Pfeil zurück. Im Sortiment gibt es eine eigene Suche.

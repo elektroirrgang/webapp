@@ -1360,6 +1360,8 @@ html:has(#dlg.blatt:not([hidden]))::after,html:has(#dlg.blatt:not([hidden])) #sb
 .bl-seite.bl-rein{animation:blRein .26s cubic-bezier(.2,.8,.2,1)}.bl-seite.bl-zurueck{animation:blZurueck .24s cubic-bezier(.2,.8,.2,1)}
 #dlg>.bl-zurk{display:flex;align-items:center;gap:4px;margin:0 16px 4px;padding:0 8px 0 2px}
 #dlg>.bl-zurk .ic{width:20px;height:20px}
+/* Blatt lässt sich nie seitlich verschieben (Max 18.12.2026: „ich kann nach links und rechts wischen“) – wischbare Reihen scrollen in sich */
+#dlg.blatt>.db{overflow-x:hidden!important}
 
 /* Farbwähler für alle Apps (src/farbwahl.js) – wie bei Claude, Flächen und Ring statt Rahmen, passt sich Hell/Dunkel an */
 #fwBg{position:fixed;inset:0;z-index:2147483610}
@@ -5810,7 +5812,7 @@ body.bb-in .bib-ios .bb-pfad{display:none!important}
 .pdbl-bnt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.pdbl-bnt b{font-size:17px}.pdbl-bnt small{font-size:13px;color:var(--on-sv);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pdbl-bnn{font-size:13px;color:var(--on-sv)}.pdbl-bn>.ic{width:20px;height:20px;color:var(--on-sv);opacity:.6;flex:none}
 .pdbl-such{margin:0 0 14px}
-.pdbl-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -20px 4px;padding:0 20px 2px}.pdbl-chips::-webkit-scrollbar{display:none}.pdbl-chips .chip{flex:none}
+.pdbl-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 4px;padding:0 16px 2px}.pdbl-chips::-webkit-scrollbar{display:none}.pdbl-chips .chip{flex:none}
 .pdbl-hk{margin:18px 6px 8px!important}
 .pdbl-grid{grid-template-columns:1fr 1fr!important;gap:10px}
 .pdbl-grid .ktile{background:var(--blatt-grp,var(--sc))}

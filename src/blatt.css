@@ -53,3 +53,5 @@ html:has(#dlg.blatt:not([hidden]))::after,html:has(#dlg.blatt:not([hidden])) #sb
 .bl-seite.bl-rein{animation:blRein .26s cubic-bezier(.2,.8,.2,1)}.bl-seite.bl-zurueck{animation:blZurueck .24s cubic-bezier(.2,.8,.2,1)}
 #dlg>.bl-zurk{display:flex;align-items:center;gap:4px;margin:0 16px 4px;padding:0 8px 0 2px}
 #dlg>.bl-zurk .ic{width:20px;height:20px}
+/* Blatt lässt sich nie seitlich verschieben (Max 18.12.2026: „ich kann nach links und rechts wischen“) – wischbare Reihen scrollen in sich */
+#dlg.blatt>.db{overflow-x:hidden!important}
