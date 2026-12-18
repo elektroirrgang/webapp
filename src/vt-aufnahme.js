@@ -23,14 +23,18 @@ const AW_NAMEN={hv:["HV","Zählerschrank","HV Keller","HV Hausanschlussraum"],uv
 const AW_NETZ=[["TN-C-S | 230/400 V","TN-C-S","am häufigsten im Haus"],["TN-S | 230/400 V","TN-S","getrennter N und PE ab Einspeisung"],["TT | 230/400 V","TT","eigener Erder, meist auf dem Land"],["","Weiß ich nicht","später eintragen"]];
 
 /* ---------- Rahmen ---------- */
+let AW_BL_ST=0;
 function awRahmen({titel,unter,schritt,schritte,frage,hinweis,inhalt,fuss}){
-  $("#dlg").classList.remove("breit","blatt","bl-nur","bl-fit","bl-voll","ios-auto","tast"); ["top","bottom","height","max-height","transform"].forEach(k=>$("#dlg").style.removeProperty(k)); $("#dlg").classList.add("aw");   /* Reste eines vorigen Blatts weg */
-  /* iPhone (Max 18.12.2026): als Irrgang-Blatt – Griff, rundes X links (ab Schritt 2 Zurück-Pfeil), Titel mittig */
-  const iosB=typeof IOS_BLATT!=="undefined"&&IOS_BLATT&&innerWidth<744; $("#dlg").classList.toggle("aw-ios",!!iosB);
-  if(iosB) $("#dlg").innerHTML=`<div class="aw-kopf aw-bk"><span class="aw-griff"></span><button type="button" class="aw-rund" data-act="${schritt>0?"awZur":"awZu"}" aria-label="${schritt>0?"Zurück":"Schließen"}">${icon(schritt>0?"back":"close")}</button>
-      <div class="aw-tt"><b>${esc(titel)}</b>${unter||schritte?`<small>${esc([unter,schritte>1?`Schritt ${Math.min(schritt+1,schritte)} von ${schritte}`:""].filter(Boolean).join(" · "))}</small>`:""}</div><span></span></div>
-    <div class="aw-inhalt">${frage?`<h2 class="aw-frage">${esc(frage)}</h2>`:""}${hinweis?`<p class="aw-hinweis">${esc(hinweis)}</p>`:""}${inhalt}</div>
-    ${fuss?`<div class="aw-fuss">${fuss}</div>`:""}`; else
+  /* iPhone (Max 18.12.2026): das echte Irrgang-Blatt (blatt.js) – kein eigenes Blatt. Erster Schritt öffnet es (X links), jeder weitere
+     Schritt schiebt sich im selben Blatt rein, links wird das X zum Zurück-Pfeil (zurück = voriger Schritt des Assistenten). */
+  if(typeof IOS_BLATT!=="undefined"&&IOS_BLATT&&innerWidth<744&&typeof blattStart==="function"){
+    const html=`<div class="aw-blinh"><i class="ios-haupt" hidden></i>${unter||schritte?`<p class="aw-bl-unter">${esc([unter,schritte>1?`Schritt ${Math.min(schritt+1,schritte)} von ${schritte}`:""].filter(Boolean).join(" · "))}</p>`:""}${frage?`<h2 class="aw-frage">${esc(frage)}</h2>`:""}${hinweis?`<p class="aw-hinweis">${esc(hinweis)}</p>`:""}${inhalt}${fuss?`<div class="aw-fuss aw-bl-fuss">${fuss}</div>`:""}</div>`, f=()=>html;
+    const d=$("#dlg"), offen=d&&!d.hidden&&d.classList.contains("aw-bl-an")&&blattStapelAn(), st=+schritt||0;
+    if(!offen){ d.classList.remove("aw","aw-ios"); blattStart(titel,f); $("#dlg").classList.add("aw-bl-an"); }
+    else { const r=st>(AW_BL_ST||0)?1:st<(AW_BL_ST||0)?-1:0; BL_ST[BL_ST.length-1]={titel,f}; blattZeigen(r); }
+    AW_BL_ST=st; const x=$("#dlg .bl-kopf .bl-x"); if(x&&st>0){ x.dataset.act="awZur"; x.setAttribute("aria-label","Zurück"); x.innerHTML=icon("back"); x.classList.add("bl-zur"); }
+    return; }
+  $("#dlg").classList.remove("breit","blatt","bl-nur","bl-fit","bl-voll","ios-auto","tast"); ["top","bottom","height","max-height","transform"].forEach(k=>$("#dlg").style.removeProperty(k)); $("#dlg").classList.add("aw"); $("#dlg").classList.remove("aw-bl-an","aw-ios");   /* Reste eines vorigen Blatts weg */
   $("#dlg").innerHTML=`<div class="aw-kopf"><button type="button" class="icon-btn aw-zur" data-act="awZur" aria-label="Zurück">${icon("back")}</button>
       <div class="aw-tt"><b>${esc(titel)}</b>${unter||schritte?`<small>${esc([unter,schritte>1?`Schritt ${Math.min(schritt+1,schritte)} von ${schritte}`:""].filter(Boolean).join(" · "))}</small>`:""}</div><button type="button" class="icon-btn" data-act="awZu" aria-label="Schließen">${icon("close")}</button></div>
     <div class="aw-inhalt">${frage?`<h2 class="aw-frage">${esc(frage)}</h2>`:""}${hinweis?`<p class="aw-hinweis">${esc(hinweis)}</p>`:""}${inhalt}</div>

@@ -5952,15 +5952,10 @@ body.ev-schwebt-an #app{padding-bottom:160px!important}
 .aw-rb{width:40px;height:40px;display:grid;place-items:center;flex:none}
 .aw-rb .aw-svg{width:36px;height:36px}.aw-rb .ic{width:22px;height:22px;color:var(--on-sv)}
 .aw-rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.aw-rt b{font-size:16px;font-weight:600}.aw-rt small{font-size:13px;color:var(--on-sv)}
-/* Verteiler-Assistent am iPhone als Irrgang-Blatt (Max 18.12.2026) */
-.dlg.aw.aw-ios{top:calc(env(safe-area-inset-top,0px) + 28px)!important;bottom:0;left:0;right:0;height:auto!important;max-height:none!important;border-radius:28px 28px 0 0!important;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);box-shadow:0 -8px 30px rgba(0,0,0,.3);animation:awBlatt .34s cubic-bezier(.32,.72,0,1)}
-@keyframes awBlatt{from{transform:translateY(100%)}}
-.dlg.aw.aw-ios .aw-bk{position:relative;display:grid!important;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:22px 16px 8px!important}
-.dlg.aw.aw-ios .aw-griff{position:absolute;left:50%;top:7px;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:color-mix(in srgb,var(--on-surface) 22%,transparent)}
-.dlg.aw.aw-ios .aw-rund{width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;padding:0;background:color-mix(in srgb,var(--on-surface) 9%,transparent);color:var(--on-surface);cursor:pointer}
-.dlg.aw.aw-ios .aw-rund .ic{width:22px;height:22px}
-.dlg.aw.aw-ios .aw-tt{text-align:center;min-width:0}.dlg.aw.aw-ios .aw-tt b{display:block;font-size:17px;font-weight:600}.dlg.aw.aw-ios .aw-tt small{display:block;font-size:12px;color:var(--on-sv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dlg.aw.aw-ios .aw-inhalt{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
+/* Verteiler-Assistent am iPhone im Irrgang-Blatt (Max 18.12.2026): nur der Inhalt, das Blatt selbst kommt aus blatt.js */
+.aw-bl-unter{margin:0 2px 6px!important;font-size:13px;color:var(--on-sv);text-align:center}
+.aw-blinh .aw-frage{font-size:22px;margin:6px 0 4px}
+.aw-bl-fuss{position:static;margin:16px -16px 0;padding:8px 16px 0;background:none}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
