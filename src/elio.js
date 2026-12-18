@@ -3332,7 +3332,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(a==="keyback"){ elioKeyBack(); return; }
     if(a==="callend"){ elioCallEnd(); return; }
     if(a==="vtauf"&&!elioVtLokal()&&/\/(uebersicht|elio)\//.test(location.pathname)){ const u=`../echeck/#vt=${encodeURIComponent(t.dataset.g)}~${encodeURIComponent(t.dataset.id)}`;
-      if(typeof DESK!=="undefined"&&DESK.matches) window.open(u,"_blank","noopener"); else location.href=u; return; }
+      if(typeof DESK!=="undefined"&&DESK.matches) window.open(u,"_blank","noopener"); else if(typeof appSprung==="function") appSprung(u); else location.href=u; return; }
     if(a==="vtauf"){ elioZu(); if(typeof vtOeffnen==="function") vtOeffnen(t.dataset.g,t.dataset.id); else if(typeof go==="function") go({v:"vt",g:t.dataset.g,id:t.dataset.id}); return; }
     if(a==="quelle"){ if(POP&&elioHbOeffnen(t.dataset.id,t.dataset.buch)) return; elioLeser(t.dataset.id,t.dataset.buch); return; }   /* Normen jetzt auch in Elio lesen – Elio bleibt offen (Max 16.12.2026) */
     if(a==="leserzu"){ elioLeserZu(); return; }

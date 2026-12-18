@@ -7,6 +7,7 @@ PFLICHT bei JEDER Auslieferung (tools/build.py bricht sonst ab): oben eine Zeile
 - Nach größeren Umbauten über mehrere Versionen: eine zusammenfassende Zeile, keine Einzelschritte.
 Keine Entwickler-Details (Dateinamen, Funktionsnamen). Format: `- Version · Datum · Titel | Erklärung in ein, zwei Sätzen` (Erklärung erscheint beim Antippen)
 
+- 1.97.638 · 18.12.2026 · Andere Apps öffnen in der App | Am iPhone öffnen sich Gebäudetechnik, EVSE und Baustelle aus der App heraus jetzt im selben Fenster statt in Safari – mit denselben Daten und derselben Anmeldung. So findet z. B. der Scanner zugeordnete Aufkleber auch dort. Der Pfeil oben links führt zurück.
 - 1.97.637 · 18.12.2026 · Behoben: Symbole unter „Zuletzt gescannt“ | Auch die Symbole in der Liste „Zuletzt gescannt“ und beim gefundenen Aufkleber sind jetzt hell auf dem roten Kreis.
 - 1.97.636 · 18.12.2026 · Behoben: Scanner am iPhone | Die Symbole bei „Foto“ und „Code eintippen“ haben wieder die richtigen Farben, und über „Foto“ steht keine überzählige Trennlinie mehr.
 - 1.97.635 · 18.12.2026 · Blätter etwas tiefer | Blätter am iPhone beginnen oben rund 3 mm tiefer, wie bei Apple.

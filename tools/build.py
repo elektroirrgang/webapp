@@ -163,7 +163,7 @@ def baue(quelle, ziel, icon):
     html = html.replace("/*BLATT*/", (root / "src/blatt.js").read_text(encoding="utf-8"))
     html = html.replace("/*FELDER*/", (root / "src/blatt.css").read_text(encoding="utf-8") + "\n" + (root / "src/farbwahl.css").read_text(encoding="utf-8") + "\n" + (root / "src/datumwahl.css").read_text(encoding="utf-8") + "\n" + (root / "src/felder.css").read_text(encoding="utf-8") + "\n" + (root / "src/geraetekatalog.css").read_text(encoding="utf-8") + "\n" + (root / "src/plaene.css").read_text(encoding="utf-8") + "\n" + (root / "src/hydraulik.css").read_text(encoding="utf-8") + "\n" + (root / "src/produkte.css").read_text(encoding="utf-8") + ("\n" + (root / "src/dateisymbole.css").read_text(encoding="utf-8") if quelle == "src/start.html" else ""))
     html = html.replace("/*KOPF*/", (root / "src/kopf.js").read_text(encoding="utf-8").replace("/*BILDER*/{}", json.dumps(BILDER, ensure_ascii=False)))
-    html = html.replace("/*PROFIL*/", (root / "src/profil.js").read_text(encoding="utf-8").replace("/*NEU_IN_APP*/[]", json.dumps(_neu_in_app(), ensure_ascii=False)) + "\n" + (root / "src/wuensche.js").read_text(encoding="utf-8"))
+    html = html.replace("/*PROFIL*/", (root / "src/ebene.js").read_text(encoding="utf-8") + "\n" + (root / "src/profil.js").read_text(encoding="utf-8").replace("/*NEU_IN_APP*/[]", json.dumps(_neu_in_app(), ensure_ascii=False)) + "\n" + (root / "src/wuensche.js").read_text(encoding="utf-8"))
     if _neu_in_app():   # „Wie weit sind die Apps?“: Stand = Datum der neuesten Zeile in docs/neu.md
         import re as _re0
         html = _re0.sub(r'const ENTW_STAND="[^"]*";', 'const ENTW_STAND="' + _neu_in_app()[0]["d"] + '";', html)

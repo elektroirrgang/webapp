@@ -75,7 +75,7 @@ async function scFotoLesen(f,jq,info){
 const SC_CAM_LS="sc-kamera";
 /* QR vom ETS-Gerät (KNX „Programmieren zu zweit“) */
 function scKxLink(t){ const m=/[#&]kxk=([\w-]+\.\d{4})/.exec(String(t||"")); if(!m) return false; scZu();
-  if(typeof kxLinkPruefen==="function"){ location.hash="kxk="+m[1]; kxLinkPruefen(); } else location.href="../echeck/#kxk="+m[1]; return true; }
+  if(typeof kxLinkPruefen==="function"){ location.hash="kxk="+m[1]; kxLinkPruefen(); } else appSprung("../echeck/#kxk="+m[1]); return true; }
 function scFoto(){ if(!SC) return; const i=SC.el.querySelector("#scDatei"); if(i){ i.value=""; i.click(); } }
 async function scFotoDa(f){ const cam=SC; if(!cam||!f) return; [0,100,400,1000].forEach(ms=>setTimeout(scLage,ms)); const el=cam.el, hin=t=>{ const h=el.querySelector("#scHin"); if(h) h.textContent=t; };
   const bild=el.querySelector(".sc-bild"); try{ if(bild.src) URL.revokeObjectURL(bild.src); }catch(e){} bild.src=URL.createObjectURL(f); el.classList.add("sc-liest"); hin("Wird gelesen …");
@@ -215,9 +215,9 @@ function scTreffer(c,roh){ if(!SC||SC.pause) return; SC.pause=true; SC.c=c; SC.r
   if(SC.el.classList.contains("sc-pc")) setTimeout(()=>{ const l=SC&&SC.el.querySelector('[data-sc="los"]'); if(l) l.focus(); },30); }
 function scLos(c,T){ const f=SC&&SC.opt.aktion, art=SC&&SC.filter; if(!f) scMerken(c,T); scZu();
   if(f){ f(c); return; }
-  if(T&&T.ic==="wb"&&!SC_EVSE){ location.href=`../evse/#qr=${encodeURIComponent(c)}`; return; }
+  if(T&&T.ic==="wb"&&!SC_EVSE){ appSprung(`../evse/#qr=${encodeURIComponent(c)}`); return; }
   if(typeof qrOeffnen==="function"){ if(typeof qrZu!=="undefined") SC_ART=art==="schrank"?"schrank":"vt"; qrOeffnen(c); return; }
-  location.href=`../echeck/#qr=${encodeURIComponent(c)}${art==="schrank"?"&art=schrank":""}`; }
+  appSprung(`../echeck/#qr=${encodeURIComponent(c)}${art==="schrank"?"&art=schrank":""}`); }
 var SC_ART="vt";
 function scKlick(e){ const b=e.target.closest("[data-sc]"); if(!b||!SC) return; e.stopPropagation(); const a=b.dataset.sc;
   if(a==="zu") scZu();

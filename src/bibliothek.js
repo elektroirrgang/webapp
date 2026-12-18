@@ -334,7 +334,7 @@ function bbAuftraege(){
     neu(b,{art:"auftrag",sym:"baustelle",ort:[kdKat("berichte"),bbFs(b.name||"Baustelle")],titel:b.name||"Baustelle",info:["Baustelle",b.status==="fertig"?"abgeschlossen":"läuft"].join(" · "),ziel:`data-act="bbAuf" data-k="bau" data-id="${esc(b.id)}"`}); }
   return L; }
 function bbAufOeffnen(k,id){
-  const weiter=(app,pfad,t)=>toast(`${t} liegt in der App ${app}`,`${app} öffnen`,()=>{ location.href=pfad; });
+  const weiter=(app,pfad,t)=>toast(`${t} liegt in der App ${app}`,`${app} öffnen`,()=>{ if(typeof appSprung==="function") appSprung(pfad); else location.href=pfad; });
   if(k==="vg"){ const v=DB.vorgaenge&&DB.vorgaenge.get(id); if(!v) return; if(typeof vgOpen==="function") return vgOpen(v); return weiter("Übersicht","../uebersicht/","Der Auftrag"); }
   if(k==="pr"){ if(typeof oeffne==="function"&&typeof EDITOR!=="undefined") return oeffne(id); return weiter("EVSE","../evse/","Die Prüfung"); }
   if(k==="ec"){ const e=DB.echecks&&DB.echecks.get(id); if(e) return go({v:"ec",id,tab:e.status==="fertig"?"abschluss":"auftrag"}); return weiter("Gebäudetechnik","../echeck/","Die Prüfung"); }
