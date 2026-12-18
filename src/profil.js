@@ -675,7 +675,7 @@ const haptikAn=()=>{ try{ return localStorage.getItem("irrgang_haptik")!=="aus";
 const HAP_IOS=/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const HAP_TOUCH=HAP_IOS||matchMedia("(pointer:coarse)").matches;
 /* Stufen: leicht (Umschalter, Reiter, Auswahl) · bestaetigen (Hauptknopf, Haken im Blatt) · warnung (Löschen, rote Knöpfe) */
-const HAP_SEL=[[".li:has(>.schalter),.seg>button,[role=tab]","leicht"],[".bl-ok,.btn-filled:not(.danger)","bestaetigen"],["button.danger,.btn-del","warnung"]];
+const HAP_SEL=[[".li>.schalter,.seg>button,[role=tab]","leicht"],[".bl-ok,.btn-filled:not(.danger)","bestaetigen"],["button.danger,.btn-del","warnung"]];
 const HAP_MUSTER={leicht:8,bestaetigen:14,warnung:[16,60,16,60,16],erfolg:[10,70,10],lang:15};
 let HAP_T=0;
 function haptik(art){ if(!haptikAn()||HAP_IOS||!navigator.vibrate) return; const n=Date.now(); if(n-HAP_T<80) return; HAP_T=n; try{ navigator.vibrate(HAP_MUSTER[art]||8); }catch(e){} }
@@ -685,7 +685,7 @@ if(!HAP_IOS) document.addEventListener("click",e=>{ if(!e.isTrusted||!e.target.c
 /* iPhone/iPad: unsichtbare echte Umschalter über die Knöpfe legen */
 if(HAP_IOS){
   const st=document.createElement("style");
-  st.textContent=".hap-ue{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;opacity:.011!important;z-index:5;cursor:pointer;border-radius:inherit;-webkit-tap-highlight-color:transparent}html.hap-aus .hap-ue{display:none!important}";
+  st.textContent=".hap-ue{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;touch-action:pan-x pan-y;margin:0!important;padding:0!important;opacity:.011!important;z-index:5;cursor:pointer;border-radius:inherit;-webkit-tap-highlight-color:transparent}html.hap-aus .hap-ue{display:none!important}.schalter>.hap-ue{inset:-8px!important;width:calc(100% + 16px)!important;height:calc(100% + 16px)!important}";
   document.head.appendChild(st);
   const alle=HAP_SEL.map(x=>x[0]).join(",");
   const legen=()=>{ document.documentElement.classList.toggle("hap-aus",!haptikAn()); if(!haptikAn()) return;
@@ -695,8 +695,14 @@ if(HAP_IOS){
   let hapRaf=0; const bald=()=>{ if(!hapRaf) hapRaf=requestAnimationFrame(()=>{ hapRaf=0; legen(); }); };
   new MutationObserver(bald).observe(document.documentElement,{childList:true,subtree:true});
   addEventListener("load",bald); bald();
-  /* Klick auf den Umschalter: der Tick ist schon passiert – nicht weiterreichen, sondern den Knopf selbst klicken */
+  /* Nur echtes Tippen zählt (Max 18.12.2026): wer über eine Zeile scrollt, schiebt den unsichtbaren iOS-Umschalter mit – das darf nichts auslösen */
+  const HT={x:0,y:0,weg:false,scroll:false};
+  addEventListener("touchstart",e=>{ const t=e.touches[0]; HT.x=t.clientX; HT.y=t.clientY; HT.weg=false; HT.scroll=false; },{capture:true,passive:true});
+  addEventListener("touchmove",e=>{ const t=e.touches[0]; if(Math.abs(t.clientX-HT.x)>8||Math.abs(t.clientY-HT.y)>8) HT.weg=true; },{capture:true,passive:true});
+  addEventListener("scroll",()=>{ HT.scroll=true; },{capture:true,passive:true});
+  /* Klick auf den Umschalter: der Tick ist schon passiert – nicht weiterreichen, sondern den Knopf selbst klicken (nur bei echtem Tippen) */
   addEventListener("click",e=>{ const i=e.target; if(!i||!i.classList||!i.classList.contains("hap-ue")) return; e.stopImmediatePropagation(); e.stopPropagation();
+    if(HT.weg||HT.scroll) return;
     const h=i.parentElement; if(h&&!h.disabled) setTimeout(()=>h.click(),0); },true);
 }
 /* Zeile in den Einstellungen (Dieses Gerät) – nur auf Geräten mit Touch */
@@ -705,3 +711,6 @@ Object.assign(IC,{einHap:IC.einHap||"M0 15h2V9H0v6zm3 2h2V7H3v10zm19-8v6h2V9h-2z
 document.addEventListener("click",e=>{ const z=e.target.closest&&e.target.closest('[data-act="haptikUm"]'); if(!z) return; e.stopPropagation(); e.preventDefault();
   const an=!haptikAn(); try{ localStorage.setItem("irrgang_haptik",an?"an":"aus"); }catch(_){} const s=z.querySelector(".schalter"); if(s) s.classList.toggle("an",an);
   document.documentElement.classList.toggle("hap-aus",!an); if(an) haptik("leicht"); if(typeof toast==="function") toast(an?"Haptisches Feedback an":"Haptisches Feedback aus"); },true);
+/* Zeilen mit Umschalter (Touch, Max 18.12.2026): nur der Umschalter selbst schaltet – Tippen auf den Text der Zeile tut nichts, wie bei Apple */
+if(HAP_TOUCH) addEventListener("click",e=>{ if(!e.isTrusted||!e.target.closest) return; const li=e.target.closest(".li"); if(!li||!li.querySelector(":scope>.schalter")||e.target.closest(".schalter")) return;
+  e.stopImmediatePropagation(); e.stopPropagation(); e.preventDefault(); },true);
