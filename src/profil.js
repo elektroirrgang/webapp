@@ -367,7 +367,7 @@ document.addEventListener("click",e=>{ const lg=e.target.closest&&e.target.close
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&LST_EDIT) leisteEditZu(); });
 function darstellungZeilen(){ const T=einTop(), st=T.find(x=>x[0]===META.startV)||T[0];
   return einZ("einStartDlg","einStart","Start mit",st?st[1]:"")+einZ("lstDlg","menu","Reihenfolge der Leiste",leisteOrdnen(einTop()).map(d=>d[1]).join(" · "))+einZ("einTextDlg","einTxt","Textgröße",(TXT_GR.find(x=>x[0]===txtGr())||TXT_GR[3])[1]+" · für alle Apps auf diesem Gerät"); }
-function geraetZeilen(mitPush){ return (mitPush&&typeof mlGeraetZeile==="function"&&ME.mail?mlGeraetZeile():"")+einZ("nav:speicher","einSp","Speicher auf diesem Gerät","Belegung anzeigen und aufräumen"); }
+function geraetZeilen(mitPush){ return (mitPush&&typeof mlGeraetZeile==="function"&&ME.mail?mlGeraetZeile():"")+einZ("nav:speicher","einSp","Speicher auf diesem Gerät","Belegung anzeigen und aufräumen")+(typeof haptikZeile==="function"?haptikZeile():""); }
 /* Apps-Liste in den Einstellungen – in allen vier Apps gleich, mit den echten App-Symbolen (Max 02.12.2026: „alle vier Apps gleich“) */
 const APP_LISTE=[["uebersicht","Übersicht","Start, Aufträge, Kunden und Kalender","../uebersicht/","<!--ICON_START-->"],["evse","EVSE","Prüfung von Wallboxen und Ladesäulen","../evse/","<!--ICON_EVSE-->"],
   ["baustelle","Baustelle","Tagesstand, offene Punkte und Material","../baustelle/","<!--ICON_BAU-->"],["echeck","Gebäudetechnik","Installation, Verteiler, Pläne und Netzwerk","../echeck/","<!--ICON_ECHECK-->"]];
@@ -665,3 +665,43 @@ const mitHtml=t=>mitListe(t).map(x=>x.mail?persName(x.mail,x.name):`<span class=
 /* bin ich bei diesem Termin dabei? */
 function mitIch(t){ const ich=String(ME.mail||"").toLowerCase(); if(!t||!ich) return false; if(Array.isArray(t.mitMails)&&t.mitMails.length) return t.mitMails.map(m=>String(m).toLowerCase()).includes(ich);
   const n=String(ME.name||"").trim(), me=persTeam(ich), L=String(t.mit||"").split(/\s*,\s*/); return (!!n&&L.includes(n))||(!!me&&(L.includes(me.name)||(!!me.nameEingetragen&&L.includes(me.nameEingetragen)))); }
+/* ===== Haptisches Feedback (Max 18.12.2026) – alle vier Apps, je Gerät ein-/ausschaltbar (localStorage „irrgang_haptik“) =====
+   iPhone: Apple lässt Web-Apps seit iOS 26.5 nicht mehr per Programm vibrieren. Es tickt nur noch, wenn der Finger selbst einen echten
+   iOS-Umschalter (<input type=checkbox switch>) trifft – getestet von Max am 18.12.2026 (/haptik-test/, iOS 26.5.2: 1–4 ja, alter Trick nein).
+   Darum liegt über wichtigen Knöpfen ein unsichtbarer echter Umschalter (.hap-ue). Sein Klick wird ganz vorne (window, Capture) abgefangen
+   und als normaler Klick an den Knopf weitergegeben – die App sieht nur den Knopf. Auf dem iPhone gibt es dabei nur EINEN Tick pro Tippen.
+   Android/Samsung: navigator.vibrate mit kurzen Mustern je Stufe. PC: nichts. Programm-Ticks (navHaptik) beachten denselben Schalter. */
+const haptikAn=()=>{ try{ return localStorage.getItem("irrgang_haptik")!=="aus"; }catch(e){ return true; } };
+const HAP_IOS=/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const HAP_TOUCH=HAP_IOS||matchMedia("(pointer:coarse)").matches;
+/* Stufen: leicht (Umschalter, Reiter, Auswahl) · bestaetigen (Hauptknopf, Haken im Blatt) · warnung (Löschen, rote Knöpfe) */
+const HAP_SEL=[[".li:has(>.schalter),.seg>button,[role=tab]","leicht"],[".bl-ok,.btn-filled:not(.danger)","bestaetigen"],["button.danger,.btn-del","warnung"]];
+const HAP_MUSTER={leicht:8,bestaetigen:14,warnung:[16,60,16,60,16],erfolg:[10,70,10],lang:15};
+let HAP_T=0;
+function haptik(art){ if(!haptikAn()||HAP_IOS||!navigator.vibrate) return; const n=Date.now(); if(n-HAP_T<80) return; HAP_T=n; try{ navigator.vibrate(HAP_MUSTER[art]||8); }catch(e){} }
+function hapArt(el){ for(const [s,a] of HAP_SEL) if(el.matches(s)) return a; return null; }
+/* Android: bei echtem Tippen die Stufe des Knopfs */
+if(!HAP_IOS) document.addEventListener("click",e=>{ if(!e.isTrusted||!e.target.closest) return; const b=e.target.closest(HAP_SEL.map(x=>x[0]).join(",")); if(b&&!b.disabled) haptik(hapArt(b)); },true);
+/* iPhone/iPad: unsichtbare echte Umschalter über die Knöpfe legen */
+if(HAP_IOS){
+  const st=document.createElement("style");
+  st.textContent=".hap-ue{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;opacity:.011!important;z-index:5;cursor:pointer;border-radius:inherit;-webkit-tap-highlight-color:transparent}html.hap-aus .hap-ue{display:none!important}";
+  document.head.appendChild(st);
+  const alle=HAP_SEL.map(x=>x[0]).join(",");
+  const legen=()=>{ document.documentElement.classList.toggle("hap-aus",!haptikAn()); if(!haptikAn()) return;
+    document.querySelectorAll(alle).forEach(h=>{ if(h.disabled||h.closest(".hap-nie")||h.querySelector(":scope>.hap-ue")) return;
+      if(getComputedStyle(h).position==="static") h.style.position="relative";
+      const i=document.createElement("input"); i.type="checkbox"; i.setAttribute("switch",""); i.className="hap-ue"; i.tabIndex=-1; i.setAttribute("aria-hidden","true"); h.appendChild(i); }); };
+  let hapRaf=0; const bald=()=>{ if(!hapRaf) hapRaf=requestAnimationFrame(()=>{ hapRaf=0; legen(); }); };
+  new MutationObserver(bald).observe(document.documentElement,{childList:true,subtree:true});
+  addEventListener("load",bald); bald();
+  /* Klick auf den Umschalter: der Tick ist schon passiert – nicht weiterreichen, sondern den Knopf selbst klicken */
+  addEventListener("click",e=>{ const i=e.target; if(!i||!i.classList||!i.classList.contains("hap-ue")) return; e.stopImmediatePropagation(); e.stopPropagation();
+    const h=i.parentElement; if(h&&!h.disabled) setTimeout(()=>h.click(),0); },true);
+}
+/* Zeile in den Einstellungen (Dieses Gerät) – nur auf Geräten mit Touch */
+const haptikZeile=()=>HAP_TOUCH?`<div class="li" role="button" tabindex="0" data-act="haptikUm"><span class="av">${icon("einHap")}</span><span class="lt"><span class="h">Haptisches Feedback</span><span class="s">Leichtes Ticken beim Bestätigen, Umschalten und Löschen</span></span><span class="schalter${haptikAn()?" an":""}" aria-hidden="true"><i></i></span></div>`:"";
+Object.assign(IC,{einHap:IC.einHap||"M0 15h2V9H0v6zm3 2h2V7H3v10zm19-8v6h2V9h-2zm-3 8h2V7h-2v10zM16.5 3h-9C6.67 3 6 3.67 6 4.5v15c0 .83.67 1.5 1.5 1.5h9c.83 0 1.5-.67 1.5-1.5v-15c0-.83-.67-1.5-1.5-1.5zM16 19H8V5h8v14z"});
+document.addEventListener("click",e=>{ const z=e.target.closest&&e.target.closest('[data-act="haptikUm"]'); if(!z) return; e.stopPropagation(); e.preventDefault();
+  const an=!haptikAn(); try{ localStorage.setItem("irrgang_haptik",an?"an":"aus"); }catch(_){} const s=z.querySelector(".schalter"); if(s) s.classList.toggle("an",an);
+  document.documentElement.classList.toggle("hap-aus",!an); if(an) haptik("leicht"); if(typeof toast==="function") toast(an?"Haptisches Feedback an":"Haptisches Feedback aus"); },true);
