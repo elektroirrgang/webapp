@@ -1644,7 +1644,7 @@ const IC={filt:"M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z",
   send:"M2.01 21L23 12 2.01 3 2 10l15 2-15 2z",
   back:"M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z",
   folder:"M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z",share:"M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z",swapV:"M16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3 5 6.99h3V14h2V6.99h3L9 3z",swapH:"M6.99 11 3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z",close:"M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z",moreH:"M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z",more:"M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z",
-  add:"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z",
+  add:"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z", remove:"M19 13H5v-2h14v2z",
   doc:"M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z",
   project:"M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z",
   ev:"M19.77 7.23l.01-.01-3.72-3.72L15 4.56l2.11 2.11c-.94.36-1.61 1.26-1.61 2.33 0 1.38 1.12 2.5 2.5 2.5.36 0 .69-.08 1-.21v7.21c0 .55-.45 1-1 1s-1-.45-1-1V14c0-1.1-.9-2-2-2h-1V5c0-1.1-.9-2-2-2H6c-1.1 0-2 .9-2 2v16h10v-7.5h1.5v5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V9c0-.69-.28-1.32-.73-1.77zM18 10c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zM8 18v-4.5H6L10 6v5h2l-4 7z",
@@ -2078,7 +2078,7 @@ function render(){ profilAnwenden(); try{ stSnapSetzen(); }catch(e){}
     if(!canEdit(cur)) body=`<div class="robanner">${icon("lock")}<span>Nur lesen – zum Bearbeiten bitte anmelden.</span></div>`+body;
   }
   if(SY.state==="anmelden"&&!login) body=`<div class="robanner warn">${icon("sync")}<span>Du bist abgemeldet. Änderungen bleiben vorerst nur auf diesem Gerät.</span><button class="btn-text" data-act="relogin">Anmelden</button></div>`+body;
-  document.body.classList.toggle("ev-ios-form",evIos()&&(nav.v==="projekt"||nav.v==="abschluss"));   /* iPhone: Auftrag als graue Gruppen (Max 18.12.2026) */
+  document.body.classList.toggle("ev-ios-form",evIos()&&(nav.v==="projekt"||nav.v==="abschluss")); document.body.classList.toggle("ev-abschl",evIos()&&nav.v==="abschluss");   /* iPhone: Auftrag als graue Gruppen (Max 18.12.2026) */
   app.innerHTML=(WIDE.matches&&!login?seitenKopf(title,sub,fab):"")+body; if(typeof blattStapelAn==="function"&&blattStapelAn()) blattAuffrischen(); if(nav.v!=="saeule") EV_LPB=null; if(document.body.classList.contains("ev-ios-form")) evIosNach(app); backSetzen(); navIndSetzen(); segInd(); kopfEinhaengen();
   $("#topTitle").innerHTML=title?`<span>${esc(title)}</span>${sub?`<small>${esc(String(sub).split(/\s*›\s*/).pop())}</small>`:""}`:"";
   const f=$("#fab"); f.hidden=!fab; document.body.classList.toggle("has-fab",!!fab);
@@ -2186,6 +2186,14 @@ function evIosNach(app){ app.classList.add("evi"); evGruppen(app);
     ersetze("p.geraet",wahl("evGeraet","Messgerät",[p.geraet,p.geraetSn].filter(Boolean).join(" · "))); weg("p.geraetSn");
     ersetze("p.adapter",wahl("evAdapter","Prüfadapter",[p.adapter,p.adapterSn].filter(Boolean).join(" · "))); weg("p.adapterSn");
     app.querySelectorAll(".ev-grp").forEach(g=>{ if(!g.children.length) g.remove(); }); }
+  if(nav.v==="abschluss"){ const a=cur.a, n=+a.fristJ||0;
+    /* Nächste Prüfung: Plus/Minus statt vier Pillen (Max 18.12.2026) */
+    const ch=app.querySelector('[data-act="frist"]')?.closest(".chips");
+    if(ch) ch.outerHTML=`<div class="ev-step"><button type="button" class="ev-step-b" data-act="evFrist" data-d="-1" aria-label="Weniger"${n?"":" disabled"}>${icon("remove")}</button><b>${n?`${n} Jahr${n>1?"e":""}`:"Nicht gewählt"}</b><button type="button" class="ev-step-b" data-act="evFrist" data-d="1" aria-label="Mehr"${n>=4?" disabled":""}>${icon("add")}</button></div>`;
+    /* Noch nicht fertig: graue Gruppe mit Status-Punkt wie die Übersicht der Ladestation */
+    const L=app.querySelector(".offen-k .list");
+    if(L){ const off=umfangS(cur).map(x=>[x,cur.s.indexOf(x)]).filter(([x])=>!fertigS(x));
+      L.outerHTML=`<div class="ev-gr ev-wl">${off.map(([x,si])=>{ const st=saeuleState(x); return `<div class="vh-r" data-act="openS" data-si="${si}" role="button" tabindex="0"><i class="ev-d ${st}"></i><span class="vh-t"><b>${esc(sName(x,si))}</b><span>${esc(RES_TXT[st]||"Offen")}</span></span>${icon("chev")}</div>`; }).join("")}</div>`; } }
   app.querySelectorAll(".sig>.tf").forEach(t=>{ const g=document.createElement("div"); g.className="ev-grp"; t.replaceWith(g); g.appendChild(t); });
   selAlsMenue(app); taWachsen(app); requestAnimationFrame(()=>taWachsen(app)); setTimeout(()=>taWachsen(app),300); }
 function evWahlBlatt(art){ const p=cur.p;
@@ -3807,6 +3815,9 @@ document.addEventListener("click",ev=>{
   case "umfangAlle": cur.a.pdfOhne=[]; scheduleSave(); umfangDlg(); return;
   case "umfangOk": closeOverlays(); { const y=scrollY; render(); scrollTo(0,y); } return;
   case "weiterS": { saveNow(); const v=b.dataset.v; if(v==="abschluss") go({v:"abschluss"}); else if(v==="liste") go({v:"saeulen"}); else if(v.startsWith("lp")) { nav={...nav,st:v}; render(); window.scrollTo(0,0); } else go({v:"saeule",si:+v,st:"geraet"}); return; }
+  case "evFrist": { const n=Math.max(0,Math.min(4,(+cur.a.fristJ||0)+(+b.dataset.d)));
+    if(!n){ delete cur.a.fristJ; cur.a.naechste=""; } else { cur.a.fristJ=String(n); const d=new Date((cur.p.datum||today())+"T12:00:00"); d.setFullYear(d.getFullYear()+n); cur.a.naechste=d.toISOString().slice(0,10); }
+    scheduleSave(); const y=scrollY; render(); scrollTo(0,y); return; }
   case "frist": { const n=b.dataset.v; if(String(cur.a.fristJ)===n){ delete cur.a.fristJ; cur.a.naechste=""; } else { cur.a.fristJ=n; const d=new Date((cur.p.datum||today())+"T12:00:00"); d.setFullYear(d.getFullYear()+(+n)); cur.a.naechste=d.toISOString().slice(0,10); }
     scheduleSave(); const y=scrollY; render(); scrollTo(0,y); return; }
   case "kAbw": cur.a.kAbwesend=!cur.a.kAbwesend; if(cur.a.kAbwesend){ cur.a.sigK=""; } scheduleSave(); { const y=scrollY; render(); scrollTo(0,y); } return;

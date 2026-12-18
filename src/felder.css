@@ -4469,3 +4469,17 @@ body.ev-ios-form #app{padding-bottom:180px!important}
 .fm-apple .fm-b[aria-pressed="true"]{background:rgba(255,255,255,.18);color:#fff}
 .fm-apple .fm-farbe[aria-pressed="true"]{box-shadow:0 0 0 3px #000,0 0 0 5px #fff}
 .fm-apple .fm-farbe:not([aria-pressed="true"]){box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+/* Abschluss am iPhone (Max 18.12.2026): Nächste Prüfung mit Plus/Minus, Unterschriftsfelder im Dunkelmodus gedimmt, PDF-Knopf gleich schmal */
+.ev-step{display:flex;align-items:center;gap:12px}
+.ev-step b{flex:1;text-align:center;font-size:17px;font-weight:600}
+.ev-step-b{width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;padding:0;background:color-mix(in srgb,var(--on-surface) 9%,transparent);color:var(--on-surface);cursor:pointer}
+.ev-step-b:disabled{opacity:.35;cursor:default}
+.ev-step-b .ic{width:22px;height:22px}
+.evi .ev-grp-ctl:has(.ev-step) .sup{padding:10px 2px 0!important}
+:root[data-theme="dark"] .evi button.pad{filter:brightness(.72)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .evi button.pad{filter:brightness(.72)}}
+body.ev-ios-form.ev-abschl .fab:not(.fab-rund){width:56px;padding:0;justify-content:center;gap:0}
+body.ev-ios-form.ev-abschl .fab:not(.fab-rund) span{display:none}
+.evi .card.wide.offen-k{background:transparent!important;padding:0!important;box-shadow:none!important;border:0!important}
+.evi .offen-k>h3{font-size:13px!important;font-weight:500!important;color:var(--on-sv)!important;margin:0 6px 4px!important}
+.evi .offen-k>.sup{margin:0 6px 8px!important}
