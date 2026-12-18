@@ -20,7 +20,7 @@ Du bekommst den bisherigen Entwurf als JSON und eine neue Information (Fotos und
            [{"t":"rcbo","artikel":"","char":"B","in":16,"idn":30,"typ":"A","te":2},{"t":"kl","farbe":"n|pe"},{"t":"ge","geraet":"hauptschalter|uess|schuetz|stromstoss|treppenlicht|klingeltrafo|neozed|zeitschaltuhr|netzteil|sonstiges","artikel":"","pole":3,"te":3}]],
  "reihen_unklar":[{"reihe":3,"grund":"Ob 3-polig oder drei einzelne Automaten, ist nicht sicher zu erkennen"}],
  "kunde_laut_foto":"","adresse_laut_foto":"",
- "antwort":"1–3 kurze Sätze an den Elektriker (du-Form): was du erkannt hast und was noch fehlt oder unsicher ist – keine Aufzählung aller Geräte"}
+ "antwort":"1–3 kurze Sätze an den Elektriker (du-Form): was du erkannt hast und was noch fehlt oder unsicher ist – keine Aufzählung aller Geräte, keine Platznummern (nicht „Platz 25–36“), sondern „Reihe 3, 2. von links“ oder „Reihe 2 rechts“"}
 Regeln:
 - reihen = alle Hutschienen des Verteilerfelds von oben nach unten, jede Reihe über ihre ganze Breite (meist 12 TE): Geräte von links nach rechts, Lücken und Abdeckstreifen als {"t":"leer","te":Anzahl}, komplett leere Reihen als [{"t":"leer","te":12}]. Die TE einer Reihe ergeben zusammen die Reihenbreite. Reihen, die du nicht gesehen hast, erfindest du nicht.
 - Platznummern (Nummernstreifen 1, 2, 3 … unter den Reihen) zählen Teilungseinheiten fortlaufend, 12 je Reihe: 1–12 = Reihe 1, 13–24 = Reihe 2, 25–36 = Reihe 3 usw. Nutze sie, um Reihe und Position jedes Geräts sicher zu bestimmen.
@@ -264,6 +264,12 @@ function veFotoWeiter(a){ if(a==null) return;
 /* Rückfragen zählen (Box-Kopf „Rückfrage 2 von 5“) – Rest grob geschätzt, wächst nur, wenn wirklich neue Fragen entstehen */
 function veRest(){ const A=VE.d.reihen.flat(), off=A.filter(veOffen).length, U=Array.isArray(VE.d.reihen_unklar)?VE.d.reihen_unklar.filter(u=>u&&!(VE.reiheGefragt||[]).includes(+u.reihe)).length:0;
   return U+A.filter(g=>g.unsicher&&!g.gefragt&&g.t!=="leer"&&g.t!=="kl").length+veFiBloecke(VE.d).filter(b=>!b.g.fiOk&&b.K.length).length+(off?(off>3&&!VE.bezSammel?1:Math.min(off,3)):0)+((VE.d.rahmen||{}).name?0:1); }
+/* Wo sitzt ein Gerät – in Worten statt Platznummern (Max 18.12.2026: „25 bis 36, damit kann keiner was anfangen“): „Reihe 2, 4. von links“ */
+function vePos(g){ let r=-1,p=0; (VE.d.reihen||[]).some((R,i)=>{ let n=0; return R.some(x=>{ if(x.t==="leer"||x.t==="kl") return false; n++; if(x===g){ r=i; p=n; return true; } return false; }); }); return [r,p]; }
+function veWo(g){ const [r,p]=vePos(g); return r<0?"":`Reihe ${r+1}, ${p}. von links`; }
+function veWoGrp(K){ const M={}; K.forEach(g=>{ const [r,p]=vePos(g); if(r>=0) (M[r]=M[r]||[]).push(p); });
+  return Object.entries(M).map(([r,P])=>{ const a=Math.min(...P), b=Math.max(...P), alle=(VE.d.reihen[+r]||[]).filter(x=>x.t!=="leer"&&x.t!=="kl").length;
+    return P.length===alle?`ganze Reihe ${+r+1}`:a===b?`Reihe ${+r+1}, ${a}. von links`:`Reihe ${+r+1}, ${a}. bis ${b}. von links`; }).join(" und "); }
 function veNr(){ const tot=Math.max((VE.fragN||0)+veRest(),(VE.fragN||0)+1); VE.fragN=(VE.fragN||0)+1; return `${VE.fragN} von ${tot}`; }
 /* Schritt 2: offene Plätze nacheinander klären */
 function veReiheUnklar(){ const U=Array.isArray(VE.d.reihen_unklar)?VE.d.reihen_unklar:[]; VE.reiheGefragt=VE.reiheGefragt||[];
@@ -276,11 +282,11 @@ function veNaechsteFrage(){
     { let ui=-1,uj=-1; VE.d.reihen.some((r,i)=>r.some((g,j)=>{ if(g.unsicher&&!g.gefragt&&g.t!=="leer"&&g.t!=="kl"){ ui=i; uj=j; return true; } return false; }));
       if(ui>=0){ const g=VE.d.reihen[ui][uj], art=g.t==="rcd"?"FI":g.t==="rcbo"?"FI/LS":g.t==="ge"?"Gerät":"Automat"; VE.frage={ri:ui,pi:uj,unsicher:true}; VE.warte="unsicher";
         const vs=Array.isArray(g.vorschlaege)?g.vorschlaege.slice(0,3):[];
-        veElio(vs.length?`**${g.nr?`Nr. ${g.nr}`:`Reihe ${ui+1}, Platz ${uj+1}`}**: Was für ein Gerät ist das? Ich tippe auf **${vs[0]}**.`:`**${art} ${g.nr?`Nr. ${g.nr}`:`in Reihe ${ui+1}, Platz ${uj+1}`}**: Den Aufdruck kann ich nicht sicher lesen${g.in?` – ich lese ${g.char||""}${g.in}`:""}. Mach bitte ein Foto aus etwa 15 cm, so dass der Aufdruck scharf ist.`,
+        veElio(vs.length?`**${veWo(g)}**: Was für ein Gerät ist das? Ich tippe auf **${vs[0]}**.`:`**${art} in ${veWo(g)}**: Den Aufdruck kann ich nicht sicher lesen${g.in?` – ich lese ${g.char||""}${g.in}`:""}. Mach bitte ein Foto aus etwa 15 cm, so dass der Aufdruck scharf ist.`,
           {kd:veAusschnitt(g)?`<div class="evt-frage">${veAusschnitt(g)}</div>`:null,nr:veNr(),chips:[...vs.map(v=>["geraetart",v,"",v]),["detail",vs.length?"Näher fotografieren":"Foto machen",!vs.length],...(!vs.length&&g.in?[["unsicherok",`Ja, ${g.char||""}${g.in}`]]:[]),["unsicherweg","Später"]]}); veMale(); return; } }
     const fb=veFiBloecke(VE.d).find(b=>!b.g.fiOk&&b.K.length);
     if(fb){ const r=fb.g, nb=veNrBereich(fb.K); VE.fiFrage=r; VE.warte="fi";
-      veElio(`**FI ${r.nr?`Nr. ${r.nr}–${r.nr+3}`:""}** (${r.in||40} A / ${r.idn||30} mA${r.typ?" Typ "+r.typ:""}) – ich ordne ihm ${nb?`**Nr. ${nb}**`:`${fb.K.length} Automaten`} zu (${veGrpText(fb.K)}), also die Automaten ${fb.links?"**davor**":"**danach**"}${r.legende?` – so steht es auch auf der Legende`:""}. Passt das? Schau kurz, wo Kammschiene und Brücken vom FI-Ausgang hingehen.`,
+      veElio(`**FI in ${veWo(r)}** (${r.in||40} A / ${r.idn||30} mA${r.typ?" Typ "+r.typ:""}) – ich ordne ihm die **${fb.K.length} Automaten ${fb.links?"links davor":"rechts danach"}** zu (${veGrpText(fb.K)}; ${veWoGrp(fb.K)})${r.legende?` – so steht es auch auf der Legende`:""}. Passt das? Schau kurz, wo Kammschiene und Brücken vom FI-Ausgang hingehen.`,
         {nr:veNr(),chips:[["fiok","Passt",1],["fiwechsel",fb.links?"Nein, die danach":"Nein, die davor"],["fianders","Anders – sag ich dir"]]}); veMale(); return; }
     { const off=VE.d.reihen.flat().filter(veOffen); if(off.length>3&&!VE.bezSammel){ const nr=veNr(); VE.bezSammel=true; VE.frage=null; VE.warte="bezalle";
         veElio(`**${off.length} Stromkreise** haben keine Bezeichnung${VE.legOk?" – auch nicht auf der Legende":""}. Willst du sie jetzt durchgehen?`,{nr,chips:[["alleunbekannt","Unbekannt lassen",1],["bezdurch","Jetzt durchgehen"],["alleres","Alle Reserve"]]}); veMale(); return; } }
@@ -289,16 +295,16 @@ function veNaechsteFrage(){
       const R=VE.d.reihen[ri]; let bis=pi; while(bis+1<R.length&&veOffen(R[bis+1])) bis++;
       if(bis>pi){ const G=R.slice(pi,bis+1), a=G[0].nr, z=G[G.length-1].nr, w=[...new Set(G.map(g=>g.in?`${g.char||""}${g.in}`:"?"))].join("/");
         VE.frage={ri,pi,bis}; VE.warte="bezgrp";
-        veElio(`**${a&&z?`Nr. ${a}–${z}`:`Reihe ${ri+1}, Platz ${pi+1}–${bis+1}`}**: ${G.length} Automaten ${w} ohne Bezeichnung. Was ist das?`,{nr:veNr(),chips:[["grpres","Alle Reserve",1],["grpeinzeln","Einzeln durchgehen"],["grpunb","Unbekannt lassen"]]}); veMale(); return; } }
+        veElio(`**${veWoGrp(G)}**: ${G.length} Automaten ${w} ohne Bezeichnung. Was ist das?`,{nr:veNr(),chips:[["grpres","Alle Reserve",1],["grpeinzeln","Einzeln durchgehen"],["grpunb","Unbekannt lassen"]]}); veMale(); return; } }
     if(ri>=0){ const g=VE.d.reihen[ri][pi]; VE.frage={ri,pi}; VE.warte="bez";
-      veElio(`Was hängt an **${g.nr?`Nr. ${g.nr}`:`Reihe ${ri+1}, Platz ${pi+1}`}** (${g.t==="rcbo"?"FI/LS ":"Automat "}${g.in?`${g.char||""}${g.in}`:"Wert nicht lesbar"}${+g.pole===3?", 3-polig":""}, Reihe ${ri+1})?${g.bez&&g.unsicher?` Ich hab „${g.bez}“ gelesen, bin mir aber nicht sicher.`:""}`,
+      veElio(`Was hängt an **${veWo(g)}** (${g.t==="rcbo"?"FI/LS ":"Automat "}${g.in?`${g.char||""}${g.in}`:"Wert nicht lesbar"}${+g.pole===3?", 3-polig":""})?${g.bez&&g.unsicher?` Ich hab „${g.bez}“ gelesen, bin mir aber nicht sicher.`:""}`,
         {nr:veNr(),kd:veAusschnitt(g)?`<div class="evt-frage">${veAusschnitt(g)}</div>`:null,chips:[...(g.bez&&g.unsicher?[["bezok",`Ja, „${g.bez.slice(0,18)}“`,1]]:[]),["bez","Reserve","","Reserve"],["unbekannt","Unbekannt lassen"],["alleunbekannt","Rest unbekannt lassen"]]}); veMale(); return; }
     VE.frage=null;
     if(!(VE.d.rahmen||(VE.d.rahmen={})).name){ VE.warte="name"; veElio("Alle Plätze sind geklärt. Wie heißt der Verteiler?",{nr:veNr(),chips:(veRahmen(VE.d).art==="hv"?["HV","Zählerschrank","HV Allgemein"]:["UV EG","UV KG","UV OG","HV"]).map(n=>["name",n,"",n])}); veMale(); return; }
     veSchritt3(); return; }
 }
 function veSchritt2(){ VE.schritt=2; VE.warte=null; VE.fragN=0; if(VE.inElio){ const r=veRest(); veElio(r?`Jetzt gehen wir kurz durch, was ich nicht sicher weiß – ${r===1?"eine Frage":`etwa ${r} Fragen`}.`:"Alles klar, ich hab alles."); veNaechsteFrage(); return; } const z=veZahl(VE.d), uns=VE.d.reihen.flat().filter(g=>g.unsicher&&g.t!=="leer").map(g=>g.nr).filter(Boolean);
-  veElio(`Gut, ich hab **${z.reihen} Reihe${z.reihen===1?"":"n"}** mit ${z.fi} FI und ${z.sk} Automaten – ${veRahmenText(VE.d)}.${z.offen?` ${z.offen===1?"Ein Platz ist":z.offen+" Plätze sind"} noch ohne Bezeichnung – die gehen wir kurz durch.`:""}${uns.length?(VE.inElio?` ${uns.length===1?"Ein Gerät":uns.length+" Geräte"} konnte ich nicht sicher lesen – die schauen wir uns zuerst an.`:` Nicht sicher lesen konnte ich die Werte bei Nr. ${uns.slice(0,8).join(", ")}${uns.length>8?" …":""} – schau in der Zeichnung kurz drüber.`):""} Korrigieren kannst du jederzeit unten, auch per Sprache („tausch Reihe 2 und 3“, „ist Aufputz“, „Geräte sind Schneider“).`,{karte:true});
+  veElio(`Gut, ich hab **${z.reihen} Reihe${z.reihen===1?"":"n"}** mit ${z.fi} FI und ${z.sk} Automaten – ${veRahmenText(VE.d)}.${z.offen?` ${z.offen===1?"Ein Platz ist":z.offen+" Plätze sind"} noch ohne Bezeichnung – die gehen wir kurz durch.`:""}${uns.length?(VE.inElio?` ${uns.length===1?"Ein Gerät":uns.length+" Geräte"} konnte ich nicht sicher lesen – die schauen wir uns zuerst an.`:` ${uns.length===1?"Bei einem Gerät":`Bei ${uns.length} Geräten`} konnte ich die Werte nicht sicher lesen – schau in der Zeichnung kurz drüber.`):""} Korrigieren kannst du jederzeit unten, auch per Sprache („tausch Reihe 2 und 3“, „ist Aufputz“, „Geräte sind Schneider“).`,{karte:true});
   veNaechsteFrage(); }
 
 /* Schritt 3: Kunde */
