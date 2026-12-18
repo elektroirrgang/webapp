@@ -3865,6 +3865,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* Profil, Einstellungen, Benachrichtigungen am Handy (iPhone und Android): Unterseiten ohne Dock – zurück geht über den Pfeil oben */
 @media (max-width:743px){
   html body.ohne-dock nav.navbar{display:none!important}
+  /* Hinweisleiste ohne Dock weiter unten (Max 18.12.2026) – sonst schwebt sie dort, wo sonst das Dock steht */
+  html body.ohne-dock .snackbar{bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}html body.ohne-dock.has-fab .snackbar{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
   html body.ohne-dock.has-nav main{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
   html body.ohne-dock.has-nav .fab{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
   html body.ohne-dock .ve-ein{bottom:0;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
