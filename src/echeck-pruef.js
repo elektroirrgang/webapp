@@ -226,7 +226,7 @@ function ecListeView(art){
       :"Hausinstallationen und Anlagen (DIN VDE 0100-600 / 0105-100): Räume, Verteiler, Stromkreise und Steckdosen anlegen, besichtigen, messen – das Protokoll landet in der Bibliothek."}</p></div></div>`;
   if(art==="anlage"&&!META.anlVt1){ META.anlVt1=1; if(META.f&&META.f["ec_anlage.typ"]==="pruef") delete META.f["ec_anlage.typ"]; metaSave(); }   /* einmalig: alte Wahl „Prüfungen“ zurück auf den neuen Standard Verteiler */
   const seg=art==="anlage"?`<div class="ec-seg" role="group" aria-label="Anzeigen">${[["leg","Verteiler"],["pruef","Prüfungen"]].map(([k,t])=>`<button type="button" data-act="ecSeg" data-v="${k}" aria-pressed="${fW("ec_anlage","typ")===k}">${t}</button>`).join("")}</div>`:"";
-  return h+`${seg}${searchBar(art==="anlage"&&ecInstVt()?"Verteiler, Kunde, Ort":"Ort, Kunde, Prüfer",fKnopf("ec_"+art))}${typeof qrOhneZeile==="function"?qrOhneZeile(art):""}<div id="res">${ecListeInhalt(art)}</div>${art==="netz"?ecRkDefs()+ecKatVorschau():""}</div>`; }
+  return h+`${seg}${searchBar(art==="anlage"&&ecInstVt()?"Verteiler, Kunde, Ort":"Ort, Kunde, Prüfer",fKnopf("ec_"+art))}${art==="anlage"&&typeof kbStartKacheln==="function"?kbStartKacheln():""}${typeof qrOhneZeile==="function"?qrOhneZeile(art):""}<div id="res">${ecListeInhalt(art)}</div>${art==="netz"?ecRkDefs()+ecKatVorschau():""}</div>`; }
 /* Abschnitt in der Kunden-/Standortansicht */
 function ecBeiKunde(kind,r){ const L=ecAlle().filter(p=>kind==="kunden"?p.kundeId===r.id:p.standortId===r.id).sort((a,b)=>String(b.datum||"").localeCompare(String(a.datum||"")));
   const A=L.filter(p=>!p.archiv), Ar=L.filter(p=>p.archiv);

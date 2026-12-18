@@ -451,11 +451,17 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 const kbHandy=()=>typeof DESK!=="undefined"?!DESK.matches:typeof WIDE!=="undefined"&&!WIDE.matches;
 function kbLetzt(v){ try{ if(v) localStorage.setItem("irrgang_kb",v); return localStorage.getItem("irrgang_kb")||"kunden"; }catch(e){ return "kunden"; } }
 /* 1.66.0: „Produkte“ ist ein eigener Reiter – auf dem Handy als drittes Feld oben (Apps ohne Kunden-Reiter: Bibliothek | Produkte) */
-function kbSeg(v,ohneKunden){ if(!kbHandy()) return ""; kbLetzt(v);
+/* Seit 18.12.2026 (Max: „Kontakte, Bibliothek, Produkte in einem Ding ist Arsch“): Apps mit KB_START ziehen Kontakte, Bibliothek und Produkte
+   wieder auseinander – kein Umschalter oben. Was dann nicht mehr in die Leiste passt (KB_START), steht als Kachel auf der Startseite (KB_START_ZIEL). */
+const kbStartL=()=>kbHandy()&&typeof KB_START!=="undefined"?KB_START:null;
+function kbStartKacheln(){ const L=kbStartL(); if(!L) return ""; const T=Object.fromEntries(TOPDEST.map(d=>[d[0],d]));
+  return `<div class="kb-kacheln">${L.filter(k=>T[k]).map(k=>{ const n=typeof KB_START_INFO==="function"?KB_START_INFO(k):""; return `<button type="button" class="kb-k" data-act="nav" data-v="${k}"><span class="kb-ic">${icon(T[k][2])}</span><span class="kb-t"><b>${esc(T[k][1])}</b>${n?`<small>${esc(n)}</small>`:""}</span></button>`; }).join("")}</div>`; }
+const kbIstStart=v=>{ const L=kbStartL(); return !!L&&L.includes(v); };
+function kbSeg(v,ohneKunden){ if(!kbHandy()||kbStartL()) return ""; kbLetzt(v);
   return `<div class="kb-seg" role="group" aria-label="Anzeigen">${[...(ohneKunden?[]:[["kunden","Kontakte"]]),["bibliothek","Bibliothek"],...(typeof produkteView==="function"?[["produkte","Produkte"]]:[])].map(([k,t])=>`<button type="button" data-act="nav" data-v="${k}" aria-pressed="${k===v}">${t}</button>`).join("")}</div>`; }
 /* Leiste: Bibliothek raus, „Kunden“ führt dorthin, wo man zuletzt war, und bleibt markiert */
-const kbLeiste=L=>(L=typeof leisteOrdnen==="function"?leisteOrdnen(L):L,kbHandy()?L.filter(d=>d[0]!=="bibliothek"&&d[0]!=="produkte").map(d=>d[0]==="kunden"?[["bibliothek","produkte"].includes(kbLetzt())?kbLetzt():"kunden",d[1],d[2],"kunden"]:d):L);
-const kbAktiv=a=>kbHandy()&&(a==="bibliothek"||a==="produkte")?"kunden":a;
+const kbLeiste=L=>(L=typeof leisteOrdnen==="function"?leisteOrdnen(L):L,kbStartL()?L.filter(d=>!kbStartL().includes(d[0])):kbHandy()?L.filter(d=>d[0]!=="bibliothek"&&d[0]!=="produkte").map(d=>d[0]==="kunden"?[["bibliothek","produkte"].includes(kbLetzt())?kbLetzt():"kunden",d[1],d[2],"kunden"]:d):L);
+const kbAktiv=a=>kbStartL()?(kbStartL().includes(a)?KB_START_ZIEL:a):kbHandy()&&(a==="bibliothek"||a==="produkte")?"kunden":a;
 
 /* ===== Einstellungen „Karte beim Kunden“ (Entwickler) – 05.11.2026 ===== */
 const KA_FARBEN=["#C8102E","#C62828","#D84315","#E65100","#F9A825","#2E7D32","#00838F","#1565C0","#3949AB","#7B1FA2","#6D4C41","#455A64","#37474F","#000000"];
