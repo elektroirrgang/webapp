@@ -56,11 +56,16 @@
   <p>So macht es die App heute. Auf iOS 26.5 erwarten wir hier nichts – nur zum Vergleich.</p>
   <div class="reihe"><button type="button" class="knopf" id="t5">Antippen</button><span class="zahl" id="z5">0×</span></div></div>
 
+<div class="test"><h2><i>6</i>Schieberegler von Apple</h2>
+  <p>Der eingebaute Regler mit 7 Stufen (wie Textgröße). Ziehen – tickt es beim Einrasten jeder Stufe?</p>
+  <div class="reihe"><input type="range" min="0" max="6" step="1" value="3" id="t6" style="flex:1;accent-color:var(--rot)"><span class="zahl" id="z6">3</span></div></div>
+
 <label id="prog"><input type="checkbox" switch id="progIn"></label>
 <script>
   var n={};
   function zaehl(i){ n[i]=(n[i]||0)+1; document.getElementById("z"+i).textContent=n[i]+"×"; }
   ["t1","t2","t3","t4"].forEach(function(id){ var el=document.getElementById(id); el.addEventListener("change",function(){ zaehl(id.slice(1)); if(id==="t4") document.getElementById("s4").classList.toggle("an",el.checked); }); });
+  document.getElementById("t6").addEventListener("input",function(e){ document.getElementById("z6").textContent=e.target.value; });
   document.getElementById("t5").addEventListener("click",function(){ zaehl("5"); document.getElementById("prog").click(); });
 </script>
 </body>
