@@ -104,7 +104,7 @@ function zsZeichnung(zs,reihen,aktiv,selFeld,opt){
       /* eigene Herstellergrafik (gleicher Stil wie die Feldbilder), sonst die Standard-SLS-Grafik mit Herstellername */
       if(amp&&ger&&ZSZ_SLS_BILD[ger.h]){ const [bn,bw0,bh0]=ZSZ_SLS_BILD[ger.h], sw=84, sh=sw*bh0/bw0, sx=x+slsM[p]-sw/2, sy=fy+(790+off)*fh/(1050+off);
         s+=`<image href="${B}${bn}" x="${k1(sx)}" y="${k1(sy)}" width="${sw}" height="${k1(sh)}"/>`+T(sx+sw/2,sy+sh*.395,amp+"A",{s:30,w:800,f:"#111"})+T(sx+sw/2,sy+sh*.865,"SLS",{s:30,w:800,f:"#111"}); }
-      else if(!amp&&zz&&zz.vs){ /* Bestand (Max 17.12.2026): NEOZED-Vorsicherung statt SLS – drei D02-Elemente nebeneinander */
+      else if(!amp&&zz&&zz.vs&&!(typeof BE!=="undefined"&&BE[f.id])){ /* Bestand (Max 17.12.2026): NEOZED-Vorsicherung statt SLS – drei D02-Elemente nebeneinander */
         const ew=26, eh=96, sx=(n>1?x+(p?190:63):x+FW/2)-ew*1.5, sy=fy+(55+off)*fh/(1050+off);   /* im Bestand sitzt die NEOZED oben auf der freien Hutschiene über dem Zähler, nicht auf der Reihe mit dem Hauptleitungs-Klemmstein (Max 17.12.2026) */
         s+=R(sx+1,sy+2,ew*3,eh,"#000",null,0,3,` fill-opacity=".16" filter="url(#zsWeich)"`);
         for(let i=0;i<3;i++){ const ex=sx+i*ew; s+=R(ex,sy,ew-1,eh,"#E9E9E6","#9A9A9A",1,3)+`<circle cx="${k1(ex+ew/2-.5)}" cy="${k1(sy+eh*.42)}" r="${k1(ew*.36)}" fill="#FAFAF8" stroke="#7A7A7A" stroke-width="1.5"/><circle cx="${k1(ex+ew/2-.5)}" cy="${k1(sy+eh*.42)}" r="${k1(ew*.12)}" fill="#B9B9B9"/>`; }
@@ -137,7 +137,7 @@ function zsZeichnung(zs,reihen,aktiv,selFeld,opt){
     return M; })();
   F.forEach((f,i)=>{ const x=g.fx[i]; let s=feldGrund(x);
     if(f.ab){ s+=zsAbBild(zs,f,x,fy,fh,aktiv,zn,f===eiF,f===ussF)+(BE[f.id]||""); if(f.typ==="z") zn+=Math.min(2,f.n||1); else if(f.typ==="v") nv++; else if(f.typ==="m") nm++; }
-    else if(f.typ==="z") s+=zaehler(f,x);
+    else if(f.typ==="z") s+=zaehler(f,x)+(BE[f.id]||"");   /* Geräte auf der Hutschiene oben im Zählerfeld (NEOZED …, Max 18.12.2026) */
     else if(f.typ==="v"){ const apz=zs.apz&&zs.apz.feldId===f.id?zs.apz.lage:""; const vtN=hoch?"zs-vt-high.png":"zs-vt.png";
       s+=apz?apzFeld(x,apz):ganz(vtN,x); if(BE[f.id]) s+=BE[f.id];
       /* Feldname oben über dem Verteilerteil, „APZ“ dort, wo der APZ wirklich sitzt (unten oder oben) */

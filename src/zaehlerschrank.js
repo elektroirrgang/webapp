@@ -747,8 +747,8 @@ function zsZpReihe(zs,z){ const P=zsReihenPlaetze(zs), f=zs.felder.find(x=>x.id=
   if(!f.ab) return P.findIndex(q=>q.zf&&q.feldId===f.id);
   const zo=zsAbPos(f).find(o=>o.x.t==="z"&&(z.pos||0)>=o.pos&&(z.pos||0)<o.pos+(o.x.n===2?2:1)); let r=-1; P.forEach((q,i)=>{ if(q.feldId===f.id&&zo&&q.mm<zo.y) r=i; }); return r; }
 function zsWsVsZeile(L,z){ const zs=L.zs, i=zs.zp.indexOf(z), ri=zsZpReihe(zs,z), R=legReihen(L), r=ri>=0?R[ri]:null;
-  if(z.vs) return `<button type="button" class="leg-lz" data-act="zsWsVsUm" data-i="${i}" ${L.fertig?"disabled":""}><span>Vorsicherung</span><b>NEOZED D02${z.vs.a?" "+z.vs.a+" A":""} · als Gerät übernehmen</b></button>`;
   const N=r?r.g.map(([e])=>e).filter(e=>/neozed|diazed|\bd0[123]\b/i.test(`${e.bez} ${e.schutz}`)||typeof legIstSicherung==="function"&&legIstSicherung(e)&&e.art==="ge"):[];
+  if(z.vs&&!N.length) return `<button type="button" class="leg-lz" data-act="zsWsVsUm" data-i="${i}" ${L.fertig?"disabled":""}><span>Vorsicherung</span><b>NEOZED D02${z.vs.a?" "+z.vs.a+" A":""} · als Gerät übernehmen</b></button>`;
   return ri<0?"":`<button type="button" class="leg-lz" data-act="zsWsR" data-i="${ri}"><span>Vorsicherung</span><b>${esc(N.length?N.map(e=>e.bez).join(", "):"Keine – auf der Hutschiene einsetzen")}</b></button>`; }
 /* alte Angabe „Vorsicherung NEOZED“ am Zähler → echtes Gerät auf der Schiene über dem Zähler */
 function zsWsVsUm(L,i){ const z=L.zs.zp[i]; if(!z||!z.vs) return; const ri=zsZpReihe(L.zs,z); if(ri<0) return; const a=String(z.vs.a||"");
