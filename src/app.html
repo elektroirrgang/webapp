@@ -1257,7 +1257,7 @@ async function dataLoad(){
   if((META.katSeed||0)<KAT_STAND||(katPd&&META.katPd!==katPd)){ katSeed(); META.katSeed=KAT_STAND; META.katPd=katPd; metaSave(); }
 }
 /* Kontakte (Max 17.12.2026: EDV Achenbach, Hersteller-Support …) liegen bei den Kunden mit art:"kontakt", zählen aber nie als Kunde */
-const live=k=>k==="kontakte"?[...DB.kunden.values()].filter(r=>!r.deleted&&r.art==="kontakt"&&(typeof nurDemoFilter!=="function"||nurDemoFilter("kunden",r))):[...DB[k].values()].filter(r=>!r.deleted&&!(k==="kunden"&&r.art==="kontakt")&&(typeof nurDemoFilter!=="function"||nurDemoFilter(k,r)));
+const live=k=>k==="kontakte"?[...DB.kunden.values()].filter(r=>!r.deleted&&r.art==="kontakt"&&(typeof nurDemoFilter!=="function"||nurDemoFilter("kunden",r))):[...(DB[k]?DB[k].values():[])].filter(r=>!r.deleted&&!(k==="kunden"&&r.art==="kontakt")&&(typeof nurDemoFilter!=="function"||nurDemoFilter(k,r)));
 const who=()=>({name:ME.name||META.profil.name||"",mail:ME.mail||""});
 function stamp(rec,isNew){ const t=Date.now(), w=who(); if(isNew||!rec.created){ rec.created=t; rec.createdBy=w; } rec.updated=t; rec.updatedBy=w; verlaufNotieren(rec,w,t); if(!rec.demo) rec._dirty=true; }
 /* Bearbeitungsprotokoll: je Person ein Eintrag pro Sitzung (neuer Eintrag nach 30 Min. Pause oder wenn jemand anderes dazwischen war) */
@@ -2736,7 +2736,7 @@ async function katFotoAufnehmen(file,t){
   if(!ok) toast("Foto nur bis zum Schließen der App gespeichert – Speicher nicht verfügbar");
 }
 
-function closeOverlays(){ ["#menu","#dlg","#scrim"].forEach(s=>$(s).hidden=true); $("#scrim").classList.remove("dim"); $("#menuBtn").setAttribute("aria-expanded","false"); }
+function closeOverlays(){ if(typeof blatt2Zu==="function") blatt2Zu(); if(typeof blattSperre==="function") blattSperre(false); ["#menu","#dlg","#scrim"].forEach(s=>$(s).hidden=true); $("#scrim").classList.remove("dim"); $("#menuBtn").setAttribute("aria-expanded","false"); }
 function openMenu(){
   $("#menu").style.top=""; $("#menu").style.right=""; $("#menu").style.minWidth=""; $("#menu").style.maxHeight=""; $("#menu").style.overflowY="";
   const it=[], E=EDITOR.includes(nav.v), kind=VIEW_KIND[nav.v];
@@ -2771,8 +2771,11 @@ function dialog(title,body,actions,opt){
   $("#dlg").classList.toggle("breit",!!(opt&&opt.breit)); $("#dlg").innerHTML=`<h2>${esc(title)}</h2><div class="db">${body}</div>${actions?`<div class="da">${actions}</div>`:""}`;
   $("#menu").hidden=true; $("#dlg").hidden=false; $("#scrim").hidden=false; $("#scrim").classList.add("dim");
   $("#dlg").classList.remove("kp-dlg");
-  const f=$("#dlg").querySelector("input:not([type=hidden])"); if(f&&!f.value&&!(f.type==="search"&&matchMedia("(pointer:coarse)").matches)) setTimeout(()=>f.focus(),50);
+  dlgBlatt(opt);
+  const f=$("#dlg").querySelector("input:not([type=hidden])"); if(f&&!f.value&&!$("#dlg").classList.contains("blatt")&&!(f.type==="search"&&matchMedia("(pointer:coarse)").matches)) setTimeout(()=>f.focus(),50);
 }
+const istHandy=()=>innerWidth<744;
+/*BLATT*/
 const confirmDlg=(title,text,label,act)=>dialog(title,esc(text),`<button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text danger" data-act="${act}">${esc(label)}</button>`);
 const formVals=()=>{ const o={}; $("#dlg").querySelectorAll("[data-f]").forEach(e=>o[e.dataset.f]=e.value.trim()); return o; };
 let locForm=null;
