@@ -691,6 +691,8 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     tick(); h._t=setInterval(tick,400); }
   function elioSenden(txt,frei){ txt=String(txt||"").trim(); const bld=ELIO.bilder.slice(), dat=ELIO.dateien.slice();
     if(/^\/ansicht$/i.test(txt)&&!bld.length&&!dat.length){ elioMessAnzeige(); const e=document.getElementById("elio-ein"); if(e){ e.value=""; e.dispatchEvent(new Event("input",{bubbles:true})); } return; }
+    if(elioVtAktiv()){ if(ELIO.denkt||(typeof VE!=="undefined"&&VE&&VE.busy)) return; const ein=document.getElementById("elio-ein"); if(ein){ ein.value=""; ein.dispatchEvent(new Event("input",{bubbles:true})); }
+      ELIO.bilder=[]; elioThumbs(); if(bld.length&&typeof veFotoUrls==="function"){ veFotoUrls(bld,txt); return; } if(txt) veText(txt); return; }
     if((!txt&&!bld.length&&!dat.length)||ELIO.denkt||ELIO.streamt) return;
     if(ELIO._bzZeigen){ ELIO._bzZeigen=false; const o=document.getElementById("elio-bzoben"); if(o) o.innerHTML=""; }
     const vp=frei?null:elioVorpruef(txt+"\n"+dat.map(d=>d&&d.text?String(d.text).slice(0,20000):"").join("\n"));
@@ -1921,8 +1923,9 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     const verb=m.zustimmung&&typeof kiVerbinden==="function"?`<span class="elio-verb" data-elio="verbinden">KI verbinden</span>`:"";
     const akt=m.aktion?`<div class="elio-q"><button class="elio-quelle" data-elio="vtauf" data-g="${esc0(m.aktion.g)}" data-id="${esc0(m.aktion.id)}"><span class="elio-bk">${BOOK}</span><span class="elio-qt"><b>${esc0(m.aktion.t)}</b><small>Zum Öffnen tippen</small></span></button></div>`:"";
     const ausg=(m.ausgaben&&m.ausgaben.length)?`<div class="elio-q elio-ausq">${m.ausgaben.map(id=>elioAusKarte(id)).join("")}</div>`:"";
-    const karten=(m.karten&&m.karten.length)?m.karten.map((k,ki)=>{ if(k.typ==="material"){ if(k.status==="offen"){ elioMatVorbelegen(k); if(!ELIO._matOpt) setTimeout(()=>elioMatOptLaden(),0); } return elioMatKarte(k,mi,ki); } if(k.typ!=="termin") return ""; if(k.status==="offen"){ elioTerminVorbelegen(k); if(!ELIO._kalOpt) setTimeout(()=>elioKalOptLaden(),0); } return elioTerminKarte(k,mi,ki); }).join(""):"";
+    const karten=(m.karten&&m.karten.length)?m.karten.map((k,ki)=>{ if(k.typ==="material"){ if(k.status==="offen"){ elioMatVorbelegen(k); if(!ELIO._matOpt) setTimeout(()=>elioMatOptLaden(),0); } return elioMatKarte(k,mi,ki); } if(k.typ==="vt") return elioVtKarte(k,mi,ki); if(k.typ!=="termin") return ""; if(k.status==="offen"){ elioTerminVorbelegen(k); if(!ELIO._kalOpt) setTimeout(()=>elioKalOptLaden(),0); } return elioTerminKarte(k,mi,ki); }).join(""):"";
     if(m.abgebrochen&&!m.text) return `${schr}<div class="elio-abbr">Abgebrochen</div>`;
+    if(!m.text&&karten&&m.karten&&m.karten[0]&&m.karten[0].typ==="vt") return `${schr}${karten}`;
     return `${schr}<div class="elio-b elio ${m.fehler?"fehler":""}">${m.fehler?elioFett(m.text):elioReich(m.text)}${verb}</div>${karten}${ausg}${akt}${quellen}`;
   }
   function elioBody(){ const el=document.getElementById("elio-body"); if(!el) return; elioFussBeob();
@@ -3118,6 +3121,36 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     ELIO._listening=false; if(ELIO._rec){ try{ELIO._rec.stop();}catch(e){} } elioBandStop(); ELIO.leser=null; ELIO.einst=false; ELIO._cmenu=null; ELIO.draw=false; ELIO.menu=null;
     if(document.documentElement.classList.contains("elio-seite")){ ELIO.offen=false; elioSeiteAn(false); elioMount(); return; }
     if(p)p.classList.remove("auf"); if(b)b.classList.remove("auf"); ELIO.offen=false; elioLock(false); setTimeout(elioMount,230); }
+  /* ===== Verteiler-Aufnahme in Elio (Max 18.12.2026: eine Oberfläche – „Mit Elio aufnehmen“ und Elio direkt landen hier) =====
+     Den Ablauf führt der Aufnahme-Motor der Gebäudetechnik (vt-elio.js, VE): er schreibt seine Nachrichten über diese Brücke in den
+     Elio-Chat. Rückfragen, Knöpfe, Foto mit Rahmen und die fertige Zeichnung erscheinen als Kontextbox (Karte typ "vt"). */
+  function elioVtAktiv(){ return !!(ELIO.vtAuf&&typeof VE!=="undefined"&&VE&&VE.inElio&&ELIO.vtAuf===ELIO.chatId); }
+  window.__elioVt={
+    start(kd){ if(!ELIO.offen) elioAuf(); elioNeu(); ELIO.chatId="c"+Date.now(); ELIO.vtAuf=ELIO.chatId; if(kd) ELIO.bezug={typ:"kunde",id:kd.id,name:kd.name}; try{ elioBezugChipNeu(); }catch(e){} elioBody(); },
+    elio(m){ if(!elioVtAktiv()) return; ELIO.verlauf.forEach(x=>(x.karten||[]).forEach(k=>{ if(k.typ==="vt") k.alt=true; }));
+      const fr=!!(m.kd&&/evt-frage/.test(m.kd));   /* Rückfrage: Frage steht in der Box neben dem Ausschnitt (Skizze Max 18.12.2026) */
+      ELIO.verlauf.push({von:"elio",text:fr?"":(m.text||""),z:Date.now(),karten:[{typ:"vt",chips:m.chips||null,karte:!!m.karte,kd:m.kd||null,scan:m.scan||null,frage:fr?(m.text||""):""}]}); },
+    ich(text,bild){ if(!elioVtAktiv()) return; const v=ELIO.verlauf[ELIO.verlauf.length-1];
+      if(!text&&bild&&v&&v.von==="ich"&&!v.text&&v.bilder){ v.bilder.push(bild); return; }
+      ELIO.verlauf.push({von:"ich",text:text||"",bilder:bild?[bild]:null,z:Date.now()}); },
+    zu(){ try{ elioZu(); }catch(e){} },
+    male(busy){ if(!elioVtAktiv()) return; ELIO.verlauf=ELIO.verlauf.filter(m=>!m.vtLade); if(busy) ELIO.verlauf.push({von:"sys",lade:true,vtLade:true,text:String(busy)});
+      ELIO.denkt=!!busy; try{ elioDenk(!!busy); }catch(e){} elioBody(); elioRunter(); if(!busy) elioSichern(); } };
+  const ELIO_VT_STERN='<svg viewBox="0 0 24 24" class="evt-st" aria-hidden="true"><path d="M12 2l2.6 6.6L21 9l-5 4.4L17.5 21 12 17.3 6.5 21 8 13.4 3 9l6.4-.4z"/></svg>';
+  /* Foto mit groben Rahmen: grün sicher, gelb mit Nummer = unsicher/offen */
+  function elioVtScan(nr){ if(typeof VE==="undefined"||!VE||!VE.fotos) return ""; const u=VE.fotos[nr-1]; if(!u) return ""; let n=0;
+    const R=(VE.d.reihen||[]).flat().filter(g=>g.foto===nr&&Array.isArray(g.box)&&g.box.length===4&&g.t!=="leer").map(g=>{ const b=g.box.map(Number), gelb=g.unsicher&&!g.gefragt;
+      return `<i class="evt-r${gelb?" gelb":""}" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%">${gelb?`<b>${++n}</b>`:""}</i>`; }).join("");
+    const A=(VE.d.reihen||[]).flat().filter(g=>g.t!=="leer"&&g.t!=="kl"), gelbN=A.filter(g=>g.unsicher&&!g.gefragt).length;
+    return `<div class="evt-foto"><img src="${u}" alt="">${R}</div><div class="evt-z">${(VE.d.reihen||[]).length} Reihe${(VE.d.reihen||[]).length===1?"":"n"} · <b>${A.length} Geräte erkannt</b>${gelbN?`, bei <b class="gelb">${gelbN}</b> brauche ich dich`:""}</div>`; }
+  function elioVtKarte(k,mi,ki){ const letzt=!k.alt, chips=letzt&&k.chips&&k.chips.length?k.chips:null;
+    let inhalt=""; if(k.kd) inhalt+=k.frage?k.kd.replace(/<\/div>$/,`<div class="evt-ft">${elioReich(k.frage)}</div></div>`):k.kd;
+    if(letzt&&k.karte&&typeof VE!=="undefined"&&VE){ const scan=k.scan?elioVtScan(k.scan):"", zeich=typeof veVorschau==="function"?veVorschau(VE.d):"";
+      if(scan&&zeich){ const a=ELIO._vtAns||"foto"; inhalt+=`<div class="evt-ans"><button data-elio="vtans" data-v="foto" aria-pressed="${a==="foto"}">Foto</button><button data-elio="vtans" data-v="zeich" aria-pressed="${a==="zeich"}">Zeichnung</button></div>${a==="foto"?scan:zeich}`; }
+      else inhalt+=scan||zeich; }
+    if(!inhalt&&!chips) return "";
+    const kopf=k.karte?(typeof VE!=="undefined"&&VE&&VE.schritt>=4?"Verteiler · fertig zum Anlegen":"Verteiler-Aufnahme"):k.kd&&/evt-frage/.test(k.kd)?"Rückfrage":"";
+    return `<div class="elio-kbox evt${letzt?"":" alt"}">${kopf?`<div class="kbh">${ELIO_VT_STERN}${esc0(kopf)}</div>`:""}${inhalt}${chips?`<div class="evt-kn">${chips.map(([a,t,p,v])=>`<button type="button" class="evt-k${p?" p":""}" data-elio="vtchip" data-a="${esc0(a)}" data-v="${esc0(v||"")}">${/^(foto|detail|legende)$/.test(a)?sv('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'):""}${esc0(t)}</button>`).join("")}</div>`:""}</div>`; }
   function elioNeu(){ setTimeout(()=>elioPhNeu(),60); elioSichern(); if(POP) elioSeiteWechsel(ELIO.chatId,null); ELIO.verlauf=[]; ELIO.chatId=null; ELIO.bezug=null; elioBezugChipNeu(); ELIO.bilder=[]; ELIO.dateien=[]; ELIO.denkt=false; ELIO.streamt=false; elioDenk(false);
     if(!POP) elioDraw(false); elioPop(null); elioThumbs(); elioFiles();
     const ein=document.getElementById("elio-ein"); if(ein){ ein.value=""; ein.style.height="auto"; }
@@ -3333,6 +3366,8 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
     if(a==="callend"){ elioCallEnd(); return; }
     if(a==="vtauf"&&!elioVtLokal()&&/\/(uebersicht|elio)\//.test(location.pathname)){ const u=`../echeck/#vt=${encodeURIComponent(t.dataset.g)}~${encodeURIComponent(t.dataset.id)}`;
       if(typeof DESK!=="undefined"&&DESK.matches) window.open(u,"_blank","noopener"); else if(typeof appSprung==="function") appSprung(u); else location.href=u; return; }
+    if(a==="vtchip"){ if(typeof veChip==="function"&&elioVtAktiv()) veChip(t.dataset.a,t.dataset.v,t.textContent.trim()); else if(typeof toast==="function") toast("Diese Aufnahme ist nicht mehr aktiv"); return; }
+    if(a==="vtans"){ ELIO._vtAns=t.dataset.v; elioBody(); return; }
     if(a==="vtauf"){ elioZu(); if(typeof vtOeffnen==="function") vtOeffnen(t.dataset.g,t.dataset.id); else if(typeof go==="function") go({v:"vt",g:t.dataset.g,id:t.dataset.id}); return; }
     if(a==="quelle"){ if(POP&&elioHbOeffnen(t.dataset.id,t.dataset.buch)) return; elioLeser(t.dataset.id,t.dataset.buch); return; }   /* Normen jetzt auch in Elio lesen – Elio bleibt offen (Max 16.12.2026) */
     if(a==="leserzu"){ elioLeserZu(); return; }

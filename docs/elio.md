@@ -299,6 +299,18 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 7. Tabelle, nächste Stufen (Reihenfolge `docs/claude-werkzeuge.md` §6): bedingte Formatierung und fixierte Zeilen auch
    anzeigen, Sortieren/Filter, „Fehler beheben“, Rahmen-Menü, Zoom, Rückgängig (Strg+Z). Danach Versionen-Picker und Markieren (Variante B) in allen Werkzeugen.
 
+## Verteiler-Aufnahme im Elio-Chat (18.12.2026, Max: „eine Oberfläche, keine doppelte Instanz“)
+- „Mit Elio aufnehmen“ (Verteiler + in der Gebäudetechnik) und „Mit Elio“ am Verteiler öffnen den echten Elio-Chat. Den Ablauf führt weiter der
+  Aufnahme-Motor `vt-elio.js` (VE, JSON-Entwurf Platz für Platz); er schreibt über `window.__elioVt` (start/elio/ich/male/zu in elio.js) in Elios Verlauf.
+  Eigene Ansicht `vtelio` nur noch als Rückfall ohne Elio. Eingaben/Fotos im Elio-Chat gehen an `veText`/`veFotoUrls`, Knöpfe an `veChip` (`data-elio="vtchip"`).
+- Kontextbox Karte `typ:"vt"` (`elioVtKarte`): Foto mit groben Rahmen (KI liefert je Gerät `foto` + `box` in %, grün sicher, gelb = `unsicher`),
+  Umschalter Foto/Zeichnung, Rückfrage mit Ausschnitt (`veAusschnitt`) und Antwort-Knöpfen, am Ende die Zeichnung (`veVorschau`) mit „Anlegen“.
+- Reihenfolge: zuerst „neuer oder vorhandener Verteiler“ (wenn der Kunde schon welche hat), dann Fotos, dann unsichere Geräte (Foto näher / Vorschläge / Später),
+  dann FI-Zuordnung, Bezeichnungen, Name, Kunde/Standort, Anlegen.
+- Lernen ohne Freigabe: Antworten auf Rückfragen und Korrekturen landen in `localStorage` `elio_vt_erfahrung` (max. 60) und gehen bei jeder Aufnahme
+  als „Erfahrungen“ in den System-Prompt (`veSystem()`). Später geräteübergreifend (Datenbank/nexilo).
+- Offen: Elio direkt in der Übersicht (ohne Gebäudetechnik) nutzt noch die alten Werkzeuge `verteiler_entwurf_speichern` – soll auf denselben Ablauf umgestellt werden.
+
 ## Verteiler aufnehmen auch in der Übersicht (17.12.2026, Max)
 - Elio in der Übersicht und in der Elio-App (`/uebersicht/?elio=1`) hat jetzt dieselben Werkzeuge wie in der Gebäudetechnik:
   `verteiler_entwurf_speichern`, `kunden_suchen`, `kunde_anlegen`, `verteiler_anlegen`.

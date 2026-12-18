@@ -71,6 +71,30 @@
     .elio-kbox .kbh{display:flex;align-items:center;gap:8px;padding:12px 15px 3px;font-weight:700;font-size:13.5px;color:var(--on-surface,#1b1e24)}
     .elio-kbox .kbh .ki{width:16px;height:16px;color:var(--erot);flex:0 0 auto;display:flex}
     .elio-kbox .kbb{padding:5px 15px 14px;font-size:14.5px;line-height:1.55}
+    /* Verteiler-Aufnahme (Max 18.12.2026): Kontextbox mit Foto und groben Rahmen, Rückfrage mit Ausschnitt, Antwort-Knöpfe */
+    .elio-kbox.evt{padding-bottom:2px}
+    .elio-kbox.evt.alt{opacity:.72}
+    .elio-kbox.evt .evt-st{width:16px;height:16px;fill:var(--erot);flex:none}
+    .evt-foto{position:relative;margin:8px 12px 0;border-radius:12px;overflow:hidden;background:#000}
+    .evt-foto img{display:block;width:100%;height:auto}
+    .evt-r{position:absolute;border:3px solid #34C759;border-radius:6px;box-sizing:border-box}
+    .evt-r.gelb{border-color:#FFCC00}
+    .evt-r b{position:absolute;left:50%;top:-11px;transform:translateX(-50%);min-width:22px;height:22px;border-radius:11px;background:#FFCC00;color:#000;font:800 13px/22px system-ui;text-align:center;font-style:normal}
+    .evt-z{padding:10px 15px 6px;font-size:14.5px}
+    .evt-z .gelb{color:#E0A800}
+    .evt-frage{display:flex;gap:12px;padding:10px 15px 2px}
+    .evt-aus{display:block;width:96px;max-height:150px;border-radius:12px;background-repeat:no-repeat;box-shadow:0 0 0 3px #FFCC00;flex:none}
+    .evt-ft{flex:1;min-width:0;font-size:15px;line-height:1.45}
+    .evt-ft p{margin:0 0 6px}
+    .evt-kn{display:flex;flex-wrap:wrap;gap:8px;padding:12px 12px 12px}
+    .evt-k{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px;border:0;border-radius:20px;background:color-mix(in srgb,var(--on-surface,#1b1e24) 9%,transparent);color:var(--on-surface,#1b1e24);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+    .evt-k.p{background:var(--erot,#C8102E);color:#fff}
+    .evt-k svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+    .evt-ans{display:flex;gap:6px;padding:8px 12px 0}
+    .evt-ans button{height:32px;padding:0 14px;border:0;border-radius:16px;background:transparent;color:var(--on-sv,#5a5f68);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+    .evt-ans button[aria-pressed="true"]{background:color-mix(in srgb,var(--on-surface,#1b1e24) 10%,transparent);color:var(--on-surface,#1b1e24)}
+    .elio-kbox.evt .ve-karte{margin:8px 12px 0;max-width:none}
+    .elio-kbox.evt .ve-kd{margin:10px 12px 0}
     /* Quellen unter der Antwort */
     .elio-q{display:flex;flex-direction:column;gap:7px;margin:2px 0 14px;align-self:stretch}
     .elio-quh{font-size:11px;font-weight:700;color:var(--on-sv,#9aa0a8);text-transform:uppercase;letter-spacing:.04em;margin-bottom:1px}
