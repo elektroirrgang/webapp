@@ -228,7 +228,7 @@ async function karteLaden(a){
     /* falls der dunkle Kartenstil nicht lädt: hellen nehmen */
     KARTE.map.on("error",ev=>{ if(KARTE.stil==="liberty"&&!KARTE.map.isStyleLoaded()&&!KARTE.ersatz){ KARTE.ersatz=1; KARTE.stil="positron"; KARTE.map.setStyle(karteStil("positron")); } });
     if(window.ResizeObserver) new ResizeObserver(()=>{ if(KARTE.map&&KARTE.el.isConnected) KARTE.map.resize(); }).observe(KARTE.el);
-    const m=document.createElement("div"); m.className="kd-pin"; if(kaCfg().pin) m.style.background=kaCfg().pin; KARTE.mk=new maplibregl.Marker({element:m,anchor:"bottom"}).setLngLat(c).addTo(KARTE.map);
+    const m=document.createElement("div"); m.className="kd-pin"; if(kaCfg().pin) m.style.setProperty("--pin",kaCfg().pin); KARTE.mk=new maplibregl.Marker({element:m,anchor:"bottom"}).setLngLat(c).addTo(KARTE.map);
   } else {
     slot.appendChild(KARTE.el); KARTE.map.resize();
     if(KARTE.stil!==stil){ KARTE.stil=stil; KARTE.map.setStyle(karteStil(stil)); }
