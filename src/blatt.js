@@ -102,3 +102,22 @@ document.addEventListener("touchmove",e=>{ if(!IOS_BLATT||!document.querySelecto
   if(!n||n===document.body||(n.matches&&n.matches(BL_SEL))){ e.preventDefault(); return; }
   if((dy>0&&n.scrollTop<=0)||(dy<0&&n.scrollTop+n.clientHeight>=n.scrollHeight-1)) e.preventDefault(); },{passive:false});
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('#dlg [data-act="dlgHaupt"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); const h=dlgHaupt(); if(h) h.click(); },true);
+/* ===== Blatt-Stapel (Max 18.12.2026: „das soll in den Blättern weitergehen“) =====
+   Unterseiten öffnen IM selben Blatt: Inhalt schiebt sich von rechts hinein, oben links wird das X zum Zurück-Pfeil,
+   ganz oben schließt das X wieder. Jede Seite ist eine Funktion, die ihren Inhalt neu baut (frischer Stand beim Zurückgehen).
+   blattStart(titel,f) öffnet das Blatt mit der ersten Seite, blattSeite(titel,f) legt eine Seite oben drauf. */
+let BL_ST=[];
+function blattStapelAn(){ const d=document.getElementById("dlg"); return !!(d&&!d.hidden&&d.dataset.stapel==="1"); }
+function blattStart(titel,f){ BL_ST=[{titel,f}]; dialog(titel,`<div class="bl-seite">${f()}</div>`,"",{blatt:true}); const d=document.getElementById("dlg"); if(d) d.dataset.stapel="1"; blattKopfSetzen(); }
+function blattSeite(titel,f){ if(!blattStapelAn()){ blattStart(titel,f); return; } const sc=document.querySelector("#dlg .db"); if(BL_ST.length) BL_ST[BL_ST.length-1].scroll=sc?sc.scrollTop:0;
+  BL_ST.push({titel,f}); blattZeigen(1); }
+function blattZurueck(){ if(BL_ST.length<2){ closeOverlays(); return; } BL_ST.pop(); blattZeigen(-1); }
+function blattErsetzen(titel,f){ if(!blattStapelAn()){ blattStart(titel,f); return; } BL_ST[BL_ST.length-1]={titel,f}; blattZeigen(0); }
+function blattZeigen(r){ const d=document.getElementById("dlg"), sc=d&&d.querySelector(".db"); if(!sc) return; const S=BL_ST[BL_ST.length-1];
+  sc.innerHTML=`<div class="bl-seite${r>0?" bl-rein":r<0?" bl-zurueck":""}">${S.f()}</div>`; sc.scrollTop=r<0?(S.scroll||0):0; blattKopfSetzen(); }
+function blattKopfSetzen(){ const d=document.getElementById("dlg"); if(!d) return; const S=BL_ST[BL_ST.length-1]; if(!S) return; const tief=BL_ST.length>1;
+  const t=d.querySelector(".bl-kopf b")||d.querySelector(":scope>h2"); if(t) t.textContent=S.titel;
+  const x=d.querySelector(".bl-kopf .bl-x"); if(x){ x.dataset.act=tief?"blZurueck":"cancel"; x.setAttribute("aria-label",tief?"Zurück":"Schließen"); x.innerHTML=icon(tief?"back":"close"); x.classList.toggle("bl-zur",tief); }
+  else { let z=d.querySelector(":scope>.bl-zurk"); if(tief&&!z){ d.querySelector(".db").insertAdjacentHTML("beforebegin",`<button type="button" class="btn-text bl-zurk" data-act="blZurueck">${icon("back")}<span>Zurück</span></button>`); } else if(!tief&&z) z.remove(); } }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act="blZurueck"]'); if(!b) return; e.preventDefault(); e.stopImmediatePropagation(); blattZurueck(); },true);
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&blattStapelAn()&&BL_ST.length>1){ e.preventDefault(); e.stopImmediatePropagation(); blattZurueck(); } },true);

@@ -2161,10 +2161,6 @@ const evGruppe=L=>`<div class="ev-gr">${L.join("")}</div>`;
 const evMehrZeile=(w,n,t)=>`<div class="vh-r ev-mehr" data-act="evAlle" data-w="${w}" role="button" tabindex="0"><span class="vh-t"><b>${esc(t)}</b></span><span class="vh-z">${n}</span>${icon("chev")}</div>`;
 function evKachel(p){ const r=protoState(p), o=evOrt(p);
   return `<button type="button" class="ev-k" data-act="open" data-id="${esc(p.id)}"><span class="ev-k-o"><i class="ev-d ${r}"></i>${esc(deDate(p.p.datum)||"ohne Datum")}</span><b>${esc(o.t)}</b><span class="ev-k-u">${esc(o.u||p.p.art)}</span></button>`; }
-/* Produkte als Irrgang-Blatt (Max 18.12.2026): Sortimente als Zeilen mit Bild, Antippen öffnet das Sortiment */
-function evProdukteBlatt(){ const R=typeof pdBerReihe==="function"?pdBerReihe():Object.keys(PD_SORTIMENT);
-  const z=b=>{ const f=PD_SORT_BILD[b], n=pdAlle({bereich:b}).length; return `<div class="vh-r ev-pd-r" data-act="pdOrt" data-ber="${esc(b)}" role="button" tabindex="0"><span class="ev-pd-b">${f&&typeof pdGrImg==="function"?pdGrImg(f):icon("pdKarton")}</span><span class="vh-t"><b>${esc(PD_SORTIMENT[b]||b)}</b><span>${esc(PD_SORT_TXT[b]||"")}</span></span><span class="vh-z">${n.toLocaleString("de-DE")}</span>${icon("chev")}</div>`; };
-  dialog("Produkte",`<div class="fg1 ios-form"><p class="sup ios-k">Sortimente</p><div class="ev-gr">${R.map(z).join("")}</div><div class="ev-gr" style="margin-top:22px"><div class="vh-r" data-act="nav" data-v="produkte" role="button" tabindex="0"><span class="vh-t"><b>Alle Produkte und Suche</b></span>${icon("chev")}</div></div></div>`,"",{blatt:true}); }
 function evAlleBlatt(w){ const L=EV_ALLE[w]||[];
   const inhalt=`<div class="fg1 ios-form ev-alle-blatt">${listOf(L.map(p=>pItem(p,true)))}</div>`;
   dialog(w==="wip"?"Weitermachen":"Zuletzt bearbeitet",inhalt,`<button class="btn-text" data-act="cancel">Schließen</button>`,{blatt:true}); }
@@ -3653,7 +3649,7 @@ document.addEventListener("click",ev=>{
   case "pwEye": { const i=b.parentElement.querySelector("input"); if(i){ const z=i.type==="password"; i.type=z?"text":"password"; b.innerHTML=icon(z?"eyeoff":"eye"); } return; }
   case "pwEyeCell": { const sp=b.parentElement.querySelector(".pw-m"); if(sp){ const z=sp.dataset.shown==="1"; sp.textContent=z?"••••••":(sp.dataset.pw||""); sp.dataset.shown=z?"":"1"; b.innerHTML=icon(z?"eye":"eyeoff"); } return; }
   case "evAlle": evAlleBlatt(b.dataset.w); return;
-  case "evProdukte": evProdukteBlatt(); return;
+  case "evProdukte": pdBlattStart(); return;
   case "startWip": { META.f=Object.assign({},META.f||{},{"pruef.status":"wip"}); metaSave(); go({v:"pruefungen"}); return; }
   case "durOk": durUebernehmen(); return;
   case "gtDup": { const D=gtD; if(!D) return; const gid=D.gids[0]; gtSpeichern(true); gtDupDlg(D.sid,D.lid,gid); return; }

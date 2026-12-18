@@ -47,3 +47,9 @@ html:has(#dlg.blatt:not([hidden]))::after,html:has(#dlg.blatt:not([hidden])) #sb
 /* hochgezogenes Blatt (bl-fit → bl-voll): oben an der festen Kante, Inhalt füllt die Höhe */
 #dlg.blatt.bl-fit.bl-voll{top:calc(env(safe-area-inset-top,0px) + 28px)!important}
 #dlg.blatt.bl-voll>.db,#dlg.blatt.bl-waechst>.db{flex:1 1 auto!important}
+/* Blatt-Stapel: Unterseite schiebt sich von rechts hinein, zurück von links (Max 18.12.2026) */
+@keyframes blRein{from{transform:translateX(28%);opacity:0}to{transform:none;opacity:1}}
+@keyframes blZurueck{from{transform:translateX(-22%);opacity:0}to{transform:none;opacity:1}}
+.bl-seite.bl-rein{animation:blRein .26s cubic-bezier(.2,.8,.2,1)}.bl-seite.bl-zurueck{animation:blZurueck .24s cubic-bezier(.2,.8,.2,1)}
+#dlg>.bl-zurk{display:flex;align-items:center;gap:4px;margin:0 16px 4px;padding:0 8px 0 2px}
+#dlg>.bl-zurk .ic{width:20px;height:20px}

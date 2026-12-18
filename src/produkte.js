@@ -495,6 +495,9 @@ function produkteEinstieg(){ const n=PD_VOLL?pdAlle().length:(PD_INLINE&&PD_INLI
   return `<section class="card pd-ein"><button type="button" class="pd-einz" data-act="pdSeite"><span class="pd-einl">${icon("pdBauteil")}</span><span class="pd-eint"><b>Produktdatenbank</b><small>${n?n.toLocaleString("de-DE")+" Bauteile – ":""}Verteiler, KNX, Wallboxen, Netzwerk und Material</small></span>${icon("chev")}</button></section>`; }
 document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest('[data-act^="pd"]'); if(!b) return; const a=b.dataset.act; if(!/^pd[A-Z]/.test(a)) return; ev.stopPropagation(); ev.preventDefault();
   if(a==="pdSeite"){ PD_LIMIT={}; query=""; go({v:"produkte"}); scrollTo(0,0); return; }
+  if(a==="pdAuf"&&typeof blattStapelAn==="function"&&blattStapelAn()){ const p=pdVon(b.dataset.id); if(p) blattSeite(p.name,()=>`<div class="pd-blatt">${produktView(p)}</div>`); return; }   /* im Produkte-Blatt weiter im Blatt */
+  if(a==="pdBlSort"){ pdBlSort(b.dataset.ber); return; }
+  if(a==="pdBlGr"){ const be=b.dataset.ber, g=b.dataset.g; blattSeite(g,()=>pdBlListe(pdAlle({bereich:be}).filter(p=>pdObergruppe(p,be)===g))); return; }
   if(a==="pdAuf"&&pdIos()){ pdBlatt(b.dataset.id); return; }   /* iPhone: Produkt als Irrgang-Blatt (Max 17.12.2026) */
   if(a==="pdAuf"){ if(typeof closeOverlays==="function") closeOverlays(); go({v:"produkt",id:b.dataset.id,von:{...nav}}); scrollTo(0,0); return; }
   if(a==="pdKopier"){ const v=b.dataset.v; try{ navigator.clipboard.writeText(v).then(()=>toast(`${v} kopiert`),()=>toast(v)); }catch(x){ toast(v); } return; }
@@ -527,3 +530,25 @@ const pdIos=()=>(typeof kdListeIos==="function"&&kdListeIos())||(typeof IOS_BLAT
 function pdBlatt(id){ const p=pdVon(id); if(!p) return; const d=document.getElementById("dlg"), da=d&&!d.hidden&&d.querySelector(".pd-blatt");
   if(da){ da.innerHTML=produktView(p); const t=d.querySelector(".bl-kopf b"); if(t) t.textContent=p.name; const sc=d.querySelector(".db"); if(sc) sc.scrollTop=0; return; }
   dialog(p.name,`<div class="pd-blatt">${produktView(p)}</div>`,"",{blatt:true}); }
+
+/* ===== Produkte als Blatt mit Unterseiten (Max 18.12.2026: „das soll in den Blättern weitergehen“) =====
+   Sortimente → (Gruppen) → Produkte → Produkt, alles im selben Irrgang-Blatt (blattSeite aus blatt.js), Zurück-Pfeil oben links. */
+const PD_BL_ANS={v:"liste"};   /* Darstellung der Sortimente – Varianten zur Auswahl für Max */
+function pdBlattStart(){ blattStart("Produkte",pdBlS0); }
+function pdBlS0(){ const R=pdBerReihe();
+  const z=b=>{ const f=PD_SORT_BILD[b], n=pdAlle({bereich:b}).length, bild=f?pdGrImg(f):icon("pdKarton");
+    if(PD_BL_ANS.v==="kacheln") return `<button type="button" class="pdbl-k" data-act="pdBlSort" data-ber="${esc(b)}"><span class="pdbl-kb">${bild}</span><span class="pdbl-kt"><b>${esc(PD_SORTIMENT[b]||b)}</b><small>${n.toLocaleString("de-DE")} Produkte</small></span></button>`;
+    if(PD_BL_ANS.v==="banner") return `<button type="button" class="pdbl-bn" data-act="pdBlSort" data-ber="${esc(b)}"><span class="pdbl-bnb">${bild}</span><span class="pdbl-bnt"><b>${esc(PD_SORTIMENT[b]||b)}</b><small>${esc(PD_SORT_TXT[b]||"")}</small></span><span class="pdbl-bnn">${n.toLocaleString("de-DE")}</span>${icon("chev")}</button>`;
+    return `<div class="vh-r pdbl-r" data-act="pdBlSort" data-ber="${esc(b)}" role="button" tabindex="0"><span class="pdbl-rb">${bild}</span><span class="vh-t"><b>${esc(PD_SORTIMENT[b]||b)}</b><span>${esc(PD_SORT_TXT[b]||"")}</span></span><span class="vh-z">${n.toLocaleString("de-DE")}</span>${icon("chev")}</div>`; };
+  const inhalt=PD_BL_ANS.v==="kacheln"?`<div class="pdbl-kgrid">${R.map(z).join("")}</div>`:PD_BL_ANS.v==="banner"?`<div class="pdbl-bns">${R.map(z).join("")}</div>`:`<div class="ev-gr">${R.map(z).join("")}</div>`;
+  return `<div class="fg1 ios-form pdbl"><p class="sup ios-k">Sortimente</p>${inhalt}</div>`; }
+function pdBlSort(b){ blattSeite(PD_SORTIMENT[b]||b,()=>{ const L=pdAlle({bereich:b});
+  const such=`<div class="search pdbl-such">${icon("search")}<input type="search" class="pdbl-q" data-ber="${esc(b)}" placeholder="In ${esc(PD_SORTIMENT[b]||b)} suchen" autocomplete="off"></div>`;
+  if(!PD_GR_K[b]) return `<div class="pdbl">${such}<div class="pdbl-res">${pdBlListe(L,true)}</div></div>`;
+  const G=new Map(); L.forEach(p=>{ const g=pdObergruppe(p,b)||"Sonstiges"; G.set(g,(G.get(g)||0)+1); });
+  return `<div class="pdbl">${such}<div class="pdbl-res"><div class="fg1 ios-form"><p class="sup ios-k">Gruppen</p><div class="ev-gr">${[...G].sort((x,y)=>y[1]-x[1]).map(([g,n])=>`<div class="vh-r" data-act="pdBlGr" data-ber="${esc(b)}" data-g="${esc(g)}" role="button" tabindex="0"><span class="vh-t"><b>${esc(g)}</b></span><span class="vh-z">${n.toLocaleString("de-DE")}</span>${icon("chev")}</div>`).join("")}</div></div></div></div>`; }); }
+function pdBlListe(L,ohneHuelle){ const h=L.length?`<div class="list pd-l pdbl-l">${L.slice(0,200).map(p=>pdZeile(p)).join("")}</div>${L.length>200?`<p class="meta">Die ersten 200 von ${L.length.toLocaleString("de-DE")} – mit der Suche eingrenzen.</p>`:""}`:`<p class="meta">Nichts gefunden.</p>`;
+  return ohneHuelle?h:`<div class="pdbl">${h}</div>`; }
+document.addEventListener("input",e=>{ const i=e.target.closest&&e.target.closest(".pdbl-q"); if(!i) return; const b=i.dataset.ber, q=suNorm(i.value.trim()), r=i.closest(".pdbl").querySelector(".pdbl-res"); if(!r) return;
+  if(!q){ const S=BL_ST[BL_ST.length-1]; const tmp=document.createElement("div"); tmp.innerHTML=S.f(); const nr=tmp.querySelector(".pdbl-res"); if(nr) r.innerHTML=nr.innerHTML; return; }
+  const W=q.split(/\s+/); r.innerHTML=pdBlListe(pdAlle({bereich:b}).filter(p=>{ const t=suNorm([p.name,p.h,p.nr,p.serie].filter(Boolean).join(" ")); return W.every(w=>t.includes(w)); }),true); });
