@@ -7,6 +7,7 @@ PFLICHT bei JEDER Auslieferung (tools/build.py bricht sonst ab): oben eine Zeile
 - Nach größeren Umbauten über mehrere Versionen: eine zusammenfassende Zeile, keine Einzelschritte.
 Keine Entwickler-Details (Dateinamen, Funktionsnamen). Format: `- Version · Datum · Titel | Erklärung in ein, zwei Sätzen` (Erklärung erscheint beim Antippen)
 
+- 1.97.647 · 18.12.2026 · EVSE-Startseite kürzer | Weitermachen und Zuletzt bearbeitet zeigen höchstens 5 Prüfungen, „Alle anzeigen“ öffnet den Rest. Produkte steht jetzt ganz unten.
 - 1.97.647 · 18.12.2026 · KDK-Zähler im Katalog | 22 Hutschienenzähler von KDK (COUNT1, COUNT1 PRO, COUNT3, COUNT3 PRO, Push-in, KDK3-100AM) lassen sich im Verteiler einsetzen – unter „Messen“ oder mit der Suche „KDK“.
 - 1.97.646 · 18.12.2026 · EVSE: Leiste neu sortiert | Unten jetzt Start · Prüfungen · Kontakte · Bibliothek. Der Umschalter Bibliothek | Produkte ist weg, Produkte gibt es als Kachel auf der Startseite.
 - 1.97.646 · 18.12.2026 · Symbole als Raster mit Gruppen | Beim Bearbeiten eines Automaten klappt „Symbol“ jetzt alle Symbole als Kacheln in Gruppen auf. Über „Symbole hinzufügen“ lassen sich eigene Symbole ergänzen – mit kopierbarem Prompt für die KI.

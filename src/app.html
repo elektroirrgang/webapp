@@ -2142,27 +2142,33 @@ function suche(q){
 function startView(){
   const all=live("pruefungen"), empty=!all.length&&!live("kunden").length;
   if(empty) return `<div class="empty">${icon("doc")}<h2>Noch keine Prüfungen</h2><p>Lege mit „Neue Prüfung“ die erste an – Kunde und Standort werden dabei gleich mit angelegt.</p></div>`;
-  let h=`<div class="narrow">${searchBar("Kunde, Ort, SN")}${query?"":kbStartKacheln()}<div id="res">`;
+  let h=`<div class="narrow">${searchBar("Kunde, Ort, SN")}<div id="res">`;
   h+=query?suche(query):startListen();
   return h+`</div></div>`;
 }
+/* Startseite: Listen höchstens 5 Einträge, „Alle anzeigen“ öffnet ein Blatt mit allen (Max 18.12.2026) */
+let EV_ALLE={wip:[],rec:[]};
+const evAlleZeile=(w,n)=>`<div class="li ev-alle" role="button" tabindex="0" data-act="evAlle" data-w="${w}"><span class="lt"><span class="h">Alle anzeigen</span></span><span class="ev-alle-n">${n}</span>${icon("chev")}</div>`;
+function evAlleBlatt(w){ const L=EV_ALLE[w]||[]; dialog(w==="wip"?"Weitermachen":"Zuletzt bearbeitet",`<div class="fg1 ios-form ev-alle-blatt">${listOf(L.map(p=>pItem(p,true)))}</div>`,`<button class="btn-text" data-act="cancel">Schließen</button>`,{blatt:true}); }
 function startListen(){
   const t=today(), bald=new Date(Date.now()+90*864e5).toISOString().slice(0,10);
   const F=faelligListe(), ueber=F.filter(p=>p.a.naechste<t).length, baldN=F.filter(p=>p.a.naechste>=t&&p.a.naechste<=bald).length;
   const wip=live("pruefungen").filter(p=>!META.archiv.includes(p.id)&&protoState(p)==="wip").sort((a,b)=>(b.updated||0)-(a.updated||0));
-  const wipShow=wip.slice(0,3), wipIds=new Set(wipShow.map(p=>p.id));
+  const wipShow=wip.slice(0,5), wipIds=new Set(wipShow.map(p=>p.id));   /* Max 18.12.2026: höchstens 5, der Rest im Blatt „Alle anzeigen“ */
   const pins=META.pins.map(id=>{ for(const k of ["kunden","standorte","ladeparks"]){ const r=DB[k].get(id); if(r&&!r.deleted) return locItem(k,r); } return ""; }).filter(Boolean);
   const mine=META.filter==="meine"&&SYNC_ON;
   const rec=live("pruefungen").filter(p=>!META.archiv.includes(p.id)&&!wipIds.has(p.id)&&(!mine||sameUser(p.createdBy,ME)||istMit(p))).sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,25);
+  EV_ALLE={wip,rec};
   let h=`<div class="kach">`
     +`<button type="button" class="kach-i k-err" data-act="nav" data-v="faellig"><span class="kn">${ueber}</span><span class="kl">Überfällig</span></button>`
     +`<button type="button" class="kach-i k-wip" data-act="nav" data-v="faellig"><span class="kn">${baldN}</span><span class="kl">Bald fällig · 90 Tage</span></button>`
     +`<button type="button" class="kach-i k-br" data-act="startWip"><span class="kn">${wip.length}</span><span class="kl">In Arbeit</span></button>`
     +`</div>`;
   if(pins.length) h+=`<div class="sec-lbl">Angepinnt</div>${listOf(pins)}`;
-  if(wipShow.length) h+=`<div class="sec-lbl">Weitermachen</div>${listOf(wipShow.map(p=>pItem(p,true)))}`;
+  if(wipShow.length) h+=`<div class="sec-lbl">Weitermachen</div>${listOf([...wipShow.map(p=>pItem(p,true)),...(wip.length>5?[evAlleZeile("wip",wip.length)]:[])])}`;
   h+=`<div class="sec-row"><div class="sec-lbl">Zuletzt bearbeitet</div>${SYNC_ON?`<div class="chips">${[["alle","Alle"],["meine","Meine"]].map(([v,txt])=>`<button class="chip" data-act="filter" data-v="${v}" aria-pressed="${META.filter===v}">${txt}</button>`).join("")}</div>`:""}</div>`;
-  h+=rec.length?listOf(rec.map(p=>pItem(p,true))):`<p class="meta">Keine weiteren Prüfungen.</p>`;
+  h+=rec.length?listOf([...rec.slice(0,5).map(p=>pItem(p,true)),...(rec.length>5?[evAlleZeile("rec",rec.length)]:[])]):`<p class="meta">Keine weiteren Prüfungen.</p>`;
+  h+=typeof kbStartKacheln==="function"?kbStartKacheln():"";   /* Produkte ganz unten (Max 18.12.2026) */
   return h+`<p class="hint">${evMaus()?"Rechtsklick: Wiederholungsprüfung anlegen, archivieren oder löschen":"Lange drücken: Wiederholungsprüfung anlegen · nach rechts wischen: archivieren · nach links: löschen"}</p>`;
 }
 /* Filter/Sortieren-Fenster an der Suchleiste (gleich für alle Listen) */
@@ -3625,6 +3631,7 @@ document.addEventListener("click",ev=>{
   case "ipOpen": ipOpenMenu(b,b.dataset.ip); return;
   case "pwEye": { const i=b.parentElement.querySelector("input"); if(i){ const z=i.type==="password"; i.type=z?"text":"password"; b.innerHTML=icon(z?"eyeoff":"eye"); } return; }
   case "pwEyeCell": { const sp=b.parentElement.querySelector(".pw-m"); if(sp){ const z=sp.dataset.shown==="1"; sp.textContent=z?"••••••":(sp.dataset.pw||""); sp.dataset.shown=z?"":"1"; b.innerHTML=icon(z?"eye":"eyeoff"); } return; }
+  case "evAlle": evAlleBlatt(b.dataset.w); return;
   case "startWip": { META.f=Object.assign({},META.f||{},{"pruef.status":"wip"}); metaSave(); go({v:"pruefungen"}); return; }
   case "durOk": durUebernehmen(); return;
   case "gtDup": { const D=gtD; if(!D) return; const gid=D.gids[0]; gtSpeichern(true); gtDupDlg(D.sid,D.lid,gid); return; }
