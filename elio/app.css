@@ -5036,6 +5036,7 @@ html:has(#sc.sc-ios)::after,html:has(#sc.sc-ios) #sbleiste{opacity:0!important}
 #sc.sc-ios .sc-ok{flex:none;height:44px;border-radius:22px;padding:0 18px}
 #sc.sc-ios .sc-leer-gr{display:flex;align-items:center;gap:14px;padding:14px 16px}
 #sc.sc-ios .sc-leer-gr .sc-av{width:40px;height:40px;background:color-mix(in srgb,var(--on-surface) 8%,transparent);color:var(--on-sv)}
+#sc.sc-ios .sc-av{color:var(--on-pc)}
 #sc.sc-ios .sc-leer-gr b{font-size:15px;font-weight:600}#sc.sc-ios .sc-leer-gr small{font-size:13px}
 #sc.sc-ios.sc-fotom .sc-ak[data-sc="fotoLive"]{display:flex}   /* Foto-Zeile bleibt stehen, nichts verrutscht */
 /* Scanner iPhone (Max 17.12.2026): Lampe und Kamerawechsel unten im Bild, „QR-Code scannen“ zurück aus dem Foto-Modus, Code als zweites Blatt */
