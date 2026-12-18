@@ -1505,7 +1505,7 @@ body.rk-zieht,body.rk-zieht *{cursor:grabbing!important}
 .leg-ws-l{min-width:0}.leg-ws-kopf{flex-wrap:wrap;gap:10px}.leg-ws-kopf h3{margin:0}
 .leg-wzs{display:flex;gap:6px;flex-wrap:wrap}.leg-wz{display:inline-flex;align-items:baseline;gap:2px;height:32px;padding:0 12px;border-radius:16px;background:var(--sc-high);font-size:13px;color:var(--on-sv);align-items:center}.leg-wz b{color:var(--on-surface);font-size:14px;font-weight:800;margin-right:1px}
 .leg-wz.warn{background:var(--pc);color:var(--on-pc)}.leg-wz.warn b{color:inherit}
-.leg-ws-neu{height:40px;border-radius:20px;padding:0 18px 0 12px;box-shadow:none;display:inline-flex;align-items:center;gap:6px}.leg-ws-neu .ic{width:20px;height:20px;fill:currentColor}
+.leg-ws-neu{height:44px;border-radius:22px;padding:0 18px 0 12px;box-shadow:none;display:inline-flex;align-items:center;gap:6px}.leg-ws-neu .ic{width:20px;height:20px;fill:currentColor}
 /* rechte Leiste = Seitenbereich .vp (felder.css) */
 .leg-ws:has(> .vp){margin-right:calc(var(--vp-w,440px) - 40px)}
 .leg-ws-tabs{width:100%;flex:none}.leg-ws-tabs button{flex:1}
@@ -1562,7 +1562,11 @@ button.leg-lz::after{content:"";flex:none;border:5px solid transparent;border-to
 .leg-ws-lbl{margin:14px 4px 8px;font-size:12px;font-weight:700;color:var(--on-sv);text-transform:uppercase;letter-spacing:.06em}.leg-ws-lbl:first-child{margin-top:0}
 .leg-ws-t{width:100%;border-collapse:collapse;font-size:14px}.leg-ws-t td{padding:7px 4px;border-bottom:1px solid var(--outline-v)}.leg-ws-t td:first-child{font-weight:800;width:40px}.leg-ws-t td:last-child{text-align:right;color:var(--on-sv);white-space:nowrap}.leg-ws-t small{color:var(--on-sv)}
 .leg-anr{fill:var(--primary);fill-opacity:.16}
-.leg-rzr{fill:var(--on-surface);fill-opacity:.16}button.leg-lz.leg-lz-x::after{display:none}.leg-lz-x>.ic{flex:none;width:18px;height:18px;fill:var(--on-sv)}.leg-dev.rz-aus{opacity:.45;cursor:default}
+.leg-rzr{fill:var(--on-surface);fill-opacity:.16}
+/* Kopf der Stromkreise am PC einheitlich 44 px, Reihen auf volle Breite bei geschlossenem Seitenbereich (Max 18.12.2026, Variante A) */
+.leg-kopf .leg-seg{min-height:44px;align-items:center}.leg-kopf .leg-seg button{min-height:38px}
+.leg-kopf .leg-sk-mehr{width:44px;height:44px;border-radius:22px;background:var(--sc-high)}.leg-kopf .leg-sk-mehr .ic{width:22px;height:22px}
+@media (min-width:1100px){.leg-ws:not(:has(> .vp)) .leg-reihe{width:100%!important}}button.leg-lz.leg-lz-x::after{display:none}.leg-lz-x>.ic{flex:none;width:18px;height:18px;fill:var(--on-sv)}.leg-dev.rz-aus{opacity:.45;cursor:default}
 .menu .km-hinw{padding:8px 14px 8px;font-size:12.5px;line-height:1.4;color:var(--on-sv);max-width:260px}
 .leg-r.an,.leg-gk.an{background:color-mix(in srgb,var(--primary) 16%,var(--sc))!important;color:inherit}
 /* Auswahl in der Liste als eigene, abgerundete Fläche (Max 28.11.2026) */
