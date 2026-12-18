@@ -639,6 +639,7 @@ const ZSW={sel:null,id:null};
 function zsReiheOrt(L,ri){ const zs=L&&L.zs; if(!zs||!zs.felder||typeof zsReihenPlaetze!=="function") return ""; const q=zsReihenPlaetze(zs)[ri]; if(!q) return "";
   const f=zs.felder.find(x=>x.id===q.feldId); if(!f||f.typ!=="z") return ""; const Z=zs.zp.map((z,i)=>[z,i]).filter(([z])=>z.feldId===f.id);
   if(f.ab&&q.mm!=null){ const zo=zsAbPos(f).find(o=>o.x.t==="z"); if(zo) return q.mm<zo.y?`über ${Z.length>1?"den Zählern":"Zähler "+(Z[0]?Z[0][1]+1:"")}`:`unter ${Z.length>1?"den Zählern":"Zähler "+(Z[0]?Z[0][1]+1:"")}`; }
+  if(q.zf) return `über ${Z.length>1?"den Zählern "+Z.map(([,i])=>i+1).join(" und "):"Zähler "+(Z[0]?Z[0][1]+1:"")}`;
   return `Zählerfeld ${zsFeldNr(zs,f.id)}`; }
 function zsWsTitelReihe(L,ri){ const zs=L.zs, q=zsReihenPlaetze(zs)[ri], f=q&&zs.felder.find(x=>x.id===q.feldId), o=zsReiheOrt(L,ri);
   return o&&/^(über|unter)/.test(o)?`Hutschiene ${o}`:`Hutschiene · ${f?`${ZS_TYP[f.typ]||"Feld"} ${zsFeldNr(zs,f.id)}`:"Reihe "+(ri+1)}`; }
@@ -657,17 +658,17 @@ function zsWsPanel(L,S){ const zs=L.zs, zu=L.fertig, kn=(act,t,ic,extra)=>`<butt
     inhalt=`<div class="leg-ws-g zs-ws-g"><span class="zs-zn${bel&&z.zweck?"":" leer"}">Z${i+1}</span><span><b>${esc(z.bez||zsTxt(ZS_ZWECK,z.zweck)||"Noch offen")}</b><small>${esc(`Zählerfeld ${zsFeldNr(zs,z.feldId)}${f.n===2?(z.pos?" · rechter Platz":" · linker Platz"):""}`)}</small></span></div>
       <div class="lbl leg-ws-lbl">Zähler</div><div class="leg-ll">${lz("zweck","Wofür",zsTxt(ZS_ZWECK,z.zweck)||"Noch offen")}${bel?lz("art","Zählerart",zsTxt(ZS_ART,z.art).replace(" (BKE-I)","")):""}
         ${bel?`<label class="leg-lz leg-lze"><span>Zählernummer</span><input data-zsws="nr" value="${esc(z.nr||"")}" placeholder="z. B. 1EBZ01…" ${zu?"readonly":""} autocomplete="off"></label><label class="leg-lz leg-lze"><span>Bezeichnung</span><input data-zsws="bez" value="${esc(z.bez||"")}" placeholder="z. B. Wohnung EG" ${zu?"readonly":""} autocomplete="off"></label>`:""}</div>
-      ${bel?`<div class="lbl leg-ws-lbl">Über dem Zähler</div><div class="leg-ll">${lz("sls","SLS im NAR",zsTxt(ZS_SLS,z.sls)||"Keiner")}${z.sls&&z.sls!=="keiner"?lz("slsH","SLS-Hersteller",zsTxt(ZS_SLS_HERST,zsSlsH(zs,z))):lz("vs","Vorsicherung",z.vs?`NEOZED D02${z.vs.a?" · "+z.vs.a+" A":""}`:"Keine")+(z.vs?lz("vsA","Nennstrom NEOZED",z.vs.a?z.vs.a+" A":"Offen"):"")}
+      ${bel?`<div class="lbl leg-ws-lbl">Über dem Zähler</div><div class="leg-ll">${lz("sls","SLS im NAR",zsTxt(ZS_SLS,z.sls)||"Keiner")}${z.sls&&z.sls!=="keiner"?lz("slsH","SLS-Hersteller",zsTxt(ZS_SLS_HERST,zsSlsH(zs,z))):zsWsVsZeile(L,z)}
         ${ZS_BEST.find(x=>x.k==="hs").p(zs)||zsBestHat(zs,z.feldId,"hs")?lz("hs","Hauptschalter",zsTxt(ZS_HS,zs.hs||zsHsStd(zs))):""}${lz("hlak","Hauptleitungsabzweig",zsBestHat(zs,z.feldId,"hlak")?zsTxt(ZS_HLAK,zs.hlak||zsHlakStd()):"Keine")}${lz("uss","Überspannungsschutz",zsTxt(ZS_USS,zs.uss||zsUssStd(zs)))}</div>
       <div class="lbl leg-ws-lbl">Unter dem Zähler</div><div class="leg-ll">${lz("einsp","Einspeisung",zs.einspeis===false?"Ohne Adapter":"Einspeiseadapter")}</div>
       <div class="leg-ll zs-ws-mehr"><button type="button" class="leg-lz" data-act="zsBestAuf" data-v="${esc(z.feldId)}" ${zu?"disabled":""}><span>Bestückung</span><b>${zs.bestand?"Bestand":zsBestOffen(zs,z.feldId)?zsBestOffen(zs,z.feldId)+" offen":"vollständig"}</b></button></div>`:`<p class="meta leg-ws-hinw">Der Platz bleibt frei – z. B. für eine spätere Wärmepumpe oder Wallbox.</p>`}
       <p class="meta leg-ws-hinw">SLS und Überspannungsschutz zeigt das Schrankbild an ihrem Platz; Überspannungsschutz gilt für den ganzen Schrank.</p>`; }
   else if(S&&S.t==="r"){ const ri=S.i, R=legReihen(L), r=R[ri], E=r?r.g.map(([e])=>e).filter(e=>e.art!=="res"):[], n=+L.teReihe||12, frei=r?kfElioFrei(L,r):n, ueberZ=/^über/.test(zsReiheOrt(L,ri));
     titel=zsWsTitelReihe(L,ri);
-    const tip=[["neozed","NEOZED D02 3-polig","Vorsicherung, z. B. im Bestand"],["haupt","Hauptschalter 3-polig","Lasttrennschalter"],["hlak","5er-Block","Pollmann HLAK 25 1/4"],["uess","Überspannungsschutz","Typ 2"]];
+    const tip=[["haupt","Hauptschalter 3-polig","Lasttrennschalter"],["hlak","5er-Block","Pollmann HLAK 25 1/4"],["uess","Überspannungsschutz","Typ 2"]];
     inhalt=`<div class="leg-ws-g zs-ws-g"><span class="zs-zn">${ri+1}</span><span><b>Reihe ${ri+1} unter Stromkreise</b><small>${r?`${gkZahl(n-frei)} von ${n} TE belegt`:"noch leer"}</small></span></div>
       ${E.length?`<span class="kf-vbild zs-ws-vb">${kfVorlBild(E,L)}</span><div class="lbl leg-ws-lbl">Auf der Schiene</div><div class="leg-ll">${E.map(e=>`<div class="leg-lz zs-ws-ge"><span>${esc(legKzA(e.kz)||"")}</span><b>${esc(legWsName(e))}</b>${zu?"":`<button type="button" class="kf-ib" data-act="zsWsWeg" data-id="${esc(e.id)}" title="Entfernen">${icon("close")}</button>`}</div>`).join("")}</div>`:""}
-      ${zu?"":`<div class="lbl leg-ws-lbl">${ueberZ?"Typisch über dem Zähler":"Einsetzen"}</div><div class="kf-liste">${tip.map(([k,t,u])=>{ const te=kfGkTeil(KF_VG[k],L,t).te; return `<div class="kf-vl zs-ws-tip"><span class="kf-lt"><b>${esc(t)}</b><small>${esc(u)} · ${gkZahl(Math.round(te*2)/2)} TE</small></span><button type="button" class="kf-ib" data-act="zsWsRein" data-v="${k}" title="Einsetzen" ${te>frei+.01?"disabled":""}>${icon("add")}</button></div>`; }).join("")}</div>
+      ${zu?"":`<div class="lbl leg-ws-lbl">NEOZED</div>${zsWsNeoHtml(L,frei)}<div class="lbl leg-ws-lbl">${ueberZ?"Typisch über dem Zähler":"Weitere Geräte"}</div><div class="kf-liste">${tip.map(([k,t,u])=>{ const te=kfGkTeil(KF_VG[k],L,t).te; return `<div class="kf-vl zs-ws-tip"><span class="kf-lt"><b>${esc(t)}</b><small>${esc(u)} · ${gkZahl(Math.round(te*2)/2)} TE</small></span><button type="button" class="kf-ib" data-act="zsWsRein" data-v="${k}" title="Einsetzen" ${te>frei+.01?"disabled":""}>${icon("add")}</button></div>`; }).join("")}</div>
         <div class="leg-wzk"><button type="button" class="btn-tonal" data-act="zsWsMehr">${icon("search")}Weitere Geräte …</button></div>
         <p class="meta leg-ws-hinw">Dieselbe Reihe wie „Reihe ${ri+1}“ unter Stromkreise – was hier eingesetzt wird, steht dort auch.</p>`}`; }
   else if(S&&S.t==="a"&&zs.apz){ titel="APZ"; inhalt=`<div class="leg-ws-g zs-ws-g"><span class="zs-zn zs-apzn">APZ</span><span><b>Abschlusspunkt Zählerplatz</b><small>${esc(`Feld ${zsFeldNr(zs,zs.apz.feldId)} · ${zs.apz.lage==="oben"?"oben":"unten"}`)}</small></span></div>
@@ -691,9 +692,10 @@ function zsWsPick(b){ const L=legAkt(); if(!L||!L.zs||!ZSW.sel||ZSW.sel.t!=="z")
     else if(k==="hs") Z.hs=v; else if(k==="uss") Z.uss=v; else if(k==="einsp") Z.einspeis=v==="ja";
     else if(k==="hlak"){ Z.best=Z.best||{}; Z.best[q.feldId]=Z.best[q.feldId]||{}; if(v==="keiner") delete Z.best[q.feldId].hlak; else { Z.best[q.feldId].hlak=true; Z.hlak=v; } } })); }
 /* Gerät auf eine Hutschiene setzen: fehlende Reihen davor werden als leere Reihen angelegt, damit die Nummer zur Schiene passt */
-function zsWsRein(k){ const L=legAkt(); if(!L||L.fertig||!ZSW.sel||ZSW.sel.t!=="r") return; const ri=ZSW.sel.i, E=legE(L), n=+L.teReihe||12;
+function zsWsRein(k,teil){ const L=legAkt(); if(!L||L.fertig||!ZSW.sel||ZSW.sel.t!=="r") return; const ri=ZSW.sel.i, E=legE(L), n=+L.teReihe||12;
+  if(L.zs&&+L.reihen&&+L.reihen<zsReihenPlaetze(L.zs).length) L.reihen=zsReihenPlaetze(L.zs).length;   /* Hutschiene im Zählerfeld zählt mit */
   while(legReihen(L).length<ri){ const e=legLeer(n); if(E.length) e.umbruch=true; E.push(e); }
-  const R=legReihen(L), r=R[ri], t=kfGkTeil(KF_VG[k],L,{neozed:"NEOZED D02 3-polig 63 A",haupt:"Hauptschalter 3-polig",hlak:"Pollmann HLAK 25 1/4 5-polig",uess:"Überspannungsschutz Typ 2"}[k],{neozed:"F",haupt:"Q",hlak:"X",uess:"F"}[k]);
+  const R=legReihen(L), r=R[ri], t=teil||kfGkTeil(KF_VG[k],L,{neozed:"NEOZED D02 3-polig 63 A",haupt:"Hauptschalter 3-polig",hlak:"Pollmann HLAK 25 1/4 5-polig",uess:"Überspannungsschutz Typ 2"}[k],{neozed:"F",haupt:"Q",hlak:"X",uess:"F"}[k]);
   if(r){ const g2=r.g.filter(([e])=>e.art!=="res"); LEG_WS.marke={nach:g2.length?g2[g2.length-1][1]:r.g[0][1],neu:false,...(g2.length?{}:{statt:true})}; } else LEG_WS.marke={nach:E.length-1,neu:true};
   LEG_WS.ersetz=null; LEG_WS.anz=1; kfRein(L,[t],t.bez+" eingesetzt"); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="zsWs"]'); if(!b||b.disabled) return; const a=b.dataset.act; const L=legAkt(); if(!L) return;
@@ -706,6 +708,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(a==="zsWsZu"){ ZSW.sel=null; render(); return; }
   if(a==="zsWsP"){ zsWsPick(b); return; }
   if(a==="zsWsRein"){ zsWsRein(b.dataset.v); return; }
+  if(a==="zsWsNeo"){ const k=b.dataset.k, v=b.dataset.v; ZSW.neo=ZSW.neo||{g:"D02",p:3,a:"35",bild:""}; if(k==="g"){ ZSW.neo.g=v; ZSW.neo.a=v==="D01"?"16":"35"; ZSW.neo.bild=""; } else if(k==="p"){ ZSW.neo.p=+v; ZSW.neo.bild=""; } else ZSW.neo[k]=v; render(); return; }
+  if(a==="zsWsNeoRein"){ const t=zsWsNeoTeil(L); if(t) zsWsRein("",t); return; }
+  if(a==="zsWsVsUm"){ zsWsVsUm(L,+b.dataset.i); return; }
   if(a==="zsWsWeg"){ const E=legE(L), i=E.findIndex(x=>x.id===b.dataset.id); if(i<0) return; const alt=JSON.stringify(E), x=E[i]; E.splice(i,1,legLeer(legTE(x,L))); if(x.umbruch) E[i].umbruch=true; legSpeichern(L); render();
     toast(`${legWsName(x)} entfernt`,"Rückgängig",()=>{ const L2=legAkt(); if(!L2) return; L2.eintraege=JSON.parse(alt); legSpeichern(L2); render(); }); return; }
   if(a==="zsWsMehr"){ const ri=ZSW.sel&&ZSW.sel.i, R=legReihen(L), r=R[ri]; if(r){ const g2=r.g.filter(([x])=>x.art!=="res"); LEG_WS.marke={nach:g2.length?g2[g2.length-1][1]:r.g[0][1],neu:false,...(g2.length?{}:{statt:true})}; } else LEG_WS.marke={nach:legE(L).length-1,neu:true};
@@ -719,3 +724,33 @@ function zsWsDlg(){ const d=document.getElementById("dlg"); if(!d||d.hidden||!zs
 function zsWsAwZu(){ const d=document.getElementById("dlg"); if(d&&d.classList.contains("im-ws")){ if(typeof AW!=="undefined") AW=null; closeOverlays(); } }
 /* Schrankbild links neu zeichnen (z. B. beim Bearbeiten der Felder im Seitenbereich) – ohne den Rest der Seite */
 function zsWsBildNeu(){ const el=document.querySelector(".zs-ws-bild"); if(!el) return; const L=legAkt(); if(!L||!L.zs) return; const t=document.createElement("div"); t.innerHTML=zsWsView(L); const n=t.querySelector(".zs-ws-bild"); if(n) el.innerHTML=n.innerHTML; }
+
+/* ===== NEOZED als echtes Gerät (Max 18.12.2026: „es ist ja ein Sicherungselement“) =====
+   Größe D01/D02, 1- oder 3-polig, Nennstrom, Bauform = Bild aus dem Katalog (Hager LD04x, Mersen INNOZED, Bestand). */
+const ZS_NEO_A={D01:["2","4","6","10","13","16"],D02:["20","25","35","50","63"]};
+function zsNeoBilder(g,p){ if(typeof GK_INDEX==="undefined") return []; const pol=p===3?/^3P/:/^1P$/;
+  return GK_INDEX.filter(a=>!a.isExampleAssembly&&/^Schutz - (NEOZED|Sicherungen)/.test(a.category)&&new RegExp(g,"i").test(a.model)&&pol.test((a.params||{}).poles||"")&&!/3\+N|1\+N/.test(a.model))
+    .sort((x,y)=>(x.manufacturer==="Hager"?0:x.manufacturer==="Unbekannt"?2:1)-(y.manufacturer==="Hager"?0:y.manufacturer==="Unbekannt"?2:1)); }
+const zsNeoName=a=>a.manufacturer==="Hager"?`Hager ${a.model.replace(/\s*\(D0\d\)/,"")}`:a.manufacturer==="Unbekannt"?a.model.replace(/^NEOZED D0\d 3-polig · /,"Bestand · ").replace(/ · /g," "):`${a.manufacturer} ${a.series}${(a.params||{}).ratedCurrentA?" "+a.params.ratedCurrentA+" A":""} ${/ohne/i.test(a.model)?"ohne Kappen":/kappen/i.test(a.model)?"mit Kappen":""}`.trim();
+function zsWsNeoTeil(L){ const N=ZSW.neo||{g:"D02",p:3,a:"35",bild:""}, B=zsNeoBilder(N.g,N.p), a=B.find(x=>x.id===N.bild)||B[0];
+  const t=a?kfGkTeil(a.id,L,"","F"):{art:"ge",pole:N.p,te:N.p===3?4.5:1.5,kb:"F"}; return {...t,art:"ge",bez:`NEOZED ${N.g} ${N.p}-polig ${N.a} A`,schutz:`${N.g} ${N.a} A`,pole:N.p}; }
+function zsWsNeoHtml(L,frei){ const N=ZSW.neo=ZSW.neo||{g:"D02",p:3,a:"35",bild:""}, B=zsNeoBilder(N.g,N.p), akt=B.find(x=>x.id===N.bild)||B[0], t=zsWsNeoTeil(L);
+  const c=(k,v,txt,an)=>`<button type="button" data-act="zsWsNeo" data-k="${k}" data-v="${esc(v)}" aria-pressed="${!!an}">${esc(txt)}</button>`;
+  return `<div class="kf-konf zs-neo"><span class="kf-prev">${akt?kfImg(akt):""}</span><div>
+    <div class="kf-zwei"><div><div class="kf-zt">Größe</div><div class="kf-z">${["D01","D02"].map(g=>c("g",g,g,N.g===g)).join("")}</div></div><div><div class="kf-zt">Pole</div><div class="kf-z">${[1,3].map(q=>c("p",q,q+"-polig",N.p===q)).join("")}</div></div></div>
+    <div class="kf-zt">Nennstrom</div><div class="kf-z">${ZS_NEO_A[N.g].map(a=>c("a",a,a+" A",N.a===a)).join("")}</div>
+    ${B.length>1?`<div class="kf-zt">Bauform</div><div class="kf-z zs-neo-b">${B.map(a=>c("bild",a.id,zsNeoName(a),a===akt)).join("")}</div>`:""}
+    <div class="kf-zt kf-art">${esc(`${gkZahl(Math.round(t.te*100)/100)} TE`)}</div></div></div>
+    <div class="kf-anz"><button type="button" class="btn-filled kf-go" data-act="zsWsNeoRein" ${t.te>frei+.01?"disabled":""}>${esc(`NEOZED ${N.g} ${N.p}-polig ${N.a} A einsetzen`)}</button></div>`; }
+/* Schiene über einem Zähler: im klassischen Zählerfeld die angehängte Schiene, im frei aufgeteilten die letzte Schiene über dem Zähler */
+function zsZpReihe(zs,z){ const P=zsReihenPlaetze(zs), f=zs.felder.find(x=>x.id===z.feldId); if(!f) return -1;
+  if(!f.ab) return P.findIndex(q=>q.zf&&q.feldId===f.id);
+  const zo=zsAbPos(f).find(o=>o.x.t==="z"&&(z.pos||0)>=o.pos&&(z.pos||0)<o.pos+(o.x.n===2?2:1)); let r=-1; P.forEach((q,i)=>{ if(q.feldId===f.id&&zo&&q.mm<zo.y) r=i; }); return r; }
+function zsWsVsZeile(L,z){ const zs=L.zs, i=zs.zp.indexOf(z), ri=zsZpReihe(zs,z), R=legReihen(L), r=ri>=0?R[ri]:null;
+  if(z.vs) return `<button type="button" class="leg-lz" data-act="zsWsVsUm" data-i="${i}" ${L.fertig?"disabled":""}><span>Vorsicherung</span><b>NEOZED D02${z.vs.a?" "+z.vs.a+" A":""} · als Gerät übernehmen</b></button>`;
+  const N=r?r.g.map(([e])=>e).filter(e=>/neozed|diazed|\bd0[123]\b/i.test(`${e.bez} ${e.schutz}`)||typeof legIstSicherung==="function"&&legIstSicherung(e)&&e.art==="ge"):[];
+  return ri<0?"":`<button type="button" class="leg-lz" data-act="zsWsR" data-i="${ri}"><span>Vorsicherung</span><b>${esc(N.length?N.map(e=>e.bez).join(", "):"Keine – auf der Hutschiene einsetzen")}</b></button>`; }
+/* alte Angabe „Vorsicherung NEOZED“ am Zähler → echtes Gerät auf der Schiene über dem Zähler */
+function zsWsVsUm(L,i){ const z=L.zs.zp[i]; if(!z||!z.vs) return; const ri=zsZpReihe(L.zs,z); if(ri<0) return; const a=String(z.vs.a||"");
+  ZSW.neo={g:"D02",p:3,a:ZS_NEO_A.D02.includes(a)?a:"35",bild:""}; ZSW.sel={t:"r",i:ri}; const vor=legE(L).filter(e=>e.art!=="res").length;
+  zsWsRein("",zsWsNeoTeil(L)); const L2=legAkt(); if(!L2||legE(L2).filter(e=>e.art!=="res").length<=vor) return; const zs=zsKopie(L2.zs); delete zs.zp[i].vs; L2.zs=zsAbgleich(zs); legSpeichern(L2); render(); }

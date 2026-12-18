@@ -14,7 +14,11 @@ const ZSZ_REIHEN={vt:[198,397,597,796,1153,1352,1552],apz:[198,397,597,796,996],
 /* Bestückung, die in die Verteilerfelder gezeichnet wird – setzt zsKarte vor dem Zeichnen (Verteiler L) */
 let ZSZ_L=null;
 function zsReihenPlaetze(zs){ const hoch=zsHoeheMm(zs)===1400, P=[]; zs.felder.forEach(f=>{ if(f.ab){ zsAbPos(f).forEach(o=>{ if(o.x.t==="r") zsAbSchienen(f,o).forEach(m=>P.push({feldId:f.id,mm:o.y+m})); }); return; } if(f.typ!=="v") return; const apz=zs.apz&&zs.apz.feldId===f.id?zs.apz.lage:"";
-    const Y=apz?(hoch?ZSZ_REIHEN.apzH:ZSZ_REIHEN.apz):(hoch?ZSZ_REIHEN.vtH:ZSZ_REIHEN.vt), off=apz==="oben"?(hoch?2154-1636:1682-1158):0; Y.forEach(y=>P.push({feldId:f.id,y:y+off})); }); return P; }
+    const Y=apz?(hoch?ZSZ_REIHEN.apzH:ZSZ_REIHEN.apz):(hoch?ZSZ_REIHEN.vtH:ZSZ_REIHEN.vt), off=apz==="oben"?(hoch?2154-1636:1682-1158):0; Y.forEach(y=>P.push({feldId:f.id,y:y+off})); });
+  /* Hutschiene oben im klassischen Zählerfeld (NEOZED, Max 18.12.2026) – hinten angehängt, damit die Reihen der Verteilerfelder ihre Nummer behalten */
+  const zf=zs.felder.filter(f=>!f.ab&&f.typ==="z"); if(zf.length&&typeof zsGeo==="function"){ const g=zsGeo(zs,false), fh=g.H-2*ZSZ.WAND, QH=hoch?2154:1682, o=hoch?300:0;
+    zf.forEach(f=>P.push({feldId:f.id,y:(55+o)/(1050+o)*QH+48*QH/fh,zf:true})); }
+  return P; }
 /* 950 mm nur bei frei aufgeteilten Feldern – ältere Einträge mit 950 ohne Abschnitte bleiben wie bisher gezeichnet */
 function zsHoeheMm(zs){ return +zs.hoehe===1400?1400:+zs.hoehe===950&&zs.felder.some(f=>f.ab)?950:1100; }
 /* Ein frei aufgeteiltes Feld (f.ab) aus Ausschnitten der vorhandenen Feldbilder; x/fy = linke obere Ecke, Maße in mm.
@@ -173,7 +177,7 @@ function zsKlick(zs,reihen,aktiv,akt){ const g=zsGeo(zs,false), F=zs.felder, FW=
         h+=`<button type="button" class="zp" ${akt.zp(k)} aria-label="SLS Zähler ${k+1}" style="${pct(x+(p?FW-101:0),Y(790+off),101,Y(965+off)-Y(790+off))}"></button>`; } }
     if(akt.apz&&zs.apz&&zs.apz.feldId===f.id){ const ob=zs.apz.lage==="oben"; h+=`<button type="button" class="apz" ${akt.apz()} aria-label="APZ" style="${pct(x,ob?fy:fy+A0*sk,FW,(QH-A0)*sk)}"></button>`; } });
   /* Hutschienen antippbar (Max 18.12.2026): je Schiene ein Band, Reihenfolge = Reihen unter Stromkreise (zsReihenPlaetze) */
-  if(akt.reihe){ const P=zsReihenPlaetze(zs), cy=P.map(q=>q.mm!=null?fy+q.mm:Y(q.y));
+  if(akt.reihe){ const P=zsReihenPlaetze(zs), cy=P.map(q=>q.mm!=null?fy+q.mm:fy+q.y*sk);   /* gleiche Lage wie die gezeichneten Geräte (BE in zsZeichnung) */
     P.forEach((q,r)=>{ const i=F.findIndex(f=>f.id===q.feldId); if(i<0) return; const nachbar=P.map((o,k)=>o.feldId===q.feldId&&k!==r?Math.abs(cy[k]-cy[r]):1e9), d=Math.min(150,...nachbar)/2-4;
       h+=`<button type="button" class="reihe${akt.reiheAn===r?" an":""}" ${akt.reihe(r)} aria-label="Hutschiene ${r+1}" style="${pct(g.fx[i]+6,cy[r]-d,FW-12,2*d)}"></button>`; }); }
   return `<div class="zs-ki" style="--n:${nb}">${zsSvg(zs,reihen,false,aktiv,akt.selFeld)}<div class="zs-ki-h">${h}</div></div>`; }
