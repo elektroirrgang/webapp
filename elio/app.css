@@ -5749,6 +5749,11 @@ body.bb-in .bib-ios .bb-pfad{display:none!important}
 .kb-k:active{filter:brightness(.95)}
 .kb-ic{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--pc);color:var(--on-pc)}.kb-ic .ic{width:22px;height:22px}
 .kb-t{display:flex;flex-direction:column;min-width:0}.kb-t b{font-size:16px;font-weight:700}.kb-t small{font-size:13px;color:var(--on-sv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Weicher Auslauf unter dem Kopf in ALLEN Apps (Max 18.12.2026: „soll standardmäßig in allen Apps drin sein“) – wie in der Übersicht:
+   keine harte Linie beim Scrollen, der Inhalt verschwindet sanft unter dem Kopf. Erst beim Scrollen sichtbar. */
+.topbar.scrolled{box-shadow:none!important}
+.topbar::after{content:"";position:absolute;left:0;right:0;top:100%;height:20px;background:linear-gradient(var(--surface),color-mix(in srgb,var(--surface) 70%,transparent) 40%,transparent);pointer-events:none;opacity:0;transition:opacity .2s}
+.topbar.scrolled::after{opacity:1}
 
 .gk-filter{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:12px 0}.gk-field{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;font-size:13px}.gk-field input,.gk-field select{font:inherit;color:var(--on-surface,inherit);background:var(--sc-highest,#eee);border:0;border-radius:12px;padding:12px;min-width:0;width:100%;box-sizing:border-box}.gk-preview{text-align:center;background:white;border-radius:20px;padding:20px}.gk-preview img{max-width:100%;height:240px;object-fit:contain}.gk-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gk-terminal{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:12px;background:var(--sc-high,#f2f2f2);border-radius:16px;margin-bottom:8px}.gk-terminal>b{align-self:center}.gk-terminal .gk-field{min-width:100px}.gk-block-preview{overflow:auto;background:white;border-radius:16px;padding:16px;color:#222;min-height:160px}.gk-block-preview>svg{height:220px;width:auto;max-width:none}#gk-grid .aw-gb img{width:100%;height:100%;object-fit:contain}#gk-grid .aw-gb{aspect-ratio:4/3;background:white}
 .gk-field select{max-width:100%}#gk-grid .aw-gb{display:block;position:relative;width:100%;flex:none;overflow:hidden}#gk-grid .aw-gb img{position:absolute;inset:0}
