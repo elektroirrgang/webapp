@@ -305,7 +305,7 @@ function zsZugEnde(e){ const Z=ZS_ZUG; if(!Z||e.pointerId!==Z.id) return; ZS_ZUG
 document.addEventListener("pointerup",zsZugEnde); document.addEventListener("pointercancel",zsZugEnde);
 /* Nur Zeichnung und Bedienfeld neu – das Fenster scrollt nicht nach oben */
 function zsEdNeu(){ const zs=zsAkt(); if(!zs) return; const B=document.getElementById("zsEdB"), K=document.getElementById("zsEdK"); if(!B||!K){ zsNeuZeichnen(); return; }
-  B.innerHTML=zsEdBild(zs,AW.reihen||(AW.d&&AW.d.reihen)); K.innerHTML=zsEdKontrolle(zs); }
+  B.innerHTML=zsEdBild(zs,AW.reihen||(AW.d&&AW.d.reihen)); K.innerHTML=zsEdKontrolle(zs); if(typeof zsWsBildNeu==="function") zsWsBildNeu(); }
 function zsHoeheFenster(zs){ return {frage:"Wie hoch ist der Schrank?",hinweis:"Daraus ergibt sich, wie viele Reihen das Verteilerfeld hat – 12 TE je Reihe.",
   inhalt:`<div class="zs-vs"><div class="zs-bild">${zsSvg(zs,0)}</div><div class="zs-vs-r"><div class="aw-liste">${ZS_HOEHE.map(([h,t,u])=>awKachel("zsHoehe",h,"",t,u,+zs.hoehe===h&&zs.hoehe!=null)).join("")}</div></div></div>`}; }
 function zsApzFenster(zs){ const fr=zs.felder.find(f=>f.ab&&f.ab.some(x=>x.t==="p")), O=zs.felder.filter(f=>!f.ab&&f.typ!=="z").flatMap(f=>["oben","unten"].map(l=>[f,l]));
@@ -327,7 +327,7 @@ function zsZpFenster(zs,i,weiterAct,weiterTxt){ const z=zs.zp[i]; if(!z) return 
       <div class="fg1 aw-eigen">${tf("zsBez","Bezeichnung (optional)",z.bez||"",{form:true,ph:"z. B. Wohnung EG"})}</div>
       <div class="fg1 aw-eigen">${tf("zsNr","Zählernummer (optional)",z.nr||"",{form:true,ph:"steht auf dem Zähler, z. B. 1EBZ01…"})}</div>`:`<p class="aw-hinweis zs-frei-t">Der Platz bleibt frei – z. B. für eine spätere Wärmepumpe oder Wallbox. Unbenutzte Zählerplätze berührungssicher abdecken.</p>`}</div></div>`,
     fuss:`<button type="button" class="btn-tonal" data-act="zsSpaeter">Später</button><span style="flex:1"></span><button type="button" class="btn-filled" data-act="${weiterAct}">${weiterTxt}</button>`}; }
-function zsZpBildNeu(){ const zs=zsAkt(), z=zsAktZp(), el=document.querySelector("#dlg .zs-vs>.zs-bild"); if(!zs||!z||!el) return;
+function zsZpBildNeu(){ if(typeof zsWsBildNeu==="function") zsWsBildNeu(); const zs=zsAkt(), z=zsAktZp(), el=document.querySelector("#dlg .zs-vs>.zs-bild"); if(!zs||!z||!el) return;
   el.innerHTML=zsSvg(zs,4,false,`${z.feldId}:${z.pos||0}`); const h=document.querySelector("#dlg .zs-geraet"), g=zsSlsGeraet(zs,z); if(h&&g) h.textContent=`${g.name} · ${g.nr}`; }
 function zsZpLesen(z){ if(!z) return; const b=document.getElementById("f_zsBez"), n=document.getElementById("f_zsNr"); if(b) z.bez=b.value.trim(); if(n) z.nr=n.value.trim().replace(/\s+/g," "); }
 
@@ -402,7 +402,7 @@ function zsBestandDlg(){ const L=legAkt(), zs=L&&L.zs; if(!zs) return; const A=z
       ${bjFeld("zsBj",zs.baujahr)}
       <div class="aw-lbl" style="margin-top:14px">Was haben wir gemacht?</div><div class="zs-arb">${ZS_ARB.map(([k,t])=>`<button type="button" data-act="zsArbW" data-k="${k}" aria-pressed="${!!A[k]}">${esc(t)}</button>`).join("")}</div>
       <div class="fg1" style="margin-top:12px">${tf("zsArbT","Sonstiges (mit ; trennen)",zs.arbeitenText||"",{form:true,ph:"z. B. Phasenschienen abgedeckt"})}</div></div>`,
-    `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="zsBestandOk">Speichern</button>`,{breit:true}); }
+    `<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="zsBestandOk">Speichern</button>`,{breit:true});  if(typeof zsWsDlg==="function") zsWsDlg(); }
 function zsBestandOk(){ const L=legAkt(), zs=L&&L.zs; if(!zs) return; const F=formVals(), b=document.querySelector('#dlg [data-act="zsZstW"][aria-pressed="true"]');
   zs.bestand=!!b&&b.dataset.v==="bestand"; if(zs.bestand){ zs.baujahr=bjWert("zsBj"); zs.arbeitenText=F.zsArbT||""; zs.arbeiten={}; document.querySelectorAll('#dlg [data-act="zsArbW"][aria-pressed="true"]').forEach(x=>zs.arbeiten[x.dataset.k]=true); }
   legSpeichern(L); closeOverlays(); render(); toast(zs.bestand?"Als Bestand gespeichert":"Als Neuanlage gespeichert"); }
@@ -414,7 +414,7 @@ function zsHakDlg(){ const L=legAkt(), zs=L&&L.zs; if(!zs) return; const h=zs.ha
     <div class="aw-lbl" style="margin-top:14px">Nennstrom</div><div id="zsHakInBox">${zsHakInHtml(h.art||"?",h.in)}</div>
     <div class="aw-lbl" style="margin-top:14px">Zustand</div><div class="knx-seg zs-hseg">${ZS_HAK_ZST.map(([v,t])=>`<button type="button" data-act="zsHakZst" data-v="${v}" aria-pressed="${h.zustand===v}">${esc(t)}</button>`).join("")}</div>
     <div class="fg1" style="margin-top:12px">${tf("zsHakNo","Notiz",h.notiz||"",{form:true,ph:"z. B. Bakelit, ohne Berührungsschutz"})}</div>`,
-    `${zs.hak?`<button class="btn-text danger" data-act="zsHakWeg">Entfernen</button>`:""}<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="zsHakOk">Speichern</button>`,{breit:true}); }
+    `${zs.hak?`<button class="btn-text danger" data-act="zsHakWeg">Entfernen</button>`:""}<span style="flex:1"></span><button class="btn-text" data-act="cancel">Abbrechen</button><button class="btn-text" data-act="zsHakOk">Speichern</button>`,{breit:true});  if(typeof zsWsDlg==="function") zsWsDlg(); }
 function zsHakOk(){ const L=legAkt(), zs=L&&L.zs; if(!zs) return; const F=formVals(), w=a=>{ const b=document.querySelector(`#dlg [data-act="${a}"][aria-pressed="true"]`); return b?b.dataset.v:""; };
   zs.hak={ort:F.zsHakOrt||"",art:w("zsHakArt"),in:String(F.zsHakIn||"").replace(/\D/g,""),zustand:w("zsHakZst"),notiz:F.zsHakNo||""}; legSpeichern(L); closeOverlays(); render(); }
 /* Punkte eines Ziels (Zählerfeld-ID oder "a"); schrankweite Punkte erscheinen in jedem Zählerfeld */
@@ -533,7 +533,8 @@ function zsBearbeiten(modus,i){ const L=legAkt(); if(!L) return;
   AW={typ:"zs",modus,i:i||0,zs:modus==="einr"?zsAusVorlage("1z"):zsKopie(L.zs),schritte:modus==="einr"?["aufbau"]:null,reihen:L.reihen};
   if(!AW.zs.apz&&AW.zs.apz!==null) AW.zs.apz=null; zsZeigen(); }
 const zsSchritte=(zs,eigen)=>[...(eigen?["felder","apz"]:[]),...zs.zp.map((_,i)=>"zp"+i)];
-function zsZeigen(){ const L=legAkt(); if(!L||!AW) return; const R={titel:"Zählerschrank",unter:L.titel||"",schritt:0,schritte:0};
+function zsZeigen(){ zsZeigenInnen(); if(typeof zsWsBildNeu==="function") zsWsBildNeu(); }
+function zsZeigenInnen(){ const L=legAkt(); if(!L||!AW) return; const R={titel:"Zählerschrank",unter:L.titel||"",schritt:0,schritte:0};
   if(AW.modus==="felder") return awRahmen({...R,...zsFelderFenster(AW.zs,AW.reihen,"zsSpeichern","Speichern")});
   if(AW.modus==="zp") return awRahmen({...R,...zsZpFenster(AW.zs,AW.i,"zsSpeichern","Speichern")});
   if(AW.modus==="apz") return awRahmen({...R,...zsApzFenster(AW.zs)});
@@ -644,7 +645,8 @@ function zsWsTitelReihe(L,ri){ const zs=L.zs, q=zsReihenPlaetze(zs)[ri], f=q&&zs
 function zsWsView(L){ const zs=L.zs, zu=L.fertig, S=ZSW.id===L.id?ZSW.sel:null; if(ZSW.id!==L.id){ ZSW.id=L.id; ZSW.sel=null; }
   const mod=zs.modell, name=mod?`${zsHerstText(mod.h).split(" ")[0]} ${mod.hnr}`:zs.hersteller&&zsHerstText(zs.hersteller)?`${zsHerstText(zs.hersteller)} · eigener Aufbau`:"Eigener Aufbau";
   const akt=S&&S.t==="z"&&zs.zp[S.i]?`${zs.zp[S.i].feldId}:${zs.zp[S.i].pos||0}`:null;
-  ZSZ_L=L; let bild=""; try{ bild=zsKlick(zs,L.reihen,akt,{feld:i=>`data-act="zsWsF" data-i="${i}"`,zp:k=>`data-act="zsWsZ" data-i="${k}"`,apz:()=>'data-act="zsWsA"',reihe:r=>`data-act="zsWsR" data-i="${r}"`,reiheAn:S&&S.t==="r"?S.i:-1}); } finally { ZSZ_L=null; }
+  const ed=typeof AW!=="undefined"&&AW&&AW.typ==="zs"&&AW.zs?AW.zs:null, zsB=ed||zs, selF=ed&&AW.modus==="felder"?zsEdSel(ed):undefined;
+  ZSZ_L=L; let bild=""; try{ bild=zsKlick(zsB,L.reihen,akt,{selFeld:selF,feld:i=>`data-act="zsWsF" data-i="${i}"`,zp:k=>`data-act="zsWsZ" data-i="${k}"`,apz:()=>'data-act="zsWsA"',reihe:r=>`data-act="zsWsR" data-i="${r}"`,reiheAn:S&&S.t==="r"?S.i:-1}); } finally { ZSZ_L=null; }
   return `<div class="leg-ws zs-ws"><section class="card leg-ws-l zs-ws-l"><div class="card-kopf leg-kopf leg-ws-kopf"><h3>Zählerschrank</h3><span class="zs-ws-n">${esc(name)}${+zs.hoehe?` · ${zs.hoehe} mm`:""}</span><span style="flex:1"></span><span class="zs-chip${zs.bestand?" bst":""}">${zs.bestand?`Bestand${bjText(zs.baujahr)?" · "+esc(bjText(zs.baujahr)):""}`:"Neu aufgebaut"}</span></div>
       <div class="zs-ws-bild${zu?" zu":""}" data-act="zsWsLeer">${bild}</div><p class="meta zs-ws-tipp">Im Bild antippen: Zähler, Hutschiene, APZ oder Feld.</p></section>
     ${zsWsPanel(L,S)}</div>`; }
@@ -656,8 +658,8 @@ function zsWsPanel(L,S){ const zs=L.zs, zu=L.fertig, kn=(act,t,ic,extra)=>`<butt
       <div class="lbl leg-ws-lbl">Zähler</div><div class="leg-ll">${lz("zweck","Wofür",zsTxt(ZS_ZWECK,z.zweck)||"Noch offen")}${bel?lz("art","Zählerart",zsTxt(ZS_ART,z.art).replace(" (BKE-I)","")):""}
         ${bel?`<label class="leg-lz leg-lze"><span>Zählernummer</span><input data-zsws="nr" value="${esc(z.nr||"")}" placeholder="z. B. 1EBZ01…" ${zu?"readonly":""} autocomplete="off"></label><label class="leg-lz leg-lze"><span>Bezeichnung</span><input data-zsws="bez" value="${esc(z.bez||"")}" placeholder="z. B. Wohnung EG" ${zu?"readonly":""} autocomplete="off"></label>`:""}</div>
       ${bel?`<div class="lbl leg-ws-lbl">Über dem Zähler</div><div class="leg-ll">${lz("sls","SLS im NAR",zsTxt(ZS_SLS,z.sls)||"Keiner")}${z.sls&&z.sls!=="keiner"?lz("slsH","SLS-Hersteller",zsTxt(ZS_SLS_HERST,zsSlsH(zs,z))):lz("vs","Vorsicherung",z.vs?`NEOZED D02${z.vs.a?" · "+z.vs.a+" A":""}`:"Keine")+(z.vs?lz("vsA","Nennstrom NEOZED",z.vs.a?z.vs.a+" A":"Offen"):"")}
-        ${ZS_BEST.find(x=>x.k==="hs").p(zs)||zsBestHat(zs,z.feldId,"hs")?lz("hs","Hauptschalter",zsTxt(ZS_HS,zs.hs||zsHsStd(zs))):""}${lz("uss","Überspannungsschutz",zsTxt(ZS_USS,zs.uss||zsUssStd(zs)))}</div>
-      <div class="lbl leg-ws-lbl">Unter dem Zähler</div><div class="leg-ll">${lz("hlak","Hauptleitungsabzweig",zsBestHat(zs,z.feldId,"hlak")?zsTxt(ZS_HLAK,zs.hlak||zsHlakStd()):"Keine")}${lz("einsp","Einspeisung",zs.einspeis===false?"Ohne Adapter":"Einspeiseadapter")}</div>
+        ${ZS_BEST.find(x=>x.k==="hs").p(zs)||zsBestHat(zs,z.feldId,"hs")?lz("hs","Hauptschalter",zsTxt(ZS_HS,zs.hs||zsHsStd(zs))):""}${lz("hlak","Hauptleitungsabzweig",zsBestHat(zs,z.feldId,"hlak")?zsTxt(ZS_HLAK,zs.hlak||zsHlakStd()):"Keine")}${lz("uss","Überspannungsschutz",zsTxt(ZS_USS,zs.uss||zsUssStd(zs)))}</div>
+      <div class="lbl leg-ws-lbl">Unter dem Zähler</div><div class="leg-ll">${lz("einsp","Einspeisung",zs.einspeis===false?"Ohne Adapter":"Einspeiseadapter")}</div>
       <div class="leg-ll zs-ws-mehr"><button type="button" class="leg-lz" data-act="zsBestAuf" data-v="${esc(z.feldId)}" ${zu?"disabled":""}><span>Bestückung</span><b>${zs.bestand?"Bestand":zsBestOffen(zs,z.feldId)?zsBestOffen(zs,z.feldId)+" offen":"vollständig"}</b></button></div>`:`<p class="meta leg-ws-hinw">Der Platz bleibt frei – z. B. für eine spätere Wärmepumpe oder Wallbox.</p>`}
       <p class="meta leg-ws-hinw">SLS und Überspannungsschutz zeigt das Schrankbild an ihrem Platz; Überspannungsschutz gilt für den ganzen Schrank.</p>`; }
   else if(S&&S.t==="r"){ const ri=S.i, R=legReihen(L), r=R[ri], E=r?r.g.map(([e])=>e).filter(e=>e.art!=="res"):[], n=+L.teReihe||12, frei=r?kfElioFrei(L,r):n, ueberZ=/^über/.test(zsReiheOrt(L,ri));
@@ -695,12 +697,12 @@ function zsWsRein(k){ const L=legAkt(); if(!L||L.fertig||!ZSW.sel||ZSW.sel.t!=="
   if(r){ const g2=r.g.filter(([e])=>e.art!=="res"); LEG_WS.marke={nach:g2.length?g2[g2.length-1][1]:r.g[0][1],neu:false,...(g2.length?{}:{statt:true})}; } else LEG_WS.marke={nach:E.length-1,neu:true};
   LEG_WS.ersetz=null; LEG_WS.anz=1; kfRein(L,[t],t.bez+" eingesetzt"); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest('[data-act^="zsWs"]'); if(!b||b.disabled) return; const a=b.dataset.act; const L=legAkt(); if(!L) return;
-  if(a==="zsWsLeer"){ if(e.target.closest(".zs-ki-h button")) return; ZSW.sel=null; render(); return; }
+  if(a==="zsWsLeer"){ if(e.target.closest(".zs-ki-h button")) return; zsWsAwZu(); ZSW.sel=null; render(); return; }
   e.stopPropagation(); e.preventDefault();
-  if(a==="zsWsZ"){ ZSW.sel={t:"z",i:+b.dataset.i}; render(); return; }
-  if(a==="zsWsR"){ ZSW.sel={t:"r",i:+b.dataset.i}; render(); return; }
-  if(a==="zsWsA"){ ZSW.sel={t:"a"}; render(); return; }
-  if(a==="zsWsF"){ ZSW.sel={t:"f",i:+b.dataset.i}; render(); return; }
+  if(a==="zsWsZ"){ zsWsAwZu(); ZSW.sel={t:"z",i:+b.dataset.i}; render(); return; }
+  if(a==="zsWsR"){ zsWsAwZu(); ZSW.sel={t:"r",i:+b.dataset.i}; render(); return; }
+  if(a==="zsWsA"){ zsWsAwZu(); ZSW.sel=null; render(); zsBearbeiten("apz"); return; }
+  if(a==="zsWsF"){ const i=+b.dataset.i; if(AW&&AW.typ==="zs"&&AW.modus==="felder"){ AW.feldSel=i; AW.abPlus=false; zsEdNeu(); return; } zsWsAwZu(); ZSW.sel=null; render(); zsBearbeiten("felder"); if(AW){ AW.feldSel=i; zsZeigen(); } return; }
   if(a==="zsWsZu"){ ZSW.sel=null; render(); return; }
   if(a==="zsWsP"){ zsWsPick(b); return; }
   if(a==="zsWsRein"){ zsWsRein(b.dataset.v); return; }
@@ -710,3 +712,10 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
     LEG_WS.tab="ein"; LEG_WS.id=null; LEG_WS.ids=[]; LEG_WS.zu=false; LEG_WS.kat="st"; META.legAnsicht="verteiler"; metaSave(); nav.tab="sk"; render(); setTimeout(()=>{ const el=document.querySelectorAll(".leg-reihe")[ri]; if(el) el.scrollIntoView({block:"center",behavior:"smooth"}); },60); return; }
 },true);
 document.addEventListener("change",e=>{ const t=e.target; if(!t||!t.dataset||!t.dataset.zsws||!ZSW.sel||ZSW.sel.t!=="z") return; const i=ZSW.sel.i, k=t.dataset.zsws, v=t.value.trim(); zsWsAendern(Z=>{ if(Z.zp[i]) Z.zp[i][k]=v; }); });
+
+/* Fenster des Zählerschranks liegen am PC im Seitenbereich (Max 18.12.2026: „alles nur noch in diesem Seitenbereich“) */
+const zsWsAn=()=>!!document.querySelector(".zs-ws-r")&&!!(LEG_WS_MQ&&LEG_WS_MQ.matches);
+function zsWsDlg(){ const d=document.getElementById("dlg"); if(!d||d.hidden||!zsWsAn()) return; d.classList.add("im-ws"); const sc=document.getElementById("scrim"); if(sc){ sc.hidden=true; sc.classList.remove("dim"); } }
+function zsWsAwZu(){ const d=document.getElementById("dlg"); if(d&&d.classList.contains("im-ws")){ if(typeof AW!=="undefined") AW=null; closeOverlays(); } }
+/* Schrankbild links neu zeichnen (z. B. beim Bearbeiten der Felder im Seitenbereich) – ohne den Rest der Seite */
+function zsWsBildNeu(){ const el=document.querySelector(".zs-ws-bild"); if(!el) return; const L=legAkt(); if(!L||!L.zs) return; const t=document.createElement("div"); t.innerHTML=zsWsView(L); const n=t.querySelector(".zs-ws-bild"); if(n) el.innerHTML=n.innerHTML; }

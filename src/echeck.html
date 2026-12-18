@@ -1490,8 +1490,12 @@ body.rk-zieht,body.rk-zieht *{cursor:grabbing!important}
 .leg-rk{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--on-sv);margin:0 2px 6px}.leg-rk span{font-weight:600}
 .leg-rs{overflow-x:auto;-webkit-overflow-scrolling:touch}.leg-svg{display:block;width:100%;height:auto}
 /* Arbeitsfläche am PC (Max 28.11.2026): Verteiler links, Leiste rechts (Ausgewählt · Einsetzen · Übersicht) */
+@media (min-width:1024px){.dlg.im-ws,.dlg.aw.im-ws{position:fixed;left:auto;right:0;top:0;bottom:0;transform:none;width:var(--vp-w,440px);height:100dvh;max-height:none;border-radius:28px 0 0 28px;background:var(--sc-low)!important;box-shadow:none!important;z-index:31;animation:none}
+  .dlg.im-ws:not(.aw){padding:24px 22px}.dlg.im-ws .zs-vs{display:block}.dlg.im-ws .zs-vs>.zs-bild,.dlg.im-ws .zs-bild{display:none}.dlg.im-ws .aw-frage{font-size:20px}.dlg.im-ws .aw-inhalt{padding:8px 20px 18px}.dlg.im-ws .aw-fuss{padding:8px 18px 14px}
+  .dlg.im-ws .aw-liste,.dlg.im-ws .aw-liste.aw-2sp,.dlg.im-ws .zs-sts{grid-template-columns:minmax(0,1fr)}.dlg.im-ws .aw-wahl{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}.dlg.im-ws .aw-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .dlg.im-ws .zs-ab{flex-wrap:wrap}.dlg.im-ws .zs-ab:has(.zs-ab-in){padding-bottom:7px}.dlg.im-ws .zs-ab-in{order:9;flex:1 0 calc(100% - 46px);margin-left:40px}.dlg.im-ws .zs-ab-t{min-width:90px}}
 .zs-ws-l .zs-ws-n{color:var(--on-sv);font-size:14px}.zs-ws-bild{background:#fff;border-radius:22px;padding:18px 16px 12px;margin:6px 0 0;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto}
-.zs-ws-bild .zs-ki{width:auto;height:auto;margin:0}.zs-ws-bild .zs-ki .zs-svg{height:max(420px,calc(100dvh - 290px))!important;width:auto!important;max-width:none!important;display:block}.zs-ki-h .reihe{z-index:2}
+.zs-ws-bild .zs-ki{width:auto;height:auto;margin:0}.zs-ws-bild .zs-ki .zs-svg{height:max(420px,calc(100dvh - 290px))!important;width:auto!important;max-width:none!important;display:block}.zs-ki-h .reihe{z-index:2}.zs-ws-bild .zs-ki-h .feld{z-index:1}
 .zs-ws-tipp{margin:8px 4px 0;font-size:12.5px}.zs-ki-h button.reihe{border-radius:4px}.zs-ki-h button.reihe.an,.zs-ki-h button.reihe.an:hover{background:rgba(227,38,47,.16);box-shadow:inset 0 0 0 2.5px #E3262F}
 .zs-ws-g{display:flex;align-items:center;gap:12px;margin:2px 0 6px}.zs-ws-g .zs-zn{flex:none}.zs-ws-g b{display:block;font-size:16px}.zs-ws-g small{color:var(--on-sv);font-size:12.5px}
 .zs-ws-vb{margin:6px 0 4px}.zs-ws-ge{cursor:default}.zs-ws-ge span{flex:none;min-width:44px}.zs-ws-ge b{flex:1;text-align:left;font-weight:500}.zs-ws-ge .kf-ib{width:32px;height:32px;border:0;border-radius:50%;background:none;color:var(--on-sv);display:grid;place-items:center;cursor:pointer}.zs-ws-ge .kf-ib .ic{width:18px;height:18px;fill:currentColor}
@@ -2061,9 +2065,9 @@ const vonText=r=>r&&r.createdBy&&r.createdBy.name?r.createdBy.name:"";
 /* Benachrichtigungen: Aufträge und Materialanforderungen öffnen in der Übersicht */
 const ML_FREMD={auftraege:"../uebersicht/",materialanf:"../uebersicht/",geraete:"../uebersicht/"};
 /*KUNDE*/
-function closeOverlays(){ if(typeof blatt2Zu==="function") blatt2Zu(); if(typeof blattSperre==="function") blattSperre(false); ["#menu","#dlg","#scrim"].forEach(s=>$(s).hidden=true); $("#dlg").classList.remove("aw"); $("#scrim").classList.remove("dim"); $("#menuBtn").setAttribute("aria-expanded","false"); }
+function closeOverlays(){ if(typeof blatt2Zu==="function") blatt2Zu(); if(typeof blattSperre==="function") blattSperre(false); ["#menu","#dlg","#scrim"].forEach(s=>$(s).hidden=true); $("#dlg").classList.remove("aw","im-ws"); $("#scrim").classList.remove("dim"); $("#menuBtn").setAttribute("aria-expanded","false"); }
 function dialog(title,body,actions,opt){
-  $("#dlg").classList.remove("aw"); $("#dlg").classList.toggle("breit",!!(opt&&opt.breit)); $("#dlg").classList.toggle("gross",!!(opt&&opt.gross)); $("#dlg").innerHTML=`<h2>${esc(title)}</h2><div class="db">${body}</div>${actions?`<div class="da">${actions}</div>`:""}`;
+  $("#dlg").classList.remove("aw","im-ws"); $("#dlg").classList.toggle("breit",!!(opt&&opt.breit)); $("#dlg").classList.toggle("gross",!!(opt&&opt.gross)); $("#dlg").innerHTML=`<h2>${esc(title)}</h2><div class="db">${body}</div>${actions?`<div class="da">${actions}</div>`:""}`;
   $("#menu").hidden=true; $("#dlg").hidden=false; $("#scrim").hidden=false; $("#scrim").classList.add("dim");
   dlgBlatt(opt);
   const f=$("#dlg").querySelector("input:not([type=hidden])"); if(f&&!f.value&&!$("#dlg").classList.contains("blatt")) setTimeout(()=>f.focus(),50);
