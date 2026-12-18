@@ -395,3 +395,4 @@ Wie Claudes eigene Werkzeuge (Docs, Sheets, Data, Whiteboard) aufgebaut sind und
 - 1.97.628: Kontaktliste einheitlich (Kunden/Kontakte gleiche Zeile), Samsung wie iPhone (Max 18.12.2026).
 - 1.97.629: Standort-Nadel Irrgang-Rot mit weißem Rand, hell/dunkel gleich (Max 18.12.2026).
 - 1.97.630: Umgebung beim Kunden – In der Nähe (Blatt/ausklappbar), weite Suche, runde Symbole, Karten offline (Max 18.12.2026).
+- 1.97.631: Karte am iPhone sichtbar und bedienbar, Knöpfe im Blatt, Kopf springt bei Blättern nicht mehr (Max 18.12.2026).
