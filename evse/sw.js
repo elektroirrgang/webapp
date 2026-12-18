@@ -1,4 +1,4 @@
-const CACHE = "evse-v1.97.643-94812954", BILDER = "evse-bilder";
+const CACHE = "evse-v1.97.644-850b2a43", BILDER = "evse-bilder";
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll([new Request("./", {cache: "reload"}), new Request("./index.html", {cache: "reload"}), new Request("./pdfjs/pdf.min.js", {cache: "reload"}), new Request("./pdfjs/pdf.worker.min.js", {cache: "reload"})]))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("evse-v") && k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
 /* Produktbilder (/bilder/…) liegen im SharePoint der Firma, nicht öffentlich. Die App schickt nach der Anmeldung die Liste
@@ -34,7 +34,25 @@ function karteHolen(e) { const req = e.request, u = new URL(req.url), kachel = /
     if (m) { if (merken) e.waitUntil(netz.catch(() => {})); return m; }
     return netz;
   })); }
+/* Schneller Start (Max 18.12.2026: „die Apps brauchen manchmal echt lange zu laden, man sieht nur das Logo“): die App-Seite ist eine große Datei.
+   Bisher wartete jeder Start auf das Netz – bei schlechtem Empfang (Keller, Baustelle) lange. Jetzt: höchstens 2,5 s aufs Netz warten,
+   sonst sofort die gespeicherte Fassung zeigen; das Netz lädt im Hintergrund weiter und legt die neue Fassung ab (dann „Update verfügbar“). */
+const SCHNELL_MS = 2500;
+function seiteHolen(e) {
+  const req = e.request;
+  const netz = fetch(new Request(req, {cache: "no-cache"})).then(r => {
+    if (!r.ok) return r;
+    return r.clone().blob().then(b => { const fertig = new Response(b, {status: r.status, statusText: r.statusText, headers: r.headers});
+      caches.open(CACHE).then(c => { c.put(req, fertig.clone()); c.put("./index.html", fertig.clone()); }); return fertig; });
+  });
+  e.waitUntil(netz.catch(() => {}));
+  return caches.match(req).then(m => m || caches.match("./index.html")).then(m => {
+    if (!m) return netz.catch(() => caches.match("./index.html"));
+    return Promise.race([netz.catch(() => m), new Promise(ok => setTimeout(() => ok(m), SCHNELL_MS))]);
+  });
+}
 self.addEventListener("fetch", e => {
+  if (e.request.method === "GET" && e.request.mode === "navigate") { e.respondWith(seiteHolen(e)); return; }
   { const k = new URL(e.request.url); if (e.request.method === "GET" && KARTE_HOST.test(k.hostname)) { e.respondWith(karteHolen(e)); return; } }
   if (e.request.method !== "GET") return;
   { const u = new URL(e.request.url); if (u.origin === location.origin && u.pathname.startsWith("/bilder/") && !u.pathname.endsWith(".json")) { e.respondWith(bildHolen(e.request, decodeURIComponent(u.pathname))); return; } }
