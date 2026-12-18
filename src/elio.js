@@ -431,6 +431,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       const cap=[], alt=saveRec; saveRec=(kind,rec,isNew)=>{ try{ stamp(rec,isNew); }catch(e){} if(DB[kind]) DB[kind].set(rec.id,rec); cap.push([kind,JSON.parse(JSON.stringify(rec)),isNew]); return rec; };
       let x; try{ x=was==="aendern"?vtAendern(arg):vtAusZeilen(arg); } finally{ saveRec=alt; } return {x,cap}; },
     /* Verteiler-Aufnahme für Elio in der Übersicht (Max 18.12.2026): läuft hier, schreibt über die Brücke in Elio drüben; gespeichert wird drüben */
+    kopie:kopieren=>{ (kopieren||[]).forEach(([k,rec])=>{ if(rec&&DB[k]) DB[k].set(rec.id,JSON.parse(JSON.stringify(rec))); }); },
     vtStart:(kid,kopieren,bruecke,stand)=>{ (kopieren||[]).forEach(([k,rec])=>{ if(rec&&DB[k]) DB[k].set(rec.id,JSON.parse(JSON.stringify(rec))); });
       window.__elioVt=bruecke; if(!window.__vtSpAn){ window.__vtSpAn=true; saveRec=(kind,rec,isNew)=>{ try{ stamp(rec,isNew); }catch(e){} if(DB[kind]) DB[kind].set(rec.id,rec); try{ bruecke.speichern(kind,rec,isNew); }catch(e){} return rec; };
         if(typeof vtOeffnen==="function") vtOeffnen=(gid,vId)=>bruecke.oeffnen(gid,vId); }
@@ -3166,6 +3167,19 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       try{ const {G,f}=await elioGtRahmen(); ELIO._vtG=G; elioVtStil(f); G.vtStart(kid,kid?elioGtKopie(kid):[],window.__elioVt); }
       catch(e){ ELIO.verlauf=ELIO.verlauf.filter(m=>!m.vtLade); ELIO.verlauf.push({von:"elio",fehler:true,text:String(e&&e.message||e)}); elioBody(); return; } }
     if(bld&&bld.length){ const M=vtM(); if(M.VE&&!M.VE.busy&&M.veFotoUrls){ const hatFrage=(M.VE.verlauf||[]).slice(-1)[0]; if(hatFrage&&hatFrage.chips&&hatFrage.chips.some(c=>c[0]==="neuvt")) M.veChip("neuvt","","Neuer Verteiler"); M.veFotoUrls(bld,""); } } }
+  /* Kunde + Standort aus der Kundendatenbank der App (zweites Blatt mit Tipp-Suche, wie iosKundeBlatt) – nie frei eintippen */
+  function elioVtKundeBlatt(){ const L=[]; const adr=x=>{ try{ return adrText(x)||""; }catch(e){ return ""; } };
+    try{ live("kunden").forEach(k=>{ if(k&&k.name) L.push({k,st:null,adr:adr(k)}); }); live("standorte").forEach(x=>{ const k=typeof kundeOf==="function"&&kundeOf(x.kundeId); if(k&&k.name) L.push({k,st:x,adr:adr(x)}); }); }catch(e){}
+    L.sort((a,b)=>(a.k.name+(a.st?" "+(a.st.name||""):"")).localeCompare(b.k.name+(b.st?" "+(b.st.name||""):""),"de"));
+    const liste=q=>{ const ql=String(q||"").trim().toLowerCase(), T=L.filter(x=>!ql||(x.k.name+" "+(x.st&&x.st.name||"")+" "+x.adr).toLowerCase().includes(ql));
+      return T.slice(0,60).map(x=>`<button type="button" class="ios-r ios-wahl" data-vtk="${L.indexOf(x)}">${typeof kdSym==="function"?`<span class="kd-av">${kdSym(x.k)}</span>`:""}<span class="ios-pn"><b>${esc0(x.k.name)}${x.st?` · ${esc0(x.st.name||"Standort")}`:""}</b><small>${esc0(x.adr||"Keine Adresse")}</small></span><span class="ios-pkt"></span></button>`).join("")
+        +(T.length>60?`<p class="sup" style="margin:10px 16px">${T.length-60} weitere – Namen tippen zum Eingrenzen</p>`:"")+(!T.length?`<p class="sup" style="margin:12px 16px">Kein Kunde gefunden</p>`:""); };
+    const zu=()=>document.documentElement.classList.remove("evt-kdwahl"); document.documentElement.classList.add("evt-kdwahl");
+    blatt2Auf("Kunde",`<div class="ios-grp"><label class="ios-r ios-an"><span>Suche:</span><input id="evtKdSuche" type="text" autocomplete="off" placeholder="Name oder Ort"></label></div><div class="ios-grp evt-kdl">${liste("")}</div>`,"Fertig",zu,zu);
+    const s2=document.getElementById("evtKdSuche"); if(s2) s2.addEventListener("input",()=>{ const l=document.querySelector(".blatt2 .evt-kdl"); if(l) l.innerHTML=liste(s2.value); });
+    const b2=document.querySelector(".blatt2"); if(b2) b2.addEventListener("click",async ev=>{ const b=ev.target.closest("[data-vtk]"); if(!b) return; ev.stopPropagation(); const x=L[+b.dataset.vtk]; blatt2Zu(); zu(); if(!x) return;
+      if(ELIO._vtG&&ELIO._vtG.kopie) try{ ELIO._vtG.kopie(elioGtKopie(x.k.id)); }catch(e){}
+      const M=vtM(); if(M.veChip) M.veChip("kwahlst",`${x.k.id}|${x.st?x.st.id:""}`,x.k.name+(x.st?" · "+(x.st.name||"Standort"):"")); }); }
   /* Aufnahme fortsetzen – aus dem gespeicherten Stand der Karte, auch in einer anderen App (Übersicht ↔ Gebäudetechnik) */
   async function elioVtFortsetzen(st){ if(!st||!st.d) return; if(!ELIO.chatId) ELIO.chatId="c"+Date.now(); ELIO.vtAuf=ELIO.chatId; ELIO._vtBlWeg=false; ELIO._vtBlAuf=false;
     if(typeof veFortsetzen==="function"&&typeof veStart==="function"){ ELIO._vtG=null; veFortsetzen(st); return; }
@@ -3476,6 +3490,7 @@ Danach im Chat: kurz, was fehlt ([bitte ergänzen]-Stellen, fehlende Preise) und
       i.onchange=async()=>{ const U=[]; for(const fl of [...(i.files||[])]){ try{ const u=await elioBildAufnehmen(fl); if(u) U.push(u); }catch(e){} } if(U.length) M.veFotoVerarbeiten(U,t.dataset.a==="legende",det); };
       i.click(); return; }
     if(a==="vtchip"&&t.dataset.a==="vtkey"){ elioKeyDialog(); return; }
+    if(a==="vtchip"&&/^(kliste|kandere|kundesuche)$/.test(t.dataset.a)&&elioVtAktiv()&&typeof blatt2Auf==="function"&&typeof live==="function"){ const V=vtM().VE; if(!V||V.busy) return; elioVtKundeBlatt(); return; }
     if(a==="vtchip"&&t.dataset.a==="vtalle"){ ELIO._vtAlle=true; elioBody(); elioVtBlattPlan(); return; }
     if(a==="vtweiter"){ const m=ELIO.verlauf[+t.dataset.mi], k=m&&m.karten&&m.karten.find(x=>x.typ==="vt"); ELIO._vtBlWeg=false; ELIO._vtBlAuf=false;
       if(elioVtAktiv()){ if(elioVtIphone()) elioVtBlattMalen(); else { elioBody(); elioRunter(); } return; } if(k&&k.stand) elioVtFortsetzen(k.stand); return; }

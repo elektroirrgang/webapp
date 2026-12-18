@@ -301,7 +301,7 @@ function veSchritt3(){ VE.schritt=3; VE.warte=null;
   if(T.length===1){ VE.vorschlag=T[0].id; veElio(`Auf der Beschriftung steht **„${VE.d.kunde_laut_foto}“**. Ist das dieser Kunde?`,{kd:veKdKarte(T[0]),chips:[["kja","Ja, genau",1],["kandere","Anderer Kunde"],["kneu","Neuer Kunde"]]}); veMale(); return; }
   if(T.length>1){ veElio(`Auf der Beschriftung steht **„${VE.d.kunde_laut_foto}“**. Welcher Kunde ist es?`,{chips:[...T.map(k=>["kwahl",k.name,"",k.id]),["kneu","Neuer Kunde"]]}); veMale(); return; }
   VE.warte="kunde"; veElio(VE.d.kunde_laut_foto?`Auf der Beschriftung steht „${VE.d.kunde_laut_foto}“ – den Kunden gibt es noch nicht. Soll ich ihn anlegen, oder ist es jemand anderes?`:"Für welchen Kunden ist der Verteiler? Schreib den Namen oder Ort.",
-    {chips:VE.d.kunde_laut_foto?[["kneu","Neu anlegen",1],["kandere","Anderen suchen"]]:[["kneu","Neuer Kunde"]]}); veMale(); }
+    {chips:VE.d.kunde_laut_foto?[["kneu","Neu anlegen",1],["kliste","Aus der Kundenliste"]]:[["kliste","Aus der Kundenliste",1],["kneu","Neuer Kunde"]]}); veMale(); }
 function veKundeGewaehlt(kid){ VE.kid=kid; VE.vorschlag=null; veStandortFrage(); }
 function veStandortFrage(){ const k=kundeOf(VE.kid), ss=k?standorteVon(k.id):[]; if(!k){ VE.kid=""; veSchritt3(); return; }
   if(VE.ort||!ss.length){ VE.ort=VE.ort||"k:"+k.id; veSchritt4(); return; }
@@ -378,6 +378,10 @@ function veChip(a,v,t){ if(!VE||VE.busy) return;
   if(a==="alleres"){ VE.d.reihen.flat().forEach(g=>{ if(veOffen(g)){ g.bez="Reserve"; g.weiss=true; g.unsicher=false; } }); veNaechsteFrage(); return; }
   if(a==="alleunbekannt"){ VE.d.reihen.flat().forEach(g=>{ if(veOffen(g)){ g.weiss=true; g.unsicher=false; } }); veNaechsteFrage(); return; }
   if(a==="name"){ (VE.d.rahmen||(VE.d.rahmen={})).name=v; VE.warte=null; veSchritt3(); return; }
+  /* Kunde (+ Standort) aus der Kundenliste gewählt – Liste zeigt Elio drüben (Kundendatenbank der App), Wert „kid|ort“ */
+  if(a==="kwahlst"){ const [kid,ort]=String(v||"").split("|"); if(!kundeOf(kid)){ veElio("Den Kunden finde ich hier nicht – versuch es nochmal.",{chips:[["kliste","Aus der Kundenliste",1]]}); veMale(); return; }
+    VE.kid=kid; VE.vorschlag=null; VE.ort=ort||""; if(ort) veSchritt4(); else veStandortFrage(); return; }
+  if(a==="kliste"){ VE.kid=""; VE.ort=""; VE.schritt=3; VE.warte="kunde"; veElio("Schreib mir den Namen oder Ort des Kunden."); veMale(); return; }   /* Rückfall ohne Liste */
   if(a==="kja"){ veKundeGewaehlt(VE.vorschlag); return; } if(a==="kwahl"){ veKundeGewaehlt(v); return; }
   if(a==="kandere"||a==="kundesuche"){ VE.kid=""; VE.ort=""; VE.schritt=3; VE.warte="kunde"; veElio("Schreib mir den Namen oder Ort des Kunden."); veMale(); return; }
   if(a==="kneu"){ veNeuKunde(); return; }

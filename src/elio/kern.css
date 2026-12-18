@@ -90,6 +90,7 @@
     /* das Blatt selbst (#dlg:has(.evt-bmark) liegt außerhalb von #elio-root) */
     #dlg:has(.evt-bmark){--erot:var(--fab,#E11D2F);z-index:10001!important}
     html:has(#dlg:not([hidden]) .evt-bmark) #scrim{z-index:10000!important}
+    html.evt-kdwahl .blatt2-hg{z-index:10002!important} html.evt-kdwahl .blatt2{z-index:10003!important}
     #dlg:has(.evt-bmark) .elio-kbox{margin:4px 0 0;border:0;background:var(--blatt-grp,var(--sc-low))}
     #dlg:has(.evt-bmark) .elio-kbox .kbh{display:none}
     #dlg:has(.evt-bmark) .evt-bal{padding-top:14px}

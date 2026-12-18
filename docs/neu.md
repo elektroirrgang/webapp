@@ -8,6 +8,7 @@ PFLICHT bei JEDER Auslieferung (tools/build.py bricht sonst ab): oben eine Zeile
 Keine Entwickler-Details (Dateinamen, Funktionsnamen). Format: `- Version · Datum · Titel | Erklärung in ein, zwei Sätzen` (Erklärung erscheint beim Antippen)
 
 
+- 1.97.708 · 18.12.2026 · Behoben: Kunde und Standort bei der Verteiler-Aufnahme | Bei „Für welchen Kunden ist der Verteiler?“ gibt es jetzt „Aus der Kundenliste“: Kunden und ihre Standorte mit Suche, ein Tipp ordnet beides zu. Vorher ging nur Eintippen oder ein neuer Kunde.
 - 1.97.707 · 18.12.2026 · Elio führt durch die Verteiler-Aufnahme | Nach dem Foto fragt Elio nur noch nach der Legende und geht dann von selbst Frage für Frage durch („Rückfrage 2 von 5“), mit Balken für den Fortschritt. Am Ende eine Liste der Geräte mit Artikelnummern und „Verteiler anlegen“. Am iPhone arbeitet man im Blatt, im Chat steht nur eine kleine Karte. Der Stand wird im Chat gespeichert – mit „Weiter“ geht es in jeder App dort weiter, wo man aufgehört hat.
 - 1.97.706 · 18.12.2026 · Rechtsklick auf Verteiler in der Liste | Am PC hat jeder Verteiler in den Listen ein Rechtsklick-Menü: Öffnen, Umbenennen, Abschließen (öffnet den Reiter Abschluss) bzw. Wieder in Arbeit, Löschen mit Rückgängig.
 - 1.97.705 · 18.12.2026 · Konfigurator auch für RCD und FI/LS | Ist bei „RCD“ oder „FI/LS“ ein Hersteller gewählt, gibt es dieselbe Auswahl wie bei Leitungsschutz: Serie, Pole, Nennstrom, Fehlerstrom und Typ (bei FI/LS auch die Charakteristik), mit Bild. Angeboten wird nur, was im Katalog steht. Die eigene Materialliste steht darunter.

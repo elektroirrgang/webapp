@@ -7,7 +7,7 @@
     /* Nicht anfassen: html.standalone (felder.css) muss bildschirmhoch + Statusleiste bleiben – ohne das rechnet iOS „unten“ 48 pt zu hoch
        (1.97.407 ausprobiert: Elio endete dann wieder 48 pt über dem Rand) */
     /* Vorschau angehängter Dateien (#pv, mit Menü/Scrim) darf nicht mit ausgeblendet werden (Max 13.12.2026: Tippen auf eine Datei tat mobil nichts) */
-    html.elio-seite body>*:not(#elio-root):not(#fwPop):not(#fwBg):not(#pv):not(#elio-dlg):not(#elio-dscrim):not(#sbleiste):not(#dlg:has(.evt-bmark)):not(#scrim){display:none!important}   /* Verteiler-Aufnahme: Irrgang-Blatt über Elio (18.12.2026) */
+    html.elio-seite body>*:not(#elio-root):not(#fwPop):not(#fwBg):not(#pv):not(#elio-dlg):not(#elio-dscrim):not(#sbleiste):not(#dlg:has(.evt-bmark)):not(#scrim):not(.blatt2):not(.blatt2-hg){display:none!important}   /* Verteiler-Aufnahme: Irrgang-Blatt über Elio (18.12.2026) */
     html.elio-seite body.pv-elio>#scrim,html.elio-seite body.pv-elio>#menu{display:revert!important}
     /* Max 16.12.2026: das ⋯-Menü der Vorschau war unsichtbar – die Ausblend-Regel oben hat mehr #ids; hier noch mehr */
     html.elio-seite body.pv-elio>#scrim:not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not([hidden]),html.elio-seite body.pv-elio>#menu:not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not([hidden]){display:revert!important}
