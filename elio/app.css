@@ -1306,7 +1306,7 @@ body:not(.start-h) .topbar.scrolled::after{opacity:1}
 .wg.zieht{z-index:5;cursor:grabbing!important;box-shadow:0 14px 36px rgba(0,0,0,.35);transition:box-shadow .15s}
 @media (max-width:743px){.wg-b.sp2{grid-template-columns:minmax(0,1fr)}.wg-schnell{margin:0}.wg-wetter{margin:0}.wg-wj .w-ic{width:34px;height:34px}.wg-wj b{font-size:30px}}
 /* iPhone-Blatt (wie Elio) */
-#dlg.blatt{left:0!important;right:0;top:calc(env(safe-area-inset-top,0px) + 44px)!important;bottom:0;height:auto!important;overscroll-behavior:contain;transform:none!important;width:100%!important;max-width:none!important;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px)!important;border-radius:28px 28px 0 0!important;padding:0 16px calc(16px + max(env(safe-area-inset-bottom,0px),var(--tast,0px)))!important;background:var(--surface,#131314)!important;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;box-shadow:0 -10px 36px rgba(0,0,0,.4)!important;animation:blattAuf .42s cubic-bezier(.32,.72,0,1)}
+#dlg.blatt{left:0!important;right:0;top:calc(env(safe-area-inset-top,0px) + 10px)!important;bottom:0;height:auto!important;overscroll-behavior:contain;transform:none!important;width:100%!important;max-width:none!important;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 10px)!important;border-radius:28px 28px 0 0!important;padding:0 16px calc(16px + max(env(safe-area-inset-bottom,0px),var(--tast,0px)))!important;background:var(--surface,#131314)!important;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;box-shadow:0 -10px 36px rgba(0,0,0,.4)!important;animation:blattAuf .42s cubic-bezier(.32,.72,0,1)}
 @keyframes blattAuf{from{transform:translateY(100%)}to{transform:none}}
 #dlg.blatt>h2{display:none}
 .blatt2-hg{position:fixed;inset:0;z-index:43;background:rgba(0,0,0,.45);animation:hgAuf .3s}@keyframes hgAuf{from{opacity:0}}
@@ -1314,7 +1314,7 @@ body:has(#dlg.blatt:not([hidden])) #scrim.dim{background:rgba(0,0,0,.55)}
 .ios-menu-w{position:fixed;inset:0;z-index:48}.ios-menu-w .ios-menu{position:fixed;min-width:220px;max-width:300px;z-index:49;display:flex;flex-direction:column}
 .ios-menu .mi{display:flex;align-items:center;gap:10px}.ios-menu .mi.an{background:color-mix(in srgb,var(--on-surface) 10%,transparent)}.ios-menu .kal-wd{width:12px;height:12px;border-radius:50%;flex:none}
 #dlg.blatt.hinten:not(.tast){transform:translateY(-2px) scale(.93)!important;transform-origin:50% 0;filter:brightness(.6);transition:transform .3s cubic-bezier(.2,.8,.2,1),filter .3s}
-.blatt2{position:fixed;z-index:44;left:0;right:0;bottom:0;top:calc(env(safe-area-inset-top,0px) + 56px);display:flex;flex-direction:column;background:var(--surface,#131314);border-radius:28px 28px 0 0;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;box-shadow:0 -10px 36px rgba(0,0,0,.45);padding:0 16px calc(16px + max(env(safe-area-inset-bottom,0px),var(--tast,0px)));box-sizing:border-box;animation:blattAuf .42s cubic-bezier(.32,.72,0,1);overflow:auto;overscroll-behavior:contain}
+.blatt2{position:fixed;z-index:44;left:0;right:0;bottom:0;top:calc(env(safe-area-inset-top,0px) + 22px);display:flex;flex-direction:column;background:var(--surface,#131314);border-radius:28px 28px 0 0;outline:1px solid color-mix(in srgb,var(--on-surface) 9%,transparent);outline-offset:-1px;box-shadow:0 -10px 36px rgba(0,0,0,.45);padding:0 16px calc(16px + max(env(safe-area-inset-bottom,0px),var(--tast,0px)));box-sizing:border-box;animation:blattAuf .42s cubic-bezier(.32,.72,0,1);overflow:auto;overscroll-behavior:contain}
 .blatt2.tast{animation:none;bottom:auto;transition:transform .25s cubic-bezier(.2,.8,.2,1),height .25s cubic-bezier(.2,.8,.2,1)}
 .blatt2 .bl-kopf{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;margin:0 -16px 4px;padding:22px 16px 8px;background:var(--surface,#131314)}
 .blatt2 .bl-griff{position:absolute;top:8px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:color-mix(in srgb,var(--on-surface) 28%,transparent)}
@@ -1349,10 +1349,10 @@ html:has(#dlg.blatt:not([hidden]))::after,html:has(#dlg.blatt:not([hidden])) #sb
 #dlg.blatt>.da .bl-weg{display:none!important}#dlg.blatt>.da.bl-leer{display:none}
 #dlg.blatt>.da{margin-top:16px;justify-content:flex-start}
 /* Blätter ohne Eingabefeld (Darstellung, Anrufen …) nur so hoch wie der Inhalt, höchstens bis unter die Statusleiste (Max 17.12.2026) */
-#dlg.blatt.bl-fit{top:auto!important;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 44px)!important}
+#dlg.blatt.bl-fit{top:auto!important;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 10px)!important}
 #dlg.blatt.bl-fit>.db{flex:0 1 auto}
 /* hochgezogenes Blatt (bl-fit → bl-voll): oben an der festen Kante, Inhalt füllt die Höhe */
-#dlg.blatt.bl-fit.bl-voll{top:calc(env(safe-area-inset-top,0px) + 44px)!important}
+#dlg.blatt.bl-fit.bl-voll{top:calc(env(safe-area-inset-top,0px) + 10px)!important}
 #dlg.blatt.bl-voll>.db,#dlg.blatt.bl-waechst>.db{flex:1 1 auto!important}
 
 /* Farbwähler für alle Apps (src/farbwahl.js) – wie bei Claude, Flächen und Ring statt Rahmen, passt sich Hell/Dunkel an */
