@@ -7,6 +7,7 @@ PFLICHT bei JEDER Auslieferung (tools/build.py bricht sonst ab): oben eine Zeile
 - Nach größeren Umbauten über mehrere Versionen: eine zusammenfassende Zeile, keine Einzelschritte.
 Keine Entwickler-Details (Dateinamen, Funktionsnamen). Format: `- Version · Datum · Titel | Erklärung in ein, zwei Sätzen` (Erklärung erscheint beim Antippen)
 
+- 1.97.667 · 18.12.2026 · Theben-Zeitschaltuhren im Katalog | 32 Zeitschaltuhren von Theben: digitale TR (auch alte TERMINA S), SELEKTA Astro und analoge SYN/SUL – unter Geräte › Zeitschaltuhren oder mit der Suche, z. B. „TR 610“.
 - 1.97.666 · 18.12.2026 · Prüfung am iPhone: Schritt zurück | In den Blättern der Ladestation wird oben links ab dem zweiten Abschnitt das X zum Zurück-Pfeil – ein Schritt zurück, Eingaben bleiben. Ganz schließen: Blatt nach unten wischen
 - 1.97.665 · 18.12.2026 · Geräte im Schrankbild einzeln bearbeiten | Im Zählerschrank lässt sich jedes Gerät auf einer Hutschiene einzeln antippen und rechts bearbeiten wie unter Stromkreise: verschieben, Lücken lassen, ersetzen, duplizieren, entfernen. Beim Antippen wird nur noch eine Sache markiert.
 - 1.97.664 · 18.12.2026 · Prüfung am iPhone: Weiter oben rechts | In den Blättern der Ladestation geht es jetzt mit dem Pfeil oben rechts der Reihe nach zum nächsten Abschnitt, beim letzten schließt der Haken das Blatt. Behoben: „Weiter mit Bemerkung“ sprang im Kreis und ließ Fotos aus. RCD-Typen stehen in zwei Spalten statt gequetscht nebeneinander
