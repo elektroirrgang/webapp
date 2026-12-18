@@ -3827,7 +3827,7 @@ document.addEventListener("click",ev=>{
   case "sichtAlle": { const sx=cur.s[+b.dataset.si]; sx.sicht=Object.assign(sx.sicht||{},Object.fromEntries(SICHT.map(q=>[q.k,(sx.sicht||{})[q.k]==="nok"?"nok":"ok"]))); scheduleSave(); const y=scrollY; render(); scrollTo(0,y); return; }
   case "sigclear": { cur.a[b.dataset.k]=""; scheduleSave(); const y=scrollY; render(); scrollTo(0,y); return; }
   case "sigOpen": sigOpen(b.dataset.k); return;
-  case "fotoAdd": fotoTarget={si:nav.si,k:b.dataset.k}; closeOverlays(); $("#fotoFile").click(); return;
+  case "fotoAdd": fotoTarget={si:nav.si,k:b.dataset.k}; if(!b.closest(".ev-lpb")) closeOverlays(); $("#fotoFile").click(); return;   /* im Ladestations-Blatt bleibt das Blatt offen (Max 18.12.2026) */
   case "fotoDel": { const s=cur.s[nav.si]; fotoDel([s.fotos[b.dataset.k]]); delete s.fotos[b.dataset.k]; commit(); closeOverlays(); const y=scrollY; render(); scrollTo(0,y); toast("Foto gelöscht"); return; }
   case "delSask": confirmDlg("Ladestation entfernen?",`${cur.s[nav.si].name} wird mit allen Messwerten aus dieser Prüfung entfernt.`,"Entfernen","delS"); return;
   case "delS": { const si=nav.si; closeOverlays(); go({v:"saeulen"}); saeuleEntfernen(si); return; }
