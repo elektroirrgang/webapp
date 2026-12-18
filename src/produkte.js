@@ -5,7 +5,7 @@
    Ändern dürfen Admin und Entwickler. Die Bereiche lesen nur ihren Teil: Verteiler, KNX, Wallbox, Netzwerk, Material. */
 const PD_INLINE=/*PD_DATEN*/null;
 let PD_ROH=PD_INLINE&&PD_INLINE.produkte||[], PD_VOLL=!!(PD_INLINE&&PD_INLINE.voll), PD_LAEDT=null, PD_V=0;
-const PD_BER=[["verteiler","Verteiler"],["knx","KNX"],["wallbox","Wallbox"],["netzwerk","Netzwerk"],["material","Material"]];
+const PD_BER=[["verteiler","Verteiler"],["knx","KNX"],["wallbox","Ladesäule"],["netzwerk","Netzwerk"],["material","Material"]];
 const pdBerName=b=>(PD_BER.find(x=>x[0]===b)||[,b])[1];
 const pdKeyNr=n=>String(n||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 const PD_H={"schneider electric":"Schneider"}; const pdHName=h=>PD_H[String(h||"").toLowerCase()]||String(h||"");
@@ -108,7 +108,7 @@ Object.assign(IC,{pdListe1:"M19 13H5c-1.1 0-2 .9-2 2v4c0 1.1.9 2 2 2h14c1.1 0 2-
 const PD_APP=(PD_INLINE&&PD_INLINE.app)||"";
 const PD_APP_BER={echeck:["verteiler","knx","netzwerk","material","wallbox"],evse:["wallbox","verteiler","material","knx","netzwerk"],baustelle:["material","verteiler","knx","netzwerk","wallbox"]};
 const pdBerReihe=()=>PD_APP_BER[PD_APP]||["verteiler","knx","netzwerk","material","wallbox"];
-const PD_SORTIMENT={verteiler:"Verteilerbau",knx:"KNX",netzwerk:"Netzwerk",material:"Material",wallbox:"Wallboxen"};
+const PD_SORTIMENT={verteiler:"Verteilerbau",knx:"KNX",netzwerk:"Netzwerk",material:"Material",wallbox:"Ladesäulen"};   /* Max 18.12.2026: heißt Ladesäulen, nicht Wallboxen */
 const PD_SORT_TXT={verteiler:"Schutz-, Schalt- und Reiheneinbaugeräte, Klemmen, Zubehör",knx:"Aktoren, Sensoren, Taster, Systemgeräte",netzwerk:"Patchfelder, Switches, Router, USV",material:"Leitungen, Dosen, Klemmen, Befestigung",wallbox:"Wallboxen und Ladesäulen"};
 const PD_SORT_BILD={verteiler:"verteiler-schutz",knx:"knx-aktoren",netzwerk:"material-daten",material:"material-leitungen",wallbox:"wallbox"};   /* Wallbox-Bild von Max (17.12.2026) */
 const PD_ANS_STD={verteiler:"kacheln",wallbox:"kacheln"};

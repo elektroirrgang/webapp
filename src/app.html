@@ -2185,7 +2185,7 @@ function startListen(){
   if(wipShow.length) h+=`<div class="sec-row"><div class="sec-lbl">Weitermachen</div>${alleK("wip",wip.length)}</div>${listOf(wipShow.map(p=>pItem(p,true)))}`;
   h+=`<div class="sec-row"><div class="sec-lbl">Zuletzt bearbeitet</div>${SYNC_ON?`<div class="chips">${[["alle","Alle"],["meine","Meine"]].map(([v,txt])=>`<button class="chip" data-act="filter" data-v="${v}" aria-pressed="${META.filter===v}">${txt}</button>`).join("")}</div>`:""}</div>`;
   h+=rec.length?listOf(rec.slice(0,5).map(p=>pItem(p,true)))+(rec.length>5?`<div class="sec-row ev-alle-r">${alleK("rec",rec.length)}</div>`:""):`<p class="meta">Keine weiteren Prüfungen.</p>`;
-  h+=evIos()?`<div class="ev-gr ev-produkte"><div class="vh-r" data-act="evProdukte" role="button" tabindex="0"><span class="ev-pic">${icon("pdKarton")}</span><span class="vh-t"><b>Produkte</b><span>Wallboxen, Ladesäulen und Zubehör</span></span>${icon("chev")}</div></div>`:(typeof kbStartKacheln==="function"?kbStartKacheln():"");   /* Produkte ganz unten (Max 18.12.2026) */
+  h+=evIos()?`<div class="ev-gr ev-produkte"><div class="vh-r" data-act="evProdukte" role="button" tabindex="0"><span class="ev-pic">${icon("pdKarton")}</span><span class="vh-t"><b>Produkte</b><span>Ladesäulen und Zubehör</span></span>${icon("chev")}</div></div>`:(typeof kbStartKacheln==="function"?kbStartKacheln():"");   /* Produkte ganz unten (Max 18.12.2026) */
   return h+`<p class="hint">${evMaus()?"Rechtsklick: Wiederholungsprüfung anlegen, archivieren oder löschen":"Lange drücken: Wiederholungsprüfung anlegen · nach rechts wischen: archivieren · nach links: löschen"}</p>`;
 }
 /* Filter/Sortieren-Fenster an der Suchleiste (gleich für alle Listen) */

@@ -7,6 +7,7 @@ PFLICHT bei JEDER Auslieferung (tools/build.py bricht sonst ab): oben eine Zeile
 - Nach größeren Umbauten über mehrere Versionen: eine zusammenfassende Zeile, keine Einzelschritte.
 Keine Entwickler-Details (Dateinamen, Funktionsnamen). Format: `- Version · Datum · Titel | Erklärung in ein, zwei Sätzen` (Erklärung erscheint beim Antippen)
 
+- 1.97.655 · 18.12.2026 · Ladesäulen statt Wallboxen | Das Sortiment heißt jetzt „Ladesäulen“.
 - 1.97.655 · 18.12.2026 · Einsetzen aufgeräumt, mit Elio | Im Verteiler wählt man oben unter der Suche „Was“ (Leitungsschutz, RCD, Klemmen …) und darunter den Hersteller: Alle, Hager, Schneider oder Weitere. Wohin eingesetzt wird, steht jetzt unten. Dort kann man auch Elio schreiben, z. B. „Reihe 2: 10 × B16 einsetzen“ – Elio fragt nach, wenn etwas fehlt oder der Platz nicht reicht.
 - 1.97.654 · 18.12.2026 · Behoben: Blatt ließ sich seitlich wischen | Blätter lassen sich nicht mehr nach links und rechts verschieben. Verteilerbau, KNX und Material zeigen ihre Gruppen jetzt als Kacheln mit Bild.
 - 1.97.653 · 18.12.2026 · Produkte im Blatt übersichtlicher | Im Sortiment stehen die Produkte jetzt als Kacheln mit großem Bild, nach Hersteller geordnet. Oben lassen sich die Hersteller antippen, um nur deren Produkte zu sehen.
