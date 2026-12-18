@@ -7,6 +7,7 @@ PFLICHT bei JEDER Auslieferung (tools/build.py bricht sonst ab): oben eine Zeile
 - Nach größeren Umbauten über mehrere Versionen: eine zusammenfassende Zeile, keine Einzelschritte.
 Keine Entwickler-Details (Dateinamen, Funktionsnamen). Format: `- Version · Datum · Titel | Erklärung in ein, zwei Sätzen` (Erklärung erscheint beim Antippen)
 
+- 1.97.634 · 18.12.2026 · Blätter wieder wie vorher | Ränder, Griff und Farben der Blätter sind wieder wie vor 1.97.633 – nur die höhere Blattkante aus 1.97.632 bleibt.
 - 1.97.633 · 18.12.2026 · Blätter am iPhone wie bei Apple | Blätter haben jetzt die gleichen Ränder wie bei Apple (links und rechts etwas mehr Luft), der Kopf sitzt gleich hoch, und volle Blätter zeigen oben keinen Griff mehr – nach unten wischen schließt sie weiterhin. Farben wie bei Apple (hell und dunkel).
 - 1.97.632 · 18.12.2026 · Blätter am iPhone etwas höher | Ein Blatt in voller Höhe reicht jetzt bis knapp unter die Statusleiste und deckt den Kopf der Seite dahinter ganz ab. Orte ohne eigenen Namen zeigen „Tankstelle“ nur noch einmal.
 - 1.97.631 · 18.12.2026 · Behoben: Karte beim Kunden und Blätter | Die kleine Karte war am iPhone verdeckt – jetzt ist sie sichtbar und lässt sich verschieben und mit + und − zoomen. Antippen der Adresse darunter öffnet Apple Karten bzw. Google Maps. Die Karte im Blatt „In der Nähe“ hat wieder die grauen Knöpfe und die eingeklappte Quellenangabe. Beim Öffnen eines Blatts springt der Kopf der Seite nicht mehr weg.
